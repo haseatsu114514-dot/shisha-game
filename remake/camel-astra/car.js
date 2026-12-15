@@ -5,10 +5,9 @@ const width = 1984,
 export function createCar(assets) {
   const suv = new Image();
   suv.src = assets("suv.webp");
-  // 普段は無線機を下げてレースを見守る。発走前の一枚絵から後席の窓だけを取る。
-  const watching = new Image();
-  watching.src = assets("hajime.webp");
-  const windowFrame = new Path2D("M496 125Q501 119 514 119H846Q856 119 856 132V342H456Z");
+  // 車内と顔の位置は車体の原画で固定し、声を出していない間だけ口を閉じる。
+  const cheek = new Path2D("M675 248Q692 247 707 254L707 259L698 276Q685 281 675 270Z");
+  const lips = new Path2D("M681 259Q693 260 700 264Q702 266 699 266Q691 263 681 262Q678 260 681 259Z");
   return (c, x, y, w, distance, boost, calling) => {
     const phase = distance * 1.7;
     const scale = w / width;
@@ -23,11 +22,11 @@ export function createCar(assets) {
       // サスペンションの沈み込みをタイヤ半径より十分小さく抑える。
       c.translate(0, 5 * Math.sin(phase) + 2 * Math.sin(phase * 2.3));
       c.drawImage(suv, 0, 0, width, height);
-      if (!calling && watching.naturalWidth) {
-        c.save();
-        c.clip(windowFrame);
-        c.drawImage(watching, 128, 37, 520, 280, 450, 115, 414, 230);
-        c.restore();
+      if (!calling) {
+        c.fillStyle = "#fdb98b";
+        c.fill(cheek);
+        c.fillStyle = "#5a241b";
+        c.fill(lips);
       }
       for (const hub of hubs) {
         c.save();

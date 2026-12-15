@@ -64,9 +64,8 @@
 .vth-cell { fill: #24140a2e; stroke: #3a210d8c; stroke-width: .9; transition: fill .18s ease, filter .18s ease; }
 .vth-cell.on { stroke: #1d0f06b3; stroke-width: 1.1; filter: drop-shadow(0 0 2px #fff2c866); }
 .vth-dial[data-full="true"] .vth-ring { filter: drop-shadow(0 0 calc(.6 * var(--u)) #ffd28a99); }
-.vth-bowls { position: absolute; inset: 20%; }
-.vth-bowl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .2s ease; pointer-events: none; }
-.vth-bowl:first-child { opacity: 1; }
+.vth-bowls { position: absolute; inset: 20%; display: grid; place-items: center; container-type: size; pointer-events: none; }
+.vth-bowls > .mix-vessel-art { position: relative; grid-area: 1 / 1; zoom: calc(100cqi / 140px); }
 .vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
 /* 絵の場所が横長（背の低い画面・葉が多い時）は、目盛りを左に大きく、合計と割合を右に並べる */
 @container vthpic (min-aspect-ratio: 8 / 5) {
@@ -246,5 +245,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vth-glow { animation: none; }
-  .vth-pic, .vth-room, .vth-cell, .vth-bowl, .vth-leaf::before { transition: none; }
+  .vth-pic, .vth-room, .vth-cell, .vth-leaf::before { transition: none; }
 }

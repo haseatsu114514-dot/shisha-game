@@ -17,11 +17,14 @@
     <div class="venue"><img src="../../../assets/ui/store_logos/ch3-seam.webp" alt="SEAM"></div>
     <h1><img src="../../img/ui/dj/logo.webp" alt="DJ MIX"></h1>
     <div class="title-menu">
-      <div class="title-info"><span id="title-set"></span><span id="title-label"></span></div>
-      <button type="button" id="party" aria-description="押すと今夜のパーティを変更">
+      <div class="title-info"><span id="title-set"></span><span id="title-label"></span><button type="button" id="change-course" hidden>コース変更 ›</button></div>
+      <div id="party">
         <span><b id="party-name"></b><small id="party-wish"></small><strong id="party-goal"></strong></span>
-        <span class="party-change">変更<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
-      </button>
+        <button id="master-tempo" type="button" aria-label="マスターテンポ（音程固定）" aria-pressed="true">
+          <span>MASTER TEMPO</span>
+          <strong>音程固定 <b id="tempo-state"></b></strong>
+        </button>
+      </div>
       <button type="button" id="title-start">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>プレイ
       </button>
@@ -38,7 +41,7 @@
     <div class="floor-hud">
       <button id="exit" type="button" hidden aria-label="DJをやめて戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <img class="logo" src="../../../assets/ui/store_logos/ch3-seam.webp" alt="SEAM">
-      <div class="set-info"><b id="set-name"></b><span id="set-progress"></span><span id="set-next" class="sr"></span></div>
+      <div class="set-info"><b id="set-name"></b><span id="set-progress"></span><span id="mt-indicator" aria-label="マスターテンポ"></span><span id="set-next" class="sr"></span></div>
       <div class="credits"><details><summary aria-label="収録曲とクレジット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg></summary><div class="pop">
         <strong>TRACK CREDITS</strong>
         <p><a href="https://opengameart.org/content/funky-house" target="_blank" rel="noopener">Funky House</a> ／ Of Far Different Nature</p>

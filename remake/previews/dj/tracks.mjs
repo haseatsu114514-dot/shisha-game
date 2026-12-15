@@ -25,8 +25,11 @@ export const TRACKS = {
  ...NEW_TRACKS
 };
 
-// The brief is independent of the playing difficulty. Slots 1 and 2 are the
-// suggested opening pair. Energy targets are on the same 1–5 scale as TRACKS.
+// Starting pair and later picks use the same crate. Keep the catalogue order
+// so that switching courses never reshuffles records within a genre.
+export const courseTracks = party => Object.keys(TRACKS).filter(key => party.genres.includes(TRACKS[key].genre));
+
+// Slots 1 and 2 are the suggested opening pair. Energy targets use the same 1–5 scale as TRACKS.
 export const PARTIES = [
  {name:'夕暮れのテラス', genres:['House','Disco'], tracks:['funkyHouse','sewerNightclub'],
   wish:'一度ゆるめて、最後は踊れる曲で', arc:{3:[3,2,4],4:[3,2,3,4],5:[3,2,3,3,4]}},

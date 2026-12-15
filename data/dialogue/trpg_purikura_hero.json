@@ -21,7 +21,11 @@
       "role": "語り手、写真屋のおじいさん、魔王プリズマなど",
       "color": "#73b8df",
       "costumeRole": "shopkeep",
-      "costumeSpeaker": "写真屋のおじいさん"
+      "costumeSpeaker": "写真屋のおじいさん",
+      "extraCostumes": {
+        "魔王プリズマ": "prisma",
+        "無表情ゴーレム": "golem"
+      }
     },
     {
       "id": "hajime",

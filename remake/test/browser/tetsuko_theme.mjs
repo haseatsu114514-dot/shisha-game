@@ -117,6 +117,18 @@ async function startTetsuko(page) {
   }
   const logo = page.locator(".tetsuko-time > .tt-logo");
   assert(await logo.isVisible(), "The title plate is on the title screen");
+  const title = page.locator(dt("tetsuko-title"));
+  const backdrop = await title.evaluate(node => getComputedStyle(node).backgroundImage);
+  assert(backdrop.includes("title_alley_" + await screen.getAttribute("data-tod") + ".webp"), "裏口の昼夜と同じ時間帯のタイトルを出す");
+  assert.match(await logo.evaluate(node => getComputedStyle(node).backgroundImage), /ui_tk_wordmark\.svg/, "ロゴは題字と毛糸玉のみ");
+  const mascot = title.locator(dt("tetsuko-title-cat"));
+  assert.equal(await mascot.count(), 1, "独立したてつこが一匹");
+  const sitting = await mascot.boundingBox();
+  const menu = await title.locator(".tt-title-menu").boundingBox();
+  assert(sitting && sitting.y + sitting.height < menu.y, "てつこの足元は開始ボタンより上");
+  const plate = await logo.boundingBox(), back = await page.locator(dt("tetsuko-title-back")).boundingBox();
+  assert(plate.y >= back.y + back.height, "ロゴと戻るボタンを重ねない");
+  assert(plate.y + plate.height < sitting.y, "猫の耳とロゴを重ねない");
   const start = page.locator(dt("tetsuko-start"));
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await start.tap();
   else await start.click();
@@ -191,6 +203,21 @@ function phoneSizes() {
   if (taps.some(t => t.name === "tetsuko-more")) gaps.dock = gapOf(["pet", "play", "brush", "treat", "more"]);
   if (taps.some(t => t.name === "tetsuko-photo")) gaps.tools = gapOf(["photo", "decor", "book", "catalog", "watch-view"]);
   return { k, texts, taps, gaps };
+}
+
+// 縦手帳の絵の上隅にあるテープと肉球は、左右それぞれ約2割の範囲を使う。
+async function expectCatalogHeader(page) {
+  const book = page.locator(".tt-book .tt-visitor-book");
+  const spread = await book.boundingBox();
+  const head = book.locator(".tt-book-head");
+  assert.equal(await head.locator("h3").innerText(), "猫図鑑");
+  let right = spread.x + spread.width * .2;
+  for (const item of await head.locator("h3, button").all()) {
+    const box = await item.boundingBox();
+    assert(box.x >= right && box.x + box.width <= spread.x + spread.width * .8,
+      "猫図鑑の題・ページ送り・しぐさへのボタンを、左右の飾りの間に重ねず並べる");
+    right = box.x + box.width;
+  }
 }
 
 await suite("tetsuko-theme", async check => {
@@ -275,9 +302,19 @@ await suite("tetsuko-theme", async check => {
     });
     const previous = await savedVisit();
     await shortcut.tap();
+    const notice = page.locator(dt("tetsuko-title-visitor"));
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /レア猫が来ています/);
+    assert.deepEqual(await savedVisit(), previous, "予告では図鑑も置きごはんの食数も変わらない");
+    const mascot = page.locator(dt("tetsuko-title-cat"));
+    await mascot.tap();
+    assert.equal(await mascot.getAttribute("data-side"), "right");
+    assert.deepEqual(await savedVisit(), previous, "てつこを呼んでも訪問や食事の回数は変わらない");
     const book = page.locator(dt("tetsuko-book-panel"));
     await page.locator(dt("tetsuko-title-catalog")).tap();
     await book.waitFor();
+    assert(await notice.isHidden());
+    assert(await mascot.isHidden(), "図鑑を開いた間はタイトルの猫も隠れる");
     assert.match(await book.locator(".tt-visitor-detail").innerText(), /トントン.*1日/s);
     assert.equal(await book.locator('[data-rare="true"]').count(), 0, "訪問前のレア猫はまだ図鑑に出ない");
     await book.locator(dt("tetsuko-panel-close")).tap();
@@ -287,7 +324,9 @@ await suite("tetsuko-theme", async check => {
     assert.deepEqual(await daily(), before);
     await openMukai();
     await shortcut.tap();
+    await notice.waitFor();
     await startTetsuko(page);
+    assert(await notice.isHidden(), "来客の予告はタイトルの間だけ");
     const guest = page.locator('.tt-visitor[data-meal="true"]');
     await guest.waitFor();
     const id = await guest.getAttribute("data-guest");
@@ -300,6 +339,7 @@ await suite("tetsuko-theme", async check => {
     assert((await arrival.innerText()).includes(profile.name), "お知らせに遊びに来たレア猫の名前が出る");
     await arrival.tap();
     await book.waitFor();
+    await expectCatalogHeader(page);
     const card = book.locator(dt("tetsuko-card-" + id));
     assert(await card.isVisible(), "お知らせを押すと、来た猫のページまで開く");
     assert.equal(await card.getAttribute("data-rare"), "true");
@@ -400,6 +440,15 @@ await suite("tetsuko-theme", async check => {
     assert.match(look.logo, /TETSUKO TIME/);
     assert.equal(look.logoOpacity, "1", "The title stays after the opening box");
     assert.equal(look.frame, true, "The cardboard frame surrounds the screen");
+    const mascot = page.locator(dt("tetsuko-title-cat"));
+    await mascot.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    const origin = await mascot.boundingBox();
+    await mascot.click();
+    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
+    const moved = await mascot.boundingBox();
+    assert(moved.x > origin.x && Math.abs(moved.y - origin.y) < 1, "歩いたあとも同じ石畳に座る");
+    assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
     // 基本画面: 反応の一行は少しで消え、常に見える文字は道具の名前だけ（題の札は別に数える）。ごきげんはハート、気分は読み上げだけ。
     await startTetsuko(page);
@@ -480,6 +529,7 @@ await suite("tetsuko-theme", async check => {
     const catalog = page.locator(dt("tetsuko-book-panel")).locator(".tt-visitor-cards");
     await catalog.waitFor();
     assert.equal(await catalog.locator('[data-found="true"]').count(), 0, "初めての来客を待つ間も図鑑を見られる");
+    await expectCatalogHeader(page);
     await expectSizes("title-catalog");
     await page.locator(dt("tetsuko-panel-close")).tap();
     await startTetsuko(page);
@@ -506,6 +556,7 @@ await suite("tetsuko-theme", async check => {
         const tab = page.locator(dt("tetsuko-book-switch"));
         assert.equal(await tab.innerText(), "猫図鑑");
         await tab.tap();
+        await expectCatalogHeader(page);
         assert(await catalog.isVisible(), "てつこ手帳のタブからも猫図鑑に切り替わる");
       }
       if (button === "tetsuko-catalog") assert(await catalog.isVisible(), "ほかから猫図鑑を直接開ける");
@@ -523,6 +574,11 @@ await suite("tetsuko-theme", async check => {
     const screen = await openTetsuko(page);
     const probe = await page.evaluate(() => window.__tetsukoTheme);
     assert.equal(probe.hasIntro, false, "No box-opening motion when motion is reduced");
+    const mascot = page.locator(dt("tetsuko-title-cat"));
+    const center = await mascot.boundingBox();
+    await mascot.press("ArrowLeft");
+    assert((await mascot.boundingBox()).x < center.x, "動きを減らす設定でも左右キーで移動できる");
+    assert.equal(await mascot.getAttribute("data-walking"), null);
     assert.equal(await screen.getAttribute("data-intro"), "");
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".tetsuko-time > .tt-logo")).opacity), "1", "The title plate is there at once");
     assert.equal(await hudVisibility(page), "hidden");
@@ -554,6 +610,7 @@ await suite("tetsuko-theme", async check => {
     assert(!await shot.evaluate(node => node.classList.contains("ready")));
     const hearts = () => page.evaluate(() => Number(document.querySelector('[data-test="tetsuko-joy"]').dataset.hearts));
     await get("treat").click();
+    await get("treat-kibble").click();
     await page.waitForFunction(() => /顔を洗い/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent), null, { timeout: 15000 });
     for (const id of ["brush", "brush", "pet", "pet", "pet"]) {
       if (await hearts() >= 3) break;

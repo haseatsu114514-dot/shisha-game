@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330" height="300" viewBox="0 0 330 300">
+  <!-- 正面は常に開放。左の細い柵にだけ、てつこが頬を寄せる。 -->
+  <defs>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#f7cd8e"/>
+      <stop offset=".28" stop-color="#deb279"/>
+      <stop offset="1" stop-color="#ae7147"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2="0" y2="1">
+      <stop stop-color="#c0d4bd"/>
+      <stop offset=".65" stop-color="#96b7a7"/>
+      <stop offset=".7" stop-color="#779c92"/>
+      <stop offset="1" stop-color="#587f79"/>
+    </linearGradient>
+    <path id="bars" d="M35 40V277M58 40V277M81 40V277M104 40V277M263 40V277M286 40V277M18 216H104M263 216H312"/>
+  </defs>
+  <g stroke="#51372b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 35h13v244H11zm295 0h13v244h-13z" fill="url(#wood)"/>
+    <path d="M14 53v199m295-199v213" stroke="#f5cf94"/>
+    <use href="#bars" stroke-width="6"/>
+    <use href="#bars" stroke="#c7af8f" stroke-width="3.5"/>
+    <use href="#bars" transform="translate(-.8 -.8)" stroke="#ffe8c3" stroke-width="1.5"/>
+    <path d="M5 267Q5 264 11 264H105L110 271H257L262 264H319Q325 264 325 270V281Q325 291 312 291H17Q5 291 5 281Z" fill="url(#wood)"/>
+    <path d="M9 269H102L107 275H260L265 269H321" fill="none" stroke="#ffdfa3" stroke-width="3"/>
+    <path d="M23 282h34m10 0h8m209 1h25" stroke="#98603f" stroke-width="1.4"/>
+    <rect x="7" y="25" width="316" height="22" rx="6" fill="url(#wood)"/>
+    <path d="M102 45H264" stroke="#754830" stroke-width="3"/>
+    <path d="M4 32Q5 25 15 21L44 7Q49 4 61 4Q135 7 203 4Q270 2 286 7L317 21Q329 25 326 39Q324 52 322 64Q299 68 272 60L267 36Q171 42 96 37L90 53Q48 66 7 62Z" fill="url(#cloth)"/>
+    <path d="M7 34Q34 26 72 28Q155 32 248 27Q306 24 324 32M12 54Q43 57 85 47M278 53Q300 59 319 56" stroke="#ffebbc" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/>
+    <path d="M96 37 93 21 102 35M267 36 271 20 277 38M20 39l4 16 3-10M315 31l-1 19-4-18M54 9l-20 12 13-3" stroke="none" fill="#446d69" opacity=".76"/>
+    <g transform="translate(56 34) rotate(-12)" fill="#ffedc5" stroke="none">
+      <path d="M-10 7Q-10 2-4-2Q0-5 4-2Q10 2 10 7Q9 11 3 9Q0 8-3 9Q-9 11-10 7"/>
+      <ellipse cx="-10" cy="-3" rx="2.8" ry="4"/>
+      <ellipse cx="-4" cy="-9" rx="3" ry="4"/>
+      <ellipse cx="4" cy="-9" rx="3" ry="4"/>
+      <ellipse cx="10" cy="-3" rx="2.8" ry="4"/>
+    </g>
+  </g>
+</svg>

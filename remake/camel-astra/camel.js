@@ -94,6 +94,12 @@ const coats = [
   ["#975137", "#ce7545", "#773230", "#4d2230", "#8223a4", "#ea82ff", "#4f1465"],
 ];
 
+// 走路と着順表で同じゼッケンを使う。index は着順にかかわらず固定。
+export function raceBib(index) {
+  const [, , , , cloth, edge, fold] = coats[index];
+  return { number: Number(index) + 1, cloth, edge, fold };
+}
+
 // 鞍に固定された部分は胴と一緒に焼き込む。声掛けの輪の中心は (108, 23)。
 function jockey(p, cloth, edge, fold) {
   const steel = "#405063";
@@ -126,7 +132,8 @@ function jockey(p, cloth, edge, fold) {
 }
 
 export function createCamel(index = 0) {
-  const [fur, sun, mid, shade, cloth, edge, fold] = coats[Number(index)];
+  const [fur, sun, mid, shade] = coats[index];
+  const { number, cloth, edge, fold } = raceBib(index);
   const body = paint(184, 130, (p, c) => {
     p(
       "M53 78 C53 56 70 54 83 52 Q104 19 119 33 Q132 40 145 57 C181 61 171 101 158 108 Q153 113 146 110 Q120 119 93 110 L79 104 Q51 103 53 78Z",
@@ -153,7 +160,7 @@ export function createCamel(index = 0) {
     c.font = "italic 900 26px sans-serif";
     c.textAlign = "center";
     c.fillStyle = ink;
-    c.fillText(String(Number(index) + 1), 106, 72);
+    c.fillText(String(number), 106, 72);
     jockey(p, cloth, edge, fold);
   });
   const arm = paint(34, 18, (p) => {

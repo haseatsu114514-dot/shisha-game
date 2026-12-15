@@ -476,7 +476,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .ts-splash .ts-splash-copy .ts-crest { order: -1; }
 
 /* ===== css/battle-versus.css ===== */
-/* 縦のステージ（幅640）。一枚目は顔の寄り、二枚目はシーシャと立ち絵。 */
+/* 縦のステージ（幅640）。一枚目は顔の寄り、二枚目は紋章と立ち絵。 */
 .entrance.battle-vs {
   position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
   background: #0d0816; color: white; pointer-events: auto; touch-action: manipulation; cursor: pointer; outline: none;
@@ -686,35 +686,29 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] [data-id="kuraudo"] .vs-shop { font-size: 23px; letter-spacing: -.065em; }
 .vs-volts { z-index: 1; inset: 0; width: 100%; height: 100%; opacity: .72; }
 
-/* 提供画面と同じ特注台。受け皿まで51cm、全高69.7cm、ボウルとヒーマネは一辺20cm。 */
+/* 受け皿の輪と水面を中央に、ホースから着想した煙の曲線を左右に配する。 */
 .vs-mark {
   z-index: 2; width: 100%; height: 25%; isolation: isolate;
-  background: radial-gradient(ellipse 42% 48% at 50% 47%, #ffdc99, #d87b4a85 40%, #6a253d50 71%, transparent);
+  background: radial-gradient(ellipse 50% 40%, #f59c61a8, #70223d70 60%, transparent);
 }
 .battle-vs[data-count="4"] .vs-mark { height: 20%; }
-.vs-mark::before, .vs-mark::after {
+.vs-mark::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--smoke) center / 145% auto no-repeat; opacity: .8;
+  background: var(--smoke) center / 145% auto no-repeat; opacity: .72;
 }
-.vs-mark::after {
-  background: var(--ornament) center / 100% auto no-repeat;
-  mask-image: linear-gradient(90deg, black 37%, transparent 46% 54%, black 63%);
-}
-.vs-rig {
-  position: absolute; left: 50%; top: 39%; translate: -50% -50%; aspect-ratio: .632; height: 76%;
-  filter: drop-shadow(0 4px 4px #130618cc) drop-shadow(0 0 4px #ffefcc);
-}
-.vs-rig img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vs-rig img + img { inset: 10.86% auto auto 50%; translate: -50% -50%; width: auto; height: 28.6944%; }
+.vs-emblem { position: absolute; inset: 2% 1%; display: grid; place-items: center; }
+.vs-emblem img { position: absolute; filter: drop-shadow(0 3px 3px #0b0315); }
+.vs-scrolls { width: 100%; height: 100%; object-fit: contain; }
+.vs-medallion { height: 100%; max-height: 48cqw; width: auto; }
 .vs-type {
-  position: absolute; left: 50%; top: 84%; translate: -50% -50%; width: min(65cqw, 34cqh);
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(68cqw, 36cqh);
   text-align: center; font: 700 11cqw/1 var(--serif);
   filter: drop-shadow(0 3px 3px #000) drop-shadow(0 0 9px #200e1c);
 }
 .vs-type img { width: 100%; display: block; }
-.battle-vs[data-count="4"] .vs-type { width: min(54cqw, 28cqh); }
+.battle-vs[data-count="4"] .vs-type { width: min(59cqw, 31cqh); }
 
-/* 3.9秒で煙が割れ、最後の和音で台が中央に収まる。動きを抑える設定では寄らない。 */
+/* 煙の切れ目で紋章が開き、最後の和音で顔と文字が揃う。 */
 .battle-vs:not([data-mode="still"]) .vs-head { animation: vs-resolve .26s calc(var(--impact) - .22s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-caption { animation: vs-show .22s calc(var(--impact) - .05s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .25s calc(var(--impact) - .19s) ease-out backwards; }
@@ -724,11 +718,22 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 }
 .battle-vs[data-mode="full"]::before {
   content: ""; position: absolute; inset: 0; z-index: 1;
-  background: radial-gradient(ellipse 52% 44%, #ffe3aa, #a34739 45%, #3c142d 67%, #0e0817);
+  background: radial-gradient(ellipse 66% 36%, #ffd497, #83334c 43%, #31162e 67%, #0e0817);
   animation: vs-snap .34s calc(var(--impact) - .34s) forwards;
 }
 .battle-vs[data-mode="full"] .vs-volts { animation: vs-show .27s calc(var(--impact) - .33s) backwards; }
-.battle-vs[data-mode="full"] .vs-rig { animation: vs-seat calc(var(--impact) - var(--gate)) var(--gate) backwards; }
+/* 冒頭の盤の模様を、煙越しにもう一度だけ見せる。 */
+.battle-vs[data-mode="full"] .vs-emblem {
+  --span: calc(var(--impact) - var(--gate));
+}
+.battle-vs[data-mode="full"] .vs-emblem::before {
+  content: ""; position: absolute; width: 139%; aspect-ratio: 1; z-index: -1;
+  background: url("../img/ui/tournament-show/vs-dial.svg") center / contain no-repeat;
+  filter: invert(1) sepia(.7); opacity: 0;
+  animation: vs-echo var(--span) var(--gate) linear;
+}
+.battle-vs[data-mode="full"] .vs-medallion { animation: vs-seat var(--span) var(--gate) backwards; }
+.battle-vs[data-mode="full"] .vs-scrolls { animation: vs-unfurl var(--span) var(--gate) backwards; }
 .battle-vs[data-mode="full"] .vs-mark::before { animation: vs-billow 3.8s var(--gate) both; }
 .battle-vs[data-mode="full"] .vs-cross {
   inset: 0; z-index: 6; opacity: 0;
@@ -737,11 +742,23 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
     radial-gradient(ellipse 14% 18%, white 18%, #fff0bfbb 36%, #ef6c3970 70%, transparent);
   animation: vs-flux .87s calc(var(--gate) - .14s), vs-flux .88s calc(var(--impact) - .4s);
 }
+@keyframes vs-echo {
+  from { rotate: -30deg; }
+  16%, 75% { opacity: .18; }
+  to { rotate: 40deg; }
+}
 @keyframes vs-seat {
-  from { scale: 4.2; translate: -50% -36%; opacity: 0; }
-  21% { scale: 2.9; translate: -50% -36%; opacity: 1; }
-  80% { scale: 2.65; translate: -50% -36%; animation-timing-function: ease-in; }
-  96% { scale: .92; translate: -50% -50%; }
+  from { scale: .4; rotate: -78deg; opacity: 0; }
+  21% { scale: 1.85; rotate: 8deg; opacity: 1; }
+  43% { scale: 1.58; rotate: 0deg; }
+  79% { scale: 1.65; animation-timing-function: ease-in; }
+  96% { scale: .92; }
+  to { scale: 1; }
+}
+@keyframes vs-unfurl {
+  0%, 10% { clip-path: inset(0 50%); opacity: 0; }
+  35% { clip-path: inset(0); opacity: 1; }
+  75% { scale: 1.28; }
   to { scale: 1; }
 }
 @keyframes vs-billow {

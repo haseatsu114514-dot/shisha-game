@@ -1,9 +1,11 @@
-import { TRACKS, artUrl } from './tracks.mjs';
+import { TRACKS, courseTracks, artUrl } from './tracks.mjs';
+import { stretchTempo } from './master-tempo.mjs';
 import { loadClip } from './audio.mjs';
 import { keyMatch } from './model.mjs';
 
 // The opening pair can be changed without starting a set or loading a full deck.
-export function createLibrary(titleEl, { party, count, volume, muted, onChange }) {
+export function createLibrary(titleEl, { party, count, volume, muted, masterTempo, onChange }) {
+  const crate = courseTracks(party);
   const menu = titleEl.querySelector('.title-menu'), exit = titleEl.querySelector('#title-exit');
   const open = document.createElement('button'), panel = document.createElement('section');
   open.type = 'button';
@@ -19,12 +21,12 @@ export function createLibrary(titleEl, { party, count, volume, muted, onChange }
   panel.innerHTML = `
     <div class="library-heading">
       <button type="button" id="library-back" aria-label="変更せずにタイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <h2 id="library-title">最初の2曲を選ぶ</h2><span>${Object.keys(TRACKS).length}曲</span>
+      <h2 id="library-title">最初の2曲を選ぶ</h2><span>${crate.length}曲</span>
     </div>
     <div class="library-party"><b></b><span></span></div>
     <div class="library-slots">
-      <button type="button" id="library-a" class="a"><b>A</b><span>1曲目<strong></strong></span></button>
-      <button type="button" id="library-b" class="b"><b>B</b><span>2曲目<strong></strong></span></button>
+      <button type="button" id="library-a" class="a"><b>A</b><span>1曲目 <em></em><strong></strong></span></button>
+      <button type="button" id="library-b" class="b"><b>B</b><span>2曲目 <em></em><strong></strong></span></button>
     </div>
     <div class="library-tools">
       <p class="library-hint" aria-live="polite"></p>
@@ -65,15 +67,21 @@ export function createLibrary(titleEl, { party, count, volume, muted, onChange }
     const request = pending = new AbortController();
     try {
       context ??= new AudioContext();
-      const [buffer] = await Promise.all([loadClip(context, key, request.signal, 'high'), context.resume()]);
+      const [clip] = await Promise.all([loadClip(context, key, request.signal, 'high'), context.resume()]);
+      if (request.signal.aborted) return;
+      const bpm = TRACKS[key].bpm, ratio = TRACKS[draft[0]].bpm / bpm;
+      const lock = masterTempo();
+      const buffer = lock ? await stretchTempo(context, clip, ratio, request.signal, 0, bpm) : clip;
       if (request.signal.aborted) return;
       const gain = context.createGain(), now = context.currentTime;
       source = context.createBufferSource();
       source.buffer = buffer;
+      source.playbackRate.value = lock ? 1 : ratio;
+      const duration = buffer.duration / source.playbackRate.value;
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(volume, now + .04);
-      gain.gain.setValueAtTime(volume, now + buffer.duration - .2);
-      gain.gain.linearRampToValueAtTime(0, now + buffer.duration);
+      gain.gain.setValueAtTime(volume, now + duration - .2);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
       source.connect(gain).connect(context.destination);
       button.classList.add('listening');
       source.onended = () => {
@@ -87,7 +95,8 @@ export function createLibrary(titleEl, { party, count, volume, muted, onChange }
     }
   }
 
-  const covers = Object.entries(TRACKS).map(([key, track]) => {
+  const covers = crate.map(key => {
+    const track = TRACKS[key];
     const button = document.createElement('button');
     button.className = 'library-cover';
     button.type = 'button';
@@ -143,15 +152,15 @@ export function createLibrary(titleEl, { party, count, volume, muted, onChange }
   function render() {
     slots.forEach((slot, i) => {
       slot.setAttribute('aria-pressed', String(i === active));
-      slot.querySelector('strong').textContent = TRACKS[draft[i]].title;
+      const track = TRACKS[draft[i]], bpm = TRACKS[draft[0]].bpm;
+      slot.querySelector('strong').textContent = track.title;
+      slot.querySelector('em').textContent = (track.bpm === bpm ? '' : track.bpm + '→') + bpm + ' BPM';
     });
-    panel.querySelector('.library-party b').textContent = party.genres.join(' / ');
+    panel.querySelector('.library-party b').textContent = party.genres.join(' / ') + ' 限定';
     panel.querySelector('.library-party span').textContent = '勢い ' + party.arc[count].join(' → ');
     hint.textContent = `${active + 1}曲目を選ぼう${!keyMatch(...draft) ? '　キー不一致 −4点' : canListen ? '　♪ 試聴できます' : ''}`;
     for (const button of covers) {
       const i = draft.indexOf(button.dataset.track);
-      const track = TRACKS[button.dataset.track];
-      button.classList.toggle('in-genre', party.genres.includes(track.genre));
       button.dataset.deck = ['A', 'B'][i] ?? '';
       button.setAttribute('aria-pressed', String(i !== -1));
     }
@@ -199,13 +208,5 @@ export function createLibrary(titleEl, { party, count, volume, muted, onChange }
   document.addEventListener('visibilitychange', () => { if (document.hidden) silence(); });
   window.addEventListener('pagehide', silence);
   showPair();
-  return {
-    close,
-    changeParty(next) {
-      if (pair.every((key, i) => key === party.tracks[i])) pair = [...next.tracks];
-      party = next;
-      showPair();
-      onChange([...pair]);
-    },
-  };
+  return { close };
 }

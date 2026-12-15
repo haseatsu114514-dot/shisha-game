@@ -19,7 +19,12 @@
       "role": "案内と、郵便猫ミトン",
       "color": "#b8a3cc",
       "costumeRole": "mitten",
-      "costumeSpeaker": "郵便猫ミトン"
+      "costumeSpeaker": "郵便猫ミトン",
+      "extraCostumes": {
+        "灯台守のおじいさん": "keeper",
+        "遠い町の子": "child",
+        "屋根裏の絵描き": "painter"
+      }
     },
     {
       "id": "hajime",

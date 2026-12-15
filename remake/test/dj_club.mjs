@@ -228,6 +228,16 @@ check("djUrl passes the set, embed flag and the game's mute / BGM volume", () =>
   assert.deepEqual([url.searchParams.get("set"), url.searchParams.get("embed"), url.searchParams.get("mute"), url.searchParams.get("vol")], ["2", "1", "1", "1"]);
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("mute"), null);
 });
+check("club courses keep the three save slots and only offer the festival on SET 1", () => {
+  assert.deepEqual(dj.DJ_COURSES.map(c => [c.id, c.tracks, c.party.genres]), [
+    [1, 3, ["House", "Disco"]], [1, 3, ["EDM", "House"]],
+    [2, 4, ["Techno", "Trance"]], [3, 5, ["Synthwave", "Breaks"]],
+  ]);
+  const requested = (set, party) => new URL(dj.djUrl(set, { party })).searchParams.get("party");
+  assert.equal(requested(1, "festival"), "festival");
+  assert.equal(requested(1, "unknown"), null);
+  for (const id of [2, 3]) assert.equal(requested(id, "festival"), null);
+});
 check("djUrl passes the player's best total for the set only when there is one (DJF07)", () => {
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("best"), null);
   assert.equal(new URL(dj.djUrl(1, { best: 82.4 })).searchParams.get("best"), "82");

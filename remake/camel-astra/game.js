@@ -1,4 +1,5 @@
 import { createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
+import { raceBib } from "./camel.js";
 import { createTrack, finishLanes, PHOTO, HOME_STRETCH } from "./track.js";
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
@@ -62,8 +63,10 @@ export function mountRace(host, options = {}) {
   style.onload = style.onerror = () => node.style.removeProperty("visibility");
   style.rel = "stylesheet";
   style.href = stylesheet ?? assets("style.css");
+  const resultStyle = style.cloneNode();
+  resultStyle.href = assets("result.css") + new URL(style.href).search;
   root.innerHTML = view;
-  root.prepend(style);
+  root.prepend(style, resultStyle);
   host.append(node);
   const $ = (selector) => root.querySelector(selector);
   const all = (selector) => root.querySelectorAll(selector);
@@ -239,44 +242,71 @@ export function mountRace(host, options = {}) {
     resetInput();
     change("paused");
   }
-  let run;
+  let run, award;
   function marginText() {
     const other = s.rivals.find((r) => r.rank === (s.won ? 2 : 1));
     const margin = Math.abs(s.margin);
     const difference = margin < 0.005 ? "鼻差" : margin.toFixed(2) + " m 差";
     return (s.won ? "2着の" : "先頭の") + other.name + "と " + difference;
   }
+  function showRecord(stats) {
+    $(".show-order").setAttribute("aria-pressed", String(!stats));
+    $(".show-stats").setAttribute("aria-pressed", String(stats));
+    $(".order").hidden = stats;
+    $(".stats").hidden = !stats;
+    set($(".result-note"), stats || !award ? marginText() : award);
+  }
+  function saddlecloth(index) {
+    const { number, cloth, edge, fold } = raceBib(index);
+    const bib = document.createElement("span");
+    bib.className = "bib";
+    bib.setAttribute("role", "img");
+    bib.setAttribute("aria-label", "ゼッケン" + number + "番");
+    bib.style.setProperty("--cloth", cloth);
+    bib.style.setProperty("--edge", edge);
+    bib.style.setProperty("--fold", fold);
+    set(bib, number);
+    return bib;
+  }
   function results() {
     const cup = CAMEL_CUPS[level];
     Object.assign($(".result").dataset, { rank: run.rank, grade: run.grade, total: run.total });
-    set($(".result-level"), cup.name + "　/　" + cup.length + " m");
-    set($(".score"), run.total + "点　" + run.grade);
+    set($(".result-level span"), cup.name);
+    set($(".result h2 b"), run.rank);
+    set($(".rating strong"), run.grade);
+    set($(".score"), run.total);
     if (!onExit) {
       const key = "time." + cup.id;
       const record = Number(read(key));
       const best = !record || s.t < record;
       if (best) save(key, s.t);
-      set($(".best"), best ? "自己ベスト更新" : "ベスト " + timeText(record));
+      set($(".best"), timeText(best ? s.t : record, 3));
+      $(".result").classList.toggle("new-best", best);
     }
-    set($(".result h2"), s.won ? "優勝！" : s.rank + "着");
-    set($(".margin"), marginText());
+    award = onExit ? menu.record(run) : "";
     const rows = s.order.map((id, i) => {
-      const runner = s.rivals.find((r) => r.id === id);
+      const lane = s.photo.lanes.find((r) => r.id === id);
       const row = document.createElement("li");
       row.dataset.id = id;
-      const rank = document.createElement("b"),
+      const place = document.createElement("span"),
+        rank = document.createElement("b"),
         label = document.createElement("strong"),
         time = document.createElement("span");
-      set(rank, i + 1 + "着");
-      set(label, runner ? runner.name : "ハビーバ");
-      if (!runner) {
+      set(rank, i + 1);
+      place.className = "placing";
+      place.append(rank, "着");
+      set(label, lane.name);
+      if (id === "player") {
+        set($(".board-name"), lane.name);
         const player = document.createElement("small");
         set(player, "あなた");
         label.append(player);
       }
       // 10 cm 程度の差だと百分の一秒では同じタイムに見える。
-      set(time, timeText(runner ? runner.finishedAt : s.t, 3));
-      row.append(rank, label, time);
+      const finish = id === "player" ? s.finishedAt : s.rivals.find((r) => r.id === id).finishedAt;
+      time.className = "finish-time";
+      set(time, timeText(finish, 3));
+      row.append(place, saddlecloth(lane.index), label, time);
       return row;
     });
     $(".order").replaceChildren(...rows);
@@ -285,15 +315,8 @@ export function mountRace(host, options = {}) {
       s.bestCombo,
       s.duelWins + " / " + (s.duelWins + s.duelLosses),
     ];
-    all(".stats b").forEach((el, i) => set(el, values[i]));
-    const advice = onExit
-      ? menu.record(run)
-      : s.won
-        ? (s.perfect ? s.perfect + "回の PERFECT！" : "ハビーバが先頭でゴール！")
-        : s.miss > 4
-          ? "輪が重なったら声掛け。スタミナも戻るよ。"
-          : "終盤までムチを残すと一気に加速できるよ。";
-    set($(".advice"), advice);
+    all(".stats dd:not(.best)").forEach((el, i) => set(el, values[i]));
+    showRecord(false);
     change("result");
   }
 
@@ -536,6 +559,8 @@ export function mountRace(host, options = {}) {
   action(".prev", () => select(level - 1));
   action(".next", () => select(level + 1));
   if (!onExit) action(".start", start);
+  action(".show-order", () => showRecord(false));
+  action(".show-stats", () => showRecord(true));
   action(".retry", start);
   action(".pause", pause);
   action(".resume", () => change(previous));

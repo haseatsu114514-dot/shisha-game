@@ -13,7 +13,7 @@
 // is held for the entry line (予約) and comes in exactly on it; a little late starts at once where it would have been had it been on time,
 // so the phrases still line up. Further out than the OK band the ▶ is not taken (it shakes its head; nothing is lost). After the grace
 // bars the outgoing track only stops once the incoming one can be heard, so a forgotten fader never leaves the room in silence.
-import { TRACKS } from './tracks.mjs';
+import { TRACKS, courseTracks } from './tracks.mjs';
 export const PHRASE = 32;      // 8 bars of 4/4
 export const SCRATCH_BEATS = 12; // Three bars between handover and track selection.
 export const SCRATCH_MAX = 3;
@@ -90,21 +90,23 @@ const BLENDS = {
   skyTrance: ['chronos','technomania','goodnightmare'],
   keepMovin: ['funkyHouse','chronos','boogie'],
 };
-// The brief rewards fitting the party throughout the set, independently of
-// the crowd's instant request. Include the first record even if B started.
+// Genre controls admission. Once in the crate, energy determines the value
+// of a record in this slot, independently of the crowd's instant request.
 export function partyFit(party, count, slot, key) {
   const track = TRACKS[key], target = party.arc[count][slot];
   const genre = party.genres.includes(track.genre);
-  const energy = Math.max(0, 12 - 6 * Math.abs(track.energy - target));
-  return { target, genre, energy, points: (genre ? 18 : 0) + energy };
+  const energy = 30 - 6 * Math.abs(track.energy - target);
+  return { target, genre, energy, points: genre ? energy : 0 };
 }
 
-// Both routes mix in key. Guarantee a good match for the brief on at least
-// one side, even if the crowd asks for something different this time.
+// Keep every available in-key pick if there are fewer than two. Only the
+// remaining slots can be filled out of key, never outside the course.
 export function offerTracks(m, deck) {
   const from = m.decks[m.master].track;
-  const pool = Object.keys(TRACKS).filter(key => !m.played.includes(key) && keyMatch(from, key));
-  const request = requestFor(m, from, pool);
+  const available = courseTracks(m.party).filter(key => !m.played.includes(key));
+  const compatible = available.filter(key => keyMatch(from, key));
+  const pool = compatible.length >= 2 ? compatible : available;
+  let request = requestFor(m, from, pool);
   const pick = list => {
     const favorites = list.filter(key => BLENDS[from]?.includes(key));
     const records = [...favorites, ...favorites, ...favorites, ...list];
@@ -112,8 +114,9 @@ export function offerTracks(m, deck) {
   };
   const matches = key => energyMatch(request, from, key);
   const fit = key => partyFit(m.party, m.count, m.played.length, key).points;
-  const best = Math.max(...pool.map(fit));
-  const featured = pick(pool.filter(key => fit(key) === best));
+  const candidates = compatible.length ? compatible : available;
+  const best = Math.max(...candidates.map(fit));
+  const featured = pick(candidates.filter(key => fit(key) === best));
   const options = pool.filter(key => key !== featured);
   const contrast = options.filter(key => matches(key) !== matches(featured));
   const otherGenre = options.filter(key => TRACKS[key].genre !== TRACKS[featured].genre);
@@ -122,6 +125,11 @@ export function offerTracks(m, deck) {
   const alternatives = contrast.length ? contrast : otherGenre.length ? otherGenre : options;
   const close = alternatives.filter(key => fit(key) >= best - 6);
   const other = pick(close.length && m.rng() < .7 ? close : alternatives);
+  // With a small crate both may answer the same wish. Give the crowd a
+  // more specific request whenever the two energy changes permit one.
+  if (matches(featured) && matches(other)) {
+    request = Object.keys(REQUESTS).find(r => energyMatch(r, from, featured) !== energyMatch(r, from, other)) ?? request;
+  }
   const [floor, challenge] = matches(featured) ? [featured, other] : [other, featured];
   const floorIndex = m.rng() < .5 ? 0 : 1;
   return { deck, request, floorIndex, options: floorIndex ? [challenge, floor] : [floor, challenge] };
@@ -143,6 +151,11 @@ function planDrifts(m) {
 }
 /** allowance: extra beats added to every ▶ timing band (the main game's monitor headphones, VOL07: PHONES_ALLOWANCE). 0 = the club's house setup. */
 export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE, lead = LEAD, party = set.party } = {}) {
+  const crate = courseTracks(party);
+  if (!Array.isArray(set.tracks) || set.tracks.length !== 2 || set.tracks[0] === set.tracks[1] ||
+      !crate.includes(set.tracks[0]) || !crate.includes(set.tracks[1])) {
+    set = { ...set, tracks: party.tracks };
+  }
   const m = { set, party, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
     decks: [makeDeck(set.tracks[0]), makeDeck(set.tracks[1], TRACKS[set.tracks[0]].bpm)],
     running: false, resumeDecks: [], mix: 0, master: 0, phase: 'idle', cue: null, select: null, transitions: [], floor: .5,
@@ -230,6 +243,7 @@ export function chooseTrack(m, index, now) {
   const s = m.select; if (!s || m.phase !== 'select') return null;
   if (index !== 0 && index !== 1) return null;
   const key = s.options[index], route = index === s.floorIndex ? 'floor' : 'challenge';
+  if (m.played.includes(key) || !courseTracks(m.party).includes(key)) return null;
   m.decks[s.deck] = incomingDeck(m, key);
   m.played.push(key); m.pendingPick = route;
   if (route === 'floor') m.floor = clamp(m.floor + PICK_FLOOR, 0, 1);
@@ -352,16 +366,15 @@ export function finishScratch(m) {
   m.phase = 'select';
   return true;
 }
-/** The set: scale technical points by difficulty. Programming is worth 30.
- * The two opening records are the only pair that can be out of key. */
+/** Programming is worth 30. Score the actual play order, including B-first starts. */
 export function scoreSet(m) {
   const t = m.transitions; if (!t.length) return null;
   const technique = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
   const order = [t[0].from, ...t.map(x => x.to)];
   const fits = order.map((key, i) => partyFit(m.party, m.count, i, key));
-  const inKey = keyMatch(order[0], order[1]);
+  const keyMisses = order.slice(1).filter((key, i) => !keyMatch(order[i], key)).length;
   const genreHits = fits.filter(f => f.genre).length;
-  const selection = Math.max(0, Math.round(fits.reduce((s, f) => s + f.points, 0) / fits.length) - (inKey ? 0 : 4));
+  const selection = Math.max(0, Math.round(fits.reduce((s, f) => s + f.points, 0) / fits.length) - 4 * keyMisses);
   const tech = Math.round(technique * m.set.techMax / 100);
   const base = tech + selection;
   const fxBonus = t.filter(x => x.fx === 'PERFECT').length;
@@ -369,7 +382,7 @@ export function scoreSet(m) {
   // Count only completed transitions. A cancelled reservation never earns points.
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
   const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
-  return { total, base, tech, selection, genreHits, inKey, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+  return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
     transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
