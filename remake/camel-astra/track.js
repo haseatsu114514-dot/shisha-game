@@ -723,6 +723,15 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   return {
     resize,
     draw,
+    // 着順表にも走路と同じ毛色と鼻革を使う。
+    portrait(index) {
+      const face = document.createElement("canvas");
+      face.width = 144;
+      face.height = 96;
+      face.setAttribute("aria-hidden", "true");
+      runners[index](face.getContext("2d"), 136, 65, 2.1, 0, 0, 0, false, 0, 100, true);
+      return face;
+    },
     burst(t) {
       burstAt = t;
     },
