@@ -47,7 +47,7 @@ export function exhibitionResultReason(tally) {
   const second = tally.second.hajime - tally.second.machine;
   const total = tally.total.hajime - tally.total.machine;
   if (total > 0) return `二台目の挙手で${second}票差をつけ、合計${total}票差で逆転した。`;
-  if (total === 0) return `二台目で${second}票差を返し、合計で並んだ。`;
+  if (total === 0) return `合計は${tally.total.hajime}対${tally.total.machine}。一台目を${tally.first.machine}対${tally.first.hajime}で取った9000の勝ち。`;
   return second < 0 ? `二台目で${-second}票差がつき、合計で${-total}票届かなかった。`
     : `二台目は同票。一台目の${-total}票差が残った。`;
 }

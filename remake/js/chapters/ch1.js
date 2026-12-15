@@ -63,7 +63,7 @@ import { craftRecognition } from "../craft/recognition.js";
 import { flavorCardButton } from "../craft/flavor-card-share.js";
 import { playCh1Title } from "./ch1-title-motion.js";
 import { giveSumiRig, giveEarlyHomeRig } from "../daily/home-rig.js";
-import { judgeNaruMatch, naruMatchReview } from "./naru-match.js";
+import { judgeNaruMatch, naruMatchReview, NARU_MATCH_BASELINE, rivalScoreResult } from "./naru-match.js";
 import { showRivalVerdict } from "../craft/vote-roulette.js";
 import { configureFirstBrew, firstBrewOrder, rememberFirstBrew, serveFirstBrew } from "./first-brew.js";
 import { recordTournamentLoss, retryAssistOffer, applyRetryAssistChoice } from "./retry-assist.js";
@@ -640,7 +640,12 @@ async function naruMatch(progress) {
   if (!progress.feedbackRead) {
     if (progress.failed) await read("remake_preparation_failed");
     const review = DB.dialogues.remake_naru_match_review;
-    const match = progress.match || { result: "draw", heat: "naru", served: "unknown" };
+    // 旧版の引き分けは保存済みの点で決着する。採点記録のない旧セーブは同点扱い。
+    const match = progress.match ||= { heat: progress.failed ? "failed" : "naru", served: "unknown", failed: !!progress.failed };
+    if (match.result !== "win" && match.result !== "lose") {
+      match.result = match.failed || progress.failed ? "lose"
+        : rivalScoreResult(match.score ?? NARU_MATCH_BASELINE.total, NARU_MATCH_BASELINE.total);
+    }
     const { tasting, verdict } = naruMatchReview(review, match);
     await read({ ...review, lines: tasting, branches: {} });
     if (!await showRivalVerdict("naru", match.result, isCurrent)) {

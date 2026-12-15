@@ -2268,7 +2268,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "葉はダブルアップル十二グラムだけ。機材も揃える。二本の合計で、同数は引き分け"
+          "text": "葉はダブルアップル十二グラムだけ。機材も揃える。二本の合計が並んだら、一本目の票が多い方の勝ち"
         },
         {
           "speaker": "dr_charcoal",
@@ -3160,7 +3160,7 @@
           "text": "今日の二台の手順も、ノートへ書いた。捨てずに、ケースへしまう。"
         }
       ],
-      "comment": "敗北・引き分け後の席。勝利フラグを立てず、after_matchと後日談へ続く。後日の再挑戦は任意。"
+      "comment": "敗北後の席。勝利フラグを立てず、after_matchと後日談へ続く。後日の再挑戦は任意。"
     },
     {
       "dialogue_id": "ch5_doctor_after_match",
@@ -4670,7 +4670,7 @@
           "text": "博士は、記録の画面から目を上げなかった。"
         }
       ],
-      "comment": "出典: NEW-TEXT.md §5。接続済み（ch5-progress.js CH5_MATCH_SCENES.afterglow）。勝利時だけ ch5_second_cup_result の後に一度読み、読了で CH5_AFTERMATH の後日談へ進む。敗北・引き分け時には読まない。Q13の会場はSMOKE LAB、customer は二台目の前に時間があると答えた試喫客。拍手の行に人数は出さない。9000の小さな関節音は ch5_match_day_arrival の同じ描写を受ける。"
+      "comment": "出典: NEW-TEXT.md §5。接続済み（ch5-progress.js CH5_MATCH_SCENES.afterglow）。勝利時だけ ch5_second_cup_result の後に一度読み、読了で CH5_AFTERMATH の後日談へ進む。敗北時には読まない。Q13の会場はSMOKE LAB、customer は二台目の前に時間があると答えた試喫客。拍手の行に人数は出さない。9000の小さな関節音は ch5_match_day_arrival の同じ描写を受ける。"
     },
     {
       "dialogue_id": "ch5_schedule_contact",
@@ -4806,7 +4806,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "もう一度吸いたい方に一票ずつ。二本の合計で、同じ数なら引き分け"
+            "text": "もう一度吸いたい方に一票ずつ。合計が並んだら、一本目で決める"
           },
           {
             "speaker": "dr_charcoal",

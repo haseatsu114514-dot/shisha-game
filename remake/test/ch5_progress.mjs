@@ -447,7 +447,7 @@ assert.equal(chapterFiveSecondCupVotes(100, true), chapterFiveSecondCupVotes(0))
 // 二本目の完成後は票・結果を保存から読む。同数は勝ちにならず、敗北と同じ後日談へ進む。
 for (const [total, category, expected, reason] of [
   [90, "steady", "win", "二台目の挙手で6票差をつけ、合計4票差で逆転した。"],
-  [84, "recovered", "tie", "二台目で2票差を返し、合計で並んだ。"],
+  [84, "recovered", "loss", "合計は40対40。一台目を21対19で取った9000の勝ち。"],
   [81, "offband", "loss", "二台目は同票。一台目の2票差が残った。"],
   [63, "offband", "loss", "二台目で12票差がつき、合計で14票届かなかった。"],
 ]) {
@@ -481,8 +481,8 @@ for (const [total, category, expected, reason] of [
   };
   assert.equal(outcomeFor(95), "win");
   assert.equal(outcomeFor(85, "recovered"), "win");
-  assert.equal(outcomeFor(84.9, "recovered"), "tie");
-  assert.equal(outcomeFor(83, "recovered"), "tie");
+  assert.equal(outcomeFor(84.9, "recovered"), "loss");
+  assert.equal(outcomeFor(83, "recovered"), "loss");
   assert.equal(outcomeFor(82.9, "recovered"), "loss");
   assert.equal(outcomeFor(78, "recovered"), "loss");
   assert.equal(outcomeFor(60, "offband"), "loss");
@@ -510,7 +510,8 @@ for (const [total, category, expected, reason] of [
 {
   const tied = toBeforeSecond();
   assert.equal(recordChapterFiveSecondCup(tied, { total: 84, category: "recovered" }), true);
-  assert.equal(chapterFiveMatchOutcome(tied), "tie");
+  assert.equal(chapterFiveMatchOutcome(tied), "loss");
+  assert.deepEqual(chapterFiveVoteTally(tied).total, { hajime: 40, machine: 40 });
   rejects(tied, v => completeChapterFiveScene(v, CH5_MATCH_SCENES.win));
   assert.equal(completeChapterFiveScene(tied, CH5_MATCH_SCENES.loss), true);
   assert.equal(tied.flags._ch5.won, false);
@@ -534,7 +535,7 @@ for (const [total, category, expected, reason] of [
   };
   const cases = [
     [{ total: 90, category: "steady" }, "win", CH5_AFTER_MATCH_OPENINGS.win],
-    [{ total: 84, category: "recovered" }, "tie", CH5_AFTER_MATCH_OPENINGS.tie],
+    [{ total: 84, category: "recovered" }, "loss", CH5_AFTER_MATCH_OPENINGS.tie],
     // 合計は9000だが、二台目の9000の挙手は一台目（21）より少ない 20 → 「票が減りました」
     [{ total: 82, category: "recovered" }, "loss", CH5_AFTER_MATCH_OPENINGS.lossClose],
     // 二台目も9000の挙手が減っていない負け → 「票が割れました」（減ったとは言わない）

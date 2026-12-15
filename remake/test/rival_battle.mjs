@@ -19,9 +19,14 @@ assert.equal(M.rivalBaseline("dr_charcoal", atLevel(5)), 87);
 assert.equal(M.rivalBaseline("shisha_9000", atLevel(5)), null, "シーシャ9000は対象外");
 assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 
-// 勝敗判定: 基準点±4が引き分け（なる戦と同じ幅）
+// 勝敗判定: 基準点を比べ、同点なら挑戦者の勝ち
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
-assert.equal(M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5)).result, "draw");
+for (const rival of Object.keys(M.RIVAL_BATTLE_BASE)) {
+  const s = atLevel(5), base = M.rivalBaseline(rival, s);
+  for (const [diff, expected] of [[-1, "lose"], [0, "win"], [1, "win"]]) {
+    assert.equal(M.judgeRivalBattle(craft(base + diff), { craftQuality: base + diff }, rival, s).result, expected);
+  }
+}
 assert.equal(M.judgeRivalBattle(craft(60), { craftQuality: 60 }, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5)).result, "lose", "崩れた一台は負け");
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5)).result, "lose");
@@ -45,7 +50,6 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.equal(volk.length, 1);
   assert.equal(volk[0].speaker, undefined);
   assert.ok(M.rivalBattleResultLines("naru", "lose").length >= 1);
-  assert.ok(M.rivalBattleResultLines("naru", "draw").length >= 1);
 }
 
-console.log("rival battle: PASS (level-scaled baselines, win/draw/lose judging, _battle_wins + chapter win recording, result lines)");
+console.log("rival battle: PASS (level-scaled baselines, win/lose judging, _battle_wins + chapter win recording, result lines)");

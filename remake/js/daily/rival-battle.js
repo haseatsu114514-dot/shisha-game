@@ -3,14 +3,14 @@
 // 勝敗の扱いはオーナー決定（#5239）:
 // - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
 //   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
-// - 負け・引分は記録も消費もなし。軽いノリで、また挑める。
+// - 負けは記録も消費もなし。軽いノリで、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
 import { realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
 import { computeShisha } from "../craft/score.js";
-import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
+import { NARU_MATCH_BASELINE, rivalScoreResult } from "../chapters/naru-match.js";
 
 // 相手の基準点（レベル5の頃の目安）。なるは本編の一台勝負の基準点そのまま。
 // 後の章の相手ほど強く置く。レベルが上がると相手も少しずつ強くなる（#5239「はじめのレベルに合わせて強く・勝率五分五分が目安」）。
@@ -41,8 +41,7 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   const score = Math.round(avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score));
-  const diff = score - baseline;
-  const result = diff >= NARU_MATCH_DRAW_MARGIN ? "win" : diff <= -NARU_MATCH_DRAW_MARGIN ? "lose" : "draw";
+  const result = rivalScoreResult(score, baseline);
   return { result, score, baseline, failed: false };
 }
 
@@ -61,38 +60,31 @@ const RESULT_LINES = {
   naru: {
     win: [["naru", "……やるじゃねえか。ノートの右側、今日からお前の場所だな"], ["hajime", "（なるさんに勝った。……この一台、覚えておこう）"]],
     lose: [["naru", "まだまだ。右側は空けとくから、また並べに来いよ"], ["hajime", "（次は、俺の一台が選ばれるように）"]],
-    draw: [["naru", "甲乙つけがてえな。……よし、次で決めようぜ"]],
   },
   adam: {
     win: [["adam", "参ったな。……常連の顔が、目に浮かぶ一台だった"], ["hajime", "（アダムさんに勝てた。でも、気を抜くな）"]],
     lose: [["adam", "悪くない。だが『いつもの』には、まだ届いておらん"], ["hajime", "（また来ます。今度は選ばれる一台を）"]],
-    draw: [["adam", "ふむ。客も迷うだろうな。……次で決めよう"]],
   },
   minto: {
     win: [["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたいやつだった♡"], ["hajime", "（みんとに勝った。……指名料は、なしでいいよ）"]],
     lose: [["minto", "みんとの勝ちっ。……でも、はじめくんの、途中の香り好きだったよ？"], ["hajime", "（次は最後まで、おかわりされる一台を）"]],
-    draw: [["minto", "どっちもおかわり、だって。これって引き分け？ もう一回しよ？"]],
   },
   ageha: {
     win: [["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも"], ["hajime", "（あげはさんに勝てた。……答え合わせ、合格かな）"]],
     lose: [["ageha", "うちの勝ちー。でもハジメっちの、友達が『もう一口』って言ってたよ？"], ["hajime", "（また作ってこよう。今度は俺のが選ばれるように）"]],
-    draw: [["ageha", "えー、決まんないじゃん。次、もう一台ずつね？"]],
   },
   kumicho: {
     win: [["kumicho", "やるじゃねえか、あんちゃん。客の肩の力が、すっと抜けてたよ"], ["hajime", "（神崎さんに勝てた。……稽古の成果かな）"]],
     lose: [["kumicho", "惜しいねえ。でも、悪い煙じゃなかったよ。また稽古といきやしょう"], ["hajime", "（次は、もっとくつろげる一台を）"]],
-    draw: [["kumicho", "こりゃあ、甲乙つけられねえや。次で決めやしょう"]],
   },
   kuraudo: {
     win: [["kuraudo", "……いい音だった。俺のより、残る一台だった"], ["hajime", "（クラウドさんに勝てた。……この曲、また聴きたいな）"]],
     lose: [["kuraudo", "……まだ、最初の音だけだ。続きは、また今度"], ["hajime", "（次は最後の音まで、香りで追いかけよう）"]],
-    draw: [["kuraudo", "……甲乙、つけがたい。次で決めよう"]],
   },
 };
 const GENERIC_LINES = {
   win: [[null, "一台勝負は、はじめの勝ちだった。"]],
   lose: [[null, "一台勝負は、相手の勝ちだった。……また挑もう。"]],
-  draw: [[null, "甲乙つけがたい一台勝負だった。"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
 export function rivalBattleResultLines(who, result) {
@@ -136,7 +128,8 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   }
   save();
   const lines = rivalBattleResultLines(who, match.result);
-  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
+  const tiebreak = match.score === match.baseline ? "（同点は挑戦者の勝ち）" : "";
+  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${tiebreak}${earned > 0 ? "　経験値＋" + earned : ""}` });
   if (lines.length && current()) {
     const { play } = await import("../vn/engine.js");
     await play({ dialogue_id: `rival_battle_result_${who}`, lines, branches: {} }, { bg });

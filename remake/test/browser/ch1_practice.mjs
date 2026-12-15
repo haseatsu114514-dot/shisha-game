@@ -194,7 +194,7 @@ await suite("ch1-practice", async run => {
       assert.equal(r.state.flags._ch1_mid.naruMatch, true); assert.equal(r.state.flags._ch1_mid.choice, undefined);
       assert(!r.entries.includes("remake_midcheck_review")); assert(!r.entries.includes("remake_midcheck_intro"));
       assert(r.entries.includes("remake_naru_match_invite")); assert(r.entries.includes("remake_naru_match_review"));
-      assert(["win", "draw", "lose"].includes(r.state.flags._ch1_mid.match.result));
+      assert(["win", "lose"].includes(r.state.flags._ch1_mid.match.result));
       assert.equal(r.state.flags._met_naru, true); assert.equal(r.state.met.naru, true);
       resourcesUnchanged(r.state, true); await assertFits(page, ".vn-box");
     }, options);

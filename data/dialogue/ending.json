@@ -1,5 +1,5 @@
 {
-  "comment": "第5章の勝ち/負け/引き分けからの後日談。story_routes.jsonの順序。七人のうち恋人の個別後日談は条件を満たす一人のみ、友人/なしもdaily_smokeへ。",
+  "comment": "第5章の勝ち/負けからの後日談。story_routes.jsonの順序。七人のうち恋人の個別後日談は条件を満たす一人のみ、友人/なしもdaily_smokeへ。",
   "dialogues": [
     {
       "dialogue_id": "ending_start",

@@ -644,7 +644,8 @@ const secondCupTally = cup => ({
 
 function secondCupOutcome(cup) {
   const tally = secondCupTally(cup);
-  return tally.hajime > tally.machine ? "win" : tally.hajime === tally.machine ? "tie" : "loss";
+  // 合計票が並んだときは、一台目を21対19で取った9000が勝つ。
+  return tally.hajime > tally.machine ? "win" : "loss";
 }
 
 /** 保存済みの二本の挙手（一本目・二本目・合計）を読む。二本目が未制作なら null。 */
@@ -679,7 +680,7 @@ export function recordChapterFiveSecondCup(value, { total, category, failed = fa
 }
 
 /**
- * SHISHA-9000 との勝敗。"win" / "tie" / "loss"。二本目が未制作なら null。
+ * SHISHA-9000 との勝敗。"win" / "loss"。二本目が未制作なら null。
  * 二本目の記録が無いまま勝ちの場面を読んだ旧保存（勝ち固定の頃）だけは "win" として続きを読ませる。
  */
 export function chapterFiveMatchOutcome(value) {
@@ -696,7 +697,10 @@ function afterMatchOpening(progress) {
   // 二本目の記録が無いのは勝ち固定の頃の旧保存だけ（負け・同数は記録なしでは確定できない）。
   const outcome = cup != null ? secondCupOutcome(cup) : progress.won === false ? "loss" : "win";
   if (outcome === "win") return CH5_AFTER_MATCH_OPENINGS.win;
-  if (outcome === "tie") return CH5_AFTER_MATCH_OPENINGS.tie;
+  if (cup) {
+    const tally = secondCupTally(cup);
+    if (tally.hajime === tally.machine) return CH5_AFTER_MATCH_OPENINGS.tie;
+  }
   return cup != null && cup.votes.machine < CH5_FIRST_CUP_VOTES.machine
     ? CH5_AFTER_MATCH_OPENINGS.lossClose : CH5_AFTER_MATCH_OPENINGS.loss;
 }
@@ -998,7 +1002,7 @@ export function completeChapterFiveScene(value, id) {
       // 負け/同数は勝利フラグなしで後日談へ続く（progression_contract.loss）。
       if (progress.read[CH5_MATCH_SCENES.win] === true
         || progress.read[CH5_MATCH_SCENES.loss] === true) return false;
-      if (!["loss", "tie"].includes(chapterFiveMatchOutcome(value))) return false;
+      if (chapterFiveMatchOutcome(value) !== "loss") return false;
       progress.read[id] = true;
       progress.won = false;
       progress.part = "aftermath";

@@ -3443,14 +3443,6 @@
             "text": "……今日の一台は、はじめだ"
           }
         ],
-        "result_draw": [
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "beat": 600,
-            "text": "……決めきれねえな。今日は引き分けだ"
-          }
-        ],
         "result_lose": [
           {
             "speaker": "sumi",
@@ -3479,28 +3471,6 @@
             "speaker": "hajime",
             "face": "smile",
             "text": "……はい。本番でも、負けません"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "なるは片手を上げて、店を出ていった。"
-          }
-        ],
-        "naru_draw": [
-          {
-            "speaker": "naru",
-            "face": "smile",
-            "text": "引き分けかよ。……張り合いが出てきたじゃねえか"
-          },
-          {
-            "speaker": "naru",
-            "face": "normal",
-            "text": "決着は本番だな。それまでに、もっと詰めてこい"
-          },
-          {
-            "speaker": "hajime",
-            "face": "serious",
-            "text": "はい。次は、はっきり勝ちます"
           },
           {
             "speaker": "",

@@ -1169,6 +1169,22 @@ export const SE = {
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
+  // 開票機の爪。高速では短い接点音、最後の三コマだけ低い胴鳴りを重ねる。
+  verdictClick: (braking) => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ dur: .023, vol: .12, filter: braking ? 1950 : 3100, q: 1.7 });
+    tone({ freq: braking ? 450 : 830, to: 180, type: "triangle", dur: braking ? .095 : .033, vol: .12 });
+  },
+  // 暗転明けの一打。低い太鼓から金属の倍音を積み、名前の出る間だけ余韻を残す。
+  verdictSting: () => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 146, to: 45, type: "sine", dur: .32, vol: .39 });
+    noise({ dur: .42, vol: .14, filter: 3600, sweepTo: 950, type: "highpass" });
+    for (const [freq, delay] of [[293.66, 0], [440, .052], [587.33, .10], [739.99, .15]]) {
+      tone({ freq, type: "triangle", delay, dur: .82, vol: .105, attack: .016 });
+      tone({ freq: freq * 2.01, delay, dur: .33, vol: .037 });
+    }
+  },
   // 配合の録音が間に合わない時と、サンドボードの稲妻で使う上昇音。
   mixGram: (fill = 0) => {
     const f = 620 * 2 ** Math.max(0, Math.min(1, Number(fill) || 0));

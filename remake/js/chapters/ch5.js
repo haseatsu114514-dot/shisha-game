@@ -545,15 +545,15 @@ async function renderMatch(owner) {
   if (tally && !cup.verdictShown && !chapterFiveRead(state, sequence[0])) {
     const { showVoteRoulette } = await import("../craft/vote-roulette.js");
     const contestants = ["hajime", "shisha_9000"];
-    const winners = outcome === "tie" ? contestants : [outcome === "win" ? "hajime" : "shisha_9000"];
-    if (!current(owner) || !await showVoteRoulette({ contestants, winners, names: { shisha_9000: realName("shisha_9000") }, title: "二台分の挙手",
-      resultLabel: outcome === "tie" ? "引き分け" : "勝者", isCurrent: () => current(owner) })) return;
+    const winner = outcome === "win" ? "hajime" : "shisha_9000";
+    if (!current(owner) || !await showVoteRoulette({ contestants, winner, names: { shisha_9000: realName("shisha_9000") }, title: "二台分の挙手",
+      resultLabel: "勝者", isCurrent: () => current(owner) })) return;
     if (!current(owner)) return;
     cup.verdictShown = true;
     save({ quiet: true });
   }
   const cardAction = flavorCardButton({ mix: cup?.mix, event: "EXHIBITION MATCH" });
-  card(owner, "match", "二台分の挙手", "同じ観客が、二台とも吸った。合計で決まる。", [
+  card(owner, "match", "二台分の挙手", "同じ観客が、二台とも吸った。合計が同じときは、一台目の票で決まる。", [
     cardAction,
     button(owner, "結果を聞く", "continue", async () => {
       for (const id of sequence) {

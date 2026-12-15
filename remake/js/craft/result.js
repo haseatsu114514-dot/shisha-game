@@ -15,7 +15,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { craftRankProgress } from "./rank-hud.js";
 import { revealTournamentVotes } from "./tournament-reveal.js";
 import { SENSU_BAR } from "./score.js";
-import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1BeforeLastStandings } from "./ch1-votes.js";
+import { castCh1Votes, isSakuraiVotes, SAKURAI, sakuraiFocusOf, ch1RoundPoints, ch1Standings, ch1BeforeLastStandings } from "./ch1-votes.js";
 import { evaluationOf, judgeComment, judgeDeductionReason } from "./feedback.js";
 import { craftRecognition } from "./recognition.js";
 import { givenBy, voteStack as stackOf, judgePanel as panelOf, judgeLegend as legendOf, JUDGE_LOOK, gaugeScale, totalGauge, gainMark } from "./tournament-graphics.js";
@@ -280,13 +280,19 @@ function sakuraiBoard(p, index) {
   };
 }
 
+// 順位表のない旧保存も、新審査で開始した試合なら本編と同じ同点判定を使う。
+function finalStandings(progress, table, craftTotal) {
+  if (progress) return progress.result?.rows ?? ch1Standings(progress, craftTotal).rows;
+  const points = totals(table);
+  return ordered(points).map((id, i) => ({ id, rank: i + 1, points: points[id] }));
+}
+
 /** 千須の最終回の配点は、優勝者が決まった後の順位表で初めて明かす。 */
 export function showCh1VoteResult(rank, attempt = null, craft = null) {
   const owner = state;
   const progress = attempt?.rulesVersion >= 2 ? attempt.voteAttempt : null;
   const votes = progress?.votes || pointTable(rank);
-  const values = totals(votes, JUDGES.length, progress?.baseVotes);
-  const rows = progress?.result?.rows || ordered(values).map(id => ({ id, rank: rankOf(id, values), points: values[id] }));
+  const rows = finalStandings(progress, votes, craft?.total ?? attempt?.lastTotal);
   // 最終回の直前に表示した盤面から開票を再開する。旧配点の途中経過は同じ固定表を使う。
   const last = progress?.finalVotes;
   const before = last ? Object.fromEntries(JUDGE_IDS.map(judge => [judge, Object.fromEntries(CONTESTANTS.map(id =>
@@ -305,14 +311,13 @@ export async function resultTable(cs, rank, attempt = null) {
     const baseVotes = attempt?.voteAttempt?.baseVotes;
     const t = totals(table, JUDGES.length, baseVotes);
     const progress = attempt?.rulesVersion >= 2 ? attempt.voteAttempt : null;
-    const standings = progress?.result.rows || ordered(t).map(id => ({ id, rank: rankOf(id, t), points: t[id] }));
+    const standings = finalStandings(progress, table, cs.total ?? attempt?.lastTotal);
     const reason = tournamentResultReason(standings, { rounds: progress?.picks, beforeLast: ch1BeforeLastStandings(progress, cs.total) });
-    const order = standings.map(row => row.id);
     const P = cs.parts || {};
     // 最終投票（3回目）で入った分。順位表のゲージの先を光らせ、点の下に「+n」と出す。
     const lastGain = id => progress?.finalVotes ? JUDGES.reduce((n, j) => n + (progress.finalVotes[j.id]?.[id] || 0), 0) : 0;
-    const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
-      el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
+    const rows = standings.map(({ id }, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(i + 1) } }, [
+      el("span.rt-rank.rank-medal", { text: `${i + 1}位` }), faceOf(id, ".rt-face"),
       el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千須 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
       voteGauge(table, id, "rt-bar", t[id], lastGain(id)), el("span.rt-pt", { "data-gain": gainMark(lastGain(id)) }, [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
     ]));

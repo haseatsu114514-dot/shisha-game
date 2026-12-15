@@ -53,6 +53,29 @@ async function init(page) {
 }
 
 await suite("ch1-tournament", async check => {
+  await check("tournament-tied-points-one-champion", async page => {
+    await init(page);
+    for (const savedRows of [true, false]) {
+      await page.evaluate(async savedRows => {
+        const { ch1Standings } = await import("./js/craft/ch1-votes.js");
+        const votes = Object.fromEntries(["uezono", "dr_charcoal", "sensu"].map(judge =>
+          [judge, { naru: 4, hajime: 4, adam: 1, minto: 1 }]));
+        const progress = { votes };
+        const result = ch1Standings(progress, 93);
+        if (savedRows) progress.result = result;
+        // 同じ12点の二人。保存済みの順位があればその順、無ければ保存した一台の出来で決まる。
+        const attempt = { rulesVersion: 2, voteAttempt: progress, lastTotal: 93 };
+        window.tiedPointReveal = T.result.showCh1VoteResult(result.rank, attempt, savedRows ? { total: 50 } : {});
+      }, savedRows);
+      const roulette = page.locator('[data-test="vote-roulette"]');
+      await roulette.locator(".vr-skip").click();
+      const champion = roulette.locator(".vr-candidate.is-winner");
+      await champion.waitFor();
+      assert.deepEqual(await champion.evaluateAll(cards => cards.map(card => card.dataset.id)), ["hajime"]);
+      assert.equal(await page.evaluate(() => window.tiedPointReveal), true);
+    }
+  });
+
   await check("morning-cheers-reload", async page => {
     await init(page);
     await page.evaluate(() => {
@@ -720,7 +743,14 @@ await suite("ch1-tournament", async check => {
       await window.standings;
       const votes = await import("./js/craft/ch1-votes.js");
       for (const round of [2, 3]) votes.castCh1Votes(attempt, round, cs);
-      window.reveal = T.result.showCh1VoteResult(1, attempt, cs);
+      window.revealPhases = [];
+      const observer = new MutationObserver(records => {
+        for (const {target} of records) if (target.dataset.test === "vote-roulette") {
+          revealPhases.push(target.dataset.phase);
+        }
+      });
+      observer.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-phase"] });
+      window.reveal = T.result.showCh1VoteResult(1, attempt, cs).finally(() => observer.disconnect());
       return { ...attempt.voteAttempt.result, last: attempt.voteAttempt.finalVotes };
     });
     assert.equal(result.rank, 1);
@@ -738,17 +768,27 @@ await suite("ch1-tournament", async check => {
     assert.equal(await roulette.locator('.vr-cell.is-winner').count(), 0);
     await assertRouletteFits(roulette);
     await capture(page, `roulette-finalists-${touch ? "touch" : "pc"}`);
+    await roulette.and(page.locator('[data-phase="brake"]')).waitFor();
+    assert.equal(await roulette.locator('.vr-result-name').textContent(), "");
     await roulette.and(page.locator('[data-phase="hold"]')).waitFor();
     assert.equal(await roulette.locator('.vr-cell.is-winner').count(), 0);
-    await roulette.and(page.locator('[data-phase="result"]')).waitFor();
     const winner = result.rows[0].id;
-    assert.equal(await roulette.locator('.vr-cell.is-winner').first().getAttribute('data-id'), winner);
+    assert.equal(await roulette.evaluate(node => {
+      // The two markers share the reel’s tilted axis. Their midpoint lies at face height.
+      const top = node.querySelector('.vr-pointer').getBoundingClientRect();
+      const bottom = node.querySelector('.vr-pointer-foot').getBoundingClientRect();
+      const center = (top.left + top.right + bottom.left + bottom.right) / 4;
+      return [...node.querySelectorAll('.vr-cell')].find(cell => {
+        const r = cell.getBoundingClientRect();
+        return Math.abs((r.left + r.right) / 2 - center) < 1;
+      })?.dataset.id;
+    }), winner, "The pointer comes to rest at the center of the recorded winner");
+    await roulette.and(page.locator('[data-phase="result"]')).waitFor();
+    assert.deepEqual(await roulette.locator('.vr-cell.is-winner').evaluateAll(nodes => nodes.map(n => n.dataset.id)), [winner]);
     assert.equal(await roulette.locator('.vr-result-name').innerText(), "はじめ");
-    assert(await roulette.evaluate(node => {
-      const face = node.querySelector('.vr-cell.is-winner').getBoundingClientRect();
-      const pointer = node.querySelector('.vr-pointer').getBoundingClientRect();
-      return Math.abs((face.left + face.right - pointer.left - pointer.right) / 2) < 1;
-    }), "The pointer rests on the winner’s face");
+    assert(await roulette.locator('img.vr-hero').isVisible(), "The winner takes the stage");
+    assert.deepEqual(await page.evaluate(() => revealPhases), ["windup", "press", "spin", "brake", "hold", "reveal", "result"],
+      "Pakki presses the button, the belt brakes, and only then does the winner take the stage");
     assert.equal(await page.evaluate(() => window.reveal), true);
     assert.equal(await page.locator('[data-test="sealed-ballot"], [data-test="vote-roulette"], .ts-token').count(), 0);
     // The celebration also dismisses on a timer. Keep it onscreen while checking its layout and tapping it.
@@ -786,29 +826,36 @@ await suite("ch1-tournament", async check => {
     await page.evaluate(() => window.finalResult);
   }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
 
-  await check("rival-draw-stops-between-faces", async page => {
-    await init(page);
-    await page.evaluate(async () => {
-      T.core.markMet("naru");
-      const { showRivalVerdict } = await import("./js/craft/vote-roulette.js");
-      window.reveal = showRivalVerdict("naru", "draw", () => true);
-    });
-    const roulette = page.locator('[data-test="vote-roulette"]');
-    await roulette.locator('.vr-skip').click();
-    await roulette.and(page.locator('[data-phase="result"]')).waitFor();
-    assert.equal(await roulette.locator('.vr-result-label').textContent(), "引き分け");
-    assert.equal(await roulette.locator('.vr-result-name').textContent(), "はじめ・なる");
-    const landing = await roulette.evaluate(node => {
-      const cells = [...node.querySelectorAll('.vr-cell.is-winner')];
-      const pointer = node.querySelector('.vr-pointer').getBoundingClientRect();
-      const center = pointer.left + pointer.width / 2;
-      return { ids: cells.map(cell => cell.dataset.id),
-        boundary: cells.map((cell, i) => cell.getBoundingClientRect()[i ? "left" : "right"] - center) };
-    });
-    assert.deepEqual(landing.ids, ["hajime", "naru"]);
-    assert(landing.boundary.every(offset => Math.abs(offset) < 1), "The pointer rests on the seam between the two winners");
-    assert.equal(await page.evaluate(() => window.reveal), true);
-  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  for (const [outcome, width] of [["win", 320], ["lose", 390]]) {
+    await check(`rival-verdict-${outcome}-${width}`, async page => {
+      await init(page);
+      await page.evaluate(async result => {
+        T.core.markMet("naru");
+        const { showRivalVerdict } = await import("./js/craft/vote-roulette.js");
+        window.reveal = showRivalVerdict("naru", result, () => true);
+      }, outcome);
+      const roulette = page.locator('[data-test="vote-roulette"]');
+      await roulette.waitFor();
+      assert.equal(await roulette.getAttribute("data-mode"), "still");
+      assert.equal(await roulette.locator('.vr-result-name').textContent(), "");
+      // Reduced motion still reveals the decided winner after a real tap to skip the buildup.
+      await roulette.locator('.vr-skip').tap();
+      await roulette.and(page.locator('[data-phase="result"]')).waitFor();
+      const winner = outcome === "win" ? "hajime" : "naru";
+      assert.deepEqual(await roulette.locator('.vr-cell.is-winner').evaluateAll(nodes => nodes.map(n => n.dataset.id)), [winner]);
+      assert.equal(await roulette.locator('.vr-result-name').innerText(), outcome === "win" ? "はじめ" : "なる");
+      const hero = roulette.locator('img.vr-hero');
+      await hero.waitFor();
+      assert(await hero.evaluate(async img => {
+        await img.decode();
+        const r = img.getBoundingClientRect();
+        return img.naturalWidth > 0 && r.right <= innerWidth + 1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.top >= -1;
+      }), "The winner’s portrait decodes and fits on the phone");
+      const title = await roulette.locator('.vr-result-name').boundingBox();
+      assert(title?.width > 0 && title.x >= -1 && title.x + title.width <= width + 1, "The single winner is readable on the phone");
+      assert.equal(await page.evaluate(() => window.reveal), true);
+    }, { viewport: { width, height: width === 320 ? 568 : 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  }
 
   await check("standings-load-cancels-old-tournament", async page => {
     await init(page);

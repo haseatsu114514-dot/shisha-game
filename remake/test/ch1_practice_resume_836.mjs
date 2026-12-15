@@ -101,6 +101,17 @@ await check('LOAD-before-first-microtask-does-not-start-new-owner',async()=>{
 await check('memory-storage-unwritable-still-current-lifecycle-no-second-record',async()=>{
  const h=await harness({storageWritable:false});assert.equal(await h.run(),null);assert.equal(await h.run(),null);assert.equal(h.stats().sessions,1);assert.equal(earlyRecords(h.current()).length,1);assert.equal(h.stats().writes.length,0);
 });
+// Resume a legacy draw at judging without recrafting; both the roulette and the completed save use the score.
+for (const [score, expected] of [[73, 'lose'], [74, 'win'], [75, 'win']]) await check('DAY7-saved-draw-'+score, async () => {
+ const h=await harness({day:7});
+ h.current().flags._ch1_mid={naruMatch:true, inviteRead:true, stockDone:true, practiceDone:true, match:{result:'draw', score, heat:'naru', served:'ideal'}};
+ h.saveSlot(); h.loadSlot();
+ assert.equal(await h.run(),null);
+ assert.equal(h.stats().sessions,0);
+ assert.equal(h.current().flags._ch1_mid.match.result,expected);
+ assert(h.stats().steps.includes('verdict:naru:'+expected));
+ assert(h.current().flags._ch1_mid.feedbackRead);
+});
 // DAY7 naruMatch must not let once() mark a newly loaded DAY3 save complete.
 // home-rig returns false on LOAD; its UI is controlled here, while state/once/save/load are real.
 for (const holdAt of ['playDuel','showRivalVerdict','giveSumiRig']) for (const loadDay of [3,7]) await check('DAY7-LOAD-day'+loadDay+'-during-'+holdAt+'-stops-old-completion',async()=>{

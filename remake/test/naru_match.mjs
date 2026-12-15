@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { DB } from "../js/core/data.js";
 import { temperatureBands } from "../js/craft/temperature-model.js";
-import { judgeNaruMatch, naruMatchReview, NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../js/chapters/naru-match.js";
+import { judgeNaruMatch, naruMatchReview, NARU_MATCH_BASELINE } from "../js/chapters/naru-match.js";
 
-// #1089 DAY7 なる戦: 実制作の値となるの基準点で勝ち／負け／引き分けが決まり、講評の内容が変わること。
+// #1089 DAY7 なる戦: 実制作の値となるの基準点で勝ち／負けが決まり、講評の内容が変わること。
 DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 } };
 const dialogues = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/remake_ch1.json", import.meta.url))).dialogues;
 const review = dialogues.find(d => d.dialogue_id === "remake_naru_match_review");
@@ -18,11 +18,9 @@ const run = (score, { heat = score, temp = b.center } = {}) => judgeNaruMatch(
   { craftQuality: score });
 
 const { total } = NARU_MATCH_BASELINE;
-assert.equal(run(total + NARU_MATCH_DRAW_MARGIN).result, "win");
-assert.equal(run(total + NARU_MATCH_DRAW_MARGIN - 1).result, "draw");
-assert.equal(run(total).result, "draw");
-assert.equal(run(total - NARU_MATCH_DRAW_MARGIN + 1).result, "draw");
-assert.equal(run(total - NARU_MATCH_DRAW_MARGIN).result, "lose");
+assert.equal(run(total + 1).result, "win");
+assert.equal(run(total).result, "win", "同点なら挑戦者を選ぶ");
+assert.equal(run(total - 1).result, "lose");
 assert.equal(run(95).score, 95);
 
 // 熱の軸はなるの熱の基準点と比べる。総合と別に動く。
@@ -45,12 +43,12 @@ const linesFor = match => {
 };
 const text = match => linesFor(match).map(l => l.text).filter(Boolean).join("\n");
 const seen = new Set();
-for (const result of ["win", "draw", "lose"]) for (const heat of ["hajime", "naru"]) for (const served of ["ideal", "hot", "cold", "unknown"]) {
+for (const result of ["win", "lose"]) for (const heat of ["hajime", "naru"]) for (const served of ["ideal", "hot", "cold", "unknown"]) {
   const match = { result, heat, served, failed: false };
   for (const key of [`heat_${heat}`, `served_${served}`, `result_${result}`, `naru_${result}`]) assert(Array.isArray(review.branches[key]), key);
   seen.add(text(match));
 }
-assert.equal(seen.size, 3 * 2 * 3 + 3 * 2, "勝敗・熱・提供の違いが講評に出る（unknown は提供の行なし）");
+assert.equal(seen.size, 2 * 2 * 3 + 2 * 2, "勝敗・熱・提供の違いが講評に出る（unknown は提供の行なし）");
 for (const reason of ["burnt", "cold", "leaf"]) {
   const match = judgeNaruMatch({ failed: reason });
   assert.equal(match.result, "lose");
@@ -63,9 +61,9 @@ for (const reason of ["burnt", "cold", "leaf"]) {
 // #2515 の保存済み failed:true にも、理由を決めつけない共通講評を使う。
 assert.equal(text({ result: "lose", score: 0, heat: "failed", served: "unknown", failed: true }), text(judgeNaruMatch({ failed: "cold" })));
 assert.match(text({ result: "win", heat: "hajime", served: "ideal" }), /今日の一台は、はじめだ/);
-assert.match(text({ result: "draw", heat: "naru", served: "hot" }), /引き分け/);
+assert.match(text({ result: "lose", heat: "naru", served: "hot" }), /今日の一台は、なるだ/);
 // なるが店を出てからスミさんが締める。報酬は従来のDAY7と同じ洞察+2の一度だけ。
-for (const result of ["win", "draw", "lose"]) {
+for (const result of ["win", "lose"]) {
   const lines = linesFor({ result, heat: "naru", served: "ideal" });
   const left = lines.findIndex(l => /店を出ていった/.test(l.text || ""));
   assert(left > 0);

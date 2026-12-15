@@ -56,8 +56,7 @@ export async function revealTournamentVotes({ chapter, event, contestants, judge
       }
       if (!host.isConnected || !isCurrent()) return false;
     }
-    const winners = rows.filter(row => row.rank === 1).map(row => row.id);
-    return await showVoteRoulette({ contestants, winners, names: Object.fromEntries(contestants.map(id => [id, nameOf(id)])),
+    return await showVoteRoulette({ contestants, winner: rows[0].id, names: Object.fromEntries(contestants.map(id => [id, nameOf(id)])),
       title: event, isCurrent: () => (!host || host.isConnected) && isCurrent() });
   } finally {
     host?.remove();
