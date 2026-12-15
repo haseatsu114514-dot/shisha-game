@@ -1190,23 +1190,28 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
     await checkPosition();
-    await badge.tap();
-    await page.locator(".vt-shell button:visible").getByText("挑む", { exact: true }).first().tap();
-    await duel.waitFor();
-    assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
-    await page.evaluate(async () => {
-      (await import("./js/craft/session.js")).craftTest.auto = "good";
-      (await import("./js/vn/engine.js")).vnTest.turbo = true;
-    });
-    await duel.tap();
-    await waitScene(page, "craft");
-    await waitScene(page, "map", 90000);
-    assert.deepEqual(await progress(), before);
-    const outcome = await page.evaluate(async () => {
-      const { state } = await import("./js/core/state.js");
-      return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
-    });
-    assert.deepEqual(outcome, [true, 1]);
+    for (const skill of ["bad", "good"]) {
+      await manual(page);
+      await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = null; });
+      if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.tap();
+      await page.locator(".vt-shell button:visible").getByText("挑む", { exact: true }).first().tap();
+      await duel.waitFor();
+      assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+      await page.evaluate(async skill => {
+        (await import("./js/craft/session.js")).craftTest.auto = skill;
+        (await import("./js/vn/engine.js")).vnTest.turbo = true;
+      }, skill);
+      await duel.tap();
+      await waitScene(page, "craft");
+      await waitScene(page, "map", 90000);
+      assert.deepEqual(await progress(), before);
+      const outcome = await page.evaluate(async () => {
+        const { state } = await import("./js/core/state.js");
+        return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
+      });
+      assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
+    }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {

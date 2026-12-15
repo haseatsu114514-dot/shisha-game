@@ -634,7 +634,7 @@ export function strainBench(cs, stamina = 4) {
   const progress = (cs.strainRemainder || 0) + rate;
   cs.strain = (cs.strain || 0) + Math.floor(progress);
   cs.strainRemainder = progress - Math.floor(progress);
-  addStamina(-stamina * rate);
+  if (cs.practiceKind !== "rival_battle") addStamina(-stamina * rate);
   const now = growthCraftCondition(state, cs.mode, currentCondition()), order = ["green", "yellow", "red"];
   if (order.indexOf(now.health) > order.indexOf(cs.condition?.health ?? "yellow")) cs.condition = now;
   if (bench?.cs === cs) {
