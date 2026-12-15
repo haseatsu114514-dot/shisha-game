@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ロード画面プレビュー — 水煙前線</title>
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/vn-lounge.css">
 <link rel="stylesheet" href="css/loading.css">
 <style>
 body { display: block; overflow: auto; padding: 20px; }
@@ -17,16 +16,14 @@ body { display: block; overflow: auto; padding: 20px; }
 .preview-frame { position: relative; margin: 20px auto; overflow: hidden; }
 #loading-demo { width: 1280px; height: 720px; position: absolute; transform-origin: top left; background: #211a2c; }
 .demo-scene { height: 100%; display: grid; place-content: center; text-align: center; font-size: 26px; }
-#cancel { margin-left: auto; }
 #result { min-height: 2em; }
 </style>
 </head>
 <body>
 <div class="controls">
-<h1>ロード画面の確認</h1>
-<p>所要時間は試験用の模擬処理です。本編のフレーバー画像を使います。セーブは変更しません。</p>
-<button data-demo="flavor">フレーバー解説（約２秒）</button>
-<a href="craft-preview.html?loading=comic">旧２コマ漫画のプレビュー</a>
+<h1>ロード画面・２コマ漫画の確認</h1>
+<p>所要時間は試験用の模擬処理です。漫画枠は仮表示で、本編の素材・セーブは読み書きしません。</p>
+<a href="craft-preview.html?loading=comic">実際のゲーム画面で漫画付きロードを見る</a>
 <button data-demo="plain">素材なし（約２秒）</button>
 <button data-demo="comic">２コマ枠あり（約２秒）</button>
 <button data-demo="fast">短い処理（画面を出さない）</button>
