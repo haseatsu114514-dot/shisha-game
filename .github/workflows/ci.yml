@@ -76,7 +76,7 @@ jobs:
     steps:
       # Text files of the whole repo (for the docs and legacy-term scans), plus
       # audio, fonts, loading comics, and LIME media checked by data-smoke when
-      # images are present.
+      # images are present. The asset guide links to Hajime's reference sprite.
       # Keep the other images and the full 4.4GB checkout excluded.
       - uses: actions/checkout@v4
         with:
@@ -103,6 +103,7 @@ jobs:
             *.lock
             /.agents/
             /assets/audio/
+            /assets/sprites/character_variants/new/hajime/chr_hajime_normal.png
             /remake/fonts/
             /remake/img/loading/
             /remake/img/ui/lime/
