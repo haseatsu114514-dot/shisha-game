@@ -1,9 +1,9 @@
-// 卓の音。録音（CC0、js/trpg/audio-cues.js）を優先し、未読込・取得失敗の種類は合成音で補う。
+// 卓の音。録音（CC0・仮、js/trpg/audio-cues.js）を優先し、未読込・取得失敗の種類は合成音で補う。
 // 音量は設定の効果音音量・ミュートに従う（既定0.7で等倍）。BGM はテーマ別の曲を core/audio.js の playBgm で流し、
 // 卓を閉じたら入る前の曲へ戻す。BGM がある間は合成の環境音（ノイズ＋持続音）は鳴らさない。
 import { config } from "../core/state.js";
 import { playBgm, currentBgm } from "../core/audio.js";
-import { TRPG_FOLEY, TRPG_SE, TRPG_THEME_BGM } from "./audio-cues.js";
+import { TRPG_SE, TRPG_THEME_BGM } from "./audio-cues.js";
 
 const SE_BASE = new URL("../../../assets/audio/se/trpg/", import.meta.url);
 const seLevel = () => config.mute || config.muted ? 0 : Math.max(0, Math.min(1.5, Number(config.seVolume ?? .7) / .7));
@@ -11,10 +11,6 @@ const seLevel = () => config.mute || config.muted ? 0 : Math.max(0, Math.min(1.5
 // 実際の再生ゲインを含む波形を、既定SE音量で測って求めた補正倍率。
 // K特性付き50msの音量とピークで調整し、静かな背景音や連打する操作音は控えめにする。
 const RECORDED_SE_GAIN = Object.freeze({
-  [TRPG_FOLEY.success]: .77,
-  [TRPG_FOLEY.mixed]: .82,
-  [TRPG_FOLEY.trouble]: .72,
-  [TRPG_FOLEY.die]: .75,
   "book_open.wav": 1.18,
   "card_place_01.wav": 1.21,
   "card_place_02.wav": 1.47,
@@ -85,30 +81,22 @@ export function createTrpgAudio(initialTheme = "harbor") {
     syncLevel();
     return context;
   }
-  // 最初の操作で一度だけ読む。通常判定の旧ジングルは新しい録音を取得できなかった時だけ読む。
+  // 19本・約0.9MB の短いWAVを最初の操作で一度だけ読む。失敗した種類は合成音のまま。
   function loadSamples() {
     if (samples || !context?.decodeAudioData || typeof fetch !== "function") return samples;
-    async function load(file) {
+    const files = [...new Set(Object.values(TRPG_SE).flat())];
+    samples = Promise.all(files.map(async file => {
       try {
         const response = await fetch(new URL(file, SE_BASE));
-        if (!response.ok || disposed) return;
+        if (!response.ok) return;
         const buffer = await context.decodeAudioData(await response.arrayBuffer());
         if (!disposed) buffers.set(file, buffer);
-      } catch { /* 未読込の打点には合成音を使う */ }
-    }
-    samples = Promise.all(Object.keys({ ...TRPG_SE, ...TRPG_FOLEY }).map(async kind => {
-      const preferred = TRPG_FOLEY[kind];
-      if (preferred) {
-        await load(preferred);
-        if (disposed || buffers.has(preferred)) return;
-      }
-      await Promise.all((TRPG_SE[kind] || []).map(load));
+      } catch { /* 合成音で続ける */ }
     }));
     return samples;
   }
   function sample(kind, delay = 0, gain = 1) {
-    const preferred = TRPG_FOLEY[kind];
-    const ready = buffers.has(preferred) ? [preferred] : (TRPG_SE[kind] || []).filter(file => buffers.has(file));
+    const ready = (TRPG_SE[kind] || []).filter(file => buffers.has(file));
     if (!ready.length) return false;
     const choices = ready.length > 1 ? ready.filter(file => file !== lastSample.get(kind)) : ready;
     const file = choices[Math.floor(Math.random() * choices.length)];
@@ -202,7 +190,7 @@ export function createTrpgAudio(initialTheme = "harbor") {
     o.onended = () => { voices.delete(o); o.disconnect(); f.disconnect(); g.disconnect(); };
     o.start(now); o.stop(now + duration + .02);
   }
-  /** ダイス劇場（TRF29）の合成音。着地の録音が未読込の時は die で補い、出目の着地・ため・叩きつけに合わせて鳴らす。 */
+  /** ダイス劇場（TRF29）の合成音。録音は使わず、出目の着地・ため・叩きつけに合わせて鳴らす。 */
   const SHOW = {
     die: () => { grain(0, .07, .22, 2300, 2); tone(105, 0, .16, .22); clack(.07, .09); clack(.13, .045); },
     tension: () => swell(1.05, 70, 220, .05),
@@ -233,7 +221,6 @@ export function createTrpgAudio(initialTheme = "harbor") {
       if (!sample("land", .74)) [[.37, .16], [.44, .13], [.66, .1], [.73, .085], [.87, .055], [.93, .04]].forEach(([d, v]) => clack(d, v));
     }
     else if (kind === "shake") { if (!sample("shake")) rattle([0, .05, .1, .16, .21]); }
-    else if (kind === "die" && sample(kind)) return;
     else if (SHOW[kind]) SHOW[kind]();
     else if (kind === "rethrow") { if (!sample("rethrow")) { rattle([0, .06, .12]); [[.3, .14], [.5, .09], [.62, .05]].forEach(([d, v]) => clack(d, v)); } }
     else if (["open", "page", "card", "slip", "success", "mixed", "trouble", "critical", "fumble", "ending"].includes(kind) && sample(kind)) return;

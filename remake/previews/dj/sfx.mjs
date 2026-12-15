@@ -3,7 +3,6 @@
 // 音程のある音は D と A だけ（5曲のキー A minor・C major・F major・D minor のどれにも入っている音）。
 // 大きさは feel.mjs の FEEL.sfx（出来事が大きいほど大きい）。WebAudio の部品が無い環境（テストの注入コンテキスト）では何もしない。
 import { FEEL } from './feel.mjs';
-import { prepareFoley } from '../../js/core/foley.js';
 const SAMPLES = { cheer: 'minigame/axe_cheer.wav', applause: 'crowd_applause_01.mp3' }; // どちらも本編で使っている録音（assets/audio/se/）
 const BUS = .42; // 曲（出口の音量 0.18）と並べて聞こえる大きさへ合わせる係数
 export class DJSfx {
@@ -14,7 +13,6 @@ export class DJSfx {
     if (!c || c.state === 'closed' || !c.createOscillator || !c.createBiquadFilter || !c.createBuffer) return null;
     if (this.context !== c) {
       this.context = c; this.bus = c.createGain(); this.bus.connect(c.destination); this.samples = {};
-      this.foley = prepareFoley(c, 'clap');
       const length = Math.round(c.sampleRate * .6); this.noise = c.createBuffer(1, length, c.sampleRate);
       const data = this.noise.getChannelData?.(0); if (data) { let seed = 9; for (let i = 0; i < length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; data[i] = seed / 2147483648 - 1; } }
       for (const [name, file] of Object.entries(SAMPLES)) this.samples[name] = fetch(new URL('../../../assets/audio/se/' + file, import.meta.url))
@@ -60,10 +58,7 @@ export class DJSfx {
       else { this.tone({ type: 'triangle', from: 260, to: 110, at, dur: .2, gain: S.stumble }); this.burst({ freq: 700, at, dur: .09, gain: S.stumble * .6 }); }
     } else if (name === 'combo') {
       const n = arg.combo, claps = n >= 32 ? 3 : n >= 16 ? 2 : 1;
-      for (let i = 0; i < claps; i++) {
-        const beat = at + i * .11;
-        if (!this.foley('clap', this.bus, S.clap * .92, beat)) this.clap(beat);
-      }
+      for (let i = 0; i < claps; i++) this.clap(at + i * .11);
       if (n >= 16) this.sample('cheer', { gain: S.cheer[`combo${Math.min(32, n)}`] || 0, at, rate: 1.08 });
     } else if (name === 'broken') this.tone({ from: 95, to: 60, at, dur: .12, gain: S.thud });
     // ズレ（DJG）: レコードが滑るような、たわむ音。直した瞬間は、はまる音（高いクリック2つ）

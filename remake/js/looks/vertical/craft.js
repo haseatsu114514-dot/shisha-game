@@ -15,7 +15,6 @@ import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
-import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
 import { hitCraftRank } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
@@ -171,8 +170,20 @@ export function createCraftScene(frame) {
   const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
-  const badge = createRankBadge();
-  const rankBox = badge.box;
+  const rankArt = el("img.vtc-rank-art", { alt: "", draggable: "false" });
+  // 染め上げ（#5350）: 地はグレースケールで薄く残し、同じ絵を色付きで重ねて下から割合ぶんだけ見せる。
+  const rankFillArt = el("img.vtc-rank-fill-art", { alt: "", draggable: "false", "aria-hidden": "true" });
+  const rankMark = el("b.vtc-rank-mark", { "aria-hidden": "true" });
+  const rankFillMark = el("b.vtc-rank-mark vtc-rank-fill-mark", { "aria-hidden": "true" });
+  rankArt.addEventListener("error", () => { rankArt.hidden = true; rankFillArt.hidden = true; rankMark.hidden = false; rankFillMark.hidden = false; });
+  rankArt.addEventListener("load", () => {
+    rankArt.hidden = false;
+    rankFillArt.hidden = false;
+    rankMark.hidden = true;
+    rankFillMark.hidden = true;
+  });
+  rankFillArt.addEventListener("error", () => { rankFillArt.hidden = true; });
+  const rankBox = el("span.vtc-rank-box", [rankArt, rankFillArt, rankMark, rankFillMark]);
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
     rankBox,
   ]);
@@ -328,24 +339,25 @@ export function createCraftScene(frame) {
    * ゲージ側の gain／loss／hit の合図もここで受け、染まりの光と札の被ダメージに写す
    * （旧 mirrorCraftRankMeter の縦画面ぶんの役割）。
    */
-  function syncRankFill(grade) {
+  function syncRankFill() {
     const meter = bench?.querySelector(".craft-rank-meter");
     const width = meter && !meter.hidden ? meter.firstElementChild?.style.width : "";
     const pct = width ? parseFloat(width) : NaN;
     const fill = Number.isFinite(pct) ? Math.min(1, Math.max(0, pct / 100)) : 0;
-    const value = grade === "SSS" ? "1" : String(fill);
+    const value = String(fill);
     if (rankBox.style.getPropertyValue("--rank-fill") !== value) rankBox.style.setProperty("--rank-fill", value);
     if (rankBox.dataset.fill !== value) rankBox.dataset.fill = value;
     const gain = meter?.dataset.gain, loss = meter?.dataset.loss, hit = meter?.dataset.hit;
     const previous = rankFillPrev;
     rankFillPrev = { meter, gain, loss, hit };
     if (!width || !previous || previous.meter !== meter) return;
-    if (!rankMotionAllowed()) return;
+    const moving = !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!moving) return;
     if (gain !== previous.gain) {
-      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 380, easing: "ease-out" });
+      for (const layer of [rankFillArt, rankFillMark]) layer.animate?.([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 380, easing: "ease-out" });
     }
     if (loss !== previous.loss) {
-      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.6) drop-shadow(0 0 6px #ff5a4d)" }, { filter: "brightness(1) drop-shadow(0 0 0 #ff5a4d00)" }], { duration: 440, easing: "ease-out" });
+      for (const layer of [rankFillArt, rankFillMark]) layer.animate?.([{ filter: "brightness(1.6) drop-shadow(0 0 6px #ff5a4d)" }, { filter: "brightness(1) drop-shadow(0 0 0 #ff5a4d00)" }], { duration: 440, easing: "ease-out" });
     }
     if (hit !== previous.hit) hitCraftRank(rank, [rankBox]);
   }
@@ -355,23 +367,18 @@ export function createCraftScene(frame) {
     const live = bench.querySelector(".craft-rank");
     const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
-    syncRankFill(grade);
+    syncRankFill();
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
-    const wasVisible = !!rankSig && !rank.hidden;
     rankSig = sig;
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
     lighting.dataset.grade = grade;
-    if (grade !== rankGrade || visible !== wasVisible) {
+    if (grade !== rankGrade) {
       rankMotion?.cancel();
       // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
-      const moving = grade && visible && wasVisible && rankMotionAllowed();
-      const rise = moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade);
-      badge.setGrade(grade, !!rise);
-      if (rise && (grade === "B" || grade === "A")) {
-        rankMotion = rankBox.animate([{ opacity: 0, translate: "0 2%" }, { opacity: 1, translate: "none" }], { duration: 155, easing: "ease-out" });
-      } else if (rise) {
+      const moving = grade && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade)) {
         rankMotion = rankBox.animate([
           { transform: rankGrade ? "scale(.78)" : "scale(1.9) rotate(-10deg)", opacity: rankGrade ? 1 : 0 },
           { transform: "translateY(-2px) scale(1.18) rotate(-3deg)", opacity: 1, offset: .4 },
@@ -392,6 +399,17 @@ export function createCraftScene(frame) {
     if (!live) return;
     const label = live.getAttribute("aria-label");
     if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);
+    const mark = grade || "—";
+    if (rankMark.textContent !== mark) rankMark.textContent = mark;
+    if (rankFillMark.textContent !== mark) rankFillMark.textContent = mark;
+    const src = grade ? `${IMG}ui/craft-rank/rank-${grade}.webp` : "";
+    if (src === (rankArt.getAttribute("src") || "") && grade) return;
+    rankArt.hidden = true;
+    rankFillArt.hidden = true;
+    rankMark.hidden = false;
+    rankFillMark.hidden = false;
+    if (src) { rankArt.src = src; rankFillArt.src = src; }
+    else { rankArt.removeAttribute("src"); rankFillArt.removeAttribute("src"); }
   }
 
   /**
@@ -557,14 +575,7 @@ export function createCraftScene(frame) {
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
   }
   function sync() {
-    const nextBench = liveBench();
-    if (bench !== nextBench) {
-      rankGrade = rankSig = "";
-      rankFillPrev = null;
-      rankMotion?.cancel();
-      badge.stop();
-    }
-    bench = nextBench;
+    bench = liveBench();
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
@@ -621,7 +632,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},

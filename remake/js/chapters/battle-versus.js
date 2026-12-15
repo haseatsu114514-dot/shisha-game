@@ -15,9 +15,7 @@ const DIAL = ART + "vs-dial.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
 const SMOKE = "img/ui/neo/band-smoke.webp";
-const WING = ART + "vs-wing.svg";
-const FRAME = ART + "vs-gate.svg";
-const VAULT = ART + "vs-vault.svg";
+const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -38,9 +36,9 @@ const HEADS = {
 };
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
-const COLORS = ["#a62245", "#26519f", "#833175", "#146f79"];
+const COLORS = ["#ab3242", "#4759a4", "#974275", "#207e78"];
 
-// 四人戦は中央の紋章の上下に二人ずつ。顔と名札の間を縦の光で区切る。
+// 四人戦は中央のシーシャの上下に二人ずつ。顔と名札の間を縦の光で区切る。
 const center = [50, 50];
 const SEAMS = [
   [[50, 40], [50, 0]], [center, [100, 50]], [center, [0, 50]], [[50, 60], [50, 100]],
@@ -92,7 +90,7 @@ function protectCaptions(ctx, node) {
   ctx.clip(mask, "evenodd");
 }
 
-// 境界を濃紺で縁取り、芯から細い枝を選手の色で伸ばす。
+// 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
 function discharge(ctx, four) {
   const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
   const point = ([x, y]) => [cx * (x / 50 - 1), cy * (y / 50 - 1)];
@@ -118,15 +116,17 @@ function discharge(ctx, four) {
       const [x, y] = spine[j];
       trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
     }
-    stroke(core, "#090f22", 12);
-    stroke(core, color, 7);
-    stroke(forks, "#0a1226", 4);
-    stroke(forks, color, 2);
-    stroke(core, "#dfeaff", 2);
+    stroke(core, color + "29", 29);
+    stroke(core, color + "5c", 15);
+    stroke(core, color, 6);
+    stroke(forks, color + "9e", 6);
+    stroke(forks, color, 3);
+    stroke(forks, "#ffffffcc", 1.1);
+    stroke(core, "#ffffff", 2);
   }
 }
 
-// 白黒の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
+// 白地の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
   const strips = cast.map(({ portrait, name, label }, i) => {
@@ -168,9 +168,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const duration = still ? lead + 1800 : 8000;
   const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, MEDALLION, WING, SCROLLS, FRAME, SMOKE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   if (!still) urls.push(DIAL);
-  if (mode === "full") urls.push(VAULT);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
@@ -180,8 +179,6 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     },
   }, [
     ...cast.map(p => p.panel), canvas,
-    el("div.vs-frame", { "aria-hidden": "true" }),
-    mode === "full" && el("div.vs-doors", { "aria-hidden": "true" }),
     el("div.vs-mark", [
       el("div.vs-emblem", { "aria-hidden": "true" }, [
         el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),

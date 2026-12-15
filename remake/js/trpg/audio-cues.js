@@ -1,13 +1,7 @@
-// 通常の判定3種類とダイス劇場の着地だけは、選定済みの録音を優先する。
-// パスは assets/audio/se/trpg/ 基準。出典は asset_sources/music/foley/。
-export const TRPG_FOLEY = Object.freeze({
-  success: "../foley/success.wav",
-  mixed: "../foley/mixed.wav",
-  trouble: "../foley/trouble.wav",
-  die: "../foley/die.wav",
-});
+// TRPG の音の割り当て（仮。一旦入れた音で、オーナーの試聴後に差し替える前提）。
+// 出典・ライセンス（すべて CC0）・再生成手順は asset_sources/music/trpg-audio/README.md。
+// SE は assets/audio/se/trpg/、BGM は assets/audio/bgm/ の manifest 登録曲（core/audio.js の playBgm）。
 
-// 従来の録音（asset_sources/music/trpg-audio/）。上記の判定音が取得できない場合にも使う。
 /** 卓の効果音: 種類 -> 録音ファイル（複数ならランダムに切り替える）。無い種類は合成音のまま。 */
 export const TRPG_SE = Object.freeze({
   open: ["book_open.wav"],                         // 本棚から本を開く・物語の開始

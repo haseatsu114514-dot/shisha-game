@@ -57,13 +57,6 @@ for (const comic of LOADING_COMICS) {
       // require the delivery spec (3:2 within 1%, at most 1440x960).
       const file = panel.src.startsWith('file:') ? fileURLToPath(panel.src) : panel.src;
       const { width, height } = imageSize(file);
-      if (panel.paper !== undefined) {
-        assert(Array.isArray(panel.paper) && panel.paper.length === 4 &&
-          panel.paper.every(px => Number.isInteger(px) && px >= 0), `${where}: paper must list four non-negative pixel counts`);
-        const [left, top, right, bottom] = panel.paper;
-        assert(left + right < width / 4 && top + bottom < height * .4,
-          `${where}: paper margins must leave the drawing intact`);
-      }
       const ratio = width / height;
       assert(Math.abs(ratio - FRAME_RATIO) <= WHOLE_TOLERANCE * FRAME_RATIO,
         `${where}: whole-image panel is ${width}x${height} (${ratio.toFixed(3)}); deliver it at 3:2 via tools/loading_comic_cut.py`);
@@ -71,7 +64,6 @@ for (const comic of LOADING_COMICS) {
         `${where}: ${width}x${height} exceeds the 1440x960 delivery cap`);
       return;
     }
-    assert.equal(panel.paper, undefined, `${where}: paper applies only to whole images`);
     const fields = [region.x, region.y, region.width, region.height, region.sourceWidth, region.sourceHeight];
     assert(fields.every(Number.isFinite), `${where}: region fields must be finite numbers`);
     assert(region.x >= 0 && region.y >= 0 && region.width > 0 && region.height > 0,
@@ -189,10 +181,8 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   const json = /<script type="application\/json" id="boot-comics">([\s\S]*?)<\/script>/.exec(html)?.[1];
   assert(json, 'index.html carries the boot comic list (#boot-comics)');
   const boot = JSON.parse(json);
-  const initial = LOADING_COMICS.filter(comic => initialIds.includes(comic.id));
-  assert(initial.every(comic => comic.panels.every(panel => !panel.paper)),
-    'The static boot screen displays full images, so opening comics must be borderless');
-  const expected = initial
+  const expected = LOADING_COMICS
+    .filter(comic => initialIds.includes(comic.id))
     .map(comic => ({ id: comic.id, title: comic.title, caption: comic.caption || '',
       panels: comic.panels.map(panel => ({ src: panel.src.split('/img/')[1], alt: panel.alt })) }));
   assert(expected.length > 0, 'a new game has comics for the boot screen');

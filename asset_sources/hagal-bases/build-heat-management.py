@@ -1,7 +1,7 @@
 """Author the three heat managers and their assembled set scenes."""
 import math
-import sys
 from pathlib import Path
+import sys
 
 import bmesh
 import bpy
@@ -310,7 +310,6 @@ def flame_grip(name, center, rotation, collection, mat, accent):
     detail = mesh_object(name + "の色差し", inset_vertices, inset_faces, collection, accent)
     detail.parent = grip
     round_edges(detail, .014)
-    return grip
 
 
 def amaburst(collection, steel, red, accent):
@@ -332,15 +331,9 @@ def amaburst_lid(collection, steel):
         (2.83,2.23),(2.69,2.43),(2.56,2.50),(2.36,2.51),(.002,2.51),(.002,2.36),
         (2.38,2.36),(2.54,2.34),(2.67,2.26),(2.92,1.80),(3.22,1.40),(3.34,.90),
     ], collection, steel)
-    flame_vents(lid, collection)
-    return lid
-
-
-def flame_vents(lid, collection, *, phase=.075, width=1, depth=1):
-    """Shared flame silhouette for the studio lid and both layers of the serving dome."""
     vertices, faces = [], []
     for index in range(3):
-        angle = TAU * (index / 3 + phase)
+        angle = TAU * (index / 3 + .075)
         radial = Vector((math.cos(angle), math.sin(angle)))
         tangent = Vector((-radial.y, radial.x))
         # Each vent has a rounded heel, a curled tip and two shorter tongues.
@@ -361,13 +354,14 @@ def flame_vents(lid, collection, *, phase=.075, width=1, depth=1):
             for step in range(12):
                 t = step / 12
                 p = (1-t)**3 * point + 3*(1-t)**2*t*a + 3*(1-t)*t**2*b + t**3*c
-                outline.append((1.56 + depth * p.y) * radial + width * p.x * tangent)
+                outline.append((1.56 + p.y) * radial + p.x * tangent)
             point = c
         cut_verts, cut_faces = extrude_outline(outline[::-1], 1.8, 3.10)
         start = len(vertices)
         vertices.extend(cut_verts)
         faces.extend(tuple(start + point for point in face) for face in cut_faces)
     cut_vents(lid, mesh_object("アマバースト用の炎形カッター", vertices, faces, collection))
+    return lid
 
 
 def curved_lid_vents(lid, collection):

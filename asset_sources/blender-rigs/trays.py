@@ -41,42 +41,27 @@ def brushed(mat, z):
                 socket.default_value = value
         return ob.outputs[0]
 
-    # Concentric turning marks on the tray. On the vertical shaft the
-    # brushed lines follow the same lathe around its axis, in horizontal bands.
-    xyz = node("NewGeometry", -1850, 240)
-    centred = node("VectorMath", -1640, 240, xyz, (0, 0, z), operation="SUBTRACT")
-    rings = node("TexWave", -1430, 930, centred, 2.32, 2.2, 3., 3.4,
-                 wave_type="RINGS", rings_direction="Z")
-    bands = node("TexWave", -1430, 555, centred, 3.8, 2.1, 3., 4.,
-                 wave_type="BANDS", bands_direction="Z")
-    vertical = node("SeparateXYZ", -1420, 150, xyz.node.outputs["Normal"]).node.outputs["Z"]
-    face = node("Math", -1170, 135, vertical, operation="ABSOLUTE")
-    turn = node("MixRGB", -775, 590, face, bands, rings)
-    clouds = node("TexNoise", -1430, -125, centred, None, .91, 4., .69)
-    grain = node("TexNoise", -1430, -540, centred, None, 12., 3.)
+    xyz = node("NewGeometry", -1630, 120)
+    centred = node("VectorMath", -1400, 120, xyz, (0, 0, z), operation="SUBTRACT")
+    rings = node("TexWave", -1150, 840, centred, 4.8, 1.15, 1., wave_type="RINGS", rings_direction="Z")
     tint = tuple(bs.inputs["Base Color"].default_value)
-    burnish = node("MixRGB", -530, 720, turn, tuple(v*.78 for v in tint[:3]) + (1,), tint)
-    warmth = node("MapRange", -830, -80, clouds, .29, .66, .54, 0.)
-    patina = tuple(c*k for c, k in zip(tint, (.69, .57, .46, 1.)))
-    surface = node("MixRGB", -260, 740, warmth, burnish, patina)
-    tree.links.new(surface, bs.inputs["Base Color"])
-    variation = node("Math", -530, 220, turn, .33, clouds, operation="MULTIPLY_ADD")
-    rough = node("MapRange", -260, 335, variation, .34, .99, .19, .367)
+    dull = tuple(v * .89 for v in tint[:3]) + (1,)
+    grain = node("MixRGB", -815, 750, rings, dull, tint)
+    clouds = node("TexNoise", -1150, 270, centred, None, 1.6, 4.)
+    rough = node("MapRange", -820, 380, clouds, .24, .79, .389, .443)
     tree.links.new(rough, bs.inputs["Roughness"])
-    pitting = node("Bump", -825, -455, .23, .024, grain)
-    grooves = node("Bump", -505, -205, .19, .010, turn, pitting)
-    roll = node("Bump", -265, -165, .24, .08, clouds, grooves)
-    tree.links.new(roll, bs.inputs["Normal"])
-    # Tangent to a circle centred on the stem. Direction rotates with the
-    # surface, so a strip light fans out in the shallow turned dish.
-    tangent = node("VectorMath", -510, -580, centred, (0, 0, 1), operation="CROSS_PRODUCT")
-    tree.links.new(tangent, bs.inputs["Tangent"])
-    bs.inputs["Anisotropic"].default_value = .70
-    bs.location = (50, 340)
-    tree.nodes["Material Output"].location = (390, 340)
+    pores = node("TexNoise", -1150, -100, centred, None, 12., 2.)
+    bump = node("Bump", -550, -560, .04, .010, pores)
+    tree.links.new(bump, bs.inputs["Normal"])
+
+    tree.links.new(grain, bs.inputs["Base Color"])
 
 
 def wear(z, name, metal, dark, accent):
+    for mat in (dark, accent):
+        bs = mat.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Coat Weight"].default_value = .07
+        bs.inputs["Roughness"].default_value = .41
     rng = Random(name)
     brushed(metal, z)
     # A handful of tiny flecks, one per sector, with clean metal between them.
@@ -149,12 +134,9 @@ def render(name, folder):
     for ob in scene.objects:
         if ob.type == "LIGHT":
             ob.location.z += z - 26
-    # Tall soft panels form broken reflections on the back rim and adapter.
-    from heads import reflections
-    reflections(z, .64)
     # A grazing pair of studio strips reflected in the broad metal dish.
     for x, y, height, width, length, power, color in [
-        (-12, 32, 19, 8, 27, 3750, "ffefda"), (10, 24, 12, 3, 13, 1510, "ccedff"),
+        (-12, 32, 19, 8, 27, 5600, "ffefda"), (10, 24, 12, 3, 13, 1900, "ccedff"),
     ]:
         bpy.ops.object.light_add(type="AREA", location=(x, y, z + height))
         strip = bpy.context.object

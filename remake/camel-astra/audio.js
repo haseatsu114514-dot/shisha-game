@@ -1,5 +1,3 @@
-import { prepareFoley } from "../js/core/foley.js";
-
 // 音源は最初の操作で一度だけ作る。走行中は同じ短い波形を音高と強さを変えて再生する。
 function instruments(ctx) {
   const hz = 24000;
@@ -75,7 +73,7 @@ const STEP = 0.125;
 export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
   musicVolume = Math.max(0, Math.min(1, Number(musicVolume) || 0));
   seVolume = Math.max(0, Math.min(1, Number(seVolume) || 0));
-  let ctx, bank, master, band, foley;
+  let ctx, bank, master, band;
   let disposed = false,
     muted = false,
     running = false,
@@ -94,7 +92,6 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
       if (!ctx) {
         ctx = new Audio({ latencyHint: "interactive" });
         bank = instruments(ctx);
-        if (seVolume) foley = prepareFoley(ctx, "camelGood", "camelPerfect");
         master = ctx.createGain();
         band = ctx.createGain();
         band.connect(master);
@@ -208,10 +205,10 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
         cue("string", 12, 0.24);
         break;
       case "perfect":
-        if (!foley("camelPerfect", master, 1.15 * seVolume, now)) chime([0, 7, 12], 0.066);
+        chime([0, 7, 12], 0.066);
         break;
       case "good":
-        if (!foley("camelGood", master, seVolume, now)) chime([0, 4]);
+        chime([0, 4]);
         break;
       case "miss":
       case "empty":
@@ -263,7 +260,7 @@ export function createAudio({ musicVolume = 1, seVolume = 1 } = {}) {
     disposed = true;
     document.removeEventListener("visibilitychange", volume);
     ctx?.close().catch(() => {});
-    ctx = bank = master = band = foley = null;
+    ctx = bank = master = band = null;
   }
 
   return {

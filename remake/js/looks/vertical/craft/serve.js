@@ -3,7 +3,7 @@ import { el } from "../../../core/util.js";
 import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
-import { equipmentBaseArt, mountedEquipmentArt, mountedHmsFit } from "../../../craft/equipment-style.js";
+import { equipmentBaseArt, equipmentFinish } from "../../../craft/equipment-style.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
@@ -19,20 +19,22 @@ function component(type, cs) {
   const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
   const chosen = DB.equipById[cs.equip?.[type]];
   const part = chosen?.type === type ? chosen : DB.equipById[basic];
-  let { art, filter } = mountedEquipmentArt(part, DB.equipById[cs.equip?.hms]);
+  const gift = type === "bowl" && part.id.startsWith("suyaki_") && part.id !== "suyaki_hagal";
+  let art = gift ? "suyaki_hagal" : part.id;
   if (type === "hms" && equipmentBaseArt(part) === "tanukish_lid") {
     const coals = coalTypes(cs);
     const layout = coalShape(coals[0]) + coals.length;
     if (layout !== "flat3") art += "-" + layout;
   }
-  const { scale, rise } = mountedHmsFit(type === "hms" ? cs.equip?.bowl : null);
+  // bowls.py の STEM_RISE と同じ長さ。脚が7mm長い80beatは、20cm四方の
+  // 画像上で口縁が上がった分だけヒーマネと炭を正面10度・拡大32度で持ち上げる。
+  const rise = type === "hms" && cs.equip?.bowl === "hagal_80beat" ? .7 : 0;
   const make = detail => el("img.vtc-serve-" + type, {
     src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
     dataset: detail ? {} : { equipment: part.id },
     style: {
-      filter,
-      height: scale !== 1 ? `calc(var(--head-size) * ${scale})` : "",
-      translate: rise ? `0 ${-100 * rise / (20 * scale) * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
+      filter: gift ? equipmentFinish(part) || "" : "",
+      translate: rise ? `0 ${-100 * rise / 20 * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
     },
   });
   return { front: make(false), detail: () => make(true), shape: equipmentBaseArt(part) };

@@ -170,7 +170,7 @@ function nextCue(m, from, now) {
 export const GRADE_FLOOR = { PERFECT: .06, GOOD: .03, OK: 0, EARLY: -.06, LATE: -.06 };
 /** What a finished transition does to the floor, by its rank. */
 export const RANK_FLOOR = { S: .06, A: .03, B: 0, C: -.06 };
-/** One beat of the 8 bars on / off the guide line. Break-even is about 73 % on the line. */
+/** One beat of the 8 bars on / off the guide line. Break-even is about 73 % on the line (the 85-point fader score starts at 75 %). */
 export const FOLLOW_FLOOR = { hit: .003, miss: -.008 };
 /** The crowd's mood from the floor meter: 0 帰りそう / 1 しらけ気味 / 2 様子見 / 3 ノってきた / 4 最高潮 (4 is also the +5 bonus line). */
 export const MOODS = Object.freeze(['帰りそう', 'しらけ気味', '様子見', 'ノってきた', '最高潮']);
@@ -178,9 +178,8 @@ export const moodOf = floor => floor >= .8 ? 4 : floor >= .6 ? 3 : floor >= .4 ?
 /** The ▶ timing bands, in beats either side of the entry line (#2456 §4: PERFECT ±½ beat, GOOD ±2, OK ±4 — 120 BPM: ±0.25 / 1 / 2 s).
  *  Past OK the ▶ is not taken. The main game's headphones (allowance, beats) widen every band a little. */
 export const ENTRY_BANDS = Object.freeze({ PERFECT: .5, GOOD: 2, OK: 4 });
-/** Top of each grade. Reward the timing of the press even if QUANTIZE plays it exactly on the line. */
-export const ENTRY_SCORE = Object.freeze({ PERFECT: 100, GOOD: 65, OK: 25, EARLY: 0, LATE: 0 });
-export const MISSED_ENTRY = 25;
+/** The entry part of a transition's score, by grade (EARLY / LATE only for a record made outside the bands). */
+export const ENTRY_SCORE = Object.freeze({ PERFECT: 100, GOOD: 85, OK: 60, EARLY: 30, LATE: 30 });
 /** モニターヘッドホン（VOL07）: every band is wider by a quarter beat either side (PERFECT ±½ → ±¾ = 1.5×, GOOD ±2¼, OK ±4¼).
  *  2026-11-20 DJK07: it was +10 ms, which meant nothing once the bands became beats. Mirrored by core/hobby-gear.js (DJ_ALLOWANCE_BEATS). */
 export const PHONES_ALLOWANCE = .25;
@@ -215,7 +214,7 @@ export function playDeck(m, id, now) {
     // so the two tracks' phrases line up either way (QUANTIZE + the phrase assist of #2456 §4).
     d.beat = 0; d.at = from.at + (c.start - from.beat) * 60 / from.bpm;
     c.pressed = { errorMs, grade, beat: c.start, at: now, reserved }; m.lastPlay = { id, errorMs, grade, at: d.at, reserved };
-    m.phase = 'mix'; m.fader = { reached: null, checks: 0, hits: 0, middleHits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0, drifts: planDrifts(m),
+    m.phase = 'mix'; m.fader = { reached: null, checks: 0, hits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0, drifts: planDrifts(m),
       mix0: m.mix, touched: false };
     m.floor = clamp(m.floor + GRADE_FLOOR[grade], 0, 1);
   } else {
@@ -297,11 +296,8 @@ function followCheck(m, beatInMix, inTime = true) {
     const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= m.set.band;
     if (!f.touched && hit) { f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1); continue; }
     f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1);
-    if (hit) {
-      f.hits++;
-      if (f.lastBeat > PHRASE / 4 && f.lastBeat <= 3 * PHRASE / 4) f.middleHits++;
-      f.combo++; f.best = Math.max(f.best, f.combo); m.floor = clamp(m.floor + FOLLOW_FLOOR.hit, 0, 1);
-    } else { f.combo = 0; m.floor = clamp(m.floor + FOLLOW_FLOOR.miss, 0, 1); }
+    if (hit) { f.hits++; f.combo++; f.best = Math.max(f.best, f.combo); m.floor = clamp(m.floor + FOLLOW_FLOOR.hit, 0, 1); }
+    else { f.combo = 0; m.floor = clamp(m.floor + FOLLOW_FLOOR.miss, 0, 1); }
     f.last = result = { beat: f.lastBeat, hit, combo: f.combo };
   }
   return result;
@@ -328,27 +324,15 @@ export const scoreFromRatio = r => r >= .9 - 1e-10 ? 100 : r >= .75 - 1e-10 ? 85
 /** The lowest total of each rank (the result card says how many points the next one is away, DJF07). */
 export const RANK_LINES = Object.freeze({ S: 90, A: 75, B: 55 });
 export const rankFromScore = total => total >= RANK_LINES.S ? 'S' : total >= RANK_LINES.A ? 'A' : total >= RANK_LINES.B ? 'B' : 'C';
-// Keep the head of the PERFECT window worth full marks to absorb normal input jitter.
-// Within each grade the outer edge earns 20 points less than the inner edge.
-function entryPoints(grade, playMs, allowance, bpm, set, missed) {
-  if (!ENTRY_SCORE[grade]) return 0;
-  const error = Math.max(0, Math.abs(playMs) * bpm / 60000 - allowance);
-  const perfect = set.perfect ?? ENTRY_BANDS.PERFECT, good = set.good ?? ENTRY_BANDS.GOOD;
-  const [low, high] = grade === 'PERFECT' ? [perfect / 4, perfect]
-    : grade === 'GOOD' ? [perfect, good] : [good, ENTRY_BANDS.OK];
-  const distance = clamp((error - low) / (high - low), 0, 1);
-  return Math.max(0, Math.round(ENTRY_SCORE[grade] - 20 * distance) - MISSED_ENTRY * missed);
-}
-/** The geometric mean rewards riding both the full blend and its middle four bars.
- * A single cut between the endpoints misses the middle, so neither parked end scores.
- * Sync is automatic most of the time. Slips cost points instead of giving free ones. */
-export function scoreTransition({ sync = 1, playMs, reached, follow, middle = follow, allowance = 0, grade = null, bpm = 120, set = {}, missed = 0 }) {
+/** Beat: how much of the 8 bars the two tracks were in time (1 when nothing slipped). Fader: how much of the 8 bars rode the guide line;
+ *  never reaching the incoming deck caps it at 30, reaching it late at 60. */
+export function scoreTransition({ sync = 1, playMs, reached, follow, allowance = 0, grade = null, bpm = 120 }) {
   const beat = scoreFromRatio(sync);
-  const entry = entryPoints(grade ?? gradeOf(playMs, allowance, bpm, set), playMs, allowance, bpm, set, missed);
-  const followScore = Math.round(100 * Math.sqrt(follow * middle));
-  const fader = reached == null ? 0 : reached > 1 ? Math.min(60, followScore) : followScore;
-  const total = Math.max(0, Math.round(entry * .35 + fader * .65 - (100 - beat) * .2));
-  return { sync, playMs, reached, follow, middle, parts: [beat, entry, fader], total, rank: rankFromScore(total) };
+  const entry = ENTRY_SCORE[grade] ?? ENTRY_SCORE[gradeOf(playMs, allowance, bpm)]; // the entry's grade (#2456 §4: in beats)
+  const followScore = scoreFromRatio(follow);
+  const fader = reached == null ? 30 : reached > 1 ? Math.min(60, followScore) : followScore;
+  const total = Math.round(beat * .2 + entry * .35 + fader * .45);
+  return { sync, playMs, reached, follow, parts: [beat, entry, fader], total, rank: rankFromScore(total) };
 }
 /** A scratch is a change of direction. Measure the excursion from the last
  * turning point in platter diameters, so small jitters and repeated taps
@@ -399,14 +383,11 @@ export function scoreSet(m) {
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
   const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
   return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
-    transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, missed: x.missed, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
+    transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
   const c = m.cue, from = m.decks[c.from], to = m.decks[c.to], f = m.fader;
-  const score = scoreTransition({
-    sync: f.inTime / PHRASE, reached: f.reached, follow: f.hits / PHRASE, middle: f.middleHits / (PHRASE / 2),
-    playMs: Math.abs(c.pressed.errorMs), allowance: m.allowance, grade: c.pressed.grade, bpm: from.bpm, set: m.set, missed: c.missed,
-  });
+  const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
   const record = { ...score, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
   if (to.bpm !== from.bpm) { anchor(to, now); to.bpm = from.bpm; view.retuned = c.to; } // a slip still building when the 8 bars end: the tempo goes back
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
@@ -451,11 +432,9 @@ export function updateSet(m, now) {
       view.follow = followCheck(m, into, !off);
       view.guide = guideAt(progress);
       const crossed = toward(m) >= .9, overtime = progress >= 1 + GRACE / PHRASE;
-      // A brief cut then a return during the mix cannot pre-pay a late handover.
-      if (!crossed) f.reached = null;
-      else if (f.reached == null && !overtime) f.reached = Math.max(0, progress);
+      if (crossed && m.fader.reached == null && !overtime) m.fader.reached = Math.max(0, progress);
       // 無音にしない (#2456 §4-2): past the grace the outgoing deck stops only once the incoming one can be heard. Until then it keeps
-      // playing (stuck) and the navi asks for the fader; the transition still scores as never reached (0).
+      // playing (stuck) and the navi asks for the fader; the transition still scores as never reached (30).
       view.stuck = overtime && toward(m) < HANDOVER;
       if (progress >= 1 && (crossed || (overtime && !view.stuck))) finishTransition(m, now, view);
     }

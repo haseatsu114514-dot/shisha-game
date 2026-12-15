@@ -8,7 +8,7 @@ globalThis.window ||= {};
 const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
-const { DB, img, makingUrl } = await import("../js/core/data.js");
+const { DB, makingUrl } = await import("../js/core/data.js");
 const { makingArtUrl } = await import("../js/core/making-art.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
@@ -19,8 +19,7 @@ DB.equipById = Object.fromEntries(DB.equipment.map(e => [e.id, e]));
 DB.recipes = read("recipes").recipes;
 DB.dialogues = {};
 
-const { forSale, equipmentArtwork, equipmentProductArt } = await import("../js/daily/shop.js");
-const { prizeArt } = await import("../js/daily/kuji-prize-art.js");
+const { forSale, equipmentProductArt } = await import("../js/daily/shop.js");
 const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
 const home = await import("../js/daily/home-shisha.js");
@@ -35,7 +34,7 @@ const { evaluateMix, isSuyakiBowl } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
-const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle, mountedEquipmentArt } = await import("../js/craft/equipment-style.js");
+const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
 const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
@@ -67,22 +66,6 @@ assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil
 assert.equal(mountedBowlArtFile(gearSample("hagal_80beat", "lotos_hagal")), null, "mixed equipment keeps its individual bowl render");
 assert.equal(mountedBowlArtFile(gearSample("suyaki_hiyori", "amaburst_hms")), null, "gift finishes are not replaced by a basic assembly");
 assert.equal(mountedBowlArtFile(null), null);
-// 提供と家シーシャの完成品。深いリッドでは器の首元までアルミを巻き、シリコンはどちらの銘も直置き。
-for (const [bowl, lid, art, gift] of [
-  ["silicone_bowl", "tanukish_lid", "silicone_bowl"],
-  ["frost_silicone", "crown_lid", "frost_silicone"],
-  ["hagal_80beat", "tanukish_lid", "hagal_80beat-deep"],
-  ["moon_phunnel", "crown_lid", "moon_phunnel-deep"],
-  ["suyaki_hagal", "winkwink_hagal", "suyaki_hagal-deep"],
-  ["moon_phunnel", "lotos_hagal", "moon_phunnel"],
-  ["suyaki_hagal", "amaburst_hms", "suyaki_hagal"],
-  ["suyaki_hiyori", "amaburst_hms", "suyaki_hagal", true],
-  ["suyaki_hiyori", "crown_lid", "suyaki_hagal-deep", true],
-]) {
-  const item = DB.equipById[bowl], hms = DB.equipById[lid];
-  assert.deepEqual(mountedEquipmentArt(item, hms), { art, filter: gift ? equipmentFinish(item) : "" }, `${bowl} × ${lid}`);
-  assert.deepEqual(mountedEquipmentArt(hms, hms), { art: lid, filter: "" }, lid);
-}
 assert(temperatureAfterSteam(strong, 480) > temperatureAfterSteam(warm, 480));
 assert(temperatureAfterSteam(warm, 480) > temperatureAfterSteam(steady, 480));
 assert(heatDelta(strong, .15) > heatDelta(warm, .15));
@@ -124,7 +107,6 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
 
 // 実際の商品描画を使い、基本形と自分で作った6器の固有ID・仕上げを守る。DOMだけを置き換える。
 {
-  const { standHeight } = await import("../js/craft/art.js");
   const previousDocument = globalThis.document, previousNode = globalThis.Node, previousManifest = DB.manifest;
   class ArtNode {
     constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
@@ -209,32 +191,6 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       assert.equal(image?.src, url, `${id} must show its own product image`);
       assert(Number.parseFloat(image.style.width) > 0 && Number.parseFloat(image.style.height) > 0, `${id} has a positive image size`);
     }
-    // 卓上台・大会台は背景用の透過画像を兼用。ほかの台はそれぞれの仕上げの物撮りを使う。
-    const rigs = {
-      home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [52, 32, 606, 1026] },
-      home_rig_pro: { url: img("ui/scene_props/shisha_home_pro.png"), size: [449, 1120], box: [53, 19, 343, 1055] },
-      ...Object.fromEntries(["stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"]
-        .map(id => [id, SHOP_EQUIPMENT_ART[id]])),
-    };
-    // 作業台の makingBox は α≧24 が対象。大会台は左右と上端のごく薄い1pxが除かれる。
-    const [left, top, right, bottom] = DB.manifest.makingBox["tournament_stand.png"];
-    const [proW, proH] = rigs.home_rig_pro.size;
-    assert.deepEqual([left * proW, top * proH, right * proW, bottom * proH].map(Math.round), [54, 20, 395, 1074]);
-    assert(Math.abs(standHeight(341) - 1054) < 1, "制作画面の大会台の縦横比");
-    for (const [id, art] of Object.entries(rigs)) {
-      assert.deepEqual(equipmentArtwork(DB.equipById[id]), art, id);
-      const [x, y, w, h] = art.box;
-      // 100px の枠のうち、商品は余白を除く88px、景品は100pxを使う。
-      for (const [frame, extent] of [[equipmentProductArt(id, 100)?.children[0], 88], [prizeArt({ equipId: id }, 100), 100]]) {
-        const image = imageOf(frame);
-        assert.equal(image?.src, art.url, id);
-        const scale = extent / Math.max(w, h);
-        for (const [element, prop, value] of [[image, "width", art.size[0]], [image, "height", art.size[1]],
-          [image, "left", -x], [image, "top", -y], [frame, "width", w], [frame, "height", h]]) {
-          assert(Math.abs(Number.parseFloat(element.style[prop]) - value * scale) < 1e-6, `${id} ${prop}`);
-        }
-      }
-    }
     for (const { id } of workshopBowls) {
       assert.equal(equipmentProductArt(id).style.filter, undefined, "workshop glazes retain their own rendered colors");
     }
@@ -261,7 +217,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     DB.manifest = previousManifest;
   }
 }
-console.log("PASS equipment artwork: 10 basic/pro items, 6 workshop IDs/finishes, 8 stands in shop and lottery, unknown-item fallback");
+console.log("PASS equipment artwork: 10 basic/pro items, 6 workshop IDs/finishes and unknown-item fallback");
 
 
 // 1. 品目: 価格・最初に並ぶ店の章・種類。旧パイプは廃止品のまま（旧セーブの返金処理が毎回のロードで使う）。

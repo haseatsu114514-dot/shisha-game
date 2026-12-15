@@ -79,7 +79,7 @@ assert.deepEqual(PERSONAL_AXES.map(axe => axe.steady), [.9, .8, .7]);
 for (const [axe, percent] of PERSONAL_AXES.map((axe, i) => [axe, (i + 1) * 10]))
   assert.match(axeEffect(axe), new RegExp(`照準の針が ${percent}% ゆっくり`));
 
-// 4. DJ: ▶の判定の幅だけが前後¼拍広い（PERFECT ±½→±¾拍＝1.5倍）。ビート・フェーダーの採点は同じ。
+// 4. DJ: ▶の判定の幅だけが前後¼拍広い（PERFECT ±½→±¾拍＝1.5倍）。音程・フェーダーの採点は同じ。
 // 2026-11-20（#2456 §4・DJK01・DJK07）: 判定の幅は拍（120 BPM で PERFECT 250・GOOD 1000・OK 2000ms）。ヘッドホンは以前の +10ms から ¼拍（120 BPM で 125ms）へ。
 assert.equal(gear.DJ_ALLOWANCE_BEATS, 0.25);
 assert.equal(gear.DJ_ALLOWANCE_BEATS, dj.PHONES_ALLOWANCE, "本編とDJの画面で同じ値");
@@ -91,13 +91,10 @@ assert.equal(dj.gradeOf(376, dj.PHONES_ALLOWANCE), "GOOD");
 assert.equal(dj.gradeOf(-2100), "EARLY");
 assert.equal(dj.gradeOf(-2100, dj.PHONES_ALLOWANCE), "OK");
 assert.equal(dj.gradeOf(2126, dj.PHONES_ALLOWANCE), "LATE");
-const base = { playMs: 1100, reached: 1, follow: .8 };
+const base = { playMs: 1100, reached: 4, follow: .8 };
 const plain = dj.scoreTransition(base), phones = dj.scoreTransition({ ...base, allowance: dj.PHONES_ALLOWANCE });
-assert.deepEqual([plain.parts[0], plain.parts[2]], [phones.parts[0], phones.parts[2]], "ビート・フェーダーの点は同じ");
-// 120 BPMで1100 msは2.2拍。ヘッドホンの猶予を引くと1.95拍で、GOODの外縁に近い。
-assert.deepEqual([dj.gradeOf(base.playMs), dj.gradeOf(base.playMs, dj.PHONES_ALLOWANCE)], ["OK", "GOOD"]);
-assert.deepEqual([plain.parts[1], phones.parts[1]], [23, 46], "同じ判定の中でも0に近いほど入りの点が高い");
-assert.equal(phones.parts[1], dj.scoreTransition({ ...base, playMs: 975 }).parts[1], "判定と得点の猶予がともに¼拍");
+assert.deepEqual([plain.parts[0], plain.parts[2]], [phones.parts[0], phones.parts[2]], "音程・フェーダーの点は同じ");
+assert.deepEqual([plain.parts[1], phones.parts[1]], [60, 85], "1100msの入りが GOOD 相当に");
 assert.equal(dj.scoreTransition({ ...base, playMs: 20 }).total, dj.scoreTransition({ ...base, playMs: 20, allowance: dj.PHONES_ALLOWANCE }).total, "ぴったりの入りは同じ点");
 assert.equal(dj.createSet(SETS[0]).allowance, 0);
 assert.equal(dj.createSet(SETS[0], Math.random, { allowance: dj.PHONES_ALLOWANCE }).allowance, .25);

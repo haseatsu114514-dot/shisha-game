@@ -1,6 +1,6 @@
 """Open glass bases for the water step. From the repository root:
 RIG_SAMPLES=32 blender -b -t 4 --python-exit-code 1 -P asset_sources/blender-rigs/water.py -- /tmp/glass [pro tabletop ...]
-python3 asset_sources/blender-rigs/denoise.py /tmp/glass /tmp/glass-clean --glass
+python3 asset_sources/blender-rigs/denoise.py /tmp/glass /tmp/glass-clean
 Encode the denoised PNGs to remake/img/ui/served/water_<name>.webp (Pillow quality 94, method 6).
 When a model changes, check its water-bottle.js profile against the new 540×800 projection.
 """
@@ -29,12 +29,13 @@ def open_bottle(name, folder):
 
     # Keep the centre transparent enough to read the waterline through coloured glass.
     tree = bpy.data.materials["Crystal"].node_tree
-    facing = next(n for n in tree.nodes if n.type == "LAYER_WEIGHT")
+    facing = tree.nodes.new("ShaderNodeLayerWeight")
     facing.inputs["Blend"].default_value = .36
     ramp = next(n for n in tree.nodes if n.type == "MAP_RANGE")
-    ramp.inputs["From Max"].default_value = .86
-    ramp.inputs["To Min"].default_value = .1 if style in ("classic", "cut", "wood") else .18
-    ramp.inputs["To Max"].default_value = .76
+    tree.links.new(facing.outputs["Facing"], ramp.inputs[0])
+    ramp.inputs["From Max"].default_value = .78
+    ramp.inputs["To Min"].default_value = .2 if style in ("classic", "cut", "wood") else .34
+    ramp.inputs["To Max"].default_value = .96
     bs = tree.nodes["Principled BSDF"]
     bs.inputs["Transmission Weight"].default_value = .1
     bs.inputs["Roughness"].default_value = .13
@@ -62,7 +63,6 @@ def open_bottle(name, folder):
     for ob in scene.objects:
         if ob.type == "LIGHT":
             ob.data.energy *= .66 if style == "classic" else .84
-    rig.studio_glints(scene, h)
     scene.render.filepath = str(folder / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 

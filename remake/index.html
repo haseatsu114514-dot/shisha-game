@@ -169,8 +169,6 @@
   :root[data-look="vertical"] body:has(> :is(#boot, .loading-gate).is-viewport) #viewport { opacity: 0; }
 }
 #boot:not(.done) { transition: none; }
-/* 本編に画像を移した後は空枠を描かない。終了時のフェードは .loading-exit-haze のみ。 */
-#boot.is-covered:not(.is-failed) { visibility: hidden; }
 #boot.is-failed { opacity: 1; pointer-events: auto; }
 #boot.is-failed :is(.loading-card, .loading-status, .loading-proceed) { display: none; }
 #boot.is-failed .loading-gauge { margin-top: 16px; }

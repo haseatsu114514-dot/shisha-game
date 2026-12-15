@@ -1,17 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-320 -360 640 720">
-  <!-- はじめの帽子の二筋の煙を交差させ、中心に火種を残す。 -->
-  <g fill="#eaf5ff" fill-rule="evenodd">
-    <path d="M0-350Q-9-283-54-251Q-9-225 0-184Q9-225 54-251Q9-283 0-350Z
-      M0-314L-31-249L0-212L31-249Z"/>
-    <path d="M0 147C-3 83-82 80-77 19C-72-23 59-72-5-172
-      C98-80-32-7-44 22C-57 73-2 70 0 147Z"/>
-    <path d="M-21-142C-53-81 79-26 81 25C83 81 27 90 0 178
-      C-3 95 56 67 53 34C49-12-67-76-21-142Z"/>
-    <path d="M0 358C0 312-26 273-61 243L-31 249L0 214L31 249L61 243C26 273 0 312 0 358Z
-      M0 232L-21 258L0 299L21 258Z"/>
-  </g>
-  <path fill="#f03b55" fill-rule="evenodd" d="M0-296L-20-251L0-226L20-251Z
-    M5-17C12 4-28 7-26 33Q-25 58 2 80C0 53 36 47 33 23Q29 2 5-17Z
-    M8 2Q11 17-1 30Q-15 44-8 56Q-10 46 3 36Q19 24 8 2Z
-    M0 286L-12 259L0 244L12 259Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="none">
+  <defs>
+    <linearGradient id="brass" x1=".2" y1="0" x2=".79" y2="1">
+      <stop stop-color="#fff3d5"/><stop offset=".24" stop-color="#cd946b"/>
+      <stop offset=".5" stop-color="#ffe8b6"/><stop offset=".73" stop-color="#a3654d"/>
+      <stop offset="1" stop-color="#ffe4b5"/>
+    </linearGradient>
+    <linearGradient id="mist" x2=".25" y2="1">
+      <stop stop-color="#b87c8e"/><stop offset=".36" stop-color="#fff2db"/>
+      <stop offset=".77" stop-color="#fff8e9"/><stop offset="1" stop-color="#cba4b9"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".12" y2="1">
+      <stop stop-color="#edd0ec"/><stop offset=".55" stop-color="#ad8cca"/>
+      <stop offset="1" stop-color="#645789"/>
+    </linearGradient>
+    <radialGradient id="ink">
+      <stop stop-color="#56213e"/><stop offset="1" stop-color="#1e1027"/>
+    </radialGradient>
+    <!-- 受け皿の二重の縁。左右の切れ目で外側の煙につながる。 -->
+    <g id="rim" stroke="url(#brass)" stroke-linecap="round">
+      <path d="M-155-15A156 156 0 0 1-30-153M30-153A156 156 0 0 1 155-15" stroke-width="5"/>
+      <path d="M-164-56A174 174 0 0 1-65-161M65-161A174 174 0 0 1 164-56" stroke-width="2"/>
+      <path d="M-146-22A148 148 0 0 1-40-142M40-142A148 148 0 0 1 146-22" stroke-width="2"/>
+      <path d="M-109-124A165 165 0 0 1-48-158M48-158A165 165 0 0 1 109-124" stroke-width="4" stroke-dasharray="1 10"/>
+    </g>
+    <g id="bubble">
+      <circle r="10" stroke="#fff1da" stroke-width="2.5"/>
+      <path d="M-5 0Q-4-5 0-5" stroke="#fff1da" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <!-- 煙の内側の余白で、ガラスボトルの肩から底への膨らみを描く。 -->
+    <path id="shoulder" d="M-12-9C-17 37-100 19-100 83C-100 130-45 154-4 140
+      C-67 144-91 104-80 72C-67 34-7 39-12-9Z"/>
+  </defs>
+  <circle r="153" fill="url(#ink)" stroke="#321729" stroke-width="9"/>
+  <use href="#rim"/><use href="#rim" transform="rotate(180)"/>
+  <path d="M-185 0Q-129-6-131-56C-129-29-119-6-80 0C-121 3-128 24-131 47Q-133 6-185 0Z
+           M185 0Q129-6 131-56C129-29 119-6 80 0C121 3 128 24 131 47Q133 6 185 0Z" fill="url(#brass)"/>
+  <use href="#shoulder" fill="url(#brass)"/>
+  <use href="#shoulder" transform="scale(-1 1)" fill="url(#brass)"/>
+  <path fill="url(#water)" d="M-71 77C-29 49 31 106 72 68C67 110 37 129 0 129C-38 129-66 111-71 77Z"/>
+  <path d="M-70 72C-35 43 31 101 69 62C28 88-24 34-70 72Z" fill="#fff0da"/>
+  <path d="M-63 87Q-54 112-20 116Q-45 110-63 87Z" fill="#edd8ff"/>
+  <use href="#bubble" x="-11" y="44"/>
+  <use href="#bubble" transform="translate(16 57) scale(.56)"/>
+  <use href="#bubble" transform="translate(7 20) scale(.42)"/>
+  <path fill="url(#brass)" d="M-93-14Q-3 11 93-14C72 17-70 17-93-14Z"/>
+  <path fill="url(#mist)" d="M-14-6C21-56-60-55-45-116C-36-152 20-150 17-195
+    C47-149-26-128-10-99C6-68 47-34-14-6Z"/>
+  <path fill="url(#mist)" d="M21-12C63-53-11-76 29-124C15-85 77-76 83-115
+    C89-85 50-86 54-64Q65-28 21-12Z"/>
+  <path fill="url(#brass)" d="M-27-17C-20-57-102-40-104-86C-105-119-58-117-63-93
+    C-66-78-89-82-82-96C-95-94-93-78-79-74C-38-63-17-41-27-17Z"/>
+  <path d="M-51-96C-56-151-7-151 0-182" stroke="#e8b184" stroke-width="2.6" stroke-linecap="round"/>
+  <path fill="url(#brass)" d="M44-8C77-20 57-72 97-69C126-66 121-27 99-33
+    C88-36 91-53 101-47C94-39 107-36 109-45C111-62 84-63 79-42Q73-11 44-8Z"/>
+  <circle cx="0" cy="157" r="6" fill="#fff1c7"/>
 </svg>
