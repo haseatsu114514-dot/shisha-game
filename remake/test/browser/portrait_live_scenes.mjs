@@ -999,8 +999,10 @@ await suite("portrait_live_scenes", async check => {
       const board = await rect('.tt-slot[data-prop="scratcher"] .tt-prop-back');
       const box = await rect('.tt-slot[data-prop="box"] .tt-prop-back');
       const yard = await rect(".tt-yard");
-      const seat = (mat.y + mat.height - yard.y) / yard.height;
-      assert(seat > .57 && seat < .60, "座布団の底辺が裏口のベンチに載る");
+      // tetsuko-art.js のベンチ用座布団は影まで含む。原画の高さ162のうち、120がベンチの座面、84が足元。
+      const seat = (mat.y + mat.height * 120 / 162 - yard.y) / yard.height;
+      assert(seat > .57 && seat < .60, "座布団の接地位置が裏口のベンチに合う");
+      assert(Math.abs(paws.y + paws.height - (mat.y + mat.height * 84 / 162)) < 2, "てつこの足が座布団の上面に着く");
       const level = (paws.y + paws.height - mat.y) / mat.height;
       assert(level > .5 && level < .85 && Math.abs(paws.x + paws.width / 2 - mat.x - mat.width / 2) < 1,
         "てつこの足が座布団の中央に載り、下まで沈まない");
