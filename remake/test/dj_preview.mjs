@@ -21,7 +21,7 @@ const sec=(d,beats)=>beats*60/d.bpm; // seconds for beats on a deck
 
 await check('sets: an opening pair plus picks up to count; every track arrives at the playing tempo (no tempo faders, DJG); SET 1 never slips, SET 2 once, SET 3 twice',()=>{
  const m=createSet(S1);assert.deepEqual(m.decks.map(d=>d.bpm),[120,120]);assert.deepEqual(m.decks.map(d=>d.track),['funkyHouse','sewerNightclub']);assert.deepEqual(m.played,['funkyHouse','sewerNightclub']);assert.equal(m.count,3);assert.equal(m.phase,'idle');near(m.floor,.5);
- const m3=createSet(S3);assert.deepEqual(m3.decks.map(d=>d.bpm),[122,122],'SET 3: the 124 BPM track is brought down to 122');assert.deepEqual(m3.decks.map(d=>d.nativeBpm),[122,124]);
+ const m3=createSet(S3);assert.deepEqual(m3.decks.map(d=>d.bpm),[122,122],'SET 3: the 123 BPM track is brought down to 122');assert.deepEqual(m3.decks.map(d=>d.nativeBpm),[122,123]);
  assert.equal(SETS.length,3);assert.deepEqual(SETS.map(s=>s.count),[3,4,5]);for(const s of SETS){assert.equal(s.tracks.length,2);for(const k of s.tracks)assert(TRACKS[k]);assert(!('detune' in s));}
  assert.equal(S1.drift,null);assert.deepEqual(S2.drift,{windows:[[6,20]],size:[.1,.16],chance:.25});assert.deepEqual(S3.drift,{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25});
  for(const s of [...SETS,SLIP2,SLIP3])for(const [from,to] of s.drift?.windows||[]){assert(from>=2&&to+DRIFT_BEATS<=PHRASE-2,'a slip settles with beats left to fix it');assert(s.drift.size[0]>SYNC_BAND&&s.drift.size[1]<.5);}
@@ -179,10 +179,10 @@ await check('transition end: score recorded, outgoing deck stops and empties, th
  const now=t0+sec(a,32),v=updateSet(m,now);assert(v.transition);assert.equal(v.stopped,0);
  assert.equal(m.transitions.length,1);const t=m.transitions[0];assert.equal(t.from,'funkyHouse');assert.equal(t.to,'sewerNightclub');assert.equal(t.grade,'PERFECT');assert.deepEqual(t.parts,[100,100,100]);assert.equal(t.rank,'S');assert.deepEqual([t.combo,t.follow,t.pick],[32,1,null]);assert.deepEqual([t.sync,t.drifts,t.fixes],[1,0,0],'SET 1: nothing slips');
  assert(!m.decks[0].playing);assert.equal(m.decks[0].track,null);assert.equal(m.master,1);assert.equal(m.cue,null);assert(finishScratch(m));assert.equal(m.phase,'select');assert.equal(playDeck(m,0,now),false,'an empty deck has nothing to play');
- assert.deepEqual(v.select,{deck:0,options:['rollerRink','boogie'],request:'up',floorIndex:0},'two unplayed tracks in this course; a calm track makes the floor ask for more');
+ assert.deepEqual(v.select,{deck:0,options:['housecopter','boogie'],request:'up',floorIndex:0},'two unplayed tracks in this course; a calm track makes the floor ask for more');
  assert(m.decks[1].playing);near(beatAt(m.decks[1],now),32);assert.equal(updateSet(m,now+3).mode,'select','the set waits for the pick');
- const floor=m.floor,picked=chooseTrack(m,0,now+3);assert.deepEqual(picked,{id:0,key:'rollerRink',route:'floor'});near(m.floor,Math.min(1,floor+PICK_FLOOR));
- assert.equal(m.decks[0].track,'rollerRink');assert.equal(m.decks[0].bpm,120,'SET 1 sets the pick to the master tempo');assert.deepEqual(m.played,['funkyHouse','sewerNightclub','rollerRink']);assert.equal(m.pendingPick,'floor');
+ const floor=m.floor,picked=chooseTrack(m,0,now+3);assert.deepEqual(picked,{id:0,key:'housecopter',route:'floor'});near(m.floor,Math.min(1,floor+PICK_FLOOR));
+ assert.equal(m.decks[0].track,'housecopter');assert.equal(m.decks[0].bpm,120,'SET 1 sets the pick to the master tempo');assert.deepEqual(m.played,['funkyHouse','sewerNightclub','housecopter']);assert.equal(m.pendingPick,'floor');
  assert.deepEqual([m.phase,m.cue.from,m.cue.to],['cue',1,0]);assert.equal(m.cue.start,64,'B is past beat 32: the next head with ≥4 bars lead is 64');assert.equal(chooseTrack(m,0,now+3),null,'only one pick');
 });
 await check('grace: without a crossing the outgoing deck keeps playing up to 8 more bars, then the fader item is marked late',()=>{
@@ -228,7 +228,7 @@ await check('scratch: a three-bar, skippable solo on the outgoing record, direct
  resumeMix(m,now+40);near(scratchRemaining(m,now+45),1);
  assert.equal(updateSet(m,now+45.51).mode,'select');assert.equal(m.scratch,null);
  assert.equal(m.scratchBonus,3);assert(!scratchStroke(m,0,.4,now+46));
- assert(chooseTrack(m,m.select.options.indexOf('rollerRink'),now+46));
+ assert(chooseTrack(m,m.select.options.indexOf('housecopter'),now+46));
  const {v}=ride(m);assert(v.finished);assert.equal(m.scratch,null);
  assert.equal(m.result.scratchBonus,3);assert.equal(m.result.total,100);
  const score=scoreSet({...createSet(S1),transitions:[{from:'funkyHouse',to:'sewerNightclub',total:87}],floor:.6,scratchBonus:3});
@@ -348,7 +348,7 @@ await check('scores: in-band accuracy, missed heads, middle bars of the blend, d
  const s=scoreTransition({sync:.8,playMs:1500,reached:.2,follow:.8});assert.deepEqual(s.parts,[85,15,80]);assert.equal(s.total,Math.round(15*.35+80*.65-15*.2));assert.equal(s.rank,'C');
  assert.equal(scoreTransition({playMs:2000,sync:0,follow:0,reached:null}).total,0,'a slip cannot take the score below zero');
  const set=(totals,floor)=>scoreSet({...createSet(S1),transitions:totals.map((total,i)=>({total,from:'funkyHouse',to:i?'rollerRink':'sewerNightclub'})),floor});
- assert.deepEqual([set([80],.8).total,set([80],.8).bonus],[87,5]);assert.deepEqual([set([80],.29).total,set([80],.29).bonus],[77,-5]);assert.equal(set([80,70],.5).total,79);assert.equal(set([100],1).total,100);assert.equal(set([80],.799).bonus,0);
+ assert.deepEqual([set([80],.8).total,set([80],.8).bonus],[87,5]);assert.deepEqual([set([80],.29).total,set([80],.29).bonus],[77,-5]);assert.equal(set([80,70],.5).total,75,'Roller Rink costs four points after Sewer Nightclub');assert.equal(set([100],1).total,100);assert.equal(set([80],.799).bonus,0);
  for(const [s,a,b] of [[30,60,120],[25,50,100]]){assert.equal(scoreFromErr(s,s,a,b),100);assert.equal(scoreFromErr(s+.001,s,a,b),85);assert.equal(scoreFromErr(b+.001,s,a,b),30);}
  for(const [v,r] of [[90,'S'],[89,'A'],[75,'A'],[74,'B'],[55,'B'],[54,'C']])assert.equal(rankFromScore(v),r);
 });
@@ -378,11 +378,11 @@ await check('both handovers count: early reservations, missed lines and cuts cos
   assert(cut.transitions.every(t=>t.parts[2]===0));
   assert.deepEqual(cut.transitions.map(t=>t.to),clean.transitions.map(t=>t.to));
  }
- assert.equal(play(S1).total,100);
+ const clean=play(S1);assert.equal(clean.selection,28,'the best in-key closer is one energy level below target');assert.equal(clean.total,98);
  const missed=play(S1,{skip:1});
- assert.equal(missed.total,94);assert(missed.transitions.every(t=>t.missed===1&&t.parts[1]===75));
- assert.equal(play(S1,{early:1.5}).total,89);
- assert.equal(play(S1,{cut:true}).total,53);
+ assert.equal(missed.total,92);assert(missed.transitions.every(t=>t.missed===1&&t.parts[1]===75));
+ assert.equal(play(S1,{early:1.5}).total,87);
+ assert.equal(play(S1,{cut:true}).total,51);
  assert.equal(play(S1,{early:4,cut:true}).rank,'C');
 });
 function checkOffer(m,{options,request,floorIndex}){
@@ -794,11 +794,11 @@ await check('audio: retrying a B-first ▶ reloads the failed track and reuses t
  assert(await a.play(1));assert.equal(attempts,2);assert.equal(a.tracks[0],ready);assert(a.tracks[1]);
  assert.deepEqual(a.mix.decks.map(d=>d.playing),[false,true]);await a.dispose();
 });
-await check('audio: MASTER TEMPO keeps a 124→122 deck, its slip and the corrected beat at unity rate',async()=>{
+await check('audio: MASTER TEMPO keeps a 123→122 deck, its slip and the corrected beat at unity rate',async()=>{
  const a=new DJAudio(Context,{setIndex:2,loadTrack,rng:()=>0});
  assert(a.masterTempo);await a.play(0);await a.ensure(1);
  const c=a.context,[A,B]=a.mix.decks,t=a.tracks[1];
- assert.equal(B.nativeBpm,124);assert.equal(t.nativeBpm,122);near(t.firstBeat,.05*124/122);
+ assert.equal(B.nativeBpm,123);assert.equal(t.nativeBpm,122);near(t.firstBeat,.05*123/122);
  c.currentTime=sec(A,31.9);a.update();assert(await a.play(1));
  const normal=a.voices[1].source;
  near(normal.started.t,sec(A,32));near(normal.started.offset,t.firstBeat);
@@ -815,10 +815,10 @@ await check('audio: MASTER TEMPO keeps a 124→122 deck, its slip and the correc
  assert(a.nudge(1,.3).fixed);near(phaseError(A,B,c.currentTime),0);near(a.voices[1].source.playbackRate.value,1);
  await a.dispose();
 });
-await check('audio: an early ▶ schedules the source on the entry line (予約), at the master\'s tempo (a 124 BPM track slows to 122)',async()=>{
+await check('audio: an early ▶ schedules the source on the entry line (予約), at the master\'s tempo (a 123 BPM track slows to 122)',async()=>{
  const a=new DJAudio(Context,{setIndex:2,loadTrack,masterTempo:false});await a.play(0);const c=a.context,A=a.mix.decks[0];
  c.currentTime=sec(A,31.9);a.update();await a.play(1);const v=a.voices[1].source;near(v.started.t,sec(A,32));near(v.started.offset,.05);assert.equal(a.mix.lastPlay.grade,'PERFECT');assert(a.mix.lastPlay.reserved);
- near(v.playbackRate.value,122/124);near(a.voices[0].source.playbackRate.value,1);assert.equal(typeof a.pitch,'undefined');assert.equal(typeof a.sync,'undefined','no tempo controls');
+ near(v.playbackRate.value,122/123);near(a.voices[0].source.playbackRate.value,1);assert.equal(typeof a.pitch,'undefined');assert.equal(typeof a.sync,'undefined','no tempo controls');
  assert.equal(await a.play(1),false);assert.equal(live(c).length,2);await a.dispose();
 });
 await check('audio (#2456 §4): a ▶ held for the line still lands on it after a pause and resume; a ▶ a little late starts at once, phrase-aligned',async()=>{
@@ -964,19 +964,20 @@ await check('track metadata, real audio files and the original waveform peaks (a
   [120,'Synthwave House','8B'],[120,'Housecopter','8A'],[120,'Straight & Ruff','8A'],
   [122,'Technomania 101','8A'],[120,'Disco Boogie','8A'],[122,'Electro Swing','7B'],[120,'Dawn of Hope','7A'],
   [122,'Sky Trance','8A'],[120,"Keep On Movin'",'7A'],
-  [118,'Glass Canal','8A'],[126,'Iron Pulse','7A'],[120,'Roller Rink','7B'],
-  [126,'Solar Tide','8A'],[124,'Side Street','7A'],[116,'After Hours','8B'],
-  [124,'Coast Light','8B'],[126,'High Wire','8A'],[128,'Prism Rush','8A']];
+  [117.27,'Glass Canal','8A'],[130.54,'Iron Pulse','7A'],[122.56,'Roller Rink','4A'],
+  [131.76,'Solar Tide','5B'],[123,'Side Street','6A'],[116.19,'After Hours','6A'],
+  [125.58,'Coast Light','5A'],[130.73,'High Wire','8A'],[128,'Prism Rush','8A']];
  const html=fs.readFileSync(new URL('../previews/dj/index.html',import.meta.url),'utf8');
  assert.equal(Object.keys(TRACKS).length,26);
  const covers=new Set();
  Object.entries(TRACKS).forEach(([key,t],i)=>{
   assert.deepEqual([t.bpm,t.title,t.camelot],expected[i]);assert.equal(t.firstBeat,.05);
   const title=t.title.replaceAll('&','&amp;');
-  assert(html.includes(i<17?`>${title}</a>`:title));assert.equal(t.file,key+'.mp3');if(i>=23)assert.equal(t.synth,key);
+  assert(html.includes(i<17?`>${title}</a>`:title));assert.equal(t.file,key+'.mp3');assert.equal(t.synth,key==='prismRush'?key:undefined);
   assert(PARTIES.some(p=>p.genres.includes(t.genre)));
   const sleeve=fs.readFileSync(new URL('../previews/dj/'+artUrl(key),import.meta.url),'utf8');
   assert(sleeve.includes('<svg ') && sleeve.includes(`<title>${title}</title>`),key);
+  if(i>=17)assert(sleeve.includes(`${t.bpm} BPM`),key+' sleeve tempo');
   covers.add(artUrl(key));
   assert(assetSize(new URL('../../assets/audio/dj/'+t.file,import.meta.url))>1e6);
   const clip=assetSize(new URL('../previews/dj/clips/'+key+'.flac',import.meta.url));assert(clip>1000&&clip<1e6,key);
@@ -988,12 +989,12 @@ await check('track metadata, real audio files and the original waveform peaks (a
  const chunked=await buildBufferTrackData({length:channel.length,sampleRate:8000,copyFromChannel(dst,_,offset){dst.set(channel.subarray(offset,offset+dst.length));}},TRACKS.chronos,new AbortController().signal);
  assert.deepEqual(chunked.peaks,reference,'bins match the original calculation across PCM chunk boundaries');
 });
-await check('EDM: all three scores play 32 bars and their previews come from the drop',async()=>{
+await check('EDM: the remaining synth score plays 32 bars and its preview starts at bar 17',async()=>{
  const ctx={createBuffer(n,length,sampleRate){
   const channels=Array.from({length:n},()=>new Float32Array(length));
   return {length,sampleRate,getChannelData:i=>channels[i]};
  }};
- for(const key of ['coastLight','highWire','prismRush']){
+ for(const key of Object.keys(TRACKS).filter(key=>TRACKS[key].synth)){
   const cfg=TRACKS[key], full=await renderEdm(ctx,cfg), clip=await renderEdm(ctx,cfg,null,true);
   const rate=full.sampleRate, start=Math.round((cfg.firstBeat+64*60/cfg.bpm)*rate);
   assert.equal(buildTrackData(full.getChannelData(0),rate,cfg).beats,128);
@@ -1007,12 +1008,14 @@ await check('EDM: all three scores play 32 bars and their previews come from the
    assert(delta<.06,key+' preview matches the loop');
   }
  }
+});
+await check('festival: the new recordings sync at the opener tempo and lead into Prism Rush',()=>{
  const party=PARTIES.find(p=>p.genres.includes('EDM'));
  const m=createSet({...S1,tracks:party.tracks},()=>.2,{party});
- assert.deepEqual(m.decks.map(d=>[d.nativeBpm,d.bpm]),[[124,124],[126,124]]);
+ assert.deepEqual(m.decks.map(d=>[d.nativeBpm,d.bpm]),[[125.58,125.58],[130.73,125.58]]);
  playDeck(m,0,0);const {now}=ride(m);finishScratch(m);
  assert(chooseTrack(m,m.select.options.indexOf('prismRush'),now));ride(m);
- assert.equal(m.result.selection,30);
+ assert.equal(m.result.keyMisses,1);assert.equal(m.result.selection,26,'Coast Light → High Wire is out of key');
 });
 await check('entry: ▶×2, one crossfader, two platters and the beat meter (no tempo faders, no SYNC), credits; no storage or network in the modules',()=>{
  const dir=new URL('../previews/dj/',import.meta.url);
@@ -1056,20 +1059,20 @@ await check('stale or foreign picks cannot load a deck, warm the room or award a
 });
 await check('a small crate can run out of key matches; each incompatible handover costs four points',()=>{
  const m=createSet({...S3,tracks:['goodnightmare','synthwaveHouse']},()=>.9);playDeck(m,0,0);
- for(const key of ['afterHours','shenzhen','straightRuff']){
+ for(const key of ['straightRuff','afterHours','shenzhen']){
   const {now}=ride(m);assert(finishScratch(m));checkOffer(m,m.select);
   assert(chooseTrack(m,m.select.options.indexOf(key),now));
  }
  ride(m);
  assert.equal(m.result.keyMisses,2);assert.equal(m.result.inKey,false);
- assert.equal(m.result.selection,15,'round((30+24+12+24+24)/5) minus 2 × 4');
+ assert.equal(m.result.selection,15,'round((30+24+24+18+18)/5) minus 2 × 4');
  const late=createSet(S3,()=>.9);playDeck(late,0,0);
- for(const key of ['straightRuff','goodnightmare']){
+ for(const key of ['goodnightmare','afterHours']){
   const {now}=ride(late);assert(finishScratch(late));
   assert(chooseTrack(late,late.select.options.indexOf(key),now));
  }
  const {now}=ride(late);assert(finishScratch(late));checkOffer(late,late.select);
- assert(late.select.options.every(key=>!keyMatch('goodnightmare',key)));
+ assert(late.select.options.every(key=>!keyMatch('afterHours',key)));
  assert(chooseTrack(late,0,now));assert(ride(late).v.finished);assert.equal(late.result.keyMisses,1);
 });
 await check('the same set scores differently by brief, key, energy and execution',()=>{

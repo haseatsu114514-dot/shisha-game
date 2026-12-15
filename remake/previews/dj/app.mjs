@@ -1,7 +1,7 @@
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, PARTIES, artUrl, OVERVIEWS } from './tracks.mjs';
@@ -1146,7 +1146,7 @@ function render() {
   for (const id of [0, 1]) {
     const key = id ? 'b' : 'a', d = m.decks[id], play = $('play-' + key);
     const scratching = m.running && m.scratch?.deck === id;
-    const tempo = scratching ? TRACKS[m.scratch.track].bpm : d.track ? Math.round(d.bpm) : null;
+    const tempo = scratching ? TRACKS[m.scratch.track].bpm : d.track ? round2(d.bpm) : null;
     put('native-' + key, d.track && d.nativeBpm !== tempo ? d.nativeBpm + '→' : '');
     put('bpm-' + key, tempo == null ? '--' : String(tempo));
     const beat = mod(beatAt(d, now), PHRASE);

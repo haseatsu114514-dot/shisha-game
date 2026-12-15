@@ -647,9 +647,10 @@ async function checkPerformance(){
   await page.locator('#play-a').click();
   const fest=await until(page,'festival Web Audio',x=>x.running&&x.beats[0]>.2,errors,15000);
   assert.deepEqual(fest.tracks,['coastLight','highWire']);
-  assert.deepEqual(fest.bpms,[124,124]);
-  assert.equal(await page.locator('#native-b').textContent(),'126→');
-  assert.equal(await page.locator('#bpm-b').textContent(),'124');
+  assert.deepEqual(fest.bpms,[125.58,125.58]);
+  assert.equal(await page.locator('#native-a').textContent(),'');
+  assert.equal(await page.locator('#native-b').textContent(),'130.73→');
+  assert.equal(await page.locator('#bpm-b').textContent(),'125.58');
   assert(fest.masterTempo);
   await until(page,'festival entry',x=>x.remaining<=1.5,errors,12000);
   await page.locator('#play-b').click();
