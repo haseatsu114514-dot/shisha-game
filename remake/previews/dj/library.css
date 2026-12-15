@@ -87,5 +87,5 @@
 #library-apply { flex:1; font-size:4.6cqw }
 #library { grid-template-rows:auto auto auto auto minmax(0,1fr) auto }
 .library-party { display:flex; justify-content:space-between; color:var(--ok); margin-bottom:2.5cqw; font-size:3.5cqw }
-.library-cover small { display:block; padding-bottom:.55em; width:100%; font-size:max(10px,2.9cqw); color:#c7bada }
-.library-cover.in-genre small { color:var(--ok) }
+.library-cover small { display:block; padding-bottom:.55em; width:100%; font-size:max(10px,2.9cqw); color:var(--ok) }
+.library-slots em { font:700 2.95cqw Arial; white-space:nowrap }

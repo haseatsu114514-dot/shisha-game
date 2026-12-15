@@ -1,3 +1,4 @@
+import './dj_master_tempo.mjs';
 import {renderEdm} from '../previews/dj/edm.mjs';
 // DJ set contracts (2026-11-01 redesign, DJS17 gameplay; 2026-11-13 DJF feel: 4-bar entry lines, feel table, sound effects; DJG: no tempo faders, slips fixed on the platter): quantized ▶, guide-line fader follow, 選曲, automatic EQ, floor meter, set flow.
 // Actual modules + controlled WebAudio; no real browser/listening claim.
@@ -10,7 +11,7 @@ import {beatGrid,padCue} from '../previews/dj/cues.mjs';
 import {DJSfx} from '../previews/dj/sfx.mjs';
 import {renderTrack,peakAt} from '../previews/dj/synth.mjs';
 import {DJAudio,TrackLoadError} from '../previews/dj/audio.mjs';
-import {TRACKS,SETS,PARTIES,artUrl,OVERVIEWS,buildTrackData,buildBufferTrackData,peakAt as fullPeakAt,previewBeat} from '../previews/dj/tracks.mjs';
+import {TRACKS,SETS,PARTIES,courseTracks,artUrl,OVERVIEWS,buildTrackData,buildBufferTrackData,peakAt as fullPeakAt,previewBeat} from '../previews/dj/tracks.mjs';
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name);}
 const near=(a,b,e=1e-7)=>assert(Math.abs(a-b)<e,`${a} != ${b}`);
 const S1=SETS[0],S2=SETS[1],S3=SETS[2];
@@ -178,7 +179,7 @@ await check('transition end: score recorded, outgoing deck stops and empties, th
  const now=t0+sec(a,32),v=updateSet(m,now);assert(v.transition);assert.equal(v.stopped,0);
  assert.equal(m.transitions.length,1);const t=m.transitions[0];assert.equal(t.from,'funkyHouse');assert.equal(t.to,'sewerNightclub');assert.equal(t.grade,'PERFECT');assert.deepEqual(t.parts,[100,100,100]);assert.equal(t.rank,'S');assert.deepEqual([t.combo,t.follow,t.pick],[32,1,null]);assert.deepEqual([t.sync,t.drifts,t.fixes],[1,0,0],'SET 1: nothing slips');
  assert(!m.decks[0].playing);assert.equal(m.decks[0].track,null);assert.equal(m.master,1);assert.equal(m.cue,null);assert(finishScratch(m));assert.equal(m.phase,'select');assert.equal(playDeck(m,0,now),false,'an empty deck has nothing to play');
- assert.deepEqual(v.select,{deck:0,options:['rollerRink','synthwaveHouse'],request:'up',floorIndex:0},'two unplayed tracks; a calm track makes the floor ask for more');
+ assert.deepEqual(v.select,{deck:0,options:['rollerRink','boogie'],request:'up',floorIndex:0},'two unplayed tracks in this course; a calm track makes the floor ask for more');
  assert(m.decks[1].playing);near(beatAt(m.decks[1],now),32);assert.equal(updateSet(m,now+3).mode,'select','the set waits for the pick');
  const floor=m.floor,picked=chooseTrack(m,0,now+3);assert.deepEqual(picked,{id:0,key:'rollerRink',route:'floor'});near(m.floor,Math.min(1,floor+PICK_FLOOR));
  assert.equal(m.decks[0].track,'rollerRink');assert.equal(m.decks[0].bpm,120,'SET 1 sets the pick to the master tempo');assert.deepEqual(m.played,['funkyHouse','sewerNightclub','rollerRink']);assert.equal(m.pendingPick,'floor');
@@ -330,19 +331,38 @@ await check('scores: thresholds, ビート = share of beats in time, fader = sha
  for(const [s,a,b] of [[30,60,120],[25,50,100]]){assert.equal(scoreFromErr(s,s,a,b),100);assert.equal(scoreFromErr(s+.001,s,a,b),85);assert.equal(scoreFromErr(b+.001,s,a,b),30);}
  for(const [v,r] of [[90,'S'],[89,'A'],[75,'A'],[74,'B'],[55,'B'],[54,'C']])assert.equal(rankFromScore(v),r);
 });
+function checkOffer(m,{options,request,floorIndex}){
+ const from=m.decks[m.master].track;
+ const available=courseTracks(m.party).filter(key=>!m.played.includes(key));
+ assert.equal(options.length,2);
+ assert.equal(new Set([...m.played,...options]).size,m.played.length+2);
+ assert(options.every(key=>available.includes(key)),'both picks belong to the current course');
+ assert(energyMatch(request,from,options[floorIndex]));
+ const compatible=available.filter(key=>keyMatch(from,key));
+ assert.equal(options.filter(key=>keyMatch(from,key)).length,Math.min(2,compatible.length),'use every available in-key slot');
+ const preferred=compatible.length?compatible:available;
+ const fit=key=>partyFit(m.party,m.count,m.played.length,key).points;
+ assert.equal(Math.max(...options.filter(key=>preferred.includes(key)).map(fit)),Math.max(...preferred.map(fit)));
+}
 await check('選曲: Camelot key match, the floor request vs energy, two playable routes and no repeats',()=>{
  for(const [a,b,ok] of [['funkyHouse','chronos',true],['funkyHouse','sewerNightclub',true],['funkyHouse','tranceCity',true],['sewerNightclub','magpie',true],['magpie','funkyHouse',false],['tranceCity','sewerNightclub',false]]){assert.equal(keyMatch(a,b),ok,a+b);assert.equal(keyMatch(b,a),ok);}
  assert.equal(keyMatch('funkyHouse','nope'),false);
  for(const [r,a,b,ok] of [['up','sewerNightclub','magpie',true],['up','magpie','tranceCity',false],['down','magpie','tranceCity',true],['down','sewerNightclub','funkyHouse',false],['keep','funkyHouse','chronos',true],['keep','sewerNightclub','magpie',false]])assert.equal(energyMatch(r,a,b),ok,r+a+b);
  assert.deepEqual(Object.keys(REQUESTS),['up','keep','down']);assert.equal(PICK_FLOOR,.08);assert.equal(PERFECT_BONUS,2);
- for(const a of Object.keys(TRACKS))for(const b of Object.keys(TRACKS))if(a!==b){
-  for(const roll of [0,.65,.95]){
-   const m=createSet({...S1,tracks:[a,b]},()=>roll);m.master=1;
-   const {options,request,floorIndex}=offerTracks(m,0);
-   assert.equal(new Set([a,b,...options]).size,4);
-   assert.equal(floorIndex,Number(roll>=.5));
-   assert(energyMatch(request,b,options[floorIndex]));
-   assert(options.every(key=>keyMatch(b,key)),b+' → '+options);
+ for(const party of PARTIES){
+  const crate=courseTracks(party);
+  assert.deepEqual(crate,Object.keys(TRACKS).filter(key=>party.genres.includes(TRACKS[key].genre)));
+  assert(crate.length>=S3.count+1,'two unplayed choices remain even for the fifth record');
+  for(const a of Object.keys(TRACKS))for(const b of Object.keys(TRACKS)){
+   const valid=a!==b&&crate.includes(a)&&crate.includes(b);
+   for(const roll of [0,.65,.95]){
+    const m=createSet({...S1,tracks:[a,b]},()=>roll,{party});m.master=1;
+    assert.deepEqual(m.played,valid?[a,b]:party.tracks,'an invalid or duplicate pair resets both decks');
+    assert.deepEqual(m.decks.map(d=>d.track),m.played);
+    const offer=offerTracks(m,0);
+    assert.equal(offer.floorIndex,Number(roll>=.5));
+    checkOffer(m,offer);
+   }
   }
  }
  // SET 2 (4 tracks): every offer leaves out the master and prefers tracks not played yet; picks arrive at the playing tempo.
@@ -469,7 +489,12 @@ class Context{
  constructor(){this.currentTime=0;this.sampleRate=8000;this.state='suspended';this.destination={};this.sources=[];this.listeners=[];Context.last=this;}
  addEventListener(_,fn){this.listeners.push(fn);}change(s){this.state=s;for(const f of this.listeners)f();}
  createGain(){return new Node();}createAnalyser(){const n=new Node();n.getFloatTimeDomainData=a=>a.fill(0);return n;}
- createBuffer(_,length,sampleRate){return {duration:length/sampleRate,copyToChannel(a){assert.equal(a.length,length);}};}
+ createBuffer(numberOfChannels,length,sampleRate){
+  const data=Array.from({length:numberOfChannels},()=>new Float32Array(length));
+  return {length,sampleRate,numberOfChannels,duration:length/sampleRate,getChannelData:i=>data[i],
+   copyToChannel(a,i=0){assert.equal(a.length,length);data[i].set(a);},
+   copyFromChannel(dst,i=0,start=0){dst.set(data[i].subarray(start,start+dst.length));}};
+ }
  createBufferSource(){const n=new Source();this.sources.push(n);return n;}
  async resume(){if(this.fail)throw Error('audio refused');this.change('running');}
  async suspend(){if(this.failSuspend)throw Error('suspend failed');this.change('suspended');}
@@ -487,7 +512,7 @@ await check('audio: hold in the centre swaps lows on bar five in either directio
   }
  }
  for(const id of [0,1]){
-  const to=1-id,a=new DJAudio(EQContext,{loadTrack,opening:['funkyHouse','magpie']});
+  const to=1-id,a=new DJAudio(EQContext,{loadTrack:async(c,key)=>{const t=await loadTrack(c,key);t.samples.fill(0);return t;},opening:['funkyHouse','electroSwing']});
   await a.play(id);a.setMix(id);const c=a.context,beat=60/a.mix.decks[id].bpm;
   c.currentTime=30*beat;assert(await a.play(to));a.setMix(.5);
   c.currentTime=31*beat;assert(a.cancelReserve(to));
@@ -533,8 +558,8 @@ await check('audio: hold in the centre swaps lows on bar five in either directio
  }
 });
 await check('audio: custom opening pair, reversible scratch samples, mute and pause leave one deck on time',async()=>{
- const a=new DJAudio(Context,{loadTrack,opening:['housecopter','espelhar']});
- assert.deepEqual(a.mix.played,['housecopter','espelhar']);
+ const a=new DJAudio(Context,{loadTrack,opening:['housecopter','electroSwing']});
+ assert.deepEqual(a.mix.played,['housecopter','electroSwing']);
  assert.deepEqual(S1.tracks,['funkyHouse','sewerNightclub'],'the custom opener does not modify SET 1');
  assert(!a.scratch(1,0));assert(!a.cheer());
  await a.play(0);const c=a.context;
@@ -559,7 +584,7 @@ await check('audio: custom opening pair, reversible scratch samples, mute and pa
  await a.dispose();assert.equal(live(c).length,0);
 });
 await check('scratch: one light tap completes a quantized out-and-back, rapid events share the same beat and stop cancels the whole pair',async()=>{
- for(const opening of [['funkyHouse','magpie'],['magpie','funkyHouse']]){
+ for(const opening of [['funkyHouse','electroSwing'],['electroSwing','funkyHouse']]){
   const a=new DJAudio(Context,{loadTrack,opening});await a.play(0);
   const c=a.context,beat=60/a.mix.decks[0].bpm;
   c.currentTime=31*beat;a.update();assert(await a.play(1));a.setMix(1);
@@ -679,8 +704,29 @@ await check('audio: retrying the first ▶ reloads a failed standby track and re
  assert(await a.play(0));assert.equal(attempts,2);assert.equal(a.tracks[0],ready);assert(a.tracks[1]);
  assert.deepEqual(a.mix.decks.map(d=>d.playing),[true,false]);await a.dispose();
 });
+await check('audio: MASTER TEMPO keeps a 124→122 deck, its slip and the corrected beat at unity rate',async()=>{
+ const a=new DJAudio(Context,{setIndex:2,loadTrack,rng:()=>0});
+ assert(a.masterTempo);await a.play(0);
+ const c=a.context,[A,B]=a.mix.decks,t=a.tracks[1];
+ assert.equal(B.nativeBpm,124);assert.equal(t.nativeBpm,122);near(t.firstBeat,.05*124/122);
+ c.currentTime=sec(A,31.9);a.update();assert(await a.play(1));
+ const normal=a.voices[1].source;
+ near(normal.started.t,sec(A,32));near(normal.started.offset,t.firstBeat);
+ near(normal.loopEnd-normal.loopStart,32*60/122);near(normal.playbackRate.value,1);
+ const slip=a.mix.fader.drifts[0];
+ for(let i=0;i<100&&!a.slices.get(slip);i++)await new Promise(r=>setTimeout(r,10));
+ assert(a.slices.get(slip));
+ c.currentTime=sec(A,36.01);a.update();
+ const temporary=a.voices[1].source;
+ assert.equal(temporary.buffer,a.slices.get(slip).buffer);assert(!temporary.loop);near(temporary.playbackRate.value,1);
+ c.currentTime=sec(A,39.01);a.update();
+ assert.equal(a.voices[1].source.buffer,t.buffer);near(a.voices[1].source.playbackRate.value,1);
+ near(phaseError(A,B,c.currentTime),-.12,.002);
+ assert(a.nudge(1,.3).fixed);near(phaseError(A,B,c.currentTime),0);near(a.voices[1].source.playbackRate.value,1);
+ await a.dispose();
+});
 await check('audio: an early ▶ schedules the source on the entry line (予約), at the master\'s tempo (a 124 BPM track slows to 122)',async()=>{
- const a=new DJAudio(Context,{setIndex:2,loadTrack});await a.play(0);const c=a.context,A=a.mix.decks[0];
+ const a=new DJAudio(Context,{setIndex:2,loadTrack,masterTempo:false});await a.play(0);const c=a.context,A=a.mix.decks[0];
  c.currentTime=sec(A,31.9);a.update();await a.play(1);const v=a.voices[1].source;near(v.started.t,sec(A,32));near(v.started.offset,.05);assert.equal(a.mix.lastPlay.grade,'PERFECT');assert(a.mix.lastPlay.reserved);
  near(v.playbackRate.value,122/124);near(a.voices[0].source.playbackRate.value,1);assert.equal(typeof a.pitch,'undefined');assert.equal(typeof a.sync,'undefined','no tempo controls');
  assert.equal(await a.play(1),false);assert.equal(live(c).length,2);await a.dispose();
@@ -711,7 +757,7 @@ await check('試聴 (DJK06・#2456 §3): a card plays its loudest bars for a few
  const a=new DJAudio(Context,{setIndex:0,loadTrack});assert.equal(await a.preview('chronos'),false,'nothing before the set is on');
  await a.play(0);const c=a.context,master=a.voices[0];c.currentTime=10;a.update();const n=c.sources.length;
  assert(await a.preview('chronos'));const p=a.previewing;assert.equal(p.key,'chronos');assert.equal(c.sources.length,n+1);
- const t=await a.track('chronos');near(p.source.started.t,10);near(p.source.started.offset,t.firstBeat+previewBeat(t,FEEL.preview.bars)*60/t.nativeBpm);near(p.source.playbackRate.value,120/122);
+ const t=await a.track('chronos');near(p.source.started.t,10);near(p.source.started.offset,t.firstBeat+previewBeat(t,FEEL.preview.bars)*60/t.nativeBpm);near(p.source.playbackRate.value,1);
  assert(p.gain.connections.includes(c.destination)&&!p.gain.connections.includes(a.output),'its own path: the meters stay the music on air');
  const level=.18*FEEL.preview.level*10**(TRACKS.chronos.trimDb/20);
  const blend=(param,expected,at)=>assert(param.calls.some(([value,time])=>Math.abs(value-expected)<1e-7&&Math.abs(time-at)<1e-7),`missing ${expected} at ${at}`);
@@ -728,10 +774,10 @@ await check('試聴 (DJK06・#2456 §3): a card plays its loudest bars for a few
  assert.equal(await first,false,'a card tapped earlier never plays after a newer one');assert.equal(b.previewing.key,'tranceCity');await b.dispose();assert.equal(b.previewing,null);
 });
 await check('audio: previews enter in phase, follow the volume and cancel queued starts',async()=>{
- const a=new DJAudio(Context,{loadTrack,loadPreview:async()=>({duration:3.5})});
+ const a=new DJAudio(Context,{loadTrack,loadPreview:async c=>c.createBuffer(1,3.5*c.sampleRate,c.sampleRate)});
  await a.play(0);const c=a.context;
  c.currentTime=10.15;assert(await a.preview('chronos'));const first=a.previewing;
- near(first.source.started.t,10.15);near(first.source.started.offset,.15*120/122);
+ near(first.source.started.t,10.15);near(first.source.started.offset,.15);near(first.source.playbackRate.value,1);near(first.source.buffer.duration,3.5*122/120,1/c.sampleRate);
  c.currentTime=10.44;assert(await a.preview('chronos'));const queued=a.previewing;
  assert(first.source.stopped);near(queued.source.started.t,10.5);near(queued.source.started.offset,0);
  near(queued.until,10.5+FEEL.preview.seconds);
@@ -741,7 +787,7 @@ await check('audio: previews enter in phase, follow the volume and cancel queued
  a.muted=false;a.stopPreview();near(a.output.gain.value,.12);assert.equal(a.previewing,null);await a.dispose();
 });
 await check('audio: a missing excerpt or a custom preview passage can use the original without caching its PCM',async()=>{
- const clipLoads=[], a=new DJAudio(Context,{loadTrack,loadPreview:async(_ctx,key)=>{clipLoads.push(key);throw Error('clip unavailable');}});
+ const clipLoads=[], a=new DJAudio(Context,{masterTempo:false,loadTrack,loadPreview:async(_ctx,key)=>{clipLoads.push(key);throw Error('clip unavailable');}});
  await a.play(0);
  const key='chronos', t=await loadTrack(a.context,key), current={...FEEL.preview};
  try {
@@ -760,7 +806,7 @@ await check('audio: a missing excerpt or a custom preview passage can use the or
 await check('audio: slip and platter keep their timing; selection prefetches just the excerpts, releases the outgoing buffer, and decodes only the pick',async()=>{
  loads.length=0;const clipLoads=[],clip={duration:3.5};
  const loadPreview=async(_context,key,_signal,priority)=>{clipLoads.push([key,priority]);return clip;};
- const a=new DJAudio(Context,{setIndex:1,loadTrack,loadPreview,rng:()=>0});await a.play(0);const c=a.context,A=a.mix.decks[0];
+ const a=new DJAudio(Context,{setIndex:1,loadTrack,loadPreview,rng:()=>0,masterTempo:false});await a.play(0);const c=a.context,A=a.mix.decks[0];
  near(a.voices[0].gain.gain.value,10**(.1/20),1e-9); // Magpie has +0.1 dB of trim.
  c.currentTime=sec(A,32);a.update();await a.play(1);c.currentTime=sec(A,34);a.update();assert.deepEqual(loads,['magpie','tranceCity']);
  const first=a.voices[1],rate=first.source.playbackRate;near(rate.value,1);assert.equal(a.nudge(1,.1),null,'in time: the platter moves nothing');assert.equal(a.voices[1],first);
@@ -889,7 +935,7 @@ await check('entry: ▶×2, one crossfader, two platters and the beat meter (no 
  assert.equal((html.match(/type="?range/g)||[]).length,1,'the crossfader is the only fader');assert(!/id="(sync|pitch-[ab]|lock-[ab])"/.test(html),'DJG: no tempo faders, SYNC or LOCK lamps');
  assert.equal(LEAD,16);assert.equal(GRACE,32);assert.equal(SYNC_BAND,.06);assert.equal(SNAP_BAND,.035);assert.equal(DRIFT_BEATS,3);
 });
-await check('every party can finish at every tier, with an on-brief offer in key and a distinct crowd route',()=>{
+await check('every party can finish at every tier without offering a track outside the course',()=>{
  for(const set of SETS)for(const party of PARTIES)for(let seed=1;seed<=30;seed++){
   let x=seed;
   const m=createSet({...set,tracks:party.tracks},()=>((x=Math.imul(x,1664525)+1013904223)>>>0)/4294967296,{party});
@@ -897,18 +943,45 @@ await check('every party can finish at every tier, with an on-brief offer in key
   while(!m.result){
    const {now}=ride(m);if(m.result)break;
    assert(finishScratch(m));
-   const {options,request,floorIndex}=m.select,from=m.decks[m.master].track;
-   assert.equal(new Set([...m.played,...options]).size,m.played.length+2);
-   assert(energyMatch(request,from,options[floorIndex]));
-   assert(options.every(key=>keyMatch(from,key)));
-   const fit=key=>partyFit(party,set.count,m.played.length,key).points;
-   const pool=Object.keys(TRACKS).filter(key=>!m.played.includes(key)&&keyMatch(from,key));
-   assert.equal(Math.max(...options.map(fit)),Math.max(...pool.map(fit)));
+   checkOffer(m,m.select);
    assert(chooseTrack(m,seed%2,now));
   }
   assert.equal(m.result.transitions.length,set.count-1);assert.equal(m.played.length,set.count);
+  assert.equal(m.result.genreHits,set.count);
+  assert.equal(m.result.keyMisses,m.result.transitions.filter(t=>!keyMatch(t.from,t.to)).length);
   assert(m.result.selection<=30&&m.result.selection>=0);
  }
+});
+await check('stale or foreign picks cannot load a deck, warm the room or award a challenge',()=>{
+ const m=createSet(S1,()=>0);playDeck(m,0,0);
+ const {now}=ride(m);assert(finishScratch(m));
+ const {options}=m.select, valid=[...options], heat=m.floor;
+ for(const bad of ['magpie','funkyHouse','no-such-song'])for(const index of [0,1]){
+  options[index]=bad;
+  assert.equal(chooseTrack(m,index,now),null);
+  assert.equal(m.phase,'select');assert.equal(m.pendingPick,null);near(m.floor,heat);
+  assert.equal(m.decks[0].track,null);assert.deepEqual(m.played,S1.tracks);
+  options[index]=valid[index];
+ }
+ assert(chooseTrack(m,0,now));
+});
+await check('a small crate can run out of key matches; each incompatible handover costs four points',()=>{
+ const m=createSet({...S3,tracks:['goodnightmare','synthwaveHouse']},()=>.9);playDeck(m,0,0);
+ for(const key of ['afterHours','shenzhen','straightRuff']){
+  const {now}=ride(m);assert(finishScratch(m));checkOffer(m,m.select);
+  assert(chooseTrack(m,m.select.options.indexOf(key),now));
+ }
+ ride(m);
+ assert.equal(m.result.keyMisses,2);assert.equal(m.result.inKey,false);
+ assert.equal(m.result.selection,15,'round((30+24+12+24+24)/5) minus 2 × 4');
+ const late=createSet(S3,()=>.9);playDeck(late,0,0);
+ for(const key of ['straightRuff','goodnightmare']){
+  const {now}=ride(late);assert(finishScratch(late));
+  assert(chooseTrack(late,late.select.options.indexOf(key),now));
+ }
+ const {now}=ride(late);assert(finishScratch(late));checkOffer(late,late.select);
+ assert(late.select.options.every(key=>!keyMatch('goodnightmare',key)));
+ assert(chooseTrack(late,0,now));assert(ride(late).v.finished);assert.equal(late.result.keyMisses,1);
 });
 await check('the same set scores differently by brief, key, energy and execution',()=>{
  const m=createSet(S1);playDeck(m,0,0);ride(m);

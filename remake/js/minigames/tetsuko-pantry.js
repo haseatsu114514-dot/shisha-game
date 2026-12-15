@@ -2,18 +2,18 @@ import { yen } from "../core/util.js";
 import { CAT_MEALS, catMeal } from "./tetsuko-shop.js";
 import { leaveVisitorFood } from "./tetsuko-visitors.js";
 
-export function openPantry({ host, session, el, onClose }) {
+export function openPantry({ host, session, el, onClose, treat = false }) {
   const existing = host.querySelector("dialog.tt-pantry[open]");
   if (existing) return existing;
 
-  const record = session.yard.record;
-  const stock = record.foodDay > session.day && catMeal(record.meal || "usual");
-  const dialog = el("dialog.tt-pantry", { "aria-label": "猫のごはん", dataset: { test: "tetsuko-pantry" } });
-  function finish(meal = null) {
+  const title = treat ? "てつこのおやつ" : "猫のごはん";
+  const id = treat ? "tetsuko-treat" : "tetsuko-pantry";
+  const dialog = el("dialog.tt-pantry", { "aria-label": title, dataset: { test: treat ? "tetsuko-treat-menu" : id } });
+  function finish(choice = null) {
     if (!dialog.open) return;
     dialog.close();
     dialog.remove();
-    onClose(meal);
+    onClose(choice);
   }
   dialog.addEventListener("keydown", event => {
     event.stopPropagation();
@@ -27,12 +27,30 @@ export function openPantry({ host, session, el, onClose }) {
     }
   });
   dialog.append(el("div.tt-pantry-head", [
-    el("h2", "猫のごはん"),
-    el("span", "所持金 " + yen(session.wallet.balance)),
+    el("h2", title),
+    el("span", treat ? "1日1回" : "所持金 " + yen(session.wallet.balance)),
   ]));
   const actions = el("div.tt-pantry-actions", [
-    el("button", { type: "button", text: "もどる", dataset: { test: "tetsuko-pantry-close" }, onclick: () => finish() }),
+    el("button", { type: "button", text: "もどる", dataset: { test: id + "-close" }, onclick: () => finish() }),
   ]);
+  if (treat) {
+    dialog.append(el("div.tt-treat-menu", [["kibble", "カリカリ"], ["sasami", "ささみ"]].map(([kind, name]) =>
+      el("button.tt-treat-choice", { type: "button", dataset: { test: id + "-" + kind, treat: kind }, onclick: () => finish(kind) }, [
+        el("span.tt-treat-picture", { "aria-hidden": "true" }), el("span", name),
+      ]))));
+  } else {
+    addVisitorMeals(dialog, actions, session, el, finish);
+  }
+  dialog.append(actions);
+  host.append(dialog);
+  dialog.showModal();
+  return dialog;
+}
+
+function addVisitorMeals(dialog, actions, session, el, finish) {
+  const record = session.yard.record;
+  const stock = record.foodDay > session.day && catMeal(record.meal || "usual");
+  dialog.dataset.meal = stock?.id || "usual";
   let hint = "買うと知り合いに似た猫が必ず来るよ。";
   if (stock) {
     hint = stock.price ? "知り合いに似た猫が必ず来るよ。" : "どんな猫が来るかな？";
@@ -52,6 +70,7 @@ export function openPantry({ host, session, el, onClose }) {
           dataset: { test: meal.price ? "tetsuko-food-" + meal.id : "tetsuko-leave-food" },
           onchange: () => {
             selected = meal;
+            dialog.dataset.meal = meal.id;
             confirm.textContent = meal.price ? "買って置く" : "小皿を置く";
           } }),
         el("span", meal.name), el("small", meal.servings + "回分"),
@@ -63,8 +82,5 @@ export function openPantry({ host, session, el, onClose }) {
     "別の日にのぞくたび、1食ずつ。",
     el("br"),
     hint,
-  ]), actions);
-  host.append(dialog);
-  dialog.showModal();
-  return dialog;
+  ]));
 }
