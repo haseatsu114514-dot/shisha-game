@@ -14,12 +14,11 @@ export const CUSTOM_STANDS = Object.freeze(["stand_custom", ...KUJI_ONLY_EQUIPME
 // （「無料券はどのくじでも引けると使わなくなるので一枚500円相当にする 1000円なら2枚とか」）。保存は state.kujiTickets（枚数）。
 // 限定台くじの券付き景品は、通常の景品に加えてくじ券を受け取る。
 // もらえる所: アワードの報酬・Dr.fookah での買い物（5,000円ごとに1枚のサービス）・持っている限定の台が当たった時・第5章の寄り道。周回へ持ち越す（core/carry.js）
-// 炭は消耗品（2026-12-04 オーナー「家シーシャや大会では炭を消費する」COAL01）。在庫は state.coalStock（炭のID → 個数）。
+// 炭は大会で使う消耗品（COAL01）。在庫は state.coalStock（炭のID → 個数）。
 // 1箱の個数は実物の1kg箱の半分（COAL03「炭の数はゲームだからってのはあるけど実際の数の半分にする」）:
 // フラット 25×25×17mm は1kgで約108個 → 54個、キューブ 25mm は約72個 → 36個。PRO も同じ大きさ。
 export const COAL_BOX_PIECES = Object.freeze({ flat_charcoal: 54, cube_charcoal: 36, dense_flat_charcoal: 54, dense_cube_charcoal: 36 });
 export const COAL_STOCK_MAX = 9999; // 1種類あたりに持てる個数の上限
-export const HOME_SHISHA_COALS = 3; // 家シーシャ1回で使う炭（「家シーシャは３個使用」）
 // 大会で手持ちが足りない時に支給される炭（「大会でもし足りない場合はランクが低いフラットが支給」）
 export const SUPPLIED_COAL = "flat_charcoal";
 export const KUJI_TICKET_YEN = 500;

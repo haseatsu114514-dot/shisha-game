@@ -24,6 +24,8 @@ export function masteryLabel(s, id, flavors = {}) {
   const level = masteryLevel(s, id, flavors);
   return `熟練度 ${"★".repeat(level)}${"☆".repeat(5 - level)}${level === 5 ? " MAX" : ""}`;
 }
+// 残り僅かで上限に届いた場合も、実際に増えた分だけを配合の予告・獲得の札に出す。
+export const masteryDelta = ({ delta, beforeXp, xp }) => (Number.isFinite(delta) ? delta : Number(((xp ?? 0) - (beforeXp ?? 0)).toFixed(3)));
 export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = true } = {}) {
   const valid = Object.entries(mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
   const total = valid.reduce((sum, [, g]) => sum + g, 0);
@@ -34,11 +36,12 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
   s.flavorMastery ||= {};
   return Object.entries(families).map(([id, g]) => {
     const before = masteryLevel(s, id, flavors);
-    const xp = masteryXp(s, id, flavors);
-    s.flavorMastery[id] = Math.min(MASTERY_MAX_XP, Math.round((xp + budget * g / total) * 1000) / 1000);
+    const beforeXp = masteryXp(s, id, flavors);
+    const xp = Math.min(MASTERY_MAX_XP, Math.round((beforeXp + budget * g / total) * 1000) / 1000);
+    s.flavorMastery[id] = xp;
     // 配分、心得の倍率、上限を反映した実際の加算分。通知では再計算しない。
-    const delta = Math.round((s.flavorMastery[id] - xp) * 1000) / 1000;
-    return { id, before, level: masteryLevel(s, id, flavors), delta };
+    const delta = Math.round((xp - beforeXp) * 1000) / 1000;
+    return { id, before, level: masteryLevel(s, id, flavors), beforeXp, xp, delta };
   });
 }
 // 旧版では同じ人の味の話が複数回に分かれていた。第4回へ移した後も、
