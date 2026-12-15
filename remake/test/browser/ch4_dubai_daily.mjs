@@ -83,6 +83,44 @@ async function seed(page, adjust = null) {
 }
 
 await suite("ch4-dubai-daily", async check => {
+  await check("vertical-dubai-night-bgm", async page => {
+    await page.mouse.click(4, 4);
+    const ids = ["ch4_story_sumi_call", "ch4_story_yosegaki", "ch4_story_bench"];
+    const result = await page.evaluate(async ids => {
+      const core = await import("./js/core/state.js");
+      const audio = await import("./js/core/audio.js");
+      const vn = await import("./js/vn/engine.js");
+      const { readDialogues } = await import("./js/core/chapter-data.js");
+      const { CH4_DEFAULT_BGM } = await import("./js/chapters/ch4-progress.js");
+      const scenes = await readDialogues("ch4_dubai_story", ids);
+      Object.assign(core.newGame(), { chapter: 4, slot: 2 });
+      (await import("./js/chapters/ch1.js")).setupHooks();
+      vn.vnTest.turbo = true;
+      vn.vnTest.choose = () => 0;
+      audio.playBgm(CH4_DEFAULT_BGM);
+      const tracks = [];
+      for (const id of ids) {
+        const during = new Set();
+        vn.hooks.onLine = () => during.add(audio.requestedBgm());
+        await vn.play(scenes[id]);
+        tracks.push({ id, during: [...during], after: audio.requestedBgm() });
+      }
+      // 中断前に別の場面が曲を変えたら、古い会話を閉じても街の曲へ戻さない。
+      vn.vnTest.turbo = false;
+      const controller = new AbortController();
+      const firstLine = new Promise(resolve => { vn.hooks.onLine = () => resolve(audio.requestedBgm()); });
+      const call = vn.play(scenes.ch4_story_sumi_call, { signal: controller.signal });
+      const before = await firstLine;
+      audio.playBgm("bgm_yuzugaya");
+      controller.abort();
+      return { tracks, before, cancelled: (await call).cancelled, after: audio.requestedBgm() };
+    }, ids);
+    assert.deepEqual(result.tracks, ids.map(id => ({ id, during: ["bgm_window"], after: "bgm_dubai" })));
+    assert.equal(result.before, "bgm_window");
+    assert.equal(result.cancelled, true);
+    assert.equal(result.after, "bgm_yuzugaya");
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 } });
+
   for (const [device, options] of [
     ["pc", {}],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -536,6 +574,7 @@ await suite("ch4-dubai-daily", async check => {
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
       await takeCall.click();
       await page.locator("#vn.active").waitFor();
+      assert.equal(await page.evaluate(async () => (await import("./js/core/audio.js")).requestedBgm()), "bgm_window");
       await loadSlot(page);
       await takeCall.waitFor();
       assert(!(await get(page)).flags._ch4.read.ch4_story_sumi_call, "Interrupted call is not read and can be chosen again");

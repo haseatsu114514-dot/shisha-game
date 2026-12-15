@@ -3,13 +3,18 @@ import { recordTierClear, tierOpen } from "../core/play-tiers.js";
 // DJ ミニゲームを本編から開く部品（2026-11-01 DJS10・クラブSEAM DJS12）。遊びの本体は remake/previews/dj/ をそのまま同じ画面に重ねて使う。
 // ミニゲームは時間を使わない（#2113）: 行動・日付・お金・体力は変えない。記録は state.dj に残し、
 // 心得の盤の「遊びのご褒美」（SBD39・growth.js の claimPlayRewards）が state.dj.bestRank を読んで、寝る前に感覚の火種を1つ渡す。
-import { SETS } from "../../previews/dj/tracks.mjs";
+import { PARTIES, SETS } from "../../previews/dj/tracks.mjs";
 
 export const DJ_RANKS = Object.freeze(["C", "B", "A", "S"]);
 // tier: ミニゲームの三段階（#3779・core/play-tiers.js）。SET 1＝初級・SET 2＝中級・SET 3＝上級。
 // 段の「クリア」は、そのセットを B ランク以上で回しきること。解放は今までどおり（前のセットを1回回しきる）。
 const SET_TIERS = Object.freeze(["easy", "normal", "hard"]);
-export const DJ_SETS = Object.freeze(SETS.map((set, index) => Object.freeze({ id: index + 1, name: set.name, label: set.label, tracks: set.count, tier: SET_TIERS[index] })));
+export const DJ_SETS = Object.freeze(SETS.map((set, index) => Object.freeze({ id: index + 1, name: set.name, label: set.label, tracks: set.count, tier: SET_TIERS[index], party: set.party })));
+// 夏フェスは初級の別選曲。記録・段の解放は通常の SET 1 と共通にし、保存上のセットは3つに保つ。
+const festival = PARTIES.find(party => party.id === "festival");
+export const DJ_COURSES = Object.freeze([
+  DJ_SETS[0], Object.freeze({ ...DJ_SETS[0], name: festival.name, party: festival }), ...DJ_SETS.slice(1),
+]);
 /** セットの段を除いた説明（「入門・ズレなし」→「ズレなし」）。段の名前と並べる時に重ねない。 */
 export const djSetNote = set => String(set?.label || "").replace(/^(入門|本命|上級)・/, "");
 const rankIndex = rank => DJ_RANKS.indexOf(rank);
@@ -115,10 +120,11 @@ export function djNightChoices(value, window) {
 
 /** 本編の音量設定と、自分のモニターヘッドホン（VOL07・▶の判定の幅が前後¼拍広い）を DJ へ渡す URL。
  *  best: このセットの自己ベストの点（0〜100・無ければ付けない）。結果の板が「自己ベストまであと○点」を出す（DJF07）。 */
-export function djUrl(set, { muted = false, volume = 0.5, phones = false, best = null } = {}) {
+export function djUrl(set, { party = null, muted = false, volume = 0.5, phones = false, best = null } = {}) {
   const url = new URL("../../previews/dj/index.html", import.meta.url);
   url.searchParams.set("set", String(set));
   url.searchParams.set("embed", "1");
+  if (set === 1 && party === festival.id) url.searchParams.set("party", party);
   if (muted) url.searchParams.set("mute", "1");
   if (Number.isFinite(volume)) url.searchParams.set("vol", String(Math.max(0, Math.min(1, volume))));
   if (phones === true) url.searchParams.set("phones", "1");
@@ -131,7 +137,7 @@ export function djUrl(set, { muted = false, volume = 0.5, phones = false, best =
  * セットを回しきるたびに onResult(result) を呼ぶ（もう一度遊べば何度でも）。
  * 戻り値: { results: [...] }。閉じたら iframe は片付ける。
  */
-export function runDjSet({ host, set = 1, signal = null, muted = false, volume = 0.5, phones = false, best = null, onResult = null } = {}) {
+export function runDjSet({ host, set = 1, party = null, signal = null, muted = false, volume = 0.5, phones = false, best = null, onResult = null } = {}) {
   if (!host || !DJ_SETS.some(item => item.id === set)) return Promise.reject(new Error("DJ set unavailable"));
   return new Promise(resolve => {
     const results = [];
@@ -169,7 +175,7 @@ export function runDjSet({ host, set = 1, signal = null, muted = false, volume =
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });
     frame.addEventListener("load", () => { try { frame.contentWindow?.focus(); } catch { /* same origin only */ } }, { once: true });
-    frame.src = djUrl(set, { muted, volume, phones, best });
+    frame.src = djUrl(set, { party, muted, volume, phones, best });
     host.append(frame);
   });
 }

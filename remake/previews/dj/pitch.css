@@ -1,0 +1,15 @@
+/* Native → playing tempo, beside the existing deck status lamp. */
+.bpm .native { color:#d5d0e4; font-size:3cqw }
+.jog-arrows { background:#080714e6; padding:0 .75cqw; border-radius:2cqw }
+.nudge.go::before { content:"長押し"; display:block; margin-bottom:.7cqw; font-size:3.1cqw }
+.nudge.go:active { --signal:var(--gold) }
+.nudge.go:disabled { color:#0c0b1d }
+.beat-zone { left:calc(50% - var(--target)); width:calc(2 * var(--target)) }
+#beat[data-state=off] { box-shadow:0 0 0 1px var(--warn), inset 0 .4cqw 1cqw black }
+#beat[data-state=off] small { font:700 3.4cqw/1.25 "Suien Gothic",sans-serif; white-space:nowrap; font-variant-numeric:tabular-nums }
+/* The trail shortens as the player brings the point back to centre. */
+#beat[data-state=off] .beat-track::before {
+  content:""; position:absolute; inset-block:25%;
+  left:calc(50% + min(0%, var(--offset))); right:calc(50% - max(0%, var(--offset)));
+  background:var(--warn);
+}

@@ -1,4 +1,4 @@
-import { face, rivalName, scenery } from "./art.js";
+import { face, rivalName } from "./art.js";
 import { toKmh } from "./race.js";
 import { icon } from "./icons.js";
 import { TIER_LABEL, TIERS, tierLockNote } from "../../js/core/play-tiers.js";
@@ -13,29 +13,75 @@ export function clock(t) {
 
 const btn = (id, text, cls = "") => `<button class="slab ${cls}" data-do="${id}"><span>${text}</span></button>`;
 const start = (id, text) => btn(id, text + icon("right") + icon("right"), "primary");
-const sound = muted => `<button class="audio" aria-label="${muted ? "音を出す" : "消音"}" data-do="sound">${icon(muted ? "mute" : "sound")}</button>`;
+export const soundButton = muted => `<button class="audio" aria-label="${muted ? "音を出す" : "消音"}" data-do="sound">${icon(muted ? "mute" : "sound")}</button>`;
 
-export function menu({ level, best, naru, muted, tiers, cleared, naruSlot, embedded }) {
+// 選んだ段の案内と、ヌールにもう一度話しかけたときの滑り方のコツ。
+const briefings = {
+  easy: {
+    intro: ["smile", "初級は岩が少ないよ。", "ハジメ、私より先にゴールできる？"],
+    tip: ["normal", "岩を見てると、そっちに行っちゃうよ。", "ほら、通りたい隙間のほうを見て。"],
+  },
+  normal: {
+    intro: ["normal", "中級は、岩の間を縫って滑るよ。", "そろそろ私も飛ばしていい？"],
+    tip: ["smile", "水色の台で跳んで、輪が重なったら", "「着地」！　そこで私を抜けるかも。"],
+    locked: ["smile", "まずは初級で私に勝ってみて。", "そしたら、岩の多い中級に行こう！"],
+  },
+  hard: {
+    intro: ["serious", "上級は岩だらけだよ。", "私も一回転、決めていくからね！"],
+    tip: ["blush", "金色の砂でブーストすると速いよ。", "……って、私が教えちゃダメか！"],
+    locked: ["surprise", "もう上級に行きたいの？", "ふふっ、中級で私に勝ったらね。"],
+  },
+  naru: {
+    intro: ["surprise", "次はなるが相手だよ。", "あの二回転、私も教わりたいな。"],
+    tip: ["serious", "なるに追いつくなら、稲妻を狙って。", "加速中に取れば、ブーストが延びるよ！"],
+  },
+};
+
+export function brief(screen, target, topic = "intro") {
+  const [mood, first, second] = briefings[target][topic];
+  screen.querySelector(".noor").src = `img/sprites/character_variants/new/handdrawn/noor/chr_noor_${mood}.webp`;
+  const talk = screen.querySelector(".conversation");
+  talk.querySelector(".line-text").innerHTML = `<span>${first}<br>${second}</span>`;
+  talk.dataset.do = topic === "intro" ? "tip" : "intro";
+  talk.querySelector("small").innerHTML = (topic === "intro" ? "コツを聞く" : "説明に戻る") + icon("right");
+}
+
+export function selectLevel(screen, state) {
+  const { level, best } = state;
+  brief(screen, level);
+  for (const button of screen.querySelectorAll("[data-level]")) {
+    button.setAttribute("aria-pressed", button.dataset.level === level);
+  }
   const record = best[level];
-  return `<h1 class="poster">
-    <img src="${scenery}key.webp" alt="" fetchpriority="high">
-    <span class="mark"><img src="previews/sandboard-astra/mark.svg" alt="DESERT RIDE"><small>サンドボード</small></span>
-    <i></i><i></i><i></i>
-  </h1>
+  screen.querySelector(".record b").textContent = record ? record.rank + " " + number(record.score) : "—";
+  screen.querySelector(".match strong").textContent = rivalName(level);
+  screen.querySelector(".challenge").textContent = level === "naru" ? "なると勝負！" : label(level) + "で勝負！";
+}
+
+export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
+  return `<h1 class="mark"><img src="previews/sandboard-astra/mark.svg" alt="DESERT RIDE"><small>サンドボード</small></h1>
+  <div class="menu-tools">${soundButton(muted)}${embedded ? '<button class="audio" data-do="exit" aria-label="砂丘を下りる">✕</button>' : ""}</div>
+  <button class="conversation">
+    <span class="dune-view"><img class="noor" alt=""></span>
+    <span class="talk">
+      <b>ヌール</b>
+      <span class="line-text" aria-live="polite"></span>
+      <small></small>
+    </span>
+  </button>
   <div class="pit">
     <div class="match">
-      <strong><i>VS</i> ${level === "naru" ? "？？？" : "ヌール"}</strong>
-      <span>BEST <b>${record ? record.rank + " " + number(record.score) : "—"}</b></span>
-      ${sound(muted)}${embedded ? '<button class="audio" data-do="exit" aria-label="砂丘を下りる">✕</button>' : ""}
+      <i>VS</i><strong></strong>
+      <span class="record">BEST <b></b></span>
     </div>
-    <div class="levels">${levels.filter(id => id !== "naru" || naruSlot).map(id => {
+    <div class="levels" role="group" aria-label="難易度">${levels.filter(id => id !== "naru" || naruSlot).map(id => {
       const extra = id === "naru";
       const locked = extra ? !naru : !tiers.includes(id);
-      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${id === "naru" && locked ? "extra" : id}" aria-pressed="${level === id}" ${extra && locked ? "aria-label='隠しレースの解放条件'" : locked ? `aria-label="${label(id)} ${tierLockNote(id)}"` : ""}>
+      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${extra && locked ? "extra" : id}" ${extra && locked ? "aria-label='隠しレースの解放条件'" : locked ? `aria-label="${label(id)} ${tierLockNote(id)}"` : ""}>
         ${locked ? icon("lock") + (extra ? "???" : label(id)) : extra ? "EX" : label(id) + (cleared.includes(id) ? " ✓" : "")}
       </button>`;
     }).join("")}</div>
-    ${start("race", "レース開始")}
+    ${start("race", '<b class="challenge"></b>')}
     <div class="pair">${btn("practice", icon("flag") + "練習")}${btn("help", icon("book") + "遊び方")}</div>
   </div>`;
 }
@@ -45,18 +91,23 @@ export function panel(title, sub, body) {
 }
 export function pause({ muted, reduced, embedded }) {
   return panel("一時停止", "PAUSED", `
-    <div class="prefs">${sound(muted)}<button data-do="motion" aria-pressed="${reduced}">演出軽減　${reduced ? "ON" : "OFF"}</button></div>
+    <div class="prefs">${soundButton(muted)}<button data-do="motion" aria-pressed="${reduced}">演出軽減　${reduced ? "ON" : "OFF"}</button></div>
     ${start("resume", "再開する")}${btn("retry", "最初から")}${btn("home", "メニューへ")}${embedded ? btn("exit", "砂丘を下りる") : ""}`);
 }
 export function guide(locked, state) {
-  return panel(locked ? "隠しレース" : "遊び方", "RIDER’S GUIDE", `
+  const hint = locked ? "誰が来るか、気になる？<br>私に勝ったら紹介するね！"
+    : "私より先にゴールしてね！<br>" + (state.embedded ? "初級で勝てば中級、次は上級だよ。" : "中級か上級で勝てば次の相手だよ。");
+  const condition = state.embedded ? "上級でヌールに勝つと隠しレースが開きます。" : "中級か上級でヌールに勝つと隠しレースが開きます。";
+  const lessons = `
+    <p><b>左右で岩をよける　← →</b>急な坂ほど速いよ。カーブは内側へ。岩すれすれで得点アップ！</p>
+    <p><b>跳んで、回って、着地　Space</b>水色の台でジャンプ！　空中で左右を押して回転したら、早めに離してね。輪が重なったら「着地」を押すよ。</p>
+    <p><b>ブーストで岩を砕く　↓</b>25%から使えて、長押しで連続！　深い砂で止まるよ。岩で転んだらすぐ押し直して。25%未満でも少し残ってたら、全部使って立て直せるよ。</p>
+    <p><b>稲妻と金色の砂を狙う</b>稲妻で25%補給。ブースト中なら最大0.75秒延長。金色の砂で使えば最高速だよ！</p>
+    `;
+  return panel(locked ? "隠しレース" : "遊び方", locked ? "ヌールの秘密" : "ヌールのレッスン", `
     <div class="guide">
-    <div><img src="${face("noor")}" alt=""><b>ヌールより先にゴール！<br>${state.embedded ? "中級・上級は、ひとつ下の段で勝つと開きます。" : "中級か上級で勝てば次の相手へ！"}</b></div>
-    <p><b>左右で岩をよける　← →</b>急な坂ほど速くなるよ。岩すれすれで得点アップ！ カーブは内側へ。</p>
-    <p><b>跳んで、回って、着地　Space</b>水色の台でジャンプ。空中で左右を押して回転し、早めに離そう。「着地」を押すとすぐ降りるよ。輪が重なれば完璧！</p>
-    <p><b>ブーストで岩を砕く　↓</b>25%から発動、長押しで連続使用・深い砂で停止。岩で転んだ直後は押し直して復帰！ 25%以上で通常の立て直し、25%未満でも残量があれば全部使って立て直せるよ（0%は不可）。</p>
-    <p><b>稲妻と金色の砂を狙う</b>稲妻で25%補給。ブースト中は最大0.75秒延長。金色の砂でブーストを使うと最高速に！</p>
-    ${locked && state.embedded ? "<p>上級でヌールに勝つと隠しレースが開きます。</p>" : ""}
+    <div><img src="${face("noor")}" alt="ヌール"><b>${hint}</b></div>
+    ${locked ? `<p>${condition}</p>` : lessons}
     ${state.tierNotes?.hard ? "<p>上級の初クリアで火種がもらえます。</p>" : ""}
     ${state.legacyBest ? `<p>旧コースの記録 ${number(state.legacyBest.score)}点 ／ ${state.legacyBest.rank}</p>` : ""}
     </div>${btn("home", "戻る", "primary")}`);

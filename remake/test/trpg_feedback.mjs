@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 const sessionSource = await readFile(new URL("../js/trpg/session.js", import.meta.url), "utf8");
 const sessionURL = "data:text/javascript;base64," + Buffer.from(sessionSource).toString("base64");
-const { TrpgSession } = await import(sessionURL);
+const { TrpgSession, outcomeOf } = await import(sessionURL);
 const source = (await readFile(new URL("../js/trpg/feedback.js", import.meta.url), "utf8")).replace('"./session.js"', JSON.stringify(sessionURL));
 const { rollOdds, checkForecast, declarationChanceLabels, rerollOdds } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 const ordinary = JSON.parse(await readFile(new URL("../../data/dialogue/trpg_ordinary.json", import.meta.url), "utf8"));
@@ -79,11 +79,28 @@ test("reroll forecasts enumerate all twenty outcomes of the selected die and pre
     for (let second = 1; second <= 20; second++) for (const index of [0, 1]) {
       const dice = Object.freeze([first, second]);
       const counts = { success: 0, mixed: 0, trouble: 0 };
+      const canReroll = dice[index] <= dice[1 - index] && outcomeOf(dice, bonus).grade !== "success";
+      const session = new TrpgSession(ordinary, { seed: 1 });
+      session.state.pending = { dice: [...dice], bonus, rerolled: false };
+      assert.equal(session.rerollTargets().includes(index), canReroll);
+      if (!canReroll) {
+        const before = session.snapshot(), rng = session.rng;
+        assert.throws(() => session.reroll(index), /unavailable/);
+        assert.deepEqual(session.snapshot(), before);
+        assert.equal(session.rng, rng);
+      }
       for (let face = 1; face <= 20; face++) {
-        const session = new TrpgSession(ordinary, { seed: 1 });
-        session.state.pending = { dice: [...dice], bonus, rerolled: false };
-        session.die = () => face;
-        counts[session.reroll(index).grade]++;
+        const after = [...dice]; after[index] = face;
+        const grade = outcomeOf(after, bonus).grade;
+        if (canReroll) {
+          const attempt = new TrpgSession(ordinary, { seed: 1 });
+          attempt.state.pending = { dice: [...dice], bonus, rerolled: false };
+          attempt.die = () => face;
+          const result = attempt.reroll(index);
+          assert.deepEqual(result.dice, after);
+          assert.equal(result.grade, grade);
+        }
+        counts[grade]++;
       }
       const forecast = rerollOdds(dice, bonus, index);
       for (const grade of Object.keys(counts)) assert.equal(forecast[grade], Math.round(counts[grade] * 100 / 20));
@@ -126,8 +143,8 @@ test("a declared approach forecasts with that character's stat; unknown approach
 test("the odds shown before a roll carry exactly the modifiers the real roll uses (stat, chosen support, momentum; a guess only as a range)", () => {
   let checks = 0, aided = 0, pushed = 0, guessed = 0;
   for (const [scenario, spots] of [[ordinary, ["menu", "window", "bag"]], [shark, shark.spots.slice(0, 3).map(spot => spot.id)]]) {
-    for (let seed = 1; seed <= 30; seed++) {
-      const session = new TrpgSession(scenario, { seed });
+    for (const experience of [0, 6]) for (let seed = 1; seed <= 30; seed++) {
+      const session = new TrpgSession(scenario, { seed, experience });
       const roll = kind => {
         const before = session.snapshot(), helper = scenario.checks[kind].helper || null;
         const approaches = scenario.checks[kind].approaches || [];
@@ -140,6 +157,8 @@ test("the odds shown before a roll carry exactly the modifiers the real roll use
         const real = session.checkResult();
         assert.equal(real.bonus, shown.baseBonus + real.hypothesisBonus, scenario.id + " seed " + seed + " " + kind + ": the shown bonus is the rolled bonus");
         assert.equal(shown.momentum, real.momentum);
+        assert.equal(shown.experienceBonus, experience ? 3 : 0);
+        assert.equal(shown.experienceBonus, real.experienceBonus);
         assert.equal(shown.baseBonus - plain.baseBonus, support ? 7 : 0, "An unchosen support card is never counted");
         assert(real.hypothesisBonus === 0 || real.hypothesisBonus === shown.potentialBonus, "A matching guess adds exactly the announced potential");
         assert.deepEqual(rollOdds(real.bonus), real.hypothesisBonus ? shown.bestOdds : shown.odds, "The real chance is one end of the shown range");

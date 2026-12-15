@@ -43,6 +43,13 @@ assert.equal(table.snapshot().ambience, 0, "BGMのあるテーマでは合成の
 table.destroy();
 assert.deepEqual(played, ["bgm_trpg_heist", "bgm_trpg"], "閉じたらボドゲカフェの曲へ戻す");
 
+// 古城は Death Waltz。物語を閉じたら本棚に戻す。
+played.length = 0;
+const castle = createTrpgAudio("castle");
+castle.setTheme("castle");
+castle.destroy();
+assert.deepEqual(played, ["bgm_trpg_stage", "bgm_trpg"]);
+
 // 本棚（library.js）と卓を行き来する共用の音: 本棚は bgm_trpg、卓はテーマの曲。
 played.length = 0; current = null;
 const shared = createTrpgAudio();

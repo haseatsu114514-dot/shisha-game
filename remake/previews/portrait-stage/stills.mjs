@@ -115,7 +115,7 @@ const STILLS = [
   ["cg_bond_samechan", "bond", "サメちゃん・座って見る店", "samechan", "samechan_bond_finale", { fresh: true, at: "座って見る店を教えてくれたのは", n: 3 }],
   ["cg_bond_ageha", "bond", "あげは・言葉で当てた顔", "ch2_ageha_story", "ch2_ageha_bond_finale", { fresh: true, at: "っしゃ！ うち、言葉で当てたの", n: 3 }],
   ["cg_bond_mashiro", "bond", "ましろ・多い、戻して", "ch3_mashiro", "ch3_mashiro_bond_finale", { fresh: true, at: "はじめくんの煙は、力を抜いた時が", n: 3 }],
-  ["cg_bond_ayatori", "bond", "綾取・客とは書かない欄", "ch3_rivals", "ch3_ayatori_bond_finale", { fresh: true, at: "やっぱり君、客じゃなくて友達の欄だね", n: 4 }],
+  ["cg_bond_ayatori", "bond", "綾取・客とは書かない欄", "ch3_rivals", "ch3_ayatori_bond_finale", { fresh: true }],
   ["cg_bond_steve", "bond", "スティーブ・新しい見張り役", "ch3_rivals", "ch3_steve_bond_finale", { fresh: true, at: "空いた棚に、スティーブは", n: 2 }],
   ["cg_bond_hiyori", "bond", "ひより・崩れる儚い顔", "hiyori", "hiyori_bond_finale", { fresh: true, at: "……休演の日。儚くする元気もない日に", n: 3 }],
   ["cg_bond_noor", "bond", "ヌール・二度の指切り", "ch4_desert", "ch4_noor_bond_finale", { fresh: true, at: "毎回、思い出しますよ", n: 3 }],

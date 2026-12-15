@@ -19,7 +19,10 @@
       "role": "旅人オル、漁師の親方など",
       "color": "#dab978",
       "costumeRole": "oru",
-      "costumeSpeaker": "旅人オル"
+      "costumeSpeaker": "旅人オル",
+      "extraCostumes": {
+        "漁師の親方": "fisher"
+      }
     },
     {
       "id": "hajime",
@@ -27,7 +30,7 @@
       "role": "{pc}／茶房の店番",
       "color": "#89bbc4",
       "ability": "ひらめき",
-      "abilityText": "判定後、サイコロ1個を一度だけ振り直す",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "フィン",
@@ -2800,7 +2803,7 @@
   },
   "fallbackEnding": "discovery",
   "rules": {
-    "exploreLimit": 6,
+    "exploreLimit": 3,
     "pressureMax": 3,
     "initialPressure": 0,
     "inspectionPressure": 0,
@@ -2838,7 +2841,7 @@
     "serveDescription": "旅人に添える、最初の言葉を選ぶ。",
     "hypothesisTitle": "旅人の「普通」は、どんな時間？",
     "arrivalRole": "旅人オル／物語",
-    "exploreIdle": "気になる場所を調べよう。仲間に相談してもいいよ",
+    "exploreIdle": "気になる場所を三箇所調べよう。仲間に相談してもいいよ",
     "listenIdle": "まずは旅人の言葉を待ってみよう。サイコロは二つ",
     "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
     "serveIdle": "声のかけ方を選んだら、旅人を案内しよう",
@@ -2859,7 +2862,7 @@
       "explore": {
         "kicker": "03 / 店内を調べる",
         "title": "旅人の「普通」を探す",
-        "description": "気になる場所を調査。3つ以上の手がかりから、みんなで仮説を立てよう。",
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、みんなで仮説を立てよう。",
         "button": "仮説を話す"
       },
       "twist": {
@@ -2886,7 +2889,7 @@
         "description": "オルが頼んだ「普通の一台」は、どんな一台だった？"
       }
     },
-    "help": "旅人に質問し、店内を調べて三つ以上の手がかりから仮説を立てます。途中で思わぬ来客があり、切り抜け方を選びます。最後に香り・席・声のかけ方を選びます。探索・相談・メモの再読に回数制限はありません。",
+    "help": "旅人に質問し、店内を調べて三つの手がかりから仮説を立てます。途中で思わぬ来客があり、切り抜け方を選びます。最後に香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。次に遊ぶと、オルの頼みたい一台が変わることがあります。",
     "endingKicker": "この晩の結末",
     "stats": {

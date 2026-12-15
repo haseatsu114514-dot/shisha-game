@@ -97,6 +97,7 @@ export async function runVerticalFloor({
   el.className = "phone";
   el.lang = "ja";
   el.dataset.kind = "floor";
+  el.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches || config.reduceShake);
   root.append(el);
 
   let pendingRep = null;
@@ -116,7 +117,7 @@ export async function runVerticalFloor({
         } else if (feverBgmKey) {
           const restore = feverBgmKey;
           feverBgmKey = null;
-          playBgm(restore);
+          if (state === owner && requestedBgm() === FEVER_BGM) playBgm(restore);
         }
       },
       loadRep: (id) => (discard ? 0 : floorRep(owner, id)),
@@ -183,8 +184,8 @@ export async function runVerticalFloor({
       removeEventListener("keydown", onKey, true);
       signal?.removeEventListener("abort", abort);
       host.remove();
-      // フィーバーの曲のまま画面が閉じたら、元の曲へ戻す
-      if (feverBgmKey) { const restore = feverBgmKey; feverBgmKey = null; playBgm(restore); }
+      // フィーバー中の中断でも、LOAD先の曲を上書きせず通常の復帰処理を通す。
+      phone.feverBgm(false);
       if (document.body.dataset.screen === "vt-floor") clearScreen();
       resolve(result);
     }

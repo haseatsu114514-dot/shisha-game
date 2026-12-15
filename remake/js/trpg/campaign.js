@@ -1,6 +1,7 @@
 import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { isTrpgRegular } from "./regulars.js";
+import { trpgExperience } from "./session.js";
 import { buildTrpgPlayRecord } from "./play-record.js";
 // Campaign rules only. All mutations are explicit; this module has no DOM/storage.
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -202,13 +203,19 @@ export function bookPoints(memory) {
   const stars = Number.isInteger(memory.stars) ? Math.max(0, Math.min(3, memory.stars)) : 0;
   return 2 + Math.max(1, Math.min(ENDINGS_PER_BOOK, seen)) + stars;
 }
+// 旧セーブで plays がなくても、結末まで遊んだ記録は1卓として数える。
+function completedPlays(memory) {
+  if (typeof memory?.ending !== "string") return 0;
+  return Number.isSafeInteger(memory.plays) && memory.plays > 0 ? memory.plays : 1;
+}
 export function clubRecord(state, catalog) {
   const cleared = state?.trpg?.cleared || {};
   const books = new Set([...(catalog?.scenarios || []).map(book => book.id), ...(catalog?.retiredScenarios || [])]);
   const points = [...books].reduce((n, id) => n + bookPoints(cleared[id]), 0);
+  const experience = trpgExperience([...books].reduce((n, id) => n + completedPlays(cleared[id]), 0));
   const index = CLUB_RANKS.reduce((best, rank, i) => points >= rank.at ? i : best, 0);
   const rank = CLUB_RANKS[index], next = CLUB_RANKS[index + 1] || null;
-  return { points, rank: index + 1, ranks: CLUB_RANKS.length, name: rank.name, growth: rank.growth, floor: rank.at,
+  return { points, experience, rank: index + 1, ranks: CLUB_RANKS.length, name: rank.name, growth: rank.growth, floor: rank.at,
     next: next ? { rank: index + 2, name: next.name, at: next.at, need: next.at - points, growth: next.growth } : null };
 }
 /** What one finished table added to the club: for the ending screen and the note on the shelf. */
@@ -252,7 +259,7 @@ export function completeTrpgTable(state, catalog, scenario, ticket, result, opti
   syncPlayMastery(state);
   const kept = state.trpg.cleared[scenario.id] || null;
   const seen = [...new Set([...(Array.isArray(kept?.endingsSeen) ? kept.endingsSeen : kept ? [kept.ending] : []), result.ending])];
-  const plays = (Number.isInteger(kept?.plays) ? kept.plays : kept ? 1 : 0) + 1;
+  const plays = completedPlays(kept) + 1;
   const memory = {
     chapter: state.chapter, day: state.day, gm: current.gm, participants: [...current.participants],
     ending: result.ending, endingTitle: scenario.endings[result.ending].title,
@@ -285,6 +292,7 @@ export function keepTrpgBookmark(state, scenario, ticket, mark) {
     seed: ticket.seed, assignments: clone(ticket.assignments), pc: mark.pc ? clone(mark.pc) : null,
     actions: clone(mark.actions), phase: mark.phase, title: mark.title || "",
     // 成長点（TRF13）: 続きから遊ぶ時は、しおりを挟んだ時と同じ能力で始める（押した順番の再生が同じ結果になる）。
+    ...(Number.isSafeInteger(ticket.experience) && ticket.experience > 0 ? { experience: ticket.experience } : {}),
     ...(Number.isInteger(ticket.growth) && ticket.growth > 0 ? { growth: ticket.growth } : {}) };
   return true;
 }

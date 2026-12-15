@@ -1,13 +1,13 @@
 // 「てつこといっしょ」の専用テーマ「茶トラと段ボール」（#2717）の飾り。見た目は css/tetsuko-theme.css。
 // 日常の紙×ラベンダーとは別の画面だと入った瞬間に分かるように、次の3つを足す（遊び・保存・確定には触らない）:
 // - 全画面の外枠: 段ボールを切り抜いた窓から裏口をのぞく形（SVG。切り口の波の段も描く）
-// - 左上の題: 生成したロゴの絵（tk_logo。届く前は折れ耳の付いた札「てつこといっしょ / TETSUKO TIME」）（日常の HUD はこの画面では隠す）
+// - 題字と毛糸玉の札。路地に座るてつこは独立したボタン。
 // - 入った時の演出: 閉じた箱のテープがはがれ、ふたが手前へ開き、真ん中の題が左上の札へ収まる（約1.2秒）
 // 演出は操作を止めない（pointer-events なし・開いてすぐ触れる）。動きを減らす設定では演出を出さない。
 // 基本画面は必要なUIだけ（ミニゲーム共通の方針）: 今日の様子は文で出さず、気分の小さなしるしだけ（文は「？」で読める）。
 // DOM の部品は呼び出し側の el（core/util.js）で作る。top-level は DOM 非依存（Node のテストから import できる）。
 
-import { hasUi } from "./tetsuko-art.js";
+import { hasUi, poseUrl } from "./tetsuko-art.js";
 
 const W = 640, H = 1136;
 /** 外枠の寸法（縦長の SVG 原寸）。窓は inset の位置で角を丸めて切り抜き、切り口の厚みの分だけ内側から裏口が見える。 */
@@ -96,4 +96,38 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
       end();
     },
   };
+}
+
+// タイトルでの散歩は訪問中の猫とは独立。移動を止めた時も座った姿に戻す。
+export function titleCat({ el, portrait, reduced, meow }) {
+  const image = src => el("img", { src, alt: "", draggable: "false" });
+  const steps = reduced ? [] : [poseUrl("walk_a"), poseUrl("walk_b")].filter(Boolean).map(image);
+  const cat = el("button.tt-title-cat", {
+    type: "button", "aria-label": "てつこを呼ぶ", dataset: { test: "tetsuko-title-cat", side: "center" },
+    onclick(event) {
+      const box = cat.getBoundingClientRect();
+      const offset = event.clientX - box.left - box.width / 2;
+      // 左右どちらかに触れるとそちらへ。中央をなでたり Enter を押すと行ったり来たりする。
+      const side = event.detail && Math.abs(offset) > box.width * .12
+        ? (offset < 0 ? "left" : "right") : (cat.dataset.side === "right" ? "left" : "right");
+      call(side);
+    },
+    onkeydown(event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      if (!event.repeat) call(event.key === "ArrowLeft" ? "left" : "right");
+    },
+  }, [el("span.tt-title-sit", [image(portrait)]), ...steps]);
+  function call(side) {
+    cat.dataset.side = side;
+    meow();
+  }
+  // 絵が読み込み中なら立ち絵を残す。動きの軽減時は transition 自体がない。
+  function walking(event) {
+    if (event.target !== cat || event.propertyName !== "left") return;
+    cat.toggleAttribute("data-walking", event.type === "transitionstart" &&
+      steps.length === 2 && steps.every(img => img.complete && img.naturalWidth));
+  }
+  for (const type of ["transitionstart", "transitionend", "transitioncancel"]) cat.addEventListener(type, walking);
+  return cat;
 }

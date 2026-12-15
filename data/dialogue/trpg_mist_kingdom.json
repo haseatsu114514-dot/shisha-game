@@ -2,7 +2,7 @@
   "id": "mist-kingdom",
   "version": 3,
   "title": "朝霧の王国と、最後の一台",
-  "subtitle": "霧の王女と、ほほえむ王",
+  "subtitle": "霧の王子と、ほほえむ王",
   "author": "宵原ねむ",
   "collection": "船灯文庫・小さな卓の冒険 06",
   "duration": "約10分",
@@ -10,7 +10,7 @@
   "fiction": {
     "town": "朝霧の王国",
     "shop": "霧の王宮",
-    "traveler": "霧の王女ミナ"
+    "traveler": "霧の王子ミナ"
   },
   "flow": {
     "prepare": [
@@ -32,7 +32,7 @@
   },
   "fallbackEnding": "together",
   "rules": {
-    "exploreLimit": 4,
+    "exploreLimit": 3,
     "pressureMax": 6,
     "initialPressure": 0,
     "inspectionPressure": 1,
@@ -51,7 +51,12 @@
       "role": "案内と、霧の王",
       "color": "#c9b8de",
       "costumeRole": "herald",
-      "costumeSpeaker": "霧の王"
+      "costumeSpeaker": "霧の王",
+      "extraCostumes": {
+        "侍従長ミルテ": "mirute",
+        "霧の王子ミナ": "mina",
+        "実況の伝令": "messenger"
+      }
     },
     {
       "id": "hajime",
@@ -60,7 +65,7 @@
       "color": "#89bbc4",
       "ability": "土壇場のひらめき",
       "abilityType": "reroll",
-      "abilityText": "判定後、サイコロ1個を一度だけ振り直す",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "sheet": {
         "name": "リト",
         "title": "見習いの出場者",
@@ -107,7 +112,7 @@
       "color": "#73b8df",
       "ability": "居心地の目利き",
       "abilityType": "serve",
-      "abilityText": "王女に一台を届けるとき、判定に一度だけ＋7",
+      "abilityText": "王子に一台を届けるとき、判定に一度だけ＋7",
       "sheet": {
         "name": "コバン",
         "title": "会場見物の大工",
@@ -197,7 +202,7 @@
       {
         "id": "flower",
         "label": "王妃の庭の花",
-        "description": "王女が生まれた庭に咲く、白い花の香り。",
+        "description": "王子が生まれた庭に咲く、白い花の香り。",
         "response": "trpg_mist_kingdom_choice_flavor_flower"
       },
       {
@@ -208,8 +213,8 @@
       },
       {
         "id": "tea",
-        "label": "王女の合わせた茶",
-        "description": "王女が自分で合わせた、やさしい茶の香り。",
+        "label": "王子の合わせた茶",
+        "description": "王子が自分で合わせた、やさしい茶の香り。",
         "response": "trpg_mist_kingdom_choice_flavor_tea"
       }
     ],
@@ -217,7 +222,7 @@
       {
         "id": "garden",
         "label": "王妃の庭",
-        "description": "王女が生まれた、小さな花の庭。",
+        "description": "王子が生まれた、小さな花の庭。",
         "response": "trpg_mist_kingdom_choice_place_garden"
       },
       {
@@ -277,7 +282,7 @@
   "profiles": [
     {
       "id": "garden",
-      "arrival": "姫さまは、白い花が香ると、廊下の途中でも立ち止まられるのです",
+      "arrival": "王子さまは、白い花が香ると、廊下の途中でも立ち止まられるのです",
       "likes": {
         "flavor": [
           "flower"
@@ -293,7 +298,7 @@
       "evidence": {
         "throne": {
           "title": "玉座の押し花",
-          "text": "玉座の肘掛けに、白い押し花。王女が生まれた朝、王妃の庭で摘まれた花だという。",
+          "text": "玉座の肘掛けに、白い押し花。王子が生まれた朝、王妃の庭で摘まれた花だという。",
           "lines": "trpg_mist_kingdom_clue_garden_throne"
         },
         "portrait": {
@@ -307,13 +312,13 @@
           "lines": "trpg_mist_kingdom_clue_garden_window"
         },
         "judges": {
-          "title": "王女の審査票",
+          "title": "王子の審査票",
           "text": "審査票の「香り」の欄に、ミナの字で「あの庭の香りに似てる？」とある。",
           "lines": "trpg_mist_kingdom_clue_garden_judges"
         },
         "shelf": {
           "title": "届かない花の瓶",
-          "text": "香り棚のいちばん上に、王妃の庭の花の香りの瓶。王女の背では届かない高さにある。",
+          "text": "香り棚のいちばん上に、王妃の庭の花の香りの瓶。王子の背では届かない高さにある。",
           "lines": "trpg_mist_kingdom_clue_garden_shelf"
         },
         "corridor": {
@@ -329,8 +334,8 @@
           "lines": "trpg_mist_kingdom_ask_garden_reason"
         },
         "princess": {
-          "title": "庭を眺める王女",
-          "text": "王女は近ごろ、窓から王妃の庭ばかり眺めている。庭へ下りかけては、やめてしまう。",
+          "title": "庭を眺める王子",
+          "text": "王子は近ごろ、窓から王妃の庭ばかり眺めている。庭へ下りかけては、やめてしまう。",
           "lines": "trpg_mist_kingdom_ask_garden_princess"
         },
         "mist": {
@@ -340,14 +345,14 @@
         },
         "favorite": {
           "title": "庭の花の香り",
-          "text": "王女は小さい頃から、庭の白い花の香りが好きだった。",
+          "text": "王子は小さい頃から、庭の白い花の香りが好きだった。",
           "lines": "trpg_mist_kingdom_ask_garden_favorite"
         }
       }
     },
     {
       "id": "dawn",
-      "arrival": "霧が薄くなると、姫さまは椅子を少し、隣の席に寄せられるのです",
+      "arrival": "霧が薄くなると、王子さまは椅子を少し、隣の席に寄せられるのです",
       "likes": {
         "flavor": [
           "mistfruit"
@@ -368,7 +373,7 @@
         },
         "portrait": {
           "title": "肖像の裏の絵",
-          "text": "肖像の裏に、王女が描いた絵。霧の晴れた空の下、王女の隣に顔のない誰かが立っている。",
+          "text": "肖像の裏に、王子が描いた絵。霧の晴れた空の下、王子の隣に顔のない誰かが立っている。",
           "lines": "trpg_mist_kingdom_clue_dawn_portrait"
         },
         "window": {
@@ -378,7 +383,7 @@
         },
         "judges": {
           "title": "長く香るか",
-          "text": "王女の審査票には「長く香るか」の一項目だけ。",
+          "text": "王子の審査票には「長く香るか」の一項目だけ。",
           "lines": "trpg_mist_kingdom_clue_dawn_judges"
         },
         "shelf": {
@@ -399,8 +404,8 @@
           "lines": "trpg_mist_kingdom_ask_dawn_reason"
         },
         "princess": {
-          "title": "袖をつかむ王女",
-          "text": "霧が薄くなるたび、王女は近くの誰かの袖をそっとつかむ。",
+          "title": "袖をつかむ王子",
+          "text": "霧が薄くなるたび、王子は近くの誰かの袖をそっとつかむ。",
           "lines": "trpg_mist_kingdom_ask_dawn_princess"
         },
         "mist": {
@@ -410,14 +415,14 @@
         },
         "favorite": {
           "title": "長く香る一台",
-          "text": "王女が好きなのは、誰かとゆっくり囲める、長く香る一台。",
+          "text": "王子が好きなのは、誰かとゆっくり囲める、長く香る一台。",
           "lines": "trpg_mist_kingdom_ask_dawn_favorite"
         }
       }
     },
     {
       "id": "remember",
-      "arrival": "姫さまは、出場者お一人お一人のお顔を、じっと見つめておられるのです",
+      "arrival": "王子さまは、出場者お一人お一人のお顔を、じっと見つめておられるのです",
       "likes": {
         "flavor": [
           "tea"
@@ -433,17 +438,17 @@
       "evidence": {
         "throne": {
           "title": "出場者の帳面",
-          "text": "玉座の脇に王女の帳面。出場者の名前が並び、最後に『だれか、覚えていてくれるかな』とある。",
+          "text": "玉座の脇に王子の帳面。出場者の名前が並び、最後に『だれか、覚えていてくれるかな』とある。",
           "lines": "trpg_mist_kingdom_clue_remember_throne"
         },
         "portrait": {
           "title": "空の額",
-          "text": "王妃の肖像の隣に、空の額。王女の肖像は、何度描いても霧に溶けて残らなかったという。",
+          "text": "王妃の肖像の隣に、空の額。王子の肖像は、何度描いても霧に溶けて残らなかったという。",
           "lines": "trpg_mist_kingdom_clue_remember_portrait"
         },
         "window": {
           "title": "窓辺の覚え書き",
-          "text": "窓辺の机に、王女の字の覚え書き。『教えたことは、霧が晴れても消えない』。",
+          "text": "窓辺の机に、王子の字の覚え書き。『教えたことは、霧が晴れても消えない』。",
           "lines": "trpg_mist_kingdom_clue_remember_window"
         },
         "judges": {
@@ -452,8 +457,8 @@
           "lines": "trpg_mist_kingdom_clue_remember_judges"
         },
         "shelf": {
-          "title": "王女の茶の瓶",
-          "text": "棚の隅に、王女が自分で合わせた茶の瓶。『この香りの合わせ方を、だれかに』と札が結んである。",
+          "title": "王子の茶の瓶",
+          "text": "棚の隅に、王子が自分で合わせた茶の瓶。『この香りの合わせ方を、だれかに』と札が結んである。",
           "lines": "trpg_mist_kingdom_clue_remember_shelf"
         },
         "corridor": {
@@ -465,12 +470,12 @@
       "answers": {
         "reason": {
           "title": "霧の外の人を招くため",
-          "text": "霧の外の人を招けるのは、選手権の日だけ。王女は外から来る出場者を待っていた。",
+          "text": "霧の外の人を招けるのは、選手権の日だけ。王子は外から来る出場者を待っていた。",
           "lines": "trpg_mist_kingdom_ask_remember_reason"
         },
         "princess": {
-          "title": "名前を書き留める王女",
-          "text": "王女は近ごろ、出場者の名前を一人ずつ帳面に書き留めている。",
+          "title": "名前を書き留める王子",
+          "text": "王子は近ごろ、出場者の名前を一人ずつ帳面に書き留めている。",
           "lines": "trpg_mist_kingdom_ask_remember_princess"
         },
         "mist": {
@@ -572,7 +577,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "シーシャの香りです。今日はミナ王女も気に入った一台を選びます"
+          "text": "シーシャの香りです。今日はミナ王子も気に入った一台を選びます"
         },
         {
           "speaker": "adam",
@@ -686,19 +691,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "王の隣に、霧と同じ色の髪をした、小さな王女が座っていた"
+          "text": "王の隣に、霧と同じ色の髪をした、小さな王子が座っていた"
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
-          "text": "わたし、ミナ。ねえ、霧が晴れる前に、あなたの一台を見ていい？"
+          "text": "ぼく、ミナ。ねえ、霧が晴れる前に、あなたの一台を見ていい？"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "王女が椅子の肘掛けに手を置く。手の甲に、木目が透けて見えた"
+          "text": "王子が椅子の肘掛けに手を置く。手の甲に、木目が透けて見えた"
         },
         {
           "speaker": "hajime",
@@ -716,7 +721,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "姫さまは、霧のある間しかおられません。今朝は、今年最後の朝霧なのです"
+          "text": "王子さまは、霧のある間しかおられません。今朝は、今年最後の朝霧なのです"
         },
         {
           "speaker": "sai",
@@ -1238,7 +1243,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "……もう、晴れちゃうの？ まだ、最後の一台を見てないのに"
         },
@@ -1794,7 +1799,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "こっちは、まだ床まで霧がある。ここで待ってるね"
         }
@@ -1820,15 +1825,15 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "庭ね、雨のあとに行くのが好きだった。花の匂いがいちばんよくするから"
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
-          "text": "靴を泥だらけにして帰るたびに、母さまが笑って洗ってくれたの"
+          "text": "靴を泥だらけにして帰るたびに、母さまが笑って洗ってくれたんだ"
         },
         {
           "speaker": "sai",
@@ -1838,7 +1843,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "聞いてくれてありがとう。また霧が出たら、遊びに来てね"
         },
@@ -1883,7 +1888,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "ほんとにいてくれるんだ。ねえ、もう少しこっちに座ってもいい？"
         },
@@ -1901,7 +1906,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "今日、霧が晴れるの、あんまり怖くなかった。また来てね"
         },
@@ -1946,7 +1951,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "覚えた？ 霧の外でも、作れる？"
         },
@@ -1964,9 +1969,9 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
-          "text": "じゃあ、出来たらわたしの名前をつけてね。絶対だよ"
+          "text": "じゃあ、出来たらぼくの名前をつけてね。絶対だよ"
         },
         {
           "speaker": "adam",
@@ -2009,7 +2014,7 @@
         },
         {
           "speaker": "sai",
-          "role": "霧の王女ミナ／物語",
+          "role": "霧の王子ミナ／物語",
           "face": "normal",
           "text": "探してた一台とは少し違うかも。でも、もう待たなくていいなら、ここにいたい"
         },
@@ -2057,7 +2062,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}は番号札を胸に、侍従長さんに王女さまのことを聞きます"
+          "text": "{pc}は番号札を胸に、侍従長さんに王子さまのことを聞きます"
         },
         {
           "speaker": "sai",
@@ -2104,10 +2109,10 @@
           "speaker": "samechan",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:samechan}は柱と椅子を見て回るのじゃ。王女の居場所が分かる",
+          "text": "{pc:samechan}は柱と椅子を見て回るのじゃ。王子の居場所が分かる",
           "variants": {
             "regularb": {
-              "text": "{pc:samechan}は柱と椅子を見て回るのです。王女の居場所が分かる",
+              "text": "{pc:samechan}は柱と椅子を見て回るのです。王子の居場所が分かる",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2414,7 +2419,7 @@
           "speaker": "adam",
           "role": "{pc:adam}／物語",
           "face": "normal",
-          "text": "姫さま、僕は前回最下位でした。あの日に嗅いだ香りは、今も覚えてます"
+          "text": "王子さま、僕は前回最下位でした。あの日に嗅いだ香りは、今も覚えてます"
         }
       ]
     },
@@ -2523,7 +2528,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "王女さまが生まれた朝の花……王様が取っておいたのか"
+          "text": "王子さまが生まれた朝の花……王様が取っておいたのか"
         },
         {
           "speaker": "adam",
@@ -2569,7 +2574,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "王女さまは、あの庭で生まれたんだな"
+          "text": "王子さまは、あの庭で生まれたんだな"
         }
       ]
     },
@@ -2715,7 +2720,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "今朝は姫さまのお誕生日です。あの庭でお生まれになったのですよ"
+          "text": "今朝は王子さまのお誕生日です。あの庭でお生まれになったのですよ"
         },
         {
           "speaker": "hajime",
@@ -2735,7 +2740,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "近ごろの姫さまは、窓から王妃さまの庭ばかり眺めておられます"
+          "text": "近ごろの王子さまは、窓から王妃さまの庭ばかり眺めておられます"
         },
         {
           "speaker": "sai",
@@ -2788,7 +2793,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "姫さまは小さな頃から、庭の白い花の香りがお好きでした"
+          "text": "王子さまは小さな頃から、庭の白い花の香りがお好きでした"
         },
         {
           "speaker": "adam",
@@ -2815,7 +2820,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "王女の椅子が、玉座にぴったりくっついている"
+          "text": "王子の椅子が、玉座にぴったりくっついている"
         },
         {
           "speaker": "samechan",
@@ -2914,7 +2919,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "王女の審査票には、たった一項目。『長く香るか』"
+          "text": "王子の審査票には、たった一項目。『長く香るか』"
         },
         {
           "speaker": "adam",
@@ -3013,7 +3018,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "去年最後の霧の日、姫さまはお一人でした。今年は大勢をお呼びしたのです"
+          "text": "去年最後の霧の日、王子さまはお一人でした。今年は大勢をお呼びしたのです"
         },
         {
           "speaker": "hajime",
@@ -3033,7 +3038,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "霧が薄くなるたび、姫さまは近くの者の袖を、そっとつかまれるのです"
+          "text": "霧が薄くなるたび、王子さまは近くの者の袖を、そっとつかまれるのです"
         },
         {
           "speaker": "sai",
@@ -3086,7 +3091,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "姫さまのお好きなのは、誰かとゆっくり囲める、長く香る一台です"
+          "text": "王子さまのお好きなのは、誰かとゆっくり囲める、長く香る一台です"
         },
         {
           "speaker": "adam",
@@ -3113,7 +3118,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "玉座の脇に、王女の帳面。出場者の名前が、丁寧に並んでいる"
+          "text": "玉座の脇に、王子の帳面。出場者の名前が、丁寧に並んでいる"
         },
         {
           "speaker": "hajime",
@@ -3152,10 +3157,10 @@
           "speaker": "samechan",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "札に「王女」とあるぞ。描いても霧に溶けるそうじゃ",
+          "text": "札に「王子」とあるぞ。描いても霧に溶けるそうじゃ",
           "variants": {
             "regularb": {
-              "text": "「王女」の札があります。描いても霧に溶けるそうです",
+              "text": "「王子」の札があります。描いても霧に溶けるそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3179,7 +3184,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓辺の机に、王女の字の覚え書きが一枚"
+          "text": "窓辺の机に、王子の字の覚え書きが一枚"
         },
         {
           "speaker": "samechan",
@@ -3264,7 +3269,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "王女さまが、自分で合わせた香りなんだ"
+          "text": "王子さまが、自分で合わせた香りなんだ"
         }
       ]
     },
@@ -3331,7 +3336,7 @@
           "speaker": "sai",
           "role": "侍従長ミルテ／物語",
           "face": "normal",
-          "text": "近ごろの姫さまは、出場者の名前を一人ずつ書き留めておられます"
+          "text": "近ごろの王子さまは、出場者の名前を一人ずつ書き留めておられます"
         },
         {
           "speaker": "adam",
@@ -3482,7 +3487,7 @@
       ]
     }
   ],
-  "_comment": "作中の短編をキャラが遊ぶTRPG。campaignは配役枠。サイGMの最終シナリオ（部員6人の物語を遊び終えると入荷）。ふだん見守る側のサイが初めてGMの席から物語へ降り、霧の王として、威圧も悪役の演技もしない笑顔の提案（『まだ決めなくてもいい』『もう一度、最初から』）で一行の前に立ちはだかる。見せ場は、部長（はじめ）が初めてサイの提案を断ること。サイは自分の断れなさに無自覚のまま受け入れる。霧の中にだけいる王女の儚さは、物語の地に残す。",
+  "_comment": "作中の短編をキャラが遊ぶTRPG。campaignは配役枠。サイGMの最終シナリオ（部員6人の物語を遊び終えると入荷）。ふだん見守る側のサイが初めてGMの席から物語へ降り、霧の王として、威圧も悪役の演技もしない笑顔の提案（『まだ決めなくてもいい』『もう一度、最初から』）で一行の前に立ちはだかる。見せ場は、部長（はじめ）が初めてサイの提案を断ること。サイは自分の断れなさに無自覚のまま受け入れる。霧の中にだけいる王子の儚さは、物語の地に残す。",
   "presentation": {
     "theme": "mist",
     "number": "06",
@@ -3502,9 +3507,9 @@
     },
     "sceneAlt": "霧に包まれた王宮の広間。玉座、王妃の肖像、霧の窓、審査員席、香り棚と、薄れかけた回廊。",
     "location": "朝霧の王国 / 霧の王宮",
-    "atmosphere": "白い霧。薄れていく回廊。透けそうな王女と、ほほえむ王。",
+    "atmosphere": "白い霧。薄れていく回廊。透けそうな王子と、ほほえむ王。",
     "coverHeading": "ほほえむ王の『もう一度』を、断れるか。",
-    "coverRule": "四箇所を調べ、王女の望みを見立てる。最後は、王の提案に答える。",
+    "coverRule": "三箇所を調べ、王子の望みを見立てる。最後は、王の提案に答える。",
     "titleLines": [
       "朝霧の王国と、",
       "最後の一台"
@@ -3516,13 +3521,13 @@
       "tactic": "王の提案をかわす手"
     },
     "prepareTitle": "どの香りを、どこに置く？",
-    "prepareDescription": "香りを一つ、場所を一つ。見立てた王女の望みを、一台にしよう。",
+    "prepareDescription": "香りを一つ、場所を一つ。見立てた王子の望みを、一台にしよう。",
     "serveTitle": "王の『もう一度』に、答える。",
     "serveDescription": "やり直しを断ってから、ミナに何を伝えるか選ぼう。",
-    "hypothesisTitle": "霧の王女は、最後に何を望んでいる？",
+    "hypothesisTitle": "霧の王子は、最後に何を望んでいる？",
     "arrivalRole": "侍従長ミルテ／物語",
     "riskLabel": "霧晴れ",
-    "exploreIdle": "調べられるのは四箇所までです。メモと相談は、何度でもどうぞ",
+    "exploreIdle": "調べられるのは三箇所までです。メモと相談は、何度でもどうぞ",
     "listenIdle": "まずは、侍従長の話を聞いてみましょう。サイコロは二つです",
     "prepareIdle": "準備を選びましょう。仲間がいれば、スキルも頼めますよ",
     "serveIdle": "ここが見せ場です。王に、どう答えますか？",
@@ -3531,7 +3536,7 @@
       "listen": {
         "kicker": "01 / 話を聞く",
         "title": "霧の王宮へ、ようこそ",
-        "description": "選手権の朝。霧の中にだけいる王女と、ほほえむ王が、出場者を待っている。",
+        "description": "選手権の朝。霧の中にだけいる王子と、ほほえむ王が、出場者を待っている。",
         "button": "話を聞く"
       },
       "interview": {
@@ -3542,8 +3547,8 @@
       },
       "explore": {
         "kicker": "03 / 王宮を調べる",
-        "title": "王女の望みを見つける",
-        "description": "調べられるのは四箇所まで。三つ以上の手がかりから、王女の望みを見立てよう。",
+        "title": "王子の望みを見つける",
+        "description": "三箇所を調べて、王子の望みを見立てよう。",
         "button": "見立てを話す"
       },
       "twist": {
@@ -3555,7 +3560,7 @@
       "prepare": {
         "kicker": "05 / 一台を作る",
         "title": "香りと、置く場所",
-        "description": "選手権の作業台で、王女のための一台を作る。",
+        "description": "選手権の作業台で、王子のための一台を作る。",
         "button": "一台を作る"
       },
       "serve": {
@@ -3570,8 +3575,8 @@
         "description": "王国は次の朝霧が来るまで姿を消した。卓に戻って、この朝を振り返る。"
       }
     },
-    "help": "侍従長への質問は二つ。最初の判定が成功すると三つ聞けます。新しい場所を調べるたび霧晴れが一つ進みます。王宮を三〜四箇所調べて王女の望みを見立てましょう。見立てが合えば準備の判定に＋5。仲間への相談とメモの再読では霧晴れは進みません。",
-    "exitText": "物語をここで中断して、本棚へ戻ります。次に遊ぶと、王女の望みが違っているかもしれません。",
+    "help": "侍従長への質問は二つ。最初の判定が成功すると三つ聞けます。新しい場所を調べるたび霧晴れが一つ進みます。王宮を三箇所調べて王子の望みを見立てましょう。見立てが合えば準備の判定に＋5。仲間への相談とメモの再読では霧晴れは進みません。",
+    "exitText": "物語をここで中断して、本棚へ戻ります。次に遊ぶと、王子の望みが違っているかもしれません。",
     "endingKicker": "AFTER THE MIST / この朝の結末",
     "stats": {
       "eye": "観察",
@@ -3605,8 +3610,8 @@
       {
         "image": "../../img/ui/trpg/picturebook/mist-kingdom/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/mist-kingdom/03-portrait.webp",
-        "alt": "霧色の髪の王女ミナと、隣でほほえむ霧の王",
-        "text": "今年最後の朝、霧の王女ミナは気に入った一台を選びたい。霧の王は、ほほえんでいる。"
+        "alt": "霧色の髪の王子ミナと、隣でほほえむ霧の王",
+        "text": "今年最後の朝、霧の王子ミナは気に入った一台を選びたい。霧の王は、ほほえんでいる。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/mist-kingdom/04.webp",
@@ -3620,7 +3625,7 @@
   "listen": "trpg_mist_kingdom_listen",
   "checks": {
     "listen": {
-      "title": "侍従長の話から、王女の様子をつかむ",
+      "title": "侍従長の話から、王子の様子をつかむ",
       "hint": "出場者の能力で判定。成功すると侍従長にもう一つ質問できます。",
       "success": "trpg_mist_kingdom_listen_success",
       "mixed": "trpg_mist_kingdom_listen_mixed",
@@ -3631,7 +3636,7 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "侍従長に、王女のことを尋ねる",
+          "label": "侍従長に、王子のことを尋ねる",
           "detail": "{pc}が番号札を胸に、ミルテへ丁寧に聞く",
           "declare": "trpg_mist_kingdom_declare_listen_ask"
         },
@@ -3650,7 +3655,7 @@
           "sheet": "samechan",
           "stat": "eye",
           "label": "王宮の椅子と柱を見て回る",
-          "detail": "{pc:samechan}が座面の減り方から、王女の居場所を探る",
+          "detail": "{pc:samechan}が座面の減り方から、王子の居場所を探る",
           "declare": "trpg_mist_kingdom_declare_listen_chairs"
         }
       ]
@@ -3692,7 +3697,7 @@
       ]
     },
     "prepare": {
-      "title": "王女のための一台を作る",
+      "title": "王子のための一台を作る",
       "hint": "宣言した出場者の能力で判定。見立てが合えば、さらに＋5。",
       "success": "trpg_mist_kingdom_prepare_success",
       "mixed": "trpg_mist_kingdom_prepare_mixed",
@@ -4003,18 +4008,18 @@
   },
   "interview": {
     "title": "侍従長ミルテに、何を聞く？",
-    "prompt": "霧が晴れる前に聞けるのは二つまで。王女の望みに近づく質問を選ぼう",
+    "prompt": "霧が晴れる前に聞けるのは二つまで。王子の望みに近づく質問を選ぼう",
     "picks": 2,
     "topics": [
       {
         "id": "reason",
         "label": "選手権を開いたわけ",
-        "description": "なぜ王女が選手権を開いたのか聞く"
+        "description": "なぜ王子が選手権を開いたのか聞く"
       },
       {
         "id": "princess",
-        "label": "王女の近ごろ",
-        "description": "このところの王女の様子を聞く"
+        "label": "王子の近ごろ",
+        "description": "このところの王子の様子を聞く"
       },
       {
         "id": "mist",
@@ -4023,8 +4028,8 @@
       },
       {
         "id": "favorite",
-        "label": "王女の好きな一台",
-        "description": "王女が好んできた一台を聞く"
+        "label": "王子の好きな一台",
+        "description": "王子が好んできた一台を聞く"
       }
     ]
   },

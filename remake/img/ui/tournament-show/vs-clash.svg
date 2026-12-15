@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 92">
+  <defs>
+    <linearGradient id="ivory" x2=".08" y2="1">
+      <stop stop-color="#fffdf4"/><stop offset=".15" stop-color="#e8d9c2"/>
+      <stop offset=".39" stop-color="#b49369"/><stop offset=".47" stop-color="#775144"/>
+      <stop offset=".51" stop-color="#fffbee"/><stop offset=".58" stop-color="#ffefce"/>
+      <stop offset=".84" stop-color="#ab846d"/><stop offset="1" stop-color="#ffe3aa"/>
+    </linearGradient>
+    <linearGradient id="steel" x2=".08" y2="1">
+      <stop stop-color="#fff"/><stop offset=".18" stop-color="#e2dddf"/>
+      <stop offset=".45" stop-color="#787181"/><stop offset=".48" stop-color="#35273a"/>
+      <stop offset=".51" stop-color="#fffff9"/><stop offset=".65" stop-color="#f4eae3"/>
+      <stop offset=".85" stop-color="#968296"/><stop offset="1" stop-color="#fff5e2"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#ffedc7"/>
+      <stop offset=".47" stop-color="#fff"/><stop offset=".73" stop-color="#ad8b72"/>
+      <stop offset="1" stop-color="#fff7ef"/>
+    </linearGradient>
+    <g id="ends">
+      <path d="M6 9H47L36 15L53 58L71 15L60 9H154L157 29L145 17H118V39H137L144 29V57L137 47H118V71H144L161 56L155 79H89L99 72V16L90 12L81 16L50 81H44L15 16Z"/>
+      <path d="M320 9H360L350 16V53Q350 72 371 72Q389 72 389 53V16L378 9H410L400 16V52Q400 81 367 81Q331 81 331 53V16Z"/>
+      <path transform="translate(412 0)" d="M56 8V29L52 26Q45 14 28 15C13 16 12 26 25 31L43 38C70 48 64 79 33 81Q20 82 9 77L2 81V56L6 60Q16 75 35 73C48 71 49 61 36 56L17 48C-7 38 -3 8 28 7Q39 6 50 11Z"/>
+    </g>
+    <path id="core" fill-rule="evenodd" d="M167 9H211C245 9 248 41 224 48L240 66Q244 71 254 71H285
+        C298 70 299 61 286 56L267 48C243 38 247 8 278 7Q289 6 300 11L306 8V29L302 26Q295 14 278 15
+        C263 16 262 26 275 31L293 38C320 48 314 79 283 79H227L205 50H196V72L207 79H167L177 72V16ZM196 16V43H205C225 43 225 16 205 16Z"/>
+    <g id="word"><use href="#ends"/><use href="#core"/></g>
+    <path id="curve" d="M4 28Q4 8 32 9Q6 12 10 30L7 34Z M59 55Q57 76 34 78Q57 71 54 57Z"/>
+  </defs>
+  <g stroke-linejoin="round">
+    <use href="#word" y="2" stroke="#0f0715" stroke-width="11"/>
+    <use href="#word" y="2" stroke="#734337" stroke-width="7"/>
+    <use href="#word" stroke="url(#rim)" stroke-width="6"/>
+    <use href="#word" stroke="#2a1222" stroke-width="2.8"/>
+    <use href="#ends" fill="url(#ivory)" stroke="#ffecc8" stroke-width="1.2"/>
+    <use href="#core" fill="url(#steel)" stroke="#fff5ef" stroke-width="1.2"/>
+  </g>
+  <g fill="#fff" opacity=".91">
+    <path d="M13 11H41L23 15L46 73L16 14Z M73 14L85 11L79 15L54 67Z
+             M95 11H152L147 14H107L101 16Z M101 17L106 20L101 72Z M118 41H138L142 36L140 44Z M122 73H145L157 63L146 76Z
+             M173 11H211Q226 11 231 22Q223 14 205 14H184Z M179 16L184 19L179 72Z M209 50L215 51L231 73L278 77H227Z M417 64L423 75L417 77Z
+             M327 11H353L340 15Z M333 16L338 19V53Q338 73 358 77Q333 74 333 53Z M391 15L397 13L391 51Z"/>
+    <use href="#curve" x="250"/><use href="#curve" x="412"/>
+  </g>
+</svg>

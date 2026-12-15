@@ -21,7 +21,7 @@ import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } fro
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
 import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
-import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/audio.js";
+import { SE, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
@@ -375,6 +375,7 @@ function waitSceneAssets(task, owner = running, assets = task.assetsReady || tas
  * 会話を再生する。
  * @param idOrDlg dialogue_id か dialogue オブジェクト
  * @param opts.bg  背景の上書き（res:// パス可）
+ * @param opts.onBackground 台本の bg 行で背景が切り替わった時に呼ぶ（引数は行の bg 参照）
  * @param opts.unscaledBgWait  背景画像の待ち時間はデバッグの倍速に連動させない
  * @param opts.signal 呼出し元が場面を破棄したとき、読了・末尾報酬なしで閉じる
  * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }。何人かまとめる時は { speakers: [...], key }）
@@ -429,6 +430,7 @@ export function play(idOrDlg, opts = {}) {
       portraitCostume: opts.portraitCostume,
       cancelOnSkip: !!opts.cancelOnSkip,
       onAdvanceInput: opts.onAdvanceInput,
+      onBackground: opts.onBackground,
       cast: Array.isArray(opts.cast) ? opts.cast : null, // motion "gaze" に出す人（その場にいる恋人）
       previewProtagonist: opts.previewProtagonist === true,
       waitingChoice: false,
@@ -442,8 +444,8 @@ export function play(idOrDlg, opts = {}) {
       visited: [dlg.dialogue_id || ""],
       ready: false, // 背景・立ち絵の読み込み待ちの間は送らない
       context: sceneContext(dlg), // 公私の文脈（名前欄・ログの呼び名）。jump 先の metadata で切り替わる
-      bgmBefore: currentBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
-      bgmSwitched: false,
+      bgmBefore: requestedBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
+      sceneTrack: null,
       bgmOnSpeaker: null,
       pendingIntros: [], // 立ち絵と実際の発話を読んだ後に出す初登場カットイン
       spoken: new Set(),
@@ -475,7 +477,7 @@ export function play(idOrDlg, opts = {}) {
     document.body.classList.toggle("vn-lift-props", !!meta.lift_scene_props);
     // BGM の準備は並行して進めるだけにして、会話の開始は待たせない。
     // 再生は playBgm 側が準備完了を待って始めるので、曲は用意でき次第フェードインする。
-    preloadBgm(meta.bgm || currentBgm());
+    preloadBgm(meta.bgm || requestedBgm());
     if (hooks.onEnter) hooks.onEnter(dlg.dialogue_id || "", dlg);
     dropRetired(); // 選び終えた前の画面（マップ等）を会話の後ろに残さない
     // 会話の間は、まだ片付いていない画面（大会の作業台・結果表など）も後ろに見せない（会話が終われば戻る）
@@ -516,7 +518,7 @@ function sceneBgm(meta) {
   if (!meta?.bgm) return;
   running.bgmOnSpeaker = meta.bgm_on_speaker ? { id: meta.bgm_on_speaker, key: meta.bgm } : null;
   if (running.bgmOnSpeaker) return;
-  running.bgmSwitched = true;
+  running.sceneTrack = meta.bgm;
   playBgm(meta.bgm);
 }
 
@@ -524,7 +526,7 @@ function speakerBgm(id) {
   const cue = running?.bgmOnSpeaker;
   if (!cue || cue.id !== id) return;
   running.bgmOnSpeaker = null;
-  running.bgmSwitched = true;
+  running.sceneTrack = cue.key;
   playBgm(cue.key);
 }
 
@@ -533,7 +535,8 @@ const sceneContext = (dlg) => (dlg?.metadata?.private_scene ? "private" : null);
 
 /** 連絡の種類は明示された現在の場面だけに表示し、公私の呼び名・声の区別は保つ。 */
 function lineDisplayName(line, r) {
-  const speaker = String(line.speaker || "");
+  // 初対面を演じる行だけ、名札とログの名前を伏せる。立ち絵や声には元の speaker を使う。
+  const speaker = line.speaker && line.hide_name === true ? "???" : String(line.speaker || "");
   const name = speaker === "samechan" && line.voice === "korochan" ? "コロちゃん"
     : speaker ? displayName(speaker, state, { context: r.context }) : "";
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
@@ -667,7 +670,10 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
   releaseDuck(r);
-  if (r.bgmSwitched) playBgm(r.bgmBefore, { resumeFading: true });
+  // LOAD や別場面が要求した曲を、終了した会話の復帰処理で上書きしない。
+  if (r.sceneTrack && r.owner === state && requestedBgm() === r.sceneTrack) {
+    playBgm(r.bgmBefore, { resumeFading: true });
+  }
   r.resolve({ id: r.id, visited: r.visited, ...(cancelled ? { cancelled: true } : {}) });
 }
 
@@ -812,6 +818,7 @@ function next() {
       r.ready = false;
       waitSceneAssets(sceneSetBg(line.bg), r).then(() => {
         if (running !== r) return;
+        r.onBackground?.(line.bg);
         r.ready = true;
         next();
       });

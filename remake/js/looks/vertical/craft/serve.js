@@ -26,9 +26,16 @@ function component(type, cs) {
     const layout = coalShape(coals[0]) + coals.length;
     if (layout !== "flat3") art += "-" + layout;
   }
+  // bowls.py の STEM_RISE と同じ長さ。脚が7mm長い80beatは、20cm四方の
+  // 画像上で口縁が上がった分だけヒーマネと炭を正面10度・拡大32度で持ち上げる。
+  const rise = type === "hms" && cs.equip?.bowl === "hagal_80beat" ? .7 : 0;
   const make = detail => el("img.vtc-serve-" + type, {
     src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
-    dataset: detail ? {} : { equipment: part.id }, style: { filter: gift ? equipmentFinish(part) || "" : "" },
+    dataset: detail ? {} : { equipment: part.id },
+    style: {
+      filter: gift ? equipmentFinish(part) || "" : "",
+      translate: rise ? `0 ${-100 * rise / 20 * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
+    },
   });
   return { front: make(false), detail: () => make(true), shape: equipmentBaseArt(part) };
 }

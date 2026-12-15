@@ -1,3 +1,4 @@
+import { aimFoil, startFoil } from "./foil_input.mjs";
 import assert from "node:assert/strict";
 import { suite, assertFits, baseURL } from "./support.mjs";
 
@@ -68,33 +69,25 @@ await suite("ch1-first-play-feedback", async check => {
     await page.locator('.bench-guide[open] [data-test="bench-guide-close"]').click();
     await id(page, "hole-start").waitFor();
     assert.equal(await page.locator(".bench-demo-sheet").count(), 0, "穴あけのお手本は廃止（#3815）");
-    await id(page, "hole-start").click();
-    await page.waitForFunction(() => document.querySelector(".countdown")?.textContent === "GO!");
-    await page.locator(".countdown").waitFor({ state: "detached" });
+    await startFoil(page);
     const stamp = id(page, "hole-feedback").locator(".stamp");
-    const punch = (waitForAim, holdMs) => id(page, "hole-punch").evaluate(async (button, { waitForAim, holdMs }) => {
-      if (waitForAim) {
-        const needle = document.querySelector(".foil-cursor");
-        const target = document.querySelector(".foil-marker.next");
-        const stop = performance.now() + 3500;
-        const distance = () => Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
-          parseFloat(needle.style.top) - parseFloat(target.style.top));
-        while (distance() > 0.5 && performance.now() < stop) await new Promise(requestAnimationFrame);
-        if (distance() > 0.5) throw new Error("needle did not cross the marker");
-      }
-      button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
-      if (holdMs) await new Promise(resolve => setTimeout(resolve, holdMs));
-      button.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
-    }, { waitForAim, holdMs });
-    // 標準の押し加減（0.1〜0.24 秒・2026-12-09 に短縮）の真ん中あたり
-    await punch(true, hold ? 180 : 0);
-    assert.equal(await stamp.innerText(), hold ? "EXCELLENT・深さOK" : "浅い穴。次は少し長く");
-    for (let i = 1; i < 12; i++) await punch(false, 0);
+    const punch = async holdMs => {
+      await aimFoil(page);
+      const button = id(page, "hole-punch");
+      await button.dispatchEvent("pointerdown");
+      if (holdMs) await page.clock.runFor(holdMs);
+      await button.dispatchEvent("pointerup");
+    };
+    // 標準の押し加減（0.07〜0.24 秒・再設計 P1）の真ん中あたり
+    await punch(hold ? 180 : 0);
+    assert.equal(await stamp.innerText(), hold ? "EXCELLENT" : "浅い穴。次は少し長く");
+    for (let i = 1; i < 12; i++) await punch(0);
     assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-next").click();
-    for (let i = 0; i < 12; i++) await punch(false, 0);
+    for (let i = 0; i < 12; i++) await punch(0);
     assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-done").click();
+    await page.clock.resume();
     if (!hold) {
       await id(page, "step-next").waitFor();
       const comment = id(page, "craft-feedback");
@@ -104,8 +97,8 @@ await suite("ch1-first-play-feedback", async check => {
     await id(page, "step-details").click();
     assert.deepEqual(await page.evaluate(() => ({ perfect: cs.holes.tally.perfect, good: cs.holes.tally.good })),
       { perfect: hold ? 1 : 0, good: 0 }, "Timing verdicts still distinguish the first held press from shallow taps");
-    // 工程点の根拠は最初の穴を基準にした位置と穴径。1/24だけ通った場合は両方4%、全て浅い場合は0%。
-    assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`位置の精度 ${hold ? 4 : 0}%・大きさの揃い ${hold ? 4 : 0}%`));
+    // 工程点の根拠はタイミング精度と押下時間の揃い（FB §3・§4）。1/24だけ適正深さなら大きさの揃い4%、全て浅い場合は0%。
+    assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`タイミング精度 100%・大きさの揃い ${hold ? 4 : 0}%`));
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`穴の大きさ：浅い ${hold ? 23 : 24}・小 ${hold ? 1 : 0}・少し大きい 0・大きい 0`));
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`浅い穴：${hold ? 23 : 24}回`));
     if (!hold) assert.match(await page.locator(".rc-lines li").first().innerText(), /短いタップで穴が浅くなった。少し長く押してから離そう/);

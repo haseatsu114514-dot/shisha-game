@@ -23,12 +23,17 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "懐かしいけど……会うなら、気をつけて"
+          "text": "陣に会うの？ ……じゃあ、気をつけてねぇ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "分かった。でも、まず話してみるよ"
+          "text": "何に？"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "smile",
+          "text": "帰る頃には、何か手伝ってるよ"
         },
         {
           "speaker": "",
@@ -228,28 +233,69 @@
         },
         {
           "speaker": "",
-          "face": "",
-          "text": "客が帰ると、綾取は一人でボトルの水を捨て、ボウルの葉を掻き出した。"
+          "text": "最後の客が帰った。俺の前には、まだ温かいカップがある。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "はじめくん。鏡ってさ、右から拭く？ 左から拭く？"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "手伝い、いらないんですか"
+          "text": "……右、ですかね"
         },
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "東京を裏で動かす組織なのに、片付け係が僕しかいなくてさ"
+          "text": "助かる。じゃ、僕は左から"
+        },
+        {
+          "speaker": "",
+          "text": "きれいに畳んだ布巾が、俺の右手に収まっていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……俺、手伝うって言いました？"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "そこ聞いたら、君、断るかもしれないでしょ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺も県外から来たんで、着いた日は心細かったです。綾取さんも、戻ってきたばかりなんですよね"
+          "text": "断れるようにしといてくださいよ"
+        },
+        {
+          "speaker": "",
+          "text": "鏡の真ん中で布巾がぶつかった。先に吹き出したのは俺だった。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "あはっ！ 東京を裏で動かす組織なのに、片付け係が僕しかいなくてさ"
         },
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "うん。僕も東京じゃ少し迷子。よかったら、大会が終わっても友達でいてよ"
+          "text": "……僕、東京に戻ってから、誰かと店閉めるの、今日が初めてだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺も県外から来たんで、着いた日は心細かったです"
+        },
+        {
+          "speaker": "",
+          "text": "少し間があいた。鏡越しに目が合った。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "よかったら、大会が終わっても友達でいてよ"
         },
         {
           "speaker": "hajime",
@@ -263,8 +309,8 @@
         },
         {
           "speaker": "hajime",
-          "face": "normal",
-          "text": "（ましろちゃんは「気をつけて」って言ってたけど……普通にいい人じゃないか）"
+          "face": "smile",
+          "text": "（……ましろちゃんの言ったとおりだ。俺、鏡まで拭いてる）"
         }
       ],
       "branches": {
@@ -536,6 +582,10 @@
           "text": "味の確認をお願い。俺は仕込みと、提供したあとの熱を見る"
         },
         {
+          "speaker": "",
+          "text": "ましろちゃんがうなずくより早く、客席で一度、ペンが鳴った。"
+        },
+        {
           "speaker": "mashiro",
           "face": "normal",
           "text": "うん。ぶどうを多めに、ブラックティーを残す感じでねぇ"
@@ -548,6 +598,15 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "お待たせしました。熱かったら、そこで教えてください"
+        },
+        {
+          "speaker": "",
+          "text": "俺が言い終わる前に、綾取は小さく笑った。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "うん。……『熱かったら』ね"
         },
         {
           "speaker": "",
@@ -703,8 +762,12 @@
         },
         {
           "speaker": "ayatori",
-          "face": "normal",
+          "face": "smile",
           "text": "また外した"
+        },
+        {
+          "speaker": "",
+          "text": "綾取は笑って、ノートの「レモンケーキ」にバツをつけた。"
         },
         {
           "speaker": "hajime",
@@ -719,7 +782,7 @@
         {
           "speaker": "ayatori",
           "face": "serious",
-          "text": "それを「客の思い込み」って言われると、さすがに腹が立つ"
+          "text": "福岡でさ。あのケーキは、お客さんの思い込みだって言われたんだ"
         },
         {
           "speaker": "ayatori",
@@ -727,19 +790,31 @@
           "text": "思い込ませたのは、僕だよ。客が勝手に間違えたみたいに言わないでほしい"
         },
         {
-          "speaker": "mashiro",
+          "speaker": "hajime",
           "face": "normal",
-          "text": "珍しい。陣、素直だ"
+          "text": "……何回くらい、作り直したんですか"
         },
         {
           "speaker": "",
-          "face": "",
-          "text": "綾取は答える前に、自分で小さく笑った。ましろが、その口元を見ている。"
+          "text": "綾取が顔を上げた。"
         },
         {
           "speaker": "ayatori",
+          "face": "surprise",
+          "text": "ちょっと待って。いま、そこ聞いてくれるの？"
+        },
+        {
+          "speaker": "",
+          "text": "ノートが三冊出てきた。ましろちゃんが、そっと俺のカップを避けた。"
+        },
+        {
+          "speaker": "mashiro",
           "face": "smile",
-          "text": "撤回。僕はいつも素直。……やっぱり無理があるね"
+          "text": "はじめくん。長いよぉ"
+        },
+        {
+          "speaker": "",
+          "text": "三冊目の最後まで話を聞くと、今度は俺の番だ。"
         },
         {
           "speaker": "",
@@ -748,8 +823,8 @@
         },
         {
           "speaker": "ayatori",
-          "face": "normal",
-          "text": "おいしい。最初は軽いのに、甘さが最後まで残る"
+          "face": "smile",
+          "text": "最初は軽いのに、甘さが最後まで残る。おいしい"
         },
         {
           "speaker": "hajime",
@@ -759,7 +834,7 @@
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "僕に決めさせる？ それ、楽だけど損じゃない？"
+          "text": "最後の甘さは、少し長い。二度目の調整で炭を一つ外すと締まるよ"
         },
         {
           "speaker": "mashiro",
@@ -767,14 +842,32 @@
           "text": "僕は、後半も吸っていたいなぁ"
         },
         {
-          "speaker": "ayatori",
-          "face": "normal",
-          "text": "ほら、答えも分かれた。……でも、正直に言うとね"
+          "speaker": "",
+          "text": "俺が「外す」と書いてノートを閉じかけると、綾取が机を指で二度叩いた。"
         },
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "最後の甘さは、少し長い。二度目の調整で炭を一つ外すと締まるよ"
+          "text": "もう一つ。隣に、うんと濃いチョコが来たとするでしょ"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "その時も、君の最初の一口、ちゃんとチョコだって分かるかな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……熱、足したくなりますね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "うん。で、最後の甘さは？"
+        },
+        {
+          "speaker": "",
+          "text": "「外す」の横に「足す」と書いた。どっちにも丸がつかない。"
         },
         {
           "speaker": "ayatori",
@@ -788,33 +881,12 @@
         },
         {
           "speaker": "ayatori",
-          "face": "normal",
-          "text": "そう来るか。僕も全国に出るんだけどな"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "normal",
-          "text": "おいしい相手に勝つ方が楽しい。……負けたら悔しいけど"
+          "face": "smile",
+          "text": "……うん。飲み物、替えるね。すっかり冷めちゃった"
         },
         {
           "speaker": "",
-          "face": "",
-          "text": "綾取はノートを伏せ、二人の冷めた飲み物を取り替えた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "そこまでしてくれるんですね"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "normal",
-          "text": "計算だよ。喉が渇いた相手に勝っても自慢できないじゃん"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "normal",
-          "text": "……半分はね。おいしく帰ってほしいのも、本当"
+          "text": "綾取は二人のカップを下げて、温かいお茶を淹れ直してくれた。"
         },
         {
           "type": "remember",
@@ -1319,19 +1391,52 @@
           "text": "君が詰めたら、別の順番を覚えるかもしれない。それを、いつか吸わせて"
         },
         {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "アールグレイも一箱、つけとくね"
+        },
+        {
           "speaker": "",
-          "face": "",
           "text": "俺は、布ごと両手でハガルを受け取った。"
         },
         {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "ねえ、君にとって僕って、友達？ それとも親友？"
+        },
+        {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "預かります。綾取さんの予想、また外しますから"
+          "face": "normal",
+          "text": "……綾取さん"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "nervous",
+          "text": "待って。いまの、なし"
+        },
+        {
+          "speaker": "",
+          "text": "綾取がノートをぱたんと閉じた。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "serious",
+          "text": "僕の欲しい返事しか置いてなかった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……今度の休み、どっか行きません？"
         },
         {
           "speaker": "ayatori",
           "face": "surprise",
-          "text": "……あ、今の、読めなかった"
+          "text": "え？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "店が休みの日。俺、綾取さんと、仕事抜きで遊びたいです"
         },
         {
           "type": "show_cg",
@@ -1341,21 +1446,34 @@
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "やっぱり君、客じゃなくて友達の欄だね。組織じゃなくて"
+          "text": "……うん。行く"
+        },
+        {
+          "speaker": "",
+          "text": "綾取がまたノートを開いた。新しい行に、俺の名前。隣に小さく「友達」と書いてある。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "書記にも入りませんよ"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "smile",
-          "text": "知ってる。葉も一箱つけとく。……おいしく帰ってほしいのは、本当だから"
+          "text": "あ、そこ。俺にも書かせてください"
         },
         {
           "speaker": "",
-          "text": "綾取はノートの新しい行に、俺の名前を書いた。その横に「客」とは書かなかった。"
+          "text": "ペンを借りて、俺はその二文字を丸で囲んだ。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "……ひとつ？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "欲張りですね"
+        },
+        {
+          "speaker": "",
+          "text": "もう一周した。"
         },
         {
           "type": "hide_cg",
@@ -1766,7 +1884,11 @@
         },
         {
           "speaker": "",
-          "text": "綾取は手帳を開いた。葉の名前の下へ、俺が炭に触れた時のことを書いている。"
+          "text": "綾取のノートがちらっと見えた。葉の名前、炭の位置、熱の変わり方。"
+        },
+        {
+          "speaker": "",
+          "text": "その下には「熱かったら、そこで教えてください」。俺の言葉まで、かぎ括弧つきだ。"
         },
         {
           "speaker": "hajime",
@@ -1775,8 +1897,8 @@
         },
         {
           "speaker": "ayatori",
-          "face": "normal",
-          "text": "僕が吸った時のことだけ。君が何を考えたかは、聞かないと分からないよ"
+          "face": "smug",
+          "text": "……ほら。君も、そこ読むんだ"
         },
         {
           "speaker": "hajime",
@@ -1805,17 +1927,22 @@
         },
         {
           "speaker": "",
-          "text": "綾取は笑って代金を払い、空のグラスを自分で下げた。店の売上は、いつもの伝票へ付ける。"
+          "text": "綾取は代金を払い、空のグラスを自分で下げて帰った。売上はいつもの伝票へ付けた。"
         },
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "陣、楽しそうだったね。勝負する時も、ああいう顔をするよ"
+          "text": "……ね。陣、返事を聞く前に、もう笑ってたでしょ"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "勝負する時も、ああいう顔をするよ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……俺も、楽しみだよ。少し怖いけど"
+          "text": "……うん。俺が、何を言うか知ってたみたいに"
         },
         {
           "speaker": "",
@@ -2004,7 +2131,7 @@
     },
     {
       "dialogue_id": "ch3_ayatori_cleanup",
-      "comment": "好感度♥3の段階会話。煙幕の閉店後。ヒロインではない（story_routes の heroine_ids 外。bonds.js も『恋愛対象外・友情の着地だけ』）。♥3の恋愛／友情の質問は置かず、神崎・クラウド・なる・スティーブと同じく通常の段階会話1本。初来店で断った片付けを、ここでは一つだけ受け取る。幼い頃の話と締めくくりのハガルは先取りしない。時間帯は閉店後のみ。",
+      "comment": "好感度♥3の段階会話。煙幕の閉店後。ヒロインではない（story_routes の heroine_ids 外。bonds.js も『恋愛対象外・友情の着地だけ』）。♥3の恋愛／友情の質問は置かず、神崎・クラウド・なる・スティーブと同じく通常の段階会話1本。初来店で鏡を拭いた時と違い、今回ははじめから片付けを申し出る。幼い頃の話と締めくくりのハガルは先取りしない。時間帯は閉店後のみ。",
       "lines": [
         {
           "speaker": "",
@@ -2022,8 +2149,8 @@
         },
         {
           "speaker": "ayatori",
-          "text": "初めて来た日も、そう言ってくれたね。あの日は、冗談でごまかしちゃった",
-          "face": "smile"
+          "face": "smile",
+          "text": "今日は、僕がどっちから拭くか聞く前に言ってくれたね"
         },
         {
           "speaker": "ayatori",
@@ -2032,7 +2159,7 @@
         },
         {
           "speaker": "",
-          "text": "俺がグラスを拭く。綾取は、借り物の棚を元の位置へ戻していた。"
+          "text": "綾取がお茶を淹れてくれた。俺がグラスを拭く間に、借り物の棚を元の位置へ戻していく。"
         },
         {
           "speaker": "ayatori",
@@ -2061,27 +2188,55 @@
         },
         {
           "speaker": "",
-          "text": "最後のホースを掛ける手が、一度止まった。"
+          "text": "最後のグラスを棚に戻して、布巾を絞る。"
         },
         {
           "speaker": "ayatori",
-          "text": "……今、ちょっと読もうとした。君が次に何を言うか",
-          "face": "serious"
-        },
-        {
-          "speaker": "ayatori",
-          "text": "やめた。店では、当てにいかないって決めてる。君の答えは、君が持って帰っていい",
-          "face": "normal"
+          "face": "smile",
+          "text": "ねえ、僕の嫌いなとこ、一個言ってみて"
         },
         {
           "speaker": "hajime",
-          "text": "俺、当てられるの、嫌いじゃないですよ。外したときの綾取さんの顔も、好きですし",
-          "face": "normal"
+          "face": "normal",
+          "text": "人の話を最後ま──"
         },
         {
           "speaker": "ayatori",
-          "text": "……それ、読めなかった",
-          "face": "surprise"
+          "face": "smug",
+          "text": "やっぱり！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そこです"
+        },
+        {
+          "speaker": "",
+          "text": "綾取は声を上げて笑った。俺が口を開くと、もう少し身を乗り出してくる。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "じゃあ、好きなとこは？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……長話してると、黙ってお茶を替えてくれるとこです"
+        },
+        {
+          "speaker": "",
+          "text": "俺のカップを替えようとした手が止まった。"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "surprise",
+          "text": "……先に言われると、やりづらいね、これ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "でしょう？"
         },
         {
           "speaker": "ayatori",
@@ -3702,8 +3857,13 @@
         },
         {
           "speaker": "ayatori",
+          "face": "nervous",
+          "text": "緊張するよ。すっごく"
+        },
+        {
+          "speaker": "ayatori",
           "face": "smug",
-          "text": "あれは緊張じゃなくて、作戦の顔"
+          "text": "……それで、みんな僕の手を見てくれる。僕がどこ見てるか、気づかないくらいにね"
         },
         {
           "speaker": "",

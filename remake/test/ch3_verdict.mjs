@@ -15,13 +15,40 @@ const care = (coals, extra = {}) => ({ coals, ...extra });
 assert.equal(adjustmentLines(adj, null), adj);
 assert.equal(resultLines(res, { careHistory: [] }), res);
 
-// S7: 綾取が前夜の告白を突き、はじめは審査席の前で「分からない」まま客に聞く。どちらの調整でも残る
+// 閉店後の初対面ごっこの間だけ名前を隠す。公園の記憶とダブルアップルの意味は三人が自分の名で話す。
+{
+  const eve = find("ch3_tournament_eve");
+  const roleplay = eve.filter(line => line.hide_name);
+  assert.deepEqual([...new Set(roleplay.map(line => line.speaker))].sort(), ["ayatori", "hajime", "mashiro"]);
+  const at = fragment => eve.findIndex(line => line.text?.includes(fragment));
+  const tea = at("僕のレモンケーキは"), grape = at("本当はグレープ"), tears = at("煙が、目にしみて");
+  assert.ok(grape > 0 && grape < tea && tea < tears && tears < at("今度こそ、仲良く"));
+  assert.ok(eve.slice(grape, tears + 1).every(line => !line.hide_name));
+  assert.equal(eve[at("いらっしゃいませぇ")].hide_name, true);
+  assert.equal(eve[at("今度こそ、仲良く")].hide_name, true);
+  assert.ok(eve.slice(at("今度こそ、仲良く") + 1).every(line => !line.hide_name));
+}
+
+// ノートの予言をはじめだけに見せる。客には先入観を与えず、本人の言葉で聞く。
 for (const coals of [0, 2]) {
   const lines = adjustmentLines(adj, { careHistory: [care(coals)] });
-  const at = id => lines.findIndex(line => line.text === id);
-  assert.ok(at("昨日、分からないって言ってたよね。その一口、どう？") >= 0);
-  assert.ok(at("……今日も、薄く感じます。だから、聞きます") > at("昨日、分からないって言ってたよね。その一口、どう？"));
-  assert.ok(at("熱いか、軽いか。それだけ、教えてください") > at("……今日も、薄く感じます。だから、聞きます"));
+  const at = text => lines.findIndex(line => line.text === text);
+  const prediction = at("逢縁はじめ「薄くないですか？」");
+  const admission = at("……今日も、薄く感じます。だから、聞きます");
+  const ask = at("今の一口、どうでした？");
+  assert.ok(prediction > 0 && prediction < admission && admission < ask);
+  assert.equal(lines[prediction].speaker, "");
+  const hush = at("しーっ"), reveal = at("続き、僕が書いた");
+  const laugh = lines.findIndex(line => line.speaker === "ayatori" && line.face === "wild");
+  assert.ok(hush > 0 && hush < reveal && reveal < prediction && prediction < laugh && laugh < admission);
+  assert.equal(lines[hush].face, "serious");
+  assert.equal(lines[hush].duck, true);
+  assert.equal(lines[laugh].text, "……あはっ");
+  assert.equal(lines[at("なのに、君の台詞まで僕が作っちゃった！")].face, "wild");
+  assert.equal(lines[admission + 1].face, "surprise");
+  assert.equal(lines[ask - 1].cg_id, "cg_ch3_national_ask_customer");
+  assert.equal(lines[ask + 1].speaker, "customer");
+  assert.doesNotMatch(text(lines), /昨日、分からないって|熱いか、軽いか/);
 }
 // 客の返事がどの調整結果でも、CGは返事の直後に消える。
 for (const craft of [null, ...[care(0), care(2), care(0, { over: true }), care(1, { under: true })]
@@ -36,17 +63,21 @@ for (const craft of [null, ...[care(0), care(2), care(0, { over: true }), care(1
 // 教訓の心の声は置かない（全体講評C3）
 assert.doesNotMatch(text(adj), /待つって、手を抜くことじゃなかった/);
 
-// 炭を替えなかった: 「待つ」の描写が残り、「動いた！」は出ない
+// 炭を替えなかった場合は手を伸ばしかけただけ。予言を見せる前に笑わない。
 let t = text(adjustmentLines(adj, { careHistory: [care(0)] }));
-assert.match(t, /僕の方が待たされた/);
+assert.match(t, /黙ってればよかった/);
+assert.match(t, /今の待ち時間/);
+assert.match(t, /……うん。手が出かけた/);
 assert.match(t, /軽いけど、嫌な軽さじゃない/);
-assert.doesNotMatch(t, /動いた！/);
+assert.doesNotMatch(t, /動いた/);
 
 // 炭を替えた: 待った前提の台詞が消え、替えた判断への反応になる
 t = text(adjustmentLines(adj, { careHistory: [care(2)] }));
 assert.doesNotMatch(t, /待つって|待たされた|待ち時間/);
 assert.match(t, /炭を替え|炭替え/);
-assert.match(t, /動いた！/);
+assert.match(t, /……うん。動いた/);
+assert.doesNotMatch(t, /手が出かけた/);
+assert.match(t, /僕に釣られたわけじゃない/);
 assert.match(t, /最初より遠くなったかも/);
 assert.doesNotMatch(t, /嫌な軽さじゃない/);
 
@@ -62,9 +93,30 @@ for (const history of [[care(1), care(0)], [care(0), care(3)]]) {
   t = text(resultLines(res, { careHistory: history }));
   assert.doesNotMatch(t, /炭は動かなかった|客の一口を待てました/);
   assert.match(t, /炭を替えた/);
+  assert.match(t, /俺が選べた/);
+  assert.match(t, /「黙ってれば」のとこから/);
 }
 t = text(resultLines(res, { careHistory: [care(0), care(0)] }));
 assert.match(t, /君の炭は動かなかった/);
+
+// 助言と誘導を本人が明かしても、ノートを見せた理由は言い切らない。
+assert.match(t, /「外す」って書くのを待って/);
+assert.match(t, /「黙ってれば」のとこから/);
+assert.match(text(find("ch3_enmaku_cleanup")), /鏡、右と[\s\S]*鏡のやつ[\s\S]*月曜の夜/);
+
+// 決着後は予言が一字一句合っていたと聞いた時だけ、勝負の顔がもう一度出る。
+const again = res.filter(line => line.speaker === "ayatori" && line.face === "wild");
+assert.deepEqual(again.map(line => line.text), ["一字一句？"]);
+assert.match(t, /悔しい[\s\S]*一字一句、あのとおりに[\s\S]*一字一句？[\s\S]*「黙ってれば」のとこから/);
+
+// 台詞が改稿されても行IDで差し替え、前日方針ははじめの振り返りのすぐ後に挿入する。
+{
+  const revised = res.map(line => line.id ? { ...line, text: "改稿" } : line);
+  const lines = resultLines(revised, { careHistory: [care(1)] }, "light");
+  const at = lines.findIndex(line => line.text?.includes("俺が選べた"));
+  assert(at >= 0);
+  assert.match(lines[at + 1].text, /ゆっくり吸える軽さ/);
+}
 
 // 前日方針は決着の振り返りに返る（数値には影響しない）
 for (const key of ["aroma", "light", "sweet"]) {

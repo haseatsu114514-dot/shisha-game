@@ -178,7 +178,7 @@ async function openingPart() {
     // Decorative images keep loading alongside narration; decoding them must not
     // hold the first dialogue window (the cold-open lines need no portraits/bg).
     const co = DB.dialogues.ch1_cold_open;
-    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の場面は無音なので、下で必ず止める。
+    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の残響に重ならないよう、下で必ず止める。
     await play(co ? { ...co, metadata: { ...(co.metadata || {}), effect: "" } } : "ch1_cold_open"); // 下の煙もやは場面側で描く
     stopBgm(0.4); // 詩でミュートする前に、600msの暗転の中で曲を消し切る。
     scene.stop();
@@ -197,6 +197,8 @@ async function openingPart() {
   }
   playBgm("tonari");
   await playTsumugiStory(1); // 初日に取材と連絡先交換。配達・他店のイベントより先に関係を作る。
+  // スミさんの講座は、店を描くことになったつむぎの「どういう仕組みなんですか」から（2026-12-14 オーナー）。取材の直後、帰る前に流す。
+  if (!progress.departureDone && await sumiLecture(progress, owner) === false) return false;
   if (!progress.departureDone) {
     await play("ch1_tsumugi_departure", { bg: TONARI });
     progress.departureDone = true;
@@ -235,21 +237,26 @@ async function openingPart() {
     progress.nicknameDone = true;
     save();
   }
-  // スミさんの講座（#4878）: 仕事帰りに戻った鉄仮面さんの「水の役目」の質問から、シーシャの仕組みを図つきで話す。
-  // 好感度の段階会話（ch1_sumi_basics）と同じ台本を、強制の場面なので能力の報酬の文だけ除いて流す。
-  // 読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない（core/affinity-stages.js の visitStoryScene）。
-  if (progress.nameLater && !progress.lectureDone) {
-    const lecture = DB.dialogues.ch1_sumi_basics;
-    if (lecture?.lines && storyCount("sumi") < 2) {
-      const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
-      if (result?.cancelled || state !== owner) return false;
-    }
-    progress.lectureDone = true;
-    save();
-  }
+  // つむぎが帰った後まで進んでいた保存（講座が鉄仮面さんの後にあった頃の冒頭）は、ここで講座を読む。
+  if (await sumiLecture(progress, owner) === false) return false;
   state.phase = "daily";
   state.statsAtChapterStart = { ...state.stats };
   save();
+}
+
+// スミさんの講座（#4878）: シーシャの仕組みを図つきで話す。好感度の段階会話（ch1_sumi_basics）と同じ台本を、
+// 強制の場面なので能力の報酬の文だけ除いて流す。読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない
+// （core/affinity-stages.js の visitStoryScene）。新しい冒頭を読んだ保存（nameLater）だけに流す。
+async function sumiLecture(progress, owner) {
+  if (!progress.nameLater || progress.lectureDone) return true;
+  const lecture = DB.dialogues.ch1_sumi_basics;
+  if (lecture?.lines && storyCount("sumi") < 2) {
+    const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
+    if (result?.cancelled || state !== owner) return false;
+  }
+  progress.lectureDone = true;
+  save();
+  return true;
 }
 
 export async function resumeGame() {
