@@ -103,11 +103,15 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
 
   function light(falling, burst, delay) {
     flare.classList.toggle("fall", falling);
+    // 反射だけを動かす。SSは交点で光り、SSSは「Triple S」の末尾に光が降りる。
+    const grade = wall.dataset.grade;
+    const sweep = falling ? -28 : ({ D: 36, C: 21, B: 39, A: 26, S: 12, SS: 0, SSS: -30 }[grade] ?? 36);
+    const accent = !falling && (grade === "SS" || grade === "SSS");
     run(flare, [
-      { opacity: 0, transform: "translateY(" + (falling ? "-28%" : "36%") + ")" },
-      { opacity: falling || burst ? 1 : .43, offset: .24 },
-      { opacity: 0, transform: "translateY(" + (falling ? "36%" : "-28%") + ")" },
-    ], { delay, duration: falling ? 570 : burst ? 930 : 670 });
+      { opacity: 0, transform: "translateY(" + sweep + "%)" },
+      { opacity: falling || burst ? 1 : .43, transform: "none", offset: accent ? .46 : .24 },
+      { opacity: 0, transform: "translateY(" + (-sweep) + "%)" },
+    ], { delay: delay + (accent && grade === "SSS" ? 154 : 0), duration: falling ? 570 : burst ? 930 : 670 });
     run(wall, [
       { opacity: .44 },
       { opacity: 1, offset: .28, filter: "brightness(" + (burst ? 1.5 : 1.18) + ")" },

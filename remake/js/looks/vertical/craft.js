@@ -169,7 +169,7 @@ export const benchDemoOpen = () => !!document.querySelector("#screen > .bench:no
 
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
-  const lighting = createRankLighting();
+  const { wall: lighting, setGrade: setLighting } = createRankLighting();
   const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
@@ -380,7 +380,7 @@ export function createCraftScene(frame) {
     rankSig = sig;
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
-    lighting.dataset.grade = grade;
+    setLighting(grade);
 
     if (grade !== rankGrade || visible !== wasVisible) {
       const moving = grade && visible && wasVisible && rankMotionAllowed();

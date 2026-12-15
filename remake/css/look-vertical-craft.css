@@ -51,55 +51,95 @@
 .vtc-bg { position: absolute; inset: 0; z-index: -2; filter: brightness(0.5) blur(calc(0.25 * var(--u))); transform: scale(1.06); }
 .vtc-veil { position: absolute; left: 0; right: 0; top: 32%; bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081280 32%, #0b0812b8 58%, #0b0812d9 100%); pointer-events: none; }
 
-/* 店や会場の明かりを残し、煙の陰影だけを器の奥に重ねる。 */
+/* 会場と器の間。Dは店内だけ、Cから段ごとに光の形も変える。 */
 .vtc-rank-light {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  --lit: #b4cbde; --rim: var(--lit); --wash: transparent; --glow: transparent;
-  --plume: .22; --echo: 0; --sparks: 0;
-  background: radial-gradient(ellipse 62% 89% at -12% 72%, var(--wash), transparent),
-              radial-gradient(ellipse 72% 70% at 101% 14%, var(--glow), transparent);
+  --lit: #b4cbde; --rim: var(--lit); --mist: 0;
+  background: radial-gradient(ellipse at 50% 35%, transparent 24%, #0b0b1a85);
 }
-.vtc-rank-light[data-grade="C"] { --lit: #a7e0ff; --plume: .52; --wash: #5074915e; }
-.vtc-rank-light[data-grade="B"] { --lit: #579cff; --plume: .94; --wash: #175bc9ae; --glow: #2f539441; }
-.vtc-rank-light[data-grade="A"] { --lit: #bd87ff; --rim: #e29fff; --plume: 1; --echo: .86; --wash: #5414a6da; --glow: #a045d584; }
-.vtc-rank-light[data-grade="S"] { --lit: #ffb84f; --rim: #ff844e; --plume: .96; --echo: .6; --wash: #b93908d9; --glow: #ed700957; --sparks: .54; }
-.vtc-rank-light[data-grade="SS"] { --lit: #ac72fe; --rim: #ffb34d; --plume: 1; --echo: 1; --wash: #5416a2ee; --glow: #bf4a188c; --sparks: .8; }
-.vtc-rank-light[data-grade="SSS"] { --lit: #65c9ff; --rim: #ff7eac; --plume: 1; --echo: 1; --wash: #3214a9cc; --glow: #c43b7277; --sparks: 1; }
+.vtc-rank-light[data-grade="C"] {
+  --lit: #b2e9ff; --mist: .45;
+  background: linear-gradient(120deg, #45678a66, transparent 55%, #0d1834a8);
+}
+.vtc-rank-light[data-grade="B"] {
+  --lit: #62caff; --mist: .78;
+  background: radial-gradient(ellipse 58% 68% at 0 45%, #005ee8ce, transparent), #07103680;
+}
+.vtc-rank-light[data-grade="A"] {
+  --lit: #c486ff; --mist: .97;
+  background: radial-gradient(ellipse at 50% 33%, #280a4250 20%, #481278bd 61%, #16043aeb);
+}
+.vtc-rank-light[data-grade="S"] {
+  --lit: #ffcb55; --rim: #ff911b; --mist: .61;
+  background: radial-gradient(ellipse at 50% 39%, #bc702760 12%, #ee96208c 29%, #8b3b133b 52%, #2b1025c2 83%);
+}
+.vtc-rank-light[data-grade="SS"] {
+  --lit: #ffbb46; --rim: #b479ff; --mist: .92;
+  background: radial-gradient(ellipse 37% 54% at 4% 50%, #e4590b8c, transparent),
+    radial-gradient(ellipse 41% 54% at 98% 47%, #901aff99, transparent), #140728bb;
+}
+.vtc-rank-light[data-grade="SSS"] {
+  --lit: #acefff; --rim: #ffeaa9; --mist: .86;
+  background: radial-gradient(ellipse at 50% 51%, #ffe1924a 26%, #8a62dc70 48%, #081447cb 76%),
+    linear-gradient(105deg, #0362a4bb, #53139683 46%, #c030697d);
+}
 .vtc:has(> .vtc-thermo:not([hidden])) .vtc-rank-light {
   mask-image: linear-gradient(to right, #000 calc(100% - 13 * var(--u)), #0003 calc(100% - 8 * var(--u)));
 }
-.vtc-smoke-left, .vtc-smoke-right {
-  position: absolute; width: 185%; height: 62%; left: 12%; top: 60%;
-  transform: translate(-50%, -50%) rotate(-72deg); opacity: var(--plume);
-  mask: url("../img/ui/neo/band-smoke.webp") center / 100% 100% no-repeat;
-  background: linear-gradient(0deg, transparent, var(--lit) 24%, #fff 40%, var(--lit) 58%, transparent 85%);
+.vtc-rank-pattern { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vtc-rank-light[data-grade="C"] .vtc-rank-pattern { filter: blur(calc(.58 * var(--u))); }
+.vtc-rank-light[data-grade="S"] .vtc-rank-pattern { filter: blur(calc(.21 * var(--u))); }
+.vtc-rank-haze {
+  position: absolute; inset: -20% -42%; opacity: var(--mist);
+  mask: url("../img/ui/neo/band-smoke.webp") center / 100% 86% no-repeat;
+  background: linear-gradient(100deg, var(--lit), #ffffff66 48%, var(--rim));
 }
-.vtc-smoke-right {
-  left: 93%; top: 39%; height: 73%; opacity: var(--echo);
-  transform: translate(-50%, -50%) rotate(76deg) scaleX(-1);
-  background: linear-gradient(0deg, transparent 7%, var(--rim) 39%, #fff 55%, var(--rim) 72%, transparent);
+.vtc-rank-light[data-grade="D"] > :not(.vtc-rank-flare) { display: none; }
+.vtc-rank-light[data-grade="B"] .vtc-rank-haze { left: -100%; right: 36%; rotate: -64deg; }
+.vtc-rank-light[data-grade="A"] .vtc-rank-haze { rotate: 17deg; }
+.vtc-rank-light[data-grade="S"] .vtc-rank-haze { rotate: -13deg; }
+.vtc-rank-light[data-grade="SSS"] .vtc-rank-haze {
+  background: linear-gradient(100deg, #ecd582 12%, #54ecff 31%, #fabdff 56%, #ffb652 73%);
 }
-.vtc-rank-light[data-grade="SSS"] .vtc-smoke-left { background: linear-gradient(110deg, #ffba46 24%, #ffa6e9 41%, #ad85ff 46%, #7bdcff 53%, #fff6c6 62%); }
-.vtc-rank-light[data-grade="SSS"] .vtc-smoke-right { background: linear-gradient(110deg, #ffbd58 30%, #fff8dd 44%, #ff67b2 55%, #9269ff 68%); }
-.vtc-rank-embers { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--sparks); }
-.vtc-rank-light:not([data-grade^="S"]) .vtc-rank-embers { display: none; }
-.vtc-rank-light:is([data-grade="D"],[data-grade="C"],[data-grade="B"]) .vtc-smoke-right { display: none; }
 .vtc-rank-flare {
   position: absolute; inset: -14% 0; opacity: 0;
   background: radial-gradient(ellipse 38% 62% at -4% 55%, var(--lit), transparent),
               radial-gradient(ellipse 47% 56% at 106% 37%, var(--rim), transparent);
 }
+.vtc-rank-light[data-grade="C"] .vtc-rank-flare:not(.fall) {
+  background: linear-gradient(60deg, transparent 33%, #c5edffa8 48%, transparent 67%);
+}
+.vtc-rank-light[data-grade="B"] .vtc-rank-flare:not(.fall) {
+  background: radial-gradient(ellipse 53% 53% at 0 58%, #8ce8ffdb, transparent);
+}
+.vtc-rank-light[data-grade="S"] .vtc-rank-flare:not(.fall) {
+  background: radial-gradient(ellipse at 50% 44%, transparent 14%, #ffdc6ea6 33%, transparent 58%);
+}
+.vtc-rank-light[data-grade="SS"] .vtc-rank-flare:not(.fall) {
+  background: radial-gradient(ellipse 45% 8% at 50% 34%, #fff6bb, #f8a03166 35%, transparent);
+}
+.vtc-rank-light[data-grade="SSS"] .vtc-rank-flare:not(.fall) {
+  background: linear-gradient(90deg, #6feeff, #f3a0ff 44%, #ffe380);
+  mask-image: linear-gradient(transparent 7%, #0009 32%, transparent 54%);
+}
 .vtc-rank-flare.fall { --lit: #ce243b; --rim: #ff532c; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-smoke-left { animation: vtc-curl 5.6s ease-in-out infinite alternate; }
-  body:not(.reduce-shake) .vtc-smoke-right { animation: vtc-curl 7.8s ease-in-out infinite alternate-reverse; }
-  body:not(.reduce-shake) .vtc-rank-embers { animation: vtc-embers 4.8s linear infinite; }
+  body:not(.reduce-shake) .vtc-rank-haze { animation: vtc-curl 6.4s ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .vtc-rank-pattern { animation: var(--drift, none) ease-in-out infinite alternate; }
+  .vtc-rank-light[data-grade="C"] { --drift: vtc-window 9s; }
+  .vtc-rank-light[data-grade="B"] { --drift: vtc-tide 4s; }
+  .vtc-rank-light[data-grade="A"] { --drift: vtc-unfurl 5s; }
+  .vtc-rank-light[data-grade="S"] { --drift: vtc-rays 8s; }
+  .vtc-rank-light[data-grade="SS"] { --drift: vtc-cross 3.6s; }
+  .vtc-rank-light[data-grade="SSS"] { --drift: vtc-halo 4.4s; }
 }
-@keyframes vtc-curl { from { translate: -3% 15%; rotate: -3deg; } to { translate: 2% -12%; rotate: 5deg; } }
-@keyframes vtc-embers {
-  0% { translate: 0 24%; opacity: 0; } 22%, 60% { opacity: var(--sparks); }
-  100% { translate: 2% -16%; opacity: 0; }
-}
+@keyframes vtc-curl { from { translate: -3% 16%; } to { translate: 2% -13%; } }
+@keyframes vtc-window { from { opacity: .52; } to { opacity: 1; } }
+@keyframes vtc-tide { from { transform: scale(1.1) translateY(4%); } to { transform: scale(1.1) translateY(-4%); } }
+@keyframes vtc-unfurl { from { transform: scaleY(1.1); } to { transform: scaleX(1.09); } }
+@keyframes vtc-rays { from { transform: scale(1.2) rotate(-7deg); } to { transform: scale(1.2) rotate(7deg); } }
+@keyframes vtc-cross { from { transform: scale(1.11) rotate(-4deg); } to { transform: scale(1.11) rotate(4deg); } }
+@keyframes vtc-halo { from { transform: scale(1.06); opacity: .86; } to { transform: scale(1.01); opacity: 1; } }
 
 /* 工程。手元の作業を主役に、前後の絵記号と下辺の目盛りで一台の中の位置を残す。 */
 .vtc-steps {
@@ -210,14 +250,14 @@
   background-size: 200% 100%; background-repeat: no-repeat;
 }
 @media (prefers-reduced-motion: reduce) {
-  .vtc-rank, .vtc-rank *, .vtc-rank-light { transition-property: none; }
+  .vtc-rank, .vtc-rank *, .vtc-rank-light, .vtc-rank-light * { transition-property: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vtc-rank-picture { transition: --vtc-level .16s cubic-bezier(.24,.58,.44,1); }
   body:not(.reduce-shake) .vtc-rank-fill-mark { transition: clip-path .16s ease-out; }
   body:not(.reduce-shake) .vtc-rank-entry.sweeping {
     mask-image: linear-gradient(115deg, transparent 36%, #000 62%); mask-size: 350% 100%;
-    animation: vtc-rank-opal .72s .52s ease-in-out backwards;
+    animation: vtc-rank-opal .70s .36s ease-in-out backwards;
   }
 }
 @keyframes vtc-rank-opal {

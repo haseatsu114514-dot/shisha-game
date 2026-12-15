@@ -313,6 +313,7 @@ await suite('craft-rank-wire', async check => {
     });
     await page.locator('.vtc-steps li.now').waitFor();
     await page.evaluate(() => document.querySelector('.vtc-intro-skip')?.click());
+    const silhouettes = new Set();
     for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
       await page.evaluate(value => {
         const source = document.querySelector('.craft-rank');
@@ -325,7 +326,22 @@ await suite('craft-rank-wire', async check => {
       const box = page.locator('.vtc-rank-box[data-grade="' + grade + '"]');
       await box.locator('.vtc-rank-picture').waitFor();
       assert.equal(await box.getAttribute('data-fill'), grade === 'SSS' ? '1' : '0.5');
-      assert.equal(await page.locator('.vtc-rank-light').getAttribute('data-grade'), grade);
+      const lighting = page.locator('.vtc-rank-light');
+      assert.equal(await lighting.getAttribute('data-grade'), grade);
+      const moving = await lighting.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
+        [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
+      assert.deepEqual(moving, [], grade + ' reduced motion: ' + JSON.stringify(moving));
+      // 動きを抑えても段ごとに違う形が残る。色を無視し、縮小した光の透過度で比較。
+      const silhouette = await lighting.locator('canvas').evaluate(pattern => {
+        const sample = document.createElement('canvas');
+        sample.width = 16;
+        sample.height = 20;
+        const ctx = sample.getContext('2d');
+        ctx.drawImage(pattern, 0, 0, 16, 20);
+        return ctx.getImageData(0, 0, 16, 20).data.filter((_, i) => i % 4 === 3).join(',');
+      });
+      assert(!silhouettes.has(silhouette), grade + ' has distinct background lighting');
+      silhouettes.add(silhouette);
       assert.equal(await page.locator('.vtc-rank-previous').count(), 0);
       const active = await box.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
         [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
