@@ -34,7 +34,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
   ch4_dubai_cafe: {
     name: "カフェ・ランタン", file: "ch4-dubai-center-cafe", ext: "webp", sheet: [768, 512], frame: [157, 22, 452, 468],
-    pinArt: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe-map", ext: "webp", sheet: [512, 311] },
+    pinArt: { name: "カフェ・ランタン", file: "ch4-dubai-center-cafe-map", ext: "webp", sheet: [512, 271] },
   },
   ch4_dubai_alley: { name: "路地裏のカフェ", file: "ch4-dubai-alley-cafe", ext: "webp", sheet: [768, 512], frame: [78, 17, 595, 482] },
   ch4_dubai_oasis: { name: "カフェ・オアシス", file: "ch4-dubai-cafe-oasis", ext: "webp", sheet: [640, 417], frame: [0, 0, 640, 417] },

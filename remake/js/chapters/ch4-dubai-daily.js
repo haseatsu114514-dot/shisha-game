@@ -205,7 +205,7 @@ const spotNow = entry => {
     const visitHint = innDayCallHint()?.short;
     return visitHint ? { ...current, visitHint } : current;
   }
-  // 初回の一台の後に「仕事する」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
+  // 初回の一台の後に「仕事」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
     const { slots } = FLOOR_VENUES.dubai.entry;
     const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);

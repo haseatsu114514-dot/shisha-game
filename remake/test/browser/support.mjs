@@ -180,28 +180,29 @@ export async function checkMapActionLayout(page, spot, actionId) {
       const name = heading.querySelector("b");
       const nameRange = document.createRange();
       nameRange.selectNodeContents(name);
-      const face = heading.querySelector(".vt-work-face, .vt-battle-ink");
-      const icon = face.querySelector(".vt-work-shisha, .vt-battle-vs");
-      const arrow = face.querySelector(".vt-work-arrow, .vt-battle-arrow");
-      const battleAction = face.querySelector(".vt-battle-action");
-      const label = face.querySelector(".vt-work-label, .vt-battle-label");
+      const face = heading.querySelector(".vt-map-cta > .vt-map-cta-face");
+      const mark = face.querySelector(".vt-map-cta-mark");
+      const action = face.querySelector(".vt-map-cta-action");
+      const arrow = action.querySelector(".vt-map-cta-arrow");
+      const label = action.querySelector(".vt-map-cta-label");
       const text = document.createRange();
       text.selectNodeContents(label);
       return {
-        heading: box(heading), artwork: box(face), icon: box(icon), arrow: box(arrow),
-        battleAction: battleAction && box(battleAction),
+        heading: box(heading), artwork: box(face), mark: box(mark), arrow: box(arrow), action: box(action),
+        words: [mark.textContent, label.textContent],
         label: text.getBoundingClientRect().toJSON(),
         name: box(name), nameLines: [...nameRange.getClientRects()].map(r => r.toJSON()),
         type: box(heading.querySelector(".vt-dest-type")),
         card: box(document.querySelector('[data-test="vt-dest"]')),
         buttons: [...heading.querySelectorAll("button")].filter(node => node.getClientRects().length)
-          .map(node => ({ id: node.dataset.test, ...box(node) })),
+          .map(node => ({ id: node.dataset.test, name: node.getAttribute("aria-label"), ...box(node) })),
       };
     });
     const { name, nameLines, type, card, buttons } = layout;
     const context = `${spot} at ${viewport.width}px`;
     assert.deepEqual(buttons.map(button => button.id), [actionId], context);
     const [button] = buttons;
+    if (actionId === "vt-work") assert.match(button.name, /^仕事・/, context);
     assert.equal(nameLines.length, 1, `${context}: the full shop name fits on one line`);
     assert(nameLines[0].left >= 0 && nameLines[0].right <= type.left && name.right <= type.left,
       `${context}: the shop name is visible to the left of the shop type`);
@@ -215,21 +216,18 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: the action stays at the right edge of the heading`);
     assert(layout.artwork.left >= button.left - 1 && Math.abs(layout.artwork.right - button.right) <= 1,
       `${context}: the visible action fits its hit area and is right aligned`);
-    assert(button.height >= (actionId === "vt-battle" ? 48 : 44) && button.width >= 44
+    assert(button.height >= 48 && button.width >= 44
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
-    const { artwork, icon, label, arrow } = layout;
+    const { artwork, mark, action, label, arrow } = layout;
+    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事"] : ["VS", "挑む"], context);
     assert(label.left >= artwork.left && label.right <= artwork.right
       && label.top >= artwork.top && label.bottom <= artwork.bottom,
       `${context}: the whole action label fits inside its background`);
-    assert(icon.right <= label.left && label.right <= arrow.left && arrow.right <= artwork.right
+    assert(mark.right <= label.left && label.right <= arrow.left && arrow.right <= artwork.right
       && arrow.top >= artwork.top && arrow.bottom <= artwork.bottom,
-      `${context}: icon ends at ${icon.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
-    if (actionId === "vt-battle") {
-      const action = layout.battleAction;
-      assert(action, `${context}: missing battle action panel`);
-      assert(label.left >= action.left - 1 && arrow.right <= action.right + 1 &&
-        Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: 挑む and its arrow are aligned in the action panel`);
-    }
+      `${context}: mark ends at ${mark.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
+    assert(label.left >= action.left - 1 && arrow.right <= action.right + 1
+      && Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: label and arrow align inside their panel`);
     await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
     if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
       const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');

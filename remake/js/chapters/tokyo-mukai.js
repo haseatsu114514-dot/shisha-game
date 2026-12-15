@@ -21,7 +21,7 @@ export const mukaiShiftPayText = (value = state) => floorVenuePayText("mukai", v
 export const MUKAI_SHIFT_STAMINA = -14;
 export const MUKAI_SHIFT_FLAG = "_mukai_shift_day"; // 最後に mukai のシフトに入った通算日（誘いの間隔に使う）
 
-/** 地図の「仕事する」。昼・夜どちらからでも1行動で店番できる。 */
+/** 地図の「仕事」。昼・夜どちらからでも1行動で店番できる。 */
 export function mukaiWorkShift(value = state) {
   const { slots } = FLOOR_VENUES.mukai.entry;
   return { note: `${slots}行動・${mukaiShiftPayText(value)}`, slots, blocked: "" };

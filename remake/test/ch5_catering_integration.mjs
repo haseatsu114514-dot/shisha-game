@@ -306,7 +306,7 @@ assert.deepEqual(order, ['business', 'ch5_tsumugi_serving']);
 assert.equal(current.flags._intro_ch5_catering_business, true);
 console.log('ch5 catering integration: business consultation before first offer, overseas LOAD and returning tonari story order passed');
 
-// 「仕事する」では未完の試作を再開しない。次の通常入店で続きを選べる。
+// 「仕事」では未完の試作を再開しない。次の通常入店で続きを選べる。
 reset();
 current.flags._ch5.read = { ch5_free_tonari_practice: true };
 assert.equal(await D.performChapterFiveSpot({ id: 'tonari' }, {}, { work: true }), null);

@@ -2423,107 +2423,70 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   .vt-map-action-row { gap: 4px; }
   .vt-map-action-row .vt-dest-type { padding-inline: 4px; }
   .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
-  .vt-map-action-row:has(.vt-battle-btn) > b { font-size: 14px; }
+  .vt-map-action-row:has(.vt-battle) > b { font-size: 14px; }
 }
 
-/* 店番の看板。シーシャの絵・店名札と同系のガラス・真鍮の縁を、固定の押し位置に重ねる。 */
-.vt-job {
-  container: map-job / inline-size; display: inline-grid; place-items: center;
-  flex: 0 1 8em; min-width: 5.8em; min-height: 52px; padding: 0;
-  border: 0; color: #fff9ef; background: none; cursor: pointer; touch-action: manipulation;
-  font: 700 clamp(16px, calc(1.8 * var(--u)), 22px)/1 var(--gothic); white-space: nowrap;
+/* 記号／本文と矢印の配置、縁、斜めの区切りは対戦と仕事で共用する。 */
+.vt-map-cta.vt-work {
+  --cta-rim: #dcf4df; --cta-from: #1e5568; --cta-to: #228b84; --cta-stripe: #b5e2c1;
+  --cta-panel: #233039; --cta-arrow: #bfedcf; --cta-badge: #c5eed1;
 }
-.vt-work-face {
-  position: relative; isolation: isolate; display: grid; grid-template-columns: 25% 60% 15%;
-  align-items: center; justify-items: center; width: 100%; height: 45px;
-  pointer-events: none; transform-origin: center bottom;
-}
-.vt-work-glass { position: absolute; z-index: -1; inset: 0; filter: drop-shadow(0 2px #4c3b4d) drop-shadow(0 2px 2px #100d19c9); }
-.vt-work-glass svg { display: block; width: 100%; height: 100%; }
-.vt-work-shisha { grid-column: 1; width: 94%; height: 42px; filter: drop-shadow(0 1px 1px #100d19); }
-.vt-work-shisha svg { display: block; width: 100%; height: 100%; }
-.vt-work-label { grid-column: 2; font-size: clamp(16px, 14.4cqi, 23px); letter-spacing: .01em; text-shadow: 0 1px 2px #171220; }
-.vt-work-arrow {
-  grid-column: 3; width: .5em; height: .5em; margin-right: .3em;
-  border: solid #ffda98; border-width: .15em .15em 0 0; transform: rotate(45deg);
-}
-@container map-job (max-width: 7.8em) {
-  .vt-work-face { grid-template-columns: 24% 65% 11%; }
-  .vt-work-label { font-size: clamp(15px, 15cqi, 20px); letter-spacing: normal; }
-  .vt-work-arrow { width: .4em; height: .4em; margin-right: 0; }
-}
-.vt-job-tag {
-  position: absolute; top: -.45em; right: .48em; padding: .08em .36em;
-  color: #fff2c8; background: #593953; border: 1px solid #d5b68f; border-radius: 6px;
-  font: 700 12px/1.1 var(--gothic); text-shadow: none; box-shadow: 0 1px 2px #181322;
-}
-.vt-job:disabled { cursor: default; }
-.vt-job:disabled .vt-work-face { filter: grayscale(.95); }
-.vt-job:focus-visible { outline: 2px solid #fff6b9; outline-offset: 1px; border-radius: 7px; }
-.vt-job:enabled:is(:active, .vt-down) .vt-work-face { filter: brightness(1.18); }
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-job:enabled:not(:active, .vt-down) .vt-work-face { animation: vt-work-invite 4s ease-in-out infinite; }
-  body:not(.reduce-shake) .vt-job:enabled:is(:active, .vt-down) .vt-work-face { transform: translateY(2px) scaleY(.95); }
-}
-@keyframes vt-work-invite {
-  0%, 77%, 93%, 100% { transform: none; }
-  81% { transform: translateY(-4px); }
-  85% { transform: translateY(1px) scaleY(.97); }
-  89% { transform: translateY(-1px); }
-}
-
-.vt-battle-btn {
+.vt-map-cta {
   display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
-.vt-battle-btn:enabled { container-type: inline-size; flex: 0 1 clamp(120px, calc(14 * var(--u)), 160px); }
-.vt-battle-btn[hidden], .vt-battle-new[hidden] { display: none; }
-.vt-battle-ink {
+.vt-map-cta:is(:enabled, .vt-work) { container-type: inline-size; flex: 0 1 clamp(120px, calc(14 * var(--u)), 160px); }
+.vt-map-cta[hidden], .vt-map-cta-tag[hidden] { display: none; }
+.vt-map-cta-face {
   position: relative; isolation: isolate; display: grid; align-items: center; justify-items: center;
   grid-template-columns: 44% 56%; min-height: 48px;
   font: 900 max(15px, calc(1.65 * var(--u)))/1.25 var(--gothic); letter-spacing: .04em;
   filter: drop-shadow(0 3px 1px #100b0ae6) drop-shadow(0 0 5px #16080288);
   pointer-events: none;
 }
-.vt-battle-ink::before, .vt-battle-ink::after {
+.vt-map-cta-face::before, .vt-map-cta-face::after {
   content: ""; position: absolute; inset: 7% 0 4%; z-index: -1;
   clip-path: polygon(0 20%, 23% 14%, 19% 2%, 55% 8%, 100% 0, 93% 47%, 99% 45%, 90% 94%, 18% 100%, 20% 91%, 1% 96%, 7% 59%);
-  background: #ffe8b9;
+  background: var(--cta-rim, #ffe8b9);
 }
-.vt-battle-ink::after {
+.vt-map-cta-face::after {
   inset: calc(7% + 2px) 3px calc(4% + 2px) 3px;
-  background: linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%);
+  background: linear-gradient(110deg, var(--cta-from, #ac1527), var(--cta-to, #f34426) 42%,
+    var(--cta-stripe, #ffca65) 42% 45%, var(--cta-panel, #27191a) 45%, #121214 90%);
 }
-.vt-battle-vs {
+.vt-map-cta-mark {
   color: #fff9de; font: 1000 italic clamp(24px, 25cqi, 38px)/1 var(--gothic);
   letter-spacing: -.08em; transform: rotate(-7deg); -webkit-text-stroke: .035em #271011;
   text-shadow: 1px 2px #271011, 2px 3px #271011;
 }
-.vt-battle-action {
+.vt-map-cta-action {
   justify-self: stretch; display: flex; align-items: center; justify-content: center;
   column-gap: .38em; padding-inline-end: 14%; line-height: 1;
 }
-.vt-battle-btn:enabled .vt-battle-action { font-size: clamp(13px, 13cqi, 19px); white-space: nowrap; }
-.vt-battle-arrow {
-  flex: none; width: .43em; height: .43em; border: solid #ffd37e; border-width: .16em .16em 0 0; transform: rotate(45deg);
+.vt-map-cta:is(:enabled, .vt-work) .vt-map-cta-action { font-size: clamp(13px, 13cqi, 19px); white-space: nowrap; }
+.vt-map-cta-arrow {
+  flex: none; width: .43em; height: .43em; border: solid var(--cta-arrow, #ffd37e); border-width: .16em .16em 0 0; transform: rotate(45deg);
 }
-.vt-battle-new {
-  position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: #ffdc79;
-  font: 900 italic max(11px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
+.vt-map-cta-tag {
+  position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: var(--cta-badge, #ffdc79);
+  font: 900 italic max(12px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
 }
-.vt-battle-btn:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
-.vt-battle-btn:disabled { cursor: default; }
-.vt-battle-btn:disabled .vt-battle-ink { grid-template-columns: auto 1fr; gap: .5em; padding: .45em .8em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
-.vt-battle-btn:disabled .vt-battle-action { padding-inline-end: 4%; line-height: 1.25; text-wrap: balance; }
-.vt-battle-btn:disabled .vt-battle-arrow { display: none; }
-.vt-battle-btn:disabled .vt-battle-ink::before { background: #918b83; }
-.vt-battle-btn:disabled .vt-battle-ink::after { background: #211f20; }
-.vt-battle-btn:disabled .vt-battle-vs { font-size: 1.6em; color: #b9b4ae; }
-.vt-battle-btn:enabled:active .vt-battle-ink { transform: translateY(2px) scale(.96); }
+.vt-map-cta:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
+.vt-map-cta:disabled { cursor: default; }
+.vt-battle:disabled .vt-map-cta-face { grid-template-columns: auto 1fr; gap: .5em; padding: .45em .8em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
+.vt-battle:disabled .vt-map-cta-action { padding-inline-end: 4%; line-height: 1.25; text-wrap: balance; }
+.vt-map-cta:disabled .vt-map-cta-arrow { display: none; }
+.vt-map-cta:disabled .vt-map-cta-face::before { background: #918b83; }
+.vt-map-cta:disabled .vt-map-cta-face::after { background: #211f20; }
+.vt-map-cta:disabled .vt-map-cta-mark { color: #b9b4ae; }
+.vt-map-cta:disabled .vt-map-cta-tag { color: #342e31; background: #d7d0cf; }
+.vt-battle:disabled .vt-map-cta-mark { font-size: 1.6em; }
+.vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { filter: brightness(1.16); }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-battle-btn:enabled:not(:active) .vt-battle-ink { animation: vt-battle-invite 2.8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { transform: translateY(2px) scale(.96); }
+  body:not(.reduce-shake) .vt-map-cta:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
 }
-@keyframes vt-battle-invite {
+@keyframes vt-map-cta-invite {
   0%, 24%, 100% { transform: translateY(0); }
   10% { transform: translateY(-4px) rotate(-2deg); }
 }

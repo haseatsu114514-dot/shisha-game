@@ -55,39 +55,6 @@ const DESTINATION_LABELS = {
   place: ["pin", "スポット"],
 };
 
-// 店番のガラス看板。縁と煙の反射は横幅に合わせ、シーシャの台は縦横比を保つ。
-const WORK_PLAQUE = `<svg viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="vt-work-glass" x2=".85" y2="1" gradientUnits="objectBoundingBox">
-      <stop stop-color="#56445f"/><stop offset=".4" stop-color="#32273f"/><stop offset="1" stop-color="#171622"/>
-    </linearGradient>
-    <linearGradient id="vt-work-metal">
-      <stop stop-color="#ffdf9d"/><stop offset=".34" stop-color="#bda6c6"/><stop offset=".72" stop-color="#a999bd"/><stop offset="1" stop-color="#f9cf86"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#vt-work-glass)" stroke="url(#vt-work-metal)" stroke-width="1.8"
-    d="M23 2h119q6 0 9 6l7 13q2 3 0 6l-7 13q-3 6-9 6H16Q2 46 2 32v-9Q2 9 15 6z"/>
-  <path fill="#a28bab" opacity=".16" d="M6 23Q18 8 39 12c25 6 40 1 57-6-24 17-39 14-58 11Q18 14 6 31z"/>
-  <path fill="none" stroke="#bfa7cf" opacity=".55" d="M9 35q5 7 15 7h100"/>
-  <path fill="none" stroke="#ffd995" stroke-width="1.5" d="m138 5 5 .1q4 .2 6 4l4 8"/>
-</svg>`;
-// 上から炭とHMD、ハガル、受け皿、ステム、ガラス瓶。ホースは首の横から垂れて吸い口へ戻る。
-const WORK_SHISHA = `<svg viewBox="0 0 42 54" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="#e6d9ef" opacity=".68" stroke-width="1.25" d="M16 5c2-2-1-2 0-4"/>
-  <path stroke="#271b36" stroke-width="5" d="M19 33c6-6 4 13 12 13 7 0 11-10 6-18l-2-4"/>
-  <path stroke="#e4b9df" stroke-width="2.8" d="M19 33c6-6 4 13 12 13 7 0 11-10 6-18l-2-4"/>
-  <path fill="#41344b" stroke="#efcf9d" stroke-width="1.5" d="m28.3 13.5 2-.9 6.7 11.8-3.1 1.5z"/>
-  <path fill="#548f9f" stroke="#d3f5ed" stroke-width="1.7" d="M12 34h7v3c0 4 6 5 6 10 0 4-4 5-10 5S5 51 5 47c0-5 7-7 7-10z"/>
-  <path fill="#81c7ca" d="M7 46q4-2 8 0t8-.5c2 6-17 7-16 .5z"/>
-  <path stroke="#f4f3de" stroke-width="1.6" d="m10 44 3-4"/>
-  <path fill="#f4cf86" stroke="#62462f" stroke-width="1" d="M13 18h4l-.3 6 1.4 4-1.5 2v2l3.5-.2.4 3.8H11l.4-3.6 2.5-.3v-2l-1.3-2 1.4-4z"/>
-  <path fill="#e9b780" d="m18 32 4-3 2 2-4 3z"/>
-  <path fill="#ac7051" stroke="#ffe09c" stroke-width="1.2" d="M10.5 9h9l-1 3-2.3 2v2h-2.5v-2l-2.3-2z"/>
-  <path fill="#aa9f95" stroke="#f8ddac" stroke-width="1.3" d="M10 8h10l-.5 3h-9z"/>
-  <path fill="#ff8757" stroke="#ffc578" stroke-width=".75" d="m11 7 .7-2.8 3.2.6-.3 3.1zm5.1 1 .1-3.2 3 .1.2 3.2z"/>
-  <path fill="#f7d599" stroke="#5b3c2d" stroke-width="1" d="M4 16h22q-2 4-11 4T4 16z"/>
-</svg>`;
-
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
 const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 
@@ -217,6 +184,23 @@ function rulesReadable() {
   return !!(flags._ch1_rules_read || flags._c_station_registered || flags._ch2_rules_read || flags._ch3_rules_read || state?.reel?.installed);
 }
 
+// 店名の行の仕事・対戦は同じ二分割の札。状態が変わるたびに本文とバッジだけを更新する。
+function mapActionButton(testId, symbol, text, activate) {
+  const label = el("span.vt-map-cta-label", { text });
+  const tag = el("span.vt-map-cta-tag", { hidden: true });
+  const button = el(`button.vt-map-cta.${testId}`, {
+    type: "button", dataset: { test: testId },
+    onclick: event => { event.stopPropagation(); void activate(); },
+  }, [
+    el("span.vt-map-cta-face", { "aria-hidden": "true" }, [
+      el("span.vt-map-cta-mark", { text: symbol }),
+      el("span.vt-map-cta-action", [label, el("span.vt-map-cta-arrow")]),
+      tag,
+    ]),
+  ]);
+  return { button, label, tag };
+}
+
 export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
@@ -228,23 +212,17 @@ export function createMapScene(frame) {
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
-  const workButton = el("button.vt-job.vt-work", { type: "button", dataset: { test: "vt-work" },
-    onclick: event => { event.stopPropagation(); void chooseWork(); } });
+  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事", chooseWork);
   function renderWork(pin) {
     const { workShift, shopAction } = pin;
     const blocked = !shopAction && workShift.blocked;
     const fresh = workShift.fresh || shopAction?.fresh;
     const description = shopAction ? `店番・${shopAction.label}` : `${pin.name}で店番`;
     workButton.disabled = !!blocked;
-    workButton.setAttribute("aria-label", `仕事する・${blocked || description}`);
+    workButton.setAttribute("aria-label", `仕事・${blocked || description}`);
     const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
-    workButton.replaceChildren(el("span.vt-work-face", { "aria-hidden": "true" }, [
-      el("span.vt-work-glass", { html: WORK_PLAQUE }),
-      el("span.vt-work-shisha", { html: WORK_SHISHA }),
-      el("span.vt-work-label", { text: "仕事する" }),
-      el("i.vt-work-arrow"),
-      tag ? el("span.vt-job-tag", { text: tag }) : null,
-    ]));
+    workTag.textContent = tag;
+    workTag.hidden = !tag;
     return workButton;
   }
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
@@ -262,18 +240,9 @@ export function createMapScene(frame) {
   // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
-  const battleSub = el("span.vt-battle-label");
-  const battleNew = el("span.vt-battle-new", { text: "NEW", hidden: true });
-  const battleButton = el("button.vt-battle-btn", { type: "button", hidden: true, dataset: { test: "vt-battle" }, onclick: (event) => {
-    event.stopPropagation();
-    void challenge();
-  } }, [
-    el("span.vt-battle-ink", { "aria-hidden": "true" }, [
-      el("span.vt-battle-vs", { text: "VS" }),
-      el("span.vt-battle-action", [battleSub, el("span.vt-battle-arrow")]),
-      battleNew,
-    ]),
-  ]);
+  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "挑む", challenge);
+  battleButton.hidden = true;
+  battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card });

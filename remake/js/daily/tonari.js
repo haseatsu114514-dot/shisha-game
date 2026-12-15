@@ -102,7 +102,7 @@ function shiftBlock() {
   return shiftOpen() ? "" : "シフトは昼から入る。夜からは入れない";
 }
 
-/** 昼の勤務札を地図に渡し、予報は「仕事する」を選んだ時だけ読む。 */
+/** 昼の勤務札を地図に渡し、予報は「仕事」を選んだ時だけ読む。 */
 export function tonariWorkShift() {
   const blocked = shiftBlock();
   const fresh = !blocked && sumiStoryAfterShift();

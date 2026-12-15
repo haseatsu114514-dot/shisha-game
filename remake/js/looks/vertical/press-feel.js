@@ -3,7 +3,7 @@
 // 指を置いた瞬間に .vt-down を付け、離しても MIN_MS は残してから戻す（判定・click の時刻は変えない。見た目だけ）。
 // 十字キーは押した扇に .vt-down を付け、輪（.vt-dpad）の data-press に向きを写して、押した側へ傾ける。見た目は css/look-vertical.css。
 const ROUND = '.vt-a, .vt-chip, .vtc-ok, .vtc-mix-ok, .vtc-pull-actions [data-test="vt-pull-stop"], .vtc-dodge-input .dodge-action';
-const PRESSABLE = `${ROUND}, .vt-dp.live, .vt-job`;
+const PRESSABLE = `${ROUND}, .vt-dp.live, .vt-map-cta`;
 const MIN_MS = 120; // 沈みきって（0.06 秒）一拍おいてから戻る長さ
 
 /** root の中のボタンに押した手応えを付ける（外枠を作る時に一度だけ）。 */

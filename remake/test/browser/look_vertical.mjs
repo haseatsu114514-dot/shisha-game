@@ -1155,7 +1155,7 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
     assert.equal(await page.locator(".vt-map-place .vt-dest-type").innerText(), "シーシャ屋");
     await checkMapActionLayout(page, "kemuriya", "vt-battle");
-    assert(await badge.locator(".vt-battle-new").isVisible());
+    assert(await badge.locator(".vt-map-cta-tag").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
@@ -1175,10 +1175,10 @@ await suite(suiteName, async (runCheck) => {
       await waitScene(page, "map");
       assert.equal(await duel.count(), 0);
       assert.deepEqual(await progress(), before);
-      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
+      assert.equal(await badge.locator(".vt-map-cta-tag").isVisible(), false);
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
+    assert.equal(await badge.locator(".vt-map-cta-face").evaluate(node => getComputedStyle(node).animationName), "none");
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
