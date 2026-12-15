@@ -1028,12 +1028,18 @@
 .vt-sheet-pane .rs-svg { display: block; align-self: center; width: 100%; max-width: calc(var(--d) * 180); }
 .vt-sheet-pane .rs-svg > svg { display: block; width: 100%; height: auto; }
 
-/* 会話の LOG（縦長のシート） */
-.vt-sheet-pane .s-log-head { justify-content: space-between; }
+/* 会話ログは上端から使い、ゲームに戻る丸ボタンはいつもの位置に残す。 */
+.vt-shell .vt-sheet-host[data-kind="log"] { top: max(var(--u), env(safe-area-inset-top)); }
 .vt-sheet-pane[data-kind="log"] .rs-head { justify-content: space-between; }
-.vt-sheet-pane .s-log-row { padding-bottom: calc(var(--d) * 4); border-bottom: calc(var(--d) * 1) solid var(--r-line); }
-.vt-sheet-pane .s-log-row > .rs-inl:first-child { color: var(--r-gold); }
-.vt-sheet-pane .s-log-inner { color: var(--r-lilac); }
+.vt-sheet-pane .s-log-row { padding-bottom: calc(var(--d) * 6); color: var(--vt-paper); }
+.vt-sheet-pane .s-log-speaker {
+  display: flex; flex-flow: row nowrap; align-items: center; gap: var(--u);
+  font-family: var(--mincho); font-weight: 700; letter-spacing: .1em; color: var(--r-lilac);
+}
+.vt-sheet-pane .s-log-speaker::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent);
+}
+.vt-sheet-pane .s-log-inner { color: var(--r-lilac); border-inline-start: 2px solid currentColor; padding-inline-start: .6em; }
 
 /* 装備欄から開く縦ポスター。初登場の名前帯（.vt-cv-band）と、詰め方・配合の札と決定を使う。
    作りの CSS は作業台を出すまで読み込まれない。丸いボタンの面取りは外枠と共用。 */

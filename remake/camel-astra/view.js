@@ -2,7 +2,6 @@ const sound =
   '<path d="M3 9h4l6-5v16l-6-5H3z"/><path class="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/>';
 const icons = {
   sound,
-  book: '<path d="M12 6c-3-2-6-3-10-2v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-4-1-7 0-10 2v15"/><path d="M5 8l4 1m6 0 4-1"/>',
   race: '<path d="M5 22V3c5-4 9 3 16 0v11c-7 3-11-4-16 0"/><path d="M5 3h4v5H5zm4 5 4 1v5l-4-1zm4-4 4 1v5l-4-1zm4 6 4-1v5l-4 1z" fill="currentColor" stroke="none"/>',
   retry: '<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
   cup: '<path d="M6 3h12v5c0 10-12 10-12 0zM6 5H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 3v5m-5 1h10"/>',
@@ -71,7 +70,7 @@ export const view = `
       </div>
       <div class="club" hidden><i></i>DUBAI RACING CLUB<i></i></div>
       <button class="start" data-test="camel-start">${icon("race")}<span>レース開始</span>${icon("next")}</button>
-      <button class="learn" data-test="camel-learn">${icon("book")}チュートリアル${icon("next")}</button>
+      <button class="learn" data-test="camel-learn">${icon("flag")}操作練習${icon("next")}</button>
     </div>
   </section>
   <section class="race">

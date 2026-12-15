@@ -106,7 +106,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
       <button class="playbtn" data-mode="practice"><i></i><span>3投練習<small>PRACTICE</small></span>${icon("arrow")}</button>
       <button class="playbtn" data-mode="versus"><i></i><span>対戦<small>VERSUS</small></span>${icon("arrow")}</button>
-      <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
+      <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("practice")}</button>
     </div>
   </section>`;
     if (extra) {
@@ -270,7 +270,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       `<p>${titles[s.tutorial ? "lesson" : s.mode]} ・ ${DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
     ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${COMPANIONS[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
     ${goals(s)}
-    <div class="group utility"><button data-action="help">遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
+    <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
     <button class="back" data-action="leave">ゲームをやめる</button>`,
       '<button class="playbtn primary" data-action="close">再開</button>'
     );

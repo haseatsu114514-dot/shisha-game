@@ -164,9 +164,12 @@ try {
     const img = new Image(); img.src = `img/ui/pakki-slot/${file}`;
     await img.decode(); check(img.naturalWidth > 0, `生成画像が読めない: ${file}`);
   }
-  for (const id of ["seven", "bar", "smoke", "pakki"]) {
+  for (const id of ["seven", "bar", "smoke"]) {
     check(getComputedStyle(document.querySelector(`.sym-${id}`)).backgroundImage.includes("symbols-premium.webp"), `${id}の新しい図柄が反映されていない`);
   }
+  const mascot = document.querySelector(".sym-pakki");
+  await mascot.decode();
+  check(mascot.src === document.querySelector(".rw-face").src, "図柄とランプは現行のパッキーの顔を使う");
   for (const node of document.querySelectorAll(".sym")) {
     const art = node.getBoundingClientRect(), cell = node.parentElement.getBoundingClientRect();
     check(art.width <= cell.width && art.height <= cell.height, "新しい図柄がリールのコマからはみ出している");

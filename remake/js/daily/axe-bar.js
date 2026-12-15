@@ -4,12 +4,12 @@ import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-ma
 import { state, save } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { on } from "../core/bus.js";
-import { el, yen } from "../core/util.js";
+import { el, participationCost, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { venueHost } from "../core/venue-host.js";
-import { addMoney, addStamina, earnStat } from "../core/stats.js";
+import { addMoney, addStamina, earnStat, staminaAfter } from "../core/stats.js";
 import { showHud } from "./hud.js";
 import { AXE_BAR } from "./axe-bar-data.js";
 import { runAxeThrow } from "../minigames/axe.js";
@@ -108,12 +108,16 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const played = Object.keys(records).length > 0;
       const menuLine = played ? "venue_maki_menu" : "venue_maki_menu_first";
       const welcome = arrivalGreeted("axe_bar", owner) && DB.dialogues[menuLine] ? menuLine : played ? "venue_maki_return" : "venue_maki_greet";
-      const statusText = () => owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
-        : !canPay() ? `プレイには${yen(AXE_BAR.playCost)}必要。記録を見るだけなら無料。`
-        : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。"
-        : `参加 ${yen(AXE_BAR.playCost)}・体力を使う・1行動。途中でやめた場合は消費しない。`;
+      const statusText = () => {
+        const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。"
+          : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない。` : owner.stamina <= 0 ? "今日は体を休めよう。" : "";
+        if (reason) return `${reason}記録閲覧と1投レッスン　${participationCost()}。`;
+        const spent = owner.stamina - staminaAfter(AXE_BAR.stamina);
+        const cost = participationCost({ fee: AXE_BAR.playCost, action: "夜の行動1回", stamina: spent });
+        return `3投・10投の完走時　${cost}。記録閲覧・1投レッスン・途中終了は消費なし。`;
+      };
       const status = el("p.sub-lead", { text: statusText() });
-      const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", text: "マキに教わる・無料1投", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
+      const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;
         lessonOpen = true; host.hidden = true; host.inert = true;
         try {
@@ -127,7 +131,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           lessonOpen = false;
           if (current() && host.isConnected) { host.hidden = false; host.inert = false; lesson.focus(); }
         }
-      } });
+      } }, [el("span", { text: "⚑ ", "aria-hidden": "true" }), "マキに教わる・無料1投"]);
       // #3779 10投の難しさ: 段は部門そのもの（初級 レク・中級 アマ・上級 プロ。axe-bar-tiers.js）。閉じた段は押せず、開き方を札に出す。
       // 既定は前に選んだ段（無ければ開いている中でいちばん上）。選び直しは覚えるだけで、保存は来店の確定（calendar）に任せる。
       const divisionNote = el("span.axe-bar-division-note", { dataset: { test: "axe-bar-division-note" } });

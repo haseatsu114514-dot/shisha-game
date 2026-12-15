@@ -538,12 +538,18 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
+export function toast(text, { ms = 2600, se = "", kind = se === "error" ? "warn" : "", detail = "" } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
-  const t = el(`div.toast${kind ? "." + kind : ""}`, effect
-    ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
-    : { text });
+  const t = el(`div.toast${kind ? "." + kind : ""}`);
+  if (detail) {
+    t.classList.add("toast-summary");
+    t.append(el("strong", { text }), el("small", { text: detail }));
+  } else if (effect) {
+    t.append(el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text }));
+  } else {
+    t.textContent = text;
+  }
   layers.toasts.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);

@@ -222,15 +222,20 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
 }
 
 
-// 偶奇の台詞はオーナー承認の文言だけ。分類ごとの出やすさは従来どおり
+// 偶奇と拍数は該当する設定でだけ出る。低・高の傾向と確定示唆の重みも確認。
 const kind = (id) => reel.SETTING_HINTS.find((h) => h.id === id);
 eq(kind("odd").lines, ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
 eq(kind("even").lines, ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
 const weights = Object.fromEntries(reel.SETTING_HINTS.map((h) => [h.id, [1, 2, 3, 4, 5, 6].map((s) => h.w(s))]));
 eq(weights, {
-  neutral: [40, 40, 40, 40, 40, 40], odd: [16, 6, 16, 6, 16, 6], even: [6, 16, 6, 16, 6, 16],
+  neutral: [40, 40, 40, 40, 40, 40], odd: [16, 0, 16, 0, 16, 0], even: [0, 16, 0, 16, 0, 16],
+  beat1: [6, 0, 0, 0, 0, 0], beat2: [0, 6, 0, 0, 0, 0], beat3: [0, 0, 6, 0, 0, 0],
+  beat4: [0, 0, 0, 6, 0, 0], beat5: [0, 0, 0, 0, 6, 0], beat6: [0, 0, 0, 0, 0, 6],
   low: [14, 14, 7, 7, 3, 3], high: [3, 3, 7, 7, 14, 14], ge2: [0, 4, 4, 4, 4, 4], ge4: [0, 0, 0, 4, 4, 4], six: [0, 0, 0, 0, 0, 5],
 });
+const legacyParity = { text: kind("odd").lines[0], period: 2 };
+assert.match(reel.splitHints({ settingDraws: 2, note: { hints: [legacyParity] } }).current[0].text, /旧仕様・偶奇未確定/);
+assert.equal(legacyParity.text, kind("odd").lines[0], "旧記録を上書きしない");
 const allHintText = reel.SETTING_HINTS.flatMap((h) => h.lines).join("\n");
 assert(!/きれいにそろ|ふたつに分け/.test(allHintText), "使わない比喩");
 
@@ -498,5 +503,5 @@ for (const setting of [1, 2, 3, 4, 5, 6, 0, undefined, null, NaN]) {
   assert(typeof line === "string" && line.length > 0, `settingHint must return non-empty string for setting=${setting}`);
   assert(allHintText.includes(line), `settingHint line must belong to known hint lines: ${line}`);
 }
-console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, approved odd/even lines, unchanged weights and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
+console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, approved odd/even lines, truthful parity and numeric hints, unchanged settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
 

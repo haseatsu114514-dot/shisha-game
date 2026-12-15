@@ -1211,7 +1211,7 @@ export function runTonariFloor({
           el("div.tf-options", { dataset: { count: offerTutorial ? 2 : 1 } }, [
             option("開店する", "", start, { primary: true, key: "start" }),
             // 遊び方をもう一度（スミさんのチュートリアル。営業はその後で、同じ一日を始める）
-            offerTutorial ? option("遊び方（チュートリアル）", "スミさんと一通りやってみる", () => { SE.select(); settle({ again: "tutorial" }); }, { key: "tutorial" }) : null,
+            offerTutorial ? option("店番の練習", "スミさんと一通りやってみる", () => { SE.select(); settle({ again: "tutorial" }); }, { key: "tutorial", icon: "practice" }) : null,
           ]),
           level === 0 ? el("small.tf-intro-note", { text: "選んでいる間と休止中は、時間が止まります。店の売上は、はじめの所持金には入りません。" }) : null,
         ]),
@@ -1365,10 +1365,10 @@ export function runTonariFloor({
             el("span", { text: `${bossName}「${result.comment}」` }),
           ]),
           el("p.tf-slip-pay", { dataset: test("pay") }, [
+            el("strong", { text: `日当合計 ${yen(pay.total)}` }),
             el("span", { text: `基本給 ${yen(pay.base)}` }),
-            el("span", { text: `＋ 歩合（売上の${commissionPercent}%）${yen(pay.commission)}` }),
-            pay.allowances ? el("span", { text: `＋ 手当 ${yen(pay.allowances)}` }) : null,
-            el("strong", { text: `＝ 支給額 ${yen(pay.total)}` }),
+            el("span", { text: `歩合（売上の${commissionPercent}%）${yen(pay.commission)}` }),
+            pay.allowances ? el("span", { text: `手当 ${yen(pay.allowances)}` }) : null,
           ]),
           el("div.tf-options", { dataset: { count: 1 } }, [
             option("シフトを終える", "", () => settle(alive() ? result : null), { primary: true, key: "continue" }),

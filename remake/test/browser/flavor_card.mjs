@@ -71,6 +71,7 @@ try {
     const png = await readFile(await download.path());
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
     assert.deepEqual(pngSize(png), [1200, 760]);
+    await fc("status").filter({ hasText: "画像のダウンロードを開始しました" }).waitFor();
 
     // 本命: Web Share API に画像ファイルと共有文を渡す。
     await page.evaluate(() => {
@@ -393,7 +394,7 @@ try {
       await previewEntry.click();
       const previewDialog = page.getByRole("dialog", { name: "カードを作る" });
       await previewDialog.locator('[data-test="flavor-card-preview"][src^="data:image/png"]').waitFor({ timeout: 15000 });
-      const savePreview = previewDialog.getByRole("button", { name: "画像で保存", exact: true });
+      const savePreview = previewDialog.getByRole("button", { name: "画像を保存", exact: true });
       const sharePreview = previewDialog.getByRole("button", { name: "Xで共有", exact: true });
       const compact = { width: 320, height: 568 };
       for (const size of [viewport, compact]) {

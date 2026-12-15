@@ -1715,12 +1715,12 @@ function openLog() {
   SE.select();
   clearTimeout(autoTimer);
   const list = el("div.log-list", log.slice(-120).map((l) => el("div.log-row", [
-    l.name ? el("b", { text: l.name }) : null,
+    l.name ? el("b.log-speaker", { text: l.name }) : null,
     el("span", { text: l.text }),
     l.inner ? el("div.log-inner", { text: l.inner, "aria-label": "ひよりの本心（はじめには聞こえない）" }) : null,
   ])));
   dom.log.replaceChildren(
-    el("div.log-head", [el("span", { text: "LOG" }), el("button.btn.small", { text: "閉じる", onclick: (e) => { e.stopPropagation(); closeLog(); } })]),
+    el("div.log-head", [el("span", { text: "会話ログ" }), el("button.btn.small", { text: "閉じる", onclick: (e) => { e.stopPropagation(); closeLog(); } })]),
     list,
   );
   dom.log.classList.add("show");

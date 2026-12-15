@@ -218,7 +218,7 @@
 #stage[data-portrait-scene] .rn-cols { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="reel"] .reel-night {
   display: grid; place-items: center; isolation: isolate;
-  background: radial-gradient(ellipse at center, #26182b88, #0a0713de);
+  background: radial-gradient(ellipse at center, #45392a88, #100e0bde);
 }
 #stage[data-portrait-scene="reel"] .reel-night .rn-label {
   inset: clamp(16px, 50% - 445px, 18%) auto auto; justify-self: center; font-size: 25px;
@@ -228,7 +228,7 @@
   position: relative; inset: auto; scale: 3.15; transform-origin: center;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
-  left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; white-space: nowrap; font-size: 12px;
+  left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; font-size: 12px;
   transform-origin: center bottom;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
@@ -496,7 +496,7 @@
 /* 点灯までは部屋を残す。プカッでスポットが開き、第三停止で初めてBIG / REGの色を出す。 */
 #stage[data-portrait-scene="reel"] .reel-night.show:has(.lamp-lit),
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
-  background: radial-gradient(ellipse at 50% 46%, #be3280, #440d56eb 38%, #160c29f5 68%, #0c0718);
+  background: radial-gradient(ellipse at 50% 46%, #ac7540, #4d3925eb 38%, #251e18f5 68%, #14110f);
 }
 #stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble {
   color: #570e29;

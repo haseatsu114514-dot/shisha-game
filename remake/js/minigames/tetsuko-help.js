@@ -63,7 +63,7 @@ export function helpCard({ el, icon, mood = "", visitors = false, onReplay, onCl
   const groups = [...HELP, visitors === true ? VISITOR_HELP.known : VISITOR_HELP.open];
   return el("div.tt-help-card", [
     el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
-      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", text: "ましろの説明", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }) : null,
+      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }, [el("span", { "aria-hidden": "true", text: "？ " }), "ましろの説明"]) : null,
     ]),
     el("div.tt-help-groups", groups.map(group => el("section.tt-help-group", [
       el("h4", { text: group.title }),

@@ -300,14 +300,16 @@ function start() {
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
   function syncNotices() {
     const lines = [];
-    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.textContent.trim());
+    const summaries = [];
+    for (const toast of document.querySelectorAll("#toasts > .toast")) {
+      (toast.classList.contains("toast-summary") ? summaries : lines).push(toast);
+    }
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
-      if (card.matches(".affinity")) { lines.push(card); continue; }
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);
-    frame.setNotices(lines);
+    frame.setNotices([...lines, ...summaries]);
   }
 
   function affinityReady() {

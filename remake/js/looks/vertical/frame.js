@@ -106,7 +106,7 @@ export function createFrame(handlers) {
   });
 
   let ambSrc = "", chipSigs = null, padSig = "", hudSig = "";
-  const affinityNotices = new WeakMap();
+  const toastRows = new WeakMap();
   let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
@@ -212,18 +212,21 @@ export function createFrame(handlers) {
     const list = lines.filter(Boolean).slice(-3);
     const rows = list.map(item => {
       if (typeof item === "string") return item;
-      let row = affinityNotices.get(item);
+      let row = toastRows.get(item);
       if (!row) {
-        row = el("div.vt-notice.vt-affinity", [
-          item.querySelector(".gc-badge")?.cloneNode(true),
-          el("b", { text: item.querySelector(".gc-main")?.textContent }),
-          el("span", { text: item.querySelector(".gc-sub")?.textContent }),
-          item.querySelector(".gc-hearts")?.cloneNode(true),
-        ]);
-        affinityNotices.set(item, row);
+        row = el("div.vt-notice");
+        const kind = item.classList.contains("good") ? "good" : item.classList.contains("warn") ? "warn" : "";
+        if (kind) {
+          row.dataset.kind = kind;
+          row.append(el("span.vt-notice-mark", {
+            text: kind === "good" ? "✓" : "！", role: "img", "aria-label": kind === "good" ? "成功" : "注意",
+          }));
+        }
+        const copy = el("span.vt-notice-text");
+        copy.append(...Array.from(item.childNodes, child => child.cloneNode(true)));
+        row.append(copy);
+        toastRows.set(item, row);
       }
-      const hearts = row.querySelectorAll(".ui-heart");
-      item.querySelectorAll(".ui-heart").forEach((heart, i) => hearts[i].style.setProperty("--fill", heart.style.getPropertyValue("--fill")));
       return row;
     });
     if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;

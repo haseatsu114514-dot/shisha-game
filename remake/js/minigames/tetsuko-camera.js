@@ -1,5 +1,5 @@
 // ゲーム内のカメラ。庭の絵だけを撮る。端末カメラや画面の共有権限は使わない。
-import { canvasToBlob, exportFilename, saveImageBlob } from "../core/share-image.js";
+import { IMAGE_DOWNLOAD_STARTED, canvasToBlob, exportFilename, saveImageBlob } from "../core/share-image.js";
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const WIDTH = 1080, HEIGHT = 1440;
@@ -156,7 +156,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
   const save = button("camera-save", "画像を保存", () => {
     try {
       saveImageBlob(blob, filename);
-      message.textContent = "画像のダウンロードを開始しました";
+      message.textContent = IMAGE_DOWNLOAD_STARTED;
     } catch {
       message.textContent = "写真を長押しして保存できます";
     }

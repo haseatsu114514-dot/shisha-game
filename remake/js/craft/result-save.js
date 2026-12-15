@@ -1,3 +1,4 @@
+import { IMAGE_DOWNLOAD_STARTED } from "../core/share-image.js";
 import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { craftReviewLines } from "./advice.js";
@@ -8,7 +9,7 @@ import { flavorCardButton } from "./flavor-card-share.js";
 
 export function resultSaveButton(cs) {
   const status = el("small", { role: "status" });
-  const button = el("button.btn", { text: "画像で保存", type: "button", dataset: { test: "result-save" }, onclick: async () => {
+  const button = el("button.btn", { text: "画像を保存", type: "button", dataset: { test: "result-save" }, onclick: async () => {
     button.disabled = true;
     status.textContent = "";
     try {
@@ -24,6 +25,7 @@ export function resultSaveButton(cs) {
       document.body.append(link);
       link.click();
       link.remove();
+      status.textContent = IMAGE_DOWNLOAD_STARTED;
     } catch {
       status.textContent = "画像を保存できませんでした。もう一度お試しください";
     } finally {

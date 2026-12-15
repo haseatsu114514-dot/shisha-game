@@ -35,6 +35,13 @@ export const floorShiftBasePay = (chapter = 1) => FLOOR_SHIFT_BASE[Math.min(chap
 /** 歩合の率（%）。bonus＝心得の盤の「売り上手」（K28。SBD157）で足すポイント。 */
 export const floorCommissionPercent = (bonus = 0) => FLOOR_COMMISSION_PERCENT + Math.max(0, Number(bonus) || 0);
 
+export function shiftPayBreakdown({ base, commission, allowances }) {
+  const yen = n => n.toLocaleString("ja-JP") + "円";
+  const lines = [`基本給 ${yen(base)}`, `歩合 ${yen(commission)}`];
+  if (allowances) lines.push(`手当 ${yen(allowances)}`);
+  return lines.join("・");
+}
+
 export function floorShiftPay(chapter, sales, allowances = 0, bonus = 0) {
   const base = floorShiftBasePay(chapter);
   const commission = Math.floor(sales * floorCommissionPercent(bonus) / 100);

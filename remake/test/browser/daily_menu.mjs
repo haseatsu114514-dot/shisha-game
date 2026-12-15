@@ -240,8 +240,19 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(t("menu-reel")).count(), 0);
     await page.locator(t("menu-close")).click();
     await page.locator(".dmenu").waitFor({ state: "detached" });
-    await page.evaluate(async () => { (await import("./js/core/state.js")).state.reel.installed = true; });
+    await page.evaluate(async () => {
+      const { reel } = (await import("./js/core/state.js")).state;
+      Object.assign(reel, { installed: true, count: 36, bonusGap: 2, note: { big: 2, overlapBig: 1, reg: 1, maxGap: 12 } });
+    });
     await page.locator(t("hud-menu")).click();
+    await page.locator(t("menu-reel")).click();
+    const counter = page.locator(".rn-counter");
+    assert.deepEqual(await counter.locator(".rn-bonus-count strong").allTextContents(), ["3", "1", "4"]);
+    assert.deepEqual(await counter.locator(".rn-bonus-count small").allTextContents(), ["1/12.0", "1/36.0", "1/9.0"]);
+    assert.deepEqual(await counter.locator(".rn-game-count dd").allTextContents(), ["2G", "36G", "12G"]);
+    await page.locator(t("reel-note-close")).click();
+    await page.locator(t("menu-reel")).waitFor();
+    assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), "agenda");
     await page.locator(t("menu-tab-people")).click();
     const slotNote = page.locator(`.dmenu .dm-panel .dm-books ${t("menu-reel")}`);
     assert.equal(await slotNote.count(), 1, "スロットノートは人間関係タブの図鑑の並び");

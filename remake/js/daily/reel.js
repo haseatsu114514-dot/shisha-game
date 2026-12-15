@@ -702,13 +702,14 @@ function recordNote(reel, r) {
 }
 
 // 設定示唆（パッキーの一言）。実機のように「示唆の種類」ごとに台詞を分ける。
-// 偶奇・高低は出やすさが違うだけ（ガセあり）。確定系は条件を満たす設定でしか出ない（嘘をつかない）。
+// 高低は傾向。偶奇と拍数は実際の設定に合うときだけ選ぶ。
 // 出るのは設定変更のときと、ボーナスのあとにときどき。ノートには設定ごと（period）に分けて残す。
-// 偶奇の台詞は 2026-10-17 オーナー承認の文言（分類ごとの出やすさは変えない・#634）。
+const BEAT_HINTS = ["ひとつ、ポン♪", "ふたつでポンポン♪", "三拍子でぷかぷか♪", "四拍子でいこっ♪", "五つ数えて、ぷかっ♪", "六つ数えて、ぷぷぷっ♪"];
 export const SETTING_HINTS = [
   { id: "neutral", w: () => 40, lines: ["今日もぷかぷかいこう♪", "ほどほどにがんばる〜", "ふつうがいちばん！", "いい煙の予感……？"] },
-  { id: "odd", w: (s) => (s % 2 ? 16 : 6), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
-  { id: "even", w: (s) => (s % 2 ? 6 : 16), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
+  { id: "odd", w: (s) => (s % 2 ? 16 : 0), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
+  { id: "even", w: (s) => (s % 2 ? 0 : 16), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
+  ...BEAT_HINTS.map((line, i) => ({ id: `beat${i + 1}`, w: (s) => s === i + 1 ? 6 : 0, lines: [line] })),
   { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜、ねむねむ……", "ゆっくりでいいよね〜"] },
   { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ、なんだか調子いい！", "体が軽いぞっ", "キミ、ツイてるかもね♪"] },
   { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク、今日はねぼすけじゃないよ！"] },        // 設定2以上確定
@@ -716,6 +717,7 @@ export const SETTING_HINTS = [
   { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、ボクにまかせて。"] },               // 設定6確定
 ];
 export function settingHint(setting) {
+  if (!Number.isInteger(setting) || !SETTINGS[setting]) return SETTING_HINTS[0].lines[0];
   const kinds = SETTING_HINTS.map((h) => ({ id: h.id, weight: h.w(setting) }));
   const picked = pickWeighted(Math.random, kinds);
   const kind = SETTING_HINTS.find((h) => h.id === picked) || SETTING_HINTS[0];
@@ -723,13 +725,16 @@ export function settingHint(setting) {
   return pool[Math.floor(Math.random() * pool.length)] || SETTING_HINTS[0].lines[0];
 }
 const HINT_KEEP = 8;
+const PARITY_LINES = new Set(SETTING_HINTS.filter(h => h.id === "odd" || h.id === "even").flatMap(h => h.lines));
 /** 示唆を記録する。period＝今の設定が何回目の抽選か（settingDraws）。設定が変わると前の示唆は「前の設定」になる */
 export function rememberHint(hint) {
   const reel = state.reel;
   ensureSetting(reel);
   const note = reel.note || (reel.note = {});
   note.lastHint = hint;
-  (note.hints ||= []).unshift({ text: hint, ...today(), period: reel.settingDraws });
+  const entry = { text: hint, ...today(), period: reel.settingDraws };
+  if (PARITY_LINES.has(hint)) entry.parityConfirmed = true;
+  (note.hints ||= []).unshift(entry);
   note.hints.length = Math.min(note.hints.length, HINT_KEEP);
   // 聞いた一言の種類（アワード「パッキーの話し相手」）。示唆の記録は新しい8件だけなので、種類は別に残す
   if (!Array.isArray(note.heard)) note.heard = [];
@@ -743,7 +748,9 @@ export function splitHints(reel) {
   const all = (n.hints || []).slice();
   if (!all.length && n.lastHint) all.push({ text: n.lastHint, chapter: "?", day: "?" });
   const isCurrent = (h) => Number.isInteger(h.period) && h.period === period;
-  return { current: all.filter(isCurrent), past: all.filter((h) => !isCurrent(h)).slice(0, 3) };
+  const labelLegacyParity = h => PARITY_LINES.has(h.text) && !h.parityConfirmed
+    ? { ...h, text: `${h.text}（旧仕様・偶奇未確定）` } : h;
+  return { current: all.filter(isCurrent).map(labelLegacyParity), past: all.filter((h) => !isCurrent(h)).slice(0, 3).map(labelLegacyParity) };
 }
 
 // ================================================================ ミニ筐体（マップ左下）
@@ -751,8 +758,11 @@ export function splitHints(reel) {
 const CELL = 26;
 const LEN = STRIPS[0].length;
 // 小筐体と拡大盤で同じ生成画像のアトラスを使う（配置は reel.css）。
-const SYM = Object.fromEntries(["seven", "bar", "bell", "cherry", "replay", "smoke", "pakki"]
+const SYM = Object.fromEntries(["seven", "bar", "bell", "cherry", "replay", "smoke"]
   .map((id) => [id, () => `<span class="sym sym-${id}" aria-hidden="true"></span>`]));
+
+// ランプと図柄に同じ顔を使い、会話で採用されているパッキーにそろえる。
+SYM.pakki = () => `<img class="sym sym-pakki" src="${faceIconUrl("pakki") || "img/ui/face_icons/face_pakki.webp"}" alt="">`;
 
 let widget = null;
 let busy = false;
@@ -822,13 +832,6 @@ function bubble(text, ms = 1800, cls = null) {
   b.className = "rw-bubble";
   if (cls) b.classList.add(...String(cls).split(" "));
   b.classList.toggle("show", !!text);
-  b.style.fontSize = "";
-  // 縦の拡大筐体でも、長い設定示唆を折り返さず枠内へ収める。
-  requestAnimationFrame(() => {
-    if (!b.isConnected || b.textContent !== text || b.scrollWidth <= b.clientWidth) return;
-    const css = getComputedStyle(b), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
-    b.style.fontSize = `${parseFloat(css.fontSize) * (b.clientWidth - padding) / (b.scrollWidth - padding)}px`;
-  });
   clearTimeout(bubble.t);
   if (ms) bubble.t = setTimeout(() => b.classList.remove("show"), ms);
 }
@@ -984,6 +987,7 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
 /** 自動変更の通知。旧セーブの観音堂由来の未表示通知も、確定済みの結果として一度だけ表示する */
 async function presentSettingChange({ skipAnimation = false } = {}) {
   const reel = state.reel;
+  const period = reel.settingDraws;
   const weekly = reel.settingNotice === "weekly";
   reel.settingNotice = false;
   const hint = settingHint(ensureSetting(reel));
@@ -996,6 +1000,10 @@ async function presentSettingChange({ skipAnimation = false } = {}) {
   bubble(weekly ? "週替わり！ 設定変更完了〜♪" : "ぷぷっ、設定変更完了〜♪", 0, "setting");
   await sleep(1500);
   if (!alive()) return;
+  if (state.reel !== reel || reel.settingDraws !== period) {
+    widget.classList.remove("setting-change");
+    return;
+  }
   SE.puka();
   bubble(hint, 2400, "setting");
   await sleep(1600);
@@ -1009,8 +1017,16 @@ async function presentSpin(r, fast) {
   if (bonusWait) settleBonus(bonusWait, true);
   lampOff();
   if (!fast) { widget.classList.add("lever-pull"); setTimeout(() => widget?.classList.remove("lever-pull"), 380); }
-  if (r.gakkun) { widget.classList.add("gakkun"); setTimeout(() => widget?.classList.remove("gakkun"), 500); }
   SE.slotLever();
+  if (r.gakkun) {
+    const cabinet = widget;
+    cabinet.classList.add("gakkun");
+    bubble("ガクッ！", 650);
+    const active = await waitForReel(owner, fast ? 240 : 480);
+    cabinet.classList.remove("gakkun");
+    if (!active) return;
+    if (!alive()) { announce(r); return; }
+  }
   const ss = strips();
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
   const premium = bigPremiumFor(r, owner.reel.seed);
@@ -1093,8 +1109,8 @@ function benefitLine(r) {
 }
 const CEILING_HINTS = {
   far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "ボクの勘が……"],
-  near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろだよっ"],
-  soon: ["次っ……！？", "来るッ……！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
+  near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかな？"],
+  soon: ["次っ……！？", "来るかも……！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
 };
 // パッキーの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
@@ -1129,7 +1145,7 @@ async function afterStop(r, fast, pres, owner) {
           const reel = state.reel, host = widget;
           if (alive() && !reel.learned?.ceiling) {
             await sleep(1500);
-            await learnOnce("ceiling", "この気配のあとは必ず光るよ！", reel, host);
+            await learnOnce("ceiling", "天井が近いと、そわそわしちゃう！", reel, host);
           }
         } else if (Math.random() < 0.04) bubble(pick(RARE_MISS), 2200);
         else bubble(pick(FUN_MISS), 1400);
@@ -1273,7 +1289,10 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
         if (b.n >= 0 && Math.random() < 0.3) {
           const hint = settingHint(ensureSetting(state.reel));
           rememberHint(hint);
-          setTimeout(() => bubble(hint, 2600, "setting"), 3000);
+          const period = reel.settingDraws;
+          setTimeout(() => {
+            if (state === owner && widget === host && reel.settingDraws === period) bubble(hint, 2600, "setting");
+          }, 3000);
           learningDelay = 5700;
         }
         // 揃え・報酬表示と設定示唆が終わってから。次の演出も補足の終了を待つ。
@@ -1683,7 +1702,7 @@ export const GUIDE = [
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
   { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し。同じ設定や低い設定もある" },
   { head: "ガックン", body: "リールがガクッ＝章の始まり・設定変更後・ロード後の合図" },
-  { head: "水色の吹き出し", body: "設定のヒント（確定ではない）" },
+  { head: "水色の吹き出し", body: "偶数・奇数の一言は本当。高低の予想は確定ではない" },
 ];
 /** 現在の成長モードに合わせたノートの遊び方。 */
 export function guideTiles() {
@@ -1693,7 +1712,7 @@ const DETAIL_GUIDE = [
   { head: "先プカと後プカ", body: "レバーと同時に光る先プカ、止まってから光る後プカがあるよ" },
   { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
   { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとパッキーがそわそわ" },
-  { head: "ヒントの読み方", body: "水色の偶奇・高低ヒントにはガセもあるよ。でも「確定」は本当！" },
+  { head: "ヒントの読み方", body: "偶数・奇数や数字を口にしたら、その数字を手がかりにしてね。高い・低いは予想だよ" },
 ];
 const CUE_JA = { blue: "青", green: "緑", red: "赤" };
 
@@ -1716,16 +1735,20 @@ export function openNote() {
   const periodLine = (label, stats) => `${label}: ${stats.spins}回転・BIG ${stats.big}・REG ${stats.reg}・ベル ${stats.bell}`;
   SE.click?.();
   return new Promise((resolve) => {
-    const table = el("table.rn-table", [
-      el("tr", [el("th", { text: "総回転" }), el("td", { text: `${s.spins}G` }), el("td")]),
-      ...s.rows.map(([label, count, rate]) => el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])),
-      el("tr", [el("th", { text: "現在のハマり" }), el("td", { text: `${s.current}G` }), el("td")]),
-      el("tr", [el("th", { text: "最大ハマり" }), el("td", { text: `${s.maxGap}G` }), el("td")]),
+    const counter = el("dl.rn-counter", { "aria-label": "データカウンター" }, [
+      ...s.rows.slice(0, 3).map(([label, count, rate]) => el("div.rn-bonus-count", [
+        el("dt", { text: label }), el("dd", [el("strong", { text: String(count) }), el("small", { text: rate })]),
+      ])),
+      ...[["現在のハマり", s.current], ["総回転", s.spins], ["最大ハマり", s.maxGap]].map(([label, games]) =>
+        el("div.rn-game-count", [el("dt", { text: label }), el("dd", [String(games), el("small", { text: "G" })])])),
     ]);
+    const table = el("table.rn-table", { "aria-label": "小役の記録" }, s.rows.slice(3).map(([label, count, rate]) =>
+      el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])));
     // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
     const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
+    const longest = Math.max(1, ...s.history.map(h => h.games));
     const history = s.history.length
-      ? el("ol.rn-history", s.history.map((h, i) => el(`li.k-${h.kind.toLowerCase()}`, [
+      ? el("ol.rn-history", s.history.map((h, i) => el(`li.k-${h.kind.toLowerCase()}`, { style: { "--length": `${h.games / longest * 100}%` } }, [
         el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
         el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
       ])))
@@ -1737,7 +1760,7 @@ export function openNote() {
     const panel = el("div.rn-panel", [
       el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットノート" })]),
       el("div.rn-cols", [
-        el("section", [el("h3", { text: "データ" }), table]),
+        el("section", [el("h3", { text: "データカウンター" }), counter, table]),
         el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
         el("section", [el("h3", { text: "フリーズ殿堂入り" }), hall]),
       ]),
@@ -1766,7 +1789,6 @@ export function openNote() {
           : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
         s.pastHints.length ? el("h4.rn-hint-head.past", { text: "前の設定のヒント（今の設定とは関係ないよ）" }) : null,
         s.pastHints.length ? el("ul.rn-hints.past", s.pastHints.map((h) => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` }))) : null,
-        el("p.rn-empty", { text: "偶数・奇数や高い・低いのヒントは確定ではないよ" }),
       ]),
       el("span.ri-next", { text: "▼ タップで閉じる" }),
     ]);

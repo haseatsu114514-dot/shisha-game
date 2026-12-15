@@ -197,7 +197,7 @@ export async function runVerticalFloor({
     document.body.append(host);
     fit();
     scene = new FloorScene(phone, kit, {
-      main: { venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
+      main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
         boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();

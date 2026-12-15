@@ -129,7 +129,7 @@ export function createCoverScene(frame, own) {
   const art = el("div.vt-cover-art", { hidden: true });
   const lines = el("div.vt-cover-lines", { dataset: { test: "vt-cover-text" } });
   const wait = el("div.vt-wait", { "aria-hidden": "true" }, [el("i"), el("i"), el("i")]);
-  const tip = el("div.vt-tip", { hidden: true, text: "タッチで次へ", "aria-hidden": "true" });
+  const tip = el("div.vt-tip", { hidden: true, text: "タップで進む", "aria-hidden": "true" });
   const poster = el("div.vt-cv", { hidden: true, dataset: { test: "vt-cutin" } });
   const call = el("div.vt-ct", { hidden: true, dataset: { test: "vt-title-call" } });
   let sig = "", posterHost = null, callSig = "", changedAt = 0, lastTap = 0, holding = false, gap = false;

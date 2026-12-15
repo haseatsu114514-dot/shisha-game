@@ -1325,7 +1325,7 @@ export class FloorScene {
       <span class="fl-fever-gauge"><i class="fl-fever-fill"></i>${[1, 2].map((n) => `<u style="left:${n * floorFeverCost / floorFeverMax * 100}%"></u>`).join("")}</span></span></button>`;
     const pause = act("fl-pause", "pause", "休止", "sub small");
     let html;
-    if (mode === "intro") html = `${this.tutorial || (this.main && !this.main.offerTutorial) ? "" : act("fl-howto", "help", "遊び方", "sub")}${act("fl-start", "", this.tutorial ? "はじめる" : "開店する", "primary")}`;
+    if (mode === "intro") html = `${this.tutorial || (this.main && !this.main.offerTutorial) ? "" : act("fl-howto", "practice", "店番の練習", "sub")}${act("fl-start", "", this.tutorial ? "はじめる" : "開店する", "primary")}`;
     else if (mode === "result") html = act("fl-result-next", "", this.resultPage === 0 ? "営業記録と日当を見る" : "シフトを終える", "primary");
     else if (mode === "pause") html = "";
     else if (this.coach?.step.talk) {
@@ -1713,7 +1713,7 @@ export class FloorScene {
 
   /** 精算。1枚め＝評価と店の売上、2枚め＝好評だったミックス・数の内訳・スミさんの一言・日当（丸ボタンで送る）。 */
   resultHtml() {
-    const s = this.s, { icon, esc } = this.kit, result = floorResult(s, 0), pay = result.pay;
+    const s = this.s, { icon, esc } = this.kit, result = floorResult(s, this.main?.getAllowances?.() ?? 0), pay = result.pay;
     const drinks = result.groups.reduce((sum, row) => sum + Math.round((row.drink || 0) / PRICE.drink), 0);
     const head = `<header class="fl-receipt-head">${venueMark(this.venue.id)}<b>${esc(this.venue.name)}</b>
       <span>${this.resultPage === 0 ? "本日の精算" : "営業記録"}</span><small>${this.resultPage + 1} / 2</small></header>`;
@@ -1752,7 +1752,12 @@ export class FloorScene {
         <em aria-label="${floorStage(m.avg).label}・${m.n}台"><img src="${this.art(MOOD_ART[floorStage(m.avg).id])}" alt="">${m.n}台</em></li>`).join("") : `<li class="none">提供できた一台がありませんでした</li>`}</ul>
       <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
-      <p class="fl-pay"><span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span><span style="--reward-order:1">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong style="--reward-order:2">支給額 <b>${yen(pay.total)}</b></strong></p>
+      <p class="fl-pay">
+        <strong style="--reward-order:0">日当合計 <b>${yen(pay.total)}</b></strong>
+        <span style="--reward-order:1">基本給 <b>${yen(pay.base)}</b></span>
+        <span style="--reward-order:2">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>
+        ${pay.allowances ? `<span style="--reward-order:3">手当 <b>${yen(pay.allowances)}</b></span>` : ""}
+      </p>
     </section>`;
   }
 

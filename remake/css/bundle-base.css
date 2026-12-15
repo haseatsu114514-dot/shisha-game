@@ -481,6 +481,7 @@ body.vn-open .weather-sheet.outdoor {
 .toast.show { opacity: 1; transform: none; }
 .toast.warn { border-color: var(--danger); color: #ffd6d6; }
 .toast.good { border-color: var(--good); }
+.toast-summary > small { display: block; font-weight: 400; }
 .toast.charm-bonus { border-color: var(--stat-charm); color: var(--stat-charm); }
 .toast.insight-hint { border-color: var(--stat-insight); color: var(--stat-insight); }
 .toast.charm-bonus, .toast.insight-hint { display: flex; align-items: center; gap: 6px; }

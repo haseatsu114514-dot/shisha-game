@@ -2,6 +2,7 @@ const paths = {
   sound: "M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18",
   mute: "M3 9H7L12 5V19L7 15H3Z M16 10L21 15M21 10L16 15",
   help: "M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17v.1M22 12A10 10 0 1 1 2 12A10 10 0 0 1 22 12",
+  practice: "M5 21V3l15 5-15 5",
   arrow: "M8 5L15 12L8 19",
   pause: "M8 5V19M16 5V19",
   close: "M5 5L19 19M19 5L5 19",

@@ -1,3 +1,4 @@
+import { participationCost } from "../core/util.js";
 import { state, config, save } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { addMoney } from "../core/stats.js";
@@ -64,7 +65,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       const keepBest = keepsOlderPiece(owner, pending);
       const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}・評価${held.grade}` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
-        body: `${TIER_LABEL[spec.tier]}で挽いた${spec.family === "phunnel" ? "ファンネル（保温系と好相性）" : "ストレート（直熱系と好相性）"}。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
+        body: `受け取り　${participationCost()}。 ${TIER_LABEL[spec.tier]}で挽いた${spec.family === "phunnel" ? "ファンネル（保温系と好相性）" : "ストレート（直熱系と好相性）"}。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
           + (keepBest ? `手元の同じ形・系統の器（${heldLabel}）を残す。` : "今日からシーシャ作りに使える。"),
         options: [{ label: "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
           { label: "受け取ってしまう", value: "store", test: "rokuro-store" },
@@ -75,8 +76,8 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
 
     const affordable = () => spendableMoney(owner) >= ROKURO_FEE;
     const playNow = await modal({ title: ROKURO_PLACE.label, signal: controller.signal,
-      body: "ファンネルかストレートを選び、昼の行動を1回使ってハガルを挽く。焼き上がりは翌日。" + (affordable() ? "" : " 体験料が足りない。"),
-      options: [{ label: "ろくろ体験　3,000円", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
+      body: `${participationCost({ fee: ROKURO_FEE, action: "昼の行動1回" })}。窯に入れる時に精算。途中でやめると消費なし。受け取りは翌日から無料。` + (affordable() ? "" : " 体験料が足りない。"),
+      options: [{ label: "ろくろでハガルを挽く", sub: "ファンネルかストレートを選ぶ", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
         { label: "地図に戻る", value: false, test: "rokuro-back" }] });
     if (!playNow || !current() || !affordable()) return false;
     const before = currentBgm();

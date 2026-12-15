@@ -123,8 +123,8 @@ await suite("slot-growth", async check => {
         && bounds.y + bounds.height <= (test.height || 844) + 1, JSON.stringify(bounds));
       const bubble = page.locator('.reel-night .rw-bubble.show');
       if (await bubble.count()) {
-        const info = await bubble.evaluate(n => ({ whiteSpace: getComputedStyle(n).whiteSpace, width: n.clientWidth, scroll: n.scrollWidth, text: n.textContent }));
-        assert.equal(info.whiteSpace, "nowrap");
+        const info = await bubble.evaluate(n => ({ align: getComputedStyle(n).textAlign, width: n.clientWidth, scroll: n.scrollWidth, text: n.textContent }));
+        assert.equal(info.align, "center");
         assert(info.scroll <= info.width + 1, JSON.stringify(info));
         assert.doesNotMatch(info.text, /経験値|EXP|\+\d/);
       }

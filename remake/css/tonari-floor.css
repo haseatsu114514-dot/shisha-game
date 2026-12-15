@@ -1180,7 +1180,7 @@ body[data-screen="tonari-floor"] #hud { visibility: hidden; }
 /* 支給額を主役に */
 .tf-slip-pay { align-items: center; padding: 8px 18px; }
 .tf-slip-pay > span { font-size: var(--tf-small); color: var(--tf-dim); }
-.tf-slip-pay strong { font-size: 34px; line-height: 1.1; margin-left: 8px; }
+.tf-slip-pay strong { flex-basis: 100%; text-align: center; font-size: 34px; line-height: 1.1; }
 
 /* 休止の窓で札が3つ並ぶ時（はじめての営業の「ゆっくりにする」）: 主の札（幅 320px 以上）が隣の札に重なっていたので、窓を広げて列を分ける */
 .tf-pause .tf-intro-card:has(.tf-options > .tf-option:nth-child(3)) { width: 940px; }

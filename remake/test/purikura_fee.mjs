@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { participationCost } from '../js/core/util.js';
 import { PURIKURA_PHOTOS } from '../js/core/purikura-data.js';
 const photosOf = (id, lover = false) => PURIKURA_PHOTOS.filter(p => p.with === id && !!p.lover === lover);
 const root = process.env.PURIKURA_SOURCE_ROOT || fileURLToPath(new URL('../js/', import.meta.url));
@@ -33,7 +34,7 @@ async function fixture() {
  }})],
  ['core/data.js',fixed('core/data.js',{DB:{characters:{hajime:{},ageha:{},kumicho:{},kuraudo:{},tsumugi:{},rio:{},hiyori:{},adam:{role:'rival_ch1'},uezono:{role:'judge'},sensu:{role:'judge'},dr_charcoal:{role:'judge_and_hidden_boss'}}},displayName:id=>id,portraitInfo:id=>({src:id+'.webp'}),img:rel=>rel,cgUrl:id=>`img/cgs/${id}.webp`})],
  ['core/scene-art.js',fixed('core/scene-art.js',{homeRigFile:()=>null})],
- ['core/util.js',fixed('core/util.js',{el})],
+ ['core/util.js',fixed('core/util.js',{el,participationCost})],
  ['core/bus.js',fixed('core/bus.js',{emit:(...args)=>log.push({kind:'emit',args})})],
   ['daily/spot-people.js',fixed('daily/spot-people.js',{spotPeople:()=>present})],
  ['vn/engine.js',fixed('vn/engine.js',{play:async(id,opts)=>{log.push({kind:'play',id,opts});return playImpl(id,opts);}})]

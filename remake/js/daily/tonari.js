@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent, shiftPayBreakdown } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -272,8 +272,6 @@ async function baitoShift({ called, story, owner, signal }) {
   if (!current() || !await read(closing, { bg: TONARI_BG })) return false;
   if (called && !await read("remake_sumi_call_thanks", { bg: TONARI_BG })) return false;
   addMoney(pay.total);
-  const allowanceNote = pay.allowances ? `＋手当${pay.allowances.toLocaleString("ja-JP")}円` : "";
-  toast(`シフトの日当 +${pay.total.toLocaleString("ja-JP")}円（基本給${pay.base.toLocaleString("ja-JP")}円＋歩合${pay.commission.toLocaleString("ja-JP")}円${allowanceNote}）`, { kind: "good" });
   if (callingBonus) owner.flags._minto_calling_paid = shiftKey; // 同じ行動枠の再開・再入力で上乗せを重ねない。
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
@@ -284,6 +282,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (condition.health === "red" && (bonus > 0 || callingBonus > 0)) {
     toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
   }
+  toast(`日当合計 +${pay.total.toLocaleString("ja-JP")}円`, { kind: "good", detail: shiftPayBreakdown(pay) });
   // 基礎成長は訪問と同じ4。接客・片付けの両方を経験する。
   applyStats({ technique: 2, charm: 2 });
   if (!await afterShiftErrand(owner, signal) || !current()) return false;

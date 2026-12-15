@@ -115,7 +115,7 @@ function menu() {
       button("menu-quick", [el("strong", "すぐ対戦"), el("small", config.players + "人戦　／　" + levels[config.level])], () => start(params.get("tournament") === "intro"), "gold"),
       el("div.ichi-pair", [
         button("menu-start", "対戦設定", setup),
-        button("menu-intro", "入門の三口", () => start(true)),
+        button("menu-intro", [el("span", { "aria-hidden": "true" }, "⚑ "), "入門の三口"], () => start(true), "", "入門の三口で練習"),
       ]),
       sampleButton(),
       el("div.ichi-foot", [

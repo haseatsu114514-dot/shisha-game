@@ -575,7 +575,7 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "log") {
       const close = node(".log-head button");
       return {
-        tall: true, status: ["LOG", ""],
+        tall: true, status: ["", ""],
         head: src(node(".log-head")), body: src(node(".log-list")), foot: [],
         identity: root, stick: true,
         keys: close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector(".log-head button")?.click() }] : [],
