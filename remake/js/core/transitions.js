@@ -395,39 +395,67 @@ export function plainDateType(card, nodes) {
   for (const node of nodes) if (node) node.style.fontFamily = "var(--font)";
 }
 
-function flipNumber(from, value, calendar = false) {
+function flipNumber(from, value, headline = false) {
   // 旧セーブ等から文字列の全角数字が渡っても、朝の日付は DAY1 と同じ半角で描く。
   const asciiDigits = (number) => String(number).replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
   const front = asciiDigits(from ?? value), back = asciiDigits(value);
   const span = el("span.tr-flip", [el("i", { text: front }), el("i", { text: back })]);
   // 10→9 のように前面を外して桁が減っても、中央揃えの題字と「あと」「日」を動かさない。
   span.style.minWidth = `${Math.max(front.length, back.length)}ch`;
-  // 日めくりは留め具のため枠外も見える。次の紙は下へ送らず、前日の紙の裏で待たせる。
-  if (!calendar) span.lastChild.style.transform = "translateY(100%)";
+  // 縦の題字は枠から飛び出すので、夜の間は翌日の数字を隠しておく。
+  if (headline) {
+    span.dataset.digits = String(Math.max(front.length, back.length));
+    span.lastChild.style.opacity = "0";
+  } else span.lastChild.style.transform = "translateY(100%)";
   return span;
 }
 /** めくりの中断・動き軽減でも、最後に当日の面だけを残す。 */
 function finishFlip(span) {
   span.firstChild.remove();
   span.firstChild.style.transform = "none";
+  span.firstChild.style.opacity = "1";
 }
-/** 縦の日付は紙をめくり、残り日数と横の日付は数字を下から送る。どちらも朝日が差す間に終える。 */
-async function flip(span, calendar = false) {
+
+/** 縦の大きな日付は斜めに交代。残り日数と横画面の日付は従来どおり下から送る。 */
+async function flip(span, headline = false) {
   const [before, after] = span.children;
-  const duration = calendar ? 560 : 460;
-  const easing = calendar ? "ease-in-out" : EASE.inOut;
-  await Promise.all([
-    move(before, calendar ? [
-      { transform: "perspective(520px) rotateX(0deg)" },
-      { transform: "perspective(520px) rotateX(90deg)" },
-    ] : [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], duration, { easing }),
-    move(after, calendar ? [
-      { transform: "translateY(16%)", opacity: 0 },
-      { transform: "translateY(-3%)", opacity: 1, offset: .75 },
-      { transform: "none", opacity: 1 },
-    ] : [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], duration, { easing }),
-  ]);
+  if (headline) {
+    await Promise.all([
+      move(before, [
+        { transform: "none", opacity: 1 },
+        { transform: "translate(6%, 4%) rotate(3deg)", offset: .35 },
+        { transform: "translate(-62%, -74%) rotate(-13deg)", opacity: 0 },
+      ], 310, { easing: "ease-in" }),
+      move(after, [
+        { transform: "translate(65%, 48%) rotate(12deg)", opacity: 0 },
+        { transform: "translate(-4%, -3%) rotate(-2deg)", opacity: 1, offset: .68 },
+        { transform: "none", opacity: 1 },
+      ], 480, { delay: 170, easing: "cubic-bezier(.22,.66,.32,1)" }),
+    ]);
+  } else {
+    await Promise.all([
+      move(before, [{ transform: "none" }, { transform: "translateY(-100%)" }], 460, { easing: EASE.inOut }),
+      move(after, [{ transform: "translateY(100%)" }, { transform: "none" }], 460, { easing: EASE.inOut }),
+    ]);
+  }
   finishFlip(span);
+}
+
+// 街の上で月が沈み、空と日付が同時に切り替わる。窓の明暗や朝の天気は本編に合わせる。
+function cityAtDawn(card, weather, reduced, hold) {
+  const morning = el("i.tr-morning");
+  const moon = el("i.tr-moon");
+  const sun = el("i.tr-sunrise");
+  const city = el("div.tr-city", { dataset: { sky: weather || "" } }, [morning, moon, sun]);
+  card.prepend(city);
+  if (reduced) {
+    moon.hidden = true;
+    return;
+  }
+  // 朝の色と光は数字が動き始めるまで出さない。中断時には朝の絵が残る。
+  move(morning, [{ opacity: 0 }, { opacity: 1 }], 740, { delay: hold, easing: "ease-in-out" });
+  move(moon, [{ transform: "none" }, { transform: "translate(-76px, 220px)" }], 510, { delay: hold, easing: "ease-in" });
+  move(sun, [{ transform: "translate(60px, 260px)" }, { transform: "none" }], 850, { delay: hold + 40, easing: "cubic-bezier(.22,.55,.23,1)" });
 }
 
 /** いま見えている背景（#bg のいちばん上の絵）の写し。夜明けの幕の中で、眠る前と朝の場面として使う。
@@ -521,7 +549,13 @@ export async function nightToMorning(host, mid) {
       card.append(sky);
     }
     if (!(await typeReady)) plainDateType(card, [dayHead, leftFlip]);
+    const portrait = mounted.frame.portrait;
+    const hold = portrait ? 600 : 460;
     node.append(card);
+    if (portrait) {
+      if (info.dayLabel) dayHead.classList.add("chapter-label");
+      cityAtDawn(card, weather, reduced, hold);
+    }
     if (reduced) {
       finishFlip(dayFlip);
       if (leftFlip) finishFlip(leftFlip);
@@ -532,10 +566,18 @@ export async function nightToMorning(host, mid) {
       await move(node, [{ opacity: 1 }, { opacity: 0 }], 300, { easing: "ease" });
       return;
     }
-    move(card, [{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], 400, { easing: EASE.out });
+    if (portrait) {
+      move(dayHead, [
+        { transform: "translate(-65%, 18%)", opacity: 0 },
+        { transform: "translate(3%, -1%)", opacity: 1, offset: .72 },
+        { transform: "none" },
+      ], 450, { easing: "cubic-bezier(.24,.65,.32,1)" });
+      move(sub, [{ opacity: 0, transform: "translateX(26%)" }, { opacity: 1, transform: "none" }], 390, { delay: 180, easing: EASE.out });
+    }
+    move(card, [{ opacity: 0, transform: portrait ? "translateY(140px)" : "translateY(20px)" }, { opacity: 1, transform: "none" }], 400, { easing: EASE.out });
     move(rule, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 680, { delay: 140, easing: EASE.out });
-    await sleep(460);
-    // 4. めくりと同時に朝が差す。寝込んだ日はゆっくり明け、晴れの小鳥も鳴らさない。
+    await sleep(hold);
+    // 4. 日付の交代と同時に朝が差す。寝込んだ日はゆっくり明け、晴れの小鳥も鳴らさない。
     SE.tick();
     const slow = info.sick ? 1.45 : weather && weather !== "sun" ? 1.2 : 1;
     // 雨粒の範囲は横の自室の絵に合わせてある。縦では曇天の絵と青み、傘の札を使う。
@@ -548,9 +590,9 @@ export async function nightToMorning(host, mid) {
       move(sky, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], 360, { easing: EASE.out });
     }
     await light;
-    await sleep(620);
+    await sleep(portrait ? 480 : 620);
     // 5. 日付が抜けて朝の場面へ（写しは #bg と同じ絵なので、上の画面だけが戻ってくる）
-    move(card, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px)" }], 340, { easing: EASE.in });
+    move(card, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: portrait ? "translateY(160px)" : "translateY(-12px)" }], 340, { easing: EASE.in });
     await move(node, [{ opacity: 1 }, { opacity: 0 }], 380, { delay: 120, easing: "ease" });
   } finally {
     mounted.remove();

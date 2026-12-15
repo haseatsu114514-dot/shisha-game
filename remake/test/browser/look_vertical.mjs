@@ -1588,7 +1588,9 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-map-save-now")).tap();
     await waitScene(page, "map");
     assert.equal(await saved(), 51234, "the map save writes the current progress");
-    await page.locator(`${t("autosave-notice")}:text("セーブしました")`).waitFor();
+    const savedNotice = page.locator(t("autosave-notice")).filter({ hasText: "セーブしました" });
+    await savedNotice.locator(".vt-save-mark").waitFor();
+    assert.equal(await savedNotice.evaluate(node => getComputedStyle(node).pointerEvents), "none", "セーブ完了の印は地図の操作を妨げない");
 
     assert.equal(await setMoney(99999), true);
     assert.equal(await saved(), 51234);
@@ -1833,7 +1835,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
     await page.locator(t("vt-loadout-suiha")).tap();
     assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
-    assert.equal(await page.locator(".vt-loadout-delta b").count(), 0, "仕上げ違いに性能差はない");
+    assert.equal(await page.locator(".vt-loadout-delta tbody").count(), 0, "仕上げ違いに性能差はない");
     assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
@@ -1841,7 +1843,15 @@ await suite(suiteName, async (runCheck) => {
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
-    assert.match(await page.locator(".vt-loadout-delta").innerText(), /容量 12→20g/);
+    const table = page.locator(".vt-loadout-delta");
+    assert.deepEqual(await table.locator("thead th").allTextContents(), ["容量", "適温幅"]);
+    assert.deepEqual(await table.locator("tbody th").allTextContents(), ["装備中", "候補"]);
+    assert.deepEqual(await table.locator("tbody td:first-of-type").allTextContents(), ["12g", "20g"]);
+    const meters = await table.evaluate(async node => {
+      await Promise.all(node.getAnimations({ subtree: true }).map(a => a.finished));
+      return [...node.querySelectorAll(".vt-meter-fill")].map(el => el.getBoundingClientRect().width);
+    });
+    assert(meters[0] < meters[2] && meters[1] > meters[3], "みんとのハガルは容量が増え、適温幅は狭まる");
     assert.equal(await page.evaluate(() => window.__remake.state.equip.bowl), "silicone_bowl", "差を見ている間は装備を変えない");
     await page.locator(t("vt-loadout-ok")).tap();
     await menu("slot-bowl").waitFor();
@@ -1898,8 +1908,10 @@ await suite(suiteName, async (runCheck) => {
     await steel.tap();
     assert.match(await page.locator(".vt-loadout-note").innerText(), /吸い出し/);
     const delta = page.locator(".vt-loadout-delta");
-    assert.match(await delta.innerText(), /家の熟練度経験値 9→7/);
-    assert.equal(await delta.locator("b").evaluate(node => getComputedStyle(node).animationName), "none", "動き軽減では数値を弾ませない");
+    assert.equal(await delta.locator("thead th").textContent(), "家の熟練度経験値");
+    assert.deepEqual(await delta.locator("tbody td").allTextContents(), ["9", "7"]);
+    const candidate = delta.locator("tbody tr:last-child .vt-meter-fill");
+    assert.equal(await candidate.evaluate(node => getComputedStyle(node).animationName), "none", "動き軽減では最終位置でゲージを表示");
     await page.locator(t("sheet-menu-gear-back")).tap();
     assert.match(await slot.innerText(), /特注台[\s\S]*自動/, "見本を開いただけでは装備を変えない");
     await slot.tap();

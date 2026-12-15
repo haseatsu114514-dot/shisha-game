@@ -306,26 +306,49 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
 }
 
 /* 装備中 → 候補。仕上げを替えても品物の値は同じ。 */
-.vt-loadout-delta:not(:empty) {
-  display: flex; justify-content: center; flex-wrap: wrap; gap: .4em; padding: 0 .3em .4em;
-  font-size: max(12px, calc(1.4 * var(--u))); font-variant-numeric: tabular-nums;
+.vt-loadout-delta:empty { display: none; }
+.vt-loadout-delta {
+  table-layout: fixed; width: calc(100% - 2 * var(--edge)); margin: 0 auto .55em;
+  border-collapse: collapse; color: var(--vt-paper);
+  font: 700 max(12px, calc(1.4 * var(--u)))/1.28 var(--gothic); font-variant-numeric: tabular-nums;
 }
-.vt-loadout-delta b {
-  padding: .2em .65em; background: var(--vt-gold); color: var(--vt-plum);
-  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+.vt-loadout-delta :is(td, th) { padding: .12em 0 .12em .85em; }
+.vt-loadout-delta tr > :first-child { width: 4.15em; text-align: center; padding-inline: 0; }
+.vt-loadout-delta thead th { letter-spacing: .07em; }
+.vt-loadout-delta thead th::after {
+  content: ""; margin-left: .35em; display: inline-block; width: .8em; height: .7em;
+  background: var(--vt-gold); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.vt-loadout-delta [data-change="down"]::after { rotate: 180deg; }
+.vt-loadout-delta tbody tr { --bar: #c6b1ff; color: var(--bar); }
+.vt-loadout-delta tbody tr:last-child { --bar: var(--vt-gold); }
+.vt-loadout-delta tbody th {
+  background: var(--bar); color: var(--vt-plum); clip-path: polygon(8% 5%, 100% 5%, 92% 95%, 0 95%);
+}
+.vt-meter-line {
+  display: grid; grid-template-columns: minmax(0, 1fr) 3.25em; align-items: center; gap: .3em; text-align: right;
+}
+.vt-meter-track {
+  display: block; position: relative; overflow: clip; transform: skewX(-16deg); background: #473458; height: .67em;
+}
+.vt-meter-track::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, #130b21 0 1.5px, transparent 1.5px 10%);
+}
+.vt-meter-fill { display: block; height: 100%; background: var(--bar); transform-origin: left; scale: var(--to) 1; }
+.vt-loadout-delta tr:last-child .vt-meter-fill { background: linear-gradient(90deg, var(--vt-amber), var(--vt-gold)); }
+@container vtshell (min-aspect-ratio: 39 / 73) {
+  .vt-loadout:has(.vt-loadout-delta tbody) { grid-template-rows: auto minmax(calc(9 * var(--u)), 1fr) auto auto auto auto; }
+  .vt-loadout-delta { margin-bottom: .28em; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-loadout-art > * { grid-area: 1 / 1; }
   body:not(.reduce-shake) .vt-loadout-art > :last-child { animation: vt-swap .49s var(--vt-arrive) backwards; }
-  body:not(.reduce-shake) .vt-loadout-delta b { animation: vt-delta .44s ease-out .2s backwards; }
-  body:not(.reduce-shake) .vt-loadout-delta b + b { animation-delay: .29s; }
+  body:not(.reduce-shake) .vt-loadout-delta tr:last-child .vt-meter-fill { animation: vt-delta .55s var(--vt-release) .12s backwards; }
+  body:not(.reduce-shake) .vt-loadout-delta tr:last-child td + td .vt-meter-fill { animation-delay: .21s; }
   body:not(.reduce-shake) .vt-loadout-card[aria-pressed="true"] .vt-loadout-icon { animation: vt-focus .34s ease-out; }
 }
-@keyframes vt-delta {
-  from { opacity: 0; scale: .7; translate: 0 25%; }
-  48% { opacity: 1; scale: 1.05; translate: 0 -8%; }
-  72% { scale: .97; }
-}
+@keyframes vt-delta { from { scale: var(--from) 1; } }
 @keyframes vt-swap {
   from { opacity: 0; translate: 35% -12%; rotate: 9deg; scale: .84; }
   70% { opacity: 1; translate: -3% 1%; rotate: -3deg; scale: 1.04; }
@@ -373,63 +396,160 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
   72% { scale: 1.08; }
 }
 
-/* 返事の決定後だけ、同じ位置に短く残す。 */
+/* 決定した返事は選択時と同じ位置・大きさで残し、ほかの札だけ飛ばす。 */
 .vt-reply-echo { position: absolute; inset: 0; z-index: 21; pointer-events: none; overflow: hidden; }
 .vt-reply-echo > div {
   position: absolute; display: flex; align-items: center; overflow: hidden;
-  padding-inline: calc(2 * var(--u)); background: #201432ea; color: var(--vt-paper);
-  font-size: calc(1.74 * var(--u)); line-height: 1.35; letter-spacing: .03em;
+  /* .vt-choice の左端の丸と余白を含めた文字位置に合わせる。 */
+  padding-inline: calc(4.8 * var(--u)) calc(1.8 * var(--u)); background: #201432ea; color: var(--vt-paper);
+  font-size: calc(1.74 * var(--u)); font-weight: 700; line-height: 1.35; letter-spacing: .03em;
   clip-path: polygon(3% 0, 100% 3%, 97% 100%, 0 96%);
   animation: vt-scatter .32s ease-in forwards;
+}
+@container vtshell (min-aspect-ratio: 39 / 71) {
+  .vt-reply-echo > div { font-size: calc(1.6 * var(--u)); }
 }
 .vt-reply-echo .above { --fly-x: -80%; --fly-y: -70%; --spin: -11deg; }
 .vt-reply-echo .below { --fly-x: 80%; --fly-y: 70%; --spin: 11deg; }
 .vt-reply-echo .picked {
   z-index: 1; background: linear-gradient(110deg, var(--vt-amber) 0 5%, var(--vt-gold) 5.5% 93%, var(--vt-amber) 93.5%);
-  color: var(--vt-plum); animation: vt-pick .44s ease-out forwards;
+  color: var(--vt-plum); animation: vt-pick .12s ease-out .2s forwards;
 }
 /* 次の台詞は札が抜けてから読めるようにする。会話送り自体は止めない。 */
 .vt-shell:has(> .vt-reply-echo) .vt-glass > :is(.vt-text, .vt-inner, .vt-next) {
-  animation: vt-after-reply .13s ease-out .31s backwards;
+  animation: vt-after-reply .12s ease-out .32s backwards;
 }
 @keyframes vt-after-reply { from { opacity: 0; } }
 @keyframes vt-scatter { to { opacity: 0; translate: var(--fly-x) var(--fly-y); rotate: var(--spin); } }
-@keyframes vt-pick {
-  35% { scale: 1.055; rotate: -1.8deg; }
-  63% { opacity: 1; scale: 1.02; }
-  to { opacity: 0; translate: 0 -34%; }
-}
+@keyframes vt-pick { to { opacity: 0; } }
 
-/* セーブ完了。印を小さく押してからチェックを描く。 */
+/* 保存。小さな切り抜きの帯が滑り込み、金の印にチェックを引く。 */
 body .vt-autosave:not(:empty) {
-  border: 3px double #ffe477; border-radius: 4px; color: #fffef9; background: #211236f5;
-  box-shadow: 2px 2px #6032b5; rotate: -2deg;
+  isolation: isolate; padding: 0 15px 0 0; gap: 4px; height: 35px;
+  background: none; border: 0; border-radius: 0; color: #fffdf2;
+  rotate: -4deg; font-weight: 900; letter-spacing: .02em;
+  filter: drop-shadow(0 2px #180c30) drop-shadow(0 2px 3px #11091c77);
 }
-body .vt-autosave:not(:empty)::before { border-color: #ffe477; }
+body .vt-autosave:not(:empty)::before, body .vt-autosave:not(:empty)::after {
+  content: ""; position: absolute; inset: 0; width: auto; height: auto; z-index: -2; border: 0;
+  transform: none; background: #fffaf1;
+  clip-path: polygon(5% 3%,100% 10%,96% 45%,100% 40%,95% 94%,46% 100%,49% 94%,0 98%);
+}
+body .vt-autosave:not(:empty)::after {
+  inset: 2px; z-index: -1; background:
+    radial-gradient(#ffffff2b .7px, transparent 1px) right / 4px 4px,
+    linear-gradient(116deg, #6335ba 24%, #241437 24% 83%, #6537b7 83% 94%, #ffba36 94%);
+}
+.vt-save-mark {
+  position: relative; width: 40px; height: 40px; margin-left: -5px;
+  background: linear-gradient(135deg, #fff8bd, #ffdc54 53%, #ffab29 54%);
+  clip-path: polygon(8% 17%,36% 21%,48% 0,62% 16%,89% 3%,85% 35%,100% 48%,80% 66%,83% 90%,59% 83%,39% 100%,32% 80%,3% 87%,13% 59%,0 39%,19% 37%);
+}
+.vt-save-mark::before {
+  content: ""; position: absolute; inset: 19% 14% 24% 23%; background: #261335; mask: linear-gradient(black,black) left / 100% 100% no-repeat;
+  clip-path: polygon(0 56%,19% 41%,38% 61%,95% 0,78% 41%,37% 100%);
+}
+.vt-save-mark::after {
+  content: ""; position: absolute; inset: 0; background: linear-gradient(117deg, transparent 34%, #fff9da 46% 52%, transparent 64%) 120% 50% / 300% 100% no-repeat;
+}
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-autosave:not(:empty) { animation: vt-save-seal .36s ease-out; }
-  body:not(.reduce-shake) .vt-autosave:not(:empty)::before { animation: vt-check .25s ease-out .18s backwards; }
+  body:not(.reduce-shake) .vt-autosave:not(:empty) { animation: vt-save-slip .43s cubic-bezier(.23,.65,.34,1) backwards; }
+  body:not(.reduce-shake) .vt-save-mark { animation: vt-save-seal .4s ease-out .16s backwards; }
+  body:not(.reduce-shake) .vt-save-mark::before { animation: vt-check .26s ease-out .32s backwards; }
+  body:not(.reduce-shake) .vt-save-mark::after { animation: vt-glint .47s ease-in-out .64s; }
+}
+@keyframes vt-save-slip {
+  from { opacity: 0; translate: 65% -20%; }
+  70% { opacity: 1; translate: -5% 2%; }
 }
 @keyframes vt-save-seal {
-  from { opacity: 0; scale: 1.18; }
-  58% { opacity: 1; scale: .96; }
+  from { opacity: 0; scale: 1.45; rotate: -23deg; }
+  58% { opacity: 1; scale: .9; rotate: 6deg; }
 }
-@keyframes vt-check { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes vt-check { from { mask-size: 0% 100%; } to { mask-size: 100% 100%; } }
+@keyframes vt-glint { to { background-position: -20% 50%; } }
 
-/* 夜明けの日めくり。今日の紙の上で昨日の紙だけをめくる。 */
+/* 夜明け。幅720の縦の舞台で、部屋の窓から街と日付へ一枚につなぐ。 */
+.mo-portrait.tr-dawn .tr-dawn-card {
+  --night: #170f2d; --morning: #ffb354; --sky: #ff7270; --light: #ffefac;
+  --date-accent: #ffe477; --display: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  inset: 52% 0 .1%; align-content: start; gap: 0; color: #fff9e9; text-shadow: none;
+}
+.mo-portrait.tr-dawn .tr-dawn-card::before {
+  inset: -30px 0 -3px; z-index: -3; background: var(--night);
+}
+.tr-city {
+  position: absolute; top: -387px; width: 720px; height: 620px; left: 0; z-index: -2;
+  background: linear-gradient(160deg, #171138 5%, #5439b0 35%, #cd75be 61%);
+  clip-path: polygon(0 22%, 29% 18%, 22% 21%, 76% 4%, 73% 6%, 100% 0, 100% 100%, 0 100%);
+}
+.tr-city[data-sky="rain"], .tr-city[data-sky="cloud"] {
+  --sky: #7766bf; --morning: #baccf6; --light: #f6f8ff;
+}
+.sick .tr-city { --sky: #8c425b; --morning: #f2a7a2; --light: #ffd8bd; }
+.tr-city::before, .tr-city::after, .tr-morning {
+  content: ""; position: absolute; inset: 0;
+}
+.tr-morning { background: linear-gradient(166deg, var(--sky) 9%, var(--morning) 39%, var(--light) 56%); }
+.tr-moon {
+  position: absolute; left: 380px; top: 118px; width: 166px; height: 166px; border-radius: 50%;
+  box-shadow: -31px 21px 0 2px #fff7cc; filter: drop-shadow(0 0 22px #f4da8840);
+}
+.tr-sunrise {
+  position: absolute; left: 316px; top: 149px; width: 224px; height: 224px; border-radius: 50%;
+  background: var(--light); box-shadow: 0 0 0 16px #fffcdf30, 0 0 0 20px #fffcdf52, 0 0 0 43px #fffcdf30;
+}
+.tr-city:not([data-sky="sun"]) .tr-sunrise { opacity: .42; filter: blur(24px); }
+.tr-city::after { background: url("../img/ui/dawn-rooftops.svg") center / cover; }
+.tr-city::before { z-index: 1; background: #fff4cb; clip-path: polygon(0 22%, 29% 18%, 22% 21%, 76% 4%, 73% 6%, 100% 0, 100% 1.5%, 58% 12%, 63% 10%, 0 29%); }
+.mo-portrait.tr-dawn .tr-dawn-card::after {
+  content: ""; position: absolute; z-index: -1; inset: -48px 0 -3px;
+  background:
+    url("../img/ui/dawn-smoke.svg") center bottom / 100% 32% no-repeat,
+    radial-gradient(ellipse 430px 190px at 61% 80px, #6236b1 0 72%, transparent 72.5%) 0 0 / 100% 285px no-repeat,
+    radial-gradient(#b58bff3d 2.2px, transparent 2.8px) 0 0 / 12px 12px,
+    linear-gradient(160deg, #170f2d 12%, #452078 52%, #261745 72%);
+  clip-path: polygon(0 105px, 38% 50px, 26% 80px, 100% 0, 100% 100%, 0 100%);
+}
+.mo-portrait .tr-dawn-day {
+  position: relative; justify-content: center; align-items: center; gap: 16px; width: 100%; height: 266px;
+  rotate: -8deg; isolation: isolate;
+}
+.mo-portrait .tr-dawn-day::before {
+  content: ""; position: absolute; z-index: -1; inset: 20% -6% 12%;
+  background: var(--night);
+  clip-path: polygon(0 8%, 42% 18%, 34% 6%, 100% 23%, 94% 38%, 100% 59%, 35% 99%, 42% 88%, 0 94%);
+}
+.mo-portrait .tr-dawn-day small {
+  padding: 0 14px 5px 6px; position: relative; color: #fffbed;
+  font: 900 112px/1 var(--display); letter-spacing: -.085em;
+  transform: skew(-12deg); -webkit-text-stroke: 3px; text-shadow: 0 9px #6335b9;
+}
+.mo-portrait .tr-dawn-day.chapter-label small { font: 900 66px/1 var(--font); letter-spacing: -.05em; }
+.mo-portrait .tr-dawn-day small::before {
+  content: ""; position: absolute; left: 9%; top: -30%; width: 70%; height: 24%;
+  background: repeating-linear-gradient(115deg,#ffb032 0 9px,transparent 9px 16px);
+  clip-path: polygon(0 16%, 100% 74%, 0 100%);
+}
 .mo-portrait .tr-dawn-day > .tr-flip {
-  position: relative; isolation: isolate; overflow: visible; margin: 0 .08em .08em;
-  color: #211236; background: #fff2ca; border-radius: .035em; text-shadow: none;
-  box-shadow: 0 .035em #ffb032, 0 .085em #211236; rotate: -3deg;
+  overflow: visible; font: 900 310px/.96 var(--display); letter-spacing: -.09em; color: var(--date-accent);
+  transform: skewX(-10deg) scaleY(1.16); margin-right: .1em; margin-top: -.14em;
+  -webkit-text-stroke: 12px var(--night); paint-order: stroke fill;
+  filter: drop-shadow(-6px 8px #ff8d36) drop-shadow(-9px 9px var(--night));
 }
-.mo-portrait .tr-dawn-day > .tr-flip::before {
-  content: ""; position: absolute; inset: -.09em 0 auto; height: .14em; z-index: 2;
-  background: linear-gradient(90deg, transparent 17%, #fffef9 17% 24%, transparent 24% 76%, #fffef9 76% 83%, transparent 83%);
-  filter: drop-shadow(0 4px 0 #211236);
+.mo-portrait .tr-dawn-day > .tr-flip[data-digits="2"] { font-size: 270px; }
+.mo-portrait .tr-dawn-day > .tr-flip:not([data-digits="1"], [data-digits="2"]) { font-size: 194px; }
+.mo-portrait .tr-dawn-day > .tr-flip > i:not(:only-child):first-child { color: #e7dafa; }
+.mo-portrait .tr-dawn-rule {
+  width: 600px; height: 19px; background: #ffbd46; rotate: -6deg; margin: -3px 0 17px;
+  clip-path: polygon(0 60%, 37% 32%, 30% 49%, 100% 0, 92% 72%, 0 96%);
 }
-.mo-portrait .tr-dawn-day > .tr-flip i {
-  width: 100%; padding-inline: .13em; border-radius: inherit; background: #fff2ca; border-top: .085em solid #ffb032;
+.mo-portrait .tr-dawn-rule::before { content: none; }
+.mo-portrait .tr-dawn-sub:not(:empty) {
+  color: var(--night); padding: 12px 36px; background: #fff9e9; rotate: -3deg; letter-spacing: .012em;
+  max-width: 94%; justify-content: center; align-items: center; font-size: 29px; min-height: 76px;
+  clip-path: polygon(2% 0, 100% 6%, 98% 94%, 0 100%);
 }
-.mo-portrait .tr-dawn-day > .tr-flip i:not(:only-child):first-child {
-  z-index: 1; transform-origin: center top; background: #3a2065; color: #fffef9; border-color: #9567df;
-}
+.mo-portrait .tr-dawn-sub > .tr-flip { color: #53219b; font: italic 900 1.48em/1.1 var(--display); letter-spacing: -.07em; }
+.mo-portrait.tr-dawn .date-sky { margin-top: 32px; font-size: 33px; rotate: -3deg; }
+.mo-portrait.tr-dawn .tr-dawn-icon { width: 52px; height: 52px; }

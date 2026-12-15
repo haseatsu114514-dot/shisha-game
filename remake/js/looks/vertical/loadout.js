@@ -24,24 +24,45 @@ const modelUrl = (id, finish) => imgFileUrl(`shop/equipment-v2/${id}_${finish}.w
 // 「性能比較」と同じ一式の値。装着を決定するまでは候補だけを差し替えて読む。
 function equipmentDeltas(type, gear, current, item) {
   if (!current || current === item) return [];
-  const values = [];
-  const add = (label, before, after, unit = "") => {
-    if (before !== after) values.push(el("b", { text: `${label} ${before}→${after}${unit}` }));
+  const columns = [];
+  // 同じ列は装備中も候補もゼロから同じ縮尺で描く。目盛を越す新しい品物でも差は残す。
+  const add = (label, before, after, scale, format = String) => {
+    if (format(before) === format(after)) return;
+    const max = Math.max(scale, before, after);
+    columns.push({ label, before, after, max, format });
   };
   if (type === "rig") {
-    add("家の熟練度経験値", homeRigXp(current.id), homeRigXp(item.id));
+    add("家の熟練度経験値", homeRigXp(current.id), homeRigXp(item.id), 10);
   } else {
     const pieces = state.flags?._rokuro_pieces;
     const from = equipSpecOf(current.id, pieces), to = equipSpecOf(item.id, pieces);
     if (!from || !to) return [];
-    if (type === "bowl") add("容量", from.capacity, to.capacity, "g");
-    if (type === "hms") add("熱の安定", from.stabilityBonus, to.stabilityBonus);
+    if (type === "bowl") add("容量", from.capacity, to.capacity, 20, value => `${value}g`);
+    if (type === "hms") add("熱の安定", from.stabilityBonus, to.stabilityBonus, 8);
     const ratio = value => `×${value.toFixed(2)}`;
-    if (type === "charcoal") add("火力", ratio(from.power), ratio(to.power));
-    const width = equip => ratio(temperatureBands({ equip, rokuroPieces: pieces }).equipWidth);
-    add("適温幅", width(gear), width({ ...gear, [type]: item.id }));
+    if (type === "charcoal") add("火力", from.power, to.power, 1.2, ratio);
+    const width = equip => temperatureBands({ equip, rokuroPieces: pieces }).equipWidth;
+    add("適温幅", width(gear), width({ ...gear, [type]: item.id }), 1.5, ratio);
   }
-  return values;
+  if (!columns.length) return [];
+  const row = (label, key) => el("tr", [
+    el("th", { scope: "row", text: label }),
+    ...columns.map(col => el("td", [
+      el("span.vt-meter-line", [
+        el("span.vt-meter-track", { "aria-hidden": "true" }, [
+          el("i.vt-meter-fill", { style: { "--from": col.before / col.max, "--to": col[key] / col.max } }),
+        ]),
+        el("span", { text: col.format(col[key]) }),
+      ]),
+    ])),
+  ]);
+  return [
+    el("thead", [el("tr", [
+      el("td"),
+      ...columns.map(col => el("th", { scope: "col", text: col.label, dataset: { change: col.after > col.before ? "up" : "down" } })),
+    ])]),
+    el("tbody", [row("装備中", "before"), row("候補", "after")]),
+  ];
 }
 
 export function createLoadout(grid, mirror) {
@@ -80,7 +101,7 @@ export function createLoadout(grid, mirror) {
   // 他の機材を選ぶときは使用中の台を隣に置く。台そのものを選ぶときは実物の絵だけにする。
   const stand = rig && el("img.vt-loadout-model", { alt: "", decoding: "async", draggable: "false" });
   const standName = rig && el("span", { "aria-hidden": "true" });
-  const delta = el("div.vt-loadout-delta");
+  const delta = el("table.vt-loadout-delta", { "aria-label": "装備を替えたときの変化" });
   const spec = el("div.vt-loadout-spec");
   const note = el("div.vt-loadout-note");
   const ok = el("button.vtc-ok.vt-loadout-ok", {
@@ -173,7 +194,10 @@ export function createLoadout(grid, mirror) {
         { opacity: 1 }, { opacity: 0, translate: "-30% 10%", rotate: "-8deg", scale: .85 },
       ], { duration: 240, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).finally(() => previous.remove());
     }
-    delta.replaceChildren(...equipmentDeltas(type, gear, current, item));
+    if (delta.dataset.item !== item.id) {
+      delta.dataset.item = item.id;
+      delta.replaceChildren(...equipmentDeltas(type, gear, current, item));
+    }
     title.textContent = modelName(item);
     title.style.setProperty("--letters", Math.max(9, title.textContent.length));
     spec.textContent = choosingRig ? source.querySelector(".equipment-family").textContent
