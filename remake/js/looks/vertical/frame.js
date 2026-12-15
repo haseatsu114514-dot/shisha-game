@@ -368,8 +368,19 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
       if (body) body.setAttribute("href", body.dataset.held);
     }
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
-    // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う。中央なら今までどおり）
-    if (!wideStage && focusX !== 50) {
+    // 床置きと卓上で台の位置も部屋の拡大率も異なる。台の軸を人物の右に置き、ホースまで画面に残す。
+    const rig = holdingHose && copy.querySelector("svg[data-home-rig]");
+    if (rig && host.clientHeight && host.clientWidth) {
+      const room = art.viewBox.baseVal;
+      // 床置きは選択時より少し引いて両端に余白を作る。底が床から浮かないよう下端は原画に揃える。
+      const height = Math.min(720, room.height * 1.12);
+      const width = height * host.clientWidth / host.clientHeight;
+      const half = rig.width.baseVal.value / 2;
+      const axis = Math.min(width * .75, width - half);
+      const left = rig.x.baseVal.value + half - axis;
+      copy.setAttribute("viewBox", `${left} ${720 - height} ${width} ${height}`);
+    } else if (!wideStage && focusX !== 50) {
+      // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();
       const width = box.width && box.height ? Math.min(1280, 720 * box.width / box.height) : 1280;
       copy.setAttribute("viewBox", `${((1280 - width) * focusX / 100).toFixed(1)} 0 ${width.toFixed(1)} 720`);

@@ -63,7 +63,7 @@ export function createHomeBreath(picture) {
         // 口元を離れる細い流れと、ゆっくり膨らんで窓の方へ昇る煙。
         layer.breathe([
           { ...puff, dur: 1.55, size: .016, rate: 43, life: .7, swell: .12, speed: .36, spread: .14, buoy: .06, lean: true },
-          { ...puff, dur: 1.55, size: .042, rate: 23, life: 2.5, alpha: .8, speed: .55, spread: .35, buoy: .16 },
+          { ...puff, dur: 1.55, size: .037, rate: 18, life: 2.5, alpha: .68, speed: .51, spread: .32, buoy: .18 },
         ]);
       }
     }

@@ -4852,17 +4852,39 @@ await suite("look_vertical", async (check) => {
     assert.match(await page.locator(".vth-caption").innerText(), /月白ファンネル[\s\S]*金環リッド/);
     await page.locator(t("vt-home-inspect")).tap();
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
-    // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
+    // 夜景・パッケージ・主操作が縦の一画面に収まる。研究ノートを開いても配分を失わない。
+    const pick = id => page.locator(t(`vt-home-pick-${id}`));
+    for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      const fits = await page.evaluate(() => {
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const hero = rect(".vth-pic"), picks = rect(".vth-picks"), ok = rect(".vth-choice .primary");
+        const skip = rect('[data-test="vt-home-shisha-skip"]');
+        return hero.height >= innerHeight * .40 && hero.bottom <= picks.top && picks.bottom <= ok.top
+          && skip.bottom <= innerHeight && [...document.querySelectorAll(".vth-pick")].every(tile => {
+            const card = tile.getBoundingClientRect();
+            return card.left >= 0 && card.right <= innerWidth && card.bottom <= picks.bottom;
+          });
+      });
+      assert(fits, `葉選びが ${viewport.width}×${viewport.height} に収まる`);
+    }
+    await page.setViewportSize(TALL.viewport);
+    const openNotes = page.locator(t("vt-home-notes-open"));
+    assert(await page.locator(t("vt-home-research")).isHidden());
+    await pick("mint").tap();
+    await openNotes.tap();
+    assert(await page.locator(t("vt-home-research")).isVisible());
+    assert(await pick("mint").isHidden());
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
-    assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
+    await page.locator(t("vt-home-notes-back")).tap();
+    assert.equal(await openNotes.getAttribute("aria-expanded"), "false");
+    assert.equal(await pick("mint").getAttribute("aria-pressed"), "true");
+    assert.match(await pick("mint").textContent(), /12g/);
 
     // 入口で複数選べる。満杯から別の葉を混ぜ直しても、確定前は無消費。
-    const pick = id => page.locator(t(`vt-home-pick-${id}`));
-    await pick("mint").tap();
     await pick("lemon").tap();
     for (const id of ["mint", "lemon"]) {
       assert.equal(await pick(id).getAttribute("aria-pressed"), "true");
@@ -4965,6 +4987,17 @@ await suite("look_vertical", async (check) => {
     assert.match(await notice.innerText(), /ミント[\s\S]*[+]3[\s\S]*ダブルアップル[\s\S]*[+]2/);
     const [card, figure] = await Promise.all([notice.boundingBox(), breath.boundingBox()]);
     assert(card.y + card.height <= figure.y, "星ははじめの顔より上に表示");
+    assert(await page.locator(t("vt-dpad")).isHidden(), "一服中に方向操作はない");
+    const bar = await page.evaluate(() => {
+      const pic = document.querySelector(".vt-pic").getBoundingClientRect();
+      const chips = document.querySelector(".vt-chips").getBoundingClientRect();
+      const next = document.querySelector(".vt-a").getBoundingClientRect();
+      return pic.height > innerHeight * .8 && chips.right <= next.left && next.bottom <= innerHeight
+        && next.top < chips.bottom && next.height >= 40;
+    });
+    assert(bar, "一服中は絵を大きく見せ、次へと補助操作を一段にまとめる");
+    await pressA(page);
+    await page.waitForFunction(() => document.querySelector(".vt-name")?.innerText.includes("はじめ"));
     assert.equal(await hintSeen(page), false, "no rotate hint through the bedtime shisha");
   }, { ...TALL, pageEntry: entry });
 
@@ -5003,6 +5036,23 @@ await suite("look_vertical", async (check) => {
     }
     await page.locator(t("vt-home-shisha-skip")).tap();
     assert.equal(await page.evaluate(() => window.homeNight), false);
+
+    // 床置き台は卓上とは別の部屋。会話に切り替わっても、画面右側に台と黒いホースが収まる。
+    await page.evaluate(async () => { window.homeNight = (await import("./js/daily/home-shisha.js")).runHomeShisha(); });
+    await page.locator(t("vt-home-pick-mint")).tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    await page.locator(t("vt-home-mix-ok")).tap();
+    await page.locator(t("vt-home-breath")).waitFor();
+    await page.locator(`.vt-pic ${rig} image[href*="held_stand_stainless"]`).waitFor({ state: "attached" });
+    for (const viewport of [{ width: 320, height: 568 }, TALL.viewport, { width: 390, height: 920 }]) {
+      await page.setViewportSize(viewport);
+      await page.waitForFunction(selector => {
+        const frame = document.querySelector(".vt-pic").getBoundingClientRect();
+        const box = document.querySelector(`.vt-pic ${selector}`)?.getBoundingClientRect();
+        return box && box.left + box.width / 2 > frame.left + frame.width * .62
+          && box.right <= frame.right + 1 && box.top > frame.top && box.bottom < frame.top + frame.height * .8;
+      }, rig, { timeout: 5000 });
+    }
   }, { ...TALL, pageEntry: entry });
 
   await check("chapter-three-card-and-tokyo-dialog", async (page) => {

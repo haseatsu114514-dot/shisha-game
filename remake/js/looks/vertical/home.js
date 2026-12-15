@@ -1,21 +1,6 @@
-// 縦画面「煙の舞台」: 寝る前の家シーシャ（daily/home-shisha.js の小窓・#638）。
-// 2026-12-03 オーナー「家シーシャパートの見た目が今簡易的すぎるので魅力的にしたい」（要望台帳 HSN01）。
-// これまでは汎用のシート（sheet-mirror.js）に写していて、葉の一覧の行が折れて読みにくく、絵も台の切り抜きだけだった。
-// 本編の小窓（#modal の .modal-box.home-shisha-dialog）の今の段を読み、縦の画面に組み直す:
-//   上の絵 … 窓辺の卓上台かラグの上の自前の台（core/scene-art.js の HOME_SHISHA_BG。この後の会話の背景と同じ絵）
-//   今夜の一服（setup）  … 台の名前・一言・使う物と、選択肢（葉を選んでミックス・レシピ帳から選ぶ・今日は寝る）
-//   葉を詰める（mix）    … 絵の上にボウルと12gの目盛り（1gごとに葉の色で埋まる）と配合の割合、下に葉の箱の棚（押すと1g）、
-//                          選んだ葉の −／＋ と「これで吸う」「やめる」
-//   レシピ帳（recipes）  … 作れるレシピの札（材料の色の点と割合の数）
-//   レシピの確認（confirm）… 目盛りにレシピどおりの配合を出し、使う葉と残り・熟練度の見込み
-// 押した操作は本編の小窓のボタンへ中継する（葉の消費、判定、保存は本編のまま。ここは表示と中継だけ）。
-// 見た目は css/look-vertical-home.css（look-vertical.css から読む）。
-//
-// 2026-12-04 オーナー「あとまだUIとかがCSSくさいから↑のコンセプト（リラックスと研究）でAPIとか挟んで見た目整えて」（HSN09）:
-// 下を「夜の机の上の研究ノート」に描き直した。机の天板・ノートの頁・葉の缶を並べる棚板・クラフト紙と真鍮の札・真鍮のつまみ・
-// 12gの目盛りを置く真鍮の盆は、画像生成 API で描いた部品（remake/img/ui/home-lab/・原画は asset_sources/home-lab-20261204/）。
-// 今夜の一服の頁には研究ノート（近かった組み合わせの気づき・daily/home-research.js）と見つけたレシピの数を書き、
-// 葉を詰める段では、今の組み合わせがノートやレシピ帳にあれば、前の配合と気づきを頁の切れ端に出す（レシピの名前は見つけるまで出さない）。
+// 寝る前の家シーシャ。縦画面では窓辺の絵から、葉選び、分量の調整、一服までをつなぐ。
+// 消費・判定・保存は daily/home-shisha.js に任せ、本編の小窓へボタン操作を中継する。
+// 研究ノートだけはこの画面で開閉し、見ている間も選んだ葉とスクロール位置を保つ。
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
@@ -28,7 +13,11 @@ import { flavorPackageArt, flavorStock, ownedFlavorIds } from "../../daily/shop.
 import { HOME_GRAMS as GRAMS, splitHomeLeaves, mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { relayTap, textOf } from "./frame.js";
 
-const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 14.9A8.2 8.2 0 1 1 9.1 4.4a6.6 6.6 0 0 0 10.5 10.5z" fill="currentColor"/></svg>';
+const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
+const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const BOOK = icon("M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14");
+const PEN = icon("m4 20 1-5L17 3a2.8 2.8 0 0 1 4 4L9 19ZM14 6l4 4M13 20h8");
+const LEAF = icon("M5 18C0 6 13 5 21 3c-1 7-1 21-16 15Zm-3 3L15 10");
 
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const usable = (button) => !!button?.isConnected && !button.disabled;
@@ -117,8 +106,13 @@ function createDial() {
   svg.classList.add("vth-ring");
   const cells = [];
   const at = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`; };
+  const step = 360 / GRAMS;
   for (let i = 0; i < GRAMS; i++) {
-    const from = i * 30 + 2.6, to = (i + 1) * 30 - 2.6, ro = 96, ri = 78;
+    const from = i * step + 1.4, to = (i + 1) * step - 1.4, ro = 93, ri = 87;
+    const tick = document.createElementNS(ns, "path");
+    tick.setAttribute("d", `M${at(i * step, 97)}L${at(i * step, i % 3 ? 100 : 104)}`);
+    tick.classList.add("vth-tick");
+    svg.append(tick);
     const path = document.createElementNS(ns, "path");
     path.setAttribute("d", `M${at(from, ro)}A${ro} ${ro} 0 0 1 ${at(to, ro)}L${at(to, ri)}A${ri} ${ri} 0 0 0 ${at(from, ri)}Z`);
     path.classList.add("vth-cell");
@@ -133,7 +127,7 @@ function createDial() {
   const unit = el("small", { text: `／${GRAMS}g` });
   const legend = el("div.vth-legend", { dataset: { test: "vt-home-legend" } });
   const root = el("div.vth-dial", { dataset: { test: "vt-home-dial" } }, [
-    el("div.vth-dial-face", [el("i.vth-tray", { "aria-hidden": "true" }), svg, bowls]),
+    el("div.vth-dial-face", [svg, bowls]),
     el("div.vth-dial-info", [el("div.vth-total", { dataset: { test: "vt-home-total" } }, [count, unit]), legend]),
   ]);
   let sig = "";
@@ -177,7 +171,7 @@ function createDial() {
 export function createHomeScene(frame) {
   const room = el("div.vth-room", { dataset: { test: "vt-home-room" } });
   const glow = el("i.vth-glow", { "aria-hidden": "true" });
-  const chip = el("div.vth-chip", { html: `${MOON}<b>寝る前の家シーシャ</b>` });
+  const chip = el("div.vth-chip", { html: `${MOON}<b>家シーシャ</b>` });
   const inspect = el("button.vth-chip.vth-inspect", { type: "button", "aria-pressed": "false",
     dataset: { test: "vt-home-inspect" }, html: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><b>装備を見る</b>' });
   const detail = el("div.vth-detail", { dataset: { test: "vt-home-detail" }, "aria-hidden": "true" });
@@ -203,7 +197,7 @@ export function createHomeScene(frame) {
     const ids = ownedFlavorIds().filter(id => flavorStock(id) > 0);
     const title = el("b", { dataset: { test: "vt-home-selection" }, "aria-live": "polite" });
     const buttons = ids.map(id => {
-      const badge = el("small");
+      const badge = el("small.vth-leaf-g");
       const button = el("button.vth-pick", {
         type: "button", dataset: { test: `vt-home-pick-${id}` },
         style: { "--leaf": flavorColor(id) },
@@ -214,13 +208,14 @@ export function createHomeScene(frame) {
           else if (picks.size < GRAMS) picks.add(id);
           refresh();
         },
-      }, [packageArt(id, 5.2), el("span", { text: leafName(id) }), badge]);
+      }, [packageArt(id, 7.4), el("span.vth-leaf-name", { text: leafName(id) }),
+        el("small.vth-level", { text: `★ ${masteryLevel(state, id, DB.flavorById)}` }), badge]);
       return { id, button, badge };
     });
     function refresh() {
       const mix = splitHomeLeaves(picks, flavorStock);
       const total = Object.values(mix).reduce((sum, n) => sum + n, 0);
-      title.textContent = !picks.size ? (ids.length > 1 ? "ミックスする葉を選ぶ（複数可）" : "今夜の葉を選ぶ")
+      title.textContent = !picks.size ? (ids.length > 1 ? "複数選択可" : "1種類")
         : `${picks.size}種類　${total}g ／ ${GRAMS}g${total < GRAMS ? "　あと" + (GRAMS - total) + "g" : ""}`;
       primary.button.textContent = picks.size ? "分量と熟練度を確認" : textOf(primary.live);
       for (const { id, button, badge } of buttons) {
@@ -228,11 +223,14 @@ export function createHomeScene(frame) {
         button.disabled = !grams && picks.size === GRAMS;
         button.setAttribute("aria-pressed", String(!!grams));
         button.setAttribute("aria-label", `${leafName(id)}　${grams ? grams + "g 選択中" : "残り" + flavorStock(id) + "g"}`);
-        badge.textContent = grams ? `${grams}g` : `★${masteryLevel(state, id, DB.flavorById)}`;
+        badge.textContent = grams ? `${grams}g` : "";
       }
     }
     refresh();
-    return el("div.vth-blend", [title, el("div.vth-picks", buttons.map(b => b.button))]);
+    return el("div.vth-blend", [
+      el("div.vth-blend-head", [el("span", { html: `${LEAF}葉を選ぶ` }), title]),
+      el("div.vth-picks", buttons.map(b => b.button)),
+    ]);
   }
 
   /** 今夜の一服: 台の名前と一言、選択肢。 */
@@ -268,9 +266,29 @@ export function createHomeScene(frame) {
     const skip = actions.find(a => a.live.dataset.test === "home-shisha-skip");
     const recipe = actions.find(a => a.live.dataset.test === "home-shisha-recipe");
     skip.button.classList.add("vth-quiet");
-    panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [note, notebookSection()]),
-      blendShelf(primary),
-      el("div.vth-actions", [primary.button, recipe?.button, skip.button]));
+    if (recipe) recipe.button.insertAdjacentHTML("afterbegin", BOOK);
+    const open = el("button.vth-action", { type: "button", html: `${PEN}研究ノート`,
+      "aria-expanded": "false", dataset: { test: "vt-home-notes-open" } });
+    const back = el("button.vth-action.vth-quiet", { type: "button", text: "葉選びに戻る",
+      dataset: { test: "vt-home-notes-back" } });
+    const choice = el("div.vth-choice", [note, blendShelf(primary), primary.button,
+      el("div.vth-library", [recipe?.button, open]), skip.button]);
+    const notes = el("div.vth-page", { hidden: true, dataset: { test: "vt-home-page" } }, [notebookSection(), back]);
+    function showNotes(show) {
+      choice.hidden = show;
+      notes.hidden = !show;
+      open.setAttribute("aria-expanded", String(show));
+      (show ? back : open).focus({ preventScroll: true });
+    }
+    open.onclick = () => showNotes(true);
+    back.onclick = () => showNotes(false);
+    notes.onkeydown = event => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        showNotes(false);
+      }
+    };
+    panel.replaceChildren(choice, notes);
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };
   }
 
@@ -282,10 +300,9 @@ export function createHomeScene(frame) {
       const badge = el("b.vth-leaf-g");
       const stock = el("small.vth-leaf-stock");
       const stars = el("small.vth-leaf-stars");
-      // 棚板の上に缶、棚の縁に値札のような紙の札（名前・残り・熟練度）。入れた量は缶の肩の真鍮の札
       const tile = el("button.vth-leaf", { type: "button", "aria-label": `${leafName(id)}を1g足す`, "aria-pressed": "false",
         style: { "--leaf": flavorColor(id) }, dataset: { test: `vt-home-leaf-${id}` } },
-      [el("span.vth-pack", [packageArt(id)]), el("i.vth-board", { "aria-hidden": "true" }),
+      [packageArt(id),
         el("span.vth-tag", [el("span.vth-leaf-name", { text: leafName(id) }), stock, stars]), badge]);
       return { id, row, plus, minus, tile, badge, stock, stars, grams: 0 };
     });
@@ -316,6 +333,7 @@ export function createHomeScene(frame) {
       if (!item || chosen === item) return;
       chosen?.tile.setAttribute("aria-pressed", "false");
       chosen = item;
+      selected.style.setProperty("--leaf", flavorColor(item.id));
       item.tile.setAttribute("aria-pressed", "true");
       item.tile.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     };
@@ -419,8 +437,8 @@ export function createHomeScene(frame) {
     inspect.hidden = mode !== "setup";
     inspect.setAttribute("aria-pressed", "false");
     inspect.lastElementChild.textContent = "装備を見る";
-    view = mode === "setup" ? setupView() : mode === "mix" ? mixView() : mode === "recipes" ? recipesView() : mode === "confirm" ? confirmView() : null;
     root.dataset.mode = mode;
+    view = mode === "setup" ? setupView() : mode === "mix" ? mixView() : mode === "recipes" ? recipesView() : mode === "confirm" ? confirmView() : null;
     if (mode !== "mix") delete root.dataset.shelf;
     dial.root.hidden = !view?.dial;
     if (!view) panel.replaceChildren();
