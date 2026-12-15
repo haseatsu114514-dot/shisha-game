@@ -138,11 +138,20 @@ assert(/盃/.test(textOf(all.ch3_prep_kumicho)) && /映画の話だ/.test(textOf
 for (const id of ["ch3_prep_kuraudo", "ch4_prep_kuraudo"]) assert(!/健太|田中|笑顔|嘘|同士/.test(textOf(all[id])), id);
 // あげはの手の震え・前夜の点の話は、帰郷の再会（ch3_ageha_reunion）で本人が話す。第3章の出発前は約束の一台を帰郷まで残す
 assert(!/震え|点の話|前夜/.test(textOf(all.ch3_prep_ageha)) && /約束/.test(textOf(all.ch3_prep_ageha)));
-// 第4章で第3章の話に触れる分岐は、その人の送り出し（クラウドはライブの夜も）の既読だけを見る。神崎の呼称は上で検査する。
+// 第4章で第3章の話に触れる分岐は、その人の送り出し・クラウドのライブ・ひよりの退勤報告の既読だけを見る。
 for (const person of ADDED) {
   const flags = all[`ch4_prep_${person}`].lines.filter(line => line.type === "condition"
     && !(person === "kumicho" && line.condition_type === "finale_seen")).map(line => line.flag);
   const allowed = [`_talk_seen_ch3_prep_${person}`, ...(person === "kuraudo" ? ["_talk_seen_ch3_prep_kuraudo_live"] : [])];
+  if (person === "hiyori") {
+    allowed.push("_ch3_read_hiyori_tokyo_contact");
+    const scene = all.ch4_prep_hiyori;
+    const dinner = scene.lines.find(line => line.flag === "_ch3_read_hiyori_tokyo_contact");
+    assert.equal(dinner?.condition_type, "flag");
+    assert.equal(dinner.next_false, "");
+    assert.match(scene.branches[dinner.next_true][0].text, /定時で消えそこねた。豚定、行こ/);
+    assert(!scene.lines.some(line => line.text?.includes("豚定")));
+  }
   assert(flags.every(flag => allowed.includes(flag)), `ch4_prep_${person}: ${flags}`);
 }
 // 第3章で凛想に頼まれた「向こうの顔」は、第4章で報告を返す（第3章の会話を読んだ時だけ）
@@ -157,7 +166,7 @@ const conditions = talks.flatMap(d => [d.lines, ...Object.values(d.branches || {
 for (const line of conditions) {
   assert(["flag", "story_seen", "finale_seen"].includes(line.condition_type), line.condition_type);
   if (line.condition_type === "flag") assert(["_talk_seen_ch2_rio_taste", "_talk_seen_ch3_prep_rio", "_met_volk",
-    ...ADDED.map(person => `_talk_seen_ch3_prep_${person}`), "_talk_seen_ch3_prep_kuraudo_live"].includes(line.flag), line.flag);
+    ...ADDED.map(person => `_talk_seen_ch3_prep_${person}`), "_talk_seen_ch3_prep_kuraudo_live", "_ch3_read_hiyori_tokyo_contact"].includes(line.flag), line.flag);
   if (line.condition_type === "story_seen") assert.equal(line.dialogue, "ch1_rio_fourth");
   if (line.condition_type === "finale_seen") assert.equal(line.char_id, "kumicho");
 }

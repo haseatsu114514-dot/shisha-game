@@ -241,12 +241,27 @@
       "comment": "第5章でドバイへ来て、最初にラクダレース場へ行った日だけ、練習レースの前の会話（ch4_camel_replay）の代わりに読む。第4章で一度でも走った人だけ（第4章で走っていない人は第5章の店先 ch5_dubai_camel_meet で会うので読まない。chapters/ch5-dubai.js）。大会・シェイクの正体には触れない。",
       "lines": [
         { "speaker": "", "face": "", "text": "朝のレース場。ハリールの白い車の横で、見覚えのある顔が両手を大きく振った。" },
-        { "speaker": "faris", "face": "normal", "text": "ハジメ！ 日本に帰ったんじゃなかったの？" },
+        { "speaker": "faris", "face": "normal", "text": "おかえり、ハジメ！" },
+        { "speaker": "hajime", "face": "smile", "text": "それも百回練習したんですか？" },
+        { "speaker": "faris", "face": "normal", "text": "一回。今のが一回目" },
         { "speaker": "hajime", "face": "smile", "text": "また来ました。……ハビーバに、会いたくなって" },
         { "speaker": "faris", "face": "normal", "text": "ハビーバ、きっと喜ぶよ。叔父さんも、顔には出さないけど絶対嬉しいんだから" },
         { "speaker": "", "face": "", "text": "柵の向こうで、ラクダの長い首が、こちらへゆっくり向いた。" },
         { "speaker": "khalil", "face": "normal", "text": "……戻ったか。乗りなさい。ハビーバが待っている" },
         { "speaker": "faris", "face": "normal", "text": "今日も連打しないでよ。リモコン、はい" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_dubai_camel_photo",
+      "lines": [
+        { "speaker": "", "face": "", "text": "レース場の柵にもたれて、ファーリスが叔父さんに声をかけた。" },
+        { "speaker": "faris", "face": "normal", "text": "叔父さん、ハビーバの写真、一枚ちょうだい。ハジメに送るから" },
+        { "speaker": "", "face": "", "text": "ハリールさんは黙ってスマホを渡した。首を少しかしげたハビーバが写っている。" },
+        { "speaker": "", "face": "", "text": "指で送っても、送っても、同じ角度の首が続く。" },
+        { "speaker": "faris", "face": "normal", "text": "……どこまで行ってもハビーバだ" },
+        { "speaker": "khalil", "face": "normal", "text": "昨日の分だ" },
+        { "speaker": "", "face": "", "text": "最後の一枚だけ、近すぎて鼻しか写っていなかった。" },
+        { "speaker": "hajime", "face": "smile", "text": "……俺、これがいいです" }
       ]
     },
     {
@@ -312,8 +327,9 @@
           { "speaker": "", "face": "", "text": "Dr.fookah ドバイ店の前。葉の缶を抱えた店員が、こちらを見て足を止めた。" },
           { "speaker": "faris", "face": "normal", "text": "ハジメ！ 日本に帰ったんじゃなかったの？" },
           { "speaker": "hajime", "face": "smile", "text": "帰りました。また、遊びに来たんです" },
-          { "speaker": "faris", "face": "normal", "text": "おかえり。前は、ゆっくり遊ぶ前に帰っちゃったよね" },
-          { "speaker": "hajime", "face": "normal", "text": "そうでした。あの時は、慌ただしくて" },
+          { "speaker": "faris", "face": "normal", "text": "おかえり、ハジメ！" },
+          { "speaker": "hajime", "face": "smile", "text": "それも百回練習したんですか？" },
+          { "speaker": "faris", "face": "normal", "text": "一回。今のが一回目" },
           { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 2, "next_true": "again_track", "next_false": "again_shop" }
         ],
         "again_shop": [

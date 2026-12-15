@@ -48,6 +48,76 @@ function paths(id, state, knownFlags = false) {
   return run(scene.lines,scene.branches || {},value,[]);
 }
 const state = (chapter,phase='daily',met={}) => ({chapter,phase,day:1,flags:{},met,stats:{},money:100000});
+// なるへの電話。第2章で実際に選んだ返事を引き継ぎ、記録のない保存ではどちらの記憶も語らない。
+{
+  const responses = paths('ch2_naru_confrontation', state(2));
+  assert.equal(responses.length, 2);
+  for (const [index, response] of [...responses, []].entries()) {
+    const save = state(3);
+    for (const row of response) if (row.type === 'set_flag') save.flags[row.flag] = true;
+    const [phone] = paths('ch3_naru_contact_before_tournament', save);
+    const naru = phone.filter(row => row.speaker === 'naru').map(row => row.text).join('\n');
+    assert.equal(naru.includes('スマホ伏せてくれた'), index === 0);
+    assert.equal(naru.includes('教えなきゃよかった'), index === 1);
+    assert.match(naru, /今、飯は食えてる/);
+  }
+}
+// 施設の静かな回に、前の客との出会いを一度だけ返す。既読印のない旧保存も通常の本文を読む。
+for (const [id, source, speaker] of [
+  ['cafe_baked','cafe_master_quiz','master_cafe'], ['choizap_scenery','choizap_oldman','old_man'],
+]) {
+  const [usual] = paths(id,state(1));
+  assert(!usual.some(row=>row.speaker===speaker));
+  for (const chapter of [1,2,5]) {
+    const save = state(chapter);
+    const seen = '_spot_seen_'+source, done = '_spot_follow_'+source;
+    assert(DB.dialogues[source].lines.some(row=>row.type==='set_flag' && row.flag===seen));
+    save.flags[seen] = true;
+    const [again] = paths(id,save);
+    assert.equal(again.filter(row=>row.speaker===speaker).length,1);
+    assert(again.some(row=>row.type==='set_flag' && row.flag===done));
+    assert.deepEqual(again.slice(-usual.length),usual);
+    save.flags[done] = true;
+    assert.deepEqual(paths(id,save),[usual]);
+  }
+}
+// 鉄の煙。借りた時だけ、どちらの来店経路でも返せる。選択による感想と報酬は変えない。
+for (const phase of ['daily','aftermath']) for (const umbrella of [undefined,1,2]) {
+  const value = state(3,phase,{volk:true});
+  if (umbrella) value.flags._ch3_volk_umbrella = umbrella;
+  for (const [id,phrase,show] of [
+    ['ch3_volk_second','三人は、濡れずに帰った',!umbrella],
+    ['ch3_outing_volk_visit_b','三人は、濡れずに帰った',!umbrella],
+    ['ch3_volk_third','晴れの日も、来い',umbrella===1],
+    ['ch3_outing_volk_visit_c','晴れの日も、来い',umbrella===1],
+  ]) for (const rows of paths(id,value)) {
+    assert.equal(rows.filter(row => row.text?.includes(phrase)).length, Number(show), id);
+    assert.equal(rows.filter(row => row.type==='apply').length, Number(id.startsWith('ch3_volk_')), id);
+  }
+}
+// てつこの膝。立とうとした方だけ引き留める。どちらも台本内で回復・時間消費・好感度付与をしない。
+{
+  const [stay,stand] = paths('ch3_outing_tetsuko_lap',state(3));
+  assert(stay.some(row=>row.text==='もう少しいる') && !stay.some(row=>row.text==='……延長ですね'));
+  assert(stand.some(row=>row.text==='そろそろ立つ') && stand.some(row=>row.text==='……延長ですね'));
+  assert([...stay,...stand].every(row=>!row.type && !row.affinity && !row.stats));
+}
+// 再会後のtonari。店長就任はひよりの好感度や本人の訪問回数に依存しない。
+for (const value of [state(1), state(2, 'aftermath'), state(5)]) {
+  const [lines] = paths('hiyori_tonari_followup', value);
+  const call = value.chapter === 5 ? '店長さん' : '新人くん';
+  assert.deepEqual(lines.filter(row => row.text?.startsWith('お水、おかわり')).map(row => row.text), ['お水、おかわりください。' + call]);
+}
+// 静かな席を一緒に調整した後だけ、次の夜に二人で黙って座れる。どちらを選んでも思い出は一つ。
+for (const value of [state(2), state(2, 'aftermath'), state(5)]) {
+  const id = 'samechan_shop_closing_check';
+  assert.equal(paths(id, value).length, 1);
+  value.flags._samechan_quiet_seat_done = true;
+  const [movie, quiet] = paths(id, value);
+  assert(movie.some(row => row.text?.includes('映画の話')) && !movie.some(row => row.text?.includes('余は寝た')));
+  assert(quiet.some(row => row.voice === 'korochan' && row.text === '余は寝た。返事は要らぬ'));
+  for (const rows of [movie, quiet]) assert.deepEqual(rows.filter(row => row.type === 'remember').map(row => row.memory_id), ['samechan_notes']);
+}
 // #2056: 大会前・大会後・後続章でも、神崎の素性を公表済みとして扱わない。
 for (const value of [state(2), state(2,'cleared'), state(3)]) {
   for (const id of ['ch2_tournament_entrance','ch2_kumicho_third','ch2_kumicho_fourth','ch2_kumicho_after_ch2']) {

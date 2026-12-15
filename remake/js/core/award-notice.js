@@ -53,7 +53,7 @@ async function next() {
   document.body.append(node);
   root.dataset.awardNotice = item.award.tier;
   requestAnimationFrame(() => requestAnimationFrame(() => node.classList.add("show")));
-  if (item.award.tier === "platinum" || item.award.tier === "gold") SE.jingle?.(); else SE.get?.();
+  if (item.award.tier === "platinum" || item.award.tier === "gold") SE.specialAward?.(); else SE.get?.();
   await new Promise(resolve => setTimeout(resolve, queue.length ? AWARD_NOTICE_QUEUED_MS : AWARD_NOTICE_MS));
   node.classList.remove("show");
   node.classList.add("out");

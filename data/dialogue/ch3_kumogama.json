@@ -39,6 +39,16 @@
     {
       "dialogue_id": "ch3_kumogama_pickup",
       "lines": [{ "speaker": "meguru", "face": "smile", "text": "はじめくんの器、窯から出しておいたよ。……割らずに我慢した。君の器だからね" }]
+    },
+    {
+      "dialogue_id": "ch3_kumogama_photo",
+      "lines": [
+        { "speaker": "meguru", "face": "normal", "text": "はじめくんの器、窯から出しておいたよ" },
+        { "speaker": "", "text": "器を差し出しかけて、メグルさんの手が止まった。" },
+        { "speaker": "meguru", "face": "normal", "text": "ちょっと待って。写真、一枚いい？" },
+        { "speaker": "hajime", "face": "surprise", "text": "いいですけど、そっち、歪んでますよ" },
+        { "speaker": "meguru", "face": "smile", "text": "うん。その歪み、僕が何回やっても出ないんだよ" }
+      ]
     }
   ]
 }

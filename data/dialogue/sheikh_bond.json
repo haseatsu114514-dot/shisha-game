@@ -1064,16 +1064,78 @@
           "text": "署名の欄には、長い正式な名前の代わりに、小さな葡萄の絵が一つ描いてあった。"
         },
         {
+          "speaker": "sheikh",
+          "face": "smile",
+          "text": "追伸。君なら、何の絵で署名する？"
+        },
+        {
           "speaker": "hajime",
           "face": "smile",
           "text": "（返事の署名、何の絵にしよう）"
+        },
+        {
+          "type": "choice",
+          "prompt": "返事の署名について聞かれている",
+          "id": "ch5_sheikh_signature",
+          "choices": [
+            { "text": "葡萄", "next": "grape" },
+            { "text": "水のグラス", "next": "water" },
+            { "text": "市場のごみ袋", "next": "bag" }
+          ]
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "返事を写真に撮って、ひと足先に屋敷へ送った。"
         },
         {
           "speaker": "",
           "face": "",
           "text": "封筒の底に、往復の切符が入っていた。"
         }
-      ]
+      ],
+      "branches": {
+        "grape": [
+          { "speaker": "", "face": "", "text": "シェイクの葡萄をまねて描いた。俺の方が、一粒多い。" },
+          { "type": "set_flag", "flag": "_ch5_sheikh_grape" }
+        ],
+        "water": [
+          { "speaker": "", "face": "", "text": "市場で、俺の前に滑らせてくれた水のグラスを描いた。" },
+          { "type": "set_flag", "flag": "_ch5_sheikh_water" }
+        ],
+        "bag": [
+          { "speaker": "", "face": "", "text": "あの日、開けてくれと頼まれたごみ袋。落ちていた紙コップも一つ、描き足した。" },
+          { "type": "set_flag", "flag": "_ch5_sheikh_bag" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_sheikh_framed_reply",
+      "lines": [
+        { "speaker": "", "face": "", "text": "屋敷に着くと、シェイクが真っ先に書斎へ案内してくれた。" },
+        { "speaker": "", "face": "", "text": "机の上の小さな額に、俺が送った返事の、署名だけが入っていた。" },
+        { "type": "condition", "condition_type": "flag", "flag": "_ch5_sheikh_bag", "next_true": "bag", "next_false": "other" }
+      ],
+      "branches": {
+        "other": [
+          { "type": "condition", "condition_type": "flag", "flag": "_ch5_sheikh_water", "next_true": "water", "next_false": "grape" }
+        ],
+        "grape": [
+          { "speaker": "sheikh", "face": "serious", "text": "私の葡萄より、一粒多いな" },
+          { "speaker": "hajime", "face": "surprise", "text": "数えたんですか？" },
+          { "speaker": "sheikh", "face": "smug", "text": "次の手紙は、私が勝つ" }
+        ],
+        "water": [
+          { "speaker": "", "face": "", "text": "絵のグラスの隣に、同じ形のグラスが一つ。シェイクが水を注いだ。" },
+          { "speaker": "sheikh", "face": "smile", "text": "煙より先に、水だ" },
+          { "speaker": "", "face": "", "text": "市場で会った日と同じ手が、俺の前にグラスを滑らせた。" }
+        ],
+        "bag": [
+          { "speaker": "hajime", "face": "surprise", "text": "ごみ袋、飾ったんですか？" },
+          { "speaker": "sheikh", "face": "serious", "text": "これを私に送ったのは、君が初めてだ" },
+          { "speaker": "", "face": "", "text": "シェイクは紙コップのところを指でなぞって、とうとう吹き出した。" }
+        ]
+      }
     }
   ]
 }

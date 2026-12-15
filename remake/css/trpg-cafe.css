@@ -9,6 +9,12 @@
   grid-auto-flow: column;
   grid-auto-columns: min-content;
   justify-content: center;
+  color: var(--tt-wash);
+  border-color: #c3b0ff99;
+}
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-meta > .trpg-help-button::before {
+  background: var(--tt-plum);
+  border-color: var(--tt-lilac);
 }
 #stage .trpg-campaign[data-view="shelf"] > .trpg-campaign-header .store-logo {
   display: inline-block;

@@ -158,26 +158,26 @@ assert.match(await read("remake/js/core/ui.js"), /o\.chime === "up" \? SE\.affin
 // 店のロゴが出る時に扉（早送り中は鳴らさない）。晴れた朝だけ小鳥。
 assert.match(await read("remake/js/core/store-arrival.js"), /if \(!fast\) SE\.door\?\.\(\);/);
 assert.match(await read("remake/js/core/transitions.js"), /if \(weather === "sun"\) SE\.birds\?\.\(\);/);
-// 第2〜4章の結果発表: 最終結果は拍手、1位はファンファーレも。途中の持ち点は判の一打。
+// 第2〜4章の結果発表: 最終結果は拍手、1位はスネアと歓声も。途中の持ち点は判の一打。
 for (const path of ["remake/js/chapters/ch2-tournament.js", "remake/js/chapters/ch3-tournament.js"]) {
   // 票が入る演出（TSH05）の後に鳴らすため、音は reaction() にまとめてある（鳴らす音は同じ）。
-  assert.match(await read(path), /if \(final\) \{ SE\.crowd\?\.\(2\.4\); if \(progress\(\)\.result\?\.rank === 1\) SE\.fanfare\?\.\(\); \}\n\s+else SE\.stamp\?\.\(\);/, path);
+  assert.match(await read(path), /if \(final\) \{ SE\.crowd\?\.\(2\.4\); if \(progress\(\)\.result\?\.rank === 1\) SE\.champion\?\.\(\); \}\n\s+else SE\.stamp\?\.\(\);/, path);
 }
-assert.match(await read("remake/js/chapters/ch4.js"), /if \(!result\.failure\) \{ SE\.crowd\?\.\(2\.4\); if \(result\.rank === 1\) SE\.fanfare\?\.\(\); \}/);
-// 通知に添える音: レシピ帳・会話で取ったメモはページ、黄金比はきらきら、手に入れたものは入手の音、判子は判の音。
+assert.match(await read("remake/js/chapters/ch4.js"), /if \(!result\.failure\) \{ SE\.crowd\?\.\(2\.4\); if \(result\.rank === 1\) SE\.champion\?\.\(\); \}/);
+// 通知に添える音: レシピ帳・会話で取ったメモはページ、黄金比は陶器と鉄琴、手に入れたものは入手の音、判子は判の音。
 // レシピ帳に載るのは、寝る前の家シーシャ（HSN05）と大会（HSN10）で割合の目安どおりに作った時だけ（店の練習は UXC04 のまま載らない）。
 const toastSe = async (path, text, se) => assert((await read(path)).split("\n").some(line => line.includes(text) && line.includes(`se: "${se}"`)), `${path}: ${text} → ${se}`);
 for (const path of ["remake/js/craft/steps.js", "remake/js/daily/home-shisha.js"]) {
   await toastSe(path, "レシピ帳に書き加えた", "page");
 }
-await toastSe("remake/js/craft/steps.js", "黄金比！", "twinkle");
-assert.doesNotMatch(await read("remake/js/daily/home-shisha.js"), /toast\(.*黄金比|se: "twinkle"/, "家では黄金比の通知を出さない");
+await toastSe("remake/js/craft/steps.js", "黄金比！", "goldenMix");
+assert.doesNotMatch(await read("remake/js/daily/home-shisha.js"), /toast\(.*黄金比|se: "(?:twinkle|goldenMix)"/, "家では黄金比の通知を出さない");
 assert.match(await read("remake/js/craft/steps.js"), /cs\.mode === "tournament" && !tasteDistant\(state\) \? discoverRecipe\(/, "steps.js: レシピ帳に載せるのは大会の制作だけ");
 await toastSe("remake/js/daily/spots.js", "試したい配合をメモした", "page");
 await toastSe("remake/js/vn/engine.js", "メモした", "page");
 await toastSe("remake/js/daily/shop.js", "限定フレーバー", "get");
 await toastSe("remake/js/chapters/ch5-catering.js", "くじ券を", "get");
-await toastSe("remake/js/chapters/ch5-shop-stamps.js", "店めぐり帳に判子をもらった", "stamp");
+await toastSe("remake/js/chapters/ch5-shop-stamps.js", "店めぐり帳に判子をもらった", "bookStamp");
 // 通知の音は、実在する効果音の名前だけ（書き間違いは無音になるので、ここで止める）。
 for (const path of ["remake/js/craft/steps.js", "remake/js/daily/home-shisha.js", "remake/js/daily/spots.js", "remake/js/vn/engine.js", "remake/js/daily/shop.js",
   "remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-shop-stamps.js", "remake/js/chapters/ch5-tokyo.js", "remake/js/chapters/ch5-shops.js", "remake/js/chapters/ch5-dubai.js"]) {

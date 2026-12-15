@@ -22,12 +22,15 @@ import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
 import { CLUB_MET_FLAG, CLUB_A_TALK_FLAG, DJ_COURSES, DJ_SETS, djRecords, djSetNote, djSetOpen, djTalkAfterSet, recordDjResult, runDjSet } from "../minigames/dj.js";
 import { gearOffer, ownsGear } from "../core/hobby-gear.js";
-import { arrivalGreeted, markArrival, playArrival } from "./venue-arrivals.js";
+import { VENUE_ARRIVALS, arrivalGreeted, arrivalSeenKey, arrivalTurnKey, markArrival, playArrival } from "./venue-arrivals.js";
 
 export { DJ_NIGHT, DJ_NIGHT_FIRST, djNightChoices, clubKnown } from "../minigames/dj.js";
 export { CLUB_A_TALK_FLAG };
 const DIALOGUE_IDS = ["ch3_club_first", "ch5_club_first", "ch3_club_first_after", "ch3_club_a_talk", "ch3_club_request", "ch3_club_last_set", "venue_yoru_greet", "venue_yoru_return",
-  "venue_yoru_set_S", "venue_yoru_set_A", "venue_yoru_set_B", "venue_yoru_set_C", "ch3_club_floor_edge", "ch3_club_low_corner"];
+  "venue_yoru_set_S", "venue_yoru_set_A", "venue_yoru_set_B", "venue_yoru_set_C", "ch3_club_shoes", "ch3_club_floor_edge", "ch3_club_low_corner"];
+// 入店時に靴の話を聞いた後、ほかの節目と重ならないセットの終わりに一度だけ。
+const shoes = { scene: "ch3_club_shoes", flag: arrivalSeenKey("ch3_club_shoes") };
+const floorEdge = VENUE_ARRIVALS.club_seam.pool.indexOf("ch3_club_floor_edge");
 /** 初めて入る夜の、ヨルが名乗るまでの場面。第5章で初めて会うなら第5章の場面（2026-11-07 オーナー）。 */
 export const clubFirstScene = value => value?.chapter === 5 ? "ch5_club_first" : "ch3_club_first";
 // 背景（Issue #2199）: 初回の階段の上は入口、名乗った後に階段を下りると店内（台詞の bg 行）、メニューとAの会話は店内。
@@ -143,7 +146,8 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
       const last = results.at(-1);
       if (last) toast(`針間ヨル「${firstLine(dialogues, `venue_yoru_set_${last.rank}`)}」`);
       // セットの後のヨルとの会話（初めてのA・常連のリクエスト・閉店前の交代。一度ずつ、1回に一つまで・SPC26）
-      const talk = djTalkAfterSet(owner, results);
+      const heard = owner.flags[arrivalTurnKey("club_seam")] > floorEdge;
+      const talk = djTalkAfterSet(owner, results) || (last && heard && !owner.flags[shoes.flag] && shoes);
       if (talk) {
         await setBg(INSIDE(), { fast: true });
         if (!current() || !await read(talk.scene)) break;

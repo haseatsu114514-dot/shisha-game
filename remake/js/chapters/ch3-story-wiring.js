@@ -3,7 +3,7 @@
 import { canReadOptionalStory, selectStoryEvening } from "../core/story-routes.js";
 import { characterRegion, dueTokyoVisit, visitContacts } from "../core/tokyo-visits.js";
 import { TOKYO_EVE_WINDOW } from "../core/tokyo-clock.js";
-import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
+import { chapterThreeScenes, chapterThreeProgress, recordVolkUmbrella } from "./ch3-progress.js";
 import { confessionLanded } from "./ch3-romance-entry.js";
 import { AFFINITY_RANK_PTS } from "../core/stats.js";
 
@@ -295,6 +295,7 @@ export function availableOptionalScenes(routes, value) {
  */
 export function commitOptionalRead(value, id) {
   value.flags[optionalReadFlag(id)] = true;
+  recordVolkUmbrella(value, id);
 }
 
 /**

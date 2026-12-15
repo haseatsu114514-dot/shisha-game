@@ -309,6 +309,17 @@ assert(!mukaiAfter.lines.some(line => /屋根裏|鍵/.test(line.text || "")), "t
   assert.deepEqual(volkOpen(), ["ch3_volk_third", "ch3_volk_after_ch3"], "the second visit read before the tournament is skipped");
   assert.equal(completeAftermathDetour(order, "ch3_volk_fourth"), false, "the visits keep their order");
   assert.equal(completeAftermathDetour(order, "ch3_volk_third"), true);
+  assert.equal(order.flags._ch3_volk_umbrella, undefined, "旧保存の二度目の既読だけで、傘を借りたことにはしない");
+  const rain = winningSave();
+  rain.met.volk = true;
+  beginChapterThreeAftermath(rain);
+  completeChapterThreeAftermathScene(rain, "ch3_abyss_hotel");
+  assert(completeAftermathDetour(rain, "ch3_volk_second"));
+  assert.equal(rain.flags._ch3_volk_umbrella, 1);
+  const restored = JSON.parse(JSON.stringify(rain));
+  assert(completeAftermathDetour(restored, "ch3_volk_third"));
+  assert.equal(restored.flags._ch3_volk_umbrella, 2);
+  assert.equal(completeAftermathDetour(restored, "ch3_volk_third"), false);
   assert.deepEqual(volkOpen(), ["ch3_volk_fourth", "ch3_volk_after_ch3"]);
   assert.equal(completeAftermathDetour(order, "ch3_volk_fourth"), true);
   assert.deepEqual(volkOpen(), ["ch3_volk_after_ch3"]);

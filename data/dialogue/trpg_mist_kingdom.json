@@ -1382,13 +1382,31 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "また遊びましょう。今度はサイさんもこっちの席で"
+          "text": "サイさん。ひとつご提案が"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……はい"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "次は、遊ぶ側に座りませんか"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "（あれ？ 俺の隣に、サイさんのダイスがある）"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "いいですね。どんな役になるか、楽しみです"
+          "text": "おや。もう座ってました"
         }
       ]
     },

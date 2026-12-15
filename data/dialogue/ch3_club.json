@@ -81,6 +81,15 @@
       ]
     },
     {
+      "dialogue_id": "ch3_club_shoes",
+      "lines": [
+        { "speaker": "", "text": "俺のかけた最後の曲が、まだ鳴っている。" },
+        { "speaker": "", "text": "ブースの下で、ヨルさんの靴の先が拍を取っていた。" },
+        { "speaker": "hajime", "face": "smile", "text": "ヨルさんも、靴" },
+        { "speaker": "yoru", "face": "smile", "text": "……あたし、両足だよ" }
+      ]
+    },
+    {
       "dialogue_id": "ch3_club_low_corner",
       "comment": "クラブSEAMの再訪で読む小会話（daily/venue-arrivals.js）。まだ客の少ない時間、ヨルが低い音の溜まる場所を歩いて確かめる。",
       "lines": [
