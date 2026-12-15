@@ -4,7 +4,7 @@ and bowl-silicone-black-01. Straight and phunnel pairs share their outer profile
 人物　なし
 場面　完成品を提供するときのハガル。内側はヒーマネで隠れる
 台　　render.py の各機種。皿から1.4 cmのパッキン上に脚が乗る
-HMD　 heat.py の各モデルが共通の口縁に載る。リッドのみ口を覆う
+HMD　 heat.py の各モデルが口縁に載る。80beatは脚の分だけ口縁が高い。リッドのみ口を覆う
 炭　　選択したヒーマネの内側に入る。ハガルには直接置かない
 ホース 台の右側面から奥を経て手前のハンドルまで1本
 吸い口 チップなし
@@ -14,6 +14,10 @@ from itertools import pairwise
 from math import cos, pi, sin, tau
 
 from render import cable, finish, lathe, mesh, rgb, rim
+
+# Extra length of the narrow stem in cm. Mirror in serve.js for the two
+# separately rendered HMD layers. No change to the seat, cup or tobacco volume.
+STEM_RISE = {"hagal_80beat": .7}
 
 # Wheel profiles, bottom to top (height, radius). The adapter and the raised lip
 # are common to all the finishes, including the slim sizes of the two lids.
@@ -237,8 +241,15 @@ def bowl(name):
         inner += [(7.45, .01), (6.92, .01)]
     else:
         inner += [(7.46, 1.59), (7.55, 1.21), (8.68, .94), (8.76, .83), (8.72, .64)]
-    cup = lathe("Thrown bowl", outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32),
-                                                (1.4, 1.39), outer[0]], body, n=144)
+    # Lengthen only the narrow waist, including its bore. All the rings
+    # above the waist move together, retaining their original thickness.
+    rise = STEM_RISE.get(name, 0)
+
+    def raised_height(z):
+        return z + rise * max(0, min(1, (z - 2.4) / (4.55 - 2.4)))
+
+    section = outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32), (1.4, 1.39), outer[0]]
+    cup = lathe("Thrown bowl", [(raised_height(z), r) for z, r in section], body, n=144)
 
     def radius(z):
         for (a, r), (b, s) in pairwise(outer):
@@ -252,11 +263,12 @@ def bowl(name):
 
     def trim(material, *rows):
         for z, size in rows:
-            rim(z, radius(z) - size * .17, size, material)
+            rim(raised_height(z), radius(z) - size * .17, size, material)
 
     def fluted(count, amount, twist=0):
         for v in cup.data.vertices:
-            x, y, z = v.co
+            x, y = v.co.xy
+            z = section[v.index // 144][0]
             if 1.95 < z < 6.26 and x * x + y * y > 2:
                 a = -pi + tau * (v.index % 144) / 144
                 factor = 1 + amount * cos(count * a + twist * z) * min(1, z - 1.95, 6.26 - z)

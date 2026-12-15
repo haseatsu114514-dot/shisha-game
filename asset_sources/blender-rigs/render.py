@@ -702,11 +702,16 @@ SETS = {
 
 
 def assemble_head(name, t):
-    from bowls import bowl
+    from bowls import STEM_RISE, bowl
     from heat import shield
 
     bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
     shield(hms_id)
+    # Raise the whole heat manager, including its charcoal and light.
+    if bowl_id in STEM_RISE:
+        for obj in bpy.context.scene.objects:
+            if not obj.parent:
+                obj.location.z += STEM_RISE[bowl_id]
     bowl(bowl_id)
     objects = set(bpy.context.scene.objects)
     for obj in objects:
