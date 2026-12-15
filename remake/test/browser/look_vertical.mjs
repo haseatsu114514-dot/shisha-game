@@ -4229,7 +4229,9 @@ await suite(suiteName, async (runCheck) => {
     const stable = await page.evaluate(async () => {
       const wave = document.querySelector(".vtc-w-surf");
       const glass = document.querySelector(".vtc-glass");
-      // 波が一瞬だけ水平に見えることがある。形が続けて変わらなくなってから測る。
+      const meter = document.querySelector('[data-test="water-meter"]');
+      // 波が残っていても、SVGの小数1桁の丸めで隣の高さにしばらく水平に見える。
+      // 水量から求めた静止位置に全点が揃ってから静止時間を数える。
       let previous, unchangedSince = performance.now();
       const deadline = unchangedSince + 4500;
       while (performance.now() < deadline) {
@@ -4238,7 +4240,9 @@ await suite(suiteName, async (runCheck) => {
         const path = wave.getAttribute("d");
         const ys = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
         const angle = parseFloat(glass.style.transform.slice(7));
-        if (path !== previous || Math.max(...ys) - Math.min(...ys) >= 0.05 || angle !== 0) unchangedSince = now;
+        const q = Number(meter.getAttribute("aria-valuenow")) / 100;
+        const targetY = Number((680 - q * 471).toFixed(1));
+        if (path !== previous || !ys.length || ys.some(y => y !== targetY) || angle !== 0) unchangedSince = now;
         if (now - unchangedSince >= 250) return true;
         previous = path;
       }
