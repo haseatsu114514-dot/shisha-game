@@ -51,6 +51,20 @@ async function checkFlavor(root) {
   return item.id;
 }
 
+await check("every-shop-package-decodes-at-the-registered-size", async page => {
+  const sizes = await page.evaluate(async () => {
+    const { LOADING_FLAVORS } = await import("./js/core/loading-flavors.js");
+    const { prepareFlavor } = await import("./js/core/loading-flavor-view.js");
+    return Promise.all(LOADING_FLAVORS.map(async item => {
+      const { content } = await prepareFlavor([item]);
+      const img = content.querySelector("img.loading-package");
+      return [item.id, img.naturalWidth, img.naturalHeight];
+    }));
+  });
+  assert.deepEqual(sizes, LOADING_FLAVORS.map(item => [item.id, 512, 512]));
+  assert.equal(await flavorHistory(page), null);
+}, { entry: preview });
+
 const screens = [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]];
 for (const [label, options] of screens) {
   await check(`boot-shows-one-flavor-${label}`, async page => {

@@ -191,7 +191,8 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
     assert(flavors.find(f => f.id === id)?.name.endsWith(name), id);
     assert(maker && name && captionWidth(name) <= 11, id);
     assert.equal(shop[id].url, new URL('../img/' + src, import.meta.url).href);
-    assert.deepEqual(imageSize(root + 'remake/img/' + src), { width: 512, height: 512 });
+    // quick の部分取得には店の絵がない。実画像の寸法は loading_game.mjs で全件デコードして照合する。
+    assert.deepEqual(shop[id].size, [512, 512], id);
     assert.equal(lines.length, 2);
     for (const line of lines) assert(line && !line.includes("\n") && captionWidth(line) <= 18, id + ': ' + line);
   }
