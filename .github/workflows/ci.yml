@@ -76,7 +76,7 @@ jobs:
     steps:
       # Text files of the whole repo (for the docs and legacy-term scans), plus
       # audio, fonts, loading comics, and LIME media checked by data-smoke when
-      # images are present.
+      # images are present. The asset guide links to Hajime's reference sprite.
       # Keep the other images and the full 4.4GB checkout excluded.
       - uses: actions/checkout@v4
         with:
@@ -102,7 +102,9 @@ jobs:
             *.toml
             *.lock
             /.agents/
+            /.gitattributes
             /assets/audio/
+            /assets/sprites/character_variants/new/hajime/chr_hajime_normal.png
             /remake/fonts/
             /remake/img/loading/
             /remake/img/ui/lime/
@@ -115,7 +117,10 @@ jobs:
           key: lfs-game-${{ steps.lfs-list.outputs.hash }}
           restore-keys: lfs-game-
       - name: Fetch quick-check assets stored in Git LFS
-        run: tools/ci/lfs_images.sh fetch
+        run: |
+          tools/ci/lfs_images.sh fetch
+          # portrait_metrics compares the Git blob of the LFS pointer with the recorded portrait.
+          git lfs install --local --skip-repo --skip-smudge
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
