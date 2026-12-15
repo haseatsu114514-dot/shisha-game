@@ -52,28 +52,74 @@ function presence(x, low, high, gain) {
   for (let i = 0; i < x.length; i++) x[i] += gain * mid[i];
 }
 
-// ギターは低い弦から順に弾く。ピックの位置と弾き始めの音程は左右の演奏で少しずらす。
-function guitar(root, length, random) {
-  const x = new Float64Array(length * TICK);
-  for (const [interval, delay, gain] of [[0, 0, 1], [7, .007, .79], [12, .014, .37]]) {
-    const hz = 440 * 2 ** ((root + interval - 69 + random(-.04, .04)) / 12);
-    const start = Math.round(SR * delay * random(.7, 1.3));
-    const pick = Math.PI * random(.12, .18);
-    let phase = 0;
-    for (let i = start; i < x.length; i++) {
-      const t = (i - start) / SR;
-      phase += 2 * Math.PI * hz / SR * 2 ** (.27 * Math.exp(-85*t) / 12);
-      let value = random(-.18, .18) * Math.exp(-430*t);
-      for (let k = 1; k < 36; k++) {
-        const partial = Math.sin(phase * k * (1 + .000009*k*k)) * Math.sin(k*pick);
-        value += partial * Math.exp(-t * (.78 + .54*k)) / k;
-      }
-      x[i] += value * gain * (length > 10 ? 1 + 1.4*t : 1);
+// ピックとピックアップの位置で節になる倍音を引き、弦を押さえた音は高域から減衰させる。
+// ソロの音は弦を滑らせて入り、伸ばしたところだけ左手で揺らす。
+function string(pitch, seconds, random, { mute = false, slide = 0, vibrato = 0, bass = false } = {}) {
+  const out = new Float64Array(Math.round(seconds * SR));
+  const hz = 440 * 2 ** ((pitch - 69) / 12);
+  const pick = Math.PI * random(.096, .19), pickup = Math.PI * (bass ? .28 : random(.10, .14));
+  const phase = new Float64Array(out.length);
+  let angle = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR;
+    const bend = .38 * Math.exp(-65*t) + slide * Math.exp(-54*t)
+      + vibrato * Math.min(1, Math.max(0, (t-.08)*5)) * Math.sin(37*t);
+    angle += 2 * Math.PI * hz * 2 ** (bend/12) / SR;
+    phase[i] = angle;
+    out[i] = random(-.26, .26) * Math.exp(-310*t);
+  }
+  // 鋼弦の高次倍音は整数倍よりわずかに高い。
+  const partials = Math.min(52, Math.floor(8900/hz));
+  for (let k = 1; k <= partials; k++) {
+    const partial = k * (1 + .000012*k*k);
+    const decay = Math.exp(-(mute ? 20 + k*2.4 : .84 + k*.43) / SR);
+    let amplitude = Math.sin(k*pick) * Math.sin(k*pickup) / k;
+    for (let i = 0; i < out.length; i++) {
+      out[i] += amplitude * Math.sin(partial * phase[i]);
+      amplitude *= decay;
     }
   }
-  const drive = filter(x, 136, true).map(v => Math.tanh(3.4*v));
-  const amp = filter(drive, 3500).map(v => Math.tanh(1.6*v));
-  return filter(filter(amp, 130, true), 4400);
+  return out;
+}
+
+// キャビネットの共鳴・中域のくぼみ・プレゼンスを作るピーキングEQ。
+function peakEQ(x, hz, db, q) {
+  const w = 2*Math.PI*hz/SR, a = 10 ** (db/40), alpha = Math.sin(w)/(2*q);
+  const scale = 1/(1+alpha/a);
+  const b0 = (1+alpha*a)*scale, b1 = -2*Math.cos(w)*scale;
+  const b2 = (1-alpha*a)*scale, a2 = (1-alpha/a)*scale;
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = b0*x[i] + s1;
+    s1 = b1*(x[i]-y) + s2;
+    s2 = b2*x[i] - a2*y;
+    x[i] = y;
+  }
+}
+
+// 左右で別テイクを弾き、ピッキングの粒を残したままアンプを二段歪ませる。
+function electric(pitch, ticks, random, { lead = false, mute = false, slide = 0, side = 0 } = {}) {
+  const seconds = ticks / 10;
+  const x = new Float64Array(Math.round(seconds*SR));
+  const strings = lead ? [[0, 1]] : [[0, 1], [7, .82], [12, mute ? .19 : .51]];
+  for (const [i, [interval, gain]] of strings.entries()) {
+    const note = pitch + interval + random(-.038, .038);
+    const wave = string(note, seconds, random, { mute, slide, vibrato: lead ? .28 : .026 });
+    const delay = Math.round(i * SR * random(.002, .005));
+    for (let j = delay; j < x.length; j++) x[j] += gain * wave[j-delay];
+  }
+  const di = filter(x, lead ? 280 : 190, true);
+  peakEQ(di, 1080, 4, .8);
+  const drive = filter(di.map(v => Math.tanh(4.4*v + .1) - Math.tanh(.1)), 4400);
+  const amp = drive.map(v => Math.tanh(3.2*v));
+  const cab = filter(filter(amp, 85, true), lead ? 4050 : 5100);
+  peakEQ(cab, 125, 3, 1.4);
+  peakEQ(cab, 370, -5, .86);
+  peakEQ(cab, 830, lead ? 1 : -4, 1.4);
+  peakEQ(cab, 1690 + side*180, 3, 2.1);
+  peakEQ(cab, 2550 + side*155, -3, 2.9);
+  peakEQ(cab, 3440 + side*240, 3, 2);
+  return filter(cab, 5800);
 }
 
 // 弦・鍵盤を同じ空間に置く。低域を除いて壁の反射を左右に振り、
@@ -129,7 +175,7 @@ function render(which, notes) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return low + (high - low) * seed / 4294967296;
   }
-  const drums = stereo(), band = stereo(), keys = stereo(), guitars = stereo(), bass = stereo();
+  const drums = stereo(), band = stereo(), keys = stereo(), bass = stereo();
   const buses = { bass, piano: keys, harp: keys };
   const [third, sixth] = which === "4" ? [78, 82] : [77, 83];
 
@@ -165,96 +211,159 @@ function render(which, notes) {
     put(bus, tone, time, gain * random(.94, 1.06), pan, speed, duration, release);
   }
 
-  // 低弦を指で弾く弱起と、バイオリンと金管の応答。
-  play(4, "bass", 38, .51, 0, .58);
-  play(4.1, "vc", 50, .19, .29);
+  // 一小節目は低いレをペダルに刻み、二小節目からソ→ファ→ソと上がる。
+  // 4章は旋律のミ♭・ファ♯を生かすため、ソ短調とミ♭を経由する。
+  const east = which === "4";
+  const guitars = stereo(), lead = stereo(), low = stereo();
+  const duck = new Float64Array(LENGTH).fill(1);
+
+  function riff(tick, root, ticks, mute = false, accent = 1) {
+    for (const side of [-1, 1]) {
+      const wave = electric(root, ticks, random, { mute, side });
+      put(guitars, wave, tick+.053*side, (mute ? .158 : .179)*accent,
+        .94*side, 1, ticks/10, tick >= 58 ? 1.16 : mute ? .022 : .038);
+    }
+  }
+  function solo(tick, pitch, ticks, accent, pan = .08, slide = 0) {
+    const wave = electric(pitch, ticks, random, { lead: true, slide });
+    put(lead, wave, tick+random(-.026, .026), .171*accent, pan, 1, ticks/10, tick >= 58 ? .86 : .024);
+  }
+  function pluck(tick, pitch, ticks, level) {
+    // ベースは芯の低音とピックの輪郭を分けて鳴らす。
+    const wave = string(pitch, ticks/10, random, { bass: true });
+    const grind = filter(wave, 190, true).map(v => Math.tanh(4*v));
+    const note = filter(wave, 2100).map((v, i) =>
+      .34*Math.tanh(3*v) + .088*grind[i]);
+    put(low, note, tick+.04, level, 0, 1, ticks/10, tick >= 58 ? .68 : .025);
+    play(tick, "bass", pitch+12, .23*level, 0, .21);
+  }
+  function kick(tick, level = 1) {
+    // 低い胴鳴りと高速のビーター。直後だけベースを引く。
+    put(drums, notes.kick, tick-.067, level*.69, 0, .7, .23);
+    put(drums, filter(notes.kick, 1500, true), tick-.052, level*1.15, 0, 1.22, .09);
+    const at = Math.round(tick*TICK);
+    for (let i = 0; i < TICK && at+i < LENGTH; i++) {
+      duck[at+i] = 1 - .64*level * Math.exp(-i/(.043*SR));
+    }
+  }
+  function snare(tick, level = 1) {
+    hit(tick-.068, level < .5 ? "snareSoft" : level < .9 ? "snareMid" : "snare2", .95*level, -.08);
+    if (level > .6) hit(tick-.047, "snare", .88*level, .05, .97);
+  }
+  function swell(tick, length, level) {
+    const cymbal = notes.crash.slice(0, length*TICK).reverse().map((v, i) => v*(i/(length*TICK))**2);
+    put(drums, cymbal, tick, level, .48, 1, length/10, .012);
+  }
+
+  // 紋章。シンバルを吸い込んでから低音と二つの短い打音で顔合わせへ。
+  swell(0, 4, .38);
+  riff(4, 38, 1.55, true);
+  pluck(4, 26, 1.7, 1);
+  kick(4);
+  riff(6, 38, 2.7);
   for (const [tick, pitch] of [[6, 74], [6, 81], [7, 74], [8, 76]]) {
     play(tick, "vn", pitch, .29, .23, .29);
-    play(tick, "horn", pitch-12, .24, -.29, .25);
-    play(tick, "piano", pitch-12, .26, -.15, .32);
+    play(tick, "horn", pitch-12, .21, -.29, .25);
+    play(tick, "piano", pitch-12, .25, -.15, .32);
   }
-  play(6, "brass", 69, .28, .18);
+  hit(6, "hi", .61, -.39);
+  hit(7, "lo", .56, .39);
+  snare(8, .82);
+  swell(5, 5, .34);
 
-  // 弦とピアノの右手を重ね、拍の裏は一段下の音域で軽く返す。
+  // 左右のギターは開放とブリッジミュートを交互に。二小節目の終わりで全員が切る。
+  // 各列は十六分の位置、ルート、長さ。刻みの合間にベースだけが動く。
+  const middle = east ? 39 : 41;
+  const chords = [[10, 38, 3.35], [16, 45, 1.78], [20, 38, 2.1], [24, 48, 1.7],
+    [26, 43, 3.4], [32, middle, 2.42], [36, 43, 2.75],
+    [42, east ? 46 : 48, 3.73], [46, east ? 43 : 41, 3.84], [50, 45, 4.25], [58, 38, 19]];
+  for (const chord of chords) riff(...chord);
+  for (const tick of [13, 14, 15, 18, 19, 22, 23, 29, 30, 31, 35, 54, 55]) {
+    riff(tick, tick < 26 ? 38 : tick < 36 ? 43 : 45, .92, true, tick%2 ? .82 : 1);
+  }
+  for (const [tick, root, count] of [
+    [10,26,3], [13,26,1], [14,26,2], [16,33,2], [18,26,2], [20,26,3], [23,33,1], [24,36,2],
+    [26,31,3], [29,31,1], [30,38,2], [32,middle-12,3], [35,middle-5,1], [36,31,2], [38,43,1],
+    [42,east?34:36,3], [45,31,1], [46,east?31:29,2], [48,east?34:36,2],
+    [50,33,3], [53,33,1], [54,40,1], [55,33,1], [58,26,17],
+  ]) pluck(tick, root, count, tick%2 ? .68 : .91);
+
+  // 主旋律は録音の弦とピアノにギターを合わせ、折り返しから三度下で応える。
+  const lower = east
+    ? [69,69,70,72,74,75,74,75,78,78,79,79]
+    : [69,69,71,72,72,74,74,76,77,77,79,79];
   for (const [bar, phrase] of themes[which].entries()) {
     for (const [i, pitch] of phrase.entries()) {
       const tick = 10 + bar*16 + i*2;
-      const accent = [1, .69, .88, .78, .94, .71, .80, .90][i];
-      const phraseGain = [1 - .16 * Math.sin(i * Math.PI / 7), .90 + .02*i, .99 + .025*i][bar];
-      const level = accent * phraseGain;
-      play(tick, "vn", pitch, .48*level, -.48, .39*accent, accent);
-      play(tick+.08, "vn", pitch-12, .27*level, .67, .34*accent, accent);
-      play(tick, "piano", pitch, .35*level, .37, .35*accent, accent);
-      play(tick+.055, "piano", pitch-12, .31*level, .05, .33, accent);
-      const reply = bar ? [69, 62, sixth-12, 62][i % 4] : [62, 69][i % 2];
-      play(tick+1.06, "piano", reply, .22*level, -.29, .25, .7);
-      play(tick+1.10, "harp", reply+12, .22*level, -.63, .29, .8);
+      const accent = [1, .77, .92, .78, .98, .78, .85, .93][i];
+      const length = [2.03, 1.71, 2.02, 1.9, 2.04, 1.54, 1.78, 2.02][i];
+      const slide = i === 0 ? -1.7 : i === 4 ? -.64 : 0;
+      solo(tick, pitch, length, accent, bar === 0 ? -.05 : -.26, slide);
+      if (bar === 1 || (bar === 2 && i < 4)) {
+        const harmony = lower[pitch%12] + 12*(Math.floor(pitch/12)-6);
+        solo(tick+.07, harmony, length, .69*accent, .52);
+      }
+      play(tick, "vn", pitch, .35*accent, -.41, .36*accent, accent);
+      play(tick+.09, "vn", pitch-12, .19*accent, .60, .31*accent, accent);
+      play(tick, "piano", pitch, .31*accent, .28, .34*accent, accent);
+      if (bar === 0 || (bar === 1 && i >= 6)) {
+        const reply = bar ? [69, 62, sixth-12, 62][i % 4] : [62, 69][i % 2];
+        play(tick+1.06, "piano", reply, .22*accent, -.29, .25, .7);
+        play(tick+1.1, "harp", reply+12, .22*accent, -.63, .29, .8);
+      }
     }
   }
-  for (const [tick, a, b] of [[10, third, 81], [26, 79, sixth], [42, 76, 81], [50, 73, 76], [58, 69, 74]]) {
-    const duration = tick === 42 || tick === 50 ? .87 : 1.68;
-    play(tick, "long", a, .18, -.61, duration);
-    play(tick, "long", b, .18, .61, duration);
+  for (const [tick, a, b, duration] of [[10,third,81,1.67], [26,79,sixth,1.41],
+      [42,east?74:76,east?82:79,.87], [50,73,76,.8], [58,69,74,1.94]]) {
+    play(tick, "long", a, .131, -.62, duration);
+    play(tick, "long", b, .131, .62, duration);
+  }
+  for (const [tick, root] of chords) {
+    if (tick === 16 || tick === 20 || tick === 24) continue;
+    play(tick, "vc", root+12, .23, .36);
+    play(tick, "horn", root+19, .22, -.26);
+    play(tick, "brass", root+24, .21, .36);
   }
 
-  // 最初の一発の後は弦と鍵盤を残す。二小節目から和音を畳みかける。
-  for (const [tick, root, level] of [[14, 45, .30], [18, 38, .43], [22, 45, .32]]) {
-    play(tick, "bass", root, level, 0, .43);
-    play(tick+.07, "vc", root+12, level*.54, .36, .32, .78);
+  // 二拍目・四拍目のバックビートと、ギターの裏を拾うツーバス。
+  for (const tick of [10, 13, 16, 18, 19, 20, 23, 24, 26, 29, 31, 32, 35, 36, 38,
+    42, 43, 46, 47, 50, 52, 54, 55, 58]) kick(tick, tick === 58 ? 1.22 : tick%2 ? .71 : .96);
+  for (const tick of [14, 22, 30, 38, 46, 50, 58]) snare(tick, tick === 58 ? 1.29 : 1.04);
+  for (const tick of [17, 21, 27, 33]) snare(tick+.06, .30);
+  for (const tick of [12, 14, 16, 18, 20, 22, 24, 28, 30, 32, 34, 36, 38, 44, 48]) {
+    hit(tick, tick%4 ? "open" : "hh", tick%4 ? .34 : .42, -.39);
   }
-  const chords = [[10, 5, 38], [26, 5, 38], [32, 3, 38], [36, 3, 38], [40, 2, 38],
-                  [42, 3, 36], [46, 4, 36], [50, 7, 33], [58, 16, 38]];
-  for (const [tick, length, root] of chords) {
-    for (const side of [-1, 1]) {
-      const wave = guitar(root, length, random);
-      put(guitars, wave, tick+.05*side, tick === 58 ? .14 : .095, .82*side, 1, length/10, .11);
-    }
-    play(tick+.14, "bass", root, tick === 58 ? .64 : .55, 0, length/10);
-    play(tick, "vc", root+12, .34, .37);
-    play(tick, "horn", root+19, .32, -.26);
-    play(tick, "brass", root+31, .25, .29);
-    hit(tick, "kick", .71, 0, .81);
-    if ([10, 26, 32, 36, 42, 58].includes(tick)) hit(tick, "crash", .24, [10, 36, 58].includes(tick) ? -.65 : .61, .98);
-    if ([10, 26, 58].includes(tick)) {
-      hit(tick+.10, "crash", .16, .67, 1.10);
-      hit(tick+.09, "lo", tick === 58 ? .45 : .29, 0, .64);
-    }
+  for (const tick of [10, 26, 36, 42, 50, 58]) {
+    hit(tick, "crash", .39, tick === 36 || tick === 50 ? -.67 : .67, .97);
+    if (tick === 10 || tick === 58) hit(tick+.08, "crash", .31, -.74, 1.09);
   }
-  for (const tick of [12, 14, 16, 18, 20, 22, 24, 28, 30, 34, 38]) {
-    hit(tick, tick%4 ? "hh" : "open", .25, -.29);
+  // 紋章が戻るところで溜め、左右にタムを回して最後のスネアから半拍空ける。
+  swell(37, 5, .47);
+  for (const [tick, drum, gain, pan] of [[42,"hi",.63,-.43], [43,"hiSoft",.41,-.36],
+    [44,"lo",.62,.4], [45,"loSoft",.42,.45], [48,"hi",.65,-.37], [49,"lo",.61,.5],
+    [51,"hiSoft",.51,-.41], [52,"hi",.64,-.43], [53,"lo",.69,.41], [58,"lo",.75,.28]]) {
+    hit(tick, drum, gain, pan, tick === 58 ? .71 : .96);
   }
+  snare(54, .71);
+  snare(55, .98);
+  snare(56, 1.17);
+  swell(52, 6, .47);
 
-  // 両手でタムを回してからスネアへ。弱い打音、強い打音、リムの音を弾き分ける。
-  const snare = [
-    [10, "snare2", .80], [26, "snareMid", .66], [32, "snare2", .69], [36, "snareRim", .79],
-    [40, "snareMid", .71], [42, "snare2", 1.03], [46, "snareRim", 1.20], [50, "snare2", 1.16],
-    [54.1, "snareSoft", .55], [55, "snareMid", .86], [55.94, "snare2", 1.11],
-    [56.92, "snareMid", .94], [58, "snareRim", 1.11],
-  ];
-  for (const [tick, name, level] of snare) {
-    hit(tick, name, level, -.08);
-    if (level > 1) hit(tick, "snare", level*.85, 0, .96);
-  }
-  const toms = [[43, "hi", .43], [44.10, "hiSoft", .31], [45, "lo", .45], [48, "hi", .44],
-                [49, "loSoft", .33], [51.10, "hiSoft", .28], [52, "lo", .42], [53, "loSoft", .38]];
-  for (const [tick, name, level] of toms) hit(tick, name, level, name.startsWith("hi") ? -.31 : .4, .94);
-
-  // シンバルの余韻を逆にたどって最後の一打へ。低いレを弓で残す。
-  const swell = notes.crash.slice(0, 6*TICK).reverse().map((v, i) => v * (i / (6*TICK)) ** 2);
-  put(drums, swell, 52, .38, .35, 1, .6, .012);
-  play(58, "long", 62, .20, .29, 1.97);
-
-  // 終止直前に高音を重ね、最後の和音をピアノで拾う。
+  // 和音の上でソロのレを揺らし、ピアノの分散和音で遠ざかる。
+  solo(58, 74, 16.4, .84, -.26, -.44);
+  solo(58.13, 69, 13.7, .49, .54);
+  play(58, "long", 62, .21, .29, 1.97);
   const coda = [[46, sixth], [47, 84], [49, sixth], [52, 81], [53, sixth], [55, 81], [56, 79], [57, 76],
                 [58, 81], [59, 86], [60, 81], [62, 74], [66, 74], [67, 81], [68, 86]];
-  for (const [tick, pitch] of coda) play(tick, "piano", pitch, tick < 60 ? .22 : .15, -.17);
+  for (const [tick, pitch] of coda) play(tick, "piano", pitch, .22, -.17);
   return master([0, 1].map(side => {
     const d = drums[side], b = band[side], k = keys[side], g = guitars[side];
-    const low = bass[side].map(v => .39 * Math.tanh(4*v));
-    presence(low, 115, 390, .45);
-    const wet = room(b.map((v, i) => v + .76*k[i] + .56*d[i] + .32*g[i]), side);
-    presence(d, 5700, 11500, .25);
-    return filter(b.map((v, i) => v + k[i] + .79*d[i] + g[i] + low[i] + wet[i]), 33, true);
+    const bassTrack = low[side].map((v, i) => (v + bass[side][i]) * duck[i]);
+    const echo = Math.round((side ? .30 : .20)*SR);
+    const melody = lead[side].map((v, i) => v + .18*(lead[1-side][i-echo] || 0));
+    const wet = room(b.map((v, i) => v + .84*k[i] + .66*d[i] + .45*g[i] + .74*melody[i]), side);
+    presence(d, 5400, 12000, .42);
+    return filter(b.map((v, i) => v + k[i] + .81*d[i] + g[i] + bassTrack[i] + melody[i] + wet[i]), 28, true);
   }));
 }
 

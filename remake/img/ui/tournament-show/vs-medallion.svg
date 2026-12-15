@@ -1,69 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="none">
-  <!--
-    人物なし
-    完成した台の正面紋
-    細いステンレスのステム・広いガラスベース
-    ロータス型とシリコンボウル
-    角炭二つは蓋の中
-    左ポートから左下、瓶の後ろを通り、右の硬質ハンドルへ
-    追加チップなし
-    全景、受け皿の上にハガル。周囲の煙は背景の意匠
-  -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="#121219">
+  <!-- 上に二筋の煙。左右の曲線の抜きで、水をたたえる器の輪郭を作る。 -->
   <defs>
-    <linearGradient id="gold">
-      <stop stop-color="#b96b41"/><stop offset=".19" stop-color="#ffd486"/>
-      <stop offset=".38" stop-color="#fff9d9"/><stop offset=".59" stop-color="#e6a054"/>
-      <stop offset=".82" stop-color="#aa5733"/><stop offset="1" stop-color="#ffdf97"/>
-    </linearGradient>
-    <linearGradient id="mist" x2=".2" y2="1">
-      <stop stop-color="#ffc27b"/><stop offset=".27" stop-color="#fff4dc"/>
-      <stop offset=".65" stop-color="#e5b0b2"/><stop offset="1" stop-color="#905184"/>
-    </linearGradient>
-    <linearGradient id="glass" x2=".8" y2=".25">
-      <stop stop-color="#85539b"/><stop offset=".45" stop-color="#47245c"/>
-      <stop offset=".85" stop-color="#2b1742"/><stop offset="1" stop-color="#915182"/>
-    </linearGradient>
-    <linearGradient id="water" x2=".12" y2="1">
-      <stop stop-color="#fff0ed"/><stop offset=".2" stop-color="#deb9e9"/>
-      <stop offset=".68" stop-color="#9c70d9"/><stop offset="1" stop-color="#503b83"/>
-    </linearGradient>
-    <path id="star" d="M0-16Q1 0 10 0Q1 0 0 16Q-1 0-10 0Q-1 0 0-16" fill="#fff1bf"/>
-    <g id="curl" fill="url(#mist)">
-      <path d="M-47-121C-103-114-67-63-109-56C-139-51-133-85-116-78C-128-78-124-64-115-67C-91-76-116-113-47-121Z"/>
-      <path d="M-56-87C-53-53-112-44-78-6C-109-20-106-48-104-50C-127-35-155-56-134-79C-149-47-110-44-89-62C-77-72-71-89-56-87Z"/>
-      <path d="M-47-58C-47-38-78-43-68-14C-87-41-57-43-47-58Z"/>
-      <path fill="none" stroke="#ffd798" stroke-width="2" d="M-144 0C-152-48-114-17-100-38M-112-90Q-104-120-57-129"/>
-      <use href="#star" x="-41" y="-99"/>
-      <circle cx="-38" cy="-33" r="3"/><circle cx="-46" cy="-22" r="5" stroke="#ffdfad" stroke-width="2" fill="none"/>
+    <g id="wing">
+      <path fill-rule="evenodd" d="M5 5C11-73 103-49 183-136C154-67 112-47 74-40L103-39C36-35 22 9 19 38L13 25L0 57Z
+        M29-23C74-63 98-42 152-104C110-65 52-62 29-23Z"/>
+      <path d="M35-52C66-87 127-76 168-132C132-75 83-77 35-52Z
+        M42-66C58-91 88-90 101-118C100-103 94-96 82-88L110-95Q92-85 77-83Z
+        M45-87L52-120L56-101Z"/>
+      <path d="M23 45C46 27 41-20 78-27C118-34 115 24 81 20C61 18 65-8 80-6C68-1 76 11 85 4C99-11 75-25 62-6C48 14 49 34 23 45Z"/>
+      <path fill-rule="evenodd" d="M16 66C54 22 158 43 111-30Q146-37 168-72C136-5 174 23 96 44C138 19 131 5 136-18C134 58 52 35 16 66Z
+        M133-23L147-36L138-12Z"/>
+      <path d="M50 37Q67 24 94 23Q62 29 59 39ZM96 57C164 22 154 7 173-33C159 7 171 30 96 57Z"/>
+      <path d="M17 70C47 47 108 60 128 41C116 64 90 72 62 69C77 77 84 88 111 92C73 90 58 72 17 70Z"/>
+      <path fill-rule="evenodd" d="M0 191C-2 158 58 115 2 77C33 81 45 93 65 110L47 106C47 132 15 143 0 191Z
+        M18 146Q45 116 23 94Q56 112 18 146Z"/>
+      <path d="M24 151L70 117Q48 125 24 151ZM48 84Q75 92 95 113Q64 103 48 84Z"/>
+      <path d="M149 46L137 81L128 62Z M181-28L193 0L181 28L176 0Z"/>
     </g>
   </defs>
-  <use href="#curl"/><use href="#curl" transform="scale(-1 1)"/>
-  <!-- 一本のホース、接続金具とハンドル -->
-  <path d="M-18 18C-79-8-131-17-131 30C-131 119 88 134 108 79" stroke="#1d0c25" stroke-width="18"/>
-  <path d="M-18 18C-79-8-131-17-131 30C-131 119 88 134 108 79" stroke="url(#gold)" stroke-width="11"/>
-  <g transform="translate(108 79) rotate(18)" stroke="#ffc981" fill="url(#gold)">
-    <path d="M-9 0L-6-83H6L9 0Z"/><path d="M-5-83L-3-109H3L5-83Z"/>
-    <path d="M-8-10L8-10M-7-18H7M-6-72H6" stroke="#48233a" stroke-width="4"/>
-  </g>
-  <path d="M-16 37C-16 69-33 82-62 95Q-80 104-64 119C-47 137 47 137 64 119Q80 104 62 95C33 82 16 69 16 37Z" fill="url(#glass)" stroke="#ffde9f" stroke-width="5"/>
-  <path d="M-63 105C-31 84 25 116 59 102C78 127-75 134-63 105Z" fill="url(#water)"/>
-  <path d="M-9 49Q-10 81-43 94Q-19 81-9 49M34 81L53 94Q42 94 34 81" fill="#fff4de"/>
-  <path d="M0 36V114" stroke="#e2c1ff" stroke-width="7"/>
-  <g stroke="#fff6e4" stroke-width="2.5">
-    <circle cx="14" cy="89" r="6"/><circle cx="-10" cy="81" r="4"/><circle cx="6" cy="66" r="2"/>
-    <path d="M-62 105Q-49 96-9 102T59 102"/>
-  </g>
-  <use href="#star" x="-57" y="99"/>
-  <g fill="url(#gold)" stroke="#ffe1a5" stroke-width="1.6">
-    <path d="M-10-72H10L7-1L14 14H-14L-7-1Z"/>
-    <path d="M-18 12H18L21 37H-21Z"/>
-    <path d="M-17 10L-35 2L-41 17L-20 24ZM15 12L29 1L37 12L19 23Z"/>
-    <path d="M-20-117Q-20-126 0-126Q20-126 20-117V-110H-20ZM20-117H34V-113H20Z"/>
-    <path d="M-21-106H21Q20-95 10-93L7-78H-7L-10-93Q-20-95-21-106Z"/>
-    <path d="M-55-79H55Q52-68 0-68Q-52-68-55-79Z"/>
-  </g>
-  <path stroke="#56213d" stroke-width="3" d="M-20 28H20M-15-117H-5M4-117H14M-9-5H9M-10-61H10"/>
-  <use href="#star" x="47" y="-76"/>
-  <use href="#star" x="68" y="29"/>
-  <use href="#star" x="-93" y="47"/>
+  <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+  <path d="M-8-197C26-133-80-117-11-44C-40-108 54-135-8-197Z
+    M13-172C62-112-24-94 1-38C13-98 81-104 13-172Z"/>
+  <path fill="#ca172f" d="M0-28L15 6L0 49L-15 6Z"/>
+  <path d="M0 85L13 109L0 144L-13 109Z"/>
 </svg>

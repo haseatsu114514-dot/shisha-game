@@ -1,23 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="none">
-  <!-- 台とは別に回る外輪。彫りの間を泡が巡る。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500" fill="none" stroke="#121219">
+  <!-- 三重の環。各四分円の長針と、その間の短い目盛り。 -->
   <defs>
-    <linearGradient id="rim" x2=".32" y2="1">
-      <stop stop-color="#a66845"/><stop offset=".25" stop-color="#fff3bf"/>
-      <stop offset=".48" stop-color="#cf845d"/><stop offset=".75" stop-color="#ffdfa1"/>
-      <stop offset="1" stop-color="#9f5a44"/>
-    </linearGradient>
-    <g id="arc" stroke="#ffe5b4" stroke-width="1.8">
-      <path d="M14-181Q76-178 117-137M137-117Q178-76 181-14"/>
-      <path d="M24-176Q72-170 101-143Q83-165 24-176M176-24Q170-72 143-101Q165-83 176-24Z" fill="#ffe5b4"/>
-      <circle cy="-181" r="8"/><circle cy="-181" r="3" fill="#fff6d3"/>
-      <path fill="#ffd591" stroke="none" d="M141-141Q122-126 114-130Q130-130 130-114Q126-122 141-141Z"/>
-      <path d="M127-139L139-127 127-115 115-127Z"/>
+    <g id="bezel">
+      <path stroke-width="1.5" d="M15-203A204 204 0 0 1 203-15M22-196A197 197 0 0 1 196-22"/>
+      <path fill="#121219" d="M13-187A188 188 0 0 1 114-150L95-155A185 185 0 0 0 20-181ZM187-13A188 188 0 0 0 150-114L155-95A185 185 0 0 1 181-20Z"/>
+      <path d="M0-246L9-195L0-154L-9-195ZM0-226V-170" stroke-width="2"/>
+      <path fill="#121219" d="M0-242L9-195L0-170L3-195Z"/>
+      <g transform="rotate(45)">
+        <path fill="#121219" d="M0-231L8-202L23-192L10-192L0-168L-10-192H-23L-8-202Z"/>
+        <path fill="#fff" d="M0-212L5-195L0-184L-5-195Z"/>
+        <path d="M-24-200L0-217L24-200M-32-179L-14-182L0-158L14-182L32-179"/>
+      </g>
     </g>
   </defs>
-  <g stroke="url(#rim)">
-    <circle r="164" stroke-width="5"/><circle r="157" stroke-width="1.5"/>
-    <circle r="189" stroke-width="2"/><circle r="193" stroke-width="3" stroke-dasharray="1 7.084" stroke-linecap="round"/>
-  </g>
-  <use href="#arc"/><use href="#arc" transform="rotate(90)"/>
-  <use href="#arc" transform="rotate(180)"/><use href="#arc" transform="rotate(270)"/>
+  <circle r="161"/><circle r="169" stroke-width="2.5"/>
+  <circle r="176" stroke-width="7" stroke-dasharray="2.4 4.5115"/>
+  <circle r="212" stroke-width="1.2"/>
+  <circle r="217" stroke-width="3" stroke-dasharray="1 22.505"/>
+  <use href="#bezel"/><use href="#bezel" transform="rotate(90)"/>
+  <use href="#bezel" transform="rotate(180)"/><use href="#bezel" transform="rotate(270)"/>
 </svg>

@@ -24,8 +24,9 @@ async function eventTitle(page, chapter) {
 async function closeups(page, count) {
   const intro = page.locator(".vs-overture");
   await intro.waitFor({ timeout: 20000 });
+  assert.equal(await intro.locator(".vs-shutter").evaluate(n => getComputedStyle(n).backgroundColor), "rgb(255, 255, 255)");
   assert.equal(await intro.locator(".vs-dial").count(), 1);
-  assert.equal(await intro.locator(".vs-pipe").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
+  assert.equal(await intro.locator(".vs-sigil").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
   assert.equal(await page.locator(".vs-call").textContent(), "対戦開始");
   assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.every(n =>
     n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
