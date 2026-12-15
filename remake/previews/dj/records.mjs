@@ -7,9 +7,9 @@ export const NEW_TRACKS = {
  solarTide: {file:'solarTide.mp3',title:'Solar Tide',genre:'Trance',bpm:126,firstBeat:.05,key:'A minor',camelot:'8A',energy:5,trimDb:0},
  sideStreet: {file:'sideStreet.mp3',title:'Side Street',genre:'Breaks',bpm:124,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
  afterHours: {file:'afterHours.mp3',title:'After Hours',genre:'Synthwave',bpm:116,firstBeat:.05,key:'C major',camelot:'8B',energy:1,trimDb:0},
- coastLight: {"synth":"coastLight","title":"Coast Light","genre":"EDM","bpm":124,"firstBeat":0.05,"key":"C major","camelot":"8B","energy":3,"trimDb":0},
- highWire: {"synth":"highWire","title":"High Wire","genre":"EDM","bpm":126,"firstBeat":0.05,"key":"A minor","camelot":"8A","energy":4,"trimDb":0},
- prismRush: {"synth":"prismRush","title":"Prism Rush","genre":"EDM","bpm":128,"firstBeat":0.05,"key":"A minor","camelot":"8A","energy":5,"trimDb":0}
+ coastLight: {"file":"coastLight.mp3","synth":"coastLight","title":"Coast Light","genre":"EDM","bpm":124,"firstBeat":0.05,"key":"C major","camelot":"8B","energy":3,"trimDb":0},
+ highWire: {"file":"highWire.mp3","synth":"highWire","title":"High Wire","genre":"EDM","bpm":126,"firstBeat":0.05,"key":"A minor","camelot":"8A","energy":4,"trimDb":0},
+ prismRush: {"file":"prismRush.mp3","synth":"prismRush","title":"Prism Rush","genre":"EDM","bpm":128,"firstBeat":0.05,"key":"A minor","camelot":"8A","energy":5,"trimDb":0}
 };
 
 // 160 mono RMS bins per track at 8 kHz, matching OVERVIEWS in tracks.mjs.

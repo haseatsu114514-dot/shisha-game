@@ -35,7 +35,7 @@ const party = festival ? PARTIES.find(p => p.id === 'festival') : SETS[setIndex]
 let masterTempo = true;
 let opening = party.tracks;
 let pickIndex = null;
-let retryDeck = null;
+let retryDeck = null, pendingPlay = null;
 let audio, disposed = false, frame = 0, view = { mode: 'idle' }, message = '', subMessage = '', toastUntil = 0, judgeUntil = 0, shownPlay = null, lastCount = '', shownTracks = [null, null], shownSelect = null;
 let moodShown = null, missStreak = 0, awaySince = 0, awaySaid = false, clashSince = 0, clashSaid = false, comboSaid = 0, shown = {}, particles = [];
 const SHAKES = ['shake-drop', 'shake-sway', 'shake-big', 'shake-stumble'];
@@ -66,7 +66,7 @@ function measure(t) {
 }
 addEventListener('resize', () => { geo.at = -1e9; });
 function create() {
-  retryDeck = null;
+  retryDeck = pendingPlay = null;
   audio = new DJAudio(undefined, { setIndex, opening, masterTempo, allowance: ALLOWANCE, entry: { ...quickEntry(), party } }); sfx = new DJSfx(audio);
   audio.muted = gameMuted;
   if (Number.isFinite(gameVolume)) audio.volume = Math.max(0, Math.min(.36, .18 * gameVolume / .5));
@@ -144,7 +144,7 @@ let tutorialAudio = null;
 export function snapshot() {
   const now = audio.now, m = audio.mix;
   return { set: setIndex, masterTempo, rates: audio.voices.map(v => v?.source.playbackRate.value ?? null), party: party.name, lastFx: m.lastFx, effect: audio.fx, phase: m.phase, mode: view.mode, clock: now, state: audio.context?.state || 'not-started', running: m.running,
-    tracks: m.decks.map(d => d.track), bpms: m.decks.map(d => d.bpm), sync: view.sync ? { ...view.sync } : null, jog: shown.jog || '',
+    loaded: m.decks.map((_, id) => audio.loaded(id)), tracks: m.decks.map(d => d.track), bpms: m.decks.map(d => d.bpm), sync: view.sync ? { ...view.sync } : null, jog: shown.jog || '',
     beats: m.decks.map(d => beatAt(d, now)), playing: m.decks.map(d => d.playing), phase_error: phaseError(...m.decks, now),
     mix: m.mix, master: m.master, cue: m.cue ? { ...m.cue } : null, lastPlay: m.lastPlay, floor: m.floor, fader: m.fader ? { reached: m.fader.reached, checks: m.fader.checks, hits: m.fader.hits, combo: m.fader.combo, inTime: m.fader.inTime, off: m.fader.off, fixes: m.fader.fixes, drifts: m.fader.drifts.map(d => ({ ...d })) } : null,
     scratch: m.scratch ? { ...m.scratch, remaining: scratchRemaining(m, now), sounding: !!audio.scratchVoice } : null, scratchBonus: m.scratchBonus,
@@ -158,7 +158,20 @@ export function snapshot() {
 async function pause() { try { await audio.pause(); status('停止中。▶で再開します。'); } catch (e) { status(`停止処理: ${e.message}`); } }
 for (const id of [0, 1]) {
   const key = id ? 'b' : 'a';
-  $('play-' + key).addEventListener('click', () => startDeck(id));
+  const button = $('play-' + key);
+  // Judge the press, not the release. A first touch needs the activation
+  // supplied at touch-up to unlock Web Audio on mobile browsers.
+  let pressed = false;
+  button.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || button.disabled) return;
+    pressed = e.pointerType === 'mouse' || audio.context?.state === 'running';
+    if (pressed) void startDeck(id);
+  });
+  button.addEventListener('click', e => {
+    // Keyboard and assistive activations have no preceding pointerdown.
+    if (!pressed || e.detail === 0) void startDeck(id);
+    pressed = false;
+  });
 }
 $('retry-audio').addEventListener('click', () => { if (retryDeck !== null) startDeck(retryDeck); });
 async function startDeck(id) {
@@ -174,6 +187,7 @@ async function startDeck(id) {
   if (audio.mix.decks[id].playing) { if (view?.reserved && audio.cancelReserve(id)) unreserved(id); return; } // ▶ only starts: a deck leaves the air when its transition ends
   // after an interruption (tab hidden, audio session lost) any ▶ brings back every deck that was playing, in step
   const m = audio.mix, resume = !m.running && m.phase !== 'idle' && m.resumeDecks.length > 0;
+  pendingPlay = { id, at: performance.now() };
   try {
     const started = await (resume ? player.start() : player.play(id));
     if (player !== audio || disposed) return;
@@ -184,6 +198,8 @@ async function startDeck(id) {
     if (player !== audio || disposed) return;
     retryDeck = e instanceof TrackLoadError ? id : null;
     status(`${e.message} ▶から再試行できます。`);
+  } finally {
+    if (player === audio) pendingPlay = null;
   }
 }
 /** 予約を取り消した: the press's word and ring go away, a soft click answers, and the navi is back to the count (the ▶ can be pressed again). */
@@ -315,6 +331,7 @@ function showTitle(visible) {
     put('title-best', best == null ? '' : `BEST  ${best}`);
   } else {
     library.close();
+    void audio.prepare();
     geo.at = -1e9;
     render();
     if (!params.has('shot')) $('play-a').focus({ preventScroll: true });
@@ -854,6 +871,8 @@ function showTransition(t, last = false) {
 }
 /** One line on what to work on next: the weakest of the three parts across the set. */
 function advice(r) {
+  const missed = r.transitions.reduce((n, t) => n + t.missed, 0);
+  if (missed) return `入りを${missed}回見逃したよ。次は最初の 0 で ▶`;
   if (!r.inKey) return `キーが合わないつなぎが${r.keyMisses}回で−${4*r.keyMisses}点。曲順を変えてみよう`;
   if (r.selection < 23) return `次は勢い ${party.arc[audio.mix.count].join('→')} の順に選んでみよう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
@@ -957,10 +976,10 @@ function navi(m, grid, away) {
   const challenge = m.pendingPick === 'challenge';
   const untilHead = grid.left, bars = Math.ceil(untilHead / 4), count = untilHead <= 4 && untilHead > 0 ? String(Math.ceil(untilHead)) : '';
   // 「いま！」 while a press is still taken (the OK band, 4 beats + headphones, #2456 §4); after that the navi sends the player to the next head
-  if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '遅れても頭にそろえて入る。早いほど沸く', points: [`play-${key}`] };
-  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '少し早くても大丈夫。押せば 0 でぴったり入る', points: [`play-${key}`] };
+  if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '今なら間に合う。次のカウントに回すと減点', points: [`play-${key}`] };
+  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '予約もできる。0 に近いほど高得点', points: [`play-${key}`] };
   if (fx.refused && performance.now() < fx.refused.until) return { ...out, step: 2, untilHead, warn: true, main: fx.refused.early ? `まだ早い！ カウントが出たら${sideOf(to)}の ▶` : '遅かった！ 次のカウントで ▶', sub: `あと ${bars} 小節。カウント中に押せば 0 で入る`, points: [] };
-  if (late > 0) return { ...out, step: 2, untilHead, main: '入りを逃した。次の頭を待とう', sub: `あと ${bars} 小節。カウントが出たら、0 で${sideOf(to)}の ▶`, points: [] };
+  if (late > 0) return { ...out, step: 2, untilHead, main: '入りを逃した。次の頭を待とう', sub: `入りの評価が下がった。あと ${bars} 小節で${sideOf(to)}の ▶`, points: [] };
   return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶。カウントが出るまで待とう`, sub: `入りまで あと ${bars} 小節。金の旗が金の線に重なる瞬間が入り`, points: [] };
 }
 // Give a single instruction. A correction wins over any optional flourish, and
@@ -1118,7 +1137,11 @@ function render() {
   // two decks audible but their beats rub (tempo not matched): the guests notice after a moment
   const rub = m.running && m.phase === 'mix' && !view.reserved && m.decks.every(d => d.playing) && quality(m, now) < .5;
   if (!rub) clashSince = 0; else if (!clashSince) clashSince = perf; else if (!clashSaid && perf - clashSince > 1500) { clashSaid = true; say('clash'); }
-  const n = navi(m, grid, away);
+  const waiting = pendingPlay && perf - pendingPlay.at > 120;
+  const n = waiting
+    ? { step: m.running ? 2 : 1, main: `${deckOf(pendingPlay.id)} の曲を準備中…`,
+        sub: '準備ができると自動で再生します', points: [], count: '', untilHead: null }
+    : navi(m, grid, away);
   showAction(actionCue(m, grid, now, n), n);
   for (const id of [0, 1]) {
     const key = id ? 'b' : 'a', d = m.decks[id], play = $('play-' + key);
@@ -1143,7 +1166,7 @@ function render() {
     setVar(play, '--ap', soon ? (1 + n.untilHead / 4 * .3).toFixed(3) : '1');
     setAttr($('deck-' + key), 'data-playing', String(d.playing));
     setAttr($('deck-' + key), 'data-role', scratching ? 'scratch' : !d.track ? 'empty' : d.playing && m.master === id ? 'master' : d.playing ? 'incoming' : 'next');
-    put('indicator-' + key, scratching ? 'SCRATCH' : !d.track ? 'EMPTY' : d.playing && beatAt(d, now) < 0 ? 'CUED' : d.playing ? 'ON AIR' : 'STANDBY');
+    put('indicator-' + key, waiting && pendingPlay.id === id ? '読込中' : scratching ? 'SCRATCH' : !d.track ? 'EMPTY' : d.playing && beatAt(d, now) < 0 ? 'CUED' : d.playing ? 'ON AIR' : 'STANDBY');
     if (!fx.pending) setVar($('platter-' + key), '--rotation', `${reduced.matches || !d.playing ? 0 : (mod(beatAt(d, now), 4) * 90).toFixed(1)}deg`); // held with the floor (DJF01)
     setAttr($('platter-' + key), 'aria-valuenow', String(view.sync && view.sync.deck === id ? Math.round(view.sync.error * 100) : 0)); // how far out of time, in hundredths of a beat
     $('side-' + key).classList.toggle('goal', !!cue && cue.to === id && m.running);
