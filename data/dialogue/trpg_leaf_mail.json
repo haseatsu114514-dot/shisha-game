@@ -19,7 +19,12 @@
       "role": "案内と、郵便猫ミトン",
       "color": "#b8a3cc",
       "costumeRole": "mitten",
-      "costumeSpeaker": "郵便猫ミトン"
+      "costumeSpeaker": "郵便猫ミトン",
+      "extraCostumes": {
+        "灯台守のおばあさん": "keeper",
+        "遠い町の子": "child",
+        "屋根裏の絵描き": "painter"
+      }
     },
     {
       "id": "hajime",
@@ -298,7 +303,7 @@
     {
       "id": "keeper",
       "label": "丘の灯台守へ",
-      "description": "毎晩、町に灯りをともすおじいさんへの手紙。",
+      "description": "毎晩、町に灯りをともすおばあさんへの手紙。",
       "discussion": "trpg_leaf_mail_discuss_keeper"
     },
     {
@@ -437,7 +442,7 @@
         },
         "bakery": {
           "title": "ひとつだけのパン",
-          "text": "パン屋の主人いわく、丘のおじいさんは毎晩パンを一つだけ買い、ほとんど誰とも話さずに帰る。",
+          "text": "パン屋の主人いわく、丘のおばあさんは毎晩パンを一つだけ買い、ほとんど誰とも話さずに帰る。",
           "lines": "trpg_leaf_mail_keeper_bakery"
         },
         "board": {
@@ -2471,7 +2476,7 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "ぼくのこの耳、ある人に描いてもらったんです"
+          "text": "わたしの耳は、ある人が描いてくれたんです"
         },
         {
           "speaker": "tsumugi",
@@ -2495,9 +2500,9 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "灯台守のおじいさん／物語",
+          "role": "灯台守のおばあさん／物語",
           "face": "surprise",
-          "text": "手紙？ ……わしは夜に灯りをつけているだけだよ"
+          "text": "手紙？ ……あたしは夜に灯りをつけてるだけだよ"
         },
         {
           "speaker": "tsumugi",
@@ -2507,7 +2512,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "灯台守のおじいさん／物語",
+          "role": "灯台守のおばあさん／物語",
           "face": "smile",
           "text": "あの舟が橋をくぐるまで、今夜もつけておこうかね"
         },
@@ -2571,7 +2576,7 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "返事も、ぼくが届けます"
+          "text": "返事も、わたしが届けます"
         },
         {
           "speaker": "tsumugi",
@@ -2603,7 +2608,7 @@
           "speaker": "tsumugi",
           "role": "屋根裏の絵描き／物語",
           "face": "surprise",
-          "text": "……その耳。今でも、風が吹くと伏せるのかい？"
+          "text": "……その耳。今も、風が吹くと伏せちゃうの？"
         },
         {
           "speaker": "tsumugi",
@@ -2621,7 +2626,7 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "……今度は、ぼくが窓の中にいてもいいですか？"
+          "text": "……今度は、わたしが窓の中にいてもいいですか？"
         },
         {
           "speaker": "tsumugi",
@@ -2926,7 +2931,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『丘のおじいさんは毎晩、パンを一つだけ。話す相手もいないらしくてね』"
+          "text": "『丘のおばあさんは毎晩、パンを一つだけ。話す相手もいないらしくてね』"
         },
         {
           "speaker": "hiyori",

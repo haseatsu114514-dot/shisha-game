@@ -51,7 +51,11 @@
       "role": "語り手と、家令ギルバート",
       "color": "#9b1b3f",
       "costumeRole": "gilbert",
-      "costumeSpeaker": "家令ギルバート"
+      "costumeSpeaker": "家令ギルバート",
+      "extraCostumes": {
+        "伯爵ヴァレリオ": "valerio",
+        "幽霊の客席": "ghost"
+      }
     },
     {
       "id": "hajime",

@@ -623,23 +623,27 @@ test('each authored GM role uses the actor in costume and marks GMPC in the dock
   const costumeFrames = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));
   const manifest = JSON.parse(await readFile(new URL('../data/manifest.json', import.meta.url), 'utf8'));
   const cases = [
-    ['regular_harbor', 'sai', '旅人オル', 'oru', '漁師の親方'],
-    ['regular_mail', 'sai', '郵便猫ミトン', 'mitten', '灯台守のおじいさん'],
-    ['ordinary', 'hiyori', '旅人オル', 'oru', '漁師の親方'],
-    ['shark', 'samechan', '無線のミラ', 'mira'],
-    ['leaf_mail', 'tsumugi', '郵便猫ミトン', 'mitten', '灯台守のおじいさん'],
-    ['apple_thief', 'adam', '執事ベルナール', 'bernard', '主人アルマン'],
-    ['moonflower_encore', 'kuraudo', '家令ギルバート', 'gilbert', '伯爵ヴァレリオ', 'rei'],
-    ['purikura_hero', 'sai', '写真屋のおじいさん', 'shopkeep', '魔王プリズマ'],
-    ['mist_kingdom', 'sai', '霧の王', 'herald', '霧の王女ミナ'],
+    ['regular_harbor', 'sai', '旅人オル', 'oru', { 漁師の親方: 'fisher' }],
+    ['regular_mail', 'sai', '郵便猫ミトン', 'mitten', { 灯台守のおじいさん: 'keeper', 遠い町の子: 'child', 屋根裏の絵描き: 'painter' }],
+    ['ordinary', 'hiyori', '旅人オル', 'oru', { 漁師の女親方: 'fisher' }],
+    ['shark', 'samechan', '無線のミラ', 'mira', {}],
+    ['leaf_mail', 'tsumugi', '郵便猫ミトン', 'mitten', { 灯台守のおばあさん: 'keeper', 遠い町の子: 'child', 屋根裏の絵描き: 'painter' }],
+    ['apple_thief', 'adam', '執事ベルナール', 'bernard', { 怪盗ミルフィーユ: 'thief', 主人アルマン: 'armand' }],
+    ['moonflower_encore', 'kuraudo', '家令ギルバート', 'gilbert', { 伯爵ヴァレリオ: 'valerio', 幽霊の客席: 'ghost' }, 'rei'],
+    ['purikura_hero', 'sai', '写真屋のおじいさん', 'shopkeep', { 魔王プリズマ: 'prisma', 無表情ゴーレム: 'golem' }],
+    ['mist_kingdom', 'sai', '霧の王', 'herald', { 侍従長ミルテ: 'mirute', 霧の王子ミナ: 'mina', 実況の伝令: 'messenger' }],
   ];
-  for (const [file, gm, role, costume, other, stem = gm] of cases) {
+  const pres = await load(new URL('../js/trpg/presentation.js', import.meta.url)); await pres.evaluate();
+  const { trpgLineKind, trpgRoleName, isTrpgReading } = pres.namespace;
+  for (const [file, gm, role, costume, others, stem = gm] of cases) {
     const { pictureBook, ...scenario } = JSON.parse(await readFile(new URL(`../../data/dialogue/trpg_${file}.json`, import.meta.url), 'utf8'));
     const lines = scenario.dialogues.flatMap(block => block.lines);
-    const find = role => lines.find(line => line.speaker === gm && line.role?.replace(/／物語$/, '') === role);
+    const spoken = lines.filter(l => trpgLineKind(l, gm) === 'npc').map(l => trpgRoleName(l.role)).filter(name => !isTrpgReading(name));
+    assert.deepEqual(new Set(spoken), new Set([role, ...Object.keys(others)]), file);
+    const find = name => lines.find(line => line.speaker === gm && trpgRoleName(line.role) === name);
     scenario.sessionZero = null;
     scenario.dialogues.find(block => block.dialogue_id === scenario.intro).lines = [
-      find('GM／卓の会話'), ...(other ? [find(other)] : []), find(role), find('GM／場面'),
+      find('GM／卓の会話'), ...Object.keys(others).map(find), find(role), find('GM／場面'),
     ];
     assert(scenario.dialogues.find(block => block.dialogue_id === scenario.intro).lines.every(Boolean));
     const { api, root, q } = mount(scenario, { costumeFrames, manifest });
@@ -649,11 +653,14 @@ test('each authored GM role uses the actor in costume and marks GMPC in the dock
     assert.deepEqual(label(), ['ゲームマスター', gm]);
     assert.equal(art().querySelector('.trpg-gm-badge').textContent, 'GM');
     q('trpg-next').click();
-    if (other) {
+    for (const [other, outfit] of Object.entries(others)) {
       assert.deepEqual(label(), [other, 'GMPC ' + gm]);
       const image = art().querySelector('img');
-      assert(image.getAttribute('src').endsWith(`/${stem}/chr_${stem}_${find(other).face}.webp`), image.getAttribute('src'));
+      const frame = costumeFrames[`${scenario.id}/${gm}/${outfit}`];
+      assert.equal(frame.file, `costumes/${scenario.id}/${stem}_${outfit}.webp`);
+      assert(image.getAttribute('src').endsWith('/trpg/' + frame.file), image.getAttribute('src'));
       assert.equal(image.getAttribute('alt'), other);
+      assert(image.style.width.endsWith('%'), other);
       q('trpg-next').click();
     }
     assert.deepEqual(label(), [role, 'GMPC ' + gm]);
@@ -680,6 +687,7 @@ test('all 24 NPC portraits render in .trpg-speaker-art without disturbing unpict
   const gm = gmActor.id;
   delete gmActor.costumeRole;
   delete gmActor.costumeSpeaker;
+  delete gmActor.extraCostumes;
   custom.sessionZero = null;
   custom.listen = 'custom_mix';
   const expectedNames = Object.entries(TRPG_NPC_BY_NAME);
@@ -759,6 +767,7 @@ test('all 24 NPC portraits render in .trpg-speaker-art without disturbing unpict
     const resources = { characters: s0.cast.map(c => ({ id: c.id, name: c.id })), manifest, tableTalk: {}, tutorialLines: [] };
     await entry.namespace.preloadTrpgAssets(resources, s0);
     assert(preloaded.some(u => u.endsWith('/costumes/ordinary-cup/hiyori_oru.webp')));
+    assert(preloaded.some(u => u.endsWith('/costumes/ordinary-cup/hiyori_fisher.webp')));
     assert(!preloaded.some(u => u.includes('/trpg/npc/')));
     await entry.namespace.preloadTrpgAssets(resources, custom);
     for (const id of TRPG_NPC_IDS) assert(preloaded.some(u => u.endsWith(`/trpg/npc/${id}.webp`)), id);
