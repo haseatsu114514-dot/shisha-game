@@ -2494,16 +2494,36 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   background: #151215; color: #fff4df; font: 700 4cqw/1.5 var(--gothic);
 }
 .vt-duel { display: flex; flex-direction: column; justify-content: end; flex: 1 0 auto; text-shadow: 0 2px 6px #0e0909; }
-.vt-duel-art { position: absolute; inset: 0 0 auto; height: 73%; z-index: -1; overflow: hidden; background: #2e2421 center / cover; }
+.vt-duel-art {
+  position: absolute; inset: 0 0 auto; height: 73%; z-index: -1; overflow: hidden;
+  background: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--tint) 35%, #151215), #100e12 76%);
+}
+/* 横長の初登場絵は右側に主題がある。人物の左にモチーフを残し、計器の文字は反転させない。 */
+.vt-duel-motif {
+  position: absolute; inset: 0 0 auto; height: 107cqw;
+  background: right top / cover no-repeat; transform: scaleX(-1);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.vt-duel[data-rival="adam"] .vt-duel-motif { transform: none; background-position: center 5%; }
+.vt-duel[data-rival="ageha"] .vt-duel-motif { transform: none; background-position: left top; }
+.vt-duel[data-rival="ayatori"] .vt-duel-motif { background-position: 55% top; }
+.vt-duel[data-rival="steve"] .vt-duel-motif { transform: none; background-position: 97% top; }
+.vt-duel[data-rival="master_hookah"] .vt-duel-motif { transform: none; background-position: 58% top; height: 155cqw; }
+.vt-duel[data-rival="sheikh"] .vt-duel-motif { top: -20cqw; }
 .vt-duel-art::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(0deg,#151215 0%,#151215e8 16%,transparent 55%), linear-gradient(90deg,#171016aa,transparent 80%);
+  background: linear-gradient(0deg,#151215 0%,#151215ec 16%,transparent 52%),
+    radial-gradient(ellipse 90% 42% at 0% 70%,#100c10 10%,transparent);
 }
 .vt-duel-type {
-  position: absolute; left: -1%; top: 9%; font: 1000 min(39cqw, calc(147cqw / var(--roman))) / 1 sans-serif;
-  letter-spacing: -.075em; color: #ffe3b54a; text-shadow: none; transform: skewX(-8deg);
+  position: absolute; left: -1%; top: min(36%, 49cqw); font: 1000 min(32cqw, calc(128cqw / var(--roman))) / 1 sans-serif;
+  letter-spacing: -.065em; color: transparent; -webkit-text-stroke: .3cqw color-mix(in srgb,var(--tint) 62%,transparent);
+  text-shadow: none; transform: skewX(-8deg) rotate(-6deg);
 }
-.vt-duel-face { position: absolute; left: 64%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
+@container vtshell (min-aspect-ratio: 1 / 2) {
+  .vt-duel-type { top: 30%; opacity: .6; }
+}
+.vt-duel-face { position: absolute; left: 65%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
 .vt-duel-face img { position: absolute; max-width: none; height: auto; }
 .vt-duel-mode {
   position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));

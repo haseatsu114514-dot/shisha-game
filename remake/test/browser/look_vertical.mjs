@@ -1171,6 +1171,13 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await poster.innerText(), /KEMURIYA/);
     assert.match(await poster.innerText(), /次の章/);
     await poster.locator("img").evaluate(image => image.decode());
+    const motif = await poster.locator(".vt-duel-motif").evaluate(async node => {
+      const image = new Image();
+      image.src = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+      await image.decode();
+      return new URL(image.src).pathname;
+    });
+    assert.match(motif, /character_intros\/graphic\/bg_naru\.webp$/);
     assert(await page.locator(".vt-shell[data-card=duel] .vt-telop").evaluate(panel =>
       panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "相手とルール、選択肢が一画面に収まる");
     await page.keyboard.press("ArrowLeft");
@@ -1208,7 +1215,7 @@ await suite(suiteName, async (runCheck) => {
       });
       assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
     }
-  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);

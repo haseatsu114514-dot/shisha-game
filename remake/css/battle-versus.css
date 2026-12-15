@@ -186,48 +186,10 @@
   background: #fff8eb; border: 3px double #745035;
 }
 .vs-insignia { font: 700 34px/1 var(--serif); color: #20142a; text-shadow: none; }
-
-/* 店ごとの灯りの中で向き合う。名前と所属は固定し、立ち絵だけが手前へ寄る。 */
-.battle-vs[data-count="2"] .vs-fighter { --head: min(38cqw, 19cqh); --shade: 100deg; }
-.battle-vs[data-count="2"] .vs-fighter:nth-child(2) { --shade: 280deg; }
-.battle-vs[data-count="2"] :is(.vs-back, .vs-strip) {
-  background:
-    linear-gradient(var(--shade, 90deg), #100e10ed, #17101644),
-    linear-gradient(color-mix(in srgb, var(--tint) 25%, transparent), transparent),
-    var(--room, none) center / cover, #231519;
-}
-.battle-vs[data-count="2"] .vs-back::before { opacity: .23; }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-head { left: 69%; top: 69.5%; }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-caption { left: 4%; right: auto; bottom: 7%; }
+.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-plane::after { background: linear-gradient(#0d0816 49%, transparent 62% 76%, #0d0816ed); }
 .battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-back { top: 44%; }
-.battle-vs[data-count="2"] .vs-plane::after { background: linear-gradient(transparent 38%, #170f0b99 55%); }
-.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-plane::after { background: linear-gradient(#170f0b99 45%, transparent 62% 82%, #170f0b66); }
-.vs-latin {
-  position: absolute; left: -2%; top: 23%; font: italic bold 27cqw/1 var(--serif);
-  color: var(--tint); opacity: .24; letter-spacing: -.08em; white-space: nowrap;
-}
-.vs-fighter:nth-child(2) .vs-latin { inset: auto -1% 23% auto; }
-.battle-vs[data-count="2"] .vs-head { left: 73%; top: 25%; }
-.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-head { left: 27%; top: 76%; }
-.battle-vs[data-count="2"] .vs-caption { inset: 5% auto auto 5%; justify-items: start; gap: 1.5cqw; }
-.battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-caption { inset: auto 5% 5% auto; justify-items: end; }
-.battle-vs[data-count="2"] .vs-caption::before { content: none; }
-.battle-vs[data-count="2"] .vs-name {
-  font-size: min(15cqw, 46cqw / var(--letters)); letter-spacing: -.05em;
-  -webkit-text-stroke: .018em currentColor;
-}
-.battle-vs[data-count="2"] [data-id="shisha_9000"] .vs-name { font-size: 7.5cqw; }
-.battle-vs[data-count="2"] .vs-affiliation { color: #ffe0ac; }
-.battle-vs[data-count="2"] .vs-shop { font-size: 4cqw; letter-spacing: .065em; }
-.battle-vs[data-count="2"] .vs-shield { width: 80px; height: 60px; border: none; border-radius: 4px; }
-.battle-vs[data-count="2"] .vs-affiliation::before {
-  content: ""; width: 6cqw; height: 4px; background: var(--tint);
-}
-.battle-vs[data-count="2"] .vs-strip:nth-child(even) { --shade: 270deg; }
-.battle-vs[data-count="2"] .vs-zoom { width: min(49cqw, 24cqh); }
-.battle-vs[data-count="2"][data-mode="full"] .vs-zoom { animation: vs-approach 3.25s var(--reveal) linear both; }
-.battle-vs[data-count="2"][data-mode="full"] .vs-head {
-  animation: vs-resolve .26s calc(var(--impact) - .22s) ease-out backwards, vs-approach 2.2s var(--impact) linear forwards;
-}
-@keyframes vs-approach { from { scale: 1; } to { scale: 1.06; } }
 
 /* 立ち絵の原点は各区画の中、名札は光のマスクと共通の舞台座標。 */
 .battle-vs[data-count="4"] .vs-fighter { --head: min(37cqw, 17cqh); --x: 0%; }
@@ -267,11 +229,6 @@
 }
 .vs-type img { width: 100%; display: block; }
 .battle-vs[data-count="4"] .vs-type { width: min(59cqw, 31cqh); }
-.battle-vs[data-count="2"] .vs-mark { background: radial-gradient(ellipse 40% 42%, #ff783950, transparent); }
-.battle-vs[data-count="2"] .vs-type { width: min(25cqw, 12cqh); }
-.battle-vs[data-count="2"] .vs-emblem { filter: sepia(.65) saturate(1.5); }
-.battle-vs[data-count="2"] .vs-scrolls { width: 75%; opacity: .66; }
-.battle-vs[data-count="2"] .vs-volts { opacity: 1; filter: drop-shadow(0 0 9px #ff5d20); }
 
 /* 煙の切れ目で紋章が開き、最後の和音で顔と文字が揃う。 */
 .battle-vs:not([data-mode="still"]) .vs-head { animation: vs-resolve .26s calc(var(--impact) - .22s) ease-out backwards; }
@@ -334,8 +291,3 @@
 @keyframes vs-flux { from { scale: .03; } 22% { opacity: 1; scale: 1.45 1.13; } to { opacity: 0; scale: 1.1 .1; } }
 @keyframes vs-show { from { opacity: 0; } }
 @keyframes vs-resolve { from { opacity: 0; translate: calc(var(--side)*36%) 0; } }
-.battle-vs[data-count="2"][data-mode="full"]::after {
-  background: var(--smoke) center / 195% 130% no-repeat, linear-gradient(120deg, #170d0c, #3a2222);
-  animation: vs-curtain .4s var(--exit) ease-in backwards;
-}
-@keyframes vs-curtain { from { opacity: 0; background-position: 100% center; } }

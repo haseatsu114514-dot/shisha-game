@@ -1,6 +1,6 @@
 // 本編の対戦直前。大会は入場と同じ縦の舞台、一対一ではその場だけ舞台を借りる。
 import { el, rand } from "../core/util.js";
-import { bgUrl, faceFrame, portraitInfo, realName } from "../core/data.js";
+import { realName } from "../core/data.js";
 import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
 import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
@@ -11,7 +11,6 @@ import { tournamentTitle } from "./tournament-title.js";
 
 const ART = "img/ui/tournament-show/";
 const MARK = ART + "vs-clash.svg";
-const DUEL_MARK = ART + "vs-duel.svg";
 const DIAL = ART + "vs-dial.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
@@ -21,40 +20,10 @@ const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
   ayatori: "ch3_enmaku", steve: "ch3_steve", volk: "ch3_volk",
-  master_hookah: "ch4_dubai_longlong", da_silva: "ch4_festa",
+  master_hookah: "ch4_dubai_longlong",
 };
 // 東京の店は看板の和名。シェイクは店章を付けず、9000には研究室の紋を付ける。
-const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB", dr_charcoal: "SMOKE LAB" };
-
-// 地図での申し込みと一対一のカットインで、同じ店と差し色を引き継ぐ。
-const DUEL_ART = {
-  hajime: ["HAJIME", "#53d9ce", "bg_tonari_inside"],
-  naru: ["NARU", "#ff5934", "kemurikusa"],
-  adam: ["ADAM", "#efb04b", "bg_eden_shop"],
-  minto: ["MINTO", "#80df97", "peppermint"],
-  ageha: ["AGEHA", "#ff83bc", "../assets/backgrounds/bg_ch2_ageha_entry.webp"],
-  kumicho: ["KANZAKI", "#ed585d", "../assets/backgrounds/bg_ch2_kumicho_entry.webp"],
-  kuraudo: ["KURAUDO", "#b893ff", "../assets/backgrounds/bg_ch2_rei_entry.webp"],
-  ayatori: ["AYATORI", "#dcc269", "bg_yohaku_shop"],
-  steve: ["STEVE", "#a0caff", "bg_steve_shop"],
-  volk: ["VOLK", "#fc9560", "bg_volk_shop"],
-  master_hookah: ["WANG", "#f8d478", "bg_longlong_shop"],
-  sheikh: ["SHEIKH", "#eedcb8", "bg_dubai_sheikh_residence"],
-  da_silva: ["TAIYO", "#ffab38", "bg_dubai_festa"],
-  dr_charcoal: ["CHARCOAL", "#b6d6fc", "bg_smoke_lab"],
-  shisha_9000: ["9000", "#8bafff", "bg_smoke_lab_duel_day"],
-};
-export function duelIdentity(id) {
-  const [latin, tint, room] = DUEL_ART[id] || ["", "#ff5934", null];
-  // CSS変数の相対URLはスタイルシートから解決されるため、先読みと同じURLにそろえる。
-  const background = room?.startsWith("../") ? room : bgUrl(room, "night");
-  return {
-    name: id === "master_hookah" ? "王 煙楼" : realName(id),
-    label: LABELS[id] || STORE_LOGOS[SHOPS[id]]?.name,
-    background: background ? new URL(background, document.baseURI).href : null,
-    latin, tint,
-  };
-}
+const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB" };
 
 // VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
 // 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
@@ -76,34 +45,27 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, index, duel) {
-  const info = duel && portraitInfo(id, "normal");
-  const frame = info && faceFrame(info.folder, info.style);
-  const src = frame ? info.src : graphicIntro(id, "vertical-poster")?.portrait;
+function fighter(id, index) {
+  const art = graphicIntro(id, "vertical-poster");
   const shop = SHOPS[id];
-  const { name, label, latin, tint, background } = duelIdentity(id);
+  const name = id === "master_hookah" ? "王 煙楼" : realName(id);
+  const label = LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
+    : id === "shisha_9000" && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
   const [x, y, height] = HEADS[id] || [50, 25, 40];
-  // 通常立ち絵は顔アイコンの実測値（896×1200）から目の位置を合わせる。
-  const portrait = src && el("img.vs-art", {
-    src, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: frame ? {
-      width: `${89600 / frame.unit}%`, left: `${-100 * frame.eye[0] / frame.unit}%`, top: `${-100 * frame.eye[1] / frame.unit}%`,
-    } : { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
+  const portrait = art && el("img.vs-art", {
+    src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
+    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
-  const style = { "--tint": duel ? tint : COLORS[index] };
-  if (duel && background) style["--room"] = `url("${background}")`;
   const panel = el("div.vs-fighter", {
-    dataset: { id }, style,
+    dataset: { id }, style: { "--tint": COLORS[index] },
   }, [
     el("div.vs-plane", [
       el("div.vs-back"),
-      duel && el("span.vs-latin", { text: latin, "aria-hidden": "true" }),
       el("div.vs-head", [portrait]),
     ]),
     el("div.vs-caption", [
@@ -111,7 +73,7 @@ function fighter(id, index, duel) {
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, style, urls: [src, storeLogoUrl(shop), duel && background] };
+  return { panel, portrait, name, label, urls: [art?.portrait, storeLogoUrl(shop)] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -143,21 +105,13 @@ function discharge(ctx, four) {
   };
   ctx.clearRect(-cx, -cy, cx * 2, cy * 2);
   for (const [i, seam] of (four ? SEAMS : DUEL).entries()) {
-    const color = four ? COLORS[i] : "#ff5821";
+    const color = COLORS[i];
     const points = seam.map(point);
-    if (!four) {
-      const line = new Path2D();
-      trace(line, points);
-      stroke(line, color + "33", 28);
-      stroke(line, color, 9);
-      stroke(line, "#ffe6a1", 5);
-      continue;
-    }
     const arc = (spread, step) => points.slice(1).flatMap((end, j) => bolt(...points[j], ...end, spread, step));
-    const spine = arc(6, 9);
+    const spine = arc(four ? 6 : 10, 9);
     const core = new Path2D(), forks = new Path2D();
     trace(core, spine);
-    trace(forks, arc(17, 7));
+    trace(forks, arc(four ? 17 : 24, 7));
     for (let j = 3; j < spine.length; j += 24) {
       const [x, y] = spine[j];
       trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
@@ -175,13 +129,13 @@ function discharge(ctx, four) {
 // 白地の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
-  const strips = cast.map(({ portrait, name, label, style }) => {
+  const strips = cast.map(({ portrait, name, label }, i) => {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
       art.onerror = () => art.remove();
     }
-    return el("div.vs-strip", { style: { ...style, "--letters": [...name].length } }, [
+    return el("div.vs-strip", { style: { "--tint": COLORS[i], "--letters": [...name].length } }, [
       el("div.vs-zoom", [art]),
       el("div.vs-id", [
         el("b", { text: name }),
@@ -212,11 +166,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
-  const cast = ids.map((id, index) => fighter(id, index, !four));
+  const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
   const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   if (!still) urls.push(DIAL);
-  if (!four) urls.push(DUEL_MARK);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
@@ -232,7 +185,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         el("img.vs-medallion", { src: MEDALLION, alt: "", onerror: e => e.currentTarget.remove() }),
       ]),
       el("div.vs-type", [
-        el("img", { src: four ? MARK : DUEL_MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
+        el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
     ]),
     intro,
