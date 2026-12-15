@@ -1,148 +1,147 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 460" preserveAspectRatio="none">
-  <title>橙須の夕暮れ</title>
-  <!-- 空は透過し、地平線の色だけをフレーバーに合わせる。 -->
+  <title>橙須の夜</title>
   <defs>
-    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#ffd7ae" stop-opacity="0"/>
-      <stop offset=".7" stop-color="#ffcb93" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#fff5b5"/>
-    </linearGradient>
+    <pattern id="tone" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="3" cy="3" r="2.15" fill="#10071f"/>
+    </pattern>
+    <pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="2" cy="2" r="1" fill="#130b2d"/>
+    </pattern>
     <linearGradient id="tiles" x1="0" x2="1" y2=".2">
-      <stop stop-color="#896282"/>
+      <stop stop-color="#976beb"/>
       <stop offset=".67" stop-color="#4d365f"/>
       <stop offset="1" stop-color="#35264c"/>
     </linearGradient>
     <pattern id="windows" width="19" height="30" patternUnits="userSpaceOnUse">
       <path stroke="#928baf" stroke-width="2" opacity=".36" d="M1 2h3m2 0h3m2 0h3M1 7h3m7 0h3M6 12h8M1 17h3m2 0h3m2 0h3M1 22h3m7 0h3M1 27h8m2 0h3"/>
-      <path stroke="#ffca8c" stroke-width="2" d="M6 2h3M1 7h3M11 12h3M6 22h3M11 22h3M1 27h3"/>
+      <path stroke="#c09cfb" stroke-width="2" d="M6 2h3M1 7h3M11 12h3M6 22h3M11 22h3M1 27h3"/>
     </pattern>
     <pattern id="near" width="30" height="42" patternUnits="userSpaceOnUse">
       <path stroke="#74699a" stroke-width="4" opacity=".48" d="M1 2h22M1 12h8M16 12h7M1 22h12M16 22h7M1 32h22"/>
-      <path stroke="#ff9365" stroke-width="4" d="M6 2h3M11 2h3M1 12h3M16 22h7M11 32h3"/>
-      <path stroke="#ffdfa5" stroke-width="3" d="M16 2h7M6 12h3M16 32h7"/>
+      <path stroke="#7b42d8" stroke-width="4" d="M6 2h3M11 2h3M1 12h3M16 22h7M11 32h3"/>
+      <path stroke="#cbb6fc" stroke-width="3" d="M16 2h7M6 12h3M16 32h7"/>
     </pattern>
-    <pattern id="stars" width="183" height="149" patternUnits="userSpaceOnUse">
-      <path stroke="#fff3d6" stroke-width="1.5" d="M8 52h1.6M124 38h1M26 96h1M102 127h1.4M72 74h1M172 29h.9M87 12h.8M116 96h1M43 141h1.8M166 86h1.3"/>
-      <path stroke="#cacdef" d="M8 28h1M89 51h1M139 61h1M95 36h1M24 86h1M13 7h1M107 132h1M91 118h1M103 87h1M55 88h1M68 19h1M122 89h1M141 106h1M175 50h1M27 44h1M81 72h1M39 110h1M67 105h1M158 131h1"/>
-    </pattern>
-    <path id="star" fill="#fff6da" d="M0-5 .8-1 4 0 .8 1 0 5-.8 1-4 0-.8-1Z"/>
     <g id="dish">
       <path d="M0 0v-22M-8-17H8m-13-3v6m4-6v6m5-6v6" fill="none" stroke="currentColor" stroke-width="1.5"/>
     </g>
     <g id="balcony">
       <path d="M0 0h50v24H0Z" fill="#28213f"/>
-      <path stroke="#ffc482" stroke-width="12" d="M6 11h13m14 0h12"/>
+      <path stroke="#ae84fe" stroke-width="12" d="M6 11h13m14 0h12"/>
       <path stroke="#413252" stroke-width="12" d="M12 11h1m24 0h2"/>
       <path stroke="#100f26" stroke-width="1.5" d="M0 14h51M4 14v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7"/>
       <path fill="#12102a" d="M-2 20h54v4H-2Z"/>
     </g>
   </defs>
-  <path fill="url(#stars)" opacity=".72" d="M0 0h480v230H0Z"/>
-  <use xlink:href="#star" x="106" y="74"/>
-  <use xlink:href="#star" x="397" y="135"/>
-  <use xlink:href="#star" x="305" y="124"/>
-  <use xlink:href="#star" x="127" y="174"/>
-  <use xlink:href="#star" x="353" y="34"/>
-
-  <!-- Thin streaks of cloud with light catching the lower edges. -->
-  <g fill="#201b4f" opacity=".32">
-    <path d="m-5 90 22 5 17 10 22 3 9 5 24 6 8 4 43 7-65-3-37-5-43 1Z"/>
-    <path d="m486 85-31 5-9 7-30 3-16 10-36 4-11 6-43 6 90-4 31-5h55Z"/>
-    <path d="m-5 153 30 12 21 1 8 6 16 1 17 7 36 3 12 6 50 3-39 3-12-2-82 3-57-9Z"/>
-    <path d="m485 144-52 9-19 5-27 3-13 7-16 1-15 7-48 5 123-1 68-11Z"/>
+  <!-- ロゴを抜く黒ベタと、版をずらした網点。奥の差し色はCSSから透かす。 -->
+  <path fill="#0b0812" d="M0 0H480V63L373 106l58-28L154 169l43-21L0 211Z"/>
+  <path fill="#421690" d="M0 0h132L0 75l28-24L0 62ZM480 0v87L321 142l51-30-87 33L480 33l-61 24Z"/>
+  <path fill="url(#tone)" d="M0 0h180L0 105ZM480 0v164L330 207l80-60-173 43L480 38Z"/>
+  <path fill="#8040e6" d="m0 0 81 0L0 32Zm0 109L117 54 0 96Zm0 52 36-25-8 10 53-21-81 46ZM480 0h-12l-93 79L480 9Z"/>
+  <path fill="#b193fe" d="M0 63l64-33L0 57Zm0 126L183 127 0 182ZM480 21l-104 76 104-64Z"/>
+  <path fill="url(#screen)" d="M0 158 170 135 0 253Zm480-30-174 75 86-11-102 75 190-48ZM0 348V252l232-71Z"/>
+  <path fill="#fbf6ff" d="M480 58 341 134l139-62ZM0 256 129 224 0 264Z"/>
+  <path stroke="#e1d7ff" opacity=".8" d="M0 156 95 130M0 239 165 208M325 153 480 89M362 145l118-48"/>
+  <path fill="#180c30" d="M0 220 144 178 0 208Zm480-103-183 98 183-81Z"/>
+  <path fill="#391672" d="M0 290 175 234 0 274Zm480-136-184 88 126-45-46 33 104-32Z"/>
+  <!-- かすれたインクの飛沫。 -->
+  <g fill="#0b0812">
+    <path d="m0 123 52-29-18 13 47-20-71 38 7-7-17 13Zm391-10 39-18-11 8 61-29v9l-36 11 12-6Z"/>
+    <path d="m98 171 12-6-5 1 7-5-1-5 8 1 25-14-20 13 26-10-28 14 1 3-6-1Z"/>
+    <circle cx="90" cy="170" r="2.5"/><circle cx="101" cy="160" r="1.6"/><circle cx="128" cy="156" r="1.3"/>
+    <circle cx="427" cy="106" r="3.5"/><circle cx="434" cy="99" r="1.7"/><circle cx="409" cy="114" r="2"/>
   </g>
-  <g fill="#efbbce" opacity=".52">
-    <path d="m0 116 51 5 53 6-65-3-8 2-31-3Zm0 66 56 10 62 3-27 1-53-2-38-6Z"/>
-    <path d="m480 170-65 9-87 3 46 1 49-1 27-4 30-1Zm-13-57-62 10-78 3 66 1 33-3Z"/>
-    <path d="m140 152 25 1 29 5-41-3ZM305 210l38-6 24-1 12-6 51-3-30 5-11 5-42 2Z"/>
-  </g>
-  <path fill="url(#sunset)" d="M0 218h480v117H0Z"/>
-  <g fill="#fff0c8" opacity=".7">
-    <path d="M0 211l28 5 9 5 23 5 33 1 19 7 55 3-78 1-15-4-29-2-11-3-34-3ZM0 254l62 4 51-1 26 3 30 1-56 1-21-2-92 1Z"/>
-    <path d="m480 207-50 11-16 5-42 3-21 4-29 1-24 4 58-2 54-4 5 2-44 5 86-5 23-5ZM480 247l-53 1-19 4-67 5-32 4 74-3 42-4 55-1Z"/>
-  </g>
-  <!-- Hills beyond the central district and the distant apartment blocks. -->
-  <path fill="#624164" opacity=".43" d="m0 283 23-4 31 11 31-3 23 10 32-13 41 17 41-5 43 9 26-19 28 5 20-9 17-3 23 4 29-11 15 1 31-12 30-4v110H0Z"/>
-  <path fill="#81536f" d="M0 308h12v-17h13v-4h8v12h4v-23h15v22h7v8h5v-29h16v12h7v-18h11v-6h9v34h8v-14h9v-35h15v31h6v-23h12v24h17v16h128v-29h11v-12h16v27h6v-9h10v-21h6v-10h14v31h9v12h5v-13h9v-11h6v21h9v-33h14v13h5v-19h12v28h9v17h9v-14h10v-8h15v92H0Z"/>
-  <path stroke="#ffc099" stroke-dasharray="3 2" stroke-width="2" opacity=".65" d="M0 312h480M0 321h480M122 292h19m179 0h65M348 266h14m50 0h20M128 270h9M38 281h10m319 13h44"/>
-  <!-- テレビ塔の展望台と灯り。 -->
-  <g transform="translate(57 0)">
-    <path stroke="#2b244b" stroke-width="2" d="M0 128V195M-3 154h6m-6 9h6m-7 8h8"/>
-    <path stroke="#ffab77" stroke-width="2" stroke-dasharray="6 5" d="M0 128V175"/>
-    <path fill="#281c43" d="M-3 163H3L11 219H-11Z"/>
-    <path stroke="#ffc487" fill="none" d="M0 170l5 27-7 9h11l-14-14 9-10h-7l4-7M-5 187h10m-12 13H7m-12-37H5"/>
-    <circle cy="129" r="2" fill="#ff593a"/><circle cy="129" r="4" fill="#ff5b3d" opacity=".28"/>
-    <path fill="#251d40" d="M-13 201h26v8H-13Zm-4 8h38v4l-4 1v13h-30v-13l-4-1Z"/>
-    <path stroke="#ff9670" stroke-width="2" d="M-13 204h26m-34 9h38m-34 13h30"/>
-    <path stroke="#ffe8a3" stroke-width="6" stroke-dasharray="2.5 1.5" d="M-13 220h27"/>
-    <path stroke="#452643" fill="none" stroke-width="2.8" d="M-10 229Q-12 280-41 342M10 229Q12 280 41 342M-8 229Q-6 285-24 340M8 229Q6 285 24 340M-12 253H12M-18 276H18M-25 301H25M-34 324H34"/>
-    <path stroke="#3e294a" fill="none" stroke-width="1.65" d="M-10 229l22 24-29 23 41 25-57 23M10 229l-22 24 29 23-41 25 57 23M-15 242h30M-3 229v72M3 229v72M-24 300q24-14 48 0"/>
-    <path stroke="#ffd5a4" stroke-width="1.7" fill="none" d="M-12 230Q-15 280-42 339M12 230Q15 280 42 339M-12 252H12M-18 275H18M-26 300H26M-3 230v63M3 230v63"/>
-    <path stroke="#f8d6bc" stroke-width="1" d="M-8 230l22 23-29 23 41 25M8 230l-22 23 29 23-41 25" fill="none"/>
-  </g>
-  <!-- Midground street. -->
-  <path fill="#383054" d="M0 262h29v38h21v12h29v-8h20v-10h23v17h12v-25h23v24h17v-6h114v-16h28v-6h7v-18h21v49h8v-13h23v-13h24v25h21v-37h17v10h43v131H0Z"/>
-  <path fill="url(#windows)" d="M0 264h28v77H0Zm32 41h14v45H32Zm51 3h13v53H83Zm18-10h18v58h-18Zm35-9h19v64h-19Zm190-20h16v80h-16Zm28 34h18v41h-18Zm23-12h20v55h-20Zm45-11h14v80h-14Z"/>
-  <!-- 水の宇宙船。薄いガラスの楕円と、水面に映る夕空。 -->
-  <g transform="translate(78 306) rotate(-4) scale(.92)">
-    <path fill="none" stroke="#463c6f" stroke-width="4" d="M-34 8l3 42m8-39 2 31m47-32v35m9-38-1 50"/>
-    <path fill="none" stroke="#aab5ee" stroke-width="1.7" d="M-35 8l3 42m8-39 2 31m47-32v35m9-38-1 50"/>
-    <path fill="none" stroke="#8d84c0" stroke-width="2.5" d="M-52 7l49 36M12 43 49 7"/>
-    <path fill="#423465" stroke="#21193f" stroke-width="1.3" d="M-62 0C-58 24 57 23 62 0Z"/>
-    <path fill="none" stroke="#948de2" stroke-width="2" stroke-dasharray="2 3" d="M-59 3C-42 20 49 18 59 3"/>
-    <ellipse rx="62" ry="11" fill="#7270bd" stroke="#e4cfff" stroke-width="1.5"/>
-    <ellipse rx="52" ry="8.5" fill="#473f8b" stroke="#b4d7f7"/>
-    <path fill="#b6e1fd" opacity=".42" d="M-43-3Q-19-9 25-6L4 3h-23L-5-3-29 1Z"/>
-    <path fill="none" stroke="#b7d9ff" stroke-width="2" d="M-62 0C-61 15 61 15 62 0"/>
-    <path fill="none" stroke="#272052" d="M-48 7v-4m6 1v4m7-3v4m7-3v4m7-3v4m7-4v4m8-4v4m8-4v4m8-4v4m8-4v4m7-5v4m7-5v4m7-6v5m7-6v5"/>
-  </g>
-  <!-- 街区の奥の観音堂。反りのある瓦屋根、朱の柱、軒下の大提灯。 -->
-  <g transform="translate(399 271) scale(.89)">
-    <path fill="#421e3d" d="M-40 26h80v72h-80Z"/>
-    <path fill="#a0424f" d="M-39 31h78v48h-78Z"/>
-    <path fill="#281936" d="M-35 36h70v12h-70Zm0 30h70v16h-70Z"/>
-    <path stroke="#d48873" stroke-width="6" stroke-dasharray="4 1" d="M-34 41h68M-34 71h68"/>
-    <path fill="#24193d" d="M-23-4q3 4 10 3h26q7 1 10-3v6q10 18 37 18l-9 10q-47 12-102 0l-9-10q27 0 37-18Z"/>
-    <path fill="url(#tiles)" d="M-22 3H22Q32 20 56 21 4 30-56 21-32 20-22 3Z"/>
-    <path stroke="#392950" stroke-width="1.35" fill="none" d="M-17 4q-4 11-22 19m26-18q-4 12-15 18m20-18-9 19M-3 5l-3 19M3 5l3 19M8 5l9 19M13 5q4 12 15 18M17 4q4 11 22 19"/>
-    <path stroke="#b38aac" stroke-width="1.5" fill="none" d="M-23-3q4 3 9 3h28q5 0 9-3M-60 19q53 14 120 0"/>
-    <path stroke="#e07757" stroke-width="2.5" stroke-dasharray="3 2" fill="none" d="M-48 31q50 8 96 0"/>
-    <path stroke="#b14746" stroke-width="5" d="M-37 34v50m13-48v48m48-48v48m13-50v50"/>
-    <path fill="#1f1737" d="M-54 44Q-18 44 0 24 18 44 54 44l-8 10q-46 8-92 0Z"/>
-    <path stroke="#9982ad" stroke-width="2" fill="none" d="M-54 44Q-18 44 0 24 18 44 54 44"/>
-    <path fill="#9c4148" d="M-19 46Q0 34 0 31q4 7 19 15Z"/>
-    <path fill="#ffc887" d="M-7 44 0 38 7 44Z"/>
-    <path fill="#211532" d="M-15 55h30v30h-30Z"/>
-    <path stroke="#ad4244" stroke-width="5" d="M-15 54v31m30-31v31"/>
-    <path stroke="#d78260" stroke-width="2" d="M-44 54h88M-39 79h21m36 0h21M0 54v7"/>
-    <rect x="-7" y="59" width="14" height="17" rx="5" fill="#ec673d"/>
-    <path stroke="#ffb762" stroke-width="2" d="M-4 60h8m-8 15h8"/>
-    <path stroke="#53213c" stroke-width="3" d="M0 63v9"/>
-    <path fill="#18102d" d="M-46 84h92v20h-92Z"/>
-  </g>
-  <path fill="#241935" d="M338 357v-25l4-6 5-2 4-8 6 2 1-4 7 1 4 8 5 1 3 5-1 6 8 1 3 5 5 2v20h-54ZM413 356v-13l6-2 2-7 4-3 5 1 1-7 8-3 3 1 1-7 8-5 6 2 3 5v38Z"/>
-  <path fill="#15132f" d="M0 312h15v14h18v19h27v-9h22v23h36v-39h25v6h14v47h149v-35h17v-12h20v22h36v9h41v-9h25v-36h15v132H0Z"/>
-  <path fill="url(#near)" d="M0 328h32v70H0ZM62 339h17v43H62Zm62-14h17v82h-17Zm201 6h16v80h-16Zm129 6h31v83h-31Z"/>
-  <g color="#1c1733">
-    <use xlink:href="#dish" x="136" y="320"/>
-  </g>
-  <!-- 手前の集合住宅と電線。 -->
-  <path fill="#13122c" d="M296 357h37v-9h15v8h8v19h71v-23h16v-9h37v117H0v-86h22v-13h27v17h49v-21h21v-13h41v40h136Z"/>
-  <path fill="url(#windows)" d="M382 360h23v16h-23Zm-24-6h18v12h-18Z"/>
-  <use xlink:href="#balcony" x="427" y="350"/>
-  <use xlink:href="#balcony" x="92" y="363"/>
-  <g transform="translate(62 0)">
-    <g fill="#100e26">
-      <path d="M391 142h5l6 263h-10Z"/>
-      <path d="M369 155h52v4h-52Zm-6 22h52v4h-52Zm6 17h50v5h-50Zm7 5h9v31h-9Zm23 14h17v30h-17Z"/>
-      <path d="M372 151h4v7h-4Zm36-3h4v10h-4Zm-30 22h4v8h-4Zm27 1h3v7h-3Zm10-19h4v5h-4Z"/>
+  <!-- 傾けた街を左右から覗かせる。 -->
+  <g transform="matrix(1.04 -.085 .10 1 -39 17)">
+    <!-- Hills beyond the central district and the distant apartment blocks. -->
+    <path fill="#3e1083" opacity=".43" d="m0 283 23-4 31 11 31-3 23 10 32-13 41 17 41-5 43 9 26-19 28 5 20-9 17-3 23 4 29-11 15 1 31-12 30-4v110H0Z"/>
+    <path fill="#4c1e92" d="M0 308h12v-17h13v-4h8v12h4v-23h15v22h7v8h5v-29h16v12h7v-18h11v-6h9v34h8v-14h9v-35h15v31h6v-23h12v24h17v16h128v-29h11v-12h16v27h6v-9h10v-21h6v-10h14v31h9v12h5v-13h9v-11h6v21h9v-33h14v13h5v-19h12v28h9v17h9v-14h10v-8h15v92H0Z"/>
+    <path stroke="#bb8cff" stroke-dasharray="3 2" stroke-width="2" opacity=".65" d="M0 312h480M0 321h480M122 292h19m179 0h65M348 266h14m50 0h20M128 270h9M38 281h10m319 13h44"/>
+    <!-- テレビ塔の展望台と灯り。 -->
+    <g transform="translate(75 0)">
+      <path stroke="#2b244b" stroke-width="2" d="M0 128V195M-3 154h6m-6 9h6m-7 8h8"/>
+      <path stroke="#faf7ff" stroke-width="2" stroke-dasharray="6 5" d="M0 128V175"/>
+      <path fill="#281c43" d="M-3 163H3L11 219H-11Z"/>
+      <path stroke="#ebdfff" fill="none" d="M0 170l5 27-7 9h11l-14-14 9-10h-7l4-7M-5 187h10m-12 13H7m-12-37H5"/>
+      <circle cy="129" r="2" fill="#ff355b"/><circle cy="129" r="4" fill="#f4216c" opacity=".28"/>
+      <path fill="#251d40" d="M-13 201h26v8H-13Zm-4 8h38v4l-4 1v13h-30v-13l-4-1Z"/>
+      <path stroke="#a566ff" stroke-width="2" d="M-13 204h26m-34 9h38m-34 13h30"/>
+      <path stroke="#fffef9" stroke-width="6" stroke-dasharray="2.5 1.5" d="M-13 220h27"/>
+      <path stroke="#452643" fill="none" stroke-width="2.8" d="M-10 229Q-12 280-41 342M10 229Q12 280 41 342M-8 229Q-6 285-24 340M8 229Q6 285 24 340M-12 253H12M-18 276H18M-25 301H25M-34 324H34"/>
+      <path stroke="#3e294a" fill="none" stroke-width="1.65" d="M-10 229l22 24-29 23 41 25-57 23M10 229l-22 24 29 23-41 25 57 23M-15 242h30M-3 229v72M3 229v72M-24 300q24-14 48 0"/>
+      <path stroke="#eadfff" stroke-width="1.7" fill="none" d="M-12 230Q-15 280-42 339M12 230Q15 280 42 339M-12 252H12M-18 275H18M-26 300H26M-3 230v63M3 230v63"/>
+      <path stroke="#cfb7fe" stroke-width="1" d="M-8 230l22 23-29 23 41 25M8 230l-22 23 29 23-41 25" fill="none"/>
     </g>
-    <g fill="none" stroke="#17102e" stroke-width="1.4">
-      <path d="M520 52Q439 130 411 151Q377 175 202 275M501 108Q446 150 373 154Q329 183 203 280M493 128Q405 196 380 176Q338 226 206 285"/>
-      <path d="M491 168Q437 202 414 196Q339 246 207 287M491 174Q443 207 418 196Q350 252 209 292"/>
-      <path d="M376 159 394 176 414 159M380 181l15 14 17-14M392 223q-16 32-13-10M410 242q-6 19-14-4"/>
+    <!-- Midground street. -->
+    <path fill="#1c0c37" d="M0 262h29v38h21v12h29v-8h20v-10h23v17h12v-25h23v24h17v-6h114v-16h28v-6h7v-18h21v49h8v-13h23v-13h24v25h21v-37h17v10h43v131H0Z"/>
+    <path fill="url(#windows)" d="M0 264h28v77H0Zm32 41h14v45H32Zm51 3h13v53H83Zm18-10h18v58h-18Zm35-9h19v64h-19Zm190-20h16v80h-16Zm28 34h18v41h-18Zm23-12h20v55h-20Zm45-11h14v80h-14Z"/>
+    <!-- 水の宇宙船。薄いガラスの楕円と、水面に映る夕空。 -->
+    <g transform="translate(78 306) rotate(-4) scale(.92)">
+      <path fill="none" stroke="#463c6f" stroke-width="4" d="M-34 8l3 42m8-39 2 31m47-32v35m9-38-1 50"/>
+      <path fill="none" stroke="#aab5ee" stroke-width="1.7" d="M-35 8l3 42m8-39 2 31m47-32v35m9-38-1 50"/>
+      <path fill="none" stroke="#8d84c0" stroke-width="2.5" d="M-52 7l49 36M12 43 49 7"/>
+      <path fill="#423465" stroke="#21193f" stroke-width="1.3" d="M-62 0C-58 24 57 23 62 0Z"/>
+      <path fill="none" stroke="#948de2" stroke-width="2" stroke-dasharray="2 3" d="M-59 3C-42 20 49 18 59 3"/>
+      <ellipse rx="62" ry="11" fill="#7270bd" stroke="#e4cfff" stroke-width="1.5"/>
+      <ellipse rx="52" ry="8.5" fill="#473f8b" stroke="#b4d7f7"/>
+      <path fill="#b6e1fd" opacity=".42" d="M-43-3Q-19-9 25-6L4 3h-23L-5-3-29 1Z"/>
+      <path fill="none" stroke="#b7d9ff" stroke-width="2" d="M-62 0C-61 15 61 15 62 0"/>
+      <path fill="none" stroke="#272052" d="M-48 7v-4m6 1v4m7-3v4m7-3v4m7-3v4m7-4v4m8-4v4m8-4v4m8-4v4m8-4v4m7-5v4m7-5v4m7-6v5m7-6v5"/>
     </g>
-    <path fill="none" stroke="#121026" stroke-width="2" d="M499 122Q417 188 408 176Q324 240 209 282M400 192q-5 22 6 29"/>
+    <!-- 街区の奥の観音堂。反りのある瓦屋根、朱の柱、軒下の大提灯。 -->
+    <g transform="translate(391 271) scale(.89)">
+      <path fill="#421e3d" d="M-40 26h80v72h-80Z"/>
+      <path fill="#6f194c" d="M-39 31h78v48h-78Z"/>
+      <path fill="#281936" d="M-35 36h70v12h-70Zm0 30h70v16h-70Z"/>
+      <path stroke="#fd7385" stroke-width="6" stroke-dasharray="4 1" d="M-34 41h68M-34 71h68"/>
+      <path fill="#24193d" d="M-23-4q3 4 10 3h26q7 1 10-3v6q10 18 37 18l-9 10q-47 12-102 0l-9-10q27 0 37-18Z"/>
+      <path fill="url(#tiles)" d="M-22 3H22Q32 20 56 21 4 30-56 21-32 20-22 3Z"/>
+      <path stroke="#392950" stroke-width="1.35" fill="none" d="M-17 4q-4 11-22 19m26-18q-4 12-15 18m20-18-9 19M-3 5l-3 19M3 5l3 19M8 5l9 19M13 5q4 12 15 18M17 4q4 11 22 19"/>
+      <path stroke="#b38aac" stroke-width="1.5" fill="none" d="M-23-3q4 3 9 3h28q5 0 9-3M-60 19q53 14 120 0"/>
+      <path stroke="#cb65a0" stroke-width="2.5" stroke-dasharray="3 2" fill="none" d="M-48 31q50 8 96 0"/>
+      <path stroke="#a52661" stroke-width="5" d="M-37 34v50m13-48v48m48-48v48m13-50v50"/>
+      <path fill="#1f1737" d="M-54 44Q-18 44 0 24 18 44 54 44l-8 10q-46 8-92 0Z"/>
+      <path stroke="#9982ad" stroke-width="2" fill="none" d="M-54 44Q-18 44 0 24 18 44 54 44"/>
+      <path fill="#76245a" d="M-19 46Q0 34 0 31q4 7 19 15Z"/>
+      <path fill="#ffc887" d="M-7 44 0 38 7 44Z"/>
+      <path fill="#211532" d="M-15 55h30v30h-30Z"/>
+      <path stroke="#bd3e64" stroke-width="5" d="M-15 54v31m30-31v31"/>
+      <path stroke="#ec6f78" stroke-width="2" d="M-44 54h88M-39 79h21m36 0h21M0 54v7"/>
+      <rect x="-7" y="59" width="14" height="17" rx="5" fill="#ff714f"/>
+      <path stroke="#ffb762" stroke-width="2" d="M-4 60h8m-8 15h8"/>
+      <path stroke="#53213c" stroke-width="3" d="M0 63v9"/>
+      <path fill="#18102d" d="M-46 84h92v20h-92Z"/>
+    </g>
+    <path fill="#241935" d="M338 357v-25l4-6 5-2 4-8 6 2 1-4 7 1 4 8 5 1 3 5-1 6 8 1 3 5 5 2v20h-54ZM413 356v-13l6-2 2-7 4-3 5 1 1-7 8-3 3 1 1-7 8-5 6 2 3 5v38Z"/>
+    <path fill="#100921" d="M0 312h15v14h18v19h27v-9h22v23h36v-39h25v6h14v47h149v-35h17v-12h20v22h36v9h41v-9h25v-36h15v132H0Z"/>
+    <path fill="url(#near)" d="M0 328h32v70H0ZM62 339h17v43H62Zm62-14h17v82h-17Zm201 6h16v80h-16Zm129 6h31v83h-31Z"/>
+    <g color="#1c1733">
+      <use xlink:href="#dish" x="136" y="320"/>
+    </g>
+    <!-- 手前の集合住宅と電線。 -->
+    <path fill="#0b0812" d="M296 357h37v-9h15v8h8v19h71v-23h16v-9h37v117H0v-86h22v-13h27v17h49v-21h21v-13h41v40h136Z"/>
+    <path fill="url(#windows)" d="M382 360h23v16h-23Zm-24-6h18v12h-18Z"/>
+    <use xlink:href="#balcony" x="427" y="350"/>
+    <use xlink:href="#balcony" x="92" y="363"/>
+    <g transform="translate(49 0)">
+      <g fill="#0a0513">
+        <path d="M391 142h5l6 263h-10Z"/>
+        <path d="M369 155h52v4h-52Zm-6 22h52v4h-52Zm6 17h50v5h-50Zm7 5h9v31h-9Zm23 14h17v30h-17Z"/>
+        <path d="M372 151h4v7h-4Zm36-3h4v10h-4Zm-30 22h4v8h-4Zm27 1h3v7h-3Zm10-19h4v5h-4Z"/>
+      </g>
+      <g fill="none" stroke="#0a0418" stroke-width="1.4">
+        <path d="M520 52Q439 130 411 151Q377 175 202 275M501 108Q446 150 373 154Q329 183 203 280M493 128Q405 196 380 176Q338 226 206 285"/>
+        <path d="M491 168Q437 202 414 196Q339 246 207 287M491 174Q443 207 418 196Q350 252 209 292"/>
+        <path d="M376 159 394 176 414 159M380 181l15 14 17-14M392 223q-16 32-13-10M410 242q-6 19-14-4"/>
+      </g>
+      <path fill="none" stroke="#090313" stroke-width="2" d="M499 122Q417 188 408 176Q324 240 209 282M400 192q-5 22 6 29"/>
+    </g>
+    <path fill="none" stroke="#15112e" stroke-width="1.5" d="M-8 312Q44 355 133 352M-8 320Q41 365 133 359"/>
   </g>
-  <path fill="none" stroke="#15112e" stroke-width="1.5" d="M-8 312Q44 355 133 352M-8 320Q41 365 133 359"/>
+  <!-- 画面下に続く墨の切り口。 -->
+  <path fill="#0b0812" d="M0 343l147 23-62 10 395-47v131H0Z"/>
+  <path fill="#6223c3" d="M0 447 221 374 7 419l86-30L0 404Zm480-126L178 405l302-58Z"/>
+  <path fill="url(#tone)" d="M0 450V372l163 14Zm480-99-182 12 182-38Z"/>
+  <path fill="#cdbfff" d="M0 443 198 388 0 434Zm480-115L274 378l206-57Z"/>
+  <path fill="#0b0812" d="M0 456 480 344v116H0ZM0 382l111 4L0 398Z"/>
+  <path fill="#8b55ed" d="M0 453v-4l38-9-19 6 73-16-58 15 8 1Zm480-86-85 7 53-9-26 1 58-9Z"/>
 </svg>

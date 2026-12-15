@@ -13,7 +13,7 @@ function pickFlavor(bootId) {
   return item;
 }
 
-// 橙須の夕空。街とロゴは同じまま、香りに合わせて日暮れの色を替える。
+// 橙須の夜景と見出しの差し色を香りに合わせる。
 const skies = {
   citrus: ["lemon", "pineapple", "orange", "mango", "banana", "honey", "passion_fruit", "grapefruit", "ginger"],
   leaf: ["mint", "kiwi", "lime", "cardamom", "melon", "basil", "pistachio", "mountain_mist", "peppermint_shake", "bombshell"],
@@ -27,10 +27,11 @@ export function showFlavor(gate, bootId) {
   const item = pickFlavor(bootId);
   const card = gate.querySelector(".loading-card");
   card.dataset.flavor = item.id;
+  card.style.setProperty("--flavor-length", item.name.length);
   gate.dataset.sky = Object.keys(skies).find(key => skies[key].includes(item.id)) || "violet";
   const image = el("img.loading-flavor-art", { alt: "", decoding: "async", fetchpriority: "high" });
   image.onerror = () => { image.hidden = true; };
-  // 512px タイルの余白は箱・缶・袋ごとに違う。手帖に少し重なる位置に底をそろえる。
+  // 512px タイルの余白は箱・缶・袋ごとに違う。傾けたときにも見切れないよう、底の位置をそろえる。
   const [left, top, width, height] = item.box;
   const scale = Math.min(350 / width, 413 / height);
   const x = (256 - left - width / 2) * scale / 512;
@@ -39,7 +40,7 @@ export function showFlavor(gate, bootId) {
   image.src = item.src;
   const number = String(LOADING_FLAVORS.indexOf(item) + 1).padStart(2, "0");
   card.replaceChildren(
-    el("div.loading-flavor-display", [image]),
+    el("div.loading-flavor-display", [el("div.loading-flavor-pack", [image])]),
     el("p.loading-flavor-maker", { text: item.maker }),
     el("div.loading-flavor-index", { "aria-label": `フレーバー No. ${number}` }, [
       el("span", { text: "FLAVOR" }), el("strong", { text: number }),
