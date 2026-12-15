@@ -499,6 +499,18 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(settled.visitors.told, ["mint"]);
   }, { viewport: small, reducedMotion: "reduce" });
 
+  await check("tetsuko-belly-rests-across-bed", async page => {
+    // この日と家具の組み合わせでは、最初の自律行動が「変な寝相」になる。
+    await open(page, { day: 34, record: { sessions: 3, peaks: 3, props: { bench: "cushion", floor: "scratcher", bed: "bed" } } });
+    const pose = page.locator('.tt-cat[data-art="belly"][data-inside="bed"] .tt-cat-pose');
+    await pose.waitFor({ timeout: 15000 });
+    const box = await pose.boundingBox();
+    assert(box.height > box.width, "横長の透明な原画を90度回し、しっぽだけで支えずに寝かせる");
+    await page.locator(dt("tetsuko-photo-black-cat")).tap();
+    await page.locator(dt("tetsuko-zoom-1")).tap();
+    await takePicture(page, { touch: true });
+  }, { reducedMotion: "reduce" });
+
   await check("tetsuko-camera-black-cat", async page => {
     await open(page, { day: 35 });
     const target = page.locator(dt("tetsuko-photo-black-cat"));

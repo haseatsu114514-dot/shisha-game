@@ -1082,7 +1082,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const whole = moment?.scene && hasScene(moment.scene) ? sceneUrl(moment.scene) : null;
       const art = !whole && moment?.art && hasPose(moment.art) ? poseUrl(moment.art) : null;
       const scene = photo ? photoScene(photo) : null;
-      return el("span.tt-thumb", { dataset: { face: moment?.face || "normal", art: art ? "1" : "", whole: whole ? "1" : "", photo: scene ? "1" : "", guest: guest ? "1" : "" },
+      return el("span.tt-thumb", { dataset: { face: moment?.face || "normal", art: art ? "1" : "", pose: art ? moment.art : "", whole: whole ? "1" : "", photo: scene ? "1" : "", guest: guest ? "1" : "" },
         style: scene ? { backgroundImage: `url("${scene}")` } : null },
         [el("img", { src: guest ? blackCatUrl() : whole || art || faceSrc(moment?.face || "normal"), alt: "" })]);
     }
