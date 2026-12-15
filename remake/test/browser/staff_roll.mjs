@@ -393,6 +393,10 @@ await suite("staff-roll", async check => {
       ["効果音（本編UI・場面転換）：Kenney – Interface Sounds / Music Jingles（CC0） – https://kenney.nl/",
         "効果音（本編）：OpenGameArt – eXpl0it3r「Applause in a large hall or church」/ Spring Spring「Purchasing Sound Effect」「Pleasing Bell Sound Effect」/ syncopika「coin sounds」/ Till Behrend「Glass Break」/ themightyglider「Camera」/ Kerzoven「Cat Purr & Meow」/ IgnasD「Meow」/ AntumDeluge「Fire Crackling」（CC0） – https://opengameart.org/",
         "効果音（本編）：OpenGameArt – Iwan Gabovitch「Door open, door close」/ Brandon Morris「Completion sound.」/ isaiah658「Ambient Bird Sounds」（CC0） – https://opengameart.org/",
+        "効果音（紙・布・陶器・風切り）：Ben Burnes – Retail Therapy Sample Pack（CC0）",
+        "効果音（弦楽器・打楽器）：VSCO 2 CE · Sam Gossner / Simon Dalzell（CC0）",
+        "効果音（スイッチ・グラス・手拍子）：Code for FUKUI ／ Fugue State Audio (Kevin B.) ／ bastianpusch（CC0）",
+        "効果音（流水・トング・猫・雨）：Mullnet ／ DJ_SoMaR ／ BigSoundBank #0436 ／ Simon Spiers – Freesound #394600（CC0）",
         "効果音（福引）：Soundza – SoundKit ／ flush – 16bit Success sound ／ Aidan_Walker – Boardgame piece wobbles（CC0）"]);
     assert.deepEqual((await page.locator(".staff-roll-sound-axe p").allTextContents()).map(t => t.split("：")[1].split(" – ")[0]),
       ["Kenney", "Freesound"]);

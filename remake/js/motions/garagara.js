@@ -498,7 +498,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
           fx.ring(lx, ly + 14, { color: light[0], r1: 220, width: 5, life: 0.7, flat: 0.3, alpha: 0.5 });
           kick(top ? 7 : 3.5, all);
           flashNow(light[1], top ? 0.40 : 0.27, top ? 460 : 300);
-          sounds.play("lock", top ? 1.25 : 1.06, .9);
+          sounds.play(rank === "A" ? "prizeLock" : "lock", top ? 1.25 : 1.06, .9);
           if (!top) return;
           floodFrom(LAND, rank);
           sounds.play("crash");
@@ -666,7 +666,7 @@ export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title
             if (!hot) return;
             hotLand = all; hotColor = light[0];
             floodFrom(LAND, ball.rank);
-            sounds.play("lock", 1.22, .75);
+            sounds.play(ball.rank === "A" ? "prizeLock" : "lock", 1.22, .75);
             fx.burst(lx, ly, { n: 30, colors: light, speed: [120, 520], angle: -Math.PI / 2, spread: 1.3, gravity: 520, life: [0.4, 0.9], size: [8, 20] });
             fx.stars(lx, ly - 10, { n: 10, colors: [light[1], light[0]], rx: 110, ry: 80, size: [10, 28], delay: 0.3 });
           });

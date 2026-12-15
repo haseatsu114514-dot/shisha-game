@@ -299,7 +299,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     const { rows, target } = entry;
     root.dataset.phase = "score";
     if (game.result) games.push(game.result);
-    sound("card");
+    sound("cardPlace");
     const voter = rows.findIndex((r) => r.vote);
     const index = voter > 0 ? voter : 1;
     const speech = line({ t: "score", res: rows.map((r) => ({ zone: r.heat === target.heat ? "just" : "band" })), voter }, index);
