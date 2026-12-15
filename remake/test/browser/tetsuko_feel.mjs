@@ -309,6 +309,37 @@ await suite("tetsuko-feel", async run => {
     assert(await page.locator(".tt-group-photo img").count() >= 2, "集合写真に常連たちが写る");
   }, { reducedMotion: "reduce" });
 
+  await check("tetsuko-kitten-on-the-bench", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    // 常連のこまねが先に来ている日。てつこが呼ぶと三匹目としてベンチに移る。
+    await open(page, { day: 117, record: { sessions: 4, props: { bench: "cushion" }, visitors: { visits: { calico: 2, tuxedo: 2, kitten: 2 } } } });
+    const kitten = get("guest-kitten");
+    assert.equal(await kitten.getAttribute("data-seat"), "0");
+    const front = await kitten.locator("img").boundingBox();
+    const cat = await get("cat").boundingBox();
+    assert(front.height > cat.height * .3 && front.height < cat.height * .45, "手前では座ったてつこの背丈の4割ほど");
+    await get("pet").tap();
+    await get("treat").tap();
+    await get("treat-kibble").tap();
+    await get("brush").tap();
+    await page.locator('.tt-visitor[data-guest="kitten"][data-seat="2"]:not([data-trick])').waitFor();
+    assert.equal(await kitten.count(), 1);
+    const back = await kitten.locator("img").boundingBox();
+    assert(back.height > front.height * .8 && back.height < front.height * .9, "奥のベンチではほかの来客と同じ割合で小さくなる");
+    const hit = await kitten.boundingBox();
+    assert(hit.width >= 44 && hit.height >= 44, "絵が小さくてもタップできる広さを保つ");
+    await kitten.tap();
+    await kitten.locator('img[src*="guest_kitten_act.webp"]').waitFor();
+    const action = await kitten.locator("img").boundingBox();
+    assert(action.width < front.height && action.height <= back.height + 1, "前足を伸ばす間も奥の縮尺を保つ");
+    const bench = get("slot-bench");
+    const pad = await bench.boundingBox();
+    await bench.tap({ position: { x: pad.width * .8, y: pad.height / 2 } });
+    assert.equal(await get("cat").getAttribute("data-at"), "slot-bench", "座布団の空いた側でてつこを誘える");
+    const returned = await kitten.locator("img").boundingBox();
+    assert(Math.abs(returned.height - front.height) < 1, "てつこにベンチを譲ったら手前の背丈に戻る");
+  }, { viewport: small, reducedMotion: "reduce" });
+
   await check("tetsuko-open-cage-at-the-bed", async page => {
     const get = id => page.locator(dt("tetsuko-" + id));
     await open(page, { day: 36, record: { sessions: 4 } });

@@ -416,8 +416,6 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
     }));
     const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" } }, [
-      el("div.tt-title-cat", { "aria-hidden": "true" }, ["normal", "smile"].map(face =>
-        el("img", { src: faceSrc(face), alt: "", draggable: "false" }))),
       el("div.tt-title-menu", [
         titleStart,
         titleButton("title-guide", "チュートリアル", "book", () => startTitle(true)),

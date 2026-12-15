@@ -117,6 +117,12 @@ async function startTetsuko(page) {
   }
   const logo = page.locator(".tetsuko-time > .tt-logo");
   assert(await logo.isVisible(), "The title plate is on the title screen");
+  const title = page.locator(dt("tetsuko-title"));
+  const backdrop = await title.evaluate(node => getComputedStyle(node).backgroundImage);
+  assert(backdrop.includes("title_alley_" + await screen.getAttribute("data-tod") + ".webp"), "裏口の昼夜と同じ時間帯のタイトルを出す");
+  assert.equal(await title.locator(".tt-title-cat").count(), 0, "てつこはロゴの一匹だけ");
+  const plate = await logo.boundingBox(), back = await page.locator(dt("tetsuko-title-back")).boundingBox();
+  assert(plate.y >= back.y + back.height, "ロゴと戻るボタンを重ねない");
   const start = page.locator(dt("tetsuko-start"));
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await start.tap();
   else await start.click();

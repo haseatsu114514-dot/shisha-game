@@ -1510,7 +1510,7 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   // 紙×ラベンダーの ui_*（#2691・採用しない）の規則は ART_READY に名前が無いので読まれない。ここでは数えない。
   for (const file of ["../css/tetsuko-time.css", "../css/tetsuko-theme.css", "../css/tetsuko-portrait.css"]) {
     const text = fs.readFileSync(new URL(file, import.meta.url), "utf8");
-    for (const [, name] of text.matchAll(/url\("\.\.\/img\/ui\/tetsuko\/((?:ui_tk_|cat_|prop_|meal_)[^"]+)"\)/g)) assert(exists(name), `${file} が読む絵がある: ${name}`);
+    for (const [, name] of text.matchAll(/url\("\.\.\/img\/ui\/tetsuko\/((?:ui_tk_|cat_|prop_|meal_|title_alley_)[^"]+)"\)/g)) assert(exists(name), `${file} が読む絵がある: ${name}`);
   }
   // 新しい理由の書いてある素材は、CSS の描画を絵に替えている（膝・しっぽ・札・ハートなど）。
   const themeCss = fs.readFileSync(new URL("../css/tetsuko-theme.css", import.meta.url), "utf8");
