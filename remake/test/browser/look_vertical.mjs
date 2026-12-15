@@ -4547,7 +4547,7 @@ await suite(suiteName, async (runCheck) => {
     }
     assert.equal(positions.size, 6);
     await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
-    let pressed = null, ring = null;
+    let pressed = null, ring = null, sawCombo = false;
     for (let i = 0; i < 60; i++) {
       const view = await page.evaluate(() => {
         const pill = document.querySelector('[data-test="vt-holes-next"]');
@@ -4590,8 +4590,21 @@ await suite(suiteName, async (runCheck) => {
         const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
         return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
+      // 通常の判定だけでなく、速度予告を含む長いコンボもホイルの上に収める。
+      const feedback = await page.evaluate(() => {
+        const foil = document.querySelector('[data-test="vt-holes-foil"]').getBoundingClientRect();
+        const tags = document.querySelectorAll('[data-test="vt-holes-judge"] .vtc-jtag');
+        const box = tags[0]?.getBoundingClientRect();
+        return { count: tags.length, text: tags[0]?.textContent, live: document.querySelector("#screen .hr-feedback .stamp")?.textContent,
+          separate: !!box && box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom < foil.top };
+      });
+      assert.equal(feedback.count, 1);
+      assert.equal(feedback.text, feedback.live);
+      assert(feedback.separate, `the entire judgement fits above the foil: ${feedback.text}`);
+      if (feedback.text.includes("COMBO")) sawCombo = true;
     }
     await page.clock.resume();
+    assert(sawCombo, "the foil run includes a combo speed notice");
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
     assert(ring && ring.opacity === "1" && ring.filled > 0.05 && ring.filled < 1, `the press ring fills with the press length: ${JSON.stringify(ring)}`);
     // 結果の札: 本編の結果の札を写し、「確認して次の工程へ」で本編の工程が終わる。開けた穴は絵に残る
