@@ -1,4 +1,6 @@
 // 庭の座標は肉球の接地点。移動中も猫のボタンごと動かし、見えている所でなでられるようにする。
+import { poseCenter } from "./tetsuko-portrait.js";
+
 const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => x * x * (3 - 2 * x);
 
@@ -43,19 +45,16 @@ export function catTravel(cat, body, redraw) {
       if (t >= 1) { stop(); redraw(); return; }
       const flight = clamp((t - .17) / .65);
       const progress = jump ? flight : short ? ease(t) : t * .55 + ease(t) * .45;
-      const x = from.x + dx * progress;
       const lift = jump ? arc * flight * (1 - flight) : 0;
       const y = from.y + dy * progress - lift;
       const stride = progress * steps;
       const pose = jump ? (flight > 0 && flight < 1 ? "leap" : "crouch")
         : short ? null : Math.floor(stride) % 2 ? "walk_b" : "walk_a";
-      // 長いポーズを端で切らないよう、足元を固定して縮める。
-      const s = from.s + (to.s - from.s) * ease(progress);
-      const half = pose === "leap" ? 230 : pose === "crouch" ? 177 : pose ? 208 : 135;
-      const scale = Math.min(s, (Math.min(x, width - x) - 2) / half);
+      const scale = from.s + (to.s - from.s) * ease(progress);
+      const x = poseCenter(from.x + dx * progress, width, pose, scale);
       cat.style.transform = `translate(-50%, -100%) translate(${x - to.x}px, ${y - to.y}px) scale(${scale})`;
       // 踏み切りと着地で首を沈める。歩行中は足を浮かせず、踏み替えに合わせて背中を上下。
-      const compression = jump ? .09 * (Math.sin(Math.PI * clamp(t / .17)) + Math.sin(Math.PI * clamp((t - .82) / .18)))
+      const compression = jump ? .045 * (Math.sin(Math.PI * clamp(t / .17)) + Math.sin(Math.PI * clamp((t - .82) / .18)))
         : (short ? .065 : .026) * Math.sin(Math.PI * stride) ** 2;
       const tilt = jump ? -dir * 8 * Math.sin(Math.PI * flight * 2) : 0;
       body.style.transform = `rotate(${tilt}deg) scale(${1 + compression * .45}, ${1 - compression})`;
