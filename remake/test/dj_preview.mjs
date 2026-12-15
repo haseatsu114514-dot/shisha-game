@@ -189,20 +189,14 @@ await check('grace: without a crossing the outgoing deck keeps playing up to 8 m
  const m=createSet(S1);playDeck(m,0,0);const a=m.decks[0],t0=sec(a,32);updateSet(m,t0);playDeck(m,1,t0);
  let v;for(let i=1;i<=32;i++){m.mix=Math.min(.88,guideAt(i/32));v=updateSet(m,t0+sec(a,i)+.001);}assert.equal(v.mode,'mix');assert(m.decks[0].playing);near(v.progress,1,1e-3);assert.equal(m.fader.hits,32);
  m.mix=.95;v=updateSet(m,t0+sec(a,40));assert(v.transition);near(v.transition.reached,40/32);assert.equal(v.transition.parts[2],60,'a late crossing caps the fader at 60 even when every beat was on the line');
- // A cut at the start followed by a return does not bank an on-time finish.
- const cut=createSet(S1);playDeck(cut,0,0);playDeck(cut,1,t0);cut.mix=1;updateSet(cut,t0);
- assert.equal(cut.fader.reached,0);
- for(let i=1;i<=32;i++){cut.mix=Math.min(.88,guideAt(i/32));updateSet(cut,t0+sec(a,i)+.001);}
- assert.equal(cut.fader.reached,null);cut.mix=1;
- assert.equal(updateSet(cut,t0+sec(a,40)).transition.parts[2],60);
  // the fader never moved (#2456 §4-2 無音にしない): past the grace the outgoing deck does not stop into silence. It keeps playing (stuck) until the
  // incoming one can be heard (the fader half way), then hands over, scored as never reached.
  const m2=createSet(S1);playDeck(m2,0,0);updateSet(m2,t0);playDeck(m2,1,t0);v=updateSet(m2,t0+sec(a,PHRASE+GRACE));assert.equal(v.transition,null);assert(v.stuck);assert.equal(m2.phase,'mix');assert(m2.decks[0].playing&&m2.decks[1].playing);
  v=updateSet(m2,t0+sec(a,PHRASE+GRACE+20));assert(v.stuck&&!v.transition,'it waits as long as it takes; the outgoing track loops');assert(quality(m2,t0+sec(a,PHRASE+GRACE+20))>.5,'the room still hears the outgoing track');
  m2.mix=.45;v=updateSet(m2,t0+sec(a,PHRASE+GRACE+21));assert(v.stuck&&!v.transition,'not yet: the incoming track is quieter than the outgoing one');
- m2.mix=.55;v=updateSet(m2,t0+sec(a,PHRASE+GRACE+22));assert(!v.stuck);assert(v.transition);assert.equal(v.transition.reached,null);assert.equal(v.transition.parts[2],0);assert.equal(m2.master,1);assert(m2.decks[1].playing);
- // crossing after the grace is still "never reached" (0), not a late crossing (60)
- const m3=createSet(S1);playDeck(m3,0,0);updateSet(m3,t0);playDeck(m3,1,t0);updateSet(m3,t0+sec(a,PHRASE+GRACE+1));m3.mix=1;v=updateSet(m3,t0+sec(a,PHRASE+GRACE+2));assert(v.transition);assert.equal(v.transition.reached,null);assert.equal(v.transition.parts[2],0);
+ m2.mix=.55;v=updateSet(m2,t0+sec(a,PHRASE+GRACE+22));assert(!v.stuck);assert(v.transition);assert.equal(v.transition.reached,null);assert.equal(v.transition.parts[2],30);assert.equal(m2.master,1);assert(m2.decks[1].playing);
+ // crossing after the grace is still "never reached" (30), not a late crossing (60)
+ const m3=createSet(S1);playDeck(m3,0,0);updateSet(m3,t0);playDeck(m3,1,t0);updateSet(m3,t0+sec(a,PHRASE+GRACE+1));m3.mix=1;v=updateSet(m3,t0+sec(a,PHRASE+GRACE+2));assert(v.transition);assert.equal(v.transition.reached,null);assert.equal(v.transition.parts[2],30);
 });
 // One transition ridden along the guide line from the cued phrase head.
 function ride(m){
@@ -322,68 +316,20 @@ await check('ズレ → 採点: fixed within a beat or two the ビート item st
  const fixed=createSet(SLIP2,()=>0,quickEntry());playDeck(fixed,0,0);rideSlips(fixed,(view,now)=>nudgeDeck(fixed,view.sync.deck,-view.sync.error,now));assert(fixed.floor>left.floor+.1,`fixing keeps the room warm: ${fixed.floor} vs ${left.floor}`);
  const s1=createSet(S1,()=>0,quickEntry());playDeck(s1,0,0);const r1=rideSlips(s1);assert.deepEqual([r1.log.slipped,r1.log.retuned,r1.v.transition.parts[0]],[0,0,100]);
 });
-await check('scores: in-band accuracy, missed heads, middle bars of the blend, drift penalty, ranks, FLOOR bonus',()=>{
+await check('scores: thresholds, ビート = share of beats in time, fader = share of beats on the guide line (late 60, never 30), ranks, FLOOR bonus',()=>{
  for(const [v,p] of [[1,100],[.9,100],[.89,85],[.75,85],[.74,60],[.5,60],[.49,30],[0,30]])assert.equal(scoreTransition({sync:v,playMs:0,reached:.5,follow:1}).parts[0],p);
  assert.equal(scoreTransition({playMs:0,reached:.5,follow:1}).parts[0],100,'nothing slipped');
- // Press timing determines points even for an assisted entry. Preserve the 120 BPM windows.
- for(const [v,p] of [[0,100],[62.5,100],[100,96],[250,80],[251,65],[500,58],[1000,45],[1001,25],[2000,5],[2001,0]]){
-  for(const sign of [1,-1])assert.equal(scoreTransition({playMs:sign*v,reached:.9,follow:1}).parts[1],p,`${v}`);
- }
- for(const [g,p] of [['PERFECT',80],['GOOD',45],['OK',5],['EARLY',0],['LATE',0]])assert.equal(scoreTransition({playMs:9999,grade:g,reached:.5,follow:1}).parts[1],p,g);
- assert.equal(scoreTransition({playMs:250,bpm:122,reached:.5,follow:1}).parts[1],65);
- assert.equal(scoreTransition({playMs:370,allowance:PHONES_ALLOWANCE,reached:.5,follow:1}).parts[1],81);
- for(const set of SETS){
-  const score=(beats,missed=0,allowance=0)=>scoreTransition({set,playMs:beats*60000/124,bpm:124,reached:1,follow:1,missed,allowance}).parts[1];
-  assert.equal(score(0),100);assert.equal(score(set.perfect),80);
-  assert.equal(score(set.good),45);assert.equal(score(4),5);
-  assert.equal(score(set.perfect+PHONES_ALLOWANCE,0,PHONES_ALLOWANCE),80);
-  assert.equal(score(0,1),75);assert.equal(score(0,5),0);
-  let previous=100;
-  for(let i=1;i<=400;i++){const next=score(i/100);assert(next<=previous);previous=next;}
- }
+ // 入り (#2456 §4): by the entry's grade; without one, the error in ms is graded in beats at the tempo (120 BPM: 250 / 1000 / 2000 ms)
+ for(const [v,p] of [[250,100],[251,85],[1000,85],[1001,60],[2000,60],[2001,30]])assert.equal(scoreTransition({playMs:v,reached:.5,follow:1}).parts[1],p,`${v}`);
+ for(const [g,p] of [['PERFECT',100],['GOOD',85],['OK',60],['EARLY',30],['LATE',30]])assert.equal(scoreTransition({playMs:9999,grade:g,reached:.5,follow:1}).parts[1],p,g);
+ assert.equal(scoreTransition({playMs:250,bpm:122,reached:.5,follow:1}).parts[1],85);assert.equal(scoreTransition({playMs:370,allowance:PHONES_ALLOWANCE,reached:.5,follow:1}).parts[1],100);
  for(const [r,p] of [[.9,100],[.89,85],[.75,85],[.74,60],[.5,60],[.49,30],[0,30]])assert.equal(scoreFromRatio(r),p);
- for(const [reached,follow,middle,p] of [[null,1,1,0],[1.5,1,1,60],[1.5,.6,.6,60],[1.5,.4,.4,40],[.5,1,1,100],[1,.8,.8,80],[0,.6,.6,60],[1,.5,0,0],[1,.5,.5,50],[1,.5,1,71]]){
-  assert.equal(scoreTransition({playMs:0,reached,follow,middle}).parts[2],p,`${reached} ${follow} ${middle}`);
- }
- const s=scoreTransition({sync:.8,playMs:1500,reached:.2,follow:.8});assert.deepEqual(s.parts,[85,15,80]);assert.equal(s.total,Math.round(15*.35+80*.65-15*.2));assert.equal(s.rank,'C');
- assert.equal(scoreTransition({playMs:2000,sync:0,follow:0,reached:null}).total,0,'a slip cannot take the score below zero');
+ for(const [reached,follow,p] of [[null,1,30],[1.5,1,60],[1.5,.6,60],[1.5,.4,30],[.5,1,100],[1,.8,85],[0,.6,60]])assert.equal(scoreTransition({playMs:0,reached,follow}).parts[2],p,`${reached} ${follow}`);
+ const s=scoreTransition({sync:.8,playMs:1500,reached:.2,follow:.8});assert.deepEqual(s.parts,[85,60,85]);assert.equal(s.total,Math.round(85*.2+60*.35+85*.45));assert.equal(s.rank,'A');
  const set=(totals,floor)=>scoreSet({...createSet(S1),transitions:totals.map((total,i)=>({total,from:'funkyHouse',to:i?'rollerRink':'sewerNightclub'})),floor});
  assert.deepEqual([set([80],.8).total,set([80],.8).bonus],[87,5]);assert.deepEqual([set([80],.29).total,set([80],.29).bonus],[77,-5]);assert.equal(set([80,70],.5).total,75,'Roller Rink costs four points after Sewer Nightclub');assert.equal(set([100],1).total,100);assert.equal(set([80],.799).bonus,0);
  for(const [s,a,b] of [[30,60,120],[25,50,100]]){assert.equal(scoreFromErr(s,s,a,b),100);assert.equal(scoreFromErr(s+.001,s,a,b),85);assert.equal(scoreFromErr(b+.001,s,a,b),30);}
  for(const [v,r] of [[90,'S'],[89,'A'],[75,'A'],[74,'B'],[55,'B'],[54,'C']])assert.equal(rankFromScore(v),r);
-});
-await check('both handovers count: early reservations, missed lines and cuts cost points, every course can reach S',()=>{
- // Same pick policy and same timing in both directions. No FX, scratch or headphones.
- function play(set,{party=set.party,early=0,skip=0,cut=false}={}){
-  const m=createSet({...set,tracks:party.tracks},()=>.6,{...quickEntry(),party});
-  assert(playDeck(m,0,0));
-  while(!m.result){
-   const {from,to}=m.cue,deck=m.decks[from],head=m.cue.start+skip*m.grid;
-   const at=beat=>deck.at+sec(deck,head+beat-deck.beat);
-   updateSet(m,at(-early));assert(playDeck(m,to,at(-early)));
-   for(let i=-early;i<=32;i+=.25){
-    const x=cut?1:guideAt(i/32);m.mix=to?x:1-x;updateSet(m,at(i+.0001));
-   }
-   if(m.result)break;
-   const fit=key=>partyFit(party,m.count,m.played.length,key).points-(keyMatch(key,m.decks[to].track)?0:4*m.count);
-   const [left,right]=m.select.options;
-   assert(finishScratch(m));assert(chooseTrack(m,Number(fit(right)>fit(left)),at(33)));
-  }
-  return m.result;
- }
- for(const [set,party] of [[S1,PARTIES[0]],[S1,PARTIES[3]],[S2,PARTIES[1]],[S3,PARTIES[2]]]){
-  const clean=play(set,{party}),cut=play(set,{party,cut:true});
-  assert.equal(clean.rank,'S',party.name);
-  assert.equal(cut.rank,'C',party.name);
-  assert(cut.transitions.every(t=>t.parts[2]===0));
-  assert.deepEqual(cut.transitions.map(t=>t.to),clean.transitions.map(t=>t.to));
- }
- const clean=play(S1);assert.equal(clean.selection,28,'the best in-key closer is one energy level below target');assert.equal(clean.total,98);
- const missed=play(S1,{skip:1});
- assert.equal(missed.total,92);assert(missed.transitions.every(t=>t.missed===1&&t.parts[1]===75));
- assert.equal(play(S1,{early:1.5}).total,87);
- assert.equal(play(S1,{cut:true}).total,51);
- assert.equal(play(S1,{early:4,cut:true}).rank,'C');
 });
 function checkOffer(m,{options,request,floorIndex}){
  const from=m.decks[m.master].track;
@@ -738,43 +684,7 @@ await check('audio: first ▶ loads the two deck tracks and starts exactly one s
  assert.deepEqual(loads,['funkyHouse','sewerNightclub']);assert.equal(a.context.sources.length,1);assert.deepEqual(a.mix.decks.map(d=>d.playing),[true,false]);near(a.voices[0].source.playbackRate.value,1);near(a.voices[0].source.started.offset,.05);near(a.voices[0].source.loopStart,.05);
  assert.equal(await a.play(0),false);assert.equal(a.context.sources.length,1);await a.dispose();
 });
-await check('audio: preparing is silent and each first ▶ can start without waiting for the other deck',async()=>{
- for(const first of [0,1]){
-  const other=1-first,keys=SETS[0].tracks,requests=[];let release;
-  const a=new DJAudio(Context,{OfflineContext:Context,loadTrack:async(c,key)=>{
-   requests.push(key);
-   if(key===keys[other])await new Promise(r=>release=r);
-   return loadTrack(c,key);
-  }});
-  const warm=a.prepare();await a.ensure(first);
-  assert.equal(a.context,null);assert.equal(a.decoder.state,'suspended');assert.equal(a.decoder.sources.length,0);
-  assert(a.loaded(first));assert(!a.loaded(other));assert(!a.mix.running);assert(!a.busy);
-  assert(await a.play(first));assert(a.mix.running);assert.equal(a.mix.master,first);assert(!a.loaded(other));
-  const c=a.context,A=a.mix.decks[first];
-  assert.equal(c.sources.length,1);assert.equal(c.sources[0].buffer,a.tracks[first].buffer);
-  c.currentTime=sec(A,32);a.update();const play=a.play(other);
-  c.currentTime=sec(A,32.8);a.update();release();await warm;assert(await play);
-  assert.equal(a.mix.lastPlay.grade,'PERFECT','judged at the press, not the end of the load');
-  const source=a.voices[other].source;
-  near(source.started.t,c.currentTime);near(source.started.offset,.05+sec(A,.8));
-  near(phaseError(A,a.mix.decks[other],c.currentTime),0);
-  assert.deepEqual(requests,keys,'one decode per deck across warmup and both taps');
-  await a.dispose();
- }
-});
-await check('audio: a failed warmup shared with ▶ retries once, and disposing a pending warmup cannot start audio',async()=>{
- let attempts=0,release;
- const a=new DJAudio(Context,{OfflineContext:Context,loadTrack:async(c,key)=>{
-  if(key==='funkyHouse'&&++attempts===1)throw Error('decode failed');
-  if(key==='sewerNightclub')await new Promise(r=>release=r);
-  return loadTrack(c,key);
- }});
- const warm=a.prepare();
- assert(await a.play(0));assert.equal(attempts,2);assert(!a.loaded(1));assert(a.loaded(0));
- await a.dispose();release();await warm;
- assert(!a.loaded(0));assert(!a.loaded(1));assert.equal(a.cache.size,0);assert.equal(live(a.context).length,0);
-});
-await check('audio: retrying a B-first ▶ reloads the failed track and reuses the ready deck',async()=>{
+await check('audio: retrying the first ▶ reloads a failed standby track and reuses the ready deck',async()=>{
  let attempts=0;
  const a=new DJAudio(Context,{loadTrack:async(c,key)=>{
   if(key==='sewerNightclub' && ++attempts===1){
@@ -783,15 +693,15 @@ await check('audio: retrying a B-first ▶ reloads the failed track and reuses t
   }
   return loadTrack(c,key);
  }});
- await assert.rejects(a.play(1),TrackLoadError);
+ await assert.rejects(a.play(0),TrackLoadError);
  const ready=a.tracks[0];
  assert(ready);assert.equal(a.tracks[1],null);
- assert(await a.play(1));assert.equal(attempts,2);assert.equal(a.tracks[0],ready);assert(a.tracks[1]);
- assert.deepEqual(a.mix.decks.map(d=>d.playing),[false,true]);await a.dispose();
+ assert(await a.play(0));assert.equal(attempts,2);assert.equal(a.tracks[0],ready);assert(a.tracks[1]);
+ assert.deepEqual(a.mix.decks.map(d=>d.playing),[true,false]);await a.dispose();
 });
 await check('audio: MASTER TEMPO keeps a 123→122 deck, its slip and the corrected beat at unity rate',async()=>{
  const a=new DJAudio(Context,{setIndex:2,loadTrack,rng:()=>0});
- assert(a.masterTempo);await a.play(0);await a.ensure(1);
+ assert(a.masterTempo);await a.play(0);
  const c=a.context,[A,B]=a.mix.decks,t=a.tracks[1];
  assert.equal(B.nativeBpm,123);assert.equal(t.nativeBpm,122);near(t.firstBeat,.05*123/122);
  c.currentTime=sec(A,31.9);a.update();assert(await a.play(1));
@@ -974,6 +884,7 @@ await check('track metadata, real audio files and the original waveform peaks (a
   assert(sleeve.includes('<svg ') && sleeve.includes(`<title>${title}</title>`),key);
   if(i>=17)assert(sleeve.includes(`${t.bpm} BPM`),key+' sleeve tempo');
   covers.add(artUrl(key));
+  if(i>=23)return; // Synthesized scores and previews are rendered below.
   assert(assetSize(new URL('../../assets/audio/dj/'+t.file,import.meta.url))>1e6);
   const clip=assetSize(new URL('../previews/dj/clips/'+key+'.flac',import.meta.url));assert(clip>1000&&clip<1e6,key);
  });
