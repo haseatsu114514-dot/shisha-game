@@ -1724,6 +1724,11 @@
         },
         {
           "speaker": "ayatori",
+          "face": "normal",
+          "text": "嘘だったら、無視できたのにね"
+        },
+        {
+          "speaker": "ayatori",
           "face": "serious",
           "text": "言う時を選んだのは僕。ごめん"
         },
@@ -1836,6 +1841,21 @@
           "speaker": "steve",
           "face": "smile",
           "text": "さっきの調整、カードに書いた。俺の二口目にも使ってみる。貸し借りだな"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スティーブはカードをしまい、指を二本立てた。"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "今夜はピザ、二枚だ"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "一枚は俺のやけ食い。もう一枚は、君の祝勝会"
         },
         {
           "speaker": "volk",

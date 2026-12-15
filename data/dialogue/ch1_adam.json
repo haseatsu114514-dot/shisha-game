@@ -1186,9 +1186,19 @@
           "text": "（この人たちは、それを分かって来てるんだ）"
         },
         {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "じゃあ俺も、ダブルアップルで"
+        },
+        {
           "speaker": "adam",
-          "face": "normal",
-          "text": "選択肢はある。どのダブルアップルにする？"
+          "face": "serious",
+          "text": "……絞れ。ダブルアップルだけでは広すぎる"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の常連が、笑いながらメニューを俺の前に開いた。"
         },
         {
           "speaker": "hajime",
