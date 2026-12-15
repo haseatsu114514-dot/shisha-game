@@ -108,13 +108,18 @@ await suite("home-rig-backgrounds", async check => {
       };
     });
     await page.locator('.vt-bgimg [data-home-rig="home_rig_set"]').waitFor();
-    const ids = ["home_rig_pro", "stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty",
-      "stand_custom_tosu", "stand_custom_engraved", "home_rig_set"];
-    const bowls = ["rokuro_wan", "rokuro_tsutsu", "rokuro_hira", "rokuro_tsutsu_phunnel", "rokuro_wan_phunnel",
-      "rokuro_hira_phunnel", "suyaki_hagal", "silicone_bowl"];
-    for (const served of [true, false]) for (const id of ids) {
-      const index = ids.indexOf(id);
-      const bowl = bowls[index], hms = ["lotos_hagal", "tanukish_lid", "amaburst_hms"][index % 3];
+    // 台・器・ヒーマネ・完成時の器の絵。深いリッドでもシリコンの器にはアルミを巻かない。
+    const loadouts = [
+      ["home_rig_pro", "rokuro_wan", "lotos_hagal"],
+      ["stand_walnut", "rokuro_tsutsu", "tanukish_lid", "rokuro_tsutsu-deep"],
+      ["stand_stainless", "rokuro_hira", "amaburst_hms"],
+      ["stand_custom", "rokuro_tsutsu_phunnel", "lotos_hagal"],
+      ["stand_custom_melty", "rokuro_wan_phunnel", "tanukish_lid", "rokuro_wan_phunnel-deep"],
+      ["stand_custom_tosu", "rokuro_hira_phunnel", "amaburst_hms"],
+      ["stand_custom_engraved", "suyaki_hagal", "lotos_hagal"],
+      ["home_rig_set", "silicone_bowl", "tanukish_lid"],
+    ];
+    for (const served of [true, false]) for (const [id, bowl, hms, bowlArt = bowl] of loadouts) {
       await page.evaluate(async ({ id, served, bowl, hms }) => {
         HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id, bowl, hms];
         Object.assign(HQ.core.state.equip, { bowl, hms });
@@ -157,7 +162,8 @@ await suite("home-rig-backgrounds", async check => {
         assert.equal(result.active.box[0], 0, "持ち上げたホースは左の立ち絵に隠れるところまで続く");
         assert.equal(result.active.box[1], y, "吸うときもハガルの受け口は動かない");
         for (const part of result.parts) {
-          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${part.id}.webp`));
+          const art = part.id === bowl ? bowlArt : hms;
+          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${art}.webp`), art);
           assert.deepEqual(part.original, [280, 280]);
           assert.equal(part.size[0], part.size[1]);
           assert(Math.abs(part.x + part.size[0] / 2 - w / 2) < 0.01, "取り付け位置は台の軸上");

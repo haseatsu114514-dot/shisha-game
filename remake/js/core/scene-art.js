@@ -12,7 +12,7 @@ function standArt(file, width, crop) {
   return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
 }
 export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 449, [53, 19, 343, 1055]);
-export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 33, 606, 1025]);
+export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 32, 606, 1026]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
 }));
@@ -25,7 +25,7 @@ const HOME_SCENE_PROPS = [
   { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
   { owned: "home_rig_pro", ...TOURNAMENT_STAND, h: 218 },
   { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), h: 197 },
-  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), h: 208 },
+  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 368, 1058]), h: 208 },
   customStand("stand_custom"),
   customStand("stand_custom_melty"),
   customStand("stand_custom_tosu"),
@@ -47,7 +47,7 @@ const servingUrl = name => imgFileUrl(`ui/served/${name}.webp`);
 function mountedPart(slot, fallback) {
   const item = DB.equipById?.[state?.equip?.[slot]];
   const part = item?.type === slot ? item : { type: slot, id: fallback };
-  const { art, filter } = mountedEquipmentArt(part);
+  const { art, filter } = mountedEquipmentArt(part, DB.equipById?.[state?.equip?.hms]);
   return { slot, id: part.id, image: servingUrl(art), finish: filter };
 }
 function assembledHomeRig(prop, placement) {
