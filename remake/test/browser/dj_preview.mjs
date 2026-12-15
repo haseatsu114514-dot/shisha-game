@@ -48,7 +48,7 @@ async function checkEntryWave(page,head){
  assert(count>0&&first>=lane.flag-8&&first>=gold.at(-1)&&first<=gold.at(-1)+7,`B begins on the flag: ${JSON.stringify(lane)}`);
 }
 async function checkLibrary(page,press) {
- for (const [name, first] of [['深夜のレイヴ','magpie'],['夜明けのアフター','shenzhen'],['夕暮れのテラス','funkyHouse']]) {
+ for (const [name, first] of [['深夜のレイヴ','magpie'],['夜明けのアフター','shenzhen'],['夏フェス','coastLight'],['夕暮れのテラス','funkyHouse']]) {
   await press('party');
   const s=await snap(page);
   assert.equal(s.party,name);assert.equal(s.tracks[0],first);
@@ -56,10 +56,10 @@ async function checkLibrary(page,press) {
  }
  await press('title-library');
  const covers=page.locator('.library-cover');
- assert.equal(await covers.count(),23);
- assert.equal(await page.locator('.library-heading span').textContent(),'23曲');
+ assert.equal(await covers.count(),26);
+ assert.equal(await page.locator('.library-heading span').textContent(),'26曲');
  await page.waitForFunction(()=>[...document.querySelectorAll('.library-cover img')].every(el=>el.naturalWidth>0));
- assert.equal(new Set(await covers.locator('img').evaluateAll(els=>els.map(el=>el.src))).size,23);
+ assert.equal(new Set(await covers.locator('img').evaluateAll(els=>els.map(el=>el.src))).size,26);
  const apply=await page.locator('#library-apply').boundingBox();
  assert(apply.height>=44&&apply.y+apply.height<=page.viewportSize().height);
  assert.equal(await page.locator('#library-more').innerText(),'続きを見る');
@@ -602,6 +602,15 @@ async function checkPerformance(){
   assert(await page.locator(tutorial).isHidden());assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0);
   await page.locator('#restart').click();
   assert.equal((await page.locator('#title-best').innerText()).replace(/\s+/g,' '),'BEST '+again.best);
+  await page.goto(url+'&party=festival');
+  assert.equal((await snap(page)).party,'夏フェス');
+  await page.locator('#title-start').click();
+  await page.locator('#play-a').click();
+  const fest=await until(page,'festival Web Audio',x=>x.running&&x.beats[0]>.2,errors,15000);
+  assert.deepEqual(fest.tracks,['coastLight','highWire']);
+  assert.deepEqual(fest.bpms,[124,124]);
+  assert.equal(await page.locator('#native-b').textContent(),'126→');
+  assert.equal(await page.locator('#bpm-b').textContent(),'124');
   await page.goto(url+'&shot=1');
   assert(await page.locator('#dj-title').isHidden());assert(await page.locator(tutorial).isHidden());
   assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')));

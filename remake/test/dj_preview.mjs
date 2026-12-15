@@ -1,3 +1,4 @@
+import {renderEdm} from '../previews/dj/edm.mjs';
 // DJ set contracts (2026-11-01 redesign, DJS17 gameplay; 2026-11-13 DJF feel: 4-bar entry lines, feel table, sound effects; DJG: no tempo faders, slips fixed on the platter): quantized ▶, guide-line fader follow, 選曲, automatic EQ, floor meter, set flow.
 // Actual modules + controlled WebAudio; no real browser/listening claim.
 import assert from 'node:assert/strict';
@@ -823,27 +824,55 @@ await check('track metadata, real audio files and the original waveform peaks (a
   [122,'Technomania 101','8A'],[120,'Disco Boogie','8A'],[122,'Electro Swing','7B'],[120,'Dawn of Hope','7A'],
   [122,'Sky Trance','8A'],[120,"Keep On Movin'",'7A'],
   [118,'Glass Canal','8A'],[126,'Iron Pulse','7A'],[120,'Roller Rink','7B'],
-  [126,'Solar Tide','8A'],[124,'Side Street','7A'],[116,'After Hours','8B']];
+  [126,'Solar Tide','8A'],[124,'Side Street','7A'],[116,'After Hours','8B'],
+  [124,'Coast Light','8B'],[126,'High Wire','8A'],[128,'Prism Rush','8A']];
  const html=fs.readFileSync(new URL('../previews/dj/index.html',import.meta.url),'utf8');
- assert.equal(Object.keys(TRACKS).length,23);
+ assert.equal(Object.keys(TRACKS).length,26);
  const covers=new Set();
  Object.entries(TRACKS).forEach(([key,t],i)=>{
   assert.deepEqual([t.bpm,t.title,t.camelot],expected[i]);assert.equal(t.firstBeat,.05);
   const title=t.title.replaceAll('&','&amp;');
-  assert(html.includes(i<17?`>${title}</a>`:title));assert.equal(t.file,key+'.mp3');
+  assert(html.includes(i<17?`>${title}</a>`:title));if(i<23)assert.equal(t.file,key+'.mp3');else assert.equal(t.synth,key);
   assert(PARTIES.some(p=>p.genres.includes(t.genre)));
   const sleeve=fs.readFileSync(new URL('../previews/dj/'+artUrl(key),import.meta.url),'utf8');
   assert(sleeve.includes('<svg ') && sleeve.includes(`<title>${title}</title>`),key);
   covers.add(artUrl(key));
+  if(i>=23)return; // Synthesized scores and previews are rendered below.
   assert(assetSize(new URL('../../assets/audio/dj/'+t.file,import.meta.url))>1e6);
   const clip=assetSize(new URL('../previews/dj/clips/'+key+'.flac',import.meta.url));assert(clip>1000&&clip<1e6,key);
  });
- assert.equal(covers.size,23);
+ assert.equal(covers.size,26);
  const pcm=Float32Array.from({length:10000},(_,i)=>Math.sin(i));const a=buildTrackData(pcm,1000,TRACKS.funkyHouse);assert.equal(a.peaks.length,8192);assert.equal(a.beats,16);assert.equal(fullPeakAt(a,-1),a.peaks[0]);assert.equal(fullPeakAt(a,100),a.peaks.at(-1));
  const channel=Float32Array.from({length:70003},(_,i)=>Math.sin(i/3));const reference=new Float32Array(8192);
  for(let i=0;i<channel.length;i++){const bucket=Math.floor(i*reference.length/channel.length);reference[bucket]=Math.max(reference[bucket],Math.abs(channel[i]));}
  const chunked=await buildBufferTrackData({length:channel.length,sampleRate:8000,copyFromChannel(dst,_,offset){dst.set(channel.subarray(offset,offset+dst.length));}},TRACKS.chronos,new AbortController().signal);
  assert.deepEqual(chunked.peaks,reference,'bins match the original calculation across PCM chunk boundaries');
+});
+await check('EDM: all three scores play 32 bars and their previews come from the drop',async()=>{
+ const ctx={createBuffer(n,length,sampleRate){
+  const channels=Array.from({length:n},()=>new Float32Array(length));
+  return {length,sampleRate,getChannelData:i=>channels[i]};
+ }};
+ for(const key of ['coastLight','highWire','prismRush']){
+  const cfg=TRACKS[key], full=await renderEdm(ctx,cfg), clip=await renderEdm(ctx,cfg,null,true);
+  const rate=full.sampleRate, start=Math.round((cfg.firstBeat+64*60/cfg.bpm)*rate);
+  assert.equal(buildTrackData(full.getChannelData(0),rate,cfg).beats,128);
+  assert.equal(clip.length,rate*3.5);
+  for(const side of [0,1]){
+   const data=full.getChannelData(side), preview=clip.getChannelData(side);
+   assert(data.every(v=>Number.isFinite(v)&&Math.abs(v)<1));
+   assert(preview.some(v=>Math.abs(v)>.2));
+   // The full render can be offset from the exact downbeat by half a sample.
+   const delta=preview.reduce((sum,v,i)=>sum+Math.abs(v-data[start+i]),0)/preview.length;
+   assert(delta<.06,key+' preview matches the loop');
+  }
+ }
+ const party=PARTIES.find(p=>p.genres.includes('EDM'));
+ const m=createSet({...S1,tracks:party.tracks},()=>.2,{party});
+ assert.deepEqual(m.decks.map(d=>[d.nativeBpm,d.bpm]),[[124,124],[126,124]]);
+ playDeck(m,0,0);const {now}=ride(m);finishScratch(m);
+ assert(chooseTrack(m,m.select.options.indexOf('prismRush'),now));ride(m);
+ assert.equal(m.result.selection,30);
 });
 await check('entry: ▶×2, one crossfader, two platters and the beat meter (no tempo faders, no SYNC), credits; no storage or network in the modules',()=>{
  const dir=new URL('../previews/dj/',import.meta.url);

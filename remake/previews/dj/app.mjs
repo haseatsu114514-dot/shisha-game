@@ -30,8 +30,9 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
-let opening = SETS[setIndex].tracks;
-let party = SETS[setIndex].party;
+const requestedParty = embedded ? null : params.get('party');
+let party = PARTIES.find(p => p.id && p.id === requestedParty) ?? SETS[setIndex].party;
+let opening = party.tracks;
 let pickIndex = null;
 let retryDeck = null;
 let audio, disposed = false, frame = 0, view = { mode: 'idle' }, message = '', subMessage = '', toastUntil = 0, judgeUntil = 0, shownPlay = null, lastCount = '', shownTracks = [null, null], shownSelect = null;
@@ -227,6 +228,7 @@ const FEEL_OF = {
   boogie:'踊れるディスコ', electroSwing:'跳ねるジャズ', dawnOfHope:'夜明けのテクノ',
   glassCanal:'水面を揺らすコード', ironPulse:'硬いキックと低音', rollerRink:'弾むディスコベース',
   solarTide:'突き抜けるシンセ', sideStreet:'跳ねるブレイクビーツ', afterHours:'穏やかな夜の余韻',
+  coastLight:'海辺のプラック', highWire:'駆け上がるリード', prismRush:'重いドロップ',
   skyTrance:'空に広がるトランス', keepMovin:'軽快なダンスビート',
 };
 function renderPick(select) {
