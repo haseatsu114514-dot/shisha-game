@@ -18,13 +18,14 @@ export function configureFirstBrew(cs) {
   cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
   cs.orderHint = "注文はサッパリ系。レモン・オレンジ・ミントから選ぶ。単体でも、組み合わせてもいい";
-  cs.lessonHelp = { mix: { brief: "サッパリ系の葉を選び、合計12gにする", detail: `スミ「${cs.orderHint}」` } };
+  cs.lessonHelp = { mix: { brief: "＋で1g、長押しで続けて追加。合計12gにする", detail: `スミ「${cs.orderHint}」` } };
   return cs;
 }
 
 export function firstBrewResponse(mix = {}) {
   const lemon = Number(mix.lemon) || 0, orange = Number(mix.orange) || 0, mint = Number(mix.mint) || 0;
   if (mint >= lemon + orange) return "mint";
+  if (lemon > 0 && lemon === orange && mint === 0) return "lemon_orange";
   return lemon >= orange ? mint > 0 ? "lemon_mint" : "lemon" : mint > 0 ? "orange_mint" : "orange";
 }
 
