@@ -602,6 +602,15 @@ async function checkPerformance(){
   assert(await page.locator(tutorial).isHidden());assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0);
   await page.locator('#restart').click();
   assert.equal((await page.locator('#title-best').innerText()).replace(/\s+/g,' '),'BEST '+again.best);
+  await page.goto(url+'&party=festival');
+  assert.equal((await snap(page)).party,'夏フェス');
+  await page.locator('#title-start').click();
+  await page.locator('#play-a').click();
+  const fest=await until(page,'festival Web Audio',x=>x.running&&x.beats[0]>.2,errors,15000);
+  assert.deepEqual(fest.tracks,['coastLight','highWire']);
+  assert.deepEqual(fest.bpms,[124,124]);
+  assert.equal(await page.locator('#native-b').textContent(),'126→');
+  assert.equal(await page.locator('#bpm-b').textContent(),'124');
   await page.goto(url+'&shot=1');
   assert(await page.locator('#dj-title').isHidden());assert(await page.locator(tutorial).isHidden());
   assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')));

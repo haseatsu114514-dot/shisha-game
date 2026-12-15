@@ -34,7 +34,7 @@ export const PARTIES = [
   wish:'最初から飛ばして、最後にもう一度ピークを', arc:{3:[5,3,5],4:[5,3,4,5],5:[5,3,4,4,5]}},
  {name:'夜明けのアフター', genres:['Synthwave','Breaks'], tracks:['shenzhen','sideStreet'],
   wish:'夜の熱を残して、静かに朝を迎えたい', arc:{3:[4,3,2],4:[4,3,3,2],5:[4,3,4,3,2]}},
- {name:'夏フェス', genres:['EDM','House'], tracks:['coastLight','highWire'],
+ {id:'festival',name:'夏フェス', genres:['EDM','House'], tracks:['coastLight','highWire'],
   wish:'メロディから入って、最後のドロップで跳ねたい', arc:{3:[3,4,5],4:[3,4,3,5],5:[3,4,2,3,5]}},
 ];
 // A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
