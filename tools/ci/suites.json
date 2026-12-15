@@ -6010,12 +6010,14 @@
       "paths": [
         "remake/js/daily/purikura-studio.js",
         "remake/js/daily/purikura-gestures.js",
+        "remake/js/daily/purikura-handwriting.js",
         "remake/js/daily/purikura-zoom.js",
         "remake/js/core/purikura-doodle.js",
         "remake/js/core/purikura-photo.js",
         "remake/js/core/purikura-data.js",
         "remake/js/chapters/ch2-purikura.js",
         "remake/css/purikura-studio.css",
+        "remake/css/purikura-handwriting.css",
         "remake/js/core/purikura-key-data.js",
         "remake/img/cgs/purikura-key/**",
         "remake/test/browser/purikura_studio.mjs"

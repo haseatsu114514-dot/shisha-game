@@ -182,7 +182,8 @@
    "out": "bundle-2.css",
    "files": [
     "loading.css",
-    "purikura-studio.css"
+    "purikura-studio.css",
+    "purikura-handwriting.css"
    ]
   }
  ]

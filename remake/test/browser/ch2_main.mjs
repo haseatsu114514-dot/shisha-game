@@ -464,7 +464,7 @@ await suite('ch2-main', async check => {
     await page.locator('[data-test="pks-tab-stamp"]').click();
     await page.locator('[data-test="pks-stamp-coal"]').click();
     await page.locator('[data-test="pks-tab-pen"]').click();
-    const box = await layer.boundingBox();
+    const box = await page.locator('[data-test="pks-photo"]').boundingBox();
     await page.mouse.move(box.x + box.width * .25, box.y + box.height * .4);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * .7, box.y + box.height * .55, { steps: 5 });
@@ -477,7 +477,7 @@ await suite('ch2-main', async check => {
     assert(v.flags._ryuji_melty_greeting); assert(v.keepsakes.includes('ryuji_purikura'));
     const guestPhoto = v.flags._ageha_purikura_history[0];
     assert.deepEqual(guestPhoto.people, ['hajime', 'kumicho']);
-    assert.equal(guestPhoto.doodle.items[0].id, 'coal');
+    assert.deepEqual(guestPhoto.doodle.items.map(item => item.id), ['star', 'coal'], '相手が貼った星とプレイヤーのスタンプを一緒に持ち帰る');
     assert.equal(guestPhoto.doodle.strokes.length, 1);
     assert(await page.evaluate(async () => {
       const { readGalleryProgress } = await import('./js/core/gallery-progress.js');

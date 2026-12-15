@@ -41,7 +41,11 @@ async function shoot(page) {
   assert.equal(await page.locator(t("pks-timer")).isVisible(), false, "撮影中は落書きの時間を使わない");
   await page.locator(t("pks-timer")).waitFor();
   assert.equal(await page.locator(t("pks-title")).textContent(), "らくがきタイム♪");
-  assert.equal(await page.locator(t("pks-view-whole")).getAttribute("aria-checked"), "true", "撮影後は2コマ全体を選択");
+  assert.equal(await page.locator(t("pks-view-top")).getAttribute("aria-checked"), "true", "撮影後は1コマ目が開く");
+  assert.equal(await page.locator(t("pks-tab-pen")).getAttribute("aria-selected"), "true");
+  assert.equal(await page.locator(t("pks")).getAttribute("data-shelf"), "closed");
+  const box = await page.locator(t("pks-photo")).boundingBox();
+  assert(box.width >= page.viewportSize().width * 0.85, `最初から1コマを画面幅いっぱいに表示 ${JSON.stringify(box)}`);
   assert.match(await page.locator(t("pks-timer")).textContent(), /のこり(120|119)秒/, "らくがきタイムの残り時間");
 }
 
@@ -85,6 +89,8 @@ async function pinchAndDraw(page) {
   assert(await zoom() > 1);
   await page.locator(t("pks-zoom-out")).tap();
   assert.equal(await zoom(), 1);
+  await page.locator(t("pks-expand")).tap();
+  assert.equal(await page.locator(t("pks-expand")).getAttribute("aria-pressed"), "false");
   const box = await photo.boundingBox();
   const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
   const fingers = (scale, dx = 0) => [-1, 1].map((sign, id) => ({
@@ -110,9 +116,7 @@ async function pinchAndDraw(page) {
     return [rect.left, rect.right, rect.top];
   });
   assert(line.every((v, i) => Math.abs(v - [cx - 40, cx + 40, cy + 25][i]) < 5), "拡大・移動後も指先に線が出る");
-  await page.locator(t("pks-expand")).tap();
-  assert.equal(await page.locator(t("pks-expand")).getAttribute("aria-pressed"), "false", "道具の画面に戻れる");
-  await page.locator(t("pks-view-top")).tap();
+  await page.locator(t("pks-view-bottom")).tap();
   assert.equal(await zoom(), 1, "コマを切り替えると拡大率が戻る");
   await page.locator(t("pks-view-whole")).tap();
 }
@@ -146,8 +150,7 @@ await suite("purikura-studio", async (check) => {
     await shoot(page);
     await assertPortrait(page, "pks-photo", "pks-tab-text", "pks-done", "pks-auto", "pks-undo", "pks-redo");
     const screen = { x: 0, y: 0, ...page.viewportSize() };
-    const photo = await page.locator(t("pks-photo")).boundingBox();
-    assert(photo.width >= screen.width * 0.5, `写真が画面の幅の半分以上 ${JSON.stringify(photo)}`);
+
     await page.locator(t("pks-tab-rig")).tap();
     await page.locator(t("pks-rig")).selectOption("home_rig_pro");
     assert.match(await page.locator(`${t("pks-layer")} .pkd-rig`).getAttribute("href"), /shisha_home_pro/);
@@ -169,6 +172,7 @@ await suite("purikura-studio", async (check) => {
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-text`).count(), 1, "文字を増やさず書き直せる");
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-text text`).last().textContent(), "うちら最強");
     assert.equal(await page.locator(t("pks-selbar")).isVisible(), true, "置いた文字を選んで、大きさ・傾き・消すが出る");
+    await page.locator(t("pks-tab-text")).tap();
     await page.locator(t("pks-font-mincho")).click();
     await page.locator(t("pks-text-color-blue")).click();
     await page.locator(t("pks-edge-black")).click();
@@ -177,27 +181,34 @@ await suite("purikura-studio", async (check) => {
     // スタンプ: 置いて、指でずらす。もう1つ置いて消す
     await page.locator(t("pks-tab-stamp")).click();
     await page.locator(t("pks-stamp-heart")).click();
+    assert.equal(await page.locator(t("pks")).getAttribute("data-shelf"), "closed");
+    await page.locator(t("pks-tab-stamp")).tap();
     await page.locator(t("pks-stamp-color-purple")).tap();
+    await page.locator(t("pks-tab-stamp")).tap();
     const heartItem = page.locator(`${t("pks-layer")} .pkd-item[data-index="1"]`);
     const before = await heartItem.boundingBox();
     await dragItem(page, 1, 40, -30);
     const after = await heartItem.boundingBox();
     assert(after.x > before.x + 25 && after.y < before.y - 15, "指に合わせてスタンプが動く");
+    await page.locator(t("pks-tab-stamp")).tap();
     await page.locator(t("pks-stamp-bowl")).click();
     assert.match(await page.locator(`${t("pks-layer")} .pkd-item[data-index="2"] image`).getAttribute("href"), /lotos_hagal/);
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-item`).count(), 3);
     await page.locator(t("pks-remove")).click();
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-item`).count(), 2, "選んだスタンプを消せる");
 
-    // 写真の上だけを拡大し、追加したスタンプは表示中のコマに置く。
+    // 道具棚を開いた状態でコマを切り替え、追加したスタンプは表示中のコマに置く。
+    await page.locator(t("pks-tab-stamp")).tap();
+    await page.locator(t("pks-view-whole")).click();
+    const whole = await page.locator(t("pks-photo")).boundingBox();
     await page.locator(t("pks-view-top")).click();
     const enlarged = await page.locator(t("pks-photo")).boundingBox();
-    assert(enlarged.width > photo.width * 1.2 && inside(enlarged, screen), "上を拡大すると写真が広くなる");
+    assert(enlarged.width > whole.width * 1.2 && inside(enlarged, screen), "上を拡大すると写真が広くなる");
     assert.equal(await page.locator(t("pks-stamp-cat-character")).textContent(), "スペシャル");
     await page.locator(t("pks-stamp-cat-cute")).click();
     await page.locator(t("pks-stamp-hiyori-parasol")).click();
     const added = await page.locator(`${t("pks-layer")} .pkd-item[data-index="2"]`).boundingBox();
-    assert(inside(added, enlarged), "拡大中のコマにパラソルを置ける");
+    assert(inside(added, await page.locator(t("pks-photo")).boundingBox()), "拡大中のコマにパラソルを置ける");
     await page.locator(t("pks-size")).fill("4");
     assert.match(await page.locator(t("pks-selbar")).textContent(), /400%/);
     await page.locator(t("pks-remove")).click();
@@ -205,18 +216,24 @@ await suite("purikura-studio", async (check) => {
 
     // ペン: なぞって描く。1つ戻すと消え、もう一度描ける
     await page.locator(t("pks-tab-pen")).click();
+    await page.locator(t("pks-tab-pen")).click();
     await drawLine(page);
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-stroke`).count(), 1);
     await page.locator(t("pks-undo")).tap();
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-stroke`).count(), 0, "1つ戻すと線が消える");
     await page.locator(t("pks-redo")).tap();
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-stroke`).count(), 1, "戻した線をやり直せる");
+    await page.locator(t("pks-tab-pen")).tap();
     await page.locator(t("pks-eraser")).tap();
     await drawLine(page);
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-stroke`).count(), 0, "消しゴムで線を消せる");
     assert.equal(await page.locator(`${t("pks-layer")} .pkd-item`).count(), 2, "文字とスタンプは残る");
+    await page.locator(t("pks-tab-pen")).tap();
     await page.locator(t("pks-eraser")).tap();
+    await page.locator(t("pks-tab-pen")).tap();
     await page.locator(t("pks-pen-color-yellow")).click();
+    assert.equal(await page.locator(t("pks")).getAttribute("data-shelf"), "closed");
+    await page.locator(t("pks-tab-pen")).tap();
     await page.locator(t("pks-pen-xl")).click();
     await page.locator(t("pks-view-bottom")).click();
     await drawLine(page);
@@ -226,6 +243,15 @@ await suite("purikura-studio", async (check) => {
     assert.equal(await page.locator(t("pks-photo")).getAttribute("data-view"), "whole", "印刷時は2コマ全体に戻る");
     await page.locator(t("purikura-receive")).tap();
     await page.locator(t("pks-print")).waitFor();
+    const copies = page.locator(".pks-print .pks-strip");
+    assert.equal(await copies.count(), 2, "半分こする左右にそれぞれのシール");
+    for (const copy of await copies.all()) {
+      assert.equal(await copy.locator(".pkd-stroke").count(), 1);
+      assert.equal(await copy.locator(".pkd-text text").last().textContent(), "うちら最強");
+      assert.equal(await copy.locator(".pkd-stamp").count(), 1);
+    }
+    const ids = await copies.locator("[id]").evaluateAll(nodes => nodes.map(n => n.id));
+    assert.equal(new Set(ids).size, ids.length, "左右で背景のSVG参照を共有しない");
     const doodle = await page.evaluate(() => window.__pks);
     assert.equal(doodle.v, 1);
     assert.equal(doodle.rig, "home_rig_pro", "持ち込んだ台が印刷した写真に残る");
@@ -328,17 +354,37 @@ await suite("purikura-studio", async (check) => {
     await shoot(page);
     await page.locator(t("pks-tab-stamp")).click();
     await page.locator(t("pks-stamp-crown")).click();
+    await page.locator(t("pks-tab-text")).tap();
+    await page.locator(t("pks-handwrite")).tap();
+    const pad = await page.locator(t("pks-hand-area")).boundingBox();
+    assert(pad.width >= page.viewportSize().width * 0.8, "名前を大きく手書きできる");
+    const name = [[0.15, 0.8], [0.32, 0.2], [0.49, 0.8], [0.65, 0.2], [0.82, 0.8]].map(([x, y]) => ({
+      x: pad.x + pad.width * x, y: pad.y + pad.height * y,
+    }));
+    await drag(page, name);
+    await page.locator(t("pks-hand-undo")).tap();
+    assert(await page.locator(t("pks-hand-place")).isDisabled(), "最後の線を戻すと貼れない");
+    await drag(page, name);
+    await page.locator(t("pks-hand-place")).tap();
+    assert.equal(await page.locator(t("pks")).getAttribute("data-shelf"), "closed");
+    const handwriting = page.locator(`${t("pks-layer")} .pkd-hand`);
+    await handwriting.waitFor();
+    const initialX = (await handwriting.boundingBox()).x;
+    await dragItem(page, 1, 35, 15);
+    assert((await handwriting.boundingBox()).x > initialX + 20, "手書きシールを指で動かせる");
     await page.locator(t("pks-done")).click();
     await own.waitFor();
     assert.deepEqual(await page.evaluate(() => [__remake.state.money, __remake.state.flags._ageha_purikura_history?.length || 0]),
       [12345, 0], "受け取るまでお金も撮影の記録も動かない");
     await page.locator(t("purikura-receive")).tap();
+    await page.locator(t("pks-print")).waitFor();
+    assert.equal(await page.locator(".pks-print .pks-strip").count(), 1, "ソロでは1枚を印刷する");
     await page.waitForFunction(() => window.__photoDone);
     const v = await page.evaluate(() => structuredClone(__remake.state));
     assert.equal(v.money, 12345 - 400, "自分でらくがきしても料金は1回400円");
     const row = v.flags._ageha_purikura_history.at(-1);
     assert.deepEqual([row.mode, row.cg], ["solo", "cg_purikura_solo_first"]);
-    assert.deepEqual(row.doodle.items.map((it) => it.id || it.text), ["crown"], "撮影の記録に受け取った時の落書きが残る");
+    assert.deepEqual(row.doodle.items.map((it) => it.id || it.t), ["crown", "hand"], "撮影の記録に受け取った時の落書きが残る");
     assert.deepEqual(row.doodle.bg, ["pink", "pink"], "おまかせに戻してから描き直した時の背景（初めの柄）");
 
     // ギャラリー: 一覧の小さな絵と拡大表示が自分の落書き。おまかせの絵にも切り替えられる
@@ -349,6 +395,7 @@ await suite("purikura-studio", async (check) => {
     const cell = page.locator(t("gal-cg_purikura_solo_first"));
     await cell.waitFor();
     assert.equal(await cell.locator(".gal-doodle-thumb .pkd-stamp").count(), 1, "一覧の小さな絵は自分の落書き");
+    assert.equal(await cell.locator(".gal-doodle-thumb .pkd-hand").count(), 1, "手書きシールがギャラリーにも残る");
     await cell.click();
     await page.locator(`.gal-viewer ${t("purikura-photo")}[data-doodle="own"] .pkd-stamp`).waitFor();
     await page.locator(t("gallery-doodle-auto")).click();
