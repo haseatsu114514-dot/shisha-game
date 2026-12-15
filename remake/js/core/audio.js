@@ -1600,20 +1600,21 @@ const versusFile = id => `versus/${id}.mp3`;
 const versusMusic = chapter => versusFile(`score-${chapter || "duel"}`);
 
 // 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
-export function preloadVersusAudio(chapter) {
-  const files = seEnabled() && !rotateHeld ? ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])].map(versusFile) : [];
+export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
+  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter) {
+export function createVersusAudio(chapter, { rushOnly = false } = {}) {
   const voices = [], winds = [];
   let closed = false, arcIndex = 0, score;
   const active = () => !closed && seEnabled() && !rotateHeld;
   let timeout;
   const ready = Promise.race([
-    preloadVersusAudio(chapter),
+    preloadVersusAudio(chapter, { rushOnly }),
     new Promise(resolve => { timeout = setTimeout(resolve, 600); }),
   ]).finally(() => clearTimeout(timeout));
 
@@ -1636,7 +1637,7 @@ export function createVersusAudio(chapter) {
     start() {
       if (closed || score) return;
       score = playVersusScore(versusMusic(chapter));
-      if (chapter && active() && !play(versusFile("charge"), .48)) {
+      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
