@@ -16,8 +16,8 @@
       overflow: auto; color: #fff;
     }
     main {
-      width: min(88%, 370px); min-height: 100%; margin: auto; padding-block: max(32px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 5dvh, 44px);
+      width: min(88%, 370px); min-height: 100%; margin: auto; padding-block: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 3dvh, 28px);
     }
     main header { text-align: center; transform: rotate(-5deg); }
     main header b { font: 900 italic 17px/1 sans-serif; letter-spacing: .22em; color: var(--lemon); }
@@ -32,8 +32,16 @@
       background: repeating-linear-gradient(-55deg, #2b1940 0 12px, #382354 12px 24px);
     }
     #cast img { width: min(21vw, 90px); aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 4px var(--deep)); }
-    fieldset { display: grid; gap: 16px; padding: 0; margin: 0; border: 0; min-width: 0; }
+    fieldset { display: grid; gap: clamp(10px, 1.8dvh, 16px); padding: 0; margin: 0; border: 0; min-width: 0; }
     label { display: grid; font-size: 14px; font-weight: 700; gap: 4px; }
+    .dots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dots label {
+      display: flex; align-items: center; justify-content: center; gap: .5em;
+      min-height: 44px; background: var(--deep); border: 2px solid #b9a9db; cursor: pointer;
+    }
+    .dots input { width: 16px; height: 16px; margin: 0; accent-color: var(--deep); }
+    .dots label:has(:checked) { background: #45ffec; border-color: #45ffec; color: var(--deep); }
+    .dots label:has(:focus-visible) { outline: 3px solid var(--lemon); outline-offset: 2px; }
     select, main button {
       font: inherit; color: #fff; background: var(--deep); border: 2px solid #b9a9db; border-radius: 0;
       padding-inline: 10px; width: 100%; min-height: 48px; cursor: pointer;
@@ -52,6 +60,10 @@
     <header><b>FINAL VOTE</b><h1>開票ルーレット</h1></header>
     <div id="cast"></div>
     <fieldset disabled>
+      <div class="dots" role="radiogroup" aria-label="顔のドットの細かさ">
+        <label><input type="radio" name="dots" value="32" checked>標準 32×32</label>
+        <label><input type="radio" name="dots" value="24">粗め 24×24</label>
+      </div>
       <label>対戦<select id="match"></select></label>
       <label>勝者<select id="winner"></select></label>
       <button type="button" id="play">読み込み中…</button>

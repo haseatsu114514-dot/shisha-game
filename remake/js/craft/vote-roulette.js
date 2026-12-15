@@ -66,6 +66,7 @@ function face(name, src) {
 /** isCurrent は章・再開位置の所有者を確認する。中断時は false を返す。 */
 export async function showVoteRoulette({
   contestants, winner, names = {}, title = "審査結果", resultLabel = "優勝",
+  faceUrl = id => imgFileUrl(`ui/vote-roulette/${id}.png`),
   host = document.body, isCurrent = () => true,
 }) {
   const owner = state;
@@ -76,7 +77,6 @@ export async function showVoteRoulette({
   const target = contestants.indexOf(winner);
   if (target < 0) throw new Error("ルーレットの勝者が出場者に含まれていません");
   const nameOf = id => names[id] || (id === "hajime" ? "はじめ" : displayName(id, state));
-  const faceUrl = id => imgFileUrl(`ui/vote-roulette/${id}.png`);
   const portrait = id => face(nameOf(id), faceUrl(id));
   const mode = fxMode();
   const cue = mode === "still" ? STILL : SHOW;
@@ -247,8 +247,8 @@ export async function showVoteRoulette({
   });
 }
 
-export function showRivalVerdict(rival, outcome, isCurrent) {
+export function showRivalVerdict(rival, outcome, isCurrent, faceUrl) {
   if (outcome !== "win" && outcome !== "lose") throw new Error("対決の勝敗が確定していません");
   return showVoteRoulette({ contestants: ["hajime", rival], winner: outcome === "win" ? "hajime" : rival,
-    title: "一台勝負", resultLabel: "勝者", isCurrent });
+    title: "一台勝負", resultLabel: "勝者", isCurrent, faceUrl });
 }

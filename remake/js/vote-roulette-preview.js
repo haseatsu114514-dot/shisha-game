@@ -23,6 +23,12 @@ const winner = document.querySelector("#winner");
 const play = document.querySelector("#play");
 const controls = document.querySelector("fieldset");
 const error = document.querySelector("#error");
+const dots = document.querySelector(".dots");
+const coarse = dots.querySelector('[value="24"]');
+
+function faceUrl(id) {
+  return `img/ui/vote-roulette/${coarse.checked ? "coarse/" : ""}${id}.png`;
+}
 
 async function preview() {
   const [manifest, characters] = await Promise.all(["data/manifest.json", "../data/characters.json"]
@@ -35,21 +41,24 @@ async function preview() {
     match.add(new Option(`一台勝負　対${realName(rival)}`, rounds.length));
     rounds.push({ rival, contestants: ["hajime", rival] });
   }
-  function lineup() {
-    const { contestants, names } = rounds[match.value];
-    winner.replaceChildren(new Option("おまかせ", ""));
-    const faces = contestants.map(id => {
-      const name = names?.[id] ?? realName(id);
-      winner.add(new Option(name, id));
+  function renderFaces() {
+    const faces = Array.from(winner.options).slice(1).map(option => {
       const img = new Image();
-      img.src = `img/ui/vote-roulette/${id}.png`;
-      img.alt = name;
+      img.src = faceUrl(option.value);
+      img.alt = option.textContent;
       return img;
     });
     document.querySelector("#cast").replaceChildren(...faces);
+  }
+  function lineup() {
+    const { contestants, names } = rounds[match.value];
+    winner.replaceChildren(new Option("おまかせ", ""));
+    for (const id of contestants) winner.add(new Option(names?.[id] ?? realName(id), id));
+    renderFaces();
     play.textContent = "開票する";
   }
   match.addEventListener("change", lineup);
+  dots.addEventListener("change", renderFaces);
   play.addEventListener("click", async () => {
     controls.disabled = true;
     error.textContent = "";
@@ -58,8 +67,8 @@ async function preview() {
       const round = rounds[match.value];
       const ids = round.contestants;
       const id = winner.value || ids[Math.floor(Math.random() * ids.length)];
-      if (round.rival) await showRivalVerdict(round.rival, id === "hajime" ? "win" : "lose", () => true);
-      else await showVoteRoulette({ ...round, winner: id });
+      if (round.rival) await showRivalVerdict(round.rival, id === "hajime" ? "win" : "lose", () => true, faceUrl);
+      else await showVoteRoulette({ ...round, winner: id, faceUrl });
       play.textContent = "もう一度開票する";
     } catch (err) {
       error.textContent = `開票できませんでした。 ${err.message}`;
@@ -68,7 +77,11 @@ async function preview() {
       play.focus();
     }
   });
+  const params = new URLSearchParams(location.search);
+  if (params.get("dots") === "24") coarse.checked = true;
   lineup();
+  const selected = params.get("winner");
+  if (rounds[match.value].contestants.includes(selected)) winner.value = selected;
   controls.disabled = false;
 }
 
