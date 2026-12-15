@@ -533,7 +533,7 @@ async function goOuting(outing, staminaGuard, owner) {
   if (outing.money) addMoney(outing.money);
   if (outing.stat) earnStat(outing.stat, 4);
   for (const [who, pts] of Object.entries(gains)) gainAffinity(who, pts);
-  recordChapterThreeOuting(state, outing.id, outingSlot);
+  recordChapterThreeOuting(state, outing.id, outingSlot, sceneId);
   if (outing.money) toast(`+${outing.money.toLocaleString("ja-JP")}円`, { kind: "good" });
   // 体力を使う外出だけ、話の初完読で X5（通いの小会話も話ごとに一度。第1・2章の店の会話と同じ）
   if (outing.stamina < 0) earnSceneCompletion(sceneId, owner);

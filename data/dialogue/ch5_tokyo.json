@@ -51,6 +51,15 @@
       ]
     },
     {
+      "dialogue_id": "ch5_tokyo_breakfast",
+      "lines": [
+        { "speaker": "", "face": "", "text": "朝のmukai。焼いたパンに目玉焼きを載せて、カウンターに二皿並べた。" },
+        { "speaker": "mukai_master", "face": "normal", "text": "……俺の分も？" },
+        { "speaker": "hajime", "face": "smile", "text": "一枚じゃ、心配されるんで" },
+        { "speaker": "", "face": "", "text": "ムカイさんはハットを壁に掛けて、俺の隣に座った。" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_tokyo_mukai_help",
       "lines": [
         { "speaker": "", "face": "", "text": "昼のmukai。カウンターの内側で、洗い上がったグラスを拭いた。" },

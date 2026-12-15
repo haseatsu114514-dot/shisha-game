@@ -119,6 +119,19 @@ const ids = (value, window) => chapterThreeOutings(value, window.id).map(item =>
   const after = { ...before.value, flags: { ...before.value.flags, _ch3_intro: { ...before.value.flags._ch3_intro,
     stage: chapterThreeScenes(before.value).findIndex(scene => scene.id === "ch3_volk_first") + 1 } } };
   assert(chapterThreeOutingCandidates(after).some(item => item.id === "volk_visit"), "Open after the first visit");
+  // 代わりに♥5後の話を読んだ回は数えても、貸し傘を借りたことにはしない。
+  const run = structuredClone(after);
+  assert.equal(classifyFlag("_ch3_volk_umbrella"), "progression");
+  for (const [scene, expected] of [["ch3_outing_volk_visit", undefined], ["other", undefined],
+    ["ch3_outing_volk_visit_c", undefined], ["ch3_outing_volk_visit_b", 1], ["ch3_outing_volk_visit_c", 2],
+    ["ch3_outing_volk_visit_b", 2], ["ch3_outing_volk_visit_c", 2]]) {
+    recordChapterThreeOuting(run, "volk_visit", run.slot, scene);
+    assert.equal(run.flags._ch3_volk_umbrella, expected);
+  }
+  commitOptionalRead(after, "ch3_volk_second");
+  assert.equal(after.flags._ch3_volk_umbrella, 1);
+  commitOptionalRead(after, "ch3_volk_third");
+  assert.equal(after.flags._ch3_volk_umbrella, 2);
 }
 
 // 旧ルートの非会員は従来どおり空き時間を増やさない。

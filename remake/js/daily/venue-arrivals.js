@@ -43,6 +43,7 @@ export const VENUE_ARRIVALS = Object.freeze({
       // 第1章の大会を勝った後の最初の来店（第2章の間だけ）
       { id: "axe_arrival_champion", when: save => save.chapter === 2 },
       { id: "axe_arrival_rain", when: rainy },
+      { id: "axe_arrival_big_name", when: save => axeRecorded(save) && save.flags[arrivalTurnKey("axe_bar")] >= VENUE_ARRIVALS.axe_bar.pool.length },
     ],
     idle: ["axe_arrival_look"],
     pool: ["axe_arrival_whetstone", "axe_arrival_regulars", "axe_arrival_shoulders",
@@ -59,7 +60,7 @@ export const VENUE_ARRIVALS = Object.freeze({
     regular: ["trpg_day_regular_a", "trpg_day_regular_b"],
   },
   trpg_night: {
-    once: TRPG_ONCE,
+    once: [...TRPG_ONCE, { id: "trpg_arrival_new_shoes", when: save => typeof save.trpg?.cleared?.["regular-mail"]?.ending === "string" }],
     idle: ["trpg_night_idle"],
     pool: ["trpg_night_lamp", "trpg_night_map", "trpg_night_tea", "trpg_night_chairs", "trpg_night_sheet", "trpg_night_other_table"],
     regular: ["trpg_night_regular_a", "trpg_night_regular_b", "trpg_night_regular_c"],

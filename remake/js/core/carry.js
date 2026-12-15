@@ -281,6 +281,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
+  ["_ch3_volk_umbrella", "progression"], // 鉄の煙の貸し傘。1 は借りている、2 は返した
   ["_petit_count", "progression"], // プチ修羅場（core/petit-shuraba.js）。読んだ数・最後に読んだ日・読んだ場面。周回では持ち越さない
   ["_petit_last_day", "progression"],
   ["_petit_seen_cinema", "progression"],
@@ -318,6 +319,7 @@ export const FLAG_EXACT_RULES = [
   // 第3章の来店後に届くLIMEの既読条件（#3097）。
   ["_ch3_read_ch3_mashiro_play_1", "progression"],
   ["_ch3_read_ch3_mashiro_play_2", "progression"],
+  ["_ch3_read_ch3_mukai_after_tournament", "progression"],
   ["_ch3_read_ch3_mukai_latte_cat", "progression"],
   ["_ch3_read_ch3_mukai_no_hat", "progression"],
   ["_ch3_read_ch3_ayatori_bakery", "progression"],
@@ -391,15 +393,20 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_staff_roll_done", "progression"],
   ["_ch5_sumi_trial", "progression"], // 第5章の決戦前の実制作練習（閉店後にスミさんが吸う一台・#2020 F。chapters/ch5-sumi-trial.js）。周回では作り直す
   ["_ch5_tokyo_attic", "progression"],
+  ["_ch5_tokyo_breakfast_day", "progression"],
   ["_ch5_tokyo_van", "progression"], // 初回の東京行き配送便に乗せてもらう会話を読み終えた（ch5-tokyo.js）
   ["_ch5_dubai_letter", "progression"],
   ["_ch5_dubai_letters", "progression"], // 読んだドバイ招待状の通数（ch5-travel.js）
   ["_ch5_dubai_ticket", "progression"], // 招待状に同封された往復切符の所持（ch5-travel.js）
   ["_ch5_dubai_back_day", "progression"], // ドバイから帰国した通算日（ch5-travel.js）
   ["_ch5_dubai_guest", "progression"],
+  ["_ch5_sheikh_grape", "progression"], // シェイクの最後の手紙への返事。次の到着時に額の中の絵が変わる
+  ["_ch5_sheikh_water", "progression"],
+  ["_ch5_sheikh_bag", "progression"],
   ["_ch5_dubai_talks", "progression"],
   ["_ch5_dubai_flights", "progression"],
   ["_ch5_dubai_camel_again", "progression"], // 第5章のラクダレース場の再会を読んだ（chapters/ch5-dubai.js）
+  ["_ch5_dubai_camel_photo", "progression"], // 第5章で再訪したレース場で、ハビーバの写真を見た
   ["_ch5_dubai_camel_meet", "progression"], // 第5章の店先でファーリスに会い（会い直し）、翌朝のレースに誘われた（第4章で走っていない人・2026-11-07）
   ["_ch5_camel_known", "progression"], // 第5章の店先の場面で第4章の段階を出し分ける一時の印（chapters/ch5-dubai.js。再生の前に立て、後で消す）
   ["_ch5_dubai_dunes_again", "progression"], // 第5章の砂丘の前の再会を読んだ
@@ -715,6 +722,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_seen_cafe_ch2_taste", "progression"],
   ["_spot_seen_cafe_uezono_break", "person"],
   ["_spot_seen_cafe_master_quiz", "progression"],
+  ["_spot_follow_cafe_master_quiz", "progression"],
   ["_spot_seen_cafe_naru_break", "person"],
   ["_spot_seen_cafe_naru_rio", "person"],
   ["_spot_seen_ch1_tsumugi_low_water", "person"],
@@ -732,6 +740,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_seen_choizap_minto", "person"],
   ["_spot_seen_choizap_naru", "person"],
   ["_spot_seen_choizap_oldman", "progression"],
+  ["_spot_follow_choizap_oldman", "progression"],
   ["_spot_seen_cs_ch2_candy", "progression"], // #3097 第2弾
   ["_spot_seen_cs_ch2_haze", "progression"],
   ["_spot_seen_cs_ch2_new_staff", "progression"], // #3097 第1弾

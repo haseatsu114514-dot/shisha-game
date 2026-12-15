@@ -2847,6 +2847,31 @@
           "text": "おめでとう、つむぎちゃん。直接聞けて嬉しい"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは大賞の絵を開いた。しばらく、二人で眺めた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "sad",
+          "text": "……悔しいです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そう言いながら、つむぎの指が、絵の隅をぐっと拡大した。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "見てください。ここの線、すごくないですか"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "この一本で、ぎゅって握ってるのが分かるんです"
+        },
+        {
           "speaker": "tsumugi",
           "face": "normal",
           "text": "……はじめさんも、全国大会、おめでとうございます"

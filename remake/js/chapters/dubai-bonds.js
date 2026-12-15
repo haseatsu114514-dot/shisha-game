@@ -18,8 +18,9 @@ export const SHEIKH_BOND_LETTERS = Object.freeze([
 ]);
 /** 台詞ファイルごとの読み込み id。 */
 export const TAIYO_BOND_IDS = Object.freeze([...DUBAI_BOND_STORIES.da_silva.map(entry => entry.scene), DUBAI_BOND_FINALES.da_silva]);
+const FRAMED_REPLY = "ch5_sheikh_framed_reply";
 export const SHEIKH_BOND_IDS = Object.freeze([...DUBAI_BOND_STORIES.sheikh.map(entry => entry.scene), DUBAI_BOND_FINALES.sheikh,
-  ...SHEIKH_BOND_LETTERS.map(letter => letter.scene)]);
+  ...SHEIKH_BOND_LETTERS.map(letter => letter.scene), FRAMED_REPLY]);
 /** FESTA（第4章）で読む太陽の段階。 */
 export const FESTA_BOND_IDS = Object.freeze(DUBAI_BOND_STORIES.da_silva.filter(entry => entry.where === "festa").map(entry => entry.scene));
 
@@ -34,6 +35,14 @@ export function dubaiBondRecord(value) {
 }
 
 export const dubaiBondRead = (value, scene) => dubaiBondRecord(value).read[scene] === true;
+
+/** 返事を描いた後、最初の渡航で一度だけ。署名を選ぶ前の旧保存には出さない。 */
+export function sheikhReplyDue(value) {
+  const { letters, read } = dubaiBondRecord(value);
+  const flags = value?.flags;
+  return letters.ch5_dubai_letter_bond_3 === true && !read[FRAMED_REPLY]
+    && (flags._ch5_sheikh_grape || flags._ch5_sheikh_water || flags._ch5_sheikh_bag) ? FRAMED_REPLY : null;
+}
 
 /**
  * その場所で次に読む段階（必要ハートに届いた最古の未読）。無ければ null。
