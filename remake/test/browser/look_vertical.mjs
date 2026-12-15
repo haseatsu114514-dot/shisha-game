@@ -4967,7 +4967,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     const packed = page.locator(`${t("vt-home-bowl")}[data-bowl="moon_phunnel"][data-grams="12"] .mix-vessel-art:last-child .art`);
     assert.match(await packed.evaluate(el => el.style.backgroundImage), /bowl_packed_phunnel_normal\.webp/);
-    assert.equal(await packed.evaluate(el => getComputedStyle(el).filter), "none", "釉薬の色は刻み葉に適用しない");
+    assert.notEqual(await packed.evaluate(el => getComputedStyle(el).filter), "none", "月白の釉薬は器に残す");
+    const leaves = packed.locator("+ .bowl-leaves");
+    assert.match(await leaves.evaluate(el => el.style.backgroundImage), /bowl_packed_phunnel_normal_leaves\.webp/);
+    assert.equal(await leaves.evaluate(el => getComputedStyle(el).filter), "none", "釉薬の色は刻み葉に適用しない");
     assert.match(await page.locator(t("vt-home-mastery")).textContent(), /ミント \+3.*レモン \+3/);
     await page.locator(t("vt-home-leaf-lime")).tap();
     await page.locator(`${t("vt-home-fill")}[data-mode="share"]`).tap();
@@ -5008,7 +5011,15 @@ await suite(suiteName, async (runCheck) => {
     const ok = page.locator(t("vt-home-mix-ok"));
     assert.equal(await ok.isDisabled(), true, "cannot smoke an empty bowl");
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
-      for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
+      for (let i = 0; i < grams; i++) {
+        await page.locator(t(`vt-home-leaf-${id}`)).tap();
+        if (id === "mint" && (i === 0 || i === 5)) {
+          const layers = page.locator(`${t("vt-home-bowl")}[data-grams="${i + 1}"] .mix-vessel-art`);
+          await layers.first().waitFor();
+          assert.deepEqual(await layers.evaluateAll(nodes => nodes.map(node => !node.hidden)),
+            [true, true, i === 5, false], "1gで底、6gで中段まで敷き、満量の葉はまだ見せない");
+        }
+      }
       assert.equal((await page.locator(`#modal.show .home-mix-row[data-flavor="${id}"] .home-mix-g`).textContent()).trim(), `${grams}g`, `${id}: each tap relays one gram`);
       // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
       if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");

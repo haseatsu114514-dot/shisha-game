@@ -7,7 +7,7 @@ import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
-import { flavorColor, mixBowlPreview } from "../../craft/art.js";
+import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock, ownedFlavorIds } from "../../daily/shop.js";
 import { HOME_GRAMS as GRAMS, splitHomeLeaves, mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
@@ -119,7 +119,7 @@ function createDial() {
     svg.append(path);
     cells.push(path);
   }
-  // 制作と同じBlender素材の空の器と葉入りの器を重ねる。口の位置や雲窯の形は共通の絵に任せる。
+  // 制作と同じ器に、葉を底・中段・縁の順で重ねる。
   const bowls = el("div.vth-bowls", { role: "img", dataset: { test: "vt-home-bowl" } });
   // 幅120pxで描くと一番背の高いシリコンの高さが164px。目盛りと同じ比率で縮める。
   const fit = new ResizeObserver(([entry]) => bowls.style.setProperty("--fit", entry.contentRect.height / 164));
@@ -145,21 +145,9 @@ function createDial() {
     const total = order.length;
     count.textContent = String(total);
     root.dataset.full = String(total === GRAMS);
-    if (bowls.dataset.bowl !== bowl) {
-      const session = { equip: { bowl } };
-      const packed = mixBowlPreview(session, GRAMS, 120);
-      // 限定色の器では、釉薬の色補正が刻み葉にかからないように葉の部分だけを重ねる。
-      const art = packed.firstElementChild;
-      if (art.style.filter) {
-        art.style.filter = "";
-        art.dataset.leaves = DB.equipById[bowl].family;
-      }
-      bowls.replaceChildren(mixBowlPreview(session, 0, 120), packed);
-      bowls.dataset.bowl = bowl;
-    }
+    showMixAmount(bowls, state, total, GRAMS, 120);
     bowls.dataset.grams = String(total);
     bowls.setAttribute("aria-label", `${DB.equipById[bowl]?.name || "ハガル"}　葉${total}g`);
-    bowls.lastElementChild.style.opacity = Math.sqrt(total / GRAMS);
     const percents = mixPercents(Object.fromEntries(entries));
     legend.replaceChildren(...entries.map(([id]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
       el("i"), el("span", { text: leafName(id) }), el("b", { text: `${percents[id]}%` }),

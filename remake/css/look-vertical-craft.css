@@ -328,18 +328,23 @@
 
 /* ───────── 詰め方（試作の pack・VPL77・VPL91）: 上に選んだ詰め方の器、下に3枚の札・説明・決定 ───────── */
 .vtc-pack-pic { position: absolute; inset: 0; }
-.vtc-bowl { position: absolute; left: 50%; top: 50%; height: 66%; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 calc(2 * var(--u)) calc(2.4 * var(--u)) #000c); } /* 温度計を出さないので、空いた分を使ってハガルを中央へ */
-.vtc-pack-vessel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.vtc-pack-vessel { position: absolute; left: 50%; top: calc(50% + 3 * var(--u)); transform: translate(-50%, -50%); }
+@container vtshell (max-aspect-ratio: 39 / 80) {
+  .vtc-pack-vessel { top: calc(50% + 4 * var(--u)); transform: translate(-50%, -50%) scale(1.25); }
+}
 .vtc-pack-vessel > .pack-vessel-art { zoom: calc(var(--u) / 10px); }
 .vtc-card-vessel { --vessel-slot: calc(var(--card-h) - 7.6 * var(--u)); height: var(--vessel-slot); display: grid; place-items: center; overflow: hidden; }
-/* pack.js が最大64pxで作る器を絵の段に収め、下の名前と重ならないようにする。 */
-.vtc-card-vessel > .pack-vessel-art { zoom: min(calc(var(--u) / 10px), calc(var(--vessel-slot) / 64px)); }
+/* 札では器の口元を拡大して並べ、葉面の高さ・隙間を見比べる。 */
+.vtc-card-vessel > .pack-vessel-art {
+  height: 66px; zoom: min(calc(var(--u) / 10px), calc(var(--vessel-slot) / 66px));
+  overflow: hidden; mask-image: linear-gradient(black 76%, transparent);
+}
+.vtc-card-vessel .bowl-leaves { top: 0; }
 .vtc-pack { --card-h: min(calc(18.4 * var(--u)), calc(var(--cp) - var(--ok) - var(--low) - 2.2 * var(--u))); }
 .vtc-cards { position: absolute; left: calc(1.2 * var(--u)); right: calc(1.2 * var(--u)); top: calc(0.6 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(0.8 * var(--u)); }
 .vtc-card { position: relative; height: var(--card-h); min-width: 0; display: grid; justify-items: center; align-content: start; gap: calc(0.35 * var(--u)); padding: calc(0.7 * var(--u)) calc(0.3 * var(--u)) 0;
   border: calc(0.1 * var(--u)) solid #ffffff38; border-radius: calc(1.7 * var(--u)); background: #120c1dd9; box-shadow: 0 calc(0.6 * var(--u)) calc(1.4 * var(--u)) #0008, inset 0 calc(0.1 * var(--u)) 0 #ffffff29;
   transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; touch-action: manipulation; }
-.vtc-card img { width: 100%; height: calc(var(--card-h) - 7.6 * var(--u)); object-fit: contain; filter: drop-shadow(0 calc(0.5 * var(--u)) calc(0.8 * var(--u)) #000a); }
 .vtc-card b { font-size: calc(1.5 * var(--u)); white-space: nowrap; }
 .vtc-card[aria-pressed="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, #120c1dcc);
   box-shadow: 0 0 0 calc(0.15 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent), 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent), 0 calc(0.8 * var(--u)) calc(1.6 * var(--u)) #0009; }
@@ -731,7 +736,6 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 /* 配合のはかり・葉の棚、吸い出しの人物・本編のダイヤル */
 .vtc-scale { position:absolute; left:7%; bottom:11%; width:min(73%, 38cqh); aspect-ratio:720/525; }
 .vtc-scale-base { width:100%; height:100%; }
-.vtc-scale-bowl { position:absolute; width:68%; bottom:44%; left:16%; }
 .vtc-scale-vessel { position: absolute; bottom: 44%; left: 50%; transform: translateX(-50%); }
 .vtc-scale-vessel > .mix-vessel-art { position: relative; zoom: calc(var(--u) / 10px); }
 .vtc-scale-vessel > .mix-vessel-art + .mix-vessel-art { position: absolute; }
@@ -790,8 +794,6 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-mix-tools [aria-pressed="true"] { border-color:var(--acc); color:var(--acc); }
 .vtc-mix-recall > div { position:absolute; z-index:2; bottom:calc(100% + .4 * var(--u)); inset-inline-start:0; width:min(100%, 18em);
   display:grid; gap:.25em; padding:.4em; max-height:calc(16 * var(--u)); overflow:auto; border:1px solid #b59d7355; border-radius:1em; background:#17101e; }
-.vtc-scale-bowl { opacity:0; transition:opacity .22s; }
-.vtc-scale-base + .vtc-scale-bowl { opacity:1; } /* 初回の同期までは空の器だけを表示する。 */
 .vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
 .vtc-pull-rig { position:absolute; left:var(--edge); bottom:calc(100% + 9.5 * var(--u)); max-width:75%; padding:.25em .65em; border-inline-start:2px solid var(--acc);
   display:flex; flex-wrap:wrap; column-gap:.6em; color:#fff5e8; font-size:max(11px,calc(1.3 * var(--u))); font-weight:700; line-height:1.4;

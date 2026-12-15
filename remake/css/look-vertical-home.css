@@ -135,12 +135,6 @@
 .vth-bowls .mix-vessel-art { position: absolute; inset: 50% auto auto 50%; width: max-content; height: max-content;
   transform: translate(-50%, -50%) scale(var(--fit, 0)); transition: opacity .2s ease; }
 .vth-bowls .art { image-rendering: auto; }
-/* Blenderの葉入り原画の葉面に合わせ、中央の突起も下の器の色を残す。 */
-.vth-bowls [data-leaves="straight"] { clip-path: ellipse(37% 11% at 50% 23%); }
-.vth-bowls [data-leaves="silicone"] { clip-path: ellipse(38% 11% at 50% 23%);
-  mask-image: radial-gradient(ellipse 14% 7% at 50% 23%, transparent 94%, black 106%); }
-.vth-bowls [data-leaves="phunnel"] { clip-path: ellipse(40% 14% at 50% 24%);
-  mask-image: radial-gradient(ellipse 16% 8% at 50% 23%, transparent 94%, black 106%); }
 .vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
 .vth-total { display: flex; align-items: baseline; gap: .35em; line-height: 1.1; color: var(--muted); }
 .vth-count { color: white; font: 700 calc(2.9 * var(--u)) / 1.1 var(--mincho); }
