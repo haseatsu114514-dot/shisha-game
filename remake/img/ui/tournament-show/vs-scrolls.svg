@@ -1,31 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
-  <!-- 炭の赤。下から左へ筆を返し、右下にかすれを残す。 -->
-  <g fill="#cb3026">
-    <path d="M296 36C240 17 163 32 115 69L134 52C91 80 40 125 34 189L42 168L36 194
-      C21 258 37 320 73 360L57 337L69 369Q113 431 206 449L173 439L193 442
-      Q254 461 320 425L296 431L329 416L312 418C252 437 186 418 150 389Q209 428 279 415
-      C182 411 101 351 87 282L97 312L94 290Q63 146 198 89C269 57 346 91 385 130
-      L359 105L371 111Q421 159 431 217L426 175Q448 225 432 281L446 239L444 284
-      C468 209 438 102 365 71L380 74L343 55C260 11 166 52 119 99Q162 44 296 36Z"/>
-    <path d="M390 131Q465 227 396 329L417 284L413 289Q435 205 390 131Z
-      M455 181Q453 135 406 92Q439 134 455 181Z
-      M37 136Q79 43 203 24Q80 32 37 136Z
-      M29 213Q12 297 60 369Q30 299 29 213Z
-      M93 393Q165 466 268 458Q170 470 93 393Z
-      M101 174Q144 79 252 84Q166 86 101 174Z"/>
-    <path d="M421 317L427 288L441 261L432 291ZM394 362L403 341L409 337L402 356Z
-      M196 21L267 18L234 15ZM271 43L319 47L296 39ZM38 166L49 133L35 155Z
-      M104 99L74 138L77 124ZM282 409L300 403L295 407Z"/>
-    <circle cx="90" cy="73" r="4"/><circle cx="63" cy="91" r="2.8"/>
-    <circle cx="441" cy="304" r="5"/><circle cx="445" cy="325" r="2.3"/>
-    <circle cx="41" cy="356" r="4"/><circle cx="56" cy="384" r="7"/>
-    <circle cx="22" cy="322" r="2.2"/><circle cx="103" cy="415" r="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-360 -360 720 720">
+  <defs>
+    <!-- 四つの支点に円弧を留める。内側の目盛は一周を24に分ける。 -->
+    <g id="pivot">
+      <path fill="#18284a" stroke="#a7c0da" stroke-width="2"
+        d="M-21-264L-25-272L-15-285L0-315L15-285L25-272L21-264L8-259L0-243L-8-259Z"/>
+      <circle cy="-273" r="12" stroke="#ced9e1" stroke-width="1.7" fill="none"/>
+      <circle cy="-273" r="6" fill="#b8cbea"/>
+      <path d="M-3-292L0-302L3-292Z M-7-224L0-239L7-224L0-199Z" fill="#a8c9e6"/>
+      <path d="M-94-262L-110-264L-126-261L-166-235L-128-251L-120-250Z
+        M94-262L110-264L126-261L166-235L128-251L120-250Z" fill="#a8beda"/>
+    </g>
+    <g id="arc">
+      <path d="M11-293A293 293 0 0 1 269-116L279-112L286-95L283-90L295-45" fill="none" stroke="#b0c5e9" stroke-width="2"/>
+      <path d="M21-282A283 283 0 0 1 111-260L90-265A281 281 0 0 0 33-275Z" fill="#8ca8ce"/>
+      <path d="M22-263A264 264 0 0 1 220-146L210-151Q148-247 22-263Z" fill="#718bae"/>
+      <path d="M21-250L47-247L67-236L78-237L119-220L117-215L136-204" fill="none" stroke="#9dbce0" stroke-width="2"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#9ab4db">
+    <circle r="284" stroke-width="1.5"/>
+    <circle r="271" stroke-width="10" stroke-dasharray="1.9 6.969"/>
+    <circle r="275" stroke-width="21" stroke-dasharray="3 68.995"/>
+    <circle r="225" stroke-width="1.8"/>
+    <circle r="202" stroke-dasharray="19 7.442"/>
+    <circle r="157" stroke-width="1.5"/>
+    <circle r="120" stroke-width="4" stroke-dasharray="1.5 6.354"/>
   </g>
-  <g fill="#150e18">
-    <path d="M54 285Q33 193 108 101Q39 179 54 285ZM79 273Q62 226 97 159Q69 225 79 273Z
-      M95 337Q112 373 165 397Q129 376 95 337ZM195 70Q258 45 315 70Q261 53 195 70Z
-      M281 47L340 66L312 55ZM383 92Q409 113 426 149Q404 117 383 92Z"/>
-    <path d="M79 170L89 145L79 164ZM48 269L59 307L51 292ZM78 309L98 343L81 320Z
-      M100 377L126 404L114 398ZM216 425L259 430L236 427Z"/>
-  </g>
+  <use href="#arc"/>
+  <use href="#arc" transform="rotate(90)"/>
+  <use href="#arc" transform="rotate(180)"/>
+  <use href="#arc" transform="rotate(270)"/>
+  <use href="#pivot"/>
+  <use href="#pivot" transform="rotate(90)"/>
+  <use href="#pivot" transform="rotate(180)"/>
+  <use href="#pivot" transform="rotate(270)"/>
 </svg>
