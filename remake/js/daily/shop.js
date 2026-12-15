@@ -10,7 +10,8 @@ import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el, yen, sleep } from "../core/util.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors } from "./shop-display.js";
-import { DB, bgUrl, img, makingUrl } from "../core/data.js";
+import { DB, bgUrl, img } from "../core/data.js";
+import { makingArtwork } from "../core/making-art.js";
 import { TABLETOP_STAND, TOURNAMENT_STAND } from "../core/scene-art.js";
 import { showScreen, setBg, toast, modal, retire } from "../core/ui.js";
 import { state, save } from "../core/state.js";
@@ -135,11 +136,7 @@ export function equipmentArtwork(item) {
   const key = base.art || base.id;
   if (SHOP_EQUIPMENT_ART[key]) return SHOP_EQUIPMENT_ART[key];
   const file = rokuroArt(rokuroShape(item.id), rokuroFamily(item.id))?.cool ?? BOWL_ART[key];
-  const bounds = DB.manifest?.makingBox?.[file];
-  if (!bounds) return null;
-  // Normalize the source to one unit of height so the same crop fits the card and its detail.
-  const [left, top, right, bottom, aspect] = bounds;
-  return { url: makingUrl(file), box: [left * aspect, top, (right - left) * aspect, bottom - top], size: [aspect, 1] };
+  return makingArtwork(file);
 }
 function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item)) {
   const finish = flavor || rokuroShape(item.id) ? null : equipmentFinish(item);

@@ -9,6 +9,7 @@ const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
 const { DB, makingUrl } = await import("../js/core/data.js");
+const { makingArtUrl } = await import("../js/core/making-art.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
 DB.flavors = read("flavors").flavors;
@@ -34,7 +35,7 @@ const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await 
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
 const { equipmentBaseArt, equipmentStyle, equipmentFinish, equipmentFamilyName, matchingEquipmentStyle } = await import("../js/craft/equipment-style.js");
-const { mountedBowlArtFile } = await import("../js/craft/art.js");
+const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = await import("../js/craft/art.js");
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 const basicArt = new Set();
@@ -110,6 +111,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
   class ArtNode {
     constructor(tag) { this.tag = tag; this.children = []; this.dataset = {}; this.style = {}; this.classList = { add() {} }; }
     append(...children) { this.children.push(...children); }
+    replaceChildren(...children) { this.children = children; }
     setAttribute(name, value) { this[name] = value; }
     addEventListener() {}
   }
@@ -117,11 +119,69 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     globalThis.Node = ArtNode;
     globalThis.document = { ...previousDocument, createElement: tag => new ArtNode(tag), createTextNode: text => Object.assign(new ArtNode("#text"), { textContent: text }) };
     DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+    // 限定色でも葉には器のフィルターをかけず、ろくろでは釉薬と中央穴を残す。
+    const scale = new ArtNode("div");
+    const atlasUrl = id => new URL(`../img/ui/rokuro/blender-hagal-${id.slice("rokuro_".length)}.webp`, import.meta.url).href;
+    for (const item of craftGear.filter(e => e.type === "bowl")) {
+      const cs = gearSample(item.id), files = bowlArtFiles(cs);
+      const handmade = workshopBowls.includes(item);
+      const top = item.family === "straight" ? "_straight_top" : "_top";
+      const leafSuffix = handmade ? top : "_leaves";
+      const mixFiles = bowlArtFiles(cs, "mix");
+      showMixAmount(scale, cs, 0, item.capacity, 145);
+      const [empty, low, mid, full] = scale.children;
+      const source = handmade ? atlasUrl(item.id) : makingUrl(files[0]);
+      assert.equal(makingArtUrl(files[0]), source, item.id);
+      assert(empty.children[0].style.backgroundImage.includes(source), item.id);
+      const checkView = body => {
+        assert(body.style.backgroundImage.includes(source), item.id);
+        const [x, y] = body.style.backgroundPosition.split(" ").map(parseFloat);
+        const [width, height] = body.style.backgroundSize.split(" ").map(parseFloat);
+        assert(Math.abs((-x + parseFloat(body.style.width) / 2) / width - 1.5 / 4) < 1e-6, item.id);
+        assert(Math.abs((-y + parseFloat(body.style.height) / 2) / height - .5 / 6) < 1e-6, item.id);
+        const leaf = body.children[0];
+        const size = key => parseFloat(leaf.style[key]) / 100 * parseFloat(body.style[key]);
+        assert(Math.abs(size("height") / size("width") - 107 / 221) < .005, `${item.id} はミントと同じ俯角`);
+      };
+      if (handmade) {
+        for (const view of [low, mid, full]) checkView(view.children[0]);
+      }
+      // 左右に分けるマスクは使わず、底から全周を重ねる。減量時は同じ層を逆にたどる。
+      for (const [grams, visible] of [[0, 0], [1, 1], [item.capacity / 2, 2], [item.capacity, 3], [1, 1], [0, 0]]) {
+        showMixAmount(scale, cs, grams, item.capacity, 145);
+        [low, mid, full].forEach((layer, i) => {
+          assert.equal(layer, scale.children[i + 1]);
+          assert.equal(!layer.hidden && Number(layer.style.opacity) > 0, i < visible, item.id);
+          assert(!layer.style.maskImage, item.id);
+        });
+      }
+      for (const [layer, stage] of [[low, "low"], [mid, "mid"]]) {
+        const leaf = handmade ? layer.children[0].children[0] : layer.children[1];
+        const file = mixFiles.find(name => name.endsWith(`_${stage}${leafSuffix}.png`));
+        assert(file && (leaf.style.backgroundImage || leaf.style.background).includes(makingUrl(file)), item.id);
+        if (handmade) assert.equal(Boolean(leaf.style.maskImage), item.family === "phunnel");
+      }
+      assert.match(files[0], /^bowl_empty_/);
+      assert([...files, ...mixFiles].every(file => makingUrl(file) && DB.manifest.webp.includes(`ui/making/${file}`)), item.id);
+      for (const [pack, density] of [["fluffy", "airy"], ["normal", "normal"], ["firm", "firm"]]) {
+        const [body, leaves] = packingBowlPreview(cs, pack).children;
+        const layer = handmade ? body.children[0] : leaves || body;
+        const suffix = handmade || equipmentFinish(item) ? leafSuffix : "";
+        const file = files.find(name => name.endsWith(`_${density}${suffix}.png`));
+        assert(file && (layer.style.backgroundImage || layer.style.background).includes(makingUrl(file)), item.id);
+        assert(!layer.style.filter, item.id);
+        assert.equal(mixFiles.includes(file), pack === "normal");
+        if (handmade) {
+          assert.equal(Boolean(layer.style.maskImage), item.family === "phunnel");
+          checkView(body);
+        }
+      }
+    }
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
       ...Object.fromEntries(["lotos_hagal", "tanukish_lid", "amaburst_hms", "flat_charcoal", "cube_charcoal"].map(id => [id, SHOP_EQUIPMENT_ART[id].url])),
       dense_flat_charcoal: SHOP_EQUIPMENT_ART.flat_charcoal.url, dense_cube_charcoal: SHOP_EQUIPMENT_ART.cube_charcoal.url,
-      ...Object.fromEntries(workshopBowls.map(({ id }) => [id, makingUrl(`bowl_empty_${id}.png`)])),
+      ...Object.fromEntries(workshopBowls.map(({ id }) => [id, atlasUrl(id)])),
     };
     const imageOf = node => node?.tag === "img" ? node : node?.children.map(imageOf).find(Boolean);
     for (const [id, url] of Object.entries(expected)) {

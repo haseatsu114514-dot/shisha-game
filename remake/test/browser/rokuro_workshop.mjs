@@ -176,7 +176,7 @@ await suite("rokuro-workshop", async check => {
       const { steamTemperatureRange } = await import("./js/craft/conditions.js");
       const { equipmentProductArt } = await import("./js/daily/shop.js");
       const { mixBowlPreview, packingBowlPreview } = await import("./js/craft/art.js");
-      const { makingUrl } = await import("./js/core/data.js");
+      const { makingArtUrl } = await import("./js/core/making-art.js");
       const { hagalSpec } = await import("./previews/rokuro/model.mjs");
       const cs = newSession("rehearsal");
       const spec = equipSpecOf(cs.equip.bowl, cs.rokuroPieces), expected = hagalSpec({ shape: "hira", ...cs.rokuroPieces.hira });
@@ -197,8 +197,8 @@ await suite("rokuro-workshop", async check => {
         relative: temperatureBands(cs).equipWidth / temperatureBands(standard).equipWidth,
         forecast: steam(cs), standard: steam(standard), insight: steam(insight), cold, hot: glaze.style.getPropertyValue("--glaze-heat"),
         art: { id: art?.dataset.productArt, src: artImage?.src, width: artImage?.naturalWidth, height: artImage?.naturalHeight, finish: art?.style.filter },
-        glaze: glazeImages.map(image => image.src), vessels,
-        expectedArt: [expected.art.cool, expected.art.hot].map(file => new URL(makingUrl(file), document.baseURI).href) };
+        glaze: glazeImages.map(image => image.src), offsets: glazeImages.map(image => [image.style.left, image.style.top]), vessels,
+        expectedArt: [expected.art.cool, expected.art.hot].map(makingArtUrl) };
     });
     assert.equal(gear.capacity, 13);
     assert.equal(gear.width, gear.expected);
@@ -208,8 +208,10 @@ await suite("rokuro-workshop", async check => {
     assert.equal(gear.art.id, "rokuro_hira");
     assert.equal(gear.art.src, gear.expectedArt[0], "装備した器と焼き上がり見本の形・釉薬が一致する");
     assert.deepEqual(gear.glaze, gear.expectedArt, "温度計にもその器の藍と朱を重ねる");
+    assert.deepEqual(gear.offsets, [["-100%", "0%"], ["-100%", "-300%"]], "示温釉は同じ向きの2コマを重ねる");
+    assert.deepEqual([gear.art.width, gear.art.height], [1280, 1920], "320角の4列×6段");
     assert.equal(gear.art.finish, "", "焼き上がりの色はフィルターで変えない");
-    assert(gear.vessels.every(({ src }) => src.includes("bowl_empty_rokuro_hira")), "配合・詰め方でも同じ平ハガル");
+    assert(gear.vessels.every(({ src }) => src.includes("blender-hagal-hira.webp")), "配合・詰め方でも同じ平ハガル");
     assert.equal(gear.vessels[0].leaves, "");
     assert.match(gear.vessels[1].leaves, /bowl_packed_clay_normal/);
     assert.match(gear.vessels[2].leaves, /bowl_packed_clay_firm/);
@@ -260,7 +262,7 @@ await suite("rokuro-workshop", async check => {
     assert.equal(inspected.id, "rokuro_wan_phunnel");
     assert.equal(inspected.family, "phunnel");
     assert.equal(inspected.kept, "hard");
-    assert.match(inspected.src, /bowl_empty_rokuro_wan_phunnel/);
+    assert.match(inspected.src, /blender-hagal-wan_phunnel\.webp/);
     assert(inspected.mask && inspected.mask !== "none", "葉面から中央の突起を除く");
     assert.deepEqual(s.growth.playTiers.rokuro, { cleared: ["easy", "normal", "hard"], last: "hard" });
     assert.equal(s.growth.rewards["rokuro-hard"], true, "上級クリアの火種");
