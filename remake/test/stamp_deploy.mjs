@@ -53,6 +53,9 @@ try {
 
   // 本体はフォルダごと新しい名前で読む。プレビュー用・古い index.html のために js/ も残す
   assert.match(html, /import\("\.\/js-abc1234\/bundle\/main\.js"\)/);
+  assert(source.includes('import("./js/core/loading-flavor-view.js")'));
+  assert(html.includes('import("./js-abc1234/core/loading-flavor-view.js")'));
+  assert(!html.includes('import("./js/core/loading-flavor-view.js")'));
   assert.doesNotMatch(html, /import\("\.\/js\/main\.js"\)/);
   assert.doesNotMatch(html, /import\("\.\/js\/bundle\/main\.js"\)/);
   assert.match(html, /href="js-abc1234\/bundle\/main\.js"/);
@@ -84,11 +87,16 @@ try {
     assert(html.includes(`href="fonts/Title-${weight}.woff2?v=${version}"`), weight);
   }
   assert.match(html, /<link rel="preload" as="image" href="img\/ui\/ui_title_logo_rich\.webp">/);
+  assert(html.includes('rel="preload" as="image" href="img/purikura/backgrounds/sakae-oasis.webp"'));
   // 起動画面の背景は共通ロード画面の CSS（css/loading.css → bundle-2.css）にある。画像の url() は版を付けない
   const lastBundle = JSON.parse(fs.readFileSync(path.join(remake, "css/bundles.json"), "utf8")).segments.at(-1).out;
-  const backdrop = "img/ui/loading/loading_bg.webp";
-  assert.ok(html.includes(`rel="preload" as="image" href="${backdrop}"`));
-  assert.ok(fs.readFileSync(path.join(out, "css", lastBundle), "utf8").includes(`url("../${backdrop}")`));
+  const loadingCss = fs.readFileSync(path.join(out, "css", lastBundle), "utf8");
+  assert(loadingCss.includes('url("../img/purikura/backgrounds/sakae-oasis.webp")'));
+  assert(loadingCss.includes('url("../img/backgrounds/bg_kannon_night.webp")'));
+  const counter = "img/ui/craft-night/backdrop.webp";
+  assert(html.includes(`rel="preload" as="image" href="${counter}"`));
+  assert(loadingCss.includes(`url("../${counter}")`));
+  assert.match(loadingCss, /url\("\.\.\/img\/ui\/loading\/loading_bg\.webp"\)/);
 
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる
   const trpg = fs.readFileSync(path.join(out, "css/trpg.css"), "utf8");

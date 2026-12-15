@@ -580,7 +580,7 @@ await suite(suiteName, async (runCheck) => {
   await check("portrait-cold-start-hides-landscape-before-game-loads", async page => {
     let release;
     const paused = new Promise(resolve => { release = resolve; });
-    await page.route(/\/(?:main\.js|loading_bg\.webp)(?:\?|$)/, async route => {
+    await page.route(/\/(?:main\.js|sakae-oasis\.webp)(?:\?|$)/, async route => {
       await paused;
       await route.continue();
     });
