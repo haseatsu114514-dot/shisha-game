@@ -93,7 +93,7 @@ for (const playerFirst of [true, false]) {
   assert.equal(s.won, playerFirst);
   assert.equal(s.photo.t, Math.min(s.finishedAt, rival.finishedAt));
   const snapshot = structuredClone(s);
-  for (const height of [248, 318]) {
+  for (const height of [248, 318, 470, 574]) {
     const start = finishView(s, height, 0, false);
     const shot = finishView(s, height, PHOTO.shutter, false);
     const end = finishView(s, height, PHOTO.end, false);
@@ -109,12 +109,42 @@ for (const playerFirst of [true, false]) {
     assert(end.lanes[winner].nose > shot.lanes[winner].nose);
     assert(shot.lanes[winner].nose > shot.lanes[1 - winner].nose);
     assert(Math.abs(shot.lanes[1].meters - shot.lanes[0].meters - s.margin) < 1e-9);
-    assert.deepEqual(finishView(s, height, PHOTO.reveal, false), shot);
-    assert.deepEqual(finishView(s, height, PHOTO.release, false), shot);
+    assert.equal(shot.lanes[winner].nose, shot.line);
+    const approach = finishView(s, height, PHOTO.shutter - 0.3, false);
+    const reveal = finishView(s, height, PHOTO.reveal, false);
+    assert(approach.line - approach.lanes[winner].nose < 15, "線に届く前に減速する");
+    assert(reveal.lanes[winner].nose > shot.line && reveal.lanes[winner].nose < 390, "発表時にも先着の鼻先が見える");
+    assert(reveal.t > shot.t && end.t > reveal.t);
+    assert(end.line < shot.line, "通過後にカメラが追う");
+    for (const r of end.lanes) assert(r.nose - end.scale * 270 > 390, "２頭とも画面の右へ走り抜ける");
+    for (let frame = 1; frame <= 30; frame++) {
+      const next = finishView(s, height, PHOTO.shutter + frame / 30, false);
+      assert(next.lanes[winner].nose > next.lanes[1 - winner].nose, "通過後に着順が逆転しない");
+      assert(next.lanes.every((r, i) => r.nose > previous.lanes[i].nose), "ゴールで静止しない");
+      previous = next;
+    }
     assert.deepEqual(finishView(s, height, 0, true), shot);
     assert.deepEqual(finishView(s, height, PHOTO.end, true), shot);
   }
   assert.deepEqual(s, snapshot);
+}
+
+// 接戦扱いの境界でも２頭の顔を画面内に収め、先頭が単独なら１頭で通過する。
+{
+  const s = createChase();
+  s.distance = s.length - 0.02;
+  s.rivals[0].distance = s.length - PHOTO.threshold;
+  s.speed = s.rivals[0].speed = 20;
+  step(s, 1 / 120);
+  const start = finishView(s, 574, 0, false);
+  assert.equal(start.lanes.length, 2);
+  assert(start.lanes.every(r => r.nose > 50 * start.scale && r.nose < start.line));
+  const next = finishView(s, 574, PHOTO.shutter, false);
+  assert(next.lanes.every((r, i) => r.nose > start.lanes[i].nose));
+  s.photo.lanes.find(r => r.id === "kamal").distance = s.length - PHOTO.threshold;
+  const solo = finishView(s, 574, PHOTO.shutter, false);
+  assert.deepEqual(solo.lanes.map(r => r.id), ["player"]);
+  assert.equal(solo.lanes[0].nose, solo.line);
 }
 
 // 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。

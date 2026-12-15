@@ -299,9 +299,15 @@ export function mountRace(host, options = {}) {
 
   function showPhoto() {
     const decided = motion.matches || finishTime >= PHOTO.reveal;
-    const phase = decided ? "decided" : finishTime >= PHOTO.shutter ? "shutter" : "slow";
+    const left = PHOTO.shutter - finishTime;
+    let phase = "slow";
+    if (decided) phase = "decided";
+    else if (left <= 0) phase = "shutter";
+    else if (left <= 0.46) phase = "lastBeat";
+    else if (left <= 1.06) phase = "beat";
     if (photo.dataset.phase === phase) return;
     photo.dataset.phase = phase;
+    if (phase === "beat" || phase === "lastBeat") audio.play("duel");
     if (phase === "shutter") audio.play("finish");
     if (!decided) return;
     const winner = s.photo.lanes.find((r) => r.id === s.order[0]);
@@ -347,13 +353,12 @@ export function mountRace(host, options = {}) {
         // ゴール演出中に訪問が中断されても完走を落とさない。
         run = scoreRace(scoreState(s));
         delete photo.dataset.phase;
-        const close = finishLanes(s).length === 2;
         photo.classList.toggle("win", s.won);
-        photo.classList.toggle("solo", !close);
-        set($(".photo-head span"), close ? "PHOTO FINISH" : "FINISH");
-        set($(".pending strong"), close ? "写真判定中" : "ゴールリプレイ");
-        set($(".photo-head b"), CAMEL_CUPS[level].name + "　" + s.length + " m");
-        if (!motion.matches) audio.play("duel");
+        // 独走なら最後のひと伸びから映す。
+        if (!motion.matches) {
+          if (finishLanes(s).length === 1) finishTime = PHOTO.shutter - 0.8;
+          else audio.play("duel");
+        }
         change("finish");
         onFinish({
           ...run,

@@ -7,7 +7,7 @@ const W = 390;
 const PHOTO_LINE = 278;
 export const HOME_STRETCH = 60;
 // プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
-export const PHOTO = { threshold: 2.5, shutter: 0.94, reveal: 1.45, release: 2.92, end: 3.16 };
+export const PHOTO = { threshold: 2.5, shutter: 1.72, reveal: 2.06, end: 3.54 };
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -190,25 +190,184 @@ export function finishLanes(s) {
   return s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < PHOTO.threshold));
 }
 
+// 接戦の最後の数十cmを引き延ばす。先頭が線に触れる瞬間だけが計時の基準。
+// その後は２頭とカメラを共通の距離だけ進め、通過後の追い越しを見せない。
 export function finishView(s, height, elapsed, reduced) {
   const lanes = finishLanes(s);
+  const first = lanes.find((r) => r.id === s.order[0]);
   const gap = Math.max(...lanes.map((r) => s.length - r.distance));
-  const size = Math.min(2.4, height / lanes.length / 84, (PHOTO_LINE - 18) / (72 + gap * PIXELS_PER_METER));
-  const progress = reduced ? 1 : clamp(elapsed / PHOTO.shutter, 0, 1);
-  const scale = 0.8 + (size - 0.8) * smooth(progress);
-  const after = reduced ? 0 : 0.006 * clamp((elapsed - PHOTO.release) / (PHOTO.end - PHOTO.release), 0, 1) ** 2;
-  // 寄るほど速度を絞る。ズームで鼻先が後退しないよう、引きの距離を画面上の縮尺で割る。
-  const delta = after - 0.125 * (1 - progress) ** 1.35 / scale;
+  // 着差と顔の長さを合わせて収める。鼻先から耳まで約58px。
+  const size = Math.min(3.85, height / lanes.length / 72, (PHOTO_LINE - 32) / (58 + gap * PIXELS_PER_METER));
+  const age = reduced ? 0 : elapsed - PHOTO.shutter;
+  const left = clamp(-age / PHOTO.shutter, 0, 1);
+  const scale = size * (1 - 0.23 * left);
+  // 線の手前で減速。先着の顔を0.4秒追ってから、一気に右端を抜ける。
+  const run = clamp((age - 0.4) / 0.69, 0, 1);
+  const pan = 178 * smooth(run);
+  const travel = -94 * (0.65 * left + 0.35 * left ** 3) + 64 * Math.max(0, age) + 1340 * run ** 2;
+  const delta = (travel + pan) / (PIXELS_PER_METER * scale);
+  const line = PHOTO_LINE - pan;
   return {
     scale,
-    t: s.photo.t + delta,
-    crossed: progress === 1,
+    line,
+    t: s.photo.t + delta / first.speed,
+    crossed: age >= 0,
     lanes: lanes.map((r) => {
-      const meters = r.distance + r.speed * delta;
-      const nose = PHOTO_LINE + (meters - s.length) * PIXELS_PER_METER * scale;
+      const meters = r.distance + delta;
+      const nose = line + (meters - s.length) * PIXELS_PER_METER * scale;
       return { ...r, meters, nose };
     }),
   };
+}
+
+function finishPost(c, line, horizon, h, time) {
+  // 白い芯の左端が計時位置。通過後はカメラが追い、線が左へ流れる。
+  const beam = c.createLinearGradient(line - 28, 0, line + 36, 0);
+  ["#ffda4100", "#ffbf285c", "#fff262f0", "#ffb11d8c", "#ffe32100"].forEach((v, i) => beam.addColorStop(i / 4, v));
+  c.fillStyle = beam;
+  c.fillRect(line - 28, horizon - 36, 64, h);
+  c.fillStyle = "#fffde4";
+  c.fillRect(line, horizon - 36, 8, h);
+  c.fillStyle = "#fff4b0";
+  c.fillRect(line + 16, horizon - 36, 1, h);
+  c.fillRect(line + 12, horizon - 36, 1, h);
+  if (time > 0) {
+    // 線に沿った光の粒が、鼻先が近づくほど速く立ち昇る。
+    c.fillStyle = "#fffad2";
+    for (let i = 0; i < 30; i++) {
+      const offset = mod(0.618 * i - time * time * (0.1 + (i % 5) * 0.024), 1);
+      const x = line + 4 + Math.sin(i * 13 + time) * (i % 24);
+      const y = horizon + (h - horizon) * offset;
+      c.fillRect(x, y, i % 3 + 1, 2 + (i % 6) * time);
+    }
+  }
+  c.save();
+  c.translate(line + 4, horizon - 36);
+  c.transform(1, 0, -0.21, 1, 0, 0);
+  c.fillStyle = "#fff3c9";
+  c.fillRect(-65, -15, 130, 30);
+  c.fillStyle = "#33132b";
+  c.fillRect(-63, -13, 126, 26);
+  c.fillStyle = "#ffdc7b";
+  for (const side of [-56, 40]) {
+    for (let i = 0; i < 8; i++) c.fillRect(side + (i % 2) * 8 + ((i >> 1) % 2) * 4, -8 + (i >> 1) * 4, 4, 4);
+  }
+  c.fillStyle = "#fffdf1";
+  c.font = "900 17px Arial, sans-serif";
+  c.textAlign = "center";
+  c.fillText("FINISH", 0, 6);
+  c.restore();
+}
+
+function finishTrails(c, lanes, centers, winner, age) {
+  // 先着の走り抜けたあとを引く光。２着側には細い風だけを残す。
+  for (const [i, r] of lanes.entries()) {
+    const first = i === winner;
+    const edge = Math.min(r.nose - 32, W + 160);
+    const fade = clamp((r.nose - PHOTO_LINE) / 96, 0, 1) * clamp((1.62 - age) * 1.6, 0, 1);
+    const trail = c.createLinearGradient(0, centers[i] - 80, 0, centers[i] + 80);
+    trail.addColorStop(0, "#ffab0000");
+    trail.addColorStop(0.5, "#ffed83");
+    trail.addColorStop(1, "#ffab0000");
+    c.globalAlpha = first ? fade : fade * 0.35;
+    c.globalCompositeOperation = "lighter";
+    c.fillStyle = trail;
+    c.fillRect(0, centers[i] - 80, edge, 160);
+    c.fillStyle = "#fffde0";
+    for (let j = 0; j < 14; j++) {
+      const x = edge - mod(j * 83 + (age + PHOTO.shutter) * 730, W);
+      c.fillRect(x, centers[i] + Math.sin(j * 4) * (j * 5), -170, j % 3 + 1);
+    }
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+}
+
+function finishMarker(c, r, y, first) {
+  const color = ["#cb1936", "#006b73", "#1448ae", "#80219c"][r.index];
+  const width = r.index === 0 ? 157 : 104;
+  c.save();
+  c.translate(18 + Math.max(0, r.nose - PHOTO_LINE - 36), y);
+  c.transform(1, 0, -0.24, 1, 0, 0);
+  c.fillStyle = "#2b0a27a8";
+  c.fillRect(-2, -13, width + 4, 34);
+  c.fillStyle = first ? "#fff5bd" : "#fff1dc";
+  c.fillRect(-2, -17, width + 4, 34);
+  c.fillStyle = color;
+  c.fillRect(0, -15, width, 30);
+  c.fillStyle = first ? "#ffd45e" : "#190f29e8";
+  c.fillRect(9, -15, 86, 30);
+  c.transform(1, 0, 0.24, 1, 0, 0);
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = '900 18px "Suien Gothic", sans-serif';
+  c.fillStyle = first ? "#481729" : "#fff9e5";
+  c.fillText(r.name, 52, 0);
+  if (r.index === 0) {
+    c.font = '900 15px "Suien Gothic", sans-serif';
+    c.fillStyle = "white";
+    c.fillText("あなた", 125, 0);
+  }
+  if (first) {
+    c.font = 'italic 900 27px "Suien Gothic", sans-serif';
+    c.lineWidth = 5;
+    c.strokeStyle = "#441531";
+    c.strokeText("1着", width + 35, -1);
+    c.fillStyle = "#fff58d";
+    c.fillText("1着", width + 35, -1);
+  }
+  c.restore();
+}
+
+// 先着の鼻先を発光源にして、線を割る瞬間にだけ光を散らす。
+function finishBurst(c, x, y, age) {
+  if (age < 0 || age > 1.3) return;
+  c.save();
+  c.translate(x, y);
+  const light = Math.max(0, 1 - age / 0.48);
+  const radius = 36 + 340 * (1 - light);
+  const glow = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+  glow.addColorStop(0, "white");
+  glow.addColorStop(0.2, "#fff494ed");
+  glow.addColorStop(0.46, "#ffa00091");
+  glow.addColorStop(1, "#ff770000");
+  c.globalCompositeOperation = "lighter";
+  c.globalAlpha = light;
+  c.fillStyle = glow;
+  c.fillRect(-radius, -radius, 2 * radius, 2 * radius);
+  c.scale(2.2, 1);
+  for (let i = 0; i < 42; i++) {
+    c.rotate(2.4);
+    c.fillStyle = i % 3 ? "#ffb52472" : "#fffad4";
+    const w = light * (i % 7 + 1);
+    c.beginPath();
+    c.moveTo(0, -w);
+    c.lineTo(radius * (0.56 + Math.sin(i * 5) * 0.46), 0);
+    c.lineTo(0, w);
+    c.fill();
+  }
+  c.restore();
+  c.save();
+  c.translate(x, y);
+  for (let i = 0; i < 90; i++) {
+    const d = age * (120 + (i * 157) % 720);
+    const dx = d * Math.cos(2.4 * i) * 1.5;
+    const dy = d * Math.sin(2.4 * i) + 180 * age * age;
+    c.save();
+    c.translate(dx, dy);
+    c.rotate(i + age * 6);
+    c.globalAlpha = clamp(1.3 - age, 0, 1);
+    c.fillStyle = ["#fffacf", "#ffcc2e", "#ff8a22"][i % 3];
+    const w = (1 + i % 7) * (0.5 + Math.abs(Math.sin(7 * age + i)));
+    c.beginPath();
+    c.moveTo(-w, 0);
+    c.lineTo(0, -w * 0.6);
+    c.lineTo(w * 1.7, 0);
+    c.lineTo(0, w * 0.6);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
 }
 
 // 並走車を基準に手前のレーンを追う。競り合いの間だけ2頭の中点へ寄せ、
@@ -259,93 +418,79 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
   resize();
-  // 走路と同じレーン順のまま、１本の判定線で鼻先を比較する。
-  function photoFinish(s, top, bottom, elapsed, reduced) {
-    const { lanes, scale, t } = finishView(s, bottom - top, elapsed, reduced);
-    const height = (bottom - top) / lanes.length;
-    const decided = reduced || elapsed >= PHOTO.reveal;
-    const line = PHOTO_LINE;
+  function photoFinish(s, elapsed, reduced) {
+    const { lanes, scale, t, line, crossed } = finishView(s, h * 0.68, elapsed, reduced);
+    const age = reduced ? 0 : elapsed - PHOTO.shutter;
+    const time = reduced ? 0 : elapsed;
+    const pan = PHOTO_LINE - line;
+    const scroll = time * 32 + pan;
+    const horizon = h * 0.16;
+    const centers = lanes.map((r, i) => {
+      const base = lanes.length === 1 ? 0.47 : 0.35 + 0.29 * i;
+      return h * base + 3 * scale * Math.sin(time * 2.6 + r.index * 2);
+    });
+    const winner = lanes.findIndex((r) => r.id === s.order[0]);
+    const y = centers[winner];
     c.save();
-    c.fillStyle = "#221726";
-    c.fillRect(0, bottom, W, h - bottom);
-    c.textAlign = "center";
-    c.textBaseline = "middle";
+    const kick = Math.max(0, 1 - age * 4);
+    if (crossed && !reduced) c.translate(0, 5 * kick * Math.sin(age * 60));
+    // 斜光の射す同じ砂地に２頭を重ね、空と柵はゆっくり奥へ流す。
+    c.fillStyle = "#fa7239";
+    c.fillRect(0, -6, W, h + 12);
+    if (sky.naturalWidth) c.drawImage(sky, -137 - scroll * 0.05, horizon - 240, 550, 242);
+    band(c, trees, horizon - 83, 80, 120 + scroll * 0.26);
+    band(c, fence, horizon - 56, 68, scroll * 0.7);
+    const sand = c.createLinearGradient(0, horizon, 0, h);
+    ["#ffdb79", "#f9651e", "#ff9b32", "#da4323", "#6a1933"].forEach((v, i) => sand.addColorStop(i / 4, v));
+    c.fillStyle = sand;
+    c.fillRect(0, horizon, W, h);
+    band(c, dirt, horizon, h - horizon, scroll, 710);
+    for (let i = 0; i < 92; i++) {
+      const x = mod(i * 199 - scroll * (1 + (i % 7) * 0.62), W + 230) - 230;
+      const py = horizon + (h - horizon) * mod(i * 0.618, 1);
+      c.fillStyle = ["#ffe3808c", "#c340237a", "#fffaafbc"][i % 3];
+      c.fillRect(x, py, 14 + (i * 29) % 112 + pan * 0.46, 1 + (i % 4) * 0.6);
+    }
+    c.fillStyle = vignette;
+    c.fillRect(0, 0, W, h);
+    finishPost(c, line, horizon, h, time);
     for (const [i, r] of lanes.entries()) {
-      const y = top + i * height;
-      const cy = y + height * 0.5;
-      const first = r.id === s.order[0];
-      c.save();
-      c.beginPath();
-      c.rect(0, y, W, height);
-      c.clip();
-      // 瞬間の着差を読めるよう、判定線から奥に目盛りを振る。
-      for (let j = 0; j < 28; j++) {
-        const tick = j % 5 ? 4 : 10;
-        c.fillStyle = "#54203473";
-        c.fillRect(line - j * 10, y, 1, tick);
-        c.fillRect(line - j * 10, y + height - tick, 1, tick);
-      }
+      if (r.nose > W + scale * 270) continue;
+      const cy = centers[i];
       runners[r.index](c, r.nose, cy, scale, r.meters, r.speed, t, false, 0, r.stamina, true);
-      if (decided && !first) {
-        c.fillStyle = "#20182f80";
-        c.fillRect(0, y, W, height);
-      }
-      c.restore();
-      const accent = decided && first ? "#ffda77" : "#edc4ab";
-      c.fillStyle = accent;
-      c.fillRect(0, y, W, 2);
-      c.fillStyle = decided && first ? "#56202a" : "#20182f";
-      c.fillRect(line, y + 2, W - line, height - 2);
-      const x = (line + W) / 2;
-      c.fillStyle = decided && first ? "#ffda77" : "#fff3e4";
-      c.font = '900 19px "Suien Gothic", sans-serif';
-      c.fillText(r.name, x, cy);
-      if (r.index === 0) {
-        c.fillStyle = "#d92134";
-        c.fillRect(x - 31, cy + 17, 62, 21);
-        c.fillStyle = "white";
-        c.font = '700 14px "Suien Gothic", sans-serif';
-        c.fillText("あなた", x, cy + 28);
-      }
-      if (decided) {
-        c.fillStyle = first ? "#ffda77" : "#c4bfc9";
-        c.font = '900 25px "Suien Gothic", sans-serif';
-        c.fillText(first ? "1着" : "2着", x, cy - 31);
-      }
-      if (decided && first) {
-        // 吹き出しの先が１着の鼻を指す。色だけに頼らず、上下どちらでも追えるようにする。
-        c.beginPath();
-        c.moveTo(line + 1, cy);
-        c.lineTo(line + 14, cy - 10);
-        c.lineTo(line + 14, cy + 10);
-        c.fill();
+      if (i === 0 && lanes.length === 2) {
+        // 奥の脚が手前の顔の横に割り込まないよう、舞い上がった砂を間に挟む。
+        const haze = c.createRadialGradient(0, h * 0.81, 42, 0, h * 0.81, h * 0.39);
+        haze.addColorStop(0, "#df6023fc");
+        haze.addColorStop(0.57, "#ffad42c4");
+        haze.addColorStop(1, "#ffda7600");
+        c.fillStyle = haze;
+        c.fillRect(0, h * 0.42, W, h * 0.58);
       }
     }
-    c.fillStyle = "#fff5bf";
-    c.fillRect(line - 2, top, 4, bottom - top);
-    c.fillStyle = "#b02132";
-    c.fillRect(line - 1, top, 2, bottom - top);
-    if (!reduced && decided && s.won) {
-      // 先着の発表と同時に左右から紙吹雪。鼻先や名前には重ねない。
-      const colors = ["#fff8d1", "#ffdf51", "#ff5052", "#66fbe9"];
-      for (let i = 0; i < 64; i++) {
-        const age = elapsed - PHOTO.reveal - (i % 7) * 0.064;
-        const y = top * (1 - age * (2.5 + 0.5 * Math.sin(i * 13)) + 2.3 * age * age);
-        if (y > top - 5) continue;
-        const x = age * (60 + i * 4);
-        c.fillStyle = colors[i % 4];
-        c.fillRect(i % 2 ? W - x : x, y, 8 * Math.sin(i + age * 12), 5);
-      }
+    if (crossed && lanes.length === 2) {
+      // 逆光で先着だけを縁取る。ごく僅差でも光の中心がどちらか分かるようにする。
+      const contrast = c.createLinearGradient(0, y, 0, centers[1 - winner]);
+      contrast.addColorStop(0, "#ffcf7300");
+      contrast.addColorStop(0.53, "#47244124");
+      contrast.addColorStop(1, "#1d174681");
+      c.fillStyle = contrast;
+      c.globalAlpha = reduced ? 1 : clamp(age * 18, 0, 1) * clamp(1.5 - age, 0, 1);
+      c.fillRect(0, 0, W, h);
+      c.globalAlpha = 1;
     }
-    if (!reduced && elapsed >= PHOTO.shutter && !decided) {
-      c.globalAlpha = Math.max(0, 0.72 - (elapsed - PHOTO.shutter) * 4.5);
-      c.fillStyle = "#fff6df";
-      c.fillRect(0, top, W, bottom - top);
+    if (!reduced && crossed) {
+      finishTrails(c, lanes, centers, winner, age);
+      finishBurst(c, line, y, age);
+    }
+    for (const [i, r] of lanes.entries()) {
+      finishMarker(c, r, centers[i] - Math.max(h * 0.16, 36 * scale + 18), crossed && i === winner);
     }
     c.restore();
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
+    if (s.done) return photoFinish(s, finishTime, reduced);
     const d = s.distance;
     if (!s.t) {
       zoom = 0;
@@ -357,13 +502,13 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     zoom = clamp(zoom + dt * (s.duel ? 1 / 0.65 : -1 / 0.55), 0, 1);
     const focus = smooth(zoom);
     // 最後の直線は４頭をまとめて少しずつ拡大する。競り合いの寄りとは重ねない。
-    const stretch = reduced || s.done ? 0 : smooth(clamp(1 - (s.length - d) / HOME_STRETCH, 0, 1));
+    const stretch = reduced ? 0 : smooth(clamp(1 - (s.length - d) / HOME_STRETCH, 0, 1));
     const intensity = Math.max(focus, stretch);
     const surge = reduced ? 0 : clamp(1 - (s.t - burstAt) / 0.72, 0, 1);
     const clash = s.duel && !reduced ? smooth(clamp((1.5 - s.duel.end + s.t) / 1.5, 0, 1)) : 0;
     const mix = (from, to) => from + (to - from) * focus;
     const pair = focus ? (s.duel?.id ?? s.lastDuelId) : null;
-    if (!s.done && s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
+    if (s.t) lag += (clamp((s.speed - 18) * 2, -8, 14) - lag) * (1 - Math.exp(-dt * 5));
     const scale = Math.min(1, h / 822) * (1 + 0.14 * stretch * (1 - focus));
     const pack = s.rivals.reduce((sum, r) => sum + clamp(d - r.distance, -8, 8), 0) / 3;
     const pairIndex = s.rivals.findIndex((r) => r.id === pair);
@@ -379,8 +524,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const overflow = Math.max(0, center + 116 * k + lead - (W - 10));
     const me = center - focus * overflow;
     const near = h * lanes[3].foot;
-    const horizon = h * (s.done ? 0.225 : mix(0.273, 0.245));
-    const road = h * (s.done ? 0.716 : mix(0.649, 0.66));
+    const horizon = h * mix(0.273, 0.245);
+    const road = h * mix(0.649, 0.66);
     const carX = 165 + Math.sin(s.t * 1.3) * 16 - lag * 1.4,
       carY = h * 0.752;
     const carW = Math.min(244, h * 0.29);
@@ -400,17 +545,13 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     c.fillRect(0, horizon - 19, W, 20);
     c.fillStyle = "#f3a363";
     for (let x = -mod(d * 19, 86); x < W; x += 86) c.fillRect(x, horizon - 13, 42, 1.6);
-    if (!s.done) convoy(c, s, horizon - 5, reduced);
+    convoy(c, s, horizon - 5, reduced);
     c.fillStyle = track;
     c.fillRect(0, horizon, W, road - horizon + 2);
     band(c, dirt, horizon, road - horizon, scroll);
     band(c, fence, horizon - 53, 66, scroll * 0.65);
     c.fillStyle = "#ffefb697";
     c.fillRect(0, horizon + 9, W, 1.5);
-    if (s.done) {
-      photoFinish(s, horizon, road, finishTime, reduced);
-      return;
-    }
     // 走路の白線と最終ライン
     c.save();
     c.globalAlpha = 0.4;
