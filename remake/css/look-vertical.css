@@ -1163,13 +1163,14 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 覆いの間も下画面はそのまま（指の位置を変えない）。補助ボタンは空で、十字キーは薄く、丸ボタンは「次へ」 */
 .vt-shell[data-scene="cover"] .vt-telop { visibility: hidden; }
 
-/* 初登場「一閃」。斜めに開く窓、人物、名前、台詞を別々に動かし、静止した後は背景だけを引く。
+/* 初登場「一閃」。斜めに開く窓、人物、名前、台詞を別々に動かし、名乗りのあいだも人物にゆっくり寄る。
    帯の高さは短い画面の9.2単位から縦長の12.7単位まで。下に台詞2行とフレーバーの分を残す。 */
 .vt-cv {
   --fw: 52; --fl: -6.5; --ft: 1.5;
   --band-h: clamp(9.2 * var(--u), .24 * var(--shell-h) - 7.56 * var(--u), 12.7 * var(--u));
   --band-top: min(57.5%, 100% - var(--band-h) - 19 * var(--u) - var(--safe-b));
   --paper: #fff6de; --ink: #100e17; --tint: color-mix(in srgb, var(--ci) 64%, white);
+  --foil: linear-gradient(105deg, var(--ci), #ffda92 21%, #fff2c7 48%, #e6a35a 77%, var(--ci));
   --cv-ease: cubic-bezier(.42,0,.2,1);
   position: absolute; inset: 0; z-index: 45; overflow: hidden; isolation: isolate;
   color: var(--paper); background: var(--ink); text-align: center; animation: vt-cv-in 145ms linear both;
@@ -1181,7 +1182,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-bg { width: 100%; height: 100%; object-fit: cover; object-position: 79% 50%; animation: vt-cv-pan var(--cv-hold) var(--ease-out) both; }
 .vt-cv-veil { background: linear-gradient(130deg, transparent 55%, var(--ci)); }
 .vt-cv-screen {
-  background: var(--ink);
+  background: radial-gradient(ellipse at 0 var(--band-top), color-mix(in srgb, var(--ci) 34%, var(--ink)), transparent 48%), var(--ink);
   clip-path: polygon(0 calc(var(--band-top) - .4 * var(--u)), 100% calc(var(--band-top) - 9.6 * var(--u)), 100% 100%, 0 100%);
 }
 .vt-cv-screen::after {
@@ -1207,31 +1208,46 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 縦用みんとの髪先を補った64px（幅1024px）を戻す。 */
 .vt-cv[data-char="minto"] .vt-cv-art[src$="/minto-vertical.webp"] { margin-top: calc(1.8 * var(--u) - var(--fw) * var(--s) / 16); }
 .vt-cv-band { position: absolute; left: -6%; right: -6%; top: var(--band-top); height: var(--band-h); display: grid; place-items: center;
-  background: var(--ci); rotate: -7deg; clip-path: polygon(0 0, 96% 4%, 89% 10%, 100% 9%, 97% 95%, 18% 95%, 25% 89%, 0 100%);
+  rotate: -6deg; isolation: isolate; overflow: hidden;
+  background: linear-gradient(108deg, var(--ci), #160f20 32% 68%, var(--ci));
+  box-shadow: 0 calc(.48 * var(--u)) var(--ci), 0 calc(.75 * var(--u)) #08040c80;
   animation: vt-cv-band 340ms var(--ease-out) 255ms both; }
+.vt-cv-band::before, .vt-cv-band::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+}
+.vt-cv-band::before {
+  border-block: calc(.32 * var(--u)) solid; border-image: var(--foil) 1;
+  background: repeating-linear-gradient(112deg, #0002 0 2px, transparent 2px 5px);
+}
+.vt-cv-band::after {
+  background: linear-gradient(108deg, transparent 35%, #ffdc9926 45%, #fffbdd59 50%, transparent 58%);
+  translate: -70% 0;
+}
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
   font: 700 min(var(--nsz), .65 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.015em; white-space: nowrap;
-  color: var(--paper); -webkit-text-stroke: max(.045em, .22 * var(--u)) var(--ink); paint-order: stroke fill; text-shadow: .03em .035em var(--ink); transform: skewX(-9deg);
+  color: #fff9e9; -webkit-text-stroke: .045em; paint-order: stroke fill;
+  text-shadow: .035em .045em var(--ink), .065em .076em var(--ci), 0 .05em .1em var(--ink);
 }
-/* ふりがなは漢字の箱の中央に重ねる。名前の傾きで右にずれる分を補正する（#4716）。 */
-.vt-cv-name.has-ruby { font-size: min(var(--nsz), .50 * var(--band-h)); padding-top: .29em; }
+/* ふりがなは漢字の箱の中央に重ねる。帯と一緒に傾ける（#4716）。 */
+.vt-cv-name.has-ruby { font-size: min(var(--nsz), .51 * var(--band-h)); padding-top: .35em; }
 .vt-cv-rb { position: relative; display: inline-block; margin-right: -.015em; padding-right: .015em; }
 .vt-cv-rt {
-  position: absolute; left: 50%; bottom: calc(100% - .1em); white-space: nowrap;
-  font: 700 max(.245em, 1.15 * var(--u))/1 var(--intro-name-font); letter-spacing: .01em; padding: .02em .12em;
-  background: var(--paper); color: var(--ink); -webkit-text-stroke: 0; text-shadow: none;
-  transform: translateX(calc(-50% - .40em)); pointer-events: none;
+  position: absolute; left: 50%; bottom: 100%; white-space: nowrap;
+  font: 700 max(.245em, 1.15 * var(--u))/1 var(--intro-name-font); letter-spacing: .13em; padding-left: .13em;
+  color: #ffdf9e; -webkit-text-stroke: 0; text-shadow: 0 1px 3px var(--ink);
+  transform: translateX(-50%); pointer-events: none;
 }
 .vt-cv-name-stack { display: grid; justify-items: center; gap: calc(.26 * var(--u)); }
 .vt-cv-name-stack .vt-cv-name { font-size: min(var(--nsz), .40 * var(--band-h)); }
 .vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--intro-name-font); letter-spacing: .04em; color: var(--ink); background: var(--paper); padding: 0 .5em; }
 .vt-cv-gap { display: inline-block; width: .23em; }
 .vt-cv-tag {
-  position: absolute; left: 4%; top: calc(var(--band-top) - 3.8 * var(--u)); rotate: -7deg;
-  padding: .21em .63em; box-shadow: .21em .21em var(--ink); color: var(--ink); background: var(--paper);
+  position: absolute; left: 50%; top: calc(var(--band-top) - 3.35 * var(--u)); translate: -50% 0; rotate: -6deg;
+  padding: .22em 1.2em; color: var(--ink); background: var(--foil);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 50%, 100% 100%, 0 100%, .7em 50%);
   font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--intro-name-font); letter-spacing: .02em; white-space: nowrap;
-  animation: vt-cv-tag 295ms var(--ease-out) 350ms both;
+  animation: vt-cv-tag 295ms var(--ease-out) 300ms both;
 }
 .vt-cv-say {
   position: absolute; left: 2%; right: 2%; top: calc(var(--band-top) + var(--band-h) + 3 * var(--u)); bottom: calc(1.5 * var(--u) + var(--safe-b));
@@ -1247,6 +1263,15 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv-flavor small { font-size: calc(1.54 * var(--u)); color: var(--tint); }
 .vt-cv-flavor small::before, .vt-cv-flavor small::after { content: ""; display: inline-block; width: 2em; height: .11em; margin: 0 .76em .34em; background: currentColor; }
 .vt-cv-flavor b { font-size: calc(1.66 * var(--u)); }
+/* 頭の高さに中心を置いて、ゆっくり寄る。 */
+body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-art {
+  transform-origin: 50% 27%; animation: vt-cv-push var(--cv-hold) linear both;
+}
+body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-band::after {
+  animation: vt-cv-glint 1050ms 650ms ease-in-out both;
+}
+@keyframes vt-cv-glint { to { translate: 70% 0; } }
+@keyframes vt-cv-push { to { scale: 1.052; } }
 @keyframes vt-cv-in { from { opacity: 0; } }
 @keyframes vt-cv-slit {
   from { clip-path: polygon(0 37%, 0 37%, 0 38%, 0 38%); }
@@ -1265,9 +1290,9 @@ body.reduce-shake .vt-cv-lines { display: none; }
 body.reduce-shake .vt-cv :is(.vt-cv-window, .vt-cv-figure, .vt-cv-band, .vt-cv-tag, .vt-cv-bg) { animation: vt-cv-in 200ms ease-out both; }
 body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in both; }
 @keyframes vt-cv-fade-out { to { opacity: 0; } }
-.vt-cv[data-brief], .vt-cv[data-brief] * { animation: none !important; }
+.vt-cv[data-brief], .vt-cv[data-brief] *, .vt-cv[data-brief] .vt-cv-band::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .vt-cv, .vt-cv * { animation: none !important; }
+  .vt-cv, .vt-cv *, .vt-cv .vt-cv-band::after { animation: none !important; }
 }
 
 /* ───────── シート（MENU・LIME・小窓・LOG・店・章のクリア。looks/retro/sheet.js の写しを縦C案の色と字に） ───────── */
@@ -2256,7 +2281,33 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   align-self: flex-start; margin-bottom: auto;
 }
 :root[data-vt-interlude] .entrance .ent-meta { margin-top: 10px; }
-:root[data-vt-interlude] .entrance .ent-name { font-size: 76px; }
+:root[data-vt-interlude] .entrance .ent-name {
+  font: 700 76px/1.23 "Suien Name", var(--font); color: #fffae9;
+  border-image: linear-gradient(90deg, var(--entry-ink), #ffe39c 39%, transparent) 1;
+}
+:root[data-vt-interlude] .ent-ring {
+  display: flex; align-items: center; gap: .6em; color: #ffdfa3;
+}
+:root[data-vt-interlude] .ent-ring::before {
+  content: ""; width: .48em; height: .48em; rotate: 45deg; border: 2px solid; background: var(--entry-ink);
+}
+/* 2.8秒の名乗り。入場時の横移動と別軸で寄り、背景をゆっくり引く。 */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-vt-interlude] body:not(.reduce-shake) .ent-card.in .ent-portrait {
+    transform-origin: 50% 80%;
+    animation: ent-arrive .5s var(--ease-snap) both, vt-entry-push 2.8s linear both;
+  }
+  :root[data-vt-interlude] body:not(.reduce-shake) .ent-card[data-art="graphic"].in .ent-portrait {
+    --entry-zoom: 1.09;
+  }
+  :root[data-vt-interlude] body:not(.reduce-shake) .ent-card.in .ent-backdrop {
+    animation: vt-entry-push 2.8s linear reverse both;
+  }
+}
+@keyframes vt-entry-push {
+  from { scale: var(--entry-zoom, 1); }
+  to { scale: calc(var(--entry-zoom, 1) + .075); }
+}
 :root[data-vt-interlude] .entrance .ent-note { font-size: 29px; }
 /* 横から縦へ戻した時は、横の #fx に残っている日付の札にも位置を当てる。 */
 :root[data-vt-interlude] #fx > .day-card { left: 8%; right: 6%; bottom: 42%; }
