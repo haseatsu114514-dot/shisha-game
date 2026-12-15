@@ -14,11 +14,10 @@ def satin(label, tone, rough, metal=0):
     return mat
 
 
-def hose_and_handle(name, h, metal, accent, held=False):
+def hose_and_handle(h, *, classic, held=False):
     # The same black set travels with Hajime, irrespective of the stem's finish.
     rubber = satin("黒シリコン", "1b181d", .56)
     grain(rubber, 13, .18, .018)
-    classic = name == "pro"
     tube = cable(
         "Hose",
         [
@@ -35,8 +34,19 @@ def hose_and_handle(name, h, metal, accent, held=False):
         ],
         .83, rubber, True,
     )
+    points = tube.data.splines[0].bezier_points
+    # Curves with automatic tangents can dip below both neighbouring points.
+    # Keep the centreline at least one hose radius above the floor.
+    radius = tube.data.bevel_depth
+    for point in points:
+        if point.handle_left.z < radius:
+            point.handle_left_type = "FREE"
+            point.handle_left.z = radius
+        if point.handle_right.z < radius:
+            point.handle_right_type = "FREE"
+            point.handle_right.z = radius
     # Leave the ferrule along its axis, then relax into the hanging curve.
-    start, *_, end = tube.data.splines[0].bezier_points
+    start, end = points[0], points[-1]
     start.handle_right_type = "FREE"
     axis = (.69, -.25, .68) if classic else (.81, -.31, .54)
     start.handle_right = start.co + 2.1 * Vector(axis)

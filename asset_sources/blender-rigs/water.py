@@ -64,7 +64,7 @@ def open_bottle(name, folder):
     for ob in scene.objects:
         if ob.type == "LIGHT":
             ob.data.energy *= .66 if style == "classic" else .84
-    rig.studio_glints(scene, h)
+    rig.studio_glints(scene)
     scene.render.filepath = str(folder / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 

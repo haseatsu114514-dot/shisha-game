@@ -276,12 +276,13 @@ def crystal_cut(h, crystal):
             verts.append((r * cos(a), r * sin(a), z))
             if i:
                 b, c = n * (i - 1), n * i
-                faces.extend(
-                    [
-                        (b + j, b + (j + 1) % n, c + (j + i % 2) % n),
-                        (c + j, b + (j + i % 2) % n, c + (j + 1) % n),
-                    ]
-                )
+                following = (j + 1) % n
+                # Join the staggered rings along their nearest diagonal.
+                lower_tip, upper_tip = (following, j) if i % 2 else (j, following)
+                faces.extend([
+                    (b + j, b + following, c + upper_tip),
+                    (c + j, b + lower_tip, c + following),
+                ])
     mesh("Brilliant cut", verts, faces, crystal, False)
 
 
@@ -746,48 +747,6 @@ def assemble_head(name, t):
     return objects
 
 
-def hose_and_handle(name, h, metal, accent, held=False):
-    # One continuous line to the rigid handle lying in front of the glass, or held behind the actor.
-    hose_color = "14141a" if held else {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
-    hose = finish("Hose", hose_color, .02, .59)
-    hose.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .022
-    grain(hose, 12, .29, .028)
-    cable(
-        "Hose",
-        [
-            (4.31, -1.71, h + 9.35) if name == "pro" else (4.77, -1.58, h + 4.56),
-            (8.3, -3, h + 12.4) if name == "pro" else (8.7, -3, h + 7),
-            (14.2, -2, h + 10.7) if name == "pro" else (13.4, -2, h + 7.4),
-            (17.1, 1, h + 3),
-            (15, 5, min(h / 2, 10)),
-            (8, 11, 2),
-            (-9, 11, 1),
-            (-16, 4, 1),
-            (-18, -8, 1),
-            *([(-22, -12, 1), (-27, -16, 1)] if held else [(-14, -13, 1), (-9, -14, 1)]),
-        ],
-        0.87,
-        hose,
-        True,
-    )
-    if held:
-        return
-    at = (-9.18, -14, 1)
-    axis = (1, -0.06, 0)
-    mount(
-        lathe(
-            "Mouthpiece",
-            [(0, 0.75), (0.3, 1), (2, 1), (2.3, 0.88), (15, 0.74), (20, 0.56), (20, 0.32), (18, 0.31)],
-            metal,
-        ),
-        at,
-        axis,
-    )
-    mount(band(2.5, 0.97, 9, accent, "Grip"), at, axis)
-    for x in (1.5, 3, 10.97):
-        mount(band(x, 1, 0.23, metal), at, axis)
-
-
 def studio(scene, height, width, target):
     scene.render.engine = "CYCLES"
     scene.render.film_transparent = True
@@ -827,10 +786,9 @@ def studio(scene, height, width, target):
         ob.data.energy, ob.data.color = p * 0.64, rgb(color)[:3]
 
 
-def studio_glints(scene, t):
+def studio_glints(scene):
     """Window light and indoor reflections, with a transparent film for the game."""
-    # Blender ships interior.exr with the viewport studio lights. Pack the
-    # HDR environment into each collection so the .blend stays portable.
+    # Load Blender’s indoor studio light. Saved assemblies pack this image via pack_all().
     world = scene.world
     world.use_nodes = True
     world.cycles.sampling_method = "NONE"
@@ -839,7 +797,6 @@ def studio_glints(scene, t):
     hdri.location = (-710, 180)
     path = Path(bpy.utils.system_resource("DATAFILES")) / "studiolights/world/interior.exr"
     hdri.image = bpy.data.images.load(str(path), check_existing=True)
-    hdri.image.pack()
     bg = nodes["Background"]
     bg.inputs["Strength"].default_value = 1.2
     links.new(hdri.outputs[0], bg.inputs[0])
@@ -876,7 +833,7 @@ def fill(style, h):
         level, r = 11.4, radius(11.4) - .31
     elif style == "lotus":
         lower = [(.86, 5.1), (1.46, 5.95), (2.82, 6.91), (3.59, 7), (5.08, 6.72), (5.84, 6.35)]
-        level, r = 6.6, 5.82
+        level, r = 6.6, 5.77
     elif style == "cut":
         lower = [(1.3, 6.52), (2, 6.55), (3, 8), (5.2, 9.24), (7.4, 9.5), (9.6, 9.13)]
         level, r = 11.6, 8.1
@@ -884,11 +841,11 @@ def fill(style, h):
         lower = [(1.3, 8.4), (2.55, 9.55), (3.4, 9.9), (5.4, 9.4), (7, 8.5), (9, 6.55)]
         level, r = 11.1, 4.94
     elif style == "club":
-        lower = [(1.3, 8.5), (2.2, 9.3), (5, 8.7), (8, 7.69), (11, 6.32)]
+        lower = [(1.3, 8.5), (1.68, 8.66), (2.2, 9.3), (5, 8.7), (8, 7.69), (11, 6.32)]
         level = h * .53
         r = 6.32 - (level - 11) * .5
     else:
-        lower = [(1.3, 8.39), (2.6, 8.85), (3.45, 9.63), (5.8, 10.31), (7, 10.1),
+        lower = [(1.3, 8.39), (2.2, 8.21), (2.6, 8.85), (3.45, 9.63), (5.8, 10.31), (7, 10.1),
                  (8.4, 9.4), (9.6, 8.21)]
         level = h * .53
         r = 8.21 - (level - 9.6) * 1.39 if level < 11 else 6.29 - (level - 11) * .98
@@ -924,7 +881,8 @@ def render(name, destination):
     tray(t, style, metal, dark, accent, bare=not assembled)
     if assembled:
         inlay(t, style, metal, accent)
-        hose_and_handle(model, h, metal, accent, held=held)
+        from hose import hose_and_handle
+        hose_and_handle(h, classic=style == "classic", held=held)
         fill(style, h)
     height = t + (12.7 if assembled else 3.85)
     if name != model:
@@ -940,7 +898,7 @@ def render(name, destination):
             # The original catalogue illustration looks almost straight on.
             scene.camera.rotation_euler.x = math.radians(84)
             scene.camera.location.z = height / 2 - 1.02 + 160 * math.tan(math.radians(6))
-    studio_glints(scene, t)
+    studio_glints(scene)
     # Frame the tall cuff in complete examples. The game's body layer always
     # uses the original projection shared with prepareServing() in serve.js.
     extra = 0
