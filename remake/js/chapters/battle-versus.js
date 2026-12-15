@@ -14,7 +14,6 @@ const MARK = ART + "vs-clash.svg";
 const DIAL = ART + "vs-dial.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
-const SMOKE = "img/ui/neo/band-smoke.webp";
 const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
@@ -36,9 +35,9 @@ const HEADS = {
 };
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
-const COLORS = ["#ab3242", "#4759a4", "#974275", "#207e78"];
+const COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
 
-// 四人戦は中央のシーシャの上下に二人ずつ。顔と名札の間を縦の光で区切る。
+// 四人戦は中央の紋章の上下に二人ずつ。顔と名札の間を縦の光で区切る。
 const center = [50, 50];
 const SEAMS = [
   [[50, 40], [50, 0]], [center, [100, 50]], [center, [0, 50]], [[50, 60], [50, 100]],
@@ -126,7 +125,7 @@ function discharge(ctx, four) {
   }
 }
 
-// 白地の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
+// シーシャの紋を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
   const strips = cast.map(({ portrait, name, label }, i) => {
@@ -151,6 +150,7 @@ function overture(cast, title) {
     ]),
     el("div.vs-shutter", { "aria-hidden": "true" }, [
       el("img.vs-dial", { src: DIAL, alt: "" }),
+      el("img.vs-sigil", { src: MEDALLION, alt: "" }),
     ]),
   ]);
 }
@@ -168,8 +168,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const duration = still ? lead + 1800 : 8000;
   const cast = ids.map(fighter);
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, MEDALLION, SCROLLS, SMOKE, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
-  if (!still) urls.push(DIAL);
+  const urls = [DIAL, MARK, MEDALLION, SCROLLS, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
@@ -188,6 +187,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
     ]),
+    !still && el("div.vs-call", { text: "対戦開始" }),
     intro,
     !still && el("div.vs-cross", { "aria-hidden": "true" }),
   ]);
@@ -229,7 +229,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       if (intro) later(() => intro.remove(), lead);
       if (still) return;
 
-      // 時計盤では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
+      // 紋章では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
       audio.start();
       later(() => audio.entrance(1), gate);
     });

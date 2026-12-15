@@ -24,7 +24,12 @@ async function eventTitle(page, chapter) {
 async function closeups(page, count) {
   const intro = page.locator(".vs-overture");
   await intro.waitFor({ timeout: 20000 });
+  assert.equal(await intro.locator(".vs-shutter").evaluate(n => getComputedStyle(n).backgroundColor), "rgb(255, 255, 255)");
   assert.equal(await intro.locator(".vs-dial").count(), 1);
+  assert.equal(await intro.locator(".vs-sigil").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
+  assert.equal(await page.locator(".vs-call").textContent(), "対戦開始");
+  assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.every(n =>
+    n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
   if (count === 4) {
@@ -211,7 +216,7 @@ await suite("battle-versus", async check => {
         return ids;
       }, chapter);
       await eventTitle(page, chapter);
-      assert.equal(await page.locator(".vs-overture").count(), 0);
+      assert.equal(await page.locator(".vs-overture, .vs-call").count(), 0);
       assert.equal(await page.locator(vs).evaluate(n => n.getAnimations({ subtree: true }).length), 0);
       await assertFits(page, ".vs-crest, .vs-venue");
       await page.locator(".vs-event").waitFor({ state: "detached" });
