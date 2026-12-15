@@ -4,7 +4,7 @@
 // → 夜の本筋（肩に残る勝利）→ 奥の部屋で寝る → DAY3 の朝、を実UIで通す。途中で保存→リロードし、同じ時間帯から再開する。
 // HUD は TOKYO、地図は東京。帰り道の地元向けの一言は出ない。
 import assert from "node:assert/strict";
-import { baseURL, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -81,11 +81,7 @@ await suite("ch3-tokyo-daily", async check => {
     await work.waitFor();
     const before = await get(page);
     if (mode === "work") {
-      const label = await page.locator(".vt-map-place .vt-dest-type").boundingBox();
-      const job = await work.boundingBox();
-      assert(job.height >= 44 && job.x + job.width <= page.viewportSize().width);
-      assert(job.x >= label.x + label.width && job.y <= label.y && job.y + job.height >= label.y + label.height,
-        "仕事ボタンが1個の時は店の種別の右に並ぶ");
+      await checkMapActionLayout(page, "mukai", ["vt-work"]);
       await work.tap();
       await page.locator(dt("vt-work-cancel")).tap();
       await work.waitFor();

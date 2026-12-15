@@ -199,14 +199,13 @@ export function createMapScene(frame) {
     onclick: event => { event.stopPropagation(); void current()?.[key]?.run(); } });
   const workButton = jobButton("vt-work", "workShift");
   const shopButton = jobButton("vt-shop-action", "shopAction");
-  function renderJob(button, action, symbol, label, description) {
+  function renderJob(button, action, label, description) {
     const { blocked, fresh } = action;
     button.disabled = !!blocked;
     button.setAttribute("aria-label", [label, blocked || description].filter(Boolean).join("・"));
     const tag = blocked ? (action.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
-    button.replaceChildren(el("span.vt-battle-ink", { "aria-hidden": "true" }, [
-      el("span.vt-job-icon", { html: icon(symbol) }),
-      el("span.vt-battle-label", { text: label }),
+    button.replaceChildren(el("span.vt-shop-ticket", { "aria-hidden": "true" }, [
+      label,
       tag ? el("span.vt-job-tag", { text: tag }) : null,
     ]));
     return button;
@@ -524,17 +523,19 @@ export function createMapScene(frame) {
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
-    const jobs = [];
-    if (pin.workShift) jobs.push(renderJob(workButton, pin.workShift, "briefcase", "仕事する", `${pin.name}で店番`));
-    if (pin.shopAction) jobs.push(renderJob(shopButton, pin.shopAction, "truck", pin.shopAction.label, pin.shopAction.sub));
-    const heading = [
+    const buttons = [];
+    if (!battleButton.hidden) buttons.push(battleButton);
+    if (pin.workShift) buttons.push(renderJob(workButton, pin.workShift, "仕事する", `${pin.name}で店番`));
+    if (pin.shopAction) buttons.push(renderJob(shopButton, pin.shopAction, pin.shopAction.label, pin.shopAction.sub));
+    const [first, ...more] = buttons;
+    // 業種ラベルと先頭のボタンは一緒に置き、次のボタンだけを折り返せるようにする。
+    name.replaceChildren(
       el("b", { text: pin.name }),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
-      battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
+      first ? el("span.vt-map-action-pair", [type, first]) : type,
+      ...more,
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
-    ];
-    if (jobs.length) name.replaceChildren(el("span.vt-workplace", heading), el("span.vt-shop-jobs", jobs));
-    else name.replaceChildren(...heading);
+    );
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)

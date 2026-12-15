@@ -10,7 +10,7 @@
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
 import { aimFoil, finishCountdown } from "./foil_input.mjs";
-import { suite, baseURL, openVerticalMapList } from "./support.mjs";
+import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -1153,24 +1153,8 @@ await suite(suiteName, async (runCheck) => {
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
-    const checkPosition = async () => {
-      // 端末サイズの切り替え前後の座標を混ぜない。外枠が新しい寸法になってから同じフレームで測る。
-      await page.waitForFunction(({ width, height }) => {
-        const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
-        return visualViewport.width === width && visualViewport.height === height
-          && shell?.width === width && shell.height === height;
-      }, page.viewportSize());
-      const type = page.locator(".vt-map-place .vt-dest-type");
-      assert.equal(await type.innerText(), "シーシャ屋");
-      const [box, label] = await badge.evaluate(button => [
-        button.getBoundingClientRect().toJSON(),
-        button.closest(".vt-battle-pair").querySelector(".vt-dest-type").getBoundingClientRect().toJSON(),
-      ]);
-      const gap = box.x - label.x - label.width;
-      assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
-      assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
-    };
-    await checkPosition();
+    assert.equal(await page.locator(".vt-map-place .vt-dest-type").innerText(), "シーシャ屋");
+    await checkMapActionLayout(page, "kemuriya", ["vt-battle"]);
     assert(await badge.locator(".vt-battle-new").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
@@ -1195,8 +1179,6 @@ await suite(suiteName, async (runCheck) => {
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
-    await page.setViewportSize(TALL.viewport);
-    await checkPosition();
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {

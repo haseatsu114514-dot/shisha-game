@@ -5,7 +5,7 @@
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 // 4. 縦の地図の tonari から未返信の依頼をつむぎに任せ、再開後も予約を確かめる。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -179,9 +179,10 @@ await suite("ch5-catering", async check => {
     await selectTonari(page);
     const tap = name => page.locator(dt(name)).tap();
     const before = await get(page);
-    const [work, desk] = await Promise.all(["vt-work", "vt-shop-action"].map(name => page.locator(dt(name)).boundingBox()));
-    assert(work.height >= 44 && desk.height >= 44 && work.x >= 0 && desk.x + desk.width <= 320);
-    assert(work.x + work.width <= desk.x && work.y === desk.y, "勤務と出張を隣に並べる");
+    await checkMapActionLayout(page, "tonari", ["vt-work", "vt-shop-action"]);
+    await pickMapPin(page, "rest");
+    assert.equal(await page.locator('.vt-map-place button:visible').count(), 0, "前の店の仕事と出張は残らない");
+    await selectTonari(page);
     await tap("vt-work");
     await page.locator(dt("vt-work-start")).waitFor();
     assert.match(await page.locator(".vt-telop").innerText(), /昼〜夜・2コマ/);

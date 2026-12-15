@@ -162,6 +162,48 @@ export async function pickMapPin(page, id) {
   await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
 }
 
+// 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
+export async function checkMapActionLayout(page, spot, actionIds) {
+  const original = page.viewportSize();
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(({ width, height }) => {
+      const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
+      return visualViewport.width === width && visualViewport.height === height
+        && shell?.width === width && shell.height === height;
+    }, viewport);
+    const layout = await page.locator(".vt-map-place").evaluate(heading => {
+      const box = node => node.getBoundingClientRect().toJSON();
+      return {
+        type: box(heading.querySelector(".vt-dest-type")), heading: box(heading),
+        card: box(document.querySelector('[data-test="vt-dest"]')),
+        buttons: [...heading.querySelectorAll("button")].filter(node => node.getClientRects().length)
+          .map(node => ({ id: node.dataset.test, ...box(node) })),
+      };
+    });
+    const { type, heading, card, buttons } = layout;
+    assert.deepEqual(buttons.map(button => button.id), actionIds, spot);
+    const [first, second] = buttons;
+    const gap = first.left - type.right;
+    assert(gap > 0 && gap < 12 && Math.abs(first.y + first.height / 2 - type.y - type.height / 2) < 1,
+      `${spot}: the first action is next to the shop type at ${viewport.width}px`);
+    for (const button of buttons) {
+      assert(button.height >= (button.id === "vt-battle" ? 48 : 44) && button.left >= 0
+        && button.right <= viewport.width && button.bottom <= card.top + 1, `${spot}: clipped or undersized action`);
+    }
+    if (second) {
+      if (Math.abs(second.y - first.y) < 1) assert(second.left >= first.right, "adjacent actions do not overlap");
+      else {
+        assert(second.top >= first.bottom && Math.abs(second.right - heading.right) <= 1,
+          "only the second action wraps and aligns right");
+        assert(first.right + second.width > heading.right - 12, "actions stay together when they fit");
+      }
+    }
+    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+  }
+  await page.setViewportSize(original);
+}
+
 // 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。
 export async function openVerticalMapList(page) {
   await page.locator(".vt-pin").first().waitFor({ state: "attached" });
