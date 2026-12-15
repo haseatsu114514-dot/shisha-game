@@ -1,4 +1,5 @@
 import { stretchTempo } from './master-tempo.mjs';
+import { renderEdm } from './edm.mjs';
 import { createSet, resumeMix, playDeck, pauseMix, beatAt, gains, lowCutDb, mod, clamp, PHRASE, DRIFT_BEATS, updateSet, chooseTrack, nudgeDeck, cancelReserve, scratchRemaining } from './model.mjs';
 import { TRACKS, SETS, buildBufferTrackData, previewBeat } from './tracks.mjs';
 import { FEEL } from './feel.mjs';
@@ -15,11 +16,12 @@ async function decodeTrack(context, key, url, signal, priority) {
 
 async function loadDeck(context, key, signal) {
   const cfg = TRACKS[key];
-  const buffer = await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
+  const buffer = cfg.synth ? await renderEdm(context, cfg, signal) : await decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
 export function loadClip(context, key, signal, priority) {
+  if (TRACKS[key]?.synth) return renderEdm(context, TRACKS[key], signal, true);
   return decodeTrack(context, key, new URL(`./clips/${key}.flac`, import.meta.url), signal, priority);
 }
 
@@ -132,7 +134,6 @@ export class DJAudio {
     this.set = options.opening ? { ...set, tracks: [...options.opening] } : set;
     // This is a set-wide setting. Deck A establishes the grid even for a B-first start.
     this.masterTempo = options.masterTempo ?? true;
-    this.OfflineContext = options.OfflineContext ?? globalThis.OfflineAudioContext;
     this.loadTrack = options.loadTrack || loadDeck;
     this.loadPreview = options.loadPreview || (options.loadTrack ? null : loadClip);
     this.Context = Context; this.mix = createSet(this.set, options.rng || Math.random, { allowance: options.allowance || 0, ...(options.entry || {}) }); this.context = null; this.voices = [null, null];
@@ -231,17 +232,8 @@ export class DJAudio {
     this.cut.touch = null;
     this.cut.nextSlot = -Infinity;
   }
-  /** Start decoding as soon as the booth opens. No output device, transport
-   * or user gesture needed. A failed warmup is retried by the deck's ▶. */
-  async prepare() {
-    if (!this.OfflineContext || this.disposed || this.mix.phase !== 'idle') return;
-    try {
-      this.decoder ??= new this.OfflineContext(2, 1, 44100);
-    } catch { return; } // The first ▶ can also decode on the live context.
-    await Promise.allSettled([this.ensure(0), this.ensure(1)]);
-  }
   async decodeDeck(key) {
-    const context = this.context ?? this.decoder;
+    const context = this.context;
     let t;
     try { t = await this.loadTrack(context, key, this.loading.signal); }
     catch (cause) {
@@ -276,26 +268,15 @@ export class DJAudio {
   }
   async ensure(id) {
     const key = this.mix.decks[id].track; if (!key) { this.tracks[id] = null; return null; }
-    const pending = this.track(key), t = await pending;
-    if (!this.disposed && this.cache.get(key) === pending && this.mix.decks[id].track === key) this.tracks[id] = t;
+    const context = this.context, t = await this.track(key);
+    if (!this.disposed && this.context === context && this.mix.decks[id].track === key) this.tracks[id] = t;
     return t;
   }
   loaded(id) { const key = this.mix.decks[id].track; return !!key && this.tracks[id]?.key === key && !!this.tracks[id].buffer; }
-  async loadForPlay(id, revision) {
-    // Share any unfinished background load. If it fails, allow this press
-    // its own attempt, just as if the background load had already failed.
-    const pending = this.cache.has(this.mix.decks[id].track);
-    try { await this.ensure(id); }
-    catch (error) {
-      if (!pending || this.revision !== revision || !(error instanceof TrackLoadError)) throw error;
-      await this.ensure(id);
-    }
-  }
   async start(deckId = null) {
     if (this.busy || this.disposed) return false;
     this.busy = true;
     const revision = ++this.revision;
-    const pressedAt = this.mix.running ? this.now : null;
     let onAir = false; // set while the next track loads during a running set: its failure must not take the playing track down
     try {
       if (!this.context) {
@@ -312,36 +293,26 @@ export class DJAudio {
         this.analyser = this.context.createAnalyser(); this.analyser.fftSize = 256;
         this.output.connect(this.analyser); this.analyser.connect(this.context.destination);
         this.meterData = new Float32Array(this.analyser.fftSize);
+        this.initialResume = this.context.resume();
+        this.initialResume.catch(() => {});
       }
-      // Unlock synchronously on the gesture. Only the selected deck can
-      // delay playback; the other one keeps loading in the background.
-      const resume = this.context.state === 'running' ? null : this.context.resume();
-      const load = deckId !== null && !this.loaded(deckId) ? this.loadForPlay(deckId, revision) : null;
-      if (deckId !== null && this.mix.phase === 'idle' && !this.loaded(1 - deckId)) {
-        this.ensure(1 - deckId).catch(() => {});
+      // The first attempt may have loaded just one deck. Retry the missing track before starting the set.
+      if (this.mix.phase === 'idle') {
+        const decks = Promise.all([this.ensure(0), this.ensure(1)]);
+        if (!this.muted && this.volume) this.swell ??= crowdSwell(this.context);
+        await decks;
       }
-      if (resume || load) {
-        onAir = this.mix.running;
-        await Promise.all([resume, load]);
-        onAir = false;
-      }
+      if (deckId !== null) { onAir = this.mix.running; await this.ensure(deckId); onAir = false; }
+      await (this.initialResume || this.context.resume()); this.initialResume = null;
       if (this.disposed || revision !== this.revision) {
         try { await this.context.suspend(); } catch { /* A concurrent dispose may close it. */ }
         return false;
       }
       if (this.context.state !== 'running') throw new Error('音声の開始が許可されませんでした。▶を押してください');
       if (deckId === null) resumeMix(this.mix, this.now);
-      // Judge a live handover at the press, even when decoding finishes
-      // late. spawn() seeks to the current beat on that same timeline.
-      else if (!playDeck(this.mix, deckId, pressedAt ?? this.now)) return false;
+      else if (!playDeck(this.mix, deckId, this.now)) return false;
       const cue = this.mix.cue;
-      const handover = deckId === cue?.to && cue.pressed;
-      if (handover) this.bassTrim = 0;
-      if (!this.effects && this.context.createDelay && this.context.createOscillator) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master]);
-      // Put the sound on the audio clock before scanning the bass or
-      // preparing a later slip. Both can take several frames on a phone.
-      for (let id = 0; id < 2; id++) if (this.mix.decks[id].playing && !this.voices[id]) this.spawn(id);
-      if (handover) {
+      if (deckId === cue?.to && cue.pressed) {
         const from = this.tracks[cue.from], to = this.tracks[cue.to];
         if (this.masterTempo) {
           for (const drift of this.mix.fader.drifts) this.prepareSlip(to, drift);
@@ -349,11 +320,14 @@ export class DJAudio {
         this.bassTrim = from.buffer.copyFromChannel && to.buffer.copyFromChannel
           ? clamp(.4 * (barBass(to, PHRASE / 2) - barBass(from, cue.start + PHRASE / 2 - 4)), -3, 3) : 0;
       }
+      if (!this.effects && this.context.createDelay && this.context.createOscillator) this.effects = new BeatFx(this.context, this.output, this.mix.decks[this.mix.master]);
+      for (let id = 0; id < 2; id++) if (this.mix.decks[id].playing && !this.voices[id]) this.spawn(id);
       this.setMix(this.mix.mix); this.setVolume(this.volume);
       return true;
     } catch (error) {
       if (this.disposed && error.name === 'AbortError') return false;
       if (this.disposed || onAir) throw error; // a failure loading the next track leaves the playing one on air (#2456 review 3)
+      this.initialResume = null;
       if (this.context) pauseMix(this.mix, this.now);
       this.clearVoices();
       try { await this.context?.suspend(); } catch { /* Preserve original start failure. */ }
@@ -374,10 +348,6 @@ export class DJAudio {
     if (this.slices.has(drift)) return;
     this.slices.set(drift, null);
     try {
-      if (!drift.started) {
-        await new Promise(resolve => setTimeout(resolve, 0));
-        if (this.disposed || !this.mix.fader?.drifts.includes(drift) || drift.ended) return;
-      }
       const piece = c.createBuffer(input.numberOfChannels, Math.ceil((DRIFT_BEATS + 4) * spb), input.sampleRate);
       for (let i = 0; i < input.numberOfChannels; i++) {
         input.copyFromChannel(piece.getChannelData(i), i, offset);
@@ -650,7 +620,6 @@ export class DJAudio {
     if (this.disposed) return;
     this.disposed = true; ++this.revision; this.stopPreview();
     this.loading.abort();
-    this.decoder = null;
     pauseMix(this.mix, this.now); this.clearVoices();
     this.cut = null; this.swell = null;
     this.cache.clear(); this.clips.clear(); this.tracks = [null, null];

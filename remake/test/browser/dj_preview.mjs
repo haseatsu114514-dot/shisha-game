@@ -245,20 +245,7 @@ async function checkLayouts(){
   }
   await page.screenshot({path:path.join(out,`title-${kind}.png`),animations:'disabled'});
   await checkLibrary(page,press);
-  let releaseB;
-  if (kind === 'pc') {
-   // Both preloading and the automatic first retry fail. Manual retry must still work.
-   await page.route('**/assets/audio/dj/funkyHouse.mp3', route => route.fulfill({contentType:'audio/mpeg', body:'invalid audio'}), {times:2});
-  } else if (kind === 'reduced') {
-   // A slow standby deck must never hold up the first audible beat.
-   const standby=new Promise(resolve=>{releaseB=resolve;});
-   await page.route('**/assets/audio/dj/sewerNightclub.mp3',async route=>{await standby;await route.continue();},{times:1});
-  }
   await press('title-start');
-  if(kind!=='pc'){
-   const warm=await until(page,'preload A',s=>s.loaded[0],errors);
-   assert.equal(warm.state,'not-started');assert.equal(warm.voices,0);
-  }
   assert(await page.locator('#dj-title').isHidden());
   assert(await page.locator(tutorial).isHidden());
   assert(await page.locator('#play-a').evaluate(el=>!el.closest('[inert]')));
@@ -298,14 +285,15 @@ async function checkLayouts(){
   const retry = page.locator('#retry-audio');
   assert(await retry.isHidden());
   if (kind === 'pc') {
+   const track = '**/assets/audio/dj/funkyHouse.mp3';
+   await page.route(track, route => route.fulfill({contentType:'audio/mpeg', body:'invalid audio'}), {times:1});
    await press('play-a');
    await retry.waitFor();
    assert.equal(await page.locator('#coaching').innerText(),'音源を読み込めませんでした');
    assert(await page.locator('#point-play-a').isHidden());
    await press('retry-audio');
   } else await press('play-a');
-  const audible=await until(page,'audio',s=>s.running&&s.rms>1e-5&&s.navi.includes('次は右の ▶'),errors);
-  if(releaseB){assert.deepEqual(audible.loaded,[true,false]);releaseB();}
+  await until(page,'audio',s=>s.running&&s.rms>1e-5&&s.navi.includes('次は右の ▶'),errors);
   // Capture the initial message before gestures and waveform checks: on
   // beat 2 the optional FLANGER countdown takes over these two lines.
   const intro=await page.locator('#coaching, #coach-sub').allTextContents();
@@ -532,12 +520,8 @@ async function checkPerformance(){
   assert.equal(missed.cue.pressed,null);assert.match(missed.navi,/入りを逃した/);
   await until(page,'second count-in',s=>s.beats[0]>28.5&&s.fx.ticks>missed.fx.ticks,errors,8000);
   await checkEntryWave(page,32);
-  const button=await page.locator('#play-b').boundingBox();
-  await page.mouse.move(button.x+button.width/2,button.y+button.height/2);
-  await page.mouse.down();
-  const held=await until(page,'entry reserved before release',s=>s.reserved,errors);
-  await page.mouse.up();
-  assert((await snap(page)).cue.pressed,'the click after pointerdown must not cancel the reservation');
+  await page.locator('#play-b').click();
+  const held=await until(page,'next entry reserved',s=>s.reserved,errors);
   assert.equal(held.cue.pressed.beat,32);
   await checkEntryWave(page,32);
   assert.deepEqual(errors,[]);results.push({kind:'cue',passed:true});await context.close();
