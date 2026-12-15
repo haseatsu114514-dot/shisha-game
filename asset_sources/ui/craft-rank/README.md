@@ -25,9 +25,3 @@
 読みの素材はDにFlite、C〜SSSに[Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)を使った。リング変調とボコーダーで加工し、効果音はシンセで制作した。各ランクは表示プレビューのボタンで試聴できる。
 
 `remake/astra.html` では C〜SSS の初回昇格に `assets/audio/se/astra_rank/` を使う。上記の採用済み MP3 からコール部分を切り出し、音量と声の輪郭を調整し、短い反射音、低音、音階を上がるガラス風の合成音を重ねた。語尾に合わせた打音の位置は `remake/js/astra/promotion.js` の `ACCENT` にミリ秒で記載。開始時の D と本編の音源は従来どおり。
-
-## 縦画面の染め上げ（第13案）
-
-縦画面の制作ランクには、上記の7枚を元にした第13案を使う。Dは錫銀、Cは青灰。Bは片側に青い煙が走り、Aはアメシスト色の煙が左右に開く。Sで金、SSで紫煙に金の筋が入り、SSSで虹色の反射が加わる。
-
-配信素材は `remake/img/ui/craft-rank/dye/`。染まる前後の絵は同じ寸法で、進捗は大文字の下端から上端までの高さに対応する。ランク名と煙は染まり量によらず表示する。配色・輪郭と動きの制作元は[第13案の操作見本](https://github.com/haseatsu114514-dot/shisha-game/blob/12179c6cce670a76a64e0a6a5da66ca2f7605759/docs/issue-media/rank-5399/v13/rank.html)。
