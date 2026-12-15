@@ -17,12 +17,13 @@
         {
           "speaker": "",
           "face": "",
-          "text": "開店前にこれを磨くのが、俺の仕事になった。"
+          "text": "毎朝これを磨くのが、俺の仕事になった。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（これを見て、『優勝の一台』を頼む人も来るようになった）"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_stk_title_customer_met",
+          "next_true": "customer_at_back"
         },
         {
           "speaker": "sumi",
@@ -74,7 +75,26 @@
           "face": "",
           "text": "案内を折って、鞄にしまう。大会の採点表も、その下に入っていた。"
         }
-      ]
+      ],
+      "branches": {
+        "customer_at_back": [
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "昨日、奥の席に座ってた人。どうだった"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "優勝の台、頼んでくれました"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "トロフィーについた指の跡を、もうひとつ拭いた。スミさんが大会の案内をこっちへ滑らせた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "remake_ch2_day1_night",

@@ -58,6 +58,19 @@ async function harness() {
 const craft = () => ({ mode: "tutorial", onboarding: true, mix: { lemon: 9, mint: 3 },
   pullDone: true, pull: { temp: .5, inZone: true }, heat: { picks: ["just", "good", "just"] }, leaf: { hp: 8 } });
 
+{
+  const h = await harness(), cs = craft();
+  cs.mix = { lemon: 6, orange: 6 };
+  h.api.rememberFirstBrew(h.progress(), cs);
+  assert.equal(await h.api.serveFirstBrew(h.reload()), true);
+  const firstLines = h.calls.scenes[0].lines.filter(line => line.speaker === "oneesan").map(line => line.text);
+  assert(firstLines.some(line => line.includes("オレンジ") && line.includes("レモン")), "等量の柑橘を両方味わう");
+  assert(firstLines.some(line => line.includes("ミントは、また今度")), "ミント抜きの注文への感想も残す");
+  assert.equal(h.api.firstBrewResponse({ lemon: 7, orange: 5 }), "lemon");
+  assert.equal(h.api.firstBrewResponse({ lemon: 5, orange: 7 }), "orange");
+  assert.equal(h.api.firstBrewResponse({ lemon: 5, orange: 5, mint: 2 }), "lemon_mint");
+  assert.equal(h.api.firstBrewResponse({}), "mint");
+}
 for (const finish of ["balanced", "cool", "hot", "dry", "failed"]) {
   const h = await harness(), cs = craft();
   h.api.rememberFirstBrew(h.progress(), cs);
