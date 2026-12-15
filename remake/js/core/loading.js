@@ -239,7 +239,7 @@ export async function withLoading(prepare, {
   const overlay = el("section.loading-gate", { role: "dialog", "aria-modal": "true", "aria-label": "読み込み", tabindex: "-1" });
   const status = el("p.loading-status", { role: "status", "aria-label": label });
   if (!flavor) status.append(loadingEmblem());
-  const statusText = el("span", { text: flavor ? "炭を起こしています" : "LOADING…" });
+  const statusText = el("span", { text: flavor ? "ロード中" : "LOADING…" });
   status.append(statusText);
   const logo = el("div.loading-logo", { "aria-hidden": "true" });
   const bar = el("div.loading-bar", { "aria-hidden": "true" }, [el("div.loading-bar-fill")]);

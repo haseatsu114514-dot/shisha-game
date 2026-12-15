@@ -104,6 +104,7 @@ for (const [label, options] of [["pc", {}], ["phone-touch", { viewport: { width:
         return [Math.round(box.top), Math.round(box.height)];
       }));
     const id = await checkFlavor(boot);
+    assert.equal(await boot.locator(".loading-status").innerText(), "ロード中");
     const initial = await stack(boot);
     const fits = await boot.locator(".loading-card").evaluate(card => {
       const box = card.getBoundingClientRect();
@@ -156,6 +157,7 @@ await check("minigame-heat-and-ten-second-hold", async page => {
   await page.clock.runFor(1600);
   const gate = page.locator(".loading-gate");
   const id = await checkFlavor(gate);
+  assert.equal(await gate.locator(".loading-status").innerText(), "ロード中");
   const gauge = () => gate.evaluate(node => {
     const fill = node.querySelector(".loading-bar-fill");
     const coal = node.querySelector(".loading-gauge .loading-coal");
