@@ -40,7 +40,7 @@ import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone, pending
 import { mashiroTimeOpen, spendMashiroTime } from "./mashiro-time.js";
 import { petitAfterDate } from "../daily/petit-shuraba.js";
 import { questionVisitDue, playQuestionVisit, finaleAtVisit, playFinale } from "../daily/bonds.js";
-import { runMukaiShift, loadMukaiShift, mukaiShiftPayText, MUKAI_SHIFT_STAMINA } from "./tokyo-mukai.js";
+import { runMukaiShift, loadMukaiShift, mukaiShiftPayText, MUKAI_SHIFT_STAMINA, mukaiWorkShift, MUKAI_SEAT, takeMukaiSeat } from "./tokyo-mukai.js";
 import { addRoamerSpots, addRoamerShops } from "../daily/roamers.js";
 import { openTetsukoTime, settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday } from "../minigames/tetsuko-time.js";
 import { tetsukoDropIn } from "../minigames/tetsuko-model.js";
@@ -99,7 +99,7 @@ const spot = fields => Object.freeze({ region: TOKYO, kind: "ch3_tokyo", ...fiel
 const visitBg = { mukai: "bg_mukai_shop", enmaku: "bg_yohaku_shop", steve: "bg_steve_shop", volk: "bg_volk_shop", park: "bg_tokyo_park" };
 export const CH3_TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch3_tokyo_mukai", place: "mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店",
-    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "店番ゲームで日当を稼げる。ましろちゃんとの時間や作業台も。帰りに裏口のてつこにも会える。" }),
+    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり、ましろちゃんと過ごしたりできる。帰りに裏口のてつこにも会える。" }),
   // 東京のライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。mukai は働いている店なので休まない
   spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "綾取の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
     face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "綾取の店。お茶と、ノートの続き。", met: "ayatori" }),
@@ -159,7 +159,8 @@ export function chapterThreeTokyoSpots() {
     if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
-  }).map(entry => entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry);
+  }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, workShift: mukaiWorkShift() }
+    : entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry);
 }
 
 // ---- 読む -------------------------------------------------------------------------------
@@ -469,8 +470,9 @@ const MUKAI_SHIFT_EXP = Object.freeze({ key: "tokyo:mukai_help", place: "tokyo:m
 const GYM_EXP = Object.freeze({ key: "tokyo:gym", place: "tokyo:gym" });
 const OPTIONAL_HOST = Object.freeze({ mukai: "mashiro", enmaku: "ayatori", steve: "steve", volk: "volk" });
 
-async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds } = {}) {
+async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
   if (entry.region !== TOKYO) return null;
+  if (work === true && (entry.place !== "mukai" || !outingById("mukai_help"))) return unused;
   const owner = state;
   await refreshOptional();
   if (state !== owner) return unused;
@@ -497,7 +499,7 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   }
   if (entry.place === "park") return goOuting(outingById("park_walk"), staminaGuard, owner);
   if (entry.place === "gym") return goGym(entry, staminaGuard, owner);
-  if (entry.place === "mukai") return withLesson(await visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds), entry.teacher, owner);
+  if (entry.place === "mukai") return withLesson(await visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work), entry.teacher, owner);
   return withLesson(await visitRivalShop(entry, io, staminaGuard, owner), entry.teacher, owner);
 }
 
@@ -612,23 +614,21 @@ async function readRivalFinale(who, place, staminaGuard, owner) {
   return { used: true, exerted: true, exp: personExp(who) };
 }
 
-/**
- * mukai: 店を手伝う（日当）・ましろちゃんとの時間（寄り道・♥3の質問・締めくくり・恋人の節目）・店番・作業台。
- * 行動を使った帰りに、裏口のてつこの様子を見ていける（行動は使わない・体力が少し戻る。VOL11）。
- */
-async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds = null) {
+/** 通常入店は客席・ましろちゃんとの時間・作業台など。地図で仕事を選べない旧入口だけ、店内でもシフトを選ぶ。 */
+async function chooseMukai(owner, customer) {
   // 恋人のましろとは、節目が無い日も一日に一度いっしょに過ごせる（BLC03・chapters/mashiro-time.js）。
   // 締めくくりを友人として迎えた後は、♥5後の場面を「ましろちゃんと話す」で読む（#3693。5本の後は短い汎用）。
   const loverReady = await prepareLoverMilestones(["mashiro"]);
-  if (state !== owner) return unused;
+  if (state !== owner) return null;
   if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
   const bond = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() }) ? "lover" : questionVisitDue("mashiro") ? "question"
     : finaleAtVisit("mashiro") ? "finale" : bondAfterNext(state, "mashiro") ? "after" : null;
   const scenes = optionalAt("mukai");
-  const outings = outingsAt("mukai");
+  const outings = outingsAt("mukai").filter(outing => !customer || outing.id !== "mukai_help");
   const trials = availableChapterThreeTrials(state);
   const options = [
     ...(bond ? [{ label: bond === "lover" ? "ましろちゃんと過ごす（恋人）" : ["question", "after"].includes(bond) ? "ましろちゃんと話す" : "ましろちゃんに呼ばれる", value: `bond:${bond}` }] : []),
+    ...(customer ? [MUKAI_SEAT] : []),
     ...outings.map(outing => ({
       label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
         : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
@@ -638,13 +638,18 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds = nul
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];
-  const choices = options.map((option, index) => ({ ...option, test: `tokyo-mukai-${index}` }));
+  const choices = options.map((option, index) => ({ test: `tokyo-mukai-${index}`, ...option }));
   const cat = tetsukoDropIn(owner);
-  if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
-  const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
+  if (cat) choices.splice(choices.findIndex(item => item.value === (customer ? "seat" : "outing:mukai_help")) + 1, 0, cat);
+  return modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
     options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
+}
+
+/** 行動を使った帰りに裏口のてつこに会える（行動は使わない・体力が少し戻る。VOL11）。 */
+async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work) {
+  const pick = work === true ? "outing:mukai_help" : await chooseMukai(owner, work === false);
   if (!pick || state !== owner) return unused;
-  if (pick === "tetsuko" && cat) {
+  if (pick === "tetsuko" && tetsukoDropIn(owner)) {
     await keepDailyHud(() => visitTetsuko(owner));
     if (state === owner && tetsukoPlayedToday(owner)) save();
     return unused;
@@ -656,12 +661,14 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds = nul
     await keepDailyHud(() => trial.runChapterThreeTrial(id, { isCurrent: () => state === owner }));
     return unused;
   }
-  if (kind === "bond") result = await readMashiroBond(id, staminaGuard, owner);
+  if (pick === "seat") result = await takeMukaiSeat(owner);
+  else if (kind === "bond") result = await readMashiroBond(id, staminaGuard, owner);
   else if (kind === "scene") result = await readOptionalHere(io, optional.find(scene => scene.id === id), staminaGuard, owner);
   else if (kind === "chain") result = await readChainHere("mukai", staminaGuard, owner);
-  else if (id === "mukai_help") result = await (await staminaGuard(MUKAI_SHIFT_STAMINA) ? mukaiShift(owner, { holdSaveUntilActionEnds }) : false)
-    ? { used: true, exerted: true, exp: MUKAI_SHIFT_EXP } : unused;
-  else result = await goOuting(outingById(id), staminaGuard, owner);
+  else if (id === "mukai_help") {
+    if (work === false || !await staminaGuard(MUKAI_SHIFT_STAMINA)) return unused;
+    if (await mukaiShift(owner, { holdSaveUntilActionEnds })) result = { used: true, exerted: true, exp: MUKAI_SHIFT_EXP };
+  } else result = await goOuting(outingById(id), staminaGuard, owner);
   if (result.used && state === owner) await offerTetsuko(owner);
   return result;
 }

@@ -144,6 +144,7 @@ function readPins(source, square, region) {
       const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
       const role = person.dataset.personRole;
       return {
+        id: person.dataset.personId || null,
         src: person.localName === "img" ? person.currentSrc || person.src : "",
         name: shop && role === "owner" && name === "見知らぬ客" ? "？？？" : name,
         role,
@@ -153,7 +154,7 @@ function readPins(source, square, region) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "",
+      id: pin.dataset.spot || "", challenge: pin.challenge,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
@@ -184,6 +185,23 @@ function rulesReadable() {
   return !!(flags._ch1_rules_read || flags._c_station_registered || flags._ch2_rules_read || flags._ch3_rules_read || state?.reel?.installed);
 }
 
+// 店名の行の仕事・対戦は同じ二分割の札。状態が変わるたびに本文とバッジだけを更新する。
+function mapActionButton(testId, symbol, text, activate) {
+  const label = el("span.vt-map-cta-label", { text });
+  const tag = el("span.vt-map-cta-tag", { hidden: true });
+  const button = el(`button.vt-map-cta.${testId}`, {
+    type: "button", dataset: { test: testId },
+    onclick: event => { event.stopPropagation(); void activate(); },
+  }, [
+    el("span.vt-map-cta-face", { "aria-hidden": "true" }, [
+      el("span.vt-map-cta-mark", { text: symbol }),
+      el("span.vt-map-cta-action", [label, el("span.vt-map-cta-arrow")]),
+      tag,
+    ]),
+  ]);
+  return { button, label, tag };
+}
+
 export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
@@ -194,8 +212,20 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
-  const shopButton = el("button.vt-shop-action", { type: "button", dataset: { test: "vt-shop-action" },
-    onclick: event => { event.stopPropagation(); void current()?.shopAction?.run(); } });
+  // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
+  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事する", chooseWork);
+  function renderWork(pin) {
+    const { workShift, shopAction } = pin;
+    const blocked = !shopAction && workShift.blocked;
+    const fresh = workShift.fresh || shopAction?.fresh;
+    const description = shopAction ? `店番・${shopAction.label}` : `${pin.name}で店番`;
+    workButton.disabled = !!blocked;
+    workButton.setAttribute("aria-label", `仕事・${blocked || description}`);
+    const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
+    workTag.textContent = tag;
+    workTag.hidden = !tag;
+    return workButton;
+  }
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
   const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
     dataset: { test: "vt-shop-invite" }, onclick: event => {
@@ -208,20 +238,12 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
-  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・#5239。daily/battle-trial.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
-  const battleSub = el("span.vt-battle-label");
-  const battleNew = el("span.vt-battle-new", { text: "NEW", hidden: true });
-  const battleButton = el("button.vt-battle-btn", { type: "button", hidden: true, dataset: { test: "vt-battle" }, onclick: (event) => {
-    event.stopPropagation();
-    void challenge();
-  } }, [
-    el("span.vt-battle-ink", { "aria-hidden": "true" }, [
-      el("span.vt-battle-vs", { text: "VS" }),
-      battleSub, battleNew,
-    ]),
-  ]);
+  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "挑む", challenge);
+  battleButton.hidden = true;
+  battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card });
@@ -241,6 +263,26 @@ export function createMapScene(frame) {
 
   // 左から右の順（右を押すと画面も右へ動く）
   const current = () => list.find((pin) => pin.id === sel) || null;
+
+  async function chooseWork() {
+    const pin = current();
+    const map = liveMap();
+    if (!pin?.workShift || !map || listOpen || revealSpot || document.querySelector("#modal.show")) return;
+    const { workShift, shopAction } = pin;
+    if (!shopAction) {
+      if (!workShift.blocked) await workShift.run();
+      return;
+    }
+    const choice = await modal({ title: `${pin.name}の仕事`, options: [
+      { label: "店番", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
+        primary: !workShift.blocked, test: "work-shift" },
+      { label: shopAction.label, sub: shopAction.sub, value: "dispatch", primary: !!workShift.blocked, test: "work-dispatch" },
+      { label: "戻る", value: null, test: "work-back" },
+    ] });
+    if (liveMap() !== map || map.dataset.selectedSpot !== pin.id) return;
+    if (choice === "shift" && !workShift.blocked) await workShift.run();
+    if (choice === "dispatch") await shopAction.run();
+  }
 
   /** 本編のピンを「選んだ」状態にする（本編の行き先の札・押した音も本編のまま）。 */
   function selectLive(id) {
@@ -509,17 +551,13 @@ export function createMapScene(frame) {
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
-    if (pin.shopAction) {
-      const { label, sub, fresh: shopFresh } = pin.shopAction;
-      shopButton.classList.toggle("fresh", !!shopFresh);
-      shopButton.setAttribute("aria-label", `${label}・${sub}`);
-      shopButton.replaceChildren(el("span", { html: icon("calendar") }), label);
-    }
+    const buttons = [];
+    if (!battleButton.hidden) buttons.push(battleButton);
+    if (pin.workShift) buttons.push(renderWork(pin));
+    const title = el("b", { text: pin.name });
     name.replaceChildren(
-      el("b", { text: pin.name }),
+      ...(buttons.length ? [el("span.vt-map-action-row", [title, type, ...buttons])] : [title, type]),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
-      battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
-      ...(pin.shopAction ? [shopButton] : []),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     card.classList.toggle("vt-dest-fresh", fresh);
@@ -543,9 +581,9 @@ export function createMapScene(frame) {
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 
-  /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  /** 店名・業種の行の右端に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
   function renderBattle(pin) {
-    const entry = pin && battleEntry(state, pin);
+    const entry = pin?.challenge && battleEntry(state, pin);
     battleButton.hidden = !entry;
     if (!entry) return;
     battleButton.disabled = !entry.enabled;
@@ -555,33 +593,29 @@ export function createMapScene(frame) {
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
   }
 
-  // 確定した店主とだけ対戦演出を出す。試作中は勝敗を付けず、日・体力・お金を変えない。
+  // 確定した相手とだけ対戦する。本体は daily/rival-battle.js（VS演出→実制作→勝敗）。
+  // 日・体力・お金は変えない。勝敗と記録は本体側が扱う。
   let startingDuel = false;
   async function challenge() {
     const pin = current();
     const entry = battleEntry(state, pin);
     const map = liveMap();
-    if (!map || !entry?.enabled || revealSpot || listOpen || startingDuel) return;
+    if (!map || !pin?.challenge || !entry?.enabled || revealSpot || listOpen || startingDuel) return;
     SE.select?.();
     markBattleSeen(entry.charId);
     battleNew.hidden = true;
-    const who = entry.name || "店の主";
-    const go = await modal({
-      title: `${who}にバトルを挑む`,
-      body: "店での練習試合。常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。大会の出場条件や順位には影響しない。",
-      options: [
-        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
-        { label: "やめる", value: false, test: "vt-battle-cancel" },
-      ],
-    });
-    if (!go) return;
     startingDuel = true;
     try {
-      // 読み込み中に移動・ロードした場合、元の店とのVSを次の画面に持ち越さない。
-      const here = () => liveMap() === map && sel === pin.id;
-      const { playDuel } = await import("../../chapters/battle-versus.js");
-      await playDuel(entry.charId, here);
-      if (here()) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
+      const { duelCard } = await import("./duel-card.js");
+      if (liveMap() !== map || current()?.id !== pin.id || listOpen || document.querySelector("#modal.show")) return;
+      const go = await modal({
+        ...duelCard(entry, state.chapter),
+        options: [
+          { label: "勝負する", value: true, primary: true, test: "battle-go" },
+          { label: "戻る", value: false, test: "battle-cancel" },
+        ],
+      });
+      if (go && liveMap() === map && current()?.id === pin.id) pin.challenge(entry.charId);
     } finally {
       startingDuel = false;
     }
@@ -613,7 +647,7 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
-    if (shopButton.inert !== listOpen) shopButton.inert = listOpen;
+    if (workButton.inert !== listOpen) workButton.inert = listOpen;
     if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;
@@ -719,6 +753,7 @@ export function createMapScene(frame) {
         dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
         marks: down ? {} : { down: ["list", "一覧"] },
         a: overview ? { text: "拡大", label: "地図を拡大" }
+          : pin?.workShift && canGo(single) ? { text: "入る", label: `${pin.name}に客として入る` }
           : pin && canGo(single) ? { text: rest ? "休む" : returning ? "戻る" : "行く", label: rest ? "家で休む" : returning ? pin.name : `${pin.name}へ行く` }
           : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });
