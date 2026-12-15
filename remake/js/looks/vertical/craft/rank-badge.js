@@ -1,6 +1,7 @@
 // 第13案（#5399）の制作ランク。割合は字の上端〜下端の高さに対して取り、煙と英字は染め分けない。
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
+import { createRankMotion } from "./rank-motion.js";
 import { drawRankPlumes } from "./rank-plumes.js";
 
 // 元絵はいずれも幅512。値は上から順に、絵の高さ・大文字の上端・下端（元絵のpx）。
@@ -12,7 +13,7 @@ const artDir = imgFileUrl("ui/craft-rank/dye/");
 export const rankMotionAllowed = () => !document.hidden && !document.body.classList.contains("reduce-shake")
   && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function createRankBadge() {
+export function createRankBadge(wall) {
   const image = name => el("img." + name, { alt: "", draggable: "false" });
   const base = image("vtc-rank-art"), wet = image("vtc-rank-fill-art"), entry = image("vtc-rank-entry");
   const boundary = el("span.vtc-rank-boundary");
@@ -22,57 +23,7 @@ export function createRankBadge() {
   const plumes = el("canvas.vtc-rank-plumes", { hidden: true, width: 336, height: 251 });
   const box = el("span.vtc-rank-box", { "aria-hidden": "true" }, [plumes, picture, mark, fillMark]);
   let grade = "", animationFrame = 0, promotion = false;
-  let previous, impact, wash, charge;
-
-  // 採点・読み上げはそのまま更新し、直前の絵だけを残して染め切る。
-  // 連続昇格でも再生待ちを積まない。画像が届いていない場合は文字のまま次へ進む。
-  function finishLetter() {
-    if (picture.hidden || !grade || !box.parentElement) return;
-    const copy = el("span.vtc-rank-previous", { "aria-hidden": "true" });
-    const parts = [];
-    for (const layer of [base, wet]) {
-      const part = layer.cloneNode();
-      part.removeAttribute("class");
-      copy.append(part);
-      parts.push([part, getComputedStyle(layer).clipPath]);
-    }
-    previous = copy;
-    box.after(copy);
-    for (const [part, clipPath] of parts) {
-      part.animate([{ clipPath },
-        { clipPath: part === copy.lastChild ? "inset(0%)" : "inset(0 0 100%)" }],
-        { duration: 160, easing: "ease-out", fill: "forwards" });
-    }
-    const finish = copy.animate([
-      { opacity: 1, transform: "none" },
-      { opacity: 1, transform: "scale(1.06)", filter: "brightness(1.65)", offset: .63 },
-      { opacity: 0, transform: "scale(.72)" },
-    ], { duration: 245, easing: "ease-in" });
-    finish.onfinish = () => copy.remove();
-  }
-
-  function promote(wall, first) {
-    const delay = first ? 0 : 190;
-    const big = grade.startsWith("S");
-    const peak = box.closest(".vtc[data-step=dodge], .vtc:has(.vtc-holes-ctrl[data-phase=punch])") ? 1.24 : big ? 1.5 : 1.33;
-    // 一度に入った加点も、文字が下から染まる途中を見せる。終点はその時点の実値を使う。
-    if (grade !== "SSS" && globalThis.CSS?.registerProperty) {
-      charge = picture.animate([{ "--vtc-level": "0" }, {}],
-        { delay, duration: 520, easing: "cubic-bezier(.25,.45,.25,1)", fill: "backwards" });
-    }
-    impact = box.animate([
-      { opacity: 0, transform: "translateY(9%) scale(.68)", easing: "cubic-bezier(.08,.74,.25,1)" },
-      { opacity: 1, transform: "scale(" + peak + ")", filter: "brightness(1.38)", offset: .18 },
-      { opacity: 1, transform: "scale(" + (peak - .13) + ")", filter: "brightness(1)", offset: .36 },
-      { transform: "scale(" + (peak - .16) + ")", offset: .6, easing: "ease-in-out" },
-      { opacity: 1, transform: "none" },
-    ], { delay, duration: big ? 880 : 670, fill: "backwards" });
-    wash = wall.animate([
-      { opacity: .15, transform: "translateY(5%) scale(.97)" },
-      { opacity: 1, transform: "translateY(-1%) scale(1.06)", offset: .33 },
-      { opacity: 1, transform: "none" },
-    ], { delay, duration: big ? 1050 : 730, easing: "ease-out", fill: "backwards" });
-  }
+  const motion = createRankMotion(box, picture, base, wet, boundary, wall);
 
   function paintPlumes(elapsed) {
     const ctx = plumes.getContext("2d");
@@ -95,16 +46,8 @@ export function createRankBadge() {
   }
   function stop() {
     cancelAnimationFrame(animationFrame);
-    // 段が替わった後に直前の連打や被弾の光が残らないようにする。
-    for (const layer of [wet, fillMark]) {
-      for (const pulse of layer.getAnimations()) pulse.cancel();
-    }
+    motion.stop();
     promotion = false;
-    previous?.remove();
-    previous = null;
-    impact?.cancel();
-    wash?.cancel();
-    charge?.cancel();
     entry.classList.remove("sweeping");
   }
   function showReady() {
@@ -129,9 +72,10 @@ export function createRankBadge() {
     img.addEventListener("load", showReady);
     img.addEventListener("error", showReady);
   }
-  function setGrade(next, rise, wall) {
+  function setGrade(next, change, leap) {
     stop();
-    if (rise) finishLetter();
+    const hadArt = change && motion.leave(change < 0);
+    const rise = change > 0;
     grade = next;
     promotion = rise;
     picture.hidden = plumes.hidden = true;
@@ -156,7 +100,7 @@ export function createRankBadge() {
     // 既にSSSで入った時は完成した虹色だけ。昇格時のみ金から虹色へ一度移る。
     if (grade === "SSS" && rise) entry.src = prefix + "-entry.webp";
     showReady();
-    if (rise) promote(wall, !previous?.isConnected);
+    if (change) motion.enter(grade, change, hadArt, leap);
   }
-  return { box, wet, fillMark, setGrade, stop };
+  return { box, flow: motion.flow, setGrade, stop };
 }

@@ -51,27 +51,55 @@
 .vtc-bg { position: absolute; inset: 0; z-index: -2; filter: brightness(0.5) blur(calc(0.25 * var(--u))); transform: scale(1.06); }
 .vtc-veil { position: absolute; left: 0; right: 0; top: 32%; bottom: 0; background: linear-gradient(180deg, transparent 0%, #0b081280 32%, #0b0812b8 58%, #0b0812d9 100%); pointer-events: none; }
 
-/* ランクの光は手元の向こう側にだけ置く。温度計・文字の地・ボタンには色をかぶせない。 */
+/* 店や会場の明かりを残し、煙の陰影だけを器の奥に重ねる。 */
 .vtc-rank-light {
   position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
-  --edge-light: #77829b36; --return-light: transparent;
-  background: radial-gradient(ellipse 72% 74% at 0 40%, var(--edge-light), transparent 87%),
-              radial-gradient(ellipse 62% 73% at 100% 56%, var(--return-light), transparent 90%);
+  --lit: #b4cbde; --rim: var(--lit); --wash: transparent; --glow: transparent;
+  --plume: .22; --echo: 0; --sparks: 0;
+  background: radial-gradient(ellipse 62% 89% at -12% 72%, var(--wash), transparent),
+              radial-gradient(ellipse 72% 70% at 101% 14%, var(--glow), transparent);
 }
-.vtc-rank-light[data-grade="C"] { --edge-light: #587fa44f; }
-.vtc-rank-light[data-grade="B"] { --edge-light: #18399699; --return-light: #2f589739; }
-.vtc-rank-light[data-grade="A"] { --edge-light: #6820b399; --return-light: #8e37c074; }
-.vtc-rank-light[data-grade="S"] { --edge-light: #b74b0b95; --return-light: #9d301979; }
-.vtc-rank-light[data-grade="SS"] { --edge-light: #6723a5ab; --return-light: #601478a6; }
-.vtc-rank-light[data-grade="SSS"] { --edge-light: #3c42adab; --return-light: #a81c6d91; }
+.vtc-rank-light[data-grade="C"] { --lit: #a7e0ff; --plume: .52; --wash: #5074915e; }
+.vtc-rank-light[data-grade="B"] { --lit: #579cff; --plume: .94; --wash: #175bc9ae; --glow: #2f539441; }
+.vtc-rank-light[data-grade="A"] { --lit: #bd87ff; --rim: #e29fff; --plume: 1; --echo: .86; --wash: #5414a6da; --glow: #a045d584; }
+.vtc-rank-light[data-grade="S"] { --lit: #ffb84f; --rim: #ff844e; --plume: .96; --echo: .6; --wash: #b93908d9; --glow: #ed700957; --sparks: .54; }
+.vtc-rank-light[data-grade="SS"] { --lit: #ac72fe; --rim: #ffb34d; --plume: 1; --echo: 1; --wash: #5416a2ee; --glow: #bf4a188c; --sparks: .8; }
+.vtc-rank-light[data-grade="SSS"] { --lit: #65c9ff; --rim: #ff7eac; --plume: 1; --echo: 1; --wash: #3214a9cc; --glow: #c43b7277; --sparks: 1; }
 .vtc:has(> .vtc-thermo:not([hidden])) .vtc-rank-light {
   mask-image: linear-gradient(to right, #000 calc(100% - 13 * var(--u)), #0003 calc(100% - 8 * var(--u)));
 }
-.vtc-rank-smoke { position: absolute; inset: -4% -3%; width: 106%; height: 108%; }
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-rank-smoke { animation: vtc-drift 7s ease-in-out infinite alternate; }
+.vtc-smoke-left, .vtc-smoke-right {
+  position: absolute; width: 185%; height: 62%; left: 12%; top: 60%;
+  transform: translate(-50%, -50%) rotate(-72deg); opacity: var(--plume);
+  mask: url("../img/ui/neo/band-smoke.webp") center / 100% 100% no-repeat;
+  background: linear-gradient(0deg, transparent, var(--lit) 24%, #fff 40%, var(--lit) 58%, transparent 85%);
 }
-@keyframes vtc-drift { from { transform: translate(-1%, 2%); } to { transform: translate(1%, -3%) skewX(2deg); } }
+.vtc-smoke-right {
+  left: 93%; top: 39%; height: 73%; opacity: var(--echo);
+  transform: translate(-50%, -50%) rotate(76deg) scaleX(-1);
+  background: linear-gradient(0deg, transparent 7%, var(--rim) 39%, #fff 55%, var(--rim) 72%, transparent);
+}
+.vtc-rank-light[data-grade="SSS"] .vtc-smoke-left { background: linear-gradient(110deg, #ffba46 24%, #ffa6e9 41%, #ad85ff 46%, #7bdcff 53%, #fff6c6 62%); }
+.vtc-rank-light[data-grade="SSS"] .vtc-smoke-right { background: linear-gradient(110deg, #ffbd58 30%, #fff8dd 44%, #ff67b2 55%, #9269ff 68%); }
+.vtc-rank-embers { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--sparks); }
+.vtc-rank-light:not([data-grade^="S"]) .vtc-rank-embers { display: none; }
+.vtc-rank-light:is([data-grade="D"],[data-grade="C"],[data-grade="B"]) .vtc-smoke-right { display: none; }
+.vtc-rank-flare {
+  position: absolute; inset: -14% 0; opacity: 0;
+  background: radial-gradient(ellipse 38% 62% at -4% 55%, var(--lit), transparent),
+              radial-gradient(ellipse 47% 56% at 106% 37%, var(--rim), transparent);
+}
+.vtc-rank-flare.fall { --lit: #ce243b; --rim: #ff532c; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-smoke-left { animation: vtc-curl 5.6s ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .vtc-smoke-right { animation: vtc-curl 7.8s ease-in-out infinite alternate-reverse; }
+  body:not(.reduce-shake) .vtc-rank-embers { animation: vtc-embers 4.8s linear infinite; }
+}
+@keyframes vtc-curl { from { translate: -3% 15%; rotate: -3deg; } to { translate: 2% -12%; rotate: 5deg; } }
+@keyframes vtc-embers {
+  0% { translate: 0 24%; opacity: 0; } 22%, 60% { opacity: var(--sparks); }
+  100% { translate: 2% -16%; opacity: 0; }
+}
 
 /* 工程。手元の作業を主役に、前後の絵記号と下辺の目盛りで一台の中の位置を残す。 */
 .vtc-steps {
@@ -155,13 +183,27 @@
 .vtc-rank-box:is([data-grade="D"], [data-grade="C"]) .vtc-rank-fill-art { filter: brightness(1.22); }
 .vtc-rank-mark { display: grid; place-items: center; height: 100%; color: #9898aa; font: italic 700 calc(5 * var(--u))/1 Georgia, serif; }
 .vtc-rank-fill-mark { position: absolute; inset: 0; color: var(--ink); clip-path: inset(calc((1 - var(--rank-fill)) * 100%) 0 0); }
+.vtc-rank-lost {
+  position: absolute; inset: 0; mask-size: 100% 100%;
+  background: linear-gradient(#ffb996, #ff462e 40%, #ac1740);
+}
+.vtc-rank-ray {
+  position: absolute; right: -9%; top: 45%; width: 147%; height: max(1.5px, calc(.22 * var(--u)));
+  background: linear-gradient(90deg, transparent, var(--ink) 30%, white 62%, transparent);
+  filter: drop-shadow(0 0 3px var(--ink));
+}
+.vtc-rank-ray::before {
+  content: ""; position: absolute; left: 61%; top: 50%; transform: translate(-50%, -50%);
+  width: 33%; aspect-ratio: 1; background: white;
+  clip-path: polygon(50% 0, 54% 46%, 100% 50%, 54% 54%, 50% 100%, 46% 54%, 0 50%, 46% 46%);
+}
 .vtc-rank-entry { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .vtc-rank, .vtc-rank *, .vtc-rank-light { transition-property: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-rank-picture { transition: --vtc-level .36s cubic-bezier(.22,.65,.3,1); }
-  body:not(.reduce-shake) .vtc-rank-fill-mark { transition: clip-path .36s ease-out; }
+  body:not(.reduce-shake) .vtc-rank-picture { transition: --vtc-level .16s cubic-bezier(.24,.58,.44,1); }
+  body:not(.reduce-shake) .vtc-rank-fill-mark { transition: clip-path .16s ease-out; }
   body:not(.reduce-shake) .vtc-rank-entry.sweeping {
     mask-image: linear-gradient(115deg, transparent 36%, #000 62%); mask-size: 350% 100%;
     animation: vtc-rank-opal .94s .26s ease-in-out backwards;
@@ -1453,7 +1495,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   background: var(--draw-surface); box-shadow: inset 0 -1px #ffdfac42, 0 3px 9px #0403114d;
 }
 .vtc > .draw-feel-gauge .draw-gauge-label {
-  grid-area: title; text-align: center; color: #eed7b3; letter-spacing: .08em; font-size: 12px;
+  grid-area: title; text-align: center; color: #eed7b3; letter-spacing: .02em; font-size: 12px;
 }
 .vtc > .draw-feel-gauge .draw-gauge-value {
   grid-area: value; text-align: center; color: var(--draw-normal); font-size: clamp(12px, calc(1.4 * var(--u)), 16px);

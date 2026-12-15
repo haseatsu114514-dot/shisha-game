@@ -97,6 +97,10 @@ test('water level preference does not reduce cumulative rank for a new cup', () 
     cumulativeRankScore({ ...cs, waterResult: { zone, drawFeel, score: 100 } }, {}));
   assert.ok(ranks[0] > 0);
   assert.deepEqual(ranks, [ranks[0], ranks[0], ranks[0]]);
+  const partial = progress => cumulativeRankScore({ ...cs, waterRankPreview: { progress, score: 100, drawFeel: '軽い' } }, {});
+  assert.equal(partial(0), 0);
+  assert(partial(.1) > 0 && partial(.1) < partial(.5) && partial(.5) < ranks[0]);
+  assert.equal(partial(1), ranks[0]);
 });
 
 test('one cup earns points from D, including a partial steam, and keeps its grade at judging', () => {
@@ -144,6 +148,20 @@ test('cumulative rank stays unmeasured until the first scored action (#4559)', (
   assert.equal(cumulativeRankMeasured(skipped), false, 'a skipped foil step is not scored');
   skipped.steamLive = { progress: 0, hits: 1 };
   assert.equal(cumulativeRankMeasured(skipped), true, 'surviving the steam step is being scored');
+});
+
+test('pressing earns timing points before release adds the size score exactly once', () => {
+  const ring = { ...foil.RINGS[0], phase: 0, holes: [], taken: [] };
+  const pressing = foil.liveFoilProgress([ring], 1, 'EXCELLENT');
+  assert.equal(pressing.score, 70);
+  assert.equal(pressing.progress, 1 / ring.targets);
+  assert.equal(foil.liveFoilProgress([ring], 1, 'OK').score, 42);
+  assert.equal(ring.holes.length, 0);
+  ring.holes.push({ a: 0, d: 0, k: 0, judge: 'EXCELLENT', size: foil.HOLE_SIZES.small });
+  ring.taken[0] = true;
+  const release = foil.liveFoilProgress([ring]);
+  assert.equal(release.progress, pressing.progress);
+  assert.equal(release.score, 100);
 });
 
 test('the live foil estimate lands on the confirmed foil score at the last punch (#4567)', () => {

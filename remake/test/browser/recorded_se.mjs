@@ -77,16 +77,26 @@ try {
       assert((await page.evaluate(() => seStarts.at(-1).file)).startsWith(file), id);
     }
     const calls = await page.evaluate(async () => {
-      const cue = audio.createCraftRankCue(), clips = [];
-      for (const grade of ["D", "C", "B", "A", "S", "SS", "SSS"]) {
-        await cue.warm(grade);
-        await cue.play(grade);
-        const { buffer } = seNodes.at(-1);
-        const samples = buffer.getChannelData(0);
-        const peak = samples.reduce((p, s) => Math.max(p, Math.abs(s)), 0);
-        clips.push([grade, seStarts.at(-1).file, buffer.duration, peak]);
+      const clips = [];
+      for (const take of ["", "ice", "edge", "growl"]) {
+        const cue = audio.createCraftRankCue(take);
+        for (const grade of ["D", "C", "B", "A", "S", "SS", "SSS"]) {
+          await cue.warm(grade);
+          await cue.play(grade);
+          const { buffer } = seNodes.at(-1);
+          const samples = buffer.getChannelData(0);
+          const peak = samples.reduce((p, s) => Math.max(p, Math.abs(s)), 0);
+          clips.push([grade, seStarts.at(-1).file, buffer.duration, peak]);
+        }
+        cue.stop();
       }
-      cue.stop();
+      await audio.SE.prepareRankImpacts();
+      for (const kind of ["surge", "fall", "leap"]) {
+        audio.SE.rankImpact(kind);
+        const { buffer } = seNodes.at(-1);
+        clips.push([kind, seStarts.at(-1).file, buffer.duration,
+          buffer.getChannelData(0).reduce((p, s) => Math.max(p, Math.abs(s)), 0)]);
+      }
       return clips;
     });
     for (const [grade, file, duration, peak] of calls) {

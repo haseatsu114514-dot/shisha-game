@@ -200,16 +200,18 @@ export function foilHeatProfile(holes) {
  * 割合で割り戻した見積もりにする（#4567）。全目印が解決した時点で確定時の点と一致するので、
  * 確定の瞬間にランクが下がって見えない。timeRatio は確定時と同じ「残り時間／制限時間」。
  */
-export function liveFoilProgress(rings, timeRatio = 1) {
+export function liveFoilProgress(rings, timeRatio = 1, pressing = null) {
   const targets = rings.reduce((sum, ring) => sum + (ring.targets ?? ring.holes.length), 0);
+  // 押し始めで決まるタイミングの7割だけ先に加える。離したら穴の記録に置き換わる。
+  const timing = TIMING_POINTS[pressing] || 0;
   const resolved = rings.reduce((sum, ring) => sum
-    + Math.max(Array.isArray(ring.taken) ? ring.taken.filter(Boolean).length : 0, ring.holes.length), 0);
+    + Math.max(Array.isArray(ring.taken) ? ring.taken.filter(Boolean).length : 0, ring.holes.length), timing ? 1 : 0);
   if (!resolved || !targets) return { score: 0, progress: 0 };
   // 途中経過は「解決済みの目印だけの平均」を最終スコアの見込みとして出す（#4567 の物差しを新採点でも維持）。
   // 全て解決すれば確定スコアと一致する。
   const ev = evaluateFoil(rings, null, timeRatio);
   const projected = Math.min(100, Math.round(
-    (ev.timingScore * targets / resolved) * .7 + (ev.sizeScore * targets / resolved) * .3));
+    ((ev.timingScore * targets + timing) / resolved) * .7 + (ev.sizeScore * targets / resolved) * .3));
   return { score: projected, progress: resolved / targets };
 }
 

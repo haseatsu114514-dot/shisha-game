@@ -260,7 +260,18 @@ await suite('craft-rank-wire', async check => {
     const button = label => page.locator('[data-test="vt-craft"] button', { hasText: label });
     if (await button('やってみる').isVisible()) await button('やってみる').click();
     await button('注ぐ').hover();
+    await page.evaluate(() => {
+      const box = document.querySelector('.vtc-rank-box');
+      window.waterDye = new Set();
+      const observer = new MutationObserver(() => {
+        const value = Number(box.dataset.fill);
+        if (value > 0 && value < .99) waterDye.add(value);
+        if (value >= .99) observer.disconnect();
+      });
+      observer.observe(box, { attributes: true, attributeFilter: ['data-fill'] });
+    });
     await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
+    assert(await page.evaluate(() => waterDye.size >= 3), 'the water rises through several distinct dye levels');
     await page.waitForFunction(() => document.querySelector('.craft-rank').dataset.grade === 'D');
     await button('決定').click();
     const changes = await page.evaluate(async () => {
@@ -326,6 +337,48 @@ await suite('craft-rank-wire', async check => {
         assert(Math.abs(cut * 484 / 100 - 257.5) < .1, 'Aromatic at 50%');
       }
     }
+
+    // 同じ作業台のまま降格→回復→飛び級。見た目の寿命はアニメーションの終了に合わせる。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const states = await page.evaluate(async () => {
+      const source = document.querySelector('.craft-rank'), meter = source.querySelector('.craft-rank-meter');
+      const box = document.querySelector('.vtc-rank-box'), rank = box.parentElement;
+      const change = async (grade, value, step = 'holes') => {
+        const updated = new Promise(resolve => {
+          const observer = new MutationObserver(() => {
+            if (box.dataset.grade !== grade || Number(box.dataset.fill) !== value / 100) return;
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(box, { attributes: true });
+        });
+        source.dataset.grade = grade;
+        source.title = '制作ランク ' + grade;
+        meter.dataset.step = step;
+        meter.firstElementChild.style.width = value + '%';
+        await updated;
+        return {
+          previous: rank.querySelectorAll('.vtc-rank-previous').length,
+          lost: box.querySelectorAll('.vtc-rank-lost').length,
+          ray: box.querySelectorAll('.vtc-rank-ray').length,
+        };
+      };
+      const fall = await change('B', 35);
+      await Promise.all([...box.querySelectorAll('img[src]')].map(img => img.decode()));
+      const small = await change('B', 41);
+      const surge = await change('B', 80);
+      const loss = await change('B', 62);
+      const leap = await change('S', 22);
+      const reset = await change('S', 0, 'heat');
+      return { fall, small, surge, loss, leap, reset };
+    });
+    assert.equal(states.fall.previous, 4);
+    assert.equal(states.small.ray, 0);
+    assert.equal(states.surge.ray, 1);
+    assert.equal(states.loss.lost, 1);
+    assert.deepEqual(states.leap, { previous: 1, lost: 0, ray: 1 });
+    assert.equal(states.reset.lost, 0);
+    await page.locator('.vtc-rank-previous, .vtc-rank-ray, .vtc-rank-lost').first().waitFor({ state: 'detached' });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）

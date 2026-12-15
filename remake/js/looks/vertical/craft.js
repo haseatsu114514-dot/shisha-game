@@ -16,7 +16,7 @@ import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
 import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
-import { paintRankSmoke } from "./craft/rank-smoke.js";
+import { createRankLighting } from "./craft/rank-smoke.js";
 import { hitCraftRank } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
@@ -169,12 +169,11 @@ export const benchDemoOpen = () => !!document.querySelector("#screen > .bench:no
 
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
-  const smoke = el("canvas.vtc-rank-smoke", { width: 585, height: 675 });
-  const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" }, [smoke]);
+  const lighting = createRankLighting();
   const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
-  const badge = createRankBadge();
+  const badge = createRankBadge(lighting);
   const rankBox = badge.box;
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
     rankBox,
@@ -245,7 +244,7 @@ export function createCraftScene(frame) {
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
-  let rankGrade = "", rankMotion, countMotion;
+  let rankGrade = "", countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
   let servingArt;
@@ -348,16 +347,23 @@ export function createCraftScene(frame) {
     const value = grade === "SSS" ? "1" : String(fill);
     if (rankBox.style.getPropertyValue("--rank-fill") !== value) rankBox.style.setProperty("--rank-fill", value);
     if (rankBox.dataset.fill !== value) rankBox.dataset.fill = value;
-    const gain = meter?.dataset.gain, loss = meter?.dataset.loss, hit = meter?.dataset.hit;
+    const debt = parseFloat(meter?.style.getPropertyValue("--rank-debt")) / 100 || 0;
+    const signed = fill - debt;
+    const { step, gain, loss, hit, drawing, drawDelta } = meter?.dataset || {};
     const previous = rankFillPrev;
-    rankFillPrev = { meter, gain, loss, hit };
-    if (!width || !previous || previous.meter !== meter) return;
-    if (!rankMotionAllowed()) return;
-    if (gain !== previous.gain) {
-      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 380, easing: "ease-out" });
-    }
-    if (loss !== previous.loss) {
-      for (const layer of [badge.wet, badge.fillMark]) layer.animate?.([{ filter: "brightness(1.6) drop-shadow(0 0 6px #ff5a4d)" }, { filter: "brightness(1) drop-shadow(0 0 0 #ff5a4d00)" }], { duration: 440, easing: "ease-out" });
+    rankFillPrev = width ? { meter, step, grade, signed, gain, loss, hit, drawDelta } : null;
+    // 工程の切り替えによるリセットと、吸っている途中の小刻みな更新には反応しない。
+    if (!width || !grade || !previous || previous.meter !== meter || previous.step !== step) return false;
+    if (drawing || !rankMotionAllowed()) return false;
+    // 吸い終わった瞬間だけ、一口ぶんの変化をまとめて見せる。
+    const ended = drawDelta !== undefined && previous.drawDelta !== drawDelta;
+    const delta = ended ? Number(drawDelta) / 100 : signed - previous.signed;
+    // 一度に帯の18%以上が入った昇格には飛び級と同じ重みを付ける。
+    const burst = delta >= .18 && hit === previous.hit;
+    if (previous.grade !== grade) return !!previous.grade && burst;
+    if (grade !== "SSS" && (burst || delta <= -.025 || gain !== previous.gain || loss !== previous.loss)) {
+      badge.flow(signed - delta, signed, burst);
+      if (burst) SE.rankImpact("surge");
     }
     if (hit !== previous.hit) hitCraftRank(rank, [rankBox]);
   }
@@ -367,7 +373,7 @@ export function createCraftScene(frame) {
     const live = bench.querySelector(".craft-rank");
     const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
-    syncRankFill(grade);
+    const largeGain = syncRankFill(grade);
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
     const wasVisible = !!rankSig && !rank.hidden;
@@ -375,22 +381,15 @@ export function createCraftScene(frame) {
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
     lighting.dataset.grade = grade;
-    if (!lighting.hidden) paintRankSmoke(smoke, grade);
+
     if (grade !== rankGrade || visible !== wasVisible) {
-      rankMotion?.cancel();
-      // 昇格は染め切ってから新しい絵を開く。降格は傾いて持ち直す。
       const moving = grade && visible && wasVisible && rankMotionAllowed();
-      const rise = moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade);
-      badge.setGrade(grade, !!rise, lighting);
-      if (!rise && moving && rankGrade) {
-        rankMotion = rankBox.animate([
-          { transform: "none" },
-          { transform: "translate(3%, 8%) rotate(7deg) scale(.88)", offset: .16 },
-          { transform: "translate(-4%, 4%) rotate(-4deg) scale(.94)", offset: .38 },
-          { transform: "translate(2%, 1%) rotate(2deg)", offset: .6 },
-          { transform: "none" },
-        ], { duration: 480, easing: "ease-out" });
-      }
+      const change = !moving ? 0 : !rankGrade ? 1 : GRADES.indexOf(grade) - GRADES.indexOf(rankGrade);
+      const leap = change > 1 || (change === 1 && largeGain);
+      if (visible && grade) SE.prepareRankImpacts();
+      badge.setGrade(grade, change, leap);
+      if (change < 0) SE.rankImpact("fall");
+      if (leap) SE.rankImpact("leap");
       rankGrade = grade;
     }
     if (!live) return;
@@ -565,7 +564,6 @@ export function createCraftScene(frame) {
     if (bench !== nextBench) {
       rankGrade = rankSig = "";
       rankFillPrev = null;
-      rankMotion?.cancel();
       badge.stop();
     }
     bench = nextBench;
@@ -625,7 +623,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},

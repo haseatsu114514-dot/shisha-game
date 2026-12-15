@@ -280,6 +280,28 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   assert(sources.every(s => s.stops.length));
 }
 
+{
+  const { audio, sources, requests, config, context } = await boot();
+  audio.unlockAudio({ warm: false });
+  for (const take of ["ice", "edge", "growl", "../invalid"]) {
+    const cue = audio.createCraftRankCue(take);
+    await cue.warm("B");
+    await cue.play("B");
+    assert(requests.at(-1).endsWith("craft_rank/" + (take === "../invalid" ? "" : take + "/") + "B.mp3"));
+    cue.stop();
+  }
+  await audio.SE.prepareRankImpacts();
+  assert.equal(sources.length, 4);
+  audio.SE.rankImpact("surge");
+  audio.SE.rankImpact("surge");
+  audio.SE.rankImpact("fall");
+  audio.SE.rankImpact("leap");
+  config.mute = true;
+  context().currentTime += 1;
+  audio.SE.rankImpact("surge");
+  assert.deepEqual(sources.slice(4).map(s => s.buffer.file), ["surge.mp3", "fall.mp3", "leap.mp3"]);
+}
+
 for (const stale of ["stop", "late", "newer"]) {
   let ms = 0;
   const { audio, sources, release } = await boot({ deferred: true, now: () => ms });
