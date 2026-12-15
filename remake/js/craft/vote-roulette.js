@@ -9,7 +9,7 @@ import { fxMode } from "./fx.js";
 
 // 各キューは前のアニメーションの完了通知を待たず、同じ時計で動かす。
 const SHOW = { intro: 0, windup: 850, press: 1720, spin: 1880, brake: 4280,
-  hold: 5760, reveal: 7460, result: 8660, end: 10200 };
+  hold: 5760, reveal: 6700, result: 7450, end: 10200 };
 const STILL = { intro: 0, windup: 260, press: 590, spin: 780, brake: 980,
   hold: 1220, reveal: 1780, result: 2150, end: 4150 };
 const PHASES = ["intro", "windup", "press", "spin", "brake", "hold", "reveal", "result"];
@@ -33,6 +33,12 @@ function travel(ms, distance) {
   return distance - 4 * ((1 - blend) * (1 - t) ** 2 + blend * (1 - t) ** 5);
 }
 
+// 勝利時の表情。画風とファイル名の解決は本編の立ち絵と共通。
+const VICTORY_FACE = {
+  hajime: "excited", naru: "excited", da_silva: "excited", minto: "wink",
+  kumicho: "smug", ayatori: "smug", sheikh: "smug", master_hookah: "laugh", shisha_9000: "normal",
+};
+
 function face(name, src) {
   return el("span.vr-face", [
     el("img", { src, alt: "", draggable: "false", onerror: event => {
@@ -54,7 +60,7 @@ export async function showVoteRoulette({
   const target = contestants.indexOf(winner);
   if (target < 0) throw new Error("ルーレットの勝者が出場者に含まれていません");
   const nameOf = id => names[id] || (id === "hajime" ? "はじめ" : displayName(id, state));
-  const faceUrl = id => imgFileUrl(`ui/vote-roulette/${id}.svg`);
+  const faceUrl = id => imgFileUrl(`ui/vote-roulette/${id}.png`);
   const portrait = id => face(nameOf(id), faceUrl(id));
   const mode = fxMode();
   const cue = mode === "still" ? STILL : SHOW;
@@ -88,27 +94,42 @@ export async function showVoteRoulette({
     el("img.vr-pakki.vr-pakki-hand", { src: hostArt, alt: "", draggable: "false" }),
     el("i.vr-switch-front", { "aria-hidden": "true" }),
   ]);
-  // 針の下のドット顔をそのまま拡大する。発表まで名前も画像のURLもセットしない。
-  const hero = el("img.vr-hero", { hidden: true, alt: "", draggable: "false",
-    onerror: () => { hero.hidden = true; } });
-  const broadcast = el("strong.vr-broadcast", { text: "開票" });
+  // 立ち絵は回転中にデコードする。未取得や通信失敗時も顔と氏名は発表できる。
+  const art = portraitInfo(winner, VICTORY_FACE[winner] || "smile");
+  const hero = el("img.vr-hero", { hidden: true, alt: "", draggable: "false", dataset: { id: winner } });
+  function useIcon() {
+    hero.onerror = null;
+    hero.classList.add("vr-fallback");
+    hero.src = faceUrl(winner);
+  }
+  if (art?.src) {
+    hero.onerror = useIcon;
+    hero.src = art.src;
+    void hero.decode().catch(() => {});
+  } else useIcon();
   const caption = el("span.vr-result-label");
   const result = el("strong.vr-result-name");
   const skip = el("button.vr-skip", { type: "button", text: "発表へ" });
   const lamps = Array.from({ length: 21 }, (_, i) => el("i", { style: { "--angle": `${(i - 10) * 4}deg` } }));
-  const sparks = Array.from({ length: 12 }, (_, i) => el("i", { style: { "--i": String(i) } }));
+  // 試合の乱数を消費せず、左右から金紙を時間差で飛ばす。
+  const sparks = Array.from({ length: 48 }, (_, i) => el("i", { style: {
+    "--x": `${(i * 37) % 104 - 2}%`, "--delay": `${(i * 137) % 1570}ms`,
+    "--drift": `${(i * 19) % 42 - 21}cqw`, "--turn": `${i % 2 ? 760 : -600}deg`,
+  } }));
   const dialog = el("dialog.vote-roulette", {
-    dataset: { test: "vote-roulette", phase: "intro", mode, light: "normal" }, "aria-label": title,
+    dataset: { test: "vote-roulette", phase: "intro", mode }, "aria-label": title,
   }, [el("section.vr-stage", [
-    el("header.vr-heading", [el("h1", { text: title }), broadcast]),
+    el("header.vr-heading", [el("h1", { text: title }), el("strong.vr-broadcast", { text: "開票" })]),
     el("ul.vr-lineup", { "aria-label": "出場者" }, candidates),
     el("div.vr-rail", { "aria-hidden": "true" }, [
       el("div.vr-window", [track]), el("div.vr-lights", lamps),
       el("i.vr-pointer"), el("i.vr-pointer-foot"),
     ]),
     hostFigure,
-    el("div.vr-result-sparks", { "aria-hidden": "true" }, sparks),
-    hero,
+    el("div.vr-podium", { "aria-hidden": "true" }, [
+      el("div.vr-beams"), el("div.vr-laurel"), el("b.vr-winner", { text: "WINNER" }), hero,
+      el("div.vr-result-sparks", sparks),
+    ]),
     el("div.vr-verdict", { role: "status", "aria-live": "polite", "aria-atomic": "true" }, [caption, result]),
     skip,
   ])]);
@@ -131,8 +152,6 @@ export async function showVoteRoulette({
   let previousCell = 0, selected;
   function rollTo(index) {
     place(index);
-    // 最後の顔が針に届く前に盤面だけを消灯。停止音のあとに勝者を先読みさせない。
-    if (index >= distance - 1 && dialog.dataset.light === "normal") dialog.dataset.light = "sealed";
     const cell = Math.round(index);
     if (previousCell === cell) return;
     previousCell = cell;
@@ -145,14 +164,11 @@ export async function showVoteRoulette({
   function reveal() {
     releaseSilence?.();
     releaseSilence = null;
-    dialog.dataset.light = "normal";
     selected?.classList.remove("is-current");
     place(distance);
     cells[landing].classList.add("is-winner");
     candidates[target].classList.add("is-winner");
-    hero.src = faceUrl(winner);
     hero.hidden = false;
-    broadcast.textContent = "結果発表";
     skip.hidden = true;
     audio?.silence();
     audio?.play("reveal");
@@ -184,9 +200,10 @@ export async function showVoteRoulette({
         if (next === "spin" && moving) audio?.play("spin");
         if (next === "brake" && moving) audio?.play("brake");
         if (next === "hold") {
-          dialog.dataset.light = "sealed";
           place(distance);
           selected?.classList.remove("is-current");
+          cells[landing].classList.add("is-stopped");
+          candidates[target].classList.add("is-stopped");
           audio?.silence();
           audio?.play("stop");
           mixBgm(0, Math.max(100, cue.reveal - cue.hold - 320));
@@ -195,14 +212,14 @@ export async function showVoteRoulette({
         if (next === "result") {
           caption.textContent = resultLabel;
           result.textContent = nameOf(winner);
-          result.style.setProperty("--letters", String(Array.from(result.textContent).length));
+          const letters = Array.from(result.textContent, c => /[a-z0-9-]/i.test(c) ? .75 : 1);
+          result.style.setProperty("--letters", String(letters.reduce((sum, width) => sum + width, 0)));
         }
       }
       if ((phase === "spin" || phase === "brake") && moving) {
         rollTo(travel(elapsed, distance));
       }
       if (phase === "hold" && elapsed >= cue.reveal - 320 && !releaseSilence) {
-        dialog.dataset.light = "dark";
         releaseSilence = silenceBgm({ ui: true });
       }
       if (elapsed >= cue.end) { finish(true); return; }

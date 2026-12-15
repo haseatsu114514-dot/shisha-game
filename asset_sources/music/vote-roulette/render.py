@@ -136,29 +136,47 @@ def mechanism():
 
 
 def victory():
-    cue = Cue(2.48)
-    cue.add(drum(.75, 69, 1.2))
-    cue.add(metal(1.1, 411, 3.7)*.47, pan=-.42)
-    t = clock(1.5)
-    cue.add(.54 * band(t, 3100, 14700) * np.exp(-3.5*t), pan=.44)
-    # Short D/A brass attack, answering upper fifth, then an open D6/9 voicing.
-    for at, dur, notes, level in [(0,.23,[50,57,62,69],.29), (.24,.14,[57,64,69],.24),
-                                  (.40,1.6,[50,57,62,66,71,76],.32)]:
+    cue = Cue(3.15)
+    banner = .75
+    # The portrait gets the first downbeat. Reserve the full ensemble and crash for the name.
+    for at, level in [(0, .82), (banner, 1.15)]:
+        cue.add(drum(.75, 73, level), at)
+        cue.add(drum(.30, 147, level*.58), at + .009)
+        cue.add(metal(1.1, 411, 3.7)*level*.47, at, pan=-.42)
+        t = clock(1.5)
+        cue.add(level*.42 * band(t, 3100, 14700) * np.exp(-3.5*t), at, pan=.44)
+    # D, ascending call, dominant, D6/9. Keep the melody above the crowd on small speakers.
+    for at, dur, notes, level in [(0, .32, [50,57,62,66,69], .27),
+                                  (.375, .15, [55,62,67,71], .23),
+                                  (.5625, .16, [57,64,67,73], .26),
+                                  (banner, 1.90, [50,57,62,66,69,74], .33)]:
         t = clock(dur)
-        env = (1-np.exp(-t/.025))*np.minimum(1,(dur-t)/min(.52,dur*.4))**2
+        env = (1-np.exp(-t/.018))*np.minimum(1,(dur-t)/min(.68,dur*.4))**2
         for i, midi in enumerate(notes):
             section = np.column_stack([brass(t, pitch(midi), side) for side in [0,1]])
             cue.add(section * (env*level)[:,None], at + .004*i, .22*(-1)**i)
-    for i,midi in enumerate([62,69,74]):
-        t = clock(1.7)
+    for i, midi in enumerate([62, 69, 71, 76]):
+        t = clock(2)
         voices = np.column_stack([choir(t,pitch(midi)*2**(side*.004),side) for side in [-1,1]])
-        env = (1-np.exp(-5*t))*np.minimum(1, (1.7-t)/.68)**2
-        cue.add(voices * (env*.24)[:,None], .42, .32*(i-1))
-    for at, root in [(.225,136),(.322,165),(.4,74)]:
-        cue.add(drum(.41,root,.72), at)
-    for i, midi in enumerate([81,86,90]):
-        cue.add(.21*metal(.74,pitch(midi),5), .42+i*.073, -.36+i*.36)
-    cue.save("reveal", .94, .24)
+        env = (1-np.exp(-5*t))*np.minimum(1, (2-t)/.68)**2
+        cue.add(voices * (env*.22)[:,None], banner+.01, .22*(i-1.5))
+    for at, root in [(.375, 165), (.5625, 136), (.65625, 105)]:
+        cue.add(drum(.26, root, .66), at)
+    # A stereo glissando follows the confetti. The last high D rings after the brass releases.
+    for i, midi in enumerate([74, 78, 81, 83, 86, 90, 93, 98]):
+        cue.add(.20*metal(.80, pitch(midi), 5), banner+.04+i*.067, -.60+i*.17)
+    for i, midi in enumerate([90, 93, 98]):
+        cue.add(.14*metal(1.1, pitch(midi), 4), 1.68+i*.118, .44-i*.44)
+    # Use the game's existing two mono applause takes as the left/right audience.
+    for take, pan in [(1, -.72), (2, .72)]:
+        path = OUT.parent / f"crowd_applause_{take:02d}.mp3"
+        pcm = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", str(path),
+                                       "-ar", str(RATE), "-ac", "1", "-f", "f32le", "-"])
+        t = clock(2.36)
+        audience = np.frombuffer(pcm, "<f4", count=t.size)
+        env = np.minimum(1, t/.28) * np.minimum(1, (2.36-t)/.58)**2
+        cue.add(4.4*audience*env, banner+.04, pan)
+    cue.save("reveal", .70, .24)
 
 
 if __name__ == "__main__":

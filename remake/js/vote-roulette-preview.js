@@ -42,7 +42,7 @@ async function preview() {
       const name = names?.[id] ?? realName(id);
       winner.add(new Option(name, id));
       const img = new Image();
-      img.src = `img/ui/vote-roulette/${id}.svg`;
+      img.src = `img/ui/vote-roulette/${id}.png`;
       img.alt = name;
       return img;
     });

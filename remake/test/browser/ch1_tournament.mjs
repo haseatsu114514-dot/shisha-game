@@ -25,8 +25,8 @@ async function assertRouletteFits(roulette) {
   assert(await roulette.locator('.vr-cell, .vr-candidate').evaluateAll(async slots => {
     const images = slots.map(slot => slot.querySelector("img"));
     await Promise.all(images.map(img => img.decode()));
-    return images.every((img, i) => img.naturalWidth === 36 && img.naturalHeight === 36 &&
-      img.src.endsWith(`/vote-roulette/${slots[i].dataset.id}.svg`));
+    return images.every((img, i) => img.naturalWidth === 64 && img.naturalHeight === 64 &&
+      img.src.endsWith(`/vote-roulette/${slots[i].dataset.id}.png`));
   }), "Both the lineup and wheel use the contestant’s pixel face");
   assert(await roulette.locator('.vr-host img').evaluateAll(async imgs => {
     await Promise.all(imgs.map(img => img.decode()));
@@ -811,9 +811,14 @@ await suite("ch1-tournament", async check => {
       })?.dataset.id;
     }), winner, "The pointer comes to rest at the center of the recorded winner");
     assert.equal(await roulette.locator(".is-current").count(), 0);
+    const locked = roulette.locator(".vr-cell.is-stopped");
+    assert.equal(await locked.getAttribute("data-id"), winner);
+    assert(await locked.locator("img").evaluate(img => img.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })),
+      "The winning face stays visible between the pointers");
     await roulette.and(page.locator('[data-phase="reveal"]')).waitFor();
-    assert.equal(await roulette.locator(".vr-result-name").textContent(), "", "Face first, name on the next beat");
-    assert((await roulette.locator("img.vr-hero").getAttribute("src")).endsWith(`/vote-roulette/${winner}.svg`));
+    assert.equal(await roulette.locator(".vr-result-name").textContent(), "", "Victory pose first, name on the next beat");
+    const hero = roulette.locator("img.vr-hero");
+    assert((await hero.getAttribute("src")).includes(`/${winner}/chr_${winner}_excited.`), "Hajime waves from the stage");
     await roulette.and(page.locator('[data-phase="result"]')).waitFor();
     assert.deepEqual(await roulette.locator('.vr-cell.is-winner').evaluateAll(nodes => nodes.map(n => n.dataset.id)), [winner]);
     assert.equal(await roulette.locator('.vr-result-name').innerText(), "はじめ");
@@ -878,6 +883,7 @@ await suite("ch1-tournament", async check => {
       assert.equal(await roulette.locator('.vr-result-name').innerText(), outcome === "win" ? "はじめ" : "なる");
       const hero = roulette.locator('img.vr-hero');
       await hero.waitFor();
+      assert((await hero.getAttribute("src")).includes(`/${winner}/chr_${winner}_excited.`));
       assert(await hero.evaluate(async img => {
         await img.decode();
         const r = img.getBoundingClientRect();

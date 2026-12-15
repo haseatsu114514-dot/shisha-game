@@ -62,9 +62,9 @@ dialog.vote-roulette {
   display: grid; justify-items: center; gap: .2cqh; color: white;
 }
 .vr-face { display: grid; place-items: center; font-weight: bold; }
-.vr-face > img, .vr-hero { width: 100%; height: 100%; image-rendering: pixelated; }
+.vr-face > img { width: 100%; height: 100%; image-rendering: pixelated; }
 .vr-candidate .vr-face {
-  width: calc(10 * var(--unit)); aspect-ratio: 1;
+  width: calc(11.5 * var(--unit)); aspect-ratio: 1;
   filter: drop-shadow(1px 2px var(--vr-ink));
 }
 .vr-candidate-name {
@@ -76,7 +76,7 @@ dialog.vote-roulette {
 .vr-stage [data-slot="1"] { --slot: #60e8eb; }
 .vr-stage [data-slot="2"] { --slot: #c6a0ff; }
 .vr-stage [data-slot="3"] { --slot: #ffda4f; }
-.vote-roulette[data-phase="brake"][data-light="normal"] .is-current .vr-candidate-name { background: var(--slot); color: var(--vr-ink); }
+.vote-roulette[data-phase="brake"] .is-current .vr-candidate-name { background: var(--slot); color: var(--vr-ink); }
 
 /* 半径90の軌道を16等分。顔・枠・針を同じ単位で縮尺し、円盤だけを回す。 */
 .vr-rail {
@@ -101,7 +101,7 @@ dialog.vote-roulette {
   clip-path: polygon(2% 0,98% 0,80% 100%,20% 100%);
   background: radial-gradient(#120d2035 21%,transparent 24%) 0 0/5px 5px,linear-gradient(135deg,#fff7,transparent 43%),var(--slot);
 }
-.vr-cell .vr-face { width: 76%; aspect-ratio: 1; filter: drop-shadow(0 calc(1 * var(--unit)) #18082a66); }
+.vr-cell .vr-face { width: 70%; aspect-ratio: 1; filter: drop-shadow(0 calc(1 * var(--unit)) #18082a66); }
 .vr-window::after {
   content: ""; position: absolute; inset: 18.2%; border-radius: 50%;
   background: var(--dots), linear-gradient(#4f166b80,#19083942 55%,#190839),
@@ -135,67 +135,113 @@ dialog.vote-roulette {
 .vr-skip:focus-visible { outline: 2px solid var(--vr-gold); outline-offset: 3px; }
 .vr-skip[hidden], .vr-hero[hidden] { display: none; }
 
-/* 最後の一歯で盤面を伏せ、無音の直前に完全に消灯する。 */
-.vote-roulette[data-light="sealed"] .vr-cell { background: var(--dots), #483552; }
-.vote-roulette[data-light="sealed"] .vr-cell .vr-face { opacity: 0; }
-.vote-roulette[data-mode="full"][data-light="sealed"] .vr-cell .vr-face { transition: opacity .14s ease-in; }
-.vote-roulette[data-phase="hold"] .vr-stage::before { background: var(--dots), var(--burst), #391945; }
-.vote-roulette[data-phase="hold"] .vr-window { filter: brightness(.45) grayscale(1); }
-.vote-roulette[data-phase="hold"] :is(.vr-host,.vr-heading,.vr-lineup,.vr-lights) { opacity: .18; }
-.vote-roulette[data-phase="hold"] .vr-rail::after {
-  content: "?"; position: absolute; transform: translate(-50%,-50%) rotate(-8deg);
-  color: var(--vr-gold); font: italic 1000 calc(29 * var(--unit))/1 Arial, sans-serif;
-  text-shadow: .05em .04em var(--vr-pink);
-  background: #251538; border: .035em dashed var(--vr-pink); border-radius: 50%;
-  width: 1.13em; height: 1.13em; text-indent: -.08em;
+/* 最後の一歯まで顔を見せ、ロック時は当たったマスだけに照明を絞る。 */
+.vote-roulette[data-phase="hold"] .vr-cell:not(.is-stopped) { filter: saturate(.6) brightness(.55); }
+.vote-roulette[data-phase="hold"] .vr-candidate:not(.is-stopped) { opacity: .55; }
+.vr-candidate.is-stopped .vr-candidate-name { color: #1c0d1d; background: #ffea78; }
+.vr-cell.is-stopped {
+  background: var(--dots), radial-gradient(#fffce8 37%, #ffe265 68%, #ff952e);
+  box-shadow: inset 0 0 calc(4 * var(--unit)) #ff8e11;
 }
-.vote-roulette[data-light="dark"] .vr-stage::after { z-index: 10; background: #0b0712; }
+.vr-cell.is-stopped .vr-face {
+  filter: drop-shadow(0 0 calc(1 * var(--unit)) white) drop-shadow(0 calc(1 * var(--unit)) #823526);
+}
+.vote-roulette[data-phase="hold"] .vr-lights i { background: white; box-shadow: 0 0 2cqw #fff65b; }
+.vote-roulette[data-mode="full"][data-phase="hold"] .vr-cell.is-stopped .vr-face { animation: vr-lock .42s ease-out both; }
+@keyframes vr-lock { 40% { transform: scale(1.13); } to { transform: scale(1.05); } }
 
-/* 発表では盤の中心と同じ軸に勝者のドット顔を残し、最後に名前を打ち込む。 */
-.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) :is(.vr-lineup,.vr-rail,.vr-host) { visibility: hidden; }
-.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-stage::before {
-  background: var(--dots),var(--burst),radial-gradient(ellipse,#fff482 12%,#ffae3e 38%,#ff287a 73%);
-  mask-image: none;
+/* ファンファーレの頭で勝者が登場。二拍目で、本人の手前に名前の金箔帯が入る。 */
+.vr-podium, .vr-verdict { visibility: hidden; }
+.vr-podium {
+  position: absolute; inset: 0; overflow: hidden; z-index: 4;
+  background: radial-gradient(ellipse at 50% 44%, #fff6c1 0%, #ffae3c98 20%, #c451911f 48%, #1c09295c 80%),
+    url("../img/ui/tournament-show/backdrop.webp") center / 100% 100%, #29113d;
 }
-.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-heading { top: 6%; z-index: 3; }
+.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) :is(.vr-lineup,.vr-rail,.vr-host,.vr-broadcast) { visibility: hidden; }
+.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-podium,
+.vote-roulette[data-phase="result"] .vr-verdict { visibility: visible; }
+.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-heading {
+  top: max(4cqh,env(safe-area-inset-top)); z-index: 5; transform: none;
+}
+.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-heading h1 {
+  color: #fff8cc; letter-spacing: .15em; text-shadow: 0 2px 4px #290d24;
+  background: linear-gradient(90deg,transparent,#260924cd 20% 80%,transparent);
+}
+.vr-beams {
+  position: absolute; inset: 0;
+  background: repeating-conic-gradient(from 7deg at 50% 45%, #fff6a33d 0 3deg, transparent 4deg 13deg, #ffc6684f 14deg 15deg, transparent 16deg 21deg);
+  mask-image: radial-gradient(ellipse, #000 32%, transparent 75%);
+}
+.vr-beams::before, .vr-beams::after {
+  content: ""; position: absolute; top: -5%; left: 14%; width: 29%; height: 110%;
+  transform-origin: top center; transform: rotate(-24deg);
+  background: linear-gradient(#fffbd5b8, #ffc77930 67%, transparent);
+  clip-path: polygon(44% 0,56% 0,100% 100%,0 100%);
+}
+.vr-beams::after { left: auto; right: 14%; transform: rotate(24deg); }
+.vr-winner {
+  position: absolute; top: 8%; left: 50%; translate: -50%; transform: skew(-9deg) rotate(-4deg);
+  font: 1000 calc(20 * var(--unit))/1.18 Arial,sans-serif; letter-spacing: -.05em;
+  background: linear-gradient(#fffbe5 12%,#fff0a6 37%,#f7b33b 48%,#b6450a 49%,#ffcc4d 66%,#fffbdb 83%);
+  background-clip: text; color: transparent; -webkit-text-stroke: .016em #ffe890;
+  filter: drop-shadow(.025em .042em #782348) drop-shadow(.032em .05em #1b061e) drop-shadow(0 0 .1em #ffdd5b80);
+}
+.vr-laurel {
+  position: absolute; left: 50%; top: 18%; width: calc(104 * var(--unit)); aspect-ratio: 1;
+  translate: -50%; background: url("../img/ui/tournament-show/crest-gold.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #541027a6);
+}
 .vr-hero {
-  position: absolute; z-index: 4; left: 50%; top: 46%; translate: -50% -50%;
-  width: calc(68 * var(--unit)); height: auto; aspect-ratio: 1;
-  filter: drop-shadow(0 calc(2 * var(--unit)) var(--vr-ink));
+  position: absolute; left: 0; top: 23%; width: 100%; height: 77%;
+  object-fit: cover; object-position: 50% 0; object-view-box: inset(0 26% 50%);
+  filter: drop-shadow(0 0 1px #fffce9) drop-shadow(0 0 calc(2 * var(--unit)) #ffbf5da1);
 }
-.vr-result-sparks { visibility: hidden; position: absolute; z-index: 2; }
-.vote-roulette:is([data-phase="reveal"],[data-phase="result"]) .vr-result-sparks { visibility: visible; }
-.vr-result-sparks::before {
-  content: ""; position: absolute; left: 50%; top: 46%; translate: -50% -50%;
-  width: calc(110 * var(--unit)); aspect-ratio: 1;
-  background: #fff5b6;
-  clip-path: polygon(50% 11%,58% 4%,61% 19%,77% 0,74% 21%,96% 14%,82% 37%,100% 40%,82% 51%,98% 61%,78% 64%,89% 84%,66% 75%,64% 99%,52% 81%,40% 94%,36% 81%,15% 94%,25% 72%,2% 78%,16% 60%,0 49%,20% 43%,4% 27%,26% 27%,16% 8%,40% 22%,41% 5%);
+/* あげはの立ち絵だけ上に約14%の余白がある。顔と名前帯を離す。 */
+.vr-hero[data-id="ageha"] { object-view-box: inset(14% 25% 36%); }
+.vr-hero[data-id="hajime"] { object-position: 27% top; object-view-box: inset(0 23% 48%); }
+.vr-hero.vr-fallback {
+  top: 28%; left: 20%; width: 60%; height: 36%; object-view-box: none; object-fit: contain; image-rendering: pixelated;
 }
-.vr-result-sparks > i {
-  position: absolute; left: 50%; top: 46%; width: calc(3 * var(--unit)); aspect-ratio: .43;
-  background: var(--vr-ink); transform: rotate(calc(30deg * var(--i))) translateY(calc(-42 * var(--unit))) rotate(42deg);
+.vr-laurel::before, .vr-laurel::after {
+  content: ""; position: absolute; left: 13%; top: 22%; width: 9%; aspect-ratio: 1;
+  clip-path: polygon(50% 0,60% 41%,100% 50%,60% 59%,50% 100%,40% 59%,0 50%,40% 41%);
+  background: #fffde6;
 }
-.vr-result-sparks > i:nth-child(even) { background: white; }
+.vr-laurel::after { left: 88%; top: 54%; width: 7%; }
 .vr-verdict {
-  display: none; position: absolute; z-index: 5; top: 68%; width: 100%;
-  transform: rotate(-5deg); text-align: center;
+  position: absolute; z-index: 6; top: 69%; width: 100%; transform: rotate(-5deg);
+  text-align: center; isolation: isolate;
 }
-.vote-roulette[data-phase="result"] .vr-verdict { display: block; }
 .vr-result-label {
-  display: inline-block; position: relative; z-index: 1; padding: .15em 1em; transform: skew(-12deg);
-  color: var(--vr-ink); background: var(--vr-gold); box-shadow: 4px 4px var(--vr-pink);
-  font: 900 calc(7 * var(--unit))/1.2 var(--vr-display); letter-spacing: .09em;
+  display: inline-block; position: relative; padding: .1em 1.25em .18em; transform: skew(-10deg);
+  font: 900 calc(9 * var(--unit))/1.12 var(--vr-display); color: #fff4b5; letter-spacing: .09em;
+  text-shadow: 0 .06em #72102c,0 0 .15em #a41b43;
+  background: linear-gradient(105deg,#6c123b,#f01c61 50%,#7b0a3b);
+  border-block: calc(.72 * var(--unit)) solid #ffcf5c;
+  clip-path: polygon(0 0,100% 0,92% 50%,100% 100%,0 100%,8% 50%);
 }
+.vr-result-label::before, .vr-result-label::after {
+  content: "✦"; position: absolute; left: 12%; top: 24%; color: #fff6be; font-size: .58em;
+}
+.vr-result-label::after { left: auto; right: 12%; }
 .vr-result-name {
-  position: relative; display: block; margin: -.5cqh 3% 0; padding: 2cqh 0 2.5cqh;
-  color: white; font: 900 min(calc(15 * var(--unit)),calc(86cqw / var(--letters)))/1.18 var(--vr-display);
-  text-shadow: .045em .055em var(--vr-pink);
+  position: relative; display: block; margin: -2cqh 3% 0; padding: 3cqh 0 2.5cqh;
+  font: 900 min(calc(15 * var(--unit)),calc(86cqw / var(--letters)))/1.2 var(--vr-display);
+  color: #fffaea; text-shadow: .045em .055em #912758,0 0 .25em #130827;
 }
 .vr-result-name::before {
   content: ""; position: absolute; inset: 0 -8%; z-index: -1;
-  background: var(--vr-ink); border-block: calc(1 * var(--unit)) solid #fff9ee;
-  box-shadow: 0 calc(1.4 * var(--unit)) var(--vr-pink),0 calc(2.4 * var(--unit)) var(--vr-ink);
+  background: linear-gradient(115deg,#34123f29,#280f3aca 45%,#4c154440),url("../img/ui/tournament-show/result-foil.webp") center / cover,#220c32;
+  border-block: calc(.8 * var(--unit)) solid #ffe38d;
+  box-shadow: inset 0 0 0 2px #955c27, 0 0 0 2px #491740,0 .8cqh 1.7cqh #1c0b26b8;
 }
+.vr-result-sparks > i {
+  position: absolute; left: var(--x); top: -4%; width: calc(1.5 * var(--unit)); aspect-ratio: .48;
+  background: linear-gradient(135deg,#fff9b0,#ffab19); box-shadow: 0 0 3px #ffb33375;
+}
+.vr-result-sparks > i:nth-child(3n) { background: #fffdf4; }
+.vr-result-sparks > i:nth-child(4n) { background: #ff4c91; }
+.vr-result-sparks > i:nth-child(5n) { width: calc(2.5 * var(--unit)); aspect-ratio: 1; }
 
 /* 強い動き・点灯は通常モードに限定する。 */
 .vote-roulette[data-mode="full"][data-phase="intro"] .vr-heading { animation: vr-stamp .34s both; }
@@ -204,28 +250,44 @@ dialog.vote-roulette {
   transform: translateY(3cqh) scale(1.17); transition: transform .7s ease-out;
 }
 .vote-roulette[data-mode="full"][data-phase="spin"] .vr-track { will-change: transform; }
-.vote-roulette[data-mode="full"][data-phase="reveal"] .vr-hero {
-  animation: vr-pop .4s cubic-bezier(.2,.8,.3,1.4) both, vr-glint 1.2s ease-out both;
+.vote-roulette[data-mode="full"]:is([data-phase="reveal"],[data-phase="result"]) {
+  .vr-hero { animation: vr-entrance .53s cubic-bezier(.12,.7,.25,1) both; }
+  .vr-laurel { animation: vr-crest .62s cubic-bezier(.16,.79,.3,1.15) both; }
+  .vr-winner { animation: vr-type .4s .12s cubic-bezier(.2,.9,.3,1.2) both; }
+  .vr-laurel::before, .vr-laurel::after { animation: vr-shine 1.25s .28s ease-in-out infinite both; }
+  .vr-laurel::after { animation-delay: .8s; }
+  .vr-beams::before, .vr-beams::after { animation: vr-light 1.6s ease-in-out alternate infinite; }
+  .vr-beams::after { animation-direction: alternate-reverse; }
+  .vr-result-sparks > i { animation: vr-confetti 2.5s var(--delay) linear both; }
 }
-.vote-roulette[data-mode="full"][data-phase="reveal"] .vr-result-sparks { animation: vr-burst .6s ease-out; }
-.vote-roulette[data-mode="full"][data-phase="result"] .vr-verdict { animation: vr-stamp .24s ease-out both; }
+.vote-roulette[data-mode="full"][data-phase="result"] .vr-verdict { animation: vr-stamp .29s ease-out both; }
+@keyframes vr-shine {
+  0%,72%,100% { scale: 0; }
+  28% { scale: 1.38; rotate: 90deg; }
+}
 @keyframes vr-stamp {
   from { transform: rotate(-10deg) scale(1.7); opacity: 0; }
   75% { transform: rotate(-4deg) scale(.94); opacity: 1; }
   to { transform: rotate(-5deg); }
 }
-@keyframes vr-pop { from { transform: scale(.44); } to { transform: scale(1); } }
-@keyframes vr-glint {
-  0%,48% { filter: drop-shadow(0 2cqw var(--vr-ink)) brightness(1.9); }
-  32%,80%,100% { filter: drop-shadow(0 2cqw var(--vr-ink)) brightness(1); }
+@keyframes vr-entrance {
+  from { transform: translateY(9%) scale(1.34); opacity: .1; filter: brightness(2.1); }
+  to { transform: none; opacity: 1; }
 }
-@keyframes vr-burst { from { transform: rotate(-18deg) scale(.55); } to { transform: none; } }
+@keyframes vr-type { from { scale: 1.7; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes vr-crest { from { transform: scale(.45) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes vr-light { from { rotate: -18deg; } to { rotate: 18deg; } }
+@keyframes vr-confetti {
+  from { transform: translate(0,0) rotate(0); }
+  35% { transform: translate(var(--drift),36cqh) rotate(var(--turn)) scaleX(.4); }
+  to { transform: translate(calc(-.5 * var(--drift)),106cqh) rotate(calc(2 * var(--turn))); }
+}
 @keyframes vr-impact { 45% { transform: translateY(1.1cqh); } }
 @container roulette (orientation: landscape) {
   .vr-stage { --unit: .55cqh; }
   .vr-heading { top: 3%; }
   .vr-lineup { top: 16%; }
-  .vr-hero { width: 37cqh; }
+  .vr-hero { left: 50%; translate: -50%; width: 53cqh; }
   .vr-rail { top: 40%; }
   .vr-result-name { font-size: 8cqh; }
 }
