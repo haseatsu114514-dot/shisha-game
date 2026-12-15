@@ -12,7 +12,7 @@ function standArt(file, width, crop) {
   return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
 }
 export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 449, [53, 19, 343, 1055]);
-export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 32, 606, 1026]);
+export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [128, 32, 454, 1019]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
 }));
@@ -25,7 +25,7 @@ const HOME_SCENE_PROPS = [
   { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
   { owned: "home_rig_pro", ...TOURNAMENT_STAND, h: 218 },
   { owned: "stand_walnut", ...standArt("shisha_home_stand_walnut.png", 442, [27, 23, 388, 1061]), h: 197 },
-  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 368, 1058]), h: 208 },
+  { owned: "stand_stainless", ...standArt("shisha_home_stand_stainless.png", 421, [26, 22, 369, 1058]), h: 208 },
   customStand("stand_custom"),
   customStand("stand_custom_melty"),
   customStand("stand_custom_tosu"),
@@ -57,7 +57,7 @@ function assembledHomeRig(prop, placement) {
   const width = stem === "tabletop" ? 862 : 632;
   // Blenderの正射影を再現。受け皿から7cm上を中心に、20cm角の器とヒーマネを重ねる。
   // asset_sources/blender-rigs/render.py の皿の高さ(cm)と、ホース手前までの画像の下端(px)。
-  const [tray, bottom] = { tabletop: [30, 954], pro: [52, 966], stand_walnut: [53, 967], stand_stainless: [56, 968] }[stem] || [51, 966];
+  const [tray, bottom] = { tabletop: [30, 952], pro: [52, 965], stand_walnut: [53, 966], stand_stainless: [56, 967] }[stem] || [51, 965];
   const px = 1000 / (tray + 18.7);
   const target = (tray + 12.7) / 2 - 1.55;
   const size = 20 * px;
