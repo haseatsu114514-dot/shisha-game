@@ -4,9 +4,10 @@ import { el } from "../../core/util.js";
 import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { imgFileUrl } from "../../core/img-file.js";
-import { equippedRigId, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
+import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG } from "../../core/home-rig-pick.js";
 import { homeRigFile } from "../../core/scene-art.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
+import { equipSpecOf } from "../../craft/temperature-model.js";
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭", rig: "台" };
 const FINISHES = { seikan: "星冠", suiha: "翠波" };
@@ -17,6 +18,26 @@ const MODELS = new Map([
   [PRO_RIG, FINISHES],
 ]);
 const modelUrl = (id, finish) => imgFileUrl(`shop/equipment-v2/${id}_${finish}.webp`);
+
+// 選択中の札の性能を装備中と比べる。小画面では差がある値を一つだけ添え、詳細は「性能比較」に残す。
+function loadoutDifference(current, item, pieces) {
+  if (!current || item === current) return "";
+  if (item.type === "homeware") {
+    const diff = homeRigXp(item.id) - homeRigXp(current.id);
+    return diff ? `装備中比 ${diff > 0 ? "+" : "−"}${Math.abs(diff)}` : "";
+  }
+  const before = equipSpecOf(current.id, pieces), after = equipSpecOf(item.id, pieces);
+  if (!before || !after) return "";
+  if (item.type === "bowl" && before.capacity !== after.capacity)
+    return `容量 ${before.capacity} → ${after.capacity}g`;
+  if (item.type === "hms" && before.stabilityBonus !== after.stabilityBonus)
+    return `熱安定 +${before.stabilityBonus} → +${after.stabilityBonus}`;
+  if (item.type === "charcoal" && before.power !== after.power)
+    return `炭3個の火力 ×${before.power.toFixed(2)} → ×${after.power.toFixed(2)}`;
+  if (before.widthFactor !== after.widthFactor)
+    return `適温幅 ×${before.widthFactor.toFixed(2)} → ×${after.widthFactor.toFixed(2)}`;
+  return "";
+}
 
 export function createLoadout(grid, mirror) {
   const panel = grid.closest(".dm-panel");
@@ -72,8 +93,9 @@ export function createLoadout(grid, mirror) {
     choice.card = el("button.vt-loadout-card", {
       type: "button", disabled: source.disabled, dataset: { test: `sheet-${source.dataset.test}` },
       onclick: () => {
+        if (selected === choice) return;
         selected = choice;
-        preview();
+        preview(true);
         if (choosingRig) choice.card.scrollIntoView({ block: "nearest", inline: "center" });
       },
     }, [
@@ -124,7 +146,7 @@ export function createLoadout(grid, mirror) {
     ]),
   ]);
 
-  function preview() {
+  function preview(swapping = false) {
     for (const choice of choices) choice.card.setAttribute("aria-pressed", String(choice === selected));
     ok.disabled = !selected || selected.source.disabled;
     if (!selected) {
@@ -134,11 +156,19 @@ export function createLoadout(grid, mirror) {
     const { item, source } = selected;
     const pair = type === "bowl" ? matchingEquipmentStyle(item, DB.equipById[gear.hms])
       : type === "hms" && matchingEquipmentStyle(DB.equipById[gear.bowl], item);
-    hero.replaceChildren(picture(selected));
+    const art = picture(selected);
+    if (swapping) art.classList.add("vt-loadout-swap");
+    hero.replaceChildren(art);
     title.textContent = modelName(item);
     title.style.setProperty("--letters", Math.max(9, title.textContent.length));
     spec.textContent = choosingRig ? source.querySelector(".equipment-family").textContent
       : [equipmentFamilyName(item), pair && !source.disabled && `組み合わせ効果　${pair.name}`].filter(Boolean).join("　／　");
+    const difference = !source.disabled && loadoutDifference(current, item, state.flags?._rokuro_pieces);
+    if (difference) {
+      const delta = el("span.vt-loadout-delta", { text: difference });
+      if (swapping) delta.classList.add("vt-loadout-pop");
+      spec.append(delta);
+    }
     const hint = source.disabled ? source.querySelector(".opt-badge").textContent : source.querySelector("small")?.firstChild?.textContent;
     // 特注台は数字の前で折り返さず、2つの効果を1行ずつ見せる。
     if (choosingRig) note.replaceChildren(...hint.split("・").map(text => el("div", { text })));

@@ -201,7 +201,23 @@
 .vt-shell[data-notebook="status"] .s-dm-hidane {
   background: radial-gradient(circle at 70% 80%, #ffcd62, #fff2d5 74%);
 }
+.vt-loadout-delta {
+  display: inline-block; margin-inline: .45em; padding: .05em .5em; border-radius: .25em;
+  color: var(--vt-plum); background: var(--accent); font-variant-numeric: tabular-nums;
+}
+@keyframes vt-loadout-swap {
+  from { translate: 16% -4%; rotate: -3deg; opacity: .35; }
+  70% { translate: -2% 1%; rotate: .5deg; }
+  to { translate: 0 0; rotate: 0deg; opacity: 1; }
+}
+@keyframes vt-loadout-pop {
+  from { translate: 0 .28em; scale: .94; }
+  52% { translate: 0 -.18em; scale: 1.07; }
+  to { translate: 0 0; scale: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-loadout-swap { animation: vt-loadout-swap .48s var(--vt-arrive); }
+  body:not(.reduce-shake) .vt-loadout-pop { animation: vt-loadout-pop .42s var(--vt-settle) .09s backwards; }
   /* 手帳に入る時の短い煙。クリック領域を動かさず絵だけを通す。 */
   .vt-shell[data-notebook]::after {
     content: ""; position: absolute; z-index: 40; inset: 0; pointer-events: none;
