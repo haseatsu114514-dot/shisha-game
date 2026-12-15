@@ -1,7 +1,7 @@
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, PARTIES, artUrl, OVERVIEWS } from './tracks.mjs';
@@ -30,8 +30,9 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
-const requestedParty = embedded ? null : params.get('party');
-let party = PARTIES.find(p => p.id && p.id === requestedParty) ?? SETS[setIndex].party;
+const festival = setIndex === 0 && params.get('party') === 'festival';
+const party = festival ? PARTIES.find(p => p.id === 'festival') : SETS[setIndex].party;
+let masterTempo = true;
 let opening = party.tracks;
 let pickIndex = null;
 let retryDeck = null;
@@ -66,7 +67,7 @@ function measure(t) {
 addEventListener('resize', () => { geo.at = -1e9; });
 function create() {
   retryDeck = null;
-  audio = new DJAudio(undefined, { setIndex, opening, allowance: ALLOWANCE, entry: { ...quickEntry(), party } }); sfx = new DJSfx(audio);
+  audio = new DJAudio(undefined, { setIndex, opening, masterTempo, allowance: ALLOWANCE, entry: { ...quickEntry(), party } }); sfx = new DJSfx(audio);
   audio.muted = gameMuted;
   if (Number.isFinite(gameVolume)) audio.volume = Math.max(0, Math.min(.36, .18 * gameVolume / .5));
   audio.onInterrupted = () => status('音声が中断されました。▶で再開します。');
@@ -99,7 +100,7 @@ buildBand();
 create();
 
 const library = createLibrary($('dj-title'), {
-  party, count: SETS[setIndex].count, volume: audio.volume, muted: audio.muted,
+  party, count: SETS[setIndex].count, masterTempo: () => masterTempo, volume: audio.volume, muted: audio.muted,
   onChange(pair) {
     opening = pair;
     resetSet();
@@ -107,13 +108,27 @@ const library = createLibrary($('dj-title'), {
 });
 function showParty() {
   const count = SETS[setIndex].count;
+  $('master-tempo').setAttribute('aria-pressed', String(masterTempo));
+  put('tempo-state', masterTempo ? 'ON' : 'OFF');
+  put('mt-indicator', masterTempo ? 'MT' : '');
   put('party-name', party.name + '　' + count + '曲');
   put('party-wish', party.wish);
-  put('party-goal', party.genres.join(' / ') + '　勢い ' + party.arc[count].join('→'));
+  put('party-goal', party.genres.join(' / ') + ' 限定　勢い ' + party.arc[count].join('→'));
 }
-$('party').addEventListener('click', () => {
-  party = PARTIES[(PARTIES.indexOf(party) + 1) % PARTIES.length];
-  library.changeParty(party);
+// A course fixes its crate. The club chooses the course itself; the stand-alone
+// preview can navigate between the same courses before starting a set.
+$('change-course').hidden = embedded;
+$('change-course').addEventListener('click', () => {
+  const next = new URL(location.href);
+  next.searchParams.delete('best');
+  next.searchParams.delete('party');
+  next.searchParams.set('set', festival || setIndex === 2 ? 1 : setIndex + 2);
+  if (setIndex === 2) next.searchParams.set('party', 'festival');
+  location.assign(next);
+});
+$('master-tempo').addEventListener('click', () => {
+  masterTempo = !masterTempo;
+  resetSet();
   showParty();
 });
 const djTutorial = createDjTutorial($('dj-stage'), {
@@ -128,7 +143,7 @@ let tutorialAudio = null;
 
 export function snapshot() {
   const now = audio.now, m = audio.mix;
-  return { set: setIndex, party: party.name, lastFx: m.lastFx, effect: audio.fx, phase: m.phase, mode: view.mode, clock: now, state: audio.context?.state || 'not-started', running: m.running,
+  return { set: setIndex, masterTempo, rates: audio.voices.map(v => v?.source.playbackRate.value ?? null), party: party.name, lastFx: m.lastFx, effect: audio.fx, phase: m.phase, mode: view.mode, clock: now, state: audio.context?.state || 'not-started', running: m.running,
     tracks: m.decks.map(d => d.track), bpms: m.decks.map(d => d.bpm), sync: view.sync ? { ...view.sync } : null, jog: shown.jog || '',
     beats: m.decks.map(d => beatAt(d, now)), playing: m.decks.map(d => d.playing), phase_error: phaseError(...m.decks, now),
     mix: m.mix, master: m.master, cue: m.cue ? { ...m.cue } : null, lastPlay: m.lastPlay, floor: m.floor, fader: m.fader ? { reached: m.fader.reached, checks: m.fader.checks, hits: m.fader.hits, combo: m.fader.combo, inTime: m.fader.inTime, off: m.fader.off, fixes: m.fader.fixes, drifts: m.fader.drifts.map(d => ({ ...d })) } : null,
@@ -240,7 +255,7 @@ function renderPick(select) {
   put('pick-party', `${party.genres.join(' / ')}　${slot + 1}曲目の狙い　勢い ${party.arc[m.count][slot]}`);
   $('pick-cards').replaceChildren(...select.options.map((key, index) => {
     const fit = partyFit(party, m.count, slot, key);
-    const t = TRACKS[key], crowd = index === select.floorIndex;
+    const t = TRACKS[key], harmonic = keyMatch(current, key), crowd = index === select.floorIndex;
     const button = document.createElement('button');
     button.type = 'button'; button.id = 'pick-' + index; button.className = 'pick-card';
     button.dataset.route = crowd ? 'floor' : 'challenge';
@@ -248,7 +263,7 @@ function renderPick(select) {
     button.innerHTML = `<span class="pick-art" style="--art:url('${artUrl(key)}')"><span class="pick-ear" aria-hidden="true">▶</span></span>
       <b>${t.title}</b>
       <span class="pick-genre">${t.genre} · 勢い${t.energy}</span>
-      <span class="pick-fit">選曲 ${fit.points} / 30</span><span class="pick-sound">${FEEL_OF[key]}</span>
+      <span class="pick-fit">選曲 ${fit.points} / 30</span><span class="pick-sound${harmonic ? '' : ' clash'}">${harmonic ? FEEL_OF[key] : 'キー不一致 −4点'}</span>
       <span class="pick-perk">${crowd ? 'リクエスト' : 'チャレンジ'}</span>
       <strong>${crowd ? '今すぐ FLOOR +' + PICK_FLOOR * 100 : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
     button.addEventListener('click', () => listen(index));
@@ -332,6 +347,7 @@ $('crossfader').addEventListener('input', e => {
 });
 // Momentary performance pads. Capture the finger so sliding off the pad cannot leave an effect latched.
 const pads = ['flanger', 'echo'].map(name => ({ name, el: $('fx-' + name) }));
+const fxDecks = $('pad-label').closest('.decks');
 let heldPad = null;
 function pressPad(name, pointer) {
   if (heldPad || !audio.setFx(name)) return;
@@ -350,7 +366,7 @@ function releasePad(pointer, reward = false) {
     const { grade, awarded } = audio.mix.lastFx;
     const label = { SHORT:'半拍以上ためよう', EARLY:'早い！', LATE:'遅い！', GOOD:'GOOD', PERFECT:'PERFECT' }[grade];
     const points = awarded && grade === 'PERFECT' ? ' +1点' : '';
-    shown.fxFeedback = { text: 'FX　' + label + points, until: audio.now + 1.25 };
+    shown.fxFeedback = { name, text: 'FX　' + label + points, until: audio.now + 1.25 };
     if (awarded) praise('BEAT FX　' + grade, grade === 'PERFECT' ? '１拍目ぴったり！' : '１拍目に近い！');
   }
   if (gain) {
@@ -382,7 +398,8 @@ window.addEventListener('blur', () => releasePad(heldPad?.pointer));
 function updatePads() {
   const active = audio.fx, silent = audio.muted || !audio.volume;
   const enabled = !!(audio.mix.cue || audio.mix.scratch) && audio.mix.running && !silent;
-  const feedback = enabled && audio.now < shown.fxFeedback?.until ? shown.fxFeedback.text : '';
+  if (!enabled) shown.fxFeedback = null;
+  const feedback = audio.now < shown.fxFeedback?.until ? shown.fxFeedback.text : '';
   if (!active) heldPad = null;
   if (enabled === shown.pads && active === shown.active && shown.padSignal === shown.action && shown.padFeedback === feedback) return;
   shown.padFeedback = feedback;
@@ -391,6 +408,12 @@ function updatePads() {
   shown.pads = enabled;
   shown.active = active;
   $('beat').toggleAttribute('data-fx', !!active);
+  // Keep the effect name visible above the player's finger even when the
+  // entry countdown, scratch or timing correction owns the coaching panel.
+  const effect = active || (feedback && shown.fxFeedback.name === 'echo' ? 'tail' : null);
+  if (effect) fxDecks.dataset.effect = effect;
+  else delete fxDecks.dataset.effect;
+  if (active === 'echo') fxDecks.style.setProperty('--fx-beat', 60 / audio.mix.decks[audio.mix.master].bpm + 's');
   for (const { name, el } of pads) {
     el.disabled = !enabled;
     el.setAttribute('aria-pressed', String(active === name));
@@ -831,8 +854,8 @@ function showTransition(t, last = false) {
 }
 /** One line on what to work on next: the weakest of the three parts across the set. */
 function advice(r) {
-  if (!r.inKey) return '最初の２曲のキーが合わず−４点。曲を入れ替えてみよう';
-  if (r.selection < 23) return `次は${party.genres.join('か')}を中心に、曲ごとの勢いも狙おう`;
+  if (!r.inKey) return `キーが合わないつなぎが${r.keyMisses}回で−${4*r.keyMisses}点。曲順を変えてみよう`;
+  if (r.selection < 23) return `次は勢い ${party.arc[audio.mix.count].join('→')} の順に選んでみよう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
   if (avg[weak] >= 85) return { S: 'フロアが沸いた。完璧なセット！', A: 'いいセット。フロアはずっと踊っていた', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
   return ['次はズレ直し：金の点が枠から出たら、すぐ皿を回して戻そう', '次は入りのタイミング：カウントが 0 になる瞬間に ▶', '次は横フェーダー：光る枠から離れないよう、ゆっくり動かそう'][weak];
