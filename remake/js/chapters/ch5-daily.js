@@ -119,7 +119,7 @@ export function chapterFiveDailyDefinition(io) {
       return Number.isInteger(match) ? match : Infinity;
     },
     nightEvents: {},
-    tonariTalks: () => [cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
+    tonariTalks: ({ customerOnly } = {}) => [!customerOnly && cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
     performTonariTalk: async (id, opts) => {
       if (id !== CATERING_DESK_ID) return performChapterFiveTonariTalk(id, opts);
       await cateringDesk()?.run();
@@ -277,6 +277,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     // 海外・隣町から戻った旧セーブも、既存の接客/練習より先に一度だけ相談する。
     const owner = state;
     if (!await introduceCateringBusiness() || state !== owner) return { used: false, exerted: false };
+    if (options.work) return null; // 途中の試作や来店の場面は次の通常入店に残す。
     // 閉店後の試作が途中なら、まずその続き（LOAD 後など）。
     if (chapterFivePrepPending(state)) {
       await runPrep(io);
@@ -287,7 +288,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     const trial = await offerSumiTrial(io, options);
     if (trial) return trial;
     const scene = dueTonariScene();
-    if (!scene) return null; // いつもの tonari（バイト・練習）
+    if (!scene) return null; // いつもの客席と会話へ
     if (!await io.readAndCommit(scene.id)) return { used: false, exerted: false };
     if (scene.id === PRACTICE) await runPrep(io);
     // 恋人のましろは、この訪問の後に未読の節目を一つだけ読む（#2024 A2。末尾の続きは ch5.js の readScene が足す）。

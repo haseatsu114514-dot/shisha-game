@@ -19,6 +19,7 @@
 // 読了の確定は ch4-progress.js の completeChapterFourScene だけ（本筋の場面）。現在地は flags._ch2_region = "dubai"。
 import { addRoamerSpots } from "../daily/roamers.js";
 import { state, save, timeOfDay } from "../core/state.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { DB, bgUrl, callName, displayName } from "../core/data.js";
 import { layers, setBg, toast, modal } from "../core/ui.js";
 import { play } from "../vn/engine.js";
@@ -123,6 +124,10 @@ const DUBAI_SHIFT_KEY = "dubai:center_cafe_shift";
 export const dubaiShiftUnlocked = (value = state) => chapterFourProgress(value).read.ch4_dubai_cafe === true;
 /** カフェ・ランタンのシフトに今入れるか（解禁済み・昼から2コマ）。 */
 export const dubaiShiftOpen = (value = state) => dubaiShiftUnlocked(value) && value.slot === 0;
+function dubaiShiftBlock(value) {
+  if (value.visitedDay?.dubai_cafe_shift === value.day) return "今日の店番はもう終わった";
+  return dubaiShiftOpen(value) ? "" : "店番は昼から入れる";
+}
 const dubaiDay = (value = state) => Math.max(1, value.day - chapterFourProgress(value).startDay + 1);
 const innToolCareDue = () => dubaiDay() >= 2 && !read("ch4_inn_tool_care");
 /** 日常ループの最後の朝（DAY13＝前夜祭と前夜の日）の通算日。 */
@@ -200,13 +205,18 @@ const spotNow = entry => {
     const visitHint = innDayCallHint()?.short;
     return visitHint ? { ...current, visitHint } : current;
   }
-  // カフェ・ランタン: 初回訪問後は昼のシフト（店番・2コマ）も選べる。所持金が一台分に足りない昼でもシフト目的で入れるよう地図の利用料を 0 にする。
+  // 初回の一台の後に「仕事する」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
+    const { slots } = FLOOR_VENUES.dubai.entry;
+    const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
+    const workShift = { slots, note: `昼〜夜（${slots}コマ）・${pay}`, blocked: dubaiShiftBlock(state) };
+    if (portraitOnly()) return { ...current, workShift };
+    // 旧舞台では入店後にシフトを選ぶため、一台分を持っていない日も入店できるようにする。
     const shiftNote = dubaiShiftOpen(state)
-      ? `昼はシフト（店番・2コマ・${floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission)}）にも入れる。`
+      ? `昼はシフト（店番・2コマ・${pay}）にも入れる。`
       : "シフト（店番・2コマ）は昼から入れる。";
-    const freeForShift = dubaiShiftOpen(state) && spendableMoney(state) < (current.cost || 0);
-    return { ...current, ...(freeForShift ? { cost: 0 } : {}), desc: `${current.desc}${shiftNote}` };
+    const freeForShift = !workShift.blocked && spendableMoney(state) < (current.cost || 0);
+    return { ...current, workShift, ...(freeForShift ? { cost: 0 } : {}), desc: `${current.desc}${shiftNote}` };
   }
   // 締めくくりは一台を頼む来店ではない。地図の所持金判定にも無料を伝える。
   return current?.place === "longlong" && finaleAtVisit(LONGLONG_CHAR)
@@ -476,10 +486,14 @@ async function offerLastNightCall(io, owner) {
 // ---- 行き先の処理 -------------------------------------------------------------------------
 const unused = { used: false, exerted: false };
 
-async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds } = {}) {
+async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
   if (entry.region !== DUBAI) return null;
   const owner = state;
   syncChapterFourDay(state);
+  if (work === true) {
+    if (entry.place !== "center_cafe") return unused;
+    return runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds });
+  }
   if (entry.kind === "ch4_desert") {
     const { performDesertSpot } = await import("./ch4-desert.js");
     return performDesertSpot(entry, { day: chapterFourProgress(state).day, showHud });
@@ -495,10 +509,10 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   if (entry.place === "inn") { const chain = await visitInnChain(owner, staminaGuard); if (chain) return chain; }
   // 読了・LOADなどで地図の無料表示が古くなっても、通常の一台を無料にしない。
   if (entry.place === "longlong") entry = spotNow(CH4_DUBAI_SPOTS.find(spot => spot.place === "longlong"));
-  // カフェ・ランタン: 初回訪問後は「客として一台吸う」か「シフトに入る（店番・2コマ）」を選ぶ（Issue #4254）。
-  if (entry.place === "center_cafe" && dubaiShiftUnlocked(state)) {
-    const baseCafe = CH4_DUBAI_SPOTS.find(spot => spot.place === "center_cafe");
-    const customerCost = baseCafe.cost || 0;
+  // 通常入店は客として一台。地図で仕事を選べない旧舞台だけ、ここで選択を受け取る。
+  if (entry.place === "center_cafe") entry = dubaiSpotAt(CH4_DUBAI_SPOTS.find(spot => spot.place === "center_cafe"), state.slot);
+  if (entry.place === "center_cafe" && work === undefined && dubaiShiftUnlocked(state)) {
+    const customerCost = entry.cost;
     const canPay = spendableMoney(state) >= customerCost;
     const canShift = dubaiShiftOpen(state);
     const doneToday = state.visitedDay?.dubai_cafe_shift === state.day;
@@ -531,7 +545,6 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     });
     if (!pick || state !== owner) return unused;
     if (pick === "shift") return await runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds });
-    entry = dubaiSpotAt(baseCafe, state.slot);
   }
   if ((entry.cost || 0) > spendableMoney(state)) { toast(`お金が足りない（${priceText(entry.cost)}）`, { se: "error" }); return unused; }
   if (entry.stamina < 0 && !(await staminaGuard(entry.stamina))) return unused;
@@ -622,8 +635,10 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
  * 昼から夜までの2コマ（体力40）。基本給（第4章 21,000円）＋売上の歩合10%＋手当。中断・LOADで巻き戻す。
  */
 async function runDubaiCafeShift(owner, { staminaGuard, holdSaveUntilActionEnds } = {}) {
-  if (!dubaiShiftOpen(owner) || owner.visitedDay?.dubai_cafe_shift === owner.day) {
-    toast("シフトは昼から入る。夜からは入れない");
+  if (!dubaiShiftUnlocked(owner)) return unused;
+  const blocked = dubaiShiftBlock(owner);
+  if (blocked) {
+    toast(blocked);
     return unused;
   }
   const shiftEntry = FLOOR_VENUES.dubai.entry;

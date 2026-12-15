@@ -148,8 +148,9 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
  *                      free（表示する一言）があれば、その行き先は代金がかからない
  * @param opts.onShown  マップと解禁の余韻を出し終えたとき（LIME の初回案内など）
  * @param opts.onStationDeparture 運賃の確定後、出発時に読む章固有の場面
- * @param opts.onBeforeGo (spot) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
- * 戻り値: スポットID。interruptMap(v) で外から閉じたときは v
+ * @param opts.onBeforeGo (spot, shift) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
+ * @param opts.workShift 店番できる店の勤務条件を返す。
+ * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
@@ -255,7 +256,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
+function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null, workShift = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -588,14 +589,14 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
           dataset: { test: `station-destination-${item.id}` }, onclick: () => choose(item) })),
         el("button.mi-go.mi-go-alt", { type: "button", text: "キャンセル", dataset: { test: "station-cancel" }, onclick: cancel }));
     };
-    const go = async (s, mode = null) => {
-      if (moving || revealing || root.classList.contains("done")) return;
+    const go = async (s, shift = null) => {
+      if (moving || revealing || state !== owner || shift?.blocked || root.classList.contains("done")) return;
       if (!availability(s).ok) { renderInfo(s); return; }
       moving = true;
       try {
         // 移動演出・行動消費より前に、当該スポット固有の確認を行う。
-        if (onBeforeGo && !(await onBeforeGo(s))) return;
-        if (root.classList.contains("done")) return;
+        if (onBeforeGo && !(await onBeforeGo(s, shift))) return;
+        if (state !== owner || root.classList.contains("done")) return;
         if (!availability(s).ok) { renderInfo(s); return; }
         SE.uiDecide?.();
         stationTrip?.cancel(); stationTrip = null;
@@ -606,6 +607,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
         retire(root);
         info.classList.add("leaving");
         interrupt = null;
+        const mode = shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
         resolve(mode ? `${s.id}:${mode}` : s.id);
       } finally {
         moving = false;
@@ -674,6 +676,14 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
           hidden: reveals.includes(s.id),
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
+        // 店番には客席の料金が要らない。営業時間・訪問済み・今夜の予定は入店と同じ条件で見る。
+        const shift = !locked && !guide && workShift?.(s);
+        if (shift) {
+          const workplace = { ...s, cost: 0 };
+          const access = availability(workplace);
+          pin.workShift = { ...shift, blocked: shift.blocked || (!access.ok && access.why),
+            run: () => go(workplace, shift) };
+        }
         // 店の受付は通常の入店と独立。段取りが変わったらLIMEと同じく、行動を使わず地図を更新する。
         if (!locked && !guide && s.shopAction) pin.shopAction = { ...s.shopAction, run: async () => {
           if (moving || revealing || state !== owner || root.classList.contains("done")) return;

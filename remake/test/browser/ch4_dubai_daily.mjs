@@ -401,6 +401,46 @@ await suite("ch4-dubai-daily", async check => {
     assert.notEqual(state.flags._ch4.read.ch4_stranger_first, true, "The market meeting waits for its own deadline");
   });
 
+  for (const mode of ["customer", "work"]) await check(`vertical-cafe-${mode}`, async page => {
+    await seed(page, (value, progress) => {
+      const p = value.flags._ch4;
+      for (const id of ["ch4_opening", "ch4_arrival_inn"]) progress.completeChapterFourScene(value, id);
+      for (const id of ["ch4_dubai_souq", "ch4_stranger_first", "ch4_festa", "ch4_inn_tool_care", "ch4_dubai_cafe"]) p.read[id] = true;
+      p.firstDay = 1;
+      value.day = p.startDay + 2; value.slot = 0; p.day = 3;
+      Object.assign(value.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+    });
+    if (mode === "work") await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      state.money = 2999; // 一台分を持っていなくても働ける
+      save();
+    });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await pickMapPin(page, "ch4_dubai_cafe");
+    await page.locator(dt("vt-work")).waitFor();
+    const before = await get(page);
+    if (mode === "work") {
+      assert.equal(before.money, 2999);
+      assert(await page.locator(dt("vt-a")).isDisabled(), "所持金不足の日は客として入店できない");
+      await page.evaluate(() => localStorage.removeItem("suien_floor"));
+      await page.locator(dt("vt-work")).tap();
+      await page.locator(dt("vt-work-start")).tap();
+      await page.locator('[data-test="vt-floor"] [data-venue="dubai"]').waitFor();
+      assert.equal((await get(page)).money, before.money, "勤務時は一台分を支払わない");
+      return;
+    }
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-cafe-order-grape_mint")).tap();
+    await page.locator(dt("vt-pin-ch4_dubai_cafe")).waitFor();
+    const after = await get(page);
+    assert.deepEqual(after.flags._ch4_cafe_orders, { grape_mint: 1 });
+    assert.deepEqual([after.slot, after.money, after.visitedDay?.dubai_cafe_shift],
+      [1, before.money - 3000, undefined], "再訪でも直接一台注文。店番の記録はつかない");
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
   // カフェ・ランタン: 最初の場面の後に現地のメニューから一台（グレープミント）。路地裏のカフェ: 吸いながら聞く文化の話は、
   // 先に一台（ミント）頼んでから。翌日のカフェ・ランタン: 再訪の会話の後におまかせ（まだ頼んでいないダブルアップル）。
   // カフェはどちらも一台3,000円（同じ行き先は一日一度）。

@@ -4,7 +4,7 @@
 // → 夜の本筋（肩に残る勝利）→ 奥の部屋で寝る → DAY3 の朝、を実UIで通す。途中で保存→リロードし、同じ時間帯から再開する。
 // HUD は TOKYO、地図は東京。帰り道の地元向けの一言は出ない。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -61,6 +61,55 @@ async function seed(page, extraFlags = {}) {
 }
 
 await suite("ch3-tokyo-daily", async check => {
+  for (const mode of ["customer", "work"]) await check(`vertical-mukai-${mode}`, async page => {
+    await seed(page, { _vertical_map_tutorial_done: true, _award_tutorial: 4,
+      _ch3_opening_read: true, _ch3_registration_read: true, _ch3_rules_read: true, _intro_mukai_master: true, _intro_mashiro: true });
+    await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      const { CH3_INTRO_SCENES } = await import("./js/chapters/ch3-progress.js");
+      const intro = state.flags._ch3_intro;
+      intro.stage = CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_naru_contact_before_tournament");
+      Object.assign(state, { day: intro.startDay + 5, slot: 0, phase: "daily" });
+      Object.assign(state.met, { mashiro: true, mukai_master: true });
+      save();
+    });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await pickMapPin(page, "ch3_tokyo_mukai");
+    const work = page.locator(dt("vt-work"));
+    await work.waitFor();
+    const before = await get(page);
+    if (mode === "work") {
+      const label = await page.locator(".vt-map-place .vt-dest-type").boundingBox();
+      const job = await work.boundingBox();
+      assert(job.height >= 44 && job.x + job.width <= page.viewportSize().width);
+      assert(job.x >= label.x + label.width && job.y <= label.y && job.y + job.height >= label.y + label.height,
+        "仕事ボタンが1個の時は店の種別の右に並ぶ");
+      await work.tap();
+      await page.locator(dt("vt-work-cancel")).tap();
+      await work.waitFor();
+      const cancelled = await get(page);
+      for (const key of ["day", "slot", "money", "stamina", "visitedDay"]) assert.deepEqual(cancelled[key], before[key], key);
+      await page.evaluate(() => localStorage.removeItem("suien_floor"));
+      await work.tap();
+      await page.locator(dt("vt-work-start")).tap();
+      await page.locator('[data-test="vt-floor"] [data-venue="mukai"]').waitFor();
+      return;
+    }
+    await page.locator(dt("vt-a")).tap();
+    const seat = page.getByRole("button", { name: /客席で一服/ });
+    await seat.waitFor();
+    assert.equal(await page.getByRole("button", { name: /店番ゲームで働く/ }).count(), 0);
+    await seat.tap();
+    await page.locator(dt("vt-tokyo-tetsuko-no")).tap();
+    await page.locator(dt("vt-pin-ch3_tokyo_mukai")).waitFor();
+    const after = await get(page);
+    assert.deepEqual([after.slot, after.money, after.flags._mukai_shift_day, after.flags._ch3_outings?.mukai_help],
+      [1, before.money, undefined, undefined], "客席は1行動。給与も勤務記録もつかない");
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check("tokyo-days-run-on-the-daily-loop-with-story-slots-and-mukai", async page => {
     await seed(page);
     await loadSlot(page);

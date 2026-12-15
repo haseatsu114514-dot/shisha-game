@@ -29,6 +29,8 @@ const values = {
   deliverLimeMessage: msg => { messages.push(msg); current.inbox.push({ id: msg.id, day: current.day, msg, read: false, log: [] }); },
   chapterFiveFreeRemaining: () => [{ id: 'ch5_tsumugi_serving', location: 'tonari' }],
   chapterFiveRead: () => true, chapterFiveProgress: () => current.flags._ch5,
+  chapterFivePrepPending: () => current.flags._ch5.read?.ch5_free_tonari_practice === true,
+  canAffordChapterFivePrepTrial: () => true,
   chapterFiveTonariTalks: () => [], noteShopStamp: noop, allSpots: () => [], chapterFiveShops: () => [], chapterFiveTokyoPin: () => null, chapterFiveDubaiPin: () => null,
   inTokyo: () => current.flags._ch2_region === 'tokyo', inDubai: () => current.flags._ch2_region === 'dubai',
   tokyoNight: async () => {}, dubaiNight: async () => {}, returnCityHome: async () => {},
@@ -303,3 +305,11 @@ await D.performChapterFiveSpot({ id: 'tonari' }, { readAndCommit: async id => { 
 assert.deepEqual(order, ['business', 'ch5_tsumugi_serving']);
 assert.equal(current.flags._intro_ch5_catering_business, true);
 console.log('ch5 catering integration: business consultation before first offer, overseas LOAD and returning tonari story order passed');
+
+// 「仕事する」では未完の試作を再開しない。次の通常入店で続きを選べる。
+reset();
+current.flags._ch5.read = { ch5_free_tonari_practice: true };
+assert.equal(await D.performChapterFiveSpot({ id: 'tonari' }, {}, { work: true }), null);
+assert.equal(modals.length, 0);
+assert.equal((await D.performChapterFiveSpot({ id: 'tonari' }, {}, { work: false })).used, false);
+assert.equal(modals[0].title, '閉店後の試作');

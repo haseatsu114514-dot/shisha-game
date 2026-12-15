@@ -173,14 +173,48 @@ await suite("ch5-catering", async check => {
     await page.locator(dt("vt-shop-action")).waitFor();
   };
 
-  await check("tonari-dispatch-from-shop-menu", async page => {
-    // 夜のtonariは本編の昼の訪問が始まらず、店長メニューが開く。昼の会でもその場で予約できる。
+  await check("tonari-work-from-portrait-map", async page => {
+    // 本編の昼の訪問が残っていても、仕事を選んだ日は店番ゲームが起動する。
+    await seed(page, { flags: deskFlags });
+    await selectTonari(page);
+    const tap = name => page.locator(dt(name)).tap();
+    const before = await get(page);
+    const [work, desk] = await Promise.all(["vt-work", "vt-shop-action"].map(name => page.locator(dt(name)).boundingBox()));
+    assert(work.height >= 44 && desk.height >= 44 && work.x >= 0 && desk.x + desk.width <= 320);
+    assert(work.x + work.width <= desk.x && work.y === desk.y, "勤務と出張を隣に並べる");
+    await tap("vt-work");
+    await page.locator(dt("vt-work-start")).waitFor();
+    assert.match(await page.locator(".vt-telop").innerText(), /昼〜夜・2コマ/);
+    await tap("vt-work-cancel");
+    await selectTonari(page);
+    const progress = s => [s.day, s.slot, s.money, s.stamina, s.visitedDay, s.baitoCount, offerOf(s)];
+    assert.deepEqual(progress(await get(page)), progress(before));
+    await page.evaluate(() => localStorage.removeItem("suien_floor"));
+    await tap("vt-work");
+    await tap("vt-work-start");
+    await page.locator('[data-test="vt-floor"] [data-venue="tonari"]').waitFor();
+    const working = await get(page);
+    assert.equal(working.visitedDay.tonari_baito, before.day);
+    assert.equal(working.visitedDay.tonari_customer, undefined);
+    assert.deepEqual(working.flags._ch5.read, before.flags._ch5.read);
+    assert.deepEqual(offerOf(working), offerOf(before));
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
+  await check("tonari-customer-and-dispatch-are-separate", async page => {
+    // 夜は客席と会話へ。地図の出張受付からは昼の会でも予約できる。
     await seed(page, { slot: 1, seedValue: 3, flags: deskFlags });
     const tap = name => page.locator(dt(name)).tap();
     await selectTonari(page);
     const before = await get(page);
+    assert(await page.locator(dt("vt-work")).isDisabled());
+    assert.match(await page.locator(dt("vt-work")).innerText(), /昼から/);
     await tap("vt-a");
-    await tap("vt-tonari-dispatch");
+    await page.locator(dt("vt-tonari-customer")).waitFor();
+    assert.equal(await page.locator(dt("vt-tonari-baito")).count(), 0);
+    assert.equal(await page.locator(dt("vt-tonari-dispatch")).count(), 0);
+    await tap("vt-chip-back");
+    await selectTonari(page);
+    await tap("vt-shop-action");
     await tap("vt-catering-accept");
     await selectTonari(page);
     assert.equal(offerOf(await get(page)).accepted, before.day);

@@ -194,8 +194,23 @@ export function createMapScene(frame) {
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
-  const shopButton = el("button.vt-shop-action", { type: "button", dataset: { test: "vt-shop-action" },
-    onclick: event => { event.stopPropagation(); void current()?.shopAction?.run(); } });
+  // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
+  const jobButton = (test, key) => el(`button.vt-job.${test}`, { type: "button", dataset: { test },
+    onclick: event => { event.stopPropagation(); void current()?.[key]?.run(); } });
+  const workButton = jobButton("vt-work", "workShift");
+  const shopButton = jobButton("vt-shop-action", "shopAction");
+  function renderJob(button, action, symbol, label, description) {
+    const { blocked, fresh } = action;
+    button.disabled = !!blocked;
+    button.setAttribute("aria-label", [label, blocked || description].filter(Boolean).join("・"));
+    const tag = blocked ? (action.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
+    button.replaceChildren(el("span.vt-battle-ink", { "aria-hidden": "true" }, [
+      el("span.vt-job-icon", { html: icon(symbol) }),
+      el("span.vt-battle-label", { text: label }),
+      tag ? el("span.vt-job-tag", { text: tag }) : null,
+    ]));
+    return button;
+  }
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
   const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
     dataset: { test: "vt-shop-invite" }, onclick: event => {
@@ -509,19 +524,17 @@ export function createMapScene(frame) {
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
-    if (pin.shopAction) {
-      const { label, sub, fresh: shopFresh } = pin.shopAction;
-      shopButton.classList.toggle("fresh", !!shopFresh);
-      shopButton.setAttribute("aria-label", `${label}・${sub}`);
-      shopButton.replaceChildren(el("span", { html: icon("calendar") }), label);
-    }
-    name.replaceChildren(
+    const jobs = [];
+    if (pin.workShift) jobs.push(renderJob(workButton, pin.workShift, "briefcase", "仕事する", `${pin.name}で店番`));
+    if (pin.shopAction) jobs.push(renderJob(shopButton, pin.shopAction, "truck", pin.shopAction.label, pin.shopAction.sub));
+    const heading = [
       el("b", { text: pin.name }),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
       battleButton.hidden ? type : el("span.vt-battle-pair", [type, battleButton]),
-      ...(pin.shopAction ? [shopButton] : []),
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
-    );
+    ];
+    if (jobs.length) name.replaceChildren(el("span.vt-workplace", heading), el("span.vt-shop-jobs", jobs));
+    else name.replaceChildren(...heading);
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
@@ -613,6 +626,7 @@ export function createMapScene(frame) {
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
 
   function renderSheet() {
+    if (workButton.inert !== listOpen) workButton.inert = listOpen;
     if (shopButton.inert !== listOpen) shopButton.inert = listOpen;
     if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
@@ -719,6 +733,7 @@ export function createMapScene(frame) {
         dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
         marks: down ? {} : { down: ["list", "一覧"] },
         a: overview ? { text: "拡大", label: "地図を拡大" }
+          : pin?.workShift && canGo(single) ? { text: "入る", label: `${pin.name}に客として入る` }
           : pin && canGo(single) ? { text: rest ? "休む" : returning ? "戻る" : "行く", label: rest ? "家で休む" : returning ? pin.name : `${pin.name}へ行く` }
           : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });

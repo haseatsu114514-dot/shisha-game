@@ -25,7 +25,7 @@ import { tokyoVanBlock, TOKYO_VAN_SLOTS } from "./ch5-travel.js";
 import { openShop } from "../daily/shop.js";
 import { TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { modal } from "../core/ui.js";
-import { runMukaiShift, loadMukaiShift, MUKAI_SHIFT_STAMINA, mukaiShiftPayText } from "./tokyo-mukai.js";
+import { runMukaiShift, loadMukaiShift, MUKAI_SHIFT_STAMINA, mukaiShiftPayText, mukaiWorkShift, MUKAI_SEAT, takeMukaiSeat } from "./tokyo-mukai.js";
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { reflectAt } from "../daily/reflection.js";
 import { TOKYO_OUTINGS, TETSUKO_NAME_SCENE, hearTetsukoName, outingDialogueId, outingCounts, OUTINGS_FLAG } from "./ch3-outing-progress.js";
@@ -63,7 +63,7 @@ const rivalSpot = fields => Object.freeze(Object.defineProperty({ region: TOKYO,
 export const TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch5_tokyo_mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店", face: "mukai_master",
     preview: "bg_mukai_shop", stamina: MUKAI_SHIFT_STAMINA, shift: true, talks: ["ch5_tokyo_mukai_help", "ch5_tokyo_mukai_help_b", "ch5_tokyo_mukai_help_c"],
-    desc: "ムカイさんの店のシフト（店番）。帰りに裏口のてつこにも会える。" }),
+    desc: "ムカイさんの店。客席で一服したり、ましろちゃんと話したりできる。" }),
   rivalSpot({ id: "ch5_tokyo_steve", charId: "steve", label: "Smoke & Glory", area: "スティーブの店", x: 23.3, y: 36.1, theme: "rival", glyph: "煙", face: "steve",
     preview: "bg_steve_shop", stamina: -16, stat: "technique",
     talks: chapterFiveTalkIds("ch5_tokyo_steve"), desc: "タイマーの並ぶ店。二口目までの一台。" }),
@@ -127,7 +127,8 @@ const chainPin = (entry, value) => (chainStageAt(value, entry.id)
   : entry;
 /** 東京の地図に出す今の行き先（帰りの配送便は昼だけ）。 */
 export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entry.id !== "ch5_tokyo_kumogama" || workshopOpen(value)).map(entry => entry.id === HOME_ID ? vanPin(entry, value)
-  : entry.id === "ch5_tokyo_mukai" ? Object.freeze({ ...chainPin(entry, value), desc: `ムカイさんの店のシフト（店番・${mukaiShiftPayText(value)}）。帰りに裏口のてつこにも会える。` })
+  : entry.shift ? Object.freeze({ ...chainPin(entry, value), workShift: mukaiWorkShift(value),
+    desc: `${entry.desc}店番は${mukaiShiftPayText(value)}。` })
   : chainPin(entry, value));
 
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;
@@ -240,8 +241,9 @@ async function read(id, bg, owner, tod = timeOfDay()) {
 const TOKYO_TEACHERS = Object.freeze({ ch5_tokyo_volk: "volk" });
 
 /** 東京の行き先と「東京へ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
-export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
+export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
   if (spot.id !== TO_TOKYO_SPOT.id && spot.region !== TOKYO) return null;
+  if (work === true && !spot.shift) return { used: false, exerted: false };
   const owner = state;
   try { await loadTokyoScenes(); } catch {
     toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
@@ -301,10 +303,8 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used: true, exerted: true };
   }
   if (!spot.talks) return null;
-  if (spot.shift) {
-    // 恋人のましろがいる時は、シフトに入るか、二人で過ごすかを選ぶ（BLC03）。恋人でなければ今までどおりシフトだけ。
-    // 締めくくりを友人として迎えた後は、シフトか「ましろちゃんと話す」（♥5後の場面・#3693）を選ぶ。
-    // restack 2026-11-24: 上記の main 側の流れに、G3 の追加（♥5後の場面も恋人の時間も無い時は、ましろの小会話を巡回する選択肢）を足した。
+  if (spot.shift && work !== true) {
+    // 通常入店は客席と、ましろとの時間・てつこ。仕事を分けていない旧入口だけシフトも選べる。
     const loverReady = await prepareLoverMilestones(["mashiro"]);
     if (state !== owner) return { used: false, exerted: false };
     if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
@@ -315,13 +315,18 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     const cat = tetsukoDropIn(owner);
     const talk = loverTime ? { label: "ましろちゃんと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover" }
       : friendTalk || state.met?.mashiro ? { label: "ましろちゃんと話す", value: friendTalk ? "friend" : "talk", test: "tokyo-mukai-friend" } : null;
-    if (talk || cat) {
+    if (work === false || talk || cat) {
       const pick = await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
         ...(talk ? [{ ...talk, primary: true }] : []),
-        { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
+        work === false ? MUKAI_SEAT : { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
         ...(cat ? [cat] : []),
         { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
       if (!pick || state !== owner) return { used: false, exerted: false };
+      if (pick === "seat") {
+        const result = await takeMukaiSeat(owner);
+        if (result.used) await offerTetsuko(owner);
+        return result;
+      }
       if (pick === "tetsuko" && cat) {
         await keepDailyHud(() => visitTetsuko(owner));
         if (state === owner && tetsukoPlayedToday(owner)) save();
@@ -369,8 +374,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         }
         return { used: true, exerted: false };
       }
+      if (pick !== "shift" || work === false) return { used: false, exerted: false };
     }
-    if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
+  }
+  if (spot.shift) {
+    if (staminaGuard && !(await staminaGuard(spot.stamina)) || state !== owner) return { used: false, exerted: false };
     if (!await chapterFiveMukaiShift(owner, { holdSaveUntilActionEnds })) return { used: false, exerted: false };
     await offerTetsuko(owner);
     return { used: true, exerted: true };

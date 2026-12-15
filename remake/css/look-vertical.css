@@ -2412,29 +2412,40 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 }
 .vt-dest > .vt-rules-btn[hidden] { display: none; }
 
-/* 店の受付は「行く」と別の操作。種別の右に置き、店の写真や「一服に誘う」を隠さない。 */
-.vt-map-place:has(.vt-shop-action)::after { order: 1; }
-.vt-map-place:has(.vt-shop-action) > b { flex: none; font-size: calc(2.15 * var(--u)); letter-spacing: .04em; }
-@media (max-width: 350px) {
-  .vt-map-place:has(.vt-shop-action) { gap: .4em; }
-  .vt-map-place .vt-shop-action { gap: .3em; padding: 0 .55em; }
+/* 店名と種別の右に、VS と同じ形の仕事ボタン。2件なら2つ並べたまま次の行へ。 */
+.vt-map-place:has(.vt-shop-jobs) { flex-wrap: wrap; gap: 4px calc(.65 * var(--u)); }
+.vt-map-place:has(.vt-shop-jobs)::after { display: none; }
+.vt-workplace { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 3px calc(.65 * var(--u)); }
+.vt-map-place .vt-workplace b { font-size: max(16px, calc(2 * var(--u))); letter-spacing: .025em; }
+.vt-shop-jobs { display: flex; gap: 4px; min-width: max(128px, calc(15 * var(--u))); margin-left: auto; }
+.vt-shop-jobs:has(> :nth-child(2)) { flex-basis: 100%; }
+.vt-job {
+  --job-rim: #ffdf91; --job-fill: #f8af35; --job-dark: #362314;
+  flex: 1 0 auto; white-space: nowrap;
 }
-.vt-shop-action {
-  order: 2; display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 0 .85em;
-  border: 1px solid #d9c8ee91; border-radius: calc(1.4 * var(--u)); color: #f5efff; background: #251b35ee;
-  font: 700 max(13px, calc(1.45 * var(--u))) / 1.2 var(--gothic); cursor: pointer; touch-action: manipulation;
+.vt-shop-action { --job-rim: #e3d7ff; --job-fill: #b699ff; --job-dark: #2b1d4b; }
+.vt-map-place .vt-job .vt-battle-ink {
+  padding: 0 1.55em 0 3.6em; justify-content: center;
+  font-size: clamp(13px, 3.95vw, 17px); letter-spacing: .015em;
 }
-.vt-shop-action > span { display: flex; font-size: 1.25em; }
-.vt-shop-action.fresh { color: #ffe4ab; border-color: #ffd47b; background: linear-gradient(145deg, #523843, #23182e); }
-.vt-shop-action.fresh::after { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #ffd47b; box-shadow: 0 0 .6em #ffbf54; }
-.vt-shop-action:active { filter: brightness(1.35); }
-
+.vt-job .vt-battle-ink::before { background: var(--job-rim); }
+.vt-job .vt-battle-ink::after {
+  background: linear-gradient(112deg, var(--job-fill) 26%, var(--job-rim) 26% 29%, var(--job-dark) 29%, #121114 87%);
+}
+.vt-job-icon { position: absolute; left: 17%; display: flex; color: #211728; transform: translateX(-50%) rotate(-7deg); }
+.vt-job-icon .vt-ic { width: 1.34em; height: 1.34em; stroke-width: 2.4; }
+.vt-job-tag {
+  position: absolute; top: -.3em; right: 2%; background: #ffda77; color: #301512;
+  border: 1px solid #392024; border-radius: 1em; padding: .1em .43em; font-size: 12px; line-height: 1.2;
+}
+.vt-job:disabled { cursor: default; --job-rim: #b4afb3; --job-fill: #928e97; --job-dark: #3b373e; color: #dedbe3; }
+.vt-job:disabled .vt-job-tag { background: #dad5de; color: #2b2430; font-size: 11px; }
 /* #5161 種別の右にVS。店名が長いときは、種別とVSを一緒に次の行に送る。 */
 .vt-map-place:has(.vt-battle-pair) { flex-wrap: wrap; gap: 12px calc(.6 * var(--u)); }
 .vt-map-place:has(.vt-battle-pair)::after { display: none; }
 .vt-map-place:has(.vt-battle-pair) > b { font-size: max(17px, calc(1.8 * var(--u))); letter-spacing: .02em; }
 .vt-battle-pair { display: inline-flex; max-width: 100%; align-items: center; gap: calc(.65 * var(--u)); }
-.vt-battle-btn {
+.vt-battle-btn, .vt-job {
   display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
@@ -2461,21 +2472,21 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   text-shadow: 1px 2px #271011, 2px 3px #271011;
 }
 .vt-battle-label { display: flex; align-items: center; gap: .35em; }
-.vt-battle-btn:enabled .vt-battle-label { white-space: nowrap; }
-.vt-battle-btn:enabled .vt-battle-label::after {
-  content: ""; width: .42em; height: .42em; border: solid #ffd37e; border-width: .16em .16em 0 0; transform: rotate(45deg);
+:is(.vt-battle-btn, .vt-job):enabled .vt-battle-label { white-space: nowrap; }
+:is(.vt-battle-btn, .vt-job):enabled .vt-battle-label::after {
+  content: ""; width: .42em; height: .42em; border: solid var(--job-rim, #ffd37e); border-width: .16em .16em 0 0; transform: rotate(45deg);
 }
 .vt-battle-new {
   position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: #ffdc79;
   font: 900 italic max(11px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
 }
-.vt-battle-btn:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
+:is(.vt-battle-btn, .vt-job):focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
 .vt-battle-btn:disabled { cursor: default; }
 .vt-battle-btn:disabled .vt-battle-ink { gap: .65em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
 .vt-battle-btn:disabled .vt-battle-ink::before { background: #918b83; }
 .vt-battle-btn:disabled .vt-battle-ink::after { background: #211f20; }
 .vt-battle-btn:disabled .vt-battle-vs { font-size: 1.6em; color: #b9b4ae; }
-.vt-battle-btn:enabled:active .vt-battle-ink { transform: translateY(2px) scale(.96); }
+:is(.vt-battle-btn, .vt-job):enabled:active .vt-battle-ink { transform: translateY(2px) scale(.96); }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-battle-btn:enabled:not(:active) .vt-battle-ink { animation: vt-battle-invite 2.8s ease-in-out infinite; }
 }

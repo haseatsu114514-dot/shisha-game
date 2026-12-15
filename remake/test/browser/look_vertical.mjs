@@ -2486,6 +2486,42 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(result.overflows, false);
   }, { ...TALL, pageEntry: entry });
 
+  for (const chapter of [1, 2]) await check(`tonari-work-on-map-ch${chapter}`, async page => {
+    if (chapter === 1) await setupDaily(page);
+    else {
+      await seedChapterTwoDaily(page);
+      await waitScene(page, "menu", 40000);
+      await pressA(page); // 地元で過ごす
+      await waitScene(page, "map", 30000);
+    }
+    const selectTonari = async () => {
+      await openMapList(page);
+      await page.locator(t("vt-row-tonari")).tap();
+      await page.locator(t("vt-work")).waitFor();
+      assert.equal(await page.locator(t("vt-shop-action")).count(), 0);
+    };
+    await selectTonari();
+    if (chapter === 1) {
+      // 選択中の看板の再タップも客としての入店。
+      await page.locator(t("vt-pin-tonari")).tap();
+      await page.locator(t("vt-tonari-customer")).waitFor();
+      assert.equal(await page.locator(t("vt-tonari-baito")).count(), 0);
+      await page.locator(t("vt-chip-back")).tap();
+      await waitScene(page, "map");
+      await selectTonari();
+    }
+    await page.evaluate(() => {
+      localStorage.removeItem("suien_floor");
+      Object.assign(window.__remake.state.flags, { _intro_sumi: true, _tonari_floor_tutorial: true });
+    });
+    await page.locator(t("vt-work")).tap();
+    await page.locator(t("vt-work-start")).tap();
+    await page.locator('[data-test="vt-floor"] [data-venue="tonari"]').waitFor({ timeout: 20000 });
+    const s = await page.evaluate(() => window.__remake.state);
+    assert.equal(s.visitedDay.tonari_baito, s.day);
+    assert.equal(s.visitedDay.tonari_customer, undefined);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
     const home = await assertPadHome(page, "map");

@@ -3,11 +3,12 @@
 // 基本給（章ごとの共通テーブル）＋売上の歩合10%＋手当（魅力・調子・心得の盤 K27・呼ばれた日の上乗せ）を受け取る。
 // 店の業務用の葉なので私物は減らず、お客さんへの提供は熟練度を稼がない（2026-10-26 の規則）。
 // 旧・二択注文の定数（MUKAI_ORDERS 等）は既存参照との互換のため残す。
-import { state, save } from "../core/state.js";
-import { DB } from "../core/data.js";
+import { state, save, timeOfDay } from "../core/state.js";
+import { DB, sceneBg } from "../core/data.js";
+import { setBg, toast } from "../core/ui.js";
 import { earnStat } from "../core/stats.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { floorVenueBasePay, floorVenuePayText } from "../daily/floor-venues.js";
+import { FLOOR_VENUES, floorVenueBasePay, floorVenuePayText } from "../daily/floor-venues.js";
 import { runVenueFloorShift } from "../daily/floor-shift.js";
 import { growthFloorPerks } from "../core/growth-effects.js";
 
@@ -19,6 +20,23 @@ export const mukaiShiftPay = (value = state, called = false) =>
 export const mukaiShiftPayText = (value = state) => floorVenuePayText("mukai", value?.chapter || 3, growthFloorPerks(value)?.commission);
 export const MUKAI_SHIFT_STAMINA = -14;
 export const MUKAI_SHIFT_FLAG = "_mukai_shift_day"; // 最後に mukai のシフトに入った通算日（誘いの間隔に使う）
+
+/** 地図の「仕事する」。昼・夜どちらからでも1行動で店番できる。 */
+export function mukaiWorkShift(value = state) {
+  const { slots } = FLOOR_VENUES.mukai.entry;
+  return { note: `${slots}行動・${mukaiShiftPayText(value)}`, slots, blocked: "" };
+}
+
+export const MUKAI_SEAT = Object.freeze({ label: "客席で一服する（1行動）", value: "seat", test: "tokyo-mukai-seat" });
+
+/** 客席ではシフトの導入や勤務回数を進めない。帰りのてつこは各章の訪問と同じ。 */
+export async function takeMukaiSeat(owner) {
+  const { url, tint } = sceneBg("bg_mukai_shop", timeOfDay());
+  await setBg(url, { tint });
+  if (state !== owner) return { used: false, exerted: false };
+  toast("mukaiの客席で、ゆっくり一服した");
+  return { used: true, exerted: false };
+}
 
 export const MUKAI_ORDERS = Object.freeze([
   { id: "after_coffee", text: "コーヒーのあとに、甘すぎないのを", labels: ["ヘーゼルナッツ＋コーヒー", "ブラックティー＋オレンジ"],
