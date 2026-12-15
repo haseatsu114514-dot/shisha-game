@@ -153,7 +153,7 @@ function bowlArtSpec(id) {
         width: 2 * rx * LEAF_FILL / ROKURO_SIZE / (right - left),
         height: 2 * ry * LEAF_FILL / ROKURO_SIZE / (bottom - top),
       };
-      // 真上から描いた葉面だけを載せ、中央の穴や釉薬は各器の絵を見せる。
+      // 真上から描いた葉面だけを載せ、釉薬とファンネルの突起は各器の絵を見せる。
       return { ...BOWL_ART.suyaki_hagal, empty, rim, mouth, phunnelShape: family === "phunnel" ? shape : null };
     }
   }
@@ -183,7 +183,9 @@ function phunnelMask(shape, depth) {
 // ろくろには俯瞰の葉面、限定色には基本形と同じ投影の葉だけを重ねる。
 function leafFile(spec, pack) {
   if (!pack || !(spec.mouth || spec.finish || partialFill(pack))) return null;
-  return spec.packed(pack).replace(".png", spec.mouth ? "_top.png" : "_leaves.png");
+  // ろくろのストレートは葉自体に吸い穴がある。ファンネルは器の突起に合わせて抜く。
+  const suffix = !spec.mouth ? "leaves" : spec.phunnelShape ? "top" : "straight_top";
+  return spec.packed(pack).replace(".png", `_${suffix}.png`);
 }
 
 function bowlLayers(spec, pack, width, cls) {

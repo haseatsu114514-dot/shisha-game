@@ -1,5 +1,5 @@
 """Bake the #5187 wet cut into the existing bench sprites with Blender 4.3.
-blender -b -t 4 --factory-startup --python-exit-code 1 -P asset_sources/flavor-5187/render_packs.py -- /tmp/packs [silicone clay phunnel rokuro]
+blender -b -t 4 --factory-startup --python-exit-code 1 -P asset_sources/flavor-5187/render_packs.py -- /tmp/packs [silicone clay phunnel rokuro rokuro_straight]
 Copy bowl_packed*.png into assets/ui/making, then run build_manifest.py --making-only with those basenames.
 
 造形と参照写真は render_flavor.py と同じ（docs/shisha_reference.md §4.2）。
@@ -65,6 +65,29 @@ def opening(scene, kind):
         lathe("Open spout", [(7.4, r + .67), (z - .55, r + .20), (z, r), (z, .01)], matte, 192)
 
 
+def passage_shadow(packing, density):
+    """Shade the exposed floor below the opening, keeping the bowl's own drain visible."""
+    shade = bpy.data.materials.new("Shadow under the cut")
+    shade.use_nodes = True
+    tree = shade.node_tree
+    # A thin bed still lets light reach the floor. Fade the shade into the leaves.
+    coord = tree.nodes.new("ShaderNodeTexCoord")
+    length = tree.nodes.new("ShaderNodeVectorMath")
+    length.operation = "LENGTH"
+    tree.links.new(coord.outputs["Object"], length.inputs[0])
+    fade = tree.nodes.new("ShaderNodeMapRange")
+    fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value = 1.21
+    fade.inputs["From Max"].default_value = 1.95
+    fade.inputs["To Min"].default_value = {"low": .83, "mid": .34}.get(density, .026)
+    tree.links.new(length.outputs["Value"], fade.inputs["Value"])
+    tint = tree.nodes.new("ShaderNodeBsdfTransparent")
+    tree.links.new(fade.outputs["Result"], tint.inputs["Color"])
+    tree.links.new(tint.outputs[0], tree.nodes["Material Output"].inputs["Surface"])
+    disk = lathe("Bed shadow", [(0, 1.96), (0, .001)], shade)
+    disk.location.z = packing.bed - .10
+
+
 def composite(scene, folder, kind, name):
     scene.use_nodes = True
     tree = scene.node_tree
@@ -104,9 +127,12 @@ def render(folder, kind, density):
                 light.rotation_euler = (Vector((0, -.11, 8.12)) - light.location).to_track_quat("-Z", "Y").to_euler()
             light.data.size *= .86
             light.data.size_y *= .86
-    if kind == "rokuro":
-        # Full face for all six hand-thrown mouths; let the game mask the spout.
-        name = f"bowl_packed_clay_{density}_top"
+    top = kind in ("rokuro", "rokuro_straight")
+    straight = kind in ("clay", "rokuro_straight")
+    if top:
+        # Only the hand-thrown phunnels need a full face for the game's spout mask.
+        suffix = "straight_top" if straight else "top"
+        name = f"bowl_packed_clay_{density}_{suffix}"
         scene.render.resolution_x = scene.render.resolution_y = 448
         scene.camera.location = (0, 0, 35)
         scene.camera.rotation_euler = (0, 0, 0)
@@ -121,11 +147,13 @@ def render(folder, kind, density):
         else:
             composite(scene, folder, kind, name)
     packing = FILL[density] if density in FILL else PACKS[density]
-    leaves("phunnel" if kind in ("phunnel", "silicone") else "clay", packing)
+    if straight:
+        passage_shadow(packing, density)
+    leaves("straight" if straight else "clay" if top else "phunnel", packing)
     scene.render.dither_intensity = 0
     scene.render.filepath = str(folder / f"{name}.png")
     bpy.ops.render.render(write_still=True)
-    if kind != "rokuro" and density in PACKS:
+    if not top and density in PACKS:
         (folder / f"{name}_leaves0001.png").replace(folder / f"{name}_leaves.png")
 
 
@@ -133,6 +161,6 @@ if __name__ == "__main__":
     output, *models = sys.argv[sys.argv.index("--") + 1:]
     target = Path(output).resolve()
     target.mkdir(parents=True, exist_ok=True)
-    for model in models or [*MOUTHS, "rokuro"]:
+    for model in models or [*MOUTHS, "rokuro", "rokuro_straight"]:
         for pack in (*FILL, *PACKS):
             render(target, model, pack)

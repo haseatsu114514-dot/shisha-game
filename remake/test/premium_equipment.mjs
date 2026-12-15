@@ -123,6 +123,8 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     for (const item of craftGear.filter(e => e.type === "bowl")) {
       const cs = gearSample(item.id), files = bowlArtFiles(cs);
       const handmade = workshopBowls.includes(item);
+      const top = item.family === "straight" ? "_straight_top" : "_top";
+      const leafSuffix = handmade ? top : "_leaves";
       const mixFiles = bowlArtFiles(cs, "mix");
       showMixAmount(scale, cs, 0, item.capacity, 145);
       const [empty, low, mid, full] = scale.children;
@@ -138,7 +140,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       }
       for (const [layer, stage] of [[low, "low"], [mid, "mid"]]) {
         const leaf = handmade ? layer.children[0].children[0] : layer.children[1];
-        const file = mixFiles.find(name => name.endsWith(`_${stage}_${handmade ? "top" : "leaves"}.png`));
+        const file = mixFiles.find(name => name.endsWith(`_${stage}${leafSuffix}.png`));
         assert(file && (leaf.style.backgroundImage || leaf.style.background).includes(makingUrl(file)), item.id);
         if (handmade) assert.equal(Boolean(leaf.style.maskImage), item.family === "phunnel");
       }
@@ -147,7 +149,8 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       for (const [pack, density] of [["fluffy", "airy"], ["normal", "normal"], ["firm", "firm"]]) {
         const [body, leaves] = packingBowlPreview(cs, pack).children;
         const layer = handmade ? body.children[0] : leaves || body;
-        const file = files.find(name => name.endsWith(`_${density}${handmade ? "_top" : equipmentFinish(item) ? "_leaves" : ""}.png`));
+        const suffix = handmade || equipmentFinish(item) ? leafSuffix : "";
+        const file = files.find(name => name.endsWith(`_${density}${suffix}.png`));
         assert(file && (layer.style.backgroundImage || layer.style.background).includes(makingUrl(file)), item.id);
         assert(!layer.style.filter, item.id);
         assert.equal(mixFiles.includes(file), pack === "normal");
