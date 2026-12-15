@@ -1,5 +1,5 @@
 """Hand-thrown bowls for heads.py. Tray at z=0, grommet at 1.4 cm.
-80beat: オーナー提供の80feet実写（径6 × 高さ8.5、デニムブルー）を造形と釉薬の参考に。
+80beat: オーナー提供の80feet実写を造形・釉薬の質感の参考に、ゲーム内の紫紺と金線で仕上げる。
 See docs/shisha_reference.md §4.2, bowl-phunnel-glazed-01, bowl-solaris-suyaki-01
 and bowl-silicone-black-01. Straight and phunnel pairs share their outer profile.
 人物　なし
@@ -17,13 +17,13 @@ from math import cos, pi, sin, tau
 from render import cable, finish, lathe, mesh, rgb, rim
 
 # 80beat is a narrower size. Fit the complete manager around its rim, not
-# around the image centre. Units in cm. Keep in sync with serve.js.
+# around the image centre. Units in cm. Keep in sync with mountedHmsFit in equipment-style.js.
 SLIM_RISE = 1.3
 SLIM_SCALE = .84
 
 # Single turned section for the small phunnel, including its round foot,
 # three throwing rings, shallow cup, central spire and tapered adapter bore.
-# Width 6.40, height 9.06. Unlike the standard cups it has no slipwork.
+# Width 6.40, height 9.06. Slipwork follows the smaller rim and foot.
 SLIM = [
     (1.4, 2.12), (1.44, 2.32), (1.53, 2.47), (1.66, 2.54), (1.83, 2.54),
     (1.98, 2.47), (2.08, 2.32), (2.14, 2.03), (2.21, 1.88), (2.34, 1.8),
@@ -86,7 +86,7 @@ COLORS = {
     "obsidian_straight": "160f18 23162d 412c5b 100c1e 181426 332044 110f1b 1c1521 483051 211a2e 130e14",
     "nightside_premier_hagal": "090718 191127 342451 131731 0a0e18 1d2843 090919 191839 37204f 0a1734 0a0513",
     "kumogama_phunnel": "45231b 946c4b 5a4436 396959 6a9972 9ec993 365744 153f36 537851 dce6aa 385243",
-    "hagal_80beat": "302019 191d27 1d5380 1b4169 275d8e 19243b 436a83 12365c 1b5a87 0d233d 18191e",
+    "hagal_80beat": "302019 29192e 714380 26234b 414b83 261934 796390 202451 643a71 211d3e 18191e",
     "silicone_bowl": "0d0d0f 19191b 181819 171719 171719 18181a 171719 1a191b 1a1a1b 1b1a1d 131214",
     "frost_silicone": "13314e 236493 489fb6 80d4df 378aba 277cab 21516b 367ca1 81cbdd adf3f7 103755",
     "suyaki_hagal": "4d2516 984e29 c76d3a cd8558 b36944 b25d32 8d4724 c46a37 d48a55 a44f2b 532419",
@@ -263,19 +263,12 @@ def surface(kind):
     return weather(mat, mix.outputs[0], porous=bare or silicone, rise=SLIM_RISE if denim else 0)
 
 
-def bowl(name):
-    """Wheel throw the cup, then add the slip, inset bands and hand-painted details."""
+def section_for(name, kind):
     if name == "hagal_80beat":
-        lathe("80beat · Denim", SLIM, surface(name), n=144)
-        return
-
+        return SLIM
     # Narrow the shoulder and lip to fit a standard 8 cm lid. Keep the leg
     # and grommet unchanged. The slipwork follows this same turned profile.
     profile = [(z, r - .22 * max(0, r - 2.5)) for z, r in BOWLS[name]]
-    kind = name
-    if name.startswith("rokuro_"):
-        kind = "rokuro_phunnel" if name.endswith("_phunnel") else "rokuro"
-    body = surface(kind)
     width = profile[-1][1]
     outer = [
         (1.4, profile[0][1] - .24), *profile, (8.84, width + .03), (9.04, width),
@@ -288,14 +281,23 @@ def bowl(name):
         inner += [(7.45, .01), (6.92, .01)]
     else:
         inner += [(7.46, 1.59), (7.55, 1.21), (8.68, .94), (8.76, .83), (8.72, .64)]
-    section = outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32), (1.4, 1.39), outer[0]]
-    cup = lathe("Thrown bowl", section, body, n=144)
+    return outer + inner + [(6.84, .72), (3.88, .87), (1.52, 1.32), (1.4, 1.39), outer[0]]
+
+
+def bowl(name):
+    """Wheel throw the cup, then add the slip, inset bands and hand-painted details."""
+    kind = name
+    if name.startswith("rokuro_"):
+        kind = "rokuro_phunnel" if name.endswith("_phunnel") else "rokuro"
+    section = section_for(name, kind)
+    cup = lathe("80beat · Indigo" if name == "hagal_80beat" else "Thrown bowl", section, surface(kind), n=144)
 
     def radius(z):
-        for (a, r), (b, s) in pairwise(outer):
-            if z <= b:
+        # The first intersection is on the outside of the turned profile.
+        for (a, r), (b, s) in pairwise(section):
+            if a <= z <= b and b > a:
                 return r + (s - r) * (z - a) / (b - a)
-        return width
+        raise ValueError(f"Decoration outside {name}: {z}")
 
     def point(a, z, outset=.024):
         r = radius(z) + outset
@@ -305,13 +307,13 @@ def bowl(name):
         for z, size in rows:
             rim(z, radius(z) - size * .17, size, material)
 
-    def fluted(count, amount, twist=0):
+    def fluted(count, amount, twist=0, top=6.26):
         for v in cup.data.vertices:
             x, y = v.co.xy
             z = section[v.index // 144][0]
-            if 1.95 < z < 6.26 and x * x + y * y > 2:
+            if 1.95 < z < top and x * x + y * y > 2:
                 a = -pi + tau * (v.index % 144) / 144
-                factor = 1 + amount * cos(count * a + twist * z) * min(1, z - 1.95, 6.26 - z)
+                factor = 1 + amount * cos(count * a + twist * z) * min(1, z - 1.95, top - z)
                 v.co.x *= factor
                 v.co.y *= factor
 
@@ -334,6 +336,16 @@ def bowl(name):
     def satin(tag, tone):
         return worn_trim(tag, tone, rough=.72)
 
+    if name == "hagal_80beat":
+        # Retain 80beat's violet slip and fine gold rings on the slimmer form.
+        # Leave the rounded lip, throwing rings and adapter seat undisturbed.
+        gold = worn_trim("Honey gold", "edb961", .64, .44)
+        lilac = worn_trim("Lilac slip", "bd93d2", 0, .38)
+        trim(gold, (1.72, .051), (2.07, .038), (10.03, .046))
+        trim(lilac, (2.35, .045), (9.21, .051), (9.57, .041))
+        fluted(12, .027, top=5.06)
+        return
+
     if "silicone" in name:
         if kind == "frost_silicone":
             rubber = satin("Soft-touch moulding", "93e6ea")
@@ -341,6 +353,11 @@ def bowl(name):
             fluted(18, .059, 1.55)
             for i in range(16):
                 jewel("Ice crystal", tau * i / 16, 8.23, .38, .29, rubber)
+        else:
+            rubber = satin("Soft-touch moulding", "242329")
+            trim(rubber, (1.85, .049), (5.38, .044), (7.99, .045), (8.58, .054))
+            fluted(24, .018)
+            scroll(rubber, 7.57, 19, .155, .054)
         return
 
     if name == "suyaki_hagal":
