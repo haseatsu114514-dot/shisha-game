@@ -55,6 +55,20 @@ const DESTINATION_LABELS = {
   place: ["pin", "スポット"],
 };
 
+// 金属のタイムレコーダーと打刻カード。札から少し飛び出す絵と、固定のタップ領域を分ける。
+const SHIFT_CLOCK = `<svg viewBox="0 0 48 54" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <g stroke="#18352d" stroke-width="2">
+    <path fill="#fff2c0" d="m13 5 18-3 3 17-18 3z"/>
+    <path stroke="#bd7149" d="m18 9 9-1.5m-8.5 5 3-.5m3-.5 3-.5"/>
+    <path fill="#b3efce" d="m7 18 5-4 24-1 5 5-2 4-30 1z"/>
+    <path fill="#377f70" d="m6 21 3-3 31-1 3 4 1 25-4 4-31 1-4-4z"/>
+    <path fill="#6bb79b" d="m9 21 29-1 1 25-29 1z"/>
+    <path fill="#fff4cb" d="M34 31a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/>
+    <path d="m24 25 .3 6 4.7 2.4"/>
+    <path stroke="#fff1ac" stroke-width="2.6" d="m16 43 16-.8"/>
+  </g>
+</svg>`;
+
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
 const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
 
@@ -195,20 +209,22 @@ export function createMapScene(frame) {
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
-  const jobButton = (test, key) => el(`button.vt-job.${test}`, { type: "button", dataset: { test },
-    onclick: event => { event.stopPropagation(); void current()?.[key]?.run(); } });
-  const workButton = jobButton("vt-work", "workShift");
-  const shopButton = jobButton("vt-shop-action", "shopAction");
-  function renderJob(button, action, label, description) {
-    const { blocked, fresh } = action;
-    button.disabled = !!blocked;
-    button.setAttribute("aria-label", [label, blocked || description].filter(Boolean).join("・"));
-    const tag = blocked ? (action.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
-    button.replaceChildren(el("span.vt-shop-ticket", { "aria-hidden": "true" }, [
-      label,
+  const workButton = el("button.vt-job.vt-work", { type: "button", dataset: { test: "vt-work" },
+    onclick: event => { event.stopPropagation(); void chooseWork(); } });
+  function renderWork(pin) {
+    const { workShift, shopAction } = pin;
+    const blocked = !shopAction && workShift.blocked;
+    const fresh = workShift.fresh || shopAction?.fresh;
+    const description = shopAction ? `店番・${shopAction.label}` : `${pin.name}で店番`;
+    workButton.disabled = !!blocked;
+    workButton.setAttribute("aria-label", `仕事する・${blocked || description}`);
+    const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
+    workButton.replaceChildren(el("span.vt-shop-ticket", { "aria-hidden": "true" }, [
+      el("span.vt-work-clock", { html: SHIFT_CLOCK }),
+      el("span.vt-work-label", { text: "仕事する" }),
       tag ? el("span.vt-job-tag", { text: tag }) : null,
     ]));
-    return button;
+    return workButton;
   }
   // いつもの入店はそのまま。私的な一服は、LIMEで条件を見てから約束する。
   const inviteButton = el("button.vt-rules-btn", { type: "button", text: "一服に誘う", hidden: true,
@@ -255,6 +271,26 @@ export function createMapScene(frame) {
 
   // 左から右の順（右を押すと画面も右へ動く）
   const current = () => list.find((pin) => pin.id === sel) || null;
+
+  async function chooseWork() {
+    const pin = current();
+    const map = liveMap();
+    if (!pin?.workShift || !map || listOpen || revealSpot || document.querySelector("#modal.show")) return;
+    const { workShift, shopAction } = pin;
+    if (!shopAction) {
+      if (!workShift.blocked) await workShift.run();
+      return;
+    }
+    const choice = await modal({ title: `${pin.name}の仕事`, options: [
+      { label: "店番", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
+        primary: !workShift.blocked, test: "work-shift" },
+      { label: shopAction.label, sub: shopAction.sub, value: "dispatch", primary: !!workShift.blocked, test: "work-dispatch" },
+      { label: "戻る", value: null, test: "work-back" },
+    ] });
+    if (liveMap() !== map || map.dataset.selectedSpot !== pin.id) return;
+    if (choice === "shift" && !workShift.blocked) await workShift.run();
+    if (choice === "dispatch") await shopAction.run();
+  }
 
   /** 本編のピンを「選んだ」状態にする（本編の行き先の札・押した音も本編のまま）。 */
   function selectLive(id) {
@@ -525,15 +561,11 @@ export function createMapScene(frame) {
     name.dataset.category = pin.category;
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
-    if (pin.workShift) buttons.push(renderJob(workButton, pin.workShift, "仕事する", `${pin.name}で店番`));
-    if (pin.shopAction) buttons.push(renderJob(shopButton, pin.shopAction, pin.shopAction.label, pin.shopAction.sub));
-    const [first, ...more] = buttons;
-    // 業種ラベルと先頭のボタンは一緒に置き、次のボタンだけを折り返せるようにする。
+    if (pin.workShift) buttons.push(renderWork(pin));
+    const title = el("b", { text: pin.name });
     name.replaceChildren(
-      el("b", { text: pin.name }),
+      ...(buttons.length ? [el("span.vt-map-action-row", [title, type, ...buttons])] : [title, type]),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
-      first ? el("span.vt-map-action-pair", [type, first]) : type,
-      ...more,
       ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
     );
     card.classList.toggle("vt-dest-fresh", fresh);
@@ -628,7 +660,6 @@ export function createMapScene(frame) {
 
   function renderSheet() {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
-    if (shopButton.inert !== listOpen) shopButton.inert = listOpen;
     if (inviteButton.inert !== listOpen) inviteButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     sheet.hidden = !listOpen;

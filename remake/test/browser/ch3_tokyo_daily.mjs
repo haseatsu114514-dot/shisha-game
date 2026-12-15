@@ -81,7 +81,7 @@ await suite("ch3-tokyo-daily", async check => {
     await work.waitFor();
     const before = await get(page);
     if (mode === "work") {
-      await checkMapActionLayout(page, "mukai", ["vt-work"]);
+      await checkMapActionLayout(page, "mukai", "vt-work");
       await work.tap();
       await page.locator(dt("vt-work-cancel")).tap();
       await work.waitFor();

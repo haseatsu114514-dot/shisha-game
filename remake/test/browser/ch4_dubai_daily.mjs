@@ -8,7 +8,7 @@
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
-import { baseURL, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -422,6 +422,7 @@ await suite("ch4-dubai-daily", async check => {
     await page.locator(dt("vt-work")).waitFor();
     const before = await get(page);
     if (mode === "work") {
+      await checkMapActionLayout(page, "cafe-lantern", "vt-work");
       assert.equal(before.money, 2999);
       assert(await page.locator(dt("vt-a")).isDisabled(), "所持金不足の日は客として入店できない");
       await page.evaluate(() => localStorage.removeItem("suien_floor"));

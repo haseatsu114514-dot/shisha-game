@@ -1154,7 +1154,7 @@ await suite(suiteName, async (runCheck) => {
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
     assert.equal(await page.locator(".vt-map-place .vt-dest-type").innerText(), "シーシャ屋");
-    await checkMapActionLayout(page, "kemuriya", ["vt-battle"]);
+    await checkMapActionLayout(page, "kemuriya", "vt-battle");
     assert(await badge.locator(".vt-battle-new").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
@@ -2480,7 +2480,7 @@ await suite(suiteName, async (runCheck) => {
       await openMapList(page);
       await page.locator(t("vt-row-tonari")).tap();
       await page.locator(t("vt-work")).waitFor();
-      assert.equal(await page.locator(t("vt-shop-action")).count(), 0);
+      assert.equal(await page.locator(".vt-map-action-row button").count(), 1);
     };
     await selectTonari();
     if (chapter === 1) {

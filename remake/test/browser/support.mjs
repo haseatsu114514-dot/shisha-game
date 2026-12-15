@@ -11,7 +11,7 @@ import { installStaminaGuideReader } from "./stamina_guide_reader.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 export const baseURL = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
-const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
+export const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
 // Each case uses a new browser context: no existing player's storage is opened.
 export async function suite(name, run, {
@@ -163,7 +163,7 @@ export async function pickMapPin(page, id) {
 }
 
 // 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
-export async function checkMapActionLayout(page, spot, actionIds) {
+export async function checkMapActionLayout(page, spot, actionId) {
   const original = page.viewportSize();
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
@@ -174,30 +174,40 @@ export async function checkMapActionLayout(page, spot, actionIds) {
     }, viewport);
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();
+      const name = heading.querySelector("b");
+      const range = document.createRange();
+      range.selectNodeContents(name);
+      const ticket = heading.querySelector(".vt-shop-ticket");
+      const label = ticket?.querySelector(".vt-work-label");
+      const labelText = document.createRange();
+      if (label) labelText.selectNodeContents(label);
       return {
-        type: box(heading.querySelector(".vt-dest-type")), heading: box(heading),
+        job: label ? { ticket: box(ticket), text: labelText.getBoundingClientRect().toJSON() } : null,
+        name: box(name), nameLines: [...range.getClientRects()].map(r => r.toJSON()),
+        type: box(heading.querySelector(".vt-dest-type")),
         card: box(document.querySelector('[data-test="vt-dest"]')),
         buttons: [...heading.querySelectorAll("button")].filter(node => node.getClientRects().length)
           .map(node => ({ id: node.dataset.test, ...box(node) })),
       };
     });
-    const { type, heading, card, buttons } = layout;
-    assert.deepEqual(buttons.map(button => button.id), actionIds, spot);
-    const [first, second] = buttons;
-    const gap = first.left - type.right;
-    assert(gap > 0 && gap < 12 && Math.abs(first.y + first.height / 2 - type.y - type.height / 2) < 1,
-      `${spot}: the first action is next to the shop type at ${viewport.width}px`);
-    for (const button of buttons) {
-      assert(button.height >= (button.id === "vt-battle" ? 48 : 44) && button.left >= 0
-        && button.right <= viewport.width && button.bottom <= card.top + 1, `${spot}: clipped or undersized action`);
-    }
-    if (second) {
-      if (Math.abs(second.y - first.y) < 1) assert(second.left >= first.right, "adjacent actions do not overlap");
-      else {
-        assert(second.top >= first.bottom && Math.abs(second.right - heading.right) <= 1,
-          "only the second action wraps and aligns right");
-        assert(first.right + second.width > heading.right - 12, "actions stay together when they fit");
-      }
+    const { name, nameLines, type, card, buttons } = layout;
+    const context = `${spot} at ${viewport.width}px`;
+    assert.deepEqual(buttons.map(button => button.id), [actionId], context);
+    const [button] = buttons;
+    assert.equal(nameLines.length, 1, `${context}: the full shop name fits on one line`);
+    assert(nameLines[0].left >= 0 && nameLines[0].right <= type.left && name.right <= type.left,
+      `${context}: the shop name is visible to the left of the shop type`);
+    const middle = box => box.y + box.height / 2;
+    assert(Math.abs(middle(name) - middle(type)) <= 1 && Math.abs(middle(type) - middle(button)) <= 1,
+      `${context}: name, type and action share one row`);
+    const gap = button.left - type.right;
+    assert(gap > 0 && gap < 12, `${context}: the action is next to the shop type`);
+    assert(button.height >= (actionId === "vt-battle" ? 48 : 44) && button.width >= 44
+      && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
+    if (layout.job) {
+      const { ticket, text } = layout.job;
+      assert(ticket.left >= button.left - 1 && ticket.right <= button.right + 1
+        && text.left >= ticket.left && text.right <= ticket.right, `${context}: text and ticket must fit ${JSON.stringify(layout.job)}`);
     }
     await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
   }
