@@ -144,6 +144,7 @@ function readPins(source, square, region) {
       const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
       const role = person.dataset.personRole;
       return {
+        id: person.dataset.personId || null,
         src: person.localName === "img" ? person.currentSrc || person.src : "",
         name: shop && role === "owner" && name === "見知らぬ客" ? "？？？" : name,
         role,
@@ -153,7 +154,7 @@ function readPins(source, square, region) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "",
+      id: pin.dataset.spot || "", challenge: pin.challenge,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
