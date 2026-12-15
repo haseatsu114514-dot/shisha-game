@@ -4,50 +4,14 @@ denoise.py で仕上げて remake/img/ui/served/ に保存 (WebP 94, method 6)�
 """
 import os
 import sys
-from math import cos, radians, sin, tan
+from math import radians, tan
 from pathlib import Path
 
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from heat import HMS, SLEEVES, shield
-from render import mesh, rgb, studio
-
-
-def reflections():
-    """Reflect the room in the metal and glassy glaze, even below the tray.
-    Keep the main strip lights for diffuse illumination and edge highlights.
-    """
-    for angle, width, bottom, top, tone, strength in [
-        (-111, 10, -29, 22, "b5c9dd", .75),
-        (-75, 19, -34, 29, "f6e7ca", 2.4),
-        (-51, 3, -25, 17, "fff8ed", 4.5),
-        (-40, 10, -30, 29, "261911", .4),
-        (-18, 11, -17,  7, "be9167", .45),
-        (  6,  5, -27, 32, "0d0c11", .5),
-        ( 23,  3, -20, 20, "fff9ee", 2.1),
-        ( 34,  7, -23, 21, "9eb5cc", 1.35),
-        ( 57, 11, -20, 24, "1d1413", .5),
-        ( 84, 15, -19, 37, "f9f2d7", .82),
-        (126,  5, -23, 18, "bcd6ff", 3.0),
-        (166, 19,  10, 41, "fff3d7", 1.25),
-    ]:
-        a = radians(angle)
-        mat = bpy.data.materials.new("映り込み")
-        mat.use_nodes = True
-        mat.cycles.emission_sampling = "NONE"
-        tree = mat.node_tree
-        emit = tree.nodes.new("ShaderNodeEmission")
-        emit.inputs[0].default_value = rgb(tone)
-        emit.inputs[1].default_value = strength
-        tree.links.new(emit.outputs[0], tree.nodes["Material Output"].inputs[0])
-        points = [(23*sin(a) + w*cos(a), -23*cos(a) + w*sin(a), z)
-                  for w, z in [(-width/2, bottom), (width/2, bottom), (width/2, top), (-width/2, top)]]
-        flag = mesh("窓と壁の映り込み", points, [(0, 1, 2, 3)], mat, False)
-        flag.visible_camera = flag.visible_shadow = flag.visible_diffuse = False
-        flag.visible_volume_scatter = flag.visible_transmission = False
-        flag.display_type = "WIRE"
-
+from render import studio
 
 
 def view(scene, zoom):
@@ -73,11 +37,9 @@ def render(name, folder):
     for ob in scene.objects:
         if ob.type == "LIGHT" and ob.data.type == "AREA":
             ob.location.z -= 26
-            ob.data.energy *= .54 if key in HMS else .65
-            ob.data.color = tuple(.66 * c + .34 for c in ob.data.color)
-    reflections()
+            ob.data.energy *= .65
     if key in HMS:
-        scene.world.color = (.045, .039, .039)
+        scene.world.color = (.093, .093, .108)
     for zoom in (True, False):
         view(scene, zoom)
         prefix = "detail_" if zoom else ""

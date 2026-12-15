@@ -3,8 +3,8 @@
 hmd-amaboost-onBowl, coal-inHmd-glow の各01。縮尺は stand-russian-03。
 人物　なし
 場面　提供直前の完成品
-台　　render.py と同じ。ハガルの口は受け皿から標準9.16cm、80beatは10.46cm
-HMD　 タヌキッシュ系はオーナー提供写真に合わせた深い筒と下向きの平たい把手。ロートスは鋳肌と羽根穴、アマバーストは丸穴と葉形の取手
+台　　render.py と同じ。ハガルの口は受け皿から標準9.16cm、80beatは9.86cm
+HMD　 タヌキッシュ系はオーナー提供写真に合わせた深い筒と下向きの平たい把手。他は羽根穴か炎形穴の蓋
 炭　　各ヒーマネ内の灰をまとった炭3個（開いたリッドは4個置きも描く）。隙間だけ赤熱。煙・炎なし
 ホース 本体の右ポートから奥を回り手前のハンドルへ（台の層）
 吸い口 チップなし
@@ -17,7 +17,6 @@ from math import cos, pi, sin, tau
 from pathlib import Path
 
 import bpy
-from burst import dome
 from mathutils import Matrix
 from render import band, cable, finish, mesh, mount, rgb, rim
 
@@ -25,9 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hagal-bases"))
 parts = import_module("build-heat-management")
 
 # 材質ごとに地金、縁と取手を分ける。炭の色は全機材共通。
-SLEEVES = {"tanukish_lid": "c6c7c4", "crown_lid": "d7923a", "winkwink_hagal": "b88345"}
-LOTUS = {"lotos_hagal": "95938e", "lotos_plus": "345b97", "aurora_lotos": "3ca6ac", "dr_kemuri_proto_hmd": "c6d7ed"}
-BURST = {"amaburst_hms": "c3c0ba", "amber_amaburst": "e08129", "flare_amaburst": "bd342b"}
+SLEEVES = {"tanukish_lid": "bec4cb", "crown_lid": "d7923a", "winkwink_hagal": "b88345"}
+LOTUS = {"lotos_hagal": "bec5c7", "lotos_plus": "345b97", "aurora_lotos": "3ca6ac", "dr_kemuri_proto_hmd": "c6d7ed"}
+BURST = {"amaburst_hms": "c2baba", "amber_amaburst": "e08129", "flare_amaburst": "bd342b"}
 HMS = {**SLEEVES, **LOTUS, **BURST}
 
 
@@ -65,7 +64,7 @@ def ash(edge=False):
     return mat
 
 
-def charcoal(base, radius, depth, count=3, power=90):
+def charcoal(base, radius, depth, count=3):
     crust = ash()
     edge = ash(edge=True)
     for j in range(count):
@@ -78,16 +77,14 @@ def charcoal(base, radius, depth, count=3, power=90):
     bpy.ops.object.light_add(type="POINT", location=(0, 0, base + depth * .71))
     light = bpy.context.object.data
     light.shadow_soft_size = 1.05
-    light.energy = power
+    light.energy = 90
     light.color = (1, .061, .009)
 
 
 def plating(name):
-    """Rolled steel, cast aluminium and spun lids respond differently to the same lights."""
+    """Satin metal with fine turning lines and a light heat tint around the vents."""
     color = rgb(HMS[name])[:3]
-    cast = name in LOTUS
-    rolled = name in SLEEVES
-    mat = parts.material("使い込んだ地金", color, .72 if cast else .96, .42, 0)
+    mat = parts.material("使い込んだ地金", color, .78, .48, 0)
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
     bs.inputs["Specular IOR Level"].default_value = .32
@@ -135,26 +132,9 @@ def plating(name):
         link(b, n.inputs[1])
         return n.outputs[0]
 
-    if name in BURST:
-        # The lid is turned on a lathe. Its fine tool marks follow the
-        # circumference even on the almost horizontal top of the dome.
-        wave = node("TexWave", -1080, -500)
-        wave.wave_type = "RINGS"
-        wave.rings_direction = "Z"
-        wave.inputs["Scale"].default_value = 37
-        wave.inputs["Distortion"].default_value = 2.6
-        wave.inputs["Detail Scale"].default_value = 9
-        wave.inputs["Detail"].default_value = 3
-        centre = node("VectorMath", -1300, -500)
-        centre.operation = "SUBTRACT"
-        centre.inputs[1].default_value = (.5, .5, 0)
-        link(coords, centre.inputs[0])
-        link(centre.outputs[0], wave.inputs[0])
-        grain = wave.outputs["Fac"]
-    else:
-        grain = noise(7, -500, (1.3, 1.3, 23 if rolled else 2))
+    grain = noise(8, -500, (1.3, 1.3, 68))
     patina = noise(5.6, 490, (1.4, 1.4, 2.2))
-    specks = noise(55 if cast else 41, -120)
+    specks = noise(58, -120)
     height = node("SeparateXYZ", -1150, 900)
     link(coords, height.inputs[0])
     # The seam, hot vent band and base darken unevenly. Keep the outer lip legible.
@@ -163,8 +143,8 @@ def plating(name):
         marks = [(0,.69),(.2,.92),(.53,1),(.89,.93),(1,.86)]
     rub = ramp(height.outputs["Z"], -900, 960, [(p, (v,)*3) for p, v in marks])
     oxide = product(rub, patina, -610, 590)
-    residue = ramp(specks, -840, 120, [(.27,(.21,)*3),(.33,(.54,)*3),(.415,(.93,)*3),(.7,(1.11,)*3)])
-    brushed = ramp(grain, -845, -290, [(.245,(.83,)*3),(.46,(.96,)*3),(.69,(1.05,)*3)])
+    residue = ramp(specks, -840, 120, [(.26,(.24,)*3),(.31,(.55,)*3),(.39,(.96,)*3),(.7,(1.04,)*3)])
+    brushed = ramp(grain, -845, -290, [(.28,(.66,)*3),(.46,(.96,)*3),(.69,(1.08,)*3)])
     wear = product(oxide, product(residue, brushed, -532, 12), -332, 235)
 
     def tint(factor):
@@ -177,32 +157,13 @@ def plating(name):
         (.46, tint((.92, .92, .91))), (.61, tint((.99, .99, 1))),
     ]
     link(ramp(wear, -120, 570, tones), bs.inputs["Base Color"])
-    # Darker patches scatter a little more light. A tiny waviness in the
-    # sheet bends long reflections, while cast metal has fine pitting.
-    values = (.63, .52, .44, .365) if cast else (
-        (.42, .28, .18, .15) if rolled else (.44, .34, .275, .236))
-    rough = [(pos, (r,) * 3) for pos, r in zip((.19, .32, .46, .65), values)]
+    rough = [(.19, (.62,)*3), (.32, (.54,)*3), (.46, (.47,)*3), (.65, (.405,)*3)]
     link(ramp(wear, -162, -50, rough), bs.inputs["Roughness"])
     bump = node("Bump", -92, -395)
-    bump.inputs["Strength"].default_value = .48 if cast else .19
-    bump.inputs["Distance"].default_value = .082 if cast else .013 if rolled else .008
-    link(specks if cast else grain, bump.inputs["Height"])
-    broad = node("Bump", -400, -610)
-    broad.inputs["Strength"].default_value = .26
-    broad.inputs["Distance"].default_value = .102 if rolled else .052
-    link(noise(3.8, -850, (2, 2, .55)), broad.inputs["Height"])
-    if not cast:
-        scuff = node("Bump", -370, -352)
-        scuff.inputs["Strength"].default_value = .12 if rolled else .19
-        scuff.inputs["Distance"].default_value = .027
-        link(residue, scuff.inputs["Height"])
-        link(broad.outputs[0], scuff.inputs["Normal"])
-        link(scuff.outputs[0], bump.inputs["Normal"])
-    else:
-        link(broad.outputs[0], bump.inputs["Normal"])
-    link(bump.outputs[0], bs.inputs["Normal"])
-    bs.location = (230, 180)
-    tree.nodes["Material Output"].location = (540, 180)
+    bump.inputs["Strength"].default_value = .12
+    bump.inputs["Distance"].default_value = .014
+    link(wear, bump.inputs["Height"])
+    link(bump.outputs["Normal"], bs.inputs["Normal"])
     return mat
 
 
@@ -284,32 +245,31 @@ def sleeve(name, metal, trim):
 def shield(name, count=3, cube=False):
     metal = plating(name)
     gold = name in {"crown_lid", "winkwink_hagal", "lotos_plus", "amber_amaburst", "flare_amaburst"}
-    trim = parts.material("擦れた縁", rgb("dfb875" if gold else "a5a5a0")[:3], .92, .27, .012)
+    trim = parts.material("擦れた縁", rgb("dfb875" if gold else "a5a5a0")[:3], .72, .43, .012)
     if name in SLEEVES:
         sleeve(name, metal, trim)
         width, height = (.937 if name == "winkwink_hagal" else .897), .915
     elif name in LOTUS:
-        grip = parts.material("調整ハンドル", rgb("1c1b19")[:3], .01, .64, .018)
+        grip = finish("調整ハンドル", "282433", .12, .42)
         parts.lotos(bpy.context.collection, metal, grip)
-        # The cast lid overlaps a dark joint, with a broad ridged rubber tab.
-        joint = parts.material("蓋の合わせ目", rgb("201c1b")[:3], .32, .64, 0)
-        rim(1.897, 3.567, .052, joint)
-        tab = bpy.context.scene.objects["調整ハンドル"]
-        tab.location.x = 5.05
-        tab.scale = (1.6, 1.93, 1.31)
-        tab.location.y = .43
-        for j in range(5):
-            parts.rounded_block("滑り止め", (5.04 + .27*j, .43 + .035*j, 2.5),
-                                (.115, 1.07, .12), .052, bpy.context.collection, grip, .25)
+        rim(1.897, 3.542, .052, trim)
+        rim(.67, 3.691, .044, trim)
         if name != "lotos_hagal":
             rim(2.876, 2.936, .062, trim)
             rim(1.57, 3.608, .035, trim)
             for ob in bpy.context.scene.objects:
                 if "調整プレート" in ob.name:
                     ob.data.materials[0] = trim
-        width, height = .92, 1.03
+        width, height = 1.048, 1.12
     else:
-        dome(parts, name, metal, trim)
+        grip = finish("炎の取っ手", "9f1821", .06, .52)
+        accent = finish("炎の象嵌", "ef3823" if name != "amber_amaburst" else "ffa21d", .19, .34)
+        parts.amaburst(bpy.context.collection, metal, grip, accent)
+        rim(.48, 3.50, .043, trim)
+        rim(2.484, 2.536, .042, trim)
+        for ob in bpy.context.scene.objects:
+            if "つまみ" in ob.name:
+                ob.data.materials[0] = trim
         width, height = 1.13, 1.24
     bpy.context.view_layer.update()
     for ob in bpy.context.scene.objects:
@@ -318,4 +278,4 @@ def shield(name, count=3, cube=False):
     if name in SLEEVES:
         charcoal(9.145 + .26 * height, 2.31 if count == 4 else 2.27, 2.4 if cube else 1.88, count)
     else:
-        charcoal(9.49, 1.61 if name in BURST else 1.75, 1.82 if name in BURST else 2.28, power=16 if name in BURST else 27)
+        charcoal(9.49, 1.61 if name in BURST else 1.75, 1.82 if name in BURST else 2.36)

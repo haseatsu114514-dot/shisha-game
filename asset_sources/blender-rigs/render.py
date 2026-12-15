@@ -28,7 +28,7 @@ from math import cos, pi, sin, tau
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 # 造形指示は docs/shisha_reference.md §4.2、実写は siryou の web-refs/images/
 # stand-russian-03・stand-glassBase-smoke-01・stand-stem-steel-01（全体と接続）、
@@ -702,18 +702,16 @@ SETS = {
 
 
 def assemble_head(name, t):
-    from bowls import SLIM_RISE, SLIM_SCALE, bowl
+    from bowls import STEM_RISE, bowl
     from heat import shield
 
     bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
     shield(hms_id)
-    # Scale around the seating plane, including the coals and their light.
-    if bowl_id == "hagal_80beat":
-        fit = (Matrix.Translation((0, 0, 9.145 + SLIM_RISE)) @ Matrix.Scale(SLIM_SCALE, 4)
-               @ Matrix.Translation((0, 0, -9.145)))
+    # Raise the whole heat manager, including its charcoal and light.
+    if bowl_id in STEM_RISE:
         for obj in bpy.context.scene.objects:
             if not obj.parent:
-                obj.matrix_world = fit @ obj.matrix_world
+                obj.location.z += STEM_RISE[bowl_id]
     bowl(bowl_id)
     objects = set(bpy.context.scene.objects)
     for obj in objects:
