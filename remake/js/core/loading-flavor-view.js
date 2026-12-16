@@ -58,9 +58,4 @@ export async function prepareFlavor(flavors = LOADING_FLAVORS, options) {
 export function showFlavor(root, { content }) {
   root.classList.add("has-flavor");
   root.querySelector(".loading-card").replaceChildren(content);
-  root.querySelector(".loading-proceed").insertAdjacentHTML("beforeend", `<svg class="loading-countdown" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
-    <circle cx="16" cy="16" r="14" opacity=".18"/>
-    <circle class="loading-time" cx="16" cy="16" r="14" pathLength="1" transform="rotate(-90 16 16)"/>
-    <path d="M9 16h14m-6-6 6 6-6 6"/>
-  </svg>`);
 }

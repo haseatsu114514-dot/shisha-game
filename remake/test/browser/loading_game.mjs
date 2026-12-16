@@ -64,6 +64,17 @@ async function checkFlavor(root) {
   assert(Math.abs(labelOffset) <= 1, "The loading label stays centered without a trailing percentage");
   assert(readable && await root.locator(".loading-bar").isVisible(), "The loading bar remains visible and legible");
   assert.equal(await root.locator(".loading-status span").innerText(), ready ? "準備完了" : "読み込み中");
+  const status = root.locator(".loading-status");
+  const prompt = root.locator(".loading-proceed");
+  assert.equal(await status.evaluate(el => getComputedStyle(el).opacity), ready ? "0" : "1",
+    "The ready prompt replaces the loading label on screen");
+  if (ready) {
+    assert.equal(await status.getAttribute("aria-label"), "準備完了。10秒後に自動で進みます");
+    assert.equal(await prompt.innerText(), "タップで進む");
+    assert(await root.getByRole("button", { name: "タップで進む", exact: true }).isEnabled());
+    assert(await prompt.evaluate(el => Number(getComputedStyle(el).opacity) > 0 && el.getBoundingClientRect().height >= 44),
+      "The prompt is visible and keeps a full touch target");
+  }
   return item.id;
 }
 
@@ -88,7 +99,6 @@ for (const [label, options] of screens) {
     await gate.waitFor();
     const id = await checkFlavor(gate);
     assert.equal(await page.locator(titleButton).count(), 0, "The title waits until the reader moves on");
-    assert.equal(await gate.locator(".loading-proceed").innerText(), "タップで進む");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
     assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The loading screen prepares title music silently");
     assert(await page.evaluate(() => window.bootDataReadyAtTitleAudio), "Title music starts loading after the boot data is ready");
@@ -152,12 +162,15 @@ await check("missing-boot-package-opens-the-title-without-input", async page => 
   assert.equal(await flavorHistory(page), null, "Missing art must not count as shown");
 }, { mode: "always", entry: preview });
 await check("preview-selects-a-flavor-without-changing-history", async page => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => localStorage.setItem("suien_remake_loading_flavors_shown", '["lemon"]'));
   await page.locator("#flavor").selectOption("cassis");
   await page.locator('[data-demo="flavor"]').click();
   const gate = page.locator(".loading-gate.has-flavor.is-ready");
   await gate.waitFor();
   assert.equal(await checkFlavor(gate), "cassis");
+  assert.equal(await gate.locator(".loading-bar-fill").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
+  assert.equal(await gate.locator(".loading-proceed").evaluate(el => getComputedStyle(el).animationName), "none");
   await gate.locator(".loading-proceed").tap();
   await page.locator(".loading-gate").waitFor({ state: "detached" });
   assert.match(await page.locator("#result").textContent(), /準備完了/);
