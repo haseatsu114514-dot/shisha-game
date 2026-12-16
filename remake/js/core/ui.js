@@ -854,7 +854,7 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
@@ -898,7 +898,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: el("span", { html: keepWords(body) }).textContent,
+        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }

@@ -2382,74 +2382,279 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 }
 .vt-dest > .vt-rules-btn[hidden] { display: none; }
 
-/* 店の受付は「行く」と別の操作。種別の右に置き、店の写真や「一服に誘う」を隠さない。 */
-.vt-map-place:has(.vt-shop-action)::after { order: 1; }
-.vt-map-place:has(.vt-shop-action) > b { flex: none; font-size: calc(2.15 * var(--u)); letter-spacing: .04em; }
-@media (max-width: 350px) {
-  .vt-map-place:has(.vt-shop-action) { gap: .4em; }
-  .vt-map-place .vt-shop-action { gap: .3em; padding: 0 .55em; }
+/* NEW や本編の用事が付いても、店名・業種・操作は一列のまま。 */
+.vt-map-place:has(.vt-map-action-row) { container-type: inline-size; flex-wrap: wrap; gap: 3px .5em; }
+.vt-map-place:has(.vt-map-action-row)::after { display: none; }
+.vt-map-action-row { display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: calc(.6 * var(--u)); }
+.vt-map-action-row > button { margin-inline-start: auto; }
+.vt-map-place .vt-map-action-row > b { flex: none; font-size: clamp(15px, 4.8cqi, 19px); letter-spacing: .015em; white-space: nowrap; }
+.vt-map-action-row .vt-dest-type { white-space: nowrap; }
+/* 勤務先にライバルが居合わせた時は、札を縮めず店名の下に並べる。 */
+.vt-map-action-row:has(.vt-battle + .vt-work) { flex-wrap: wrap; row-gap: 0; }
+.vt-map-action-row:has(.vt-battle + .vt-work)::before { content: ""; flex-basis: 100%; order: 1; height: 6px; }
+.vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; flex: 1 1 46%; margin: 0; }
+@container (max-width: 315px) {
+  .vt-map-action-row { gap: 4px; }
+  .vt-map-action-row .vt-dest-type { padding-inline: 4px; }
+  .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
+  .vt-map-place .vt-map-action-row > b { font-size: 14px; letter-spacing: 0; }
 }
-.vt-shop-action {
-  order: 2; display: inline-flex; align-items: center; gap: .4em; min-height: 44px; padding: 0 .85em;
-  border: 1px solid #d9c8ee91; border-radius: calc(1.4 * var(--u)); color: #f5efff; background: #251b35ee;
-  font: 700 max(13px, calc(1.45 * var(--u))) / 1.2 var(--gothic); cursor: pointer; touch-action: manipulation;
-}
-.vt-shop-action > span { display: flex; font-size: 1.25em; }
-.vt-shop-action.fresh { color: #ffe4ab; border-color: #ffd47b; background: linear-gradient(145deg, #523843, #23182e); }
-.vt-shop-action.fresh::after { content: ""; width: .55em; height: .55em; border-radius: 50%; background: #ffd47b; box-shadow: 0 0 .6em #ffbf54; }
-.vt-shop-action:active { filter: brightness(1.35); }
 
-/* #5161 種別の右にVS。店名が長いときは、種別とVSを一緒に次の行に送る。 */
-.vt-map-place:has(.vt-battle-pair) { flex-wrap: wrap; gap: 12px calc(.6 * var(--u)); }
-.vt-map-place:has(.vt-battle-pair)::after { display: none; }
-.vt-map-place:has(.vt-battle-pair) > b { font-size: max(17px, calc(1.8 * var(--u))); letter-spacing: .02em; }
-.vt-battle-pair { display: inline-flex; max-width: 100%; align-items: center; gap: calc(.65 * var(--u)); }
-.vt-battle-btn {
+/* 地図の追加操作。記号と行動名、当たり判定は共通。対戦は赤と黒の切り抜き。 */
+.vt-map-cta {
   display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
-.vt-battle-btn[hidden], .vt-battle-new[hidden] { display: none; }
-.vt-battle-ink {
-  position: relative; isolation: isolate; display: flex; align-items: center; gap: .35em;
-  padding: 0 1.3em 0 .6em; min-height: 48px;
+.vt-map-cta:is(:enabled, .vt-work) { container-type: inline-size; flex: 0 1 clamp(120px, calc(14 * var(--u)), 160px); }
+.vt-map-cta[hidden], .vt-map-cta-tag[hidden] { display: none; }
+.vt-map-cta-face {
+  position: relative; isolation: isolate; display: grid; align-items: center; justify-items: center;
+  grid-template-columns: 44% 56%; min-height: 48px;
   font: 900 max(15px, calc(1.65 * var(--u)))/1.25 var(--gothic); letter-spacing: .04em;
   filter: drop-shadow(0 3px 1px #100b0ae6) drop-shadow(0 0 5px #16080288);
   pointer-events: none;
 }
-.vt-battle-ink::before, .vt-battle-ink::after {
+.vt-map-cta-face::before, .vt-map-cta-face::after {
   content: ""; position: absolute; inset: 7% 0 4%; z-index: -1;
   clip-path: polygon(0 20%, 23% 14%, 19% 2%, 55% 8%, 100% 0, 93% 47%, 99% 45%, 90% 94%, 18% 100%, 20% 91%, 1% 96%, 7% 59%);
   background: #ffe8b9;
 }
-.vt-battle-ink::after {
+.vt-map-cta-face::after {
   inset: calc(7% + 2px) 3px calc(4% + 2px) 3px;
-  background: linear-gradient(113deg, #ac1527, #f34426 44%, #ffca65 44% 47%, #27191a 47%, #121214 90%);
+  background: linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%);
 }
-.vt-battle-vs {
-  color: #fff9de; font: 1000 italic max(32px, calc(3.9 * var(--u)))/1 var(--gothic); padding-right: .24em;
-  letter-spacing: -.08em; transform: rotate(-9deg) skewX(-7deg); -webkit-text-stroke: .035em #271011;
+.vt-map-cta-mark {
+  color: #fff9de; font: 1000 italic clamp(24px, 25cqi, 38px)/1 var(--gothic);
+  letter-spacing: -.08em; transform: rotate(-7deg); -webkit-text-stroke: .035em #271011;
   text-shadow: 1px 2px #271011, 2px 3px #271011;
 }
-.vt-battle-label { display: flex; align-items: center; gap: .35em; }
-.vt-battle-btn:enabled .vt-battle-label { white-space: nowrap; }
-.vt-battle-btn:enabled .vt-battle-label::after {
-  content: ""; width: .42em; height: .42em; border: solid #ffd37e; border-width: .16em .16em 0 0; transform: rotate(45deg);
+.vt-map-cta-action {
+  justify-self: stretch; display: flex; align-items: center; justify-content: center;
+  column-gap: .38em; padding-inline-end: 14%; line-height: 1;
 }
-.vt-battle-new {
-  position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: #ffdc79;
-  font: 900 italic max(11px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
+.vt-map-cta:is(:enabled, .vt-work) .vt-map-cta-action { font-size: clamp(13px, 13cqi, 19px); white-space: nowrap; }
+.vt-map-cta-arrow {
+  flex: none; width: .43em; height: .43em; border: solid var(--cta-arrow, #ffd37e); border-width: .16em .16em 0 0; transform: rotate(45deg);
 }
-.vt-battle-btn:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
-.vt-battle-btn:disabled { cursor: default; }
-.vt-battle-btn:disabled .vt-battle-ink { gap: .65em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
-.vt-battle-btn:disabled .vt-battle-ink::before { background: #918b83; }
-.vt-battle-btn:disabled .vt-battle-ink::after { background: #211f20; }
-.vt-battle-btn:disabled .vt-battle-vs { font-size: 1.6em; color: #b9b4ae; }
-.vt-battle-btn:enabled:active .vt-battle-ink { transform: translateY(2px) scale(.96); }
+.vt-map-cta-tag {
+  position: absolute; right: 5%; top: -.6em; padding: .12em .5em; color: #33160f; background: var(--cta-badge, #ffdc79);
+  font: 900 italic max(12px, calc(1.15 * var(--u)))/1.1 var(--gothic); transform: rotate(-5deg);
+}
+.vt-map-cta:focus-visible { outline: 2px solid #ffdf96; outline-offset: 3px; }
+.vt-map-cta:disabled { cursor: default; }
+.vt-battle:disabled .vt-map-cta-face { grid-template-columns: auto 1fr; gap: .5em; padding: .45em .8em; color: #e3e1de; font-size: max(13px, calc(1.45 * var(--u))); }
+.vt-battle:disabled .vt-map-cta-action { padding-inline-end: 4%; line-height: 1.25; text-wrap: balance; }
+.vt-map-cta:disabled .vt-map-cta-arrow { display: none; }
+.vt-map-cta:disabled .vt-map-cta-face::before { background: #918b83; }
+.vt-map-cta:disabled .vt-map-cta-face::after { background: #211f20; }
+.vt-map-cta:disabled .vt-map-cta-mark { color: #b9b4ae; }
+.vt-map-cta:disabled .vt-map-cta-tag { color: #342e31; background: #d7d0cf; }
+.vt-battle:disabled .vt-map-cta-mark { font-size: 1.6em; }
+.vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { filter: brightness(1.16); }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-battle-btn:enabled:not(:active) .vt-battle-ink { animation: vt-battle-invite 2.8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { transform: translateY(2px) scale(.96); }
+  body:not(.reduce-shake) .vt-battle:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
 }
-@keyframes vt-battle-invite {
+@keyframes vt-map-cta-invite {
   0%, 24%, 100% { transform: translateY(0); }
   10% { transform: translateY(-4px) rotate(-2deg); }
 }
+
+/* 地図の「仕事する」は勤務票の半券。切り欠きと打刻の動きは紙だけに付ける。 */
+.vt-map-cta.vt-work {
+  --cta-arrow: #00776e; --cta-badge: #ffda88;
+  --stub: #11847f; --paper: #fff2cc; --edge: #ffe4a3;
+  min-width: 98px; color: #183637;
+}
+.vt-work:disabled { --stub: #625f58; --paper: #d9d5c9; --edge: #979288; color: #4a4843; }
+.vt-work .vt-map-cta-face {
+  grid-template-columns: 29% 71%; letter-spacing: 0;
+}
+.vt-map-cta.vt-work .vt-map-cta-face::before {
+  rotate: -2deg;
+  inset: 6% 0; border: 2px solid var(--edge); border-radius: 3px;
+  clip-path: polygon(0 0, 100% 0, 100% 39%, 96% 50%, 100% 61%, 100% 100%, 0 100%, 0 61%, 4% 50%, 0 39%);
+  background: linear-gradient(90deg, var(--stub) 29%, var(--paper) 29%);
+}
+.vt-work .vt-map-cta-face::after { display: none; }
+.vt-map-cta.vt-work .vt-map-cta-mark {
+  font: 900 clamp(18px, 19cqi, 28px)/1 var(--gothic); padding-left: .1em;
+  color: white; transform: none; text-shadow: none; -webkit-text-stroke: 0;
+}
+.vt-map-cta.vt-work .vt-map-cta-action {
+  gap: .3em; padding-inline-end: 6%; font-size: clamp(12px, 12.3cqi, 19px); text-shadow: none;
+}
+.vt-work .vt-map-cta-tag { rotate: 6deg; text-shadow: none; }
+
+/* 確認の紙と選択肢は、つなぎ目を中心に同じ角度で傾ける。選択・決定は通常の縦メニューが受け持つ。 */
+.vt-shell[data-card="work"] .vt-telop {
+  --slip: repeating-linear-gradient(0deg, #bc904211 0 1px, transparent 1px 4px), #fff2d4;
+  --slip-ink: #302820; --slip-green: #006961;
+  --slip-pad: clamp(16px, 5.5cqw, 30px);
+  isolation: isolate; align-items: center; gap: 0;
+  font: 700 clamp(14px, 4.4cqw, 22px)/1.5 var(--gothic); color: var(--slip-ink);
+}
+.vt-work-room {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #1a0f23b3, #210d1744), var(--room, none) center / cover, #271e21;
+}
+.vt-shell[data-card="work"] :is(.vt-work-ticket, .vt-choices) { flex: none; width: min(88%, 470px); }
+.vt-work-slip {
+  position: relative; padding: calc(1.4 * var(--slip-pad)) var(--slip-pad) 1.35em;
+  background: var(--slip); box-shadow: 0 .6em 2em #16090573;
+  rotate: -1.5deg; transform-origin: center bottom; text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+.vt-work-slip::before {
+  content: ""; position: absolute; left: 39%; top: -.9em; width: 22%; height: 1.5em;
+  rotate: -5deg; background: #d5b175b3;
+}
+.vt-work-head, .vt-work-pay {
+  display: flex; justify-content: space-between; gap: .4em; align-items: baseline;
+}
+.vt-work-head {
+  border-bottom: 3px double #988565; padding-bottom: .58em;
+  font-size: 1.25em; letter-spacing: .1em; white-space: nowrap;
+}
+.vt-work-head b { color: var(--slip-green); font: italic 900 1.22em/1.35 var(--gothic); letter-spacing: .04em; }
+.vt-work-ticket[data-venue="dubai"] .vt-work-head b { font-size: .9em; font-style: normal; }
+.vt-work-lines {
+  display: grid; grid-template-columns: auto 1fr; gap: .6em;
+  margin: 1.05em 0; padding: 0 0 1.05em; border-bottom: 2px dashed #b6a57d;
+}
+.vt-work-lines dt { color: #715e47; font-size: .92em; }
+.vt-work-lines dd { margin: 0; text-align: right; }
+.vt-work-pay strong { font: 900 1.72em/1.4 var(--gothic); }
+.vt-work-bonus, .vt-work-forecast { color: #67553f; text-align: right; font-size: .88em; }
+.vt-work-forecast { text-align: left; margin-top: .85em; color: var(--slip-green); }
+.vt-shell[data-card="work"] .vt-choices {
+  position: relative; margin: -1px 0 0; padding: 0 var(--slip-pad) 1.25em;
+  rotate: -1.5deg; transform-origin: center top; background: var(--slip);
+  overflow: visible; max-height: none; grid-template-columns: 1fr 2.1fr; gap: .6em;
+}
+.vt-shell[data-card="work"] .vt-choices::after {
+  content: ""; position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: .55em;
+  background: conic-gradient(from -45deg at 50% 100%, #fff2d4 90deg, transparent 91deg) center / 1.1em 100% repeat-x;
+}
+.vt-shell[data-card="work"] .vt-choices .vt-choice:not([aria-disabled="true"]) {
+  min-height: max(48px, 3em); justify-content: center; gap: 1em; padding: 0; font: inherit;
+  border: 0; border-radius: 4px; color: inherit; background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none;
+}
+.vt-shell[data-card="work"] .vt-choice i { display: none; }
+.vt-shell[data-card="work"] .vt-choices .vt-choice.primary:not([aria-disabled="true"]) {
+  grid-area: 1 / 2; font-size: 1.08em; color: #fff8e6; background: var(--slip-green); box-shadow: 0 3px #004642;
+}
+.vt-shell[data-card="work"] .vt-choice.primary::after {
+  content: ""; width: .5em; height: .5em; rotate: 45deg; border: solid currentColor; border-width: .15em .15em 0 0;
+}
+.vt-shell[data-card="work"] .vt-choice:is(:focus-visible, [aria-current="true"]:not(.primary)) {
+  outline: 2px solid var(--slip-green); outline-offset: 2px;
+}
+
+/* 申し込みと勤務票は共通の選択肢を使い、十字キーと決定のキー入力も保つ。 */
+.vt-shell[data-card] .vt-body { grid-template-rows: 100% 0; }
+.vt-shell[data-card] :is(.vt-ctrl, .vt-hud, .vt-name, .vt-glass, .vt-veil) { display: none; }
+.vt-shell[data-card] .vt-telop {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: safe center;
+  height: 100%; max-height: none; margin: 0; overflow: auto; scrollbar-width: none;
+  padding-block: env(safe-area-inset-top, 0px) var(--safe-b);
+}
+.vt-shell[data-card] .vt-choices { flex: none; max-height: none; overflow: visible; }
+.vt-shell[data-card="duel"] .vt-telop {
+  padding: max(2.8cqw, env(safe-area-inset-top, 0px)) 6cqw max(6cqw, var(--safe-b));
+  background: #151215; color: #fff4df; font: 700 4cqw/1.5 var(--gothic);
+}
+.vt-duel { display: flex; flex-direction: column; justify-content: end; flex: 1 0 auto; text-shadow: 0 2px 6px #0e0909; }
+.vt-duel-art {
+  position: absolute; inset: 0 0 auto; height: 73%; z-index: -1; overflow: hidden;
+  background: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--tint) 35%, #151215), #100e12 76%);
+}
+/* 専用絵は左に主役の小物を描いた正方形。横長の初登場絵だけ、右端の意匠を人物の左に見せる。 */
+.vt-duel-motif {
+  position: absolute; inset: 0 0 auto; height: 100cqw;
+  background: center top / cover no-repeat;
+  mask-image: linear-gradient(#000 63%, transparent);
+}
+.vt-duel[data-art="intro"] .vt-duel-motif { height: 107cqw; background-position: right top; transform: scaleX(-1); }
+.vt-duel-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg,#151215 0%,#151215ec 16%,transparent 52%),
+    radial-gradient(ellipse 90% 42% at 0% 70%,#100c10 10%,transparent);
+}
+.vt-duel-type {
+  position: absolute; left: -1%; top: min(36%, 49cqw); font: 1000 min(32cqw, calc(128cqw / var(--roman))) / 1 sans-serif;
+  letter-spacing: -.065em; color: transparent; -webkit-text-stroke: .3cqw color-mix(in srgb,var(--tint) 62%,transparent);
+  text-shadow: none; transform: skewX(-8deg) rotate(-6deg);
+}
+.vt-duel[data-art="square"] .vt-duel-type { top: 42%; opacity: .76; }
+@container vtshell (min-aspect-ratio: 1 / 2) {
+  .vt-duel-type { top: 30%; opacity: .6; }
+  .vt-duel[data-art="square"] .vt-duel-type { top: 33%; opacity: .35; }
+}
+.vt-duel-face { position: absolute; left: 65%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
+.vt-duel[data-art="square"] .vt-duel-face { left: 69%; }
+.vt-duel:is([data-rival="ageha"], [data-rival="ayatori"]) .vt-duel-face { left: 71%; width: min(34cqw, 17.5cqh); }
+.vt-duel[data-rival="da_silva"] .vt-duel-face { left: 72%; top: 36%; }
+.vt-duel-face img { position: absolute; max-width: none; height: auto; }
+.vt-duel-mode {
+  position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));
+  padding: .48em 1.6em .48em 1.25em; letter-spacing: .14em; color: #ffefce; border-left: 1.7cqw solid var(--tint);
+  background: #151215ed; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+/* 左上の星、果実、フラスコの口元には見出しを重ねない。 */
+.vt-duel:is([data-rival="sheikh"], [data-rival="da_silva"], [data-rival="dr_charcoal"]) .vt-duel-mode {
+  left: auto; right: 0; top: max(3cqw, env(safe-area-inset-top, 0px));
+  border-left: none; border-right: 1.7cqw solid var(--tint); padding-inline: 1.6em 1.25em;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
+}
+.vt-duel-bill { position: relative; margin: 46cqw 0 5cqw; padding: 0 0 5cqw; }
+.vt-duel-store { display: flex; align-items: center; gap: .8em; font-size: 3.7cqw; color: #ffdc97; letter-spacing: .16em; }
+.vt-duel-store::before { content: ""; width: 8cqw; height: .26em; background: var(--tint); }
+.vt-duel-bill h2 {
+  margin: .08em 0 .16em -.03em; color: #fff6df; text-shadow: 0 2px 7px #1d100a, 0 1px 22px #140b07;
+  font: 900 min(18cqw, calc(87cqw / var(--length))) / 1.24 var(--mincho);
+  letter-spacing: -.04em; -webkit-text-stroke: .018em;
+}
+.vt-duel-quote { font-size: 4.3cqw; margin: 0; line-height: 1.55; text-wrap: pretty; }
+.vt-duel-bill::after {
+  content: ""; position: absolute; inset: auto -6cqw 0; height: 1cqw; transform: rotate(-2deg);
+  background: linear-gradient(110deg,var(--tint) 31%,#ffd38b 31% 33%,transparent 33% 34%,#ffcb7e 34% 35%,#ffcb7e66 35%);
+}
+.vt-duel-rule { margin: 0 0 3.5cqw; font-size: 5.25cqw; }
+.vt-duel strong, .vt-duel small { font-size: max(13px,3.82cqw); line-height: 1.85; }
+.vt-duel strong { color: #ffc17d; }
+.vt-duel small { color: #f8ebdf; font-weight: 500; }
+.vt-shell[data-card="duel"] .vt-choices { margin-top: 5cqw; display: flex; flex-direction: row-reverse; gap: 3cqw; }
+.vt-shell[data-card="duel"] .vt-choices .vt-choice:not([aria-disabled]) {
+  flex: 1; min-height: max(48px,15cqw); justify-content: center; color: #fff4e2; font-size: 4.4cqw; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent; backdrop-filter: none;
+}
+.vt-shell[data-card="duel"] .vt-choices .vt-choice.primary:not([aria-disabled]) {
+  flex: 2.7; font-size: 5.5cqw; letter-spacing: .08em; text-shadow: 1px 1px #782116;
+  background: linear-gradient(115deg,#a11b1c,#d83619 82%,#ffb35f 82% 84%,#b42818 84%);
+  clip-path: polygon(5% 4%,100% 0,95% 95%,0 100%);
+}
+.vt-shell[data-card="duel"] .vt-choice i { display: none; }
+.vt-shell[data-card="duel"] .vt-choice.primary::after { content: "›"; font-size: 1.25em; }
+.vt-shell[data-card="duel"] .vt-choice:focus-visible b,
+.vt-shell[data-card="duel"] .vt-choice[aria-current=true]:not(.primary) b { text-decoration: underline; text-underline-offset: .35em; }
+.vt-shell[data-card="duel"] .vt-choice:active { transform: scale(.96); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-duel-face { animation: vt-duel-arrive .55s var(--ease-out) both; }
+  @keyframes vt-duel-arrive { from { opacity: 0; transform: translateX(9cqw); } }
+}
+/* tonari の出張受付は革のかばんと真鍮の留め具。 */
+.vt-shell .vt-choice[data-test="vt-work-dispatch"] > i {
+  position: relative; flex: none; width: 3em; height: 1.95em; margin: .5em .25em .1em 0;
+  border: .12em solid #e9b76d; border-radius: .3em; box-shadow: 0 .2em .2em #100906aa;
+  background: linear-gradient(#a96939 44%, #301810 45% 50%, #6b391f 51%);
+}
+.vt-choice[data-test="vt-work-dispatch"] i::before, .vt-choice[data-test="vt-work-dispatch"] i::after {
+  content: ""; position: absolute; left: 30%; top: -.63em; width: 40%; height: .54em;
+  border: .15em solid #d9ac6b; border-bottom: none; border-radius: .28em .28em 0 0;
+}
+.vt-choice[data-test="vt-work-dispatch"] i::after {
+  left: 41%; top: 27%; width: 18%; height: 43%; border: 1px solid #45261c; border-radius: .12em; background: #ffdd87;
+}
+.vt-choice[data-test="vt-work-dispatch"]:active i::after { transform: translateY(-40%); }

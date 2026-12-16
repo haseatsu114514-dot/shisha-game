@@ -10,7 +10,7 @@
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
 import { aimFoil, finishCountdown } from "./foil_input.mjs";
-import { suite, baseURL, openVerticalMapList } from "./support.mjs";
+import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -1153,25 +1153,9 @@ await suite(suiteName, async (runCheck) => {
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
     assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
-    const checkPosition = async () => {
-      // 端末サイズの切り替え前後の座標を混ぜない。外枠が新しい寸法になってから同じフレームで測る。
-      await page.waitForFunction(({ width, height }) => {
-        const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
-        return visualViewport.width === width && visualViewport.height === height
-          && shell?.width === width && shell.height === height;
-      }, page.viewportSize());
-      const type = page.locator(".vt-map-place .vt-dest-type");
-      assert.equal(await type.innerText(), "シーシャ屋");
-      const [box, label] = await badge.evaluate(button => [
-        button.getBoundingClientRect().toJSON(),
-        button.closest(".vt-battle-pair").querySelector(".vt-dest-type").getBoundingClientRect().toJSON(),
-      ]);
-      const gap = box.x - label.x - label.width;
-      assert(box.height >= 48 && box.x + box.width <= page.viewportSize().width, "VS fits with a full tap target");
-      assert(gap > 0 && gap < 12 && Math.abs(box.y + box.height / 2 - label.y - label.height / 2) < 1, "VS right next to the shop type");
-    };
-    await checkPosition();
-    assert(await badge.locator(".vt-battle-new").isVisible());
+    assert.equal(await page.locator(".vt-map-place .vt-dest-type").innerText(), "シーシャ屋");
+    await checkMapActionLayout(page, "kemuriya", "vt-battle");
+    assert(await badge.locator(".vt-map-cta-tag").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
       const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
@@ -1180,24 +1164,59 @@ await suite(suiteName, async (runCheck) => {
     await manual(page);
     const before = await progress();
     const duel = page.locator('.battle-vs[data-count="2"]');
-    for (const response of ["やめる", "挑む"]) {
-      await badge.tap();
-      await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
-      if (response === "挑む") {
-        await duel.waitFor();
-        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
-        await duel.tap();
-      }
-      await waitScene(page, "map");
-      assert.equal(await duel.count(), 0);
-      assert.deepEqual(await progress(), before);
-      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
-    }
+    await badge.tap();
+    const poster = page.locator('.vt-duel[data-rival="naru"]');
+    await poster.waitFor();
+    assert.equal(await poster.locator("h2").innerText(), "なる");
+    assert.match(await poster.innerText(), /KEMURIYA/);
+    assert.match(await poster.innerText(), /次の章/);
+    await poster.locator("img").evaluate(image => image.decode());
+    const motif = await poster.locator(".vt-duel-motif").evaluate(async node => {
+      const image = new Image();
+      image.src = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+      await image.decode();
+      return new URL(image.src).pathname;
+    });
+    assert.match(motif, /character_intros\/graphic\/bg_naru\.webp$/);
+    assert(await page.locator(".vt-shell[data-card=duel] .vt-telop").evaluate(panel =>
+      panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "相手とルール、選択肢が一画面に収まる");
+    await page.keyboard.press("ArrowLeft");
+    await page.locator('[data-test="vt-battle-cancel"][aria-current="true"]').waitFor();
+    await page.keyboard.press("ArrowRight");
+    await page.locator('[data-test="vt-battle-go"][aria-current="true"]').waitFor();
+    await page.locator(t("vt-battle-cancel")).tap();
+    await waitScene(page, "map");
+    assert.equal(await duel.count(), 0);
+    assert.deepEqual(await progress(), before);
+    assert.equal(await badge.locator(".vt-map-cta-tag").isVisible(), false);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
+    assert.equal(await badge.locator(".vt-map-cta-face").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
-    await checkPosition();
-  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
+    await checkMapActionLayout(page, "kemuriya", "vt-battle");
+    // "bad" は火力の乱数次第で勝つ場合もある。焦がして敗北し、同じ相手に再挑戦する。
+    for (const skill of ["burn", "good"]) {
+      await manual(page);
+      await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = null; });
+      if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.tap();
+      await page.locator(t("vt-battle-go")).tap();
+      await duel.waitFor();
+      assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+      await page.evaluate(async skill => {
+        (await import("./js/craft/session.js")).craftTest.auto = skill;
+        (await import("./js/vn/engine.js")).vnTest.turbo = true;
+      }, skill);
+      await duel.tap();
+      await waitScene(page, "craft");
+      await waitScene(page, "map", 90000);
+      assert.deepEqual(await progress(), before);
+      const outcome = await page.evaluate(async () => {
+        const { state } = await import("./js/core/state.js");
+        return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
+      });
+      assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
+    }
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
@@ -2526,6 +2545,49 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(result.lines, 1, "やつが stays on one line");
     assert.equal(result.overflows, false);
   }, { ...TALL, pageEntry: entry });
+
+  for (const chapter of [1, 2]) await check(`tonari-work-on-map-ch${chapter}`, async page => {
+    if (chapter === 1) await setupDaily(page);
+    else {
+      await seedChapterTwoDaily(page);
+      await waitScene(page, "menu", 40000);
+      await pressA(page); // 地元で過ごす
+      await waitScene(page, "map", 30000);
+    }
+    const selectTonari = async () => {
+      await openMapList(page);
+      await page.locator(t("vt-row-tonari")).tap();
+      await page.locator(t("vt-work")).waitFor();
+      assert.equal(await page.locator(".vt-map-action-row button").count(), 1);
+    };
+    await selectTonari();
+    if (chapter === 1) {
+      // 選択中の看板の再タップも客としての入店。
+      await page.locator(t("vt-pin-tonari")).tap();
+      await page.locator(t("vt-tonari-customer")).waitFor();
+      assert.equal(await page.locator(t("vt-tonari-baito")).count(), 0);
+      await page.locator(t("vt-chip-back")).tap();
+      await waitScene(page, "map");
+      await selectTonari();
+    }
+    await page.evaluate(() => {
+      localStorage.removeItem("suien_floor");
+      Object.assign(window.__remake.state.flags, { _intro_sumi: true, _tonari_floor_tutorial: true });
+    });
+    await page.locator(t("vt-work")).tap();
+    const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
+    await ticket.waitFor();
+    assert.match(await ticket.innerText(), /勤務票/);
+    assert.match(await ticket.innerText(), /体力\s*−\d+/);
+    assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
+    assert(await page.locator(".vt-shell[data-card=work] .vt-telop").evaluate(panel =>
+      panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "勤務票の明細と選択肢が一画面に収まる");
+    await page.locator(t("vt-work-start")).tap();
+    await page.locator('[data-test="vt-floor"] [data-venue="tonari"]').waitFor({ timeout: 20000 });
+    const s = await page.evaluate(() => window.__remake.state);
+    assert.equal(s.visitedDay.tonari_baito, s.day);
+    assert.equal(s.visitedDay.tonari_customer, undefined);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("tonari-menu-lime-and-menu-sheets", async (page) => {
     await setupDaily(page, { talk: true });
@@ -5407,4 +5469,26 @@ await suite(suiteName, async (runCheck) => {
     assert.ok(Math.abs(kept.height - minto.height) <= 0.5 && Math.abs(kept.top - minto.top) <= 0.5, `kept minto should not change size ${JSON.stringify({ minto, kept })}`);
     assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: body axis is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
   }, { ...TALL, pageEntry: entry });
+
+  await check("duel-poster-backgrounds", async page => {
+    const posters = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      newGame();
+      const { RIVAL_BATTLE_BASE } = await import("./js/daily/rival-battle.js");
+      const { duelCard } = await import("./js/looks/vertical/duel-card.js");
+      return Promise.all(Object.keys(RIVAL_BATTLE_BASE).map(async charId => {
+        const { verticalCard } = duelCard({ charId }, 5);
+        const motif = verticalCard.querySelector(".vt-duel-motif");
+        const image = new Image();
+        image.src = motif.style.backgroundImage.match(/url\("([^"]+)"\)/)[1];
+        await image.decode();
+        return { charId, path: new URL(image.src).pathname, square: image.naturalWidth === image.naturalHeight };
+      }));
+    });
+    assert.equal(new Set(posters.map(p => p.path)).size, posters.length, "全員が固有の背景を持つ");
+    for (const { charId, path, square } of posters) {
+      if (["naru", "kuraudo"].includes(charId)) assert.match(path, /character_intros\/graphic\/bg_/);
+      else assert(square && path.endsWith(`/duel-cards/${charId}.webp`), charId);
+    }
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）
