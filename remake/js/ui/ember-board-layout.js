@@ -1,5 +1,5 @@
 // ゲームの接続と消費は変えず、絵の上での位置だけをマスIDで指定する。紋は (0,0)。
-import { BOARD_KEYS, boardNodes } from "../../js/core/growth-board.js";
+import { BOARD_KEYS, boardNodes } from "../core/growth-board.js";
 
 const dawn = {
   // 朝日の中心軸
@@ -60,4 +60,11 @@ for (const board of BOARD_KEYS) {
     const [gx,gy] = points[board][n.id];
     return byID[n.id] = {...n, gx,gy};
   });
+}
+
+// 座標と線の曲がりは見た目だけ。本編が持つ links をそのまま結ぶ。
+export function emberEdgePath(board, a, b) {
+  const x = a.gx * 100, y = a.gy * 100, u = b.gx * 100, v = b.gy * 100;
+  const bend = board === "sense" ? Math.sign(x * v - y * u) * (Math.hypot(u - x, v - y) < 180 ? .09 : .12) : (x + u > 0 ? .1 : -.1);
+  return `M${x} ${y} Q${(x + u) / 2 + (v - y) * bend} ${(y + v) / 2 + (x - u) * bend} ${u} ${v}`;
 }

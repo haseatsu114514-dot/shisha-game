@@ -1144,6 +1144,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   }
   function onKey(e) {
     if (document.querySelector("#modal.show")) return; // 確認・見方の窓が上にある時は、その窓に任せる
+    if (direct && document.querySelector('.vt-shell[data-scene="board"]:not([hidden]) .eb-main')) return; // 縦の盤が見えていれば、そこがフォーカスと戻るを持つ。
     if (e.key === "Tab") { trapTab(e); return; }
     if (e.key !== "Escape") return;
     // 同じ Escape が、この後に開く確認の窓（window で聞いている）まで届くと、その場で「戻る」が押されて窓が一瞬で消える

@@ -155,6 +155,7 @@ function start() {
   const offKeyboard = installVerticalKeyboard(frame, {
     dir: (dir) => { scene?.dir?.(dir); wake(400); },
     a: () => { scene?.a?.(); wake(400); },
+    back: () => { scene?.back?.(); wake(400); },
   }, () => !stopped && !!scene && !scene.native && !frame.root.hidden);
 
   let stopped = false, frameId = 0, timer = 0;

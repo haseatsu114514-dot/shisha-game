@@ -1,6 +1,6 @@
 // 様式「縦画面」（煙の舞台・C案。js/looks/vertical.js・要望台帳 VPN）: 縦持ちで、本編を縦の外枠に写して遊ぶ（第1章から作り、VPN17 で全章へ）。
 // 確かめること: タイトル→会話（本編の会話の箱が縦のテロップと同じ比の幅になり、2行ずつ送れる）、返事の中継、
-// 地図（左右で隣の店・一覧・決定で店に入る）、tonari の行動選び、LIME・MENU のシート、心得の盤（縦の外枠へ移して十字キーと丸ボタンで灯す）、
+// 地図（左右で隣の店・一覧・決定で店に入る）、tonari の行動選び、LIME・MENU のシート、心得の盤（縦の全画面の盤。マス・金色ボタンと物理キーで操作）、
 // 登場カットインの縦のポスター、シーシャ作りの詰め方・蒸らし時間は縦の作る場面（外枠の札・ボタンを本編へ中継して工程が進む・VPN30。
 // 本編の操作の説明はスミさんの説明のスポットライトで、段ごとに指す所を明るく抜く・VPN32）、
 // 水入れ・穴あけ・炭焼きも縦の作る場面（外枠の長押しを本編のボタンへ pointerdown／pointerup で中継し、炭は押した瞬間に本編の炭を取る。
@@ -2795,7 +2795,7 @@ await suite(suiteName, async (runCheck) => {
     // 試作と同じ縦の盤（VPN14）: 上の題・3枚の盤の札・盤・選んでいるマスの札。本編の盤は演出の層に見えないまま開いていて、状態はそこから読む
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
     assert.equal(await page.locator("#fx > .gboard").count(), 1, "the game's board stays open behind the shell");
-    assert.equal(await page.locator(".vb-tab").count(), 3);
+    assert.equal(await page.locator(".eb-tabs [role=tab]").count(), 3);
     for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
       const icons = page.locator(selector);
       assert(await icons.count(), selector);
@@ -2805,15 +2805,21 @@ await suite(suiteName, async (runCheck) => {
       }
     }
     await assertFits(page, "board");
-    await assertPadHome(page, "board", home);
+    assert.equal(await page.locator(".vt-shell").getAttribute("data-layout"), "full");
+    assert.equal(await page.locator(`${t("vt-a")}:visible`).count(), 0, "the old large pad is not shown");
+    await page.locator(".eb-map.overview").waitFor(); // 全体が収まるカメラが確定してから測る。
+    const [boardPage, card] = await Promise.all([page.locator(t("vt-board")).boundingBox(), page.locator(t("vt-board-card")).boundingBox()]);
+    assert(card.y + card.height <= boardPage.y + boardPage.height + 1, "the card and light button fit the stage");
     const nodes = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__remake?.state?.growth?.nodes || [])));
     const litBefore = await nodes();
     const cursor = () => page.evaluate(() => document.querySelector('.vb-node[aria-pressed="true"]')?.dataset.id || "");
     // 盤の札の数と火種は本編の盤と同じ
     const wallet = await page.locator(".vb-fire b").allTextContents();
     assert.deepEqual(wallet, ["3", "0", "0", "0"], "the wallet shows three white fire");
-    // 丸ボタン: カーソルのマス（紋のすぐ上・今灯せる）を灯す。その場で確定して保存される（SBD168。仮置きと「決定」は無い）
-    await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""));
+    // 金色のアクション: カーソルのマス（紋のすぐ上・今灯せる）を灯す。その場で確定して保存される（SBD168。仮置きと「決定」は無い）
+    const primary = page.locator(t("vt-board-primary"));
+    await primary.waitFor();
+    assert.match(await primary.textContent(), /灯す|はめる|教わる/);
     const first = await cursor();
     // 選んだマスの札（SBD165〜167）: 状態は短い札（今灯せる）と払う火、何が起きるかは1行。全文は「詳しく」で開き、盤へ戻れる
     assert.equal(await page.locator(`${t("vt-board-state")} .vb-chip`).textContent(), "今灯せる");
@@ -2833,8 +2839,8 @@ await suite(suiteName, async (runCheck) => {
       new MutationObserver((records) => { for (const r of records) for (const n of r.addedNodes) if (n.classList?.contains("vb-pop")) window.__vbPops.push(n.textContent); })
         .observe(document.querySelector(".vb-pops"), { childList: true });
     });
-    await pressA(page);
-    await page.waitForFunction((id) => document.querySelector(`#fx .gb-node[data-test="board-node-${id}"]`)?.dataset.status === "unlocked", first);
+    await primary.tap();
+    await page.waitForFunction(async (id) => (await import("./js/daily/growth-board-screen.js")).boardControl()?.statusOf(id) === "unlocked", first);
     await page.locator(`.vb-node.s-unlocked[data-id="${first}"]`).waitFor({ state: "attached" });
     assert((await nodes()).includes(first), "the square is saved as soon as it is lit");
     const pops = await page.evaluate(() => window.__vbPops);
@@ -2844,26 +2850,30 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(t("vt-board-decide")).count(), 0, "no decide button outside respec");
     // 十字キーで隣のマスへ（カーソルが動き、本編の盤でも同じマスを選ぶ）
     for (const dir of ["up", "left", "right", "down"]) {
-      await pad(page, dir);
+      await page.keyboard.press(`Arrow${dir[0].toUpperCase()}${dir.slice(1)}`);
       await page.waitForTimeout(250);
       if ((await cursor()) !== first) break;
     }
     const moved = await cursor();
     assert.notEqual(moved, first, "the pad moves to a neighbouring square");
-    assert.equal(await page.evaluate(() => document.querySelector("#fx .gb-node.selected")?.dataset.test || ""), `board-node-${moved}`, "the game's board selects the same square");
+    assert.equal(await page.evaluate(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().selected), moved, "the game's board selects the same square");
     // 盤の札を替える（本編の盤の札も替わる）
     await page.locator(t("vt-board-tab-sense")).tap();
-    await page.waitForFunction(() => document.querySelector('#fx [data-test="board-tab-sense"]')?.getAttribute("aria-selected") === "true");
+    assert.equal(await page.locator(".roads path").count(), 49, "all of the sense-board connections still render");
+    assert.equal(await page.locator(".eb-nodes .node").count(), 47);
+    assert(await page.locator(".eb-nodes .node.lesson.unknown .clasp").count(), "unseen portraits have silver locks");
+    await page.waitForFunction(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().board === "sense");
     await page.locator(t("vt-board-tab-body")).tap();
-    await page.waitForFunction(() => document.querySelector('#fx [data-test="board-tab-body"]')?.getAttribute("aria-selected") === "true");
+    await page.waitForFunction(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().board === "body");
     // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
     await page.locator(t("vt-board-close")).tap();
     assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);
     await page.waitForFunction(() => !document.querySelector(".gboard"), null, { timeout: 15000 });
     await waitScene(page, "map");
+    await assertPadHome(page, "map", home);
     const litAfter = await nodes();
     assert.equal(litAfter.length, litBefore.length + 1, `one square was lit ${JSON.stringify([litBefore, litAfter])}`);
-    assert(litAfter.includes(first), "the square lit with the round button is saved");
+    assert(litAfter.includes(first), "the square lit with the card action is saved");
   }, { ...TALL, pageEntry: entry });
 
   await check("intro-cutin-poster", async (page) => {

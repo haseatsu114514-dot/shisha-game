@@ -1,5 +1,5 @@
 // 座標はマス単位。広さが変わっても同じマスを見続ける。
-export function camera(map, selection) {
+export function camera(map, selection, { onChange = () => {}, canInteract = () => true } = {}) {
   let x = 0,
     y = 0,
     scale = 1,
@@ -21,6 +21,7 @@ export function camera(map, selection) {
     if (!limits) return;
     const w = map.clientWidth,
       h = map.clientHeight;
+    if (!w || !h) return;
     step = Math.min(112, Math.max(60, Math.min(w / 5.9, h / 5.85 + 5)));
     space = { w, h };
     map.style.setProperty("--cell", step + "px");
@@ -30,6 +31,7 @@ export function camera(map, selection) {
     else focus(selection(), true);
   }
   function draw(smooth) {
+    if (!space || !limits) return;
     const unit = step * scale;
     const { w, h } = space;
     const px = w / (2 * unit) - 0.82,
@@ -40,11 +42,10 @@ export function camera(map, selection) {
     map.style.setProperty("--camera", `translate(${w / 2 - x * unit}px,${h / 2 - y * unit}px) scale(${scale})`);
     map.classList.toggle("mini", unit < 53);
     map.classList.toggle("overview", fit);
-    document.querySelector("#overview span").textContent = fit ? "寄る" : "全体";
-    document.querySelector("#out").disabled = scale <= minScale;
-    document.querySelector("#in").disabled = scale >= 1.85;
+    onChange({ fit, mini: unit < 53, canShrink: scale > minScale, canGrow: scale < 1.85 });
   }
   function focus(n, center = false) {
+    if (!n || !space || !limits) return;
     if (fit) {
       scale = 1;
       fit = false;
@@ -57,6 +58,7 @@ export function camera(map, selection) {
     draw(true);
   }
   function overview(on = !fit) {
+    if (!space || !limits) return;
     fit = on;
     scale = on ? minScale : 1;
     if (!fit) {
@@ -68,6 +70,7 @@ export function camera(map, selection) {
     draw(true);
   }
   function zoom(factor, pos, before = pos) {
+    if (!space || !limits) return;
     const orig = scale;
     scale = clamp(scale * factor, minScale, 1.85);
     if (scale === minScale) {
@@ -91,12 +94,13 @@ export function camera(map, selection) {
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y) };
   }
   map.addEventListener("pointerdown", (e) => {
-    if (map.hasAttribute("data-practice")) return;
+    if (map.hasAttribute("data-practice") || !canInteract(e)) return;
     if (e.button !== 0 || pointers.size >= 2) return;
     dragged = pointers.size > 0;
     pointers.set(e.pointerId, local(e));
     previous = gesture();
-    e.target.setPointerCapture(e.pointerId);
+    // タップの対象を保ちつつ、外に動いた指もしばらく追う。
+    try { e.target.setPointerCapture(e.pointerId); } catch { /* すでに指が離れた */ }
   });
   map.addEventListener("pointermove", (e) => {
     if (!pointers.has(e.pointerId)) return;
@@ -123,7 +127,7 @@ export function camera(map, selection) {
   map.addEventListener(
     "wheel",
     (e) => {
-      if (e.ctrlKey || map.hasAttribute("data-practice")) return;
+      if (e.ctrlKey || map.hasAttribute("data-practice") || !canInteract(e)) return;
       e.preventDefault();
       zoom(Math.exp(-e.deltaY * 0.0015), local(e));
     },
@@ -138,5 +142,8 @@ export function camera(map, selection) {
       draw(true);
     };
   }
-  return { measure, focus, zoom, overview, savePosition };
+  function reset() {
+    pointers.clear(); previous = null; dragged = false; limits = space = undefined; fit = false; scale = 1;
+  }
+  return { measure, focus, zoom, overview, savePosition, reset, get fit() { return fit; } };
 }
