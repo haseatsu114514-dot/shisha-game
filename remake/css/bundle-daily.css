@@ -708,7 +708,7 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 #stage[data-portrait-scene="reel"] .ri-panel { width: calc(100% - 56px); }
 .ri-top {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 14px 22px; font: italic 900 23px/1 var(--font); letter-spacing: .08em;
+  padding: 14px 22px; font: italic 900 24px/1 var(--font); letter-spacing: .08em;
 }
 .ri-top b::before, .ri-pages::before {
   content: ""; display: inline-block; width: 24px; height: 18px; margin-right: 12px;
