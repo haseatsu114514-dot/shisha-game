@@ -134,4 +134,11 @@ for (const [id, file] of [
   assert.ok(url.endsWith('/' + file), id);
   assert.ok(logos.namespace.allStoreLogoUrls().includes(url), id);
   assert.equal(storeLogo(id).children[0].attrs.src, storeLogoUrl(id), id);
+  // pinArt はシート全体が表示対象で、読み込み失敗時は pinArt 側の店名へ落ちる。
+  assert.equal(pin.children[0].style.width, '100%', id);
+  assert.equal(pin.children[0].style.height, '100%', id);
+  const pinName = pin.attrs['aria-label'].replace(/のロゴ$/, '');
+  pin.children[0].dispatchEvent(new Event('error'));
+  assert.equal(pin.classList.contains('missing'), true, id);
+  assert.equal(pin.textContent, pinName, id);
 }
