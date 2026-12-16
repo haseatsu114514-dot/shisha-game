@@ -47,7 +47,23 @@ async function checkFlavor(root) {
   assert.equal(await root.locator(".loading-flavor-name").textContent(), item.name);
   assert.equal(await root.locator(".loading-flavor-maker").textContent(), item.maker);
   assert.deepEqual(await root.locator(".loading-flavor-note span").allTextContents(), item.lines);
-  assert(await root.locator("svg.loading-coal").isVisible());
+  assert.equal(await root.locator(".loading-coal, .loading-tongs, .loading-emblem").count(), 0,
+    "The flavor footer has no coal, tongs or shisha");
+  const { ready, offset, labelOffset, readable } = await root.evaluate(node => {
+    const gate = node.getBoundingClientRect();
+    const bar = node.querySelector(".loading-bar").getBoundingClientRect();
+    const status = node.querySelector(".loading-status span").getBoundingClientRect();
+    return {
+      labelOffset: (status.left + status.right - gate.left - gate.right) / 2,
+      ready: node.classList.contains("is-ready"),
+      offset: (bar.left + bar.right - gate.left - gate.right) / 2,
+      readable: bar.width >= Math.min(280, gate.width * .65) && bar.height === 2,
+    };
+  });
+  assert(Math.abs(offset) <= 1, `The loading bar stays centered (offset ${offset}px)`);
+  assert(Math.abs(labelOffset) <= 1, "The loading label stays centered without a trailing percentage");
+  assert(readable && await root.locator(".loading-bar").isVisible(), "The loading bar remains visible and legible");
+  assert.equal(await root.locator(".loading-status span").innerText(), ready ? "準備完了" : "読み込み中");
   return item.id;
 }
 
