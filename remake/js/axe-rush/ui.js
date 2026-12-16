@@ -33,7 +33,12 @@ export const portrait = (id, face) => {
   return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
 
-export function playScreen(match) {
+const art = new URL("../../axe-rush/", import.meta.url).href;
+
+export const rivalPose = (id, pose, role) =>
+  `<span class="pose ${role}" data-pose="${pose}"><img alt="${role === "cut" ? CAST[id].name : ""}" src="${art}${id}.webp"></span>`;
+
+export function playScreen(match, opponent) {
   return `<section class="ar-screen play">
     <header class="hud">
       <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
@@ -47,9 +52,13 @@ export function playScreen(match) {
         <span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
       <div class="burst" hidden></div>
     </div>
+    <div class="hand" aria-hidden="true">
+      <img class="grip" alt="" src="${art}grip.webp">
+      <img class="release" alt="" src="${art}release.webp">
+    </div>
     <div class="dialogue">
-      <img class="hajime" alt="はじめ" src="${portrait("hajime", "serious")}">
-      <div class="cut"><img alt=""></div>
+      <span class="hajime pose"><img alt="はじめ" src="${art}player.webp"></span>
+      ${match ? rivalPose(opponent, "watch", "cut") : '<div class="cut"><img alt=""></div>'}
       <div class="bubble"><b></b><p></p></div>
     </div>
     <div class="console">

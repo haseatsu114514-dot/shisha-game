@@ -45,27 +45,6 @@ function cross(c, x, y, r) {
   }
 }
 
-// First-person foreground. Anchor the knuckles to the projected mesh so
-// the sleeve and hand rise with the handle, including on a cancelled swipe.
-function drawHand(c, at) {
-  c.save();
-  c.translate(at.x, at.y);
-  c.lineJoin = "round";
-  const edge = "#2a151c";
-  path(c, "M21 -21 Q42 -24 55 3 L110 55 56 107 14 45 Q-6 41 -14 29 L-23 7 -16 -17Z", "#ce6848", edge, 3);
-  path(c, "M13 -19 Q42 -22 49 4 L74 29 48 52 26 37 39 35 15 19Z", "#ffb678");
-  // Black sweatshirt and ribbed cuff.
-  path(c, "M43 50 Q42 40 55 28 L72 15 88 22 96 18 210 80 210 166 78 166 58 86 47 77Z", "#191622", "#100d16", 4);
-  path(c, "M69 20 L86 25 Q70 29 51 58 L48 51 Q50 34 69 20 M93 24 L175 64 106 49 77 66Z", "#443447");
-  path(c, "M76 17 Q55 26 44 49 L43 43 Q51 24 70 14Z", "#ff9b61");
-  path(c, "M-17 -30 Q-23 -35 -27 -26 L-25 -18 Q-29 -13 -25 -6 Q-29 0 -23 8 Q-24 16 -17 21 L-12 22 -13 12 -14 -11Z", "#ffbb83", edge, 2);
-  path(c, "M41 12 Q30 14 18 5 L8 -10 -9 -16 Q-23 -18 -23 -30 Q-22 -37 -14 -36 L15 -33 Q28 -32 38 -19 L47 -7", "#ffbc87", edge, 2.6);
-  path(c, "M-18 -25 L9 -17 27 1 38 9 Q22 7 12 -8 L-10 -16Z", "#b75843");
-  path(c, "M-19 -31 Q-19 -35 -12 -34 L-3 -32 -4 -24 -15 -26Z", "#ffe3bd", "#984639", 1);
-  path(c, "M3 -29 L15 -30 Q30 -29 37 -16 L23 -23Z", "#ffe6b2");
-  c.restore();
-}
-
 // Wood grain and stamped numbers are painted only once per lane.
 function timber(c, lane) {
   let seed = 73 + lane;
@@ -272,6 +251,7 @@ export class Board {
   constructor(root) {
     const canvas = root.querySelector("canvas");
     this.surface = canvas;
+    this.hand = root.querySelector(".hand");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
     this.wood = document.createElement("canvas");
@@ -294,10 +274,15 @@ export class Board {
     }
     this.opponent = game.actor === "opponent";
     this.lift = 0;
+    this.hand.style.removeProperty("--lift");
     const gearId = this.opponent ? "house" : game.gearId;
     if (this.gear !== gearId) {
       this.gear = gearId;
-      this.mesh = hatchet(AXE_EQUIPMENT[gearId], R * BLADE.halfLength);
+      const gear = AXE_EQUIPMENT[gearId];
+      this.mesh = hatchet(gear, R * BLADE.halfLength);
+      this.hand.style.setProperty("--steel", gear.head || "#453541");
+      this.hand.style.setProperty("--wood", gear.handle);
+      this.hand.style.setProperty("--wrap", gear.grip);
     }
     this.base.clearRect(-195, -195, 390, 390);
     this.base.drawImage(this.wood, -195, -195, 390, 390);
@@ -319,9 +304,7 @@ export class Board {
   }
   aim(phase, aim, marker, target) {
     const c = this.fx;
-    // The held pose below the board stays still while the guides sweep.
-    if (phase === "power") this.clear();
-    else c.clearRect(-196, -196, 392, 392);
+    this.clear();
     const [x, y] = point(aim.x, aim.y);
     const color = "#ffdc16";
     if (phase === "x" || phase === "y") {
@@ -357,21 +340,40 @@ export class Board {
     }
   }
 
-  // At travel zero the same mesh sits in the foreground. Only its
-  // presentation follows the finger, never the locked landing point.
+  // The foreground moves with the finger. The locked aim never moves.
   hold(shot, progress) {
     this.lift = Math.min(1, progress * 3);
-    if (shot) this.aim("power", shot.aim, shot.aim);
-    const project = viewOf(shot, R, 0, 0, this.lift);
-    drawHatchet(this.fx, this.mesh, project, 0);
-    drawHand(this.fx, project([0, 68, -37]));
+    this.hand.style.setProperty("--lift", this.lift);
+    if (!progress) this.aim("power", shot.aim, shot.aim);
   }
 
   flight(shot, t) {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    drawHatchet(this.fx, this.mesh, viewOf(shot, R, progress, 0, this.lift, this.opponent), Math.max(0, 1 - (1 - progress) * 4));
+    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent);
+    const project = at(progress);
+    // Trace the moving highlights in perspective, fading before impact.
+    if (progress < .9) {
+      const c = this.fx;
+      const trail = Array.from({ length: 6 }, (_, i) => at(Math.max(0, progress - (6 - i) * .014)));
+      trail.push(project);
+      c.save();
+      c.lineCap = "round";
+      for (const point of [[0, -13, 0], [0, 99, -42]]) {
+        let end = trail[0](point);
+        for (let i = 1; i < trail.length; i++) {
+          const start = end;
+          end = trail[i](point);
+          const fade = i / 6;
+          c.globalAlpha = fade * fade * Math.min(.74, (.9 - progress) * 4);
+          line(c, start.x, start.y, end.x, end.y, "#ff9039", 7 * fade);
+          line(c, start.x, start.y, end.x, end.y, "#fff1b4", 2 * fade);
+        }
+      }
+      c.restore();
+    }
+    drawHatchet(this.fx, this.mesh, project, Math.max(0, 1 - (1 - progress) * 4));
   }
 
   impact(shot, ms) {

@@ -323,7 +323,7 @@
         flex: 1;
         filter: brightness(.74);
       }
-      img {
+      button > img {
         position: absolute;
         height: 90%;
         bottom: 6%;
@@ -331,12 +331,6 @@
         translate: -50%;
         mask-image: linear-gradient(black 69%, transparent 99%);
       }
-      &:has(button:nth-child(3)) {
-        img { height: 84%; bottom: 8%; }
-        [data-value="hiyori"] img { left: 29%; }
-        [data-value="adam"] img { left: 55%; }
-      }
-      [data-value="maki"] img { transform: scaleX(-1); }
       strong {
         position: absolute;
         inset: auto 0 6%;
@@ -348,7 +342,7 @@
         filter: none;
         z-index: 1;
         color: var(--gold);
-        img { scale: 1.09; filter: drop-shadow(0 0 var(--ax) #ffbf5c99); }
+        > img, .avatar { scale: 1.09; filter: drop-shadow(0 0 var(--ax) #ffbf5c99); }
         strong:after {
           content: "";
           display: block;
@@ -356,6 +350,27 @@
           background: linear-gradient(90deg, transparent, var(--gold), transparent);
         }
       }
+    }
+    .featured {
+      position: absolute;
+      top: 14%;
+      width: min(111%, 56cqh);
+      left: 50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 0 var(--ax) #2d0719);
+      mask-image: linear-gradient(black 59%, transparent 97%);
+      animation: rush-enter .2s ease-out;
+    }
+    .featured + .rivals {
+      margin: auto 3% 0;
+      flex: 0 0 min(19cqh, 15 * var(--ax));
+      button { display: grid; justify-items: center; align-items: start; }
+      .avatar {
+        position: relative;
+        width: min(95%, 15cqh);
+        mask-image: linear-gradient(black 43%, transparent 87%);
+      }
+      strong { bottom: 1%; font-size: calc(2.05 * var(--ax)); }
     }
     .rules-link {
       font-size: calc(1.5 * var(--ax));
@@ -574,46 +589,68 @@
   }
   .hajime, .cut {
     position: absolute;
-    width: var(--cast);
+    translate: -50% 0;
     transform-origin: center 35%;
-    filter: drop-shadow(0 0 calc(.6 * var(--ax)) #ff76335e);
+    filter: drop-shadow(0 0 calc(.5 * var(--ax)) #140420);
   }
-  .hajime {
-    left: 23%;
-    translate: -50% 0;
-    top: calc(-.07 * var(--cast));
+  /* Each 2×2 sheet is loaded once, including the split-second release. */
+  .pose {
+    width: min(69%, 33cqh);
+    aspect-ratio: 1;
+    overflow: clip;
+    mask-image: linear-gradient(black 68%, transparent 99%);
+    img {
+      position: absolute;
+      inset: 0 auto auto 0;
+      display: block;
+      width: 200%;
+      max-width: none;
+    }
+    &[data-pose="cheer"] img, &[data-pose="throw"] img { translate: -50% 0; }
+    &[data-pose="surprise"] img { translate: 0 -50%; }
+    &.hajime[data-pose="watch"] img, &[data-pose="windup"] img { translate: -50% -50%; }
   }
-  .cut {
-    left: 76%;
-    translate: -50% 0;
+  .hajime { left: 17%; top: 4%; }
+  .cut { left: 80%; top: 1%; }
+  .cut:not(.pose) {
+    width: var(--cast);
     top: calc(-.15 * var(--cast));
-    filter: drop-shadow(0 0 calc(.65 * var(--ax)) #ff67bb80);
+    img { width: 100%; }
   }
-  .cut img { width: 100%; }
   .cut[data-id="shark"] { top: calc(-.21 * var(--cast)); }
   .cut[data-id="coach"] {
     width: calc(10 * var(--ax));
     top: 6%;
     left: 77%;
   }
-  .solo .hajime { left: 25%; }
-  .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .hajime {
-    left: 15%;
-  }
-  .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .cut:not([data-id="coach"]) {
-    left: 83%;
-  }
-  [data-actor="player"] .cut:not([data-id="coach"]),
-  [data-actor="opponent"] .hajime {
-    scale: .88;
+  .solo .hajime { left: 50%; width: min(80%, 33cqh); }
+  [data-actor="player"] .cut[data-pose="watch"],
+  [data-actor="opponent"] .hajime[data-pose="watch"] {
+    scale: .9;
     filter: brightness(.87) drop-shadow(0 0 calc(.5 * var(--ax)) #20061c);
   }
-  [data-actor="opponent"][data-phase="flight"] .cut[data-id="hiyori"] img {
-    /* The in-flight axe is already drawn by the effects canvas. */
-    clip-path: polygon(0 20%, 25% 17%, 25% 0, 100% 0, 100% 100%, 0 100%);
+  .cut[data-pose="windup"] {
+    width: min(86%, 38cqh);
+    left: 57%;
+    top: -3%;
   }
-  .ar-field[data-actor="opponent"][data-phase="flight"] .cut {
-    left: 74%;
+  .cut[data-pose="throw"] {
+    width: min(102%, 48cqh);
+    top: -33%;
+    left: 59%;
+    &[data-id="adam"] {
+      width: min(81%, 37cqh);
+      top: -7%;
+      left: 66%;
+    }
+  }
+  [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) .hajime {
+    left: -12%;
+    opacity: 0;
+  }
+  .play[data-phase="result"] .pose:is([data-pose="cheer"], [data-pose="surprise"]) {
+    top: 0;
+    width: min(74%, 35cqh);
   }
   .dialogue::after {
     content: "";
@@ -642,20 +679,51 @@
   /* Step up to the throw line. The board stays square and both drawing
      layers keep the same origin while the lane fills the phone. */
   [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
-    --target: min(49cqh, 40 * var(--ax));
+    --target: min(46cqh, 40 * var(--ax));
     &::before { scale: 1.21; }
     .hajime, .cut, .bubble { opacity: 0; }
-    .solo > div { padding-bottom: calc(.6 * var(--ax)); }
-    &[data-phase="power"] .solo > div { visibility: hidden; }
+    .solo > div { visibility: hidden; }
+    .solo > div:has([data-test="axe-steadiness"]) {
+      visibility: visible;
+      justify-self: start;
+      max-width: 45%;
+      padding: 0 0 var(--ax) var(--ax);
+      text-align: left;
+      text-wrap: balance;
+    }
     .dialogue::after { top: 80%; }
   }
-  .cut[data-id="maki"] {
-    top: calc(-.085 * var(--cast));
-    img { transform: scaleX(-1); }
+  /* Foreground is independent of target scale; the canvas owns flight and impact. */
+  .hand {
+    grid-area: 3 / 1;
+    position: absolute;
+    pointer-events: none;
+    width: min(86%, 38cqh);
+    aspect-ratio: 1;
+    top: -6%;
+    right: -4%;
+    transform-origin: 83% 95%;
+    transform: translateY(calc(-14% * var(--lift, 0))) rotate(calc(7deg * var(--lift, 0)));
+    img { display: none; width: 100%; }
   }
-  [data-actor="opponent"] .cut[data-id="maki"] {
-    left: 71%;
-    scale: 1.12;
+  [data-actor="player"]:not([data-phase="summary"]) {
+    .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .grip { display: block; }
+    &[data-reduced-motion="false"] .play[data-phase="flight"] .release { display: block; }
+  }
+  /* Tint only the exposed parts of personal gear, preserving the skin and the sleeve. */
+  [data-actor="player"]:not([data-gear-id="house"]) .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .hand::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    mask: url(grip.webp) center / contain no-repeat;
+    clip-path: polygon(0 0, 46% 0, 46% 40%, 38% 40%, 32% 48%, 0 48%,
+                       0 72%, 48% 70%, 55% 90%, 0 90%);
+    background: linear-gradient(165deg, var(--steel) 27%, var(--wood) 29% 36%, var(--wrap) 37% 69%, var(--wood) 72%);
+    mix-blend-mode: color;
+  }
+  [data-tutorial="true"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
+    .hajime { opacity: 0; }
+    .hand { right: 12%; width: min(67%, 32cqh); }
   }
   .play .board:after {
     content: "";
@@ -663,11 +731,16 @@
     inset: 100% 0 auto;
     height: 48%;
   }
+  .play[data-phase="power"] .board:after {
+    left: calc(50% - 19.5 * var(--ax));
+    width: calc(39 * var(--ax));
+    height: 75%;
+  }
   .gesture {
     display: none;
     position: absolute;
-    left: 65%;
-    top: 111%;
+    left: 17%;
+    top: 107%;
     translate: -50% 0;
     color: #fff2b6;
     pointer-events: none;
@@ -850,9 +923,14 @@
       .play::before { transition: scale .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
     }
-    [data-actor="opponent"] .play[data-phase="cpu"] .cut { animation: rush-ready .6s both; }
-    [data-actor="opponent"] .play[data-phase="flight"] .cut { animation: rush-release .42s both; }
-    [data-actor="player"] .play[data-phase="flight"] .hajime { animation: rush-release .42s both reverse; }
+    [data-reduced-motion="false"][data-actor="opponent"] {
+      .play[data-phase="cpu"] .cut { animation: rush-ready .6s both; }
+      .play[data-phase="flight"] .cut { animation: rush-release .42s both; }
+    }
+    [data-reduced-motion="false"][data-actor="player"] {
+      .play[data-phase="flight"] .release { animation: rush-follow .46s ease-out both; }
+      .play[data-phase="x"] .hand { animation: rush-raise .2s ease-out; }
+    }
   }
   @container game (min-aspect-ratio:39/75) {
     .play { --cast: 43cqh; }
@@ -974,7 +1052,7 @@
     .hajime { top: 5%; }
     .cut { top: 1%; }
     .cut[data-id="coach"] { top: 10%; }
-    .cut[data-id="maki"] { top: 5%; }
+    .cut.pose { top: 5%; }
     .solo .hajime { left: 50%; }
   }
   dialog[open]:has(.results) {
@@ -1255,6 +1333,14 @@
   0% { transform: translateY(220%); opacity: 0; }
   24% { opacity: 1; }
   82%, 100% { transform: translateY(-15%); opacity: 0; }
+}
+@keyframes rush-raise {
+  from { translate: 15% 30%; opacity: 0; }
+}
+@keyframes rush-follow {
+  from { translate: 5% 8%; }
+  24% { translate: -3% -16%; }
+  to { translate: 30% 50%; opacity: 0; }
 }
 @keyframes rush-ready {
   to { transform: rotate(5deg) translateY(-3%); }

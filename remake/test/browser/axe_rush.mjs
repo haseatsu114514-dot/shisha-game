@@ -7,6 +7,56 @@ const root = page => page.locator('[data-test="axe-game"]');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value);
 const handle = page => page.locator('[data-test="axe-pull-handle"]');
 
+// 2×2 の絵が実際に一コマだけ見えるか、読込後の画像と切り抜き枠の位置で確認する。
+async function assertPose(field, character, pose, selector) {
+  const player = character === 'player';
+  const sprite = field.locator(selector || (player ? '.hajime.pose' : '.cut.pose'));
+  const index = (player ? ['ready', 'cheer', 'surprise', 'watch'] : ['watch', 'throw', 'surprise', 'windup']).indexOf(pose);
+  assert(index >= 0);
+  assert.equal(await sprite.getAttribute('data-pose'), pose);
+  const info = await sprite.evaluate(async frame => {
+    const img = frame.querySelector('img');
+    await img.decode();
+    const box = frame.getBoundingClientRect(), sheet = img.getBoundingClientRect();
+    return { src: img.currentSrc, overflow: getComputedStyle(frame).overflow,
+      width: sheet.width / box.width, height: sheet.height / box.height,
+      x: (box.x - sheet.x) / box.width, y: (box.y - sheet.y) / box.height };
+  });
+  assert(new URL(info.src).pathname.endsWith('/axe-rush/' + character + '.webp'));
+  assert(['clip', 'hidden'].includes(info.overflow));
+  assert(Math.abs(info.width - 2) < .01 && Math.abs(info.height - 2) < .01, JSON.stringify(info));
+  // 構えと振り抜きで枠ごと少し傾く。
+  assert(Math.abs(info.x - index % 2) < .12 && Math.abs(info.y - Math.floor(index / 2)) < .12,
+    `${character} ${pose}: ${JSON.stringify(info)}`);
+}
+
+// 最初のブルの直後から、相手が投げ終えて次の投球に戻るまで。
+async function checkOpponentTurn(page, rival) {
+  const field = root(page);
+  assert.equal(await field.getAttribute('data-actor'), 'player');
+  assert.equal(Number(await field.locator('.total strong').textContent()), 6);
+  await assertPose(field, 'player', 'cheer');
+  await assertPose(field, rival, 'surprise');
+  await page.clock.runFor(400);
+  assert.equal(await field.getAttribute('data-actor'), 'opponent');
+  await assertPose(field, rival, 'windup');
+  await page.clock.runFor(450);
+  assert.equal(await field.getAttribute('data-actor'), 'opponent');
+  assert.equal(await field.getAttribute('data-phase'), 'flight');
+  assert.equal(await field.getAttribute('data-opponent-throws'), '0');
+  await assertPose(field, rival, 'throw');
+  await page.clock.runFor(900);
+  assert.equal(await field.getAttribute('data-opponent-throws'), '1');
+  const points = Number(await field.locator('.rival strong').textContent());
+  await assertPose(field, rival, points ? 'watch' : 'surprise');
+  await assertPose(field, 'player', points >= 5 ? 'surprise' : 'watch');
+  await page.clock.runFor(1500);
+  assert.equal(await field.getAttribute('data-actor'), 'player');
+  assert.equal(await field.getAttribute('data-phase'), 'choice');
+  await assertPose(field, 'player', 'ready');
+  await assertPose(field, rival, 'watch');
+}
+
 async function enter(page, opponent = null, mode = 'practice') {
   await page.evaluate(async ({ opponent, mode }) => {
     const { runAxeThrow } = await import('./js/minigames/axe.js');
@@ -31,8 +81,14 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
     await page.clock.runFor(y);
     await press();
     await press();
-    await page.clock.runFor(1650);
+    await page.clock.runFor(90);
+    const release = root(page).locator('.hand .release');
+    await release.evaluate(img => img.decode());
+    assert(await release.isVisible());
+    assert(await root(page).locator('.hand .grip').isHidden());
+    await page.clock.runFor(1560);
     assert.equal(await root(page).getAttribute('data-phase'), 'result');
+    assert(await release.isHidden());
   }
   return { act, press, throwAt };
 }
@@ -66,19 +122,28 @@ await suite('axe-rush', async check => {
       await stanceAt(page, { touch: true });
       await phase(page, 'power');
       const cue = root(page).locator('.swipe-cue');
+      const grip = root(page).locator('.hand .grip');
+      await grip.evaluate(img => img.decode());
+      const ready = await grip.boundingBox();
+      assert(ready && ready.height > 0 && ready.y < viewport.height);
       const rest = await handle(page).boundingBox();
       assert.equal(await cue.innerText(), '照準固定');
       const cdp = await page.context().newCDPSession(page);
-      const at = { x: rest.x + rest.width / 2, y: rest.y + rest.height / 2, id: 1 };
+      // Start on the illustrated knuckles as well as the action at the bottom.
+      const at = viewport.width === 390
+        ? { x: ready.x + ready.width * .4, y: ready.y + ready.height * .55, id: 1 }
+        : { x: rest.x + rest.width / 2, y: rest.y + rest.height / 2, id: 1 };
       try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 60 }] });
         assert.equal(await root(page).getAttribute('data-pulling'), 'true');
         assert.equal(await cue.innerText(), '離して投げる');
+        assert((await grip.boundingBox()).y < ready.y - 10, 'the hand rises with the swipe');
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
       } finally { await cdp.detach(); }
       assert.equal(await root(page).getAttribute('data-pulling'), 'false');
       assert.equal(await cue.innerText(), '照準固定');
+      assert(Math.abs((await grip.boundingBox()).y - ready.y) <= 1, 'the hand returns on touchCancel');
       assert(Math.abs((await handle(page).boundingBox()).y - rest.y) <= 1, 'a cancelled swipe keeps the control in its original position');
       assert.equal(await root(page).getAttribute('data-player-throws'), '0');
       await flickFromHandle(page, { touch: true, rise: 65, duration: 1100 });
@@ -94,25 +159,14 @@ await suite('axe-rush', async check => {
   await check('versus-both-throwers-share-the-lane', async page => {
     const { throwAt } = await timedGame(page, 'versus');
     const field = root(page);
-    const hajime = field.locator('.hajime'), hiyori = field.locator('.cut img');
+    const hajime = field.locator('.hajime'), hiyori = field.locator('.cut');
     assert.match(await field.locator('.total').innerText(), /はじめ/);
     assert.match(await field.locator('.rival').innerText(), /ひより/);
     assert((await hajime.boundingBox()).x < (await hiyori.boundingBox()).x);
+    await assertPose(field, 'player', 'ready');
+    await assertPose(field, 'hiyori', 'watch');
     await throwAt(900, 900);
-    assert.equal(await field.getAttribute('data-actor'), 'player');
-    assert.match(await hajime.getAttribute('src'), /hajime_excited/);
-    assert.equal(Number(await field.locator('.total strong').textContent()), 6);
-    await page.clock.runFor(850);
-    assert.equal(await field.getAttribute('data-actor'), 'opponent');
-    assert.equal(await field.getAttribute('data-phase'), 'flight');
-    assert.match(await hiyori.getAttribute('src'), /hiyori_axe_throw/);
-    assert.equal(await field.getAttribute('data-opponent-throws'), '0');
-    await page.clock.runFor(900);
-    assert.equal(await field.getAttribute('data-opponent-throws'), '1');
-    assert.doesNotMatch(await hiyori.getAttribute('src'), /hiyori_axe_throw/);
-    await page.clock.runFor(1500);
-    assert.equal(await field.getAttribute('data-actor'), 'player');
-    assert.equal(await field.getAttribute('data-phase'), 'choice');
+    await checkOpponentTurn(page, 'hiyori');
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   await check('extra-choose-maki-on-the-lane', async page => {
@@ -128,8 +182,10 @@ await suite('axe-rush', async check => {
       const lane = page.locator('.axe-rush');
       await lane.locator('[data-mode="versus"]').tap();
       assert.equal(await lane.locator('dialog[open], .settings, [data-value="adam"]').count(), 0);
+      await assertPose(lane, 'hiyori', 'windup', '.featured');
       const maki = lane.locator('.rivals [data-value="maki"]');
       await maki.tap();
+      await assertPose(lane, 'maki', 'windup', '.featured');
       await lane.locator('[data-action="tune"]').tap();
       await lane.locator('[data-value="hard"]').tap();
       await page.keyboard.press('Escape');
@@ -138,19 +194,12 @@ await suite('axe-rush', async check => {
       await lane.locator('[data-action="start"]').tap();
       await phase(page, 'choice');
     });
-    const pose = field.locator('.cut img');
     assert.match(await field.locator('.rival').innerText(), /マキ/);
-    assert.match(await pose.getAttribute('src'), /chr_maki_normal/);
+    await assertPose(field, 'maki', 'watch');
     assert.match(await field.locator('.bubble p').innerText(), /先にいきな/);
     await throwAt(900, 900);
-    assert.match(await pose.getAttribute('src'), /chr_maki_surprise/);
     assert.match(await field.locator('.bubble p').innerText(), /いい顔してるよ/);
-    await page.clock.runFor(850);
-    assert.equal(await field.getAttribute('data-actor'), 'opponent');
-    assert.match(await pose.getAttribute('src'), /chr_maki_serious/);
-    await page.clock.runFor(2500);
-    assert.equal(await field.getAttribute('data-opponent-throws'), '1');
-    assert.equal(await field.getAttribute('data-phase'), 'choice');
+    await checkOpponentTurn(page, 'maki');
     await act('quit');
     await act('home');
     assert(await page.locator('.axe-rush .home').isVisible());

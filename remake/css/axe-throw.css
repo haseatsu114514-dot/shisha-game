@@ -1297,7 +1297,9 @@ html:root[data-density="phone"] .axe-in-stage .axe-rules .axe-rules-more { font-
 
 
 /* 来店した夜のメニュー。成績は必要なときだけ開く。 */
-.axe-bar-menu .sub-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* 10投の札は部門名と自己ベストが加わるので、3枚の中で一番広く取る。 */
+.sub-menu.axe-bar-menu .sub-choices { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 7fr); }
+.sub-menu.axe-bar-menu .big-choice { padding: 8px; }
 .axe-bar-history { font-size: 23px; line-height: 1.5; }
 .axe-bar-history summary { cursor: pointer; padding: 14px 0; }
 .axe-bar-history p { margin: 8px 0; }

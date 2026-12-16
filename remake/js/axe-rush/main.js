@@ -4,7 +4,7 @@ import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js"
 import { AXE_EQUIPMENT, axeEffect } from "../minigames/axe-equipment.js";
 import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js";
 import { killPlaces } from "../minigames/axe-presentation.js";
-import { CAST, icon, portrait, titles, help } from "./ui.js";
+import { CAST, icon, portrait, rivalPose, titles, help } from "./ui.js";
 
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
@@ -179,9 +179,9 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       .map(([id, d]) => [id, d.name]));
     const rivals = people.map(id => {
       const selected = id === opponent;
-      const face = CAST[id].faces[selected ? 1 : 0];
+      const art = vs ? rivalPose(id, "watch", "avatar") : `<img alt="" src="${portrait(id, CAST[id].faces[selected ? 1 : 0])}">`;
       return `<button data-key="opponent" data-value="${id}" aria-pressed="${selected}">
-        <img alt="" src="${portrait(id, face)}"><strong>${CAST[id].name}</strong>
+        ${art}<strong>${CAST[id].name}</strong>
       </button>`;
     }).join("");
     game.innerHTML = `<section class="ar-screen lineup">
@@ -198,7 +198,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           .filter(g => !extra || preset.axes.includes(g.id))
           .map(g => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`).join("")}</select></label>
         <p class="gear-effect">${axeEffect(gear)}</p>
-      </div>` : `<div class="rivals" role="group" aria-label="${vs ? "対戦相手" : "応援"}">${rivals}</div>
+      </div>` : `${vs ? rivalPose(opponent, "windup", "featured") : ""}
+      <div class="rivals" role="group" aria-label="${vs ? "対戦相手" : "応援"}">${rivals}</div>
       <button class="rules-link" data-action="tune">${summary}${icon("arrow")}</button>`}
       <button class="action" data-action="start">${icon("play")}${vs ? CAST[opponent].name + "と勝負" : "始める"}</button>
     </section>`;

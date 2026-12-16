@@ -54,12 +54,7 @@ export class Play {
     this.autoAdvance = options.autoAdvance !== false;
     this.life = new AbortController();
     this.$ = (selector) => root.querySelector(selector);
-    root.innerHTML = playScreen(this.session.match);
-    // The release pose lasts less than a second. Fetch it before her turn.
-    if (this.session.match && this.session.opponent === "hiyori") {
-      const pose = new Image();
-      pose.src = portrait("hiyori", "axe_throw");
-    }
+    root.innerHTML = playScreen(this.session.match, this.session.opponent);
     this.board = new Board(root);
     this.board.reduced = options.reducedMotion ?? this.board.reduced;
     root.tabIndex = -1;
@@ -81,6 +76,14 @@ export class Play {
     const board = this.$(".board");
     const on = (el, type, fn) => el.addEventListener(type, fn, { signal: this.life.signal });
 
+    // The final tap opens a new confirm button at the same position.
+    // Finish that tap before changing the DOM, so it cannot also confirm.
+    const atSummary = () => this.phase === "result" && this.session.gameOver;
+    for (const field of [this.action, board]) {
+      field.addEventListener("click", () => {
+        if (atSummary()) this.press();
+      }, { capture: true, signal: this.life.signal });
+    }
     // Attach the swipe listener before the tap listener. The tap locking Y
     // must never start a swipe on that same pointerdown.
     this.pull = attachAxePullInput({
@@ -112,7 +115,7 @@ export class Play {
     });
     for (const el of [this.action, board]) {
       on(el, "pointerdown", (e) => {
-        if (!e.isPrimary || e.button !== 0 || this.paused || this.phase === "power") return;
+        if (!e.isPrimary || e.button !== 0 || this.paused || this.phase === "power" || atSummary()) return;
         e.preventDefault();
         if (el === board && this.phase === "ready" && !this.sudden) {
           const k = this.board.tappedKill(e.clientX, e.clientY);
@@ -286,6 +289,7 @@ export class Play {
     if (this.session.gameOver) {
       this.pause(true);
       this.root.dataset.phase = "summary";
+      this.$(".play").dataset.phase = "summary";
       this.action.disabled = true;
       delete this.action.dataset.test;
       this.finish(this.session.result());
@@ -396,7 +400,6 @@ export class Play {
     this.action.innerHTML = icon(actionIcons[phase] || "arrow") + label;
     this.$(".board").setAttribute("aria-label", "的 ・ " + label);
     this.speak(phase);
-    if (phase === "x" && !s.tutorial) this.board.hold(null, 0);
     if (moving(phase)) this.guide();
     if (phase === "power") this.board.hold(this.pending, 0);
   }
@@ -411,14 +414,16 @@ export class Play {
     const id = s.tutorial ? "maki" : s.opponent;
     const cpu = this.actor === "opponent";
     const player = this.$(".hajime");
-    let face = cpu ? "normal" : "serious";
-    if (phase === "result") {
-      const high = this.pending.score >= 5;
-      face = cpu ? (high ? "surprise" : "serious") : high ? "excited" : this.pending.score ? "smile" : "sad";
-    }
-    if (victory) face = victory === "player" ? "smile" : "sad";
-    const playerUrl = portrait("hajime", face);
-    if (player.src !== playerUrl) player.src = playerUrl;
+    const result = phase === "result";
+    const high = result && this.pending.score >= 5;
+    const zero = result && !this.pending.score;
+    let stance = cpu ? "watch" : "ready";
+    if (phase === "summary") {
+      if (s.match) stance = victory === "opponent" ? "surprise" : "cheer";
+      else stance = s.result().rank === "D" ? "watch" : "cheer";
+    } else if (cpu ? high : zero) stance = "surprise";
+    else if (!cpu && result) stance = high ? "cheer" : "watch";
+    player.dataset.pose = stance;
     if (!id) {
       const dialogue = this.$(".dialogue");
       if (!dialogue.classList.contains("solo")) {
@@ -470,16 +475,18 @@ export class Play {
       if (phase === "summary") context.grade = s.result().grade;
       line = reaction(id, phase, s.shots, this.called, context);
     }
-    let pose = line.face;
-    if (s.match && id === "maki") {
-      if (phase === "cpu" || phase === "flight") pose = "serious";
-      if (phase === "result" && this.pending.score >= 6) pose = cpu ? "excited" : "surprise";
-      if (phase === "result" && !this.pending.score && cpu) pose = "surprise";
+    const rival = this.$(".cut");
+    rival.dataset.id = s.tutorial ? "coach" : id;
+    if (s.match) {
+      let pose = "watch";
+      if (cpu && phase === "cpu") pose = "windup";
+      else if (cpu && phase === "flight") pose = "throw";
+      else if (victory === "player" || (cpu ? zero : high)) pose = "surprise";
+      rival.dataset.pose = pose;
+    } else {
+      const img = rival.querySelector("img"), url = portrait(id, line.face);
+      if (img.src !== url) img.src = url;
     }
-    if (id === "hiyori" && cpu && phase === "flight") pose = "axe_throw";
-    const img = this.$(".cut img"), url = portrait(id, pose);
-    if (img.getAttribute("src") !== url) img.src = url;
-    this.$(".cut").dataset.id = s.tutorial ? "coach" : id;
     this.$(".bubble b").textContent = CAST[id].name;
     this.$(".bubble p").textContent = wrapSpeech(line.text);
     return line;
