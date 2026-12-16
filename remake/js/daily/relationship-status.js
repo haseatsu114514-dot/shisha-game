@@ -1,5 +1,5 @@
 // 関係の表示は、実際の回答・読了・交際から組み立てる。表示だけで保存データを補わない。
-import { DB, loadConfessionDialogue } from "../core/data.js";
+import { DB, loadConfessionDialogue, loadLoverEvents } from "../core/data.js";
 import { state } from "../core/state.js";
 import { affinityLevel, affinityGateWaiting } from "../core/stats.js";
 import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture,
@@ -29,14 +29,19 @@ function confessionStatusOpen(id) {
 }
 
 export function prepareRelationshipStatus() {
-  if (DB.confessionDialogueLoaded) return null;
-  const candidates = Object.keys(state.finales || {}).filter(id => state.met[id] && romanceRouteEligible(id) && !romanceRouteOpen(id));
-  if (!candidates.length) return null;
+  const candidates = DB.confessionDialogueLoaded ? []
+    : Object.keys(state.finales || {}).filter(id => state.met[id] && romanceRouteEligible(id) && !romanceRouteOpen(id));
+  // ましろの節目の残りは lover_events を読まないと後編まで含めて確定できない（#5622）。
+  const mashiroLover = !DB.loverEventsLoaded && (state.lovers || []).includes("mashiro");
+  if (!candidates.length && !mashiroLover) return null;
   const before = candidates.map(id => [id, confessionStatusOpen(id)]);
-  return loadConfessionDialogue().then(
-    () => before.some(([id, wasOpen]) => wasOpen !== confessionStatusOpen(id)),
-    () => false,
-  );
+  const beforeMashiro = mashiroLover ? mashiroMilestonePending() : null;
+  const loads = [];
+  if (candidates.length) loads.push(loadConfessionDialogue());
+  if (mashiroLover) loads.push(loadLoverEvents());
+  return Promise.allSettled(loads).then(() =>
+    before.some(([id, wasOpen]) => wasOpen !== confessionStatusOpen(id))
+    || (mashiroLover && beforeMashiro !== mashiroMilestonePending()));
 }
 
 // 段階の仕組み（♥3で方向を選ぶ・♥5で特別なイベントと贈り物）は人間関係タブの全体ガイドに一度だけ置く。
@@ -91,11 +96,16 @@ function appointment(id) {
 
 // ましろの節目が残っている日は、同日に過ごした後でも mukai の枠が開く（chapters/mashiro-time.js の例外）。
 // 節目の台本が未読込の間は「節目なし」と断定できないため、既読と絆の段から残っている可能性を見る。
+// 後編（_b）も節目の一つ（loverMilestoneDue と同じ並び）。ましろの後編は Lv2〜Lv4 にある（lover_events.json）。
+// 未読込の間は後編の既読も数え、読み込み後は loverMilestoneDue の判定で確定する（#5622）。
 function mashiroMilestonePending() {
   if (DB.loverEventsLoaded) return !!loverMilestoneDue("mashiro");
   const seen = state.loverEventsSeen || [];
   const level = Math.min(5, state.loveLevel?.mashiro || 0);
-  for (let n = 1; n <= level; n++) if (!seen.includes(`lover_mashiro_lv${n}`)) return true;
+  for (let n = 1; n <= level; n++) {
+    if (!seen.includes(`lover_mashiro_lv${n}`)) return true;
+    if (n >= 2 && n <= 4 && !seen.includes(`lover_mashiro_lv${n}_b`)) return true;
+  }
   return false;
 }
 
