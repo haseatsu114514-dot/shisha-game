@@ -1193,15 +1193,16 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 細い白紋が背景の明るい部分に埋まらないよう、画面の奥だけ版の色を深くする。 */
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
+.vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
 /* 絵の端に紋の中心が隠れないよう、上半身の空いている側に寄せる。 */
 .vt-cv-crest {
   position: absolute; top: 1.5%; right: 0; width: 44%; aspect-ratio: 1;
   rotate: 4deg; opacity: .95;
 }
 .vt-cv[data-char="sumi"] .vt-cv-crest { right: -2%; top: 1%; width: 45%; rotate: -20deg; }
-.vt-cv[data-char="hajime"] .vt-cv-crest { right: 61%; top: 1.2%; width: 39%; rotate: -7deg; }
+.vt-cv[data-char="hajime"] .vt-cv-crest { right: 62%; top: 1.6%; width: 36%; rotate: -7deg; }
 .vt-cv[data-char="naru"] .vt-cv-crest { top: .7%; width: 40%; }
-.vt-cv[data-char="minto"] .vt-cv-crest { right: 66%; top: .6%; width: 34%; rotate: -10deg; }
+.vt-cv[data-char="minto"] .vt-cv-crest { right: 74%; top: .85%; width: 24.5%; rotate: 12deg; }
 .vt-cv[data-char="adam"] .vt-cv-crest { width: 38%; }
 body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
   animation: vt-cv-engrave var(--cv-hold) linear both;

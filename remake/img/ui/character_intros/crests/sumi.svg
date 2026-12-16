@@ -1,59 +1,74 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>炭吉丈一郎・店を継いだ鍵と炭火、カルダモンの枝</title>
+  <title>炭吉 丈一郎・受け継いだ鍵と、炭火をめぐるカルダモンの枝</title>
   <defs>
-    <g id="bit">
-      <path d="M193 188H188V226L180 235L185 240V382H193V236L187 232L193 227Z
-        M184 242L157 238L179 249L157 245L177 255Z"/>
-      <path d="M179 223L122 190L128 212L102 183L128 201L119 179Z"/>
-      <path d="M168 222L126 204L121 201M178 229L177 237M180 257V384" fill="none" stroke="#fff" stroke-width="2"/>
+    <!-- 古い店の鍵。唐草の重なる持ち手は炭を抱く王冠の形。 -->
+    <g id="filigree">
+      <path d="M200-13Q179 17 160 8C177 18 152 33 126 3Q145 39 120 74C88 120 175 175 200 135C158 164 92 113 151 53Q186 31 200 36L200 31C179 29 142 42 141 89Q132 88 146 56Q159 37 200 21ZM193 5L164 29L190 20Z" fill-rule="evenodd"/>
+      <path d="M136 4L146 1L162 11L154 19L150 8ZM153 1Q194 1 189-18Q179-4 165-8Z"/>
+      <path d="M120 30L107 10L109 55Q119 31 129 55ZM112 56C95 97 42 126 89 149C115 157 120 126 102 124Q117 150 89 139Q69 127 102 107C89 114 84 94 112 56Z"/>
+      <path fill-rule="evenodd" d="M112 91C66 104 89 175 133 147Q157 129 176 145Q124 109 118 64ZM110 97C119 138 155 123 128 143C105 162 79 120 110 97Z"/>
+      <path d="M104 128Q112 107 118 129Q128 130 128 134Q106 144 100 120ZM118 77Q107 82 101 92L116 88Z"/>
+      <path d="M112 147Q117 175 133 173Q115 166 140 150Q135 169 184 170Q149 179 131 176Q99 179 94 145Z"/>
+      <path d="M153 148Q182 163 200 146V153L167 161L189 175L156 161Z"/>
+      <g stroke="#fff" fill="none" stroke-width="2">
+        <path d="M160 17L151 25L141 19M147 47Q156 31 166 34M186 23L193 19M133 35Q140 49 125 72M124 71Q105 116 144 128M139 82Q144 115 164 126M120 87Q122 114 145 125M178 38Q159 48 153 63M91 119Q103 134 111 115M107 129L122 132M174 143L185 139M147 157L164 165"/>
+        <path d="M121 2Q115 42 105 44Q92 59 110 62M103 29L95 38L89 83Q79 105 47 115L72 115L53 130L72 128M111 166L95 163M92 159L99 172L131 183L164 178M83 159Q108 186 136 183"/>
+        <path stroke-dasharray="1.6 4" stroke-width="4" d="M109 60L91 90L78 102M106 153Q111 179 145 175M125 97Q126 120 153 134M162 20L195 11"/>
+      </g>
+      <circle cx="112" cy="128" r="4"/><circle cx="120" cy="43" r="4"/>
     </g>
-    <g id="pod">
-      <path d="M0 0C-31 -26 -9 -46 0 -61C7 -44 34 -17 0 0Z" fill="none" stroke="#fff" stroke-width="4"/>
-      <path d="M0 -5Q-18 -24 0 -49Q-8 -33 0 -5ZM3 -46Q17 -22 2 -5Q9 -19 3 -46ZM-5 -57L-5 -71L0 -66L4 -71L5 -57Z"/>
-    </g>
-    <g id="bow">
-      <path d="M200 -54L193 -9L169 9L153 -8L164 16L121 39L143 9L103 38L121 31L94 62L122 48L147 44L120 57L102 96L114 137L159 166L181 155L125 123L113 92L126 65L176 31L171 23L194 1Z" fill-rule="evenodd"/>
-      <path d="M96 74L96 116L111 151L74 128L76 98ZM89 85L83 118L90 134L80 124Z
-        M47 62L95 62L66 101L64 125L44 100L58 105L53 79L49 83Z
-        M57 73L64 94L78 68Z
-        M123 107L161 143L125 122ZM145 64L172 50L192 17L177 48Z" fill-rule="evenodd"/>
-      <g fill="none" stroke="#fff">
-        <path d="M196 -34L153 32L137 31M150 6L129 26M87 79L76 90L71 127L106 165M90 131L135 169L175 179L191 163M146 152L181 170L192 157M139 126L158 141" stroke-width="2"/>
-        <path d="M190 12L159 37L124 57M92 138L123 161L166 177M113 118L123 148M72 62L55 98" stroke-width="4" stroke-dasharray="1.5 4"/>
+    <g id="shaft">
+      <path d="M200 166L187 172L200 177ZM200 183L172 184L176 189H200ZM200 197H170L177 203L184 204L178 214H200V210H189L186 202H200Z"/>
+      <path d="M182 218L187 230L182 239H192V218ZM184 241H191V307L184 320ZM184 325H191V414H184Z"/>
+      <path d="M200 314H192L171 324L175 329L199 322ZM200 330L172 337L174 341H200ZM200 413H173L177 420H200ZM200 425H182V430H200Z"/>
+      <g fill="none" stroke="#fff" stroke-width="2">
+        <path d="M177 227V306M181 170L167 180L164 198L172 211M162 199L175 219M191 216L181 219"/>
+        <path d="M175 349V410" stroke-width="4" stroke-dasharray="1.5 4"/>
       </g>
     </g>
-  </defs>
-  <g transform="rotate(40 200 200)">
-    <use href="#bit"/><use href="#bit" transform="translate(400 0) scale(-1 1)"/>
-    <!-- 借り受けた古いバーの鍵。四角い刻みをシルエットに残す。 -->
-    <path d="M177 384H223L217 396H183ZM174 263H226V269H174ZM174 255H226V258H174ZM198 213H202V367H198Z
-      M219 292H270V315H250V326H271V376H217V365H258V339H238V306H259V301H219Z"/>
-    <path d="M220 311H228V349H245V357H220ZM244 312V332H265M250 346V359H219" fill="none" stroke="#fff" stroke-width="3.6"/>
-    <g transform="translate(200 86) scale(.90) translate(-200 -86)">
-      <use href="#bow"/><use href="#bow" transform="translate(400 0) scale(-1 1)"/>
+    <g id="cardamom">
+      <path fill-rule="evenodd" d="M0 0C-28-23-6-40 0-64C4-41 34-26 0 0ZM0-5C21-27 4-33 0-47C-3-34-18-24 0-5Z"/>
+      <path d="M1-8Q-14-25 0-44Q-7-22 1-8ZM4-12Q6-30 1-39Q16-26 4-12ZM0-48L-6-64L-2-61L1-75L4-63L8-66Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M-4-4Q-25-21-9-46M6-3Q22-17 13-34"/>
     </g>
-    <path d="M193 5L200 -32L207 5L200 20ZM163 165L200 185L237 165L200 192Z"/>
-    <path d="M173 194H227M165 201H235M173 208H227" stroke="#fff" stroke-width="4"/>
+    <g id="lance">
+      <path fill-rule="evenodd" d="M0 0C-9-38-62-46-10-131C-15-94 27-74 0 0ZM-5-17Q-39-62-18-108Q-24-79-14-61ZM-8-104Q8-69 3-22Q-7-48-8-104Z"/>
+      <path d="M0-8Q-17-55-11-93L-6-62ZM-21-38Q-44-75-21-99Q-35-80-21-38Z"/>
+    </g>
+  </defs>
+  <g transform="translate(0 -4) rotate(42 200 200)">
+    <g transform="translate(200 112) scale(.835 .92) translate(-200 -112)">
+    <use href="#filigree"/><use href="#filigree" transform="translate(400) scale(-1 1)"/>
+    <path fill-rule="evenodd" d="M200-52L217-13L200 9L183-13ZM200-36L192-13L200-3L208-13Z"/>
+    <path d="M200-25L204-12L200-7L196-12Z"/>
+    </g>
+    <use href="#shaft"/><use href="#shaft" transform="translate(400) scale(-1 1)"/>
+    <path d="M198 221H202V310H198ZM197 346H203V411H197Z"/>
+    <!-- 実際の鍵に見えるよう、歯は片側だけに。 -->
+    <path d="M215 348H266V370H250V381H266V402H215V395H258V388H242V363H258V355H215ZM220 359H236V386H226V390H220V379H230V366H220Z"/>
+    <path stroke="#fff" stroke-width="2.2" fill="none" d="M270 351V372L258 376L270 381V404M225 342H241"/>
   </g>
-  <!-- 主人公を迎える店の灯り。鍵穴を囲む炭火。 -->
-  <g transform="translate(273 113) scale(.88)">
-    <path fill-rule="evenodd" d="M0 -64C20 -49 33 -24 28 -7Q42 -13 38 -35C77 4 41 45 15 48Q44 34 43 6Q35 18 24 18C32 -6 15 -18 6 -32C13 -9 -34 5 -18 43C-77 12 -49 -15 -31 -41Q-40 -18 -28 -11Q-7 -25 0 -64ZM-40 -11Q-53 9 -32 27Q-44 5 -40 -11Z"/>
-    <path d="M-6 52L-13 58H14L7 52L5 28A13 13 0 1 0 -6 28Z"/>
-    <path d="M-9 48L-12 32A20 20 0 1 1 11 32L13 44M-9 -47Q-17 -23 -26 -24M48 19Q39 49 23 47" fill="none" stroke="#fff" stroke-width="2.3"/>
-    <path d="M-2 10Q-9 13 -5 20L4 11Z"/>
+  <!-- 持ち手の中、店に残る熾火と鍵穴。 -->
+  <g transform="translate(275 110) scale(.84)">
+    <path fill-rule="evenodd" d="M-7-50C-31-23-18-15-24-8Q-38-10-31-29Q-58 6-13 27C-29-14 11-18-7-50ZM-10-37Q-9-17-23-5Q-12-21-10-37Z"/>
+    <path d="M-3-48Q17-28 14-10Q26-16 26-29C40-12 29 16 11 23Q21 2 18 0Q16 7 12 10Q16-6 4-12L0-2Q-6-18-1-23Q4-33-3-48Z"/>
+    <path d="M-3 12a8 8 0 1 1 8 0L9 29H-9Z"/>
+    <path fill="none" stroke="#fff" stroke-width="2" d="M-14 18C-44-19-20-18-21-27M21 20Q43-3 33-16M-2 34L8 35"/>
   </g>
-  <!-- 店の鍵の左にカルダモンの節、右に燻った炭の欠片。 -->
-  <path d="M10 384L87 235L123 189L78 270L103 241Z
-    M60 242L48 182L67 211L61 159L76 188L67 99L88 144L74 55L104 146L111 130L81 212L81 202ZM85 176L79 138L93 157Z" fill-rule="evenodd"/>
-  <use href="#pod" transform="translate(40 288) rotate(-20) scale(.82 1.31)"/>
-  <use href="#pod" transform="translate(36 217) rotate(-16) scale(.61 1.07)"/>
-  <use href="#pod" transform="translate(55 141) rotate(-32) scale(.67 1.1)"/>
-  <path d="M28 392L67 365L57 381ZM76 390L91 379L105 390L88 385Z
-    M235 267L303 244L293 263L343 244L274 299L219 323L268 279L242 291L274 259Z
-    M295 274L239 309L274 282Z" fill-rule="evenodd"/>
-  <g stroke="#fff" fill="none" stroke-width="2">
-    <path d="M9 360L67 236M46 185L53 83L78 139M73 54L97 113L103 56L114 76M95 167L73 234M181 373L211 331L301 298L355 246M253 263L299 245L290 262M224 305L248 291"/>
-    <path d="M15 338L62 242M47 305L101 228M175 392L200 359L291 314M304 310L343 269M27 55L61 90" stroke-width="3.5" stroke-dasharray="1.5 5"/>
-  </g>
-  <path d="M60 174L75 204M78 172L90 151M190 60L233 39M295 185L320 182L341 169M107 157L77 230" stroke="#fff" fill="none" stroke-width="2"/>
+  <!-- 枝は一度鍵の裏を通って、反対側で手前に出る。 -->
+  <path d="M53 311C170 188 81 84 39 60C106 110 173 184 53 311ZM125 314Q169 316 199 329C239 340 270 326 284 324C249 342 218 345 173 326Z"/>
+  <use href="#lance" transform="translate(97 222) rotate(-26) scale(.70 1.32)"/>
+  <use href="#lance" transform="translate(114 203) rotate(16) scale(.59 1.09)"/>
+  <use href="#lance" transform="translate(86 251) rotate(-39) scale(.68 .84)"/>
+  <use href="#cardamom" transform="translate(57 299) rotate(-31) scale(.82 1.13)"/>
+  <use href="#cardamom" transform="translate(70 272) rotate(-38) scale(.68 .89)"/>
+  <use href="#cardamom" transform="translate(125 194) rotate(32) scale(.63 .81)"/>
+  <use href="#cardamom" transform="translate(94 100) rotate(-19) scale(.84 .99)"/>
+  <use href="#lance" transform="translate(157 307) rotate(64) scale(.55 1.10)"/>
+  <use href="#lance" transform="translate(216 299) rotate(85) scale(.62 .72)"/>
+  <use href="#cardamom" transform="translate(160 307) rotate(111) scale(.77 .93)"/>
+  <path fill="none" stroke="#fff" stroke-width="2" d="M23 323Q108 242 97 173M169 274Q221 234 207 216M102 61Q119 89 109 130M42 83Q67 154 83 175M155 309Q264 297 310 256M156 313Q182 340 250 311M225 266Q270 255 300 230"/>
+  <use href="#cardamom" transform="translate(208 344) rotate(110) scale(.67 .78)"/>
+  <path d="M155 325Q221 361 268 320Q222 366 155 325Z"/>
+  <path stroke="#fff" fill="none" stroke-width="2" d="M215 341Q284 325 297 292M166 338L200 345M195 357Q167 358 151 349"/>
 </svg>

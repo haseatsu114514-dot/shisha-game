@@ -1,29 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>鳴切亮太・洋菓子店の吊り看板、泡立て器とバニラ蘭</title>
+  <title>鳴切亮太・実家の洋菓子屋の看板、交差する二本の泡立て器とバニラ蘭</title>
   <defs>
-    <g id="sign">
-      <!-- 商店街の日除けを折れ線と透かし鋳物で組む。銀の鎖は両端だけを吊る。 -->
-      <path d="M196 24L121 93L140 89L35 136L65 109L8 129L87 81L79 97L140 68Z
-        M39 129L70 102L40 114L76 94L70 106L106 93Z" fill-rule="evenodd"/>
-      <path d="M165 73L156 85L111 108L130 107L102 130L74 140L115 111L88 119Z
-        M36 146L127 133L106 147L90 146L76 160L63 151Z
-        M122 129L176 80L166 98L166 107L146 119L141 137L118 154L135 135Z
-        M58 155L50 203L47 155L28 145Z"/>
+    <g id="whisk" transform="translate(200 207) rotate(-48) scale(.73 1.06)">
       <g fill="none" stroke="#fff">
-        <path d="M39 98L83 72L101 75L155 47L183 22M10 139L84 104M159 62L124 87L104 90M177 67L168 80L152 89" stroke-width="2"/>
-        <path d="M110 62L165 37M143 103L111 129M114 155L63 166" stroke-width="4" stroke-dasharray="1.7 4"/>
-        <path d="M59 182L73 171V231L53 250L44 233V171M17 141L32 150L41 232L40 148M83 166L109 160L92 178L83 214ZM108 178L141 150L138 188" stroke-width="2.6"/>
-        <path d="M69 85L69 42M62 92V43M42 100V86M50 100V93M73 156L122 143M115 188L131 171" stroke-width="1.6"/>
-        <path d="M65 40V86M38 155L43 223M66 179V224M80 241L114 276M62 262L148 304" stroke-width="3.6" stroke-dasharray="1.4 4.4"/>
+        <path stroke-width="6" d="M-8 -56C-81 -123 -59 -219 0 -219C59 -219 81 -123 8 -56Z"/>
+        <path stroke-width="4" d="M0 -57C-43 -108 -48 -215 0 -219C48 -215 43 -108 0 -57ZM0 -58V-219"/>
+        <path stroke-width="1.9" d="M-3 -56C-18 -122 -26 -214 0 -218C26 -214 18 -122 3 -56ZM-46 -115Q-62 -150 -52 -182M46 -115Q62 -150 52 -182"/>
+        <path stroke-width="3.5" stroke-dasharray="1.5 3.7" d="M-32 -78Q-48 -94 -57 -133M32 -78Q48 -94 57 -133"/>
       </g>
-      <path d="M65 29L60 44L65 51L70 44ZM50 214L56 190L61 232L53 240Z
-        M59 261L101 279L100 267L167 321L110 296L131 323L101 295Z
-        M83 228L96 257L173 290L134 264L108 254L108 246Z
-        M123 295L166 329L144 322L186 380L171 332L174 320L135 277L162 315Z
-        M172 347L151 320L163 327Z" fill-rule="evenodd"/>
-      <path d="M62 251L115 275M94 246L155 269L143 256L123 249M162 263L184 306L151 276M119 310L175 373" stroke="#fff" stroke-width="1.85" fill="none"/>
+      <path d="M-23 -55H23L12 -46H-12ZM-13 -43H13V-39H-13ZM-9 -36H9V-24H-9Z
+        M-8 24H8L14 163L8 182H-8L-14 163ZM-5 38L-6 163L0 173L6 163L5 38Z" fill-rule="evenodd"/>
+      <path fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 4.5" d="M0 47V159"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M-15 45L-20 151L-13 181M15 45L20 151L13 181M-15 138H15M-15 144H15M-15 153H15"/>
+      <path d="M0 173Q0 198 -19 204Q0 206 0 232Q0 206 19 204Q0 198 0 173ZM0 196L5 204L0 212L-5 204Z" fill-rule="evenodd"/>
+      <path d="M-12 183Q-22 204 -38 202Q-17 209 -12 183ZM12 183Q22 204 38 202Q17 209 12 183Z"/>
     </g>
-    <path id="petal" fill-rule="evenodd" d="M0 0Q-36 -34 -1 -59Q28 -27 0 0ZM0 -7L-1 -50Q-19 -33 0 -7ZM3 -12Q14 -33 3 -42Z"/>
+    <path id="petal" fill-rule="evenodd" d="M0 0Q-34 -29 0 -62Q33 -29 0 0ZM-2 -9V-53Q-21 -32 -2 -9ZM3 -13Q19 -30 4 -42Z"/>
     <g id="vanilla">
       <use href="#petal"/><use href="#petal" transform="rotate(72) scale(1.25 .92)"/>
       <use href="#petal" transform="rotate(-72) scale(1.25 .92)"/>
@@ -32,20 +24,28 @@
       <path d="M0 -3C-10 6 -18 24 0 23C18 24 10 6 0 -3Z" fill="none" stroke="#fff" stroke-width="3"/>
       <circle cy="12" r="4"/>
     </g>
+    <g id="shop">
+      <g transform="translate(40 3) scale(.8 .94)">
+      <path d="M200 10L188 32L200 56ZM179 27C184 57 150 56 140 36Q157 52 179 27Z
+        M151 69H200V75H148ZM154 79H169L151 111Q144 126 131 112ZM177 79H191L188 111Q178 126 165 112Z"/>
+      <path fill="none" stroke="#fff" stroke-width="3.8" d="M198 80L198 110Q190 127 178 118M200 65Q176 62 153 65C124 67 120 24 142 24C160 24 157 48 145 42"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M197 62L166 52M145 125Q174 144 200 136M123 114L144 76M128 71V49M187 126L168 122"/>
+      <path fill="none" stroke="#fff" stroke-width="3.9" stroke-dasharray="1.6 3.7" d="M148 128Q172 149 200 143M136 86L124 103M191 23L177 42"/>
+      </g>
+      <!-- 両側の鎖と実の鞘。 -->
+      <path d="M24 200Q55 185 63 168L58 194L122 200L58 206L63 232Q55 215 24 200ZM36 200L54 205V195Z" fill-rule="evenodd"/>
+      <path stroke="#fff" stroke-width="2.4" fill="none" d="M71 168Q83 269 133 236M106 156Q119 253 163 213M114 163Q146 213 117 221C99 226 95 205 107 205"/>
+      <path stroke="#fff" stroke-width="4.4" stroke-dasharray="1 6.2" stroke-linecap="round" fill="none" d="M80 163Q101 255 146 226M62 215Q83 274 132 248M112 161Q132 231 165 207"/>
+      <path d="M62 216L54 250L62 271L70 250L62 216ZM62 231L58 249L62 262L66 249Z" fill-rule="evenodd"/>
+      <path d="M185 236C197 276 138 304 125 340C126 294 186 273 185 236ZM179 269C175 299 139 322 139 343Q155 318 163 333C163 313 190 294 179 269Z"/>
+      <path d="M104 343C143 330 152 351 172 352Q136 366 104 343ZM109 355Q151 384 173 361Q151 374 109 355Z"/>
+      <path d="M116 332Q123 301 152 283M138 371Q159 377 172 368M195 248L188 302" fill="none" stroke="#fff" stroke-width="2"/>
+    </g>
   </defs>
-  <use href="#sign"/><use href="#sign" transform="translate(400 0) scale(-1 1)"/>
-  <!-- 銀の泡立て器。柄には二本のチェーンと同じ刻み。 -->
-  <g fill="none" stroke="#fff">
-    <path d="M192 255C156 227 148 185 150 155Q157 116 200 108Q243 116 250 155C252 185 244 227 208 255Z" stroke-width="6.8"/>
-    <path d="M199 253C177 223 167 188 169 153Q171 114 200 109Q229 114 231 153C233 188 223 223 201 253M200 250V110" stroke-width="4"/>
-    <path d="M184 234Q181 220 181 168C181 108 219 108 219 168Q219 220 216 234M153 148Q159 131 178 123" stroke-width="2"/>
-    <path d="M190 276L191 364Q200 379 209 364L210 276Z" stroke-width="5"/>
-    <path d="M200 280V357" stroke-width="6" stroke-dasharray="1.6 3.5"/>
-  </g>
-  <path d="M181 259H219L211 266H189ZM185 269H215V273H185ZM200 4L207 62L200 95L193 62Z
-    M185 84L178 75L179 58L188 66L191 103L176 91ZM215 84L222 75L221 58L212 66L209 103L224 91Z
-    M200 396L193 373L200 378L207 373Z"/>
-  <use href="#vanilla" transform="translate(121 215) rotate(-11) scale(.58)"/>
-  <use href="#vanilla" transform="translate(279 215) rotate(11) scale(.58)"/>
-  <path d="M132 235Q152 235 177 278Q151 248 132 235ZM268 235Q248 235 223 278Q249 248 268 235Z"/>
+  <use href="#shop"/><use href="#shop" transform="translate(400 0) scale(-1 1)"/>
+  <use href="#whisk"/><use href="#whisk" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M200 166L214 193L240 207L214 221L200 248L186 221L160 207L186 193Z
+    M200 186L221 207L200 228L179 207Z" fill-rule="evenodd"/>
+  <path d="M200 195L212 207L200 219L188 207ZM200 263L207 279L200 291L193 279Z"/>
+  <use href="#vanilla" transform="translate(200 349) scale(.76)"/>
 </svg>

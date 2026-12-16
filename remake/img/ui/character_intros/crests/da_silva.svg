@@ -1,60 +1,55 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>ダ・シルヴァ太陽　日輪を戴くフェスタの羽冠と果実の粒飾り</title>
+  <title>ダ・シルヴァ太陽・両腕を広げる祝祭の羽冠と果実の日輪</title>
   <defs>
-    <g id="pennant">
-      <path d="M0 0L7 10L1 36L-7 10ZM0 7L-3 11L0 20L3 11Z" fill-rule="evenodd"/>
-      <path d="M1 30L8 15L0 54L-8 15ZM0 50L3 61L0 81L-3 61Z"/>
+    <g id="sol-ray">
+      <path d="M0-24C-8-32 5-38 0-50Q-1-44-5-39Q-14-29 0-24Z"/>
+      <path d="M-8-22Q-18-25-19-40Q-13-31-8-22Z"/>
     </g>
-    <g id="rachis">
-      <path d="M0 0C-6 -66 -52 -96 -51 -191C-48 -135 -27 -114 -22 -96L-29 -103Q-7 -70 0 0M-45 -152Q-42 -178 -55 -209Q-58 -173 -45 -152M-5 -2L5 -61L-2 -38L4 -98L-10 -54Z"/>
-      <path d="M-9 -51L-57 -103L-35 -89L-65 -123L-52 -119L-71 -156L-60 -148L-69 -187L-57 -202L-52 -150L-50 -171Q-45 -130 -9 -51M-55 -144L-36 -107L-46 -117L-21 -74Z" fill-rule="evenodd"/>
-      <path d="M-15 -75Q-11 -121 -42 -153L-33 -131L-49 -147L-13 -66L-16 -91L-10 -80L-1 -108L-16 -104L-9 -129L-32 -159L-21 -152L-37 -186L-54 -200Q-21 -154 -15 -75" fill-rule="evenodd"/>
-      <path d="M-20 -60L-43 -73L-52 -90L-50 -79L-72 -111L-67 -93L-47 -68L-51 -64ZM-24 -47L-32 -64L-77 -83L-34 -57Z"/>
-      <path d="M-11 -38Q-81 -43 -86 -137M-64 -191Q-85 -178 -67 -127M-2 -55Q19 -105 -29 -174M-8 -62L-15 -88M-53 -143L-65 -163" fill="none" stroke="#fff" stroke-width="1.7"/>
-      <path d="M-6 -32Q-71 -45 -76 -130M11 -77Q16 -119 -26 -171" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1.5 4.2"/>
+    <g id="sol-four">
+      <use href="#sol-ray"/><use href="#sol-ray" transform="rotate(30)"/><use href="#sol-ray" transform="rotate(60)"/>
     </g>
-    <g id="dawn">
-      <path d="M199 142L184 109L178 36L198 96L192 79ZM183 105L152 53L166 99L161 94L180 150L178 113L169 92L174 118Z"/>
-      <path d="M185 158L139 94L167 166L156 150L137 126L126 102L142 121L152 143L147 115L168 134L162 121L187 147ZM165 180L110 136L142 171L155 173L137 155Z" fill-rule="evenodd"/>
-      <path d="M196 126L188 107L186 90M162 142L175 156L159 113M146 173L119 160L152 185M177 81L150 12L154 58M180 39L187 73" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M189 42L185 31L189 19L193 36Z"/>
+    <g id="berry">
+      <path d="M-1-6C-23-13-6-28-1-17Q-5-14-1-6ZM-7-12Q-13-18-6-18Q-9-15-7-12Z" fill-rule="evenodd"/>
     </g>
-    <g id="festa">
-      <use href="#rachis" transform="translate(157 222) rotate(-23) scale(.76 1.055)"/>
-      <use href="#rachis" transform="translate(135 210) rotate(-55) scale(.34 .63)"/>
-      <use href="#dawn"/>
-      <path d="M37 190L129 224L114 216L17 178ZM56 204L89 233L105 226L78 221L62 208"/>
-      <path d="M152 225L114 245L46 215Q92 260 133 245Z"/>
-      <path d="M115 207Q115 280 192 284L194 277Q124 261 115 207M120 231Q166 270 193 269L189 259Q151 256 120 231"/>
-      <path d="M130 267L116 241L148 279L163 287L181 289L195 305L151 293L137 277L130 287L115 273L102 251L123 271Z"/>
-      <path d="M109 217L76 227M82 238L107 265L124 268L157 304L183 303L192 316M76 241L119 295L147 305L184 320M197 259L178 267L150 254" fill="none" stroke="#fff" stroke-width="1.9"/>
-      <path d="M66 219Q85 268 199 322M90 240L106 258L152 286L193 297" fill="none" stroke="#fff" stroke-dasharray="2 4" stroke-width="3"/>
-      <use href="#pennant" transform="translate(72 226) rotate(16) scale(.78 .65)"/>
-      <use href="#pennant" transform="translate(113 280) rotate(9) scale(.74 .55)"/>
-      <use href="#pennant" transform="translate(146 301) scale(.78 .69)"/>
-      <use href="#pennant" transform="translate(175 312) scale(.6 .42)"/>
+    <g id="seed">
+      <use href="#berry"/><use href="#berry" transform="rotate(60)"/><use href="#berry" transform="rotate(120)"/>
     </g>
-    <g id="ray">
-      <path d="M0 -23L4 -41L0 -60L-4 -41ZM0 -36L2 -42L0 -51L-2 -42Z" fill-rule="evenodd"/>
-      <path d="M-7 -29L-18 -53L-14 -32Z"/>
+    <g id="plume">
+      <path d="M0 0C45-6 58-26 93-27Q61-30 24-10Q12-5 0 0Z"/>
+      <path d="M12-1Q58-6 103-25Q120-33 151-22Q133-22 119-14L124-21Q116-14 98-9Q110-14 112-20Q90-5 74-3L86-12Q65 1 43 3Q64-6 64-10Q39 1 12-1ZM117-26Q134-26 135-24L117-23ZM72-14Q87-21 106-24Q80-15 72-14Z" fill-rule="evenodd"/>
+      <path d="M7-6Q40-33 67-41L57-34Q68-42 84-44L75-37Q88-44 102-44L93-40Q112-45 137-33Q100-38 81-30Q62-34 35-17L45-28Z"/>
+      <path d="M16-8Q29-16 47-20Q26-10 16-8M96-31Q123-39 152-22Q135-38 119-40Q140-36 157-17Q136-28 129-22Z"/>
+      <path d="M34 6Q92 2 121-19Q99-5 88-4Q104-6 125-19Q93 7 34 6M10-12Q61-50 84-46Q53-47 10-12Z"/>
+      <path d="M53 6Q103 6 140-15M92-47Q126-48 151-29" stroke="#fff" fill="none" stroke-width="1.8" stroke-dasharray="2 3"/>
     </g>
-    <g id="sol">
-      <use href="#ray"/>
-      <use href="#ray" transform="rotate(30)"/>
-      <use href="#ray" transform="rotate(60)"/>
-      <use href="#ray" transform="rotate(90)"/>
+    <g id="stream">
+      <path d="M45 117Q52 106 41 89Q61 98 45 117M58 110L63 102L67 105L63 113ZM43 270Q22 274 39 292Q19 284 23 275Q31 263 43 270M33 304L44 301L46 308L36 309Z"/>
+      <circle cx="68" cy="305" r="3.5"/><circle cx="87" cy="315" r="1.85"/>
+      <path d="M149 192C117 119 47 187 4 137Q29 147 69 146Q50 143 25 135Q41 136 79 123Q73 129 59 132Q78 128 103 124Q89 128 85 131Q125 125 142 162Q104 117 45 156Q126 125 149 192Z" fill-rule="evenodd"/>
+      <path d="M153 181Q145 144 109 127Q144 136 153 181M149 166C148 134 122 114 78 117C124 123 142 139 149 166Z"/>
+      <path d="M135 176C111 148 52 183 20 154Q44 171 89 156L79 159Q112 147 135 176M121 171Q99 164 78 169L91 173Q59 175 49 169Q92 183 121 171"/>
+      <path d="M88 135Q111 120 128 151M14 140Q84 106 129 123M135 128Q148 135 156 159M102 176Q122 172 136 186" stroke="#fff" stroke-width="1.6" fill="none"/>
+      <path d="M31 130Q-2 117 15 106C25 102 27 113 19 111Q25 106 16 109Q5 118 31 130M70 111Q114 73 146 124C137 111 108 89 70 111Z"/>
+      <use href="#plume" transform="translate(149 216) rotate(3) scale(-.90 .76)"/>
+      <use href="#plume" transform="translate(147 230) rotate(-16) scale(-.87 .59)"/>
+      <path d="M147 237C115 239 95 291 52 268C89 283 107 255 119 245Q139 224 147 237M128 245Q95 282 82 284Q104 282 128 245M69 275Q57 273 58 287Q62 294 77 288C63 302 41 283 69 275Z"/>
+      <path d="M156 244Q174 264 200 264V276Q176 274 157 260Q140 247 109 293C119 269 138 244 156 244ZM164 256Q178 263 194 268Q172 266 164 256Z" fill-rule="evenodd"/>
+      <g stroke="#fff" fill="none">
+        <path stroke-width="2.3" d="M128 255Q90 299 74 281M143 252Q109 301 82 289M139 249Q158 239 162 255M155 263Q144 247 133 279Q124 302 102 304M168 268Q136 281 138 324M135 313Q140 267 152 267"/>
+        <path stroke-width="3.6" d="M164 270Q180 283 200 283M145 259Q127 293 107 294" stroke-dasharray="2 5"/>
+      </g>
+      <path d="M148 324Q147 274 182 290C156 289 150 313 148 324M132 298Q115 300 113 321Q110 303 132 298"/>
     </g>
   </defs>
-  <use href="#festa"/>
-  <use href="#festa" transform="translate(400 0) scale(-1 1)"/>
-  <path d="M200 11L204 65L200 163L196 65Z"/>
-  <g transform="translate(200 199)">
-    <use href="#sol"/>
-    <use href="#sol" transform="rotate(120)"/>
-    <use href="#sol" transform="rotate(240)"/>
-    <circle r="23" stroke="#fff" stroke-width="4" fill="none"/>
-    <path d="M-15 -2L0 -18L15 -2L0 17ZM-9 0L0 -9L9 0L0 9Z" fill-rule="evenodd"/>
+  <use href="#stream"/>
+  <use href="#stream" transform="translate(400) scale(-1 1)"/>
+  <g transform="translate(200 213)">
+    <use href="#sol-four"/><use href="#sol-four" transform="rotate(90)"/>
+    <use href="#sol-four" transform="rotate(180)"/><use href="#sol-four" transform="rotate(270)"/>
+    <circle r="21" fill="none" stroke="#fff" stroke-width="3.6"/>
+    <use href="#seed" transform="scale(.88)"/><use href="#seed" transform="rotate(180) scale(.88)"/>
+    <circle r="4.5"/>
   </g>
-  <path d="M200 250L191 286L200 332L209 286ZM200 270L196 286L200 308L204 286Z" fill-rule="evenodd"/>
-  <use href="#pennant" transform="translate(200 314) scale(1.3 .92)"/>
+  <path d="M197 153C189 107 210 90 238 88Q200 103 197 153M185 160Q192 99 159 105C180 91 199 115 185 160M205 156Q214 132 248 126Q208 124 205 156M153 119Q181 121 182 165Q173 129 153 119"/>
+  <path d="M192 294Q188 312 200 333Q212 312 208 294L200 308ZM200 310Q195 315 200 325Q205 315 200 310" fill-rule="evenodd"/>
 </svg>

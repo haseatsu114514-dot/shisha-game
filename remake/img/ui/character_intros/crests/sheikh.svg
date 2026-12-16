@@ -1,52 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>シェイク・旅人を三日もてなす星の門と葡萄の飾り</title>
+  <title>シェイク・三夜の星で旅人を迎える門と葡萄の房飾り</title>
   <defs>
     <g id="najm" fill-rule="evenodd">
-      <path d="M0-90L10-22L42-42L22-10L79 0L22 10L42 42L10 22L0 90L-10 22L-42 42L-22 10L-79 0L-22-10L-42-42L-10-22ZM0-53L6-16L27-27L16-6L49 0L16 6L27 27L6 16L0 53L-6 16L-27 27L-16 6L-49 0L-16-6L-27-27L-6-16Z"/>
-      <path d="M0-21L5-5L21 0L5 5L0 21L-5 5L-21 0L-5-5Z"/>
+      <path d="M0-74Q0-43 10-22Q27-31 41-41Q31-27 22-10Q43-1 74 0Q43 1 22 10Q31 27 41 41Q27 31 10 22Q0 43 0 74Q0 43-10 22Q-27 31-41 41Q-31 27-22 10Q-43 1-74 0Q-43-1-22-10Q-31-27-41-41Q-27-31-10-22Q0-43 0-74ZM0-43L6-16L27-27L16-6L47 0L16 6L27 27L6 16L0 43L-6 16L-27 27L-16 6L-47 0L-16-6L-27-27L-6-16Z"/>
+      <path d="M0-22L6-6L22 0L6 6L0 22L-6 6L-22 0L-6-6Z"/>
     </g>
     <g id="grape">
-      <circle r="8" fill="none" stroke="#fff" stroke-width="2.6"/>
-      <path d="M-5 3Q-7-5 3-5Q-4-3-5 3"/>
+      <circle r="9.4" fill="none" stroke="#fff" stroke-width="2.8"/>
+      <path d="M-5 3Q-8-5 3-6Q-3-3-5 3"/>
     </g>
-    <g id="pendant" fill-rule="evenodd">
-      <path d="M0-30L8-10L2-2L8 4L0 47L-8 4L-2-2L-8-10ZM0-21L-4-10L0-5L4-10ZM0 4L-4 9L0 30L4 9Z"/>
-      <g stroke="#fff" stroke-width="1.8" fill="none">
-        <path d="M-4-23L-12-9L-8-4L-12 8L-6 21M4-23L12-9L8-4L12 8L6 21"/>
-      </g>
+    <g id="silk" fill-rule="evenodd">
+      <path d="M0-44C-17-26-9-19-2-14Q-16-8-8-1Q-21 13-9 40Q-14 17-6 9Q-9 49 0 68Q9 49 6 9Q14 17 9 40Q21 13 8-1Q16-8 2-14C9-19 17-26 0-44ZM0-35Q-10-26 0-20Q10-26 0-35ZM0-10L-5-5L0-1L5-5ZM0 5Q-5 18 0 51Q5 18 0 5Z"/>
+      <path d="M-19 25Q-25-1-11-16Q-23-13-19 25M19 25Q25-1 11-16Q23-13 19 25"/>
     </g>
-    <g id="tower">
-      <path d="M200 26L133 113L123 144L130 160L139 114L200 34ZM174 40L140 63L129 110L103 141L135 110L146 66L164 52L150 82ZM200 54L153 116L142 153L159 128L172 122L158 121Z"/>
-      <path d="M190 23L175 59L189 41ZM178 97L189 79L188 97L176 113L184 98Z"/>
-      <path d="M100 164Q94 126 108 104L119 89L102 100Q97 67 105 31Q91 48 92 101L84 110L76 88L72 115L48 88L75 148L74 125L87 153L81 121L97 105L93 147Z" fill-rule="evenodd"/>
-      <path d="M85 105L68 59L85 75L90 55L85 91L76 75ZM111 94L113 64L124 46L121 80L126 75L122 88ZM107 101L114 95L110 99Z"/>
-      <path d="M85 161L42 130L53 160L9 147L46 175L72 162L59 164L52 143ZM15 149L50 164L46 169Z" fill-rule="evenodd"/>
-      <path d="M111 155L188 223L163 212L198 246L153 227Q119 211 112 182L141 205L123 181L139 190ZM126 198L157 219L148 219ZM159 221L182 236L161 217ZM131 176L169 207L157 201Z" fill-rule="evenodd"/>
-      <path d="M103 185Q64 166 50 203L77 188L66 217Q84 199 95 208Q75 217 83 238L89 218Q102 201 136 224Q106 194 89 203Q81 182 103 185"/>
-      <path d="M89 218Q96 265 129 233Q104 249 99 231Q99 215 114 222Q126 227 116 232Q142 227 140 254Q140 226 89 218"/>
-      <path d="M152 239L189 257L200 246V273L183 266L158 288L154 275L144 270L145 246L154 256ZM148 252L149 267L161 277L178 261L161 249L169 264ZM185 261L196 266L195 256Z" fill-rule="evenodd"/>
-      <g stroke="#fff" fill="none">
-        <path stroke-width="2" d="M147 78L182 24L182 9M141 100L114 128L111 149L116 158M108 81L110 41L118 24L114 47M84 62L91 15L97 34M67 80L63 102L48 79L65 109"/>
-        <path stroke-width="1.8" d="M102 147L112 123L128 106L127 91M43 125L63 134L75 154L67 146M72 164L54 173L50 198M93 251Q128 265 135 240Q123 232 122 248M145 213L153 216M138 173L190 218M142 139L176 105"/>
-        <path stroke-width="2.4" d="M44 174L46 225L52 231L52 255M63 211V244L71 256L71 288M88 246L103 259V277M131 244L135 279L140 284V317M122 256V296M185 277L150 307L149 315"/>
-        <path stroke-width="1.8" stroke-dasharray="4 4" d="M38 179V230L46 235V251M58 208V246L66 258V280M94 248L110 260V283M130 256V283L135 288V304M126 129L117 155"/>
+    <g id="vine">
+      <path d="M0 0Q7-16 23-18Q16-21 21-26Q38-23 44-19Q36-8 23-8L32-14Q19-15 0 0ZM27-22Q30-15 39-18Z" fill-rule="evenodd"/>
+      <path d="M5 0C29-17 38 1 27 2Q24 0 25-2Q32 0 29-4Q25-9 5 0Z"/>
+    </g>
+    <g id="portal">
+      <path d="M200 23C179 72 92 69 109 164C111 90 178 81 200 38ZM200 47C188 78 112 94 120 164C124 106 187 87 200 58Z"/>
+      <path d="M191 74Q182 85 157 102Q184 89 186 92L184 86ZM179 55C143 83 97 73 96 135C92 80 121 77 162 61Q147 61 138 66Q154 59 179 55Z"/>
+      <path d="M135 160Q118 182 124 199Q132 209 155 207Q137 205 135 193Q151 207 169 199Q127 203 135 160M118 163C107 197 100 216 78 210C51 203 70 169 85 189C80 170 53 180 58 206C61 219 84 226 94 216Q119 203 118 163Z"/>
+      <path d="M95 102C50 115 100 175 64 190Q74 182 69 169Q64 118 95 102M76 137Q82 151 76 174Q85 159 76 137Z"/>
+      <path d="M82 173Q87 165 101 179Q103 160 84 141Q93 153 82 173ZM82 122Q84 107 95 96C84 94 63 100 62 130Q65 107 82 122Z"/>
+      <path d="M67 130C41 105 4 126 11 152C16 173 45 166 44 151Q41 137 30 144Q40 143 37 154Q23 164 18 148Q15 118 67 130M58 130Q64 184 27 173Q65 193 63 146L69 174Z"/>
+      <g fill="none" stroke="#fff">
+        <path stroke-width="1.8" d="M111 122Q113 94 134 84M200 43C186 70 113 89 115 149M195 44Q186 33 183 12M152 54C127 69 98 79 102 66C104 56 117 57 114 67Q106 61 109 67M91 178C80 199 106 195 103 178M50 157Q41 180 21 168"/>
+        <path stroke-width="2.3" d="M23 171Q41 212 85 226Q106 232 110 226M47 181Q67 242 99 244Q112 244 116 238M87 232V254M64 229V257M41 202V227M21 162L21 202"/>
+        <path stroke-width="3.3" stroke-dasharray="1.5 4.6" d="M33 178Q54 226 103 232M26 170V204M78 244V231M38 201V219M65 215V225"/>
       </g>
-      <use href="#pendant" transform="translate(52 269) scale(.57)"/>
-      <use href="#pendant" transform="translate(71 299) scale(.63)"/>
-      <use href="#pendant" transform="translate(103 284) scale(.52)"/>
-      <use href="#pendant" transform="translate(140 331) scale(.84)"/>
-      <path d="M122 283L127 298L122 332L117 298ZM168 315L163 345L156 354L160 343Z"/>
-      <use href="#najm" transform="translate(92 166) scale(.25)"/>
+      <use href="#vine" transform="translate(151 52) rotate(-31) scale(.65)"/>
+      <use href="#vine" transform="translate(71 110) rotate(214) scale(.65)"/>
+      <use href="#silk" transform="translate(21 217) scale(.46)"/>
+      <use href="#silk" transform="translate(41 246) scale(.53)"/>
+      <use href="#silk" transform="translate(64 279) scale(.63)"/>
+      <use href="#silk" transform="translate(87 268) scale(.47)"/>
+      <use href="#najm" transform="translate(154 183) scale(.215)"/>
+      <path d="M121 201Q95 261 165 259Q184 258 200 279Q187 253 166 252Q109 251 121 201M128 213Q130 240 156 246Q137 239 138 218Q133 220 128 213Z"/>
+      <path d="M139 216Q156 236 183 215L170 231Q180 227 190 224C180 245 154 250 139 216ZM154 224Q164 233 181 230Q170 246 154 224Z" fill-rule="evenodd"/>
+      <path d="M117 256Q128 267 154 270C146 271 136 284 129 298C128 273 109 262 117 256ZM119 262Q128 268 132 283Q136 276 144 271Q128 268 119 262Z" fill-rule="evenodd"/>
+      <path d="M151 278Q136 317 121 319Q137 317 149 305Q161 289 188 283Q174 275 158 286Q169 287 171 288Q150 296 137 310Z"/>
+      <path d="M154 306Q132 328 113 324Q141 343 156 331L139 343Q169 333 165 307Q159 317 151 318ZM155 320Q144 329 129 328Q147 335 155 320Z" fill-rule="evenodd"/>
+      <g fill="none" stroke="#fff" stroke-width="1.8">
+        <path d="M153 267Q170 275 196 284M156 263Q176 262 196 281M122 274Q114 292 131 302M121 262Q92 278 106 295C121 312 126 280 112 284Q107 287 111 292M111 300Q114 317 130 310"/>
+      </g>
     </g>
   </defs>
-  <use href="#tower"/>
-  <use href="#tower" transform="translate(400) scale(-1 1)"/>
-  <path d="M200 5L209 26L200 34L191 26ZM200 13L195 24L200 28L205 24Z" fill-rule="evenodd"/>
-  <use href="#najm" transform="translate(200 152) scale(.79)"/>
-  <path fill="none" stroke="#fff" stroke-width="2" d="M183 111L159 135V169L183 193H217L241 169V135L217 111Z" stroke-dasharray="8 4"/>
-  <path d="M200 219L208 236L200 232L192 236Z"/>
-  <use href="#grape" x="181" y="294"/><use href="#grape" x="200" y="297"/><use href="#grape" x="219" y="294"/>
-  <use href="#grape" x="190" y="313"/><use href="#grape" x="210" y="313"/>
-  <use href="#grape" x="200" y="329"/>
-  <use href="#pendant" transform="translate(200 358) scale(.74)"/>
+  <use href="#portal"/>
+  <use href="#portal" transform="translate(400) scale(-1 1)"/>
+  <path d="M200 7Q185 24 200 31Q215 24 200 7ZM200 15L196 23L200 27L204 23Z" fill-rule="evenodd"/>
+  <use href="#najm" transform="translate(200 145) scale(.79)"/>
+  <use href="#grape" x="178" y="303"/><use href="#grape" x="200" y="305"/><use href="#grape" x="222" y="303"/>
+  <use href="#grape" x="189" y="323"/><use href="#grape" x="211" y="323"/>
+  <use href="#grape" x="200" y="341"/>
+  <use href="#silk" transform="translate(200 367) scale(.38)"/>
 </svg>
