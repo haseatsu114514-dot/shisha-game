@@ -1404,12 +1404,24 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   content: ""; position: absolute; inset: -4% 1% -5%; z-index: -1; background: var(--wash);
   clip-path: polygon(12% 6%,100% 0,93% 96%,0 100%);
 }
-.vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-config"]) {
+.vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-reel"], [data-id="tab-config"]) {
   /* 初回案内の光の枠に上下の余白を残す。 */
   grid-row: 3; grid-column: span 2; height: max(44px, calc(100% - .9 * var(--u)));
   flex-direction: row; gap: 8px; font-size: max(15px, calc(1.6 * var(--u)));
 }
-.vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-config"]) svg { color: var(--highlight); width: 1.3em; height: 1.3em; }
+.vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-reel"], [data-id="tab-config"]) svg { color: var(--highlight); width: 1.3em; height: 1.3em; }
+/* スロット導入後は上の4タブをそのままに、下の段だけ3つの札に分ける。 */
+.vt-shell[data-sheet="menu"] .vt-chips:has([data-id="tab-reel"]) {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  background-image: linear-gradient(var(--index-ink) 0 100%),
+    linear-gradient(112deg, var(--violet) 39%, #402077 39.3% 76%, var(--plum) 76.3%);
+}
+.vt-shell[data-sheet="menu"] .vt-chips:has([data-id="tab-reel"]) .vt-chip { grid-column: span 3; }
+.vt-shell[data-sheet="menu"] .vt-chips:has([data-id="tab-reel"]) .vt-chip:is([data-id="tab-awards"], [data-id="tab-reel"], [data-id="tab-config"]) {
+  gap: 4px; font-size: max(13px, calc(1.5 * var(--u))); letter-spacing: 0;
+}
+.vt-shell[data-sheet="menu"] .vt-chips:has([data-id="tab-reel"]) .vt-chip[data-id="tab-awards"] { grid-column: span 5; }
+.vt-shell[data-sheet="menu"] .vt-chips .vt-chip[data-id="tab-reel"] { grid-column: span 4; }
 .vt-shell[data-sheet="menu"] .vt-chip em {
   position: static; font: italic 900 .9em/1 var(--display); min-width: 1.55em; height: 1.55em;
   background: var(--highlight); color: var(--plum); transform: rotate(-6deg);
