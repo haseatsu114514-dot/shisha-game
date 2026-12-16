@@ -4772,6 +4772,7 @@ await suite(suiteName, async (runCheck) => {
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
     assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
+    assert.equal(await page.locator(".vtc-coal-up.on .vtc-rising-sparks i").first().evaluate(n => getComputedStyle(n).animationName), "vtc-float-ember");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
     await page.waitForFunction(() => document.querySelector("#screen .heat")?.getAttribute("aria-busy") === "false", null, { timeout: 15000 });
     const { ready, gap } = await page.evaluate(async () => {
@@ -4827,12 +4828,23 @@ await suite(suiteName, async (runCheck) => {
           && Number(getComputedStyle(white).opacity) <= .01;
       }));
       assert.equal(await coal.evaluate(n => getComputedStyle(n, "::after").animationName), "none");
-      assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-lit")).animationName), "vtc-coal-flash");
-      assert(await coal.locator(".vtc-cue").isVisible(), "the just window keeps a white-gold ring");
+      assert.equal(await coal.evaluate(n => getComputedStyle(n.querySelector(".vtc-c-hot")).animationName), "vtc-coal-flash");
+      assert(await coal.locator(".vtc-cue").isVisible(), "the hot coal casts light throughout the just window");
+      assert(await coal.evaluate(n => {
+        const light = document.querySelector(".vtc-heat-reflection");
+        return light.style.getPropertyValue("--source") === n.style.left
+          && getComputedStyle(n.querySelector(".vtc-cue"), "::after").clipPath === "none";
+      }), "the reflection follows the flashing coal without a star overlay");
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
       await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
       assert.equal(await coal.locator(".vtc-coal-tong").count(), 2);
+      assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
+      assert(await coal.evaluate(n => {
+        const [back, front] = [...n.querySelectorAll(".vtc-tong-jaw")].map(jaw => jaw.getScreenCTM());
+        // 同じ丸穴から両側に開く。画面座標で手前の腕は常に奥の腕より時計回り。
+        return Math.hypot(front.e - back.e, front.f - back.f) < 1 && back.a * front.b - back.b * front.a > 0;
+      }), "both jaws share one pivot and stay on their own side");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
       assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
