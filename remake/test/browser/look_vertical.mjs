@@ -3626,17 +3626,22 @@ await suite(suiteName, async (runCheck) => {
     const tile = page.locator(t("vt-mix-select-double_apple"));
     await tile.tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
+    // 入力で変わる本編の量と、次の描画で一緒に更新される縦画面の秤・ボタンを両方確認する。
+    const shownWeight = text => page.waitForFunction(value => document.querySelector(".vtc-scale-digits").textContent === value, text);
     await plus("double_apple").tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
     const minus = page.locator(t("vt-mix-minus-double_apple"));
+    await shownWeight("1.0g");
+    assert(await minus.isEnabled());
     await minus.tap();
-    assert(await minus.isDisabled());
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 0);
+    await shownWeight("0.0g");
+    assert(await minus.isDisabled());
     assert.equal(await tile.getAttribute("aria-pressed"), "true");
     await plus("double_apple").press("Enter");
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
     await plus("double_apple").tap();
-    await page.waitForFunction(() => document.querySelector(".vtc-scale-digits").textContent === "2.0g");
+    await shownWeight("2.0g");
     assert.equal(await page.getByText("配合メモ", { exact: true }).count(), 0);
     assert.equal(await tile.locator(".vtc-leaf-grams").textContent(), "2");
     const inTile = await tile.evaluate(node => {
