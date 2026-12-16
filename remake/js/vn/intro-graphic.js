@@ -4,6 +4,12 @@ import { characterArtStem } from "../core/portrait-resolver.js";
 // 設定「登場カットインの絵柄」で旧（立ち絵）へいつでも戻せる。素材と指示文: asset_sources/character-intros/graphic-20261031/
 // 絵の差し替え: python3 tools/intro_graphic_import.py <id> <原画.png> [--background]（手順は同フォルダの README）
 const ROOT = "img/ui/character_intros/graphic/";
+// 登場ポスターと対戦の両方で同じ人物の紋を使う。席順や章には依存しない。
+const CRESTS = new Set(["hajime", "naru", "adam", "minto", "sumi"]);
+export function characterCrest(id) {
+  return CRESTS.has(id) ? `img/ui/character_intros/crests/${id}.svg` : null;
+}
+
 const PORTRAITS = new Set([
   "adam", "ageha", "dr_kemuri", "hajime", "hiyori", "kumicho", "saku", "maezono", "maki", "mashiro", "minto", "sui",
   "naru", "oneesan", "pakki", "rei", "rio", "sai", "samechan", "salaryman", "shisha_9000", "steve", "sumi", "tsumugi", "volk", "yoru",

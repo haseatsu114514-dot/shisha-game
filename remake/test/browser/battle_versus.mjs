@@ -32,6 +32,17 @@ async function closeups(page, count) {
     n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
+  // 第1章。白地の共通紋から選手の帯へ移り、各人の紋を見せてから立ち絵を合わせる。
+  assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
+  const marks = await page.locator(".vs-fighter").evaluateAll(players => players.map(p => {
+    const crest = p.querySelector(".vs-personal");
+    const stamp = crest.getAnimations().find(a => a.animationName === "vs-insignia").effect.getTiming();
+    const face = p.querySelector(".vs-head").getAnimations()[0].effect.getTiming();
+    return { src: crest.src, id: p.dataset.id, solo: face.delay - stamp.delay };
+  }));
+  assert.equal(new Set(marks.map(m => m.src)).size, count);
+  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
+  assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
   if (count === 4) {
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
       const name = n.querySelector(".vs-id").getBoundingClientRect();
@@ -200,6 +211,7 @@ await suite("battle-versus", async check => {
       window.versusDone = playBattleVersus(["hajime", "naru", "master_hookah", "sheikh"], null, 4);
     });
     await eventTitle(page, 4);
+    assert.equal(await page.locator(vs).getAttribute("data-emblems"), "common");
     await page.touchscreen.tap(140, 300);
     await page.evaluate(() => window.versusDone);
     assert.equal(await page.locator(".entrance").count(), 0);

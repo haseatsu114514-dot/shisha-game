@@ -5,7 +5,7 @@ import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
 import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
 import { tournamentTitle } from "./tournament-title.js";
 
@@ -46,6 +46,7 @@ const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
 function fighter(id, index) {
   const art = graphicIntro(id, "vertical-poster");
+  const crest = characterCrest(id);
   const shop = SHOPS[id];
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
@@ -64,7 +65,13 @@ function fighter(id, index) {
     dataset: { id }, style: { "--tint": COLORS[index] },
   }, [
     el("div.vs-plane", [
-      el("div.vs-back"),
+      el("div.vs-back", [
+        crest && el("img.vs-personal", { src: crest, alt: "", draggable: "false", onerror: e => {
+          const scene = e.currentTarget.closest(".battle-vs");
+          if (scene) scene.dataset.emblems = "common";
+          e.currentTarget.remove();
+        } }),
+      ]),
       el("div.vs-head", [portrait]),
     ]),
     el("div.vs-caption", [
@@ -72,7 +79,7 @@ function fighter(id, index) {
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, urls: [art?.portrait, storeLogoUrl(shop)] };
+  return { panel, portrait, name, label, crest, urls: [art?.portrait, storeLogoUrl(shop), crest] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -128,13 +135,14 @@ function discharge(ctx, four) {
 // シーシャの紋を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
-  const strips = cast.map(({ portrait, name, label }, i) => {
+  const strips = cast.map(({ portrait, name, label, crest }, i) => {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
       art.onerror = () => art.remove();
     }
     return el("div.vs-strip", { style: { "--tint": COLORS[i], "--letters": [...name].length } }, [
+      crest && el("img.vs-print", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
       el("div.vs-zoom", [art]),
       el("div.vs-id", [
         el("b", { text: name }),
@@ -172,7 +180,9 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
-    dataset: { mode, count: ids.length }, tabindex: "-1",
+    // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
+    dataset: { mode, count: ids.length, emblems: cast.every(p => p.crest) ? "players" : "common" },
+    tabindex: "-1",
     style: {
       "--reveal": `${reveal}ms`, "--gate": `${gate}ms`, "--impact": `${impact}ms`, "--exit": `${duration - 400}ms`,
     },

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="#fff6df">
+  <title>アダム・双林檎と八角</title>
+  <defs>
+    <g id="tree">
+      <path fill-rule="evenodd" d="M8-71C33-159 102-106 150-159C146-127 128-105 96-99L120-99Q92-72 47-81Q18-85 8-71Z
+        M26-94Q42-112 103-117Q53-104 26-94Z"/>
+      <path d="M27-117L48-159L49-137L95-160L76-136L110-143Q49-123 27-117Z"/>
+      <path d="M79-47Q68-93 34-96Q66-117 90-53Z M123-78L155-111L165-82L179-88L176-56L148-74Z"/>
+      <path fill-rule="evenodd" d="M144-66C199-33 195 42 142 87L168 74C154 115 82 144 46 112Q111 118 138 60Q195-2 144-66Z
+        M86 122Q125 119 148 94Q122 112 86 122Z"/>
+      <path d="M165 47L197 7L182 46L190 45L155 75Z
+        M127 131L78 139L85 151L45 143L18 113Q67 148 127 131Z"/>
+      <path fill="currentColor" stroke="#fff6df" stroke-width="6" d="M12-39C26-72 52-62 80-46C126-89 189-41 147 35C131 65 110 92 83 80Q70 74 49 86C24 81 6 27 12-39Z"/>
+      <path d="M95-41Q151-64 144-7Q138-41 95-41Z M132 8L139-5L141 11L128 28Z"/>
+      <path fill="#14111e" d="M23-22Q21 20 65 60L50 57L63 72Q34 65 21 23L33 34Q19 6 23-22Z
+        M51-43Q81-30 106-45Q84-17 51-43Z M117 33Q111 55 93 66Q105 41 117 33Z"/>
+      <path d="M2 104Q30 144 57 168Q24 158 13 145L0 194Z"/>
+    </g>
+    <path id="seed" fill-rule="evenodd" d="M0 5Q-26-23 0-61Q26-23 0 5ZM0-13Q7-24 0-43Q-7-24 0-13Z"/>
+    <g id="pair"><use href="#seed"/><use href="#seed" transform="rotate(45)"/></g>
+  </defs>
+  <use href="#tree" color="#a2d63b"/><use href="#tree" color="#f02f45" transform="scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M0-196L22-146L0-62L-22-146ZM0-168L-10-143L0-104L10-143Z"/>
+  <path d="M0-50C21-12 37 54 71 68L0 146L-71 68C-37 54-21-12 0-50Z" fill="#12111b"/>
+  <g transform="translate(0 68)">
+    <use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/>
+    <circle r="9" fill="#15131c"/><circle r="5" fill="#ffd560"/>
+  </g>
+</svg>

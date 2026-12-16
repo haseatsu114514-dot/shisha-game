@@ -476,7 +476,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .ts-splash .ts-splash-copy .ts-crest { order: -1; }
 
 /* ===== css/battle-versus.css ===== */
-/* 縦のステージ（幅640）。一枚目は顔の寄り、二枚目は紋章と立ち絵。 */
+/* 縦のステージ（幅640）。顔の寄り、選手ごとの紋章、同じ位置への立ち絵の順に見せる。 */
 .entrance.battle-vs {
   position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
   background: #0d0816; color: white; pointer-events: auto; touch-action: manipulation; cursor: pointer; outline: none;
@@ -535,11 +535,17 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   animation: vs-arrive .24s calc(var(--reveal) - .1s) cubic-bezier(.16,.76,.21,1) backwards;
 }
 .vs-strip:nth-child(even) { --side: 1; --light: 70%; }
-.vs-strip::before, .vs-back::before {
+.vs-strip:not(:has(.vs-print))::before {
   content: ""; position: absolute; inset: -12%;
   background: var(--sigil) 92% center / auto 145% no-repeat; opacity: .48;
 }
-.vs-strip:nth-child(even)::before, .vs-fighter:nth-child(even) .vs-back::before { scale: -1 1; }
+.vs-strip:nth-child(even)::before { scale: -1 1; }
+/* 帯では名前の横に人物紋を一色で刷る。偶数席も紋そのものは反転しない。 */
+.vs-print {
+  position: absolute; width: min(59cqw, 28cqh); left: 78%; top: 31%; translate: -50% -50%;
+  filter: brightness(.08); opacity: .6;
+}
+.vs-strip:nth-child(even) .vs-print { left: 22%; top: 69%; }
 .vs-strip::after, .vs-back::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(#13121c 24%, transparent 27%) 0 0 / 1.24cqw 1.24cqw;
@@ -564,16 +570,16 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   width: 68%;
   animation: vs-print .19s var(--reveal) ease-out backwards;
 }
-.battle-vs[data-mode="full"] .vs-strip::before { animation: vs-drift 3.3s var(--reveal) linear both; }
+.battle-vs[data-mode="full"] .vs-strip::before, .battle-vs[data-mode="full"] .vs-print { animation: vs-drift 3.3s var(--reveal) linear both; }
 /* 肖像と煙を逆方向に動かし、帯は止めて読ませる。 */
 .battle-vs[data-mode="full"] .vs-zoom { animation: vs-push 3.3s var(--reveal) linear both; }
 .battle-vs[data-mode="full"] .vs-id b { animation: vs-sign .35s var(--reveal) ease-out backwards; }
 @keyframes vs-sign { from { opacity: 0; translate: calc(-12% * var(--side)) 0; } }
 @keyframes vs-push { from { scale: .96; } to { scale: 1.07; translate: calc(-4% * var(--side)) 1%; } }
-@keyframes vs-drift { to { translate: calc(var(--side) * 4%) -3%; } }
+@keyframes vs-drift { to { transform: translate(calc(var(--side) * 4%), -3%) scale(1.05); } }
 @keyframes vs-arrive { from { translate: calc(var(--side) * 84%) 0; } }
 @keyframes vs-print { from { scale: 1.55; opacity: 0; } }
-@keyframes vs-run { to { translate: calc(var(--side) * -5%) -2%; } }
+
 /* 大会は四段とも同じ高さ。中央の一行は文字専用に空け、大会名と会場名で上下を挟む。 */
 .battle-vs[data-count="4"] .vs-lineup {
   inset: 10% 0; display: grid; grid-template-rows: 1fr 1fr 8cqh 1fr 1fr;
@@ -582,6 +588,15 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] .vs-strip { height: auto; --light: 21%; }
 .battle-vs[data-count="4"] .vs-strip::before {
   background-size: 78% auto; background-position: 62% 50%;
+}
+.battle-vs[data-count="4"] .vs-strip .vs-print {
+  left: 50%; top: 50%; width: min(36cqw, 16cqh);
+}
+.battle-vs[data-count="4"] .vs-strip:has(.vs-print) .vs-id {
+  min-width: 37%; padding-inline: 6% 3%;
+}
+.battle-vs[data-count="4"] .vs-strip:nth-child(even):has(.vs-print) .vs-id {
+  padding-inline: 3% 6%;
 }
 .battle-vs[data-count="4"] .vs-strip:nth-child(3) { grid-row: 4; }
 .battle-vs[data-count="4"] .vs-strip:nth-child(4) { grid-row: 5; }
@@ -620,7 +635,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 }
 .battle-vs[data-mode="still"] .vs-event { z-index: 5; }
 
-/* 立ち絵は煙の奥から肩まで見せ、台の左右に明かりを残す。 */
+/* 立ち絵は煙の奥から肩まで見せ、中央に対戦の合図を残す。 */
 .vs-fighter {
   --side: -1; --head: min(46cqw, 22cqh); inset: 0;
   --split: polygon(0 0, 100% 0, 100% 45.78%, 0 54.22%);
@@ -628,12 +643,53 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .vs-fighter:nth-child(even) { --side: 1; --split: polygon(0 54.22%, 100% 45.78%, 100% 100%, 0 100%); }
 .vs-plane { position: absolute; inset: 0; overflow: hidden; clip-path: var(--split); background: #0d0816; }
 .vs-back {
+  --cy: 41%; --size: min(75cqw, 34cqh);
   position: absolute; left: 0; top: 0; width: 100%; height: 56%; overflow: hidden;
   isolation: isolate; background: var(--tint);
 }
-.vs-back::before { background-position: 85% 45%; background-size: 85% auto; }
-.battle-vs[data-count="4"] .vs-back::before { background: var(--dial) center 22% / 118% auto no-repeat; }
-.battle-vs[data-mode="full"] .vs-back::before { animation: vs-run 4.1s var(--gate) ease-out both; }
+/* 各人の紋を、そのまま最後に顔が現れる区画に置く。 */
+.vs-fighter:nth-child(even) .vs-back { --cy: 59%; }
+.battle-vs[data-count="4"] .vs-back { --cy: 50%; --size: min(45cqw, 25cqh); }
+.vs-back::before, .vs-personal {
+  position: absolute; left: 50%; top: var(--cy); width: var(--size);
+  aspect-ratio: 1; translate: -50% -50%;
+}
+.vs-back::before {
+  content: ""; background: var(--dial) center / contain no-repeat;
+  scale: 1.38; filter: invert(1); opacity: .15;
+}
+.vs-personal { scale: 1.54; opacity: .42; filter: brightness(.08); }
+.battle-vs:not([data-mode="still"]) .vs-back {
+  animation: vs-stage var(--span) var(--gate) linear backwards;
+}
+.battle-vs:not([data-mode="still"]) .vs-personal {
+  animation: vs-insignia var(--span) var(--gate) linear backwards;
+}
+.battle-vs[data-mode="full"] .vs-back::before {
+  animation: vs-revolve var(--span) var(--gate) ease-out backwards;
+}
+.battle-vs[data-mode="calm"] .vs-personal { scale: 1; }
+.battle-vs[data-mode="full"] .vs-personal {
+  animation-name: vs-insignia, vs-impress;
+}
+@keyframes vs-stage {
+  0%, 91% { background-color: color-mix(in srgb, var(--tint) 22%, #0b0b16); }
+}
+@keyframes vs-insignia {
+  0%, 93% { filter: none; opacity: 1; }
+}
+@keyframes vs-impress {
+  from { scale: 1.85; }
+  14% { scale: .9; }
+  27% { scale: .96; }
+  87% { scale: 1.03; animation-timing-function: ease-in; }
+  93% { scale: .97; }
+}
+@keyframes vs-revolve {
+  from { rotate: calc(var(--side) * 55deg); scale: 2; }
+  80% { rotate: 0deg; scale: 1.31; opacity: .32; }
+  to { rotate: calc(var(--side) * -9deg); }
+}
 .vs-head { top: 16%; left: 31%; width: var(--head); filter: drop-shadow(-5px 0 #14121c); }
 .battle-vs[data-mode="full"] .vs-art {
   transform-origin: 50% 24%; animation: vs-close 2.5s calc(var(--impact) - .2s) linear both;
@@ -703,23 +759,29 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 .battle-vs[data-count="4"] .vs-type { width: min(54cqw, 27cqh); }
 
 /* 煙の切れ目で紋章が開き、最後の和音で顔と文字が揃う。 */
-.battle-vs:not([data-mode="still"]) .vs-head { animation: vs-resolve .26s calc(var(--impact) - .22s) ease-out backwards; }
+.battle-vs:not([data-mode="still"]) .vs-plane::after { animation: vs-show .16s calc(var(--impact) - .16s) backwards; }
+.battle-vs:not([data-mode="still"]) .vs-head { animation: vs-show .15s calc(var(--impact) - .15s) ease-out backwards; }
+.battle-vs[data-mode="full"] .vs-head { animation: vs-resolve .3s calc(var(--impact) - .16s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-caption { animation: vs-show .22s calc(var(--impact) - .05s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .25s calc(var(--impact) - .19s) ease-out backwards; }
 .battle-vs:not([data-mode="still"])::after {
   content: ""; position: absolute; inset: 0; z-index: 8; background: #000;
   animation: vs-show .4s var(--exit) ease-out backwards;
 }
-.battle-vs:not([data-mode="still"])::before {
+.battle-vs[data-mode="full"] .vs-volts { animation: vs-show .27s var(--gate) backwards; }
+.battle-vs[data-mode="full"][data-emblems="common"] .vs-volts { animation-delay: calc(var(--impact) - .33s); }
+/* 個人紋の揃っていない組み合わせでは背景を幕で覆って中央の共通紋を見せる。 */
+.battle-vs[data-emblems="common"]:not([data-mode="still"])::before {
   content: ""; position: absolute; inset: 0; z-index: 1; background: #100f16;
   animation: vs-snap .24s calc(var(--impact) - .24s) forwards;
 }
-.battle-vs[data-mode="full"] .vs-volts { animation: vs-show .27s calc(var(--impact) - .33s) backwards; }
-/* 紋章だけの一小節。外輪の下に開始の合図を刻む。 */
+.battle-vs[data-emblems="common"] .vs-call { top: 77%; }
+.battle-vs[data-emblems="common"] .vs-emblem { --seat: 1.84; --seat-opacity: 1; }
+/* 対戦開始の文字は個人紋の間で止め、最後の一打で VS に替える。 */
 .vs-call {
-  z-index: 3; inset: 77% 0 auto; display: flex; align-items: center; justify-content: center;
+  z-index: 3; inset: 50% 0 auto; translate: 0 -50%; display: flex; align-items: center; justify-content: center;
   color: #fffdf5; font: 700 min(9cqw, 5cqh)/1.4 var(--serif); letter-spacing: .26em;
-
+  -webkit-text-stroke: .22em #110f19; paint-order: stroke fill;
   animation: vs-call var(--span) var(--gate) linear both;
 }
 .vs-call::before, .vs-call::after {
@@ -739,7 +801,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   82% { scale: 1.055; }
   to { scale: 1.2; }
 }
-/* 冒頭の紋章を再び見せ、最後の一打で煙から対戦名へ。 */
+/* 冒頭の輪と煙を合図の背に置く。 */
 .vs-emblem {
   --diameter: min(48cqw, 24cqh);
   position: absolute; inset: 2% 1%; display: grid; place-items: center;
@@ -750,7 +812,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   background: var(--dial) center / contain no-repeat; filter: invert(1);
 }
 .battle-vs[data-mode="full"] .vs-emblem::before { animation: vs-seat var(--span) var(--gate) backwards, vs-turn var(--span) var(--gate) backwards; }
-.battle-vs[data-mode="full"] .vs-medallion { animation: vs-seat var(--span) var(--gate) backwards, vs-ink var(--span) var(--gate) backwards; }
+.battle-vs[data-mode="full"] .vs-medallion { animation: vs-seat var(--span) var(--gate) backwards; }
 .battle-vs[data-mode="full"] .vs-scrolls { animation: vs-unfurl var(--span) var(--gate) backwards; }
 
 .battle-vs[data-mode="full"] .vs-cross {
@@ -760,12 +822,11 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   animation: vs-flux .36s calc(var(--gate) - .08s), vs-flux .32s calc(var(--impact) - .17s);
 }
 @keyframes vs-turn { from { rotate: -64deg; } to { rotate: 0deg; } }
-@keyframes vs-ink { from { opacity: 0; } 19%, 84% { opacity: 1; } }
 @keyframes vs-seat {
   from { scale: .4; opacity: 0; }
-  21% { scale: 1.98; opacity: 1; }
-  43% { scale: 1.78; }
-  79% { scale: 1.9; animation-timing-function: ease-in; }
+  21% { scale: calc(var(--seat, 1) * 1.1); opacity: var(--seat-opacity, .45); }
+  43% { scale: calc(var(--seat, 1) * .93); opacity: var(--seat-opacity, .32); }
+  79% { scale: var(--seat, 1); opacity: var(--seat-opacity, .32); animation-timing-function: ease-in; }
   96% { scale: .94; }
   to { scale: 1; }
 }
@@ -780,4 +841,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   to { opacity: 0; translate: 100% 0; }
 }
 @keyframes vs-show { from { opacity: 0; } }
-@keyframes vs-resolve { from { opacity: 0; translate: calc(var(--side)*36%) 0; } }
+@keyframes vs-resolve {
+  from { opacity: 0; translate: calc(var(--side) * 22%) 0; filter: brightness(3); }
+  53% { opacity: 1; translate: 0 0; filter: brightness(1.45); }
+}
