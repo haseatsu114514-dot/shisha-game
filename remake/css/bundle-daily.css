@@ -903,13 +903,12 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 .rn-table td { text-align: right; padding: 5px 0; }
 .rn-table td:last-child { color: #624c3c; }
 .rn-table tr + tr, .rn-history li + li, .rn-hints li + li { border-top: 2px dotted #26144738; }
-.rn-history, .rn-hall, .rn-hints { margin: 0; padding: 0; list-style: none; }
+.rn-history, .rn-hints { margin: 0; padding: 0; list-style: none; }
 .rn-history li { display: grid; grid-template-columns: 1.3fr .7fr 1fr; align-items: baseline; text-align: right; padding-block: 6px; }
 .rn-history b { text-align: left; color: var(--print); }
 .rn-history small { font-size: inherit; color: #624c3c; }
 .rn-ren { margin-left: 8px; }
 .rn-empty, .rn-setting { margin: 10px 0; line-height: 1.55; }
-.rn-secret { color: #624c3c; }
 .rn-hints { background: #d5f4ec; border-left: 6px solid #168b80; padding: 4px 12px; }
 .rn-hints li { padding-block: 10px; }
 #stage .rn-panel :is(button.ri-next, .rn-review) {

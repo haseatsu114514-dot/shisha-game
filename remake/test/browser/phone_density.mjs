@@ -315,8 +315,9 @@ async function checkSlotDensity(page) {
   await lamp.tap();
 
   const close = '[data-test="reel-note-close"]';
+  assert.equal(await page.getByText("フリーズ殿堂入り").count(), 0);
   const notePages = [
-    [".rn-table", ".rn-history small", ".rn-hall"],
+    [".rn-table", ".rn-history small", ".rn-scores"],
     [".rn-tile-head", ".rn-tile-body", ".rn-card .cue-chip"],
     [".rn-setting small", ".rn-hint-head"],
   ];

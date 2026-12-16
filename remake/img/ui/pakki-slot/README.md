@@ -31,4 +31,4 @@ Use case: stylized-concept. Asset type: raster bezel frame asset for a 2D slot m
 
 ## 縦画面の夜景とパッキー
 
-夜の商店街と煙を描いた `night-print.webp` と銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。背景の生成原画は同ブランチの `asset_sources/ui/pakki-slot-night/night-print.png`。初回説明、スロノート、リーチのカットインには本編の目が見える立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。
+銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。初回説明、スロノート、リーチのカットインには本編の目が見える立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。

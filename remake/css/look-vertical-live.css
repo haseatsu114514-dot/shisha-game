@@ -221,17 +221,8 @@
   --rw-ink: #210d3e;
   --rw-gold: #ffdc57;
   overflow: clip;
-  background:
-    radial-gradient(ellipse, #9856fa99, #45218955 51%, #210f4161),
-    #30164e url("../img/ui/pakki-slot/night-print.webp") center / cover no-repeat;
+  background: transparent;
 }
-/* 夜の商店街に網点を重ねる。中央のリールにはかけない。 */
-#stage[data-portrait-scene="reel"] :is(.reel-night, .reel-cutin.bonus)::after {
-  content: ""; position: absolute; pointer-events: none; inset: 0;
-  background: radial-gradient(#d9c2ff4f 1px, transparent 2px) 0 0 / 8px 8px;
-  mask: linear-gradient(#000b, transparent 31% 67%, #000b);
-}
-#stage[data-portrait-scene="reel"] .reel-night::after { z-index: -1; }
 .rw-result:empty { display: none; }
 #stage[data-portrait-scene="reel"] .rw-result:not(:empty) {
   --ticket: #ffdb54;
@@ -314,7 +305,6 @@
   --bonus-ink: #fff4cd;
   --bonus-accent: #ee9b44;
   --bonus-star-center: 4;
-  --bonus-sky: radial-gradient(ellipse at 50% 38%, #ff9729, #b2396b 32%, #561884 59%, #1d0a3c 91%);
   overflow: clip;
 }
 .reel-cutin.bonus[data-bonus="reg"] {
@@ -322,13 +312,11 @@
   --bonus-ink: #dcfffc;
   --bonus-accent: #2aacc6;
   --bonus-star-center: 2;
-  --bonus-sky: radial-gradient(ellipse at 50% 48%, #29c9da, #2853a2 45%, #372372 71%, #190c38);
 }
 .reel-cutin.bonus[data-bonus="freeze"] {
   --bonus-light: #b6f9ff;
   --bonus-ink: #fdefff;
   --bonus-accent: #cb89f9;
-  --bonus-sky: radial-gradient(ellipse at 50% 48%, #c1faff, #6344ca 32%, #391967 59%, #160c2c 90%);
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
   width: calc(100% - 56px);
@@ -545,10 +533,10 @@
     opacity: .45;
   }
 }
-/* 点灯までは部屋を残す。プカッでスポットが開き、第三停止で初めてBIG / REGの色を出す。 */
+/* イベント後の背景に光を重ね、第三停止で初めてBIG / REGの色を出す。 */
 #stage[data-portrait-scene="reel"] .reel-night.show:has(.lamp-lit),
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
-  background: radial-gradient(ellipse at 50% 46%, #e6bdff, #7740c2f7 36%, #41187ff7 62%, #1a0a32);
+  background: transparent;
 }
 #stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble {
   color: #570e29;
@@ -573,7 +561,7 @@
 #stage[data-portrait-scene="reel"] .rc-board::before { z-index: -1; }
 #stage[data-portrait-scene="reel"] .rc-board.done::before { display: none; }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(.done) {
-  background: var(--bonus-sky);
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--bonus-light) 28%, transparent), transparent 65%);
 }
 .rc-reach-sign {
   position: absolute;

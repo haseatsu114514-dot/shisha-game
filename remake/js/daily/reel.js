@@ -1499,7 +1499,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       owner.reel.shown = line;
       const portraitReel = portrait && cut.closest('#stage[data-portrait-scene="reel"]');
       if (bonus === "freeze") {
-        board.append(el("div.rc-zone.rc-freeze-sub", { text: "殿堂入り！" }));
+        board.append(el("div.rc-zone.rc-freeze-sub", { text: "ロングフリーズ！" }));
       } else if (result.zone) {
         const text = "パッキータイム！";
         if (portraitReel) board.append(el("div.rc-zone", { text }));
@@ -1599,7 +1599,7 @@ async function presentFreeze(r, owner, reels) {
   } finally {
     restoreBgm();
     if (state === owner) {
-      bubble("殿堂入り！ ノートに刻んだよ", 3000);
+      bubble("フリーズ！ すごいの引いたね！", 3000);
       announce(r);
     }
   }
@@ -1761,9 +1761,6 @@ function noteRecords(s) {
       el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
     ])))
     : el("p.rn-empty", { text: "まだ当たりはないよ。光るのを待とう！" });
-  const hall = s.freezeLog.length
-    ? el("ul.rn-hall", s.freezeLog.map(f => el("li", { text: `FREEZE　第${f.chapter}章 DAY${displayDay(f)}・${f.spin}回転目` })))
-    : el("p.rn-empty.rn-secret", { text: "？？？　まだ見ぬ伝説" });
   return el("div.rn-cols", [
     el("section.rn-counter", [
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
@@ -1777,7 +1774,6 @@ function noteRecords(s) {
       el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
         el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])))]),
     el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
-    el("section", [el("h3", { text: "フリーズ殿堂入り" }), hall]),
   ]);
 }
 
