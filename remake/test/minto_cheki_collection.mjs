@@ -26,6 +26,12 @@ assert.equal(MINTO_SECRET_CHEKIS.length, 2, "激レアは2種（チョコミン�
 assert(!ALL_MINTO_CHEKIS.some(c => /parfait/.test(c.id)) && !Object.keys(scenes).some(id => /parfait/.test(id)));
 assert(MINTO_CHEKIS.every(c => c.kind === "solo") && MINTO_TWOSHOT_CHEKIS.every(c => c.twoShot) && MINTO_SECRET_CHEKIS.every(c => c.secret));
 assert.equal(new Set(ALL_MINTO_CHEKIS.map(c => c.id)).size, ALL_MINTO_CHEKIS.length);
+assert.deepEqual(MINTO_TWOSHOT_CHEKIS.filter(c => c.picturedSolo).map(c => c.id), [
+  "minto_cheki_drink", "minto_cheki_horns_prank", "minto_cheki_side_by_side",
+], "同じ来店イベントでソロの写真に変わるのは採用した3枚だけ");
+assert.deepEqual(MINTO_TWOSHOT_CHEKIS.filter(c => !c.picturedSolo).map(c => c.id), [
+  "minto_cheki_half_heart", "minto_cheki_stiff_peace",
+], "既存の2ショット2枚は維持する");
 const ask = scenes.minto_cheki_ask;
 const choice = ask.lines.find(line => line.type === "choice");
 // 頼む方は別の台本（minto_cheki_take）へ飛ぶ（next_id）。読んだ台本の記録で頼んだかを見分ける。
@@ -51,6 +57,8 @@ for (const c of ALL_MINTO_CHEKIS) {
   if (c.twoShot) {
     assert(scene.lines.slice(0, at(shows[0])).filter(line => line.text).length >= 4, c.scene);
     assert(/セルフタイマー/.test(textOf(scene)), c.scene);
+    assert.equal(c.scene, "minto_twoshot_" + c.id.slice("minto_cheki_".length), "旧保存と同じイベントID");
+    if (c.picturedSolo) assert.doesNotMatch(textOf(scene), /2ショット|ツーショット|隣に並/, c.scene);
   }
   const buys = scene.lines.filter(line => line.type === "buy_keepsake");
   assert.deepEqual(buys.map(line => line.item_id), [c.id], c.scene);

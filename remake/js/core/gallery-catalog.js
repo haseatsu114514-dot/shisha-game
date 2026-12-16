@@ -21,7 +21,7 @@ const cgChars = Object.fromEntries(Object.entries({
   // MELTY PUFF のプリクラ（PFC18）。札のある人だけ。神崎・ひより・ひとりは「その他」
   PURIKURA_PHOTOS.filter(p => PURIKURA_CHAR[p.with]).map(p => [p.cg, PURIKURA_CHAR[p.with]])));
 const charTag = char => Object.hasOwn(CHAR_LABELS, char) ? char : "other";
-// IDに cheki を含むが通常のスチルとして扱うもの（オーナー指示 2026-11-18: cg_minto_cheki はツーショット写真でありチェキではない）。
+// LIMEの約束で見る写真は、以前のセーブと同じ通常スチルの棚で解放する（絵がソロになっても分類は変えない）。
 const cgKindOverrides = { cg_minto_cheki: "still" };
 // IDに章がないCGは、実際の表示先の台本で章を確認できたものだけ記載する。
 const cgChapters = {
@@ -106,10 +106,10 @@ const labels = {
   cg_naru_after_hours: "なる・旅先のやり直し",
   cg_naru_last_chance: "なる・勝って帰る日",
   cg_naru_next_entry: "なる・もう一つの予選",
-  cg_minto_first_cheki: "みんとの初来店チェキ", cg_minto_cheki: "みんととのツーショット",
+  cg_minto_first_cheki: "みんとの初来店チェキ", cg_minto_cheki: "みんとのチェキ",
   cg_ageha_first_purikura: "あげはとの初プリ", cg_ryuji_purikura: "神崎との職人プリ",
   cg_ch2_ageha_purikura_strip: "あげはと半分このプリクラ",
-  ...Object.fromEntries(ALL_MINTO_CHEKIS.map(c => [c.cg, c.secret ? `ないしょのチェキ・${c.label}` : c.twoShot ? `2ショットチェキ・${c.label}` : `みんとのチェキ・${c.label}`])),
+  ...Object.fromEntries(ALL_MINTO_CHEKIS.map(c => [c.cg, c.secret ? `ないしょのチェキ・${c.label}` : c.twoShot && !c.picturedSolo ? `2ショットチェキ・${c.label}` : `みんとのチェキ・${c.label}`])),
   ...Object.fromEntries(PURIKURA_PHOTOS.map(p => [p.cg, p.label])),
 };
 const localAsset = (path, extensions) => typeof path === "string"
