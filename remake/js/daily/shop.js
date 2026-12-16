@@ -178,7 +178,9 @@ export async function openShop(opts = {}) {
   }
   if (opts.branch === "widehanga") {
     if (state.chapter < 2) return null;
-    return openCounter({ flavorIds: WIDEHANGA_FLAVORS, stockChapter: 2, shopName: WIDEHANGA_SHOP_NAME, background: CITY_BACKGROUNDS.shop, kujiShop: "widehanga" });
+    // 品揃えは第2章の棚（stockChapter: 2）のまま。店内見出しの「県大会の仕入れ」は現章が第2章の時だけ（#5590）。
+    return openCounter({ flavorIds: WIDEHANGA_FLAVORS, stockChapter: 2, shopName: WIDEHANGA_SHOP_NAME, background: CITY_BACKGROUNDS.shop, kujiShop: "widehanga",
+      subtitle: state.chapter === 2 ? "柚ヶ谷店・県大会の仕入れ" : "1F ショップ", branded: state.chapter === 2 });
   }
   const owner = state;
   if (homeShopInFlight.has(owner)) return null;
