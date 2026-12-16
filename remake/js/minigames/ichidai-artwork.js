@@ -58,27 +58,28 @@ export function painting(id) {
 }
 export const face = id => `<i class="portrait portrait-${id}"><img draggable="false" alt="" src="${art(id)}"></i>`;
 export const back = '<span class="engraved-back"><i>✧</i></span>';
-export const gems = p => `<span class="trio">${SUITS.map((s, i) =>
-  `<i class="${p.suits.includes(s) ? "lit" : ""}" style="--tone:${palette[i]}">${icon(s)}</i>`).join("")}</span>`;
-export const statline = (a, h) => `<span class="stats"><i class="aroma">${a}</i><i class="ember">${h}</i></span>`;
-export function card(id, unit = null) {
-  const c = CARDS[id], staff = c.kind === "staff";
-  const stats = staff ? statline(unit?.power ?? c.power, unit?.hp ?? c.hp) : `<i class="type">${label[c.kind]}</i>`;
-  const status = unit && (unit.guard ? icon("hp") : unit.ready ? icon("star") : "");
-  return `<span class="jewel ${unit ? "on-felt" : ""}" style="--tone:${colors(id)}">
+export const shift = n => n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "±0";
+export const range = c => c.lo + "〜" + c.hi;
+export function pairFor(c) {
+  return CARDS[c.partner] || Object.values(CARDS).find(b => b.partner === c.id);
+}
+export function card(id) {
+  const c = CARDS[id];
+  const tone = c.delta > 0 ? "warmer" : c.delta < 0 ? "cooler" : "steady";
+  return `<span class="jewel" style="--tone:${colors(id)}">
     <span class="print">${painting(id)}<i class="foil"></i><i class="corners"></i>
       <b class="cname ${c.name.length > 5 ? "long" : ""}">${c.name}</b></span>
-    ${unit ? (status ? `<i class="status">${status}</i>` : "") : `<b class="cost">${c.cost}</b>`}
-    <i class="crest">${icon(c.suit)}</i>${stats}
-    ${unit?.blends.length ? `<i class="infused">${unit.blends.map(b => `<i style="background:${colors(b)}"></i>`).join("")}</i>` : ""}
+    <b class="band">${range(c)}</b><i class="crest">${icon(c.suit)}</i>
+    <span class="measure ${tone}">熱 ${shift(c.delta)}</span>
   </span>`;
 }
-export function detail(id, unit) {
-  const c = CARDS[id];
+export function detail(id) {
+  const c = CARDS[id], mate = pairFor(c);
+  const combo = c.kind === "trick" ? "技は単体で基本2点。組み合わせの加点はなし。" :
+    `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点。${mate ? "「" + mate.name + "」となら代わりに＋2点。" : ""}`;
   return `<div class="info">
-    <div class="traits">${suitMark(c.suit)} ${label[c.kind]} ${unit ? "" : `・ 炭 ${c.cost}`}</div>
-    <h3>${c.name} ${c.tag ? `<small>${unit?.guard ? "守り" : c.tag}</small>` : ""}</h3>
-    <p>${c.text}</p>
-    ${unit?.blends.length ? `<p>配合　${unit.blends.map(i => CARDS[i].name).join("・")}</p>` : ""}
+    <div class="traits">${suitMark(c.suit)} ・ ${label[c.kind]} ・ ${c.title}</div>
+    <h3>${c.name}</h3>
+    <p>適温 ${range(c)}　出した後の熱 ${shift(c.delta)}</p><p>${combo}</p>
   </div>`;
 }

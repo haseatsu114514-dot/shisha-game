@@ -1,222 +1,188 @@
-// 一台勝負のキャスト対戦。画面・音声・セーブに触らず、対戦中と同じ API で確かめる。
+// 一台勝負。札を出す前の確認、共有の熱、注文ごとの判定を対戦と同じAPIで追う。
 import assert from "node:assert/strict";
 import {
-  CARDS, LEADERS, SUITS, MAX_HP, HAND_LIMIT, MAX_ENERGY, ROUND_LIMIT, createMatch, act, moves, choose, simulate,
+  CARDS, SUITS, COMMON, LEADERS, createMatch, nextRound, heats, moves, preview, act, choose,
 } from "../js/minigames/ichidai-blend.js";
 
-const play = (index, target) => ({ type: "play", index, target });
-const serve = (index, target) => ({ type: "serve", index, target });
-const skill = { type: "skill" }, end = { type: "end" };
-function perform(g, ...actions) {
-  for (const a of actions) assert(act(g, a), JSON.stringify(a));
+const leaders = Object.keys(LEADERS);
+const move = (index, heat) => ({ index, heat });
+const ids = Object.keys(CARDS);
+assert.equal(ids.length, 20);
+assert.equal(ids.filter(id => CARDS[id].kind === "trick").length, 3);
+for (const c of Object.values(CARDS)) {
+  assert(c.name && c.title && SUITS.includes(c.suit));
+  assert(c.lo >= 1 && c.lo <= c.hi && c.hi <= 7);
+  assert(Number.isInteger(c.delta) && Math.abs(c.delta) <= 2);
+  if (c.kind === "blend") assert.equal(CARDS[c.partner].kind, "staff");
 }
+const decks = leaders.map(id => [...COMMON, ...LEADERS[id].extras].sort());
+assert.deepEqual(leaders, ["hajime", "minto", "adam", "naru"]);
+assert.deepEqual(new Set(decks.flat()), new Set(ids));
+assert.equal(new Set(decks.map(deck => deck.join())).size, 4);
+for (const [i, hero] of leaders.entries()) {
+  const p = createMatch({ hero, seed: 100 }).players[0];
+  assert.equal(decks[i].length, 20);
+  assert.equal(new Set(p.hand).size, 4);
+  assert(p.hand.includes(hero));
+  assert.deepEqual([...p.hand, ...p.deck].sort(), decks[i]);
+}
+
 function reject(g, ...actions) {
   const before = structuredClone(g);
-  for (const a of actions) {
-    assert.equal(act(g, a), false, JSON.stringify(a));
+  for (const action of actions) {
+    assert.equal(preview(g, action), null);
+    assert.equal(act(g, action), null);
     assert.deepEqual(g, before);
   }
 }
-function table(hand, hero = "hajime") {
-  const g = createMatch({ hero, seed: 5 });
-  const [own, foe] = g.players;
-  Object.assign(own, { hand, energy: MAX_ENERGY, maxEnergy: MAX_ENERGY });
-  return { g, own, foe };
-}
-{
-  const { g, own } = table(["minto", "mint"]);
-  perform(g, play(0, 1));
-  const before = structuredClone(g);
-  const preview = simulate(g, play(0, 1));
-  assert.deepEqual(g, before, "ブレンドの予告だけでは配合もドローも確定しない");
-  perform(g, play(0, 1));
-  assert.deepEqual(own.board, preview.players[0].board);
-  assert.equal(own.hand.length, 1);
-}
-const leaders = Object.keys(LEADERS);
-assert.deepEqual(leaders, ["hajime", "minto", "adam", "naru"]);
-assert.equal(Object.values(CARDS).filter(c => c.kind === "staff").length, 11);
-assert.equal(Object.keys(CARDS).length, 20);
-for (const [id, c] of Object.entries(CARDS)) {
-  assert.equal(c.id, id);
-  assert(c.name && c.text && c.title && SUITS.includes(c.suit) && c.cost >= 1 && c.cost <= MAX_ENERGY);
-  if (c.kind === "blend") assert.equal(CARDS[c.partner].kind, "staff");
-}
-const decks = leaders.map(hero => {
-  const own = createMatch({ hero, seed: 12 }).players[0];
-  const ids = [...own.deck, ...own.hand].sort();
-  assert.equal(ids.length, 20);
-  assert.deepEqual(new Set(ids.map(id => CARDS[id].suit)), new Set(SUITS));
-  return ids;
-});
-assert.equal(new Set(decks.map(ids => ids.join())).size, 4);
-assert.deepEqual(new Set(decks.flat()), new Set(Object.keys(CARDS)));
 
-// 先攻は4枚、速攻はその場で1回だけ。後攻は初回に1枚引いて炭3。調合はもう一度の一服にはならない。
-{
-  const g = createMatch({ seed: 5 });
-  const [own, foe] = g.players;
-  assert.deepEqual(g, createMatch({ seed: 5 }));
-  assert.deepEqual(own.hand, ["minto", "mint", "hajime", "mashiro"]);
-  reject(g, undefined, {}, play(0, 3), play(0, -1), play(1, 1), play(3, 0), serve(1, 3), skill);
-  perform(g, play(0, 1), serve(1, 3));
-  assert.equal(own.energy, 0);
-  assert.equal(foe.hp, MAX_HP - 2);
-  reject(g, play(0, 1), serve(1, 3));
-  perform(g, end);
-  assert.deepEqual([g.round, g.turn, foe.energy, foe.hand.length], [1, 1, 3, 5]);
-  perform(g, end);
-  assert.deepEqual([g.round, g.turn, own.energy, own.hand.length], [2, 0, 3, 4]);
-  reject(g, play(1, 1), play(0, 2));
-  perform(g, serve(1, 3), play(0, 1), play(0, 2));
-  assert.equal(own.hand.length, 3, "みんとにミントを混ぜ、1枚引いてからはじめを登場させる");
-  assert.deepEqual([own.board[1].power, own.board[1].hp, own.board[1].blends], [3, 3, ["mint"]]);
-  assert.deepEqual(own.suits, ["清涼", "果実"]);
-  reject(g, serve(1, 3), serve(2, 3), skill);
+// 練習と同じ配札。熱を動かす見込みを何度試しても、出すまでは何も変わらない。
+for (const level of [0, 1, 2]) {
+  const g = createMatch({ seed: 5, level });
+  const [me, other] = g.players;
+  assert.deepEqual(me.hand, ["minto", "mint", "double_apple", "hajime"]);
+  assert.deepEqual(g.orders[0], { suit: "清涼", lo: 2, hi: 3 });
+  assert.equal(nextRound(g), false);
+  assert.deepEqual(heats(g), [3, 4, 5]);
+  reject(g, undefined, {}, move(-1, 4), move(4, 4), move("0", 4), move(0, 3.5), move(1, 4), move(2, 6));
+  const first = { side: 0, id: "minto", from: 4, heat: 4, after: 3, base: 1, suit: 1, finish: 1, pair: 0, points: 3 };
+  assert.deepEqual(preview(g, move(0, 4)), first);
+  assert.equal(preview(g, move(0, 5)).points, 2);
+  assert.equal(preview(g, move(1, 3)).points, 3);
+  assert.deepEqual(g, createMatch({ seed: 5, level }));
+  const drawn = me.deck[0];
+  assert.deepEqual(act(g, move(0, 4)), first);
+  assert.deepEqual(me.hand, [drawn, "mint", "double_apple", "hajime"]);
+  assert.deepEqual([me.score, me.total, g.heat, g.turn], [3, 3, 3, 1]);
+  assert.equal(act(g, choose(g)).after, 2);
+  const second = act(g, move(1, 3));
+  assert.deepEqual([second.from, second.heat, second.after, second.pair, second.points], [2, 3, 2, 2, 5]);
+  assert.equal(act(g, choose(g)).after, 3);
+  assert.deepEqual([g.review.winner, me.score, other.score, me.stars, other.stars], [0, 8, 6, 1, 0]);
+  assert.deepEqual(me.plays, [first, second]);
+  assert.deepEqual(moves(g), []);
+  assert.deepEqual(heats(g), []);
+  assert.equal(choose(g), null);
+  reject(g, move(0, 3));
+  assert(nextRound(g));
+  assert.deepEqual([g.round, g.turn, g.heat, g.review], [2, 1, 3, null]);
+  assert.deepEqual([me.score, other.score, me.total, other.total, me.plays, other.plays], [0, 0, 8, 6, [], []]);
 }
 
-// 守りがいる間は相手リーダーを選べない。技は素通りし、味比べは先に火持ちが尽きた側も反撃する。
-{
-  const { g, own, foe } = table(["minto", "tsumugi", "hiyori", "hajime"]);
-  perform(g, play(0, 0), play(0, 1), play(0, 2));
-  assert(!moves(g).some(a => a.type === "play"));
-  perform(g, end);
-  foe.hand = ["minto", "buyout", "ice_hose"];
-  perform(g, play(0, 1));
-  reject(g, serve(1, 3), serve(1, 2));
-  perform(g, serve(1, 1));
-  assert.equal(own.board[1].hp, 2);
-  assert.equal(foe.board[1].hp, 1);
-  perform(g, end, end, play(0, 3));
-  assert.equal(own.hp, MAX_HP - 1);
-  assert.equal(foe.hand.length, 4);
-  perform(g, end, end);
-  reject(g, play(0, 3));
-  perform(g, play(0, 1), serve(1, 0));
-  assert.equal(own.board[1], null);
-  assert.equal(own.board[0], null);
-  assert.equal(foe.board[1], null);
+function table(heat, hand) {
+  const g = createMatch({ seed: 1 });
+  g.players[0].hand = hand;
+  g.heat = heat;
+  return g;
 }
 
+// 通常の±1で使える札がないときだけ調整幅が延びる。途中の目盛り、最寄りより遠い適温は出せない。
 {
-  const { g, own, foe } = table(["naru", "vanilla", "cardamom"]);
-  own.hp = 10;
-  perform(g, play(0, 0), play(0, 0), play(0, 0));
-  assert.deepEqual([own.board[0].power, own.board[0].hp, own.board[0].guard], [5, 8, true]);
-  perform(g, end, end, serve(0, 3));
-  assert.deepEqual([own.hp, foe.hp], [12, 13]);
-}
-{
-  const { g, own } = table(["rio", "blueberry", "ice_hose"]);
-  own.deck = ["hajime", "mint", "adam"];
-  perform(g, play(0, 0), play(0, 0));
-  assert.deepEqual(own.hand, ["ice_hose", "mint", "hajime", "adam"]);
-  assert.equal(own.board[0].power, 4);
-}
-{
-  const { g, own } = table(["hajime", "ageha"]);
-  perform(g, play(0, 0), play(0, 1), end, end);
-  assert.equal(own.board[1].power, 4);
-  own.hand = ["peach"];
-  perform(g, play(0, 0));
-  assert.equal(own.board[0].power, 5);
-}
-{
-  const { g, own, foe } = table(["adam", "double_apple"]);
-  perform(g, play(0, 2), end, end, play(0, 2));
-  assert.deepEqual([own.board[2].power, own.board[2].hp, foe.hp], [7, 6, 14]);
+  const cold = table(7, ["minto", "mint", "samechan", "tsumugi"]);
+  assert.deepEqual(heats(cold), [5, 6, 7]);
+  assert.deepEqual(moves(cold), [move(0, 5)]);
+  reject(cold, move(0, 6), move(0, 4), move(3, 4));
+  const hot = table(1, ["sumi", "adam", "double_apple", "ice_hose"]);
+  assert.deepEqual(heats(hot), [1, 2, 3]);
+  reject(hot, move(3, 4), move(2, 6), move(1, 2));
+  const legal = table(2, ["minto", "mint", "double_apple", "ice_hose"]);
+  assert.deepEqual(heats(legal), [1, 2, 3]);
+  reject(legal, move(3, 4));
+  assert.equal(act(legal, move(1, 1)).after, 1);
+  const upper = table(7, ["double_apple", "ice_hose", "mint", "vanilla"]);
+  assert.deepEqual(heats(upper), [6, 7]);
+  assert.equal(act(upper, move(0, 7)).after, 7);
 }
 
-{
-  const { g, own } = table(["hiyori", "peach"]);
-  own.hp = 8;
-  perform(g, play(0, 1), play(0, 1));
-  assert.deepEqual([own.hp, own.board[1].power], [14, 4]);
-  perform(g, end, end, end, end);
-  own.hand = ["mashiro"];
-  perform(g, play(0, 2));
-  assert.deepEqual([own.board[1].hp, own.board[2].hp], [4, 5]);
+// 相性は札の順番に関係なく＋2。通常のキャストとブレンドは＋1。技にはペアが付かない。
+function pair(a, b, heatA, heatB) {
+  const g = table(heatA, [a, b, "mint", "sumi"]);
+  const first = act(g, move(0, heatA));
+  g.players[1].hand = ["buyout", "buyout", "buyout", "buyout"];
+  assert(act(g, move(0, Math.max(2, Math.min(6, first.after)))));
+  const result = act(g, move(1, heatB));
+  assert.equal(first.pair, 0);
+  return result;
 }
-{
-  const { g, own } = table(["sumi", "cardamom"]);
-  perform(g, play(0, 2), end, end, play(0, 2));
-  assert.deepEqual([own.board[2].power, own.board[2].hp, own.board[2].guard], [6, 10, true]);
-}
+assert.equal(pair("mint", "minto", 3, 3).pair, 2);
+assert.equal(pair("adam", "double_apple", 4, 6).pair, 2);
+assert.equal(pair("naru", "vanilla", 4, 5).pair, 2);
+assert.equal(pair("hajime", "vanilla", 4, 4).pair, 1);
+assert.equal(pair("hajime", "naru", 4, 4).pair, 0);
+assert.equal(pair("mint", "vanilla", 3, 3).pair, 0);
+const trick = pair("naru", "ice_hose", 4, 5);
+assert.deepEqual([trick.base, trick.pair, trick.after], [2, 0, 3]);
 
-// 3系統すべて使用後、各リーダーの奥義が一度だけ解禁される。
-for (const id of leaders) {
-  const { g, own, foe } = table(["hajime", "vanilla", "mint"], id);
-  own.hp = 10;
-  perform(g, play(0, 0), play(0, 0));
-  reject(g, skill);
-  perform(g, play(0, 0), end);
-  foe.hand = ["minto"];
-  perform(g, play(0, 0), end);
-  own.energy = 0;
-  perform(g, skill);
-  assert.equal(own.used, true);
-  if (id === "hajime") assert.deepEqual([own.hand.length, own.energy], [3, 2]);
-  if (id === "naru") assert.deepEqual([own.hp, own.board[0].hp], [14, 8]);
-  if (id === "adam") assert.equal(foe.hp, 13);
-  if (id === "minto") assert.deepEqual([foe.hp, foe.board[0]], [16, null]);
-  reject(g, skill);
-}
-
-// 手札上限、決着、最終ターン、つよいCPUの見えている範囲。
-{
-  const { g, own, foe } = table(["hajime", "add_coal"]);
-  foe.hp = 2;
-  const before = structuredClone(g);
-  assert.deepEqual(choose(g), play(1, 3));
-  assert.deepEqual(g, before);
-  perform(g, play(1, 3));
-  assert.deepEqual([g.winner, moves(g), choose(g)], [0, [], null]);
-  reject(g, end, play(0, 1));
-  assert.equal(own.hp, MAX_HP);
-}
-for (const result of [0, 1, 2]) {
-  const g = createMatch({ seed: 4 });
-  if (result !== 2) g.players[1 - result].hp--;
-  for (let i = 0; i < ROUND_LIMIT * 2; i++) perform(g, end);
-  assert.equal(g.winner, result);
-  for (const p of g.players) {
-    assert.equal(p.energy, MAX_ENERGY);
-    assert.equal(p.hand.length, HAND_LIMIT);
-    assert.equal(p.deck.length, 20 - HAND_LIMIT);
+// 同じ系統、熱変化なしの札で1点差、2点差、引き分けを作り、星と総香点の優先順位を検証する。
+function finish(margins, winner) {
+  const g = createMatch({ seed: 10 });
+  const patterns = [["hajime", "hajime"], ["hajime", "blueberry"], ["buyout", "buyout"]];
+  for (const [i, margin] of margins.entries()) {
+    if (i) assert(nextRound(g));
+    assert.equal(g.turn, i % 2);
+    for (const [side, p] of g.players.entries()) {
+      const difference = side ? -margin : margin;
+      p.hand = [...patterns[Math.max(0, difference)], "vanilla", "naru"];
+    }
+    for (const index of [0, 0, 1, 1]) assert(act(g, move(index, 4)));
+    assert.equal(g.players[0].score - g.players[1].score, margin);
+    assert.equal(g.review.winner, margin === 0 ? 2 : Number(margin < 0));
   }
+  assert.equal(g.winner, winner);
+  assert.equal(nextRound(g), false);
+  reject(g, move(2, 4));
 }
+finish([1, 1, 1], 0);
+finish([-1, -1, -1], 1);
+finish([1, 1, -2, 0, 0], 0);
+finish([1, -2, 0, 0, 0], 1);
+finish([1, -1, 0, 0, 0], 2);
+
 {
-  const g = createMatch({ seed: 5, level: 2 });
-  perform(g, play(0, 0), serve(0, 3), end);
-  const before = structuredClone(g);
-  const decision = choose(g);
+  const g = createMatch({ seed: 66, level: 2 });
+  const before = structuredClone(g), pick = choose(g);
   assert.deepEqual(g, before);
   g.players[0].deck.reverse();
-  g.players[0].hand = ["hajime", "vanilla"];
   g.players[1].deck.reverse();
-  assert.deepEqual(choose(g), decision);
+  g.players[1].hand = ["mint", "mint", "minto", "sumi"];
+  assert.deepEqual(choose(g), pick, "相手の手札や次のドローが違っても判断を変えない");
 }
 
-// 全対戦組み合わせで、判断と状態の更新を分けたまま最後まで対戦できる。
-let matches = 0, rounds = 0;
+let games = 0, rounds = 0;
 for (const hero of leaders) for (const foe of leaders) for (const level of [0, 1, 2]) {
-  for (let seed = 1; seed <= 5; seed++) {
+  for (let seed = 1; seed <= 10; seed++) {
     const g = createMatch({ hero, foe, level, seed });
-    let count = 0;
+    assert.equal(g.orders.length, 5);
+    assert.equal(new Set(g.orders.map(o => o.suit + o.lo)).size, 5);
+    assert(g.orders.every((o, i) => !i || (o.suit !== g.orders[i - 1].suit && o.lo !== g.orders[i - 1].lo)));
+    assert.deepEqual(new Set(g.orders.map(o => o.suit)), new Set(SUITS));
+    assert(g.orders.every(o => o.lo >= 1 && o.hi <= 7 && o.hi === o.lo + 1));
+    const points = [0, 0];
     while (g.winner === null) {
-      assert(++count < 200);
-      const action = choose(g);
-      perform(g, action);
-      for (const p of g.players) {
-        assert(p.energy >= 0 && p.energy <= p.maxEnergy && p.maxEnergy <= MAX_ENERGY);
-        assert(p.hand.length <= HAND_LIMIT && p.board.length === 3 && p.hp >= 0 && p.hp <= MAX_HP);
-        assert.equal(p.suits.length, new Set(p.suits).size);
-        assert(p.board.every(u => u === null || u.hp > 0 && u.hp <= u.maxHp));
+      const order = g.orders[g.round - 1];
+      for (let i = 0; i < 4; i++) {
+        const side = g.turn, p = g.players[side];
+        assert.equal(side, (g.round - 1 + i) % 2);
+        const suggestion = choose(g);
+        assert(moves(g).some(m => m.index === suggestion.index && m.heat === suggestion.heat));
+        const expected = preview(g, suggestion), r = act(g, suggestion);
+        assert.deepEqual(r, expected);
+        assert(r.heat >= CARDS[r.id].lo && r.heat <= CARDS[r.id].hi);
+        assert.equal(r.after, Math.max(1, Math.min(7, r.heat + CARDS[r.id].delta)));
+        assert.equal(r.suit, Number(order.suit === CARDS[r.id].suit));
+        assert.equal(r.finish, Number(order.lo <= r.after && r.after <= order.hi));
+        assert.equal(r.points, r.base + r.suit + r.finish + r.pair);
+        points[side] += r.points;
+        assert.equal(p.total, points[side]);
+        assert.equal(p.hand.length, 4);
+        assert.equal(p.score, p.plays.reduce((sum, play) => sum + play.points, 0));
+        assert.equal(Boolean(g.review), i === 3);
       }
+      if (!nextRound(g)) assert.notEqual(g.winner, null);
     }
-    assert([0, 1, 2].includes(g.winner));
-    matches++;
+    assert(g.round >= 3 && g.round <= 5);
     rounds += g.round;
+    games++;
   }
 }
-console.log(`ichidai_blend PASS: ${matches}戦、平均 ${(rounds / matches).toFixed(1)} ターン`);
+console.log(`ichidai_blend PASS: ${games}戦、平均 ${(rounds / games).toFixed(1)} 組`);

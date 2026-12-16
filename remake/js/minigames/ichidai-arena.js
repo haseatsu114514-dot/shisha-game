@@ -4,7 +4,7 @@ import { calmFlash } from "../core/transition-kit.js";
 import { DB } from "../core/data.js";
 import { preloadBgm, playBgm, stopBgm, unlockAudio } from "../core/audio.js";
 import { CARDS, COMMON, LEADERS } from "./ichidai-cards.js";
-import { art, card, btn, face, icon, back, coverArt, stars, detail } from "./ichidai-artwork.js";
+import { art, card, btn, face, icon, coverArt, stars, detail } from "./ichidai-artwork.js";
 import { soundDesk } from "./ichidai-sound.js";
 import { smokeLayer } from "./ichidai-smoke.js";
 import { guidebook } from "./ichidai-guidebook.js";
@@ -81,7 +81,7 @@ function home() {
     <div class="dust"></div>
     <header class="front-top"><b>水煙前線 <small>− EN:CODE −</small></b>${audioKey()}</header>
     <div class="showcase" aria-hidden="true">${fan.map(id => `<div>${card(id)}</div>`).join("")}</div>
-    <div class="mast"><h1>一台勝負</h1><div>${stars()} ICHIDAI SHOBU ${stars()}</div></div>
+    <div class="mast"><h1>一台勝負</h1><div>${stars()} 熱と香りの五番勝負 ${stars()}</div></div>
     <div class="front-foot">
       ${btn("duelists", `${face(hero.id)} ${hero.name} <i>VS</i> ${foe.name} ${face(foe.id)} ${icon("next")}`, "pairing")}
       ${btn("menu-quick", `${icon("star")}対戦開始${icon("star")}`, "royal go")}
@@ -91,10 +91,10 @@ function home() {
   if (!calmFlash()) smoke.haze(root.clientWidth * .25, root.clientHeight * .46, "#6fffe2");
 }
 function deckTab(id) {
-  const lead = LEADERS[id], deck = [...COMMON, ...lead.extras].sort((a, b) => CARDS[a].cost - CARDS[b].cost);
+  const lead = LEADERS[id], deck = [...COMMON, ...lead.extras].sort((a, b) => CARDS[a].lo - CARDS[b].lo || CARDS[a].hi - CARDS[b].hi);
   return `<div class="deck-hero" style="--pic:url('../${art(id)}')">
     ${face(id)}<div><small>${lead.title}</small><h3>${lead.name}</h3>${lead.style}</div>
-    </div><div class="skill-copy"><b>${icon("crown")} ${lead.skill}</b>　${lead.text}</div>
+    </div><div class="skill-copy"><b>左上は適温</b>　下の数字は出した後の熱の変化</div>
     <div class="collection-label">デッキ <strong>20枚</strong><small>札をタップで詳細</small></div>
     <div class="collection">${[...new Set(deck)].map(key => {
       const n = deck.filter(v => v === key).length;

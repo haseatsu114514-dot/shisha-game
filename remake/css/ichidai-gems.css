@@ -14,7 +14,7 @@
   --edge: linear-gradient(125deg,#a65f20,#fff0ab 20%,#9d592b 43%,#fff3cd 63%,#a36028 80%,#ffedab);
   background: var(--edge); box-shadow: 0 1px 1px #2e1a13, 0 3px 6px #000c;
 }
-.jewel .print, .jewel .painting, .jewel .foil, .jewel .corners, .jewel .corners::after, .jewel .stats {
+.jewel .print, .jewel .painting, .jewel .foil, .jewel .corners, .jewel .corners::after {
   position: absolute; inset: 0; pointer-events: none;
 }
 .jewel .print {
@@ -46,38 +46,35 @@
 .ready-card .jewel .foil, .showcase .jewel .foil { animation: bl-sheen 5s 1s infinite; }
 @keyframes bl-sheen { 0% { transform: translateX(-130%); } 25%,100% { transform: translateX(130%); } }
 .jewel .cname {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: 17.7%; font-size: 15cqi;
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 18.8%; font-size: 15cqi;
   font-weight: 700; color: #fffbec; white-space: nowrap; text-shadow: 0 1px 2px #000,0 0 6px #000;
 }
 .jewel .cname.long { font-size: 12cqi; }
-.jewel .stats { z-index: 4; }
-.jewel .stats i, .jewel .cost, .jewel .crest, .jewel .status, .jewel .type {
-  position: absolute; display: grid; place-items: center; z-index: 5;
-  background: var(--edge); font: bold 22cqi/.96 var(--num); isolation: isolate;
+.jewel .band, .jewel .crest, .jewel .measure {
+  position: absolute; display: grid; place-items: center; z-index: 5; font-style: normal;
+  background: var(--edge); font-weight: bold; isolation: isolate;
   text-shadow: 0 1.2cqi 2.5cqi #09131a; box-shadow: 0 1.35cqi 2.3cqi #020712bc;
 }
-.jewel .stats i::before, .jewel .cost::before, .jewel .crest::before, .jewel .status::before {
-  content: ""; position: absolute; z-index: -1; border-radius: inherit; inset: 1.9cqi;
-  background: radial-gradient(ellipse at 38% 18%,#fff6, transparent 24%),
-    linear-gradient(131deg,transparent 35%,#ffffff38 48%,transparent 50%),
-    radial-gradient(ellipse at 52% 108%,var(--bright),var(--shade) 65%,#110c1b);
+.jewel .band::before, .jewel .crest::before, .jewel .measure::before {
+  content: ""; position: absolute; z-index: -1; border-radius: inherit; inset: 1.6cqi;
+  background: linear-gradient(135deg,#a9fff52b,transparent 49%,#e1faff13 50%,transparent 65%),
+    radial-gradient(ellipse at 48% 115%,var(--bright,#267275),#041621 83%);
   box-shadow: inset 0 0 0 1cqi #050b24aa;
 }
-.jewel .cost { left: -3%; top: -2%; border-radius: 52% 49% 49% 2%; width: 33cqi; height: 33cqi; --bright:#54f5ed; --shade:#005968; }
-.jewel .stats i { width: 29cqi; height: 28cqi; bottom: -1.5%; font-size: 20cqi; }
-.jewel .stats .aroma { --bright:#66c8ff; --shade:#173d9a; left: -2%; border-radius: 50% 50% 18% 50%; }
-.jewel .stats .ember { --bright:#ff7c5e; --shade:#a91234; right: -2%; border-radius: 50% 50% 50% 18%; }
-.jewel .crest, .jewel .status {
-  top: 0; right: 2%; width: 22cqi; height: 28cqi; color: var(--tone); font-size: 13cqi;
-  --bright:#11232c; --shade:#04131e; border-radius: 0 0 50% 50%;
+.jewel .band {
+  left: -2%; top: -1%; height: 27cqi; width: 52cqi; font-size: 17.8cqi; letter-spacing: -.06em;
+  border-radius: 9cqi 3cqi 12cqi 3cqi; color: #fff5d5;
 }
-.jewel .status { left: 1%; color: #ffe7a3; }
-.jewel .type {
-  color: var(--tone); font: bold 12cqi/1 var(--font); inset: auto 0 3%;
-  background: none; text-shadow: 0 1px 2px black; box-shadow: none;
+.jewel .crest {
+  top: 0; right: 2%; width: 23cqi; height: 28cqi; color: var(--tone); font-size: 13cqi;
+  --bright:#11232c; border-radius: 0 0 50% 50%;
 }
-.jewel .infused { display: flex; gap: 2cqi; position: absolute; bottom: 4.5%; left: 28%; right: 28%; justify-content: center; }
-.jewel .infused i { width: 6cqi; height: 6cqi; rotate: 45deg; box-shadow: 0 0 4px white; }
+.jewel .measure {
+  inset: auto 15% -1%; border-radius: 5% 5% 44% 44% / 16% 16% 90% 90%;
+  line-height: 1; height: 23cqi; font-size: 14.4cqi; color: #fff6dd;
+}
+.jewel .warmer { --bright: #bc4814; color: #ffe2bc; }
+.jewel .cooler { --bright: #147ac1; color: #d2faff; }
 #blend .engraved-back {
   display: grid; place-items: center; border-radius: 8% / 5%; border: 1px solid #ceae76;
   color: #eacf8c; box-shadow: 0 0 0 1px #130f14,0 3px 6px #01030b9c, inset 0 0 0 2px #041522, inset 0 0 0 3px #977140;
@@ -94,10 +91,3 @@
 .portrait-minto img { top: -63%; left: -95%; width: 238%; }
 .portrait-adam img { top: -9%; }
 .portrait-naru img { top: 0%; left: -51%; width: 177%; }
-.trio { display: flex; justify-content: center; gap: .34em; }
-.trio i {
-  position: relative; width: 1.54em; height: 1.54em; display: grid; place-items: center;
-  color: var(--tone); border-radius: 50%; border: 1px solid #bcaa8c; background: #071521; opacity: .48;
-}
-.trio .lit { opacity: 1; border-color: var(--tone); box-shadow: 0 0 .6em var(--tone),inset 0 0 .58em var(--tone); }
-#blend .trio .glyph { width: 1.04em; height: 1.04em; }

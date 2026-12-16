@@ -1,112 +1,121 @@
-// 遊び方の見本は専用の卓で試す。進行中の手札、山札、相手の手番には触れない。
-import { CARDS, LEADERS, SUITS, MAX_HP, HAND_LIMIT, MAX_ENERGY, ROUND_LIMIT, createMatch, act } from "./ichidai-blend.js";
-import { card, icon, suitMark, label } from "./ichidai-artwork.js";
+// 練習の卓は対戦と切り離し、適温と香点は対戦と同じ判定を使う。
+import { CARDS, createMatch, preview } from "./ichidai-blend.js";
+import { card, icon, suitMark, label, back, range, shift } from "./ichidai-artwork.js";
 
-const button = (key, content) => `<button type="button" data-guide="${key}" aria-pressed="false">${content}</button>`;
-const sample = (id, unit) => `<span class="gb-card" aria-hidden="true">${card(id, unit)}</span>`;
-const line = (title, text) => `<p><b>${title}</b>　${text}</p>`;
+const button = (key, html) => `<button type="button" data-guide="${key}">${html}</button>`;
+const sample = id => `<span class="gb-card" aria-hidden="true">${id ? card(id) : back}</span>`;
+const order = c => `<div class="gb-order">注文　${suitMark(c.suit)}　仕上げ ${range(c)}</div>`;
+const find = (host, key) => host.querySelector(`[data-guide="${key}"]`);
 
-function choices(host, change) {
-  const buttons = host.querySelectorAll("button[data-guide]");
-  buttons.forEach((node, index) => {
-    node.onclick = () => {
-      for (const other of buttons) other.setAttribute("aria-pressed", String(node === other));
-      change(index);
-    };
-  });
-  buttons[0].onclick();
+function select(host, key) {
+  const node = find(host, key);
+  for (const sibling of node.parentNode.children) sibling.setAttribute("aria-pressed", String(node === sibling));
 }
 
-function serve(host) {
-  host.innerHTML = `<h3>相手のハートを先に 0 にしよう</h3>
-    ${line("登場", "手札のキャストを選び、自分の空席をタップ。席は3つ。")}
-    ${line("一服", "場のキャストを選び、届ける相手をタップ。次の自分の番から、1人につき毎ターン1回。「速攻」は登場してすぐ動ける。")}
+function win(host, open) {
+  host.innerHTML = `<h3>${icon("star")} 星を先に3つ集めよう</h3>
+    <p>2人で1台のシーシャを作る。注文に合う札ほど、<b>香点</b>が高くなる。</p>
     <div class="gb-demo">
-      <b>みんとで一服。どちらに届ける？</b>
-      <div class="gb-pair">
-        <div class="gb-unit"></div>
-        <div class="gb-targets">
-          ${button("lead", icon("heart") + "相手リーダー")}
-          ${button("cast", icon("hp") + "ひよりと味比べ")}
-        </div>
-      </div>
-      <div class="gb-report" aria-live="polite"></div>
-      ${button("infuse", icon("清涼") + "ミントを重ねる（炭1）")}
+      ${order(createMatch({ seed: 5 }).orders[0])}
+      <div class="gb-turns">${["minto", null, "mint", null].map((id, i) =>
+        `<div>${sample(id)}${i + 1}　${id ? "自分" : "相手"}</div>`).join("")}</div>
+      1枚ずつ交互に、2枚ずつ出そう。
     </div>
-    ${line("守り", "相手の場に「守り」がいる間、一服できる相手は「守り」だけ。")}
-    ${line("ターン終了", "相手の番に移る。双方が" + ROUND_LIMIT + "ターン終えて決着しなければ、ハートの多い方が勝ち。同数なら引き分け。")}`;
-  let mixed = false, target = 3;
-  function preview() {
-    const game = createMatch({ seed: 5 });
-    const [me, foe] = game.players;
-    me.hand = ["minto", "mint"];
-    foe.hand = ["hiyori"];
-    const play = { type: "play", index: 0, target: 0 };
-    act(game, play);
-    act(game, { type: "end" });
-    act(game, play);
-    act(game, { type: "end" });
-    if (mixed) act(game, play);
-    const unit = me.board[0];
-    host.querySelector(".gb-unit").innerHTML = sample(unit.id, unit);
-    const before = unit.hp;
-    act(game, { type: "serve", index: 0, target });
-    const result = target === 3
-      ? `<b>ハート ${MAX_HP} → ${foe.hp}</b>香り${unit.power}の分だけ相手のハートが減る。`
-      : `<b>みんと ${before} → ${unit.hp}　ひより ${CARDS.hiyori.hp} → 0</b>相手の香りの分だけ火持ちが減る。${mixed ? "ひよりが" : "2人とも"}退場。`;
-    host.querySelector(".gb-report").innerHTML = result;
-  }
-  choices(host.querySelector(".gb-targets"), index => { target = index ? 0 : 3; preview(); });
-  const mix = host.querySelector('[data-guide="infuse"]');
-  mix.onclick = () => {
-    mixed = !mixed;
-    mix.setAttribute("aria-pressed", String(mixed));
-    mix.innerHTML = mixed ? icon("repeat") + "元の香りに戻す" : icon("清涼") + "ミントを重ねる（炭1）";
-    preview();
-  };
+    <p><b>2枚の合計香点</b>が高い方に星1つ。同点なら星なし。お客さんが替わると先攻も交代。</p>
+    <p><b>5組終えたら</b>星の多い方が勝ち。同じなら総香点で決めて、それも同じなら引き分け。</p>
+    ${button("practice", "熱の調整を試す" + icon("next"))}`;
+  find(host, "practice").onclick = () => open("heat");
 }
 
-function cards(host) {
-  const ids = ["minto", "mint", "ice_hose"];
-  const rules = [
-    "空席に出すと場に残る。みんとは「速攻」で",
-    "味方に重ねて強くする。ミントは",
-    "相手に使う。技は「守り」を無視できる。冷却ホースは",
-  ];
-  host.innerHTML = `<h3>カードを選んで見比べよう</h3>
-    <div class="gb-lineup">${ids.map(id => button(id, sample(id) + label[CARDS[id].kind])).join("")}</div>
-    <div class="gb-report" aria-live="polite"></div>
-    ${line(icon("coal") + "左上の炭", "出すために使う数。残りの炭で払える間は、何枚でも使える。")}
-    ${line(icon("power") + "左下の香り", "一服で減らすハートや火持ちの量。")}
-    ${line(icon("hp") + "右下の火持ち", "0になるとキャストが退場し、席が空く。")}
-    <details><summary>炭と手札はいつ増える？</summary>
-      <p>炭は先攻2、後攻3で開始。2ターン目は両者3。以降、上限が1ずつ増え、毎ターン全回復する。最大${MAX_ENERGY}。</p>
-      <p>デッキは20枚。最初の手札は4枚。先攻の最初の番を除き、毎ターン開始時に1枚引く。手札は最大${HAND_LIMIT}枚。</p>
+function heat(host) {
+  const game = createMatch({ seed: 5 });
+  const ids = ["minto", "mint"];
+  const adjust = { cool: -1, keep: 0, warm: 1 };
+  let id = "mint", mode = "keep", played = false;
+  host.innerHTML = `<h3>熱4から、どちらの札を出す？</h3>
+    ${order(game.orders[0])}
+    <div class="gb-hand" role="group" aria-label="練習用の手札">${ids.map(key => {
+      const c = CARDS[key];
+      return button(key, sample(key) + `<span>${c.name}<br>適温${range(c)}<br>熱 ${shift(c.delta)}</span>`);
+    }).join("")}</div>
+    <div class="gb-meter" aria-hidden="true"></div>
+    <div class="gb-row" role="group" aria-label="熱4から調整">
+      ${button("cool", "冷ます −1")}${button("keep", "そのまま")}${button("warm", "加熱 ＋1")}
+    </div>
+    <div class="gb-report" role="status"></div>
+    ${button("try", "この札を出す")}
+    <p><b>出す前</b>　札を選び、左上の適温に合わせる。毎手、今の熱から±1まで。出す前ならやり直せる。</p>
+    <p><b>出した後</b>　札の下の数だけ熱が変わる。熱は2人で共通。1〜7の範囲で次の注文にも引き継ぐ。</p>
+    <details><summary>手札の補充と出せないときのルール</summary>
+      <p>手札4枚から選び「この札を出す」をタップ。自分の空席にドラッグしても出せる。1枚出すたびに1枚引く。</p>
+      <p>±1で手札のどれも出せないときだけ、最も近い適温まで調整できる。</p>
     </details>`;
-  choices(host.querySelector(".gb-lineup"), i => {
-    const c = CARDS[ids[i]];
-    host.querySelector(".gb-report").innerHTML = `<b>${c.name}　${suitMark(c.suit)}</b>${rules[i]}${c.text}`;
-  });
+  const play = find(host, "try");
+  function update() {
+    select(host, id);
+    select(host, mode);
+    const c = CARDS[id], before = game.heat + adjust[mode];
+    const report = preview(game, { index: game.players[0].hand.indexOf(id), heat: before });
+    host.querySelector(".gb-meter").innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n =>
+      `<span class="${n >= c.lo && n <= c.hi ? "safe" : ""} ${n === before ? "now" : ""}">${n}</span>`).join("");
+    let result = `<b>熱${before} は適温の外</b>「冷ます」で熱3に合わせよう。`;
+    if (report) {
+      const { after, points, base, suit, finish } = report;
+      result = played
+        ? `<b>${points}香点！　次の手は熱${after}から</b>基本${base} ＋ 系統${suit} ＋ 仕上げ${finish}`
+        : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋1" : "仕上げを2〜3にすると ＋1"}`;
+    }
+    host.querySelector(".gb-report").innerHTML = result;
+    play.disabled = !report;
+    play.textContent = played ? "もう一度試す" : "この札を出す";
+  }
+  for (const key of ids) find(host, key).onclick = () => { id = key; played = false; update(); };
+  for (const key of Object.keys(adjust)) find(host, key).onclick = () => { mode = key; played = false; update(); };
+  play.onclick = () => { if (played) mode = "keep"; played = !played; update(); };
+  update();
 }
 
-function skills(host) {
-  const roster = Object.values(LEADERS);
-  host.innerHTML = `<h3>3系統をそろえて奥義を使おう</h3>
-    <div class="gb-suits">${SUITS.map(suitMark).join("")}</div>
-    <p>カードを出すと、右上のマークと同じ系統が光る。どの種類のカードでも、何ターンかけてもOK。</p>
-    <p>3つ光ったら、自分の番に「奥義」を選ぼう。<b>炭は不要。1試合に1回だけ。</b></p>
-    <h3>リーダーごとの奥義</h3>
-    <div class="gb-leads">${roster.map(c => button(c.id, c.name)).join("")}</div>
-    <div class="gb-demo gb-pair" aria-live="polite"></div>`;
-  choices(host.querySelector(".gb-leads"), i => {
-    const c = roster[i];
-    host.querySelector(".gb-demo").innerHTML = `${sample(c.id)}<p><b>${c.skill}</b>${c.text}</p>`;
-  });
+function points(host) {
+  const blends = Object.values(CARDS).filter(c => c.partner);
+  const options = ["mint", "vanilla", "ice_hose"];
+  host.innerHTML = `<h3>札を出すたびに香点が入る</h3>
+    <p><b>基本点</b>　キャスト・ブレンドは1点、技は2点。</p>
+    <p><b>系統 ＋1</b>　札の右上と注文のマークが同じ。</p>
+    <p><b>仕上げ ＋1</b>　その札を出した直後の熱が、注文の範囲に入る。</p>
+    <div class="gb-demo">
+      <strong>みんとと組む札を選ぼう</strong>
+      <div class="gb-row gb-lineup">${options.map(key =>
+        button(key, sample(key) + label[CARDS[key].kind])).join("")}</div>
+      <div class="gb-report" role="status"></div>
+    </div>
+    <p>同じ注文で、自分の<b>キャストとブレンド</b>を組ませると＋1。相性ペアなら代わりに＋2。順番は自由。</p>
+    <details><summary>相性ペアの一覧</summary>${blends.map(c =>
+      `<p>${CARDS[c.partner].name}　×　${c.name}</p>`).join("")}</details>`;
+  function compare(key) {
+    select(host, key);
+    const c = CARDS[key];
+    const bonus = c.partner === "minto" ? "相性ペア ＋2" : c.kind === "blend" ? "組み合わせ ＋1" : "技は組み合わせ加点なし";
+    host.querySelector(".gb-report").innerHTML = `みんと × ${c.name}<b>${bonus}</b>`;
+  }
+  for (const key of options) {
+    const node = find(host, key);
+    node.setAttribute("aria-label", CARDS[key].name + "・" + label[CARDS[key].kind]);
+    node.onclick = () => compare(key);
+  }
+  compare("mint");
 }
 
 export function guidebook(host) {
+  const pages = { win, heat, points };
   host.innerHTML = `<div class="gb">
-    <div class="gb-tabs" role="group" aria-label="遊び方の項目">${["勝ち方", "カード", "奥義"].map((s, i) => button(i, s)).join("")}</div>
-    <div class="gb-page"></div></div>`;
-  choices(host.querySelector(".gb-tabs"), index => [serve, cards, skills][index](host.querySelector(".gb-page")));
+    <div class="gb-row" role="group" aria-label="遊び方の項目">
+      ${button("win", "勝ち方")}${button("heat", "熱の練習")}${button("points", "香点")}
+    </div><div class="gb-page"></div></div>`;
+  function open(key) {
+    select(host, key);
+    pages[key](host.querySelector(".gb-page"), open);
+    host.parentElement.scrollTop = 0;
+  }
+  for (const key of Object.keys(pages)) find(host, key).onclick = () => open(key);
+  open("win");
 }
