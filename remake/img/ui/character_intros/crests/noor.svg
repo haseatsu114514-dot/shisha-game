@@ -1,46 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>ヌール・アル＝サーリム・夕日の砂丘と指切りの星</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>ヌール・アル＝サーリム　夕刻の砂丘を映すサングラスとサンドボード</title>
   <defs>
-    <g id="mirage">
-      <!-- 向かい合う二人が、斜面を滑る。風紋がサンドボードの轍に続く。 -->
-      <path d="M8 121Q71 183 145 174L109 188Q164 184 200 199Q170 197 129 208Q42 227 8 121Z
-        M33 156Q64 181 99 180L84 189L121 195Q72 208 33 156Z"/>
-      <path d="M32 206C87 262 159 177 200 221C151 195 84 320 32 206Z
-        M54 227Q90 253 136 227Q83 264 54 227Z"/>
-      <path d="M57 138Q66 116 45 83L113 149Q82 132 57 138Z M67 113L88 134L67 130Z
-        M95 98L89 48L123 115Z M100 80L110 101L101 95Z
-        M137 92L116 38L125 79Z M23 84L34 119L48 131Z"/>
-      <path d="M56 261Q91 285 125 261L152 246Q110 318 56 261Z
-        M97 299Q135 315 171 252Q174 339 97 299Z M131 304Q145 302 158 283Q152 303 131 304Z"/>
-      <path fill="none" stroke="#fff" stroke-width="2.8" d="M55 98L36 63L46 103L64 144
-        M84 63L83 103L115 128L94 119
-        M128 99Q112 119 122 163 M170 161L115 162Q72 162 52 141
-        M20 156Q39 212 87 221L123 215
-        M31 223Q52 279 111 265Q122 260 107 259
-        M53 269Q87 310 137 285Q158 270 169 238M87 301Q124 344 164 302"/>
-      <path d="M50 151L18 131L37 154Z M14 165L27 187L24 202L14 187Z M45 245L23 231L33 248Z
-        M153 331Q164 309 180 309L164 350Z M122 332Q141 332 151 324L141 342Z
-        M54 285L63 297L55 310L47 296Z M71 281L75 305L88 317Z"/>
-      <!-- 砂塵に浮かぶ薄い日暈。 -->
-      <path fill="none" stroke="#fff" stroke-width="3" d="M136 82Q155 54 192 46M179 42L168 21
-        M178 43L171 44 M176 159L200 164M162 168L200 177"/>
-      <path d="M135 20L157 53L147 67L139 61Z M145 47L151 54L146 60Z
-        M95 23L112 38L116 68L108 44Z"/>
+    <g id="lens">
+      <path d="M-19 -35C-53 -49 -148 -54 -157 -23C-166 12 -145 64 -107 62C-59 59 -8 0 -9 -17Q-9 -31 -19 -35M-22 -30C-55 -41 -144 -49 -151 -21C-159 18 -139 60 -106 56C-65 51 -1 -18 -22 -30" fill-rule="evenodd"/>
+      <path d="M-143 -4Q-153 52 -104 47Q-139 43 -143 -4M-158 -17H-170V-29L-149 -32Z"/>
+      <circle cx="-164" cy="-24" r="2.5"/>
+    </g>
+    <g id="binding">
+      <path d="M-20 -14C-20 -46 17 -49 21 -14H14Q1 -40 -10 -14ZM-26 -14H26V-9H-26Z"/>
+      <path d="M-13 -15L9 -36M-5 -13L15 -31M-15 -25L-4 -14M-11 -32L7 -14" stroke="#fff" fill="none" stroke-width="1.8"/>
+    </g>
+    <g id="frond">
+      <path d="M0 0C23 -36 71 -14 81 6C67 -5 55 -5 44 -5L57 -2L38 -2L46 3L31 -2L36 4L23 -2L26 4L18 0L20 5L9 0Z"/>
+      <path d="M11 -6Q34 -37 66 -12Q34 -31 11 -6"/>
+    </g>
+    <g id="dune">
+      <path d="M0 -44L-8 -21L0 -12L8 -21ZM0 -31L-3 -22L0 -18L3 -22Z" fill-rule="evenodd"/>
+      <circle cy="-10" r="1.8"/>
+      <path d="M-17 -23L-10 -24L0 -40L10 -24L17 -23" fill="none" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <g id="oasis">
+      <use href="#dune"/>
+      <use href="#dune" transform="rotate(45)"/>
+      <use href="#dune" transform="rotate(90)"/>
+      <use href="#dune" transform="rotate(135)"/>
+    </g>
+    <g id="rose">
+      <use href="#oasis"/>
+      <use href="#oasis" transform="rotate(180)"/>
+      <circle r="5"/>
     </g>
   </defs>
-  <use href="#mirage"/><use href="#mirage" transform="translate(400) scale(-1 1)"/>
-  <path d="M129 157A73 73 0 1 1 271 157Q200 140 129 157Z
-    M200 72Q190 110 151 114Q190 120 200 144Q210 120 249 114Q210 110 200 72Z
-    M200 101L208 114L200 125L192 114Z
-    M138 123Q140 92 177 70Q161 84 153 100L148 100Z M262 123Q260 92 223 70Q239 84 247 100L252 100Z
-    M145 145L149 122L173 137Z M255 145L251 122L227 137Z"/>
-  <path d="M200 6L212 41L200 36L188 41Z M200 182L207 192L200 199L193 192Z"/>
-  <path d="M187 234C256 261 158 309 224 323C171 327 238 362 171 393C222 343 129 361 174 306Q210 261 187 234Z
-    M200 255C223 278 149 324 177 344Q162 326 199 292Q211 272 200 255Z"/>
-  <path d="M254 314Q260 345 297 350Q260 355 254 390Q248 355 217 350Q248 345 254 314Z
-    M254 338L263 350L254 364L245 350Z"/>
-  <path fill="none" stroke="#fff" stroke-width="2.7" d="M173 237Q193 274 157 308
-    M226 239Q220 280 243 289Q221 294 216 302Q208 313 240 326
-    M164 323Q137 356 173 360Q186 360 165 379
-    M281 343L294 331L268 328L272 337"/>
+  <g transform="translate(195 173) rotate(-9)">
+    <use href="#lens"/>
+    <use href="#lens" transform="scale(-1 1)"/>
+    <path d="M-103 -46Q0 -67 103 -46Q0 -56 -103 -46M-34 -38H34V-32H-34M-19 -8Q0 -27 19 -8L13 2Q0 -15 -13 2Z"/>
+    <path d="M-140 10C-94 -25 -72 30 -35 1C-62 34 -103 -12 -140 10M-133 16Q-105 -3 -55 21Q-91 9 -115 24Q-106 15 -133 16M-122 29Q-91 32 -74 26Q-92 44 -115 36Z" fill-rule="evenodd"/>
+    <path d="M-113 6Q-98 -29 -67 -15Q-53 -9 -51 4Q-67 -7 -73 -7Q-103 -11 -113 6M-123 -3L-132 -4L-124 -9M-114 -16L-124 -24L-108 -22M-98 -22L-92 -29L-90 -23M-70 -22L-68 -30L-62 -20M-52 -15L-41 -20L-46 -10"/>
+    <path d="M34 1Q80 -30 144 -6Q93 -21 44 9M57 17Q84 -10 133 -4Q87 -3 64 22M71 27Q111 -7 139 1Q106 2 79 33M85 37Q117 29 142 11Q123 38 85 37M116 34Q127 32 137 22M38 -25L72 -27L45 -21M60 -18L129 -28L97 -32Z"/>
+  </g>
+  <use href="#rose" transform="translate(201 226) rotate(-16) scale(.92)"/>
+  <use href="#rose" transform="translate(169 52) scale(.7)"/>
+  <g fill="none" stroke="#fff" stroke-width="1.9">
+    <circle cx="201" cy="226" r="30"/>
+    <path d="M155 52Q179 25 208 28Q235 32 247 50M72 262Q118 267 174 236M243 212Q285 221 323 194M120 327Q246 298 362 250M135 360L307 300"/>
+    <path d="M117 115Q144 74 197 80M196 80Q226 47 287 34M140 66Q195 97 240 40M305 54Q352 53 383 106M277 229Q331 220 361 176" stroke-dasharray="2.6 4"/>
+  </g>
+  <g transform="translate(87 79) rotate(-17) scale(.73) translate(0 10)">
+    <path d="M-1 -7Q-22 27 1 69L13 71Q-9 34 5 -6M-3 10L3 17L-4 12M-6 24L2 28L-9 26M-5 38L3 44L-7 40M-3 50L6 55L-5 52" fill-rule="evenodd"/>
+    <use href="#frond" transform="rotate(-12)"/>
+    <use href="#frond" transform="rotate(-47) scale(.83)"/>
+    <use href="#frond" transform="rotate(15) scale(.9 .66)"/>
+    <use href="#frond" transform="scale(-.83 .89) rotate(-19)"/>
+    <use href="#frond" transform="scale(-.92 .99) rotate(20)"/>
+    <use href="#frond" transform="scale(-.79 .82) rotate(61)"/>
+  </g>
+  <path d="M154 103C217 102 261 42 370 65Q263 52 241 90Q327 57 376 83C277 61 250 116 154 103M203 101Q239 90 264 72Q220 88 203 101" fill-rule="evenodd"/>
+  <path d="M168 83Q196 65 245 58Q212 75 168 83M142 102Q165 89 174 93M247 47Q279 25 339 54Q293 38 247 47"/>
+  <g transform="translate(213 285) rotate(-16)">
+    <path d="M-167 -24Q-145 -8 -112 -8H120Q159 -8 171 -36Q170 6 120 8H-121Q-151 8 -167 -24M-119 -5H129Q139 -5 152 -12Q143 2 119 2H-121Q-143 -1 -145 -9Q-130 -5 -119 -5" fill-rule="evenodd"/>
+    <use href="#binding" transform="translate(-59 0)"/>
+    <use href="#binding" transform="translate(59 0)"/>
+    <path d="M-141 16Q19 11 121 16Q157 16 170 -4Q151 26 110 27L-70 18L-22 17ZM-108 24Q27 24 73 37Q46 38 -43 52L34 34L-136 51L-50 36L24 32Z"/>
+    <path d="M-71 57Q81 31 132 34Q101 40 49 56Q92 47 159 45Q49 56 -22 81L42 54L96 38ZM61 75Q84 63 148 54Q99 73 61 75"/>
+    <path d="M-173 16l14 7 -8 3M-146 37l26 -4 -18 9M-160 1l19 8 -13 2"/>
+    <circle cx="173" cy="13" r="3"/>
+    <circle cx="162" cy="24" r="2"/>
+    <circle cx="151" cy="27" r="4.5"/>
+  </g>
 </svg>

@@ -1,42 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>黒葉ましろ・茶葉の三つ編みに星の紅茶</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>黒葉ましろ・二本の三つ編みを結ぶ星座紅茶</title>
   <defs>
+    <path id="star" d="M0 -22Q0 -2 17 0Q1 0 0 22Q-1 0 -17 0Q-2 -2 0 -22Z"/>
+    <g id="leaf">
+      <path d="M0 0Q-19 -14 -11 -51Q21 -28 0 0Z M0 -5L-9 -45Q-15 -20 0 -5Z M4 -12Q9 -22 -6 -40Z" fill-rule="evenodd"/>
+    </g>
+    <!-- 毛束は一本ずつ組み、カップの底から両方へ流す -->
     <g id="braid">
-      <!-- 茶葉の葉脈を星座の道に。 -->
-      <path d="M104 55C58 96 63 129 50 154C14 135 75 88 18 36C65 63 65 77 64 89Z
-        M41 60Q60 87 46 135Q70 92 41 60Z"/>
-      <path d="M13 121Q18 168 54 176C79 150 53 105 116 90C92 114 113 172 60 209C49 175 16 220 13 121Z
-        M74 172Q89 160 94 132Q72 158 74 172Z M90 111Q79 121 68 171Q70 126 90 111Z
-        M25 162Q34 177 54 182L61 195Q32 181 25 162Z"/>
-      <path d="M9 193C46 223 65 212 80 239L75 224Q63 203 105 176C87 227 129 226 88 279Q87 241 55 236L72 258Q20 246 9 193Z
-        M25 213Q38 228 55 229Q48 232 52 240Q30 227 25 213Z M94 198C87 223 104 223 96 251Q76 220 94 198Z"/>
-      <path d="M46 267C113 284 92 321 143 340C91 336 75 310 46 267Z M135 326Q83 299 119 257Q113 289 149 306Z
-        M65 280L93 302L105 321Z M116 288Q123 299 140 309L133 316Z"/>
-      <path d="M175 172C135 159 156 109 121 111C134 144 101 171 175 172Z M131 126Q134 149 154 164Q128 160 131 126Z
-        M117 64L129 42L139 62L127 81Z M128 55L132 64L127 70L124 65Z"/>
-      <path d="M166 320L151 363L178 336Z M158 347L166 329L170 335Z"/>
-      <g stroke="#fff" stroke-width="2.4" fill="none">
-        <path d="M34 92L9 68L24 32L82 43L117 18L161 44L178 35M97 74Q72 97 69 116M118 89C89 186 151 179 167 178"/>
-        <path d="M157 110Q171 146 186 161M122 72C167 97 157 25 134 25C123 25 119 34 123 42"/>
-        <path d="M19 231Q17 251 29 262L60 308L75 324L110 364L145 351M132 346Q86 344 50 296M85 271L60 261"/>
-        <circle cx="81" cy="42" r="7"/><circle cx="115" cy="18" r="5"/><circle cx="21" cy="32" r="4"/>
-        <circle cx="33" cy="260" r="6"/><circle cx="109" cy="364" r="6"/>
+      <path d="M-11 0Q-16 8 4 22Q12 15 13 4L3 15Q-9 7 -11 0Z M-10 -5Q1 -4 5 9Q5 2 12 -8L2 1Z"/>
+      <path d="M-7 9L3 19L7 14M-10 0Q-4 2 -1 9" stroke="#fff" stroke-width="1.6" fill="none"/>
+    </g>
+    <g id="swathe">
+      <use href="#braid" transform="translate(153 265) rotate(92)"/>
+      <use href="#braid" transform="translate(131 264) rotate(98)"/>
+      <use href="#braid" transform="translate(110 260) rotate(106) scale(.96)"/>
+      <use href="#braid" transform="translate(91 253) rotate(115) scale(.9)"/>
+      <use href="#braid" transform="translate(74 244) rotate(126) scale(.83)"/>
+      <use href="#braid" transform="translate(59 232) rotate(135) scale(.74)"/>
+      <path d="M161 281Q60 277 36 203Q61 271 161 281Z M150 247Q97 246 65 208Q119 247 150 247Z
+        M50 217Q31 193 19 203Q24 222 50 217Z M50 210Q32 185 51 172Q69 189 50 210Z
+        M43 213L24 204Q24 214 43 213Z M50 206L51 178Q38 191 50 206Z" fill-rule="evenodd"/>
+      <path d="M42 210Q10 182 8 150L25 173L12 150Q47 173 42 210Z M48 219Q33 242 11 243L23 230L9 230Q22 217 48 219Z
+        M36 198Q35 180 17 166Z M15 231L42 220L26 229Z" fill-rule="evenodd"/>
+      <g fill="none" stroke="#fff" stroke-width="2">
+        <path d="M41 228Q68 283 132 285L149 284M55 204Q78 242 135 245M50 225Q60 181 85 194Q74 181 61 192"/>
+        <path d="M65 189Q68 169 52 150C35 134 21 153 34 156Q42 157 39 151M56 174Q46 161 22 150"/>
       </g>
-      <path d="M17 89L22 103L31 109L22 112L19 126L15 111L4 106L15 102Z M20 96L19 108L16 107Z
-        M89 23L77 35L72 25L65 12Z M141 53Q166 57 173 36Q167 74 142 76Q153 68 141 53Z
-        M125 332L153 320L146 342Z M120 350L137 356L124 373Z M156 155L168 144L177 165Z"/>
-      <circle cx="155" cy="24" r="3.6"/><circle cx="12" cy="84" r="3"/><circle cx="110" cy="80" r="3.5"/>
-      <circle cx="26" cy="284" r="3.5"/><circle cx="77" cy="341" r="3.5"/><circle cx="180" cy="381" r="4.5"/>
+      <path d="M63 199Q60 144 104 152Q82 159 78 198L75 181Z M74 169L84 160L71 178Z
+        M91 169Q113 156 114 138Q118 174 86 178Z M87 185Q103 178 111 180L102 188Z" fill-rule="evenodd"/>
+      <!-- 十二星座の星を磁器の縁へ。 -->
+      <path d="M200 258C123 242 140 209 113 176Q177 194 200 190V195Q161 195 128 187Q141 244 200 249Z"/>
+      <path d="M157 247L162 255L161 265L200 271V264L168 261L167 253L200 264V258L188 253Z M172 271L187 274L180 293Z"/>
+      <path d="M60 261Q105 295 163 285L180 275L153 294Q99 299 60 261Z"/>
+      <path d="M131 195Q147 219 200 216M200 245Q151 238 141 215M146 217L149 227M158 221L160 232M169 222L170 235M180 224L181 238M192 224L192 241"
+        fill="none" stroke="#fff" stroke-width="2"/>
+      <use href="#star" transform="translate(141 196) scale(.29)"/>
+      <use href="#star" transform="translate(150 201) scale(.34)"/>
+      <use href="#star" transform="translate(161 204) scale(.39)"/>
+      <use href="#star" transform="translate(172 206) scale(.42)"/>
+      <use href="#star" transform="translate(184 206) scale(.45)"/>
+      <use href="#star" transform="translate(195 206) scale(.38)"/>
     </g>
   </defs>
-  <use href="#braid"/><use href="#braid" transform="translate(400) scale(-1 1)"/>
-  <path d="M200 9C207 67 221 84 266 88C223 100 210 115 200 177C190 115 177 100 134 88C179 84 193 67 200 9Z
-    M200 56L182 89L200 124L218 89Z M200 71L192 89L200 108L208 89Z
-    M176 86L163 89L177 93Z M224 86L237 89L223 93Z"/>
-  <path d="M110 182Q200 211 290 182C277 216 278 257 212 284L232 309H168L188 284C122 257 123 216 110 182Z
-    M132 206L181 217L150 236Z M268 206L219 217L250 236Z
-    M200 205Q208 230 234 238Q208 246 200 264Q192 246 166 238Q192 230 200 205Z
-    M130 217Q150 256 193 277Q149 267 130 217Z M270 217Q250 256 207 277Q251 267 270 217Z
-    M200 235L189 238L200 243L211 238Z M200 282L185 303L215 303Z"/>
-  <path d="M200 389L171 353Q186 352 200 322Q214 352 229 353Z M200 341L186 356L200 375L214 356Z M200 347L194 356L200 365L206 356Z"/>
+  <use href="#swathe"/>
+  <use href="#swathe" transform="translate(400) scale(-1 1)"/>
+  <path d="M273 204C319 154 342 229 256 234Q309 221 308 203C303 190 290 198 273 216Z"/>
+  <path d="M275 211Q311 191 295 210Q280 222 263 225" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M116 187C65 196 77 223 104 221C124 218 116 198 101 206Q109 214 98 215C77 207 103 193 116 187Z"/>
+  <!-- 一人ずつの星の缶を選び、お湯を注ぐ -->
+  <path d="M115 176Q170 151 278 172Q192 165 115 176Z M126 176Q176 193 278 175Q184 180 126 176Z"/>
+  <path d="M177 176C277 133 122 161 146 113C163 72 121 66 68 101C125 73 155 87 137 111C109 153 246 140 177 176Z"/>
+  <path d="M203 165C258 127 163 137 167 110Q170 89 207 88Q121 110 232 119Q273 130 241 147Q258 131 226 124L204 122Q249 139 203 165Z" fill-rule="evenodd"/>
+  <g fill="none" stroke="#fff" stroke-width="2">
+    <path d="M82 123L118 105L156 129L198 83L232 111M96 135L124 129L156 135L184 145M136 168Q120 127 103 136Q95 141 109 147"/>
+    <path d="M80 113Q103 108 143 102M225 166Q275 150 262 130Q253 115 227 111M237 151Q250 127 216 126"/>
+  </g>
+  <use href="#leaf" transform="translate(266 153) rotate(46) scale(.93 1.3)"/>
+  <use href="#leaf" transform="translate(285 151) rotate(78) scale(.79 .95)"/>
+  <use href="#star" transform="translate(78 125)"/>
+  <use href="#star" transform="translate(116 106) scale(.9)"/>
+  <use href="#star" transform="translate(156 129) scale(.72)"/>
+  <use href="#star" transform="translate(200 84) scale(.72)"/>
+  <use href="#star" transform="translate(231 111) scale(.78)"/>
+  <use href="#star" transform="translate(198 290) scale(1.2 1.4)"/>
 </svg>

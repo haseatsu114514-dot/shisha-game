@@ -11,7 +11,9 @@ import { tournamentTitle } from "./tournament-title.js";
 
 const ART = "img/ui/tournament-show/";
 const MARK = ART + "vs-clash.svg";
-const DIAL = ART + "vs-dial.svg";
+const SMOKE_RING = ART + "vs-dial.svg";
+const SCALE = ART + "vs-scale.svg";
+const NEEDLE = ART + "vs-needle.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
 const FILIGREE = "img/ui/title/filigree.svg";
@@ -159,8 +161,11 @@ function overture(cast, title) {
       el("img.vs-word", { src: MARK, alt: "" }),
     ]),
     el("div.vs-shutter", { "aria-hidden": "true" }, [
-      el("img.vs-dial", { src: DIAL, alt: "" }),
-      el("img.vs-sigil", { src: MEDALLION, alt: "" }),
+      el("div.vs-clock", [
+        el("img.vs-dial", { src: SCALE, alt: "" }),
+        el("img.vs-needle", { src: NEEDLE, alt: "" }),
+        el("img.vs-sigil", { src: MEDALLION, alt: "" }),
+      ]),
     ]),
   ]);
 }
@@ -179,7 +184,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const colors = four ? CUP_COLORS : DUEL_COLORS;
   const cast = ids.map((id, i) => fighter(id, colors[i]));
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [DIAL, MARK, MEDALLION, SCROLLS, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
+  const urls = [
+    SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
+    ...(title?.urls || []), ...cast.flatMap(p => p.urls),
+  ].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
