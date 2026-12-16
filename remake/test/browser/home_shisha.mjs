@@ -385,7 +385,10 @@ await suite("home-shisha", async check => {
       };
       await continueSave();
       // 一日の終わりを再開した最初のCONTINUEだけ、通常の就寝回復14を受ける。
-      const resumed = { ...expected, slot: 0, stamina: expected.stamina + 14 };
+      // 旧セーブで借りた台と自前の台を両方持っていた場合、読込時に借りた台だけを返す。
+      const resumed = { ...expected, slot: 0, stamina: expected.stamina + 14,
+        owned: rig === "home_rig_pro" ? expected.owned.filter(id => id !== "home_rig_set") : expected.owned };
+      assert.equal(await page.evaluate(() => !!__remake.state.flags._sumi_rig_returned), rig === "home_rig_pro");
       assert.deepEqual(await snapshot(page), resumed, `${timing}: CONTINUE must preserve consumption and its full growth`);
       assert.deepEqual(savedResources, expected, `${timing}: consumption, completion and growth must share a save`);
       assert.equal(saved.flags._home_shisha_day, timing === "before" ? undefined : "1:8");
