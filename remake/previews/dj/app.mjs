@@ -115,14 +115,29 @@ const library = createLibrary($('dj-title'), {
     resetSet();
   },
 });
+const yoruLines = [
+  ['smile', '今夜はオープンデッキの日。\nはじめくんも、一回やっていきなよ'],
+  ['normal', '頭が近づくと数字が出るから、0で▶。\n押した瞬間に次の曲が走り出すよ'],
+  ['serious', '八小節かけて、ゆっくり。\n真ん中の横のフェーダーで渡すの'],
+  ['normal', '曲の速さは機材が合わせてくれる。\n拍がずれたら、皿を回して寄せればいい'],
+];
+let yoruIndex = 0;
+function yoruTip(index) {
+  yoruIndex = index;
+  const [face, line] = yoruLines[index];
+  $('yoru-face').src = `../../img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_${face}.webp`;
+  put('yoru-line', line);
+}
+$('yoru').addEventListener('click', () => yoruTip((yoruIndex + 1) % yoruLines.length));
+
 function showParty() {
   const count = SETS[setIndex].count;
   put('party-name', party.name);
   $('title-flyer').src = flyerUrl(party);
   put('party-length', count + '曲');
-  put('party-wish', party.wish);
+  put('party-wish', party.wish.replace('、', '、\n'));
   put('party-genre', party.genres.join(' / '));
-  put('party-goal', '勢い ' + party.arc[count].join(' → '));
+  put('party-goal', '勢い ' + party.arc[count].join('→'));
 }
 // In the club the parent presents the flyers and enforces unlocks.
 if (!embedded) {
@@ -332,6 +347,7 @@ function showTitle(visible) {
   updateMusic();
   for (const node of $('dj-stage').children) if (node !== title) node.inert = visible;
   if (visible) {
+    yoruTip(0);
     showParty();
     put('title-set', SETS[setIndex].name);
     put('title-label', SETS[setIndex].label);

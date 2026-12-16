@@ -294,6 +294,12 @@ async function checkLayouts(){
    assert(await page.locator(selector).evaluate(el=>!!el.closest('[inert]')),selector+' is blocked behind the title');
   }
   await page.screenshot({path:path.join(out,`title-${kind}.png`),animations:'disabled'});
+  const line=page.locator('#yoru-line'),portrait=page.locator('#yoru-face');
+  const welcome=await line.textContent(),face=await portrait.getAttribute('src');
+  await press('yoru');
+  assert.notEqual(await line.textContent(),welcome);
+  assert.notEqual(await portrait.getAttribute('src'),face);
+  assert.equal((await snap(page)).state,'not-started','asking Yoru for a tip leaves both decks idle');
   const sound=page.locator('#title-sound');
   if(await sound.getAttribute('data-state')==='waiting')await press('title-sound');
   await page.locator('#title-sound[data-state="playing"]').waitFor({timeout:5000});
