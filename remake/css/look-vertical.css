@@ -1182,13 +1182,29 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 一色刷り。背景の明暗だけを残し、絵から文字へ色面を斜めに切り替える。 */
 .vt-cv-window { background: var(--print); isolation: isolate; animation: vt-cv-slit 440ms var(--cv-ease) both; }
 .vt-cv-bg {
-  width: 100%; height: 100%; object-fit: cover; object-position: 79% 50%;
-  mix-blend-mode: multiply; filter: grayscale(1) contrast(1.6); opacity: .26;
+  width: 100%; height: calc(var(--band-top) + 2 * var(--u)); object-fit: cover; object-position: 81% 22%;
+  mix-blend-mode: multiply; filter: grayscale(1) contrast(1.32); opacity: .59;
   animation: vt-cv-pan var(--cv-hold) var(--ease-out) both;
 }
 .vt-cv-veil {
   background: radial-gradient(circle, var(--ink) 19%, transparent 20%) 0 0 / calc(.54 * var(--u)) calc(.54 * var(--u));
   clip-path: polygon(0 34%, 100% 3%, 100% 58%, 0 58%); opacity: .47;
+}
+/* 立ち絵の背面に人物紋を刷る。髪・帽子や背景画の位置に合わせ、見せる側を変える。 */
+.vt-cv-crest {
+  position: absolute; top: 1%; right: -10%; width: 64%; aspect-ratio: 1;
+  rotate: 8deg; opacity: .86; mix-blend-mode: screen;
+}
+.vt-cv[data-char="sumi"] .vt-cv-crest { right: -17%; }
+.vt-cv[data-char="hajime"] .vt-cv-crest { right: 55%; width: 58%; rotate: -13deg; }
+.vt-cv[data-char="naru"] .vt-cv-crest { right: -15%; top: -1%; mix-blend-mode: normal; }
+.vt-cv[data-char="minto"] .vt-cv-crest { right: 56%; top: -2%; width: 56%; rotate: -15deg; }
+body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
+  animation: vt-cv-engrave var(--cv-hold) linear both;
+}
+@keyframes vt-cv-engrave {
+  from { transform: translate(3%, -2%) scale(1.08); }
+  to { transform: translate(-3%, 2%); }
 }
 .vt-cv-screen {
   background: var(--ink);

@@ -32,20 +32,33 @@ async function closeups(page, count) {
     n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
+  // 白地の共通紋から選手の帯へ移り、各人の紋を見せてから立ち絵を合わせる。
+  assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
+  const marks = await page.locator(".vs-fighter").evaluateAll(players => players.map(p => {
+    const crest = p.querySelector(".vs-personal");
+    const stamp = crest.getAnimations().find(a => a.animationName === "vs-insignia").effect.getTiming();
+    const face = p.querySelector(".vs-head").getAnimations()[0].effect.getTiming();
+    return { src: crest.src, id: p.dataset.id, solo: face.delay - stamp.delay };
+  }));
+  assert.equal(new Set(marks.map(m => m.src)).size, count);
+  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
+  assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
   if (count === 4) {
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
-      const name = n.querySelector(".vs-id").getBoundingClientRect();
-      const rect = n.getBoundingClientRect();
-      return { height: rect.height, center: (name.top + name.bottom - rect.top - rect.bottom) / 2 };
+      const cut = n.getAnimations().find(a => a.animationName === "vs-arrive");
+      return { delay: cut.effect.getTiming().delay, clip: getComputedStyle(n).clipPath };
     }));
-    assert(bands.every(b => Math.abs(b.height - bands[0].height) < 1 && Math.abs(b.center) < 1),
-      "四人の帯を等分し、名前の中心を帯の中央に揃える");
+    assert(bands.every((b, i) => b.clip.startsWith("polygon(") && (!i || b.delay > bands[i - 1].delay)),
+      "四人の寄りは斜めの区画に時間差で入る");
+    assert.equal(new Set(bands.map(b => b.clip)).size, 4);
   }
   const details = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => [
     n.querySelector(".vs-detail").src, n.querySelector(".vs-id b").textContent, n.querySelector(".vs-id span").textContent,
+    n.style.getPropertyValue("--tint"),
   ]));
   assert.deepEqual(details, await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => [
     n.querySelector(".vs-art").src, n.querySelector(".vs-name").textContent, n.querySelector(".vs-shop").textContent,
+    n.style.getPropertyValue("--tint"),
   ])));
   assert(await intro.locator("img").evaluateAll(async imgs => {
     await Promise.all(imgs.map(img => img.decode()));
@@ -74,8 +87,14 @@ async function lineup(page, ids) {
     color: getComputedStyle(n).getPropertyValue("--tint"),
   })));
   assert(panels.every(p => p.name && p.shop), "全員の名前と所属を表示");
-  assert(panels.every(p => p.head > 0 && p.head === panels[0].head && p.color));
+  assert(panels.every(p => p.head > 0 && p.color));
+  const zooms = new Set(panels.map(p => p.head));
+  assert(ids.length === 2 ? zooms.size === 1 : zooms.size > 1, "一対一は同じ寄り、四人は遠近をつける");
+  assert.deepEqual(await players.locator(".vs-personal").evaluateAll(nodes => nodes.map(n =>
+    new URL(n.src).pathname.split("/").pop())), ids.map(id => `${id}.svg`));
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
+  assert.deepEqual(panels.slice(0, 2).map(p => p.color.trim()), ids.length === 2
+    ? ["#3150a2", "#b51c37"] : ["#b51c37", "#3150a2"], "一対一は上のはじめが青、四人戦は従来の入場色");
   assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
@@ -122,20 +141,20 @@ async function checkCaptions(page) {
   if (tags.length === 4) {
     const cells = await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => {
       const box = selector => n.querySelector(selector).getBoundingClientRect();
-      const head = box(".vs-head"), caption = box(".vs-caption"), name = box(".vs-name");
-      const band = n.parentElement.querySelector(".vs-mark").getBoundingClientRect();
+      const head = box(".vs-head"), caption = box(".vs-caption");
+      const vs = n.parentElement.querySelector(".vs-type img").getBoundingClientRect();
       return {
-        x: head.left, y: head.top, center: (caption.left + caption.right) / 2,
-        nameY: name.top, shopY: box(".vs-shop").top,
-        clear: caption.bottom <= band.top || head.top - head.width / 2 >= band.bottom,
+        x: head.left, y: head.top, nameY: box(".vs-name").top, shopY: box(".vs-shop").top,
+        below: head.top < caption.top && head.left > caption.left && head.left < caption.right,
+        clear: caption.bottom <= vs.top || head.top - head.width / 2 >= vs.bottom,
       };
     }));
     for (const [i, cell] of cells.entries()) {
       const peer = cells[i ^ 1];
-      assert(cell.clear && Math.abs(cell.x - cell.center) < 1, tags[i].id);
-      assert(Math.abs(cell.x - cells[i ^ 2].x) < 1, "上下の顔の中心が揃う");
-      assert(["y", "nameY", "shopY"].every(key => Math.abs(cell[key] - peer[key]) < 1),
-        "左右の顔・名前・所属の高さが揃う");
+      assert(cell.clear && cell.below, tags[i].id);
+      assert(Math.abs(cell.x - cells[i ^ 2].x) > 1, "上下の顔の中心をずらす");
+      assert(["y", "nameY", "shopY"].every(key => Math.abs(cell[key] - peer[key]) > 1),
+        "斜めの境界に沿って左右の顔・名前・所属の高さをずらす");
     }
   }
   const result = await page.locator(".vs-volts").evaluate(canvas => {
@@ -194,12 +213,15 @@ await suite("battle-versus", async check => {
   }, tall);
 
   await check("skip-title-before-lineup", async page => {
+    // 一人の紋が読めないときも、共通紋に戻してスキップできる。
+    await page.route("**/crests/sheikh.svg", route => route.abort("aborted"));
     await page.evaluate(async () => {
       (await import("./js/core/state.js")).newGame();
       const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
       window.versusDone = playBattleVersus(["hajime", "naru", "master_hookah", "sheikh"], null, 4);
     });
     await eventTitle(page, 4);
+    await page.locator('.battle-vs[data-emblems="common"]').waitFor();
     await page.touchscreen.tap(140, 300);
     await page.evaluate(() => window.versusDone);
     assert.equal(await page.locator(".entrance").count(), 0);
