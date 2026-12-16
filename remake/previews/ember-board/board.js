@@ -667,6 +667,8 @@ $("#sound").onclick = () => {
   chime();
 };
 setSound(true);
+// 試遊リンクから才能の地紋だけを朝日の案に切り替える。
+if (new URLSearchParams(location.search).get("motif") === "dawn") $(".motif").classList.add("dawn");
 $("#dust").innerHTML = Array.from(
   { length: 16 },
   () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:-${Math.random() * 9}s"></i>`
