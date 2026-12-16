@@ -5232,13 +5232,14 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
     const parts = await inspectHomeRig(page, "tabletop");
     await page.setViewportSize(TALL.viewport);
-    // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
+    // 紺の家UIでも研究ノートの気づき、見つけたレシピ数、未発見名の非表示を保つ。
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
-    assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
+    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
+    assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
+    assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
 
     // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
     await page.locator(t("vt-home-shisha-recipe")).tap();
@@ -5257,6 +5258,8 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(t("vt-home-shelf")).waitFor();
     const ok = page.locator(t("vt-home-mix-ok"));
+    assert.equal(await page.locator(".vth-ring .vth-tick").count(), 12, "the navy ring has a tick for each gram");
+    assert.equal(await page.locator(".vth-leaf .shop-product-art").count(), 4, "every card has its current leaf box art");
     assert.equal(await ok.isDisabled(), true, "cannot smoke an empty bowl");
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
