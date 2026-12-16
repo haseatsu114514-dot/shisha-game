@@ -340,7 +340,7 @@
           { "speaker": "faris", "face": "normal", "text": "今は騎手がロボット。見たら、絶対びっくりする" }
         ],
         "again_invited": [
-          { "speaker": "faris", "face": "normal", "text": "そうだ、前に話した叔父さんのラクダレース、覚えてる？" },
+          { "speaker": "faris", "face": "normal", "text": "前に話した叔父さんのレース、覚えてる？" },
           { "speaker": "hajime", "face": "smile", "text": "はい。今度こそ、ロボットの騎手を見たいです" }
         ],
         "again_track": [
