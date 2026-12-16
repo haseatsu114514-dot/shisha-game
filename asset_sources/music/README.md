@@ -70,17 +70,18 @@ TRPGの効果音・シナリオ別BGM（CC0・2026-11-10の仮採用）は [trpg
 | `bgm_world_stage.mp3` | Dare The Bustloro Way | Spring Spring | [OpenGameArt](https://opengameart.org/content/dare-the-bustloro-way) | CC0 1.0 | 2026-11-10 | [本編仮音源 README](main-placeholder-audio/README.md) 経由の [sources.json](main-placeholder-audio/sources.json) | — |
 | `bgm_yuzugaya.mp3` | Mocha Frapp | Pro Sensory | [OpenGameArt](https://opengameart.org/content/mocha-frapp) | CC0 1.0 | 2026-11-12 | [本編仮音源 README](main-placeholder-audio/README.md) 経由の [sources.json](main-placeholder-audio/sources.json) | — |
 | `kansetsu_shomei_to_black_coffee.bgm` | 間接照明とブラックコーヒー | オオヒラセイジ | [OpenTracks（旧 DOVA-SYNDROME）](https://dova-s.jp/bgm/detail/17173) | [OpenTracks 規約](https://opentracks.com/help/articles/license/) | 不明（2026-11-18 出典確認） | この README に既存行 | [出典確認記録](kansetsu-shomei-opentracks-20261118.md) |
-| `sweets_or_sweets.mp3` | おいしいお菓子を捧げよ！ | Napi | [M-ART](http://mart.kitunebi.com) | 不明 | 不明（2026-10-06 採用・収録） | この README に既存行（元 OGG の行） | OGG からゲーム用 MP3 に変換 |
+| `sweets_or_sweets.mp3` | おいしいお菓子を捧げよ！ | Napi | [M-ART](https://mart.kitunebi.com/) | [利用規約](https://mart.kitunebi.com/info.html)。通常の素材利用は表記任意。アレンジの場合は作者名とその旨の表記が必要。無断転載・再配布不可 | 不明（2026-10-06 採用・収録） | この README に既存行（元 OGG の行） | OGG からゲーム用 MP3 に変換 |
 | `title.mp3` | Hookah Midnight Loop | オーナー（`atk114514`） | [Suno](https://suno.com/song/77d338fd-359c-4915-b280-50d2bf8c1369)（埋め込みタグ） | [Suno のプラン別条件](https://help.suno.com/en/categories/550145-ownership)。生成時のプランは不明 | 不明（タグ上の生成日 2026-06-08 UTC） | この README に今回追記 | タイトル画面・スタッフロール |
 | `tonari.mp3` | 不明 | 不明（artist タグは `Asahina akari`） | 不明 | 不明 | 不明 | この README に今回追記 | tonari 店内 |
 
 OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に取り出せる状態での利用を避けるため、ゲーム用形式で保存している。魔王魂・甘茶の4曲も、採用時の指示に従ってゲーム用形式で収録した。
 
-### 配布元が不明のファイル
+### 利用条件を確認できなかった曲
 
 | ファイル | 確認できた情報 |
 |---|---|
 | `tonari.mp3` | tonari 店内で再生。埋め込みタグに `Asahina akari` とあるが、曲名・作者を裏付ける配布ページ、利用条件、取得日の記録は見つからなかった。 |
+| `bgm_cold_open.mp3` | 冒頭の博士の場面。[組み込み記録](https://github.com/haseatsu114514-dot/shisha-game/issues/4999) はあるが、作曲者・音源の利用条件・表記方法は未確認。 |
 
 ### 台帳作成時の40ファイルに含まれない曲
 
@@ -88,6 +89,17 @@ OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に�
 |---|---|---|---|---|---|---|
 | `bgm_ethnic09.bgm` | 民族09 揺れる提灯 | 森田交一 | [魔王魂](https://maou.audio/bgm_ethnic09/) | [利用条件](https://maou.audio/rule/) | 不明（2026-11-07 採用） | 旧くじBGM。再生を [#3835](https://github.com/haseatsu114514-dot/shisha-game/pull/3835) で外し、オーナー判断を受けて音源・目録・クレジットを [#3891](https://github.com/haseatsu114514-dot/shisha-game/pull/3891) で削除済み。 |
 | `morning_cafe.mp3` | morning cafe（ファイル名） | 不明 | 不明 | 不明 | 不明 | 元音源のみ保管。用途決定まで保留。 |
+
+次の6曲は同梱ファイルのタイトル・生成元タグに基づく。タグから生成時のプランや利用許諾までは判断できないため、[Suno の条件](https://suno.com/terms) と生成時の記録を別途照合する。
+
+| ファイル | タグ上の曲名 |
+|---|---|
+| `bgm_camel_title.mp3` | Camel Race Title Theme |
+| `bgm_sand_title.mp3` | Sandboard Title Theme v3 - On Your Marks |
+| `bgm_sand_naru.mp3` | Rival Heat Eurobeat (Naru) |
+| `bgm_sand_noor.mp3` | Genki Dubai Eurobeat (Noor) |
+| `bgm_tetsuko_bond.mp3` | Tetsuko Time - Headbutts and Purrs |
+| `bgm_tetsuko_rare.mp3` | Tetsuko Time - Lively, Slowly |
 
 ## スタッフロールと再生の照合
 
@@ -102,8 +114,10 @@ OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に�
 | `resultWin`・`ending` | Daisy | 1曲として掲載 | 別々の2ファイルに同一曲。 |
 | 砂漠ライド・てつこといっしょ | 民族12／08／05、月明かりの灯台 | 掲載あり | 本編対応表の外で再生。魔王魂3曲の作者欄は推奨クレジットの「魔王魂」、公式の作曲者名は森田交一。 |
 | ラクダレース・TRPGのシナリオ10曲 | Firebrand、OpenGameArt の10曲 | 掲載あり | 本編対応表の外で再生。砂漠ライド練習の民族12とラクダレースの Firebrand は別曲。 |
-| コンティニュー → `bgm_continue_urgent` | EMGコール | 掲載なし | 本編対応表の外で再生。BGMer のクレジットは任意。 |
+| コンティニュー → `bgm_continue_urgent` | EMGコール | 掲載あり | 本編対応表の外で再生。BGMer のクレジットは任意。 |
 | ボドゲカフェ・斧投げ・プリクラ | Shared Discovery／Aiming groove／プリクラ A・B・D | 掲載なし | 本編対応表の外で再生するオーナーの Suno 自作曲。 |
 | 旧くじ → `bgm_ethnic09` | 民族09 揺れる提灯 | 削除済み | #3726 の照合コメントは削除前の状態。現行は再生・掲載ともなし。 |
 
-本編対応表のその他の使用曲は、台帳の曲名と使用楽曲欄が一致する。Suno 自作曲の扱いは [#3726 の2026-11-18オーナー決定](https://github.com/haseatsu114514-dot/shisha-game/issues/3726#issuecomment-6968423219) に従う。
+[Firebrand](camel-race-firebrand.md) は作者・配布元・[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) と、抜粋・ループ化・音量調整を明記する。[DJの17曲](../../remake/previews/dj/README.md)、[VSの楽器音源](versus-score/README.md)、[制作・操作音](shisha-se/README.md)、[注水](faucet/README.md)、[パッキースロット](pakki-slot/README.md) も、表記義務のない CC0 素材を含めて掲載する。制作ランクの音声は [モデルと声のプリセット](../ui/craft-rank/README.md) を分けて表示する。
+
+曲名・出典を裏付けられない曲には仮の作者名を付けない。Suno 自作曲の扱いは [#3726 の2026-11-18オーナー決定](https://github.com/haseatsu114514-dot/shisha-game/issues/3726#issuecomment-6968423219) に従う。
