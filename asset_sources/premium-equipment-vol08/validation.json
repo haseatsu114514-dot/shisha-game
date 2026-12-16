@@ -46,8 +46,8 @@
       "id": "stand_walnut",
       "source": "assets/ui/scene_props/shisha_home_stand_walnut.png",
       "delivery": "remake/img/shop/equipment-v2/stand_walnut.webp",
-      "sha256": "488aa313345459a730ac8a970c7d92f2ae2d1bbdfe6287768a71b689f24c6e8a",
-      "delivery_sha256": "b27a5bb8317bd089ac3e529273d95930bdb2cdd9153b5c041a5d1431679de7f0",
+      "sha256": "9ec14abfc68c4a8aadead8f2bf0bf44fe858eb9e4d3b9ff7705e0704137566be",
+      "delivery_sha256": "094fed6358311550e177bc4507cc8365e388c15cb2cf8e4569e825b5f9a8f059",
       "size": [
         512,
         512
@@ -67,8 +67,8 @@
       "id": "stand_custom",
       "source": "assets/ui/scene_props/shisha_home_stand_custom.png",
       "delivery": "remake/img/shop/equipment-v2/stand_custom.webp",
-      "sha256": "5a820fea389729c34b4f10480bb138a3d93566f65b22c14c6707f2d3ecd72e1d",
-      "delivery_sha256": "6a98c12a5519512bc463f0523fc2add3cce3d32a91a6b28bd268b03a115d4a97",
+      "sha256": "4810b632213bbf2b3350a023c5a4fb16a82847da95fb758d48b863e905c73cc8",
+      "delivery_sha256": "4e4bd3fcac956d7dfaa9f2fdc432d7120dd04a5f84ede7afee57580820791073",
       "size": [
         512,
         512
@@ -109,8 +109,8 @@
       "id": "stand_custom_melty",
       "source": "assets/ui/scene_props/shisha_home_stand_custom_melty.png",
       "delivery": "remake/img/shop/equipment-v2/stand_custom_melty.webp",
-      "sha256": "319b7d60159528881371ef30a3076596fa7ec8d7a2ab7a0a3388a9db3eedf1dd",
-      "delivery_sha256": "2e4e76d24426eeccd7566279f74d5ffafe0a5c5efa62d7b008074317e74b900d",
+      "sha256": "de3c3b7bb173328618a54dfd6f3f5185495d3e15db41b04712309d101c6eaf39",
+      "delivery_sha256": "8c5ea097b2964f70f8c02728e0a21469e722c03e64ad5137367826684c236e0e",
       "size": [
         512,
         512
@@ -130,8 +130,8 @@
       "id": "stand_custom_tosu",
       "source": "assets/ui/scene_props/shisha_home_stand_custom_tosu.png",
       "delivery": "remake/img/shop/equipment-v2/stand_custom_tosu.webp",
-      "sha256": "800bbed9f1475eb99aaf1103e09d9a96f2daf1bc3e0776061f4461065ddf9b51",
-      "delivery_sha256": "4d3c071821dfd505e1bd15fca94ef12f9a54588aa1a5822e54e4689ddf593c93",
+      "sha256": "dc47bba5a6563c90d213bc31caa3d6c4239991c10928e7968e6a3005b6598f29",
+      "delivery_sha256": "0fb7c97e7909c8b3658bd97ab3b28d54696da76b4c93aad1836d4a1bf654d347",
       "size": [
         512,
         512
@@ -151,8 +151,8 @@
       "id": "stand_custom_engraved",
       "source": "assets/ui/scene_props/shisha_home_stand_custom_engraved.png",
       "delivery": "remake/img/shop/equipment-v2/stand_custom_engraved.webp",
-      "sha256": "3b4f9870a64a61639b77842ae07e8125c6011cfbf9c44ce340b425c175886adf",
-      "delivery_sha256": "4a1ef4b048307efd9f38e7a7905fe37f07df06c3b47a8dc331b598292f616f28",
+      "sha256": "425a226674e4dc1185efe0e0540c831c18f9861e8aaa1acfc19de70b35279aee",
+      "delivery_sha256": "f0f99cff3191b5fd6facf510e836b71c918e6edb3179b68dbd595507b7f54f79",
       "size": [
         512,
         512
@@ -235,8 +235,8 @@
       "id": "stand_stainless",
       "source": "assets/ui/scene_props/shisha_home_stand_stainless.png",
       "delivery": "remake/img/shop/equipment-v2/stand_stainless.webp",
-      "sha256": "940685d00a163e3d30639d7fa0feee0f4064e2a5f86fd787e5bd2f732472d1e0",
-      "delivery_sha256": "cefdc348731228332df7a00338a08c1377b2bf16b690d07347d1738c04e48fc3",
+      "sha256": "2ccbc14a115f12b5c3c79bcdf53aadd80cc1bad6bf8637737be01f367f4cc62b",
+      "delivery_sha256": "1f622061ada0b11d60786879494ff603156343cbf7ee65880c82357207d0576a",
       "size": [
         512,
         512

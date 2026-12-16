@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="620" viewBox="0 0 720 620">
+  <defs>
+    <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="3" cy="3" r="1.7" fill="#231340" opacity=".32"/>
+    </pattern>
+    <pattern id="windows" width="22" height="29" patternUnits="userSpaceOnUse">
+      <path fill="#ffca81" d="M0 0h13v17H0z" opacity=".65"/>
+      <path fill="#1d1033" d="M0 6h13v2H0zM9 0v17H8V0z"/>
+    </pattern>
+    <path id="spark" d="M0-21Q2-2 14 0Q2 2 0 21Q-2 2-14 0Q-2-2 0-21Z"/>
+    <path id="bird" d="M0 0q11-2 20 9Q26-2 47-3 32-1 21 17 11 4 0 0Z"/>
+  </defs>
+  <!-- 印刷の網点と風に流れる煙 -->
+  <path fill="url(#dots)" d="M0 0H720V86Q540 53 130 316L0 391Z"/>
+  <path fill="#fffadc" opacity=".84" d="M720 56c-80 34-217-6-257 55-25 38-133 23-180 78 73-51 169-19 206-65 44-54 154-6 231-40ZM0 284q67-1 115-27t126-22q-54 4-86 24T0 311"/>
+  <path fill="none" stroke="#fffadc" stroke-width="3" d="M729 92c-61 23-180-21-221 26-51 58-127 14-204 77M-21 331q73-2 166-44" opacity=".65"/>
+  <g fill="#fff8d4">
+    <use href="#spark" x="265" y="210"/><use href="#spark" transform="translate(234 192) scale(.44)"/>
+    <use href="#spark" transform="translate(93 258) scale(.6)"/><use href="#spark" transform="translate(605 147) scale(.74)"/>
+  </g>
+  <g fill="#241035">
+    <use href="#bird" transform="translate(285 257) rotate(-14) scale(.92)"/>
+    <use href="#bird" transform="translate(339 212) rotate(11) scale(.53)"/>
+    <use href="#bird" transform="translate(249 288) rotate(-21) scale(.48)"/>
+  </g>
+  <!-- 遠くのビルと煙突 -->
+  <g fill="#512661" opacity=".66">
+    <path d="M0 390V288h26v16h28v-22h33v61h33v-42h15v-25h32v25h12v19h71v-18h28v-9h59v17h29v47h33v-23h41v-15h9v-58h49v34h36v-31h17v-39h43v41h28v-12h21v60h45v-31h52v210H0Z"/>
+    <path d="M174 336l7-106h9l5 106m7 0 5-78h7l4 78M312 297v-36h3v36m246-64v-58h3v58m-13-42v-4h24v4"/>
+  </g>
+  <path fill="url(#windows)" opacity=".57" d="M276 301h54v58h-54zm179-31h40v66h-40zm94-32h31v48h-31z"/>
+  <!-- 路地側の屋根、屋上の柵、窓 -->
+  <g fill="#301846">
+    <path d="M0 288h86v23h21v48h30v-29h64v-17h58v43h32v20h85v-28h49v-20h33v-17h52v-43h20v-21h63v35h48v-55h79v281H0Z"/>
+    <path d="M517 270v-8h82v8m16 44v-8h97v8M16 286v-8h77v8"/>
+  </g>
+  <path d="M520 247v-22h71v22m-53 0v-22m17 22v-22m19 22v-22M200 313v-13h58v13m-44 0v-13m16 0v13m15-13v13" stroke="#301846" stroke-width="4" fill="none"/>
+  <path fill="url(#windows)" d="M0 301h49v43H0zm155 34h38v40h-38zm47-13h42v32h-42zm315-45h60v34h-60zm149-19h53v50h-53z"/>
+  <path fill="#170f2d" d="M0 330l57-9 51 43v-23h38v38h67v-24h96v22h74v-19h69l26-15v-17h71v-25h65v-13h67v-29l39-8v370H0Z"/>
+  <g fill="#e6895b"><path d="M21 344h21v13H21zm103 10h14v15h-14zm104 10h17v8h-17zm259-27h32v9h-32zm80-26h33v12h-33zm103-9h22v13h-22z"/></g>
+  <!-- 電線は画面の外へ続く -->
+  <g fill="none" stroke="#170f2d">
+    <path stroke-width="5" d="M-8 124Q21 170 97 183T427 123Q594 66 748 56M-4 163Q49 211 102 211Q268 239 620 91L731 48"/>
+    <path stroke-width="3" d="M-23 189Q31 230 105 229Q342 244 646 37L737-25M-27 214Q108 296 339 199M635 144Q668 165 739 130M641 168Q694 176 733 153"/>
+    <path stroke-width="13" d="M91 148l27 268M632 89l22 292"/>
+    <path stroke-width="7" d="M50 177l84-12M50 199l91-10M64 235l69-10M599 110l77-7M611 138l56-7"/>
+    <path stroke-width="5" d="M60 163l2 15M123 154l2 13M68 183l2 14M133 176l2 15M608 93v17M662 90v14M618 124v13M659 119v13"/>
+  </g>
+  <path fill="#170f2d" d="M67 217l27-4 6 45-26 4zm38-17 24-2 4 23-25 5zm539-60h22v34h-22z"/>
+</svg>

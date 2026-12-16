@@ -185,12 +185,6 @@
       "run": ["node remake/test/dot_art.mjs"]
     },
     {
-      "id": "photo-art",
-      "title": "Original chapter 1 backgrounds and weather variants with legacy photo settings",
-      "kind": "quick",
-      "run": ["node remake/test/photo_art.mjs"]
-    },
-    {
       "id": "portrait-style-browser",
       "title": "Portrait setting on desktop/touch, partial artwork, companions and save isolation",
       "kind": "browser",

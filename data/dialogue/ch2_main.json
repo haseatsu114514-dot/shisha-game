@@ -170,7 +170,18 @@
         {
           "speaker": "",
           "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_ch2_taste_distant",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "片づけようとしても、手が止まる。置かれた鞄を、今夜の俺はうまく受け取れなかった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",

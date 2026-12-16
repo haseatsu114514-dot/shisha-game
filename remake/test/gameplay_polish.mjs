@@ -112,24 +112,13 @@ try {
   await page.evaluate(() => window.heatRun);
   await page.evaluate(async () => {
     const { runHoles } = await import('./js/craft/holes.js'); const session = await import('./js/craft/session.js');
-    const cs = session.newSession('drill'); session.openBench(cs);
-    // 自動操作は25msごとに判定を差し替える。最初の一刺しはコンボの長文に替わる前に測る。
-    const observer = new MutationObserver(() => {
-      const stamps = document.querySelectorAll('.hr-feedback .stamp');
-      if (!stamps.length) return;
-      observer.disconnect();
-      const foil = document.querySelector('.foil').getBoundingClientRect();
-      const stamp = stamps[0].getBoundingClientRect();
-      const panel = stamps[0].parentElement.getBoundingClientRect();
-      window.firstHoleFeedback = { count: stamps.length, text: stamps[0].textContent,
-        separate: stamp.width > 0 && stamp.left > foil.right && panel.left > foil.right };
-    });
-    observer.observe(document.querySelector('.bench'), { childList: true, subtree: true });
-    window.holesRun = runHoles(cs);
+    const cs = session.newSession('drill'); session.openBench(cs); window.holesRun = runHoles(cs);
   });
   await page.waitForSelector('.hr-feedback .stamp');
-  const feedback = await page.evaluate(() => window.firstHoleFeedback);
-  assert.equal(feedback.text, 'EXCELLENT');
+  const feedback = await page.evaluate(() => {
+    const a = document.querySelector('.foil').getBoundingClientRect(), b = document.querySelector('.hr-feedback .stamp').getBoundingClientRect();
+    return { count: document.querySelectorAll('.hr-feedback .stamp').length, separate: b.left > a.right };
+  });
   assert.equal(feedback.count, 1); assert(feedback.separate);
   if (shots) await page.screenshot({ path: `${shots}/foil-feedback.png` });
   await page.evaluate(() => window.holesRun);

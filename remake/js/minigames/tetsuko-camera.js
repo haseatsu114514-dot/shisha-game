@@ -69,9 +69,13 @@ function yardLens(yard) {
       const dw = contain ? fit * source.naturalWidth : box.w;
       const dh = contain ? fit * source.naturalHeight : box.h;
       ctx.save();
-      ctx.translate(box.x + box.w / 2, box.y + box.h);
+      ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
       if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(source, -dw / 2, -dh, dw, dh);
+      // 仰向けの絵は庭で横に寝かせてある。取得した矩形の幅・高さはすでに入れ替わっている。
+      if (cat.dataset.art === "belly" && node.classList.contains("tt-cat-pose")) {
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(source, -dh / 2, -dw / 2, dh, dw);
+      } else ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
     }
     function shadow(cx, cy, rx, ry) {
@@ -107,6 +111,13 @@ function yardLens(yard) {
         const art = cat.dataset.art ? find(".tt-cat-pose") : find('.tt-cat-img[data-face="' + cat.dataset.face + '"]');
         if (!pictured(art)) return false;
         ctx.save();
+        // 庭と同じ前板の内側に収める。体が傾いても箱のふちは動かさない。
+        if (cat.hasAttribute("data-boxed")) {
+          const opening = rect(find(".tt-cat-window"));
+          ctx.beginPath();
+          ctx.rect(opening.x, opening.y, opening.w, opening.h);
+          ctx.clip();
+        }
         if (!cat.dataset.art) {
           const frame = rect(find(".tt-cat-frame"));
           ctx.beginPath();

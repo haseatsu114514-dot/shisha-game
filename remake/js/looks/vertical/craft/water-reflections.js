@@ -76,8 +76,14 @@ export function waterReflections(pic, colored) {
         <stop stop-color="#74edff"/><stop offset=".04" stop-color="#0a8eb4"/>
         <stop offset=".17" stop-color="#064d78"/><stop offset="1" stop-color="#071733"/>
       </linearGradient>
+      <linearGradient id="${id}glint" gradientUnits="userSpaceOnUse" x1="40" x2="500">
+        <stop stop-color="#82e4f7"/><stop offset=".24" stop-color="#fff"/>
+        <stop offset=".43" stop-color="#b5e9f7"/><stop offset=".68" stop-color="#fff"/>
+        <stop offset="1" stop-color="#74bedc"/>
+      </linearGradient>
       <use href="#${body.id}" fill="${paint("tint")}" fill-opacity=".54" stroke="#003a50" stroke-width="11"/>
-      <use href="#${surface.id}" stroke="#eaffff" stroke-width="5"/>
+      <use href="#${surface.id}" stroke="#00263e" stroke-width="9" opacity=".68"/>
+      <use href="#${surface.id}" stroke="${paint("glint")}" stroke-width="4.5"/>
       <use href="#${jet.id}" opacity=".32"/>`);
   }
   q(".vtc-w-line2").insertAdjacentHTML("beforebegin", `

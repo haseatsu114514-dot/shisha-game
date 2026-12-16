@@ -343,7 +343,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio) }, { pulse, miss });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -550,7 +550,7 @@ export async function runHoles(cs) {
         sparks(plane, { x: `${50 + rx * 50}%`, y: `${50 + ry * 50}%`, color: gold, n: 3, spread: 50 });
       }
     } else sparks(plane, { color: gold, n: 8, spread: 90 });
-    SE.ringComplete();
+    SE.perfect();
     tickerSay(clean ? "パッキー「きれいに揃ったーッ！ 見てくださいこの輪！」" : "パッキー「リング完成！ 手が止まりませんね〜♪」");
     // 完成の演出を見せてから、次のリング（最後なら結果）へ自動で進む（CRN02）。完成したリングは入力を止める。
     // 自動操作（テスト）は simulate が自分で進める。
@@ -608,6 +608,7 @@ export async function runHoles(cs) {
         press.errMs = errMs;
         press.angle = entry.angle;
         rot.cursor++;
+        publishRank(false, t);
         judged(judge, JUDGE_KIND[judge], entry.angle, ring.r);
         syncAim();
       } else {

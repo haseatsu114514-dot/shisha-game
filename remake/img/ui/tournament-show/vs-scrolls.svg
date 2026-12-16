@@ -1,37 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-360 -360 720 720">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -185 1000 370" fill="#14141c">
   <defs>
-    <!-- 四つの支点に円弧を留める。内側の目盛は一周を24に分ける。 -->
-    <g id="pivot">
-      <path fill="#18284a" stroke="#a7c0da" stroke-width="2"
-        d="M-21-264L-25-272L-15-285L0-315L15-285L25-272L21-264L8-259L0-243L-8-259Z"/>
-      <circle cy="-273" r="12" stroke="#ced9e1" stroke-width="1.7" fill="none"/>
-      <circle cy="-273" r="6" fill="#b8cbea"/>
-      <path d="M-3-292L0-302L3-292Z M-7-224L0-239L7-224L0-199Z" fill="#a8c9e6"/>
-      <path d="M-94-262L-110-264L-126-261L-166-235L-128-251L-120-250Z
-        M94-262L110-264L126-261L166-235L128-251L120-250Z" fill="#a8beda"/>
-    </g>
-    <g id="arc">
-      <path d="M11-293A293 293 0 0 1 269-116L279-112L286-95L283-90L295-45" fill="none" stroke="#b0c5e9" stroke-width="2"/>
-      <path d="M21-282A283 283 0 0 1 111-260L90-265A281 281 0 0 0 33-275Z" fill="#8ca8ce"/>
-      <path d="M22-263A264 264 0 0 1 220-146L210-151Q148-247 22-263Z" fill="#718bae"/>
-      <path d="M21-250L47-247L67-236L78-237L119-220L117-215L136-204" fill="none" stroke="#9dbce0" stroke-width="2"/>
+    <g id="curl">
+      <path d="M62 5C179-121 283 77 494-95C350 74 180-65 62 5Z"/>
+      <path d="M96-36C228-144 334 14 392-110C376-1 208-105 96-36Z"/>
+      <path d="M89 64C249-23 300 151 484 22C318 175 216 21 89 64Z"/>
     </g>
   </defs>
-  <g fill="none" stroke="#9ab4db">
-    <circle r="284" stroke-width="1.5"/>
-    <circle r="271" stroke-width="10" stroke-dasharray="1.9 6.969"/>
-    <circle r="275" stroke-width="21" stroke-dasharray="3 68.995"/>
-    <circle r="225" stroke-width="1.8"/>
-    <circle r="202" stroke-dasharray="19 7.442"/>
-    <circle r="157" stroke-width="1.5"/>
-    <circle r="120" stroke-width="4" stroke-dasharray="1.5 6.354"/>
-  </g>
-  <use href="#arc"/>
-  <use href="#arc" transform="rotate(90)"/>
-  <use href="#arc" transform="rotate(180)"/>
-  <use href="#arc" transform="rotate(270)"/>
-  <use href="#pivot"/>
-  <use href="#pivot" transform="rotate(90)"/>
-  <use href="#pivot" transform="rotate(180)"/>
-  <use href="#pivot" transform="rotate(270)"/>
+  <use href="#curl"/><use href="#curl" transform="rotate(180)"/>
 </svg>

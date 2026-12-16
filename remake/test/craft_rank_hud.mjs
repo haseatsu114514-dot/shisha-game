@@ -169,13 +169,41 @@ test("misses damage the rank badge even when the gauge still rises, and gauge mo
   assert.equal(meter.dataset.hit, "3");
 });
 
+test("one draw updates the width continuously and signals its net change only once", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  const gauge = stepFill => ({ grade: "B", progress: .5, step: "pull", stepFill });
+  rank.update(gauge(.8));
+  for (const amount of [.7, .5, .3]) {
+    rank.update(gauge(amount), { drawing: true });
+    assert.equal(parseFloat(meter.firstElementChild.style.width), amount * 100);
+    assert.equal(meter.dataset.hit, undefined);
+    assert.equal(meter.dataset.loss, undefined);
+    assert.equal(meter.dataset.drawDelta, undefined);
+  }
+  rank.update(gauge(.3));
+  assert.equal(meter.dataset.loss, "1");
+  assert.equal(meter.dataset.hit, "1");
+  assert.equal(meter.dataset.drawDelta, "-50");
+  rank.update(gauge(.7), { drawing: true });
+  assert.equal(meter.dataset.drawDelta, undefined);
+  rank.update(gauge(.7), { pulse: true });
+  assert.equal(meter.dataset.drawDelta, "40");
+  assert.equal(meter.dataset.gain, "1");
+  rank.update({ ...gauge(0), step: "care1", reset: true });
+  assert.equal(meter.dataset.step, "care1");
+  assert.equal(meter.dataset.drawDelta, undefined);
+  assert.equal(meter.dataset.hit, "1");
+});
+
 test("mirrored meters copy the gauge easing and follow the source's damage counters", async () => {
   const h = await harness(), rank = h.api.buildCraftRank();
   const source = rank.root.querySelector(".craft-rank-meter");
   const copy = h.api.buildCraftRank().root.querySelector(".craft-rank-meter");
-  const gauge = stepFill => ({ grade: "B", progress: .5, trackAcrossGrades: true, stepFill, marks: {} });
+  const gauge = stepFill => ({ grade: "B", progress: .5, step: "steam", trackAcrossGrades: true, stepFill, marks: {} });
   rank.update(gauge(.2));
   h.api.mirrorCraftRankMeter(copy, source);
+  assert.equal(copy.dataset.step, "steam");
   rank.update(gauge(.6), { pulse: true });
   h.api.mirrorCraftRankMeter(copy, source);
   assert.equal(copy.firstElementChild.style.width, "60%");

@@ -236,6 +236,7 @@ export async function withLoading(prepare, {
   status.append(emblem, statusText);
   const logo = el("div.loading-logo", { "aria-hidden": "true" });
   const bar = el("div.loading-bar", { "aria-hidden": "true" }, [el("div.loading-bar-fill")]);
+  // The gauge wrapper only carries the decorative smoke flourishes at both ends (css/loading.css).
   const gauge = el("div.loading-gauge", { "aria-hidden": "true" }, [bar]);
   // The prompt names only what this device can do (a touch screen has no click or Enter key to offer).
   const proceed = el("p.loading-proceed", { "aria-hidden": "true", text: "タップで進む" }); // キーの名前は出さない（スマホのゲーム。2026-11-27 オーナー）
@@ -355,20 +356,6 @@ export async function withLoading(prepare, {
     return null;
   };
   const mountArt = (shown, images) => {
-    // 旧作には書き出し時の紙の帯が残る。絵の横幅を狭い方にそろえ、吹き出しを切らず紙だけを隠す。
-    if (shown.panels.some(panel => panel.paper)) {
-      let printWidth = 1;
-      shown.panels.forEach(({ paper }, i) => {
-        if (!paper) return;
-        const [left, top, right, bottom] = paper;
-        const width = images[i].naturalWidth - left - right;
-        printWidth = Math.min(printWidth, width / images[i].naturalWidth);
-        // CSS の margin の % は上下も含め、余白を除いた横幅が基準。
-        const margins = [top, right, bottom, left].map(px => `${-100 * px / width}%`);
-        frames[i].style.setProperty("--paper-edge", margins.join(" "));
-      });
-      content.querySelector(".loading-panels").style.setProperty("--print-width", `${printWidth * 100}%`);
-    }
     images.forEach((img, i) => {
       const panel = shown.panels[i], region = panel.region, art = frames[i];
       img.alt = panel.alt;
@@ -396,8 +383,6 @@ export async function withLoading(prepare, {
         art.append(node);
       }
     });
-    // 起動用の画像を移したあと、タイトルへのフェードで空の枠が戻らないようにする。
-    bootNode?.classList.add("is-covered");
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
     if (activity && !fixed) lastOptionalComicAt = comicShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
@@ -502,7 +487,7 @@ export async function withLoading(prepare, {
     // Preparation must yield or use a Worker for expensive CPU work.
     const result = await Promise.race([
       Promise.resolve().then(() => prepare({ signal: controller.signal, report(done, total) {
-        if (settled || gate.prepared || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
+        if (settled || controller.signal.aborted || !Number.isFinite(done) || !Number.isFinite(total) || total <= 0) return;
         // The bar is indeterminate until this first real count arrives; only then does it
         // switch to showing the reported fraction (see .loading-bar in css/loading.css).
         bar.classList.add("is-determinate");
@@ -511,8 +496,7 @@ export async function withLoading(prepare, {
         // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
         status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
-        // 100% は準備が済んで入力を受け付ける瞬間にだけ表示する。
-        overlay.style.setProperty("--loading-progress", Math.min(.99, maxProgress));
+        overlay.style.setProperty("--loading-progress", maxProgress);
       } })),
       aborted,
     ]);
@@ -547,7 +531,7 @@ export async function withLoading(prepare, {
       const creepStart = performance.now();
       const creep = () => {
         const t = Math.min(1, (performance.now() - creepStart) / Math.max(1, wait));
-        overlay.style.setProperty("--loading-progress", Math.min(.99, from + (1 - from) * t));
+        overlay.style.setProperty("--loading-progress", String(from + (1 - from) * t));
         if (t < 1 && !settled && !controller.signal.aborted) creepFrame = requestAnimationFrame(creep);
       };
       creep();

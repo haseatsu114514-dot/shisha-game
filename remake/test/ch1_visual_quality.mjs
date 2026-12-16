@@ -30,6 +30,7 @@ await suite("ch1-visual-quality", async check => {
             core.newGame();
             // These cases assert the original weather variants and window masks.
             core.config.dotBackgrounds = false;
+            core.config.photoBackgrounds = "off";
             Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: seed });
             if (place === "street") core.state.flags._intro_adam = true;
             core.config.textSpeed = 4;
@@ -76,6 +77,7 @@ await suite("ch1-visual-quality", async check => {
       const core = await import("./js/core/state.js"), data = await import("./js/core/data.js");
       core.newGame();
       core.config.dotBackgrounds = false;
+      core.config.photoBackgrounds = "off";
       Object.assign(core.state, { phase: "daily", day: 4, weatherSeed: 1 });
       const cafe = data.sceneBg("bg_cafe", "night"), missing = data.sceneBg("unknown_art", "day");
       core.state.phase = "tournament";

@@ -771,28 +771,29 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     period = basePeriod * slowNow(); widen = widenNow(); placeJusts();
     if (T >= harshTemp) SE.miss();
   };
-  const evaluatePull = () => {
-    const result = pullResult(T, pulls, justs, bands, safeLimit);
+  const evaluatePull = (temperature = T) => {
+    const result = pullResult(temperature, pulls, justs, bands, safeLimit);
     // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
     const attackBand = attacking ? attackRange(bands) : null;
-    const attack = !!attackBand && inAttackRange(T, attackBand);
+    const attack = !!attackBand && inAttackRange(temperature, attackBand);
     const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
     const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
   let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
-  const publishDrawRank = (progress, { pulse = true, miss = false } = {}) => {
+  const publishDrawRank = (progress, { pulse = true, miss = false, previewScore = null } = {}) => {
     if (mode.drift && !cs.careRound) return;
-    const { score } = evaluatePull();
-    rankProgress = progress; rankScore = score; rankAt = gameClock.now();
+    const score = previewScore ?? evaluatePull().score;
+    if (previewScore === null) { rankProgress = progress; rankScore = score; }
+    rankAt = gameClock.now();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
       : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
-    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss });
+    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss, drawing: previewScore !== null });
   };
   // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
   // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
   const followDriftRank = (now) => {
-    if (!mode.drift || rankProgress === null || now - rankAt < 250) return;
+    if (!mode.drift || rankProgress === null || now - rankAt < 100) return;
     if (evaluatePull().score === rankScore) { rankAt = now; return; }
     publishDrawRank(rankProgress, { pulse: false });
   };
@@ -859,6 +860,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const from = coreTemp, sway = T - coreTemp;
     const to = runawayLanding ? clamp(from + runawayHeat(landed), 0, 1)
       : predictPullTemperature(landed, heat, deep, from);
+    // 一口の途中で適温を通り過ぎただけで高ランクを読み上げない。前の一口と着地点の
+    // 工程点（評価 × 進行度）の間を、実際に吸った分だけ動かす。会心などの加点は吸い終わり。
+    const nextProgress = Math.min(1, pulls / Math.max(1, mode.min));
+    const prior = (rankScore ?? 0) * (rankProgress ?? 0);
+    const landing = evaluatePull(to).score * nextProgress;
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
     play.dispatchEvent(new CustomEvent("pull-inhale"));
@@ -895,6 +901,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           play.style.setProperty("--draw-progress", Math.min(1, linear).toFixed(4));
           render();
           checkTemperature();
+          if (!failed && !finished && progress > 0 && progress < 1 && gameClock.now() - rankAt >= 100) {
+            const current = (rankProgress ?? 0) * (1 - progress) + nextProgress * progress;
+            const previewScore = (prior + (landing - prior) * progress) / current;
+            publishDrawRank(current, { pulse: false, previewScore });
+          }
         },
       });
       if (state!==owner || !complete || failed || finished) {
@@ -969,7 +980,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
-      publishDrawRank(Math.min(1, pulls / Math.max(1, mode.min)), { miss: overdone });
+      publishDrawRank(nextProgress, { miss: overdone });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -1282,7 +1293,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const impression = captureImpression(cs, cs[mode.store]);
   if (impression) cs[mode.store].impression = impression;
   const attackLine = attack
-    ? `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
+    ? cs.mode === "home" ? "攻めの帯で止めた！ 今夜の煙が力強くまとまった"
+      : `攻めの帯で${mode.store === "pull" ? "出した" : "整え終えた"}！ 審査員が身を乗り出した（この回の審査 +${ATTACK_BAND.bonus}）` : null;
   if (attack) {
     impact(panel, "big", { color: "#ff3fa4" });
     SE.fanfare();

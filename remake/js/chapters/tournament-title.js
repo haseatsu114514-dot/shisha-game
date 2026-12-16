@@ -5,10 +5,10 @@ import { TOURNAMENT_PANELS } from "../core/judge-preferences.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 
 const EVENTS = {
-  1: { mark: "crown", city: "橙須", stage: "地元大会", color: "#ff9921" },
-  2: { mark: "cloud", city: "柚ヶ谷", stage: "県大会", color: "#ff3486" },
-  3: { mark: "tokyo", city: "東京", stage: "全国大会", color: "#2090ff" },
-  4: { mark: "grand", city: "ドバイ", stage: "世界大会", color: "#eda332" },
+  1: { mark: "crown", city: "橙須", stage: "地元大会", color: "#ff9921", light: "#fff07f" },
+  2: { mark: "cloud", city: "柚ヶ谷", stage: "県大会", color: "#ff3486", light: "#ffbdfb" },
+  3: { mark: "tokyo", city: "東京", stage: "全国大会", color: "#2090ff", light: "#7effff" },
+  4: { mark: "grand", city: "ドバイ", stage: "世界大会", color: "#eda332", light: "#fff7a6" },
 };
 
 // 大会名用の角を切り落としたレタリング。64×88、カウンターは偶奇塗り。
@@ -36,28 +36,41 @@ const LETTER = {
   ":": "M0 16H19V35H0ZM0 53H19V72H0Z",
 };
 
-// 大会色は二語目に。字面は一色で刷る。
-function lettering(word, row) {
+// 金属の反射は一行ごとにつなぎ、外周と影を字面の後ろにまとめて刷る。
+function lettering(word, row, chapter) {
+  const id = `vs-event-${chapter}-${row}`;
   const width = word.length * 72 - 8 - (word.endsWith(":") ? 45 : 0);
-  return svg("svg", {
-    class: "vs-letter", "aria-hidden": true, preserveAspectRatio: "none", viewBox: `0 0 ${width} 88`,
-    fill: row === 1 ? "var(--ink)" : "#f5e9d4", "fill-rule": "evenodd",
-  }, [...word].map((char, i) => svg("path", { d: LETTER[char], transform: `translate(${72 * i})` })));
+  const glyphs = [...word].map((char, i) => svg("path", { d: LETTER[char], transform: `translate(${72 * i})` }));
+  const use = (stroke, size, fill, y) => svg("use", {
+    href: "#" + id, y, stroke, "stroke-width": size, fill, "stroke-linejoin": "round",
+  });
+  const metal = row === 1 || (chapter !== 1 && row === 0);
+  const values = metal ? ["white", "var(--shine)", "var(--ink)", "var(--shine)"]
+    : ["white", "#fff", "#b3b3dd", "white"];
+  return svg("svg", { class: "vs-letter", "aria-hidden": true, preserveAspectRatio: "none", viewBox: `0 0 ${width} 88` }, [
+    svg("defs", {}, [
+      svg("g", { id, "fill-rule": "evenodd" }, glyphs),
+      svg("linearGradient", { id: id + "-face", x2: 0, y2: 1 }, values.map((color, i) =>
+        svg("stop", { offset: [0, .46, .5, 1][i], "stop-color": color }))),
+    ]),
+    use("#0b061b", 15, "#0b061b", 6), use("var(--ink)", 8, "var(--ink)", 5),
+    use("#100922", 9, "#100922", 0), use("white", 1.2, `url(#${id}-face)`, 0),
+  ]);
 }
 
 export function tournamentTitle(chapter) {
-  const { mark, city, stage, color } = EVENTS[chapter];
+  const { mark, city, stage, color, light } = EVENTS[chapter];
   const event = TOURNAMENT_PANELS[chapter].event;
   const venue = `img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp`;
   const crest = `img/ui/tournament-show/${mark}.svg`;
   const card = el("div.vs-event", {
-    dataset: { cup: mark }, style: { "--ink": color },
+    dataset: { cup: mark }, style: { "--ink": color, "--shine": light },
   }, [
     el("div.vs-arena", { style: { backgroundImage: `url("${venue}")` } }),
     el("div.vs-trophy", [
       el("img.vs-crest", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
       el("div.vs-lettering", { role: "img", "aria-label": event },
-        event.split(" ").map(lettering)),
+        event.split(" ").map((word, i) => lettering(word, i, chapter))),
       el("div.vs-venue", [city, el("i"), stage]),
     ]),
   ]);

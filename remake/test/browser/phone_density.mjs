@@ -1,17 +1,13 @@
-// #2851 スマホ規格（html[data-density="phone"]）: スマホで共通部品の文字・タップ部品が実寸で読める・押せる大きさか。
+// #2851 スマホ規格（html[data-density="phone"]）: 横持ちスマホで共通部品の文字・タップ部品が実寸で読める・押せる大きさか。
 // 画面を足すときは SCREENS に { id, open(page), targets, texts } を1件足す（優先3以降の各画面 Issue もここへ追加する）。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { suite } from "./support.mjs";
 
 // 実寸（CSS px）の下限。ステージ上の 22px / 72px を --k ≒ 0.54 で縮めた値。
 const MIN_TEXT = 11, MIN_TAP = 38, MIN_GAP_STAGE = 12;
 const PHONES = [
   ["iphone-landscape", { width: 844, height: 390 }],
   ["iphone-landscape-safari-bar", { width: 844, height: 340 }],
-];
-const PORTRAIT_PHONES = [
-  ["iphone-portrait", { width: 390, height: 844 }],
-  ["iphone-portrait-compact", { width: 320, height: 568 }],
 ];
 const touch = { isMobile: true, hasTouch: true };
 
@@ -92,14 +88,12 @@ async function openMenu(page) {
 
 // ギャラリー（タイトルの GALLERY）: #3726 A-2 の巡回で文字が実寸 6.5〜9.8px だった
 async function openGalleryScreen(page) {
-  await page.locator('[data-test="vt-title-gallery"]').tap();
-  await page.locator("#stage[data-portrait-scene] .gal-close").waitFor();
+  await page.evaluate(async () => {
+    (await import("./js/core/ui.js")).clearScreen();
+    window.PD = (await import("./js/scenes/gallery.js")).openGallery();
+  });
+  await page.locator(".gal-close").waitFor();
   await settle(page);
-  const tabs = page.locator(".gal-tabs");
-  assert(await tabs.evaluate(node => node.scrollWidth <= node.clientWidth + 1), "作品の種類が横にはみ出している");
-  const counts = await tabs.locator(".gal-tab small:visible").allTextContents();
-  assert.equal(counts.length, 5, "全5種類の件数か準備中の表示を測る");
-  assert(counts.every(text => text.trim()), "各タブに件数か準備中を表示する");
 }
 
 // 会話の送り記号「▼」: #3726 A-2 の巡回で実寸 9.8px だった。1枚目を打ち終えて、送り記号が出ている間に測る
@@ -159,8 +153,8 @@ const SCREENS = [
   { id: "shop-floor", open: openShopFloor, targets: ['[data-test="shop-leave"]'], texts: [] },
   // MENU の「?」（体力・見出しの説明）: #3726 A-2 の巡回で実寸 10.8px（Safari のバーで 9.4px）だった。押せる範囲は透明な ::before なので文字だけ見る
   { id: "menu", open: openMenu, targets: ['[data-test="menu-close"]'], texts: [".dmenu .dm-help"], required: [".dmenu .dm-help"] },
-  { id: "gallery", portrait: true, open: openGalleryScreen, targets: [".gal-tabs > .gal-tab", ".gal-close"],
-    texts: [".gal-head", ".gal-characters", ".gal-note", "#gallery-items"], fits: ".gal-tabs" },
+  { id: "gallery", open: openGalleryScreen, targets: [".gal-tabs > .gal-tab", ".gal-close"],
+    texts: [".gal-head", ".gal-characters", ".gal-note", "#gallery-items"] },
   { id: "conversation-next", open: openConversationNext, targets: [], texts: [".vn-next"], required: [".vn-next"] },
   // 黒板の字は大きくしても書ける面（.kj-sign-text）からはみ出さない（fits）
   { id: "kuji-sign", open: page => openKujiShown(page, "C@g1000"), targets: [], texts: [".mo-garagara .kj-sign-text"],
@@ -359,10 +353,8 @@ async function checkSlotDensity(page) {
 
 await suite("phone-density", async check => {
   await check("iphone-landscape-slot", checkSlotDensity, { viewport: PHONES[0][1], ...touch });
-  for (const screen of SCREENS) {
-    const entry = screen.portrait ? { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href,
-      pageReadySelector: '[data-test="vt-title-new"]' } : {};
-    for (const [name, viewport] of screen.portrait ? PORTRAIT_PHONES : PHONES) {
+  for (const [name, viewport] of PHONES) {
+    for (const screen of SCREENS) {
       await check(`${name}-${screen.id}`, async page => {
         await screen.open(page);
         const m = await page.evaluate(measure, { targets: screen.targets, texts: screen.texts, required: screen.required, fits: screen.fits });
@@ -374,7 +366,7 @@ await suite("phone-density", async check => {
         assert.deepEqual(m.fonts.filter(f => f.px < MIN_TEXT).map(f => `${f.where} ${f.px.toFixed(1)}px`), [], `文字の実寸が ${MIN_TEXT}px 未満`);
         assert.deepEqual(m.gaps.filter(g => g.stage < MIN_GAP_STAGE - 0.5).map(g => `${g.where} ${g.stage.toFixed(1)}px`), [], `隣のタップ部品との間隔がステージ上 ${MIN_GAP_STAGE}px 未満`);
         assert.deepEqual(m.overflow, [], "文字が書ける面からはみ出している");
-      }, { viewport, ...touch, ...entry, ...(screen.reducedMotion ? { reducedMotion: screen.reducedMotion } : {}) });
+      }, { viewport, ...touch, ...(screen.reducedMotion ? { reducedMotion: screen.reducedMotion } : {}) });
     }
   }
 

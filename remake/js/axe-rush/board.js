@@ -1,4 +1,5 @@
-import { viewOf, hatchet, drawHatchet } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera } from "./hatchet.js";
+import { drawHands } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 
@@ -6,6 +7,7 @@ import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
+export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -53,22 +55,25 @@ function timber(c, lane) {
     h = BOARD.bottom * R,
     plank = (2 * w) / 5;
   c.save();
-  c.fillStyle = ink;
-  c.fillRect(-w - 6, -h - 6, 2 * w + 12, 2 * h + 15);
-  c.fillStyle = "#59271a";
-  c.fillRect(-w - 3, -h - 3, 2 * w + 6, 2 * h + 8);
-  c.beginPath();
-  c.rect(-w, -h, 2 * w, 2 * h);
-  c.clip();
+  // Keep the exact scoring rectangle, but let the saw cuts and grain
+  // continue past it instead of enclosing the target in a UI frame.
+  c.clearRect(-195, -195, 390, 390);
   for (let i = 0; i < 5; i++) {
     const x = -w + i * plank;
+    const top = -h - rand() * 5, bottom = h + rand() * 5;
+    c.save();
+    c.fillStyle = "#511b18";
+    c.fillRect(x, top, plank, bottom - top + 5);
+    c.beginPath();
+    c.rect(x, top, plank, bottom - top);
+    c.clip();
     const g = c.createLinearGradient(0, -h, 0, h);
     g.addColorStop(0, "#ffba65");
     g.addColorStop(0.22, i % 2 ? "#ffe3a0" : "#ffda90");
     g.addColorStop(0.77, i % 2 ? "#ffbd76" : "#ffcf89");
     g.addColorStop(1, "#cc6e4e");
     c.fillStyle = g;
-    c.fillRect(x, -h, plank, 2 * h);
+    c.fillRect(x, top, plank, bottom - top);
     for (let j = 0; j < 52; j++) {
       const a = x + rand() * plank,
         b = rand() * 460 - 260;
@@ -79,9 +84,14 @@ function timber(c, lane) {
       c.lineWidth = 0.6 + rand() * 2.7;
       c.stroke();
     }
-    line(c, x + 1, -h, x + 1, h, "#773f344d", 3);
-    line(c, x + 3, -h, x + 3, h, "#fff6c6aa", 1.5);
-    line(c, x, -h, x, h, "#541f30ad", 1.2);
+    line(c, x + 1, top, x + 1, bottom, "#621f1a87", 3);
+    line(c, x + 3, top, x + 3, bottom, "#fff6c6aa", 1.5);
+    line(c, x, top, x + plank, top, "#fff6c6", 4);
+    for (const y of [top + 10, bottom - 10]) {
+      disk(c, x + plank / 2, y + 1, 3, "#ffda9c");
+      disk(c, x + plank / 2, y, 3, ink);
+    }
+    c.restore();
   }
   for (let i = 0; i < 1700; i++) {
     c.fillStyle = i % 2 ? "#71312125" : "#fff9d344";
@@ -93,16 +103,6 @@ function timber(c, lane) {
   c.fillStyle = shade;
   c.fillRect(-w, -h, 2 * w, 2 * h);
   for (const d of [-1, 1]) {
-    for (const e of [-1, 1]) {
-      c.save();
-      c.scale(d, e);
-      c.translate(-w, -h);
-      path(c, "M0 0H58L43 15H15V43L0 58Z", "#413639", ink, 3);
-      path(c, "M1 1H54L49 6H6V45L1 50Z", "#94775a");
-      disk(c, 9, 9, 5, "#d3a38d", ink, 2);
-      line(c, 7, 11, 11, 7, ink, 2);
-      c.restore();
-    }
     for (let i = 0; i < 4; i++) line(c, d * (90 + i * 8), -158, d * (85 + i * 8), -148, "#6b2d30", 4);
   }
   c.fillStyle = "#662f30";
@@ -251,16 +251,17 @@ function flare(c, x, y, t, score) {
 
 export class Board {
   constructor(root) {
-    const canvas = root.querySelector("canvas");
+    const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
+    this.hand = root.querySelector(".hand");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
     this.wood = document.createElement("canvas");
     const scale = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [this.base, this.fx, this.wood.getContext("2d")]) {
-      // Allow the lower handle to pass in front of the frame and behind the dialogue.
+      // Extend only the effects layer down to the thrower (180% in CSS).
       c.canvas.width = Math.round(390 * scale);
-      c.canvas.height = Math.round((c === this.fx ? 468 : 390) * scale);
+      c.canvas.height = Math.round((c === this.fx ? 702 : 390) * scale);
       c.translate(c.canvas.width / 2, c.canvas.width / 2);
       c.scale(scale, scale);
     }
@@ -273,17 +274,26 @@ export class Board {
       timber(this.wood.getContext("2d"), lane);
       this.lane = lane;
     }
-    const gearId = game.actor === "opponent" ? "house" : game.gearId;
-    if (this.gear !== gearId) {
-      this.gear = gearId;
-      this.mesh = hatchet(AXE_EQUIPMENT[gearId], R * BLADE.halfLength);
+    this.opponent = game.actor === "opponent";
+    this.camera = null;
+    this.lift = 0;
+    this.hand.style.removeProperty("--lift");
+    if (this.gear !== game.gearId) {
+      this.gear = game.gearId;
+      this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
+      drawHands(this.hand, this.equipped);
     }
+    this.mesh = this.opponent ? houseMesh : this.equipped;
+    this.base.clearRect(-195, -195, 390, 390);
     this.base.drawImage(this.wood, -195, -195, 390, 390);
     paint(this.base, history, game, called, sudden);
     this.clear();
   }
   clear() {
-    this.fx.clearRect(-196, -196, 392, 470);
+    this.fx.clearRect(-196, -196, 392, 704);
+  }
+  position({ x, y }) {
+    return { left: 50 + (x * R * 100) / 390, top: 50 + (y * R * 100) / 390 };
   }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
@@ -330,11 +340,41 @@ export class Board {
     }
   }
 
+  // The foreground moves with the finger. The locked aim never moves.
+  hold(shot, progress) {
+    this.lift = Math.min(1, progress * 3);
+    this.hand.style.setProperty("--lift", this.lift);
+    if (!progress) this.aim("power", shot.aim, shot.aim);
+  }
+
   flight(shot, t) {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    drawHatchet(this.fx, this.mesh, viewOf(shot, R, progress), Math.max(0, 1 - (1 - progress) * 4));
+    if (!this.opponent && !this.camera) this.camera = handCamera(this.hand, this.surface);
+    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
+    const project = at(progress);
+    // Trace the moving highlights in perspective, fading before impact.
+    if (progress < .9) {
+      const c = this.fx;
+      const trail = Array.from({ length: 6 }, (_, i) => at(Math.max(0, progress - (6 - i) * .014)));
+      trail.push(project);
+      c.save();
+      c.lineCap = "round";
+      for (const point of [[0, -13, 0], [0, 99, -42]]) {
+        let end = trail[0](point);
+        for (let i = 1; i < trail.length; i++) {
+          const start = end;
+          end = trail[i](point);
+          const fade = i / 6;
+          c.globalAlpha = fade * fade * Math.min(.74, (.9 - progress) * 4);
+          line(c, start.x, start.y, end.x, end.y, "#ff9039", 7 * fade);
+          line(c, start.x, start.y, end.x, end.y, "#fff1b4", 2 * fade);
+        }
+      }
+      c.restore();
+    }
+    drawHatchet(this.fx, this.mesh, project, Math.max(0, 1 - (1 - progress) * 4));
   }
 
   impact(shot, ms) {

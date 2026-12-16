@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
+  <title>ダ・シルヴァ太陽・祭りの煙の輪と花柄の太陽</title>
+  <defs>
+    <!-- 煙の渦と、その隙間を刻む手拍子。 -->
+    <g id="batida" transform="translate(34 0) scale(.83 1)">
+      <path d="M157 97C134 55 221 43 197 6Q242 32 198 68L241 44L205 88Q183 57 157 97Z
+        M163 80C172 56 213 51 208 23C223 48 184 66 163 80Z"/>
+      <path d="M218 91Q247 65 246 43Q269 74 218 91Z
+        M147 60Q134 32 182 15Q154 32 166 43Z"/>
+      <path d="M181 39L189 22L191 33Z M237 29L257 23L248 33L233 39Z
+        M204 72L217 63L207 77Z M242 93Q261 81 261 70Q265 82 242 93Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.6" d="M139 60Q130 41 156 28
+        M144 78Q141 68 151 60M219 9Q237 17 228 34L242 13L231 16
+        M170 92Q181 75 195 87L186 88"/>
+      <circle cx="181" cy="90" r="3"/>
+    </g>
+    <g id="flor" transform="translate(20 0) scale(.9 1)">
+      <!-- シャツの五弁花から、花糸を左右に伸ばす。 -->
+      <path d="M200 178C183 176 144 138 180 135Q188 104 215 134Q247 136 200 178Z
+        M200 136Q182 136 200 170Q217 134 200 136Z
+        M189 128L197 123L205 129Z M174 149L177 140L185 155Z M221 141L210 162L212 145Z"/>
+      <path d="M244 140Q239 151 223 168Q242 159 244 140Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.4" d="M232 128Q237 133 233 144"/>
+      <circle cx="244" cy="165" r="2.5"/>
+    </g>
+    <g id="sun">
+      <use href="#batida"/><use href="#batida" transform="rotate(45 200 200)"/>
+      <use href="#batida" transform="rotate(90 200 200)"/><use href="#batida" transform="rotate(135 200 200)"/>
+    </g>
+  </defs>
+  <use href="#sun"/><use href="#sun" transform="rotate(180 200 200)"/>
+  <g fill="none" stroke="#fff">
+    <circle cx="200" cy="200" r="103" stroke-width="7"/>
+    <circle cx="200" cy="200" r="89" stroke-width="4"/>
+    <circle cx="200" cy="200" r="95.5" stroke-width="2.8" stroke-dasharray="5 7.5"/>
+    <circle cx="200" cy="200" r="15" stroke-width="3"/>
+  </g>
+  <use href="#flor"/><use href="#flor" transform="rotate(72 200 200)"/>
+  <use href="#flor" transform="rotate(144 200 200)"/><use href="#flor" transform="rotate(216 200 200)"/>
+  <use href="#flor" transform="rotate(288 200 200)"/>
+  <path d="M200 188L204 196L212 200L204 204L200 212L196 204L188 200L196 196Z"/>
+</svg>

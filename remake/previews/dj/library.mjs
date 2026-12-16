@@ -4,15 +4,10 @@ import { loadClip } from './audio.mjs';
 import { keyMatch } from './model.mjs';
 
 // The opening pair can be changed without starting a set or loading a full deck.
-export function createLibrary(titleEl, { party, count, volume, muted, masterTempo, onChange }) {
+export function createLibrary(titleEl, { party, count, volume, muted, onToggle, onChange }) {
   const crate = courseTracks(party);
   const menu = titleEl.querySelector('.title-menu'), exit = titleEl.querySelector('#title-exit');
-  const open = document.createElement('button'), panel = document.createElement('section');
-  open.type = 'button';
-  open.id = 'title-library';
-  open.setAttribute('aria-haspopup', 'dialog');
-  open.innerHTML = '<span aria-hidden="true"><img alt=""><img alt=""></span>最初の2曲を選ぶ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-  menu.querySelector('#title-best').before(open);
+  const open = titleEl.querySelector('#title-library'), panel = document.createElement('section');
   panel.id = 'library';
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
@@ -70,14 +65,12 @@ export function createLibrary(titleEl, { party, count, volume, muted, masterTemp
       const [clip] = await Promise.all([loadClip(context, key, request.signal, 'high'), context.resume()]);
       if (request.signal.aborted) return;
       const bpm = TRACKS[key].bpm, ratio = TRACKS[draft[0]].bpm / bpm;
-      const lock = masterTempo();
-      const buffer = lock ? await stretchTempo(context, clip, ratio, request.signal, 0, bpm) : clip;
+      const buffer = await stretchTempo(context, clip, ratio, request.signal, 0, bpm);
       if (request.signal.aborted) return;
       const gain = context.createGain(), now = context.currentTime;
       source = context.createBufferSource();
       source.buffer = buffer;
-      source.playbackRate.value = lock ? 1 : ratio;
-      const duration = buffer.duration / source.playbackRate.value;
+      const duration = buffer.duration;
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(volume, now + .04);
       gain.gain.setValueAtTime(volume, now + duration - .2);
@@ -166,19 +159,21 @@ export function createLibrary(titleEl, { party, count, volume, muted, masterTemp
     }
   }
   function showPair() {
-    open.querySelectorAll('img').forEach((image, i) => { image.src = artUrl(pair[i]); });
+    open.querySelectorAll('img').forEach((image, i) => { image.src = artUrl(pair[i]); image.alt = TRACKS[pair[i]].title; });
   }
   function close() {
     if (panel.hidden) return;
     silence();
     panel.hidden = true;
-    menu.inert = exit.inert = false;
+    menu.inert = exit.inert = titleEl.querySelector('#title-sound').inert = false;
+    onToggle(false);
     open.focus({ preventScroll: true });
   }
   open.addEventListener('click', () => {
     draft = [...pair]; active = 0; render();
     panel.hidden = false;
-    menu.inert = exit.inert = true;
+    menu.inert = exit.inert = titleEl.querySelector('#title-sound').inert = true;
+    onToggle(true);
     // Leave jackets unloaded on the title, then fetch even the last row for quick scrolling.
     grid.querySelectorAll('img[loading=lazy]').forEach(image => { image.loading = 'eager'; });
     grid.scrollTop = 0;

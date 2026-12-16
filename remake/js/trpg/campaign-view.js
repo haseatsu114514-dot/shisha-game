@@ -312,10 +312,38 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       pages.forEach((card, index) => { card.hidden = index !== at; delete card.dataset.flip; });
       delete spread.dataset.turn;
     };
+    // 店長に話しかけると、開いた本の状態に沿って案内する。未入荷の題や中身は使わない。
+    const guide = root.querySelector(".venue-host");
+    const say = (key, step) => {
+      if (!guide) return;
+      const { text, face } = club.branches["host_" + key][0];
+      guide.dataset.step = step;
+      guide.querySelector(".venue-host-copy p").textContent = text;
+      const image = guide.querySelector(".venue-host-portrait img");
+      const src = portraitUrl(manifest, "sai", face);
+      if (image && src && image.src !== src) image.src = src;
+    };
+    const hint = () => pages[at].querySelector(".trpg-campaign-bookmark") ? "resume" : pages[at].dataset.state;
+    const greeting = seated(daytime ? "day" : "night");
+    if (guide) {
+      root.classList.add("trpg-salon");
+      guide.querySelector("p").setAttribute("aria-live", "polite");
+      guide.append(el("img.trpg-salon-logo", { src: imgFileUrl("ui/trpg/logo.webp"), alt: "TABLE TALK RPG" }),
+        el("button.trpg-salon-talk", { type: "button", "aria-label": "六角サイに話しかける", dataset: { test: "trpg-sai-talk" },
+          onclick: guard(() => {
+            const lines = [greeting, hint(), daytime ? "trial" : "company"];
+            const step = (Number(guide.dataset.step) + 1) % lines.length;
+            say(lines[step], step);
+          }) }));
+    }
     const mark = () => {
       [...tabs.children].forEach((tab, index) => { if (index === at) tab.setAttribute("aria-current", "true"); else tab.removeAttribute("aria-current"); });
       prev.disabled = at === 0; next.disabled = at === pages.length - 1;
       number.textContent = (at + 1) + " / " + pages.length;
+      if (guide) {
+        if (!spread.dataset.page) say(greeting, 0);
+        else say(hint(), 1);
+      }
       spread.dataset.page = String(at + 1);
     };
     const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

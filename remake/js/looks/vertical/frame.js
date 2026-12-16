@@ -9,6 +9,7 @@ import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
 export const ICONS = {
+  photo: '<path d="M3 4h18v17H3zM3 17l6-6 4 4 3-3 5 5"/><circle cx="15" cy="8.5" r="1.4"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" class="f"/>',
   chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -106,7 +107,7 @@ export function createFrame(handlers) {
   });
 
   let ambSrc = "", chipSigs = null, padSig = "", hudSig = "";
-  const affinityNotices = new WeakMap();
+  const receipts = new WeakMap();
   let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
@@ -212,23 +213,25 @@ export function createFrame(handlers) {
     const list = lines.filter(Boolean).slice(-3);
     const rows = list.map(item => {
       if (typeof item === "string") return item;
-      let row = affinityNotices.get(item);
-      if (!row) {
-        row = el("div.vt-notice.vt-affinity", [
-          item.querySelector(".gc-badge")?.cloneNode(true),
-          el("b", { text: item.querySelector(".gc-main")?.textContent }),
-          el("span", { text: item.querySelector(".gc-sub")?.textContent }),
-          item.querySelector(".gc-hearts")?.cloneNode(true),
-        ]);
-        affinityNotices.set(item, row);
-      }
-      const hearts = row.querySelectorAll(".ui-heart");
-      item.querySelectorAll(".ui-heart").forEach((heart, i) => hearts[i].style.setProperty("--fill", heart.style.getPropertyValue("--fill")));
+      let row = receipts.get(item);
+      if (row) return row;
+      const { art, icon: mark, name, stamp } = item.receipt;
+      row = el("div.vt-notice.vt-receipt", [
+        art || mark ? el("i.vt-receipt-art", [art ? art() : el("span", { html: icon(mark) })]) : null,
+        el("div", [name ? el("b", { text: name }) : null, el("span", { text: item.textContent })]),
+        stamp ? el("strong.vt-done", { text: "達成" }) : null,
+      ]);
+      receipts.set(item, row);
       return row;
     });
     if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;
     previousNotices = rows;
-    notices.replaceChildren(...rows.map(row => typeof row === "string" ? el("div.vt-notice", { text: row }) : row));
+    // 同時に届いた別の通知が消えても、残っている判子は押し直さない。
+    const nodes = rows.map(row => typeof row === "string" ? el("div.vt-notice", { text: row }) : row);
+    for (const child of [...notices.children]) if (!nodes.includes(child)) child.remove();
+    nodes.forEach((node, i) => {
+      if (notices.children[i] !== node) notices.insertBefore(node, notices.children[i] || null);
+    });
   }
 
   /** 場面の色（名前の線・押せる所の光）。 */
@@ -339,12 +342,12 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? Number(art?.dataset.focusX || 50);
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
-  const boxSig = art && focusX !== 50 ? `${host.clientWidth}x${host.clientHeight}` : "";
-  const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
   const holdingHose = dialogueId === "home_shisha_night";
+  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
+  const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
   const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit},${holdingHose}|${boxSig}|${screenSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
@@ -362,21 +365,19 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   }
   if (art) {
     const copy = art.cloneNode(true);
-    // はじめが吸い口を手にしている間は、卓の上にもう一本残さない。
-    if (holdingHose) {
-      const body = copy.querySelector("image[data-held]");
-      if (body) body.setAttribute("href", body.dataset.held);
-    }
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
-    // 床置きと卓上で台の位置も部屋の拡大率も異なる。台の軸を人物の右に置き、ホースまで画面に残す。
-    const rig = holdingHose && copy.querySelector("svg[data-home-rig]");
-    if (rig && host.clientHeight && host.clientWidth) {
-      const room = art.viewBox.baseVal;
-      // 床置きは選択時より少し引いて両端に余白を作る。底が床から浮かないよう下端は原画に揃える。
-      const height = Math.min(720, room.height * 1.12);
+    // 手に持った吸い口が卓上にも残らないよう、会話に写す台だけを手持ち版にする。
+    const body = holdingHose && copy.querySelector("image[data-held]");
+    if (body) body.setAttribute("href", body.dataset.held);
+    if (body && host.clientHeight && host.clientWidth) {
+      const rig = body.ownerSVGElement;
+      // 床置きは少し引き、窓辺の卓上は同じ倍率。人物の右に台を収める。
+      const height = Math.min(720, art.viewBox.baseVal.height * 1.12);
       const width = height * host.clientWidth / host.clientHeight;
       const half = rig.width.baseVal.value / 2;
-      const axis = Math.min(width * .75, width - half);
+      // 卓上のホースは床置きより高く、手首が細い位置へ出る。短い画面でも左端を袖の内側に隠す。
+      const hand = rig.dataset.homeRig === "home_rig_set" ? width * .25 + height * .17 : Infinity;
+      const axis = Math.min(width * .75, width - half, hand + half);
       const left = rig.x.baseVal.value + half - axis;
       copy.setAttribute("viewBox", `${left} ${720 - height} ${width} ${height}`);
     } else if (!wideStage && focusX !== 50) {

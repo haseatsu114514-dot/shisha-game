@@ -1,11 +1,11 @@
 // 炭焼きの判定・性能・タイミング表示。判定と誤差を同じ取り出し時刻から求める。
-// 炭は未着火から焼き始め、全面がオレンジに焼け上がった取り頃に合図を出す。
+// 炭は一部に火が入った状態から始め、全面がオレンジに焼け上がった取り頃に合図を出す。
 // 早取り＝黒い面が残る（焼けムラ・えぐみ）で重め、
 // 遅取り＝炭が小さく減り熱が落ちるだけなので軽め（現実でも焼きすぎで香りが飛ぶわけではない）。
 
 /** 炭焼きの調整値はここに集約（数値は仮。オーナーが実プレイで調整する前提）。 */
 export const HEAT_TUNING = {
-  startBurn: 0.55,          // 開始時に着火画像を重ねる割合（見た目）
+  startBurn: 0.82,          // 開始時に着火画像を重ねる割合（見た目）
   windowBase: 0.5,          // 取り出し窓（ジャスト帯）の基準の広さ（秒）。能力・体調・チュートリアルで変わる
   superiorTongBonus: 0.05,  // 上物トング（くじ景品）所持で窓へ加える秒。「取り頃が少し長くなる」効果
   earlyPenalty: { raw: 15, early: 45 }, // 早取りの得点（黒い面が残る＝重め）
@@ -79,9 +79,17 @@ export function evaluateCoalTiming(elapsedSeconds, justStartSeconds, justSeconds
   const grade = HEAT_GRADES[phase];
   return {
     phase, elapsedSeconds, idealSeconds, errorSeconds: elapsedSeconds - idealSeconds,
+    // 画面の反応時間はフラッシュ開始基準。会心・集計用の誤差は従来どおり判定帯の中央基準。
+    flashSeconds: automatic ? null : elapsedSeconds - justStartSeconds,
     rating: phase === "just" ? "PERFECT" : grade.kind === "good" ? "GOOD" : "MISS",
     label: grade.label, score: automatic ? HEAT_TUNING.autoDropScore : grade.score,
   };
+}
+
+export function formatFlashTime(flashSeconds) {
+  if (flashSeconds == null) return "自動";
+  const seconds = Math.abs(flashSeconds).toFixed(2);
+  return seconds === "0.00" ? "0.00秒" : `${seconds}秒${flashSeconds < 0 ? "前" : "後"}`;
 }
 
 export function formatTimingError(errorSeconds) {

@@ -65,8 +65,8 @@ const RIVAL_FACE_DELAY_MS = 1200;
  */
 
 
-export const MODE_LABEL = { tutorial: "LESSON", drill: "PRACTICE", rehearsal: "REHEARSAL", tournament: "SMOKE CROWN CUP" };
-const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsal: "リハーサル", tournament: "大会" };
+export const MODE_LABEL = { tutorial: "LESSON", drill: "PRACTICE", rehearsal: "REHEARSAL", tournament: "SMOKE CROWN CUP", home: "HOME SHISHA" };
+const MODE_NOTE = { tutorial: "レッスン", drill: "練習モード", rehearsal: "リハーサル", tournament: "大会", home: "寝る前の一台" };
 
 // 自主練のメニュー（本番のミニゲームを単体で回す）
 export const DRILLS = {
@@ -264,7 +264,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   const rankedLesson = steps.some(([id]) => ["setup", "water", "holes", "heat", "pull", "care1", "care2"].includes(id));
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
-    b.rankCue = createCraftRankCue();
+    const query = globalThis.location?.search;
+    b.rankCue = createCraftRankCue(query && new URLSearchParams(query).get("rankVoice"));
     updateBenchRank();
     // 一台の記録（CFX03）: ランクと同じ場面だけ、作業風景の隅に工程の灯を並べる
     if (!direct) {
@@ -629,6 +630,7 @@ function renderFatigue() {
  * 体力が体調の境界を割れば、その一台の残りは悪い方の体調で作る。
  */
 export function strainBench(cs, stamina = 4) {
+  if (cs.mode === "home") return true; // 家の消費は HOME_STAMINA 一回だけ。工程は続ける。
   if (cs.mode === "tutorial" || bench && (bench.cs!==cs || bench.owner!==state)) return false;
   const rate = growthSkill(state, "K08") ? SKILL_TUNING.strain : 1;
   const progress = (cs.strainRemainder || 0) + rate;
@@ -738,10 +740,10 @@ function burstRank(b, grade) {
 }
 
 /** 操作中の値は開いている作業台だけで保持する。 */
-export function setBenchRankProgress(cs, live, { pulse = false, miss = false } = {}) {
+export function setBenchRankProgress(cs, live, { pulse = false, miss = false, drawing = false } = {}) {
   if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
   bench.rankLive = live;
-  updateBenchRank({ live: true, pulse, miss });
+  updateBenchRank({ live: true, pulse, miss, drawing });
 }
 
 // 工程中のゲージ（#4567）。今の工程の帯を、進み具合と出来で満たす。採点しない工程（配合・詰め方など）の間は直前の工程の帯のまま。
@@ -769,7 +771,7 @@ function stepRankGauge(b, floors, grade) {
   // 帯の中の境目: 次のランクに上がる所（届いたらその場で上がる）と、今のランクから下がる所。
   // 工程の始めにミスが続いて帯の左端を割った分は、赤い「借り」として左から見せる（取り返すと縮む）。
   const position = at(band.value);
-  return { stepFill: Math.min(1, Math.max(0, position)), debt: position < -.005 ? Math.min(1, -position) : 0, reset,
+  return { step, stepFill: Math.min(1, Math.max(0, position)), debt: position < -.005 ? Math.min(1, -position) : 0, reset,
     marks: { next: inside(floors[index + 1]), floor: index > 0 ? inside(floors[index]) : null } };
 }
 
@@ -777,7 +779,7 @@ function stepRankGauge(b, floors, grade) {
  * ランクとゲージを今の採点から描き直す。ゲージが次のランクの境目に届いたら、工程の途中でもその場で上がる（#4567）。
  * settled は工程の点が確定した時（操作中の暫定ではない更新）。大きなランクの絵はそこでまとめて出す。
  */
-function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false, settled = !live } = {}) {
+function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false, drawing = false, settled = !live } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
@@ -801,14 +803,19 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   const gauge = progress && cumulative && !legacyFinal ? stepRankGauge(bench, thresholds, progress.grade) : null;
   // 札の上がり下がりの動きは、操作の途中で境目を越えた時も出す。
   bench.rankHud.update(progress && { ...progress, ...gauge, trackAcrossGrades: true,
-    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: true, pulse, miss });
+    artwork: { wide: rankArt(progress.grade), compact: rankArt(progress.grade) } }, { animate: true, pulse, miss, drawing });
   bench.rankGrade = progress?.grade ?? null;
   bench.rankHud.root.dataset.provisional = String(!final);
   if (!progress) return;
   // 声はこの一台で初めて届いたランクだけ。蒸らしの被弾で下がって戻った時に同じ声を繰り返さない。
   const top = bench.rankCueTop;
+  if (before && order(progress.grade) < order(before)) bench.rankCue.stop();
   if (before && order(progress.grade) > order(top ?? before)) void bench.rankCue.play(progress.grade);
-  if (!top || order(progress.grade) > order(top)) bench.rankCueTop = progress.grade;
+  if (!top || order(progress.grade) > order(top)) {
+    bench.rankCueTop = progress.grade;
+    // 表示と声の出だしを揃える。最高段を更新した時だけ、次の一声を用意する。
+    bench.rankCue.warm?.(CRAFT_GRADES[order(progress.grade) + 1]);
+  }
   // 大きなランクの絵は操作を隠さないよう、工程の点が確定した時に、その工程で上がった分をまとめて出す。
   // 起点は最初に付いたランク。
   bench.rankSettled ??= progress.grade;

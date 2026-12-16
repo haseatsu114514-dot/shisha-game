@@ -488,7 +488,7 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
     { transform: "translateY(-204%)", opacity: 0.6, offset: 0.5 },
     { transform: "translateY(-400%)", opacity: 0 },
   ], { duration: ms, easing: "cubic-bezier(.45,0,.55,1)" });
-  SE.sceneWipe();
+  SE.whoosh();
   try {
     // 1. 床から煙が昇って覆う（上下を返して、逆向きのにじみを下から上へ）
     veil.style.transform = "scaleY(-1)";
@@ -538,12 +538,14 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
+export function toast(text, { ms = 2600, kind = "", se = "", receipt = null } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
   const t = el(`div.toast${kind ? "." + kind : ""}`, effect
     ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
     : { text });
+  // 縦画面の入手札。絵は実際に表示する時にのみ作る。
+  if (receipt) t.receipt = receipt;
   layers.toasts.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
@@ -1090,7 +1092,7 @@ export async function dayCard(title, sub, { ms = 1900, weather = null, forecast 
   const mounted = mountMotion(card, { portrait: true, host: layers.fx });
   // 追加と show が同じ描画にまとまっても、細線と天気の入りを飛ばさない。
   void card.offsetWidth;
-  SE.dateCard();
+  SE.card();
   await nextFrame();
   card.classList.add("show");
   await sleep(ms);
@@ -1103,7 +1105,7 @@ export async function dayCard(title, sub, { ms = 1900, weather = null, forecast 
 export async function roundCut(text, sub = "") {
   const c = el("div.round-cut", [el("div.round-cut-band", [sub ? el("small", { text: sub }) : null, el("b", { text })])]);
   layers.fx.append(c);
-  SE.sceneWipe();
+  SE.whoosh();
   await nextFrame();
   c.classList.add("show");
   await sleep(1300);

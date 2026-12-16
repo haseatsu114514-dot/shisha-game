@@ -20,6 +20,6 @@ export function buyKeepsake(id) {
   if (state.money < item.cost) return false;
   addMoney(-item.cost);
   state.keepsakes.push(id);
-  toast(`${item.name}を手に入れた（ギャラリーで見られる）`, { kind: "good" });
+  toast(`${item.name}を手に入れた（ギャラリーで見られる）`, { kind: "good", receipt: { icon: "photo" } });
   return true;
 }
