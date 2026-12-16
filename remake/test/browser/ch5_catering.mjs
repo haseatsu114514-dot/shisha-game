@@ -185,6 +185,8 @@ await suite("ch5-catering", async check => {
     await selectTonari(page);
     await tap("vt-work");
     await page.locator(dt("vt-work-dispatch")).waitFor();
+    assert.equal(await page.locator(dt("vt-work-shift") + " b").innerText(), "店に立つ");
+    assert.equal(await page.locator(dt("vt-work-dispatch") + " b").innerText(), "出張シーシャ");
     await page.screenshot({ path: `${artifacts}/shop-tonari-work-menu.png` });
     await tap("vt-work-back");
     await selectTonari(page);

@@ -1839,7 +1839,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-input[data-layout="mirror"] .dodge-refresh::after { left: 0; right: auto; }
 
 /* 充填中は絵の場所に残り秒、外周に進み具合。名前と回数は動かさない。 */
-.vtc-dodge-input [data-cooling="true"] .vtc-dodge-icon svg { visibility: hidden; }
+.vtc-dodge-input [data-cooling="true"] .vtc-dodge-icon svg { display: none; }
 .vtc-dodge-icon .recharge-ring {
   inset: 3%;
   background: conic-gradient(var(--ink) calc(var(--recharge) * 1turn), #181426 0);

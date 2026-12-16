@@ -1152,9 +1152,15 @@ await suite(suiteName, async (runCheck) => {
     const pin = page.locator('.vt-pin[data-spot="naru"]');
     if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
     await badge.waitFor();
-    assert.match(await badge.getAttribute("aria-label"), /バトルを挑む/);
+    assert.match(await badge.getAttribute("aria-label"), /と勝負/);
     assert.equal(await page.locator(".vt-map-place .vt-dest-type").innerText(), "シーシャ屋");
-    await checkMapActionLayout(page, "kemuriya", "vt-battle");
+    const duelBadge = await checkMapActionLayout(page, "kemuriya", "vt-battle");
+    await page.locator('.vt-pin[data-spot="tonari"] .vt-pin-hit').evaluate(node => node.click());
+    await page.locator(t("vt-work")).waitFor();
+    const workBadge = await checkMapActionLayout(page, "tonari-at-battle-layout", "vt-work");
+    assert.deepEqual(workBadge, duelBadge, "仕事と勝負で札の寸法、文字サイズ、文字と矢印の位置が揃う");
+    await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+    await badge.waitFor();
     assert(await badge.locator(".vt-map-cta-tag").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
@@ -1846,19 +1852,25 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
     assert.match(await page.locator(".vt-loadout-spec").innerText(), /容量.*12g/s, "交換前は今の性能が見える");
     assert(await page.locator(".vt-loadout-current").isHidden(), "装備中と同じ品名は下段に重ねない");
-    await page.locator(t("vt-loadout-suiha")).tap();
-    assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
-    assert.equal(await page.locator(".vt-loadout-delta tbody").count(), 0, "仕上げ違いに性能差はない");
+    const noFinishSamples = async () => {
+      assert.equal(await page.getByRole("group", { name: "仕上げ見本" }).count(), 0);
+      for (const finish of ["seikan", "suiha"]) {
+        assert.equal(await page.locator(t(`vt-loadout-${finish}`)).count(), 0, "仕上げ見本のボタンは対応機材でも作らない");
+      }
+    };
+    await noFinishSamples();
+    assert.match(await page.locator(".vt-loadout-art img").getAttribute("src"), /silicone_bowl_seikan\.webp$/, "既定の機材絵は残す");
+    assert.equal(await page.locator(".vt-loadout-delta tbody").count(), 0, "装備中の機材は性能差を出さない");
     assert.equal(await page.locator(t("sheet-opt-silicone_bowl")).locator("b").textContent(), await model.textContent());
     await menu("gear-back").tap();
     await menu("slot-bowl").waitFor();
-    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.equip.bowl), "silicone_bowl", "仕上げ見本は装備を変えない");
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.equip.bowl), "silicone_bowl", "候補を見ただけでは装備を変えない");
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator(".vt-loadout-position").textContent(), "候補 4 / 4");
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).locator(".vt-loadout-tag").innerText(), "みんと");
-    assert(await page.locator(t("vt-loadout-suiha")).isHidden(), "仕上げを替えられない機材は見本を隠す");
+    await noFinishSamples();
     assert.match(await page.locator(".vt-loadout-current").innerText(), /シリコンボウル/);
     await page.locator(t("sheet-setup-compare")).tap();
     const resume = page.locator(t("sheet-setup-compare-close"));
@@ -1911,7 +1923,7 @@ await suite(suiteName, async (runCheck) => {
     assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
     await pressA(page);
     await page.locator(".dmenu").waitFor({ state: "detached" });
-  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("menu-rig-equipment", async page => {
     await page.evaluate(async () => {
@@ -5220,13 +5232,14 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
     const parts = await inspectHomeRig(page, "tabletop");
     await page.setViewportSize(TALL.viewport);
-    // HSN09: 下は夜の机の上の研究ノートの頁。近かった組み合わせの気づきと、見つけたレシピの数（レシピの名前は出さない）
+    // 紺の家UIでも研究ノートの気づき、見つけたレシピ数、未発見名の非表示を保つ。
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
-    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /home-lab\/desk\.webp/);
-    assert.match(await page.locator(t("vt-home-page")).evaluate((node) => getComputedStyle(node).borderImageSource), /home-lab\/notebook\.webp/);
+    assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
+    assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
+    assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
 
     // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
     await page.locator(t("vt-home-shisha-recipe")).tap();
@@ -5245,6 +5258,8 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(t("vt-home-shelf")).waitFor();
     const ok = page.locator(t("vt-home-mix-ok"));
+    assert.equal(await page.locator(".vth-ring .vth-tick").count(), 12, "the navy ring has a tick for each gram");
+    assert.equal(await page.locator(".vth-leaf .shop-product-art").count(), 4, "every card has its current leaf box art");
     assert.equal(await ok.isDisabled(), true, "cannot smoke an empty bowl");
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();

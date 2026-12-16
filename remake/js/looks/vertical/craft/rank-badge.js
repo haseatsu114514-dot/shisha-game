@@ -55,7 +55,10 @@ export function createRankBadge(wall) {
     const available = !!grade && loaded(base) && loaded(wet);
     const wasHidden = picture.hidden;
     picture.hidden = !available;
-    mark.hidden = fillMark.hidden = available;
+    // 読込中はまだ簡易表示を出さない。必須画像が壊れた場合だけ文字へ戻す。
+    const failed = img => img.hasAttribute("src") && img.complete && !img.naturalWidth;
+    const fallback = !!grade && !available && (failed(base) || failed(wet));
+    mark.hidden = fillMark.hidden = !fallback;
     const plumeGrade = grade === "B" || grade === "A";
     plumes.hidden = !available || !plumeGrade;
     if (!available) return;
