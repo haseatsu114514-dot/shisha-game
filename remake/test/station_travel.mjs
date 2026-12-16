@@ -58,7 +58,7 @@ const mocks = {
   "daily/spots.js": { allSpots: () => [], SPOT_PREVIEW: {}, isUnlocked: yes, hasNewEvent: noop, spotDetailLabel: s => s.label,
     hasChapterTwoVisitContinuation: () => false },
   "daily/hud.js": { updateHud: noop }, "daily/home-rig.js": { homeRig: noop }, "daily/reel.js": { mountReel: noop },
-  "daily/weather.js": { isRainy: noop, tomorrowForecast: () => null },
+  "daily/weather.js": { isRainy: noop, weatherOf: () => "sun", tomorrowForecast: () => null },
   "daily/spot-access.js": { spotVisible: yes, spotAvailability: () => ({ ok: true }), freeGuide: noop },
   "daily/spot-hours.js": { spotTimeNote: noop, rioUnavailable: noop },
   "daily/spot-people.js": { spotPeople: () => [] }, "core/store-logos.js": { hasStoreLogo: noop, storeLogo: noop },

@@ -3,6 +3,7 @@
 import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
 import { cueTransition } from "../core/transitions.js";
 import { trainRide } from "../core/scene-motions.js";
@@ -14,7 +15,7 @@ import { SE } from "../core/audio.js";
 import { allSpots, SPOT_PREVIEW, isUnlocked, hasNewEvent, spotDetailLabel, hasChapterTwoVisitContinuation } from "./spots.js";
 import { updateHud } from "./hud.js";
 import { mountReel } from "./reel.js";
-import { isRainy, tomorrowForecast } from "./weather.js";
+import { isRainy, tomorrowForecast, weatherOf } from "./weather.js";
 // 行き先の人物の立ち絵を、地図を見ている間に読んでおく（入店直後の「場面を準備しています…」を減らす・LD05）
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
@@ -23,7 +24,7 @@ import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
-import { tallMapUrl, otherTimeMapUrl } from "./map-art.js";
+import { tallMapUrl, otherTimeMapUrl, osuStationMapFile } from "./map-art.js";
 
 const DESTINATION_TYPES = {
   rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
@@ -154,7 +155,12 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
-  const url = backgroundOf(regionOf(opts)) || bgUrl(`bg_osu_map_${timeOfDay()}`);
+  const region = regionOf(opts);
+  const time = timeOfDay();
+  const originalUrl = backgroundOf(region) || bgUrl(`bg_osu_map_${time}`);
+  const stationMap = portraitOnly() && state.chapter === 1 && (!region || region.id === "home")
+    ? osuStationMapFile(originalUrl, time, weatherOf()) : "";
+  const url = stationMap ? imgFileUrl(stationMap) : originalUrl;
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);

@@ -10,13 +10,13 @@ import { FIT_DAYS } from "../../core/illness.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
-import { tallMapUrl } from "../../daily/map-art.js";
+import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
-import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.js";
+import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
@@ -108,10 +108,11 @@ function pinPosition(pin, region, id, category) {
 }
 
 /** ピンを置く位置（表示する絵の割合）。正方形の絵ならその座標、16:9 なら地域ごとの配置（map-places.js）か従来の位置。 */
-function spotPosition(pin, region, square) {
+function spotPosition(pin, region, square, stationLayout) {
   const id = pin.activate ? pin.id : pin.dataset.spot;
   const category = pin.activate ? pin.category : pin.dataset.destinationType;
-  const position = square ? squarePinPosition(region, id, category) : regionPinPosition(region, id);
+  const position = (stationLayout && osuStationPinPosition(id))
+    || (square ? squarePinPosition(region, id, category) : regionPinPosition(region, id));
   return position ? { x: position[0], y: position[1] } : pinPosition(pin, region, id, category);
 }
 
@@ -129,10 +130,10 @@ function readArt(pin) {
   };
 }
 
-function readPins(source, square, region) {
+function readPins(source, square, region, stationLayout) {
   return source.map((pin) => {
     if (pin.activate) return {
-      ...pin, art: readArt(pin), area: spotDef(pin.id)?.area || "", ...spotPosition(pin, region, square),
+      ...pin, art: readArt(pin), area: spotDef(pin.id)?.area || "", ...spotPosition(pin, region, square, stationLayout),
     };
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
@@ -171,7 +172,7 @@ function readPins(source, square, region) {
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
-      ...spotPosition(pin, region, square),
+      ...spotPosition(pin, region, square, stationLayout),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });
@@ -257,7 +258,7 @@ export function createMapScene(frame) {
   let freshSpotId = null, revealSeen = [], revealTouched = false;
   const cursorGauges = new WeakMap(); // 看板ごとの、矢印の上端の高さと上の表示の下端（markCursorRoom）
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
-  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
+  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null, stationLayout = false;
   let revealSpot = null, revealPosition = null, poppingPin = null;
   let actSel = 0; // 案内の箱のボタンのうち、十字キーの上下で選んでいるもの（決定で押す）
 
@@ -790,7 +791,9 @@ export function createMapScene(frame) {
     const allPins = destinations ? [...destinations.values()] : Array.from(map.querySelector(".map-pins")?.children || []);
     // 橙須はピンの準備中も正方形。未登録のピンだけ spotPosition の既定位置に任せる。
     const tall = region === "home" || squareCovers(allPins, region) ? tallMap(art) : "";
-    if ((tall ? TALL_BAND : null) !== band) {
+    const station = isOsuStationMapUrl(tall);
+    if ((tall ? TALL_BAND : null) !== band || station !== stationLayout) {
+      stationLayout = station;
       band = tall ? TALL_BAND : null;
       sourcePins = [];
     }
@@ -800,7 +803,7 @@ export function createMapScene(frame) {
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
     if (source.length !== sourcePins.length || source.some((pin, index) => pin !== sourcePins[index])) {
       sourcePins = source;
-      list = readPins(source, !!band, region);
+      list = readPins(source, !!band, region, stationLayout);
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
@@ -825,7 +828,7 @@ export function createMapScene(frame) {
       }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
-    revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band) : null;
+    revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band, stationLayout) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = textOf(map.querySelector(".map-unlock-notice"));

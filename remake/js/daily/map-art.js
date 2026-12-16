@@ -2,6 +2,17 @@
 // 絵はどれも同じフォルダに並ぶので、ファイル名だけを置き換える（?v= などの続きは残す）。
 
 // 縦画面の地図は、章ごとに 1:1 で描き直した正方形の絵（#4888）を使う。橙須は共通背景から正方形（core/data.js の BG_ALIASES）。
+// #5515: 縦マップにだけ使う高架駅案01。帰郷の背景や第2章以降の既存の地図は差し替えない。
+const OSU_MAP = /(?:^|\/)bg_osu_map_(?:tall_)?(?:day|night)\.(?:webp|png)(?=$|[?#])/;
+const STATION_MAP = /(bg_osu_map_tall_station_(?:(?:overcast|rain)_)?)(day|night)\.webp(?=$|[?#])/;
+export const isOsuStationMapUrl = (url) => STATION_MAP.test(url);
+
+export function osuStationMapFile(url, time, weather) {
+  if (!OSU_MAP.test(url) || (time !== "day" && time !== "night") || url.includes("/dot/")) return "";
+  const sky = weather === "rain" ? "rain_" : weather === "cloud" ? "overcast_" : "";
+  return `backgrounds/bg_osu_map_tall_station_${sky}${time}.webp`;
+}
+
 const TALL_MAPS = [
   [/bg_osu_map_(?:tall_)?(day|night)\.(webp|png)(?=$|[?#])/, "bg_osu_map_tall_$1.$2"],
   [/bg_widehanga_map_(day|night)\.(webp|png)(?=$|[?#])/, "bg_widehanga_map_tall_$1.$2"],
@@ -27,7 +38,9 @@ const swap = (table, url) => {
 };
 
 /** 縦画面で出す正方形の地図の絵。対応する絵が無い地図（大会の夜の街など）は ""。 */
-export const tallMapUrl = (url) => swap(TALL_MAPS, url);
+export const tallMapUrl = (url) => isOsuStationMapUrl(url) ? url : swap(TALL_MAPS, url);
 
 /** 同じ地域の、もう一方の時間帯の地図の絵。地図の絵でなければ ""。 */
-export const otherTimeMapUrl = (url) => swap(OTHER_TIME, url);
+export const otherTimeMapUrl = (url) => isOsuStationMapUrl(url)
+  ? url.replace(STATION_MAP, (_, prefix, time) => `${prefix}${time === "day" ? "night" : "day"}.webp`)
+  : swap(OTHER_TIME, url);
