@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createSmokeField, workerBreath, mouthBreath, ringBreath, hazeBreath, hazeLayer, parseColor, smokeTint, smokeAllowed, GRID_W, GRID_H, SMOKE_WHITE } from "../js/core/smoke.js";
+import { portraitBreath } from "../js/craft/portrait-breath.js";
 import { hazeLevel } from "../js/core/shop-haze.js";
 
 // 同じ乱数列なら同じ煙になる（撮り直しても結果が変わらないようにする）
@@ -97,6 +98,49 @@ assert.equal(smokeAllowed(), false);
   run(workerBreath("good", { x: .6, y: .3 }), .5, 3).field.paint(px);
   const xs = [...px].map((v, i) => (v ? (i % GRID_W) / GRID_W : -1)).filter((x) => x >= 0);
   assert.ok(xs.length > 0 && Math.min(...xs) > .56 && Math.max(...xs) < .8, "渡した口元から出る");
+}
+
+// ---- 縦の吸い出しだけ: 白い煙を広げる。ぬるい／熱い時・熱管理は同じ吐き方のまま。
+{
+  const bands = { zone: [.60, .80], best: [.666, .734] };
+  const opts = { x: .34, y: .62, color: "rgb(127, 224, 194)", danger: .90 };
+  for (const temp of [.49, .60, .80, .86]) {
+    const ordinary = portraitBreath(temp, bands, opts);
+    const enhanced = portraitBreath(temp, bands, { ...opts, fullPlume: true });
+    assert.deepEqual(enhanced, ordinary, "適温帯の端と範囲外では煙・色・強さを変更しない");
+  }
+  function inspect(specs, seed) {
+    const field = createSmokeField({ random: rng(seed) });
+    const w = 320, h = 180, image = new Uint32Array(w * h);
+    let peak = 0, count = 0;
+    specs.forEach((s) => field.breath(s));
+    for (let f = 1; f <= 480; f++) {
+      field.step(1 / 60);
+      count = Math.max(count, field.count);
+      if (f % 5 === 0) peak = Math.max(peak, field.paint(image, w, h));
+    }
+    assert.equal(field.busy, false, "最適温でも煙と輪が自然に消える");
+    return { peak, count };
+  }
+  const normal = portraitBreath(.70, bands, opts);
+  const full = portraitBreath(.70, bands, { ...opts, fullPlume: true });
+  const last = portraitBreath(.70, bands, { ...opts, fullPlume: true, last: true });
+  const oldLast = portraitBreath(.70, bands, { ...opts, last: true });
+  assert.equal(normal.strength, 0, "熱管理や元の絵は非強化が既定");
+  assert.equal(full.strength, 1, "最適温中央がもっとも濃い");
+  for (const [outerTemp, innerTemp] of [[.64, .68], [.76, .72]]) {
+    const nearEdge = portraitBreath(outerTemp, bands, { ...opts, fullPlume: true });
+    const nearCenter = portraitBreath(innerTemp, bands, { ...opts, fullPlume: true });
+    assert(nearEdge.strength > 0 && nearCenter.strength > nearEdge.strength && nearCenter.strength < full.strength,
+      "適温の内側では中央に近づくほど濃く、固定値へ飛ばない");
+  }
+  assert(full.breaths[0].lean && full.breaths[0].rate <= 32, "濃くしても房を少ない丸で描き、放出数を上限内に保つ");
+  assert.deepEqual(last.breaths.slice(1), oldLast.breaths.slice(1), "最後の輪は既存の形とタイミング");
+  for (const seed of [3, 7, 11]) {
+    const a = inspect(normal.breaths, seed), b = inspect(full.breaths, seed), ring = inspect(last.breaths, seed), oldRing = inspect(oldLast.breaths, seed);
+    assert(b.peak >= a.peak * 1.6, `白い煙がより広がる (${a.peak} → ${b.peak})`);
+    assert(b.count <= a.count + 5 && ring.count <= Math.min(128, oldRing.count + 3), `房上限を守る（通常 ${a.count}→${b.count}、輪あり ${oldRing.count}→${ring.count}）`);
+  }
 }
 
 // ---- 吐き方: 「小さく二度」は間が空く。「上へ」は上に溜まる。顔は覆わない

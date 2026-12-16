@@ -108,11 +108,11 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 /* 会話枠ではなく、その前の余白を立ち絵の舞台にする。小画面でも靴の位置を同じ地面に揃える。 */
 .faris-stage { position:relative; min-height:0; }
 .faris-stage::after {
-  content:""; position:absolute; left:73%; bottom:.65cqh; width:min(25cqw,12cqh); height:2cqh;
+  content:""; position:absolute; left:67%; bottom:.65cqh; width:min(25cqw,12cqh); height:2cqh;
   translate:-50% 0; border-radius:50%; background:#1b102286; filter:blur(.8cqw);
 }
 .faris-stage img {
-  position:absolute; left:70%; bottom:-.85cqh; height:min(100%,126cqw); width:auto;
+  position:absolute; left:64%; bottom:-.85cqh; height:min(100%,126cqw); width:auto;
   translate:-50% 0; z-index:1; transform-origin:52% 92%;
 }
 .talk {
