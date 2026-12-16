@@ -1,3 +1,6 @@
+import { houseMesh } from "./board.js";
+import { drawSwing } from "./arms.js";
+import { drawHatchet, inHand } from "./hatchet.js";
 import { COMPANIONS } from "../minigames/axe-companions.js";
 
 // Maki is a rival in AXE RUSH, never a spectator in solo practice.
@@ -33,10 +36,69 @@ export const portrait = (id, face) => {
   return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
 
-const art = new URL("../../axe-rush/", import.meta.url).href;
+// Crop a bust directly from the 896×1200 story portraits. Coordinates for
+// Maki are after mirroring, so that the two speakers look towards each other.
+const castArt = {
+  hajime: {
+    crop: [251, 53, 441], ready: "serious", watch: "normal", cheer: "excited", surprise: "surprise", sad: "sad",
+  },
+  maki: {
+    crop: [208, 42, 451], watch: "normal", cheer: "smile", surprise: "surprise",
+    windup: "excited", throw: "excited", windupCrop: [91, 16, 545], throwCrop: [0, 3, 630],
+  },
+  hiyori: {
+    crop: [266, 123, 444], watch: "axe_normal", cheer: "axe_laugh", surprise: "surprise",
+    windup: "axe_shout", throw: "axe_throw", windupCrop: [155, 80, 515], throwCrop: [143, 97, 624],
+  },
+  adam: {
+    crop: [207, 43, 450], watch: "intense", cheer: "smile", surprise: "surprise",
+    windup: "normal", throw: "normal", windupCrop: [55, 11, 545], throwCrop: [0, 10, 632],
+  },
+};
+
+export function drawCover(canvas) {
+  const c = canvas.getContext("2d");
+  c.scale(2, 2);
+  c.translate(78, 215);
+  c.rotate(.48);
+  c.scale(1.03, 1.03);
+  drawHatchet(c, houseMesh, inHand, 0);
+}
+
+export function setPose(frame, pose) {
+  const { id } = frame.dataset, art = castArt[id];
+  const crop = art[pose + "Crop"] || art.crop;
+  const [x, y, size] = crop;
+  const img = frame.querySelector("img");
+  const src = portrait(id, art[pose]);
+  if (img.src !== src) {
+    // Never show a prop or a detached arm while waiting for the portrait.
+    img.onload = () => frame.style.removeProperty("visibility");
+    img.src = src;
+    if (!img.complete) frame.style.visibility = "hidden";
+    if (pose === "watch" && art.windup && !frame.dataset.warmed) {
+      frame.dataset.warmed = "true";
+      for (const face of new Set([art.windup, art.throw])) {
+        const next = new Image();
+        next.src = portrait(id, face);
+      }
+    }
+  }
+  img.style.width = 100 * 896 / size + "%";
+  img.style.left = -100 * x / size + "%";
+  img.style.top = -100 * y / size + "%";
+  frame.dataset.pose = pose;
+  const canvas = frame.querySelector("canvas");
+  if (!canvas) return;
+  canvas.hidden = pose !== "windup" && (pose !== "throw" || id === "hiyori");
+  if (!canvas.hidden) drawSwing(canvas, id, pose, crop, houseMesh);
+}
 
 export const rivalPose = (id, pose, role) =>
-  `<span class="pose ${role}" data-pose="${pose}"><img alt="${role === "cut" ? CAST[id].name : ""}" src="${art}${id}.webp"></span>`;
+  `<span class="pose ${role}" data-id="${id}" data-pose="${pose}">
+    <img alt="${role === "cut" ? CAST[id].name : ""}">
+    ${role === "avatar" ? "" : '<canvas class="swing" width="720" height="720" aria-hidden="true" hidden></canvas>'}
+  </span>`;
 
 export function playScreen(match, opponent) {
   return `<section class="ar-screen play">
@@ -53,11 +115,11 @@ export function playScreen(match, opponent) {
       <div class="burst" hidden></div>
     </div>
     <div class="hand" aria-hidden="true">
-      <img class="grip" alt="" src="${art}grip.webp">
-      <img class="release" alt="" src="${art}release.webp">
+      <canvas class="grip" width="720" height="720"></canvas>
+      <canvas class="release" width="720" height="720"></canvas>
     </div>
     <div class="dialogue">
-      <span class="hajime pose"><img alt="はじめ" src="${art}player.webp"></span>
+      <span class="hajime pose" data-id="hajime"><img alt="はじめ"></span>
       ${match ? rivalPose(opponent, "watch", "cut") : '<div class="cut"><img alt=""></div>'}
       <div class="bubble"><b></b><p></p></div>
     </div>

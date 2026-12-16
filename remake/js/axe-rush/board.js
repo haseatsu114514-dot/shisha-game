@@ -1,4 +1,5 @@
-import { viewOf, hatchet, drawHatchet } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera } from "./hatchet.js";
+import { drawHands } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 
@@ -6,6 +7,7 @@ import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
+export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -249,7 +251,7 @@ function flare(c, x, y, t, score) {
 
 export class Board {
   constructor(root) {
-    const canvas = root.querySelector("canvas");
+    const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
     this.hand = root.querySelector(".hand");
     this.base = canvas.getContext("2d");
@@ -273,17 +275,15 @@ export class Board {
       this.lane = lane;
     }
     this.opponent = game.actor === "opponent";
+    this.camera = null;
     this.lift = 0;
     this.hand.style.removeProperty("--lift");
-    const gearId = this.opponent ? "house" : game.gearId;
-    if (this.gear !== gearId) {
-      this.gear = gearId;
-      const gear = AXE_EQUIPMENT[gearId];
-      this.mesh = hatchet(gear, R * BLADE.halfLength);
-      this.hand.style.setProperty("--steel", gear.head || "#453541");
-      this.hand.style.setProperty("--wood", gear.handle);
-      this.hand.style.setProperty("--wrap", gear.grip);
+    if (this.gear !== game.gearId) {
+      this.gear = game.gearId;
+      this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
+      drawHands(this.hand, this.equipped);
     }
+    this.mesh = this.opponent ? houseMesh : this.equipped;
     this.base.clearRect(-195, -195, 390, 390);
     this.base.drawImage(this.wood, -195, -195, 390, 390);
     paint(this.base, history, game, called, sudden);
@@ -351,7 +351,8 @@ export class Board {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent);
+    if (!this.opponent && !this.camera) this.camera = handCamera(this.hand, this.surface);
+    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
     if (progress < .9) {

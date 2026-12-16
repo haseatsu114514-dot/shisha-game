@@ -3,8 +3,32 @@
 const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
+const side = -1.09, zoom = 2.32;
+export const gripPose = { x: 149, y: 202, angle: -.24, size: 360 };
 
-export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false) {
+// Side view at the point where the fingers cross the handle. The same
+// vertex indices, colours and size ratios are used in all three views.
+export function inHand([x, y, z]) {
+  const cos = Math.cos(side), sin = Math.sin(side);
+  return { x: zoom * (x * cos + (z + 38) * sin), y: zoom * (y - 66), z: z * cos - x * sin };
+}
+
+// Map the hand's local origin and rotation onto the flight canvas just once
+// at release. This also covers the smaller lesson view and partial swipes.
+export function handCamera(hand, board) {
+  const box = hand.getBoundingClientRect(), target = board.getBoundingClientRect();
+  const units = 390 / target.width;
+  const { a, b } = new DOMMatrix(getComputedStyle(hand).transform);
+  const scale = box.width * units / (gripPose.size * (Math.abs(a) + Math.abs(b)));
+  const hub2d = inHand(hub);
+  return new DOMMatrix()
+    .translate((box.x + box.width / 2 - target.x) * units - 195, (box.y + box.height / 2 - target.y) * units - 195)
+    .scale(scale).rotate(Math.atan2(b, a) / rad)
+    .translate(gripPose.x - gripPose.size / 2, gripPose.y - gripPose.size / 2)
+    .rotate(gripPose.angle / rad).translate(hub2d.x, hub2d.y).scale(zoom);
+}
+
+export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false, camera) {
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;
@@ -13,7 +37,7 @@ export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false)
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
   const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
-  const yaw = -0.41 + Math.atan(x / lens) * travel - 0.68 * u + recoil * 0.055;
+  const yaw = side * u + (Math.atan(x / lens) - .41) * travel + recoil * .055;
   const cp = Math.cos(pitch),
     sp = Math.sin(pitch),
     cy = Math.cos(yaw),
@@ -32,11 +56,18 @@ export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false)
   const dx = x * travel + (opponent ? -79 : -25 + 23 * lift) * u - drift * travel * u + (10 - pivot[0]) * reach;
   const dy = y * travel + (opponent ? 129 : 145 - 33 * lift) * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
   const dz = -206 * u - 90 * fall - (pivot[2] + 30) * reach;
+  const near = camera ? Math.max(0, 1 - travel * 4) ** 2 : 0;
   return (vertex) => {
     const [a, b, c] = rotate(vertex);
     const z = dz + c;
     const scale = lens / (lens + z);
-    return { x: (dx + a) * scale, y: (dy + b) * scale, z };
+    const p = { x: (dx + a) * scale, y: (dy + b) * scale, z };
+    if (near) {
+      const vx = a - pivot[0], vy = b - pivot[1];
+      p.x += (camera.a * vx + camera.c * vy + camera.e - p.x) * near;
+      p.y += (camera.b * vx + camera.d * vy + camera.f - p.y) * near;
+    }
+    return p;
   };
 }
 

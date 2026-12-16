@@ -142,12 +142,32 @@
   .cover {
     position: absolute;
     inset: 0 0 38.2%;
+    overflow: hidden;
+    background:
+      linear-gradient(transparent 38%, #10071987 65%, #190a0e 100%),
+      radial-gradient(ellipse at 48% 35%, #ef831e99, #af171453 46%, #2a0a25af),
+      url(lane.webp) center 37% / 131% auto;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(117deg, transparent 0 10%, #ffdd918c 10.15%, transparent 10.6% 11%, #ff592864 11.36%, transparent 12% 21%);
+    mask-image: linear-gradient(transparent, black 40%, transparent);
   }
   .hero {
     position: absolute;
-    width: 100%;
+    width: min(242%, 110cqh);
+    left: 66%;
+    transform: translateX(-50%);
     top: 0;
-    mask-image: linear-gradient(black 66%, transparent 96%);
+    mask-image: linear-gradient(black 28%, transparent 43%);
+    filter: drop-shadow(0 0 var(--ax) #27101a);
+  }
+  .cover canvas.cover-axe {
+    top: 6%;
+    height: auto;
+    filter: drop-shadow(0 calc(.8 * var(--ax)) calc(.3 * var(--ax)) #1a0d1ddd);
   }
   .logo {
     width: min(87%, 40cqh);
@@ -593,7 +613,7 @@
     transform-origin: center 35%;
     filter: drop-shadow(0 0 calc(.5 * var(--ax)) #140420);
   }
-  /* Each 2×2 sheet is loaded once, including the split-second release. */
+  /* Stage the original faces at the same scale, regardless of sprite padding. */
   .pose {
     width: min(69%, 33cqh);
     aspect-ratio: 1;
@@ -601,17 +621,25 @@
     mask-image: linear-gradient(black 68%, transparent 99%);
     img {
       position: absolute;
-      inset: 0 auto auto 0;
       display: block;
-      width: 200%;
       max-width: none;
     }
-    &[data-pose="cheer"] img, &[data-pose="throw"] img { translate: -50% 0; }
-    &[data-pose="surprise"] img { translate: 0 -50%; }
-    &.hajime[data-pose="watch"] img, &[data-pose="windup"] img { translate: -50% -50%; }
+    &[data-id="maki"] img { transform: scaleX(-1); }
+    /* Only the moving arm is replaced. Hiyori's airborne prop is already
+       drawn on the playfield, so omit it from the original throw pose. */
+    &[data-id="maki"][data-pose="throw"] img {
+      clip-path: polygon(0 0, 64% 0, 63% 15%, 58% 23%, 57% 29%, 64% 39%, 100% 40%, 100% 100%, 0 100%);
+    }
+    &[data-id="adam"]:is([data-pose="throw"], [data-pose="windup"]) img {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 38% 36%, 37% 30%, 32% 25%, 0 21%);
+    }
+    &[data-id="hiyori"][data-pose="throw"] img {
+      clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%, 0 18%, 24% 17%);
+    }
   }
-  .hajime { left: 17%; top: 4%; }
-  .cut { left: 80%; top: 1%; }
+  .hajime { left: 22%; top: 4%; }
+  .hajime[data-pose="cheer"] { left: 17%; }
+  .cut { left: 78%; top: 1%; }
   .cut:not(.pose) {
     width: var(--cast);
     top: calc(-.15 * var(--cast));
@@ -631,18 +659,18 @@
   }
   .cut[data-pose="windup"] {
     width: min(86%, 38cqh);
-    left: 57%;
-    top: -3%;
+    left: 52%;
+    top: 0;
+  }
+  .cut[data-id="hiyori"][data-pose="windup"] {
+    top: -12%;
+    left: 56%;
   }
   .cut[data-pose="throw"] {
-    width: min(102%, 48cqh);
-    top: -33%;
-    left: 59%;
-    &[data-id="adam"] {
-      width: min(81%, 37cqh);
-      top: -7%;
-      left: 66%;
-    }
+    width: min(96%, 45cqh);
+    top: -4%;
+    left: 51%;
+    &[data-id="hiyori"] { top: -13%; }
   }
   [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) .hajime {
     left: -12%;
@@ -704,22 +732,11 @@
     right: -4%;
     transform-origin: 83% 95%;
     transform: translateY(calc(-14% * var(--lift, 0))) rotate(calc(7deg * var(--lift, 0)));
-    img { display: none; width: 100%; }
+    canvas { display: none; }
   }
   [data-actor="player"]:not([data-phase="summary"]) {
     .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .grip { display: block; }
     &[data-reduced-motion="false"] .play[data-phase="flight"] .release { display: block; }
-  }
-  /* Tint only the exposed parts of personal gear, preserving the skin and the sleeve. */
-  [data-actor="player"]:not([data-gear-id="house"]) .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .hand::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    mask: url(grip.webp) center / contain no-repeat;
-    clip-path: polygon(0 0, 46% 0, 46% 40%, 38% 40%, 32% 48%, 0 48%,
-                       0 72%, 48% 70%, 55% 90%, 0 90%);
-    background: linear-gradient(165deg, var(--steel) 27%, var(--wood) 29% 36%, var(--wrap) 37% 69%, var(--wood) 72%);
-    mix-blend-mode: color;
   }
   [data-tutorial="true"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
     .hajime { opacity: 0; }
@@ -1316,13 +1333,7 @@
   }
 
   @container game (min-aspect-ratio:39/76) {
-    .hero {
-      width: 92%;
-      left: 4%;
-      top: -2%;
-      mask-image: linear-gradient(black 64%, transparent 87%), linear-gradient(90deg, transparent, black 8% 92%, transparent);
-      mask-composite: intersect;
-    }
+    .cover canvas.cover-axe { top: 10%; }
     .logo {
       width: 67%;
       bottom: 0;

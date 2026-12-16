@@ -19,7 +19,7 @@ import { celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
-import { CAST, playScreen, icon, portrait } from "./ui.js";
+import { CAST, playScreen, icon, portrait, setPose } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
@@ -419,11 +419,11 @@ export class Play {
     const zero = result && !this.pending.score;
     let stance = cpu ? "watch" : "ready";
     if (phase === "summary") {
-      if (s.match) stance = victory === "opponent" ? "surprise" : "cheer";
+      if (s.match) stance = victory === "opponent" ? "sad" : "cheer";
       else stance = s.result().rank === "D" ? "watch" : "cheer";
     } else if (cpu ? high : zero) stance = "surprise";
     else if (!cpu && result) stance = high ? "cheer" : "watch";
-    player.dataset.pose = stance;
+    setPose(player, stance);
     if (!id) {
       const dialogue = this.$(".dialogue");
       if (!dialogue.classList.contains("solo")) {
@@ -481,8 +481,9 @@ export class Play {
       let pose = "watch";
       if (cpu && phase === "cpu") pose = "windup";
       else if (cpu && phase === "flight") pose = "throw";
+      else if (victory === "opponent") pose = "cheer";
       else if (victory === "player" || (cpu ? zero : high)) pose = "surprise";
-      rival.dataset.pose = pose;
+      setPose(rival, pose);
     } else {
       const img = rival.querySelector("img"), url = portrait(id, line.face);
       if (img.src !== url) img.src = url;

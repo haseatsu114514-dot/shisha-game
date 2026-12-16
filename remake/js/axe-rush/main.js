@@ -4,7 +4,7 @@ import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js"
 import { AXE_EQUIPMENT, axeEffect } from "../minigames/axe-equipment.js";
 import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js";
 import { killPlaces } from "../minigames/axe-presentation.js";
-import { CAST, icon, portrait, rivalPose, titles, help } from "./ui.js";
+import { CAST, icon, portrait, rivalPose, setPose, drawCover, titles, help } from "./ui.js";
 
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
@@ -99,7 +99,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="square" data-action="sound" aria-label="${soundName}" aria-pressed="${!muted}">${icon(muted ? "mute" : "sound")}</button>
     </div>
     <div class="cover">
-      <img class="hero" src="${art}hajime.webp" alt="斧投げに挑むはじめ">
+      <img class="hero" src="${portrait("hajime", "smug")}" alt="斧投げに挑むはじめ">
+      <canvas width="720" height="720" class="cover-axe" aria-hidden="true"></canvas>
       <h1 class="logo"><img src="${art}logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
     </div>
     <div class="menu">
@@ -109,6 +110,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
     </div>
   </section>`;
+    drawCover(game.querySelector(".cover-axe"));
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
       league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
@@ -203,6 +205,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="rules-link" data-action="tune">${summary}${icon("arrow")}</button>`}
       <button class="action" data-action="start">${icon("play")}${vs ? CAST[opponent].name + "と勝負" : "始める"}</button>
     </section>`;
+    for (const frame of game.querySelectorAll(".pose")) setPose(frame, frame.dataset.pose);
   }
   on(game, "change", (e) => {
     if (!e.target.matches(".lineup select")) return;

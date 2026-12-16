@@ -7,27 +7,48 @@ const root = page => page.locator('[data-test="axe-game"]');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value);
 const handle = page => page.locator('[data-test="axe-pull-handle"]');
 
-// 2×2 の絵が実際に一コマだけ見えるか、読込後の画像と切り抜き枠の位置で確認する。
+// 本編の立ち絵（896×1200）での顔の中心。ポーズによって頭の位置が違う。
+const faces = {
+  player: { ready: ['serious', 472, 196], cheer: ['excited', 488, 196], surprise: ['surprise', 472, 196], watch: ['normal', 472, 196] },
+  hiyori: { watch: ['axe_normal', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286], throw: ['axe_throw', 474, 282] },
+  maki: { watch: ['normal', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164], throw: ['excited', 468, 164] },
+};
+
+// Canvas の表示だけでなく、実際に手や道具の不透明な部分が描かれたことも確認する。
+async function assertDrawn(canvas) {
+  assert(await canvas.isVisible());
+  const pixels = await canvas.evaluate(source => {
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = 48;
+    const ctx = sample.getContext('2d');
+    ctx.drawImage(source, 0, 0, 48, 48);
+    return ctx.getImageData(0, 0, 48, 48).data.filter((v, i) => i % 4 === 3 && v > 128).length;
+  });
+  assert(pixels > 10, `${canvas} is empty`);
+}
+
 async function assertPose(field, character, pose, selector) {
   const player = character === 'player';
   const sprite = field.locator(selector || (player ? '.hajime.pose' : '.cut.pose'));
-  const index = (player ? ['ready', 'cheer', 'surprise', 'watch'] : ['watch', 'throw', 'surprise', 'windup']).indexOf(pose);
-  assert(index >= 0);
+  const [face, x, y] = faces[character][pose];
   assert.equal(await sprite.getAttribute('data-pose'), pose);
-  const info = await sprite.evaluate(async frame => {
+  const info = await sprite.evaluate(async (frame, [x, y]) => {
     const img = frame.querySelector('img');
     await img.decode();
-    const box = frame.getBoundingClientRect(), sheet = img.getBoundingClientRect();
+    // 手番の切替で横から戻ってくる位置まで待つ。
+    await Promise.allSettled(frame.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished));
+    const box = frame.getBoundingClientRect(), art = img.getBoundingClientRect();
+    const cx = art.x + art.width * x / img.naturalWidth, cy = art.y + art.height * y / img.naturalHeight;
     return { src: img.currentSrc, overflow: getComputedStyle(frame).overflow,
-      width: sheet.width / box.width, height: sheet.height / box.height,
-      x: (box.x - sheet.x) / box.width, y: (box.y - sheet.y) / box.height };
-  });
-  assert(new URL(info.src).pathname.endsWith('/axe-rush/' + character + '.webp'));
+      visible: cx > 0 && cx < innerWidth && cy > 0 && cy < innerHeight,
+      width: box.width, height: box.height, x: (cx - box.x) / box.width, y: (cy - box.y) / box.height };
+  }, [character === 'maki' ? 896 - x : x, y]);
+  assert(new URL(info.src).pathname.endsWith(`/chr_${player ? 'hajime' : character}_${face}.webp`), info.src);
   assert(['clip', 'hidden'].includes(info.overflow));
-  assert(Math.abs(info.width - 2) < .01 && Math.abs(info.height - 2) < .01, JSON.stringify(info));
-  // 構えと振り抜きで枠ごと少し傾く。
-  assert(Math.abs(info.x - index % 2) < .12 && Math.abs(info.y - Math.floor(index / 2)) < .12,
+  assert(info.visible && Math.abs(info.width - info.height) < 1, JSON.stringify(info));
+  assert(info.x > .1 && info.x < .9 && info.y > .08 && info.y < .55,
     `${character} ${pose}: ${JSON.stringify(info)}`);
+  if (pose === 'windup' || (character === 'maki' && pose === 'throw')) await assertDrawn(sprite.locator('canvas.swing'));
 }
 
 // 最初のブルの直後から、相手が投げ終えて次の投球に戻るまで。
@@ -82,9 +103,8 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
     await press();
     await press();
     await page.clock.runFor(90);
-    const release = root(page).locator('.hand .release');
-    await release.evaluate(img => img.decode());
-    assert(await release.isVisible());
+    const release = root(page).locator('.hand canvas.release');
+    await assertDrawn(release);
     assert(await root(page).locator('.hand .grip').isHidden());
     await page.clock.runFor(1560);
     assert.equal(await root(page).getAttribute('data-phase'), 'result');
@@ -122,8 +142,8 @@ await suite('axe-rush', async check => {
       await stanceAt(page, { touch: true });
       await phase(page, 'power');
       const cue = root(page).locator('.swipe-cue');
-      const grip = root(page).locator('.hand .grip');
-      await grip.evaluate(img => img.decode());
+      const grip = root(page).locator('.hand canvas.grip');
+      await assertDrawn(grip);
       const ready = await grip.boundingBox();
       assert(ready && ready.height > 0 && ready.y < viewport.height);
       const rest = await handle(page).boundingBox();
@@ -180,6 +200,10 @@ await suite('axe-rush', async check => {
           mode: 'practice', opponent: null, division: 'rec', divisions: ['rec'], axes: ['house'], reducedMotion: false });
       });
       const lane = page.locator('.axe-rush');
+      const title = lane.locator(".home .hero");
+      await title.evaluate(img => img.decode());
+      assert.match(await title.getAttribute("src"), /chr_hajime_smug\.webp$/);
+      await assertDrawn(lane.locator(".cover-axe"));
       await lane.locator('[data-mode="versus"]').tap();
       assert.equal(await lane.locator('dialog[open], .settings, [data-value="adam"]').count(), 0);
       await assertPose(lane, 'hiyori', 'windup', '.featured');
