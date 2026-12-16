@@ -62,9 +62,14 @@ export function photoZoom({ wrap, photo, enabled, endGesture, onZoom }) {
   wrap.addEventListener("pointercancel", release, true);
   wrap.addEventListener("lostpointercapture", release, true);
   return {
-    reset() { touches.clear(); moving = false; scale = 1; apply(); },
+    reset(next = 1) {
+      touches.clear();
+      moving = panning = false;
+      scale = next; x = y = 0;
+      apply();
+    },
     resumeTool() { if (panning) { panning = false; apply(); } },
-    step(delta) { zoom(Math.round((scale + delta) * 10) / 10); },
+    step(delta) { zoom(Math.round((scale + delta) * 100) / 100); },
     togglePan() { panning = !panning; apply(); },
     apply,
   };
