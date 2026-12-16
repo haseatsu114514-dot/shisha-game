@@ -203,9 +203,23 @@ await suite("ch1-presentation", async check => {
         const image = new Image(); image.src = new URL(source, document.baseURI).href;
         await image.decode();
         const r = art.getBoundingClientRect(), gear = V.data.DB.equipById[V.cs.equip.bowl];
+        const leaf = n.querySelector(":scope > .bowl-leaves");
+        let overlay = null;
+        if (leaf) {
+          const leafSource = leaf.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
+          if (!leafSource) throw new Error("Gift bowl leaves have no image");
+          const mask = new Image();
+          mask.src = new URL(leafSource, document.baseURI).href;
+          await mask.decode();
+          const rect = leaf.getBoundingClientRect();
+          overlay = { source: mask.src, filter: getComputedStyle(leaf).filter,
+            decoded: mask.naturalWidth > 0 && mask.naturalHeight > 0,
+            offset: [rect.left - r.left, rect.top - r.top],
+            geometry: { width: rect.width, height: rect.height, size: leaf.style.backgroundSize, position: leaf.style.backgroundPosition } };
+        }
         const expected = document.createElement("div");
         expected.style.filter = "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)";
-        return { layers: [...n.children].map(child => child.className), base: document.baseURI, source: image.src,
+        return { layers: [...n.children].map(child => child.className), overlay, base: document.baseURI, source: image.src,
           decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
           gear: { id: gear.id, family: gear.family, finish: gear.finish },
           filter: art.style.filter, expectedFilter: expected.style.filter,
@@ -214,9 +228,20 @@ await suite("ch1-presentation", async check => {
       const empty = await bowlImage();
       await select(page, '[data-test="mix-plus-double_apple"]', touch);
       const packed = await bowlImage();
-      // 葉は共通原型のpacked画像に組み込まれ、ボウルから浮く別レイヤーを持たない。
+      // 藍色の仕上げは器だけ。蜜の色を保つ葉の面は、詰めた器と切り抜き・位置が一致する。
+      assert.deepEqual(empty.layers, ["art"]);
+      assert.deepEqual(packed.layers, ["art", "bowl-leaves"]);
+      assert.equal(packed.overlay.source, new URL("img/ui/making/bowl_packed_clay_normal_leaves.webp", packed.base).href);
+      assert(packed.overlay.decoded);
+      assert.equal(packed.overlay.filter, "none");
+      const leaf = packed.overlay.geometry;
+      assert.equal(leaf.position, packed.geometry.position);
+      assert.equal(leaf.size, packed.geometry.size);
+      // 中央揃えの端数だけ許容し、器と葉の四辺のズレを画面上で検出する。
+      const [dx, dy] = packed.overlay.offset;
+      assert([dx, dy, dx + leaf.width - packed.geometry.width, dy + leaf.height - packed.geometry.height]
+        .every(delta => Math.abs(delta) < .5), "Gift bowl leaves must stay on the bowl");
       for (const [shown, file] of [[empty, "bowl_empty_clay.webp"], [packed, "bowl_packed_clay_normal.webp"]]) {
-        assert.deepEqual(shown.layers, ["art"]);
         assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
         assert(shown.decoded && shown.geometry.width > 0 && shown.geometry.height > 0);
         assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "indigo" });
