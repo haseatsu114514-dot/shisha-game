@@ -1923,7 +1923,7 @@ await suite(suiteName, async (runCheck) => {
     assert(await body.evaluate(el => el.scrollWidth <= el.clientWidth));
     await pressA(page);
     await page.locator(".dmenu").waitFor({ state: "detached" });
-  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("menu-rig-equipment", async page => {
     await page.evaluate(async () => {
