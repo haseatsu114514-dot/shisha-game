@@ -531,6 +531,18 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(result.album.map(photo => photo.moment), ["black_cat"]);
   }, { viewport: small, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 
+  await check("tetsuko-walks-to-ball-and-settles", async page => {
+    await open(page, { day: 33, record: { sessions: 3, peaks: 3, props: { floor: "ball" } } });
+    await page.locator(dt("tetsuko-slot-floor")).tap();
+    await page.waitForFunction(() => {
+      const walk = document.querySelector(".tt-cat[data-walk] .tt-walk:not([hidden])");
+      return walk && walk.getContext("2d").getImageData(240, 185, 1, 1).data[3] > 0;
+    }, null, { timeout: 3000 });
+    await page.locator(".tt-cat:not([data-walk])").waitFor({ timeout: 4000 });
+    assert(await page.locator(".tt-cat .tt-walk").isHidden(), "手まりに着いたら歩く姿は残らない");
+    await leaveAndSettle(page);
+  });
+
   await check("tetsuko-box-keeps-tail-behind-front", async page => {
     for (const slot of ["floor", "bed"]) {
       await open(page, { day: 33, record: { sessions: 3, props: { [slot]: "box", bench: "cushion" } } });

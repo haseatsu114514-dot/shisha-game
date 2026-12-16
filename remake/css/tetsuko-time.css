@@ -234,6 +234,10 @@
 .tt-cat[data-flip="true"] .tt-cat-frame { scale: -1 1; }
 .tt-cat[data-pose="low"] .tt-cat-frame { transform: scale(1.02, .97); }
 .tt-cat[data-pose="paw"] .tt-cat-frame { transform: rotate(-5deg) translateX(-6px); }
+/* 座り絵の切り出し幅358・高さ372に対して、歩行は480×368の下28pxを足元に揃える。 */
+.tt-walk { position: absolute; pointer-events: none; width: 134.08%; height: auto; left: -17.04%; bottom: -7.53%; }
+.tt-cat[data-walk="left"] .tt-walk { scale: -1 1; }
+.tt-walk:not([hidden]) + .tt-cat-body { visibility: hidden; }
 /* 前板の縁は箱の底から約78px。体の揺れとは別の枠で、縁に8px重なる所までを見せる。
    見える幅は (270 - 40×2) × .84。吹き出し・なでる範囲は元のまま。 */
 .tt-cat-window { position: absolute; inset: 0; pointer-events: none; }

@@ -43,7 +43,7 @@
 .tt-title-goal::before, .tt-title-goal::after { content: ""; display: inline-block; width: 1.7em; height: 1px;
   margin: 0 .65em; vertical-align: middle; background: linear-gradient(90deg, transparent, #ffdb98); }
 .tt-title-goal::after { scale: -1 1; }
-/* 庭と同じ 270×280 の枠。立ち絵は切り抜き、歩行中は 1024×768 の足の位置 y=736 で揃える。 */
+/* 庭と同じ 270×280 の枠。歩行中は庭と共通の .tt-walk で足裏を下端に揃える。 */
 .tt-title-cat { position: absolute; z-index: 2; left: 56%; bottom: 28%; translate: -50% 0;
   width: min(55%, 30cqh); aspect-ratio: 270 / 280; padding: 0; border: 0; background: none;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -54,16 +54,12 @@
 .tt-title-cat img { position: absolute; max-width: none; height: auto; pointer-events: none; }
 .tt-title-sit img { left: -77.65%; top: -209.25%; width: 250.28%; }
 .tt-title-cat > img { display: none; left: -92.96%; top: -98.21%; width: 285.93%; transform-origin: 50% 95.83%; transform: scale(.79); }
-.tt-title-cat[data-side="left"] > img { scale: -1 1; }
-.tetsuko-time[data-tod="night"] .tt-title-cat img { filter: brightness(.86) saturate(.92); }
-.tetsuko-time[data-reduced="false"] .tt-title-cat { transition: left var(--stride) ease-in-out, bottom var(--stride) ease-in-out; }
+.tt-title-cat[data-side="left"] > :is(img, .tt-walk) { scale: -1 1; }
+.tetsuko-time[data-tod="night"] .tt-title-cat :is(img, .tt-walk) { filter: brightness(.86) saturate(.92); }
 .tetsuko-time[data-reduced="false"] .tt-title-sit { animation: tt-breathe 4s ease-in-out infinite; scale: var(--tt-breath, 1 1); }
 .tt-title-cat:is([data-walking], [data-rest]) .tt-title-sit { visibility: hidden; }
-.tt-title-cat[data-walking] > img[data-part^="walk_"] { display: block; animation: tt-title-step .36s steps(1) infinite; }
-.tt-title-cat[data-walking] > img[data-part="walk_b"] { animation-delay: -.18s; }
 .tt-title-cat[data-rest="groom"] > img[data-part="groom"],
 .tt-title-cat[data-rest="yawn"] > img[data-part="yawn"] { display: block; transform: scale(.96); }
-@keyframes tt-title-step { 50% { visibility: hidden; } }
 .tt-title-menu { position: absolute; z-index: 3; bottom: 5%; left: 50%; translate: -50% 0; display: grid; width: min(85%, 390 * var(--u));
   grid-template-columns: 1.24fr 1fr; gap: min(2.1cqh, 15 * var(--u)) calc(10 * var(--u)); }
 .tt-title-btn { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); box-sizing: border-box;

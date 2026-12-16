@@ -444,7 +444,11 @@ await suite("tetsuko-theme", async check => {
     await mascot.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
     const origin = await mascot.boundingBox();
     await mascot.click();
-    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    await page.waitForFunction(() => {
+      const cat = document.querySelector(".tt-title-cat[data-walking]");
+      const canvas = cat?.querySelector("canvas.tt-walk:not([hidden])");
+      return canvas && canvas.getContext("2d").getImageData(240, 185, 1, 1).data[3] > 0;
+    });
     await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
     const moved = await mascot.boundingBox();
     assert(moved.x > origin.x && Math.abs(moved.y - origin.y) < 1, "歩いたあとも同じ石畳に座る");

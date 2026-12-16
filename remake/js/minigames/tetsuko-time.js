@@ -40,6 +40,7 @@ import { visitorById, isRareVisitor, rareGuest, visitorComment, visitorTrick, of
   openVisitorYard, visitorTick, takeGatheringPhoto } from "./tetsuko-visitors.js";
 import { CAT_DECOR, orderCatItem, settleCatOrder } from "./tetsuko-shop.js";
 import { openCatCamera } from "./tetsuko-camera.js";
+import { walkCanvas } from "./tetsuko-walk.js";
 import { catTravel } from "./tetsuko-motion.js";
 import { slotZoom, yardLayout, catPlacement, localPoint } from "./tetsuko-portrait.js";
 import { openPantry } from "./tetsuko-pantry.js";
@@ -299,7 +300,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const wish = el("span.tt-wish", { "aria-hidden": "true", hidden: true, dataset: { test: "tetsuko-wish" } });
     const ghost = el("span.tt-ghost", { "aria-hidden": "true", hidden: true, html: icon("hand") });
     const cat = el("button.tt-cat", { type: "button", "aria-label": "てつこ", dataset: { test: "tetsuko-cat" } }, [
-      el("span.tt-cat-shadow"), el("span.tt-cat-window", [body]), purr, el("span.tt-fx", { "aria-hidden": "true" }), wish, ghost,
+      el("span.tt-cat-shadow"), el("span.tt-cat-window", [walkCanvas(el), body]), purr, el("span.tt-fx", { "aria-hidden": "true" }), wish, ghost,
     ]);
     const blackCat = session.blackCat ? el("button.tt-guest-cat", {
       type: "button", "aria-label": "黒猫を撮る", title: "黒猫を撮る", dataset: { test: "tetsuko-photo-black-cat" },
@@ -728,7 +729,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         if (panel || !tutorial.open({ once: !guide })) { showRareArrival(); schedule(); }
       });
     }
-    // しぐさの絵（届いた物だけ）。歩いている間は歩きの絵、届いていなければ表情の絵と CSS の姿勢。
+    // しぐさの絵（届いた物だけ）。移動中はその手前の canvas に四足と顔を描く。
     // しぐさの絵は読み込みが確定してから差し替える（Issue #3643 の横展開。ラクダレース PR #3674 と同じ考え方）。
     // 先に data-art を立てると表情フレームが先に消え、絵が届くまで猫が消えたように見え、その後に絵がポップインする。
     // 読み込み中は今の見た目（表情／表示済みのしぐさ）を保ったまま先読みだけ進め、読めなかった絵は表情表示のままにする。
@@ -740,7 +741,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (pose.getAttribute("src") !== src) pose.src = src;
     }
     function renderPose() {
-      const art = travel.boxed ? null : travel.art || session.cat.art;
+      const art = travel.boxed ? null : session.cat.art;
       const src = hasPose(art) ? poseUrl(art) : null;
       poseWanted = src;
       if (!src) { cat.dataset.art = ""; pose.hidden = true; return; }
@@ -764,7 +765,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       image.src = src;
     }
     if (!reduced && typeof Image !== "undefined") {
-      for (const art of ["walk_a", "walk_b", "crouch", "leap"]) if (hasPose(art)) loadPose(poseUrl(art));
+      for (const art of ["crouch", "leap"]) if (hasPose(art)) loadPose(poseUrl(art));
     }
     const canShoot = () => !done && !panel && (!!session.moment || session.yard.gathering) && (!leaving || session.moment === "see_off");
     const canShootGuest = () => !done && !panel && !leaving && !wrapping && !session.ended && session.blackCat;

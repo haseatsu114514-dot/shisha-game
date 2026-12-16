@@ -7,6 +7,7 @@
 // 基本画面は必要なUIだけ（ミニゲーム共通の方針）: 今日の様子は文で出さず、気分の小さなしるしだけ（文は「？」で読める）。
 // DOM の部品は呼び出し側の el（core/util.js）で作る。top-level は DOM 非依存（Node のテストから import できる）。
 
+import { PORTRAIT_WIDTH, drawWalk, walkCanvas } from "./tetsuko-walk.js";
 import { hasUi, poseUrl } from "./tetsuko-art.js";
 
 const W = 640, H = 1136;
@@ -102,7 +103,8 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
 export function titleCat({ el, portrait, reduced, meow }) {
   const image = (src, part) => el("img", { src, alt: "", draggable: "false", dataset: { part } });
   const poses = new Map();
-  if (!reduced) for (const name of ["walk_a", "walk_b", "groom", "yawn"]) {
+  const face = image(portrait, "sit"), walk = walkCanvas(el);
+  if (!reduced) for (const name of ["groom", "yawn"]) {
     const src = poseUrl(name);
     if (src) poses.set(name, image(src, name));
   }
@@ -120,31 +122,48 @@ export function titleCat({ el, portrait, reduced, meow }) {
       event.preventDefault();
       if (!event.repeat) call(event.key === "ArrowLeft" ? .35 : .65);
     },
-  }, [el("span.tt-title-sit", [image(portrait, "sit")]), ...poses.values()]);
+  }, [el("span.tt-title-sit", [face]), walk, ...poses.values()]);
 
-  let timer, active = false, rest = "";
+  let timer, frame, active = false, rest = "", x = .56, depth = 28;
   function wait(ms) {
     clearTimeout(timer);
     if (active && !document.hidden) timer = setTimeout(stroll, ms);
   }
-  function position() {
-    const yard = cat.parentElement.getBoundingClientRect(), box = cat.getBoundingClientRect();
-    return (box.left + box.width / 2 - yard.left) / yard.width;
+  function halt() {
+    cancelAnimationFrame(frame);
+    delete cat.dataset.walking;
+    walk.hidden = true;
   }
-  function move(x, depth, pause) {
-    const dx = x - position();
-    const duration = 460 + Math.abs(dx) * 3100;
+  function move(target, bottom, pause) {
+    halt();
     delete cat.dataset.rest;
+    const start = performance.now(), from = x, base = depth, dx = target - x;
+    const duration = 460 + Math.abs(dx) * 3100;
+    const distance = Math.abs(dx) * cat.parentElement.clientWidth * PORTRAIT_WIDTH / cat.offsetWidth;
     cat.dataset.side = dx < 0 ? "left" : "right";
-    cat.style.setProperty("--stride", duration + "ms");
-    cat.style.left = x * 100 + "%";
-    cat.style.bottom = depth + "%";
-    wait(duration + pause);
+    function step(now) {
+      if (!cat.isConnected) { halt(); return; }
+      const t = reduced || distance < 2 ? 1 : Math.max(0, Math.min(1, (now - start) / duration));
+      const progress = t * .55 + t * t * (3 - 2 * t) * .45;
+      x = from + dx * progress;
+      depth = base + (bottom - base) * progress;
+      cat.style.left = x * 100 + "%";
+      cat.style.bottom = depth + "%";
+      if (t < 1) {
+        cat.toggleAttribute("data-walking", drawWalk(walk, face, distance, progress));
+        frame = requestAnimationFrame(step);
+      } else {
+        halt();
+        if (active && ready(rest)) cat.dataset.rest = rest;
+        wait(pause);
+      }
+    }
+    clearTimeout(timer);
+    step(start);
   }
   function stroll() {
     if (!cat.isConnected || document.hidden) return;
     // 足が石段やメニューに掛からず、歩くしっぽも切れない石畳の範囲。
-    const x = position();
     const span = .095 + Math.random() * .205;
     const target = x < .5 ? Math.min(.65, x + span) : Math.max(.35, x - span);
     // ひとしきり毛づくろいやあくびをした次は、おすわりして待つ。
@@ -156,13 +175,6 @@ export function titleCat({ el, portrait, reduced, meow }) {
     move(Math.max(.35, Math.min(.65, x)), 28, 3600);
     meow();
   }
-  // 絵の読み込みが間に合わない時は立ち絵のまま。呼び直しでも現在の足元から向きを変える。
-  function walking(event) {
-    if (event.target !== cat || event.propertyName !== "left") return;
-    cat.toggleAttribute("data-walking", event.type === "transitionstart" && ready("walk_a") && ready("walk_b"));
-    if (event.type === "transitionend" && active && ready(rest)) cat.dataset.rest = rest;
-  }
-  for (const type of ["transitionstart", "transitionend", "transitioncancel"]) cat.addEventListener(type, walking);
   const resume = () => wait(1850);
   return {
     node: cat, call,
@@ -176,7 +188,7 @@ export function titleCat({ el, portrait, reduced, meow }) {
       active = false;
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
-      delete cat.dataset.walking;
+      halt();
       delete cat.dataset.rest;
     },
   };

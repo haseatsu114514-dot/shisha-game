@@ -1,4 +1,5 @@
 // 庭の座標は肉球の接地点。移動中も猫のボタンごと動かし、見えている所でなでられるようにする。
+import { PORTRAIT_WIDTH, drawWalk } from "./tetsuko-walk.js";
 import { poseCenter } from "./tetsuko-portrait.js";
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -6,13 +7,14 @@ const ease = x => x * x * (3 - 2 * x);
 
 export function catTravel(cat, body, redraw) {
   const shadow = cat.querySelector(".tt-cat-shadow");
-  let frame = 0, art = null, boxed = false;
+  const walk = cat.querySelector(".tt-walk"), face = cat.querySelector('.tt-cat-img[data-face="normal"]');
+  let frame = 0, boxed = false;
 
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
-    art = null;
     boxed = false;
+    walk.hidden = true;
     delete cat.dataset.walk;
     cat.style.removeProperty("transform");
     body.style.removeProperty("transform");
@@ -35,8 +37,8 @@ export function catTravel(cat, body, redraw) {
     const width = cat.parentElement.clientWidth;
     const dir = (Math.abs(dx) < 2 ? cat.dataset.flip === "true" : dx < 0) ? -1 : 1;
     const short = distance < 38;
-    const steps = short ? 1 : Math.max(2, Math.round(distance / 54));
-    const duration = ms ?? (jump ? Math.min(780, 455 + distance * .65) : Math.min(1250, steps * 172));
+    const span = distance * PORTRAIT_WIDTH / (cat.offsetWidth * (from.s + to.s) / 2);
+    const duration = ms ?? (jump ? Math.min(780, 455 + distance * .65) : short ? 172 : Math.min(1350, 385 + span * 2.65));
     // 上りも下りも、高い方の面から rise だけ上がる放物線。短い踏み切りと着地の間を取る。
     // 箱ではふちを越えてから飛ぶ。出入りの間は箱を動かさず、体だけを上下させる。
     const out = from.box ? 78 : 0, into = to.box ? 78 : 0;
@@ -53,17 +55,16 @@ export function catTravel(cat, body, redraw) {
       const rim = out + (into - out) * flight;
       const lift = jump && !inBox ? arc * flight * (1 - flight) + rim : 0;
       const y = from.y + dy * progress - lift;
-      const stride = progress * steps;
-      const pose = inBox ? null : jump ? (flight > 0 && flight < 1 ? "leap" : "crouch")
-        : short ? null : Math.floor(stride) % 2 ? "walk_b" : "walk_a";
+      const dip = Math.sin(Math.PI * clamp(t / .17)) + Math.sin(Math.PI * clamp((t - .82) / .18));
+      const moving = !inBox && (jump || !short);
+      if (moving) drawWalk(walk, face, span, progress, jump ? { flight, dip } : null);
+      else walk.hidden = true;
       const scale = from.s + (to.s - from.s) * ease(progress);
-      const x = poseCenter(from.x + dx * progress, width, pose, scale);
+      const x = poseCenter(from.x + dx * progress, width, moving ? "walk" : null, scale);
       cat.style.transform = `translate(-50%, -100%) translate(${x - to.x}px, ${y - to.y}px) scale(${scale})`;
-      // 踏み切りと着地で首を沈める。歩行中は足を浮かせず、踏み替えに合わせて背中を上下。
-      const compression = jump ? .045 * (Math.sin(Math.PI * clamp(t / .17)) + Math.sin(Math.PI * clamp((t - .82) / .18)))
-        : (short ? .065 : .026) * Math.sin(Math.PI * stride) ** 2;
-      const tilt = jump ? -dir * 8 * Math.sin(Math.PI * flight * 2) : 0;
-      body.style.transform = `rotate(${tilt}deg) scale(${1 + compression * .45}, ${1 - compression})`;
+      // ごく近い時は体だけを傾ける。四足の動きは接地中の足も含めて描画側で扱う。
+      const compression = inBox ? .045 * dip : !jump && short ? .065 * Math.sin(Math.PI * progress) ** 2 : 0;
+      body.style.transform = `scale(${1 + compression * .45}, ${1 - compression})`;
       if (out || into) {
         const reach = inBox ? (t <= .17 ? ease(t / .17) : ease((1 - t) / .18)) : 0;
         body.style.translate = `0 ${-rim * reach / scale}px`;
@@ -74,10 +75,10 @@ export function catTravel(cat, body, redraw) {
         shadow.style.scale = String(1 - fade * .42);
         shadow.style.opacity = String(1 - fade * .95);
       }
-      if (art !== pose || boxed !== inBox) { art = pose; boxed = inBox; redraw(); }
+      if (boxed !== inBox) { boxed = inBox; redraw(); }
       frame = requestAnimationFrame(tick);
     }
     tick(start);
   }
-  return { foot, go, stop, get art() { return art; }, get boxed() { return boxed; } };
+  return { foot, go, stop, get boxed() { return boxed; } };
 }
