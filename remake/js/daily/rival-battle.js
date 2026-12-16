@@ -95,9 +95,18 @@ const GENERIC_LINES = {
   draw: [[null, "甲乙つけがたい一台勝負だった。"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
-export function rivalBattleResultLines(who, result) {
+export function rivalBattleResultLines(who, result, s = state) {
   const rows = RESULT_LINES[who]?.[result] || GENERIC_LINES[result] || [];
-  return rows.map(([speaker, text]) => (speaker ? { speaker, text } : { text }));
+  // あげはは初デート（lover_ageha_lv1）で「さん」を外す約束をしている（#5272）。
+  // 交際中でその約束済みのときだけ、勝利後の内心も呼び捨てに揃える（#5591）。それ以外は現行どおり。
+  const agehaCall = who === "ageha" && result === "win"
+    && (s?.lovers || []).includes("ageha")
+    && (s?.loverEventsSeen || []).includes("lover_ageha_lv1")
+    ? "あげは" : "あげはさん";
+  return rows.map(([speaker, text]) => {
+    const fixed = speaker === "hajime" ? text.replaceAll("あげはさん", agehaCall) : text;
+    return speaker ? { speaker, text: fixed } : { text: fixed };
+  });
 }
 
 /**
