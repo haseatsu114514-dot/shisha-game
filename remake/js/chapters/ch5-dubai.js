@@ -4,7 +4,7 @@
 // 交通（FIN14・オーナー「ドバイの交通費はシェイクの手紙で」）: シェイクの手紙に毎回、往復の切符が同封されている（運賃はかからない）。
 // 招待は手紙で届く（シェイクはLIMEの相手ではない）。最初の手紙は「ドバイへ」を選んだ時に読み、2通目からは
 // 帰ってから DUBAI_LETTER_DAYS 日後の朝に届く（届いた手紙も「ドバイへ」を選んだ時に読む）。決まりは chapters/ch5-travel.js。
-// 行き先: シェイクの屋敷（話す）・中庭の太陽・客間（休む）・スーク・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
+// 行き先: シェイクの屋敷（話す）・屋敷の中庭・客間（休む）・スーク・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
 // 地図と座標は第4章の日常ループ（ch4-dubai-daily.js）と同じ。FESTAは大会の出張ブースだったので出さず、太陽は休暇で
 // シェイクの屋敷に遊びに来ている（2026-11-02 オーナー「任せる」）。心得の盤の授業（シェイク・太陽）は、ここで会った時に相談する（SBD52）。
 // 台詞は data/dialogue/ch5_dubai.json（クリーク沿いは第4章の場面を使う）。現在地は flags._ch2_region = "dubai"。
@@ -54,7 +54,7 @@ export const DUBAI_SPOTS = Object.freeze([
   spot({ id: "ch5_dubai_sheikh", charId: "sheikh", label: "シェイクの屋敷", area: "中庭と低い卓の部屋", x: 19, y: 39, theme: "rival", glyph: "邸",
     face: "sheikh", preview: RESIDENCE_BG, stamina: -10, stat: "insight", talks: chapterFiveTalkIds("ch5_dubai_sheikh"),
     teacher: "sheikh", desc: "シェイクと話す。屋敷では、王族ではなく友人として。" }),
-  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "中庭の太陽", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "park", glyph: "陽",
+  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "屋敷の中庭", peopleLabel: "会える人", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "park", glyph: "陽",
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
     desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),

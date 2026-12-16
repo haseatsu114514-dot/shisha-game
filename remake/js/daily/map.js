@@ -53,9 +53,9 @@ function destinationType(spot, locked, known) {
 }
 
 /** 未面識の相手は共通の人影。画像URL・名前・DOM属性にも正体を出さない。 */
-function peopleRow(people) {
+function peopleRow(people, label) {
   if (!people.length) return null;
-  return el("span.pin-people", { "aria-label": `在店：${people.map(p => p.name).join("、")}` }, people.map(person => {
+  return el("span.pin-people", { "aria-label": label }, people.map(person => {
     const face = person.known && faceIconUrl(person.id);
     return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" } })
       : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" }, html:
@@ -657,7 +657,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const speech = `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
+      const peopleLabel = (list) => `${s.peopleLabel || "在店"}：${list.map(p => p.name).join("、")}`;
+      const pinLabel = (present) => `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${present.length ? `・${peopleLabel(present)}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
       const challenge = allowBattle && !guide && !locked ? charId => {
         if (moving || revealing || state !== owner || root.classList.contains("done")) return;
         interruptMap({ battle: charId, background: s.preview || s.bg });
@@ -675,7 +676,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
           badge: badge?.textContent || "", hidane: !!badge?.classList.contains("hidane-badge"),
           lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
-          speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
+          speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
           hidden: reveals.includes(s.id), challenge,
           activate: () => selected === s && av.ok ? go(s) : select(s),
@@ -714,7 +715,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
-        "aria-label": speech,
+        "aria-label": pinLabel(people),
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
         el("div.pin-visual", [
@@ -724,7 +725,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
             el("div.ico", [facility || logo || (locked || !known && s.unknownLabel
               ? el("span", { text: "？" }) : pinSymbol(s))]),
           ]),
-          peopleRow(people),
+          peopleRow(people, peopleLabel(people)),
         ]),
         el("div.sub-label", { text: caption }),
         // 料金はピンに出さない（右下のプレビューの「料金」で確かめる・MAP05。読み上げの aria-label には残す）。

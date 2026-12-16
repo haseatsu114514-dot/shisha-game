@@ -659,6 +659,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.deepEqual(gained.filter(([id]) => id !== "sheikh" && id !== "da_silva"), [], "店の続きでは好感度を動かさない");
   const { dubaiBondHasNew } = dubai.ns;
   const taiyo = DUBAI_SPOTS.find(entry => entry.id === "ch5_dubai_taiyo");
+  assert.deepEqual([taiyo.label, taiyo.peopleLabel, taiyo.charId], ["屋敷の中庭", "会える人", "da_silva"]);
   const meet = () => performDubaiSpot(taiyo, { staminaGuard: async () => true });
   for (const id of ["ch5_dubai_taiyo", "ch5_dubai_taiyo_b", "ch5_dubai_taiyo_c"]) {
     assert.equal(dubaiBondHasNew(taiyo), false);

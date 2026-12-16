@@ -176,7 +176,8 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   value.day += 1;
   assert.equal(spotOf().unavailable, "", "the race opens the next daytime");
   value.slot = 1;
-  assert.equal(spotOf().unavailableTag, "レースは昼だけ");
+  assert.equal(spotOf().unavailableTag, "昼の行動で参加");
+  assert.equal(spotOf().unavailable, "レースは朝。明日の「昼の行動」で参加しよう");
   value.slot = 0;
   recordCamelRaceResult(value, { total: 70, rank: 2, grade: "A", time: 52 });
   assert.equal(spotOf().unavailableTag, "今日はもう走った");
@@ -280,7 +281,8 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   value.day += 1;
   assert.equal(camelDailySpot(value, fields).unavailable, "");
   value.slot = 1;
-  assert.equal(camelDailySpot(value, fields).unavailableTag, "レースは昼だけ");
+  assert.equal(camelDailySpot(value, fields).unavailableTag, "昼の行動で参加");
+  assert.equal(camelDailySpot(value, fields).unavailable, "レースは朝。明日の「昼の行動」で参加しよう");
   assert.equal(chapterFiveCamelMeetDue(value), false, "a Chapter 4 racer needs no shop-front meeting");
   // 2026-11-07 オーナー決定「第4章のラクダレースを飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」:
   // 第4章で走っていない人（知らない・知り合っただけ・誘われただけ・本番を見ただけ）は、第5章では店先の場面（時間は使わない）から。
