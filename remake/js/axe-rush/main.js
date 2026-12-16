@@ -6,6 +6,7 @@ import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js"
 import { killPlaces } from "../minigames/axe-presentation.js";
 import { CAST, icon, portrait, rivalPose, titles, help } from "./ui.js";
 
+import { makiTitle } from "./title.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 
@@ -91,16 +92,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   }
   function home() {
     root.focus({ preventScroll: true });
-    const art = new URL("../../axe-rush/", import.meta.url).href;
     for (const key of Object.keys(game.dataset)) delete game.dataset[key];
+    if (reducedMotion) game.dataset.reducedMotion = "true";
     game.innerHTML = `<section class="ar-screen home">
     <div class="topbar">
-      <button class="square exit" data-test="axe-cancel" data-action="exit">${icon("arrow")}戻る</button>
       <button class="square" data-action="sound" aria-label="${soundName}" aria-pressed="${!muted}">${icon(muted ? "mute" : "sound")}</button>
-    </div>
-    <div class="cover">
-      <img class="hero" src="${art}hajime.webp" alt="斧投げに挑むはじめ">
-      <h1 class="logo"><img src="${art}logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
+      <button class="square" data-test="axe-cancel" data-action="exit" aria-label="戻る">${icon("close")}</button>
     </div>
     <div class="menu">
       <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
@@ -109,6 +106,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
     </div>
   </section>`;
+    game.querySelector(".menu").before(makiTitle());
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
       league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";

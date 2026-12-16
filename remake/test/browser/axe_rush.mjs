@@ -1,6 +1,6 @@
 // 本編に組み込んだ縦画面。旧単体ページの入力比較とは独立して実行する。
 import assert from 'node:assert/strict';
-import { suite, baseURL } from './support.mjs';
+import { suite, baseURL, assertFits } from './support.mjs';
 import { assertAxeStuck, flickFromHandle, stanceAt } from './axe_flick_input.mjs';
 
 const root = page => page.locator('[data-test="axe-game"]');
@@ -95,6 +95,30 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
 
 await suite('axe-rush', async check => {
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await check(`portrait-${viewport.width}-maki-guide`, async page => {
+      await page.evaluate(async () => {
+        const { runAxeThrow } = await import('./js/minigames/axe.js');
+        const { showScreen } = await import('./js/core/ui.js');
+        showScreen('none', null);
+        window.axeTest = runAxeThrow({ host: document.getElementById('stage'), extra: true,
+          mode: 'practice', division: 'rec', divisions: ['rec'], axes: ['house'] });
+      });
+      const home = page.locator('.axe-rush .home');
+      const guide = home.locator('[data-test="venue-host-maki"]');
+      const line = guide.locator('[data-test="venue-host-line"]');
+      const greeting = await line.innerText();
+      await home.locator('img').evaluateAll(nodes => Promise.all(nodes.map(img => img.decode())));
+      await assertFits(page, '.axe-rush .home button');
+      await guide.tap();
+      assert.notEqual(await line.innerText(), greeting);
+      await guide.locator('img').evaluate(img => img.decode());
+      await home.locator('[data-mode="versus"]').tap();
+      await page.locator('.axe-rush [data-action="menu"]').tap();
+      assert.equal(await line.innerText(), greeting);
+      await home.locator('[data-test="axe-cancel"]').tap();
+      await home.waitFor({ state: 'detached' });
+    }, { viewport, isMobile: true, hasTouch: true, pageReadySelector: '[data-test="vt-title-menu"]' });
+
     await check(`portrait-${viewport.width}-killshot-and-grip-recovery`, async page => {
       await enter(page);
       const picker = root(page).locator('[data-action="call"]');
