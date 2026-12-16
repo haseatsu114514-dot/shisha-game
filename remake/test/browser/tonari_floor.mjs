@@ -194,10 +194,10 @@ await suite("tonari-floor", async (check) => {
     assert(allowances >= 0, "2コマ分の基本給");
     assert(commission > 0);
     assert.equal(paid, plain.pay + commission, "基本給＋歩合＋手当");
-    assert.deepEqual(payLines, ["基本給 8,000円", `＋ 歩合（売上の10%）${yen(commission)}`,
-      ...(allowances ? [`＋ 手当 ${yen(allowances)}`] : []), `＝ 支給額 ${yen(paid)}`]);
+    assert.deepEqual(payLines, [`日当合計 ${yen(paid)}`, "基本給 8,000円", `歩合（売上の10%）${yen(commission)}`,
+      ...(allowances ? [`手当 ${yen(allowances)}`] : [])]);
     assert.equal(after.stamina, plain.stamina, "体力の消費は同じ");
-    assert(after.toasts.some((text) => text.includes(`シフトの日当 +${yen(paid)}（基本給8,000円＋歩合${yen(commission)}`)), after.toasts.join(" / "));
+    assert(after.toasts.some((text) => text.includes(`日当合計 +${yen(paid)}基本給 8,000円・歩合 ${yen(commission)}`)), after.toasts.join(" / "));
     const saved = await page.evaluate(() => { const raw = JSON.parse(localStorage.getItem(C.core.SAVE_KEY)); return { money: raw.money, floor: raw.flags._tonari_floor }; });
     assert.deepEqual(saved, { money: after.money, floor: after.floor });
   });
@@ -815,7 +815,7 @@ await suite("tonari-floor", async (check) => {
       const yen = (amount) => `${amount.toLocaleString("ja-JP")}円`;
       const commission = Math.floor(slip.total / 10);
       assert.deepEqual(await page.locator(`${t("pay")} > *`).allTextContents(),
-        ["基本給 8,000円", `＋ 歩合（売上の10%）${yen(commission)}`, `＝ 支給額 ${yen(8000 + commission)}`]);
+        [`日当合計 ${yen(8000 + commission)}`, "基本給 8,000円", `歩合（売上の10%）${yen(commission)}`]);
       assert.doesNotMatch(slip.text, /原価|利益|サービス費|延長|定番/);
       assert.match(slip.text, /いい調整 \d+回・いいケア \d+回・追加ドリンク \d+杯・おかわり \d+人・フィーバー 1回/);
       assert.match(slip.fans, /^店のファン [＋−]\d+人（合計 \d+人）$/);

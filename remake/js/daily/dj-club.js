@@ -12,6 +12,7 @@ import { tierLine, TIER_LABEL, TIER_RULE_LINE } from "../core/play-tiers.js";
 // 二度目からは、メニューの前にヨルとのやり取りを一本読む（VAR03。daily/venue-arrivals.js。同じ夜に入り直した時は読まない）。
 // 店内のひとこま ch3_club_floor_edge・ch3_club_low_corner もその束に入る。
 import { state, save, config } from "../core/state.js";
+import { participationTicket } from "../core/participation.js";
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
@@ -121,7 +122,8 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p", { text: "パーティごとに選曲できます。遊んでも時間は進みません。" }),
+          participationTicket("ch3_club", "DJプレイ"),
+          el("p.sub-lead", { text: "パーティごとに選曲できます。遊んでも時間は進みません。" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
