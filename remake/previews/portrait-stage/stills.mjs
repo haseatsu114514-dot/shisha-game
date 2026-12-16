@@ -11,7 +11,7 @@ const STILLS = [
   ["cg_ch1_sumi_training", "ch1", "閉店後の古い瓶", "ch1_main", "ch1_day5_sumi_story"],
   ["cg_tsumugi_smoke_color", "ch1", "煙の色", "ch1_tsumugi", "ch1_tsumugi_smoke_color"],
   ["cg_ch1_tsumugi_heart_art", "ch1", "応募する絵", "ch1_main", "ch1_tsumugi_sketch"],
-  ["cg_minto_cheki", "ch1", "みんととのツーショット", "ch1_events", "interaction_minto_noon_01"],
+  ["cg_minto_cheki", "ch1", "みんとのチェキ", "ch1_events", "interaction_minto_noon_01"],
   ["cg_minto_casual", "ch1", "私服のみんと", "ch1_events", "outing_minto_1"],
   ["cg_ch1_minto_casual_reveal", "ch1", "駅前の待ち合わせ", "ch1_minto", "ch1_minto_fifth"],
   ["cg_ch1_tournament_battle", "ch1", "地元大会の一台", "ch1_tournament", "ch1_tournament_match"],

@@ -234,7 +234,7 @@ for (const c of ALL_MINTO_CHEKIS) {
   assert(entry, c.cg);
   assert.deepEqual({ chapter: entry.chapter, char: entry.char, kind: entry.kind, unlocked: entry.unlocked },
     { chapter: 1, char: "minto", kind: "cheki", unlocked: false }, c.cg);
-  assert.equal(entry.title, (c.secret ? "ないしょのチェキ・" : c.twoShot ? "2ショットチェキ・" : "みんとのチェキ・") + c.label);
+  assert.equal(entry.title, (c.secret ? "ないしょのチェキ・" : c.twoShot && !c.picturedSolo ? "2ショットチェキ・" : "みんとのチェキ・") + c.label);
   const owned = galleryEntries(actualManifest, actualCatalog, g.normalizeGalleryProgress({ keepsakes: [c.id] }), new Set());
   assert.equal(owned.find(item => item.id === c.cg).unlocked, true, c.id);
 }

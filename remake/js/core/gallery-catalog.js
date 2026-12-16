@@ -106,10 +106,10 @@ const labels = {
   cg_naru_after_hours: "なる・旅先のやり直し",
   cg_naru_last_chance: "なる・勝って帰る日",
   cg_naru_next_entry: "なる・もう一つの予選",
-  cg_minto_first_cheki: "みんとの初来店チェキ", cg_minto_cheki: "みんととのツーショット",
+  cg_minto_first_cheki: "みんとの初来店チェキ", cg_minto_cheki: "みんとのチェキ",
   cg_ageha_first_purikura: "あげはとの初プリ", cg_ryuji_purikura: "神崎との職人プリ",
   cg_ch2_ageha_purikura_strip: "あげはと半分このプリクラ",
-  ...Object.fromEntries(ALL_MINTO_CHEKIS.map(c => [c.cg, c.secret ? `ないしょのチェキ・${c.label}` : c.twoShot ? `2ショットチェキ・${c.label}` : `みんとのチェキ・${c.label}`])),
+  ...Object.fromEntries(ALL_MINTO_CHEKIS.map(c => [c.cg, c.secret ? `ないしょのチェキ・${c.label}` : c.twoShot && !c.picturedSolo ? `2ショットチェキ・${c.label}` : `みんとのチェキ・${c.label}`])),
   ...Object.fromEntries(PURIKURA_PHOTOS.map(p => [p.cg, p.label])),
 };
 const localAsset = (path, extensions) => typeof path === "string"

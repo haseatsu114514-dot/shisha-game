@@ -11,9 +11,10 @@ const solo = (slug, label, words) => ({
   name: `みんとのチェキ（${label}）`, cost: MINTO_CHEKI_PRICE,
   description: `PEPPERMINTで頼んだチェキ。余白に『${words}』。`,
 });
-const twoShot = (slug, label, description) => ({
+const twoShot = (slug, label, description, picturedSolo = false) => ({
   ...cheki(slug, label), scene: `minto_twoshot_${slug}`, kind: "twoShot", twoShot: true,
-  name: `みんととの2ショットチェキ（${label}）`, cost: 0, description,
+  ...(picturedSolo ? { picturedSolo: true } : {}),
+  name: picturedSolo ? `みんとのチェキ（${label}）` : `みんととの2ショットチェキ（${label}）`, cost: 0, description,
 });
 const secret = (slug, label, words) => ({
   id: `minto_secret_cheki_${slug}`, cg: `cg_minto_secret_cheki_${slug}`, label,
@@ -38,9 +39,9 @@ export const MINTO_CHEKIS = Object.freeze([
 export const MINTO_TWOSHOT_CHEKIS = Object.freeze([
   twoShot("half_heart", "半分このハート", "初めての2ショット。みんとが「2ショット記念日」にしてくれた。余白に『2ショット 記念日♡』。"),
   twoShot("stiff_peace", "かたいピース", "常連さんのおごりで、みんなの前で撮った2ショット。余白に『かたいよ〜？ 次は笑ってね』。"),
-  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠に撮った2ショット。余白に『ちゃんと 飲んでね♡』。"),
-  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、頭の上へ指のツノを立てられた2ショット。余白に『はじめくんも 悪魔の仲間♡』。"),
-  twoShot("side_by_side", "肩を並べて", "「シーシャ相性チェック」のプレゼントの2ショット。余白に『相性 ばっちり♡』。"),
+  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠にと、みんとが撮ってくれた一枚。余白に『ちゃんと 飲んでね♡』。", true),
+  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、みんとが両手で指のツノを立てた一枚。余白に『小悪魔の いたずら♡』。", true),
+  twoShot("side_by_side", "相性チェック", "「シーシャ相性チェック」のプレゼントに、みんとが撮ってくれた一枚。余白に『相性 ばっちり♡』。", true),
 ].map(Object.freeze));
 
 /** こっそりくれる私服の一枚 */
