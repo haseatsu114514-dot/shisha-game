@@ -79,9 +79,22 @@ async function checkInstallation(label, run, touch = false, preview = false) {
   };
   const readIntro = async () => {
     const text = page.locator('[data-test="reel-intro"] .ri-text');
+    const fits = async () => {
+      const panel = page.locator(".ri-panel");
+      await page.waitForSelector('#stage[data-portrait-scene="reel"] .ri-panel');
+      assert(await panel.evaluate(n => {
+        const next = n.querySelector(".ri-next").getBoundingClientRect();
+        return n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1
+          && next.height >= 44 && next.bottom <= innerHeight;
+      }), "初回説明と操作ボタンはスクロールなしで読める");
+    };
     assert.match(await text.innerText(), /インストール完了/);
+    await fits();
     await tap();
     assert.match(await text.innerText(), /体力を使う自由行動で、スロットが勝手に1回転/);
+    await fits();
+    assert.equal(await page.locator(".ri-example .sym-seven").count(), 5);
+    assert.equal(await page.locator(".ri-example .sym-bar").count(), 1);
     assert.equal(await page.locator('[data-test="reel-guide-card"]').count(), 0, "詳しい遊び方はノートで確認する");
     assert.equal(await page.evaluate(() => installProbe.core.state.reel.count), 0, "説明中に先に抽選した");
     await tap();
@@ -314,6 +327,15 @@ try {
       const note = page.locator('[data-test="reel-note"]');
       await (touch ? note.tap() : note.click());
       await assertGuide(mode);
+      const review = page.locator('[data-test="reel-note-review"]');
+      await (touch ? review.tap() : review.click());
+      const next = page.locator('[data-test="reel-intro-next"]');
+      await (touch ? next.tap() : next.press("Enter"));
+      assert.equal(await next.innerText(), "ノートへ戻る");
+      await (touch ? next.tap() : next.press("Space"));
+      await review.waitFor();
+      await assertGuide(mode);
+      assert.deepEqual(await page.evaluate(() => installSnapshot()), after, "説明の再生では抽選しない");
       await (touch ? note.tap() : note.click());
       await (touch ? note.tap() : note.click());
     }

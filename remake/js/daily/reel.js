@@ -702,13 +702,13 @@ function recordNote(reel, r) {
 }
 
 // 設定示唆（パッキーの一言）。実機のように「示唆の種類」ごとに台詞を分ける。
-// 偶奇・高低は出やすさが違うだけ（ガセあり）。確定系は条件を満たす設定でしか出ない（嘘をつかない）。
+// 偶奇は数字を口ずさんだ時も確定。高低の気分だけは出やすさの違い。
 // 出るのは設定変更のときと、ボーナスのあとにときどき。ノートには設定ごと（period）に分けて残す。
-// 偶奇の台詞は 2026-10-17 オーナー承認の文言（分類ごとの出やすさは変えない・#634）。
+// 偶奇の台詞（#634）をまとめた重み22はそのまま、実際の設定に合う側だけに振る（#5379）。
 export const SETTING_HINTS = [
   { id: "neutral", w: () => 40, lines: ["今日もぷかぷかいこう♪", "ほどほどにがんばる〜", "ふつうがいちばん！", "いい煙の予感……？"] },
-  { id: "odd", w: (s) => (s % 2 ? 16 : 6), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
-  { id: "even", w: (s) => (s % 2 ? 6 : 16), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
+  { id: "odd", w: (s) => (s % 2 ? 22 : 0), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
+  { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
   { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜、ねむねむ……", "ゆっくりでいいよね〜"] },
   { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ、なんだか調子いい！", "体が軽いぞっ", "キミ、ツイてるかもね♪"] },
   { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク、今日はねぼすけじゃないよ！"] },        // 設定2以上確定
@@ -716,7 +716,8 @@ export const SETTING_HINTS = [
   { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、ボクにまかせて。"] },               // 設定6確定
 ];
 export function settingHint(setting) {
-  const kinds = SETTING_HINTS.map((h) => ({ id: h.id, weight: h.w(setting) }));
+  if (!Number.isInteger(setting) || !SETTINGS[setting]) return SETTING_HINTS[0].lines[0];
+  const kinds = SETTING_HINTS.map((h) => ({ id: h.id, weight: h.w(setting) })).filter((h) => h.weight > 0);
   const picked = pickWeighted(Math.random, kinds);
   const kind = SETTING_HINTS.find((h) => h.id === picked) || SETTING_HINTS[0];
   const pool = kind?.lines?.length ? kind.lines : SETTING_HINTS[0].lines;
@@ -743,7 +744,10 @@ export function splitHints(reel) {
   const all = (n.hints || []).slice();
   if (!all.length && n.lastHint) all.push({ text: n.lastHint, chapter: "?", day: "?" });
   const isCurrent = (h) => Number.isInteger(h.period) && h.period === period;
-  return { current: all.filter(isCurrent), past: all.filter((h) => !isCurrent(h)).slice(0, 3) };
+  // 旧版は偶奇が逆のヒントも出た。今の設定と矛盾する分だけ表示から除き、保存・アワードの記録は残す。
+  const current = all.filter(isCurrent).filter(h => !SETTING_HINTS.some(kind =>
+    kind.lines.includes(h.text) && kind.w(reel.setting) === 0));
+  return { current, past: all.filter((h) => !isCurrent(h)).slice(0, 3) };
 }
 
 // ================================================================ ミニ筐体（マップ左下）
@@ -805,7 +809,7 @@ function flashStoppedSymbols({ role, stops }, pakki = false) {
   if (!alive()) return;
   const reels = strips();
   const cherry = role === "cherry";
-  const columns = cherry || role === "bell" || pakki ? reels : reels.slice(0, 1);
+  const columns = cherry || role === "bell" || role === "replay" || pakki ? reels : reels.slice(0, 1);
   const rowOffset = cherry ? 1 : 0;
   const cells = columns.map((strip, i) => strip.children[LEN + stops[i] + rowOffset])
     .filter((cell) => cell && (!cherry || cell.firstElementChild.classList.contains("sym-cherry")));
@@ -823,7 +827,6 @@ function bubble(text, ms = 1800, cls = null) {
   if (cls) b.classList.add(...String(cls).split(" "));
   b.classList.toggle("show", !!text);
   b.style.fontSize = "";
-  // 縦の拡大筐体でも、長い設定示唆を折り返さず枠内へ収める。
   requestAnimationFrame(() => {
     if (!b.isConnected || b.textContent !== text || b.scrollWidth <= b.clientWidth) return;
     const css = getComputedStyle(b), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
@@ -967,7 +970,7 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
   if (!state?.reel?.installed || !state.reel.pending?.length) return;
   const caption = el("div.rn-label", { text: label });
   caption.toggleAttribute("data-hide-in-portrait", hideLabelInPortrait);
-  const host = el("div.reel-night", [caption]);
+  const host = el("div.reel-night", [caption, el("div.rw-result", { role: "status" })]);
   layers.fx.append(host);
   requestAnimationFrame(() => host.classList.add("show"));
   // フェードインした時点で今夜の回転を始めておく。前回の停止出目を見せて待たない。
@@ -983,8 +986,7 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
 
 /** 自動変更の通知。旧セーブの観音堂由来の未表示通知も、確定済みの結果として一度だけ表示する */
 async function presentSettingChange({ skipAnimation = false } = {}) {
-  const reel = state.reel;
-  const weekly = reel.settingNotice === "weekly";
+  const owner = state, reel = owner.reel;
   reel.settingNotice = false;
   const hint = settingHint(ensureSetting(reel));
   rememberHint(hint);
@@ -993,12 +995,11 @@ async function presentSettingChange({ skipAnimation = false } = {}) {
   if (!alive()) return;
   widget.classList.add("setting-change");
   SE.reelWin();
-  bubble(weekly ? "週替わり！ 設定変更完了〜♪" : "ぷぷっ、設定変更完了〜♪", 0, "setting");
-  await sleep(1500);
-  if (!alive()) return;
+  bubble("ぷぷっ！ 設定を引き直したよ♪", 0, "setting");
+  if (!await waitForReel(owner, 1500) || !alive()) return;
   SE.puka();
   bubble(hint, 2400, "setting");
-  await sleep(1600);
+  if (!await waitForReel(owner, 1600)) return;
   widget?.classList.remove("setting-change");
   await sleep(500);
 }
@@ -1007,10 +1008,22 @@ async function presentSpin(r, fast) {
   const owner = state;
   if (!alive()) { announce(r); return; }
   if (bonusWait) settleBonus(bonusWait, true);
+  const result = widget.closest(".reel-night")?.querySelector(".rw-result");
+  if (result) result.textContent = "";
   lampOff();
   if (!fast) { widget.classList.add("lever-pull"); setTimeout(() => widget?.classList.remove("lever-pull"), 380); }
-  if (r.gakkun) { widget.classList.add("gakkun"); setTimeout(() => widget?.classList.remove("gakkun"), 500); }
   SE.slotLever();
+  // 通常回転のブレがかかる前に、前回の図柄がガクッと跳ねるところを見せる。
+  if (r.gakkun && !fast) {
+    const host = widget;
+    const sign = el("span.rw-gakkun-sign", { text: "ガクッ！" });
+    host.append(sign);
+    host.classList.add("gakkun");
+    const ready = await waitForReel(owner, 360);
+    host.classList.remove("gakkun");
+    if (!ready) { sign.remove(); return; }
+    setTimeout(() => sign.remove(), 460);
+  }
   const ss = strips();
   ss.forEach((s) => { s.style.transform = ""; s.classList.add("spinning"); });
   const premium = bigPremiumFor(r, owner.reel.seed);
@@ -1059,6 +1072,11 @@ async function presentSpin(r, fast) {
   if (alive()) widget.classList.remove("tension", "cued", ...CUE_ORDER.map((c) => `cued-${c}`));
   state.reel.shown = shownStops;
   if (!willPeka || (fast && r.role === "freeze")) applyReward(r);
+  if (result && !fast && !willPeka) {
+    // パッキーの冗談だけでは分かりにくい、止まった役とリプレイを短く明示。
+    result.dataset.role = r.role;
+    result.textContent = { miss: "ハズレ", replay: "リプレイ", cherry: "チェリー", bell: "ベル" }[r.role] || "";
+  }
   await afterStop(r, fast, pres, owner);
   // 文字色予告（次ゲーム）: 止まったあとにパッキーが色付きの文字でつぶやく
   if (state === owner && r.nextCue && !fast && alive()) {
@@ -1093,8 +1111,8 @@ function benefitLine(r) {
 }
 const CEILING_HINTS = {
   far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "ボクの勘が……"],
-  near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろだよっ"],
-  soon: ["次っ……！？", "来るッ……！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
+  near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
+  soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
 };
 // パッキーの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
@@ -1129,7 +1147,7 @@ async function afterStop(r, fast, pres, owner) {
           const reel = state.reel, host = widget;
           if (alive() && !reel.learned?.ceiling) {
             await sleep(1500);
-            await learnOnce("ceiling", "この気配のあとは必ず光るよ！", reel, host);
+            await learnOnce("ceiling", "天井まで行けば必ず光るよ！", reel, host);
           }
         } else if (Math.random() < 0.04) bubble(pick(RARE_MISS), 2200);
         else bubble(pick(FUN_MISS), 1400);
@@ -1137,6 +1155,7 @@ async function afterStop(r, fast, pres, owner) {
       return;
     case "replay":
       if (fast) { await sleep(60); return; }
+      flashStoppedSymbols(r);
       widget?.classList.add("flash-blue"); SE.slotPrize(r.role);
       bubble("リプレイ成立！", 0);
       setTimeout(() => widget?.classList.remove("flash-blue"), 520);
@@ -1266,21 +1285,20 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
       announce(b);
       if (!fast) {
         const cls = isBig ? "hot" : null;
-        bubble(`${bonusName(b)}ッ！`, 950, cls);
-        setTimeout(() => bubble(benefitLine(b), 1900, cls), 1000);
-        // ボーナスのあと、ときどき設定示唆（水色の吹き出し）
-        let learningDelay = 3000;
+        // 設定の一言は結果看板の直後に出し、読み終える前に台を閉じたり次の回転へ持ち越したりしない。
         if (b.n >= 0 && Math.random() < 0.3) {
-          const hint = settingHint(ensureSetting(state.reel));
+          const hint = settingHint(ensureSetting(reel));
           rememberHint(hint);
-          setTimeout(() => bubble(hint, 2600, "setting"), 3000);
-          learningDelay = 5700;
+          bubble(hint, 2300, "setting");
+          if (!await waitForReel(owner, 2300)) return;
+        } else {
+          bubble(`${bonusName(b)}ッ！`, 950, cls);
+          setTimeout(() => {
+            if (state === owner && widget === host && alive()) bubble(benefitLine(b), 1900, cls);
+          }, 1000);
+          if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        // 揃え・報酬表示と設定示唆が終わってから。次の演出も補足の終了を待つ。
-        if (b.zone && state.reel === reel && widget === host && alive() && !reel.learned?.zone) {
-          await sleep(learningDelay);
-          await learnOnce("zone", "パッキータイムは当たりが近いよ！", reel, host);
-        }
+        if (b.zone) await learnOnce("zone", "パッキータイムは当たりやすいよ！", reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1404,7 +1422,8 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     cabinetParts(lamp, el("div.rw-machine.rc-reels", reels)));
   const board = el(`div.rc-board.${mode}${diagonal ? ".diagonal" : ""}`, [aim, machine, label]);
   if (portrait && !alreadyStopped) {
-    board.append(el("span.rc-reach-sign", { role: "img", "aria-label": "リーチ！" }));
+    board.append(el("span.rc-reach-sign", { role: "img", "aria-label": "リーチ！" }),
+      el("div.rc-pakki", { "aria-hidden": "true" }, [el("span", "ぷぷぷっ！")]));
   }
   const cut = el("div.reel-cutin.bonus", { dataset: { bonus } }, [board]);
   if (bonus === "freeze") cut.classList.add("rc-freeze", "boom");
@@ -1478,7 +1497,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       owner.reel.shown = line;
       const portraitReel = portrait && cut.closest('#stage[data-portrait-scene="reel"]');
       if (bonus === "freeze") {
-        board.append(el("div.rc-zone.rc-freeze-sub", { text: "殿堂入り！" }));
+        board.append(el("div.rc-zone.rc-freeze-sub", { text: "ロングフリーズ！" }));
       } else if (result.zone) {
         const text = "パッキータイム！";
         if (portraitReel) board.append(el("div.rc-zone", { text }));
@@ -1578,7 +1597,7 @@ async function presentFreeze(r, owner, reels) {
   } finally {
     restoreBgm();
     if (state === owner) {
-      bubble("殿堂入り！ ノートに刻んだよ", 3000);
+      bubble("フリーズ！ すごいの引いたね！", 3000);
       announce(r);
     }
   }
@@ -1683,7 +1702,7 @@ export const GUIDE = [
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
   { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し。同じ設定や低い設定もある" },
   { head: "ガックン", body: "リールがガクッ＝章の始まり・設定変更後・ロード後の合図" },
-  { head: "水色の吹き出し", body: "設定のヒント（確定ではない）" },
+  { head: "設定のヒント", body: "奇数・偶数のヒントは本当。次の当たりは確定ではない" },
 ];
 /** 現在の成長モードに合わせたノートの遊び方。 */
 export function guideTiles() {
@@ -1693,7 +1712,7 @@ const DETAIL_GUIDE = [
   { head: "先プカと後プカ", body: "レバーと同時に光る先プカ、止まってから光る後プカがあるよ" },
   { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
   { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとパッキーがそわそわ" },
-  { head: "ヒントの読み方", body: "水色の偶奇・高低ヒントにはガセもあるよ。でも「確定」は本当！" },
+  { head: "ヒントの読み方", body: "「いち、さん、ご」は奇数、「に、よん、ろく」は偶数。元気なだけでは高設定とは限らないよ" },
 ];
 const CUE_JA = { blue: "青", green: "緑", red: "赤" };
 
@@ -1710,101 +1729,171 @@ function guideCard(tiles = guideTiles()) {
   ])));
 }
 
+// ボーナス回数は実機風の7セグ表示。記録が3桁以上でも桁を落とさない。
+function noteDigits(count) {
+  const digits = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
+  const segments = ["M5 3H23", "M25 5V23", "M25 27V45", "M5 47H23", "M3 27V45", "M3 5V23", "M5 25H23"];
+  const value = String(count).padStart(2, "0");
+  const art = Array.from(value, (digit, i) => segments.map((path, j) =>
+    `<path transform="translate(${i * 36})" opacity="${digits[digit]?.includes("abcdefg"[j]) ? 1 : .105}" d="${path}"/>`
+  ).join("")).join("");
+  return el("span.rn-digits", { role: "img", "aria-label": `${count}回`,
+    html: `<svg viewBox="0 0 ${value.length * 36 - 8} 50" stroke="currentColor" stroke-width="5" focusable="false">${art}</svg>` });
+}
+
+function noteRecords(s) {
+  // 棒の高さは当たるまでの回転数。新しい順の履歴と同じ並びで、未記録は補わない。
+  const peak = Math.max(CEILING.mainRun + 1, ...s.history.map(h => h.games));
+  const chart = s.history.length ? el("div.rn-chart", { "aria-hidden": "true" }, s.history.map(h =>
+    el(`div.k-${h.kind.toLowerCase()}`, [
+      el("b", { text: h.games }),
+      el("i", { style: { "--bar": `${100 * h.games / peak}%` } }),
+      el("strong", { text: h.kind[0] }),
+    ])
+  )) : null;
+  // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
+  const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
+  const history = s.history.length
+    ? el("ol.rn-history", s.history.map((h, i) => el(`li.k-${h.kind.toLowerCase()}`, [
+      el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
+      el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
+    ])))
+    : el("p.rn-empty", { text: "まだ当たりはないよ。光るのを待とう！" });
+  return el("div.rn-cols", [
+    el("section.rn-counter", [
+      el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
+        el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
+      el("div.rn-games", [["総回転", s.spins], ["現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
+        el("span", [label, el("b", { text: `${count}G` })]))),
+      chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
+      chart,
+    ]),
+    el("section", [el("h3", { text: "小役・リプレイ" }),
+      el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
+        el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])))]),
+    el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
+  ]);
+}
+
+function noteHints(s) {
+  const periodLine = (label, stats) => `${label}　${stats.spins}回転・BIG ${stats.big}・REG ${stats.reg}・ベル ${stats.bell}`;
+  const hints = list => el("ul.rn-hints", list.map(h => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` })));
+  return el("section.rn-setting-box", [
+    el("h3.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（第${s.settingSince.chapter}章 DAY${displayDay(s.settingSince)}から）` : "今の設定のヒント" }),
+    s.currentHints.length ? hints(s.currentHints)
+      : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
+    s.periodStats.current ? el("p.rn-setting", { text: periodLine("今回", s.periodStats.current) }) : null,
+    s.pastHints.length || s.periodStats.past.length ? el("h3", { text: "過去の記録" }) : null,
+    s.pastHints.length ? hints(s.pastHints) : null,
+    s.periodStats.past.length ? el("p.rn-setting", [el("small", { text: periodLine("前回", s.periodStats.past[0]) })]) : null,
+    el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
+    el("h3", { text: "設定のしくみ" }),
+    el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から7日たつか、章が変わると選び直すよ。` }),
+    el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
+    el("p.rn-setting", { text: `フリーズは1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
+  ]);
+}
+
 export function openNote() {
   if (!state?.reel?.installed) return Promise.resolve();
-  const s = noteSummary(state.reel);
-  const periodLine = (label, stats) => `${label}: ${stats.spins}回転・BIG ${stats.big}・REG ${stats.reg}・ベル ${stats.bell}`;
+  const owner = state, summary = noteSummary(owner.reel);
   SE.click?.();
   return new Promise((resolve) => {
-    const table = el("table.rn-table", [
-      el("tr", [el("th", { text: "総回転" }), el("td", { text: `${s.spins}G` }), el("td")]),
-      ...s.rows.map(([label, count, rate]) => el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])),
-      el("tr", [el("th", { text: "現在のハマり" }), el("td", { text: `${s.current}G` }), el("td")]),
-      el("tr", [el("th", { text: "最大ハマり" }), el("td", { text: `${s.maxGap}G` }), el("td")]),
-    ]);
-    // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
-    const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
-    const history = s.history.length
-      ? el("ol.rn-history", s.history.map((h, i) => el(`li.k-${h.kind.toLowerCase()}`, [
-        el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
-        el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
-      ])))
-      : el("p.rn-empty", { text: "まだ当たりはないよ。光るのを待とう！" });
-    const hall = s.freezeLog.length
-      ? el("ul.rn-hall", s.freezeLog.map((f) => el("li", { text: `FREEZE　第${f.chapter}章 DAY${displayDay(f)}・${f.spin}回転目` })))
-      : el("p.rn-empty.rn-secret", { text: "？？？　まだ見ぬ伝説" });
-    // 1ページ目は記録だけを1段で（縦スクロール）。設定の説明とヒントは遊び方の詳しい説明へ置く
-    const panel = el("div.rn-panel", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットノート" })]),
-      el("div.rn-cols", [
-        el("section", [el("h3", { text: "データ" }), table]),
-        el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
-        el("section", [el("h3", { text: "フリーズ殿堂入り" }), hall]),
-      ]),
-      el("span.ri-next", { text: "▼ タップで遊び方" }),
-    ]);
-    // 2ページ目: 遊び方（キャラではなくシステムの説明）
-    const guide = el("div.rn-panel.rn-guide", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットの遊び方" })]),
-      guideCard(),
-      el("span.ri-next", { text: "▼ タップで詳しい説明" }),
-    ]);
-    // 3ページ目: 気になったときに読む詳しい説明と、設定・ヒントの記録
-    const details = el("div.rn-panel.rn-guide", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "パッキースロットの詳しい説明" })]),
-      guideCard(DETAIL_GUIDE),
-      el("section.rn-setting-box", [
-        el("h3", { text: "設定" }),
-        el("p.rn-setting", { text: `今の設定は？？？。${s.settingChanges ? `これまでに${s.settingChanges}回変わったよ。` : ""}前回の抽選から7日たつか、章が変わると選び直されるよ` }),
-        el("p.rn-setting", { text: `抽選の配分：${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
-        el("p.rn-setting", { text: `フリーズは1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
-        s.periodStats.current ? el("p.rn-setting", { text: periodLine("今の設定のあいだ", s.periodStats.current) }) : null,
-        s.periodStats.past.length ? el("p.rn-setting", [el("small", { text: periodLine("前の設定のあいだ", s.periodStats.past[0]) })]) : null,
-        el("h4.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（第${s.settingSince.chapter}章 DAY${displayDay(s.settingSince)}から）` : "今の設定のヒント" }),
-        s.currentHints.length
-          ? el("ul.rn-hints", s.currentHints.map((h) => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` })))
-          : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
-        s.pastHints.length ? el("h4.rn-hint-head.past", { text: "前の設定のヒント（今の設定とは関係ないよ）" }) : null,
-        s.pastHints.length ? el("ul.rn-hints.past", s.pastHints.map((h) => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` }))) : null,
-        el("p.rn-empty", { text: "偶数・奇数や高い・低いのヒントは確定ではないよ" }),
-      ]),
-      el("span.ri-next", { text: "▼ タップで閉じる" }),
-    ]);
-    const box = el("div.reel-intro.reel-note", { role: "dialog", "aria-label": "パッキースロットノート", dataset: { test: "reel-note" } }, [panel]);
-    // 記録だけ見たい時に3回タップしないと閉じられなかったので、どのページからでも閉じられる札と Esc を足す（#3555）。
     const close = () => {
+      unsubscribe();
       window.removeEventListener("keydown", onKey);
-      layers.modal.classList.remove("show");
-      layers.modal.replaceChildren();
+      if (box.parentElement === layers.modal) {
+        box.remove();
+        if (!layers.modal.childElementCount) layers.modal.classList.remove("show");
+      }
       resolve();
     };
-    const onKey = (e) => {
-      if (e.key !== "Escape" || e.repeat || !box.isConnected) return;
+    const onKey = e => {
+      if (!box.isConnected) return;
+      if (e.key === "Tab") {
+        const first = panel.querySelector(".rn-close");
+        if (e.target === (e.shiftKey ? first : next)) {
+          e.preventDefault();
+          (e.shiftKey ? next : first).focus();
+        }
+        return;
+      }
+      if (e.key !== "Escape" || e.repeat) return;
       e.preventDefault();
       SE.cancel?.();
       close();
     };
-    for (const page of [panel, guide, details]) {
-      page.prepend(el("button.rn-close", { type: "button", text: "閉じる", "aria-label": "スロットノートを閉じる", dataset: { test: "reel-note-close" },
-        onclick: (e) => { e.stopPropagation(); SE.cancel?.(); close(); } }));
-    }
-    layers.modal.replaceChildren(box);
-    layers.modal.classList.add("show");
-    window.addEventListener("keydown", onKey);
+    const review = el("button.rn-review", { type: "button", text: "パッキーの説明をもう一度", dataset: { test: "reel-note-review" },
+      onclick: async () => {
+        SE.click?.();
+        const read = await showIntro({ review: true });
+        if (!read || state !== owner || layers.modal.childElementCount) return close();
+        mount(review);
+      } });
+    const pages = [noteRecords(summary), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
+    const labels = ["記録", "遊び方", "設定・ヒント"];
+    const nav = el("nav.rn-nav", { "aria-label": "スロノート" }, labels.map((text, i) =>
+      el("button", { type: "button", text, onclick: () => show(i) })));
+    const next = el("button.ri-next", { type: "button" });
+    const content = el("div.rn-content");
+    const panel = el("div.rn-panel", [
+      el("header.rn-head", [
+        el("div.rn-title", [el("span", { text: "PAKKI SLOT" }), el("b", { text: "スロノート" })]),
+        el("button.rn-close", { type: "button", text: "閉じる", "aria-label": "スロットノートを閉じる", dataset: { test: "reel-note-close" },
+          onclick: () => { SE.cancel?.(); close(); } }),
+        nav,
+      ]),
+      content, next,
+    ]);
+    const box = el("div.reel-intro.reel-note", {
+      role: "dialog", "aria-modal": "true", "aria-label": "パッキースロットノート", dataset: { test: "reel-note" },
+    }, [panel]);
+    const unsubscribe = on("hud", () => { if (state !== owner) close(); });
     let page = 0;
-    box.onclick = () => {
-      page += 1;
-      if (page <= 2) { SE.click?.(); box.replaceChildren(page === 1 ? guide : details); return; }
-      close();
+    const show = i => {
+      page = i;
+      [...nav.children].forEach((btn, index) => btn.setAttribute("aria-pressed", String(index === page)));
+      content.replaceChildren(pages[page]);
+      next.textContent = labels[page + 1] ? `${labels[page + 1]}へ　›` : "閉じる";
+      panel.scrollTop = 0;
+      if (box.isConnected) {
+        SE.click?.();
+        nav.children[page].focus({ preventScroll: true });
+      }
+    };
+    const mount = focus => {
+      layers.modal.replaceChildren(box);
+      layers.modal.classList.add("show");
+      focus.focus({ preventScroll: true });
+    };
+    show(0);
+    mount(nav.children[0]);
+    window.addEventListener("keydown", onKey);
+    // 従来の本文タップでのページ送りも残す。見出しの札と説明の再生は独立。
+    box.onclick = e => {
+      if (e.target.closest(".rn-head, .rn-review")) return;
+      if (page + 1 < pages.length) show(page + 1);
+      else close();
     };
   });
 }
 
-// 初回のみ: パッキーのアプリ説明（タップ・キー送り）
-const INTRO_LINES = [
-  "ボクはパッキー！ C.STATION公式アプリ『MOKUMOKUパッキー』、インストール完了〜！",
-  "体力を使う自由行動で、スロットが勝手に1回転。当たると経験値！ メニューでスロットノートが見られるよ",
-];
+// 受付の初回説明とノートの読み返しで、同じ絵と図柄を使う。見本は抽選・筐体の状態を持たない。
+function introIllustration(bonus, expMode) {
+  const symbol = id => el("span.ri-icon", { html: SYM[id]() });
+  if (!bonus) {
+    const step = (icon, label) => el("div.ri-step", [icon, el("b", label)]);
+    return el("div.ri-flow", [
+      step(el("span.ri-heart", { "aria-hidden": "true", text: "♥" }), "体力を使う"),
+      step(el("div.ri-roll", ["bell", "cherry", "replay"].map(symbol)), "自動で回転"),
+      step(el("strong", expMode ? "EXP" : "能力"), "当たると獲得"),
+    ]);
+  }
+  return el("div.ri-examples", GUIDE.filter(g => g.head === "BIG" || g.head === "REG").map(g =>
+    el("div.ri-example", { role: "img", "aria-label": g.head + " " + g.body }, [
+      el("b", g.head), el("div.ri-roll", g.art.map(symbol)),
+    ])));
+}
 let installation = null;
 /** 会場で導入し、説明直後に最初の一回を体験する。再訪・再開では増やさない。 */
 export function installReel() {
@@ -1835,18 +1924,29 @@ export function installReel() {
   return run.task;
 }
 
-function showIntro() {
+function showIntro({ review = false } = {}) {
   const owner = state;
   return new Promise((resolve) => {
     let i = 0, closed = false;
     const previousFocus = document.activeElement;
+    const expMode = growthEnabled();
+    const steps = el("span.ri-pages");
+    const title = el("h2.ri-title");
     const text = el("div.ri-text", { "aria-live": "polite" });
-    const next = el("button.btn.ri-next", {
+    const diagram = el("div.ri-diagram");
+    const tip = el("div.ri-tip");
+    const next = el("button.ri-next", {
       type: "button", dataset: { test: "reel-intro-next" },
-      style: { marginLeft: "auto", minHeight: "calc(44px / var(--k, 1))" },
     });
     const panel = el("div.ri-panel", [
-      el("div.ri-head", [pakkiFace(".big"), el("span.ri-app", { text: "MOKUMOKUパッキー" })]), text, next,
+      el("div.ri-top", [el("b", "MOKUMOKU PAKKI"), steps]),
+      el("div.ri-hero", [
+        el("div.ri-logo", [el("span", "パッキー"), el("span", "スロット")]),
+        el("div.ri-mascot", { "aria-hidden": "true" }),
+        el("div.ri-lamp", { "aria-hidden": "true" }, [el("span.rw-wings"), el("span.rw-halo"), pakkiFace()]),
+      ]),
+      el("div.ri-paper", [title, text, diagram, tip]),
+      next,
     ]);
     const box = el("div.reel-intro", {
       role: "dialog", "aria-modal": "true", "aria-label": "MOKUMOKUパッキーの説明", dataset: { test: "reel-intro" },
@@ -1859,7 +1959,7 @@ function showIntro() {
         box.remove();
         if (!layers.modal.childElementCount) layers.modal.classList.remove("show");
       }
-      if (read) {
+      if (read && !review) {
         owner.reel.introDone = true;
         owner.reel.settingGuideDone = true;
         save({ quiet: true });
@@ -1872,8 +1972,20 @@ function showIntro() {
     };
     const unsubscribe = on("hud", () => { if (state !== owner) close(false); });
     const render = () => {
-      text.textContent = INTRO_LINES[i];
-      next.textContent = i === INTRO_LINES.length - 1 ? "説明を閉じる" : "次へ";
+      const bonus = i === 1;
+      panel.classList.toggle("is-bonus", bonus);
+      steps.textContent = bonus ? "02 / 02" : "01 / 02";
+      title.textContent = bonus ? "ボクが光ったらボーナス！" : "自由行動のあとに自動で回転！";
+      text.textContent = bonus
+        ? "体力を使う自由行動で、スロットが勝手に1回転。記録はメニューの「スロノート」で見られるよ！"
+        : review ? "ボクはパッキー！ 体力を使って行動したら、あとはボクにまかせてね！"
+          : "ボクはパッキー！ C.STATION公式アプリ『MOKUMOKUパッキー』、インストール完了〜！";
+      diagram.replaceChildren(introIllustration(bonus, expMode));
+      tip.textContent = bonus
+        ? expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！"
+        : "止めるのもボクにおまかせ。見ててね！";
+      const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
+      next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };
     // 受付会話の最後のタップは pointerup の時点でこの説明を開く。同じタップの互換 mousedown・click が
     // 後から説明に届くと、フォーカスが外れて1ページ目が飛ばされる。この箱の上で押し始めた入力だけを受ける。
@@ -1889,7 +2001,7 @@ function showIntro() {
       if (closed || !box.isConnected || stale || (!isTouch && event.detail > 1)) return;
       if (state !== owner) { close(false); return; }
       i += 1;
-      if (i < INTRO_LINES.length) { render(); SE.puka(); return; }
+      if (i < 2) { render(); SE.puka(); return; }
       close(true);
     });
     box.addEventListener("keydown", (event) => {
