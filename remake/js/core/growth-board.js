@@ -128,12 +128,16 @@ export const battleWon = (who, s = state) => !!who && s?.flags?._battle_wins?.[w
 /** ライバルの人のマスか（解放は好感度でなく1対1の勝利。2026-12-13 オーナー決定） */
 export const isRivalLesson = (node) => node?.kind === "lesson" && node.rival === true;
 
+/** 旧版で太陽に勝って既に錠を開けた保存だけは、改めて♥5を求めない。記録・好感度は書き換えない。 */
+export const lessonHeartNeed = (node, s = state) => node.id === "M-B6" && battleWon(node.who, s) ? 0 : node.need;
+
 /** 授業の錠。開いていれば null、閉じていれば足りないものの内訳 */
 export function lessonLock(node, unlocked, s = state) {
   if (node.kind !== "lesson") return null;
   if (isRivalLesson(node)) return battleWon(node.who, s) ? null : { battle: true, met: hasMet(node.who, s) };
-  const heart = node.need ? heartOf(node.who, s) : 0;
-  const lack = { heart: !!node.need && heart < node.need, met: hasMet(node.who, s) };
+  const need = lessonHeartNeed(node, s);
+  const heart = need ? heartOf(node.who, s) : 0;
+  const lack = { heart: !!need && heart < need, met: hasMet(node.who, s) };
   return lack.heart ? { ...lack, heartNow: heart } : null;
 }
 

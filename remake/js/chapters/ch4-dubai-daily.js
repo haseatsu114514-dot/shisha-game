@@ -142,10 +142,10 @@ function festaMet(value) {
 export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch4_dubai_souq", place: "souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場。歩くたびに、違うものが目に入る。屋台で軽いものも買える。" }),
-  // ドバイのライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
+  // ドバイの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
   // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍龍水煙館は王煙楼に会った後から休む。
   // カフェ・ランタン（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
-  spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "rival", glyph: "煙",
+  spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "store", glyph: "煙",
     closedOn: 3, closedFrom: festaMet,
     face: "da_silva", teacher: "da_silva", preview: CH4_PLACE_BG.festa, cost: 6000, stamina: -12, stat: "charm", desc: "手拍子と炭の匂いのする、太陽の店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
   spot({ ...DUBAI_MAP_PLACES.center_cafe, id: "ch4_dubai_cafe", place: "center_cafe", area: "街の中心", theme: "store", glyph: "茶",

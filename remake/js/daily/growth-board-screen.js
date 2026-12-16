@@ -23,7 +23,7 @@ import { ensureGrowth, gaugeInfo, HIDANE_KEYS, lessonLearned } from "../core/gro
 import {
   BOARD_KEYS, BOARD_JA, BOARD_HEAD, REWARD_JA, FEATURES,
   HUB, NODE_BY_ID, boardNodes, statCount, statTotal, replay, nodeStatus, commitPending, lightNodes, connected,
-  pathTo, lessonLock, battleWon, isRivalLesson, hasMet, availableCount, paymentFor, spendableHidane,
+  pathTo, lessonLock, lessonHeartNeed, battleWon, isRivalLesson, hasMet, availableCount, paymentFor, spendableHidane,
   GRID, lessonKnown, perkIcon, perkOf, HIDANE_NAME, perkTotals, featuresOf, HUB_AT, statRatio, boardRoutes, NOTABLES, overlapNote,
 } from "../core/growth-board.js";
 
@@ -508,16 +508,17 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
    * steps: [{ key, label, detail, done }]、now＝まだ済んでいない最初の手順（全部済みなら -1）。盤の札の印（lessonTag）も同じ判定を使う
    */
   function lessonSteps(node, st, v) {
-    const known = lessonKnown(node, g), heart = known && node.need ? Math.min(node.need, affinityLevel(node.who)) : 0;
+    const known = lessonKnown(node, g), need = lessonHeartNeed(node);
+    const heart = known && need ? Math.min(need, affinityLevel(node.who)) : 0;
     const lit = st === "unlocked" || st === "pending", learned = lessonLearned(node.id);
     const steps = [{ key: "meet", label: "出会う", detail: "", done: known }];
     if (isRivalLesson(node)) {
       // ライバルは好感度でなく1対1の勝利で開く（2026-12-13 オーナー決定）。勝てば白の火種で灯せる
       const won = battleWon(node.who);
       steps.push({ key: "battle", label: "1対1で勝つ", detail: known ? (won ? "勝った" : "バトルで勝つと開く") : "", done: learned || won });
-    } else if (node.need) {
+    } else if (need) {
       // ♥の手順は、習得済みなら済み（周回で仲の良さが戻っても、覚えた授業は消えない）
-      steps.push({ key: "heart", label: `♥${node.need}まで`, detail: known ? `${"♥".repeat(heart)}${"♡".repeat(node.need - heart)}` : "", done: learned || (known && heart >= node.need) });
+      steps.push({ key: "heart", label: `♥${need}まで`, detail: known ? `${"♥".repeat(heart)}${"♡".repeat(need - heart)}` : "", done: learned || (known && heart >= need) });
     }
     // 灯したその場で身につく（SBD163。前の「会って習う」の手順は無くした）
     steps.push({ key: "light", label: "灯す", detail: lit ? "" : `火種${node.cost}`, done: lit });
@@ -546,8 +547,8 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     if (st === "pending") return "ready";
     const road = connected(node, v.unlocked);
     if (isRivalLesson(node)) return battleWon(node.who) ? (road ? "ready" : "road") : road ? "battle" : "far";
-    const heartOk = !node.need || affinityLevel(node.who) >= node.need;
-    return heartOk ? (road ? "ready" : node.need ? "road" : "open") : road ? "heart" : "far";
+    const need = lessonHeartNeed(node), heartOk = !need || affinityLevel(node.who) >= need;
+    return heartOk ? (road ? "ready" : need ? "road" : "open") : road ? "heart" : "far";
   }
   /**
    * 盤の授業の札の下の印（SBD140・SBD155）: いま何が要るかを札だけで見分ける。
