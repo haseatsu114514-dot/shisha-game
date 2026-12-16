@@ -47,8 +47,10 @@ const UI_ART = ["button-throw-orange", "tag-slate", "tag-slate-blue", "tag-selec
 const CUT_MARK = imgFileUrl("ui/axe_throw/cut-mark.webp");
 // 木片の絵（wood-chips.webp 512×256・4×2 のマス、1マス128）。刺さった所から飛ぶ破片を、マスごとに切り出して描く。
 const CHIPS = { src: imgFileUrl("ui/axe_throw/wood-chips.webp"), cell: 128, cols: 4, rows: 2, size: 26 };
-// Only the target is decoded early so it appears without a late pop-in; other art waits for the loading step.
-if (typeof Image !== "undefined") { decodeArt(ART.board).catch(() => {}); }
+// The old target is warmed only by the standalone controls demo.
+export function preloadLegacyAxeBoard() {
+  return decodeArt(ART.board).catch(() => {});
+}
 // Load the first-person controls only for this minigame, like the craft water UI.
 let aimStyle;
 function loadAimStyle() {

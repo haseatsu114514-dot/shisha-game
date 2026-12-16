@@ -63,6 +63,11 @@ await suite("title_extra", async (check) => {
   }, portrait);
 
   await check("screen-locks-and-axe-round-trip", async (page) => {
+    const legacyArt = [];
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (/\/ui\/axe_throw\/(?:target_board_watl_c_800|throwing_axe)\.webp$/.test(path)) legacyArt.push(path);
+    });
     await ready(page);
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await page.reload(); await ready(page);
@@ -106,6 +111,7 @@ await suite("title_extra", async (check) => {
     await lobby.locator('[data-mode="practice"]').click();
     await page.locator('[data-test="axe-game"][data-mode="practice"][data-phase="choice"]').waitFor();
     assert.equal(await page.locator(".axe-rush .dialogue.solo").count(), 1);
+    assert.deepEqual(legacyArt, [], "タイトルとEXTRAのAXE RUSHで旧単体版の的や斧を読まない");
     await page.locator(t("axe-cancel")).click();
     await lobby.waitFor();
     assert.equal((await lobby.locator(t("axe-cancel")).innerText()).trim(), "戻る");
