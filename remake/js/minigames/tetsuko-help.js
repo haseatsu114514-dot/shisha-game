@@ -45,7 +45,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "heart", name: "ごきげん", text: "嫌がることを続けると減る。いっぱいで、とっておき。" }),
     Object.freeze({ icon: "paw", name: "なかよし", text: "帰る時のハートが多いほど伸びる。ハートの枠も増える。" }),
     Object.freeze({ icon: "wish", name: "吹き出し", text: "おねだりの合図。応えるとごきげんが上がる。" }),
-    Object.freeze({ icon: "turns", name: "残りの回数", text: "ハートの下の丸がなくなると、今日はおしまい。" }),
+    Object.freeze({ icon: "turns", name: "残りの回数", text: "左上の「ふれあい」が、今日あと何回遊べるかを表す。" }),
     Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
   ]) }),
   Object.freeze({ title: "ほかの道具", rows: Object.freeze([

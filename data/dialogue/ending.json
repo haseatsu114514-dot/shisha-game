@@ -587,6 +587,11 @@
       },
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_rio_epilogue",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ショールームを閉めたあと、凛想さんが小さな紙を差し出した。"
@@ -615,6 +620,10 @@
           "speaker": "rio",
           "face": "smile",
           "text": "返事は今じゃなくていい。渡したかっただけ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -687,6 +696,13 @@
         {
           "speaker": "",
           "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_samechan_epilogue",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "怖い場面が来る前に、サメちゃんが俺の手を取った。"
         },
         {
@@ -698,6 +714,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "終わっても、そのままでいいですよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "samechan",
@@ -754,6 +774,13 @@
     {
       "dialogue_id": "epilogue_hiyori",
       "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_epilogue",
+          "portrait_only": true
+        },
         {
           "speaker": "",
           "face": "",
@@ -825,6 +852,10 @@
           "speaker": "",
           "face": "",
           "text": "ひよりさんが隣の座面をぽんと叩いた。メモは伏せたまま、二人でいただきますを言った。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "metadata": {
@@ -1543,7 +1574,7 @@
     },
     {
       "dialogue_id": "ending_ten_years",
-      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。",
+      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。冒頭と封筒の tonari はカウンター、最後の店先は door。",
       "lines": [
         {
           "speaker": "",
@@ -1626,7 +1657,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "なるは、今もシーシャを続けてるのか分からない。噂では、パティシエとして活躍してるらしい。",
+          "text": "なるは、お菓子のパティスリーとして大成してる。今も吸ってるのか、やってるのかは、分からない。",
           "cue": "sweets"
         },
         {
@@ -1746,7 +1777,7 @@
           "speaker": "",
           "face": "",
           "text": "カレンダーをめくって、次の定休日と、その次の定休日に、リンゴを一つずつ描いた。",
-          "cue": "tonari"
+          "cue": "door"
         },
         {
           "speaker": "",

@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-15 採用スチルと十年後のなる（STL01〜STL04）
+
+オーナーが採用した縦スチル一式と、十年後のなるの書き換え。#5424 のマドレーヌの袋の一行は残す。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| STL01 | ✅ 本PR | **十年後のなるはパティスリー** → `ending_ten_years` の「噂では、パティシエとして活躍してるらしい」を、お菓子のパティスリーとして大成し、今もシーシャを吸っているか、やっているかは分からない、に変える。常連が差し入れたマドレーヌと、「うまい」は自分で言いたくて袋の裏に店までの道を描いてもらった一行は残す。正本の十年後の一文も同じ |
+| STL02 | ✅ 本PR | **章のスチル3枚** → ましろ「勝負のない日のお茶」（入口の寄り D）を `ch5_free_mashiro_visit`、すみさん「味が遠のく夜」（シャッター C）を `ch2_slump_taste`、すみさん「引き継ぎノート」（シャッター C）を `ch5_shop_hands`。縦だけの絵なので `portrait_only` で出し、`PORTRAIT_STILLS` に登録。修羅場で本文が入れ替わるましろの訪問にも同じ絵を出す |
+| STL03 | ✅ 本PR | **十年後の一枚絵** → `ending/tonari.webp` を大人のつむぎの後ろ姿のカウンターに。個展・ぺぱーみんと・なるの菓子店・海・ダブルアップルランドはこれまでの cue の絵を差し替え。最後の店先（黒板の猫と開いたドア）は cue `door`（`ending/door.webp`）。なるは指輪なし、アダムの銅像はブロンズの髪で、画面の左が赤りんご・右が緑りんご |
+| STL04 | ✅ 本PR | **後日談3枚** → サメちゃんは映画で手を取るところ、ひよりは夕飯と隣の座面、凛想は閉めたショールームで指輪の紙を渡すところ。縦の絵を `show_cg` / `hide_cg` でつなぐ。凛想は台本と合わなかった旧 `cg_rio_epilogue` を差し替え、休みの約束だけの短い後日談には出さない |
+
 ## 2026-12-15 縦画面の演出の続き（INK09〜15、#5352）
 
 #5415 でスキル習得のカードと接客リザルトの報酬を実装。回答選択は従来のままにし、残る6項目も紫・生成り・炭火の琥珀で統一。頻繁な操作は短く、入手と達成は時間差をつけて見せる。端末の「動きを減らす」とゲームの「揺れ・閃光を減らす」に対応する。

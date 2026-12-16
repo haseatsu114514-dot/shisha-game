@@ -218,7 +218,7 @@
   isolation: isolate;
   overflow-y: auto;
 }
-[data-phase="play"] .ichi-page {
+:is([data-phase="play"], [data-phase="reveal"]) .ichi-page {
   grid-template-rows: clamp(42px, 6cqh, 62px) minmax(96px, 1fr) clamp(73px, 12cqh, 120px)
     clamp(41px, 5.6cqh, 56px) clamp(29px, 4.7cqh, 52px) clamp(77px, 12cqh, 122px)
     clamp(118px, 21cqh, 225px) clamp(44px, 7cqh, 67px);
@@ -496,7 +496,7 @@
   .ichi-score-info b { font-size: 1.05em; }
 }
 @container (height < 610px) {
-  [data-phase="play"] .ichi-page { grid-template-rows: 42px minmax(90px, 1fr) 72px 40px 29px 76px 126px 44px; }
+  :is([data-phase="play"], [data-phase="reveal"]) .ichi-page { grid-template-rows: 42px minmax(90px, 1fr) 72px 40px 29px 76px 126px 44px; }
   .ichi-score-info { gap: 2px; }
   .ichi-setup { inset: calc(var(--top) + 5px) var(--pad) var(--bottom); }
   .ichi-comment { font-size: 13px; }

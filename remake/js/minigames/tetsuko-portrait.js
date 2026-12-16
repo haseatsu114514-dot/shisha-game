@@ -2,7 +2,17 @@
 // 背景のベンチの座面と、膝の絵の猫の中心（原画の高さの4/9）を基準にする。
 import { BENCH_CUSHION_LIFT, PROP_SURFACE_LIFT } from "./tetsuko-art.js";
 
-export const slotZoom = (slot, prop) => slot === "bench" ? .88 : prop === "scratcher" ? 1.07 : prop === "ball" ? 1 : .8;
+const PROP_ZOOM = { scratcher: 1.15, ball: 1, cage: .94, bed: .87 };
+export const slotZoom = (slot, prop) => slot === "bench" ? .88 : PROP_ZOOM[prop] ?? .8;
+
+// 立ち姿も飛びつきも床での体格は同じ。長く伸びる絵だけ、端から少し内側に寄せる。
+const FLOOR_SCALE = .92;
+const SEAT_SCALE = { bench: .86, bed: .84, box: .84, scratcher: .86, cage: .76 };
+const HALF_SPAN = { leap: 232, flop: 205, crouch: 177, walk_a: 208, walk_b: 208, rub: 182 };
+export function poseCenter(x, width, art, scale) {
+  const edge = (HALF_SPAN[art] ?? 135) * scale + 10;
+  return Math.max(edge, Math.min(x, width - edge));
+}
 
 export function yardLayout(width, height) {
   const mid = width / 2;
@@ -19,13 +29,12 @@ export function yardLayout(width, height) {
     lap: { x: mid, y: lapY + lapHeight * .29 },
     "slot-bench": bench, "slot-floor": floor, "slot-bed": bed,
   };
-  // 飛びつきと空振りの最も長いポーズは中心から232px。左右の余白も残す。
-  const leapScale = .72;
-  const margin = Math.ceil(232 * leapScale) + 12;
+  // 地面の着地点は、着地のときに伏せる絵の幅から求める。
+  const margin = Math.ceil(poseCenter(0, width, "crouch", FLOOR_SCALE));
   // 伏せた絵の鼻先は中心から右に約130px。小皿を出してから猫が近づく。
-  const plate = { x: mid + 130, y: spots.floor.y };
-  return { spots, lapHeight, plate, hand: { x: width + 25, y: height * .89 },
-    leap: { min: margin, max: width - margin, y: spots.floor.y, s: leapScale } };
+  const plate = { x: mid + 130 * FLOOR_SCALE, y: spots.floor.y };
+  return { width, spots, lapHeight, plate, hand: { x: width + 25, y: height * .89 },
+    leap: { min: margin, max: width - margin, y: spots.floor.y, s: FLOOR_SCALE } };
 }
 
 // 同じ場所でも、しぐさと実際に残っている小物から足場を決める。
@@ -41,7 +50,9 @@ export function catPlacement(layout, cat, props, free) {
   const support = surface ? props[surface] || "" : "";
   const seatLift = props.bench === "cushion" ? BENCH_CUSHION_LIFT * slotZoom("bench", "cushion") : 0;
   const lift = surface === "bench" ? seatLift : (PROP_SURFACE_LIFT[support] || 0) * slotZoom(surface, support);
-  return { at, x: point.x, y: point.y - lift, support, seatLift };
+  // 寝起きやしぐさでは変えない。奥の家具には奥行きと開口部に合わせる。
+  const s = SEAT_SCALE[support] ?? SEAT_SCALE[surface] ?? FLOOR_SCALE;
+  return { at, x: poseCenter(point.x, layout.width, cat.art, s), y: point.y - lift, s, support, seatLift };
 }
 
 export function localPoint(node, clientX, clientY) {
