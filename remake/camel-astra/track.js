@@ -196,6 +196,12 @@ export function closeFinish(s) {
   return Number.isFinite(s?.margin) && Math.abs(s.margin) <= PHOTO.replayThreshold;
 }
 
+// リプレイを流す条件は接戦に限らない: 自分が1着なら独走でも、最後のひと伸びをスローで見せる（#5558）。
+// 写真判定そのものの対象（closeFinish）は変えず、見せ方だけを広げる。
+export function slowFinish(s) {
+  return closeFinish(s) || !!s?.won;
+}
+
 // 接戦の最後の数十cmを引き延ばす。先頭が線に触れる瞬間だけが計時の基準。
 // その後は２頭とカメラを共通の距離だけ進め、通過後の追い越しを見せない。
 export function finishView(s, height, elapsed, reduced) {
@@ -496,7 +502,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
-    if (s.done && closeFinish(s)) return photoFinish(s, finishTime, reduced);
+    if (s.done && slowFinish(s)) return photoFinish(s, finishTime, reduced);
     const d = s.distance;
     if (!s.t) {
       zoom = 0;
