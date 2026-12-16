@@ -13,11 +13,24 @@ export function coalHero() {
     </feComponentTransfer></filter></defs></svg>` });
   const image = el("img", { src: portrait, alt: "", draggable: "false" });
   return el("div.vtc-coal-hero", { style: { "--portrait": `url("${portrait}")` } }, [
-    defs, image, el("i.vtc-coal-light"), el("i.vtc-coal-arm"), el("i.vtc-coal-glint"),
+    defs, image, el("i.vtc-coal-light"), el("i.vtc-coal-glint"),
   ]);
 }
 
-// 炭の周囲。白金色の輪は判定の間だけ表示する。焼け色と別に形だけでも読めるようにする。
+// コンロから手元へ昇る小さな火の粉。ゲームの乱数は使わず、粒ごとに風向きと周期をずらす。
+export function risingSparks() {
+  return el("div.vtc-rising-sparks", { "aria-hidden": "true" }, Array.from({ length: 12 }, (_, i) =>
+    el("i", { style: {
+      left: 10 + i * 37 % 81 + "%",
+      "--wind": String(i * 7 % 13 - 6),
+      "--rise": String(17 + i * 5 % 12),
+      animationDuration: (2.1 + i * 13 % 17 / 10) + "s",
+      animationDelay: (-i * .59) + "s",
+    } })
+  ));
+}
+
+// 取り頃の間だけ炭の周りに光をにじませる。
 export function fireLayers(i) {
   return el("span.vtc-fire", { "aria-hidden": "true", style: { "--offset": -i * .37 + "s" } }, [
     el("i.vtc-shimmer"), el("i.vtc-cue"),
@@ -41,10 +54,25 @@ function burst(root, n, ash) {
   }
 }
 
-export function heatEffects({ hero, stove, judges }) {
-  function take({ live, button }, count) {
-    const { phase, stamp, flashText, pickOrder, streak, automatic } = live.dataset;
-    const just = phase === "just", final = Number(pickOrder) === count;
+export function heatEffects({ up, hero, stove, judges }) {
+  const reflection = el("i.vtc-heat-reflection", { "aria-hidden": "true" });
+  up.append(reflection);
+  let previous;
+  function flash(button) {
+    if (still()) return;
+    // 光った炭の方向に合わせ、服と手元への照り返しを一度だけ強くする。
+    reflection.style.setProperty("--source", button.style.left);
+    reflection.animate([{ opacity: 1 }, { opacity: .55, offset: .35 }, { opacity: 0 }],
+      { duration: 310, easing: "ease-out" });
+    hero.querySelector(".vtc-coal-glint").animate([
+      { opacity: 0, backgroundPosition: "100% 0" }, { opacity: .95, offset: .36 },
+      { opacity: 0, backgroundPosition: "0% 0" },
+    ], { duration: 310 });
+  }
+
+  function take({ live, button }) {
+    const { phase, stamp, flashText, streak, automatic } = live.dataset;
+    const just = phase === "just";
     const dropped = automatic === "true", combo = Number(streak);
     const kind = just ? "excellent" : phase === "pre" || phase === "hot" ? "good" : "miss";
     const tag = el(`b.vtc-jtag.${kind}`, { text: stamp });
@@ -54,7 +82,6 @@ export function heatEffects({ hero, stove, judges }) {
     setTimeout(() => tag.classList.add("out"), 1200);
 
     button.classList.add(dropped ? "dropped" : "taken");
-    button.classList.toggle("last", final);
     button.disabled = true;
     if (still()) {
       button.hidden = true;
@@ -62,15 +89,10 @@ export function heatEffects({ hero, stove, judges }) {
     }
 
     if (!dropped) {
-      grabCoal(button, { just, final });
-      hero.querySelector(".vtc-coal-arm").animate([
-        { rotate: "0deg" }, { rotate: "2deg", offset: .2 },
-        { rotate: "-5deg", offset: .56 }, { rotate: "0deg" },
-      ], { duration: 430, easing: "ease-out" });
-      hero.querySelector(".vtc-coal-glint").animate([
-        { opacity: 0, backgroundPosition: "100% 0" }, { opacity: 1, offset: .4 },
-        { opacity: 0, backgroundPosition: "0% 0" },
-      ], { duration: 370 });
+      // 連打してもトングは一本。次の入力を待たせず、前の持ち上げだけ終える。
+      if (previous) previous.hidden = true;
+      previous = button;
+      grabCoal(button);
     }
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });
@@ -79,5 +101,5 @@ export function heatEffects({ hero, stove, judges }) {
     if (!dropped) sparks.append(el("b", { text: flashText }));
     setTimeout(() => sparks.remove(), 750);
   }
-  return { take };
+  return { flash, take };
 }

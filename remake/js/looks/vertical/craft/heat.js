@@ -13,7 +13,7 @@ import { sessionAtBench } from "../../../craft/session.js";
 import { coalTypes } from "../../../craft/coals.js";
 import { HEAT_TUNING } from "../../../craft/heat_logic.js";
 import { coalSpriteFiles, STOVE_ZOOM_SPOTS } from "../../../craft/heat_view.js";
-import { coalHero, fireLayers, heatEffects } from "./heat-effects.js";
+import { coalHero, risingSparks, fireLayers, heatEffects } from "./heat-effects.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
@@ -61,7 +61,8 @@ export const heatView = {
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const { up, hero, judges, pic, stove, ctrl } = heatScene();
-    const effects = heatEffects({ hero, stove, judges });
+    up.append(risingSparks());
+    const effects = heatEffects({ up, hero, stove, judges });
     let panel = null, coals = [], raf = 0, liveList = [], sourceHeat = null, stoveOn = null;
     let session;
     const refreshSources = () => {
@@ -117,14 +118,18 @@ export const heatView = {
         }
         if (coal.phase !== live.dataset.phase) { coal.phase = live.dataset.phase; button.dataset.phase = coal.phase; }
         const pikan = live.classList.contains("pikan");
-        if (coal.pikan !== pikan) { coal.pikan = pikan; button.classList.toggle("pikan", pikan); }
+        if (coal.pikan !== pikan) {
+          coal.pikan = pikan;
+          button.classList.toggle("pikan", pikan);
+          if (pikan) effects.flash(button);
+        }
         if (live.classList.contains("picked")) {
           coal.taken = true;
           picks.push(coal);
         }
       });
       if (picks.length > 1) picks.sort((a, b) => Number(a.live.dataset.pickOrder) - Number(b.live.dataset.pickOrder));
-      for (const coal of picks) effects.take(coal, coals.length);
+      for (const coal of picks) effects.take(coal);
     }
     raf = requestAnimationFrame(frame);
 
