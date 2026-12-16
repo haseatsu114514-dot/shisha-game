@@ -334,7 +334,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         SE.uiDecide?.();
         seen.shisha = true;
         show("items", { focus: true });
-      }), reelNoteButton(choose)];
+      })];
     };
 
     const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
@@ -471,12 +471,6 @@ function summary() {
       tip,
     ]),
   ]);
-}
-
-function reelNoteButton(choose) {
-  return state.reel?.installed ? el("button.dm-btn.dm-sys", {
-    type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel"),
-  }) : null;
 }
 
 // ---------------------------------------------------------------- 手帳
@@ -701,7 +695,7 @@ function peopleTab(choose, seen) {
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
         visitorBookEntry(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
         // スロットを導入してから表示する（前はシステムタブにあった）
-        reelNoteButton(choose),
+        state.reel?.installed ? el("button.dm-btn.dm-sys", { type: "button", text: "スロットノート", dataset: { test: "menu-reel" }, onclick: () => choose("reel") }) : null,
       ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
