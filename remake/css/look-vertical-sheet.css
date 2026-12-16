@@ -1044,13 +1044,13 @@
   --accent: var(--highlight);
   --edge: calc(1.4 * var(--u));
   display: grid; isolation: isolate; overflow: clip;
-  grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto auto / minmax(0, 1fr);
+  grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto / minmax(0, 1fr);
   padding: env(safe-area-inset-top) 0 var(--safe-b);
   background: var(--plum); color: var(--paper);
   font: 500 max(14px, calc(1.55 * var(--u)))/1.48 var(--gothic);
 }
 .vt-loadout[data-finish="suiha"] { --accent: #90f2da; }
-.vt-loadout :is(header, footer, .vt-loadout-tools) {
+.vt-loadout :is(header, footer) {
   display: flex; align-items: center; justify-content: space-between; gap: .5em; padding-inline: var(--edge);
 }
 .vt-loadout header {
@@ -1120,29 +1120,49 @@
   max-width: 82%; font-size: max(18px, calc(35 * var(--u) / var(--letters, 9))); font-weight: 900;
   line-height: 1.16; letter-spacing: -.045em; color: var(--plum); transform: skewX(-10deg); text-wrap: balance;
 }
-.vt-loadout-spec { color: var(--accent); font-weight: 700; }
-.vt-loadout-note { padding: .1em var(--edge) 0; text-wrap: balance; }
-.vt-loadout-tools { padding-top: .25em; min-height: 44px; background: var(--paper); color: var(--plum); }
-.vt-loadout-position {
-  margin-right: auto; padding: .18em .8em; background: var(--violet); color: white;
-  font-variant-numeric: tabular-nums; white-space: nowrap; clip-path: var(--menu-cut);
+.vt-loadout-mark svg {
+  display: inline-block; height: 1.35em; width: 1.35em; vertical-align: -.3em; margin-right: .25em;
+  stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none;
 }
-.vt-loadout-tools > span { font-size: .93em; }
+.vt-loadout header .vt-loadout-mark svg { stroke-width: 4; }
+.vt-loadout-spec, .vt-loadout-note { display: flex; align-items: center; justify-content: space-evenly; flex-wrap: wrap; }
+.vt-loadout-spec > span { white-space: nowrap; }
+.vt-loadout-spec b { margin-left: .4em; color: var(--accent); font: italic 900 1.45em var(--display); }
+.vt-loadout-spec .vt-loadout-mark { color: var(--accent); }
+.vt-loadout-note { padding: .18em var(--edge) 0; text-wrap: balance; }
+.vt-loadout-note:empty { display: none; }
+.vt-loadout-position {
+  margin-left: .75em; color: var(--highlight); font-size: .75em; font-variant-numeric: tabular-nums;
+  white-space: nowrap; vertical-align: .1em;
+}
+.vt-loadout-effect {
+  position: absolute; bottom: 7%; left: var(--edge); transform: rotate(-3deg); padding: .18em .95em;
+  font-weight: 700; clip-path: var(--menu-cut); color: var(--plum); background: var(--accent);
+}
+.vt-loadout-effect:empty { display: none; }
+.vt-loadout-sample:not([hidden]) { display: flex; align-items: center; gap: .5em; }
 .vt-loadout-finishes { display: flex; }
-.vt-loadout-finishes button { min-width: 4.1em; }
-.vt-loadout-finishes button::before { background: var(--wash); }
-.vt-loadout-finishes [aria-pressed="true"]::before { background: var(--accent); box-shadow: inset 0 -4px var(--plum); }
+.vt-loadout-finishes button { min-width: 44px; color: white; padding: 0 .55em; }
+.vt-loadout-finishes button::before { background: #503072; }
+.vt-loadout-finishes button::after {
+  content: ""; display: inline-block; width: .78em; height: .78em; margin-left: .28em;
+  border-radius: 50%; border: 1px solid; background: #223c76; vertical-align: -.06em;
+}
+.vt-loadout-finishes [data-finish="suiha"]::after { background: #50bda2; }
+.vt-loadout-finishes [aria-pressed="true"] { color: var(--plum); }
+.vt-loadout-finishes [aria-pressed="true"]::before { background: var(--accent); box-shadow: inset 0 -3px #8667a6; }
 
 /* 装備中の札には紫の印。選択中の札は金の紙と右上のカーソルで区別する。 */
 .vt-loadout-cards {
-  display: grid; grid-auto-flow: column; grid-auto-columns: calc(12.8 * var(--u)); gap: var(--u);
-  padding: .42em var(--edge) .8em; overflow-x: auto; overscroll-behavior-x: contain;
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc(10.2 * var(--u)); gap: var(--u);
+  padding: .85em var(--edge) 1em; overflow-x: auto; overscroll-behavior-x: contain;
   scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--violet) var(--wash);
   background: linear-gradient(165deg, var(--paper) 40%, transparent), var(--menu-mark), var(--wash);
 }
-.vt-loadout-cards:not(:has(> :nth-child(3))) { justify-content: center; grid-auto-columns: calc((100% - var(--u)) / 2); }
+.vt-loadout-cards:not(:has(> :nth-child(4))) { justify-content: center; }
+.vt-loadout-cards:not(:has(> :nth-child(3))) { grid-auto-columns: calc(14 * var(--u)); }
 .vt-loadout-cards .vt-loadout-card {
-  position: relative; min-width: 0; display: grid; grid-template-rows: calc(7.6 * var(--u)) auto; align-content: start;
+  position: relative; min-width: 0; display: grid; grid-template-rows: calc(9.6 * var(--u));
   gap: .3em; padding: .35em .27em; scroll-snap-align: center; text-align: center; overflow-wrap: anywhere;
   border: 2px solid var(--hairline); border-radius: 2px; background: white; color: var(--plum);
   box-shadow: 2px 3px var(--hairline); font-size: max(13px, calc(1.4 * var(--u))); line-height: 1.3;
@@ -1155,20 +1175,30 @@
   content: ""; position: absolute; right: 0; top: 0; width: 1.45em; height: 1.45em; background: var(--plum);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 63% 55%, 16% 84%, 45% 38%);
 }
-.vt-loadout-card > b { text-wrap: balance; letter-spacing: -.04em; }
-.vt-loadout-card > b > span { white-space: nowrap; }
+/* 札の読み上げは正式名。視覚上は大見出し以外に名前を繰り返さない。 */
+.vt-loadout-card > b, .vt-loadout-position > span {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.vt-loadout-tag {
+  grid-area: 1 / 1; align-self: end; justify-self: center; z-index: 1; max-width: 100%;
+  font-size: max(12px, calc(1.35 * var(--u))); line-height: 1.25; letter-spacing: -.03em;
+  padding: .1em .5em; background: var(--plum); color: white; clip-path: var(--menu-cut);
+}
 .vt-loadout-card:disabled { color: var(--r-dim); cursor: default; }
 .vt-loadout-card:disabled .vt-loadout-icon { opacity: .5; }
 .vt-loadout-badge {
   grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 1; clip-path: var(--menu-cut);
   background: var(--violet); color: white; font-size: 12px; font-weight: 700; padding: .15em .55em;
 }
-.vt-loadout-icon { grid-area: 1 / 1; }
-.vt-loadout-card:disabled .vt-loadout-badge { align-self: center; background: #6a2044; }
+.vt-loadout-icon { grid-area: 1 / 1; filter: drop-shadow(0 2px #35195542); }
+.vt-loadout-card:has(.vt-loadout-tag) .vt-loadout-icon { margin-bottom: 1.5em; }
+.vt-loadout-card:disabled .vt-loadout-badge { justify-self: center; background: #6a2044; line-height: 1.1; padding-inline: .42em; }
 .vt-loadout footer { padding-block: .55em; background: linear-gradient(111deg, #321956 58%, transparent 58.2%), var(--plum); }
-.vt-loadout footer div { flex: 1; display: grid; line-height: 1.35; }
-.vt-loadout footer span { font-size: .9em; color: #d7baff; }
+.vt-loadout-current:not([hidden]) { display: grid; line-height: 1.35; text-wrap: balance; }
+.vt-loadout footer span { font-size: .9em; color: #e3d1ff; }
 .vt-loadout footer b { font-size: 1.06em; }
+.vt-loadout-current:has(b[hidden]) > span { font-weight: 700; color: var(--accent); font-size: 1.05em; }
+.vt-loadout-current:has(b[hidden]) > span::before { content: "✓"; margin-right: .6em; }
 .vt-loadout .vt-loadout-ok {
   text-align: center; flex: none; min-height: 48px; width: 35%; height: calc(6.6 * var(--u)); clip-path: var(--menu-cut);
   background: var(--highlight); color: var(--plum); font: 900 calc(2.35 * var(--u)) var(--gothic);
@@ -1177,8 +1207,12 @@
 .vt-loadout-ok::after { content: "›"; margin-left: .45em; font: 900 1.3em/1 var(--display); }
 .vt-loadout-ok:disabled { filter: grayscale(1) brightness(.7); }
 @container vtshell (min-aspect-ratio: 39 / 73) {
-  .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(5.7 * var(--u)) auto; }
+  .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(8 * var(--u)); }
   .vt-loadout-band { min-height: calc(5 * var(--u)); }
+  .vt-loadout-position, .vt-loadout-effect { font-size: 12px; }
+  .vt-loadout-sample:not([hidden]) { flex-direction: column; gap: 0; }
+  .vt-loadout-sample > span { line-height: 1; }
+  .vt-loadout-effect { bottom: 11%; }
   .vt-loadout-stand span { font-size: 12px; writing-mode: horizontal-tb; text-align: center; padding: 0 .4em; }
   .vt-loadout-stand { grid-template: minmax(0,1fr) auto / minmax(0,1fr); }
 }

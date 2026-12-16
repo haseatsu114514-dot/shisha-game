@@ -1807,6 +1807,9 @@ await suite(suiteName, async (runCheck) => {
     await menu("cover").waitFor({ state: "hidden" });
     await menu("group-shisha").waitFor();
     assert.equal(await page.locator(t("menu-equipment")).count(), 0, "閉じた分類の中身はまだ作らない");
+    const previewStrip = menu("group-shisha").locator(".s-dm-equip-strip");
+    assert(await previewStrip.isVisible(), "持ち物の見出しに今の装備を表示");
+    assert.equal(await previewStrip.locator(".rs-crop").count(), 4);
     await tab("agenda").tap();
     assert.equal(await menu("schedule").getAttribute("aria-expanded"), "false");
     await menu("schedule").tap();
@@ -1816,11 +1819,14 @@ await suite(suiteName, async (runCheck) => {
     await menu("change").tap();
     await menu("slot-bowl").waitFor();
     assert.equal(await tab("items").getAttribute("aria-pressed"), "true");
+    assert(await previewStrip.isHidden(), "装備欄が開いたら見出しから重複する絵を外す");
     assert(await menu("slot-rig").isDisabled(), "自分の台がない時は支給台を表示するだけ");
     assert.match(await menu("slot-rig").innerText(), /大会支給/);
     await menu("slot-bowl").tap();
     const model = page.locator(".vt-loadout-name");
     assert.equal(await model.textContent(), "〈月白〉シリコンボウル");
+    assert.match(await page.locator(".vt-loadout-spec").innerText(), /容量.*12g/s, "交換前は今の性能が見える");
+    assert(await page.locator(".vt-loadout-current").isHidden(), "装備中と同じ品名は下段に重ねない");
     await page.locator(t("vt-loadout-suiha")).tap();
     assert.equal(await model.textContent(), "〈青磁〉シリコンボウル");
     assert.equal(await page.locator(".vt-loadout-delta tbody").count(), 0, "仕上げ違いに性能差はない");
@@ -1832,9 +1838,18 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator(".vt-loadout-position").textContent(), "候補 4 / 4");
+    assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).locator(".vt-loadout-tag").innerText(), "みんと");
+    assert(await page.locator(t("vt-loadout-suiha")).isHidden(), "仕上げを替えられない機材は見本を隠す");
+    assert.match(await page.locator(".vt-loadout-current").innerText(), /シリコンボウル/);
     await page.locator(t("sheet-setup-compare")).tap();
     const resume = page.locator(t("sheet-setup-compare-close"));
     await resume.waitFor();
+    assert.equal(await body.locator(".s-dm-compare-stats").count(), 4);
+    assert.equal(await body.locator(".s-equipment-guide").count(), 0, "最初は性能一覧だけを表示");
+    await menu("compare-details").tap();
+    await body.locator(".s-equipment-set-preview").waitFor();
+    assert.equal(await body.locator(".s-equipment-compare-list .s-equipment-guide").count(), 4);
+    assert.equal(await body.locator(".s-equipment-guide").count(), 5, "4候補に加えて一式の性能も開く");
     await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
     const resumeRect = await resume.boundingBox(), compareArea = await body.boundingBox();
     assert(resumeRect.y >= compareArea.y - 1 && resumeRect.y + resumeRect.height <= compareArea.y + compareArea.height + 1,
