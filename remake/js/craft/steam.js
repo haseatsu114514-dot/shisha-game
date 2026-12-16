@@ -919,7 +919,7 @@ export async function runSteamDodge(cs) {
         if (dim !== shownDim) { shownDim = dim; heart.classList.toggle("shield-dim", dim); }
         const earnedGraze = !inv && grazesThisFrame > 0;
         if (earnedGraze) grazes += grazesThisFrame;
-        if (earnedGraze || time - rankTick >= .25 || time >= dur) {
+        if (earnedGraze || time - rankTick >= .1 || time >= dur) {
           rankTick = time;
           rankProgress = Math.min(1, unhitTime / dur);
           rankElapsed = Math.min(1, time / dur);

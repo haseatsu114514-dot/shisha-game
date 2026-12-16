@@ -247,6 +247,7 @@ test('collision publishes the settled score at the last displayed progress in bo
     await h.startCountdown(); h.countdown.resolve(); await flush();
     for (let i = 0; i < 14; i++) h.advanceFrame(50);
     assert(h.metrics.rank.at(-1).progress > 0);
+    assert(new Set(h.metrics.rank.map(s => s.progress)).size >= 4, "最初の700msも無傷の時間を小刻みに反映する");
     h.hitNextBullet();
     let before;
     for (let i = 0; i < 12 && h.metrics.rank.at(-1).score === 100; i++) {

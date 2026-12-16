@@ -162,8 +162,9 @@ const RECORDED_SE = {
 const WATER_LOOP = "water_loop.wav", WATER_END = "water_end.wav";
 const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 
-const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
+const seAllowed = () => audioUnlocked && !!ctx && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
+const seEnabled = () => seAllowed() && ctx.state === "running";
 
 export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
@@ -305,23 +306,42 @@ export function createTetsukoVoices() {
   } };
 }
 
+const rankImpacts = {
+  surge: "craft_rank/surge.mp3", leap: "craft_rank/leap.mp3", fall: "craft_rank/fall.mp3",
+};
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
-export function createCraftRankCue() {
+export function createCraftRankCue(take) {
+  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
+  const voiceId = take || "ice";
+  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
+  const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
+    ? `craft_rank/${folder}${grade}.mp3` : null;
   let request = 0, voice = null;
   const stop = () => {
     request++;
     voice?.stop(.04);
     voice = null;
   };
-  return { stop, async play(grade) {
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
-    stop();
-    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
+  return {
+    stop,
+    warm(grade) {
+      const file = rankCallFile(grade);
+      if (file && seAllowed() && !rotateHeld) return loadSeBuffer(file);
+    },
+    async play(grade) {
+      const file = rankCallFile(grade);
+      if (!file) return;
+      stop();
+      // 初回タップで AudioContext が復帰中でも、デコードを始めておく。
+      if (!seAllowed() || rotateHeld) return;
+      const token = request, start = performance.now();
+      const buffer = await loadSeBuffer(file);
+      // 飛び級などで先読みが間に合わなければ、次の操作に遅れて声が重なるのを防ぐ。
+      if (!buffer || token !== request || rotateHeld || performance.now() - start > 450) return;
+      voice = recordedVoice(file, { gain: .9 });
+    },
+  };
 }
 
 function fadeRecordedVoice(voice, gain, seconds, fade) {
@@ -1121,7 +1141,18 @@ function justChime(rate = 1) {
   noise({ dur: .25, vol: .08, filter: 8000, type: "highpass" });
 }
 
+let lastRankImpact = -Infinity;
 export const SE = {
+  prepareRankImpacts() {
+    if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
+  },
+  // 連打はひとまとまりにする。降格・飛び級は直前の加点音で消さない。
+  rankImpact(kind) {
+    if (!seEnabled() || rotateHeld) return;
+    if (kind === "surge" && ctx.currentTime - lastRankImpact < .48) return;
+    lastRankImpact = ctx.currentTime;
+    recordedVoice(rankImpacts[kind], { gain: kind === "surge" ? .7 : .92 });
+  },
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },

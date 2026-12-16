@@ -54,7 +54,7 @@ function readSnapshot(input) {
   const marks = stepFill === null ? { next: null, floor: null } : { next: unit("next", value.marks), floor: unit("floor", value.marks) };
   const debt = stepFill === null ? 0 : unit("debt", value) ?? 0;
   return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
-    stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
+    step: stepFill === null ? "" : value.step ?? "", stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
 }
 
 const motionAllowed = () => !document.hidden && !document.body.classList.contains("reduce-shake")
@@ -205,6 +205,8 @@ export function mirrorCraftRankMeter(meter, source) {
   const width = source && !source.hidden ? source.firstElementChild.style.width : "";
   const shown = meter.firstElementChild.style.width;
   if (meter.hidden !== !width) meter.hidden = !width;
+  const step = source?.dataset.step ?? "";
+  if (meter.dataset.step !== step) meter.dataset.step = step;
   for (const key of ["--rank-move-time", "--rank-move-ease"]) {
     const value = source?.style.getPropertyValue(key) || "";
     if (meter.style.getPropertyValue(key) === value) continue;
@@ -246,6 +248,7 @@ export function buildCraftRank(initial = null) {
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
   let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0, losses = 0, hits = 0;
+  let drawStart = null;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -266,7 +269,7 @@ export function buildCraftRank(initial = null) {
     picture.src = art;
   };
   // miss は、その更新がミス（浅い穴・被弾・余分な吸いなど）による時。減った分を赤い光で見せる（#4567）。
-  const update = (input, { animate = true, announce = true, pulse = false, miss = false } = {}) => {
+  const update = (input, { animate = true, announce = true, pulse = false, miss = false, drawing = false } = {}) => {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
@@ -287,6 +290,11 @@ export function buildCraftRank(initial = null) {
       draw(compact, next, next.compact, token, true);
     }
     meter.hidden = next.progress === null;
+    if (next.step !== before?.step) meter.dataset.step = next.step;
+    if (drawing) meter.dataset.drawing = "1";
+    else if (meter.dataset.drawing) delete meter.dataset.drawing;
+    if (meter.dataset.drawDelta !== undefined) delete meter.dataset.drawDelta;
+    if (next.reset || next.progress === null) drawStart = null;
     if (next.progress === null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
@@ -310,24 +318,32 @@ export function buildCraftRank(initial = null) {
       // 増減は「借り」も含めた位置で見る（左端を割った後のミスも減りとして光らせる）。
       const signed = width - next.debt * 100;
       const delta = signed - displayedWidth;
+      // 吸っている間は幅だけ追従。小刻みな減少を連打せず、一口ぶんの増減に一度だけ反応する。
+      if (drawing) drawStart ??= displayedWidth;
+      const change = drawing ? 0 : signed - (drawStart ?? displayedWidth);
+      if (!drawing && drawStart !== null) {
+        // 縦画面でも最後のフレームの差ではなく、吸い始めからの増減（帯に対する%）を使う。
+        meter.dataset.drawDelta = String(Math.round(change * 100) / 100);
+        drawStart = null;
+      }
       let lossFlash = false;
-      if (delta) {
+      if (delta || change) {
         // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて弾むように伸びる。減る時は一気に落ちる。
         // 次の工程へ移った時は縮む動きを見せずに戻す。
-        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : next.reset ? 0 : 120;
+        const duration = drawing ? 110 : delta > 0 ? Math.min(680, 130 + 58 * delta) : next.reset ? 0 : 120;
         meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
-        const ease = next.reset ? "" : delta >= 3 ? SPRING_EASE : delta < 0 ? DROP_EASE : "";
+        const ease = next.reset || drawing ? "" : delta >= 3 ? SPRING_EASE : delta < 0 ? DROP_EASE : "";
         if (ease) meter.style.setProperty("--rank-move-ease", ease);
         else meter.style.removeProperty("--rank-move-ease");
-        const shownFill = parseFloat(fill.style.width) || 0;
+        const shownFill = Math.max(0, signed - change);
         fill.style.width = `${width}%`;
         displayedWidth = signed;
-        if (pulse && delta > 0) {
+        if (pulse && change > 0) {
           meter.dataset.gain = String(++gains);
           if (!mirrored) pulseRankMeter(meter);
         }
         // ミスで減った時と、帯の5%以上まとめて減った時は赤く光らせ、減った分を残像で見せる。手際の秒のような小さな減りは光らせない。
-        lossFlash = stepped && !next.reset && (miss ? delta < 0 : delta <= -5);
+        lossFlash = stepped && !next.reset && (miss ? change < 0 : change <= -5);
         if (lossFlash) {
           meter.dataset.loss = String(++losses);
           if (!mirrored) {

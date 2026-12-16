@@ -343,7 +343,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio) }, { pulse, miss });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -608,6 +608,7 @@ export async function runHoles(cs) {
         press.errMs = errMs;
         press.angle = entry.angle;
         rot.cursor++;
+        publishRank(false, t);
         judged(judge, JUDGE_KIND[judge], entry.angle, ring.r);
         syncAim();
       } else {
