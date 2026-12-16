@@ -38,7 +38,7 @@ dialog.rb-sheet {
   border-block: 1px solid var(--rb-line); background: #191328; overflow: hidden;
 }
 .rb-match { height: clamp(100px, 21dvh, 210px); }
-.rb-poster { position: relative; background: linear-gradient(120deg, #12244e, #36588d); color: white; }
+.rb-poster { position: relative; overflow: hidden; background: linear-gradient(120deg, #12244e, #36588d); color: white; }
 .rb-poster:nth-child(2) { background: linear-gradient(60deg, #973550, #420e28); }
 .rb-poster::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0a0718f7, transparent 38%);
@@ -49,9 +49,10 @@ dialog.rb-sheet {
 }
 .rb-crest { position: absolute; height: 102%; opacity: .36; top: 0; left: -15%; }
 .rb-poster:nth-child(2) .rb-crest { left: auto; right: -15%; }
-.rb-head { position: absolute; height: 68%; aspect-ratio: 1; top: 43%; left: 48%; transform: translate(-50%, -50%); }
+/* VSと同じく、この枠の左上が顔の中心。原画の向きは人物ごとに合わせる。 */
+.rb-head { position: absolute; height: min(68%, 28vw); aspect-ratio: 1; top: 43%; left: 43%; }
 .rb-portrait { position: absolute; max-width: none; filter: drop-shadow(0 1px 8px #110f26a1); }
-.rb-poster:nth-child(2) .rb-head { left: 52%; transform: translate(-50%, -50%) scaleX(-1); }
+.rb-poster:nth-child(2) .rb-head { left: 57%; }
 .rb-vs, .rb-tally {
   position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%,-50%);
   font: italic 900 clamp(32px, 5dvh, 50px)/1 Georgia,serif; color: #fff2c9; text-shadow: 0 2px #391418, 0 0 10px #110719;

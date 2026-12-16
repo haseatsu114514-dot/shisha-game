@@ -32,8 +32,21 @@ export const HEADS = {
   ageha: [52, 26.8, 35.5], kumicho: [51, 23, 39], kuraudo: [52, 14.5, 23],
   ayatori: [50, 24.5, 35], steve: [54, 17.5, 24], volk: [56.5, 17.8, 26.5],
   master_hookah: [50, 23.8, 30.5], sheikh: [49, 22.8, 22.5], shisha_9000: [54, 26, 41.5],
-  da_silva: [50, 23.5, 23.5], dr_charcoal: [47, 30.5, 57],
+  da_silva: [50, 23.5, 23.5], dr_charcoal: [46, 24, 40],
 };
+
+// はじめは原画のまま画面右を向く。一対一では右を向いた相手だけ左へ返す。
+const RIGHT_FACING_RIVALS = new Set(["kumicho", "kuraudo", "steve", "volk", "da_silva", "shisha_9000"]);
+
+// 申し込み、名乗り、VSで顔の中心を同じ基準点に置く。紋と文字は反転しない。
+export function versusPortraitStyle(id, duel) {
+  const [x, y, height] = HEADS[id] || [50, 25, 40];
+  const flip = duel && RIGHT_FACING_RIVALS.has(id);
+  return {
+    width: `${10000 / height}%`, top: `${-100 * y / height}%`,
+    left: `${-100 * (flip ? 100 - x : x) / height}%`, transform: flip ? "scaleX(-1)" : "",
+  };
+}
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
 const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
@@ -47,7 +60,7 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, tint) {
+function fighter(id, tint, duel) {
   const art = graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
   const shop = SHOPS[id];
@@ -59,10 +72,9 @@ function fighter(id, tint) {
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
-  const [x, y, height] = HEADS[id] || [50, 25, 40];
   const portrait = art && el("img.vs-art", {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
+    style: versusPortraitStyle(id, duel),
   });
   const panel = el("div.vs-fighter", {
     dataset: { id }, style: { "--tint": tint },
@@ -180,7 +192,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : impact + 2200;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
-  const cast = ids.map((id, i) => fighter(id, colors[i]));
+  const cast = ids.map((id, i) => fighter(id, colors[i], ids.length === 2));
   const intro = still || short ? title?.card : overture(cast, title);
   const urls = [DIAL, MARK, MEDALLION, SCROLLS, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });

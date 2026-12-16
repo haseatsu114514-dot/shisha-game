@@ -4,7 +4,7 @@ import { DB, realName, faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
 import { BATTLE_ROSTER } from "../core/battle-roster.js";
 import { fxMode } from "../craft/fx.js";
-import { HEADS } from "../chapters/battle-versus.js";
+import { versusPortraitStyle } from "../chapters/battle-versus.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { rivalPlan } from "./rival-judging.js";
 import { rivalTaunt } from "./rival-lines.js";
@@ -49,9 +49,8 @@ function openSheet(test, label, valid, render) {
 }
 
 function poster(who) {
-  const [x, y, h] = HEADS[who];
   const img = picture(graphicIntro(who, "vertical-poster").portrait, "rb-portrait");
-  Object.assign(img.style, { width: (10000 / h) + "%", left: (-100 * x / h) + "%", top: (-100 * y / h) + "%" });
+  Object.assign(img.style, versusPortraitStyle(who, true));
   return el("div.rb-poster", [
     picture(characterCrest(who), "rb-crest"), el("div.rb-head", [img]),
     el("b", nameOf(who)),

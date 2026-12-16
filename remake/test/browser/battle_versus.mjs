@@ -9,6 +9,15 @@ import { RIVALS } from "../../js/daily/rival-judging.js";
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
+const mirrored = ["kumicho", "kuraudo", "steve", "volk", "da_silva", "shisha_9000"];
+
+async function checkFacing(portraits, ids) {
+  const flips = await portraits.evaluateAll(imgs => imgs.map(img => {
+    const transform = getComputedStyle(img).transform;
+    return transform !== "none" && new DOMMatrix(transform).a < 0;
+  }));
+  assert.deepEqual(flips, ids.map(id => ids.length === 2 && mirrored.includes(id)), ids.join(" / "));
+}
 
 async function eventTitle(page, chapter) {
   const event = page.locator(".battle-vs .vs-event");
@@ -43,6 +52,7 @@ async function closeups(page, count) {
   assert.equal(new Set(marks.map(m => m.src)).size, count);
   assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
   assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
+  await checkFacing(intro.locator(".vs-detail"), marks.map(m => m.id));
   if (count === 4) {
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
       const cut = n.getAnimations().find(a => a.animationName === "vs-arrive");
@@ -73,6 +83,7 @@ async function lineup(page, ids) {
   assert.deepEqual(await players.evaluateAll(nodes => nodes.map(n => n.dataset.id)), ids);
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
   assert.equal(await players.locator(".vs-art").count(), ids.length);
+  await checkFacing(players.locator(".vs-art"), ids);
   assert.equal(await players.locator(".vs-shop").count(), ids.length);
   assert.doesNotMatch((await page.locator('.vs-fighter:not([data-id="sheikh"])').allTextContents()).join(""), /所属/);
   if (ids.includes("sheikh")) {
@@ -268,6 +279,36 @@ await suite("battle-versus", async check => {
     await lineup(page, ids);
     await checkCaptions(page);
   }, { ...tall, reducedMotion: "reduce" });
+
+  await check("rival-invite-portraits", async page => {
+    await page.evaluate(async () => { (await import("./js/core/state.js")).newGame().chapter = 5; });
+    for (const charId of Object.keys(RIVALS)) {
+      await page.evaluate(async charId => {
+        const { state } = await import("./js/core/state.js");
+        const { chooseRivalBattle } = await import("./js/daily/rival-screen.js");
+        window.inviteDone = chooseRivalBattle(state, [{ charId, enabled: true }], () => true, () => {});
+      }, charId);
+      const ids = ["hajime", charId];
+      const portraits = page.locator(".rb-portrait");
+      await checkFacing(portraits, ids);
+      const centered = await portraits.evaluateAll(async (imgs, ids) => {
+        const { HEADS } = await import("./js/chapters/battle-versus.js");
+        await Promise.all(imgs.map(img => img.decode()));
+        return imgs.every((img, i) => {
+          const [x, y] = HEADS[ids[i]];
+          const panel = img.closest(".rb-poster").getBoundingClientRect();
+          const art = img.getBoundingClientRect();
+          const flip = getComputedStyle(img).transform !== "none";
+          const cx = (art.left + art.width * (flip ? 100 - x : x) / 100 - panel.left) / panel.width;
+          const cy = (art.top + art.width * y / 100 - panel.top) / panel.height;
+          return cx > .38 && cx < .62 && cy > .35 && cy < .5;
+        });
+      }, ids);
+      assert(centered, charId + "の申込で両者の顔を各枠の中央に置く");
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.inviteDone);
+    }
+  }, tall);
 
   await check("rival-duels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });

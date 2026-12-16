@@ -42,7 +42,7 @@ const STANDING_FACE_X = {
 // 完成絵の frame に当てはめて着地点を出す。個別の安全余白で顔が右へずれる絵にも追従する。
 // pakki は前髪で目が隠れるため口の中心を画像で測った。
 const GRAPHIC_FACE_X = {
-  adam: 490, ageha: 536, da_silva: 520, dr_charcoal: 448, emil: 520,
+  adam: 490, ageha: 536, da_silva: 520, dr_charcoal: 470, emil: 520,
   hajime: 576, hiyori: 400, kumicho: 512, ayatori: 528, uezono: 496,
   maki: 528, mashiro: 496, master_hookah: 500, minto: 512, mukai_master: 535,
   sensu: 448, naru: 464, noor: 470, oneesan: 480, pakki: 520, kuraudo: 496,

@@ -32,7 +32,7 @@ const FRAME_OVERRIDES = {
   adam: {width: 808, left: -110, top: 4, right: 92.9, vertical: {width: 70.31, left: -15.86, top: 1.49}},
   ageha: {width: 691, left: -94, top: -11, fade: 14, vertical: {width: 60.14, left: -11.98, top: 0.17}},
   da_silva: {width: 900, left: -185, top: -5, right: 91.6, vertical: {width: 86.08, left: -23.79, top: -0.66}},
-  dr_kemuri: {width: 785, left: -100, top: -105, fade: 14, right: 94.3, vertical: {width: 58.0, left: -9.5, top: 0.2}},
+  dr_kemuri: {width: 698, left: -52, top: -11, fade: 14, right: 99.2, vertical: {width: 60.73, left: -9.92, top: 0.14}},
   emil: {width: 1024, left: -170, top: 11, right: 79.1, vertical: {width: 98.66, left: -32.24, top: -0.57}},
   hajime: {width: 716, left: -135, top: -36, fade: 14, vertical: {width: 62.0, left: -11.32, top: 0.4}},
   hiyori: {width: 686, left: 0, top: -6, fade: 14, right: 93.3, vertical: {width: 58.05, left: -6.58, top: 1.1}},
