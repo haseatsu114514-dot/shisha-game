@@ -66,7 +66,7 @@ export const view = `
       <button class="leave home round" aria-label="戻る" hidden>${icon("back")}</button>
     </header>
     <button class="faris">
-      <img alt="">
+      <span class="faris-stage" aria-hidden="true"><img alt=""></span>
       <span class="talk">
         <strong>ファーリス</strong>
         <span class="lines" aria-live="polite" aria-atomic="true"></span>
