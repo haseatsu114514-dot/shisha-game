@@ -53,4 +53,14 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.ok(M.rivalBattleResultLines("naru", "draw").length >= 1);
 }
 
+// あげはの呼称（#5591）: 交際中かつ初デート lover_ageha_lv1 読了時のみ呼び捨て、それ以外は「あげはさん」
+{
+  const innerOf = (s) => M.rivalBattleResultLines("ageha", "win", s).find((l) => l.speaker === "hajime").text;
+  assert.ok(innerOf({ lovers: ["ageha"], loverEventsSeen: ["lover_ageha_lv1"] }).includes("あげはに勝てた"));
+  assert.ok(innerOf({ lovers: ["ageha"], loverEventsSeen: [] }).includes("あげはさんに勝てた"), "初デート前は維持");
+  assert.ok(innerOf({ lovers: [], loverEventsSeen: ["lover_ageha_lv1"] }).includes("あげはさんに勝てた"), "交際中でなければ維持");
+  assert.ok(innerOf({}).includes("あげはさんに勝てた"));
+  assert.ok(innerOf(null).includes("あげはさんに勝てた"));
+}
+
 console.log("rival battle: PASS (level-scaled baselines, win/draw/lose judging, _battle_wins + chapter win recording, result lines)");
