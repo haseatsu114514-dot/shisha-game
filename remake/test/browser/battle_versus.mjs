@@ -54,9 +54,11 @@ async function closeups(page, count) {
   }
   const details = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => [
     n.querySelector(".vs-detail").src, n.querySelector(".vs-id b").textContent, n.querySelector(".vs-id span").textContent,
+    n.style.getPropertyValue("--tint"),
   ]));
   assert.deepEqual(details, await page.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => [
     n.querySelector(".vs-art").src, n.querySelector(".vs-name").textContent, n.querySelector(".vs-shop").textContent,
+    n.style.getPropertyValue("--tint"),
   ])));
   assert(await intro.locator("img").evaluateAll(async imgs => {
     await Promise.all(imgs.map(img => img.decode()));
@@ -87,6 +89,8 @@ async function lineup(page, ids) {
   assert(panels.every(p => p.name && p.shop), "全員の名前と所属を表示");
   assert(panels.every(p => p.head > 0 && p.head === panels[0].head && p.color));
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
+  assert.deepEqual(panels.slice(0, 2).map(p => p.color.trim()), ids.length === 2
+    ? ["#3150a2", "#b51c37"] : ["#b51c37", "#3150a2"], "一対一は上のはじめが青、四人戦は従来の入場色");
   assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());

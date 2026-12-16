@@ -35,7 +35,9 @@ const HEADS = {
 };
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
-const COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
+const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
+// 一対一は上のはじめが青。大会の入場順と配色は変えない。
+const DUEL_COLORS = [CUP_COLORS[1], CUP_COLORS[0]];
 
 // 四人戦は中央の紋章の上下に二人ずつ。顔と名札の間を縦の光で区切る。
 const center = [50, 50];
@@ -44,7 +46,7 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, index) {
+function fighter(id, tint) {
   const art = graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
   const shop = SHOPS[id];
@@ -62,7 +64,7 @@ function fighter(id, index) {
     style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
   const panel = el("div.vs-fighter", {
-    dataset: { id }, style: { "--tint": COLORS[index] },
+    dataset: { id }, style: { "--tint": tint },
   }, [
     el("div.vs-plane", [
       el("div.vs-back", [
@@ -79,7 +81,7 @@ function fighter(id, index) {
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, crest, urls: [art?.portrait, storeLogoUrl(shop), crest] };
+  return { panel, portrait, name, label, crest, tint, urls: [art?.portrait, storeLogoUrl(shop), crest] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -97,7 +99,7 @@ function protectCaptions(ctx, node) {
 }
 
 // 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
-function discharge(ctx, four) {
+function discharge(ctx, four, colors) {
   const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
   const point = ([x, y]) => [cx * (x / 50 - 1), cy * (y / 50 - 1)];
   const stroke = (path, color, width) => {
@@ -111,7 +113,7 @@ function discharge(ctx, four) {
   };
   ctx.clearRect(-cx, -cy, cx * 2, cy * 2);
   for (const [i, seam] of (four ? SEAMS : DUEL).entries()) {
-    const color = COLORS[i];
+    const color = colors[i];
     const points = seam.map(point);
     const arc = (spread, step) => points.slice(1).flatMap((end, j) => bolt(...points[j], ...end, spread, step));
     const spine = arc(four ? 6 : 10, 9);
@@ -135,13 +137,13 @@ function discharge(ctx, four) {
 // シーシャの紋を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
-  const strips = cast.map(({ portrait, name, label, crest }, i) => {
+  const strips = cast.map(({ portrait, name, label, crest, tint }) => {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
       art.onerror = () => art.remove();
     }
-    return el("div.vs-strip", { style: { "--tint": COLORS[i], "--letters": [...name].length } }, [
+    return el("div.vs-strip", { style: { "--tint": tint, "--letters": [...name].length } }, [
       crest && el("img.vs-print", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
       el("div.vs-zoom", [art]),
       el("div.vs-id", [
@@ -174,7 +176,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
-  const cast = ids.map(fighter);
+  const colors = four ? CUP_COLORS : DUEL_COLORS;
+  const cast = ids.map((id, i) => fighter(id, colors[i]));
   const intro = still ? title?.card : overture(cast, title);
   const urls = [DIAL, MARK, MEDALLION, SCROLLS, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
@@ -220,7 +223,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         protectCaptions(ctx, node);
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.lineJoin = "round";
-        discharge(ctx, four);
+        discharge(ctx, four, colors);
       });
       resize.observe(node);
     }

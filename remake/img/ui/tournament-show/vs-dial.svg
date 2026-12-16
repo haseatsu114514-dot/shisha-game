@@ -1,22 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250 -250 500 500" fill="none" stroke="#121219">
-  <!-- 三重の環。各四分円の長針と、その間の短い目盛り。 -->
-  <defs>
-    <g id="bezel">
-      <path stroke-width="1.5" d="M15-203A204 204 0 0 1 203-15M22-196A197 197 0 0 1 196-22"/>
-      <path fill="#121219" d="M13-187A188 188 0 0 1 114-150L95-155A185 185 0 0 0 20-181ZM187-13A188 188 0 0 0 150-114L155-95A185 185 0 0 1 181-20Z"/>
-      <path d="M0-246L9-195L0-154L-9-195ZM0-226V-170" stroke-width="2"/>
-      <path fill="#121219" d="M0-242L9-195L0-170L3-195Z"/>
-      <g transform="rotate(45)">
-        <path fill="#121219" d="M0-231L8-202L23-192L10-192L0-168L-10-192H-23L-8-202Z"/>
-        <path fill="#fff" d="M0-212L5-195L0-184L-5-195Z"/>
-        <path d="M-24-200L0-217L24-200M-32-179L-14-182L0-158L14-182L32-179"/>
-      </g>
-    </g>
-  </defs>
-  <circle r="161"/><circle r="169" stroke-width="2.5"/>
-  <circle r="176" stroke-width="7" stroke-dasharray="2.4 4.5115"/>
-  <circle r="212" stroke-width="1.2"/>
-  <circle r="217" stroke-width="3" stroke-dasharray="1 22.505"/>
-  <use href="#bezel"/><use href="#bezel" transform="rotate(90)"/>
-  <use href="#bezel" transform="rotate(180)"/><use href="#bezel" transform="rotate(270)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#111218">
+  <!-- 輪郭を描き切らずに抜けていく、輪の外側の煙。 -->
+  <path d="M18 205C6 110 97 9 198 28C97 29 38 107 18 205Z"/>
+  <path d="M45 108C56 65 119 19 167 14C122 26 67 72 45 108Z"/>
+  <path d="M380 156C335 24 284 56 213 13C288 39 365 32 380 156Z"/>
+  <path d="M381 195C407 293 281 399 204 372C303 371 362 279 381 195Z"/>
+  <path d="M376 259C354 330 289 377 236 386C296 366 342 316 376 259Z"/>
+  <path d="M16 241C55 333 119 343 186 380C79 352 36 327 16 241Z"/>
 </svg>

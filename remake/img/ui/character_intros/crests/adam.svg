@@ -1,29 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400" fill="#fff6df">
-  <title>アダム・双林檎と八角</title>
-  <defs>
-    <g id="tree">
-      <path fill-rule="evenodd" d="M8-71C33-159 102-106 150-159C146-127 128-105 96-99L120-99Q92-72 47-81Q18-85 8-71Z
-        M26-94Q42-112 103-117Q53-104 26-94Z"/>
-      <path d="M27-117L48-159L49-137L95-160L76-136L110-143Q49-123 27-117Z"/>
-      <path d="M79-47Q68-93 34-96Q66-117 90-53Z M123-78L155-111L165-82L179-88L176-56L148-74Z"/>
-      <path fill-rule="evenodd" d="M144-66C199-33 195 42 142 87L168 74C154 115 82 144 46 112Q111 118 138 60Q195-2 144-66Z
-        M86 122Q125 119 148 94Q122 112 86 122Z"/>
-      <path d="M165 47L197 7L182 46L190 45L155 75Z
-        M127 131L78 139L85 151L45 143L18 113Q67 148 127 131Z"/>
-      <path fill="currentColor" stroke="#fff6df" stroke-width="6" d="M12-39C26-72 52-62 80-46C126-89 189-41 147 35C131 65 110 92 83 80Q70 74 49 86C24 81 6 27 12-39Z"/>
-      <path d="M95-41Q151-64 144-7Q138-41 95-41Z M132 8L139-5L141 11L128 28Z"/>
-      <path fill="#14111e" d="M23-22Q21 20 65 60L50 57L63 72Q34 65 21 23L33 34Q19 6 23-22Z
-        M51-43Q81-30 106-45Q84-17 51-43Z M117 33Q111 55 93 66Q105 41 117 33Z"/>
-      <path d="M2 104Q30 144 57 168Q24 158 13 145L0 194Z"/>
-    </g>
-    <path id="seed" fill-rule="evenodd" d="M0 5Q-26-23 0-61Q26-23 0 5ZM0-13Q7-24 0-43Q-7-24 0-13Z"/>
-    <g id="pair"><use href="#seed"/><use href="#seed" transform="rotate(45)"/></g>
-  </defs>
-  <use href="#tree" color="#a2d63b"/><use href="#tree" color="#f02f45" transform="scale(-1 1)"/>
-  <path fill-rule="evenodd" d="M0-196L22-146L0-62L-22-146ZM0-168L-10-143L0-104L10-143Z"/>
-  <path d="M0-50C21-12 37 54 71 68L0 146L-71 68C-37 54-21-12 0-50Z" fill="#12111b"/>
-  <g transform="translate(0 68)">
-    <use href="#pair"/><use href="#pair" transform="rotate(90)"/><use href="#pair" transform="rotate(180)"/><use href="#pair" transform="rotate(270)"/>
-    <circle r="9" fill="#15131c"/><circle r="5" fill="#ffd560"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <title>アダム・二つで一つのダブルアップル</title>
+  <!-- 実は画面の左が緑、右が赤。輪郭の切れ目を煙が一本、上へ通る。 -->
+  <path fill="#b8e347" d="M189 138C106 53 21 121 29 219C35 288 86 359 133 367C167 373 175 351 201 351C86 258 271 201 189 138Z"/>
+  <path fill="#ff5145" d="M210 126C294 62 380 129 369 223C360 296 314 361 265 367C244 370 231 346 216 338C150 275 296 203 210 126Z"/>
+  <path fill="#fff7e6" d="M196 116C183 55 210 23 242 11C228 35 201 60 215 105Z
+    M178 96C151 95 111 97 68 28C114 28 169 31 178 96Z
+    M222 90C245 45 300 38 333 53Q306 99 222 90Z
+    M136 140C69 118 32 211 80 256Q74 171 136 140Z"/>
+  <path fill="#11121b" d="M130 293C115 275 122 259 155 241Q153 309 130 293Z
+    M262 241Q295 259 283 281C277 296 250 287 262 241Z"/>
 </svg>

@@ -14,33 +14,26 @@
   background: #100f16;
   animation: vs-cut .19s var(--gate) ease-in forwards;
 }
-/* 初手は紙白。外輪だけを回し、二筋の煙は正立したままレンズを抜ける。 */
+/* 白地に煙が立ち上がり、ひとつの円になる。人物の帯を出す直前まで白を保つ。 */
 .vs-shutter {
   position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; overflow: hidden;
-  background: #fff; animation: vs-snap .12s calc(var(--reveal) - .12s) forwards;
+  background: #fff; animation: vs-snap .07s calc(var(--reveal) - .07s) forwards;
 }
-.vs-shutter::before, .vs-shutter::after {
-  content: ""; position: absolute; width: 1px; height: calc(50% - 44cqw);
-  background: #17151c;
+.vs-sigil, .vs-dial { position: absolute; width: min(68cqw, 38cqh); }
+.vs-dial { width: min(90cqw, 50cqh); opacity: 0; }
+.battle-vs[data-mode="full"] .vs-dial { animation: vs-eddy var(--reveal) linear both; }
+.battle-vs[data-mode="full"] .vs-sigil { animation: vs-rise var(--reveal) linear both; }
+@keyframes vs-eddy {
+  from { rotate: -52deg; scale: .67; opacity: 0; }
+  13% { opacity: .4; }
+  44% { rotate: 6deg; scale: 1.24; opacity: 0; }
+  to { rotate: 22deg; scale: 1.4; opacity: 0; }
 }
-.vs-shutter::before { top: 0; }
-.vs-shutter::after { bottom: 0; }
-.vs-dial, .vs-sigil { position: absolute; width: 94%; }
-.vs-sigil { width: 65%; }
-.battle-vs[data-mode="full"] .vs-dial { animation: vs-lens var(--reveal) linear both; }
-.battle-vs[data-mode="full"] .vs-sigil { animation: vs-stamp var(--reveal) linear both; }
-@keyframes vs-lens {
-  from { transform: rotate(-60deg) scale(1.6); }
-  32% { transform: rotate(-12deg) scale(.92); }
-  56% { transform: rotate(-4deg) scale(.98); }
-  76% { transform: rotate(0deg) scale(1); animation-timing-function: ease-in; }
-  to { transform: rotate(15deg) scale(2.8); }
-}
-@keyframes vs-stamp {
-  from { scale: .55; opacity: 0; }
-  27% { scale: .95; opacity: 1; }
-  76% { scale: 1; animation-timing-function: ease-in; }
-  to { scale: 2.9; }
+@keyframes vs-rise {
+  from { translate: 0 22%; scale: .74; opacity: 0; animation-timing-function: ease-out; }
+  22% { translate: 0 2%; scale: .96; opacity: 1; }
+  79% { translate: 0 -1%; scale: 1.015; opacity: 1; animation-timing-function: ease-in; }
+  to { translate: 0 -8%; scale: 1.82; opacity: 0; }
 }
 @keyframes vs-snap { to { opacity: 0; } }
 @keyframes vs-cut { from { clip-path: inset(0); } to { clip-path: inset(50% 0); } }
@@ -178,7 +171,7 @@
 }
 .vs-back::before {
   content: ""; background: var(--dial) center / contain no-repeat;
-  scale: 1.38; filter: invert(1); opacity: .15;
+  scale: 1.38; filter: invert(1); opacity: .09;
 }
 .vs-personal { scale: 1.54; opacity: .42; filter: brightness(.08); }
 .battle-vs:not([data-mode="still"]) .vs-back {
@@ -209,7 +202,7 @@
 }
 @keyframes vs-revolve {
   from { rotate: calc(var(--side) * 55deg); scale: 2; }
-  80% { rotate: 0deg; scale: 1.31; opacity: .32; }
+  80% { rotate: 0deg; scale: 1.31; opacity: .18; }
   to { rotate: calc(var(--side) * -9deg); }
 }
 .vs-head { top: 16%; left: 31%; width: var(--head); filter: drop-shadow(-5px 0 #14121c); }
@@ -271,8 +264,8 @@
 }
 .battle-vs[data-count="4"] .vs-mark { height: 20%; }
 .vs-emblem img { position: absolute; }
-.vs-scrolls { filter: invert(1); z-index: -1; width: 100%; height: 100%; object-fit: contain; }
-.vs-medallion { width: calc(.69 * var(--diameter)); opacity: .7; filter: invert(1) hue-rotate(180deg); }
+.vs-scrolls { filter: invert(1); opacity: .54; z-index: -1; width: 100%; height: 100%; object-fit: contain; }
+.vs-medallion { width: calc(.74 * var(--diameter)); opacity: .46; filter: invert(1); }
 .vs-type {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(57cqw, 32cqh);
   text-align: center; font: 700 11cqw/1 var(--serif);
@@ -323,9 +316,9 @@
   82% { scale: 1.055; }
   to { scale: 1.2; }
 }
-/* 冒頭の輪と煙を合図の背に置く。 */
+/* 対戦開始の背面は煙を薄く残す。 */
 .vs-emblem {
-  --diameter: min(48cqw, 24cqh);
+  --diameter: min(48cqw, 24cqh); --seat-opacity: .15;
   position: absolute; inset: 2% 1%; display: grid; place-items: center;
 }
 .battle-vs[data-count="4"] .vs-emblem { --diameter: min(48cqw, 19cqh); }
@@ -354,7 +347,7 @@
 }
 @keyframes vs-unfurl {
   0%, 10% { clip-path: inset(0 50%); opacity: 0; }
-  32%, 78% { clip-path: inset(0); opacity: .36; scale: 1.55; }
+  32%, 78% { clip-path: inset(0); opacity: .17; scale: 1.22; }
   to { scale: 1; }
 }
 @keyframes vs-flux {
