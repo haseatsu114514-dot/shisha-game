@@ -9,7 +9,22 @@ const expected = "https://haseatsu114514-dot.github.io/shisha-game/promo/";
 const entry = process.env.PROMO_URL || "http://127.0.0.1:8124/promo/";
 const evidence = process.env.PROMO_PROOF;
 if (evidence) fs.mkdirSync(evidence, { recursive: true });
-const screen = (page, name) => evidence && page.screenshot({ path: path.join(evidence, name + ".png") });
+const screen = async (page, name) => {
+  if (!evidence) return;
+  // Capture the actual artwork, not the empty frame before lazy-loaded images arrive.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((done) => requestAnimationFrame(done));
+    const visible = [...document.images].filter((img) => {
+      if (!img.getAttribute("src") || img.closest("details:not([open])") || getComputedStyle(img).visibility === "hidden") return false;
+      const r = img.getBoundingClientRect();
+      return r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    });
+    await Promise.all(visible.map((img) => img.decode()));
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await page.screenshot({ path: path.join(evidence, name + ".png") });
+};
 const openSection = (page, id) => page.locator(id).evaluate((node) => node.scrollIntoView({ behavior: "instant", block: "start" }));
 const catalog = ["#story", "#character", "#system", "#world", "#gallery", "#spec"];
 const sizes = [
@@ -54,14 +69,34 @@ const sizes = [
       assert.equal(new URL(await page.locator(".fan [data-share]").getAttribute("href")).searchParams.get("url"), expected);
       if (["desktop", "mobile", "compact"].includes(name)) await screen(page, "after-" + name);
       assert.equal(await page.locator(".reel-auto").isVisible(), false);
+      if (name === "mobile") {
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await page.locator(".reel-auto").click();
+        assert.equal(await page.locator(".reel-auto").getAttribute("aria-pressed"), "true");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.locator(".reel-auto").waitFor({ state: "hidden" });
+        assert.equal(await page.locator(".reel-auto").getAttribute("aria-pressed"), "false");
+      }
       await page.locator('.reel-tab[data-kv="town"]').press("ArrowRight");
       await page.waitForFunction(() => document.querySelector('.reel-tab[data-kv="minto"]').getAttribute("aria-pressed") === "true");
       assert.equal(await page.locator(".hero .kv.is-on").getAttribute("data-kv"), "minto");
       await page.locator('.reel-tab[data-kv="minto"]').press("ArrowLeft");
       await page.waitForFunction(() => document.querySelector('.reel-tab[data-kv="town"]').getAttribute("aria-pressed") === "true");
+      await page.locator(".read-opening").click();
+      assert.equal(new URL(page.url()).hash, "#intro");
+      if (["desktop", "mobile", "compact"].includes(name)) await screen(page, "after-" + name + "-intro");
+      for (const branch of ["accept", "hesitate"]) {
+        const choice = page.locator(`#intro details[data-branch="${branch}"]`);
+        await choice.locator("summary").press("Enter");
+        assert.equal(await choice.locator(".answer").isVisible(), true);
+        assert.equal(await page.locator("#intro details[open]").count(), 1);
+      }
+      await page.locator("#intro details[open] summary").press("Enter");
+
       if (width <= 820) {
         await page.locator(".head-menu").click();
         assert.equal(await page.locator(".head-menu").getAttribute("aria-expanded"), "true");
+        assert.equal(await page.locator(".head-nav a").first().evaluate((a) => a === document.activeElement), true);
         await page.keyboard.press("Escape");
         assert.equal(await page.locator(".head-menu").getAttribute("aria-expanded"), "false");
         assert.equal(await page.locator(".head-menu").evaluate((a) => a === document.activeElement), true);
@@ -78,6 +113,22 @@ const sizes = [
         assert.deepEqual(sizes, [width, width], name + " unexpected horizontal page scroll at " + id);
         if (["desktop", "mobile"].includes(name)) await screen(page, "after-" + name + "-" + id.slice(1));
       }
+      await openSection(page, "#system");
+      const selectedPanel = () => page.locator(".step:not([hidden])").getAttribute("id");
+      for (const [key, id] of [["ArrowRight", "talk"], ["End", "contest"], ["Home", "street"], ["ArrowLeft", "contest"]]) {
+        await page.locator('.flow-nav [aria-selected=true]').press(key);
+        assert.equal(await selectedPanel(), "play-" + id);
+        assert.equal(await page.evaluate(() => document.activeElement.id), "tab-" + id);
+      }
+      await page.locator("#tab-craft").click();
+      assert.equal(await selectedPanel(), "play-craft");
+      await page.locator("#play-craft .shot").first().press("Enter");
+      assert.equal(await page.locator("#lightbox .lightbox-count").textContent(), "1 / 2");
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await page.locator("#lightbox .lightbox-count").textContent(), "2 / 2");
+      await page.keyboard.press("Escape");
+      await page.locator("#lightbox").waitFor({ state: "hidden" });
+
       await openSection(page, "#character");
       const castFirst = page.locator('.cast-tab[data-cast="hajime"]');
       await castFirst.press("ArrowRight");
@@ -130,6 +181,11 @@ const sizes = [
     const noJS = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await noJS.goto(entry);
     assert.equal(await noJS.locator(".hero-cta a[data-play-link]").getAttribute("href"), "../remake/");
+    await noJS.locator(".read-opening").click();
+    await noJS.locator('#intro [data-branch="hesitate"] summary').click();
+    assert.equal(await noJS.locator("#intro details[open] .answer").isVisible(), true);
+    assert.equal(await noJS.locator(".flow-nav").isVisible(), false);
+    assert.equal(await noJS.locator(".flow .step:visible").count(), 4);
     const stillOpens = new URL(await noJS.locator(".screenshot-shelf .shot").first().getAttribute("href"), entry).href;
     await noJS.locator(".screenshot-shelf .shot").first().click();
     await noJS.waitForURL(stillOpens);

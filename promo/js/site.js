@@ -5,7 +5,6 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-  const calm = motionPreference.matches;
   const narrow = matchMedia("(max-width: 820px)");
   document.documentElement.classList.add("js");
 
@@ -25,7 +24,7 @@
   const centerIn = (strip, item) => {
     if (!strip || !item || strip.scrollWidth <= strip.clientWidth + 1) return;
     const left = item.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
-    strip.scrollTo({ left: left - strip.clientWidth / 2 + item.clientWidth / 2, behavior: calm ? "auto" : "smooth" });
+    strip.scrollTo({ left: left - strip.clientWidth / 2 + item.clientWidth / 2, behavior: motionPreference.matches ? "auto" : "smooth" });
   };
 
   // ── 「遊ぶ」ボタン。<body data-play="soon"> にすると、リンクを止めて「近日公開」に変える ──
@@ -46,24 +45,30 @@
     } catch { /* 元のリンクのまま */ }
   }
 
-  // ── ヘッダー: ヒーローを過ぎたら地を敷く／狭い画面のメニュー ──
+  // ── スクロール中の背景と狭い画面のメニュー ──
   const head = $("#head");
   const hero = $("#top");
-  if (head && hero && "IntersectionObserver" in window) {
-    new IntersectionObserver(([entry]) => head.classList.toggle("is-solid", !entry.isIntersecting),
-      { rootMargin: "-72px 0px 0px 0px", threshold: 0.12 }).observe(hero);
-  }
   const menu = $(".head-menu");
   const nav = $("#nav");
+  const shadeHead = () => head.classList.toggle("is-solid", scrollY > 36 || nav.classList.contains("is-open"));
+  addEventListener("scroll", shadeHead, { passive: true });
+  shadeHead();
   const setMenu = (open) => {
     nav.classList.toggle("is-open", open);
     menu.setAttribute("aria-expanded", String(open));
     document.body.style.overflow = open ? "hidden" : "";
-    if (open) head.classList.add("is-solid");
+    shadeHead();
+    if (open) $("a", nav).focus({ preventScroll: true });
   };
   if (menu && nav) {
     menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") !== "true"));
-    nav.addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
+    head.addEventListener("click", (event) => { if (event.target.closest("a") && nav.classList.contains("is-open")) setMenu(false); });
+    head.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && nav.classList.contains("is-open") && !head.contains(event.relatedTarget)) setMenu(false);
+    });
+    document.addEventListener("click", (event) => {
+      if (nav.classList.contains("is-open") && !head.contains(event.target)) setMenu(false);
+    });
     addEventListener("keydown", (event) => {
       if (event.key === "Escape" && nav.classList.contains("is-open")) {
         setMenu(false);
@@ -116,13 +121,14 @@
       now.firstElementChild.textContent = tab.dataset.name;
       now.lastElementChild.textContent = tab.dataset.place;
     }
-    loadKv(kvs[(next + 1) % kvs.length]); // 次の1枚だけ先に読む
+    if (automatic) loadKv(kvs[(next + 1) % kvs.length]); // 自動送りのときだけ1枚先を読む
   };
   const playKv = () => {
     clearInterval(kvTimer);
     if (automatic && !motionPreference.matches && kvs.length > 1) {
       kvTimer = setInterval(() => {
-        if (!document.hidden && (!$(".hero-reel")?.contains(document.activeElement) || document.activeElement === reelAuto)) {
+        if (!document.hidden && hero.getBoundingClientRect().bottom > 0
+          && (!$(".hero-reel")?.contains(document.activeElement) || document.activeElement === reelAuto)) {
           kvMoved = true;
           showKv(kvIndex + 1);
         }
@@ -198,12 +204,44 @@
     showCast(castTabs[(current + step + castTabs.length) % castTabs.length].dataset.cast);
   });
 
+  // ── 遊びかた。台本・セーブ・ゲーム本体には触れず、静的な画面写真の組を切り替える ──
+  const flowNav = $(".flow-nav");
+  if (flowNav) {
+    const buttons = $$("button", flowNav);
+    const panels = buttons.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+    const choose = (index) => {
+      buttons.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].hidden = !active;
+      });
+    };
+    buttons.forEach((tab, i) => {
+      panels[i].setAttribute("role", "tabpanel");
+      panels[i].setAttribute("aria-labelledby", tab.id);
+      tab.addEventListener("click", () => choose(i));
+      tab.addEventListener("keydown", (event) => {
+        const count = buttons.length;
+        const next = { ArrowRight: (i + 1) % count, ArrowLeft: (i + count - 1) % count,
+          Home: 0, End: count - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        choose(next);
+        buttons[next].focus({ preventScroll: true });
+      });
+    });
+    choose(0);
+    flowNav.hidden = false;
+  }
+
   // ── 舞台: 昼と夜の地図、店の切り替え ──
   const town = $(".town");
   if (town) {
     for (const button of $$(".tone button", town)) {
       button.addEventListener("click", () => {
         town.dataset.tone = button.dataset.tone;
+        $(".map-day", town).setAttribute("aria-hidden", String(button.dataset.tone !== "day"));
         for (const other of $$(".tone button", town)) other.setAttribute("aria-pressed", String(other === button));
       });
     }
@@ -262,7 +300,7 @@
       if (event.target !== shelf || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault();
       const dir = event.key === "ArrowRight" ? 1 : -1;
-      shelf.scrollBy({ left: dir * shelf.clientWidth * .66, behavior: calm ? "auto" : "smooth" });
+      shelf.scrollBy({ left: dir * shelf.clientWidth * .66, behavior: motionPreference.matches ? "auto" : "smooth" });
     });
   }
   const showShot = (index) => {
@@ -313,7 +351,7 @@
   let ticking = false;
   const drift = () => {
     ticking = false;
-    if (!strip) return;
+    if (!strip || motionPreference.matches) return;
     const vh = innerHeight;
     const box = strip.parentElement.getBoundingClientRect();
     if (box.bottom < 0 || box.top > vh) return;
@@ -327,14 +365,27 @@
       strip.style.transform = "translate3d(" + (progress * 4).toFixed(2) + "%, 0, 0)";
     }
   };
-  if (!calm && strip) {
-    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
-    addEventListener("resize", drift, { passive: true });
-    drift();
+  if (strip) {
+    const scheduleDrift = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(drift); }
+    };
+    const syncDrift = () => {
+      if (motionPreference.matches) {
+        removeEventListener("scroll", scheduleDrift);
+        removeEventListener("resize", scheduleDrift);
+        strip.style.removeProperty("transform");
+      } else {
+        addEventListener("scroll", scheduleDrift, { passive: true });
+        addEventListener("resize", scheduleDrift, { passive: true });
+        drift();
+      }
+    };
+    motionPreference.addEventListener("change", syncDrift);
+    syncDrift();
   }
 
   const reveal = $$(".sec-head, .intro-head, .intro-body, .chapter-text, .chapter-art, .chapter-rest li, .step-text, .judge, .world-lead, .spec-table, .fan");
-  if ("IntersectionObserver" in window && !calm) {
+  if ("IntersectionObserver" in window && !motionPreference.matches) {
     const seen = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
