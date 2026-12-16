@@ -4866,13 +4866,17 @@ await suite(suiteName, async (runCheck) => {
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
       await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
-      assert.equal(await coal.locator(".vtc-coal-tong").count(), 2);
+      assert.equal(await coal.locator(".vtc-coal-tong").count(), 1);
+      assert.equal(await coal.locator(".vtc-tong-jaw").count(), 2);
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
       assert(await coal.evaluate(n => {
-        const [back, front] = [...n.querySelectorAll(".vtc-tong-jaw")].map(jaw => jaw.getScreenCTM());
-        // 同じ丸穴から両側に開く。画面座標で手前の腕は常に奥の腕より時計回り。
-        return Math.hypot(front.e - back.e, front.f - back.f) < 1 && back.a * front.b - back.b * front.a > 0;
-      }), "both jaws share one pivot and stay on their own side");
+        const rect = n.getBoundingClientRect(), center = rect.x + rect.width / 2;
+        const [left, right] = [...n.querySelectorAll(".vtc-tong-jaw")].map(jaw => jaw.getScreenCTM());
+        const tip = new DOMPoint(43, 140);
+        const a = tip.matrixTransform(left), b = tip.matrixTransform(right);
+        return Math.hypot(left.e - right.e, left.f - right.f) < 1 && Math.abs(left.e - center) < 1
+          && Math.abs(a.y - b.y) < 1 && a.x < center - rect.width * .4 && b.x > center + rect.width * .4;
+      }), "one centered grip, with level tips on opposite sides of the coal");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
       assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
