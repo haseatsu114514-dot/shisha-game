@@ -1,0 +1,246 @@
+import { CARDS, createMatch, heats, nextRound, preview, act, choose } from "./ichidai-blend.js";
+import { calmFlash } from "../core/transition-kit.js";
+import { card, detail, face, colors, suitMark, range } from "./ichidai-artwork.js";
+import { who, board, versus, result, heatColors, breakdown, journey } from "./ichidai-field.js";
+
+export function openTable({ setup, root, scene, panel, smoke, desk, modal, showHints }) {
+  const g = createMatch(setup), [me] = g.players;
+  const reduced = calmFlash(), controller = new AbortController();
+  const { signal } = controller, opts = {signal}, history = [];
+  let intro, drag, suppress = false, busy = true, index = null, heat = me.heat, focus = null, finished = false;
+  const node = key => scene.querySelector(`[data-test="ichi-${key}"]`);
+  const wait = ms => new Promise(resolve => setTimeout(resolve, reduced ? Math.min(45, ms) : ms));
+  async function delay(ms) {
+    await wait(ms);
+    while (panel.open && !signal.aborted) await wait(100);
+    return !signal.aborted;
+  }
+  function animate(el, frames, duration, delay = 0) {
+    if (!reduced && el) el.animate(frames, { duration, delay, easing: "cubic-bezier(.22,.76,.27,1)", fill: "backwards" });
+  }
+  function render() {
+    if (signal.aborted || finished || intro) return;
+    scene.innerHTML = board(g,{heat,index,busy,hints:showHints(),focus});
+  }
+  function point(el) {
+    const r = el.getBoundingClientRect(), a = root.getBoundingClientRect();
+    return {x:r.x + r.width/2 - a.x, y:r.y + r.height/2 - a.y};
+  }
+  function layer(cls, html, pos) {
+    const el = document.createElement("div");
+    el.className = "effect " + cls;
+    el.innerHTML = html;
+    if (pos) Object.assign(el.style, {left: pos.x+"px", top: pos.y+"px"});
+    root.append(el);
+    return el;
+  }
+  function info(id, r) {
+    modal(r ? "出した札" : "手札の詳細", `<div class="library-card">${card(id)}</div>${detail(id)}
+      ${r ? `<p class="board-stats">熱 ${journey(r)}<br>${breakdown(r)} ＝ ${r.points}点</p>` : ""}`);
+  }
+  function log(roundOnly) {
+    const rows = history.filter(r => !roundOnly || r.round === g.round);
+    const html = rows.map(r => `<p><b>注文 ${r.round}　${who(g,r.side)}　${CARDS[r.id].name}</b><br>
+      熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}</p>`).join("");
+    modal(roundOnly ? "得点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
+    if (!roundOnly) {
+      const body = panel.querySelector(".panel-body");
+      body.scrollTop = body.scrollHeight;
+    }
+  }
+  function cancel() {
+    if (intro) { begin(); return true; }
+    if (busy || finished || (index === null && heat === me.heat)) return false;
+    index = null;
+    heat = me.heat;
+    render();
+    return true;
+  }
+  function select(i) {
+    index = i;
+    desk.play("select");
+    render();
+  }
+  function adjust(n) {
+    if (!heats(g).includes(heat + n)) return;
+    heat += n;
+    render();
+    desk.play(n > 0 ? "play" : "mix");
+    const pos = point(scene.querySelector(".station.side-0 .ember-light"));
+    smoke.burst(pos.x,pos.y,heatColors[heat],.6);
+    animate(scene.querySelector(".chosen"),[{ scale:1.4 },{ scale:1 }],210);
+  }
+  function click(key) {
+    if (key === "vs") return begin();
+    if (key === "log" || key === "receipt") return log(key === "receipt");
+    if (key === "pile") {
+      const remaining = [...new Set(me.deck)].sort((a,b) => CARDS[a].lo-CARDS[b].lo);
+      return modal(`残りの山札　${me.deck.length}枚`, `<p>適温が低い順</p><div class="timeline">${remaining.map(id =>
+        `<p>${suitMark(CARDS[id].suit)}　${range(CARDS[id])}　${CARDS[id].name} ×${me.deck.filter(k => k === id).length}</p>`).join("")}</div>`);
+    }
+    if (key === "order") {
+      const order = g.orders[g.round-1], next = g.orders[g.round];
+      return modal("今回のご注文", `<div class="timeline"><p>${suitMark(order.suit)} の札を出すと＋1点</p>
+        <p>札を出した直後の熱が ${range(order)} なら＋1点</p>
+        <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p>
+        ${next && g.winner === null ? `<p><b>次のご注文</b><br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
+    }
+    if (busy || finished) return;
+    const [what, side, k] = key.split("-");
+    if (what === "seat") {
+      const r = g.players[side].plays[k];
+      if (r) return info(r.id,r);
+      if (node(key).classList.contains("target")) return play();
+      return;
+    }
+    if (key === "next" && g.review) {
+      if (g.winner !== null) {
+        finished = true;
+        scene.innerHTML = result(g);
+        desk.play(g.winner === 0 ? "win" : g.winner === 1 ? "lose" : "turn");
+        if (g.winner === 0) smoke.burst(root.clientWidth/2,root.clientHeight*.52,"#ffdf88",2);
+        return;
+      }
+      nextRound(g);
+      desk.play("turn");
+      return progress();
+    }
+    if (g.turn || g.review) return;
+    if (what === "hand") return index === +side ? cancel() : select(+side);
+    if (key === "inspect" && index !== null) return info(me.hand[index]);
+    if (key === "cancel") return cancel();
+    if (key === "cool" || key === "warm") return adjust(key === "cool" ? -1 : 1);
+    if (key === "commit") return play();
+  }
+
+  async function play() {
+    const move = {index, heat};
+    if (busy || g.turn || !preview(g,move)) return;
+    busy = true;
+    if (await perform(move)) await progress();
+  }
+  async function progress() {
+    busy = true;
+    render();
+    if (g.turn && !g.review) {
+      if (!await delay(500)) return;
+      if (!await perform(choose(g))) return;
+    }
+    busy = false;
+    render();
+    if (g.review) {
+      const win = g.review.winner;
+      desk.play(win === 0 ? "skill" : "turn");
+      if (win !== 2) {
+        const pos = point(node("score-"+win));
+        smoke.burst(pos.x,pos.y,"#ffdf88",1.5);
+      }
+    }
+  }
+
+  // 予告と同じ手を一度だけ解決する。相手の手番でも、手元の目盛りには自分の台の熱を表示する。
+  async function perform(move) {
+    const r = preview(g,move);
+    if (!r) return false;
+    const p = g.players[r.side], slot = `seat-${r.side}-${p.plays.length}`;
+    const from = point(node(r.side ? "score-1" : "hand-"+move.index));
+    index = null;
+    if (!r.side) heat = r.heat;
+    focus = r;
+    render();
+    const to = point(node(slot)), hook = point(scene.querySelector(`.station.side-${r.side} .ember-light`));
+    const el = layer("flying",card(r.id),to);
+    if (r.side) {
+      desk.play("draw");
+      const a = { x:root.clientWidth*.5-to.x, y:root.clientHeight*.34-to.y };
+      const mid = `translate(${a.x}px,${a.y}px) scale(1.42)`;
+      animate(el,[{opacity:0,transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(.55)`},
+        {opacity:1,transform:mid,offset:.26},{transform:mid,offset:.68},{transform:"none"}],970);
+    } else {
+      animate(el,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-6deg)`},{transform:"none"}],325);
+    }
+    if (!await delay(r.side ? 970 : 325)) return false;
+    el.remove();
+    act(g,move);
+    history.push({...r, round:g.round});
+    heat = me.heat;
+    focus = null;
+    render();
+    desk.play(r.pair ? "mix" : "play");
+    smoke.trail(to.x,to.y,hook.x,hook.y,colors(r.id));
+    smoke.haze(hook.x,hook.y,colors(r.id));
+    smoke.burst(to.x,to.y,heatColors[r.after],r.pair ? 1.35 : .72);
+    if (r.from !== r.after) animate(node("heat-"+r.side),[{scale:1.25},{scale:1}],420);
+    animate(node("score-"+r.side),[{scale:1.55,color:"#ffec9a"},{scale:1}],490);
+    if (!r.side && !g.review) animate(node("hand-"+move.index),
+      [{opacity:0,transform:"translate(32%,50%) rotate(20deg)"},{opacity:1,transform:"none"}],300);
+    if (r.pair === 2 && !reduced) {
+      const line = p.plays.map(x => CARDS[x.id].name).join(" × ");
+      const banner = layer("pair-bonus", `${face(p.id)}<span><small>相性抜群　＋2点</small>${line}</span>`);
+      if (!await delay(1030)) return false;
+      banner.remove();
+    }
+    return r.side && !g.review ? true : delay(330);
+  }
+  function begin() {
+    if (!intro || signal.aborted) return;
+    clearTimeout(intro);
+    intro = null;
+    busy = false;
+    render();
+    desk.play("draw");
+    me.hand.forEach((_,i) => animate(node("hand-"+i),
+      [{opacity:0,transform:"translate(50%,74%) rotate(14deg)"},{opacity:1,transform:"none"}],330,i*65));
+  }
+  scene.innerHTML = versus(g,reduced);
+  desk.play("start");
+  intro = setTimeout(begin, reduced ? 420 : 1880);
+
+  // タップでは確認、ドラッグでは自分の次の空席で離したときだけ出す。
+  function stopDrag() {
+    if (!drag) return;
+    drag.el?.remove();
+    drag.over?.classList.remove("aim");
+    drag = null;
+  }
+  function aimed(e) { return document.elementFromPoint(e.clientX,e.clientY)?.closest(".seat.target"); }
+  root.addEventListener("pointerdown", e => {
+    suppress = false;
+    if (!e.isPrimary || e.button !== 0 || busy || panel.open || g.review || finished) return;
+    const key = e.target.closest("button")?.dataset.test;
+    if (!key?.startsWith("ichi-hand-")) return;
+    const i = +key.split("-").at(-1);
+    if (preview(g,{index:i,heat})) drag = {index:i,x:e.clientX,y:e.clientY};
+  }, opts);
+  root.addEventListener("pointermove", e => {
+    if (!drag || !e.isPrimary) return;
+    if (!drag.el) {
+      if (Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10) return;
+      root.setPointerCapture(e.pointerId);
+      drag.el = layer("flying ghost",card(me.hand[drag.index]));
+      select(drag.index);
+    }
+    const area = root.getBoundingClientRect();
+    drag.el.style.left = e.clientX-area.x+"px";
+    drag.el.style.top = e.clientY-area.y-45+"px";
+    drag.over?.classList.remove("aim");
+    drag.over = aimed(e);
+    drag.over?.classList.add("aim");
+  },opts);
+  root.addEventListener("pointerup", e => {
+    if (!drag || !e.isPrimary) return;
+    const moving = drag.el, target = aimed(e);
+    stopDrag();
+    if (!moving) return;
+    suppress = true;
+    if (target) play(); else cancel();
+  },opts);
+  root.addEventListener("pointercancel",() => { if (drag?.el) cancel(); stopDrag(); },opts);
+  root.addEventListener("click", e => { if (suppress && e.detail) { e.preventDefault(); suppress=false; } },{capture:true,signal});
+  return { click, cancel, refresh: render, destroy() {
+    controller.abort();
+    clearTimeout(intro);
+    stopDrag();
+    root.querySelectorAll(".effect").forEach(el => el.remove());
+  }};
+}

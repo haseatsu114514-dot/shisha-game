@@ -127,9 +127,7 @@ await suite("ichidai-modes", async check => {
   }, trial("seed=11&speed=6", { viewport: { width: 320, height: 568 }, reducedMotion: "reduce" }));
 
   await check("inspect-pair-and-skip-reveal", async page => {
-    await tap(page, "menu-quick");
-    await tap(page, "vs");
-    await phase(page, "play");
+    await start(page);
     const before = await page.evaluate(() => window.__ichidai.game);
     const sheet = ui(page, "inspect-sheet");
     const report = sheet.locator(".ichi-inspect-report b");
@@ -164,15 +162,18 @@ await suite("ichidai-modes", async check => {
     assert.equal(await ui(page, "commit").innerText(), "1枚出す");
 
     await tap(page, "inspect");
+    await settle(page);
     assert.equal(await ui(page, "tab-3").getAttribute("aria-pressed"), "true");
     assert.equal(await ui(page, "pick").innerText(), "選択を外す");
     await tap(page, "tab-1");
     await tap(page, "inspect-close");
+    await sheet.waitFor({ state: "detached" });
     assert.equal(await hand(page).nth(3).getAttribute("aria-pressed"), "true");
     assert.equal(await ui(page, "preview").getAttribute("data-points"), "7");
     assert.deepEqual(await page.evaluate(() => window.__ichidai.game), before, "眺めて閉じるだけでは配札も相手の手も変えない");
 
     await tap(page, "inspect");
+    await settle(page);
     await tap(page, "tab-0");
     assert.match(await report.innerText(), /^2枚で 熱 5 → 6/);
     assert.equal(await report.locator("strong").innerText(), "9点");

@@ -42,7 +42,7 @@ assert.equal(new Set(DATA.dialogues.map((d) => d.dialogue_id)).size, DATA.dialog
 
 // ── 2. 対戦相手になりうるキャラ全員に、全部の場面 ──
 const opponents = new Set();
-for (const p of ["remake/js/ichidai-page.js"]) {
+for (const p of ["remake/js/ichidai-classic.js"]) {
   for (const m of read(p).matchAll(/opponent: \{ id: (?:params\.get\("face"\) \|\| )?"([a-z_]+)"/g)) opponents.add(m[1]);
 }
 assert.ok(opponents.size > 0, "対戦相手の指定が見つからない");
@@ -113,7 +113,7 @@ for (const [seed, kits] of [[11, ["a", "b"]], [12, ["c", "a"]], [13, ["b", "c"]]
   assert.equal(attachIchidaiLines({ root, charId: "nobody", lines: LINES }).event(ev), null);
 }
 // 4人対戦の相手（試遊ページの RIVALS）にも、全部の場面の台詞がある
-const rivals = [...read("remake/js/ichidai-page.js").matchAll(/\{ id: "([a-z_]+)", name: "[^"]+" \}/g)].map((m) => m[1]);
+const rivals = [...read("remake/js/ichidai-classic.js").matchAll(/\{ id: "([a-z_]+)", name: "[^"]+" \}/g)].map((m) => m[1]);
 assert.ok(rivals.length >= 3, "4人対戦の相手が見つからない");
 for (const who of rivals) for (const s of SCENES) assert.ok(LINES[`ichidai_${who}_${s}`]?.length, `${who} に場面 ${s} の台詞が無い`);
 console.log(`ichidai_lines: OK（相手 ${[...new Set([...opponents, ...rivals])].join("・")}／場面 ${DATA.dialogues.length}）`);
