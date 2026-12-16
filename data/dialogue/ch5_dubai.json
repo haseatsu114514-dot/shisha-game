@@ -297,7 +297,7 @@
     },
     {
       "dialogue_id": "ch5_dubai_camel_meet",
-      "comment": "第5章のドバイ（2026-11-07 オーナー決定「第4章のラクダレース／砂丘を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」）。第4章で練習レースを走っていない人が、Dr.fookah ドバイ店の店先で最初に読む（chapters/ch5-dubai.js・時間は使わない）。第4章の段階で分ける（ch5-dubai.js が読む間だけ立てる _ch5_camel_known）: 会っていなければ出会い（first）、知り合った・誘われただけなら再会と叔父さんのレースの思い出させ（again → again_shop）、本番を見た人は再会してすぐレースの話（again → again_track）。どれも翌朝のレースに誘われ、翌日以降の昼にレース場へ（本番を見ていなければ ch4_camel_watch から）。大会・王者・シェイクの正体・宿には触れない。",
+      "comment": "第5章のドバイ（2026-11-07 オーナー決定「第4章のラクダレース／砂丘を飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」）。第4章で練習レースを走っていない人が、Dr.fookah ドバイ店の店先で最初に読む（chapters/ch5-dubai.js・時間は使わない）。第4章の段階で分ける（ch5-dubai.js が読む間だけ立てる _ch5_camel_known）: 初対面（first）、知り合っただけならレースを初めて説明（again_shop）、招待を聞いていればその続き（again_invited）、見学済みならレース場の思い出（again_track）。どれも翌朝のレースに誘われ、翌日以降の昼にレース場へ（本番を見ていなければ ch4_camel_watch から）。大会・王者・シェイクの正体・宿には触れない。",
       "lines": [
         { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 1, "next_true": "again", "next_false": "first" },
         { "speaker": "faris", "face": "normal", "text": "明日の朝、レースがある。一緒に行こう" },
@@ -330,11 +330,18 @@
           { "speaker": "faris", "face": "normal", "text": "おかえり、ハジメ！" },
           { "speaker": "hajime", "face": "smile", "text": "それも百回練習したんですか？" },
           { "speaker": "faris", "face": "normal", "text": "一回。今のが一回目" },
-          { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 2, "next_true": "again_track", "next_false": "again_shop" }
+          { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 3, "next_true": "again_track", "next_false": "again_before_watch" }
+        ],
+        "again_before_watch": [
+          { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 2, "next_true": "again_invited", "next_false": "again_shop" }
         ],
         "again_shop": [
           { "speaker": "faris", "face": "normal", "text": "前に言ってた、見せたいもの。叔父さんのラクダレースなんだ" },
           { "speaker": "faris", "face": "normal", "text": "今は騎手がロボット。見たら、絶対びっくりする" }
+        ],
+        "again_invited": [
+          { "speaker": "faris", "face": "normal", "text": "そうだ、前に話した叔父さんのラクダレース、覚えてる？" },
+          { "speaker": "hajime", "face": "smile", "text": "はい。今度こそ、ロボットの騎手を見たいです" }
         ],
         "again_track": [
           { "speaker": "faris", "face": "normal", "text": "叔父さん、ハジメのこと覚えてたよ。『理解の早い子』って" },

@@ -333,7 +333,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.deepEqual([...new Set(reunion.lines.map(line => line.speaker).filter(Boolean))].sort(), ["faris", "hajime", "khalil"]);
   for (const line of reunion.lines) if (line.speaker) assert(characters.has(line.speaker), line.speaker);
   assert.doesNotMatch(reunion.lines.map(line => line.text).join(""), /大会|王者|優勝|世界一|シェイク|宿/, "the reunion stays off the tournament and the inn");
-  // 第5章の店先の場面: 第4章の段階（一時の印 _ch5_camel_known。0 会っていない・1 知り合った／誘われた・2 本番を見た）で分ける
+  // 第5章の店先の場面: 初対面・顔見知り・第4章で招待を聞いた・本番の見学済みの4通り（#5595）
   const shop = readData("dialogue/ch5_dubai").dialogues.find(row => row.dialogue_id === CH5_CAMEL_MEET.scene);
   assert(shop, "ch5_dubai_camel_meet exists");
   const known = shop.lines[0];
@@ -342,10 +342,17 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   for (const key of ["first", "again"]) assert(shop.branches[key]?.length >= 3, key);
   assert(shop.branches.first.some(line => line.type === "set_flag" && line.flag === "_met_faris"), "the first meeting introduces Faris");
   const watched = shop.branches.again.find(line => line.type === "condition");
-  assert.deepEqual([watched.condition_type, watched.flag, watched.threshold], ["flag_count", "_ch5_camel_known", 2]);
-  for (const key of [watched.next_true, watched.next_false]) assert(shop.branches[key]?.length, key);
-  assert.match(JSON.stringify(shop.branches[watched.next_false]), /ロボット/, "players who never saw a race hear about the robot jockeys");
-  assert.match(JSON.stringify(shop.branches[watched.next_true]), /理解の早い子/, "players who saw the race are remembered by Khalil");
+  assert.deepEqual([watched.condition_type, watched.flag, watched.threshold, watched.next_true, watched.next_false],
+    ["flag_count", "_ch5_camel_known", 3, "again_track", "again_before_watch"]);
+  const invited = shop.branches[watched.next_false][0];
+  assert.deepEqual([invited.condition_type, invited.flag, invited.threshold, invited.next_true, invited.next_false],
+    ["flag_count", "_ch5_camel_known", 2, "again_invited", "again_shop"]);
+  for (const key of ["first", "again_shop"]) assert.match(JSON.stringify(shop.branches[key]), /今は騎手がロボット/,
+    "players who did not hear the invitation still get the explanation");
+  assert.match(JSON.stringify(shop.branches.again_invited), /前に話した.*今度こそ、ロボットの騎手を見たい/,
+    "remember the invitation without claiming Hajime saw the race");
+  assert.doesNotMatch(JSON.stringify(shop.branches.again_invited), /今は騎手がロボット|見せたいもの/);
+  assert.match(JSON.stringify(shop.branches.again_track), /理解の早い子/, "players who saw the race are remembered by Khalil");
   const shopRows = [shop.lines, ...Object.values(shop.branches)].flat();
   assert.deepEqual([...new Set(shopRows.map(line => line.speaker).filter(Boolean))].sort(), ["faris", "hajime"]);
   assert.doesNotMatch(JSON.stringify(shopRows), /大会|王者|優勝|世界一|シェイク|宿/, "the Chapter 5 shop front stays off the tournament and the inn");
@@ -354,9 +361,10 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   // ch5-dubai.js: 店先の場面は一時の印を立てて読み、後で消す。会い直したので、レース場の前の再会（日本に帰ったんじゃ…）は読まない
   const ch5Dubai = readFileSync(new URL("../js/chapters/ch5-dubai.js", import.meta.url), "utf8");
   assert.match(ch5Dubai, /if \(chapterFiveCamelMeetDue\(owner\)\) return meetFarisAtShop\(owner\)/);
-  assert.match(ch5Dubai, /owner\.flags\[CH5_CAMEL_KNOWN\] = camel\.stage === CAMEL_STAGES\.unknown \? 0 : camel\.watched \? 2 : 1/);
+  assert.match(ch5Dubai, /owner\.flags\[CH5_CAMEL_KNOWN\] = camel\.stage === CAMEL_STAGES\.unknown \? 0 : camel\.watched \? 3 : camel\.stage/);
   assert.match(ch5Dubai, /delete owner\.flags\[CH5_CAMEL_KNOWN\]/);
   assert.match(ch5Dubai, /owner\.flags\[CAMEL_AGAIN\.flag\] = true/);
+  assert.match(ch5Dubai, /レースは明日の朝。「昼の行動」で参加しよう/);
 }
 // 初回の会話は読了まで待つ。再訪は、通いの朝のやり取り（VAR04・daily/venue-arrivals.js）を挟んでレースへ。第5章の最初の再会だけは残す。
 {

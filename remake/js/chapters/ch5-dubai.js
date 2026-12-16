@@ -112,7 +112,7 @@ const DUNES_AGAIN = Object.freeze({ scene: "ch5_dubai_dunes_again", flag: "_ch5_
 const metNoorAgain = value => !!(value.flags?.[DUNES_AGAIN.flag] || value.flags?.[noorLoverReadFlag("welcome")]);
 // 再会の場面を読む間だけ立てる印: 第4章の締めくくりのあと砂丘へ行けずに帰国し、ヌールが告白を待っている（台本の promise の分岐）
 const NOOR_PROMISE_FLAG = "_noor_ch5_promise";
-// 店先の場面を読む間だけ立てる印: 第4章のラクダレースの段階（0 会っていない・1 知り合った／誘われた・2 本番を見た。台本の分岐）
+// 店先の場面を読む間だけ立てる印: 第4章の進み具合（0 初対面・1 顔見知り・2 招待を聞いた・3 本番を見た）。
 const CH5_CAMEL_KNOWN = "_ch5_camel_known";
 // 第4章でカフェ・オアシスに通っていた（締めくくりはまだ）人の、第5章で最初の来店（再会だけを今日の来店にする）。
 const NOOR_CAFE_AGAIN = "ch5_noor_cafe_again";
@@ -443,16 +443,16 @@ async function visitCamelTrack(owner) {
   return result.used && state === owner ? { used: true, exerted: false, slotsUsed: 0 } : unused;
 }
 
-/** 第5章の店先の場面（2026-11-07 オーナー決定）。第4章の段階で出会い・知り合いの再会・本番を見た人の再会を出し分け、誘われた段階へ進める。 */
+/** 第5章の店先。第4章で会ったか、招待を聞いたか、本番を見たかで会話を分け、誘われた段階に進める。 */
 async function meetFarisAtShop(owner) {
   const camel = camelRaceRecord(owner);
-  owner.flags[CH5_CAMEL_KNOWN] = camel.stage === CAMEL_STAGES.unknown ? 0 : camel.watched ? 2 : 1;
+  owner.flags[CH5_CAMEL_KNOWN] = camel.stage === CAMEL_STAGES.unknown ? 0 : camel.watched ? 3 : camel.stage;
   let done = false;
   try { done = await read(CH5_CAMEL_MEET.scene, camelSceneBg(CAMEL_SCENES.meet), owner); } finally { delete owner.flags[CH5_CAMEL_KNOWN]; }
   if (!done || !advanceChapterFiveCamelMeet(owner)) return unused;
   owner.flags[CAMEL_AGAIN.flag] = true; // 店先で会い直したので、レース場で再会を繰り返さない
   save();
-  toast("明日の昼から、ラクダレース場へ行ける", { kind: "good" });
+  toast("レースは明日の朝。「昼の行動」で参加しよう", { kind: "good" });
   return unused;
 }
 
