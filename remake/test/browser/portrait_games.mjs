@@ -262,7 +262,7 @@ await suite("portrait-games", async check => {
             assert.match(await guide.innerText(), /「戻す」か「進める」を長押し/);
             assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
           } else if (target === ".pads") {
-            assert.match(await guide.innerText(), /光ったら長押し、０で離そう/);
+            assert.match(await guide.innerText(), /タップでON、もう一度でOFF.*１拍目.*かけっぱなし/);
           } else if (target === ".heat") {
             assert.match(await guide.innerText(), /聴き比べ[\s\S]*リクエスト[\s\S]*チャレンジ/);
           } else if (target === "#platter-a") {

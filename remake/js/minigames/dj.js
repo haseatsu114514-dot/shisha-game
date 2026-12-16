@@ -3,23 +3,40 @@ import { recordTierClear, tierOpen } from "../core/play-tiers.js";
 // DJ ミニゲームを本編から開く部品（2026-11-01 DJS10・クラブSEAM DJS12）。遊びの本体は remake/previews/dj/ をそのまま同じ画面に重ねて使う。
 // ミニゲームは時間を使わない（#2113）: 行動・日付・お金・体力は変えない。記録は state.dj に残し、
 // 心得の盤の「遊びのご褒美」（SBD39・growth.js の claimPlayRewards）が state.dj.bestRank を読んで、寝る前に感覚の火種を1つ渡す。
-import { PARTIES, SETS } from "../../previews/dj/tracks.mjs";
+import { PARTIES, SETS, SET_PARTIES, partyForSet, validOpening } from "../../previews/dj/tracks.mjs";
 
 export const DJ_RANKS = Object.freeze(["C", "B", "A", "S"]);
 // tier: ミニゲームの三段階（#3779・core/play-tiers.js）。SET 1＝初級・SET 2＝中級・SET 3＝上級。
-// 段の「クリア」は、そのセットを B ランク以上で回しきること。解放は今までどおり（前のセットを1回回しきる）。
+// 段の「クリア」は、そのセットを B ランク以上で回しきること。
 const SET_TIERS = Object.freeze(["easy", "normal", "hard"]);
 export const DJ_SETS = Object.freeze(SETS.map((set, index) => Object.freeze({ id: index + 1, name: set.name, label: set.label, tracks: set.count, tier: SET_TIERS[index], party: set.party })));
-// 夏フェスは初級の別選曲。記録・段の解放は通常の SET 1 と共通にし、保存上のセットは3つに保つ。
-const festival = PARTIES.find(party => party.id === "festival");
-export const DJ_COURSES = Object.freeze([
-  DJ_SETS[0], Object.freeze({ ...DJ_SETS[0], name: festival.name, party: festival }), ...DJ_SETS.slice(1),
-]);
-/** セットの段を除いた説明（「入門・判定は広め」→「判定は広め」）。段の名前と並べる時に重ねない。 */
-export const djSetNote = set => String(set?.label || "").replace(/^(入門|本命|上級)・/, "");
+// 初級の2パーティは記録と段の解放が共通。最初の選曲はパーティごとに覚える。
+export const DJ_COURSES = Object.freeze(DJ_SETS.flatMap((set, index) => SET_PARTIES[index].map(party =>
+  party === set.party ? set : Object.freeze({ ...set, name: party.name, party }))));
+/** セットの段を除いた説明（「初級・判定は広め」→「判定は広め」）。段の名前と並べる時に重ねない。 */
+export const djSetNote = set => String(set?.label || "").replace(/^(初級|中級|上級)・/, "");
 const rankIndex = rank => DJ_RANKS.indexOf(rank);
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
 const percent = value => Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value) : null;
+
+const partyById = party => PARTIES.find(item => item.id === (party?.id ?? party));
+
+/** 旧セーブや収録曲が変わった場合は、タイトルでそのパーティのおすすめを使う。 */
+export function djOpening(owner, party) {
+  const selected = partyById(party);
+  const pair = owner?.dj?.openings?.[selected?.id];
+  return validOpening(selected, pair) ? [...pair] : null;
+}
+
+export function saveDjOpening(owner, party, pair) {
+  const selected = partyById(party);
+  if (!record(owner) || !validOpening(selected, pair)) return false;
+  const saved = owner.dj?.openings?.[selected.id];
+  if (Array.isArray(saved) && saved.length === 2 && saved[0] === pair[0] && saved[1] === pair[1]) return false;
+  const dj = record(owner.dj) || djRecords(owner);
+  owner.dj = { ...dj, openings: { ...record(dj.openings), [selected.id]: [...pair] } };
+  return true;
+}
 
 /** 結果を検査する（DJ からの通知 {type:"dj-result",...} でも、検査済みの結果でもよい）。形の合わないものは null（記録しない）。 */
 export function readDjResult(data, set = null) {
@@ -44,7 +61,6 @@ export function djRecords(s) {
   return { sets, bestRank };
 }
 
-/** SET 1 はいつでも。SET 2・3 は前のセットを1回回しきると開く。 */
 /**
  * セットの開き方。全ミニゲーム共通の段の決まり（core/play-tiers.js・#4195 M-35）: SET 1（初級）は最初から、
  * SET 2・3 はひとつ下のセットをクリア（B 以上で回しきる）すると開く。段の記録が無い旧保存は、下のセットの自己ベストが B 以上なら開く。
@@ -73,7 +89,7 @@ export function recordDjResult(s, data) {
   const sets = Object.fromEntries(Object.entries(before.sets).map(([id, item]) => [id, { plays: item.plays, best: item.best }]));
   sets[result.set] = { plays: previous.plays + 1, best: newBest ? entry : previous.best };
   const after = djRecords({ dj: { sets } });
-  s.dj = { sets, bestRank: after.bestRank };
+  s.dj = { ...record(s.dj), sets, bestRank: after.bestRank };
   // 三段階（#3779）: B 以上で回しきったら、そのセットの段をクリア。上級（SET 3）を初めてクリアすると火種1つ（growth が精算）。
   // 達人の記録（精算を呼ぶ）より先に確定する
   const tier = DJ_SETS[result.set - 1]?.tier;
@@ -86,7 +102,7 @@ export function recordDjResult(s, data) {
  *  初めて入るまでは店名を知らないので「地下から低い音がする店」と出す。初回の出会いは ch3_club_first（dj-club.js が再生）。 */
 export const CLUB_MET_FLAG = "_club_yoru_first_done";
 export const DJ_NIGHT = Object.freeze({ id: "dj", place: "club", label: "クラブSEAMで回す",
-  reasonText: "時間は進まない。セットを選んで曲をつなぐ" });
+  reasonText: "時間は進まない。パーティを選んで曲をつなぐ" });
 export const DJ_NIGHT_FIRST = Object.freeze({ id: "dj", place: "club_unknown", label: "地下から低い音がする店をのぞく",
   reasonText: "路地の下から、音が上がってくる" });
 export const clubKnown = value => value?.flags?.[CLUB_MET_FLAG] === true;
@@ -120,11 +136,13 @@ export function djNightChoices(value, window) {
 
 /** 本編の音量設定と、自分のモニターヘッドホン（VOL07・▶の判定の幅が前後¼拍広い）を DJ へ渡す URL。
  *  best: このセットの自己ベストの点（0〜100・無ければ付けない）。結果の板が「自己ベストまであと○点」を出す（DJF07）。 */
-export function djUrl(set, { party = null, muted = false, volume = 0.5, phones = false, best = null } = {}) {
+export function djUrl(set, { party = null, opening = null, muted = false, volume = 0.5, phones = false, best = null } = {}) {
   const url = new URL("../../previews/dj/index.html", import.meta.url);
   url.searchParams.set("set", String(set));
   url.searchParams.set("embed", "1");
-  if (set === 1 && party === festival.id) url.searchParams.set("party", party);
+  const selected = partyForSet(set, party);
+  if (selected && selected !== DJ_SETS[set - 1].party) url.searchParams.set("party", selected.id);
+  if (validOpening(selected, opening)) url.searchParams.set("opening", opening.join(","));
   if (muted) url.searchParams.set("mute", "1");
   if (Number.isFinite(volume)) url.searchParams.set("vol", String(Math.max(0, Math.min(1, volume))));
   if (phones === true) url.searchParams.set("phones", "1");
@@ -134,11 +152,12 @@ export function djUrl(set, { party = null, muted = false, volume = 0.5, phones =
 
 /**
  * DJ を縦画面のまま本編・EXTRA・デバッグの host に重ねる。「戻る」か signal の中断で閉じる。
- * セットを回しきるたびに onResult(result) を呼ぶ（もう一度遊べば何度でも）。
+ * 選曲を確定したら onOpening(pair)、セットを回しきるたびに onResult(result) を呼ぶ。
  * 戻り値: { results: [...] }。閉じたら iframe は片付ける。
  */
-export function runDjSet({ host, set = 1, party = null, signal = null, muted = false, volume = 0.5, phones = false, best = null, onResult = null } = {}) {
+export function runDjSet({ host, set = 1, party = null, opening = null, signal = null, muted = false, volume = 0.5, phones = false, best = null, onOpening = null, onResult = null } = {}) {
   if (!host || !DJ_SETS.some(item => item.id === set)) return Promise.reject(new Error("DJ set unavailable"));
+  const selected = partyForSet(set, party);
   return new Promise(resolve => {
     const results = [];
     if (signal?.aborted) { resolve({ results }); return; }
@@ -166,6 +185,12 @@ export function runDjSet({ host, set = 1, party = null, signal = null, muted = f
     const listen = event => {
       if (event.source !== frame.contentWindow || event.origin !== location.origin) return;
       if (event.data?.type === "dj-exit") { finish(); return; }
+      if (event.data?.type === "dj-opening") {
+        const { pair } = event.data;
+        if (!validOpening(selected, pair)) return;
+        try { onOpening?.([...pair]); } catch (error) { console.error(error); }
+        return;
+      }
       if (event.data?.type !== "dj-result") return;
       const result = readDjResult(event.data, set);
       if (!result) return;
@@ -175,7 +200,7 @@ export function runDjSet({ host, set = 1, party = null, signal = null, muted = f
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });
     frame.addEventListener("load", () => { try { frame.contentWindow?.focus(); } catch { /* same origin only */ } }, { once: true });
-    frame.src = djUrl(set, { party, muted, volume, phones, best });
+    frame.src = djUrl(set, { party, opening, muted, volume, phones, best });
     host.append(frame);
   });
 }

@@ -234,16 +234,16 @@ summary::-webkit-details-marker { display:none }
 .burst.go { z-index:1; animation:ripple .5s both }
 @keyframes ripple { to{scale:1.5; opacity:0} }
 .pads { position:absolute; width:40cqw; bottom:.8cqw; justify-self:center; display:grid; grid-template-columns:1fr 1fr; gap:.7cqw 2cqw; text-align:center }
-.pad-label { grid-column:1/-1; font:700 2.75cqw/1.1 "Suien Gothic",sans-serif; letter-spacing:.09em; color:#ddddec; text-shadow:0 1px 2px black }
+.pad-label { grid-column:1/-1; font:700 3.1cqw/1.4 "Suien Gothic",sans-serif; letter-spacing:.06em; color:#ddddec; text-shadow:0 1px 2px black }
 .pads button,.nudge {
   border:1px solid #050507; border-radius:1.4cqw; min-height:max(44px,11.7cqw); color:#e6ebfd;
   background:linear-gradient(#3a3e4a,#23252e 35%,#1b1d24 94%,#0c0e12 95%);
   box-shadow:0 .45cqw .6cqw .2cqw #05060a,inset 0 .28cqw .2cqw #ffffff48,inset 0 0 1.3cqw #0005;
   font:900 3.2cqw/1 Arial,sans-serif; letter-spacing:.015em; text-shadow:0 1px 2px black; touch-action:none;
 }
-#fx-flanger { --fx:var(--flanger); --sound:"うねり" }
-#fx-echo { --fx:var(--echo); --sound:"こだま" }
-.pads button::before { content:var(--sound); display:block; margin-bottom:.9cqw; font:700 3cqw/1.15 "Suien Gothic",sans-serif; color:var(--fx) }
+#fx-flanger { --fx:var(--flanger); --sound:"フランジャー" }
+#fx-echo { --fx:var(--echo); --sound:"エコー" }
+.pads button::before { content:var(--sound); display:block; white-space:nowrap; margin-bottom:.9cqw; font:700 2.95cqw/1.15 "Suien Gothic",sans-serif; color:var(--fx) }
 .pads button:disabled::before { opacity:.65 }
 .mixer { margin-top:1.35cqw }
 .channels { display:grid; grid-template-columns:max(52px,18cqw) 43cqw max(52px,18cqw); justify-content:center; align-items:center; text-align:center; gap:1cqw }
@@ -346,6 +346,14 @@ summary::-webkit-details-marker { display:none }
 }
 .pick { background:radial-gradient(ellipse at 25% 50%,#3d2153,transparent 62%),radial-gradient(ellipse at 75% 42%,#0f3847,transparent 62%),#0d0b1b }
 .pick-title { font:700 3cqw var(--mono); color:var(--ok); letter-spacing:.1em }
+#pick-fx-off {
+  min-height:max(44px,11.5cqw); margin-bottom:2cqw; border-radius:1.3cqw;
+  color:#261503; background:var(--gold); font-size:3.45cqw;
+}
+.pick:has(#pick-fx-off:not([hidden])) { padding-block:1.6cqw }
+.pick:has(#pick-fx-off:not([hidden])) .pick-card { padding-block:1.1cqw; gap:.8cqw }
+.pick:has(#pick-fx-off:not([hidden])) .pick-art { width:66% }
+.pick:has(#pick-fx-off:not([hidden])) .request { margin-block:1.1cqw 0 }
 #pick-current { font:bold 3.6cqw Arial; color:#fff; letter-spacing:0 }
 .request { font-size:5cqw; margin:2.8cqw 0 1.4cqw }
 .request small { color:#dad3e5; font-size:3.35cqw }
@@ -369,7 +377,7 @@ summary::-webkit-details-marker { display:none }
 .pick-hint { text-align:left; overflow-wrap:anywhere }
 .pick-go:enabled { box-shadow:0 0 2.4cqw #ac83ff99,inset 0 -3px #0003 }
 .pick-go,.gold { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
-.pick-go,#library-apply { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
+.pick-go { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
 .pick-go:disabled { filter:grayscale(1); opacity:.55 }
 #score-result:not(:empty) {
   background:radial-gradient(ellipse at 15% 0%,#4c236c,transparent 52%),
@@ -475,6 +483,14 @@ summary::-webkit-details-marker { display:none }
 .decks[data-effect=flanger] .repeats,.decks:not([data-effect=flanger]) .sweep { display:none }
 .decks[data-effect=tail] #fx-readout { color:var(--lamp); background:#021922 }
 .decks[data-effect=tail] #fx-readout svg { opacity:var(--fx-decay) }
+.decks[data-fx-warning] #fx-readout {
+  background:var(--gold); color:#261503; box-shadow:0 0 2cqw #ff8c00a6;
+}
+.decks[data-fx-warning] #fx-readout::before {
+  content:"!"; display:grid; place-items:center; width:3.8cqw; height:3.8cqw;
+  border-radius:50%; color:var(--gold); background:#261503;
+}
+.decks[data-fx-warning] .pad-label { font-size:3.35cqw; color:var(--gold) }
 .decks[data-effect] .pads button[aria-pressed=true] {
   filter:none; color:#0a0818; text-shadow:none; border-color:var(--lamp);
   background:linear-gradient(#fff,var(--lamp) 76%); box-shadow:0 0 3.2cqw var(--lamp);

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="640" viewBox="0 0 600 640" font-family="Arial,Helvetica,sans-serif">
+<title>RUSH — CLUB SEAM</title>
+<defs>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="2.7" intercept="-.9"/></feComponentTransfer></filter>
+  <pattern id="grain" width="150" height="160" patternUnits="userSpaceOnUse"><path fill="white" filter="url(#ink)" d="M0 0H150V160H0Z"/></pattern>
+  <path id="spark" d="M0-64Q3-4 48 0Q3 3 0 64Q-3 3-48 0Q-3-4 0-64Z"/>
+</defs>
+<path fill="#d3fc2f" d="M0 0H600V640H0Z"/>
+<defs>
+  <pattern id="dot" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.55" fill="#1e1821"/></pattern>
+</defs>
+<rect x="12" y="12" width="576" height="616" fill="none" stroke="#0c100e" stroke-width="4"/>
+<path d="M14 292H586V556H14Z" fill="url(#dot)"/>
+<g fill="#101510" font-weight="bold">
+<text x="26" y="45" font-size="25" letter-spacing="3">CLUB SEAM</text><text x="570" y="45" text-anchor="end" font-size="24">NO. 02　 /　 TOKYO</text>
+<path d="M14 55H586M14 557H586" stroke="#101510" stroke-width="4"/>
+</g>
+<g fill="#0d100c" stroke="#d3fc2f" stroke-width="3" transform="translate(48 120) scale(.84 .78) rotate(-10 300 330)"><ellipse cx="125.1" cy="437.3" rx="111" ry="68" transform="rotate(-19.2 125 437)"/>
+<ellipse cx="111.4" cy="427.5" rx="111" ry="68" transform="rotate(-25.3 111 428)"/>
+<ellipse cx="99.1" cy="414.8" rx="111" ry="68" transform="rotate(-31.4 99 415)"/>
+<ellipse cx="88.4" cy="399.5" rx="111" ry="68" transform="rotate(-37.5 88 400)"/>
+<ellipse cx="79.3" cy="382.1" rx="111" ry="68" transform="rotate(-43.5 79 382)"/>
+<ellipse cx="71.8" cy="363.2" rx="111" ry="68" transform="rotate(-49.3 72 363)"/>
+<ellipse cx="66.2" cy="343.2" rx="111" ry="68" transform="rotate(-55.0 66 343)"/>
+<ellipse cx="62.3" cy="322.9" rx="111" ry="68" transform="rotate(-60.4 62 323)"/>
+<ellipse cx="60.3" cy="302.8" rx="111" ry="68" transform="rotate(-65.6 60 303)"/>
+<ellipse cx="60.2" cy="283.6" rx="111" ry="68" transform="rotate(-70.4 60 284)"/>
+<ellipse cx="61.8" cy="265.9" rx="111" ry="68" transform="rotate(-74.9 62 266)"/>
+<ellipse cx="65.3" cy="250.1" rx="111" ry="68" transform="rotate(-79.0 65 250)"/>
+<ellipse cx="70.6" cy="236.8" rx="111" ry="68" transform="rotate(-82.7 71 237)"/>
+<ellipse cx="77.7" cy="226.5" rx="111" ry="68" transform="rotate(-86.0 78 226)"/>
+<ellipse cx="86.5" cy="219.3" rx="111" ry="68" transform="rotate(-88.7 86 219)"/>
+<ellipse cx="96.9" cy="215.5" rx="111" ry="68" transform="rotate(-91.0 97 216)"/>
+<ellipse cx="108.9" cy="215.4" rx="111" ry="68" transform="rotate(-92.8 109 215)"/>
+<ellipse cx="122.3" cy="218.7" rx="111" ry="68" transform="rotate(-94.1 122 219)"/>
+<ellipse cx="137.2" cy="225.5" rx="111" ry="68" transform="rotate(-94.8 137 226)"/>
+<ellipse cx="153.2" cy="235.6" rx="111" ry="68" transform="rotate(-95.0 153 236)"/>
+<ellipse cx="170.4" cy="248.6" rx="111" ry="68" transform="rotate(-94.6 170 249)"/>
+<ellipse cx="188.6" cy="264.1" rx="111" ry="68" transform="rotate(-93.8 189 264)"/>
+<ellipse cx="207.7" cy="281.6" rx="111" ry="68" transform="rotate(-92.4 208 282)"/>
+<ellipse cx="227.5" cy="300.7" rx="111" ry="68" transform="rotate(-90.4 227 301)"/>
+<ellipse cx="247.8" cy="320.7" rx="111" ry="68" transform="rotate(-88.0 248 321)"/>
+<ellipse cx="268.5" cy="341.1" rx="111" ry="68" transform="rotate(-85.1 269 341)"/>
+<ellipse cx="289.5" cy="361.1" rx="111" ry="68" transform="rotate(-81.7 289 361)"/>
+<ellipse cx="310.5" cy="380.2" rx="111" ry="68" transform="rotate(-77.9 311 380)"/>
+<ellipse cx="331.5" cy="397.8" rx="111" ry="68" transform="rotate(-73.6 331 398)"/>
+<ellipse cx="352.2" cy="413.3" rx="111" ry="68" transform="rotate(-69.1 352 413)"/>
+<ellipse cx="372.5" cy="426.3" rx="111" ry="68" transform="rotate(-64.1 373 426)"/>
+<ellipse cx="392.3" cy="436.4" rx="111" ry="68" transform="rotate(-58.9 392 436)"/>
+<ellipse cx="411.4" cy="443.2" rx="111" ry="68" transform="rotate(-53.4 411 443)"/>
+<ellipse cx="429.6" cy="446.6" rx="111" ry="68" transform="rotate(-47.7 430 447)"/>
+<ellipse cx="446.8" cy="446.5" rx="111" ry="68" transform="rotate(-41.8 447 446)"/>
+<ellipse cx="462.8" cy="442.8" rx="111" ry="68" transform="rotate(-35.8 463 443)"/>
+<ellipse cx="477.7" cy="435.6" rx="111" ry="68" transform="rotate(-29.7 478 436)"/>
+<ellipse cx="491.1" cy="425.3" rx="111" ry="68" transform="rotate(-23.5 491 425)"/>
+<ellipse cx="503.1" cy="412.1" rx="111" ry="68" transform="rotate(-17.4 503 412)"/>
+<ellipse cx="513.5" cy="396.3" rx="111" ry="68" transform="rotate(-11.3 514 396)"/>
+<ellipse cx="522.3" cy="378.6" rx="111" ry="68" transform="rotate(-5.4 522 379)"/>
+<ellipse cx="529.4" cy="359.4" rx="111" ry="68" transform="rotate(0.5 529 359)"/>
+<ellipse cx="534.7" cy="339.3" rx="111" ry="68" transform="rotate(6.1 535 339)"/>
+<ellipse cx="538.2" cy="319.0" rx="111" ry="68" transform="rotate(11.4 538 319)"/>
+<ellipse cx="539.8" cy="299.0" rx="111" ry="68" transform="rotate(16.5 540 299)"/>
+<ellipse cx="539.7" cy="280.1" rx="111" ry="68" transform="rotate(21.3 540 280)"/>
+<ellipse cx="537.7" cy="262.6" rx="111" ry="68" transform="rotate(25.7 538 263)"/>
+<ellipse cx="533.8" cy="247.3" rx="111" ry="68" transform="rotate(29.8 534 247)"/>
+<ellipse cx="528.2" cy="234.6" rx="111" ry="68" transform="rotate(33.4 528 235)"/>
+<ellipse cx="520.7" cy="224.8" rx="111" ry="68" transform="rotate(36.5 521 225)"/>
+<ellipse cx="511.6" cy="218.3" rx="111" ry="68" transform="rotate(39.2 512 218)"/>
+<ellipse cx="500.9" cy="215.2" rx="111" ry="68" transform="rotate(41.4 501 215)"/>
+<ellipse cx="488.6" cy="215.7" rx="111" ry="68" transform="rotate(43.1 489 216)"/>
+<ellipse cx="474.9" cy="219.8" rx="111" ry="68" transform="rotate(44.3 475 220)"/>
+</g>
+<rect x="15" y="60" width="570" height="190" fill="#d3fc2f"/><g transform="matrix(1 0 -.18 1 44 0)" font-size="240" font-family="Arial,sans-serif" font-weight="900" letter-spacing="-8" stroke-linejoin="round" stroke="#0c0e09" stroke-width="11" fill="#0c0e09">
+ <text x="22" y="235" textLength="516" lengthAdjust="spacingAndGlyphs">RUSH</text>
+</g>
+<path d="M25 251H575M25 260H575M25 266H575" stroke="#070d04" stroke-width="4"/>
+<g transform="translate(30 494)" fill="#d3fc2f" stroke="#11150c" stroke-width="6"><path id="arrow" d="M0 0h28l29 23-29 23H0l29-23Z"/><use href="#arrow" x="38"/><use href="#arrow" x="76"/></g>
+<text fill="#0c110c" x="23" y="610" font-size="43" textLength="350" lengthAdjust="spacingAndGlyphs" letter-spacing="-1" font-weight="900">TECHNO / TRANCE</text>
+<g stroke="#0c110c"><path d="M398 575v41" stroke-width="2"/><path d="M409 575v41" stroke-width="8"/><path d="M420 575v41" stroke-width="3"/><path d="M431 575v41" stroke-width="6"/><path d="M442 575v41" stroke-width="2"/><path d="M453 575v41" stroke-width="5"/><path d="M464 575v41" stroke-width="9"/><path d="M475 575v41" stroke-width="2"/><path d="M486 575v41" stroke-width="8"/><path d="M497 575v41" stroke-width="3"/><path d="M508 575v41" stroke-width="6"/><path d="M519 575v41" stroke-width="2"/><path d="M530 575v41" stroke-width="5"/><path d="M541 575v41" stroke-width="9"/><path d="M552 575v41" stroke-width="2"/><path d="M563 575v41" stroke-width="8"/><path d="M574 575v41" stroke-width="3"/></g>
+<path opacity="0.3" fill="url(#grain)" style="mix-blend-mode:overlay" d="M0 0H600V640H0Z"/>
+</svg>
