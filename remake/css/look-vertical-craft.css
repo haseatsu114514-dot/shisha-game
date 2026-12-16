@@ -1125,6 +1125,8 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 
 /* 吸い出しと同じ位置の人物・温度計。下の道具は選んだ一台の交換数と予測を写す。 */
 .vtc[data-step="care"] { --cp: clamp(156px,22cqh,205px); }
+/* 炭交換の間は操作の段を薄くし、絵の領域を広げる。炭焼きの「人物・コンロ（上）→操作（下）」の二層に寄せる（#5535） */
+.vtc[data-step="care"]:has(.vtc-care-controls[data-optional="false"]) { --cp: clamp(166px,20cqh,185px); }
 .vtc[data-step="care"] .vtc-pic { mask-image: none; -webkit-mask-image: none; }
 .vtc[data-step="care"] .vtc-veil { display: none; }
 .vtc-care-pic, .vtc-care-art { position: absolute; inset: 0; }
@@ -1134,7 +1136,8 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-care-subject > img { display: block; width: 100%; }
 .vtc-care-pic[data-look="counter"] .vtc-care-subject { width: 46%; left: 37%; bottom: 23%; }
 /* コンロの丸い受け皿（絵の横8〜92%）を、左端から右の温度計の手前までに収める（左で切れず、温度計に隠れない） */
-.vtc-care-pic[data-look="stove"] .vtc-care-subject { width: 98%; left: -7%; bottom: 23%; mask-image: linear-gradient(0deg,transparent,#000 13% 84%,transparent); }
+/* コンロは炭焼き（.vtc-heat-ctrl .vtc-stove）と同じ幅の式・左右中央・下寄せにそろえる（#5535）。右の温度計には絵の右端が潜る */
+.vtc-care-pic[data-look="stove"] .vtc-care-subject { width: calc((var(--cp-std) - .6 * var(--u)) * 1.5); left: 50%; transform: translateX(-50%); bottom: 22%; mask-image: linear-gradient(180deg,transparent,#000 13%); -webkit-mask-image: linear-gradient(180deg,transparent,#000 13%); }
 .vtc-care-pic[data-look="stove"] .vtc-care-coals { inset: 16% 19% 22%; }
 .vtc-care-pic[data-look="basket"] .vtc-care-subject { width: min(86%,48cqh); left: 1%; bottom: 25%; }
 .vtc-care-coals { position: absolute; left: 9%; right: 22%; top: 10%; bottom: 29%; }
@@ -1176,6 +1179,17 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-care-controls [data-key="care-return"] { background: #28202e; color: #f6e5d0; }
 .vtc-care-tool { width: 32px; height: 32px; }
 .vtc-care-tool svg { width: 100%; height: 100%; fill: currentColor; }
+/* 炭交換の操作段: 炭の個数選び（.vtc-coal-choices）と同じ、線でつながった丸い数字＋下に予測の言葉に寄せる（#5535）。
+   確定は care の文言が長いので右置きにせず、全幅のまま段を薄くする。吸う／戻すの二択（data-optional="true"）は従来どおり */
+.vtc-care-controls[data-optional="false"] { align-content: end; gap: clamp(5px,.7cqh,8px); padding: 6px 4% calc(.9 * var(--u)); }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail { position: relative; gap: 0; }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail::before { content: ""; position: absolute; left: 10%; right: 10%; top: calc(2.7 * var(--u)); height: 2px; background: linear-gradient(90deg,#94775f,#f6d296,#94775f); }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail button { display: grid; justify-items: center; align-content: start; gap: calc(.3 * var(--u)); min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail button > span { display: flex; align-items: baseline; justify-content: center; align-content: center; flex-wrap: wrap; gap: 2px; width: calc(5.4 * var(--u)); height: calc(5.4 * var(--u)); border-radius: 50%; border: 1px solid #8c7765; background: #211b26; }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail b { font-size: clamp(22px,2.9 * var(--u),33px); }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail small { font-size: max(11px,calc(1.2 * var(--u))); }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail button[aria-pressed="true"] { outline: none; background: none; box-shadow: none; }
+.vtc-care-controls[data-optional="false"] .vtc-care-rail button[aria-pressed="true"] > span { outline: 2px solid #ffe1a6; outline-offset: 2px; border-color: #edc688; background: #68472f; color: #fff2d3; box-shadow: 0 0 15px #e5943d55; }
 /* 調整の炭替えの行き先（VCA11）: 今の白い針から金の針まで、上へ流れる点線でつなぐ。上がる分の管を明るくし、
    行き先の線の左に「替えたらここ」と温度の言葉の札。焦げる行き先は赤（--goal）。動きを減らす設定では流れを止める */
 .vtc-thermo { --goal: #ffd36b; }
