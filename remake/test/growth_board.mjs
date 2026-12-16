@@ -372,6 +372,23 @@ assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats))?.battle, true, "�
 core.state.flags._battle_wins = { adam: true };
 assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats)), null, "1対1で勝てば開く");
 assert.equal(board.hasMet("adam"), true);
+{
+  // 「フェスタの煙」は以前の♥5条件に戻す。旧版で解放した分は勝利記録ごと引き継ぐ。
+  const festa = N["M-B6"];
+  assert.equal(board.isRivalLesson(festa), false);
+  assert.equal(festa.need, 5);
+  core.state.affinity.da_silva = 65;
+  const lock = () => board.lessonLock(festa, new Set());
+  assert.equal(lock()?.heartNow, 4);
+  core.state.affinity.da_silva = 66;
+  assert.equal(lock(), null, "♥5なら勝負不要");
+  core.state.affinity.da_silva = 33;
+  core.state.flags._battle_wins.da_silva = true;
+  assert.equal(lock(), null, "旧版で既に勝った人の錠は閉じない");
+  assert.equal(core.state.flags._battle_wins.da_silva, true);
+  delete core.state.flags._battle_wins.da_silva;
+  delete core.state.affinity.da_silva;
+}
 // 灯すと今のゲームのフラグが立つ（アタックを習得）
 g.nodes = []; g.paid = {};
 const lessonRun = board.pathTo("M-S1", new Set()).path;

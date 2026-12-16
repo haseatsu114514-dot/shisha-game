@@ -2748,7 +2748,6 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-duel-face { position: absolute; left: 65%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
 .vt-duel[data-art="square"] .vt-duel-face { left: 69%; }
 .vt-duel:is([data-rival="ageha"], [data-rival="ayatori"]) .vt-duel-face { left: 71%; width: min(34cqw, 17.5cqh); }
-.vt-duel[data-rival="da_silva"] .vt-duel-face { left: 72%; top: 36%; }
 .vt-duel-face img { position: absolute; max-width: none; height: auto; }
 .vt-duel-mode {
   position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));
@@ -2756,7 +2755,7 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   background: #151215ed; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
 }
 /* 左上の星、果実、フラスコの口元には見出しを重ねない。 */
-.vt-duel:is([data-rival="sheikh"], [data-rival="da_silva"], [data-rival="dr_charcoal"]) .vt-duel-mode {
+.vt-duel:is([data-rival="sheikh"], [data-rival="dr_charcoal"]) .vt-duel-mode {
   left: auto; right: 0; top: max(3cqw, env(safe-area-inset-top, 0px));
   border-left: none; border-right: 1.7cqw solid var(--tint); padding-inline: 1.6em 1.25em;
   clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);

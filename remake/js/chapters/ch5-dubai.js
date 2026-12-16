@@ -54,7 +54,7 @@ export const DUBAI_SPOTS = Object.freeze([
   spot({ id: "ch5_dubai_sheikh", charId: "sheikh", label: "シェイクの屋敷", area: "中庭と低い卓の部屋", x: 19, y: 39, theme: "rival", glyph: "邸",
     face: "sheikh", preview: RESIDENCE_BG, stamina: -10, stat: "insight", talks: chapterFiveTalkIds("ch5_dubai_sheikh"),
     teacher: "sheikh", desc: "シェイクと話す。屋敷では、王族ではなく友人として。" }),
-  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "中庭の太陽", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "rival", glyph: "陽",
+  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "中庭の太陽", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "park", glyph: "陽",
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
     desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),

@@ -24,9 +24,11 @@ const invitations = Object.freeze({
   volk: "同じ時刻に火を入れる。熱の回し方にどう差が出るか、比べよう。",
   master_hookah: "君の台をこちらに並べてごらん。一口ずつ、交互に吸ってみよう。",
   sheikh: "席を二つ空けよう。今度は私も、君の隣で作りたい。",
-  da_silva: "一本ずつ作ろうぜ。吸った人がどんな顔するか、見てみたいんだ。",
   dr_charcoal: "台が二つなら比較ができるな。君はどの炭から試す？",
 });
+
+// 以前の保存に約束や勝利記録が残っていても、今の相手でなければ地図の勝負には使わない。
+const rivals = new Set([...Object.values(BATTLE_SHOPS), ...Object.keys(invitations)]);
 
 const storageOf = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const searchOf = () => { try { return globalThis.location?.search || ""; } catch { return ""; } };
@@ -44,7 +46,7 @@ export function battleTrialOn(search = searchOf(), storage = storageOf()) {
 
 /** その章でその相手にもう勝ったか（勝つと枠を消費する。第5章では消費しないので常に false）。 */
 export function battleBeatenThisChapter(s, charId) {
-  if (!s || !charId || (s.chapter || 1) >= 5) return false;
+  if (!s || !rivals.has(charId) || (s.chapter || 1) >= 5) return false;
   return s.flags?._battle_chapter_wins?.[charId] === s.chapter;
 }
 
@@ -59,7 +61,7 @@ export function battleIntroduced(s) {
 
 /** 地図での練習は、なるも含めて店で約束した相手だけ。本編の初戦はこの判定を通さない。 */
 export function battleUnlocked(s, charId) {
-  return !!charId && battleIntroduced(s) && s.flags?._battle_promises?.[charId] === true;
+  return rivals.has(charId) && battleIntroduced(s) && s.flags?._battle_promises?.[charId] === true;
 }
 
 /** 入店時の♥と接客の読了で決める。配達・顔合わせや今回の好感度加算では誘わない。 */

@@ -18,7 +18,7 @@ export const RIVAL_BATTLE_BASE = Object.freeze({
   naru: NARU_MATCH_BASELINE.total, adam: 75, minto: 72,
   ageha: 74, kumicho: 77, kuraudo: 75,
   ayatori: 79, steve: 78, volk: 81,
-  da_silva: 82, sheikh: 83, master_hookah: 85, dr_charcoal: 87,
+  sheikh: 83, master_hookah: 85, dr_charcoal: 87,
 });
 const LEVEL_ANCHOR = 5; // このレベルの頃に基準点どおり
 const LEVEL_STEP = 1.2; // 1レベルごとの相手の伸び
@@ -48,7 +48,7 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
 
 /** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
 export function recordBattleWin(s, who) {
-  if (!s || !who) return false;
+  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who)) return false;
   s.flags ||= {};
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;

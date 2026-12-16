@@ -3,7 +3,7 @@ import { el } from "../../core/util.js";
 import { state } from "../../core/state.js";
 import {
   BOARD_KEYS, BOARD_JA, HIDANE_NAME, FEATURES, NOTABLES, perkIcon,
-  HUB, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonLock, hasMet, boardRoutes, isRivalLesson,
+  HUB, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonHeartNeed, hasMet, boardRoutes, isRivalLesson,
   paymentFor, spendableHidane,
 } from "../../core/growth-board.js";
 import { HIDANE_KEYS, gaugeInfo } from "../../core/growth.js";
@@ -323,7 +323,7 @@ export function createBoardScene(frame) {
     } else if (node.kind === "skill") {
       paras.push([node.text, "eff"], [`効く場面：${node.scene}　火種${node.cost}`, "dim"]);
     } else {
-      paras.push([node.text, "eff"], [isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる　火種${node.cost}` : node.need ? `${whoName(node.who)}と仲良くなると灯せる　火種${node.cost}` : `道が届けば灯せる　火種${node.cost}`, "dim"]);
+      paras.push([node.text, "eff"], [isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる　火種${node.cost}` : lessonHeartNeed(node) ? `${whoName(node.who)}と仲良くなると灯せる　火種${node.cost}` : `道が届けば灯せる　火種${node.cost}`, "dim"]);
     }
     refs.sheet.innerHTML = `<div class="vb-sheet-card vb-detail" style="--bc:${COLOR[node.board]}" data-test="vt-board-detail-sheet">
       <div class="vb-card-head k-${node.kind}"><span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}</span>

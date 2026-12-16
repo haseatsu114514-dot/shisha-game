@@ -308,8 +308,8 @@ export const LESSONS = [
   { id: "M-W8", cell: "4,-7", board: "wisdom", who: "sheikh", need: 0, rival: true, ring: 4, sig: true, reward: "special", name: "グレープの王道", revealFlag: "_ch4_sheikh_revealed",
     hint: "あの人と1対1で勝つと、王道の一台の作り方を教えてもらえそう",
     short: "グレープ主体の一台の評価が一段良くなる", text: "グレープ系統が単独で最多の一台は、最後の総合評価の受け止めが一段良くなる", scene: "lesson_sheikh_grape" },
-  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 0, rival: true, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
-    hint: "太陽と1対1で勝つと、場をひっくり返す煙の出し方を教えてもらえそう",
+  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 5, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
+    hint: "太陽と仲良くなると、場をひっくり返す煙の出し方を教えてもらえそう",
     short: "リフレッシュが画面全体の雑念を消す", text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
   // 第4章以降の人（2026-11-02 オーナーが推奨案を採用。SBD91）。♥の条件はなく、会っていて章が来れば分かる。
   // 王煙楼は前夜祭（またはドバイの日常の龍龍水煙館の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
