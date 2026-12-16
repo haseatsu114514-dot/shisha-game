@@ -24,7 +24,10 @@
 }
 .jewel .painting { overflow: hidden; inset: 3cqi; bottom: 10%; border-radius: 6% 6% 28% 28% / 6% 6% 10% 10%; }
 .jewel .painting img { position: absolute; max-width: none; height: auto; filter: saturate(1.18) contrast(1.05); }
-.jewel .note { background: url("../img/ui/ichidai/blend/notes.webp") no-repeat; background-size: 306% 306%; }
+/* #5475: notes.webp の最下段だけを同じ解像度で配信。3段あった時と同じ絵の位置を保つ。
+   (306% - 100%) × .9927 - 204% = (102% - 100%) × .2481
+   blend/ 内で再生成: cwebp -m 6 -q 98 -crop 0 1024 1024 512 notes.webp -o tricks.webp */
+.jewel .note { background: url("../img/ui/ichidai/blend/tricks.webp") 0 24.81% no-repeat; background-size: 306% 102%; }
 /* 店頭で揃えた箱の透明余白を活かし、上下の帯と商品名の間に配置する。 */
 .jewel .carton {
   background: radial-gradient(ellipse at 50% 49%,var(--tone) -18%,transparent 69%),
