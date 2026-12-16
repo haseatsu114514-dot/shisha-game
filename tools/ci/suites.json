@@ -4158,7 +4158,7 @@
     },
     {
       "id": "save-load",
-      "title": "Save/load and legacy migration",
+      "title": "Save/load and legacy migration, including portrait update recovery and concurrent tabs",
       "kind": "browser",
       "weight": 2,
       "timeout": 15,
@@ -5690,7 +5690,7 @@
     },
     {
       "id": "look-default",
-      "title": "見た目の様式の既定: プレイヤーの端末は新版・自動操作のブラウザは旧版・選び直しの保存と起動時の移行",
+      "title": "見た目の様式の既定: 縦画面が本編の既定・起動時の旧設定の移行・テスト用サーバーの共通舞台",
       "kind": "browser",
       "weight": 0.4,
       "timeout": 4,
