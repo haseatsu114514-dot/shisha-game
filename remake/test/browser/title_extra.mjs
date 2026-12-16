@@ -48,8 +48,13 @@ await suite("title_extra", async (check) => {
     await ready(page);
     assert.equal(await page.locator(t("vt-title-extra")).count(), 0);
     // ↑↓は押せない「つづきから」を飛ばす。
+    assert(await page.locator(t("vt-title-continue")).isDisabled());
+    assert(await page.locator(t("vt-title-gallery")).isEnabled());
     await page.locator(t("vt-title-new")).hover(); await page.mouse.move(10, 40);
+    assert.equal(await page.locator(t("vt-title-new")).getAttribute("aria-current"), "true");
     await page.keyboard.press("ArrowDown");
+    // 縦のキー操作は、場面がキーを使ったか確かめてから次のタスクで動く。
+    await page.locator(`${t("vt-title-gallery")}[aria-current="true"]`).waitFor();
     assert.deepEqual(await page.locator('.vt-tt-item[aria-current="true"]').evaluateAll(ns => ns.map(n => n.dataset.test)), ["vt-title-gallery"]);
     assert.equal(await page.locator(t("extra-screen")).count(), 0);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), KEY), null);
