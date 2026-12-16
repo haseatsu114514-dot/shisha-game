@@ -9,6 +9,7 @@ let seBus = null;
 let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
+let lastCoalEmberAt = -Infinity;
 let rainMode = null;
 let rainLoop = null;
 let rainBuffer = null;
@@ -696,6 +697,7 @@ const SYNTH_SE_GAIN = Object.freeze({
   ch1Title: 1,
   chapterCall: 1,
   click: 1.92,
+  coalJust: 0.71,
   coalPlace: 6.39,
   coalSnip: 8.67,
   crack: 0.81,
@@ -1113,6 +1115,12 @@ function playSlotMusic(kind) {
   }
 }
 
+function justChime(rate = 1) {
+  tone({ freq: 1568 * rate, dur: .3, vol: .2 });
+  tone({ freq: 2093 * rate, dur: .4, vol: .14, delay: .04 });
+  noise({ dur: .25, vol: .08, filter: 8000, type: "highpass" });
+}
+
 export const SE = {
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
@@ -1142,7 +1150,28 @@ export const SE = {
     tone({ freq: f * 1.5, type: "triangle", dur: 0.14, vol: 0.16, delay: 0.06 });
   },
   miss: () => tone({ freq: 220, to: 160, type: "sawtooth", dur: 0.16, vol: 0.08 }),
-  just: () => { tone({ freq: 1568, type: "sine", dur: 0.3, vol: 0.2 }); tone({ freq: 2093, type: "sine", dur: 0.4, vol: 0.14, delay: 0.04 }); noise({ dur: 0.25, vol: 0.08, filter: 8000, type: "highpass" }); },
+  just: () => justChime(),
+  // 取り頃を続けて取ると、いつもの2音が一段ずつ上がる。全成功の最後だけ低い和音を添える。
+  coalJust: (streak = 1, allJust = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    const step = Math.min(4, Math.max(1, Math.round(streak) || 1)) - 1;
+    const rate = 2 ** ([0, 2, 4, 7][step] / 12);
+    justChime(rate);
+    if (!allJust) return;
+    const root = 2093 * rate / 8;
+    tone({ freq: root, type: "triangle", dur: .5, vol: .14, delay: .04 });
+    tone({ freq: root * 1.5, dur: .44, vol: .12, delay: .08 });
+    tone({ freq: root * 2.5, dur: .45, vol: .1, delay: .12 });
+  },
+  // 着火時の録音より小さな単発のはぜ音。複数の炭が同時にはぜても重ねない。
+  coalEmber: (strength = 0) => {
+    if (!seEnabled() || rotateHeld || ctx.currentTime - lastCoalEmberAt < .12) return;
+    lastCoalEmberAt = ctx.currentTime;
+    const heat = Math.min(1, Math.max(0, Number(strength) || 0));
+    const filter = 1700 + 2400 * heat + Math.random() * 700;
+    noise({ dur: .026, vol: .06 + .1 * heat, filter, sweepTo: filter * .55, q: 1.5 });
+    if (heat > .65) noise({ dur: .016, vol: .075, filter: filter * 1.2, delay: .035 + Math.random() * .03 });
+  },
   crackle: () => { for (let i = 0; i < 4; i++) noise({ dur: 0.03, vol: 0.1, filter: 2500 + Math.random() * 3000, delay: Math.random() * 0.25, q: 2 }); },
   bubbling: () => { for (let i = 0; i < 6; i++) tone({ freq: 180 + Math.random() * 120, to: 90, type: "sine", dur: 0.09, vol: 0.12, delay: i * 0.09 + Math.random() * 0.04 }); },
   whoosh: () => noise({ dur: 0.7, vol: 0.14, filter: 400, q: 0.6, sweepTo: 2600 }),
