@@ -269,8 +269,7 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
   left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.5);
   background:center/contain no-repeat}
 #map.overview .motif{opacity:.095}
-[data-board=body] .motif{background-image:url(butterfly.svg);height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
-[data-board=body] .motif.dawn{background-image:url(dawn.svg)}
+[data-board=body] .motif{background-image:url(dawn.svg);height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
 [data-board=sense] .motif{background-image:url(dragon.svg)}
 /* 輪の右下にある竜の目の周りだけ少し濃くする。 */
 [data-board=sense] #map.overview .motif{
