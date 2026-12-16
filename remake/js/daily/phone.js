@@ -29,7 +29,7 @@ import { priorRelationLime } from "../core/lover-strain.js";
 import { casualMessages } from "./casual-lime.js";
 import { LIME_PACING, isWorkInvite, storyPaceClass, pacingHistory, overdue, urgency, dayCap, bondInvitation } from "./lime-pacing.js";
 
-import { invitationCost, invitationTravelFare, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote } from "./invitations.js";
+import { invitationCost, invitationTravelFare, invitationSlots, storeInvitationSpot, visitReminderSpot, missedInvitationNote, invitationReminderMessages } from "./invitations.js";
 // #2090: 第2章の対峙（決裂・休業）以降か。spots.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
 const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._ch2_read_ch2_naru_confrontation
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
@@ -106,8 +106,14 @@ export function scheduledInvitation(m, opts = {}) {
   // DBの雛形を変更せず、その日の受信トークへ解決済みの時刻を保存する。
   const resolved = { ...m, ...schedule, after_close: !!schedule.after_close };
   if (schedule.closed_on == null) delete resolved.closed_on;
-  resolved.messages = (m.messages || []).map((line) => typeof line === "string" ? render(line) : typeof line?.text === "string" ? { ...line, text: render(line.text) } : { ...line });
-  if (schedule.temporary_closed && !JSON.stringify(m.messages).includes("{privateContext}")) {
+  // 台本に臨時休業用の書き出しがあれば、挨拶・誘いを足すのではなく元の書き出しを差し替える。
+  const opening = schedule.temporary_closed && m.temporary_opening_text;
+  resolved.messages = (m.messages || []).map((line, index) => {
+    const override = index === 0 && opening;
+    if (typeof line === "string") return render(override || line);
+    return typeof line?.text === "string" ? { ...line, text: render(override || line.text) } : { ...line };
+  });
+  if (schedule.temporary_closed && !opening && !JSON.stringify(m.messages).includes("{privateContext}")) {
     const preface = DB.limeTemplates.temporary_closure_preface;
     const text = preface[m.sender] || preface.fallback;
     resolved.messages.unshift({ sender: m.sender, text });
@@ -358,7 +364,7 @@ export function morningMessages(opts = {}) {
     if (delivered.has(id)) continue;
     // 大会の朝の応援と、日を改めて届く大事な誘いは必ず届く
     add(again ? { ...m, id, origin_id: m.id, important: importantInvite(m) || needsResend(m.id),
-      messages: [m.reminder_text || "この前のお誘い、また都合が合えば。", ...(m.messages || [])] } : m,
+      messages: invitationReminderMessages(m, "この前のお誘い、また都合が合えば。") } : m,
     opts.tournamentDay || again ? "must" : storyPaceClass(m), { expiring: m.trigger_condition === "lime_exchanged" });
   }
   // 物語の約束がある朝はデートを出さず、記念日も約束を伴わない文面にする。

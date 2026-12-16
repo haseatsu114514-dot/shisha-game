@@ -54,6 +54,13 @@ export function invitationVisitSpot(invite, source) {
 export const immediateInvitation = (invite, save) => !!invite && !invite.afterClose
   && (invite.day ?? save.day) === save.day && invite.slot === save.slot;
 
+// 再案内が誘いそのものを言い直す台本だけ、最初の誘いを差し替える。続く吹き出しや履歴は残す。
+export function invitationReminderMessages(message, fallback) {
+  const { messages = [], reminder_replaces_opening } = message;
+  const opening = message.reminder_text || fallback;
+  return opening ? [opening, ...messages.slice(reminder_replaces_opening ? 1 : 0)] : messages;
+}
+
 // 再案内へ戻した予約（旧セーブ救済を含む）と、実際に送った返信の履歴は隠さない。
 export const missedInvitationNote = item => item.msg?.type === "invitation"
   && item.result === "expired" && !item.needsResend && !item.log?.some((entry) => entry.me) ? "返信するタイミングを逃した" : null;
