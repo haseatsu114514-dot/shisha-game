@@ -789,12 +789,12 @@
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 35,
-   "blob": "d51785b304c54936de9d15d04e18b9f9acd64d08",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 57,
+   "blob": "5aa6ba862e8753119aa61041861224f4c18360bb",
+   "note": "2026-12-17 #5551 で作り直し（窓内に新しい内装：カウンター・高い椅子・赤ソファ）"
   },
   "bg_kumogama_studio_day.png": {
    "place": "kumogama_studio",
@@ -1706,9 +1706,10 @@
     1920,
     1080
    ],
-   "luma": 67,
-   "blob": "a2cec848ddce5f149a9f2c958d199dbe54101cab",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "luma": 102,
+   "blob": "ce9df761e8c2a088988f5c10a217700cd8fa0ea2",
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 で作り直し（オーナー承認済み: 初期A原画の間取り＋打ちっぱなし、棚に瓶・ジャー、左棚に展示台のみ、右テーブルに台なし）"
   },
   "peppermint.png": {
    "place": "peppermint",
