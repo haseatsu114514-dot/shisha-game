@@ -101,17 +101,18 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
     return true;
   }
 
-  function light(falling, burst, delay) {
+  function light(falling, burst, delay, accentAt = 0) {
     flare.classList.toggle("fall", falling);
-    // 反射だけを動かす。SSは交点で光り、SSSは「Triple S」の末尾に光が降りる。
+    // 昇格時の反射の頂点を「Smokin'」の打音に合わせる。段内の加点はその場で光らせる。
     const grade = wall.dataset.grade;
     const sweep = falling ? -28 : ({ D: 36, C: 21, B: 39, A: 26, S: 12, SS: 0, SSS: -30 }[grade] ?? 36);
-    const accent = !falling && (grade === "SS" || grade === "SSS");
+    const duration = falling ? 570 : burst ? 930 : 670;
+    const peak = !falling && (grade === "SS" || grade === "SSS") ? .46 : .24;
     run(flare, [
       { opacity: 0, transform: "translateY(" + sweep + "%)" },
-      { opacity: falling || burst ? 1 : .43, transform: "none", offset: accent ? .46 : .24 },
+      { opacity: falling || burst ? 1 : .43, transform: "none", offset: peak },
       { opacity: 0, transform: "translateY(" + (-sweep) + "%)" },
-    ], { delay: delay + (accent && grade === "SSS" ? 154 : 0), duration: falling ? 570 : burst ? 930 : 670 });
+    ], { delay: accentAt ? accentAt - duration * peak : delay, duration });
     run(wall, [
       { opacity: .44 },
       { opacity: 1, offset: .28, filter: "brightness(" + (burst ? 1.5 : 1.18) + ")" },
@@ -143,7 +144,8 @@ export function createRankMotion(box, picture, base, wet, boundary, wall) {
     if (!falling && grade !== "SSS" && globalThis.CSS?.registerProperty) {
       run(picture, [{ "--vtc-level": "0" }, {}], { delay, duration: 370, easing: "ease-out", fill: "backwards" });
     }
-    light(falling, leap || grade.startsWith("S"), delay);
+    const accentAt = falling ? 0 : { SS: 639, SSS: 954 }[grade];
+    light(falling, leap || grade.startsWith("S"), delay, accentAt);
     if (leap) glint(delay + 25);
   }
 
