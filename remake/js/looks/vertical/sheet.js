@@ -7,7 +7,7 @@ import { createSheetMirror } from "./sheet-mirror.js";
 import { notebookAction, syncNotebook } from "./notebook-motion.js";
 import { awardTutorial } from "./award-tutorial.js";
 
-const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-reel": "book", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
 
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });
@@ -75,7 +75,7 @@ export function createSheetScene(frame) {
       else keys.find((key) => key.id === "close")?.run?.();
     },
     chip(id) {
-      if (id === "tab-awards" || id === "tab-config") notebookAction(frame, id);
+      if (id === "tab-awards" || id === "tab-config" || id === "tab-reel") notebookAction(frame, id);
       keys.find((key) => key.id === id)?.run?.();
     },
     tap() {},

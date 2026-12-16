@@ -4,8 +4,12 @@ export function installSteamGeometry() {
     const w = parseFloat(node.style.width) || node.offsetWidth;
     const h = parseFloat(node.style.height) || node.offsetHeight;
     let transform = new DOMMatrix(node.style.transform);
-    // The part above the board is clipped. A laser's lower tip is the end of its live rectangle.
-    if (node.classList.contains('laser')) return { x: transform.e, y: 0, w, h: Math.max(0, h + transform.f) };
+    // Clip a full-height laser at both edges as it enters and leaves the board.
+    if (node.classList.contains('laser')) {
+      const y = Math.max(0, transform.f);
+      const bottom = Math.min(parseFloat(node.closest('.dodge').style.height), transform.f + h);
+      return { x: transform.e, y, w, h: Math.max(0, bottom - y) };
+    }
     if (node.parentElement.matches('.dodge-formation')) {
       transform = new DOMMatrix(node.parentElement.style.transform).multiply(transform);
     }

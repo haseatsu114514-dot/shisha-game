@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- 黒いパーカーの袖、手のひら、親指。裏側と親指の間に札を挟む。 -->
+  <defs>
+    <linearGradient id="skin" x1=".32" y1=".1" x2=".72" y2=".86">
+      <stop stop-color="#ffedce"/><stop offset=".45" stop-color="#f8bd98"/><stop offset="1" stop-color="#ac5a56"/>
+    </linearGradient>
+    <linearGradient id="light" x2=".2" y2="1">
+      <stop stop-color="#fff2d1"/><stop offset=".46" stop-color="#ffceab"/><stop offset=".85" stop-color="#e8a388"/><stop offset="1" stop-color="#bd6d68"/>
+    </linearGradient>
+    <linearGradient id="cloth" x2=".75" y2=".8">
+      <stop stop-color="#574758"/><stop offset=".45" stop-color="#302637"/><stop offset="1" stop-color="#14121e"/>
+    </linearGradient>
+    <pattern id="rib" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(34)">
+      <path stroke="#948096" stroke-opacity=".24" stroke-width="2" d="M0 0V5"/>
+    </pattern>
+  </defs>
+  <g stroke="#512732" stroke-width="2" stroke-linejoin="round">
+    <path fill="url(#skin)" d="M28 137Q66 96 78 60L93 35Q100 26 121 22L176 6C192 2 197 15 188 23C209 16 218 29 207 41C222 39 226 54 211 62C225 62 221 76 209 81L166 103L136 128Q113 152 93 157L68 193Z"/>
+    <path fill="#bc6255" stroke="none" d="M78 66L115 49 134 28 153 39 159 104 130 131 87 155 70 171 47 135Z"/>
+    <path fill="none" stroke="#8c4d49" stroke-width="1.5" d="M119 33L134 52M188 23L140 41 121 57M207 41L150 59M211 62L152 79"/>
+    <path fill="url(#light)" d="M48 112Q72 76 100 69C117 64 140 70 166 63Q209 50 223 57Q236 61 231 73Q229 80 219 84Q208 89 175 91L153 99Q131 112 118 129L109 137"/>
+    <path fill="#d68371" d="M74 116Q104 88 132 91L159 87 130 100Q114 111 105 132L76 149Z" stroke="none"/>
+    <path d="M185 66Q190 71 190 81M181 71L184 81M95 94Q113 82 125 83" fill="none" stroke="#aa645b" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M197 62Q208 58 223 60Q230 61 229 69L225 76Q208 81 200 78Q195 69 197 62" fill="#f3ad9e" stroke="#ac605a" stroke-width="1.2"/>
+    <path d="M201 63Q207 60 222 62M95 73Q100 69 116 69" fill="none" stroke="#fff7dc" stroke-linecap="round" stroke-width="2.4"/>
+    <path d="M22 119C27 101 51 108 79 133L104 163Q109 169 101 183L77 216 0 141Z" fill="url(#cloth)" stroke="#161322"/>
+    <path d="M23 119C27 101 51 108 79 133L104 163Q109 169 101 183L77 216 0 141Z" fill="url(#rib)" stroke="#181321"/>
+    <path d="M23 116Q40 99 77 133L99 157" fill="none" stroke="#b59383"/>
+    <path d="M-6 117C21 109 48 143 75 158L91 163Q101 192 85 201L78 244H-6Z" fill="url(#cloth)" stroke="#161322"/>
+    <path d="M0 120Q16 115 44 145L74 163 23 146Z" fill="#786074" stroke="none"/>
+    <path d="M0 214L67 177 48 196 73 194 6 239Z" fill="#171420" stroke="none"/>
+  </g>
+</svg>

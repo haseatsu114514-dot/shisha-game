@@ -1,6 +1,4 @@
-import { prepareFoley } from '../../js/core/foley.js';
-
-// 工房の回転・接触とBGMは合成。水はねとS評価には録音を優先する。
+// 工房の音とオリジナルBGMをWeb Audioで合成する。音声ファイルの読み込みは不要。
 const EIGHTH = 30 / 84;
 // 1小節ごとのベース、和音、8分音符の旋律。0は休符。
 const SCORE = [
@@ -64,8 +62,7 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
     rubGain.gain.value = 0;
     rub.connect(rubFilter).connect(rubGain).connect(fx);
     rub.start();
-    const foley = prepareFoley(ac, 'kilnWash', 'kilnResult');
-    return { ac, fx, music, noise, motor, bearing, motorGain, rubFilter, rubGain, foley };
+    return { ac, fx, music, noise, motor, bearing, motorGain, rubFilter, rubGain };
   }
 
   function tone(output, frequency, time, { length, gain, type = 'sine', end = frequency, attack = 0.009, sustain = 0 }) {
@@ -199,7 +196,6 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
       tone(audio.fx, hz(62), time, { length: 0.22, gain: 0.105, end: hz(60) });
     },
     wash(time) {
-      if (audio.foley('kilnWash', audio.fx, .28, time)) return;
       burst(time, { length: 0.23, gain: 0.34, from: 2650, to: 770 });
       burst(time + 0.061, { length: 0.15, gain: 0.25, from: 1780, to: 540 });
     },
@@ -244,7 +240,6 @@ export function createSfx({ muted = false, volume = 0.6, musicVolume = volume } 
       tone(audio.fx, hz(81), time + 0.095, { length: 0.19, gain: 0.028 });
     },
     result(time, grade) {
-      if (grade === 'S' && audio.foley('kilnResult', audio.fx, 1.19, time)) return;
       for (const [i, note] of (FINALE[grade] || FINALE.B).entries()) {
         tone(audio.fx, hz(note), time + i * 0.125, { length: 0.83, gain: 0.19, type: 'triangle' });
         tone(audio.fx, hz(note + 12), time + i * 0.125, { length: 0.36, gain: 0.054 });

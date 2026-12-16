@@ -9,6 +9,7 @@ let seBus = null;
 let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
+let lastCoalEmberAt = -Infinity;
 let rainMode = null;
 let rainLoop = null;
 let rainBuffer = null;
@@ -24,10 +25,7 @@ const seVoices = new Set();
 const activePulls = new Set();
 const lastVariant = new Map();
 const SE_ROOT = "../assets/audio/se/";
-const foley = name => `foley/${name}.wav`;
-const uiRecordings = new Set(["titleCursor", "titleDecide", "sceneWipe", "dateCard", "cardPlace", "specialAward"].map(foley));
-const isUiSe = file => file.startsWith("ui_") || uiRecordings.has(file);
-const DRUM_ROLL = foley("drumroll"), RAIN = foley("rain"), RETRY = foley("retry");
+const isUiSe = (file) => file.startsWith("ui_");
 // 実際の再生ゲインを含む波形を、既定SE音量で測って求めた補正倍率。
 // K特性付き50msの音量とピークで調整し、静かな背景音や連打する操作音は控えめにする。
 const RECORDED_SE_GAIN = Object.freeze({
@@ -116,7 +114,7 @@ const RECORDED_SE_GAIN = Object.freeze({
 
 const RECORDED_SE = {
   click: { files: ["ui_click.wav"], gain: .3 },
-  textAdvance: { files: [foley("textAdvance")], gain: .09, minGap: .11 },
+  textAdvance: { files: ["text_advance.wav"], gain: .09, minGap: .11 },
   select: { files: ["ui_select.wav"], gain: .3 },
   uiCursor: { files: ["ui_cursor.wav"], gain: .22 },
   uiDecide: { files: ["ui_decide.wav"], gain: .3 },
@@ -130,31 +128,8 @@ const RECORDED_SE = {
   // 第1章（ch1Title）もほかの章（chapterCall）も同じ音。作り方は asset_sources/music/chapter-call-sfx/。
   ch1Title: { files: ["cue/chapter_call.wav"], gain: .42 },
   chapterCall: { files: ["cue/chapter_call.wav"], gain: .42 },
-  // 場面別の録音。元の共通音は他の画面と、読み込み前の代用に残す。
-  loadingReady: { files: [foley("loadingReady")], gain: .53 },
-  titleCursor: { files: [foley("titleCursor")], gain: .38, fallback: "uiCursor" },
-  titleDecide: { files: [foley("titleDecide")], gain: .51, fallback: "uiDecide" },
-  sceneWipe: { files: [foley("sceneWipe")], gain: .48, fallback: "whoosh" },
-  dateCard: { files: [foley("dateCard")], gain: .48, fallback: "card" },
-  bookStamp: { files: [foley("bookStamp")], gain: .64, fallback: "stamp" },
-  specialAward: { files: [foley("specialAward")], gain: .65, fallback: "jingle" },
-  phoneReceive: { files: [foley("phoneReceive")], gain: .53 },
-  phoneSend: { files: [foley("phoneSend")], gain: .37 },
-  chekiShutter: { files: [foley("chekiShutter")], gain: .58, fallback: "shutter" },
-  chekiPrint: { files: [foley("chekiPrint")], gain: .38, fallback: "pour" },
-  waterSpill: { files: [foley("waterSpill")], gain: .32, fallback: "pour" },
-  drink: { files: [foley("drink")], gain: .39, fallback: "pour" },
-  catBrush: { files: [foley("catBrush")], gain: .29, fallback: "pour" },
-  purr: { files: [foley("purr")], gain: .21 },
-  boardCommit: { files: [foley("boardCommit")], gain: .62 },
-  goldenMix: { files: [foley("goldenMix")], gain: .53, fallback: "twinkle" },
-  ringComplete: { files: [foley("ringComplete")], gain: .59, fallback: "perfect" },
-  coalReady: { files: [foley("coalReady")], gain: .67, fallback: "just" },
-  mixGram: { files: [foley("mixGram")], gain: .26 },
-  error: { files: [foley("error")], gain: .55 },
-  slotLever: { files: [foley("slotLever")], gain: .54 },
-  cardPlace: { files: [foley("cardPlace")], gain: .49, fallback: "card" },
-  champion: { files: [foley("champion")], gain: .85, fallback: "fanfare" },
+  // ロード画面の準備完了（同日「ロード完了したらちょっとした効果音流したい」）。何度も聞く所なので小さく短い「シャラン」。
+  loadingReady: { files: ["cue/loading_ready.wav"], gain: .25 },
   card: { files: ["ui_card.wav"], gain: .35 },
   phone: { files: ["lime_glass.wav"], gain: .4 },
   doorbell: { files: ["shop_bell.wav"], gain: 1 },
@@ -187,8 +162,9 @@ const RECORDED_SE = {
 const WATER_LOOP = "water_loop.wav", WATER_END = "water_end.wav";
 const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 
-const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
+const seAllowed = () => audioUnlocked && !!ctx && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
+const seEnabled = () => seAllowed() && ctx.state === "running";
 
 export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
@@ -219,10 +195,10 @@ export function loadSeBuffer(file) {
   return seLoads.get(file);
 }
 
-const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END, "faucet_flow.wav", DRUM_ROLL, RETRY])];
+const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END, "faucet_flow.wav"])];
 // タイトル・メニュー・保存の音を先に読む（#3500 D-1）。
-const FIRST_SE = ["titleCursor", "titleDecide", "uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
-  "card", "save", "sceneWipe", "phoneReceive", "phoneSend"];
+const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
+  "card", "save"];
 let seWarm = null;
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
@@ -250,16 +226,15 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, offset = 0, destination = seBus } = {}) {
+export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, destination = seBus } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
   source.buffer = seBuffers.get(file);
   source.loop = loop;
   source.playbackRate.value = rate;
-  const fadeIn = loop ? .04 : offset > 0 ? .004 : 0;
-  output.gain.setValueAtTime(fadeIn ? 0 : gain * level, ctx.currentTime);
-  if (fadeIn) output.gain.linearRampToValueAtTime(gain * level, ctx.currentTime + fadeIn);
+  output.gain.setValueAtTime(loop ? 0 : gain * level, ctx.currentTime);
+  if (loop) output.gain.linearRampToValueAtTime(gain * level, ctx.currentTime + .04);
   source.connect(output).connect(destination);
   const voice = { file, source, output, level, stop(fade = 0) {
     if (!seVoices.has(voice)) return;
@@ -270,14 +245,14 @@ export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 
   } };
   seVoices.add(voice);
   source.onended = () => { seVoices.delete(voice); source.disconnect(); output.disconnect(); };
-  source.start(delay > 0 ? ctx.currentTime + delay : 0, offset);
+  source.start(delay > 0 ? ctx.currentTime + delay : 0);
   return voice;
 }
 
 // 福引専用の配布音源。くじタブで先読みし、共通のSE音量・ミュートに乗せる。
-const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, prism: 0.76, prizeLock: .88, lock: 0.81, rattle: 0.88,
+const KUJI_GAIN = Object.freeze({ build: 0.68, rise: 0.60, prism: 0.76, lock: 0.81, rattle: 0.88,
   bell: 0.65, crash: 0.90, fanfare: 0.82, finale: 1 });
-const kujiFile = cue => cue === "prizeLock" ? foley(cue) : `kuji/${cue}.mp3`;
+const kujiFile = cue => `kuji/${cue}.mp3`;
 
 export function warmKujiAudio() {
   if (!audioUnlocked || config.mute || config.muted || !config.seVolume) return;
@@ -291,19 +266,12 @@ export function createKujiAudio() {
     play(cue, rate = 1, gain = 1) {
       if (closed || !seEnabled() || rotateHeld) return;
       const file = kujiFile(cue);
-      const start = (key = cue) => {
+      const start = () => {
         voices.get(cue)?.stop(0.035);
-        const voice = recordedVoice(kujiFile(key), { rate, gain: gain * KUJI_GAIN[key] });
+        const voice = recordedVoice(file, { rate, gain: gain * KUJI_GAIN[cue] });
         if (voice) voices.set(cue, voice);
       };
       if (seBuffers.has(file)) { start(); return; }
-      // A賞の取得が遅い時は、読み込み済みの確定音で着地に合わせる。後から重ねない。
-      if (cue === "prizeLock" && seBuffers.has(kujiFile("lock"))) {
-        requests.delete(cue);
-        void loadSeBuffer(file);
-        start("lock");
-        return;
-      }
       // タブを経由しない初回でも間に合った音だけを鳴らす。前の場面の音を遅れて出さない。
       const request = Symbol(), at = performance.now();
       requests.set(cue, request);
@@ -338,23 +306,42 @@ export function createTetsukoVoices() {
   } };
 }
 
+const rankImpacts = {
+  surge: "craft_rank/surge.mp3", leap: "craft_rank/leap.mp3", fall: "craft_rank/fall.mp3",
+};
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
-export function createCraftRankCue() {
+export function createCraftRankCue(take) {
+  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
+  const voiceId = take || "ice";
+  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
+  const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
+    ? `craft_rank/${folder}${grade}.mp3` : null;
   let request = 0, voice = null;
   const stop = () => {
     request++;
     voice?.stop(.04);
     voice = null;
   };
-  return { stop, async play(grade) {
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
-    stop();
-    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
+  return {
+    stop,
+    warm(grade) {
+      const file = rankCallFile(grade);
+      if (file && seAllowed() && !rotateHeld) return loadSeBuffer(file);
+    },
+    async play(grade) {
+      const file = rankCallFile(grade);
+      if (!file) return;
+      stop();
+      // 初回タップで AudioContext が復帰中でも、デコードを始めておく。
+      if (!seAllowed() || rotateHeld) return;
+      const token = request, start = performance.now();
+      const buffer = await loadSeBuffer(file);
+      // 飛び級などで先読みが間に合わなければ、次の操作に遅れて声が重なるのを防ぐ。
+      if (!buffer || token !== request || rotateHeld || performance.now() - start > 450) return;
+      voice = recordedVoice(file, { gain: .9 });
+    },
+  };
 }
 
 function fadeRecordedVoice(voice, gain, seconds, fade) {
@@ -373,9 +360,7 @@ function recordedSe(id, sec) {
   const choices = ready.filter(file => file !== lastVariant.get(id));
   const file = (choices.length ? choices : ready)[Math.floor(Math.random() * (choices.length || ready.length))];
   lastVariant.set(id, file);
-  // 1gずつ足す音は120ms以内で止め、満ちるほど音程を上げる。
-  const rate = id === "mixGram" ? 2 ** Math.max(0, Math.min(1, sec || 0)) : 1;
-  const voice = recordedVoice(file, { gain, rate });
+  const voice = recordedVoice(file, { gain });
   // 長さの指定がある呼び出し（歓声など）は、その秒数まで鳴らしてから fit 秒で消す。録音より長い指定は録音の終わりまで。
   const hold = sec > 0 ? sec : seconds;
   if (voice && fit && hold > 0 && hold + fit < voice.source.buffer.duration) fadeRecordedVoice(voice, gain, hold, fit);
@@ -383,7 +368,7 @@ function recordedSe(id, sec) {
 }
 
 // 砂漠ライド専用の採用音。共通の SE 音量・ミュート・表示状態を使い、画面を閉じたらループを止める。
-// 拡張子の無い名前は .bgm（梱包した音）、.wav は合成音や録音をそのまま読む。
+// 拡張子の無い名前は .bgm（梱包した音）、.wav は自作の合成音をそのまま読む。
 // 2026-11-11 オーナー「ビリビリなる効果音とか欲しい、ブースト溜まると」「ブースト時も効果音欲しい、早そうな」:
 // ブーストの発進を boost_whoosh（短いシュッ）から boost_rush（ドンッ＋キュイーン＋シュゴーッ）へ替え、ブースト中の風切り boost_loop と、
 // 溜まるほど間隔が詰まる放電の「ビリッ」zap_1〜3、満タンの雷 thunder_full を足した（asset_sources/music/desert-ride-boost-sfx/）。
@@ -391,25 +376,22 @@ function recordedSe(id, sec) {
 const DESERT_SE = Object.freeze({
   slide: "slide_sand", wind: "wind_ambience", jump: "jump_videogame",
   land: "drop_soft", boost: "boost_rush.wav", carve: "carve_sand",
-  countdown: "countdown_bleeps", goal: "goal_fanfare", fall: foley("fall"),
+  countdown: "countdown_bleeps", goal: "goal_fanfare", fall: "drop_soft",
   decide: "ui_confirm", cursor: "ui_pluck",
-  smash: "smash_pot", near: foley("near"), overtake: foley("overtake"), gaugeFull: "gauge_powerup",
+  smash: "smash_pot", near: "ui_pluck", gaugeFull: "gauge_powerup",
   boostLoop: "boost_loop.wav", thunder: "thunder_full.wav",
   zap1: "zap_1.wav", zap2: "zap_2.wav", zap3: "zap_3.wav",
 });
-// 従来のかすめ・転倒と同じ音はカーソル・着地用にも読み込まれている。
-const DESERT_FALLBACK = Object.freeze({ near: "cursor", fall: "land" });
 const DESERT_SYNTH_GAIN = Object.freeze({
   boostShort: 2.37,
   carve: 1.56,
   overtake: 0.8,
-  recover: 0.8,
   overtaken: 0.66,
   spin: 1.71,
 });
 
 const DESERT_ZAPS = Object.freeze(["zap1", "zap2", "zap3"]);
-const DESERT_CUES = Object.freeze(["spin", "overtake", "overtaken", "recover", "boostShort", "carve"]);
+const DESERT_CUES = Object.freeze(["spin", "overtake", "overtaken", "boostShort", "carve"]);
 /**
  * 放電の「ビリッ」の次までの秒数。ゲージが1割を超えると鳴り始め、溜まるほど間隔が詰まる（1割で約1.6秒、満タンで約0.35秒）。
  * 毎回少しずらす（rand は 0〜1）。1割に満たない間は鳴らさない（Infinity）。
@@ -432,7 +414,7 @@ export function desertLoopLevels({ speed = 0, carve = 0, grounded = false, boost
 export function createDesertRideSe() {
   let alive = true;
   const loops = new Map();
-  const file = id => DESERT_SE[id].startsWith("foley/") ? DESERT_SE[id] : `desert_ride/${DESERT_SE[id]}${DESERT_SE[id].includes(".") ? "" : ".bgm"}`;
+  const file = id => `desert_ride/${DESERT_SE[id]}${DESERT_SE[id].includes(".") ? "" : ".bgm"}`;
   const ready = () => Promise.all(Object.keys(DESERT_SE).map(id => loadSeBuffer(file(id))));
   /** 効果音を全部読み終えているか（音を出せない間は読みに行かないので、待つ必要もない）。 */
   const isReady = () => !ctx || Object.keys(DESERT_SE).every(id => seBuffers.has(file(id)));
@@ -443,26 +425,21 @@ export function createDesertRideSe() {
   function play(id, gain = 0.65, rate = 1) {
     if (!alive || !DESERT_SE[id]) return;
     const name = file(id);
-    if (!seBuffers.has(name) && DESERT_FALLBACK[id]) {
-      recordedVoice(file(DESERT_FALLBACK[id]), { gain, rate });
-      return;
-    }
     if (seBuffers.has(name)) recordedVoice(name, { gain, rate });
   }
   /**
-   * 短い合図。ほかの出来事と同じ音を使い回さない（2026-11-13。それまで、かすめ・半回転・抜いた が同じ音だった）。
-   * spin: 空中の半回転の区切り（n 回目ほど高い＝180・360・540 を耳で数えられる）／overtake: 相手を抜いた（風と板、未読込時は上がる2音）／overtaken: 抜かれた（下がる2音）。
+   * 録音の無い短い合図（合成）。ほかの出来事と同じ音を使い回さない（2026-11-13。それまで、かすめ・半回転・抜いた が同じ音だった）。
+   * spin: 空中の半回転の区切り（n 回目ほど高い＝180・360・540 を耳で数えられる）／overtake: 相手を抜いた（上がる2音）／overtaken: 抜かれた（下がる2音）。
    */
   function cue(kind, { n = 1, gain = 0.3 } = {}) {
     if (!alive || !DESERT_CUES.includes(kind)) return;
     cues.push(kind); if (cues.length > 32) cues.shift();
     if (!seEnabled()) return;
-    if (kind === "overtake" && recordedVoice(file(kind), { gain })) return;
     const vol = Math.max(0, Math.min(1, gain)) * 0.5 * (DESERT_SYNTH_GAIN[kind] ?? 1);
     if (kind === "spin") {
       const freq = 640 * (1 + 0.12 * Math.max(1, n));
       tone({ freq, to: freq * 1.3, type: "triangle", dur: 0.07, vol });
-    } else if (kind === "overtake" || kind === "recover") {
+    } else if (kind === "overtake") {
       tone({ freq: 660, type: "triangle", dur: 0.09, vol }); tone({ freq: 990, type: "triangle", dur: 0.16, vol: vol * 0.9, delay: 0.08 });
     } else if (kind === "overtaken") {
       tone({ freq: 520, type: "sine", dur: 0.11, vol }); tone({ freq: 390, type: "sine", dur: 0.2, vol: vol * 0.9, delay: 0.1 });
@@ -696,15 +673,8 @@ function syncRain() {
     stopRain();
     return;
   }
-  // 屋外だけ実録に切り替える。読込中に入店・消音した時は屋外の雨を開始しない。
-  const outside = rainMode === "outdoor";
-  const recording = outside && seBuffers.get(RAIN);
-  if (outside && !recording && !seLoads.has(RAIN)) {
-    loadSeBuffer(RAIN).then(buffer => { if (buffer && rainMode === "outdoor") syncRain(); });
-  }
-  if (rainLoop && rainLoop.source.buffer !== (recording || rainBuffer)) stopRain();
   if (!rainLoop) {
-    if (!recording && !rainBuffer) {
+    if (!rainBuffer) {
       rainBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 3), ctx.sampleRate);
       const samples = rainBuffer.getChannelData(0);
       let low = 0;
@@ -715,7 +685,7 @@ function syncRain() {
       }
     }
     const source = ctx.createBufferSource();
-    source.buffer = recording || rainBuffer;
+    source.buffer = rainBuffer;
     source.loop = true;
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
@@ -726,8 +696,9 @@ function syncRain() {
     source.start();
     rainLoop = { source, filter, gain };
   }
-  rainLoop.filter.frequency.setTargetAtTime(recording ? 10000 : outside ? 1800 : 650, ctx.currentTime, 0.18);
-  rainLoop.gain.gain.setTargetAtTime(recording ? .12 : outside ? 0.055 : 0.018, ctx.currentTime, 0.2);
+  const outside = rainMode === "outdoor";
+  rainLoop.filter.frequency.setTargetAtTime(outside ? 1800 : 650, ctx.currentTime, 0.18);
+  rainLoop.gain.gain.setTargetAtTime(outside ? 0.055 : 0.018, ctx.currentTime, 0.2);
 }
 
 // ---------------------------------------------------------------- SE（録音未読込時・演出用の合成）
@@ -746,6 +717,7 @@ const SYNTH_SE_GAIN = Object.freeze({
   ch1Title: 1,
   chapterCall: 1,
   click: 1.92,
+  coalJust: 0.71,
   coalPlace: 6.39,
   coalSnip: 8.67,
   crack: 0.81,
@@ -1163,13 +1135,31 @@ function playSlotMusic(kind) {
   }
 }
 
+function justChime(rate = 1) {
+  tone({ freq: 1568 * rate, dur: .3, vol: .2 });
+  tone({ freq: 2093 * rate, dur: .4, vol: .14, delay: .04 });
+  noise({ dur: .25, vol: .08, filter: 8000, type: "highpass" });
+}
+
+let lastRankImpact = -Infinity;
 export const SE = {
+  prepareRankImpacts() {
+    if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
+  },
+  // 連打はひとまとまりにする。降格・飛び級は直前の加点音で消さない。
+  rankImpact(kind) {
+    if (!seEnabled() || rotateHeld) return;
+    if (kind === "surge" && ctx.currentTime - lastRankImpact < .48) return;
+    lastRankImpact = ctx.currentTime;
+    recordedVoice(rankImpacts[kind], { gain: kind === "surge" ? .7 : .92 });
+  },
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
   cancel: () => tone({ freq: 500, to: 300, type: "triangle", dur: 0.12, vol: 0.15 }),
   error: () => { tone({ freq: 180, type: "square", dur: 0.12, vol: 0.1 }); tone({ freq: 150, type: "square", dur: 0.14, vol: 0.1, delay: 0.1 }); },
-  // 配合の録音が間に合わない時と、サンドボードの稲妻で使う上昇音。
+  // 配合で葉を1g足した時の控えめな「ポッ」（#4841）。fill＝ボウルの埋まり具合（0〜1）で、満ちるほど1オクターブまで高くなる。
+  // 長押しの連続（120ms おき）でも重ならない短さ。録音は足さず合成だけ。
   mixGram: (fill = 0) => {
     const f = 620 * 2 ** Math.max(0, Math.min(1, Number(fill) || 0));
     tone({ freq: f, to: f * 1.12, type: "sine", dur: 0.07, vol: 0.1, attack: 0.003 });
@@ -1191,7 +1181,28 @@ export const SE = {
     tone({ freq: f * 1.5, type: "triangle", dur: 0.14, vol: 0.16, delay: 0.06 });
   },
   miss: () => tone({ freq: 220, to: 160, type: "sawtooth", dur: 0.16, vol: 0.08 }),
-  just: () => { tone({ freq: 1568, type: "sine", dur: 0.3, vol: 0.2 }); tone({ freq: 2093, type: "sine", dur: 0.4, vol: 0.14, delay: 0.04 }); noise({ dur: 0.25, vol: 0.08, filter: 8000, type: "highpass" }); },
+  just: () => justChime(),
+  // 取り頃を続けて取ると、いつもの2音が一段ずつ上がる。全成功の最後だけ低い和音を添える。
+  coalJust: (streak = 1, allJust = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    const step = Math.min(4, Math.max(1, Math.round(streak) || 1)) - 1;
+    const rate = 2 ** ([0, 2, 4, 7][step] / 12);
+    justChime(rate);
+    if (!allJust) return;
+    const root = 2093 * rate / 8;
+    tone({ freq: root, type: "triangle", dur: .5, vol: .14, delay: .04 });
+    tone({ freq: root * 1.5, dur: .44, vol: .12, delay: .08 });
+    tone({ freq: root * 2.5, dur: .45, vol: .1, delay: .12 });
+  },
+  // 着火時の録音より小さな単発のはぜ音。複数の炭が同時にはぜても重ねない。
+  coalEmber: (strength = 0) => {
+    if (!seEnabled() || rotateHeld || ctx.currentTime - lastCoalEmberAt < .12) return;
+    lastCoalEmberAt = ctx.currentTime;
+    const heat = Math.min(1, Math.max(0, Number(strength) || 0));
+    const filter = 1700 + 2400 * heat + Math.random() * 700;
+    noise({ dur: .026, vol: .06 + .1 * heat, filter, sweepTo: filter * .55, q: 1.5 });
+    if (heat > .65) noise({ dur: .016, vol: .075, filter: filter * 1.2, delay: .035 + Math.random() * .03 });
+  },
   crackle: () => { for (let i = 0; i < 4; i++) noise({ dur: 0.03, vol: 0.1, filter: 2500 + Math.random() * 3000, delay: Math.random() * 0.25, q: 2 }); },
   bubbling: () => { for (let i = 0; i < 6; i++) tone({ freq: 180 + Math.random() * 120, to: 90, type: "sine", dur: 0.09, vol: 0.12, delay: i * 0.09 + Math.random() * 0.04 }); },
   whoosh: () => noise({ dur: 0.7, vol: 0.14, filter: 400, q: 0.6, sweepTo: 2600 }),
@@ -1229,14 +1240,6 @@ export const SE = {
   stamp: () => { tone({ freq: 90, to: 50, type: "sine", dur: 0.18, vol: 0.35 }); noise({ dur: 0.08, vol: 0.18, filter: 1200 }); },
   crowd: (sec = 2.2) => { noise({ dur: sec, vol: 0.16, filter: 700, q: 0.4 }); noise({ dur: sec * 0.8, vol: 0.08, filter: 1800, q: 0.6, delay: 0.2 }); },
   drumroll: (sec = 2) => {
-    if (!seEnabled() || rotateHeld || !(sec > 0)) return;
-    // 短縮演出でも最後の一打が開票に合うよう、録音の末尾から逆算して開始。
-    const roll = seBuffers.get(DRUM_ROLL);
-    if (roll) {
-      const voice = recordedVoice(DRUM_ROLL, { gain: .43, offset: Math.max(0, roll.duration - sec) });
-      return () => voice?.stop(.015);
-    }
-    void loadSeBuffer(DRUM_ROLL);
     const n = Math.floor(sec * 22);
     const beats = Array.from({ length: n }, (_, i) => noise({ dur: 0.05, vol: 0.05 + (i / n) * 0.12, filter: 900, delay: i / 22 }));
     return () => beats.forEach(beat => beat?.stop());
@@ -1278,9 +1281,10 @@ export const SE = {
   },
   money: () => { tone({ freq: 1500, type: "triangle", dur: 0.06, vol: 0.1 }); tone({ freq: 2000, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.06 }); },
   phone: () => { tone({ freq: 1320, type: "sine", dur: 0.08, vol: 0.14 }); tone({ freq: 1760, type: "sine", dur: 0.12, vol: 0.14, delay: 0.1 }); },
-  // LIMEの送受信の予備音。通話のphoneは別のグラス音。
+  // LIME専用の短いオリジナル合成音。録音phone互換IDはそのまま残す。
   phoneReceive: () => {
-    if (!seEnabled()) return;
+    if (!seEnabled() || ctx.currentTime - lastPhoneReceiveAt < .2) return;
+    lastPhoneReceiveAt = ctx.currentTime; // 同時の通知・初回案内で受信音を重ねない。
     tone({ freq: 880, dur: .07, vol: .1 });
     tone({ freq: 1320, dur: .1, vol: .1, delay: .08 });
   },
@@ -1534,17 +1538,11 @@ const lastPlayedAt = new Map();
 SE.ch1Title = SE.chapterCall; // 章題の録音が未読込なら、ほかの章と同じ合成音で補う。
 SE.uiCursor = SE.click;
 SE.uiDecide = SE.select;
-SE.boltCharge = SE.mixGram;
 for (const id of Object.keys(RECORDED_SE)) {
-  const { minGap, fallback: alternate } = RECORDED_SE[id];
-  const fallback = alternate ? () => SE[alternate]() : SE[id];
+  const fallback = SE[id];
   if (fallback) SYNTH_SE[id] = fallback;
+  const { minGap } = RECORDED_SE[id];
   SE[id] = (...args) => {
-    if (!seEnabled() || rotateHeld) return;
-    if (id === "phoneReceive") {
-      if (ctx.currentTime - lastPhoneReceiveAt < .2) return;
-      lastPhoneReceiveAt = ctx.currentTime;
-    }
     if (minGap) {
       const now = Date.now();
       if (now - (lastPlayedAt.get(id) ?? -Infinity) < minGap * 1000) return;
@@ -1584,15 +1582,19 @@ for (const [id, level] of Object.entries(SYNTH_SE_GAIN)) {
   SE[id] = (...args) => playSynthWithGain(level, play, ...args);
 }
 
-// 穴ごとはアルミと深さ別の打音だけにし、一周した時にだけ完成音を鳴らす。
+// 穴あけの「刺す」音（#4874）。オーナー所見「音がリアルだけど『パチッ』という感じで気持ちよさが足りない」。
+// 新しい音は作らず、リポジトリにある既存の録音だけで組む: 刺す録音（foil_puncture）を押し込みの深さで高さ・強さを変え、
+// 押し込みが深いほど低い「コッ」（hms_knock）の芯を下に重ね、EXCELLENT／GOOD の時だけ少し遅れて確認音（ラクダレースの perfect_confirm／
+// good_confirm）を足す。引数なしの SE.foilPunch() は従来どおり刺す録音1つだけ（ほかの呼び出しと検査を変えない）。
 const FOIL_FILE = "foil_puncture.wav", FOIL_BODY = ["hms_knock_01.wav", "hms_knock_02.wav"];
+const FOIL_CONFIRM = { perfect: { file: "camel_race/perfect_confirm.wav", gain: .28, rate: 1 }, good: { file: "camel_race/good_confirm.wav", gain: .13, rate: 1.1 } };
 const FOIL_VOICING = Object.freeze({
   shallow: { rate: 1.25, gain: .55, body: 0, bodyRate: 1 },
   small: { rate: 1, gain: 1, body: .3, bodyRate: 1.15 },
   wide: { rate: .88, gain: 1.05, body: .55, bodyRate: 1 },
   large: { rate: .78, gain: 1.1, body: .85, bodyRate: .88 },
 });
-const foilLayerFiles = () => [...FOIL_BODY, ...RECORDED_SE.ringComplete.files];
+const foilLayerFiles = () => [...FOIL_BODY, ...Object.values(FOIL_CONFIRM).map(({ file }) => file)];
 const plainFoilPunch = SE.foilPunch;
 SE.foilPunchWarm = () => { if (seEnabled()) foilLayerFiles().forEach(loadSeBuffer); };
 SE.foilPunch = (info) => {
@@ -1608,6 +1610,8 @@ SE.foilPunch = (info) => {
     if (ready.length) layer(ready[Math.floor(Math.random() * ready.length)], { gain: voicing.body, rate: voicing.bodyRate * jitter(), delay: .008 });
     else FOIL_BODY.forEach(loadSeBuffer);
   }
+  const confirm = info.depth !== "shallow" && FOIL_CONFIRM[info.kind];
+  if (confirm) layer(confirm.file, { gain: confirm.gain, rate: confirm.rate, delay: .03 });
 };
 
 export function playSe(id, ...args) {
@@ -1741,7 +1745,7 @@ export function createVersusAudio(chapter, { rushOnly = false } = {}) {
 
 /** CONTINUE専用SE。既存AudioContext/設定を共有し、離脱時は予約済みの音も止める。 */
 export function createContinueAudio({ enabled = true } = {}) {
-  let alive = true, paused = false, output = null, restore = 0, holdMix = 1, retryVoice = null;
+  let alive = true, paused = false, output = null, restore = 0, holdMix = 1;
   const voices = new Set();
   const ownsMusic = () => currentKey === "bgm_continue_urgent" || pendingBgm === "bgm_continue_urgent";
   function instrument() {
@@ -1800,20 +1804,11 @@ export function createContinueAudio({ enabled = true } = {}) {
     restore = window.setTimeout(() => mix(holdMix, 140), 210);
   }
   function silence() {
-    retryVoice?.stop(); retryVoice = null;
     for (const source of voices) { try { source.stop(); } catch { /* 終了済み */ } }
     voices.clear();
   }
   return {
-    start() {
-      if (!alive) return;
-      playBgm("bgm_continue_urgent");
-      pulse(() => {
-        void loadSeBuffer(RETRY);
-        note(85, { to: 32, dur: .28, vol: .32 });
-        air(.26, .06, 650);
-      });
-    },
+    start() { if (!alive) return; playBgm("bgm_continue_urgent"); pulse(() => { note(85, { to: 32, dur: .28, vol: .32 }); air(.26, .06, 650); }); },
     title() { pulse(() => { note(830, { to: 380, dur: .12, type: "triangle", vol: .16 }); note(1220, { dur: .07, vol: .062 }); }); },
     beat() { pulse(() => note(105, { to: 65, dur: .08, vol: .19 })); },
     // 日常の会話と同じ文字送りの声。BGMは下げず、離脱時は他のSEと一緒に止める。
@@ -1833,10 +1828,8 @@ export function createContinueAudio({ enabled = true } = {}) {
     choose(choice, effect) {
       holdMix = .5;
       clearTimeout(restore); silence(); mix(holdMix, 120);
-      if (choice === "retry") {
-        if (instrument()) retryVoice = recordedVoice(RETRY, { gain: .51, destination: output });
-        if (!retryVoice) [523, 659, 784, 1047].forEach((f, i) => note(f, { dur: .15, delay: i * .075, type: "triangle", vol: .15 }));
-      } else { note(440, { dur: .15, vol: .08, type: "triangle" }); note(330, { dur: .2, delay: .13, vol: .07, type: "triangle" }); }
+      if (choice === "retry") [523, 659, 784, 1047].forEach((f, i) => note(f, { dur: .15, delay: i * .075, type: "triangle", vol: .15 }));
+      else { note(440, { dur: .15, vol: .08, type: "triangle" }); note(330, { dur: .2, delay: .13, vol: .07, type: "triangle" }); }
       if (effect === "pencil" || effect === "canvas") air(.18, .025, 2600);
       if (effect === "scan") note(choice === "retry" ? 600 : 800, { to: choice === "retry" ? 1500 : 250, dur: .3, vol: .025 });
       if (effect === "shark") note(220, { to: 440, dur: .12, vol: .045, delay: .2 });

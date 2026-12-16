@@ -67,22 +67,44 @@ const assertSpeedo = async page => {
 };
 
 await suite("desert-ride", async check => {
+  await check("sandboard-astra-menu-and-practice-audio", async page => {
+    const mood = name => page.locator(`.noor[data-expression="${name}"] img`).waitFor();
+    await mood("smile");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("normal");
+    assert.match(await page.locator(".talk").innerText(), /隙間/);
+    await page.locator('[data-level="hard"]').tap();
+    await mood("serious");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("blush");
+    assert.match(await page.locator(".talk").innerText(), /ブースト/);
+    const warmed = await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(entry => entry.name.includes("/se/desert_ride/")).map(entry => entry.name));
+    assert.deepEqual(warmed, [], "the title does not preload the race sound bank");
+    await Promise.all([
+      page.waitForRequest("**/assets/audio/se/desert_ride/slide_sand.bgm"),
+      page.locator('[data-do="practice"]').tap(),
+    ]);
+    await page.locator("#lesson").waitFor();
+    await page.locator('[data-do="pause"]').tap();
+    await page.locator('[data-do="home"]').tap();
+    await mood("serious");
+  }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
+    pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
-    const rideFoley = ["fall", "near", "overtake"].map(id => `/assets/audio/se/foley/${id}.wav`);
     page.on("request", request => {
       const path = new URL(request.url()).pathname;
       if (path.includes("/assets/audio/se/")) requests.push(path);
     });
     await Promise.all([
       page.waitForRequest("**/assets/audio/se/desert_ride/slide_sand.bgm"),
-      ...rideFoley.map(path => page.waitForRequest("**" + path)),
       page.locator(t("desert-page-start")).click(),
     ]);
     await page.locator(t("desert-practice")).click();
     await phase(page, "practice");
-    assert.deepEqual(requests.filter(path => !path.includes("/assets/audio/se/desert_ride/")).sort(), rideFoley,
-      "滑走専用の音以外は、転倒・かすめ・追い越しの録音だけを各1回先読みする");
+    assert(requests.every(path => path.includes("/assets/audio/se/desert_ride/")), "entering the ride only warms its own recordings");
     const pressBoost = gauge => page.evaluate(gauge => {
       const ride = window.__desertRide;
       ride.game.gauge = gauge;

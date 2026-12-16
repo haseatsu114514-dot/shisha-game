@@ -312,6 +312,18 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(final.lines[reach + 1].speaker, "customer");
   assert.match(final.lines[reach + 1].text, /もう一口いいか/);
   assert.match(final.lines[reach + 2].text, /^手が止まった。/);
+  // 作業着の客が香りを尋ねるのは吸い終わってから。出発時の桜の方針より、本番で使った葉を優先する。
+  const mixReply = cup => {
+    const rows = chapterFourFinalDialogue(finalScene, value, cup).lines;
+    const at = rows.findIndex(row => row.text === "……それで、何の香りだ");
+    assert(at > reach && rows[at - 1].text.includes("ホースを台に戻した"));
+    assert.equal(rows[at + 1].speaker, "hajime");
+    assert.equal(rows[at + 2].text, "そうか。……札がなくても、また頼む");
+    return rows[at + 1].text;
+  };
+  assert.equal(mixReply(cs), "桜です");
+  assert.equal(mixReply({ ...cs, mix: { mint: 4, lemon: 8, sakura: 0 } }), "レモンとミントです");
+  assert.equal(mixReply({ ...cs, mix: {} }), "今日の配合、紙に書いてお渡ししますね");
   // 調整の前に吸い心地を聞いた回数（customerChecks・#5225）は、最後の「札がなくても、また頼む」の後ろに一言だけ返る。
   const lastWords = checks => {
     const rows = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines;

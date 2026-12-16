@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { LOADING_FLAVORS } from '../js/core/loading-flavors.js';
+import { selectFlavor, recordFlavor } from '../js/core/loading-flavor-view.js';
+import { AF_MASTER_ART } from '../js/daily/shop-art-af-master.js';
+import { AFSAHR_ART } from '../js/daily/shop-art-afsahr.js';
+import { DOBAJ_ART } from '../js/daily/shop-art-dobaj.js';
+import { FUWARI_ART } from '../js/daily/shop-art-fuwari.js';
+import { FORCEFECT_ART } from '../js/daily/shop-art-forcefect.js';
 import { LOADING_COMICS, eligibleLoadingComics } from '../js/core/loading-comics.js';
 import { hasMetCharacter } from '../js/core/title-art-unlock.js';
 import { minigameLoadingOptions } from '../js/minigames/minigame-loading.js';
@@ -57,13 +64,6 @@ for (const comic of LOADING_COMICS) {
       // require the delivery spec (3:2 within 1%, at most 1440x960).
       const file = panel.src.startsWith('file:') ? fileURLToPath(panel.src) : panel.src;
       const { width, height } = imageSize(file);
-      if (panel.paper !== undefined) {
-        assert(Array.isArray(panel.paper) && panel.paper.length === 4 &&
-          panel.paper.every(px => Number.isInteger(px) && px >= 0), `${where}: paper must list four non-negative pixel counts`);
-        const [left, top, right, bottom] = panel.paper;
-        assert(left + right < width / 4 && top + bottom < height * .4,
-          `${where}: paper margins must leave the drawing intact`);
-      }
       const ratio = width / height;
       assert(Math.abs(ratio - FRAME_RATIO) <= WHOLE_TOLERANCE * FRAME_RATIO,
         `${where}: whole-image panel is ${width}x${height} (${ratio.toFixed(3)}); deliver it at 3:2 via tools/loading_comic_cut.py`);
@@ -71,7 +71,6 @@ for (const comic of LOADING_COMICS) {
         `${where}: ${width}x${height} exceeds the 1440x960 delivery cap`);
       return;
     }
-    assert.equal(panel.paper, undefined, `${where}: paper applies only to whole images`);
     const fields = [region.x, region.y, region.width, region.height, region.sourceWidth, region.sourceHeight];
     assert(fields.every(Number.isFinite), `${where}: region fields must be finite numbers`);
     assert(region.x >= 0 && region.y >= 0 && region.width > 0 && region.height > 0,
@@ -181,24 +180,32 @@ assert.deepEqual(game({ ...everyone, chapter: 3 }), craft(3, everyone), 'a save 
 assert.deepEqual(game({ ...everyone, chapter: 3 }, 5), craft(5, everyone), 'the bench passes its own chapter');
 assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview pages never write the reading record');
 
-// The static boot screen (index.html #boot-comics) shows a comic while the game itself loads. Its list must
-// be exactly the comics a new game can show (initial cast, chapter 1), with the same text and art,
-// so the loading screen that follows can go on with the same episode and never spoil anyone.
+// The boot and runtime gates share one catalog. Match every package to the actual shop art.
 {
   const html = readFileSync(root + 'remake/index.html', 'utf8');
-  const json = /<script type="application\/json" id="boot-comics">([\s\S]*?)<\/script>/.exec(html)?.[1];
-  assert(json, 'index.html carries the boot comic list (#boot-comics)');
-  const boot = JSON.parse(json);
-  const initial = LOADING_COMICS.filter(comic => initialIds.includes(comic.id));
-  assert(initial.every(comic => comic.panels.every(panel => !panel.paper)),
-    'The static boot screen displays full images, so opening comics must be borderless');
-  const expected = initial
-    .map(comic => ({ id: comic.id, title: comic.title, caption: comic.caption || '',
-      panels: comic.panels.map(panel => ({ src: panel.src.split('/img/')[1], alt: panel.alt })) }));
-  assert(expected.length > 0, 'a new game has comics for the boot screen');
-  assert.deepEqual(boot, expected, 'index.html #boot-comics must list exactly the new-game comics of loading-comics.js (same order and text)');
-  for (const comic of boot) for (const panel of comic.panels) {
-    assert(existsSync(root + 'remake/img/' + panel.src), `${comic.id}: ${panel.src} exists`);
+  assert(html.includes('import("./js/core/loading-flavor-view.js")'));
+  const shop = { ...AF_MASTER_ART, ...AFSAHR_ART, ...DOBAJ_ART, ...FORCEFECT_ART, ...FUWARI_ART };
+  assert.deepEqual(LOADING_FLAVORS.map(f => f.id).sort(), Object.keys(shop).sort());
+  const flavors = JSON.parse(readFileSync(root + 'data/flavors.json', 'utf8')).flavors;
+  for (const { id, src, maker, name, lines } of LOADING_FLAVORS) {
+    assert(flavors.find(f => f.id === id)?.name.endsWith(name), id);
+    assert(maker && name && captionWidth(name) <= 11, id);
+    assert.equal(shop[id].url, new URL('../img/' + src, import.meta.url).href);
+    // quick の部分取得には店の絵がない。実画像の寸法は loading_game.mjs で全件デコードして照合する。
+    assert.deepEqual(shop[id].size, [512, 512], id);
+    assert.equal(lines.length, 2);
+    for (const line of lines) assert(line && !line.includes("\n") && captionWidth(line) <= 18, id + ': ' + line);
+  }
+  const seen = new Set();
+  while (seen.size < LOADING_FLAVORS.length) {
+    const next = selectFlavor();
+    assert(!seen.has(next.id), 'all unseen flavors come first');
+    recordFlavor(next);
+    seen.add(next.id);
+  }
+  for (const id of seen) {
+    assert.equal(selectFlavor().id, id);
+    recordFlavor({ id });
   }
 }
 
@@ -265,16 +272,13 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
   delete globalThis.localStorage;
 }
 
-// Before a minigame starts (sandboard, camel race; 2026-11-11 owner "ゲーム開始前に漫画付きロードとか挟んでもいい"),
-// the same loading screen picks comics by the same rules: in the game, the save's chapter and the people met;
-// on a standalone trial page (no save) like the bench preview, the cast is not checked and spoilers stay hidden.
-const minigame = save => eligibleLoadingComics(LOADING_COMICS, minigameLoadingOptions(save)).map(c => c.id);
-assert.deepEqual(minigame({ ...fresh, chapter: 1 }), initialIds, 'in the game, a minigame uses the initial pool');
+// In-game activities get one flavor, even on an old save. Standalone trials keep the comic preview.
 for (const chapter of [1, 2, 3, 4, 5]) {
-  for (const [label, save] of [['fresh', fresh], ['met naru', { ...fresh, met: { naru: true } }], ['everyone met', everyone]]) {
-    assert.deepEqual(minigame({ ...save, chapter }), game(save, chapter), `chapter ${chapter} ${label}: same as the rest of the game`);
+  for (const save of [fresh, { ...fresh, met: { naru: true } }, everyone]) {
+    assert.deepEqual(minigameLoadingOptions({ ...save, chapter }), { flavors: LOADING_FLAVORS });
   }
 }
+const minigame = save => eligibleLoadingComics(LOADING_COMICS, minigameLoadingOptions(save)).map(c => c.id);
 const trial = minigame(null);
 assert.deepEqual(trial, eligibleLoadingComics(LOADING_COMICS, { context: 'craft', chapter: 1 }).map(c => c.id), 'a standalone trial uses the bench preview pool');
 assert(trial.length > initialIds.length, 'a trial page has comics to show');

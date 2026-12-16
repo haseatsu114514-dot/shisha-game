@@ -10,7 +10,7 @@
 - 経験値・レベル・火種（心得の盤）: [docs/stat-design/README.md](../docs/stat-design/README.md)
 - タイトルのメディアギャラリー: [docs/spec/title_media_gallery.md](../docs/spec/title_media_gallery.md)
 - アワード（PS風のトロフィー・獲得の知らせ・ギャラリーの一覧）: [docs/spec/awards.md](../docs/spec/awards.md)
-- 共通ロード画面と２コマ漫画: [docs/spec/loading_screen_and_comics.md](../docs/spec/loading_screen_and_comics.md)
+- 共通ロード画面とフレーバー解説（旧２コマ漫画の仕様を含む）: [docs/spec/loading_screen_and_comics.md](../docs/spec/loading_screen_and_comics.md)
 - 章末と章タイトルコール（次回予告は廃止・削除済み）: [docs/spec/chapter_previews.md](../docs/spec/chapter_previews.md)
 - 第4章ドバイのラクダレース（CAMEL RACE・任意ミニゲーム）: [docs/spec/camel_race.md](../docs/spec/camel_race.md)
 - CONTINUE演出とプレビュー: [docs/spec/continue_button_reactions_sfx_20261010.md](../docs/spec/continue_button_reactions_sfx_20261010.md)、頭の中の呼びかけ（V5）: [docs/spec/continue_inner_voice_20261106.md](../docs/spec/continue_inner_voice_20261106.md)
@@ -89,9 +89,16 @@
 
 **縦画面の遊び方**。斧投げ、DJ、ラクダレース、砂丘、ろくろ、ボドゲカフェ、てつこといっしょでは、担当キャラが操作する場所をスポットで照らして案内する。店番は各店舗の担当者の案内に沿って、注文から会計までを練習できる。
 
-**[一台勝負](ichidai.html) は縦画面専用の単体ページ**。本編や DBG には入口を設けず、戦績はページを開いている間だけ記録する。「入門の三口」で熱と香りの合わせ方を練習できる。通常は7口で、相手の札の香りと次の注文を見ながら、2枚出し・交換・勝負宣言を使う。対戦設定で2人戦と4人戦、相手の強さ、デッキ、大会を選べる。
+**[一台勝負](ichidai.html) は縦画面専用の試遊版**。本編や DBG には入口を設けず、セーブデータには書き込まない。はじめ・みんと・アダム・なるからリーダーを選び、専用の20枚で CPU と対戦する。「デッキ選択」で自分と相手、CPU の強さを変えられる。
 
-同じ配札を試すには `/remake/ichidai.html?seed=5&players=4` のように開く。規則と自動対戦の確認はリポジトリ直下で `node remake/test/ichidai_duel.mjs`。
+**全5組のお客さんに提供して、合計点が高い方が勝ち**。同じ点なら引き分け。1組につき交互に2枚ずつ、合計で1人10枚を出す。画面上部で両者の合計点と点差、各注文の後に今回の得点と残りの組数を確認できる。
+
+- 自分の台は左、相手の台は右。熱はそれぞれ4から始まり、相手が自分の台を操作してもこちらの熱は変わらない。注文が変わっても各自の熱と手札を持ち越し、先攻を交代する。
+- 札を選ぶと、出した後の熱と点数を予告する。今の熱から上下1段まで調整し、札の左上の適温に入れば「この札を出す」で決定。自分の空席へ直接ドラッグしてもよい。出すと札の下の数字の分だけ熱が動く。全ての札が上下1段でも出せない場合は、最寄りの適温まで調整できる。
+- キャストとブレンドは基本1点、技は2点。注文の香りと同じ系統なら＋1点、札を出した直後に仕上げの熱に入れば＋1点。同じ注文で自分がキャストとブレンドを組むと＋1点。みんととミントなどの相性ペアなら代わりに＋2点。
+- 「遊び方」で5組目の点数を切り替えて勝敗を確認できる。熱の調整と配合もここで練習できる。
+
+`/remake/ichidai.html?look=vertical&seed=5` のはじめ対アダムでは、熱4で「みんと」を出し、次に熱3のまま本編の箱が描かれた「ミント」を出すと最初の注文は8対6。規則と自動対戦の検査は `node remake/test/ichidai_blend.mjs`。以前の七口対戦は `/remake/ichidai.html?mode=classic&seed=5&players=4` で試せる。こちらの検査は `node remake/test/ichidai_duel.mjs`。
 
 **縦持ちが基本**（2026-11-28・要望台帳の VPO。`docs/master_spec.md` の「縦持ちが基本」）: 本編を横長で開くと全場面で縦向きを案内する。店番・ミニゲームも縦長の舞台で操作する。ホーム画面版は縦向きで起動する（`manifest.webmanifest` の `orientation: portrait`）。縦持ちの縦画面では、モーショングラフィックスを画面いっぱいの縦長の舞台（`#vt-motion`・論理の幅 720 × 画面の縦横比の高さ）で再生する（`js/core/motion-frame.js`・`js/looks/vertical/motion-layer.js`）。演出の器 `motions/stage.js` の `stagePlay(name, run, { portrait: true })` で置いた演出は `frameOf(node)` で舞台の大きさ（`{ W, H, portrait }`）を読み、縦の並べ方で組む（LIME・タロット・贈り物・チェキ・サメちゃん・バイトの終わり・スケッチ・電車・新幹線・飛行機/配送便・章の要所の演出・修羅場の視線・プリクラ）。`portrait` を付けない演出は、横長（1280×720）のまま縦の舞台の真ん中に幅いっぱいで出る。シーシャくじ（ガラガラと賞の札）も縦の舞台で引け（`daily/kuji-reveal.js`。抽選器のまわりを幅いっぱいに写す）、夜明けの日付の札・朝の日付カードも縦の舞台に出る（`core/transitions.js`・`core/ui.js`）。横持ち・PC・旧版は今までどおり `#fx`。検査は `node remake/test/browser/look_vertical_motion.mjs`（プレビューサーバーが必要）。
 

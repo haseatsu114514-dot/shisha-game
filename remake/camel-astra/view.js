@@ -59,10 +59,20 @@ export const view = `
 <div class="shell" data-screen="title">
   <div class="cover"></div>
   <section class="title" data-test="camel-title">
-    <button class="leave home" hidden>${icon("back")}戻る</button>
-    <button class="help round" aria-label="遊び方">${icon("help")}</button>
-    ${toggle}
-    <h1 class="logo"><img alt="ラクダレース" data-test="camel-logo"></h1>
+    <header>
+      <h1 class="logo"><img alt="ラクダレース" data-test="camel-logo"></h1>
+      <button class="help round" aria-label="遊び方">${icon("help")}</button>
+      ${toggle}
+      <button class="leave home round" aria-label="戻る" hidden>${icon("back")}</button>
+    </header>
+    <button class="faris">
+      <img alt="">
+      <span class="talk">
+        <strong>ファーリス</strong>
+        <span class="lines" aria-live="polite" aria-atomic="true"></span>
+        <small><span></span>${icon("next")}</small>
+      </span>
+    </button>
     <div class="menu">
       <div class="pick">
         <button class="prev" aria-label="難易度を下げる">${icon("back")}</button>

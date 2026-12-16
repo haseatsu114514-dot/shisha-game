@@ -46,31 +46,6 @@ await suite("loading-gate", async check => {
       assert.equal(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } })), storage);
     }, { viewport });
   }
-  await check("portrait-paper-margins", async page => {
-    await page.evaluate(async () => {
-      const { withLoading } = await import("./js/core/loading.js");
-      const src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"/>';
-      const panels = [{ src, alt: "one", paper: [12, 0, 18, 0] }, { src, alt: "two", paper: [0, 20, 0, 10] }];
-      const comics = [{ id: "margins", title: "余白の違うコマ", minChapter: 1, panels }];
-      window.paperGate = withLoading(() => new Promise(resolve => { window.finishPaper = resolve; }),
-        { host: document.querySelector("#loading-demo"), delayMs: 0, comics });
-    });
-    await page.locator(".loading-panels img").first().waitFor();
-    const [top, bottom] = await page.locator(".loading-panels figure").evaluateAll(figures => figures.map(figure => {
-      const frame = figure.getBoundingClientRect(), art = figure.querySelector("img").getBoundingClientRect();
-      const scale = 300 / art.width;
-      const cropped = [frame.left - art.left, frame.top - art.top, art.right - frame.right, art.bottom - frame.bottom];
-      return { left: frame.left, width: frame.width, paper: cropped.map(value => Math.round(value * scale) || 0) };
-    }));
-    assert.equal(top.left, bottom.left);
-    assert.equal(top.width, bottom.width);
-    assert.deepEqual(top.paper, [12, 0, 18, 0]);
-    assert.deepEqual(bottom.paper, [0, 20, 0, 10]);
-    await page.evaluate(() => window.finishPaper());
-    await page.locator(".loading-gate.is-ready").waitFor();
-    await page.keyboard.press("Enter");
-    await page.evaluate(() => window.paperGate);
-  }, { viewport: { width: 320, height: 568 } });
   await check("input-held-until-ready", async page => {
     await page.evaluate(async () => {
       const { withLoading } = await import('./js/core/loading.js');

@@ -82,6 +82,8 @@ async function homeOvercastNight(page, owned) {
 await suite("home-rig-backgrounds", async check => {
   if (!baseline) await check("portrait-blender-rigs", async page => {
     await setup(page);
+    // 以降で使う通常の自室と、最初の帰宅会話の背景を揃える。実写版は別の配置・縮尺。
+    await page.evaluate(() => { Object.assign(HQ.core.config, { photoBackgrounds: "off", dotBackgrounds: false }); });
     await home(page, ["home_rig_set"], "night");
     await page.evaluate(async () => {
       const { RIG_HOME_SCENE } = await import("./js/daily/home-rig.js");
@@ -107,6 +109,7 @@ await suite("home-rig-backgrounds", async check => {
         return { size: [w, h], box: [l - pad, t - pad, r - l + 2 * pad, b - t + 2 * pad] };
       };
     });
+    await page.locator('.vt-shell[data-scene="vn"] .vt-telop .vt-glass').waitFor();
     await page.locator('.vt-bgimg [data-home-rig="home_rig_set"]').waitFor();
     // 台・器・ヒーマネ・完成時の器の絵。深いリッドでもシリコンの器にはアルミを巻かない。
     const loadouts = [
@@ -126,7 +129,7 @@ await suite("home-rig-backgrounds", async check => {
         const file = served ? HQ.art.HOME_SHISHA_BG : "bg_home_night.png";
         await HQ.ui.setBg(HQ.data.img(`backgrounds/${file}`), { instant: true });
       }, { id, served, bowl, hms });
-      // 縦の会話に実際に写した台を調べる。右壁の床置き台も画面内に収まる。
+      // 縦の会話に実際に写した台を調べる。床置き台も画面内に収まる。
       const rig = page.locator(`.vt-bgimg [data-home-rig="${id}"]`);
       await rig.waitFor();
       const result = await rig.evaluate(async node => {
@@ -177,6 +180,8 @@ await suite("home-rig-backgrounds", async check => {
       const [width, height] = result.visible;
       assert(height > 0 && Math.abs(width / height - box[2] / box[3]) < 1e-6, `${file} 台を歪めない`);
       if (served) continue;
+      assert.equal(result.held, undefined, "通常の自室には手持ちのホースを付けない");
+      assert(!result.preloads.some(url => url.includes("/ui/served/")), "展示用は完成品を先読みしない");
       const product = await page.evaluate(async id => {
         const { equipmentArtwork } = await import("./js/daily/shop.js");
         const { url, size, box } = equipmentArtwork(HQ.data.DB.equipById[id]);
@@ -239,7 +244,7 @@ await suite("home-rig-backgrounds", async check => {
       for (const key of ["money", "flavorStock", "stats", "statXp"]) {
         assert.deepEqual(after[key], await page.evaluate(key => HQ.beforeNight[key], key), key);
       }
-      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "葉のない夜に家シーシャの誘いを追加しない");
+      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "黄色の夜に家シーシャの誘いを追加しない");
       const entered = await page.evaluate(() => HQ.entered);
       assert(entered.includes("remake_homecoming_2"));
       assert(entered.indexOf("remake_homecoming_2") < entered.indexOf("ch1_sumi_home_rig_homecoming"));
