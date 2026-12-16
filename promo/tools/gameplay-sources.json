@@ -123,25 +123,25 @@
     "file": "loose-leaves.webp",
     "thumb": "loose-leaves-s.webp",
     "title": "葉の配合",
-    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
     "source_size": [
       780,
       1688
     ],
-    "source_sha256": "cd914aadf0c955511406d5a849747f88a8e8314c71656d43dbb3b49266273b40",
+    "source_sha256": "e9a406316783990a06b77046c71b577c4f3635640ce6d904500db2eee9474a59",
     "chapter": 1,
     "route": "第1章・制作 / 葉の配合",
     "screen": "craft",
     "webp": {
       "loose-leaves.webp": {
-        "sha256": "87f1bfde5a08a665faf1f6112a7066f16d80aae86675db1795439f62077ca51a",
+        "sha256": "888597c338ada662b558317abed530f488df429b1c59b15c7f6ac690f35af22d",
         "size": [
           700,
           1515
         ]
       },
       "loose-leaves-s.webp": {
-        "sha256": "d9542445700a6b26c50a29c80ef864f2f84b54c15d2dff9317e9885457925be0",
+        "sha256": "2871ae6122b998729ecf0eebb56743f191049d06965adc086f06662f48c9e2fc",
         "size": [
           320,
           693
@@ -243,25 +243,25 @@
     "file": "cafe-at-dusk.webp",
     "thumb": "cafe-at-dusk-s.webp",
     "title": "夕方のtonari",
-    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
     "source_size": [
       780,
       1688
     ],
-    "source_sha256": "07966ae11365a89d8f5c59d56a527861b00f8beb5e0d80a1eff8b941def1c833",
+    "source_sha256": "e97f64f854d17fd55a755e8ae51ffe47a168cb2b7099732926906cabe172db8a",
     "chapter": 1,
     "route": "第1章・tonari / ch1_opening",
     "screen": "vn",
     "webp": {
       "cafe-at-dusk.webp": {
-        "sha256": "1e559b2409afafc246d666d36362d1c3ddc8f6eb68b7a2dcea1c0bb6d948b745",
+        "sha256": "fbceb2989b06a80201e1e3c91f8813e0634498fa6c288647f9fa9d48fc058169",
         "size": [
           700,
           1515
         ]
       },
       "cafe-at-dusk-s.webp": {
-        "sha256": "ac063c17c782369a7b3b39e1bdf79c25a7fb57b4f3db7dc0acfd82c31c0f4080",
+        "sha256": "7ee92b77b100891f8e7be8616de94cfb93f9c49067f447e8dad82d5e50a3fffb",
         "size": [
           320,
           693
@@ -472,6 +472,36 @@
       },
       "gear-select-s.webp": {
         "sha256": "7181666fae787eb59c18b4d55d2704306dbeb7442f1178e4514e469936cb0db3",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
+  },
+  {
+    "file": "live-comments.webp",
+    "thumb": "live-comments-s.webp",
+    "title": "大会の生放送",
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "2dcf5e0f51165a7dcd81c0a3b0a54d23b238517998fb96ac1aae8557eeee8eac",
+    "chapter": 1,
+    "route": "第1章・SMOKE CROWN CUP / 蒸らしの結果と生放送（勝敗なし）",
+    "screen": "craft",
+    "webp": {
+      "live-comments.webp": {
+        "sha256": "1ed5cd32cfdf618c1d5dd8780d86c269f2d9398e81626f431cee653c231599d3",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "live-comments-s.webp": {
+        "sha256": "43173ab10ceb311d3b473d13ba74039a4cc66911ae86b7ccd03bfb1021ee8a11",
         "size": [
           320,
           693
