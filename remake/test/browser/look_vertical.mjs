@@ -1141,8 +1141,8 @@ await suite("look_vertical", async (check) => {
     assert(await badge.locator(".vt-battle-new").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
-      const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
-      return { day, slot, stamina, money };
+      const { day, slot, stamina, money, flavorStock, coalStock } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money, flavorStock, coalStock };
     });
     await manual(page);
     const before = await progress();
@@ -1153,9 +1153,26 @@ await suite("look_vertical", async (check) => {
       if (response === "挑む") {
         await duel.waitFor();
         assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+        // VSを出した後で自動操作を入れる。実制作を経て、縦画面の判定から結果へ。
+        await page.evaluate(async () => {
+          (await import("./js/craft/session.js")).craftTest.auto = "good";
+          (await import("./js/vn/engine.js")).vnTest.turbo = true;
+        });
         await duel.tap();
+        const judge = page.locator(".vt-sheet-pane .s-rb-judge");
+        await judge.waitFor({ timeout: 30000 });
+        const mine = judge.locator(".s-rb-flavor-card");
+        const rival = judge.locator(".s-rb-judge-rival");
+        assert.match(await mine.getAttribute("src"), /^data:image\/png/);
+        assert.equal(await rival.locator(".s-rb-mix-name").innerText(), "焼き菓子バニラミックス");
+        assert.equal(await rival.locator("img").count(), 0);
+        assert((await mine.boundingBox()).x < (await rival.boundingBox()).x);
+        await page.locator(t("sheet-rival-judge-next")).tap();
       }
       await waitScene(page, "map");
+      if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.waitFor();
+      assert.equal(await page.evaluate(() => window.dailyError || ""), "");
       assert.equal(await duel.count(), 0);
       assert.deepEqual(await progress(), before);
       assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);

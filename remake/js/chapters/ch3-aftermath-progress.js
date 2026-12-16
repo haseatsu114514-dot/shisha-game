@@ -168,21 +168,26 @@ export function availableAftermathLessons(value, ready) {
  * due(who) は daily/bonds.js の finaleDue（♥5・前提の場面・既読）。寄り道と同じく stage・日時は進めず、保存は変更しない。
  */
 export const CH3_AFTERMATH_FINALES = Object.freeze([
-  { who: "ayatori", file: "ch3_rivals", dialogue: "ch3_ayatori_bond_finale", label: "綾取に呼ばれる", place: "煙幕", bg: "bg_yohaku_shop",
+  { who: "ayatori", spotId: "ch3_tokyo_enmaku", file: "ch3_rivals", dialogue: "ch3_ayatori_bond_finale", label: "綾取に呼ばれる", place: "煙幕", bg: "bg_yohaku_shop",
     from: "ch3_mashiro_recovery", to: "ch3_naru_reconcile" },
-  { who: "steve", file: "ch3_rivals", dialogue: "ch3_steve_bond_finale", label: "スティーブに呼ばれる", place: "Smoke & Glory",
+  { who: "steve", spotId: "ch3_tokyo_steve", file: "ch3_rivals", dialogue: "ch3_steve_bond_finale", label: "スティーブに呼ばれる", place: "Smoke & Glory",
     bg: "bg_steve_shop", from: "ch3_mashiro_recovery", to: "ch3_naru_reconcile" },
   // ヴォルク（#2028）の窓は、鉄の煙の寄り道・授業と同じく煙幕の片づけの朝まで（daily/bonds.js の VOLK_LAST_AFTERMATH_STAGE）。
   // after＝先に読む寄り道。大会後に初めて鉄の煙へ寄る場面（「大会、お疲れ様でした」）より先に締めくくりを出さない。
-  { who: "volk", file: "ch3_volk", dialogue: "ch3_volk_bond_finale", label: "ヴォルクに呼ばれる", place: "鉄の煙",
+  { who: "volk", spotId: "ch3_tokyo_volk", file: "ch3_volk", dialogue: "ch3_volk_bond_finale", label: "ヴォルクに呼ばれる", place: "鉄の煙",
     bg: "bg_volk_shop", from: "ch3_mashiro_recovery", to: "ch3_enmaku_cleanup", after: ["ch3_volk_after_ch3"] },
 ]);
-export function availableAftermathFinales(value, due) {
+/** 店に寄れる期間は締めくくりと一台勝負で共通。♥5や締めくくり固有の前提は勝負には課さない。 */
+export function aftermathRivalShops(value) {
   if (!canRunChapterThreeAftermath(value) || value.flags._ch3_cleared) return [];
   const stage = value.flags._ch3_aftermath?.stage;
   if (!Number.isInteger(stage)) return [];
-  return CH3_AFTERMATH_FINALES.filter(entry => stage >= sceneIndex(entry.from) && stage <= sceneIndex(entry.to)
-    && (entry.after || []).every(id => value.flags[detourReadFlag(id)]) && !!due(entry.who));
+  return CH3_AFTERMATH_FINALES.filter(entry => stage >= sceneIndex(entry.from) && stage <= sceneIndex(entry.to));
+}
+
+export function availableAftermathFinales(value, due) {
+  return aftermathRivalShops(value).filter(entry =>
+    (entry.after || []).every(id => value.flags[detourReadFlag(id)]) && !!due(entry.who));
 }
 
 /** 寄り道を最後まで読んだ時だけ既読にする。本筋の進行には触れない。 */

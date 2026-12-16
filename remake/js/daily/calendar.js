@@ -5,7 +5,7 @@ import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, 
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
 import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
-import { battlePromiseAtVisit } from "./battle-trial.js";
+import { BATTLE_SHOPS, battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
 import { DB, bgUrl, displayName } from "../core/data.js";
@@ -653,6 +653,7 @@ async function takeAction() {
         { label: "戻る", value: null, test: "respec-close-back" }] }) !== "go") { save(); return false; }
     return confirmLimeReminder(destination, { spendsAction });
   };
+  const mapOwner = state;
   const spotId = await chooseSpot({
     ...mapOptions,
     reminder: [mapOptions.reminder || respecMapNotice(state),
@@ -673,11 +674,19 @@ async function takeAction() {
       return confirmLimeReminder(destination, { spendsAction });
     },
   });
-  if (spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ
+  if (state !== mapOwner || spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ
   // 廃止前の rest:practice も通常の帰宅として扱う（#783）。
-  const [baseId] = String(spotId).split(":");
+  const [baseId] = String(spotId?.battle || spotId).split(":");
   let spot = chapterDef.spotById?.(baseId) || spotById(baseId);
   if (!spot) throw new Error(`行き先が見つかりません: ${spotId}`);
+  const battleChar = BATTLE_SHOPS[spot.id];
+  const battleBg = () => spot.previewUrl || spot.bgUrl || bgRef(spot.bg || spot.preview || VISIT_BG[battleChar] || "bg_tonari_inside");
+  if (spotId?.battle) {
+    // VS は通常の来店・行動の精算に入れない。終わったら同じ日時の地図を選び直す。
+    const { runRivalBattle } = await import("./rival-battle.js");
+    if (state === mapOwner && battleChar) await runRivalBattle(battleChar, { bg: battleBg() });
+    return;
+  }
   const blocked = visitBlock(spot);
   if (blocked) { toast(blocked.why); return; }
   if (spot.boardOnly) {
@@ -695,8 +704,8 @@ async function takeAction() {
   }
   const spotOwner = state, saveGate = { release: null };
   // 地元・柚ヶ谷・帰国後とも、地図から店へ行く時だけ。第5章の通い店は相手を talkWith に持つ。
-  const battleInvite = spot.kind === "rival"
-    ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
+  const battleInvite = battleChar
+    ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(battleChar), DB.dialogues) : null;
   let outcome;
   try {
     outcome = await paidAction(() => performSpotAction(spot, saveGate), {
@@ -707,11 +716,14 @@ async function takeAction() {
   } finally { saveGate.release?.(); }
   const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
+  if (battleChar && /^ch[345]_/.test(spot.id)) {
+    const talks = spotOwner.flags._battle_visit_talks ||= {};
+    talks[spot.id] = (talks[spot.id] || 0) + 1;
+  }
   // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
   if (battleInvite) {
     const { charId, dialogue } = battleInvite;
-    const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
-    const result = await play(dialogue, { bg });
+    const result = await play(dialogue, { bg: battleBg() });
     if (state !== spotOwner) return;
     if (result && !result.cancelled) (spotOwner.flags._battle_promises ||= {})[charId] = true;
   }

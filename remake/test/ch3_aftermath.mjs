@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { newState } from "../js/core/state.js";
+import { battleEntry, battlePromiseAtVisit } from "../js/daily/battle-trial.js";
 import { chapterDay } from "../js/core/chapter-clock.js";
 import { playerRegion } from "../js/core/tokyo-visits.js";
 import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, canRunChapterThreeAftermath, beginChapterThreeAftermath,
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
   completeAftermathDetour, CH3_AFTERMATH_LESSONS, availableAftermathLessons, CH3_AFTERMATH_FINALES,
-  availableAftermathFinales, AFTERMATH_HEART_PTS } from "../js/chapters/ch3-aftermath-progress.js";
+  availableAftermathFinales, aftermathRivalShops, AFTERMATH_HEART_PTS } from "../js/chapters/ch3-aftermath-progress.js";
 import { agehaConfessionDue, beginAgehaConfessionDay, AGEHA_CONFESSION_DAY_AFTER_WIN, AGEHA_HEART_MAX_PTS } from "../js/chapters/ch3-romance-entry.js";
 import { AFFINITY_RANK_PTS } from "../js/core/stats.js";
 import { classifyFlag } from "../js/core/carry.js";
@@ -633,6 +635,52 @@ console.log("PASS: Volk and Steve's greeting and Smoke & Glory follow-up open on
   assert.deepEqual(who(loser), [], "a non-winning save has no aftermath lessons");
 }
 console.log("PASS: Chapter 3 aftermath lessons open by scene window, hide Steve on the party night, and never change the save");
+// 大会前に再訪する日が残らない鉄の煙も、後日談の寄り道で約束し、帰る前に挑める。
+{
+  const source = readFileSync(new URL("../js/chapters/ch3-aftermath.js", import.meta.url), "utf8");
+  const actions = source.slice(source.indexOf("function aftermathBattles()"), source.indexOf("async function readAftermathFinale("));
+  const s = winningSave(), owner = {}, promises = [];
+  const ctx = {
+    state: s, aftermathRivalShops, battleEntry, battlePromiseAtVisit, availableAftermathDetours, completeAftermathDetour,
+    DB: { dialogues: Object.fromEntries(readData("dialogue/ch1_bonds").dialogues.map(d => [d.dialogue_id, d])) },
+    AbortController, live: () => true, readScene: () => true, save() {}, consultAftermathLesson() {}, renderStage() {},
+    affinityLevel: id => AFFINITY_RANK_PTS.filter(pts => pts <= s.affinity[id]).length - 1,
+    play: scene => { promises.push(scene.dialogue_id); return { cancelled: ctx.cancel }; },
+    displayName: id => id, modal: () => false,
+  };
+  const { readDetour, aftermathBattles, challengeRival } = vm.runInNewContext(actions + "\n({ readDetour, aftermathBattles, challengeRival })", ctx);
+  const rivals = () => aftermathBattles().map(shop => shop.who);
+  s.met = { ayatori: true, steve: true, volk: true };
+  s.affinity = { ayatori: 20, steve: 20, volk: 20 };
+  s.flags._battle_visit_talks = { ch3_tokyo_steve: 1 };
+  s.flags._battle_promises = { ayatori: true };
+  beginChapterThreeAftermath(s);
+  assert.deepEqual(rivals(), [], "優勝当夜は開かない");
+  completeChapterThreeAftermathScene(s, "ch3_abyss_hotel");
+  const start = [s.day, s.slot, s.flags._ch3_aftermath.stage];
+  await readDetour(owner, "ch3_volk_second");
+  assert.deepEqual(promises, [], "面識・♥2だけでは誘わない");
+  assert.equal(s.flags._battle_visit_talks.ch3_tokyo_volk, 1);
+  ctx.cancel = true;
+  await readDetour(owner, "ch3_volk_third");
+  assert.deepEqual(rivals(), ["ayatori"], "約束の途中で中断");
+  ctx.cancel = false;
+  await readDetour(owner, "ch3_volk_fourth");
+  await readDetour(owner, "ch3_steve_two_timers");
+  await readDetour(owner, "ch3_volk_after_ch3");
+  assert.deepEqual(promises, ["battle_promise_volk", "battle_promise_volk", "battle_promise_steve"], "約束の完読後は再訪しても重ねない");
+  assert.deepEqual(rivals(), ["ayatori", "steve", "volk"]);
+  await challengeRival(owner, "volk");
+  assert.equal(s.flags._battle_chapter_wins, undefined, "挑戦をやめても勝利扱いにしない");
+  s.flags._battle_chapter_wins = { steve: 3 };
+  assert.deepEqual(rivals(), ["ayatori", "volk"], "章内勝利済みの相手は除く");
+  assert.deepEqual([s.day, s.slot, s.flags._ch3_aftermath.stage], start);
+  for (const id of ["ch3_mashiro_recovery", "ch3_naru_reconcile"]) completeChapterThreeAftermathScene(s, id);
+  assert.deepEqual(rivals(), ["volk"], "片づけの朝は鉄の煙だけ");
+  completeChapterThreeAftermathScene(s, "ch3_enmaku_cleanup");
+  assert.deepEqual(rivals(), [], "帰郷後は東京の店へ行けない");
+}
+console.log("PASS: Chapter 3 shop promises and VS entries follow visits, reading, chapter wins and return to home");
 assert.equal(value.flags._ch3_cleared, true);
 assert.equal(value.phase, "cleared");
 assert.equal(value.chapter, 3);

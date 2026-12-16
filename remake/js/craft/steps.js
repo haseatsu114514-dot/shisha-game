@@ -59,8 +59,8 @@ function chapterFourRegulation() {
   return id ? { flavor: id, supply: id, min: 0, free: true, label: `自由課題（最高の一台）。持ち込み申請した「${name}」は使い放題` }
     : { flavor: null, supply: null, min: 0, free: true, label: "自由課題（最高の一台）" };
 }
-// DAY7の固定練習は仕入れた葉を試す。大会・前日リハーサルの課題は維持する。
-export const regulationFor = (cs) => cs.staffPractice || (cs.mode === "rehearsal" && cs.practiceKind === "midcheck") ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
+// DAY7の固定練習・ライバルとの一台勝負に、大会や決戦の課題は付けない。
+export const regulationFor = (cs) => cs.staffPractice || (cs.mode === "rehearsal" && ["midcheck", "rival_battle"].includes(cs.practiceKind)) ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
   ? { flavor: "mint", supply: "mint", min: 2, label: "再開中の旧大会：ミント2g以上" }
   : state.chapter === 4 && (cs.mode === "tournament" || cs.mode === "rehearsal") ? chapterFourRegulation()
   : (cs.mode === "tournament" || cs.mode === "rehearsal" ? REGULATION[state.chapter] : null);

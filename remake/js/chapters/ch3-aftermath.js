@@ -7,7 +7,8 @@ import { state, save, loadFromSlot, requestResumeOnBoot, flushPendingSave } from
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterDay } from "../core/chapter-clock.js";
-import { layers, showScreen, setBg, enterScene, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
+import { layers, showScreen, setBg, enterScene, modal, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
+import { affinityLevel } from "../core/stats.js";
 import { playBgm } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -21,9 +22,10 @@ import { awardChapterClearExp, readyLessons, consultLessons } from "../core/grow
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { chapterThreePartyGuests } from "./ch3-party-progress.js";
 import { finaleDue, playFinale } from "../daily/bonds.js";
+import { battleEntry, battlePromiseAtVisit, markBattleSeen } from "../daily/battle-trial.js";
 import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, CH3_AFTERMATH_FINALES, canRunChapterThreeAftermath, beginChapterThreeAftermath,
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
-  completeAftermathDetour, availableAftermathLessons, availableAftermathFinales } from "./ch3-aftermath-progress.js";
+  completeAftermathDetour, availableAftermathLessons, availableAftermathFinales, aftermathRivalShops } from "./ch3-aftermath-progress.js";
 import { createChapterCard } from "../core/chapter-card.js";
 
 const IDS = CH3_AFTERMATH_SCENES.map(scene => scene.id);
@@ -107,10 +109,32 @@ async function loadDetours(owner) {
   }
 }
 
+// 鉄の煙の初来店はDAY12夜。大会前に再訪できなくても、帰郷前の寄り道から同じ店で勝負できる。
+function aftermathBattles() {
+  return aftermathRivalShops(state).filter(shop => state.met?.[shop.who] && battleEntry(state, { id: shop.spotId })?.enabled);
+}
+
+async function challengeRival(owner, who) {
+  const shop = aftermathBattles().find(entry => entry.who === who);
+  if (!shop || !live(owner)) return;
+  const go = await modal({
+    title: `${displayName(who, state)}にバトルを挑む`,
+    body: "二人で一台ずつ作って、出来ばえを競う。勝つと、この章ではもうその相手に挑めない。",
+    options: [{ label: "挑む", value: true, primary: true }, { label: "やめる", value: false }],
+  });
+  if (!go || !live(owner)) return;
+  const { runRivalBattle } = await import("../daily/rival-battle.js");
+  if (!live(owner) || !aftermathBattles().includes(shop)) return;
+  markBattleSeen(who);
+  const scene = CH3_AFTERMATH_SCENES[chapterThreeAftermathProgress(state).stage];
+  await runRivalBattle(who, { isCurrent: () => live(owner), bg: bgUrl(shop.bg, sceneTime(scene)) });
+  if (live(owner)) await renderStage(owner);
+}
+
 /** 東京にいる間の場面カードに、大会後の寄り道の入口を出す。読んでも日時は進まない。 */
 function detourActions(owner) {
   const count = availableAftermathDetours(state).length + availableAftermathLessons(state, readyLessons).length
-    + availableAftermathFinales(state, finaleDue).length;
+    + availableAftermathFinales(state, finaleDue).length + aftermathBattles().length;
   return count ? [button(owner, `寄り道をする（${count}）`, "detour-open", () => renderDetours(owner))] : [];
 }
 
@@ -119,11 +143,14 @@ async function renderDetours(owner) {
   const scenes = availableAftermathDetours(state);
   const lessons = availableAftermathLessons(state, readyLessons);
   const finales = availableAftermathFinales(state, finaleDue);
-  if (!scenes.length && !lessons.length && !finales.length) { await renderStage(owner); return; }
+  const battles = aftermathBattles();
+  if (!scenes.length && !lessons.length && !finales.length && !battles.length) { await renderStage(owner); return; }
   card(owner, "detour", "寄り道", "帰る前に、立ち寄れる場所がある。読んでも、予定は進まない。", [
     // ♥5の締めくくり（IR22）。大会前の来店で読めなかった時だけ、帰る前に一度
     ...finales.map(entry => button(owner, `${entry.label}（${entry.place}）`, `finale-${entry.who}`,
       () => readAftermathFinale(owner, entry.who))),
+    ...battles.map(shop => button(owner, `VS ${displayName(shop.who, state)}（${shop.place}）`, `battle-${shop.who}`,
+      () => challengeRival(owner, shop.who))),
     ...scenes.map(scene => button(owner, `${scene.label}（${scene.location}）`, `detour-${scene.id}`,
       () => readDetour(owner, scene.id))),
     // 心得の盤で灯した授業を、東京にいるうちにその人へ相談する（SPEC 2.6・SBD61）
@@ -140,8 +167,24 @@ async function renderDetours(owner) {
 async function readDetour(owner, id) {
   // 押した時点で条件を引き直す。古い画面・二重クリックで再読しない。
   const scene = availableAftermathDetours(state).find(item => item.id === id);
+  const shop = aftermathRivalShops(state).find(entry => entry.place === scene?.location && state.met?.[entry.who]);
+  // 通常の来店と同じく、今回の好感度と既読を足す前に決める。
+  const invite = shop && battlePromiseAtVisit(state, shop.spotId, affinityLevel(shop.who), DB.dialogues);
   if (scene && !await readScene(owner, scene)) return;
-  if (scene && completeAftermathDetour(state, id)) save();
+  if (scene && completeAftermathDetour(state, id)) {
+    if (shop) {
+      const talks = state.flags._battle_visit_talks ||= {};
+      talks[shop.spotId] = (talks[shop.spotId] || 0) + 1;
+    }
+    if (invite) {
+      const controller = owner.controller = new AbortController();
+      const result = await play(invite.dialogue, { signal: controller.signal });
+      if (owner.controller === controller) owner.controller = null;
+      if (!live(owner)) return;
+      if (result && !result.cancelled) (state.flags._battle_promises ||= {})[invite.charId] = true;
+    }
+    save();
+  }
   // 鉄の煙の寄り道を読んだその場で、灯した授業をヴォルクに相談する（大会前の寄り道の鉄の煙と同じ）
   if (scene?.location === "鉄の煙" && live(owner)) await consultAftermathLesson(owner, "volk");
   await renderStage(owner);

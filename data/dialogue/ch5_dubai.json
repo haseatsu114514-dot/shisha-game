@@ -858,6 +858,15 @@
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、近くで読んできます" },
         { "speaker": "noor", "face": "smile", "text": "うん。どこで読めたか、教えて" }
       ]
+    },
+    {
+      "dialogue_id": "ch5_dubai_longlong",
+      "lines": [
+        { "speaker": "", "face": "", "text": "龍龍水煙館の卓に、温かいお茶が届く。" },
+        { "speaker": "master_hookah", "face": "normal", "text": "君の手は、客が息をつく前に動くようになったな" },
+        { "speaker": "hajime", "face": "normal", "text": "王煙楼さんの手元を、もう一度見せてください" },
+        { "speaker": "master_hookah", "face": "smile", "text": "いいだろう。だが客の顔も忘れるな" }
+      ]
     }
   ]
 }

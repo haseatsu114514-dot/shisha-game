@@ -24,6 +24,7 @@ async function visit(id, { used = true, onRead, onVisit } = {}) {
   const city = id.startsWith("ch2_");
   const spot = { id, kind: "rival", ...(s.chapter === 5 ? { talkWith: charId } : { charId }),
     ...(city ? { previewUrl: "room" } : {}) };
+  if (/^ch[345]_/.test(id)) Object.assign(spot, { kind: "regional", preview: "region" });
   const events = [];
   const noop = () => {};
   const ctx = {
@@ -31,7 +32,7 @@ async function visit(id, { used = true, onRead, onVisit } = {}) {
     syncNightQueue: noop, expireInvitations: noop, fixedNight: noop, deliverFirstLimeTonight: noop, nightPlan: () => [],
     syncSamechanKnowledge: noop, fixedNightVisitBlock: noop, respecMapNotice: noop, tournamentEve: noop,
     chooseSpot: async () => id, spotById: () => spot, facilityGrowth: noop,
-    affinityLevel, battlePromiseAtVisit, VISIT_BG: { [charId]: "room" }, bgRef: name => name,
+    affinityLevel, BATTLE_SHOPS, battlePromiseAtVisit, VISIT_BG: { [charId]: "room" }, bgRef: name => name,
     paidAction: async run => ({ value: await run(), xp: 0, spent: 0 }),
     performSpotAction: async () => {
       events.push("visit");
@@ -39,7 +40,7 @@ async function visit(id, { used = true, onRead, onVisit } = {}) {
       return { used };
     },
     play: async (scene, opts) => {
-      assert.equal(opts.bg, "room");
+      assert.equal(opts.bg, spot.preview || "room");
       assert.equal(opts.growthScene, undefined);
       assert.equal(s.flags._battle_promises?.[charId], undefined, "完読前は未解放");
       events.push(scene.dialogue_id);
@@ -52,8 +53,9 @@ async function visit(id, { used = true, onRead, onVisit } = {}) {
 }
 
 const motifs = { naru: /新作/, adam: /ダブルアップル/, minto: /ご指名/, ageha: /ハジメっち/, kumicho: /あんちゃん/, kuraudo: /聴き比べ/ };
-assert.deepEqual(Object.values(BATTLE_SHOPS).sort(), Object.keys(motifs).sort());
-for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
+const originalShops = Object.entries(BATTLE_SHOPS).filter(([, id]) => Object.hasOwn(motifs, id));
+assert.deepEqual(originalShops.map(([, id]) => id).sort(), Object.keys(motifs).sort());
+for (const [shop, id] of originalShops) {
   const s = core.newGame();
   const city = shop.startsWith("ch2_");
   Object.assign(s, { chapter: city ? 2 : 1, phase: "daily", day: city ? 17 : 8 });
@@ -102,6 +104,26 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   }
   assert.equal(entry(loaded, shop).enabled, true);
   assert.deepEqual(await visit(shop), ["visit", "end"], "再ロード後も一度だけ");
+}
+
+// 地域の地図。面識だけでは誘わず、固有会話の読了後の再訪で初めて約束する。
+for (const [id, who] of Object.entries(BATTLE_SHOPS).filter(([spot]) => /^ch[345]_/.test(spot) && spot !== "ch5_doctor_lab")) {
+  const s = core.newGame();
+  Object.assign(s, { chapter: Number(id[2]), day: 48, phase: "daily" });
+  s.met[who] = true;
+  s.affinity[who] = 20;
+  if (who === "sheikh") s.flags._ch4 = { read: { ch4_stranger_third: true } };
+  assert.deepEqual(await visit(id, { used: false }), ["visit"]);
+  assert.equal(s.flags._battle_visit_talks, undefined);
+  assert.deepEqual(await visit(id), ["visit", "end"], id);
+  const loaded = core.load();
+  assert.equal(loaded.flags._battle_visit_talks[id], 1);
+  assert.equal(entry(loaded, id), null);
+  loaded.day++;
+  loaded.slot = 0;
+  assert.deepEqual(await visit(id), ["visit", "battle_promise_" + who, "end"], id);
+  assert.equal(entry(core.load(), id)?.enabled, true);
+  assert.equal(buildCarryPackage(core.state).flags._battle_visit_talks, undefined);
 }
 
 // LIME等で先に♥3まで上がった場合も、不調中の再訪で約束を交わして回復後まで保持する。

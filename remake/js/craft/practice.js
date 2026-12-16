@@ -39,6 +39,7 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   checkCurrent();
   const cs = newSession(coached ? "tutorial" : "rehearsal");
   cs.practiceKind = kind;
+  if (kind === "rival_battle") cs.eventTitle = "VS";
   cs.practiceOrder = orderId;
   cs.staffPractice = staffPractice;
   const preparationKey = JSON.stringify([owner.chapter, staffPractice, orderId]);
@@ -79,6 +80,11 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
     if (cs.failed) break;
     await runCare(cs, { round, review: () => practiceCareReview(cs, round) });
     checkCurrent();
+  }
+  // ライバル戦は一台の出来だけを持ち帰る。練習の履歴・熟練度・一日一回の報酬とは分ける。
+  if (kind === "rival_battle") {
+    retireScreen();
+    return cs;
   }
   if (!recordPractice(cs, kind)) throw new Error("Practice interrupted before serving");
   if (cs.preparation && cs.mixInfo && cs.holes) {

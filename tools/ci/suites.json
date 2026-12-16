@@ -634,9 +634,15 @@
     },
     {
       "id": "battle-trial-5161",
-      "title": "Rival 1-on-1 battle map entry trial (?battle=1): unlock after the DAY7 Naru match or a first shop visit, closed-day and taste-loss reasons, NEW mark, save untouched (#5161)",
+      "title": "Rival battle map entries: default on, seven additional rivals, promise gating, closed-day and taste-loss reasons, NEW mark (#5161, #5345)",
       "kind": "quick",
-      "run": ["node remake/test/battle_trial.mjs"]
+      "run": ["node remake/test/battle_trial.mjs", "node remake/test/battle_promises.mjs"]
+    },
+    {
+      "id": "rival-battle-5239",
+      "title": "Rival battle body: 13 baselines and mix names, judgement, 40 base EXP with chapter guard, result lines, Shisha-9000 excluded (#5239, #5345)",
+      "kind": "quick",
+      "run": ["node remake/test/rival_battle.mjs"]
     },
     {
       "id": "ch5-shop-stamps-mgr",

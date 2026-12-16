@@ -2348,3 +2348,15 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   0%, 24%, 100% { transform: translateY(0); }
   10% { transform: translateY(-4px) rotate(-2deg); }
 }
+/* ライバル戦の判定。縦画面の小窓に自分のカードと相手の名札を収める。 */
+.vt-sheet-pane .s-rb-judge {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--u); text-align: center; overflow-wrap: anywhere;
+}
+.vt-sheet-pane .s-rb-flavor-card { width: 100%; border-radius: 5px; }
+.vt-sheet-pane .s-rb-judge-rival {
+  justify-content: center; padding: var(--u); border: 1px solid var(--r-lilac);
+  border-radius: 6px; background: var(--r-deep);
+}
+.vt-sheet-pane .s-rb-mix-name { font-weight: bold; font-size: calc(2.1 * var(--u)); }
+.vt-sheet-pane .s-rb-judge-score { grid-column: 1 / -1; font-weight: bold; color: var(--r-gold); }

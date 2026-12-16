@@ -1897,6 +1897,92 @@
           { "speaker": "hajime", "face": "normal", "text": "（味が戻ったら、二人でこの曲を、頭から聴こう）" }
         ]
       }
+    },
+    {
+      "dialogue_id": "battle_promise_ayatori",
+      "lines": [
+        { "speaker": "ayatori", "face": "normal", "text": "味の名前は伏せる。はじめ、これが何か当ててみて" },
+        { "speaker": "hajime", "face": "normal", "text": "……アールグレイ？ 缶を開けた時、紅茶の匂いがしたから" },
+        { "speaker": "ayatori", "face": "smile", "text": "次は二人とも名前を伏せて作ろう。客に選ばせる勝負だ" },
+        { "speaker": "ayatori", "face": "normal", "text": "負けたほうの噂は、勝ったほうが流していい" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "hajime", "face": "smile", "text": "受けて立つよ。噂より先に、腕を見せる" }],
+        "after_recovery": [{ "speaker": "hajime", "face": "normal", "text": "味が戻ったら挑む。その噂、取っておいて" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_steve",
+      "lines": [
+        { "speaker": "steve", "face": "normal", "text": "ヘイ、ハジメ。研究の最後のピースが足りないんだ" },
+        { "speaker": "", "face": "", "text": "スティーブが二つのタイマーを並べた。" },
+        { "speaker": "steve", "face": "normal", "text": "同じ条件で一台ずつ作ろう。二口目まで時間を測る" },
+        { "speaker": "hajime", "face": "normal", "text": "俺もレシピカードに書いていいですか？" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "steve", "face": "smile", "text": "もちろん。次に来たら比べようぜ" }],
+        "after_recovery": [{ "speaker": "steve", "face": "normal", "text": "急がなくていい。味が戻ったら、タイマーを押そう" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_volk",
+      "lines": [
+        { "speaker": "volk", "face": "normal", "text": "市場調査の最後に、作り比べが要る" },
+        { "speaker": "hajime", "face": "normal", "text": "同じ袋と器具、それに室温も揃えるんですね" },
+        { "speaker": "volk", "face": "normal", "text": "その通り。条件は揃える。あとは腕だけだ" },
+        { "speaker": "", "face": "", "text": "計器の横には、飲みかけの紅茶と小さなジャムの瓶があった。" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "hajime", "face": "smile", "text": "分かりました。次は俺の精度を見てください" }],
+        "after_recovery": [{ "speaker": "hajime", "face": "normal", "text": "味が戻ったら測ってください。それまで待ってもらえますか" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_da_silva",
+      "lines": [
+        { "speaker": "", "face": "", "text": "太陽が手を打つ。つられて、はじめも笑った。" },
+        { "speaker": "da_silva", "face": "smile", "text": "審査じゃねえ。ただの楽しい一台勝負だ！" },
+        { "speaker": "hajime", "face": "normal", "text": "手加減はしない、でしたよね" },
+        { "speaker": "da_silva", "face": "smile", "text": "もちろんだ！ フェスタは勝負も込みだろ？" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "hajime", "face": "smile", "text": "じゃあ、次は一台ずつ並べましょう" }],
+        "after_recovery": [{ "speaker": "hajime", "face": "normal", "text": "味が戻ったら挑みます。その祭り、待っていてください" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_sheikh",
+      "lines": [
+        { "speaker": "sheikh", "face": "normal", "text": "君の一台を、作る側の目でも見せてもらった" },
+        { "speaker": "sheikh", "face": "normal", "text": "今度は私も作る側で並ぼう。君の全力と、私の一台を" },
+        { "speaker": "hajime", "face": "normal", "text": "……受けてくれるんですか？" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "sheikh", "face": "smile", "text": "ああ。結果だけでなく、君の手も見たい" }],
+        "after_recovery": [{ "speaker": "sheikh", "face": "normal", "text": "君の舌が戻るまで待とう。急ぐ勝負ではない" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_master_hookah",
+      "lines": [
+        { "speaker": "", "face": "", "text": "王煙楼が客の呼吸を見て、炭を少し動かした。" },
+        { "speaker": "master_hookah", "face": "normal", "text": "客の呼吸は、並んで作るとよく分かる" },
+        { "speaker": "master_hookah", "face": "normal", "text": "私の一台と君の一台。どちらで長く休むか見てみよう" },
+        { "speaker": "hajime", "face": "normal", "text": "稽古、つけてください" }
+      ],
+      "branches": {
+        "next_time": [{ "speaker": "master_hookah", "face": "smile", "text": "よし。次に来た時に並べよう" }],
+        "after_recovery": [{ "speaker": "master_hookah", "face": "normal", "text": "味が戻ってからでいい。客も急いではいない" }]
+      }
+    },
+    {
+      "dialogue_id": "battle_promise_dr_charcoal",
+      "lines": [
+        { "speaker": "", "face": "", "text": "博士からの挑戦状を、もう一度開く。" },
+        { "speaker": "dr_charcoal", "face": "normal", "text": "作り手の調子に左右されない一台で勝負しよう" },
+        { "speaker": "hajime", "face": "normal", "text": "……返事は、俺の一台で出します" }
+      ],
+      "branches": {}
     }
   ]
 }

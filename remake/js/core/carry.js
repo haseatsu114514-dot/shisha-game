@@ -136,7 +136,9 @@ export const FLAG_EXACT_RULES = [
   ["_axe_lesson_done", "ui"],
   ["_axe_throw_unlocked", "person"],
   ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
+  ["_battle_chapter_wins", "person"], // 章内の相手別初勝利。第5章の経験値重複も防ぐ
   ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
+  ["_battle_visit_talks", "person"], // ライバルの店で固有会話を読んだ訪問の記録
   ["_battle_wins", "person"], // ライバルとの1対1バトルの勝利記録（心得の盤のライバルマスの解放）。周回では改めて挑む
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],

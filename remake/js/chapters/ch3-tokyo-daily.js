@@ -17,7 +17,8 @@ import { layers, setBg, toast, modal } from "../core/ui.js";
 import { play } from "../vn/engine.js";
 import { runDaily } from "../daily/calendar.js";
 import { showHud } from "../daily/hud.js";
-import { addMoney, addStamina, earnStat, gainAffinity, paidAction, earnSceneCompletion } from "../core/stats.js";
+import { addMoney, addStamina, earnStat, gainAffinity, affinityLevel, paidAction, earnSceneCompletion } from "../core/stats.js";
+import { battlePromiseAtVisit, battleUnlocked } from "../daily/battle-trial.js";
 import { openShop } from "../daily/shop.js";
 import { TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { TOKYO_GYM_SCENES, TOKYO_GYM_IDS, TOKYO_GYM_TURN } from "./ch3-activity-progress.js";
@@ -153,7 +154,8 @@ export function chapterThreeTokyoSpots() {
   const night = state.slot >= 1;
   return CH3_TOKYO_SPOTS.filter(entry => {
     if (entry.met && !state.met?.[entry.met]) return false;
-    if (["enmaku", "steve", "volk"].includes(entry.place)) return !!rivalFinaleAt(entry.place) || optionalAt(entry.place).length > 0 || outingsAt(entry.place).length > 0;
+    if (["enmaku", "steve", "volk"].includes(entry.place)) return !!rivalFinaleAt(entry.place) || optionalAt(entry.place).length > 0 || outingsAt(entry.place).length > 0
+      || !!battlePromiseAtVisit(state, entry.id, affinityLevel(entry.teacher), DB.dialogues) || battleUnlocked(state, entry.teacher);
     if (entry.place === "kumogama") return workshopOpen(state);
     if (entry.place === "gym") return !!state.flags._gym_member;
     if (entry.place === "shrine") return canReflect(state);
@@ -584,7 +586,11 @@ async function visitRivalShop(entry, io, staminaGuard, owner) {
     ...optionalAt(entry.place).map(scene => ({ label: scene.label, value: `scene:${scene.id}` })),
     ...outingsAt(entry.place).map(outing => ({ label: `${outing.label.replace(/\s*に(顔を出す|寄る)$/, "")}：${outingReason(state, outing)}`, value: `outing:${outing.id}` })),
   ];
-  if (!finale && !paid.length) { toast("今日は、話すことが思いつかない"); return unused; }
+  if (!finale && !paid.length) {
+    // 交流を読み終えた後に♥2へ届いた保存でも、約束のための再訪を開く。
+    if (battlePromiseAtVisit(state, entry.id, affinityLevel(entry.teacher), DB.dialogues)) return { used: true, exerted: false };
+    toast("今日は、話すことが思いつかない"); return unused;
+  }
   const cost = entry.fee || 0;
   // 締めくくりは代金がかからないので、お金が足りない日もそれだけは選べる（客の一台の寄り道・外出は出さない）
   const short = cost > spendableMoney(state);

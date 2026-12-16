@@ -10,6 +10,7 @@
 // 出張シーシャの依頼（DLV）: 数日おきにスミさんのLIMEで届き、引き受けると地元の地図に「出張シーシャ」が出る（chapters/ch5-catering.js）。
 // 各地の店めぐり帳（MGR）: 帳面の店で来店を終えると判子が押され、地域・全部がそろうとくじ券。LIMEの「店めぐり帳」で見る（chapters/ch5-shop-stamps.js）。
 import { addRoamerSpots } from "../daily/roamers.js";
+import { battleTrialOn, battleUnlocked } from "../daily/battle-trial.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { bgUrl, displayName } from "../core/data.js";
 import { modal, toast } from "../core/ui.js";
@@ -71,6 +72,11 @@ export const CH5_CALL_SPOT = Object.freeze({
   theme: "rest", glyph: "☎", preview: "bg_home", mapObjective: { label: "本編のつづき", order: 0 },
   desc: "勝負の日を決める。決めたら、その日の残りは準備にあてて、翌日が勝負になる。",
 });
+export const CH5_LAB_SPOT = Object.freeze({
+  id: "ch5_doctor_lab", kind: "ch5_lab", label: "SMOKE LAB", area: "博士の研究室", x: 79, y: 48,
+  theme: "rival", glyph: "研", face: "dr_charcoal", preview: "bg_smoke_lab_duel_day", noTime: true,
+  desc: "挑戦状への返事を、一台で示す。",
+});
 
 // 第1章の店そのものは地図に出さない行き先。第1・2章の物語の続きが流れるため。
 //   naru（KEMURIYA）・c_station: 第5章の通いの小会話だけで出す（chapters/ch5-shops.js。#2033 F）
@@ -93,7 +99,8 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
     .map(spot => spot.id === "tonari"
       ? { ...withChainNotice(spot, tonariNew), shopAction: cateringDesk() }
       : withChainNotice(spot, spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
-  return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
+  return [...local, battleUnlocked(state, "dr_charcoal") && battleTrialOn() ? CH5_LAB_SPOT : null,
+    chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
     chapterFiveCateringSpot()].filter(Boolean);
 }
 
@@ -165,7 +172,7 @@ export function chapterFiveDailyDefinition(io) {
     beforeInvitation: destination => inTokyo() || inDubai() || travelToLocalInvitation(destination),
     // 東京の屋根裏でも寝る前の家シーシャを選べる（台を持って行く・VOL12。FIN10 の「出さない」を更新）。
     wakeBackground: () => inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null,
-    spotById: id => [CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
+    spotById: id => [CH5_CALL_SPOT, CH5_LAB_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
       || chapterFiveDubaiLeisureById(id) || (id === CATERING_SPOT_ID ? chapterFiveCateringSpot() : null),
     performSpot: (spot, options) => performChapterFiveSpot(spot, io, options),
     // ムカイさんの LIME で呼ばれたシフト（VOL10）
@@ -246,6 +253,10 @@ async function confirmTravelWithDate(spot, invite) {
 }
 
 async function performChapterFiveSpot(spot, io, options = {}) {
+  if (spot.id === CH5_LAB_SPOT.id) {
+    toast("博士への返事は、VSから一台で示そう");
+    return { used: false, exerted: false };
+  }
   if ([TO_TOKYO_SPOT.id, TO_DUBAI_SPOT.id, "ch5_dubai_home", "ch5_tokyo_home"].includes(spot.id)) {
     const invite = todaysDate(), owner = state;
     if (!await confirmTravelWithDate(spot, invite) || state !== owner) return { used: false, exerted: false };
