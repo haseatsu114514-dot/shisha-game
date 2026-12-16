@@ -115,7 +115,50 @@
   }
   .home {
     background: linear-gradient(135deg,#180d2d 70%,#35175a);
-    .ar-welcome { position: absolute; inset: 0 0 38%; }
+    /* Maki's guide is a slim band at the head of the menu. The cover above
+       keeps its full area; only the menu's own rows make room for her. */
+    .menu {
+      grid-template-rows: auto 1.17fr 1fr 1fr .76fr;
+      gap: .45cqh;
+      padding-top: .95cqh;
+    }
+    .menu .playbtn i { width: min(7.7cqh, calc(5.8 * var(--ax))); }
+    .menu .primary i { width: min(8.2cqh, calc(6.3 * var(--ax))); }
+    .ar-welcome { height: calc(6.45 * var(--ax)); }
+    .ar-welcome .ar-brand { display: none; }
+    .ar-welcome .ar-maki {
+      top: 0;
+      left: 11%;
+      height: 225cqh;
+    }
+    .ar-speech {
+      inset: auto calc(1 * var(--ax)) calc(.8 * var(--ax)) 27%;
+      min-height: 0;
+      padding: .48em .8em .42em;
+      font-size: calc(1.26 * var(--ax));
+      transform: rotate(-1.2deg);
+    }
+    .ar-speech strong {
+      top: -.78em;
+      left: -.5em;
+      font-size: .95em;
+      padding: .22em 1em;
+    }
+    .ar-speech .ar-next { display: none; }
+    .ar-speech::before, .ar-speech::after {
+      bottom: auto;
+      left: auto;
+      right: 100%;
+      top: 36%;
+      clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    }
+    .ar-speech::after { width: 3.4cqw; height: 5.6cqw; }
+    .ar-speech::before {
+      width: 4.8cqw;
+      height: 7.6cqw;
+      top: calc(36% - 1cqw);
+      right: calc(100% - .45cqw);
+    }
     .topbar {
       justify-content: flex-end;
       gap: calc(.75 * var(--ax));
@@ -1433,6 +1476,10 @@
       width: 67%;
       bottom: 0;
     }
+    .home .ar-welcome { height: calc(6 * var(--ax)); }
+    .home .ar-speech { font-size: calc(1.22 * var(--ax)); }
+    .home .menu .playbtn i { width: min(6.5cqh, calc(5.8 * var(--ax))); }
+    .home .menu .primary i { width: min(7.5cqh, calc(6.3 * var(--ax))); }
   }
 }
 @keyframes rush-swipe {
