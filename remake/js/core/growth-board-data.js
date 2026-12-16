@@ -257,7 +257,7 @@ export const LESSONS = [
     short: "葉1種だけの「単体で勝負」を選べる", text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },
   { id: "M-S3", cell: "-2,-1", board: "sense", who: "tsumugi", need: 5, sig: true, reward: "special", name: "安心できる色",
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
-    short: "夜のラベンダーで気持ちが落ち着く", text: "夜、家シーシャにラベンダーを入れると、気持ちが落ち着いて一日をやわらかく締めくくれる", scene: "lesson_tsumugi_lavender" },
+    short: "夜のラベンダーで翌朝の体力回復UP", text: "夜の家シーシャでラベンダーを混ぜると、翌朝の体力回復が少し増える。", scene: "lesson_tsumugi_lavender" },
   { id: "M-W1", cell: "-1,-2", board: "wisdom", who: "sumi", need: 0, reward: "skill", name: "キューブ炭",
     hint: "盤の道が届いたら、スミさんが炭の技を教えてくれる",
     short: "キューブ炭を選べる", text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
