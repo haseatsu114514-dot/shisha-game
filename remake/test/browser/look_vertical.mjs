@@ -5222,7 +5222,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
     const mounted = async selector => page.locator(`${selector} [data-home-rig] image`).evaluateAll(els =>
       els.map(el => [el.getAttribute("href").split("/").pop(), el.dataset.equipment || "", !!el.style.filter]));
-    const gear = [["hagal_80beat.webp", "moon_phunnel", true], ["tanukish_lid.webp", "crown_lid", true]];
+    const gear = [["moon_phunnel-deep.webp", "moon_phunnel", false], ["crown_lid.webp", "crown_lid", false]];
     assert.deepEqual(await mounted(t("vt-home-room")), [["served_tabletop.webp", "", false], ...gear]);
     await page.locator(t("vt-home-inspect")).tap();
     assert.deepEqual(await mounted(t("vt-home-detail")), [["served_tabletop.webp", "", false], ...gear]);

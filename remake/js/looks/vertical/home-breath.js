@@ -1,12 +1,13 @@
 // 寝る前の一服。会話を送る操作とは独立して、最初の一口を一度だけ描く。
 // 時間を進めるのは絵が見えている間だけ。葉や熟練度は動かさない。
+import { startBubbling } from "../../core/audio.js";
 import { mouthBreath, smokeAllowed, smokeLayer } from "../../core/smoke.js";
 import { el } from "../../core/util.js";
 
 export function createHomeBreath(picture) {
   const breath = el("div.vth-breath");
   const actor = el("div.vth-hajime", { dataset: { test: "vt-home-breath" }, "aria-hidden": "true" }, [breath]);
-  let poses, layer, last = null, elapsed = 0, reduced = false;
+  let poses, layer, stopWater, last = null, elapsed = 0, reduced = false;
 
   // 葉を選ぶ間に、吸い口をくわえた絵と離した絵の両方を読んでおく。
   function preload() {
@@ -16,12 +17,19 @@ export function createHomeBreath(picture) {
     actor.prepend(...poses);
   }
 
+  function silence() {
+    stopWater?.();
+    stopWater = null;
+  }
+
   function pause() {
     last = null;
+    silence();
     actor.toggleAttribute("data-paused", true);
   }
 
   function clear() {
+    silence();
     layer?.destroy();
     layer = null;
     actor.remove();
@@ -30,8 +38,9 @@ export function createHomeBreath(picture) {
     elapsed = 0;
   }
 
+  // 吐いた煙が広がるところまで、星の通知を待たせる。会話・スキップは常に可能。
   function sync(now, visible) {
-    if (!visible) { pause(); return; }
+    if (!visible) { pause(); return true; }
     preload();
     if (!actor.dataset.phase) {
       reduced = !smokeAllowed() || document.body.classList.contains("reduce-shake");
@@ -42,7 +51,11 @@ export function createHomeBreath(picture) {
     actor.removeAttribute("data-paused");
     if (last != null) elapsed += Math.max(0, now - last);
     last = now;
-    if (actor.dataset.phase === "inhale" && elapsed >= (reduced ? 600 : 1500)) {
+    const exhaleAt = reduced ? 600 : 1500;
+    if (elapsed < exhaleAt) {
+      stopWater ??= startBubbling({ strength: .62 });
+    } else if (actor.dataset.phase === "inhale") {
+      silence();
       actor.dataset.phase = "exhale";
       if (!reduced && poses[1].naturalWidth) {
         layer = smokeLayer(breath, { zIndex: 1, gridScale: .75 });
@@ -54,6 +67,7 @@ export function createHomeBreath(picture) {
         ]);
       }
     }
+    return elapsed < exhaleAt + (reduced ? 260 : 950);
   }
 
   return { preload, sync, pause, clear, get active() { return !!actor.dataset.phase; } };
