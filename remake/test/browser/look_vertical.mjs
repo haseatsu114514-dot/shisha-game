@@ -149,14 +149,16 @@ async function assertPadHome(page, label, home = null) {
 }
 
 /** 第1章の地図（既定は DAY5 の昼）を、本物の日常ループ（runDaily）で出す。 */
-async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false, battle = false } = {}) {
+async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial = false, awardTutorial = false, registered = false, battle = false, weatherSeed = 1234, allMapSpots = false } = {}) {
   await arm(page);
-  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered, battle }) => {
+  await page.evaluate(async ({ day, slot, talk, mapTutorial, awardTutorial, registered, battle, weatherSeed, allMapSpots }) => {
     const core = await import("./js/core/state.js");
     const s = core.newGame();
-    Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed: 1234 });
+    Object.assign(s, { phase: "daily", chapter: 1, day, slot, money: 42000, stamina: 80, weatherSeed });
     Object.assign(s.flags, { [`_morning_${day}`]: true, _errand_scout_done: true, _delivery_adam_done: true, _delivery_minto_done: true,
       _lime_tut: 1, _lime_opened: true, _intro_minto: true, known_name_minto: true });
+    if (allMapSpots) Object.assign(s.flags, { _cafe_introduced: true, _axe_bar_rumor_done: true,
+      _spot_guide_naru: true, _spot_guide_adam: true, _spot_guide_minto: true });
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
     // はじめてのアワードの案内は award-tutorial-first-award だけで出す
     if (!awardTutorial) s.flags._award_tutorial = 4;
@@ -190,7 +192,7 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
     (await import("./js/core/ui.js")).clearScreen();
     window.dailyRun = (await import("./js/daily/calendar.js")).runDaily({ untilDay: 14, nightEvents: {} })
       .catch((error) => { window.dailyError = String(error.stack || error); });
-  }, { day, slot, talk, mapTutorial, awardTutorial, registered, battle });
+  }, { day, slot, talk, mapTutorial, awardTutorial, registered, battle, weatherSeed, allMapSpots });
   await page.locator("#screen .map:not(.done)").waitFor({ state: "attached", timeout: 20000 });
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   await waitScene(page, "map");
@@ -1223,6 +1225,54 @@ await suite(suiteName, async (runCheck) => {
       assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  // #5515 採用案01: 同じ進行・天気の判定を使い、地図の画像と看板位置だけを変更する。
+  for (const [weather, weatherSeed, sky] of [["sun", 0, ""], ["cloud", 1, "overcast_"], ["rain", 2, "rain_"]]) {
+    for (const slot of [0, 1]) {
+      const time = slot ? "night" : "day";
+      await check(`ch1-elevated-map-${weather}-${time}`, async (page) => {
+        await setupDaily(page, { weatherSeed, slot, allMapSpots: true });
+        const placeIds = ["shop", "minto", "cafe", "choizap", "axe_bar", "tonari", "kannon", "naru", "adam", "c_station", "rest"];
+        assert.deepEqual((await page.locator(".vt-pin").evaluateAll(nodes => nodes.map(node => node.dataset.spot))).sort(), [...placeIds].sort());
+        const snapshot = () => page.evaluate(async () => {
+          const { state } = await import("./js/core/state.js");
+          const { weatherOf } = await import("./js/daily/weather.js");
+          const { chapter, day, slot, weatherSeed, money, stamina } = state;
+          return { chapter, day, slot, weatherSeed, money, stamina, weather: weatherOf() };
+        });
+        const before = await snapshot();
+        assert.deepEqual(before, { chapter: 1, day: 5, slot, weatherSeed, money: 42000, stamina: 80, weather });
+        const map = page.locator(".vt-map");
+        const backdrop = map.locator(".vt-map-img");
+        const picture = await backdrop.evaluate(async img => {
+          await img.decode();
+          return { file: new URL(img.currentSrc).pathname.split("/").at(-1), width: img.naturalWidth, height: img.naturalHeight };
+        });
+        assert.deepEqual(picture, { file: `bg_osu_map_tall_station_${sky}${time}.webp`, width: 1254, height: 1254 });
+        for (const viewport of [{ width: 320, height: 568 }, TALL.viewport]) {
+          await page.setViewportSize(viewport);
+          if (weather === "sun" && !slot) {
+            await page.locator(t("vt-chip-wide")).tap();
+            await page.locator(".vt-map.overview").waitFor();
+            await page.locator(t("vt-pin-shop")).tap();
+            await pad(page, "down");
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "tonari");
+            // tonariのすぐ北東は観音堂。距離を優先し、押した経路を逆順にはたどらない。
+            await pad(page, "up");
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "kannon");
+          }
+          for (const id of placeIds) {
+            await page.locator(t("vt-chip-wide")).tap();
+            await page.locator(".vt-map.overview").waitFor();
+            await page.locator(t("vt-pin-" + id)).tap();
+            await page.locator(`.vt-pin[data-spot="${id}"][aria-current="true"]`).waitFor({ state: "attached" });
+            assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), id);
+          }
+          assert.deepEqual(await snapshot(), before, "地図を選ぶだけでは行動・所持金・天気を変えない");
+        }
+      }, { ...TALL, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+    }
+  }
 
   await check("map-shop-and-choice", async (page) => {
     await setupDaily(page);
