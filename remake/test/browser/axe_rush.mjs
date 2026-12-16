@@ -10,8 +10,9 @@ const handle = page => page.locator('[data-test="axe-pull-handle"]');
 // 本編の立ち絵（896×1200）での顔の中心。ポーズによって頭の位置が違う。
 const faces = {
   player: { ready: ['serious', 472, 196], cheer: ['excited', 488, 196], surprise: ['surprise', 472, 196], watch: ['normal', 472, 196] },
-  hiyori: { watch: ['axe_normal', 500, 294], cheer: ['axe_laugh', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286], throw: ['axe_throw', 474, 282] },
-  maki: { watch: ['normal', 468, 164], cheer: ['smile', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164], throw: ['excited', 468, 164] },
+  hiyori: { watch: ['axe_normal', 500, 294], cheer: ['axe_laugh', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286] },
+  maki: { watch: ['normal', 468, 164], cheer: ['smile', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164] },
+  adam: { watch: ['intense', 428, 172] },
 };
 
 // Canvas の表示だけでなく、実際に手や道具の不透明な部分が描かれたことも確認する。
@@ -48,10 +49,49 @@ async function assertPose(field, character, pose, selector) {
   assert(info.visible && Math.abs(info.width - info.height) < 1, JSON.stringify(info));
   assert(info.x > .1 && info.x < .9 && info.y > .08 && info.y < .55,
     `${character} ${pose}: ${JSON.stringify(info)}`);
-  if (pose === 'windup' || (character === 'maki' && pose === 'throw')) await assertDrawn(sprite.locator('canvas.swing'));
+  if (pose === 'windup') await assertDrawn(sprite.locator('canvas.swing'));
+}
+
+// page.clock advances the game independently of the CSS camera transition.
+const settleCamera = field => field.locator('.play').evaluate(el =>
+  Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
+
+// 選択画面と会話は正面のまま。投げる二姿勢では、相手の背中越しに的が見える。
+async function assertRearPose(field, rival, pose) {
+  const sprite = field.locator('.cut.pose');
+  assert.equal(await sprite.getAttribute('data-id'), rival);
+  assert.equal(await sprite.getAttribute('data-pose'), pose);
+  assert.equal(await sprite.getAttribute('data-view'), 'back');
+  assert(await sprite.locator('img').isHidden());
+  const canvas = sprite.locator('canvas.swing');
+  await assertDrawn(canvas);
+  await settleCamera(field);
+  const board = await field.locator('.board').boundingBox(), body = await canvas.boundingBox();
+  assert(body.x + body.width / 2 < board.x + board.width / 2 && body.y > board.y + board.height / 2,
+    JSON.stringify({ rival, pose, board, body }));
+  const screen = await field.boundingBox();
+  assert(board.width < screen.width * .6, 'the side lanes should remain visible');
+  if (pose === 'throw') {
+    // 着弾前に、手の上に斧が浮いたままになっていないかを実際の描画で確認する。
+    const flight = await field.evaluate(root => {
+      function edge(canvas, bottom) {
+        const box = canvas.getBoundingClientRect();
+        const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        const opaque = (v, i) => i % 4 === 3 && v > 200;
+        const index = bottom ? data.findLastIndex(opaque) : data.findIndex(opaque);
+        if (index < 0) throw Error('empty canvas during flight');
+        const row = Math.floor(index / (4 * canvas.width)) + Number(bottom);
+        return box.top + row * box.height / canvas.height;
+      }
+      const fx = root.querySelector('.board canvas + canvas');
+      return { width: fx.getBoundingClientRect().width, bottom: edge(fx, true), hand: edge(root.querySelector('.cut canvas'), false) };
+    });
+    assert(flight.width >= screen.width && flight.bottom < flight.hand, JSON.stringify({ rival, flight }));
+  }
 }
 
 async function assertReaction(field, rival, actor, points) {
+  await settleCamera(field);
   assert.equal(await field.getAttribute('data-actor'), actor);
   assert.equal(await field.getAttribute('data-phase'), 'result');
   assert((await field.locator('.advice').innerText()).includes(`${points}点`));
@@ -66,6 +106,11 @@ async function assertReaction(field, rival, actor, points) {
     const board = await field.locator('.board').boundingBox();
     const badge = await field.locator('.burst').boundingBox();
     const advice = await field.locator('.advice').boundingBox();
+    if (points >= 5) {
+      const screen = await field.boundingBox();
+      assert(board.width > screen.width * .7 && badge.width > screen.width * .8,
+        JSON.stringify({ points, board, badge, screen }));
+    }
     assert(badge.y >= board.y + board.height && badge.y + badge.height <= advice.y,
       JSON.stringify({ board, badge, advice }));
   }
@@ -79,12 +124,12 @@ async function checkOpponentTurn(page, rival) {
   await page.clock.runFor(400);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert(await field.locator('.bubble').isVisible());
-  await assertPose(field, rival, 'windup');
-  await page.clock.runFor(450);
+  await assertRearPose(field, rival, 'windup');
+  await page.clock.runFor(480);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert.equal(await field.getAttribute('data-phase'), 'flight');
   assert.equal(await field.getAttribute('data-opponent-throws'), '0');
-  await assertPose(field, rival, 'throw');
+  await assertRearPose(field, rival, 'throw');
   await page.clock.runFor(900);
   assert.equal(await field.getAttribute('data-opponent-throws'), '1');
   const points = Number(await field.locator('.rival strong').textContent());
@@ -101,7 +146,8 @@ async function enter(page, opponent = null, mode = 'practice') {
     const { runAxeThrow } = await import('./js/minigames/axe.js');
     const { showScreen } = await import('./js/core/ui.js');
     showScreen('none', null);
-    window.axeTest = runAxeThrow({ host: document.getElementById('stage'), mode, opponent, reducedMotion: !opponent, allowRetry: false });
+    window.axeTest = runAxeThrow({ host: document.getElementById('stage'), mode, opponent,
+      difficulty: opponent === 'adam' ? 'secret' : 'normal', reducedMotion: !opponent, allowRetry: false });
   }, { opponent, mode });
   await phase(page, 'choice');
 }
@@ -115,6 +161,7 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
   const press = () => page.keyboard.press('Space');
   async function throwAt(x, y) {
     await press();
+    assert.equal(await root(page).locator('.declaration').count(), 0);
     await page.clock.runFor(x);
     await press();
     await page.clock.runFor(y);
@@ -136,27 +183,48 @@ await suite('axe-rush', async check => {
     await check(`portrait-${viewport.width}-killshot-and-grip-recovery`, async page => {
       await enter(page);
       const picker = root(page).locator('[data-action="call"]');
+      const declaration = root(page).locator('.board .declaration');
       const base = await picker.boundingBox();
       assert(base && base.width >= 44 && base.height >= 40);
-      for (const id of ['upper-left', 'upper-right', 'lower-left', 'lower-right', '']) {
+      let blue;
+      for (const [id, name] of [['upper-left', '左上'], ['upper-right', '右上'], ['lower-left', '左下'], ['lower-right', '右下'], ['']]) {
         await page.touchscreen.tap(base.x + base.width / 2, base.y + base.height / 2);
         const choice = page.locator(`[data-kill="${id}"]`);
         if (id) {
           const target = await root(page).locator('.board').boundingBox();
           const box = await choice.boundingBox();
-          const dx = box.x + box.width / 2 - target.x - target.width / 2;
-          const dy = box.y + box.height / 2 - target.y - target.height / 2;
+          blue = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+          const dx = blue.x - target.x - target.width / 2;
+          const dy = blue.y - target.y - target.height / 2;
           assert(box.width >= 44 && box.height >= 44);
           assert(Math.abs(dx / target.width - (id.endsWith('left') ? -.20 : .20)) < .01);
           assert(Math.abs(dy / target.height - (id.startsWith('upper') ? -.23 : .23)) < .01);
         }
         await choice.tap();
+        if (id) {
+          assert.equal(await declaration.getAttribute('data-kill-id'), id);
+          assert((await declaration.locator('.shout').textContent()).includes(name));
+          const style = await declaration.evaluate(el => [getComputedStyle(el).pointerEvents, el.getAnimations({ subtree: true }).length]);
+          assert.deepEqual(style, ['none', 0]);
+          const pin = await declaration.locator('.pin').boundingBox();
+          assert(Math.hypot(pin.x + pin.width / 2 - blue.x, pin.y + pin.height / 2 - blue.y) < 1.5, id);
+          assert(Math.abs(pin.width - pin.height) < 1, JSON.stringify(pin));
+          const banner = await declaration.locator('.shout').boundingBox();
+          assert(banner.height > pin.height && (id.startsWith('upper') ? banner.y > blue.y : banner.y + banner.height < blue.y),
+            JSON.stringify({ id, banner, blue }));
+        } else assert.equal(await declaration.count(), 0);
         assert.equal(await root(page).getAttribute('data-called'), id);
         assert.equal(await root(page).getAttribute('data-player-throws'), '0');
         const next = await picker.boundingBox();
         for (const key of ['x', 'y', 'width', 'height'])
           assert(Math.abs(next[key] - base[key]) <= 1, `killshot hit area moved along ${key}`);
       }
+      // 青そのものを触れた場合も宣言・取り消しができ、演出が次のタップを遮らない。
+      await page.touchscreen.tap(blue.x + 18, blue.y);
+      assert.equal(await declaration.getAttribute('data-kill-id'), 'lower-right');
+      await page.touchscreen.tap(blue.x, blue.y);
+      assert.equal(await declaration.count(), 0);
+      assert.equal(await root(page).getAttribute('data-called'), '');
       await stanceAt(page, { touch: true });
       await phase(page, 'power');
       const cue = root(page).locator('.swipe-cue');
@@ -207,6 +275,12 @@ await suite('axe-rush', async check => {
     await checkOpponentTurn(page, 'hiyori');
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+  await check('adam-facing-the-target', async page => {
+    const { throwAt } = await timedGame(page, 'versus', () => enter(page, 'adam', 'versus'));
+    await throwAt(900, 900);
+    await checkOpponentTurn(page, 'adam');
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check('extra-choose-maki-on-the-lane', async page => {
     const field = root(page);
     const { act, throwAt } = await timedGame(page, 'versus', async () => {
@@ -244,6 +318,12 @@ await suite('axe-rush', async check => {
     // 同じキルショットでも、外側の7点では静かに、中心の8点だけ二人が反応する。
     await act('call');
     await page.locator('[data-kill="upper-left"]').tap();
+    const cue = field.locator('.board .declaration[data-kill-id="upper-left"]');
+    assert(await cue.isVisible());
+    assert(await cue.evaluate(el => el.getAnimations({ subtree: true }).length > 0));
+    await page.clock.runFor(1200);
+    assert.equal(await cue.count(), 0);
+    assert.equal(await field.getAttribute('data-called'), 'upper-left');
     await throwAt(486, 400);
     assert.equal(await field.getAttribute('data-outcome'), 'killshot');
     assert.equal(Number(await field.locator('.total strong').textContent()), 13);

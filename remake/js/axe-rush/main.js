@@ -1,4 +1,5 @@
-import { loadArms } from "./arms.js";
+import { loadArms, loadRival } from "./arms.js";
+import { loadVenue } from "./board.js";
 import { createSound } from "./sound.js";
 import { Play, tiles } from "./play.js";
 import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js";
@@ -234,7 +235,10 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.replaceChildren();
     game.inert = true;
     try {
-      const [lines] = await Promise.all([dialogue(options), loadArms().decode()]);
+      const [lines] = await Promise.all([
+        dialogue(options), loadArms().decode(), loadVenue(),
+        options.mode === "versus" && loadRival(options.opponent),
+      ]);
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");

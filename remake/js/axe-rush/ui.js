@@ -1,5 +1,5 @@
 import { houseMesh } from "./board.js";
-import { drawSwing } from "./arms.js";
+import { drawBack, drawFeatured } from "./arms.js";
 import { drawHatchet, inHand } from "./hatchet.js";
 import { COMPANIONS } from "../minigames/axe-companions.js";
 
@@ -44,15 +44,15 @@ const castArt = {
   },
   maki: {
     crop: [208, 42, 451], watch: "normal", cheer: "smile", surprise: "surprise",
-    windup: "excited", throw: "excited", windupCrop: [91, 16, 545], throwCrop: [0, 3, 630],
+    windup: "excited", windupCrop: [91, 16, 545],
   },
   hiyori: {
     crop: [266, 123, 444], watch: "axe_normal", cheer: "axe_laugh", surprise: "surprise",
-    windup: "axe_shout", throw: "axe_throw", windupCrop: [155, 80, 515], throwCrop: [143, 97, 624],
+    windup: "axe_shout", windupCrop: [155, 80, 515],
   },
   adam: {
     crop: [207, 43, 450], watch: "intense", cheer: "smile", surprise: "surprise",
-    windup: "normal", throw: "normal", windupCrop: [55, 11, 545], throwCrop: [0, 10, 632],
+    windup: "normal", windupCrop: [55, 11, 545],
   },
 };
 
@@ -67,31 +67,32 @@ export function drawCover(canvas) {
 
 export function setPose(frame, pose) {
   const { id } = frame.dataset, art = castArt[id];
-  const crop = art[pose + "Crop"] || art.crop;
+  const img = frame.querySelector("img"), canvas = frame.querySelector("canvas");
+  const back = frame.classList.contains("cut") && (pose === "windup" || pose === "throw");
+  frame.dataset.pose = pose;
+  frame.dataset.view = back ? "back" : "front";
+  img.hidden = back;
+  if (back) {
+    frame.style.removeProperty("visibility");
+    canvas.hidden = false;
+    drawBack(canvas, id, pose, houseMesh);
+    return;
+  }
+  const crop = pose === "windup" ? art.windupCrop : art.crop;
   const [x, y, size] = crop;
-  const img = frame.querySelector("img");
   const src = portrait(id, art[pose]);
   if (img.src !== src) {
     // Never show a prop or a detached arm while waiting for the portrait.
     img.onload = () => frame.style.removeProperty("visibility");
     img.src = src;
     if (!img.complete) frame.style.visibility = "hidden";
-    if (pose === "watch" && art.windup && !frame.dataset.warmed) {
-      frame.dataset.warmed = "true";
-      for (const face of new Set([art.windup, art.throw])) {
-        const next = new Image();
-        next.src = portrait(id, face);
-      }
-    }
   }
   img.style.width = 100 * 896 / size + "%";
   img.style.left = -100 * x / size + "%";
   img.style.top = -100 * y / size + "%";
-  frame.dataset.pose = pose;
-  const canvas = frame.querySelector("canvas");
   if (!canvas) return;
-  canvas.hidden = pose !== "windup" && (pose !== "throw" || id === "hiyori");
-  if (!canvas.hidden) drawSwing(canvas, id, pose, crop, houseMesh);
+  canvas.hidden = pose !== "windup";
+  if (!canvas.hidden) drawFeatured(canvas, id, crop, houseMesh);
 }
 
 export const rivalPose = (id, pose, role) =>

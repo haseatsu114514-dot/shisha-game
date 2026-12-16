@@ -56,9 +56,11 @@ export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false,
   const reach = Math.min(1, u * 3.5 + fall);
   const drift = (shot.landing.x - shot.aim.x) * radius;
   // Match the two illustrated release poses without moving the contact point.
-  const dx = x * travel + (opponent ? -79 : -25 + 23 * lift) * u - drift * travel * u + (10 - pivot[0]) * reach;
-  const dy = y * travel + (opponent ? 129 : 145 - 33 * lift) * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
-  const dz = -206 * u - 90 * fall - (pivot[2] + 30) * reach;
+  const dx = x * travel + (opponent ? 18 : -25 + 23 * lift) * u - drift * travel * u + (10 - pivot[0]) * reach;
+  const dy = y * travel + (opponent ? 115 : 145 - 33 * lift) * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
+  // The rival releases farther from the camera. Match that depth so the
+  // mesh recedes out of the hand instead of growing towards the viewer.
+  const dz = -(opponent ? 100 : 206) * u - 90 * fall - (pivot[2] + 30) * reach;
   const near = camera ? Math.max(0, 1 - travel * 4) ** 2 : 0;
   return (vertex) => {
     const [a, b, c] = rotate(vertex);
@@ -124,7 +126,7 @@ export function hatchet(gear, halfEdge) {
   join(cut, shoulder, metal(shade(head, 1.55)));
   join(shoulder, neck, metal(shade(head, 1.24)));
   join(neck, eye, metal(shade(head, .75)));
-  join(eye, rear, metal(["#847483", head, shade(head, .62), head]), { 2: crest, 6: crest });
+  join(eye, rear, metal(["#847483", head, shade(head, .62), head]));
   join(rear, cap, metal(["#ffe2c5", "#9fa2c0", "#686987", "#413450"]));
   faces.push({ ids: cap, color: "#292234" }, { ids: [...edge].reverse(), color: "#fff5d1" });
 
@@ -163,23 +165,6 @@ export function hatchet(gear, halfEdge) {
   shaft(104, -39, 7, "#af896c");
   faces.push({ ids: prev, color: "#34232a" });
   return { vertices, faces };
-}
-
-// Local artwork travels with its facet. The steam motif echoes Hajime's cap.
-function crest(c) {
-  c.fillStyle = "#171421";
-  c.beginPath();
-  c.arc(0, 0, 5.9, 0, Math.PI * 2);
-  c.fill();
-  c.strokeStyle = "#d19455";
-  c.lineWidth = .62;
-  c.stroke();
-  c.scale(-1, 1);
-  c.fillStyle = "#ffe5a5";
-  c.fill(new Path2D("M-3 4C-8 -1 1 -1 -1 -5C3 -1 -5 0 -3 4M0 5C-4 0 5 0 2 -5C7 0 -1 1 0 5"));
-  c.fillStyle = "#e6b78a";
-  c.fillRect(-8.7, -6.8, 5, .6);
-  c.fillRect(3.7, 6.2, 5, .6);
 }
 
 function grain(c) {

@@ -12,10 +12,10 @@ import {
 } from "../minigames/axe-model.js";
 import { AXE_FEEL } from "../minigames/axe-feel.js";
 import { attachAxePullInput } from "../minigames/axe-pull-input.js";
-import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
+import { contactHold, declarationCue, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
 import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
 import { reaction, matchReaction } from "../minigames/axe-companions.js";
-import { celebrate, hitKind } from "./celebrate.js";
+import { announce, celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
@@ -142,6 +142,7 @@ export class Play {
     this.turn();
   }
   destroy() {
+    this.clearCall();
     this.life.abort();
     cancelAnimationFrame(this.focusFrame);
     cancelAnimationFrame(this.frame);
@@ -151,6 +152,7 @@ export class Play {
     this.paused = value;
     this.root.dataset.paused = value;
     if (value) {
+      this.clearCall();
       cancelAnimationFrame(this.frame);
       this.pull.cancel();
     } else {
@@ -173,6 +175,7 @@ export class Play {
     if (moving(this.phase)) this.aim[this.phase] = axisAt(gaugeAt(this.elapsed * this.session.steady, 3600));
   }
   setPhase(phase) {
+    this.clearCall();
     this.phase = phase;
     if (moving(phase)) this.aim[phase] = axisAt(0);
     if (phase === "power") {
@@ -204,6 +207,7 @@ export class Play {
       this.pending = s.preview(this.input);
       this.called = this.pending.called;
       this.setPhase("cpu");
+      if (!this.sudden && this.called) this.showCall(declarationCue(null, this.called));
     } else {
       if (this.index === 5 || this.sudden || this.index === 9) {
         this.sound.play("switch");
@@ -212,7 +216,7 @@ export class Play {
         cue.innerHTML = this.sudden
           ? "<small>SUDDEN DEATH</small>同点決着 ・ " + killPlaces[this.called] + "の青"
           : this.index === 5
-            ? "<small>LANE 02</small>後半 ・ 的を交代！"
+            ? "<small>SECOND HALF</small>後半 ・ 的を交代！"
             : "<small>LAST THROW</small>最後の一投";
         this.$(".lane").append(cue);
         cue.onanimationend = () => cue.remove();
@@ -227,6 +231,16 @@ export class Play {
     this.aim = { x: 0, y: 0 };
     this.setPhase("ready");
   }
+  clearCall() {
+    clearTimeout(this.callTimer);
+    this.$(".declaration")?.remove();
+  }
+  showCall(cue) {
+    this.$(".game-callout")?.remove();
+    this.sound.play("call");
+    announce(this.$(".board"), cue, this.board.position(this.target));
+    this.callTimer = setTimeout(() => this.clearCall(), 1160);
+  }
   declare(id) {
     const s = this.session;
     if (this.phase !== "ready" || this.sudden || this.pull.pulling) return;
@@ -234,9 +248,12 @@ export class Play {
       this.advice.textContent = "この高さの青は宣言できません";
       return;
     }
+    const cue = declarationCue(this.called, id);
+    this.clearCall();
     this.called = id;
-    this.sound.play(id ? "call" : "tap");
     this.render();
+    if (cue) this.showCall(cue);
+    else this.sound.play("tap");
   }
   press() {
     if (this.paused || this.pull.pulling) return;
