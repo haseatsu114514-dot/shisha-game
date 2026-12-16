@@ -40,13 +40,12 @@ export function waterBottle(model) {
   const profile = profiles[CUSTOM_STANDS.includes(model) ? "stand_custom" : model];
   if (!profile) return null;
   const { half, mouth, radius, top, visibleBase = 655 } = profile;
-  const [width, y] = half.reduce((a, b) => a[0] > b[0] ? a : b);
   const left = half.map(([r, y]) => `${270 - r} ${y}`);
   const right = half.map(([r, y]) => `${270 + r} ${y}`).reverse();
-  // ガラス・水の切り抜き・排水口の回転軸を揃える。床に近い卓上台は下側を支える。
+  // 内壁は口の下端から。水が届く内側の縁と、流れ落ちる口金の外端を区別する。
   return {
     inner: "M" + [...left, ...right].join(" L") + "Z",
-    belly: [270 + width, y], top, base: half.at(-1)[1], visibleBase, rim: half[0][1], spill: [270 + radius, mouth],
-    pivot: model === "tabletop" ? [350, 520] : [412, 396], drain: 35,
+    half, top, base: half.at(-1)[1], visibleBase, rim: half[0][1], spill: [270 + radius, mouth],
+    pivot: [270, (mouth + half.at(-1)[1]) / 2],
   };
 }

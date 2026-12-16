@@ -1035,27 +1035,32 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
     // 一気に大きく温度を上げる交換は葉を傷める（2026-12-11 オーナー。flavor-life.js の swapJumpFrom）
     const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) : 0;
+    // 個数の札と温度計に同じ予測を使う。選んでいる間は冷却も交換も進まない。
+    const forecasts = options.map(n => {
+      const temp = swapDestination(n);
+      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      return { temp, word, hurts: swapLeafDamage(n) > 0 };
+    });
     let selected = 0;
     const selectCount = (n) => {
       selected = n;
       swapButtons.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
-      const temp = swapDestination(n);
-      const leafNote = swapLeafDamage(n) > 0 ? "・葉が傷む" : "";
-      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      const { temp, word, hurts } = forecasts[n];
+      const leafNote = hurts ? "・葉が傷む" : "";
+      setText(confirm, n ? `${n}個交換する` : "交換せずに進む");
       thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n ? word : "");
     };
     const swapButtons = options.map(n => {
-      const temp = swapDestination(n);
-      const hurts = swapLeafDamage(n) > 0;
-      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : "0個。温度は今のまま";
+      const { temp, word, hurts } = forecasts[n];
+      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま、${word}`;
       return el("button.btn.care-coal", { type: "button", "aria-label": label, title: label,
-        dataset: { test: `care-coal-${n}`, ...(hurts ? { leafDamage: "1" } : {}) }, onclick: () => selectCount(n),
+        dataset: { test: `care-coal-${n}`, forecast: word, ...(hurts ? { leafDamage: "1" } : {}) }, onclick: () => selectCount(n),
       }, [el("span.btn-label", { text: `${n}個` })]);
     });
     let pick;
     const picked = new Promise(resolve => { pick = resolve; });
     const confirm = el("button.btn.primary.care-confirm", {
-      type: "button", text: "決定", dataset: { test: "care-confirm" }, onclick: () => pick(selected),
+      type: "button", dataset: { test: "care-confirm" }, onclick: () => pick(selected),
     });
     const choice = el("div.care-coals", { dataset: { test: "care-coals" } }, [lead,
       el("p.care-coals-ask", { text: "炭を何個替える？" }),
@@ -1149,7 +1154,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     play.hidden = true;
     let choose;
     const chosen = new Promise(resolve => { choose = resolve; });
-    const choice = el("div.care-coals", { dataset: { test: "care-pull-choice" } }, [
+    const choice = el("div.care-coals", { dataset: { test: "care-pull-choice", current: temperatureWord(T)[0] } }, [
       el("p.care-coals-lead", { text: tutorial && cs.onboarding && cs.serviceRecipient
         ? "迷ったら、一口吸ってみろ。"
         : "温度を確かめよう。" }),

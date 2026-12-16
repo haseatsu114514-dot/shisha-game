@@ -43,6 +43,9 @@ async function exchange(page, count) {
   const current = await gauge.getAttribute("aria-valuenow");
   const choices = page.locator(".vtc-care-rail button");
   assert.equal(await choices.count(), 5);
+  for (const choice of await choices.all()) {
+    assert.ok((await choice.locator("small").innerText()).trim(), "交換する前から各個数の温度が見える");
+  }
   await choices.nth(4).tap();
   await page.locator(t(`vt-care-coal-${count}`)).tap();
   await page.locator(`${t(`vt-care-coal-${count}`)}[aria-pressed="true"]`).waitFor();
@@ -52,6 +55,7 @@ async function exchange(page, count) {
   const projected = count ? await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100) : Number(current);
   if (count) assert.match(await page.locator(".vtc-th-projected:visible").innerText(), /替えたらここ\s*\S+/);
   else assert.equal(await page.locator(".vtc-th-projected:visible, .vtc-th-ghost:visible").count(), 0, "0個では行き先を出さない");
+  assert.equal((await page.locator(t("vt-care-confirm")).innerText()).trim(), count ? `${count}個交換する` : "交換せずに進む");
   await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
