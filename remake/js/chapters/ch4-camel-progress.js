@@ -161,21 +161,23 @@ export function camelRaceDestination(value) {
       purpose: ready ? "「朝に見せたいもの」の続きを聞く。時間は使わない。" : "今日はもう話した。また明日、店に顔を出そう。" };
   }
   const track = { ...base, background: CAMEL_TRACK_BG, consumes: true };
+  const nextRace = "レースは朝。明日の「昼の行動」で参加しよう";
   if (camel.stage === CAMEL_STAGES.invited) {
     const tomorrow = camel.inviteDay !== null && day <= camel.inviteDay;
     const ok = !tomorrow && isDaytime(value);
     // 第5章は宿に泊まっていない（シェイクの屋敷）ので、店の前で待ち合わせる（ch5_dubai_camel_meet）
     const meetUp = value.chapter === 5 ? "六時に店の前で待ち合わせ" : "宿の前で迎えに来てくれる";
     return { ...track, label: "ラクダレース場へ（ファーリスと）", description: "朝のレースを見に行く約束。",
-      ok, why: tomorrow ? `レースは明日の朝。${meetUp}` : ok ? "" : "レースは朝。明日の昼に行こう",
-      purpose: ok ? "朝のレースを見てから、練習レースのリモコンを借りる。昼の行動を使う。" : tomorrow ? `レースは明日の朝。${meetUp}。` : "レースは朝。明日の昼に行こう。" };
+      ok, why: tomorrow ? `レースは明日の朝。${meetUp}` : ok ? "" : nextRace,
+      purpose: ok ? "朝のレースを見てから、練習レースのリモコンを借りる。昼の行動を使う。" : tomorrow ? `レースは明日の朝。${meetUp}。` : `${nextRace}。` };
   }
   const played = camel.lastPlayDay !== null && camel.lastPlayDay === day;
   const ok = !played && isDaytime(value);
+  const why = played ? "今日はもう走った。ハビーバを休ませよう" : ok ? "" : nextRace;
   const best = camel.best ? `自己ベスト ${camel.best.total}（${camel.best.grade}・${camel.best.rank}位）。` : "";
   return { ...track, label: "ラクダレース場で練習レース", description: "ハリールの練習レースに、もう一度。",
-    ok, why: played ? "今日はもう走った。ハビーバを休ませよう" : ok ? "" : "レースは朝。明日の昼に行こう",
-    purpose: ok ? `ハビーバにもう一度声をかける。昼の行動を使う。${best}` : `${played ? "今日はもう走った。ハビーバを休ませよう。" : "レースは朝。明日の昼に行こう。"}${best}` };
+    ok, why,
+    purpose: ok ? `ハビーバにもう一度声をかける。昼の行動を使う。${best}` : `${why}。${best}` };
 }
 
 export const CAMEL_DAILY_SPOT_ID = "ch4_dubai_camel";
@@ -195,7 +197,7 @@ export function camelDailySpot(value, fields = {}) {
   const tag = destination.ok !== false ? ""
     : camel.stage === CAMEL_STAGES.met ? "また明日"
     : camel.stage === CAMEL_STAGES.invited && camel.inviteDay !== null && value.day <= camel.inviteDay ? "レースは明日の朝"
-    : played ? "今日はもう走った" : "レースは昼だけ";
+    : played ? "今日はもう走った" : "昼の行動で参加";
   return Object.freeze({
     ...fields, id: CAMEL_DAILY_SPOT_ID, place: "camel",
     label: race ? "ラクダレース場" : "Dr.fookah の店先",
