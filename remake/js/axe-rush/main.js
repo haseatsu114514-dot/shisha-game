@@ -1,3 +1,4 @@
+import { loadArms } from "./arms.js";
 import { createSound } from "./sound.js";
 import { Play, tiles } from "./play.js";
 import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js";
@@ -91,6 +92,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   }
   function home() {
     root.focus({ preventScroll: true });
+    loadArms();
     const art = new URL("../../axe-rush/", import.meta.url).href;
     for (const key of Object.keys(game.dataset)) delete game.dataset[key];
     game.innerHTML = `<section class="ar-screen home">
@@ -232,7 +234,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.replaceChildren();
     game.inert = true;
     try {
-      const lines = await dialogue(options);
+      const [lines] = await Promise.all([dialogue(options), loadArms().decode()]);
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");

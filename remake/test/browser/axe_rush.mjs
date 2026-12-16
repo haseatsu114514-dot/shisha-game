@@ -10,8 +10,8 @@ const handle = page => page.locator('[data-test="axe-pull-handle"]');
 // 本編の立ち絵（896×1200）での顔の中心。ポーズによって頭の位置が違う。
 const faces = {
   player: { ready: ['serious', 472, 196], cheer: ['excited', 488, 196], surprise: ['surprise', 472, 196], watch: ['normal', 472, 196] },
-  hiyori: { watch: ['axe_normal', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286], throw: ['axe_throw', 474, 282] },
-  maki: { watch: ['normal', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164], throw: ['excited', 468, 164] },
+  hiyori: { watch: ['axe_normal', 500, 294], cheer: ['axe_laugh', 500, 294], surprise: ['surprise', 508, 294], windup: ['axe_shout', 454, 286], throw: ['axe_throw', 474, 282] },
+  maki: { watch: ['normal', 468, 164], cheer: ['smile', 468, 164], surprise: ['surprise', 468, 164], windup: ['excited', 468, 164], throw: ['excited', 468, 164] },
 };
 
 // Canvas の表示だけでなく、実際に手や道具の不透明な部分が描かれたことも確認する。
@@ -51,15 +51,34 @@ async function assertPose(field, character, pose, selector) {
   if (pose === 'windup' || (character === 'maki' && pose === 'throw')) await assertDrawn(sprite.locator('canvas.swing'));
 }
 
+async function assertReaction(field, rival, actor, points) {
+  assert.equal(await field.getAttribute('data-actor'), actor);
+  assert.equal(await field.getAttribute('data-phase'), 'result');
+  assert((await field.locator('.advice').innerText()).includes(`${points}点`));
+  const bubble = field.locator('.bubble');
+  assert.equal(await bubble.isVisible(), points === 8);
+  if (points !== 8) assert.equal((await bubble.textContent()).trim(), '');
+  await assertPose(field, 'player', points !== 8 ? 'watch' : actor === 'player' ? 'cheer' : 'surprise');
+  await assertPose(field, rival, points !== 8 ? 'watch' : actor === 'opponent' ? 'cheer' : 'surprise');
+  const opacity = await field.locator('.hajime, .cut').evaluateAll(poses => poses.map(el => getComputedStyle(el).opacity));
+  assert.deepEqual(opacity, points === 8 ? ['1', '1'] : ['0', '0']);
+  if (points !== 8) {
+    const board = await field.locator('.board').boundingBox();
+    const badge = await field.locator('.burst').boundingBox();
+    const advice = await field.locator('.advice').boundingBox();
+    assert(badge.y >= board.y + board.height && badge.y + badge.height <= advice.y,
+      JSON.stringify({ board, badge, advice }));
+  }
+}
+
 // 最初のブルの直後から、相手が投げ終えて次の投球に戻るまで。
 async function checkOpponentTurn(page, rival) {
   const field = root(page);
-  assert.equal(await field.getAttribute('data-actor'), 'player');
   assert.equal(Number(await field.locator('.total strong').textContent()), 6);
-  await assertPose(field, 'player', 'cheer');
-  await assertPose(field, rival, 'surprise');
+  await assertReaction(field, rival, 'player', 6);
   await page.clock.runFor(400);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
+  assert(await field.locator('.bubble').isVisible());
   await assertPose(field, rival, 'windup');
   await page.clock.runFor(450);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
@@ -69,8 +88,7 @@ async function checkOpponentTurn(page, rival) {
   await page.clock.runFor(900);
   assert.equal(await field.getAttribute('data-opponent-throws'), '1');
   const points = Number(await field.locator('.rival strong').textContent());
-  await assertPose(field, rival, points ? 'watch' : 'surprise');
-  await assertPose(field, 'player', points >= 5 ? 'surprise' : 'watch');
+  await assertReaction(field, rival, 'opponent', points);
   await page.clock.runFor(1500);
   assert.equal(await field.getAttribute('data-actor'), 'player');
   assert.equal(await field.getAttribute('data-phase'), 'choice');
@@ -222,8 +240,24 @@ await suite('axe-rush', async check => {
     await assertPose(field, 'maki', 'watch');
     assert.match(await field.locator('.bubble p').innerText(), /先にいきな/);
     await throwAt(900, 900);
-    assert.match(await field.locator('.bubble p').innerText(), /いい顔してるよ/);
     await checkOpponentTurn(page, 'maki');
+    // 同じキルショットでも、外側の7点では静かに、中心の8点だけ二人が反応する。
+    await act('call');
+    await page.locator('[data-kill="upper-left"]').tap();
+    await throwAt(486, 400);
+    assert.equal(await field.getAttribute('data-outcome'), 'killshot');
+    assert.equal(Number(await field.locator('.total strong').textContent()), 13);
+    await assertReaction(field, 'maki', 'player', 7);
+    await page.clock.runFor(3650);
+    assert.equal(await field.getAttribute('data-phase'), 'choice');
+    await act('call');
+    await page.locator('[data-kill="lower-right"]').tap();
+    await throwAt(1337, 1400);
+    assert.equal(await field.getAttribute('data-outcome'), 'killshot');
+    assert.equal(Number(await field.locator('.total strong').textContent()), 21);
+    await assertReaction(field, 'maki', 'player', 8);
+    assert.match(await field.locator('.bubble p').innerText(), /入ったあ！/);
+    await page.clock.runFor(3650);
     await act('quit');
     await act('home');
     assert(await page.locator('.axe-rush .home').isVisible());
@@ -278,6 +312,7 @@ await suite('axe-rush', async check => {
       assert.equal(await root(page).locator('.burst').getAttribute('aria-label'), label);
       assert(await root(page).locator('.burst svg').isVisible());
       const bubble = root(page).locator('.bubble p');
+      assert.equal(await bubble.isVisible(), !!target);
       assert(await bubble.evaluate(p => p.scrollHeight <= p.clientHeight + 1));
       assert.doesNotMatch(await bubble.innerText(), /小さ\n[いな]|こほ\nん/);
       await press();

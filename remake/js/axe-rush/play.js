@@ -415,14 +415,13 @@ export class Play {
     const cpu = this.actor === "opponent";
     const player = this.$(".hajime");
     const result = phase === "result";
-    const high = result && this.pending.score >= 5;
-    const zero = result && !this.pending.score;
+    const perfect = result && this.pending.score === 8;
     let stance = cpu ? "watch" : "ready";
     if (phase === "summary") {
       if (s.match) stance = victory === "opponent" ? "sad" : "cheer";
       else stance = s.result().rank === "D" ? "watch" : "cheer";
-    } else if (cpu ? high : zero) stance = "surprise";
-    else if (!cpu && result) stance = high ? "cheer" : "watch";
+    } else if (perfect) stance = cpu ? "surprise" : "cheer";
+    else if (result) stance = "watch";
     setPose(player, stance);
     if (!id) {
       const dialogue = this.$(".dialogue");
@@ -465,6 +464,8 @@ export class Play {
         const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
         line = { text: "今回は" + this.pending.score + "点！\n" + tip };
       } else line = { text: this.lines[key] };
+    } else if (result && !perfect) {
+      line = { text: "", face: CAST[id].faces[0] };
     } else if (s.match) {
       line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
         ...context,
@@ -481,14 +482,15 @@ export class Play {
       let pose = "watch";
       if (cpu && phase === "cpu") pose = "windup";
       else if (cpu && phase === "flight") pose = "throw";
-      else if (victory === "opponent") pose = "cheer";
-      else if (victory === "player" || (cpu ? zero : high)) pose = "surprise";
+      else if (victory === "opponent" || (perfect && cpu)) pose = "cheer";
+      else if (victory === "player" || perfect) pose = "surprise";
       setPose(rival, pose);
     } else {
       const img = rival.querySelector("img"), url = portrait(id, line.face);
       if (img.src !== url) img.src = url;
     }
-    this.$(".bubble b").textContent = CAST[id].name;
+    this.$(".bubble").hidden = !line.text;
+    this.$(".bubble b").textContent = line.text ? CAST[id].name : "";
     this.$(".bubble p").textContent = wrapSpeech(line.text);
     return line;
   }

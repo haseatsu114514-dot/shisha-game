@@ -3,14 +3,18 @@
 const rad = Math.PI / 180;
 const lens = 540;
 const hub = [0, 16, -30];
-const side = -1.09, zoom = 2.32;
-export const gripPose = { x: 149, y: 202, angle: -.24, size: 360 };
+const side = -1.12;
+export const gripPose = { x: 155, y: 216, angle: -.26, size: 360 };
 
 // Side view at the point where the fingers cross the handle. The same
 // vertex indices, colours and size ratios are used in all three views.
 export function inHand([x, y, z]) {
   const cos = Math.cos(side), sin = Math.sin(side);
-  return { x: zoom * (x * cos + (z + 38) * sin), y: zoom * (y - 66), z: z * cos - x * sin };
+  const depth = (z + 38) * cos - x * sin;
+  // Look slightly down onto the top plane. Perspective broadens the head
+  // in the foreground without changing its silhouette on the target.
+  const zoom = 2.28 / (1 + (depth + (y - 66) * .57) / 310);
+  return { x: zoom * (x * cos + (z + 38) * sin), y: zoom * ((y - 66) * .98 - depth * .21), z: depth + y * .21 };
 }
 
 // Map the hand's local origin and rotation onto the flight canvas just once
@@ -20,12 +24,11 @@ export function handCamera(hand, board) {
   const units = 390 / target.width;
   const { a, b } = new DOMMatrix(getComputedStyle(hand).transform);
   const scale = box.width * units / (gripPose.size * (Math.abs(a) + Math.abs(b)));
-  const hub2d = inHand(hub);
   return new DOMMatrix()
     .translate((box.x + box.width / 2 - target.x) * units - 195, (box.y + box.height / 2 - target.y) * units - 195)
     .scale(scale).rotate(Math.atan2(b, a) / rad)
     .translate(gripPose.x - gripPose.size / 2, gripPose.y - gripPose.size / 2)
-    .rotate(gripPose.angle / rad).translate(hub2d.x, hub2d.y).scale(zoom);
+    .rotate(gripPose.angle / rad);
 }
 
 export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false, camera) {
@@ -63,7 +66,7 @@ export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false,
     const scale = lens / (lens + z);
     const p = { x: (dx + a) * scale, y: (dy + b) * scale, z };
     if (near) {
-      const vx = a - pivot[0], vy = b - pivot[1];
+      const { x: vx, y: vy } = inHand(vertex);
       p.x += (camera.a * vx + camera.c * vy + camera.e - p.x) * near;
       p.y += (camera.b * vx + camera.d * vy + camera.f - p.y) * near;
     }
@@ -83,13 +86,13 @@ export function hatchet(gear, halfEdge) {
   function ring(points) {
     return points.map((v) => vertices.push(v) - 1);
   }
-  function join(a, b, colors) {
+  function join(a, b, colors, detail) {
     a.forEach((v, i) => {
       const j = (i + 1) % a.length;
-      faces.push({ ids: [v, a[j], b[j], b[i]], color: colors[i] });
+      faces.push({ ids: [v, a[j], b[j], b[i]], color: colors[i], detail: detail?.[i] });
     });
   }
-  function steel(z, w, h, bevel, offset = 0) {
+  function steel(z, w, h, bevel, offset = 0, rake = 0) {
     const i = w - bevel,
       j = h - bevel;
     return ring([
@@ -101,56 +104,99 @@ export function hatchet(gear, halfEdge) {
       [-i, h, z],
       [-w, j, z],
       [-w, -j, z],
-    ].map(([x, y, z]) => [x, y + offset, z]));
+    ].map(([x, y, z]) => [x, y + offset, z + rake * y / h]));
   }
-  // Pick up the warm overhead light and violet rim of the foreground art.
-  const blade = gear.blade || "#d9dcf0", head = gear.head || "#373044";
-  const metal = (base, side) => ["#ffd683", "#fff0bd", side, "#6e537e", "#160f22", "#7550b8", side, shade(base, 1.7)];
-  const edge = steel(0, .55, halfEdge, .3);
-  const bevel = steel(-7, 2.4, halfEdge - 2, .7, -1);
-  const neck = steel(-16, 4.6, 9, 1, -1.4);
-  const eye = steel(-29, 7.7, 7.6, 1.6, -.6);
-  const rear = steel(-47, 7.5, 9.5, 1.6);
-  const cap = steel(-50, 6, 8, 1.2);
-  join(edge, bevel, metal(blade, ["#ffcb63", "#fffde8", shade(blade, .6), "#ffffff", blade]));
-  join(bevel, neck, metal(head, shade(head, 1.55)));
-  join(neck, eye, metal(head, head));
-  join(eye, rear, metal(head, ["#695261", head, "#181420", shade(head, 1.4)]));
-  join(rear, cap, metal(head, "#927db0"));
-  faces.push({ ids: cap, color: "#251d31" }, { ids: [...edge].reverse(), color: "#fff5d1" });
+  // Cool planes against warm stage lights. Keep the scoring line at z = 0.
+  const blade = gear.blade || "#ccdaeb", head = gear.head || "#413c50";
+  const metal = (side) => ["#dfab78", "#fff3cf", side, "#916994", "#261933", "#8971bb", side, "#ffdfaa"];
+  const edge = steel(0, .48, halfEdge, .24);
+  const lip = steel(-1.2, 1.2, halfEdge - .2, .4);
+  const bevel = steel(-7.5, 2.6, halfEdge + .25, .55, .3, -.9);
+  const cut = steel(-9.7, 3.3, 12.3, .9, -.9, -1);
+  const shoulder = steel(-13.8, 4, 9.2, 1, -2, -1.3);
+  const neck = steel(-19, 5.1, 7.8, 1.2, -2.6);
+  const eye = steel(-27, 7.6, 9.6, 1.25, -1.9);
+  const rear = steel(-48, 7.6, 10.2, 1.25, -1.9);
+  const cap = steel(-51, 6.6, 8.7, 1, -2);
+  join(edge, lip, metal("#fffbea"));
+  join(lip, bevel, metal(["#fac680", "#fff", blade, shade(blade, .58), "#ebf7ff", "#fdfdff", "#ac9fcc"]));
+  join(bevel, cut, metal(shade(head, 1.75)));
+  join(cut, shoulder, metal(shade(head, 1.55)));
+  join(shoulder, neck, metal(shade(head, 1.24)));
+  join(neck, eye, metal(shade(head, .75)));
+  join(eye, rear, metal(["#847483", head, shade(head, .62), head]), { 2: crest, 6: crest });
+  join(rear, cap, metal(["#ffe2c5", "#9fa2c0", "#686987", "#413450"]));
+  faces.push({ ids: cap, color: "#292234" }, { ids: [...edge].reverse(), color: "#fff5d1" });
 
-  const wood = gear.tier < 2 ? "#e06a20" : gear.handle;
-  const grip = gear.tier ? gear.grip : "#302336";
-  function section(y, z, r) {
+  const wood = gear.tier < 2 ? "#c6672e" : gear.handle;
+  const grip = gear.tier ? gear.grip : "#3d3141";
+  function section(y, z, r, slant) {
     return ring(
       Array.from({ length: 8 }, (_, i) => {
-        const angle = ((i + 0.5) * Math.PI) / 4;
-        return [r * Math.cos(angle), y, z + 1.15 * r * Math.sin(angle)];
+        const angle = ((i + .5) * Math.PI) / 4;
+        return [r * Math.cos(angle), y + slant * Math.sin(angle), z + 1.09 * r * Math.sin(angle)];
       })
     );
   }
-  let prev = section(7, -32, 6.1);
-  function shaft(y, z, r, base) {
-    const next = section(y, z, r);
-    join(
-      prev,
-      next,
-      [0.6, 0.96, 0.62, 0.48, 0.78, 1.36, 1, 0.52].map((f) => shade(base, f))
-    );
+  let prev = section(6, -36, 6.2, 0);
+  function shaft(y, z, r, base, slant = 0) {
+    const next = section(y, z, r, slant);
+    join(prev, next, [.58, 1.05, .78, .56, 1, 1.46, 1.14, .52].map((f) => shade(base, f)),
+      base === wood ? { 3: grain, 4: grain } : null);
     prev = next;
   }
-  shaft(15, -32, 6.8, "#332133");
-  shaft(17, -32, 6.6, "#ffb440");
-  shaft(47, -34, 5.7, wood);
-  shaft(49, -34, 6.1, "#ffbc54");
-  for (let i = 0; i < 6; i++) shaft(55 + 5 * i, -35 - i, 6.4 + i * .11, i % 2 ? grip : shade(grip, .56));
-  shaft(91, -41, 6.9, wood);
-  shaft(93, -41, 7.6, "#ffbf54");
-  shaft(99, -42, 7.6, "#292137");
-  shaft(101, -42, 7.6, "#ffac37");
-  shaft(104, -42, 7, wood);
-  faces.push({ ids: prev, color: "#492516" });
+  shaft(11, -36, 6.4, "#2a2031");
+  shaft(12.3, -36, 6.4, "#fab25e");
+  shaft(14.5, -36, 6.2, "#5c3731");
+  shaft(34, -37, 5.7, wood);
+  shaft(37, -37, 5.9, "#342839");
+  shaft(38, -37, 6, "#ffa644");
+  for (let i = 0; i < 9; i++) {
+    const y = 43 + 6 * i;
+    shaft(y, -38, 6.05, grip, 1.9);
+    shaft(y + 1.1, -38, 6.2, shade(grip, .5), 1.9);
+  }
+  shaft(96, -38.2, 6.5, grip);
+  shaft(97.5, -38.4, 6.7, "#da964b");
+  shaft(101, -39, 7.2, wood);
+  shaft(103, -39, 7.3, "#513747");
+  shaft(104, -39, 7, "#af896c");
+  faces.push({ ids: prev, color: "#34232a" });
   return { vertices, faces };
+}
+
+// Local artwork travels with its facet. The steam motif echoes Hajime's cap.
+function crest(c) {
+  c.fillStyle = "#171421";
+  c.beginPath();
+  c.arc(0, 0, 5.9, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = "#d19455";
+  c.lineWidth = .62;
+  c.stroke();
+  c.scale(-1, 1);
+  c.fillStyle = "#ffe5a5";
+  c.fill(new Path2D("M-3 4C-8 -1 1 -1 -1 -5C3 -1 -5 0 -3 4M0 5C-4 0 5 0 2 -5C7 0 -1 1 0 5"));
+  c.fillStyle = "#e6b78a";
+  c.fillRect(-8.7, -6.8, 5, .6);
+  c.fillRect(3.7, 6.2, 5, .6);
+}
+
+function grain(c) {
+  c.fillStyle = "#54221499";
+  c.fill(new Path2D("M-8 -8 Q3 -5 10 -7 Q2 -3 -8 -8M-10 4 Q-1 -3 10 2 Q-2 -.5 -10 6"));
+  c.fillStyle = "#ffcf8055";
+  c.fill(new Path2D("M-10 0 L-10 -3 Q-4 0 6 -4Z"));
+}
+
+function decorate(c, path, points, face) {
+  const [a, b, , d] = face.ids.map(i => points[i]);
+  c.save();
+  c.clip(path);
+  c.transform((d.x - a.x) / 20, (d.y - a.y) / 20, (b.x - a.x) / 16, (b.y - a.y) / 16,
+    (d.x + b.x) / 2, (d.y + b.y) / 2);
+  face.detail(c);
+  c.restore();
 }
 
 export function drawHatchet(c, mesh, project, shadow) {
@@ -200,16 +246,17 @@ export function drawHatchet(c, mesh, project, shadow) {
       fill.forEach((color, i) => shine.addColorStop(i / (fill.length - 1), color));
       fill = shine;
     }
-    return { p, fill };
+    return { p, fill, face };
   });
   c.strokeStyle = "#23150e";
   c.lineWidth = 2.5;
   c.stroke(outline);
   c.lineWidth = 0.65;
-  for (const { p, fill } of surfaces) {
+  for (const { p, fill, face } of surfaces) {
     c.fillStyle = c.strokeStyle = fill;
     c.fill(p);
     c.stroke(p);
+    if (face.detail) decorate(c, p, points, face);
   }
   c.restore();
 }

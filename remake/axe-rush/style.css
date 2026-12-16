@@ -627,8 +627,9 @@
     &[data-id="maki"] img { transform: scaleX(-1); }
     /* Only the moving arm is replaced. Hiyori's airborne prop is already
        drawn on the playfield, so omit it from the original throw pose. */
-    &[data-id="maki"][data-pose="throw"] img {
-      clip-path: polygon(0 0, 64% 0, 63% 15%, 58% 23%, 57% 29%, 64% 39%, 100% 40%, 100% 100%, 0 100%);
+    &[data-id="maki"]:has(.swing:not([hidden])) img {
+      z-index: 1;
+      clip-path: polygon(0 0, 64% 0, 62% 15%, 59% 21%, 61% 25%, 63.7% 31%, 63.7% 37%, 100% 37%, 100% 100%, 0 100%);
     }
     &[data-id="adam"]:is([data-pose="throw"], [data-pose="windup"]) img {
       clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 38% 36%, 37% 30%, 32% 25%, 0 21%);
@@ -706,7 +707,8 @@
   }
   /* Step up to the throw line. The board stays square and both drawing
      layers keep the same origin while the lane fills the phone. */
-  [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
+  [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]),
+  [data-phase="result"] .play:has(.bubble[hidden]) {
     --target: min(46cqh, 40 * var(--ax));
     &::before { scale: 1.21; }
     .hajime, .cut, .bubble { opacity: 0; }
@@ -951,6 +953,7 @@
   }
   @container game (min-aspect-ratio:39/75) {
     .play { --cast: 43cqh; }
+    .hand { width: 35cqh; top: -9%; right: -1%; }
     .bubble, .solo > div { font-size: calc(1.48 * var(--ax)); }
     .tools button { font-size: calc(1.4 * var(--ax)); }
     .round { font-size: calc(1.36 * var(--ax)); }
@@ -1284,6 +1287,13 @@
   .burst.low {
     top: auto;
     bottom: 0;
+  }
+  /* Leave the landing visible when the camera stays on the target. */
+  [data-phase="result"] .play:has(.bubble[hidden]) .burst {
+    width: min(73%, 65cqh);
+    top: 114%;
+    bottom: auto;
+    &::before { display: none; }
   }
   .burst svg {
     display: block;
