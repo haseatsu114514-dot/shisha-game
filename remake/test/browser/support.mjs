@@ -164,6 +164,7 @@ export async function pickMapPin(page, id) {
 
 // 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
 export async function checkMapActionLayout(page, spot, actionId) {
+  const sizes = [];
   const original = page.viewportSize();
   const reducedMotion = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   // 店頭のボタンは弾むので、配置は静止時に測る。
@@ -190,6 +191,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       return {
         heading: box(heading), artwork: box(face), mark: box(mark), arrow: box(arrow), action: box(action),
         words: [mark.textContent, label.textContent],
+        fontSize: getComputedStyle(label).fontSize,
+        buttonDoesNotShrink: getComputedStyle(face.parentElement).flexShrink === "0",
         label: text.getBoundingClientRect().toJSON(),
         name: box(name), nameLines: [...nameRange.getClientRects()].map(r => r.toJSON()),
         type: box(heading.querySelector(".vt-dest-type")),
@@ -216,10 +219,11 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: the action stays at the right edge of the heading`);
     assert(layout.artwork.left >= button.left - 1 && Math.abs(layout.artwork.right - button.right) <= 1,
       `${context}: the visible action fits its hit area and is right aligned`);
-    assert(button.height >= 48 && button.width >= 44
+    assert(layout.buttonDoesNotShrink, `${context}: shop names must not squeeze the action`);
+    assert(button.height >= 48 && button.width >= 120
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
     const { artwork, mark, action, label, arrow } = layout;
-    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事する"] : ["VS", "挑む"], context);
+    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事"] : ["VS", "勝負"], context);
     assert(label.left >= artwork.left && label.right <= artwork.right
       && label.top >= artwork.top && label.bottom <= artwork.bottom,
       `${context}: the whole action label fits inside its background`);
@@ -228,6 +232,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: mark ends at ${mark.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
     assert(label.left >= action.left - 1 && arrow.right <= action.right + 1
       && Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: label and arrow align inside their panel`);
+    const relative = rect => [rect.x - artwork.x, rect.y - artwork.y, rect.width, rect.height];
+    sizes.push({ width: artwork.width, height: artwork.height, font: layout.fontSize, label: relative(label), arrow: relative(arrow) });
     await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
     if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
       const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');
@@ -238,6 +244,7 @@ export async function checkMapActionLayout(page, spot, actionId) {
   }
   await page.setViewportSize(original);
   await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });
+  return sizes;
 }
 
 // 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。

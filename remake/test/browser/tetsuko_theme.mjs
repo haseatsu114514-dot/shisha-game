@@ -220,7 +220,16 @@ async function expectCatalogHeader(page) {
   }
 }
 
-await suite("tetsuko-theme", async check => {
+// CI keeps the two complete photo stories on their own budget. A direct run
+// still exercises every case, and both CI groups use the same real interactions.
+const group = process.argv.find(argument => argument.startsWith("--group="))?.slice(8);
+if (group !== undefined && !["theme", "photo"].includes(group)) throw new Error("Use --group=theme or --group=photo");
+const caseName = group === "photo" ? "tetsuko-photo-flow" : "tetsuko-theme";
+await suite(caseName, async runCheck => {
+  const check = (label, ...options) => {
+    const photo = label.startsWith("tetsuko-discover-choose-place-photograph-");
+    if (!group || photo === (group === "photo")) return runCheck(label, ...options);
+  };
   await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
     // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
     const visitors = { visits: { calico: 2, tuxedo: 1 }, photo: { day: 32, cats: ["calico", "tuxedo"] } };

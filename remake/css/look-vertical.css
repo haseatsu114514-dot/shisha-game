@@ -2540,27 +2540,39 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 /* NEW や本編の用事が付いても、店名・業種・操作は一列のまま。 */
 .vt-map-place:has(.vt-map-action-row) { container-type: inline-size; flex-wrap: wrap; gap: 3px .5em; }
 .vt-map-place:has(.vt-map-action-row)::after { display: none; }
-.vt-map-action-row { display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: calc(.6 * var(--u)); }
+.vt-map-action-row {
+  --map-cta-width: clamp(120px, calc(14 * var(--u)), 160px);
+  --map-cta-gap: calc(.6 * var(--u));
+  /* 「シーシャ屋」の文字、アイコン、余白、線を確保してから店名を組む。 */
+  --map-type-width: calc(2px + max(13px, calc(1.45 * var(--u))) + 1.65 * var(--u) + 5 * max(12px, calc(1.2 * var(--u))));
+  display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: var(--map-cta-gap);
+}
 .vt-map-action-row > button { margin-inline-start: auto; }
-.vt-map-place .vt-map-action-row > b { flex: none; font-size: clamp(15px, 4.8cqi, 19px); letter-spacing: .015em; white-space: nowrap; }
-.vt-map-action-row .vt-dest-type { white-space: nowrap; }
+.vt-map-place .vt-map-action-row > b {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  --map-name-fit: calc((100cqi - var(--map-cta-width) - var(--map-type-width) - 2 * var(--map-cta-gap)) / var(--map-name-em, 1));
+  font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 19px);
+  letter-spacing: .015em; white-space: nowrap;
+}
+.vt-map-action-row .vt-dest-type { flex: none; white-space: nowrap; }
 /* 勤務先にライバルが居合わせた時は、札を縮めず店名の下に並べる。 */
 .vt-map-action-row:has(.vt-battle + .vt-work) { flex-wrap: wrap; row-gap: 0; }
 .vt-map-action-row:has(.vt-battle + .vt-work)::before { content: ""; flex-basis: 100%; order: 1; height: 6px; }
-.vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; flex: 1 1 46%; margin: 0; }
+.vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; margin: 0; }
+.vt-map-action-row:has(.vt-battle + .vt-work) > button:first-of-type { margin-inline-start: auto; }
 @container (max-width: 315px) {
-  .vt-map-action-row { gap: 4px; }
-  .vt-map-action-row .vt-dest-type { padding-inline: 4px; }
+  .vt-map-action-row { --map-cta-gap: 4px; --map-type-width: 66px; }
+  .vt-map-action-row .vt-dest-type { padding-inline: 2px; font-size: 12px; font-weight: 750; letter-spacing: 0; }
   .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
-  .vt-map-place .vt-map-action-row > b { font-size: 14px; letter-spacing: 0; }
+  .vt-map-place .vt-map-action-row > b { font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 14px); letter-spacing: 0; }
 }
 
 /* 地図の追加操作。記号と行動名、当たり判定は共通。対戦は赤と黒の切り抜き。 */
 .vt-map-cta {
+  container-type: inline-size; flex: 0 0 var(--map-cta-width);
   display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
-.vt-map-cta:is(:enabled, .vt-work) { container-type: inline-size; flex: 0 1 clamp(120px, calc(14 * var(--u)), 160px); }
 .vt-map-cta[hidden], .vt-map-cta-tag[hidden] { display: none; }
 .vt-map-cta-face {
   position: relative; isolation: isolate; display: grid; align-items: center; justify-items: center;
@@ -2572,11 +2584,11 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-cta-face::before, .vt-map-cta-face::after {
   content: ""; position: absolute; inset: 7% 0 4%; z-index: -1;
   clip-path: polygon(0 20%, 23% 14%, 19% 2%, 55% 8%, 100% 0, 93% 47%, 99% 45%, 90% 94%, 18% 100%, 20% 91%, 1% 96%, 7% 59%);
-  background: #ffe8b9;
+  background: var(--cta-rim, #ffe8b9);
 }
 .vt-map-cta-face::after {
   inset: calc(7% + 2px) 3px calc(4% + 2px) 3px;
-  background: linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%);
+  background: var(--cta-fill, linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%));
 }
 .vt-map-cta-mark {
   color: #fff9de; font: 1000 italic clamp(24px, 25cqi, 38px)/1 var(--gothic);
@@ -2608,38 +2620,18 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { filter: brightness(1.16); }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { transform: translateY(2px) scale(.96); }
-  body:not(.reduce-shake) .vt-battle:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-map-cta:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
 }
 @keyframes vt-map-cta-invite {
   0%, 24%, 100% { transform: translateY(0); }
   10% { transform: translateY(-4px) rotate(-2deg); }
 }
 
-/* 地図の「仕事する」は勤務票の半券。切り欠きと打刻の動きは紙だけに付ける。 */
-.vt-map-cta.vt-work {
-  --cta-arrow: #00776e; --cta-badge: #ffda88;
-  --stub: #11847f; --paper: #fff2cc; --edge: #ffe4a3;
-  min-width: 98px; color: #183637;
+/* 採用された青緑の「￥ 仕事」。赤の「VS 勝負」と輪郭、寸法、右側の文字の置き方は共通。 */
+.vt-work {
+  --cta-rim: #dcf4df; --cta-arrow: #bfedcf; --cta-badge: #c5eed1;
+  --cta-fill: linear-gradient(110deg, #1e5568, #228b84 42%, #b5e2c1 42% 45%, #233039 45%, #121214 90%);
 }
-.vt-work:disabled { --stub: #625f58; --paper: #d9d5c9; --edge: #979288; color: #4a4843; }
-.vt-work .vt-map-cta-face {
-  grid-template-columns: 29% 71%; letter-spacing: 0;
-}
-.vt-map-cta.vt-work .vt-map-cta-face::before {
-  rotate: -2deg;
-  inset: 6% 0; border: 2px solid var(--edge); border-radius: 3px;
-  clip-path: polygon(0 0, 100% 0, 100% 39%, 96% 50%, 100% 61%, 100% 100%, 0 100%, 0 61%, 4% 50%, 0 39%);
-  background: linear-gradient(90deg, var(--stub) 29%, var(--paper) 29%);
-}
-.vt-work .vt-map-cta-face::after { display: none; }
-.vt-map-cta.vt-work .vt-map-cta-mark {
-  font: 900 clamp(18px, 19cqi, 28px)/1 var(--gothic); padding-left: .1em;
-  color: white; transform: none; text-shadow: none; -webkit-text-stroke: 0;
-}
-.vt-map-cta.vt-work .vt-map-cta-action {
-  gap: .3em; padding-inline-end: 6%; font-size: clamp(12px, 12.3cqi, 19px); text-shadow: none;
-}
-.vt-work .vt-map-cta-tag { rotate: 6deg; text-shadow: none; }
 
 /* 確認の紙と選択肢は、つなぎ目を中心に同じ角度で傾ける。選択・決定は通常の縦メニューが受け持つ。 */
 .vt-shell[data-card="work"] .vt-telop {
