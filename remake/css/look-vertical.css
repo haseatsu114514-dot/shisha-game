@@ -1521,9 +1521,19 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .s-dm-cover::after {
   content: ""; position: absolute; inset: -7.5% -28% auto 16%; height: 335%; z-index: -1;
-  background: url("../img/sprites/character_variants/new/hajime/chr_hajime_smile.webp") center top / auto 100% no-repeat;
+  background: url("../img/sprites/character_variants/new/hajime/chr_hajime_normal.webp") center top / auto 100% no-repeat;
   transform: rotate(5deg); transform-origin: 50% 14%;
   filter: drop-shadow(-3px -2px 0 white) drop-shadow(3px 0 0 white) drop-shadow(-5px 3px 0 #2e105d);
+}
+/* 表紙のはじめは体力で表情が変わる（#5555）。クラスは menu.js の summary() が currentCondition().health で付ける。 */
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-green::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_excited.webp");
+}
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-yellow::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_normal.webp");
+}
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-red::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_sad.webp");
 }
 .vt-shell[data-sheet="menu"] .rs-head:has(.s-dm-cover)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1541,6 +1551,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-day .s-dm-caption {
   position: absolute; top: 49%; left: 8%; transform: translate(-50%,-50%) rotate(-90deg);
   color: white; font-size: max(calc(.111 * var(--cover-height)), calc(2.4 * var(--u))); text-shadow: 3px 4px #25104f;
+  letter-spacing: .08em;
 }
 .vt-shell[data-sheet="menu"] .s-dm-date { margin-left: 22%; font: inherit; }
 .vt-shell[data-sheet="menu"] .s-dm-double .s-dm-date {
