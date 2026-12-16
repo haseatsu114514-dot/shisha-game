@@ -280,7 +280,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual(state.flags._ch4_home_calls, { ch4_home_call_adam_apple: true }, "Adam calls from Japan");
     assert.equal(state.flags._spot_turn_ch4_dubai_inn, 1, "the call does not advance the rest rotation");
     assert(state.stamina > 40, "the call is still a rest");
-    assert((await backlog(page)).includes("夜の八時だ。店を開けたところだ"), "the call is read in the real game");
+    assert((await backlog(page)).includes("夜の八時だ。ちょうど一台、作るところだ"), "the call is read in the real game");
   });
 
   // 初日の街回り（SPC28 4-1）: 同じ便で来た恋人がいれば、恋人となるのどちらと回るかを選ぶ（恋人が先）。
