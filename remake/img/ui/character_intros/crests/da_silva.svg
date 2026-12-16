@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>ダ・シルヴァ太陽・祭りの煙の輪と花柄の太陽</title>
+  <defs>
+    <!-- 手拍子に合わせてほどける煙の輪。 -->
+    <g id="ray">
+      <path d="M165 94C139 57 223 43 197 7Q242 32 198 68L241 44L205 88Q184 53 165 94Z"/>
+      <path d="M222 91Q254 72 251 43Q274 74 222 91Z"/>
+    </g>
+    <path id="petal" fill-rule="evenodd" d="M200 181C183 177 144 137 180 136Q188 104 215 134Q247 136 200 181Z M200 137Q183 135 200 174Q215 134 200 137Z"/>
+    <g id="twist">
+      <use href="#ray"/><use href="#ray" transform="rotate(45 200 200)"/>
+      <use href="#ray" transform="rotate(90 200 200)"/><use href="#ray" transform="rotate(135 200 200)"/>
+    </g>
+  </defs>
+  <use href="#twist"/><use href="#twist" transform="rotate(180 200 200)"/>
+  <path fill-rule="evenodd" d="M200 97a103 103 0 1 0 0 206a103 103 0 1 0 0-206Z M200 113a87 87 0 1 0 0 174a87 87 0 1 0 0-174Z"/>
+  <use href="#petal"/><use href="#petal" transform="rotate(72 200 200)"/>
+  <use href="#petal" transform="rotate(144 200 200)"/><use href="#petal" transform="rotate(216 200 200)"/>
+  <use href="#petal" transform="rotate(288 200 200)"/>
+  <circle cx="200" cy="200" r="12"/>
+</svg>

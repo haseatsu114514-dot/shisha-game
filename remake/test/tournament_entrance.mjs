@@ -1,11 +1,26 @@
 // #2031: 入場カットインの共有部品が第1〜4章の出場者と一致し、各章の大会から呼ばれる。
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { characterCrest } from "../js/vn/intro-graphic.js";
 import { CONTESTANTS as CH2 } from "../js/chapters/ch2-tournament-state.js";
 import { CONTESTANTS as CH3 } from "../js/chapters/ch3-tournament-state.js";
 import { CH4_CONTESTANTS as CH4 } from "../js/chapters/ch4-tournament-state.js";
 
 const read = rel => fs.readFileSync(new URL(rel, import.meta.url), "utf8");
+// 保存IDと原画のファイル名が違う人物も、初登場・対戦ともに同じ白紋を使う。
+const marks = new Set();
+for (const { id, intro_cutin } of JSON.parse(read("../../data/characters.json"))) {
+  if (!intro_cutin) continue;
+  const path = characterCrest(id);
+  assert.equal(path, `img/ui/character_intros/crests/${id}.svg`);
+  const svg = read(`../${path}`);
+  assert.match(svg, /<svg [^>]*fill="#fff"/, id);
+  assert.doesNotMatch(svg, /(?:fill|stroke)="(?!#fff"|none")/, id);
+  const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]).join("");
+  assert(paths && !marks.has(paths), `${id} の人物紋が空または他の人物と重複`);
+  marks.add(paths);
+}
+assert.equal(characterCrest("unknown"), null);
 const src = read("../js/chapters/tournament-entrance.js");
 const block = src.slice(src.indexOf("ENTRANCE_CARDS"), src.indexOf("});"));
 const idsOf = chapter => {

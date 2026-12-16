@@ -58,7 +58,7 @@
 /* 帯では名前の横に人物紋を一色で刷る。偶数席も紋そのものは反転しない。 */
 .vs-print {
   position: absolute; width: min(59cqw, 28cqh); left: 78%; top: 31%; translate: -50% -50%;
-  filter: brightness(.08); opacity: .6;
+  opacity: .29;
 }
 .vs-strip:nth-child(even) .vs-print { left: 22%; top: 69%; }
 .vs-strip::after, .vs-back::after {
@@ -95,32 +95,47 @@
 @keyframes vs-arrive { from { translate: calc(var(--side) * 84%) 0; } }
 @keyframes vs-print { from { scale: 1.55; opacity: 0; } }
 
-/* 大会は四段とも同じ高さ。中央の一行は文字専用に空け、大会名と会場名で上下を挟む。 */
-.battle-vs[data-count="4"] .vs-lineup {
-  inset: 10% 0; display: grid; grid-template-rows: 1fr 1fr 8cqh 1fr 1fr;
-  grid-template-columns: 100%;
+/* 二組の寄りを鋸歯状に切る。広い端で顔を受け、反対側の狭い端に名前を置く。 */
+.battle-vs[data-count="4"] .vs-lineup { inset: 10% 0; overflow: hidden; }
+.battle-vs[data-count="4"] .vs-strip {
+  position: absolute; inset: 0; height: 100%; border: 0;
+  clip-path: polygon(0 var(--tl), 100% var(--tr), 100% var(--br), 0 var(--bl));
+  animation-delay: calc(var(--reveal) + var(--beat) - .12s);
 }
-.battle-vs[data-count="4"] .vs-strip { height: auto; --light: 21%; }
-.battle-vs[data-count="4"] .vs-strip::before {
-  background-size: 78% auto; background-position: 62% 50%;
+.battle-vs[data-count="4"] .vs-strip:nth-child(1) {
+  --tl: 0%; --tr: 0%; --bl: 33%; --br: 17.6%; --beat: 0s;
+  --light: 26%; --eye: 12.2%; --crop: min(53cqw, 24cqh); --name-y: 10.5%; --tilt: -5deg;
 }
+.battle-vs[data-count="4"] .vs-strip:nth-child(2) {
+  --tl: 33.6%; --tr: 18.2%; --bl: 44.5%; --br: 54.5%; --beat: .1s;
+  --light: 77%; --eye: 34.2%; --crop: min(55cqw, 25cqh); --name-y: 38.3%; --tilt: 2deg;
+}
+.battle-vs[data-count="4"] .vs-strip:nth-child(3) {
+  --tl: 45.5%; --tr: 55.5%; --bl: 81.5%; --br: 67%; --beat: .2s;
+  --light: 23%; --eye: 63%; --crop: min(50cqw, 23cqh); --name-y: 61.7%; --tilt: 2deg;
+}
+.battle-vs[data-count="4"] .vs-strip:nth-child(4) {
+  --tl: 82.1%; --tr: 67.6%; --bl: 100%; --br: 100%; --beat: .3s;
+  --light: 76%; --eye: 84.2%; --crop: min(50cqw, 23cqh); --name-y: 90%; --tilt: -5deg;
+}
+.battle-vs[data-count="4"] .vs-zoom { width: var(--crop); top: var(--eye); }
 .battle-vs[data-count="4"] .vs-strip .vs-print {
-  left: 50%; top: 50%; width: min(36cqw, 16cqh);
+  left: calc(50% - var(--side) * 9%); top: var(--eye); width: 53%; opacity: .33;
 }
-.battle-vs[data-count="4"] .vs-strip:has(.vs-print) .vs-id {
-  min-width: 37%; padding-inline: 6% 3%;
+.battle-vs[data-count="4"] .vs-strip .vs-id {
+  top: var(--name-y); bottom: auto; translate: 0 -50%; rotate: var(--tilt);
+  clip-path: none; background: none; padding: 0 4%;
 }
-.battle-vs[data-count="4"] .vs-strip:nth-child(even):has(.vs-print) .vs-id {
-  padding-inline: 3% 6%;
+.battle-vs[data-count="4"] .vs-id::before {
+  content: ""; position: absolute; inset: -5% -20%; z-index: -1;
+  background: #110f19; clip-path: polygon(14% 4%, 100% 0, 100% 96%, 0 100%, 10% 69%, 5% 71%);
 }
-.battle-vs[data-count="4"] .vs-strip:nth-child(3) { grid-row: 4; }
-.battle-vs[data-count="4"] .vs-strip:nth-child(4) { grid-row: 5; }
-.battle-vs[data-count="4"] .vs-strip:nth-child(even) { --light: 79%; }
-.battle-vs[data-count="4"] .vs-zoom { width: min(43cqw, 19cqh); top: 45%; }
-.battle-vs[data-count="4"] .vs-id { min-width: 44%; top: 50%; bottom: auto; translate: 0 -50%; }
-.battle-vs[data-count="4"] .vs-id b { font-size: min(8.9cqw, 43cqw / var(--letters)); }
-.battle-vs[data-count="4"] .vs-id span { font-size: 4cqw; }
-.battle-vs[data-count="4"] .vs-word { width: min(46cqw, 23cqh); }
+.battle-vs[data-count="4"] .vs-strip:nth-child(even) .vs-id::before { scale: -1 1; }
+.battle-vs[data-count="4"] .vs-id b { font-size: min(9.6cqw, 40cqw / var(--letters)); line-height: 1.12; }
+.battle-vs[data-count="4"] .vs-id span { display: block; font-size: min(3.7cqw, 1.9cqh); line-height: 1.3; }
+.battle-vs[data-count="4"] .vs-word {
+  width: min(55cqw, 26cqh); rotate: 7deg; animation-delay: calc(var(--reveal) + .4s);
+}
 .vs-event {
   position: absolute; inset: 0; overflow: hidden; isolation: isolate;
   background: #111017; display: grid; align-items: center;
@@ -155,25 +170,23 @@
   --side: -1; --head: min(46cqw, 22cqh); inset: 0;
   --split: polygon(0 0, 100% 0, 100% 45.78%, 0 54.22%);
 }
-.vs-fighter:nth-child(even) { --side: 1; --split: polygon(0 54.22%, 100% 45.78%, 100% 100%, 0 100%); }
+.vs-fighter:nth-child(even) { --cy: 59%; --side: 1; --split: polygon(0 54.22%, 100% 45.78%, 100% 100%, 0 100%); }
 .vs-plane { position: absolute; inset: 0; overflow: hidden; clip-path: var(--split); background: #0d0816; }
 .vs-back {
-  --cy: 41%; --size: min(75cqw, 34cqh);
+  --size: min(75cqw, 34cqh);
   position: absolute; left: 0; top: 0; width: 100%; height: 56%; overflow: hidden;
   isolation: isolate; background: var(--tint);
 }
 /* 各人の紋を、そのまま最後に顔が現れる区画に置く。 */
-.vs-fighter:nth-child(even) .vs-back { --cy: 59%; }
-.battle-vs[data-count="4"] .vs-back { --cy: 50%; --size: min(45cqw, 25cqh); }
 .vs-back::before, .vs-personal {
-  position: absolute; left: 50%; top: var(--cy); width: var(--size);
+  position: absolute; left: var(--cx, 50%); top: var(--cy, 41%); width: var(--size);
   aspect-ratio: 1; translate: -50% -50%;
 }
 .vs-back::before {
   content: ""; background: var(--dial) center / contain no-repeat;
   scale: 1.38; filter: invert(1); opacity: .09;
 }
-.vs-personal { scale: 1.54; opacity: .42; filter: brightness(.08); }
+.vs-personal { scale: 1.54; opacity: .23; }
 .battle-vs:not([data-mode="still"]) .vs-back {
   animation: vs-stage var(--span) var(--gate) linear backwards;
 }
@@ -191,7 +204,7 @@
   0%, 91% { background-color: color-mix(in srgb, var(--tint) 22%, #0b0b16); }
 }
 @keyframes vs-insignia {
-  0%, 93% { filter: none; opacity: 1; }
+  0%, 93% { opacity: 1; }
 }
 @keyframes vs-impress {
   from { scale: 1.85; }
@@ -241,20 +254,43 @@
 .battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-plane::after { background: linear-gradient(#0d0816 49%, transparent 62% 76%, #0d0816ed); }
 .battle-vs[data-count="2"] .vs-fighter:nth-child(2) .vs-back { top: 44%; }
 
-/* 立ち絵の原点は各区画の中、名札は光のマスクと共通の舞台座標。 */
-.battle-vs[data-count="4"] .vs-fighter { --head: min(37cqw, 17cqh); --x: 0%; }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(even) { --x: 50%; }
-.battle-vs[data-count="4"] .vs-plane { left: var(--x); width: 50%; height: 40%; clip-path: none; }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-plane { top: 60%; }
-.battle-vs[data-count="4"] .vs-back { height: 100%; }
-.battle-vs[data-count="4"] .vs-head { left: 50%; top: 34%; }
-.battle-vs[data-count="4"] .vs-plane::after { background: linear-gradient(transparent 52%, #0d0816 100%); }
-.battle-vs[data-count="4"] .vs-caption { left: calc(var(--x) + 3%); right: auto; width: 44%; bottom: 62%; }
-.battle-vs[data-count="4"] .vs-fighter:nth-child(n+3) .vs-caption { bottom: 2%; }
-.battle-vs[data-count="4"] .vs-name { font-size: min(9.8cqw, 42cqw / var(--letters)); line-height: 11.5cqw; }
-.battle-vs[data-count="4"] .vs-affiliation { min-height: 71px; }
-.battle-vs[data-count="4"] .vs-shop { font-size: 26px; line-height: 32px; letter-spacing: -.02em; }
-.battle-vs[data-count="4"] .vs-shield { width: 83px; height: 66px; }
+/* 上下の境界を斜めに通す。白紋の重心、目線、名乗りの高さを四隅でずらす。 */
+.battle-vs[data-count="4"] .vs-fighter:nth-child(1) {
+  --split: polygon(0 0, 59% 0, 46% 41%, 0 47%);
+  --cx: 26%; --cy: 21%; --face-x: 27%; --face-y: 15%; --head: min(43cqw, 19cqh); --tag: 57%;
+}
+.battle-vs[data-count="4"] .vs-fighter:nth-child(2) {
+  --split: polygon(59% 0, 100% 0, 100% 35%, 46% 41%);
+  --cx: 76%; --cy: 19%; --face-x: 77%; --face-y: 11.5%; --head: min(38cqw, 17cqh); --tag: 63%;
+}
+.battle-vs[data-count="4"] .vs-fighter:nth-child(3) {
+  --split: polygon(0 65%, 54% 59%, 41% 100%, 0 100%);
+  --cx: 24%; --cy: 81%; --face-x: 23%; --face-y: 73.4%; --head: min(39cqw, 17cqh); --tag: 2%;
+}
+.battle-vs[data-count="4"] .vs-fighter:nth-child(4) {
+  --split: polygon(54% 59%, 100% 53%, 100% 100%, 41% 100%);
+  --cx: 74%; --cy: 79%; --face-x: 75%; --face-y: 69%; --head: min(42cqw, 19cqh); --tag: 6%;
+}
+.battle-vs[data-count="4"] .vs-back { height: 100%; --size: min(43cqw, 24cqh); }
+.battle-vs[data-count="4"] .vs-head { left: var(--face-x); top: var(--face-y); }
+.battle-vs[data-count="4"] .vs-plane::after { background: none; }
+.battle-vs[data-count="4"] .vs-caption {
+  left: calc(var(--cx) - 22%); right: auto; width: 44%; bottom: var(--tag);
+}
+.battle-vs[data-count="4"] .vs-caption::before {
+  inset: -15% -9% -14% -19%;
+  clip-path: polygon(0 21%, 48% 5%, 25% 15%, 100% 0, 94% 17%, 98% 14%, 90% 48%, 95% 45%, 92% 61%, 98% 58%, 91% 68%, 89% 89%, 44% 90%, 70% 93%, 0 98%);
+}
+.battle-vs[data-count="4"] .vs-fighter:nth-child(even) .vs-caption::before { inset-inline: -9% -19%; }
+.battle-vs[data-count="4"] .vs-caption::after {
+  content: ""; position: absolute; top: -16%; left: -13%; width: 123%; height: 21%; background: #fffdf8; z-index: -2;
+  clip-path: polygon(0 80%, 100% 0, 91% 46%, 94% 36%, 0 100%);
+}
+.battle-vs[data-count="4"] .vs-fighter:nth-child(even) .vs-caption::after { scale: -1 1; }
+.battle-vs[data-count="4"] .vs-name { font-size: min(9.5cqw, 41cqw / var(--letters)); line-height: 10.7cqw; }
+.battle-vs[data-count="4"] .vs-affiliation { min-height: 58px; }
+.battle-vs[data-count="4"] .vs-shop { font-size: 25px; line-height: 32px; letter-spacing: -.02em; }
+.battle-vs[data-count="4"] .vs-shield { width: 76px; height: 58px; }
 .battle-vs[data-count="4"] [data-id="kuraudo"] .vs-shop { font-size: 23px; letter-spacing: -.065em; }
 .vs-volts { z-index: 1; inset: 0; width: 100%; height: 100%; opacity: .72; }
 

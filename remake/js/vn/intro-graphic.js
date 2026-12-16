@@ -5,7 +5,12 @@ import { characterArtStem } from "../core/portrait-resolver.js";
 // 絵の差し替え: python3 tools/intro_graphic_import.py <id> <原画.png> [--background]（手順は同フォルダの README）
 const ROOT = "img/ui/character_intros/graphic/";
 // 登場ポスターと対戦の両方で同じ人物の紋を使う。席順や章には依存しない。
-const CRESTS = new Set(["hajime", "naru", "adam", "minto", "sumi"]);
+const CRESTS = new Set([
+  "hajime", "naru", "adam", "minto", "sumi", "ageha", "kumicho", "kuraudo", "ayatori", "steve", "volk",
+  "master_hookah", "sheikh", "shisha_9000", "da_silva", "emil", "noor", "dr_charcoal", "mukai_master",
+  "hiyori", "maki", "mashiro", "meguru", "oneesan", "pakki", "rio", "sai", "salaryman", "samechan",
+  "sensu", "tsumugi", "uezono", "yoru",
+]);
 export function characterCrest(id) {
   return CRESTS.has(id) ? `img/ui/character_intros/crests/${id}.svg` : null;
 }

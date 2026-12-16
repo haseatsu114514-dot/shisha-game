@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
+  <title>斧崎マキ・古い的の年輪と刻み跡</title>
+  <defs>
+    <g id="grain">
+      <path d="M173 70C110 84 57 143 77 218L48 240L23 215L5 148L37 173L43 88L72 100L146 26L142 52Z
+        M62 108L53 147L81 115Z"/>
+      <path d="M177 89C99 109 79 211 156 263L138 262L184 304C63 267 43 120 177 89Z"/>
+      <path d="M175 119C138 141 115 188 171 241L149 194L169 205L173 160L152 176Z"/>
+      <path d="M165 314C112 301 82 262 76 231L50 262L15 244L114 353L116 330L185 374L148 334Z M61 277L101 300L98 314Z"/>
+      <path d="M106 38L41 62L21 120L21 42Z"/>
+    </g>
+  </defs>
+  <use href="#grain"/><use href="#grain" transform="translate(400) scale(-1 1)"/>
+  <path d="M200 7L171 51L200 34L229 51Z M200 49L218 102L198 177L210 171L200 262L181 202L196 137L183 141Z"/>
+  <path d="M200 390L179 326L200 298L221 326Z"/>
+</svg>

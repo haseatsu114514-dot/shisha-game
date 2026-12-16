@@ -39,10 +39,10 @@ const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
 // 一対一は上のはじめが青。大会の入場順と配色は変えない。
 const DUEL_COLORS = [CUP_COLORS[1], CUP_COLORS[0]];
 
-// 四人戦は中央の紋章の上下に二人ずつ。顔と名札の間を縦の光で区切る。
+// 四人戦の光は、各区画の斜辺と中央の余白に沿わせる。
 const center = [50, 50];
 const SEAMS = [
-  [[50, 40], [50, 0]], [center, [100, 50]], [center, [0, 50]], [[50, 60], [50, 100]],
+  [[46, 41], [59, 0]], [center, [100, 44]], [center, [0, 56]], [[54, 59], [41, 100]],
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
@@ -220,7 +220,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         ctx.restore();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.save();
-        protectCaptions(ctx, node);
+        // 四人の白紋の間は境界を途切れさせず、名札が出たら不透明な下地で光を隠す。
+        if (!four || still) protectCaptions(ctx, node);
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.lineJoin = "round";
         discharge(ctx, four, colors);

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>鉄仮面さん・ほどける結び目にミントの一息</title>
+  <defs>
+    <g id="fold">
+      <path d="M189 169L107 108L85 48L178 96Z M189 120L143 26L183 55Z"/>
+      <path d="M14 55L73 102L98 144L180 183L150 195L78 171L105 171L56 145Z"/>
+      <path d="M23 133L99 270L84 228L66 188Z"/>
+      <path d="M79 183L153 212L177 197L149 236L116 225L168 293L191 250L186 305L167 338L105 245Z"/>
+      <path d="M154 248L191 203L191 235L171 271Z M66 237L163 355L121 327Z"/>
+      <path d="M82 39C65 36 55 25 37 14C47 51 63 68 86 86L59 43Z"/>
+    </g>
+  </defs>
+  <use href="#fold"/><use href="#fold" transform="translate(400) scale(-1 1)"/>
+  <path d="M200 12L213 43L200 92L187 43Z M200 150L213 186L200 197L187 186Z M200 306L211 348L200 390L189 348Z"/>
+</svg>
