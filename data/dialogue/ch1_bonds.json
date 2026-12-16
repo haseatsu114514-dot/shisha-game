@@ -1784,6 +1784,13 @@
           { "speaker": "naru", "face": "smile", "text": "決まり。今度はうちで再戦な。俺の新作と、お前の一台、並べてみようぜ" },
           { "speaker": "hajime", "face": "smile", "text": "じゃあ、そのページ、何枚か空けといてください。何回も来るんで" }
         ],
+        "after_world": [
+          { "speaker": "", "face": "", "text": "なるがノートを開いた。左に『新作』、右に『はじめ』。めくっても、めくっても。" },
+          { "speaker": "hajime", "face": "surprise", "text": "……何回、俺と勝負する気ですか？" },
+          { "speaker": "naru", "face": "smile", "text": "そりゃ、新作ができるたびにだよ。客に両方出して、どっちがいいか聞こうぜ" },
+          { "speaker": "hajime", "face": "smile", "text": "俺に新作ができた日も、ここに持ってきていいですか？" },
+          { "speaker": "naru", "face": "smile", "text": "おう。……もう一冊買っとくか" }
+        ],
         "after_recovery": [
           { "speaker": "naru", "face": "smile", "text": "じゃ、今度はうちで再戦な。俺の新作の隣、空けとくぞ" },
           { "speaker": "hajime", "face": "normal", "text": "……はい。俺から声かけます" },
@@ -1805,6 +1812,13 @@
           { "speaker": "hajime", "face": "smile", "text": "やります。……その前に、俺も常連さんと話していいですか？" },
           { "speaker": "adam", "face": "smile", "text": "無論だ。そこからが練習だぞ" }
         ],
+        "after_world": [
+          { "speaker": "adam", "face": "normal", "text": "はじめよ。今の客、何と頼んだか聞こえたか？" },
+          { "speaker": "hajime", "face": "normal", "text": "『いつもの』って。……甘めのダブルアップルですか？" },
+          { "speaker": "adam", "face": "smile", "text": "ほう。なら今度は俺とお前、一台ずつ出してみよう。どちらが『いつもの』か" },
+          { "speaker": "hajime", "face": "smile", "text": "じゃあ、今日の味を覚えて帰ります。隣、座っていいですか？" },
+          { "speaker": "adam", "face": "normal", "text": "……手強いな。もうそこまで来たか" }
+        ],
         "after_recovery": [
           { "speaker": "hajime", "face": "normal", "text": "……お願いします。ちょっと、先になるかもしれませんけど" },
           { "speaker": "adam", "face": "normal", "text": "構わん。常連とは、また来るから常連なのだ" },
@@ -1825,6 +1839,14 @@
         "next_time": [
           { "speaker": "hajime", "face": "smile", "text": "いいよ。……俺も指名料、もらえるの？" },
           { "speaker": "minto", "face": "wink", "text": "みんとの一台、吸えるよっ♡" }
+        ],
+        "after_world": [
+          { "speaker": "minto", "face": "wink", "text": "はじめくん、ご指名入りましたっ。みんとの隣でーす♡" },
+          { "speaker": "hajime", "face": "surprise", "text": "……そっち、作る側だよ？" },
+          { "speaker": "minto", "face": "smile", "text": "そっ。うちの子たち、最近『はじめくんのも吸いたーい』って言うんだよ？" },
+          { "speaker": "minto", "face": "normal", "text": "今度、一台ずつ作ろっ。最後にどっちをおかわりするか、聞いてみたいの" },
+          { "speaker": "hajime", "face": "smile", "text": "いいよ。……俺がみんとのをおかわりしたら、それも一票？" },
+          { "speaker": "minto", "face": "wink", "text": "それは特別枠っ♡" }
         ],
         "after_recovery": [
           { "speaker": "hajime", "face": "normal", "text": "やりたい。……その指名、ちょっと取っといてくれる？" },
@@ -1868,6 +1890,13 @@
         "next_time": [
           { "speaker": "hajime", "face": "normal", "text": "お願いします。……ホースを置くところから、見てもらえますか" },
           { "speaker": "kumicho", "face": "smile", "text": "おう。俺のほうも見てやっておくんなさいよ、あんちゃん" }
+        ],
+        "after_world": [
+          { "speaker": "kumicho", "face": "normal", "text": "おや。さっきから、俺の手元ばっかり見てやせんかい？" },
+          { "speaker": "hajime", "face": "surprise", "text": "……いつの間にか、俺が手を伸ばすところにホースが来てるんですもん" },
+          { "speaker": "kumicho", "face": "smile", "text": "へへ、出すほうの手癖でさ。俺もたまには、客のほうに回りてえなあ" },
+          { "speaker": "hajime", "face": "smile", "text": "じゃあ今度、隣で一台作らせてください。どっちがくつろげるか、お客さんに聞きましょう" },
+          { "speaker": "kumicho", "face": "smile", "text": "そいつぁいい。俺の席もひとつ、空けといておくんなさい" }
         ],
         "after_recovery": [
           { "speaker": "hajime", "face": "normal", "text": "ぜひ。……ただ、今は少し、待ってもらえますか" },

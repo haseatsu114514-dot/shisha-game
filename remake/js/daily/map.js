@@ -19,6 +19,7 @@ import { isRainy, tomorrowForecast } from "./weather.js";
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
+import { battleEntries, isBattleVenue } from "./battle-trial.js";
 import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
@@ -40,7 +41,7 @@ const DESTINATION_THEMES = {
 };
 const ACTIVITY_SIGNS = new Set(["game", "gym", "cinema", "dj", "workshop"]);
 
-function destinationType(spot, locked, known) {
+export function destinationType(spot, locked, known) {
   if (locked) return "locked";
   if (!known && spot.unknownLabel) return "unknown";
   if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
@@ -656,9 +657,15 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
       const speech = `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
-      const challenge = allowBattle && !guide && !locked ? charId => {
+      const acceptsBattle = allowBattle && !guide && !locked && isBattleVenue(s.id, category);
+      const battleBlocked = acceptsBattle && !av.ok && !spotAvailability(s, { visitBlock, battle: true }).ok;
+      const challenge = acceptsBattle ? charId => {
         if (moving || revealing || state !== owner || root.classList.contains("done")) return;
-        interruptMap({ battle: charId, background: s.preview || s.bg });
+        if (!spotAvailability(s, { visitBlock, battle: true }).ok) return;
+        const entries = battleEntries(state, { id: s.id, category, people: spotPeople(s, { visitBlock }) });
+        if (!entries.some(entry => entry.charId === charId && entry.enabled)) return;
+        interruptMap({ battle: charId, background: s.preview || SPOT_PREVIEW[s.id] || s.bg,
+          backgroundUrl: s.previewUrl || s.bgUrl });
       } : null;
       if (destinations) {
         const shop = ["rival", "store", "baito", "shop"].includes(s.theme) && s.id !== "ch4_dubai_naru";
@@ -675,7 +682,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
           speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
           x: s.x, y: s.y, artwork: facility || logo,
-          hidden: reveals.includes(s.id), challenge,
+          hidden: reveals.includes(s.id), challenge, battleBlocked,
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
         // 店の受付は通常の入店と独立。段取りが変わったらLIMEと同じく、行動を使わず地図を更新する。
@@ -728,6 +735,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         for (const axis of ['x', 'y']) btn.style.setProperty(`--facility-badge-${axis}`, facility.style.getPropertyValue(`--facility-badge-${axis}`));
       }
       btn.challenge = challenge;
+      btn.battleBlocked = battleBlocked;
       const revealIndex = reveals.indexOf(s.id);
       if (revealIndex >= 0) {
         btn.style.visibility = "hidden";

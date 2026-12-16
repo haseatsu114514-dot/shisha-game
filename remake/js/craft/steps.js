@@ -60,7 +60,7 @@ function chapterFourRegulation() {
     : { flavor: null, supply: null, min: 0, free: true, label: "自由課題（最高の一台）" };
 }
 // DAY7の固定練習は仕入れた葉を試す。大会・前日リハーサルの課題は維持する。
-export const regulationFor = (cs) => cs.staffPractice || (cs.mode === "rehearsal" && cs.practiceKind === "midcheck") ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
+export const regulationFor = (cs) => cs.practiceKind === "rival_battle" || cs.staffPractice || (cs.mode === "rehearsal" && cs.practiceKind === "midcheck") ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
   ? { flavor: "mint", supply: "mint", min: 2, label: "再開中の旧大会：ミント2g以上" }
   : state.chapter === 4 && (cs.mode === "tournament" || cs.mode === "rehearsal") ? chapterFourRegulation()
   : (cs.mode === "tournament" || cs.mode === "rehearsal" ? REGULATION[state.chapter] : null);
@@ -322,7 +322,13 @@ export function isTournamentFlavorLegal(id, chapter = state.chapter) {
   return (f.chapter_min || 1) <= chapter;
 }
 
+// 一台勝負の持ち寄り。常連の好みに応えられる定番5種と入手済みの葉を選べる。
+const DUEL_FLAVORS = ["lemon", "mint", "double_apple", "blueberry", "vanilla"];
 export function mixFlavorIds(cs) {
+  if (cs.practiceKind === "rival_battle") {
+    return [...new Set([...DUEL_FLAVORS, ...ownedFlavorIds()])].filter(id =>
+      isTournamentFlavorLegal(id) && (id !== "afsahr_strawberry" || state.chapter > 2 || state.flags._ch2_strawberry_sample_given));
+  }
   const reg = regulationFor(cs);
   // 大会は課題フレーバーを無制限に支給（私物在庫は減らさない・持ち越さない）。課題以外の葉だけ在庫から持ち込む。
   // 店の練習は店頭の葉も使え、私物を減らさない（#783）。
@@ -352,7 +358,8 @@ export async function stepMix(cs) {
   const supplied = (id) => !!reg && id === supplyId;
   const ids = mixFlavorIds(cs);
   const limit = (id) => cs.staffPractice ? staffStock(state, id) + flavorStock(id) : (consumes && !supplied(id) ? flavorStock(id) : Infinity);
-  const practiceFlavor = cs.mode === "rehearsal" && !cs.staffPractice ? state.flags._prep_flavor : null;
+  const duel = cs.practiceKind === "rival_battle";
+  const practiceFlavor = cs.mode === "rehearsal" && !cs.staffPractice && !duel ? state.flags._prep_flavor : null;
   // DAY7は買い出しで案内したミントを合わせる。前日リハーサルでは課題の葉を確保する。
   const sideFlavor = cs.practiceKind === "midcheck" || practiceFlavor === "lemon" ? "mint" : "lemon";
   cs.mix = practiceFlavor && ids.includes(practiceFlavor) ? { [practiceFlavor]: 10, [sideFlavor]: 2 } : {};
@@ -603,15 +610,16 @@ export async function stepMix(cs) {
   cs.mixInfo = evaluateMix(cs);
   settleGrowthPhase(state, cs, "mix", cs.mixInfo, cs.mixInfo.golden === "hit");
   refreshBench();
-  if (cs.mode !== "tutorial") rememberGrowthMix(state, cs.mix);
+  // 一台勝負の再戦用の配合は相手ごとに残す。普段の配合メモや喫茶店のヒントを上書きしない。
+  if (!duel && cs.mode !== "tutorial") rememberGrowthMix(state, cs.mix);
   reactAudience(cs, cs.mixInfo.score >= 65 ? "good" : "bad", { force: true });
   const r = cs.mixInfo.recipe;
-  markNotedMixTried(state, r);
+  if (!duel) markNotedMixTried(state, r);
   // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
   // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
   const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
   if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
-  if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
+  if (!duel && cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）

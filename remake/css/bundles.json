@@ -48,7 +48,8 @@
   {
    "out": "bundle-craft.css",
    "files": [
-    "craft-rank.css"
+    "craft-rank.css",
+    "rival-craft.css"
    ],
    "defer": "craft"
   },
@@ -60,7 +61,8 @@
     "awards.css",
     "ui-art.css",
     "ui-inner.css",
-    "shop.css"
+    "shop.css",
+    "rival-battle.css"
    ]
   },
   {

@@ -677,7 +677,7 @@ async function takeAction() {
   if (spotId?.battle) {
     const owner = state;
     const { runRivalBattle } = await import("./rival-battle.js");
-    if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
+    if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.backgroundUrl || bgRef(spotId.background || "bg_tonari_inside") });
     return;
   }
   if (spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ

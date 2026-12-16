@@ -20,8 +20,8 @@ import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
-import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
-import { modal, toast } from "../../core/ui.js";
+import { battleEntries, markBattleSeen } from "../../daily/battle-trial.js";
+import { toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -154,7 +154,7 @@ function readPins(source, square, region) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "", challenge: pin.challenge,
+      id: pin.dataset.spot || "", challenge: pin.challenge, battleBlocked: pin.battleBlocked,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
@@ -545,42 +545,40 @@ export function createMapScene(frame) {
   }
 
   /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  const opponents = pin => pin?.challenge ? battleEntries(state, pin) : [];
   function renderBattle(pin) {
-    const entry = pin?.challenge && battleEntry(state, pin);
+    const choices = opponents(pin);
+    const entry = choices.find(item => item.enabled) || choices[0];
     battleButton.hidden = !entry;
     if (!entry) return;
-    battleButton.disabled = !entry.enabled;
+    const records = choices.some(item => state.flags._battle_records?.[item.charId] || state.flags._battle_wins?.[item.charId]);
+    battleButton.disabled = !entry.enabled && !records;
     battleButton.dataset.rival = entry.charId;
-    battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
-    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+    battleNew.hidden = !choices.some(item => item.fresh && item.enabled);
+    battleSub.textContent = entry.enabled ? "挑む" : records ? "戦績" : entry.reason;
+    const label = choices.length > 1 ? "相手を選んでバトルを挑む" : (entry.name || "店の主") + "にバトルを挑む";
+    battleButton.setAttribute("aria-label", "VS　" + (entry.enabled ? label : (records ? "戦績を見る　" : "") + entry.reason));
   }
 
-  // 確定した店主とだけ対戦する。本体は daily/rival-battle.js（VS演出→実制作→勝敗）。
-  // 日・体力・お金は変えない。勝敗と記録は本体側が扱う。
+  // 確定までは地図を保つ。閉じた後も持ち主・行き先・受付状態を確かめる。
   let startingDuel = false;
   async function challenge() {
-    const pin = current();
-    const entry = battleEntry(state, pin);
-    const map = liveMap();
-    if (!map || !entry?.enabled || revealSpot || listOpen || startingDuel) return;
-    SE.select?.();
-    markBattleSeen(entry.charId);
-    battleNew.hidden = true;
-    const who = entry.name || "店の主";
+    const pin = current(), map = liveMap(), owner = state;
+    const choices = opponents(pin);
+    if (!map || !choices.length || revealSpot || listOpen || startingDuel) return;
     startingDuel = true;
+    const valid = () => state === owner && liveMap() === map && current()?.id === pin.id;
     try {
-      const go = await modal({
-        title: `${who}にバトルを挑む`,
-        body: (entry.invitation ? `「${entry.invitation}」<br><br>` : "") + (state.chapter >= 5
-          ? "一台勝負。二人で一台ずつ作って、出来ばえを競う。大会の出場条件や順位には影響しない。"
-          : "練習試合。二人で一台ずつ作って、出来ばえを競う。勝つと、その章ではもうその相手に挑めない。大会の出場条件や順位には影響しない。"),
-        options: [
-          { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
-          { label: "やめる", value: false, test: "vt-battle-cancel" },
-        ],
+      SE.select();
+      const { chooseRivalBattle } = await import("../../daily/rival-screen.js");
+      if (!valid()) return;
+      const who = await chooseRivalBattle(owner, choices, valid, id => {
+        markBattleSeen(id);
+        renderBattle(pin);
       });
-      if (go && liveMap() === map && current()?.id === pin.id) pin.challenge(entry.charId);
+      if (who && valid() && opponents(current()).some(item => item.charId === who && item.enabled)) {
+        pin.challenge(who);
+      }
     } finally {
       startingDuel = false;
     }

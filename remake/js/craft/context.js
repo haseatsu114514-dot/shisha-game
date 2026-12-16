@@ -2,6 +2,10 @@
 export function craftContext(cs) {
   if (cs.mode === "home") return { title: "仕上がりの確認", summary: "自分で吸って今夜の味を確かめよう",
     recipient: "自分", returned: "今夜の味を確かめられた", waiting: "試し吸いを続けるうちに" };
+  if (cs.practiceKind === "rival_battle") {
+    return { title: "提供", recipient: "常連の3人", returned: "常連の3人へ戻せた", waiting: "常連が一服するうちに",
+      summary: cs.rival?.who === "dr_charcoal" ? "常連の3人に、博士の記録と比べてもらおう" : "常連の3人に、二人の味を比べてもらおう" };
+  }
   if (cs.previewDuel || cs.practiceOrder === "naru_match") {
     const recipient = cs.previewDuel ? "常連の3人" : "スミさん";
     return { title: "提供", summary: `${recipient}へシーシャを提供した。二人の味を比べてもらおう`,
@@ -20,11 +24,13 @@ export function craftContext(cs) {
 // 制作の表示名は、共用する実行モードよりも今回の練習目的を優先する。
 export function craftMode(cs, defaults) {
   if (cs.eventTitle) return cs.eventTitle;
+  if (cs.practiceKind === "rival_battle") return "RIVAL BATTLE";
   return cs.practiceKind && cs.practiceKind !== "rehearsal" && cs.mode !== "tutorial"
     ? "PRACTICE" : defaults[cs.mode] || "";
 }
 
 export function craftModeNote(cs, defaults) {
+  if (cs.practiceKind === "rival_battle") return cs.eventNote || "一台勝負";
   return cs.eventNote || (cs.mode !== "tutorial" && cs.practiceKind
     ? cs.practiceKind === "rehearsal" ? "大会前のリハーサル"
       : cs.practiceKind === "midcheck" ? "手順の中間チェック" : "一台を作る練習"

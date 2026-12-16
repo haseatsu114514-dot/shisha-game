@@ -30,14 +30,14 @@ const events = [];
 on("award-earned", e => events.push(e.id));
 const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0; };
 
-// ---- 一覧: 70個（ゲーム系33・ユニーク系18・人ごと19）、IDは一意、絵と等級の杯がある
+// ---- 一覧: 72個（ゲーム系35・ユニーク系18・人ごと19）、IDは一意、絵と等級の杯がある
 {
-  assert.equal(D.AWARDS.length, 70);
-  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 33);
+  assert.equal(D.AWARDS.length, 72);
+  assert.equal(D.AWARDS.filter(a => a.kind === "game").length, 35);
   assert.equal(D.AWARDS.filter(a => a.kind === "unique").length, 18);
   assert.equal(D.AWARDS.filter(a => a.kind === "character").length, 19);
   assert.equal(D.AWARDS.filter(a => a.id.startsWith("lover_")).length, 0, "恋人は♥5に一本化（恋人は♥5でないとなれない）");
-  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 70, "ids are unique");
+  assert.equal(new Set(D.AWARDS.map(a => a.id)).size, 72, "ids are unique");
   // プラチナは4つ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）
   assert.deepEqual(D.AWARDS.filter(a => a.tier === "platinum").map(a => a.id), ["platinum", "board_all", "bonds_all", "all_awards", "lovers_8", "harem_clear"]);
   assert.equal(D.PLATINUM_TARGETS.length, 40);
@@ -118,7 +118,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   // 等級は難しさで（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）:
   // ゴールドは腕前の挑戦だけ。勝つまでやり直せる大会の1位と第1〜4章のクリアはブロンズ。第5章クリア（全クリア）はシルバー
   const tierOf = id => D.AWARD_BY_ID[id].tier;
-  assert.deepEqual(D.AWARDS.filter(a => a.tier === "gold").map(a => a.id).sort(), ["axe_ace", "camel_win", "ch5_win", "desert_rival", "dj_ace", "lovers_3", "smoke_three_stars", "womanizer_clear"]);
+  assert.deepEqual(D.AWARDS.filter(a => a.tier === "gold").map(a => a.id).sort(), ["axe_ace", "camel_win", "ch5_win", "desert_rival", "dj_ace", "lovers_3", "rival_all", "smoke_three_stars", "womanizer_clear"]);
   assert.deepEqual(["craft_s", "craft_ss", "smoke_three_stars"].map(tierOf), ["bronze", "silver", "gold"]);
   assert.deepEqual(["lovers_2", "lovers_3", "lovers_8"].map(tierOf), ["silver", "gold", "platinum"]);
   assert.deepEqual(["solo_clear", "womanizer_clear", "harem_clear"].map(tierOf), ["silver", "gold", "platinum"]);
@@ -130,6 +130,16 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   assert.deepEqual(D.AWARD_TIER_ORDER, ["bronze", "silver", "gold", "platinum"]);
   // 隠しアワードは終盤の勝負と恋愛の2つ
   assert.deepEqual(D.AWARDS.filter(a => a.hidden).map(a => a.id).sort(), ["ch5_win", "two_timer"]);
+}
+
+{
+  const { BATTLE_ROSTER } = await import("../js/core/battle-roster.js");
+  const wins = { naru: true };
+  const value = { flags: { _battle_wins: wins } };
+  assert(A.awardsMetBy(value).includes("rival_first"));
+  assert(!A.awardsMetBy(value).includes("rival_all"));
+  for (const id of BATTLE_ROSTER) wins[id] = true;
+  assert(A.awardsMetBy(value).includes("rival_all"));
 }
 
 // ---- 一覧の章段階と等級順。先の章の文面・絵・報酬は章到達まで見せない。
@@ -396,10 +406,10 @@ const met = (value, progress = null) => new Set(A.awardsMetBy(value, progress));
   assert(!A.readAwards().earned.all_awards);
   assert.deepEqual(A.grantAward("lovers_8"), ["lovers_8"]);
   assert.deepEqual(A.grantAward("harem_clear"), ["harem_clear"]);
-  A.grantAwards([...D.FLOOR_GUEST_AWARDS.map(({ id }) => id), "shisha_spend_100k", "shisha_spend_200k"], { notify: false });
+  A.grantAwards([...D.FLOOR_GUEST_AWARDS.map(({ id }) => id), "shisha_spend_100k", "shisha_spend_200k", "rival_first", "rival_all"], { notify: false });
   assert.deepEqual(A.grantAward("board_all"), ["board_all", "all_awards"]);
   stats = A.awardStats();
-  assert.deepEqual([stats.earned, stats.total, stats.rate], [70, 70, 100]);
+  assert.deepEqual([stats.earned, stats.total, stats.rate], [72, 72, 100]);
 }
 
 // ---- 人ごとのアワードの名前と顔を出してよい人: 会った人だけ。シェイクは正体が明かされるまで伏せる

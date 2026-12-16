@@ -4,7 +4,7 @@ import { assertFits, baseURL, suite } from "./support.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { TOURNAMENT_PANELS } from "../../js/core/judge-preferences.js";
 import { TOURNAMENT_VENUE_BG } from "../../js/core/tournament-venues.js";
-import { BATTLE_SHOPS } from "../../js/daily/battle-trial.js";
+import { RIVALS } from "../../js/daily/rival-judging.js";
 
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
@@ -95,7 +95,15 @@ async function lineup(page, ids) {
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
   assert.deepEqual(panels.slice(0, 2).map(p => p.color.trim()), ids.length === 2
     ? ["#3150a2", "#b51c37"] : ["#b51c37", "#3150a2"], "一対一は上のはじめが青、四人戦は従来の入場色");
-  assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
+  assert.equal(await players.locator(".store-logo:not(.missing)").count(),
+    ids.filter(id => !["sheikh", "shisha_9000", "dr_charcoal"].includes(id)).length);
+  if (ids.includes("da_silva")) assert.equal(panels[ids.indexOf("da_silva")].shop, "FESTA");
+  if (ids.includes("dr_charcoal")) {
+    const doctor = panels[ids.indexOf("dr_charcoal")];
+    assert.equal(doctor.name, "チャコール博士の記録");
+    assert.equal(doctor.shop, "SMOKE LAB");
+    assert.equal(await page.locator('.vs-fighter[data-id="dr_charcoal"] .vs-insignia').textContent(), "SL");
+  }
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
   assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
@@ -263,18 +271,36 @@ await suite("battle-versus", async check => {
 
   await check("rival-duels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
-    for (const rival of Object.values(BATTLE_SHOPS)) {
+    for (const rival of Object.keys(RIVALS)) {
       await page.evaluate(async rival => {
         const { playDuel } = await import("./js/chapters/battle-versus.js");
-        window.versusDone = playDuel(rival);
+        window.versusDone = playDuel(rival, undefined, { rematch: rival === "dr_charcoal" });
       }, rival);
       await lineup(page, ["hajime", rival]);
+      assert.equal(await page.locator(vs).getAttribute("data-mode"), "still");
+      assert.equal(await page.locator(vs).evaluate(n => n.getAnimations({ subtree: true }).length), 0);
       await checkCaptions(page);
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.versusDone);
       assert.equal(await page.locator(vs).count(), 0);
     }
   }, { ...short, reducedMotion: "reduce" });
+
+  await check("rival-rematch", async page => {
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).newGame();
+      const { playDuel } = await import("./js/chapters/battle-versus.js");
+      window.versusDone = playDuel("da_silva", undefined, { rematch: true });
+    });
+    await lineup(page, ["hajime", "da_silva"]);
+    assert.equal(await page.locator(".vs-call").textContent(), "再戦");
+    assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
+    const duration = await page.locator(vs).evaluate(n => parseFloat(n.style.getPropertyValue("--exit")) + 400);
+    assert(duration >= 3000 && duration <= 4000, "再戦は個人紋から顔合わせまで3〜4秒");
+    await page.touchscreen.tap(140, 300);
+    await page.locator(vs).waitFor({ state: "detached", timeout: 1500 });
+    await page.evaluate(() => window.versusDone);
+  }, tall);
 
   await check("machine-before-first-cup", async page => {
     await seedChapterFive(page);
@@ -295,4 +321,4 @@ await suite("battle-versus", async check => {
     await page.locator("#vn.active").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
   }, { ...short, reducedMotion: "reduce" });
-}, { entry: baseURL + "?look=vertical" });
+}, { entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });

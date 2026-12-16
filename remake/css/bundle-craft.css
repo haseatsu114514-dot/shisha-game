@@ -142,3 +142,49 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 }
 @media (prefers-reduced-motion: reduce) { .craft-rank-burst, .craft-rank-burst-flare { display: none; } }
 .craft-rank :is(.craft-rank-wide, .craft-rank-compact) > img { filter: drop-shadow(0 2px 6px #000a); }
+
+/* ===== css/rival-craft.css ===== */
+/* 工程の帯とランクの間だけをつかう。説明・台詞は操作を妨げない。 */
+.vtc-rival {
+  position: absolute; z-index: 6; top: max(var(--u), env(safe-area-inset-top, 0px));
+  left: calc(20.6 * var(--u)); color: #fff8ec; pointer-events: none;
+}
+.vtc[data-result] > .vtc-rival,
+.vtc:has(> :is(.vtc-tut, .vtc-count, .vtc-intro):not([hidden])) > .vtc-rival { display: none; }
+.vtc-rival .vtc-rival-badge {
+  pointer-events: auto; position: relative; display: flex; align-items: center; justify-content: center; gap: 0;
+  height: max(44px, 4.5 * var(--u)); width: calc(5.9 * var(--u)); padding: 0 0 calc(.6 * var(--u));
+  color: #ffdc92; border-radius: 30% 8% 30% 8%;
+  background: linear-gradient(110deg, #291936, #841f3d); box-shadow: 0 2px 7px #13061a88, inset 0 1px #ffeabc88;
+}
+.vtc-rival-badge[aria-expanded="true"] { outline: 2px solid #ffd589; }
+.vtc-rival-badge > img { width: calc(3.2 * var(--u)); aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.vtc-rival-badge > b { font: italic 900 calc(1.8 * var(--u))/1 Georgia, serif; letter-spacing: -.08em; margin-left: -.2em; text-shadow: 1px 2px 2px #29091c; }
+.vtc-rival-badge > span { position: absolute; display: flex; gap: 3px; width: 76%; bottom: 10%; }
+.vtc-rival-badge i { height: 2px; flex: 1; background: #ffe9b255; }
+.vtc-rival-badge i.lit { background: #ffdd88; }
+.vtc-rival-info, .vtc-rival-say {
+  position: absolute; left: calc(-19.5 * var(--u)); top: calc(10.8 * var(--u)); width: calc(27.5 * var(--u)); box-sizing: border-box;
+  padding: .65em .85em; border: 1px solid #ffe5b56b; border-radius: 1em .25em 1em .25em;
+  box-shadow: 0 6px 14px #06061877; background: linear-gradient(130deg,#351e39f7,#100e1ffa);
+  font: 500 max(12px, 1.4 * var(--u))/1.45 var(--font);
+}
+.vtc-rival-info > div { display: flex; align-items: center; gap: .4em; }
+.vtc-rival-info :is(small, span) { font-size: .94em; }
+.vtc-rival-info small { margin-left: auto; color: #ebdcef; }
+.vtc-rival-info p { margin: .18em 0 .48em; color: #ffda8f; }
+.vtc-rival-guest { border-top: 1px solid #ffffff29; padding-block: .25em; }
+.vtc-rival-guest img { width: 1.8em; height: 1.8em; object-fit: cover; object-position: top; border-radius: 50%; }
+.vtc-rival-guest b { margin-left: auto; color: #ffdba2; }
+.vtc-rival-say { top: calc(9.7 * var(--u)); animation: rival-remark 3.6s both; }
+/* 時間を決めるときは、二行の台詞でも数字の上に収める。 */
+.vtc[data-step="timer"] .vtc-rival-say { top: calc(5.8 * var(--u)); }
+.vtc-rival-say b { margin-right: .7em; color: #ffda8f; }
+@keyframes rival-remark {
+  0% { opacity: var(--remark-start, 0); }
+  8%, 85% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vtc-rival-say { --remark-start: 1; animation-timing-function: step-end; }
+}
