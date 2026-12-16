@@ -79,7 +79,9 @@ export function createRankBadge(wall) {
     grade = next;
     promotion = rise;
     picture.hidden = plumes.hidden = true;
-    mark.hidden = fillMark.hidden = false;
+    // 正式な絵が読み終わるまでは簡易の文字も出さない（先に文字が出て後から絵に
+    // 差し替わる二段表示をなくす）。文字に戻るのは読み込み失敗の時だけ（showReady）。
+    mark.hidden = fillMark.hidden = !!grade;
     mark.textContent = fillMark.textContent = grade;
     box.dataset.grade = grade;
     entry.removeAttribute("src");
