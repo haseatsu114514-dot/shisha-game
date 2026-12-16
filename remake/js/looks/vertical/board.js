@@ -1,4 +1,4 @@
-// 縦画面「煙の舞台」: 心得の盤。見た目は試作の縦の盤（remake/previews/portrait-stage/growth.mjs・growth.css・VPM04・VPM15）と同じ:
+// 縦画面「煙の舞台」: 心得の盤。操作・配置は本編の縦の盤、背景には朝日・竜・樹の地紋（#5511）を使う。
 //   上＝元の画面へ戻る・題・レベル・手持ちの火種と、盤の札3枚／真ん中＝盤（大きく見せて一画面に全部は出さない。選んでいるマスにカーソル、
 //   十字キーで隣のマスへ動くと盤がついてくる。指でずらす・つまんで拡大・「全体」「まとめ」）／その下＝選んでいるマスの札。
 //   十字キーと丸ボタンは、外枠の下画面（どの場面でも同じ位置・VPN09）。丸ボタン＝選んでいるマスでできること（灯す。組み直しの間は決定）。
@@ -82,7 +82,7 @@ export function createBoardScene(frame) {
       <div class="vb-tabs" role="tablist" data-slot="tabs"></div>
     </div>
     <div class="vb-view" data-slot="view">
-      <div class="vb-plane" style="background-image:url(${art("board_glass")})">
+      <div class="vb-plane">
         <svg class="vb-lines" aria-hidden="true"></svg>
         <div class="vb-nodes"></div>
         <div class="vb-pops" aria-hidden="true"></div>
@@ -164,6 +164,7 @@ export function createBoardScene(frame) {
     const stOf = Object.fromEntries(nodes.map((n) => [n.id, statusOf(n)]));
     const lit = (id) => id === HUB || stOf[id] === "unlocked";
     const on = (id) => lit(id) || stOf[id] === "pending";
+    refs.plane.dataset.motif = board;
     refs.plane.style.width = `${(PLANE_W * k).toFixed(1)}px`; refs.plane.style.height = `${(PLANE_H * k).toFixed(1)}px`;
     refs.lines.setAttribute("viewBox", `0 0 ${PLANE_W} ${PLANE_H}`);
     // 線: 紋から隣へ、マスからマスへ。灯した道は盤の色、組み直しで灯した道は金の点線

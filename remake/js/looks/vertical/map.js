@@ -213,12 +213,12 @@ export function createMapScene(frame) {
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
-  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事する", chooseWork);
+  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事", chooseWork);
   function renderWork(pin) {
     const { workShift, shopAction } = pin;
     const blocked = !shopAction && workShift.blocked;
     const fresh = workShift.fresh || shopAction?.fresh;
-    const description = shopAction ? `店番・${shopAction.label}` : `${pin.name}で店番`;
+    const description = shopAction ? `店に立つ・${shopAction.label}` : `${pin.name}で店番`;
     workButton.disabled = !!blocked;
     workButton.setAttribute("aria-label", `仕事・${blocked || description}`);
     const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
@@ -238,10 +238,10 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
-  // ライバルの店の札の「バトルを挑む」（Issue #5161・#5239。daily/battle-trial.js）。
+  // ライバルの店の札の「VS 勝負」（Issue #5161・#5239。daily/battle-trial.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
-  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "挑む", challenge);
+  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "勝負", challenge);
   battleButton.hidden = true;
   battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
@@ -274,7 +274,7 @@ export function createMapScene(frame) {
       return;
     }
     const choice = await modal({ title: `${pin.name}の仕事`, options: [
-      { label: "店番", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
+      { label: "店に立つ", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
         primary: !workShift.blocked, test: "work-shift" },
       { label: shopAction.label, sub: shopAction.sub, value: "dispatch", primary: !!workShift.blocked, test: "work-dispatch" },
       { label: "戻る", value: null, test: "work-back" },
@@ -554,7 +554,9 @@ export function createMapScene(frame) {
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
     if (pin.workShift) buttons.push(renderWork(pin));
-    const title = el("b", { text: pin.name });
+    // 長い店名だけ詰める。追加ボタンの幅や右側の文字を縮めない。
+    const nameEms = [...pin.name].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
+    const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameEms)) } });
     name.replaceChildren(
       ...(buttons.length ? [el("span.vt-map-action-row", [title, type, ...buttons])] : [title, type]),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
@@ -589,8 +591,8 @@ export function createMapScene(frame) {
     battleButton.disabled = !entry.enabled;
     battleButton.dataset.rival = entry.charId;
     battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
-    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+    battleSub.textContent = entry.enabled ? "勝負" : entry.reason;
+    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}と勝負` : `VS　勝負（${entry.reason}）`);
   }
 
   // 確定した相手とだけ対戦する。本体は daily/rival-battle.js（VS演出→実制作→勝敗）。

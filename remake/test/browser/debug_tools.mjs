@@ -14,7 +14,7 @@ await suite("debug-tools", async check => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"],
+      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-campaign-close"],
       ["floor-vertical", "vt-floor"], ["floor-vertical-mukai", "vt-floor"], ["floor-vertical-dubai", "vt-floor"],
       ["slot", "reel-lamp"], ["kuji", "kuji-row-g1000"],
     ];
@@ -36,22 +36,6 @@ await suite("debug-tools", async check => {
         const frame = page.frameLocator(t("sandboard-frame"));
         await frame.locator('[data-do="naru"]').waitFor({ timeout: 30000 });
       }
-      if (id === "trpg") {
-        // 物語は、開いた本をめくって選ぶ（TRP11）。「世界一普通の一台」の頁を開いてから遊ぶ
-        await turnToTrpgBook(page, "trpg-play-ordinary-cup");
-        const play = page.locator(t("trpg-play-ordinary-cup"));
-        assert.ok(await play.isEnabled(), "night debug has an actual playable story");
-        await play.click();
-        // 初回の案内は、縦画面ではスポットライトのガイドが先に出る。出ていれば読み飛ばし、店長の説明（会話）なら従来どおりスキップで表紙へ進める
-        const vnSkip = page.locator(t("trpg-skip"));
-        const appeared = await Promise.race([
-          page.locator(t("activity-tutorial")).waitFor({ timeout: 30000 }).then(() => "guide", () => null),
-          vnSkip.waitFor({ timeout: 30000 }).then(() => "vn", () => null),
-        ]);
-        if (appeared === "guide") await page.locator(t("activity-tutorial-skip")).click();
-        else await vnSkip.click();
-        await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
-      }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);
       await page.locator(t("debug-toggle")).focus();
       await page.keyboard.press("Enter");
@@ -63,6 +47,39 @@ await suite("debug-tools", async check => {
       assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
       assert.equal(await page.locator(t("debug-panel")).isVisible(), false);
     }
+  });
+
+  await check("debug-trpg-plays-a-book-in-shipped-portrait", async page => {
+    // The legacy source-stage fixture above still exercises open/close and save isolation.
+    // Play the redesigned book shelf using the shipped portrait renderer.
+    const sentinel = '{"debugSentinel":true}';
+    await page.evaluate(sentinel => localStorage.setItem("suien_remake_save", sentinel), sentinel);
+    await openPanel(page);
+    await page.locator(t("debug-minigame-trpg")).click();
+    const shelf = page.locator(t("trpg-book-spread"));
+    await shelf.waitFor({ timeout: 30000 });
+    const geometry = await shelf.boundingBox();
+    assert(geometry.width > 0 && geometry.height > 0, "the actual shelf has a drawable page");
+    await turnToTrpgBook(page, "trpg-play-ordinary-cup");
+    const play = page.locator(t("trpg-play-ordinary-cup"));
+    assert(await play.isVisible() && await play.isEnabled(), "night debug has an actual playable story");
+    await play.tap();
+    const guide = page.locator(t("activity-tutorial"));
+    const vnSkip = page.locator(t("trpg-skip"));
+    await guide.or(vnSkip).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+    if (await guide.isVisible()) await page.locator(t("activity-tutorial-skip")).tap();
+    else await vnSkip.tap();
+    await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel, "play does not write the normal save");
+    await openPanel(page);
+    await page.locator(t("debug-minigame-close")).tap();
+    await page.locator(t("vt-title-new")).waitFor({ timeout: 30000 });
+    assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel, "closing does not write the normal save");
+  }, {
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
+    pageReadySelector: t("vt-title-new"),
+    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
 
   await check("minigame-return-panel-on-touch", async page => {

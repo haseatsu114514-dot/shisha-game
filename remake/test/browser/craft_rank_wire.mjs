@@ -510,4 +510,55 @@ await suite('craft-rank-wire', async check => {
     await page.locator('[data-test="care-confirm"]').click();
     await page.locator('[data-test="care-pull-choice"]').waitFor();
   }, options);
+
+  // 正式絵の未到着はエラーではない。遅い回線でも簡易文字を先に出さず、
+  // 必須画像の読み込みが実際に失敗した場合だけ文字に戻す。
+  for (const fail of [false, true]) await check(`portrait-rank-art-${fail ? '404' : 'slow'}`, async page => {
+    const wet = /\/img\/ui\/craft-rank\/dye\/rank-A-wet\.webp$/;
+    if (fail) await page.route(wet, route => route.fulfill({ status: 404, body: '' }));
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await page.evaluate(async () => {
+        const { createRankBadge } = await import('./js/looks/vertical/craft/rank-badge.js');
+        const host = document.createElement('div');
+        host.id = 'rank-load-probe';
+        const wall = document.createElement('div');
+        const badge = createRankBadge(wall);
+        host.append(wall, badge.box);
+        document.body.append(host);
+        window.rankLoadProbe = badge;
+      });
+      await cdp.send('Network.enable');
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+      // URL・応答を書き換えず Chromium の通信を遅くして、実画像の待ち状態を観察。
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false, latency: 840, downloadThroughput: 70000, uploadThroughput: 200000,
+      });
+      const pending = await page.evaluate(() => {
+        window.rankLoadProbe.setGrade('A', 0, false);
+        const box = window.rankLoadProbe.box;
+        const dry = box.querySelector('.vtc-rank-art'), wet = box.querySelector('.vtc-rank-fill-art');
+        return {
+          pending: [dry, wet].map(img => !img.complete && img.naturalWidth === 0),
+          art: !box.querySelector('.vtc-rank-picture').hidden,
+          fallback: [...box.querySelectorAll('.vtc-rank-mark')].some(mark => !mark.hidden),
+        };
+      });
+      assert.deepEqual(pending, { pending: [true, true], art: false, fallback: false });
+      await page.waitForFunction(() => [...window.rankLoadProbe.box.querySelectorAll('.vtc-rank-art, .vtc-rank-fill-art')].every(img => img.complete), null, { timeout: 12000 });
+      const settled = await page.evaluate(() => {
+        const box = window.rankLoadProbe.box;
+        return {
+          decoded: [...box.querySelectorAll('.vtc-rank-art, .vtc-rank-fill-art')].map(img => img.naturalWidth > 0),
+          art: !box.querySelector('.vtc-rank-picture').hidden,
+          fallback: [...box.querySelectorAll('.vtc-rank-mark')].every(mark => !mark.hidden),
+        };
+      });
+      assert.deepEqual(settled, { decoded: [true, !fail], art: !fail, fallback: fail });
+    } finally {
+      await cdp.detach();
+    }
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    ignoreFailedResource: req => fail && /\/img\/ui\/craft-rank\/dye\/rank-A-wet\.webp$/.test(req) });
 });

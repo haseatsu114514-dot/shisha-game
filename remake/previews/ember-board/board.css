@@ -269,12 +269,12 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
   left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.5);
   background:center/contain no-repeat}
 #map.overview .motif{opacity:.095}
-[data-board=body] .motif{background-image:url(dawn.svg);height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
-[data-board=sense] .motif{background-image:url(dragon.svg)}
+[data-board=body] .motif{background-image:url("../../img/ui/growth_board/motifs/dawn.svg");height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
+[data-board=sense] .motif{background-image:url("../../img/ui/growth_board/motifs/dragon.svg")}
 /* 輪の右下にある竜の目の周りだけ少し濃くする。 */
 [data-board=sense] #map.overview .motif{
   opacity:.18;mask-image:radial-gradient(ellipse 24% 17% at 72% 78%,black 8%,#0008 100%)}
-[data-board=wisdom] .motif{background-image:url(tree.svg);top:calc(var(--cell)*-7)}
+[data-board=wisdom] .motif{background-image:url("../../img/ui/growth_board/motifs/tree.svg");top:calc(var(--cell)*-7)}
 #map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:#d5c7efae;stroke-width:3.2}
 .mini .node{--size:.65em}
 .mini .node.skill{--size:.77em}
