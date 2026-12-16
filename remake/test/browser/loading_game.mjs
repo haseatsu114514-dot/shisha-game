@@ -127,6 +127,20 @@ for (const [label, options] of screens) {
     assert(await lights.isVisible(), "The city lights are visible behind the package");
     assert.equal(await lights.evaluate(el => new Set(el.getAnimations({ subtree: true })
       .map(a => a.effect.getTiming().duration)).size), 2, "The two sides of the skyline glow at different rates");
+    const scene = gate.locator(".loading-city-scene");
+    assert(await scene.isVisible(), "The Ferris wheel is visible");
+    const { wheel, cabin, offsets } = await scene.evaluate(svg => {
+      const timing = el => el.getAnimations()[0].effect.getTiming();
+      return {
+        wheel: timing(svg.querySelector(".loading-wheel")),
+        cabin: timing(svg.querySelector(".loading-gondola")),
+        offsets: [...svg.querySelectorAll(".loading-office")].map(el => timing(el).delay),
+      };
+    });
+    assert.equal(wheel.duration, cabin.duration);
+    assert.equal(wheel.delay, cabin.delay);
+    assert.notEqual(wheel.direction, cabin.direction, "Each cabin counter-rotates to stay upright");
+    assert.equal(new Set(offsets).size, 6, "The office lights switch at different times");
     assert.equal(await page.locator(titleButton).count(), 0, "The title waits until the reader moves on");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
     assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The loading screen prepares title music silently");
@@ -200,6 +214,8 @@ await check("preview-selects-a-flavor-without-changing-history", async page => {
   assert.equal(await checkFlavor(gate), "cassis");
   assert.equal(await gate.locator(".loading-city-lights").evaluate(el => el.getAnimations({ subtree: true }).length), 0,
     "Reduced motion keeps the city lights still");
+  assert.equal(await gate.locator(".loading-city-scene").evaluate(el => el.getAnimations({ subtree: true }).length), 0,
+    "Reduced motion keeps the original skyline without the wheel or window animations");
   assert.equal(await gate.locator(".loading-bar-fill").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
   assert.equal(await gate.locator(".loading-proceed").evaluate(el => getComputedStyle(el).animationName), "none");
   await gate.locator(".loading-proceed").tap();

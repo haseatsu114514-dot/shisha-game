@@ -467,14 +467,27 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   filter: contrast(3.2) saturate(.76) blur(1.2px);
   mix-blend-mode: screen; opacity: .46;
 }
-/* 夜景と同じ正方形を20%下げ、天板の縁（上から80%）をまたいで光と反射を描く。
-   ロゴ、商品、夜空の明るさは固定し、左右の光だけを別々の周期で変化させる。 */
-.loading-city-lights { display: none; }
+/* 夜景の原画に重ねる観覧車と窓。静止時は元の夜景がそのまま残る。 */
+.loading-city-scene, .loading-city-lights { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) :not(.is-failed, .is-covered, .done) > .loading-city-lights {
+  body:not(.reduce-shake) :not(.is-failed, .is-covered, .done) > :is(.loading-city-scene, .loading-city-lights) {
     display: block; position: absolute; z-index: -1; pointer-events: none;
-    left: 50%; top: var(--counter-y); width: var(--skyline-size); aspect-ratio: 1;
-    transform: translate(-50%, -80%); mix-blend-mode: screen;
+    left: 50%; width: var(--skyline-size); height: auto; aspect-ratio: 1;
+  }
+  .loading-city-scene { bottom: calc(100% - var(--counter-y)); transform: translateX(-50%); }
+  .loading-building { filter: blur(1px); }
+  .loading-office, .loading-axle, .loading-ride { filter: blur(.53px); }
+  .loading-wheel, .loading-gondola {
+    transform-origin: 0 0;
+    animation: flavor-wheel 125s linear var(--city-phase) infinite;
+  }
+  .loading-gondola { animation-direction: reverse; }
+  .loading-office {
+    animation: flavor-office 18s ease-in-out calc(var(--city-phase) - var(--office-offset)) infinite;
+  }
+  /* 光の層だけを20%下げ、天板の縁をまたいで左右の光と反射を描く。 */
+  .loading-city-lights {
+    top: var(--counter-y); transform: translate(-50%, -80%); mix-blend-mode: screen;
   }
   .loading-city-lights::before, .loading-city-lights::after {
     content: ""; position: absolute; inset: 0;
@@ -497,6 +510,11 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
       radial-gradient(ellipse 12% 2.6% at 89% 73%, #b0c2ff83, transparent),
       radial-gradient(ellipse 9% 12% at 89% 80%, #989bff3d, transparent);
   }
+}
+@keyframes flavor-wheel { to { transform: rotate(1turn); } }
+@keyframes flavor-office {
+  0%, 10%, 55%, 100% { opacity: 0; }
+  13%, 52% { opacity: .94; }
 }
 @keyframes flavor-city-light {
   from { opacity: .04; }
