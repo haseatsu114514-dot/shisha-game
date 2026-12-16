@@ -38,15 +38,17 @@ MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
 MIN_VERTICAL_WIDTH = {"hajime": 62, "naru": 88, "noor": 62.5, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。noor はオーナー指示で気持ち大きめ（2026-12-06）。
 # 縦画面を見て、斜め向きや帽子・髪のボリュームに合わせて調整した原画上の中心。
 VERTICAL_FOCUS_X = {
-    "dr_kemuri": 496,
+    "dr_kemuri": 474,
     "emil": 537,
     "hajime": 509,
     "hiyori": 460,
     "naru": 490,
     "noor": 496,
     "rei": 532,
+    "saku": 487,
     "sheikh": 508,
     "shisha_9000": 581,
+    "steve": 479,
     "sumi": 500,
     "tsumugi": 530,
     "volk": 586,

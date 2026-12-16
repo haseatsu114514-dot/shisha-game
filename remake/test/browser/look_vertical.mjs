@@ -2888,7 +2888,7 @@ await suite(suiteName, async (runCheck) => {
         artSize: [art.naturalWidth, art.naturalHeight],
         hidden: (art.offsetTop + art.offsetHeight - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
     });
-    for (const id of ["minto", "tsumugi", "dr_charcoal", "kuraudo"]) {
+    for (const id of ["minto", "tsumugi", "ayatori", "steve", "dr_charcoal", "kuraudo"]) {
       await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
       await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
       const short = await measure();
@@ -2911,7 +2911,7 @@ await suite(suiteName, async (runCheck) => {
       assert.deepEqual(outside, [], `${id}: the name, its reading and the small second name stay inside the band`);
       await page.setViewportSize(TALL.viewport);
       const tall = await measure();
-      assert(tall.k <= (id === "dr_charcoal" ? 0.95 : 0.87) && tall.k < 1, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
+      assert(tall.k <= 0.87, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
       assert(short.k < tall.k - 0.1, `${id}: the shorter the screen, the further the figure is pulled back ${JSON.stringify({ short, tall })}`);
       assert(tall.hidden >= 1.7 && tall.sayFits, `${id}: tall phone ${JSON.stringify(tall)}`);
       await page.setViewportSize(SHORT.viewport);

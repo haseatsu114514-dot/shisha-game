@@ -9,7 +9,7 @@ import { RIVALS } from "../../js/daily/rival-judging.js";
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
-const mirrored = ["kumicho", "kuraudo", "steve", "volk", "da_silva", "shisha_9000"];
+const mirrored = ["kumicho", "kuraudo", "volk", "da_silva", "shisha_9000"];
 
 async function checkFacing(portraits, ids) {
   const flips = await portraits.evaluateAll(imgs => imgs.map(img => {

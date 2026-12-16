@@ -30,13 +30,13 @@ const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB
 export const HEADS = {
   hajime: [56, 26, 42], naru: [47, 19, 30], adam: [49, 20.8, 30.5], minto: [51, 28.3, 38.5],
   ageha: [52, 26.8, 35.5], kumicho: [51, 23, 39], kuraudo: [52, 14.5, 23],
-  ayatori: [50, 24.5, 35], steve: [54, 17.5, 24], volk: [56.5, 17.8, 26.5],
+  ayatori: [48, 20, 35], steve: [43, 19, 36], volk: [56.5, 17.8, 26.5],
   master_hookah: [50, 23.8, 30.5], sheikh: [49, 22.8, 22.5], shisha_9000: [54, 26, 41.5],
-  da_silva: [50, 23.5, 23.5], dr_charcoal: [46, 24, 40],
+  da_silva: [50, 23.5, 23.5], dr_charcoal: [46, 20, 34],
 };
 
 // はじめは原画のまま画面右を向く。一対一では右を向いた相手だけ左へ返す。
-const RIGHT_FACING_RIVALS = new Set(["kumicho", "kuraudo", "steve", "volk", "da_silva", "shisha_9000"]);
+const RIGHT_FACING_RIVALS = new Set(["kumicho", "kuraudo", "volk", "da_silva", "shisha_9000"]);
 
 // 申し込み、名乗り、VSで顔の中心を同じ基準点に置く。紋と文字は反転しない。
 export function versusPortraitStyle(id, duel) {
