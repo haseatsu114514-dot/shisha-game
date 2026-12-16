@@ -6,7 +6,8 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { el } from "../core/util.js";
 import { layers, toast, trapModalTab } from "../core/ui.js";
-import { CONFIG_KEY, SAVE_KEY, SAVE_SLOTS, config, peekResumeSaveEntry, readSlot, readSlotRaw, isLoadableSave } from "../core/state.js";
+import { backupLabel, cardSession, CLOUD_SAVE_SESSION_KEY, pendingBackup } from "../core/backup-status.js";
+import { protectAutoSave, CONFIG_KEY, SAVE_KEY, SAVE_SLOTS, config, peekResumeSaveEntry, readSlot, readSlotRaw, isLoadableSave } from "../core/state.js";
 import { exportTransferProgress, parseTransferProgress, mergedTransferProgress } from "../core/transfer-progress.js";
 
 const PREFIX = "SUIEN-SAVE2:";
@@ -219,6 +220,8 @@ export function applySlots(slots) {
       writes.push({ key: CONFIG_KEY, raw: JSON.stringify(settings) });
     }
     before = writes.map(({ key }) => [key, localStorage.getItem(key)]);
+    const auto = before.find(([key]) => key === SAVE_KEY);
+    if (auto && !protectAutoSave(auto[1])) return false;
   } catch { return false; } // 読取り・統合・退避の失敗では書込みを始めない。
   const written = [];
   try {
@@ -515,6 +518,9 @@ async function openImportWith(text) {
   if (!ok) return;
   if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブが更新されたため、上書きしませんでした。もう一度、読み込み内容を確認してください。");
   if (!applySlots(slots)) return error("保存できませんでした。セーブと累積記録の保存状態を確認してください。");
+  try {
+    if (cardSession() || localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") pendingBackup(true);
+  } catch { /* インポートしたセーブは端末に残る */ }
   location.reload();
 }
 
@@ -530,7 +536,7 @@ const SAVE_HELP = [
  * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
  * コードとファイルの操作はこの小窓に重ねる。オンライン保存だけは閉じてから開く。
  */
-export async function openSaveTransfer({ onlineAction } = {}) {
+export async function openSaveTransfer({ onlineAction, recoveryAction, previousAction, retryAction } = {}) {
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
     body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
     options: [{ label: "閉じる", value: true, primary: true }] });
@@ -545,9 +551,12 @@ export async function openSaveTransfer({ onlineAction } = {}) {
     el("p.xfer-lead", { text: lead }),
     el("span.xfer-btns", buttons),
   ]);
+  const active = cardSession();
   const choice = await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal.xfer-handoff-menu", focusTest: "transfer-code-close",
     body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
       el("p.xfer-summary", { text: summary, dataset: { test: "save-transfer-summary" } }),
+      ...(canExport ? [el("p.xfer-status", { text: backupLabel(), dataset: { test: "backup-status" } })] : []),
+      ...(recoveryAction ? [el("p.xfer-lead", { text: "X で遊ぶ方へ。復旧カードの写真を1枚残すと、その後のセーブも同じ写真から戻せます。" })] : []),
       section(["引き継ぎコード", el("span.xfer-purpose", { text: "（機種変更・データ削除に）" })],
         "元の端末でコピーし、移動先で貼り付けます。設定も引き継げます。", [
           button("今のセーブをコピー", "transfer-code-issue", () => openExport({ asCode: true }), !canExport),
@@ -561,10 +570,17 @@ export async function openSaveTransfer({ onlineAction } = {}) {
       button("引き継ぎの手順と注意点", "save-transfer-help", help),
     ]),
     options: [
+      ...(recoveryAction && canExport ? [{ label: active ? "今すぐバックアップ" : "復旧カードを作る", value: active ? "retry" : "create", test: "card-save" }] : []),
+      ...(recoveryAction ? [{ label: "復旧カードから戻す", value: "read", test: "card-read" }] : []),
+      ...(retryAction ? [{ label: "オンライン接続を再確認", value: "reload", test: "backup-refresh" }] : []),
+      ...(previousAction ? [{ label: "置き換える前の記録", value: "previous", test: "backup-previous" }] : []),
       ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", test: "cloud-save" }] : []),
       { label: "閉じる", value: null, test: "transfer-code-close" },
     ] });
   // クラウド保存はタイトル上に他の小窓がないときだけ開ける。
+  if (choice === "reload") return retryAction();
   if (choice === "online") return onlineAction();
+  if (choice === "previous") return previousAction();
+  if (choice) return recoveryAction(choice);
 }
 

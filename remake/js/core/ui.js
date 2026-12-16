@@ -24,7 +24,8 @@ import { withLoading, comicLoadingRequired } from "./loading.js";
 import { LOADING_FLAVORS } from "./loading-flavors.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
-export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
+import { CLOUD_SAVE_SESSION_KEY, cardSession, pendingBackup, needsGuide } from "./backup-status.js";
+export { CLOUD_SAVE_SESSION_KEY };
 export const layers = {};
 
 export function initLayers() {
@@ -36,10 +37,20 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
-  // クラウド保存は Google でログインした端末だけ、セーブしたときに送る。起動時には読み込まない（CLS01〜03）。
-  on("save-persisted", () => {
-    try { if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") return; } catch { return; }
-    import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
+  // 端末への実書き込み後だけ。未連携の人のためのアカウントは作らない。
+  on("save-persisted", ({ immediate, protect } = {}) => {
+    try {
+      if (!cardSession() && localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") {
+        if (immediate && needsGuide()) {
+          if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
+            import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
+          } else toast("このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。", { ms: 5500 });
+        }
+        return;
+      }
+      const pending = pendingBackup(protect);
+      import("../scenes/cloud-save.js").then(m => m.afterLocalSave(pending, immediate)).catch(() => {});
+    } catch { /* 端末への保存は完了 */ }
   });
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {

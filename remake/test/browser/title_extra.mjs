@@ -46,6 +46,8 @@ const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
 await suite("title_extra", async (check) => {
   await check("hidden-until-the-axe", async (page) => {
     await ready(page);
+    // 旧舞台の fixture では裏にある横タイトルの登場が遅く、準備中は最初のキーを演出スキップに使う。
+    await page.locator("#screen > .title.enter:not(.is-ready)").waitFor({ state: "detached" });
     assert.equal(await page.locator(t("vt-title-extra")).count(), 0);
     // ↑↓は押せない「つづきから」を飛ばす。
     assert(await page.locator(t("vt-title-continue")).isDisabled());

@@ -79,6 +79,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },
     "state.js": { state: {}, STAT_KEYS: [], config: {} },
+    "backup-status.js": await import("../js/core/backup-status.js"),
     "transition-kit.js": { reducedMotion: () => false },
     "data.js": { DB: {}, displayName: () => "", faceIconUrl: () => "", allFaceIconUrls: () => FACE_URLS, assetUrl: (u) => u },
     "stats.js": { AFFINITY_RANK_PTS: [], step: () => 1 },

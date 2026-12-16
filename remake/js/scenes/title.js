@@ -7,7 +7,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
 import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
-import { peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
+import { peekPreviousSaveEntry, peekInterruptedSaveEntry, peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
 import { CYCLE_META_KEY, readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
@@ -356,6 +356,20 @@ export function showTitle(preparedArt = null) {
   }
   async function chooseSave() {
     const { latest, meta, pkg, headline } = continueSource;
+    const interrupted = peekInterruptedSaveEntry();
+    if (interrupted && interrupted.autoRaw === latest?.autoRaw) {
+      const resume = await modal({
+        title: "中断したところから続けますか？",
+        body: saveHeadline(interrupted.data),
+        options: [
+          { label: "中断したところから", value: "continue", primary: true, test: "resume-interrupted" },
+          { label: "前のセーブから選ぶ", value: "saved", test: "resume-saved" },
+          { label: "戻る", value: null },
+        ],
+      });
+      if (!resume || !current()) return;
+      if (resume === "continue") return loadGame(interrupted);
+    }
     if (!pkg) return latest && loadGame(latest);
     const choice = await modal({
       title: "つづきから",
@@ -385,19 +399,34 @@ export function showTitle(preparedArt = null) {
   updateContinue();
   const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
   let dataButton;
-  const onlineAction = import("./cloud-save.js").then(async cloud => {
-    const open = await cloud.titleCloudSaveAction();
-    return open ? () => open(dataButton) : null;
-  }).catch(() => null);
+  const onlineAction = () => import("./cloud-save.js").then(cloud => cloud.titleCloudSaveAction()).catch(() => undefined);
+  let connection = onlineAction();
   const dataItem = item("DATA", "引き継ぎ&バックアップ", async () => {
     // 接続設定の取得が遅い場合も、端末の引き継ぎは先に使える。
     let timeout;
     const openOnline = await Promise.race([
-      onlineAction,
-      new Promise(resolve => { timeout = setTimeout(() => resolve(null), 700); }),
+      connection,
+      new Promise(resolve => { timeout = setTimeout(() => resolve(undefined), 700); }),
     ]);
     clearTimeout(timeout);
-    if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
+    if (!current() || layers.modal.classList.contains("show")) return;
+    const previous = peekPreviousSaveEntry();
+    await openSaveTransfer({
+      retryAction: openOnline === undefined && (() => {
+        connection = onlineAction();
+        return dataItem.run();
+      }),
+      onlineAction: openOnline && (() => openOnline(dataButton)),
+      recoveryAction: openOnline?.cards && (action => openOnline(dataButton, action)),
+      previousAction: previous && (async () => {
+        if (!await modal({
+          title: "置き換える前の記録に戻す",
+          body: saveHeadline(previous.data) + "　" + new Date(previous.data.savedAt).toLocaleString("ja-JP"),
+          options: [{ label: "ここから再開", value: true, dismiss: false, test: "resume-previous" }, { label: "戻る", value: false, primary: true }],
+        })) return;
+        await loadGame(previous);
+      }),
+    });
   }, "title-save-transfer");
   // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
   const extraItems = extraUnlocked(extraPlayedNow())
