@@ -2829,7 +2829,18 @@
         "remake/css/tetsuko-time.css",
         "remake/test/browser/tetsuko_theme.mjs"
       ],
-      "run": ["node remake/test/browser/tetsuko_theme.mjs"]
+      "parts": [
+        {
+          "id": "tetsuko-theme-ui",
+          "estimatedMinutes": 4.3,
+          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=theme"]
+        },
+        {
+          "id": "tetsuko-theme-photo",
+          "estimatedMinutes": 2.2,
+          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=photo"]
+        }
+      ]
     },
     {
       "id": "tetsuko-feel",
