@@ -1252,6 +1252,13 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 }
 .vtc[data-step="pull"][data-result] .vtc-pull-sky { display: none; }
 .vtc[data-step="pull"] .vtc-pull-smoke canvas { filter: blur(calc(.45 * var(--u))); opacity: .8; }
+/* 厚い房は唇より右で見せる。左の目元と右の温度計へは、境目が線にならないように消す。 */
+.vtc[data-step="pull"] .vtc-pull-smoke[data-full-plume] canvas {
+  opacity: calc(.8 + 0.16 * var(--plume-strength));
+  filter: blur(calc((.45 - 0.30 * var(--plume-strength)) * var(--u)));
+  -webkit-mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
+  mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
+}
 .vtc[data-step="pull"]:not([data-result]) .vtc-count {
   top: calc(var(--pull-inset) + 12 * var(--u)); left: 0; width: calc(12 * var(--u));
   height: calc(6 * var(--u)); font-size: calc(5.2 * var(--u)); transform-origin: center;

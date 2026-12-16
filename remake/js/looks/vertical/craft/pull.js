@@ -150,15 +150,32 @@ export const pullView = {
       clearTimeout(poseTimer);
       pic.classList.remove("exhaling");
     }
-    function exhale({ detail }) {
-      endPose();
+    function clearPlume() {
       layer?.destroy();
       layer = null;
+      delete smoke.dataset.fullPlume;
+      smoke.style.removeProperty("--plume-strength");
+    }
+    function leaveHiddenPull() {
+      if (document.hidden && panel?.dataset.step === "pull") {
+        endPose();
+        clearPlume();
+      }
+    }
+    function exhale({ detail }) {
+      endPose();
+      clearPlume();
+      const fullPlume = panel?.dataset.step === "pull";
+      if (fullPlume && document.hidden) return;
       pic.classList.add("exhaling");
-      const { breaths } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62 });
+      const { breaths, strength } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
       poseTimer = setTimeout(endPose, duration * 1000 + 1100);
       if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) {
+        if (strength) {
+          smoke.dataset.fullPlume = "";
+          smoke.style.setProperty("--plume-strength", strength);
+        }
         layer = smokeLayer(smoke, { zIndex: 1, className: "pull-smoke", gridScale: .5 });
         layer.breathe(breaths);
       }
@@ -173,8 +190,8 @@ export const pullView = {
         decoratedMeter = null;
         delete ctrl.dataset.care;
         delete ctrl.dataset.draw;
-        layer?.destroy();
-        layer = null;
+        clearPlume();
+        document.removeEventListener("visibilitychange", leaveHiddenPull);
         if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
         sourceNeedle = null;
         sourceDial = null;
@@ -220,6 +237,7 @@ export const pullView = {
           );
           play.addEventListener("pull-inhale", endPose);
           play.addEventListener("pull-exhale", exhale);
+          if (!care) document.addEventListener("visibilitychange", leaveHiddenPull);
           sourceDial = dial;
           sourceThermo = panel.querySelector(".pull .thermo");
           justNodes = [...dial.querySelectorAll(".pg-just")];
