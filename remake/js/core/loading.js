@@ -1,7 +1,7 @@
 import { el } from "./util.js";
 import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
-import { prepareFlavor, recordFlavor, showFlavor, warmNextFlavor } from "./loading-flavor-view.js";
+import { addCityLights, prepareFlavor, recordFlavor, showFlavor, warmNextFlavor } from "./loading-flavor-view.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
@@ -625,6 +625,7 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   if (!visible) { overlay.remove(); return; }
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
   if (overlay.classList.contains("flavor-scene")) haze.classList.add("flavor-scene");
+  if (overlay.classList.contains("has-flavor")) addCityLights(haze);
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
   if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
   overlay.replaceWith(haze);

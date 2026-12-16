@@ -123,6 +123,10 @@ for (const [label, options] of screens) {
     const gate = page.locator(".loading-gate.has-flavor.is-ready");
     await gate.waitFor();
     const id = await checkFlavor(gate);
+    const lights = gate.locator(".loading-city-lights");
+    assert(await lights.isVisible(), "The city lights are visible behind the package");
+    assert.equal(await lights.evaluate(el => new Set(el.getAnimations({ subtree: true })
+      .map(a => a.effect.getTiming().duration)).size), 2, "The two sides of the skyline glow at different rates");
     assert.equal(await page.locator(titleButton).count(), 0, "The title waits until the reader moves on");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
     assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The loading screen prepares title music silently");
@@ -194,6 +198,8 @@ await check("preview-selects-a-flavor-without-changing-history", async page => {
   const gate = page.locator(".loading-gate.has-flavor.is-ready");
   await gate.waitFor();
   assert.equal(await checkFlavor(gate), "cassis");
+  assert.equal(await gate.locator(".loading-city-lights").evaluate(el => el.getAnimations({ subtree: true }).length), 0,
+    "Reduced motion keeps the city lights still");
   assert.equal(await gate.locator(".loading-bar-fill").evaluate(el => getComputedStyle(el, "::after").animationName), "none");
   assert.equal(await gate.locator(".loading-proceed").evaluate(el => getComputedStyle(el).animationName), "none");
   await gate.locator(".loading-proceed").tap();

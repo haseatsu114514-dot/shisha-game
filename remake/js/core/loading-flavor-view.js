@@ -55,7 +55,17 @@ export async function prepareFlavor(flavors = LOADING_FLAVORS, options) {
   return { item, content };
 }
 
+// 起動画面、本編、退場時のフェードで同じ時刻の明るさを引き継ぐ。
+export function addCityLights(root) {
+  if (root.querySelector(".loading-city-lights")) return;
+  const lights = el("div.loading-city-lights", { "aria-hidden": "true" });
+  const frameTime = document.timeline?.currentTime ?? performance.now();
+  lights.style.setProperty("--city-phase", `-${frameTime}ms`);
+  root.prepend(lights);
+}
+
 export function showFlavor(root, { content }) {
   root.classList.add("has-flavor");
+  addCityLights(root);
   root.querySelector(".loading-card").replaceChildren(content);
 }

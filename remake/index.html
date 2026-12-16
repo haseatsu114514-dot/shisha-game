@@ -186,6 +186,10 @@
 (() => {
   const boot = document.getElementById("boot");
   if (!boot) return;
+  // 本編が設定を読む前から、夜景の明滅を止める設定を反映する。
+  try {
+    if (JSON.parse(localStorage.getItem("suien_remake_config"))?.reduceShake) document.body.classList.add("reduce-shake");
+  } catch { /* 設定を読み出せなくても起動は続ける。 */ }
   // 本体が読み込まれるまでは、ステージ（1280×720）を画面に収める倍率がまだ入っていない（js/core/stage-fit.js の fitStage と同じ計算）。
   // ここで先に入れる。本体が読み込まれたら fitStage が同じ値で置き直す。
   const stage = document.getElementById("stage");
