@@ -4871,12 +4871,16 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
       assert(await coal.evaluate(n => {
         const rect = n.getBoundingClientRect(), center = rect.x + rect.width / 2;
-        const [left, right] = [...n.querySelectorAll(".vtc-tong-jaw")].map(jaw => jaw.getScreenCTM());
-        const tip = new DOMPoint(43, 140);
-        const a = tip.matrixTransform(left), b = tip.matrixTransform(right);
-        return Math.hypot(left.e - right.e, left.f - right.f) < 1 && Math.abs(left.e - center) < 1
-          && Math.abs(a.y - b.y) < 1 && a.x < center - rect.width * .4 && b.x > center + rect.width * .4;
-      }), "one centered grip, with level tips on opposite sides of the coal");
+        const [left, right] = [...n.querySelectorAll(".vtc-tong-jaw path:first-child")].map(path => {
+          const matrix = path.getScreenCTM();
+          return { matrix, tip: path.getPointAtLength(0).matrixTransform(matrix) };
+        });
+        const a = left.tip, b = right.tip;
+        return Math.hypot(left.matrix.e - right.matrix.e, left.matrix.f - right.matrix.f) < 1
+          && Math.abs(left.matrix.e - center) < 1 && Math.abs(a.y - b.y) < 1
+          && a.x < center - rect.width * .4 && b.x > center + rect.width * .4
+          && b.x - a.x <= rect.width * 1.04 && a.y <= rect.top + rect.height * .5;
+      }), "one centered grip, level tips barely wider than the coal and no deeper than halfway");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
       assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
