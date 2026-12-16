@@ -234,7 +234,12 @@
 .tt-cat[data-flip="true"] .tt-cat-frame { scale: -1 1; }
 .tt-cat[data-pose="low"] .tt-cat-frame { transform: scale(1.02, .97); }
 .tt-cat[data-pose="paw"] .tt-cat-frame { transform: rotate(-5deg) translateX(-6px); }
-/* 箱の中: 絵だけを枠の中で沈める（枠＝地面で切れるので、箱の下から足が出ない） */
+/* 前板の縁は箱の底から約78px。体の揺れとは別の枠で、縁に8px重なる所までを見せる。
+   見える幅は (270 - 40×2) × .84。吹き出し・なでる範囲は元のまま。 */
+.tt-cat-window { position: absolute; inset: 0; pointer-events: none; }
+.tt-cat[data-boxed] .tt-cat-window { inset: -140px 40px 84px; overflow: hidden; }
+.tt-cat[data-boxed] .tt-cat-body { inset: 140px -40px -84px; }
+.tetsuko-time .tt-cat[data-boxed] .tt-cat-shadow { display: none; }
 .tt-cat-img { translate: 0 var(--sink, 0px); }
 .tt-cat[data-pose="box"] { --sink: 12px; }
 .tt-cat[data-pose="peek"] { --sink: 64px; }
@@ -469,7 +474,7 @@
 .tetsuko-time { --tt-breath-scale: 1.008 1.016; }
 :root.vt-breath-calm .tetsuko-time { --tt-breath-scale: 1.004 1.008; }
 .tt-cat:where([data-pose="sit"], [data-pose="curl"], [data-pose="hug"], [data-pose="melt"],
-  [data-pose="lap"], [data-pose="box"], [data-pose="peek"], [data-pose="odd"]):not([data-walk], [data-press="1"], [data-scene="lap"]) > .tt-cat-body,
+  [data-pose="lap"], [data-pose="box"], [data-pose="peek"], [data-pose="odd"]):not([data-walk], [data-press="1"], [data-scene="lap"]) .tt-cat-body,
 .tt-guest-cat > img {
   scale: var(--tt-breath, 1 1);
   animation: tt-breathe var(--vt-breath-dur, 4.2s) ease-in-out infinite; }

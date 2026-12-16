@@ -98,36 +98,86 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   };
 }
 
-// タイトルでの散歩は訪問中の猫とは独立。移動を止めた時も座った姿に戻す。
+// タイトルの散歩は訪問中の猫や抽選とは独立。呼ばれた時だけ鳴く。
 export function titleCat({ el, portrait, reduced, meow }) {
-  const image = src => el("img", { src, alt: "", draggable: "false" });
-  const steps = reduced ? [] : [poseUrl("walk_a"), poseUrl("walk_b")].filter(Boolean).map(image);
+  const image = (src, part) => el("img", { src, alt: "", draggable: "false", dataset: { part } });
+  const poses = new Map();
+  if (!reduced) for (const name of ["walk_a", "walk_b", "groom", "yawn"]) {
+    const src = poseUrl(name);
+    if (src) poses.set(name, image(src, name));
+  }
+  const ready = name => poses.get(name)?.naturalWidth > 0;
   const cat = el("button.tt-title-cat", {
     type: "button", "aria-label": "てつこを呼ぶ", dataset: { test: "tetsuko-title-cat", side: "center" },
     onclick(event) {
       const box = cat.getBoundingClientRect();
       const offset = event.clientX - box.left - box.width / 2;
-      // 左右どちらかに触れるとそちらへ。中央をなでたり Enter を押すと行ったり来たりする。
-      const side = event.detail && Math.abs(offset) > box.width * .12
-        ? (offset < 0 ? "left" : "right") : (cat.dataset.side === "right" ? "left" : "right");
-      call(side);
+      const left = event.detail && Math.abs(offset) > box.width * .12 ? offset < 0 : cat.dataset.side === "right";
+      call(left ? .35 : .65);
     },
     onkeydown(event) {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      if (!event.repeat) call(event.key === "ArrowLeft" ? "left" : "right");
+      if (!event.repeat) call(event.key === "ArrowLeft" ? .35 : .65);
     },
-  }, [el("span.tt-title-sit", [image(portrait)]), ...steps]);
-  function call(side) {
-    cat.dataset.side = side;
+  }, [el("span.tt-title-sit", [image(portrait, "sit")]), ...poses.values()]);
+
+  let timer, active = false, rest = "";
+  function wait(ms) {
+    clearTimeout(timer);
+    if (active && !document.hidden) timer = setTimeout(stroll, ms);
+  }
+  function position() {
+    const yard = cat.parentElement.getBoundingClientRect(), box = cat.getBoundingClientRect();
+    return (box.left + box.width / 2 - yard.left) / yard.width;
+  }
+  function move(x, depth, pause) {
+    const dx = x - position();
+    const duration = 460 + Math.abs(dx) * 3100;
+    delete cat.dataset.rest;
+    cat.dataset.side = dx < 0 ? "left" : "right";
+    cat.style.setProperty("--stride", duration + "ms");
+    cat.style.left = x * 100 + "%";
+    cat.style.bottom = depth + "%";
+    wait(duration + pause);
+  }
+  function stroll() {
+    if (!cat.isConnected || document.hidden) return;
+    // 足が石段やメニューに掛からず、歩くしっぽも切れない石畳の範囲。
+    const x = position();
+    const span = .095 + Math.random() * .205;
+    const target = x < .5 ? Math.min(.65, x + span) : Math.max(.35, x - span);
+    // ひとしきり毛づくろいやあくびをした次は、おすわりして待つ。
+    rest = rest ? "" : Math.random() < .5 ? "groom" : "yawn";
+    move(target, 27 + Math.random() * 2, rest ? 1650 : 1750 + Math.random() * 1650);
+  }
+  function call(x) {
+    rest = "";
+    move(Math.max(.35, Math.min(.65, x)), 28, 3600);
     meow();
   }
-  // 絵が読み込み中なら立ち絵を残す。動きの軽減時は transition 自体がない。
+  // 絵の読み込みが間に合わない時は立ち絵のまま。呼び直しでも現在の足元から向きを変える。
   function walking(event) {
     if (event.target !== cat || event.propertyName !== "left") return;
-    cat.toggleAttribute("data-walking", event.type === "transitionstart" &&
-      steps.length === 2 && steps.every(img => img.complete && img.naturalWidth));
+    cat.toggleAttribute("data-walking", event.type === "transitionstart" && ready("walk_a") && ready("walk_b"));
+    if (event.type === "transitionend" && active && ready(rest)) cat.dataset.rest = rest;
   }
   for (const type of ["transitionstart", "transitionend", "transitioncancel"]) cat.addEventListener(type, walking);
-  return cat;
+  const resume = () => wait(1850);
+  return {
+    node: cat, call,
+    start() {
+      if (reduced || active) return;
+      active = true;
+      document.addEventListener("visibilitychange", resume);
+      resume();
+    },
+    stop() {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      delete cat.dataset.walking;
+      delete cat.dataset.rest;
+    },
+  };
 }
