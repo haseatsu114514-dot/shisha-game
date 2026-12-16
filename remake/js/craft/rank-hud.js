@@ -261,10 +261,17 @@ export function buildCraftRank(initial = null) {
     if (!isCompact && continuation) fallback.append(el("small", { text: continuation }));
     host.replaceChildren(fallback);
     if (!art || !value.grade) return;
+    // 正式な絵が読み終わるまで簡易表示（文字）は出さない。先に文字が出て後から絵に
+    // 差し替わる二段表示をなくすためで、文字に戻るのは読み込みに失敗した時だけ。
+    fallback.style.visibility = "hidden";
     const picture = el("img", { alt: "", draggable: false, decoding: "async" });
     const valid = () => !disposed && token === generation && picture.parentNode === host;
-    picture.addEventListener("load", () => { if (valid() && picture.naturalWidth > 0) host.dataset.artReady = "true"; });
-    picture.addEventListener("error", () => { if (valid()) delete host.dataset.artReady; });
+    picture.addEventListener("load", () => {
+      if (!valid()) return;
+      if (picture.naturalWidth > 0) host.dataset.artReady = "true";
+      else fallback.style.visibility = ""; // 絵として読めなかったら文字に戻す
+    });
+    picture.addEventListener("error", () => { if (valid()) { delete host.dataset.artReady; fallback.style.visibility = ""; } });
     host.append(picture);
     picture.src = art;
   };
