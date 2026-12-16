@@ -3492,6 +3492,11 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("first-steam-dodge-guide-fits-in-portrait", async (page) => {
+    const desktopControls = [];
+    page.on("request", request => {
+      const path = new URL(request.url()).pathname;
+      if (/\/steam_(?:stick_simple_base|refresh_simple|precision_simple)\.webp$/.test(path)) desktopControls.push(path);
+    });
     await waitScene(page, "title");
     await runCraftStep(page, {
       module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 },
@@ -3518,6 +3523,7 @@ await suite(suiteName, async (runCheck) => {
     await guide.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.querySelector(".bench").dataset.helpPaused === "false");
     assert.equal(await page.locator("#screen .bench-panel").evaluate(node => node.inert), false);
+    assert.deepEqual(desktopControls, [], "縦の操作に表示されない横用の絵を読み込まない");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
