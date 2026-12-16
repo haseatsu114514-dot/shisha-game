@@ -4,6 +4,8 @@ export const LENGTH = 800;
 export const FINAL = LENGTH / 4;
 export const PERFECT = 0.13;
 export const GOOD = 0.35;
+// 競り勝ちボーナス（#5470）: ムチ約0.8秒分（17/秒）のスタミナが戻る。声の PERFECT（+9）より大きく、疲労圏（20未満）から立て直せる量。
+export const DUEL_WIN_STAMINA = 14;
 const EPSILON = 1e-9; // 固定刻みを加算したときの判定端の丸め誤差。
 
 // 先行、追い込み、一定のペース。描画のレーン順は最後まで変えない。
@@ -266,6 +268,8 @@ function duel(s) {
   if (gap > 0) {
     s.duelWins++;
     r.losses++;
+    // 競り勝つと息が戻る（#5470）。息切れの立て直しは次の step の stamina() が ready 判定で行う。
+    s.stamina = Math.min(100, s.stamina + DUEL_WIN_STAMINA);
     s.events.push("win");
   } else {
     s.duelLosses++;
