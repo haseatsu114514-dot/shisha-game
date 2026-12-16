@@ -7,6 +7,7 @@
 // ゲームの絵が差し替わっていないかは python3 promo/tools/build_images.py --check（絵の版を Git で比べる）。
 // CIは絵を取得しない軽い作業場所で動くので、手元に無いファイルは Git の一覧（git ls-files）で確かめる。
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,6 +70,52 @@ for (const [button, panel, label] of [["cast-tab", "cast", "人物"], ["pin", "s
   const panels = [...html.matchAll(new RegExp(`<article class="${panel}"[^>]*${key}="([^"]+)"`, "g"))].map((m) => m[1]);
   if (buttons.join() !== panels.join()) problems.push(`index.html: ${label}のボタンと中身の並びが合いません（ボタン ${buttons.length}／中身 ${panels.length}）`);
   if (!panels.length) problems.push(`index.html: ${label}の中身が見つかりません`);
+}
+
+// 画面写真は採用原画とは別の記録で検証する。古い写真のまま版だけ書き換えない。
+const imagePath = /^([a-z0-9-]+)\.webp$/;
+const sha256 = /^[a-f0-9]{64}$/;
+const digest = (file) => createHash("sha256").update(readFileSync(path.join(promo, file))).digest("hex");
+const shots = JSON.parse(readFileSync(path.join(promo, "tools/gameplay-sources.json"), "utf8"));
+const screenshotFiles = new Set();
+for (const shot of shots) {
+  const { file, thumb, title, route, chapter, webp, source_build, source_sha256, source_size } = shot;
+  if (!imagePath.test(file) || thumb !== file.replace(/\.webp$/, "-s.webp")
+    || ![1, 2].includes(chapter) || !title || !route
+    || !/^[a-f0-9]{40}$/.test(source_build) || !sha256.test(source_sha256)
+    || !Array.isArray(source_size) || source_size.length !== 2 || source_size[1] <= source_size[0]) {
+    problems.push(`画面写真の採用記録が不足: ${file}`);
+    continue;
+  }
+  for (const name of [file, thumb]) {
+    const rel = `img/gameplay/${name}`;
+    if (screenshotFiles.has(rel)) problems.push(`画面写真の採用記録が重複: ${name}`);
+    screenshotFiles.add(rel);
+    const record = webp?.[name];
+    if (!record || !sha256.test(record.sha256) || !Array.isArray(record.size) || record.size.length !== 2
+      || record.size[0] > (name === thumb ? 320 : 700) || record.size[1] <= record.size[0]) {
+      problems.push(`公開WebPの採用記録が不足: ${name}`);
+    } else if (!seen.has(`promo/${rel}`) || !existsSync(path.join(promo, rel))) {
+      problems.push(`画面写真の参照またはファイルがない: ${name}`);
+    } else if (digest(rel) !== record.sha256) {
+      problems.push(`公開WebPと採用記録が一致しない: ${name}`);
+    }
+  }
+}
+for (const rel of seen) {
+  if (rel.startsWith("promo/img/gameplay/") && !screenshotFiles.has(rel.slice("promo/".length))) {
+    problems.push(`画面写真の採用記録がない: ${rel}`);
+  }
+}
+
+// 画像を差し替えたとき、ブラウザが旧バイトを使わないURLになっていること。
+const versions = new Map();
+for (const [, rel, token] of html.matchAll(/(?:^|[" ,])((?:img\/)[a-z0-9_.\/-]+\.webp)(?:\?v=([a-f0-9]+))?/g)) {
+  if (!existsSync(path.join(promo, rel))) continue;
+  if (!versions.has(rel)) versions.set(rel, digest(rel).slice(0, 12));
+  if (token !== versions.get(rel)) {
+    problems.push(`画像URLが公開ファイルの版と一致しない: ${rel}`);
+  }
 }
 
 // 使っていない絵が残っていない（没にした絵・差し替え前の絵を公開物へ出さない）

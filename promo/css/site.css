@@ -378,7 +378,7 @@ html:not(.js) .hero-reel{display:none}
   .cast{display:block;min-height:0;background:none}
   .cast-stage{position:relative;aspect-ratio:4 / 4.15;max-height:530px;touch-action:pan-y}
   .cast-stage::after{background:linear-gradient(transparent 58%,#160e1a4d 78%,#21172bf0)}
-  .cast-graphic{width:calc(var(--gw)*2.05);left:calc(var(--gl)*2.4);top:0}
+  .cast-graphic{width:min(150%,calc(var(--mgw,var(--gw))*1.73));left:calc(var(--mgl,var(--gl))*1.65);top:var(--mgt,0%)}
   .cast-stand{left:auto;right:4%;height:59%;bottom:5%;transform:none}
   .cast-quote{inset:auto auto 6% var(--gutter);max-width:70%;font-size:clamp(17px,4.5vw,23px)}
   .cast-quote span{padding:.18em .28em .24em}
