@@ -3428,7 +3428,7 @@ await suite(suiteName, async (runCheck) => {
 
     const leaves = page.locator(".vtc-leaves");
     const readLayout = () => leaves.evaluate(list => {
-      const footer = list.nextElementSibling.getBoundingClientRect();
+      const footer = document.querySelector(".vtc-mix-footer").getBoundingClientRect();
       const shelf = list.getBoundingClientRect();
       const rows = [...list.querySelectorAll(".vtc-leaf")].map(row => {
         const box = row.getBoundingClientRect();
@@ -3457,19 +3457,26 @@ await suite(suiteName, async (runCheck) => {
     const icon = page.locator(`${t("vt-mix-select-lemon")} .vtc-leaf-tags i`).first();
     assert((await icon.boundingBox()).width >= 15, "the attribute icons keep a larger minimum size");
     const mint = page.locator(t("vt-mix-select-mint"));
+    const plus = page.locator(t("vt-mix-plus-mint"));
     await mint.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint || 0), 0, "choosing a leaf does not weigh it");
+    assert.equal(await rank.isHidden(), true);
+    await plus.tap();
     await rank.waitFor();
     assert.equal(await rank.getAttribute("aria-label"), "制作ランク D");
     await page.locator(t("vt-mix-minus-mint")).tap();
     await rank.waitFor({ state: "hidden" });
     await mint.tap();
+    await plus.tap();
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1);
     assert.equal(await mint.getAttribute("aria-pressed"), "true");
     await mint.tap();
+    assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 1, "reselecting the current leaf does not add another gram");
+    await plus.tap();
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 2);
-    const plus = page.locator(t("vt-mix-plus-mint"));
     for (let i = 2; i < 12; i++) await plus.tap();
     await mint.tap();
+    assert(await plus.isDisabled());
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint), 12, "another tap respects bowl capacity");
     await page.locator(t("vt-mix-ok")).tap();
     await page.evaluate(() => window.firstMix);
@@ -3523,7 +3530,18 @@ await suite(suiteName, async (runCheck) => {
     const lastTile = page.locator(t("vt-mix-select-" + last.id));
     await lastTile.tap();
     assert.equal(await lastTile.getAttribute("aria-pressed"), "true");
-    await page.locator(t("vt-mix-plus-" + last.id)).tap();
+    assert(await page.locator(t("vt-mix-plus-" + last.id)).isDisabled());
+    await page.locator(t("vt-mix-entry-lemon")).tap();
+    assert.equal(await page.locator(t("vt-mix-select-lemon")).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".vtc-scale-digits").innerText(), "12.0g");
+    await page.locator(t("vt-mix-minus-lemon")).tap();
+    await page.locator(t("vt-mix-minus-lemon")).tap();
+    await page.locator(t("vt-mix-ok")).filter({ hasText: "レモンをあと1g" }).waitFor();
+    await page.locator(t("vt-mix-entry-mint")).tap();
+    await page.locator(t("vt-mix-plus-mint")).tap();
+    await page.locator(t("vt-mix-plus-mint")).tap();
+    await page.locator(t("vt-mix-ok")).filter({ hasText: "ほかの葉を減らしてレモンをあと1g" }).waitFor();
+    assert(await page.locator(t("vt-mix-ok")).isDisabled());
   }, { ...TALL, pageEntry: entry });
 
   // #4841: 作りパートに入る時の導入（一台に一度・全画面・タップでスキップ）、温度計に重ならない説明の吹き出し、札の枠に収まる商品画像、
@@ -3578,6 +3596,8 @@ await suite(suiteName, async (runCheck) => {
       window.mixHeard = heard;
     });
     await page.locator(t("vt-mix-select-lemon")).tap();
+    assert.deepEqual(await page.evaluate(() => window.mixHeard), []);
+    await page.locator(t("vt-mix-plus-lemon")).tap();
     await page.locator(t("vt-mix-plus-lemon")).tap();
     await page.locator(t("vt-mix-minus-lemon")).tap();
     const heard = await page.evaluate(() => { window.restoreMixSe(); return window.mixHeard; });
@@ -3605,16 +3625,23 @@ await suite(suiteName, async (runCheck) => {
     assert(await confirm.isDisabled());
     const tile = page.locator(t("vt-mix-select-double_apple"));
     await tile.tap();
+    assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple || 0), 0);
+    // 入力で変わる本編の量と、次の描画で一緒に更新される縦画面の秤・ボタンを両方確認する。
+    const shownWeight = text => page.waitForFunction(value => document.querySelector(".vtc-scale-digits").textContent === value, text);
+    await plus("double_apple").tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
     const minus = page.locator(t("vt-mix-minus-double_apple"));
-    await minus.tap();
+    await shownWeight("1.0g");
+    assert(await minus.isEnabled());
     await minus.tap();
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 0);
+    await shownWeight("0.0g");
+    assert(await minus.isDisabled());
     assert.equal(await tile.getAttribute("aria-pressed"), "true");
     await plus("double_apple").press("Enter");
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 1);
     await plus("double_apple").tap();
-    await page.waitForFunction(() => document.querySelector(".vtc-scale-digits").textContent === "2.0g");
+    await shownWeight("2.0g");
     assert.equal(await page.getByText("配合メモ", { exact: true }).count(), 0);
     assert.equal(await tile.locator(".vtc-leaf-grams").textContent(), "2");
     const inTile = await tile.evaluate(node => {
@@ -3628,8 +3655,13 @@ await suite(suiteName, async (runCheck) => {
     await page.getByRole("button", { name: "刺激", exact: true }).tap();
     await page.locator(t("vt-mix-select-mint")).tap();
     assert.equal(await tile.getAttribute("aria-pressed"), "false");
-    for (let i = 1; i < 3; i++) await plus("mint").tap();
+    await confirm.filter({ hasText: "あと3gで決定できる" }).waitFor();
+    for (let i = 0; i < 3; i++) await plus("mint").tap();
     await page.waitForFunction(() => !document.querySelector(".vtc-mix-ok").disabled);
+    await page.locator(t("vt-mix-entry-double_apple")).tap();
+    assert.equal(await tile.getAttribute("aria-pressed"), "true");
+    await page.locator(t("vt-mix-entry-mint")).tap();
+    assert.deepEqual(await page.evaluate(() => window.vtCraft.mix), { double_apple: 9, mint: 3 });
     await rotateBench(page);
     assert.equal(await page.locator(t("vt-mix-select-mint")).getAttribute("aria-pressed"), "true");
     await confirm.tap();
@@ -4281,7 +4313,7 @@ await suite(suiteName, async (runCheck) => {
     const surface = () => page.evaluate(() => {
       const ys = [...document.querySelector(".vtc-w-surf").getAttribute("d").matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => Number(m[2]));
       const q = Number(document.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100;
-      const level = 680 - q * 471;
+      const level = 630 - q * 393;
       return { spread: Math.max(...ys) - Math.min(...ys), offset: Math.abs(ys.reduce((a, b) => a + b, 0) / ys.length - level),
         angle: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
     });
@@ -4364,7 +4396,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(first.now, "water", "water lights its own progress icon");
     assert.equal(await page.locator('.vtc-steps [data-step="water"]').getAttribute("aria-current"), "step");
     assert.equal(first.zone, "low", "the empty bottle starts on the light side");
-    assert(first.sink.endsWith("img/ui/vertical-craft/ui-sink-faucet.webp") && first.glass.endsWith("img/ui/vertical-craft/ui-bottle-open.webp"), JSON.stringify(first));
+    assert(first.sink.endsWith("img/ui/vertical-craft/ui-sink-faucet.webp") && first.glass.endsWith("img/ui/served/water_pro.webp"), JSON.stringify(first));
     assert.deepEqual(first.buttons, [true, true, true]);
     assert.equal(await level(), 0);
     // #4916: ボトルの右の吸い感の目盛り。今の水量の線（白い破線）と今の段を、帯の位置・名前で示す（数値は出さない）
@@ -4384,7 +4416,7 @@ await suite(suiteName, async (runCheck) => {
     const guide = page.locator(".vtc-w-line2");
     const guideMarks = () => guide.evaluate(node => [node.getBBox().y, node.getBBox().height, getComputedStyle(node).stroke]);
     const fixed = await guideMarks();
-    assert(Math.abs(fixed[0] - (680 - .56 * 471)) < .01 && Math.abs(fixed[1] - .12 * 471) < .01, "yellow lines mark the two draw limits");
+    assert(Math.abs(fixed[0] - (630 - .56 * 393)) < .01 && Math.abs(fixed[1] - .12 * 393) < .01, "yellow lines mark the two draw limits");
     assert.equal(fixed[2], "rgb(255, 220, 114)");
     assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
     assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
@@ -4494,16 +4526,16 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "craft");
     await assertCraftShell(page, "holes intro");
     // チュートリアルの初回の説明（配置の札の前）も、穴あけの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
-    // 配置・見本・押す長さ・穴数・吸い感の6段。配置の札がまだ無い初回と穴あけ中は、配置の説明もアルミを指す。
+    // 配置・押す位置・押す長さ・穴数・吸い感の6段。配置の札がまだ無い初回と穴あけ中は、配置の説明もアルミを指す。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "holes");
     const holesLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const holesSpots = [
-      { target: t("vt-holes-foil"), say: "穴は多けりゃいいってもんじゃねぇ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "注文に合わせて、軽くする・普通・重くするを選べ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう", live: holesLive },
-      { target: t("vt-holes-poke"), say: "同じ位置と押す長さで揃えると高得点だ", live: holesLive },
-      { target: t("vt-holes-count"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
+      { target: t("vt-holes-foil"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
+      { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて、配置を選べ", live: holesLive },
+      { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ", live: holesLive },
+      { target: t("vt-holes-poke"), say: "金色で離せ。押す長さを揃えるんだ", live: holesLive },
+      { target: t("vt-holes-count"), say: "左下は開けた穴の数だ。外した目印には穴が開かないぞ", live: holesLive },
       { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
@@ -4531,7 +4563,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
-    assert.equal(choose.coach, "配置を選んで、始めろ");
+    assert.equal(choose.coach, "穴が多いほど軽く、少ないほど重くなるぞ。");
     const draw = page.locator(".vtc > .draw-feel-gauge");
     for (const [pattern, expected, label] of [
       ["outer12", "1.5", "普通→重い"], ["outer12-middle16-inner8", "-1.5", "普通→軽い"],
@@ -4672,6 +4704,20 @@ await suite(suiteName, async (runCheck) => {
         const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
         return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
+      if (!view.live) {
+        const first = await page.evaluate(() => {
+          const judges = document.querySelector('[data-test="vt-holes-judge"]');
+          const feedback = document.querySelector('[data-test="hole-feedback"]').dataset;
+          return {
+            values: [...judges.querySelectorAll("b")].map(node => node.textContent),
+            combo: document.querySelector('[data-test="vt-holes-combo"] b').textContent, timing: feedback.timing,
+            below: judges.getBoundingClientRect().top > document.querySelector(".vtc-foil").getBoundingClientRect().bottom,
+          };
+        });
+        assert.deepEqual(first.values, [first.timing, "ぴったり"]);
+        assert.equal(first.combo, "1");
+        assert(first.below, "the timing and length feedback leaves the foil clear");
+      }
     }
     await page.clock.resume();
     assert.deepEqual(pressed, { live: true, shell: true }, "holding the shell's button holds the game's punch");
