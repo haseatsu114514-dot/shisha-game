@@ -946,11 +946,11 @@
     },
     {
       "id": "ichidai",
-      "title": "Ichidai Shobu: shared heat, temperature limits, drag, scoring, rematch, classic matches and isolation from story saves",
+      "title": "Ichidai Shobu: independent heat, flavor cartons, drag, five-order totals, rematch, classic matches and isolation from story saves",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs", "remake/js/daily/shop-art-af-master.js", "remake/img/shop/af-master/*.webp"],
       "run": ["node remake/test/browser/ichidai.mjs"]
     },
     {

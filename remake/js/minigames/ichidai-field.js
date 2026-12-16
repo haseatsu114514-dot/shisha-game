@@ -1,4 +1,4 @@
-import { CARDS, LEADERS, heats, preview } from "./ichidai-blend.js";
+import { CARDS, LEADERS, ROUND_LIMIT, heats, preview } from "./ichidai-blend.js";
 import { btn, test, stars, icon, face, art, card, suitMark, label, range } from "./ichidai-artwork.js";
 
 export const who = (g, i) => LEADERS[g.players[i].id].name;
@@ -9,14 +9,22 @@ export function breakdown(r) {
     r.pair && (r.pair === 2 ? "相性＋2" : "配合＋1")].filter(Boolean).join("　");
 }
 export const heatColors = ["", "#84cdff", "#6fd9f5", "#73eacc", "#ffdc85", "#ffb455", "#ff9054", "#ff6a52"];
-const shisha = "img/ui/scene_props/shisha_hideaway.webp";
+const pipes = ["img/ui/scene_props/shisha_c_station.webp", "img/ui/scene_props/shisha_hideaway.webp"];
+
+function standing(g) {
+  const diff = g.players[0].total - g.players[1].total;
+  if (g.winner !== null) return diff === 0 ? "合計点は同じ" : `${Math.abs(diff)}点差で${diff>0 ? "勝利" : "敗北"}`;
+  if (!diff) return g.players[0].total ? "現在は同点" : "合計点で勝負";
+  return diff > 0 ? `あなたが${diff}点リード` : `あと${1-diff}点で逆転`;
+}
 
 function header(g) {
   const order = g.orders[g.round-1];
   return `<header class="hud">
     ${btn("pause", icon("menu"), "coin", 'aria-label="対戦メニュー"')}
     ${btn("log", icon("log"), "coin", 'aria-label="対戦履歴"')}
-    <span>注文 <b>${g.round}</b> / 5</span>
+    <span class="progress-line"><span>注文 <b>${g.round}</b> / ${ROUND_LIMIT}</span>
+      <small ${test("standing")}>${standing(g)}</small></span>
     ${btn("pile", icon("cards") + g.players[0].deck.length, "coin pile", 'aria-label="自分の山札"')}
     ${btn("help", "？", "coin", 'aria-label="遊び方"')}
   </header>
@@ -27,10 +35,8 @@ function header(g) {
 function contestant(g, i) {
   const p = g.players[i], lit = !g.review && i === g.turn;
   return `<div class="maker side-${i} ${lit ? "leading" : ""}">
-    ${face(p.id)}<span><strong>${who(g,i)}</strong>
-    <span class="trophies" aria-label="星${p.stars}つ">${[0,1,2].map(k =>
-      `<i class="${k < p.stars ? "won" : ""}">★</i>`).join("")}</span></span>
-    <span class="points" ${test("score-"+i)} data-current="${p.score}">${p.score}<small>香点</small></span>
+    ${face(p.id)}<span><small>${i ? "相手" : "あなた"}</small><strong>${who(g,i)}</strong></span>
+    <span class="points" ${test("score-"+i)} data-current="${p.total}"><small>合計</small>${p.total}<i>点</i></span>
   </div>`;
 }
 
@@ -45,21 +51,32 @@ function bench(p, i, ready) {
   }).join("")}</div>`;
 }
 
+function station(g, side) {
+  const p = g.players[side];
+  return `<div class="station side-${side}" style="--temp:${heatColors[p.heat]}">
+    <div class="pipe"><div class="mandala"></div>
+      <img class="vessel" src="${pipes[side]}" alt="${side ? who(g,1) : "あなた"}の台" draggable="false">
+      <i class="ember-light"></i>
+    </div>
+    <span class="heat-tag" ${test("heat-"+side)} data-current="${p.heat}" aria-label="${side ? "相手" : "自分"}の熱 ${p.heat}">
+      ${icon("power")} 熱 <b>${p.heat}</b>
+    </span>
+  </div>`;
+}
+
 function tabletop(g, ready) {
   return `<div class="rivals">${contestant(g,0)}${contestant(g,1)}</div>
     <div class="cloth">${bench(g.players[0],0,ready)}
-    <div class="centerpiece"><div class="mandala"></div>
-      <img class="vessel" src="${shisha}" alt="二人で使う一台" draggable="false">
-      <i class="ember-light"></i>
-    </div>${bench(g.players[1],1,false)}</div>`;
+      <div class="stations">${station(g,0)}${station(g,1)}</div>
+      ${bench(g.players[1],1,false)}</div>`;
 }
 
 function meter(g, heat, legal, report) {
-  const after = report?.after;
+  const after = report?.after, own = g.players[0].heat;
   const order = g.orders[g.round-1];
   const caption = report
     ? `出す熱 <b>${heat}</b> → 仕上げ <span class="${report.finish ? "perfect" : ""}">${after}</span>`
-    : `共有の熱 ${heat !== g.heat ? `${g.heat} → ` : ""}<b>${heat}</b>`;
+    : `自分の熱 ${heat !== own ? `${own} → ` : ""}<b>${heat}</b>`;
   const step = (n, key, title, glyph) => btn(key, icon(glyph) + title, "adjust " + key,
     legal.includes(heat + n) ? "" : "disabled");
   return `<div class="control">
@@ -76,7 +93,7 @@ function meter(g, heat, legal, report) {
 
 function tip(g, heat, legal, index, r, hints) {
   const me = g.players[0], any = me.hand.some(id => inBand(CARDS[id],heat));
-  const extra = legal.some(t => Math.abs(t-g.heat)>1);
+  const extra = legal.some(t => Math.abs(t-me.heat)>1);
   if (index === null) {
     const count = me.plays.length + 1;
     let copy = "札の左上が適温。熱は一段ずつ調整できます";
@@ -118,18 +135,26 @@ function spread(g, heat, legal, index) {
 }
 
 function review(g) {
-  const win = g.review.winner, [a,b] = g.players;
-  const title = ["あなたが星を獲得", who(g,1) + "が星を獲得", "引き分け　星なし"][win];
-  const next = g.orders[g.round];
+  const [a,b] = g.players, next = g.orders[g.round];
   return `<div class="judgment">
-    <div class="tagline">${stars()} 注文 ${g.round} の判定 ${stars()}</div>
-    <h2>${title}</h2>
-    <p>${who(g,0)}　<b>${a.score}</b>　対　<b>${b.score}</b>　${who(g,1)}</p>
-    ${btn("receipt","香点の内訳を見る " + icon("next"), "receipt")}
-    <div>${g.winner !== null ? "すべての注文が決着しました" :
-      `次の注文　${suitMark(next.suit)}　仕上げ 熱${range(next)}`}</div>
-    ${btn("next", g.winner === null ? "次の注文へ" : "勝敗を見る", "royal broad")}
+    <div class="round-gains">今回の得点　あなた ＋${a.score}　相手 ＋${b.score}</div>
+    <h2>合計　${a.total} 対 ${b.total}</h2>
+    <p>${standing(g)}${next ? "　残り" + (ROUND_LIMIT-g.round) + "組" : ""}</p>
+    ${btn("receipt","得点の内訳を見る " + icon("next"), "receipt")}
+    ${next ? `<div>次の注文　${suitMark(next.suit)}　仕上げ 熱${range(next)}</div>` : ""}
+    ${btn("next", next ? "次の注文へ" : "結果を見る", "royal broad")}
   </div>`;
+}
+
+function waiting(g, focus) {
+  if (focus) {
+    const owner = focus.side ? "相手" : "あなた";
+    return `<div class="cue" role="status"><strong>${owner}の「${CARDS[focus.id].name}」 ＋${focus.points}点</strong>
+      <span>${focus.side ? "相手の熱 " + journey(focus) : breakdown(focus)}</span></div>`;
+  }
+  const status = g.review ? "得点を集計中" : g.turn ? "相手の手番" : "あなたの手番";
+  return `<div class="cue" role="status"><strong>${status}</strong>
+    <span>${g.review ? "今回の得点を合計に加えました" : "熱はそれぞれの台で管理します"}</span></div>`;
 }
 
 export function board(g, { heat, index, busy, hints, focus }) {
@@ -137,15 +162,14 @@ export function board(g, { heat, index, busy, hints, focus }) {
   const legal = playing ? heats(g) : [];
   const r = playing && index !== null ? preview(g,{index,heat}) : null;
   const footer = index === null
-    ? `<span>${stars()} ${playing ? "星を3つ集めよう" : "一台勝負"} ${stars()}</span>`
+    ? `<span>${stars()} 5組の合計点が高い方の勝ち ${stars()}</span>`
     : btn("cancel", icon("close"), "coin", 'aria-label="選択を取り消す"') +
       btn("commit", r ? `この札を出す　＋${r.points}点` : "適温外", "royal", r ? "" : "disabled");
   return `<section class="duel" ${test("board")} data-turn="${g.turn}" data-round="${g.round}"
       data-busy="${busy}" data-review="${!!g.review}" style="--heat:${heatColors[heat]}">
-    ${header(g)}${tabletop(g, !!r)}${meter(g,heat,legal,focus || r)}
+    ${header(g)}${tabletop(g, !!r)}${meter(g,heat,legal,focus?.side ? null : focus || r)}
     ${g.review && !busy ? review(g) : `${playing ? tip(g,heat,legal,index,r,hints) :
-      `<div class="cue" role="status"><strong>${focus ? CARDS[focus.id].name + "　＋" + focus.points + "点" : g.review ? "香点を集計中" : who(g,g.turn)+"の手番"}</strong>
-        <span>${focus ? breakdown(focus) : g.review ? "2枚の香点を比べます" : g.turn ? "相手が香りを選んでいます" : "熱を引き継ぎます"}</span></div>`}
+      waiting(g, focus)}
       ${spread(g,heat,legal,index)}<div class="move-bar">${footer}</div>`}
   </section>`;
 }
@@ -169,8 +193,8 @@ export function result(g) {
     <div class="final-art cut-${winner.id}"><img src="${art(winner.id)}" alt=""></div>
     <div class="finish"><div class="tagline">${stars()}${draw ? "DRAW" : win ? "VICTORY" : "DEFEAT"}${stars()}</div>
     <h2>${draw ? "引き分け" : win ? "勝利" : "敗北"}</h2>
-    <p>${g.round}組に提供　総香点 ${a.total} 対 ${b.total}</p>
-    <div class="total">${face(a.id)} ${who(g,0)} <b>★${a.stars}</b> − <b>★${b.stars}</b> ${who(g,1)} ${face(b.id)}</div>
+    <p>全${g.round}組の合計点${draw ? "が同じです" : "　" + Math.abs(a.total-b.total) + "点差"}</p>
+    <div class="total">${face(a.id)} あなた <b>${a.total}</b> 対 <b>${b.total}</b> ${who(g,1)} ${face(b.id)}</div>
     ${btn("replay", "もう一度勝負", "royal broad")}
     ${btn("home", "タイトルに戻る", "secondary broad")}</div></section>`;
 }

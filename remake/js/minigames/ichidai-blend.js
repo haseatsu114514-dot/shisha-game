@@ -1,4 +1,4 @@
-// 一台勝負。熱は一台に一つ。つまみを動かしただけでは熱を変えず、act で札と一緒に確定する。
+// 一台勝負。熱は各自の台で管理し、act で札と一緒に確定する。勝敗は5組の合計点で決める。
 import { CARDS, COMMON, LEADERS, SUITS } from "./ichidai-cards.js";
 export { CARDS, COMMON, LEADERS, SUITS };
 export const ROUND_LIMIT = 5, HAND_LIMIT = 4;
@@ -45,7 +45,7 @@ function deal(id, random, initial) {
     hand.push(deck.splice(i, 1)[0]);
   }
   if (!initial) shuffle(hand, random);
-  return { id, hand, deck, stars: 0, total: 0, plays: [], score: 0 };
+  return { id, hand, deck, heat: 4, total: 0, plays: [], score: 0 };
 }
 
 export function createMatch({ hero = "hajime", foe = "adam", level = 1, seed = Math.random() * 2 ** 32 } = {}) {
@@ -62,7 +62,7 @@ export function createMatch({ hero = "hajime", foe = "adam", level = 1, seed = M
     deal(foe, random, demo && foe === "adam" && ["mint", "tsumugi", "adam", "peach"]),
   ];
   return {
-    heat: 4, round: 1, turn: 0, players, orders: orders(random, demo),
+    round: 1, turn: 0, players, orders: orders(random, demo),
     level: [0, 1, 2].includes(level) ? level : 1, winner: null, review: null,
   };
 }
@@ -85,7 +85,8 @@ function range(heat, hand) {
 
 export function heats(g) {
   if (g.review || g.winner !== null) return [];
-  const { lo, hi } = range(g.heat, g.players[g.turn].hand);
+  const { heat, hand } = g.players[g.turn];
+  const { lo, hi } = range(heat, hand);
   return Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 }
 
@@ -117,7 +118,7 @@ export function preview(g, move) {
   const p = g.players[g.turn], id = p.hand[move.index];
   if (!id || !inside(move.heat, CARDS[id])) return null;
   const result = score(g.orders[g.round - 1], move.heat, CARDS[id], CARDS[p.plays[0]?.id]);
-  return { side: g.turn, id, from: g.heat, heat: move.heat, ...result };
+  return { side: g.turn, id, from: p.heat, heat: move.heat, ...result };
 }
 
 const winner = (a, b) => a === b ? 2 : a > b ? 0 : 1;
@@ -125,7 +126,7 @@ export function act(g, move) {
   const report = preview(g, move);
   if (!report) return null;
   const p = g.players[g.turn];
-  g.heat = report.after;
+  p.heat = report.after;
   p.hand[move.index] = p.deck.shift();
   p.plays.push(report);
   p.total += report.points;
@@ -134,12 +135,8 @@ export function act(g, move) {
   if (a.plays.length + b.plays.length < 4) {
     g.turn = 1 - g.turn;
   } else {
-    const best = winner(a.score, b.score);
-    if (best !== 2) g.players[best].stars++;
-    g.review = { winner: best };
-    if (a.stars === 3 || b.stars === 3 || g.round === ROUND_LIMIT) {
-      g.winner = a.stars === b.stars ? winner(a.total, b.total) : winner(a.stars, b.stars);
-    }
+    g.review = { winner: winner(a.score, b.score) };
+    if (g.round === ROUND_LIMIT) g.winner = winner(a.total, b.total);
   }
   return report;
 }
@@ -153,42 +150,24 @@ export function nextRound(g) {
   return true;
 }
 
-// CPUが先読みで使えるのは、残した3枚と公開されている注文・リーダー別の配分だけ。
-// 補充札の中身や相手の手札を読まず、実際に受け取った熱で毎手考え直す。
-function bestHeld(hand, heat, order, first) {
+// 先読みには自分の残り3枚と自分の台の熱だけを使う。補充後の手札は次の手番で評価する。
+function forecast(g, move, report) {
+  const own = g.players[g.turn];
+  const sameOrder = own.plays.length === 0;
+  const order = g.orders[sameOrder ? g.round - 1 : g.round];
+  if (!order) return 0;
+  const first = sameOrder ? CARDS[report.id] : undefined;
+  const hand = own.hand.filter((_, i) => i !== move.index);
+  const { lo, hi } = range(report.after, hand);
   let best = 0;
   for (const id of hand) {
     const card = CARDS[id];
-    for (let t = clamp(heat - 1); t <= clamp(heat + 1); t++) {
+    for (let t = lo; t <= hi; t++) {
       if (inside(t, card)) best = Math.max(best, score(order, t, card, first).points);
     }
   }
-  return best;
-}
-
-function forecast(g, move, report) {
-  const own = g.players[g.turn], other = g.players[1 - g.turn];
-  const held = own.hand.filter((_, i) => i !== move.index);
-  const order = g.orders[g.round - 1], next = g.orders[g.round];
-  // 4手目の熱はそのまま自分が先攻となる次の注文へ持ち越す。
-  if (other.plays.length === 2) return next ? bestHeld(held, report.after, next) * .2 : 0;
-  let sum = 0, weight = 0;
-  for (const id of deckFor(other.id)) {
-    const card = CARDS[id];
-    let reply = null;
-    for (let t = clamp(report.after - 1); t <= clamp(report.after + 1); t++) {
-      if (!inside(t, card)) continue;
-      const guess = score(order, t, card, CARDS[other.plays[0]?.id]);
-      if (!reply || guess.points > reply.points) reply = guess;
-    }
-    if (!reply) continue;
-    const follow = own.plays.length ? 0 : bestHeld(held, reply.after, order, CARDS[report.id]);
-    // 高い香点を取れる返しを重く見る。
-    const w = reply.points ** 2;
-    sum += (follow - reply.points) * w;
-    weight += w;
-  }
-  return weight ? sum / weight : 0;
+  // 同じ注文ならペアを含む2枚の合計を最大化。次の注文は同点候補の選別に使う。
+  return sameOrder ? best : best * .2;
 }
 
 export function choose(g) {
@@ -197,7 +176,7 @@ export function choose(g) {
     const r = preview(g, move);
     const points = g.level === 0 ? r.suit : r.points;
     const future = g.level === 2 ? forecast(g, move, r) : 0;
-    const total = points + future - Math.abs(g.heat - move.heat) * .01;
+    const total = points + future - Math.abs(r.from - move.heat) * .01;
     if (total > value) { value = total; best = move; }
   }
   return best;

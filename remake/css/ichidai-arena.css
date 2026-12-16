@@ -97,7 +97,7 @@ body:has(#blend) #viewport {
   background: linear-gradient(#fdc578 5%,#ffffe0 30%,#ffedb6 48%,#f4b361 55%,#fff0ba 73%,#a8602c 94%);
   background-clip: text; color: transparent; filter: drop-shadow(0 1px #572000) drop-shadow(0 2px #b77936) drop-shadow(0 3px 4px #000) drop-shadow(0 0 13px #020e14);
 }
-.mast > div { display: flex; align-items: center; font: bold 2.75cqw var(--num); color: #ffe5ae; letter-spacing: .32em; }
+.mast > div { display: flex; align-items: center; font: bold var(--min) var(--font); color: #ffe5ae; letter-spacing: .04em; white-space: nowrap; }
 .front-foot { position: absolute; inset: auto 7% max(4%,var(--foot)); display: grid; gap: min(1.8cqh,4cqw); }
 #blend .pairing { font-size: .99em; gap: 2.2cqw; min-height: 40px; text-shadow: 0 1px 4px black; }
 .pairing .portrait { width: min(9.2cqw,4.5cqh); }

@@ -75,13 +75,13 @@ function home() {
   table = null;
   smoke.clear();
   const hero = LEADERS[setup.hero], foe = LEADERS[setup.foe];
-  const fan = ["adam", "minto", "ageha"];
+  const fan = ["adam", "minto", "mint"];
   scene.innerHTML = `<section class="front">
     <div class="cover"><img src="${coverArt}" alt="" draggable="false"></div>
     <div class="dust"></div>
     <header class="front-top"><b>水煙前線 <small>− EN:CODE −</small></b>${audioKey()}</header>
     <div class="showcase" aria-hidden="true">${fan.map(id => `<div>${card(id)}</div>`).join("")}</div>
-    <div class="mast"><h1>一台勝負</h1><div>${stars()} 熱と香りの五番勝負 ${stars()}</div></div>
+    <div class="mast"><h1>一台勝負</h1><div>${stars()} 5組の合計点が高い方の勝ち ${stars()}</div></div>
     <div class="front-foot">
       ${btn("duelists", `${face(hero.id)} ${hero.name} <i>VS</i> ${foe.name} ${face(foe.id)} ${icon("next")}`, "pairing")}
       ${btn("menu-quick", `${icon("star")}対戦開始${icon("star")}`, "royal go")}

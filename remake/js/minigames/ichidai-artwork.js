@@ -1,4 +1,5 @@
 // 札と立ち絵に使うのは本編の場面。数字と装飾は卓の大きさに合わせて別に組む。
+import { AF_MASTER_ART } from "../daily/shop-art-af-master.js";
 import { CARDS, SUITS } from "./ichidai-cards.js";
 const titles = {
   hajime: ["", 1.75, 35, 11],
@@ -13,7 +14,8 @@ const titles = {
   mashiro: ["mashiro_01_heavy_smoke", 1.47, 32, 9],
   samechan: ["samechan_05_rainy_splash", 1.38, 56, 0],
 };
-const flavors = ["mint", "vanilla", "double_apple", "blueberry", "cardamom", "peach", "ice_hose", "buyout", "add_coal"];
+// 技だけは既存のシートの最下段。ブレンドは本編の店と同じ商品画像。
+const tools = ["ice_hose", "buyout", "add_coal"];
 export const palette = ["#ff8563", "#68ffea", "#ffa6e4"];
 export const colors = id => palette[SUITS.indexOf(CARDS[id].suit)];
 export const art = id => id === "hajime" ? "img/cgs/portrait/cg_ch1_tournament_battle.webp" :
@@ -48,10 +50,15 @@ const paths = {
 export const icon = name => `<svg class="glyph g-${name}" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 export const suitMark = suit => `<span class="suit" style="--tone:${palette[SUITS.indexOf(suit)]}">${icon(suit)}${suit}</span>`;
 export function painting(id) {
-  const n = flavors.indexOf(id);
+  if (CARDS[id].kind === "blend") {
+    const { url } = AF_MASTER_ART[id];
+    return `<span class="painting carton"><img src="${url}" data-product-art="${id}"
+      alt="${CARDS[id].name}の箱" draggable="false"></span>`;
+  }
+  const n = tools.indexOf(id);
   if (n !== -1) {
     const pos = [".73%", "50%", "99.27%"];
-    return `<span class="painting note" style="background-position:${pos[n % 3]} ${pos[Math.floor(n / 3)]}"></span>`;
+    return `<span class="painting note" style="background-position:${pos[n]} 99.27%"></span>`;
   }
   const [, scale, x, y] = titles[id];
   return `<span class="painting"><img src="${art(id)}" style="width:${scale * 100}%;left:${(1 - scale) * x}%;top:-${y}%" alt="" draggable="false"></span>`;

@@ -25,6 +25,19 @@
 .jewel .painting { overflow: hidden; inset: 3cqi; bottom: 10%; border-radius: 6% 6% 28% 28% / 6% 6% 10% 10%; }
 .jewel .painting img { position: absolute; max-width: none; height: auto; filter: saturate(1.18) contrast(1.05); }
 .jewel .note { background: url("../img/ui/ichidai/blend/notes.webp") no-repeat; background-size: 306% 306%; }
+/* 店頭で揃えた箱の透明余白を活かし、上下の帯と商品名の間に配置する。 */
+.jewel .carton {
+  background: radial-gradient(ellipse at 50% 49%,var(--tone) -18%,transparent 69%),
+    repeating-conic-gradient(from 8deg at 50% 45%,#fbe49721 0deg 1deg,transparent 2deg 18deg),
+    linear-gradient(144deg,#11202e,#132731 30%,#07131f);
+}
+.jewel .carton img {
+  width: 115%; left: -7.5%; top: 4%; max-width: none;
+  filter: drop-shadow(0 4cqi 3cqi #010513cc) drop-shadow(0 0 1.8cqi #fff2b473);
+}
+.jewel .print:has(.carton)::after {
+  background: linear-gradient(transparent 58%,#060f1b8a 68%,#080a17 81%,transparent 98%);
+}
 .jewel .print::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(transparent 49%,#06051355 61%,#070917ef 75%,#080a17 87%,transparent 99%);

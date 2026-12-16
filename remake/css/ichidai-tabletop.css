@@ -1,4 +1,4 @@
-/* 左右の二人が同じ一台を仕上げる。各自の札は出した順に上から積む。 */
+/* それぞれの台の上に熱を表示する。各自の札は出した順に上から積む。 */
 .duel, .faceoff, .outcome {
   position: absolute; inset: 0; overflow: hidden;
   background: var(--cloth); isolation: isolate;
@@ -12,12 +12,13 @@
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
   background: linear-gradient(#03081168,transparent 30%,#08212722 55%,#030e1cc7);
 }
-.hud, .maker, .control, .spread, .trophies, .move-bar, .move-bar>span, .tagline, .total {
+.hud, .maker, .control, .spread, .move-bar, .move-bar>span, .tagline, .total {
   display: flex; align-items: center; justify-content: center;
 }
 .hud { width: 94%; gap: 2.3cqw; font-weight: 700; color: var(--gold); }
-.hud span { flex: 1; text-align: center; text-shadow: 0 2px 5px black; letter-spacing: .07em; }
-.hud b { font: 700 1.5em var(--num); color: #fff7e8; }
+.progress-line { flex: 1; line-height: 1.08; text-align: center; text-shadow: 0 2px 5px black; letter-spacing: .07em; }
+.hud b { font: 700 1.28em var(--num); color: #fff7e8; }
+.progress-line small { display: block; color: #fff5dd; margin-top: .18em; letter-spacing: .02em; font-size: var(--min); }
 #blend .pile { flex-direction: column; gap: 0; font: 700 .89em/1 var(--num); }
 #blend .pile .glyph { width: 1.1em; height: 1.1em; }
 #blend .request {
@@ -34,21 +35,20 @@
 .side-0 { --side: #86ffdc; --glow:#29dbbf; }
 .side-1 { --side: #ffc3ab; --glow:#ed795b; }
 .maker {
-  width: 48.5%; gap: 2.5cqw; height: 88%; padding-inline: 1.5cqw 2.8cqw; border-radius: 34px 8px 8px 34px;
+  width: 48.5%; gap: 1.9cqw; height: 88%; padding-inline: 1.5cqw 2.8cqw; border-radius: 34px 8px 8px 34px;
   font-size: min(4cqw,2.5cqh); text-shadow: 0 1px 3px black; background: #04141a99;
 }
 .maker.side-1 { flex-direction: row-reverse; text-align: right; padding-inline: 2.8cqw 1.5cqw; border-radius: 8px 34px 34px 8px; }
 .maker.leading { background: linear-gradient(110deg,color-mix(in srgb,var(--glow) 30%,#041c23),#071d24); box-shadow: inset 0 0 0 1px var(--side),0 0 12px color-mix(in srgb,var(--glow) 33%,transparent); }
 .maker .portrait { width: min(13.5cqw,6.6cqh); border-color: var(--side); flex: none; }
 .maker>span:first-of-type { flex: 1; }
-.trophies { font-size: 1.04em; letter-spacing: .1em; color: #758288; justify-content: start; line-height: 1.05; }
-.side-1 .trophies { justify-content: end; }
-.trophies i { font-style: normal; }
-.trophies .won { color: #ffde7f; text-shadow: 0 0 6px #ffa11b; }
-.points { font: bold 1.88em/.98 var(--num); text-align: center; color: var(--side); }
-.points small { font: 700 var(--min)/1.2 var(--font); display: block; color: #f9e6c4; }
-.cloth { position: relative; width: 100%; height: 100%; display: flex; justify-content: space-between; padding: .5cqh 6cqw; }
-.bench { width: 28%; display: flex; align-items: center; justify-content: space-evenly; flex-direction: column; }
+.maker small { display: block; font-size: var(--min); line-height: 1.2; color: var(--side); }
+.maker strong { white-space: nowrap; }
+.points { font: bold min(7.6cqw,3.45cqh)/.98 var(--num); text-align: center; color: var(--side); }
+.points small, .points i { font: 700 var(--min)/1.25 var(--font); color: #f9e6c4; }
+.points i { margin-left: .12em; }
+.cloth { position: relative; width: 100%; height: 100%; display: flex; justify-content: space-between; padding: .5cqh 3.3cqw; }
+.bench { width: 25%; display: flex; align-items: center; justify-content: space-evenly; flex-direction: column; }
 #blend .seat { position: relative; height: 47%; aspect-ratio: .68; border-radius: 8% / 6%; touch-action: none; }
 .seat.vacant {
   outline: 1px solid #f2c18483; outline-offset: -1px;
@@ -73,18 +73,40 @@
   font: bold min(4cqw,2.7cqh) var(--num); border: 1px solid #ffdb90; border-radius: 50%; background: #0a2331; box-shadow: 0 2px 5px #000b;
 }
 .side-1 .seal { left: -17%; right: auto; }
-.centerpiece { pointer-events: none; position: relative; flex: 1; display: grid; place-items: center; }
-.vessel { position: absolute; height: 91%; width: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px #000); }
+.stations {
+  flex: 1; position: relative; pointer-events: none; display: flex; height: 100%;
+}
+.stations::before {
+  content: ""; position: absolute; inset: 3% auto 1% 50%; width: 1px; opacity: .56;
+  background: linear-gradient(transparent,#f8d39d 32% 68%,transparent);
+}
+.station {
+  position: relative; flex: 1; display: grid; justify-items: center;
+  grid-template-rows: 1fr min(4.6cqh,9cqw); padding-bottom: 1.1cqh;
+}
+.pipe { width: 100%; display: grid; place-items: center; position: relative; }
+.vessel {
+  position: absolute; height: 96%; width: 135%; max-width: none; object-fit: contain;
+  filter: drop-shadow(0 5px 4px #000);
+}
+.side-0 .vessel { transform: scaleX(-1); }
+.heat-tag {
+  align-self: end; display: flex; align-items: center; gap: .24em; padding: .18em .62em; border: 1px solid var(--side);
+  background: linear-gradient(135deg,color-mix(in srgb,var(--glow) 23%,#061321),#051323 75%);
+  border-radius: 18px; color: #fff6df; font-size: var(--min); font-weight: bold; box-shadow: 0 2px 5px #000b;
+}
+.heat-tag .glyph { color: var(--temp); }
+.heat-tag b { color: var(--temp); font: bold 1.52em/1 var(--num); }
 .mandala {
   position: absolute; width: 87%; aspect-ratio: 1; border-radius: 50%; outline: 1px solid #e7b26480;
-  background: radial-gradient(ellipse, color-mix(in srgb,var(--heat) 30%,transparent),transparent 72%);
+  background: radial-gradient(ellipse, color-mix(in srgb,var(--glow) 45%,transparent),transparent 72%);
   box-shadow: 0 0 0 4px #2516165e,0 0 0 5px #f9dd944a,inset 0 0 22px #f9b8582a;
 }
 .mandala::before, .mandala::after { content:""; position: absolute; inset: 13%; rotate: 45deg; border: 1px solid #efc9746b; }
 .mandala::after { rotate: 0deg; }
 .ember-light {
-  position: absolute; top: 6%; left: 48%; width: 5%; height: 4%; border-radius: 50%;
-  background: #fffad8; box-shadow: 0 0 7px 3px var(--heat),0 0 17px 9px var(--heat); mix-blend-mode: screen;
+  position: absolute; top: 9%; left: 46%; width: 7%; height: 3%; border-radius: 50%;
+  background: #fffad8; box-shadow: 0 0 6px 2px var(--temp),0 0 12px 5px var(--temp); mix-blend-mode: screen;
   animation: ember 2.3s infinite alternate ease-in-out;
 }
 @keyframes ember { from { opacity: .48; scale: .84; } to { opacity: .91; } }
@@ -138,7 +160,7 @@
   transform: translateY(-1.3cqh) scale(1.045); z-index: 4; box-shadow: 0 0 0 2px #ffe5a2,0 0 16px #ffbc55a1;
 }
 .move-bar { width: 95%; gap: 3cqw; color: var(--gold); }
-.move-bar>span,.tagline { width: 100%; gap: .8em; font-family: var(--serif); font-weight: bold; }
+.move-bar>span,.tagline { width: 100%; gap: .8em; font-family: var(--serif); font-weight: bold; font-size: var(--body); white-space: nowrap; }
 #blend .move-bar .royal { flex: 1; min-height: 42px; height: 84%; font-size: 1.12em; }
 #blend .move-bar .royal:disabled { opacity: .66; filter: saturate(.3); }
 .timeline p { padding: .6em .32em; border-bottom: 1px solid #8b9f9b4d; }
@@ -148,9 +170,9 @@
   grid-row: 6 / -1; width: 100%; display: grid; text-align: center; justify-items: center; align-content: space-evenly;
   background: linear-gradient(#16343bc7,#04121f); animation: bl-pop .3s ease-out;
 }
-.judgment .tagline { font-size: var(--min); color: var(--gold); }
+.round-gains { font-size: var(--min); color: #fff3d5; }
 .judgment h2 { color: var(--gold); font: bold min(7cqw,3.8cqh)/1.2 var(--serif); text-shadow: 0 1px 12px #efa44355; }
-.judgment p b { font: bold 1.5em/.9 var(--num); color: var(--gold); }
+.judgment p { color: var(--mint); font-weight: 700; }
 #blend .receipt { min-height: 36px; color: var(--mint); }
 #blend .judgment .royal { width: 85%; min-height: 42px; }
 .total { gap: .5em; }
@@ -170,7 +192,7 @@
   .cue { gap: 0; }\n  .cue .inspect small { display:none; }\n  #blend .request { gap: 1.8cqw; }\n  .degree .desired::after { bottom: -5px; }
   #blend .judgment .royal { min-height: 40px; }
   .judgment { font-size: var(--min); }
-  .judgment .tagline { display: none; }
+  .judgment .receipt { min-height: 32px; }\n  .progress-line small { margin-top: .05em; }\n  .pipe .vessel { width: 113%; }
   .heat-caption { height: 1.65em; }
   .degree .chosen { scale: 1.09; }
 }

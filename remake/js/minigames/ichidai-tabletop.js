@@ -7,7 +7,7 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   const g = createMatch(setup), [me] = g.players;
   const reduced = calmFlash(), controller = new AbortController();
   const { signal } = controller, opts = {signal}, history = [];
-  let intro, drag, suppress = false, busy = true, index = null, heat = g.heat, focus = null, finished = false;
+  let intro, drag, suppress = false, busy = true, index = null, heat = me.heat, focus = null, finished = false;
   const node = key => scene.querySelector(`[data-test="ichi-${key}"]`);
   const wait = ms => new Promise(resolve => setTimeout(resolve, reduced ? Math.min(45, ms) : ms));
   async function delay(ms) {
@@ -42,7 +42,7 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     const rows = history.filter(r => !roundOnly || r.round === g.round);
     const html = rows.map(r => `<p><b>注文 ${r.round}　${who(g,r.side)}　${CARDS[r.id].name}</b><br>
       熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}</p>`).join("");
-    modal(roundOnly ? "香点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
+    modal(roundOnly ? "得点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
     if (!roundOnly) {
       const body = panel.querySelector(".panel-body");
       body.scrollTop = body.scrollHeight;
@@ -50,9 +50,9 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function cancel() {
     if (intro) { begin(); return true; }
-    if (busy || finished || (index === null && heat === g.heat)) return false;
+    if (busy || finished || (index === null && heat === me.heat)) return false;
     index = null;
-    heat = g.heat;
+    heat = me.heat;
     render();
     return true;
   }
@@ -66,7 +66,7 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     heat += n;
     render();
     desk.play(n > 0 ? "play" : "mix");
-    const pos = point(scene.querySelector(".ember-light"));
+    const pos = point(scene.querySelector(".station.side-0 .ember-light"));
     smoke.burst(pos.x,pos.y,heatColors[heat],.6);
     animate(scene.querySelector(".chosen"),[{ scale:1.4 },{ scale:1 }],210);
   }
@@ -82,8 +82,8 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       const order = g.orders[g.round-1], next = g.orders[g.round];
       return modal("今回のご注文", `<div class="timeline"><p>${suitMark(order.suit)} の札を出すと＋1点</p>
         <p>札を出した直後の熱が ${range(order)} なら＋1点</p>
-        <p>各自2枚出したときに香点が高い方が星を1つ獲得。先に星を3つ集めよう。</p>
-        ${next && g.winner === null ? `<p><b>次のご注文</b><br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>今の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
+        <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p>
+        ${next && g.winner === null ? `<p><b>次のご注文</b><br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
     }
     if (busy || finished) return;
     const [what, side, k] = key.split("-");
@@ -138,17 +138,17 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     }
   }
 
-  // 予告と同じ手を一度だけ解決する。相手が動かした熱と、札で変わった熱を順に見せる。
+  // 予告と同じ手を一度だけ解決する。相手の手番でも、手元の目盛りには自分の台の熱を表示する。
   async function perform(move) {
     const r = preview(g,move);
     if (!r) return false;
     const p = g.players[r.side], slot = `seat-${r.side}-${p.plays.length}`;
     const from = point(node(r.side ? "score-1" : "hand-"+move.index));
     index = null;
-    heat = r.heat;
+    if (!r.side) heat = r.heat;
     focus = r;
     render();
-    const to = point(node(slot)), hook = point(scene.querySelector(".ember-light"));
+    const to = point(node(slot)), hook = point(scene.querySelector(`.station.side-${r.side} .ember-light`));
     const el = layer("flying",card(r.id),to);
     if (r.side) {
       desk.play("draw");
@@ -163,13 +163,14 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     el.remove();
     act(g,move);
     history.push({...r, round:g.round});
-    heat = g.heat;
+    heat = me.heat;
     focus = null;
     render();
     desk.play(r.pair ? "mix" : "play");
     smoke.trail(to.x,to.y,hook.x,hook.y,colors(r.id));
     smoke.haze(hook.x,hook.y,colors(r.id));
-    smoke.burst(to.x,to.y,heatColors[g.heat],r.pair ? 1.35 : .72);
+    smoke.burst(to.x,to.y,heatColors[r.after],r.pair ? 1.35 : .72);
+    if (r.from !== r.after) animate(node("heat-"+r.side),[{scale:1.25},{scale:1}],420);
     animate(node("score-"+r.side),[{scale:1.55,color:"#ffec9a"},{scale:1}],490);
     if (!r.side && !g.review) animate(node("hand-"+move.index),
       [{opacity:0,transform:"translate(32%,50%) rotate(20deg)"},{opacity:1,transform:"none"}],300);
