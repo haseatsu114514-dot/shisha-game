@@ -2021,12 +2021,12 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 
 
-/* ───────── 心得の盤（試作 previews/portrait-stage/growth.css と同じ見た目・VPM04・VPM15。js/looks/vertical/board.js） ─────────
+/* ───────── 心得の盤（JS: looks/vertical/board.js、朝日・竜・樹の地紋: #5511） ─────────
    上画面の中に、上＝題・レベル・火種と盤の札3枚／真ん中＝盤／下＝選んでいるマスの札。十字キーと丸ボタンは外枠の下画面（VPN09） */
 .vb { --bc: #ff8a5c; --gold: #ffe2a6; position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #0b0812e6; }
 .vt-shell[data-scene="board"] :is(.vt-pic, .vt-veil, .vt-telop) { visibility: hidden; }
 .vb-top { position: relative; z-index: 5; padding: max(calc(1.1 * var(--u)), env(safe-area-inset-top, 0px)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); }
-.vb-view { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--bc) 16%, #120c1d) 0, #0b0812 70%); box-shadow: inset 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000, inset 0 calc(-1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000; }
+.vb-view { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 62%, #251b3b 0, #141026 58%, #100c21 100%); box-shadow: inset 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000, inset 0 calc(-1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000; }
 .vb-card { position: relative; height: calc(10.6 * var(--u)); margin: calc(0.6 * var(--u)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); display: flex; flex-direction: column; gap: calc(0.3 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299, #0e0a18cc); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff3d; overflow: hidden; }
 .vb[data-far="true"] :is(.vb-tag, .vb-star) { display: none; }
 .vb-sheet, .vb-result { position: absolute; z-index: 30; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(1.6 * var(--u)); background: #0b0812cc; -webkit-backdrop-filter: blur(calc(0.4 * var(--u))); backdrop-filter: blur(calc(0.4 * var(--u))); animation: vb-fade 0.25s ease-out; }
@@ -2061,10 +2061,16 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vb-tab:not([aria-selected="true"]) > .vb-tab-art { opacity: 0.8; }
 .vb-tab > em { position: absolute; right: calc(0.7 * var(--u)); top: calc(0.7 * var(--u)); width: calc(0.9 * var(--u)); height: calc(0.9 * var(--u)); display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: calc(1.3 * var(--u)); line-height: 1; color: #1a1228; background: var(--bc); box-shadow: 0 0 calc(0.8 * var(--u)) var(--bc); animation: vb-pulse 1.8s ease-in-out infinite; }
 .vb-tab > em.aim { right: calc(-0.3 * var(--u)); top: calc(-0.5 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); background: var(--gold); box-shadow: 0 0 0 calc(0.14 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; animation: none; }
-.vb-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: calc(2.4 * var(--u)); background: center / 100% 100% no-repeat; box-shadow: 0 0 0 calc(0.2 * var(--u)) #f1d79a33; transition: transform 0.36s var(--ease-out); will-change: transform; }
+.vb-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: calc(2.4 * var(--u)); background: radial-gradient(ellipse at 50% 66%, color-mix(in srgb, var(--bc) 9%, #211835), #151025 67%, #130e24); box-shadow: 0 0 0 calc(0.12 * var(--u)) #b9a5df38; transition: transform 0.36s var(--ease-out); will-change: transform; }
+/* 地紋は盤と一緒に動き、線・マスの手前に出ない。寄った時はマスを優先して薄くする。 */
+.vb-plane::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--vb-motif) center / contain no-repeat; opacity: 0.075; transition: opacity 0.2s ease-out; }
+.vb[data-far="true"] .vb-plane::before { opacity: 0.22; }
+.vb-plane[data-motif="body"] { --vb-motif: url("../img/ui/growth_board/motifs/dawn.svg"); }
+.vb-plane[data-motif="sense"] { --vb-motif: url("../img/ui/growth_board/motifs/dragon.svg"); }
+.vb-plane[data-motif="wisdom"] { --vb-motif: url("../img/ui/growth_board/motifs/tree.svg"); }
 .vb-plane.no-anim { transition: none; }
 .vb-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.vb-lines line { stroke: #ffffff47; stroke-width: 0.3; stroke-linecap: round; }
+.vb-lines line { stroke: #e7dcff69; stroke-width: 0.34; stroke-linecap: round; }
 .vb-lines line.locked { stroke: #ffffff1f; stroke-dasharray: 0.5 0.7; }
 .vb-lines line.pending { stroke: #ffe08a; stroke-width: 0.44; stroke-dasharray: 0.9 0.7; animation: vb-dash 0.9s linear infinite; }
 .vb-lines line.lit { stroke: var(--bc); stroke-width: 0.5; filter: drop-shadow(0 0 calc(0.4 * var(--u)) var(--bc)); }
