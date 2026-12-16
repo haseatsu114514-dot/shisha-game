@@ -10,7 +10,7 @@ import { el } from "../../../core/util.js";
 import { relayTap, cssUrl } from "../frame.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
-import { coalTypes } from "../../../craft/coals.js";
+import { coalShape, coalTypes } from "../../../craft/coals.js";
 import { HEAT_TUNING } from "../../../craft/heat_logic.js";
 import { coalSpriteFiles, STOVE_ZOOM_SPOTS } from "../../../craft/heat_view.js";
 import { coalHero, risingSparks, fireLayers, heatEffects } from "./heat-effects.js";
@@ -82,7 +82,7 @@ export const heatView = {
       coals = list.map((live, i) => {
         const [x, y] = spots[i] || spots.at(-1);
         const button = el("button.vtc-coal", { type: "button", "aria-label": live?.getAttribute("aria-label") || `炭 ${i + 1}`,
-          style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), test: `vt-heat-coal-${i}` } }, [
+          style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), shape: coalShape(types[i]), test: `vt-heat-coal-${i}` } }, [
           ...coalLayers(types[i], live), fireLayers(i),
         ]);
         // 本編と同じく、押した瞬間に取る（離すまで待たない）。キーボードの決定でも取れる

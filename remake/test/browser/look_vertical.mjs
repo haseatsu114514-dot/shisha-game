@@ -4912,19 +4912,31 @@ await suite(suiteName, async (runCheck) => {
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
       await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
-      assert.equal(await coal.locator(".vtc-coal-tong").count(), 2);
+      assert.equal(await coal.locator(".vtc-coal-tong").count(), 1);
+      assert.equal(await coal.locator(".vtc-tong-jaw").count(), 2);
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
       assert(await coal.evaluate(n => {
-        const [back, front] = [...n.querySelectorAll(".vtc-tong-jaw")].map(jaw => jaw.getScreenCTM());
-        // 同じ丸穴から両側に開く。画面座標で手前の腕は常に奥の腕より時計回り。
-        return Math.hypot(front.e - back.e, front.f - back.f) < 1 && back.a * front.b - back.b * front.a > 0;
-      }), "both jaws share one pivot and stay on their own side");
+        const rect = n.getBoundingClientRect(), center = rect.x + rect.width / 2;
+        const [near, far] = [...n.querySelectorAll(".vtc-tong-jaw path:first-child")].map(path => {
+          const matrix = path.getScreenCTM();
+          return { matrix, tip: path.getPointAtLength(0).matrixTransform(matrix) };
+        });
+        const gap = (far.tip.x - near.tip.x) / rect.width;
+        const depth = (near.tip.y - far.tip.y) / rect.width;
+        return Math.hypot(near.matrix.e - far.matrix.e, near.matrix.f - far.matrix.f) < 1
+          && Math.abs(near.matrix.e - center) < 1 && Math.abs((near.tip.x + far.tip.x) / 2 - center) < 1
+          && gap > .31 && gap < .39 && depth > .40 && depth < .49
+          && near.tip.y <= rect.top + rect.height * .62;
+      }), "one centered grip, narrow tips on the near-left and far-right edges of the top face");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
-      assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
+      const latest = page.locator(".vtc-coal-judges .vtc-jtag:last-child");
+      assert.equal(await latest.locator(".vtc-coal-offset").textContent(), "0.02秒後");
+      assert.equal(await latest.locator(".vtc-coal-grade").textContent(), "EXCELLENT");
+      assert.equal(await page.locator(".vtc-coal-judges .vtc-coal-gold:visible").count(), 1, "only the latest grade has gold lettering");
     }
     await page.evaluate(() => { delete performance.now; });
-    // 取った炭はコンロから消え、判定の札は左上へ。結果の札を写し、外枠で閉じると本編の工程が終わる
+    // 取った炭はコンロから消え、判定と秒差は人物の左へ。結果の札を写し、外枠で閉じると本編の工程が終わる
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({
       judges: document.querySelectorAll(".vtc-coal-judges .vtc-jtag").length,

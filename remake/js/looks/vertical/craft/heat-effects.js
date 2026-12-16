@@ -54,6 +54,43 @@ function burst(root, n, ash) {
   }
 }
 
+// 判定は通常の文字で残し、最新の EXCELLENT だけに箔押しの飾り文字を重ねる。
+let markId = 0;
+function excellentMark() {
+  const id = `vtc-coal-gold-${++markId}`;
+  const e = "M0 0h14v5H5v4h8v4H5v4h9v5H0Z";
+  const l = "M0 0H5V17H14V22H0Z";
+  const letters = [
+    [0, e], [16, "M0 0h6l2.5 6L11 0h6l-5.6 11L17 22h-6l-2.5-6.5L6 22H0l5.6-11Z"],
+    [35, "M4 0H15V6H10V5H5V17H10V15H15V19L12 22H0V4Z"],
+    [52, e], [68, l], [84, l], [100, e],
+    [116, "M0 0H5L11 11V0H16V22H11L5 11V22H0Z"], [134, "M0 0H16V5H11V22H5V5H0Z"],
+  ];
+  return el("span.vtc-coal-gold", { "aria-hidden": "true", html: `<svg viewBox="0 0 160 27">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff5af"/><stop offset=".4" stop-color="#fffef3"/>
+      <stop offset=".53" stop-color="#ffe695"/><stop offset=".55" stop-color="#ffb134"/>
+      <stop offset=".92" stop-color="#ffda69"/><stop offset="1" stop-color="#fff4ca"/>
+    </linearGradient></defs>
+    <path fill="url(#${id})" d="M-8 24L1 19L-6 27Z M-8 28L4 29L-8 31Z M164-6L176-11L169-5Z M170 0L178-1L169 3Z"/>
+    <g transform="translate(7 2) skewX(-13)" fill="url(#${id})" stroke="#ffecad" stroke-width=".55">
+      ${letters.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join("")}
+    </g></svg>`.replace(/>\s+</g, "><") });
+}
+
+function coalTag(kind, stamp, combo, flashText) {
+  const title = el("span.vtc-coal-grade", { text: stamp });
+  if (stamp === "EXCELLENT") title.append(excellentMark());
+  const tag = el(`b.vtc-jtag.${kind}`, [title]);
+  if (combo > 1) tag.append(el("small", { text: ` ×${combo}` }));
+  const offset = el("span.vtc-coal-offset");
+  const time = flashText.match(/^([\d.]+)(秒.*)$/);
+  if (time) offset.append(time[1], el("span", { text: time[2] }));
+  else offset.textContent = flashText;
+  tag.append(" ", offset);
+  return tag;
+}
+
 export function heatEffects({ up, hero, stove, judges }) {
   const reflection = el("i.vtc-heat-reflection", { "aria-hidden": "true" });
   up.append(reflection);
@@ -75,11 +112,7 @@ export function heatEffects({ up, hero, stove, judges }) {
     const just = phase === "just";
     const dropped = automatic === "true", combo = Number(streak);
     const kind = just ? "excellent" : phase === "pre" || phase === "hot" ? "good" : "miss";
-    const tag = el(`b.vtc-jtag.${kind}`, { text: stamp });
-    if (combo > 1) tag.append(el("small", { text: ` ×${combo}` }));
-    tag.append(el("span.vtc-coal-offset", { text: flashText }));
-    judges.append(tag);
-    setTimeout(() => tag.classList.add("out"), 1200);
+    judges.append(coalTag(kind, stamp, combo, flashText));
 
     button.classList.add(dropped ? "dropped" : "taken");
     button.disabled = true;
