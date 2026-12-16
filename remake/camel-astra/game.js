@@ -1,6 +1,6 @@
 import { createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
 import { raceBib } from "./camel.js";
-import { createTrack, finishLanes, PHOTO, HOME_STRETCH } from "./track.js";
+import { createTrack, finishLanes, closeFinish, PHOTO, HOME_STRETCH } from "./track.js";
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
 
@@ -321,7 +321,7 @@ export function mountRace(host, options = {}) {
   }
 
   function showPhoto() {
-    const decided = motion.matches || finishTime >= PHOTO.reveal;
+    const decided = !closeFinish(s) || motion.matches || finishTime >= PHOTO.reveal;
     const left = PHOTO.shutter - finishTime;
     let phase = "slow";
     if (decided) phase = "decided";
@@ -366,7 +366,7 @@ export function mountRace(host, options = {}) {
       if (event === "win" || event === "lose" || event === "final") {
         message =
           event === "win"
-            ? "競り勝ち！"
+            ? "競り勝ち！ 息が戻った！"
             : event === "lose"
               ? s.rivals.find((r) => r.id === s.lastDuelId).name + "が前へ"
               : "ラストスパート！";
@@ -377,8 +377,8 @@ export function mountRace(host, options = {}) {
         run = scoreRace(scoreState(s));
         delete photo.dataset.phase;
         photo.classList.toggle("win", s.won);
-        // 独走なら最後のひと伸びから映す。
-        if (!motion.matches) {
+        // 接戦の時だけ写真判定を映す。独走なら最後のひと伸びから映す（#5470）。
+        if (!motion.matches && closeFinish(s)) {
           if (finishLanes(s).length === 1) finishTime = PHOTO.shutter - 0.8;
           else audio.play("duel");
         }
@@ -505,7 +505,9 @@ export function mountRace(host, options = {}) {
     }
     if (screen === "finish") {
       finishTime += dt;
-      if (finishTime >= (motion.matches ? PHOTO.end - PHOTO.reveal : PHOTO.end)) return results();
+      // 接戦でなければリプレイの尺は使わず、短く結果へ進む（#5470）。
+      const limit = closeFinish(s) ? (motion.matches ? PHOTO.end - PHOTO.reveal : PHOTO.end) : PHOTO.skipDuration;
+      if (finishTime >= limit) return results();
     } else if (screen === "count") {
       const count = Math.ceil(countdown);
       countdown -= dt;

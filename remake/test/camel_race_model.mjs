@@ -4,10 +4,10 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
   draftTarget, whipDrain, staminaRecovery, finishMargins, inSpurt,
   gradeOf, GRADES, RANK_POINTS, RIVAL_PROFILES, POLICIES, CAMEL_CUPS, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
 
-import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
+import { createRace as createChase, step, pilotInput, scoreState, call, whip, DUEL_WIN_STAMINA } from "../camel-astra/model.js";
 
 import { createTraining } from "../camel-astra/training.js";
-import { duelLanes, finishView, PHOTO } from "../camel-astra/track.js";
+import { duelLanes, finishView, closeFinish, PHOTO } from "../camel-astra/track.js";
 
 // 実技は入力を待ち、本番の判定で超加速を１回決める。完走や採点には進まない。
 {
@@ -145,6 +145,50 @@ for (const playerFirst of [true, false]) {
   const solo = finishView(s, 574, PHOTO.shutter, false);
   assert.deepEqual(solo.lanes.map(r => r.id), ["player"]);
   assert.equal(solo.lanes[0].nose, solo.line);
+}
+
+// 写真判定リプレイは、着差が接戦の範囲（PHOTO.replayThreshold）の時だけ（#5470）。
+{
+  assert.equal(PHOTO.replayThreshold, 5);
+  assert(closeFinish({ margin: 0 }));
+  assert(closeFinish({ margin: PHOTO.replayThreshold }));
+  assert(closeFinish({ margin: -PHOTO.replayThreshold }));
+  assert(!closeFinish({ margin: PHOTO.replayThreshold + 0.01 }));
+  assert(!closeFinish({ margin: -25 }));
+  assert(!closeFinish({ margin: null }));
+  assert(!closeFinish({}));
+  // 実際の完走でも: 僅差の決着は接戦、大差の最下位は接戦ではない。
+  const close = createChase();
+  close.distance = close.length - 0.04;
+  close.rivals[0].distance = close.length - 0.1;
+  close.speed = close.rivals[0].speed = 20;
+  step(close, 1 / 120);
+  assert(close.done && closeFinish(close));
+  const runaway = createChase();
+  for (let i = 0; i < 120 * 100 && !runaway.done; i++) { pilotInput(runaway, "none"); step(runaway, 1 / 120); runaway.events.length = 0; }
+  assert(runaway.done && runaway.rank === 4 && !closeFinish(runaway));
+}
+
+// 競り勝つとスタミナが戻る（#5470）。上限で止まり、息切れ中でも次の一歩で立て直せる。
+{
+  const race = createChase();
+  race.distance = 406;
+  race.rivals[0].distance = 400;
+  race.t = 1.3;
+  race.duel = { id: "kamal", start: 0, end: 3 };
+  race.stamina = 50;
+  step(race, 1 / 120);
+  assert.equal(race.duelWins, 1);
+  assert(race.stamina > 50 + DUEL_WIN_STAMINA - 0.1, "duel win restores stamina");
+  const capped = createChase();
+  capped.distance = 406;
+  capped.rivals[0].distance = 400;
+  capped.t = 1.3;
+  capped.duel = { id: "kamal", start: 0, end: 3 };
+  capped.stamina = 95;
+  step(capped, 1 / 120);
+  assert.equal(capped.duelWins, 1);
+  assert.equal(capped.stamina, 100);
 }
 
 // 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。

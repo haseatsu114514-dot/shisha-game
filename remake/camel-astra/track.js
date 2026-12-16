@@ -7,7 +7,7 @@ const W = 390;
 const PHOTO_LINE = 278;
 export const HOME_STRETCH = 60;
 // プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
-export const PHOTO = { threshold: 2.5, shutter: 1.72, reveal: 2.06, end: 3.54 };
+export const PHOTO = { threshold: 2.5, replayThreshold: 5, skipDuration: 1.2, shutter: 1.72, reveal: 2.06, end: 3.54 };
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -188,6 +188,12 @@ export function duelLanes(s, pairIndex, focus) {
 export function finishLanes(s) {
   const [winner, second] = s.order;
   return s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < PHOTO.threshold));
+}
+
+// 写真判定リプレイを流すのは、自分の着順を決めた相手との着差が接戦の範囲の時だけ（#5470）。
+// 着差はゴール速度（約21〜24m/s）で約0.21〜0.24秒差にあたる 5m。大差の時は通常の画面のまま結果へ進む。
+export function closeFinish(s) {
+  return Number.isFinite(s?.margin) && Math.abs(s.margin) <= PHOTO.replayThreshold;
 }
 
 // 接戦の最後の数十cmを引き延ばす。先頭が線に触れる瞬間だけが計時の基準。
@@ -490,7 +496,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
-    if (s.done) return photoFinish(s, finishTime, reduced);
+    if (s.done && closeFinish(s)) return photoFinish(s, finishTime, reduced);
     const d = s.distance;
     if (!s.t) {
       zoom = 0;
