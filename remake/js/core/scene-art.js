@@ -99,8 +99,7 @@ export const SCENE_PROPS = {
   [`${TOURNAMENT_VENUE_BG[1]}.png`]: tournamentRigs([274, 509, 765, 1003].map(x => [x, 347, 124])),
   // 採用された各会場の天板に接地させ、奥の卓は遠近に合わせて小さくする（#3620）。
   [`${TOURNAMENT_VENUE_BG[2]}.png`]: tournamentRigs([[366, 357, 116], [556, 357, 116], [754, 358, 116], [949, 358, 116]]),
-  [`${TOURNAMENT_VENUE_BG[3]}.png`]: tournamentRigs([[468, 391, 108], [691, 385, 91], [859, 381, 80], [995, 380, 71]]),
-  [`${TOURNAMENT_VENUE_BG[4]}.png`]: tournamentRigs([[294, 383, 101], [484, 388, 111], [699, 397, 123], [958, 405, 136]]),
+  // 東京（3）・ドバイ（4）は台を背景画へ描き込み済み（2026-12-17 オーナー承認）。合成は重ねない。
   [`${TOURNAMENT_VENUE_BG[5]}.png`]: tournamentRigs([[490, 381, 116], [793, 381, 116]]),
   "bg_fookah_showroom.png": [
     { file: "shisha_fookah.png", x: 300, y: 462, h: 230, ratio: 522 / 768 },
