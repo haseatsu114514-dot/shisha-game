@@ -48,11 +48,16 @@ function sample(equip, session) {
   ];
 }
 
-export function equipmentComparisonRows(cs, items) {
+// 制作と持ち物で同じ条件の試算を使う。表示する項目・順はどちらも同じ。
+export function equipmentComparisons(cs, items) {
   const before = sample(cs.equip, cs);
-  return items.map(item => {
-    const values = sample({ ...cs.equip, [item.type]: item.id }, cs);
-    const note = tip(item);
+  return items.map(item => ({
+    item, before, values: sample({ ...cs.equip, [item.type]: item.id }, cs), note: tip(item),
+  }));
+}
+
+export function equipmentComparisonRows(cs, items) {
+  return equipmentComparisons(cs, items).map(({ item, before, values, note }) => {
     const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
     return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [
       el("span", { text: `蒸らし後 ${diff(0, "%")}` }),

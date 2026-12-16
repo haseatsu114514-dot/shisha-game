@@ -338,7 +338,7 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
 .vt-meter-fill { display: block; height: 100%; background: var(--bar); transform-origin: left; scale: var(--to) 1; }
 .vt-loadout-delta tr:last-child .vt-meter-fill { background: linear-gradient(90deg, var(--vt-amber), var(--vt-gold)); }
 @container vtshell (min-aspect-ratio: 39 / 73) {
-  .vt-loadout:has(.vt-loadout-delta tbody) { grid-template-rows: auto minmax(calc(9 * var(--u)), 1fr) auto auto auto auto; }
+  .vt-loadout:has(.vt-loadout-delta tbody) { grid-template-rows: auto minmax(calc(9 * var(--u)), 1fr) auto auto auto; }
   .vt-loadout-delta { margin-bottom: .28em; }
 }
 @media (prefers-reduced-motion: no-preference) {
