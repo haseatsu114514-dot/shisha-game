@@ -1191,44 +1191,11 @@
           "next_true": "ta_tsumugi_color_promise"
         },
         {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……今日の煙、すごかったです。きれいでした。……でも"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "彼女は少しだけ迷ってから、ドアの前で振り返った。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "sad",
-          "text": "……最後の方の、はじめさんの顔。[pause]少しだけ、浮かれて見えました"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "え？"
-        },
-        {
           "type": "condition",
           "condition_type": "flag",
-          "flag": "_shuraba_ch1",
-          "next_true": "ta_shuraba_tsumugi"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……ううん。なんでもないです。おやすみなさい"
-        },
-        {
-          "type": "sfx",
-          "id": "doorbell"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"
+          "flag": "_tsumugi_contest_submitted",
+          "next_true": "ta_drawing_goodnight",
+          "next_false": "ta_face_goodnight"
         },
         {
           "speaker": "",
@@ -1536,6 +1503,75 @@
                 "next": "iv_honest"
               }
             ]
+          }
+        ],
+        "ta_face_goodnight": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……今日の煙、すごかったです。きれいでした。……でも"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "彼女は少しだけ迷ってから、ドアの前で振り返った。"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "sad",
+            "text": "……最後の方の、はじめさんの顔。[pause]少しだけ、浮かれて見えました"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "え？"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_shuraba_ch1",
+            "next_true": "ta_shuraba_tsumugi"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……ううん。なんでもないです。おやすみなさい"
+          },
+          {
+            "type": "sfx",
+            "id": "doorbell"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"
+          }
+        ],
+        "ta_drawing_goodnight": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "鞄の留め具が、かちりと鳴った。俺は写真の送り先をもう一人選んだ。"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_shuraba_ch1",
+            "next_true": "ta_shuraba_tsumugi"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "おやすみなさい、はじめさん"
+          },
+          {
+            "type": "sfx",
+            "id": "doorbell"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ベルが鳴った。写真の下に「送信しました」と出た。"
           }
         ]
       }

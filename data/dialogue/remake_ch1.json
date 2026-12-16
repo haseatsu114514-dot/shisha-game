@@ -864,30 +864,20 @@
           "diagram": "bubble"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（毎日やってることでも、並べると工程が多いな）"
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
-          "text": "最初に水を張る。葉を配合して詰めたら、アルミに穴を開ける",
+          "text": "さっきの注文、吸い心地はどうしてほしいって？",
           "diagram": "hide"
         },
         {
-          "speaker": "sumi",
+          "speaker": "hajime",
           "face": "normal",
-          "text": "次は炭の配置と炭焼き。蒸らして、吸い出せば一台だ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "熱が足りなきゃ煙が出ねえし、強すぎると葉が焦げる"
+          "text": "軽め、でしたね。水が深いと吸うのに力が要るから、まずは水位を見ます"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
+          "text": "おう。熱の加減は炭のところで一緒に見よう"
         },
         {
           "speaker": "sumi",
@@ -897,7 +887,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "はい。まずは水ですね"
+          "text": "じゃあ、俺の手癖、見ててください"
         }
       ]
     },
@@ -3639,6 +3629,18 @@
             "text": "……ミントは、また今度かな。次は少しだけ、入れてみてね"
           }
         ],
+        "lemon_orange": [
+          {
+            "speaker": "oneesan",
+            "face": "ura_smile",
+            "text": "あ、オレンジだ。……と思ったら、あとからレモンが来た。もう一口、いい？"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_smile",
+            "text": "……ミントは、また今度かな。次は少しだけ、入れてみてね"
+          }
+        ],
         "lemon_mint": [
           {
             "speaker": "oneesan",
@@ -3750,6 +3752,13 @@
         {
           "type": "condition",
           "condition_type": "flag",
+          "flag": "_delivery_minto",
+          "next_true": "rep_minto_receipt",
+          "next_false": ""
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
           "flag": "_c_station_registered",
           "next_true": "rep_registered",
           "next_false": ""
@@ -3763,6 +3772,28 @@
         }
       ],
       "branches": {
+        "rep_minto_receipt": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「みんと♡」の伝票を渡すと、スミさんが先月の束に目をやった。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "一個減ったな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "えっ。ミントは三箱ありましたよ？"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "ハートだ。先月は二つだった"
+          }
+        ],
         "rep_registered": [
           {
             "speaker": "sumi",

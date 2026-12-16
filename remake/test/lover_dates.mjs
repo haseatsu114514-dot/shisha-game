@@ -116,6 +116,7 @@ assert.match(epilogueText, /来週は締め日.*迎えはお願い/, "Hiyori sti
 assert.match(epilogueText, /ラーメン屋/);
 assert.match(epilogueText, /味玉.*二つ/);
 for (const line of epilogue.lines) {
+  if (line.type === "show_cg" || line.type === "hide_cg") { assert.equal(line.portrait_only, true, "epilogue_hiyori: portrait still"); continue; }
   assert.ok(["", "hiyori", "hajime"].includes(line.speaker), `epilogue_hiyori: speaker ${line.speaker}`);
   if (line.speaker === "hiyori") {
     assert.ok(assetExists(`assets/sprites/characters/hiyori/chr_hiyori_${line.face}.png`), `epilogue_hiyori: face ${line.face}`);

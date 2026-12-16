@@ -1,31 +1,23 @@
 // 吸い出しに入ったところで、この一台に必要な三枚だけ先に読み込む。
 import { el } from "../../../core/util.js";
-import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
-import { equipmentBaseArt, mountedEquipmentArt, mountedHmsFit } from "../../../craft/equipment-style.js";
+import { servedArt, servedPart, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
 
-// render.py の受け皿の高さ（cm）。特注とその色違いはすべて同じ。
-const trayHeight = { pro: 52, tabletop: 30, stand_stainless: 56, stand_walnut: 53, c_station: 60 };
-
-const servedArt = key => imgFileUrl(`ui/served/${key}.webp`);
-
 // 金属をフィルターで着色すると反射と炭の灯りまで変わるので、ヒーマネは銘ごとに描く。
 // 上が開いているリッドは、仕上げた時の炭の形と個数も見える。
 function component(type, cs) {
-  const basic = type === "bowl" ? "silicone_bowl" : "lotos_hagal";
-  const chosen = DB.equipById[cs.equip?.[type]];
-  const part = chosen?.type === type ? chosen : DB.equipById[basic];
-  let { art, filter } = mountedEquipmentArt(part);
-  if (type === "hms" && equipmentBaseArt(part) === "tanukish_lid") {
+  const part = servedPart(type, cs.equip);
+  const { filter, scale, rise } = part;
+  let art = part.art;
+  if (type === "hms" && part.shape === "tanukish_lid") {
     const coals = coalTypes(cs);
     const layout = coalShape(coals[0]) + coals.length;
     if (layout !== "flat3") art += "-" + layout;
   }
-  const { scale, rise } = mountedHmsFit(type === "hms" ? cs.equip?.bowl : null);
   const make = detail => el("img.vtc-serve-" + type, {
     src: servedArt((detail ? "detail_" : "") + art), alt: detail ? "" : part.name, draggable: "false",
     dataset: detail ? {} : { equipment: part.id },
@@ -35,7 +27,7 @@ function component(type, cs) {
       translate: rise ? `0 ${-100 * rise / (20 * scale) * Math.cos((detail ? 32 : 10) * Math.PI / 180)}%` : "",
     },
   });
-  return { front: make(false), detail: () => make(true), shape: equipmentBaseArt(part) };
+  return { front: make(false), detail: () => make(true), shape: part.shape };
 }
 
 // 俯瞰はタップしたときだけ読む。3枚が揃うまでは正面の拡大を保つ。
@@ -58,13 +50,9 @@ export function prepareServing(cs) {
   const body = el("img.vtc-serve-body", {
     src: servedArt("served_" + name), alt: "完成したシーシャ台", draggable: "false",
   });
-  // 受け皿から7cm上を中心にした一辺20cmの部品。水平から10度の俯瞰の正射影に合わせる。
-  const tray = trayHeight[name] || 51;
-  const height = tray + 18.7, target = (tray + 12.7) / 2 - 1.55;
-  const aspect = Math.max(42 / height, .632);
-  const center = .5 - (tray + 7 - target) * Math.cos(Math.PI / 18) / height;
+  const { height, width, center, size } = rigProjection(name);
   const model = el("span.vtc-serve-model", { style: {
-    "--aspect": aspect, "--head-center": center * 100 + "%", "--head-size": 2000 / height + "%",
+    "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
     "--zoom": height / 23,
   } }, [body, bowl.front, hms.front]);
   const photo = el("span.vtc-serve-photo", [model]);

@@ -185,12 +185,6 @@
       "run": ["node remake/test/dot_art.mjs"]
     },
     {
-      "id": "photo-art",
-      "title": "Original chapter 1 backgrounds and weather variants with legacy photo settings",
-      "kind": "quick",
-      "run": ["node remake/test/photo_art.mjs"]
-    },
-    {
       "id": "portrait-style-browser",
       "title": "Portrait setting on desktop/touch, partial artwork, companions and save isolation",
       "kind": "browser",
@@ -639,6 +633,12 @@
       "run": ["node remake/test/battle_trial.mjs"]
     },
     {
+      "id": "rival-battle-5239",
+      "title": "Rival 1-on-1 battle body: level-scaled baselines, win/draw/lose judging, _battle_wins recording and per-chapter win lock, Shisha-9000 excluded (#5239)",
+      "kind": "quick",
+      "run": ["node remake/test/rival_battle.mjs"]
+    },
+    {
       "id": "ch5-shop-stamps-mgr",
       "title": "Chapter-5 shop stamp book: shops always on the ch5 maps, one stamp per shop, region/full kuji tickets, no money, NG+ reset and #2455 (MGR)",
       "kind": "quick",
@@ -948,15 +948,15 @@
       "id": "ichidai-rules",
       "title": "Ichidai Shobu: portrait duel scoring, deck and CPU simulations, paper rulebook compatibility, dialogue and artwork",
       "kind": "quick",
-      "run": ["node remake/test/ichidai_duel.mjs", "node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
+      "run": ["node remake/test/ichidai_blend.mjs", "node remake/test/ichidai_duel.mjs", "node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
     },
     {
       "id": "ichidai",
-      "title": "Ichidai Shobu: standalone match, predictions, exchanges, results, rematch and isolation from story saves",
+      "title": "Ichidai Shobu: independent heat, flavor cartons, drag, five-order totals, rematch, classic matches and isolation from story saves",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs", "remake/js/daily/shop-art-af-master.js", "remake/img/shop/af-master/*.webp"],
       "run": ["node remake/test/browser/ichidai.mjs"]
     },
     {
@@ -965,7 +965,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/side-area.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/side-area.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_phone_text.mjs"]
     },
     {
@@ -974,7 +974,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_modes.mjs"]
     },
     {

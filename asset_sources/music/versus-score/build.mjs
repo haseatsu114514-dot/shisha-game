@@ -71,28 +71,56 @@ function guitar(root, length, random) {
       x[i] += value * gain * (length > 10 ? 1 + 1.4*t : 1);
     }
   }
-  const drive = filter(x, 156, true).map(v => Math.tanh(6*v));
-  const amp = filter(drive, 4200).map(v => Math.tanh(2.4*v));
-  presence(amp, 1650, 3650, .82);
-  return filter(filter(amp, 170, true), 5300);
+  const drive = filter(x, 136, true).map(v => Math.tanh(3.4*v));
+  const amp = filter(drive, 3500).map(v => Math.tanh(1.6*v));
+  return filter(filter(amp, 130, true), 4400);
 }
 
-// 壁から返る短い反射を左右でずらし、減衰の速い残響だけを重ねる。
+// 弦・鍵盤を同じ空間に置く。低域を除いて壁の反射を左右に振り、
+// その反射をオールパスフィルターで拡散して打音の後ろに尾を引かせる。
 function room(signal, side) {
-  const dry = filter(filter(signal, 260, true), 7200);
+  const dry = filter(filter(signal, 205, true), 6700);
   const wet = new Float64Array(signal.length);
-  for (const delay of [673, 1091, 1543, 1877, 2251, 2647]) {
-    const n = delay + side * 91;
+  for (const delay of [1091, 1249, 1543, 1747, 1877, 2251, 2411, 2647]) {
+    const n = delay + side * 86;
+    const decay = .001 ** (n / (1.24 * SR));
     const echo = new Float64Array(n);
     let damp = 0;
     for (let i = 0; i < signal.length; i++) {
       const p = i % n;
-      damp = .65 * echo[p] + .35 * damp;
-      wet[i] += echo[p] * .078;
-      echo[p] = dry[i] - .71 * damp;
+      damp = .73 * echo[p] + .27 * damp;
+      wet[i] += echo[p] * .082;
+      echo[p] = dry[i] - decay * damp;
+    }
+  }
+  for (const delay of [557, 431, 281, 179]) {
+    const buffer = new Float64Array(delay + side * 18);
+    for (let i = 0; i < wet.length; i++) {
+      const p = i % buffer.length;
+      const out = buffer[p] - .57 * wet[i];
+      buffer[p] = wet[i] + .57 * out;
+      wet[i] = out;
     }
   }
   return wet;
+}
+
+// 強い一打の直前から左右同じ比率で音量を抑え、弱音の輪郭は残す。
+function master(mix) {
+  const envelope = new Float64Array(LENGTH);
+  const attack = Math.exp(-1 / (.008 * SR)), release = Math.exp(-1 / (.105 * SR));
+  let peak = 0;
+  for (let i = LENGTH - 1; i >= 0; i--) {
+    peak = Math.max(Math.abs(mix[0][i]), Math.abs(mix[1][i]), peak * attack);
+    envelope[i] = peak;
+  }
+  peak = 0;
+  for (let i = 0; i < LENGTH; i++) {
+    peak = Math.max(envelope[i], peak * release);
+    const gain = .74 / Math.max(1, peak) * Math.min(1, (LENGTH-1-i) / (.36*SR));
+    for (const channel of mix) channel[i] *= gain;
+  }
+  return mix;
 }
 
 function render(which, notes) {
@@ -101,7 +129,8 @@ function render(which, notes) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return low + (high - low) * seed / 4294967296;
   }
-  const drums = stereo(), band = stereo(), keys = stereo(), guitars = stereo();
+  const drums = stereo(), band = stereo(), keys = stereo(), guitars = stereo(), bass = stereo();
+  const buses = { bass, piano: keys, harp: keys };
   const [third, sixth] = which === "4" ? [78, 82] : [77, 83];
 
   function put(bus, wave, tick, level, pan, speed, seconds, release = .04) {
@@ -121,22 +150,28 @@ function render(which, notes) {
     put(drums, notes[name], tick + random(-.04, .04), gain * random(.94, 1.06), pan, rate * random(.987, 1.013), 3);
   }
 
-  function play(tick, instrument, pitch, gain, pan, duration = .4) {
+  function play(tick, instrument, pitch, gain, pan, duration = .4, touch = 1) {
     const [roots, attack] = patches[instrument];
     const root = roots.reduce((a, b) => Math.abs(a-pitch) <= Math.abs(b-pitch) ? a : b);
-    const speed = 2 ** ((pitch - root + random(-.031, .031)) / 12);
+    // この録音のコントラバスの基音は約64.5 Hz。C2に寄せてから移調する。
+    const tuning = instrument === "bass" ? .2 : 0;
+    const speed = 2 ** ((pitch - root + tuning + random(-.031, .031)) / 12);
     const time = tick - attack * 10 / speed + random(-.05, .05);
-    const bus = instrument === "piano" || instrument === "harp" ? keys : band;
-    put(bus, notes[instrument+root], time, gain * random(.94, 1.06), pan, speed, duration, bus === keys ? .084 : .04);
+    const bus = buses[instrument] || band;
+    // 弱い打鍵や短い弓は高い倍音も控えめに。
+    const note = notes[instrument+root];
+    const tone = touch < 1 ? filter(note, 10500 * touch ** 2) : note;
+    const release = instrument === "long" ? .24 : bus === keys ? .09 : .06;
+    put(bus, tone, time, gain * random(.94, 1.06), pan, speed, duration, release);
   }
 
   // 低弦を指で弾く弱起と、バイオリンと金管の応答。
-  play(4, "bass", 38, .62, .06, .56);
-  play(4.1, "vc", 50, .13, .29);
+  play(4, "bass", 38, .51, 0, .58);
+  play(4.1, "vc", 50, .19, .29);
   for (const [tick, pitch] of [[6, 74], [6, 81], [7, 74], [8, 76]]) {
-    play(tick, "vn", pitch, .4, .23, .29);
-    play(tick, "horn", pitch-12, .32, -.29, .25);
-    play(tick, "piano", pitch-12, .36, -.15, .32);
+    play(tick, "vn", pitch, .29, .23, .29);
+    play(tick, "horn", pitch-12, .24, -.29, .25);
+    play(tick, "piano", pitch-12, .26, -.15, .32);
   }
   play(6, "brass", 69, .28, .18);
 
@@ -144,37 +179,46 @@ function render(which, notes) {
   for (const [bar, phrase] of themes[which].entries()) {
     for (const [i, pitch] of phrase.entries()) {
       const tick = 10 + bar*16 + i*2;
-      const accent = [1, .72, .94, .79, .97, .72, .78, .85][i];
-      play(tick, "vn", pitch, .48*accent, -.47);
-      play(tick, "vn", pitch-12, .23*accent, .43);
-      play(tick, "piano", pitch, .37*accent, .29, .30);
-      play(tick+.055, "piano", pitch-12, .46*accent, .05, .33);
+      const accent = [1, .69, .88, .78, .94, .71, .80, .90][i];
+      const phraseGain = [1 - .16 * Math.sin(i * Math.PI / 7), .90 + .02*i, .99 + .025*i][bar];
+      const level = accent * phraseGain;
+      play(tick, "vn", pitch, .48*level, -.48, .39*accent, accent);
+      play(tick+.08, "vn", pitch-12, .27*level, .67, .34*accent, accent);
+      play(tick, "piano", pitch, .35*level, .37, .35*accent, accent);
+      play(tick+.055, "piano", pitch-12, .31*level, .05, .33, accent);
       const reply = bar ? [69, 62, sixth-12, 62][i % 4] : [62, 69][i % 2];
-      play(tick+1.06, "piano", reply, .32, -.29, .25);
-      play(tick+1.10, "harp", reply+12, .32, -.46, .29);
+      play(tick+1.06, "piano", reply, .22*level, -.29, .25, .7);
+      play(tick+1.10, "harp", reply+12, .22*level, -.63, .29, .8);
     }
   }
   for (const [tick, a, b] of [[10, third, 81], [26, 79, sixth], [42, 76, 81], [50, 73, 76], [58, 69, 74]]) {
     const duration = tick === 42 || tick === 50 ? .87 : 1.68;
-    play(tick, "long", a, .24, -.48, duration);
-    play(tick, "long", b, .25, .48, duration);
+    play(tick, "long", a, .18, -.61, duration);
+    play(tick, "long", b, .18, .61, duration);
   }
 
   // 最初の一発の後は弦と鍵盤を残す。二小節目から和音を畳みかける。
+  for (const [tick, root, level] of [[14, 45, .30], [18, 38, .43], [22, 45, .32]]) {
+    play(tick, "bass", root, level, 0, .43);
+    play(tick+.07, "vc", root+12, level*.54, .36, .32, .78);
+  }
   const chords = [[10, 5, 38], [26, 5, 38], [32, 3, 38], [36, 3, 38], [40, 2, 38],
                   [42, 3, 36], [46, 4, 36], [50, 7, 33], [58, 16, 38]];
   for (const [tick, length, root] of chords) {
     for (const side of [-1, 1]) {
       const wave = guitar(root, length, random);
-      put(guitars, wave, tick+.05*side, tick === 58 ? .20 : .15, .68*side, 1, length/10, .09);
+      put(guitars, wave, tick+.05*side, tick === 58 ? .14 : .095, .82*side, 1, length/10, .11);
     }
-    play(tick, "bass", root, tick === 58 ? .84 : .69, 0, length/10);
-    play(tick, "vc", root+12, .38, .37);
-    play(tick, "horn", root+19, .39, -.26);
-    play(tick, "brass", root+31, .35, .29);
-    hit(tick, "kick", .89, 0, .91);
-    if ([10, 26, 32, 36, 42, 58].includes(tick)) hit(tick, "crash", .45, [10, 36, 58].includes(tick) ? -.42 : .54, .98);
-    if ([10, 26, 58].includes(tick)) hit(tick+.10, "crash", .24, .47, 1.10);
+    play(tick+.14, "bass", root, tick === 58 ? .64 : .55, 0, length/10);
+    play(tick, "vc", root+12, .34, .37);
+    play(tick, "horn", root+19, .32, -.26);
+    play(tick, "brass", root+31, .25, .29);
+    hit(tick, "kick", .71, 0, .81);
+    if ([10, 26, 32, 36, 42, 58].includes(tick)) hit(tick, "crash", .24, [10, 36, 58].includes(tick) ? -.65 : .61, .98);
+    if ([10, 26, 58].includes(tick)) {
+      hit(tick+.10, "crash", .16, .67, 1.10);
+      hit(tick+.09, "lo", tick === 58 ? .45 : .29, 0, .64);
+    }
   }
   for (const tick of [12, 14, 16, 18, 20, 22, 24, 28, 30, 34, 38]) {
     hit(tick, tick%4 ? "hh" : "open", .25, -.29);
@@ -195,18 +239,23 @@ function render(which, notes) {
                 [49, "loSoft", .33], [51.10, "hiSoft", .28], [52, "lo", .42], [53, "loSoft", .38]];
   for (const [tick, name, level] of toms) hit(tick, name, level, name.startsWith("hi") ? -.31 : .4, .94);
 
+  // シンバルの余韻を逆にたどって最後の一打へ。低いレを弓で残す。
+  const swell = notes.crash.slice(0, 6*TICK).reverse().map((v, i) => v * (i / (6*TICK)) ** 2);
+  put(drums, swell, 52, .38, .35, 1, .6, .012);
+  play(58, "long", 62, .20, .29, 1.97);
+
   // 終止直前に高音を重ね、最後の和音をピアノで拾う。
   const coda = [[46, sixth], [47, 84], [49, sixth], [52, 81], [53, sixth], [55, 81], [56, 79], [57, 76],
                 [58, 81], [59, 86], [60, 81], [62, 74], [66, 74], [67, 81], [68, 86]];
-  for (const [tick, pitch] of coda) play(tick, "piano", pitch, tick < 60 ? .22 : .11, -.17);
-  return [0, 1].map(side => {
+  for (const [tick, pitch] of coda) play(tick, "piano", pitch, tick < 60 ? .22 : .15, -.17);
+  return master([0, 1].map(side => {
     const d = drums[side], b = band[side], k = keys[side], g = guitars[side];
-    presence(d, 1900, 8000, .22);
-    const wet = room(b.map((v, i) => v + .79*k[i] + .59*d[i] + .32*g[i]), side);
-    const mix = filter(b.map((v, i) => v + k[i] + d[i] + g[i] + wet[i]), 56, true);
-    presence(mix, 1600, 6200, .44);
-    return mix.map((v, i) => .68 * Math.tanh(v * 1.09) * Math.min(1, (LENGTH-1-i) / (.36*SR)));
-  });
+    const low = bass[side].map(v => .39 * Math.tanh(4*v));
+    presence(low, 115, 390, .45);
+    const wet = room(b.map((v, i) => v + .76*k[i] + .56*d[i] + .32*g[i]), side);
+    presence(d, 5700, 11500, .25);
+    return filter(b.map((v, i) => v + k[i] + .79*d[i] + g[i] + low[i] + wet[i]), 33, true);
+  }));
 }
 
 const source = new URL("samples/", import.meta.url);

@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftBasePay, floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -106,13 +106,8 @@ function shiftBlock() {
 export function tonariWorkShift() {
   const blocked = shiftBlock();
   const fresh = !blocked && sumiStoryAfterShift();
-  const forecast = async () => {
-    const base = floorShiftBasePay(state.chapter);
-    const rate = floorCommissionPercent(growthFloorPerks(state)?.commission);
-    const note = shiftNote(await floorForecast());
-    return `${fresh ? "【新しい話】" : ""}${note}。基本給${base.toLocaleString("ja-JP")}円＋売上の${rate}%`;
-  };
-  return { slots: SHIFT_SLOTS, blocked, fresh, forecast };
+  const forecast = state.chapter < 5 && !floorProgress().nights ? () => "はじめての店番" : floorForecast;
+  return { venue: "tonari", slots: SHIFT_SLOTS, stamina: SHIFT_STAMINA, blocked, fresh, forecast };
 }
 
 export function tonariMenu({ talks = [], customerOnly = false } = {}) {

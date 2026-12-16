@@ -1,6 +1,7 @@
 // 一台勝負の縦卓。手札を動かすのは交換と確定のときだけ。選択・ヘルプ・履歴は対戦状態を変えない。
 import { el } from "../core/util.js";
 import { CARDS, DECKS, createDuel, swapCard, preview, resolveRound, autoPick, autoCall, canCall } from "./ichidai-duel.js";
+import { sign, suit, picture, handCard, cardForecast, holdToInspect, inspectHand, showdown } from "./ichidai-hand.js";
 import { artUrl, faceUrl } from "./ichidai-art.js";
 import { portrait, prepareIchidaiArt } from "./ichidai-preload.js";
 import { pickLine, triggersOf } from "./ichidai-lines.js";
@@ -10,24 +11,10 @@ import { button, sheet, showHelp, sound } from "./ichidai-help.js";
 export const ICHIDAI_TITLE = "一台勝負";
 const deckName = (id) => DECKS.find((d) => d.id === id)?.name;
 const test = (id, extra) => ({ dataset: { test: "ichi-" + id, ...extra } });
-const sign = (n) => n > 0 ? "+" + n : n < 0 ? "−" + Math.abs(n) : "±0";
 const face = (person) => el("img.ichi-avatar", { src: faceUrl(person.id), alt: "", draggable: "false" });
-const suit = (name) => el("span.ichi-suit", { dataset: { suit: name } }, [el("i"), name]);
-const picture = (id) => el("img", { src: artUrl("card", id), alt: "", draggable: "false" });
 const details = (r) => "熱" + r.base + "　香り" + r.aroma + "　技" + r.skill + (r.bonus ? "　前回+" + r.bonus : "");
 const byScore = (game) => game.seats.map((p, i) => ({ ...p, i })).sort((a, b) => b.score - a.score);
 const active = new WeakMap();
-
-function handCard(card, onclick) {
-  const node = el("button.ichi-card", {
-    type: "button", dataset: { card: card.id, suit: card.suit }, onclick,
-    "aria-label": [card.name, "熱" + sign(card.delta), card.suit, card.text].join("　"),
-  }, [
-    el("span.ichi-illustration", [picture(card.id), el("b.ichi-gem", sign(card.delta)), suit(card.suit)]),
-    el("b.ichi-card-name", card.name), el("span.ichi-skill", card.skill), el("span.ichi-value"),
-  ]);
-  return node;
-}
 
 function order(target, next) {
   return el("div.ichi-order", [
@@ -50,7 +37,7 @@ function scoreboard(row, person, i) {
     el("div.ichi-reveal", row.cards.map(picture)),
     el("div.ichi-score-info", [
       el("b", [person.name, el("span", "熱 " + row.heat)]),
-      el("div", names), el("small", details(row)),
+      el("div", names), el("small", details(row)), el("b.ichi-basic", "札の得点 " + points + "点"),
     ]),
     el("div.ichi-earned", [
       vote ? el("small", "一票 +" + vote) : null, el("strong", "+" + total), el("span", "計 " + score + "点"),
@@ -145,15 +132,22 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     ], schedule);
   }
   root.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || page.inert || root.dataset.phase === "vs") return;
+    if (e.key !== "Escape" || page.inert || root.dataset.phase === "reveal" || root.dataset.phase === "vs") return;
     if (root.dataset.phase === "end") leave();
     else if (root.dataset.phase === "play" && selected.length) { selected = []; updateHand(); }
     else quit();
   });
+  function inspect(index) {
+    if (root.dataset.phase !== "play" || page.inert) return;
+    clearTimeout(timer);
+    sound("card");
+    inspectHand(root, game, selected, select, schedule, index);
+  }
   function header(number) {
     root.dataset.round = String(number);
     return el("header.ichi-header", [
       button("log", "記録", log, "round"),
+      root.dataset.phase === "play" ? button("inspect", "手札", () => inspect(), "round magnify", "手札を大きく見る") : null,
       el("div.ichi-progress", [
         el("b", [number + "口目", el("small", " / " + game.targets.length)]),
         el("div", game.targets.map((_, i) => el("i", { class: i === number - 1 ? "now" : i < number ? "past" : "" }))),
@@ -187,15 +181,17 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     const me = game.seats[0], target = game.targets[game.round];
     quote = game.round ? null : line({ t: "start" }, 1);
     const hand = el("div.ichi-hand", test("hand"), me.hand.map((id, i) => handCard(CARDS[id], () => select(i))));
+    holdToInspect(hand, inspect);
+    hand.append(el("div.ichi-grip", { "aria-hidden": "true" }));
     page.replaceChildren(
       header(game.round + 1),
       el("div.ichi-rivals", people.slice(1).map((p, i) => rival(p, i + 1))),
       order(target, game.targets[game.round + 1]),
       el("div.ichi-self", [face(people[0]), el("b", "あなた"), el("strong", me.score + "点"),
-        el("span.ichi-doubles", "2枚出し ×" + me.doubles),
+        el("span.ichi-doubles", "2枚出し 残" + me.doubles + "回"),
         intro ? null : button("call", "勝負宣言", () => { call = !call; updateHand(); }, "ichi-call")]),
       el("div.ichi-thermo", test("heat", { heat: me.heat }), [
-        el("b", "熱"), ...Array.from({ length: 9 }, (_, i) => el("span", { text: i + 1, class: target.heat === i + 1 ? "goal" : "" })),
+        el("b", "今の熱"), ...Array.from({ length: 9 }, (_, i) => el("span", { text: i + 1, class: target.heat === i + 1 ? "goal" : "" })),
       ]),
       el("div.ichi-preview", { ...test("preview"), "aria-live": "polite" }),
       hand,
@@ -209,7 +205,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
   }
 
   function select(i) {
-    if (page.inert || pilot === "cpu") return;
+    if (page.inert || pilot === "cpu" || root.dataset.phase !== "play") return;
     const max = game.seats[0].doubles ? 2 : 1;
     if (selected.includes(i)) selected = selected.filter((j) => j !== i);
     else if (selected.length < max) selected.push(i);
@@ -231,8 +227,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
   function practiceHint() {
     // 交換したり先に使ったりした札を勧めない。今の熱から1枚で一番点が入る札を示す。
     const options = game.seats[0].hand.map((id, i) => ({ id, ...preview(game, 0, [i]) }));
-    const best = options.sort((a, b) => b.points - a.points || b.nextBonus - a.nextBonus)[0];
-    return "「" + CARDS[best.id].name + "」なら熱" + best.heat + "で" + best.points + "点";
+    return options.sort((a, b) => b.points - a.points || b.nextBonus - a.nextBonus)[0];
   }
   function updateHand(message) {
     const me = game.seats[0], target = game.targets[game.round];
@@ -249,11 +244,20 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     const who = caller == null ? "" : caller === 0 ? "あなた" : multi ? people[caller].name : "相手";
     prize.replaceChildren(el("i"), (who ? who + "が宣言！ 単独トップに" : "単独トップに一票　") + "+" + target.vote * (call ? 2 : 1) + "点");
     const hand = page.querySelector(".ichi-hand");
-    [...hand.children].forEach((node, i) => {
+    const best = !r && intro && settings.assist ? practiceHint() : null;
+    const pairing = settings.assist && selected.length === 1 && me.doubles > 0;
+    hand.classList.toggle("is-choosing", !!r);
+    hand.querySelectorAll(".ichi-card").forEach((node, i) => {
       node.setAttribute("aria-pressed", String(selected.includes(i)));
       const value = node.querySelector(".ichi-value");
       value.hidden = !settings.assist;
-      value.textContent = preview(game, 0, [i]).points + "点";
+      const forecast = cardForecast(game, selected, i);
+      value.textContent = (forecast.pair ? "組で" : "") + forecast.points + "点";
+      node.classList.toggle("is-pair", settings.assist && forecast.pair);
+      node.classList.toggle("is-tip", best?.id === me.hand[i]);
+      const c = CARDS[me.hand[i]];
+      node.setAttribute("aria-label", [c.name, "熱" + sign(c.delta), c.suit, c.text,
+        settings.assist ? value.textContent : ""].join("　"));
     });
     const meter = page.querySelector(".ichi-thermo");
     meter.querySelectorAll("span").forEach((node, i) => {
@@ -263,6 +267,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     const box = page.querySelector(".ichi-preview");
     box.dataset.points = r?.points ?? "";
     box.dataset.heat = r?.heat ?? me.heat;
+    box.classList.toggle("is-perfect", !!r && r.heat === target.heat && r.aroma > 0);
     if (r) {
       const cards = selected.map((i) => CARDS[me.hand[i]]);
       const next = r.nextBonus ? "　次回+" + r.nextBonus : "";
@@ -272,17 +277,24 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
           el("b", r.heat === target.heat ? "ぴったり！" : "目標まで " + sign(target.heat - r.heat)),
           el("strong", "見込み " + r.points + "点"),
         ]),
-        el("small", details(r) + next),
-        el("p", call ? "相手が取っても一票の点は倍。宣言は一度だけ。" :
+        el("small.ichi-points", [details(r), next]),
+        el("p", call ? "相手が取っても一票は倍。宣言は一度だけ。" :
           cards.length === 1 ? cards[0].text : "2枚出し　" + cards.map((c) => c.name).join(" ＋ ")),
+        ...(pairing ? [el("b.ichi-pair-note", "ほかの札の「組で」は2枚の合計点")] : []),
       );
     } else {
       const advice = call ? "相手の一票も倍になります。宣言は一度だけ。" :
         target.caller != null ? "相手が勝負宣言！ 一票の点が倍になります" :
-        intro && settings.assist ? practiceHint() :
+        best ? "「" + CARDS[best.id].name + "」なら熱" + best.heat + "で" + best.points + "点" :
         game.round === 1 && canCall(game) ? "勝負宣言で一票の点が倍に。使えるのは一度だけ" :
-        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "2枚選ぶと、熱と技を重ねられます" : "選んだ1枚を出すか、交換できます";
-      box.replaceChildren(el("b", message || "手札を選んで、熱" + target.heat + "に合わせよう"), el("p", advice));
+        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "1〜2枚を選んで「出す」で確定。長押しで拡大" : "選んだ1枚を出すか、交換できます";
+      const gap = target.heat - me.heat;
+      box.replaceChildren(
+        el("b", [gap ? "熱を" + Math.abs(gap) + (gap > 0 ? "上げる" : "下げる") : "熱を保つ",
+          "　", suit(target.suit), " で＋2点"]),
+        el("p", advice),
+        ...(message ? [el("small", message)] : []),
+      );
     }
     const swapButton = page.querySelector(".swap");
     swapButton.disabled = !me.swaps || selected.length !== 1;
@@ -292,14 +304,22 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     submit.textContent = selected.length === 2 ? "2枚出す" : "1枚出す";
   }
 
-  function commit(picks) {
+  async function commit(picks) {
     if (root.dataset.phase !== "play" || page.inert) return;
     const entry = resolveRound(game, picks, pilot === "cpu" ? autoCall(game, 0, picks) : call);
     if (!entry) return;
     const { rows, target } = entry;
-    root.dataset.phase = "score";
     if (game.result) games.push(game.result);
-    sound("cardPlace");
+    sound("card");
+    if (pilot !== "cpu" && speed === 1 && !reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const hand = page.querySelector(".ichi-hand");
+      const from = picks.map(i => hand.children[i].getBoundingClientRect());
+      root.dataset.phase = "reveal";
+      for (const node of page.children) node.inert = true;
+      await showdown(page, entry, people, from, controller.signal, !!game.result);
+      if (controller.signal.aborted) return;
+    }
+    root.dataset.phase = "score";
     const voter = rows.findIndex((r) => r.vote);
     const index = voter > 0 ? voter : 1;
     const speech = line({ t: "score", res: rows.map((r) => ({ zone: r.heat === target.heat ? "just" : "band" })), voter }, index);
@@ -310,9 +330,11 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
         el("h2.ichi-heading", voter < 0 ? "同点で一票なし" : voter === 0 ? "あなたが一票獲得！" : people[voter].name + "が一票獲得"),
       ]),
       el("div.ichi-rows", rows.map((r, i) => scoreboard(r, people[i], i))),
-      el("div.ichi-comment", speech ?
-        [face(people[index]), el("span.ichi-say", test("say", { line: speech.id }), speech.text)] :
-        [rows[0].nextBonus ? "次の一口に ＋" + rows[0].nextBonus + "点" : "熱 " + rows[0].heat + (game.result ? " でフィニッシュ" : " を次の一口へ")]),
+      el("div.ichi-comment", [
+        speech ? el("div.ichi-dialogue", [face(people[index]), el("span.ichi-say", test("say", { line: speech.id }), speech.text)]) : null,
+        el("b", game.result ? (intro ? "三口" : "七口") + "の合計点で勝負" :
+          "次の一口へ　熱 " + rows[0].heat + (rows[0].nextBonus ? "　ボーナス ＋" + rows[0].nextBonus + "点" : " を持ち越し")),
+      ]),
       button("next", game.result ? "勝負の結果へ" : "次の一口へ", next, "gold"),
     );
     schedule();

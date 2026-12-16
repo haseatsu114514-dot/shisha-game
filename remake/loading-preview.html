@@ -12,19 +12,32 @@ body { display: block; overflow: auto; padding: 20px; }
 .controls h1, .controls p { width: 100%; margin: 0; }
 .controls h1 { font-size: 24px; }
 .controls button, .demo-scene button { min-height: 44px; padding: 8px 16px; background: #32243e; color: #f4ede0; border: 1px solid #cfb37a; border-radius: 4px; cursor: pointer; }
+#flavor { max-width: 100%; font: inherit; min-height: 44px; }
+body:has(.loading-gate:not(.has-flavor)) #cancel { position: fixed; z-index: 1003; top: 4px; right: 4px; }
 .controls button:disabled { opacity: .45; cursor: default; }
 .preview-frame { position: relative; margin: 20px auto; overflow: hidden; }
 #loading-demo { width: 1280px; height: 720px; position: absolute; transform-origin: top left; background: #211a2c; }
 .demo-scene { height: 100%; display: grid; place-content: center; text-align: center; font-size: 26px; }
-#cancel { margin-left: auto; }
 #result { min-height: 2em; }
+/* 銘柄を指定したリンクでは本編と同じ画面を開き、終了後は商品を選ぶ操作だけを出す。 */
+.flavor-only { box-sizing: border-box; display: grid; place-items: center; background: radial-gradient(ellipse at top, #362047, #100b1d 75%); }
+.flavor-only .preview-frame, .flavor-only .controls > :not(h1, .guide, #flavor, [data-demo="flavor"], #another) { display: none; }
+.flavor-only .controls { width: min(100%, 360px); text-align: center; gap: 16px; font-family: "Suien Title", sans-serif; }
+.flavor-only h1 { color: #ffe6ae; letter-spacing: .08em; }
+.flavor-only .guide { font-size: 15px; line-height: 1.8; color: #d6c9ed; }
+.flavor-only select, .flavor-only .controls button { width: 100%; min-height: 50px; border-radius: 12px; border: 1px solid #806992; padding: 0 12px; color: #fff6eb; background: #251c35; }
+.flavor-only .controls [data-demo="flavor"] { color: #180e25; background: #f1d79a; border: 0; font-weight: 700; }
+.flavor-only:has(.loading-gate, .loading-exit-haze) .controls { visibility: hidden; }
 </style>
 </head>
 <body>
 <div class="controls">
-<h1>ロード画面・２コマ漫画の確認</h1>
-<p>所要時間は試験用の模擬処理です。漫画枠は仮表示で、本編の素材・セーブは読み書きしません。</p>
-<a href="craft-preview.html?loading=comic">実際のゲーム画面で漫画付きロードを見る</a>
+<h1>ロード画面の確認</h1>
+<p class="guide">一品選ぶと、読み込みから準備完了までを再生できます。タップか完了から10秒でここに戻ります。本編のセーブや表示順は変わりません。</p>
+<select id="flavor" aria-label="フレーバー"></select>
+<button data-demo="flavor">フレーバー解説</button>
+<button id="another" hidden>次の一品を見る</button>
+<p><a href="craft-preview.html?loading=comic">作業台の漫画プレビュー</a></p>
 <button data-demo="plain">素材なし（約２秒）</button>
 <button data-demo="comic">２コマ枠あり（約２秒）</button>
 <button data-demo="fast">短い処理（画面を出さない）</button>

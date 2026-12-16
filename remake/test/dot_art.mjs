@@ -85,23 +85,6 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
 
-test('chapter 1 uses original art even with a saved photo background preference', () => {
-  try {
-    for (const mode of ['photo', 'blur', 'anime', 'off', 'invalid']) {
-      storage.set(CONFIG_KEY, JSON.stringify({ photoBackgrounds: mode, bgmVolume: .25 }));
-      const cfg = loadConfig();
-      assert.equal('photoBackgrounds' in cfg, false);
-      assert.equal(cfg.bgmVolume, .25);
-      assert.equal(data.sceneBg('bg_street', 'day').url, 'img/backgrounds/bg_street_day.webp');
-      assert.equal(data.sceneBg('bg_street', 'night').url, 'img/backgrounds/bg_street_night.webp');
-      assert.equal(data.sceneBg('bg_title', 'day').url, 'img/backgrounds/bg_title.webp');
-      saveConfig();
-      assert.equal('photoBackgrounds' in JSON.parse(storage.get(CONFIG_KEY)), false);
-    }
-  } finally {
-    storage.delete(CONFIG_KEY);
-  }
-});
 
 test('dot portrait reuses new-variant placement and folds expressions into normal', () => {
   const p = dot.applyDotPortrait(manifest, resolved('tsumugi', 'smile'));

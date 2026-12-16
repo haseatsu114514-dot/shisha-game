@@ -191,7 +191,7 @@ await suite("ch5-catering", async check => {
     await tap("vt-work");
     await tap("vt-work-shift");
     await page.locator(dt("vt-work-start")).waitFor();
-    assert.match(await page.locator(".vt-telop").innerText(), /昼〜夜・2コマ/);
+    assert.match(await page.locator(".vt-telop").innerText(), /昼〜夜（2コマ）/);
     await tap("vt-work-cancel");
     await selectTonari(page);
     const progress = s => [s.day, s.slot, s.money, s.stamina, s.visitedDay, s.baitoCount, offerOf(s)];

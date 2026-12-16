@@ -1,5 +1,3 @@
-import { prepareFoley } from "../core/foley.js";
-
 // One-shot voices use the audio clock, so a frame skip never stretches a sound.
 const hz = key => 440 * 2 ** ((key - 69) / 12);
 
@@ -71,7 +69,7 @@ const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.mi
 // before the first gesture without allocating an AudioContext.
 export function createSound(options = {}) {
   let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
-  let ctx, note, musicBus, effectBus, loop, cancelMusic, foley;
+  let ctx, note, musicBus, effectBus, loop, cancelMusic;
   let muted = false, paused = false, closed = false;
 
   function setVolume(next = {}) {
@@ -129,7 +127,6 @@ export function createSound(options = {}) {
       musicBus.connect(ctx.destination);
       effectBus.connect(ctx.destination);
       note = instruments(effectBus);
-      foley = prepareFoley(ctx, "axeHit", "axeKill");
       queueMusic();
     }
     sync();
@@ -138,8 +135,6 @@ export function createSound(options = {}) {
   function play(name, count = 2) {
     if (!ctx || !se || muted || paused || closed) return;
     const t = ctx.currentTime;
-    if (name === "hit" && foley("axeHit", effectBus, 1.96, t)) return;
-    if (name === "kill" && foley("axeKill", effectBus, 2.1, t)) return;
     const chime = (keys, speed, volume, delay = .025) => keys.forEach((key, i) => {
       const at = t + delay + i * speed;
       note(at, "triangle", hz(key), volume, .48);
@@ -149,7 +144,11 @@ export function createSound(options = {}) {
     switch (name) {
       case "tap": note(t, "triangle", 740, .12, .075, 525); break;
       case "lock": note(t, "square", 880, .062, .067, 1100); break;
-      case "call": chime([76, 81, 85], .065, .115); break;
+      case "call":
+        note(t, "noise", 410, .17, .18, 4200, .085);
+        note(t + .12, "sine", 175, .23, .21, 58);
+        chime([76, 81, 85, 88], .047, .12, .05);
+        break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
       case "throw":
@@ -219,7 +218,7 @@ export function createSound(options = {}) {
       musicBus?.disconnect();
       effectBus?.disconnect();
       ctx?.close().catch(() => {});
-      ctx = note = musicBus = effectBus = loop = cancelMusic = foley = null;
+      ctx = note = musicBus = effectBus = loop = cancelMusic = null;
     },
   };
 }

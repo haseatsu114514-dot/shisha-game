@@ -207,11 +207,11 @@ const spotNow = entry => {
   }
   // 初回の一台の後に「仕事」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
-    const { slots } = FLOOR_VENUES.dubai.entry;
-    const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
-    const workShift = { slots, note: `昼〜夜（${slots}コマ）・${pay}`, blocked: dubaiShiftBlock(state) };
+    const { slots, stamina } = FLOOR_VENUES.dubai.entry;
+    const workShift = { venue: "dubai", slots, stamina, blocked: dubaiShiftBlock(state) };
     if (portraitOnly()) return { ...current, workShift };
     // 旧舞台では入店後にシフトを選ぶため、一台分を持っていない日も入店できるようにする。
+    const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
     const shiftNote = dubaiShiftOpen(state)
       ? `昼はシフト（店番・2コマ・${pay}）にも入れる。`
       : "シフト（店番・2コマ）は昼から入れる。";

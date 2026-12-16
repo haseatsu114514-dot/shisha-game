@@ -219,7 +219,7 @@ export async function checkMapActionLayout(page, spot, actionId) {
     assert(button.height >= 48 && button.width >= 44
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
     const { artwork, mark, action, label, arrow } = layout;
-    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事"] : ["VS", "挑む"], context);
+    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事する"] : ["VS", "挑む"], context);
     assert(label.left >= artwork.left && label.right <= artwork.right
       && label.top >= artwork.top && label.bottom <= artwork.bottom,
       `${context}: the whole action label fits inside its background`);

@@ -53,6 +53,7 @@ try {
 
   // 本体はフォルダごと新しい名前で読む。プレビュー用・古い index.html のために js/ も残す
   assert.match(html, /import\("\.\/js-abc1234\/bundle\/main\.js"\)/);
+  assert(html.includes('import("./js-abc1234/core/loading-flavor-view.js")'));
   assert.doesNotMatch(html, /import\("\.\/js\/main\.js"\)/);
   assert.doesNotMatch(html, /import\("\.\/js\/bundle\/main\.js"\)/);
   assert.match(html, /href="js-abc1234\/bundle\/main\.js"/);
@@ -86,9 +87,7 @@ try {
   assert.match(html, /<link rel="preload" as="image" href="img\/ui\/ui_title_logo_rich\.webp">/);
   // 起動画面の背景は共通ロード画面の CSS（css/loading.css → bundle-2.css）にある。画像の url() は版を付けない
   const lastBundle = JSON.parse(fs.readFileSync(path.join(remake, "css/bundles.json"), "utf8")).segments.at(-1).out;
-  const backdrop = "img/ui/loading/loading_bg.webp";
-  assert.ok(html.includes(`rel="preload" as="image" href="${backdrop}"`));
-  assert.ok(fs.readFileSync(path.join(out, "css", lastBundle), "utf8").includes(`url("../${backdrop}")`));
+  assert.match(fs.readFileSync(path.join(out, "css", lastBundle), "utf8"), /url\("\.\.\/img\/ui\/loading\/loading_bg\.webp"\)/);
 
   // CSS の @import は版付き。フォントの url() は中身のハッシュ付きで、先読みと同じ URL になる
   const trpg = fs.readFileSync(path.join(out, "css/trpg.css"), "utf8");

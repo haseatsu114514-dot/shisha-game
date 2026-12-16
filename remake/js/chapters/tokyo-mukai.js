@@ -22,9 +22,9 @@ export const MUKAI_SHIFT_STAMINA = -14;
 export const MUKAI_SHIFT_FLAG = "_mukai_shift_day"; // 最後に mukai のシフトに入った通算日（誘いの間隔に使う）
 
 /** 地図の「仕事」。昼・夜どちらからでも1行動で店番できる。 */
-export function mukaiWorkShift(value = state) {
+export function mukaiWorkShift() {
   const { slots } = FLOOR_VENUES.mukai.entry;
-  return { note: `${slots}行動・${mukaiShiftPayText(value)}`, slots, blocked: "" };
+  return { venue: "mukai", slots, stamina: -MUKAI_SHIFT_STAMINA, blocked: "" };
 }
 
 export const MUKAI_SEAT = Object.freeze({ label: "客席で一服する（1行動）", value: "seat", test: "tokyo-mukai-seat" });

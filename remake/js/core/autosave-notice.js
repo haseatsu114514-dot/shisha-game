@@ -20,7 +20,7 @@ export function installAutosaveNotice() {
   const show = (text) => {
     if (document.hidden || document.documentElement.dataset.vt !== "on" || document.body.dataset.screen === "title") return;
     // 続けて保存しても、同じ印を出し直さず表示時間だけ延ばす。
-    if (status.textContent !== text) status.textContent = text;
+    if (status.textContent !== text) status.replaceChildren(el("i.vt-save-mark", { "aria-hidden": "true" }), text);
     clearTimeout(timer);
     timer = setTimeout(dismiss, VISIBLE_MS);
   };

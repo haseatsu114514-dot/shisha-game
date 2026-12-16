@@ -167,7 +167,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!available() || input) return;
     direction = flow; input = token; last = performance.now();
     if (flow === "pour") closeFaucet = startFaucet();
-    else if (q > 0) { SE.waterSpill(); nextWaterSound = last + 260; }
+    else if (q > 0) { SE.pour(); nextWaterSound = last + 260; }
     velocity += flow === "pour" ? 15 : -12;
     render();
     wake();
@@ -251,7 +251,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (!available()) stop();
     advance(now);
     if (direction === "drain" && q > 0 && now >= nextWaterSound) {
-      SE.waterSpill(); nextWaterSound = now + 260;
+      SE.pour(); nextWaterSound = now + 260;
     }
     const dt = Math.min(.05, Math.max(0, now - previous) / 1000); previous = now;
     // 波だけ安定化用にdtを制限する。実qには制限せず実経過秒を使う。
@@ -299,8 +299,11 @@ export async function stepWater(cs) {
   const preview = () => {
     if (level === null) return;
     const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0, cs.equip?.rig);
-    if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
-    cs.waterRankPreview = reading;
+    // 最初の一滴で満タンにならないよう、下の黄色い線まで注いだ分を反映。吸い感そのものは採点しない。
+    const progress = Math.min(1, Math.floor(100 * level / WATER.low) / 100);
+    const last = cs.waterRankPreview;
+    if (last?.score === reading.score && last.zone === reading.zone && last.progress === progress) return;
+    cs.waterRankPreview = { ...reading, progress };
     refreshBench();
   };
   view = mountWater(panel, { quantity, coached, lightLesson, guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {

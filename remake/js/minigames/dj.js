@@ -15,7 +15,7 @@ const festival = PARTIES.find(party => party.id === "festival");
 export const DJ_COURSES = Object.freeze([
   DJ_SETS[0], Object.freeze({ ...DJ_SETS[0], name: festival.name, party: festival }), ...DJ_SETS.slice(1),
 ]);
-/** セットの段を除いた説明（「入門・ズレなし」→「ズレなし」）。段の名前と並べる時に重ねない。 */
+/** セットの段を除いた説明（「入門・判定は広め」→「判定は広め」）。段の名前と並べる時に重ねない。 */
 export const djSetNote = set => String(set?.label || "").replace(/^(入門|本命|上級)・/, "");
 const rankIndex = rank => DJ_RANKS.indexOf(rank);
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;

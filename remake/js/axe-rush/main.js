@@ -1,11 +1,12 @@
+import { loadArms, loadRival } from "./arms.js";
+import { loadVenue } from "./board.js";
 import { createSound } from "./sound.js";
 import { Play, tiles } from "./play.js";
 import { DIVISIONS, KILLS, canCall, killState } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT, axeEffect } from "../minigames/axe-equipment.js";
-import { COMPANIONS } from "../minigames/axe-companions.js";
 import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js";
 import { killPlaces } from "../minigames/axe-presentation.js";
-import { icon, portrait, titles, help } from "./ui.js";
+import { CAST, icon, portrait, rivalPose, setPose, drawCover, titles, help } from "./ui.js";
 
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
@@ -91,6 +92,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     }
   }
   function home() {
+    root.focus({ preventScroll: true });
+    loadArms();
     const art = new URL("../../axe-rush/", import.meta.url).href;
     for (const key of Object.keys(game.dataset)) delete game.dataset[key];
     game.innerHTML = `<section class="ar-screen home">
@@ -99,7 +102,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="square" data-action="sound" aria-label="${soundName}" aria-pressed="${!muted}">${icon(muted ? "mute" : "sound")}</button>
     </div>
     <div class="cover">
-      <img class="hero" src="${art}hajime.webp" alt="斧投げに挑むはじめ">
+      <img class="hero" src="${portrait("hajime", "smug")}" alt="斧投げに挑むはじめ">
+      <canvas width="720" height="720" class="cover-axe" aria-hidden="true"></canvas>
       <h1 class="logo"><img src="${art}logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
     </div>
     <div class="menu">
@@ -109,6 +113,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("arrow")}</button>
     </div>
   </section>`;
+    drawCover(game.querySelector(".cover-axe"));
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
       league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
@@ -156,52 +161,59 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
   }
 
-  function setup() {
-    const { mode, opponent, gearId } = options;
+  function setup(tuning = false) {
+    root.focus({ preventScroll: true });
+    const { mode, opponent, gearId, division, difficulty, bestOf } = options;
     const vs = mode === "versus";
+    const people = vs ? ["hiyori", "maki"] : ["hiyori", "shark"];
+    if (vs && adamUnlocked(storage)) people.push("adam");
+    const levels = { easy: "やさしい", normal: "ふつう", hard: "むずかしい" };
+    const lengths = { 1: "1ゲーム", 3: "2本先取" };
+    const gear = AXE_EQUIPMENT[gearId];
+    const summary = [
+      ...(vs ? [levels[difficulty] || "裏ボス戦", lengths[bestOf]] : []),
+      DIVISIONS[division].name, gear.short || gear.name,
+    ].join(" ・ ");
     const group = (label, key, items) =>
-      `<h3>${label}</h3><div class="group">${Object.entries(items)
-        .map(
-          ([value, text]) =>
+      `<div class="setting" role="group" aria-label="${label}"><b>${label}</b>${Object.entries(items)
+        .map(([value, text]) =>
             `<button data-key="${key}" data-value="${value}" aria-pressed="${String(options[key]) === value}">${text}</button>`
-        )
-        .join("")}</div>`;
-    const who = vs
-      ? adamUnlocked(storage)
-        ? { hiyori: "ひより", adam: "アダム" }
-        : { hiyori: "ひより" }
-      : { hiyori: "ひより", shark: "サメちゃん" };
-    sheet(
-      titles[mode],
-      `
-    ${group(vs ? "対戦相手" : "応援", "opponent", who)}
-    ${vs ? (opponent === "adam" ? "<p>裏ボス戦</p>" : group("強さ", "difficulty", { easy: "やさしい", normal: "ふつう", hard: "むずかしい" })) : ""}
-    ${vs ? group("本数", "bestOf", { 1: "1ゲーム", 3: "2本先取" }) : ""}
-    ${
-      mode === "practice"
-        ? ""
-        : group(
-            "部門",
-            "division",
-            Object.fromEntries(
-              Object.entries(DIVISIONS)
-                .filter(([k]) => !extra || preset.divisions.includes(k))
-                .map(([k, v]) => [k, v.name])
-            )
-          ) + `<p>${DIVISIONS[options.division].note}</p>`
-    }
-    <h3>斧を選ぶ</h3>
-    <select aria-label="斧を選ぶ">${Object.values(AXE_EQUIPMENT)
-      .filter((g) => !extra || preset.axes.includes(g.id))
-      .map((g) => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`)
-      .join("")}</select>
-    <p id="gear">${axeEffect(AXE_EQUIPMENT[gearId])}</p>`,
-      `<button class="square" data-action="help" aria-label="遊び方">${icon("help")}</button><button class="playbtn primary" data-action="start">${icon("play")}始める</button>`
-    );
+        ).join("")}</div>`;
+    const divisions = Object.fromEntries(Object.entries(DIVISIONS)
+      .filter(([id]) => !extra || preset.divisions.includes(id))
+      .map(([id, d]) => [id, d.name]));
+    const rivals = people.map(id => {
+      const selected = id === opponent;
+      const art = vs ? rivalPose(id, "watch", "avatar") : `<img alt="" src="${portrait(id, CAST[id].faces[selected ? 1 : 0])}">`;
+      return `<button data-key="opponent" data-value="${id}" aria-pressed="${selected}">
+        ${art}<strong>${CAST[id].name}</strong>
+      </button>`;
+    }).join("");
+    game.innerHTML = `<section class="ar-screen lineup">
+      <div class="topbar">
+        <button class="exit" data-action="${tuning ? "lineup" : "menu"}">${icon("arrow")}戻る</button>
+        <button data-action="help" aria-label="遊び方">${icon("help")}</button>
+      </div>
+      <h2>${tuning ? "ルールと斧" : vs ? "誰と投げる？" : "応援する人"}</h2>
+      ${tuning ? `<div class="settings">
+        ${vs && opponent !== "adam" ? group("強さ", "difficulty", levels) : ""}
+        ${vs ? group("本数", "bestOf", lengths) : ""}
+        ${mode === "practice" ? "" : group("部門", "division", divisions) + `<p>${DIVISIONS[division].note}</p>`}
+        <label class="setting"><b>斧</b><select aria-label="斧を選ぶ">${Object.values(AXE_EQUIPMENT)
+          .filter(g => !extra || preset.axes.includes(g.id))
+          .map(g => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`).join("")}</select></label>
+        <p class="gear-effect">${axeEffect(gear)}</p>
+      </div>` : `${vs ? rivalPose(opponent, "windup", "featured") : ""}
+      <div class="rivals" role="group" aria-label="${vs ? "対戦相手" : "応援"}">${rivals}</div>
+      <button class="rules-link" data-action="tune">${summary}${icon("arrow")}</button>`}
+      <button class="action" data-action="start">${icon("play")}${vs ? CAST[opponent].name + "と勝負" : "始める"}</button>
+    </section>`;
+    for (const frame of game.querySelectorAll(".pose")) setPose(frame, frame.dataset.pose);
   }
-  modal.addEventListener("change", (e) => {
+  on(game, "change", (e) => {
+    if (!e.target.matches(".lineup select")) return;
     options.gearId = e.target.value;
-    modal.querySelector("#gear").textContent = axeEffect(AXE_EQUIPMENT[options.gearId]);
+    game.querySelector(".gear-effect").textContent = axeEffect(AXE_EQUIPMENT[options.gearId]);
   });
 
   async function dialogue({ mode, tutorial, opponent }) {
@@ -212,7 +224,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     ).json();
     const lines = tutorial
       ? data.dialogues.flatMap((d) => d.lines)
-      : (opponent === "adam" ? data.axe_versus.adam : data.axe_versus).lines;
+      : (opponent === "hiyori" ? data.axe_versus : data.axe_versus[opponent]).lines;
     return Object.fromEntries(lines.map((l) => [l.id, l.text]));
   }
   async function start() {
@@ -223,7 +235,10 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.replaceChildren();
     game.inert = true;
     try {
-      const lines = await dialogue(options);
+      const [lines] = await Promise.all([
+        dialogue(options), loadArms().decode(), loadVenue(),
+        options.mode === "versus" && loadRival(options.opponent),
+      ]);
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");
@@ -268,7 +283,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     sheet(
       "一時停止",
       `<p>${titles[s.tutorial ? "lesson" : s.mode]} ・ ${DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
-    ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${COMPANIONS[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
+    ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${CAST[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
     ${goals(s)}
     <div class="group utility"><button data-action="help">遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button></div>
     <button class="back" data-action="leave">ゲームをやめる</button>`,
@@ -280,12 +295,19 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const s = play.session,
       n = s.rules.throws,
       state = killState(s.shots, n);
+    // Reuse pause, focus management and Escape, but put the choices directly
+    // on the lane. The inert playfield cannot start aiming under a tap.
+    const targets = KILLS.map((k) => {
+      const { left, top } = play.board.position(k);
+      return `<button data-kill="${k.id}" aria-label="${killPlaces[k.id]}の青" style="left:${left}%;top:${top}%"
+        ${canCall(k.id, s.shots, n) ? "" : "disabled"}></button>`;
+    });
     sheet(
-      "キルショット",
-      `<p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b></p>
-    <p>宣言は構える前まで。宣言した青以外は0点。成功した高さは左右とも閉じます。${state.mustRow ? "追加分は直前と反対の高さ限定。" : ""}</p>
-    <div class="pair choices">${KILLS.map((k) => `<button class="playbtn" data-kill="${k.id}" ${canCall(k.id, s.shots, n) ? "" : "disabled"}>${icon("diamond")}${killPlaces[k.id]}</button>`).join("")}</div>`,
-      '<button class="playbtn" data-kill="">宣言しない</button>'
+      "青い的をタップ",
+      `<div class="choices">${targets.join("")}</div>
+      <p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b><br>
+      宣言した青以外は0点。${state.mustRow ? "追加分は反対の高さ限定。" : "当てた高さは両側とも閉鎖。"}</p>`,
+      '<button class="action" data-kill="">宣言しない</button>'
     );
   }
   function finish(result) {
@@ -294,7 +316,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const gameResult = series?.games.at(-1);
     const victory = series?.winner || gameResult?.winner;
     const heading = tutorial ? "レッスン完了" : match ? (victory === "player" ? "勝利！" : "敗北") : "リザルト";
-    const line = play.speak("summary");
+    const line = play.speak("summary", victory);
     const key = [options.mode, options.division, options.gearId].join("/");
     const best = locked ? 0 : Number(storage.getItem(key)) || 0;
     if (!locked && !match && !tutorial && total > best) storage.setItem(key, String(total));
@@ -304,7 +326,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       `<div class="results">
     ${
       match
-        ? `<h3>あなた　${match.playerTotal} – ${match.opponentTotal}　${COMPANIONS[options.opponent].name}</h3>
+        ? `<h3>はじめ　${match.playerTotal} – ${match.opponentTotal}　${CAST[options.opponent].name}</h3>
       ${match.suddenDeath ? `<p>サドンデス　${match.suddenDeath.rounds} 組目で決着</p>` : ""}
       ${series.bestOf === 3 ? `<p>ゲーム数　${series.wins.player} – ${series.wins.opponent}</p>` : ""}`
         : ""
@@ -316,8 +338,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
         : ""
     }
     ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
-    <div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>
-    ${match ? `<div class="slots">${tiles(match.opponent, 10)}</div>` : ""}
+    <div class="slots">${match ? "<small>はじめ</small>" : ""}${tiles(play.session.shots, play.session.rules.throws)}</div>
+    ${match ? `<div class="slots"><small>${CAST[options.opponent].name}</small>${tiles(match.opponent, 10)}</div>` : ""}
     <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
     <p class="quote"></p></div>${goals(play.session)}`,
       locked && completed
@@ -374,9 +396,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       } else setup();
     } else if (key) {
       options[key] = key === "bestOf" ? Number(value) : value;
-      if (key === "opponent") options.difficulty = value === "adam" ? "secret" : "normal";
-      setup();
-      modal.querySelector(`[data-key="${key}"][aria-pressed=true]`).focus({ preventScroll: true });
+      if (key === "opponent") {
+        if (value === "adam") options.difficulty = "secret";
+        else if (options.difficulty === "secret") options.difficulty = "normal";
+      }
+      setup(key !== "opponent");
+      game.querySelector(`[data-key="${key}"][aria-pressed=true]`).focus({ preventScroll: true });
     } else if (kill !== undefined) {
       close();
       play.declare(kill || null);
@@ -384,6 +409,15 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       switch (action) {
         case "close":
           close();
+          break;
+        case "tune":
+          setup(true);
+          break;
+        case "lineup":
+          setup();
+          break;
+        case "menu":
+          home();
           break;
         case "start":
           start();
@@ -396,7 +430,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           }
           break;
         case "help":
-          returnFromHelp = !play ? setup : modal.open ? pause : close;
+          returnFromHelp = play && modal.open ? pause : close;
           sheet("遊び方", help, '<button class="playbtn" data-action="back">戻る</button>', false);
           break;
         case "back":
@@ -475,7 +509,10 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     }
     if (e.key !== "Escape" || e.repeat || busy) return;
     e.preventDefault();
-    if (!modal.open) play ? pause() : leaveTitle();
+    if (!modal.open && game.querySelector(".lineup")) {
+      if (game.querySelector(".settings")) setup();
+      else home();
+    } else if (!modal.open) play ? pause() : leaveTitle();
     else if (modal.querySelector("[data-action=back]")) returnFromHelp();
     else if (modal.dataset.dismiss === "true") close();
     else if (modal.querySelector("[data-action=resume]")) {

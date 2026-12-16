@@ -9,11 +9,22 @@ const tournament = JSON.parse(read("data/dialogue/ch1_tournament.json"));
 const after = tournament.dialogues.find(d => d.dialogue_id === "ch1_tournament_after");
 assert(after);
 // 会話演出の印（[pause] 等。#2828）は表示に出ないので、外して比べる
-const lines = after.lines.map(line => (line.text || "").replace(/\[\/?[a-z]+\]/g, ""));
-assert(lines.includes("……今日の煙、すごかったです。きれいでした。……でも"));
-assert(lines.includes("……最後の方の、はじめさんの顔。少しだけ、浮かれて見えました"));
-assert(lines.includes("ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"));
-assert(!lines.some(text => text.includes("濁ってた") || text.includes("優勝した日の煙が")));
+const spoken = lines => lines.map(line => (line.text || "").replace(/\[\/?[a-z]+\]/g, ""));
+const signoff = after.lines.find(line => line.next_true === "ta_drawing_goodnight");
+assert.equal(signoff?.flag, "_tsumugi_contest_submitted");
+assert.equal(signoff.next_false, "ta_face_goodnight");
+const noDrawing = spoken(after.branches[signoff.next_false]);
+assert(noDrawing.includes("……今日の煙、すごかったです。きれいでした。……でも"));
+assert(noDrawing.includes("……最後の方の、はじめさんの顔。少しだけ、浮かれて見えました"));
+assert(noDrawing.includes("ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"));
+const drawing = spoken(after.branches[signoff.next_true]);
+assert(drawing.includes("鞄の留め具が、かちりと鳴った。俺は写真の送り先をもう一人選んだ。"));
+assert(!drawing.some(text => text.includes("浮かれて")));
+for (const key of [signoff.next_true, signoff.next_false]) {
+  assert(after.branches[key].some(line => line.flag === "_shuraba_ch1" && line.next_true === "ta_shuraba_tsumugi"));
+}
+const allText = spoken([...after.lines, ...Object.values(after.branches).flat()]);
+assert(!allText.some(text => text.includes("濁ってた") || text.includes("優勝した日の煙が")));
 for (const flag of ["_met_tsumugi", "_tsumugi_contest_submitted"]) {
   assert(after.lines.some(line => line.type === "condition" && line.condition_type === "flag" && line.flag === flag));
 }

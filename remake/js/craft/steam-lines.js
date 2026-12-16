@@ -1,5 +1,5 @@
 // 通路の片側だけを定義し、同じ拍の左右を必ず一緒に出す。光線はすべて上端から。
-// [通路の縁からの距離px, 発射拍, 光線の長さ（盤の高さ比）]
+// [通路の縁からの距離px, 発射拍, 下端に届くまでの時間の係数]
 const LASERS = {
   gateBeam:    { chapter: 1, columns: [[22, 0, .42], [82, 1, .76]] },
   twinBeam:    { chapter: 1, columns: [[24, 2, .84], [104, 0, .84]] },
@@ -51,13 +51,16 @@ export function lineWaveShots(plan, width, height, speed) {
   const shots = [];
   for (const [offset, beat, size] of parts) {
     const delay = (alternate ? lastBeat - beat : beat) * .16;
-    const h = panel ? size ?? panel.h : height * size;
+    const h = panel ? size ?? panel.h : height;
+    // 長短の違いは到達するまでの時間で表す。総時間を保ち、最後の0.25秒で上端から光を切る。
     const shape = panel
       ? { type: "light-bar", y: -h / 2, w: panel.w, h, angle: Math.PI / 2, speed: speed * .78 }
       : { type: "laser", y: h / 2, w: 7 + chapter, h, angle: 0, speed: 0,
-        grow: .22 + .26 * size, hold: .38 + .035 * chapter, retract: .16 };
+        grow: .22 + .26 * size, hold: .29 + .035 * chapter, drain: .25 };
     for (const sign of [-1, 1]) {
-      shots.push({ ...shape, x: openingX + sign * (halfGap + offset), delay });
+      const shot = { ...shape, x: openingX + sign * (halfGap + offset), delay };
+      if (panel) shot.path = { sign, gate: (150 - offset) * .84 };
+      shots.push(shot);
     }
   }
   return shots.sort((a, b) => a.delay - b.delay);

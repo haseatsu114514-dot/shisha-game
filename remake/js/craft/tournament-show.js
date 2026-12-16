@@ -578,9 +578,8 @@ export async function eyecatch(host, { title = "", sub = "", note = "", ms = 125
  * @param o.event 大会名（見出しの上の小さな帯）
  * @param o.face  はじめの表情（第2章の優勝は、味のしない舌を抱えたまま笑わない）
  * @param o.host  重ねる所（第4章の結果はモーダルの上に出すので #modal）
- * @param o.applause 票の確定から会話を挟む第1章だけ、見出しに合わせてもう一度拍手。優勝の合図は各章の票の確定時に鳴らす。
  */
-export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = null, host = layers.fx, applause = false } = {}) {
+export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = null, host = layers.fx } = {}) {
   if (!showMoves() || !host) return;
   const win = rank === 1, metal = metalOf(rank);
   // 優勝は文字を含む生成紋章。届かなかった時は紋章を順位の後ろに薄く敷く。
@@ -603,10 +602,8 @@ export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = nul
   await sleep(30);
   node.classList.add("show");
   node.focus({ preventScroll: true });
-  if (win) {
-    if (applause) SE.crowd?.(2.6);
-    showConfetti(node, { count: 150, ms: 5200 }); flash("gold");
-  } else SE.stamp?.();
+  if (win) { SE.fanfare?.(); SE.crowd?.(2.6); showConfetti(node, { count: 150, ms: 5200 }); flash("gold"); }
+  else SE.stamp?.();
   await holdOrTap(node, win ? 3600 : 2200);
   node.classList.add("out");
   await sleep(380);

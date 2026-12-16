@@ -3,7 +3,6 @@
 // 音程のある音は D と A だけ（5曲のキー A minor・C major・F major・D minor のどれにも入っている音）。
 // 大きさは feel.mjs の FEEL.sfx（出来事が大きいほど大きい）。WebAudio の部品が無い環境（テストの注入コンテキスト）では何もしない。
 import { FEEL } from './feel.mjs';
-import { prepareFoley } from '../../js/core/foley.js';
 const SAMPLES = { cheer: 'minigame/axe_cheer.wav', applause: 'crowd_applause_01.mp3' }; // どちらも本編で使っている録音（assets/audio/se/）
 const BUS = .42; // 曲（出口の音量 0.18）と並べて聞こえる大きさへ合わせる係数
 export class DJSfx {
@@ -14,7 +13,6 @@ export class DJSfx {
     if (!c || c.state === 'closed' || !c.createOscillator || !c.createBiquadFilter || !c.createBuffer) return null;
     if (this.context !== c) {
       this.context = c; this.bus = c.createGain(); this.bus.connect(c.destination); this.samples = {};
-      this.foley = prepareFoley(c, 'clap');
       const length = Math.round(c.sampleRate * .6); this.noise = c.createBuffer(1, length, c.sampleRate);
       const data = this.noise.getChannelData?.(0); if (data) { let seed = 9; for (let i = 0; i < length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; data[i] = seed / 2147483648 - 1; } }
       for (const [name, file] of Object.entries(SAMPLES)) this.samples[name] = fetch(new URL('../../../assets/audio/se/' + file, import.meta.url))
@@ -47,7 +45,7 @@ export class DJSfx {
   clap(at) { const g = FEEL.sfx.clap; this.burst({ freq: 1500, at, dur: .09, gain: g }); this.burst({ freq: 2300, at: at + .012, dur: .07, gain: g * .7 }); }
   up(at) { const g = FEEL.sfx.up; this.tone({ type: 'triangle', from: 587.33, at, dur: .09, gain: g }); this.tone({ type: 'triangle', from: 880, at: at + .09, dur: .14, gain: g }); }
   down(at) { const g = FEEL.sfx.down; this.tone({ type: 'triangle', from: 440, at, dur: .1, gain: g }); this.tone({ type: 'triangle', from: 293.66, at: at + .1, dur: .18, gain: g }); }
-  /** name: tick / reserve / entry / combo / broken / nope / slip / fix / transition / pick / finish / stamp。鳴らしたら true。 */
+  /** name: tick / entry / combo / broken / nope / slip / fix / transition / pick / finish / stamp。鳴らしたら true。 */
   play(name, arg = {}) {
     const c = this.ready(); if (!c) return false;
     const S = FEEL.sfx, now = c.currentTime, at = Math.max(now, Number.isFinite(arg.at) ? arg.at : now);
@@ -60,15 +58,11 @@ export class DJSfx {
       else { this.tone({ type: 'triangle', from: 260, to: 110, at, dur: .2, gain: S.stumble }); this.burst({ freq: 700, at, dur: .09, gain: S.stumble * .6 }); }
     } else if (name === 'combo') {
       const n = arg.combo, claps = n >= 32 ? 3 : n >= 16 ? 2 : 1;
-      for (let i = 0; i < claps; i++) {
-        const beat = at + i * .11;
-        if (!this.foley('clap', this.bus, S.clap * .92, beat)) this.clap(beat);
-      }
+      for (let i = 0; i < claps; i++) this.clap(at + i * .11);
       if (n >= 16) this.sample('cheer', { gain: S.cheer[`combo${Math.min(32, n)}`] || 0, at, rate: 1.08 });
     } else if (name === 'broken') this.tone({ from: 95, to: 60, at, dur: .12, gain: S.thud });
     // ズレ（DJG）: レコードが滑るような、たわむ音。直した瞬間は、はまる音（高いクリック2つ）
     else if (name === 'nope') this.tone({ from: 110, to: 80, at, dur: .07, gain: S.thud * .7 }); // 押せない ▶ を押した
-    else if (name === 'reserve') { this.tone({ type: 'triangle', from: 1174.66, at, dur: .05, gain: S.reserve }); this.tone({ type: 'triangle', from: 1760, at: at + .05, dur: .06, gain: S.reserve * .8 }); } // 予約（#2456）: 早めの ▶ を受け付けた。入りの衝撃は 0 の瞬間に鳴る
     else if (name === 'slip') { this.tone({ type: 'triangle', from: 440, to: 392, at, dur: .16, gain: S.slip }); this.tone({ type: 'triangle', from: 392, to: 440, at: at + .16, dur: .14, gain: S.slip * .8 }); }
     else if (name === 'fix') { this.tone({ from: 1568, at, dur: .03, gain: S.fix }); this.tone({ from: 2093, at: at + .06, dur: .05, gain: S.fix }); this.clap(at + .06); }
     else if (name === 'transition') {

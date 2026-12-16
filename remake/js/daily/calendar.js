@@ -655,6 +655,7 @@ async function takeAction() {
   };
   const spotId = await chooseSpot({
     ...mapOptions,
+    allowBattle: true,
     reminder: [mapOptions.reminder || respecMapNotice(state),
       tournamentEve() ? "大会前夜。今夜発病すると、明朝は休養できず不調で本番に入る。" : ""].filter(Boolean).join(" ／ "),
     visitBlock,
@@ -668,10 +669,10 @@ async function takeAction() {
     onBeforeGo: async (destination, shift) => {
       const owner = state;
       if (shift) {
-        const body = shift.forecast ? await shift.forecast() : shift.note;
+        const [{ workTicket }, forecast] = await Promise.all([import("./work-ticket.js"), shift.forecast?.()]);
         if (state !== owner || !isChoosingDestination()) return false;
-        const start = await modal({ title: `${destination.label}で店番`, body,
-          options: [{ label: "仕事する", value: true, primary: true, test: "work-start" },
+        const start = await modal({ ...workTicket(shift, forecast),
+          options: [{ label: "シフトに入る", value: true, primary: true, test: "work-start" },
             { label: "戻る", value: false, test: "work-cancel" }] });
         if (!start || state !== owner) return false;
       }
@@ -683,6 +684,12 @@ async function takeAction() {
       return confirmLimeReminder(destination, { spendsAction, slotsUsed: shift?.slots });
     },
   });
+  if (spotId?.battle) {
+    const owner = state;
+    const { runRivalBattle } = await import("./rival-battle.js");
+    if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
+    return;
+  }
   if (spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ
   // 廃止前の rest:practice も通常の帰宅として扱う（#783）。
   const [baseId, mode] = String(spotId).split(":");
@@ -1223,7 +1230,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   const homeOwner = state;
   await showSumiRigAtHome();
   if (state !== homeOwner) return;
-  // 夜の行動を終え、自分の台と葉12gがあれば家シーシャを選べる。大会前夜は聞かない。
+  // 夜の行動を終え、余力があるときだけ家シーシャを選べる。大会前夜は聞かない。
   // 家に台が無い泊まり先（第5章の東京の屋根裏）では聞かない。
   if (chapterDef.homeShisha?.() !== false && await runHomeShisha({ eve: tournamentEve() })) await bannersIdle();
   delete state.flags._home_trial_plan; // 予約方式の旧セーブを読んだ場合も持ち越さない

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>針間ヨル・クラブSEAMの二枚のレコードと縫い目</title>
+  <defs>
+    <g id="track" fill="none" stroke="#fff">
+      <circle r="104" stroke-width="2"/>
+      <circle r="98" stroke-width="4" stroke-dasharray="5 3.103"/>
+      <circle r="88" stroke-width="3"/>
+      <circle r="59" stroke-width="2"/>
+      <circle r="43" stroke-width="4"/>
+      <circle r="31" stroke-width="2" stroke-dasharray="19 3 3 3"/>
+      <circle r="8" stroke-width="4"/>
+      <path d="M80 0A80 80 0 0 1 0 80M72 0A72 72 0 0 1 0 72M-80 0A80 80 0 0 1 0 -80M-72 0A72 72 0 0 1 0 -72" stroke-width="2"/>
+      <path fill="#fff" stroke="none" d="M-84 22Q-77 51 -42 78L-26 57Q-51 48-59 13Z M-85 9L-61 7V2L-85 -1Z M84 -22Q77 -51 42 -78L26 -57Q51 -48 59 -13Z M85 -9L61 -7V-2L85 1Z M-53 33Q-67 0-41 -35Q-58 2 -35 30Z M53 -33Q67 0 41 35Q58 -2 35 -30Z"/>
+      <path d="M-16 0Q-18 -19 0 -20L26 -15M16 0Q18 19 0 20L-26 15" stroke-width="3"/>
+    </g>
+    <clipPath id="under-arm"><path d="M0 0H254V105L219 105L169 139L127 165L95 207L121 212L224 136H252V239H0Z"/></clipPath>
+    <g id="deck">
+      <g clip-path="url(#under-arm)">
+        <use href="#track" transform="translate(122 113) rotate(-19)"/>
+      </g>
+      <path d="M90 8Q33 21 14 102Q14 37 90 8Z M8 114Q2 196 89 224Q26 199 8 114Z"/>
+      <g fill="none" stroke="#fff" stroke-width="2.5">
+        <path d="M9 68L10 11L67 10M21 51V20H49M15 4H70M4 15V70M210 39Q238 64 239 115H251V32H235V89M237 25H252M25 179L10 196V228H60M21 207V218H40"/>
+        <path d="M274 89H291V14H311V101H322M281 77V15M349 24V77M342 34V62M359 16V84M369 24V66M378 33V55M388 43V59M316 15H328V69M294 26H308M294 67H308"/>
+      </g>
+      <path d="M296 89H306V23H296Z M264 12H271V85H264Z M261 34H274V54H261Z M316 67H334V83H316Z"/>
+      <circle cx="362" cy="113" r="22" fill="none" stroke="#fff" stroke-width="4"/>
+      <circle cx="362" cy="113" r="15" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 4"/>
+      <circle cx="362" cy="113" r="7"/>
+      <path d="M351 109L228 114L123 197L234 125L349 120Z M222 110L141 166L153 171Z M149 179L133 170L102 203L121 203Z"/>
+      <path d="M301 109V102H333V109M203 165L236 139H302L326 128" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M236 131H300L222 142Z"/>
+    </g>
+  </defs>
+  <g transform="translate(200 200) rotate(25) scale(.754) translate(-200 -200)">
+  <use href="#deck"/>
+  <use href="#deck" transform="rotate(180 200 200)"/>
+  <!-- スタジャンの刺繍をクロスフェードに沿わせた縫い目 -->
+  <path d="M115 246L245 143M285 154L155 257" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M114 246L245 143M286 154L155 257" fill="none" stroke="#fff" stroke-dasharray="2.6 7" stroke-width="13"/>
+  </g>
+</svg>

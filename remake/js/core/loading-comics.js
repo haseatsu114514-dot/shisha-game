@@ -7,8 +7,7 @@ import { imgFileUrl } from "./img-file.js";
 //   id / title / minChapter（必須）, contexts?（省略時はどこでも）, note?（素材台帳メモ）, caption?（コマの下の一行解説）
 //   cast     : 出てくるキャラの id（はじめ以外。data/characters.json の id）。全員と「会った」後にだけ出る。
 //              会ったかどうかは core/title-art-unlock.js の hasMetCharacter（state.met と等価の既存記録）で判定する。
-//   panels[2]: { src, alt, paper?, region?, bubbles? }（region は原画シートの一部を切り出すとき。現在の登録は使っていない）
-// paper? は画像に焼き込まれた紙色の余白 [左, 上, 右, 下]（原寸px）。縦に並べる際に余白だけを隠す。
+//   panels[2]: { src, alt, region?, bubbles? }（region は原画シートの一部を切り出すとき。現在の登録は使っていない）
 // 新規の話は 1536x1024 の下敷きで描き、tools/loading_comic_cut.py で 1コマ=1ファイル（3:2・最大 1440x960 の WebP）に
 // 揃え、紙色の余白は fill で埋める。ネタバレになる話は minChapter で明かす章まで待たせる（シガーマンの2話は第4章から）。
 // 2026-11-02 オーナーの選別（102話から採用25話、全キャラ参戦34話から採用4話、補充の1回目から5話・2回目から3話）。1キャラ2話を超えた採用分は保留で残し、
@@ -63,7 +62,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2258:adam-key-ring）",
     caption: "アダムの鍵には、大きな目印。",
     panels: [
-      { src: imgFileUrl("loading/adam-key-ring-1.webp"), paper: [51, 0, 57, 0], alt: "左: はじめが「鍵、見つかります？」。右のアダムが鞄から小さな鍵をつまんで「目印がある。」。" },
+      { src: imgFileUrl("loading/adam-key-ring-1.webp"), alt: "左: はじめが「鍵、見つかります？」。右のアダムが鞄から小さな鍵をつまんで「目印がある。」。" },
       { src: imgFileUrl("loading/adam-key-ring-2.webp"), alt: "鍵には本物ほど大きなリンゴのキーホルダーが二つ。アダムの手が重さで下がり、はじめが驚いて「目印が重すぎる。」。" },
     ],
   },
@@ -89,8 +88,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:mint-service）",
     caption: "メニューの甘さを聞かれたはじめ。",
     panels: [
-      { src: imgFileUrl("loading/mint-service-1.webp"), paper: [15, 0, 16, 0], alt: "右のみんとが味のメニューを見せて「甘さ、足します？」。左のはじめが少し照れて「味の話ですよね？」。" },
-      { src: imgFileUrl("loading/mint-service-2.webp"), paper: [12, 0, 13, 0], alt: "みんとが頬に指を当てて営業スマイルで「接客も甘め♡」。はじめは照れ笑い。" },
+      { src: imgFileUrl("loading/mint-service-1.webp"), alt: "右のみんとが味のメニューを見せて「甘さ、足します？」。左のはじめが少し照れて「味の話ですよね？」。" },
+      { src: imgFileUrl("loading/mint-service-2.webp"), alt: "みんとが頬に指を当てて営業スマイルで「接客も甘め♡」。はじめは照れ笑い。" },
     ],
   },
   {
@@ -102,8 +101,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:cake-apology）",
     caption: "しぼんだケーキを前に反省会。",
     panels: [
-      { src: imgFileUrl("loading/cake-apology-1.webp"), paper: [16, 0, 17, 0], alt: "なるがしぼんだスポンジケーキを前に「失敗した」。左のはじめが「次がありますよ」と励ます。" },
-      { src: imgFileUrl("loading/cake-apology-2.webp"), paper: [33, 0, 33, 0], alt: "なるがスポンジケーキに向かって深々と頭を下げている。はじめ「謝る先そっち？」。" },
+      { src: imgFileUrl("loading/cake-apology-1.webp"), alt: "なるがしぼんだスポンジケーキを前に「失敗した」。左のはじめが「次がありますよ」と励ます。" },
+      { src: imgFileUrl("loading/cake-apology-2.webp"), alt: "なるがスポンジケーキに向かって深々と頭を下げている。はじめ「謝る先そっち？」。" },
     ],
   },
   {
@@ -128,7 +127,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-01）",
     caption: "強面の店主でも、ここはシーシャ屋。",
     panels: [
-      { src: imgFileUrl("loading/restored-01-1.webp"), paper: [0, 10, 0, 10], alt: "白いチェックのスーツにサングラスのりゅうじが「苦手なもんはあるか。」。はじめは「店、間違えた？」と思う。" },
+      { src: imgFileUrl("loading/restored-01-1.webp"), alt: "白いチェックのスーツにサングラスのりゅうじが「苦手なもんはあるか。」。はじめは「店、間違えた？」と思う。" },
       { src: imgFileUrl("loading/restored-01-2.webp"), alt: "りゅうじが果物などの絵が並ぶメニューを広げ「フレーバーの話だ。」。はじめはほっとして笑う。" },
     ],
   },
@@ -193,8 +192,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-13）",
     caption: "サメちゃん、サメ映画では強がり。",
     panels: [
-      { src: imgFileUrl("loading/restored-13-1.webp"), paper: [12, 0, 13, 0], alt: "ソファでサメ映画を見ながら、サメちゃんが王冠のサメのぬいぐるみを抱いて「怖くないのじゃ。」。隣のはじめはポップコーンを持って笑顔。" },
-      { src: imgFileUrl("loading/restored-13-2.webp"), paper: [9, 0, 10, 0], alt: "サメちゃんはぬいぐるみで目を隠して震えている。「側近よ、目を開けろ。」。はじめは目を閉じたまま笑っている。" },
+      { src: imgFileUrl("loading/restored-13-1.webp"), alt: "ソファでサメ映画を見ながら、サメちゃんが王冠のサメのぬいぐるみを抱いて「怖くないのじゃ。」。隣のはじめはポップコーンを持って笑顔。" },
+      { src: imgFileUrl("loading/restored-13-2.webp"), alt: "サメちゃんはぬいぐるみで目を隠して震えている。「側近よ、目を開けろ。」。はじめは目を閉じたまま笑っている。" },
     ],
   },
   {
@@ -246,7 +245,7 @@ export const LOADING_COMICS = [
     caption: "ボドゲカフェでまずは見学。",
     panels: [
       { src: imgFileUrl("loading/restored-19-1.webp"), alt: "ボードゲームカフェで、サイが穏やかに「見学だけでも。」。はじめ「はい！」。" },
-      { src: imgFileUrl("loading/restored-19-2.webp"), paper: [8, 0, 7, 0], alt: "はじめはいつの間にか「部長」の腕章をつけ、ゲームの箱を抱えている。サイ「では、部長。」。はじめ「いつの間に？」。" },
+      { src: imgFileUrl("loading/restored-19-2.webp"), alt: "はじめはいつの間にか「部長」の腕章をつけ、ゲームの箱を抱えている。サイ「では、部長。」。はじめ「いつの間に？」。" },
     ],
   },
   {
@@ -310,7 +309,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-33）",
     caption: "シガーマン対策会議に、思わぬ参加者。",
     panels: [
-      { src: imgFileUrl("loading/restored-33-1.webp"), paper: [0, 0, 0, 21], alt: "りゅうじが黒い影の絵を指して「対策会議だ。」。はじめは真剣に聞いている。" },
+      { src: imgFileUrl("loading/restored-33-1.webp"), alt: "りゅうじが黒い影の絵を指して「対策会議だ。」。はじめは真剣に聞いている。" },
       { src: imgFileUrl("loading/restored-33-2.webp"), alt: "「シガーマン対策本部」に、怖がるましろが「僕も怖いよ〜。」。りゅうじ「先生、お願いします。」。ましろに「本人」の札が向いている。" },
     ],
   },
@@ -493,8 +492,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-rei-castle-cake）",
     caption: "クラウドの飾りは、ケーキでも黒と赤。",
     panels: [
-      { src: imgFileUrl("loading/rei-castle-cake-1.webp"), paper: [67, 0, 67, 0], alt: "赤いテーブルの店で、はじめが小さなショートケーキを差し出して「飾り、頼めます？」。絞り袋を持ったクラウドが目を閉じて「……任せて。」。" },
-      { src: imgFileUrl("loading/rei-castle-cake-2.webp"), paper: [36, 0, 37, 0], alt: "ケーキが黒と赤の何段もの城になり、黒い薔薇と銀の鎖で飾られている。クラウドは小さく親指を立てる。はじめ「城になった。」。" },
+      { src: imgFileUrl("loading/rei-castle-cake-1.webp"), alt: "赤いテーブルの店で、はじめが小さなショートケーキを差し出して「飾り、頼めます？」。絞り袋を持ったクラウドが目を閉じて「……任せて。」。" },
+      { src: imgFileUrl("loading/rei-castle-cake-2.webp"), alt: "ケーキが黒と赤の何段もの城になり、黒い薔薇と銀の鎖で飾られている。クラウドは小さく親指を立てる。はじめ「城になった。」。" },
     ],
   },
   {
@@ -506,8 +505,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-rei-mamachari）",
     caption: "駅まで遠いとこぼしたはじめ。",
     panels: [
-      { src: imgFileUrl("loading/rei-mamachari-1.webp"), paper: [39, 0, 40, 0], alt: "夜の店先で、紙袋を両手に提げたはじめが「駅まで遠いな…」。黒と赤のロングコートのクラウドが「……送っていく。」。" },
-      { src: imgFileUrl("loading/rei-mamachari-2.webp"), paper: [28, 0, 30, 0], alt: "クラウドが押してきたのは、かごにネギとトイレットペーパーを入れた水色のママチャリ。はじめ「ママチャリだ。」。" },
+      { src: imgFileUrl("loading/rei-mamachari-1.webp"), alt: "夜の店先で、紙袋を両手に提げたはじめが「駅まで遠いな…」。黒と赤のロングコートのクラウドが「……送っていく。」。" },
+      { src: imgFileUrl("loading/rei-mamachari-2.webp"), alt: "クラウドが押してきたのは、かごにネギとトイレットペーパーを入れた水色のママチャリ。はじめ「ママチャリだ。」。" },
     ],
   },
   {
@@ -662,8 +661,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-emil-evil-eye）",
     caption: "トルコの青い目のお守りは、災いよけ。",
     panels: [
-      { src: imgFileUrl("loading/emil-evil-eye-1.webp"), paper: [21, 0, 22, 0], alt: "エミルが青い目玉のお守りを一つ差し出して「お守りだ。」。両手で受けるはじめが「うれしいです！」。" },
-      { src: imgFileUrl("loading/emil-evil-eye-2.webp"), paper: [27, 0, 28, 0], alt: "はじめの帽子・服・リュックに青い目玉のお守りが何十個もぶら下がり、エミルは満足げ。はじめ「目が多い。」。" },
+      { src: imgFileUrl("loading/emil-evil-eye-1.webp"), alt: "エミルが青い目玉のお守りを一つ差し出して「お守りだ。」。両手で受けるはじめが「うれしいです！」。" },
+      { src: imgFileUrl("loading/emil-evil-eye-2.webp"), alt: "はじめの帽子・服・リュックに青い目玉のお守りが何十個もぶら下がり、エミルは満足げ。はじめ「目が多い。」。" },
     ],
   },
   {
@@ -676,7 +675,7 @@ export const LOADING_COMICS = [
     caption: "上園さんは、水でもおいしそうに飲む。",
     panels: [
       { src: imgFileUrl("loading/maezono-plain-water-1.webp"), alt: "水差しを持ったはじめが「ただの水です。」。コップの水を飲む上園が「おいしいねえ。」。" },
-      { src: imgFileUrl("loading/maezono-plain-water-2.webp"), paper: [25, 0, 26, 0], alt: "上園がコップを掲げると、背景が虹と花畑に変わるほどの大感激。はじめ「水ですよ？」。" },
+      { src: imgFileUrl("loading/maezono-plain-water-2.webp"), alt: "上園がコップを掲げると、背景が虹と花畑に変わるほどの大感激。はじめ「水ですよ？」。" },
     ],
   },
   {
@@ -688,7 +687,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maezono-lemon）",
     caption: "上園さんはレモン好き。かじるのは別。",
     panels: [
-      { src: imgFileUrl("loading/maezono-lemon-1.webp"), paper: [20, 0, 19, 0], alt: "はじめがくし切りのレモンの皿を出して「レモン、好きですよね。」。目を輝かせた上園が「大好きだねえ。」。" },
+      { src: imgFileUrl("loading/maezono-lemon-1.webp"), alt: "はじめがくし切りのレモンの皿を出して「レモン、好きですよね。」。目を輝かせた上園が「大好きだねえ。」。" },
       { src: imgFileUrl("loading/maezono-lemon-2.webp"), alt: "レモンをかじった上園が、眼鏡が飛ぶほど酸っぱい顔をしながら親指を立てる。はじめ「好きなのに！」。" },
     ],
   },
@@ -727,7 +726,7 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maki-ring-toss）",
     caption: "マキさんの腕は、斧以外でも冴える。",
     panels: [
-      { src: imgFileUrl("loading/maki-ring-toss-1.webp"), paper: [17, 0, 17, 0], alt: "夜店の輪投げで、輪を持ったはじめが「輪投げ、やります？」。腕を回すマキが「軽く投げるよ。」。" },
+      { src: imgFileUrl("loading/maki-ring-toss-1.webp"), alt: "夜店の輪投げで、輪を持ったはじめが「輪投げ、やります？」。腕を回すマキが「軽く投げるよ。」。" },
       { src: imgFileUrl("loading/maki-ring-toss-2.webp"), alt: "全部の棒に輪が入り、マキは景品のぬいぐるみやお菓子を両腕いっぱいに抱えて笑う。はじめ「全部入った。」。" },
     ],
   },
@@ -753,8 +752,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-yoru-old-photo）",
     caption: "はじめが楽屋で見つけた写真立て。",
     panels: [
-      { src: imgFileUrl("loading/yoru-old-photo-1.webp"), paper: [33, 0, 33, 0], alt: "楽屋の机で、はじめが伏せた写真立てに目を留めて「昔の写真ですか？」。ヨルが慌てて手を伸ばし「……見ないで。」。" },
-      { src: imgFileUrl("loading/yoru-old-photo-2.webp"), paper: [36, 0, 36, 0], alt: "写真には、大きなアフロヘアできらきらのジャケットを着た若い頃のヨル。本人は顔を覆って赤くなる。はじめ「髪がすごい。」。" },
+      { src: imgFileUrl("loading/yoru-old-photo-1.webp"), alt: "楽屋の机で、はじめが伏せた写真立てに目を留めて「昔の写真ですか？」。ヨルが慌てて手を伸ばし「……見ないで。」。" },
+      { src: imgFileUrl("loading/yoru-old-photo-2.webp"), alt: "写真には、大きなアフロヘアできらきらのジャケットを着た若い頃のヨル。本人は顔を覆って赤くなる。はじめ「髪がすごい。」。" },
     ],
   },
   {
@@ -779,8 +778,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-nine-thousand-pancake）",
     caption: "SHISHA-9000も、失敗して上達する。",
     panels: [
-      { src: imgFileUrl("loading/nine-thousand-pancake-1.webp"), paper: [23, 0, 25, 0], alt: "研究所の台所で、きれいに焼けたホットケーキを見たはじめが手を合わせて「初めてで上手！」。フライ返しを持ったSHISHA-9000が「本日の成果です。」。" },
-      { src: imgFileUrl("loading/nine-thousand-pancake-2.webp"), paper: [23, 0, 24, 0], alt: "SHISHA-9000の後ろに、焦げたり崩れたりした練習のホットケーキが山のように積まれている。はじめ「練習してた。」。" },
+      { src: imgFileUrl("loading/nine-thousand-pancake-1.webp"), alt: "研究所の台所で、きれいに焼けたホットケーキを見たはじめが手を合わせて「初めてで上手！」。フライ返しを持ったSHISHA-9000が「本日の成果です。」。" },
+      { src: imgFileUrl("loading/nine-thousand-pancake-2.webp"), alt: "SHISHA-9000の後ろに、焦げたり崩れたりした練習のホットケーキが山のように積まれている。はじめ「練習してた。」。" },
     ],
   },
   {
@@ -857,8 +856,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-hiyori-ramen-gulp）",
     caption: "食欲がないひよりに、まず一口。",
     panels: [
-      { src: imgFileUrl("loading/hiyori-ramen-gulp-1.webp"), paper: [49, 0, 49, 0], alt: "ラーメン店で、頬杖をついたひよりが「食欲がないの……」。隣のはじめが「一口だけでも。」。" },
-      { src: imgFileUrl("loading/hiyori-ramen-gulp-2.webp"), paper: [31, 0, 32, 0], alt: "ひよりが目を輝かせて器を持ち上げ、麺を一気にすすって器は空っぽ。はじめ「一口で完食。」。" },
+      { src: imgFileUrl("loading/hiyori-ramen-gulp-1.webp"), alt: "ラーメン店で、頬杖をついたひよりが「食欲がないの……」。隣のはじめが「一口だけでも。」。" },
+      { src: imgFileUrl("loading/hiyori-ramen-gulp-2.webp"), alt: "ひよりが目を輝かせて器を持ち上げ、麺を一気にすすって器は空っぽ。はじめ「一口で完食。」。" },
     ],
   },
   {
@@ -936,8 +935,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "アダムが得意の台詞を語り出す。",
     panels: [
-      { src: imgFileUrl("loading/adam-stolen-catchphrase-1.webp"), paper: [58, 0, 58, 0], alt: "アダムが指を立て「煙は二種類しかない」と言う。左のはじめが嬉しそうに聞く。" },
-      { src: imgFileUrl("loading/adam-stolen-catchphrase-2.webp"), paper: [59, 0, 59, 0], alt: "はじめが「ダブルアップルと、それ以外」と先回り。アダムは指を下げ「先に言われると寂しいな」。" },
+      { src: imgFileUrl("loading/adam-stolen-catchphrase-1.webp"), alt: "アダムが指を立て「煙は二種類しかない」と言う。左のはじめが嬉しそうに聞く。" },
+      { src: imgFileUrl("loading/adam-stolen-catchphrase-2.webp"), alt: "はじめが「ダブルアップルと、それ以外」と先回り。アダムは指を下げ「先に言われると寂しいな」。" },
     ],
   },
   {
@@ -1027,7 +1026,7 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "神崎さんからの真顔の頼み。",
     panels: [
-      { src: imgFileUrl("loading/kumicho-standing-face-1.webp"), paper: [11, 0, 11, 0], alt: "神崎がサングラスを外して「顔を立ててくれ」。はじめは身構える。" },
+      { src: imgFileUrl("loading/kumicho-standing-face-1.webp"), alt: "神崎がサングラスを外して「顔を立ててくれ」。はじめは身構える。" },
       { src: imgFileUrl("loading/kumicho-standing-face-2.webp"), alt: "二人が笑顔の似顔絵看板を起こす。はじめ「こっちの顔か」。" },
     ],
   },
@@ -1066,8 +1065,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "休憩中、グラスに水滴が二つ。",
     panels: [
-      { src: imgFileUrl("loading/pakki-droplet-finals-1.webp"), paper: [0, 80, 0, 80], alt: "グラスを手にしたはじめが「ちょっと休憩です」。パッキーはグラスの水滴を見つめる。" },
-      { src: imgFileUrl("loading/pakki-droplet-finals-2.webp"), paper: [0, 79, 0, 80], alt: "パッキーがマイク片手に、水滴の競走を「左が抜いたァッ！」と実況する。" },
+      { src: imgFileUrl("loading/pakki-droplet-finals-1.webp"), alt: "グラスを手にしたはじめが「ちょっと休憩です」。パッキーはグラスの水滴を見つめる。" },
+      { src: imgFileUrl("loading/pakki-droplet-finals-2.webp"), alt: "パッキーがマイク片手に、水滴の競走を「左が抜いたァッ！」と実況する。" },
     ],
   },
   {
@@ -1079,8 +1078,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "箱をはさんで、真剣勝負。",
     panels: [
-      { src: imgFileUrl("loading/sensu-paper-sumo-1.webp"), paper: [0, 86, 0, 85], alt: "スミさんと千須が卓の箱をはさんで「今度は勝つ」「受けて立つ」。" },
-      { src: imgFileUrl("loading/sensu-paper-sumo-2.webp"), paper: [0, 86, 0, 85], alt: "紙相撲の小さな土俵を二人で叩き、千須が「まだ土俵の中だ！」と叫ぶ。" },
+      { src: imgFileUrl("loading/sensu-paper-sumo-1.webp"), alt: "スミさんと千須が卓の箱をはさんで「今度は勝つ」「受けて立つ」。" },
+      { src: imgFileUrl("loading/sensu-paper-sumo-2.webp"), alt: "紙相撲の小さな土俵を二人で叩き、千須が「まだ土俵の中だ！」と叫ぶ。" },
     ],
   },
   {
@@ -1092,8 +1091,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "博士の白衣にまた同じしみ。",
     panels: [
-      { src: imgFileUrl("loading/charcoal-repeatable-stain-1.webp"), paper: [0, 85, 0, 86], alt: "はじめがチャコール博士の白衣の袖を指して「また同じ所にしみが」。" },
-      { src: imgFileUrl("loading/charcoal-repeatable-stain-2.webp"), paper: [0, 85, 0, 86], alt: "博士は予備の白衣の同じ場所にあるしみを定規で測り「誤差、一ミリ」。" },
+      { src: imgFileUrl("loading/charcoal-repeatable-stain-1.webp"), alt: "はじめがチャコール博士の白衣の袖を指して「また同じ所にしみが」。" },
+      { src: imgFileUrl("loading/charcoal-repeatable-stain-2.webp"), alt: "博士は予備の白衣の同じ場所にあるしみを定規で測り「誤差、一ミリ」。" },
     ],
   },
   {

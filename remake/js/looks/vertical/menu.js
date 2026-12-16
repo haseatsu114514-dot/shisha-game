@@ -72,7 +72,7 @@ export function createMenuScene(frame) {
   const lead = el("p.vt-text");
   const glass = el("div.vt-glass.ask", [lead]);
   const choices = el("div.vt-choices", { dataset: { test: "vt-menu-choices" } });
-  let pick = 0, sig = "";
+  let pick = 0, sig = "", card = null;
 
   const usable = (button) => !!button && !button.disabled && button.getAttribute?.("aria-disabled") !== "true";
   const choose = item => item.run ? item.run() : item.click();
@@ -94,7 +94,15 @@ export function createMenuScene(frame) {
     const list = choicesOf(menu);
     const words = wordsOf(menu);
     const next = `${menu.kind}\n${words.title}\n${words.lead}\n${list.map((b) => b.run ? JSON.stringify(b) : `${b.dataset.test}|${b.disabled}|${b.className}|${b.textContent}`).join("\n")}`;
-    if (next !== sig) {
+    const illustration = menu.model?.verticalCard || null;
+    if (next !== sig || card !== illustration) {
+      card?.remove();
+      card = illustration;
+      if (card) {
+        frame.root.dataset.card = card.dataset.card;
+        choices.before(card);
+        frame.telop.scrollTop = 0;
+      } else delete frame.root.dataset.card;
       sig = next;
       pick = Math.max(0, list.findIndex(usable));
       name.innerHTML = "<b></b>";
@@ -132,7 +140,8 @@ export function createMenuScene(frame) {
       menu.kind === "sub" && shown(document.querySelector("#hud .hud-lime")) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
       menu.kind === "sub" && shown(document.querySelector("#hud .hud-menu")) ? menuChip(hud) : null,
     ].filter(Boolean));
-    frame.setPad({ dirs: list.length > 1 ? ["up", "down"] : [], a: { face: "ok", disabled: !usable(list[pick]) } });
+    const dirs = card ? ["left", "right", "up", "down"] : ["up", "down"];
+    frame.setPad({ dirs: list.length > 1 ? dirs : [], a: { face: "ok", disabled: !usable(list[pick]) } });
     frame.setHud("place", { place: menu.kind === "sub" ? placeOf(url) : "" });
   }
 
@@ -155,9 +164,15 @@ export function createMenuScene(frame) {
       frame.telop.append(name, glass, choices);
       sig = "\u0000"; bg.dataset.sig = "";
     },
-    leave() { delete frame.root.dataset.menu; delete frame.root.dataset.titleDialog; },
+    leave() { card?.remove(); card = null; delete frame.root.dataset.card; delete frame.root.dataset.menu; delete frame.root.dataset.titleDialog; },
     sync,
-    dir(dir) { if (dir === "up") move(-1); else if (dir === "down") move(1); },
+    dir(dir) {
+      if (dir === "up") move(-1);
+      else if (dir === "down") move(1);
+      // 勤務票と勝負の確認は、左に「戻る」、右に決定を並べる。
+      else if (card && dir === "left" && pick === 0) move(1);
+      else if (card && dir === "right" && pick === 1) move(-1);
+    },
     a() { const live = choicesOf(liveMenu())[pick]; if (usable(live)) choose(live); },
     chip(id) {
       if (id === "back") {
