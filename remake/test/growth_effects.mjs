@@ -307,7 +307,11 @@ assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"care1",{score:80},fal
 const rehearsal={mode:"rehearsal"}, rehearsalRes={score:80};effects.settleGrowthPhase(core.state,rehearsal,"heat",rehearsalRes,true);
 assert.deepEqual(rehearsalRes,{score:80});assert.deepEqual(rehearsal,{mode:"rehearsal"});
 const ringCs={mode:"tournament",chapter:2,pullDone:true,pull:{smokeRings:3}};
-assert.equal(bonusOf(ringCs).bonus,1);assert.equal(bonusOf(ringCs).bonus,1);ringCs.failed=true;assert.equal(bonusOf(ringCs).bonus,0);
+for (const smokeRings of [0,1,3,3]) {
+  ringCs.pull.smokeRings=smokeRings;
+  assert.equal(bonusOf(ringCs).bonus,smokeRings ? .5 : 0,"煙の輪は成功した一台につき一度だけ加点");
+}
+ringCs.failed=true;assert.equal(bonusOf(ringCs).bonus,0);
 const {steamClimate}=await import("../js/craft/steam-climate.js");
 for(const rainy of [false,true])for(const ambientC of [10,19,23,30]){
  const actual=steamClimate({rainy,ambientC}), precise=steamClimate({rainy,ambientC,precision:true});
@@ -540,7 +544,8 @@ growth.setGrowthPreview(false);
  assert(Math.abs(bonusOf(cup()).bonus-1.3)<1e-9);
  const after=Math.round((before+.3)*10)/10;
  assert.equal(score(cup()).total,after,"B19 alone increases actual final score by 0.3");
- assert(Math.abs(effects.boardPerks(board.NODES.map(n=>n.id)).stage-7.3)<1e-9);
+ assert.equal(effects.boardPerks(board.NODES.map(n=>n.id)).stage,2.2);
+ assert.equal(board.perkTotals("body",new Set()).find(p=>p.key==="stage").max,2.2);
  const capped=cup(); capped.holes.score=capped.heat.score=capped.stats.craftQuality=100; capped.careHistory.forEach(c=>c.score=100);
  assert.equal(score(capped).total,100,"B19 does not exceed the score cap");
  assert.equal(effects.boardPerks(["B19"]).charm,10,"keep existing charm instead of replacing it");
@@ -548,6 +553,24 @@ growth.setGrowthPreview(false);
  core.save(); core.load(); assert.equal(score(cup()).total,after,"SAVE/LOAD does not multiply stage bonus");
  core.state.growth.nodes=["B19"];
  assert.equal(bonusOf(cup()).bonus,.3,"stage also works on an old save without its approach route");
+ // 華の最初の1点と✦の0.3点は満額。華の超過分だけを15%にする。
+ for (const [ids, points] of [
+  [["B18","B14"], 1.2],
+  [["B17"], 1.2],
+  [["B18","BG4"], 1.2],
+  [["B18","B14","B15"], 1.3],
+  [["B18","B14","B15","B17","BG4"], 1.9],
+ ]) {
+  core.state.growth.nodes=ids;
+  assert.equal(bonusOf(cup()).bonus,points,ids.join("+"));
+  core.state.growth.nodes=[...ids,"B19","B19"];
+  assert.equal(bonusOf(cup()).bonus,Number((points+.3).toFixed(1)),"✦は華を重ねても1回だけ満額加算");
+ }
+ const fullStage=score(cup());
+ assert.equal(fullStage.total,82.2);
+ assert.equal(fullStage.gradeScore,80,"大会の第一印象は完成品のランク判定に影響しない");
+ assert.deepEqual(fullStage.bonusNotes,["盤の第一印象 +2.2"]);
+ assert.equal(score(capped).total,100,"華と✦を重ねても100点が上限");
  assert.equal(bonusOf({...cup(),mode:"practice"}).bonus,0);
  growth.setGrowthPreview(false); assert.equal(bonusOf(cup()).bonus,0);
  console.log("[notable contracts] PASS: all 9 named squares, 6 features, B19 +0.3 actual score, repeats/LOAD/off");
@@ -640,6 +663,20 @@ growth.setGrowthPreview(false);
   g.nodes = [nearLuck];
   assert.equal(gain(() => growth.gainExp(100)), 100, "勘は行動の経験値には効かない");
   assert.equal(gain(() => growth.awardSlotExp("big", { actionXp: 50 })), 128, "勘（近く）でスロットの上乗せ（50×2）に＋28%（SBD162 で基準10→14）");
+  // 近くのマスを超える分だけ半分。盤の表示と報酬の計算で同じ合計を使う。
+  g.nodes = [...id("wisdom", "exp"), ...id("sense", "luck")];
+  const middle = effects.boardPerks(g.nodes.filter(n => board.NODE_BY_ID[n].band <= 2));
+  assert.deepEqual([middle.exp, middle.luck], [13, 45.5], "中ほどまで灯すと、近くの効果に中ほどの半分が加わる");
+  const all = effects.boardPerks(g.nodes);
+  assert.deepEqual([all.exp, all.luck], [19, 66.5], "学びは8＋22÷2、勘は28＋77÷2");
+  assert.deepEqual(effects.boardPerks([...g.nodes].reverse().concat(nearExp, nearLuck)), all, "順番や重複で合計が変わらない");
+  for (const [key, perk] of [["wisdom", "exp"], ["sense", "luck"]]) {
+    const { sum, max } = board.perkTotals(key, new Set(g.nodes)).find(p => p.key === perk);
+    assert.deepEqual([sum, max], [all[perk], all[perk]]);
+  }
+  const actionXp = gain(() => growth.gainExp(100));
+  assert.equal(actionXp, 119);
+  assert.equal(gain(() => growth.awardSlotExp("big", { actionXp })), 396, "BIGの上乗せは119×2×1.665を最後に丸める");
   g.nodes = [];
   growth.setGrowthPreview(false);
   console.log("[new perks] PASS: 学び (+EXP%, not stacked on slot) and 勘 (+slot EXP%) wired through gainExp");
