@@ -39,9 +39,13 @@ const briefings = {
 
 export function brief(screen, target, topic = "intro") {
   const [mood, first, second] = briefings[target][topic];
-  screen.querySelector(".noor").src = `img/sprites/character_variants/new/handdrawn/noor/chr_noor_${mood}.webp`;
   const talk = screen.querySelector(".conversation");
-  talk.querySelector(".line-text").innerHTML = `<span>${first}<br>${second}</span>`;
+  const portrait = talk.querySelector(".noor");
+  // 表情は同じ img で差し替え、次の絵が届いてからリアクションを始める。
+  const image = portrait.querySelector("img");
+  image.onload = () => { portrait.dataset.expression = mood; };
+  image.src = `img/sprites/character_variants/new/handdrawn/noor/chr_noor_${mood}.webp`;
+  talk.querySelector(".line-text").innerHTML = `<span>${first}</span><span>${second}</span>`;
   talk.dataset.do = topic === "intro" ? "tip" : "intro";
   talk.querySelector("small").innerHTML = (topic === "intro" ? "コツを聞く" : "説明に戻る") + icon("right");
 }
@@ -62,9 +66,9 @@ export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
   return `<h1 class="mark"><img src="previews/sandboard-astra/mark.svg" alt="DESERT RIDE"><small>サンドボード</small></h1>
   <div class="menu-tools">${soundButton(muted)}${embedded ? '<button class="audio" data-do="exit" aria-label="砂丘を下りる">✕</button>' : ""}</div>
   <button class="conversation">
-    <span class="dune-view"><img class="noor" alt=""></span>
+    <span class="dune-view"><span class="noor"><img alt=""></span></span>
     <span class="talk">
-      <b>ヌール</b>
+      <b>${icon("flag")}ヌール</b>
       <span class="line-text" aria-live="polite"></span>
       <small></small>
     </span>
