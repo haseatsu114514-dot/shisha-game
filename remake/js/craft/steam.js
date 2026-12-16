@@ -105,7 +105,7 @@ export async function runSteamDodge(cs) {
   const knob = el("i.dodge-knob");
   const controlArt = name => el("img", { src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true" });
   const pad = el("div.dodge-pad", { tabindex: 0, role: "group", "aria-label": "移動スティック。ドラッグまたは矢印キーで移動", dataset: { test: "dodge-pad" } }, [el("span", { "aria-hidden": "true" }, [controlArt("steam_stick_simple_base.png")]), knob]);
-  const refreshBtn = el("button.btn.primary.dodge-action.dodge-refresh", { disabled: true, dataset: { test: "dodge-refresh" } });
+  const refreshBtn = el("button.btn.primary.dodge-action.dodge-refresh", { disabled: true, dataset: { test: "dodge-refresh", stock: String(stock) } });
   const refreshRing = el("i.recharge-ring");
   const refreshCharge = el("span.action-recharge");
   const refreshCopy = el("span.refresh-copy", { text: "リフレッシュ" });
@@ -376,10 +376,12 @@ export async function runSteamDodge(cs) {
       return dx * dx + dy * dy <= r2;
     });
   };
-  // ボタンの表示は値が変わった時だけ DOM へ書き、--recharge は描画先の .recharge-ring へ直接渡す（#3500 F-4）。
+  // 縦画面の外周は残り秒と同じ0.1秒刻み。値が変わった時だけ描画先の輪を更新する（#3500 F-4）。
+  const rechargeProgress = (remaining, rounded, duration) =>
+    Math.max(0, 1 - (portrait ? rounded : remaining) / duration).toFixed(3);
   const shownRecharge = new WeakMap();
   const updateRechargeRing = (ring, recharge) => {
-    if (portrait || shownRecharge.get(ring) === recharge) return;
+    if (shownRecharge.get(ring) === recharge) return;
     shownRecharge.set(ring, recharge);
     ring.style.setProperty("--recharge", recharge);
   };
@@ -389,7 +391,7 @@ export async function runSteamDodge(cs) {
     const hasRemaining = remaining > 0;
     const cooling = running && hasRemaining;
     const rounded = hasRemaining ? Math.ceil(remaining * 10) / 10 : 0;
-    const recharge = portrait ? "" : (1 - remaining / REFRESH_RECHARGE_SECONDS).toFixed(3);
+    const recharge = rechargeProgress(remaining, rounded, REFRESH_RECHARGE_SECONDS);
     const prev = refreshLabelState;
     if (prev && prev.running === running && prev.refreshes === refreshes
       && prev.hasRemaining === hasRemaining && prev.rounded === rounded && prev.recharge === recharge) return;
@@ -402,14 +404,15 @@ export async function runSteamDodge(cs) {
     if (!textChanged) return;
     if (stockChanged) {
       setData(refreshBtn, "remaining", refreshes);
-      setText(refreshCopy, stock > 1 ? `リフレッシュ ×${refreshes}` : "リフレッシュ");
+      setText(refreshCopy, !portrait && stock > 1 ? `リフレッシュ ×${refreshes}` : "リフレッシュ");
     }
     const cooldownText = rounded.toFixed(1);
     setData(refreshBtn, "cooldown", cooldownText);
     setData(refreshBtn, "cooling", cooling);
     setText(refreshCharge, cooling ? `${cooldownText}秒` : "");
     const label = `リフレッシュ。${effect.label}の雑念を消す${halfLastRefresh(stock) && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : ""}`;
-    setAttr(refreshBtn, "aria-label", `${label}。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
+    const uses = stock > 1 ? `。残り${refreshes}回` : "";
+    setAttr(refreshBtn, "aria-label", `${label}${uses}。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
     setFlag(refreshBtn, "disabled", !running || hasRemaining);
   };
   let slashLabelState = null;
@@ -419,7 +422,7 @@ export async function runSteamDodge(cs) {
     const cooling = running && hasRemaining;
     const rounded = hasRemaining ? Math.ceil(remaining * 10) / 10 : 0;
     const learned = hasAttackTraining(state.flags);
-    const recharge = portrait ? "" : (1 - remaining / slashCooldown).toFixed(3);
+    const recharge = rechargeProgress(remaining, rounded, slashCooldown);
     const prev = slashLabelState;
     if (prev && prev.running === running && prev.learned === learned && prev.wordsCut === wordsCut
       && prev.totalWordsCut === totalWordsCut && prev.maxCombo === maxCombo

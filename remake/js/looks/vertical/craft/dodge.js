@@ -177,7 +177,7 @@ export const dodgeView = {
             button.classList.remove(...skin);
             restores.push(() => button.classList.add(...skin));
             button.prepend(icon);
-            for (const badge of button.querySelectorAll(".action-recharge,.slash-count")) move(badge, icon);
+            for (const badge of button.querySelectorAll(".recharge-ring,.action-recharge,.slash-count")) move(badge, icon);
             icons.push(icon);
           }
           // 盤は縦横同じ倍率で枠に収め、真ん中に置く（引き伸ばさない。本編が枠の形に合わせた寸法で盤を作るので、余りはほぼ出ない）
