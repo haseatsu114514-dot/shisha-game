@@ -224,19 +224,17 @@ await suite("ichidai", async check => {
     await tap(page, "menu-quick");
     await turn(page, 1).waitFor();
     assert.deepEqual(await heats(page), ["4", "4"]);
-    const touch = await page.context().newCDPSession(page);
     const center = async name => {
       const box = await ui(page, name).boundingBox();
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     };
     const a = await center("hand-0"), b = await center("seat-0-0");
-    const send = (type, touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
-    await send("touchStart", [a]);
-    for (let i = 1; i <= 8; i++) {
-      await send("touchMove", [{ x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y) * i / 8 }]);
-    }
-    await send("touchEnd", []);
-    await touch.detach();
+    // ドラッグは pointer 経路をマウスで駆動する。CDP 合成タッチのドラッグ直後は
+    // Chromium が次のタップの click を合成せず、実機の指操作では起きない取りこぼしになるため。
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 8 });
+    await page.mouse.up();
     await page.locator(`${id("score-0")}[data-current="3"]`).waitFor();
     await turn(page, 1).waitFor();
     assert.equal(await current(page, "heat-0"), "3", "相手が札を出してもみんとで下げた自分の熱を保つ");
