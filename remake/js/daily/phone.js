@@ -49,6 +49,12 @@ const LIME_REPLY_NUDGE_DAYS = 3;
 const POLITE = new Set(["sumi", "sensu", "uezono"]);
 const originId = (item) => item.originId || item.msg?.origin_id || item.id;
 const importantInvite = (m) => m.type === "invitation" && !!m.important;
+// #5607: 受信済みでも、王煙楼がこれから送る返事には現行の文面を使う。過去の吹き出しは残す。
+function invitationDeclineResponse(item, source) {
+  const id = originId(item);
+  if (id !== "lime_wang_tonari_visit") return item.msg.decline_response;
+  return (source || DB.lime.find((m) => m.id === id))?.decline_response ?? item.msg.decline_response;
+}
 const needsResend = (id) => (state.inbox || []).some((item) => originId(item) === id && item.needsResend);
 // 以前「今日は断る」と返した初回の私服の誘いも、第5章の地元で、名乗りを聞くまで再案内する。
 const mintoNameInvite = id => state.chapter === 5 && id === "lime_minto_first_holiday"
@@ -1189,7 +1195,8 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
     other.needsResend = importantInvite(source);
     // 相手の文面をまだ読んでいなければ未読のまま。返信と理由は後からトークで確認できる。
     (other.log ||= []).push({ me: true, text });
-    if (m.decline_response?.text) other.log.push({ me: false, text: m.decline_response.text });
+    const response = invitationDeclineResponse(other, source);
+    if (response?.text) other.log.push({ me: false, text: response.text });
     other.log.push({ note: other.needsResend
       ? "先にした約束と重なったため、今回は断った。また都合の合う日に誘ってくれるそうだ"
       : "先にした約束と重なったため、今回は断った" });
@@ -1330,9 +1337,10 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         item.needsResend = true;
         delete state.flags[`_invited_${originId(item)}`];
       }
-      if (m.decline_response) item.log.push({ me: false, text: m.decline_response.text });
+      const response = invitationDeclineResponse(item);
+      if (response) item.log.push({ me: false, text: response.text });
       await ui.bubble(pick.text, true);
-      if (alive() && state === session && m.decline_response) await ui.bubble(m.decline_response.text, false, from);
+      if (alive() && state === session && response) await ui.bubble(response.text, false, from);
     }
     return;
   }

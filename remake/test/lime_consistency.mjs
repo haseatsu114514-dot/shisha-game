@@ -717,6 +717,9 @@ for (const [id, chapter, day, flags] of [
   state.inbox = clone(state.inbox);
   assert.equal(phone.deliverMorning(), 0, "同じ日のロードで重複配信しない");
   reply = state.inbox[1];
+  const legacyResponse = { sender, text: "分かった。日本には、もう少しいる。また聞くよ" };
+  // 更新前に受信して、返事だけ決めずにセーブした場合。
+  if (sender === "master_hookah") reply.msg.decline_response = legacyResponse;
   reopen = phone.openLime({ sender }); await click(sender === "kumicho" ? "reply-0" : "reply-1"); await closeThread(reopen);
   if (sender === "kumicho") {
     assert.equal(reply.result, "accepted");
@@ -725,9 +728,30 @@ for (const [id, chapter, day, flags] of [
   } else {
     assert.equal(reply.result, "declined");
     assert(reply.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+    assert(!reply.log.some(entry => entry.text === legacyResponse.text));
+    assert.equal(reply.msg.decline_response, legacyResponse, "保存済みの受信内容は書き換えない");
     assert(!reply.needsResend && !state.pendingInvite);
     for (let i = 0; i < 6; i++) { state.day++; assert.equal(phone.deliverMorning(), 0); }
   }
+}
+// 別の約束への承諾で自動辞退するときも、古い返事を新しくログに書かない。競合時の再案内は維持。
+{
+  reset({ chapter: 5, day: 66, contacts: ["master_hookah", "rio"], flags: { _ch5: { startDay: 61 }, _ch2_region: "home" } });
+  const wang = invitationById.lime_wang_tonari_visit;
+  const rival = invitation("other-noon", "rio", { time_slot: "noon" });
+  db.lime = [wang, rival];
+  const oldResponse = { sender: "master_hookah", text: "分かった。日本には、もう少しいる。また聞くよ" };
+  const saved = item({ ...wang, decline_response: oldResponse });
+  const history = item({ ...wang, decline_response: oldResponse }, { id: "past", originId: "past", day: 65, read: true, done: true,
+    result: "declined", replyState: "replied", log: [{ me: false, text: oldResponse.text }] });
+  state.inbox.push(history, saved, item(rival));
+  const reopen = phone.openLime({ sender: "rio" }); await click("reply-0"); await closeThread(reopen);
+  assert.equal(saved.result, "conflict_declined");
+  assert(saved.needsResend);
+  assert(saved.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+  assert(!saved.log.some(entry => entry.text === oldResponse.text));
+  assert.equal(saved.msg.decline_response, oldResponse);
+  assert.equal(history.log[0].text, oldResponse.text, "送信済みの履歴は書き換えない");
 }
 // 次の私服の約束を定休日だけに縛らない。配信した時点で本文と予約時刻を一緒に確定。
 for (const day of [6, 11]) {
