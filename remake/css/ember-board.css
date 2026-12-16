@@ -43,7 +43,7 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .eb-wallet:after{top:auto;bottom:0}
 .eb-board .eb-wallet span{gap:8px;padding:0 clamp(10px,1.3vw,22px);height:22px}
 .eb-board .eb-wallet span+span{border-left:1px solid #d8bb9d50}
-.eb-board .eb-wallet small{font-size:13px;color:#eee1f5}
+.eb-board .eb-wallet small{font-size:13px;font-weight:700;color:#eee1f5}
 .eb-board .eb-wallet b,.eb-board .cost b{font:700 22px/1 Georgia,serif;font-variant-numeric:tabular-nums}
 .eb-board .fire{width:27px;height:27px;filter:drop-shadow(0 0 6px #fff0bb52)}
 .eb-board nav{position:relative;z-index:1;justify-self:center;justify-content:center;gap:9px;width:min(95%,630px);padding-bottom:5px}
@@ -58,7 +58,7 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board nav svg{color:var(--tint);width:26px;height:26px;filter:drop-shadow(0 0 6px currentColor)}
 .eb-board nav :is([aria-pressed=true],[aria-selected=true]) svg{color:var(--light)}
 .eb-board nav span{font:700 17px Georgia,serif}
-.eb-board nav small{opacity:.76;font-size:14px}
+.eb-board nav small{opacity:.76;font-size:14px;font-weight:700}
 
 /* 盤の道と灯り */
 .eb-board .eb-map{position:relative;overflow:clip;touch-action:none;cursor:grab;}
@@ -127,14 +127,14 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .seal:before{content:"";position:absolute;inset:0;border:1px solid #d89c5c69;rotate:45deg;border-radius:12px}
 .eb-board .seal img{filter:drop-shadow(0 0 7px #ffbe6e78)}
 .eb-board .text{min-width:0}
-.eb-board .meta{font-size:13px;gap:11px;color:#d5c4df}
+.eb-board .meta{font-size:13px;font-weight:700;gap:11px;color:#d5c4df}
 .eb-board .meta span{color:var(--gold);display:flex;align-items:center;gap:6px}
 .eb-board .meta span:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%;box-shadow:0 0 6px currentColor}
 .eb-board [data-status=unlocked] .meta span{color:var(--tint)}
 .eb-board h2{font-size:24px;margin:4px 0 7px}
 .eb-board .text .feature{display:block;color:var(--gold);font-size:.96em}
 .eb-board .text p{color:#f4ebf8;line-height:1.45;text-wrap:pretty}
-.eb-board [data-act=detail]{position:absolute;right:0;top:0;padding:6px 9px 6px 12px;font-size:12px;gap:3px;color:#dbcde6;background:#332642;border-color:#c7afda66}
+.eb-board [data-act=detail]{position:absolute;right:0;top:0;padding:6px 9px 6px 12px;font-size:12px;font-weight:700;gap:3px;color:#dbcde6;background:#332642;border-color:#c7afda66}
 .eb-board [data-act=detail] svg{width:13px}
 .eb-board .action{position:relative;flex-direction:column;gap:7px;min-width:190px}
 .eb-board .eb-payment{font-size:14px;gap:5px;color:var(--gold);height:24px}
@@ -204,7 +204,7 @@ html:has(> body.eb-board){background:#0e0a19}
   .eb-board .meta{font-size:12px;gap:9px}
   .eb-board h2{font-size:20px;margin:5px 0 5px}
   .eb-board .text p{font-size:clamp(12px,3.56vw,14px)}
-  .eb-board [data-act=detail]{font-size:11px;padding:5px 6px 5px 10px;top:-6px}
+  .eb-board [data-act=detail]{padding:5px 6px 5px 10px;top:-6px}
   .eb-board .action{flex-direction:row;justify-content:space-between;gap:0}
   .eb-board .eb-payment{flex:1;font-size:14px}
   .eb-board .eb-primary{height:50px;width:55%;font-size:21px}
@@ -218,13 +218,11 @@ html:has(> body.eb-board){background:#0e0a19}
   .eb-board h1{font-size:21px}
   .eb-board .eb-wallet{padding-block:5px}
   .eb-board .eb-wallet span{gap:3px}
-  .eb-board .eb-wallet small{font-size:11px}
   .eb-board .eb-wallet b{font-size:16px}
   .eb-board .fire{width:20px;height:20px}
   .eb-board nav button{height:38px;gap:3px}
   .eb-board nav strong{font-size:15px}
   .eb-board nav svg{width:16px;height:16px}
-  .eb-board nav small{font-size:11px}
   .eb-board .tools{margin:2px 0 5px}
   .eb-board .tools button{min-width:33px;height:32px;font-size:12px}
   .eb-board .eb-next{padding:0 8px}
@@ -232,7 +230,7 @@ html:has(> body.eb-board){background:#0e0a19}
   .eb-board .eb-card{padding:11px 13px;gap:7px}
   .eb-board .seal{width:38px;height:38px}
   .eb-board .text p{font-size:12px}
-  .eb-board .meta{font-size:11px;gap:5px}
+  .eb-board .meta{gap:5px}
   .eb-board [data-act=detail]{padding:3px 5px 3px 8px;top:-5px}
   .eb-board .meta span{gap:3px}
   .eb-board h2{font-size:17px;margin:4px 0 3px}
@@ -397,7 +395,7 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .eb-card .eb-payment .vb-price { font-size: 14px; height: auto; }
 .eb-board .eb-card .eb-payment .vb-price img { width: 20px; height: 20px; }
 .eb-board .eb-card .eb-payment { flex-wrap: wrap; align-content: center; min-width: 0; height: auto; min-height: 24px; }
-.eb-board .eb-card .eb-payment .eb-hint { color: #dfcbe4; font-size: 12px; line-height: 1.38; }
+.eb-board .eb-card .eb-payment .eb-hint { color: #dfcbe4; font-size: 12px; font-weight: 700; line-height: 1.38; }
 .eb-board .eb-card .eb-price { gap: 4px; color: var(--gold); }
 .eb-board .eb-card .eb-price b { font: 700 19px Georgia, serif; }
 .eb-board .eb-card .eb-undo { font-size: 12px; text-decoration: underline; padding: 4px 6px; }
@@ -423,6 +421,5 @@ html:has(> body.eb-board){background:#0e0a19}
 @media (max-width:365px), (max-height:660px) {
   .eb-board.eb-main .eb-card .meta { padding-right: 43px; }
   .eb-board.eb-main .eb-card .eb-payment .vb-price { font-size:12px; }
-  .eb-board .eb-card .text .vb-effect { font-size:12px; }
-  .eb-board.eb-main .eb-card .eb-payment .eb-hint { font-size:11px; }
+  .eb-board .eb-card .text .vb-effect { font-size:12px; font-weight:700; }
 }
