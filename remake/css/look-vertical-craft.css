@@ -41,6 +41,8 @@
 }
 .vtc:has(> .vtc-thermo:not([hidden])) > .vtc-comments { right: calc(9.2 * var(--u)); } /* 温度計と左の▶の手前 */
 .vtc-comments .nico { font-size: clamp(16px, calc(2.1 * var(--u)), 26px); line-height: 1.1; font-weight: 800; }
+.vtc-comments .nico.big { font-size: clamp(24px, calc(3.1 * var(--u)), 38px); }
+.vtc-comments .nico.special { font-size: clamp(28px, calc(3.8 * var(--u)), 46px); color: #ff3838; }
 #stage[data-portrait-scene] .bench > .bc-lane {
   top: 14%; bottom: auto; height: 30%; clip-path: none;
 }

@@ -134,7 +134,8 @@ await suite("ch1-tournament", async check => {
     });
     assert.equal(groups.after, groups.before, "Comment history changed saved craft state");
     for (const { step, kind, seen, pool } of groups.groups) {
-      assert.equal(pool.length, 10, `${step}/${kind}: missing variants`);
+      // #5550: 工程の候補数。画面に同時に流す10本とは別で、蒸らしは特に多い。
+      assert.equal(pool.length, step === "steam" ? 14 : 12, `${step}/${kind}: missing variants`);
       assert.equal(new Set(pool).size, pool.length);
       assert(seen.every(text => pool.includes(text)), `${step}/${kind}: wrong reaction`);
       assert.equal(new Set(seen).size, 5, `${step}/${kind}: recent reaction repeated`);
@@ -147,8 +148,60 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator('.nico').count(), 0);
   });
 
+  await check("completion-comment-rates-and-rival", async page => {
+    await init(page);
+    const rates = await page.evaluate(async () => {
+      window.cs = T.session.newSession("tournament");
+      await T.open(cs);
+      const original = Math.random, red = [], big = [];
+      try {
+        // 毎回先頭の通常コメントを調べる。直前の結果の遅延表示が残らないことも確認する。
+        for (let i = 0; i < 100; i++) {
+          Math.random = () => i / 100;
+          T.broadcast.completed(cs, "steam", 95);
+          const first = document.querySelector(".bc-lane .nico");
+          if (first.classList.contains("red")) red.push(i);
+          if (first.classList.contains("big")) big.push(i);
+        }
+      } finally { Math.random = original; }
+      T.broadcast.completed(cs, "holes", 20);
+      return { red, big };
+    });
+    assert.deepEqual(rates, { red: [0, 1, 2, 3, 4], big: [0, 1, 2, 3, 4, 5, 6, 7] });
+    await page.waitForFunction(() => document.querySelectorAll(".bc-lane .nico").length === 10);
+    assert.equal(await page.locator(".bc-lane .nico:not(.miss)").count(), 0, "A previous result leaked");
+    // 通常画面では縦画面より行が高い。大文字を最下段にも出して表示帯に収まることを確認。
+    await page.evaluate(() => {
+      const original = Math.random;
+      try {
+        Math.random = () => 0.01;
+        T.broadcast.completed(cs, "steam", 95);
+      } finally { Math.random = original; }
+    });
+    await page.waitForFunction(() => document.querySelectorAll(".bc-lane .nico.big.red").length === 9);
+    assert(await page.locator(".bc-lane").evaluate(lane => {
+      const box = lane.getBoundingClientRect();
+      return [...lane.children].every(n => n.getBoundingClientRect().bottom <= box.bottom);
+    }), "Large comments clipped in the desktop lane");
+
+    for (const mode of ["rehearsal", "tournament"]) {
+      await page.evaluate(mode => {
+        T.broadcast.clearComments();
+        Object.assign(cs, { mode, practiceKind: "rival_battle" });
+        T.broadcast.completed(cs, "steam", 95);
+        T.broadcast.burst(cs, "perfect");
+      }, mode);
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator(".nico").count(), 0, `Rival battle broadcast in ${mode}`);
+    }
+  });
+
   // VCP19: 温度計の目安が出ているときも、コメントの表示域は工程・ランクの下、温度計の左に収める。
-  await check("vertical-comment-clearance", async page => {
+  for (const [label, width, height, reduced] of [
+    ["vertical-comment-clearance", 320, 568, false],
+    ["vertical-comment-clearance-tall", 390, 844, false],
+    ["vertical-comment-clearance-reduced", 320, 568, true],
+  ]) await check(label, async page => {
     await init(page);
     await page.evaluate(async () => {
       Object.assign(T.core.state, { phase: "tournament", chapter: 1, day: 14 });
@@ -161,19 +214,58 @@ await suite("ch1-tournament", async check => {
     await page.locator('.vtc-intro').waitFor({ state: "hidden" });
     await page.locator('[data-test="vt-timer-preset-3"]').tap();
     await page.locator('.vtc-thermo').waitFor();
-    await page.evaluate(() => T.broadcast.completed(cs, "steam", 95));
+    await page.evaluate(async () => {
+      const { resultCard } = await import("./js/craft/common.js");
+      cs.steam = { score: 95 };
+      const original = Math.random;
+      try {
+        Math.random = () => 0.45; // 予約がないと先頭が停止用の4行目を先取りする抽選。
+        window.confirmResult = resultCard(document.querySelector(".bench-panel"), { title: "蒸らし 結果" });
+      } finally { Math.random = original; }
+    });
     await page.waitForFunction(() => document.querySelectorAll(".vtc-comments .nico").length === 10);
     const hud = await page.evaluate(() => {
       const box = name => document.querySelector(".vtc-" + name).getBoundingClientRect();
       const lane = box("comments");
+      const stop = document.querySelector(".vtc-comments .nico.special");
+      const motion = stop.getAnimations()[0];
+      // 通常は停止区間の両端を測る。動き軽減の縦画面はアニメが終了した静止表示。
+      const at = ms => {
+        if (motion) motion.currentTime = ms;
+        const rect = stop.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2 - (lane.left + lane.width / 2), width: rect.width, opacity: Number(getComputedStyle(stop).opacity) };
+      };
+      const original = motion?.currentTime, positions = motion ? [at(1200), at(3100)] : [at()];
+      if (motion) motion.currentTime = original;
       return {
-        top: lane.top, right: lane.right, header: Math.max(box("steps").bottom, box("rank").bottom),
-        thermo: box("thermo").left, color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
+        duration: motion?.effect.getTiming().duration, lifetime: stop.style.animationDuration, positions, stopRow: stop.dataset.row,
+        top: lane.top, right: lane.right, width: lane.width, header: Math.max(box("steps").bottom, box("rank").bottom),
+        thermo: box("thermo").left,
+        comments: [...document.querySelectorAll(".vtc-comments .nico")].map(node => ({
+          row: node.dataset.row, inside: node.getBoundingClientRect().top >= lane.top && node.getBoundingClientRect().bottom <= lane.bottom,
+          special: node.classList.contains("special"), red: node.classList.contains("red"),
+          color: getComputedStyle(node).color, animation: getComputedStyle(node).animationName,
+        })),
       };
     });
     assert(hud.top >= hud.header && hud.right < hud.thermo, JSON.stringify(hud));
-    assert.equal(hud.color, "rgb(255, 255, 255)");
-  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    // 先頭も低確率で赤になる。特別な停止コメント1本と通常の各行を別々に検査する。
+    assert.equal(hud.comments.length, 10);
+    assert.equal(new Set(hud.comments.map(c => c.row)).size, 10);
+    assert(hud.comments.every(c => c.inside), JSON.stringify(hud.comments));
+    assert.equal(hud.comments.filter(c => c.special).length, 1);
+    assert.equal(hud.stopRow, "4");
+    assert.equal(hud.lifetime, "3.8s");
+    if (!reduced) assert.equal(hud.duration, 3800);
+    assert(hud.positions.every(p => Math.abs(p.x) < 1 && p.width <= hud.width && (reduced ? p.opacity > 0 : p.opacity === 1)), JSON.stringify(hud.positions));
+    for (const { special, red, color, animation } of hud.comments) {
+      assert.equal(color, special ? "rgb(255, 56, 56)" : red ? "rgb(255, 82, 82)" : "rgb(255, 255, 255)");
+      if (special) assert.equal(animation, reduced ? "nico-hold" : "nico-stop");
+      else if (!reduced) assert.equal(animation, "nico-fly");
+      else assert.notEqual(animation, "nico-fly");
+    }
+    if (reduced) await page.locator(".vtc-comments .nico.special").waitFor({ state: "detached", timeout: 4500 });
+  }, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: reduced ? "reduce" : "no-preference",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
   await check("delayed-assets-gate", async page => {

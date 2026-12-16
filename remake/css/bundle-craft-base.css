@@ -874,12 +874,32 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 }
 .nico.miss { color: #ff9a9a; }
 .nico.rival { color: #aad4ff; }
+/* 赤文字コメント（ごく低確率で付く。通常コメントは白が基本で、多色着色はしない） */
+.nico.red { color: #ff5252; }
+.nico.big { font-size: 34px; }
+/* 特別コメント: 赤文字・大文字が右から流れてきて中央で止まり、少し残ってから消える */
+.nico.special {
+  color: #ff3838;
+  font-size: 42px;
+  font-weight: 800;
+  animation-name: nico-stop;
+  animation-timing-function: ease-out;
+}
+@keyframes nico-stop {
+  0% { transform: translateX(100cqw); opacity: 0; }
+  6% { opacity: 1; }
+  30% { transform: translateX(calc(50cqw - 50%)); opacity: 1; }
+  82% { transform: translateX(calc(50cqw - 50%)); opacity: 1; }
+  100% { transform: translateX(calc(50cqw - 50%)); opacity: 0; }
+}
 @keyframes nico-fly { to { transform: translateX(-100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .audience-person[data-mood="nod"] img { animation: none; }
   /* 動き軽減では横に流さず、画面左に淡く出して消す。操作域（右上）はクリップで避けたまま。 */
   .nico { transform: none; left: 7%; animation-name: nico-hold; }
+  /* 特別コメントは中央に静止して出して消す */
+  .nico.special { left: 50%; transform: translateX(-50%); animation-name: nico-hold; }
   @keyframes nico-hold { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 }
 .rt-part.feel b { font-size: 20px; color: #ffe79a; }
