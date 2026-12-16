@@ -1169,6 +1169,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   --fw: 52; --fl: -6.5; --ft: 1.5;
   --band-h: clamp(9.2 * var(--u), .24 * var(--shell-h) - 7.56 * var(--u), 12.7 * var(--u));
   --band-top: min(57.5%, 100% - var(--band-h) - 19 * var(--u) - var(--safe-b));
+  --title-drop: clamp(.7 * var(--u), .3 * var(--band-h) - 1.9 * var(--u), 1.15 * var(--u));
   --paper: #fff9e9; --ink: #111115;
   --print: color-mix(in srgb, var(--ci) 64%, #ffebbb);
   --cv-ease: cubic-bezier(.42,0,.2,1);
@@ -1190,27 +1191,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
   background: radial-gradient(circle, var(--ink) 19%, transparent 20%) 0 0 / calc(.54 * var(--u)) calc(.54 * var(--u));
   clip-path: polygon(0 34%, 100% 3%, 100% 58%, 0 58%); opacity: .47;
 }
-/* 細い白紋が背景の明るい部分に埋まらないよう、画面の奥だけ版の色を深くする。 */
+/* 人物ごとの背景の色味は、紋を名前帯へ移した後も保つ。 */
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
 .vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
-/* 絵の端に紋の中心が隠れないよう、上半身の空いている側に寄せる。 */
-.vt-cv-crest {
-  position: absolute; top: 1.5%; right: 0; width: 44%; aspect-ratio: 1;
-  rotate: 4deg; opacity: .95;
-}
-.vt-cv[data-char="sumi"] .vt-cv-crest { right: -2%; top: 1%; width: 45%; rotate: -20deg; }
-.vt-cv[data-char="hajime"] .vt-cv-crest { right: 62%; top: 1.6%; width: 36%; rotate: -7deg; }
-.vt-cv[data-char="naru"] .vt-cv-crest { top: .7%; width: 40%; }
-.vt-cv[data-char="minto"] .vt-cv-crest { right: 74%; top: .85%; width: 24.5%; rotate: 12deg; }
-.vt-cv[data-char="adam"] .vt-cv-crest { width: 38%; }
-body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
-  animation: vt-cv-engrave var(--cv-hold) linear both;
-}
-@keyframes vt-cv-engrave {
-  from { transform: translate(3%, -2%) scale(1.08); }
-  to { transform: translate(-3%, 2%); }
-}
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));
@@ -1243,6 +1227,20 @@ body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
   display: grid; place-items: center; rotate: -6deg; background: var(--ink);
   animation: vt-cv-band 340ms var(--ease-out) 255ms both;
 }
+/* 採用案：紋は名前帯を横切る一色刷り。上下をぼかし、台詞と立ち絵には重ねない。 */
+.vt-cv-crest {
+  position: absolute; pointer-events: none; z-index: -1; overflow: hidden;
+  inset: calc(-.17 * var(--band-h)) 5.35% calc(-.48 * var(--band-h));
+  mask: linear-gradient(to bottom, transparent 1%, #000 20%, #000 68%, transparent 99%);
+}
+.vt-cv-crest::before {
+  content: ""; position: absolute; top: 64%; left: 47%; width: 106%; aspect-ratio: 1;
+  translate: -50% -50%; rotate: 7deg;
+  mask: var(--cv-crest) center / contain no-repeat;
+  background: color-mix(in srgb, #f2ede7 69%, var(--print)); opacity: .12;
+}
+/* 短い画面では下げ幅を抑え、ふりがなや別名も帯の中に収める。 */
+.vt-cv-band > :is(.vt-cv-name, .vt-cv-name-stack) { translate: 0 var(--title-drop); }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
   font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.04em; white-space: nowrap;
@@ -1262,7 +1260,7 @@ body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
 .vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--intro-name-font); letter-spacing: .04em; color: var(--ink); background: var(--paper); padding: 0 .5em; }
 .vt-cv-gap { display: inline-block; width: .23em; }
 .vt-cv-tag {
-  position: absolute; left: 50%; top: calc(var(--band-top) - 2.62 * var(--u)); translate: -50% 0;
+  position: absolute; left: 50%; top: calc(var(--band-top) - 2.62 * var(--u) + var(--title-drop)); translate: -50% 0;
   rotate: -6deg; color: var(--print); padding: .16em .75em;
   font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--intro-name-font); letter-spacing: .06em; white-space: nowrap;
   animation: vt-cv-tag 295ms var(--ease-out) 300ms both;

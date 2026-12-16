@@ -2976,11 +2976,16 @@ await suite(suiteName, async (runCheck) => {
       assert(short.hidden >= 1.7, `${id}: the cut at the bottom of the figure stays behind the band ${JSON.stringify(short)}`);
       assert(short.sayFits, `${id}: the line and the favourite flavour fit under the band ${JSON.stringify(short)}`);
       await page.waitForTimeout(1000); // 帯と名前の入りの動き（〜0.9秒）が終わってから測る
+      const crest = page.locator(".vt-cv:not([hidden]) .vt-cv-crest");
+      assert.equal(await crest.count(), 1, `${id}: render the crest only once`);
+      assert.equal(await crest.evaluate(node => node.parentElement.className), "vt-cv-band", `${id}: the crest is behind the name, not on the portrait`);
       const outside = await page.evaluate(() => {
-        // 帯ごと傾いているので、帯の中の（傾ける前の）配置で上下が帯の高さに収まるかを見る
+        // 傾ける前の帯の上下に、下へ移動した名・ふりがな・別名が収まるかを見る
         const band = document.querySelector(".vt-cv .vt-cv-band");
+        const title = band.querySelector(":scope > :is(.vt-cv-name, .vt-cv-name-stack)");
+        const drop = parseFloat(getComputedStyle(title).translate.split(" ")[1]) || 0;
         return [...band.querySelectorAll(".vt-cv-name, .vt-cv-rt, .vt-cv-name-stack small")].filter((node) => {
-          let top = 0, at = node;
+          let top = drop, at = node;
           for (; at && at !== band; at = at.offsetParent) top += at.offsetTop;
           return at !== band || top < -0.5 || top + node.offsetHeight > band.clientHeight + 0.5;
         }).map((node) => node.textContent);
