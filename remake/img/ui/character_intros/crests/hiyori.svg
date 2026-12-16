@@ -1,48 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>泡沫ひより　憂いの面と笑みの面、幕を上がる泡</title>
+  <title>泡沫ひより　幕が割れるとき、憂いと笑みを重ねた芝居の面</title>
   <defs>
-    <g id="bubble">
-      <circle r="20" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M-14 2A14 14 0 0 1 2 -15Q-9 -9 -14 2M14 4Q14 17 -3 16Q11 13 14 4"/>
-      <circle cx="7" cy="-12" r="2.5"/>
+    <g id="foam">
+      <circle r="10" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M-7 3Q-8 -7 3 -7Q-3 -5 -7 3M4 7L7 1L8 6Z"/>
+    </g>
+    <g id="lace">
+      <path d="M0 0L12 14L0 38L-12 14ZM0 9L5 15L0 31L-5 15ZM0 13L2 16L0 23L-2 16Z" fill-rule="evenodd"/>
+      <path d="M-8 8L0 -8L8 8L0 -1ZM-16 4L-20 17L0 51L-24 19ZM16 4L20 17L0 51L24 19Z"/>
+    </g>
+    <g id="pleat">
+      <path d="M13 91Q65 157 100 167L88 171L63 160L83 187Q20 151 10 56Q31 111 56 122L41 116L68 141L26 104L31 129Z"/>
+      <path d="M21 70L68 108Q68 113 96 121L58 94L78 103L30 55Q84 124 21 70M24 75L46 112L81 134L31 87M91 108Q85 62 75 54L113 129L92 115L84 103Z"/>
+      <path d="M24 115L92 161L92 155L102 158L31 130Z"/>
+      <path d="M12 74L59 198L123 279M29 81Q51 187 165 175M14 51L53 90L52 61L108 116M61 74L85 92L67 59M105 91L105 35L120 90" fill="none" stroke="#fff" stroke-width="1.9"/>
+      <path d="M13 101L63 179L142 199M27 51L64 90L61 61L101 103" fill="none" stroke="#fff" stroke-dasharray="2 4" stroke-width="2.7"/>
     </g>
     <g id="veil">
-      <path d="M-81 -93C-30 -68 30 -68 81 -93C83 8 70 84 0 105C-70 84 -83 8 -81 -93M-75 -83C-42 -67 42 -67 75 -83C75 13 60 75 0 97C-60 75 -75 13 -75 -83" fill-rule="evenodd"/>
-      <path d="M-64 -67Q0 -39 64 -67M-65 -58Q0 -33 65 -58" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M-58 -1Q-40 9 -49 23Q-57 29 -58 19Q-51 23 -53 13Q-76 -20 -60 10Q-72 -60 -58 -1M-60 27Q-49 53 -13 64Q-46 62 -60 27M60 27Q49 53 13 64Q46 62 60 27M0 67Q7 76 19 67L0 88L-19 67Z"/>
-      <path d="M2 -17Q-6 6 -8 13L0 19L8 15L-1 11M19 -49Q0 -12 -19 -49Q0 -29 19 -49"/>
-      <path d="M-57 -71Q0 -47 57 -71M-66 -40Q-64 59 0 88Q64 59 66 -40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2.7 3.4"/>
-      <circle cy="-40" r="2.6"/>
+      <path d="M60 115L170 177L195 168L172 184L79 132L95 194L136 246L190 292L164 288L111 231L85 190Z"/>
+      <path d="M107 135L133 132L181 150L189 136L199 139L179 157L124 138L141 147ZM100 181L134 209L153 209L168 222L139 215L104 195Z"/>
+      <path d="M81 143L152 188L179 196L190 178M111 217L167 277L179 277M76 174L110 234L182 309M181 171L98 136L69 108" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M90 153L132 180L169 192L187 186M96 137L128 151L182 168" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="2 4"/>
+      <path d="M53 153Q74 246 152 308L120 287L138 326L78 228L87 254Z"/>
     </g>
   </defs>
-  <g transform="translate(115 222) rotate(-14)">
-    <use href="#veil"/>
-    <path d="M-57 -18Q-24 -29 -16 -41Q-31 -34 -54 -34M57 -18Q24 -29 16 -41Q31 -34 54 -34"/>
-    <path d="M-62 -19Q-40 4 -13 -19Q-27 8 -55 -3L-57 -8L-49 -7M62 -19Q40 4 13 -19Q27 8 55 -3L57 -8L49 -7M-39 47Q0 6 39 47Q0 29 -39 47"/>
-    <path d="M41 2C46 10 57 27 41 34C23 29 37 11 41 2M41 13Q29 29 42 28Q37 22 41 13" fill-rule="evenodd"/>
-  </g>
-  <g transform="translate(287 155) rotate(14) scale(.93)">
-    <use href="#veil"/>
-    <path d="M-62 -34Q-31 -54 -16 -22Q-30 -39 -62 -34M62 -34Q31 -54 16 -22Q30 -39 62 -34"/>
-    <path d="M-62 -3Q-43 -39 -11 -5Q-36 -17 -62 -3M62 -3Q43 -39 11 -5Q36 -17 62 -3M-40 21Q0 38 40 21Q-1 84 -40 21M-23 32Q0 46 23 32Q0 60 -23 32" fill-rule="evenodd"/>
-    <path d="M58 -1Q40 9 49 23Q57 29 58 19Q51 23 53 13Q76 -20 60 10Q72 -60 58 -1"/>
-  </g>
-  <use href="#bubble" transform="translate(61 88) scale(1.42)"/>
-  <use href="#bubble" transform="translate(104 65) scale(.48)"/>
-  <use href="#bubble" transform="translate(116 94) scale(.68)"/>
-  <use href="#bubble" transform="translate(165 51) scale(1.86)"/>
-  <use href="#bubble" transform="translate(214 38) scale(.39)"/>
-  <use href="#bubble" transform="translate(192 84) scale(.25)"/>
-  <use href="#bubble" transform="translate(339 261) scale(1.48)"/>
-  <use href="#bubble" transform="translate(359 309) scale(.53)"/>
-  <use href="#bubble" transform="translate(327 315) scale(.69)"/>
-  <use href="#bubble" transform="translate(298 266) scale(.38)"/>
-  <path d="M14 145Q8 86 48 47Q24 85 28 138M67 147C94 121 160 135 205 86Q174 132 67 147M65 134Q112 112 155 108Q116 126 65 134M155 98Q193 96 224 61Q197 70 155 98"/>
-  <path d="M39 251Q113 393 229 280C192 342 101 378 39 251M200 303C285 190 340 338 245 352Q308 322 278 287Q248 255 200 303M269 321C281 295 244 277 226 310Q241 276 274 306Q285 325 205 354Q137 369 97 350Q200 371 269 321"/>
-  <path d="M110 319Q14 271 14 198Q23 267 110 319M160 378Q217 384 258 351Q237 380 160 378M276 361Q329 352 365 337Q310 365 276 361M366 217Q390 162 380 118Q399 147 366 217"/>
-  <path d="M25 137Q38 111 82 118Q140 125 172 90M360 191Q327 241 291 248Q277 249 271 261M359 237Q386 320 311 349Q244 380 158 373M231 314C241 292 279 325 242 328Q231 327 235 317Q239 311 243 319M221 101Q198 155 212 209Q222 251 207 276M25 222Q40 304 137 321M39 58Q70 60 62 44Q53 36 50 53" fill="none" stroke="#fff" stroke-width="2.2"/>
-  <path d="M18 213Q-1 121 63 54M129 115Q202 103 233 54M302 254Q375 289 349 332M66 310Q137 374 222 338M222 262C240 215 165 178 203 110" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 3.6"/>
-  <circle cx="92" cy="110" r="4"/><circle cx="235" cy="28" r="3"/>
-  <circle cx="364" cy="223" r="4"/><circle cx="304" cy="338" r="3.5"/>
-  <circle cx="76" cy="329" r="3"/><circle cx="90" cy="339" r="4"/>
+  <use href="#pleat" transform="translate(-7 32) scale(.97 .72) translate(16 0)"/>
+  <use href="#veil"/>
+  <use href="#veil" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M106 173Q149 211 186 193Q142 228 106 173M117 208L124 216L110 264L106 246ZM114 220L112 247L120 221Z" fill-rule="evenodd"/>
+  <path d="M282 179Q250 177 215 210Q265 194 282 179M272 192L284 185L276 196L252 203M175 202L171 232L179 237L190 234L182 230ZM222 203L229 232L216 238L208 232L221 230Z"/>
+  <path d="M136 245Q165 221 188 248L191 255Q169 238 136 245M212 248L229 248Q244 243 277 219Q258 251 228 264ZM229 254L237 256L261 234Z" fill-rule="evenodd"/>
+  <path d="M186 137L197 26L214 127L198 170ZM191 122L197 70L204 131L198 155ZM201 176L194 213L202 242L194 257L207 278L196 296L202 378L205 304L215 280L202 257L208 245L201 226L209 205Z" fill-rule="evenodd"/>
+  <path d="M257 137L302 91L296 54L306 62L338 19L324 79L295 104L291 118L331 102L281 137L314 111ZM306 87L331 41L313 86ZM308 124L380 50L358 93L370 92L321 125L358 104ZM319 132L393 119L359 135L362 130L339 139Z" fill-rule="evenodd"/>
+  <path d="M302 139L386 53L349 117L301 163L391 140L341 167M328 19L297 38L275 103L260 133M358 60L349 24L340 97" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M146 92L164 130L192 139L160 123L131 51L138 97L157 113ZM243 76L226 141L251 126L272 65L244 110L249 88Z"/>
+  <use href="#lace" transform="translate(138 94) rotate(-18) scale(.91 .79)"/>
+  <use href="#lace" transform="translate(262 94) rotate(18) scale(.91 .79)"/>
+  <use href="#lace" transform="translate(182 300) rotate(-4) scale(.62 .84)"/>
+  <use href="#lace" transform="translate(218 300) rotate(4) scale(.62 .84)"/>
+  <path d="M44 190L69 313L78 268L73 275L63 236L91 269L46 198L56 229ZM314 282L352 207L326 320L327 276L335 253Z"/>
+  <path d="M38 109Q-12 251 167 333L135 362M86 206L38 226L84 301L95 279M264 337L299 266L308 311L321 245M317 302L378 130M167 267L178 334L199 321L212 338L255 267" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <use href="#foam" transform="translate(172 70) scale(.82)"/>
+  <use href="#foam" transform="translate(163 45) scale(1.18)"/>
+  <use href="#foam" transform="translate(223 59) scale(.56)"/>
+  <use href="#foam" transform="translate(237 32) scale(1.75)"/>
+  <use href="#foam" transform="translate(94 287) scale(1.14)"/>
+  <use href="#foam" transform="translate(136 347) scale(.68)"/>
+  <use href="#foam" transform="translate(282 305) scale(1.53)"/>
 </svg>

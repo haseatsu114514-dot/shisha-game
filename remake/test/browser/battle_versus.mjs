@@ -26,6 +26,11 @@ async function closeups(page, count) {
   await intro.waitFor({ timeout: 20000 });
   assert.equal(await intro.locator(".vs-shutter").evaluate(n => getComputedStyle(n).backgroundColor), "rgb(255, 255, 255)");
   assert.equal(await intro.locator(".vs-dial").count(), 1);
+  const clock = intro.locator(".vs-shutter .vs-clock");
+  assert.deepEqual(await clock.locator("img").evaluateAll(images => images.map(img =>
+    new URL(img.src).pathname.split("/").pop())), ["vs-scale.svg", "vs-needle.svg", "vs-medallion.svg"]);
+  assert(await clock.evaluate(n => n.offsetWidth > n.parentElement.offsetWidth),
+    "白い盤の外周が画面の幅を越える");
   assert.equal(await intro.locator(".vs-sigil").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
   assert.equal(await page.locator(".vs-call").textContent(), "対戦開始");
   assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.every(n =>
@@ -295,4 +300,4 @@ await suite("battle-versus", async check => {
     await page.locator("#vn.active").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
   }, { ...short, reducedMotion: "reduce" });
-}, { entry: baseURL + "?look=vertical" });
+}, { entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });

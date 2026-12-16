@@ -2,60 +2,58 @@
   <title>炭吉丈一郎・店を継いだ鍵と炭火、カルダモンの枝</title>
   <defs>
     <g id="bit">
-      <path d="M193 188H187V226L180 235L185 240V382H193V236L187 232L193 227Z
-        M188 245Q162 274 157 242Q180 266 162 232Q176 233 188 245Z"/>
-      <path d="M179 214Q147 206 164 190Q166 199 179 214ZM179 223C113 196 151 164 128 145Q114 191 137 208Q113 196 119 158C103 215 146 216 179 223Z"/>
-      <path d="M178 185C171 219 143 198 156 189Q162 187 162 191M178 229L177 237M180 257V384" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M193 188H188V226L180 235L185 240V382H193V236L187 232L193 227Z
+        M184 242L157 238L179 249L157 245L177 255Z"/>
+      <path d="M179 223L122 190L128 212L102 183L128 201L119 179Z"/>
+      <path d="M168 222L126 204L121 201M178 229L177 237M180 257V384" fill="none" stroke="#fff" stroke-width="2"/>
     </g>
     <g id="pod">
       <path d="M0 0C-31 -26 -9 -46 0 -61C7 -44 34 -17 0 0Z" fill="none" stroke="#fff" stroke-width="4"/>
       <path d="M0 -5Q-18 -24 0 -49Q-8 -33 0 -5ZM3 -46Q17 -22 2 -5Q9 -19 3 -46ZM-5 -57L-5 -71L0 -66L4 -71L5 -57Z"/>
     </g>
-    <g id="loop" fill="none" stroke="#fff">
-      <circle r="21" stroke-width="4"/><circle r="15" stroke-width="2"/>
-      <path d="M-8 6Q-6 -8 8 -8Q9 6 -8 6Z" stroke-width="3"/>
+    <g id="bow">
+      <path d="M200 -54L193 -9L169 9L153 -8L164 16L121 39L143 9L103 38L121 31L94 62L122 48L147 44L120 57L102 96L114 137L159 166L181 155L125 123L113 92L126 65L176 31L171 23L194 1Z" fill-rule="evenodd"/>
+      <path d="M96 74L96 116L111 151L74 128L76 98ZM89 85L83 118L90 134L80 124Z
+        M47 62L95 62L66 101L64 125L44 100L58 105L53 79L49 83Z
+        M57 73L64 94L78 68Z
+        M123 107L161 143L125 122ZM145 64L172 50L192 17L177 48Z" fill-rule="evenodd"/>
+      <g fill="none" stroke="#fff">
+        <path d="M196 -34L153 32L137 31M150 6L129 26M87 79L76 90L71 127L106 165M90 131L135 169L175 179L191 163M146 152L181 170L192 157M139 126L158 141" stroke-width="2"/>
+        <path d="M190 12L159 37L124 57M92 138L123 161L166 177M113 118L123 148M72 62L55 98" stroke-width="4" stroke-dasharray="1.5 4"/>
+      </g>
     </g>
   </defs>
-  <g transform="rotate(39 200 200)">
+  <g transform="rotate(40 200 200)">
     <use href="#bit"/><use href="#bit" transform="translate(400 0) scale(-1 1)"/>
     <!-- 借り受けた古いバーの鍵。四角い刻みをシルエットに残す。 -->
     <path d="M177 384H223L217 396H183ZM174 263H226V269H174ZM174 255H226V258H174ZM198 213H202V367H198Z
       M219 292H270V315H250V326H271V376H217V365H258V339H238V306H259V301H219Z"/>
     <path d="M220 311H228V349H245V357H220ZM244 312V332H265M250 346V359H219" fill="none" stroke="#fff" stroke-width="3.6"/>
-    <g fill="none" stroke="#fff">
-      <circle cx="200" cy="86" r="91" stroke-width="6.5"/>
-      <circle cx="200" cy="86" r="80" stroke-width="2.2"/>
-      <circle cx="200" cy="86" r="74" stroke-width="4" stroke-dasharray="1.8 4"/>
-      <path d="M122 23Q200 -55 278 23M117 144Q142 186 200 186Q258 186 283 144" stroke-width="2.2"/>
-      <path d="M160 181Q147 169 142 158M240 181Q253 169 258 158M176 196H224M172 203H228M176 209H224" stroke-width="4"/>
+    <g transform="translate(200 86) scale(.90) translate(-200 -86)">
+      <use href="#bow"/><use href="#bow" transform="translate(400 0) scale(-1 1)"/>
     </g>
-    <use href="#loop" transform="translate(94 89) rotate(-45)"/>
-    <use href="#loop" transform="translate(306 89) rotate(-45)"/>
+    <path d="M193 5L200 -32L207 5L200 20ZM163 165L200 185L237 165L200 192Z"/>
+    <path d="M173 194H227M165 201H235M173 208H227" stroke="#fff" stroke-width="4"/>
   </g>
   <!-- 主人公を迎える店の灯り。鍵穴を囲む炭火。 -->
-  <g transform="translate(272 111)">
+  <g transform="translate(273 113) scale(.88)">
     <path fill-rule="evenodd" d="M0 -64C20 -49 33 -24 28 -7Q42 -13 38 -35C77 4 41 45 15 48Q44 34 43 6Q35 18 24 18C32 -6 15 -18 6 -32C13 -9 -34 5 -18 43C-77 12 -49 -15 -31 -41Q-40 -18 -28 -11Q-7 -25 0 -64ZM-40 -11Q-53 9 -32 27Q-44 5 -40 -11Z"/>
     <path d="M-6 52L-13 58H14L7 52L5 28A13 13 0 1 0 -6 28Z"/>
     <path d="M-9 48L-12 32A20 20 0 1 1 11 32L13 44M-9 -47Q-17 -23 -26 -24M48 19Q39 49 23 47" fill="none" stroke="#fff" stroke-width="2.3"/>
     <path d="M-2 10Q-9 13 -5 20L4 11Z"/>
   </g>
-  <path d="M39 359C116 274 59 212 105 105C69 230 131 264 39 359Z
-    M66 247Q54 221 18 181Q60 204 66 247ZM14 159Q69 195 70 233Q56 197 14 159Z
-    M93 222Q119 177 134 167Q124 210 93 222ZM85 204Q91 137 152 102Q103 158 85 204Z
-    M81 169Q76 68 164 37Q93 91 81 169ZM91 106Q99 61 148 43Q112 55 91 106Z"/>
+  <!-- 店の鍵の左にカルダモンの節、右に燻った炭の欠片。 -->
+  <path d="M10 384L87 235L123 189L78 270L103 241Z
+    M60 242L48 182L67 211L61 159L76 188L67 99L88 144L74 55L104 146L111 130L81 212L81 202ZM85 176L79 138L93 157Z" fill-rule="evenodd"/>
+  <use href="#pod" transform="translate(40 288) rotate(-20) scale(.82 1.31)"/>
+  <use href="#pod" transform="translate(36 217) rotate(-16) scale(.61 1.07)"/>
+  <use href="#pod" transform="translate(55 141) rotate(-32) scale(.67 1.1)"/>
+  <path d="M28 392L67 365L57 381ZM76 390L91 379L105 390L88 385Z
+    M235 267L303 244L293 263L343 244L274 299L219 323L268 279L242 291L274 259Z
+    M295 274L239 309L274 282Z" fill-rule="evenodd"/>
   <g stroke="#fff" fill="none" stroke-width="2">
-    <path d="M82 256Q74 171 89 126M86 217L114 171M62 281Q77 265 79 232M96 144Q117 74 182 37M77 306Q73 205 14 162"/>
-    <path d="M90 150Q102 112 118 101M39 355Q65 308 63 283" stroke-width="4.4" stroke-dasharray="1.5 5"/>
+    <path d="M9 360L67 236M46 185L53 83L78 139M73 54L97 113L103 56L114 76M95 167L73 234M181 373L211 331L301 298L355 246M253 263L299 245L290 262M224 305L248 291"/>
+    <path d="M15 338L62 242M47 305L101 228M175 392L200 359L291 314M304 310L343 269M27 55L61 90" stroke-width="3.5" stroke-dasharray="1.5 5"/>
   </g>
-  <path fill="none" stroke="#fff" stroke-width="2" d="M82 133Q80 78 134 48M66 198Q82 231 74 255M121 92Q143 59 159 40M119 116Q149 91 162 71"/>
-  <path d="M129 123Q149 88 173 72Q144 75 129 123Z"/>
-  <use href="#pod" transform="translate(59 273) rotate(-35)"/>
-  <use href="#pod" transform="translate(74 192) rotate(-36) scale(1.15)"/>
-  <use href="#pod" transform="translate(64 144) rotate(-16) scale(.83)"/>
-  <path d="M210 294Q253 333 314 273Q262 343 210 294ZM221 277Q278 301 308 265Q276 306 221 277Z
-    M276 265Q321 241 331 213Q321 253 276 265Z"/>
-  <path d="M231 301Q332 324 364 232M224 286Q243 293 267 291M280 255Q309 237 314 223" fill="none" stroke="#fff" stroke-width="2"/>
-  <path d="M219 314Q314 351 368 235" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 6"/>
-  <path d="M305 233Q276 253 272 244Q261 241 258 249Q265 245 271 251Q284 262 305 233Z"/>
-  <path d="M211 68Q216 50 246 48M309 144Q322 118 320 104M287 56Q322 70 328 105M214 139Q225 164 247 164" stroke="#fff" stroke-width="1.7" fill="none"/>
+  <path d="M60 174L75 204M78 172L90 151M190 60L233 39M295 185L320 182L341 169M107 157L77 230" stroke="#fff" fill="none" stroke-width="2"/>
 </svg>

@@ -1,65 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>ダ・シルヴァ太陽　笑う太陽とフェスタの羽飾り</title>
+  <title>ダ・シルヴァ太陽　日輪を戴くフェスタの羽冠と果実の粒飾り</title>
   <defs>
-    <g id="plume">
-      <path d="M0 -85C-16 -132 30 -159 37 -187C37 -159 -7 -128 0 -85M-7 -99Q-17 -125 -1 -142Q-6 -126 -7 -99"/>
-      <path d="M-5 -128C-1 -177 34 -166 40 -194Q43 -162 13 -162L22 -164Q-2 -149 -5 -128M10 -166L19 -171Q16 -169 10 -166" fill-rule="evenodd"/>
-      <path d="M6 -121L39 -158L22 -149Q38 -154 40 -166Q29 -141 11 -136L23 -137L6 -121M6 -116Q15 -120 20 -129Q10 -126 6 -116"/>
-      <path d="M-16 -124Q-28 -175 15 -184Q-26 -167 -16 -124M-25 -149Q-35 -176 -7 -181Q-20 -174 -25 -149M-18 -113L-34 -138L-39 -126L-30 -125Z"/>
-      <circle cx="-31" cy="-151" r="2"/>
-      <circle cx="-7" cy="-173" r="3"/>
-      <circle cx="26" cy="-135" r="2.7"/>
+    <g id="pennant">
+      <path d="M0 0L7 10L1 36L-7 10ZM0 7L-3 11L0 20L3 11Z" fill-rule="evenodd"/>
+      <path d="M1 30L8 15L0 54L-8 15ZM0 50L3 61L0 81L-3 61Z"/>
     </g>
-    <g id="fanfare">
-      <use href="#plume"/>
-      <use href="#plume" transform="rotate(30) scale(.89)"/>
-      <use href="#plume" transform="rotate(60)"/>
-      <use href="#plume" transform="rotate(90) scale(.89)"/>
-      <use href="#plume" transform="rotate(120)"/>
-      <use href="#plume" transform="rotate(150) scale(.89)"/>
+    <g id="rachis">
+      <path d="M0 0C-6 -66 -52 -96 -51 -191C-48 -135 -27 -114 -22 -96L-29 -103Q-7 -70 0 0M-45 -152Q-42 -178 -55 -209Q-58 -173 -45 -152M-5 -2L5 -61L-2 -38L4 -98L-10 -54Z"/>
+      <path d="M-9 -51L-57 -103L-35 -89L-65 -123L-52 -119L-71 -156L-60 -148L-69 -187L-57 -202L-52 -150L-50 -171Q-45 -130 -9 -51M-55 -144L-36 -107L-46 -117L-21 -74Z" fill-rule="evenodd"/>
+      <path d="M-15 -75Q-11 -121 -42 -153L-33 -131L-49 -147L-13 -66L-16 -91L-10 -80L-1 -108L-16 -104L-9 -129L-32 -159L-21 -152L-37 -186L-54 -200Q-21 -154 -15 -75" fill-rule="evenodd"/>
+      <path d="M-20 -60L-43 -73L-52 -90L-50 -79L-72 -111L-67 -93L-47 -68L-51 -64ZM-24 -47L-32 -64L-77 -83L-34 -57Z"/>
+      <path d="M-11 -38Q-81 -43 -86 -137M-64 -191Q-85 -178 -67 -127M-2 -55Q19 -105 -29 -174M-8 -62L-15 -88M-53 -143L-65 -163" fill="none" stroke="#fff" stroke-width="1.7"/>
+      <path d="M-6 -32Q-71 -45 -76 -130M11 -77Q16 -119 -26 -171" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1.5 4.2"/>
     </g>
-    <g id="burst">
-      <path d="M-5 -80Q0 -92 20 -117L4 -81L2 -85Z"/>
-      <circle cx="14" cy="-85" r="3.5"/>
-      <path d="M18 -80L35 -118L27 -80Z"/>
-      <path d="M-12 -74Q0 -84 13 -74Q0 -79 -12 -74Z"/>
+    <g id="dawn">
+      <path d="M199 142L184 109L178 36L198 96L192 79ZM183 105L152 53L166 99L161 94L180 150L178 113L169 92L174 118Z"/>
+      <path d="M185 158L139 94L167 166L156 150L137 126L126 102L142 121L152 143L147 115L168 134L162 121L187 147ZM165 180L110 136L142 171L155 173L137 155Z" fill-rule="evenodd"/>
+      <path d="M196 126L188 107L186 90M162 142L175 156L159 113M146 173L119 160L152 185M177 81L150 12L154 58M180 39L187 73" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M189 42L185 31L189 19L193 36Z"/>
     </g>
-    <g id="flourish">
-      <use href="#burst"/>
-      <use href="#burst" transform="rotate(30)"/>
-      <use href="#burst" transform="rotate(60)"/>
+    <g id="festa">
+      <use href="#rachis" transform="translate(157 222) rotate(-23) scale(.76 1.055)"/>
+      <use href="#rachis" transform="translate(135 210) rotate(-55) scale(.34 .63)"/>
+      <use href="#dawn"/>
+      <path d="M37 190L129 224L114 216L17 178ZM56 204L89 233L105 226L78 221L62 208"/>
+      <path d="M152 225L114 245L46 215Q92 260 133 245Z"/>
+      <path d="M115 207Q115 280 192 284L194 277Q124 261 115 207M120 231Q166 270 193 269L189 259Q151 256 120 231"/>
+      <path d="M130 267L116 241L148 279L163 287L181 289L195 305L151 293L137 277L130 287L115 273L102 251L123 271Z"/>
+      <path d="M109 217L76 227M82 238L107 265L124 268L157 304L183 303L192 316M76 241L119 295L147 305L184 320M197 259L178 267L150 254" fill="none" stroke="#fff" stroke-width="1.9"/>
+      <path d="M66 219Q85 268 199 322M90 240L106 258L152 286L193 297" fill="none" stroke="#fff" stroke-dasharray="2 4" stroke-width="3"/>
+      <use href="#pennant" transform="translate(72 226) rotate(16) scale(.78 .65)"/>
+      <use href="#pennant" transform="translate(113 280) rotate(9) scale(.74 .55)"/>
+      <use href="#pennant" transform="translate(146 301) scale(.78 .69)"/>
+      <use href="#pennant" transform="translate(175 312) scale(.6 .42)"/>
     </g>
-    <g id="seed">
-      <path d="M0 -109Q-10 -119 0 -129Q10 -119 0 -109M0 -116L1 -123L-2 -121Z" fill-rule="evenodd"/>
-      <circle cy="-136" r="2.3"/>
+    <g id="ray">
+      <path d="M0 -23L4 -41L0 -60L-4 -41ZM0 -36L2 -42L0 -51L-2 -42Z" fill-rule="evenodd"/>
+      <path d="M-7 -29L-18 -53L-14 -32Z"/>
     </g>
-    <g id="seeds">
-      <use href="#seed"/>
-      <use href="#seed" transform="rotate(30)"/>
-      <use href="#seed" transform="rotate(60)"/>
-      <use href="#seed" transform="rotate(90)"/>
+    <g id="sol">
+      <use href="#ray"/>
+      <use href="#ray" transform="rotate(30)"/>
+      <use href="#ray" transform="rotate(60)"/>
+      <use href="#ray" transform="rotate(90)"/>
     </g>
   </defs>
-  <g transform="translate(200 200) rotate(-12) scale(.95)">
-    <use href="#fanfare"/>
-    <use href="#fanfare" transform="rotate(180)"/>
-    <use href="#flourish"/>
-    <use href="#flourish" transform="rotate(90)"/>
-    <use href="#flourish" transform="rotate(180)"/>
-    <use href="#flourish" transform="rotate(270)"/>
-    <g transform="rotate(-11)">
-      <use href="#seeds"/>
-      <use href="#seeds" transform="rotate(120)"/>
-      <use href="#seeds" transform="rotate(240)"/>
-    </g>
-    <g fill="none" stroke="#fff">
-      <circle r="69" stroke-width="7.5"/>
-      <circle r="62" stroke-width="2"/>
-      <circle r="97" stroke-width="2"/>
-      <circle r="103" stroke-width="1.5" stroke-dasharray="2 4"/>
-    </g>
-    <path d="M-50 -3Q-32 -45 -9 -8Q-31 -25 -50 -3M50 -3Q32 -45 9 -8Q31 -25 50 -3M-42 -19Q-31 -37 -16 -25Q-28 -40 -42 -19M42 -19Q31 -37 16 -25Q28 -40 42 -19"/>
-    <path d="M-52 0C-32 51 29 67 52 0Q0 28 -52 0M-33 16Q0 28 33 16Q0 53 -33 16M-16 45Q2 51 16 45Q2 57 -16 45" fill-rule="evenodd"/>
-    <path d="M-28 -40Q-6 -38 0 -27Q6 -38 28 -40Q5 -43 0 -58Q-5 -43 -28 -40M0 -48L-6 -40L0 -35L6 -40Z" fill-rule="evenodd"/>
+  <use href="#festa"/>
+  <use href="#festa" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M200 11L204 65L200 163L196 65Z"/>
+  <g transform="translate(200 199)">
+    <use href="#sol"/>
+    <use href="#sol" transform="rotate(120)"/>
+    <use href="#sol" transform="rotate(240)"/>
+    <circle r="23" stroke="#fff" stroke-width="4" fill="none"/>
+    <path d="M-15 -2L0 -18L15 -2L0 17ZM-9 0L0 -9L9 0L0 9Z" fill-rule="evenodd"/>
   </g>
+  <path d="M200 250L191 286L200 332L209 286ZM200 270L196 286L200 308L204 286Z" fill-rule="evenodd"/>
+  <use href="#pennant" transform="translate(200 314) scale(1.3 .92)"/>
 </svg>

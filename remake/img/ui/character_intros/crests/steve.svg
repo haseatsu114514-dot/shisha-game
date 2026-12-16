@@ -1,49 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
-  <title>スティーブ・二口目を待つタイマーとレモンライム</title>
+  <title>スティーブ・レモンからライムへ香りを渡す秒針</title>
   <defs>
-    <g id="lime">
-      <path fill-rule="evenodd" d="M-3-27Q-4-12-13-23L-49-73Q-56-84-43-89Q-29-96-12-97Q-2-97-3-84ZM-11-30L-44-78Q-48-83-33-88L-14-92Q-7-93-8-81L-9-31Z"/>
-      <path d="M-17-39Q-22-52-22-61Q-17-52-17-39M-29-57Q-28-68-33-79Q-35-72-29-57M-13-55Q-18-68-13-81Z"/>
+    <g id="wedge">
+      <path fill-rule="evenodd" d="M-3-17Q-3-9-9-14L-34-43Q-39-48-31-53Q-17-62-9-62Q-3-62-3-55ZM-8-19L-32-47Q-33-50-25-53L-12-58Q-6-59-6-54Z"/>
+      <path d="M-10-26Q-14-34-16-44Q-11-39-10-26M-20-38Q-26-42-26-49ZM-11-37Q-16-47-10-53Z"/>
     </g>
-    <path id="fleck" d="M0-25Q0-2 19 0Q0 1 0 25Q-1 1-19 0Q-1-2 0-25Z"/>
-    <g id="tick">
-      <path d="M-3-125H3L1-105H-1Z"/>
-      <path fill="none" stroke="#fff" stroke-width="2.2" d="M13-124l-1 9M26-122l-2 9M39-119l-3 9M51-114l-4 8"/>
+    <path id="spark" d="M0-36Q0-3 22 0Q0 3 0 36Q0 3-22 0Q0-3 0-36M-11-11L-3-5L-7-4ZM11-11L7-4L3-5ZM-11 11L-7 4L-3 5ZM11 11L3 5L7 4Z"/>
+    <g id="degree">
+      <path d="M-2-81H2L1-69H-1Z"/>
+      <path fill="none" stroke="#fff" stroke-width="1.8" d="M8-80l-.7 6M17-79l-1.5 6M25-77l-2 6M33-74l-2 6"/>
     </g>
-    <g id="five">
-      <use href="#tick"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(60)"/>
+    <g id="scale">
+      <use href="#degree"/><use href="#degree" transform="rotate(30)"/><use href="#degree" transform="rotate(60)"/>
     </g>
     <g id="leaf">
-      <path fill-rule="evenodd" d="M0 0Q-27-40-8-86Q2-107 12-116C28-77 55-20 0 0ZM1-6C44-24 23-80 11-107Q-19-72 1-6Z"/>
-      <path d="M1-9Q7-47 9-96Q-2-53 1-9M-4-69L1-53L0-44ZM0-32L-6-55L-5-41ZM8-51Q11-61 21-72L10-53M7-31Q14-47 24-52Z"/>
+      <path fill-rule="evenodd" d="M0 0Q-20-12-14-54Q-11-78 7-122C3-89 50-27 0 0ZM1-7C38-31 9-79 6-108Q-18-29 1-7Z"/>
+      <path d="M2-7L6-92Q-4-58 2-7M-2-26L-8-51L-7-35ZM6-42Q8-54 14-63L7-44M6-26Q11-39 18-46Z"/>
+    </g>
+    <path id="tooth" d="M0 0L24-8L12 7L2 9ZM6 1L7 5L16-3Z" fill-rule="evenodd"/>
+    <g id="row">
+      <use href="#tooth"/><use href="#tooth" transform="translate(25 -9) scale(.9)"/>
+      <use href="#tooth" transform="translate(47 -17) scale(.8)"/><use href="#tooth" transform="translate(67 -24) scale(.69)"/>
     </g>
   </defs>
-  <g transform="translate(191 230) rotate(18)">
-    <g fill="none" stroke="#fff">
-      <circle r="135" stroke-width="6"/>
-      <circle r="128" stroke-width="1.6"/>
-      <circle r="146" stroke-width="2" stroke-dasharray="135 16 64 38 122 48 28 28 106 14 60 22"/>
-      <circle r="101" stroke-width="2.4"/>
-      <path stroke-width="4" d="M-20-138V-155H20V-138M-13-154V-164H13V-154M-58-162V-179Q-58-186-49-186H49Q58-186 58-179V-162ZM-112-89L-133-106L-100-143L-80-120M-95-116L-111-98"/>
-      <path stroke-width="3" stroke-dasharray="3 5" d="M-49-181H50M-49-175H50M-49-169H50M-123-104l26-30"/>
+  <g transform="translate(166 213) rotate(-18)">
+    <g stroke="#fff" fill="none">
+      <path stroke-width="4.5" d="M78-39A87 87 0 1 0 86 13"/>
+      <path stroke-width="2" d="M68-56A92 92 0 0 0-86 31M-38 84A92 92 0 0 0 92 19M36-55A66 66 0 1 0 55 37"/>
+      <path stroke-width="3" d="M-17-91V-102H17V-91M-10-102V-111H10V-102M-37-110V-124H37V-110ZM-75-57L-87-68L-65-90L-53-78"/>
+      <path stroke-width="2.4" stroke-dasharray="2.6 3.4" d="M-32-115H32M-32-119H32M-83-68L-64-86"/>
     </g>
-    <path d="M-57-161H57L43-155H-43ZM-12-141V-151H12V-141ZM-165-36Q-162-70-138-90C-150-55-151-48-165-36M26 148Q104 135 142 54Q126 122 26 148"/>
-    <use href="#five"/><use href="#five" transform="rotate(90)"/><use href="#five" transform="rotate(180)"/><use href="#five" transform="rotate(270)"/>
-    <use href="#lime"/><use href="#lime" transform="rotate(-36)"/><use href="#lime" transform="rotate(-72)"/><use href="#lime" transform="rotate(-108)"/><use href="#lime" transform="rotate(-144)"/>
-    <use href="#lime" transform="rotate(180)"/><use href="#lime" transform="rotate(144)"/><use href="#lime" transform="rotate(108)"/><use href="#lime" transform="rotate(72)"/>
-    <g transform="rotate(22)">
-      <path fill-rule="evenodd" d="M0-118L9-18Q22-10 18 7Q15 13 7 18L9 46L0 57L-9 46L-7 18Q-29 5-9-18ZM0-13A13 13 0 1 0 .1-13ZM0-35L0-87L4-22Z"/>
-      <circle r="7"/>
+    <path d="M-37-110H37L29-105H-29ZM-94-18L-102-58L-94-54ZM-45-86L-47-101L-35-94ZM28-93L45-103V-88ZM-65-79L-60-70L-68-69Z"/>
+    <use href="#scale" transform="rotate(-60)"/><use href="#scale" transform="rotate(120)"/><use href="#scale" transform="rotate(210)"/>
+    <use href="#wedge"/><use href="#wedge" transform="rotate(-36)"/><use href="#wedge" transform="rotate(-72)"/>
+    <use href="#wedge" transform="rotate(-108)"/><use href="#wedge" transform="rotate(-144)"/><use href="#wedge" transform="rotate(180)"/>
+    <use href="#wedge" transform="rotate(144)"/><use href="#wedge" transform="rotate(36)"/>
+    <g transform="rotate(63)">
+      <path d="M0-149L6-17Q24-5 7 11L5 30L0 38L-5 30L-7 11Q-24-5-7-17ZM0-9A9 9 0 1 0 .1-9ZM0-110L-2-19L2-19Z" fill-rule="evenodd"/>
+      <circle r="4"/>
     </g>
-    <path d="M45-68L49-75L48-67L55-64L47-64L42-57L44-66L37-68Z"/>
-    <circle cx="36" cy="-53" r="4"/>
-    <circle cx="30" cy="-44" r="2"/>
+    <path d="M34-10L71-10L42-3L70-1L42 3L61 17L35 7L50 22L31 12Z"/>
   </g>
-  <use href="#leaf" transform="translate(189 65) rotate(-57) scale(.79)"/>
-  <use href="#leaf" transform="translate(181 67) rotate(-94) scale(.44)"/>
-  <use href="#leaf" transform="translate(286 114) rotate(51) scale(.87)"/>
-  <use href="#fleck" transform="translate(60 91) scale(1.2)"/>
-  <use href="#fleck" transform="translate(92 65) scale(.63)"/>
-  <use href="#fleck" transform="translate(352 303) scale(.97)"/>
-  <path d="M10 291L46 286L33 293L49 299L26 296ZM328 158L381 150L348 160L388 163L332 165Z"/>
+  <path d="M181 115L258 27L245 79L381 12L290 131L308 79L255 109L356 33L231 99L247 51ZM289 147L393 96L351 152L375 116Z"/>
+  <path d="M249 151L281 109L270 128L277 121ZM246 167L372 130L346 170L390 157L320 214L343 176L326 180L347 147Z"/>
+  <g stroke="#fff" fill="none">
+    <path stroke-width="2.5" d="M173 109L252 17L251 27M253 115L340 57L307 105M326 104L384 32L348 102M266 155L360 118L381 113M263 169L332 154"/>
+    <path stroke-width="1.7" stroke-dasharray="3 3" d="M261 75L326 43M326 99L353 83L365 55M258 168L338 150"/>
+  </g>
+  <use href="#row" transform="translate(264 180) rotate(7) scale(.79)"/>
+  <use href="#leaf" transform="translate(119 102) rotate(-47) scale(.91)"/>
+  <use href="#leaf" transform="translate(147 83) rotate(20) scale(.57)"/>
+  <use href="#spark" transform="translate(68 110) rotate(-18) scale(.73)"/>
+  <use href="#spark" transform="translate(58 136) rotate(-18) scale(.4)"/>
+  <path d="M52 181L7 207L36 181L18 178L56 165L34 177L49 175ZM61 205L18 237L48 230L6 286L70 247L25 269L62 222L43 225Z"/>
+  <path d="M77 247L45 320L83 303L24 389L184 312L117 318L138 297L102 332L154 319L51 366L104 291L56 310ZM126 359L90 377L208 315L167 342L210 325L123 388L171 345Z"/>
+  <path d="M78 266L64 302L91 284L80 271L81 284L71 293Z"/>
+  <use href="#row" transform="translate(115 333) rotate(177) scale(.43)"/>
+  <g stroke="#fff" fill="none">
+    <path stroke-width="2" d="M27 343L69 261L49 278L19 289M29 367L65 320L26 336M29 215L70 195L47 212M10 275L18 251L30 244"/>
+    <path stroke-width="1.5" stroke-dasharray="4 3" d="M66 337L80 319M31 345L61 322M32 284L53 273"/>
+  </g>
+  <use href="#leaf" transform="translate(242 280) rotate(57) scale(.93)"/>
+  <use href="#leaf" transform="translate(220 289) rotate(121) scale(1.04)"/>
+  <use href="#spark" transform="translate(342 283) rotate(-18) scale(1.12)"/>
+  <use href="#spark" transform="translate(299 264) rotate(-18) scale(.32)"/>
+  <path d="M266 278L275 274L314 280L260 286L276 298L242 286ZM253 233L282 183L266 213L304 193L274 226L286 207L262 225L268 207Z"/>
 </svg>
