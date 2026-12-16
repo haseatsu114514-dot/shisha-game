@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-17 右の試遊版の心得の盤を本編に採用（SBD171）
+
+オーナー「右を本編に採用」。比較の右は朝日・竜・樹の三盤を並べ直した [公開試遊 #5511](https://github.com/haseatsu114514-dot/shisha-game/pull/5511)。先に本編へ入れた変更（#5540）は地紋のみ。この採用は地紋でなく画面全体が対象。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| SBD171 | 本PR | 縦の本編を全画面の盤にする。朝日・竜・樹に沿うマスと曲線、未解放の銀錠・人物の金枠、上の題と財布・下の金のアクションを試遊と揃える。本編の戻る、既存の案内・見方・まとめ、タッチ・物理キー、拡大縮小は残す。既存のマスID・つながり・解放条件・費用と効果は変えず、点灯・組み直し・セーブは従来どおり。試遊用の練習・状態リセットは本編へ入れない。 |
+
 ## 2026-12-15 採用スチルと十年後のなる（STL01〜STL04）
 
 オーナーが採用した縦スチル一式と、十年後のなるの書き換え。#5424 のマドレーヌの袋の一行は残す。

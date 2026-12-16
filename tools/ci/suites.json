@@ -5963,6 +5963,8 @@
         "remake/js/daily/preparation.js",
         "remake/js/craft/session.js",
         "remake/css/look-vertical.css",
+        "remake/css/ember-board.css",
+        "remake/js/ui/ember-board-*.js",
         "remake/css/look-vertical-craft.css",
         "remake/css/look-vertical-sheet.css",
         "remake/css/look-vertical-tournament.css",

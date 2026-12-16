@@ -1,25 +1,19 @@
-// 縦画面「煙の舞台」: 心得の盤。操作・配置は本編の縦の盤、背景には朝日・竜・樹の地紋（#5511）を使う。
-//   上＝元の画面へ戻る・題・レベル・手持ちの火種と、盤の札3枚／真ん中＝盤（大きく見せて一画面に全部は出さない。選んでいるマスにカーソル、
-//   十字キーで隣のマスへ動くと盤がついてくる。指でずらす・つまんで拡大・「全体」「まとめ」）／その下＝選んでいるマスの札。
-//   十字キーと丸ボタンは、外枠の下画面（どの場面でも同じ位置・VPN09）。丸ボタン＝選んでいるマスでできること（灯す。組み直しの間は決定）。
-//   2026-12-11（SBD164〜165）から、マスの大きさと間隔・選んでいるマスの札は試作と違う（マスを小さく離し、札を短く低くした）。
-//   2026-12-11（SBD168）から、「灯す」でその場で灯って保存される（仮置きと「決定」は無い）。閉じる時に、この盤で灯した分のまとめの札を出す。
-// 盤の中身（灯したマス・組み直しの下書き・火種・払い方・章で開く所・授業の錠）は本編の盤の画面（daily/growth-board-screen.js）が持っている。
-// ここは本編の盤の「読み取りと操作の口」（boardControl）から状態を読んで描き、押した・灯した・閉じたは本編の盤の関数へ渡す
-// （払い方・保存・音・はじめての案内・閉じた後の知らせ・組み直しは本編のまま）。本編の盤は演出の層に見えないまま開いている。
-// 盤の上に出る確かめ（組み直しを決定しますか？）・見方の小窓は、シートの写し（vertical/sheet-mirror.js）で重ねる。はじめての案内は吹き出しで写す。
+// 心得の盤の本編。意匠・座標・カメラは試遊と共用し、遊び方・保存は既存の boardControl に任せる。
 import { el } from "../../core/util.js";
 import { state } from "../../core/state.js";
 import {
-  BOARD_KEYS, BOARD_JA, BOARD_HEAD, HIDANE_NAME, HUB_AT, GRID, FEATURES, NOTABLES, perkIcon,
-  HUB, LAYOUTS, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonLock, boardRoutes, isRivalLesson,
+  BOARD_KEYS, BOARD_JA, HIDANE_NAME, FEATURES, NOTABLES, perkIcon,
+  HUB, NODE_BY_ID, boardNodes, perkOf, statCount, statTotal, perkTotals, lessonKnown, lessonLock, hasMet, boardRoutes, isRivalLesson,
   paymentFor, spendableHidane,
 } from "../../core/growth-board.js";
 import { HIDANE_KEYS, gaugeInfo } from "../../core/growth.js";
 import { displayName, faceIconUrl } from "../../core/data.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
-import { escapeHtml as esc, textOf, liveBackground, cssUrl } from "./frame.js";
+import { escapeHtml as esc, textOf } from "./frame.js";
+import { byID as points, maps, emberEdgePath } from "../../ui/ember-board-layout.js";
+import { camera } from "../../ui/ember-board-camera.js";
+import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberDust } from "../../ui/ember-board-art.js";
 
 // 公開バンドルではモジュールの場所が変わるので、ゲームのページを基準にする。
 const art = (name) => `img/ui/growth_board/${name}.webp`;
@@ -27,34 +21,24 @@ const image = (src, glyph = "", cls = "") =>
   `<img class="${cls}" src="${esc(src)}" alt="" draggable="false">${glyph ? `<span class="vb-image-fallback" aria-hidden="true">${esc(glyph)}</span>` : ""}`;
 // 盤の色（本編 daily/growth-fx.js の HIDANE_COLOR と同じ意味: 紅・蒼・翠・白金）
 const COLOR = { any: "#ffe9b8", body: "#ff8a5c", sense: "#6fc3ff", wisdom: "#6fe0a0" };
-// 盤の方眼: 1マスの間隔（単位 u＝スマホの幅 39 の 1）と、盤の縁の余白（マス）。座標は紋からのずれ（HUB_AT を足すと方眼の座標）
-// 2026-12-11 オーナー「盤が細かすぎてみずらい…マスを少し小さくして離す」（SBD164）: 間隔を 5.6→7.2 に広げ、マスは CSS で約2割小さくした
-// （初期表示で、マスどうしの隙間が約1.3u→約3.4u。横に約5マス）
-const CELL = 7.2, EDGE = 0.8;
-const PLANE_W = (GRID.w * 2 + EDGE * 2) * CELL, PLANE_H = (GRID.h + EDGE * 2) * CELL;
-const hubXY = (board) => HUB_AT[board].split(",").map(Number);
-const planeXY = (board, gx, gy) => { const [hx, hy] = hubXY(board); return [(gx + hx + GRID.w + EDGE) * CELL, (gy + hy + GRID.h + EDGE) * CELL]; };
-// 盤の見える大きさ: 初期表示は「少しヒキ」（横に約6マス分）。表示は少しヒキと全体の2種類（2026-12-13 オーナー決定）。ピンチでさらに寄れる。
-const DEFAULT_ZOOM = 0.9, ZOOM_MAX = 1.9;
 const HEADING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 /** その盤で、はじめにカーソルを置くマス: 紋のすぐ上（無ければ紋の隣）。 */
 const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => n.gx === 0 && n.gy === -1) || sides[0])?.id || null; };
 /** 十字キーの行き先: その向きの斜め45度までの中で、いちばん近いマス（真っ直ぐと、線でつながった隣を先に）。 */
 function stepFrom(from, dir) {
   if (!from) return null;
-  const [hx, hy] = HEADING[dir];
+  const origin = points[from.id], [hx, hy] = HEADING[dir];
   let best = Infinity, to = null;
-  for (const n of boardNodes(from.board)) {
-    const dx = n.gx - from.gx, dy = n.gy - from.gy, along = dx * hx + dy * hy, across = Math.abs(dx * hy - dy * hx);
-    if (along <= 0 || across > along) continue;
+  for (const n of maps[from.board]) {
+    const dx = n.gx - origin.gx, dy = n.gy - origin.gy, along = dx * hx + dy * hy, across = Math.abs(dx * hy - dy * hx);
+    if (along <= 0.015 || across > along * 1.18) continue;
     const score = along + across * 1.5 - (from.links.includes(n.id) ? 0.4 : 0);
     if (score < best) { best = score; to = n; }
   }
   return to;
 }
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
-const CHEVRON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>';
-// 灯したマスに火が入る動きの長さ（CSS の .vb-node.fresh と同じ）
+// 灯したマスに火が入る動きの長さ（共通の意匠の .fresh と揃える）。
 const FRESH_MS = 600;
 const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
@@ -66,37 +50,52 @@ const loadScreen = () => screenModule ? Promise.resolve(screenModule)
 export const boardOpen = () => !!document.querySelector("#fx > .gboard");
 
 export function createBoardScene(frame) {
-  // 骨組み（試作の growth.mjs の html と同じ並び。押す所は data-act）
-  const root = el("div.vb", { dataset: { test: "vt-board" } });
+  const root = el("section.vb.eb-board.eb-main", { "aria-label": "心得の盤", role: "dialog", "aria-modal": "true", tabIndex: -1, dataset: { test: "vt-board" } });
   // 読めた画像だけ見せる。読み込み中と失敗時は画像の代わりに文字を残す。
   root.addEventListener("load", ({ target }) => {
     if (target.tagName === "IMG" && target.naturalWidth > 0) target.dataset.ready = "";
   }, true);
   root.innerHTML = `
-    <div class="vb-top">
-      <div class="vb-head">
-        <button class="vb-back" type="button" data-act="leave" data-test="vt-board-close">${CHEVRON}<span>戻る</span></button>
-        <h2>育成</h2>
-        <span class="vb-lv" data-slot="lv"></span>
-        <span class="vb-wallet" data-slot="wallet" data-test="vt-board-wallet"></span></div>
-      <div class="vb-tabs" role="tablist" data-slot="tabs"></div>
-    </div>
-    <div class="vb-view" data-slot="view">
-      <div class="vb-plane">
-        <svg class="vb-lines" aria-hidden="true"></svg>
-        <div class="vb-nodes"></div>
+    <header>
+      <div class="eb-title">${emberEmblem}<h1>心得の盤</h1><span class="eb-level" data-slot="lv"></span></div>
+      <button type="button" class="eb-wallet" data-slot="wallet" data-act="help" data-test="vt-board-wallet" aria-label="火種と盤の見方"></button>
+      <div class="utilities">
+        <button type="button" data-act="sum" aria-label="育成のまとめ" data-test="vt-chip-sum">${mark("summary")}</button>
+        <button type="button" data-act="leave" aria-label="戻る" data-test="vt-board-close">${mark("back")}<span class="eb-sr">戻る</span></button>
+        <button type="button" class="eb-help" data-act="help" aria-label="盤の見方" data-test="vt-chip-help">?</button>
+      </div>
+    </header>
+    <nav class="eb-tabs" role="tablist" aria-label="盤を切り替える" data-slot="tabs"></nav>
+    <div class="eb-map" data-slot="view" role="region" aria-label="マスの配置">
+      <div class="eb-dust" aria-hidden="true"></div>
+      <div class="eb-painting" aria-hidden="true"><div class="motif"></div></div>
+      <div class="eb-plane">
+        <svg class="roads" viewBox="-650 -700 1300 1300" aria-hidden="true"></svg>
+        <div class="eb-nodes"></div>
         <div class="vb-pops" aria-hidden="true"></div>
       </div>
       <div class="vb-pend" data-slot="pend" hidden></div>
-      <div class="vb-tut" data-slot="tut" hidden></div>
+      <aside class="vb-tut" data-slot="tut" aria-label="はじめての盤の案内" hidden></aside>
     </div>
-    <div class="vb-card" data-slot="card" data-test="vt-board-card"></div>
-    <div class="vb-sheet" data-slot="sheet" hidden></div>
-    <div class="vb-result" data-slot="result" hidden></div>`;
+    <div class="tools" aria-label="盤の操作">
+      <button type="button" class="eb-next" data-act="next" data-test="vt-board-next">${mark("next")}<span>灯せるマス</span>${mark("more")}</button>
+      <div class="zoom">
+        <button type="button" class="eb-out" data-act="out" data-test="vt-board-zoom-out" aria-label="縮小">${mark("out")}</button>
+        <button type="button" class="eb-in" data-act="in" data-test="vt-board-zoom-in" aria-label="拡大">${mark("in")}</button>
+        <button type="button" class="eb-overview" data-act="zoom" data-test="vt-chip-zoom">${mark("overview")}<span>全体</span></button>
+      </div>
+    </div>
+    <section class="eb-card vb-card" data-slot="card" data-test="vt-board-card" aria-label="選んだマス"></section>
+    <div class="vb-sheet" data-slot="sheet" role="dialog" aria-modal="true" aria-label="心得の盤の詳細" hidden></div>
+    <div class="vb-result" data-slot="result" role="status" hidden></div>`;
   const q = (selector) => root.querySelector(selector);
-  const refs = { view: q('[data-slot="view"]'), plane: q(".vb-plane"), lines: q(".vb-lines"), nodes: q(".vb-nodes"), pops: q(".vb-pops"), wallet: q('[data-slot="wallet"]'),
+  emberDust(q(".eb-dust"));
+  const refs = {
+    view: q('[data-slot="view"]'), lines: q(".roads"), nodes: q(".eb-nodes"), pops: q(".vb-pops"), wallet: q('[data-slot="wallet"]'),
     lv: q('[data-slot="lv"]'), tabs: q('[data-slot="tabs"]'), card: q('[data-slot="card"]'), pend: q('[data-slot="pend"]'), tut: q('[data-slot="tut"]'),
-    sheet: q('[data-slot="sheet"]'), result: q('[data-slot="result"]') };
+    sheet: q('[data-slot="sheet"]'), result: q('[data-slot="result"]'), next: q(".eb-next"), out: q(".eb-out"),
+    grow: q(".eb-in"), overview: q(".eb-overview"),
+  };
   // 盤の上の小窓（確かめ・見方）の写し
   const modalHost = el("div.vt-sheet-host.vt-board-modal", { hidden: true, dataset: { paint: "hd", scene: "sheet" } });
   const modalTop = el("div.vt-sheet-top"), modalBottom = el("div.vt-sheet-bottom");
@@ -106,17 +105,22 @@ export function createBoardScene(frame) {
   modalBottom.append(modal.pane);
   let modalOn = false;
 
-  let ctl = null, peek = null, v = null, board = "body", cursor = null, cam = null, overview = false, sheet = false, sig = "", lastBoard = null;
-  let drag = null, pinch = null, moved = false;
-  // 灯したばかりのマス（id → 灯した時刻）。描き直しても火の入る動きが最初からやり直しにならないよう、経った分だけ先へ進めて描く
+  let ctl = null, peek = null, v = null, board = "body", cursor = null, sheet = false, sig = "", lastBoard = null;
+  let shownNodes = null, guide = [], sheetReturn = null, lastCard = "";
   const fresh = new Map();
-  const pointers = new Map();
-  const u = () => (frame.root.clientWidth || 390) / 39; // 1単位の px
-  const statusOf = (node) => (node && ctl ? ctl.statusOf(node.id) : null);
+  const u = () => frame.root.getBoundingClientRect().width / 39;
+  const statusOf = (n) => n && ctl ? ctl.statusOf(n.id) : null;
+  const hiddenSkill = (n) => n.kind === "skill" && ctl?.revealOf(n.id) === "hidden";
+  const cam = camera(refs.view, () => points[cursor], {
+    onChange: ({ fit, mini, canShrink, canGrow }) => {
+      root.dataset.far = String(mini);
+      refs.overview.querySelector("span").textContent = fit ? "寄る" : "全体";
+      refs.out.disabled = !canShrink;
+      refs.grow.disabled = !canGrow;
+    },
+    canInteract: (event) => !!peek && !sheet && !modalOn && !event.target.closest(".vb-pend, .vb-tut"),
+  });
 
-  /* ── 見せ方の部品 ── */
-  const revealOf = (node) => (ctl ? ctl.revealOf(node.id) : "open");
-  const hiddenSkill = (node) => node.kind === "skill" && revealOf(node) === "hidden";
   function nodeIcon(node) {
     if (node.kind === "lesson") return lessonKnown(node, peek?.g)
       ? screenModule.boardFaceUrl(node.who) || faceIconUrl(node.who, state) || art("silhouette_unknown")
@@ -136,89 +140,101 @@ export function createBoardScene(frame) {
 
   /* ── 描画 ── */
   function render() {
+    const focusId = root.contains(document.activeElement) ? document.activeElement.dataset.test : "";
     root.dataset.board = board;
     root.style.setProperty("--bc", COLOR[board]);
-    renderTop(); renderBoard(); renderCard(); renderPend();
-    // 札の文は見えている幅で折るので、出してから描く
-    refs.sheet.hidden = !sheet;
+    renderTop();
+    renderBoard();
+    renderCard();
+    renderPend();
     if (sheet) renderSheet();
+    if (focusId) root.querySelector(`[data-test="${CSS.escape(focusId)}"]:not(:disabled)`)?.focus({ preventScroll: true });
   }
 
   function renderTop() {
-    q(".vb-back span").textContent = peek.place === "menu" ? "育成へ" : "戻る";
+    const backLabel = peek.place === "menu" ? "育成へ" : "戻る";
+    const back = q('[data-act="leave"]');
+    back.setAttribute("aria-label", backLabel);
+    back.querySelector("span").textContent = backLabel;
     const info = gaugeInfo(peek.g);
-    refs.lv.innerHTML = `<small>Lv</small><b>${info?.level ?? 1}</b>`;
+    refs.lv.innerHTML = `Lv. <b>${info?.level ?? 1}</b>`;
     refs.lv.setAttribute("aria-label", `レベル${info?.level ?? 1}`);
-    // 手持ちの火種（組み直しの間は、下書きで灯した分を引いた残り）
-    refs.wallet.innerHTML = HIDANE_KEYS.map((k) => `<span class="vb-fire${v.hidane[k] ? "" : " zero"}" style="--fire:${COLOR[k]}" aria-label="${HIDANE_NAME[k]} ${v.hidane[k] || 0}">${image(art(`hidane_${k}`), HIDANE_NAME[k].slice(0, 1))}<b>${v.hidane[k] || 0}</b></span>`).join("");
+    refs.wallet.innerHTML = HIDANE_KEYS.map((k) => `<span class="vb-fire" aria-label="${HIDANE_NAME[k]} ${v.hidane[k] || 0}">
+      ${image(art(`hidane_${k}`), "", "fire")}<small>${HIDANE_NAME[k]}</small><b>${v.hidane[k] || 0}</b></span>`).join("");
     refs.tabs.innerHTML = BOARD_KEYS.map((k) => {
-      const count = statCount(k, v.unlocked), ready = peek.canLight ? boardNodes(k).filter((n) => statusOf(n) === "available").length : 0;
-      return `<button type="button" class="vb-tab" role="tab" data-act="tab" data-board="${k}" aria-selected="${k === board}" style="--bc:${COLOR[k]}" data-test="vt-board-tab-${k}">
-        ${image(`img/ui/menu-notebook/${k}.webp`, "", "vb-tab-art")}<b>${BOARD_JA[k]}盤</b><span>${count}/${statTotal(k)}</span>${ready ? `<em aria-label="今灯せるマスがある"></em>` : ""}</button>`;
+      const count = statCount(k, v.unlocked), ready = peek.canLight && boardNodes(k).some((n) => statusOf(n) === "available");
+      return `<button type="button" role="tab" tabindex="${k === board ? 0 : -1}" data-act="tab" data-tab="${k}" data-board="${k}" aria-selected="${k === board}" aria-label="${BOARD_JA[k]}盤 ${count} / ${statTotal(k)}" data-test="vt-board-tab-${k}">
+        ${mark(k)}<strong>${BOARD_JA[k]}</strong><span>${count}<small> / ${statTotal(k)}</small></span>${ready ? "<i class='eb-ready' aria-hidden='true'></i>" : ""}</button>`;
     }).join("");
+    refs.next.querySelector("span").textContent = guide.length ? `道順 ${guide.length}マス` : "灯せるマス";
+    refs.next.setAttribute("aria-label", guide.length ? "道順を閉じる" : "灯せるマス");
+  }
+
+  function stone(node) {
+    if (node.kind === "lesson" && !lessonKnown(node, peek.g)) return emberClasp;
+    if (node.kind === "lesson") {
+      const color = emberAccent[node.who] || "#e4bbff";
+      return `<span class="cameo" style="--accent:${color}">${image(nodeIcon(node), nodeGlyph(node), "face vb-ico")}${emberMount}</span>`;
+    }
+    return image(nodeIcon(node), nodeGlyph(node), node.kind === "gate" ? "fire vb-ico" : "vb-ico");
   }
 
   function renderBoard() {
-    const nodes = boardNodes(board), layout = LAYOUTS[board], k = u();
-    const byCell = Object.fromEntries(nodes.map((n) => [n.cell, n]));
-    const stOf = Object.fromEntries(nodes.map((n) => [n.id, statusOf(n)]));
-    const lit = (id) => id === HUB || stOf[id] === "unlocked";
-    const on = (id) => lit(id) || stOf[id] === "pending";
-    refs.plane.dataset.motif = board;
-    refs.plane.style.width = `${(PLANE_W * k).toFixed(1)}px`; refs.plane.style.height = `${(PLANE_H * k).toFixed(1)}px`;
-    refs.lines.setAttribute("viewBox", `0 0 ${PLANE_W} ${PLANE_H}`);
-    // 線: 紋から隣へ、マスからマスへ。灯した道は盤の色、組み直しで灯した道は金の点線
-    const [hx, hy] = planeXY(board, 0, 0);
-    const seg = (a, b, x1, y1, x2, y2) => `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${lit(a) && lit(b) ? "lit" : on(a) && on(b) ? "pending" : ""}"/>`;
-    const lines = [];
-    for (const n of nodes) if (n.links.includes(HUB)) { const [x, y] = planeXY(board, n.gx, n.gy); lines.push(seg(HUB, n.id, hx, hy, x, y)); }
-    for (const [a, b] of layout.edges) {
-      const na = byCell[a], nb = byCell[b];
-      if (!na || !nb) continue;
-      const [x1, y1] = planeXY(board, na.gx, na.gy), [x2, y2] = planeXY(board, nb.gx, nb.gy);
-      lines.push(seg(na.id, nb.id, x1, y1, x2, y2));
+    const nodes = maps[board], lit = (id) => id === HUB || v.unlocked.has(id), links = new Set(), edges = [];
+    for (const n of nodes) {
+      for (const id of n.links) {
+        const key = [n.id, id].sort().join(":");
+        if (links.has(key)) continue;
+        links.add(key);
+        const other = id === HUB ? { gx: 0, gy: 0 } : points[id];
+        if (!other || (id !== HUB && other.board !== board)) continue;
+        const path = (guide.includes(n.id) && (guide.includes(id) || lit(id))) || (guide.includes(id) && lit(n.id));
+        const cls = lit(n.id) && lit(id) ? "lit" : path ? "route" : lit(n.id) || lit(id) ? "near" : "";
+        edges.push(`<path class="${cls}" d="${emberEdgePath(board, n, other)}"/>`);
+      }
     }
-    refs.lines.innerHTML = lines.join("");
-    const px = (n) => `${(n * k).toFixed(1)}px`;
-    const hub = `<span class="vb-hub" style="left:${px(hx)};top:${px(hy)}" aria-hidden="true">${image(art(`hub_${board}`))}<b>${BOARD_HEAD[board]}</b></span>`;
-    refs.nodes.innerHTML = hub + nodes.map((node) => {
-      const st = stOf[node.id], [x, y] = planeXY(board, node.gx, node.gy);
-      const known = lessonKnown(node, peek.g), perk = perkOf(node);
-      const kind = node.peak ? "peak" : node.kind;
-      // マスの下の短い札: 数字は出さない（2026-12-13 の改修）。残すのは消費の個数（スキルの火種）と状態の印だけ。
-      // 灯したマス（組み直しで灯したマスも）には出さない（2026-12-11 オーナー「解放した後にマスの下に数字出るのは難しそうに見えるのでいらない」SBD170）
-      let tag = "";
-      const lock = lessonLock(node, v.unlocked), lit = st === "unlocked" || st === "pending";
-      if (lit) tag = "";
-      else if (node.kind === "skill") tag = hiddenSkill(node) ? "" : `<span class="vb-tag cost">${image(art("hidane_any"), "火")}${node.cost}</span>`;
-      else if (!known) tag = "";
-      else if (lock?.battle) tag = `<span class="vb-tag battle">勝負</span>`;
-      else if (st === "available") tag = `<span class="vb-tag now">今</span>`;
-      const veiled = hiddenSkill(node) || (node.kind === "lesson" && !known);
-      const age = fresh.has(node.id) ? Date.now() - fresh.get(node.id) : Infinity, glow = age < FRESH_MS;
-      return `<button type="button" class="vb-node k-${kind} s-${st}${node.notable ? " notable" : ""}${glow ? " fresh" : ""}" data-act="node" data-id="${node.id}" aria-pressed="${cursor === node.id}"
-          style="left:${px(x)};top:${px(y)}${glow ? `;animation-delay:${-age}ms` : ""}" aria-label="${esc(ctl?.nodeTitle(node.id) || node.id)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${node.id}">
-        <i class="vb-base"></i>${image(nodeIcon(node), nodeGlyph(node), "vb-ico")}
-        ${veiled ? `<b class="vb-q">?</b>` : ""}${node.feature ? `<b class="vb-star">✦</b>` : ""}
-        ${st === "unlocked" ? `<em class="vb-mark">✓</em>` : st === "pending" ? `<em class="vb-mark plus">＋</em>` : ""}
-        ${tag}
+    refs.lines.innerHTML = edges.join("");
+    const hub = `<span class="hub" aria-hidden="true">${image(art(`hub_${board}`))}${image(art(`hidane_${board}`), "", "fire")}</span>`;
+    refs.nodes.innerHTML = hub + nodes.map((n) => {
+      const st = statusOf(n), current = cursor === n.id, unknown = n.kind === "lesson" && !lessonKnown(n, peek.g);
+      const secret = hiddenSkill(n);
+      const age = fresh.has(n.id) ? Date.now() - fresh.get(n.id) : Infinity, glow = age < FRESH_MS;
+      const kind = n.peak ? "peak" : n.kind;
+      const icon = st === "unlocked" ? mark("check") : st === "pending" ? "＋" : st === "sealed" && !unknown ? mark("lock")
+        : !secret && (n.kind === "skill" || n.cost > 1) ? image(art("hidane_any"), "", "fire") + n.cost : "";
+      const name = unknown ? "まだ見ぬ人" : (ctl.nodeTitle(n.id) || n.id);
+      return `<button type="button" class="node vb-node k-${kind} ${kind} s-${st}${unknown ? " unknown" : ""}${n.notable ? " notable" : ""}${guide.includes(n.id) ? " trail" : ""}${glow ? " fresh" : ""}"
+        data-act="node" data-id="${n.id}" data-status="${st}" aria-pressed="${current}" tabindex="${current ? 0 : -1}"
+        style="left:calc(var(--cell) * ${n.gx});top:calc(var(--cell) * ${n.gy})${glow ? `;animation-delay:${-age}ms` : ""}"
+        aria-label="${esc(name)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${n.id}">
+        <i class="gem">${stone(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
+        ${icon ? `<em aria-hidden="true">${icon}</em>` : ""}${current ? '<i class="cursor" aria-hidden="true"></i>' : ""}
       </button>`;
     }).join("");
   }
 
-  /** 丸ボタンの働き（選んでいるマスでできる、いちばん主なこと）。 */
+  /** アクションは本編が提示した状態でだけ有効。道順は表示だけで点灯・保存しない。 */
   function primary() {
     const node = NODE_BY_ID[cursor];
-    if (!node || !peek) return { text: "", label: "マスを選ぶ", run: null };
+    if (!node || !peek) return { text: "マスを選ぶ", run: null };
     const st = statusOf(node), id = node.id;
-    if (st === "available" && peek.canLight) return { text: "灯す", label: "灯す", run: () => lightBy(() => { if (peek.selected !== id) ctl.tap(id); ctl.light(id); }) };
-    if (peek.rebuilding) return { text: "決定", label: `組み直しを決定（${peek.pending.length}つ灯す）`, run: () => decide() };
-    return { text: st === "unlocked" ? "済" : "", label: STATUS_WORD[st] || "", run: null };
+    if (st === "available" && peek.canLight) return { text: node.kind === "lesson" ? "習得する" : "灯す", run: () => lightBy(() => { if (peek.selected !== id) ctl.tap(id); ctl.light(id); }), flame: true };
+    if (peek.rebuilding) return { text: "決定", run: () => decide() };
+    if (st === "far" && (!hiddenSkill(node) && (node.kind !== "lesson" || lessonKnown(node, peek.g)))) {
+      return { text: "道順を見る", run: () => {
+        const path = boardRoutes(board, v.unlocked)(id)?.path;
+        guide = Array.isArray(path) ? path : [];
+        if (guide.length) { select(guide[0], { preserveGuide: true, fit: true }); }
+      } };
+    }
+    return { text: st === "unlocked" ? "灯してある" : stateChips(node, st).word, run: null };
   }
 
   /** 払う火の札（火の絵と数）。pay は { any: 1 } や { body: 1 } */
   const price = (pay) => Object.entries(pay || {}).filter(([, n]) => n > 0).map(([k, n]) =>
     `<span class="vb-price k-${k}" aria-label="${esc(HIDANE_NAME[k])}${n}">${image(art(`hidane_${k}`), HIDANE_NAME[k].slice(0, 1))}<b>${n}</b></span>`).join("");
+  const emberPrice = (pay) => Object.entries(pay || {}).filter(([, n]) => n > 0).map(([k, n]) =>
+    `<span class="cost eb-price vb-price" aria-label="${esc(HIDANE_NAME[k])} ${n}">${image(art(`hidane_${k}`), "", "fire")}${esc(HIDANE_NAME[k])} <b>× ${n}</b></span>`).join("");
   /** そのマスを灯すのに要る火（今の払い方ではなく、マスの値段）。色のマスは色の火、それ以外は火種 */
   const ownPrice = (node) => price(node.kind === "gate" ? { [node.board]: node.cost } : { any: node.cost });
 
@@ -229,7 +245,7 @@ export function createBoardScene(frame) {
   function stateChips(node, st) {
     if (st === "unlocked") return { word: node.kind === "lesson" ? "身についた" : "灯した", tone: "lit" };
     if (st === "pending") return { word: "組み直し中", tone: "pending", hint: "「決定」で確定" };
-    if (node.kind === "lesson" && !lessonKnown(node, peek.g)) return { word: "まだ会っていない", tone: "lock" };
+    if (node.kind === "lesson" && !lessonKnown(node, peek.g)) return { word: hasMet(node.who) ? "物語の先" : "未対面", tone: "lock" };
     if (hiddenSkill(node)) return { word: "まだ現れていない", tone: "lock" };
     if (st === "available") {
       const pay = paymentFor(node, v.hidane, v.ctx);
@@ -253,38 +269,41 @@ export function createBoardScene(frame) {
     if (node.kind === "stat") return { kind: perk?.notable ? "金のマス" : node.feature ? "✦のマス" : "", name: perk?.notable ? perk.notable.name : perk?.name };
     if (node.kind === "gate") return { kind: "色のマス", name: perk?.name || "色のマス" };
     if (node.kind === "skill") return { kind: "スキル", name: hidden ? "？？？" : node.name };
-    if (!known) return { kind: "人のマス", name: "？？？" };
+    if (!known) return { kind: "人のマス", name: hasMet(node.who) ? "まだ秘めた力" : "まだ見ぬ縁" };
     return { kind: `${whoName(node.who)}のスキル`, name: node.name };
   }
 
-  /**
-   * 選んでいるマスの札（2026-12-11 SBD165・SBD166 で簡潔に）。上の段＝小さな絵・種類・名前・目標（組み直しで灯したマスなら やめる）、
-   * その下に状態の札（今灯せる／道がまだ／♥3/5 など）と払う火・「詳しく」。その下に、何が起きるかの一行（金の字。✦や色のマスは2行目に一言）。
-   * 全文・効く場面・♥の条件・この盤の合計は「詳しく」で開く札に出す。札の高さは決まっていて、盤の見える広さが動かない。
-   */
   function renderCard() {
     const node = NODE_BY_ID[cursor];
-    if (!node) { refs.card.innerHTML = ""; return; }
+    if (!node) { refs.card.innerHTML = ""; lastCard = ""; return; }
     const st = statusOf(node), perk = perkOf(node), known = lessonKnown(node, peek.g), hidden = hiddenSkill(node);
+    const unknown = node.kind === "lesson" && !known;
     const { kind, name } = titleOf(node);
-    let lines;
-    if (node.kind === "stat") lines = [perk?.short, node.feature ? `✦ ${FEATURES[node.feature].short}` : ""];
-    else if (node.kind === "gate") lines = [perk?.short, "灯すと、この先の道が開く"];
-    else if (node.kind === "skill") lines = [hidden ? "物語が進むと盤に現れる" : node.short];
-    else if (!known) lines = ["誰かと仲良くなると灯せるらしい"];
-    else lines = [node.short];
-    lines = lines.filter(Boolean);
-    const side = st === "pending" ? `<button type="button" class="vb-side" data-act="undo" data-test="vt-board-undo">やめる</button>` : "";
-    const more = (node.kind === "lesson" && !known) || hidden ? "" : `<button type="button" class="vb-more" data-act="detail" data-test="vt-board-detail">詳しく</button>`;
-    refs.card.innerHTML = `
-      <div class="vb-card-head k-${node.peak ? "peak" : node.kind} s-${st}">
-        <span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}${(node.kind === "lesson" && !known) || hidden ? "<b>?</b>" : ""}</span>
-        <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
-        ${side}
-        <div class="vb-state s-${st}" data-test="vt-board-state">${chipsHtml(stateChips(node, st))}${more}</div>
+    const status = stateChips(node, st), action = primary();
+    const effect = node.kind === "stat" || node.kind === "gate" ? perk?.short
+      : hidden ? "物語が進むと盤に現れる"
+        : unknown ? (hasMet(node.who) ? "物語が進むとスキルが見える" : "出会うと顔とスキルが分かる") : node.short;
+    const note = node.feature ? `✦ ${FEATURES[node.feature].short}` : "";
+    const side = st === "pending" ? '<button type="button" class="eb-undo" data-act="undo" data-test="vt-board-undo">やめる</button>' : "";
+    const more = unknown || hidden ? "" : `<button type="button" data-act="detail" data-test="vt-board-detail">詳しく${mark("more")}</button>`;
+    const pay = st === "available" ? paymentFor(node, v.hidane, v.ctx) : null;
+    const payment = (pay && peek.canLight ? emberPrice(pay) : status.price) || (!unknown && !hidden && st === "available" ? ownPrice(node) : "");
+    const hint = status.hint ? `<span class="eb-hint">${esc(status.hint)}</span>` : "";
+    const html = `<div class="eb-state" data-test="vt-board-state">
+      <div class="copy"><div class="seal"><i class="vb-art">${stone(node)}</i></div>
+        <div class="text"><div class="meta">${esc(kind || "能力")}<span class="vb-chip">${esc(status.word)}</span></div>
+          <h2>${esc(name || "")}</h2><p class="vb-effect">${esc(effect || "")}${note ? `<span class="feature">${esc(note)}</span>` : ""}</p></div>
+        ${more}
       </div>
-      ${lines.map((line, i) => `<p class="${i ? "vb-note" : "vb-effect"}" data-fit data-max="${lines.length > 1 ? 1 : 2}">${esc(line)}</p>`).join("")}`;
-    fitTexts(refs.card, 2);
+      <div class="action"><div class="eb-payment">${payment}${hint}${side}</div>
+        <button type="button" class="eb-primary" data-act="primary" data-test="vt-board-primary"${action.run ? "" : " disabled"}>${action.flame ? mark("flame") : ""}${esc(action.text)}</button>
+      </div>
+      </div>`;
+    refs.card.dataset.status = st;
+    refs.card.style.setProperty("--accent", emberAccent[node.who] || "#e4bbff");
+    refs.card.classList.toggle("unknown", unknown);
+    refs.card.classList.toggle("character", node.kind === "lesson" && known);
+    if (html !== lastCard) { refs.card.innerHTML = html; lastCard = html; }
   }
 
   /** 詳しくの札: 全文・効く場面・♥の条件・この盤の合計（灯した分）。文は1段落2行まで（入らない時は押すと続き） */
@@ -438,133 +457,113 @@ export function createBoardScene(frame) {
     if (!pull()) return;
     const lit = peek.g.nodes.filter((id) => !before.has(id)).map((id) => NODE_BY_ID[id]).filter(Boolean);
     if (!lit.length) return;
-    const now = Date.now(), k = u();
+    guide = guide.filter((id) => !peek.g.nodes.includes(id));
+    const now = Date.now();
     for (const n of lit) fresh.set(n.id, now);
     setTimeout(() => { for (const n of lit) if (fresh.get(n.id) === now) fresh.delete(n.id); }, FRESH_MS);
     refs.pops.replaceChildren();
     lit.forEach((n, i) => {
       if (n.kind !== "skill" && n.kind !== "lesson") return;
-      const [x, y] = planeXY(n.board, n.gx, n.gy);
-      const pop = el("b.vb-pop", { text: "覚えた", style: { left: `${(x * k).toFixed(1)}px`, top: `${(y * k).toFixed(1)}px`, animationDelay: `${i * 120}ms` } });
+      const { gx, gy } = points[n.id];
+      const pop = el("b.vb-pop", { text: "覚えた", style: { left: `calc(var(--cell) * ${gx})`, top: `calc(var(--cell) * ${gy})`, animationDelay: `${i * 120}ms` } });
       pop.addEventListener("animationend", () => pop.remove());
       refs.pops.append(pop);
     });
   }
 
-  /* ── 盤の見える位置（カーソルを追う・指でずらす・つまんで拡大・全体） ── */
-  function viewSize() {
-    const k = u(), view = refs.view, pend = refs.pend;
-    const pad = pend.hidden ? 0 : view.clientHeight - pend.offsetTop + 0.5 * k;
-    return [view.clientWidth / k, (view.clientHeight - pad) / k];
+  function placeCamera({ overview = false, id = cursor } = {}) {
+    if (shownNodes !== board) { shownNodes = board; cam.measure(maps[board]); }
+    if (overview) cam.overview(true);
+    else if (points[id]) cam.focus(points[id], true);
   }
-  const fitScale = () => { const [w, h] = viewSize(); return Math.min(w / PLANE_W, h / PLANE_H); };
-  function setCam(next, animate = true) {
-    const [w, h] = viewSize();
-    if (!w || !h) return;
-    const s = Math.max(fitScale(), Math.min(ZOOM_MAX, next.s));
-    const clamp = (val, size, span) => size * s <= span ? (span - size * s) / 2 : Math.min(0, Math.max(span - size * s, val));
-    cam = { s, x: clamp(next.x, PLANE_W, w), y: clamp(next.y, PLANE_H, h) };
-    const k = u();
-    refs.plane.classList.toggle("no-anim", !animate);
-    refs.plane.style.transform = `translate(${(cam.x * k).toFixed(1)}px, ${(cam.y * k).toFixed(1)}px) scale(${cam.s.toFixed(3)})`;
-    root.dataset.far = String(s < 0.72); // 引いた時は、マスの下の小さい札を出さない
-  }
-  function focus(id, animate = true) {
-    const node = NODE_BY_ID[id], [w, h] = viewSize();
-    if (!node || !w) return;
-    const [x, y] = planeXY(node.board, node.gx, node.gy);
-    const s = overview || !cam || cam.s < 1 ? DEFAULT_ZOOM : cam.s;
-    overview = false;
-    setCam({ s, x: w / 2 - x * s, y: h / 2 - y * s }, animate);
-  }
-  function home(animate = true) {
-    if (overview) { setCam({ s: fitScale(), x: 0, y: 0 }, animate); return; }
-    focus(cursor, animate);
-  }
-  function zoomAt(scale, mx, my, from = cam) {
-    if (!from) return;
-    const s = Math.max(fitScale(), Math.min(ZOOM_MAX, scale));
-    const px = (mx - from.x) / from.s, py = (my - from.y) / from.s;
-    setCam({ s, x: mx - px * s, y: my - py * s }, false);
-  }
-  const syncOverview = () => { overview = !!cam && cam.s <= fitScale() + 0.01; padState(); };
 
-  refs.view.addEventListener("pointerdown", (event) => {
-    if (event.target.closest(".vb-pend, .vb-tut")) return;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.size === 1) drag = { x: event.clientX, y: event.clientY, cam: { ...cam }, moved: false };
-    else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cam: { ...cam } }; drag = null; moved = true; }
-  });
-  refs.view.addEventListener("pointermove", (event) => {
-    if (!pointers.has(event.pointerId) || !cam) return;
-    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    const k = u();
-    if (pinch && pointers.size >= 2) {
-      const [a, b] = [...pointers.values()], box = refs.view.getBoundingClientRect();
-      zoomAt(pinch.cam.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, ((a.x + b.x) / 2 - box.left) / k, ((a.y + b.y) / 2 - box.top) / k, pinch.cam);
-      return;
-    }
-    if (!drag) return;
-    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 8) return;
-    drag.moved = true; moved = true;
-    try { refs.view.setPointerCapture?.(event.pointerId); } catch { /* 指が離れた後に届いた時は、つかまずに続ける */ }
-    setCam({ s: drag.cam.s, x: drag.cam.x + dx / k, y: drag.cam.y + dy / k }, false);
-  });
-  const up = (event) => {
-    pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinch = null;
-    if (!pointers.size) { drag = null; if (moved) { syncOverview(); setTimeout(() => { moved = false; }, 0); } }
-  };
-  refs.view.addEventListener("pointerup", up);
-  refs.view.addEventListener("pointercancel", up);
-  refs.view.addEventListener("wheel", (event) => {
-    if (!cam) return;
-    event.preventDefault();
-    const k = u(), box = refs.view.getBoundingClientRect();
-    zoomAt(cam.s * (event.deltaY < 0 ? 1.12 : 0.89), (event.clientX - box.left) / k, (event.clientY - box.top) / k);
-    syncOverview();
-  }, { passive: false });
-
-  /** カーソルをそのマスへ（本編の盤でも選ぶ。盤が違えば盤も替わる）。 */
-  function select(id) {
+  /** 見た目のカーソルを動かしても、選択と点灯の区別は本編の実装のまま。 */
+  function select(id, { preserveGuide = false, fit = false } = {}) {
     if (!NODE_BY_ID[id] || !ctl) return;
+    const fromNode = document.activeElement?.classList.contains("node");
+    if (!preserveGuide) guide = [];
     cursor = id;
-    ctl.tap(id);
+    if (peek.selected !== id) ctl.tap(id);
     pull();
     sig = "";
     render();
-    focus(id);
-    padState();
+    placeCamera({ overview: fit, id });
+    if (fromNode) refs.nodes.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  }
+
+  function toggleSheet(kind) {
+    const next = sheet === kind ? false : kind;
+    if (!sheet && next) sheetReturn = document.activeElement?.dataset.test;
+    sheet = next;
+    refs.sheet.hidden = !sheet;
+    for (const node of root.querySelectorAll(":scope > :not(.vb-sheet):not(.vb-result)")) node.inert = !!sheet;
+    if (sheet) { renderSheet(); refs.sheet.querySelector("button")?.focus({ preventScroll: true }); }
+    else if (sheetReturn) root.querySelector(`[data-test="${CSS.escape(sheetReturn)}"]`)?.focus({ preventScroll: true });
   }
 
   root.addEventListener("click", (event) => {
-    if (moved) { moved = false; return; }
     const hit = event.target.closest("[data-act]");
-    if (!hit) {
-      if (event.target === refs.sheet) { sheet = false; refs.sheet.hidden = true; padState(); }
-      return;
-    }
+    if (!hit) { if (event.target === refs.sheet) toggleSheet(false); return; }
     event.stopPropagation();
     if (!ctl) return;
     const act = hit.dataset.act, id = cursor;
-    if (act === "sheet-close") { sheet = false; refs.sheet.hidden = true; padState(); return; }
+    if (act === "sheet-close") { toggleSheet(false); return; }
     if (act === "more" && sheet) { hit.dataset.page = String((Number(hit.dataset.page) + 1) % Number(hit.dataset.pages)); fitTexts(refs.sheet, Infinity); return; }
-    if (act === "goal") { sheet = false; refs.sheet.hidden = true; select(hit.dataset.id); return; }
-    if (sheet) return;
-    if (act === "node") {
-      // マスを押すとカーソルが移る。カーソルのあるマスをもう一度押した時は、灯せるなら灯す（本編の盤と同じ）
-      if (hit.dataset.id !== id || overview) { select(hit.dataset.id); return; }
-      ctl.tap(id);
+    if (act === "goal") { toggleSheet(false); select(hit.dataset.id); return; }
+    if (sheet || modalOn || !refs.result.hidden) return;
+    if (act === "tutorial-done") { tutorialButton(true)?.click(); return; }
+    if (act === "tutorial-skip") { tutorialButton(false)?.click(); return; }
+    if (act === "help") { ctl.help(); return; }
+    if (act === "sum") { toggleSheet("sum"); return; }
+    if (act === "zoom") { cam.overview(); return; }
+    if (act === "out" || act === "in") { cam.zoom(act === "out" ? .81 : 1.23); return; }
+    if (act === "next") {
+      if (guide.length) { guide = []; render(); return; }
+      const list = boardNodes(board).filter((n) => peek.canLight && statusOf(n) === "available");
+      if (list.length) select(list[(list.findIndex((n) => n.id === cursor) + 1) % list.length].id);
+      else toggleSheet("sum");
+      return;
     }
-    else if (act === "tab") { ctl.setBoard(hit.dataset.board); cursor = null; overview = false; }
-    else if (act === "more") { hit.dataset.page = String((Number(hit.dataset.page) + 1) % Number(hit.dataset.pages)); fitTexts(refs.card, 2); return; }
-    else if (act === "detail") { sheet = "detail"; refs.sheet.hidden = false; renderSheet(); padState(); return; }
+    if (act === "primary") { primary().run?.(); refresh(); return; }
+    if (act === "node") {
+      // 同じマスをもう一度押す既存の点灯操作を残す。全体表示からは先にそのマスへ寄る。
+      if (hit.dataset.id !== id || cam.fit) { select(hit.dataset.id); return; }
+      lightBy(() => ctl.tap(id));
+    } else if (act === "tab") {
+      if (hit.dataset.board === board) return;
+      ctl.setBoard(hit.dataset.board); cursor = null; guide = [];
+    } else if (act === "detail") { toggleSheet("detail"); return; }
     else if (act === "undo") ctl.unlight(id);
     else if (act === "reset") ctl.reset();
     else if (act === "decide") decide();
-    else if (act === "leave") closeBoard();
+    else if (act === "leave") { closeBoard(); return; }
     refresh();
+  });
+
+  // タブやコントローラーを外枠に戻さず、新しい画面内で循環させる。
+  root.addEventListener("keydown", (event) => {
+    if (modalOn) return;
+    const tab = event.target.closest('[role="tab"][data-tab]');
+    if (tab && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      event.preventDefault(); event.stopPropagation();
+      const last = BOARD_KEYS.length - 1;
+      const index = event.key === "Home" ? 0 : event.key === "End" ? last
+        : (BOARD_KEYS.indexOf(tab.dataset.tab) + (event.key === "ArrowRight" ? 1 : last)) % BOARD_KEYS.length;
+      const id = `vt-board-tab-${BOARD_KEYS[index]}`;
+      q(`[data-test="${id}"]`)?.click();
+      q(`[data-test="${id}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const area = sheet ? refs.sheet : root;
+    const buttons = [...area.querySelectorAll("button:not([disabled]):not([tabindex='-1'])")]
+      .filter((b) => b.getClientRects().length && !b.closest("[hidden], [inert]"));
+    if (!buttons.length) return;
+    const current = buttons.indexOf(document.activeElement);
+    if (current < 0 || (event.shiftKey ? current === 0 : current === buttons.length - 1)) {
+      event.preventDefault();
+      buttons[event.shiftKey ? buttons.length - 1 : 0].focus({ preventScroll: true });
+    }
   });
 
   /** 本編の盤の今の状態を読む。 */
@@ -578,40 +577,14 @@ export function createBoardScene(frame) {
     if (!cursor || NODE_BY_ID[cursor]?.board !== board) cursor = startNode(board);
     return true;
   }
-  /** 本編の盤を動かした後に、読み直して描き直す。 */
+  /** 本編の盤を動かした後、同じ表示倍率で描き直す。 */
   function refresh() {
     if (!pull()) return;
     const boardChanged = board !== lastBoard;
     sig = ""; lastBoard = board;
     render();
-    if (boardChanged || !cam) home(); else if (cursor) focus(cursor);
+    if (boardChanged || shownNodes !== board) placeCamera({ overview: true });
     renderTutorial();
-    padState();
-  }
-
-  /** 十字キー・丸ボタン・補助ボタン（外枠の下画面）。 */
-  function padState() {
-    if (!peek) return;
-    const next = tutorialButton(true), skip = tutorialButton(false);
-    if (next) {
-      frame.setChips(skip ? [{ id: "tutorial-skip", icon: "close", label: "説明を閉じる" }] : []);
-      frame.setPad({ dirs: [], a: { face: "next", label: textOf(next) } });
-      return;
-    }
-    const node = NODE_BY_ID[cursor];
-    frame.setChips([
-      skip ? { id: "tutorial-skip", icon: "close", label: "説明を閉じる" } : { id: "help", icon: "help", label: "見方" },
-      { id: "sum", icon: "list", label: "まとめ", on: sheet === "sum" },
-      { id: "zoom", icon: overview ? "near" : "wide", label: overview ? "寄る" : "全体", on: overview },
-      { id: "close", icon: "close", label: "閉じる" },
-    ]);
-    if (sheet || !refs.result.hidden) { frame.setPad({ dirs: [], a: { face: "next", label: "盤へ戻る", disabled: !refs.result.hidden } }); return; }
-    if (overview) { frame.setPad({ dirs: ["up", "down", "left", "right"], a: { face: "ok", text: "寄る", label: "寄る" } }); return; }
-    const p = primary();
-    frame.setPad({
-      dirs: Object.keys(HEADING).filter((dir) => node && stepFrom(node, dir)),
-      a: p.text ? { face: "ok", text: p.text, label: p.label, disabled: !p.run, hot: !!p.run && /灯す/.test(p.text) } : { face: "ok", label: p.label, disabled: true },
-    });
   }
 
   /* はじめての盤の案内（本編の growth-board-tutorial.js の吹き出し）を、盤の上の吹き出しとして写す */
@@ -623,66 +596,64 @@ export function createBoardScene(frame) {
     if (!bubble) { refs.tut.dataset.sig = ""; return; }
     const title = textOf(bubble.querySelector("h3")), lines = [...bubble.querySelectorAll("p")].map(textOf).filter(Boolean);
     const count = textOf(bubble.querySelector(".gb-tutorial-count")), wait = textOf(bubble.querySelector(".gb-tutorial-wait"));
-    const next = JSON.stringify([title, lines, count, wait]);
+    const primary = tutorialButton(true), skip = tutorialButton(false);
+    const next = JSON.stringify([title, lines, count, wait, textOf(primary), textOf(skip)]);
     if (refs.tut.dataset.sig === next) return;
     refs.tut.dataset.sig = next;
-    refs.tut.innerHTML = `<b>${esc(title)}</b>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}<small>${esc([count, wait].filter(Boolean).join("　"))}</small>`;
+    refs.tut.innerHTML = `<b>${esc(title)}</b>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}<small>${esc([count, wait].filter(Boolean).join("　"))}</small>
+      <div class="eb-tutorial-actions">${skip ? '<button type="button" data-act="tutorial-skip" data-test="vt-chip-tutorial-skip">説明を閉じる</button>' : ""}
+      ${primary ? `<button type="button" data-act="tutorial-done">${esc(textOf(primary))}</button>` : ""}</div>`;
   }
 
   function sync(stateInfo) {
     if (!screenModule) { loadScreen().then(() => { if (frame.root.dataset.scene === "board") sync(stateInfo); }); return; }
-    // 盤の上の小窓（確かめ・見方）
     const dialog = document.querySelector("#modal.show");
     if (!!dialog !== modalOn) {
       modalOn = !!dialog;
       modalHost.hidden = !modalOn;
-      if (modalOn) { modal.pane.hidden = false; modal.enter(); } else { modal.leave(); modal.pane.hidden = true; modalKeys = []; }
+      root.inert = modalOn;
+      if (modalOn) { modal.pane.hidden = false; modal.enter(); }
+      else { modal.leave(); modal.pane.hidden = true; modalKeys = []; }
     }
-    if (modalOn) {
-      modal.sync(stateInfo);
-      frame.setChips(modalKeys.filter((key) => key.id !== "close").map((key) => ({ id: `m:${key.id}`, icon: "dots", label: key.label })));
-      const close = modalKeys.find((key) => key.id === "close");
-      frame.setPad({ dirs: ["up", "down"], a: close ? { face: "close" } : null });
-      return;
-    }
+    if (modalOn) { modal.sync(stateInfo); return; }
     if (!pull()) return;
-    const bg = liveBackground();
-    frame.setAmbient(bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "");
     frame.setAccent("#c3b0ff");
     frame.setHud("none");
-    const next = JSON.stringify([board, cursor, peek.pending, peek.g.nodes.length, v.hidane, peek.canLight, peek.rebuilding, u().toFixed(2)]);
+    const next = JSON.stringify([board, cursor, peek.pending, peek.g.nodes, v.hidane, peek.canLight, peek.rebuilding, u().toFixed(2)]);
     if (next !== sig) {
       const boardChanged = board !== lastBoard;
       sig = next; lastBoard = board;
       render();
-      if (!cam || boardChanged) { overview = false; requestAnimationFrame(() => home(false)); }
+      if (boardChanged || shownNodes !== board) requestAnimationFrame(() => { if (ctl && root.isConnected) placeCamera({ overview: true }); });
     }
     renderTutorial();
-    padState();
   }
 
   return {
     name: "board",
+    layout: "full",
     enter() {
       frame.picture.dataset.kind = "board";
       frame.over.append(root, modalHost);
       frame.over.hidden = false;
-      modalOn = false; modalHost.hidden = true;
-      sig = ""; cam = null; overview = false; sheet = false; lastBoard = null; cursor = null;
+      modalOn = false; modalHost.hidden = true; root.inert = false;
+      sig = ""; sheet = false; root.querySelectorAll("[inert]").forEach((n) => { n.inert = false; }); lastBoard = null; cursor = null;
+      shownNodes = null; guide = []; lastCard = ""; sheetReturn = null; cam.reset();
       refs.result.hidden = true; refs.sheet.hidden = true;
+      frame.setAmbient(""); frame.setChips([]); frame.setPad({});
+      root.focus({ preventScroll: true });
       loadScreen();
     },
-    leave() { if (modalOn) { modal.leave(); modalOn = false; } ctl = null; peek = null; },
+    leave() { if (modalOn) { modal.leave(); modalOn = false; } cam.reset(); ctl = null; peek = null; },
     sync,
-    relayout() { if (peek) { sig = ""; render(); home(false); } },
+    relayout() { if (peek && shownNodes !== board) placeCamera({ overview: true }); },
     dir(dir) {
       if (modalOn) {
         const body = modalHost.querySelector(".rs-body");
-        body?.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
+        if (dir === "up" || dir === "down") body?.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
         return;
       }
       if (!peek || sheet || !refs.result.hidden || tutorialButton(true)) return;
-      if (overview) { overview = false; home(); padState(); return; }
       const to = stepFrom(NODE_BY_ID[cursor], dir);
       if (to) select(to.id);
     },
@@ -690,22 +661,21 @@ export function createBoardScene(frame) {
       if (modalOn) { modalKeys.find((key) => key.id === "close")?.run?.(); return; }
       const next = tutorialButton(true);
       if (next) { next.click(); return; }
-      if (!peek) return;
-      if (sheet) { sheet = false; refs.sheet.hidden = true; padState(); return; }
-      if (overview) { overview = false; home(); padState(); return; }
-      const p = primary();
-      if (p.run) { p.run(); refresh(); }
-      else { refs.card.classList.remove("vb-nudge"); void refs.card.offsetWidth; refs.card.classList.add("vb-nudge"); }
+      if (!peek || !refs.result.hidden) return;
+      if (sheet) { toggleSheet(false); return; }
+      const action = primary();
+      if (action.run) { action.run(); refresh(); }
     },
-    chip(id) {
-      if (id.startsWith("m:")) { modalKeys.find((key) => key.id === id.slice(2))?.run?.(); return; }
-      if (!ctl) return;
-      if (id === "tutorial-skip") tutorialButton(false)?.click();
-      else if (id === "help") ctl.help();
-      else if (id === "close") closeBoard();
-      else if (id === "sum") { sheet = sheet === "sum" ? false : "sum"; refs.sheet.hidden = !sheet; if (sheet) renderSheet(); }
-      else if (id === "zoom") { overview = !overview; home(); }
-      padState();
+    back() {
+      if (modalOn) {
+        const close = modalKeys.find((key) => key.id === "close");
+        if (close) close.run?.(); else modalHost.querySelector(".rs-foot button:not(.primary):last-child")?.click();
+        return;
+      }
+      if (!peek || !refs.result.hidden) return;
+      if (sheet) toggleSheet(false);
+      else if (tutorialButton(true)) tutorialButton(false)?.click();
+      else closeBoard();
     },
     tap() {},
   };
