@@ -33,11 +33,29 @@ function smokeByTemp(t, b, { x, y, color, danger }) {
 // 煙の輪（本編 craft/fx.js の RING と同じ: 口元から右へ吹いた縦長の輪）
 const SMOKE_RING = { radius: .03, size: .012, squash: [.55, 1], grow: .03, drift: .085, rise: .05, life: 1.7 };
 
-export function portraitBreath(temp, bands, { x, y, color, last, danger }) {
+export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlume = false }) {
   const { quality, nice, heat, breaths: raw } = smokeByTemp(temp, bands, { x, y, color, danger });
   // 本編のはじめは横向き（煙は顔の前へ出る）。縦の絵は正面向きなので、口元から少し右下へ吐き、顔の外へ出てから昇らせる（目元にかけない）。
   // 横への広がりは、いい煙ほど細くまとめ、熱すぎる煙は荒れたまま散らす
-  const breaths = raw.map((s) => ({ ...s, angle: s.angle + 0.34, buoy: s.buoy * 0.35, speed: s.speed * 1.3, spread: quality === "harsh" ? s.spread : Math.min(s.spread, 0.34) }));
+  const strength = fullPlume && (quality === "best" || quality === "good") ? Math.max(0, (nice - .25) / .75) : 0;
+  const breaths = raw.map((s) => {
+    const stream = { ...s, angle: s.angle + .34, buoy: s.buoy * .35, speed: s.speed * 1.3, spread: quality === "harsh" ? s.spread : Math.min(s.spread, .34) };
+    if (!strength) return stream;
+    // 口元を出たあとで、白い房を大きく右へ広げる。
+    // 房の丸を減らし（lean）、放出数と寿命も抑え、320×180・毎秒12枚の既存の描画枠を維持する。
+    return { ...stream, lean: strength > .35,
+      angle: stream.angle + .13 * strength,
+      rate: Math.min(32, stream.rate * lerp(1, 1.00, strength)),
+      size: stream.size * lerp(1, 1.66, strength),
+      hold: lerp(stream.hold, 0.56, strength),
+      life: lerp(stream.life, Math.min(stream.life, 2.92), strength),
+      swell: lerp(s.swell, .8, strength),
+      alpha: Math.min(1, stream.alpha + 0.13 * strength),
+      speed: stream.speed * lerp(1, 1.39, strength),
+      drag: lerp(s.drag, 1.28, strength),
+      spread: lerp(stream.spread, 0.49, strength),
+    };
+  });
   if (last && quality === "best") breaths.push(...ringBreath({ ...SMOKE_RING, x: x + .035, y: y - .012, colors: [smokeTint(color, .08)], delay: 1.9 }));
-  return { quality, nice, heat, breaths };
+  return { quality, nice, heat, strength, breaths };
 }
