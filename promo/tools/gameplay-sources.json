@@ -1,0 +1,128 @@
+[
+  {
+    "file": "city-day.webp",
+    "thumb": "city-day-s.webp",
+    "shot": "082",
+    "source_build": "99ba7606a6e380c676a0ed08a431055f5c0f2fd5",
+    "source_sha256": "d5a7fee85454d325844999579f7a46950e5c2370d3f347dac5ae981ee7622ec8",
+    "title": "橙須の地図",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "city-night.webp",
+    "thumb": "city-night-s.webp",
+    "shot": "083",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "bb490a0da4786a4db4596749651e1bae4543b9dd39c2937f8d11398d895c15b4",
+    "title": "柚ヶ谷の夜",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "kanzaki.webp",
+    "thumb": "kanzaki-s.webp",
+    "shot": "017",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "2406e4945d09dd251c8aa58fb907aeb3749017d129941b4a1533a1c5f26600fc",
+    "title": "店で出会う人",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "cat-encounter.webp",
+    "thumb": "cat-encounter-s.webp",
+    "shot": "026",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "f5a76fba50808adf2b0f7e3df92ed35601e9054f998d6c7e63b22baead53d2a1",
+    "title": "木漏れ日のなかで",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "loose-leaves.webp",
+    "thumb": "loose-leaves-s.webp",
+    "shot": "041",
+    "source_build": "3fd09e613293d99a0ecc14395a39b9e20a3fc5b8",
+    "source_sha256": "bd5f92a692254b4470abf08d3eeda184a4b6f4765d42d5971ecb8f148b61233a",
+    "title": "葉の配合",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "heat-control.webp",
+    "thumb": "heat-control-s.webp",
+    "shot": "050",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "3963c4ea5c6b8facc5eaa6a0236170639db960c8b43508efac3b6e4ff2ce340e",
+    "title": "火加減を読む",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "first-contest.webp",
+    "thumb": "first-contest-s.webp",
+    "shot": "046",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "e86d54c1c102b5cef8d69f2ae05503b0b233628545f0de8f246088b6c06e5e42",
+    "title": "大会の開幕",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "judging.webp",
+    "thumb": "judging-s.webp",
+    "shot": "047",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "1db62d0638878febb4468bbfd1c3bee1398e8497c9f9511abe2633e5bd0bf37f",
+    "title": "審査員の投票",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "cafe-at-dusk.webp",
+    "thumb": "cafe-at-dusk-s.webp",
+    "shot": "003",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "9ec93af7faf79133d79a4899df946d896c88c58b8363530d88192316e3b23ed7",
+    "title": "夕方のtonari",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "smoke-window.webp",
+    "thumb": "smoke-window-s.webp",
+    "shot": "005",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "be05521a2eb2ddc402b85a07bb3b8834f1adead85d01bcca4e9e838f95f10b17",
+    "title": "つむぎが見る煙",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "cinema.webp",
+    "thumb": "cinema-s.webp",
+    "shot": "031",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "7b611571b3e55cf9c1754b48f6733cdf322af367e67a637d9eb64444167c2126",
+    "title": "路地裏の映画館",
+    "scope": "public game UI / spoiler-light"
+  },
+  {
+    "file": "ageha-break.webp",
+    "thumb": "ageha-break-s.webp",
+    "shot": "025",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "948275a4fefdb9a73a709bb8bd48992e0b74fb7a1692e6d26782e4c7c9d24be8",
+    "title": "あげはとパンケーキ",
+    "scope": "public game UI / Chapter 1–2"
+  },
+  {
+    "file": "axe-bar.webp",
+    "thumb": "axe-bar-s.webp",
+    "shot": "066",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "f1e4c6a5065c48d53f69ea1ddf054b7187d829c07554ef637a7f14da6811bb67",
+    "title": "斧投げBar",
+    "scope": "public game UI / Chapter 1–2"
+  },
+  {
+    "file": "finished-shisha.webp",
+    "thumb": "finished-shisha-s.webp",
+    "shot": "052",
+    "source_build": "230862734119d423aae1c971daba88356b50522d",
+    "source_sha256": "8df9271a676dc9f9517c924b84dfeeb894b7588a988b8a3c9d85bb7612d9cac0",
+    "title": "仕上がった一台",
+    "scope": "public game UI / Chapter 1–2"
+  }
+]
