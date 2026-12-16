@@ -1370,7 +1370,12 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   --tools-height: calc(var(--index-height) + var(--safe-b));
   --violet: var(--vt-violet); --plum: var(--vt-plum); --wash: #efe7ff; --hairline: #d4c3ea;
   --paper: var(--vt-paper); --highlight: var(--vt-gold); --index-ink: #291349;
-  --display: "DejaVu Sans", "Arial Black", Arial, sans-serif;
+  --display: var(--poster);
+  --menu-smoke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 238' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23faf6ff'%3E%3Cpath stroke-width='13' d='M432 215C214 191 396 102 419 65C471 -29 255 -10 220 32C183 80 309 103 291 49C274 -3 144 102 227 132C277 152 269 204 202 215'/%3E%3Cpath stroke-width='3' d='M417 231C212 173 434 98 435 34C436 -51 203 9 211 65S303 81 304 53C304 1 162 78 229 124C294 168 274 187 215 226'/%3E%3Cpath stroke-width='2' d='M408 237C174 158 398 107 437 55C462 4 370 -67 216 25S387 100 300 46Q272 33 232 54'/%3E%3C/g%3E%3C/svg%3E");
+  --menu-rays: #8456e9 0deg 9deg, #6d3bd0 9.1deg 14deg;
+  --menu-cut: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
+  --menu-ink: linear-gradient(110deg, #35175e 5%, #522399 82%, #642fc2 82.3%);
+  --menu-mark: radial-gradient(#38177121 1px, transparent 1.3px) 0 0 / 5px 5px;
   background: var(--plum); color: var(--plum);
 }
 /* 表紙は手帳だけ。本文側のスクロール量にかかわらず、タブと戻るボタンを固定。 */
@@ -1389,8 +1394,9 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   position: absolute; inset: var(--index-top) 0 0; height: auto; padding: 0 2% var(--safe-b);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: var(--index-height) 1fr var(--index-height); gap: 0; pointer-events: none;
-  background: linear-gradient(var(--index-ink) 0 100%) top / 100% var(--index-height) no-repeat,
-    linear-gradient(116deg, var(--violet) 51%, var(--plum) 51.3%) bottom / 100% var(--tools-height) no-repeat;
+  background: linear-gradient(110deg, transparent 55%, #ffffff0a 55.2% 80%, transparent 80.2%) top / 100% var(--index-height) no-repeat,
+    linear-gradient(var(--index-ink) 0 100%) top / 100% var(--index-height) no-repeat,
+    linear-gradient(116deg, var(--violet) 50%, var(--highlight) 50.2% 51%, var(--plum) 51.2%) bottom / 100% var(--tools-height) no-repeat;
 }
 .vt-shell[data-sheet="menu"] .vt-chip {
   grid-row: 1; width: 100%; max-width: none; height: 100%; pointer-events: auto;
@@ -1401,7 +1407,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-chip svg { width: 1.48em; height: 1.48em; }
 .vt-shell[data-sheet="menu"] .vt-chip.on { color: var(--plum); isolation: isolate; }
 .vt-shell[data-sheet="menu"] .vt-chip.on::before {
-  content: ""; position: absolute; inset: -4% 1% -5%; z-index: -1; background: var(--wash);
+  content: ""; position: absolute; inset: -4% 1% -5%; z-index: -1; background: var(--highlight);
   clip-path: polygon(12% 6%,100% 0,93% 96%,0 100%);
 }
 .vt-shell[data-sheet="menu"] .vt-chip:is([data-id="tab-awards"], [data-id="tab-config"]) {
@@ -1432,10 +1438,14 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: flex; align-items: center; gap: var(--u); max-width: 59%; padding: 0; border: none; color: #d5beff; text-shadow: none;
 }
 .vt-shell[data-sheet="menu"] .vt-where::before {
-  content: "MENU"; font: italic 900 calc(3 * var(--u))/1 var(--display); letter-spacing: -.065em;
+  content: var(--page-name, "MENU"); font: italic 900 calc(3 * var(--u))/1 var(--display); letter-spacing: -.065em;
   color: white; text-shadow: 2px 2px #9364f5; transform: skewX(-4deg) rotate(-3deg);
   padding-left: .87em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E") left center / .8em auto no-repeat;
 }
+.vt-shell[data-notebook="items"] { --page-name: "ITEMS"; }
+.vt-shell[data-notebook="people"] { --page-name: "BONDS"; }
+.vt-shell[data-notebook="people"] .vt-where::before { font-size: calc(2.6 * var(--u)); }
+.vt-shell[data-notebook="status"] { --page-name: "STATS"; }
 .vt-shell[data-sheet="menu"] .vt-where b { white-space: pre-line; font: 700 max(12px, calc(1.3 * var(--u)))/1.2 var(--gothic); letter-spacing: .03em; }
 .vt-shell[data-scene="sheet"][data-sheet="menu"] .vt-over { inset: calc(var(--index-top) + var(--index-height)) 0 var(--tools-height); }
 .vt-shell[data-scene="sheet"][data-sheet="menu"]:has(.s-dm-cover) .vt-over { top: calc(env(safe-area-inset-top, 0px) + var(--menu-head)); }
@@ -1445,7 +1455,13 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   --r-ink: var(--plum); --r-deep: var(--wash); --r-line: var(--hairline);
   inset: 0; border: 0; border-radius: 0; box-shadow: none; animation: none;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  background: linear-gradient(#fffef9db, #fffef9db), var(--paper) url("../img/ui/paper/panel.webp") center / auto 114%;
+  background: linear-gradient(117deg, transparent 73%, #8456e90a 73.2% 78%, transparent 78.2%),
+    linear-gradient(#fffef9ed, #f5edffde), var(--paper) url("../img/ui/paper/panel.webp") center / auto 114%;
+}
+.vt-shell[data-notebook] .vt-sheet-host::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--menu-mark);
+  mask-image: linear-gradient(125deg, #0008, transparent 25% 62%, #000);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .rs-body {
   gap: calc(1.4 * var(--u)); padding: calc(1.6 * var(--u)); font-size: max(14px, calc(1.5 * var(--u)));
@@ -1478,11 +1494,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   clip-path: polygon(0 0,100% 0,100% 85%,86% 91%,100% 90%,0 96%);
   background: radial-gradient(circle at 71% 51%, var(--highlight) 0 calc(10.1 * var(--u)), #fffb calc(10.2 * var(--u)) calc(10.6 * var(--u)), #663eb7 calc(10.7 * var(--u)), transparent calc(10.9 * var(--u))),
     linear-gradient(103deg,#311564,#6339b3 46%,transparent 46.2%),
-    repeating-conic-gradient(from 21deg at 70% 44%,#8456e9 0deg 9deg,#6d3bd0 9.1deg 14deg);
+    repeating-conic-gradient(from 21deg at 70% 44%, var(--menu-rays));
 }
 .vt-shell[data-sheet="menu"] .s-dm-cover::before {
   content: ""; position: absolute; inset: 0; z-index: -2; opacity: .8;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 238' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23faf6ff'%3E%3Cpath stroke-width='13' d='M432 215C214 191 396 102 419 65C471 -29 255 -10 220 32C183 80 309 103 291 49C274 -3 144 102 227 132C277 152 269 204 202 215'/%3E%3Cpath stroke-width='3' d='M417 231C212 173 434 98 435 34C436 -51 203 9 211 65S303 81 304 53C304 1 162 78 229 124C294 168 274 187 215 226'/%3E%3Cpath stroke-width='2' d='M408 237C174 158 398 107 437 55C462 4 370 -67 216 25S387 100 300 46Q272 33 232 54'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat,
+  background: var(--menu-smoke) center / 100% 100% no-repeat,
     radial-gradient(#29134936 18%, transparent 24%) 0 0/5px 5px;
   mask-image: linear-gradient(110deg, #000, #0004 30%, #000 60%);
 }
@@ -1527,7 +1543,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .s-dm-days-left { font: italic 900 1.45em/1 var(--display); margin: 0 .06em; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-vitals {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0;
-  border-bottom: 2px solid #392565;
+  border-bottom: 1px solid var(--hairline);
   background: linear-gradient(103deg, transparent 49.5%, #dfd3f0 49.6% 50%, transparent 50.1%);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-vitals :is(.s-dm-health,.s-dm-money) {
@@ -1573,7 +1589,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .rs-btn.s-dm-btn[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-card {
-  padding: calc(1.35 * var(--u)); border: 1px solid var(--r-line); border-radius: calc(1.6 * var(--u)); background: white;
+  padding: calc(1.35 * var(--u)); border: 1px solid var(--r-line); border-radius: 2px; background: white;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host :is(.s-dm-card-head, .s-dm-heading) {
   font: 700 max(16px, calc(1.75 * var(--u)))/1.4 var(--gothic); letter-spacing: .04em; color: var(--r-text);
@@ -1594,7 +1610,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host :is(.s-dm-agenda,.s-dm-loadout) { gap: 0; padding: 0; border: 0; background: none; border-radius: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-loadout { border-block: 1px solid var(--hairline); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {
-  border: 0; background: none; font-size: max(15px, calc(1.7 * var(--u))); padding: 0; min-height: max(44px, calc(.063 * var(--shell-h))); gap: calc(1.2 * var(--u));
+  border: 0; border-radius: 0; color: white; background: var(--menu-ink);
+  font-size: max(15px, calc(1.7 * var(--u))); padding: 0 .8em; min-height: max(44px, calc(.063 * var(--shell-h))); gap: calc(1.2 * var(--u));
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-group-count {
   margin-left: auto; font-size: max(12px, calc(1.3 * var(--u))); padding: 3px 9px; color: var(--violet); background: var(--wash); border-radius: 12px; white-space: nowrap;
@@ -1610,7 +1627,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   content: ""; width: 1.7em; height: 1.7em; background: var(--violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4m8-4v4M3 10h18M7 14h2m4 0h1m3 0h.1M7 17h2m4 0h1'/%3E%3C/svg%3E") center / 65% no-repeat; transform: rotate(-6deg);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-agenda-heading .s-dm-group-count { background: none; padding-inline: .5em; }
-.vt-shell[data-sheet="menu"] .s-dm-agenda .s-dm-empty { padding-block: 0 calc(1.6 * var(--u)); text-align: center; }
+.vt-shell[data-sheet="menu"] .s-dm-agenda .s-dm-empty { padding-block: .6em; text-align: center; }
 .vt-shell[data-sheet="menu"] .s-dm-appointments { gap: 0; font-size: max(14px, calc(1.5 * var(--u))); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-appointment {
   position: relative; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .55em;
@@ -1632,7 +1649,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 @media (max-height: 640px) {
   .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-gear-line { min-height: 38px; }
 }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-change { margin: 8px 14px 14px; background: var(--violet); color: white; align-items: center; justify-content: center; font-weight: 700; min-height: 44px; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-change { margin: 8px 14px 14px; background: var(--highlight); color: var(--plum); clip-path: var(--menu-cut); box-shadow: inset 0 -5px var(--ember); align-items: center; justify-content: center; font-weight: 700; min-height: 44px; }
 
 /* 育成。盤ごとに絵・効果・進み具合を横一列にまとめる。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: var(--u); }
@@ -1651,7 +1668,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   --bc: #a24a47; --tint: #ffe9e5;
   display: grid; width: 100%; grid-template-columns: auto 1fr auto 10px; grid-template-areas: "art name count more" "art focus focus more" "art bar bar more";
   align-items: center; gap: 3px calc(1.2 * var(--u)); padding: calc(1.45 * var(--u)); border: 1px solid var(--hairline);
-  border-radius: calc(1.5 * var(--u)); background: white; box-shadow: 0 2px 4px #4936870a;
+  border-radius: 2px; background: linear-gradient(106deg, var(--tint) 21%, white 21.3%); box-shadow: 2px 3px var(--hairline);
 }
 .vt-shell[data-sheet="menu"] .s-dm-board-row::after {
   grid-area: more; content: ""; width: 9px; height: 9px; border: solid var(--bc); border-width: 2px 2px 0 0; transform: rotate(45deg);
@@ -1661,7 +1678,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-board-row.s-b-sense { --bc: #365f9b; --tint: #e2efff; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-board-row.s-b-wisdom { --bc: #236e5c; --tint: #dbf5eb; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-row .s-dm-board-art {
-  grid-area: art; width: calc(5.7 * var(--u)); height: calc(5.7 * var(--u)); background: var(--tint); padding: calc(1.1 * var(--u)); border-radius: 50%;
+  grid-area: art; width: calc(5.7 * var(--u)); height: calc(5.7 * var(--u)); background: white; padding: calc(1.1 * var(--u)); border-radius: 2px; rotate: -6deg;
 }
 .vt-shell[data-sheet="menu"] .s-dm-board-bar { display: contents; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-row .s-dm-board-name { grid-area: name; color: var(--bc); font-size: max(16px, calc(1.8 * var(--u))); }
@@ -1675,7 +1692,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-person {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "face name lime more" "face status status more";
   align-items: center; gap: calc(0.2 * var(--u)) calc(1.1 * var(--u)); min-height: calc(5.8 * var(--u)); padding: calc(0.7 * var(--u)) calc(1.2 * var(--u));
-  border: 1px solid var(--r-line); border-radius: calc(1.2 * var(--u)); background: white; box-shadow: none;
+  border: 1px solid var(--r-line); border-radius: 2px; background: linear-gradient(106deg, var(--violet) 17%, white 17.3%); box-shadow: 2px 3px var(--hairline);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-person[aria-expanded="true"] { border-color: #aa91d9; background: #f1eaff; }
 .vt-shell[data-sheet="menu"] .s-dm-person::after { grid-area: more; }
@@ -1698,9 +1715,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-chips { gap: calc(0.6 * var(--u)); }
 /* 持ち物の一覧では銘柄・残量・熟練度の位置を揃える。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn {
-  padding: calc(1.7 * var(--u)) calc(1.4 * var(--u)); font-size: max(15px, calc(1.7 * var(--u)));
+  padding: calc(1.35 * var(--u)) calc(1.4 * var(--u)); font-size: max(15px, calc(1.7 * var(--u)));
+  background: var(--menu-ink); color: white; border: none; border-radius: 0; box-shadow: 3px 4px var(--hairline);
 }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: #ece3ff; border-color: #a990db; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: var(--index-ink); box-shadow: 0 4px var(--highlight); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group { gap: 8px; }
 .vt-shell[data-sheet="menu"] .s-dm-flavors { gap: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-flavor {
@@ -1725,6 +1743,101 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-system > .rs-btn.s-primary { color: #fff; border-color: var(--r-lilac); background: var(--r-lilac); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-system > .rs-btn[disabled] { color: var(--r-dim); border-color: var(--r-line); background: var(--r-deep); box-shadow: none; }
+/* 本文でも見出しの斜めの紙と、操作の目印の黄を繰り返す。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host {
+  & .s-dm-card-head .s-dm-strong, & .s-dm-heading .rs-h, & .s-dm-compare-details {
+    padding: .14em 1.2em .14em .85em; color: white; background: var(--menu-ink);
+    clip-path: var(--menu-cut); width: fit-content; font-weight: 700;
+  }
+  & .vt-sheet-pane .rs-btn:is(.s-dm-agenda-heading, :has(.s-dm-group-art))[aria-expanded] {
+    position: relative; isolation: isolate; letter-spacing: .035em;
+    &::after { border-color: var(--highlight); }
+    & .s-dm-group-count {
+      color: var(--plum); background: var(--highlight); clip-path: var(--menu-cut);
+      border-radius: 0; padding: .2em .85em;
+    }
+    & :is(.s-dm-group-art, .s-dm-agenda-art) {
+      background: var(--paper); mix-blend-mode: normal; border-radius: 1px; rotate: -6deg; padding: .25em;
+    }
+  }
+  & .s-dm-agenda .s-dm-agenda-heading::before { background-color: var(--violet); border: 1px solid var(--paper); }
+  & .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {
+    clip-path: polygon(0 6%, 100% 0, 98% 94%, 1% 100%);
+  }
+  & .s-dm-board-row .rs-gauge, & .s-dm-exp .rs-gauge { transform: skewX(-16deg); border-radius: 0; }
+  & .vt-sheet-pane .rs-btn.s-dm-btn:not(.s-dm-help), & .vt-sheet-pane .s-dm-system > .rs-btn { border-radius: 2px; }
+  & .s-dm-lv > :last-child, & .s-dm-hidane .s-dm-big { font-family: var(--display); font-style: italic; font-weight: 900; }
+}
+/* 行が少ないページだけ、余った紙にモノクロのはじめを刷る。行やボタンの位置は変えない。 */
+.vt-shell[data-notebook]:not([data-notebook="agenda"]) .rs-body > .s-dm-leave {
+  flex: 1 0 auto;
+  &::before {
+    content: ""; flex: 1 0 0; pointer-events: none;
+    background: url("../img/ui/character_intros/graphic/hajime.webp") right 34% / auto clamp(20 * var(--u), 100%, 32 * var(--u)) no-repeat,
+      var(--menu-smoke) right 40% / 100% max(180px, 95%) no-repeat,
+      linear-gradient(155deg, transparent 43%, #d6baff 43.3% 55%, var(--highlight) 55.3% 57%, var(--violet) 57.3%);
+    clip-path: polygon(0 0,100% 0,100% 91%,0 100%); mix-blend-mode: multiply;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-shell[data-notebook] .s-dm-leave::before {
+    animation: vt-poster-in .43s var(--vt-settle) .08s backwards;
+  }
+  body:not(.reduce-shake) .vt-loadout-type { animation: vt-ticket-in .42s var(--vt-settle) backwards; }
+  body:not(.reduce-shake) .s-dm-equip-slot.s-dm-confirmed { animation: vt-gear-set .8s ease-out; }
+}
+@keyframes vt-gear-set {
+  0%, 44% { box-shadow: inset 0 0 0 3px var(--ember); background-color: var(--highlight); background-image: none; }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+/* 変更できる機材に矢印を付ける。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane {
+  & .rs-btn.s-dm-equip-slot {
+    position: relative; background: linear-gradient(112deg, var(--wash) 48%, #f8f5ff 48.4%);
+    border-color: #ae92df; padding-right: 1.35em;
+    &:enabled::after {
+      content: ""; position: absolute; right: .55em; top: 50%; width: .52em; height: .52em;
+      border: solid var(--violet); border-width: 3px 3px 0 0; transform: translateY(-50%) rotate(45deg);
+    }
+    &:disabled { background: #f2eff4; border-color: #dcd8df; }
+    & .s-dm-equip-kind { color: var(--violet); }
+    & .rs-crop { filter: drop-shadow(1px 1px white) drop-shadow(1px 2px #33165a66); }
+  }
+  & .s-dm-equip-pair .rs-btn.s-dm-equip-slot {
+    align-self: stretch; padding: .5em .25em; justify-content: start;
+    &::after { top: 1.1em; }
+    & .rs-crop { height: calc(5.3 * var(--u)); }
+  }
+  & .s-dm-equip-pair .s-dm-equip-model { display: block; text-wrap: balance; }
+  & .s-dm-model-end { white-space: nowrap; }
+  & .s-dm-equip-plus { color: var(--violet); font-size: 1.15em; }
+  & .s-dm-equip-match { color: var(--plum); background: var(--highlight); clip-path: var(--menu-cut); }
+}
+
+/* 比較を読み進めても選択に戻れるよう、見出しと戻るボタンを一緒に固定する。 */
+.vt-shell[data-sheet="menu"] .s-dm-compare {
+  gap: var(--u);
+  & .s-dm-compare-heading {
+    position: sticky; top: calc(-1.6 * var(--u)); z-index: 2;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: .35em .5em .35em 1em; background: var(--menu-ink); color: white;
+    & .rs-btn { background: var(--highlight); color: var(--plum); font-weight: 700; clip-path: var(--menu-cut); }
+  }
+  & .s-dm-compare-rows, & .s-equipment-compare-list { gap: var(--u); }
+  & :is(.s-dm-compare-rows, .s-equipment-compare-list) > *, & .s-equipment-compare-set {
+    background: white; padding: .8em; border-left: .3em solid var(--violet);
+  }
+  & .s-dm-current { background: var(--highlight); padding: .15em .6em; align-self: start; clip-path: var(--menu-cut); }
+  & .s-vt-gear-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); font-size: .94em; text-wrap: balance;
+    background: var(--wash); padding: .4em; color: #522399;
+  }
+  & .s-equipment-guide-rows { display: grid; grid-template-columns: 6em 1fr; }
+  & .s-equipment-guide-rows > :nth-child(odd) { color: var(--violet); }
+}
+
 /* LIME（VPN15。試作 previews/portrait-stage/lime.css と同じ見た目・VPM10「ライムの画面はあえてLINEの色とかに寄せたい」）:
    画面いっぱいのアプリ。一覧は白地に黒い名前・灰色の一言・赤い未読印、トークは青みのある背景に白（相手）と緑（自分）の吹き出し、下に緑の札 */
 .vt-shell[data-sheet="lime"] .vt-sheet-host { --ln-green: #06c755; --ln-green-ink: #04913f; --ln-green-soft: #e7f8ed; --ln-chat: #8cabd8; --ln-me: #8de055; --ln-ink: #111; --ln-sub: #8a929e; --ln-faint: #b2b8c1; --ln-line: #eceef1;

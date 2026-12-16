@@ -242,16 +242,18 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const openGear = async type => {
       const listPosition = rememberPosition();
       const host = el("section.dm-card.dm-loadout-picker");
-      const back = () => {
+      const back = (confirmed = false) => {
         show("items");
         restorePosition(listPosition);
-        panel.querySelector(`[data-test="menu-slot-${type}"]`)?.focus({ preventScroll: true });
+        const slot = panel.querySelector(`[data-test="menu-slot-${type}"]`);
+        if (confirmed) slot?.classList.add("dm-confirmed");
+        slot?.focus({ preventScroll: true });
       };
       const backButton = (label, action, test) => el("button.dm-btn", {
         type: "button", text: label, dataset: { test }, onclick: action,
       });
-      const detail = el("section.dm-card", { hidden: true });
-      panel.replaceChildren(backButton("‹ 装備欄に戻る", back, "menu-gear-back"), host, detail);
+      const detail = el("section.dm-compare", { hidden: true });
+      panel.replaceChildren(backButton("‹ 装備欄に戻る", () => back(), "menu-gear-back"), host, detail);
       restorePosition();
       const equip = chosen => {
         if (!host.isConnected || state !== owner) return;
@@ -263,7 +265,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         // 営業中など保存できない場面では、装備を反映して次の保存を待つ。
         if (saveOk) save();
         if (type === "rig") emit("hud"); // 自室で台を替えたら背景も更新する。
-        back();
+        back(true);
       };
       if (type === "rig") {
         // 機材と同じ札を縦の装備画面へ渡す。装備ボタンを押すまでは見本を切り替えるだけ。
@@ -295,9 +297,21 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         host.hidden = true;
         detail.hidden = false;
         const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
-        detail.replaceChildren(el("b", { text: title }), el("ul", equipmentComparisonRows(cs, candidates)), body, backButton("選択に戻る", () => {
-          detail.hidden = true; host.hidden = false; restorePosition();
-        }, "setup-compare-close"));
+        const rows = equipmentComparisonRows(cs, candidates);
+        rows.forEach((row, i) => {
+          if (candidates[i].id === cs.equip[type]) row.prepend(el("small.dm-current", { text: "装備中" }));
+        });
+        detail.replaceChildren(
+          el("div.dm-compare-heading", [
+            el("b", { text: title }),
+            backButton("選択に戻る", () => {
+              detail.hidden = true; host.hidden = false; restorePosition();
+            }, "setup-compare-close"),
+          ]),
+          el("p", { text: "晴れ・葉12g・炭3個で8分。矢印は装備中から候補への変化。" }),
+          el("ul.dm-compare-rows", rows),
+          el("b.dm-compare-details", { text: "機材ごとの詳細" }), body,
+        );
         restorePosition();
         detail.querySelector("button")?.focus({ preventScroll: true });
       });
@@ -714,7 +728,9 @@ function equipmentContents(openGear, seen) {
     el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
     item ? equipmentProductArt(item.id, 48) : null,
     el("b", { text: type === "charcoal" ? coalChipText(item) || "未装着" : item ? equipmentFamilyName(item) || item.name : "未装着" }),
-    item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
+    item && equipmentFamilyName(item) ? el("span.dm-equip-model", [
+      item.name.slice(0, -3), el("span.dm-model-end", { text: item.name.slice(-3) }),
+    ]) : null,
   ]);
   const types = menuDetails("details.dm-equip-types",
     el("summary.dm-btn", { text: "機材の種類・所持状況", dataset: { test: "menu-equipment-types" } }),

@@ -1777,7 +1777,7 @@ await suite(suiteName, async (runCheck) => {
       const s = newGame();
       Object.assign(s, { phase: "daily", day: 5, stamina: 60, recipes: { sumi_basic: { day: 3 } } });
       s.pendingInvite = { day: 6, slot: 0, sender: "sumi", event: "__sumi_baito__" };
-      s.owned.push("suyaki_minto");
+      s.owned.push("suyaki_hagal", "kumogama_phunnel", "suyaki_minto");
       save({ force: true, quiet: true });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
@@ -1831,6 +1831,18 @@ await suite(suiteName, async (runCheck) => {
     await menu("slot-bowl").tap();
     await page.locator(t("sheet-opt-suyaki_minto")).tap();
     assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".vt-loadout-position").textContent(), "候補 4 / 4");
+    await page.locator(t("sheet-setup-compare")).tap();
+    const resume = page.locator(t("sheet-setup-compare-close"));
+    await resume.waitFor();
+    await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const resumeRect = await resume.boundingBox(), compareArea = await body.boundingBox();
+    assert(resumeRect.y >= compareArea.y - 1 && resumeRect.y + resumeRect.height <= compareArea.y + compareArea.height + 1,
+      "比較の末尾でも選択に戻れる");
+    await resume.tap();
+    assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true", "比較から戻っても候補を保つ");
+    const card = await page.locator(t("sheet-opt-suyaki_minto")).boundingBox();
+    assert(card.x >= 0 && card.x + card.width <= 320, "比較から戻った時に選んだ札全体が見える");
     const table = page.locator(".vt-loadout-delta");
     assert.deepEqual(await table.locator("thead th").allTextContents(), ["容量", "適温幅"]);
     assert.deepEqual(await table.locator("tbody th").allTextContents(), ["装備中", "候補"]);

@@ -12,6 +12,7 @@ import { homeRigFile } from "../../core/scene-art.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭", rig: "台" };
+const LETTERING = { bowl: "BOWL", hms: "HMD", charcoal: "COAL", rig: "RIG" };
 const FINISHES = { seikan: "星冠", suiha: "翠波" };
 // 星冠と翠波は台の名。各シリーズのハガルとヒーマネにも、絵に合わせた銘を添える。
 const MODELS = new Map([
@@ -65,6 +66,16 @@ function equipmentDeltas(type, gear, current, item) {
   ];
 }
 
+// 比較画面から戻るときも、縦のスクロール位置は動かさずに選んだ札を中央へ。
+export function centerLoadoutChoice(view) {
+  const card = view.querySelector('.vt-loadout-card[aria-pressed="true"]');
+  if (!card) return;
+  const cards = card.parentElement;
+  if (cards.scrollWidth <= cards.clientWidth) return;
+  const offset = card.getBoundingClientRect().left - cards.getBoundingClientRect().left;
+  cards.scrollLeft += offset - (cards.clientWidth - card.offsetWidth) / 2;
+}
+
 export function createLoadout(grid, mirror) {
   const panel = grid.closest(".dm-panel");
   const gear = state.equip;
@@ -104,13 +115,14 @@ export function createLoadout(grid, mirror) {
   const delta = el("table.vt-loadout-delta", { "aria-label": "装備を替えたときの変化" });
   const spec = el("div.vt-loadout-spec");
   const note = el("div.vt-loadout-note");
-  const ok = el("button.vtc-ok.vt-loadout-ok", {
+  const ok = el("button.vt-loadout-ok", {
     type: "button", text: "装備", dataset: { test: "vt-loadout-ok" },
     onclick: () => {
       const source = selected?.source;
       if (source?.isConnected && !source.disabled && !grid.closest("[hidden]")) source.click();
     },
   });
+  const position = el("b.vt-loadout-position");
   const cards = el("div.vt-loadout-cards", { role: "group", "aria-label": "装備候補" });
   for (const choice of choices) {
     const { item, source } = choice;
@@ -124,7 +136,7 @@ export function createLoadout(grid, mirror) {
         SE.uiCursor?.();
         selected = choice;
         preview();
-        if (choosingRig) choice.card.scrollIntoView({ block: "nearest", inline: "center" });
+        centerLoadoutChoice(view);
       },
     }, [
       choice.icon, choice.name,
@@ -157,6 +169,7 @@ export function createLoadout(grid, mirror) {
         onclick: () => panel.querySelector('[data-test="setup-compare"]').click() }),
     ]),
     el("div.vt-loadout-stage", [
+      el("span.vt-loadout-type", { "aria-hidden": "true", text: LETTERING[type] }),
       hero,
       rig ? el("div.vt-loadout-stand", [stand, standName]) : null,
     ]),
@@ -164,7 +177,7 @@ export function createLoadout(grid, mirror) {
       el("div.vt-loadout-band", [title]), delta, spec, note,
     ]),
     el("div.vt-loadout-tools", [
-      el("b", { text: `候補　${choices.length}` }),
+      position,
       choosingRig ? el("span", { text: "自動では熟練度の伸びを優先" }) : null,
       finishes.childElementCount ? [el("span", { text: "仕上げ見本" }), finishes] : null,
     ].flat()),
@@ -176,6 +189,9 @@ export function createLoadout(grid, mirror) {
 
   function preview() {
     for (const choice of choices) choice.card.setAttribute("aria-pressed", String(choice === selected));
+    // 所持順と違い、装備中の札が先頭に来る。
+    const index = [...cards.children].indexOf(selected?.card) + 1;
+    position.textContent = `候補 ${index} / ${choices.length}`;
     ok.disabled = !selected || selected.source.disabled;
     if (!selected) {
       title.textContent = "候補なし";
@@ -218,7 +234,9 @@ export function createLoadout(grid, mirror) {
       standName.textContent = rig.id === PRO_RIG ? `大会公式・${FINISHES[finish]}` : "使用中の台";
     }
     for (const choice of choices) {
-      choice.name.textContent = modelName(choice.item);
+      // 小さい画面で「ル」「台」だけが次の行に残らないよう、末尾はまとめる。
+      const name = modelName(choice.item);
+      choice.name.replaceChildren(name.slice(0, -3), el("span", { text: name.slice(-3) }));
       if (!choice.icon.childElementCount || MODELS.has(choice.item.id)) choice.icon.replaceChildren(picture(choice));
     }
     preview();
