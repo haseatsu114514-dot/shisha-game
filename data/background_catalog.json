@@ -267,12 +267,12 @@
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 61,
-   "blob": "a2fcd63b06ad0acd199b0c8af0c7e3c1ba4c2a18",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 93,
+   "blob": "b14cdbcc85769cf0bc86fee3438f40642d9cd372",
+   "note": "2026-12-17 #5551 で実写寄りの質感をアニメ調にリスタイルし1920x1080化（構図は不変）"
   },
   "bg_ch3_saku_video.png": {
    "place": "ch3_saku_video",
@@ -1077,8 +1077,9 @@
     1920,
     1080
    ],
-   "luma": 90,
-   "blob": "6a75e7ae3a7625894049d691ee2b0ba60414dd39"
+   "luma": 119,
+   "blob": "91d30311cb66f7199765d8d4adedbe8c47e0d9fb",
+   "note": "2026-12-17 #5551 で写真寄りの質感をアニメ調にリスタイル（構図・陳列は不変、床は木目調に変化。シーシャ小物は従来どおり SCENE_PROPS が重ねる）"
   },
   "bg_smoke_lab.png": {
    "place": "smoke_lab",
