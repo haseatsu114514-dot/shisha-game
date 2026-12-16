@@ -120,7 +120,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "記録閲覧・1投レッスン・途中終了は消費なし。" }));
       };
       updateStatus();
-      const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", text: "マキに教わる・無料1投", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
+      const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;
         lessonOpen = true; host.hidden = true; host.inert = true;
         try {
