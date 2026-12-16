@@ -14,7 +14,8 @@ import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
 import { TOKYO_OUTINGS, OUTINGS_FLAG, hearTetsukoName } from "../js/chapters/ch3-outing-progress.js";
 import { classifyFlag } from "../js/core/carry.js";
-import { yardLayout, localPoint } from "../js/minigames/tetsuko-portrait.js";
+import { gait, hopAt } from "../js/minigames/tetsuko-walk.js";
+import { yardLayout, localPoint, catPlacement, poseCenter, slotZoom } from "../js/minigames/tetsuko-portrait.js";
 import { TETSUKO_TIME, TETSUKO_STAMINA, WATCH_IDLE_MS, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
 import {
@@ -25,7 +26,7 @@ import {
   autonomous, autoDelay, placeProp, canPlaceProp, takePhoto, farewell, sessionResult, unlockedProps, discoveryGuide,
   invite, peakReaction, wrapUpReaction, seekMoment, sweetZoneOf, joyHearts, bondLevel, visitOutcome, canPhoto, photoShy, sulky, dislikes, petLimit, lapReady,
 } from "../js/minigames/tetsuko-model.js";
-import { HELP, VISITOR_HELP } from "../js/minigames/tetsuko-help.js";
+import { HELP, VISITOR_HELP, careHint } from "../js/minigames/tetsuko-help.js";
 import { tetsukoThought, tetsukoVoiceCatalog, TETSUKO_VOICE_LEVEL } from "../js/minigames/tetsuko-voice.js";
 import { on } from "../js/core/bus.js";
 import { measure } from "../tools/balance/tetsuko_hearts.mjs";
@@ -1536,10 +1537,46 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   assert.equal(giftUrl("gold"), null);
 }
 
+// おねだりには実際に選べる手を案内する。「見守る」のボタンはない。
+{
+  const session = createSession(save({ count: 5 }));
+  const hint = wish => careHint(session, { wish });
+  assert.match(hint({ kind: "decor", prop: "box" }), /ほか.*もようがえ.*段ボール箱/);
+  assert.match(hint({ kind: "watch" }), /待って/);
+  assert.match(hint({ kind: "play" }), /じゃらし/);
+  assert.match(careHint(session, { warn: true }), /手を止め/);
+  assert.equal(careHint({ ...session, ended: true }, { kind: "play" }), "");
+}
+
 // 縦の庭は画面の横幅そのもの。膝、三つの置き場所、ジャンプの両端、実際のタッチ位置を検査する。
 for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [640, 1024]]) {
   const w = 640, k = width / w, h = (height - 126) / k;
-  const { spots, lapHeight, leap, hand } = yardLayout(w, h);
+  const layout = yardLayout(w, h);
+  const { spots, lapHeight, leap, hand, plate } = layout;
+  const props = { bench: "cushion", floor: "box", bed: "bed" };
+  const place = (cat, free) => catPlacement(layout, cat, props, free);
+  const seat = place({ spot: "bench", pose: "sit" });
+  assert.equal(seat.y, spots.bench.y - 18 * .88, "自然に座る時も座布団の厚みを反映する");
+  assert.equal(place({ spot: "bench", inside: "cushion" }).y, seat.y);
+  assert.equal(place({ spot: "bench", art: "stretch" }).support, "", "地面に下りたら座布団の高さを引き継がない");
+  assert.equal(place({ spot: "lap", pose: "sit" }).y, spots.floor.y, "膝の絵がない時に膝の高さで座らない");
+  assert.equal(place({ spot: "lap", pose: "lap" }).y, spots.lap.y);
+  assert.equal(place({ spot: "floor", inside: "box" }).y, spots["slot-floor"].y);
+  const landing = { x: leap.min, y: leap.y };
+  assert.equal(place({ spot: "front" }).s, leap.s);
+  assert.equal(place({ spot: "floor", art: "hug" }, landing).s, place({ spot: "floor" }).s, "着地しても体格を変えない");
+  assert.equal(place({ spot: "bench", inside: "cushion", face: "sleep" }).s, seat.s, "座布団では寝ても同じ体格");
+  assert.equal(place({ spot: "floor" }, landing).x, landing.x, "飛びついた後は着地点に座る");
+  assert.equal(place({ spot: "floor", inside: "box" }, landing).x, spots["slot-floor"].x, "箱に入る時は着地点から離れる");
+  for (const [prop, size] of [["bed", 290], ["cage", 330]]) {
+    const half = size * slotZoom("bed", prop) / 2;
+    assert(spots["slot-floor"].x + 330 * slotZoom("floor", "box") / 2 < spots.bed.x - half, "箱と寝床が重ならない");
+    assert(spots.bed.x + half < w, "寝床が画面内に収まる");
+  }
+  for (const y of [spots.front.y, spots.floor.y, leap.y]) {
+    assert(y - 40 > Math.max(spots["slot-floor"].y, spots.bed.y), "床の手前で座る時と着地時の足元は小物の影より下");
+  }
+  assert(plate.x > spots.floor.x && plate.x + 70 < w && plate.y === spots.floor.y, "小皿は猫が近づく先の口元に置く");
   assert.deepEqual(Object.keys(spots), ["bench", "floor", "bed", "front", "lap", ...SLOTS.map(slot => "slot-" + slot)]);
   for (const [at, point] of Object.entries(spots)) {
     const scale = at === "lap" ? 1.32 : 1.03;
@@ -1553,13 +1590,57 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [
   assert(hand.x > w && hand.y < h, "じゃらしの手元は庭のすぐ右");
   assert(leap.max - leap.min >= w * .42, "庭の4割以上を跳び回れる");
   for (const x of [leap.min, w / 2, leap.max]) {
-    const reach = 232 * leap.s;
-    assert(x - reach >= 10 && x + reach <= w - 10 && leap.y >= 280 * leap.s + 190 && leap.y < h,
-      "いちばん長い飛びつきの絵も空振りも庭に収まる");
+    for (const [art, span] of [["leap", 232], ["flop", 205], ["walk_a", 208], ["walk", 166], ["crouch", 177]]) {
+      const cx = poseCenter(x, w, art, leap.s), reach = span * leap.s;
+      assert(cx - reach >= 10 && cx + reach <= w - 10 && leap.y >= 280 * leap.s + 190 && leap.y < h,
+        art + " は体格を変えずに左右の端でも庭に収まる");
+      if (art === "crouch") assert.equal(cx, x, "伏せたとき狙った着地点に届く");
+    }
     const node = { offsetWidth: w, getBoundingClientRect: () => ({ left: 8, top: 36, width }) };
     const point = localPoint(node, 8 + x * k, 36 + leap.y * k);
     assert(Math.abs(point.x - x) < .01 && Math.abs(point.y - leap.y) < .01, "指の座標が拡縮後の着地点と一致");
   }
+}
+
+// 休憩中もおねだりと小物への反応は止めず、気まぐれな移動だけを控える。
+{
+  const s = createSession(save({ count: 3, day: 33 }));
+  s.nextWishTick = 0;
+  assert.equal(autonomous(s, { resting: true }).id, "ask");
+  const cat = s.cat;
+  for (let i = 0; i < 2; i++) assert(autonomous(s, { resting: true }).quiet);
+  assert.equal(s.cat, cat);
+  placeProp(s, "floor", "ball");
+  assert.equal(autonomous(s, { resting: true }).id, "ball_watch");
+}
+// 腰を沈めてから離陸し、着地後に前足で衝撃を受け止める。空中での水平速度は一定。
+{
+  assert.deepEqual(hopAt(.11), { flight: 0, dip: 1 });
+  assert(Math.abs(hopAt(.51).flight - .5) < 1e-8);
+  assert.equal(hopAt(.9).flight, 1);
+  assert(hopAt(.9).dip > .99);
+  for (let i = 23; i < 80; i++) {
+    const { flight, dip } = hopAt(i / 100);
+    assert(Math.abs(flight - hopAt((i - 1) / 100).flight - 1 / 58) < 1e-8);
+    assert.equal(dip, 0);
+  }
+}
+
+// 4本すべてに独立した踏み出しがあり、接地中の足は地面を滑らない。
+for (const distance of [64, 162, 311]) {
+  const steps = Array.from({ length: 241 }, (_, i) => gait(distance, i / 240).feet);
+  const peaks = new Set();
+  for (let paw = 0; paw < 4; paw++) {
+    const heights = steps.map(step => step[paw].lift);
+    assert(Math.max(...heights) > 28 && Math.min(...heights) === 0);
+    peaks.add(heights.indexOf(Math.max(...heights)));
+    for (let i = 1; i < steps.length; i++) {
+      const before = steps[i - 1][paw], after = steps[i][paw];
+      if (!before.lift && !after.lift) assert(Math.abs(after.dx - before.dx + distance / 240) < 1e-8);
+    }
+  }
+  assert.equal(peaks.size, 4, "手前と奥の後ろ足・前足は別々に上がる");
+  assert(steps.every(feet => feet.filter(foot => foot.lift === 0).length >= 2), "歩行中は常に2本以上が接地");
 }
 
 // 見守る初回だけの発見を、膝に乗ってくる時や見守った後に案内しない。

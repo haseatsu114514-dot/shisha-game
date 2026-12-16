@@ -726,12 +726,21 @@ await suite("portrait_live_scenes", async check => {
     await phase("choice");
     const layers = await page.locator(".axe-rush .board canvas").evaluateAll(nodes => nodes.map(canvas => {
       const { x, y, width, height } = canvas.getBoundingClientRect();
-      return { x, y, width, height, pixels: canvas.width, scale: canvas.width / width };
+      const matrix = canvas.getContext("2d").getTransform();
+      const project = (u, v) => {
+        const p = new DOMPoint(u, v).matrixTransform(matrix);
+        return { x: x + p.x * width / canvas.width, y: y + p.y * height / canvas.height };
+      };
+      return { x, y, width, height, points: [project(0, 0), project(-195, -195), project(195, 195)] };
     }));
     assert.equal(layers.length, 2);
     const [target, fx] = layers;
-    // The effects layer extends below the target for low hits. Its origin, scale and top square must coincide.
-    for (const key of ["x", "y", "width", "pixels", "scale"]) assert.equal(target[key], fx[key], key);
+    // The flight canvas extends past the edges. Both projections must still
+    // put the centre and opposite corners of the board at the same pixels.
+    for (const [i, p] of target.points.entries()) {
+      assert(Math.hypot(p.x - fx.points[i].x, p.y - fx.points[i].y) < .1, JSON.stringify(layers));
+    }
+    assert(fx.x <= target.x && fx.y <= target.y && fx.x + fx.width >= target.x + target.width);
     assert(target.width > 0 && Math.abs(target.height - target.width) < 1 && fx.height >= target.height);
     const action = button(page, "axe-action");
     const call = page.locator(".axe-rush [data-action=call]");
@@ -750,9 +759,16 @@ await suite("portrait_live_scenes", async check => {
       await phase(aiming);
       assert(Math.abs((await action.boundingBox()).y - primary.y) < 2, "the aim button stays where the player started");
       await page.waitForTimeout(300); // allow the 250 ms double-tap guard to expire
+      const close = await page.locator(".axe-rush .board").boundingBox();
+      assert(close.width > board.width * 1.7, "both aiming axes use the close-up");
+      assert(await page.locator(".axe-rush .hand .grip").isHidden());
     }
     await action.tap();
     await phase("power");
+    await page.locator(".axe-rush .play").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const wide = await page.locator(".axe-rush .board").boundingBox();
+    assert(Math.abs(wide.width - board.width) < 1, "pull back to the three lanes for the swipe");
+    assert(await page.locator(".axe-rush .hand .grip").isVisible());
     const guide = await swipeButton(page);
     const powerCall = await call.boundingBox();
     assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the swipe area");

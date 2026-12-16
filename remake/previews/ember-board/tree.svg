@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-550 -700 1100 1100">
+  <defs>
+    <linearGradient id="jade" x1="0" y1="-650" x2="210" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4d27b"/>
+      <stop offset=".23" stop-color="#9fe7ac"/>
+      <stop offset=".51" stop-color="#20c996"/>
+      <stop offset=".72" stop-color="#36b9af"/>
+      <stop offset="1" stop-color="#87d0df"/>
+    </linearGradient>
+    <linearGradient id="seed" x2="0" y2="1">
+      <stop stop-color="#fac97b" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#ffecb4"/>
+    </linearGradient>
+    <g id="bough" fill="url(#jade)">
+      <path d="M0 25C6-278 319-277 321-547C382-299 51-250 0 25Z"/>
+      <path d="M3-20C32-261 380-134 476-398C482-149 105-202 3-20Z"/>
+      <path d="M163-127C335-224 411-135 529-258C487-118 344-182 163-127Z" opacity=".65"/>
+      <path d="M0-158C0-360 204-401 155-608C257-445 33-338 0-158Z"/>
+      <path d="M0-156C0 133 280-9 488 182C296 66 0 167 0-56Z"/>
+      <path d="M0 2C51 168 247 104 296 286C213 175 0 172 0 2Z"/>
+      <path d="M311 282Q422 299 504 264Q408 323 311 282Z" opacity=".64"/>
+      <g stroke="#ffe5a0" stroke-width="5" fill="none">
+        <path d="M75-635Q406-579 523-234"/>
+        <path d="M65-610C215-441-123-296 95-41C179 44 426-1 516 158"/>
+        <path d="M-4 72C85-289 429-146 407-444"/>
+        <path d="M0-206Q193-307 250-564"/>
+        <path d="M12 57C14 213 170 207 203 336"/>
+      </g>
+      <path d="M474-412L520-366L532-305L504-358Z" fill="#ffe5a0"/>
+      <circle cx="113" cy="-574" r="8" fill="#ffe5a0"/>
+    </g>
+  </defs>
+  <use xlink:href="#bough"/>
+  <use xlink:href="#bough" transform="scale(-1 1)"/>
+  <path d="M0-513Q59-414 0-319Q-59-414 0-513Z" fill="url(#jade)"/>
+  <circle cy="-632" r="48" stroke="#ffe5a0" stroke-width="5" fill="none"/>
+  <circle cy="-632" r="32" fill="url(#seed)"/>
+  <path d="M0 114Q4 212 75 273Q11 256 0 223Q-11 256-75 273Q-4 212 0 114Z" fill="url(#jade)"/>
+  <path d="M0 254L15 298L0 342L-15 298Z" fill="#ffe5a0"/>
+</svg>

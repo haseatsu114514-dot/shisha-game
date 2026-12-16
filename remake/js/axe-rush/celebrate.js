@@ -134,3 +134,37 @@ export function celebrate(burst, shot, heat, reduced) {
     }
   </svg>`;
 }
+
+// The cue is anchored to the selected blue. Keep the lettering on the
+// opposite half of the board so the player can still tap that same spot.
+export function announce(board, cue, { left, top }) {
+  const el = document.createElement("span");
+  el.className = "declaration";
+  el.dataset.killId = cue.target;
+  el.setAttribute("aria-hidden", "true");
+  el.style.setProperty("--blue-x", left + "%");
+  el.style.setProperty("--blue-y", top + "%");
+  el.style.setProperty("--banner-y", top < 50 ? "63%" : "37%");
+  el.innerHTML = `
+    <svg class="pin" viewBox="-52 -52 104 104" fill="none">
+      <circle r="34" stroke="#32efff" stroke-width="3" stroke-dasharray="43 10.4"/>
+      <circle r="27" stroke="#fff" stroke-width="2"/>
+      <path d="M-52 0H-24M52 0H24M0 -52V-24M0 52V24" stroke="#fff" stroke-width="4"/>
+    </svg>
+    <span class="shout">
+      <svg viewBox="0 0 390 110">
+        <defs>
+          <linearGradient id="call-ice" x2="0" y2="1">
+            <stop stop-color="#fff"/><stop offset=".43" stop-color="#d9ffff"/>
+            <stop offset=".48" stop-color="#43faff"/><stop offset="1" stop-color="#009cfd"/>
+          </linearGradient>
+        </defs>
+        <path fill="#13c5f9" d="M0 30L149 6H377L337 30L390 58L291 66L230 86L4 79L49 60Z"/>
+        <path fill="#081321" d="M31 19L362 8L332 28L387 43L330 62L358 72L8 79L55 54L2 40Z"/>
+        <path fill="white" d="M8 17L234 0L86 14ZM174 86L390 73L273 86Z"/>
+        ${lettering("KILL SHOT", 60, 16, 280, 48, "url(#call-ice)")}
+      </svg>
+      <b>${cue.place}に宣言！</b>
+    </span>`;
+  board.append(el);
+}

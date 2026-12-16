@@ -908,6 +908,10 @@ await suite("trpg-main", async run => {
     assert.equal(firstLook.cards, 9);
     assert.deepEqual(firstLook.artLoaded, firstLook.open, "On entry only the open page's picture is loaded");
     await page.setViewportSize(compact.viewport); await assertBookSpread(page);
+    const welcome = await button(page, "venue-host-line").textContent();
+    await hit(page, "trpg-sai-talk");
+    assert.notEqual(await button(page, "venue-host-line").textContent(), welcome);
+    assert.deepEqual(await trial(), ready, "Talking to Sai does not buy a book or advance time");
     await page.setViewportSize(phone.viewport);
     await assertShelfControls(page);
     // 卓は本編と同じもの: 始めて、しおりを挟んで本棚へ戻れる。

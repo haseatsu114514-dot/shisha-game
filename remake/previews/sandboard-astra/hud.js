@@ -36,11 +36,11 @@ const landing = { perfect: "PERFECT", good: "GOOD", plain: "着地" };
 // The right-hand panel follows the eyes in the dialogue portraits. Keep all text live.
 const cutIn = `<svg viewBox="0 0 390 70" aria-hidden="true">
   <path fill="var(--flash)" d="M5 17 293 6 327 48 276 59 278 61 56 68 119 63 4 64 29 50 0 52 24 33 4 34 32 23Z"/>
-  <path fill="#0b122a" d="M2 12 68 13 21 9 296 6 285 3 390 0 390 64 282 70 286 61 21 63 32 56 0 58 25 43 9 44 31 22Z"/>
+  <path fill="var(--ink)" d="M2 12 68 13 21 9 296 6 285 3 390 0 390 64 282 70 286 61 21 63 32 56 0 58 25 43 9 44 31 22Z"/>
   <path fill="#fff6d9" d="M12 19 69 16 33 12 300 9 293 29 306 31 288 38 281 56 41 60 54 56 13 55 38 41 22 41 40 23Z"/>
   <path fill="var(--flash)" d="M310 4 390 3 390 62 286 67ZM303 8 307 6 288 52ZM152 61 258 58 246 61Z"/>
   <path fill="#fff9de" d="M288 63 311 4 322 4 298 63Z"/>
-  <g stroke="#0b122a" stroke-width="1.8" stroke-linejoin="round">
+  <g stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round">
     <path class="burst" fill="#ffe228" d="M283 14 292 8 303 25ZM299 4 309 3 307 21ZM279 23 280 31 300 30Z"/>
     <path class="spark" fill="#fffef2" d="M297 6 300 17 308 20 299 23 296 34 293 24 285 21 294 17ZM282 9 284 14 289 15 284 17 282 22 280 17 275 16 280 14Z"/>
   </g>

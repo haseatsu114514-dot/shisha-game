@@ -25,11 +25,34 @@ const lessons = [
   ],
 ];
 
+// ファーリスの案内は、タイトルで話しかけた分だけ表情を読み込む。
+const greetings = [
+  ["smile", "ハジメ、こっちこっち！", "赤い１番、ハビーバの出番だよ。"],
+  ["wink", "背中の輪が重なったら、声掛け！", "俺？　俺は隣で応援する。"],
+  ["normal", "ムチは長押し。でも、ほどほどに。", "スタミナが20を切る前に離してね。"],
+  ["excited", "並んだら、ムチを押しながら声掛け！", "ぴったり合えば、超加速だよ！"],
+];
+
 export function meeting(node, { $, assets, action, change, start, train }, options) {
   const { cups, cupRecords = {}, best, story, allowRetry = true } = options;
   const open = new Set(cups ?? CAMEL_CUPS.map((cup) => cup.id));
   const records = new Map();
   let page = 0, illustrations;
+  const faris = $(".faris img");
+  let greeting = 0;
+  function speak() {
+    const [face, first, second] = greetings[greeting];
+    faris.onload = () => { faris.dataset.face = face; };
+    faris.src = assets(`../img/sprites/character_variants/new/handdrawn/faris/chr_faris_${face}.webp`);
+    $(".faris .lines").innerHTML = `<span>${first}</span><span>${second}</span>`;
+    $(".faris small span").textContent = greeting === 0 ? "コツを聞く" : greeting === greetings.length - 1 ? "最初に戻る" : "次のコツ";
+  }
+  speak();
+  action(".faris", () => {
+    greeting = (greeting + 1) % greetings.length;
+    speak();
+  });
+
   // 既存の大会章と説明イラストはスロットでレース画面に差し込む。
   function picture(slot, path, test) {
     const image = new Image();

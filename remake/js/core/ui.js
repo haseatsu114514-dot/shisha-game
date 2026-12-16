@@ -538,12 +538,14 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
+export function toast(text, { ms = 2600, kind = "", se = "", receipt = null } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
   const t = el(`div.toast${kind ? "." + kind : ""}`, effect
     ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
     : { text });
+  // 縦画面の入手札。絵は実際に表示する時にのみ作る。
+  if (receipt) t.receipt = receipt;
   layers.toasts.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
@@ -852,7 +854,7 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
@@ -896,7 +898,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: el("span", { html: keepWords(body) }).textContent,
+        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
