@@ -455,4 +455,36 @@ for (const id of ["tsumugi", "minto"]) {
   assert.ok(!gated.hint.includes("夜のtonariで再会"), "再会の誘いは昼枠なので夜と案内しない");
   console.log("[LM13] PASS hiyori reunion invite is guided as a noon LIME reply (#5594)");
 }
+// #5592: 人物メニューの案内文を実際の進行に合わせる（ましろの帰路・同日の再訪、クラウドの店名表記）。
+{
+  const { relationshipStatus } = await import("../js/daily/relationship-status.js");
+  // 第5章・ドバイのましろ: 帰路は飛行機なので、移動手段を断定せず mukai で過ごせることだけを案内する。
+  const dubai = core.newGame();
+  Object.assign(dubai, { chapter: 5, phase: "daily", day: 71, slot: 0 });
+  dubai.flags._ch2_region = "dubai";
+  lover(dubai, 44, "mashiro");
+  const dubaiHint = relationshipStatus("mashiro").hint;
+  assert.match(dubaiHint, /東京のmukaiで「ましろちゃんと過ごす」を選べる/);
+  assert.ok(!dubaiHint.includes("配送便"), "ドバイ滞在中に配送便で東京へとは案内しない");
+  // 第3章・東京で同日に過ごした後は、節目が残っていない時だけ「今日は一緒に過ごした」と案内する。
+  const tokyo = core.newGame();
+  Object.assign(tokyo, { chapter: 3, phase: "daily", day: 40, slot: 1 });
+  tokyo.flags._ch2_region = "tokyo";
+  lover(tokyo, 30, "mashiro");
+  tokyo.flags._mashiro_time = { count: 1, day: 40 };
+  tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2"];
+  assert.match(relationshipStatus("mashiro").hint, /今日は一緒に過ごした。また別の日にmukaiで/);
+  // 節目が残っている日は、同日に過ごした後でも mukai の枠が開くため通常の案内を保つ。
+  tokyo.loverEventsSeen = ["lover_mashiro_lv1"];
+  assert.match(relationshipStatus("mashiro").hint, /mukaiの「ましろちゃんと過ごす」で、二人の時間を/);
+  // クラウドの店名は句点ごと括ってから助詞をつなぐ。
+  const home = core.newGame();
+  Object.assign(home, { chapter: 5, phase: "daily", day: 71, slot: 0 });
+  home.met.kuraudo = true; home.affinity.kuraudo = PTS[5];
+  home.flags._friend_kuraudo = true;
+  const kuraudoHint = relationshipStatus("kuraudo").hint;
+  assert.ok(kuraudoHint.includes("「貴方ノ為ノ此ノ煙。」"), `店名は括って示す: ${kuraudoHint}`);
+  assert.ok(!kuraudoHint.includes("貴方ノ為ノ此ノ煙。で"), `句点の直後に助詞をつながない: ${kuraudoHint}`);
+  console.log("[LM14] PASS relationship hints match travel, same-day mashiro time and kuraudo shop name (#5592)");
+}
 console.log("[lime pacing] PASS");
