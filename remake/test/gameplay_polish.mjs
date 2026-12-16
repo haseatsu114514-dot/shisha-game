@@ -114,12 +114,23 @@ try {
     const { runHoles } = await import('./js/craft/holes.js'); const session = await import('./js/craft/session.js');
     const cs = session.newSession('drill'); session.openBench(cs); window.holesRun = runHoles(cs);
   });
-  await page.waitForSelector('.hr-feedback .stamp');
-  const feedback = await page.evaluate(() => {
-    const a = document.querySelector('.foil').getBoundingClientRect(), b = document.querySelector('.hr-feedback .stamp').getBoundingClientRect();
-    return { count: document.querySelectorAll('.hr-feedback .stamp').length, separate: b.left > a.right };
+  const feedback = await page.locator('.holes:not(.hole-chooser) .hr-feedback > .stamp').first().evaluate(stamp => {
+    const rail = stamp.parentElement;
+    const foil = rail.closest('.holes').querySelector('.hr-stage > .foil').getBoundingClientRect();
+    const frame = rail.getBoundingClientRect();
+    const ink = document.createRange();
+    ink.selectNodeContents(stamp);
+    const text = ink.getBoundingClientRect();
+    // 連続成功の長い札は右の枠で切られる。描画されない枠外まで測ると、
+    // 最初に短い判定を拾うか COMBO を拾うかで、同じ画面が失敗したり通ったりする。
+    const clipped = ['hidden', 'clip'].includes(getComputedStyle(rail).overflowX);
+    const left = clipped ? Math.max(text.left, frame.left) : text.left;
+    const right = clipped ? Math.min(text.right, frame.right) : text.right;
+    return { count: rail.querySelectorAll(':scope > .stamp').length, text: stamp.textContent, left, right, foilRight: foil.right };
   });
-  assert.equal(feedback.count, 1); assert(feedback.separate);
+  assert.equal(feedback.count, 1);
+  assert(feedback.text && feedback.right > feedback.left, `the verdict has visible ink: ${JSON.stringify(feedback)}`);
+  assert(feedback.left > feedback.foilRight, `visible verdict ink stays outside the foil: ${JSON.stringify(feedback)}`);
   if (shots) await page.screenshot({ path: `${shots}/foil-feedback.png` });
   await page.evaluate(() => window.holesRun);
   console.log('[polish] PASS: large static worker scene replaces the separate rig, coals form a centered triangle, foil feedback stays outside the targets');
