@@ -827,15 +827,8 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 }
 .nico.miss { color: #ff9a9a; }
 .nico.rival { color: #aad4ff; }
-/* ニコ動風の色付きコメント（低確率で付く。通常の白・miss・rival の色とは別枠） */
+/* 赤文字コメント（ごく低確率で付く。通常コメントは白が基本で、多色着色はしない） */
 .nico.red { color: #ff5252; }
-.nico.blue { color: #6db3ff; }
-.nico.yellow { color: #ffe066; }
-.nico.green { color: #7dff8a; }
-.nico.pink { color: #ff9ad5; }
-.nico.orange { color: #ffb066; }
-.nico.purple { color: #cfa6ff; }
-.nico.cyan { color: #7df3ff; }
 .nico.big { font-size: 34px; }
 /* 特別コメント: 赤文字・大文字が右から流れてきて中央で止まり、少し残ってから消える */
 .nico.special {

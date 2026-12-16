@@ -1,7 +1,9 @@
 // 大会の生放送レイヤー（旧版 #24/#20/#26・N4）。本番（tournament）のときだけ出る。
 // ・ニコ動風コメント: 工程の出来に観客が反応して右から左へ流れる
 //   汎用プールは工程に合う系統だけを混ぜる（蒸らし=nicoCalm / 他の工程=nicoTech / 共通=nico）。
+//   色は白が基本で、赤文字はたまに出るだけ（多色着色はしない）。
 //   perfect・great では赤文字・大文字の特別コメント（nicoSpecial）が1本、中央に止まる。
+// ・ライバルバトル（一台勝負）には配信もコメントも付けない。
 // ・出来栄えは観客の反応とパッキーの実況で伝える
 // ・MC の前振りは固定の人物欄へ。流れるコメントは工程の結果確認中だけ出す
 // 文面は remake/data/broadcast.json。
@@ -36,7 +38,9 @@ function pickFresh(cs, pool, count) {
   return chosen;
 }
 
-const live = (cs) => cs?.mode === "tournament";
+// ライバルバトルは練習セッション（rehearsal）だが、将来大会モードで呼ばれる経路が
+// できても配信を出さないよう、practiceKind でも明示的に止める。
+const live = (cs) => cs?.mode === "tournament" && cs?.practiceKind !== "rival_battle";
 
 /** 流れるコメントの帯を、作業台の上に用意する（作業台が作り直されても付け直す） */
 function ensure(cs) {
@@ -47,8 +51,9 @@ function ensure(cs) {
   return { lane };
 }
 
-// ニコ動風の色付きコメント（通常色とは別に、低確率で付く）。
-const TONES = ["red", "blue", "yellow", "green", "pink", "orange", "purple", "cyan"];
+// 赤文字コメントの出現率。通常コメントは白が基本で、赤は「たまに出る」程度に留める
+// （中央に止まる特別コメント nicoSpecial とは別枠）。
+const RED_RATE = 0.05;
 
 /** コメントを1本流す（右→左）。stop=true は赤文字・大文字で中央まで来て止まる特別コメント */
 export function comment(cs, text, { cls = "", row = null, tone = "", big = false, stop = false } = {}) {
@@ -151,10 +156,10 @@ export function completed(cs, step, score) {
   const lines = [...specific, ...pickFresh(cs, generic, 8)];
   let delay = 0;
   lines.forEach((text, i) => {
-    // ニコ動風に、低確率で色付き・大文字のコメントを混ぜる（miss の色は従来どおり固定）。
+    // 色は白が基本。赤文字はごく低確率で混ぜ、大文字もたまに出す（miss の色は従来どおり固定）。
     const opts = { cls };
     if (genericKind !== "miss") {
-      if (rand(0, 1) < 0.22) opts.tone = pick(TONES);
+      if (rand(0, 1) < RED_RATE) opts.tone = "red";
       if (rand(0, 1) < 0.08) opts.big = true;
     }
     if (i === 0) comment(cs, text, opts);
