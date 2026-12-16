@@ -104,10 +104,10 @@ assert.equal(smokeAllowed(), false);
 {
   const bands = { zone: [.60, .80], best: [.666, .734] };
   const opts = { x: .34, y: .62, color: "rgb(127, 224, 194)", danger: .90 };
-  for (const temp of [.49, .86]) {
+  for (const temp of [.49, .60, .80, .86]) {
     const ordinary = portraitBreath(temp, bands, opts);
     const enhanced = portraitBreath(temp, bands, { ...opts, fullPlume: true });
-    assert.deepEqual(enhanced, ordinary, "適温外の煙・色・強さは変更しない");
+    assert.deepEqual(enhanced, ordinary, "適温帯の端と範囲外では煙・色・強さを変更しない");
   }
   function inspect(specs, seed) {
     const field = createSmokeField({ random: rng(seed) });
@@ -128,6 +128,12 @@ assert.equal(smokeAllowed(), false);
   const oldLast = portraitBreath(.70, bands, { ...opts, last: true });
   assert.equal(normal.strength, 0, "熱管理や元の絵は非強化が既定");
   assert.equal(full.strength, 1, "最適温中央がもっとも濃い");
+  for (const [outerTemp, innerTemp] of [[.64, .68], [.76, .72]]) {
+    const nearEdge = portraitBreath(outerTemp, bands, { ...opts, fullPlume: true });
+    const nearCenter = portraitBreath(innerTemp, bands, { ...opts, fullPlume: true });
+    assert(nearEdge.strength > 0 && nearCenter.strength > nearEdge.strength && nearCenter.strength < full.strength,
+      "適温の内側では中央に近づくほど濃く、固定値へ飛ばない");
+  }
   assert(full.breaths[0].lean && full.breaths[0].rate <= 32, "濃くしても房を少ない丸で描き、放出数を上限内に保つ");
   assert.deepEqual(last.breaths.slice(1), oldLast.breaths.slice(1), "最後の輪は既存の形とタイミング");
   for (const seed of [3, 7, 11]) {
