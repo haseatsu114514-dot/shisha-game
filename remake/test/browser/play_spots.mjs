@@ -79,14 +79,54 @@ async function go(page, id) {
     // 地図を全体表示にしてから画面上のピンを押す。
     await hit(page, "vt-chip-wide");
     await page.locator(".vt-map.overview").waitFor();
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".vt-map-img");
+      return image?.naturalWidth && !image.parentElement.getAnimations().length;
+    });
+    // .vt-pin は寸法の無い座標。地図全体で各看板の実際のタップ領域を測る。
+    const pins = await page.locator(".vt-map.overview .vt-pin-hit").evaluateAll(nodes => nodes.map(node => {
+      const box = node.getBoundingClientRect(), frame = node.closest(".vt-map").getBoundingClientRect();
+      return { id: node.dataset.test, fits: !!node.getAttribute("aria-label") && box.width > 0 && box.height > 0
+        && box.left >= frame.left - 1 && box.top >= frame.top - 1 && box.right <= frame.right + 1 && box.bottom <= frame.bottom + 1 };
+    }));
+    assert(pins.length && pins.every(pin => pin.fits), JSON.stringify(pins));
     await hit(page, "vt-pin-" + id);
     await page.locator(`.vt-pin[data-spot="${id}"][aria-current="true"]`).waitFor({ state: "attached" });
+    const caption = page.locator(t("vt-map-name"));
+    await caption.waitFor();
+    assert(await caption.evaluate(n => {
+      const title = n.querySelector("b"), category = n.querySelector(".vt-dest-type").getBoundingClientRect();
+      const range = document.createRange(); range.selectNodeContents(title);
+      const label = range.getBoundingClientRect();
+      return title.textContent.trim() && label.width > 0 && label.height > 0 && label.left >= -1
+        && label.top >= -1 && label.right <= category.left + 1 && label.bottom <= innerHeight + 1
+        && category.right <= innerWidth + 1 && n.scrollWidth <= n.clientWidth + 1;
+    }), "Map caption and category fit without overlap");
     await hit(page, "vt-a");
   } else {
     await hit(page, "pin-" + id); await hit(page, "map-go");
   }
   if (id === "axe_bar") await page.locator(t("axe-bar-practice")).waitFor();
   if (id === "trpg_bar") await waitForTrpgShelf(page);
+}
+// 案内役から各段の札までスクロールする施設メニュー。すべての札が実際に枠内まで動き、文字も収まること。
+async function assertMenuFits(page, part = "button") {
+  const menu = page.locator(".axe-bar-menu");
+  const count = await menu.locator(part).count();
+  assert(count > 0, `Missing menu controls: ${part}`);
+  const top = await menu.evaluate(node => node.scrollTop);
+  for (let index = 1; index <= count; index++) {
+    const selector = `:nth-match(.axe-bar-menu ${part}, ${index})`;
+    const control = page.locator(selector);
+    await control.scrollIntoViewIfNeeded();
+    await assertFits(page, selector);
+    assert(await control.evaluate(node => {
+      const frame = node.closest(".axe-bar-menu").getBoundingClientRect(), box = node.getBoundingClientRect();
+      return box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1
+        && box.left >= frame.left - 1 && box.right <= frame.right + 1;
+    }), `Unreachable menu control: ${selector}`);
+  }
+  await menu.evaluate((node, y) => { node.scrollTop = y; }, top);
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
@@ -103,8 +143,15 @@ async function pullAxe(page, touch = false) {
 }
 async function finishAxe(page, count, confirm = true, aimed = false) {
   const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  const portrait = await vertical(page);
   for (let i = 0; i < count; i++) {
-    await phase(page, "choice"); await aimAxe(page, touch, aimed ? .5 : .96);
+    await phase(page, "choice");
+    if (portrait) {
+      // 画面遷移直後のタップ取りこぼしを避け、本編の決定ボタンが有効になってから進む。
+      await hit(page, "axe-action");
+      await phase(page, "horizontal");
+    }
+    await aimAxe(page, touch, aimed ? .5 : .96);
     await pullAxe(page, touch);
     await hit(page, "axe-action");
   }
@@ -175,18 +222,23 @@ async function checkpoint(page) {
 
 await suite("play-spots", async runCheck => {
   const check = (name, ...args) => !process.env.CASE_FILTER || name.includes(process.env.CASE_FILTER) ? runCheck(name, ...args) : Promise.resolve();
-  for (const [label, mode, count, options, aimed] of [
-    ["pc", "league", 10, {}], ["touch", "practice", 3, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
-    ["pc-practice", "practice", 3, {}, true], ["touch-league", "league", 10, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],
+  async function resumeMapSave(page) {
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await hit(page, "vt-title-continue");
+    await page.locator(".vt-map").waitFor();
+    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
+  }
+  for (const [label, mode, count, aimed] of [
+    ["pc", "league", 10, false], ["touch", "practice", 3, false],
+    ["pc-practice", "practice", 3, true], ["touch-league", "league", 10, true],
   ]) await check(label + "-map-solo-record-save", async page => {
     await setup(page); const before = await value(page);
-    assert.equal(await page.locator(t("pin-trpg_bar")).count(), 0);
-    // ピンの装飾はボタン枠から出るため、文字そのものの収まりを検査する。
-    await assertFits(page, ".spot-pin .sub-label");
-    await go(page, "axe_bar"); await assertFits(page, ".axe-bar-menu button");
-    await hit(page, "axe-bar-gear-open"); await assertFits(page, ".axe-bar-menu button");
+    assert.equal(await page.locator(t("vt-pin-trpg_bar")).count(), 0);
+    await go(page, "axe_bar"); await assertMenuFits(page);
+    await hit(page, "axe-bar-gear-open"); await assertMenuFits(page);
     await capture(page, label + "-axe-shop");
-    await hit(page, "axe-bar-gear-back"); await assertFits(page, ".axe-bar-menu button");
+    await hit(page, "axe-bar-gear-back"); await assertMenuFits(page);
     await page.locator('[data-test="venue-host-maki"] img').evaluate(img => img.decode());
     await capture(page, label + "-axe-entry");
     assert.deepEqual(await value(page), before);
@@ -205,7 +257,7 @@ await suite("play-spots", async runCheck => {
       new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains("toast")) window.axeToasts.push(n.textContent); })
         .observe(document.getElementById("toasts"), { childList: true });
     });
-    await hit(page, "axe-action"); await page.locator(map).waitFor();
+    await hit(page, "axe-action"); await page.locator(".vt-map").waitFor();
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.stamina, before.stamina - 10 + 14, "Night play is followed by one sleep recovery");
     assert.equal(after.day, 6); assert.equal(after.slot, 0); assert.equal(after.axeVisited, 5); assert.equal(after.stats.guts, before.stats.guts + 2, "#784: the axe bar grows guts by 2P like other facilities");
@@ -224,21 +276,28 @@ await suite("play-spots", async runCheck => {
     assert.equal((await page.evaluate(() => window.axeToasts)).includes("初級をクリア。中級が開いた。"), passedB, "The result tells when a tier opens");
     await page.evaluate(() => { oldAxeFinish.click(); oldAxeFinish.click(); });
     assert.deepEqual(await value(page), after, "A stale finish button must not charge or record twice");
-    await hit(page, "pin-axe_bar"); assert.equal(await page.locator(t("map-go")).count(), 0, "The bar is closed next morning");
+    await hit(page, "vt-chip-wide"); await page.locator(".vt-map.overview").waitFor();
+    await hit(page, "vt-pin-axe_bar");
+    await page.locator('.vt-pin[data-spot="axe_bar"][aria-current="true"]').waitFor({ state: "attached" });
+    const enter = page.locator(t("vt-a"));
+    await enter.filter({ hasText: "行けない" }).waitFor();
+    assert(await enter.isDisabled(), "The bar is closed next morning");
+    assert.equal(await page.locator(t("map-go")).count(), 0);
     // 次の営業中の記録閲覧は無料。別日に再プレイできることも確認する。
     await page.evaluate(() => { spotCore.state.slot = 1; });
     const nextNight = await value(page);
+    // 朝の地図の「行けない」は夜の営業時間に変わらない。夜の保存から改めて入る。
+    await checkpoint(page); await resumeMapSave(page);
+    assert.deepEqual(await value(page), nextNight);
     await go(page, "axe_bar"); assert(!await page.locator(t("axe-bar-" + mode)).isDisabled());
     assert((await page.locator(".axe-bar-records").textContent()).includes("各投"));
-    await hit(page, "axe-bar-back"); await page.locator(map).waitFor(); assert.deepEqual(await value(page), nextNight);
-    await checkpoint(page);
-    await page.reload(); await hit(page, "title-continue");  await page.locator(map).waitFor();
-    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); });
+    await hit(page, "axe-bar-back"); await page.locator(".vt-map").waitFor(); assert.deepEqual(await value(page), nextNight);
+    await checkpoint(page); await resumeMapSave(page);
     assert.deepEqual(await value(page), nextNight);
-    await go(page, "axe_bar"); await assertFits(page, ".axe-bar-menu button");
-    await hit(page, "axe-bar-gear-open"); await assertFits(page, ".axe-bar-menu button");
+    await go(page, "axe_bar"); await assertMenuFits(page);
+    await hit(page, "axe-bar-gear-open"); await assertMenuFits(page);
     await capture(page, label + "-axe-shop");
-    await hit(page, "axe-bar-gear-back"); await assertFits(page, ".axe-bar-menu button");
+    await hit(page, "axe-bar-gear-back"); await assertMenuFits(page);
     if (!(aimed && mode === "league")) return;
     // #3779 初級をクリアした次の夜（保存・読込の後）: 中級が開いて既定になり、上級は閉じたまま。選び直して、開いた中級（アマ）の10投を始められる
     assert.deepEqual(await tierRow(page), [
@@ -254,17 +313,17 @@ await suite("play-spots", async runCheck => {
     const chosen = await value(page);
     await hit(page, "axe-bar-league"); await phase(page, "choice");
     assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "am", "The chosen open tier starts its division");
-    await hit(page, "axe-cancel"); await page.locator(map).waitFor();
+    await hit(page, "axe-cancel"); await page.locator(".vt-map").waitFor();
     assert.deepEqual(await value(page), chosen, "A cancelled game records no clear");
     assert.deepEqual(chosen.tiers, { cleared: ["easy"], last: "normal" }, "Only the last chosen tier is remembered");
-  }, options);
+  }, trpgCafeOptions(baseURL, label.startsWith("touch") ? "touch" : "pc"));
 
-  // #3779 新しい保存: 初級（レク）だけが開いていて、中級・上級は押せず、開き方を札に出す。PC と横持ちタッチで札が収まり、
+  // #3779 新しい保存: 初級（レク）だけが開いていて、中級・上級は押せず、開き方を札に出す。縦画面のマウスとタッチで札が収まり、
   // 閉じた札を実際に押しても選ばれない。開いた初級の10投を始めて取り消しても、何も記録しない
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const label of ["pc", "touch"]) {
     await check(label + "-axe-tiers-locked-until-cleared", async page => {
       await setup(page); const before = await value(page);
-      await go(page, "axe_bar"); await assertFits(page, ".axe-bar-menu button"); await assertFits(page, ".axe-bar-tier-lock");
+      await go(page, "axe_bar"); await assertMenuFits(page); await assertMenuFits(page, ".axe-bar-tier-lock");
       assert.deepEqual(await tierRow(page), [
         { tier: "easy", name: "初級 レク", lock: null, disabled: false, pressed: true },
         { tier: "normal", name: "中級 アマ", lock: "初級クリアで開く", disabled: true, pressed: false },
@@ -280,9 +339,9 @@ await suite("play-spots", async runCheck => {
       assert.match(await page.locator(t("axe-bar-division-note")).textContent(), /何も閉じない/);
       await hit(page, "axe-bar-league"); await phase(page, "choice");
       assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "rec");
-      await hit(page, "axe-cancel"); await page.locator(map).waitFor();
+      await hit(page, "axe-cancel"); await page.locator(".vt-map").waitFor();
       assert.deepEqual(await value(page), before, "Looking at the tiers and cancelling record nothing");
-    }, options);
+    }, trpgCafeOptions(baseURL, label));
   }
 
   await check("first-play-owner-lesson-then-paid-game", async page => {
@@ -392,14 +451,14 @@ await suite("play-spots", async runCheck => {
     if (where === "load") assert.equal((await value(page)).money, 7654);
   });
 
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  const travelToCafe = page => travel(page, "widehanga", { portraitLabel: "柚ヶ谷" });
+  for (const label of ["pc", "touch"]) {
     await check(label + "-ch2-city-club-and-return", async page => {
       await setup(page, { chapter: 2 });
-      assert.equal(await page.locator(t("pin-trpg_bar")).count(), 0);
-      await travel(page, "widehanga"); const before = await value(page);
-      await page.locator(t("pin-trpg_bar")).waitFor();
-      assert.equal(await page.locator(t("pin-axe_bar")).count(), 0);
-      await assertFits(page, ".spot-pin");
+      assert.equal(await page.locator(t("vt-pin-trpg_bar")).count(), 0);
+      await travelToCafe(page); const before = await value(page);
+      await page.locator(t("vt-pin-trpg_bar")).waitFor();
+      assert.equal(await page.locator(t("vt-pin-axe_bar")).count(), 0);
       assert.deepEqual(await value(page), before);
       await go(page, "trpg_bar");
       // The normal VN now finishes founding on entry, before the shelf opens.
@@ -407,22 +466,14 @@ await suite("play-spots", async runCheck => {
       assert.match(await page.locator(".trpg-campaign-meta").textContent(), /CH\.2 · DAY 2/);
       assert((await page.locator(".trpg-kicker").first().textContent()).includes("ボドゲカフェ"));
       await hit(page, "trpg-campaign-close");
-      await page.locator(t("pin-trpg_bar")).waitFor();
+      await page.locator(t("vt-pin-trpg_bar")).waitFor();
       const after = await value(page); assert(after.trpg.club.founded);
       for (const key of ["money", "stamina", "slot", "stats", "reel"]) assert.deepEqual(after[key], before[key]);
       await go(page, "trpg_bar"); assert.equal(await page.locator(t("trpg-club-proposal")).count(), 0);
-      await hit(page, "trpg-campaign-close"); await page.locator(t("pin-trpg_bar")).waitFor();
-    }, options);
+      await hit(page, "trpg-campaign-close"); await page.locator(t("vt-pin-trpg_bar")).waitFor();
+    }, trpgCafeOptions(baseURL, label));
   }
 
-  const travelToCafe = page => travel(page, "widehanga", { portraitLabel: "柚ヶ谷" });
-  async function resumeTableSave(page) {
-    await page.reload();
-    await page.locator("#boot").waitFor({ state: "detached" });
-    await hit(page, "vt-title-continue");
-    await page.locator(".vt-map").waitFor();
-    await page.evaluate(async () => { window.spotCore = await import("./js/core/state.js"); __remake.vnTest.turbo = true; });
-  }
   async function nextMorning(page) {
     await hit(page, "trpg-campaign-close");
     await page.locator('.vt-choice[aria-current="true"]').filter({ hasText: "地元" }).waitFor();
@@ -439,7 +490,7 @@ await suite("play-spots", async runCheck => {
     assert.equal((await value(page)).money, before.money - 500); assert.equal((await value(page)).slot, 1);
     assert(await page.locator(t("trpg-play-ordinary-cup")).isEnabled(), "DAY2 is a free night after #639, not an Ageha fixed night");
     // 購入済みオートセーブを実際に読み直し、二重購入・夜の消費なしで再入店できる。
-    await resumeTableSave(page);
+    await resumeMapSave(page);
     const restored = await value(page);
     assert.equal(restored.money, before.money - 500); assert.equal(restored.day, 16); assert.equal(restored.slot, 1);
     assert.deepEqual(restored.trpg.owned, ["ordinary-cup"]);
@@ -464,7 +515,7 @@ await suite("play-spots", async runCheck => {
     const after = await value(page); assert.equal(after.money, before.money - 500 - 200, "One return ticket after the night table"); assert.equal(after.day, 17); assert.equal(after.slot, 0, "Table must consume exactly one night");
     assert(after.trpg.cleared["ordinary-cup"]);
     await checkpoint(page);
-    await resumeTableSave(page);
+    await resumeMapSave(page);
     assert.deepEqual(await value(page), after, "Completed table and one-night cost survive SAVE/LOAD");
     await capture(page, label + "-ordinary-return");
   }, trpgCafeOptions(baseURL, label));
@@ -478,7 +529,9 @@ await suite("play-spots", async runCheck => {
       await travelToCafe(page); const before = await value(page);
       await page.locator(t("vt-pin-trpg_bar")).waitFor();
       await capture(page, label + "-cafe-map"); await go(page, "trpg_bar");
-      await page.locator('[data-test="venue-host-sai"] img').evaluate(img => img.decode());
+      const host = page.locator(t("venue-host-sai"));
+      await host.locator('img[src*="chr_sai_"]').evaluate(img => img.decode());
+      await host.locator("img.trpg-salon-logo").evaluate(img => img.decode());
       assert.match(await page.locator(".trpg-campaign-meta").textContent(), /CH\.2 · DAY 8/);
       assert.equal(await page.locator(t("trpg-person-samechan")).getAttribute("data-available"), "true");
       await capture(page, label + "-cafe-entry");
@@ -524,7 +577,7 @@ await suite("play-spots", async runCheck => {
       assert.deepEqual(after.trpg.cleared["shark-last-order"], saved.trpg.cleared["shark-last-order"]);
       await capture(page, label + "-cafe-return");
       await checkpoint(page);
-      await resumeTableSave(page);
+      await resumeMapSave(page);
       assert.deepEqual(await value(page), after);
       await travelToCafe(page);
       const revisit = await value(page); assert.deepEqual(revisit, { ...after, money: after.money - 200 }, "Revisit charges only one outbound ticket");
@@ -554,6 +607,6 @@ await suite("play-spots", async runCheck => {
     assert.equal(await page.locator(t("trpg-book-spread")).count(), 0);
     assert.equal(await page.locator(t("trpg-campaign-notice")).count(), 0);
     assert.equal((await value(page)).trpg.club.founded, null);
-  });
+  }, trpgCafeOptions(baseURL, "pc"));
 });
 
