@@ -126,25 +126,26 @@ async function playAttempt(page,touch=false,reloadCare=false) {
   assert.deepEqual(p.craft.audienceIds.slice().sort(), judges);
   // 同じ配分で計算された総合値がそのまま章2の記録に残る。
   assert.equal(p.result.total,p.craft.total);
-  // #1107 B2: 穴あけを飛ばした場合は穴あけを除外する。水入れを行った場合はその点と重みも含めて正規化する。
-  const weights = { heat: 0.2, shisha: 0.2, care1: 0.2, care2: 0.2 };
-  if (p.craft.foilSkipped) assert.equal(p.craft.parts.holes, undefined);
-  else weights.holes = 0.2;
-  if (Number.isFinite(p.craft.waterResult?.score)) {
-    assert.equal(p.craft.parts.water, p.craft.waterResult.score);
-    weights.water = 0.05;
+  // 再設計FBの第2章配分を本編の採点関数と別に検算する。スキップした穴あけ・未採点の水入れは除外し、残りを正規化。
+  const weights = { water: 0.20, holes: 0.30, heat: 0.25, shisha: 0.15, care1: 0.05, care2: 0.05 };
+  if (p.craft.foilSkipped) {
+    assert.equal(p.craft.parts.holes, undefined);
+    delete weights.holes;
   }
+  if (Number.isFinite(p.craft.waterResult?.score)) assert.equal(p.craft.parts.water, p.craft.waterResult.score);
+  else delete weights.water;
   assert.deepEqual(Object.keys(p.craft.parts).sort(), Object.keys(weights).sort());
   const sumOfWeights = Object.values(weights).reduce((total, weight) => total + weight, 0);
   const weightedTotal = Object.entries(weights)
-    .reduce((total, [part, weight]) => total + p.craft.parts[part] * weight / sumOfWeights, 0);
+    .reduce((total, [part, weight]) => total + p.craft.parts[part] * (weight / sumOfWeights), 0);
+  assert.equal(p.craft.gradeScore, Math.round(weightedTotal * 10) / 10, 'Modern Ch2 weights are applied before bonuses');
   const bonus = await page.evaluate(async () => {
     const { bonusOf } = await import("./js/craft/score.js");
     const { state } = await import("./js/core/state.js");
     return bonusOf(state.flags._ch2_tournament.craft).bonus;
   });
   const expected = Math.round(Math.max(0, Math.min(100, weightedTotal + bonus)) * 10) / 10;
-  assert.equal(p.craft.total, expected);
+  assert.equal(p.craft.total, expected, 'Saved total equals the independent Ch2 weighted score plus bonuses');
   return s;
 }
 async function reload(page,touch=false) {

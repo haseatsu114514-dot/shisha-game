@@ -134,7 +134,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     if (!live()) return false;
     const nameFor = id => displayName(id === "minto" ? "oneesan" : id, state);
     const doodle = await openPurikuraStudio({
-      title, signal, owned: state.owned,
+      title, signal, owned: state.owned, agehaStarter: mode === "pair",
+      partnerName: mode === "guest" ? nameFor(people[1]) : "",
       photo: purikuraDoodleSource(cg, people, nameFor),
       renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
       autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",

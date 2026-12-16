@@ -18,7 +18,7 @@ import {
 } from "../core/purikura-doodle.js";
 
 const TABS = [
-  ["pen", "ペン", "M5 19l4-1 12-12-4-4L5 14z M14 5l4 4 M3 22h18"],
+  ["pen", "お絵描き", "M5 19l4-1 12-12-4-4L5 14z M14 5l4 4 M3 22h18"],
   ["stamp", "スタンプ", "M12 21C-8 8 6-2 12 6C18-2 32 8 12 21Z"],
   ["text", "もじ", "M4 8V4h16v4 M12 4v16 M8 20h8"],
   ["bg", "背景", "M2 4h20v16H2z M2 18l7-8 5 5 3-3 5 6 M16 8h1"],
@@ -33,22 +33,22 @@ const button = (cls, test, label, onclick) => el("button." + cls, { type: "butto
 const MUSIC = ["bgm_purikura", "bgm_purikura_b", "bgm_purikura_d"];
 const DOODLE_SECONDS = 120; // らくがきタイムの残り時間（0 になっても終わらせず「延長サービス」にする）
 const TARGETS = [{ id: "both", label: "2コマとも" }, { id: "top", label: "上のコマ" }, { id: "bottom", label: "下のコマ" }];
-const VIEWS = [{ id: "whole", label: "全体" }, { id: "top", label: "上を拡大" }, { id: "bottom", label: "下を拡大" }];
+const VIEWS = [{ id: "top", label: "1枚目" }, { id: "bottom", label: "2枚目" }, { id: "whole", label: "全体" }];
+const DRAW_ZOOM = 1.25;
 const UNDO_MAX = 40;
 const sound = (name) => { try { SE[name]?.(); } catch { /* 音が出せなくても描ける */ } };
 
 /** 置く場所（写真の2コマに交互に、前に置いた物と重ならない所から。8つ置いたら少しずらして2周目） */
 const SPOTS = [[320, 430], [320, 960], [150, 190], [490, 640], [490, 200], [150, 720], [320, 290], [470, 900]];
-const inView = (y, view) => view === "whole" || (view === "top" ? y < DOODLE_H / 2 : y >= DOODLE_H / 2);
-function spot(n, view) {
-  const spots = SPOTS.filter(([, y]) => inView(y, view));
+function spot(n, [start, end]) {
+  const spots = SPOTS.filter(([, y]) => y >= start && y < end);
   const [x, y] = spots[n % spots.length], lap = Math.floor(n / spots.length) % 3;
   return { x: x + lap * 24, y: y + lap * 30 };
 }
 
 export function openPurikuraStudio({
   photo, title = "今日のプリクラ", autoLabel = "あげはにおまかせ", receiveLabel = "受け取る",
-  renderPhoto, initial = null, owned = [], signal,
+  renderPhoto, initial = null, owned = [], agehaStarter = false, partnerName = "", signal,
 } = {}) {
   if (signal?.aborted) return Promise.resolve(false);
   return new Promise((resolve) => {
@@ -56,6 +56,7 @@ export function openPurikuraStudio({
     const undo = [], redo = [];
     let phase = "start", erasing = false, editing = false, expanded = false;
     let result, timeout, messageTimeout, ticking, closed = false;
+    let shelfOpen = false;
     let tab = "bg", selected = -1, placed = doc.items.length, target = "both", view = "whole";
     const pen = { c: "hot", w: "m", e: "white" };
     const style = { f: "maru", c: "hot", e: "white" };
@@ -73,25 +74,34 @@ export function openPurikuraStudio({
     const shot = purikuraDoodleImage(photo, "落書き前のプリクラ");
     shot.classList.add("pks-shot");
     const photoBox = el("div.pks-photo", { dataset: { test: "pks-photo" } }, [backdrop, shot, layer]);
-    const [, topY = 0, , topHeight = 0] = photo.panels?.[0] || [];
-    const [, bottomY = DOODLE_H] = photo.panels?.[1] || [];
-    const viewBounds = {
-      whole: [0, DOODLE_H],
-      top: [0, Math.max(DOODLE_H / 2, topY + topHeight)],
-      bottom: [Math.min(DOODLE_H / 2, bottomY), DOODLE_H],
-    };
+    // 半分で重ねて切り出すと、下コマの上端に上コマが残る。印刷する原画の同じ境界で切り分ける。
+    const split = photo.splitY ?? photo.panels?.[1]?.[1] ?? DOODLE_H / 2;
+    const viewBounds = { whole: [0, DOODLE_H], top: [0, split], bottom: [split, DOODLE_H] };
+    function cropStyle(id) {
+      const [start, end] = viewBounds[id], height = end - start;
+      return {
+        "--pks-ratio": String(DOODLE_W / height),
+        "--pks-photo-layer-height": `${100 * DOODLE_H / height}%`,
+        "--pks-photo-layer-top": `${-100 * start / height}%`,
+      };
+    }
 
     // 表示範囲を切り替えても、写真と落書きの座標は640×1080の全体を使う。
     function showView(id) {
-      zoom.reset();
+      endGesture();
       view = id;
       photoBox.dataset.view = id;
-      const [start, end] = viewBounds[id], height = end - start;
-      photoBox.style.setProperty("--pks-ratio", String(DOODLE_W / height));
-      photoBox.style.setProperty("--pks-photo-layer-height", `${100 * DOODLE_H / height}%`);
-      photoBox.style.setProperty("--pks-photo-layer-top", `${-100 * start / height}%`);
+      for (const [name, value] of Object.entries(cropStyle(id))) photoBox.style.setProperty(name, value);
+      const [start, end] = viewBounds[id];
       const item = doc.items[selected];
       if (item && (item.y < start || item.y >= end)) select(-1);
+      resetToolZoom();
+    }
+
+    // ペンは選んだ1コマに寄り、置く道具はコマ全体が収まる状態に戻す。
+    const drawing = () => phase === "edit" && tab === "pen";
+    function resetToolZoom() {
+      zoom.reset(drawing() && view !== "whole" ? DRAW_ZOOM : 1);
     }
 
     // ───── 道具 ─────
@@ -110,7 +120,7 @@ export function openPurikuraStudio({
 
     // もじ・スタンプの書体と色は、選んでいる物にもそのまま効く
     const restyle = (key, value) => { style[key] = value; const it = doc.items[selected]; if (it?.t === "text" && it[key] !== value) { record(); it[key] = value; render(); } };
-    const fontLabel = (f) => el("span", { text: "あア", style: { fontFamily: f.family, fontWeight: String(f.weight) } });
+    const fontLabel = (f) => el("span", { "aria-hidden": "true", text: "あ", style: { fontFamily: f.family, fontWeight: String(f.weight) } });
     // 選べる物の並び（印の付け直しは sync() が、ここで持っている並びに対して行う）
     const pick = {
       font: choices(DOODLE_FONTS, () => style.f, (id) => restyle("f", id), "pks-fonts", "pks-font", (f) => el("span.pks-font-face", [fontLabel(f), el("small", { text: f.label })])),
@@ -121,9 +131,19 @@ export function openPurikuraStudio({
       pen: choices(DOODLE_PENS, () => pen.w, (id) => { pen.w = id; erasing = false; }, "pks-pens", "pks-pen", (p) => el("span.pks-pen-dot", { style: { "--w": `${p.width}px` } }, [el("small", { text: p.label })])),
       penEdge: choices(DOODLE_EDGES, () => pen.e, (id) => { pen.e = id; erasing = false; }, "pks-edges", "pks-pen-edge"),
     };
+    pick.font.setAttribute("aria-label", "書体");
+    pick.textEdge.setAttribute("aria-label", "文字のふち");
     pick.pen.setAttribute("aria-label", "ペンの太さ");
     pick.penEdge.setAttribute("aria-label", "ペンのふち");
-    const viewRow = choices(VIEWS, () => view, showView, "pks-views", "pks-view");
+    // どちらのポーズかを、描いているコマを閉じずに見分けられる。
+    const viewRow = choices(VIEWS, () => view, id => {
+      if (tab === "bg") target = id === "whole" ? "both" : id;
+      showView(id);
+    }, "pks-views", "pks-view", ({ id, label }) => el("span.pks-frame-label", [
+      id === "whole" ? icon("M5 2h14v20H5z M5 12h14") :
+        el("span.pks-snap", { "aria-hidden": "true", style: cropStyle(id) }, [purikuraDoodleImage(photo, "")]),
+      label,
+    ]));
     viewRow.setAttribute("aria-label", "写真の表示範囲");
     const stampExample = (id) => itemNode({ t: "stamp", id, x: 0, y: 0, s: 1, r: 0, c: stampColor });
     const unlockedStamps = unlockedPurikuraStampIds();
@@ -141,14 +161,17 @@ export function openPurikuraStudio({
       applyStampCat();
       toolPanels.scrollTop = 0;
     }, "pks-cats", "pks-stamp-cat");
+    pick.cat.setAttribute("aria-label", "スタンプの種類");
     // 背景: どのコマに敷くか（2コマとも・上・下）と、柄の札
-    const targetRow = choices(TARGETS, () => target, (id) => { target = id; if (phase === "background") showView(id === "both" ? "whole" : id); }, "pks-targets", "pks-bg-target");
+    const targetRow = choices(TARGETS, () => target, (id) => { target = id; showView(id === "both" ? "whole" : id); }, "pks-targets", "pks-bg-target");
+    targetRow.setAttribute("aria-label", "背景を変えるコマ");
     const bgButtons = DOODLE_BGS.map((b) => el("button.pks-bg", { type: "button", "aria-label": b.label, role: "radio", dataset: { id: b.id, test: `pks-bg-${b.id}` },
       onclick: () => setBg(b.id) }, [bgSwatch(b.id), el("span", { text: b.label })]));
     const rigs = [...new Set(["home_rig_set", ...(owned || [])])].filter(homeRigFile);
-    const rigSelect = el("select.pks-rig", { dataset: { test: "pks-rig" }, onchange: (event) => {
+    const rigSelect = el("select.pks-rig", { "aria-label": "撮影用の台", dataset: { test: "pks-rig" }, onchange: (event) => {
       record();
       doc.rig = event.target.value;
+      closeShelf();
       render();
       sound("select");
     } }, [el("option", { value: "", text: "台なし" }), ...rigs.map(id => el("option", {
@@ -168,8 +191,34 @@ export function openPurikuraStudio({
     const toolPanels = el("div.pks-tool-panels", Object.values(panels));
     const tabs = el("div.pks-tabs", { role: "tablist", "aria-label": "らくがきの道具" }, TABS.map(([id, label, path]) =>
       el("button.pks-tab", { type: "button", role: "tab", dataset: { id, test: "pks-tab-" + id },
-        onclick: () => { tab = id; erasing = false; select(-1); sound("select"); sync(); toolPanels.scrollTop = 0; },
+        onclick: () => {
+          const switching = tab !== id;
+          shelfOpen = switching ? id !== "pen" : !shelfOpen;
+          if (switching) {
+            endGesture();
+            tab = id;
+            erasing = false;
+            select(-1);
+            if (id === "rig") showView("bottom");
+            else resetToolZoom();
+            if (id === "bg") target = view === "whole" ? "both" : view;
+          }
+          sound("select");
+          sync();
+          toolPanels.scrollTop = 0;
+        },
       }, [icon(path), label])));
+
+    function closeShelf() {
+      if (phase !== "edit" || !shelfOpen) return;
+      const focused = toolPanels.contains(document.activeElement);
+      shelfOpen = false;
+      sync();
+      zoom.apply();
+      if (focused) tabs.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+    }
+    // ペンの設定を1つ選ぶと、写真へ戻ってそのまま描ける。
+    panels.pen.addEventListener("click", event => { if (event.target.closest("button")) closeShelf(); });
 
     // 選んでいる物（文字・スタンプ）の大きさ・傾き・消す
     const size = el("input.pks-range", { type: "range", min: "0.3", max: "4", step: "0.05", dataset: { test: "pks-size" }, "aria-label": "大きさ" });
@@ -193,6 +242,8 @@ export function openPurikuraStudio({
     const remove = el("button.pks-remove", { type: "button", text: "けす", dataset: { test: "pks-remove" }, onclick: () => { if (selected < 0) return; record(); doc.items.splice(selected, 1); select(-1); render(); sound("click"); } });
     const editText = button("pks-tool", "pks-edit-text", "書き直す", () => {
       tab = "text";
+      resetToolZoom();
+      shelfOpen = true;
       editing = true;
       input.value = doc.items[selected].text;
       placeText.textContent = "変更";
@@ -221,8 +272,11 @@ export function openPurikuraStudio({
       ["背景", "撮影", "らくがき", "完成"].map(label => el("li", { text: label })));
     const head = el("header.pks-head", [progress, el("div.pks-heading", [heading, timer]), selBar]);
 
-    const guide = el("div.pks-guide");
-    const expand = button("pks-expand", "pks-expand", "大きく描く", () => {
+    const sampleInk = svg("svg", { class: "pks-ink", viewBox: "0 0 140 80", role: "img" });
+    const tip = el("span");
+    const guide = el("div.pks-guide", [sampleInk, tip]);
+    const zoomLabel = el("span");
+    const expand = button("pks-expand", "pks-expand", zoomLabel, () => {
       expanded = !expanded;
       root.classList.toggle("expanded", expanded);
       expand.setAttribute("aria-pressed", String(expanded));
@@ -234,15 +288,19 @@ export function openPurikuraStudio({
       zoom.apply();
       sync();
     });
+    expand.prepend(icon("M9 3H3v6 M15 3h6v6 M9 21H3v-6 M15 21h6v-6"));
     expand.setAttribute("aria-pressed", "false");
     const pan = button("pks-choice", "pks-pan", "移動", () => zoom.togglePan());
-    const smaller = button("pks-tool", "pks-zoom-out", "−", () => zoom.step(-0.5));
-    const larger = button("pks-tool", "pks-zoom-in", "＋", () => zoom.step(0.5));
+    const smaller = button("pks-tool", "pks-zoom-out", "−", () => zoom.step(-0.25));
+    const larger = button("pks-tool", "pks-zoom-in", "＋", () => zoom.step(0.25));
     smaller.setAttribute("aria-label", "縮小");
     larger.setAttribute("aria-label", "拡大");
     const percent = button("pks-tool", "pks-zoom-reset", "100%", () => zoom.reset());
     percent.setAttribute("aria-label", "等倍に戻す");
     const zoomBar = el("div.pks-zoom", [smaller, percent, larger, pan]);
+    undoButton.prepend(icon("M10 5L3 11l7 6 M4 11h10q7 0 7 8"));
+    redoButton.prepend(icon("M14 5l7 6-7 6 M20 11H10q-7 0-7 8"));
+    clearButton.prepend(icon("M4 6h16 M6 6l1 15h10l1-15 M10 3h4 M10 10v7 M14 10v7"));
     const history = el("div.pks-history", [undoButton, redoButton, clearButton]);
     const viewBar = el("div.pks-viewbar", [viewRow, expand]);
     const toolbar = el("div.pks-toolbar", [history, zoomBar, guide]);
@@ -252,7 +310,7 @@ export function openPurikuraStudio({
 
     // スタートの見本は今回のメンバー。写真の上下を別々のシールとして重ねる。
     const sample = (second) => el("div.pks-sample", { "aria-hidden": "true" }, [
-      el("div.pks-snap", [backdropSvg(["sky", "heart"], photo.panels), purikuraDoodleImage(photo, "")]),
+      el("div.pks-snap", { style: cropStyle(second ? "bottom" : "top") }, [backdropSvg(["sky", "heart"], photo.panels), purikuraDoodleImage(photo, "")]),
       el("span", { text: second ? "きょうの一枚 ♡" : "Melty ♡" }),
     ]);
     const intro = el("div.pks-intro", [
@@ -277,7 +335,7 @@ export function openPurikuraStudio({
     const footer = el("footer.pks-foot");
     const proof = el("div.pks-proof");
     const message = el("p.pks-notice", { role: "status", hidden: true });
-    const screen = el("div.pks-screen", [intro, head, wrap, viewBar, toolbar, tools, proof, footer, message]);
+    const screen = el("div.pks-screen", [intro, head, viewBar, wrap, toolbar, tools, proof, footer, message]);
     const root = el("div.pks.tall.mo-portrait", {
       role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1",
       dataset: { test: "pks", fitHeight: "live" },
@@ -322,6 +380,7 @@ export function openPurikuraStudio({
     }
     function setBg(id) {
       const next = doc.bg.map((v, i) => (target === "both" || (target === "top" ? i === 0 : i === 1) ? id : v));
+      closeShelf();
       if (next.join() === doc.bg.join()) return;
       record();
       doc.bg = next;
@@ -379,7 +438,7 @@ export function openPurikuraStudio({
         size.value = String(it.s);
         turn.value = String(it.r);
         if (it.t === "text") Object.assign(style, { f: it.f, c: it.c, e: it.e });
-        else if (stampColor !== it.c) updateStamps(it.c);
+        else if (it.t === "stamp" && stampColor !== it.c) updateStamps(it.c);
       }
       sync();
       drawSelection();
@@ -399,7 +458,15 @@ export function openPurikuraStudio({
 
     function sync() {
       root.dataset.tab = tab;
-      for (const b of tabs.children) b.setAttribute("aria-selected", String(b.dataset.id === tab));
+      root.dataset.shelf = shelfOpen ? "open" : "closed";
+      // 閉じたときはCSSで設定をしまう。背の高い画面ではペンの色と消しゴムだけ残す。
+      root.dataset.view = view;
+      root.classList.toggle("erasing", tab === "pen" && erasing);
+      for (const b of tabs.children) {
+        const active = b.dataset.id === tab;
+        b.setAttribute("aria-selected", String(active));
+        b.setAttribute("aria-expanded", String(active && shelfOpen));
+      }
       for (const [id, panel] of Object.entries(panels)) panel.hidden = id !== tab;
       // 選べる物の印（今の書体・色・太さ）を付け直す
       const mark = (group, value) => [...group.children].forEach((b) => b.setAttribute("aria-checked", String(b.dataset.id === value)));
@@ -412,29 +479,36 @@ export function openPurikuraStudio({
       for (const b of bgButtons) b.setAttribute("aria-checked", String(b.dataset.id === shown));
       eraser.setAttribute("aria-pressed", String(erasing));
       layer.classList.toggle("drawing", tab === "pen");
-      expand.textContent = expanded ? "道具に戻る" : tab === "pen" ? "大きく描く" : "大きく見る";
-      guide.textContent = ({
-        pen: erasing ? "消したい線をなぞってね" : "写真に指で描こう！　2本指で拡大・移動",
+      zoomLabel.textContent = expanded ? "道具へ" : "大画面";
+      expand.setAttribute("aria-label", expanded ? "道具に戻る" : "写真を大きく表示");
+      const color = DOODLE_COLORS.find(c => c.id === pen.c);
+      pick.pen.style.setProperty("--pen-color", color.hex);
+      sampleInk.replaceChildren();
+      if (tab === "pen" && !erasing) {
+        const sample = strokeNode({ ...pen, p: [25, 49, 60, 25, 65, 62, 115, 30] });
+        // 色見本は写真上の筆跡とは区別する。
+        sample.classList.remove("pkd-stroke");
+        sampleInk.append(sample);
+        const width = DOODLE_PENS.find(w => w.id === pen.w);
+        const edge = DOODLE_EDGES.find(e => e.id === pen.e);
+        sampleInk.setAttribute("aria-label", [color.label, width.label, edge.label].join("・"));
+      }
+      tip.textContent = ({
+        pen: erasing ? "消しゴムで線をなぞろう" : "指でらくがき！\n2本指で拡大・移動",
         text: "文字を置いたら、指で好きなところへ",
-        stamp: "スタンプを押して、指で動かそう",
+        stamp: "コマ全体を見ながら\nスタンプを動かせるよ",
         bg: "上と下で違う背景にもできるよ",
         rig: "下のコマにシーシャ台を飾ろう",
       })[tab];
     }
 
-    function placement() {
-      if (Number(photoBox.dataset.zoom) <= 1) return spot(placed++, view);
-      // 拡大中に置いたものが見えなくならないよう、表示中の中央に置く。
-      const rect = wrap.getBoundingClientRect();
-      const p = new DOMPoint(rect.x + rect.width / 2, rect.y + rect.height / 2).matrixTransform(layer.getScreenCTM().inverse());
-      return { x: Math.round(p.x), y: Math.round(p.y) };
-    }
     function addText() {
       const text = [...input.value.trim()].slice(0, DOODLE_LIMITS.text).join("");
       if (!text) { input.focus(); return; }
       if (!editing && doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと、また置けるよ");
       record();
-      const it = editing ? doc.items[selected] : { t: "text", ...placement(), s: 1, r: -4, ...style };
+      closeShelf();
+      const it = editing ? doc.items[selected] : { t: "text", ...spot(placed++, viewBounds[view]), s: 1, r: -4, ...style };
       it.text = text;
       if (!editing) doc.items.push(it);
       const index = editing ? selected : doc.items.length - 1;
@@ -455,7 +529,8 @@ export function openPurikuraStudio({
     function addStamp(id) {
       if (doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと、また置けるよ");
       record();
-      doc.items.push({ t: "stamp", ...placement(), s: 1, r: Math.round(Math.random() * 24 - 12), id, c: stampColor });
+      closeShelf();
+      doc.items.push({ t: "stamp", ...spot(placed++, viewBounds[view]), s: 1, r: Math.round(Math.random() * 24 - 12), id, c: stampColor });
       select(doc.items.length - 1);
       render();
       sound("select");
@@ -470,9 +545,9 @@ export function openPurikuraStudio({
       onLimit: () => notify("線を消すか、1つ戻すとまた描けるよ"),
     });
     const zoom = photoZoom({
-      wrap, photo: photoBox, endGesture, enabled: () => phase === "edit",
+      wrap, photo: photoBox, endGesture, enabled: drawing,
       onZoom(scale, moving) {
-        zoomBar.hidden = !expanded && scale === 1;
+        zoomBar.hidden = !drawing();
         percent.textContent = Math.round(scale * 100) + "%";
         smaller.disabled = pan.disabled = scale <= 1;
         larger.disabled = scale >= 4;
@@ -481,6 +556,7 @@ export function openPurikuraStudio({
       },
     });
     root.addEventListener("pointerdown", e => {
+      message.hidden = true;
       if (!wrap.contains(e.target)) endGesture();
     }, true);
     // 片手で写真を移動したあとも、色や道具を選べばそのまま描ける。
@@ -489,6 +565,7 @@ export function openPurikuraStudio({
     root.addEventListener("keydown", e => {
       e.stopPropagation();
       if (e.key === "Tab") trapModalTab(e, root);
+      if (e.key === "Escape" && screen.contains(e.target) && !e.isComposing) closeShelf();
     });
 
     let left = DOODLE_SECONDS;
@@ -524,11 +601,12 @@ export function openPurikuraStudio({
       leave.textContent = next === "start" && autoLabel === "おまかせに戻す" ? "おまかせ" : autoLabel;
       heading.textContent = label;
       [...progress.children].forEach((item, i) => item.setAttribute("aria-current", Object.keys(steps)[i] === next ? "step" : "false"));
+      shelfOpen = choosing;
       tab = choosing ? "bg" : "pen";
       erasing = false;
       target = "both";
       toolPanels.scrollTop = 0;
-      showView("whole");
+      showView(editingPhoto ? "top" : "whole");
       select(-1);
       clearInterval(ticking);
       if (editingPhoto) {
@@ -558,9 +636,25 @@ export function openPurikuraStudio({
         } else {
           countdown.classList.remove("taken");
           go("edit");
+          if (!initial && (agehaStarter || partnerName)) {
+            const mark = agehaStarter ? { id: "heart", c: "hot" } : { id: "star", c: "yellow" };
+            record();
+            doc.items.push({ t: "stamp", ...mark, x: 520, y: 130, s: 0.85, r: 12 });
+            render();
+            notify(agehaStarter ? "あげは「ハジメっちも描いてよ♡」" : `${partnerName}が星をひとつ貼った。`);
+          }
         }
       }
       snap();
+    }
+    // 印刷の左右にも、それぞれ独立したSVG（背景の柄・グラデーションID）を作る。
+    function printedSheet(drawn) {
+      if (renderPhoto) return renderPhoto(drawn);
+      const image = shot.cloneNode(true);
+      image.classList.add("pkd-photo");
+      return el("div.purikura-photo.purikura-photo-real.purikura-photo-doodle",
+        { dataset: { test: "purikura-photo", doodle: drawn ? "own" : "auto" } },
+        [backdropSvg(doc.bg, photo.panels), image, doodleSvg(doc)]);
     }
     function preview(drawn) {
       result = drawn;
@@ -570,12 +664,7 @@ export function openPurikuraStudio({
         input.value = "";
         render();
       }
-      // 本編ではギャラリーと同じ部品をそのまま使う。写真だけで開く試遊にも対応。
-      const sheet = renderPhoto ? renderPhoto(drawn) : el("div.purikura-photo.purikura-photo-real.purikura-photo-doodle",
-        { dataset: { test: "purikura-photo", doodle: drawn ? "own" : "auto" } },
-        [backdropSvg(doc.bg, photo.panels), shot.cloneNode(true), doodleSvg(doc)]);
-      if (!renderPhoto) sheet.children[1].classList.add("pkd-photo");
-      proof.replaceChildren(sheet);
+      proof.replaceChildren(printedSheet(drawn));
       edit.textContent = drawn ? "描き直す" : "自分でらくがき";
       go("preview");
     }
@@ -584,8 +673,18 @@ export function openPurikuraStudio({
       phase = root.dataset.phase = "print";
       screen.inert = true;
       sound("whoosh");
-      root.append(el("div.pks-print", { dataset: { test: "pks-print" }, role: "status", text: "プリント中♪" }));
-      timeout = setTimeout(() => { sound("perfect"); finish(result); }, 1100);
+      const original = proof.firstElementChild;
+      const shared = original.dataset.mode !== "solo";
+      const paper = el("div.pks-strips", { "aria-hidden": "true" }, [
+        el("div.pks-strip", [original]),
+        shared && el("div.pks-strip", [printedSheet(result)]),
+      ]);
+      screen.hidden = true;
+      root.append(el("div.pks-print", { dataset: { test: "pks-print", shared: String(shared) } }, [
+        el("div.pks-dispenser", [paper]),
+        el("strong", { role: "status", text: shared ? "シールを半分こ♪" : "シールができたよ♪" }),
+      ]));
+      timeout = setTimeout(() => { sound("perfect"); finish(result); }, calmFlash() ? 1100 : 1900);
     }
 
     const previousFocus = document.activeElement;

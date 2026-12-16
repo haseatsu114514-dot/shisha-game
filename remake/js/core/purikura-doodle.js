@@ -212,8 +212,8 @@ export const DOODLE_BGS = Object.freeze([
 const bgOf = (id) => DOODLE_BGS.find((b) => b.id === id) || DOODLE_BGS[0];
 export const DOODLE_BG_DEFAULT = "pink";
 
-/** 保存の大きさの上限（1枚で多くても 30KB ほど）。画面（daily/purikura-studio.js）も同じ上限で描くのを止める */
-export const DOODLE_LIMITS = Object.freeze({ items: 60, strokes: 80, points: 400, totalPoints: 4000, text: 24 });
+/** 保存の大きさの上限（ギャラリーの60,000文字以内）。画面（daily/purikura-studio.js）も同じ上限で描くのを止める */
+export const DOODLE_LIMITS = Object.freeze({ items: 60, strokes: 80, points: 400, totalPoints: 4000, text: 24, handPaths: 32, handPoints: 960 });
 const LIMITS = DOODLE_LIMITS;
 const num = (v, lo, hi, fallback) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback);
 const known = (list, id, fallback) => (list.some((x) => x.id === id) ? id : fallback);
@@ -222,14 +222,24 @@ const known = (list, id, fallback) => (list.some((x) => x.id === id) ? id : fall
 export function normalizeDoodle(value) {
   if (!value || typeof value !== "object" || value.v !== 1) return null;
   const items = [];
+  let handPoints = 0;
   for (const it of Array.isArray(value.items) ? value.items.slice(0, LIMITS.items) : []) {
     if (!it || typeof it !== "object") continue;
     const base = { x: Math.round(num(it.x, -200, DOODLE_W + 200, 320)), y: Math.round(num(it.y, -200, DOODLE_H + 200, 540)),
       s: Math.round(num(it.s, 0.3, 4, 1) * 100) / 100, r: Math.round(num(it.r, -180, 180, 0)) };
     if (it.t === "text" && typeof it.text === "string") {
-      const text = [...it.text.replace(/[\u0000-\u001f\u007f]/g, "").trim()].slice(0, LIMITS.text).join("");
+      const text = [...it.text.replace(/[\u0000-\u001f\u007f]/g, "").replace(/[\uD800-\uDFFF]/gu, "�").trim()].slice(0, LIMITS.text).join("");
       if (!text) continue;
       items.push({ t: "text", ...base, text, f: known(DOODLE_FONTS, it.f, "gothic"), c: known(DOODLE_COLORS, it.c, "hot"), e: known(DOODLE_EDGES, it.e, "white") });
+    } else if (it.t === "hand" && Array.isArray(it.paths)) {
+      const paths = [];
+      for (const path of it.paths.slice(0, LIMITS.handPaths)) {
+        if (!Array.isArray(path) || !path.length || path.length % 2 || path.length > LIMITS.points * 2
+          || handPoints + path.length / 2 > LIMITS.handPoints || !path.every(Number.isFinite)) continue;
+        paths.push(path.map(n => Math.round(num(n, -128, 128, 0))));
+        handPoints += path.length / 2;
+      }
+      if (paths.length) items.push({ t: "hand", ...base, c: known(DOODLE_COLORS, it.c, "hot"), paths });
     } else if (it.t === "stamp" && stampOf(it.id)) {
       items.push({ t: "stamp", ...base, id: it.id, c: known(DOODLE_COLORS, it.c, "hot") });
     }
@@ -282,6 +292,11 @@ export function itemNode(it) {
     fill.textContent = it.text;
     if (edge) g.lastChild.textContent = it.text;
     g.append(fill);
+  } else if (it.t === "hand") {
+    const d = it.paths.map(strokePath).join(" ");
+    for (const [stroke, width] of [["#fff", 11], [colorHex(it.c), 6]]) {
+      g.append(svg("path", { d, stroke, "stroke-width": width, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    }
   } else {
     const stamp = stampOf(it.id), c = colorHex(it.c);
     if (stamp.art) {
