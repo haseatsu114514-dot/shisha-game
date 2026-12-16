@@ -2,127 +2,511 @@
   {
     "file": "city-day.webp",
     "thumb": "city-day-s.webp",
-    "shot": "082",
-    "source_build": "99ba7606a6e380c676a0ed08a431055f5c0f2fd5",
-    "source_sha256": "d5a7fee85454d325844999579f7a46950e5c2370d3f347dac5ae981ee7622ec8",
     "title": "橙須の地図",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "0db29979c590a8a4de418a83880424eafa4f05ffbdac74cb4a1478419170b55a",
+    "chapter": 1,
+    "route": "第1章・タイトルからつづきから → 橙須 → KEMURIYA",
+    "screen": "map",
+    "webp": {
+      "city-day.webp": {
+        "sha256": "4d21ec8743dca7b971147a5120b7330bad4a1fbf6d7c234d664f7c9143181881",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "city-day-s.webp": {
+        "sha256": "9b6c1eef1b0161d7eded393bdff6362747e35257056219826c84e48f1b2781a0",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "city-night.webp",
     "thumb": "city-night-s.webp",
-    "shot": "083",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "bb490a0da4786a4db4596749651e1bae4543b9dd39c2937f8d11398d895c15b4",
     "title": "柚ヶ谷の夜",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "a05c9eebb1da2c3a73a1c595440944d4659b42d1bd1662b7323299045faab86d",
+    "chapter": 2,
+    "route": "第2章・柚ヶ谷 → 湯処 柚の庭",
+    "screen": "map",
+    "webp": {
+      "city-night.webp": {
+        "sha256": "80ec21ba1be80d6fbfbc1bba3341bd3ccea301694032a38c0c17d18b7705b5fe",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "city-night-s.webp": {
+        "sha256": "cc02f9e338712a35152cca7679f28bf3a8182abb5942f08e731c285e15672086",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "kanzaki.webp",
     "thumb": "kanzaki-s.webp",
-    "shot": "017",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "2406e4945d09dd251c8aa58fb907aeb3749017d129941b4a1533a1c5f26600fc",
     "title": "店で出会う人",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "f711b63a7e0709ba41be9b91a5ab98c04c7d6224700f1f962ec01917cfb3b7d1",
+    "chapter": 2,
+    "route": "第2章・侠煙堂の配達 / remake_ch2_delivery_kumicho",
+    "screen": "vn",
+    "webp": {
+      "kanzaki.webp": {
+        "sha256": "9dc594dcde26b6002a1d36d78c30c80d1815074164e94f7f6dc2764b05fb9fa0",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "kanzaki-s.webp": {
+        "sha256": "1a7edefc044ae62c19c7e9d1b9e965d03d9165f4abfa9db35b3f3ff19900ac15",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "cat-encounter.webp",
     "thumb": "cat-encounter-s.webp",
-    "shot": "026",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "f5a76fba50808adf2b0f7e3df92ed35601e9054f998d6c7e63b22baead53d2a1",
-    "title": "木漏れ日のなかで",
-    "scope": "public game UI / spoiler-light"
+    "title": "つむぎのタブレット",
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "fcba4286e99bc7b432c315a934e9589b488eb083abd93609eefb1d8a4b10a9dd",
+    "chapter": 1,
+    "route": "第1章・tonari / ch1_tsumugi_first",
+    "screen": "vn",
+    "webp": {
+      "cat-encounter.webp": {
+        "sha256": "e3e09d37b25c763d384e3a56bdd7884feb0c4dfb090ee1dcb370d56a4616848d",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "cat-encounter-s.webp": {
+        "sha256": "73874cb1d36447cf56b9cfd2710f8c0d91583e2d4def4544336da93bbd9a7d46",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "loose-leaves.webp",
     "thumb": "loose-leaves-s.webp",
-    "shot": "041",
-    "source_build": "3fd09e613293d99a0ecc14395a39b9e20a3fc5b8",
-    "source_sha256": "bd5f92a692254b4470abf08d3eeda184a4b6f4765d42d5971ecb8f148b61233a",
     "title": "葉の配合",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "e9a406316783990a06b77046c71b577c4f3635640ce6d904500db2eee9474a59",
+    "chapter": 1,
+    "route": "第1章・制作 / 葉の配合",
+    "screen": "craft",
+    "webp": {
+      "loose-leaves.webp": {
+        "sha256": "888597c338ada662b558317abed530f488df429b1c59b15c7f6ac690f35af22d",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "loose-leaves-s.webp": {
+        "sha256": "2871ae6122b998729ecf0eebb56743f191049d06965adc086f06662f48c9e2fc",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "heat-control.webp",
     "thumb": "heat-control-s.webp",
-    "shot": "050",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "3963c4ea5c6b8facc5eaa6a0236170639db960c8b43508efac3b6e4ff2ce340e",
     "title": "火加減を読む",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "9d69703d94a481114a08252261b89ca50c1b63b31c3af66d187ab1111a37d7bd",
+    "chapter": 1,
+    "route": "第1章・制作 / 炭の個数",
+    "screen": "craft",
+    "webp": {
+      "heat-control.webp": {
+        "sha256": "f69ae5add60cddf00423a01b7843596f3c36cd925ac201c792bc859c6c2f69da",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "heat-control-s.webp": {
+        "sha256": "445581f6ad382cdef4a2c6d05cd72c2faab29cdd03d2e04664c31012f330d9b5",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "first-contest.webp",
     "thumb": "first-contest-s.webp",
-    "shot": "046",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "e86d54c1c102b5cef8d69f2ae05503b0b233628545f0de8f246088b6c06e5e42",
     "title": "大会の開幕",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "44b37dc8ac4c606d2eaea073af816355d2628ad30a5c43d5fe24593891edd6a9",
+    "chapter": 1,
+    "route": "第1章・SMOKE CROWN CUP / 入場後のVS",
+    "screen": "interlude",
+    "webp": {
+      "first-contest.webp": {
+        "sha256": "8d3f0485498780e3dbb45a66087b09134069f61de84907396301f2145d5c2c66",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "first-contest-s.webp": {
+        "sha256": "98b93c337712981bd21050fa692a7d8371040baff5ef43daf3788be60815c0c6",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "judging.webp",
     "thumb": "judging-s.webp",
-    "shot": "047",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "1db62d0638878febb4468bbfd1c3bee1398e8497c9f9511abe2633e5bd0bf37f",
     "title": "審査員の投票",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "872c91edd5fc5ca2f4d6021210597b4047614027a4cdafcda7c7577c855406e5",
+    "chapter": 1,
+    "route": "第1章・SMOKE CROWN CUP / 準備工程の途中投票（勝敗なし）",
+    "screen": "tournament",
+    "webp": {
+      "judging.webp": {
+        "sha256": "ed819066746374620bfe43a4f71cc0753e1ac4a2643cc149cab18c09660a350e",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "judging-s.webp": {
+        "sha256": "5f6cb0a147a295adc6a7734c3fc3ac4771237df842cd713144525a28e88e5d8f",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "cafe-at-dusk.webp",
     "thumb": "cafe-at-dusk-s.webp",
-    "shot": "003",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "9ec93af7faf79133d79a4899df946d896c88c58b8363530d88192316e3b23ed7",
     "title": "夕方のtonari",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "e97f64f854d17fd55a755e8ae51ffe47a168cb2b7099732926906cabe172db8a",
+    "chapter": 1,
+    "route": "第1章・tonari / ch1_opening",
+    "screen": "vn",
+    "webp": {
+      "cafe-at-dusk.webp": {
+        "sha256": "fbceb2989b06a80201e1e3c91f8813e0634498fa6c288647f9fa9d48fc058169",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "cafe-at-dusk-s.webp": {
+        "sha256": "7ee92b77b100891f8e7be8616de94cfb93f9c49067f447e8dad82d5e50a3fffb",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "smoke-window.webp",
     "thumb": "smoke-window-s.webp",
-    "shot": "005",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "be05521a2eb2ddc402b85a07bb3b8834f1adead85d01bcca4e9e838f95f10b17",
     "title": "つむぎが見る煙",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "2258c82473151c877b850c128c75a65c8b45cd631fd97562df4c5f8d81fdb3aa",
+    "chapter": 1,
+    "route": "第1章・tonari / ch1_tsumugi_smoke_color",
+    "screen": "vn",
+    "webp": {
+      "smoke-window.webp": {
+        "sha256": "890af7434a17d1c84e75b3e500205851260f927101261cbbdd101851d22603f1",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "smoke-window-s.webp": {
+        "sha256": "3c53cf7014eabece38ab85ae1e8fcdaccaf63c24b21aa7876553eea09a4e062c",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "cinema.webp",
     "thumb": "cinema-s.webp",
-    "shot": "031",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "7b611571b3e55cf9c1754b48f6733cdf322af367e67a637d9eb64444167c2126",
     "title": "路地裏の映画館",
-    "scope": "public game UI / spoiler-light"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "03f71b24c7dd942bd9f4287aee8c4af3e0cc3a0030b33c88a51f2d21db9089e4",
+    "chapter": 2,
+    "route": "第2章・路地裏シネマ / 上映を選ぶ",
+    "screen": "vn",
+    "webp": {
+      "cinema.webp": {
+        "sha256": "b4e585134e933c60ba2d6e10c9540a876702d8746b722a9b2c89bfd27b45cb82",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "cinema-s.webp": {
+        "sha256": "65b5e5aaf0cdbe737b7d09c6303731c8a9bbc5bc354bc829d6b4051f67cd1ba6",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "ageha-break.webp",
     "thumb": "ageha-break-s.webp",
-    "shot": "025",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "948275a4fefdb9a73a709bb8bd48992e0b74fb7a1692e6d26782e4c7c9d24be8",
-    "title": "あげはとパンケーキ",
-    "scope": "public game UI / Chapter 1–2"
+    "title": "MELTY PUFFのあげは",
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "313dac17687629ce5ad6e9277ac49189496afcf716e10cf489cc979a1c496328",
+    "chapter": 2,
+    "route": "第2章・MELTY PUFF / ch2_city_ageha_inside",
+    "screen": "vn",
+    "webp": {
+      "ageha-break.webp": {
+        "sha256": "94791e9378fcd5f135ccf0cf89e7fa5f7b03f7382931bf9a1ff80d757a9dabe7",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "ageha-break-s.webp": {
+        "sha256": "e8119f4276bb1cd2bf614477d71083e559e25ba28de90db66525ff0d5e4df043",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "axe-bar.webp",
     "thumb": "axe-bar-s.webp",
-    "shot": "066",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "f1e4c6a5065c48d53f69ea1ddf054b7187d829c07554ef637a7f14da6811bb67",
     "title": "斧投げBar",
-    "scope": "public game UI / Chapter 1–2"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "569aef4515adfca67e3430907b71e5203eaf00c9ca80599a287e6f35c6f01353",
+    "chapter": 2,
+    "route": "第2章・斧投げBar / 受付",
+    "screen": "axe-bar",
+    "webp": {
+      "axe-bar.webp": {
+        "sha256": "9b603e0bffc8faba47f8835f71361bbe53758678704bf98c840838edee523f91",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "axe-bar-s.webp": {
+        "sha256": "fb0681a26c81167f6fe46261b1e1e71bd8f4cfee350a5f79df2a6f5d70fd1ea5",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   },
   {
     "file": "finished-shisha.webp",
     "thumb": "finished-shisha-s.webp",
-    "shot": "052",
-    "source_build": "230862734119d423aae1c971daba88356b50522d",
-    "source_sha256": "8df9271a676dc9f9517c924b84dfeeb894b7588a988b8a3c9d85bb7612d9cac0",
     "title": "仕上がった一台",
-    "scope": "public game UI / Chapter 1–2"
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "6818dc76bb2a16ded73a59865f4438fff512ff7c681e8c7a6a7395bb7e990775",
+    "chapter": 1,
+    "route": "第1章・制作 / 完成した一台を提供",
+    "screen": "craft",
+    "webp": {
+      "finished-shisha.webp": {
+        "sha256": "4d314070975844dcf5b04cc40c9b80e04769e37f0ae2ee7f48e0deb48a0825d4",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "finished-shisha-s.webp": {
+        "sha256": "72291b6ad3a3ff0f1c8ee4b3d60900c50e498bcf1fc880b8291f281285f814db",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
+  },
+  {
+    "file": "growth-board.webp",
+    "thumb": "growth-board-s.webp",
+    "title": "心得の盤",
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "551639cf8e07231802a8fb73f62fae108e9d1e7454fec8bea2743cc7d8e8ec97",
+    "chapter": 1,
+    "route": "第1章・観音堂 / 心得の盤 → 才能",
+    "screen": "board",
+    "webp": {
+      "growth-board.webp": {
+        "sha256": "9a1d24e69e4c57a5253f9ed2d3f98eb59e81a478f3839edfcd256cd44410e7cc",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "growth-board-s.webp": {
+        "sha256": "a24c1f1af2a3d3a282adbaddc17e83a349be20b6d0168f10fb104efe13fb1a09",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
+  },
+  {
+    "file": "gear-select.webp",
+    "thumb": "gear-select-s.webp",
+    "title": "ハガルを選ぶ",
+    "source_build": "4e09fa2753148df20b5591206a009cb221038f1d",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "6f71e4998d0294928f60bf39951e15e333f363f4174aaf9a8580c80256fa0f0b",
+    "chapter": 2,
+    "route": "第2章・MENU → 持ち物 → ハガル",
+    "screen": "sheet",
+    "webp": {
+      "gear-select.webp": {
+        "sha256": "92a7b212d68156c083030e47a26f9edb9dd6b2dcd1480f2868d6c0ddb1c639df",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "gear-select-s.webp": {
+        "sha256": "7181666fae787eb59c18b4d55d2704306dbeb7442f1178e4514e469936cb0db3",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
+  },
+  {
+    "file": "live-comments.webp",
+    "thumb": "live-comments-s.webp",
+    "title": "大会の生放送",
+    "source_build": "6dc830009abd19c25cf303f6b5229373bedc0f09",
+    "source_size": [
+      780,
+      1688
+    ],
+    "source_sha256": "2dcf5e0f51165a7dcd81c0a3b0a54d23b238517998fb96ac1aae8557eeee8eac",
+    "chapter": 1,
+    "route": "第1章・SMOKE CROWN CUP / 蒸らしの結果と生放送（勝敗なし）",
+    "screen": "craft",
+    "webp": {
+      "live-comments.webp": {
+        "sha256": "1ed5cd32cfdf618c1d5dd8780d86c269f2d9398e81626f431cee653c231599d3",
+        "size": [
+          700,
+          1515
+        ]
+      },
+      "live-comments-s.webp": {
+        "sha256": "43173ab10ceb311d3b473d13ba74039a4cc66911ae86b7ccd03bfb1021ee8a11",
+        "size": [
+          320,
+          693
+        ]
+      }
+    }
   }
 ]

@@ -28,6 +28,8 @@
 from __future__ import annotations
 
 import json
+from functools import cache
+from hashlib import sha256
 import re
 import subprocess
 import sys
@@ -104,12 +106,14 @@ def store_logos() -> dict[str, tuple[str, tuple[int, int, int, int]]]:
     return table
 
 
-def intro_frames() -> dict[str, dict]:
-    frames = {}
-    pattern = r"^\s*(\w+): \{width: (\d+), left: (-?\d+), top: (-?\d+)(?:, fade: (\d+))?(?:, right: ([\d.]+))?\},"
-    for cid, width, left, top, fade, right in re.findall(pattern, read("remake/js/vn/intro-graphic.js"), re.M):
-        frames[cid] = {"width": int(width), "left": int(left), "top": int(top), "fade": fade and int(fade), "right": right}
-    return frames
+@cache
+def cast_sources() -> dict:
+    """本編の採用表と実際に使う選択処理を再利用する（手描き版・別名・縦版も同じ）。"""
+    result = subprocess.run(
+        ["node", str(PROMO / "tools" / "cast-sources.mjs"), *CAST_MAIN, *CAST_SUB],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    )
+    return json.loads(result.stdout)
 
 
 def load(path: Path) -> Image.Image:
@@ -251,11 +255,9 @@ def build_story() -> None:
 
 
 def build_cast() -> None:
-    intro = GAME / "ui" / "character_intros" / "graphic"
-    sprites = GAME / "sprites" / "character_variants" / "new"
-    faces = GAME / "ui" / "face_icons" / "new"
+    art = cast_sources()
     for cid in CAST_MAIN:
-        stand = load(sprites / cid / f"chr_{cid}_normal.webp").convert("RGBA")
+        stand = load(ROOT / art[cid]["stand"]).convert("RGBA")
         # 左右の透明な余白を落とし、足元を同じ高さへそろえる（絵の大きさは変えない＝身長差はそのまま）。
         # サイトで人物を狙った位置へ置き、全員が同じ床に立つようにするため
         if not LIST_ONLY:
@@ -265,19 +267,21 @@ def build_cast() -> None:
             stand = canvas
         save(stand, f"chara/{cid}-stand.webp", quality=86)
     for cid in CAST_MAIN:
-        save(load(faces / f"face_{cid}.webp").convert("RGBA"), f"chara/{cid}-face.webp", quality=88)
-        save(fit_width(load(intro / f"{cid}.webp").convert("RGBA"), 880), f"chara/{cid}-graphic.webp", quality=84)
-        save(fit_width(load(intro / f"bg_{cid}.webp").convert("RGB"), 1600), f"chara/{cid}-bg.webp", quality=76)
+        save(load(ROOT / art[cid]["face"]).convert("RGBA"), f"chara/{cid}-face.webp", quality=88)
+        save(fit_width(load(ROOT / art[cid]["graphic"]).convert("RGBA"), 880), f"chara/{cid}-graphic.webp", quality=84)
+        if art[cid]["mobile"] != art[cid]["graphic"]:
+            save(fit_width(load(ROOT / art[cid]["mobile"]).convert("RGBA"), 880), f"chara/{cid}-graphic-m.webp", quality=84)
+        save(fit_width(load(ROOT / art[cid]["background"]).convert("RGB"), 1600), f"chara/{cid}-bg.webp", quality=76)
         # スマホでは縦長の舞台（3:4）に背景の右寄りだけが見える。見える所だけを切り出した軽い絵も作る
         # （切り出す位置は CSS の .cast-bg の横の位置 CAST_BG_FOCUS と同じ。見た目は変わらない）
-        backdrop = load(intro / f"bg_{cid}.webp").convert("RGB")
+        backdrop = load(ROOT / art[cid]["background"]).convert("RGB")
         if not LIST_ONLY:
             crop_w = round(backdrop.height * 3 / 4)
             left = round((backdrop.width - crop_w) * CAST_BG_FOCUS)
             backdrop = backdrop.crop((left, 0, left + crop_w, backdrop.height))
         save(backdrop, f"chara/{cid}-bg-m.webp", quality=76)
     for cid in CAST_SUB:  # 大会の人びとは、立ち絵の胸から上
-        stand = load(sprites / cid / f"chr_{cid}_normal.webp").convert("RGBA")
+        stand = load(ROOT / art[cid]["stand"]).convert("RGBA")
         if LIST_ONLY:
             save(stand, f"chara/{cid}-bust.webp")
             continue
@@ -337,7 +341,10 @@ def write_record(partial: bool) -> None:
     outputs = {**previous.get("outputs", {}), **records} if partial else dict(records)
     outputs = {rel: sources for rel, sources in outputs.items() if (OUT / rel).exists()}  # 消した絵は記録からも外す
     needed = sorted({src for sources in outputs.values() for src in sources})
-    ids = {**blob_ids(needed), **kept}  # 書き出さなかった絵は、書き出したときの版のまま
+    # 一部だけ作り直した時、触れていない絵の元の版を「今」に動かさない。
+    used_now = {src for sources in records.values() for src in sources}
+    reused = {src for rel, sources in outputs.items() if rel not in records for src in sources}
+    ids = {**previous.get("sources", {}), **blob_ids(sorted(used_now - reused)), **kept}
     data = {
         "note": "promo/tools/build_images.py が書く記録。outputs＝サイトの絵が元にしたゲームの絵、sources＝書き出したときの版（Git の blob）。手で直さない。",
         "outputs": dict(sorted(outputs.items())),
@@ -393,23 +400,41 @@ def sync_html() -> None:
 
     html = re.sub(r"<img\b[^>]*>", size, html)
 
-    frames = intro_frames()
+    frames = cast_sources()
 
     def place(match: re.Match) -> str:
         cid, style = match.group(1), match.group(2)
-        frame = frames.get("rei" if cid == "kuraudo" else cid)
+        info = frames.get("rei" if cid == "kuraudo" else cid, {})
+        frame = info.get("frame")
         if not frame:
             return match.group(0)
         accent = re.search(r"--accent:[^;]+", style).group(0)
         parts = [accent, f"--gw:{frame['width'] / 1280 * 100:.3f}%", f"--gl:{frame['left'] / 1280 * 100:.3f}%", f"--gt:{frame['top'] / 720 * 100:.3f}%"]
-        if frame["fade"]:
+        vertical = frame.get("vertical")
+        if vertical:
+            parts += [f"--mgw:{vertical['width']:.3f}%", f"--mgl:{vertical['left']:.3f}%", f"--mgt:{vertical['top']:.3f}%"]
+        if frame.get("fade"):
             parts.append(f"--gfade:{100 - frame['fade']}%")
-        if frame["right"]:
+        if frame.get("right"):
             parts.append(f"--gright:{frame['right']}%")
         return f'<article class="cast" id="cast-{cid}" data-cast="{cid}" style="{";".join(parts)}"'
 
     html = re.sub(r'<article class="cast" id="cast-(\w+)" data-cast="\w+" style="([^"]*)"', place, html)
-    page.write_text(html, encoding="utf-8")
+    page.write_text(version_media(html), encoding="utf-8")
+
+
+def version_media(html: str) -> str:
+    """差し替えた絵は別URLになるよう、公開する実ファイルの内容で版を付ける。"""
+    @cache
+    def version(path: str) -> str | None:
+        target = PROMO / path
+        return sha256(target.read_bytes()).hexdigest()[:12] if target.is_file() else None
+
+    def stamp(match: re.Match) -> str:
+        path = match.group(1)
+        token = version(path)
+        return f"{path}?v={token}" if token else match.group(0)
+    return re.sub(r"(img/[a-zA-Z0-9_./-]+\.webp)(?:\?v=[0-9a-f]{12})?", stamp, html)
 
 
 def main() -> None:

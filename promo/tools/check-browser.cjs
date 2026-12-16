@@ -173,7 +173,7 @@ const sizes = [
       await dialog.locator(".lightbox-close").click();
 
       const hero = await page.locator(".hero .kv.is-on").evaluate((img) => img.currentSrc.split("/").pop());
-      assert.match(hero, width <= 820 ? /kv-town-tall\.webp$/ : /kv-town(?:-s)?\.webp$/);
+      assert.match(new URL(hero, entry).pathname, width <= 820 ? /kv-town-tall\.webp$/ : /kv-town(?:-s)?\.webp$/);
       assert.deepEqual(errors, [], name + " errors");
       results.push({ name, width, height, hero, playBottom: Math.round(box.y + box.height), modalWidth: Math.round(portrait.boundsW), modalHeight: Math.round(portrait.boundsH) });
       await page.close();
