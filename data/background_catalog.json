@@ -370,6 +370,17 @@
    "blob": "0a3fe3964f6208d59a9ac0888ce98b70da913dfc",
    "accepted": "2026-11-02 規格制定前の既存絵。暗い赤の部屋は演出（2048x768）"
   },
+  "bg_doctor_lab.png": {
+   "place": "doctor_lab",
+   "time": "",
+   "weather": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 148,
+   "blob": "bf5a49a65c69aaf69bc4d2702d50e76abd99f2b6"
+  },
   "bg_dubai_airport_day.png": {
    "place": "dubai_airport",
    "time": "day",
@@ -1044,6 +1055,17 @@
    "luma": 87,
    "blob": "a154d2e89e15beebc1fb0fb87cb3012ab239d3a5",
    "accepted": "2026-11-11 オーナー全採用（#3285）。Codex の内蔵生成の上限 1672x941 の原寸で使う"
+  },
+  "bg_shisha9000.png": {
+   "place": "shisha9000",
+   "time": "",
+   "weather": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "luma": 119,
+   "blob": "684157551de815a6d1acbe22cbb9243331a6b60c"
   },
   "bg_shishark.png": {
    "place": "shishark",
