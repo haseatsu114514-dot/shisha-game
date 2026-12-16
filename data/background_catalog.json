@@ -789,12 +789,12 @@
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 35,
-   "blob": "d51785b304c54936de9d15d04e18b9f9acd64d08",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 40,
+   "blob": "f8a2c985504c5226fcd5ea3ac026cd8251460625",
+   "note": "2026-12-17 #5551 で作り直し（看板に店名・窓内に台のシルエット、1920x1080 化）"
   },
   "bg_kumogama_studio_day.png": {
    "place": "kumogama_studio",
@@ -1699,8 +1699,9 @@
     1080
    ],
    "luma": 67,
-   "blob": "a2cec848ddce5f149a9f2c958d199dbe54101cab",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "blob": "2e7d6c2cd9c797001c82da3da4103d77ea7ab545",
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 で作り直し（棚のフレーバー類・完品シーシャ・カウンター小物）"
   },
   "peppermint.png": {
    "place": "peppermint",
