@@ -49,6 +49,12 @@ const LIME_REPLY_NUDGE_DAYS = 3;
 const POLITE = new Set(["sumi", "sensu", "uezono"]);
 const originId = (item) => item.originId || item.msg?.origin_id || item.id;
 const importantInvite = (m) => m.type === "invitation" && !!m.important;
+// #5607: 受信済みでも、王煙楼がこれから送る返事には現行の文面を使う。過去の吹き出しは残す。
+function invitationDeclineResponse(item, source) {
+  const id = originId(item);
+  if (id !== "lime_wang_tonari_visit") return item.msg.decline_response;
+  return (source || DB.lime.find((m) => m.id === id))?.decline_response ?? item.msg.decline_response;
+}
 const needsResend = (id) => (state.inbox || []).some((item) => originId(item) === id && item.needsResend);
 // 以前「今日は断る」と返した初回の私服の誘いも、第5章の地元で、名乗りを聞くまで再案内する。
 const mintoNameInvite = id => state.chapter === 5 && id === "lime_minto_first_holiday"
@@ -108,15 +114,18 @@ export function scheduledInvitation(m, opts = {}) {
   if (schedule.closed_on == null) delete resolved.closed_on;
   // 台本に臨時休業用の書き出しがあれば、挨拶・誘いを足すのではなく元の書き出しを差し替える。
   const opening = schedule.temporary_closed && m.temporary_opening_text;
-  resolved.messages = (m.messages || []).map((line, index) => {
-    const override = index === 0 && opening;
+  const renderLine = (line, override) => {
     if (typeof line === "string") return render(override || line);
     return typeof line?.text === "string" ? { ...line, text: render(override || line.text) } : { ...line };
-  });
+  };
+  resolved.messages = (m.messages || []).map((line, index) => renderLine(line, index === 0 && opening));
+  if (m.reminder_messages?.length) resolved.reminder_messages = m.reminder_messages.map((line) => renderLine(line));
   if (schedule.temporary_closed && !opening && !JSON.stringify(m.messages).includes("{privateContext}")) {
     const preface = DB.limeTemplates.temporary_closure_preface;
     const text = preface[m.sender] || preface.fallback;
     resolved.messages.unshift({ sender: m.sender, text });
+    // 再案内では初回の本文を使わなくても、当日の臨時休業は伝える。
+    resolved.reminder_messages?.unshift({ sender: m.sender, text });
   }
   if (m.reminder_text) resolved.reminder_text = render(m.reminder_text);
   if (m.accept_text) resolved.accept_text = render(m.accept_text);
@@ -1186,7 +1195,8 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
     other.needsResend = importantInvite(source);
     // 相手の文面をまだ読んでいなければ未読のまま。返信と理由は後からトークで確認できる。
     (other.log ||= []).push({ me: true, text });
-    if (m.decline_response?.text) other.log.push({ me: false, text: m.decline_response.text });
+    const response = invitationDeclineResponse(other, source);
+    if (response?.text) other.log.push({ me: false, text: response.text });
     other.log.push({ note: other.needsResend
       ? "先にした約束と重なったため、今回は断った。また都合の合う日に誘ってくれるそうだ"
       : "先にした約束と重なったため、今回は断った" });
@@ -1327,9 +1337,10 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         item.needsResend = true;
         delete state.flags[`_invited_${originId(item)}`];
       }
-      if (m.decline_response) item.log.push({ me: false, text: m.decline_response.text });
+      const response = invitationDeclineResponse(item);
+      if (response) item.log.push({ me: false, text: response.text });
       await ui.bubble(pick.text, true);
-      if (alive() && state === session && m.decline_response) await ui.bubble(m.decline_response.text, false, from);
+      if (alive() && state === session && response) await ui.bubble(response.text, false, from);
     }
     return;
   }
