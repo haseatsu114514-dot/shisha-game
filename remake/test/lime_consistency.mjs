@@ -464,6 +464,8 @@ reset({ day: 8, story: { adam: 4 } }); assert(!phone.morningMessages({ fixedNigh
 state.day = 5; assert(!phone.morningMessages().some((m) => m.id === "lime_adam_arcade_after_close"));
 state.day = 11; state.inbox.push(item(arcade, { day: 8, read: true })); state.limeRead.push(arcade.id);
 const arcadeRetry = phone.morningMessages().find((m) => m.sender === "adam"); assert.equal(arcadeRetry.origin_id, "lime_adam_arcade_after_close"); assert(arcadeRetry.id.includes("_retry_c1_d11"));
+// 再案内は reminder_text だけ（#5606）。初回の挨拶・説明を再掲しない
+assert.equal(JSON.stringify(arcadeRetry.messages), JSON.stringify(["先日のリンゴの探求、まだ道は開かれている。今夜、閉店後ならどうだ"]));
 state.flags._adam_arcade_done = true; assert(!phone.morningMessages().some((m) => m.accept_event === "ch1_adam_outing_dagurikura"));
 
 // 店休日以外は閉店後、固定夜イベントの日は昼へ無理に振り替えない。

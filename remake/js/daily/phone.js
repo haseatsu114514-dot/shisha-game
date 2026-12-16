@@ -358,7 +358,8 @@ export function morningMessages(opts = {}) {
     if (delivered.has(id)) continue;
     // 大会の朝の応援と、日を改めて届く大事な誘いは必ず届く
     add(again ? { ...m, id, origin_id: m.id, important: importantInvite(m) || needsResend(m.id),
-      messages: [m.reminder_text || "この前のお誘い、また都合が合えば。", ...(m.messages || [])] } : m,
+      // 再案内は reminder_text だけで届ける（#5606）。初回の messages を後ろへ足すと、挨拶や時点の説明まで再掲され同じ誘いを二度尋ねる形になる
+      messages: [m.reminder_text || "この前のお誘い、また都合が合えば。"] } : m,
     opts.tournamentDay || again ? "must" : storyPaceClass(m), { expiring: m.trigger_condition === "lime_exchanged" });
   }
   // 物語の約束がある朝はデートを出さず、記念日も約束を伴わない文面にする。
