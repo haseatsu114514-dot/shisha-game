@@ -556,6 +556,9 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   inset: 22% auto auto 0; padding-inline: 5% 9%; text-align: left;
   clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
 }
+/* 一対一の下段は、眼鏡や横顔に名札を重ねず、中央のVSのすぐ下に置く。 */
+.battle-vs[data-count="2"] .vs-strip:nth-child(2) .vs-id { top: 15cqw; }
+.battle-vs[data-count="2"] .vs-strip:nth-child(2) .vs-zoom { top: 48%; }
 .vs-id b { display: block; letter-spacing: .04em; font: 700 min(12cqw, 52cqw / var(--letters))/1.22 var(--serif); }
 .vs-id span { font: 700 3.9cqw/1.6 var(--font); letter-spacing: .09em; color: #fffdf8; }
 .vs-word, .vs-mark { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }

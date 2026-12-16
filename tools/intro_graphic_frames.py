@@ -35,24 +35,26 @@ RIGHT_EDGE = 640  # 人物はこの線より右に出さない（名前・一言
 SKIP = {"pakki"}  # マスコットは全身で見せるので、共通の配置のまま
 SAFE_TOP_IDS = {"master_hookah", "emil", "da_silva", "yoru", "sheikh", "mukai_master", "rei"}
 MAX_FRAME_WIDTH = {"da_silva": 900, "emil": 1024, "mukai_master": 1024}
-MIN_VERTICAL_WIDTH = {"dr_kemuri": 58, "hajime": 62, "naru": 88, "noor": 62.5, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。noor はオーナー指示で気持ち大きめ（2026-12-06）。
+MIN_VERTICAL_WIDTH = {"hajime": 62, "naru": 88, "noor": 62.5, "sumi": 80}  # 縦画面で他キャラと頭の大きさを揃える下限（#4853）。noor はオーナー指示で気持ち大きめ（2026-12-06）。
 # 縦画面を見て、斜め向きや帽子・髪のボリュームに合わせて調整した原画上の中心。
 VERTICAL_FOCUS_X = {
-    "dr_kemuri": 512,
+    "dr_kemuri": 474,
     "emil": 537,
     "hajime": 509,
     "hiyori": 460,
     "naru": 490,
     "noor": 496,
     "rei": 532,
+    "saku": 487,
     "sheikh": 508,
     "shisha_9000": 581,
+    "steve": 479,
     "sumi": 500,
     "tsumugi": 530,
     "volk": 586,
 }
 # 縦画面で拡大した際に顎が下がりすぎないよう、top を詰める量（#4853 の実測補正）。
-VERTICAL_TOP_OFFSET = {"dr_kemuri": -1.18, "hajime": -0.9, "naru": -0.8, "sumi": 0.11}
+VERTICAL_TOP_OFFSET = {"hajime": -0.9, "naru": -0.8, "sumi": 0.11}
 SAFE_HAND_LEFT = {"adam": -110, "emil": -170, "mukai_master": -200, "rei": -310}
 
 

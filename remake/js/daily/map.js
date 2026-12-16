@@ -19,6 +19,7 @@ import { isRainy, tomorrowForecast } from "./weather.js";
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
 import { spotPeople } from "./spot-people.js";
+import { battleEntries, isBattleVenue } from "./battle-trial.js";
 import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
@@ -40,7 +41,7 @@ const DESTINATION_THEMES = {
 };
 const ACTIVITY_SIGNS = new Set(["game", "gym", "cinema", "dj", "workshop"]);
 
-function destinationType(spot, locked, known) {
+export function destinationType(spot, locked, known) {
   if (locked) return "locked";
   if (!known && spot.unknownLabel) return "unknown";
   if (spot.boardOnly || spot.reflect || spot.place === "shrine" || spot.place === "mosque") return "board";
@@ -57,8 +58,8 @@ function peopleRow(people) {
   if (!people.length) return null;
   return el("span.pin-people", { "aria-label": `在店：${people.map(p => p.name).join("、")}` }, people.map(person => {
     const face = person.known && faceIconUrl(person.id);
-    return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role } })
-      : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role }, html:
+    return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" } })
+      : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" }, html:
         '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 30v-4a11 11 0 0 1 22 0v4Z"/></svg><b>?</b>' });
   }));
 }
@@ -255,7 +256,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
+function openMap({ allowBattle = false, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -656,11 +657,21 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
       const speech = `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
+      const acceptsBattle = allowBattle && !guide && !locked && isBattleVenue(s.id, category);
+      const battleBlocked = acceptsBattle && !av.ok && !spotAvailability(s, { visitBlock, battle: true }).ok;
+      const challenge = acceptsBattle ? charId => {
+        if (moving || revealing || state !== owner || root.classList.contains("done")) return;
+        if (!spotAvailability(s, { visitBlock, battle: true }).ok) return;
+        const entries = battleEntries(state, { id: s.id, category, people: spotPeople(s, { visitBlock }) });
+        if (!entries.some(entry => entry.charId === charId && entry.enabled)) return;
+        interruptMap({ battle: charId, background: s.preview || SPOT_PREVIEW[s.id] || s.bg,
+          backgroundUrl: s.previewUrl || s.bgUrl });
+      } : null;
       if (destinations) {
         const shop = ["rival", "store", "baito", "shop"].includes(s.theme) && s.id !== "ch4_dubai_naru";
         const residents = people.map(p => ({
           name: shop && p.role === "owner" && p.name === "見知らぬ客" ? "？？？" : p.name,
-          src: p.known && faceIconUrl(p.id) || "", role: p.role,
+          id: p.known ? p.id : null, src: p.known && faceIconUrl(p.id) || "", role: p.role,
         }));
         const pin = {
           id: s.id, name: caption, category, status, cost: locked ? 0 : cost,
@@ -671,7 +682,7 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
           lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
           speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
           x: s.x, y: s.y, artwork: facility || logo,
-          hidden: reveals.includes(s.id),
+          hidden: reveals.includes(s.id), challenge, battleBlocked,
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
         // 店の受付は通常の入店と独立。段取りが変わったらLIMEと同じく、行動を使わず地図を更新する。
@@ -723,6 +734,8 @@ function openMap({ notice = "", reminder = "", visitReminder = "", eventPin = nu
         btn.style.setProperty('--facility-art-height', crop.style.height);
         for (const axis of ['x', 'y']) btn.style.setProperty(`--facility-badge-${axis}`, facility.style.getPropertyValue(`--facility-badge-${axis}`));
       }
+      btn.challenge = challenge;
+      btn.battleBlocked = battleBlocked;
       const revealIndex = reveals.indexOf(s.id);
       if (revealIndex >= 0) {
         btn.style.visibility = "hidden";

@@ -247,7 +247,7 @@ export function createCraftScene(frame) {
   let rankGrade = "", countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
-  let servingArt;
+  let servingArt, rivalHint;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
@@ -281,6 +281,8 @@ export function createCraftScene(frame) {
   function mount(nextDef, nextPanel) {
     view?.leave?.();
     view?.pic.remove();
+    rivalHint?.remove();
+    rivalHint = null;
     viewDef = nextDef; panel = nextPanel;
     servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
     view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
@@ -288,6 +290,16 @@ export function createCraftScene(frame) {
     coach.classList.remove("quiet");
     coachText = null;
     if (view) pic.append(view.pic);
+    // 通常の制作には対戦用台詞を読み込まない。読込中に画面が切り替わったら破棄する。
+    const cs = view && sessionAtBench(bench);
+    if (cs?.rival) {
+      const target = view;
+      import("./craft/rival.js").then(({ rivalBenchHint }) => {
+        if (view !== target) return;
+        rivalHint = rivalBenchHint(cs, nextDef.id);
+        if (rivalHint) root.append(rivalHint);
+      }).catch(error => console.warn("対戦相手の表示を省略しました", error));
+    }
     ctrl.replaceChildren(...(view ? [view.ctrl] : []));
   }
 

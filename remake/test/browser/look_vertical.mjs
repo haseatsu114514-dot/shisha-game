@@ -1174,29 +1174,63 @@ await suite(suiteName, async (runCheck) => {
     assert(await badge.locator(".vt-battle-new").isVisible());
     assert.equal(await page.locator(t("vt-a")).innerText(), "行く");
     const progress = () => page.evaluate(async () => {
-      const { day, slot, stamina, money } = (await import("./js/core/state.js")).state;
-      return { day, slot, stamina, money };
+      const { day, slot, stamina, money, inventory, flavorMastery } = (await import("./js/core/state.js")).state;
+      return { day, slot, stamina, money, inventory, flavorMastery };
     });
     await manual(page);
     const before = await progress();
     const duel = page.locator('.battle-vs[data-count="2"]');
-    for (const response of ["やめる", "挑む"]) {
-      await badge.tap();
-      await page.locator(".vt-shell button:visible").getByText(response, { exact: true }).first().tap();
-      if (response === "挑む") {
-        await duel.waitFor();
-        assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
-        await duel.tap();
-      }
-      await waitScene(page, "map");
-      assert.equal(await duel.count(), 0);
-      assert.deepEqual(await progress(), before);
-      assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
-    }
+    await badge.tap();
+    const offer = page.locator(t("rival-invite"));
+    await offer.waitFor();
+    assert.equal(await offer.locator(".rb-guest").count(), 3);
+    assert.match(await offer.innerText(), /2票で勝利/);
+    assert.match(await offer.innerText(), /無料/);
+    await page.locator(t("vt-battle-cancel")).tap();
+    await waitScene(page, "map");
+    assert.equal(await duel.count(), 0);
+    assert.deepEqual(await progress(), before);
+    assert.equal(await badge.locator(".vt-battle-new").isVisible(), false);
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await badge.locator(".vt-battle-ink").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
     await checkPosition();
+    for (const skill of ["bad", "good"]) {
+      await manual(page);
+      await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = null; });
+      if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+      await badge.tap();
+      await page.locator(t("vt-battle-go")).tap();
+      await duel.waitFor();
+      assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
+      await page.evaluate(async skill => {
+        (await import("./js/craft/session.js")).craftTest.auto = skill;
+        (await import("./js/vn/engine.js")).vnTest.turbo = true;
+      }, skill);
+      await duel.tap();
+      await waitScene(page, "craft");
+      const result = page.locator(t("rival-result"));
+      await result.waitFor({ timeout: 90000 });
+      assert.equal(await result.getAttribute("data-outcome"), skill === "good" ? "win" : "lose");
+      if (skill === "good") assert.equal(await result.locator(".rb-vote[data-phase=final]").count(), 3);
+      await page.locator(t("rival-result-next")).tap();
+      await waitScene(page, "map", 90000);
+      assert.deepEqual(await progress(), before);
+      const outcome = await page.evaluate(async () => {
+        const { state } = await import("./js/core/state.js");
+        return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
+      });
+      assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
+    }
+    await manual(page);
+    if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
+    await badge.tap();
+    assert.equal(await page.locator(t("vt-battle-go")).count(), 0);
+    await page.locator(t("rival-book")).tap();
+    assert.match(await offer.innerText(), /1勝 1敗/);
+    await page.locator(t("rival-book-back")).tap();
+    await page.locator(t("vt-battle-cancel")).tap();
+    assert.deepEqual(await progress(), before);
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-shop-and-choice", async (page) => {
@@ -2854,7 +2888,7 @@ await suite(suiteName, async (runCheck) => {
         artSize: [art.naturalWidth, art.naturalHeight],
         hidden: (art.offsetTop + art.offsetHeight - px(band, "top")) / u, sayFits: say.scrollHeight <= say.clientHeight + 1 };
     });
-    for (const id of ["minto", "tsumugi", "dr_charcoal", "kuraudo"]) {
+    for (const id of ["minto", "tsumugi", "ayatori", "steve", "dr_charcoal", "kuraudo"]) {
       await page.evaluate((id) => import("./js/vn/intro.js").then(({ playIntro }) => { window.introRun = playIntro(id); }), id);
       await page.locator(`.vt-cv:not([hidden])[data-char="${id}"] .vt-cv-name`).waitFor({ timeout: 20000 });
       const short = await measure();
@@ -2877,7 +2911,7 @@ await suite(suiteName, async (runCheck) => {
       assert.deepEqual(outside, [], `${id}: the name, its reading and the small second name stay inside the band`);
       await page.setViewportSize(TALL.viewport);
       const tall = await measure();
-      assert(tall.k <= (id === "dr_charcoal" ? 0.95 : 0.87) && tall.k < 1, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
+      assert(tall.k <= 0.87, `${id}: the figure is pulled back on a tall phone too ${JSON.stringify(tall)}`);
       assert(short.k < tall.k - 0.1, `${id}: the shorter the screen, the further the figure is pulled back ${JSON.stringify({ short, tall })}`);
       assert(tall.hidden >= 1.7 && tall.sayFits, `${id}: tall phone ${JSON.stringify(tall)}`);
       await page.setViewportSize(SHORT.viewport);
@@ -5244,6 +5278,17 @@ await suite(suiteName, async (runCheck) => {
     await truck.evaluate(image => image.decode());
     assert.match(await truck.getAttribute("src"), /\/map-facilities-delivery-truck-teal\.webp$/);
     await assertPadHome(page, "chapter 5 map");
+    // 帰国済みだが博士の met がない旧セーブでも、tonariの記録に挑める。見るだけでは約束しない。
+    const tonari = page.locator('.vt-pin[data-spot="tonari"]');
+    if (await tonari.getAttribute("aria-current") !== "true") await tonari.locator(".vt-pin-hit").evaluate(node => node.click());
+    await page.locator(t("vt-battle")).tap();
+    const offer = page.locator(t("rival-invite"));
+    await offer.waitFor();
+    assert.match(await offer.innerText(), /博士の記録/);
+    assert.match(await offer.innerText(), /何度でも挑める/);
+    assert.doesNotMatch(await offer.innerText(), /練習/);
+    await page.locator(t("vt-battle-cancel")).tap();
+    assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.flags._battle_promises?.dr_charcoal), undefined);
   }, { ...TALL, pageEntry: entry });
 
   await check("standing-portrait-is-speaker-only-and-centered", async (page) => {

@@ -8,6 +8,7 @@
 // - 初めて記録を作る時（この機能が入った後の最初の保存）は、全セーブ枠とコレクションの記録から、すでに満たした条件を
 //   知らせずに補完する（日時は「過去の記録」）。
 // - 試遊・確認用のページ（*-preview.html など）では記録しない。本編（index.html）だけが獲得できる。
+import { BATTLE_ROSTER } from "./battle-roster.js";
 import { emit } from "./bus.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { AWARDS, AWARD_BY_ID, AWARD_CHARACTERS, AUTO_AWARDS, FLOOR_GUEST_AWARDS } from "./awards-data.js";
@@ -72,6 +73,8 @@ const purikuraModes = (s, progress) => new Set([
  */
 export const AWARD_CHECKS = Object.freeze({
   // 第1章は優勝しないと先へ進めない。発表（victory.revealed）より前の保存では知らせない。
+  rival_first: s => BATTLE_ROSTER.some(id => flagsOf(s)._battle_wins?.[id] === true),
+  rival_all: s => BATTLE_ROSTER.every(id => flagsOf(s)._battle_wins?.[id] === true),
   first_crown: s => chapterCleared(s, 1) || s?.chapter === 1 && (s?.tournament?.victory?.revealed === true || s?.phase === "aftermath"),
   ch1_clear: s => chapterCleared(s, 1),
   ch2_clear: s => chapterCleared(s, 2),

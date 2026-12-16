@@ -130,7 +130,11 @@ export function newSession(mode) {
 let bench = null;
 const BENCH_LOADING_LABEL = "作業台を準備しています…";
 
-const benchBackdrop = cs => bgUrl(benchBgRef(cs), timeOfDay());
+const benchBackdrop = cs => {
+  const bg = cs.rival?.bg && String(cs.rival.bg);
+  if (bg && !bg.startsWith("res://")) return bg;
+  return (bg && bgUrl(bg, timeOfDay())) || bgUrl(benchBgRef(cs), timeOfDay());
+};
 const usesSmokeArt = step => ["timer", "steam", "pull", "care", "care1", "care2"].includes(step);
 const PORTRAIT_CRAFT_STEPS = new Set(["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull", "care", "care1", "care2"]);
 const isPortraitMode = () => globalThis.document?.documentElement?.dataset?.vt === "on";
@@ -463,7 +467,7 @@ export async function explainStepOnce(cs, id, panelId = id, { hasRegulation = fa
   // 課題の配合と本番用タイマーでは、練習の固定レシピ・時間を案内しない。
   const match = cs.mode === "tournament";
   const rehearsal = cs.mode === "rehearsal";
-  const useCurrentHelp = (id === "mix" && (match || (rehearsal && hasRegulation)))
+  const useCurrentHelp = (id === "mix" && (match || cs.practiceKind === "rival_battle" || (rehearsal && hasRegulation)))
     || (id === "timer" && (match || rehearsal));
   const text = cs.lessonHelp?.[id]?.detail || (useCurrentHelp ? "" : TUTORIAL_STEP_HELP[id]?.detail) || b.guide.note.textContent;
   if (!text) { seen[id] = true; return true; }
@@ -636,7 +640,7 @@ export function strainBench(cs, stamina = 4) {
   const progress = (cs.strainRemainder || 0) + rate;
   cs.strain = (cs.strain || 0) + Math.floor(progress);
   cs.strainRemainder = progress - Math.floor(progress);
-  addStamina(-stamina * rate);
+  if (cs.practiceKind !== "rival_battle") addStamina(-stamina * rate);
   const now = growthCraftCondition(state, cs.mode, currentCondition()), order = ["green", "yellow", "red"];
   if (order.indexOf(now.health) > order.indexOf(cs.condition?.health ?? "yellow")) cs.condition = now;
   if (bench?.cs === cs) {

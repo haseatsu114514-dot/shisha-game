@@ -132,7 +132,9 @@ export const mixView = {
       coach(bench) {
         const progress = panel?.querySelector(".reg-line")?.dataset.progress;
         if (progress) return progress;
-        const plan = mixHeatPlan(sessionAtBench(bench));
+        const cs = sessionAtBench(bench);
+        const plan = mixHeatPlan(cs);
+        if (cs?.rival && !plan) return "合計12g以上だ。上のVSで常連の好みを見られるぞ";
         const regulation = panel?.querySelector(".reg-line:not(.ok)")?.textContent;
         return plan ? [regulation, plan].filter(Boolean).join("。") : bench.querySelector(".bench-hint")?.textContent || "";
       },

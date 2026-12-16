@@ -123,6 +123,46 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   assert.deepEqual(await visit("minto"), ["visit", "end"]);
 }
 
+// 帰国後、過去の章で取り逃した約束を初めて交わす。世界大会の後なので練習にはしない。
+for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
+  const s = core.newGame();
+  Object.assign(s, { chapter: 5, day: 90, phase: "daily" });
+  s.met[id] = true;
+  s.affinity[id] = 20;
+  s.flags._ch5_shop_talks = { [shop]: 1 };
+  const result = await visit(shop, { onRead: scene => {
+    const text = scene.lines.map(line => line.text).join("");
+    assert.doesNotMatch(text, /リハーサル|練習|稽古|味が戻ったら/);
+    assert(scene.lines.some(line => line.speaker === id));
+    return { id: scene.dialogue_id };
+  } });
+  assert.deepEqual(result, ["visit", "battle_promise_" + id, "end"]);
+  assert.equal(entry(core.load(), shop).needsPromise, false);
+}
+
+// 今回の来店中に盃を交わした場合も、以前から盃を交わしていた場合も、誘いでは「兄弟」と呼ぶ。
+for (const earlier of [false, true]) {
+  const s = core.newGame();
+  Object.assign(s, { chapter: 2, day: 22, phase: "daily" });
+  s.met.kumicho = true;
+  s.affinity.kumicho = 66;
+  s.flags._ch2_talks = { kumicho: 3 };
+  if (earlier) {
+    s.finales.kumicho = true;
+    s.flags._ch2_taste_distant = true;
+  }
+  assert.deepEqual(await visit("ch2_kumicho", {
+    onVisit: owner => { owner.finales.kumicho = true; },
+    onRead: scene => {
+      const text = scene.lines.map(line => line.text).join("");
+      assert.match(text, /兄弟/);
+      assert.doesNotMatch(text, /あんちゃん/);
+      return { id: scene.dialogue_id };
+    },
+  }), ["visit", "battle_promise_kumicho", "end"]);
+  assert(dialogues.battle_promise_kumicho.lines.some(line => line.text.includes("あんちゃん")), "元の台本は変更しない");
+}
+
 // 帰国後の通い店と、約束の途中のLOAD。どちらの進行にも印を残さない。
 const original = core.newGame();
 original.chapter = 5;

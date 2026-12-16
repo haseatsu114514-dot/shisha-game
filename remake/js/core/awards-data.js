@@ -60,6 +60,7 @@ export const FLOOR_GUEST_AWARDS = Object.freeze([
 export const ROMANCE_AWARDS = Object.freeze(["first_lover", "two_timer", "lovers_2", "lovers_3", "lovers_8", "bonds_all", "solo_clear", "womanizer_clear", "harem_clear"]);
 const REWARDS = Object.freeze({
   first_entry: { exp: 100 },
+  rival_first: { exp: 100 }, rival_all: { any: 2 },
   craft_s: { exp: 100 }, craft_ss: { any: 1 }, smoke_three_stars: { any: 2 },
   // 大会の1位のアワードは経験値（賞金は大会の結果でそのまま渡す。2026-12-04 オーナー「やはり賞金は賞金にして　アワードは何か経験値とかでいいや　一度きりの」）
   first_crown: { exp: 200 }, ch1_clear: { exp: 150 }, ch2_clear: { exp: 200 }, ch3_clear: { exp: 250 },
@@ -120,6 +121,11 @@ export const AWARDS = Object.freeze([
   ...FLOOR_GUEST_AWARDS.map(({ id, count, money, tier, name }) => award(id, tier, "game", name,
     `常連図鑑に ${count} 種類の客を記録する。`,
     { reward: Object.freeze({ money }), forPlatinum: false })),
+  // 地図から挑んだ一台勝負。従来のプラチナの条件は変えない。
+  award("rival_first", "bronze", "game", "常連のお墨付き", "地図から挑んだ一台勝負で初めて勝つ。",
+    { icon: "img/ui/awards/rival-first.svg", forPlatinum: false }),
+  award("rival_all", "gold", "game", "十三の勝ち星", "ひとつの周回で一台勝負の相手13人全員に勝つ。",
+    { icon: "img/ui/awards/rival-all.svg", forPlatinum: false, chapter: 5, revealPhase: "daily", locked: "旅を続け、各地のライバルに挑む。" }),
   // 制作ランク（2026-12-03 オーナー「SSとかも届かせたらアワード欲しい」）: S・SS・SSS の三段
   award("craft_s", "bronze", "game", "煙の一つ星", "本編で完成させた一台の最終制作ランクが S 以上になる。"),
   award("craft_ss", "silver", "game", "煙の二つ星", "本編で完成させた一台の最終制作ランクが SS 以上になる。"),

@@ -2,7 +2,7 @@
 import { state } from "../../../core/state.js";
 import { equippedRigId, isOwnedRig, pickHomeRigId, PRO_RIG, SUMI_RIG } from "../../../core/home-rig-pick.js";
 
-const isMatch = cs => cs.mode === "tournament" || cs.previewCup || cs.previewDuel || cs.practiceOrder === "naru_match";
+const isMatch = cs => cs.mode === "tournament" || cs.previewCup || cs.previewDuel || cs.practiceKind === "rival_battle" || cs.practiceOrder === "naru_match";
 
 export function rigModelName(cs) {
   if (!cs || cs.mode === "tutorial") return null;

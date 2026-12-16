@@ -20,8 +20,8 @@ import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
-import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
-import { modal, toast } from "../../core/ui.js";
+import { battleEntries, markBattleSeen } from "../../daily/battle-trial.js";
+import { toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
 let spotsModule = null;
@@ -144,6 +144,7 @@ function readPins(source, square, region) {
       const name = person.getAttribute("alt") || person.getAttribute("aria-label") || "";
       const role = person.dataset.personRole;
       return {
+        id: person.dataset.personId || null,
         src: person.localName === "img" ? person.currentSrc || person.src : "",
         name: shop && role === "owner" && name === "見知らぬ客" ? "？？？" : name,
         role,
@@ -153,7 +154,7 @@ function readPins(source, square, region) {
     return {
       art: readArt(pin),
       lesson: textOf(pin.querySelector(".lesson-badge")),
-      id: pin.dataset.spot || "",
+      id: pin.dataset.spot || "", challenge: pin.challenge, battleBlocked: pin.battleBlocked,
       name,
       status: textOf(pin.querySelector(".pin-status")),
       badge: badge ? textOf(badge) : "",
@@ -208,7 +209,7 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
-  // ライバルの店の札の「バトルを挑む」（Issue #5161・試作。?battle=1 の時だけ。daily/battle-trial.js）。
+  // ライバルの店の札の「バトルを挑む」（Issue #5161・#5239。入口は daily/battle-trial.js、本体は daily/rival-battle.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
   const battleSub = el("span.vt-battle-label");
@@ -544,44 +545,40 @@ export function createMapScene(frame) {
   }
 
   /** 種別「シーシャ屋」の右隣に置く VS。解禁前は出さない。押せない日は理由を一言。解禁して一度も押していなければ NEW。 */
+  const opponents = pin => pin?.challenge ? battleEntries(state, pin) : [];
   function renderBattle(pin) {
-    const entry = pin && battleEntry(state, pin);
+    const choices = opponents(pin);
+    const entry = choices.find(item => item.enabled) || choices[0];
     battleButton.hidden = !entry;
     if (!entry) return;
-    battleButton.disabled = !entry.enabled;
+    const records = choices.some(item => state.flags._battle_records?.[item.charId] || state.flags._battle_wins?.[item.charId]);
+    battleButton.disabled = !entry.enabled && !records;
     battleButton.dataset.rival = entry.charId;
-    battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
-    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+    battleNew.hidden = !choices.some(item => item.fresh && item.enabled);
+    battleSub.textContent = entry.enabled ? "挑む" : records ? "戦績" : entry.reason;
+    const label = choices.length > 1 ? "相手を選んでバトルを挑む" : (entry.name || "店の主") + "にバトルを挑む";
+    battleButton.setAttribute("aria-label", "VS　" + (entry.enabled ? label : (records ? "戦績を見る　" : "") + entry.reason));
   }
 
-  // 確定した店主とだけ対戦演出を出す。試作中は勝敗を付けず、日・体力・お金を変えない。
+  // 確定までは地図を保つ。閉じた後も持ち主・行き先・受付状態を確かめる。
   let startingDuel = false;
   async function challenge() {
-    const pin = current();
-    const entry = battleEntry(state, pin);
-    const map = liveMap();
-    if (!map || !entry?.enabled || revealSpot || listOpen || startingDuel) return;
-    SE.select?.();
-    markBattleSeen(entry.charId);
-    battleNew.hidden = true;
-    const who = entry.name || "店の主";
-    const go = await modal({
-      title: `${who}にバトルを挑む`,
-      body: "店での練習試合。常連3人が、もう一口吸いたい方を選ぶ。2票で勝ち。大会の出場条件や順位には影響しない。",
-      options: [
-        { label: "挑む", value: true, primary: true, test: "vt-battle-go" },
-        { label: "やめる", value: false, test: "vt-battle-cancel" },
-      ],
-    });
-    if (!go) return;
+    const pin = current(), map = liveMap(), owner = state;
+    const choices = opponents(pin);
+    if (!map || !choices.length || revealSpot || listOpen || startingDuel) return;
     startingDuel = true;
+    const valid = () => state === owner && liveMap() === map && current()?.id === pin.id;
     try {
-      // 読み込み中に移動・ロードした場合、元の店とのVSを次の画面に持ち越さない。
-      const here = () => liveMap() === map && sel === pin.id;
-      const { playDuel } = await import("../../chapters/battle-versus.js");
-      await playDuel(entry.charId, here);
-      if (here()) toast(`（試作）ここから${who}とのバトルが始まる予定`, { ms: 3200 });
+      SE.select();
+      const { chooseRivalBattle } = await import("../../daily/rival-screen.js");
+      if (!valid()) return;
+      const who = await chooseRivalBattle(owner, choices, valid, id => {
+        markBattleSeen(id);
+        renderBattle(pin);
+      });
+      if (who && valid() && opponents(current()).some(item => item.charId === who && item.enabled)) {
+        pin.challenge(who);
+      }
     } finally {
       startingDuel = false;
     }

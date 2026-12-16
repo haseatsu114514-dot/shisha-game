@@ -4,11 +4,20 @@ import { assertFits, baseURL, suite } from "./support.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { TOURNAMENT_PANELS } from "../../js/core/judge-preferences.js";
 import { TOURNAMENT_VENUE_BG } from "../../js/core/tournament-venues.js";
-import { BATTLE_SHOPS } from "../../js/daily/battle-trial.js";
+import { RIVALS } from "../../js/daily/rival-judging.js";
 
 const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
+const mirrored = ["kumicho", "kuraudo", "volk", "da_silva", "shisha_9000"];
+
+async function checkFacing(portraits, ids) {
+  const flips = await portraits.evaluateAll(imgs => imgs.map(img => {
+    const transform = getComputedStyle(img).transform;
+    return transform !== "none" && new DOMMatrix(transform).a < 0;
+  }));
+  assert.deepEqual(flips, ids.map(id => ids.length === 2 && mirrored.includes(id)), ids.join(" / "));
+}
 
 async function eventTitle(page, chapter) {
   const event = page.locator(".battle-vs .vs-event");
@@ -43,6 +52,7 @@ async function closeups(page, count) {
   assert.equal(new Set(marks.map(m => m.src)).size, count);
   assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
   assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
+  await checkFacing(intro.locator(".vs-detail"), marks.map(m => m.id));
   if (count === 4) {
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
       const cut = n.getAnimations().find(a => a.animationName === "vs-arrive");
@@ -73,6 +83,7 @@ async function lineup(page, ids) {
   assert.deepEqual(await players.evaluateAll(nodes => nodes.map(n => n.dataset.id)), ids);
   await page.waitForFunction(() => [...document.querySelectorAll(".battle-vs img")].every(img => img.naturalWidth > 0));
   assert.equal(await players.locator(".vs-art").count(), ids.length);
+  await checkFacing(players.locator(".vs-art"), ids);
   assert.equal(await players.locator(".vs-shop").count(), ids.length);
   assert.doesNotMatch((await page.locator('.vs-fighter:not([data-id="sheikh"])').allTextContents()).join(""), /所属/);
   if (ids.includes("sheikh")) {
@@ -95,7 +106,15 @@ async function lineup(page, ids) {
   assert.equal(new Set(panels.map(p => p.color)).size, ids.length);
   assert.deepEqual(panels.slice(0, 2).map(p => p.color.trim()), ids.length === 2
     ? ["#3150a2", "#b51c37"] : ["#b51c37", "#3150a2"], "一対一は上のはじめが青、四人戦は従来の入場色");
-  assert.equal(await players.locator(".store-logo:not(.missing)").count(), ids.filter(id => !["sheikh", "shisha_9000"].includes(id)).length);
+  assert.equal(await players.locator(".store-logo:not(.missing)").count(),
+    ids.filter(id => !["sheikh", "shisha_9000", "dr_charcoal"].includes(id)).length);
+  if (ids.includes("da_silva")) assert.equal(panels[ids.indexOf("da_silva")].shop, "FESTA");
+  if (ids.includes("dr_charcoal")) {
+    const doctor = panels[ids.indexOf("dr_charcoal")];
+    assert.equal(doctor.name, "チャコール博士の記録");
+    assert.equal(doctor.shop, "SMOKE LAB");
+    assert.equal(await page.locator('.vs-fighter[data-id="dr_charcoal"] .vs-insignia').textContent(), "SL");
+  }
   assert(await page.locator(".vs-volts").isVisible());
   assert(await page.locator(".vs-mark").isVisible());
   assert.equal(await page.locator(".vs-mark img[alt='VS']").count(), 1);
@@ -261,20 +280,68 @@ await suite("battle-versus", async check => {
     await checkCaptions(page);
   }, { ...tall, reducedMotion: "reduce" });
 
+  await check("rival-invite-portraits", async page => {
+    await page.evaluate(async () => { (await import("./js/core/state.js")).newGame().chapter = 5; });
+    for (const charId of Object.keys(RIVALS)) {
+      await page.evaluate(async charId => {
+        const { state } = await import("./js/core/state.js");
+        const { chooseRivalBattle } = await import("./js/daily/rival-screen.js");
+        window.inviteDone = chooseRivalBattle(state, [{ charId, enabled: true }], () => true, () => {});
+      }, charId);
+      const ids = ["hajime", charId];
+      const portraits = page.locator(".rb-portrait");
+      await checkFacing(portraits, ids);
+      const centered = await portraits.evaluateAll(async (imgs, ids) => {
+        const { HEADS } = await import("./js/chapters/battle-versus.js");
+        await Promise.all(imgs.map(img => img.decode()));
+        return imgs.every((img, i) => {
+          const [x, y] = HEADS[ids[i]];
+          const panel = img.closest(".rb-poster").getBoundingClientRect();
+          const art = img.getBoundingClientRect();
+          const flip = getComputedStyle(img).transform !== "none";
+          const cx = (art.left + art.width * (flip ? 100 - x : x) / 100 - panel.left) / panel.width;
+          const cy = (art.top + art.width * y / 100 - panel.top) / panel.height;
+          return cx > .38 && cx < .62 && cy > .35 && cy < .5;
+        });
+      }, ids);
+      assert(centered, charId + "の申込で両者の顔を各枠の中央に置く");
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.inviteDone);
+    }
+  }, tall);
+
   await check("rival-duels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
-    for (const rival of Object.values(BATTLE_SHOPS)) {
+    for (const rival of Object.keys(RIVALS)) {
       await page.evaluate(async rival => {
         const { playDuel } = await import("./js/chapters/battle-versus.js");
-        window.versusDone = playDuel(rival);
+        window.versusDone = playDuel(rival, undefined, { rematch: rival === "dr_charcoal" });
       }, rival);
       await lineup(page, ["hajime", rival]);
+      assert.equal(await page.locator(vs).getAttribute("data-mode"), "still");
+      assert.equal(await page.locator(vs).evaluate(n => n.getAnimations({ subtree: true }).length), 0);
       await checkCaptions(page);
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.versusDone);
       assert.equal(await page.locator(vs).count(), 0);
     }
   }, { ...short, reducedMotion: "reduce" });
+
+  await check("rival-rematch", async page => {
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).newGame();
+      const { playDuel } = await import("./js/chapters/battle-versus.js");
+      window.versusDone = playDuel("da_silva", undefined, { rematch: true });
+    });
+    await lineup(page, ["hajime", "da_silva"]);
+    assert.equal(await page.locator(".vs-call").textContent(), "再戦");
+    assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
+    const duration = await page.locator(vs).evaluate(n => parseFloat(n.style.getPropertyValue("--exit")) + 400);
+    assert(duration >= 3000 && duration <= 4000, "再戦は個人紋から顔合わせまで3〜4秒");
+    await page.touchscreen.tap(140, 300);
+    await page.locator(vs).waitFor({ state: "detached", timeout: 1500 });
+    await page.evaluate(() => window.versusDone);
+  }, tall);
 
   await check("machine-before-first-cup", async page => {
     await seedChapterFive(page);
@@ -295,4 +362,4 @@ await suite("battle-versus", async check => {
     await page.locator("#vn.active").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
   }, { ...short, reducedMotion: "reduce" });
-}, { entry: baseURL + "?look=vertical" });
+}, { entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });

@@ -42,11 +42,11 @@ const STANDING_FACE_X = {
 // 完成絵の frame に当てはめて着地点を出す。個別の安全余白で顔が右へずれる絵にも追従する。
 // pakki は前髪で目が隠れるため口の中心を画像で測った。
 const GRAPHIC_FACE_X = {
-  adam: 490, ageha: 536, da_silva: 520, dr_charcoal: 448, emil: 520,
-  hajime: 576, hiyori: 400, kumicho: 512, ayatori: 528, uezono: 496,
+  adam: 490, ageha: 536, da_silva: 520, dr_charcoal: 468, emil: 520,
+  hajime: 576, hiyori: 400, kumicho: 512, ayatori: 484, uezono: 496,
   maki: 528, mashiro: 496, master_hookah: 500, minto: 512, mukai_master: 535,
   sensu: 448, naru: 464, noor: 470, oneesan: 480, pakki: 520, kuraudo: 496,
-  rio: 512, sai: 512, samechan: 528, sheikh: 505, steve: 560, sumi: 480,
+  rio: 512, sai: 512, samechan: 528, sheikh: 505, steve: 510, sumi: 480,
   tsumugi: 512, volk: 544, yoru: 520, meguru: 482,
 };
 const targetFaceX = (id, frame) => frame.left + frame.width * (GRAPHIC_FACE_X[id] ?? 512) / 1024;

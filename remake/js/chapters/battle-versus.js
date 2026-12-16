@@ -19,20 +19,34 @@ const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
   ayatori: "ch3_enmaku", steve: "ch3_steve", volk: "ch3_volk",
-  master_hookah: "ch4_dubai_longlong",
+  master_hookah: "ch4_dubai_longlong", da_silva: "ch4_festa",
 };
-// 東京の店は看板の和名。シェイクは店章を付けず、9000には研究室の紋を付ける。
-const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB" };
+// 東京の店は看板の和名。シェイクは店章を付けず、博士の記録と9000には研究室の紋を付ける。
+const LABELS = { volk: "鉄の煙", sheikh: "無所属", shisha_9000: "SMOKE LAB", dr_charcoal: "SMOKE LAB" };
 
 // VS の顔合わせ用。原画の幅を100とした [頭の中心X, 中心Y, 頭頂〜顎の高さ]。
 // 帽子・髪飾り・ひげは高さに含めない。縦長のみんとも Y は幅基準で測る。
 // 登場ポスター側の「手・衣装まで入れる」ための倍率や下端の補正はここには掛けない。
-const HEADS = {
+export const HEADS = {
   hajime: [56, 26, 42], naru: [47, 19, 30], adam: [49, 20.8, 30.5], minto: [51, 28.3, 38.5],
   ageha: [52, 26.8, 35.5], kumicho: [51, 23, 39], kuraudo: [52, 14.5, 23],
-  ayatori: [50, 24.5, 35], steve: [54, 17.5, 24], volk: [56.5, 17.8, 26.5],
+  ayatori: [48, 20, 35], steve: [43, 19, 36], volk: [56.5, 17.8, 26.5],
   master_hookah: [50, 23.8, 30.5], sheikh: [49, 22.8, 22.5], shisha_9000: [54, 26, 41.5],
+  da_silva: [50, 23.5, 23.5], dr_charcoal: [46, 20, 34],
 };
+
+// はじめは原画のまま画面右を向く。一対一では右を向いた相手だけ左へ返す。
+const RIGHT_FACING_RIVALS = new Set(["kumicho", "kuraudo", "volk", "da_silva", "shisha_9000"]);
+
+// 申し込み、名乗り、VSで顔の中心を同じ基準点に置く。紋と文字は反転しない。
+export function versusPortraitStyle(id, duel) {
+  const [x, y, height] = HEADS[id] || [50, 25, 40];
+  const flip = duel && RIGHT_FACING_RIVALS.has(id);
+  return {
+    width: `${10000 / height}%`, top: `${-100 * y / height}%`,
+    left: `${-100 * (flip ? 100 - x : x) / height}%`, transform: flip ? "scaleX(-1)" : "",
+  };
+}
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
 const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
@@ -46,22 +60,21 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, tint) {
+function fighter(id, tint, duel) {
   const art = graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
   const shop = SHOPS[id];
-  const name = id === "master_hookah" ? "王 煙楼" : realName(id);
+  const name = id === "master_hookah" ? "王 煙楼" : realName(id) + (id === "dr_charcoal" ? "の記録" : "");
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : id === "shisha_9000" && el("i.vs-insignia", { text: "SL" });
+    : (id === "shisha_9000" || id === "dr_charcoal") && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
-  const [x, y, height] = HEADS[id] || [50, 25, 40];
   const portrait = art && el("img.vs-art", {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
+    style: versusPortraitStyle(id, duel),
   });
   const panel = el("div.vs-fighter", {
     dataset: { id }, style: { "--tint": tint },
@@ -165,20 +178,22 @@ function overture(cast, title) {
   ]);
 }
 
-export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
+export const playDuel = (rival, canStart, options) => playBattleVersus(["hajime", rival], null, null, canStart, options);
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, { rematch = false } = {}) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
   // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、紋章、最後の和音へつなぐ。
   const title = chapter && tournamentTitle(chapter);
-  const reveal = 800, gate = 3900, impact = 5800;
+  // 日常の再戦では名乗りを省いて紋から入り、最後の顔と店名は初戦と同じ長さだけ読ませる。
+  const short = rematch && !four && !chapter;
+  const reveal = 800, gate = short ? 0 : 3900, impact = short ? 1400 : 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
-  const duration = still ? lead + 1800 : 8000;
+  const duration = still ? lead + 1800 : impact + 2200;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
-  const cast = ids.map((id, i) => fighter(id, colors[i]));
-  const intro = still ? title?.card : overture(cast, title);
+  const cast = ids.map((id, i) => fighter(id, colors[i], ids.length === 2));
+  const intro = still || short ? title?.card : overture(cast, title);
   const urls = [DIAL, MARK, MEDALLION, SCROLLS, FILIGREE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
@@ -200,7 +215,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
     ]),
-    !still && el("div.vs-call", { text: "対戦開始" }),
+    !still && el("div.vs-call", { text: short ? "再戦" : "対戦開始" }),
     intro,
     !still && el("div.vs-cross", { "aria-hidden": "true" }),
   ]);
@@ -243,8 +258,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       if (intro) later(() => intro.remove(), lead);
       if (still) return;
 
-      // 紋章では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
-      audio.start();
+      // 8秒の専用曲を途中で切らないよう、再戦は店のBGMに風の音だけを重ねる。
+      if (!short) audio.start();
       later(() => audio.entrance(1), gate);
     });
   } finally {

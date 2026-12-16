@@ -18,7 +18,7 @@ export const freeGuide = (s, guide) => !!(guide?.free && guide.pin === s.id) || 
 // 表示も入店も同じ解放判定へ。定休日等はピンを隠す理由にはしない。
 export const spotVisible = s => isUnlocked(s);
 
-export function spotAvailability(s, { guide = null, visitBlock = null } = {}) {
+export function spotAvailability(s, { guide = null, visitBlock = null, battle = false } = {}) {
   if (!isUnlocked(s)) return { ok: false, why: "locked" };
   const blocked = visitBlock?.(s);
   if (blocked) return blocked;
@@ -30,7 +30,8 @@ export function spotAvailability(s, { guide = null, visitBlock = null } = {}) {
     const tag = isTemporaryClosed(s) ? "本日臨時休業" : isEarlyClosed(s) ? "今夜は早じまい" : "本日定休日";
     return { ok: false, why: tag, tag };
   }
-  if (s.boardOnly) return { ok: true }; // 旧セーブの通常訪問済みにかかわらず、盤は何度でも開ける
+  // 盤と一台勝負は有料の来店とは別。営業時間と物語の制約は同じで、再訪・代金の制約はない。
+  if (s.boardOnly || battle) return { ok: true };
   if (invitationRevisitBlocked(s)) {
     return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
   }

@@ -1009,11 +1009,12 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const tournament = cs.mode === "tournament";
     const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
     const seats = cs.audienceIds || audienceFor(cs.mode, cs.chapter);
-    const who = tournament ? context.recipient : sumi ? "スミさん" : "";
+    const regular = cs.rival?.plan?.guests?.[cs.careRound - 1];
+    const who = regular?.name || (tournament ? context.recipient : sumi ? "スミさん" : "");
     const judge = cs.chapter < 3 ? "dr_charcoal" : "sensu";
     const speaker = tournament && who === "審査員" ? (seats.includes(judge) ? judge : seats[0]) : sumi ? "sumi" : null;
-    const face = speaker && faceIconUrl(speaker);
-    const words = tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
+    const face = regular?.image || (speaker && faceIconUrl(speaker));
+    const words = tournament || regular ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
       : sumi ? "温度を見て、炭を足せ。" : "温度が下がった。炭を調整しよう。";
     const lead = el("p.care-coals-lead", { dataset: { speaker: who } }, [
       who ? (face ? el("img.care-speaker-icon", { src: face, alt: who })

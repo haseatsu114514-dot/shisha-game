@@ -42,9 +42,7 @@ async function loadDetail(name, bowl, hms, photo) {
   photo.append(el("span.vtc-serve-detail", { "aria-hidden": "true" }, layers));
 }
 
-export function prepareServing(cs) {
-  if (!cs || cs.mode === "drill") return null;
-  const name = rigModelName(cs) || "c_station";
+function assemble(cs, name, onFallback) {
   const bowl = component("bowl", cs);
   const hms = component("hms", cs);
   const body = el("img.vtc-serve-body", {
@@ -55,6 +53,31 @@ export function prepareServing(cs) {
     "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
     "--zoom": height / 23,
   } }, [body, bowl.front, hms.front]);
+  // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
+  const fallback = () => {
+    if (model.childElementCount === 1) return;
+    body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
+    model.replaceChildren(body);
+    onFallback?.();
+  };
+  for (const image of [body, bowl.front, hms.front]) image.addEventListener("error", fallback, { once: true });
+  return { model, bowl, hms };
+}
+
+// 勝負の結果で二台を並べるときは拡大ボタンを作らない。
+export function servingModel(cs, name = rigModelName(cs) || "c_station") {
+  return assemble(cs, name).model;
+}
+
+export function prepareServing(cs) {
+  if (!cs || cs.mode === "drill") return null;
+  const name = rigModelName(cs) || "c_station";
+  const { model, bowl, hms } = assemble(cs, name, () => {
+    inspect.disabled = true;
+    inspect.removeAttribute("aria-pressed");
+    inspect.setAttribute("aria-label", gear);
+    lens.remove();
+  });
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = `${bowl.front.alt} × ${hms.front.alt}`;
   const details = el("span.vtc-serve-equipment", gear);
@@ -73,16 +96,6 @@ export function prepareServing(cs) {
     },
   }, [photo, details, lens]);
 
-  // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
-  const fallback = () => {
-    body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
-    model.replaceChildren(body);
-    inspect.disabled = true;
-    inspect.removeAttribute("aria-pressed");
-    inspect.setAttribute("aria-label", gear);
-    lens.remove();
-  };
-  for (const image of [body, bowl.front, hms.front]) image.addEventListener("error", fallback, { once: true });
   return inspect;
 }
 
