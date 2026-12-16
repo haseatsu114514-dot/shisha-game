@@ -444,12 +444,20 @@ await suite("tetsuko-theme", async check => {
     await mascot.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
     const origin = await mascot.boundingBox();
     await mascot.click();
-    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    await page.waitForFunction(() => {
+      const cat = document.querySelector('.tt-title-cat[data-walking="step"]');
+      const canvas = cat?.querySelector("canvas.tt-walk:not([hidden])");
+      return canvas && canvas.getContext("2d").getImageData(240, 185, 1, 1).data[3] > 0;
+    });
     await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
     const moved = await mascot.boundingBox();
     assert(moved.x > origin.x && Math.abs(moved.y - origin.y) < 1, "歩いたあとも同じ石畳に座る");
-    // 呼んだ後も、しばらくすると自分で別の場所へ。移動中にまた呼べる。
-    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    // 以前の散歩の周期（3.6秒）を過ぎても、しばらく同じ場所に座る。
+    await page.waitForTimeout(5000);
+    assert.equal((await mascot.boundingBox()).x, moved.x);
+    assert.equal(await mascot.getAttribute("data-walking"), null);
+    // 休憩は最長19秒。自分で動き出した後は、移動中にまた呼べる。
+    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"), null, { timeout: 16000 });
     await page.waitForFunction(x => document.querySelector(".tt-title-cat").getBoundingClientRect().left < x - 8, moved.x);
     const title = await page.locator(dt("tetsuko-title")).boundingBox();
     await page.mouse.click(title.x + title.width - 12, title.y + title.height * .6);
@@ -458,6 +466,13 @@ await suite("tetsuko-theme", async check => {
       return !cat.hasAttribute("data-walking") && Math.abs(cat.getBoundingClientRect().left - x) < 1;
     }, moved.x, { timeout: 3000 });
     assert.equal(await mascot.getAttribute("data-side"), "right", "左への散歩中に右側を押すと、振り返って戻ってくる");
+    await mascot.press("ArrowLeft");
+    await page.waitForFunction(() => {
+      const cat = document.querySelector('.tt-title-cat[data-walking="hop"]');
+      return cat && +cat.style.getPropertyValue("--tt-shadow") < .6;
+    });
+    await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
+    assert((await mascot.boundingBox()).x < origin.x, "離れた場所へは跳んで、呼ばれた側に座る");
     assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
     // 反応の字幕が消えても、道具の名前とふれあいの残り回数が読める。

@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
 import { TOKYO_OUTINGS, OUTINGS_FLAG, hearTetsukoName } from "../js/chapters/ch3-outing-progress.js";
 import { classifyFlag } from "../js/core/carry.js";
+import { gait, hopAt } from "../js/minigames/tetsuko-walk.js";
 import { yardLayout, localPoint, catPlacement, poseCenter, slotZoom } from "../js/minigames/tetsuko-portrait.js";
 import { TETSUKO_TIME, TETSUKO_STAMINA, WATCH_IDLE_MS, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
@@ -1589,7 +1590,7 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [
   assert(hand.x > w && hand.y < h, "じゃらしの手元は庭のすぐ右");
   assert(leap.max - leap.min >= w * .42, "庭の4割以上を跳び回れる");
   for (const x of [leap.min, w / 2, leap.max]) {
-    for (const [art, span] of [["leap", 232], ["flop", 205], ["walk_a", 208], ["crouch", 177]]) {
+    for (const [art, span] of [["leap", 232], ["flop", 205], ["walk_a", 208], ["walk", 166], ["crouch", 177]]) {
       const cx = poseCenter(x, w, art, leap.s), reach = span * leap.s;
       assert(cx - reach >= 10 && cx + reach <= w - 10 && leap.y >= 280 * leap.s + 190 && leap.y < h,
         art + " は体格を変えずに左右の端でも庭に収まる");
@@ -1599,6 +1600,47 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [
     const point = localPoint(node, 8 + x * k, 36 + leap.y * k);
     assert(Math.abs(point.x - x) < .01 && Math.abs(point.y - leap.y) < .01, "指の座標が拡縮後の着地点と一致");
   }
+}
+
+// 休憩中もおねだりと小物への反応は止めず、気まぐれな移動だけを控える。
+{
+  const s = createSession(save({ count: 3, day: 33 }));
+  s.nextWishTick = 0;
+  assert.equal(autonomous(s, { resting: true }).id, "ask");
+  const cat = s.cat;
+  for (let i = 0; i < 2; i++) assert(autonomous(s, { resting: true }).quiet);
+  assert.equal(s.cat, cat);
+  placeProp(s, "floor", "ball");
+  assert.equal(autonomous(s, { resting: true }).id, "ball_watch");
+}
+// 腰を沈めてから離陸し、着地後に前足で衝撃を受け止める。空中での水平速度は一定。
+{
+  assert.deepEqual(hopAt(.11), { flight: 0, dip: 1 });
+  assert(Math.abs(hopAt(.51).flight - .5) < 1e-8);
+  assert.equal(hopAt(.9).flight, 1);
+  assert(hopAt(.9).dip > .99);
+  for (let i = 23; i < 80; i++) {
+    const { flight, dip } = hopAt(i / 100);
+    assert(Math.abs(flight - hopAt((i - 1) / 100).flight - 1 / 58) < 1e-8);
+    assert.equal(dip, 0);
+  }
+}
+
+// 4本すべてに独立した踏み出しがあり、接地中の足は地面を滑らない。
+for (const distance of [64, 162, 311]) {
+  const steps = Array.from({ length: 241 }, (_, i) => gait(distance, i / 240).feet);
+  const peaks = new Set();
+  for (let paw = 0; paw < 4; paw++) {
+    const heights = steps.map(step => step[paw].lift);
+    assert(Math.max(...heights) > 28 && Math.min(...heights) === 0);
+    peaks.add(heights.indexOf(Math.max(...heights)));
+    for (let i = 1; i < steps.length; i++) {
+      const before = steps[i - 1][paw], after = steps[i][paw];
+      if (!before.lift && !after.lift) assert(Math.abs(after.dx - before.dx + distance / 240) < 1e-8);
+    }
+  }
+  assert.equal(peaks.size, 4, "手前と奥の後ろ足・前足は別々に上がる");
+  assert(steps.every(feet => feet.filter(foot => foot.lift === 0).length >= 2), "歩行中は常に2本以上が接地");
 }
 
 // 見守る初回だけの発見を、膝に乗ってくる時や見守った後に案内しない。

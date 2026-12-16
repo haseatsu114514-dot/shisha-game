@@ -7,6 +7,7 @@
 // 基本画面は必要なUIだけ（ミニゲーム共通の方針）: 今日の様子は文で出さず、気分の小さなしるしだけ（文は「？」で読める）。
 // DOM の部品は呼び出し側の el（core/util.js）で作る。top-level は DOM 非依存（Node のテストから import できる）。
 
+import { PORTRAIT_WIDTH, drawWalk, hopAt, walkCanvas } from "./tetsuko-walk.js";
 import { hasUi, poseUrl } from "./tetsuko-art.js";
 
 const W = 640, H = 1136;
@@ -98,11 +99,12 @@ export function tetsukoTheme({ el, title, roman, reduced = false, SE = {} }) {
   };
 }
 
-// タイトルの散歩は訪問中の猫や抽選とは独立。呼ばれた時だけ鳴く。
-export function titleCat({ el, portrait, reduced, meow }) {
+// タイトルではほとんどの時間を座って過ごす。訪問中の猫や抽選とは独立。
+export function titleCat({ el, portrait, smile, reduced, meow }) {
   const image = (src, part) => el("img", { src, alt: "", draggable: "false", dataset: { part } });
   const poses = new Map();
-  if (!reduced) for (const name of ["walk_a", "walk_b", "groom", "yawn"]) {
+  const face = image(portrait, "sit"), walk = walkCanvas(el);
+  if (!reduced) for (const name of ["groom", "yawn"]) {
     const src = poseUrl(name);
     if (src) poses.set(name, image(src, name));
   }
@@ -120,50 +122,85 @@ export function titleCat({ el, portrait, reduced, meow }) {
       event.preventDefault();
       if (!event.repeat) call(event.key === "ArrowLeft" ? .35 : .65);
     },
-  }, [el("span.tt-title-sit", [image(portrait, "sit")]), ...poses.values()]);
+  }, [el("span.tt-title-sit", [face, !reduced && smile && image(smile, "blink")]), walk, ...poses.values()]);
 
-  let timer, active = false, rest = "";
-  function wait(ms) {
+  let timer, frame, active = false, x = .56, depth = 28, pending = null;
+  function wait(ms, action = stroll) {
     clearTimeout(timer);
-    if (active && !document.hidden) timer = setTimeout(stroll, ms);
+    if (active && !document.hidden) timer = setTimeout(action, ms);
   }
-  function position() {
-    const yard = cat.parentElement.getBoundingClientRect(), box = cat.getBoundingClientRect();
-    return (box.left + box.width / 2 - yard.left) / yard.width;
+  function halt() {
+    cancelAnimationFrame(frame);
+    delete cat.dataset.walking;
+    cat.style.removeProperty("--tt-shadow");
+    walk.style.removeProperty("translate");
+    walk.hidden = true;
   }
-  function move(x, depth, pause) {
-    const dx = x - position();
-    const duration = 460 + Math.abs(dx) * 3100;
+  function move(target, bottom) {
+    halt();
     delete cat.dataset.rest;
+    const start = performance.now(), from = x, base = depth, dx = target - x;
+    const distance = Math.abs(dx) * cat.parentElement.clientWidth * PORTRAIT_WIDTH / cat.offsetWidth;
+    const jump = distance > 108;
+    const duration = jump ? 470 + distance * .93 : 330 + distance * 2.5;
     cat.dataset.side = dx < 0 ? "left" : "right";
-    cat.style.setProperty("--stride", duration + "ms");
-    cat.style.left = x * 100 + "%";
-    cat.style.bottom = depth + "%";
-    wait(duration + pause);
+    function step(now) {
+      if (!cat.isConnected) { halt(); return; }
+      const t = reduced || distance < 12 ? 1 : Math.max(0, Math.min(1, (now - start) / duration));
+      const hop = jump ? hopAt(t) : null;
+      const progress = hop ? hop.flight : t * .55 + t * t * (3 - 2 * t) * .45;
+      x = from + dx * progress;
+      depth = base + (bottom - base) * progress;
+      cat.style.left = x * 100 + "%";
+      cat.style.bottom = depth + "%";
+      if (t < 1) {
+        if (drawWalk(walk, face, distance, progress, hop)) cat.dataset.walking = jump ? "hop" : "step";
+        if (hop) {
+          const height = 4 * progress * (1 - progress);
+          walk.style.translate = `0 ${-height * Math.min(22, distance * .105)}%`;
+          cat.style.setProperty("--tt-shadow", 1 - .7 * height);
+        }
+        frame = requestAnimationFrame(step);
+      } else {
+        halt();
+        if (pending !== null) {
+          const next = pending;
+          pending = null;
+          move(next, 28);
+        } else wait(5500 + Math.random() * 3500, settle);
+      }
+    }
+    clearTimeout(timer);
+    step(start);
+  }
+  function settle() {
+    const pose = Math.random() < .5 ? "groom" : "yawn";
+    if (Math.random() < .35 && ready(pose)) {
+      cat.dataset.rest = pose;
+      wait(1850, () => {
+        delete cat.dataset.rest;
+        wait(4800 + Math.random() * 3000);
+      });
+    } else wait(5400 + Math.random() * 3500);
   }
   function stroll() {
     if (!cat.isConnected || document.hidden) return;
-    // 足が石段やメニューに掛からず、歩くしっぽも切れない石畳の範囲。
-    const x = position();
-    const span = .095 + Math.random() * .205;
+    // 石段やメニューを避け、近くへ数歩だけ歩くのはおよそ5回に1回。
+    const span = Math.random() < .2 ? .105 : .21 + Math.random() * .09;
     const target = x < .5 ? Math.min(.65, x + span) : Math.max(.35, x - span);
-    // ひとしきり毛づくろいやあくびをした次は、おすわりして待つ。
-    rest = rest ? "" : Math.random() < .5 ? "groom" : "yawn";
-    move(target, 27 + Math.random() * 2, rest ? 1650 : 1750 + Math.random() * 1650);
+    move(target, 27 + Math.random() * 2);
   }
-  function call(x) {
-    rest = "";
-    move(Math.max(.35, Math.min(.65, x)), 28, 3600);
+  function call(at) {
+    const target = Math.max(.35, Math.min(.65, at));
+    // 空中で逆向きに折り返さず、着地してから最後に呼ばれた方へ。
+    if (cat.dataset.walking === "hop") pending = target;
+    else move(target, 28);
     meow();
   }
-  // 絵の読み込みが間に合わない時は立ち絵のまま。呼び直しでも現在の足元から向きを変える。
-  function walking(event) {
-    if (event.target !== cat || event.propertyName !== "left") return;
-    cat.toggleAttribute("data-walking", event.type === "transitionstart" && ready("walk_a") && ready("walk_b"));
-    if (event.type === "transitionend" && active && ready(rest)) cat.dataset.rest = rest;
-  }
-  for (const type of ["transitionstart", "transitionend", "transitioncancel"]) cat.addEventListener(type, walking);
-  const resume = () => wait(1850);
+  const resume = () => {
+    delete cat.dataset.rest;
+    wait(9600 + Math.random() * 3200);
+  };
   return {
     node: cat, call,
     start() {
@@ -174,9 +211,10 @@ export function titleCat({ el, portrait, reduced, meow }) {
     },
     stop() {
       active = false;
+      pending = null;
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", resume);
-      delete cat.dataset.walking;
+      halt();
       delete cat.dataset.rest;
     },
   };

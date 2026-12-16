@@ -35,7 +35,7 @@ function yardLens(yard) {
     return [{ node, art, trim: node.querySelector("img.tt-prop-trim"),
       front: node.matches(".tt-prop-front") }];
   });
-  const pictured = node => node?.naturalWidth && node.complete;
+  const pictured = node => node instanceof HTMLCanvasElement || node?.naturalWidth && node.complete;
   function paint(canvas, center, zoom) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const area = yard.getBoundingClientRect();
@@ -65,7 +65,7 @@ function yardLens(yard) {
       if (!pictured(source)) return;
       const box = rect(node);
       if (!box.w || !box.h) return;
-      const fit = Math.min(box.w / source.naturalWidth, box.h / source.naturalHeight);
+      const fit = contain ? Math.min(box.w / source.naturalWidth, box.h / source.naturalHeight) : 1;
       const dw = contain ? fit * source.naturalWidth : box.w;
       const dh = contain ? fit * source.naturalHeight : box.h;
       ctx.save();
@@ -107,7 +107,10 @@ function yardLens(yard) {
     } else {
       const floor = rect(find(".tt-cat-shadow"));
       shadow(floor.x + floor.w / 2, floor.y + floor.h / 2, floor.w / 2, floor.h / 2);
-      if (cat.dataset.pose !== "tunnel" || cat.dataset.walk) {
+      const walk = find(".tt-walk:not([hidden])");
+      if (walk) {
+        image(walk, walk, cat.dataset.walk === "left");
+      } else if (cat.dataset.pose !== "tunnel" || cat.dataset.walk) {
         const art = cat.dataset.art ? find(".tt-cat-pose") : find('.tt-cat-img[data-face="' + cat.dataset.face + '"]');
         if (!pictured(art)) return false;
         ctx.save();
