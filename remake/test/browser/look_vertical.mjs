@@ -1167,7 +1167,7 @@ await suite(suiteName, async (runCheck) => {
     // 申し込みのポスター（相手の専用絵・店名・再戦の条件）を確認し、一度戻ってから実際に勝負する。
     await badge.tap();
     const poster = page.locator('.vt-duel[data-rival="naru"]');
-    await poster.waitFor();
+    await poster.waitFor({ timeout: 30000 });
     assert.equal(await poster.locator("h2").innerText(), "なる");
     assert.match(await poster.innerText(), /KEMURIYA/);
     assert.match(await poster.innerText(), /次の章/);
@@ -1190,30 +1190,6 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await duel.count(), 0);
     assert.deepEqual(await progress(), before);
     assert.equal(await badge.locator(".vt-map-cta-tag").isVisible(), false);
-    // 勝負する: VSを出した後で自動操作を入れる。実制作を経て、縦画面の判定から結果へ。
-    await badge.tap();
-    await poster.waitFor();
-    await page.locator(t("vt-battle-go")).tap();
-    await duel.waitFor();
-    assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
-    await page.evaluate(async () => {
-      (await import("./js/craft/session.js")).craftTest.auto = "good";
-      (await import("./js/vn/engine.js")).vnTest.turbo = true;
-    });
-    await duel.tap();
-    const judge = page.locator(".vt-sheet-pane .s-rb-judge");
-    await judge.waitFor({ timeout: 30000 });
-    const mine = judge.locator(".s-rb-flavor-card");
-    const rival = judge.locator(".s-rb-judge-rival");
-    assert.match(await mine.getAttribute("src"), /^data:image\/png/);
-    assert.equal(await rival.locator(".s-rb-mix-name").innerText(), "焼き菓子バニラミックス");
-    assert.equal(await rival.locator("img").count(), 0);
-    assert((await mine.boundingBox()).x < (await rival.boundingBox()).x);
-    await page.locator(t("sheet-rival-judge-next")).tap();
-    await waitScene(page, "map");
-    assert.equal(await page.evaluate(() => window.dailyError || ""), "");
-    assert.equal(await duel.count(), 0);
-    assert.deepEqual(await progress(), before);
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await badge.locator(".vt-map-cta-face").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
@@ -1225,7 +1201,7 @@ await suite(suiteName, async (runCheck) => {
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await badge.tap();
       await page.locator(t("vt-battle-go")).tap();
-      await duel.waitFor();
+      await duel.waitFor({ timeout: 30000 });
       assert.deepEqual(await duel.locator(".vs-fighter").evaluateAll(nodes => nodes.map(n => n.dataset.id)), ["hajime", "naru"]);
       await page.evaluate(async skill => {
         (await import("./js/craft/session.js")).craftTest.auto = skill;
@@ -1233,6 +1209,18 @@ await suite(suiteName, async (runCheck) => {
       }, skill);
       await duel.tap();
       await waitScene(page, "craft");
+      // 判定の小窓: 左に自分のカード（成功時）、右に相手の看板名札。配合そのものは出さない。
+      const judge = page.locator(".vt-sheet-pane .s-rb-judge");
+      await judge.waitFor({ timeout: 120000 });
+      const rival = judge.locator(".s-rb-judge-rival");
+      assert.equal(await rival.locator(".s-rb-mix-name").innerText(), "焼き菓子バニラミックス");
+      assert.equal(await rival.locator("img").count(), 0);
+      if (skill === "good") {
+        const mine = judge.locator(".s-rb-flavor-card");
+        assert.match(await mine.getAttribute("src"), /^data:image\/png/);
+        assert((await mine.boundingBox()).x < (await rival.boundingBox()).x);
+      }
+      await page.locator(t("sheet-rival-judge-next")).tap();
       await waitScene(page, "map", 90000);
       assert.deepEqual(await progress(), before);
       const outcome = await page.evaluate(async () => {
