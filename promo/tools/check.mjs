@@ -77,7 +77,7 @@ const imagePath = /^([a-z0-9-]+)\.webp$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const digest = (file) => createHash("sha256").update(readFileSync(path.join(promo, file))).digest("hex");
 const shots = JSON.parse(readFileSync(path.join(promo, "tools/gameplay-sources.json"), "utf8"));
-const screenshotFiles = new Set();
+const screenshotFiles = new Map();
 for (const shot of shots) {
   const { file, thumb, title, route, chapter, webp, source_build, source_sha256, source_size } = shot;
   if (!imagePath.test(file) || thumb !== file.replace(/\.webp$/, "-s.webp")
@@ -90,14 +90,15 @@ for (const shot of shots) {
   for (const name of [file, thumb]) {
     const rel = `img/gameplay/${name}`;
     if (screenshotFiles.has(rel)) problems.push(`画面写真の採用記録が重複: ${name}`);
-    screenshotFiles.add(rel);
     const record = webp?.[name];
+    screenshotFiles.set(rel, record?.sha256);
     if (!record || !sha256.test(record.sha256) || !Array.isArray(record.size) || record.size.length !== 2
       || record.size[0] > (name === thumb ? 320 : 700) || record.size[1] <= record.size[0]) {
       problems.push(`公開WebPの採用記録が不足: ${name}`);
-    } else if (!seen.has(`promo/${rel}`) || !existsSync(path.join(promo, rel))) {
+    } else if (!seen.has(`promo/${rel}`) || (!existsSync(path.join(promo, rel)) && !tracked.has(`promo/${rel}`))) {
       problems.push(`画面写真の参照またはファイルがない: ${name}`);
-    } else if (digest(rel) !== record.sha256) {
+    } else if (existsSync(path.join(promo, rel)) && digest(rel) !== record.sha256) {
+      // CIの軽量チェックアウトは元々画像を取得しない。実体がある場合は完全一致を確認する。
       problems.push(`公開WebPと採用記録が一致しない: ${name}`);
     }
   }
@@ -111,9 +112,12 @@ for (const rel of seen) {
 // 画像を差し替えたとき、ブラウザが旧バイトを使わないURLになっていること。
 const versions = new Map();
 for (const [, rel, token] of html.matchAll(/(?:^|[" ,])((?:img\/)[a-z0-9_.\/-]+\.webp)(?:\?v=([a-f0-9]+))?/g)) {
-  if (!existsSync(path.join(promo, rel))) continue;
-  if (!versions.has(rel)) versions.set(rel, digest(rel).slice(0, 12));
-  if (token !== versions.get(rel)) {
+  if (!versions.has(rel)) {
+    // 画面写真は画像が省略されたCIでも、HTMLの版と記録のハッシュを照合できる。
+    const recorded = screenshotFiles.get(rel);
+    versions.set(rel, existsSync(path.join(promo, rel)) ? digest(rel).slice(0, 12) : recorded?.slice(0, 12));
+  }
+  if (!/^[a-f0-9]{12}$/.test(token || "") || (versions.get(rel) && token !== versions.get(rel))) {
     problems.push(`画像URLが公開ファイルの版と一致しない: ${rel}`);
   }
 }
