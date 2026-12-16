@@ -4884,10 +4884,13 @@ await suite(suiteName, async (runCheck) => {
       }), "one centered grip, narrow tips on the near-left and far-right edges of the top face");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
-      assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
+      const latest = page.locator(".vtc-coal-judges .vtc-jtag:last-child");
+      assert.equal(await latest.locator(".vtc-coal-offset").textContent(), "0.02秒後");
+      assert.equal(await latest.locator(".vtc-coal-grade").textContent(), "EXCELLENT");
+      assert.equal(await page.locator(".vtc-coal-judges .vtc-coal-gold:visible").count(), 1, "only the latest grade has gold lettering");
     }
     await page.evaluate(() => { delete performance.now; });
-    // 取った炭はコンロから消え、判定の札は左上へ。結果の札を写し、外枠で閉じると本編の工程が終わる
+    // 取った炭はコンロから消え、判定と秒差は人物の左へ。結果の札を写し、外枠で閉じると本編の工程が終わる
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({
       judges: document.querySelectorAll(".vtc-coal-judges .vtc-jtag").length,
