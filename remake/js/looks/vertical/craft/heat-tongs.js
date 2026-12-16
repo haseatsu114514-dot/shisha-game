@@ -1,19 +1,26 @@
 // 炭の上面の傾きに合わせて左手前と右奥を挟む。奥の腕は奥行きの分だけ短く見える。
 let nextId = 0;
+// 旧クナイ型の肩・溝・歯を縦向きに描く。輪郭の始点 (16, 165) が炭に当たる歯先。
 function arm(id, near) {
-  return `<g transform="scale(${near ? "-1 1" : "1 .75"})">
+  return `<g transform="scale(${near ? "-1 1" : "1 .75"})" opacity="${near ? 1 : .9}">
     <g class="vtc-tong-jaw" data-side="${near ? "near" : "far"}">
-      <path fill="url(#${id})" stroke="#241e2e" stroke-width="1.5" stroke-linejoin="round"
-        d="M16 165 L16 163 l2 -2 -2 -2 2 -2 -2 -2 2 -2 -2 -2
-          C16 113 3 60 2 22 L3 9 Q13 10 13 24
-          C13 68 25 112 22 153 L21 163 Q20 166 16 165Z"/>
-      <path fill="#fff9ec" d="M10 16 Q13 18 12 32 C14 65 25 128 21 149
-          C21 119 11 66 10 16Z"/>
-      <path fill="#382e40" d="M3 18 C4 62 16 118 16 149 L16 121 7 24Z"/>
-      <path fill="#504958" stroke="#fff8ec" stroke-width="1.2"
-        d="M8 54 Q9 49 12 53 L19 112 Q18 116 16 113Z"/>
-      <path fill="#ffac66" d="M17 137 L21 152 20 163 18 164 20 161 18 159 20 157 18 155 20 153 18 151Z"/>
-      <path fill="#fff8d8" d="M22 136 L20 158 19 151Z"/>
+      <path fill="url(#${id}-tip)" stroke="#271e29" stroke-width="1.4" stroke-linejoin="round"
+        d="M16 165${"l1 -2 -1.6 -2".repeat(10)}L2 67 Q1 60 4 56
+          L5 50 Q6 30 2 10 L12 9 Q11 29 18 49 L18 53 Q20 54 20 60
+          L20.3 118 L18 164Z"/>
+      <path fill="url(#${id})" stroke="#231a25" stroke-width="1.2"
+        d="M2 10 Q6 31 2.5 51 L5 59 H15 L19 53 Q11 33 13 10Z"/>
+      <path fill="#fff9fa" d="M12 11 Q11 29 18 52 Q11 40 9 12Z"/>
+      <path fill="#443949" d="M3 11 Q7 30 3 50 Q9 28 6 11Z"/>
+      <path fill="#fff7f6" d="M18 55 Q20 57 19 65 L19.6 117 17.5 162 18 116 17.5 63Z"/>
+      <path fill="#271f2e" d="M5 60 L13 119 17 159 12 129 4 82 3 64Z"/>
+      <path fill="#f6e9f4" d="M18 58 L18 83 14 71 14 61Z M19 100 L19 113 10 92 9 78Z"/>
+      <path fill="#ffba81" d="M3 67 L11 124 15 154 9.5 125 3.5 82Z"/>
+      <g transform="rotate(-3.3 10.5 60)">
+        <rect x="7.5" y="59" width="6" height="61" rx="3" fill="#372b3a" stroke="#fff6fa" stroke-width="1.2"/>
+        <rect x="8.3" y="60" width="4.3" height="59" rx="2" fill="${near ? "#d4c4cc" : "#928491"}"/>
+        <path fill="#fff8fc" d="M10 61 L12 117 Q10 120 9 116 L9 64Z"/>
+      </g>
     </g>
   </g>`;
 }
@@ -28,19 +35,28 @@ export function grabCoal(button) {
   const gripY = button.dataset.shape === "cube" ? -132 : -119;
   tool.innerHTML = `<defs>
     <linearGradient id="${id}">
-      <stop stop-color="#443947"/><stop offset=".18" stop-color="#bbb1bd"/>
-      <stop offset=".36" stop-color="#fffafa"/><stop offset=".54" stop-color="#827c8b"/>
-      <stop offset=".76" stop-color="#faf4ff"/><stop offset=".9" stop-color="#aca1b0"/>
-      <stop offset="1" stop-color="#54495b"/>
+      <stop stop-color="#fffbff"/><stop offset=".09" stop-color="#cabccf"/>
+      <stop offset=".21" stop-color="#696170"/><stop offset=".42" stop-color="#eee3ed"/>
+      <stop offset=".57" stop-color="#fffafc"/><stop offset=".72" stop-color="#90838d"/>
+      <stop offset=".89" stop-color="#423946"/><stop offset="1" stop-color="#fcd8c3"/>
+    </linearGradient>
+    <linearGradient id="${id}-handle" href="#${id}" x1="0" y1="0" x2="0" y2="1"/>
+    <linearGradient id="${id}-tip" x1="1" y1="0" x2="0" y2=".22">
+      <stop stop-color="#beb1c6"/><stop offset=".32" stop-color="#f9edf8"/>
+      <stop offset=".53" stop-color="#6f6270"/><stop offset=".75" stop-color="#423a48"/>
+      <stop offset="1" stop-color="#ffaf73"/>
     </linearGradient>
   </defs>
   <g transform="translate(50 ${gripY})">
     ${arm(id, true)}${arm(id, false)}
-    <g class="vtc-tong-grip">
-      <path fill="url(#${id})" stroke="#251c28" stroke-width="1.7" fill-rule="evenodd"
-        d="M-8 -25 H8 L9 -10 C21 4 12 15 0 20 C-12 15 -21 4 -9 -10Z M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/>
-      <circle r="7" fill="none" stroke="#fff5e8" stroke-width="1.4"/>
-      <path d="M-8 -19H8 M-6 0 A6 6 0 0 1 6 0" stroke="#463b4e" stroke-width="2" fill="none"/>
+    <g class="vtc-tong-grip" transform="rotate(90)">
+      <path fill="url(#${id}-handle)" stroke="#231a25" stroke-width="1.9" stroke-linejoin="round" fill-rule="evenodd"
+        d="M-29-8L-12-9Q-4-19 12-12Q16-11 22-11Q18 0 22 11Q16 11 12 12Q-4 19-12 9L-29 8Z
+           M-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0"/>
+      <path fill="#fff9fa" d="M-28-7L-11-8Q-5-16 9-12L21-10L11-9Q0-15-10-6L-28-4Z"/>
+      <path fill="#443949" d="M-24 8L-20-8H-16L-18 8ZM10 11L20 6V10Z"/>
+      <circle r="8" fill="none" stroke="#e3d6de" stroke-width="1.3"/>
+      <path d="M-8 0A8 8 0 0 1 8 0" fill="none" stroke="#4c404d" stroke-width="1.6"/>
     </g>
   </g>`;
   button.append(tool);
