@@ -1187,45 +1187,59 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
     var(--tip) left bottom / 3px 6%, var(--tip) right bottom / 3px 6%;
   background-repeat: no-repeat;
 }
-.vtc[data-step="dodge"] .dodge-world-layers { container-type: size; will-change: transform; }
-.vtc[data-step="dodge"] .dodge-world-art { opacity: 1; }
+/* 目を閉じたはじめの周りだけを照らす。予告や弾の軌跡はこの陰影に含めない。 */
+.vtc[data-step="dodge"] .dodge-world-layers {
+  container-type: size;
+  will-change: transform;
+  --focus-y: 36%;
+  background: #090919;
+}
+.vtc[data-step="dodge"] .dodge-world-art { opacity: .78; }
 .vtc[data-step="dodge"] .dodge-world-layers::after {
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 75px var(--mind);
-  opacity: .2;
+  box-shadow: inset 0 0 54px var(--mind);
+  opacity: .13;
 }
 .vtc[data-step="dodge"] .dodge-world-art::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 33%, #58659a7d 0%, #1428545e 45%, #16102720 80%);
+  background: radial-gradient(ellipse at 50% var(--focus-y), #50529282, #17143360 46%, #08091c49 80%);
 }
 .vtc[data-step="dodge"] :is(.dodge-world-sky, .dodge-mental) { opacity: .22; }
 .vtc[data-step="dodge"] .dodge-mist { display: none; }
 .vtc[data-step="dodge"] .dodge-hajime-bg {
-  opacity: .60;
+  opacity: .49;
   filter: url(#vtc-hajime-edge);
 }
 .vtc[data-step="dodge"] .dodge-hajime-bg img {
-  top: 6%;
+  /* 絵の上端から23%にある目元を、盤の縦横比にかかわらず星盤の中心に合わせる。 */
+  top: var(--focus-y);
   height: min(266cqh, 302cqw);
   width: auto;
-  transform: translate(-58%, -12%);
-  mask-image: linear-gradient(black 25%, transparent 48%);
-  -webkit-mask-image: linear-gradient(black 25%, transparent 48%);
+  transform: translate(-58%, -23%);
+  mask-image: linear-gradient(black 23%, #0008 28%, transparent 38%);
+  -webkit-mask-image: linear-gradient(black 23%, #0008 28%, transparent 38%);
 }
 .vtc-dodge-dial {
   position: absolute;
-  width: min(88cqw, 89cqh);
+  width: min(74cqw, 59cqh);
   aspect-ratio: 1;
   left: 50%;
-  top: max(38cqh, min(47cqw, 44cqh));
+  top: var(--focus-y);
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, #8e81c333 33%, #ffcf9155 45%, #efbd6f22 55%, transparent 70%);
-  box-shadow: inset 0 0 0 1px #ffde974d, 0 0 0 20px #d7984e0b;
+  opacity: .81;
+  transition: opacity .6s ease;
+  background: radial-gradient(circle, #8789ea44 16%, #8583da24 41%, #efbd6f26 57%, transparent 70%);
+  box-shadow: inset 0 0 0 1px #ffde974d;
+}
+.vtc[data-step="dodge"] .dodge-active .dodge-hajime-bg { opacity: .27; }
+.vtc[data-step="dodge"] .dodge-active .vtc-dodge-dial { opacity: .43; }
+@media (prefers-reduced-motion: reduce) {
+  .vtc[data-step="dodge"] :is(.dodge-hajime-bg, .vtc-dodge-dial) { transition: none; }
 }
 .vtc-dodge-dial::before {
   content: "";
@@ -1284,9 +1298,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-step="dodge"] .dodge-object.coal { --gem: var(--vtc-bullet-coal); }
 .vtc[data-step="dodge"] .dodge-object.smoke { --gem: var(--vtc-bullet-smoke); }
 
-/* 柱は上端から白い芯を通し、下端の星で届く長さを示す。 */
+/* 先端の星も丸い後端も、白い芯と一緒に下端へ抜ける。 */
 .vtc[data-step="dodge"] .dodge-line.laser {
-  border-radius: 0 0 5px 5px;
+  border-radius: 5px;
   background: linear-gradient(90deg, var(--wave-star), #fff6e6 36% 64%, var(--wave-star));
   box-shadow: 0 0 0 1px #251633, 0 0 8px var(--wave-star), 0 0 19px var(--wave-star);
 }

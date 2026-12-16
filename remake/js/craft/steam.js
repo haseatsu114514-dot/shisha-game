@@ -25,7 +25,7 @@ import { craftCondition } from "../core/condition.js";
 import { SLASH_ART, SLASH_RECHARGE_SECONDS, slashProfile, slashAngle, slashTouchesBullet, buildSlashFx, buildCrystalCutFx, buildSharkFx, sharkPulseTouchesBullet } from "./steam-slash.js";
 import { HEART_SIZE, heartHitRadius, heartTouchesBullet, completeBulletGraze } from "./steam-heart.js";
 import { STEAM_STAGES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair } from "./steam-patterns.js";
-import { groupWaveShots, placeBullet, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from "./steam-flights.js";
+import { groupWaveShots, placeBullet, advanceFlight, syncBloom, launchMotion, flightStep, placeLaser } from "./steam-flights.js";
 import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
@@ -547,7 +547,7 @@ export async function runSteamDodge(cs) {
         dataset: { tier: String(after.tier), shark: String(shark) } }, [el("i.slash-impact-glint")]),
       time + .42, impact => {
         impact.style.left = `${clamp(b.x + b.w / 2, 0, W)}px`;
-        impact.style.top = `${b.beam ? Math.min(hy, b.h) : clamp(b.y + b.h / 2, 0, H)}px`;
+        impact.style.top = `${b.beam ? clamp(hy, b.y, b.y + b.h) : clamp(b.y + b.h / 2, 0, H)}px`;
       }, pendingNodes);
     }
     if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
@@ -650,7 +650,7 @@ export async function runSteamDodge(cs) {
     const b = { type, node, x, y, w, h, born, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
     if (type === "laser") {
       b.beam = shot;
-      b.until = born + shot.grow + shot.hold + shot.retract;
+      b.until = born + shot.grow + shot.hold + shot.drain;
     } else {
       b.path = shot.path; b.baseX = x; b.baseY = y;
       launchMotion(b, speed, H / 2 + h / 2);
@@ -750,6 +750,7 @@ export async function runSteamDodge(cs) {
     // 試遊でカウントダウン中に音を解禁した場合も、最初の発射前に用意する。
     SE.prepareSteam();
     measureBullets();
+    box.classList.add("dodge-active");
     running = true; precisionBtn.disabled = false; refreshLabel(); slashLabel();
     publishRank();
     const auto = autoSkill();
@@ -862,12 +863,9 @@ export async function runSteamDodge(cs) {
             recycleBullet(b); removeAt(bullets, i); continue;
           }
           if (b.beam) {
-            // 全長のまま上端で切り、先端の星と被弾・斬撃・リフレッシュを同じ長さで進める。
-            const length = laserLength(b.beam, time - b.born);
-            if (length !== b.h) {
-              b.h = length;
-              b.node.style.transform = `translate3d(${b.x}px,${length - b.beam.h}px,0)`;
-            }
+            const full = b.h === b.beam.h;
+            const offset = placeLaser(b, time - b.born);
+            if (!full || offset) b.node.style.transform = `translate3d(${b.x}px,${offset}px,0)`;
             if (!b.h) continue;
           } else if (b.flight) {
             const f = b.flight;
@@ -968,7 +966,7 @@ export async function runSteamDodge(cs) {
     transients.forEach(recycleFx);
     transients.length = 0;
     world.draw(time + 1, hx, hy);
-    heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro");
+    heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro", "dodge-active");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
       root.querySelector(".bench-guide").open = false;

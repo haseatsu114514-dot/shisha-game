@@ -39,13 +39,14 @@ export function flightStep(body, dt) {
   return dt * (1 + gain) - gain * (start - end) * (start + end) / ramp;
 }
 
-// 上端は固定。伸長・保持・引き戻しを描画と接触判定で共有する。
-export function laserLength(shot, age) {
-  const { h, grow, hold, retract } = shot;
-  if (age <= 0 || age >= grow + hold + retract) return 0;
-  if (age < grow) return h * age / grow;
-  if (age <= grow + hold) return h;
-  return h * (1 - (age - grow - hold) / retract);
+// 盤と同じ高さの光柱を上から下へ通す。描画は柱全体を移動し、判定には盤内の部分だけを残す。
+export function placeLaser(b, age) {
+  const { h, grow, hold, drain } = b.beam;
+  const offset = age < grow ? h * (Math.max(0, age) / grow - 1)
+    : age <= grow + hold ? 0 : h * Math.min(1, (age - (grow + hold)) / drain);
+  b.y = Math.max(0, offset);
+  b.h = h - Math.abs(offset);
+  return offset;
 }
 
 export function advanceFlight(flight, dt) {

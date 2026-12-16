@@ -156,9 +156,9 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert(Math.abs(frames.at(-1).time - 20) < .051);
 });
 
-test('laser cue, extending tip and retraction use the live hitbox through the whole wave', async () => {
+test('laser cue, descending tip and trailing edge use the visible hitbox through the whole wave', async () => {
   let warned = false, first;
-  const heights = [];
+  const heights = [], offsets = [];
   const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
     onDraw(time, bullets, warning) {
       if (!bullets) return;
@@ -170,9 +170,13 @@ test('laser cue, extending tip and retraction use the live hitbox through the wh
       if (!first || !bullets.includes(first)) return;
       assert(warned);
       const { beam, node, h: length, x, y } = first;
-      assert.equal(y, 0);
       assert.equal(node.style.height, `${beam.h}px`);
-      assert.equal(node.style.transform, `translate3d(${x}px,${length - beam.h}px,0)`);
+      const offset = parseFloat(node.style.transform.split(',')[1]);
+      assert.equal(node.style.transform, `translate3d(${x}px,${offset}px,0)`);
+      assert(offset >= (offsets.at(-1) ?? -beam.h), 'neither end may reverse');
+      assert.equal(y, Math.max(0, offset));
+      assert(Math.abs(y + length - Math.min(beam.h, offset + beam.h)) < 1e-8);
+      offsets.push(offset);
       heights.push(length);
     } });
   await h.startCountdown(); h.countdown.resolve(); await flush();
@@ -180,6 +184,7 @@ test('laser cue, extending tip and retraction use the live hitbox through the wh
   assert(first);
   const peak = heights.indexOf(first.beam.h), last = heights.lastIndexOf(first.beam.h);
   assert(peak >= 5 && last > peak && heights.length - last >= 3);
+  assert(offsets[0] < 0 && offsets[last] === 0 && offsets.at(-1) > first.beam.h * .75);
   for (let i = 1; i <= peak; i++) assert(heights[i] > heights[i - 1]);
   for (let i = last + 1; i < heights.length; i++) assert(heights[i] < heights[i - 1]);
 });
