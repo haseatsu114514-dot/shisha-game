@@ -79,18 +79,43 @@ async function checkFlavor(root) {
 }
 
 await check("every-shop-package-decodes-at-the-registered-size", async page => {
-  const sizes = await page.evaluate(async () => {
+  await page.locator('[data-demo="flavor"]').click();
+  const sizes = await page.locator(".loading-gate.has-flavor").evaluate(async gate => {
     const { LOADING_FLAVORS } = await import("./js/core/loading-flavors.js");
-    const { prepareFlavor } = await import("./js/core/loading-flavor-view.js");
+    const { prepareFlavor, showFlavor } = await import("./js/core/loading-flavor-view.js");
+    const stage = gate.getBoundingClientRect();
+    const counter = stage.top + stage.height * parseFloat(getComputedStyle(gate).getPropertyValue("--counter-y")) / 100;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 512;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const shapes = { "af-master": "box", afsahr: "box", dobaj: "angled-box", forcefect: "tin", fuwari: "pouch" };
     return Promise.all(LOADING_FLAVORS.map(async item => {
-      const { content } = await prepareFlavor([item]);
+      const prepared = await prepareFlavor([item]);
+      showFlavor(gate, prepared);
+      const { content } = prepared;
       const img = content.querySelector("img.loading-package");
+      const shape = content.querySelector(".loading-still").dataset.shape;
+      if (shape !== shapes[item.src.split("/")[1]]) throw new Error(`${item.id}: unexpected shape ${shape}`);
+      // 透明な余白を除いた左・中央・右の底を測る。ドバジは奥の左角と手前の最下点も含める。
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.drawImage(img, 0, 0);
+      const rgba = ctx.getImageData(0, 0, 512, 512).data;
+      const rect = img.getBoundingClientRect();
+      const maker = content.querySelector(".loading-flavor-maker").getBoundingClientRect();
+      for (const x of shape === "angled-box" ? [115, 256, 343, 390] : [154, 256, 358]) {
+        let y = 511;
+        while (y >= 0 && rgba[(512 * y + x) * 4 + 3] < 128) y--;
+        const bottom = rect.top + rect.height * (y + 1) / 512;
+        if (!(y >= 0 && bottom > counter && bottom < maker.top)) {
+          throw new Error(`${item.id} x=${x}: package bottom ${bottom} outside counter ${counter}–${maker.top}`);
+        }
+      }
       return [item.id, img.naturalWidth, img.naturalHeight];
     }));
   });
   assert.deepEqual(sizes, LOADING_FLAVORS.map(item => [item.id, 512, 512]));
   assert.equal(await flavorHistory(page), null);
-}, { entry: preview });
+}, { entry: preview, viewport: { width: 390, height: 844 }, touch: true });
 
 const screens = [["pc", {}], ["phone-touch", { viewport: { width: 390, height: 844 }, touch: true }]];
 for (const [label, options] of screens) {

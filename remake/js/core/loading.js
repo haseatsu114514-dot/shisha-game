@@ -77,6 +77,7 @@ function ensureChromeAssets(flavor = false) {
       return { img, ready };
     };
     const bg = bootAssets?.bg ? { img: bootAssets.bg, ready: bootAssets.ready } : decode(new URL(flavor ? "../../img/ui/loading/flavor-night.webp" : "../../img/ui/loading/loading_bg.webp", import.meta.url).href);
+    const skyline = flavor && !bootAssets ? decode(new URL("../../img/ui/loading/sakae.svg", import.meta.url).href) : null;
     const logo = bootAssets?.logo ? { img: bootAssets.logo, ready: bootAssets.ready } : decode(new URL("../../img/ui/ui_title_logo_rich.webp", import.meta.url).href);
     const font = bootAssets || flavor ? "Suien Title" : "Suien Gothic";
     const fonts = typeof document !== "undefined" && document.fonts
@@ -86,11 +87,11 @@ function ensureChromeAssets(flavor = false) {
         ]).catch(() => {})
       : Promise.resolve();
     const imagesReady = bootAssets?.ready || Promise.race([
-      Promise.all([bg.ready, logo.ready]),
+      Promise.all([bg.ready, skyline?.ready, logo.ready]),
       new Promise(resolve => setTimeout(resolve, REQUIRED_ART_TIMEOUT_MS)),
     ]);
     chromeAssets = {
-      flavor, bg: bg.img,
+      flavor, bg: bg.img, skyline: bootAssets?.skyline ?? skyline?.img,
       logo: logo.img,
       ready: Promise.all([imagesReady, fonts]).then(() => { chromeSettled = true; }),
     };

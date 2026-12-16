@@ -1,14 +1,14 @@
 // 本編のデータ取得前から読めるよう、12月14日版のパッケージに合わせた店頭名と二行の紹介だけを持つ。
 // メーカーは絵に印字されたもの（#5296）。src は img/ からの相対パス。
-const packageFor = (maker, folder) => (id, name, first, second) => ({
-  id, maker, name, src: `shop/${folder}/${id}.webp`, lines: [first, second],
+const packageFor = (maker, folder, shape) => (id, name, first, second) => ({
+  id, maker, name, shape, src: `shop/${folder}/${id}.webp`, lines: [first, second],
 });
 
-const ah = packageFor("アルファーヘブン", "af-master");
-const dobaj = packageFor("ドバジ", "dobaj");
-const afsahr = packageFor("アフサール", "afsahr");
-const forcefect = packageFor("フォースフェクタ", "forcefect");
-const fuwari = packageFor("フワリ", "fuwari");
+const ah = packageFor("アルファーヘブン", "af-master", "box");
+const dobaj = packageFor("ドバジ", "dobaj", "angled-box");
+const afsahr = packageFor("アフサール", "afsahr", "box");
+const forcefect = packageFor("フォースフェクタ", "forcefect", "tin");
+const fuwari = packageFor("フワリ", "fuwari", "pouch");
 
 export const LOADING_FLAVORS = [
   ah("lemon", "レモン",

@@ -423,18 +423,20 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
 
-/* 絵の天板（上から64%）を画面の46.72%に固定し、カウンターより上の空を切り取る。
-   背の低い端末でも観覧車を横に潰さず、商品の接地線（画像の90%）を動かさない。 */
+/* 空の絵の上から64.3%にある天板を基準に栄の街を置く。
+   街の縦横比は固定し、天板にだけ窓からの光を落とす。 */
 :is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene) {
-  --night-height: clamp(73%, 150vw, 89%);
+  --counter-y: 43dvh;
+  --counter-light: center top var(--counter-y) / 100% 18% no-repeat;
   background:
-    linear-gradient(#110d2100 44%, #180e2566 50%, #170e26de 56%, #140d24 74%, #0e091a),
-    url("../img/ui/loading/flavor-night.webp") center calc(64% - 17.28dvh) / 100% var(--night-height) no-repeat, #130e23;
-}
-@media (orientation: portrait) and (min-aspect-ratio: 2/3) {
-  :is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene) {
-    --night-height: min(150vw, 108%);
-  }
+    linear-gradient(#f6b37e23, transparent 2%) var(--counter-light),
+    radial-gradient(ellipse 18% 64% at 9% 10%, #ec97773b, transparent) var(--counter-light),
+    radial-gradient(ellipse 15% 54% at 90% 15%, #a699ff30, transparent) var(--counter-light),
+    radial-gradient(ellipse 44% 43% at 46% 31%, #dd916b45, transparent) var(--counter-light),
+    linear-gradient(#160e2600 46%, #170f2599 55%, #140d24 66%, #0e091a),
+    url("../img/ui/loading/sakae.svg") center calc(100% - 100dvh + var(--counter-y)) / 100% auto no-repeat,
+    url("../img/ui/loading/flavor-night.webp") center calc(64.3% - 64.3dvh + var(--counter-y)) / 100% clamp(67%, 150vw, 81%) no-repeat,
+    #130e23;
 }
 :is(.boot-gate, .loading-gate).has-flavor:not(.is-failed) {
   --footer-w: min(78cqw, 372px);
@@ -454,18 +456,36 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   align-items: center; justify-items: center; color: #fff6ec;
   font-weight: 700; line-height: 1.25; text-shadow: 0 2px 5px #100719;
 }
+/* 画像下部の透明な約10%を除いた底面を天板に置く。
+   広い落ち影と、各パッケージの底に沿った短い接地影を分ける。 */
 .loading-still {
   position: relative; height: min(38cqh, 81cqw, 420px); aspect-ratio: 1;
-  align-self: end; pointer-events: none;
+  align-self: end; pointer-events: none; top: 1cqh;
+}
+.loading-still::before, .loading-still::after {
+  content: ""; position: absolute;
 }
 .loading-still::before {
-  content: ""; position: absolute; inset: 78% 4% 0;
-  background: radial-gradient(closest-side, #100613e6, #11091988 54%, transparent);
+  inset: 76.5% 6% 8% 14%;
+  background: radial-gradient(closest-side, #08040ad9 43%, #0c04128c 70%, transparent);
 }
+.loading-still::after {
+  inset: 82% 22% 11.2% 20%; transform: skewY(2.3deg);
+  background: #0b0610; filter: blur(1.4px);
+}
+.loading-still[data-shape="angled-box"]::before { inset: 74% 6.5% 10% 16%; transform: skewY(7deg); }
+.loading-still[data-shape="angled-box"]::after { inset: 77% 30.8% 14.4% 20.4%; transform: skewY(10deg); }
+/* ドバジの絵に焼き込まれた右下の黒い影を、箱の稜線に沿って隠す。 */
+.loading-still[data-shape="angled-box"] .loading-package {
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 76.6% 75%, 76.6% 81.7%, 67.5% 89.9%, 0 90%);
+}
+.loading-still[data-shape="tin"]::after, .loading-still[data-shape="pouch"]::after {
+  inset: 71% 21.5% 10%; border-radius: 50%; transform: none;
+}
+.loading-still[data-shape="pouch"]::after { inset: 78% 27% 10%; }
 .loading-package {
-  position: relative; display: block; width: 100%; height: 100%;
-  filter: drop-shadow(0 3px 2px #100822bd);
-  -webkit-box-reflect: below -21% linear-gradient(transparent 75%, #0005 90%);
+  position: relative; z-index: 1; display: block; width: 100%; height: 100%;
+  filter: drop-shadow(0 1px 1px #10082299);
 }
 .loading-flavor-maker {
   display: flex; align-items: center; gap: .85em;
