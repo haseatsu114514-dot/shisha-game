@@ -448,6 +448,16 @@ await suite("tetsuko-theme", async check => {
     await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
     const moved = await mascot.boundingBox();
     assert(moved.x > origin.x && Math.abs(moved.y - origin.y) < 1, "歩いたあとも同じ石畳に座る");
+    // 呼んだ後も、しばらくすると自分で別の場所へ。移動中にまた呼べる。
+    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    await page.waitForFunction(x => document.querySelector(".tt-title-cat").getBoundingClientRect().left < x - 8, moved.x);
+    const title = await page.locator(dt("tetsuko-title")).boundingBox();
+    await page.mouse.click(title.x + title.width - 12, title.y + title.height * .6);
+    await page.waitForFunction(x => {
+      const cat = document.querySelector(".tt-title-cat");
+      return !cat.hasAttribute("data-walking") && Math.abs(cat.getBoundingClientRect().left - x) < 1;
+    }, moved.x, { timeout: 3000 });
+    assert.equal(await mascot.getAttribute("data-side"), "right", "左への散歩中に右側を押すと、振り返って戻ってくる");
     assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
     // 反応の字幕が消えても、道具の名前とふれあいの残り回数が読める。

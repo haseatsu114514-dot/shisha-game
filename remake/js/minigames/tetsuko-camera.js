@@ -111,6 +111,13 @@ function yardLens(yard) {
         const art = cat.dataset.art ? find(".tt-cat-pose") : find('.tt-cat-img[data-face="' + cat.dataset.face + '"]');
         if (!pictured(art)) return false;
         ctx.save();
+        // 庭と同じ前板の内側に収める。体が傾いても箱のふちは動かさない。
+        if (cat.hasAttribute("data-boxed")) {
+          const opening = rect(find(".tt-cat-window"));
+          ctx.beginPath();
+          ctx.rect(opening.x, opening.y, opening.w, opening.h);
+          ctx.clip();
+        }
         if (!cat.dataset.art) {
           const frame = rect(find(".tt-cat-frame"));
           ctx.beginPath();

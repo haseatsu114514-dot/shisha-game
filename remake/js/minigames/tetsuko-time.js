@@ -299,7 +299,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const wish = el("span.tt-wish", { "aria-hidden": "true", hidden: true, dataset: { test: "tetsuko-wish" } });
     const ghost = el("span.tt-ghost", { "aria-hidden": "true", hidden: true, html: icon("hand") });
     const cat = el("button.tt-cat", { type: "button", "aria-label": "てつこ", dataset: { test: "tetsuko-cat" } }, [
-      el("span.tt-cat-shadow"), body, purr, el("span.tt-fx", { "aria-hidden": "true" }), wish, ghost,
+      el("span.tt-cat-shadow"), el("span.tt-cat-window", [body]), purr, el("span.tt-fx", { "aria-hidden": "true" }), wish, ghost,
     ]);
     const blackCat = session.blackCat ? el("button.tt-guest-cat", {
       type: "button", "aria-label": "黒猫を撮る", title: "黒猫を撮る", dataset: { test: "tetsuko-photo-black-cat" },
@@ -422,9 +422,14 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       dataset: { test: "tetsuko-title-visitor" },
       text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
     }));
-    const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" } }, [
+    const mascot = titleCat({ el, portrait: faceSrc("normal"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) });
+    const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" }, onclick(event) {
+      if (event.target.closest("button, .tt-title-menu") || !host.dataset.title || panel) return;
+      const rect = titleScreen.getBoundingClientRect();
+      mascot.call((event.clientX - rect.left) / rect.width);
+    } }, [
       el("p.tt-title-goal", "なでて、遊んで、なかよしに。"),
-      titleCat({ el, portrait: faceSrc("normal"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) }),
+      mascot.node,
       el("div.tt-title-menu", [
         titleStart,
         titleButton("title-guide", "チュートリアル", "book", () => startTitle(true)),
@@ -581,13 +586,15 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     function renderProps() {
       host.dataset.temari = String(session.wallet.equipped.includes("temari"));
       const walking = !!cat.dataset.walk;
+      const boxed = walking ? travel.boxed : cat.dataset.inside === "box";
+      cat.toggleAttribute("data-boxed", boxed);
       for (const slot of SLOTS) {
         const id = session.props[slot];
         const node = slots[slot];
         node.dataset.prop = id || "";
         node.style.setProperty("--slot-zoom", slotZoom(slot, id));
         // 歩いて向かっている途中は、箱の手前壁やトンネルのしっぽを先に出さない（猫が二重に見える・手前壁の裏を歩くのを防ぐ）。
-        node.classList.toggle("holding", !!id && cat.dataset.inside === id && !walking);
+        node.classList.toggle("holding", id === "box" ? boxed : !!id && cat.dataset.inside === id && !walking);
         const skin = skinFor(id);
         const shown = node.firstElementChild?.dataset;
         if ((shown?.prop || "") === (id || "") && (shown?.skin || "") === skin) continue;
@@ -703,11 +710,12 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           schedule();
         },
       });
-      theme.start(host);
+      theme.start(host, mascot.start);
     };
     function startTitle(guide) {
       if (done || host.dataset.title !== "1" || !tutorial || !host.isConnected) return;
       theme.stop();
+      mascot.stop();
       host.dataset.title = "";
       // 最初の鳴き声も、タイトルを閉じた後の座面の高さに合わせる。
       fitYard();
@@ -732,7 +740,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (pose.getAttribute("src") !== src) pose.src = src;
     }
     function renderPose() {
-      const art = travel.art || session.cat.art;
+      const art = travel.boxed ? null : travel.art || session.cat.art;
       const src = hasPose(art) ? poseUrl(art) : null;
       poseWanted = src;
       if (!src) { cat.dataset.art = ""; pose.hidden = true; return; }
@@ -1699,7 +1707,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // -- てつこ手帳: 左に12のしぐさ、右に選んだしぐさ（写真・てつこメモ）。
     // タイトルでは記録済みの猫だけを表示。訪問開始後はその日に来た子を優先する。
     function openCatalog(id) {
-      if (host.dataset.title) theme.stop();
+      if (host.dataset.title) { theme.stop(); mascot.stop(); }
       clearTimeout(rareTimer);
       rareNotice.hidden = true;
       const { guests, record } = session.yard;
@@ -1829,7 +1837,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function closePanel() {
       closePanelQuietly();
-      if (host.dataset.title) { titleCatalog.focus({ preventScroll: true }); return; }
+      if (host.dataset.title) { mascot.start(); titleCatalog.focus({ preventScroll: true }); return; }
       showRareArrival();
       lastInputAt = Date.now();
       renderButtons();
@@ -1949,6 +1957,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       motion?.cancel();
       tutorial?.destroy();
       theme.stop();
+      mascot.stop();
       window.removeEventListener("pagehide", abort);
       window.removeEventListener("keydown", onKey);
       signal?.removeEventListener?.("abort", abort);

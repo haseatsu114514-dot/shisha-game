@@ -531,6 +531,31 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(result.album.map(photo => photo.moment), ["black_cat"]);
   }, { viewport: small, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 
+  await check("tetsuko-box-keeps-tail-behind-front", async page => {
+    for (const slot of ["floor", "bed"]) {
+      await open(page, { day: 33, record: { sessions: 3, props: { [slot]: "box", bench: "cushion" } } });
+      const invite = target => page.locator(dt("tetsuko-slot-" + target)).tap({ timeout: 4000 });
+      for (const pose of ["peek", "box"]) {
+        await invite(slot);
+        const cat = page.locator(`.tt-cat[data-pose="${pose}"]:not([data-walk])`);
+        await cat.waitFor({ timeout: 5000 });
+        const front = await page.locator('.tt-slot.holding[data-prop="box"] .tt-prop-front').boundingBox();
+        const mask = cat.locator(".tt-cat-window");
+        const area = await mask.boundingBox();
+        assert.equal(await mask.evaluate(node => getComputedStyle(node).overflow), "hidden");
+        // 原画 660×406 の前板は y=210 から。切り口は縁に少し重ね、その左右にはみ出さない。
+        const bottom = (area.y + area.height - front.y) / front.height;
+        assert(bottom > 210 / 406 && bottom < .60, "しっぽを前板の上端で隠し、胸元は切らない");
+        assert(area.x >= front.x + .18 * front.width && area.x + area.width <= front.x + .82 * front.width,
+          "前板の両端からしっぽが出ない");
+      }
+      await invite("bench");
+      await page.locator('.tt-cat[data-inside="cushion"]:not([data-walk])').waitFor({ timeout: 5000 });
+      assert.equal(await page.locator(".tt-cat-window").evaluate(node => getComputedStyle(node).overflow), "visible");
+      await leaveAndSettle(page);
+    }
+  });
+
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
     const note = page.locator(".tt-toast");
