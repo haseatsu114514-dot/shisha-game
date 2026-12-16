@@ -1193,7 +1193,8 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await badge.locator(".vt-map-cta-face").evaluate(node => getComputedStyle(node).animationName), "none");
     await page.setViewportSize(TALL.viewport);
     await checkMapActionLayout(page, "kemuriya", "vt-battle");
-    for (const skill of ["bad", "good"]) {
+    // "bad" は火力の乱数次第で勝つ場合もある。焦がして敗北し、同じ相手に再挑戦する。
+    for (const skill of ["burn", "good"]) {
       await manual(page);
       await page.evaluate(async () => { (await import("./js/craft/session.js")).craftTest.auto = null; });
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
@@ -5224,4 +5225,26 @@ await suite(suiteName, async (runCheck) => {
     assert.ok(Math.abs(kept.height - minto.height) <= 0.5 && Math.abs(kept.top - minto.top) <= 0.5, `kept minto should not change size ${JSON.stringify({ minto, kept })}`);
     assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: body axis is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
   }, { ...TALL, pageEntry: entry });
+
+  await check("duel-poster-backgrounds", async page => {
+    const posters = await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      newGame();
+      const { RIVAL_BATTLE_BASE } = await import("./js/daily/rival-battle.js");
+      const { duelCard } = await import("./js/looks/vertical/duel-card.js");
+      return Promise.all(Object.keys(RIVAL_BATTLE_BASE).map(async charId => {
+        const { verticalCard } = duelCard({ charId }, 5);
+        const motif = verticalCard.querySelector(".vt-duel-motif");
+        const image = new Image();
+        image.src = motif.style.backgroundImage.match(/url\("([^"]+)"\)/)[1];
+        await image.decode();
+        return { charId, path: new URL(image.src).pathname, square: image.naturalWidth === image.naturalHeight };
+      }));
+    });
+    assert.equal(new Set(posters.map(p => p.path)).size, posters.length, "全員が固有の背景を持つ");
+    for (const { charId, path, square } of posters) {
+      if (["naru", "kuraudo"].includes(charId)) assert.match(path, /character_intros\/graphic\/bg_/);
+      else assert(square && path.endsWith(`/duel-cards/${charId}.webp`), charId);
+    }
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

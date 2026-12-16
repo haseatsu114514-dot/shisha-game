@@ -1,22 +1,22 @@
-// 申し込みのポスターは、訪問先に関係なく相手の初登場の絵柄を使う。
+// 申し込み専用の正方形の絵と、初登場の横長の絵を使い分ける。訪問先の店内や対戦開始演出には依存しない。
 import { el } from "../../core/util.js";
 import { faceFrame, portraitInfo, realName } from "../../core/data.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
 import { graphicIntro } from "../../vn/intro-graphic.js";
 
 const posters = {
-  naru: { latin: "NARU", tint: "#ffc328", shop: "naru" },
+  naru: { intro: true, latin: "NARU", tint: "#ffc328", shop: "naru" },
   adam: { latin: "ADAM", tint: "#f23938", shop: "adam" },
   minto: { latin: "MINTO", tint: "#5de6b4", shop: "minto" },
   ageha: { latin: "AGEHA", tint: "#ff589f", shop: "ch2_ageha" },
   kumicho: { latin: "KANZAKI", tint: "#ed585d", shop: "ch2_kumicho" },
-  kuraudo: { latin: "KURAUDO", tint: "#ff3968", shop: "ch2_rei" },
+  kuraudo: { intro: true, latin: "KURAUDO", tint: "#ff3968", shop: "ch2_rei" },
   ayatori: { latin: "AYATORI", tint: "#f9b599", shop: "ch3_enmaku" },
-  steve: { latin: "STEVE", tint: "#ff9639", shop: "ch3_steve" },
+  steve: { latin: "STEVE", tint: "#e4eb45", shop: "ch3_steve" },
   volk: { latin: "VOLK", tint: "#8ccdfa", label: "鉄の煙" },
-  da_silva: { latin: "TAIYO", tint: "#96ed49", shop: "ch4_festa" },
+  da_silva: { latin: "TAIYO", tint: "#ffad2b", shop: "ch4_festa" },
   master_hookah: { latin: "WANG", tint: "#36d8b4", shop: "ch4_dubai_longlong" },
-  sheikh: { latin: "SHEIKH", tint: "#ffd76c", label: "無所属" },
+  sheikh: { latin: "SHEIKH", tint: "#ffd76c", label: "ドバイ王族" },
   dr_charcoal: { latin: "CHARCOAL", tint: "#48d3fb", label: "SMOKE LAB" },
 };
 
@@ -32,8 +32,8 @@ const shopLines = {
 
 export function duelCard(entry, chapter) {
   const id = entry.charId;
-  const { latin, tint, shop, label } = posters[id];
-  const background = graphicIntro(id, "vertical-poster")?.background;
+  const { latin, tint, shop, label, intro } = posters[id];
+  const background = intro ? graphicIntro(id, "vertical-poster")?.background : `img/ui/duel-cards/${id}.webp`;
   const who = entry.name || (id === "master_hookah" ? "王 煙楼" : realName(id));
   const line = entry.invitation || shopLines[id];
   const title = chapter >= 5 ? "一台勝負" : "練習試合";
@@ -47,7 +47,7 @@ export function duelCard(entry, chapter) {
       width: `${89600 / frame.unit}%`, left: `${-100 * frame.eye[0] / frame.unit}%`, top: `${-100 * frame.eye[1] / frame.unit}%`,
     } : { width: "670%", left: "-335%", top: "-120%" },
   });
-  const verticalCard = el("article.vt-duel", { dataset: { card: "duel", rival: id },
+  const verticalCard = el("article.vt-duel", { dataset: { card: "duel", rival: id, art: intro ? "intro" : "square" },
     style: { "--tint": tint, "--length": [...who].length, "--roman": latin.length },
   }, [
     el("div.vt-duel-art", { "aria-hidden": "true" }, [

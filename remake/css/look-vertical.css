@@ -2498,18 +2498,13 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   position: absolute; inset: 0 0 auto; height: 73%; z-index: -1; overflow: hidden;
   background: radial-gradient(ellipse at 75% 30%, color-mix(in srgb, var(--tint) 35%, #151215), #100e12 76%);
 }
-/* 横長の初登場絵は右側に主題がある。人物の左にモチーフを残し、計器の文字は反転させない。 */
+/* 専用絵は左に主役の小物を描いた正方形。横長の初登場絵だけ、右端の意匠を人物の左に見せる。 */
 .vt-duel-motif {
-  position: absolute; inset: 0 0 auto; height: 107cqw;
-  background: right top / cover no-repeat; transform: scaleX(-1);
-  mask-image: linear-gradient(#000 60%, transparent);
+  position: absolute; inset: 0 0 auto; height: 100cqw;
+  background: center top / cover no-repeat;
+  mask-image: linear-gradient(#000 63%, transparent);
 }
-.vt-duel[data-rival="adam"] .vt-duel-motif { transform: none; background-position: center 5%; }
-.vt-duel[data-rival="ageha"] .vt-duel-motif { transform: none; background-position: left top; }
-.vt-duel[data-rival="ayatori"] .vt-duel-motif { background-position: 55% top; }
-.vt-duel[data-rival="steve"] .vt-duel-motif { transform: none; background-position: 97% top; }
-.vt-duel[data-rival="master_hookah"] .vt-duel-motif { transform: none; background-position: 58% top; height: 155cqw; }
-.vt-duel[data-rival="sheikh"] .vt-duel-motif { top: -20cqw; }
+.vt-duel[data-art="intro"] .vt-duel-motif { height: 107cqw; background-position: right top; transform: scaleX(-1); }
 .vt-duel-art::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(0deg,#151215 0%,#151215ec 16%,transparent 52%),
@@ -2520,15 +2515,26 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   letter-spacing: -.065em; color: transparent; -webkit-text-stroke: .3cqw color-mix(in srgb,var(--tint) 62%,transparent);
   text-shadow: none; transform: skewX(-8deg) rotate(-6deg);
 }
+.vt-duel[data-art="square"] .vt-duel-type { top: 42%; opacity: .76; }
 @container vtshell (min-aspect-ratio: 1 / 2) {
   .vt-duel-type { top: 30%; opacity: .6; }
+  .vt-duel[data-art="square"] .vt-duel-type { top: 33%; opacity: .35; }
 }
 .vt-duel-face { position: absolute; left: 65%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
+.vt-duel[data-art="square"] .vt-duel-face { left: 69%; }
+.vt-duel:is([data-rival="ageha"], [data-rival="ayatori"]) .vt-duel-face { left: 71%; width: min(34cqw, 17.5cqh); }
+.vt-duel[data-rival="da_silva"] .vt-duel-face { left: 72%; top: 36%; }
 .vt-duel-face img { position: absolute; max-width: none; height: auto; }
 .vt-duel-mode {
   position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));
   padding: .48em 1.6em .48em 1.25em; letter-spacing: .14em; color: #ffefce; border-left: 1.7cqw solid var(--tint);
   background: #151215ed; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+}
+/* 左上の星、果実、フラスコの口元には見出しを重ねない。 */
+.vt-duel:is([data-rival="sheikh"], [data-rival="da_silva"], [data-rival="dr_charcoal"]) .vt-duel-mode {
+  left: auto; right: 0; top: max(3cqw, env(safe-area-inset-top, 0px));
+  border-left: none; border-right: 1.7cqw solid var(--tint); padding-inline: 1.6em 1.25em;
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
 }
 .vt-duel-bill { position: relative; margin: 46cqw 0 5cqw; padding: 0 0 5cqw; }
 .vt-duel-store { display: flex; align-items: center; gap: .8em; font-size: 3.7cqw; color: #ffdc97; letter-spacing: .16em; }
