@@ -622,7 +622,7 @@ $("#sound").onclick = () => {
 };
 setSound(true);
 $("#dust").innerHTML = Array.from(
-  { length: 40 },
+  { length: 16 },
   () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:-${Math.random() * 9}s"></i>`
 ).join("");
 start();

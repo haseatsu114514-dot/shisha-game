@@ -17,12 +17,12 @@ const butterfly = {
   K08:[3.19,1.49], B20:[4.26,2.4], B21:[3.24,3.18], "M-B3":[4.25,4.21],
 };
 
-// 水紋。内周と外周を回り込んで、尾から中心へ道を返す。
+// 水紋。内周と外周を回り込んで、中心へ道を返す。
 const ring = (radius, degrees) => {
   const a = degrees * Math.PI/180;
   return [radius*Math.cos(a),radius*Math.sin(a)];
 };
-const koi = {
+const ripples = {
   S1:[0,-1.1], S4:[-.55,-2.14], K26:[-1.73,-1.48],
   S7:ring(3.35,-112), S11:ring(3.35,-91), S13:ring(3.02,-72), S15:ring(3.04,-50),
   K21:ring(4.57,-121), S17:ring(4.57,-106), S18:ring(4.57,-91), S19:ring(4.57,-76),
@@ -52,7 +52,7 @@ const tree = {
   WG1:[3.44,.32], K05:[4.58,.1], W12:[3.13,1.48], W15:[4.3,1.31], "M-W7":[4.56,2.45],
 };
 
-const points = {body:butterfly, sense:koi, wisdom:tree};
+const points = {body:butterfly, sense:ripples, wisdom:tree};
 export const byID = {};
 export const maps = {};
 for (const board of BOARD_KEYS) {

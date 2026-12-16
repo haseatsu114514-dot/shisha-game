@@ -39,6 +39,7 @@ export function camera(map, selection) {
     map.classList.toggle("smooth", !!smooth);
     map.style.setProperty("--camera", `translate(${w / 2 - x * unit}px,${h / 2 - y * unit}px) scale(${scale})`);
     map.classList.toggle("mini", unit < 53);
+    map.classList.toggle("overview", fit);
     document.querySelector("#overview span").textContent = fit ? "寄る" : "全体";
     document.querySelector("#out").disabled = scale <= minScale;
     document.querySelector("#in").disabled = scale >= 1.85;
