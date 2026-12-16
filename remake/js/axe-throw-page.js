@@ -4,7 +4,7 @@ import { initSideArea } from "./core/side-area.js";
 import { calmFlash } from "./core/transition-kit.js";
 initStageFit(document.getElementById("stage")); // 画面の当て方は本編と同じ共通部品（#3076）
 initSideArea({ stage: document.getElementById("stage"), standalone: true }); // 左右の余白の煙と縁（YHK）
-import { runAxeThrow } from "./minigames/axe.js";
+import { preloadLegacyAxeBoard, runAxeThrow } from "./minigames/axe.js";
 import { DIFFICULTIES } from "./minigames/axe-match.js";
 import { DIVISIONS } from "./minigames/axe-model.js";
 import { COMPANIONS } from "./minigames/axe-companions.js";
@@ -16,6 +16,7 @@ const inputMode = new URLSearchParams(location.search).get("input") === "gauges"
 // 対戦の自動送り（2026-11-13）。?auto=0 で手動だけにする（一投ずつ手で進める検査用）
 const autoAdvance = new URLSearchParams(location.search).get("auto") !== "0";
 const host = document.getElementById("axe-app");
+void preloadLegacyAxeBoard();
 // This standalone page does not run the main game's data loader. Register its one
 // packaged track before the first click so bgmUrl() can resolve it immediately.
 DB.manifest.bgm = ["bgm_axe.bgm"];
