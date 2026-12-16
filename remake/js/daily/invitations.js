@@ -54,9 +54,10 @@ export function invitationVisitSpot(invite, source) {
 export const immediateInvitation = (invite, save) => !!invite && !invite.afterClose
   && (invite.day ?? save.day) === save.day && invite.slot === save.slot;
 
-// 再案内が誘いそのものを言い直す台本だけ、最初の誘いを差し替える。続く吹き出しや履歴は残す。
+// 明示した再案内の本文を使う。本文が無ければ従来どおり、指定のある台本だけ書き出しを差し替える。
 export function invitationReminderMessages(message, fallback) {
-  const { messages = [], reminder_replaces_opening } = message;
+  const { messages = [], reminder_messages, reminder_replaces_opening } = message;
+  if (reminder_messages?.length) return reminder_messages;
   const opening = message.reminder_text || fallback;
   return opening ? [opening, ...messages.slice(reminder_replaces_opening ? 1 : 0)] : messages;
 }

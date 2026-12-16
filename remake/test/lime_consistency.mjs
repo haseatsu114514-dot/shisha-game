@@ -685,6 +685,50 @@ for (const [sender, id, offDay, question] of [
   assert.deepEqual(state.inbox[0], snapshot, "旧トークそのものを書き換えない");
   assert.deepEqual(clone(template), original, "テンプレートそのものを書き換えない");
 }
+// #5606/#5607: 翌日の再案内は専用の本文だけ。保留と明示的な辞退は別に扱う。
+for (const [id, chapter, day, flags] of [
+  ["lime_outing_kumicho_1", 2, 21, { _ch2_day1: { startDay: 18 }, _kumicho_sento_introduced: true }],
+  ["lime_wang_tonari_visit", 5, 66, { _ch5: { startDay: 61 }, _ch2_region: "home" }],
+]) {
+  const template = invitationById[id], { sender } = template;
+  reset({ chapter, day, contacts: [sender], flags });
+  db.lime = [template];
+  assert.equal(phone.deliverMorning(), 1);
+  assert.deepEqual(clone(state.inbox[0].msg.messages), template.messages, "初回の本文はそのまま");
+  let reopen = phone.openLime({ sender }); await click("reply-2"); await click("phone-close"); await reopen;
+  assert.equal(state.inbox[0].replyState, "waiting"); assert(!state.pendingInvite);
+  state.day++;
+  assert.equal(phone.deliverMorning(), 1);
+  assert.equal(state.inbox[0].result, "expired");
+  assert.deepEqual(clone(state.inbox[0].msg.messages), template.messages, "旧トークに上書きしない");
+  let reply = state.inbox[1];
+  assert.equal(reply.originId, id);
+  assert.equal(reply.msg.time_slot, "noon");
+  const text = reply.msg.messages.map(line => line.text || line);
+  if (sender === "kumicho") {
+    assert(reply.msg.temporary_closed);
+    assert.equal(state.flags._temporary_closed_kumicho, "2:22");
+    assert.deepEqual(clone(text), [db.limeTemplates.temporary_closure_preface.kumicho, ...template.reminder_messages]);
+  } else {
+    assert.deepEqual(clone(text), template.reminder_messages);
+    assert.match(text[0], /^まだ日本にいる/);
+    assert(!text.some(line => line.includes("日本に着いた")));
+  }
+  state.inbox = clone(state.inbox);
+  assert.equal(phone.deliverMorning(), 0, "同じ日のロードで重複配信しない");
+  reply = state.inbox[1];
+  reopen = phone.openLime({ sender }); await click(sender === "kumicho" ? "reply-0" : "reply-1"); await closeThread(reopen);
+  if (sender === "kumicho") {
+    assert.equal(reply.result, "accepted");
+    assert.equal(state.pendingInvite.slot, 0);
+    assert(state.pendingInvite.temporaryClosed);
+  } else {
+    assert.equal(reply.result, "declined");
+    assert(reply.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+    assert(!reply.needsResend && !state.pendingInvite);
+    for (let i = 0; i < 6; i++) { state.day++; assert.equal(phone.deliverMorning(), 0); }
+  }
+}
 // 次の私服の約束を定休日だけに縛らない。配信した時点で本文と予約時刻を一緒に確定。
 for (const day of [6, 11]) {
   reset({ day, lastBaitoDay: day, flags: { _minto_identity_revealed: true, _minto_fifth_done: true }, contacts: ["minto"] }); db.lime = [invitationById.lime_outing_minto_2];

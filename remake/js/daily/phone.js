@@ -108,15 +108,18 @@ export function scheduledInvitation(m, opts = {}) {
   if (schedule.closed_on == null) delete resolved.closed_on;
   // 台本に臨時休業用の書き出しがあれば、挨拶・誘いを足すのではなく元の書き出しを差し替える。
   const opening = schedule.temporary_closed && m.temporary_opening_text;
-  resolved.messages = (m.messages || []).map((line, index) => {
-    const override = index === 0 && opening;
+  const renderLine = (line, override) => {
     if (typeof line === "string") return render(override || line);
     return typeof line?.text === "string" ? { ...line, text: render(override || line.text) } : { ...line };
-  });
+  };
+  resolved.messages = (m.messages || []).map((line, index) => renderLine(line, index === 0 && opening));
+  if (m.reminder_messages?.length) resolved.reminder_messages = m.reminder_messages.map((line) => renderLine(line));
   if (schedule.temporary_closed && !opening && !JSON.stringify(m.messages).includes("{privateContext}")) {
     const preface = DB.limeTemplates.temporary_closure_preface;
     const text = preface[m.sender] || preface.fallback;
     resolved.messages.unshift({ sender: m.sender, text });
+    // 再案内では初回の本文を使わなくても、当日の臨時休業は伝える。
+    resolved.reminder_messages?.unshift({ sender: m.sender, text });
   }
   if (m.reminder_text) resolved.reminder_text = render(m.reminder_text);
   if (m.accept_text) resolved.accept_text = render(m.accept_text);

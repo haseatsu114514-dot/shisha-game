@@ -1298,7 +1298,9 @@
         "text": "おう、無理はしなさんな。湯は逃げやしねえ"
       },
       "closed_on": 0,
-      "reminder_text": "今日も昼から柚の庭へ行くんでさ。都合がつきゃ、来なせえ",
+      "reminder_messages": [
+        "今日も昼から柚の庭へ行くんでさ。都合がつきゃ、来なせえ"
+      ],
       "private_schedule": "holiday_or_temporary"
     },
     {
@@ -4298,9 +4300,11 @@
       "accept_text": "お待ちしてます",
       "decline_response": {
         "sender": "master_hookah",
-        "text": "分かった。日本には、もう少しいる。また聞くよ"
+        "text": "分かった。急に声をかけて悪かったね"
       },
-      "reminder_text": "まだ日本にいる。昼のtonariに、寄ってもいいかな"
+      "reminder_messages": [
+        "まだ日本にいる。今日の昼、tonariで一台吸わせてもらえるかな"
+      ]
     },
     {
       "id": "lime_taiyo_01",
