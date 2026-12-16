@@ -127,9 +127,7 @@ await suite("ichidai-modes", async check => {
   }, trial("seed=11&speed=6", { viewport: { width: 320, height: 568 }, reducedMotion: "reduce" }));
 
   await check("inspect-pair-and-skip-reveal", async page => {
-    await tap(page, "menu-quick");
-    await tap(page, "vs");
-    await phase(page, "play");
+    await start(page);
     const before = await page.evaluate(() => window.__ichidai.game);
     const sheet = ui(page, "inspect-sheet");
     const report = sheet.locator(".ichi-inspect-report b");
@@ -198,7 +196,7 @@ await suite("ichidai-modes", async check => {
     assert.deepEqual(shown, [foe.cards, me.cards], "公開した札と判定が一致");
     assert.equal(me.points, 9);
     assert.equal(seats[0].score, me.total);
-  }, trial("kit=b&seed=33&foe=a&speed=0.4", { reducedMotion: "no-preference" }));
+  }, trial("kit=b&seed=33&foe=a&speed=1", { reducedMotion: "no-preference" }));
 
   await check("assist-help-and-cancel", async page => {
     await tap(page, "menu-help");
