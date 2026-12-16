@@ -217,3 +217,44 @@ body.reduce-shake .extra-screen { animation: none; }
 .xs-slide[data-game="axe"] img[src$="/menu.webp"] { object-position: 50% 10%; }
 .xs-slide[data-game="axe"] img[src$="/aim.webp"] { object-position: 50% 29%; }
 .xs-slide[data-game="axe"] img[src$="/hit2.webp"] { object-position: 50% 13%; }
+
+/* DJ のセットは店と同じフライヤーから選ぶ。縦持ちでも4枚と「あそぶ」を一緒に見せる。 */
+.xs-dj-info {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  column-gap: calc(2 * var(--u));
+}
+.xs-dj-info .xs-title { grid-row: span 2; align-items: center; min-height: 0; }
+.xs-dj-info .xs-logo { width: calc(13 * var(--u)); }
+.xs-party-prompt { font-weight: 700; font-size: max(13px, calc(2.3 * var(--u))); }
+.xs-dj-info .xs-line { grid-column: 2 / -1; color: var(--xs-gold-hi); line-height: 1.2; }
+.xs-dj-info :is(.xs-chips,.xs-info-foot) { grid-column: 1 / -1; }
+.xs-dj-info .xs-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.xs-dj-info .xs-chip {
+  min-width: 0; padding: 0; grid-template-columns: min(55%, 100% - 63px) 1fr; grid-template-rows: 1fr auto 1fr;
+  gap: 2px 0; justify-items: center; align-items: center; border: 2px solid transparent;
+  background: #120e17b5; text-align: center; line-height: 1.35;
+}
+.xs-dj-info .xs-chip b { align-self: end; }
+.xs-dj-info .xs-chip.is-on { border-color: var(--xs-gold-hi); background: var(--xs-gold-hi); color: var(--xs-deep); }
+.xs-dj-info .xs-chip.is-on :is(b, small) { color: inherit; text-shadow: none; }
+.xs-dj-info .xs-chip:focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.xs-flyer { grid-row: span 3; display: block; width: 100%; aspect-ratio: 600 / 640; }
+.xs-tier { font-size: max(11px, calc(1.8 * var(--u))); }
+.xs-flyer ~ small { align-self: start; letter-spacing: 0; color: var(--xs-ink); }
+.xs-dj-info .xs-chip.is-locked { opacity: 1; }
+.xs-chip.is-locked .xs-flyer { filter: grayscale(.8) brightness(.55); }
+@container game-window (orientation: portrait) {
+  .xs-dj-info { row-gap: var(--u); }
+  .xs-dj-info .xs-chips { margin-block: calc(2 * var(--u)); }
+  .xs-dj-info .xs-logo { width: calc(19 * var(--u)); }
+  .xs-party-prompt { font-size: calc(4 * var(--u)); }
+  .xs-dj-info .xs-line { font-size: max(11px, calc(3.1 * var(--u))); }
+  .xs-tier { font-size: max(11px, calc(3 * var(--u))); }
+}
+@container game-window (orientation: portrait) and (min-aspect-ratio: 1/2) {
+  .xs-slide:has(.xs-dj-info), .xs-slide:has(.xs-dj-info) .xs-stage { gap: var(--u); }
+  .xs-slide:has(.xs-dj-info) .xs-frame { width: calc(61 * var(--u)); justify-self: center; }
+  .xs-dj-info .xs-logo { width: calc(15 * var(--u)); }
+  .xs-dj-info .xs-chips { margin-block: 0; }
+}

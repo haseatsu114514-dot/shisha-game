@@ -125,7 +125,7 @@ export function createDjTutorial(stage, { player, onClose }) {
       { target: '#play-b', text: '４、３、２、１、０で右の▶！　波形の金の旗と線が重なる瞬間が１拍目。押した瞬間に曲が始まるよ' },
       { target: '.xtrack', text: '光る枠を追いかけて、横のつまみをゆっくり右へ。２曲目に切り替わるよ' },
       { target: '.channels', onShow: showPitch, text: '音程を保ってBPMは自動でそろうよ。入りがズレたら「戻す」か「進める」を長押しして、金の点が中央に来たら離そう' },
-      { target: '.pads', onShow: clear, text: '左のFXは音がうねって、右はこだまするよ。半拍以上押して１拍目に離すと＋１点！　迷ったら合図を見て。光ったら長押し、０で離そう' },
+      { target: '.pads', onShow: clear, text: 'FXはタップでON、もう一度でOFF。半拍以上かけて１拍目に切ると＋１点！　かけっぱなしに気をつけてね' },
       { target: '.scratch-example', onShow: showScratch,
         text: 'つないだら、空いた皿が金色に光るよ。前後にこすれば拍に乗って最大＋３点。見送っても減点なし！' },
       { target: () => stage.querySelector('#pick').hidden ? stage.querySelector('.heat') : stage.querySelector('#pick'), onShow: clear,

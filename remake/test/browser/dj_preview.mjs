@@ -1,4 +1,4 @@
-// Portrait DJ booth in Chromium. Real Web Audio, two decks, hold-to-play effects,
+// Portrait DJ booth in Chromium. Real Web Audio, two decks, tap-to-toggle effects,
 // manual beat matching, 8-bar crossfader, track selection, crowd and scoring.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -74,9 +74,22 @@ async function checkEntryWave(page,head){
 }
 async function checkLibrary(page,press) {
  assert.equal(await page.locator('#master-tempo,#tempo-state').count(),0,'master tempo is automatic');
+ const switchParty=async id=>{
+  await press('change-course');
+  const bills=page.locator('#party-list[open] .seam-bill');
+  assert.equal(await bills.count(),4);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.seam-bill img')].every(img=>img.naturalWidth>0));
+  await Promise.all([page.waitForNavigation(),page.locator(`#party-list [data-party="${id}"]`).click()]);
+  await page.locator('#title-start').waitFor();
+ };
  if(page.viewportSize().width===screens.pc.width) {
-  for(const [name,first,n] of [['深夜のレイヴ','magpie',9],['夜明けのアフター','shenzhen',6],['夏フェス','coastLight',7],['夕暮れのテラス','funkyHouse',8]]) {
-   await Promise.all([page.waitForNavigation(),press('change-course')]);
+  await press('title-sound');
+  for(const [id,name,first,n] of [['rush','RUSH','magpie',9],['after','AFTERGLOW','shenzhen',6],['festival','HEAT WAVE','coastLight',7],['mirror','MIRROR BALL','funkyHouse',8]]) {
+   await switchParty(id);
+   if(id==='rush'){
+    assert.equal(await page.locator('#title-sound').getAttribute('data-state'),'silent','changing parties respects a manual BGM stop');
+    await press('title-sound');
+   }
    const s=await snap(page);
    assert.equal(s.party,name);assert.equal(s.tracks[0],first);
    assert((await page.locator('#party-name').innerText()).includes(name));
@@ -121,6 +134,12 @@ async function checkLibrary(page,press) {
  assert.deepEqual(pair.bpms,[122,122]);
  assert.equal(pair.state,'not-started');
  assert.equal(await page.locator('#master-tempo,#tempo-state').count(),0);
+ if(page.viewportSize().width===screens.pc.width) {
+  await switchParty('festival');
+  assert.deepEqual((await snap(page)).tracks,['coastLight','highWire'],'same tier, separate opening');
+  await switchParty('mirror');
+  assert.deepEqual((await snap(page)).tracks,pair.tracks,'party recalls its own records');
+ }
  await press('title-library');await press('library-reset');await press('library-back');
  assert.deepEqual((await snap(page)).tracks,pair.tracks,'back discards the draft');
  await press('title-library');await press('library-reset');await press('library-apply');
@@ -215,39 +234,39 @@ async function checkPlaySignal(page,deck) {
  assert.deepEqual(lit,deck?['play-'+deck]:[],'only the play button for this cue glows');
 }
 
-// Hold the pad for at least half a beat using real pointer input. Both decks must
-// keep their place on the beat grid while the output changes under the player's hand.
-async function holdEffects(page,touch,errors) {
- const cdp=touch?await page.context().newCDPSession(page):null;
+// A tap includes pointer-up. The effect must keep playing until a second tap
+// without moving the fader or either deck's position on the beat grid.
+async function toggleEffects(page,press,errors) {
  for(const name of ['flanger','echo']){
-  const pad=page.locator('#fx-'+name);
+  const id='fx-'+name,pad=page.locator('#'+id);
   assert.equal(await pad.textContent(),name.toUpperCase());
+  assert.equal(await pad.evaluate(el=>getComputedStyle(el,'::before').content),name==='flanger'?'"フランジャー"':'"エコー"');
   assert(await pad.evaluate(el=>el.scrollWidth<=el.clientWidth+1),name+' fits the pad');
-  const r=await page.locator('#fx-'+name).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
   const before=await snap(page);
   assert.equal(before.effect,null);
-  if(touch) await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
-  else {await page.mouse.move(x,y);await page.mouse.down();}
+  await press(id);
   await until(page,name+' on',s=>s.effect===name,errors);
   await page.waitForTimeout(320);
-  const held=await snap(page);
-  assert.equal(held.effect,name);
+  const active=await snap(page);
+  assert.equal(active.effect,name);
   assert.equal(await page.locator('.decks').getAttribute('data-effect'),name);
   assert.equal(await pad.getAttribute('aria-pressed'),'true');
-  assert.equal(await page.locator('#fx-name').textContent(),name.toUpperCase());
-  assert.equal(await page.locator('#fx-sound').textContent(),name==='flanger'?'4拍でうねる':'半拍ごとに響く');
+  assert.equal(await page.locator('#fx-name').textContent(),name.toUpperCase()+' ON');
+  assert.equal(await page.locator('#fx-sound').textContent(),name==='flanger'?'ジェット音を重ねる':'半拍ずつ音を返す');
+  assert.equal(await page.locator('#fx-decks[data-fx-warning]').count(),0);
   assert.deepEqual(await page.locator('.platter').evaluateAll(nodes=>nodes.map(e=>Number(e.style.getPropertyValue('--fx-level')))),[1,0]);
-  assert(held.beats[0]>before.beats[0]&&held.beats[1]===0,'music advances with deck B still waiting');
-  assert.equal(held.cue.start,before.cue.start);
-  assert.equal(held.mix,before.mix);
-  if(touch) await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  else await page.mouse.up();
-  await until(page,name+' released',s=>s.effect===null,errors);
+  assert(active.beats[0]>before.beats[0]&&active.beats[1]===0,'music advances with deck B still waiting');
+  assert.equal(active.cue.start,before.cue.start);
+  assert.equal(active.mix,before.mix);
+  await press(id);
+  await until(page,name+' off',s=>s.effect===null,errors);
   assert.equal(await pad.getAttribute('aria-pressed'),'false');
   assert.equal(await page.locator('.decks').getAttribute('data-effect'),name==='echo'?'tail':null);
-  if(name==='echo')assert.equal(await page.locator('#fx-sound').textContent(),'余韻');
+  if(name==='echo'){
+   assert.equal(await page.locator('#fx-name').textContent(),'ECHO OFF');
+   assert.equal(await page.locator('#fx-sound').textContent(),'余韻');
+  }
  }
- await cdp?.detach();
 }
 async function checkLayouts(){
  const results=[];
@@ -256,11 +275,18 @@ async function checkLayouts(){
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.__djTestFrames=0;const count=()=>{window.__djTestFrames++;requestAnimationFrame(count);};requestAnimationFrame(count);});
   const press=async id=>{if(kind==='pc')await page.locator('#'+id).click();else await page.locator('#'+id).tap();};
-  await page.goto(url);
+  await page.goto(kind==='reduced'?url.split('?')[0]:url);
+  if(kind==='reduced') {
+   const list=page.locator('#party-list[open]');
+   await list.waitFor();
+   assert(await list.evaluate(el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1),'all four flyers fit at 320 × 568');
+   await list.locator('[data-party=mirror]').tap();
+   assert(await page.locator('#party-list').isHidden());
+  }
   await page.locator('#title-start').waitFor();
   assert(await page.locator(tutorial).isHidden(),'the player chooses whether to take the tutorial');
   assert.equal(await page.locator('#title-set').textContent(),'SET 1');
-  assert.equal(await page.locator('#title-label').textContent(),'入門・判定は広め');
+  assert.equal(await page.locator('#title-label').textContent(),'初級・判定は広め');
   assert.equal(await page.locator('#title-best').textContent(),'');
   assert(await page.locator('#title-exit').isHidden(),'only embedded sets can exit to the host');
   assert.equal((await snap(page)).state,'not-started');
@@ -365,7 +391,7 @@ async function checkLayouts(){
    await press('play-a');const resumed=await until(page,'resumed',s=>s.running,errors);assert.deepEqual(resumed.playing,[true,false]);assert.equal(resumed.cue.start,16);
    assert(resumed.beats[0]>=paused.beats[0]-.01&&resumed.beats[0]<paused.beats[0]+2,'the track continues from where it stopped');
   }
-  await holdEffects(page,kind!=='pc',errors);
+  await toggleEffects(page,press,errors);
   // The light on the floor moves while playing, and is static with reduced motion.
   const crowdHash=()=>page.evaluate(()=>{const c=document.getElementById('crowd');return c.getContext('2d').getImageData(0,0,c.width,c.height).data.reduce((h,b)=>(Math.imul(h,31)+b)>>>0,7);});
   const c1=await crowdHash();await page.waitForTimeout(260);const c2=await crowdHash();
@@ -409,6 +435,16 @@ async function checkLayouts(){
   assert.equal(await page.locator('#steps li.now').getAttribute('data-step'),'3');assert.match(await page.locator('#coaching').textContent(),/横フェーダーを右へ/);assert(await page.locator('#point-play-b').isHidden());
   assert.equal(await page.locator('#indicator-b').textContent(),'ON AIR');
   await checkPlaySignal(page,null);
+  // Switching pads replaces the effect without grading a release. Use the
+  // eight-bar mix below to exercise the reminder without adding a timed wait.
+  await press('fx-flanger');
+  const firstFx=await snap(page);
+  assert.equal(firstFx.effect,'flanger');
+  await press('fx-echo');
+  const switched=await snap(page);
+  assert.equal(switched.effect,'echo');
+  assert.deepEqual(switched.lastFx,firstFx.lastFx);
+  assert.equal(await page.locator('.pads [aria-pressed=true]').getAttribute('id'),'fx-echo');
   // 8-bar mix: the guide band shows where the fader should be on every beat; ride it toward B (keyboard / tap = genuine native input).
   // The four-beat count stays visible in place of technical status lamps.
   const fader=page.locator('#crossfader'),fr=await fader.boundingBox(),thumb=await fader.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--thumb')));
@@ -434,6 +470,11 @@ async function checkLayouts(){
    else if(Math.abs(diff)>.06)await page.touchscreen.tap(fr.x+thumb/2+Math.min(1,target+.02)*(fr.width-thumb),fr.y+fr.height/2);
    if(!mixed&&s.mix>.8){
     mixed=s;
+    assert.equal(s.effect,'echo','riding the fader never switches FX off');
+    assert(await page.locator('#fx-decks[data-fx-warning] #fx-sound').isVisible());
+    assert.equal(await page.locator('#fx-sound').textContent(),'かけっぱなし！');
+    assert.equal(await page.locator('#fx-name').textContent(),'ECHO ON');
+    assert.equal(await page.locator('#pad-label').textContent(),'再タップでOFF');
     assert.equal(await page.locator('#led-autoeq,#led-quantize,#auto-low').count(),0);
     assert.equal(await page.locator('#pulse i.lit').count(),1);
     assert(await page.locator('#pulse').isVisible());
@@ -446,8 +487,20 @@ async function checkLayouts(){
   const done=await until(page,'transition',s=>s.transitions.length>=1,errors,20000,100);
   const t=done.transitions[0];assert.equal(t.to,'sewerNightclub');assert.equal(t.parts[0],100,'no spontaneous slips throughout the mix');assert.equal(t.fixes,0);near(mixed.phase_error,entered.phase_error,1e-6);assert(t.parts[2]>=85,`fader ${t.parts[2]} follow ${t.follow}`);assert(t.combo>=16,`combo ${t.combo}`);assert(['S','A'].includes(t.rank),t.rank);
   assert.deepEqual(done.playing,[false,true]);assert.equal(done.master,1);assert.equal(done.cue,null);assert.equal(done.phase,'scratch');assert.equal(done.tracks[0],null);assert(done.floor>.5);
+  assert.equal(done.effect,'echo','the effect survives the handover');
   assert.equal(await page.locator('#toast').evaluate(e=>e.textContent.length>0),true,'transition toast');assert.equal(await page.locator('#toast .medal.stamp').count(),1,'the rank is stamped on (DJF05)');assert.equal(done.fx.lastSfx,'transition');
   await checkScratch(page,kind,press,errors,done);
+  assert.equal((await snap(page)).effect,'echo');
+  const pickFx=page.locator('#pick-fx-off');
+  assert(await pickFx.isVisible(),'the effect can be stopped with the decks covered');
+  assert.match(await pickFx.innerText(),/ECHO ON\s+かけっぱなし！\s+タップでOFF/);
+  assert((await pickFx.boundingBox()).height>=44,'the FX switch remains a full-size touch target');
+  if(kind==='touch'){
+   await press('pick-fx-off');
+   assert.equal((await snap(page)).effect,null);
+   assert(await pickFx.isHidden());
+   assert.equal(await page.locator('#fx-decks[data-fx-warning]').count(),0);
+  }
   assert.equal(await page.locator('#indicator-a').textContent(),'EMPTY');assert.equal(await page.locator('#track-a').textContent(),'— 選曲中 —');assert.equal(await page.locator('#set-progress').textContent(),'2 / 3');
   assert(await page.locator('#guide').isHidden(),'no guide band outside the mix');
   await page.locator('#pick').waitFor();assert.equal(await page.locator('#pick').getAttribute('data-side'),'a');assert.equal(await page.locator('.pick-card').count(),2);
@@ -493,6 +546,7 @@ async function checkLayouts(){
   assert.equal(replay.fx.listens,selected.fx.listens+3);
   await press('pick-go');
   const picked=await until(page,'pick',s=>s.phase==='cue',errors);
+  assert.equal(picked.effect,kind==='touch'?null:'echo','choosing a record keeps the FX setting');
   assert.equal(picked.tracks[0],done.select.options[choice]);assert.deepEqual(picked.bpms,[120,120]);assert.deepEqual([picked.cue.from,picked.cue.to],[1,0]);assert.equal(picked.played.length,3);
   assert(await page.locator('#pick').isHidden());assert.equal(await page.locator('#indicator-a').textContent(),'STANDBY');assert.equal(picked.preview,null,'the pick stops the preview');
   assert.equal(await page.locator('#toast .toast-label').textContent(),route==='floor'?'リクエストに応えた！':'次の入りが PERFECT で＋2点');
@@ -501,6 +555,7 @@ async function checkLayouts(){
   assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0,'set result only after the last transition');
   // Back to the title stops the music and clears the old performance. The tutorial is available again.
   await press('restart');const fresh=await until(page,'restart',s=>!s.running&&s.transitions.length===0,errors);assert.deepEqual(fresh.playing,[false,false]);assert.equal(fresh.voices,0);near(fresh.floor,.5);
+  assert.equal(fresh.effect,null);
   assert(await page.locator('#dj-title').isVisible());assert(await page.locator(tutorial).isHidden());
   assert.equal(fresh.state,'not-started');assert.equal(fresh.mix,0);assert.equal(fresh.result,null);assert.deepEqual(fresh.fx,ready.fx);
   await press('title-tutorial');await dismissTutorial(page,kind!=='pc');
@@ -515,7 +570,7 @@ async function checkLayouts(){
 }
 async function checkPerformance(){
  const results=[];
- // Release the suggested effect on the signal, then deliberately miss the
+ // Tap the suggested effect off on the signal, then deliberately miss the
  // first entry. The next count, clicks and recording must aim at beat 32.
  {
   const context=await browser.newContext({viewport:screens.touch}),page=await context.newPage(),errors=[];
@@ -523,26 +578,27 @@ async function checkPerformance(){
   await page.goto(url);await page.locator('#title-start').click();await page.locator('#play-a').click();
   await page.locator('#floor[data-action="ready"] #action').waitFor();
   assert.equal(await page.locator('#action-type').textContent(),'FLANGER　フランジャー');
-  assert.equal(await page.locator('#action-text').textContent(),'光ったら長押し');
+  assert.equal(await page.locator('#action-text').textContent(),'光ったらタップ');
   assert.equal(await page.locator('#pad-label').textContent(),'もうすぐ');
   assert.equal(await page.locator('.pads .ready').getAttribute('id'),'fx-flanger');
   assert.equal(await page.locator('.pads .go').count(),0);
   assert.match(await page.locator('#coaching').textContent(),/左の FLANGER に指を構えよう/);
   await page.locator('#floor[data-action="press"] #action').waitFor();
-  assert.equal(await page.locator('#action-text').textContent(),'今、長押し！');
-  assert.equal(await page.locator('#pad-label').textContent(),'今、長押し！');
-  assert.equal(await page.locator('#coaching').textContent(),'左の FLANGER を長押し！');
+  assert.equal(await page.locator('#action-text').textContent(),'タップでON！');
+  assert.equal(await page.locator('#pad-label').textContent(),'タップでON！');
+  assert.equal(await page.locator('#coaching').textContent(),'左の FLANGER をタップ！');
   assert.equal(await page.locator('.pads .go').getAttribute('id'),'fx-flanger');
-  await page.locator('#fx-flanger').focus();await page.keyboard.down(' ');
-  await page.locator('#floor[data-action="hold"] #action-text',{hasText:'０で離そう！'}).waitFor();
-  assert.equal(await page.locator('#pad-label').textContent(),'そのままキープ');
-  assert.equal(await page.locator('#coaching').textContent(),'押したまま、０まで待とう');
+  await page.locator('#fx-flanger').press('Space');
+  await page.locator('#floor[data-action="hold"] #action-text',{hasText:'０で再タップ！'}).waitFor();
+  assert.equal((await snap(page)).effect,'flanger','the key can be released before the next downbeat');
+  assert.equal(await page.locator('#pad-label').textContent(),'再タップでOFF');
+  assert.equal(await page.locator('#coaching').textContent(),'０で同じボタンをタップしよう');
   assert.match(await page.locator('#action-beats').textContent(),/^[1-4]$/);
   assert(await page.locator('.fx-timeline').isVisible());
-  await page.waitForFunction(()=>document.querySelector('#floor[data-action="release"] #action-text')?.textContent==='今、離せ！'
-   &&document.querySelector('#action-beats').textContent==='0'&&document.querySelector('#pad-label').textContent==='離す！'
-   &&document.querySelector('#coaching').textContent==='今、指を離そう！');
-  await page.keyboard.up(' ');
+  await page.waitForFunction(()=>document.querySelector('#floor[data-action="release"] #action-text')?.textContent==='今、再タップ！'
+   &&document.querySelector('#action-beats').textContent==='0'&&document.querySelector('#pad-label').textContent==='今、タップでOFF！'
+   &&document.querySelector('#coaching').textContent==='今、同じボタンをタップ！');
+  await page.keyboard.press('Enter');
   const accent=await until(page,'FX on the first beat',s=>s.cue.accent,errors);
   assert.equal(accent.effect,null);
   assert(['GOOD','PERFECT'].includes(accent.lastFx.grade));
@@ -574,7 +630,7 @@ async function checkPerformance(){
   await page.addInitScript(()=>{window.__djTestFrames=0;const count=()=>{window.__djTestFrames++;requestAnimationFrame(count);};requestAnimationFrame(count);});
   await page.goto(url.replace('set=1','set=2'));
   assert.equal(await page.locator('#title-set').textContent(),'SET 2');
-  assert.equal(await page.locator('#title-label').textContent(),'本命・判定は標準');
+  assert.equal(await page.locator('#title-label').textContent(),'中級・判定は標準');
   await page.locator('#title-start').click();assert.equal(await page.locator('#set-name').textContent(),'SET 2');await page.locator('#play-a').click();
   const ride=s=>page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.progress>=.97?1:s.guide??0);
   await pressBAt(page,16.22);
@@ -626,10 +682,13 @@ async function checkPerformance(){
   await page.goto(url+'&best=70&feel=afterglow.ms:6000,afterglow.countUp:500');
   assert.match(await page.locator('#title-best').innerText(),/^BEST\s+70$/);
   await page.locator('#title-start').click();await page.locator('#play-a').click();
+  await page.locator('#fx-flanger').click();
+  assert.equal((await snap(page)).effect,'flanger');
   let s;const deadline=Date.now()+110000;
   for(;;){
    s=await snap(page);assert(Date.now()<deadline,`the set did not finish: ${JSON.stringify({phase:s.phase,transitions:s.transitions.length})}`);
    if(s.phase==='done')break;
+   assert.equal(s.effect,'flanger','a latched effect persists until the end of the set');
    if(s.phase==='cue'&&s.cue&&!s.cue.pressed&&s.remaining<=.05)await page.locator('#play-'+(s.cue.to?'b':'a')).click();
    else if(s.phase==='mix'){const g=s.progress>=.97?1:s.guide??0;await page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.cue.to===1?g:1-g);}
    else if(s.phase==='scratch'){
@@ -641,6 +700,7 @@ async function checkPerformance(){
    await page.waitForTimeout(15);
   }
   // the record is fixed the moment the set ends; the card waits while the room cheers
+  assert.equal(s.effect,null,'the results screen restores the clean signal');
   assert.equal(s.result.scratchBonus,1);assert(s.result&&s.result.transitions.length===2);assert.equal(s.fx.afterglow,true);assert.equal(s.fx.lastSfx,'finish');assert.equal(await page.locator('#result-card').count(),0,'no result card during the afterglow');
   const last=s.result.transitions[1];
   assert.equal(last.pick,'challenge');
@@ -675,7 +735,7 @@ async function checkPerformance(){
   await page.locator('#restart').click();
   assert.equal((await page.locator('#title-best').innerText()).replace(/\s+/g,' '),'BEST '+again.best);
   await page.goto(url+'&party=festival');
-  assert.equal((await snap(page)).party,'夏フェス');
+  assert.equal((await snap(page)).party,'HEAT WAVE');
   await page.locator('#title-start').click();
   await page.locator('#play-a').click();
   const fest=await until(page,'festival Web Audio',x=>x.running&&x.beats[0]>.2,errors,15000);

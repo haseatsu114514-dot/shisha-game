@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="640" viewBox="0 0 600 640" font-family="Arial,Helvetica,sans-serif">
+<title>HEAT WAVE — CLUB SEAM</title>
+<defs>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="2.7" intercept="-.9"/></feComponentTransfer></filter>
+  <pattern id="grain" width="150" height="160" patternUnits="userSpaceOnUse"><path fill="white" filter="url(#ink)" d="M0 0H150V160H0Z"/></pattern>
+  <path id="spark" d="M0-64Q3-4 48 0Q3 3 0 64Q-3 3-48 0Q-3-4 0-64Z"/>
+</defs>
+<path fill="#ff512e" d="M0 0H600V640H0Z"/>
+<defs><path id="palm-leaf" d="M0 2Q83-49 176 0Q88-18 0 16ZM2 -1q14 5 13 20l-12-20 -5 10 -7 -17ZM12 -6q14 5 13 22l-12-20 -5 10 -7 -17ZM22 -10q15 5 14 25l-12-20 -5 10 -7 -17ZM32 -13q15 5 14 28l-12-20 -5 10 -7 -17ZM42 -16q16 5 15 30l-12-20 -5 10 -7 -17ZM52 -18q16 5 15 32l-12-20 -5 10 -7 -17ZM62 -20q17 5 16 33l-12-20 -5 10 -7 -17ZM72 -21q17 5 16 34l-12-20 -5 10 -7 -17ZM82 -21q18 5 17 34l-12-20 -5 10 -7 -17ZM92 -21q18 5 17 34l-12-20 -5 10 -7 -17ZM102 -21q19 5 18 34l-12-20 -5 10 -7 -17ZM112 -19q19 5 18 33l-12-20 -5 10 -7 -17ZM122 -17q20 5 19 31l-12-20 -5 10 -7 -17ZM132 -15q20 5 19 29l-12-20 -5 10 -7 -17ZM142 -12q21 5 20 26l-12-20 -5 10 -7 -17ZM152 -8q21 5 20 24l-12-20 -5 10 -7 -17Z"/><g id="palm" fill="#221735"><path d="M-14 325Q23 95 -3 0L5 0Q33 125 14 325Z"/><use href="#palm-leaf" transform="rotate(-165) scale(0.8)"/><use href="#palm-leaf" transform="rotate(-142) scale(0.78)"/><use href="#palm-leaf" transform="rotate(-121) scale(0.73)"/><use href="#palm-leaf" transform="rotate(-69) scale(0.79)"/><use href="#palm-leaf" transform="rotate(-33) scale(0.96)"/><use href="#palm-leaf" transform="rotate(-8) scale(0.95)"/><use href="#palm-leaf" transform="rotate(22) scale(0.93)"/><use href="#palm-leaf" transform="rotate(60) scale(0.62)"/><use href="#palm-leaf" transform="rotate(138) scale(0.56)"/><use href="#palm-leaf" transform="rotate(167) scale(0.96)"/></g></defs>
+<circle cx="199" cy="244" r="248" fill="#ffd349"/>
+<path d="M0 352H600V640H0Z" fill="#f890a0"/>
+<path d="M0 352h600" stroke="#221735" stroke-width="1.0"/><path d="M0 364h600" stroke="#221735" stroke-width="1.4"/><path d="M0 376h600" stroke="#221735" stroke-width="1.9"/><path d="M0 388h600" stroke="#221735" stroke-width="2.4"/><path d="M0 400h600" stroke="#221735" stroke-width="2.8"/><path d="M0 412h600" stroke="#221735" stroke-width="3.3"/><path d="M0 424h600" stroke="#221735" stroke-width="3.7"/><path d="M0 436h600" stroke="#221735" stroke-width="4.2"/><path d="M0 448h600" stroke="#221735" stroke-width="4.6"/><path d="M0 460h600" stroke="#221735" stroke-width="5.0"/><path d="M0 472h600" stroke="#221735" stroke-width="5.5"/><path d="M0 484h600" stroke="#221735" stroke-width="6.0"/><path d="M0 496h600" stroke="#221735" stroke-width="6.4"/><path d="M0 508h600" stroke="#221735" stroke-width="6.9"/><path d="M0 520h600" stroke="#221735" stroke-width="7.3"/><path d="M0 532h600" stroke="#221735" stroke-width="7.8"/><path d="M0 544h600" stroke="#221735" stroke-width="8.2"/><path d="M0 556h600" stroke="#221735" stroke-width="8.7"/>
+<use href="#palm" transform="translate(498 238) rotate(8) scale(1.18)"/>
+<use href="#palm" transform="translate(572 368) rotate(-8) scale(.75)"/>
+<path d="M0 0H600V47H0Z" fill="#221735"/>
+<g fill="#ffd349" font-weight="bold" font-size="23"><text x="22" y="32" letter-spacing="2">CLUB SEAM</text><text x="575" text-anchor="end" y="32">SUMMER SPECIAL</text></g>
+<g transform="rotate(-10 240 310) skewX(-8)" letter-spacing="-9" paint-order="stroke" font-size="175" font-weight="900" stroke-linejoin="round">
+<g id="title" fill="#221735" stroke="#221735" stroke-width="19"><text x="64" y="236" textLength="404" lengthAdjust="spacingAndGlyphs">HEAT</text><text x="73" y="381" textLength="436" lengthAdjust="spacingAndGlyphs">WAVE</text></g><g fill="#fff3c2" stroke="#221735" stroke-width="10" transform="translate(0 -9)"><text x="64" y="236" textLength="404" lengthAdjust="spacingAndGlyphs">HEAT</text><text x="73" y="381" textLength="436" lengthAdjust="spacingAndGlyphs">WAVE</text></g></g>
+<g transform="translate(28 477) rotate(-8)" fill="#221735"><path d="M0-35H267V22H0Z" fill="#ffd349" stroke="#221735" stroke-width="4"/><text y="3" x="12" font-weight="bold" letter-spacing="2" font-size="29">FESTIVAL MIX</text></g>
+<path fill="#221735" d="M0 558H600V640H0Z"/>
+<text fill="#ffd349" x="18" y="617" font-size="54" letter-spacing="-2" font-weight="900">EDM / HOUSE</text>
+<g fill="#ff512e"><circle cx="527" cy="600" r="28"/><circle cx="489" cy="600" r="28" fill="none" stroke="#ff512e" stroke-width="6"/></g>
+<path opacity="0.45" fill="url(#grain)" style="mix-blend-mode:overlay" d="M0 0H600V640H0Z"/>
+</svg>

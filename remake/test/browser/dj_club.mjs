@@ -46,6 +46,17 @@ const djFrame = async page => {
   throw new Error("DJ frame did not load");
 };
 const snap = frame => frame.evaluate(async () => (await import("./app.mjs")).snapshot());
+async function returnToFlyers(page, frame) {
+  await frame.locator("#title-exit").tap();
+  await page.locator(t("dj-frame")).waitFor({ state: "detached" });
+  await page.locator(t("dj-club-menu")).waitFor();
+}
+async function chooseOpening(frame, pair) {
+  await frame.locator("#title-library").tap();
+  for (const track of pair) await frame.locator(`#library-grid [data-track="${track}"]`).tap();
+  await frame.locator("#library-apply").tap();
+  assert.deepEqual((await snap(frame)).tracks, pair);
+}
 // 会話を読み進めて、目的の画面が出るまで送る。途中の名前欄を集める。
 async function readUntil(page, selector, names = []) {
   for (let i = 0; i < 400; i++) {
@@ -93,13 +104,19 @@ await suite("dj-club", async check => {
     assert.match(await page.locator(t("dj-club-menu")).innerText(), /クラブSEAM/);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /最初はSET 1から/);
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
-    assert.match(await page.locator(t("dj-set-2")).innerText(), /初級クリア（SET 1を B 以上）で開く/);
-    // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。記録の一行に上級クリアの火種
-    const sets = page.locator('[data-test^="dj-set-"]');
-    assert.deepEqual(await sets.locator("b").allTextContents(),
-      ["初級｜SET 1　House / Disco", "中級｜SET 2　Techno / Trance", "上級｜SET 3　Synthwave / Breaks"]);
-    assert.deepEqual(await sets.locator("small").evaluateAll(nodes => nodes.map(node => node.textContent.split("　")[0])),
-      ["3曲・判定は広め", "4曲・判定は標準", "5曲・判定は狭め"]);
+    assert.match(await page.locator(t("dj-set-2")).innerText(), /SET 1でB以上を取ると解放/);
+    assert.match(await page.locator(t("dj-set-3")).innerText(), /SET 2でB以上を取ると解放/);
+    // 三段階（#3779）。初級は別々の選曲を持つ2パーティで、どちらもSET 1。
+    const flyers = page.locator(`${t("dj-club-menu")} button.seam-bill`);
+    assert.deepEqual(await flyers.locator(".seam-level").allTextContents(),
+      ["初級SET 1　3曲", "初級SET 1　3曲", "中級SET 2　4曲", "上級SET 3　5曲"]);
+    const posters = await flyers.locator("img").evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => ({ name: img.alt, src: img.src, width: img.clientWidth }));
+    });
+    assert.deepEqual(posters.map(p => p.name), ["MIRROR BALL　House / Disco", "HEAT WAVE　EDM / House", "RUSH　Techno / Trance", "AFTERGLOW　Synthwave / Breaks"]);
+    assert.equal(new Set(posters.map(p => p.src)).size, 4);
+    assert(posters.every(p => p.width >= 100), "each flyer is visible at a readable size");
     assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級クリアで火種1");
     const after = await page.evaluate(async () => {
       const dj = await import("./js/minigames/dj.js"), p = await import("./js/chapters/ch3-progress.js");
@@ -110,6 +127,8 @@ await suite("dj-club", async check => {
     await page.locator(t("dj-set-1")).tap();
     await page.locator('#stage[data-portrait-scene="dj"]').waitFor();
     const frame = await djFrame(page);
+    assert.equal(await frame.locator("#title-flyer").getAttribute("src"), posters[0].src);
+    assert.equal(await frame.locator("#title-label").textContent(), "初級・判定は広め");
     assert.equal(await frame.locator("#title-best").textContent(), "");
     assert(await frame.locator("#title-sound").isHidden(), "host volume is zero");
     await frame.locator("#title-start").tap();
@@ -155,9 +174,7 @@ await suite("dj-club", async check => {
     await page.locator(t("dj-set-1")).tap();
     const replay = await djFrame(page);
     assert.match(await replay.locator("#title-best").innerText(), /^BEST\s+84$/);
-    await replay.locator("#title-exit").tap();
-    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
-    await page.locator(t("dj-club-menu")).waitFor();
+    await returnToFlyers(page, replay);
     assert.equal((await get(page)).dj.sets[1].plays, 1);
 
     await page.locator(t("dj-club-back")).click();
@@ -183,29 +200,52 @@ await suite("dj-club", async check => {
     });
     await readUntil(page, t("dj-club-menu"));
     const guest = page.locator(t("dj-festival"));
-    assert.match(await guest.innerText(), /初級｜夏フェス.*EDM \/ House[\s\S]*記録・クリアはSET 1と共通/);
+    assert.equal(await guest.locator("img").getAttribute("alt"), "HEAT WAVE　EDM / House");
+    assert.equal(await guest.locator(".seam-level").textContent(), "初級SET 1　3曲");
+    assert.equal(await guest.locator("small").textContent(), "記録・クリアはSET 1と共通");
     assert(await page.locator(t("dj-set-2")).isDisabled());
     await guest.tap();
     const frame = await djFrame(page);
     assert.equal(new URL(frame.url()).searchParams.get("party"), "festival");
     const s = await snap(frame);
     assert.equal(s.set, 0);
-    assert.equal(s.party, "夏フェス");
+    assert.equal(s.party, "HEAT WAVE");
     assert.deepEqual(s.tracks, ["coastLight", "highWire"]);
     assert(await frame.locator("#change-course").isHidden(), "only the club can change the course");
     await frame.locator("#title-library").tap();
     assert.deepEqual(await frame.locator("#library-grid [data-track]").evaluateAll(nodes => nodes.map(n => n.dataset.track).sort()),
       ["coastLight", "funkyHouse", "glassCanal", "highWire", "housecopter", "prismRush", "sewerNightclub"]);
     await frame.locator("#library-back").tap();
+    const heatPair = ["glassCanal", "prismRush"], mirrorPair = ["boogie", "keepMovin"];
+    await chooseOpening(frame, heatPair);
+    await page.waitForFunction(() => window.__remake.state.dj?.openings?.festival);
+    assert.equal((await get(page)).dj.sets[1].plays, 0, "setting up the decks does not count as playing");
+    // A parent message or a foreign-genre pair from the active frame cannot replace the saved opener.
+    await page.evaluate(() => window.postMessage({ type: "dj-opening", pair: ["highWire", "coastLight"] }, location.origin));
+    await frame.evaluate(pair => window.parent.postMessage({ type: "dj-opening", pair }, location.origin), mirrorPair);
     await frame.evaluate(() => window.parent.postMessage({ type: "dj-result", set: 1, rank: "B", total: 67, floor: 76 }, location.origin));
     await page.waitForFunction(() => window.__remake.state.dj?.sets[1].plays === 1);
-    await frame.locator("#title-exit").tap();
-    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
-    await page.locator(t("dj-club-menu")).waitFor();
+    await returnToFlyers(page, frame);
     assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト B・67点 · 1回/);
     assert(await page.locator(t("dj-set-2")).isEnabled());
     assert(await page.locator(t("dj-set-3")).isDisabled());
     assert.deepEqual(Object.keys((await get(page)).dj.sets), ["1", "2", "3"]);
+    await page.locator(t("dj-set-1")).tap();
+    const mirror = await djFrame(page);
+    assert.deepEqual((await snap(mirror)).tracks, ["funkyHouse", "sewerNightclub"]);
+    await chooseOpening(mirror, mirrorPair);
+    await returnToFlyers(page, mirror);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")).dj);
+    assert.deepEqual(saved.openings, { festival: heatPair, mirror: mirrorPair });
+    assert.equal(saved.sets[1].plays, 1);
+    for (const [test, pair, titles] of [["dj-festival", heatPair, ["Glass Canal", "Prism Rush"]], ["dj-set-1", mirrorPair, ["Disco Boogie", "Keep On Movin'"]]]) {
+      await page.locator(t(test)).tap();
+      const again = await djFrame(page);
+      assert.deepEqual((await snap(again)).tracks, pair);
+      assert.deepEqual(await again.locator(".opening-slot b").allTextContents(), titles);
+      assert.match(await again.locator("#title-best").innerText(), /^BEST\s+67$/);
+      await returnToFlyers(page, again);
+    }
     await page.locator(t("dj-club-back")).tap();
     assert.equal(await page.evaluate(() => window.__djVisit), false);
   }, { ...phone, viewport: { width: 320, height: 568 } });

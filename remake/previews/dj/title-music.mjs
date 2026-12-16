@@ -3,9 +3,9 @@ import { TRACKS } from './tracks.mjs';
 
 // The course opener plays independently of the decks. A blocked resume()
 // can stay pending until a gesture, even if the player has left the title.
-export function titleMusic(button, key, { volume, muted }) {
+export function titleMusic(button, getTrack, { volume, muted }, quiet = false) {
   button.hidden = muted || !volume || !globalThis.AudioContext;
-  let session, quiet = false;
+  let session;
   function display(state, label) {
     button.dataset.state = state;
     button.querySelector('span').textContent = label;
@@ -31,6 +31,7 @@ export function titleMusic(button, key, { volume, muted }) {
       if (signal.aborted) return;
       button.closest('#dj-title').removeEventListener('click', unlock);
       display('loading', '読込中');
+      const key = getTrack();
       const buffer = await loadRecording(ctx, key, signal);
       if (signal.aborted) return;
       const track = TRACKS[key], source = ctx.createBufferSource(), gain = ctx.createGain();
@@ -55,5 +56,6 @@ export function titleMusic(button, key, { volume, muted }) {
     quiet = !!session;
     if (quiet) stop(); else void play();
   });
-  return { play, stop };
+  if (quiet) stop();
+  return { play, stop, get quiet() { return quiet; } };
 }
