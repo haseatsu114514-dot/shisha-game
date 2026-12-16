@@ -118,7 +118,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (!owner || rivalBaseline(who, owner) == null) return null;
   const chapter = owner.chapter, day = owner.day, slot = owner.slot;
   const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && (!isCurrent || isCurrent());
-  const { playDuel } = await import("../chapters/battle-versus.js");
+  const { playDuel, playDuelResult } = await import("../chapters/battle-versus.js");
   await playDuel(who, () => current());
   if (!current()) return null;
   const { runFullPractice } = await import("../craft/practice.js");
@@ -140,6 +140,8 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
   }
   save();
+  await playDuelResult(who, match, current);
+  if (!current()) return null;
   const lines = rivalBattleResultLines(who, match.result);
   lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
   if (lines.length && current()) {

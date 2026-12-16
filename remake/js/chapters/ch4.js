@@ -667,7 +667,7 @@ async function showChapterFourCommittedResult(result) {
   if (before && match?.craft) {
     const { resultCountdown } = await import("../craft/result.js");
     const { CH4_CONTESTANTS } = await import("./ch4-tournament-state.js");
-    await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS,
+    await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS, progress: match,
       event: "HAZE: GRAND SMOKE", sub: match.finalOnly ? `審査員${judgeCount}人、持ち点の行方。` : `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
     retireScreen();
   }

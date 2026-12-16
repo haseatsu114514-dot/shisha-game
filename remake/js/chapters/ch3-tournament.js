@@ -560,7 +560,7 @@ async function drive(owner) {
         // 光が絞られて暗くなった所に10カウントの画面を置き、光が開くと数え始める（TMG62 と TSH10 をつなぐ）。
         let counting = null;
         const startCount = () => {
-          counting = resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
+          counting = resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS, progress: p,
             event: "HAZE: NATIONAL TOKYO", sub: `審査員${judgesFor(p).length}人、${p.finalOnly ? "" : "最後の"}持ち点の行方。`, nameOf: who => displayName(who, state) });
         };
         if (hush) await sceneMoment("stageHush", startCount);

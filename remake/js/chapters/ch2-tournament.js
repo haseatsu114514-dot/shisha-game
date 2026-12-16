@@ -450,7 +450,7 @@ async function drive(owner) {
       owner.revealNow = null;
       if (reveal) {
         hud(owner);
-        await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
+        await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS, progress: p,
           event: "HAZE: OPEN CLOUD", sub: p.finalOnly ? "審査員3人、持ち点の行方。" : "審査員3人、最後の持ち点の行方。", nameOf: who => displayName(who, state) });
         if (!live(owner)) return;
       }

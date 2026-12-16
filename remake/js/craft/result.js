@@ -1,3 +1,5 @@
+import { tournamentRoulette } from "../chapters/tournament-standings.js";
+import { showWinnerRoulette } from "./winner-roulette.js";
 import { drawFeel } from "./draw-feel.js";
 import { resultSaveButton } from "./result-save.js";
 import { craftStageEnabled } from "./stage-layout.js";
@@ -294,11 +296,17 @@ function sakuraiBoard(p, index) {
  */
 /**
  * @param opts 第2〜4章から使う時の差し替え（TSH10）。contestants＝出場者の並び（左から）、event＝大会名、
- *             sub＝見出しの下の一行、nameOf＝表示名、colorOf＝ライバルの台の色
+ *             sub＝見出しの下の一行、nameOf＝表示名、colorOf＝ライバルの台の色、progress＝確定済みの大会記録
  */
 export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
   const styles = tournamentStylesReady();
   if (styles) await styles;
+  // 確定した大会は現行順位に止まる。未確定・旧形式で順位表がなければ既存の10カウント。
+  const reveal = tournamentRoulette(opts.progress || attempt?.voteAttempt, opts.contestants || CONTESTANTS);
+  if (reveal && document.documentElement.hasAttribute("data-vt")) {
+    stopBgm(0.4);
+    return showWinnerRoulette(reveal, opts.event || "SMOKE CROWN CUP", opts.nameOf || nameOf);
+  }
   // はじめは右端（光が最後に巡る位置）。ほかの人は渡された順のまま。
   const contestants = [...(opts.contestants || CONTESTANTS)].sort((a, b) => (a === "hajime") - (b === "hajime"));
   const nameOfId = opts.nameOf || nameOf;
@@ -500,13 +508,16 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   await pause(950);
   // 並べ替え（入れ替わりを、行が実際に動いて見せる）
   const top = new Map(rows.map((r) => [r, r.getBoundingClientRect().top]));
-  const order = CONTESTANTS.slice().sort((a, b) => after[b] - after[a]);
+  // 旧試合で見せる票まで首位同票なら、決選後にもう一度「1位」が二人並ばないよう確定順位にそろえる。
+  const settled = modern && tournamentRoulette(attempt.voteAttempt, CONTESTANTS)?.runoff ? attempt.voteAttempt.result.rows : null;
+  const order = settled ? settled.map(row => row.id) : CONTESTANTS.slice().sort((a, b) => after[b] - after[a]);
   order.forEach((id, i) => {
     const row = bars.querySelector(`[data-id="${id}"]`);
+    const place = settled ? settled[i].rank : rankOf(id, after);
     row.style.order = String(i);
-    row.dataset.rank = String(rankOf(id, after));
-    row.querySelector(".nc-rank").textContent = String(rankOf(id, after));
-    row.classList.toggle("lead", rankOf(id, after) === 1);
+    row.dataset.rank = String(place);
+    row.querySelector(".nc-rank").textContent = String(place);
+    row.classList.toggle("lead", place === 1);
   });
   for (const row of rows) {
     const dy = top.get(row) - row.getBoundingClientRect().top;
