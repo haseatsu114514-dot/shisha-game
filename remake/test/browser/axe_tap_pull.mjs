@@ -410,13 +410,16 @@ await suite('axe-tap-pull-aim-guide', async check => {
     assert.equal(await root(page).getAttribute('data-outcome'), 'killshot');
     assert.equal(await page.locator('[data-test="axe-call-verdict"]').getAttribute('data-result'), 'hit');
     await ready(page).click();
-    await stanceAt(page);
+    await phase(page, 'choice');
     await page.clock.runFor(320);
     for (const id of ['lower-left', 'lower-right', '', 'lower-left']) {
       await picker.click();
       assert.equal(await root(page).getAttribute('data-called'), id);
       assert.equal(await remaining(), '1');
     }
+    // 青を選べるのは構える前だけ。二投目は宣言後に中央を狙い、青を外す。
+    await stanceAt(page);
+    assert(await picker.isDisabled());
     await flickFromHandle(page);
     await page.clock.runFor(2300);
     await phase(page, 'result');

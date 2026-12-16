@@ -1,6 +1,6 @@
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
-// 自由来店のソロ斧投げ。正式なひよりイベントの読了・関係には触れない。
+// 自由来店の斧投げ。正式なひよりイベントの読了・関係には触れない。
 import { state, save } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { on } from "../core/bus.js";
@@ -111,7 +111,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const statusText = () => owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
         : !canPay() ? `プレイには${yen(AXE_BAR.playCost)}必要。記録を見るだけなら無料。`
         : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。"
-        : `参加 ${yen(AXE_BAR.playCost)}・体力を使う・1行動。途中でやめた場合は消費しない。`;
+        : `完走時のみ ${yen(AXE_BAR.playCost)}・体力${AXE_BAR.stamina}・1行動`;
       const status = el("p.sub-lead", { text: statusText() });
       const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", text: "マキに教わる・無料1投", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;
@@ -161,7 +161,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         gearOpen = true; host.dataset.view = "gear"; renderGear(); host.replaceChildren(gear); host.scrollTop = 0;
         gear.querySelector("button")?.focus();
       } });
-      const updateGearButton = () => { gearButton.textContent = `マイ斧を見る・選ぶ（${currentAxe().short || currentAxe().name}）`; };
+      const updateGearButton = () => { gearButton.textContent = `マイ斧（${currentAxe().short || currentAxe().name}）`; };
       const closeGear = () => {
         if (!gearOpen || !current() || picked) return;
         gearOpen = false; delete host.dataset.view; updateGearButton();
@@ -199,18 +199,27 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         disabled: !available(), dataset: { test: "axe-bar-" + id }, onclick: () => { if (available()) pick(id); },
       }, [el("b", { text: label }), id === "league" ? leagueBest
         : el("small", { text: records[id] ? `練習の自己ベスト ${records[id].best.total}点 · ${records[id].plays}回プレイ` : `段の外の練習 · まだ記録なし` })]));
-      const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ（部門の閉じ方）" }, [el("span.axe-bar-division-label", { text: "10投の難しさ" }), ...tierButtons, divisionNote,
-        el("span.axe-bar-tier-line", { text: `${tierLine(owner, "axe")} · クリア：${TIER_GAMES.axe.clear}`, dataset: { test: "axe-bar-tier-line" } }),
-        el("span.axe-bar-tier-rule", { text: `${TIER_RULE_LINE}。${PLAY_RULES.practice}`, dataset: { test: "axe-bar-tier-rule" } })]);
-      host.append(el("h2.sub-title", { text: AXE_BAR.label }),
-        venueHost("maki", DB.dialogues[welcome]?.lines?.[0]?.text || "", DB), status,
-        el("div.axe-bar-tools", [lesson, gearButton]),
-        el("div.sub-choices", playButtons),
-        divisions, el("p", { text: masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
+      playButtons.unshift(el("button.big-choice.axe-bar-versus", {
+        disabled: !available(), dataset: { test: "axe-bar-versus" }, onclick: () => { if (available()) pick("versus"); },
+      }, [el("b", { text: "マキと対戦" }), el("small", { text: "10投勝負 · レク" })]));
+      const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ（部門の閉じ方）" },
+        [el("span.axe-bar-division-label", { text: "10投の難しさ" }), ...tierButtons, divisionNote]);
+      const history = el("details.axe-bar-history", [
+        el("summary", { text: "ひとりプレイの記録・段の条件" }),
+        el("p.axe-bar-tier-line", { text: `${tierLine(owner, "axe")} · クリア：${TIER_GAMES.axe.clear}`, dataset: { test: "axe-bar-tier-line" } }),
+        el("p.axe-bar-tier-rule", { text: `${TIER_RULE_LINE}。${PLAY_RULES.practice}`, dataset: { test: "axe-bar-tier-rule" } }),
+        el("p", { text: masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
         el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた、はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
           const last = records[id]?.last;
           return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：完走すると各投の結果が残る。` });
         }), careerLine(records.career) ? el("p.axe-bar-career", { text: careerLine(records.career), dataset: { test: "axe-bar-career" } }) : null]),
+      ]);
+      history.addEventListener("toggle", () => {
+        host.scrollTop = history.open ? history.offsetTop : 0;
+      });
+      host.append(el("h2.sub-title", { text: AXE_BAR.label }),
+        venueHost("maki", DB.dialogues[welcome]?.lines?.[0]?.text || "", DB), status,
+        el("div.sub-choices", playButtons), divisions, el("div.axe-bar-tools", [lesson, gearButton]), history,
         el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "axe-bar-back" }, onclick: () => pick(null) }));
       menuNodes = [...host.childNodes];
     });
@@ -226,9 +235,15 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     }
     // 3投練習は段の外（レクの決まり）。10投は選んだ段の部門。メニューの後に段が閉じることは無いが、念のため開いている段に戻す
     if (!tierOpen(owner, "axe", tier)) tier = defaultTier(owner, "axe");
-    const result = await runAxeThrow({ host: document.getElementById("stage"), mode, opponent: null, allowRetry: false, signal: abort.signal, division: mode === "league" ? AXE_TIER_DIVISION[tier] : "rec",
+    const result = await runAxeThrow({ host: document.getElementById("stage"), mode, opponent: mode === "versus" ? "maki" : null,
+      difficulty: "normal", bestOf: 1, allowRetry: false, signal: abort.signal, division: mode === "league" ? AXE_TIER_DIVISION[tier] : "rec",
       gearId: ownsAxe(owner, gearId) ? gearId : "house" });
     if (!result.completed || !available()) return false;
+    const settleVisit = () => {
+      addMoney(-AXE_BAR.playCost); addStamina(AXE_BAR.stamina); earnStat("guts", 1);
+    };
+    // マキ戦は対戦の結果画面で完結し、ソロの記録・段・達人には含めない。
+    if (mode === "versus") { settleVisit(); return true; }
     syncPlayMastery(owner);
     const records = owner.flags._axe_bar_records ||= {};
     const entry = { chapter, day, total: result.total, maximum: result.maximum, ruleset: result.ruleset, division: result.division, throws: result.throws,
@@ -253,7 +268,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     if (clearedTier === "hard" && result.rank === "S") grantAward("axe_ace");
     const unlock = tierUnlockNote("axe", clearedTier ? recordTierClear(owner, "axe", clearedTier) : []);
     recordPlayMastery(owner, "axe", result, `${owner.cycle || 1}:${chapter}:${day}:${mode}:${records[mode].plays}`);
-    addMoney(-AXE_BAR.playCost); addStamina(AXE_BAR.stamina); earnStat("guts", 1);
+    settleVisit();
     const outcome = result.total === 0 ? "miss" : previous && (newBest || tierRecordBeaten) ? "record" : "finish";
     const goals = (result.challenges || []).filter(goal => goal.state === "done").length;
     const summary = result.rank ? `RANK ${result.rank}・平均 ${result.stats.average.toFixed(2)}・チャレンジ ${goals}/${result.challenges.length}` : "";
