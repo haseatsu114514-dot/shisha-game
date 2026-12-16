@@ -1,5 +1,7 @@
 // 大会の生放送レイヤー（旧版 #24/#20/#26・N4）。本番（tournament）のときだけ出る。
 // ・ニコ動風コメント: 工程の出来に観客が反応して右から左へ流れる
+//   汎用プールは工程に合う系統だけを混ぜる（蒸らし=nicoCalm / 他の工程=nicoTech / 共通=nico）。
+//   perfect・great では赤文字・大文字の特別コメント（nicoSpecial）が1本、中央に止まる。
 // ・出来栄えは観客の反応とパッキーの実況で伝える
 // ・MC の前振りは固定の人物欄へ。流れるコメントは工程の結果確認中だけ出す
 // 文面は remake/data/broadcast.json。
@@ -45,20 +47,24 @@ function ensure(cs) {
   return { lane };
 }
 
-/** コメントを1本流す（右→左） */
-export function comment(cs, text, { cls = "", row = null } = {}) {
+// ニコ動風の色付きコメント（通常色とは別に、低確率で付く）。
+const TONES = ["red", "blue", "yellow", "green", "pink", "orange", "purple", "cyan"];
+
+/** コメントを1本流す（右→左）。stop=true は赤文字・大文字で中央まで来て止まる特別コメント */
+export function comment(cs, text, { cls = "", row = null, tone = "", big = false, stop = false } = {}) {
   if (!live(cs)) return;
   const b = ensure(cs);
   if (!b) return;
   const occupied = new Set([...b.lane.children].map(node => Number(node.dataset.row)));
   const free = ROWS.filter(r => !occupied.has(r));
   if (!free.length) return;
-  const preferred = row == null ? null : row % ROWS.length;
+  const preferred = stop ? 4 : row == null ? null : row % ROWS.length;
   const r = free.includes(preferred) ? preferred : pick(free);
   // 同時表示中の行は共有せず、行内の高さも少しずらす。
   const top = 2 + r * 9.6 + rand(-0.25, 0.25);
-  const dur = 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。
-  const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
+  const dur = stop ? 3.8 : 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。stop は中央で止まって消えるまでの秒数。
+  const classes = ["nico", cls, tone, big ? "big" : "", stop ? "special" : ""].filter(Boolean).join(".");
+  const c = el(`div.${classes}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
   b.lane.append(c);
   c.addEventListener("animationend", () => c.remove(), { once: true });
   defer(cs, () => c.remove(), dur * 1000 + 250);
@@ -77,11 +83,22 @@ function defer(cs, fn, delay) {
 /** 章別の文面節（broadcast.json の chapter1〜5）。無い章は null */
 const chapterSection = (cs) => DB.broadcast?.[`chapter${cs?.chapter}`] || null;
 
-/** 反応プールは共通分へ章別の追加分をマージする（章の空気だけ少し変える） */
-const nicoPool = (cs, kind) => [
-  ...(DB.broadcast?.nico?.[kind] || []),
-  ...(chapterSection(cs)?.nico?.[kind] || []),
-];
+/** 反応プールは共通分へ章別の追加分をマージする（章の空気だけ少し変える）。
+ *  工程が分かる場合は、その工程に合う系統も混ぜる: 蒸らし（待つ工程）は nicoCalm、
+ *  それ以外の手作業の工程は nicoTech。工程が分からない呼び出し（burst/judge）では
+ *  系統を混ぜず、全工程共通の歓声だけに絞る（状態と矛盾するコメントを出さない）。 */
+const familyOf = (step) => (step === "steam" ? "nicoCalm" : "nicoTech");
+const nicoPool = (cs, kind, step = null) => {
+  const pool = [
+    ...(DB.broadcast?.nico?.[kind] || []),
+    ...(chapterSection(cs)?.nico?.[kind] || []),
+  ];
+  if (step) {
+    const fam = familyOf(step);
+    pool.push(...(DB.broadcast?.[fam]?.[kind] || []), ...(chapterSection(cs)?.[fam]?.[kind] || []));
+  }
+  return pool;
+};
 
 /** 同じ種類のコメントを n 本、少しずつずらして流す */
 export function burst(cs, kind, n = null) {
@@ -124,7 +141,7 @@ export function completed(cs, step, score) {
   const cls = genericKind;
   const shared = DB.broadcast?.completion?.[step]?.[kind] || [];
   const local = chapterSection(cs)?.completion?.[step]?.[kind] || [];
-  const generic = nicoPool(cs, genericKind);
+  const generic = nicoPool(cs, genericKind, step);
   // 工程に触れた視聴者コメント2本を先頭に、短い歓声8本を続けて数を増やす（VCP18 で3本→8本）。
   // 章別の一言があれば1本はそこから選び、章ごとの客席の空気を出す。
   // 以前の「【炭焼き】…」のような機械的な工程ラベルは付けない（コメント自体が工程に触れている）。
@@ -134,12 +151,24 @@ export function completed(cs, step, score) {
   const lines = [...specific, ...pickFresh(cs, generic, 8)];
   let delay = 0;
   lines.forEach((text, i) => {
-    if (i === 0) comment(cs, text, { cls });
+    // ニコ動風に、低確率で色付き・大文字のコメントを混ぜる（miss の色は従来どおり固定）。
+    const opts = { cls };
+    if (genericKind !== "miss") {
+      if (rand(0, 1) < 0.22) opts.tone = pick(TONES);
+      if (rand(0, 1) < 0.08) opts.big = true;
+    }
+    if (i === 0) comment(cs, text, opts);
     else {
       delay += rand(120, 300);
-      defer(cs, () => comment(cs, text, { cls }), delay);
+      defer(cs, () => comment(cs, text, opts), delay);
     }
   });
+  // perfect / great の結果では、赤文字・大文字の特別コメントが1本だけ中央に止まる。
+  const specials = DB.broadcast?.nicoSpecial || [];
+  if (specials.length && (kind === "perfect" || (kind === "great" && rand(0, 1) < 0.5))) {
+    const [headline] = pickFresh(cs, specials, 1);
+    if (headline) defer(cs, () => comment(cs, headline, { stop: true }), 550);
+  }
 }
 
 /** 結果発表の前に、流れているコメントを片付ける */
