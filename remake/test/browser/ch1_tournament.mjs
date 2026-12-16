@@ -835,6 +835,49 @@ await suite("ch1-tournament", async check => {
     isMobile: true, hasTouch: true, reducedMotion: mode === "still" ? "reduce" : "no-preference",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
+  // なるとの本編勝負と地図の通常戦は確定した勝者だけを発表する。失敗・引き分けなら勝者を作らない。
+  for (const small of [true, false]) await check(`duel-wheel-${small ? "touch" : "still"}`, async page => {
+    const saved = await page.evaluate(async small => {
+      const core = await import("./js/core/state.js"), map = await import("./js/daily/rival-battle.js");
+      const { playDuelResult } = await import("./js/chapters/battle-versus.js");
+      core.newGame();
+      const before = JSON.stringify(core.state), current = () => true;
+      const craft = score => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
+      for (const who of Object.keys(map.RIVAL_BATTLE_BASE)) {
+        for (const diff of [-3, 0, 3]) {
+          const score = map.rivalBaseline(who) + diff;
+          const m = map.judgeRivalBattle(craft(score), { craftQuality: score }, who);
+          if (m.result !== "draw") throw Error("引き分けの判定が変化");
+          await playDuelResult(who, m, current);
+        }
+        await playDuelResult(who, map.judgeRivalBattle({ failed: true }, null, who), current);
+        await playDuelResult(who, { result: "win" }, () => false);
+        if (document.querySelector(".rf")) throw Error("勝者のない試合で発表画面を表示");
+      }
+      const who = small ? "master_hookah" : "naru", score = map.rivalBaseline(who) + (small ? -4 : 4);
+      const match = map.judgeRivalBattle(craft(score), { craftQuality: score }, who);
+      window.duelResult = playDuelResult(who, match, current);
+      return { before, who, winner: small ? who : "hajime" };
+    }, small);
+    const wheel = page.locator('.rf[data-kind="duel"]');
+    if (small) {
+      await page.locator('.rf[data-reveal="spin"]').waitFor();
+      await wheel.locator(".rf-skip").tap();
+    }
+    await page.locator('.rf[data-reveal="winner"]').waitFor();
+    assert.equal(await wheel.locator(".rf-hit").getAttribute("data-id"), saved.winner);
+    assert.equal(await wheel.locator(".rf-banner span").innerText(), "勝者");
+    for (const id of [saved.who, "hajime"]) assert.equal(await wheel.locator(`.rf-seat[data-id="${id}"]`).count(), 4);
+    await wheel.locator("img").evaluateAll(images => Promise.all(images.map(i => i.decode())));
+    await capture(page, `duel-win-${saved.winner}`);
+    await page.touchscreen.tap(140, 215);
+    await page.evaluate(() => window.duelResult);
+    assert.equal(await wheel.count(), 0);
+    assert.equal(await page.evaluate(async () => JSON.stringify((await import("./js/core/state.js")).state)), saved.before);
+  }, { viewport: small ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    isMobile: true, hasTouch: true, reducedMotion: small ? "no-preference" : "reduce",
+    pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
+
   // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千須の最後の1点、順位表の前に大見出し。
   for (const touch of [false, true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
     await init(page);

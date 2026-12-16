@@ -1,4 +1,4 @@
-// パッキーが優勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
+// パッキーが勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { SE } from "../core/audio.js";
@@ -16,7 +16,7 @@ function face(id, name) {
 }
 
 /** 固定針は12時。全員に同じ数のマスを配り、各顔だけ円盤と逆に回して常に正立させる。 */
-export async function showWinnerRoulette({ finalists, winner, runoff }, eventName, nameOf) {
+export async function showWinnerRoulette({ finalists, winner, runoff, duel }, eventName, nameOf) {
   const mode = showMode(), moving = mode !== "still" && mode !== "off" && typeof Element.prototype.animate === "function";
   const count = finalists.length, slots = count === 2 ? 8 : count * 3, step = 360 / slots;
   const stop = finalists.indexOf(winner);
@@ -32,14 +32,14 @@ export async function showWinnerRoulette({ finalists, winner, runoff }, eventNam
   const disc = el("div.rf-disc", { style: { background: "conic-gradient(from " + (-step / 2 + .5) + "deg," + sectors.join(",") + ")" } }, cells);
   const hub = el("div.rf-hub", [face("pakki", "パッキー"), el("i.rf-button")]);
   const banner = el("div.rf-banner", { role: "status" }, [
-    el("span", { text: runoff ? "決選進出" : "出場選手" }),
+    el("span", { text: duel ? "一台勝負" : runoff ? "決選進出" : "出場選手" }),
     el("strong", { text: finalists.map(id => nameOf(id)).join(" / ") }),
   ]);
   const skip = el("button.rf-skip", { type: "button", text: "発表へ  ›" });
   const screen = el("div.count-screen.ts-count.is-counting.rf", {
-    dataset: { test: "result-count", reveal: "ready", kind: runoff ? "runoff" : "tournament", slots, players: count },
+    dataset: { test: "result-count", reveal: "ready", kind: duel ? "duel" : runoff ? "runoff" : "tournament", slots, players: count },
   }, [
-    el("header.rf-head", [el("small", { text: eventName }), el("h1", { text: runoff ? "決選ルーレット" : "優勝発表" })]),
+    el("header.rf-head", [el("small", { text: eventName }), el("h1", { text: duel ? "勝者発表" : runoff ? "決選ルーレット" : "優勝発表" })]),
     el("div.rf-rim", { "aria-hidden": "true" }, [disc, hub, el("i.rf-pointer")]),
     banner, skip,
   ]);
@@ -93,7 +93,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff }, eventNam
     screen.dataset.reveal = "winner";
     screen.dataset.winner = winner;
     hub.replaceChildren(face(winner, nameOf(winner)), crestSvg({ laurel: false }));
-    banner.replaceChildren(el("span", { text: "優勝" }), el("strong", { text: nameOf(winner) }));
+    banner.replaceChildren(el("span", { text: duel ? "勝者" : "優勝" }), el("strong", { text: nameOf(winner) }));
     skip.hidden = true;
     if (mode !== "off") {
       showConfetti(screen, { count: 72, ms: 1800 });
@@ -109,5 +109,6 @@ export async function showWinnerRoulette({ finalists, winner, runoff }, eventNam
     screen.removeEventListener("click", advance);
     window.removeEventListener("keydown", onKey, true);
     screen.classList.remove("is-counting");
+    if (duel) screen.remove();
   }
 }

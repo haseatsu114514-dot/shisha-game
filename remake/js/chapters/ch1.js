@@ -1,4 +1,4 @@
-import { playDuel } from "./battle-versus.js";
+import { playDuel, playDuelResult } from "./battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
@@ -601,8 +601,9 @@ const NARU_MATCH_ASIDES = {
 
 async function naruMatch(progress) {
   const owner = state, chapter = owner.chapter, day = owner.day, slot = owner.slot;
+  const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && owner.flags._ch1_mid === progress;
   const requireCurrent = () => {
-    if (state !== owner || owner.chapter !== chapter || owner.day !== day || owner.slot !== slot || owner.flags._ch1_mid !== progress) {
+    if (!current()) {
       throw new DOMException("DAY7 naru match interrupted", "AbortError");
     }
   };
@@ -633,6 +634,8 @@ async function naruMatch(progress) {
     progress.match = judgeNaruMatch(cs, cs.failed ? null : computeShisha(cs));
     progress.practiceDone = true;
     save();
+    await playDuelResult("naru", progress.match, current);
+    requireCurrent();
   }
   if (!progress.feedbackRead) {
     if (progress.failed) await read("remake_preparation_failed");
