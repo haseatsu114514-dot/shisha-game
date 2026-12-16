@@ -98,6 +98,7 @@ await suite("map-guests", async check => {
         window.G = { core: await import("./js/core/state.js"), data: await import("./js/core/data.js"),
           map: await import("./js/daily/map.js"), people: await import("./js/daily/spot-people.js"),
           spots: await import("./js/daily/spots.js"), hiyori: await import("./js/daily/hiyori.js") };
+        await G.data.loadDeferredDialogues();
         const s = G.core.newGame(); Object.assign(s, { phase: "daily", day: 5, slot: 1, seed: 131, money: 90000 });
         s.flags._axe_bar_legacy_access = true; // #577: 旧未対面保存の表示・予定一致を保つ
         // #782: 序盤の固定回を読んでいれば、DAY5の夜はつむぎも在店する。
@@ -120,7 +121,10 @@ await suite("map-guests", async check => {
         const before = JSON.stringify(G.core.state);
         const one = G.spots.allSpots().filter(s => G.people.spotPeople(s).some(p => p.id === "hiyori")).map(s => s.id);
         const unchanged = before === JSON.stringify(G.core.state);
+        // 保存を読み直すと state が替わる。古い地図では確定できないので、読み込み後の地図を開く。
+        if (!G.map.interruptMap("load")) throw new Error("Missing open map");
         G.core.save(); G.core.newGame(); G.core.load();
+        window.flow = G.map.chooseSpot().then(id => { window.arrival = id; });
         return { one, unchanged, after: G.hiyori.hiyoriShopLocation() };
       });
       assert.deepEqual(snapshot.one, [location]); assert(snapshot.unchanged); assert.equal(snapshot.after, location);
@@ -130,7 +134,8 @@ await suite("map-guests", async check => {
       await assertFits(page, '.pin-people');
       await assertGoFits(page);
       await page.locator('[data-test="map-go"]').click();
-      assert.equal(await page.evaluate(() => window.flow), location);
+      await page.waitForFunction(() => window.arrival !== undefined);
+      assert.equal(await page.evaluate(() => window.arrival), location);
     }, options);
     await check(`${device}-multiple-guests-closure`, async page => {
       const result = await page.evaluate(async () => {
