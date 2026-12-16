@@ -506,6 +506,11 @@ await suite("tetsuko-feel", async run => {
     await pose.waitFor({ timeout: 15000 });
     const box = await pose.boundingBox();
     assert(box.height > box.width, "横長の透明な原画を90度回し、しっぽだけで支えずに寝かせる");
+    const bed = await page.locator('.tt-slot[data-prop="bed"] .tt-prop-back').boundingBox();
+    const shadow = await page.locator(".tt-cat-shadow").boundingBox();
+    assert(shadow && shadow.y > bed.y && shadow.y + shadow.height < bed.y + bed.height, "仰向けの背中の影はベッドの内側");
+    const black = await page.locator(dt("tetsuko-photo-black-cat")).boundingBox();
+    assert(black.y + black.height - black.width * .12 > bed.y + bed.height, "黒猫の足元は寝床の手前の路地");
     await page.locator(dt("tetsuko-photo-black-cat")).tap();
     await page.locator(dt("tetsuko-zoom-1")).tap();
     await takePicture(page, { touch: true });
@@ -673,6 +678,7 @@ await suite("tetsuko-feel", async run => {
     await page.waitForFunction(value => Number(document.querySelector('[data-test="tetsuko-joy"]').dataset.value) > value, start.joy);
     const petted = await hud(page);
     assert.equal(petted.left, start.left - 1, "Petting uses one turn");
+    assert.equal(await get("turns").locator("b").innerText(), `あと${petted.left}回`);
     // しっぽ: 1回目は、じろりと見て知らせるだけ（ハートも回数も減らない）。もう一度触ると、ハートが少し下がる。
     await petAt(.14, .86);
     await page.waitForFunction(() => /じろりと見られた/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent));
@@ -845,6 +851,9 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(await hearts(), [36, "ごきげん 1 / 5"], "The hearts start fresh each visit (higher with a closer bond, and on a clingy day)");
     assert.equal(await get("bond").getAttribute("data-level"), "4", "The bond is where the last visits left it");
     assert.equal((await hud(page)).left, 10, "She stays for more turns when the bond is close");
+    assert.equal(await get("turns").locator("b").innerText(), "あと10回");
+    const status = await page.locator(".tt-status").boundingBox();
+    assert(status.x + status.width < (await get("pantry-open").boundingBox()).x, "残り2桁でも置きごはんと重ならない");
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tt-status .tt-heart")].map(node => node.dataset.locked)), ["false", "false", "false", "false", "false"]);
     await get("treat").click();
     await get("treat-kibble").click();
@@ -978,6 +987,7 @@ await suite("tetsuko-feel", async run => {
     assert(await turns.isVisible(), "残りの回数の丸が見えている");
     assert.equal(await turns.getAttribute("data-low"), "true", "残り2回から、丸の色が変わる");
     assert(Number(await turns.getAttribute("data-left")) <= 2);
+    assert.equal(await turns.locator("b").innerText(), `あと${await turns.getAttribute("data-left")}回`);
     const box = await turns.boundingBox();
     assert(box && box.width > 0 && box.x >= 0 && box.x + box.width <= small.width, "縦画面内に丸が収まる");
     const dots = await turns.locator("i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
@@ -1042,6 +1052,7 @@ await suite("tetsuko-feel", async run => {
   await check("tetsuko-pounce-lands-even-with-help-open", async page => {
     const screen = await open(page);
     const cat = page.locator(dt("tetsuko-cat"));
+    const startWidth = (await cat.boundingBox()).width;
     // 飛びつきと「？」を同じフレームで操作し、着地タイマーより先にパネルを開く。
     await screen.evaluate(node => {
       const play = node.querySelector('[data-test="tetsuko-play"]');
@@ -1054,6 +1065,7 @@ await suite("tetsuko-feel", async run => {
       return /抱えこんで|空振り/.test(caption?.textContent);
     });
     assert.notEqual(await cat.getAttribute("data-art"), "leap", "The jump sprite clears even if the landing art is still loading");
+    assert(Math.abs((await cat.boundingBox()).width - startWidth) < 1, "じゃらしに飛びついても同じ床の上で体格を保つ");
     await page.keyboard.press("Escape");
     assert.equal(await screen.getAttribute("data-panel"), "");
     assert.notEqual(await cat.getAttribute("data-art"), "leap");

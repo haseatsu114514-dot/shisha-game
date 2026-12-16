@@ -86,13 +86,18 @@
 
 /* 左上は今日の気分と回数だけ、なかよしの記録は手帳へ。 */
 #stage .tetsuko-time .tt-status { left: var(--pad); top: var(--pad); display: flex; flex-direction: column; justify-content: center;
-  box-sizing: border-box; height: var(--tools-h); gap: calc(5 * var(--u)); padding: 0 calc(8 * var(--u)); color: #fff2df;
-  background: #301c18b8; border: 1px solid #ffdfb66b; border-radius: calc(18 * var(--u)); box-shadow: var(--shade); }
+  box-sizing: border-box; height: calc(62 * var(--u)); gap: calc(2 * var(--u)); padding: 0 calc(8 * var(--u)); color: #fff2df;
+  background: #301c18e0; border: 1px solid #ffdfb66b; border-radius: calc(18 * var(--u)); box-shadow: var(--shade); }
 #stage .tetsuko-time .tt-status :is(.tt-bond, .tt-visit-notice) { display: none; }
 #stage .tetsuko-time .tt-status :is(.tt-joy, .tt-turns) { margin: 0; padding: 0; border: 0; border-image: none; background: none; box-shadow: none; }
-#stage .tetsuko-time .tt-joy { gap: calc(1 * var(--u)); }
+#stage .tetsuko-time .tt-joy { gap: calc(3 * var(--u)); }
 #stage .tetsuko-time .tt-heart { width: calc(16 * var(--u)); height: calc(16 * var(--u)); }
-#stage .tetsuko-time .tt-status .tt-turns { gap: calc(4 * var(--u)); }
+#stage .tetsuko-time .tt-status .tt-turns { flex-direction: column; gap: calc(3 * var(--u)); }
+.tt-turn-count { display: flex; align-items: baseline; gap: calc(5 * var(--u)); white-space: nowrap;
+  font: 700 var(--fs-sub)/1.25 var(--font); }
+.tt-turn-count b { color: #ffda84; font: 900 calc(15 * var(--u))/1.3 var(--font); font-variant-numeric: tabular-nums; }
+.tt-turns[data-low="true"] .tt-turn-count b { color: #ffae90; }
+.tt-turn-dots { display: flex; gap: calc(4 * var(--u)); }
 #stage .tetsuko-time .tt-turns i { width: calc(6 * var(--u)); height: calc(6 * var(--u)); }
 #stage .tetsuko-time .tt-turns i[data-used="true"] { scale: .75; }
 #stage .tetsuko-time .tt-tools { position: absolute; z-index: 20; right: var(--pad); top: var(--pad); display: flex; gap: 12px; }
@@ -108,6 +113,12 @@
 #stage .tetsuko-time .tt-tool[data-test="tetsuko-pantry-open"] .tt-tool-ico {
   width: calc(30 * var(--u)); height: calc(23 * var(--u)); background: var(--tt-food) center / contain no-repeat; }
 #stage .tetsuko-time .tt-tool[data-test="tetsuko-pantry-open"] img { visibility: hidden; }
+@media (max-width: 350px) {
+  #stage .tetsuko-time .tt-tool[data-test="tetsuko-pantry-open"] { min-width: calc(68 * var(--u)); padding-inline: calc(4 * var(--u)); }
+  #stage .tetsuko-time .tt-status { padding-inline: calc(4 * var(--u)); }
+  .tt-turn-count { gap: calc(3 * var(--u)); }
+  .tt-turn-count b { font-size: calc(13 * var(--u)); }
+}
 #stage .tetsuko-time .tt-extras { display: none; position: absolute; top: calc(var(--tools-h) + 8 * var(--u)); right: 0;
   width: calc(var(--vw) - 2 * var(--pad)); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   padding-block: calc(3 * var(--u)); background: var(--cream); box-shadow: var(--shade); border-radius: calc(16 * var(--u)); }
@@ -141,12 +152,12 @@
 .tt-visitor-food { position: absolute; z-index: 5; left: 14%; bottom: 13%; translate: -50% 0;
   width: 108px; height: 68px; pointer-events: none; filter: drop-shadow(0 5px 3px #28160966); }
 .tt-visitor-food[data-side="right"] { left: 86%; }
-/* ベッドで寝たてつこの透明な余白が重なっても、奥の黒猫を直接押せるようにする。 */
-#stage .tetsuko-time .tt-guest-cat { right: 2%; top: calc(59.5% + 12px); width: 100px; z-index: 6; }
+/* 黒猫の足は寝床より手前の石畳へ。原画の下の余白は幅の12%。 */
+#stage .tetsuko-time .tt-guest-cat { right: 2.6%; top: calc(80% + 14px); width: 118px; z-index: 6; }
 /* 寝床にケージがあるとき、奥の黒猫は屋根の上でくつろぐ。 */
-#stage .tetsuko-time .tt-slot[data-prop="cage"] ~ .tt-guest-cat { right: 12%; top: calc(72.2% - 212px); }
+#stage .tetsuko-time .tt-slot[data-prop="cage"] ~ .tt-guest-cat { right: 12%; width: 100px; top: calc(72.2% - 248px); }
 .tt-slot[data-prop="cage"] ~ .tt-guest-cat span { bottom: 30px; }
-#stage .tetsuko-time .tt-guest-cat::before { content: ""; position: absolute; inset: auto 16% 6px; height: 12px;
+#stage .tetsuko-time .tt-guest-cat::before { content: ""; position: absolute; inset: auto 10% 5px; height: 18px;
   background: radial-gradient(ellipse, #28160994 5%, transparent 69%); }
 #stage .tetsuko-time .tt-visitors { inset: 0; z-index: auto; }
 #stage .tetsuko-time .tt-visitor { z-index: 6; --seat: 16%; --guest-size: 155px; bottom: 20%; display: grid; place-items: end center; width: max-content; height: auto;
@@ -156,6 +167,9 @@
 #stage .tetsuko-time .tt-visitor > img { --size: calc(var(--guest-size) * var(--guest-scale, 1));
   width: auto; height: auto; max-width: var(--size); max-height: var(--size); position: relative; }
 #stage .tetsuko-time .tt-visitor[data-seat="1"] { --seat: 84%; bottom: 21%; }
+/* 黒猫と来客が同じ場所に来た時は、来客を少し中央に寄せる。 */
+#stage .tetsuko-time .tt-cam-play:not([data-side="right"]):not(:has(.tt-slot[data-prop="cage"]))
+  .tt-guest-cat:not([hidden]) ~ .tt-visitors .tt-visitor[data-seat="1"] { --seat: 73%; --guest-size: 122px; }
 /* 3匹目は座布団のタップ領域より手前。てつこがベンチにいる間は地面に降りる。 */
 #stage .tetsuko-time .tt-visitor[data-seat="2"] { --seat: 50%; bottom: 22%; z-index: 5; }
 /* こまねは手前でも奥のベンチでも、同じ場所に来る成猫の約3分の2。タップできる幅は保つ。 */
@@ -286,10 +300,12 @@
 /* 座面は画面左下から右上へ。絵の内部で影ごと傾けるので写真やもようがえでもずれない。 */
 #stage .tetsuko-time .tt-slot[data-slot="bench"] .tt-prop[data-prop="cushion"] { --ah: 81px; }
 #stage .tetsuko-time .tt-slot[data-slot="bench"] .tt-prop[data-prop="cushion"] .tt-prop-back { bottom: -21px; filter: none; }
-/* 横になると体幅が増す。座布団の房を除いた幅に収め、奥側に接地影を入れる。 */
-.tt-cat[data-at$="bench"][data-inside="cushion"]:is([data-face="sleep"], [data-art="loaf"]) { --s: .74; }
+/* 座面の傾きに沿う影。ベッドで仰向けの時は、背中から肩の下まで影を広げる。 */
+.tt-cat[data-inside="bed"][data-art="belly"]:not([data-walk]) .tt-cat-shadow {
+  bottom: 8px; height: 55px; left: -12%; right: -5%;
+  background: radial-gradient(ellipse closest-side, #2b15098f 10%, #391f0d52 56%, transparent); }
 .tt-cat[data-inside="cushion"]:not([data-walk]) .tt-cat-shadow {
-  display: block; left: -6%; right: -6%; height: 27px; bottom: -10px; rotate: -5deg; }
+  left: -6%; right: -6%; height: 27px; bottom: -10px; rotate: -5deg; }
 .tt-slot .tt-prop[data-prop="scratcher"] .tt-prop-shadow { height: 29px; bottom: -14px; }
 /* 毬を左手前から前足の下へ戻す時も、影は同じ距離だけ動かし、地面に残す。 */
 .tt-slot .tt-prop[data-prop="ball"] { --ball-x: 46px; --ball-y: 0px; }
@@ -323,10 +339,10 @@
 #stage .tetsuko-time[data-panel="decor"]::before { display: none; }
 #stage :where(.tetsuko-time) .tt-slot-hit { border-width: 4px; width: 212px; height: 114px; margin: -114px 0 0 -106px; }
 #stage .tetsuko-time .tt-slot[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"] {
-  width: 250px; height: 210px; margin: -210px 0 0 -125px; }
+  width: 284px; height: 242px; margin: -242px 0 0 -142px; }
 /* 中央の猫はそのまま撫でられる。ケージの操作は右の柵に寄せ、周りの余白もタップできる。 */
 #stage .tetsuko-time .tt-slot.holding[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"][data-mode="play"] {
-  width: 86px; margin-left: 54px; }
+  width: 88px; margin-left: 68px; }
 .tt-slot.holding[data-prop="cage"] ~ .tt-slot-hit[data-slot="bed"][data-mode="play"]::after {
   content: ""; position: absolute; inset: 0 0 0 -185px; }
 #stage .tetsuko-time[data-panel="decor"] .tt-slot-hit {
