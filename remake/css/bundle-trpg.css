@@ -3556,6 +3556,8 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-bookmark { font-size: 22px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 0; justify-content: center; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face { zoom: 1.12; }
+/* 丸の内側だけ見える立ち絵が、その外の「遊ぶ」「絵本」のタップを奪わないようにする。 */
+#stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast .trpg-cast-face img { pointer-events: none; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-cast-face.trpg-cast-initial { width: 52px; height: 54px; font-size: 26px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="false"] { font-size: 22px; line-height: 1.35; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-book-actions { gap: 10px; }
