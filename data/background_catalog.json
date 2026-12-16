@@ -1350,9 +1350,10 @@
     940
    ],
    "luma": 107,
-   "blob": "0f3c5eb1bba88bb1f749968b14ada9af679c5718",
+   "blob": "5e7429dab68cbbe4529d0b1fd77a678621a10a72",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_day.png": {
    "place": "tonari_inside",
@@ -1363,9 +1364,10 @@
     940
    ],
    "luma": 107,
-   "blob": "0f3c5eb1bba88bb1f749968b14ada9af679c5718",
+   "blob": "5e7429dab68cbbe4529d0b1fd77a678621a10a72",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_night.png": {
    "place": "tonari_inside",
@@ -1376,9 +1378,10 @@
     940
    ],
    "luma": 90,
-   "blob": "c3eeb44f25fb1d9af9b57cbec0d2566982a03f64",
+   "blob": "cce5c4a5755bc1e797c79fd68b6cba93edcb4144",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_overcast_day.png": {
    "place": "tonari_inside",
@@ -1389,9 +1392,10 @@
     940
    ],
    "luma": 98,
-   "blob": "007fa98055368c9f851e473d5f56fe109322da99",
+   "blob": "7b594677d1179b6d32cd96acdf07f294e375f1a2",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_overcast_night.png": {
    "place": "tonari_inside",
@@ -1401,10 +1405,11 @@
     1672,
     940
    ],
-   "luma": 92,
-   "blob": "a5b2f90997beb5206a948df2b7c70d28c6ea9427",
+   "luma": 91,
+   "blob": "c8a7796f7e470a541c1f3869a6c6e12320e7b6c4",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_opening_coal.png": {
    "place": "tonari_opening_coal",
