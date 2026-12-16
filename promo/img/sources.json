@@ -307,27 +307,6 @@
   "logo.webp": [
    "remake/img/ui/ui_title_logo_rich.webp"
   ],
-  "parts/button-gold-l.webp": [
-   "remake/img/ui/craft-night/button-gold.webp"
-  ],
-  "parts/button-gold-m.webp": [
-   "remake/img/ui/craft-night/button-gold.webp"
-  ],
-  "parts/button-gold-s.webp": [
-   "remake/img/ui/craft-night/button-gold.webp"
-  ],
-  "parts/button-gold-wide.webp": [
-   "remake/img/ui/craft-night/button-gold.webp"
-  ],
-  "parts/button-white-l.webp": [
-   "remake/img/ui/craft-night/button-white.webp"
-  ],
-  "parts/button-white-m.webp": [
-   "remake/img/ui/craft-night/button-white.webp"
-  ],
-  "parts/button-white-wide.webp": [
-   "remake/img/ui/craft-night/button-white.webp"
-  ],
   "story/ch1-title.webp": [
    "remake/img/ui/chapters/ch1-title.webp"
   ],
@@ -398,8 +377,8 @@
   "assets/ui/store_logos/peppermint.webp": "aca0600aeba4e0b85f2736635c3d6b706eebf7a0",
   "assets/ui/store_logos/tonari.webp": "7bd92158557bd2b2dcca944e3efd85a003168a01",
   "remake/img/backgrounds/bg_c_station_night.webp": "28ed5ebae8300eed69ab891f025e065f092bcb2d",
-  "remake/img/backgrounds/bg_eden_shop.webp": "83a1e475249ab0c8dbf2e7f5b66077d871e464a6",
-  "remake/img/backgrounds/bg_fookah_showroom.webp": "2f726fe536d807384bf4ce03cac33a9481a49a31",
+  "remake/img/backgrounds/bg_eden_shop.webp": "07fc75af1cc5b6290e74762de5eaf10c7485fc97",
+  "remake/img/backgrounds/bg_fookah_showroom.webp": "0cac1540fede9343ecf99ed7c8ee03e63f6a195a",
   "remake/img/backgrounds/bg_osu_map_day.webp": "af21190e8ed3f5bf67e440b64b4a8e1b8740a066",
   "remake/img/backgrounds/bg_osu_map_night.webp": "d901c1206f325d8923304fa79570b438c84039a5",
   "remake/img/backgrounds/bg_title.webp": "ac07cdfa6b5ffa6086f38fa01daaa68ff3fc4811",
@@ -413,7 +392,7 @@
   "remake/img/cgs/cg_tsumugi_smoke_color.webp": "061952bef3e8abb321e66ce18a4a59e9f0dfe3b0",
   "remake/img/sprites/character_variants/new/adam/chr_adam_normal.webp": "9957b42199b2b4603fed8cd835423ffed2f1c3e2",
   "remake/img/sprites/character_variants/new/ageha/chr_ageha_normal.webp": "e18f73c35749fea51ca7017722a55a730d0c25e2",
-  "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_normal.webp": "0e054271d2e1390134ef948c111136a143068adf",
+  "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_normal.webp": "ebb1ea9addcfa7f178deb04d464d217644e506a2",
   "remake/img/sprites/character_variants/new/hajime/chr_hajime_normal.webp": "24cd9b517558b8905cc017a931b68bb0e2e33ef3",
   "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_normal.webp": "79a04c9af0f5f51b57016a1e4b52d6c57ca69c6a",
   "remake/img/sprites/character_variants/new/kumicho/chr_kumicho_normal.webp": "b4019fb8b50ba835cf499641c47b3956f1cac69e",
@@ -452,9 +431,7 @@
   "remake/img/ui/character_intros/graphic/rio.webp": "e5866fa741327f5e7fdcff3681bad6f03d68f766",
   "remake/img/ui/character_intros/graphic/samechan.webp": "9a73dd1d26e8562b2d84e4ad8e23ade9189cf9dd",
   "remake/img/ui/character_intros/graphic/sumi.webp": "e9f82b00c426d5ea57b1061941a47fd1b1a9dec5",
-  "remake/img/ui/character_intros/graphic/tsumugi.webp": "5a2b3e118e40a5222100988dcc24cd35896cc457",
-  "remake/img/ui/craft-night/button-gold.webp": "659157ac81547dbc3d3d57ff8468ac82a7a9a95b",
-  "remake/img/ui/craft-night/button-white.webp": "8c3fd47989d5d9229ad92aa7cd7229972e34b03a",
+  "remake/img/ui/character_intros/graphic/tsumugi.webp": "c6ba326facc6dd4c5347612abbda73beead731b1",
   "remake/img/ui/face_icons/new/face_adam.webp": "a84544f1c418abb8f3da3f97fc063911a27cd71e",
   "remake/img/ui/face_icons/new/face_ageha.webp": "2eb0f23da1f18c8aa553bbe26d4e19b3506637fb",
   "remake/img/ui/face_icons/new/face_hajime.webp": "9f8320f65f0eaad27cad5da686d2cb14c5126ad9",
@@ -467,7 +444,7 @@
   "remake/img/ui/face_icons/new/face_samechan.webp": "ee489d10562ec8d5be2dffe07b1c3a3e7c42a95d",
   "remake/img/ui/face_icons/new/face_sumi.webp": "3ffcd22a8c34f7ac7fbb7202fc3ac81077b3a38e",
   "remake/img/ui/face_icons/new/face_tsumugi.webp": "8eab6fb93f10e6f7c327e7432a8169c8e5654688",
-  "remake/img/ui/poems/poem_ch1.webp": "84af171423d2b4b24965ea920ca5805e3635cf82",
+  "remake/img/ui/poems/poem_ch1.webp": "6e3267f1a8035fe9d914a3f722e85566c6890a03",
   "remake/img/ui/title_arts/title_art_adam_01_sunset_proclamation.webp": "69b6cba2279222f6b522c27b5d63aba4733ba070",
   "remake/img/ui/title_arts/title_art_ageha_04_gummy_light.webp": "e55350cbae6ae2c3273265cca1379f43133beed9",
   "remake/img/ui/title_arts/title_art_hiyori_06_riverside_hoodie.webp": "913515e8f5ab0255feb3d2eec36e6f7ee7878e75",

@@ -428,7 +428,6 @@ export function showTitle(preparedArt = null) {
       }),
     });
   }, "title-save-transfer");
-  if (!continueSource.latest && !continueSource.pkg) dataItem.ja = "前のセーブを戻す";
   // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
