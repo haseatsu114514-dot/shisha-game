@@ -827,8 +827,6 @@ function bubble(text, ms = 1800, cls = null) {
   if (cls) b.classList.add(...String(cls).split(" "));
   b.classList.toggle("show", !!text);
   b.style.fontSize = "";
-  // 縦では一言を中央に。長い台詞は読める大きさで2行にして、リールにも左右の端にもかぶせない。
-  b.classList.toggle("long-line", text.length > 15 && !!b.closest(".reel-night"));
   requestAnimationFrame(() => {
     if (!b.isConnected || b.textContent !== text || b.scrollWidth <= b.clientWidth) return;
     const css = getComputedStyle(b), padding = parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
