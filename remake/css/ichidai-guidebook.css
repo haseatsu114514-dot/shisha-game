@@ -1,0 +1,86 @@
+/* 対戦中も例を動かせるよう、ボタンと強調色は案内の範囲に留める。 */
+#blend .gb {
+  font: 500 clamp(13px, 3.65cqw, 17px)/1.55 var(--font);
+  color: #e5f0ed;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#blend .gb-tabs, #blend .gb-lineup, #blend .gb-leads, #blend .gb-suits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.3cqw;
+}
+#blend .gb-leads { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#blend .gb-suits { text-align: center; padding: .65em 0; background: #03131a9e; }
+#blend .gb button {
+  min-height: 44px;
+  padding: .2em;
+  cursor: pointer;
+  color: #f9eaca;
+  font: 700 1em/1.25 var(--font);
+  border: 1px solid #a48957aa;
+  border-radius: 4px 9px;
+  background: linear-gradient(#153343, #091722);
+  box-shadow: inset 0 0 0 2px #060e18, 0 2px 5px #0004;
+}
+#blend .gb button[aria-pressed="true"] {
+  color: #ffefc9;
+  border-color: #f8db95;
+  background: linear-gradient(#19605f, #0a393e);
+  box-shadow: inset 0 0 0 2px #07222d, inset 0 0 12px #6ffbcb42, 0 1px 7px #49fdd81f;
+}
+#blend .gb button:active { filter: brightness(1.4); }
+#blend .gb :is(button, summary):focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+#blend .gb h3 {
+  margin: .8em 0 .52em;
+  font: bold 1.21em/1.45 var(--serif);
+  text-align: center;
+  color: var(--gold);
+}
+#blend .gb p { margin: .53em 0; }
+#blend .gb p b, #blend .gb-demo > b { font-weight: 700; color: var(--gold); }
+#blend .gb-demo {
+  margin: .78em 0;
+  padding: .64em;
+  text-align: center;
+  background: radial-gradient(ellipse at 25% 42%, #12434a88, #06161c 68%);
+  border-block: 1px solid #ccad664d;
+}
+#blend .gb-pair {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 37%) minmax(0, 1fr);
+  gap: 1.9cqw;
+}
+#blend .gb-demo .gb-pair { margin-block: .72em; }
+#blend .gb-card {
+  display: block;
+  margin-inline: auto;
+  width: min(23.8cqw, 13cqh);
+  aspect-ratio: 7 / 10;
+}
+#blend .gb-targets { display: grid; gap: .6em; }
+#blend .gb-targets button { font-size: .97em; }
+#blend .gb button > .glyph, #blend .gb p .glyph { margin-right: .3em; color: var(--mint); }
+#blend .gb button > .g-heart, #blend .gb p .g-hp { color: #ff958e; }
+#blend .gb p .g-power { color: #8ecaff; }
+#blend .gb-report {
+  text-align: center;
+  background: #020e1699;
+  padding: .48em;
+  font-size: .98em;
+  line-height: 1.46;
+  margin-top: .72em;
+  min-height: 5.4em;
+}
+#blend .gb-report > b, #blend .gb-leads + .gb-demo b {
+  display: block;
+  color: var(--mint);
+  font-size: 1.08em;
+}
+#blend .gb [data-guide="infuse"] { width: 100%; margin-top: .62em; }
+#blend .gb-lineup button { flex-direction: column; gap: 0; padding-block: .65em .48em; font-size: .95em; }
+#blend .gb-lineup .gb-card { width: 90%; margin-block: 0 .8em; }
+#blend .gb-leads + .gb-demo { padding-block: 1em; text-align: left; }
+#blend .gb details { margin-top: .62em; border-top: 1px solid #dfbb7959; }
+#blend .gb summary { line-height: 44px; cursor: pointer; font-weight: 700; color: var(--mint); }

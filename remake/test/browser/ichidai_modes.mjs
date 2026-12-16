@@ -164,15 +164,18 @@ await suite("ichidai-modes", async check => {
     assert.equal(await ui(page, "commit").innerText(), "1枚出す");
 
     await tap(page, "inspect");
+    await settle(page);
     assert.equal(await ui(page, "tab-3").getAttribute("aria-pressed"), "true");
     assert.equal(await ui(page, "pick").innerText(), "選択を外す");
     await tap(page, "tab-1");
     await tap(page, "inspect-close");
+    await sheet.waitFor({ state: "detached" });
     assert.equal(await hand(page).nth(3).getAttribute("aria-pressed"), "true");
     assert.equal(await ui(page, "preview").getAttribute("data-points"), "7");
     assert.deepEqual(await page.evaluate(() => window.__ichidai.game), before, "眺めて閉じるだけでは配札も相手の手も変えない");
 
     await tap(page, "inspect");
+    await settle(page);
     await tap(page, "tab-0");
     assert.match(await report.innerText(), /^2枚で 熱 5 → 6/);
     assert.equal(await report.locator("strong").innerText(), "9点");
@@ -195,7 +198,7 @@ await suite("ichidai-modes", async check => {
     assert.deepEqual(shown, [foe.cards, me.cards], "公開した札と判定が一致");
     assert.equal(me.points, 9);
     assert.equal(seats[0].score, me.total);
-  }, trial("kit=b&seed=33&foe=a&speed=1", { reducedMotion: "no-preference" }));
+  }, trial("kit=b&seed=33&foe=a&speed=0.4", { reducedMotion: "no-preference" }));
 
   await check("assist-help-and-cancel", async page => {
     await tap(page, "menu-help");

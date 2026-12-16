@@ -942,15 +942,15 @@
       "id": "ichidai-rules",
       "title": "Ichidai Shobu: portrait duel scoring, deck and CPU simulations, paper rulebook compatibility, dialogue and artwork",
       "kind": "quick",
-      "run": ["node remake/test/ichidai_duel.mjs", "node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
+      "run": ["node remake/test/ichidai_blend.mjs", "node remake/test/ichidai_duel.mjs", "node remake/test/ichidai_rules.mjs", "node remake/test/ichidai_lines.mjs", "python3 remake/tools/build_ichidai_art.py --check"]
     },
     {
       "id": "ichidai",
-      "title": "Ichidai Shobu: standalone match, predictions, exchanges, results, rematch and isolation from story saves",
+      "title": "Ichidai Shobu: mobile cast duels, drag, blends, signature, victory, classic matches and isolation from story saves",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/daily/tonari.js", "remake/test/browser/ichidai.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai.mjs"]
     },
     {
@@ -959,7 +959,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/side-area.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "remake/js/core/side-area.js", "remake/test/browser/ichidai_phone_text.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_phone_text.mjs"]
     },
     {
@@ -968,7 +968,7 @@
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
-      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/ichidai.html", "remake/css/ichidai*.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
+      "paths": ["remake/js/minigames/ichidai*.js", "remake/js/ichidai-page.js", "remake/js/ichidai-classic.js", "remake/ichidai.html", "remake/css/ichidai*.css", "data/dialogue/ichidai_lines.json", "remake/test/browser/ichidai_modes.mjs", "remake/test/browser/ichidai_support.mjs"],
       "run": ["node remake/test/browser/ichidai_modes.mjs"]
     },
     {

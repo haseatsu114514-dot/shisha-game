@@ -156,4 +156,122 @@ await suite("ichidai", async check => {
     await vs.tap();
     assert.equal(await vs.count(), 0);
   }, trial("versus=2"));
+
+  // 新しい卓は画面の操作と表示だけで検査する。最初の一服から相手の手番までを通す。
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    await check(`blend-touch-${width}x${height}`, async page => {
+      const visible = async name => {
+        const button = ui(page, name);
+        await button.waitFor({ state: "visible" });
+        const box = await button.boundingBox();
+        assert(box && box.width >= 39 && box.height >= 39, `${name} を指で押せる`);
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        assert(x >= 0 && x < width && y >= 0 && y < height, `${name} の中心が画面内にある`);
+      };
+      await visible("menu-quick");
+      await tap(page, "menu-quick");
+      await ui(page, "board").waitFor();
+      for (const name of ["hand-0", "seat-0-1", "foe", "end-turn"]) await visible(name);
+      assert.equal(await ui(page, "energy").getAttribute("data-current"), "2");
+      assert.equal(await ui(page, "foe").getAttribute("data-hp"), "18");
+      await tap(page, "hand-0");
+      await tap(page, "seat-0-1");
+      await page.locator(`${id("energy")}[data-current="0"]`).waitFor();
+      assert.match(await ui(page, "seat-0-1").getAttribute("aria-label"), /みんと/);
+      await tap(page, "seat-0-1");
+      await tap(page, "foe");
+      await page.locator(`${id("foe")}[data-hp="16"]`).waitFor();
+      await tap(page, "end-turn");
+      const next = page.locator(`${id("board")}[data-turn="0"][data-round="2"]`);
+      await next.waitFor();
+      assert.equal(await ui(page, "energy").getAttribute("data-current"), "3", "次の自分の手番で炭が増える");
+      await tap(page, "help");
+      await visible("close");
+      await tap(page, "close");
+      assert(await next.isVisible(), "説明を閉じても同じ手番で続けられる");
+      await tap(page, "pause");
+      await visible("resign");
+      await tap(page, "resign");
+      await ui(page, "menu-quick").waitFor();
+      assert.equal(await ui(page, "board").isVisible(), false);
+    }, {
+      ...phone, viewport: { width, height }, reducedMotion: "reduce",
+      pageEntry: `${baseURL}ichidai.html?look=vertical&seed=33`, pageReadySelector: id("menu-quick"),
+    });
+  }
+
+  await check("blend-drag-skill-victory", async page => {
+    // みんとを指で席へ運び、はじめの奥義、味比べ、決着、再戦まで同じ配札で追う。
+    const touch = await page.context().newCDPSession(page);
+    const center = async name => {
+      const box = await ui(page, name).boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const drag = async (from, to) => {
+      const a = await center(from), b = await center(to);
+      const send = (type, touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await send("touchStart", [a]);
+      for (let i = 1; i <= 8; i++) {
+        await send("touchMove", [{ x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y) * i / 8 }]);
+      }
+      await send("touchEnd", []);
+    };
+    const takeTurn = async round => {
+      await page.locator(`${id("board")}[data-turn="0"][data-round="${round}"]`).waitFor();
+    };
+    const pair = async (from, to) => {
+      await tap(page, from);
+      await ui(page, "inspect").waitFor();
+      await tap(page, to);
+      await ui(page, "inspect").waitFor({ state: "detached" });
+    };
+    const play = (i, target) => pair(`hand-${i}`, `seat-0-${target}`);
+    const serve = (i, target = "foe") => pair(`seat-0-${i}`, target);
+    await tap(page, "menu-quick");
+    await takeTurn(1);
+    await drag("hand-0", "seat-0-1");
+    await page.locator(`${id("energy")}[data-current="0"]`).waitFor();
+    await serve(1);
+    await tap(page, "end-turn");
+    await takeTurn(2);
+    await tap(page, "hand-0");
+    const seat = ui(page, "seat-0-1");
+    assert.match(await seat.innerText(), /相性抜群/);
+    assert.equal(await seat.locator(".aroma").innerText(), "3");
+    await tap(page, "cancel");
+    assert.equal(await seat.locator(".aroma").innerText(), "2");
+    await play(0, 1);
+    assert.equal(await page.locator(".held").count(), 4, "ミントで1枚引く");
+    await play(0, 0);
+    await serve(1);
+    await tap(page, "end-turn");
+    await takeTurn(3);
+    await play(0, 2);
+    await tap(page, "skill");
+    await tap(page, "fire");
+    await page.locator(`${id("energy")}[data-current="2"]`).waitFor();
+    assert.match(await ui(page, "skill").innerText(), /発動済/);
+    await play(0, 0);
+    await serve(1, "seat-1-0");
+    await serve(0);
+    await tap(page, "end-turn");
+    await takeTurn(4);
+    await play(3, 0);
+    await play(0, 0);
+    await play(2, 1);
+    await serve(1);
+    await serve(2);
+    await tap(page, "end-turn");
+    await takeTurn(5);
+    await serve(0);
+    await ui(page, "result").waitFor();
+    assert.match(await ui(page, "result").innerText(), /勝利/);
+    await tap(page, "replay");
+    await takeTurn(1);
+    assert.equal(await ui(page, "foe").getAttribute("data-hp"), "18");
+    assert.equal(await page.locator(".seat.taken").count(), 0);
+  }, {
+    ...phone, reducedMotion: "reduce", pageEntry: `${baseURL}ichidai.html?look=vertical&seed=5`,
+    pageReadySelector: id("menu-quick"),
+  });
 }, { readShopGreeting: false });
