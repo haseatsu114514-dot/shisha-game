@@ -5,7 +5,7 @@ import { suite } from "./support.mjs";
 
 async function setup(page) {
   page.setDefaultTimeout(30000);
-  await page.evaluate(async () => {
+  const firstSave = await page.evaluate(async () => {
     window.H = { core: await import("./js/core/state.js"), strain: await import("./js/daily/lover-strain.js"),
       rules: await import("./js/core/lover-strain.js"), romance: await import("./js/daily/romance.js"),
       vn: await import("./js/vn/engine.js"), ch1: await import("./js/chapters/ch1.js") };
@@ -28,7 +28,13 @@ async function setup(page) {
       strain: JSON.parse(JSON.stringify(s.loverStrain.by)), friend: Object.keys(s.flags).filter(key => key.startsWith("_friend_")),
       temp: Object.keys(s.flags).filter(key => key.startsWith("_strain_")) }; };
     H.talk = (choice, opts) => { H.vn.vnTest.choose = typeof choice === "function" ? choice : () => choice; return H.strain.maybeStrainTalk(async text => { H.beat = text; }, opts); };
+    // 第2章の前に一度端末へ保存した状態にする。初回案内だけをここで確認し、
+    // この後の H.fresh からは恋愛イベント中の通知を一件も除外せず調べる。
+    H.core.newGame();
+    return { saved: H.core.save(), notices: H.toasts() };
   });
+  assert.equal(firstSave.saved, true);
+  assert.deepEqual(firstSave.notices, ["このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。"]);
 }
 
 await suite("lover-strain", async check => {
