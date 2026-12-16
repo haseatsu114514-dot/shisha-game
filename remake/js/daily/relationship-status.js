@@ -4,7 +4,8 @@ import { state } from "../core/state.js";
 import { affinityLevel, affinityGateWaiting } from "../core/stats.js";
 import { bondQuestion, bondFinale, BOND_FINALES, questionVisitDue, finaleDue, finaleHeart, settledFriend, finaleReachable, beforeTokyoDeparture,
   hiyoriQuestionReady } from "./bonds.js";
-import { romanceRouteOpen, romanceRouteEligible, confessionHeld } from "./romance.js";
+import { romanceRouteOpen, romanceRouteEligible, confessionHeld, loverMilestoneDue } from "./romance.js";
+import { mashiroTimeSpentToday } from "../chapters/mashiro-time.js";
 import { chapterTalkDue, afterChapterVisitDue, naruRiftActive, hasContact } from "./spots.js";
 import { bondAfterNext } from "../core/bond-after.js";
 import { dubaiTripStatus } from "../chapters/ch5-travel.js";
@@ -19,6 +20,8 @@ const meetingPlace = {
   volk: "鉄の煙", master_hookah: "龍龍水煙館", da_silva: "シェイクの屋敷の中庭", sheikh: "シェイクの屋敷",
 };
 const summary = (kind, label, hint) => ({ kind, label, hint });
+// 句点で終わる店名（貴方ノ為ノ此ノ煙。）は、人物ヒントで助詞をつなぐ前に括り、句点と助詞の重なりを避ける（#5592）。
+const placeName = id => { const place = meetingPlace[id] || ""; return place.endsWith("。") ? `「${place}」` : place; };
 
 function confessionStatusOpen(id) {
   // 取得前は締めくくりの最終質問があるルートを、実際の回答から案内する。
@@ -50,11 +53,11 @@ function finaleHint(id) {
   if (finaleDue(id)) {
     if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
     if (id === "hiyori" && state.chapter === 5) return HIYORI_CH5_SEAT + "、特別なイベントへ。";
-    if (afterChapterVisitDue(id) || chapterTalkDue(id)) return `${meetingPlace[id]}で、まず今の章の話を聞こう。`;
+    if (afterChapterVisitDue(id) || chapterTalkDue(id)) return `${placeName(id)}で、まず今の章の話を聞こう。`;
     if (def.invite) return "LIMEの私的な約束で、特別なイベントへ。";
-    return `${def.night ? "夜、" : "次に"}${meetingPlace[id] || "いつもの場所"}で会うと、特別なイベントへ。`;
+    return `${def.night ? "夜、" : "次に"}${placeName(id) || "いつもの場所"}で会うと、特別なイベントへ。`;
   }
-  if (state.chapter === 5 && def?.homeDialogue) return `${meetingPlace[id]}で、まず帰国後の話を聞こう。`;
+  if (state.chapter === 5 && def?.homeDialogue) return `${placeName(id)}で、まず帰国後の話を聞こう。`;
   // 章や滞在地域が違うときは、次の来店を約束しない。
   if (!finaleReachable(id)) return "";
   if (id === "tsumugi" && state.chapter === 1 && state.day < 12 && !state.flags._tsumugi_contest_submitted) {
@@ -86,13 +89,28 @@ function appointment(id) {
   return "";
 }
 
+// ましろの節目が残っている日は、同日に過ごした後でも mukai の枠が開く（chapters/mashiro-time.js の例外）。
+// 節目の台本が未読込の間は「節目なし」と断定できないため、既読と絆の段から残っている可能性を見る。
+function mashiroMilestonePending() {
+  if (DB.loverEventsLoaded) return !!loverMilestoneDue("mashiro");
+  const seen = state.loverEventsSeen || [];
+  const level = Math.min(5, state.loveLevel?.mashiro || 0);
+  for (let n = 1; n <= level; n++) if (!seen.includes(`lover_mashiro_lv${n}`)) return true;
+  return false;
+}
+
 function loverHint(id) {
   if (state.flags._story_shuraba_unresolved) return "今は、一人ずつ話し直そう。";
   const plan = appointment(id);
   if (plan) return plan;
   const here = state.flags._ch2_region || "home";
-  if (id === "mashiro") return here === "tokyo" ? "mukaiの「ましろちゃんと過ごす」で、二人の時間を。"
-    : state.chapter === 5 ? "配送便で東京へ。mukaiで「ましろちゃんと過ごす」を選べる。" : "東京のmukaiでまた会える。";
+  if (id === "mashiro") {
+    if (here === "tokyo") return mashiroTimeSpentToday(state) && !mashiroMilestonePending()
+      ? "今日は一緒に過ごした。また別の日にmukaiで。"
+      : "mukaiの「ましろちゃんと過ごす」で、二人の時間を。";
+    // 移動手段は滞在地で違う（ドバイからは飛行機、地元からは配送便）ため、手段を断定しない（#5592）。
+    return state.chapter === 5 ? "東京のmukaiで「ましろちゃんと過ごす」を選べる。" : "東京のmukaiでまた会える。";
+  }
   if (id === "noor") {
     if (here === "dubai") return "砂丘に出かけて、二人で過ごそう。";
     if (state.chapter === 5 && here === "home") {
@@ -129,14 +147,14 @@ function friendHint(id) {
     const came = state.inbox?.some(i => (i.originId || i.msg?.origin_id || i.id) === "lime_wang_tonari_visit" && i.completed);
     return came ? "tonariで「王煙楼に電話する」を選べる。" : "来日の誘いが届いたら、LIMEで返事をしよう。";
   }
-  if (["mashiro", "ayatori", "steve", "volk"].includes(id)) return `東京の${meetingPlace[id]}でまた会える。`;
+  if (["mashiro", "ayatori", "steve", "volk"].includes(id)) return `東京の${placeName(id)}でまた会える。`;
   if (id === "naru" && state.chapter < 5 && naruRiftActive(state))
     return here === "dubai" ? "宿のロビーで「なると会う」を選べる。" : "次の再会は物語の中で。";
   if (here === "tokyo" || here === "dubai") return "地元に戻ったら、また会いに行こう。";
   if (id === "sumi") return "昼からtonariのシフトに入ると、閉店後に話せる。";
   if (id === "hiyori") return state.chapter === 5 ? "夜のtonariで「ひよりと相席する」を選べる。" : "tonariや、LIMEの約束でまた会える。";
   if (id === "tsumugi") return "tonariにいる日に、お客さんとして一服しよう。";
-  const place = meetingPlace[id];
+  const place = placeName(id);
   const invite = state.chapter === 5 && contactKnown(id) && DB.friends?.friends?.[id]?.invite;
   if (place && bondAfterNext(state, id)?.kind === "story")
     return `${place}で、まだ聞いていない話がある。${invite ? "LIMEから一服にも誘える。" : ""}`;
@@ -180,7 +198,7 @@ export function relationshipStatus(id) {
 
   if (pastRoute(id)) {
     const hint = id === "master_hookah" ? friendHint(id) : id === "hiyori" ? "LIMEで近況を確かめよう。"
-      : id === "mashiro" ? "東京のmukaiでまた会える。" : `${meetingPlace[id]}でまた話せる。`;
+      : id === "mashiro" ? "東京のmukaiでまた会える。" : `${placeName(id)}でまた話せる。`;
     return summary("neutral", "交流中", hint);
   }
   const lv = affinityLevel(id);
@@ -232,7 +250,7 @@ export function relationshipStatus(id) {
     const hint = id === "hiyori" && state.chapter === 5
       ? HIYORI_CH5_SEAT + (hiyoriQuestionReady() ? "、恋愛・友情の方向を選べる。" : "、まだ聞いていない話の続きを読める。")
       : questionVisitDue(id)
-      ? `次に${meetingPlace[id] || "いつもの場所"}で会うと、恋愛・友情の方向を選べる。`
+      ? `次に${placeName(id) || "いつもの場所"}で会うと、恋愛・友情の方向を選べる。`
       : id === "minto" ? "私服で会うLIMEの約束を進めると、恋愛・友情を選ぶ会話へ。"
       : "相手の話を進めると、恋愛・友情を選ぶ会話へ。";
     return summary("choice", "関係を考える会話待ち", hint);
