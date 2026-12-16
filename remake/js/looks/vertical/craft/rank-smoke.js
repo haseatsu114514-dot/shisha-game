@@ -63,9 +63,18 @@ function windowLight(ctx) {
   }
 }
 
-// B：左下から巻き上がる青い一波。右側には会場の影を残す。
+// B：左右から青い波を巻き上げる。右の波頭を少し下げ、ランクの下に通す。
 function wave(ctx) {
+  ctx.save();
   ctx.translate(17, 16);
+  drawCrest(ctx);
+  ctx.restore();
+  ctx.translate(364, 49);
+  ctx.scale(-.84, .94);
+  drawCrest(ctx);
+}
+
+function drawCrest(ctx) {
   const blue = gradient(ctx.createLinearGradient(5, 400, 110, 65), ["#3057c3", "#216afd", "#63cfff", "#6d9eff00"]);
   silk(ctx, blue, [-48,430, 154,240,-119,146,154,46],
     [70,540, -171,216,186,175,80,12], 1.55);

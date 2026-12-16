@@ -63,7 +63,8 @@
 }
 .vtc-rank-light[data-grade="B"] {
   --lit: #62caff; --mist: .78;
-  background: radial-gradient(ellipse 58% 68% at 0 45%, #005ee8ce, transparent), #07103680;
+  background: radial-gradient(ellipse 58% 68% at 0 45%, #005ee8ce, transparent),
+    radial-gradient(ellipse 54% 65% at 100% 52%, #005ee8bf, transparent), #07103680;
 }
 .vtc-rank-light[data-grade="A"] {
   --lit: #c486ff; --mist: .97;
@@ -95,7 +96,7 @@
   background: linear-gradient(100deg, var(--lit), #ffffff66 48%, var(--rim));
 }
 .vtc-rank-light[data-grade="D"] > :not(.vtc-rank-flare) { display: none; }
-.vtc-rank-light[data-grade="B"] .vtc-rank-haze { left: -100%; right: 36%; rotate: -64deg; }
+.vtc-rank-light[data-grade="B"] .vtc-rank-haze { rotate: 5deg; }
 .vtc-rank-light[data-grade="A"] .vtc-rank-haze { rotate: 17deg; }
 .vtc-rank-light[data-grade="S"] .vtc-rank-haze { rotate: -13deg; }
 .vtc-rank-light[data-grade="SSS"] .vtc-rank-haze {
@@ -110,7 +111,8 @@
   background: linear-gradient(60deg, transparent 33%, #c5edffa8 48%, transparent 67%);
 }
 .vtc-rank-light[data-grade="B"] .vtc-rank-flare:not(.fall) {
-  background: radial-gradient(ellipse 53% 53% at 0 58%, #8ce8ffdb, transparent);
+  background: radial-gradient(ellipse 53% 53% at 0 58%, #8ce8ffdb, transparent),
+    radial-gradient(ellipse 50% 53% at 100% 63%, #8ce8ffce, transparent);
 }
 .vtc-rank-light[data-grade="S"] .vtc-rank-flare:not(.fall) {
   background: radial-gradient(ellipse at 50% 44%, transparent 14%, #ffdc6ea6 33%, transparent 58%);

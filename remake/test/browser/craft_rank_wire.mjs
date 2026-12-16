@@ -332,14 +332,19 @@ await suite('craft-rank-wire', async check => {
         [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
       assert.deepEqual(moving, [], grade + ' reduced motion: ' + JSON.stringify(moving));
       // 動きを抑えても段ごとに違う形が残る。色を無視し、縮小した光の透過度で比較。
-      const silhouette = await lighting.locator('canvas').evaluate(pattern => {
+      const alpha = await lighting.locator('canvas').evaluate(pattern => {
         const sample = document.createElement('canvas');
         sample.width = 16;
         sample.height = 20;
         const ctx = sample.getContext('2d');
         ctx.drawImage(pattern, 0, 0, 16, 20);
-        return ctx.getImageData(0, 0, 16, 20).data.filter((_, i) => i % 4 === 3).join(',');
+        return Array.from(ctx.getImageData(0, 0, 16, 20).data.filter((_, i) => i % 4 === 3));
       });
+      if (grade === 'B') {
+        assert(alpha.some((a, i) => i % 16 < 4 && a > 32), 'B lights the left edge');
+        assert(alpha.some((a, i) => i % 16 >= 12 && a > 32), 'B lights the right edge');
+      }
+      const silhouette = alpha.join(',');
       assert(!silhouettes.has(silhouette), grade + ' has distinct background lighting');
       silhouettes.add(silhouette);
       assert.equal(await page.locator('.vtc-rank-previous').count(), 0);
