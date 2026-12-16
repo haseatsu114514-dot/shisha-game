@@ -431,16 +431,41 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 :is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene) {
   --counter-y: 43dvh;
   --counter-light: center top var(--counter-y) / 100% 18% no-repeat;
+  --skyline: url("../img/ui/loading/sakae.webp");
+  --skyline-size: max(100%, var(--counter-y));
   background:
-    linear-gradient(#f6b37e23, transparent 2%) var(--counter-light),
-    radial-gradient(ellipse 18% 64% at 9% 10%, #ec97773b, transparent) var(--counter-light),
-    radial-gradient(ellipse 15% 54% at 90% 15%, #a699ff30, transparent) var(--counter-light),
-    radial-gradient(ellipse 44% 43% at 46% 31%, #dd916b45, transparent) var(--counter-light),
-    linear-gradient(#160e2600 46%, #170f2599 55%, #140d24 66%, #0e091a),
-    linear-gradient(#100c2021 2%, #130d2403 49%, #1a10251a 79%, #1a102544) center top / 100% var(--counter-y) no-repeat,
-    url("../img/ui/loading/sakae.webp") center calc(100% - 100dvh + var(--counter-y)) / max(100%, var(--counter-y)) auto no-repeat,
+    /* 天板の縁と木目に映る、左の観覧車、右のテレビ塔とオアシス21の明かり。 */
+    radial-gradient(ellipse 20% 1.6% at 12% 0, #ffebbea6, transparent) var(--counter-light),
+    radial-gradient(ellipse 19% 1.6% at 87% 0, #dfdeff96, transparent) var(--counter-light),
+    linear-gradient(#ffc48d2a, transparent 2%) var(--counter-light),
+    radial-gradient(ellipse 4% 48% at 12% 0, #ffd49659, transparent) var(--counter-light),
+    radial-gradient(ellipse 24% 68% at 10% 0, #fc865d64, transparent) var(--counter-light),
+    radial-gradient(ellipse 3% 38% at 81% 0, #ffd5bf3b, transparent) var(--counter-light),
+    radial-gradient(ellipse 18% 60% at 91% 0, #a1a6ff76, #9e7dff2a 49%, transparent) var(--counter-light),
+    radial-gradient(ellipse 48% 42% at 46% 30%, #ff9d5d55, transparent) var(--counter-light),
+    radial-gradient(ellipse 56% 15% at 50% 57%, #ad62772b, transparent),
+    radial-gradient(ellipse 62% 44% at 100% 71%, #61559626, transparent),
+    linear-gradient(#140d2600 46%, #1c112896 55%, #150e24 66%, #0b0819),
+    var(--skyline) center calc(100% - 100dvh + var(--counter-y)) / var(--skyline-size) auto no-repeat,
     url("../img/ui/loading/flavor-night.webp") center calc(64.3% - 64.3dvh + var(--counter-y)) / 100% clamp(67%, 150vw, 81%) no-repeat,
     #130e23;
+}
+/* 同じ夜景の明るい部分だけをぼかして重ねる。光の位置は元絵の正方形を基準にする。 */
+:is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene)::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  inset: auto auto calc(100% - var(--counter-y)) 50%;
+  width: var(--skyline-size); height: auto; aspect-ratio: 1;
+  transform: translateX(-50%); animation: none;
+  background:
+    radial-gradient(ellipse 8% 8% at 12% 24%, #dabaff38, transparent),
+    radial-gradient(ellipse 3% 3% at 79.3% 59.7%, #ff75596a, transparent),
+    radial-gradient(ellipse 4% 2% at 79.4% 74.8%, #ffda976b, transparent),
+    radial-gradient(ellipse 11% 16% at 79.5% 75%, #ffb25b3a, transparent),
+    radial-gradient(ellipse 16% 16% at 12.6% 88%, #ffb87348, transparent),
+    radial-gradient(ellipse 18% 9% at 89% 93%, #999cff52, transparent),
+    var(--skyline) center / cover no-repeat;
+  filter: contrast(3.2) saturate(.76) blur(1.2px);
+  mix-blend-mode: screen; opacity: .46;
 }
 :is(.boot-gate, .loading-gate).has-flavor:not(.is-failed) {
   --footer-w: min(78cqw, 372px);
@@ -451,6 +476,9 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   font-family: "Suien Title", "Suien Gothic", sans-serif;
 }
 .has-flavor .loading-logo { width: min(61cqw, 300px); height: 11cqh; margin: 0; }
+.has-flavor .loading-logo::after {
+  filter: drop-shadow(0 3px 6px #080319bb) drop-shadow(0 0 11px #bfa1ff4a);
+}
 .has-flavor .loading-card {
   width: 100%; height: 100%; margin: 0; padding: 0; border: none; box-shadow: none;
   background: none; text-align: center; animation: none;
@@ -462,9 +490,17 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 }
 /* 画像下部の透明な約10%を除いた底面を天板に置く。
    広い落ち影と、各パッケージの底に沿った短い接地影を分ける。 */
-.loading-still {
+.loading-still, .loading-flavor::after {
+  grid-area: 1 / 1;
   position: relative; height: min(38cqh, 81cqw, 420px); aspect-ratio: 1;
   align-self: end; pointer-events: none; top: 1cqh;
+}
+/* 商品の左右だけに街の光を回し、底の影とラベルの中央には色を乗せない。 */
+.loading-flavor::after {
+  content: ""; z-index: 2; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 22% 37% at 19% 58%, #ffbd6632, transparent 78%),
+    radial-gradient(ellipse 18% 27% at 77% 64%, #a296ff38, transparent 80%);
 }
 .loading-still::before, .loading-still::after {
   content: ""; position: absolute;
@@ -489,7 +525,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .loading-still[data-shape="pouch"]::after { inset: 78% 27% 10%; }
 .loading-package {
   position: relative; z-index: 1; display: block; width: 100%; height: 100%;
-  filter: drop-shadow(0 1px 1px #10082299);
+  filter: drop-shadow(-.55px -.45px .5px #ffcd8866) drop-shadow(.75px -.35px .65px #a9aeff5c);
 }
 .loading-flavor-maker {
   display: flex; align-items: center; gap: .85em;
@@ -497,6 +533,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 }
 .loading-flavor-maker::before, .loading-flavor-maker::after {
   content: ""; width: min(14cqw, 72px); height: 8px;
+  filter: drop-shadow(0 0 3px #c894ff8c);
   background: linear-gradient(90deg, transparent, #cdb3ec) left center / calc(100% - 7px) 1px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23decaf6' d='M0 4 4 0 8 4 4 8Z'/%3E%3C/svg%3E") right center / 8px 8px no-repeat;
 }
@@ -504,6 +541,13 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .loading-flavor-name {
   font-size: min(8cqw, 5.2cqh, 40px); letter-spacing: .06em; text-indent: .06em;
   color: #ffe4ae; margin: 0;
+}
+@supports (background-clip: text) {
+  .loading-flavor-name {
+    background: linear-gradient(#ffe9bf, #fff0c8 37%, #ffde9e 61%, #edb770);
+    background-clip: text; color: transparent; text-shadow: none;
+    filter: drop-shadow(0 1px 2px #4a1c2077) drop-shadow(0 0 10px #ffc0765a);
+  }
 }
 .loading-flavor-note {
   margin: 0; font-size: min(4.84cqw, 2.9cqh, 23px); line-height: 1.65; letter-spacing: .012em;
@@ -529,6 +573,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 }
 .has-flavor .loading-bar .loading-bar-fill {
   background: linear-gradient(90deg, #8573bd, #c6aff4 75%, #f3e7ff); transition: none;
+  filter: drop-shadow(0 0 4px #ffb57270);
 }
 .has-flavor .loading-bar-fill::after {
   content: ""; position: absolute; top: 50%; right: 0;
