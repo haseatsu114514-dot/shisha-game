@@ -7,6 +7,7 @@ import { AXE_EQUIPMENT, axeEffect } from "../minigames/axe-equipment.js";
 import { adamUnlocked, recordAdamUnlock } from "../minigames/axe-secret-boss.js";
 import { killPlaces } from "../minigames/axe-presentation.js";
 import { CAST, icon, portrait, rivalPose, setPose, drawCover, titles, help } from "./ui.js";
+import { makiTitle } from "./title.js";
 
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
@@ -96,6 +97,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     loadArms();
     const art = new URL("../../axe-rush/", import.meta.url).href;
     for (const key of Object.keys(game.dataset)) delete game.dataset[key];
+    if (reducedMotion) game.dataset.reducedMotion = "true";
     game.innerHTML = `<section class="ar-screen home">
     <div class="topbar">
       <button class="square exit" data-test="axe-cancel" data-action="exit">${icon("arrow")}戻る</button>
@@ -114,6 +116,9 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     </div>
   </section>`;
     drawCover(game.querySelector(".cover-axe"));
+    // The cover keeps the whole upper screen; Maki guides the menu from a
+    // slim band at its head instead of replacing the cover.
+    game.querySelector(".menu").prepend(makiTitle());
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
       league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
