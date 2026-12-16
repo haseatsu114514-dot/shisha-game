@@ -19,7 +19,8 @@ function pawStep(phase, stride) {
   if (t < stance) return { dx: stride * (stance / 2 - t), lift: 0, curl: 0 };
   const u = (t - stance) / (1 - stance);
   return {
-    dx: stride * stance * (u * u * (3 - 2 * u) - .5),
+    // 踏み切りと接地で足先の速度が途切れないよう、遊脚中も胴の進みを引く。
+    dx: stride * (stance / 2 - t + u * u * (3 - 2 * u)),
     lift: 29 * Math.sin(Math.PI * u) ** 1.4,
     curl: Math.sin(u * TAU) * .24,
   };
@@ -30,6 +31,14 @@ export function gait(distance, progress) {
   const phase = progress * rounds + .18;
   const feet = [0, .23, .5, .73].map(delay => pawStep(phase - delay, distance / rounds));
   return { feet, phase };
+}
+
+// 構えている間と着地で腰を落とす間は、足の位置を変えない。
+export function hopAt(t) {
+  const flight = Math.max(0, Math.min(1, (t - .22) / .58));
+  const dip = t < .22 ? Math.sin(Math.PI * t / .22)
+    : t > .8 ? Math.sin(Math.PI * (1 - t) / .2) : 0;
+  return { flight, dip };
 }
 
 function paint(ctx, d, fill, line = 0) {
@@ -125,10 +134,15 @@ function head(ctx, portrait, bob, tilt, turn) {
 // 跳ぶ時も同じ体のまま、踏み切った後ろ足を伸ばして前足から着く。
 function jumpFeet(flight) {
   const reach = Math.sin(Math.PI * flight);
-  const kick = Math.sin(Math.PI * (flight + .14 * reach));
-  const paw = (dx, lift) => ({ dx, lift, curl: 0 });
-  return [paw(-73 * kick, 51 * reach), paw(104 * reach, 52 * reach),
-    paw(9 - 49 * kick, 48 * reach), paw(8 + 68 * reach, 34 * reach)];
+  // 後ろ足で蹴ってから腹の下に引き寄せ、前足は着地に向けて伸ばす。
+  const push = Math.sin(TAU * flight);
+  const paw = (dx, lift, curl) => ({ dx, lift, curl });
+  return [
+    paw(-32 * reach - 35 * push, 50 * reach - 19 * push, .42 * reach),
+    paw(69 * reach - 16 * push, 54 * reach + 22 * push, .36 * push),
+    paw(12 - 12 * reach - 24 * push, 42 * reach - 17 * push, .32 * reach),
+    paw(12 + 37 * reach - 18 * push, 43 * reach + 17 * push, .23 * push),
+  ];
 }
 
 export function walkCanvas(el) {
@@ -146,7 +160,7 @@ export function drawWalk(canvas, portrait, distance, progress, jump = null) {
     step.x = (i % 2 ? 314 : 142) + (i > 1 ? 16 : 0) + step.dx;
     step.y = 338 - (i > 1 ? 9 : 0) - step.lift;
   });
-  const bob = jump ? 16 * jump.dip - 12 * spring : 4 * Math.cos(phase * TAU * 2);
+  const bob = jump ? 22 * jump.dip : 3 * Math.cos(phase * TAU * 2);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.lineCap = ctx.lineJoin = "round";
   if (!jump) {
@@ -164,15 +178,27 @@ export function drawWalk(canvas, portrait, distance, progress, jump = null) {
       ctx.restore();
     });
   }
-  tail(ctx, .08 * beat, spring);
+  // 先に胸が上がり、頂点を越えると着地先に向かって頭が下がる。
+  ctx.save();
+  const pitch = jump ? -.16 * Math.sin(TAU * jump.flight) : .024 * beat;
+  ctx.translate(240, 190);
+  ctx.rotate(pitch);
+  ctx.translate(-240, -190);
+  // 歩くときは肩と腰が交互に上下しても足裏を地面に残す。
+  if (!jump) for (const step of feet) {
+    step.x += (step.y - 190) * pitch;
+    step.y -= (step.x - 240) * pitch;
+  }
+  tail(ctx, .08 * beat - pitch, spring);
   leg(ctx, feet[2], true, true, bob);
   leg(ctx, feet[3], false, true, bob);
   coat(ctx, bob);
   leg(ctx, feet[0], true, false, bob);
   leg(ctx, feet[1], false, false, bob);
   // 立ち上がりと腰を下ろす直前は、顔を座り絵の中心へ寄せる。
-  const turn = jump ? 0 : Math.max(0, 1 - Math.min(progress, 1 - progress) * 5);
-  head(ctx, portrait, bob * .7, .035 * beat, turn * turn);
+  const turn = Math.max(0, 1 - Math.min(progress, 1 - progress) * 5);
+  head(ctx, portrait, bob * .7 + 7 * spring, .018 * beat - pitch * .55 + .15 * spring, turn * turn);
+  ctx.restore();
   if (canvas.hidden) canvas.hidden = false;
   return true;
 }

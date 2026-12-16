@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { newState } from "../js/core/state.js";
 import { TOKYO_OUTINGS, OUTINGS_FLAG, hearTetsukoName } from "../js/chapters/ch3-outing-progress.js";
 import { classifyFlag } from "../js/core/carry.js";
-import { gait } from "../js/minigames/tetsuko-walk.js";
+import { gait, hopAt } from "../js/minigames/tetsuko-walk.js";
 import { yardLayout, localPoint, catPlacement, poseCenter, slotZoom } from "../js/minigames/tetsuko-portrait.js";
 import { TETSUKO_TIME, TETSUKO_STAMINA, WATCH_IDLE_MS, petZoneAt,
   settleTetsukoTime, tetsukoVisitKey, tetsukoPlayedToday, openTetsukoTime, tetsukoVisitNotice } from "../js/minigames/tetsuko-time.js";
@@ -1599,6 +1599,30 @@ for (const [width, height] of [[320, 568], [390, 664], [390, 844], [430, 932], [
     const node = { offsetWidth: w, getBoundingClientRect: () => ({ left: 8, top: 36, width }) };
     const point = localPoint(node, 8 + x * k, 36 + leap.y * k);
     assert(Math.abs(point.x - x) < .01 && Math.abs(point.y - leap.y) < .01, "指の座標が拡縮後の着地点と一致");
+  }
+}
+
+// 休憩中もおねだりと小物への反応は止めず、気まぐれな移動だけを控える。
+{
+  const s = createSession(save({ count: 3, day: 33 }));
+  s.nextWishTick = 0;
+  assert.equal(autonomous(s, { resting: true }).id, "ask");
+  const cat = s.cat;
+  for (let i = 0; i < 2; i++) assert(autonomous(s, { resting: true }).quiet);
+  assert.equal(s.cat, cat);
+  placeProp(s, "floor", "ball");
+  assert.equal(autonomous(s, { resting: true }).id, "ball_watch");
+}
+// 腰を沈めてから離陸し、着地後に前足で衝撃を受け止める。空中での水平速度は一定。
+{
+  assert.deepEqual(hopAt(.11), { flight: 0, dip: 1 });
+  assert(Math.abs(hopAt(.51).flight - .5) < 1e-8);
+  assert.equal(hopAt(.9).flight, 1);
+  assert(hopAt(.9).dip > .99);
+  for (let i = 23; i < 80; i++) {
+    const { flight, dip } = hopAt(i / 100);
+    assert(Math.abs(flight - hopAt((i - 1) / 100).flight - 1 / 58) < 1e-8);
+    assert.equal(dip, 0);
   }
 }
 

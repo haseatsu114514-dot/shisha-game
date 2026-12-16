@@ -208,7 +208,8 @@
 .tt-cat-tail { clip-path: polygon(0 83%, 41.5% 83%, 41.5% 85.8%, 40.8% 87.3%, 40% 88.7%, 40.5% 91.7%, 0 92.5%);
   transform-origin: 37.1% 90.5%; animation: tt-flick 5.8s ease-in-out infinite; }
 .tt-cat[data-face="normal"] .tt-cat-head::after { content: ""; position: absolute; inset: 0;
-  background: var(--soft-eyes) 0 0 / 100% 100%;
+  background: var(--soft-eyes) 0 0 / 100% 100%; }
+.tt-cat[data-face="normal"] .tt-cat-head::after, .tt-title-sit img[data-part="blink"] {
   clip-path: polygon(47.2% 69.1%, 52.4% 69.8%, 58.6% 71.8%, 58.6% 75.1%, 54% 74.5%, 53% 72.7%, 47.2% 72.7%);
   opacity: var(--tt-blink, 0); animation: tt-slow-blink 10.4s ease-in-out infinite; }
 @keyframes tt-slow-blink {

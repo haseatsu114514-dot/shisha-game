@@ -1,5 +1,5 @@
 // 庭の座標は肉球の接地点。移動中も猫のボタンごと動かし、見えている所でなでられるようにする。
-import { PORTRAIT_WIDTH, drawWalk } from "./tetsuko-walk.js";
+import { PORTRAIT_WIDTH, drawWalk, hopAt } from "./tetsuko-walk.js";
 import { poseCenter } from "./tetsuko-portrait.js";
 
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -38,7 +38,9 @@ export function catTravel(cat, body, redraw) {
     const dir = (Math.abs(dx) < 2 ? cat.dataset.flip === "true" : dx < 0) ? -1 : 1;
     const short = distance < 38;
     const span = distance * PORTRAIT_WIDTH / (cat.offsetWidth * (from.s + to.s) / 2);
-    const duration = ms ?? (jump ? Math.min(780, 455 + distance * .65) : short ? 172 : Math.min(1350, 385 + span * 2.65));
+    // 庭では一歩二歩で届く近場だけを歩く。小物までの距離や段差は一跳びで越える。
+    jump = jump || (!short && (span > 156 || Math.abs(dx) < Math.abs(dy)));
+    const duration = ms ?? (jump ? Math.min(790, 490 + distance * .62) : short ? 172 : 305 + span * 2.1);
     // 上りも下りも、高い方の面から rise だけ上がる放物線。短い踏み切りと着地の間を取る。
     // 箱ではふちを越えてから飛ぶ。出入りの間は箱を動かさず、体だけを上下させる。
     const out = from.box ? 78 : 0, into = to.box ? 78 : 0;
@@ -49,15 +51,15 @@ export function catTravel(cat, body, redraw) {
       const t = clamp((now - start) / duration);
       if (!cat.isConnected) { stop(); return; }
       if (t >= 1) { stop(); redraw(); return; }
-      const flight = clamp((t - .17) / .65);
+      const hop = jump ? hopAt(t) : null;
+      const { flight = 0, dip = 0 } = hop || {};
       const progress = jump ? flight : short ? ease(t) : t * .55 + ease(t) * .45;
-      const inBox = !!((out && t <= .17) || (into && t >= .82));
+      const inBox = !!((out && flight === 0) || (into && flight === 1));
       const rim = out + (into - out) * flight;
       const lift = jump && !inBox ? arc * flight * (1 - flight) + rim : 0;
       const y = from.y + dy * progress - lift;
-      const dip = Math.sin(Math.PI * clamp(t / .17)) + Math.sin(Math.PI * clamp((t - .82) / .18));
       const moving = !inBox && (jump || !short);
-      if (moving) drawWalk(walk, face, span, progress, jump ? { flight, dip } : null);
+      if (moving) drawWalk(walk, face, span, progress, hop);
       else walk.hidden = true;
       const scale = from.s + (to.s - from.s) * ease(progress);
       const x = poseCenter(from.x + dx * progress, width, moving ? "walk" : null, scale);
@@ -66,7 +68,7 @@ export function catTravel(cat, body, redraw) {
       const compression = inBox ? .045 * dip : !jump && short ? .065 * Math.sin(Math.PI * progress) ** 2 : 0;
       body.style.transform = `scale(${1 + compression * .45}, ${1 - compression})`;
       if (out || into) {
-        const reach = inBox ? (t <= .17 ? ease(t / .17) : ease((1 - t) / .18)) : 0;
+        const reach = inBox ? (flight === 0 ? ease(t / .22) : ease((1 - t) / .2)) : 0;
         body.style.translate = `0 ${-rim * reach / scale}px`;
       }
       if (jump) {

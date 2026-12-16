@@ -48,7 +48,7 @@
   width: min(55%, 30cqh); aspect-ratio: 270 / 280; padding: 0; border: 0; background: none;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tt-title-cat:focus-visible { outline: 3px solid #ffe2a6; outline-offset: 4px; border-radius: 34%; }
-.tt-title-cat::before { content: ""; position: absolute; inset: 91% -6% -6%;
+.tt-title-cat::before { content: ""; position: absolute; inset: 91% -6% -6%; opacity: var(--tt-shadow, 1);
   background: radial-gradient(ellipse closest-side, #2a1511b8 12%, #301c178c 46%, #24150f00); }
 .tt-title-sit { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 100%; }
 .tt-title-cat img { position: absolute; max-width: none; height: auto; pointer-events: none; }

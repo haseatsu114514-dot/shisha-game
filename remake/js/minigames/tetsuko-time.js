@@ -214,7 +214,6 @@ const MOVES = Object.freeze({
   melt: [[{ transform: "none" }, { transform: "scale(1.02, .98)", offset: .5 }, { transform: "none" }], 620],
   munch: [[{ transform: "none" }, { transform: "translateY(5px)", offset: .17 }, { transform: "none", offset: .34 }, { transform: "translateY(5px)", offset: .5 }, { transform: "none", offset: .67 }, { transform: "translateY(5px)", offset: .84 }, { transform: "none" }], 720],
 });
-const LIFE = Object.freeze(["tilt", "sway", "nod"]);
 // 小さな粒（文字の形の物は字で、そうでない物は CSS で描く）
 const BIT = Object.freeze({ heart: "♥", spark: "✦", note: "♪", zzz: "z" });
 
@@ -423,7 +422,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       dataset: { test: "tetsuko-title-visitor" },
       text: titleVisitor === "rare" ? "★ レア猫が来ています" : "ほかの猫も来ています",
     }));
-    const mascot = titleCat({ el, portrait: faceSrc("normal"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) });
+    const mascot = titleCat({ el, portrait: faceSrc("normal"), smile: faceSrc("smile"), reduced, meow: () => catVoices.play("tetsuko", [0, 1, 3], .88) });
     const titleScreen = el("div.tt-title", { dataset: { test: "tetsuko-title" }, onclick(event) {
       if (event.target.closest("button, .tt-title-menu") || !host.dataset.title || panel) return;
       const rect = titleScreen.getBoundingClientRect();
@@ -616,6 +615,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     // じゃらしが出ている間は、先のあるほうを向く。
     const faceLeft = () => (tool === "toy" && toyTip && !held ? toyTip.x < catCenter().x - 20 : !!session.cat.flip);
+    let restUntil = 0;
     const travel = catTravel(cat, body, () => {
       if (!done) { renderPose(); renderProps(); }
     });
@@ -623,6 +623,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const c = session.cat;
       const { at, x: toX, y: footY, s, support, seatLift } = catPlacement(layout, c, session.props, free);
       const changed = lastAt && at !== lastAt;
+      // 入った日の最初のしぐさは普段どおり。実際に場所を移した後にだけ休む。
+      if (changed && !yard.dataset.opening) restUntil = Date.now() + 10000;
       const from = changed && !snap && !reduced && !pouncing && host.isConnected &&
         lastAt !== "lap" && at !== "lap" && panel !== "decor" ? travel.foot() : null;
       if (snap || changed) travel.stop();
@@ -1345,6 +1347,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       cat.style.setProperty("--cat-size", free.s);
       Object.assign(cat.dataset, { at: "free", flip: String(dir < 0), inside: "" });
       lastAt = "free"; lastX = free.x;
+      restUntil = Date.now() + 10000;
       travel.go(from, free, { jump: true, rise: Math.max(58, Math.min(145, free.y - point.y)), ms });
       renderPose();
       renderProps();
@@ -1494,9 +1497,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     function life() {
       if (reduced || done || cat.dataset.walk || pouncing || stroke) return;
       const c = session.cat;
-      if (c.face === "sleep" || c.pose === "tunnel" || c.pose === "odd") { burst("zzz", headPoint(), 1, 36); return; }
-      const pick = LIFE[Math.floor(Math.random() * LIFE.length)];
-      move(pick, { mirror: cat.dataset.flip === "true" });
+      // 座っている間は、呼吸・まばたき・しっぽだけ。体ごと揺らさない。
+      if (c.face === "sleep" || c.pose === "tunnel" || c.pose === "odd") burst("zzz", headPoint(), 1, 36);
     }
     function tick() {
       if (done) return;
@@ -1505,7 +1507,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (!isCurrent() || (mounted && !host.isConnected)) { finish(true); return; }
       if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
       // 見つけたばかりのしぐさは、写真を撮れるようにしばらく保つ（その間も体は小さく動き、おねだりは出る）。
-      const reaction = autonomous(session, { idle: Date.now() - lastInputAt >= WATCH_IDLE_MS, holding: Date.now() < photoUntil });
+      const now = Date.now();
+      const reaction = autonomous(session, { idle: now - lastInputAt >= WATCH_IDLE_MS, holding: now < photoUntil, resting: now < restUntil });
       const routine = session.cat.pose !== "lap" && (reaction.quiet || routineReaction(reaction));
       if (reaction.quiet) life();
       else { show(reaction); queueEnd(); }
