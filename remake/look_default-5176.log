@@ -1,0 +1,4 @@
+[look-default] PASS: source-stage-is-available-for-regression-tests
+[look-default] PASS: automation-uses-portrait-even-with-legacy-urls
+[look-default] PASS: saved-look-migrates-once
+[look-default] PASS: player-default-vertical-applies-to-every-chapter

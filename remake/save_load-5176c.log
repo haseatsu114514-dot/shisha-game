@@ -1,0 +1,28 @@
+[save-load] FAIL: tonari-fixed-day11-touch
+page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8156/remake/
+Call log:
+  - navigating to "http://127.0.0.1:8156/remake/", waiting until "load"
+
+    at check (/home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/support.mjs:75:18)
+    at async file:///home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/save_load.mjs:358:6
+    at async suite (/home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/support.mjs:96:5)
+    at async file:///home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/save_load.mjs:44:1
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: save-load: failed browser cases
+
+1 !== 0
+
+    at suite (file:///home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/support.mjs:104:10)
+    at async file:///home/hatch/workspace/shisha-game/work/draft-api-redo-1216/wt-5176/remake/test/browser/save_load.mjs:44:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1
