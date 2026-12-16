@@ -207,7 +207,7 @@ export function relationshipStatus(id) {
 
   // 後発キャラは現在の物語の範囲で案内し、未接続の告白を約束しない。
   if (id === "hiyori") {
-    if (lv >= 3 && affinityGateWaiting(id)) return summary("choice", "スミさんとの再会待ち", "スミさんのLIMEを読んで、夜のtonariで再会しよう。");
+    if (lv >= 3 && affinityGateWaiting(id)) return summary("choice", "スミさんとの再会待ち", "スミさんから誘いが届いたら、昼の行動前にLIMEで返事をしよう。");
     // 第5章のtonariでの再会より前（RMC06）。スミさんにまだ話していなければtonariで、話した後は地元の夜の店で相席する
     if (state.chapter === 5 && !state.flags._hiyori_tonari_return_done) return summary("neutral", "交流中",
       hiyoriEventStatus("sumi_message") === "ready" ? "tonariで「スミさんと話す」と、ひよりの話を聞ける。" : "夜の地元の店で、仕事帰りのひよりと相席できることがある。");
