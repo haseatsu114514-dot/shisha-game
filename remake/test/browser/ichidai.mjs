@@ -214,6 +214,26 @@ await suite("ichidai", async check => {
     }, { ...heatTrial, viewport: { width, height } });
   }
 
+  await check("heat-trick-sheet", async page => {
+    await tap(page, "decks");
+    for (const [name, x] of [["ice_hose", "0.73%"], ["buyout", "50%"], ["add_coal", "99.27%"]]) {
+      await tap(page, "read-" + name);
+      const art = await page.locator(".library-card .note").evaluate(async node => {
+        const style = getComputedStyle(node);
+        const image = new Image();
+        image.src = style.backgroundImage.match(/"([^"]+)"/)[1];
+        await image.decode();
+        return [new URL(image.src).pathname.split("/").pop(), image.naturalWidth, image.naturalHeight,
+          style.backgroundPosition, style.backgroundSize];
+      });
+      assert.deepEqual(art, ["tricks.webp", 1024, 512, x + " 24.81%", "306% 102%"], name);
+      await tap(page, "return");
+    }
+    const loaded = await page.evaluate(() => performance.getEntriesByType("resource")
+      .some(entry => new URL(entry.name).pathname.endsWith("/blend/notes.webp")));
+    assert.equal(loaded, false, "技札を見るために旧9コマのシートを読み込まない");
+  }, heatTrial);
+
   await check("heat-drag-match-replay", async page => {
     const saved = await storageSnapshot(page);
     await tap(page, "decks");

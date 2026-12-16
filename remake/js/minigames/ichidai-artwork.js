@@ -14,7 +14,7 @@ const titles = {
   mashiro: ["mashiro_01_heavy_smoke", 1.47, 32, 9],
   samechan: ["samechan_05_rainy_splash", 1.38, 56, 0],
 };
-// 技だけは既存のシートの最下段。ブレンドは本編の店と同じ商品画像。
+// 技だけは専用の横3コマ。ブレンドは本編の店と同じ商品画像。
 const tools = ["ice_hose", "buyout", "add_coal"];
 export const palette = ["#ff8563", "#68ffea", "#ffa6e4"];
 export const colors = id => palette[SUITS.indexOf(CARDS[id].suit)];
@@ -58,7 +58,7 @@ export function painting(id) {
   const n = tools.indexOf(id);
   if (n !== -1) {
     const pos = [".73%", "50%", "99.27%"];
-    return `<span class="painting note" style="background-position:${pos[n]} 99.27%"></span>`;
+    return `<span class="painting note" style="background-position-x:${pos[n]}"></span>`;
   }
   const [, scale, x, y] = titles[id];
   return `<span class="painting"><img src="${art(id)}" style="width:${scale * 100}%;left:${(1 - scale) * x}%;top:-${y}%" alt="" draggable="false"></span>`;
