@@ -662,7 +662,7 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
 }
 .vs-back::before {
   content: ""; background: var(--dial) center / contain no-repeat;
-  scale: 1.38; filter: invert(1); opacity: .09;
+  filter: invert(1); opacity: 0;
 }
 .vs-personal { scale: 1.54; opacity: .23; }
 .battle-vs:not([data-mode="still"]) .vs-back {
@@ -672,7 +672,8 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   animation: vs-insignia var(--span) var(--gate) linear backwards;
 }
 .battle-vs[data-mode="full"] .vs-back::before {
-  animation: vs-revolve var(--span) var(--gate) ease-out backwards;
+  /* 登場の一瞬だけ煙を払う。個人紋が止まる時には共通の円枠を残さない。 */
+  animation: vs-revolve .5s var(--gate) ease-out;
 }
 .battle-vs[data-mode="calm"] .vs-personal { scale: 1; }
 .battle-vs[data-mode="full"] .vs-personal {
@@ -685,16 +686,15 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   0%, 93% { opacity: 1; }
 }
 @keyframes vs-impress {
-  from { scale: 1.85; }
+  from { scale: 1.24; }
   14% { scale: .9; }
   27% { scale: .96; }
   87% { scale: 1.03; animation-timing-function: ease-in; }
   93% { scale: .97; }
 }
 @keyframes vs-revolve {
-  from { rotate: calc(var(--side) * 55deg); scale: 2; }
-  80% { rotate: 0deg; scale: 1.31; opacity: .18; }
-  to { rotate: calc(var(--side) * -9deg); }
+  from { rotate: calc(var(--side) * 55deg); scale: .92; opacity: .32; }
+  to { rotate: 0deg; scale: 1.6; opacity: 0; }
 }
 .vs-head { top: 16%; left: 31%; width: var(--head); filter: drop-shadow(-5px 0 #14121c); }
 .battle-vs[data-mode="full"] .vs-art {
@@ -750,6 +750,9 @@ html:root[data-density="phone"] .ch2-contest-board .ch2-contest-rival strong {
   --cx: 74%; --cy: 79%; --face-x: 75%; --face-y: 69%; --head: min(42cqw, 19cqh); --tag: 6%;
 }
 .battle-vs[data-count="4"] .vs-back { height: 100%; --size: min(43cqw, 24cqh); }
+/* 斜めの境界が迫る右上と左下では、横に張り出す紋の先端にも余白を残す。 */
+.battle-vs[data-count="4"] .vs-fighter:nth-child(2) .vs-back { --cx: 77%; --size: min(40cqw, 23cqh); }
+.battle-vs[data-count="4"] .vs-fighter:nth-child(3) .vs-back { --cx: 23%; --size: min(40cqw, 23cqh); }
 .battle-vs[data-count="4"] .vs-head { left: var(--face-x); top: var(--face-y); }
 .battle-vs[data-count="4"] .vs-plane::after { background: none; }
 .battle-vs[data-count="4"] .vs-caption {

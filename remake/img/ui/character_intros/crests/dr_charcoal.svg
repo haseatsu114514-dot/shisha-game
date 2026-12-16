@@ -1,45 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>チャコール博士・熱を測る両脚と職人の火</title>
-  <!-- 左右の計測脚と目盛りの間を、火だけが自由に昇る。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>チャコール博士・煙の熱を追う計器と三つの実験軌道</title>
   <defs>
-    <g id="gauge">
-      <path d="M28 38L105 85L164 187L169 232L134 211L88 106Z
-        M60 65L99 91L128 151L92 101Z
-        M136 163L155 192L159 216L145 204Z"/>
-      <path d="M8 75L77 114L114 198L93 186L58 128Z
-        M41 101L71 119L91 167L64 122Z
-        M100 40L148 92L149 118Z"/>
-      <path d="M67 148L59 182L67 242L110 283L102 287L45 248L39 178Z
-        M56 170L51 180L59 244L49 239L45 181Z
-        M19 145L30 175L26 230L9 205Z
-        M20 169L23 180L21 210L15 201Z"/>
-      <path d="M80 194L168 251L164 277L126 254L91 266L116 238L84 219Z
-        M93 211L154 251L156 261L122 241Z
-        M127 269L146 298L110 271Z"/>
-      <path d="M181 234L188 260L177 311L159 285Z M176 261L178 271L174 288L169 283Z
-        M70 289L177 340L200 392L200 325Z M144 318L176 331L183 347L171 335Z"/>
-      <path d="M145 139L124 118L155 169Z M86 231L100 239L92 248Z
-        M121 44L150 60L154 78Z M143 32L147 43L164 51L159 33L147 23Z"/>
-      <path d="M30 261L67 278L43 254L27 236Z M55 294L73 301L93 319L66 312Z
-        M133 337L153 346L170 372Z M170 327L135 309L153 310Z"/>
-      <g fill="none" stroke="#fff" stroke-width="3">
-        <path d="M18 48L53 92M80 57L99 72M116 91L151 124
-          M40 137L25 101M12 139L12 122L21 133M13 225L23 243
-          M38 253Q44 286 65 304M68 316Q115 364 166 370"/>
-        <path d="M97 313L113 323L122 334L148 355M67 198L72 225L82 240
-          M68 176L76 185L76 156M92 128L123 205M122 213L151 232"/>
-        <path d="M158 116L157 86Q157 71 171 64L176 43
-          M165 96L169 80L177 74L185 44M175 14L179 29L185 24"/>
-        <!-- 四半目盛り -->
-        <path d="M31 194L30 181M33 201L32 216M33 225L35 244
-          M101 330L94 340M109 335L105 341M118 340L114 346M127 344L124 351M136 348L131 360"/>
-        <circle cx="69" cy="283" r="5"/>
+    <g id="ticks">
+      <path d="M198 84H202V107H198ZM187 86H189L190 96H188ZM176 87L179 86L181 99L179 100ZM165 90L167 89L170 100L168 101ZM154 94L156 93L161 104L159 105Z"/>
+    </g>
+    <g id="dial">
+      <use href="#ticks"/><use href="#ticks" transform="rotate(-22.5 200 200)"/>
+      <use href="#ticks" transform="rotate(-45 200 200)"/><use href="#ticks" transform="rotate(-67.5 200 200)"/>
+    </g>
+    <g id="orbit">
+      <!-- 軌道の一つだけに実験点を置く。 -->
+      <path d="M200 6C164 6 140 60 136 106C150 47 176 12 200 12C224 12 250 47 264 106C260 60 236 6 200 6Z"/>
+      <path d="M142 306C155 353 175 388 200 388C225 388 245 353 258 306C251 350 232 394 200 394C168 394 149 350 142 306Z"/>
+      <g fill="none" stroke="#fff">
+        <path d="M157 86Q176 22 200 22Q224 22 243 86M156 312Q172 373 200 377Q228 373 244 312" stroke-width="2.4"/>
+        <circle cx="201" cy="49" r="13" stroke-width="3"/>
       </g>
+      <circle cx="201" cy="49" r="7"/>
+    </g>
+    <g id="drive">
+      <path d="M200 323L232 319L234 327L218 330L215 354H200V346H209L211 330L200 331Z"/>
+      <path d="M200 307L228 304L229 311L205 314L200 313Z"/>
+      <path d="M205 301L202 291L207 290L217 298Z"/>
+    </g>
+    <g id="base">
+      <use href="#drive"/><use href="#drive" transform="rotate(15 200 200)"/>
+      <use href="#drive" transform="rotate(30 200 200)"/><use href="#drive" transform="rotate(45 200 200)"/>
+      <use href="#drive" transform="rotate(60 200 200)"/>
     </g>
   </defs>
-  <use href="#gauge"/><use href="#gauge" transform="translate(400) scale(-1 1)"/>
-  <path d="M210 8C247 96 141 115 196 193C184 153 214 140 220 109C261 172 188 192 208 234C155 186 148 147 173 102C197 61 216 55 210 8Z
-    M211 54C201 83 151 113 174 162C166 110 204 107 211 54Z
-    M220 132Q238 159 207 185Q223 160 220 132Z"/>
-  <path d="M200 246L211 278L200 313L189 278Z M200 266L205 279L200 294L195 279Z"/>
+  <use href="#orbit"/><use href="#orbit" transform="rotate(60 200 200)"/><use href="#orbit" transform="rotate(-60 200 200)"/>
+  <g fill="none" stroke="#fff">
+    <path d="M64 200A136 136 0 1 1 336 200M78 200A122 122 0 0 1 322 200" stroke-width="3"/>
+    <path d="M72 200A128 128 0 0 1 328 200M117 200A83 83 0 1 1 283 200" stroke-width="4"/>
+    <path d="M119 224A85 85 0 0 0 281 224" stroke-width="3"/>
+    <path d="M90 201H113M310 201H287" stroke-width="2"/>
+    <circle cx="118" cy="213" r="7" stroke-width="4"/><circle cx="282" cy="213" r="7" stroke-width="4"/>
+  </g>
+  <use href="#dial"/><use href="#dial" transform="translate(400) scale(-1 1)"/>
+  <use href="#base"/><use href="#base" transform="translate(400) scale(-1 1)"/>
+  <path d="M21 200L65 195L73 200L65 205ZM379 200L335 195L327 200L335 205Z"/>
+  <!-- 指針の中心から、測る対象を火の形に抜く。 -->
+  <path fill-rule="evenodd" d="M202 126C205 155 156 163 174 199Q152 194 154 174C116 241 177 272 202 272C251 272 284 215 234 172Q237 198 215 205C234 162 211 144 202 113ZM201 152C197 163 160 169 192 219Q162 215 149 198C141 225 166 265 200 265C243 265 265 221 242 197Q238 213 202 221Q222 179 201 142Z"/>
+  <path d="M228 146L259 84L236 149ZM209 249L187 243L199 227ZM174 225Q198 265 224 225Q227 256 201 258Q172 255 174 225Z"/>
 </svg>

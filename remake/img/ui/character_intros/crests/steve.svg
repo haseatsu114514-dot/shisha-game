@@ -1,45 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>スティーブ・二口目を待つ柑橘の時計</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>スティーブ・二口目を待つタイマーとレモンライム</title>
   <defs>
-    <g id="sec">
-      <path d="M198 87V67H202V87Z M200 84L204 90L196 90Z
-        M186 74L185 69L189 70L189 74Z M211 74L211 69L215 69L214 74Z"/>
+    <g id="lime">
+      <path fill-rule="evenodd" d="M-3-27Q-4-12-13-23L-49-73Q-56-84-43-89Q-29-96-12-97Q-2-97-3-84ZM-11-30L-44-78Q-48-83-33-88L-14-92Q-7-93-8-81L-9-31Z"/>
+      <path d="M-17-39Q-22-52-22-61Q-17-52-17-39M-29-57Q-28-68-33-79Q-35-72-29-57M-13-55Q-18-68-13-81Z"/>
     </g>
-    <g id="peel">
-      <!-- 柑橘の房を磨いた文字盤と、その内側に刻む果肉の粒。 -->
-      <path d="M186 158L186 112Q171 111 145 133L177 163Z
-        M179 122L179 154L163 130L175 140L163 127Z
-        M161 181L133 144Q114 165 114 196L149 196Z
-        M132 158L148 184L122 174L140 179L127 166Z M122 188L122 181L140 188Z
-        M158 209L119 209Q125 237 141 251L175 219Z
-        M131 218L155 218L135 224Z M136 231L160 221L141 241Z
-        M182 227L151 258Q173 273 192 274L192 236Z
-        M166 258L179 239L173 258Z M185 266L179 260L185 242Z"/>
-      <path d="M169 83A115 115 0 0 0 105 260L115 251A101 101 0 0 1 181 94Z
-        M87 268L160 310L128 309L194 362L194 296Q136 284 115 263L120 279Z
-        M129 281L185 303V343L174 320L178 307Z M156 317L168 317L178 335Z"/>
-      <path d="M97 104L120 85L96 53L69 75Z M80 76L96 65L109 83L97 93Z M91 77L96 72L101 80L97 85Z
-        M93 118L8 84L26 133L71 161Z M21 98L77 120L33 118L71 131L66 148L32 127Z
-        M68 172L28 151L36 182L65 205Z M39 164L60 177L57 192L44 176L55 179Z
-        M65 219L42 199L43 220L76 246Z M49 211L60 221L61 228L49 219Z
-        M129 76L103 10L166 60Z M119 32L148 58L134 57L132 66Z M78 269L65 241L40 238Z"/>
-      <path fill="none" stroke="#fff" stroke-width="2.7" d="M87 293A145 145 0 0 1 58 255
-        M44 231L28 224L8 160L22 169L8 114 M17 79L67 95L48 69L75 43L108 57
-        M113 48L97 20L68 23L49 49 M140 33L169 55 M142 341L108 325L111 311L94 307
-        M49 273Q86 304 108 292 M70 182A130 130 0 0 1 141 77"/>
-      <use href="#sec" transform="rotate(-30 200 193)"/>
-      <use href="#sec" transform="rotate(-60 200 193)"/>
-      <use href="#sec" transform="rotate(-90 200 193)"/>
-      <use href="#sec" transform="rotate(-120 200 193)"/>
-      <path d="M61 49L88 31L93 44L77 39Z M23 200L10 185L14 214Z M71 285L70 302L92 315Z
-        M129 343L146 347L183 376L145 360Z"/>
+    <path id="fleck" d="M0-25Q0-2 19 0Q0 1 0 25Q-1 1-19 0Q-1-2 0-25Z"/>
+    <g id="tick">
+      <path d="M-3-125H3L1-105H-1Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.2" d="M13-124l-1 9M26-122l-2 9M39-119l-3 9M51-114l-4 8"/>
+    </g>
+    <g id="five">
+      <use href="#tick"/><use href="#tick" transform="rotate(30)"/><use href="#tick" transform="rotate(60)"/>
+    </g>
+    <g id="leaf">
+      <path fill-rule="evenodd" d="M0 0Q-27-40-8-86Q2-107 12-116C28-77 55-20 0 0ZM1-6C44-24 23-80 11-107Q-19-72 1-6Z"/>
+      <path d="M1-9Q7-47 9-96Q-2-53 1-9M-4-69L1-53L0-44ZM0-32L-6-55L-5-41ZM8-51Q11-61 21-72L10-53M7-31Q14-47 24-52Z"/>
     </g>
   </defs>
-  <use href="#peel"/><use href="#peel" transform="translate(400) scale(-1 1)"/>
-  <circle fill="none" stroke="#fff" stroke-width="2.7" cx="200" cy="193" r="90"/>
-  <path d="M155 29L200 11L245 29L238 48L211 42V64L249 78L200 99L151 78L189 64V42L162 48Z
-    M166 32L200 20L234 32L200 28Z M175 77L200 68L225 77L200 90Z M190 77L200 74L210 77L200 83Z
-    M200 121L207 173L232 193L208 204L200 225L192 204L168 193L193 173Z
-    M200 169L184 191L200 206L216 191Z M200 181L193 191L200 198L207 191Z
-    M159 353L200 374L241 353L200 393Z"/>
+  <g transform="translate(191 230) rotate(18)">
+    <g fill="none" stroke="#fff">
+      <circle r="135" stroke-width="6"/>
+      <circle r="128" stroke-width="1.6"/>
+      <circle r="146" stroke-width="2" stroke-dasharray="135 16 64 38 122 48 28 28 106 14 60 22"/>
+      <circle r="101" stroke-width="2.4"/>
+      <path stroke-width="4" d="M-20-138V-155H20V-138M-13-154V-164H13V-154M-58-162V-179Q-58-186-49-186H49Q58-186 58-179V-162ZM-112-89L-133-106L-100-143L-80-120M-95-116L-111-98"/>
+      <path stroke-width="3" stroke-dasharray="3 5" d="M-49-181H50M-49-175H50M-49-169H50M-123-104l26-30"/>
+    </g>
+    <path d="M-57-161H57L43-155H-43ZM-12-141V-151H12V-141ZM-165-36Q-162-70-138-90C-150-55-151-48-165-36M26 148Q104 135 142 54Q126 122 26 148"/>
+    <use href="#five"/><use href="#five" transform="rotate(90)"/><use href="#five" transform="rotate(180)"/><use href="#five" transform="rotate(270)"/>
+    <use href="#lime"/><use href="#lime" transform="rotate(-36)"/><use href="#lime" transform="rotate(-72)"/><use href="#lime" transform="rotate(-108)"/><use href="#lime" transform="rotate(-144)"/>
+    <use href="#lime" transform="rotate(180)"/><use href="#lime" transform="rotate(144)"/><use href="#lime" transform="rotate(108)"/><use href="#lime" transform="rotate(72)"/>
+    <g transform="rotate(22)">
+      <path fill-rule="evenodd" d="M0-118L9-18Q22-10 18 7Q15 13 7 18L9 46L0 57L-9 46L-7 18Q-29 5-9-18ZM0-13A13 13 0 1 0 .1-13ZM0-35L0-87L4-22Z"/>
+      <circle r="7"/>
+    </g>
+    <path d="M45-68L49-75L48-67L55-64L47-64L42-57L44-66L37-68Z"/>
+    <circle cx="36" cy="-53" r="4"/>
+    <circle cx="30" cy="-44" r="2"/>
+  </g>
+  <use href="#leaf" transform="translate(189 65) rotate(-57) scale(.79)"/>
+  <use href="#leaf" transform="translate(181 67) rotate(-94) scale(.44)"/>
+  <use href="#leaf" transform="translate(286 114) rotate(51) scale(.87)"/>
+  <use href="#fleck" transform="translate(60 91) scale(1.2)"/>
+  <use href="#fleck" transform="translate(92 65) scale(.63)"/>
+  <use href="#fleck" transform="translate(352 303) scale(.97)"/>
+  <path d="M10 291L46 286L33 293L49 299L26 296ZM328 158L381 150L348 160L388 163L332 165Z"/>
 </svg>

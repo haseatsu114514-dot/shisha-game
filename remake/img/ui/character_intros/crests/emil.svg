@@ -1,47 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>エミル・ユルマズ・職人の懐中時計とトプハーネの花</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>エミル・ユルマズ　職人の懐中時計に刻むチューリップ</title>
   <defs>
-    <g id="tophane">
-      <!-- 蔓の輪郭に沿って細い彫りを返す。 -->
-      <path d="M142 105Q64 80 42 45Q47 110 101 120L55 127L93 151Q113 120 142 105Z
-        M55 69Q91 98 121 104Q79 103 55 69Z M74 129L103 126L93 139Z"/>
-      <path d="M66 46Q103 71 155 51C128 81 91 63 102 77Q68 55 55 28Z
-        M111 82L136 74L147 98Z"/>
-      <path d="M30 114C27 147 53 160 69 176C27 163 22 228 51 225Q58 225 58 217Q46 217 44 209C39 188 79 180 72 219Q69 242 44 245L66 273Q-22 232 30 114Z
-        M26 145Q29 161 47 169Q13 186 26 218Q9 194 26 145Z
-        M25 223Q47 248 64 223Q55 245 35 239Z"/>
-      <path d="M11 247C39 285 80 259 98 299Q109 337 63 345Q80 329 59 318Q83 319 83 307C82 285 40 303 11 247Z
-        M31 270C55 279 93 277 91 313C81 288 57 296 31 270Z"/>
-      <path d="M111 290Q138 320 179 327Q158 356 91 360Q125 340 111 290Z
-        M123 313Q140 326 159 331L117 349Q126 335 123 313Z"/>
-      <path d="M78 152Q80 182 60 155Q42 127 37 137Q35 116 78 152Z
-        M47 306Q32 296 30 312L27 342L55 321Z M36 322L37 307L46 315Z
-        M130 362Q160 358 181 336L167 366L144 381L151 363Z"/>
-      <path fill="none" stroke="#fff" stroke-width="2.6" d="M29 111C45 80 71 132 89 115
-        M31 48Q37 85 54 101Q35 89 23 102Q17 110 17 126
-        M76 43Q99 62 148 43Q90 51 89 28Q103 19 106 31Q104 39 99 35
-        M14 267Q22 296 52 301Q76 309 55 311
-        M52 337Q31 360 65 354Q89 349 99 330L87 354M100 368L123 367"/>
-      <!-- 時計の文字盤に刻まれたチューリップ。 -->
-      <path d="M140 140Q183 164 194 252Q127 232 116 178Q133 201 159 203Q166 174 140 140Z
-        M167 179L187 238Q154 225 134 205Q151 216 171 215Z"/>
-      <path d="M140 247L192 268L176 290Z M159 260L182 270L175 278Z
-        M116 219Q138 245 174 251L134 235Z"/>
-      <path fill="none" stroke="#fff" stroke-width="2.8" d="M158 138Q175 157 182 180 M117 165Q143 178 151 196Q122 174 131 159Q144 150 143 176"/>
+    <g id="hour">
+      <path d="M0 -100L4 -91L0 -75L-4 -91Z"/>
+      <circle cy="-106" r="2"/>
+      <path d="M-7 -81Q0 -69 7 -81M-11 -100L-10 -92M-21 -99L-20 -93M-32 -96L-30 -90M-41 -92L-38 -85" fill="none" stroke="#fff" stroke-width="2.3"/>
+    </g>
+    <g id="quarter">
+      <use href="#hour"/>
+      <use href="#hour" transform="rotate(30)"/>
+      <use href="#hour" transform="rotate(60)"/>
+    </g>
+    <g id="link" fill="none" stroke="#fff">
+      <rect x="-11" y="-5" width="22" height="10" rx="5" stroke-width="3.4"/>
+      <path d="M7 0H20" stroke-width="3"/>
+    </g>
+    <g id="petal">
+      <path d="M0 -17C-8 -30 -29 -37 -23 -65Q-25 -54 -10 -49C2 -44 -6 -33 0 -17Z"/>
+      <path d="M-6 -19Q-23 -23 -30 -43Q-27 -20 -6 -14C-32 -14 -35 -36 -44 -40C-35 -24 -37 -3 -6 -13Z" fill-rule="evenodd"/>
+      <path d="M-18 -13C-54 -15 -46 -46 -58 -33Q-63 -24 -53 -26C-67 -23 -61 -48 -51 -37Q-47 -32 -45 -25Q-41 -12 -18 -13"/>
     </g>
   </defs>
-  <use href="#tophane"/><use href="#tophane" transform="translate(400) scale(-1 1)"/>
-  <path d="M200 5Q222 29 238 37Q243 58 229 68L218 78L249 73L237 87H163L151 73L182 78L171 68Q157 58 162 37Q178 29 200 5Z
-    M200 29L177 46Q177 58 200 71Q223 58 223 46Z
-    M200 40L208 49L200 59L192 49Z"/>
-  <g fill="none" stroke="#fff">
-    <circle cx="200" cy="208" r="112" stroke-width="3"/>
-    <circle cx="200" cy="208" r="102" stroke-width="11" stroke-dasharray="3.5 7.18"/>
-    <circle cx="200" cy="208" r="92" stroke-width="4"/>
-    <circle cx="200" cy="208" r="102" stroke-width="13" stroke-dasharray="9 44.4"/>
+  <g transform="translate(181 232) rotate(-25)">
+    <g stroke="#fff" fill="none">
+      <circle cy="-166" r="23" stroke-width="5.5"/>
+      <circle cy="-166" r="16.5" stroke-width="1.8"/>
+      <path d="M-19 -134Q-20 -145 -16 -152M19 -134Q20 -145 16 -152M-7 -132V-148H7V-132" stroke-width="3"/>
+      <rect x="-14" y="-166" width="28" height="15" rx="5" stroke-width="3"/>
+      <path d="M-8 -165V-153M-3 -165V-153M3 -165V-153M8 -165V-153" stroke-width="2"/>
+      <circle r="133" stroke-width="2.8"/>
+      <circle r="124" stroke-width="9"/>
+      <circle r="114" stroke-width="2.5"/>
+      <circle r="107" stroke-width="1.5"/>
+      <circle r="69" stroke-width="2.2"/>
+      <circle cy="42" r="23" stroke-width="2.5"/>
+      <circle cy="42" r="17" stroke-width="4" stroke-dasharray="2 6.9"/>
+      <circle r="9" stroke-width="5"/>
+      <path d="M-10 135Q0 137 10 135L6 143H-6Z" stroke-width="3"/>
+    </g>
+    <use href="#quarter"/>
+    <use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/>
+    <use href="#quarter" transform="rotate(270)"/>
+    <use href="#petal"/>
+    <use href="#petal" transform="scale(-1 1)"/>
+    <path d="M0 -66Q-13 -56 0 -43Q13 -56 0 -66M0 45L-20 22L4 42Z"/>
+    <path d="M-13 1L-47 5L-84 0L-47 -4L-13 -2ZM12 0L49 -4L75 0L49 4Z" fill-rule="evenodd"/>
+    <path d="M-25 19Q-41 37 -59 18Q-47 50 -25 35Q-31 47 -21 59Q-37 57 -56 35Q-36 65 -13 64C-38 46 -14 18 -25 19M24 20Q37 29 59 11C48 46 25 33 32 53Q24 50 29 44C23 28 39 34 45 25Q29 32 24 20"/>
+    <path d="M-113 -86Q-148 -34 -141 22Q-155 -17 -132 -67M95 -105Q126 -105 143 -55Q124 -90 95 -105M-104 100Q-87 133 -35 139Q-76 140 -104 100M41 138Q97 137 136 52Q129 103 41 138"/>
   </g>
-  <path d="M200 124L222 161L200 218L178 161Z M200 137L211 162L200 196L189 162Z
-    M200 151L204 162L200 173L196 162Z
-    M200 322L218 356L200 392L182 356Z M200 336L210 356L200 374L190 356Z
-    M200 263L207 274L200 295L193 274Z"/>
+  <use href="#link" transform="translate(112 50) rotate(-57)"/>
+  <use href="#link" transform="translate(132 32) rotate(-23)"/>
+  <use href="#link" transform="translate(158 25) rotate(-6)"/>
+  <use href="#link" transform="translate(185 24) rotate(4)"/>
+  <use href="#link" transform="translate(211 28) rotate(13)"/>
+  <use href="#link" transform="translate(236 36) rotate(23)"/>
+  <use href="#link" transform="translate(260 49) rotate(34)"/>
+  <use href="#link" transform="translate(281 66) rotate(42)"/>
+  <use href="#link" transform="translate(301 85) rotate(48)"/>
+  <use href="#link" transform="translate(318 106) rotate(60)"/>
+  <use href="#link" transform="translate(330 130) rotate(63)"/>
+  <use href="#link" transform="translate(342 154) rotate(69)"/>
+  <use href="#link" transform="translate(351 180) rotate(81)"/>
+  <use href="#link" transform="translate(355 206) rotate(86)"/>
+  <use href="#link" transform="translate(356 233) rotate(94)"/>
+  <use href="#link" transform="translate(351 260) rotate(104)"/>
+  <path d="M162 53C243 42 353 146 340 255C345 179 279 62 162 53M196 45Q250 46 290 101Q246 55 196 45M332 261Q330 325 250 372Q316 321 332 261"/>
+  <path d="M342 287C342 311 297 311 325 330Q330 334 335 328M351 291C360 306 387 305 368 329Q365 332 360 330M334 278Q316 340 265 363" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M346 277Q352 312 367 316Q342 323 339 354Q338 321 320 312Q340 311 346 277M344 302L334 314L342 328L354 315Z" fill-rule="evenodd"/>
 </svg>
