@@ -246,6 +246,18 @@ export class Board {
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  frame(wide) {
+    if (wide === this.wide) return;
+    this.wide = wide;
+    // Leave room for the rotating handle at the corners. In the wide shot
+    // cover the whole lane so a miss can continue past the edge of the board.
+    const margin = .06;
+    const span = wide ? 2 : 1 + 2 * margin;
+    const scale = this.fx.canvas.width / (390 * span);
+    Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
+    this.fx.setTransform(scale, 0, 0, scale, this.fx.canvas.width / 2, 390 * (.5 + margin) * scale);
+  }
+
   draw(history, game, called, sudden) {
     const lane = Number(history.length >= 5);
     if (this.lane !== lane) {
@@ -253,13 +265,7 @@ export class Board {
       this.lane = lane;
     }
     this.opponent = game.actor === "opponent";
-    // Leave room for the rotating handle at the corners. In the wide shot
-    // cover the whole lane so a miss can continue past the edge of the board.
-    const margin = .06;
-    const span = this.opponent || game.tutorial ? 2 : 1 + 2 * margin;
-    const scale = this.fx.canvas.width / (390 * span);
-    Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
-    this.fx.setTransform(scale, 0, 0, scale, this.fx.canvas.width / 2, 390 * (.5 + margin) * scale);
+    this.frame(this.opponent || game.tutorial);
     this.camera = null;
     this.lift = 0;
     this.hand.style.removeProperty("--lift");
@@ -331,6 +337,7 @@ export class Board {
 
   // The foreground moves with the finger. The locked aim never moves.
   hold(shot, progress) {
+    this.frame(true);
     this.lift = Math.min(1, progress * 3);
     this.hand.style.setProperty("--lift", this.lift);
     if (!progress) this.aim("power", shot.aim, shot.aim);
@@ -340,7 +347,11 @@ export class Board {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    this.camera ??= this.opponent ? rivalCamera(this.rival, this.surface) : handCamera(this.hand, this.surface);
+    // A quick swipe may finish during the pull-back. Follow the live board
+    // until the hand projection fades, keeping the first frame at the grip.
+    if (!this.camera || (!this.opponent && progress < .25)) {
+      this.camera = this.opponent ? rivalCamera(this.rival, this.surface) : handCamera(this.hand, this.surface);
+    }
     const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
@@ -367,6 +378,7 @@ export class Board {
   }
 
   impact(shot, ms) {
+    this.frame(shot.score < 5);
     const c = this.fx;
     this.clear();
     const [x, y] = point(shot.landing.x, shot.landing.y);

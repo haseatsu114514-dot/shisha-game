@@ -52,6 +52,10 @@ async function assertPose(field, character, pose, selector) {
   if (pose === 'windup') await assertDrawn(sprite.locator('canvas.swing'));
 }
 
+// page.clock advances the game independently of the CSS camera transition.
+const settleCamera = field => field.locator('.play').evaluate(el =>
+  Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
+
 // 選択画面と会話は正面のまま。投げる二姿勢では、相手の背中越しに的が見える。
 async function assertRearPose(field, rival, pose) {
   const sprite = field.locator('.cut.pose');
@@ -61,7 +65,7 @@ async function assertRearPose(field, rival, pose) {
   assert(await sprite.locator('img').isHidden());
   const canvas = sprite.locator('canvas.swing');
   await assertDrawn(canvas);
-  await sprite.evaluate(el => Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
+  await settleCamera(field);
   const board = await field.locator('.board').boundingBox(), body = await canvas.boundingBox();
   assert(body.x + body.width / 2 < board.x + board.width / 2 && body.y > board.y + board.height / 2,
     JSON.stringify({ rival, pose, board, body }));
@@ -87,6 +91,7 @@ async function assertRearPose(field, rival, pose) {
 }
 
 async function assertReaction(field, rival, actor, points) {
+  await settleCamera(field);
   assert.equal(await field.getAttribute('data-actor'), actor);
   assert.equal(await field.getAttribute('data-phase'), 'result');
   assert((await field.locator('.advice').innerText()).includes(`${points}点`));
@@ -101,6 +106,11 @@ async function assertReaction(field, rival, actor, points) {
     const board = await field.locator('.board').boundingBox();
     const badge = await field.locator('.burst').boundingBox();
     const advice = await field.locator('.advice').boundingBox();
+    if (points >= 5) {
+      const screen = await field.boundingBox();
+      assert(board.width > screen.width * .7 && badge.width > screen.width * .8,
+        JSON.stringify({ points, board, badge, screen }));
+    }
     assert(badge.y >= board.y + board.height && badge.y + badge.height <= advice.y,
       JSON.stringify({ board, badge, advice }));
   }

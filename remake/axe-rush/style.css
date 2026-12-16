@@ -727,12 +727,17 @@
     }
     .dialogue::after { top: 80%; }
   }
-  /* Only the first-person camera moves in. Hold the wide shot through a rival's impact. */
-  [data-tutorial="false"][data-actor="player"] .play:is(
-    [data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"], [data-phase="result"]:has(.bubble[hidden])
-  ) {
+  /* Frame the scoring lines while aiming. The locked marker stays on the
+     same board as the camera pulls back to show the throwing hand. */
+  [data-tutorial="false"] .play:is([data-phase="x"], [data-phase="y"]) {
     --ceiling: calc(8 * var(--ax));
-    --target: min(46cqh, 40 * var(--ax));
+    --target: min(54cqh, 43 * var(--ax));
+  }
+  /* Cut in on a scoring hit. Leave room for the reaction on an eight. */
+  .play[data-phase="result"]:has(.burst:is(.bull, .kill, .five)) {
+    --ceiling: calc(8 * var(--ax));
+    --target: min(38cqh, 36 * var(--ax));
+    &:has(.bubble[hidden]) { --target: min(42cqh, 40 * var(--ax)); }
   }
   /* Foreground is independent of target scale; the canvas owns flight and impact. */
   .hand {
@@ -745,11 +750,19 @@
     right: -4%;
     transform-origin: 83% 95%;
     transform: translateY(calc(-14% * var(--lift, 0))) rotate(calc(7deg * var(--lift, 0)));
-    canvas { display: none; }
+    canvas {
+      display: none;
+      mask-image: linear-gradient(black 85%, transparent 100%);
+    }
   }
   [data-actor="player"]:not([data-phase="summary"]) {
-    .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"]) .grip { display: block; }
+    .play[data-phase="power"] .grip { display: block; }
     &[data-reduced-motion="false"] .play[data-phase="flight"] .release { display: block; }
+  }
+  [data-tutorial="false"] .hand {
+    grid-area: 1 / 1 / -1 / -1;
+    top: auto;
+    bottom: calc(var(--foot) - 3 * var(--ax));
   }
   [data-tutorial="true"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
     .hajime { opacity: 0; }
@@ -764,13 +777,13 @@
   .play[data-phase="power"] .board:after {
     left: calc(50% - 19.5 * var(--ax));
     width: calc(39 * var(--ax));
-    height: 75%;
+    height: calc(46 * var(--ax));
   }
   .gesture {
     display: none;
     position: absolute;
-    left: 17%;
-    top: 107%;
+    left: calc(50% - 12 * var(--ax));
+    top: calc(100% + 8 * var(--ax));
     translate: -50% 0;
     color: #fff2b6;
     pointer-events: none;
@@ -959,7 +972,7 @@
     }
     [data-reduced-motion="false"][data-actor="player"] {
       .play[data-phase="flight"] .release { animation: rush-follow .46s ease-out both; }
-      .play[data-phase="x"] .hand { animation: rush-raise .2s ease-out; }
+      .play[data-phase="power"] .grip { animation: rush-raise .2s ease-out; }
     }
   }
   @container game (min-aspect-ratio:39/75) {
@@ -1342,12 +1355,15 @@
     top: auto;
     bottom: 0;
   }
-  /* Leave the landing visible when the camera stays on the target. */
+  /* Stamp the score below the hit when there is no dialogue. */
   [data-phase="result"] .play:has(.bubble[hidden]) .burst {
-    width: min(73%, 25 * var(--ax));
+    width: 84%;
     top: 114%;
     bottom: auto;
-    &::before { display: none; }
+    &:is(.bull, .kill, .five) {
+      width: min(94%, 114cqh);
+      top: 108%;
+    }
   }
   .burst svg {
     display: block;
@@ -1425,7 +1441,7 @@
   to { transform: none; }
 }
 @keyframes rush-raise {
-  from { translate: 15% 30%; opacity: 0; }
+  from { opacity: 0; }
 }
 @keyframes rush-follow {
   from { translate: 5% 8%; }
