@@ -299,8 +299,11 @@ export async function stepWater(cs) {
   const preview = () => {
     if (level === null) return;
     const reading = evaluateWater(level, view?.seconds ?? 0, view?.spilled ?? 0, cs.equip?.rig);
-    if (cs.waterRankPreview?.score === reading.score && cs.waterRankPreview.zone === reading.zone) return;
-    cs.waterRankPreview = reading;
+    // 最初の一滴で満タンにならないよう、下の黄色い線まで注いだ分を反映。吸い感そのものは採点しない。
+    const progress = Math.min(1, Math.floor(100 * level / WATER.low) / 100);
+    const last = cs.waterRankPreview;
+    if (last?.score === reading.score && last.zone === reading.zone && last.progress === progress) return;
+    cs.waterRankPreview = { ...reading, progress };
     refreshBench();
   };
   view = mountWater(panel, { quantity, coached, lightLesson, guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {

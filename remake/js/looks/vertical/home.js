@@ -163,18 +163,39 @@ export function createHomeScene(frame) {
   const glow = el("i.vth-glow", { "aria-hidden": "true" });
   const chip = el("div.vth-chip", { html: `${MOON}<b>寝る前の一服</b>` });
   const dial = createDial();
-  const pic = el("div.vth-pic", { dataset: { test: "vt-home-pic" } }, [room, glow, dial.root, chip]);
+  const inspect = el("button.vth-inspect", {
+    type: "button", dataset: { test: "vt-home-inspect" }, "aria-label": "台を拡大", "aria-pressed": "false",
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>',
+    onclick: () => frameRig(inspect.getAttribute("aria-pressed") !== "true"),
+  });
+  const pic = el("div.vth-pic", { dataset: { test: "vt-home-pic" } }, [room, glow, dial.root, chip, inspect]);
   const panel = el("div.vth-panel", { dataset: { test: "vt-home-panel" } });
   const root = el("div.vth", { dataset: { test: "vt-home" } }, [pic, el("div.vth-body", [panel])]);
 
   let box = null, mode = "", roomSig = "", view = null;
 
+  // 絵全体をタップできる。背景と台を同じ倍率で寄せ、足元やホースの位置を保つ。
+  function frameRig(zoomed) {
+    const rig = room.querySelector("svg[data-home-rig]");
+    inspect.hidden = !rig || mode !== "setup";
+    if (!rig) return;
+    inspect.setAttribute("aria-pressed", String(zoomed));
+    const { x, y, width, height } = rig;
+    const cx = x.baseVal.value + width.baseVal.value / 2;
+    const cy = y.baseVal.value + height.baseVal.value / 2;
+    // ノートが絵の下端に重なる分だけ中心を上げる。小さい画面でも手前の吸い口を隠さない。
+    const fraction = zoomed ? .82 : rig.dataset.homeRig === "home_rig_set" ? .45 : .56;
+    const h = height.baseVal.value / fraction;
+    rig.ownerSVGElement.setAttribute("viewBox", `${cx - 400} ${cy - (zoomed ? .43 : .46) * h} 800 ${h}`);
+  }
+
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
-    const sig = `${url}|${state?.equip?.rig || ""}|${(state?.owned || []).join(",")}`;
+    const sig = [url, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
+    frameRig(false);
   }
 
   /** 今夜の一服: 台の名前と一言、作り方の札。 */
@@ -310,6 +331,7 @@ export function createHomeScene(frame) {
   function mount() {
     view = mode === "setup" ? setupView() : mode === "mix" ? mixView() : mode === "recipes" ? recipesView() : mode === "confirm" ? confirmView() : null;
     root.dataset.mode = mode;
+    frameRig(false);
     if (mode !== "mix") delete root.dataset.shelf;
     dial.root.hidden = !view?.dial;
     if (!view) panel.replaceChildren();

@@ -1,4 +1,5 @@
-import { viewOf, hatchet, drawHatchet } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera } from "./hatchet.js";
+import { drawHands, rivalCamera } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 
@@ -6,6 +7,7 @@ import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
 const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
+export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -45,70 +47,47 @@ function cross(c, x, y, r) {
   }
 }
 
-// Wood grain and stamped numbers are painted only once per lane.
+// Use the actual back wall behind the game for the lit wood under the rings.
+let venue;
+export function loadVenue() {
+  if (!venue || (venue.complete && !venue.naturalWidth)) {
+    venue = new Image();
+    venue.src = new URL("../../axe-rush/lane.webp", import.meta.url);
+  }
+  return venue.decode();
+}
+
 function timber(c, lane) {
-  let seed = 73 + lane;
-  const rand = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296;
-  const w = BOARD.right * R,
-    h = BOARD.bottom * R,
-    plank = (2 * w) / 5;
+  const w = BOARD.right * R, h = BOARD.bottom * R;
   c.save();
-  // Keep the exact scoring rectangle, but let the saw cuts and grain
-  // continue past it instead of enclosing the target in a UI frame.
   c.clearRect(-195, -195, 390, 390);
-  for (let i = 0; i < 5; i++) {
-    const x = -w + i * plank;
-    const top = -h - rand() * 5, bottom = h + rand() * 5;
-    c.save();
-    c.fillStyle = "#511b18";
-    c.fillRect(x, top, plank, bottom - top + 5);
-    c.beginPath();
-    c.rect(x, top, plank, bottom - top);
-    c.clip();
-    const g = c.createLinearGradient(0, -h, 0, h);
-    g.addColorStop(0, "#ffba65");
-    g.addColorStop(0.22, i % 2 ? "#ffe3a0" : "#ffda90");
-    g.addColorStop(0.77, i % 2 ? "#ffbd76" : "#ffcf89");
-    g.addColorStop(1, "#cc6e4e");
-    c.fillStyle = g;
-    c.fillRect(x, top, plank, bottom - top);
-    for (let j = 0; j < 52; j++) {
-      const a = x + rand() * plank,
-        b = rand() * 460 - 260;
-      c.beginPath();
-      c.moveTo(a, b);
-      c.bezierCurveTo(a - 4, b + 40, a + 5, b + 80, a, b + 180);
-      c.strokeStyle = j % 2 ? "#a148291b" : "#fff5bb49";
-      c.lineWidth = 0.6 + rand() * 2.7;
-      c.stroke();
-    }
-    line(c, x + 1, top, x + 1, bottom, "#621f1a87", 3);
-    line(c, x + 3, top, x + 3, bottom, "#fff6c6aa", 1.5);
-    line(c, x, top, x + plank, top, "#fff6c6", 4);
-    for (const y of [top + 10, bottom - 10]) {
-      disk(c, x + plank / 2, y + 1, 3, "#ffda9c");
-      disk(c, x + plank / 2, y, 3, ink);
-    }
-    c.restore();
-  }
-  for (let i = 0; i < 1700; i++) {
-    c.fillStyle = i % 2 ? "#71312125" : "#fff9d344";
-    c.fillRect(Math.floor(rand() * 2 * w - w), Math.floor(rand() * 2 * h - h), rand() * 2, rand() * 8);
-  }
-  const shade = c.createRadialGradient(0, 0, 118, 0, 0, 214);
-  shade.addColorStop(0, "#e15c2300");
-  shade.addColorStop(1, "#760f2cc9");
+  c.fillStyle = "#3c2013";
+  c.fillRect(-w, -h, 2 * w, 2 * h + 5);
+  c.save();
+  if (lane) c.scale(-1, 1);
+  c.drawImage(venue, 279, 477, 329, 340, -w, -h, 2 * w, 2 * h);
+  c.restore();
+  const shade = c.createRadialGradient(-5, -38, 44, 0, 0, 239);
+  shade.addColorStop(0, "#fff1bd8c");
+  shade.addColorStop(.62, "#ffdc9460");
+  shade.addColorStop(1, "#30120da8");
   c.fillStyle = shade;
   c.fillRect(-w, -h, 2 * w, 2 * h);
-  for (const d of [-1, 1]) {
-    for (let i = 0; i < 4; i++) line(c, d * (90 + i * 8), -158, d * (85 + i * 8), -148, "#6b2d30", 4);
+  for (const x of [-w + 10, w - 10]) {
+    for (const y of [-h + 10, h - 10]) {
+      disk(c, x, y, 3.3, "#33231b", "#ffc88d", 1);
+      line(c, x - 1, y + 1, x + 1, y - 1, "#927b69", 1.5);
+    }
   }
-  c.fillStyle = "#662f30";
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 4; i++) line(c, d * (90 + i * 8), -158, d * (85 + i * 8), -148, "#4f2c20", 4);
+  }
+  c.fillStyle = "#392115";
   c.textAlign = "center";
   c.font = "italic 1000 15px Arial";
-  c.fillText("L A N E   0 " + (lane + 1), 0, -148);
+  c.fillText("L A N E   0 2", 0, -148);
   for (const ring of RINGS.slice(2).reverse()) {
-    disk(c, 0, 0, ring.radius * R, ring.score % 2 ? "#ff75372b" : "#fff8cf59", ink, 2 * LINE * R);
+    disk(c, 0, 0, ring.radius * R, ring.score % 2 ? "#b3561610" : "#fff1bf38", ink, 2 * LINE * R);
   }
   for (const d of [-1, 1]) {
     c.font = "italic 900 16px Arial";
@@ -249,21 +228,34 @@ function flare(c, x, y, t, score) {
 
 export class Board {
   constructor(root) {
-    const canvas = root.querySelector("canvas");
+    const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
     this.hand = root.querySelector(".hand");
+    this.rival = root.querySelector(".cut canvas");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
     this.wood = document.createElement("canvas");
     const scale = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [this.base, this.fx, this.wood.getContext("2d")]) {
-      // Extend only the effects layer down to the thrower (180% in CSS).
+      // The effects canvas extends below the target to include the thrower.
       c.canvas.width = Math.round(390 * scale);
       c.canvas.height = Math.round((c === this.fx ? 702 : 390) * scale);
       c.translate(c.canvas.width / 2, c.canvas.width / 2);
       c.scale(scale, scale);
     }
     this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  frame(wide) {
+    if (wide === this.wide) return;
+    this.wide = wide;
+    // Leave room for the rotating handle at the corners. In the wide shot
+    // cover the whole lane so a miss can continue past the edge of the board.
+    const margin = .06;
+    const span = wide ? 2 : 1 + 2 * margin;
+    const scale = this.fx.canvas.width / (390 * span);
+    Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
+    this.fx.setTransform(scale, 0, 0, scale, this.fx.canvas.width / 2, 390 * (.5 + margin) * scale);
   }
 
   draw(history, game, called, sudden) {
@@ -273,33 +265,36 @@ export class Board {
       this.lane = lane;
     }
     this.opponent = game.actor === "opponent";
+    this.frame(this.opponent || game.tutorial);
+    this.camera = null;
     this.lift = 0;
     this.hand.style.removeProperty("--lift");
-    const gearId = this.opponent ? "house" : game.gearId;
-    if (this.gear !== gearId) {
-      this.gear = gearId;
-      const gear = AXE_EQUIPMENT[gearId];
-      this.mesh = hatchet(gear, R * BLADE.halfLength);
-      this.hand.style.setProperty("--steel", gear.head || "#453541");
-      this.hand.style.setProperty("--wood", gear.handle);
-      this.hand.style.setProperty("--wrap", gear.grip);
+    if (this.gear !== game.gearId) {
+      this.gear = game.gearId;
+      this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
+      drawHands(this.hand, this.equipped);
     }
+    this.mesh = this.opponent ? houseMesh : this.equipped;
     this.base.clearRect(-195, -195, 390, 390);
     this.base.drawImage(this.wood, -195, -195, 390, 390);
     paint(this.base, history, game, called, sudden);
     this.clear();
   }
   clear() {
-    this.fx.clearRect(-196, -196, 392, 704);
+    this.fx.save();
+    this.fx.resetTransform();
+    this.fx.clearRect(0, 0, this.fx.canvas.width, this.fx.canvas.height);
+    this.fx.restore();
   }
   position({ x, y }) {
     return { left: 50 + (x * R * 100) / 390, top: 50 + (y * R * 100) / 390 };
   }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
+    // Keep a finger-sized tap area even with the lanes in view.
+    const unit = box.width / 390;
     return KILLS.find(
-      (k) =>
-        Math.hypot(((x - box.left) * 390) / box.width - 195 - k.x * R, ((y - box.top) * 390) / box.height - 195 - k.y * R) < 24
+      (k) => Math.hypot(x - box.left - (195 + k.x * R) * unit, y - box.top - (195 + k.y * R) * unit) < Math.max(22, 24 * unit)
     );
   }
   aim(phase, aim, marker, target) {
@@ -342,6 +337,7 @@ export class Board {
 
   // The foreground moves with the finger. The locked aim never moves.
   hold(shot, progress) {
+    this.frame(true);
     this.lift = Math.min(1, progress * 3);
     this.hand.style.setProperty("--lift", this.lift);
     if (!progress) this.aim("power", shot.aim, shot.aim);
@@ -351,7 +347,12 @@ export class Board {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent);
+    // A quick swipe may finish during the pull-back. Follow the live board
+    // until the hand projection fades, keeping the first frame at the grip.
+    if (!this.camera || (!this.opponent && progress < .25)) {
+      this.camera = this.opponent ? rivalCamera(this.rival, this.surface) : handCamera(this.hand, this.surface);
+    }
+    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
     if (progress < .9) {
@@ -377,6 +378,7 @@ export class Board {
   }
 
   impact(shot, ms) {
+    this.frame(shot.score < 5);
     const c = this.fx;
     this.clear();
     const [x, y] = point(shot.landing.x, shot.landing.y);

@@ -83,7 +83,10 @@ async function chooseTemplate(panel, cs, freshPhases) {
   const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const choices = templates.map((template) => {
     // 大きく「軽くする／普通／重くする」、下に小さく穴の数（初心者は吸いの重さで選べる・2026-12-09 オーナー指示）
-    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: { test: `hole-template-${template.id}`, recommended: String(lighten && template.id === LIGHT_HOLE_TEMPLATE) } }, [
+    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: {
+      test: `hole-template-${template.id}`, recommended: String(lighten && template.id === LIGHT_HOLE_TEMPLATE),
+      holes: `${Object.values(template.counts).reduce((sum, n) => sum + n, 0)}穴`,
+    } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
       el("span.btn-label", { text: template.feel || template.label }),
       template.feel ? el("small.ht-option-holes", { text: template.label }) : null,
@@ -119,7 +122,7 @@ async function chooseTemplate(panel, cs, freshPhases) {
     if (lesson) {
       start.disabled = lighten && selected.id !== LIGHT_HOLE_TEMPLATE;
       lesson.textContent = !lighten ? "今は軽い。「普通」の配置ならそのままだ"
-        : start.disabled ? "軽めの注文だったな。今日は穴を多くして「軽くする」でいくぞ"
+        : start.disabled ? "今日は穴を多くして「軽くする」でいくぞ"
         : "それでいこう。外周から順に、同じ加減で開けるぞ";
     }
     startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
@@ -310,6 +313,9 @@ export async function runHoles(cs) {
   const actualHoles = { total: 0, holeSizes: {} };
   const sizeNames = new Map(Object.entries(HOLE_SIZES).map(([key, value]) => [value, key]));
   const planned = rings.reduce((sum, ring) => sum + ring.targets, 0);
+  // 縦画面は演出用の札と別に、実際の入力判定と連続成功数を読む。
+  // 残った目印から総数を逆算すると、MISS のたびに分母まで減ってしまう。
+  putData(feedback, "planned", String(planned));
   const showDraw = () => {
     const remaining = planned - actualHoles.total;
     const projected = { total: effectiveOpenings(actualHoles) + remaining };
@@ -343,7 +349,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio) }, { pulse, miss });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -361,6 +367,11 @@ export async function runHoles(cs) {
   // リズムボーナス: combo は現在のリングの連続成功、ringBonus はこのリングで獲得した分、
   // earnedBonus は次リングへ適用する累積（獲得済みはミスでも失わない）。
   let combo = 0, earnedBonus = 0, ringBonus = 0, ringBaseBonus = 0, ringsActivated = 0;
+  const showPunch = (timing, depth = "") => {
+    putData(feedback, "timing", timing);
+    putData(feedback, "depth", depth);
+    putData(feedback, "combo", String(combo));
+  };
   // 判定の時間窓を広げる補正（腕前・体調・救済）。速度ボーナスでは窓を縮めない。
   const excScale = skill.window(cs, "holes") * (tutorial ? HOLES_TUNING.lessonPerfect : 1);
   const wideScale = craftCondition(cs).window * (tutorial ? HOLES_TUNING.lessonGood : 1) * assistEffect(cs).holesGood;
@@ -398,6 +409,7 @@ export async function runHoles(cs) {
     const sched = ringSchedule(ring, startK, period);
     rot = { start: t, period, startAngle: sched.startAngle, entries: sched.entries, cursor: 0, appliedBonus };
     combo = 0;
+    showPunch("");
     ringBonus = 0;
     ringBaseBonus = earnedBonus;
     ringsActivated++;
@@ -573,6 +585,7 @@ export async function runHoles(cs) {
     tally.miss++;
     combo = 0;
     publishRank(false, t, true);
+    showPunch("MISS");
     judged("MISS", "miss", entry.angle, ring.r);
     takeMarker(entry.k);
     syncAim();
@@ -608,12 +621,15 @@ export async function runHoles(cs) {
         press.errMs = errMs;
         press.angle = entry.angle;
         rot.cursor++;
+        publishRank(false, t);
+        showPunch(judge);
         judged(judge, JUDGE_KIND[judge], entry.angle, ring.r);
         syncAim();
       } else {
         // 判定範囲外の空打ち。穴は作らず、コンボだけリセットする。
         tally.blank++;
         combo = 0;
+        showPunch(errMs < 0 ? "EARLY" : "LATE");
         report("空打ち", "rough", { timing: false });
       }
     }
@@ -654,6 +670,7 @@ export async function runHoles(cs) {
         }
       }
     } else combo = 0;
+    showPunch(pending.judge, depth);
     if (depth === "shallow") {
       judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。少し長く", "rough", a, ring.r);
     }
@@ -779,7 +796,7 @@ export async function runHoles(cs) {
   await finishedP;
   if (!isCurrent()) return;
 
-  // ---- 最初の穴と揃えた精度で採点。
+  // ---- 目印ごとのタイミングと押す長さの揃いで採点。
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
   const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin);
@@ -808,7 +825,7 @@ export async function runHoles(cs) {
   const spacingAdvice = res.precision > 0.8 ? "目印の中心に合わせられた" : "針が目印に重なる瞬間を見て押そう";
   const lessonAdvice = depthFirst ? shallowAdvice : res.precision <= 0.8 ? spacingAdvice
     : res.holeSizes.shallow ? shallowAdvice
-    : res.sizeStab < .8 ? "穴の大きさを揃えよう。最初と同じ長さで離してみて" : spacingAdvice;
+    : res.sizeStab < .8 ? "穴の大きさを揃えよう。毎回同じ長さで離してみて" : spacingAdvice;
   await resultCard(panel, {
     title: "穴あけ 結果",
     report: {

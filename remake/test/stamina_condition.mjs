@@ -122,6 +122,13 @@ for (const [time, phase, rating, score] of [[.349, "raw", "MISS", 15], [.35, "ea
   const result = heatLogic.evaluateCoalTiming(time, 1, .5);
   assert.equal(result.phase, phase); assert.equal(result.rating, rating); assert.equal(result.score, score);
 }
+// 同じ入力でもフラッシュからは0.02秒後、会心の中心からは0.23秒前。
+for (const [time, text] of [[.92, "0.08秒前"], [1, "0.00秒"], [1.02, "0.02秒後"], [1.61, "0.61秒後"]]) {
+  const timing = heatLogic.evaluateCoalTiming(time, 1, .5);
+  assert.equal(heatLogic.formatFlashTime(timing.flashSeconds), text);
+  assert.equal(timing.errorSeconds, time - 1.25);
+}
+assert.equal(heatLogic.formatFlashTime(heatLogic.evaluateCoalTiming(2, 1, .5, { automatic: true }).flashSeconds), "自動");
 assert.equal(heatLogic.formatTimingError(-.08), "0.08秒早い");
 assert.equal(heatLogic.formatTimingError(.35), "0.35秒遅い");
 assert.equal(heatLogic.formatTimingError(-.0001), "0.00秒（ほぼ一致）");

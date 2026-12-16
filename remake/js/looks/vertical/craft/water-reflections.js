@@ -1,5 +1,5 @@
 // 水面と受け口は本編が動かす。水の中の反射だけを底の曲面に沿って傾ける。
-// 絵の座標は ui-bottle-open.webp と同じ 540 × 800。
+// 絵の座標は 水入れ用の各ボトル と同じ 540 × 800。
 export function waterReflections(pic, colored) {
   const bottle = pic.querySelector(".vtc-bottle");
   const q = s => bottle.querySelector(s);
@@ -21,30 +21,30 @@ export function waterReflections(pic, colored) {
     </mask>
     <clipPath id="${id}pool"><use href="#${body.id}"/></clipPath>
     <linearGradient id="${id}depth" x2="0" y2="1">
-      <stop stop-color="#173548"/><stop offset=".024" stop-color="#76e4f5"/>
-      <stop offset=".08" stop-color="#159aba"/><stop offset=".23" stop-color="#004979"/>
-      <stop offset=".54" stop-color="#003459"/><stop offset="1" stop-color="#081927"/>
+      <stop stop-color="#414849"/><stop offset=".024" stop-color="#eee9d8"/>
+      <stop offset=".08" stop-color="#acb9b8"/><stop offset=".23" stop-color="#74888b"/>
+      <stop offset=".54" stop-color="#526367"/><stop offset="1" stop-color="#313336"/>
     </linearGradient>
     <linearGradient id="${id}lens" gradientUnits="userSpaceOnUse" x1="45" x2="495">
-      <stop stop-color="#113548"/><stop offset=".075" stop-color="#03637e"/>
-      <stop offset=".112" stop-color="#c3fbff"/><stop offset=".15" stop-color="#6ff8ff" stop-opacity=".25"/>
-      <stop offset=".22" stop-color="#98faff" stop-opacity=".55"/><stop offset=".29" stop-color="#ecffff" stop-opacity=".05"/>
-      <stop offset=".67" stop-color="#c7ffff" stop-opacity=".1"/><stop offset=".8" stop-color="#018cb1" stop-opacity=".5"/>
-      <stop offset=".87" stop-color="#8beaff"/><stop offset=".92" stop-color="#115674"/><stop offset="1" stop-color="#021e38"/>
+      <stop stop-color="#3e464c"/><stop offset=".075" stop-color="#738686"/>
+      <stop offset=".112" stop-color="#f9f6eb"/><stop offset=".15" stop-color="#e0e6df" stop-opacity=".25"/>
+      <stop offset=".22" stop-color="#f9f6eb" stop-opacity=".55"/><stop offset=".29" stop-color="#fffef7" stop-opacity=".05"/>
+      <stop offset=".67" stop-color="#f1f0e9" stop-opacity=".1"/><stop offset=".8" stop-color="#80928f" stop-opacity=".5"/>
+      <stop offset=".87" stop-color="#f9f6e8"/><stop offset=".92" stop-color="#445255"/><stop offset="1" stop-color="#282d2e"/>
     </linearGradient>
     <radialGradient id="${id}light">
-      <stop stop-color="#ecffff"/><stop offset=".47" stop-color="#73f7ff" stop-opacity=".56"/>
-      <stop offset="1" stop-color="#5ff3ff" stop-opacity="0"/>
+      <stop stop-color="#fffef7"/><stop offset=".47" stop-color="#faf6e9" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#f6e8cf" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="${id}bubble" cx=".31" cy=".28" r=".75">
       <stop stop-color="#fff"/><stop offset=".26" stop-color="#fff"/>
-      <stop offset=".5" stop-color="#134b69" stop-opacity=".44"/><stop offset=".8" stop-color="#074565" stop-opacity=".68"/>
-      <stop offset="1" stop-color="#bbffff"/>
+      <stop offset=".5" stop-color="#655e59" stop-opacity=".44"/><stop offset=".8" stop-color="#635951" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#fffaed"/>
     </radialGradient>
     <linearGradient id="${id}flow">
-      <stop stop-color="#5792a6"/><stop offset=".22" stop-color="#f4ffff"/>
-      <stop offset=".31" stop-color="#a9eeff"/><stop offset=".63" stop-color="#45819c"/>
-      <stop offset=".83" stop-color="#d7fcff"/><stop offset="1" stop-color="#fff"/>
+      <stop stop-color="#8c928e"/><stop offset=".22" stop-color="#f4ffff"/>
+      <stop offset=".31" stop-color="#dbdcd2"/><stop offset=".63" stop-color="#868e89"/>
+      <stop offset=".83" stop-color="#f8f5e9"/><stop offset="1" stop-color="#fff"/>
     </linearGradient>`);
   const glassMask = defs.querySelector("mask image");
   glassMask.setAttribute("href", q(".vtc-glass").src);
@@ -65,7 +65,7 @@ export function waterReflections(pic, colored) {
         <ellipse cx="270" cy="619" rx="224" ry="98" fill="${paint("light")}"/>
         <path d="M81 564Q160 603 243 577T444 588Q320 534 239 570T81 564
           M64 610Q180 566 236 599T478 611Q320 623 240 594T64 610
-          M90 618Q180 586 270 620T470 618Q369 666 270 626T90 618" fill="#dcffff" opacity=".48"/>
+          M90 618Q180 586 270 620T470 618Q369 666 270 626T90 618" fill="#fff9ec" opacity=".28"/>
       </g>
     </g>`);
   // 金の装飾は元の不透明度で隠し、透き通るガラス部分にだけ水の反射を重ねる。
@@ -73,30 +73,36 @@ export function waterReflections(pic, colored) {
   if (colored) {
     q(".vtc-w-line2").insertAdjacentHTML("beforebegin", `
       <linearGradient id="${id}tint" x2="0" y2="1">
-        <stop stop-color="#74edff"/><stop offset=".04" stop-color="#0a8eb4"/>
-        <stop offset=".17" stop-color="#064d78"/><stop offset="1" stop-color="#071733"/>
+        <stop stop-color="#edece3"/><stop offset=".04" stop-color="#b9bfc1"/>
+        <stop offset=".17" stop-color="#778382"/><stop offset="1" stop-color="#383c3d"/>
       </linearGradient>
-      <use href="#${body.id}" fill="${paint("tint")}" fill-opacity=".54" stroke="#003a50" stroke-width="11"/>
-      <use href="#${surface.id}" stroke="#eaffff" stroke-width="5"/>
+      <linearGradient id="${id}glint" gradientUnits="userSpaceOnUse" x1="40" x2="500">
+        <stop stop-color="#eff4eb"/><stop offset=".24" stop-color="#fff"/>
+        <stop offset=".43" stop-color="#ece8dc"/><stop offset=".68" stop-color="#fff"/>
+        <stop offset="1" stop-color="#cdd6d1"/>
+      </linearGradient>
+      <use href="#${body.id}" fill="${paint("tint")}" fill-opacity=".32" stroke="#3c4c4d" stroke-width="11"/>
+      <use href="#${surface.id}" stroke="#263131" stroke-width="9" opacity=".68"/>
+      <use href="#${surface.id}" stroke="${paint("glint")}" stroke-width="4.5"/>
       <use href="#${jet.id}" opacity=".32"/>`);
   }
   q(".vtc-w-line2").insertAdjacentHTML("beforebegin", `
     <g mask="${paint("clear")}">
       <use href="#${jet.id}" opacity=".54"/>
-      <use href="#${body.id}" fill="${paint("depth")}" opacity=".35"/>
-      <use href="#${surface.id}" transform="translate(0 7)" stroke="#004462" stroke-width="16" opacity=".61"/>
-      <use href="#${surface.id}" transform="translate(0 5)" stroke="#63e7f7" stroke-width="5.5"/>
+      <use href="#${body.id}" fill="${paint("depth")}" opacity=".21"/>
+      <use href="#${surface.id}" transform="translate(0 7)" stroke="#303837" stroke-width="16" opacity=".61"/>
+      <use href="#${surface.id}" transform="translate(0 5)" stroke="#e2e6dc" stroke-width="5.5"/>
       <use href="#${surface.id}" stroke="#faffff" stroke-width="4.8"/>
       <g clip-path="${paint("pool")}">
         <g class="astra-water-impact" opacity="0">
           <ellipse cy="29" rx="51" ry="107" fill="${paint("light")}"/>
-          <path class="astra-water-air" fill="#387a9c" fill-opacity=".39" stroke="#f6ffff" stroke-width="2.1"/>
+          <path class="astra-water-air" fill="#87938d" fill-opacity=".39" stroke="#f6ffff" stroke-width="2.1"/>
         </g>
       </g>
       <g class="astra-water-ripple" opacity="0">
         <ellipse rx="100" ry="22" fill="${paint("light")}"/>
         ${Array.from({ length: 3 }, () => `<g fill="none" stroke-linecap="round">
-          <path transform="translate(0 3.5)" stroke="#004e6f" stroke-width="5.5" opacity=".74"/>
+          <path transform="translate(0 3.5)" stroke="#444c4c" stroke-width="5.5" opacity=".74"/>
           <path class="astra-water-crest" stroke="#fff" stroke-width="4"/>
         </g>`).join("")}
       </g>

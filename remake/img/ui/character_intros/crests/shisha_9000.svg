@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>SHISHA-9000・センサー付きの面頬と王者の手順を刻む学習回路</title>
+  <defs>
+    <g id="link">
+      <circle r="6" stroke="#fff" stroke-width="2.4" fill="none"/>
+      <circle r="2"/>
+    </g>
+    <g id="plate">
+      <path fill-rule="evenodd" d="M200 189L119 64L72 24L111 146L83 125L100 181L189 224L200 218L200 212L190 218L105 177L94 142L124 160L85 44L118 74L200 199ZM185 185L134 123L144 163L161 177L159 168L179 194L193 203Z"/>
+      <path d="M92 83L67 62L95 126L77 76L98 101ZM130 146L116 126L125 147L132 152Z"/>
+      <path d="M126 95L104 65L134 117L147 124ZM179 166L152 124L162 152L164 148ZM124 55L130 71L149 91L143 77Z"/>
+      <path d="M114 194L116 213L123 217L120 201L177 229L172 248L160 248L127 220L147 244L177 253L185 229Z"/>
+      <path d="M87 234L99 224L103 240L120 258L118 237L137 259L156 261L167 272L173 267L183 294L200 305V314L178 303L165 278L136 263L157 286L129 268L95 249L98 233Z"/>
+      <path d="M197 262L173 259L170 255L186 258L197 234L188 232L200 226L200 252ZM200 285L184 281L179 266L200 275Z"/>
+      <path d="M191 101Q164 107 157 118Q165 111 191 107ZM191 115Q174 116 165 132L171 136L187 122L189 128Z"/>
+      <g stroke="#fff" fill="none">
+        <circle cx="71" cy="198" r="31.5" stroke-width="4" stroke-dasharray="36 5 13 4 42 11 22 3 50 12"/>
+        <circle cx="71" cy="198" r="22" stroke-width="2"/>
+        <circle cx="71" cy="198" r="13" stroke-width="4"/>
+        <path stroke-width="3" d="M46 180L25 147V119L58 160L75 160L55 121L64 99M41 220L17 276L39 265L52 235L74 235L55 263L80 262L115 292L130 292"/>
+        <path stroke-width="2" d="M103 225L111 238M112 224V232M101 247L168 307L169 316M119 134L142 160L142 170L155 180M106 48L145 84M26 166L14 178V232L30 198V181M59 155L45 119V84L67 105M59 280L82 289L130 335V351M107 292L140 322L157 327V348M113 134L99 102"/>
+        <path stroke-width="3" d="M70 251L82 244L112 273M15 284L80 268L125 313H132L144 325V372M134 305L162 305M62 290L110 338V349"/>
+      </g>
+      <use href="#link" x="144" y="377"/><use href="#link" x="157" y="352"/><use href="#link" x="130" y="355"/>
+      <use href="#link" x="110" y="355"/><use href="#link" x="45" y="78"/>
+      <path d="M76 307L93 324L78 314L38 301L59 302L41 294Z"/>
+    </g>
+  </defs>
+  <use href="#plate"/><use href="#plate" transform="translate(400) scale(-1 1)"/>
+  <path d="M200 37L214 60L200 131L186 60ZM200 49L192 62L200 100L208 62Z" fill-rule="evenodd"/>
+  <path d="M188 134L200 151L212 134L200 171ZM180 315L200 326L220 315L215 330L200 337L185 330Z"/>
+  <g stroke="#fff" fill="none">
+    <path stroke-width="2.2" d="M127 43V19H181M219 19H273V43M140 52V31H166V58L183 79M260 52V31H234V58L217 79M163 84L152 71V50M237 84L248 71V50M162 360L182 340L200 353L218 340L238 360"/>
+    <path stroke-width="3" d="M177 54V41L191 29H209L223 41V54M165 370L184 350L200 362L216 350L235 370"/>
+    <path stroke-width="3" stroke-dasharray="4 4" d="M174 380L187 365L200 375L213 365L226 380"/>
+  </g>
+  <use href="#link" x="152" y="45"/><use href="#link" x="248" y="45"/><use href="#link" x="200" y="18"/>
+</svg>

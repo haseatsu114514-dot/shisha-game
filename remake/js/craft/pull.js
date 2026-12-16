@@ -771,28 +771,29 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     period = basePeriod * slowNow(); widen = widenNow(); placeJusts();
     if (T >= harshTemp) SE.miss();
   };
-  const evaluatePull = () => {
-    const result = pullResult(T, pulls, justs, bands, safeLimit);
+  const evaluatePull = (temperature = T) => {
+    const result = pullResult(temperature, pulls, justs, bands, safeLimit);
     // 攻めの帯: 帯の中は温度を満点として扱い、第1章の審査の上積みだけ票の計算（ch1-votes.js）が足す。
     const attackBand = attacking ? attackRange(bands) : null;
-    const attack = !!attackBand && inAttackRange(T, attackBand);
+    const attack = !!attackBand && inAttackRange(temperature, attackBand);
     const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
     const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
   let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
-  const publishDrawRank = (progress, { pulse = true, miss = false } = {}) => {
+  const publishDrawRank = (progress, { pulse = true, miss = false, previewScore = null } = {}) => {
     if (mode.drift && !cs.careRound) return;
-    const { score } = evaluatePull();
-    rankProgress = progress; rankScore = score; rankAt = gameClock.now();
+    const score = previewScore ?? evaluatePull().score;
+    if (previewScore === null) { rankProgress = progress; rankScore = score; }
+    rankAt = gameClock.now();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
       : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
-    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss });
+    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss, drawing: previewScore !== null });
   };
   // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
   // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
   const followDriftRank = (now) => {
-    if (!mode.drift || rankProgress === null || now - rankAt < 250) return;
+    if (!mode.drift || rankProgress === null || now - rankAt < 100) return;
     if (evaluatePull().score === rankScore) { rankAt = now; return; }
     publishDrawRank(rankProgress, { pulse: false });
   };
@@ -859,6 +860,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const from = coreTemp, sway = T - coreTemp;
     const to = runawayLanding ? clamp(from + runawayHeat(landed), 0, 1)
       : predictPullTemperature(landed, heat, deep, from);
+    // 一口の途中で適温を通り過ぎただけで高ランクを読み上げない。前の一口と着地点の
+    // 工程点（評価 × 進行度）の間を、実際に吸った分だけ動かす。会心などの加点は吸い終わり。
+    const nextProgress = Math.min(1, pulls / Math.max(1, mode.min));
+    const prior = (rankScore ?? 0) * (rankProgress ?? 0);
+    const landing = evaluatePull(to).score * nextProgress;
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
     play.dispatchEvent(new CustomEvent("pull-inhale"));
@@ -895,6 +901,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
           play.style.setProperty("--draw-progress", Math.min(1, linear).toFixed(4));
           render();
           checkTemperature();
+          if (!failed && !finished && progress > 0 && progress < 1 && gameClock.now() - rankAt >= 100) {
+            const current = (rankProgress ?? 0) * (1 - progress) + nextProgress * progress;
+            const previewScore = (prior + (landing - prior) * progress) / current;
+            publishDrawRank(current, { pulse: false, previewScore });
+          }
         },
       });
       if (state!==owner || !complete || failed || finished) {
@@ -969,7 +980,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
-      publishDrawRank(Math.min(1, pulls / Math.max(1, mode.min)), { miss: overdone });
+      publishDrawRank(nextProgress, { miss: overdone });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -1024,27 +1035,32 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const swapDestination = (n) => n ? exchangeTemperature(coreTemp, addedHeat(n)) : coreTemp;
     // 一気に大きく温度を上げる交換は葉を傷める（2026-12-11 オーナー。flavor-life.js の swapJumpFrom）
     const swapLeafDamage = (n) => n ? leafDamageForSwap(cs, addedHeat(n)) : 0;
+    // 個数の札と温度計に同じ予測を使う。選んでいる間は冷却も交換も進まない。
+    const forecasts = options.map(n => {
+      const temp = swapDestination(n);
+      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      return { temp, word, hurts: swapLeafDamage(n) > 0 };
+    });
     let selected = 0;
     const selectCount = (n) => {
       selected = n;
       swapButtons.forEach((button, index) => setAttr(button, "aria-pressed", String(index === n)));
-      const temp = swapDestination(n);
-      const leafNote = swapLeafDamage(n) > 0 ? "・葉が傷む" : "";
-      const word = isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
+      const { temp, word, hurts } = forecasts[n];
+      const leafNote = hurts ? "・葉が傷む" : "";
+      setText(confirm, n ? `${n}個交換する` : "交換せずに進む");
       thermometer.preview(temp, isBurnt(temp) ? "交換後：焦げる温度" : `交換後：${word}${leafNote}`, n ? word : "");
     };
     const swapButtons = options.map(n => {
-      const temp = swapDestination(n);
-      const hurts = swapLeafDamage(n) > 0;
-      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${temperatureWord(temp)[0]}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : "0個。温度は今のまま";
+      const { temp, word, hurts } = forecasts[n];
+      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま、${word}`;
       return el("button.btn.care-coal", { type: "button", "aria-label": label, title: label,
-        dataset: { test: `care-coal-${n}`, ...(hurts ? { leafDamage: "1" } : {}) }, onclick: () => selectCount(n),
+        dataset: { test: `care-coal-${n}`, forecast: word, ...(hurts ? { leafDamage: "1" } : {}) }, onclick: () => selectCount(n),
       }, [el("span.btn-label", { text: `${n}個` })]);
     });
     let pick;
     const picked = new Promise(resolve => { pick = resolve; });
     const confirm = el("button.btn.primary.care-confirm", {
-      type: "button", text: "決定", dataset: { test: "care-confirm" }, onclick: () => pick(selected),
+      type: "button", dataset: { test: "care-confirm" }, onclick: () => pick(selected),
     });
     const choice = el("div.care-coals", { dataset: { test: "care-coals" } }, [lead,
       el("p.care-coals-ask", { text: "炭を何個替える？" }),
@@ -1138,7 +1154,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     play.hidden = true;
     let choose;
     const chosen = new Promise(resolve => { choose = resolve; });
-    const choice = el("div.care-coals", { dataset: { test: "care-pull-choice" } }, [
+    const choice = el("div.care-coals", { dataset: { test: "care-pull-choice", current: temperatureWord(T)[0] } }, [
       el("p.care-coals-lead", { text: tutorial && cs.onboarding && cs.serviceRecipient
         ? "迷ったら、一口吸ってみろ。"
         : "温度を確かめよう。" }),

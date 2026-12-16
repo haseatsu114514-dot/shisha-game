@@ -1,5 +1,7 @@
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
+import { artUrl } from "./ichidai-art.js";
+import { CARDS, createDuel, preview } from "./ichidai-duel.js";
 
 export function sound(key) {
   try { SE[key]?.(); } catch { /* 音が使えない環境でも続ける */ }
@@ -41,16 +43,54 @@ export function sheet(host, id, title, content, closed = () => {}, okText = "閉
   focus.focus({ preventScroll: true });
 }
 
+// 入門と同じ注文を別の卓で試算する。遊び方を何度開いても対戦中の手札は動かさない。
+function example() {
+  const demo = createDuel({ tournament: "intro" });
+  const { heat, hand } = demo.seats[0];
+  const target = demo.targets[0];
+  const suit = (name) => el("span.ichi-suit", { dataset: { suit: name } }, [el("i"), name]);
+  const result = el("div.ichi-example-result", { "aria-live": "polite", "aria-atomic": "true" });
+  const samples = ["heat_in", "ice_hose", "encore"].map((id) => {
+    const card = CARDS[id];
+    const change = card.delta > 0 ? "+" + card.delta : card.delta === 0 ? "±0" : "−" + Math.abs(card.delta);
+    return el("button.ichi-example-card", {
+      type: "button", dataset: { example: id, suit: card.suit }, onclick() { sound("card"); compare(id); },
+    }, [
+      el("span.ichi-example-art", { style: { backgroundImage: 'url("' + artUrl("card", id) + '")' } },
+        el("b", "熱" + change)),
+      el("b", card.name), suit(card.suit),
+    ]);
+  });
+  function compare(id) {
+    const r = preview(demo, 0, [hand.indexOf(id)]);
+    for (const node of samples) node.setAttribute("aria-pressed", String(node.dataset.example === id));
+    const diff = Math.abs(r.heat - target.heat);
+    result.replaceChildren(
+      el("div", ["熱 " + heat + " → " + r.heat + "　", el("b", diff ? "注文との差 " + diff : "ぴったり！")]),
+      el("div", ["熱 " + r.base + "点 ＋ 香り " + r.aroma + "点 ＝ ", el("strong", r.points + "点")]),
+      el("small", r.nextBonus ? "さらに、次の一口に＋" + r.nextBonus + "点" : target.suit + "なら香りも合って＋2点"),
+    );
+  }
+  compare("encore");
+  return el("div.ichi-example", [
+    el("div.ichi-example-order", ["注文の例", el("b", "熱 " + target.heat), suit(target.suit)]),
+    el("p", "札をタップして見込み点を比べよう"),
+    el("div.ichi-example-cards", samples), result,
+  ]);
+}
+
 export function showHelp(host, settings, onClose, intro = false) {
-  const tip = (heading, text) => el("div.ichi-tip", [el("b", heading), el("p", text)]);
   if (intro) {
     sheet(host, "help", "はじめての一台", [
-      tip("三口の合計点で勝負", "今回の注文と、手札の熱と香りを見比べよう。熱がぴったりなら5点、香りも合えばさらに2点。"),
-      tip("最初は「アンコール」", "熱5のまま、注文と同じ果実を出せます。次の一口にも2点のおまけがつきます。"),
-      tip("札をタップして「1枚出す」", "札を選ぶと、出したあとの熱と見込み点がわかります。迷ったら右上の「？」へ。"),
+      el("p", "注文の熱と香りに合わせよう。三口の合計点が高い人の勝ちです。"),
+      example(),
+      el("div.ichi-tip", [el("b", "最初の一口"), el("p", "手札から「アンコール」を選び、「1枚出す」を押そう。")]),
     ], onClose, "練習を始める");
     return;
   }
+  const rule = (heading, text) => el("details.ichi-guide-rule", [
+    el("summary", { tabindex: "0" }, heading), el("p", text),
+  ]);
   const assist = button("assist", "", () => { settings.assist = !settings.assist; sync(); });
   function sync() {
     assist.textContent = "手札のヒント　" + (settings.assist ? "オン" : "オフ");
@@ -58,12 +98,13 @@ export function showHelp(host, settings, onClose, intro = false) {
   }
   sync();
   sheet(host, "help", "遊び方", [
-    tip("目標の熱と香りに合わせよう", "手札をタップして見込み点を確認し、「出す」で勝負。もう一度タップすると選び直せます。合計点が一番高い人の勝ちです。"),
-    tip("熱は次の一口に引き継ぎます", "熱5から始まり、札の数字で1〜9の間を動きます。目標ぴったりで5点、差1で3点、差2で1点。注文と同じ香りがあれば、さらに2点。"),
-    tip("勝負どころで2枚出し", "手札を2枚選ぶと、両方の熱と技が効きます。香りの加点は1回分です。2枚出しと、選んだ1枚の交換はそれぞれ1試合に2回まで。"),
-    tip("相手の札を読んで一票を狙おう", "相手は先に札を決め、1枚目の香りだけを見せます。一口の得点が単独トップなら一票で＋2点。最後は＋3点です。同点には票が入りません。"),
-    tip("一度だけの勝負宣言", "通常対戦の2口目から、1人1回だけ一票の点を倍にできます。相手が一票を取っても倍になるので、強い手があるときに。誰かが宣言した一口には重ねられません。"),
-    tip("手札のヒント", "オンにすると、1枚で出したときの得点を各札に表示します。見込み点に一票は含まれません。"),
+    el("p", "熱と香りを注文に合わせ、合計点を競います。札をタップで選択、再タップで解除。「出す」で確定します。"),
+    example(),
+    rule("熱と香りで何点もらえる？", "熱は5から始まり、札の数字で1〜9の間を動きます。ぴったりで5点、差1で3点、差2で1点。香りが合えば＋2点。技の条件を満たすとさらに加点。熱は次の一口に持ち越します。"),
+    rule("2枚出しと交換の使い方は？", "どちらも1試合に2回まで。2枚選ぶと両方の熱と技が効きます。香りの加点は1回。手札を替えるには1枚選んで「交換」を押します。"),
+    rule("相手の札を読んで一票を取るには？", "見えるのは相手の1枚目の香りだけ。その一口で単独トップなら一票で＋2点、最後は＋3点。首位が並べば一票なし。見込み点に一票は含みません。"),
+    rule("勝負宣言で何が倍になる？", "一票の点だけが倍になります。相手が取っても倍です。通常対戦の2口目から1人1回。同じ一口で宣言できるのは1人だけ。"),
+    rule("手札のヒントの読み方は？", "札ごとに見込み点を表示します。2枚出しができるときに1枚選ぶと、残りの札には組み合わせたときの合計点が出ます。"),
     assist,
   ], onClose);
 }

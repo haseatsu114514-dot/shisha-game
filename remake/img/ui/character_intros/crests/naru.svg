@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>鳴切亮太・実家の洋菓子屋の看板、交差する二本の泡立て器とバニラ蘭</title>
+  <defs>
+    <g id="whisk" transform="translate(200 207) rotate(-48) scale(.73 1.06)">
+      <g fill="none" stroke="#fff">
+        <path stroke-width="6" d="M-8 -56C-81 -123 -59 -219 0 -219C59 -219 81 -123 8 -56Z"/>
+        <path stroke-width="4" d="M0 -57C-43 -108 -48 -215 0 -219C48 -215 43 -108 0 -57ZM0 -58V-219"/>
+        <path stroke-width="1.9" d="M-3 -56C-18 -122 -26 -214 0 -218C26 -214 18 -122 3 -56ZM-46 -115Q-62 -150 -52 -182M46 -115Q62 -150 52 -182"/>
+        <path stroke-width="3.5" stroke-dasharray="1.5 3.7" d="M-32 -78Q-48 -94 -57 -133M32 -78Q48 -94 57 -133"/>
+      </g>
+      <path d="M-23 -55H23L12 -46H-12ZM-13 -43H13V-39H-13ZM-9 -36H9V-24H-9Z
+        M-8 24H8L14 163L8 182H-8L-14 163ZM-5 38L-6 163L0 173L6 163L5 38Z" fill-rule="evenodd"/>
+      <path fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 4.5" d="M0 47V159"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M-15 45L-20 151L-13 181M15 45L20 151L13 181M-15 138H15M-15 144H15M-15 153H15"/>
+      <path d="M0 173Q0 198 -19 204Q0 206 0 232Q0 206 19 204Q0 198 0 173ZM0 196L5 204L0 212L-5 204Z" fill-rule="evenodd"/>
+      <path d="M-12 183Q-22 204 -38 202Q-17 209 -12 183ZM12 183Q22 204 38 202Q17 209 12 183Z"/>
+    </g>
+    <path id="petal" fill-rule="evenodd" d="M0 0Q-34 -29 0 -62Q33 -29 0 0ZM-2 -9V-53Q-21 -32 -2 -9ZM3 -13Q19 -30 4 -42Z"/>
+    <g id="vanilla">
+      <use href="#petal"/><use href="#petal" transform="rotate(72) scale(1.25 .92)"/>
+      <use href="#petal" transform="rotate(-72) scale(1.25 .92)"/>
+      <use href="#petal" transform="rotate(141) scale(1.1 .93)"/>
+      <use href="#petal" transform="rotate(-141) scale(1.1 .93)"/>
+      <path d="M0 -3C-10 6 -18 24 0 23C18 24 10 6 0 -3Z" fill="none" stroke="#fff" stroke-width="3"/>
+      <circle cy="12" r="4"/>
+    </g>
+    <g id="shop">
+      <g transform="translate(40 3) scale(.8 .94)">
+      <path d="M200 10L188 32L200 56ZM179 27C184 57 150 56 140 36Q157 52 179 27Z
+        M151 69H200V75H148ZM154 79H169L151 111Q144 126 131 112ZM177 79H191L188 111Q178 126 165 112Z"/>
+      <path fill="none" stroke="#fff" stroke-width="3.8" d="M198 80L198 110Q190 127 178 118M200 65Q176 62 153 65C124 67 120 24 142 24C160 24 157 48 145 42"/>
+      <path fill="none" stroke="#fff" stroke-width="2" d="M197 62L166 52M145 125Q174 144 200 136M123 114L144 76M128 71V49M187 126L168 122"/>
+      <path fill="none" stroke="#fff" stroke-width="3.9" stroke-dasharray="1.6 3.7" d="M148 128Q172 149 200 143M136 86L124 103M191 23L177 42"/>
+      </g>
+      <!-- 両側の鎖と実の鞘。 -->
+      <path d="M24 200Q55 185 63 168L58 194L122 200L58 206L63 232Q55 215 24 200ZM36 200L54 205V195Z" fill-rule="evenodd"/>
+      <path stroke="#fff" stroke-width="2.4" fill="none" d="M71 168Q83 269 133 236M106 156Q119 253 163 213M114 163Q146 213 117 221C99 226 95 205 107 205"/>
+      <path stroke="#fff" stroke-width="4.4" stroke-dasharray="1 6.2" stroke-linecap="round" fill="none" d="M80 163Q101 255 146 226M62 215Q83 274 132 248M112 161Q132 231 165 207"/>
+      <path d="M62 216L54 250L62 271L70 250L62 216ZM62 231L58 249L62 262L66 249Z" fill-rule="evenodd"/>
+      <path d="M185 236C197 276 138 304 125 340C126 294 186 273 185 236ZM179 269C175 299 139 322 139 343Q155 318 163 333C163 313 190 294 179 269Z"/>
+      <path d="M104 343C143 330 152 351 172 352Q136 366 104 343ZM109 355Q151 384 173 361Q151 374 109 355Z"/>
+      <path d="M116 332Q123 301 152 283M138 371Q159 377 172 368M195 248L188 302" fill="none" stroke="#fff" stroke-width="2"/>
+    </g>
+  </defs>
+  <use href="#shop"/><use href="#shop" transform="translate(400 0) scale(-1 1)"/>
+  <use href="#whisk"/><use href="#whisk" transform="translate(400 0) scale(-1 1)"/>
+  <path d="M200 166L214 193L240 207L214 221L200 248L186 221L160 207L186 193Z
+    M200 186L221 207L200 228L179 207Z" fill-rule="evenodd"/>
+  <path d="M200 195L212 207L200 219L188 207ZM200 263L207 279L200 291L193 279Z"/>
+  <use href="#vanilla" transform="translate(200 349) scale(.76)"/>
+</svg>

@@ -33,7 +33,7 @@ async function seedNight(page) {
     core.saveConfig(); core.save(); core.requestResumeOnBoot();
   });
   await page.reload();
-  await page.locator(t("ch3-intro-free")).waitFor();
+  await page.locator(t("vt-ch3-intro-map")).waitFor();
 }
 
 const djFrame = async page => {
@@ -99,7 +99,7 @@ await suite("dj-club", async check => {
     assert.deepEqual(await sets.locator("b").allTextContents(),
       ["初級｜SET 1　House / Disco", "中級｜SET 2　Techno / Trance", "上級｜SET 3　Synthwave / Breaks"]);
     assert.deepEqual(await sets.locator("small").evaluateAll(nodes => nodes.map(node => node.textContent.split("　")[0])),
-      ["3曲・ズレなし", "4曲・たまにズレる", "5曲・ときどきズレる"]);
+      ["3曲・判定は広め", "4曲・判定は標準", "5曲・判定は狭め"]);
     assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級クリアで火種1");
     const after = await page.evaluate(async () => {
       const dj = await import("./js/minigames/dj.js"), p = await import("./js/chapters/ch3-progress.js");
@@ -111,6 +111,7 @@ await suite("dj-club", async check => {
     await page.locator('#stage[data-portrait-scene="dj"]').waitFor();
     const frame = await djFrame(page);
     assert.equal(await frame.locator("#title-best").textContent(), "");
+    assert(await frame.locator("#title-sound").isHidden(), "host volume is zero");
     await frame.locator("#title-start").tap();
     assert(await frame.locator("#dj-title").isHidden());
     assert(await frame.locator(t("activity-tutorial")).isHidden());
@@ -142,7 +143,7 @@ await suite("dj-club", async check => {
     await page.locator(t("dj-frame")).waitFor({ state: "detached" });
     // 初めてのAランク: ヨルと短く話してからメニューへ戻る（一度だけ）。
     await page.locator(".toast", { hasText: "針間ヨル「いいつなぎ" }).waitFor();
-    await page.locator("#vn.active").waitFor(); // 隠れた古いメニューを「戻った」と取り違えない
+    await page.locator(t("vt-text")).waitFor(); // 隠れた古いメニューを「戻った」と取り違えない
     const talk = await readUntil(page, t("dj-club-menu"));
     assert.ok(talk.includes("針間ヨル"), JSON.stringify(talk));
     assert.equal((await get(page)).flags._club_yoru_a_talk, true);
@@ -225,7 +226,7 @@ await suite("dj-club", async check => {
     const names = await readUntil(page, t("dj-club-menu"));
     assert.ok(names.includes("？？？") && names.includes("針間ヨル"), JSON.stringify(names));
     await page.locator(t("dj-club-back")).click();
-    await page.locator(t("ch3-intro-free")).waitFor();
+    await page.locator(t("vt-ch3-intro-map")).waitFor();
     const after = await get(page);
     for (const key of ["day", "slot", "money", "stamina", "chapter"]) assert.deepEqual(after[key], before[key], key);
     assert.deepEqual(after.flags._ch3_intro, before.flags._ch3_intro, "the free time is still open");
@@ -239,4 +240,4 @@ await suite("dj-club", async check => {
     assert.equal(await page.locator('[data-store-logo="ch3_club"]').count(), 1, "the SEAM logo shows once the club is known");
     await page.keyboard.press("Escape");
   }, phone);
-}, { entry: new URL("?look=vertical", baseURL).href });
+}, { entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });

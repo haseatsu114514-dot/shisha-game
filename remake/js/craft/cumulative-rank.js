@@ -60,7 +60,7 @@ function cumulativeRankParts(cs, flavors, live = null) {
   const heat = cs.heatLive ?? cs.heat;
   const pulls = { pull: cs.pull, care1: cs.careHistory?.[0], care2: cs.careHistory?.[1] };
   const scores = {
-    water: water?.score,
+    water: (water?.score ?? 0) * (cs.waterRankPreview?.progress ?? 1),
     holes: cs.holes?.score, heat: heat?.score,
     steam: cs.steam?.score, pull: cs.pullDone ? cs.pull?.score : 0,
     care1: cs.careHistory?.[0]?.score, care2: cs.careHistory?.[1]?.score,

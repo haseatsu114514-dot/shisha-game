@@ -12,14 +12,14 @@ import {
 } from "../minigames/axe-model.js";
 import { AXE_FEEL } from "../minigames/axe-feel.js";
 import { attachAxePullInput } from "../minigames/axe-pull-input.js";
-import { contactHold, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
+import { contactHold, declarationCue, killPlaces, zoneLabel } from "../minigames/axe-presentation.js";
 import { heatOf, rankTargets } from "../minigames/axe-challenges.js";
 import { reaction, matchReaction } from "../minigames/axe-companions.js";
-import { celebrate, hitKind } from "./celebrate.js";
+import { announce, celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
 import { Board } from "./board.js";
-import { CAST, playScreen, icon, portrait } from "./ui.js";
+import { CAST, playScreen, icon, portrait, setPose } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
@@ -142,6 +142,7 @@ export class Play {
     this.turn();
   }
   destroy() {
+    this.clearCall();
     this.life.abort();
     cancelAnimationFrame(this.focusFrame);
     cancelAnimationFrame(this.frame);
@@ -151,6 +152,7 @@ export class Play {
     this.paused = value;
     this.root.dataset.paused = value;
     if (value) {
+      this.clearCall();
       cancelAnimationFrame(this.frame);
       this.pull.cancel();
     } else {
@@ -173,6 +175,7 @@ export class Play {
     if (moving(this.phase)) this.aim[this.phase] = axisAt(gaugeAt(this.elapsed * this.session.steady, 3600));
   }
   setPhase(phase) {
+    this.clearCall();
     this.phase = phase;
     if (moving(phase)) this.aim[phase] = axisAt(0);
     if (phase === "power") {
@@ -204,6 +207,7 @@ export class Play {
       this.pending = s.preview(this.input);
       this.called = this.pending.called;
       this.setPhase("cpu");
+      if (!this.sudden && this.called) this.showCall(declarationCue(null, this.called));
     } else {
       if (this.index === 5 || this.sudden || this.index === 9) {
         this.sound.play("switch");
@@ -212,7 +216,7 @@ export class Play {
         cue.innerHTML = this.sudden
           ? "<small>SUDDEN DEATH</small>同点決着 ・ " + killPlaces[this.called] + "の青"
           : this.index === 5
-            ? "<small>LANE 02</small>後半 ・ 的を交代！"
+            ? "<small>SECOND HALF</small>後半 ・ 的を交代！"
             : "<small>LAST THROW</small>最後の一投";
         this.$(".lane").append(cue);
         cue.onanimationend = () => cue.remove();
@@ -227,6 +231,16 @@ export class Play {
     this.aim = { x: 0, y: 0 };
     this.setPhase("ready");
   }
+  clearCall() {
+    clearTimeout(this.callTimer);
+    this.$(".declaration")?.remove();
+  }
+  showCall(cue) {
+    this.$(".game-callout")?.remove();
+    this.sound.play("call");
+    announce(this.$(".board"), cue, this.board.position(this.target));
+    this.callTimer = setTimeout(() => this.clearCall(), 1160);
+  }
   declare(id) {
     const s = this.session;
     if (this.phase !== "ready" || this.sudden || this.pull.pulling) return;
@@ -234,9 +248,12 @@ export class Play {
       this.advice.textContent = "この高さの青は宣言できません";
       return;
     }
+    const cue = declarationCue(this.called, id);
+    this.clearCall();
     this.called = id;
-    this.sound.play(id ? "call" : "tap");
     this.render();
+    if (cue) this.showCall(cue);
+    else this.sound.play("tap");
   }
   press() {
     if (this.paused || this.pull.pulling) return;
@@ -415,15 +432,14 @@ export class Play {
     const cpu = this.actor === "opponent";
     const player = this.$(".hajime");
     const result = phase === "result";
-    const high = result && this.pending.score >= 5;
-    const zero = result && !this.pending.score;
+    const perfect = result && this.pending.score === 8;
     let stance = cpu ? "watch" : "ready";
     if (phase === "summary") {
-      if (s.match) stance = victory === "opponent" ? "surprise" : "cheer";
+      if (s.match) stance = victory === "opponent" ? "sad" : "cheer";
       else stance = s.result().rank === "D" ? "watch" : "cheer";
-    } else if (cpu ? high : zero) stance = "surprise";
-    else if (!cpu && result) stance = high ? "cheer" : "watch";
-    player.dataset.pose = stance;
+    } else if (perfect) stance = cpu ? "surprise" : "cheer";
+    else if (result) stance = "watch";
+    setPose(player, stance);
     if (!id) {
       const dialogue = this.$(".dialogue");
       if (!dialogue.classList.contains("solo")) {
@@ -465,6 +481,8 @@ export class Play {
         const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
         line = { text: "今回は" + this.pending.score + "点！\n" + tip };
       } else line = { text: this.lines[key] };
+    } else if (result && !perfect) {
+      line = { text: "", face: CAST[id].faces[0] };
     } else if (s.match) {
       line = matchReaction(this.lines, phase, s.match, this.actor, this.pending, this.called, {
         ...context,
@@ -481,13 +499,15 @@ export class Play {
       let pose = "watch";
       if (cpu && phase === "cpu") pose = "windup";
       else if (cpu && phase === "flight") pose = "throw";
-      else if (victory === "player" || (cpu ? zero : high)) pose = "surprise";
-      rival.dataset.pose = pose;
+      else if (victory === "opponent" || (perfect && cpu)) pose = "cheer";
+      else if (victory === "player" || perfect) pose = "surprise";
+      setPose(rival, pose);
     } else {
       const img = rival.querySelector("img"), url = portrait(id, line.face);
       if (img.src !== url) img.src = url;
     }
-    this.$(".bubble b").textContent = CAST[id].name;
+    this.$(".bubble").hidden = !line.text;
+    this.$(".bubble b").textContent = line.text ? CAST[id].name : "";
     this.$(".bubble p").textContent = wrapSpeech(line.text);
     return line;
   }

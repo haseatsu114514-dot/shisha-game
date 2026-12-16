@@ -1,4 +1,6 @@
-// 同じ拍に同じ速度・向きで飛ぶ珠を一つの層にまとめる。描画と接触判定は同じ平行移動を使う。
+import { shapePosition } from "./steam-paths.js";
+
+// 同じ拍に同じ速度・向きで飛ぶ珠を一つの層にまとめる。層は直進し、その中で個々の珠が動く。
 export function groupWaveShots(shots) {
   const paths = new Map();
   for (const shot of shots) {
@@ -66,4 +68,20 @@ export function syncBloom(wave, time, dt, speedFactor) {
     shot.y -= Math.sin(shot.angle) * shot.backstep;
   }
   wave.lag = 0;
+}
+
+// 描画、かすり、消去、被弾が参照する左上座標を一緒に更新。尾の向きも実際の変位で求める。
+export function placeBullet(b, x, y, height) {
+  const lastX = b.x, lastY = b.y;
+  b.x = x + b.w / 2;
+  b.y = y + b.h / 2;
+  shapePosition(b, b.path, height);
+  b.x -= b.w / 2;
+  b.y -= b.h / 2;
+  const dx = b.x - lastX, dy = b.y - lastY;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  if (length > .001) {
+    b.ux = dx / length;
+    b.uy = dy / length;
+  }
 }

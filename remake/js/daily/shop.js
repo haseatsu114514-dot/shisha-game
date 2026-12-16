@@ -476,7 +476,15 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const service = grantKujiTickets(Math.floor(total / SHOP_TICKET_YEN), "shop_service");
       const returned = closeSumiRigLoan(state);
       cart.clear(); save(); SE.money();
-      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", { kind: "good" });
+      const { item, flavor, quantity } = rows[0];
+      const extra = rows.length > 1 ? `　ほか${rows.length - 1}種` : "";
+      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", {
+        kind: "good", receipt: {
+          name: `${shopListName(item)} ×${quantity}${extra}`,
+          art: () => productArt(item, flavor, 48, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
+          stamp: firstErrand && errandReady(),
+        },
+      });
       if (returned) toast(SUMI_RIG_RETURN_NOTICE, { ms: 3200 });
       render();
     }
@@ -563,6 +571,7 @@ export function receiveRioSample() {
   state.flags._rio_sample_received = true;
   if (!received) {
     addFlavorStock("nightside_earlgrey", FLAVOR_BOX_GRAMS);
-    toast("限定フレーバー「NS アールグレイ（試作）」を手に入れた", { kind: "good", se: "get" });
+    const receipt = { art: () => productArt(DB.flavorById.nightside_earlgrey, true, 48) };
+    toast("限定フレーバー「NS アールグレイ（試作）」を手に入れた", { kind: "good", se: "get", receipt });
   }
 }
