@@ -110,7 +110,7 @@
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
     color: var(--album-ink); background: #281e36;
   }
-  .gal-tab small { display: block; font-size: 23px; color: var(--album-dim); }
+  .gal-tab small { display: block; color: var(--album-dim); }
   .gal-tab[aria-selected="true"] {
     border-color: #fff0c6; background: var(--album-light); color: #342132;
     box-shadow: 0 3px 20px #f7a35138;

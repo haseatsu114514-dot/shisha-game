@@ -879,6 +879,8 @@ html:root[data-density="phone"] body:not(:root) .reel-note .rn-close { min-heigh
 .gal-viewer.show { display: block; animation: kj-fade 0.25s; }
 .gal-tabs { display: flex; gap: 6px; flex-shrink: 0; overflow-x: auto; padding: 0 0 12px; }
 .gal-tab { flex-shrink: 0; padding: 8px 14px; border: 1px solid #6b536b; border-radius: 5px; background: #191020; color: var(--text-dim); cursor: pointer; }
+/* 作品・漫画の件数を、舞台の縮小後も補助文の最小サイズに保つ。 */
+.gal-album .gal-tab small { font-size: max(.95em, calc(11.5px / var(--k, 1))); }
 .gal-tab[aria-selected="true"] { color: var(--gold-hi); border-color: var(--gold-hi); background: #38243e; }
 .gal-guest-card { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px; background: #201628; border: 1px solid #6b536b; border-radius: 6px; text-align: center; }
 .gal-guest-card img, .gal-guest-placeholder { width: 76px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; }
