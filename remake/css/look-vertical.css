@@ -2544,7 +2544,7 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   --map-cta-width: clamp(120px, calc(14 * var(--u)), 160px);
   --map-cta-gap: calc(.6 * var(--u));
   /* 「シーシャ屋」の文字、アイコン、余白、線を確保してから店名を組む。 */
-  --map-type-width: calc(2px + max(13px, calc(1.45 * var(--u))) + 1.65 * var(--u) + 5 * max(11px, calc(1.2 * var(--u))));
+  --map-type-width: calc(2px + max(13px, calc(1.45 * var(--u))) + 1.65 * var(--u) + 5 * max(12px, calc(1.2 * var(--u))));
   display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: var(--map-cta-gap);
 }
 .vt-map-action-row > button { margin-inline-start: auto; }
@@ -2561,8 +2561,8 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; margin: 0; }
 .vt-map-action-row:has(.vt-battle + .vt-work) > button:first-of-type { margin-inline-start: auto; }
 @container (max-width: 315px) {
-  .vt-map-action-row { --map-cta-gap: 4px; --map-type-width: 58px; }
-  .vt-map-action-row .vt-dest-type { padding-inline: 3px; font-size: 10px; }
+  .vt-map-action-row { --map-cta-gap: 4px; --map-type-width: 66px; }
+  .vt-map-action-row .vt-dest-type { padding-inline: 2px; font-size: 12px; font-weight: 750; letter-spacing: 0; }
   .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
   .vt-map-place .vt-map-action-row > b { font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 14px); letter-spacing: 0; }
 }
