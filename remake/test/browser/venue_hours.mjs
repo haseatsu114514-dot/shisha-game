@@ -72,9 +72,12 @@ await suite("venue-hours", async runCheck => {
       assert.equal(await snapshot(page), before);
       await page.evaluate(() => V.openAxe()); await portraitReady(page, "maki");
       assert.match(await page.locator(t("venue-host-maki")).innerText(), /斧崎マキ/);
+      // 入場中のメニューを枠外と誤判定しないよう、縦の案内札が画面内に収まってから測る。
+      await page.locator(".axe-bar-menu").evaluate(node => Promise.all(node.getAnimations()
+        .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished)));
       await assertFits(page, ".venue-host, .axe-bar-menu button");
       assert.equal(await snapshot(page), before);
-    }, options);
+    }, trpgCafeOptions(baseURL, label));
 
     await check(label + "-sai-free-trial-stop-bust-and-return", async page => {
       await setup(page, { chapter: 2 }); await page.evaluate(() => V.openCafe());
