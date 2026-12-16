@@ -5,6 +5,7 @@ import { createMatch, turnOf, takeTurn, planOpponent, matchResult, resolveTurn, 
 import { resolveThrow, KILLS, KILL_ROTATION, CLUSTERS, killState, closuresOf } from "../js/minigames/axe-model.js";
 import { matchReaction } from "../js/minigames/axe-companions.js";
 import { adamUnlocked, recordAdamUnlock } from "../js/minigames/axe-secret-boss.js";
+import { Session } from "../js/axe-rush/session.js";
 const center = { x: 0, y: 0 }, drop = { x: 0, y: 0, drift: 2 };
 const kill = id => { const k = KILLS.find(k => k.id === id); return { x: k.x, y: k.y }; };
 function play(seed, difficulty, playerInput = center, division = "rec") {
@@ -190,6 +191,25 @@ test("ひより戦の勝利で難易度を問わず裏ボスを解放し、結�
     assert.equal(recordAdamUnlock({ ...win, completed: false }, storage), false);
     assert.deepEqual([...values], [storySave, ["shisha_axe_adam_unlocked", "1"]]);
   }
+});
+test("マキ戦は通常の10投で決着し、裏ボスの解放やソロの応援には使わない", () => {
+  const options = { mode: "versus", opponent: "maki", seed: 13 };
+  const session = new Session(options);
+  assert.throws(() => new Session({ ...options, difficulty: "secret" }), RangeError);
+  assert.throws(() => new Session({ ...options, mode: "practice" }), RangeError);
+  for (let i = 0; i < 10; ++i) {
+    session.commit(center);
+    session.commit(session.plan());
+  }
+  const result = session.result();
+  assert.equal(result.completed, true);
+  assert.equal(result.opponent, "maki");
+  assert.equal(result.match.winner, "player");
+  assert.equal(recordAdamUnlock(result, { getItem: () => null, setItem: () => assert.fail("unexpected unlock") }), false);
+  const { axe_versus } = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/axe_versus.json", import.meta.url)));
+  const maki = axe_versus.maki.lines;
+  assert.deepEqual(maki.map(l => l.id).sort(), axe_versus.adam.lines.map(l => l.id).sort());
+  assert(maki.every(line => line.speaker === "maki" && line.text.trim() && line.text.length <= 48));
 });
 test("アダムの対戦台詞は全フェイズを覆い、専用立ち絵の表情を使う", () => {
   const data = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/axe_versus.json", import.meta.url)));

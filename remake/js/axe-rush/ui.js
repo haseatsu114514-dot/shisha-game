@@ -1,3 +1,14 @@
+import { houseMesh } from "./board.js";
+import { drawBack, drawFeatured } from "./arms.js";
+import { drawHatchet, inHand } from "./hatchet.js";
+import { COMPANIONS } from "../minigames/axe-companions.js";
+
+// Maki is a rival in AXE RUSH, never a spectator in solo practice.
+export const CAST = {
+  ...COMPANIONS,
+  maki: { name: "マキ", faces: ["normal", "smile", "excited"] },
+};
+
 const paths = {
   sound: "M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18",
   mute: "M3 9H7L12 5V19L7 15H3Z M16 10L21 15M21 10L16 15",
@@ -10,6 +21,8 @@ const paths = {
   focus: "M9 3H4V8M15 3H20V8M9 21H4V16M15 21H20V16M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0",
   redo: "M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10",
   up: "M6 14L12 8L18 14 M6 20L12 14L18 20 M6 8L12 2L18 8",
+  across: "M3 12H21M8 7L3 12L8 17M16 7L21 12L16 17",
+  along: "M12 3V21M7 8L12 3L17 8M7 16L12 21L17 16",
   play: "M7 4L20 12L7 20Z",
   diamond: "M12 2L22 12L12 22L2 12ZM12 9L15 12L12 15L9 12Z",
 };
@@ -19,24 +32,97 @@ export function icon(id) {
 
 const images = new URL("../../img/", import.meta.url).href;
 export const portrait = (id, face) => {
-  if (id === "maki") return images + "ui/face_icons/new/face_maki.webp";
+  if (id === "maki" && !face) return images + "ui/face_icons/new/face_maki.webp";
   const key = id === "shark" ? "samechan" : id;
   return images + `sprites/character_variants/new/${key}/chr_${key}_${face}.webp`;
 };
 
-export function playScreen() {
+// Crop a bust directly from the 896×1200 story portraits. Coordinates for
+// Maki are after mirroring, so that the two speakers look towards each other.
+const castArt = {
+  hajime: {
+    crop: [251, 53, 441], ready: "serious", watch: "normal", cheer: "excited", surprise: "surprise", sad: "sad",
+  },
+  maki: {
+    crop: [208, 42, 451], watch: "normal", cheer: "smile", surprise: "surprise",
+    windup: "excited", windupCrop: [91, 16, 545],
+  },
+  hiyori: {
+    crop: [266, 123, 444], watch: "axe_normal", cheer: "axe_laugh", surprise: "surprise",
+    windup: "axe_shout", windupCrop: [155, 80, 515],
+  },
+  adam: {
+    crop: [207, 43, 450], watch: "intense", cheer: "smile", surprise: "surprise",
+    windup: "normal", windupCrop: [55, 11, 545],
+  },
+};
+
+export function drawCover(canvas) {
+  const c = canvas.getContext("2d");
+  c.scale(2, 2);
+  c.translate(78, 215);
+  c.rotate(.48);
+  c.scale(1.03, 1.03);
+  drawHatchet(c, houseMesh, inHand, 0);
+}
+
+export function setPose(frame, pose) {
+  const { id } = frame.dataset, art = castArt[id];
+  const img = frame.querySelector("img"), canvas = frame.querySelector("canvas");
+  const back = frame.classList.contains("cut") && (pose === "windup" || pose === "throw");
+  frame.dataset.pose = pose;
+  frame.dataset.view = back ? "back" : "front";
+  img.hidden = back;
+  if (back) {
+    frame.style.removeProperty("visibility");
+    canvas.hidden = false;
+    drawBack(canvas, id, pose, houseMesh);
+    return;
+  }
+  const crop = pose === "windup" ? art.windupCrop : art.crop;
+  const [x, y, size] = crop;
+  const src = portrait(id, art[pose]);
+  if (img.src !== src) {
+    // Never show a prop or a detached arm while waiting for the portrait.
+    img.onload = () => frame.style.removeProperty("visibility");
+    img.src = src;
+    if (!img.complete) frame.style.visibility = "hidden";
+  }
+  img.style.width = 100 * 896 / size + "%";
+  img.style.left = -100 * x / size + "%";
+  img.style.top = -100 * y / size + "%";
+  if (!canvas) return;
+  canvas.hidden = pose !== "windup";
+  if (!canvas.hidden) drawFeatured(canvas, id, crop, houseMesh);
+}
+
+export const rivalPose = (id, pose, role) =>
+  `<span class="pose ${role}" data-id="${id}" data-pose="${pose}">
+    <img alt="${role === "cut" ? CAST[id].name : ""}">
+    ${role === "avatar" ? "" : '<canvas class="swing" width="720" height="720" aria-hidden="true" hidden></canvas>'}
+  </span>`;
+
+export function playScreen(match, opponent) {
   return `<section class="ar-screen play">
     <header class="hud">
       <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
-      <div class="track"><div class="round"></div><div class="slots"></div></div>
+      <div class="round"></div>
+      ${match ? '<div class="rival"></div>' : '<div class="slots"></div>'}
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
     <div class="lane">
-      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas></button>
+      <button class="board" aria-label="的をタップして操作"><canvas></canvas><canvas></canvas>
+        <span class="rail" aria-hidden="true"><i class="band"></i><i class="needle"></i></span>
+        <span class="gesture" aria-hidden="true">${icon("up")}<i></i></span></button>
       <div class="burst" hidden></div>
     </div>
+    <div class="hand" aria-hidden="true">
+      <canvas class="grip" width="720" height="720"></canvas>
+      <canvas class="release" width="720" height="720"></canvas>
+    </div>
     <div class="dialogue">
-      <div class="cut"><img alt=""></div>
+      <span class="hajime pose" data-id="hajime"><img alt="はじめ"></span>
+      ${match ? rivalPose(opponent, "watch", "cut") : '<div class="cut"><img alt=""></div>'}
       <div class="bubble"><b></b><p></p></div>
     </div>
     <div class="console">
@@ -45,11 +131,9 @@ export function playScreen() {
         <button data-action="help">${icon("help")}遊び方</button>
         <button data-action="reset">${icon("redo")}構え直す</button>
       </div>
-      <div class="steps"><span>❶ 横</span><span>❷ 縦</span><span>❸ 投げる</span></div>
-      <div class="legend"><span><i></i>5点</span><span><i></i>6点</span><span><i></i>宣言で7・8点</span></div>
-      <div class="rail"><span class="swipe-cue"></span><div class="band"></div><div class="needle"></div></div>
+      <span class="swipe-cue"></span>
       <div class="advice" aria-live="polite"></div>
-      <button class="playbtn primary action"></button>
+      <button class="action"></button>
     </div>
   </section>`;
 }
@@ -57,7 +141,7 @@ export const titles = { practice: "3投練習", league: "10投チャレンジ", 
 export const help = `
   <h3>横 → 縦 → 投げる</h3>
   <p>構えたら、白い線が狙いに重なる瞬間に横・縦の順でタップ。黄色の三角は狙いの目安。白い縦棒が着地点の予測です。</p>
-  <p>照準が決まったら、的か下のボタンから上にスワイプして離します。速さや待ち時間で当たる場所は変わりません。PCではスペースキーでも投げられます。</p>
+  <p>照準が決まったら、的か画面下の合図から上にスワイプして離します。速さや待ち時間で当たる場所は変わりません。PCではスペースキーでも投げられます。</p>
   <p>「構え直す」で投数を使わずに狙い直せます。マイ斧を使うと横と縦の針がゆっくり動きます。</p>
   <h3>得点と部門</h3>
   <p>外から1・2・3・4点。5か所の白い円は5点、赤は6点。縦4インチの刃が触れた中で最も高い点になります。黒線は外側の点。板の外や落下は0点。</p>

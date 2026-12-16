@@ -646,7 +646,7 @@ function finish(cancelled = false) {
   if (!cancelled && meta.add_stat) applyStats(meta.add_stat);
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
-  if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById), meta.flavor_lesson);
+  if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
   if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";

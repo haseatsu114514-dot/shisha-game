@@ -1,0 +1,106 @@
+/* 紙の札の端、箔、宝石は札の実寸に合わせて描く。 */
+#blend .glyph {
+  width: 1.28em; height: 1.28em; display: inline-block; vertical-align: -.25em;
+  fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+}
+#blend .g-heart { fill: currentColor; stroke: none; }
+#blend .suit { color: var(--tone); font-weight: 700; white-space: nowrap; }
+#blend .suit .glyph { margin-right: .2em; }
+#blend .jewel {
+  display: block; position: relative; width: 100%; height: 100%;
+  container-type: inline-size; isolation: isolate; border-radius: 8% / 5.5%;
+  line-height: 1; text-align: center; color: #fff;
+  --black: #060c15;
+  --edge: linear-gradient(125deg,#a65f20,#fff0ab 20%,#9d592b 43%,#fff3cd 63%,#a36028 80%,#ffedab);
+  background: var(--edge); box-shadow: 0 1px 1px #2e1a13, 0 3px 6px #000c;
+}
+.jewel .print, .jewel .painting, .jewel .foil, .jewel .corners, .jewel .corners::after {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.jewel .print {
+  overflow: hidden; border-radius: inherit; inset: 1.7cqi;
+  background: radial-gradient(ellipse at 50% 88%, var(--tone),#0c111e 52%);
+  box-shadow: inset 0 0 0 1.3cqi var(--black);
+}
+.jewel .painting { overflow: hidden; inset: 3cqi; bottom: 10%; border-radius: 6% 6% 28% 28% / 6% 6% 10% 10%; }
+.jewel .painting img { position: absolute; max-width: none; height: auto; filter: saturate(1.18) contrast(1.05); }
+.jewel .note { background: url("../img/ui/ichidai/blend/notes.webp") no-repeat; background-size: 306% 306%; }
+/* 店頭で揃えた箱の透明余白を活かし、上下の帯と商品名の間に配置する。 */
+.jewel .carton {
+  background: radial-gradient(ellipse at 50% 49%,var(--tone) -18%,transparent 69%),
+    repeating-conic-gradient(from 8deg at 50% 45%,#fbe49721 0deg 1deg,transparent 2deg 18deg),
+    linear-gradient(144deg,#11202e,#132731 30%,#07131f);
+}
+.jewel .carton img {
+  width: 115%; left: -7.5%; top: 4%; max-width: none;
+  filter: drop-shadow(0 4cqi 3cqi #010513cc) drop-shadow(0 0 1.8cqi #fff2b473);
+}
+.jewel .print:has(.carton)::after {
+  background: linear-gradient(transparent 58%,#060f1b8a 68%,#080a17 81%,transparent 98%);
+}
+.jewel .print::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(transparent 49%,#06051355 61%,#070917ef 75%,#080a17 87%,transparent 99%);
+  box-shadow: inset 0 0 6cqi 1cqi #07111cc2;
+}
+.jewel .corners {
+  z-index: 2; inset: 2cqi; border-radius: 8% 8% 32% 32% / 10% 10% 14% 14%;
+  border: 1cqi solid var(--tone); box-shadow: inset 0 0 0 1cqi #07081677, 0 0 3cqi var(--tone);
+  mask: linear-gradient(#000 0%,#0004 47%,#000 75%,#0003 100%);
+}
+.jewel .corners::after {
+  content: ""; inset: auto 13% 13.5%; height: 1.45cqi;
+  background: var(--edge); clip-path: polygon(0 50%,40% 12%,50% 40%,60% 12%,100% 50%,50% 94%);
+}
+.jewel .foil {
+  background: linear-gradient(118deg, transparent 27%, #82faff29 40%, #ffffffa6 48%, #ffc7ae21 55%,transparent 64%);
+  transform: translateX(-130%); z-index: 3;
+}
+.ready-card .jewel .foil, .showcase .jewel .foil { animation: bl-sheen 5s 1s infinite; }
+@keyframes bl-sheen { 0% { transform: translateX(-130%); } 25%,100% { transform: translateX(130%); } }
+.jewel .cname {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 18.8%; font-size: 15cqi;
+  font-weight: 700; color: #fffbec; white-space: nowrap; text-shadow: 0 1px 2px #000,0 0 6px #000;
+}
+.jewel .cname.long { font-size: 12cqi; }
+.jewel .band, .jewel .crest, .jewel .measure {
+  position: absolute; display: grid; place-items: center; z-index: 5; font-style: normal;
+  background: var(--edge); font-weight: bold; isolation: isolate;
+  text-shadow: 0 1.2cqi 2.5cqi #09131a; box-shadow: 0 1.35cqi 2.3cqi #020712bc;
+}
+.jewel .band::before, .jewel .crest::before, .jewel .measure::before {
+  content: ""; position: absolute; z-index: -1; border-radius: inherit; inset: 1.6cqi;
+  background: linear-gradient(135deg,#a9fff52b,transparent 49%,#e1faff13 50%,transparent 65%),
+    radial-gradient(ellipse at 48% 115%,var(--bright,#267275),#041621 83%);
+  box-shadow: inset 0 0 0 1cqi #050b24aa;
+}
+.jewel .band {
+  left: -2%; top: -1%; height: 27cqi; width: 52cqi; font-size: 17.8cqi; letter-spacing: -.06em;
+  border-radius: 9cqi 3cqi 12cqi 3cqi; color: #fff5d5;
+}
+.jewel .crest {
+  top: 0; right: 2%; width: 23cqi; height: 28cqi; color: var(--tone); font-size: 13cqi;
+  --bright:#11232c; border-radius: 0 0 50% 50%;
+}
+.jewel .measure {
+  inset: auto 15% -1%; border-radius: 5% 5% 44% 44% / 16% 16% 90% 90%;
+  line-height: 1; height: 23cqi; font-size: 14.4cqi; color: #fff6dd;
+}
+.jewel .warmer { --bright: #bc4814; color: #ffe2bc; }
+.jewel .cooler { --bright: #147ac1; color: #d2faff; }
+#blend .engraved-back {
+  display: grid; place-items: center; border-radius: 8% / 5%; border: 1px solid #ceae76;
+  color: #eacf8c; box-shadow: 0 0 0 1px #130f14,0 3px 6px #01030b9c, inset 0 0 0 2px #041522, inset 0 0 0 3px #977140;
+  background: radial-gradient(ellipse, #2e7b7b44, #041726 72%),
+    repeating-conic-gradient(#519887aa 0 2deg, #0c2636 2deg 12deg);
+}
+.engraved-back i { border: 1px solid #ddbd7666; border-radius: 50%; width: 70%; line-height: 1.2; font-style: normal; text-align: center; }
+.portrait {
+  position: relative; display: inline-block; aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+  background: #173c47; border: 2px solid #ffe2a0; box-shadow: 0 0 0 2px #673d1f,0 0 0 3px #e8c68688, 1px 5px 8px #0008;
+}
+.portrait img { position: absolute; width: 222%; top: -14%; left: -62%; max-width: none; }
+.portrait-hajime img { width: 280%; left: -56%; top: -78%; }
+.portrait-minto img { top: -63%; left: -95%; width: 238%; }
+.portrait-adam img { top: -9%; }
+.portrait-naru img { top: 0%; left: -51%; width: 177%; }

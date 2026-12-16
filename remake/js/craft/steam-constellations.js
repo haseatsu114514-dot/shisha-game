@@ -1,5 +1,7 @@
 // 星座は片岸の図案を開口部の両側へ映す。y は進行方向で、提灯と日輪だけが下から昇る。
 // 丸い珠が輪郭を運び、一拍遅れて速い星が追いつく。形は盤の中ほどで完成する。
+import { bloomPath } from "./steam-paths.js";
+
 const TAU = Math.PI * 2;
 const polar = (turn, r) => [r * Math.cos(TAU * turn), r * Math.sin(TAU * turn)];
 const series = (n, point, closed = true) => Array.from({ length: n }, (_, i) => point(i / (closed ? n : n - 1)));
@@ -110,6 +112,7 @@ export function constellationShots(plan, width, height, speed) {
         shots.push({ type: accent ? "spark" : "orb",
           x: openingX + sign * (halfGap + 16 + radiusX * (1 + x)),
           y: height / 2 - dir * (distance - radius * y),
+          path: bloomPath(plan, sign, x, y, accent),
           angle: dir * Math.PI / 2, speed: speed * (accent ? .94 : .82), delay: accent ? delay : 0 });
       }
     }

@@ -104,13 +104,13 @@
   }
   .gal-characters select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
-  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 0 0 18px; overflow: visible; }
+  .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
   .gal-tab {
     border-radius: 10px; border-color: #bba1c54f; padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
     color: var(--album-ink); background: #281e36;
   }
-  .gal-tab small { display: block; font-size: 23px; color: var(--album-dim); }
+  .gal-tab small { display: block; color: var(--album-dim); }
   .gal-tab[aria-selected="true"] {
     border-color: #fff0c6; background: var(--album-light); color: #342132;
     box-shadow: 0 3px 20px #f7a35138;
@@ -215,30 +215,61 @@
 }
 
 #stage[data-portrait-scene] :is(.ri-panel,.rn-panel) { width: calc(100% - 32px); max-height: calc(100% - 48px); overflow: auto; }
-#stage[data-portrait-scene] .ri-panel button.ri-next {
-  min-width: calc(44px / var(--k, 1));
-  min-height: max(64px, 44px / var(--k, 1));
-}
 #stage[data-portrait-scene] .rn-cols { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="reel"] .reel-night {
   display: grid; place-items: center; isolation: isolate;
-  background: #281c38 url("../img/ui/pakki-slot/night-print.webp") center / cover no-repeat;
+  --rw-ink: #210d3e;
+  --rw-gold: #ffdc57;
+  overflow: clip;
+  background: transparent;
 }
+.rw-result:empty { display: none; }
+#stage[data-portrait-scene="reel"] .rw-result:not(:empty) {
+  --ticket: #ffdb54;
+  position: absolute; top: calc(50% + 276px);
+  color: var(--rw-ink); font-weight: 900; font-size: 27px; letter-spacing: .14em;
+  line-height: 56px; min-width: 272px; text-align: center;
+  background: linear-gradient(110deg, transparent 6%, var(--ticket) 6% 94%, transparent 94%);
+  filter: drop-shadow(0 5px var(--rw-ink));
+  rotate: -3deg;
+}
+#stage[data-portrait-scene="reel"] .rw-result[data-role="miss"]:not(:empty) { --ticket: #e3ceff; }
+#stage[data-portrait-scene="reel"] .rw-result[data-role="replay"]:not(:empty) { --ticket: #73e9ec; }
+#stage[data-portrait-scene="reel"] .rw-result[data-role="cherry"]:not(:empty) { --ticket: #ff9c92; }
+.rw-result:not(:empty)::before, .rw-result:not(:empty)::after {
+  content: ""; position: absolute; inset: 12px auto 12px 0; width: 22px;
+  transform: skew(-20deg); background: repeating-linear-gradient(90deg, var(--ticket) 0 6px, transparent 6px 11px);
+}
+.rw-result:not(:empty)::after { left: auto; right: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rw-result:not(:empty) { animation: rw-ticket .28s cubic-bezier(.17,1.4,.36,1) both; }
+  .reel-night .rw-reel:has(.land)::after { animation: rw-click .22s ease-out; }
+}
+@keyframes rw-ticket { from { scale: .68; opacity: 0; translate: 0 -18px; } }
+@keyframes rw-click { from { background: #ffcf5888; box-shadow: inset 0 0 0 2px #f79934; } }
+
 #stage[data-portrait-scene="reel"] .reel-night .rn-label {
-  inset: clamp(16px, 5%, 80px) auto auto 18px; font-size: 35px;
+  inset: clamp(20px, 50% - 532px, 15%) auto auto; justify-self: center;
+  font-size: 26px; font-weight: 900; color: var(--rw-ink);
+  padding: 8px 36px; transform: skew(-10deg); border: 0; border-radius: 0;
+  background: var(--rw-gold); box-shadow: 7px 6px 0 #7842df, 12px 11px 0 var(--rw-ink);
 }
 #stage[data-portrait-scene="reel"] .reel-night .rn-label[data-hide-in-portrait] { display: none; }
 #stage[data-portrait-scene="reel"] .reel-night .reel-widget {
   position: relative; inset: auto; scale: 3.15; transform-origin: center;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
-  left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; font-size: 12px;
+  left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 12px;
+  text-wrap: balance; overflow-wrap: anywhere;
+  text-align: center; padding: 5px 9px;
+  border-radius: 6px; box-shadow: 0 2px 0 #101522;
   transform-origin: center bottom;
 }
-#stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -.3em; }
+#stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;
   background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
+  filter: hue-rotate(-69deg) saturate(.87);
 }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.rw-reel, .rc-reel) { z-index: 1; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm {
@@ -248,6 +279,7 @@
   height: calc(52px * var(--slot-scale));
   z-index: 3;
   transform-origin: 43% 88%;
+  filter: hue-rotate(-69deg) drop-shadow(0 2px 3px #17062888);
   background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
 }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::before,
@@ -271,8 +303,6 @@
   --bonus-ink: #fff4cd;
   --bonus-accent: #ee9b44;
   --bonus-star-center: 4;
-  --bonus-paper: #59243e;
-  --bonus-print: url("../img/ui/pakki-slot/bonus-big-portrait.webp");
   overflow: clip;
 }
 .reel-cutin.bonus[data-bonus="reg"] {
@@ -280,14 +310,11 @@
   --bonus-ink: #dcfffc;
   --bonus-accent: #2aacc6;
   --bonus-star-center: 2;
-  --bonus-paper: #34485d;
-  --bonus-print: url("../img/ui/pakki-slot/bonus-reg-portrait.webp");
 }
 .reel-cutin.bonus[data-bonus="freeze"] {
   --bonus-light: #b6f9ff;
   --bonus-ink: #fdefff;
   --bonus-accent: #cb89f9;
-  --bonus-paper: #554065;
 }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board {
   width: calc(100% - 56px);
@@ -369,7 +396,10 @@
 /* 顔付き成長カードはステージ上に置く。筐体と同じ scale を掛けない。 */
 #stage[data-portrait-scene="reel"] .rw-growth {
   left: 50%; bottom: clamp(18px, 50% - 506px, 8%); translate: -50% 10px;
-  gap: 22px; padding: 16px 34px 16px 16px;
+  gap: 22px; padding: 16px 70px 16px 16px;
+  border: 0; border-radius: 80px 0 0 80px;
+  background: linear-gradient(110deg, #22113c 86%, #c18aff 86% 88%, #22113c 88% 90%, #c18aff 90% 92%, transparent 92%);
+  filter: drop-shadow(0 5px 5px #090b11aa); box-shadow: none;
 }
 #stage[data-portrait-scene="reel"] .rw-growth.show { translate: -50% 0; }
 #stage[data-portrait-scene="reel"] .rw-growth-ring { width: 112px; height: 112px; }
@@ -386,7 +416,7 @@
   padding: 7px 33px;
   border: 3px solid var(--bonus-light);
   border-radius: 42px;
-  background: linear-gradient(#521f47, #210c27 49%, #100824 50%, #350f3c) padding-box;
+  background: linear-gradient(#313440, #171923 49%, #090d17 50%, #202331) padding-box;
   box-shadow: inset 0 0 0 3px #16031b, inset 0 0 0 5px var(--bonus-accent), 0 4px 0 #260f298f, 0 0 17px var(--bonus-light);
   color: var(--bonus-ink);
   font-size: 56px;
@@ -447,6 +477,8 @@
 @container game-window (orientation: portrait) and (min-aspect-ratio: 7 / 10) {
   #stage[data-portrait-scene="reel"] .rw-growth { scale: .79; transform-origin: bottom; }
   #stage[data-portrait-scene="reel"] .reel-night .reel-widget { scale: 2.4; }
+  #stage[data-portrait-scene="reel"] .rw-result:not(:empty) { top: calc(50% + 203px); }
+  #stage[data-portrait-scene="reel"] .reel-night .rn-label { display: none; }
 }
 @container game-window (orientation: portrait) and (min-aspect-ratio: 4 / 5) {
   #stage[data-portrait-scene="reel"] .reel-cutin.bonus .rc-board { scale: .58; }
@@ -472,7 +504,12 @@
   box-shadow: 0 0 0 1px var(--small-win-light), 0 0 14px var(--small-win-light);
 }
 #stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit) {
-  --speech-paper: color-mix(in srgb, var(--small-win-light) 38%, #fff);
+  --small-win-bubble: color-mix(in srgb, var(--small-win-light) 54%, #fff);
+  background: var(--small-win-bubble);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--small-win-light) 65%, transparent);
+}
+#stage[data-portrait-scene="reel"] .rw-bubble.show:is(.bell-hit, .cherry-hit)::after {
+  border-top-color: var(--small-win-bubble);
 }
 @keyframes vt-reel-small-win {
   from { opacity: 0; transform: scale(.78); }
@@ -494,14 +531,18 @@
     opacity: .45;
   }
 }
-/* 点灯までは部屋を残す。プカッでスポットが開き、第三停止で初めてBIG / REGの色を出す。 */
+/* イベント後の背景に光を重ね、第三停止で初めてBIG / REGの色を出す。 */
+#stage[data-portrait-scene="reel"] .reel-night.show:has(.lamp-lit),
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus {
-  background: #281c38 url("../img/ui/pakki-slot/night-print.webp") center / cover no-repeat;
+  background: transparent;
 }
 #stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble {
-  --speech-paper: #fff1cb;
-  color: #4a253f;
+  color: #570e29;
+  background: linear-gradient(white, #fff2bc);
+  border: 1px solid #ffb445;
+  box-shadow: 0 2px 0 #9a411a, 0 0 8px #ffbe6f88;
 }
+#stage[data-portrait-scene="reel"] .lamp-lit > .rw-bubble::after { border-top-color: #fff2bc; }
 #stage[data-portrait-scene="reel"] .rc-board::before,
 #stage[data-portrait-scene="reel"] .reel-night:has(.lamp-lit)::before {
   content: "";
@@ -512,18 +553,13 @@
   width: 1280px;
   aspect-ratio: 1;
   pointer-events: none;
-  background: repeating-conic-gradient(from 6deg, #ffdcaa38 0 4deg, transparent 4deg 7deg, #ffa06817 7deg 13deg, transparent 13deg 20deg);
+  background: repeating-conic-gradient(from 6deg, #eadcff40 0 4deg, transparent 4deg 7deg, #c99aff26 7deg 13deg, transparent 13deg 20deg);
   mask: radial-gradient(closest-side, black 5%, transparent 99%);
 }
 #stage[data-portrait-scene="reel"] .rc-board::before { z-index: -1; }
 #stage[data-portrait-scene="reel"] .rc-board.done::before { display: none; }
 #stage[data-portrait-scene="reel"] .reel-cutin.bonus:has(.done) {
-  background-color: var(--bonus-paper);
-  background-image: var(--bonus-print), url("../img/ui/pakki-slot/night-print.webp");
-  background-repeat: no-repeat;
-  background-position: center top, center;
-  background-size: 100% auto, cover;
-  background-blend-mode: normal, luminosity;
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--bonus-light) 28%, transparent), transparent 65%);
 }
 .rc-reach-sign {
   position: absolute;
@@ -535,6 +571,37 @@
   filter: drop-shadow(0 4px 0 #28062e) drop-shadow(0 0 22px #ff924b);
   visibility: hidden;
 }
+/* 最後の一コマが止まるまで役の色を出さない。鼓動で登場し、制動でパッキーが寄る。 */
+.rc-pakki { display: none; }
+#stage[data-portrait-scene="reel"] .rc-board.reach .rc-pakki {
+  display: block; position: absolute; top: calc(100% + 107px); left: 50%;
+  width: min(840px, calc(100% + 250px)); height: 218px;
+  translate: -50% 0; rotate: -5deg; overflow: hidden; pointer-events: none;
+  border-block: 8px solid #170729; outline: 3px solid #ffcf42;
+  background:
+    radial-gradient(#240b5959 1.6px, transparent 2px) 0 0 / 8px 8px,
+    repeating-conic-gradient(from 4deg at 64% 60%, #eabfff55 0 4deg, transparent 4deg 12deg),
+    radial-gradient(ellipse at 64% 60%, #ecb5ff, #7739d8 55%, #340d77);
+  box-shadow: 0 12px 0 #170729;
+}
+.rc-pakki::before {
+  content: ""; position: absolute; top: 0; left: 44%; width: 43%; height: 100%;
+  background: url("../img/sprites/characters/pakki/chr_pakki_excited.webp") center 47% / 100% auto no-repeat;
+  transform-origin: center 62%; filter: drop-shadow(-7px 2px 0 #170729);
+}
+.rc-pakki span {
+  position: absolute; left: 17%; top: 33%; rotate: -4deg; color: #ffdc4e;
+  font-size: 61px; font-weight: 900; letter-spacing: -.07em; line-height: 1.2;
+  paint-order: stroke fill; -webkit-text-stroke: 15px #101522;
+  text-shadow: 2px 0 currentColor; filter: drop-shadow(4px 6px 0 #8b39ef);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .rc-board.reach .rc-pakki { animation: rc-pakki-in .32s cubic-bezier(.14,1,.3,1) both; }
+  body:not(.reduce-shake) .rc-board.braking .rc-pakki::before { animation: rc-pakki-zoom 1.25s cubic-bezier(.22,.8,.8,.22) both; }
+  body:not(.reduce-shake) .rc-board.braking .rc-pakki span { animation: rc-beat .45s ease-out 2; }
+}
+@keyframes rc-pakki-in { from { translate: 35% 0; clip-path: inset(46% 0); } to { clip-path: inset(-20px); } }
+@keyframes rc-pakki-zoom { to { transform: scale(1.32); } }
 .rc-board.reach .rc-reach-sign { visibility: visible; }
 .rc-board.reach:not(.diagonal) .rc-reel:not(:nth-child(3))::after {
   box-shadow: inset 0 0 15px #ff852e, 0 0 14px #ff9829;

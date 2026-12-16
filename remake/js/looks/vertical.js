@@ -166,8 +166,6 @@ function start() {
   const homeBreath = createHomeBreath(frame.picture);
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
-  // 会話や家シーシャの小さな熟練度の伸びと好感度、段階アップの報酬を同じ空き帯で順に見せる。
-  const offMastery = on("vertical-mastery", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
@@ -181,6 +179,7 @@ function start() {
     scene?.leave?.();
     frame.reset();
     sceneName = next || "";
+    if (next === "home") homeBreath.preload();
     scene = next ? scenes[next] : null;
     frame.root.dataset.scene = sceneName;
     frame.root.dataset.layout = scene?.layout || ""; // "full": 下画面を出さない場面（試作どおりのタイトルなど）
@@ -190,7 +189,6 @@ function start() {
     root.toggleAttribute("data-vt-result", next === "tournamentResult");
     root.toggleAttribute("data-vt-interlude", next === "interlude");
     root.toggleAttribute("data-vt-clear", next === "chapterClear");
-    if (next === "home") homeBreath.preload();
     if (next !== "cover") holdSince = 0; // 覆いを待つ時間は、覆いに入るたびに数え直す（前の転換から数えると、すぐ待ちすぎと判断してしまう）
     if (scene && !scene.native) {
       root.dataset.vtShell = "on";
@@ -300,16 +298,13 @@ function start() {
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
   function syncNotices() {
     const lines = [];
-    const summaries = [];
-    for (const toast of document.querySelectorAll("#toasts > .toast")) {
-      (toast.classList.contains("toast-summary") ? summaries : lines).push(toast);
-    }
+    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.receipt ? toast : toast.textContent.trim());
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);
-    frame.setNotices([...lines, ...summaries]);
+    frame.setNotices(lines);
   }
 
   function affinityReady() {
@@ -327,10 +322,6 @@ function start() {
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;
-      // 窓辺の一服は、はじめの顔と台を避けて夜空の余白に表示する。
-      if (activeDialogueId() === "home_shisha_night" && unit) {
-        return { y: picture.top + 10 * unit, dialogue: true };
-      }
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
       if (!unit || bottom - 10.4 * unit < picture.top + picture.height * 0.52) return null;
@@ -364,12 +355,12 @@ function start() {
       lastCueSync = now;
       scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
+    if (activeDialogueId() === "home_shisha_night") {
+      homeBreath.sync(now, sceneName === "vn" && !root.dataset.vtLoading && !isCovering());
+    } else if (homeBreath.active) homeBreath.clear();
     const inLime = sceneName === "sheet" && scene.kind === "lime";
-    const atHome = activeDialogueId() === "home_shisha_night";
-    const ready = (atHome || affinity.pending || inLime) && affinityReady();
-    if (!atHome && homeBreath.active) homeBreath.clear();
-    const breathingIn = atHome && homeBreath.sync(now, ready && sceneName === "vn");
-    const placement = ready && affinity.pending && !inLime && !breathingIn ? affinityPlacement() : null;
+    const ready = (affinity.pending || inLime) && affinityReady();
+    const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
     const visible = affinity.sync(placement);
     frame.root.toggleAttribute("data-affinity-notice", visible && !placement.dialogue);
     if (inLime) scenes.sheet.syncAffinity(ready);
@@ -459,12 +450,11 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offAffinity();
-      offMastery();
       offReward();
       offState();
       offKeyboard();
-      homeBreath.clear();
       affinity.clear();
+      homeBreath.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

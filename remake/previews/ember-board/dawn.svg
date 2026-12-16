@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-550 -600 1100 1150">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="-510" x2="185" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffca81"/>
+      <stop offset=".26" stop-color="#ff8569"/>
+      <stop offset=".52" stop-color="#de438c"/>
+      <stop offset=".74" stop-color="#b468db"/>
+      <stop offset="1" stop-color="#ffaf91"/>
+    </linearGradient>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#ffe5a6"/>
+      <stop offset="1" stop-color="#ff7863" stop-opacity=".15"/>
+    </linearGradient>
+    <g id="ray" fill="url(#silk)">
+      <path d="M124-112Q236-233 480-473Q342-242 124-112Z M74-168Q129-232 246-417Q218-271 74-168Z M160-26Q297-39 494-245Q402-51 160-26Z"/>
+      <path d="M55 93Q276 133 464 415Q258 201 55 93Z M51 119Q117 200 165 354Q166 218 51 119Z M62 57Q339 42 474 204Q276 74 62 57Z"/>
+      <g fill="none" stroke="#ffd795" stroke-width="5">
+        <path d="M41-188Q90-263 121-429M144-199Q312-295 415-525M164 12Q408 0 530-124M86 82Q345 160 509 338M36 110Q225 205 353 422"/>
+      </g>
+      <circle cx="96" cy="-502" r="8" fill="#ffe2ac"/>
+    </g>
+  </defs>
+  <path d="M-159 11A159 159 0 0 1 159 11" stroke="#ffe3a8" stroke-width="5" fill="none"/>
+  <path d="M-138 12A138 138 0 0 1 138 12Z" fill="url(#dawn)"/>
+  <path d="M-400 25H400M-148 44H148" stroke="#ffcd83" stroke-width="4"/>
+  <use xlink:href="#ray"/>
+  <use xlink:href="#ray" transform="scale(-1 1)"/>
+  <path fill="url(#silk)" d="M0-479Q38-300 0-185Q-38-300 0-479ZM0 90Q32 242 0 374Q-32 242 0 90Z"/>
+  <path fill="#ffe0a4" d="M0 391L13 436L0 481L-13 436ZM0-561L9-532L0-503L-9-532Z"/>
+</svg>

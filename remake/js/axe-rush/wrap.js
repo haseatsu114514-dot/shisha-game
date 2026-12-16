@@ -1,7 +1,6 @@
 import { autoWrap } from "../vn/text.js";
 
-// The bubble has 24.34rem of text at 1.42rem. Leave about one glyph for
-// font differences and pixel rounding. Its proportions stay fixed on resize.
+// Keep lane subtitles short enough to read between throws.
 const bubbleWidth = 16;
 const speeches = new Map();
 

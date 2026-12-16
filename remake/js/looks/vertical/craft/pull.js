@@ -113,8 +113,14 @@ export const pullView = {
     const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, statusTarget]);
     const countNum = el("b");
     const countBox = el("div.vtc-pull-count", ["吸った回数", countNum]);
-    let leafSignature = "", bandSignature = "", decoratedMeter = null, needleObserver, sourceNeedle = null, shownCount;
+    let leafSignature = "", bandSignature = "", decoratedMeter = null, sourceNeedle = null, shownCount;
     let alertKey = "", alertTimers = [], advice = "";
+    let lastRunawayRaw = "", lastRunawayCount = 0;
+    let sourceThermo = null, justNodes = [], pullCountWrap = null, countEl = null, pips = [];
+    let serveSource = null, serveLabelNode = null, readoutEl = null, drawStatusEl = null, leafIcon = null;
+    const setClass = (node, name, on) => {
+      if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
+    };
     const clearAlertTimers = () => { alertTimers.forEach(clearTimeout); alertTimers = []; };
     /** 被弾の数と決まった暴走マスの数が替わった時だけ出し直し、RUNAWAY_ALERT_MS 後に薄れて消える。 */
     function showRunawayAlert(hits, cells) {
@@ -169,13 +175,20 @@ export const pullView = {
         delete ctrl.dataset.draw;
         layer?.destroy();
         layer = null;
-        needleObserver?.disconnect();
         if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
         sourceNeedle = null;
+        sourceDial = null;
+        sourceThermo = null;
+        justNodes = [];
+        pullCountWrap = countEl = serveSource = serveLabelNode = readoutEl = drawStatusEl = leafIcon = null;
+        pips = [];
+        lastRunawayRaw = "";
+        lastRunawayCount = 0;
         lastDeg = "";
         sourceBench?.removeAttribute("data-portrait-pull");
         sourcePlay?.removeEventListener("pull-exhale", exhale);
         sourcePlay?.removeEventListener("pull-inhale", endPose);
+        sourcePlay = null;
       },
       coach(bench) {
         const lesson = sourcePlay?.dataset.lessonAdvice;
@@ -184,17 +197,15 @@ export const pullView = {
         const tip = sourceDial?.parentElement?.dataset.rainbowTip;
         return tip || bench.querySelector(".bench-hint")?.textContent || "";
       },
-      thermo: () => ({ node: panel?.querySelector(".pull .thermo"), mode: "live" }),
+      thermo: () => ({ node: sourceThermo?.isConnected ? sourceThermo : (sourceThermo = panel?.querySelector(".pull .thermo") || null), mode: "live" }),
       sync(next) {
         panel = next;
-        const play = panel.querySelector(".pull-play");
+        const play = sourcePlay?.isConnected && panel.contains(sourcePlay) ? sourcePlay : panel.querySelector(".pull-play");
         if (!play) return;
         const care = panel.dataset.step === "care";
         setData(ctrl, "care", String(care));
-        const unpulled = care && !!panel.querySelector(":scope > .result-card")
-          && play.querySelector(".pull-count")?.dataset.pulls === "0";
-        if (pic.classList.contains("unpulled") !== unpulled) pic.classList.toggle("unpulled", unpulled);
-        const dial = play.querySelector(".pull-dial > svg");
+        const dial = sourceDial?.isConnected && play.contains(sourceDial) ? sourceDial : play.querySelector(".pull-dial > svg");
+        if (!dial) return;
         if (sourceDial !== dial) {
           sourcePlay?.removeEventListener("pull-exhale", exhale);
           sourcePlay?.removeEventListener("pull-inhale", endPose);
@@ -210,19 +221,31 @@ export const pullView = {
           play.addEventListener("pull-inhale", endPose);
           play.addEventListener("pull-exhale", exhale);
           sourceDial = dial;
+          sourceThermo = panel.querySelector(".pull .thermo");
+          justNodes = [...dial.querySelectorAll(".pg-just")];
+          pullCountWrap = play.querySelector(".pull-count");
+          countEl = play.querySelector(".pull-count-num");
+          pips = [...play.querySelectorAll(".pull-pip")];
+          serveSource = play.querySelector('[data-test="pull-serve"]');
+          serveLabelNode = serveSource?.querySelector(".btn-label") || null;
+          readoutEl = panel.querySelector(".pull-read");
+          drawStatusEl = play.querySelector(".pull-draw-status");
+          leafIcon = play.querySelector(".leaf-icon");
           bandSignature = "";
+          leafSignature = "";
           decoratedMeter = null;
           shownCount = undefined;
-          needleObserver?.disconnect();
+          lastRunawayRaw = "";
+          lastRunawayCount = 0;
           if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
           const needle = dial.querySelector(".pg-needle");
           sourceNeedle = needle;
           lastDeg = "";
-          if (needle) needle._onMove = rotatePointer;
-          const aim = () => { rotatePointer(Number(needle.dataset.pos) / 100 || 0); };
-          needleObserver = new MutationObserver(aim);
-          if (needle) needleObserver.observe(needle, { attributes: true, attributeFilter: ["data-pos"] });
-          if (needle) aim();
+          // pull.js の moveNeedle が毎フレーム _onMove を直接呼ぶ。二重に MutationObserver を張らない。
+          if (needle) {
+            needle._onMove = rotatePointer;
+            rotatePointer(Number(needle.dataset.pos) / 100 || 0);
+          }
           buttons = [...play.querySelectorAll(".pull-btns button")].map(source => {
             const timed = source.dataset.test === "pull-stop" || source.dataset.test === "pull-deep";
             const available = () => source.isConnected && !source.disabled && !source.closest("[inert]");
@@ -238,30 +261,42 @@ export const pullView = {
             const tool = kind === "pull-stop" ? "mouthpiece" : kind === "pull-serve" ? "serve" : null;
             if (tool) button.append(el("span.vtc-pull-icon", { html: portraitTools[tool] }));
             const label = el("span"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
-            const slots = kind === "pull-stop" ? play.querySelectorAll(".pull-pip").length
+            const slots = kind === "pull-stop" ? pips.length
               : kind === "pull-serve" ? Number(source.dataset.minPulls) : 0;
             for (let i = 0; i < slots; i++) dots.append(el("i"));
             button.append(label, dots);
-            return { source, button, label, dots, kind };
+            return { source, sourceLabel: source.querySelector(".btn-label"), button, label, dots, kind };
           });
           actions.replaceChildren(...buttons.map(item => item.button));
         }
+        const unpulled = care && pullCountWrap?.dataset.pulls === "0" && !!panel.querySelector(":scope > .result-card");
+        setClass(pic, "unpulled", unpulled);
         const dialWrap = dial.parentElement;
-        const bounds = [...dial.querySelectorAll(".pg-just")].flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
+        let justSig = "";
+        for (let i = 0; i < justNodes.length; i++) {
+          const { from, to } = justNodes[i].dataset;
+          justSig += (i ? "," : "") + from + "," + to;
+        }
         const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dialWrap.dataset;
+        const runawayRaw = runawayCells || "";
+        if (runawayRaw !== lastRunawayRaw) {
+          lastRunawayRaw = runawayRaw;
+          lastRunawayCount = runawayRaw ? JSON.parse(runawayRaw).length : 0;
+        }
         const hits = Number(play.dataset.runawayHits || 0);
-        showRunawayAlert(hits, JSON.parse(runawayCells || "[]").length);
-        if (runawayDesign) gauge.dataset.runawayDesign = runawayDesign;
-        else delete gauge.dataset.runawayDesign;
-        const edges = [Number(downEnd), Number(keepEnd)];
-        const nextBands = String([...edges, ...bounds, rainbowStops, platinumStops, runawayCells, cellCount]);
+        showRunawayAlert(hits, lastRunawayCount);
+        if (runawayDesign) setData(gauge, "runawayDesign", runawayDesign);
+        else if ("runawayDesign" in gauge.dataset) delete gauge.dataset.runawayDesign;
+        const nextBands = `${downEnd},${keepEnd},${justSig},${rainbowStops || ""},${platinumStops || ""},${runawayRaw},${cellCount || ""}`;
         if (nextBands !== bandSignature) {
           bandSignature = nextBands;
+          const bounds = justNodes.flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
+          const edges = [Number(downEnd), Number(keepEnd)];
           bands.innerHTML = meterHtml(bounds, false, edges, {
             cellCount: Number(cellCount),
             rainbowStops: rainbowStops ? JSON.parse(rainbowStops) : [],
             platinumStops: platinumStops ? JSON.parse(platinumStops) : [],
-            runawayCells: runawayCells ? JSON.parse(runawayCells) : [],
+            runawayCells: runawayRaw ? JSON.parse(runawayRaw) : [],
             runawayDesign: runawayDesign || "a",
           });
           decoratedMeter = null;
@@ -270,32 +305,29 @@ export const pullView = {
           decoratedMeter = bands.firstElementChild;
           decorateMeter(decoratedMeter, dialWrap, gauge);
         }
-        const leaves = play.querySelector(".leaf-icon");
-        if (leaves) {
-          const stages = [...leaves.children].map(n => n.dataset.stage).join(",");
+        if (!leafIcon?.isConnected) leafIcon = play.querySelector(".leaf-icon");
+        if (leafIcon) {
+          let stages = "";
+          for (let i = 0; i < leafIcon.children.length; i++) stages += (i ? "," : "") + leafIcon.children[i].dataset.stage;
           if (stages !== leafSignature) {
             leafSignature = stages;
-            life.replaceChildren(...Array.from(leaves.children, node =>
+            life.replaceChildren(...Array.from(leafIcon.children, node =>
               el("span.flavor-leaf", { "aria-hidden": "true", dataset: { stage: node.dataset.stage } }, [
                 el("img.leaf-skin", { src: imgFileUrl("ui/making/ui_mockup_flavor_leaf.webp"), alt: "" }),
               ])));
-            setAttr(life, "aria-label", leaves.getAttribute("aria-label") || "葉の持ち " + leaves.dataset.hp);
+            setAttr(life, "aria-label", leafIcon.getAttribute("aria-label") || "葉の持ち " + leafIcon.dataset.hp);
           }
         }
-        const pips = [...play.querySelectorAll(".pull-pip")];
-        const count = pips.filter(pip => pip.classList.contains("on")).length;
-        const countEl = play.querySelector(".pull-count-num");
+        let count = 0;
+        for (let i = 0; i < pips.length; i++) if (pips[i].classList.contains("on")) count++;
         const completed = countEl ? (parseInt(countEl.textContent, 10) || 0) : count;
         const limit = pips.length || 5;
-        const serveSource = play.querySelector('[data-test="pull-serve"]');
         const minimum = Number(serveSource?.dataset.minPulls) || (care ? 1 : 2);
         const remaining = minimum - completed;
-        const serveLabel = serveSource?.querySelector(".btn-label")?.firstChild?.textContent || (care ? "整え終える" : "提供する");
-        const readout = panel.querySelector(".pull-read");
-        const tone = readout?.dataset.tone || "";
-        const draw = play.querySelector(".pull-draw-status");
+        const serveLabel = serveLabelNode?.firstChild?.textContent || (care ? "整え終える" : "提供する");
+        const tone = readoutEl?.dataset.tone || "";
         setText(countNum, `${completed} / ${limit}`);
-        setText(statusWord, readout?.textContent || "");
+        setText(statusWord, readoutEl?.textContent || "");
         setData(statusWord, "tone", tone);
         setText(statusTarget, remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
         const drawState = play.dataset.draw || "";
@@ -304,7 +336,7 @@ export const pullView = {
           ctrl.style.setProperty("--draw-duration", play.style.getPropertyValue("--draw-duration"));
         }
         if (play.dataset.lessonAdvice) advice = "";
-        else if (draw?.textContent) advice = draw.textContent;
+        else if (drawStatusEl?.textContent) advice = drawStatusEl.textContent;
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
         else if (remaining <= 0 && tone === "optimal") advice = `虹に届いた！「${serveLabel}」で仕上げよう`;
         else if (tone === "attack") advice = "";
@@ -312,13 +344,15 @@ export const pullView = {
         else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
         else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
         else advice = "";
-        for (const { source, button, label, dots, kind } of buttons) {
-          const text = source.querySelector(".btn-label")?.firstChild?.textContent || source.textContent;
+        for (const { source, sourceLabel, button, label, dots, kind } of buttons) {
+          const text = sourceLabel?.firstChild?.textContent || source.textContent;
           setText(label, kind === "pull-stop" ? "吸う" : text);
-          button.classList.toggle("lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
-          button.classList.toggle("rainbow-finish", source.classList.contains("rainbow-finish"));
+          setClass(button, "lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
+          setClass(button, "rainbow-finish", source.classList.contains("rainbow-finish"));
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
-          if (shownCount !== count) Array.from(dots.children).forEach((dot, i) => dot.classList.toggle("on", i < count));
+          if (shownCount !== count) {
+            for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < count);
+          }
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }

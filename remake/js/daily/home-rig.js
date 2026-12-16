@@ -58,7 +58,7 @@ export async function giveSumiRig({ bg = null, deferSave = false } = {}) {
   state.owned ||= [];
   if (!state.owned.includes(SUMI_RIG)) state.owned.push(SUMI_RIG);
   state.flags._sumi_rig_received_day = `${state.chapter}:${state.day}`;
-  emit("notice", { text: `「${name}」を借りた。寝る前に自分の葉12gで家シーシャができる` });
+  emit("notice", { text: `「${name}」を借りた。寝る前に家シーシャができる` });
   if (!deferSave) save(); // 有料訪問は calendar の支払い・行動確定と同時に保存する
   return true;
 }

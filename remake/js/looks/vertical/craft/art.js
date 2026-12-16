@@ -14,13 +14,25 @@ export const portraitTools = {
     <path d="M22.5 42.8L78 45Q82 45.3 82 48.2V51.8Q82 54.7 78 55L22.5 57.2Z"/><path class="gl-ring" d="M31 43.6V56.4M72 45V55"/>
     <rect class="gl-tip" x="84" y="46.4" width="20" height="7.2" rx="2.6"/></g></g></svg>`,
   serve: `<svg class="tool-svg tool-serve" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="27" r="6"/><path d="M17 72A33 33 0 0 1 83 72Z"/><rect x="8" y="77" width="84" height="8" rx="4"/></svg>`,
-  slow: `<svg class="tool-svg tool-slow" viewBox="0 0 100 100" aria-hidden="true"><circle class="gl-ring" cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="6"/><path class="gl-ticks" d="M50 14v14M50 72v14M14 50h14M72 50h14"/></svg>`,
-  bomb: `<svg class="tool-svg tool-bomb" viewBox="0 0 100 100" aria-hidden="true">
-    <path class="gl-heart" d="M50 60C42.500 54.500 37 50 37 44.500A6.500 6.500 0 0 1 50 41.500 6.500 6.500 0 0 1 63 44.500C63 50 57.500 54.500 50 60Z"/>
-    <circle class="gl-wave" cx="50" cy="50" r="23"/><circle class="gl-wave2" cx="50" cy="50" r="34"/>
-    <g class="gl-out"><circle cx="13" cy="17" r="4"/><circle cx="88" cy="16" r="3.400"/><circle cx="10" cy="84" r="3.400"/><circle cx="89" cy="85" r="4"/>
-    <path d="M19 23l5 5M82 22l-5 5M16 78l5-5M83 79l-5-5"/></g></svg>`,
-  attack: `<svg class="tool-svg tool-attack" viewBox="0 0 100 100" aria-hidden="true"><path class="gl-arc" d="M18 70C26 38 52 20 84 18"/><path d="M84 18L70 14 76 28Z"/><path class="gl-arc2" d="M30 80C38 58 54 44 76 38"/></svg>`,
+  // 心の白い芯、外へ広がる波、斬撃の閃き。小さく表示しても外形が重ならないようにする。
+  slow: `<svg class="tool-svg tool-slow" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="24 9" transform="rotate(12 32 32)"/>
+    <path d="M32 1 36 13 32 22 28 13ZM32 63 28 51 32 42 36 51ZM1 32 13 28 22 32 13 36ZM63 32 51 36 42 32 51 28Z"/>
+    <circle cx="32" cy="32" r="12" opacity=".24"/><circle cx="32" cy="32" r="6" fill="#f8ffff"/>
+  </svg>`,
+  bomb: `<svg class="tool-svg tool-bomb" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <path d="M53 23C39 -2 5 12 12 38C-5 12 38 -8 53 23ZM11 41C25 66 59 52 52 26C69 52 26 72 11 41Z"/>
+    <path fill="#edfffa" d="M32 47C28 43 16 36 16 27C16 18 27 15 32 23C37 15 48 18 48 27C48 36 36 43 32 47Z"/>
+    <path d="M19 29Q31 40 45 29Q43 35 32 44Q21 35 19 29Z"/>
+    <path d="m53 4 2 6 7 3-7 2-2 7-3-7-6-2 6-3ZM11 42l2 7 7 2-7 3-2 6-3-6-6-3 6-2Z"/>
+  </svg>`,
+  attack: `<svg class="tool-svg tool-attack" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <path d="M3 55Q7 21 54 9Q21 25 3 55Z" opacity=".7"/>
+    <path d="M7 61Q18 25 62 14Q34 30 23 48L23 42Z"/>
+    <path d="M7 61Q18 25 62 14Q26 29 7 61Z" fill="#fff8df"/>
+    <path d="M21 56Q30 41 46 34Q37 44 21 56Z"/>
+    <path fill="#fff8df" d="m43 2 3 10 10 3-10 3-3 10-3-10-10-3 10-3ZM52 29l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+  </svg>`,
 };
 
 export const meterViewBox = "-6 -2 212 112";

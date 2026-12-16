@@ -211,7 +211,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     }
     // 卓上台・大会台は背景用の透過画像を兼用。ほかの台はそれぞれの仕上げの物撮りを使う。
     const rigs = {
-      home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [52, 32, 606, 1026] },
+      home_rig_set: { url: img("ui/scene_props/shisha_home_tabletop.png"), size: [710, 1120], box: [128, 32, 454, 1019] },
       home_rig_pro: { url: img("ui/scene_props/shisha_home_pro.png"), size: [449, 1120], box: [53, 19, 343, 1055] },
       ...Object.fromEntries(["stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"]
         .map(id => [id, SHOP_EQUIPMENT_ART[id]])),

@@ -29,12 +29,8 @@ Use case: stylized-concept. Asset type: production 2D raster sprite atlas for th
 
 Use case: stylized-concept. Asset type: raster bezel frame asset for a 2D slot machine in a Japanese illustrated game. Generate one single WIDE LANDSCAPE image, aspect ratio 3:2, containing only a polished rectangular slot reel BEZEL viewed perfectly straight on with no perspective. The entire large rectangular middle opening must be genuinely transparent, as must the exterior outside the frame. A single rectangular opening, not three separate openings, no reels or symbols inside. The frame should sit close to the image edges and be a thin rim, roughly 5 percent of image width on each side and 6 percent of height at top and bottom; central empty transparent opening occupies approximately 90 percent of image width and 88 percent of image height. Rounded chamfered corners, smoked deep aubergine enamel panels, a fine warm gold metal trim along inner and outer edges, subtle cool cyan screws or tiny highlights at four corners, polished illustrated arcade cabinet material, crisp clean bold dark outlines, restrained shine, matches cute glossy red 7/gold bell/purple-outline mascot slot symbols. Uniform structural rim on all sides. Clean usable game UI cutout, legible at small scale, no flourish extending into the central opening, no screen, no decorative mascot, no text, no letters, no numbers, no logo, no watermark, no opaque canvas or fake checkerboard.
 
-## スロットノートのデータ表示器
+## 縦画面の夜景とパッキー
 
-`data-counter.webp` は原画 `asset_sources/ui/pakki-slot-data-counter/data-counter.png` を縮小した表示器。画像生成で白い筐体、紫のランプ、文字のない一枚の表示窓を正面から描いた。窓の数字・確率はプレイヤーの記録を使い、パッキーは会話で使う顔を重ねる。
+銀紫の `puff-wings.svg` は、同じリポジトリ内の #5451（8a4d4a3）から流用。初回説明、スロノート、リーチのカットインには本編の目が見える立ち絵 `remake/img/sprites/characters/pakki/chr_pakki_excited.webp` を使う。
 
-## 夜のスロットの背景
-
-縦画面の筐体の後ろには、白い煙と夜の商店街を紫の版画調で描いた専用背景を使う。画像生成した原画は `asset_sources/ui/pakki-slot-night/night-print.png`、ゲーム用の軽量版は `night-print.webp`。顔・ランプ・リール・台詞は別々に重ねて表示する。
-
-ボーナス回数には実機と同じ七セグメント字形の DSEG7 Classic Bold Italic v0.46 を使う。[DSEG](https://github.com/keshikan/DSEG)（keshikan・SIL Open Font License 1.1。配布時のライセンスは `remake/fonts/OFL-DSEG.txt`）。
+（#5451 の main 取り込み時: PR 側の `data-counter.webp`・`night-print.webp`・DSEG7 フォントは、main 側のスロット再設計（#5517 等）で参照が無くなったため取り込まなかった。原画は PR ブランチの旧コミットに残っている。）

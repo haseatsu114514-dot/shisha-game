@@ -1,5 +1,5 @@
 // 効果音の試聴ページ（audio-preview.html）。新しく入れた録音と、前の合成音を聴き比べる。
-// 音はゲーム本編と同じ core/audio.js をそのまま鳴らす。出典は asset_sources/music/ の main-se-20261111/ と foley/。
+// 音はゲーム本編と同じ core/audio.js をそのまま鳴らす。出典は asset_sources/music/main-se-20261111/。
 import { SE, SYNTH_SE, unlockAudio, preloadSe, applyVolumes, playBgm, stopBgm, recordedSeFiles } from "./core/audio.js";
 import { config } from "./core/state.js";
 
@@ -23,7 +23,7 @@ export const AUDIO_PREVIEW_ROWS = [
     now: () => SE.affinityUp(), before: null },
   { name: "セーブ完了", where: "セーブした時", src: "Kenney「Interface Sounds」",
     now: () => SE.save(), before: () => SYNTH_SE.money(), beforeLabel: "前の音（コインの合成音）" },
-  { name: "テキスト送り", where: "セリフ・地の文・巻頭ポエムを手動で送る時", src: "Ben Burnes「Softcover Tap 1」",
+  { name: "テキスト送り", where: "セリフ・地の文・巻頭ポエムを手動で送る時", src: "Kenney「Interface Sounds」",
     now: () => SE.textAdvance(), before: null },
   // 第2弾（2026-11-13）
   { name: "店の扉", where: "地図から店へ入る時（店のロゴが出る時）", src: "Iwan Gabovitch「Door open, door close」",
@@ -34,8 +34,8 @@ export const AUDIO_PREVIEW_ROWS = [
     now: () => SE.birds(), before: null },
   { name: "ページ", where: "レシピ帳に書き加えた・試したい配合や、聞いた話をメモした通知", src: "Kenney「RPG Audio」（TRPGのページめくりと同じ録音・押すたびに交互）",
     now: () => SE.page(), before: null },
-  { name: "優勝時の拍手とスネア", where: "大会の最終結果で1位になった時", src: "拍手に VSCO 2 CE の打楽器と qubodup の歓声を重ねた音",
-    now: () => { SE.crowd(2.4); SE.champion(); }, before: () => { SE.crowd(2.4); SE.fanfare(); }, beforeLabel: "前の音（拍手とファンファーレ）" },
+  { name: "結果発表の拍手とファンファーレ", where: "第2〜4章の大会の最終結果（1位の時。2位以下は拍手だけ。第1章は前からこの組み合わせ）", src: "拍手は上と同じ録音、ファンファーレは今までの合成音",
+    now: () => { SE.crowd(2.4); SE.fanfare(); }, before: null },
 ];
 
 // BGM: 新しく当てた曲と、比べるための今までの曲。ファイルをそのまま再生する（ゲームの音量設定は使わない）。
@@ -95,8 +95,9 @@ const auditionGroups = [
     ],
   },
   {
+    // 2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」で、自作の短い音（cue/loading_ready.wav）を鳴らすようにした
     title: "ロード完了",
-    current: [{ label: "今の音（紙とマリンバ）", play: () => SE.loadingReady(), ms: 1500 }],
+    current: [{ label: "今の音（シャラン）", play: () => SE.loadingReady(), ms: 1500 }],
     candidates: [
       { label: "A セーブ完了音", file: recorded.save[0] },
       { label: "B 入手のチャイム", file: recorded.get[0] },

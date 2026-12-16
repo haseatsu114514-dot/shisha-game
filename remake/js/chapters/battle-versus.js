@@ -5,19 +5,18 @@ import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
 import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
-import { graphicIntro } from "../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
 import { tournamentTitle } from "./tournament-title.js";
 
 const ART = "img/ui/tournament-show/";
 const MARK = ART + "vs-clash.svg";
-const DIAL = ART + "vs-dial.svg";
+const SMOKE_RING = ART + "vs-dial.svg";
+const SCALE = ART + "vs-scale.svg";
+const NEEDLE = ART + "vs-needle.svg";
 const MEDALLION = ART + "vs-medallion.svg";
 const SCROLLS = ART + "vs-scrolls.svg";
-const SMOKE = "img/ui/neo/band-smoke.webp";
-const WING = ART + "vs-wing.svg";
-const FRAME = ART + "vs-gate.svg";
-const VAULT = ART + "vs-vault.svg";
+const FILIGREE = "img/ui/title/filigree.svg";
 const SHOPS = {
   hajime: "tonari", naru: "naru", adam: "adam", minto: "minto",
   ageha: "ch2_ageha", kumicho: "ch2_kumicho", kuraudo: "ch2_rei",
@@ -38,17 +37,20 @@ const HEADS = {
 };
 
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
-const COLORS = ["#a62245", "#26519f", "#833175", "#146f79"];
+const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
+// 一対一は上のはじめが青。大会の入場順と配色は変えない。
+const DUEL_COLORS = [CUP_COLORS[1], CUP_COLORS[0]];
 
-// 四人戦は中央の紋章の上下に二人ずつ。顔と名札の間を縦の光で区切る。
+// 四人戦の光は、各区画の斜辺と中央の余白に沿わせる。
 const center = [50, 50];
 const SEAMS = [
-  [[50, 40], [50, 0]], [center, [100, 50]], [center, [0, 50]], [[50, 60], [50, 100]],
+  [[46, 41], [59, 0]], [center, [100, 44]], [center, [0, 56]], [[54, 59], [41, 100]],
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, index) {
+function fighter(id, tint) {
   const art = graphicIntro(id, "vertical-poster");
+  const crest = characterCrest(id);
   const shop = SHOPS[id];
   const name = id === "master_hookah" ? "王 煙楼" : realName(id);
   const label = LABELS[id] || STORE_LOGOS[shop]?.name;
@@ -64,10 +66,16 @@ function fighter(id, index) {
     style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
   });
   const panel = el("div.vs-fighter", {
-    dataset: { id }, style: { "--tint": COLORS[index] },
+    dataset: { id }, style: { "--tint": tint },
   }, [
     el("div.vs-plane", [
-      el("div.vs-back"),
+      el("div.vs-back", [
+        crest && el("img.vs-personal", { src: crest, alt: "", draggable: "false", onerror: e => {
+          const scene = e.currentTarget.closest(".battle-vs");
+          if (scene) scene.dataset.emblems = "common";
+          e.currentTarget.remove();
+        } }),
+      ]),
       el("div.vs-head", [portrait]),
     ]),
     el("div.vs-caption", [
@@ -75,7 +83,7 @@ function fighter(id, index) {
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, urls: [art?.portrait, storeLogoUrl(shop)] };
+  return { panel, portrait, name, label, crest, tint, urls: [art?.portrait, storeLogoUrl(shop), crest] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -92,8 +100,8 @@ function protectCaptions(ctx, node) {
   ctx.clip(mask, "evenodd");
 }
 
-// 境界を濃紺で縁取り、芯から細い枝を選手の色で伸ばす。
-function discharge(ctx, four) {
+// 芯が途切れないように白を最後に引き、細い枝と外側の光を各選手の色で描く。
+function discharge(ctx, four, colors) {
   const cx = ctx.canvas.width / 2, cy = ctx.canvas.height / 2;
   const point = ([x, y]) => [cx * (x / 50 - 1), cy * (y / 50 - 1)];
   const stroke = (path, color, width) => {
@@ -107,7 +115,7 @@ function discharge(ctx, four) {
   };
   ctx.clearRect(-cx, -cy, cx * 2, cy * 2);
   for (const [i, seam] of (four ? SEAMS : DUEL).entries()) {
-    const color = COLORS[i];
+    const color = colors[i];
     const points = seam.map(point);
     const arc = (spread, step) => points.slice(1).flatMap((end, j) => bolt(...points[j], ...end, spread, step));
     const spine = arc(four ? 6 : 10, 9);
@@ -118,24 +126,27 @@ function discharge(ctx, four) {
       const [x, y] = spine[j];
       trace(forks, bolt(x, y, x + rand(-60, 60), y + rand(-90, 90), 23, 7));
     }
-    stroke(core, "#090f22", 12);
-    stroke(core, color, 7);
-    stroke(forks, "#0a1226", 4);
-    stroke(forks, color, 2);
-    stroke(core, "#dfeaff", 2);
+    stroke(core, color + "29", 29);
+    stroke(core, color + "5c", 15);
+    stroke(core, color, 6);
+    stroke(forks, color + "9e", 6);
+    stroke(forks, color, 3);
+    stroke(forks, "#ffffffcc", 1.1);
+    stroke(core, "#ffffff", 2);
   }
 }
 
-// 白黒の時計盤を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
+// シーシャの紋を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
 function overture(cast, title) {
-  const strips = cast.map(({ portrait, name, label }, i) => {
+  const strips = cast.map(({ portrait, name, label, crest, tint }) => {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
       art.onerror = () => art.remove();
     }
-    return el("div.vs-strip", { style: { "--tint": COLORS[i], "--letters": [...name].length } }, [
+    return el("div.vs-strip", { style: { "--tint": tint, "--letters": [...name].length } }, [
+      crest && el("img.vs-print", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
       el("div.vs-zoom", [art]),
       el("div.vs-id", [
         el("b", { text: name }),
@@ -150,7 +161,11 @@ function overture(cast, title) {
       el("img.vs-word", { src: MARK, alt: "" }),
     ]),
     el("div.vs-shutter", { "aria-hidden": "true" }, [
-      el("img.vs-dial", { src: DIAL, alt: "" }),
+      el("div.vs-clock", [
+        el("img.vs-dial", { src: SCALE, alt: "" }),
+        el("img.vs-needle", { src: NEEDLE, alt: "" }),
+        el("img.vs-sigil", { src: MEDALLION, alt: "" }),
+      ]),
     ]),
   ]);
 }
@@ -166,22 +181,24 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
-  const cast = ids.map(fighter);
+  const colors = four ? CUP_COLORS : DUEL_COLORS;
+  const cast = ids.map((id, i) => fighter(id, colors[i]));
   const intro = still ? title?.card : overture(cast, title);
-  const urls = [MARK, MEDALLION, WING, SCROLLS, FRAME, SMOKE, ...(title?.urls || []), ...cast.flatMap(p => p.urls)].filter(Boolean);
-  if (!still) urls.push(DIAL);
-  if (mode === "full") urls.push(VAULT);
+  const urls = [
+    SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
+    ...(title?.urls || []), ...cast.flatMap(p => p.urls),
+  ].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
-    dataset: { mode, count: ids.length }, tabindex: "-1",
+    // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
+    dataset: { mode, count: ids.length, emblems: cast.every(p => p.crest) ? "players" : "common" },
+    tabindex: "-1",
     style: {
       "--reveal": `${reveal}ms`, "--gate": `${gate}ms`, "--impact": `${impact}ms`, "--exit": `${duration - 400}ms`,
     },
   }, [
     ...cast.map(p => p.panel), canvas,
-    el("div.vs-frame", { "aria-hidden": "true" }),
-    mode === "full" && el("div.vs-doors", { "aria-hidden": "true" }),
     el("div.vs-mark", [
       el("div.vs-emblem", { "aria-hidden": "true" }, [
         el("img.vs-scrolls", { src: SCROLLS, alt: "", onerror: e => e.currentTarget.remove() }),
@@ -191,6 +208,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         el("img", { src: MARK, alt: "VS", onerror: e => e.currentTarget.replaceWith("VS") }),
       ]),
     ]),
+    !still && el("div.vs-call", { text: "対戦開始" }),
     intro,
     !still && el("div.vs-cross", { "aria-hidden": "true" }),
   ]);
@@ -210,10 +228,11 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         ctx.restore();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.save();
-        protectCaptions(ctx, node);
+        // 四人の白紋の間は境界を途切れさせず、名札が出たら不透明な下地で光を隠す。
+        if (!four || still) protectCaptions(ctx, node);
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.lineJoin = "round";
-        discharge(ctx, four);
+        discharge(ctx, four, colors);
       });
       resize.observe(node);
     }
@@ -232,7 +251,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       if (intro) later(() => intro.remove(), lead);
       if (still) return;
 
-      // 時計盤では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
+      // 紋章では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
       audio.start();
       later(() => audio.entrance(1), gate);
     });

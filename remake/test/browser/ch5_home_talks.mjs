@@ -46,7 +46,8 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
     core.saveConfig(); core.save();
   }, { region, met, read, affinity, flags, romanceChoices, finales });
   await page.reload();
-  await page.locator(dt("title-continue")).click();
+  const portrait = new URL(page.url()).searchParams.get("look") === "vertical";
+  await page.locator(dt(portrait ? "vt-title-continue" : "title-continue")).click();
   await page.evaluate(async () => {
     const vn = await import("./js/vn/engine.js");
     vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
@@ -55,6 +56,33 @@ async function seed(page, { region = "home", met = {}, read = {}, affinity = {},
 }
 
 await suite("ch5-home-talks", async check => {
+  for (const mode of ["customer", "work"]) await check(`vertical-mukai-${mode}`, async page => {
+    await seed(page, { region: "tokyo", met: { mukai_master: true, mashiro: true },
+      flags: { _ch5_tokyo_van: true, _ch5_tokyo_attic: true, _vertical_map_tutorial_done: true, _award_tutorial: 4,
+        _intro_ch5_catering_business: true, _intro_sumi: true, _intro_mashiro: true, _intro_mukai_master: true } });
+    await pickMapPin(page, "ch5_tokyo_mukai");
+    await page.locator(dt("vt-work")).waitFor();
+    if (mode === "work") {
+      await page.evaluate(() => localStorage.removeItem("suien_floor"));
+      await page.locator(dt("vt-work")).tap();
+      await page.locator(dt("vt-work-start")).tap();
+      await page.locator('[data-test="vt-floor"] [data-venue="mukai"]').waitFor();
+      return;
+    }
+    const before = await get(page);
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-tokyo-mukai-seat")).waitFor();
+    assert(await page.locator(dt("vt-tokyo-mukai-friend")).isVisible(), "ましろとの会話は残る");
+    assert.equal(await page.locator(dt("vt-tokyo-mukai-shift")).count(), 0);
+    await page.locator(dt("vt-tokyo-mukai-seat")).tap();
+    await page.locator(dt("vt-tokyo-tetsuko-no")).tap();
+    await page.locator(dt("vt-pin-ch5_tokyo_mukai")).waitFor();
+    const after = await get(page);
+    assert.deepEqual([after.slot, after.money, after.flags._mukai_shift_day, after.flags._ch5_tokyo_talks?.ch5_tokyo_mukai],
+      [1, before.money, undefined, undefined], "客席は1行動。勤務の導入会話と日当を進めない");
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   // 東京にいる保存を LOAD した直後（まだ何もしていない地図）から、♥5の綾取・スティーブ・ヴォルクの店に「!」が付き、MENU の人間関係も
   // 「次に〜で会うと、特別なイベントへ。」と案内する（締めくくりの台詞は第5章の東京の台詞の中にあるので、再開の時に読んでおく）。
   await check("tokyo-load-shows-rival-finale-badges-and-menu-hints-before-any-action", async page => {

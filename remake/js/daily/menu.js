@@ -131,7 +131,7 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
         if (!stillCurrent()) return action;
         continue;
       }
-      // 手帳と人間関係の「図鑑・記録」から開き、閉じたら元のタブに戻る
+      // スロノートは下段の札または図鑑の並びから。閉じたら元のタブに戻る
       if (action === "reel") {
         await (await import("./reel.js")).openNote();
         if (!stillCurrent()) return action;
@@ -379,6 +379,9 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
           el("h2.dm-title", [el("span", { text: "メニュー" }), cycle ? el("small.dm-cycle", { text: cycle, dataset: { test: "menu-cycle" } }) : null]),
           tablist,
           awardsButton,
+          owner.reel?.installed ? el("button.dm-tab.dm-reel", {
+            type: "button", dataset: { tab: "reel", test: "menu-slot-note" }, onclick: () => choose("reel"),
+          }, [el("span.dm-label", { text: "スロノート" })]) : null,
           // 設定（#4871）。見た目はアワードの札にそろえる
           el("button.dm-tab.dm-awards.dm-config", { type: "button", title: MENU_CONFIG.label, dataset: { tab: MENU_CONFIG.id, test: "menu-config" }, onclick: () => choose(MENU_CONFIG.id) }, [
             el("span.dm-icon", { text: MENU_CONFIG.icon, "aria-hidden": "true" }), el("span.dm-label", { text: MENU_CONFIG.label }),

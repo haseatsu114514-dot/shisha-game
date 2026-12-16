@@ -191,6 +191,48 @@
         "text": "今夜の一冊と顔ぶれを、こちらからどうぞ"
       }
     ],
+    "host_locked": [
+      {
+        "speaker": "sai",
+        "face": "thinking",
+        "text": "この本はまだお預けです。次の一冊はどうです？"
+      }
+    ],
+    "host_stock": [
+      {
+        "speaker": "sai",
+        "face": "smile",
+        "text": "本を買うだけなら、時間はかかりませんよ"
+      }
+    ],
+    "host_owned": [
+      {
+        "speaker": "sai",
+        "face": "thinking",
+        "text": "最初の一言に迷ったら、隣の人に話しかけてみてください"
+      }
+    ],
+    "host_cleared": [
+      {
+        "speaker": "sai",
+        "face": "thinking",
+        "text": "同じ本でも、選ぶ言葉が違えば、結末も変わりますよ"
+      }
+    ],
+    "host_resume": [
+      {
+        "speaker": "sai",
+        "face": "smile",
+        "text": "しおりを挟んでおきました。あの場面から、続きをどうぞ"
+      }
+    ],
+    "host_company": [
+      {
+        "speaker": "sai",
+        "face": "normal",
+        "text": "今夜は誰が来られるかな。予定を見てみましょう"
+      }
+    ],
     "host_trial": [
       {
         "speaker": "sai",

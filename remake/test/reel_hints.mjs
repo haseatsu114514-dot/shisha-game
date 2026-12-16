@@ -222,22 +222,31 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
 }
 
 
-// 偶奇と拍数は該当する設定でだけ出る。低・高の傾向と確定示唆の重みも確認。
+// 偶奇の台詞はオーナー承認の文言だけ。偶奇の合計を変えず、実際と逆のヒントを出さない。
 const kind = (id) => reel.SETTING_HINTS.find((h) => h.id === id);
 eq(kind("odd").lines, ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
 eq(kind("even").lines, ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
 const weights = Object.fromEntries(reel.SETTING_HINTS.map((h) => [h.id, [1, 2, 3, 4, 5, 6].map((s) => h.w(s))]));
 eq(weights, {
-  neutral: [40, 40, 40, 40, 40, 40], odd: [16, 0, 16, 0, 16, 0], even: [0, 16, 0, 16, 0, 16],
-  beat1: [6, 0, 0, 0, 0, 0], beat2: [0, 6, 0, 0, 0, 0], beat3: [0, 0, 6, 0, 0, 0],
-  beat4: [0, 0, 0, 6, 0, 0], beat5: [0, 0, 0, 0, 6, 0], beat6: [0, 0, 0, 0, 0, 6],
+  neutral: [40, 40, 40, 40, 40, 40], odd: [22, 0, 22, 0, 22, 0], even: [0, 22, 0, 22, 0, 22],
   low: [14, 14, 7, 7, 3, 3], high: [3, 3, 7, 7, 14, 14], ge2: [0, 4, 4, 4, 4, 4], ge4: [0, 0, 0, 4, 4, 4], six: [0, 0, 0, 0, 0, 5],
 });
-const legacyParity = { text: kind("odd").lines[0], period: 2 };
-assert.match(reel.splitHints({ settingDraws: 2, note: { hints: [legacyParity] } }).current[0].text, /旧仕様・偶奇未確定/);
-assert.equal(legacyParity.text, kind("odd").lines[0], "旧記録を上書きしない");
 const allHintText = reel.SETTING_HINTS.flatMap((h) => h.lines).join("\n");
 assert(!/きれいにそろ|ふたつに分け/.test(allHintText), "使わない比喩");
+// 実際のヒント抽選を各目盛りの中央で試し、台詞選択の先頭と末尾まで検証する。
+context.Math = Object.create(Math);
+for (const setting of [1, 2, 3, 4, 5, 6]) {
+  const total = reel.SETTING_HINTS.reduce((sum, h) => sum + h.w(setting), 0);
+  let tick = 0;
+  for (const h of reel.SETTING_HINTS) {
+    for (let i = 0; i < h.w(setting); i++, tick++) for (const edge of [0, 1 - Number.EPSILON]) {
+      const draws = [(tick + .5) / total, edge];
+      context.Math.random = () => draws.shift();
+      assert.equal(reel.settingHint(setting), h.lines[edge ? h.lines.length - 1 : 0], `設定${setting} の ${h.id}`);
+    }
+  }
+}
+context.Math = Math;
 
 // 敗北なしの設定配分と、設定ごとの役の確率は従来どおり。
 eq(reel.core.SETTINGS, {
@@ -364,7 +373,7 @@ const help = reel.GUIDE.map((g) => `${g.head} ${g.body}`).join("\n");
 assert(!/観音|お参り|曜日|毎週|週替わり|金|虹/.test(help), "場所・固定曜日・金/虹の予告を書かない");
 assert(!/特定のスポット|街を歩いて見つけ/.test(help), "廃止したスポット設定変更を案内しない");
 assert(!/敗北|穢れ/.test(help), "大会の敗北による設定優遇は案内しない");
-for (const must of ["1〜6", "必ず当たるわけではない", "7日", "章が変わる", "同じ設定", "低い設定", "確定ではない", "次のゲーム"]) {
+for (const must of ["1〜6", "必ず当たるわけではない", "7日", "章が変わる", "同じ設定", "低い設定", "確定ではない", "次のゲーム", "奇数", "偶数", "ガックン"]) {
   assert(help.includes(must), must);
 }
 for (const g of reel.GUIDE) assert([...g.body].length <= 40, `ラミネートのように短く: ${g.body}`);
@@ -408,13 +417,29 @@ Object.assign(s, { chapter: 2, day: 15 });
 s.flags._ch2_day1 = { startDay: 15 };
 const before = s.reel.settingDraws;
 const weeklyResults = plain(s.reel.pending);
+assert(weeklyResults[0].gakkun && weeklyResults.slice(1).every(r => !r.gakkun), "週替わりの最初の1回だけガックン");
 reel.onAction({ spent: 10 });
+assert(s.reel.pending[weeklyResults.length].gakkun, "章替わりもガックン");
 assert.equal(s.reel.settingDraws, before + 1);
 assert.equal(reel.splitHints(s.reel).current.length, 0);
 assert(reel.splitHints(s.reel).past.some((h) => h.text === "今の示唆"));
 // 旧セーブ（period の無い記録・lastHint だけ）は、今の設定の証拠として扱わない
 eq(reel.splitHints({ settingDraws: 0, note: { hints: [{ text: "旧", chapter: 1, day: 2 }] } }).current, []);
 eq(reel.splitHints({ note: { lastHint: "もっと旧" } }).past.map((h) => h.text), ["もっと旧"]);
+// 以前の逆の奇偶ヒントは今の設定の証拠として出さず、記録自体は消さない。
+for (const setting of [1, 2, 3, 4, 5, 6]) {
+  const previous = kind("odd").lines.concat(kind("even").lines).map(text => ({ text, period: 2 }));
+  const old = { setting, settingDraws: 2, note: { hints: previous } };
+  const snapshot = plain(old);
+  eq(reel.splitHints(old).current.map(h => h.text), kind(setting % 2 ? "odd" : "even").lines);
+  eq(old, snapshot);
+}
+{
+  const machine = { ...plain(s.reel), lock: { count: s.reel.count, role: "replay", overlap: null, cue: "blue" } };
+  const spins = reel.core.spinSeries(machine, { reset: true });
+  assert(spins.length >= 2 && spins[0].gakkun && spins.slice(1).every(r => !r.gakkun), "再回転でガックンを繰り返さない");
+  assert(reel.core.spinSeries(machine, {}).every(r => !r.gakkun), "通常の回転はガックンしない");
+}
 // ノートの表示用まとめも同じ分け方
 const summary = reel.noteSummary(s.reel);
 assert.equal(summary.currentHints.length, 0);
@@ -498,10 +523,11 @@ assert(sawFive && sawSix, "5回転と6回転の境界を両方検証した");
 assert(sawEarlyFirst, "開始5回転以内の初当選には連を付けない");
 
 // 設定示唆の取得（フォールバックと安全確認）
-for (const setting of [1, 2, 3, 4, 5, 6, 0, undefined, null, NaN]) {
+for (const setting of [1, 2, 3, 4, 5, 6, 0, -1, 1.5, 7, undefined, null, NaN]) {
   const line = reel.settingHint(setting);
   assert(typeof line === "string" && line.length > 0, `settingHint must return non-empty string for setting=${setting}`);
   assert(allHintText.includes(line), `settingHint line must belong to known hint lines: ${line}`);
+  if (!reel.core.SETTINGS[setting]) assert(kind("neutral").lines.includes(line), "不明な設定で確定のヒントを出さない");
 }
-console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, approved odd/even lines, truthful parity and numeric hints, unchanged settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, period observations and ren boundaries");
+console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, guaranteed odd/even lines, unchanged game odds and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, gakkun, period observations and ren boundaries");
 

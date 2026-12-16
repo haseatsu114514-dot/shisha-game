@@ -817,12 +817,13 @@ export function seekMoment(session, id) {
 /**
  * 自律行動を一つ（画面のタイマーから呼ぶ）。1回おきに「座って落ち着く」待機（quiet: 見た目を変えない）を挟む。
  * 直前と同じ行動は引かない。条件を満たした未発見のしぐさを DISCOVERY_BIAS の割合で優先する。
- * @param {{ force?: boolean, idle?: boolean, holding?: boolean, watching?: boolean }} [opts] force: 待機を挟まずに必ず行動を引く（見守る・物で誘うから呼ぶ）／
+ * @param {{ force?: boolean, idle?: boolean, holding?: boolean, watching?: boolean, resting?: boolean }} [opts] force: 待機を挟まずに必ず行動を引く（見守る・物で誘うから呼ぶ）／
+ *   resting: 場所を変えた直後。気まぐれで動き出すのを少し待つ／
  *   idle: しばらく触らずに眺めている（＝隣で見守っている。時々、見守った時の反応になる）／
  *   holding: 見つけたばかりのしぐさを写真に撮れるよう、姿を保っている（おねだりだけは出す）／
  *   watching: 見守る操作の一手として数える
  */
-export function autonomous(session, { force = false, idle = false, holding = false, watching = false } = {}) {
+export function autonomous(session, { force = false, idle = false, holding = false, watching = false, resting = false } = {}) {
   if (session.ended) return { kind: "auto", id: "settle", quiet: true };
   session.autoTicks += 1;
   if (!force && !session.curiousProp && session.autoTicks % 2 === 0) return { kind: "auto", id: "settle", quiet: true };
@@ -871,6 +872,7 @@ export function autonomous(session, { force = false, idle = false, holding = fal
       : session.stage === 2 ? "塀に向かって鳴いた。誰かを待っているのかな。" : "てつこが、塀に向かって長く鳴いた。";
     return { ...react(session, "auto", { text, spot: restingSpot(session), flip: true, art: "mew", fx: "mew", pop: "にゃあ…" }), id: "lonely", forgot };
   }
+  if (resting && !force && !session.curiousProp && !forgot) return { kind: "auto", id: "settle", quiet: true };
   const pool = AUTO.filter(item => item.id !== session.lastAuto && item.when(session));
   const fresh = pool.filter(item => item.moment && !session.found.includes(item.moment));
   const from = fresh.length && session.random() < DISCOVERY_BIAS ? fresh : pool;

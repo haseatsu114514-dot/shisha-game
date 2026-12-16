@@ -79,6 +79,10 @@ export const PORTRAIT_STILLS = new Set([
   // 恋人サービスシーンのスチル9枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4468）。lover_events の各場面に show_cg / hide_cg で配線済み。
   "cg_tsumugi_lover_lv4b", "cg_minto_lover_lv4b", "cg_rio_lover_lv3b", "cg_ageha_lover_lv3b", "cg_hiyori_lover_lv2b",
   "cg_samechan_lover_lv3b", "cg_mashiro_lover_lv3b", "cg_mashiro_lover_lv4b", "cg_noor_lover_lv5b",
+  // 2026-12-13 採用の縦スチル（portrait_only。原画は asset_sources/stills-1213/）。
+  // 勝負のない日のお茶・味が遠のく夜・引き継ぎノート。後日談はサメちゃん・ひより・凛想（指輪の紙。台本と合わなかった旧絵を差し替え）。
+  "cg_ch5_mashiro_tea_visit", "cg_ch2_taste_distant", "cg_ch5_shop_handoff_notebook",
+  "cg_samechan_epilogue", "cg_hiyori_epilogue", "cg_rio_epilogue",
 ]);
 
 /** 登録・配線済みだが画像ファイル（remake/img/cgs/portrait/<id>.webp）が未着地のスチル。画像を追加したらここから外す。 */

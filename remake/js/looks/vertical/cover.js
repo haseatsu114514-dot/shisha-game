@@ -7,7 +7,7 @@
 // 風で章番号、打音で絵、鈴で章題（cue/chapter_call.wav に合わせた時刻は css/look-vertical.css の .vt-ct）。
 import { stageParked } from "../../core/portrait-mode.js";
 import { MOTIONS } from "../../vn/intro-art.js";
-import { graphicIntro } from "../../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -157,6 +157,7 @@ export function createCoverScene(frame, own) {
     // 縁取りと傾きを含めて左右に余白を残す。帯の高さと、ふりがな・副名による上限は CSS で決める。
     const size = 35.5 / Math.max(1, len);
     const { hold, out } = MOTIONS[card.motion] || MOTIONS.sharp;
+    const crest = characterCrest(card.id);
     const quote = card.line ? introQuote(card.line) : null;
     const tagSize = Math.min(1.85, 33 / Math.max(1, [...card.title].length));
     poster.dataset.m = card.motion;
@@ -174,6 +175,7 @@ export function createCoverScene(frame, own) {
       el("div.vt-cv-window", [
         card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
         el("i.vt-cv-veil"),
+        crest && el("img.vt-cv-crest", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
         card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
         el("i.vt-cv-screen"),
       ].filter(Boolean)),

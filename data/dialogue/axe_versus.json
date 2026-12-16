@@ -296,6 +296,173 @@
           "text": "落ちたか。刃は正直だ。回転を整えて挑め"
         }
       ]
+    },
+    "maki": {
+      "metadata": {
+        "description": "斧投げBarの店主・斧崎マキとの対戦。物語や関係の進行を行わない。"
+      },
+      "lines": [
+        {
+          "id": "before",
+          "speaker": "maki",
+          "text": "さあ、あたしの番だね！"
+        },
+        {
+          "id": "call",
+          "speaker": "maki",
+          "text": "キルショット！ 青、もらうよ"
+        },
+        {
+          "id": "hit",
+          "speaker": "maki",
+          "text": "うん、ここの板はいい音がする"
+        },
+        {
+          "id": "bull",
+          "speaker": "maki",
+          "text": "ほらね、ど真ん中！"
+        },
+        {
+          "id": "killshot",
+          "speaker": "maki",
+          "text": "よっしゃ、青に入った！"
+        },
+        {
+          "id": "killshot-miss",
+          "speaker": "maki",
+          "text": "ああっ、青が遠いねえ"
+        },
+        {
+          "id": "miss",
+          "speaker": "maki",
+          "text": "ありゃ、今のは点にならないね"
+        },
+        {
+          "id": "drop",
+          "speaker": "maki",
+          "text": "落ちた！ 店主がこれだよ"
+        },
+        {
+          "id": "ahead",
+          "speaker": "maki",
+          "text": "あたしが一歩リードだね"
+        },
+        {
+          "id": "behind",
+          "speaker": "maki",
+          "text": "おっ、あんたが前だ。追うよ！"
+        },
+        {
+          "id": "level",
+          "speaker": "maki",
+          "text": "さあ、横並びだ。先にいきな！"
+        },
+        {
+          "id": "player",
+          "speaker": "maki",
+          "text": "あっはっは、参った！ あんたの勝ちだ"
+        },
+        {
+          "id": "opponent",
+          "speaker": "maki",
+          "text": "あたしの勝ち！ また相手しておくれよ"
+        },
+        {
+          "id": "draw",
+          "speaker": "maki",
+          "text": "引き分けかい。もう一勝負どうだい？"
+        },
+        {
+          "id": "last",
+          "speaker": "maki",
+          "text": "あたしも最後の一本だ！"
+        },
+        {
+          "id": "player-last",
+          "speaker": "maki",
+          "text": "はじめ、最後の一本だよ！"
+        },
+        {
+          "id": "big-ahead",
+          "speaker": "maki",
+          "text": "ずいぶん離したね。どう出る？"
+        },
+        {
+          "id": "big-behind",
+          "speaker": "maki",
+          "text": "こりゃ大差だ。燃えるねえ！"
+        },
+        {
+          "id": "switch",
+          "speaker": "maki",
+          "text": "的を替えるよ。後半も頼むよ！"
+        },
+        {
+          "id": "sudden",
+          "speaker": "maki",
+          "text": "同点だ！ 青で決めようか"
+        },
+        {
+          "id": "sudden-call",
+          "speaker": "maki",
+          "text": "あたしも同じ青だね"
+        },
+        {
+          "id": "sudden-hit",
+          "speaker": "maki",
+          "text": "よしっ、届いた！"
+        },
+        {
+          "id": "sudden-miss",
+          "speaker": "maki",
+          "text": "くうっ、外したか！"
+        },
+        {
+          "id": "sudden-player-hit",
+          "speaker": "maki",
+          "text": "ここで決めるかい！ お見事！"
+        },
+        {
+          "id": "sudden-player-miss",
+          "speaker": "maki",
+          "text": "惜しい！ じゃ、あたしだね"
+        },
+        {
+          "id": "player-call",
+          "speaker": "maki",
+          "text": "おっ、青にいくかい！"
+        },
+        {
+          "id": "player-hit",
+          "speaker": "maki",
+          "text": "そうそう、その音だよ！"
+        },
+        {
+          "id": "player-bull",
+          "speaker": "maki",
+          "text": "ど真ん中！ いい顔してるよ！"
+        },
+        {
+          "id": "player-killshot",
+          "speaker": "maki",
+          "text": "入ったあ！ ……あたしが喜んでどうする！"
+        },
+        {
+          "id": "player-killshot-miss",
+          "speaker": "maki",
+          "text": "ああっ、青に届かなかったか"
+        },
+        {
+          "id": "player-miss",
+          "speaker": "maki",
+          "text": "おっと、惜しかったねえ"
+        },
+        {
+          "id": "player-drop",
+          "speaker": "maki",
+          "text": "おっと、落ちたか。斧に仕事をさせな！"
+        }
+      ]
     }
   }
 }

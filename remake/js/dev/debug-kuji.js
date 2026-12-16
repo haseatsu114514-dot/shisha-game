@@ -2,7 +2,7 @@
 // 本編と同じ kujiRows / 抽選 / reveal 系を、使い捨ての state 上で動かす。
 // セーブ・実績・ギャラリー進捗には一切触れず、閉じると状態を破棄して元の state へ戻す。
 import { el, yen } from "../core/util.js";
-import { layers } from "../core/ui.js";
+import { layers, showScreen, clearScreen } from "../core/ui.js";
 import { newState, enterEphemeralState } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { SE, warmKujiAudio } from "../core/audio.js";
@@ -77,6 +77,7 @@ export function openDebugKuji(host, signal) {
   };
 
   let resolveDone;
+  let screen = null;
   const done = new Promise(resolve => { resolveDone = resolve; });
   const cleanup = () => {
     if (closed) return;
@@ -84,17 +85,21 @@ export function openDebugKuji(host, signal) {
     signal?.removeEventListener("abort", cleanup);
     dismissOverlays();
     restoreState();
-    host.replaceChildren();
+    if (screen) {
+      if (layers.screen?.firstElementChild === screen) clearScreen();
+      else screen.remove();
+    }
+    host?.replaceChildren();
     resolveDone();
   };
   signal?.addEventListener("abort", cleanup, { once: true });
 
-  const moneyEl = el("div.shop-money", { dataset: { test: "debug-kuji-wallet" } });
-  const tabsEl = el("div.shop-tabs", { "aria-label": "くじの種類" });
+  const moneyEl = el("div.shop-money.dbg-kuji-wallet", { dataset: { test: "debug-kuji-wallet" } });
+  const tabsEl = el("div.shop-tabs.dbg-kuji-tabs", { "aria-label": "くじの種類" });
   const bodyEl = el("div.shop-body", { tabindex: "0", "aria-label": "シーシャくじ" });
 
   const tabButtons = SHOPS.map(entry => el("button.shop-tab", {
-    type: "button", text: entry.label, dataset: { shopTab: entry.id, test: `debug-kuji-tab-${entry.id}` },
+    type: "button", text: entry.label, dataset: { tab: entry.id, shopTab: entry.id, test: `debug-kuji-tab-${entry.id}` },
     onclick: () => {
       if (closed || overlayActive() || current === entry) return;
       current = entry;
@@ -158,9 +163,10 @@ export function openDebugKuji(host, signal) {
     },
   });
 
-  const screen = el("section.shop.shop-paper.dbg-kuji-paper", {
+  screen = el("section.shop.shop-paper.dbg-kuji-paper", {
     dataset: { test: "debug-kuji-screen" }, "aria-label": "シーシャくじ（デバッグ試遊）",
   }, [
+    el("style", { text: STYLE }),
     el("header.shop-head", [
       el("h2", { text: "シーシャくじ" }),
       el("span.shop-sub", { text: "デバッグ試遊（使い捨て状態・結果は保存しません）" }),
@@ -176,7 +182,18 @@ export function openDebugKuji(host, signal) {
     ]),
   ]);
 
-  host.replaceChildren(el("style", { text: STYLE }), screen);
+  if (layers.screen) {
+    // 会話中・小窓の上から開いた場合も、縦の店シート（looks/vertical/detect.js）として写させる。
+    if (layers.modal?.classList.contains("show")) {
+      layers.modal.classList.remove("show");
+      layers.modal.replaceChildren();
+    }
+    document.body.classList.remove("in-vn", "vn-open");
+    layers.vn?.classList.remove("active");
+    showScreen("shop", screen);
+  } else {
+    host?.replaceChildren(screen);
+  }
   prewarmShop(current.shop);
   render();
   return done;

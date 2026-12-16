@@ -154,12 +154,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "お疲れさまです。あ、さっきの常連さん、帰り際に『今日の、良かったよ』って"
+          "text": "……スミさんにも、聞こえてました？"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "そうか"
+          "text": "ああ。お前、まだ笑ってるぞ"
         },
         {
           "speaker": "hajime",
@@ -251,7 +251,7 @@
           "id": "opening_decision",
           "choices": [
             {
-              "text": "出ます。俺の一台が初めての人にどう届くか知りたい",
+              "text": "出ます。……すみません、返事、早かったですか？",
               "next": "accept"
             },
             {
