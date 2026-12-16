@@ -82,7 +82,6 @@ nav small{opacity:.76;font-size:14px}
   box-shadow:0 3px 6px #0c061d,0 0 .1em var(--glow),0 0 .29em var(--aura);transition:scale .2s}
 .gem:before{content:"";position:absolute;inset:1.6px;border-radius:inherit;z-index:-1;box-shadow:inset 0 0 0 2px #180b268c,inset 0 0 0 3px var(--shine);background:radial-gradient(circle at 50% 20%,var(--top),var(--base) 78%)}
 .gem img,.seal img,.detail img,.row img{position:absolute;width:60%;height:60%}
-.gem b,.seal b,.detail b,.row i b{font:700 .32em Georgia,serif}
 .node[data-status=far] .gem img:not(.face),.node[data-status=short] .gem img{opacity:.69;filter:sepia(.4) hue-rotate(209deg)}
 .node.notable{--rim:#ffd273;--top:#77513c;--size:.61em}
 .node.skill{--size:.68em;filter:drop-shadow(0 3px 4px #10081b)}
@@ -90,8 +89,6 @@ nav small{opacity:.76;font-size:14px}
 .skill .gem img{width:52%;height:52%}
 .gate .gem{transform:rotate(45deg);border-radius:13%;width:.48em;height:.48em}
 .gate .fire{transform:rotate(-45deg);width:74%;height:74%}
-.lesson{--size:.68em}
-.gem .face,.seal .face,.detail .face,.row .face{border-radius:50%;width:89%;height:89%;object-fit:cover}
 .node[data-status=sealed]{color:#c2accd;--rim:#9685aa}
 .node[data-status=unlocked]{--top:var(--tint);--base:var(--tone);--rim:var(--light);--shine:var(--tint);--glow:var(--tint);--aura:var(--tone)}
 .node[data-status=available],.node.trail{--top:#85483f;--base:#3c1b30;--rim:#ffdf99;--shine:#ebaf627d;--glow:#ffd779;--aura:#ffa44c8c}
@@ -256,7 +253,6 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
   overflow:hidden;background:#191225;box-shadow:0 0 30px #06020ddd,0 0 10px #fbce7680;border:1px solid var(--gold);border-radius:10px;
   display:flex;align-items:center;justify-content:flex-end;animation:reward 2.3s both}
 .reward img{position:absolute;inset:0 auto 0 0;width:85%;height:100%;object-fit:cover;object-position:left center;mask-image:linear-gradient(90deg,black 20%,transparent 85%)}
-.reward img.face{object-fit:contain;width:36%}
 .reward div{position:relative;text-align:right;padding:15px;width:68%;text-shadow:0 1px 4px #100218}
 .reward small{display:block;letter-spacing:.22em;margin-bottom:6px;color:var(--gold)}
 .reward strong{font-size:20px}
@@ -272,22 +268,18 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
   left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.28);
   background:center/100% 100% no-repeat}
 #map.overview .motif{opacity:var(--motif-opacity,.2)}
-[data-board=body] .motif{--motif-opacity:.16;background-image:url(butterfly.webp)}
+.butterfly{display:none;width:100%;height:100%;stroke:none}
+[data-board=body] .butterfly{display:block}
 [data-board=wisdom] .motif{background-image:url(tree.webp);height:calc(var(--cell)*10);top:calc(var(--cell)*-6.85)}
-/* 感覚の紋から広がる水の輪。道と見分けられるよう、光が当たったところだけ浮かせる。 */
 [data-board=sense] .motif{
-  height:calc(var(--cell)*11);top:calc(var(--cell)*-5.5);
-  background:radial-gradient(closest-side,
-    #318cd177,transparent 22%,#3988d055 29%,#92defc 30%,transparent 31%,
-    transparent 45%,#3289c888 49%,#77d7ff 49.5%,transparent 50%,
-    transparent 68%,#3993e66b 71%,#8adfff 72%,transparent 72.5%,
-    transparent 87%,#388de673 90%,#73bef1 91%,transparent 92%);
-  mask-image:conic-gradient(from 10deg,#0002,#000 15%,#0002 33%,#000 49%,#0002 66%,#000 78%,#0002)}
+  --motif-opacity:.35;background-image:url(dragon.webp);transform:translate(.2%,2%) rotate(-12deg) scale(.95);
+  /* 顔だけ少し濃くし、胴と尾は道の奥に沈める。 */
+  mask-image:radial-gradient(ellipse 25% 22% at 64% 31%,#000 13%,#0008 100%);
+  height:calc(var(--cell)*11);top:calc(var(--cell)*-5.5)}
 #map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:#d5c7efae;stroke-width:3.2}
 .mini .node{--size:.65em}
-.mini .node.skill,.mini .node.lesson{--size:.77em}
+.mini .node.skill{--size:.77em}
 .mini .gem:before{inset:1.75px}
-.mini .gem .face{width:87%;height:87%}
 .mini .node[aria-pressed=true] .cursor{inset:-.09em}
 .tools #learn{font-size:14px;gap:5px;padding:0 17px 0 13px;border-color:#e8c889;color:var(--gold);background:linear-gradient(#483044,#221427);box-shadow:inset 0 1px #ffdea52e,0 0 15px #f2b35725}
 #learn svg{width:12px}
@@ -314,6 +306,68 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
 #map .roads path{filter:drop-shadow(0 1px 2px #0e0320)}
 #map .roads :is(.lit,.route){filter:drop-shadow(0 0 5px var(--tint));stroke-width:5.5}
 #map .roads .near{stroke-width:4}
+
+/* 人のマス。会うまでは銀の錠、出会った人は金の額と本人の色で区別する。 */
+.node.lesson.unknown{--size:.64em;--rim:#9189ab;--top:#342e4c;--base:#171527}
+.clasp{width:53%;height:53%;color:#c9c4e1;filter:drop-shadow(0 1px 1px #050315)}
+.node.unknown .gem:after{content:"";position:absolute;inset:5%;rotate:45deg;border:1px solid #9188ad96;border-radius:26%}
+.node.unknown[aria-pressed=true] .clasp{color:var(--light)}
+#card.unknown .seal{background:#2a243c;box-shadow:0 0 0 3px #1d102a,0 0 0 4px #877fa1;border-color:#9590b3}
+#card.unknown .meta span,#card.unknown #payment{color:#ccc7dc}
+.node.lesson:not(.unknown){--size:.78em;--rim:#ffda8e}
+.lesson:not(.unknown) .gem{background:#160e23}
+.cameo{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 45% 70%,var(--accent),#21152c 84%);
+  box-shadow:0 0 .17em color-mix(in srgb,var(--accent) 55%,transparent)}
+.cameo .face{border-radius:50%;width:94%;height:94%;object-fit:cover}
+.cameo .mount{color:#ffe19b;width:128%;height:128%;position:absolute;stroke-width:2.6;filter:drop-shadow(0 1px 1px #381d11)}
+.lesson[data-status=unlocked] .cameo{box-shadow:0 0 .2em var(--tint),0 0 .3em var(--tone)}
+.lesson[data-status=unlocked] .mount{color:var(--light)}
+.node.lesson:not(.unknown)[aria-pressed=true] .gem{scale:1.04}
+.node.lesson:not(.unknown) .cursor{inset:-.12em}
+.node.lesson[data-status=sealed] em,.mini .node.lesson[data-status=unlocked] em{
+  display:grid;place-items:center;right:-6%;bottom:-6%;padding:0;font-size:.21em;width:1.45em;height:1.45em}
+.node.lesson[data-status=sealed] em{color:#fff2dc;border-color:#e7c895;background:#2e233c}
+.node.lesson[data-status=sealed] em svg{width:1em;height:1em;stroke-width:2.6}
+#card.character,.reward.character,.bond{
+  border-color:#ffda88;
+  background:radial-gradient(ellipse at left top,color-mix(in srgb,var(--accent) 28%,transparent),transparent 63%),linear-gradient(116deg,#322038,#181125 58%,#30203b)}
+#card.character:before{border-color:#f8cd874f}
+.character .seal{width:84px;height:84px;box-shadow:none;border:0}
+.character .seal:before{display:none}
+.character .seal img{filter:none}
+.character .copy{gap:24px}
+.character .meta{color:var(--accent)}
+.character h2{text-shadow:0 1px 5px #0d061e;color:#ffebbb}
+.character[data-status=sealed] .meta span{color:#ffcbcb}
+.bond{margin:16px 0 12px;min-height:115px;padding:12px 5px 12px 42%;position:relative;
+  border:1px solid #ffda8880;border-radius:12px;overflow:hidden;text-align:center;display:grid;align-items:center}
+.bond .face,.reward.character img.face{
+  position:absolute;width:43%;height:100%;bottom:0;left:0;top:auto;
+  object-fit:contain;object-position:center bottom;mask-image:linear-gradient(to right,#000 88%,transparent);filter:drop-shadow(2px 2px 10px #0d062a)}
+.bond strong{font-size:24px;display:block;margin:0 0 5px;color:var(--accent)}
+.bond span{display:block;color:var(--gold);font-size:14px}
+.bond .hearts{font-size:18px;letter-spacing:.1em}
+.hearts b{color:#685872}
+.hearts .lit{color:#ff99aa;text-shadow:0 0 6px #ed508a77}
+.reward.character{width:min(92%,395px);height:115px}
+.reward.character div{padding:12px 16px 12px 0;width:60%}
+.reward.character small{color:var(--accent);letter-spacing:.04em}
+.reward.character strong{font-size:clamp(16px,5.2vw,21px)}
+.reward.character:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 38%,#fff5d05e,transparent 62%);animation:glint 1s both}
+@keyframes glint{from{translate:-100%}to{translate:100%}}
+@media(max-width:740px){
+  .character .seal{width:62px;height:62px}
+  .character .copy{gap:17px}
+  .character .meta{gap:6px}
+}
+@media(max-width:365px),(max-height:660px){
+  .character .seal{width:46px;height:46px}
+  .character .copy{gap:13px}
+  .character .meta{gap:4px}
+  .reward.character{height:90px}
+}
 
 /* 灯し方の練習。対象と次の操作を同じ画面に収める。 */
 .learning .tools,.learning [data-act=detail],#skip[hidden]{display:none}

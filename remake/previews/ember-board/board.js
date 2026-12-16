@@ -13,6 +13,7 @@ import {
   statTotal,
   perkOf,
   perkIcon,
+  hasMet,
   lessonKnown,
   lessonLock,
   lightNodes,
@@ -47,6 +48,10 @@ const pic = (src, cls = "") => `<img class="${cls}" alt="" draggable="false" src
 const art = (key) => "../../img/ui/growth_board/" + key + ".webp";
 const fire = (k) => pic(art("hidane_" + k), "fire");
 const people = { minto: "みんと", hiyori: "ひより", tsumugi: "つむぎ", sumi: "スミさん", adam: "アダム", naru: "なる" };
+const accents = {
+  minto: "#77efd2", hiyori: "#ffab98", tsumugi: "#e4a5ff",
+  sumi: "#92b5f3", adam: "#f89073", naru: "#ffd077",
+};
 const plane = $("#plane"),
   dialog = $("dialog");
 let g,
@@ -62,11 +67,29 @@ const nodes = () => maps[board];
 const status = (n) => nodeStatus(n, g, view);
 const available = () => nodes().filter((n) => status(n) === "available");
 const hidden = (n) => n.kind === "lesson" && !lessonKnown(n, g);
-const title = (n) => (hidden(n) ? "？？？" : perkOf(n)?.notable?.name || perkOf(n)?.name || n.name);
-const desc = (n) => (hidden(n) ? "物語を進めて、この人に出会おう" : perkOf(n)?.short || n.short);
+const known = (n) => n.kind === "lesson" && !hidden(n);
+const title = (n) => {
+  if (hidden(n)) return hasMet(n.who) ? "まだ秘めた力" : "まだ見ぬ縁";
+  return perkOf(n)?.notable?.name || perkOf(n)?.name || n.name;
+};
+const desc = (n) => {
+  if (hidden(n)) return hasMet(n.who) ? "物語が進むとスキルが見える" : "出会うと顔とスキルがわかる";
+  return perkOf(n)?.short || n.short;
+};
+const portrait = (n) => pic("../../img/ui/face_icons/new/face_" + n.who + ".webp", "face");
+const clasp = `<svg class="clasp" viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M9 14V10a7 7 0 0 1 14 0v4" stroke-width="3"/>
+  <path fill="currentColor" fill-rule="evenodd" stroke="none"
+    d="M6 12h20q2 0 2 2v10q0 2-2 2l-10 4-10-4q-2 0-2-2V14q0-2 2-2ZM16 16a2.6 2.6 0 0 0-1.35 4.8l-.8 3.3h4.3l-.8-3.3A2.6 2.6 0 0 0 16 16Z"/>
+</svg>`;
+const mount = `<svg class="mount" viewBox="-50 -50 100 100" aria-hidden="true">
+  <circle r="39" stroke-width="2.7"/>
+  <path d="M-40-14Q-34-34-13-40 M13-40Q34-34 40-14 M40 14Q34 34 13 40 M-13 40Q-34 34-40 14"/>
+  <path fill="currentColor" stroke="none" d="M0-50 5-43 0-36-5-43ZM0 50 5 43 0 36-5 43ZM-50 0-43-4-38 0-43 4ZM50 0 43-4 38 0 43 4Z"/>
+</svg>`;
 const picture = (n) => {
-  if (hidden(n)) return "<b>?</b>";
-  if (n.kind === "lesson") return pic("../../img/ui/face_icons/new/face_" + n.who + ".webp", "face");
+  if (hidden(n)) return clasp;
+  if (known(n)) return `<span class="cameo" style="--accent:${accents[n.who]}">${portrait(n)}${mount}</span>`;
   if (n.kind === "gate") return fire(n.board);
   return pic(art("icons/" + (n.kind === "skill" ? "skill_" + n.id : perkIcon(n.perk))));
 };
@@ -85,7 +108,7 @@ const type = (n) =>
 function reason(n) {
   const st = status(n);
   if (st === "sealed") {
-    if (hidden(n)) return "未遭遇";
+    if (hidden(n)) return hasMet(n.who) ? "物語の先" : "未対面";
     const lock = lessonLock(n, view.unlocked);
     return lock.battle ? "1対1で勝つ" : `♥${lock.heartNow} / ${n.need}`;
   }
@@ -197,8 +220,8 @@ function renderMap() {
             : n.kind === "skill" || n.cost > 1
               ? fire("any") + n.cost
               : "";
-      return `<button data-id="${n.id}" class="node ${n.kind}${n.notable ? " notable" : ""}${route.includes(n.id) ? " trail" : ""}"
-      data-status="${st}" aria-pressed="${current}" aria-label="${title(n)}　${reason(n)}" tabindex="${current ? 0 : -1}"
+      return `<button data-id="${n.id}" class="node ${n.kind}${hidden(n) ? " unknown" : ""}${n.notable ? " notable" : ""}${route.includes(n.id) ? " trail" : ""}"
+      data-status="${st}" aria-pressed="${current}" aria-label="${known(n) ? people[n.who] + "の" : ""}${title(n)}　${reason(n)}" tabindex="${current ? 0 : -1}"
       style="left:calc(var(--cell)*${n.gx});top:calc(var(--cell)*${n.gy})">
       <i class="gem">${picture(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
       ${mark ? `<em>${mark}</em>` : ""}${current ? '<i class="cursor"></i>' : ""}
@@ -217,6 +240,9 @@ function renderCard() {
   const label = reason(n);
   const card = $("#card");
   card.dataset.status = st;
+  card.classList.toggle("character", known(n));
+  card.classList.toggle("unknown", hidden(n));
+  card.style.setProperty("--accent", known(n) ? accents[n.who] : "");
   $(".copy").innerHTML = `<div class="seal">${picture(n)}</div><div class="text">
     <div class="meta">${type(n)}<span>${label}</span></div>
     <h2>${title(n)}</h2>
@@ -229,14 +255,14 @@ function renderCard() {
       : st === "unlocked"
         ? svg("check") + label
         : hidden(n)
-          ? "人のマス"
+          ? "物語を進めよう"
           : !pay && n.kind === "gate"
             ? "色の火 × 1"
             : price(k, n.cost);
   const primary = $("#primary");
   primary.disabled = st === "sealed";
   primary.innerHTML = ready
-    ? svg("flame") + "灯す"
+    ? svg("flame") + (known(n) ? "習得する" : "灯す")
     : st === "far"
       ? "道順を見る"
       : st === "sealed"
@@ -365,15 +391,38 @@ function skillImage(n) {
 function reward(n) {
   const banner = document.createElement("div");
   banner.className = "reward";
-  banner.innerHTML =
-    (n.kind === "skill" ? skillImage(n) : picture(n)) + `<div><small>スキル習得</small><strong>${title(n)}</strong></div>`;
+  banner.setAttribute("role", "status");
+  if (known(n)) {
+    banner.classList.add("character");
+    banner.style.setProperty("--accent", accents[n.who]);
+    banner.innerHTML = `${portrait(n)}<div><small>${people[n.who]}のスキル習得</small><strong>${title(n)}</strong></div>`;
+  } else {
+    banner.innerHTML = skillImage(n) + `<div><small>スキル習得</small><strong>${title(n)}</strong></div>`;
+  }
   $("#map").append(banner);
   setTimeout(() => banner.remove(), 2300);
+}
+
+function characterDetail(n) {
+  // 正体が分かるまでは、内部の場面名や人物ごとの条件も見せない。
+  if (hidden(n)) {
+    const hint = hasMet(n.who) ? "物語をもう少し進めると、このマスの中身がわかります。"
+      : "物語の中でこの人に出会うと、顔とスキルが見えるようになります。";
+    return sheet(title(n), `<div class="detail"><i>${clasp}</i>人のマス　${reason(n)}</div><p>${hint}</p>`);
+  }
+  const name = people[n.who], lock = lessonLock(n, view.unlocked);
+  const condition = n.rival ? `${name}との1対1で勝利` : n.need ? `${name}との好感度 ♥${n.need}` : "灯したマスから道をつなぐ";
+  const hearts = n.need ? `<span class="hearts" aria-label="好感度 ${lock?.heartNow ?? n.need} / ${n.need}">
+    ${Array.from({length:n.need}, (_, i) => `<b class="${i < (lock?.heartNow ?? n.need) ? "lit" : ""}">♥</b>`).join("")}</span>` : "";
+  sheet(title(n), `<div class="bond" style="--accent:${accents[n.who]}">
+    ${portrait(n)}<div><strong>${name}</strong>${hearts}<span>${reason(n)}</span></div></div>
+    <p>${n.text}</p>${status(n) === "unlocked" ? "" : `<h3>習得条件</h3><p>${condition}</p>`}`);
 }
 
 function detail() {
   const n = selected,
     p = perkOf(n);
+  if (n.kind === "lesson") return characterDetail(n);
   let extra = n.kind === "skill" ? skillImage(n) : "";
   const note = overlapNote(n, g, view.unlocked);
   if (note) extra += `<p>${note}</p>`;
@@ -381,14 +430,10 @@ function detail() {
   if (n.feature) extra += `<p>✦ ${FEATURES[n.feature].text}</p>`;
   if (n.kind === "gate")
     extra += "<p>ひし形には色の火を使います。この盤と同じ色が先に選ばれ、なければ別の色でも灯せます。</p>";
-  if (n.kind === "lesson" && !hidden(n)) {
-    const who = people[n.who];
-    extra += `<p>${n.rival ? who + "との1対1で勝利すると" : n.need ? who + "との好感度が♥" + n.need + "になると" : "道がつながると"}灯せます。</p>`;
-  }
   sheet(
     title(n),
     `<div class="detail"><i>${picture(n)}</i>${type(n)}　${reason(n)}</div>
-    <p>${hidden(n) ? desc(n) : p?.text || n.text}</p>${extra}${n.scene ? "<p>効く場面　" + n.scene + "</p>" : ""}`
+    <p>${p?.text || n.text}</p>${extra}${n.scene ? "<p>効く場面　" + n.scene + "</p>" : ""}`
   );
 }
 function skills() {
@@ -427,7 +472,8 @@ function help() {
     "盤の見方",
     `<h3>光るマスから、道を伸ばす</h3>
     <p>マスを選ぶと効果と費用がわかります。「灯す」を押すと火を使い、隣へ進めます。✓ は灯した印です。</p>
-    <p class="legend">${fire("any")} 火種</p><p>丸は能力、六角はスキル。顔のマスでは、その人のスキルを覚えます。金のマスは効果が大きめです。</p>
+    <p class="legend">${fire("any")} 火種</p><p>丸は能力、六角はスキル。金のマスは効果が大きめです。</p>
+    <p class="legend">${svg("lock")} 人のマス</p><p>出会うと錠が顔に変わります。顔に小さな錠が残っていたら、「詳しく」で好感度や勝負の条件を確認できます。</p>
     <p class="legend">${BOARD_KEYS.map(fire).join("")} 色の火</p><p>ひし形のマス専用です。まず盤と同じ色から使います。</p>
     <h3>遠くのマスまで進むには</h3>
     <p>盤をなぞって移動し、ピンチで拡大・縮小。「全体」で見渡して、気になるマスを選び、「道順を見る」で道をたどれます。</p>
