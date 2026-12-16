@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import test from 'node:test';
 import { chapterDay } from '../js/core/chapter-clock.js';
 import { chapterFeatureEnabled } from '../js/core/chapter-features.js';
-import { invitationSlots } from '../js/daily/invitations.js';
+import { invitationSlots, invitationReminderMessages } from '../js/daily/invitations.js';
 
 const source = await fs.readFile(new URL('../js/daily/phone.js', import.meta.url), 'utf8');
 const mediaCatalog = JSON.parse(await fs.readFile(new URL('../data/lime_media.json', import.meta.url), 'utf8'));
@@ -66,7 +66,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     'lime-pacing.js': { LIME_PACING: { softCap: 2, hardCap: 3, backlog: 3, quietDays: 2 }, isWorkInvite: m => ['__sumi_baito__', '__mukai_baito__'].includes(m?.accept_event),
       storyPaceClass: () => 'must', pacingHistory: () => ({ lastBySender: new Map(), lastAny: -Infinity, yesterday: 0, unread: 0 }), overdue: () => 1.5, urgency: () => 1, dayCap: () => 2, bondInvitation: () => false },
     // 交通費が掛かるのは柚ヶ谷の映画の誘い（サメちゃん）だけ。この試験の誘いは店内・地元なので 0 円
-    'invitations.js': { invitationCost: () => cost, invitationTravelFare: () => 0, invitationSlots, storeInvitationSpot: noop, visitReminderSpot: noop, invitationVisitSpot: noop, immediateInvitation: () => false, missedInvitationNote: () => null },
+    'invitations.js': { invitationCost: () => cost, invitationTravelFare: () => 0, invitationSlots, invitationReminderMessages, storeInvitationSpot: noop, visitReminderSpot: noop, invitationVisitSpot: noop, immediateInvitation: () => false, missedInvitationNote: () => null },
   };
   const context = vm.createContext({ console, setTimeout: (fn, ms) => { const id = {}; timers.set(id, { fn, ms }); return id; }, clearTimeout: id => timers.delete(id), requestAnimationFrame: noop, document: {}, Math, Date, Set, Promise });
   const modules = new Map();

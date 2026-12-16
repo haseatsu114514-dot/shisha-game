@@ -23,6 +23,7 @@ import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
 import { giftOpen } from "../core/scene-motions.js";
 import { isLover, romanceRouteOpen } from "./romance.js";
+import { invitationReminderMessages } from "./invitations.js";
 import { VISIT_SEQ, storyCount, hasContact } from "./spots.js";
 import { hiyoriRoute, hiyoriStoriesDone, hiyoriFinaleReady } from "../core/hiyori-route.js";
 import { noorStoriesDone } from "../chapters/ch4-desert-progress.js";
@@ -460,7 +461,7 @@ export function bondInvites({ tournamentDay = false } = {}) {
     const msgId = `${template.id}_c${state.chapter || 1}_d${state.day}`;
     if (state.limeRead.includes(msgId)) continue;
     out.push({ ...template, id: msgId, origin_id: template.id, important: true,
-      messages: sent.length && template.reminder_text ? [template.reminder_text, ...template.messages] : template.messages });
+      messages: sent.length ? invitationReminderMessages(template) : template.messages });
   }
   return out;
 }
