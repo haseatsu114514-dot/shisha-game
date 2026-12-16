@@ -208,8 +208,9 @@ await suite("rokuro-workshop", async check => {
     assert.equal(gear.art.id, "rokuro_hira");
     assert.equal(gear.art.src, gear.expectedArt[0], "装備した器と焼き上がり見本の形・釉薬が一致する");
     assert.deepEqual(gear.glaze, gear.expectedArt, "温度計にもその器の藍と朱を重ねる");
-    assert.deepEqual(gear.offsets, [["-100%", "0%"], ["-100%", "-300%"]], "示温釉は同じ向きの2コマを重ねる");
-    assert.deepEqual([gear.art.width, gear.art.height], [1280, 1920], "320角の4列×6段");
+    assert.deepEqual(gear.offsets, [["0%", "0%"], ["0%", "-100%"]], "示温釉は同じ向きの2コマを重ねる");
+    assert.deepEqual([gear.art.width, gear.art.height], [320, 640], "静止表示は同じ解像度の藍・朱2コマだけ");
+    assert.match(gear.art.src, /\/rokuro\/still\/blender-hagal-hira\.webp$/);
     assert.equal(gear.art.finish, "", "焼き上がりの色はフィルターで変えない");
     assert(gear.vessels.every(({ src }) => src.includes("blender-hagal-hira.webp")), "配合・詰め方でも同じ平ハガル");
     assert.equal(gear.vessels[0].leaves, "");
