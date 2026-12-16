@@ -14,7 +14,7 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 body:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(#0d061977,transparent 27%,transparent 74%,#0d0619cc),url(sky.webp) center bottom/100% 100% no-repeat}
+  background:linear-gradient(#0d061977,transparent 27%,transparent 74%,#0d0619cc),url(mist.webp) center bottom/100% 100% no-repeat}
 h1,h2,h3,p{margin:0}
 h1,h2,h3,strong{font-family:var(--serif);font-weight:700;line-height:1.28}
 button{font:inherit;color:inherit;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:filter .15s}
@@ -57,11 +57,11 @@ nav span{font:700 17px Georgia,serif}
 nav small{opacity:.76;font-size:14px}
 
 /* 盤の道と灯り */
-#map{position:relative;overflow:clip;touch-action:none;cursor:grab;mask-image:linear-gradient(transparent,#000 5%,#000 97%,transparent)}
+#map{position:relative;overflow:clip;touch-action:none;cursor:grab;}
 #map:active{cursor:grabbing}
-#plane{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-#plane.smooth{transition:transform .36s cubic-bezier(.2,.74,.24,1)}
-.roads{position:absolute;width:calc(var(--cell)*14);height:calc(var(--cell)*11);left:calc(var(--cell)*-7);top:calc(var(--cell)*-9);stroke:#a58cba;stroke-width:2.4;opacity:.94}
+#plane,#painting{transform:var(--camera);position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#map.smooth :is(#plane,#painting){transition:transform .36s cubic-bezier(.2,.74,.24,1)}
+.roads{position:absolute;width:calc(var(--cell)*13);height:calc(var(--cell)*13);left:calc(var(--cell)*-6.5);top:calc(var(--cell)*-7);stroke:#a58cba;stroke-width:2.4;opacity:.94}
 .roads path{stroke:#b799cf91}
 .roads .near{stroke:#f8d6a9;stroke-width:3}
 .roads .lit,.roads .route{stroke:var(--light);stroke-width:4;filter:drop-shadow(0 0 3px var(--tint)) drop-shadow(0 0 6px var(--tint))}
@@ -173,12 +173,12 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
   header{display:grid;grid-template-columns:1fr auto;row-gap:9px;padding:0 0 10px;width:min(94%,600px)}
   #wallet{position:relative;translate:none;left:auto;grid-area:2 / 1 / 3 / 3;justify-content:space-evenly;padding:9px 0}
   #wallet span{padding:0;justify-content:center;flex:1}
-  body:before{background-size:cover,cover;background-position:center,23% bottom}
+  body:before{background-size:cover,cover;background-position:center,center bottom}
   nav:before,nav:after{display:none}
 }
 @media(max-width:740px){
   body{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
-  body:before{background-size:100% 100%,auto 89%;background-position:center,left 15.5% top 20%;background-color:#13061d;mask-image:linear-gradient(transparent,#000 9%)}
+  body:before{background-size:100% 100%,auto 100%;background-position:center,left 13% bottom;background-color:#13061d;mask-image:linear-gradient(transparent,#000 9%)}
   .title{gap:5px}
   .emblem{width:29px;height:34px}
   h1{font-size:24px}
@@ -262,3 +262,73 @@ footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
 .spark{position:absolute;width:.038em;height:.09em;border-radius:50%;background:var(--light);box-shadow:0 0 5px 1px var(--tint);animation:scatter .68s ease-out both}
 @keyframes reward{0%,100%{opacity:0;transform:translateY(-18px)}15%,85%{opacity:1;transform:none}}
 @keyframes scatter{0%{transform:rotate(var(--angle)) translateY(.22em)}100%{transform:rotate(var(--angle)) translateY(.94em);opacity:0}}
+
+/* 墨色の余白を抜き、灯す前から道の向こうに盤の絵が見えるようにする。 */
+.motif{position:absolute;pointer-events:none;background:center/100% 100% no-repeat;opacity:.52;
+  width:calc(var(--cell)*11);height:calc(var(--cell)*10.5);left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.28);
+  background-image:url(butterfly.webp)}
+[data-board=sense] .motif{background-image:url(koi.webp);height:calc(var(--cell)*11);top:calc(var(--cell)*-5.5);opacity:.42}
+[data-board=wisdom] .motif{background-image:url(tree.webp);height:calc(var(--cell)*10);top:calc(var(--cell)*-6.85);opacity:.53}
+#painting{mix-blend-mode:screen;pointer-events:none}
+#map:not(.mini) .motif{opacity:.29}
+#map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:#d5c7efae;stroke-width:3.2}
+.mini .node{--size:.65em}
+.mini .node.skill,.mini .node.lesson{--size:.77em}
+.mini .gem:before{inset:1.75px}
+.mini .gem .face{width:87%;height:87%}
+.mini .node[aria-pressed=true] .cursor{inset:-.09em}
+.tools #learn{font-size:14px;gap:5px;padding:0 17px 0 13px;border-color:#e8c889;color:var(--gold);background:linear-gradient(#483044,#221427);box-shadow:inset 0 1px #ffdea52e,0 0 15px #f2b35725}
+#learn svg{width:12px}
+#next[aria-label]+#learn{display:none}
+@media(max-width:740px){
+  #next{padding-inline:10px;gap:4px}
+  .tools #learn{font-size:13px;padding:0 11px 0 9px}
+  .zoom button{min-width:35px}
+  #overview{padding:0 10px}
+  body:before{background-size:100% 100%,auto 100%;background-position:center,center bottom}
+}
+@media(max-width:365px){
+  .tools #learn{padding:0 8px;font-size:12px}
+  .tools button{gap:3px}
+  #next{padding:0 8px}
+  #next svg+svg{display:none}
+  #overview{padding:0 7px}
+  .zoom button{min-width:31px}
+}
+.mini .node .gem:before{box-shadow:inset 0 0 0 1px #180b268c}
+.mini .node .gem img:not(.face){width:68%;height:68%;opacity:.92}
+.mini .node.skill .gem img{width:55%;height:55%}
+.mini .node[data-status=unlocked] em{display:flex;font-size:.21em}
+.mini .node[data-status=unlocked] em svg{width:1.05em;height:1.05em}
+#map .roads path{filter:drop-shadow(0 1px 2px #0e0320)}
+#map .roads :is(.lit,.route){filter:drop-shadow(0 0 5px var(--tint));stroke-width:5.5}
+#map .roads .near{stroke-width:4}
+
+/* 灯し方の練習。対象と次の操作を同じ画面に収める。 */
+.learning .tools,.learning [data-act=detail],#skip[hidden]{display:none}
+.learning :is(.utilities,#tabs)>button[inert],.learning #tabs{opacity:.62}
+.learning #level{font:700 13px Gothic,sans-serif;color:var(--gold)}
+.learning #map{cursor:default}
+#coach:not([hidden]){
+  display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;
+  width:min(94%,788px);justify-self:center;margin:4px 0 8px;padding:10px 14px;
+  border:1px solid #f7cf85;border-radius:13px;background:linear-gradient(100deg,#492535fa,#221634fa);
+  box-shadow:inset 0 0 0 3px #30172c,0 0 16px #fdb95a3b;font-size:14px}
+#step{color:var(--gold);letter-spacing:.025em}
+#tip{margin-top:2px;text-wrap:pretty}
+#skip{font-size:12px;color:#ffecd0;padding:10px;text-decoration:underline;text-underline-offset:4px}
+.learning #primary:not(:disabled){outline:2px solid #fff4b4;outline-offset:2px}
+.learning #card #primary:disabled{font:500 14px Gothic,sans-serif;box-shadow:none;background:none;opacity:.76}
+.learning #primary:disabled:before,.learning #primary:disabled:after{display:none}
+.learning .node[data-status=far],.learning .node[data-status=sealed],.learning .node[data-status=short]{opacity:.45}
+.learning .node:enabled{z-index:4;outline:none;filter:drop-shadow(0 0 10px gold)}
+.learning .node:enabled:after{
+  content:"";position:absolute;bottom:103%;width:.33em;height:.25em;clip-path:polygon(0 0,50% 100%,100% 0);
+  background:#fff4a7;animation:point .72s ease-in-out infinite alternate}
+.learning .node:enabled:before{content:"";position:absolute;inset:-.04em;border-radius:50%;border:2px dashed #ffed9f}
+.learning [data-practice=choose] .cursor{display:none}
+@keyframes point{to{translate:0 -9px}}
+@media(max-width:365px),(max-height:660px){
+  #coach:not([hidden]){font-size:12px;padding:7px 9px;margin:2px 0 5px}
+  #skip{font-size:11px}
+}

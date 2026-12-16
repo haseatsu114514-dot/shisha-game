@@ -30,17 +30,23 @@
     </header>
     <nav id="tabs" aria-label="盤を切り替える"></nav>
     <main id="map" aria-label="心得の盤">
+      <div id="painting"><div class="motif"></div></div>
       <div id="plane"></div>
       <div id="dust" aria-hidden="true"></div>
     </main>
     <div class="tools">
       <button id="next"></button>
+      <button id="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8Z" fill="currentColor"/></svg>練習</button>
       <div class="zoom">
         <button id="out" aria-label="縮小"></button>
         <button id="in" aria-label="拡大"></button>
         <button id="overview"></button>
       </div>
     </div>
+    <aside id="coach" aria-label="灯し方の練習" hidden>
+      <div aria-live="polite"><b id="step"></b><p id="tip"></p></div>
+      <button id="skip" aria-label="練習をやめる">中断</button>
+    </aside>
     <section id="card" aria-label="選んだマス">
       <div class="copy" aria-live="polite"></div>
       <div class="action">

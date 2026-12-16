@@ -1,5 +1,5 @@
 // 座標はマス単位。広さが変わっても同じマスを見続ける。
-export function camera(map, plane, selection) {
+export function camera(map, selection) {
   let x = 0,
     y = 0,
     scale = 1,
@@ -21,10 +21,10 @@ export function camera(map, plane, selection) {
     if (!limits) return;
     const w = map.clientWidth,
       h = map.clientHeight;
-    step = Math.min(112, Math.max(60, Math.min(w / 5.35, h / 5.35 + 5)));
+    step = Math.min(112, Math.max(60, Math.min(w / 5.9, h / 5.85 + 5)));
     space = { w, h };
-    plane.style.setProperty("--cell", step + "px");
-    minScale = Math.min(w / (limits.right - limits.left + 1.4), h / (limits.bottom - limits.top + 1.4)) / step;
+    map.style.setProperty("--cell", step + "px");
+    minScale = Math.min(w / (limits.right - limits.left + 1.74), h / (limits.bottom - limits.top + 1.74)) / step;
     minScale = Math.min(0.92, minScale);
     if (fit) overview(true);
     else focus(selection(), true);
@@ -36,10 +36,10 @@ export function camera(map, plane, selection) {
       py = h / (2 * unit) - 0.83;
     x = clamp(x, limits.left + px, limits.right - px);
     y = clamp(y, limits.top + py, limits.bottom - py);
-    plane.classList.toggle("smooth", !!smooth);
-    plane.style.transform = `translate(${w / 2 - x * unit}px,${h / 2 - y * unit}px) scale(${scale})`;
+    map.classList.toggle("smooth", !!smooth);
+    map.style.setProperty("--camera", `translate(${w / 2 - x * unit}px,${h / 2 - y * unit}px) scale(${scale})`);
     map.classList.toggle("mini", unit < 53);
-    document.querySelector("#overview span").textContent = fit ? "戻す" : "全体";
+    document.querySelector("#overview span").textContent = fit ? "寄る" : "全体";
     document.querySelector("#out").disabled = scale <= minScale;
     document.querySelector("#in").disabled = scale >= 1.85;
   }
@@ -52,10 +52,7 @@ export function camera(map, plane, selection) {
     const dx = Math.max(0, space.w / (step * scale * 2) - 0.82);
     const dy = Math.max(0, space.h / (step * scale * 2) - 0.85);
     if (center || Math.abs(n.gx - x) > dx) x = n.gx;
-    if (center || Math.abs(n.gy - y) > dy) {
-      // 紋に近い間は、上下の中央よりも起点と左右の道を見せる。
-      y = center && n.gy >= -2 ? Math.max(n.gy, Math.min(n.gy + dy, limits.bottom - dy)) : n.gy;
-    }
+    if (center || Math.abs(n.gy - y) > dy) y = n.gy;
     draw(true);
   }
   function overview(on = !fit) {
@@ -93,6 +90,7 @@ export function camera(map, plane, selection) {
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y) };
   }
   map.addEventListener("pointerdown", (e) => {
+    if (map.hasAttribute("data-practice")) return;
     if (e.button !== 0 || pointers.size >= 2) return;
     dragged = pointers.size > 0;
     pointers.set(e.pointerId, local(e));
@@ -117,19 +115,27 @@ export function camera(map, plane, selection) {
   map.addEventListener(
     "click",
     (e) => {
-      if (dragged && e.detail) e.stopPropagation();
+      if (!map.hasAttribute("data-practice") && dragged && e.detail) e.stopPropagation();
     },
     true
   );
   map.addEventListener(
     "wheel",
     (e) => {
-      if (e.ctrlKey) return;
+      if (e.ctrlKey || map.hasAttribute("data-practice")) return;
       e.preventDefault();
       zoom(Math.exp(-e.deltaY * 0.0015), local(e));
     },
     { passive: false }
   );
   new ResizeObserver(resize).observe(map);
-  return { measure, focus, zoom, overview };
+  function savePosition() {
+    const position = { x, y, scale, fit };
+    return () => {
+      if (position.fit || position.scale <= minScale) return overview(true);
+      ({ x, y, scale, fit } = position);
+      draw(true);
+    };
+  }
+  return { measure, focus, zoom, overview, savePosition };
 }

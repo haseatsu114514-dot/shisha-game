@@ -1,14 +1,13 @@
 // 本編とは別ページの試遊用。保存は呼ばず、判定・支払い・習得は本編に任せる。
-import { newGame } from "../../js/core/state.js";
+import { newGame, newState, enterEphemeralState } from "../../js/core/state.js";
 import { ensureGrowth, HIDANE_KEYS, totalExpFor } from "../../js/core/growth.js";
 import {
   BOARD_KEYS,
   BOARD_JA,
   HIDANE_NAME,
   HUB,
-  NODE_BY_ID,
+  overlapNote,
   FEATURES,
-  boardNodes,
   boardRoutes,
   statCount,
   statTotal,
@@ -22,6 +21,7 @@ import {
   paymentFor,
   replay,
 } from "../../js/core/growth-board.js";
+import { byID as NODE_BY_ID, maps } from "./constellations.js";
 import { camera } from "./camera.js";
 
 const $ = (s) => document.querySelector(s);
@@ -54,10 +54,11 @@ let g,
   selected,
   view,
   guide,
+  practice,
   sound = true,
   audio;
-const cam = camera($("#map"), plane, () => selected);
-const nodes = () => boardNodes(board);
+const cam = camera($("#map"), () => selected);
+const nodes = () => maps[board];
 const status = (n) => nodeStatus(n, g, view);
 const available = () => nodes().filter((n) => status(n) === "available");
 const hidden = (n) => n.kind === "lesson" && !lessonKnown(n, g);
@@ -140,7 +141,7 @@ function switchBoard(k) {
   selected = available().find((n) => n.gx === 0) || available()[0] || nodes()[0];
   render();
   cam.measure(nodes());
-  cam.overview(false);
+  cam.overview(true);
 }
 function render() {
   $(".reward")?.remove();
@@ -176,7 +177,8 @@ function renderMap() {
         a = other.gx * 100,
         b = other.gy * 100;
       // 道を少したわませ、両端を隣の紋の下に隠す。
-      const d = `M${x} ${y} Q${(x + a) / 2 + (b - y) * 0.13} ${(y + b) / 2 + (x - a) * 0.13} ${a} ${b}`;
+      const bend = board === "sense" ? Math.sign(x*b-y*a) * (Math.hypot(a-x,b-y)<180 ? .09 : .12) : (x+a>0 ? .1 : -.1);
+      const d = `M${x} ${y} Q${(x + a) / 2 + (b - y) * bend} ${(y + b) / 2 + (x - a) * bend} ${a} ${b}`;
       // 連結順に関係なく、点線は灯した側から選んだマスへ流す。
       const reverse = path && route.indexOf(n.id) < route.indexOf(id);
       lines.push(`<path class="${cls}${reverse ? " reverse" : ""}" d="${d}"/>`);
@@ -203,7 +205,7 @@ function renderMap() {
     </button>`;
     })
     .join("");
-  plane.innerHTML = `<svg class="roads" viewBox="-700 -900 1400 1100" aria-hidden="true">${lines.join("")}</svg>${hub}${cells}`;
+  plane.innerHTML = `<svg class="roads" viewBox="-650 -700 1300 1300" aria-hidden="true">${lines.join("")}</svg>${hub}${cells}`;
 }
 
 const price = (k, amount) => `<span class="cost">${fire(k)}${HIDANE_NAME[k]} <b>× ${amount}</b></span>`;
@@ -373,6 +375,8 @@ function detail() {
   const n = selected,
     p = perkOf(n);
   let extra = n.kind === "skill" ? skillImage(n) : "";
+  const note = overlapNote(n, g, view.unlocked);
+  if (note) extra += `<p>${note}</p>`;
   if (p?.notable) extra += `<p>${p.notable.text}</p>`;
   if (n.feature) extra += `<p>✦ ${FEATURES[n.feature].text}</p>`;
   if (n.kind === "gate")
@@ -429,11 +433,90 @@ function help() {
     <p>盤をなぞって移動し、ピンチで拡大・縮小。「全体」で見渡して、気になるマスを選び、「道順を見る」で道をたどれます。</p>
     <p>上の本で灯したマスを確認できます。盤の名前の横は、基本の能力マスを灯した数です。</p>
     <p>この試遊は本編のセーブに影響しません。ページを開き直すと最初の状態に戻ります。</p>`,
-    '<button data-act="reset">試遊をやり直す</button>'
+    '<button data-act="learn">灯し方を練習</button><button data-act="reset">試遊をやり直す</button>'
   );
 }
 
+// 練習では本編と同じ消費・つながりを試す。途中で抜けても元の残高と道案内に戻る。
+function learn() {
+  if (dialog.open) dialog.close();
+  const temp = newState();
+  practice = {
+    previous: { g, board, selected, view, guide },
+    restore: enterEphemeralState(temp),
+    position: cam.savePosition(),
+  };
+  g = ensureGrowth(temp);
+  g.earned = 5;
+  g.hidane.any = 4;
+  g.colorIssued.body = g.hidane.body = 1;
+  lightNodes(["B1"]);
+  document.body.classList.add("learning");
+  $("#level").textContent = "練習中";
+  $("#coach").hidden = false;
+  for (const el of document.querySelectorAll("#tabs,#summary,#wallet,#help")) el.inert = true;
+  switchBoard("body");
+  select(NODE_BY_ID.B4, true);
+  teach("start");
+}
+function finishPractice() {
+  practice.restore();
+  ({ g, board, selected, view, guide } = practice.previous);
+  document.body.dataset.board = board;
+  document.body.classList.remove("learning");
+  $("#level").innerHTML = `Lv. <b>${g.level}</b>`;
+  $("#coach").hidden = true;
+  $("#map").removeAttribute("data-practice");
+  for (const el of document.querySelectorAll("#tabs,#summary,#wallet,#help")) el.inert = false;
+  render();
+  cam.measure(nodes());
+  practice.position();
+  practice = null;
+  (guide ? $("#next") : $("#learn")).focus({ preventScroll: true });
+}
+const steps = {
+  start: ["1 / 3　丸は能力のマス", "白い火種で「人柄」を灯そう。"],
+  choose: ["2 / 3　隣に道がつながった！", "矢印の六角形を選ぼう。", "選択待ち"],
+  skill: ["2 / 3　六角形はスキル", "火種２つで「聞き上手」を灯そう。"],
+  learned: ["聞き上手を習得！", "次は、少し先のひし形まで進もう。", "次へ"],
+  gate: ["3 / 3　ひし形は色のマス", "赤い「紅火」を１つ使って灯そう。"],
+  done: ["練習完了！", "遠いマスを選ぶと「道順を見る」で行き方がわかるよ。", "盤に戻る"],
+};
+function teach(step) {
+  practice.step = step;
+  $("#map").dataset.practice = step;
+  const [heading, tip, action] = steps[step];
+  $("#step").textContent = heading;
+  $("#tip").textContent = tip;
+  $("#skip").hidden = step === "done";
+  const button = $("#primary");
+  if (action) button.textContent = action;
+  button.disabled = step === "choose";
+  for (const n of plane.querySelectorAll(".node")) {
+    const target = step === "choose" && n.dataset.id === "K25";
+    n.disabled = !target;
+    n.tabIndex = target ? 0 : -1;
+  }
+  (button.disabled ? $('.node:not(:disabled)') : button).focus({ preventScroll: true });
+}
+function practiceAction() {
+  const step = practice.step;
+  if (step === "done") return finishPractice();
+  if (step === "learned") {
+    g.earned += 3;
+    g.hidane.any += 3;
+    lightNodes(["B7", "B11", "B14"]);
+    view = replay(g, []);
+    select(NODE_BY_ID.BG3, true);
+    return teach("gate");
+  }
+  if (step === "choose") return;
+  ignite();
+  teach({ start: "choose", skill: "learned", gate: "done" }[step]);
+}
+
 function primary() {
+  if (practice) return practiceAction();
   const st = status(selected);
   if (st === "available") ignite();
   else if (st === "far") routeSheet();
@@ -460,6 +543,11 @@ function keyboardMove(key) {
 }
 document.addEventListener("keydown", (e) => {
   if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (practice) {
+    if (e.key === "Escape") finishPractice();
+    if (e.key === "Enter" && e.repeat) e.preventDefault();
+    return;
+  }
   if (e.key.startsWith("Arrow")) {
     e.preventDefault();
     keyboardMove(e.key);
@@ -473,6 +561,15 @@ document.addEventListener("click", (e) => {
   if (!button) return;
   const { tab, id, jump, act } = button.dataset;
   if (button.id !== "primary" && button.id !== "sound") chime();
+  if (act === "learn" || button.id === "learn") return learn();
+  if (button.id === "skip") return finishPractice();
+  if (practice) {
+    if (practice.step === "choose" && id === "K25") {
+      select(NODE_BY_ID.K25, true);
+      teach("skill");
+    }
+    return;
+  }
   if (tab) switchBoard(tab);
   if (id) {
     select(NODE_BY_ID[id], false, guide?.[0] === id);
