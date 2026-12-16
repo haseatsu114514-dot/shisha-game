@@ -1,85 +1,114 @@
-/* Club SEAM opening screen. The crowd and spotlights frame the existing DJ MIX artwork. */
+/* One booth, from the club's open deck to the pair of records on A and B. */
 #dj-title {
-  position:absolute; inset:0; z-index:10; isolation:isolate; overflow:hidden;
-  display:flex; flex-direction:column; align-items:center;
-  background:linear-gradient(#100a2a 0%,#201552 38%,#10091b 68%,#070613 100%);
+  --stock:#faf7ff; --marker:#d9b7ff; --slate:#201035;
+  --booth:radial-gradient(ellipse at 0 30%,#402060,transparent 60%),linear-gradient(155deg,#281443,#110d20 80%);
+  position:absolute; inset:0; z-index:10; isolation:isolate; overflow:hidden; color:var(--stock); background:var(--booth);
 }
-.club-lights,.dance-floor,#dj-title::before { position:absolute; inset:0; z-index:-1; pointer-events:none }
-.club-lights {
-  background:linear-gradient(#06041999,transparent 45%,#18034a66),url('../../img/ui/dj/floor-room.webp') center top/auto 100% no-repeat;
-  height:64%; filter:saturate(1.3); mask-image:linear-gradient(black 82%,transparent);
+.title-menu {
+  position:absolute; inset:0; padding:0 4.5cqw 2.8cqh; display:grid; isolation:isolate;
+  grid-template-rows:minmax(0,1fr) auto auto auto; grid-template-columns:minmax(0,1fr);
 }
-.dance-floor {
-  top:37%; height:34%;
-  background:url('../../img/ui/dj/floor-pov-4.webp') 50% 100%/auto 91% no-repeat;
-  mask-image:linear-gradient(transparent 0%,black 15% 69%,transparent);
+#dj-title svg { width:5cqw; height:5cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.title-head { position:absolute; z-index:1; inset:3.4cqw 3.4cqw auto; display:flex; justify-content:flex-end; gap:2cqw }
+.title-head h1 { position:absolute; left:-1cqw; top:-1cqw; width:49cqw; margin:0; pointer-events:none; filter:drop-shadow(0 1cqw 1cqw #08021a) }
+.title-head h1 img { display:block; width:100% }
+.title-head button {
+  display:grid; place-items:center; width:max(44px,11cqw); aspect-ratio:1; border:1px solid #eadcff63;
+  background:#180e31e8; border-radius:50%; box-shadow:0 .5cqw 2cqw #0a051a88;
 }
-#dj-title::before {
-  content:""; z-index:0;
-  background:radial-gradient(ellipse at 0% 80%,#d500f425,transparent 40%),radial-gradient(ellipse at 100% 92%,#00f6ff1c,transparent 45%);
+#dj-title .title-head svg { width:5.8cqw; height:5.8cqw }
+#title-sound[data-state=playing] { color:var(--b) }
+#title-sound:not([data-state=playing]) .sound-waves,#title-sound[data-state=playing] .sound-off { display:none }
+
+/* The portrait is cropped against the space above the records, including on short phones. */
+#yoru {
+  position:relative; isolation:isolate; overflow:hidden; margin-inline:-4.5cqw;
+  background:linear-gradient(#10062740 0%,transparent 50%,#241445a6 82%,#25153d 100%),
+    url('../../img/backgrounds/bg_club_seam.webp') center / cover;
+  border-bottom:1px solid #b77fff96; outline-offset:-2px;
 }
-#dj-title h1 { width:94%; margin:5cqh 0 0; position:relative; filter:drop-shadow(0 1cqw 3cqw #150231b3) }
-#dj-title h1 img { display:block; width:100% }
-.venue { width:66%; height:10cqw; margin-top:6.2cqh; display:flex; gap:3cqw; align-items:center }
-.venue::before,.venue::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,#efaaff) }
-.venue::after { background:linear-gradient(90deg,#81eeff,transparent) }
-.venue img { height:100%; width:35cqw; object-fit:cover; filter:drop-shadow(0 0 2cqw #c781fc) }
-#dj-title svg { width:5.5cqw; height:5.5cqw; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
-#title-exit { position:absolute; display:grid; place-items:center; top:2cqw; left:2cqw; width:max(44px,12cqw); height:max(44px,12cqw); border-radius:50%; background:#05021566 }
-#title-exit svg { width:6cqw; height:6cqw }
-.title-menu { margin-top:auto; padding-bottom:3.6cqh; width:74%; display:grid; gap:3.6cqw; text-align:center; position:relative }
-.title-info { display:flex; align-items:center; justify-content:center; gap:3cqw; margin-bottom:1.8cqw; text-shadow:0 2px 4px black }
-#title-set { font:italic 900 5.7cqw/1 Arial; letter-spacing:.02em; color:#fff }
-#title-label { font-size:3.75cqw; border-left:1px solid #a8a1ce99; padding-left:3cqw; color:#e1dbff }
-#title-best { font:700 3.9cqw/1.4 var(--mono); letter-spacing:.12em; min-height:1.4em; color:var(--gold) }
-.title-menu button {
-  width:100%; min-height:46px; height:14cqw; border-radius:2.3cqw; gap:2.2cqw;
-  display:flex; align-items:center; justify-content:center; font-size:4.5cqw;
-  border:1px solid #aaa4cd; background:linear-gradient(180deg,#383352,#1b172d 50%,#231d38);
-  box-shadow:inset 0 2px #ffffff1c,0 .9cqw #0c0b16,0 1cqw 2.5cqw #020015;
+#yoru-face {
+  position:absolute; z-index:-1; left:62%; top:12%; transform:translateX(-50%); height:min(266%,318cqw); width:auto;
+  filter:drop-shadow(-.5cqw 0 .75cqw #d68aff99) drop-shadow(.5cqw 0 .8cqw #57d1ff80);
+}
+.yoru-talk {
+  position:absolute; inset:auto 4.5cqw 3.8cqw; padding:2.6cqw 4cqw 3.2cqw; text-align:left;
+  background:linear-gradient(115deg,#261349fa,#120d24ed); border:1px solid #ac87dfad; border-radius:3cqw;
+  box-shadow:0 1cqw 4cqw #11051480,inset .8cqw 0 #be81ff;
+}
+.yoru-byline { display:flex; align-items:center; color:#e5c4ff; gap:1.9cqw; font-size:4.2cqw; letter-spacing:.08em }
+#dj-title .yoru-byline > svg { width:6cqw; height:6cqw; color:#f594ff }
+.yoru-byline span { display:flex; align-items:center; margin-left:auto; color:#acebff; font-size:3.35cqw; letter-spacing:0 }
+#yoru-line { display:block; margin-top:1.2cqw; font-size:4.35cqw; line-height:1.54; white-space:pre-line; letter-spacing:.005em }
+@media (prefers-reduced-motion:no-preference) {
+  #yoru-face { animation:yoru-breathe 3.8s ease-in-out infinite alternate }
+  @keyframes yoru-breathe { to { translate:0 .8cqw } }
+}
+
+#party {
+  display:grid; align-items:center; column-gap:3.5cqw; grid-template-columns:23.5cqw minmax(0,1fr);
+  row-gap:1.2cqw; margin:4.8cqw 0;
+}
+#title-flyer { grid-row:span 4; width:100%; aspect-ratio:15/16; transform:rotate(-4deg); box-shadow:.6cqw 1.5cqw 2.2cqw #05021199 }
+.title-info { display:flex; align-items:center; gap:1.45cqw; font-size:3.2cqw; color:#e7dafa; white-space:nowrap }
+#title-set { background:var(--marker); color:var(--slate); font:900 3.45cqw/1.45 Arial,sans-serif; padding:0 1.2cqw; border-radius:.7cqw }
+#title-best { margin-left:auto; color:#ffd69d; font:700 3.3cqw var(--mono) }
+#party-name { font:italic 1000 6.1cqw/1 Arial,sans-serif; letter-spacing:-.035em }
+#party-wish { font-size:3.85cqw; letter-spacing:-.02em; white-space:pre-line; line-height:1.35 }
+.party-meta { display:flex; white-space:nowrap; justify-content:space-between; align-items:center; color:#d0c3e5; font-size:3.2cqw }
+#party-genre { font:700 3.4cqw Arial; letter-spacing:-.025em; color:var(--marker) }
+#title-library {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); text-align:left; gap:2.5cqw;
+  background:linear-gradient(110deg,#ad6bff22,#5aa6ff12); border:1px solid #ac8cdb59; border-radius:3cqw;
+  padding:3cqw 3.4cqw 3.6cqw; font-size:4cqw;
+}
+.opening-head { grid-column:span 2; display:flex; align-items:center; justify-content:space-between }
+.opening-head strong { display:flex; font-size:3.55cqw; align-items:center; color:#e0beff }
+.opening-slot { display:grid; align-items:center; grid-template-columns:13.5cqw minmax(0,1fr); gap:2.2cqw }
+.opening-slot img { width:100%; aspect-ratio:1; box-shadow:0 1px 4px #0006; border-radius:1cqw }
+.opening-slot span { font-size:3.15cqw; color:var(--accent); line-height:1.24 }
+.opening-slot i { font:italic 900 3.65cqw Arial; margin-right:1.25cqw }
+.opening-slot b { display:block; font:700 3.65cqw/1.1 Arial,sans-serif; color:var(--stock); overflow-wrap:anywhere; margin-top:.75cqw }
+.title-actions { display:grid; grid-template-columns:1fr 2fr; gap:3cqw; margin-top:4cqw }
+.title-actions button {
+  display:flex; min-height:46px; height:15cqw; align-items:center; justify-content:center; gap:2cqw;
+  border:1px solid #af92d9; font-size:4.3cqw; border-radius:3cqw;
 }
 #title-start {
-  color:var(--menu-ink); height:16.4cqw; border-color:#f1ebff;
-  background:linear-gradient(175deg,#f2eaff,#d2bfff 47%,#b29aff 48%,var(--menu-lilac));
-  font-size:5.6cqw; letter-spacing:.08em; box-shadow:0 .9cqw #6242ac,0 0 6cqw #ac83ff66;
+  background:linear-gradient(112deg,#ebb5ff,#c99fff 47%,#92daff); color:var(--slate); border-color:#f1dfff99;
+  box-shadow:0 0 5cqw #9954ff4d; font-size:5.15cqw; letter-spacing:.06em;
 }
-#title-start svg { fill:currentColor }
-#dj-title button:active { translate:0 .6cqw; filter:brightness(1.16) }
-@media (prefers-reduced-motion:no-preference) {
-  #dj-title h1 { animation:logo-entrance .42s ease-out both }
-  .club-lights { animation:booth-lights 4s ease-in-out alternate infinite }
+#title-start svg { fill:currentColor; width:5.3cqw }
+#dj-title button:not(#yoru):enabled:active { filter:brightness(.85) }
+#yoru:active .yoru-talk { border-color:#c6edff }
+@media (hover:hover) {
+  #dj-title button:not(#yoru):enabled:hover { filter:brightness(1.13) }
+  #yoru:hover .yoru-talk { border-color:#c6edff }
 }
-@keyframes logo-entrance { from{opacity:0; transform:scale(.92)} }
-@keyframes booth-lights { from{opacity:.76} to{opacity:1} }
-
-/* The party is printed on a club ticket above the transport controls. */
-.title-menu { width:87% }
-#party {
-  display:flex; align-items:center; border-radius:2.3cqw;
-  position:relative; height:auto; min-height:18cqw; padding:1.7cqw 2.6cqw; gap:1cqw;
-  justify-content:space-between; text-align:left; line-height:1.45;
-  border:1px solid #9784c1; border-left:.95cqw solid var(--ok);
-  background:linear-gradient(112deg,#130f2af5,#211038ef); box-shadow:0 1cqw 3cqw #05031888;
+#bills-back { display:flex; align-items:center; min-height:44px; font-size:max(12px,3.35cqw); gap:.7cqw }
+#party-list {
+  color:var(--stock); border:0; margin:auto; background:var(--booth); padding:1.7cqh 5cqw 3cqh;
+  width:100cqw; height:100cqh; max-width:100dvw; max-height:100dvh; box-sizing:border-box;
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
 }
-#party-name { font-size:4.2cqw; color:white }
-#party-wish { display:block; font-size:3.15cqw; color:#e3daef }
-#party-goal { display:block; font:700 3.1cqw/1.4 Arial,"Suien Gothic",sans-serif; color:var(--ok) }
-#change-course {
-  width:auto; min-height:44px; height:auto; font-size:3.3cqw; padding-inline:2.5cqw; background:#130c26bb;
-}
-#master-tempo {
-  width:26cqw; flex:none; flex-direction:column; gap:1cqw; height:13cqw; min-height:44px;
-  background:#100f21; color:#dbd1ef; font:700 2.65cqw/1 Arial,sans-serif; border-radius:1.4cqw;
-}
-#master-tempo strong { font:700 3cqw/1 "Suien Gothic",sans-serif }
-#master-tempo b { font:bold 3.2cqw Arial }
-#master-tempo[aria-pressed=true] {
-  border-color:var(--ok); color:var(--ok); background:linear-gradient(#15454c,#09212f);
-  box-shadow:inset 0 0 2cqw #60f3d420,0 0 2cqw #60f3d423;
-}
-#mt-indicator:not(:empty) { color:var(--ok); border:1px solid; border-radius:.65cqw; padding:0 .7cqw; font-size:2.6cqw }
+#party-list::backdrop { background:#08070c }
+#party-list p { text-align:center; color:var(--marker); font:700 3.4cqw/1.25 var(--mono); letter-spacing:.1em }
+#party-list h2 { text-align:center; font-size:6.8cqw; letter-spacing:.025em; margin:1.4cqw 0 5.8cqw }
+#party-list .seam-bills { margin:auto; max-width:min(90cqw,52cqh); row-gap:4cqh }
+#party-list .seam-bill small { margin-top:1.6cqw; font-size:max(11px,3.65cqw); line-height:1.45; white-space:pre-line }
+#party-list [aria-current=true] .seam-level::after { content:'✓'; font:700 4.1cqw Arial; margin-left:auto; color:var(--marker) }
+#bills-back { margin-left:-1.2cqw; margin-bottom:1.5cqh }
 .pick-sound.clash { color:#ffc3a9 }
+#party-list .seam-level b { background:var(--marker); color:var(--slate) }
+#party-list .seam-bill:is(:hover,:focus-visible,:active) img { outline-color:var(--marker) }
 @container (min-aspect-ratio:1/2) {
-  #dj-title h1 { width:83%; margin-top:2cqh }
-  .venue { margin-top:4cqh }
+  .title-menu { padding-bottom:2.3cqh }
+  .title-head h1 { width:45cqw }
+  #yoru-face { height:255% }
+  #party { margin-block:3cqw; row-gap:.8cqw }
+  #title-library { padding-block:2.1cqw; row-gap:1.9cqw }
+  .title-actions { margin-top:2.7cqw }
+  #party-list { padding-top:.6cqh }
+  #bills-back { margin-bottom:-.7cqh }
+  #party-list h2 { margin:.4cqw 0 3.5cqw }
 }

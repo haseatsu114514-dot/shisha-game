@@ -115,6 +115,8 @@ function makeFixture(opts = {}) {
       modal: (args) => new Promise((resolve) => modalCalls.push({ args, resolve })),
     },
     "../core/state.js": {
+      peekPreviousSaveEntry: () => null,
+      peekInterruptedSaveEntry: () => null,
       peekResumeSaveEntry: () => {
         const data = opts.save ?? opts.autoSave;
         return data ? { key: "suien_remake_save", raw: JSON.stringify(data), data } : null;

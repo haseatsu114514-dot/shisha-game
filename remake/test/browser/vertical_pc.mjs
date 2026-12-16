@@ -1,4 +1,4 @@
-// VPC01: 横長のPCでも起動から漫画のロード画面まで縦の列に出し、タイトルをマウスで操作できる。
+// VPC01: 横長のPCでも起動からフレーバーのロード画面まで縦の列に出し、タイトルをマウスで操作できる。
 // 横持ちのスマホは回転案内のまま、ロード画面だけ画面いっぱいに置く。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
@@ -136,8 +136,8 @@ await suite("vertical-pc", async (check) => {
     await waitScene(page, "title");
   }, { ...PC, pageEntry: entry });
 
-  await check("pc-boot-comic-is-visible-and-opens-the-title", async (page) => {
-    // 準備完了の瞬間に、漫画のロード画面が縦列に見えているかを記録する。
+  await check("pc-boot-flavor-is-visible-and-opens-the-title", async (page) => {
+    // 準備完了の瞬間に、フレーバーのロード画面が縦列に見えているかを記録する。
     // support.mjs の読み手が Enter で進める。
     await page.addInitScript((measure) => {
       try { localStorage.setItem("suien_loading_comics", "always"); } catch {}
@@ -148,7 +148,7 @@ await suite("vertical-pc", async (check) => {
         for (const gate of document.querySelectorAll(".loading-gate.is-ready")) {
           if (seen.has(gate)) continue;
           seen.add(gate);
-          window.__pcGates.push({ ...measureNode(gate), comic: !!gate.querySelector(".loading-panels img"),
+          window.__pcGates.push({ ...measureNode(gate), flavor: gate.querySelector("img.loading-package")?.naturalWidth > 0,
             viewportOpacity: getComputedStyle(document.getElementById("viewport")).opacity });
         }
       }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
@@ -157,10 +157,10 @@ await suite("vertical-pc", async (check) => {
     await page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
     await waitScene(page, "title");
     const gates = await page.evaluate(() => window.__pcGates);
-    assert.equal(gates.length, 1, "起動の漫画のロード画面が一度出る");
+    assert.equal(gates.length, 1, "起動のフレーバーのロード画面が一度出る");
     const [gate] = gates;
-    assert(gate.comic, "漫画が載っている");
-    assert.deepEqual(columnProblems(gate, PC.viewport), [], "準備完了の漫画が縦列に見える");
+    assert(gate.flavor, "フレーバーのパッケージが読み込まれている");
+    assert.deepEqual(columnProblems(gate, PC.viewport), [], "準備完了のフレーバー解説が縦列に見える");
     assert(gate.shown, `準備完了のロード画面が見えている（舞台の不透明度 ${gate.viewportOpacity}）`);
     await page.locator('[data-test="vt-title-menu"]').waitFor({ state: "visible" });
     await page.locator(".vt-tt-ready").waitFor();

@@ -220,7 +220,16 @@ async function expectCatalogHeader(page) {
   }
 }
 
-await suite("tetsuko-theme", async check => {
+// CI keeps the two complete photo stories on their own budget. A direct run
+// still exercises every case, and both CI groups use the same real interactions.
+const group = process.argv.find(argument => argument.startsWith("--group="))?.slice(8);
+if (group !== undefined && !["theme", "photo"].includes(group)) throw new Error("Use --group=theme or --group=photo");
+const caseName = group === "photo" ? "tetsuko-photo-flow" : "tetsuko-theme";
+await suite(caseName, async runCheck => {
+  const check = (label, ...options) => {
+    const photo = label.startsWith("tetsuko-discover-choose-place-photograph-");
+    if (!group || photo === (group === "photo")) return runCheck(label, ...options);
+  };
   await check("tetsuko-cat-book-menu-reads-old-save-without-consuming-a-visit", async page => {
     // 旧い記録は v / playedDay がなくても、ふれあいに入らずに読む。
     const visitors = { visits: { calico: 2, tuxedo: 1 }, photo: { day: 32, cats: ["calico", "tuxedo"] } };
@@ -444,13 +453,38 @@ await suite("tetsuko-theme", async check => {
     await mascot.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
     const origin = await mascot.boundingBox();
     await mascot.click();
-    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"));
+    await page.waitForFunction(() => {
+      const cat = document.querySelector('.tt-title-cat[data-walking="step"]');
+      const canvas = cat?.querySelector("canvas.tt-walk:not([hidden])");
+      return canvas && canvas.getContext("2d").getImageData(240, 185, 1, 1).data[3] > 0;
+    });
     await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
     const moved = await mascot.boundingBox();
     assert(moved.x > origin.x && Math.abs(moved.y - origin.y) < 1, "歩いたあとも同じ石畳に座る");
+    // 以前の散歩の周期（3.6秒）を過ぎても、しばらく同じ場所に座る。
+    await page.waitForTimeout(5000);
+    assert.equal((await mascot.boundingBox()).x, moved.x);
+    assert.equal(await mascot.getAttribute("data-walking"), null);
+    // 休憩は最長19秒。自分で動き出した後は、移動中にまた呼べる。
+    await page.waitForFunction(() => document.querySelector(".tt-title-cat[data-walking]"), null, { timeout: 16000 });
+    await page.waitForFunction(x => document.querySelector(".tt-title-cat").getBoundingClientRect().left < x - 8, moved.x);
+    const title = await page.locator(dt("tetsuko-title")).boundingBox();
+    await page.mouse.click(title.x + title.width - 12, title.y + title.height * .6);
+    await page.waitForFunction(x => {
+      const cat = document.querySelector(".tt-title-cat");
+      return !cat.hasAttribute("data-walking") && Math.abs(cat.getBoundingClientRect().left - x) < 1;
+    }, moved.x, { timeout: 3000 });
+    assert.equal(await mascot.getAttribute("data-side"), "right", "左への散歩中に右側を押すと、振り返って戻ってくる");
+    await mascot.press("ArrowLeft");
+    await page.waitForFunction(() => {
+      const cat = document.querySelector('.tt-title-cat[data-walking="hop"]');
+      return cat && +cat.style.getPropertyValue("--tt-shadow") < .6;
+    });
+    await page.waitForFunction(() => !document.querySelector(".tt-title-cat[data-walking]"));
+    assert((await mascot.boundingBox()).x < origin.x, "離れた場所へは跳んで、呼ばれた側に座る");
     assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
-    // 基本画面: 反応の一行は少しで消え、常に見える文字は道具の名前だけ（題の札は別に数える）。ごきげんはハート、気分は読み上げだけ。
+    // 反応の字幕が消えても、道具の名前とふれあいの残り回数が読める。
     await startTetsuko(page);
     assert(await page.locator(dt("tetsuko-joy")).isVisible());
     assert(await page.locator(dt("tetsuko-turns")).isVisible());
@@ -461,12 +495,13 @@ await suite("tetsuko-theme", async check => {
     assert.match(await page.locator(dt("tetsuko-mood")).getAttribute("aria-label"), /今日は/, "Today's mood is still read aloud");
     await page.waitForFunction(() => document.querySelector(".tt-caption")?.dataset.stale === "true"
       && getComputedStyle(document.querySelector(".tt-caption")).opacity === "0", null, { timeout: 20000 });
-    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS].sort(), "Only the names of the controls stay on the base screen");
+    const counter = async () => ["ふれあい", `あと${await page.locator(dt("tetsuko-turns")).getAttribute("data-left")}回`];
+    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS, ...await counter()].sort(), "道具とふれあいの残り回数が見える");
     await page.locator(dt("tetsuko-more")).tap();
     await expectTools(page, true);
     // しぐさが移るので、撮影の札の「♥3」と札の状態は同じ瞬間に読む。
     const { shown, shy } = await page.evaluate(`({ shown: (${visibleTexts})(), shy: document.querySelector(".tetsuko-time .tt-shot")?.dataset.shy === "true" })`);
-    assert.deepEqual(shown.filter(text => !/^\d+$/.test(text)).sort(), [...CONTROLS, ...Object.values(MORE_TOOLS)].sort());
+    assert.deepEqual(shown.filter(text => !/^\d+$/.test(text)).sort(), [...CONTROLS, ...await counter(), ...Object.values(MORE_TOOLS)].sort());
     assert.deepEqual(shown.filter(text => /^\d+$/.test(text)), shy ? ["3"] : [], "Only the camera may show the required hearts");
     await page.locator(dt("tetsuko-more")).tap();
     await expectTools(page, false);

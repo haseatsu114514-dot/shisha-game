@@ -144,7 +144,11 @@ export function createSound(options = {}) {
     switch (name) {
       case "tap": note(t, "triangle", 740, .12, .075, 525); break;
       case "lock": note(t, "square", 880, .062, .067, 1100); break;
-      case "call": chime([76, 81, 85], .065, .115); break;
+      case "call":
+        note(t, "noise", 410, .17, .18, 4200, .085);
+        note(t + .12, "sine", 175, .23, .21, 58);
+        chime([76, 81, 85, 88], .047, .12, .05);
+        break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
       case "throw":

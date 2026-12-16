@@ -16,11 +16,13 @@ import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { playBgm, stopBgm, currentBgm } from "../core/audio.js";
+import { withMinigameStyles } from "../minigames/minigame-styles.js";
+import { flyerButton } from "../../previews/dj/flyers.mjs";
 import { venueHost } from "../core/venue-host.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
-import { CLUB_MET_FLAG, CLUB_A_TALK_FLAG, DJ_COURSES, DJ_SETS, djRecords, djSetNote, djSetOpen, djTalkAfterSet, recordDjResult, runDjSet } from "../minigames/dj.js";
+import { CLUB_MET_FLAG, CLUB_A_TALK_FLAG, DJ_COURSES, DJ_SETS, djRecords, djOpening, saveDjOpening, djSetOpen, djTalkAfterSet, recordDjResult, runDjSet } from "../minigames/dj.js";
 import { gearOffer, ownsGear } from "../core/hobby-gear.js";
 import { VENUE_ARRIVALS, arrivalGreeted, arrivalSeenKey, arrivalTurnKey, markArrival, playArrival } from "./venue-arrivals.js";
 
@@ -51,7 +53,7 @@ const firstLine = (dialogues, id) => dialogues[id]?.lines?.[0]?.text || "";
 const bestText = (s, id) => {
   const item = djRecords(s).sets[id];
   // 開き方は全ミニゲーム共通（ひとつ下の段のクリア・#4195 M-35）。DJ のクリアは B 以上で回しきること
-  if (!djSetOpen(s, id)) return `${TIER_LABEL[DJ_SETS[id - 2]?.tier] || "ひとつ下"}クリア（${DJ_SETS[id - 2]?.name || "前のセット"}を B 以上）で開く`;
+  if (!djSetOpen(s, id)) return `SET ${id - 1}でB以上を取ると解放`;
   return item.best ? `自己ベスト ${item.best.rank}・${item.best.total}点 · ${item.plays}回` : "まだ記録なし";
 };
 
@@ -83,7 +85,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
     return done(CLUB_MET_FLAG);
   };
   try {
-    dialogues = await loadClubDialogues();
+    [dialogues] = await Promise.all([loadClubDialogues(), withMinigameStyles("dj-club", controller.signal)]);
     if (!current()) return false;
     const first = owner.flags[CLUB_MET_FLAG] !== true;
     await setBg(first ? ENTRANCE() : INSIDE(), { fast: true });
@@ -100,11 +102,26 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
       const host = el("div.sub-menu.dj-club-menu", { dataset: { test: "dj-club-menu" } });
       const pick = await new Promise(resolve => {
         controller.signal.addEventListener("abort", () => resolve(null), { once: true });
-        host.append(el("h2.sub-title", { text: "クラブSEAM" }),
+        const bills = el("div.seam-bills", DJ_COURSES.map(course => {
+          const { id, tier, party } = course;
+          const guest = party.id === "festival";
+          const button = flyerButton(party, {
+            set: id, count: course.tracks, level: TIER_LABEL[tier], locked: !djSetOpen(owner, id),
+            note: guest ? "記録・クリアはSET 1と共通" : bestText(owner, id),
+          });
+          button.dataset.test = guest ? "dj-festival" : `dj-set-${id}`;
+          button.dataset.tier = tier;
+          button.onclick = () => { if (djSetOpen(owner, id)) resolve(course); };
+          return button;
+        }));
+        host.append(el("header.dj-bill-head", [
+          el("button.sub-back", { type: "button", text: "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
+          el("span", { text: "クラブSEAM" }),
+        ]), el("h2", { text: "パーティを選ぶ" }), bills,
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p.sub-lead", { text: "選べるのは表示の2ジャンルだけ。▶と横フェーダーでつなぐ。時間は進まない。" }),
+          el("p", { text: "パーティごとに選曲できます。遊んでも時間は進みません。" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
@@ -112,18 +129,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           el("p", { text: masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
           // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ
           el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }),
-          el("p.sub-note", { text: `${TIER_RULE_LINE}（クリアは B 以上で回しきる）`, dataset: { test: "dj-tier-rule" } }),
-          el("div.sub-choices", DJ_COURSES.map(course => {
-            const { id, tier, party } = course;
-            const guest = party.id === "festival";
-            const record = guest ? "記録・クリアはSET 1と共通" : bestText(owner, id);
-            return el("button.big-choice", {
-              type: "button", disabled: !djSetOpen(owner, id), dataset: { test: guest ? "dj-festival" : `dj-set-${id}`, tier },
-              onclick: () => { if (djSetOpen(owner, id)) resolve(course); },
-            }, [el("b", { text: `${TIER_LABEL[tier]}｜${course.name}　${party.genres.join(" / ")}` }),
-              el("small", { text: `${course.tracks}曲・${djSetNote(course)}　${record}` })]);
-          })),
-          el("button.btn.ghost.small.sub-back", { type: "button", text: "← 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }));
+          el("p.sub-note", { text: `${TIER_RULE_LINE}（クリアは B 以上で回しきる）`, dataset: { test: "dj-tier-rule" } }));
         showScreen("dj-club", host);
       });
       if (!pick || !current()) break;
@@ -132,6 +138,8 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
       void import("../core/extra-games.js").then((m) => m.recordExtraPlay("dj")).catch(() => {}); // タイトルの EXTRA（EXT01）
       const { results } = await runDjSet({ host: document.getElementById("stage") || layers.screen, set: pick.id, party: pick.party.id, signal: controller.signal,
         muted: !!config.mute, volume: config.bgmVolume, phones: ownsGear(owner, "gear_headphones"), best: djRecords(owner).sets[pick.id]?.best?.total ?? null,
+        opening: djOpening(owner, pick.party),
+        onOpening: pair => { if (current() && saveDjOpening(owner, pick.party, pair)) save(); },
         onResult: result => {
           if (!current()) return;
           const saved = recordDjResult(owner, result);

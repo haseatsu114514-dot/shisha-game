@@ -9,7 +9,7 @@ export const hand = page => ui(page, "hand").locator("button.ichi-card");
 export const tap = (page, name) => ui(page, name).tap();
 export const phase = (page, name) => page.locator(`${id("game")}[data-phase="${name}"]`).waitFor();
 export const trial = (query = "", options = {}) => ({
-  ...phone, pageEntry: `${baseURL}ichidai.html?look=vertical&${query}`, pageReadySelector: id("menu-quick"), ...options,
+  ...phone, pageEntry: `${baseURL}ichidai.html?look=vertical&mode=classic&${query}`, pageReadySelector: id("menu-quick"), ...options,
 });
 
 export async function start(page, button = "menu-quick") {

@@ -1,6 +1,6 @@
 // VOL07: 斧投げBar・クラブSEAM・ボドゲカフェで自分の道具を一度だけ買い、ミニゲームの画面で効き目が見える。
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const t = id => `[data-test="${id}"]`;
 
@@ -32,15 +32,28 @@ async function openAxeBar(page) {
   await page.locator(t("axe-bar-menu")).waitFor();
   await openGear(page);
 }
+async function axeMenuControlsFit(page) {
+  // The current Maki welcome panel intentionally puts some landscape controls below
+  // the fold. Each still has to scroll fully into the stage without clipping its text.
+  const menu = page.locator(t("axe-bar-menu"));
+  const initial = await menu.evaluate(node => node.scrollTop);
+  const buttons = menu.locator("button");
+  assert(await buttons.count() > 0);
+  for (let i = 0, count = await buttons.count(); i < count; i++) {
+    await buttons.nth(i).scrollIntoViewIfNeeded();
+    await assertFits(page, `${t("axe-bar-menu")} button >> nth=${i}`);
+  }
+  await menu.evaluate((node, top) => { node.scrollTop = top; }, initial);
+}
 async function openGear(page) {
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
   await page.locator(t("axe-bar-gear-open")).click();
   await page.locator(t("axe-bar-gear")).waitFor();
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
 }
 async function closeGear(page) {
   await page.locator(t("axe-bar-gear-back")).click();
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
 }
 async function axeThrow(page) {
   await axePhase(page, "choice");
@@ -151,7 +164,7 @@ await suite("hobby-gear", async check => {
       for (const id of ["gear_hatchet", "gear_hatchet_balanced", "gear_hatchet_precision"]) {
         const buy = page.locator(t(`gear-buy-${id}`));
         if (device === "touch") await buy.tap(); else await buy.click();
-        await assertFits(page, ".axe-bar-menu button");
+        await axeMenuControlsFit(page);
         assert.equal(await page.locator(t(`axe-select-${id}`)).getAttribute("aria-pressed"), "true");
       }
       assert.equal((await saved(page)).money, 71000);
@@ -161,10 +174,10 @@ await suite("hobby-gear", async check => {
       })));
       assert(metrics.every(m => m.size >= 24 && m.height >= 82), `shop keeps readable type and touch controls: ${JSON.stringify(metrics)}`);
       await page.keyboard.press("Escape");
-      await assertFits(page, ".axe-bar-menu button");
+      await axeMenuControlsFit(page);
       assert.equal(await page.locator(t('axe-bar-gear-open')).evaluate(node => node === document.activeElement), true);
       if (device === "touch") await page.locator(t('axe-bar-gear-open')).tap(); else await page.locator(t('axe-bar-gear-open')).click();
-      await assertFits(page, ".axe-bar-menu button");
+      await axeMenuControlsFit(page);
       assert.equal((await saved(page)).money, 71000, 'reopening never buys anything');
       await closeGear(page); await page.locator(t('axe-bar-back')).click();
       assert.equal(await page.evaluate(() => G.flow), false);
@@ -180,7 +193,7 @@ await suite("hobby-gear", async check => {
     });
     const buy = page.locator(t("gear-buy-gear_headphones"));
     await buy.waitFor();
-    assert.match(await buy.innerText(), /20,000.*▶の判定が前後¼拍広い（PERFECT の幅が1\.5倍）/); // DJK07: +10ms → ¼拍
+    assert.match(await buy.innerText(), /20,000[\s\S]*?▶の判定が前後¼拍広がり、初級のPERFECTの幅が1\.5倍に/); // DJK07: +10ms → ¼拍
     await buy.click();
     await page.locator(t("gear-owned-gear_headphones")).waitFor();
     assert.equal((await saved(page)).money, 10000);
@@ -197,31 +210,45 @@ await suite("hobby-gear", async check => {
   });
 
   await check("trpg-dice-and-status", async page => {
-    await setup(page, { chapter: 2, day: 6, slot: 1, money: 10000 });
+    await setup(page, { chapter: 2, day: 6, slot: 1, money: 14000 });
     await page.evaluate(async () => {
       const s = G.core.state;
       s.trpg.club.founded = { chapter: 2, day: 2 };
       G.core.save();
       const [{ mountTrpgCampaign }, { el }] = await Promise.all([import("./js/trpg/campaign-view.js"), import("./js/core/util.js")]);
+      await (await import("./js/minigames/minigame-styles.js")).withMinigameStyles("trpg", new AbortController().signal);
       G.host = el("section.trpg-screen");
       G.ui.showScreen("trpg", G.host);
       G.view = mountTrpgCampaign(G.host, { getState: () => G.core.state, save: G.core.save });
     });
-    const buy = page.locator(t("gear-buy-gear_dice"));
-    await buy.waitFor();
-    await buy.click();
-    await page.locator(`${t("trpg-gear")} ${t("gear-owned-gear_dice")}`).waitFor();
-    assert.match(await page.locator(t("trpg-campaign-notice")).innerText(), /マイダイス.*盛り上がりが1から始まる/);
-    const after = await saved(page);
-    assert.equal(after.money, 6200);
-    assert.equal(after.owned.filter(id => id === "gear_dice").length, 1);
+    const open = page.locator(t("trpg-dice-open"));
+    const sheet = page.locator(t("trpg-dice-shop"));
+    await open.click();
+    for (const price of ["1,000円", "3,000円", "10,000円"]) assert((await sheet.innerText()).includes(price));
+    await page.locator(t("trpg-dice-shop-close")).click();
+    assert.equal((await saved(page)).money, 14000, "値段を見るだけなら支払わない");
+    for (const [tier, id, money] of [[1, "gear_dice", 13000], [2, "gear_dice_2", 10000], [3, "gear_dice_3", 0]]) {
+      await open.click();
+      const buy = sheet.locator(t("gear-buy-" + id));
+      await buy.click();
+      await page.locator(`${t("trpg-gear")} ${t("gear-owned-gear_dice")}`).waitFor();
+      assert.match(await page.locator(t("trpg-campaign-notice")).innerText(), new RegExp(`マイダイス.*盛り上がりが${tier}から始まる`));
+      const after = await saved(page);
+      assert.equal(after.money, money);
+      assert.deepEqual(after.owned.filter(item => item.startsWith("gear_dice")), [id]);
+    }
+    await open.click();
+    assert.equal(await sheet.locator('[data-test^="gear-buy-"]').count(), 0);
+    await page.locator(t("trpg-dice-shop-close")).click();
     // ステータスの所持品に「遊びの道具」として出る（シーシャの機材とは別）。
     await page.evaluate(async () => {
       G.view.destroy();
       const { openStatus } = await import("./js/daily/status.js");
       G.status = openStatus();
     });
-    await page.locator('.st-tab[data-tab="items"]').click();
-    assert.match(await page.locator(t("status-hobby-gear")).innerText(), /マイダイス.*盛り上がりが1から始まる/s);
-  });
+    const sheetStatus = page.locator(t("vt-sheet-pane-body"));
+    await sheetStatus.getByRole("button", { name: "持ち物", exact: true }).tap();
+    assert.match(await sheetStatus.locator(t("sheet-status-hobby-gear")).innerText(), /マイダイス.*盛り上がりが3から始まる/s);
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]' });
 });

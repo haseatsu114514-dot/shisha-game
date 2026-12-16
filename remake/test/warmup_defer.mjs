@@ -79,6 +79,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },
     "state.js": { state: {}, STAT_KEYS: [], config: {} },
+    "backup-status.js": await import("../js/core/backup-status.js"),
     "transition-kit.js": { reducedMotion: () => false },
     "data.js": { DB: {}, displayName: () => "", faceIconUrl: () => "", allFaceIconUrls: () => FACE_URLS, assetUrl: (u) => u },
     "stats.js": { AFFINITY_RANK_PTS: [], step: () => 1 },
@@ -95,7 +96,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     "ui-theme.js": { uiThemeFrame: () => "img/ui/frame.webp" },
     "module-loading.js": { withLoadingNotice: (p) => p, LOADING_NOTICE_DELAY_MS: 500 },
     "loading.js": { withLoading: (prepare) => Promise.resolve().then(() => prepare({})), comicLoadingRequired: () => false, loadingContinues: () => false, useSceneLoadingComics: () => false },
-    "loading-context.js": { gameLoadingOptions: () => ({}) },
+    "loading-flavors.js": await import("../js/core/loading-flavors.js"),
     "stage-fit.js": { syncBackdrop: () => {} },
     "dom-write.js": await import("../js/core/dom-write.js"), // 変化時だけ書く部品は、本物をそのまま使う（#3500）
     "loading-prefetch.js": {

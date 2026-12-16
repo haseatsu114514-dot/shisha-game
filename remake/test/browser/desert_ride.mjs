@@ -67,6 +67,31 @@ const assertSpeedo = async page => {
 };
 
 await suite("desert-ride", async check => {
+  await check("sandboard-astra-menu-and-practice-audio", async page => {
+    const mood = name => page.locator(`.noor[data-expression="${name}"] img`).waitFor();
+    await mood("smile");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("normal");
+    assert.match(await page.locator(".talk").innerText(), /隙間/);
+    await page.locator('[data-level="hard"]').tap();
+    await mood("serious");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("blush");
+    assert.match(await page.locator(".talk").innerText(), /ブースト/);
+    const warmed = await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(entry => entry.name.includes("/se/desert_ride/")).map(entry => entry.name));
+    assert.deepEqual(warmed, [], "the title does not preload the race sound bank");
+    await Promise.all([
+      page.waitForRequest("**/assets/audio/se/desert_ride/slide_sand.bgm"),
+      page.locator('[data-do="practice"]').tap(),
+    ]);
+    await page.locator("#lesson").waitFor();
+    await page.locator('[data-do="pause"]').tap();
+    await page.locator('[data-do="home"]').tap();
+    await mood("serious");
+  }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
+    pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
     page.on("request", request => {

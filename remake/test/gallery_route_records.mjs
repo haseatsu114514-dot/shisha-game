@@ -276,7 +276,8 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
 // #3164 A: 移行は実際の外装→parse→保存→記録の読込まで通す。state/UIのみ隔離。
 {
   const files = new Map(), data = new Map();
-  let failKey = null, failRead = null, persistentFailure = false, writeCount = 0;
+  let failKey = null, failRead = null, persistentFailure = false, writeCount = 0, denyBackup = false;
+  const protectedAuto = [];
   const ctx = vm.createContext({ console, TextEncoder, TextDecoder, atob, btoa,
     localStorage: {
       getItem: key => { if (key === failRead) throw Error("read denied"); return data.get(key) ?? null; },
@@ -294,7 +295,9 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
     const path = url.pathname;
     const m = path.endsWith("/util.js") ? dummy({ el: () => {} }, path)
       : path.endsWith("/ui.js") ? dummy({ layers: {}, toast: () => {}, trapModalTab: () => {} }, path)
-      : path.endsWith("/state.js") ? dummy({ CONFIG_KEY: configKey, config: {}, SAVE_KEY: slots[0].key, SAVE_SLOTS: slots,
+      : path.endsWith("/state.js") ? dummy({
+        protectAutoSave: raw => { protectedAuto.push(raw); return !denyBackup; },
+        CONFIG_KEY: configKey, config: {}, SAVE_KEY: slots[0].key, SAVE_SLOTS: slots,
         peekResumeSaveEntry: () => data.has(slots[0].key) ? { raw: data.get(slots[0].key) } : null,
         readSlot: key => { const raw = data.get(key); return raw ? JSON.parse(raw) : null; },
         readSlotRaw: key => data.get(key) ?? null,
@@ -354,6 +357,13 @@ console.log("PASS: explicit route records, strict stage identity, normalization,
   assert.deepEqual(cycle.lifetime, { tournamentAttempts: 20, tournamentWins: 10 });
   assert.equal(data.get("suien_remake_config"), "keep config"); assert.equal(data.get("suien_remake_read"), "keep read");
   const mergedSnapshot = [...data];
+  denyBackup = true;
+  const beforeBackupFailure = writeCount;
+  assert.equal(x.applySlots(x.parseSaveText(exported)), false, "cannot transfer without protecting current AUTO");
+  assert.equal(protectedAuto.at(-1), saveRaw, "protect the destination before writing the transfer");
+  assert.equal(writeCount, beforeBackupFailure, "failed protection never starts writes");
+  assert.deepEqual([...data], mergedSnapshot);
+  denyBackup = false;
   assert.equal(x.applySlots(x.parseSaveText(exported)), true);
   assert.deepEqual([...data], mergedSnapshot, "repeat import is idempotent");
 

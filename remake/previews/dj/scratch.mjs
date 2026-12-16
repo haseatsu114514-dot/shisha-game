@@ -1,5 +1,5 @@
 // Small, local samples for the performance break. Keep the audio RNG separate from
-// the one that decides the next song and whether a beat slips.
+// the one that decides the next song.
 function noise(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

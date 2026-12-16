@@ -1927,6 +1927,11 @@
           "text": "あいつの台、今日も誰もむせてねえ"
         },
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_shop_handoff_notebook",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "つむぎを先に上がらせて、シャッターを下ろす。店の中の音が、急に少なくなった。"
@@ -2040,6 +2045,10 @@
           "speaker": "",
           "face": "",
           "text": "ノートを、引き出しに戻した。たぶん、もう渡さない。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "sumi",
@@ -3994,6 +4003,11 @@
       "dialogue_id": "ch5_free_mashiro_visit",
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_ch5_mashiro_tea_visit",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ましろちゃんが、紙袋を胸に抱えて立っていた。"
@@ -4062,10 +4076,15 @@
           "speaker": "",
           "face": "",
           "text": "お茶の袋だけ置いて、ましろちゃんは手を振って帰っていった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "branches": {
         "after_conflict": [
+          {"type": "show_cg", "cg_id": "cg_ch5_mashiro_tea_visit", "portrait_only": true},
           {"speaker": "", "face": "", "text": "ましろちゃんが、入口のところで立ち止まった。手に紙袋を提げている。"},
           {"speaker": "mashiro", "face": "normal", "text": "……これ、渡しそびれてた。お店のみんなに"},
           {"speaker": "", "face": "", "text": "袋の中には、福岡のお茶が入っていた。"},
@@ -4075,7 +4094,8 @@
           {"speaker": "mashiro", "face": "normal", "text": "僕が、ちゃんと話せる日にしようねぇ"},
           {"speaker": "", "face": "", "text": "扉に手をかけたまま、ましろちゃんが一度だけ振り返った。"},
           {"speaker": "mashiro", "face": "normal", "text": "そのお茶、勝負のない日に飲んでね"},
-          {"speaker": "", "face": "", "text": "扉が閉まった。お茶の袋を、みんなの湯呑みの隣に置いた。"}
+          {"speaker": "", "face": "", "text": "扉が閉まった。お茶の袋を、みんなの湯呑みの隣に置いた。"},
+          {"type": "hide_cg", "portrait_only": true}
         ],
         "face_match": [
           {

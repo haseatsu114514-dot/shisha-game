@@ -291,6 +291,26 @@ await check("pour/drain operate continuously; wave never alters saved q", async 
   fire(window, "pointerup", { pointerId: 1 }); tick(1000); near(await finish(m), .61);
   near(m.spilled, .07);
 });
+await check("水位に合わせてランクの見込みが増減し、確定時は吸い感を点に含めない", async () => {
+  const cs = { water: 0 }, pending = view.stepWater(cs);
+  const button = name => document.body.descendants().filter(node => node.dataset.test === "water-" + name).at(-1);
+  assert.equal(cs.waterRankPreview, undefined);
+  down({ button }); tick(500);
+  const first = cs.waterRankPreview.progress;
+  assert(first > 0 && first < .3);
+  tick(500);
+  assert(cs.waterRankPreview.progress > first && cs.waterRankPreview.progress < .5);
+  tick(1500);
+  assert.equal(cs.waterRankPreview.progress, 1);
+  fire(window, "pointerup", { pointerId: 1 });
+  down({ button }, "drain"); tick(500);
+  fire(window, "pointerup", { pointerId: 1 });
+  const preview = cs.waterRankPreview;
+  assert(preview.progress < 1 && preview.score < 100);
+  fire(button("confirm"), "click"); await pending;
+  assert.equal(cs.waterRankPreview, undefined);
+  assert.equal(cs.waterResult.score, preview.score);
+});
 await check("台の効果はこぼした水の減点にだけ効き、操作中の予測と確定値が一致する", async () => {
   for (const [rig, penalty] of [["home_rig_pro", 10], ["stand_stainless", 10], ["stand_walnut", 5], ["stand_custom", 6]]) {
     const cs = { water: .57, equip: { rig } };

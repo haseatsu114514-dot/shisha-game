@@ -1,7 +1,7 @@
 // 手帳の索引は位置を固定して、絵と文字だけを動かす。本文の再同期・開閉では再生しない。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
-import { reducedMotion } from "../../daily/growth-fx.js";
+import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
 import { flavorPackageArt } from "../../daily/shop-product-art.js";
 
 function headerArt(pane, tab) {
@@ -24,6 +24,33 @@ function headerArt(pane, tab) {
     strip.append(el("i.vt-ember-portrait"));
   }
   return strip.childElementCount ? strip : null;
+}
+
+// 本文と読み上げには常に確定値を残し、数字が動く間だけ同じ位置に途中の値を重ねる。
+function rollStatus(pane) {
+  const numbers = [...pane.querySelectorAll(".s-dm-lv > :last-child, .s-dm-hidane .s-dm-big, .s-dm-board-row .s-dm-count")]
+    .map((node, i) => ({
+      node, value: parseInt(node.textContent, 10), delay: i * 65,
+      from: node.closest(".s-dm-lv") ? 1 : 0,
+    }))
+    .filter(({ value, from }) => value > from);
+  const start = performance.now();
+  function step(now) {
+    let active = false;
+    for (const { node, value, delay, from } of numbers) {
+      const t = Math.max(0, (now - start - delay) / 680);
+      if (!node.isConnected || t >= 1) {
+        delete node.dataset.rolling;
+        continue;
+      }
+      const n = Math.round(value - (value - from) * (1 - t) ** 3);
+      const next = node.textContent.replace(/^\d+/, String(n));
+      if (node.dataset.rolling !== next) node.dataset.rolling = next;
+      active = true;
+    }
+    if (active) requestAnimationFrame(step);
+  }
+  step(start);
 }
 
 export function syncNotebook(frame, pane, tab) {
@@ -49,6 +76,7 @@ export function syncNotebook(frame, pane, tab) {
     if (strip) frame.hud.append(strip);
   }
   if (reducedMotion()) return;
+  if (tab === "status" && !calmFx()) rollStatus(pane);
   if (!last) {
     SE.page();
     [...frame.chips.querySelectorAll(".vt-chip")].slice(0, 4).forEach((chip, index) => {

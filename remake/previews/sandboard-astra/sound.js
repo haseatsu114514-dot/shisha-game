@@ -5,6 +5,7 @@ import {
 } from "../../js/core/audio.js";
 import { BOOST, JUMP, SPEED, rivalAt } from "./race.js";
 
+const titleTrack = "bgm_sand_title";
 const tracks = { practice: "bgm_ethnic12", noor: "bgm_sand_noor", naru: "bgm_sand_naru" };
 const landingGain = { perfect: .49, good: .4, hop: .24, bounce: .2 };
 
@@ -30,7 +31,7 @@ export function createSound() {
     if (track) {
       unlock();
       playBgm(track);
-      if (!se.isReady()) void se.ready();
+      if (track !== titleTrack && !se.isReady()) void se.ready();
     }
   }
 
@@ -46,7 +47,7 @@ export function createSound() {
   // レース中の相手別BGM（tracks）はオーナー指定で現行のまま。レースが始まると start() が切り替える。
   function menu() {
     stop();
-    track = "bgm_sand_title";
+    track = titleTrack;
     sync();
   }
 
