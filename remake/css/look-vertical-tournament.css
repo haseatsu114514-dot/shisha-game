@@ -690,3 +690,96 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
     > .ch2-contest-reason p, [data-test="ch4-result"] > .ch2-contest-note { font-size: calc(1.4 * var(--u)); line-height: 1.5; }
   }
 }
+
+/* パッキーの勝者発表：顔はマスごとに正立。針と結果の帯は固定し、当選マスだけを金色で囲む。 */
+.count-screen.ts-count.rf {
+  --paper: #fff9ec; --violet: #b77bff; --sun: #ffd864;
+  display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; align-items: center;
+  padding: var(--head, 18px) 0 var(--foot, 18px);
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 49%, #6436a738 28%, #140820dd 73%, #090514 97%),
+    url('../img/ui/tournament-show/backdrop.webp') center / cover;
+  &::before, &::after {
+    position: absolute; content: ""; inset: 0; width: auto; height: auto; transform: none;
+    opacity: 1; animation: none; pointer-events: none;
+  }
+  &::before { background: repeating-conic-gradient(from 4deg, #d9baff10 0deg 3deg, transparent 3deg 14deg); }
+  &::after {
+    background: radial-gradient(#c788fa88 2px, transparent 3px) 0 0 / 12px 12px;
+    mask-image: linear-gradient(150deg,#000,transparent 16%,transparent 84%,#000);
+  }
+  .rf-head, .rf-banner { isolation: isolate; position: relative; width: 91%; transform: rotate(-4deg); }
+  .rf-head { margin-bottom: 24px; }
+  .rf-head small, .rf-banner span {
+    display: inline-block; padding: 2px 24px; color: #1a092d; background: var(--violet);
+    font-size: 21px; font-weight: 900; font-style: italic; letter-spacing: .08em;
+    clip-path: polygon(5% 0,100% 0,95% 100%,0 100%);
+  }
+  .rf-head h1 {
+    margin: -2px 0 0; color: var(--paper); font-size: 68px; font-style: italic; line-height: 1.25;
+    font-weight: 900; paint-order: stroke fill; -webkit-text-stroke: 10px #10071b;
+    text-shadow: -5px 7px 0 #9352de, -9px 11px 0 #140622;
+  }
+  .rf-head h1::before, .rf-banner::before {
+    content: ""; position: absolute; inset: 36% 0 0; background: #0c0616;
+    z-index: -1; transform: skew(-22deg); border-block: 4px solid #fff8ec;
+    box-shadow: 8px 9px var(--violet);
+  }
+  .rf-rim {
+    width: 88%; aspect-ratio: 1; position: relative; border-radius: 50%;
+    background: repeating-conic-gradient(#fff8dc 0 1.2deg, transparent 1.2deg 7.5deg), #352150;
+    border: 6px solid #f6ebff; box-shadow: 0 0 0 9px #0b0415, 0 0 0 14px #9a63f7, 0 10px 65px 18px #9c55ee60;
+  }
+  .rf-disc {
+    position: absolute; inset: 2.6%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 6px #0b0512;
+  }
+  .rf-disc::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle, #0e0516 0 23%, transparent 36% 60%, #180e2e8c 71%);
+  }
+  .rf-seat { position: absolute; inset: 0; transform: rotate(var(--a)); }
+  .rf-socket {
+    width: 23%; aspect-ratio: 1; margin: 2.8% auto 0; transform: rotate(calc(-1 * var(--a)));
+    border-radius: 50%; box-shadow: 0 0 0 4px #180d27, 0 0 0 7px #fff9ed;
+  }
+  &[data-players="3"] .rf-socket { width: 21%; margin-top: 3.5%; }
+  &[data-players="4"] .rf-socket { width: 15.6%; margin-top: 5%; }
+  .rf-face {
+    display: grid; place-items: center; position: relative; width: 100%; height: 100%;
+    border-radius: 50%; overflow: hidden; background: #23132f; color: var(--paper); font-size: 36px;
+  }
+  .rf-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: inherit; }
+  .rf-hub {
+    position: absolute; inset: 31%; border: 9px solid #130921; border-radius: 50%;
+    box-shadow: 0 0 0 6px var(--violet), 0 0 0 13px #140521;
+  }
+  .rf-hub .ts-crest {
+    position: absolute; top: -18%; left: 27%; width: 46%; height: auto;
+    filter: drop-shadow(0 4px 1px #28133b); transform: rotate(-8deg);
+  }
+  .rf-button {
+    position: absolute; width: 48%; height: 22%; left: 26%; bottom: -2%; background: #ff4350;
+    border-radius: 50%; border: 6px solid #ffb38c; box-shadow: 0 7px #9d1745, 0 0 0 8px #130921;
+  }
+  &[data-reveal="press"] .rf-button { transform: translateY(7px); box-shadow: 0 0 0 8px #130921, 0 0 36px #ff7471; }
+  .rf-pointer {
+    position: absolute; width: 13%; height: 11%; top: -7.5%; left: 43.5%;
+    background: #13091e; clip-path: polygon(0 0,100% 0,50% 100%);
+  }
+  .rf-pointer::after { content: ""; position: absolute; inset: 11% 14% 19%; background: var(--sun); clip-path: inherit; }
+  .rf-hit .rf-socket { box-shadow: 0 0 0 4px #261628,0 0 0 12px var(--sun),0 0 40px 10px #ffd756a3; }
+  .rf-banner { margin-top: -24px; width: 85%; }
+  .rf-banner span { min-width: 190px; font-size: 27px; }
+  .rf-banner strong { display: block; padding-block: 14px; font-size: 45px; color: var(--paper); line-height: 1.25; white-space: nowrap; }
+  &[data-players="3"] .rf-banner strong { font-size: 31px; }
+  &[data-players="4"] .rf-banner strong { font-size: 25px; }
+  .rf-skip { position: absolute; bottom: var(--foot, 18px); right: 24px; background: transparent;
+    border: none; padding: 12px 10px; min-height: 74px; color: #e9d3ff; font: 700 24px "Suien Gothic",sans-serif; }
+  &[data-reveal="winner"] {
+    --violet: var(--sun);
+    .rf-hub { box-shadow: 0 0 0 7px var(--sun), 0 0 44px 12px #ffbf52b8; }
+    .rf-banner strong { font-size: 66px; line-height: 1.1; font-style: italic; color: var(--sun); }
+    .rf-banner span { font-size: 38px; letter-spacing: .16em; }
+    .rf-banner::before { inset: 30% 0 0; }
+  }
+}

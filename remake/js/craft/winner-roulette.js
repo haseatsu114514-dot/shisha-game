@@ -1,0 +1,113 @@
+// パッキーが優勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
+import { el } from "../core/util.js";
+import { faceIconUrl } from "../core/data.js";
+import { SE } from "../core/audio.js";
+import { showScreen } from "../core/ui.js";
+import { showMode, showConfetti, crestSvg } from "./tournament-show.js";
+
+const INKS = ["#8026b4", "#136690", "#ad3658", "#226447"];
+
+function face(id, name) {
+  const src = faceIconUrl(id);
+  const icon = el("span.rf-face", [el("b", { text: Array.from(name)[0] })]);
+  if (src) icon.append(el("img", { src, alt: "", draggable: "false",
+    onerror: e => { e.currentTarget.hidden = true; } }));
+  return icon;
+}
+
+/** 固定針は12時。全員に同じ数のマスを配り、各顔だけ円盤と逆に回して常に正立させる。 */
+export async function showWinnerRoulette({ finalists, winner, runoff }, eventName, nameOf) {
+  const mode = showMode(), moving = mode !== "still" && mode !== "off" && typeof Element.prototype.animate === "function";
+  const count = finalists.length, slots = count === 2 ? 8 : count * 3, step = 360 / slots;
+  const stop = finalists.indexOf(winner);
+  const travel = (Math.round((34 + stop) / slots) * slots - stop) * step;
+  const sectors = [], faces = [];
+  const cells = Array.from({ length: slots }, (_, i) => {
+    const k = i % count, id = finalists[k];
+    sectors.push(INKS[k] + " " + i * step + "deg " + ((i + 1) * step - 1) + "deg", "#0d061a 0 " + (i + 1) * step + "deg");
+    const icon = face(id, nameOf(id));
+    faces.push(icon);
+    return el("div.rf-seat", { dataset: { id }, style: { "--a": i * step + "deg" } }, [el("div.rf-socket", [icon])]);
+  });
+  const disc = el("div.rf-disc", { style: { background: "conic-gradient(from " + (-step / 2 + .5) + "deg," + sectors.join(",") + ")" } }, cells);
+  const hub = el("div.rf-hub", [face("pakki", "パッキー"), el("i.rf-button")]);
+  const banner = el("div.rf-banner", { role: "status" }, [
+    el("span", { text: runoff ? "決選進出" : "出場選手" }),
+    el("strong", { text: finalists.map(id => nameOf(id)).join(" / ") }),
+  ]);
+  const skip = el("button.rf-skip", { type: "button", text: "発表へ  ›" });
+  const screen = el("div.count-screen.ts-count.is-counting.rf", {
+    dataset: { test: "result-count", reveal: "ready", kind: runoff ? "runoff" : "tournament", slots, players: count },
+  }, [
+    el("header.rf-head", [el("small", { text: eventName }), el("h1", { text: runoff ? "決選ルーレット" : "優勝発表" })]),
+    el("div.rf-rim", { "aria-hidden": "true" }, [disc, hub, el("i.rf-pointer")]),
+    banner, skip,
+  ]);
+  showScreen("count", screen);
+
+  let skipped = false, wake, stopRoll;
+  const animations = [];
+  const advance = () => { skipped = true; wake?.(); };
+  const onKey = e => {
+    if (!active() || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); e.stopPropagation();
+    if (!e.repeat) advance();
+  };
+  const wait = ms => new Promise(resolve => {
+    if (skipped || mode === "off") return resolve();
+    const timer = setTimeout(resolve, ms);
+    wake = () => { clearTimeout(timer); resolve(); };
+  });
+  const active = () => screen.isConnected && !screen.classList.contains("done");
+  screen.addEventListener("click", advance);
+  window.addEventListener("keydown", onKey, true);
+  try {
+    if (moving) {
+      await wait(510);
+      if (!active()) return;
+      screen.dataset.reveal = "press";
+      if (!skipped) SE.stamp();
+      await wait(160);
+      if (!active()) return;
+      screen.dataset.reveal = "spin";
+      if (!skipped) {
+        stopRoll = SE.drumroll(3.5);
+        for (const node of [disc, ...faces]) {
+          const angle = node === disc ? travel : -travel;
+          animations.push(node.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(" + angle + "deg)" }],
+            { duration: 3500, easing: "cubic-bezier(.25,.36,.74,1)", fill: "forwards" }));
+        }
+      }
+      await wait(3500);
+      if (!active()) return;
+    }
+    // スキップ・動きを減らす・通常再生で同じ1マスに止め、名前が出るまで顔は隠さない。
+    stopRoll?.(); stopRoll = null;
+    disc.style.transform = "rotate(" + travel + "deg)";
+    for (const node of faces) node.style.transform = "rotate(" + (-travel) + "deg)";
+    for (const animation of animations) animation.cancel();
+    cells[stop].classList.add("rf-hit");
+    screen.dataset.reveal = "lock";
+    if (moving && !skipped) { SE.stamp(); await wait(900); }
+    if (!active()) return;
+    screen.dataset.reveal = "winner";
+    screen.dataset.winner = winner;
+    hub.replaceChildren(face(winner, nameOf(winner)), crestSvg({ laurel: false }));
+    banner.replaceChildren(el("span", { text: "優勝" }), el("strong", { text: nameOf(winner) }));
+    skip.hidden = true;
+    if (mode !== "off") {
+      showConfetti(screen, { count: 72, ms: 1800 });
+      SE.fanfare();
+      SE.crowd(1.4);
+    }
+    // 一度の操作で発表まで。続けてタップすれば次の開票へ。
+    skipped = false;
+    await wait(1900);
+  } finally {
+    stopRoll?.();
+    for (const animation of animations) animation.cancel();
+    screen.removeEventListener("click", advance);
+    window.removeEventListener("keydown", onKey, true);
+    screen.classList.remove("is-counting");
+  }
+}
