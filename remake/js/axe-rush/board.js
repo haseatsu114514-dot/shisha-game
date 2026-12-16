@@ -65,7 +65,7 @@ function timber(c, lane) {
   c.fillRect(-w, -h, 2 * w, 2 * h + 5);
   c.save();
   if (lane) c.scale(-1, 1);
-  c.drawImage(venue, 210, 245, 448, 516, -w, -h, 2 * w, 2 * h);
+  c.drawImage(venue, 279, 477, 329, 340, -w, -h, 2 * w, 2 * h);
   c.restore();
   const shade = c.createRadialGradient(-5, -38, 44, 0, 0, 239);
   shade.addColorStop(0, "#fff1bd8c");
@@ -85,7 +85,7 @@ function timber(c, lane) {
   c.fillStyle = "#392115";
   c.textAlign = "center";
   c.font = "italic 1000 15px Arial";
-  c.fillText("L A N E   0 " + (lane + 1), 0, -148);
+  c.fillText("L A N E   0 2", 0, -148);
   for (const ring of RINGS.slice(2).reverse()) {
     disk(c, 0, 0, ring.radius * R, ring.score % 2 ? "#b3561610" : "#fff1bf38", ink, 2 * LINE * R);
   }
@@ -237,7 +237,7 @@ export class Board {
     this.wood = document.createElement("canvas");
     const scale = Math.min(2, window.devicePixelRatio || 1);
     for (const c of [this.base, this.fx, this.wood.getContext("2d")]) {
-      // Extend only the effects layer down to the thrower (180% in CSS).
+      // The effects canvas extends below the target to include the thrower.
       c.canvas.width = Math.round(390 * scale);
       c.canvas.height = Math.round((c === this.fx ? 702 : 390) * scale);
       c.translate(c.canvas.width / 2, c.canvas.width / 2);
@@ -253,6 +253,13 @@ export class Board {
       this.lane = lane;
     }
     this.opponent = game.actor === "opponent";
+    // Leave room for the rotating handle at the corners. In the wide shot
+    // cover the whole lane so a miss can continue past the edge of the board.
+    const margin = .06;
+    const span = this.opponent || game.tutorial ? 2 : 1 + 2 * margin;
+    const scale = this.fx.canvas.width / (390 * span);
+    Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
+    this.fx.setTransform(scale, 0, 0, scale, this.fx.canvas.width / 2, 390 * (.5 + margin) * scale);
     this.camera = null;
     this.lift = 0;
     this.hand.style.removeProperty("--lift");
@@ -268,16 +275,20 @@ export class Board {
     this.clear();
   }
   clear() {
-    this.fx.clearRect(-196, -196, 392, 704);
+    this.fx.save();
+    this.fx.resetTransform();
+    this.fx.clearRect(0, 0, this.fx.canvas.width, this.fx.canvas.height);
+    this.fx.restore();
   }
   position({ x, y }) {
     return { left: 50 + (x * R * 100) / 390, top: 50 + (y * R * 100) / 390 };
   }
   tappedKill(x, y) {
     const box = this.surface.getBoundingClientRect();
+    // Keep a finger-sized tap area even with the lanes in view.
+    const unit = box.width / 390;
     return KILLS.find(
-      (k) =>
-        Math.hypot(((x - box.left) * 390) / box.width - 195 - k.x * R, ((y - box.top) * 390) / box.height - 195 - k.y * R) < 24
+      (k) => Math.hypot(x - box.left - (195 + k.x * R) * unit, y - box.top - (195 + k.y * R) * unit) < Math.max(22, 24 * unit)
     );
   }
   aim(phase, aim, marker, target) {

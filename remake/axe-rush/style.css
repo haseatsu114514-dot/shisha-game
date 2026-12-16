@@ -439,8 +439,8 @@
   }
 
   .play, .lineup, dialog:has(.choices, .results) {
-    --ceiling: calc(8 * var(--ax));
-    --target: min(38cqh, 31 * var(--ax));
+    --ceiling: calc(11.6 * var(--ax));
+    --target: calc(20 * var(--ax));
     --foot: calc(15 * var(--ax));
     --shadow: 0 .12em .15em #0c0414, 0 0 .45em #100318;
     font-family: "Suien Gothic", sans-serif;
@@ -457,14 +457,22 @@
   .play::before {
     content: "";
     position: absolute;
-    inset: 0;
+    /* Anchor the two neighbouring bullseyes to the centre of the live board.
+       Keep the room in proportion through the zoom, even on short screens. */
+    left: 50%;
+    top: calc(var(--ceiling) + var(--target) / 2);
+    width: calc(2.22 * var(--target));
+    aspect-ratio: 1 / 2;
+    translate: -50% -36.3%;
     z-index: -1;
-    transform-origin: 50% 43%;
     background:
-      linear-gradient(#120904ea, #1a0f0b66 8%, transparent 16% 64%, #2014117c 82%, #0e0806ed),
+      linear-gradient(90deg, #110907a8, transparent 31% 69%, #110907a8),
+      linear-gradient(transparent 62%, #0b0806 98%),
       #130b08 url(lane.webp) center / 100% 100% no-repeat;
   }
   .hud {
+    height: calc(8 * var(--ax));
+    background: linear-gradient(#120904ea, #1a0f0b88 65%, transparent);
     display: grid;
     grid-template-columns: 5fr 8fr 11fr 8fr 5fr;
     align-items: center;
@@ -593,7 +601,9 @@
     inset: 0;
   }
   .board canvas + canvas {
-    height: 180%;
+    left: 50%;
+    translate: -50% 0;
+    height: auto;
     pointer-events: none;
   }
   /* Keep the target tappable even where a shoulder crosses its outer edge. */
@@ -657,14 +667,13 @@
   }
   .cut[data-view="back"] {
     left: 29%;
-    top: -13%;
+    top: 7%;
     width: min(106%, 50cqh);
     transform-origin: 48% 81%;
     mask-image: linear-gradient(black 74%, transparent 99%);
     filter: drop-shadow(.2em .28em .34em #351704ab);
   }
   [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) {
-    --target: min(34cqh, 28 * var(--ax));
     .dialogue::after {
       top: 70%;
       background: linear-gradient(transparent, #150b06ba 65%, #0d0603ef);
@@ -703,12 +712,9 @@
   [data-tutorial="false"]:is([data-phase="horizontal"], [data-phase="vertical"], [data-phase="power"]) .bubble {
     visibility: hidden;
   }
-  /* Step up to the throw line. The board stays square and both drawing
-     layers keep the same origin while the lane fills the phone. */
+  /* Open up the view of the lane when the characters step out of shot. */
   [data-tutorial="false"][data-actor="player"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]),
   [data-phase="result"] .play:has(.bubble[hidden]) {
-    --target: min(46cqh, 40 * var(--ax));
-    &::before { scale: 1.21; }
     .hajime, .cut, .bubble { opacity: 0; }
     .solo > div { visibility: hidden; }
     .solo > div:has([data-test="axe-steadiness"]) {
@@ -720,6 +726,13 @@
       text-wrap: balance;
     }
     .dialogue::after { top: 80%; }
+  }
+  /* Only the first-person camera moves in. Hold the wide shot through a rival's impact. */
+  [data-tutorial="false"][data-actor="player"] .play:is(
+    [data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"], [data-phase="result"]:has(.bubble[hidden])
+  ) {
+    --ceiling: calc(8 * var(--ax));
+    --target: min(46cqh, 40 * var(--ax));
   }
   /* Foreground is independent of target scale; the canvas owns flight and impact. */
   .hand {
@@ -937,7 +950,7 @@
     [data-reduced-motion="false"] {
       .hajime, .cut:not([data-view="back"]) { transition: opacity .15s, scale .24s, filter .24s, left .22s ease-out; }
       .play { transition: grid-template-rows .2s ease-out; }
-      .play::before { transition: scale .2s ease-out; }
+      .play::before { transition: width .2s ease-out, top .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
     }
     [data-reduced-motion="false"][data-actor="opponent"] {
@@ -1331,7 +1344,7 @@
   }
   /* Leave the landing visible when the camera stays on the target. */
   [data-phase="result"] .play:has(.bubble[hidden]) .burst {
-    width: min(73%, 65cqh);
+    width: min(73%, 25 * var(--ax));
     top: 114%;
     bottom: auto;
     &::before { display: none; }

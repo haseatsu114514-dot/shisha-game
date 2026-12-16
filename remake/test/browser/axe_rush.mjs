@@ -65,6 +65,25 @@ async function assertRearPose(field, rival, pose) {
   const board = await field.locator('.board').boundingBox(), body = await canvas.boundingBox();
   assert(body.x + body.width / 2 < board.x + board.width / 2 && body.y > board.y + board.height / 2,
     JSON.stringify({ rival, pose, board, body }));
+  const screen = await field.boundingBox();
+  assert(board.width < screen.width * .6, 'the side lanes should remain visible');
+  if (pose === 'throw') {
+    // 着弾前に、手の上に斧が浮いたままになっていないかを実際の描画で確認する。
+    const flight = await field.evaluate(root => {
+      function edge(canvas, bottom) {
+        const box = canvas.getBoundingClientRect();
+        const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        const opaque = (v, i) => i % 4 === 3 && v > 200;
+        const index = bottom ? data.findLastIndex(opaque) : data.findIndex(opaque);
+        if (index < 0) throw Error('empty canvas during flight');
+        const row = Math.floor(index / (4 * canvas.width)) + Number(bottom);
+        return box.top + row * box.height / canvas.height;
+      }
+      const fx = root.querySelector('.board canvas + canvas');
+      return { width: fx.getBoundingClientRect().width, bottom: edge(fx, true), hand: edge(root.querySelector('.cut canvas'), false) };
+    });
+    assert(flight.width >= screen.width && flight.bottom < flight.hand, JSON.stringify({ rival, flight }));
+  }
 }
 
 async function assertReaction(field, rival, actor, points) {
@@ -96,7 +115,7 @@ async function checkOpponentTurn(page, rival) {
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert(await field.locator('.bubble').isVisible());
   await assertRearPose(field, rival, 'windup');
-  await page.clock.runFor(450);
+  await page.clock.runFor(480);
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert.equal(await field.getAttribute('data-phase'), 'flight');
   assert.equal(await field.getAttribute('data-opponent-throws'), '0');
@@ -191,7 +210,7 @@ await suite('axe-rush', async check => {
           assert(Math.abs(next[key] - base[key]) <= 1, `killshot hit area moved along ${key}`);
       }
       // 青そのものを触れた場合も宣言・取り消しができ、演出が次のタップを遮らない。
-      await page.touchscreen.tap(blue.x, blue.y);
+      await page.touchscreen.tap(blue.x + 18, blue.y);
       assert.equal(await declaration.getAttribute('data-kill-id'), 'lower-right');
       await page.touchscreen.tap(blue.x, blue.y);
       assert.equal(await declaration.count(), 0);

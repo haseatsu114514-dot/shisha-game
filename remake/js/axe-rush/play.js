@@ -216,7 +216,7 @@ export class Play {
         cue.innerHTML = this.sudden
           ? "<small>SUDDEN DEATH</small>同点決着 ・ " + killPlaces[this.called] + "の青"
           : this.index === 5
-            ? "<small>LANE 02</small>後半 ・ 的を交代！"
+            ? "<small>SECOND HALF</small>後半 ・ 的を交代！"
             : "<small>LAST THROW</small>最後の一投";
         this.$(".lane").append(cue);
         cue.onanimationend = () => cue.remove();
