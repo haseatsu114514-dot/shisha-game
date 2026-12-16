@@ -5,7 +5,7 @@ import { SKILL_TUNING } from '../js/core/growth-effects.js';
 import { waveEmitters } from '../js/craft/steam-art.js';
 import { heartTouchesBullet } from '../js/craft/steam-heart.js';
 import { isLineWave } from '../js/craft/steam-lines.js';
-import { groupWaveShots, placeBullet, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from '../js/craft/steam-flights.js';
+import { groupWaveShots, placeBullet, advanceFlight, syncBloom, launchMotion, flightStep, placeLaser } from '../js/craft/steam-flights.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
@@ -304,21 +304,25 @@ function checkMotion(kind, speed, distance) {
 
 function checkLaser(shot, plan, height, warn, interval) {
   const { kind, chapter } = plan;
-  const { grow, hold, retract, x, y, w, h } = shot;
-  near(grow, .22 + .26 * h / height, kind + ': longer beams take longer to grow');
-  near(hold, .38 + .035 * chapter, kind + ': hold');
-  near(retract, .16, kind + ': retract');
-  const end = grow + hold + retract;
-  assert(warn + shot.delay + end < interval, kind + ': retracts before the next warning');
-  const box = { x: x - w / 2, y: y - h / 2, w };
-  assert.equal(box.y, 0);
-  for (const [age, fraction] of [[-.01, 0], [0, 0], [grow / 4, .25], [grow / 2, .5],
-    [grow, 1], [grow + hold, 1], [grow + hold + retract / 2, .5], [end, 0], [end + .01, 0]]) {
-    box.h = laserLength(shot, age);
-    near(box.h, h * fraction, kind + ': beam length at ' + age);
-    if (!fraction) continue;
-    assert(heartTouchesBullet(box, x, box.h + HIT_R - .01, HIT_R), kind + ': visible tip hits');
-    assert(!heartTouchesBullet(box, x, box.h + HIT_R + .01, HIT_R), kind + ': safe beyond the tip');
+  const { grow, hold, drain, x, w, h } = shot;
+  assert.equal(h, height, kind + ': reaches the bottom');
+  assert(grow >= .30 && grow <= .48, kind + ': travel time');
+  near(hold, .29 + .035 * chapter, kind + ': hold');
+  near(drain, .25, kind + ': tail travel');
+  const end = grow + hold + drain;
+  assert(warn + shot.delay + end < interval, kind + ': exits before the next warning');
+  const box = { beam: shot, x: x - w / 2, w };
+  for (const [age, tail, tip] of [[-.01, 0, 0], [0, 0, 0], [grow / 4, 0, .25], [grow / 2, 0, .5],
+    [grow, 0, 1], [grow + hold, 0, 1], [end - drain / 2, .5, 1], [end, 1, 1], [end + .01, 1, 1]]) {
+    const offset = placeLaser(box, age);
+    near(box.y, h * tail, kind + ': tail at ' + age);
+    near(box.y + box.h, h * tip, kind + ': tip at ' + age);
+    near(offset, h * (tip + tail - 1), kind + ': painted position at ' + age);
+    if (tip === tail) continue;
+    assert(heartTouchesBullet(box, x, h * tip + HIT_R - .01, HIT_R), kind + ': visible tip hits');
+    assert(!heartTouchesBullet(box, x, h * tip + HIT_R + .01, HIT_R), kind + ': safe ahead');
+    assert(heartTouchesBullet(box, x, h * tail - HIT_R + .01, HIT_R), kind + ': visible tail hits');
+    assert(!heartTouchesBullet(box, x, h * tail - HIT_R - .01, HIT_R), kind + ': safe behind');
   }
 }
 
@@ -413,7 +417,7 @@ for (const roll of [.1, .9]) {
 // 実際の曲線上で、縁から入る前と盤内を通る全区間を検査する。
 // 強い体調補正でも半径 5.34px の芯が、通路内で左右30pxずつ動けること。
 function checkPath(plan, shots, width, height) {
-  if (plan.line === 'laser') return; // 光柱は checkLaser が伸縮中も確認する。
+  if (plan.line === 'laser') return; // 光柱は checkLaser が通過中の両端を確認する。
   const label = plan.kind + ' ' + width;
   const up = plan.side === 'bottom';
   let travel = 0;

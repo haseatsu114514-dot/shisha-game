@@ -93,6 +93,10 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
     await button(page, "dodge-refresh").tap();
     assert.equal(await button(page, "dodge-refresh").getAttribute("data-remaining"), "0");
+    const charging = button(page, "dodge-refresh").locator(".vtc-dodge-icon");
+    assert(await charging.locator(".recharge-ring").isVisible());
+    assert.match(await charging.locator(".action-recharge").textContent(), /^\d\.\d秒$/);
+    assert(await charging.locator("svg").isHidden(), "秒数と絵を重ねない");
     const result = button(page, "vt-craft-result-next");
     await result.waitFor({ timeout: 30000 });
     await result.tap();
@@ -106,15 +110,28 @@ await suite("portrait_live_scenes", async check => {
       const { newSession, openBench } = await import("./js/craft/session.js");
       const { runSteamDodge } = await import("./js/craft/steam.js");
       state.flags._sumi_attack_learned = true;
+      state.stats.guts = 90;
       const cs = newSession("practice");
       openBench(cs, {});
       void runSteamDodge(cs);
     });
     const attack = button(page, "dodge-slash");
+    await attack.waitFor();
+    assert(await attack.locator(".slash-count").isHidden(), "コンボがない時は×0を出さない");
     await attack.tap();
     assert.equal(await attack.getAttribute("data-uses"), "1");
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
+    assert(await button(page, "dodge-precision").locator(".precision-state").isVisible());
+    const refresh = button(page, "dodge-refresh");
+    await refresh.tap();
+    assert.equal(await refresh.getAttribute("data-remaining"), "2");
+    assert.equal(await refresh.locator(".refresh-copy").textContent(), "リフレッシュ");
+    assert.match(await refresh.getAttribute("aria-label"), /残り2回/);
+    for (const action of [attack, button(page, "dodge-precision"), refresh]) {
+      const box = await action.boundingBox(), label = await action.locator(".refresh-copy").boundingBox();
+      assert(label && label.x >= box.x && label.x + label.width <= box.x + box.width, "短い画面でもボタン名が枠内に収まる");
+    }
     assert(await attack.isVisible());
   }, { ...options, viewport: { width: 320, height: 568 } });
 

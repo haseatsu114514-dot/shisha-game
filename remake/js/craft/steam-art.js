@@ -54,17 +54,21 @@ export function waveEmitters(wave, width, height) {
   return points;
 }
 
-// 細い破線の間は安全。発射する列から順に光を集め、伸びる白い芯の先にも終点を残す。
-function drawBeamGuide(ctx, shot, height, remaining, reduced) {
-  const { x, h } = shot;
-  const y = Math.min(h, height - 5);
+// 予告は白い芯の先から下端まで。通過後に破線を残さない。
+function drawBeamGuide(ctx, shot, height, remaining, reduced, tip = 0) {
+  const { x } = shot;
+  const y = height - 5;
+  if (tip >= y - 5) return;
   const charge = reduced ? .6 : clamp(1 - remaining / .55, 0, 1);
   ctx.save();
   ctx.strokeStyle = "#ffd89c";
   ctx.globalAlpha = .44 + .38 * charge;
   ctx.lineWidth = 1.6;
+  // 芯が進んでも残りの破線が上下にちらつかないよう、目盛りの位置を固定する。
+  const start = Math.max(8, tip);
   ctx.setLineDash([5, 9]);
-  ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, y - 5); ctx.stroke();
+  ctx.lineDashOffset = start - 8;
+  ctx.beginPath(); ctx.moveTo(x, start); ctx.lineTo(x, y - 5); ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath();
@@ -136,18 +140,17 @@ function drawEmitters(ctx, wave, width, height, time, reduced, color) {
   ctx.fill();
 }
 
-// 光柱の放射を、実際に伸びた長さの中だけで光らせる。戻り始めに余光を消す。
+// 先端の星が下端まで抜けた後、柱を保つ間に一度だけ根元から下へ光を通す。
 function drawBeamPulse(ctx, b, age, color) {
   const phase = (age - b.beam.grow) / b.beam.hold;
-  if (phase >= 1 || b.h < 10) return;
+  if (phase < 0 || phase >= 1) return;
   const x = b.beam.x;
-  const y = phase <= 0 ? b.h : b.h * phase;
-  const span = 12 + 14 * (1 - Math.abs(phase));
+  const y = b.h * phase;
+  const span = 12 + 14 * Math.sin(Math.PI * phase);
   ctx.fillStyle = color + "99";
   ctx.beginPath();
   ctx.moveTo(x - span, y); ctx.lineTo(x, Math.max(0, y - 7));
   ctx.lineTo(x + span, y); ctx.lineTo(x, Math.min(b.h, y + 7)); ctx.fill();
-  if (phase < 0) return;
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.ellipse(x, y, span * .72, 4, 0, 0, TAU); ctx.stroke();
@@ -248,7 +251,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage) {
         if (b.beam) {
           const age = time - b.born;
           ctx.setTransform(scale, 0, 0, scale, 0, 0);
-          if (age < b.beam.grow) drawBeamGuide(ctx, b.beam, height, 0, reduced);
+          if (age < b.beam.grow) drawBeamGuide(ctx, b.beam, height, 0, reduced, b.h);
           if (!reduced && !lightEffects) drawBeamPulse(ctx, b, age, spark);
           hasContent = true;
           continue;
@@ -318,7 +321,7 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage) {
     const refresh = action === "refresh";
     const data = [];
     for (const b of cleared) {
-      const cx = b.x + b.w * .5, cy = b.beam ? clamp(hy, 0, b.h) : b.y + b.h * .5;
+      const cx = b.x + b.w * .5, cy = b.beam ? clamp(hy, b.y, b.y + b.h) : b.y + b.h * .5;
       if (cx < 0 || cx > width || cy < 0 || cy > height) continue;
       // 波紋はハートから外へ、斬撃は切断面の左右へ散らす。
       const base = refresh ? Math.atan2(cy - hy, cx - hx) : -.35;
