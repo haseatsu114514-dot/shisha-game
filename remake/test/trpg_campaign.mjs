@@ -493,6 +493,10 @@ test("a bookmark remembers the growth it was started with (TRF13)", () => {
   assert(rules.keepTrpgBookmark(s, ordinary, { ...ticket, growth: 1, experience: 3 }, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
   assert.equal(s.trpg.bookmark.growth, 1);
   assert.equal(s.trpg.bookmark.experience, 3);
+  for (const warmStart of [0, 1, 2, 3]) {
+    assert(rules.keepTrpgBookmark(s, ordinary, { ...ticket, warmStart }, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
+    assert.equal(s.trpg.bookmark.warmStart, warmStart);
+  }
   assert(rules.keepTrpgBookmark(s, ordinary, ticket, { actions: [["start"]], pc: null, phase: "listen", title: "" }));
   assert.equal("experience" in s.trpg.bookmark, false);
   assert.equal("growth" in s.trpg.bookmark, false, "no growth, no field: older bookmarks keep their shape");

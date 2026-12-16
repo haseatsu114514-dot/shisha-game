@@ -4,7 +4,8 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { el, yen } from "../core/util.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { venueHost } from "../core/venue-host.js";
-import { gearOffer, ownsGear } from "../core/hobby-gear.js";
+import { diceTier } from "../core/hobby-gear.js";
+import { diceShop } from "./dice-shop.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { prepareImage } from "../core/loading-prefetch.js";
 import { EXPERIENCE_STEPS } from "./session.js";
@@ -209,9 +210,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       root.append(el("p.trpg-campaign-notice", { dataset: { test: "trpg-preparation-notice" },
         text: "今は遊べる本と仲間が揃っていません。下の入荷条件と仲間の予定を確認し、交流・勧誘から準備しよう。" }));
     }
-    // マイダイス（VOL07）: サイの店で一度だけ買える。卓の盛り上がりが1から始まる（出目は変わらない）。
-    const dice = !readOnly && state ? gearOffer(state, "gear_dice", { isCurrent: () => !disposed && !busy && getState() === owner,
-      onBought: item => { save(); render(`「${item.name}」を買った。${item.effect}。`); } }) : null;
+    const dice = !readOnly && state ? diceShop(root, state, {
+      isCurrent: () => !disposed && !busy && getState() === owner,
+      onBought: item => { save(); render(`「${item.name}」を買った。${item.effect}。`); },
+    }) : null;
     if (dice) root.append(el("div.trpg-campaign-gear", { dataset: { test: "trpg-gear" } }, [dice]));
     // 本をめくって選ぶ（TRP11・2026-11-27 オーナー「本をめくってシナリオを決めるような洒落たものにしたい」）:
     // 見開きに1冊だけ出す（上の頁＝絵・題、下の頁＝今夜の卓・ボタン）。絵と顔は、その見開きを初めて開いた時に作る
@@ -458,7 +460,9 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     const growth = mark ? (Number.isInteger(mark.growth) ? mark.growth : 0) : record.growth;
     // 旧しおりには経験補正がなかったので、再開時にも加えない。
     const experience = mark ? mark.experience ?? 0 : record.experience.points;
-    const ticket = { ...cast, chapter: state.chapter, day: state.day, slot: state.slot, seed, growth, experience };
+    // 旧しおりで使えたダイスは第1段階まで。再開時に新しい購入分は上乗せしない。
+    const warmStart = mark ? mark.warmStart ?? Math.min(1, diceTier(state)) : diceTier(state);
+    const ticket = { ...cast, chapter: state.chapter, day: state.day, slot: state.slot, seed, growth, experience, warmStart };
     lastGain = null;
     try {
       let sessionResources = resources;
@@ -476,7 +480,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
       await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed,
-        allowReplay: false, closeLabel: "カフェへ戻る", warmStart: ownsGear(state, "gear_dice"),
+        allowReplay: false, closeLabel: "カフェへ戻る", warmStart,
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,
         // しおりは場面の区切りごとに保存する。夜の行動もお金も使わない。
         onBookmark: data => {
