@@ -15,6 +15,9 @@ import { tickerSay, benchRoot } from "./session.js";
 
 // 行は10本。ニコ動のように画面の上半分を埋めるほど流す（VCP18）。
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const STOP_ROW = 4;
+// 通常画面と縦画面では行の高さが異なる。lh 非対応の環境では縦画面の行高を使う。
+const LINE_HEIGHT = globalThis.CSS?.supports?.("top", "1lh") ? "1lh" : "1.1em";
 let generation = 0;
 const timers = new Set();
 // 一台の間だけ抽選履歴を保持。表示の消去では忘れず、セーブには書き込まない。
@@ -56,20 +59,24 @@ function ensure(cs) {
 const RED_RATE = 0.05;
 
 /** コメントを1本流す（右→左）。stop=true は赤文字・大文字で中央まで来て止まる特別コメント */
-export function comment(cs, text, { cls = "", row = null, tone = "", big = false, stop = false } = {}) {
+export function comment(cs, text, { cls = "", row = null, tone = "", big = false, stop = false, reserveStop = false } = {}) {
   if (!live(cs)) return;
   const b = ensure(cs);
   if (!b) return;
   const occupied = new Set([...b.lane.children].map(node => Number(node.dataset.row)));
+  if (reserveStop) occupied.add(STOP_ROW); // 550ms 後の停止文字が最下段へ押し出されないようにする
   const free = ROWS.filter(r => !occupied.has(r));
   if (!free.length) return;
-  const preferred = stop ? 4 : row == null ? null : row % ROWS.length;
+  const preferred = stop ? STOP_ROW : row == null ? null : row % ROWS.length;
   const r = free.includes(preferred) ? preferred : pick(free);
-  // 同時表示中の行は共有せず、行内の高さも少しずらす。
-  const top = 2 + r * 9.6 + rand(-0.25, 0.25);
+  // 停止文字だけ高さを2行分に。小さい縦画面でも最下段の大文字は帯の内側に収める。
+  const y = stop || reserveStop
+    ? 0.5 + (r > STOP_ROW ? r + 1 : r) * 100 / (ROWS.length + 1)
+    : 2 + r * 9.6;
+  const top = `min(${y + rand(-0.25, 0.25)}%, 100% - ${LINE_HEIGHT} - 2px)`;
   const dur = stop ? 3.8 : 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。stop は中央で止まって消えるまでの秒数。
   const classes = ["nico", cls, tone, big ? "big" : "", stop ? "special" : ""].filter(Boolean).join(".");
-  const c = el(`div.${classes}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
+  const c = el(`div.${classes}`, { text, dataset: { row: r }, style: { top, animationDuration: `${dur}s` } });
   b.lane.append(c);
   c.addEventListener("animationend", () => c.remove(), { once: true });
   defer(cs, () => c.remove(), dur * 1000 + 250);
@@ -147,17 +154,20 @@ export function completed(cs, step, score) {
   const shared = DB.broadcast?.completion?.[step]?.[kind] || [];
   const local = chapterSection(cs)?.completion?.[step]?.[kind] || [];
   const generic = nicoPool(cs, genericKind, step);
-  // 工程に触れた視聴者コメント2本を先頭に、短い歓声8本を続けて数を増やす（VCP18 で3本→8本）。
+  // 先頭2本は工程への反応。残り8本のうち、特別コメントがあれば1本はそのために空ける。
   // 章別の一言があれば1本はそこから選び、章ごとの客席の空気を出す。
   // 以前の「【炭焼き】…」のような機械的な工程ラベルは付けない（コメント自体が工程に触れている）。
   const specific = local.length && shared.length
     ? [...pickFresh(cs, local, 1), ...pickFresh(cs, shared, 1)]
     : pickFresh(cs, [...shared, ...local], 2);
-  const lines = [...specific, ...pickFresh(cs, generic, 8)];
+  const specials = DB.broadcast?.nicoSpecial || [];
+  const headline = specials.length && (kind === "perfect" || (kind === "great" && rand(0, 1) < 0.5))
+    ? pickFresh(cs, specials, 1)[0] : null;
+  const lines = [...specific, ...pickFresh(cs, generic, headline ? 7 : 8)];
   let delay = 0;
   lines.forEach((text, i) => {
     // 色は白が基本。赤文字はごく低確率で混ぜ、大文字もたまに出す（miss の色は従来どおり固定）。
-    const opts = { cls };
+    const opts = { cls, reserveStop: !!headline };
     if (genericKind !== "miss") {
       if (rand(0, 1) < RED_RATE) opts.tone = "red";
       if (rand(0, 1) < 0.08) opts.big = true;
@@ -168,12 +178,7 @@ export function completed(cs, step, score) {
       defer(cs, () => comment(cs, text, opts), delay);
     }
   });
-  // perfect / great の結果では、赤文字・大文字の特別コメントが1本だけ中央に止まる。
-  const specials = DB.broadcast?.nicoSpecial || [];
-  if (specials.length && (kind === "perfect" || (kind === "great" && rand(0, 1) < 0.5))) {
-    const [headline] = pickFresh(cs, specials, 1);
-    if (headline) defer(cs, () => comment(cs, headline, { stop: true }), 550);
-  }
+  if (headline) defer(cs, () => comment(cs, headline, { stop: true }), 550);
 }
 
 /** 結果発表の前に、流れているコメントを片付ける */
