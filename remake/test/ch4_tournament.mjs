@@ -226,7 +226,7 @@ for (const [failAt, failureKind] of [[-1, null], [8, "burnt"], [9, "cold"], [10,
   a.stats = computeShisha(a); b.stats = computeShisha(b);
   b.careHistory[1].score = 10;
   finalize(a); finalize(b);
-  assert.equal(Math.round((a.total - b.total) * 10) / 10, 17.2);
+  assert.equal(Math.round((a.total - b.total) * 10) / 10, 5.4);
   assert.deepEqual(Object.keys(a.parts), ["holes", "heat", "shisha", "care1", "care2"]);
   assert.equal(drive(value, a).result.parts.care2, 96);
 }
@@ -312,6 +312,18 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(final.lines[reach + 1].speaker, "customer");
   assert.match(final.lines[reach + 1].text, /もう一口いいか/);
   assert.match(final.lines[reach + 2].text, /^手が止まった。/);
+  // 作業着の客が香りを尋ねるのは吸い終わってから。出発時の桜の方針より、本番で使った葉を優先する。
+  const mixReply = cup => {
+    const rows = chapterFourFinalDialogue(finalScene, value, cup).lines;
+    const at = rows.findIndex(row => row.text === "……それで、何の香りだ");
+    assert(at > reach && rows[at - 1].text.includes("ホースを台に戻した"));
+    assert.equal(rows[at + 1].speaker, "hajime");
+    assert.equal(rows[at + 2].text, "そうか。……札がなくても、また頼む");
+    return rows[at + 1].text;
+  };
+  assert.equal(mixReply(cs), "桜です");
+  assert.equal(mixReply({ ...cs, mix: { mint: 4, lemon: 8, sakura: 0 } }), "レモンとミントです");
+  assert.equal(mixReply({ ...cs, mix: {} }), "今日の配合、紙に書いてお渡ししますね");
   // 調整の前に吸い心地を聞いた回数（customerChecks・#5225）は、最後の「札がなくても、また頼む」の後ろに一言だけ返る。
   const lastWords = checks => {
     const rows = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines;
@@ -511,7 +523,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   // 途中が接戦なら、同じ支持と最後の調整だけの差で勝者が変わる。
   const contested = craft(96); contested.servedQuality = 89; contested.careHistory[0].score = 100;
   const maintained = run(entry(), contested);
-  const slipped = structuredClone(contested); slipped.careHistory[1].score = 56;
+  const slipped = structuredClone(contested); slipped.careHistory[1].score = 20;
   const lost = run(entry(), slipped);
   assert.equal(lost.rounds[2].rows[0].id, "hajime", "A contested lead can still be lost on the final poll");
   assert.equal(maintained.p.result.win, true);
@@ -525,7 +537,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(short.rounds[0].rows.find(row => row.id === "master_hookah").points, 4,
     "The steady master can receive early support; no rival is forced to zero votes");
   const comeback = craft(100);
-  comeback.holes = craft(89).holes; comeback.heat = craft(89).heat; comeback.servedQuality = 96;
+  comeback.holes = craft(90).holes; comeback.heat = craft(89).heat; comeback.servedQuality = 96;
   const recovered = run(entry(), comeback);
   assert.notEqual(recovered.rounds[0].rows[0].id, "hajime");
   assert.equal(recovered.p.result.win, true, "A late recovery can win; the first poll is not a hard gate");

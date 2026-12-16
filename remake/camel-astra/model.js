@@ -66,6 +66,7 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     duelWins: 0,
     duelLosses: 0,
     final: false,
+    photo: null,
     done: false,
     won: false,
     margin: null,
@@ -338,6 +339,22 @@ export function step(s, dt) {
     finishRivals(s, dt);
   }
   standings(s);
+  // 自分が後着でも先頭の通過を再生できるよう、この刻みの中の通過時刻まで戻して記録する。
+  if (!s.photo && (finished || s.rivals.some((r) => r.finishedAt !== null))) {
+    const field = [...s.rivals, s];
+    const t = Math.min(...field.map((r) => r.finishedAt ?? Infinity));
+    s.photo = {
+      t,
+      lanes: field.map((r, i) => ({
+        id: r.id ?? "player",
+        name: r.name ?? "ハビーバ",
+        index: r === s ? 0 : i + 1,
+        distance: r.distance - (s.t - t) * r.speed,
+        speed: r.speed,
+        stamina: r.stamina,
+      })),
+    };
+  }
   if (!s.final && s.distance >= s.length - s.finalFrom) {
     s.final = true;
     s.events.push("final");

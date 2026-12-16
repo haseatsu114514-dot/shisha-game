@@ -111,6 +111,12 @@ const WISH = {
   ]),
 };
 
+const LONELY = pack("lonely", [
+  [3, ["……今日は、誰も来ないな", "隣、あけといたのに"]],
+  [4, ["俺が呼んだら、返事くらいしろよ"]],
+  [5, ["……みんなが来るまで、ここにいろ"]],
+]);
+
 const PLAY = pack("play", [
   [3, ["遅い。もっと振れ", "その先から、目を離すな"]],
   [4, ["三回目だ。次で飛びつく", "下手でも、見てやる"]],
@@ -151,7 +157,7 @@ const CATALOG = Object.freeze([
   ...Object.values(GREETING).flat(),
   ...Object.values(CARE).flat(),
   ...Object.values(WISH).flat(),
-  ...PLAY, ...SHY, ...SULK, ...LAP, ...JEALOUS_IN, ...JEALOUS_OUT,
+  ...LONELY, ...PLAY, ...SHY, ...SULK, ...LAP, ...JEALOUS_IN, ...JEALOUS_OUT,
 ]);
 
 /** 検査用。画面の選択と同じ並び（slot・届く肉球・文）。 */
@@ -193,6 +199,7 @@ export function tetsukoThought(session, reaction) {
   if (reaction.shy) return pick(session, SHY);
   if (reaction.kind === "open") return pick(session, jealousOnArrival(session) ? JEALOUS_IN : GREETING[session.mood]);
   if (reaction.id === "ask") return pick(session, WISH[session.wish?.kind]);
+  if (reaction.id === "lonely" && session.stage >= 3) return pick(session, LONELY);
   if (reaction.pose === "lap") return pick(session, LAP);
   if (reaction.kind === "leave" && jealousOnLeave(session)) return pick(session, JEALOUS_OUT);
   if (reaction.kind === "play") return pick(session, PLAY);

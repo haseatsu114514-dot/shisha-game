@@ -1,36 +1,68 @@
-// CC0 recordings edited into 32-bar loops. The 50 ms of preroll and 100 ms tail
-// are handles outside the loop. Keep the jacket independent of the audio ID.
+import { NEW_TRACKS, NEW_OVERVIEWS } from './records.mjs';
+
+export const artUrl = key => `./sleeves/${key}.svg`;
+
+// CC0 recordings and SEAM originals edited into 32-bar loops. The 50 ms of
+// preroll and 100 ms tail are handles outside the loop.
 export const TRACKS = {
- funkyHouse: {file:'funkyHouse.mp3',title:'Funky House',art:'danceMonster',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
- sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',art:'digitalLemonade',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
- magpie: {file:'magpie.mp3',title:'Magpie',art:'ravingEnergy',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:.1},
- tranceCity: {file:'tranceCity.mp3',title:'Trance City',art:'cutAndDry',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
- chronos: {file:'chronos.mp3',title:'Chronos',art:'risingTide',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
- goodnightmare: {file:'goodnightmare.mp3',title:'Goodnightmare',art:'goodnightmare',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
- shenzhen: {file:'shenzhen.mp3',title:'Shenzhen Nightlife',art:'shenzhen',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
- espelhar: {file:'espelhar.mp3',title:'Espelhar',art:'espelhar',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:0},
- synthwaveHouse: {file:'synthwaveHouse.mp3',title:'Synthwave House',art:'synthwaveHouse',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
- housecopter: {file:'housecopter.mp3',title:'Housecopter',art:'housecopter',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
- straightRuff: {file:'straightRuff.mp3',title:'Straight & Ruff',art:'straightRuff',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
- technomania: {file:'technomania.mp3',title:'Technomania 101',art:'technomania',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
- boogie: {file:'boogie.mp3',title:'Disco Boogie',art:'boogie',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:2,trimDb:0},
- electroSwing: {file:'electroSwing.mp3',title:'Electro Swing',art:'electroSwing',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:3,trimDb:0},
- dawnOfHope: {file:'dawnOfHope.mp3',title:'Dawn of Hope',art:'dawnOfHope',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
- skyTrance: {file:'skyTrance.mp3',title:'Sky Trance',art:'skyTrance',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:5,trimDb:0},
- keepMovin: {file:'keepMovin.mp3',title:"Keep On Movin'",art:'keepMovin',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0}
+ funkyHouse: {file:'funkyHouse.mp3',title:'Funky House',genre:'House',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ sewerNightclub: {file:'sewerNightclub.mp3',title:'Sewer Nightclub',genre:'House',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
+ magpie: {file:'magpie.mp3',title:'Magpie',genre:'Techno',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:.1},
+ tranceCity: {file:'tranceCity.mp3',title:'Trance City',genre:'Trance',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
+ chronos: {file:'chronos.mp3',title:'Chronos',genre:'Techno',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
+ goodnightmare: {file:'goodnightmare.mp3',title:'Goodnightmare',genre:'Breaks',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ shenzhen: {file:'shenzhen.mp3',title:'Shenzhen Nightlife',genre:'Synthwave',bpm:122,firstBeat:.05,key:'D minor',camelot:'7A',energy:4,trimDb:0},
+ espelhar: {file:'espelhar.mp3',title:'Espelhar',genre:'Trance',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:5,trimDb:0},
+ synthwaveHouse: {file:'synthwaveHouse.mp3',title:'Synthwave House',genre:'Synthwave',bpm:120,firstBeat:.05,key:'C major',camelot:'8B',energy:2,trimDb:0},
+ housecopter: {file:'housecopter.mp3',title:'Housecopter',genre:'House',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ straightRuff: {file:'straightRuff.mp3',title:'Straight & Ruff',genre:'Breaks',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:3,trimDb:0},
+ technomania: {file:'technomania.mp3',title:'Technomania 101',genre:'Techno',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:4,trimDb:0},
+ boogie: {file:'boogie.mp3',title:'Disco Boogie',genre:'Disco',bpm:120,firstBeat:.05,key:'A minor',camelot:'8A',energy:2,trimDb:0},
+ electroSwing: {file:'electroSwing.mp3',title:'Electro Swing',genre:'Disco',bpm:122,firstBeat:.05,key:'F major',camelot:'7B',energy:3,trimDb:0},
+ dawnOfHope: {file:'dawnOfHope.mp3',title:'Dawn of Hope',genre:'Techno',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
+ skyTrance: {file:'skyTrance.mp3',title:'Sky Trance',genre:'Trance',bpm:122,firstBeat:.05,key:'A minor',camelot:'8A',energy:5,trimDb:0},
+ keepMovin: {file:'keepMovin.mp3',title:"Keep On Movin'",genre:'Disco',bpm:120,firstBeat:.05,key:'D minor',camelot:'7A',energy:3,trimDb:0},
+ ...NEW_TRACKS
 };
+
+// Starting pair and later picks use the same crate. Keep the catalogue order
+// so that switching courses never reshuffles records within a genre.
+export const courseTracks = party => Object.keys(TRACKS).filter(key => party.genres.includes(TRACKS[key].genre));
+
+// Both the club and the booth validate a saved pair against this party's crate.
+export function validOpening(party, pair) {
+  if (!party || !Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]) return false;
+  const crate = courseTracks(party);
+  return crate.includes(pair[0]) && crate.includes(pair[1]);
+}
+
+// Slots 1 and 2 are the suggested opening pair. Energy targets use the same 1–5 scale as TRACKS.
+export const PARTIES = [
+ {id:'mirror',name:'MIRROR BALL', genres:['House','Disco'], tracks:['funkyHouse','sewerNightclub'],
+  wish:'一度ゆるめて、最後は踊れる曲で', arc:{3:[3,2,4],4:[3,2,3,4],5:[3,2,3,3,4]}},
+ {id:'rush',name:'RUSH', genres:['Techno','Trance'], tracks:['magpie','tranceCity'],
+  wish:'最初から飛ばして、最後にもう一度ピークを', arc:{3:[5,3,5],4:[5,3,4,5],5:[5,3,4,4,5]}},
+ {id:'after',name:'AFTERGLOW', genres:['Synthwave','Breaks'], tracks:['shenzhen','sideStreet'],
+  wish:'夜の熱を残して、静かに朝を迎えたい', arc:{3:[4,3,2],4:[4,3,3,2],5:[4,3,4,3,2]}},
+ {id:'festival',name:'HEAT WAVE', genres:['EDM','House'], tracks:['coastLight','highWire'],
+  wish:'メロディから入って、最後のドロップで跳ねたい', arc:{3:[3,4,5],4:[3,4,3,5],5:[3,4,2,3,5]}},
+];
 // A SET opens with a default or hand-picked pair (tracks[0] on A, tracks[1] on B) and plays `count` tracks in all. After the first
 // transition the player picks each next track from two candidates (選曲, DJS17). Every track arrives at the playing track's tempo
 // (no tempo faders, 2026-11-13 DJG).
-// drift: the incoming track slips out of time during the 8 bars and the player turns its platter to bring it back.
-//   windows = at most one slip per window, starting on a beat of the mix picked from [from, to]; size = how far it slips (beats, either way);
-//   chance = how often a window actually slips (2026-11-25 オーナー「拍のズレを基本発生させない」「皿はズレた時の微調整だけ」・DJR03:
-//   it used to slip on every mix). null = it never slips (SET 1: ▶, the crossfader and the pick only).
+// syncBand is the tolerated beat offset on ▶. It never moves either deck. Only SET 1 suggests a pad before the count-in.
 export const SETS = [
- {name:'SET 1',label:'入門・ズレなし',tracks:['funkyHouse','sewerNightclub'],count:3,drift:null},
- {name:'SET 2',label:'本命・たまにズレる',tracks:['magpie','tranceCity'],count:4,drift:{windows:[[6,20]],size:[.1,.16],chance:.25}},
- {name:'SET 3',label:'上級・ときどきズレる',tracks:['chronos','funkyHouse'],count:4,drift:{windows:[[4,11],[17,25]],size:[.12,.22],chance:.25}}
+ {name:'SET 1',label:'初級・判定は広め',party:PARTIES[0],tracks:PARTIES[0].tracks,count:3,techMax:65,perfect:.5,good:2,band:.14,syncBand:.14,guideFx:true},
+ {name:'SET 2',label:'中級・判定は標準',party:PARTIES[1],tracks:PARTIES[1].tracks,count:4,techMax:60,perfect:.3,good:1,band:.1,syncBand:.1},
+ {name:'SET 3',label:'上級・判定は狭め',party:PARTIES[2],tracks:PARTIES[2].tracks,count:5,techMax:55,perfect:.2,good:.65,band:.075,syncBand:.075}
 ];
+// Flyer order and eligible parties are identical in the club, EXTRA and the standalone booth.
+// A second flyer on SET 1 shares its difficulty and score, but has its own crate.
+export const SET_PARTIES = [[SETS[0].party, PARTIES[3]], ...SETS.slice(1).map(set => [set.party])];
+export function partyForSet(set, party) {
+  const choices = SET_PARTIES[set - 1];
+  return choices?.find(item => item.id === (party?.id ?? party)) ?? choices?.[0];
+}
 export const STAGES = SETS; // old name kept for the host (?stage=)
 function emptyTrackData(length, sampleRate, cfg) {
  const duration=length/sampleRate;
@@ -85,6 +117,7 @@ export function peakAt(track, sec) {return track.peaks[Math.max(0,Math.min(track
 // Standby strip, independent of the playback zoom. Each hex digit is the RMS of
 // 1/160 of the mono track (FFmpeg, 8 kHz), scaled to the strongest bin of the track.
 export const OVERVIEWS = {
+  ...NEW_OVERVIEWS,
   funkyHouse: 'dffe9dffe9dffe9cefe9bcedbcefa9dcedbceea9dcedbceeb9dcedbceeaabcedbceeb9dcedbceea9dcedbceea9dcedbceea9acc99ccc9accc99ccc99ccc99cdc9accc99ccc9abcedbceeb9dcedbceeb9',
   sewerNightclub: 'a87878baa9a778767678b9999999999766555465dbcb8887aad876689989e97778babcd87777c9c9fb8989aacbe977667877c64445559ad88888dad9d7666676abfaaa878978e8777665aaf87778ece7',
   magpie: '9a9a688aa3ba9a888aa3caaa6bade8dcbfbbaef9cdbc9daba5bcadadacb5baab8b9bd8ccbeabadc8ccaca98ea5bcbb989ed5dcbe989bc5dbab969cc6caab989eb5daad899cb5bbbca98cb5dbbd978dc5',

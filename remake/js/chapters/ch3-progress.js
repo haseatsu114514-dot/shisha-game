@@ -36,6 +36,17 @@ export const CH3_DAILY_PLAN = Object.freeze({
 });
 export const chapterThreeDaily = value => value?.chapter === 3 && value.flags?._ch3_intro?.routeVersion === 3;
 
+// 鉄の煙は初来店から大会までの自由行動が一枠だけ。大会後にも読める寄り道と、通いの会話で貸し傘を共有する。
+// 来店回数で推測せず、実際に読んだ台本の精算時だけ記録する（未読の旧保存・中断・♥5後の別の会話を除く）。
+export function recordVolkUmbrella(value, scene) {
+  const flags = value.flags;
+  if ((scene === "ch3_volk_second" || scene === "ch3_outing_volk_visit_b") && !flags._ch3_volk_umbrella) {
+    flags._ch3_volk_umbrella = 1;
+  } else if ((scene === "ch3_volk_third" || scene === "ch3_outing_volk_visit_c") && flags._ch3_volk_umbrella === 1) {
+    flags._ch3_volk_umbrella = 2;
+  }
+}
+
 /** 第2章の優勝と後日談を終えた保存だけ、東京の初日へ進める。 */
 export function canAdvanceToChapterThree(value) {
   return !!value && value.chapter === 2 && value.phase === "cleared"

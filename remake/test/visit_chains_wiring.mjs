@@ -365,6 +365,28 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.deepEqual([state.money, state.stamina], [50000, 80], "いつものスミさんとの会話と同じく、代金も体力も使わない");
   assert.equal(state.flags._ch5_shop_talks?.ch5_tonari_sumi, undefined, "いつものスミさんとの会話の巡回は進めない");
   assert.equal(sumiTalk().hasNew(), false);
+  // 前の章で約束した二人だけ、再会に続いてもう一場面。中断時に初回済みにせず、最後に一度だけ精算する。
+  for (const [id, seen, extra] of [
+    ["kuraudo", "_talk_seen_ch3_prep_kuraudo_live", "ch5_kuraudo_next_live"],
+    ["kumicho", "_ch2_read_ch2_kumicho_fifth", "ch5_kumicho_usual"],
+  ]) {
+    const save = Object.assign(newState(), { chapter: 4, phase: "cleared", day: 60, slot: 0, flags: { _ch4_cleared: true } });
+    assert(advanceToChapterFive(save));
+    for (const scene of CH5_PROLOGUE) assert(completeChapterFiveScene(save, scene.id));
+    save.met[id] = true;
+    save.flags[seen] = true;
+    save.money = 50000; save.stamina = 100;
+    const entry = { id, charId: id, region: "widehanga", cost: 3000, stamina: -16 };
+    setState(save);
+    cancelNext = extra;
+    assert(!(await performChapterFiveShop(entry)).used);
+    assert.deepEqual([state.money, state.stamina], [50000, 100]);
+    setState(structuredClone(state));
+    assert((await performChapterFiveShop(entry)).used);
+    assert.deepEqual(played.slice(-2), [CH5_FIRST_TALKS[id].scene, extra]);
+    assert.deepEqual([state.money, state.stamina], [47000, 84]);
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), false);
+  }
   for (const id of ["kumicho", "kuraudo", "naru"]) {
     const save = Object.assign(newState(), { chapter: 4, phase: "cleared", day: 60, slot: 0, flags: { _ch4_cleared: true } });
     assert(advanceToChapterFive(save));

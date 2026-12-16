@@ -416,7 +416,7 @@ export const FLOOR_VENUES = Object.freeze({
     subtitle: "mukai・ワンオペ営業",
     progressFlag: "_mukai_floor",
     stage: "classic", // 暫定で tonari と同じ配置。後から mukai 専用の舞台を追加すれば差し替えられる
-    bgm: "tonari",
+    bgm: "bgm_map", // mukai の店番だけで流す Chill lofi inspired
     bg: freezeObj({ day: "bg_mukai_shop", night: "bg_mukai_shop" }),
     boss: freezeObj({ id: "mukai_master", name: "ムカイ" }),
     currency: "jpy",

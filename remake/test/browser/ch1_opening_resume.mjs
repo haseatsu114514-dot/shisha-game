@@ -92,18 +92,23 @@ await suite("ch1-opening-resume", async check => {
     for (const id of ["ch1_cold_open", "ch1_opening", "ch1_tsumugi_research", "ch1_tsumugi_departure",
       "remake_tutorial_offer", "ch1_tutorial_oneesan"]) assert(entries.includes(id), id);
     assert(entries.indexOf("ch1_tsumugi_research") < entries.indexOf("ch1_tutorial_oneesan"));
-    // 鉄仮面さんの通り名とカットインは講座とお姉さんへの一台の後（#4716 OPF06）
+    // 鉄仮面さんの通り名とカットインはお姉さんへの一台の後（#4716 OPF06）
     assert(entries.indexOf("ch1_tutorial_oneesan") < entries.indexOf("ch1_salaryman_nickname"), entries.join(" > "));
     assert.equal(finished.state.flags._ch1_opening.nicknameDone, true);
     assert.equal(finished.state.flags._intro_salaryman, true);
-    // スミさんの講座は、仕事帰りに戻った鉄仮面さんの通り名の場面に続く（#4878）。強制の場面なので能力の報酬の文は出さない
-    assert(entries.indexOf("ch1_salaryman_nickname") < entries.indexOf("ch1_sumi_basics"), entries.join(" > "));
+    // スミさんの講座は、つむぎの取材の直後、つむぎが帰る前に、つむぎの質問から（#4878・2026-12-14 オーナー C1D03）。
+    // 強制の場面なので能力の報酬の文は出さない。鉄仮面さんの通り名の場面の後には流さない
+    assert(entries.indexOf("ch1_tsumugi_research") < entries.indexOf("ch1_sumi_basics"), entries.join(" > "));
+    assert(entries.indexOf("ch1_sumi_basics") < entries.indexOf("ch1_tsumugi_departure"), entries.join(" > "));
+    assert.equal(entries.filter(id => id === "ch1_sumi_basics").length, 1, entries.join(" > "));
     assert.equal(finished.state.flags._ch1_opening.lectureDone, true);
     assert(!finished.lines.some(text => text.includes("【技術】")), "the lecture in the opening shows no stat reward line");
-    assert(entries.includes("remake_tutorial_intro"));
-    assert(entries.indexOf("remake_tutorial_intro") < entries.indexOf("remake_tutorial_result"));
-    assert.deepEqual(finished.diagrams.filter(([id]) => id === "remake_tutorial_intro").map(([, step]) => step),
-      ["show", "heat", "smoke", "bubble", "hide"]);
+    assert.deepEqual(finished.diagrams.filter(([id]) => id === "ch1_sumi_basics").map(([, step]) => step),
+      ["show", "heat", "smoke", "bubble", "hose", "hide"]);
+    // 講座で図を見た直後なので、一台目の前は図を繰り返さない短い導入（手順の順番だけ確かめる）
+    assert(entries.includes("remake_tutorial_intro_review"));
+    assert(!entries.includes("remake_tutorial_intro"));
+    assert(entries.indexOf("remake_tutorial_intro_review") < entries.indexOf("remake_tutorial_result"));
     assert.equal(finished.saved.flags._ch1_opening.tutorialIntroRead, true);
     assert(!finished.state.flags._tutorial_skipped);
     assert.equal(practiceCount(finished.state), 1);

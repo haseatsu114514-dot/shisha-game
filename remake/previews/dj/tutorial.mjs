@@ -104,7 +104,11 @@ function showRhythm(stage, player) {
 }
 
 export function createDjTutorial(stage, { player, onClose }) {
-  let removeExample;
+  let removeExample, pitchExample;
+  function showPitch() {
+    pitchExample = { deck: 1, error: .18 };
+    removeExample = () => { pitchExample = null; };
+  }
   const clear = () => { removeExample?.(); removeExample = null; };
   function showScratch() {
     const platter = stage.querySelector('.deck:is([data-role="scratch"],[data-role="empty"]) .platter') || stage.querySelector('#platter-a');
@@ -118,20 +122,21 @@ export function createDjTutorial(stage, { player, onClose }) {
       { target: '#dj-rhythm', onShow: () => { removeExample = showRhythm(stage, player()); },
         text: '手拍子１回が１拍。４拍で１小節。「１」を強くたたいてみよう' },
       { target: '#play-a', onShow: clear, text: '左の▶で１曲目。下で光る１・２・３・４に合わせてリズムをとろう' },
-      { target: '#play-b', text: '４、３、２、１、０で右の▶！　波形の金の旗と線が重なる瞬間が１拍目。少し早くても予約できるよ' },
+      { target: '#play-b', text: '４、３、２、１、０で右の▶！　波形の金の旗と線が重なる瞬間が１拍目。押した瞬間に曲が始まるよ' },
       { target: '.xtrack', text: '光る枠を追いかけて、横のつまみをゆっくり右へ。２曲目に切り替わるよ' },
-      { target: '.channels', text: '拍がずれたら、光る「戻す」か「進める」を長押し。「拍がそろった！」で離して、つまみに戻ろう' },
-      { target: '.pads', text: '光ったら長押し、０で離そう。左は音がうねるフランジャー、右は音が響くエコーだよ' },
+      { target: '.channels', onShow: showPitch, text: '音程を保ってBPMは自動でそろうよ。入りがズレたら「戻す」か「進める」を長押しして、金の点が中央に来たら離そう' },
+      { target: '.pads', onShow: clear, text: 'FXはタップでON、もう一度でOFF。半拍以上かけて１拍目に切ると＋１点！　かけっぱなしに気をつけてね' },
       { target: '.scratch-example', onShow: showScratch,
         text: 'つないだら、空いた皿が金色に光るよ。前後にこすれば拍に乗って最大＋３点。見送っても減点なし！' },
       { target: () => stage.querySelector('#pick').hidden ? stage.querySelector('.heat') : stage.querySelector('#pick'), onShow: clear,
-        text: '聴き比べて選ぼう。リクエストで客を沸かせる？　チャレンジで次の入りに賭ける？' },
+        text: '２曲を聴き比べて、勢いとキーを合わせると最大30点。リクエストで熱を上げる？　チャレンジで加点を狙う？' },
     ],
     onClose: () => { clear(); onClose?.(); },
   });
   return {
     open: guide.open,
     get showing() { return guide.showing; },
+    get pitchExample() { return pitchExample; },
     destroy() { clear(); guide.destroy(); },
   };
 }

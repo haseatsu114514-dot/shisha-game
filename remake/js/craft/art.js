@@ -2,6 +2,7 @@
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { clamp, el, lerp, rand } from "../core/util.js";
 import { DB, makingUrl } from "../core/data.js";
+import { makingArtwork } from "../core/making-art.js";
 import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { usesFoil } from "./holes_logic.js";
 import { coalShape, coalTypes } from "./coals.js";
@@ -9,10 +10,8 @@ import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
 /** 素材の中身（bbox）を幅 w px で置いたときの高さ */
 export function artHeight(name, w) {
-  const box = DB.manifest.makingBox?.[name];
-  if (!box) return w;
-  const [l, t, r, b, aspect] = box;
-  return ((w / (r - l)) / aspect) * (b - t);
+  const artwork = makingArtwork(name);
+  return artwork ? w * artwork.box[3] / artwork.box[2] : w;
 }
 
 /**
@@ -21,21 +20,18 @@ export function artHeight(name, w) {
  * opts.cropTop: 絵の上から何 px を切り落とすか（長いステムを見える分だけ使う等）
  */
 export function artImg(name, w, cls = "", { h = null, cropTop = 0 } = {}) {
-  const url = makingUrl(name);
-  const box = DB.manifest.makingBox?.[name];
-  if (!url || !box) return el(`div.art-missing${cls ? "." + cls : ""}`, { style: { width: `${w}px`, height: `${w}px` } });
-  const [l, t, r, b, aspect] = box;
-  const fullW = w / (r - l);
-  const natH = (fullW / aspect) * (b - t);
-  const sy = h ? h / natH : 1;
-  const fullH = (fullW / aspect) * sy;
+  const art = makingArtwork(name);
+  if (!art?.url) return el(`div.art-missing${cls ? "." + cls : ""}`, { style: { width: `${w}px`, height: `${w}px` } });
+  const { url, box: [x, y, width, height], size: [fullW, fullH] } = art;
+  const sx = w / width;
+  const sy = h ? h / height : sx;
   return el(`div.art${cls ? "." + cls : ""}`, {
     style: {
       width: `${w}px`,
-      height: `${(h || natH) - cropTop}px`,
+      height: `${height * sy - cropTop}px`,
       backgroundImage: `url("${url}")`,
-      backgroundSize: `${fullW}px ${fullH}px`,
-      backgroundPosition: `${-l * fullW}px ${-t * fullH - cropTop}px`,
+      backgroundSize: `${fullW * sx}px ${fullH * sy}px`,
+      backgroundPosition: `${-x * sx}px ${-y * sy - cropTop}px`,
     },
   });
 }
@@ -131,11 +127,10 @@ const BOWL_ART = {
   suyaki_hagal: { empty: "bowl_empty_clay.png", packed: p => `bowl_packed_clay_${p}.png`, standFraction: .36, rim: .18 },
 };
 
-// 雲窯は葉を載せた後も自分で挽いた器。Blender の画像での内縁の中心高・横半径・縦半径。
-const ROKURO_SIZE = 1254;
-const ROKURO_RIMS = { tsutsu: [373, 345, 260], wan: [369, 333, 252], hira: [371, 394, 260] };
-// ファンネル中央の突起。上端と裾の順に、投影した楕円の中心高・横半径。
-const ROKURO_SPOUTS = { tsutsu: [379, 116, 468, 167], wan: [374, 120, 460, 174], hira: [377, 119, 452, 172] };
+// 雲窯の回転見本の2コマ目。内縁と煙突を同じ320角のコマ内で測る。
+// 内縁は中心高・横半径・縦半径、煙突は上端と裾それぞれの中心高・横半径。
+const ROKURO_RIMS = { tsutsu: [67.61, 86.35, 42.02], wan: [65.29, 81.30, 39.56], hira: [75.61, 101.49, 49.39] };
+const ROKURO_SPOUTS = { tsutsu: [69.30, 28.86, 99.05, 41.79], wan: [67.00, 29.22, 94.98, 42.30], hira: [77.39, 30.51, 99.92, 44.17] };
 const LEAF_FILL = .98;
 
 function bowlArtSpec(id) {
@@ -143,26 +138,20 @@ function bowlArtSpec(id) {
   if (shape) {
     const family = rokuroFamily(id);
     const empty = rokuroArt(shape, family).cool;
-    const box = DB.manifest.makingBox?.[empty];
-    if (box) {
-      const [left, top, right, bottom] = box;
-      const [cy, rx, ry] = ROKURO_RIMS[shape];
-      const rim = (cy / ROKURO_SIZE - top) / (bottom - top);
-      const mouth = {
-        x: (.5 - left) / (right - left),
-        width: 2 * rx * LEAF_FILL / ROKURO_SIZE / (right - left),
-        height: 2 * ry * LEAF_FILL / ROKURO_SIZE / (bottom - top),
-      };
-      // 葉だけを共通の素材から切り出す。中央の穴や釉薬は各器の絵を見せる。
-      return { ...BOWL_ART.suyaki_hagal, empty, rim, mouth, phunnelShape: family === "phunnel" ? shape : null };
-    }
+    const [, top, width, height] = makingArtwork(empty).box;
+    const [cy, rx, ry] = ROKURO_RIMS[shape];
+    const rim = (cy - top) / height;
+    const mouth = { x: .5, width: 2 * rx * LEAF_FILL / width, height: 2 * ry * LEAF_FILL / height };
+    return { ...BOWL_ART.suyaki_hagal, empty, rim, mouth, phunnelShape: family === "phunnel" ? shape : null };
   }
   const item = DB.equipById[id];
   const spec = BOWL_ART[equipmentBaseArt(item) || id] || BOWL_ART.silicone_bowl;
   return { ...spec, finish: equipmentFinish(item) };
 }
 
-const bowlFile = (spec, pack) => pack && !spec.mouth ? spec.packed(pack) : spec.empty;
+// 計量途中の2層は空の器と葉の透過画像を重ねる。口の全周に同じ高さで足す。
+const partialFill = pack => pack === "low" || pack === "mid";
+const bowlFile = (spec, pack) => pack && !spec.mouth && !partialFill(pack) ? spec.packed(pack) : spec.empty;
 
 // 葉面が下がるほど突起の手前側と裾が見える。奥の縁は同じ位置に保ち、葉だけを抜く。
 function phunnelMask(shape, depth) {
@@ -178,14 +167,32 @@ function phunnelMask(shape, depth) {
   return `radial-gradient(ellipse ${radius * 100 / width}% ${(front - back) * 50 / height}% at 50% ${center}%, transparent 98%, black 102%)`;
 }
 
-function bowlPicture(spec, pack, width, cls) {
+// ろくろには俯瞰の葉面、限定色には基本形と同じ投影の葉だけを重ねる。
+function leafFile(spec, pack) {
+  if (!pack || !(spec.mouth || spec.finish || partialFill(pack))) return null;
+  // ろくろのストレートは葉自体に吸い穴がある。ファンネルは器の突起に合わせて抜く。
+  const suffix = !spec.mouth ? "leaves" : spec.phunnelShape ? "top" : "straight_top";
+  return spec.packed(pack).replace(".png", `_${suffix}.png`);
+}
+
+function bowlLayers(spec, pack, width, cls) {
   const picture = artImg(bowlFile(spec, pack), width, cls);
   if (spec.finish) picture.style.filter = spec.finish;
-  if (!spec.mouth) return picture;
   picture.style.imageRendering = "auto";
-  if (!pack) return picture;
+  const leaf = leafFile(spec, pack);
+  if (!leaf) return [picture];
+  const url = makingUrl(leaf);
+  if (!spec.mouth) {
+    // 器の仕上げ（銀・藍など）で蜜まで変色しないよう、同じ画枠の葉をフィルターの外に置く。
+    const { height, backgroundSize, backgroundPosition } = picture.style;
+    return [picture, el("i.bowl-leaves", { "aria-hidden": "true", style: {
+      position: "absolute", pointerEvents: "none", left: "50%", bottom: "0", transform: "translateX(-50%)",
+      width: picture.style.width, height, backgroundImage: `url("${url}")`, backgroundSize, backgroundPosition,
+      backgroundRepeat: "no-repeat",
+    } })];
+  }
   // 葉面を詰め方ごとに沈め、器の手前の縁で隠す。内縁のわずかな歪みを残すため、口の98%を使う。
-  const depth = { airy: 1, normal: 12, firm: 23 }[pack];
+  const depth = { low: 30, mid: 17, airy: 0, normal: 4, firm: 6 }[pack];
   const center = 50 - depth;
   const mask = spec.phunnelShape ? phunnelMask(spec.phunnelShape, depth) : "";
   picture.style.position = "relative";
@@ -195,35 +202,68 @@ function bowlPicture(spec, pack, width, cls) {
     left: `${spec.mouth.x * 100}%`, top: `${spec.rim * 100}%`,
     width: `${spec.mouth.width * 100}%`, height: `${spec.mouth.height * 100}%`,
     maskImage: mask, webkitMaskImage: mask,
-    background: `url("${makingUrl(spec.packed(pack))}") 50% 15% / 355% 565% no-repeat`,
-    filter: "saturate(.86) brightness(.88)",
+    background: `url("${url}") center / 100% 100% no-repeat`,
     boxShadow: `inset 0 ${width * .025}px ${width * .06}px #290d0866`,
   } }));
-  return picture;
+  return [picture];
 }
 
 const PACK_ART = { fluffy: "airy", normal: "normal", firm: "firm" };
+const MIX_LAYERS = ["low", "mid", "normal"];
 
 /** 今選んでいる器と詰め方だけを先読みする。 */
-export function bowlArtFiles(cs) {
+export function bowlArtFiles(cs, step = "pack") {
   const spec = bowlArtSpec(cs?.equip?.bowl);
-  return [spec.empty, ...Object.values(PACK_ART).map(pack => spec.packed(pack))];
+  const packs = step === "mix" ? MIX_LAYERS : Object.values(PACK_ART);
+  const files = new Set([spec.empty]);
+  for (const pack of packs) {
+    files.add(bowlFile(spec, pack));
+    const leaf = leafFile(spec, pack);
+    if (leaf) files.add(leaf);
+  }
+  return [...files];
 }
 
 /** 詰め方を確定する前に、選択中の器・葉面を大きく見比べる。配合量は変更しない。 */
 export function packingBowlPreview(cs, pack, { maxHeight = 300, maxWidth = 380 } = {}) {
-  const spec = bowlArtSpec(cs.equip.bowl);
+  const spec = bowlArtSpec(cs?.equip?.bowl);
   const density = PACK_ART[pack] || "normal";
   const width = Math.min(maxWidth, maxHeight / artHeight(bowlFile(spec, density), 1));
-  return el("div.pack-vessel-art", { dataset: { pack } }, [bowlPicture(spec, density, width)]);
+  return el("div.pack-vessel-art", { dataset: { pack } }, bowlLayers(spec, density, width));
 }
 
-/** 配合画面も、実際に選んだハガルと既存の湿った葉の素材を使う。 */
-export function mixBowlPreview(cs, grams, width = 230) {
-  const spec = bowlArtSpec(cs.equip.bowl);
+function mixLayer(spec, pack, width) {
   // 背の高い筒でも小さな端末の天気表示に口が重ならないよう、はかりの上に収める。
   if (spec.mouth) width = Math.min(width, width * 1.2 / artHeight(spec.empty, 1));
-  return el("div.mix-vessel-art", [bowlPicture(spec, grams > 0 ? "normal" : null, width)]);
+  return el("div.mix-vessel-art", bowlLayers(spec, pack, width));
+}
+
+/** 配合を静止画で見せるときも、装備中のハガルを使う。 */
+export function mixBowlPreview(cs, grams, width = 230) {
+  return mixLayer(bowlArtSpec(cs?.equip?.bowl), grams > 0 ? "normal" : null, width);
+}
+
+/** 底に敷き、同じ面の上に重ねる。混ぜる銘柄や追加順で場所を分けない。 */
+export function showMixAmount(vessel, cs, grams, capacity, width) {
+  const id = cs?.equip?.bowl || "silicone_bowl";
+  if (vessel.dataset.bowl !== id) {
+    const spec = bowlArtSpec(id);
+    vessel.dataset.bowl = id;
+    vessel.replaceChildren(...[null, ...MIX_LAYERS].map(pack => mixLayer(spec, pack, width)));
+  }
+  // 1gで底に薄く敷き、半量で中段、満量で縁の近くまで届く。
+  const total = capacity > 0 ? clamp(grams, 0, capacity) : 0;
+  const half = capacity / 2;
+  const amounts = [
+    Math.min(1, total),
+    clamp((total - 1) / Math.max(1, half - 1), 0, 1),
+    half > 0 ? Math.max(0, total / half - 1) : 0,
+  ];
+  amounts.forEach((opacity, index) => {
+    const layer = vessel.children[index + 1];
+    layer.hidden = opacity === 0;
+    layer.style.opacity = String(opacity);
+  });
 }
 
 // The handle extends past the bowl. Offset each assembly so its socket sits on the stem.
@@ -286,7 +326,7 @@ export function buildRig() {
       const density = showPacked ? PACK_ART[cs.pack] || "normal" : null;
       const bw = standWidth * spec.standFraction;
       const bh = artHeight(bowlFile(spec, density), bw);
-      bowl.replaceChildren(bowlPicture(spec, density, bw, "rig-bowl-img"));
+      bowl.replaceChildren(...bowlLayers(spec, density, bw, "rig-bowl-img"));
       bowl.classList.toggle("infused", !!infused);
       if (infused) bowl.style.setProperty("--infuse", flavorColor(infused));
       // 口（リム）の楕円の中心の高さ。ここにアルミ・葉・炭を合わせる

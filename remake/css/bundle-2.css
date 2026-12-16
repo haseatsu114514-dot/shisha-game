@@ -173,14 +173,11 @@
 /* 準備完了では作業中の光の往復を止め、明るい光の筋を一度だけ端まで走らせる（下の「準備完了の合図」）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { opacity: 0; background: linear-gradient(90deg, transparent, #fff6e0d9, transparent); animation: loading-ready-sweep .8s ease-out; }
 
-/* Upright, wide-tracked LOADING led by the small shisha mark. The coal heat over the HMD breathes as a warm
-   glow (the only motion: smoke is never drawn coming out of hardware, docs/shisha_reference.md §4.1). */
+/* 旧漫画プレビューの LOADING 表示。 */
 .loading-status { position: static; flex: none; display: flex; align-items: center; gap: .6em; margin: calc(8 * var(--loading-unit)) 0 0; color: #f3e8d2; font-size: calc(20 * var(--loading-unit)); font-weight: 800; font-style: normal; line-height: 1.2; letter-spacing: .3em; text-indent: .3em; text-shadow: 0 0 .5em #ff5fa866, 0 1px 0 #00000080; }
 .loading-emblem { width: 1.32em; height: 1.9em; margin: -.15em 0; overflow: visible; flex: none; filter: drop-shadow(0 1px 0 #00000099); }
-.loading-emblem .emblem-body { fill: currentColor; opacity: .92; }
+.loading-emblem .emblem-lid, .loading-emblem .emblem-body { fill: currentColor; opacity: .92; }
 .loading-emblem .emblem-hose { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; opacity: .92; }
-.loading-emblem .emblem-glow { fill: #ffa060; transform-box: fill-box; transform-origin: 50% 55%; filter: blur(1.2px) drop-shadow(0 0 2.5px #ff7a3d); animation: loading-coal 2.6s ease-in-out infinite; }
-:is(.loading-gate, .boot-gate).is-ready .emblem-glow { animation-duration: 4.2s; }
 /* "Tap/click/key to continue" pill, revealed only once preparation is done and a comic is shown.
    Its line is always reserved (and budgeted) so the stack never shifts when it appears. */
 .loading-proceed { box-sizing: border-box; flex: none; margin: calc(6 * var(--loading-unit)) 0 calc(9 * var(--loading-unit)); min-height: calc(24 * var(--loading-unit)); padding: calc(3 * var(--loading-unit)) calc(16 * var(--loading-unit)); border-radius: 999px; border: 1px solid #ffffff2e; background: #0b071380; color: #f3e7cc; font-size: calc(14 * var(--loading-unit)); font-weight: 700; line-height: 1.3; letter-spacing: .08em; opacity: 0; transition: opacity .2s ease; }
@@ -202,7 +199,6 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 @keyframes loading-appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes loading-sheet { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes loading-panel-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes loading-coal { 0%, 100% { opacity: .3; transform: scale(.94, .9); } 45% { opacity: 1; transform: scale(1.08, 1.04); } }
 @keyframes loading-haze { from { transform: translateX(-3%) scaleY(.92); opacity: .75; } to { transform: translateX(3%) scaleY(1.06); opacity: 1; } }
 @keyframes loading-logo-mist { from { transform: translate(-3%, 3%) scale(.96); opacity: .7; } to { transform: translate(3%, -4%) scale(1.06); opacity: 1; } }
 @keyframes loading-logo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -347,7 +343,6 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   .loading-status::after { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
   .loading-status[data-percent]::after { content: attr(data-percent); color: var(--vt-accent); }
   .loading-emblem { color: var(--vt-accent); filter: none; }
-  .loading-emblem .emblem-glow { display: none; animation: none; }
   /* 入力を受け付ける .is-ready と同時に、シーシャの印をチェックに替えて100%を出す。 */
   .loading-gate.is-ready .loading-emblem { display: none; }
   .loading-gate.is-ready .loading-status {
@@ -425,11 +420,287 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 @media (prefers-reduced-motion: reduce) {
   :is(.loading-gate, .boot-gate), :is(.loading-gate, .boot-gate)::before, .loading-logo::before, .loading-logo::after, .loading-card, .loading-panels figure, .loading-emblem path, .loading-bar::after, .loading-bar-fill, .loading-proceed { animation: none; }
   :is(.loading-gate, .boot-gate) .loading-bar:not(.is-determinate) .loading-bar-fill { animation: none; }
-  .loading-emblem .emblem-glow, :is(.loading-gate, .boot-gate).is-ready .emblem-glow { animation: none; opacity: .7; }
   /* 準備完了の合図も動かさない。琥珀色の「準備完了」と縁の光った「進む」の札は静止したまま残す（#3812）。 */
   :is(.loading-gate, .boot-gate).is-ready :is(.loading-bar, .loading-status, .loading-proceed) { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
+}
+
+/* 正方形の夜景を天板の奥の縁に揃え、端末の高さに合わせて空を切り取る。
+   木目の絵の上から64.3%にある天板にだけ窓からの光を落とす。 */
+:is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene) {
+  --counter-y: 43dvh;
+  --counter-light: center top var(--counter-y) / 100% 18% no-repeat;
+  --skyline: url("../img/ui/loading/sakae.webp");
+  --skyline-size: max(100%, var(--counter-y));
+  background:
+    /* 天板の縁と木目に映る、左の観覧車、右のテレビ塔とオアシス21の明かり。 */
+    radial-gradient(ellipse 20% 1.6% at 12% 0, #ffebbea6, transparent) var(--counter-light),
+    radial-gradient(ellipse 19% 1.6% at 87% 0, #dfdeff96, transparent) var(--counter-light),
+    linear-gradient(#ffc48d2a, transparent 2%) var(--counter-light),
+    radial-gradient(ellipse 4% 48% at 12% 0, #ffd49659, transparent) var(--counter-light),
+    radial-gradient(ellipse 24% 68% at 10% 0, #fc865d64, transparent) var(--counter-light),
+    radial-gradient(ellipse 3% 38% at 81% 0, #ffd5bf3b, transparent) var(--counter-light),
+    radial-gradient(ellipse 18% 60% at 91% 0, #a1a6ff76, #9e7dff2a 49%, transparent) var(--counter-light),
+    radial-gradient(ellipse 48% 42% at 46% 30%, #ff9d5d55, transparent) var(--counter-light),
+    radial-gradient(ellipse 56% 15% at 50% 57%, #ad62772b, transparent),
+    radial-gradient(ellipse 62% 44% at 100% 71%, #61559626, transparent),
+    linear-gradient(#140d2600 46%, #1c112896 55%, #150e24 66%, #0b0819),
+    var(--skyline) center calc(100% - 100dvh + var(--counter-y)) / var(--skyline-size) auto no-repeat,
+    url("../img/ui/loading/flavor-night.webp") center calc(64.3% - 64.3dvh + var(--counter-y)) / 100% clamp(67%, 150vw, 81%) no-repeat,
+    #130e23;
+}
+/* 同じ夜景の明るい部分だけをぼかして重ねる。光の位置は元絵の正方形を基準にする。 */
+:is(.boot-gate, .loading-gate.flavor-scene, .loading-exit-haze.flavor-scene)::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1;
+  inset: auto auto calc(100% - var(--counter-y)) 50%;
+  width: var(--skyline-size); height: auto; aspect-ratio: 1;
+  transform: translateX(-50%); animation: none;
+  background:
+    radial-gradient(ellipse 8% 8% at 12% 24%, #dabaff38, transparent),
+    radial-gradient(ellipse 3% 3% at 79.3% 59.7%, #ff75596a, transparent),
+    radial-gradient(ellipse 4% 2% at 79.4% 74.8%, #ffda976b, transparent),
+    radial-gradient(ellipse 11% 16% at 79.5% 75%, #ffb25b3a, transparent),
+    radial-gradient(ellipse 16% 16% at 12.6% 88%, #ffb87348, transparent),
+    radial-gradient(ellipse 18% 9% at 89% 93%, #999cff52, transparent),
+    var(--skyline) center / cover no-repeat;
+  filter: contrast(3.2) saturate(.76) blur(1.2px);
+  mix-blend-mode: screen; opacity: .46;
+}
+/* 夜景の原画に街の動きを重ねる。静止時は元の夜景がそのまま残る。 */
+.loading-city-scene, .loading-city-lights { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) :not(.is-failed, .is-covered, .done) > :is(.loading-city-scene, .loading-city-lights) {
+    display: block; position: absolute; z-index: -1; pointer-events: none;
+    left: 50%; width: var(--skyline-size); height: auto; aspect-ratio: 1;
+  }
+  /* オアシス21の反射は夜景の下端を越えて天板まで描く。 */
+  .loading-city-scene { bottom: calc(100% - var(--counter-y)); transform: translateX(-50%); overflow: visible; }
+  .loading-exit-haze.flavor-scene { overflow: hidden; }
+  .loading-building { filter: blur(1px); }
+  .loading-office, .loading-axle, .loading-ride { filter: blur(.53px); }
+  .loading-wheel, .loading-gondola {
+    transform-origin: 0 0;
+    animation: flavor-wheel 125s linear var(--city-phase) infinite;
+  }
+  .loading-gondola { animation-direction: reverse; }
+  .loading-office {
+    animation: flavor-office 18s ease-in-out calc(var(--city-phase) - var(--office-offset)) infinite;
+  }
+  .loading-beacon { animation: flavor-beacon 3.2s ease-in-out var(--city-phase) infinite; }
+  .loading-lift {
+    filter: blur(.7px);
+    animation: flavor-lift 8s cubic-bezier(.26, .02, .74, .98) var(--city-phase) infinite alternate;
+  }
+  .loading-oasis { animation: flavor-oasis 10.6s linear var(--city-phase) infinite; }
+  /* 光の層だけを20%下げ、天板の縁をまたいで左右の光と反射を描く。 */
+  .loading-city-lights {
+    top: var(--counter-y); transform: translate(-50%, -80%); mix-blend-mode: screen;
+  }
+  .loading-city-lights::before, .loading-city-lights::after {
+    content: ""; position: absolute; inset: 0;
+    animation: flavor-city-light 2.8s ease-in-out var(--city-phase) infinite alternate;
+  }
+  .loading-city-lights::before {
+    background:
+      radial-gradient(ellipse 1.4% 1.4% at 12.6% 68%, #fff4cf, transparent),
+      radial-gradient(ellipse 8% 8% at 12.6% 68%, #ffa7768a, #ff897245 59%, transparent),
+      radial-gradient(ellipse 4% 1.5% at 7.4% 59.4%, #ffbe7177, transparent),
+      radial-gradient(ellipse 6% 2% at 15% 75%, #ffc2738c, transparent),
+      radial-gradient(ellipse 8% 13% at 12% 80%, #ffad624d, transparent);
+  }
+  .loading-city-lights::after {
+    animation-duration: 3.7s; animation-direction: alternate-reverse;
+    background:
+      radial-gradient(ellipse 3% .8% at 79.4% 54.8%, #ffe8adcf, transparent),
+      radial-gradient(ellipse 7% 6% at 79.4% 54.8%, #ffb37074, transparent),
+      radial-gradient(ellipse 12% 2.6% at 89% 73%, #b0c2ff83, transparent),
+      radial-gradient(ellipse 9% 12% at 89% 80%, #989bff3d, transparent);
+  }
+}
+@keyframes flavor-wheel { to { transform: rotate(1turn); } }
+@keyframes flavor-office {
+  0%, 10%, 55%, 100% { opacity: 0; }
+  13%, 52% { opacity: .94; }
+}
+@keyframes flavor-beacon {
+  0%, 58%, 100% { opacity: .095; }
+  21%, 28% { opacity: 1; }
+}
+@keyframes flavor-lift {
+  0%, 4% { transform: translateY(0); opacity: 0; }
+  17%, 83% { opacity: .97; }
+  96%, 100% { transform: translateY(-147px); opacity: 0; }
+}
+@keyframes flavor-oasis { to { stroke-dashoffset: -100; } }
+@keyframes flavor-city-light {
+  from { opacity: .04; }
+  to { opacity: .85; }
+}
+:is(.boot-gate, .loading-gate).has-flavor:not(.is-failed) {
+  --footer-w: min(78cqw, 372px);
+  --prompt-size: clamp(16px, 5cqw, 22px);
+  --bar-gap: 3.6cqh;
+  display: grid; grid-template: 16% 65% 11% 5% / 100%;
+  justify-items: center; align-items: center; align-content: center;
+  font-family: "Suien Title", "Suien Gothic", sans-serif;
+}
+.has-flavor .loading-logo { width: min(61cqw, 300px); height: 11cqh; margin: 0; }
+.has-flavor .loading-logo::after {
+  filter: drop-shadow(0 3px 6px #080319bb) drop-shadow(0 0 11px #bfa1ff4a);
+}
+.has-flavor .loading-card {
+  width: 100%; height: 100%; margin: 0; padding: 0; border: none; box-shadow: none;
+  background: none; text-align: center; animation: none;
+}
+.loading-flavor {
+  /* 商品の段は従来と同じ高さ。下の余白をメーカー名・品名・豆知識の間に配る。 */
+  height: 100%; display: grid; grid-template-rows: 35.4cqh 7cqh 1fr 12cqh;
+  align-items: center; justify-items: center; color: #fff6ec;
+  font-weight: 700; line-height: 1.25; text-shadow: 0 2px 5px #100719;
+}
+/* 画像下部の透明な約10%を除いた底面を天板に置く。
+   広い落ち影と、各パッケージの底に沿った短い接地影を分ける。 */
+.loading-still, .loading-flavor::after {
+  grid-area: 1 / 1;
+  position: relative; height: min(38cqh, 81cqw, 420px); aspect-ratio: 1;
+  align-self: end; pointer-events: none; top: 1cqh;
+}
+/* 商品の左右だけに街の光を回し、底の影とラベルの中央には色を乗せない。 */
+.loading-flavor::after {
+  content: ""; z-index: 2; mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 22% 37% at 19% 58%, #ffbd6632, transparent 78%),
+    radial-gradient(ellipse 18% 27% at 77% 64%, #a296ff38, transparent 80%);
+}
+.loading-still::before, .loading-still::after {
+  content: ""; position: absolute;
+}
+.loading-still::before {
+  inset: 76.5% 6% 8% 14%;
+  background: radial-gradient(closest-side, #08040ad9 43%, #0c04128c 70%, transparent);
+}
+.loading-still::after {
+  inset: 82% 22% 11.2% 20%; transform: skewY(2.3deg);
+  background: #0b0610; filter: blur(1.4px);
+}
+.loading-still[data-shape="angled-box"]::before { inset: 74% 6.5% 10% 16%; transform: skewY(7deg); }
+.loading-still[data-shape="angled-box"]::after { inset: 77% 30.8% 14.4% 20.4%; transform: skewY(10deg); }
+/* ドバジの絵に焼き込まれた右下の黒い影を、箱の稜線に沿って隠す。 */
+.loading-still[data-shape="angled-box"] .loading-package {
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 76.6% 75%, 76.6% 81.7%, 67.5% 89.9%, 0 90%);
+}
+.loading-still[data-shape="tin"]::after, .loading-still[data-shape="pouch"]::after {
+  inset: 71% 21.5% 10%; border-radius: 50%; transform: none;
+}
+.loading-still[data-shape="pouch"]::after { inset: 78% 27% 10%; }
+.loading-package {
+  position: relative; z-index: 1; display: block; width: 100%; height: 100%;
+  filter: drop-shadow(-.55px -.45px .5px #ffcd8866) drop-shadow(.75px -.35px .65px #a9aeff5c);
+}
+.loading-flavor-maker {
+  display: flex; align-items: center; gap: .85em;
+  margin: 0; font-size: min(4cqw, 2.6cqh, 18px); letter-spacing: .13em; color: #d9c7f7;
+}
+.loading-flavor-maker::before, .loading-flavor-maker::after {
+  content: ""; width: min(14cqw, 72px); height: 8px;
+  filter: drop-shadow(0 0 3px #c894ff8c);
+  background: linear-gradient(90deg, transparent, #cdb3ec) left center / calc(100% - 7px) 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23decaf6' d='M0 4 4 0 8 4 4 8Z'/%3E%3C/svg%3E") right center / 8px 8px no-repeat;
+}
+.loading-flavor-maker::after { transform: scaleX(-1); }
+.loading-flavor-name {
+  font-size: min(8cqw, 5.2cqh, 40px); letter-spacing: .06em; text-indent: .06em;
+  color: #ffe4ae; margin: 0;
+}
+@supports (background-clip: text) {
+  .loading-flavor-name {
+    background: linear-gradient(#ffe9bf, #fff0c8 37%, #ffde9e 61%, #edb770);
+    background-clip: text; color: transparent; text-shadow: none;
+    filter: drop-shadow(0 1px 2px #4a1c2077) drop-shadow(0 0 10px #ffc0765a);
+  }
+}
+.loading-flavor-note {
+  margin: 0; font-size: min(4.84cqw, 2.9cqh, 23px); line-height: 1.65; letter-spacing: .012em;
+}
+.loading-flavor-note span { display: block; white-space: nowrap; }
+
+/* 読み込み中は商品と同じ中心軸に、状態と細い進捗線を置く。 */
+.has-flavor .loading-gauge, .has-flavor .loading-status {
+  grid-area: 3 / 1; width: var(--footer-w); margin: 0; justify-content: center;
+}
+.has-flavor .loading-status, .loading-gate.has-flavor.is-ready .loading-status {
+  height: 3.5cqh; margin-bottom: 2.5cqh;
+  font-size: clamp(13px, 3.75cqw, 17px); font-weight: 500;
+  letter-spacing: .2em; text-indent: .2em; color: #d5c7e9;
+}
+/* 完了時の読み上げは残し、画面に出す案内は「タップで進む」に一本化する。 */
+.loading-gate.has-flavor.is-ready .loading-status { opacity: 0; }
+.loading-gate.has-flavor.is-ready .loading-status::before,
+.has-flavor .loading-status::after { display: none; }
+.has-flavor .loading-bar, .loading-gate.has-flavor.is-ready .loading-bar {
+  width: 100%; height: 2px; margin-top: var(--bar-gap); border-radius: 1px; overflow: visible;
+  background: #c3afe344; box-shadow: none; animation: none;
+}
+.has-flavor .loading-bar .loading-bar-fill {
+  background: linear-gradient(90deg, #8573bd, #c6aff4 75%, #f3e7ff); transition: none;
+  filter: drop-shadow(0 0 4px #ffb57270);
+}
+.has-flavor .loading-bar-fill::after {
+  content: ""; position: absolute; top: 50%; right: 0;
+  width: 5px; height: 5px; transform: translate(50%, -50%) rotate(45deg);
+  border-radius: 0; background: #f4e9ff; box-shadow: 0 0 8px #d9afff99;
+}
+.has-flavor .loading-bar:not(.is-determinate) .loading-bar-fill {
+  background: linear-gradient(90deg, transparent, #e2cfff, transparent);
+}
+.has-flavor .loading-bar:not(.is-determinate) .loading-bar-fill::after { right: 50%; }
+/* 満ちた線を二つに分け、星を両端に添えて進む操作を示す。 */
+.loading-gate.has-flavor.is-ready .loading-bar { background: none; }
+.loading-gate.has-flavor.is-ready .loading-bar-fill {
+  width: 100%; transition: none; background: none;
+}
+.loading-gate.has-flavor.is-ready .loading-bar-fill::before,
+.loading-gate.has-flavor.is-ready .loading-bar-fill::after {
+  content: ""; position: absolute; top: 50%; right: 0;
+  width: calc(50% - 4.1 * var(--prompt-size)); height: 16px; box-shadow: none;
+  transform: translateY(-50%) scaleX(-1);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath fill='%23ffebc5' d='M6 0Q6.8 7.6 12 8Q6.8 8.4 6 16Q5.2 8.4 0 8Q5.2 7.6 6 0'/%3E%3C/svg%3E") right center / 10px 14px no-repeat,
+    linear-gradient(90deg, transparent, #bc9ce5 44%, #ffe4ad) right 5px center / calc(100% - 5px) 1px no-repeat,
+    linear-gradient(90deg, transparent, #ac94cb66) right 5px center / calc(100% - 5px) 1px no-repeat;
+}
+.loading-gate.has-flavor.is-ready .loading-bar-fill::before {
+  left: 0; right: auto; transform: translateY(-50%);
+}
+.has-flavor .loading-proceed, .loading-gate.has-flavor.is-ready .loading-proceed {
+  grid-area: 3 / 1; width: var(--footer-w); height: clamp(48px, 7cqh, 66px);
+  margin: var(--bar-gap) 0 0; padding: 0;
+  font: 700 var(--prompt-size)/1.4 "Suien Title", sans-serif;
+  letter-spacing: .18em; text-indent: .18em; cursor: pointer;
+  color: #fff1d2; border: 0; border-radius: 0; box-shadow: none;
+  background: radial-gradient(ellipse closest-side, #9b6fc62b, transparent);
+  text-shadow: 0 0 16px #efb77e4d;
+}
+.has-flavor .loading-proceed:disabled { opacity: 0; pointer-events: none; }
+.has-flavor .loading-proceed::before, .has-flavor .loading-proceed::after { display: none; }
+.loading-gate.flavor-scene { outline: none; }
+.has-flavor.is-ready { cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .loading-gate.has-flavor.is-ready .loading-proceed {
+    animation: flavor-invite .36s ease-out;
+  }
+  body:not(.reduce-shake) .loading-gate.has-flavor.is-ready .loading-bar-fill::before,
+  body:not(.reduce-shake) .loading-gate.has-flavor.is-ready .loading-bar-fill::after {
+    animation: flavor-open .36s ease-out, flavor-remaining var(--advance-time) linear forwards;
+  }
+}
+@keyframes flavor-invite { from { opacity: .45; } }
+@keyframes flavor-open {
+  from { width: calc(50% - 3.6 * var(--prompt-size)); opacity: .5; }
+}
+@keyframes flavor-remaining {
+  to { background-size: 10px 14px, 0 1px, calc(100% - 5px) 1px; }
 }
 
 /* ===== css/purikura-studio.css ===== */

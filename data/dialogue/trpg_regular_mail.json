@@ -19,7 +19,12 @@
       "role": "案内と、郵便猫ミトン",
       "color": "#b8a3cc",
       "costumeRole": "mitten",
-      "costumeSpeaker": "郵便猫ミトン"
+      "costumeSpeaker": "郵便猫ミトン",
+      "extraCostumes": {
+        "灯台守のおじいさん": "keeper",
+        "遠い町の子": "child",
+        "屋根裏の絵描き": "painter"
+      }
     },
     {
       "id": "hajime",
@@ -27,7 +32,7 @@
       "role": "{pc}／時計坂の夜番",
       "color": "#89bbc4",
       "ability": "ひらめき",
-      "abilityText": "判定後、サイコロ1個を一度だけ振り直す",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "ピム",
@@ -2892,7 +2897,7 @@
   },
   "fallbackEnding": "together",
   "rules": {
-    "exploreLimit": 6,
+    "exploreLimit": 3,
     "pressureMax": 3,
     "initialPressure": 0,
     "inspectionPressure": 0,
@@ -2941,7 +2946,7 @@
     "serveDescription": "手紙の渡し方を、一つ選ぶ。",
     "hypothesisTitle": "この手紙は、だれへの手紙？",
     "arrivalRole": "郵便猫ミトン／物語",
-    "exploreIdle": "宛先に心当たりはありますか？ 仲間にも相談できます",
+    "exploreIdle": "三箇所調べてみましょう。仲間にも相談できます",
     "listenIdle": "まずはミトンの話を聞きましょう。サイコロは二つです",
     "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
     "serveIdle": "渡し方を決めましょう。ミトンに歌ってもらうこともできます",
@@ -2962,7 +2967,7 @@
       "explore": {
         "kicker": "03 / 町を調べる",
         "title": "宛先の手がかりを探す",
-        "description": "気になる場所を調査。3つ以上の手がかりから、宛先を見立てよう。",
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、宛先を見立てよう。",
         "button": "見立てを話す"
       },
       "twist": {
@@ -2989,7 +2994,7 @@
         "description": "夜番とミトンは、手紙をどこまで届けられただろう。"
       }
     },
-    "help": "ミトンに質問し、町を調べて三つ以上の手がかりから宛先を見立てます。途中で突風が吹き、手紙を取り戻す手を選びます。最後に届ける道・包み方・渡し方を選びます。探索・相談・メモの再読に回数制限はありません。",
+    "help": "ミトンに質問し、町を調べて三つの手がかりから宛先を見立てます。途中で突風が吹き、手紙を取り戻す手を選びます。最後に届ける道・包み方・渡し方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。もう一度遊ぶと、別の宛先が待っているかもしれません。",
     "endingKicker": "この夜の結末",
     "stats": {

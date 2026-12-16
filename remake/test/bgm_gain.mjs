@@ -116,3 +116,18 @@ await Promise.resolve();
 assert.equal(city.paused, false, "the interrupted fade does not pause the restored track");
 assert.equal(city.volume, .4);
 assert.equal(theme.paused, true);
+
+// 休業日の店でミュートを解除しても、研究所に着くまでは店内の音量を保つ。
+for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false })]) {
+  config.mute = true;
+  audio.playBgm("tonari");
+  audio.duckBgm(.355);
+  config.mute = false;
+  resume();
+  step(1500);
+  assert.equal(audio.currentBgm(), "tonari");
+  assert.equal(elements.at(-1).volume, config.bgmVolume * .355);
+  audio.playBgm("bgm_smoke_lab");
+  step(1500);
+  assert.equal(elements.at(-1).volume, config.bgmVolume);
+}

@@ -290,7 +290,10 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await guide.count(), 0, "ましろの案内は初回だけ");
     for (const action of ["pet", "treat", "brush", "play", "play", "play", "play", "brush", "pet"]) {
       if (await get("time-screen").getAttribute("data-gathering") === "true") break;
-      if (await get(action).isEnabled()) await get(action).tap();
+      if (await get(action).isEnabled()) {
+        await get(action).tap();
+        if (action === "treat") await get("treat-kibble").tap();
+      }
       await page.waitForTimeout(350);
     }
     await page.locator('[data-test="tetsuko-time-screen"][data-gathering="true"]').waitFor();
@@ -305,6 +308,112 @@ await suite("tetsuko-feel", async run => {
     assert.match(await get("book-panel").innerText(), /裏口の猫集会/);
     assert(await page.locator(".tt-group-photo img").count() >= 2, "集合写真に常連たちが写る");
   }, { reducedMotion: "reduce" });
+
+  await check("tetsuko-kitten-on-the-bench", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    // 常連のこまねが先に来ている日。てつこが呼ぶと三匹目としてベンチに移る。
+    await open(page, { day: 117, record: { sessions: 4, props: { bench: "cushion" }, visitors: { visits: { calico: 2, tuxedo: 2, kitten: 2 } } } });
+    const kitten = get("guest-kitten");
+    assert.equal(await kitten.getAttribute("data-seat"), "0");
+    const front = await kitten.locator("img").boundingBox();
+    const cat = await get("cat").boundingBox();
+    assert(front.height > cat.height * .3 && front.height < cat.height * .45, "手前では座ったてつこの背丈の4割ほど");
+    await get("pet").tap();
+    await get("treat").tap();
+    await get("treat-kibble").tap();
+    await get("brush").tap();
+    await page.locator('.tt-visitor[data-guest="kitten"][data-seat="2"]:not([data-trick])').waitFor();
+    assert.equal(await kitten.count(), 1);
+    const back = await kitten.locator("img").boundingBox();
+    assert(back.height > front.height * .8 && back.height < front.height * .9, "奥のベンチではほかの来客と同じ割合で小さくなる");
+    const padArt = page.locator('.tt-slot[data-slot="bench"] .tt-prop-back');
+    const padBox = await padArt.boundingBox();
+    assert(Math.abs(padBox.height / padBox.width - 162 / 500) < .02, "ベンチは低い視点で描いた座布団");
+    const seat = padBox.y + padBox.height * 84 / 162;
+    assert(Math.abs(back.y + back.height - seat) < 5, "子猫の足が座布団の上に着く");
+    const hit = await kitten.boundingBox();
+    assert(hit.width >= 44 && hit.height >= 44, "絵が小さくてもタップできる広さを保つ");
+    await kitten.tap();
+    await kitten.locator('img[src*="guest_kitten_act.webp"]').waitFor();
+    const action = await kitten.locator("img").boundingBox();
+    assert(action.width < front.height && action.height <= back.height + 1, "前足を伸ばす間も奥の縮尺を保つ");
+    const bench = get("slot-bench");
+    const pad = await bench.boundingBox();
+    await bench.tap({ position: { x: pad.width * .8, y: pad.height / 2 } });
+    assert.equal(await get("cat").getAttribute("data-at"), "slot-bench", "座布団の空いた側でてつこを誘える");
+    const seated = await get("cat").boundingBox();
+    assert(Math.abs(seated.y + seated.height - seat) < 2, "てつこも同じ座面に乗る");
+    const returned = await kitten.locator("img").boundingBox();
+    assert(Math.abs(returned.height - front.height) < 1, "てつこにベンチを譲ったら手前の背丈に戻る");
+  }, { viewport: small, reducedMotion: "reduce" });
+
+  await check("tetsuko-open-cage-at-the-bed", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    await open(page, { day: 36, record: { sessions: 4 } });
+    await showTools(page);
+    await get("decor").tap();
+    await get("item-cage").tap();
+    const bed = get("slot-bed");
+    assert.equal(await bed.getAttribute("data-allowed"), "true");
+    await bed.tap();
+    await get("panel-close").tap();
+    const cat = get("cat");
+    for (const pose of ["sit", "cage-press", "curl"]) {
+      await bed.tap();
+      assert.equal(await cat.getAttribute("data-inside"), "cage");
+      assert.equal(await cat.getAttribute("data-pose"), pose);
+      const front = page.locator('.tt-slot.holding .tt-prop[data-prop="cage"] .tt-prop-front');
+      const frame = await front.boundingBox(), body = await cat.boundingBox();
+      assert(frame.x >= 0 && frame.x + frame.width <= small.width);
+      assert(body.y > frame.y && body.y + body.height < frame.y + frame.height, "耳と足がケージの中に収まる");
+    }
+    await cat.tap();
+    assert.equal(await cat.getAttribute("data-inside"), "", "中にいるてつこに触れると自由に出られる");
+    const { flags } = await leaveAndSettle(page);
+    assert.equal(flags._tetsuko_time.props.bed, "cage");
+  }, { viewport: small, reducedMotion: "reduce" });
+
+  await check("tetsuko-treat-and-visitor-food-stay-separate", async page => {
+    const get = id => page.locator(dt("tetsuko-" + id));
+    await open(page, { day: 36, record: { props: { bench: "cushion", bed: "bed" } } });
+    const dish = get("visitor-food");
+    assert(!await dish.isVisible());
+    await get("slot-bench").tap();
+    await get("pantry-open").tap();
+    const image = node => node.evaluate(el => getComputedStyle(el).backgroundImage);
+    const preview = page.locator(".tt-pantry-head");
+    for (const food of ["fish", "tuna", "bonito"]) {
+      await get("food-" + food).check();
+      assert((await image(preview)).includes("meal_" + food + ".webp"));
+    }
+    const chosen = await image(preview);
+    await get("pantry-confirm").tap();
+    assert.equal(await dish.getAttribute("data-meal"), "bonito");
+    assert.equal(await image(dish), chosen);
+    const right = await dish.boundingBox(), bench = await get("cat").boundingBox();
+    assert(right.x > bench.x + bench.width, "ベンチのてつこから離れた右側に置く");
+    await get("slot-bed").tap();
+    const left = await dish.boundingBox(), bed = await get("cat").boundingBox();
+    assert(left.x + left.width < bed.x, "寝床へ移ったら左側を使う");
+    const before = await hud(page);
+    await get("treat").tap();
+    const plates = await page.locator(".tt-treat-picture").evaluateAll(nodes =>
+      nodes.map(node => getComputedStyle(node).backgroundImage));
+    assert.match(plates[0], /meal_kibble\.webp/);
+    assert.match(plates[1], /prop_plate_full\.webp/);
+    await get("treat-close").tap();
+    assert.deepEqual(await hud(page), before, "おやつを選ばず戻っても回数はそのまま");
+    await get("treat").tap();
+    await get("treat-sasami").tap();
+    assert.equal(await page.locator(".tt-plate").getAttribute("data-treat"), "sasami");
+    assert(await get("treat").isDisabled());
+    await waitCaption(page, "顔を洗い");
+    assert.equal((await hud(page)).left, before.left - 1);
+    assert.equal(await get("pantry-open").innerText(), "あと4食");
+    const { flags } = await leaveAndSettle(page);
+    assert.equal(flags._tetsuko_time.treatDay, 36);
+    assert.equal(flags._tetsuko_time.visitors.meal, "bonito");
+  }, { viewport: small, reducedMotion: "reduce" });
 
   await check("tetsuko-cat-who-looks-like-hajime", async page => {
     await open(page, { day: 290, record: { visitors: { visits: { calico: 1 }, foodDay: 290, gathered: true } } });
@@ -361,6 +470,10 @@ await suite("tetsuko-feel", async run => {
     const temari = page.locator('.tt-slot[data-slot="floor"] .tt-prop[data-skin="temari"] .tt-prop-front');
     assert(await temari.evaluate(node => node.offsetWidth > 0 && getComputedStyle(node).backgroundImage.includes("prop_temari.webp")),
       "買った手まりの絵が実際に床に出ている");
+    const ballBox = await temari.boundingBox();
+    const shadow = await page.locator('.tt-slot[data-slot="floor"] .tt-prop-shadow').boundingBox();
+    assert(Math.abs(shadow.x + shadow.width / 2 - ballBox.x - ballBox.width / 2) < 2 &&
+      shadow.y < ballBox.y + ballBox.height && shadow.y + shadow.height > ballBox.y + ballBox.height, "手まりの下端に影が接する");
     await get("pantry-open").tap(); await get("food-fish").check();
     assert.match(await get("pantry").innerText(), /所持金 300円/);
     await get("pantry-confirm").tap();
@@ -386,6 +499,23 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(settled.visitors.told, ["mint"]);
   }, { viewport: small, reducedMotion: "reduce" });
 
+  await check("tetsuko-belly-rests-across-bed", async page => {
+    // この日と家具の組み合わせでは、最初の自律行動が「変な寝相」になる。
+    await open(page, { day: 34, record: { sessions: 3, peaks: 3, props: { bench: "cushion", floor: "scratcher", bed: "bed" } } });
+    const pose = page.locator('.tt-cat[data-art="belly"][data-inside="bed"] .tt-cat-pose');
+    await pose.waitFor({ timeout: 15000 });
+    const box = await pose.boundingBox();
+    assert(box.height > box.width, "横長の透明な原画を90度回し、しっぽだけで支えずに寝かせる");
+    const bed = await page.locator('.tt-slot[data-prop="bed"] .tt-prop-back').boundingBox();
+    const shadow = await page.locator(".tt-cat-shadow").boundingBox();
+    assert(shadow && shadow.y > bed.y && shadow.y + shadow.height < bed.y + bed.height, "仰向けの背中の影はベッドの内側");
+    const black = await page.locator(dt("tetsuko-photo-black-cat")).boundingBox();
+    assert(black.y + black.height - black.width * .12 > bed.y + bed.height, "黒猫の足元は寝床の手前の路地");
+    await page.locator(dt("tetsuko-photo-black-cat")).tap();
+    await page.locator(dt("tetsuko-zoom-1")).tap();
+    await takePicture(page, { touch: true });
+  }, { reducedMotion: "reduce" });
+
   await check("tetsuko-camera-black-cat", async page => {
     await open(page, { day: 35 });
     const target = page.locator(dt("tetsuko-photo-black-cat"));
@@ -400,6 +530,43 @@ await suite("tetsuko-feel", async run => {
     const { result } = await leaveAndSettle(page);
     assert.deepEqual(result.album.map(photo => photo.moment), ["black_cat"]);
   }, { viewport: small, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+
+  await check("tetsuko-walks-to-ball-and-settles", async page => {
+    await open(page, { day: 33, record: { sessions: 3, peaks: 3, props: { floor: "ball" } } });
+    await page.locator(dt("tetsuko-slot-floor")).tap();
+    await page.waitForFunction(() => {
+      const walk = document.querySelector(".tt-cat[data-walk] .tt-walk:not([hidden])");
+      return walk && walk.getContext("2d").getImageData(240, 185, 1, 1).data[3] > 0;
+    }, null, { timeout: 3000 });
+    await page.locator(".tt-cat:not([data-walk])").waitFor({ timeout: 4000 });
+    assert(await page.locator(".tt-cat .tt-walk").isHidden(), "手まりに着いたら歩く姿は残らない");
+    await leaveAndSettle(page);
+  });
+
+  await check("tetsuko-box-keeps-tail-behind-front", async page => {
+    for (const slot of ["floor", "bed"]) {
+      await open(page, { day: 33, record: { sessions: 3, props: { [slot]: "box", bench: "cushion" } } });
+      const invite = target => page.locator(dt("tetsuko-slot-" + target)).tap({ timeout: 4000 });
+      for (const pose of ["peek", "box"]) {
+        await invite(slot);
+        const cat = page.locator(`.tt-cat[data-pose="${pose}"]:not([data-walk])`);
+        await cat.waitFor({ timeout: 5000 });
+        const front = await page.locator('.tt-slot.holding[data-prop="box"] .tt-prop-front').boundingBox();
+        const mask = cat.locator(".tt-cat-window");
+        const area = await mask.boundingBox();
+        assert.equal(await mask.evaluate(node => getComputedStyle(node).overflow), "hidden");
+        // 原画 660×406 の前板は y=210 から。切り口は縁に少し重ね、その左右にはみ出さない。
+        const bottom = (area.y + area.height - front.y) / front.height;
+        assert(bottom > 210 / 406 && bottom < .60, "しっぽを前板の上端で隠し、胸元は切らない");
+        assert(area.x >= front.x + .18 * front.width && area.x + area.width <= front.x + .82 * front.width,
+          "前板の両端からしっぽが出ない");
+      }
+      await invite("bench");
+      await page.locator('.tt-cat[data-inside="cushion"]:not([data-walk])').waitFor({ timeout: 5000 });
+      assert.equal(await page.locator(".tt-cat-window").evaluate(node => getComputedStyle(node).overflow), "visible");
+      await leaveAndSettle(page);
+    }
+  });
 
   for (const phone of [false, true]) await check(`tetsuko-shutter-and-captions-${phone ? "phone" : "desktop"}`, async page => {
     const shot = page.locator(dt("tetsuko-photo"));
@@ -452,6 +619,7 @@ await suite("tetsuko-feel", async run => {
     assert(await shot.isDisabled(), "The moment is gone after she turns away");
     // おやつでハートが3つになる。もう一度しぐさを見せてもらうと、撮れる。
     await press(page.locator(dt("tetsuko-treat")));
+    await press(page.locator(dt("tetsuko-treat-kibble")));
     await page.waitForFunction(() => Number(document.querySelector('[data-test="tetsuko-joy"]')?.dataset.hearts) >= 3, null, { timeout: 15000 });
     await waitCaption(page, TREAT_CAPTION);
     for (let i = 0; i < 3 && (await shot.isDisabled() || await shot.getAttribute("data-shy") === "true"); i += 1) {
@@ -514,6 +682,10 @@ await suite("tetsuko-feel", async run => {
     const wish = await screen.getAttribute("data-wish");
     assert(["pet", "play", "brush", "treat", "watch", "decor"].includes(wish), `She shows what she wants (${wish})`);
     assert.equal(await get("wish").isVisible(), true);
+    const hint = get("care-hint");
+    assert(await hint.isVisible(), "おねだりの字幕に操作を添える");
+    assert.match(await hint.innerText(), { pet: /なで/, play: /じゃらし/, brush: /ブラシ/, treat: /おやつ/,
+      watch: /待って/, decor: /ほか.*もようがえ/ }[wish]);
     assert.equal(await page.evaluate(() => document.querySelectorAll(".tt-act.asked, .tt-tool.asked").length), wish === "watch" ? 0 : 1, "Exactly the tool that answers is marked");
     // 擬音・反応の一行・怒りのしるし・こぼれるハート・とっておきを記録する。
     await screen.evaluate(node => {
@@ -543,6 +715,7 @@ await suite("tetsuko-feel", async run => {
     await page.waitForFunction(value => Number(document.querySelector('[data-test="tetsuko-joy"]').dataset.value) > value, start.joy);
     const petted = await hud(page);
     assert.equal(petted.left, start.left - 1, "Petting uses one turn");
+    assert.equal(await get("turns").locator("b").innerText(), `あと${petted.left}回`);
     // しっぽ: 1回目は、じろりと見て知らせるだけ（ハートも回数も減らない）。もう一度触ると、ハートが少し下がる。
     await petAt(.14, .86);
     await page.waitForFunction(() => /じろりと見られた/.test(document.querySelector('[data-test="tetsuko-caption"]')?.textContent));
@@ -569,7 +742,10 @@ await suite("tetsuko-feel", async run => {
     const care = ["treat", "brush"];
     for (let i = 0; i < 6 && !(await page.evaluate(() => window.__tetsukoFeedback.peak)); i += 1) {
       const id = care[i % care.length];
-      if ((await hud(page)).hearts < 3 && await get(id).isEnabled()) await get(id).click();
+      if ((await hud(page)).hearts < 3 && await get(id).isEnabled()) {
+        await get(id).click();
+        if (id === "treat") await get("treat-kibble").click();
+      }
       await page.waitForTimeout(900);
     }
     await page.waitForFunction(() => window.__tetsukoFeedback.peak, null, { timeout: 15000 });
@@ -712,8 +888,12 @@ await suite("tetsuko-feel", async run => {
     assert.deepEqual(await hearts(), [36, "ごきげん 1 / 5"], "The hearts start fresh each visit (higher with a closer bond, and on a clingy day)");
     assert.equal(await get("bond").getAttribute("data-level"), "4", "The bond is where the last visits left it");
     assert.equal((await hud(page)).left, 10, "She stays for more turns when the bond is close");
+    assert.equal(await get("turns").locator("b").innerText(), "あと10回");
+    const status = await page.locator(".tt-status").boundingBox();
+    assert(status.x + status.width < (await get("pantry-open").boundingBox()).x, "残り2桁でも置きごはんと重ならない");
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tt-status .tt-heart")].map(node => node.dataset.locked)), ["false", "false", "false", "false", "false"]);
     await get("treat").click();
+    await get("treat-kibble").click();
     await waitCaption(page, TREAT_CAPTION);
     await get("brush").click();
     await page.waitForFunction(() => Number(document.querySelector('[data-test="tetsuko-joy"]')?.dataset.hearts) >= 3, null, { timeout: 15000 });
@@ -769,6 +949,7 @@ await suite("tetsuko-feel", async run => {
     const get = id => page.locator(dt(`tetsuko-${id}`));
     assert.equal(await screen.getAttribute("data-art-scenes"), "lap_nap lap_sit");
     await get("treat").click();
+    await get("treat-kibble").click();
     await waitCaption(page, TREAT_CAPTION);
     await get("brush").click();
     await page.waitForTimeout(800);
@@ -843,6 +1024,7 @@ await suite("tetsuko-feel", async run => {
     assert(await turns.isVisible(), "残りの回数の丸が見えている");
     assert.equal(await turns.getAttribute("data-low"), "true", "残り2回から、丸の色が変わる");
     assert(Number(await turns.getAttribute("data-left")) <= 2);
+    assert.equal(await turns.locator("b").innerText(), `あと${await turns.getAttribute("data-left")}回`);
     const box = await turns.boundingBox();
     assert(box && box.width > 0 && box.x >= 0 && box.x + box.width <= small.width, "縦画面内に丸が収まる");
     const dots = await turns.locator("i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
@@ -907,6 +1089,7 @@ await suite("tetsuko-feel", async run => {
   await check("tetsuko-pounce-lands-even-with-help-open", async page => {
     const screen = await open(page);
     const cat = page.locator(dt("tetsuko-cat"));
+    const startWidth = (await cat.boundingBox()).width;
     // 飛びつきと「？」を同じフレームで操作し、着地タイマーより先にパネルを開く。
     await screen.evaluate(node => {
       const play = node.querySelector('[data-test="tetsuko-play"]');
@@ -919,6 +1102,7 @@ await suite("tetsuko-feel", async run => {
       return /抱えこんで|空振り/.test(caption?.textContent);
     });
     assert.notEqual(await cat.getAttribute("data-art"), "leap", "The jump sprite clears even if the landing art is still loading");
+    assert(Math.abs((await cat.boundingBox()).width - startWidth) < 1, "じゃらしに飛びついても同じ床の上で体格を保つ");
     await page.keyboard.press("Escape");
     assert.equal(await screen.getAttribute("data-panel"), "");
     assert.notEqual(await cat.getAttribute("data-art"), "leap");

@@ -108,8 +108,35 @@
         { "speaker": "", "face": "", "text": "カウンターの端に、世界大会の記事が小さく貼ってあった。" },
         { "speaker": "hajime", "face": "normal", "text": "……いつの間に貼ったの、それ" },
         { "speaker": "minto", "face": "smile", "text": "昨日の閉店のあとに、背伸びして貼ったの" },
-        { "speaker": "minto", "face": "smile", "text": "……ちゃんと、おかえりも言わせてね。おかえり、はじめくん" }
-      ]
+        { "type": "condition", "condition_type": "flag", "flag": "_minto_quiet_hello_done", "next_true": "side_seat", "next_false": "welcome" }
+      ],
+      "branches": {
+        "welcome": [
+          { "speaker": "minto", "face": "smile", "text": "……ちゃんと、おかえりも言わせてね。おかえり、はじめくん" }
+        ],
+        "side_seat": [
+          { "speaker": "", "face": "", "text": "記事の下、カウンターの端の席に座った。" },
+          { "speaker": "minto", "face": "smile", "text": "おかえりなさーいっ♡ はじめくんっ" },
+          { "speaker": "minto", "face": "wink", "text": "……端の席の挨拶、覚えてる？" },
+          {
+            "type": "choice",
+            "id": "ch5_minto_welcome",
+            "prompt": "端の席の挨拶について聞かれている",
+            "choices": [
+              { "text": "もう一回", "next": "again" },
+              { "text": "ただいま、みんと", "next": "home" }
+            ]
+          }
+        ],
+        "again": [
+          { "speaker": "minto", "face": "wink", "text": "ふふっ♡ 今日は、はじめくんからだ" },
+          { "speaker": "minto", "face": "smile", "text": "おかえりなさーいっ♡ はじめくんっ" },
+          { "speaker": "hajime", "face": "smile", "text": "ただいま、みんと" }
+        ],
+        "home": [
+          { "speaker": "minto", "face": "smile", "text": "……うんっ♡ その声、待ってた" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_minto_shop_b",
@@ -229,6 +256,20 @@
       ]
     },
     {
+      "dialogue_id": "ch5_ageha_first_lesson",
+      "lines": [
+        { "speaker": "", "face": "", "text": "客が引くと、あげはが俺の隣に座った。向かいで新人の子がハガルに葉を詰めている。" },
+        { "speaker": "ageha", "face": "normal", "text": "今日の練習、うちがお客さん役ね" },
+        { "speaker": "", "face": "", "text": "葉の山に手が伸びかけた。あげはは両手を、ぎゅっと膝に挟んだ。" },
+        { "speaker": "ageha", "face": "serious", "text": "もうちょい、ふわっ……あ、今の！ それ！" },
+        { "speaker": "", "face": "", "text": "しばらくして、その子が一台運んできた。あげはが一口吸って、隣の俺を見た。" },
+        { "speaker": "ageha", "face": "surprise", "text": "やば。うちの味、うちが客で吸えてる" },
+        { "speaker": "", "face": "", "text": "あげはは新人の子と、両手でハイタッチした。" },
+        { "speaker": "", "face": "", "text": "もう一口吸いながら、スマホで日曜の予定を開いた。" },
+        { "speaker": "ageha", "face": "smile", "text": "ねえ、日曜って、みんな何してんの？" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_ageha_bond_question",
       "comment": "あげはの♥3の問いの第5章版（RMC03・2026-12-13 オーナー「みんな5章ラストまで恋愛受け入れは可能としたい」）。第2章で問い（ch2_ageha_bond_question）を受けずに終えた保存だけ、第5章の MELTY PUFF で帰国後の最初の小会話より後、♥3以上の来店で一度読む（chapters/ch5-shops.js・ch3-romance-entry.js の agehaChapterFiveRomanceScene）。選択肢 bond_q1_ageha は第2章と同じ実回答（romance 1=恋愛寄り／0=友情）。恋愛寄りで♥5なら、のちの来店の帰り際に告白 confession_ageha（第5章の分岐）。第2章の任意の回（答え合わせ係の回など）を前提にしない。報酬の行は書かない（代金・体力・好感度は来店の精算）。",
       "metadata": { "private_scene": true },
@@ -331,6 +372,36 @@
       ]
     },
     {
+      "dialogue_id": "ch5_kuraudo_next_live",
+      "lines": [
+        { "speaker": "", "face": "", "text": "帰り際、クラウドがスマホを差し出した。ライブの申し込み画面。枚数は「１」。" },
+        { "speaker": "hajime", "face": "normal", "text": "また、余ったんですか？" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……まだ、取ってない" },
+        { "speaker": "kuraudo", "face": "serious", "text": "二枚で、申し込んでいいか" },
+        {
+          "type": "choice",
+          "id": "ch5_kuraudo_tickets",
+          "prompt": "次のライブについて聞かれている",
+          "choices": [
+            { "text": "行きます", "next": "yes" },
+            { "text": "日付、見せてください", "next": "date" }
+          ]
+        }
+      ],
+      "branches": {
+        "yes": [
+          { "speaker": "", "face": "", "text": "枚数が「２」に変わった。" },
+          { "speaker": "kuraudo", "face": "smile", "text": "……また、一番後ろで" }
+        ],
+        "date": [
+          { "speaker": "kuraudo", "face": "surprise", "text": "……あ。そこ、見せてなかった" },
+          { "speaker": "", "face": "", "text": "顔を真っ赤にして、クラウドは日付のところまで画面を戻した。" },
+          { "speaker": "hajime", "face": "smile", "text": "この日なら、空けときます" },
+          { "speaker": "", "face": "", "text": "枚数が「２」に変わった。" }
+        ]
+      }
+    },
+    {
       "dialogue_id": "ch5_kuraudo_shop",
       "comment": "第5章の一度だけの会話（N3・chapters/ch5-first-talks.js）。「貴方ノ為ノ此ノ煙。」の第5章の最初の来店で読む。世界大会の後・博士との勝負の前。クラウドは客と自分から曲の話をするようになっている（characters.json の growth_stats）。『終わったあとの三秒』は第2章の大会（ch2_tournament）でクラウドが言った言葉。博士は第2章の大会の審査員。",
       "lines": [
@@ -393,7 +464,7 @@
     },
     {
       "dialogue_id": "ch5_rio_shop_c",
-      "comment": "第5章の通いの小会話（BLC08・chapters/ch5-shops.js の chapterFiveShowroom）。Dr.fookah の2階・夜だけ。世界大会の後・博士との勝負の前。恋人でも友人でも読めるよう、呼び方だけ恋人で分ける。",
+      "comment": "Dr.fookah の2階・夜だけ。手帳の最後のページを取ってあると聞いた恋人だけ、二冊目を見る。♥3で友情を選ぶと交際に進まない。交際済みの旧セーブで手帳の話を読んでいない場合は元の会話のまま。",
       "lines": [
         {"speaker": "", "face": "", "text": "2階の机に、書類が一枚だけ置いてあった。見覚えのある、同意書の様式だった。"},
         {"speaker": "hajime", "face": "surprise", "text": "また、新しいサンプルですか"},
@@ -402,15 +473,23 @@
         {"speaker": "rio", "face": "normal", "text": "世界大会の前に作った書類。出しそびれてたの"},
         {"speaker": "hajime", "face": "normal", "text": "満了、ってことは"},
         {"speaker": "rio", "face": "smile", "text": "契約は、ここで終わり。その先は、書類なしで頼みたいの"},
-        {"type": "condition", "condition_type": "lover", "char_id": "rio", "next_true": "lover", "next_false": "friend"},
-        {"speaker": "hajime", "face": "smile", "text": "はい。書類なしで、また来ます"}
+        {"type": "condition", "condition_type": "lover", "char_id": "rio", "next_true": "lover", "next_false": "friend"}
       ],
       "branches": {
         "lover": [
-          {"speaker": "rio", "face": "smug", "text": "……恋人の分は、最初から書類にしてないけどね"}
+          {"speaker": "rio", "face": "smug", "text": "……恋人の分は、最初から書類にしてないけどね"},
+          {"speaker": "hajime", "face": "smile", "text": "はい。書類なしで、また来ます"},
+          {"type": "condition", "condition_type": "story_seen", "dialogue": "ch1_rio_fifth", "next_true": "notebooks"}
+        ],
+        "notebooks": [
+          {"speaker": "hajime", "face": "normal", "text": "あの、最後のページって、もう埋まりました？"},
+          {"speaker": "", "face": "", "text": "凛想さんは、角の擦れた黒い手帳を取り出した。その隣に、同じ黒い手帳をもう一冊並べる。"},
+          {"speaker": "rio", "face": "smile", "text": "君の分、もう二冊目"},
+          {"speaker": "", "face": "", "text": "どちらも開かずに、鞄の内ポケットへ戻した。"}
         ],
         "friend": [
-          {"speaker": "rio", "face": "smile", "text": "友達に同意書は、要らないでしょ"}
+          {"speaker": "rio", "face": "smile", "text": "友達に同意書は、要らないでしょ"},
+          {"speaker": "hajime", "face": "smile", "text": "はい。書類なしで、また来ます"}
         ]
       }
     },

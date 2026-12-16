@@ -1,6 +1,6 @@
 // #442 / old #338. Real chapter-2 modules/VN/save fixtures; later-chapter reachability is not implemented.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { baseURL, suite, assertFits } from "./support.mjs";
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -42,6 +42,30 @@ async function setup(page, restore = false) {
 await suite("samechan-confession", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
+  await check("samechan-confession-bgm", async page => {
+    await setup(page);
+    await page.mouse.click(4, 4);
+    const result = await page.evaluate(async () => {
+      const audio = await import("./js/core/audio.js");
+      await K.data.loadConfessionDialogue();
+      const seen = [];
+      K.vn.hooks.onLine = (id, line) => {
+        if (line.text) seen.push([id, audio.requestedBgm()]);
+      };
+      const tracks = [];
+      for (const reply of [0, 1]) {
+        audio.playBgm("bgm_yuzugaya");
+        K.vn.vnTest.choose = () => reply;
+        await K.vn.play("confession_samechan");
+        tracks.push(audio.requestedBgm());
+      }
+      return { seen, tracks };
+    });
+    for (const id of ["confession_samechan", "confession_samechan_accept", "confession_samechan_reject"]) {
+      assert(result.seen.some(([scene, key]) => scene === id && key === "bgm_detour"), id);
+    }
+    assert.deepEqual(result.tracks, ["bgm_yuzugaya", "bgm_yuzugaya"]);
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 } });
   const modes = [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
   for (const [mode, opts] of modes) {
     const options = { ...opts, reducedMotion: "reduce" };

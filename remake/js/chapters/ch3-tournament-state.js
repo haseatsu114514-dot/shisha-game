@@ -31,7 +31,7 @@ export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 8
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第3章の初戦は約4割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH3_FINAL_RIVAL_SHIFT = 3.65;
-const TASTING_RIVAL_SHIFT = 5.7;
+const TASTING_RIVAL_SHIFT = 7.5; // 2026-12-14 再調整（再設計後の採点配分で measure 実測: 通常 .39／イージー .65）
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
 export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;

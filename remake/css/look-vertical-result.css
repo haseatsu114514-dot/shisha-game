@@ -112,7 +112,7 @@
 }
 #stage .vtr-grade { width: 100%; min-height: 0; max-height: 42cqw; object-fit: contain; }
 #stage .vtr-finish b[data-test="craft-final-rank"] {
-  display: block; width: 100%; flex: 0 1 auto; aspect-ratio: 112 / 84; max-height: 42cqw;
+  display: block; width: 100%; flex: 0 1 auto; aspect-ratio: 112 / 84; min-height: 0; max-height: 42cqw;
   font-size: 0; color: transparent; background: center / contain no-repeat;
   filter: drop-shadow(0 .8cqw 1.6cqw #000b);
 }

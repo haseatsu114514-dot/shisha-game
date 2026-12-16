@@ -25,15 +25,17 @@ function yardLens(yard) {
   const backdrop = find(".tt-backdrop");
   const cat = find(".tt-cat");
   const lap = find(".tt-lap-art");
-  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i")].flatMap(node => {
-    const url = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+  const props = [...yard.querySelectorAll(".tt-slot .tt-prop > i, .tt-visitor-food:not([hidden])")].flatMap(node => {
+    const style = getComputedStyle(node);
+    if (style.visibility === "hidden") return [];
+    const url = style.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
     if (!url) return [];
     const art = new Image();
     art.src = url;
     return [{ node, art, trim: node.querySelector("img.tt-prop-trim"),
       front: node.matches(".tt-prop-front") }];
   });
-  const pictured = node => node?.naturalWidth && node.complete;
+  const pictured = node => node instanceof HTMLCanvasElement || node?.naturalWidth && node.complete;
   function paint(canvas, center, zoom) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const area = yard.getBoundingClientRect();
@@ -63,13 +65,17 @@ function yardLens(yard) {
       if (!pictured(source)) return;
       const box = rect(node);
       if (!box.w || !box.h) return;
-      const fit = Math.min(box.w / source.naturalWidth, box.h / source.naturalHeight);
+      const fit = contain ? Math.min(box.w / source.naturalWidth, box.h / source.naturalHeight) : 1;
       const dw = contain ? fit * source.naturalWidth : box.w;
       const dh = contain ? fit * source.naturalHeight : box.h;
       ctx.save();
-      ctx.translate(box.x + box.w / 2, box.y + box.h);
+      ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
       if (flip) ctx.scale(-1, 1);
-      ctx.drawImage(source, -dw / 2, -dh, dw, dh);
+      // 仰向けの絵は庭で横に寝かせてある。取得した矩形の幅・高さはすでに入れ替わっている。
+      if (cat.dataset.art === "belly" && node.classList.contains("tt-cat-pose")) {
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(source, -dh / 2, -dw / 2, dh, dw);
+      } else ctx.drawImage(source, -dw / 2, -dh / 2, dw, dh);
       ctx.restore();
     }
     function shadow(cx, cy, rx, ry) {
@@ -101,10 +107,20 @@ function yardLens(yard) {
     } else {
       const floor = rect(find(".tt-cat-shadow"));
       shadow(floor.x + floor.w / 2, floor.y + floor.h / 2, floor.w / 2, floor.h / 2);
-      if (cat.dataset.pose !== "tunnel" || cat.dataset.walk) {
+      const walk = find(".tt-walk:not([hidden])");
+      if (walk) {
+        image(walk, walk, cat.dataset.walk === "left");
+      } else if (cat.dataset.pose !== "tunnel" || cat.dataset.walk) {
         const art = cat.dataset.art ? find(".tt-cat-pose") : find('.tt-cat-img[data-face="' + cat.dataset.face + '"]');
         if (!pictured(art)) return false;
         ctx.save();
+        // 庭と同じ前板の内側に収める。体が傾いても箱のふちは動かさない。
+        if (cat.hasAttribute("data-boxed")) {
+          const opening = rect(find(".tt-cat-window"));
+          ctx.beginPath();
+          ctx.rect(opening.x, opening.y, opening.w, opening.h);
+          ctx.clip();
+        }
         if (!cat.dataset.art) {
           const frame = rect(find(".tt-cat-frame"));
           ctx.beginPath();
@@ -117,7 +133,9 @@ function yardLens(yard) {
       furniture(true);
       for (const guest of guests) {
         const box = rect(guest);
-        shadow(box.x + box.w / 2, box.y + box.h, box.w * .52, box.w * .06);
+        // 黒猫の絵には下に余白がある。庭の影と同じ位置に合わせる。
+        const feet = box.y + box.h - (guest.closest(".tt-guest-cat") ? box.w * .12 : 0);
+        shadow(box.x + box.w / 2, feet, box.w * .52, box.w * .06);
         image(guest);
       }
     }
@@ -170,8 +188,11 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
   let zoom = guest ? 2 : 1, drag, blob, filename, timer, url, closed = false;
   const area = yard.getBoundingClientRect();
   const target = yard.querySelector(guest ? ".tt-guest-cat" : ".tt-cat").getBoundingClientRect();
+  // 黒猫が屋根にいるときは、2倍でもケージの中のてつこまで一緒に収める。
+  const cage = guest && yard.querySelector('.tt-slot[data-prop="cage"] .tt-prop-back');
+  const bottom = cage ? cage.getBoundingClientRect().bottom : target.bottom;
   const center = { x: group ? .5 : (target.left + target.width / 2 - area.left) / area.width,
-    y: group ? .61 : (target.top + target.height / 2 - area.top) / area.height };
+    y: group ? .61 : ((target.top + bottom) / 2 - area.top) / area.height };
   let waitingSince = 0;
   function view() {
     if (root.dataset.mode !== "live" || closed || document.hidden) return;

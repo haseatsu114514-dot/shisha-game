@@ -8,6 +8,8 @@
   --tt-felt: #0e2c2d; --tt-felt-deep: #081d1f; --tt-felt-lift: #1b4442;
   --tt-walnut: #2f1c10; --tt-walnut-mid: #4a2e1a; --tt-walnut-hi: #7a5232;
   --tt-brass: #d2ae66; --tt-brass-hi: #f4dda4; --tt-brass-deep: #8c6a30; --tt-brass-line: #d2ae6680;
+  /* 本を選ぶ操作と卓の道具に使う。遊ぶ・購入と達成の真鍮は残す。 */
+  --tt-lilac: #c3b0ff; --tt-wash: #efe7ff; --tt-plum: #211236;
   --tt-garnet: #8e2a2f; --tt-garnet-hi: #b8454a;
   --tt-paper: #f2e8cf; --tt-paper-deep: #e3d3ae; --tt-ink: #2a2117; --tt-ink-soft: #5d4f3d;
   --tt-text: #f4ecd8; --tt-text-soft: #cfd6c9;
@@ -1330,7 +1332,7 @@ html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab:is(:hover, :focus-vis
 /* 左右の矢印: 小口の上に。押すと1枚めくる */
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn {
   position: absolute; top: 46%; translate: 0 -50%; z-index: 3; width: 66px; height: 66px; padding: 0; border-radius: 50%; display: grid; place-items: center;
-  color: #2a1a06; border: 2px solid #fff3cf; background: linear-gradient(180deg, #ffe2a0, #d9a43c); box-shadow: 0 4px 0 #5a3a0acc, 0 8px 12px #0007;
+  color: var(--tt-plum); border: 2px solid var(--tt-wash); background: linear-gradient(180deg, var(--tt-wash), var(--tt-lilac)); box-shadow: 0 4px 0 #49315ecc, 0 8px 12px #0007;
 }
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn::before { content: ""; width: 44%; height: 44%; background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%, 26% 50%); }
@@ -1339,7 +1341,7 @@ html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="prev"]::be
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn[data-dir="next"] { right: -1.6%; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn:disabled { opacity: 0; pointer-events: none; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn:not(:disabled):is(:hover, :focus-visible) { filter: brightness(1.1); }
-html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn:not(:disabled):active { translate: 0 calc(-50% + 3px); box-shadow: 0 1px 0 #5a3a0acc, 0 4px 8px #0007; }
+html:root .trpg-campaign[data-view="shelf"] .trpg-page-turn:not(:disabled):active { translate: 0 calc(-50% + 3px); box-shadow: 0 1px 0 #49315ecc, 0 4px 8px #0007; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-number { position: absolute; left: 8.4%; width: 38.4%; top: 83.6%; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: .1em; color: #8a7652; pointer-events: none; }
 /* めくる紙。倒れきる（78%）まで、着地する側の頁は前の本のまま */
 html:root .trpg-campaign[data-view="shelf"] .trpg-page-leaf {

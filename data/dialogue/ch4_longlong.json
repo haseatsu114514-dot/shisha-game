@@ -1399,6 +1399,21 @@
           "face": "normal"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "通りがかった店員が、王煙楼の前に水の杯を置いた。"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "お茶の話、始まりそうだったので"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は杯の向こうで、ちょっと笑った。"
+        },
+        {
           "speaker": "hajime",
           "text": "……何も聞かずに、ですか",
           "face": "normal"

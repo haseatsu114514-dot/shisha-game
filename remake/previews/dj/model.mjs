@@ -1,19 +1,15 @@
 // DJ set model (pure functions, audio-clock seconds). A SET opens with a default or hand-picked pair, then the player picks each next
 // track from two candidates (選曲: key, energy and what the floor asks for). Each transition: press ▶ on the incoming
-// deck at the entry line (quantized to the nearest beat, like a CDJ with QUANTIZE on), then ride the crossfader along
-// the guide line for 8 bars (one check per beat, combo). EQ (bass swap) and the tempo are automatic.
-// 2026-11-13 (DJG): no tempo faders any more. Every track arrives at the playing track's tempo; in SET 2・3 the incoming track
-// slips out of time once or twice during the 8 bars (ズレ) and the player turns its platter to bring it back (nudgeDeck).
+// deck at the entry line, then ride the crossfader along the guide line for 8 bars (one check per beat, combo).
+// The tempo and bass swap are automatic. Beat alignment is manual: ▶ starts beat 0 at the player's press (#5477).
 // Each transition is scored on beat (share of the 8 bars in time) / entry / fader-follow; the floor meter reacts to the
 // mix, the picks and every beat of the fader.
 // 2026-11-11 renewal (DJS20〜): the floor is the crowd's heat. It starts at 様子見 (50) and each thing the player does moves it by a
 // visible step (entry, every beat of the fader, the transition's rank, the pick), so a clean set warms the room up to 最高潮 by the end
 // instead of pinning the meter at 100 after one mix. ▶ is judged against the nearest phrase head.
-// 2026-11-20 (#2456 §4・§4-2, DJK): the entry is judged in beats and is much more forgiving (it was ±30 / 60 / 120 ms). A ▶ a little early
-// is held for the entry line (予約) and comes in exactly on it; a little late starts at once where it would have been had it been on time,
-// so the phrases still line up. Further out than the OK band the ▶ is not taken (it shakes its head; nothing is lost). After the grace
+// Outside the OK band ▶ is not taken (nothing lost). After the grace
 // bars the outgoing track only stops once the incoming one can be heard, so a forgotten fader never leaves the room in silence.
-import { TRACKS } from './tracks.mjs';
+import { TRACKS, courseTracks } from './tracks.mjs';
 export const PHRASE = 32;      // 8 bars of 4/4
 export const SCRATCH_BEATS = 12; // Three bars between handover and track selection.
 export const SCRATCH_MAX = 3;
@@ -24,9 +20,7 @@ export const QUICK_GRID = 16;
 export const quickEntry = () => ({ grid: QUICK_GRID, lead: 8 });
 export const GRACE = 32;       // after the 8 bars the outgoing deck keeps playing up to 8 more bars if the fader has not crossed
 export const HANDOVER = .5;    // past the grace the outgoing deck hands over only once the fader is at least half way to the incoming one (both at −3 dB)
-export const SYNC_BAND = .06;  // the two tracks count as in time within ±0.06 beat (30 ms at 120 BPM); past it the room hears the beats rub
-export const SNAP_BAND = .035; // a turn of the platter that lands within ±0.035 beat is caught by QUANTIZE and snaps onto the beat
-export const DRIFT_BEATS = 3;  // a slip builds up over 3 beats (the track runs a little fast or slow), then stays until it is fixed
+export const SNAP_BAND = .035; // precision for a manual turn of the platter, in beats
 export const SYNC_FLOOR = .03; // bringing the track back in time warms the room by a step
 export const SLIP_FLOOR = -.008; // every beat the two tracks are out of time cools it (as much as a beat with the fader off the line)
 export const FOLLOW_BAND = .14; // the fader counts as on the guide line within ±0.14 of it
@@ -37,7 +31,11 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const round2 = v => Math.round(v * 100) / 100;
 export const beatAt = (d, now) => d.beat + (d.playing ? (now - d.at) * d.bpm / 60 : 0);
 export function anchor(d, now, beat = beatAt(d, now)) { d.beat = beat; d.at = now; }
-export function phaseError(a, b, now) { return mod(beatAt(b, now) - beatAt(a, now) + .5, 1) - .5; }
+export function phaseError(a, b, now) {
+  const error = mod(beatAt(b, now) - beatAt(a, now) + .5, 1) - .5;
+  // Both directions are valid at half a beat. Keep the arrow steady across clock rounding.
+  return error > .5 - 1e-9 ? -.5 : error;
+}
 /** Only one deck carries the kick. Compensate its crossfader attenuation near the middle. */
 export function lowCutDb(x, owner = x > .5 ? 1 : 0) {
   const trim = -20 * Math.log10(Math.max(.6, gains(x)[owner])) || 0;
@@ -90,23 +88,47 @@ const BLENDS = {
   skyTrance: ['chronos','technomania','goodnightmare'],
   keepMovin: ['funkyHouse','chronos','boogie'],
 };
-// Both routes mix in key. The crowd's pick pays now, the challenge rewards
-// a precise entry. Vary the sound and swap the cards' positions.
+// Genre controls admission. Once in the crate, energy determines the value
+// of a record in this slot, independently of the crowd's instant request.
+export function partyFit(party, count, slot, key) {
+  const track = TRACKS[key], target = party.arc[count][slot];
+  const genre = party.genres.includes(track.genre);
+  const energy = 30 - 6 * Math.abs(track.energy - target);
+  return { target, genre, energy, points: genre ? energy : 0 };
+}
+
+// Keep every available in-key pick if there are fewer than two. Only the
+// remaining slots can be filled out of key, never outside the course.
 export function offerTracks(m, deck) {
   const from = m.decks[m.master].track;
-  const pool = Object.keys(TRACKS).filter(key => !m.played.includes(key) && keyMatch(from, key));
-  const request = requestFor(m, from, pool);
+  const available = courseTracks(m.party).filter(key => !m.played.includes(key));
+  const compatible = available.filter(key => keyMatch(from, key));
+  const pool = compatible.length >= 2 ? compatible : available;
+  let request = requestFor(m, from, pool);
   const pick = list => {
     const favorites = list.filter(key => BLENDS[from]?.includes(key));
     const records = [...favorites, ...favorites, ...favorites, ...list];
     return records[Math.floor(m.rng() * records.length)];
   };
   const matches = key => energyMatch(request, from, key);
-  const floor = pick(pool.filter(matches));
-  const options = pool.filter(key => key !== floor);
-  const contrast = options.filter(key => !matches(key));
-  const different = options.filter(key => TRACKS[key].energy !== TRACKS[floor].energy);
-  const challenge = pick(contrast.length ? contrast : different.length ? different : options);
+  const fit = key => partyFit(m.party, m.count, m.played.length, key).points;
+  const candidates = compatible.length ? compatible : available;
+  const best = Math.max(...candidates.map(fit));
+  const featured = pick(candidates.filter(key => fit(key) === best));
+  const options = pool.filter(key => key !== featured);
+  const contrast = options.filter(key => matches(key) !== matches(featured));
+  const otherGenre = options.filter(key => TRACKS[key].genre !== TRACKS[featured].genre);
+  // Prefer a close call over an obvious throwaway, but still let the
+  // audience pull in a different direction on some nights.
+  const alternatives = contrast.length ? contrast : otherGenre.length ? otherGenre : options;
+  const close = alternatives.filter(key => fit(key) >= best - 6);
+  const other = pick(close.length && m.rng() < .7 ? close : alternatives);
+  // With a small crate both may answer the same wish. Give the crowd a
+  // more specific request whenever the two energy changes permit one.
+  if (matches(featured) && matches(other)) {
+    request = Object.keys(REQUESTS).find(r => energyMatch(r, from, featured) !== energyMatch(r, from, other)) ?? request;
+  }
+  const [floor, challenge] = matches(featured) ? [featured, other] : [other, featured];
   const floorIndex = m.rng() < .5 ? 0 : 1;
   return { deck, request, floorIndex, options: floorIndex ? [challenge, floor] : [floor, challenge] };
 }
@@ -116,18 +138,14 @@ export function makeDeck(key, bpm = TRACKS[key].bpm) {
   return { track: key, nativeBpm: TRACKS[key].bpm, bpm: round2(bpm), beat: 0, at: 0, playing: false };
 }
 const incomingDeck = (m, key) => makeDeck(key, m.decks[m.master].bpm);
-/** The slips of one transition (set.drift): where in the 8 bars each starts and how far it goes (beats; + = the incoming track runs ahead). */
-function planDrifts(m) {
-  const plan = m.set.drift; if (!plan) return [];
-  // 基本はズレない（DJR03）: each window slips only `chance` of the time (no chance = every time, the old behaviour)
-  return plan.windows.flatMap(([from, to]) => {
-    if (Number.isFinite(plan.chance) && !(m.rng() < plan.chance)) return [];
-    return [{ at: from + Math.floor(m.rng() * (to - from + 1)), size: (m.rng() < .5 ? -1 : 1) * (plan.size[0] + m.rng() * (plan.size[1] - plan.size[0])), started: false, ended: false }];
-  });
-}
 /** allowance: extra beats added to every ▶ timing band (the main game's monitor headphones, VOL07: PHONES_ALLOWANCE). 0 = the club's house setup. */
-export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE, lead = LEAD } = {}) {
-  const m = { set, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
+export function createSet(set, rng = Math.random, { allowance = 0, grid = PHRASE, lead = LEAD, party = set.party } = {}) {
+  const crate = courseTracks(party);
+  if (!Array.isArray(set.tracks) || set.tracks.length !== 2 || set.tracks[0] === set.tracks[1] ||
+      !crate.includes(set.tracks[0]) || !crate.includes(set.tracks[1])) {
+    set = { ...set, tracks: party.tracks };
+  }
+  const m = { set, party, count: set.count, grid: grid > 0 ? grid : PHRASE, lead: lead >= 0 ? lead : LEAD, allowance: Number.isFinite(allowance) && allowance > 0 ? Math.min(.5, allowance) : 0, played: [set.tracks[0], set.tracks[1]], rng,
     decks: [makeDeck(set.tracks[0]), makeDeck(set.tracks[1], TRACKS[set.tracks[0]].bpm)],
     running: false, resumeDecks: [], mix: 0, master: 0, phase: 'idle', cue: null, select: null, transitions: [], floor: .5,
     lastPlay: null, lastUpdate: null, fader: null, result: null, pendingPick: null, scratch: null, scratchBonus: 0 };
@@ -155,9 +173,9 @@ export const ENTRY_SCORE = Object.freeze({ PERFECT: 100, GOOD: 85, OK: 60, EARLY
  *  2026-11-20 DJK07: it was +10 ms, which meant nothing once the bands became beats. Mirrored by core/hobby-gear.js (DJ_ALLOWANCE_BEATS). */
 export const PHONES_ALLOWANCE = .25;
 /** errorMs: how far the ▶ was from the entry line; allowance: extra beats (headphones); bpm: the playing tempo. */
-export function gradeOf(errorMs, allowance = 0, bpm = 120) {
-  const beat = 60000 / bpm, v = Math.abs(errorMs) - allowance * beat, within = band => v <= ENTRY_BANDS[band] * beat + 1e-9;
-  return within('PERFECT') ? 'PERFECT' : within('GOOD') ? 'GOOD' : within('OK') ? 'OK' : errorMs < 0 ? 'EARLY' : 'LATE';
+export function gradeOf(errorMs, allowance = 0, bpm = 120, set = {}) {
+  const beat = 60000 / bpm, v = Math.abs(errorMs) - allowance * beat, within = band => v <= band * beat + 1e-9;
+  return within(set.perfect ?? ENTRY_BANDS.PERFECT) ? 'PERFECT' : within(set.good ?? ENTRY_BANDS.GOOD) ? 'GOOD' : within(ENTRY_BANDS.OK) ? 'OK' : errorMs < 0 ? 'EARLY' : 'LATE';
 }
 /** How far from the entry line (beats) a ▶ is still taken: the OK band plus the headphones. */
 export const entryReach = m => ENTRY_BANDS.OK + (m.allowance || 0);
@@ -168,25 +186,26 @@ export function entryLine(m, beat) {
   if (!c || c.pressed || beat <= c.start + entryReach(m)) return c?.start ?? 0;
   return c.start + m.grid;
 }
-/** ▶ on a deck. The incoming deck of an open cue comes in on the entry line (early: held for it, late: as if it had been on time);
- *  a ▶ further than the OK band from the nearest line is not taken (false). Anything else starts at once. */
+// Judge distance to the phrase head, but never schedule or seek to it. An early or late
+// press leaves a constant offset from the nearest beat until the player moves the platter.
 export function playDeck(m, id, now) {
   const d = m.decks[id];
   if (d.playing || !d.track) return false;
   const c = m.cue;
   if (c && c.to === id && m.decks[c.from].playing && !c.pressed) {
     const from = m.decks[c.from], fb = beatAt(from, now);
-    // Judge against the nearest entry line: past the middle of the gap the player is aiming at the next one.
-    const head = fb - c.start > m.grid / 2 ? c.start + m.grid : c.start;
+    // Loading may have taken us past another line. Find the closest line
+    // to the original press, bounded by the first opportunity for this cue.
+    const first = c.start - c.missed * m.grid;
+    const missed = Math.max(0, Math.round((fb - first) / m.grid));
+    const head = first + missed * m.grid;
     if (Math.abs(fb - head) > entryReach(m)) return false; // まだ早い／間に合わなかった: not taken, nothing lost (the next count comes round)
-    if (head !== c.start) { c.start = head; c.end = head + PHRASE; c.missed++; }
-    const errorMs = (fb - c.start) * 60 / from.bpm * 1000, grade = gradeOf(errorMs, m.allowance || 0, from.bpm), reserved = fb < c.start;
-    // B's beat 0 sits on the entry line: a little early waits for it (予約), a little late starts at once at the beat it would be on by now,
-    // so the two tracks' phrases line up either way (QUANTIZE + the phrase assist of #2456 §4).
-    d.beat = 0; d.at = from.at + (c.start - from.beat) * 60 / from.bpm;
-    c.pressed = { errorMs, grade, beat: c.start, at: now, reserved }; m.lastPlay = { id, errorMs, grade, at: d.at, reserved };
-    m.phase = 'mix'; m.fader = { reached: null, checks: 0, hits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0, drifts: planDrifts(m),
-      mix0: m.mix, touched: false };
+    c.start = head; c.end = head + PHRASE; c.missed = missed;
+    const errorMs = (fb - c.start) * 60000 / from.bpm, grade = gradeOf(errorMs, m.allowance, from.bpm, m.set);
+    anchor(d, now, 0);
+    c.pressed = { errorMs, grade, beat: fb, at: now }; m.lastPlay = { id, errorMs, grade, at: now };
+    m.phase = 'mix'; m.fader = { reached: null, checks: 0, hits: 0, combo: 0, best: 0, lastBeat: 0, last: null, inTime: 0, off: false, fixes: 0,
+      correcting: Math.abs(phaseError(from, d, now)) > m.set.syncBand + 1e-9, mix0: m.mix, touched: false };
     m.floor = clamp(m.floor + GRADE_FLOOR[grade], 0, 1);
   } else {
     anchor(d, now);
@@ -197,23 +216,12 @@ export function playDeck(m, id, now) {
   if (!m.cue && !m.select && other.track && !other.playing) nextCue(m, id, now);
   return true;
 }
-/** 予約の取り消し（DJR01・2026-11-25 オーナー「早く押してしまった時、もう一度▶で待機に戻す」）: a ▶ held for the entry line (予約) is
- *  taken back by pressing the same ▶ again before the line. The cue opens again as if it had never been pressed (the heat step is undone);
- *  the count goes on and the ▶ can be pressed again. Returns true when a reservation was cancelled. */
-export function cancelReserve(m, id, now) {
-  const c = m.cue, d = m.decks[id];
-  if (m.phase !== 'mix' || !c || c.to !== id || !c.pressed?.reserved || !d.playing) return false;
-  if (beatAt(m.decks[c.from], now) >= c.start) return false; // the line has come: the track is already in
-  m.floor = clamp(m.floor - GRADE_FLOOR[c.pressed.grade], 0, 1);
-  d.playing = false; d.beat = 0; d.at = now;
-  c.pressed = null; m.phase = 'cue'; m.fader = null; m.lastPlay = null;
-  return true;
-}
 /** Only a confirmed choice can warm the floor or arm the next entry bonus. */
 export function chooseTrack(m, index, now) {
   const s = m.select; if (!s || m.phase !== 'select') return null;
   if (index !== 0 && index !== 1) return null;
   const key = s.options[index], route = index === s.floorIndex ? 'floor' : 'challenge';
+  if (m.played.includes(key) || !courseTracks(m.party).includes(key)) return null;
   m.decks[s.deck] = incomingDeck(m, key);
   m.played.push(key); m.pendingPick = route;
   if (route === 'floor') m.floor = clamp(m.floor + PICK_FLOOR, 0, 1);
@@ -221,22 +229,24 @@ export function chooseTrack(m, index, now) {
   return { id: s.deck, key, route };
 }
 /** The platter (jog): push the incoming track along (+beats) or hold it back (−beats) while it is out of time during a mix.
- *  A turn that lands within SNAP_BAND, or passes through the beat, is caught by QUANTIZE: it snaps on and the room warms by a step.
- *  Turning the wrong way only takes it further out.
+ *  A turn that lands within SNAP_BAND, or passes through the beat, stops at the beat. A successful turn warms the room by a step.
+ *  Turning the other way moves away from this beat and towards the adjacent beat.
  *  In time already (nothing to fix), outside a mix, or the other deck: null and nothing moves. Returns { error, fixed }. */
 export function nudgeDeck(m, id, beats, now) {
   const c = m.cue, f = m.fader;
-  if (m.phase !== 'mix' || !c || !f || c.to !== id || !m.decks[id].playing || !Number.isFinite(beats) || !beats) return null;
+  if (m.phase !== 'mix' || !c || !f?.correcting || c.to !== id || !m.decks[id].playing || !Number.isFinite(beats) || !beats) return null;
   const from = m.decks[c.from], to = m.decks[id];
-  if (beatAt(to, now) < 0 || Math.abs(phaseError(from, to, now)) <= SNAP_BAND) return null;
-  const before = phaseError(from, to, now), landed = before + beats; // where the turn puts it, before wrapping to the nearest beat
-  anchor(to, now, beatAt(to, now) + beats);
-  const error = phaseError(from, to, now);
-  // caught when it lands close, or when the turn carries it through the beat (no overshoot: the platter is forgiving, the hurry is the game)
-  if (Math.abs(landed) > SNAP_BAND && before * landed > 0) return { error, fixed: false };
-  anchor(to, now, beatAt(to, now) - error); f.off = false; f.fixes++; m.floor = clamp(m.floor + SYNC_FLOOR, 0, 1);
-  for (const d of f.drifts) if (d.started && !d.ended) d.ended = true; // caught while it was still building: it stops there (one slip, one fix)
-  to.bpm = from.bpm;
+  const before = phaseError(from, to, now), landed = before + beats;
+  if (Math.abs(before) <= SNAP_BAND) return null;
+  // A large turn away from centre can reach the neighbouring beat. Stop at
+  // the first beat reached in the direction of travel, including that case.
+  const target = Math.sign(before) === Math.sign(beats) ? Math.sign(beats) : 0;
+  if ((target - landed) * Math.sign(beats) > SNAP_BAND) {
+    anchor(to, now, beatAt(to, now) + beats);
+    return { error: phaseError(from, to, now), fixed: false };
+  }
+  anchor(to, now, beatAt(to, now) + target - before);
+  f.correcting = false; f.off = false; f.fixes++; m.floor = clamp(m.floor + SYNC_FLOOR, 0, 1);
   return { error: 0, fixed: true };
 }
 export function pauseMix(m, now) {
@@ -263,7 +273,7 @@ function followCheck(m, beatInMix, inTime = true) {
   if (!f.touched && Math.abs(m.mix - f.mix0) > TOUCH_MOVE) f.touched = true;
   while (f.lastBeat < upto) {
     f.lastBeat++;
-    const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= FOLLOW_BAND;
+    const hit = Math.abs(toward(m) - guideAt(f.lastBeat / PHRASE)) <= m.set.band;
     if (!f.touched && hit) { f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1); continue; }
     f.checks++; if (inTime) f.inTime++; else m.floor = clamp(m.floor + SLIP_FLOOR, 0, 1);
     if (hit) { f.hits++; f.combo++; f.best = Math.max(f.best, f.combo); m.floor = clamp(m.floor + FOLLOW_FLOOR.hit, 0, 1); }
@@ -288,7 +298,7 @@ export const FLOOR_WARM = .15;
 export function floorStep(m, q, dt) { const d = (q - .55) * dt * .06; m.floor = clamp(m.floor + (d > 0 ? d * FLOOR_WARM : d), 0, 1); }
 /** Where the fader is against the guide line, for the arrows: 0 on it, 1 behind (move on toward the incoming deck), -1 ahead (come back). */
 export const FOLLOW_SWEET = FOLLOW_BAND / 2;
-export function followHint(m, guide) { const d = guide - toward(m); return Math.abs(d) <= FOLLOW_SWEET ? 0 : d > 0 ? 1 : -1; }
+export function followHint(m, guide) { const d = guide - toward(m); return Math.abs(d) <= m.set.band / 2 ? 0 : d > 0 ? 1 : -1; }
 export const scoreFromErr = (v, s, a, b) => v <= s + 1e-10 ? 100 : v <= a + 1e-10 ? 85 : v <= b + 1e-10 ? 60 : 30;
 export const scoreFromRatio = r => r >= .9 - 1e-10 ? 100 : r >= .75 - 1e-10 ? 85 : r >= .5 - 1e-10 ? 60 : 30;
 /** The lowest total of each rank (the result card says how many points the next one is away, DJF07). */
@@ -301,7 +311,7 @@ export function scoreTransition({ sync = 1, playMs, reached, follow, allowance =
   const entry = ENTRY_SCORE[grade] ?? ENTRY_SCORE[gradeOf(playMs, allowance, bpm)]; // the entry's grade (#2456 §4: in beats)
   const followScore = scoreFromRatio(follow);
   const fader = reached == null ? 30 : reached > 1 ? Math.min(60, followScore) : followScore;
-  const total = Math.round((beat + entry + fader) / 3);
+  const total = Math.round(beat * .2 + entry * .35 + fader * .45);
   return { sync, playMs, reached, follow, parts: [beat, entry, fader], total, rank: rankFromScore(total) };
 }
 /** A scratch is a change of direction. Measure the excursion from the last
@@ -336,22 +346,29 @@ export function finishScratch(m) {
   m.phase = 'select';
   return true;
 }
-/** The set: average of the transitions, plus FLOOR and optional scratch bonuses. */
+/** Programming is worth 30. Score the actual play order, including B-first starts. */
 export function scoreSet(m) {
   const t = m.transitions; if (!t.length) return null;
-  const base = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
+  const technique = Math.round(t.reduce((s, x) => s + x.total, 0) / t.length);
+  const order = [t[0].from, ...t.map(x => x.to)];
+  const fits = order.map((key, i) => partyFit(m.party, m.count, i, key));
+  const keyMisses = order.slice(1).filter((key, i) => !keyMatch(order[i], key)).length;
+  const genreHits = fits.filter(f => f.genre).length;
+  const selection = Math.max(0, Math.round(fits.reduce((s, f) => s + f.points, 0) / fits.length) - 4 * keyMisses);
+  const tech = Math.round(technique * m.set.techMax / 100);
+  const base = tech + selection;
+  const fxBonus = t.filter(x => x.fx === 'PERFECT').length;
   const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, scratchBonus = m.scratchBonus || 0;
-  // Count only completed transitions. A cancelled reservation never earns points.
+  // Count only completed transitions.
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
-  const total = clamp(base + bonus + scratchBonus + challengeBonus, 0, 100);
-  return { total, base, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
-    transitions: t.map(x => ({ from: x.from, to: x.to, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, drifts: x.drifts, fixes: x.fixes })) };
+  const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
+  return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+    transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
   const c = m.cue, from = m.decks[c.from], to = m.decks[c.to], f = m.fader;
   const score = scoreTransition({ sync: f.checks ? f.inTime / f.checks : 1, playMs: Math.abs(c.pressed.errorMs), reached: f.reached, follow: f.checks ? f.hits / f.checks : 0, allowance: m.allowance || 0, grade: c.pressed.grade, bpm: from.bpm });
-  const record = { ...score, from: from.track, to: to.track, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, drifts: f.drifts.filter(d => d.started).length, fixes: f.fixes };
-  if (to.bpm !== from.bpm) { anchor(to, now); to.bpm = from.bpm; view.retuned = c.to; } // a slip still building when the 8 bars end: the tempo goes back
+  const record = { ...score, from: from.track, to: to.track, fx: c.fx, grade: c.pressed.grade, missed: c.missed, combo: f.best, pick: m.pendingPick, fixes: f.fixes };
   m.transitions.push(record); view.transition = record; m.pendingPick = null;
   m.floor = clamp(m.floor + RANK_FLOOR[score.rank], 0, 1);
   anchor(from, now); from.playing = false; view.stopped = c.from; m.master = c.to;
@@ -366,10 +383,10 @@ function finishTransition(m, now, view) {
     m.phase = 'done'; m.result = scoreSet(m); view.finished = m.result;
   }
 }
-/** Advance the set to `now`. Returns what the host must apply to audio (snapped / stopped / select) and the view state. */
+/** Advance the set to `now`. Returns what the host must apply to audio (stopped / select) and the view state. */
 export function updateSet(m, now) {
   const dt = m.lastUpdate == null ? 0 : Math.max(0, now - m.lastUpdate); m.lastUpdate = now;
-  const view = { mode: m.phase, progress: 0, remaining: 0, open: false, snapped: null, stopped: null, select: null, transition: null, finished: null, follow: null, guide: null, rolled: false, retuned: null, sync: null, slipped: false, reserved: false, untilIn: 0, stuck: false };
+  const view = { mode: m.phase, progress: 0, remaining: 0, open: false, stopped: null, select: null, transition: null, finished: null, follow: null, guide: null, rolled: false, sync: null, slipped: false, stuck: false };
   if (!m.running) { view.mode = 'idle'; return view; }
   if (m.scratch && scratchRemaining(m, now) <= 0) finishScratch(m);
   const c = m.cue;
@@ -380,15 +397,8 @@ export function updateSet(m, now) {
       view.remaining = c.start - fb; view.open = fb >= c.start;
     } else if (m.phase === 'mix') {
       const progress = (fb - c.start) / PHRASE; view.progress = clamp(progress, 0, 1); view.remaining = c.end - fb;
-      if (fb < c.start) { view.reserved = true; view.untilIn = c.start - fb; } // 予約: ▶ was pressed a little early, the track comes in on the line
-      // ズレ (DJG): at its beat the incoming track runs a little fast or slow for DRIFT_BEATS beats (the host applies the rate: view.retuned),
-      // then keeps its tempo but stays out of time until the player turns its platter back (nudgeDeck). QUANTIZE only catches a turn that lands close.
       const f = m.fader, into = fb - c.start;
-      for (const d of f.drifts) {
-        if (!d.started && into >= d.at && into < PHRASE - 2) { d.started = true; anchor(to, now); to.bpm = from.bpm * (1 + d.size / DRIFT_BEATS); view.retuned = c.to; }
-        else if (d.started && !d.ended && into >= d.at + DRIFT_BEATS) { d.ended = true; anchor(to, now); to.bpm = from.bpm; view.retuned = c.to; }
-      }
-      const error = beatAt(to, now) >= 0 ? phaseError(from, to, now) : 0, off = Math.abs(error) > SYNC_BAND;
+      const error = phaseError(from, to, now), off = Math.abs(error) > m.set.syncBand + 1e-9;
       if (off && !f.off) view.slipped = true;
       f.off = off; view.sync = { error, off, deck: c.to };
       view.follow = followCheck(m, into, !off);
@@ -414,15 +424,23 @@ export function dancerPose(beat, reduced = false) {
 
 const FX_HOLD = .5;
 export const FX_WINDOW = .35; // beats
-/** An optional flourish. Release a held effect at the start of a bar, once per transition.
- * Both decks keep time while the effect is held. A skipped entry or a cancelled reservation retains this cue. */
+// Free play. Only a better release can improve this transition's award.
+// A missed entry keeps the same cue.
 export function releaseAccent(m, started, now) {
   const c = m.cue;
-  if (!m.running || !c || c.accent || !Number.isFinite(started)) return 0;
-  const deck = m.decks[c.from], beat = beatAt(deck, now);
-  if ((now - started) * deck.bpm / 60 < FX_HOLD || Math.abs(beat - Math.round(beat / 4) * 4) > FX_WINDOW) return 0;
+  if (!m.running || (!c && !m.scratch) || !Number.isFinite(started)) return 0;
+  const deck = m.decks[m.master], beat = beatAt(deck, now);
+  const error = beat - Math.round(beat / 4) * 4;
+  const short = (now - started) * deck.bpm / 60 < FX_HOLD - 1e-9;
+  const grade = short ? 'SHORT' : Math.abs(error) <= .16 ? 'PERFECT' :
+    Math.abs(error) <= FX_WINDOW ? 'GOOD' : error < 0 ? 'EARLY' : 'LATE';
+  const heat = { PERFECT: .03, GOOD: .01 };
+  const improvement = c ? (heat[grade] || 0) - (heat[c.fx] || 0) : 0;
+  m.lastFx = { grade, awarded: improvement > 0 };
+  if (improvement <= 0) return 0;
+  c.fx = grade;
   c.accent = true;
-  const gain = Math.min(.03, 1 - m.floor);
+  const gain = Math.min(improvement, 1 - m.floor);
   m.floor += gain;
   return gain;
 }

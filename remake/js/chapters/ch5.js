@@ -16,7 +16,7 @@ import { layers, showScreen, setBg, enterScene, chapterTitle, modal, withSceneLo
 import { sceneMoment } from "../core/scene-motions.js";
 import { play, hooks, vnTest, clearLog } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
-import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
+import { stopBgm, playBgm, preloadBgm, duckBgm, bgmDuckLevel, requestedBgm } from "../core/audio.js";
 import { shurabaBgm, STORY_BGM } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
@@ -68,6 +68,7 @@ const MATCH_CARDS = {
   beforeSecond: { title: "二台目の前に", description: "ここまでの日々が、二台目を作る。" },
 };
 const MATCH_ORDER = ["arrival", "firstCup", "beforeSecond"];
+const SENDOFF_VOLUME = 0.355; // 休業日の朝、店の曲を約9dB下げる
 // 二本目の前の場面のうち、この cue の行は制作後に回し、実際の調整実績で差し替える。
 const ADJUST_CUE = "second_cup_adjust";
 // この cue の行（初めて会う客に尋ね、先に吸ってもらう。STK02）も制作後に回し、調整の行に続けて台本のまま読む。
@@ -243,8 +244,14 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   const scan = SCAN_SCENES[id];
   if (scan && !chapterFiveRead(state, id)) { await sceneMoment("scanGlitch", scan); if (!current(owner)) return false; }
   if (!current(owner)) return false;
-  // 節目だけ既存曲へ切り替える（#1668 2-7）。表に無い場面は tonari。
-  playBgm(bgm);
+  // 試合当日は見送りの分岐が終わり、背景が研究所に替わるまで店の曲を薄く残す（#5185）。
+  const arrival = id === CH5_MATCH_SCENES.arrival;
+  playBgm(arrival ? CH5_DEFAULT_BGM : bgm);
+  const previousLevel = arrival ? bgmDuckLevel() : 1;
+  if (arrival) duckBgm(SENDOFF_VOLUME, 240);
+  const onBackground = arrival ? ref => {
+    if (current(owner) && bgUrl(ref) === bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.firstCup])) playBgm(bgm);
+  } : null;
   // 読了のcheckpointまで保存を出さない。会話中のMENUは置かない。
   const controller = new AbortController();
   owner.controller = controller;
@@ -255,7 +262,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     if (args[0] === "ch5_schedule_contact" && args[1] === "ch5_schedule_contact_choice") scheduleChoice = args[2];
   } : null;
   const previousCondition = hooks.evalCondition;
-  const conditionHook = id === CH5_MATCH_SCENES.arrival ? line => line.condition_type === "story_seen"
+  const conditionHook = arrival ? line => line.condition_type === "story_seen"
     ? chapterFiveRead(owner.state, line.dialogue)
     : previousCondition?.(line) : null;
   if (choiceHook) hooks.onChoice = choiceHook;
@@ -263,7 +270,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   try {
     // スタッフロールの後の修羅場の開始は、同席している恋人だけを視線のカットインに出す（motion gaze）
     const cast = id === CH5_POST_ENDING.open ? chapterFivePostEndingCast(state) : null;
-    const result = await play(dialogue, { signal: controller.signal, ...(cast?.length ? { cast } : {}) });
+    const result = await play(dialogue, { signal: controller.signal, onBackground, ...(cast?.length ? { cast } : {}) });
     const finished = current(owner) && !controller.signal.aborted && !!result && !result.cancelled;
     if (finished && id === "ch5_schedule_contact") {
       // ※捕捉できなかった場合は安全側（先送り）に倒す。日程を誤って確定させない。
@@ -271,6 +278,8 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     }
     return finished;
   } finally {
+    // 通常は研究所への曲替えで音量が戻る。店で中断したときだけ自分の減衰を解く。
+    if (arrival && requestedBgm() === CH5_DEFAULT_BGM && bgmDuckLevel() === SENDOFF_VOLUME) duckBgm(previousLevel);
     if (choiceHook && hooks.onChoice === choiceHook) hooks.onChoice = previousOnChoice;
     if (conditionHook && hooks.evalCondition === conditionHook) hooks.evalCondition = previousCondition;
     if (owner.controller === controller) owner.controller = null;

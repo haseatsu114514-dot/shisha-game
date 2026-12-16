@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="#19191e">
+  <title>煙の刻盤・外周の分割目盛りと八つの留め具</title>
+  <defs>
+    <!-- 大小の炭の切り口、熱が移る順を刻む短線。 -->
+    <g id="index">
+      <path d="M-13 -452L-21 -418L0 -401L21 -418L13 -452L0 -467Z
+        M0 -454L11 -423L0 -413L-11 -423Z" fill-rule="evenodd"/>
+      <path d="M0 -446L6 -424L0 -419L-6 -424ZM-32 -429L-65 -426L-32 -421L-23 -425ZM32 -429L65 -426L32 -421L23 -425Z"/>
+      <path d="M-20 -414L0 -397L20 -414M-16 -391H16M-116 -419L-47 -433H-24M116 -419L47 -433H24" fill="none" stroke="#19191e" stroke-width="1.8"/>
+      <path d="M0 -330L-9 -346L0 -386L9 -346ZM-12 -337L-23 -366L-17 -363L-11 -371L-6 -367ZM12 -337L23 -366L17 -363L11 -371L6 -367Z"/>
+      <path d="M-118 -364Q-91 -376 -42 -378L-59 -370ZM118 -364Q91 -376 42 -378L59 -370Z"/>
+      <g stroke="#19191e" fill="none" stroke-width="2">
+        <path d="M-139 -368L-41 -388L-23 -380M139 -368L41 -388L23 -380"/>
+        <circle cx="-30" cy="-377" r="5"/><circle cx="30" cy="-377" r="5"/>
+      </g>
+    </g>
+    <g id="quarter">
+      <use href="#index"/><use href="#index" transform="rotate(45)"/>
+    </g>
+  </defs>
+  <g stroke="#18171b" fill="none">
+    <circle r="498" stroke-width="3"/>
+    <circle r="490" stroke-width="8" stroke-dasharray="1.3 3.5106"/>
+    <circle r="470" stroke-width="27" stroke-dasharray="19.0714 4"/>
+    <circle r="451" stroke-width="3"/>
+    <circle r="442" stroke-width="4" stroke-dasharray="26 8.7146"/>
+    <circle r="433" stroke-width="1.8"/>
+    <circle r="404" stroke-width="2"/>
+    <circle r="398" stroke-width="6" stroke-dasharray="1.8 6.0147"/>
+    <circle r="384" stroke-width="1.4"/>
+    <circle r="349" stroke-width="3.6" stroke-dasharray="18 9.4109"/>
+    <circle r="341" stroke-width="2"/>
+    <circle r="326" stroke-width="21" stroke-dasharray="17.3369 4"/>
+    <circle r="308" stroke-width="4"/>
+    <circle r="300" stroke-width="4" stroke-dasharray="2.2 5.1631"/>
+  </g>
+  <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+  <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+</svg>

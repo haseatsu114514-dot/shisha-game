@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DUBAI_BOND_FLAG, DUBAI_BOND_STORIES, pendingAffinityStage } from "../js/core/affinity-stages.js";
 import { DUBAI_BOND_FINALES, FESTA_BOND_IDS, SHEIKH_BOND_IDS, SHEIKH_BOND_LETTERS, TAIYO_BOND_IDS, dubaiBondRead, dubaiBondRecord,
-  dubaiBondStoriesDone, nextDubaiBondStory, recordDubaiBondRead, recordSheikhBondLetter, sheikhBondLetterDue } from "../js/chapters/dubai-bonds.js";
+  dubaiBondStoriesDone, nextDubaiBondStory, recordDubaiBondRead, recordSheikhBondLetter, sheikhBondLetterDue, sheikhReplyDue } from "../js/chapters/dubai-bonds.js";
 import { classifyFlag } from "../js/core/carry.js";
+import { dubaiTripStatus, receiveDubaiLetter, useDubaiTicket } from "../js/chapters/ch5-travel.js";
 
 const read = rel => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
 const text = rel => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -103,6 +104,41 @@ const save = (extra = {}) => ({ chapter: 5, flags: {}, finales: {}, lovers: [], 
   recordSheikhBondLetter(s, "ch5_dubai_letter_bond_3");
   assert.equal(sheikhBondLetterDue(s), null);
   assert(dubaiBondRead(s, "ch5_sheikh_bond_4"), "手紙の記録で段階の既読を消さない");
+}
+
+// 署名は手紙の読了後にのみ有効。出発を取りやめて保存しても、次の到着で選んだ絵を一度だけ見る。
+{
+  const scripts = byId("sheikh_bond");
+  const letter = scripts.ch5_dubai_letter_bond_3;
+  const options = letter.lines.find(line => line.id === "ch5_sheikh_signature").choices;
+  assert.deepEqual(options.map(option => option.next), ["grape", "water", "bag"]);
+  const old = save();
+  recordSheikhBondLetter(old, letter.dialogue_id);
+  assert.equal(sheikhReplyDue(old), null, "過去の手紙で署名を選んでいない");
+  for (const option of options) {
+    const s = save();
+    const { flag } = letter.branches[option.next].find(line => line.type === "set_flag");
+    assert.equal(classifyFlag(flag), "progression");
+    s.flags[flag] = true;
+    assert.equal(sheikhReplyDue(s), null, "手紙の中断");
+    recordSheikhBondLetter(s, letter.dialogue_id);
+    receiveDubaiLetter(s);
+    const loaded = JSON.parse(JSON.stringify(s));
+    assert.deepEqual(dubaiTripStatus(loaded), { ok: true, letter: null });
+    useDubaiTicket(loaded);
+    const id = sheikhReplyDue(loaded);
+    assert.equal(id, "ch5_sheikh_framed_reply");
+    const scene = scripts[id];
+    let lines = scene.lines;
+    for (let i = 0; i < 2; i++) {
+      const gate = lines.find(line => line.type === "condition");
+      if (!gate) break;
+      lines = scene.branches[loaded.flags[gate.flag] ? gate.next_true : gate.next_false];
+    }
+    assert.equal(lines, scene.branches[option.next]);
+    assert(recordDubaiBondRead(loaded, id));
+    assert.equal(sheikhReplyDue(loaded), null);
+  }
 }
 
 // ---- 台本: すべての段階・締めくくり・手紙があり、話者と連絡先の交換がそろっている ----------------------

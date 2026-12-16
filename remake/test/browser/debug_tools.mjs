@@ -81,18 +81,30 @@ await suite("debug-tools", async check => {
   await check("debug-kuji-plays-in-portrait-renderer", async page => {
     await openPanel(page);
     await page.locator(t("debug-minigame-kuji")).click();
-    await page.locator(t("debug-kuji-screen")).waitFor({ timeout: 30000 });
-    await page.locator(t("kuji-row-g1000")).waitFor({ timeout: 30000 });
-    const gauge = page.locator('[data-test="kuji-row-g1000"] .kuji-box-count');
-    const before = await gauge.innerText();
-    const draw = page.locator('button[data-test="kuji-g1000"]');
+    // 縦画面では店シートの写し（data-test に sheet- 接頭辞）が実体。元の section は隠れた原稿側になる（#5471）。
+    const row = page.locator('[data-test="sheet-kuji-row-g1000"]');
+    await row.waitFor({ timeout: 30000 });
+    const ballsLeft = async () => {
+      const text = await row.innerText();
+      const m = text.match(/玉の残り\s*(\d+)\s*\/\s*(\d+)/);
+      assert.ok(m, "portrait debug kuji row shows the remaining balls");
+      return Number(m[1]);
+    };
+    const before = await ballsLeft();
+    const draw = page.locator('button[data-test="sheet-kuji-g1000"]');
     assert.equal(await draw.isEnabled(), true, "portrait debug kuji draw button is enabled");
     await draw.click();
     await page.locator(".kuji-overlay").first().waitFor({ timeout: 30000 });
     await page.locator(".kuji-overlay .kj-done").first().waitFor({ timeout: 60000 });
     await page.locator(".kuji-overlay .kj-done").first().click();
     await page.locator(".kuji-overlay").waitFor({ state: "detached", timeout: 30000 });
-    assert.notEqual(await gauge.innerText(), before, "portrait debug kuji actually draws");
+    // シートの写しへの反映は原稿の更新より少し遅れるため、減るまで待つ。
+    await page.waitForFunction(([testId, was]) => {
+      const el = document.querySelector(`[data-test="${testId}"]`);
+      const m = el?.innerText.match(/玉の残り\s*(\d+)\s*\//);
+      return m && Number(m[1]) < was;
+    }, ["sheet-kuji-row-g1000", before], { timeout: 15000 });
+    assert.ok(await ballsLeft() < before, "portrait debug kuji actually draws");
   }, {
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
     pageReadySelector: t("vt-title-new"),

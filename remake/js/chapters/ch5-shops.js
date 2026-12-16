@@ -124,11 +124,15 @@ function loadScenes(file, scenes) {
 async function loadShopScenes(entry) {
   const firstTalks = Object.values(CH5_FIRST_TALKS);
   await loadScenes("ch5_shops", [...allShops().flatMap(shop => [...shop.talks, ...(shop.extras || []).map(extra => extra.scene)]),
-    AGEHA_CH5_QUESTION,
+    AGEHA_CH5_QUESTION, "ch5_ageha_first_lesson", "ch5_kuraudo_next_live",
     ...Object.values(REGULAR_TALKS).flat(),
     ...firstTalks.filter(talk => talk.file === "ch5_shops").map(talk => talk.scene)]);
   const talk = entry.firstTalk;
-  if (talk && talk.file !== "ch5_shops") await loadScenes(talk.file, [talk.scene]);
+  if (talk && talk.file !== "ch5_shops") {
+    const scenes = [talk.scene];
+    if (talk.scene === "ch2_kumicho_after_ch2") scenes.push("ch5_kumicho_usual");
+    await loadScenes(talk.file, scenes);
+  }
 }
 
 // 自主来店を終えた印（daily/spots.js の visitRival と同じ）。visitChar で来店回数を記録したときはこの印のみ。
@@ -210,7 +214,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     if (entry.regular) recordRegularVisit(entry);
     return { used: true, exerted: true };
   }
-  const talks = state.flags[TALKS_FLAG] || {};
+  const talkCount = state.flags[TALKS_FLAG]?.[entry.id] || 0;
   const extra = entry.firstTalk ? null : chapterFiveShopExtraDue(entry, state);
   // ♥5の締めくくりの後（#3693）: 通いの小会話の代わりに、その人の♥5後の場面（5本）を一度ずつ（core/bond-after.js）。
   // 5本を読み終えた後は、短い汎用ではなく第5章の通いの小会話を巡回する（第5章の店の様子を残すため）。台本を読めなければ小会話のまま。
@@ -222,7 +226,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   }
   const chain = !entry.firstTalk && !extra && !after ? await chainVisitDue(entry.id, owner) : null;
   if (state !== owner) return unused;
-  const scene = entry.firstTalk ? entry.firstTalk.scene : extra || after?.scene || entry.talks[(talks[entry.id] || 0) % entry.talks.length];
+  const scene = entry.firstTalk ? entry.firstTalk.scene : extra || after?.scene || entry.talks[talkCount % entry.talks.length];
   if (entry.bgUrl) await setBg(entry.bgUrl);
   else {
     const { url, tint } = sceneBg(entry.bg, timeOfDay());
@@ -235,12 +239,19 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     if (DB.dialogues[welcome]?.lines?.length && !await readShopScene(owner, welcome)) return unused;
   }
   if (!await readShopScene(owner, scene, chain)) return unused;
+  // 初回来店の続きと、あげはの練習（小会話の最初の一巡だけ）。最後まで読んでから、まとめて一回の来店にする。
+  if (!chain) {
+    const followup = scene === "ch5_kuraudo_shop" && owner.flags._talk_seen_ch3_prep_kuraudo_live ? "ch5_kuraudo_next_live"
+      : scene === "ch2_kumicho_after_ch2" && owner.flags._ch2_read_ch2_kumicho_fifth ? "ch5_kumicho_usual"
+      : scene === "ch5_ageha_shop_c" && talkCount < entry.talks.length ? "ch5_ageha_first_lesson" : null;
+    if (followup && !await readShopScene(owner, followup)) return unused;
+  }
   if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
   addStamina(entry.stamina || -16);
   if (entry.regular) recordRegularVisit(entry);
   if (extra) state.flags[extraSeenFlag(extra)] = true; // 通いの小会話の巡回は進めない（次はいつもの続きから）
   else if (after) markBondAfterRead(state, entry.talkWith, after); // 同じく、巡回は進めない
-  else if (!entry.firstTalk && !chain) recordShopTalk(owner, entry.id, scene, talks[entry.id] || 0);
+  else if (!entry.firstTalk && !chain) recordShopTalk(owner, entry.id, scene, talkCount);
   if (entry.talkWith) { gainAffinity(entry.talkWith, entry.affinity || 5); markMet(entry.talkWith); }
   if (entry.stat) earnStat(entry.stat, 4);
   // 心得の盤の授業（SPEC 2.6・SBD61）: 通い店で会った人に、灯した授業があれば相談する（なる・みんと・サメちゃん・あげは。

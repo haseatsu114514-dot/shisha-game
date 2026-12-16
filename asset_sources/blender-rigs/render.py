@@ -1,16 +1,20 @@
 """Blender 4.3+ (Cycles, CPU). Run from repo root:
 blender -b -t 4 -P asset_sources/blender-rigs/render.py -- /tmp/rigs [design ...]
 Add RIG_BLEND=1 for individual files. Shisha-Collection.blend includes all
-12 designs, 9 assembled examples and 25 interchangeable parts in separate scenes. For the assemblies
+12 designs, 9 assembled examples and 25 interchangeable parts, plus 9 close-ups of the trays. For the assemblies
 pass served_pro, served_tabletop, served_stand_custom etc. to this script.
+Use held_ instead of served_ when Hajime holds the handle left of the rig.
 RIG_LAYER=1 exports the base, hose and water with a bare bowl seat. The separately
 rendered bowls and HMDs (heads.py) fit the seat at the same camera angle.
 trays.py renders a matching 32 degree detail view of each serving tray.
-Encode the denoised served_*.png at quality 92, method 6 in remake/img/ui/served/.
+After denoising, scale served_*.png and held_*.png to 632×1000 (862×1000 for
+tabletop) with Lanczos. Encode as WebP at quality 92, method 6 in remake/img/ui/served/.
+Keep the axis centered. Measure the last opaque row for assembledHomeRig() after resizing.
 The lettering is Noto Serif CJK Bold (OFL),
 converted to mesh. Set RIG_FONT to the local TTC path if needed.
 
-After denoise.py, use shisha_home_<name>.png in assets/ui/scene_props,
+Use denoise.py with --glass on all full rigs and open bottles.
+After denoising, use shisha_home_<name>.png in assets/ui/scene_props,
 except for c_station and hideaway (shisha_<name>.png). Copy pro.png also
 to assets/ui/making/tournament_stand.png. Export with build_manifest.py
 --scene-props-only and --making-only respectively. Update the alpha bounds
@@ -21,7 +25,6 @@ use Pillow quality=92, method=6 under shop/equipment-v2/home_rig_pro_<name>.
 
 """
 
-import itertools
 import math
 import os
 import sys
@@ -29,7 +32,7 @@ from math import cos, pi, sin, tau
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 # 造形指示は docs/shisha_reference.md §4.2、実写は siryou の web-refs/images/
 # stand-russian-03・stand-glassBase-smoke-01・stand-stem-steel-01（全体と接続）、
@@ -39,13 +42,13 @@ from mathutils import Vector
 # 台　　各行のガラス、ステム、金具を使用。卓上台のみ小型。
 # HMD　 完成品だけ。台ごとの組み合わせは下の SETS と heat.py を参照
 # 炭　　完成品だけHMDの中に炭3個
-# ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ
+# ホース 完成品だけ右ポートから奥を通り、左手前のハンドルへ（held_ は黒ホースで左の立ち絵の手元へ）
 # 吸い口 チップなし
 # 構図　正面から軽く俯瞰した全身。透過、影はゲーム側。
 # name: tray elevation, neck, finish, enamel, crystal tint, stem finish
 DESIGNS = {
-    "pro": (52, 21.65, "silver", "f4b139", "d1e1ee", "classic"),
-    "tabletop": (30, 11, "gold", "04bcdc", "193acb", "lotus"),
+    "pro": (52, 21.65, "silver", "e79c26", "dfebef", "classic"),
+    "tabletop": (30, 11, "silver", "adb0b7", "1645ba", "lotus"),
     "stand_stainless": (56, 22, "steel", "225b7a", "9ce5f4", "cut"),
     "stand_walnut": (53, 21, "gold", "234e45", "d49f64", "wood"),
     "stand_custom": (51, 20, "gold", "126154", "15b69b", "silk"),
@@ -77,22 +80,57 @@ def finish(label, color, metal=0, rough=0.23):
     return mat
 
 
-def glass(color, opacity):
-    # Glossy tinted glass with transparent straight-through rays. The game's
-    # backdrop and animated water are composited behind the PNG at runtime.
-    mat = finish("Crystal", color, 0.50, 0.105)
+def grain(mat, scale, strength, relief, *, stretch=(1, 1, 1)):
+    """Subtle variation in real cm, continuous where several parts meet."""
     tree = mat.node_tree
     bs = tree.nodes["Principled BSDF"]
-    bs.inputs["Transmission Weight"].default_value = 0.16
-    bs.inputs["IOR"].default_value = 1.47
-    fresnel = tree.nodes.new("ShaderNodeFresnel")
-    fresnel.location = (-190, 400)
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    coords.location = (-1120, -385)
+    mapping = tree.nodes.new("ShaderNodeVectorMath")
+    mapping.operation = "MULTIPLY"
+    mapping.inputs[1].default_value = stretch
+    mapping.location = (-920, -385)
+    tree.links.new(coords.outputs["Object"], mapping.inputs[0])
+    tex = tree.nodes.new("ShaderNodeTexNoise")
+    tex.location = (-680, -370)
+    tree.links.new(mapping.outputs[0], tex.inputs["Vector"])
+    tex.inputs["Scale"].default_value = scale
+    tex.inputs["Roughness"].default_value = .58
+    tex.inputs["Detail"].default_value = 3
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.location = (-350, -425)
+    bump.inputs["Strength"].default_value = strength
+    bump.inputs["Distance"].default_value = relief
+    tree.links.new(tex.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs[0], bs.inputs["Normal"])
+    tree.links.new(bump.outputs[0], bs.inputs["Coat Normal"])
+
+
+def glass(color, opacity, *, liquid=False, open_mouth=False):
+    # Use the same falloff on both sides of the transparent glass so that
+    # the stem and the animated water behind it remain visible through the PNG.
+    # In the sink, the water is drawn behind the PNG. Keep stronger highlights
+    # on that glass so that the rim and heel survive the animated overlay.
+    mat = finish("Water" if liquid else "Crystal", color, .12 if open_mouth else 0,
+                 .045 if open_mouth else (.025 if liquid else .046))
+    tree = mat.node_tree
+    bs = tree.nodes["Principled BSDF"]
+    bs.inputs["Transmission Weight"].default_value = .82 if liquid else .77
+    bs.inputs["IOR"].default_value = 1.333 if liquid else 1.47
+    bs.inputs["Coat Weight"].default_value = .82 if open_mouth else (.06 if liquid else .24)
+    bs.inputs["Coat Roughness"].default_value = .04
+    facing = tree.nodes.new("ShaderNodeLayerWeight")
+    facing.inputs["Blend"].default_value = .41
+    facing.location = (-680, 300)
     ramp = tree.nodes.new("ShaderNodeMapRange")
-    ramp.location = (0, 400)
-    ramp.inputs["From Max"].default_value = 0.55
+    ramp.location = (-395, 280)
+    ramp.inputs["From Max"].default_value = .89
     ramp.inputs["To Min"].default_value = opacity
-    tree.links.new(fresnel.outputs[0], ramp.inputs[0])
+    ramp.inputs["To Max"].default_value = .94 if liquid else .90
+    tree.links.new(facing.outputs["Facing"], ramp.inputs[0])
     tree.links.new(ramp.outputs[0], bs.inputs["Alpha"])
+    if not liquid:
+        grain(mat, .92, .25, .075, stretch=(1.3, 1.3, .52))
     return mat
 
 
@@ -243,104 +281,31 @@ def crystal_cut(h, crystal):
             verts.append((r * cos(a), r * sin(a), z))
             if i:
                 b, c = n * (i - 1), n * i
-                faces.extend(
-                    [
-                        (b + j, b + (j + 1) % n, c + (j + i % 2) % n),
-                        (c + j, b + (j + i % 2) % n, c + (j + 1) % n),
-                    ]
-                )
+                following = (j + 1) % n
+                # Join the staggered rings along their nearest diagonal.
+                lower_tip, upper_tip = (following, j) if i % 2 else (j, following)
+                faces.extend([
+                    (b + j, b + following, c + upper_tip),
+                    (c + j, b + lower_tip, c + following),
+                ])
     mesh("Brilliant cut", verts, faces, crystal, False)
-
-
-# 第1章の銀台 (home-rigs-issue638, v3) の断面。裾を張り、首から底へ連続して広げる。
-CLASSIC_GLASS = [
-    (.1, 8.4), (.38, 9.2), (.8, 9.6), (1.4, 9.55), (2.1, 9.15),
-    (2.65, 8.35), (3.65, 7.35), (5.35, 6.55), (8.2, 6.12), (10.9, 5.95),
-    (13.1, 5.5), (15, 4.7), (17.35, 3.1), (18.8, 2.62), (21.4, 2.57), (21.65, 2.85),
-]
-
-
-def classic_glass(crystal, foot, gold):
-    lathe("Bell crystal", [(.1, .01), *CLASSIC_GLASS], crystal, n=144)
-    rim(.84, 9.23, .4, foot)
-    rim(1.04, 9.61, .133, gold)
-    rim(2.14, 9.12, .14, gold)
-    rim(2.63, 8.38, .13, foot)
-
-    def radius(z):
-        for (z0, r0), (z1, r1) in itertools.pairwise(CLASSIC_GLASS):
-            if z <= z1:
-                return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
-        return CLASSIC_GLASS[-1][1]
-
-    # The two branches of each plume share a root. Keep the front glass clear.
-    for half in (0, pi):
-        for i, (baseline, span, bend) in enumerate([
-            (4.6, 13.6, 1.4), (5.2, 11.5, 1.9), (4.6, 5.7, 2.15), (5.1, 3.8, 2.4),
-        ]):
-            points = []
-            for j in range(81):
-                u = j / 80
-                a = -2.56 + 2.31 * u + half
-                z = baseline + span * u + bend * sin(tau * u)
-                r = radius(z) + .058
-                points.append((r * cos(a), r * sin(a), z))
-            line = cable("Gold smoke", points, .131 if i % 2 == 0 else .085, gold)
-            for j, point in enumerate(line.data.splines[0].points):
-                point.radius = .18 + .82 * sin(pi * j / 80) ** .55
-
-        for a, z in [(-2.23, 13.5), (-.74, 10.0), (-1.91, 5.0)]:
-            a += half
-            r = radius(z) + .09
-            gem = lathe("Foil diamond", [(-.95, .01), (0, .61), (.95, .01)], gold, n=4, smooth=False)
-            gem.location = (r * cos(a), r * sin(a), z)
-            gem.rotation_euler.z = a
 
 
 def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
     clear = style in ("classic", "club", "cut", "wood")
-    crystal = glass(tint, 0.18 if clear else 0.49)
-    foot = glass(tint, 0.75)
+    crystal = glass(tint, .065 if clear else .132, open_mouth=open_mouth)
+    foot = glass(tint, .73, open_mouth=open_mouth)
     if style == "classic":
-        classic_glass(crystal, foot, accent)
+        from classic import collar, glasswork
+        glasswork(crystal, foot, accent)
+        collar(h, accent, open_mouth=open_mouth)
     elif style == "cut":
         crystal_cut(h, crystal)
         rim(0.55, 7.8, 0.28, foot)
         rim(1.3, 7.16, 0.16, metal)
     elif style == "lotus":
-        lathe(
-            "Cobalt",
-            [
-                (0, 0.01),
-                (0, 6.6),
-                (0.45, 7.4),
-                (1, 7.5),
-                (1.6, 7.1),
-                (2, 7.1),
-                (3, 8.4),
-                (6.2, 8.8),
-                (7.5, 8.1),
-                (9.9, 4),
-                (10.4, 3.5),
-                (h, 3.5),
-            ],
-            crystal,
-            n=14,
-            smooth=False,
-        )
-        rim(0.65, 7.32, 0.22, metal)
-        rim(1.55, 7.08, 0.17, foot)
-        for i in range(14):
-            a = tau * i / 14
-            cable(
-                "Gilt ribs",
-                [
-                    (r * cos(a), r * sin(a), z)
-                    for z, r in [(2, 7.1), (3, 8.4), (6.2, 8.8), (7.5, 8.1), (9.9, 4)]
-                ],
-                0.047,
-                metal,
-            )
+        from tabletop import bottle as fluted_base
+        fluted_base(h, crystal, foot)
     else:
         if style == "club":
             shoulder = [
@@ -456,44 +421,40 @@ def bottle(style, h, tint, metal, dark, accent, *, open_mouth=False):
                     metal,
                     loop=True,
                 )
+    # Back edge of the blown wall under the collar, and a thick glass heel.
+    # The outer profile stays fixed for the water mask and shop crops.
+    shell = next(o for o in bpy.context.scene.objects
+                 if o.type == "MESH" and o.active_material == crystal)
+    wall = shell.modifiers.new("内壁", "SOLIDIFY")
+    wall.thickness = .19 if clear else .17
+    wall.offset = -1
+    wall.use_rim = True
     if open_mouth:
         return
-    # Central downstem, visible through the glass.
-    band(2.2 if style != "lotus" else 1.3, 0.73, h, metal, "Downstem")
-    if style != "lotus":
-        band(2.05, 0.91, 1.65, dark, "Diffuser")
-        for z in (2.22, 2.69, 3.16, 3.63):
-            rim(z, 0.91, 0.08, metal)
+    # The tip hangs just below the middle of the glass. Measure from
+    # the bottom of each vessel so the compact tabletop scales with it.
+    tip = h * .44
+    tube = finish("Drawn stainless steel", "686974", .94, .21)
+    tube.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = 0
+    radius = .54 if style == "lotus" else .62
+    band(tip, radius, h + .63 - tip, tube, "Downstem")
+    rim(tip + .065, radius, .065, finish("Rolled edge", "dadee3", .9, .16))
     if style == "classic":
-        rim(h - .13, 2.63, .23, foot)
-        band(h - .15, 3.06, 3.13, finish("Black lacquer", "171521", .54, .19), "Ferrule")
-        for dz in (.1, 1.94, 2.74):
-            rim(h + dz, 3.06, .129, accent)
+        for z in (h - 3.61, h - 3.37):
+            rim(z, radius, .052, accent)
         return
+    if style != "lotus":
+        band(tip, .735, 1.06, tube, "Diffuser")
+        for dz in (.2, .52, .84):
+            rim(tip + dz, .728, .041, dark)
     band(h - 0.55, 3.76, 0.64, foot, "Glass mouth")
     band(h, 3.47, 0.52, dark, "Gasket")
 
 
 def heart(h, metal, dark, accent, classic=False):
     if classic:
-        lathe("Silver vase", [
-            (h + 2.9, 3), (h + 3.18, 3.38), (h + 3.55, 3.32), (h + 4.11, 2.81),
-            (h + 5.25, 2.24), (h + 5.94, 2.32), (h + 6.3, 2.76), (h + 6.97, 2.89),
-            (h + 7.52, 2.65), (h + 8.09, 1.75), (h + 8.4, 1.5),
-        ], metal)
-        rim(h + 3.38, 3.33, .12, accent)
-        rim(h + 5.9, 2.39, .14, metal)
-        rim(h + 7.01, 2.82, .12, metal)
-        for side in (-1, 1):
-            base, axis = (side * 1.86, -.55, h + 6.63), (side * .64, -.3, .73)
-            length = 4.13 if side > 0 else 3.27
-            mount(lathe("Port" if side > 0 else "Valve", [
-                (0, .93), (length - 1, .99), (length - .78, 1.13), (length - .54, 1),
-                (length - .28, 1.14), (length, 1.13), (length, .79), (length - .71, .79),
-            ], metal), base, axis)
-            mount(band(length - .59, .84, .15, dark if side > 0 else metal), base, axis)
-            if side < 0:
-                mount(band(2.1, 1.04, .23, accent), base, axis)
+        from classic import hub
+        hub(h, accent, dark)
         return
     lathe(
         "Hub",
@@ -563,24 +524,15 @@ def inscription(z):
 
 
 def stem(style, h, t, metal, dark, accent):
+    if style == "lotus":
+        from tabletop import stem as short_stem
+        return short_stem(h, t, metal, dark, accent)
     bottom, top = h + 4.82, t - 1.25
     span = top - bottom
     mid = (top + bottom) / 2
     if style == "classic":
-        lathe("Turned sterling silver", [
-            (29.72, 1.69), (30.36, 1.37), (31.32, 1.11), (33.2, .98),
-            (33.68, 1.35), (34.22, 1.87), (34.8, 1.92), (35.24, 1.72),
-            (35.68, 1.14), (36.48, 1.02), (41.21, 1.02), (41.64, 1.63),
-            (42, 1.88), (42.55, 1.9), (42.94, 1.63), (43.35, 1.06),
-            (44.2, .96), (45.22, .97), (46.44, 1.24), (46.83, 1.65),
-            (47.4, 1.81), (47.96, 1.68), (48.33, 1.15), (49.03, 1.22),
-            (50.55, 2.19), (51.14, 2.58), (51.62, 2.64), (52.1, 1.5),
-        ], metal)
-        lathe("Hexagonal diamond", [
-            (35.93, 1.18), (36.34, 1.28), (38.27, 2.78), (38.5, 2.81), (40.75, 1.23), (41.1, 1.15),
-        ], metal, n=6, smooth=False).rotation_euler.z = .27
-        for z, r in [(34.51, 1.93), (35.9, 1.27), (38.38, 2.66), (41.12, 1.24), (42.31, 1.91), (47.23, 1.78)]:
-            rim(z, r, .105, metal)
+        from classic import column
+        column(accent, dark)
         return
     band(bottom, 1.05, span + 1.6, metal, "Bore")
     if style == "cut":
@@ -613,7 +565,7 @@ def stem(style, h, t, metal, dark, accent):
         if style == "club":
             for i in range(3):
                 rim(mid - 1 + i, 1.67, 0.09, metal)
-    elif style in ("lotus", "stars", "surf"):
+    elif style in ("stars", "surf"):
         for direction in (-1, 1):
             start = mid + direction * span * 0.19
             end = mid + direction * span * 0.43
@@ -702,34 +654,41 @@ def stem(style, h, t, metal, dark, accent):
     rim(top + 0.48, 2.21, 0.12, dark)
 
 
-def tray(z, style, metal, dark, accent):
-    r = {"lotus": 9.72, "classic": 9.36}.get(style, 10.45)
+def tray(z, style, metal, dark, accent, *, bare=False):
+    if style == "lotus":
+        from tabletop import tray as plain_tray
+        return plain_tray(z, metal, dark, accent, bare=bare)
     if style == "classic":
-        rim(z + .72, r, .115, accent)
-    shape = {"n": 192, "flutes": 10, "depth": 0.049} if style == "lotus" else {}
-    lathe(
-        "Ash tray",
-        [
-            (z - 0.4, 0.05),
-            (z - 0.4, 2),
-            (z - 0.25, 7.1),
-            (z + 0.26, r - 0.68),
-            (z + 0.57, r - 0.12),
-            (z + 0.72, r),
-            (z + 0.86, r - 0.03),
-            (z + 0.91, r - 0.2),
-            (z + 0.81, r - 0.4),
-            (z + 0.61, r - 0.75),
-            (z + 0.07, 7.1),
-            (z, 2.1),
-            (z, 0.05),
-        ],
-        metal,
-        **shape,
-    )
+        from classic import saucer
+        saucer(z, metal, accent)
+    else:
+        r = 10.45
+        lathe(
+            "Ash tray",
+            [
+                (z - 0.4, 0.05),
+                (z - 0.4, 2),
+                (z - 0.25, 7.1),
+                (z + 0.26, r - 0.68),
+                (z + 0.57, r - 0.12),
+                (z + 0.72, r),
+                (z + 0.86, r - 0.03),
+                (z + 0.91, r - 0.2),
+                (z + 0.81, r - 0.4),
+                (z + 0.61, r - 0.75),
+                (z + 0.07, 7.1),
+                (z, 2.1),
+                (z, 0.05),
+            ],
+            metal,
+        )
     rim(z + 0.05, 6.36, 0.065, accent)
     rim(z + 0.09, 6.77, 0.055, metal)
     band(z, 1.9, 0.42, metal, "Bowl seat")
+    if style == "classic" and bare:
+        from classic import nozzle
+        nozzle(z, accent)
+        return
     band(z + 0.36, 1.38, 0.9, metal, "Adapter")
     lathe(
         "Grommet",
@@ -739,11 +698,13 @@ def tray(z, style, metal, dark, accent):
 
 
 def inlay(z, style, metal, accent):
+    if style == "lotus":
+        return
     # A flush ribbon between two turned edges. The little lozenges are faceted on top.
     lathe("Enamel fillet", [(z + .085, 6.18), (z + .085, 6.34)], accent, n=192)
     rim(z + .063, 6.17, .033, metal)
     rim(z + .042, 5.06, .035, metal)
-    count = 20 if style == "lotus" else 24
+    count = 24
     for i in range(count):
         a = tau * i / count
         c, s = cos(a), sin(a)
@@ -769,56 +730,26 @@ SETS = {
 
 
 def assemble_head(name, t):
-    from bowls import bowl
-    from heat import shield
+    from bowls import SLIM_RISE, SLIM_SCALE, bowl
+    from foil import wrap
+    from heat import SLEEVES, shield
 
     bowl_id, hms_id = SETS.get(name, ("silicone_bowl", "lotos_hagal"))
     shield(hms_id)
+    # Scale around the seating plane, including the coals and their light.
+    if bowl_id == "hagal_80beat":
+        fit = (Matrix.Translation((0, 0, 9.145 + SLIM_RISE)) @ Matrix.Scale(SLIM_SCALE, 4)
+               @ Matrix.Translation((0, 0, -9.145)))
+        for obj in bpy.context.scene.objects:
+            if not obj.parent:
+                obj.matrix_world = fit @ obj.matrix_world
     bowl(bowl_id)
+    wrap(bowl_id, deep=hms_id in SLEEVES)
     objects = set(bpy.context.scene.objects)
     for obj in objects:
         if not obj.parent:
             obj.location.z += t
     return objects
-
-
-def hose_and_handle(name, h, metal, accent):
-    # One continuous line to the rigid handle lying in front of the glass.
-    hose_color = {"pro": "241d2c", "hideaway": "992239", "c_station": "223d91"}.get(name, DESIGNS[name][3])
-    hose = finish("Hose", hose_color, 0.04, 0.43)
-    cable(
-        "Hose",
-        [
-            (4.31, -1.71, h + 9.35) if name == "pro" else (4.77, -1.58, h + 4.56),
-            (8.3, -3, h + 12.4) if name == "pro" else (8.7, -3, h + 7),
-            (14.2, -2, h + 10.7) if name == "pro" else (13.4, -2, h + 7.4),
-            (17.1, 1, h + 3),
-            (15, 5, min(h / 2, 10)),
-            (8, 11, 2),
-            (-9, 11, 1),
-            (-16, 4, 1),
-            (-18, -8, 1),
-            (-14, -13, 1),
-            (-9, -14, 1),
-        ],
-        0.87,
-        hose,
-        True,
-    )
-    at = (-9.18, -14, 1)
-    axis = (1, -0.06, 0)
-    mount(
-        lathe(
-            "Mouthpiece",
-            [(0, 0.75), (0.3, 1), (2, 1), (2.3, 0.88), (15, 0.74), (20, 0.56), (20, 0.32), (18, 0.31)],
-            metal,
-        ),
-        at,
-        axis,
-    )
-    mount(band(2.5, 0.97, 9, accent, "Grip"), at, axis)
-    for x in (1.5, 3, 10.97):
-        mount(band(x, 1, 0.23, metal), at, axis)
 
 
 def studio(scene, height, width, target):
@@ -860,44 +791,136 @@ def studio(scene, height, width, target):
         ob.data.energy, ob.data.color = p * 0.64, rgb(color)[:3]
 
 
+def studio_glints(scene):
+    """Window light and indoor reflections, with a transparent film for the game."""
+    # Load Blender’s indoor studio light. Saved assemblies pack this image via pack_all().
+    world = scene.world
+    world.use_nodes = True
+    world.cycles.sampling_method = "NONE"
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    hdri = nodes.new("ShaderNodeTexEnvironment")
+    hdri.location = (-710, 180)
+    path = Path(bpy.utils.system_resource("DATAFILES")) / "studiolights/world/interior.exr"
+    hdri.image = bpy.data.images.load(str(path), check_existing=True)
+    bg = nodes["Background"]
+    bg.inputs["Strength"].default_value = 1.2
+    links.new(hdri.outputs[0], bg.inputs[0])
+    for ob in scene.objects:
+        if ob.type == "LIGHT" and ob.data.type == "AREA":
+            ob.data.energy *= .56
+            ob.data.color = tuple(.68 * c + .32 for c in ob.data.color)
+
+
+def finishes(alloy, enamel, style):
+    metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
+    dark = finish("Graphite", "191c2a", 0.26, 0.42)
+    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
+    if style == "classic":
+        for mat, rough in [(metal, .33), (accent, .31)]:
+            bs = mat.node_tree.nodes["Principled BSDF"]
+            bs.inputs["Roughness"].default_value = rough
+            bs.inputs["Coat Weight"].default_value = .045
+    else:
+        bs = accent.node_tree.nodes["Principled BSDF"]
+        bs.inputs["Coat Weight"].default_value = .21
+        bs.inputs["Roughness"].default_value = .29
+    dark.node_tree.nodes["Principled BSDF"].inputs["Coat Weight"].default_value = .055
+    grain(accent, 1.48, .18, .048)
+    grain(dark, 13, .17, .026)
+    return metal, dark, accent
+
+
+def fill(style, h):
+    """Fit the water to the tapered interior. All coordinates in cm."""
+    if style == "classic":
+        from classic import radius
+        lower = [(z, radius(z) - .31) for z in (2.3, 2.85, 3.6, 4.86, 6.3, 9.2, 10.18, 11.03)]
+        level, r = 11.4, radius(11.4) - .31
+    elif style == "lotus":
+        lower = [(.86, 5.1), (1.46, 5.95), (2.82, 6.91), (3.59, 7), (5.08, 6.72), (5.84, 6.35)]
+        level, r = 6.6, 5.77
+    elif style == "cut":
+        lower = [(1.3, 6.52), (2, 6.55), (3, 8), (5.2, 9.24), (7.4, 9.5), (9.6, 9.13)]
+        level, r = 11.6, 8.1
+    elif style == "wood":
+        lower = [(1.3, 8.4), (2.55, 9.55), (3.4, 9.9), (5.4, 9.4), (7, 8.5), (9, 6.55)]
+        level, r = 11.1, 4.94
+    elif style == "club":
+        lower = [(1.3, 8.5), (1.68, 8.66), (2.2, 9.3), (5, 8.7), (8, 7.69), (11, 6.32)]
+        level = h * .53
+        r = 6.32 - (level - 11) * .5
+    else:
+        lower = [(1.3, 8.39), (2.2, 8.21), (2.6, 8.85), (3.45, 9.63), (5.8, 10.31), (7, 10.1),
+                 (8.4, 9.4), (9.6, 8.21)]
+        level = h * .53
+        r = 8.21 - (level - 9.6) * 1.39 if level < 11 else 6.29 - (level - 11) * .98
+        if level > 11:
+            lower.append((11, 6.29))
+    water = glass("79949c", .13, liquid=True)
+    lathe("Water", [(lower[0][0], .01), *lower, (level - .08, r), (level + .08, r - .03),
+                    (level, r - .18), (level, .01)], water, n=160)
+    surface = glass("b5c9d4", .48, liquid=True)
+    rim(level + .049, r - .06, .051, surface)
+    rim(level + .028, .62 if style == "lotus" else .703, .045, surface)
+
+
 def render(name, destination):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    model = name.removeprefix("served_")
+    held = name.startswith("held_")
+    model = name.removeprefix("served_").removeprefix("held_")
     t, h, alloy, enamel, tint, style = DESIGNS[model]
     assembled = style == "club" or name != model
     if assembled:
         head = assemble_head(model, t)
-    metal = finish(alloy, ALLOYS[alloy], 0.93, 0.20)
-    dark = finish("Graphite", "191c2a", 0.26, 0.42)
-    accent = finish("Brass", enamel, .86, .23) if style == "classic" else finish("Enamel", enamel, 0.3, 0.19)
+    metal, dark, accent = finishes(alloy, enamel, style)
+    if assembled:
+        from trays import wear
+        wear(t, model, metal, dark, accent)
+    else:
+        from trays import brushed
+        brushed(metal, t)
     bottle(style, h, tint, metal, dark, accent)
-    heart(h, metal, dark, accent, style == "classic")
+    heart(h, metal, dark, metal if style == "lotus" else accent, style == "classic")
     stem(style, h, t, metal, dark, accent)
-    tray(t, style, metal, dark, accent)
+    tray(t, style, metal, dark, accent, bare=not assembled)
     if assembled:
         inlay(t, style, metal, accent)
-        hose_and_handle(model, h, metal, accent)
-        level, radius = {
-            "classic": (6, 6.32), "lotus": (3.7, 8.12), "cut": (6, 8.46), "wood": (6, 9.24),
-            "club": (6, 8.51),
-        }.get(style, (6, 10.4))
-        r = 8.5 if style == "club" else radius
-        lower = ([(1.1, 8.45), (2.53, 8.1), (3.64, 7.1), (5.32, 6.38)] if style == "classic"
-                 else [(1.1, 8.52 if style == "club" else min(r, 7.7))])
-        lathe("Water", [(1.1, 0.01), *lower, (level - .05, r), (level, r - .1), (level, 0.01)],
-              glass("9cd6e6", 0.25))
-        rim(level, radius, 0.11, glass(tint, 0.65))
+        from hose import hose_and_handle
+        hose_and_handle(h, classic=style == "classic", held=held)
+        fill(style, h)
     height = t + (12.7 if assembled else 3.85)
     if name != model:
         # Leave clearance below the forward end of the hose in the portrait render.
         studio(scene, height + 6, max(42, (height + 6) * .632), height / 2 - 1.55)
     else:
-        studio(scene, height + 4, (height + 4) * .632 if assembled else 24, height / 2 - 1.02)
+        # The shop examples have a handle resting closer to the camera, too.
+        width = (height + 4) * .632 if assembled else 24
+        studio(scene, height + 4, width, height / 2 - (1.8 if assembled else 1.02))
+    if style == "classic":
+        for ob in scene.objects:
+            if ob.type == "LIGHT" and ob.data.type == "AREA":
+                ob.data.energy *= .58 if ob.location.z < 80 else .27
+        if not assembled:
+            # The original catalogue illustration looks almost straight on.
+            scene.camera.rotation_euler.x = math.radians(84)
+            scene.camera.location.z = height / 2 - 1.02 + 160 * math.tan(math.radians(6))
+    studio_glints(scene)
+    # Frame the tall cuff in complete examples. The game's body layer always
+    # uses the projection shared with rigProjection() in served-art.js.
+    extra = 0
+    if name != model:
+        from heat import SLEEVES
+        if model in SETS and SETS[model][1] in SLEEVES:
+            extra = 3
+            scene.camera.data.ortho_scale += extra
+            scene.camera.location.z += extra / 2
     if os.getenv("RIG_BLEND"):
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(destination / (name + ".blend")), compress=True)
     if name != model and os.getenv("RIG_LAYER"):
+        scene.camera.data.ortho_scale -= extra
+        scene.camera.location.z -= extra / 2
         # Save the complete .blend above. Keep the contact shadow in the WebP layer.
         for part in head:
             if part.type == "LIGHT":

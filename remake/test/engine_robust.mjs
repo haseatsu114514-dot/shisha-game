@@ -199,6 +199,18 @@ check("jumpTo: currentId を jump 先へ引き継ぎ、開始台本の id は残
   assert.equal(r.queue[0]?.text, "jumped");
 });
 
+check("前夜の初対面ごっこは、指定した行だけ三人の名札を伏せる", () => {
+  const r = fakeRunning();
+  vnState.met = { hajime: true, mashiro: true, ayatori: true }; vnState.flags = {};
+  for (const speaker of ["hajime", "mashiro", "ayatori"]) {
+    const name = port.lineDisplayName({ speaker }, r);
+    assert.ok(name && name !== "？？？");
+    assert.equal(port.lineDisplayName({ speaker, hide_name: true }, r), "？？？");
+    assert.equal(port.lineDisplayName({ speaker }, r), name);
+  }
+  assert.equal(port.lineDisplayName({ speaker: "", hide_name: true }, r), "");
+});
+
 check("LIMEの名前表示: 明示metadataだけを使い、既存の公私名・未知名・声を保つ", () => {
   const r = fakeRunning(); r.dlg.metadata.contact_channel = "lime";
   vnState.met = { naru: true, minto: true }; vnState.flags = {};

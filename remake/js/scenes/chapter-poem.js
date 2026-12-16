@@ -6,7 +6,8 @@
 //        縦書きの各行を右から順に浮かべ、連の区切りは列の余白で示す。
 //        全文が出たら、タップ／Enter／Space または時間経過で章タイトルへ進む。
 import { SE, bgmDuckLevel, duckBgm, silenceBgm } from "../core/audio.js";
-import { DB } from "../core/data.js";
+import { DB, bgmUrl } from "../core/data.js";
+import { config } from "../core/state.js";
 import { el, nextFrame, sleep } from "../core/util.js";
 import { layers, clearScreen, imageReady, withSceneLoading } from "../core/ui.js";
 import { reducedMotion } from "../core/transition-kit.js";
@@ -92,6 +93,47 @@ const GUARD = 280;
 
 const charsOf = (line) => [...plainPoemLine(line.text).replaceAll(" ", "")].length;
 const holdFor = (lines) => HOLD_BASE + HOLD_PER_CHAR * lines.reduce((sum, line) => sum + charsOf(line), 0);
+
+// 元の曲は silenceBgm で再生位置と復帰先を保つ。詩の間だけ別に鳴らす「灯りの残響」は
+// 音源自体を -33 LUFS に調整済み。読み込みや自動再生の失敗で詩の進行を待たせない。
+function playAfterlight(card) {
+  const url = bgmUrl("bgm_afterlight");
+  if (!url || config.mute || config.muted || !(config.bgmVolume > 0)) return;
+  const layer = new Audio(url);
+  layer.loop = true;
+  card.append(layer);
+  const events = new AbortController();
+  const { signal } = events;
+  let fadeTimer, fadeEnd;
+  const volume = () => {
+    const gain = fadeEnd ? Math.max(0, (fadeEnd - performance.now()) / FADE_OUT) : 1;
+    layer.muted = !!(config.mute || config.muted || !(config.bgmVolume > 0));
+    layer.volume = Math.min(1, config.bgmVolume * gain);
+  };
+  const sync = () => {
+    if (document.hidden || document.documentElement.dataset.rotateGuard === "true") return layer.pause();
+    volume();
+    if (layer.paused && !layer.error && !fadeEnd) layer.play().catch(() => {});
+  };
+  for (const type of ["visibilitychange", "rotateguardchange", "pointerdown", "keydown"]) {
+    document.addEventListener(type, sync, { signal, capture: true });
+  }
+  layer.addEventListener("timeupdate", volume, { signal });
+  sync();
+  return {
+    fade() {
+      fadeEnd = performance.now() + FADE_OUT;
+      fadeTimer = setInterval(volume, 40);
+    },
+    stop() {
+      events.abort();
+      clearInterval(fadeTimer);
+      layer.pause();
+      layer.removeAttribute("src");
+      layer.load();
+    },
+  };
+}
 
 /**
  * 詩を読ませる。最後まで読ませたら true、章が破棄された・中断された場合は false。
@@ -210,6 +252,7 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
     }
   }
   const orientation = new MutationObserver(fitOrientation);
+  let afterlight;
   try {
     layers.fx.append(card);
     orientation.observe(root, { attributes: true, attributeFilter: ["data-vt"] });
@@ -226,6 +269,7 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
       await nextFrame();
       card.classList.add("show");
       await Promise.all([wait(FADE_IN), Promise.race([quiet(signal), aborted])]);
+      if (!signal.aborted && !fast && (!owner || current(owner))) afterlight = playAfterlight(card);
       if (panel && !signal.aborted && !fast) {
         panel.classList.add("on");
         await wait(PANEL_BEAT);
@@ -253,9 +297,11 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
     if (!signal.aborted) {
       card.dataset.phase = "out";
       card.classList.add("out");
+      if (!fast) afterlight?.fade();
       await Promise.race([sleep(vnTest.turbo || fast ? 0 : FADE_OUT), aborted]);
     }
   } finally {
+    afterlight?.stop();
     window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("keyup", onKeyUp, true);
     orientation.disconnect();

@@ -168,7 +168,7 @@
   --slash-color: #7ee4ff;
   --slash-shadow: #5374ff;
   position: absolute;
-  z-index: 4;
+  z-index: 3;
   pointer-events: none;
 }
 :is(.dodge-slash-fx, .dodge-slash-impact)[data-tier="1"] { --slash-color: #d0a3ff; --slash-shadow: #874fe3; }
@@ -180,26 +180,50 @@
 }
 .dodge-slash-fx svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dodge-slash-fx :is(.slash-blade, .slash-trail, .slash-shock, .slash-sparks, .shark-jaw) { transform-origin: center; transform-box: view-box; }
-.slash-blade { filter: drop-shadow(0 0 4px var(--slash-color)) drop-shadow(0 0 9px var(--slash-shadow)); animation: steam-slash-blade .38s ease-out both; }
-.slash-edge { stroke-dasharray: 100 100; animation: steam-slash-edge .14s ease-out both; }
-.slash-trail { animation: steam-slash-trail .46s ease-out both; }
-.slash-shock { fill: none; stroke: var(--slash-color); stroke-dasharray: 76 6 24 4; stroke-width: 1.6; animation: steam-slash-shock .42s ease-out both; }
-.slash-sparks { animation: steam-slash-sparks .4s ease-out .025s both; }
+/* 白い刃先を先行させ、命中の瞬間に減速した刃を残光が追い越す。 */
+.slash-blade { animation: steam-slash-blade .34s ease-out both; }
+.slash-edge { stroke-dasharray: 100 100; animation: steam-slash-edge .08s ease-out both; }
+.slash-trail { animation: steam-slash-trail .42s ease-out both; }
+.slash-shock { fill: none; stroke: var(--slash-color); stroke-width: 1.8; animation: steam-slash-shock .34s ease-out .035s both; }
+.slash-sparks { animation: steam-slash-sparks .32s ease-out .045s both; }
 .dodge-slash-fx[data-hit="false"] { animation-duration: .32s; }
 .dodge-slash-fx[data-hit="false"] svg { opacity: .62; }
-.dodge-slash-fx[data-hit="false"] .slash-blade { filter: drop-shadow(0 0 2px var(--slash-color)); }
 .dodge-slash-fx[data-hit="false"] :is(.slash-trail, .slash-shock, .slash-sparks) { display: none; animation: none; }
-.shark-bite .shark-jaw { filter: drop-shadow(0 0 6px var(--slash-shadow)); animation: steam-shark-close .23s ease-out both; }
-.shark-jaw.upper { --jaw-open: -13deg; }
-.shark-jaw.lower { --jaw-open: 13deg; }
-.shark-bite .shark-echo { stroke-width: 1; stroke-dasharray: 18 9; animation-delay: .055s; }
-@keyframes steam-slash-fade { 0%, 28% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes steam-slash-blade { 0% { opacity: .08; transform: rotate(-24deg) scale(.78); } 23% { opacity: 1; transform: none; } 100% { opacity: 0; transform: rotate(8deg) scale(1.045); } }
-@keyframes steam-slash-edge { from { stroke-dashoffset: 68; } to { stroke-dashoffset: 0; } }
-@keyframes steam-slash-trail { 0% { opacity: 0; transform: rotate(-22deg) scale(.82); } 24% { opacity: .69; } 100% { opacity: 0; transform: rotate(-8deg) scale(1.02); } }
-@keyframes steam-slash-shock { 0% { opacity: 0; transform: scale(.36); } 25% { opacity: .8; } 100% { opacity: 0; transform: scale(1.19); } }
-@keyframes steam-slash-sparks { 0% { opacity: 0; transform: scale(.66); } 22% { opacity: 1; } 100% { opacity: 0; transform: rotate(12deg) scale(1.28); } }
-@keyframes steam-shark-close { 0% { opacity: .15; transform: rotate(var(--jaw-open)) scale(.78); } 46% { opacity: 1; transform: none; } 100% { transform: scale(1.02); } }
+.dodge-light .dodge-slash-fx :is(.slash-trail, .slash-sparks) { display: none; animation: none; }
+.dodge-light .dodge-slash-fx .slash-edge { animation: none; }
+.shark-bite .shark-jaw { animation: steam-shark-close .23s ease-out both; }
+.shark-jaw.upper { --jaw-open: -20deg; }
+.shark-jaw.lower { --jaw-open: 20deg; }
+.shark-bite .shark-echo { stroke-width: 1; stroke-dasharray: 18 9; animation-delay: .105s; }
+@keyframes steam-slash-fade { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes steam-slash-blade {
+  0% { opacity: .35; transform: rotate(-45deg) scale(.68); }
+  18% { opacity: 1; transform: rotate(-2deg) scale(.98); }
+  31% { opacity: 1; transform: rotate(1deg) scale(1.01); }
+  100% { opacity: 0; transform: rotate(18deg) scale(1.08); }
+}
+@keyframes steam-slash-edge { from { stroke-dashoffset: 90; } to { stroke-dashoffset: 0; } }
+@keyframes steam-slash-trail {
+  0% { opacity: 0; transform: rotate(-46deg) scale(.72); }
+  22% { opacity: .76; transform: rotate(-13deg) scale(.96); }
+  100% { opacity: 0; transform: rotate(24deg) scale(1.08); }
+}
+@keyframes steam-slash-shock {
+  0% { opacity: 0; transform: scale(.64); }
+  18% { opacity: .98; transform: scale(.98); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+@keyframes steam-slash-sparks {
+  0% { opacity: 0; transform: scale(.72); }
+  18% { opacity: 1; transform: scale(.97); }
+  100% { opacity: 0; transform: rotate(15deg) scale(1.37); }
+}
+@keyframes steam-shark-close {
+  0% { opacity: .4; transform: rotate(var(--jaw-open)) scale(.82); }
+  32% { opacity: 1; transform: scale(1.02); }
+  52% { transform: scale(.96); }
+  100% { transform: scale(1.05); }
+}
 .slash-control { position: relative; width: 176px; height: 180px; flex: none; }
 .slash-growth { position: absolute; right: -10px; bottom: 8px; z-index: 1; display: flex; align-items: center; gap: 9px; padding: 0 5px; border: 1px solid #9a829a; border-radius: 999px; background: #1a1322; box-shadow: 0 2px 5px #000a; color: #e1d4ba; white-space: nowrap; font-family: var(--font); font-size: 14px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .dodge-slash[data-tier="1"] .refresh-emblem { color: #d8d7ff; }
@@ -213,37 +237,46 @@
 .dodge-slash-impact::before, .dodge-slash-impact::after, .slash-impact-glint { position: absolute; content: ""; }
 .dodge-slash-impact::before {
   inset: 9px;
-  border: 1px solid var(--slash-color);
+  border: 2px solid var(--slash-color);
   border-radius: 50%;
-  box-shadow: inset 0 0 8px var(--slash-shadow), 0 0 8px var(--slash-shadow);
-  animation: slash-impact-ring .42s ease-out both;
+  animation: slash-impact-ring .34s ease-out .04s both;
 }
 .dodge-slash-impact::after {
-  inset: 0;
-  background: conic-gradient(
-    transparent 9deg, #fffef6 10deg 13deg, transparent 14deg 65deg,
-    var(--slash-color) 67deg 71deg, transparent 72deg 132deg,
-    #fffef6 134deg 137deg, transparent 138deg 220deg,
-    var(--slash-color) 222deg 225deg, transparent 226deg 280deg,
-    var(--slash-color) 282deg 285deg, transparent 287deg 331deg,
-    #fffef6 333deg 336deg, transparent 338deg
-  );
-  mask-image: radial-gradient(circle, transparent 25%, #000 35% 57%, transparent 72%);
-  animation: slash-impact-rays .36s ease-out both;
+  inset: 31px 0;
+  background: linear-gradient(90deg, var(--slash-color), #fffef6, var(--slash-color));
+  clip-path: polygon(0 50%, 48% 0, 100% 50%, 52% 100%);
+  animation: slash-impact-streak .2s ease-out .025s both;
 }
 .slash-impact-glint {
-  inset: 11px;
-  background: radial-gradient(ellipse at center, #fffef6 20%, var(--slash-color) 60%, transparent 75%);
+  inset: 12px;
+  background: radial-gradient(#fffef6 16%, var(--slash-color) 60%, var(--slash-shadow));
   clip-path: polygon(50% 0, 56% 41%, 100% 50%, 59% 56%, 50% 100%, 44% 59%, 0 50%, 41% 44%);
   animation: slash-impact-glint .24s ease-out both;
 }
+/* 同時に斬った雑念は全て光らせ、輪と閃光は二つまでに絞る。 */
+.dodge-slash-impact:nth-child(n+3 of .dodge-slash-impact) .slash-impact-glint { inset: 22px; }
+.dodge-slash-impact:nth-child(n+3 of .dodge-slash-impact)::before,
+.dodge-slash-impact:nth-child(n+3 of .dodge-slash-impact)::after,
+.dodge-light .dodge-slash-impact::before, .dodge-light .dodge-slash-impact::after { content: none; animation: none; }
 @keyframes slash-press { 50% { transform: scale(.93); } }
-@keyframes slash-impact-ring { 0% { opacity: .7; transform: scale(.22); } 24% { opacity: .85; } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes slash-impact-rays { 0% { opacity: 1; transform: rotate(-15deg) scale(.35); } 100% { opacity: 0; transform: rotate(14deg) scale(1.24); } }
-@keyframes slash-impact-glint { 0% { opacity: 1; transform: rotate(-28deg) scale(.68); } 26% { transform: rotate(-15deg) scale(1); } 100% { opacity: 0; transform: rotate(8deg) scale(.45); } }
-.dodge-crystal-cut { position: absolute; z-index: 4; pointer-events: none; }
+@keyframes slash-impact-ring {
+  0% { opacity: .7; transform: scale(.22); }
+  24% { opacity: .95; }
+  100% { opacity: 0; transform: scale(1.27); }
+}
+@keyframes slash-impact-streak {
+  0% { opacity: 0; transform: rotate(-25deg) scaleX(.18); }
+  24% { opacity: 1; transform: rotate(-25deg) scaleX(1.1); }
+  100% { opacity: 0; transform: rotate(-25deg) scale(1.4, .2); }
+}
+@keyframes slash-impact-glint {
+  0% { opacity: 1; transform: rotate(-28deg) scale(.48); }
+  24% { opacity: 1; transform: rotate(-15deg) scale(1.12); }
+  100% { opacity: 0; transform: rotate(8deg) scale(.36); }
+}
+.dodge-crystal-cut { position: absolute; z-index: 3; pointer-events: none; }
 .dodge-cut-half { position: absolute; inset: 0; animation: word-cut-half .5s ease-out forwards; }
-.dodge-crystal-cut::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--cut-gradient-angle), transparent calc(50% - 2px), #fff2c7 50%, transparent calc(50% + 2px)); animation: word-cut-edge .23s ease-out forwards; }
+.dodge-crystal-cut::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--cut-gradient-angle), transparent calc(50% - 2px), #fff2c7 50%, transparent calc(50% + 2px)); animation: word-cut-edge .22s ease-out forwards; }
 @keyframes word-cut-half { 0%, 14% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--cut-x), var(--cut-y)) rotate(var(--cut-turn)); } }
 @keyframes word-cut-edge { to { opacity: 0; } }
 .refresh-copy { font-family: "Craft Mincho", var(--font); font-weight: 700; font-size: 18px; line-height: 1.2; white-space: nowrap; letter-spacing: .03em; padding: 2px 0; border: 0; background: none; text-shadow: 0 1px 3px #000; }
@@ -257,18 +290,60 @@
 .dodge-precision[aria-pressed="true"] .refresh-emblem { color: #e1f2d0; }
 
 /* 波は実際の消去範囲で止まり、消した弾だけが粒になる。 */
-.dr-flash { background: radial-gradient(circle at var(--x) var(--y), #edffe43d, #b5debc20 35%, transparent 72%); }
-.dr-ring { border-width: 1px; border-color: #e0edcb; box-shadow: 0 0 8px #c7ddb57a, inset 0 0 15px #b8ceb32b; }
-.dr-ring.second { border-color: #dbc7a199; box-shadow: none; }
-.dr-ray { width: 32px; height: 1px; background: linear-gradient(90deg, transparent, #fff3d7, transparent); }
+.dodge-refresh-fx { --echo: min(var(--reach), 180px); }
+.dr-flash {
+  inset: var(--y) auto auto var(--x); width: calc(2 * var(--echo)); aspect-ratio: 1; margin: calc(-1 * var(--echo));
+  background: radial-gradient(circle closest-side, transparent 8%, #eaffdfa6 24%, #84ffda61 43%, transparent 85%);
+  animation: refresh-bloom .44s ease-out both;
+}
+.dr-ring, .dodge-refresh-fx.guts-visible .dr-ring:not(.second) {
+  box-sizing: border-box; border: clamp(3px, calc(var(--reach) * .025), 10px) solid #f4ffec;
+  background: radial-gradient(circle closest-side, transparent 73%, #70ffd03b 90%, #9cffefb3 100%);
+  box-shadow: 0 0 10px #75ffdeaa; animation: refresh-wave .72s both;
+  /* 半径が大きいほど初速を抑え、全消しでも波頭が見えるようにする。 */
+  animation-timing-function: cubic-bezier(.28, min(.72, tan(atan2(120px, var(--reach)))), .5, 1);
+}
+.dr-ring.second {
+  width: calc(2 * var(--echo)); height: calc(2 * var(--echo)); margin: calc(-1 * var(--echo));
+  border: 2px solid #ffe8ad; background: none; box-shadow: inset 0 0 8px #ffe09566;
+  animation: refresh-wave .77s .1s ease-out both;
+}
+.dodge-refresh-fx.guts-visible .dr-ring.second { box-shadow: none; }
+.dr-ray {
+  width: calc(.35 * var(--echo)); height: 2px; margin-top: -1px;
+  background: linear-gradient(90deg, transparent, #ccfff3 85%, #fff);
+  animation: refresh-spark .62s ease-out both;
+}
+.dr-ray:nth-child(even) { animation-delay: .075s; background: linear-gradient(90deg, transparent, #ffd97c 85%, #fff); }
+.dr-ray::after {
+  content: ""; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; background: #fffbe0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+@keyframes refresh-bloom {
+  0% { opacity: .55; transform: scale(.38); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes refresh-wave {
+  0% { opacity: .8; transform: scale(.1); }
+  28% { opacity: 1; }
+  72% { opacity: .55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+@keyframes refresh-spark {
+  0% { opacity: 0; transform: rotate(var(--angle)) translateX(12px) scale(.2); }
+  28% { opacity: 1; transform: rotate(calc(var(--angle) + 12deg)) translateX(calc(.27 * var(--echo))) scale(1); }
+  100% { opacity: 0; transform: rotate(calc(var(--angle) + 24deg)) translateX(calc(.9 * var(--echo))) scale(.2); }
+}
+.dodge-light .dodge-refresh-fx :is(.dr-ring.second, .dr-ray:nth-child(even)) { display: none; }
 @media (prefers-reduced-motion: reduce) {
+  .dodge-refresh-fx .dr-flash { animation: none; opacity: .45; }
   .dodge-cut-half.upper, .dodge-cut-half.lower { animation: none; opacity: .5; }
   .dodge-cut-half { transform: translate(var(--cut-still-x), var(--cut-still-y)); }
   .dodge-crystal-cut::after { display: none; }
   .dodge-slash.striking .refresh-emblem > span:first-child { animation: none; }
   .dodge-slash-fx, .dodge-slash-fx[data-hit="false"] { animation: none; opacity: .62; }
   .dodge-slash-fx :is(.slash-blade, .slash-edge, .shark-jaw), .slash-impact-glint { animation: none; filter: none; }
-  .dodge-slash-fx[data-hit="false"] .slash-blade { filter: none; }
   .dodge-slash-fx :is(.slash-trail, .slash-shock, .slash-sparks), .dodge-slash-impact::before, .dodge-slash-impact::after { display: none; animation: none; }
   .slash-impact-glint { inset: 23px; opacity: .72; }
   .dodge-refresh:enabled .refresh-emblem::after { animation: none; }

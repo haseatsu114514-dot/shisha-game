@@ -653,6 +653,12 @@
           "text": "（……たしかに、前回は早めに休んだ。自分でも忘れていた）"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_volk_umbrella",
+          "next_false": "borrow"
+        },
+        {
           "type": "remember",
           "memory_id": "volk_conditions"
         },
@@ -690,6 +696,43 @@
             "speaker": "volk",
             "face": "normal",
             "text": "足りる。暑い部屋で炭を増やすと、重さより先に熱が来る"
+          }
+        ],
+        "borrow": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "帰り際、窓に大粒の雨が当たり始めた。ヴォルクが「貸出」の札のついた黒い傘を差し出す。"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "持っていけ。名前と日付を、そこに書け"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "壁の紙に、借りた人の名前と日付が並んでいた。返却の欄が、三つだけ空いている。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "三本、戻ってないんですか"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "戻っていない。……三人は、濡れずに帰った"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "俺のは、ちゃんと返しに来ます"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "そうしろ。返った日は、俺が書く"
           }
         ]
       }
@@ -863,6 +906,12 @@
           ]
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_volk_umbrella",
+          "next_true": "check_return"
+        },
+        {
           "type": "apply",
           "affinity": {
             "volk": 2
@@ -925,6 +974,32 @@
             "speaker": "",
             "face": "",
             "text": "ヴォルクは今日の行に、「休憩。熱くはない」とだけ書いた。"
+          }
+        ],
+        "check_return": [
+          {
+            "type": "condition",
+            "condition_type": "flag_count",
+            "flag": "_ch3_volk_umbrella",
+            "threshold": 2,
+            "next_false": "return_umbrella"
+          }
+        ],
+        "return_umbrella": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "帰り際、持ってきた黒い傘をヴォルクに返した。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ヴォルクは壁の返却欄に今日の日付を書き込み、手元のノートを閉じた。"
+          },
+          {
+            "speaker": "volk",
+            "face": "normal",
+            "text": "……晴れの日も、来い"
           }
         ]
       }

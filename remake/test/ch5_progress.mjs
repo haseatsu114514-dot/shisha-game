@@ -38,6 +38,16 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   save.loverEventsSeen.push("lover_rio_lv5");
   assert.match(script(structuredClone(save), rio), /指輪のサイズ/);
   assert.doesNotMatch(script({}, rio), /指輪/, "Changing the read history never modifies the loaded dialogue");
+  assert.equal(rio.lines.find(line => line.type === "show_cg")?.cg_id, "cg_rio_epilogue");
+  assert.ok(!rio.branches.early.some(line => line.type === "show_cg"), "the ring still stays off the schedule visit");
+  const ten = files.ending.find(scene => scene.dialogue_id === "ending_ten_years");
+  const tenText = ten.lines.map(line => line.text || "").join("\n");
+  assert.match(tenText, /お菓子のパティスリーとして大成してる/);
+  assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
+  assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
+  assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
+  assert.deepEqual(ten.lines.filter(line => line.cue).map(line => line.cue),
+    ["tonari", "gallery", "mint", "sweets", "sea", "tonari", "park", "door"]);
   assert.doesNotMatch(script({}, noor), /テレビ電話|パンを焼いて|五時間も先/);
   assert.doesNotMatch(script({ flags: { _ch5_noor_calls: { ch5_noor_call_dusk: 5 } } }, noor), /パンを焼いて/);
   assert.match(script({ flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor), /五時間も先[\s\S]*パンを焼いて/);
@@ -57,6 +67,11 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.match(script({ loverEventsSeen: ["lover_noor_lv1"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor),
     /パンを焼いて[\s\S]*二人の時計が一緒だね[\s\S]*……五、六、七、二/, "both the morning call and the first date");
   assert.doesNotMatch(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, noor), /五、六、七、二/, "another person's record does not count");
+  const namePromise = { loverEventsSeen: ["lover_noor_lv1", "lover_noor_lv4"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } };
+  assert.match(script(structuredClone(namePromise), noor),
+    /何回も来るから[\s\S]*パンを焼いて[\s\S]*五、六、七、二[\s\S]*俺の手を握った。[\s\S]*\n……ヌール\n[\s\S]*ちょっと、黙ってみた$/);
+  assert.doesNotMatch(script({ loveLevel: { noor: 5 }, loverEventsSeen: ["lover_noor_lv4_b", "lover_tsumugi_lv4"] }, noor), /黙ってみた/);
+  assert.doesNotMatch(script({}, noor), /黙ってみた/, "the first reading and older saves retain the original closing line");
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
     CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
 }
@@ -1576,7 +1591,7 @@ for (const [base, change] of [
   assert.deepEqual(chapterFiveLoverEcho(unresolved, visit.dialogue_id, { milestoneDue: true }), []);
   assert.deepEqual(chapterFiveLoverEcho(unresolved, visit.dialogue_id), []);
   assert.deepEqual(chapterFiveRelationshipDialogue(unresolved, visit).lines, visit.branches.after_conflict);
-  assert(visit.branches.after_conflict.some(line => line.text.includes("勝負のない日")), "The tea recalled later is still given");
+  assert(visit.branches.after_conflict.some(line => line.text?.includes("勝負のない日")), "The tea recalled later is still given");
   assert.equal(chapterFiveRelationshipDialogue(lover, visit), visit);
   assert.equal(chapterFiveRelationshipDialogue({ ...unresolved, lovers: ["tsumugi", "rio"] }, visit), visit);
   const lines = id => files.ch5_main.find(row => row.dialogue_id === id).lines;

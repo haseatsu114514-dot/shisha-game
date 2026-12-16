@@ -837,67 +837,47 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "お客さんを待たせてる。作る前に、使う道具をざっと見ておくぞ"
+          "text": "お客さんを待たせてる。作る前に、道具をひと通り確かめるぞ"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "下が、水を張るボトル。上の器はボウル、ハガルとも呼ぶ",
+          "text": "下が水を張るボトル、上がボウル。毎日触ってる道具でも、一つずつ見ておけ",
           "diagram": "show"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ボウルに詰める、この香り付きの葉がフレーバーだ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "上に載せた炭の熱が、下の葉に伝わる",
+          "text": "葉は直に焼かない。上に載せた炭の熱で温める",
           "diagram": "heat"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ホースを吸うと、煙はステムって管を通って下りる",
+          "text": "吸えば、煙はステムを通って下りる",
           "diagram": "smoke"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "煙は水をくぐる間に冷える。喉に当たる熱がやわらぐ",
+          "text": "水をくぐって冷えた煙が、ホースから出ていく",
           "diagram": "bubble"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "さっきの注文、吸い心地はどうしてほしいって？",
+          "diagram": "hide"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "あのゴボゴボ、ここで鳴ってたんですね"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "医者の団体でも、そういう仕組みだって言われてるらしい"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "最初に水を張る。葉を配合して詰めたら、アルミに穴を開ける",
-          "diagram": "hide"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "次は炭の配置と炭焼き。蒸らして、吸い出せば一台だ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "熱が足りなきゃ煙が出ねえし、強すぎると葉が焦げる"
+          "text": "軽め、でしたね。水が深いと吸うのに力が要るから、まずは水位を見ます"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
+          "text": "おう。熱の加減は炭のところで一緒に見よう"
         },
         {
           "speaker": "sumi",
@@ -907,7 +887,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "はい。まずは水ですね"
+          "text": "じゃあ、俺の手癖、見ててください"
         }
       ]
     },
@@ -918,6 +898,21 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "手順はいつもどおりだ。水から始めて、吸い出しまでやるぞ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "水を張って、葉を配合して詰める。アルミに穴を開けたら、炭だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "炭を置いて焼き、蒸らして、吸い出せば一台だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
         },
         {
           "speaker": "sumi",
@@ -1673,12 +1668,12 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "一服の代金は、店で持つ。これも仕事のうちだからな"
+          "text": "それが一番よく分かる。一服の代金は、店で持つ"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "それが一番よく分かる。今日はそのまま帰って休め"
+          "text": "これも仕事のうちだ。今日はそのまま帰って休め"
         },
         {
           "speaker": "hajime",
@@ -3013,7 +3008,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "1つずつ手を動かして覚えろ。練習は店でやる。ここの葉を使っていい"
+          "text": "1つずつ手を動かして覚えろ。通すたびに、自分の癖が見えてくる"
         }
       ]
     },
@@ -3634,6 +3629,18 @@
             "text": "……ミントは、また今度かな。次は少しだけ、入れてみてね"
           }
         ],
+        "lemon_orange": [
+          {
+            "speaker": "oneesan",
+            "face": "ura_smile",
+            "text": "あ、オレンジだ。……と思ったら、あとからレモンが来た。もう一口、いい？"
+          },
+          {
+            "speaker": "oneesan",
+            "face": "ura_smile",
+            "text": "……ミントは、また今度かな。次は少しだけ、入れてみてね"
+          }
+        ],
         "lemon_mint": [
           {
             "speaker": "oneesan",
@@ -3745,6 +3752,13 @@
         {
           "type": "condition",
           "condition_type": "flag",
+          "flag": "_delivery_minto",
+          "next_true": "rep_minto_receipt",
+          "next_false": ""
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
           "flag": "_c_station_registered",
           "next_true": "rep_registered",
           "next_false": ""
@@ -3758,6 +3772,28 @@
         }
       ],
       "branches": {
+        "rep_minto_receipt": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「みんと♡」の伝票を渡すと、スミさんが先月の束に目をやった。"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "一個減ったな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "えっ。ミントは三箱ありましたよ？"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "ハートだ。先月は二つだった"
+          }
+        ],
         "rep_registered": [
           {
             "speaker": "sumi",
@@ -3767,7 +3803,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "はい。規則の紙も、もらってきました"
+            "text": "はい。大会の規則も、ひととおり読みました"
           }
         ],
         "rep_free_day": [

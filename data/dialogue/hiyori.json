@@ -1139,9 +1139,46 @@
         },
         {
           "speaker": "",
-          "text": "仕事の話と煙の話が、ひとつのカウンターで続いていく。"
+          "text": "ひよりさんが隣の空いたグラスを、慣れた手つきで下げかけた。"
+        },
+        {
+          "speaker": "hiyori",
+          "text": "……危ない。今、無給で働くとこだった",
+          "face": "surprise"
+        },
+        {
+          "speaker": "",
+          "text": "グラスをそっと置き直すと、今度は自分のグラスを俺に差し出した。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "manager",
+          "next_false": "rookie"
+        },
+        {
+          "speaker": "hajime",
+          "text": "はい、ただいま！",
+          "face": "smile"
         }
-      ]
+      ],
+      "branches": {
+        "manager": [
+          {
+            "speaker": "hiyori",
+            "text": "お水、おかわりください。店長さん",
+            "face": "smile"
+          }
+        ],
+        "rookie": [
+          {
+            "speaker": "hiyori",
+            "text": "お水、おかわりください。新人くん",
+            "face": "smile"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "hiyori_shop_repeat_0",
@@ -2741,9 +2778,9 @@
         },
         {
           "speaker": "hiyori",
-          "text": "その時はね、『お先に失礼します……』って",
+          "text": "……儚い女は、定時で消えるの",
           "face": "smile",
-          "inner": "するぞ。今日は本当にするぞ"
+          "inner": "タイムカード、ぴったり。写真撮っとけばよかった"
         },
         {
           "speaker": "hajime",

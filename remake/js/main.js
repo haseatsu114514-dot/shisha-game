@@ -7,8 +7,7 @@ import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
-import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource, setPhotoArtSource } from "./core/data.js";
-import { applyPhotoBgBlur } from "./core/photo-art.js";
+import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
 import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
@@ -19,8 +18,8 @@ import { installLooks } from "./looks/index.js";
 import { installRotateGuard } from "./core/rotate-guard.js";
 import { imgFileUrl } from "./core/img-file.js";
 import { warmInBackground } from "./core/loading-prefetch.js";
-import { withLoading, comicLoadingRequired, preferLoadingComic, primeLoadingArt, warmNextLoadingComic } from "./core/loading.js";
-import { gameLoadingOptions } from "./core/loading-context.js";
+import { withLoading, comicLoadingRequired } from "./core/loading.js";
+import { LOADING_FLAVORS } from "./core/loading-flavors.js";
 import { vnTest, enableSeenLinePersistence, enableLogReload, tapAdvance } from "./vn/engine.js";
 import { initSideArea } from "./core/side-area.js";
 import { installSaveFailedNotice } from "./core/save-failed-notice.js";
@@ -73,9 +72,6 @@ export async function boot() {
   const cfg = loadConfig();
   // ドット絵の設定をその都度読み、デバッグメニューでの変更を反映する。
   setDotArtSource(() => ({ portraits: cfg.dotPortraits === true, backgrounds: cfg.dotBackgrounds === true }));
-  // 写真風背景の設定もその都度読む。ぼかしモードは body のクラスで CSS へ伝える。
-  setPhotoArtSource(() => cfg.photoBackgrounds);
-  applyPhotoBgBlur(cfg.photoBackgrounds);
   applyUiTheme(cfg.uiTheme);
   const oldLook = cfg.look, oldVersion = cfg.lookVersion;
   migrateLook(cfg);
@@ -106,19 +102,9 @@ export async function boot() {
 
   // 起動の待ち時間も、ゲーム内と同じ共通ロード画面（背景イラスト案B・ロゴ・発光ゲージ）で見せる。
   // 静的な #boot はモジュール読込前と起動失敗時の受け皿として残し、ゲートが閉じた後に役目を終える。
-  // 起動も「決まった場面」（2026-11-12 オーナー「漫画はマストで出して欲しい」「決まった場面は毎回出す」）: 毎回漫画を載せ、
-  // 読み終えてタップ・キーで進むとタイトルが開く。そのタップで音も鳴らせるようにする（ブラウザは最初の操作まで音を止める）。
-  // 漫画は初期からの4人と、続きのセーブで会った人の話から選ぶ（core/loading-context.js）。
-  // 自動操作のブラウザ（既存の検査）では、従来どおり漫画のない起動画面（boot 文脈には登録がない）で、読む待ちも入らない。
-  // ゲームを読み込む間の静的な起動画面（index.html の #boot）に先に出した漫画があれば、同じ話のまま続ける（絵は取得済み）。
-  if (comicLoadingRequired()) {
-    const bootComic = $("#boot")?.dataset.comic;
-    preferLoadingComic(bootComic);
-    primeLoadingArt(bootComic, [...($("#boot")?.querySelectorAll(".boot-comic img") || [])]);
-  }
-  const bootComic = comicLoadingRequired()
-    // 読み込み中に触れたら、その時に音を解禁する（準備完了の音を鳴らせるように。触れなければ「進む」のタップで解禁）
-    ? { ...gameLoadingOptions(peekSave()), fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
+  // 初回の操作で音を解禁。自動送りではユーザー操作を装わない。
+  const bootOptions = comicLoadingRequired()
+    ? { flavors: LOADING_FLAVORS, fixed: true, onProceed: unlockAudio, onGesture: unlockAudio }
     : { context: "boot", chapter: 1 };
   const trialMode = new URLSearchParams(location.search).get("trial");
   let titleArt, titleArtPromise;
@@ -146,9 +132,9 @@ export async function boot() {
       ...FRAME_ART.map((u) => imageReady(u, 3000, { keep: true })),
     ])]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
-    // 漫画を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
+    // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
     if (!peekResumeOnBoot() && trialMode !== "trpg" && trialMode !== "beach") void preloadBgm("title");
-  }, { label: "ゲームを準備しています…", ...bootComic });
+  }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は端末へ書かない（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
   // 保存の時機そのものを調べる検査は suien_save_timing=bedtime で本番と同じにする（look_vertical.mjs の map-save-button-and-bedtime-autosave）。
@@ -189,6 +175,8 @@ export async function boot() {
     },
   });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
+  delete window.SUIEN_BOOT_FLAVOR;
+  delete window.SUIEN_BOOT_READY;
   $("#boot").classList.add("done");
   setTimeout(() => $("#boot")?.remove(), 700);
   if (trial) {
@@ -211,10 +199,6 @@ async function warmUp() {
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）
     () => import("./craft/skin.js").then(m => m.warmCraftStyleImages()),
-    // 次のロード画面の漫画を先に決めて2コマを取得しておく（core/loading.js の warmNextLoadingComic は
-    // 呼び手が無く、先読みが効いていなかった。2026-11-14 オーナー「読み込み漫画が遅い」への対応）。
-    // 起動の漫画を読んだ直後のゲートは同じ話の続き（carriedArt）なので、ここで温めるのは最初の実ゲート向け。
-    () => { if (comicLoadingRequired()) warmNextLoadingComic(undefined, gameLoadingOptions(peekSave())); },
   ];
   if (chapter === 1) {
     const bgs = ["bg_osu_map_day", "bg_tonari_inside_day", "bg_home_day"];

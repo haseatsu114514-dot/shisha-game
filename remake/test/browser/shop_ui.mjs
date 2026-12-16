@@ -25,6 +25,14 @@ const HEAVEN = ['mint', 'double_apple', 'blueberry', 'strawberry', 'pineapple', 
 const REMAINING = ['vanilla', 'coconut', 'mango', 'peach', 'melon', 'banana', 'rose', 'lychee'];
 const ADOPTED = [...HEAVEN, ...REMAINING];
 const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell', 'white_musk'];
+// 12/14採用の箱絵。商品IDごとに、売り場と詳細の両方を実際の配信先と照合する。
+const CARTONS = {
+  'af-master': [...HEAVEN, 'vanilla', 'coconut', 'mango', 'peach', 'banana', 'rose', 'cardamom', 'gum_cinnamon', 'grapefruit'],
+  dobaj: ['melon', 'lavender', 'cola', 'white_musk', 'honey'],
+  afsahr: ['lychee', 'raspberry', 'bombshell'],
+};
+const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder, ids]) =>
+  ids.map(id => [id, `/img/shop/${folder}/${id}.webp`])));
 const HMD = ['tanukish_lid', 'amaburst_hms']; // 2026-11-11 オーナー採用の絵（#2741）。絵が無いときの「HMD」の札は equipment-art-fallback で見る
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 fs.mkdirSync(artifacts, { recursive: true });
@@ -133,7 +141,7 @@ await suite("shop-ui", async check => {
       const image = art.querySelector('img'); await image.decode();
       return { url: image.src, width: image.naturalWidth, maker: S.data.DB.flavorById.vanilla.maker };
     });
-    assert(source.url.endsWith('/af-vanilla/vanilla.webp'));
+    assert(source.url.endsWith(cartonPaths.vanilla));
     assert.equal(source.width, 512); assert.equal(source.maker, 'af');
   });
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }], ["compact", { viewport: { width: 800, height: 600 } }]]) {
@@ -160,7 +168,6 @@ await suite("shop-ui", async check => {
       await page.locator('.shop-tabs').waitFor();
       const mapping = await page.evaluate(async () => Object.keys({ ...(await import('./js/daily/shop-art.js')).SHOP_ART,
         ...(await import('./js/daily/shop-art-remaining.js')).REMAINING_SHOP_ART }));
-      const reorgIds = await page.evaluate(async () => Object.keys((await import('./js/daily/shop-art-maker-reorg.js')).MAKER_REORG_ART));
       assert.deepEqual(mapping.sort(), [...ADOPTED].sort());
       const decodeRows = async expected => {
         assert.equal(await page.locator('.shop-row.product').count(), expected);
@@ -184,8 +191,10 @@ await suite("shop-ui", async check => {
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
       assert.equal(new Set(flavors.filter(row => ADOPTED.includes(row.id)).map(row => row.url)).size, 18, 'Adopted flavor cartons remain distinct');
-      for (const row of flavors.filter(row => ADOPTED.includes(row.id))) {
-        assert(row.url.includes(`/${reorgIds.includes(row.id) ? 'maker-reorg' : row.id === 'vanilla' ? 'af-vanilla' : REMAINING.includes(row.id) ? 'remaining8' : 'heaven10'}/${row.id}.webp`));
+      assert.deepEqual([...generatedIds].sort(), Object.keys(cartonPaths).sort());
+      for (const row of flavors) {
+        assert(row.url.endsWith(cartonPaths[row.id]), row.url);
+        assert.deepEqual([row.width, row.height], [512, 512], row.id);
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
@@ -201,6 +210,7 @@ await suite("shop-ui", async check => {
         await button.click();
         const detail = page.locator(`.shop-detail [data-product-art="${id}"]`);
         await detail.waitFor();
+        assert((await detail.locator('img').getAttribute('src')).endsWith(cartonPaths[id]), id);
         if (id === 'mint' || id === 'lychee') {
           assert.equal(await page.locator('.modal-box.shop-dialog h3').innerText(),
             id === 'mint' ? 'アルファーヘブン ミント' : 'アフサール ライチ');
@@ -300,7 +310,7 @@ await suite("shop-ui", async check => {
     await run(`${platform}-missing-art-fallback`, async page => {
       // Deliberate network abort exercises the real image error event (not a synthetic dispatch).
       let aborted = 0;
-      await page.route('**/img/shop/heaven10/mint.webp', route => { aborted++; return route.abort('aborted'); });
+      await page.route('**' + cartonPaths.mint, route => { aborted++; return route.abort('aborted'); });
       await setup(page); await open(page);
       const mint = page.locator('[data-test="detail-mint"] .shop-product-art');
       await page.locator('[data-test="detail-mint"] .botanical img').waitFor();
@@ -317,15 +327,15 @@ await suite("shop-ui", async check => {
     await run(`${platform}-both-art-fallback`, async page => {
       // Fresh context: block both URLs BEFORE setup/open; decoded sheet cache cannot mask the failure.
       const aborted = new Set();
-      for (const tail of ['heaven10/mint.webp', 'flavors.webp']) {
-        await page.route(`**/img/shop/${tail}`, async route => {
+      for (const tail of [cartonPaths.mint, '/img/shop/flavors.webp']) {
+        await page.route('**' + tail, async route => {
           aborted.add(tail); await route.abort('aborted');
         });
       }
       await setup(page); await open(page);
       const mint = page.locator('[data-test="detail-mint"] .shop-product-art');
       await mint.locator('.shop-type-mark').waitFor();
-      assert.deepEqual([...aborted].sort(), ['flavors.webp', 'heaven10/mint.webp']);
+      assert.deepEqual([...aborted].sort(), [cartonPaths.mint, '/img/shop/flavors.webp']);
       assert.equal(await mint.innerText(), 'フレーバー');
       assert.equal(await mint.locator('img').count(), 0);
       await assertFits(page, '[data-test="detail-mint"] .shop-type-mark');

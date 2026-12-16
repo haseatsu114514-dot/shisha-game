@@ -90,7 +90,8 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     "../core/ui.js": { countdown: async () => {}, shake: noop },
     "../core/audio.js": { SE: new Proxy({}, { get: () => noop }), startBubbling: () => noop },
-    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, setBenchRankProgress: (_cs, snapshot) => metrics.rank.push(snapshot), tickerSay: noop, reactAudience: noop,
+    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, tickerSay: noop, reactAudience: noop,
+      setBenchRankProgress: (_cs, snapshot, options) => (options?.drawing ? metrics.drawing : metrics.rank).push(snapshot),
       setBenchTemperature: (_cs, temp) => { metrics.temperature = temp; }, setBenchDraw: noop, failBench: async () => {}, setBenchLeaf: noop, dockBenchLeaf: noop,
       strainBench: () => false, scoreStep: noop, waitBenchReady: async () => {}, explainTutorialStep: async () => true, craftTest: { auto, aim: null } },
     "./common.js": { gradeOf, autoSkill: () => auto, skill: { slow: () => 1, window: cs => cs.retryAssist ? 5.8 : 1, clarity: () => noWobble ? 1 / .7 : 1 },
@@ -152,6 +153,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     metrics, zones: mod.namespace.ZONES,
     async runAuto(cs, round = 0) {
       metrics.rank = [];
+      metrics.drawing = [];
       let done = false;
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       running.then(() => { done = true; }, () => { done = true; });
@@ -162,6 +164,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
       metrics.rank = [];
+      metrics.drawing = [];
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       // E06 案A: 調整の温度は炭で戻す。通常は2個替え、吸いは確かめの一口にする。
       if (round) {
@@ -329,7 +332,20 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
     ["shisha", 1, .5], ["shisha", 2, 1],
   ]);
   assert.equal(h.metrics.rank.at(-1).pull.score, cs.pull.score);
+  for (const [i, result] of h.metrics.rank.entries()) {
+    const previews = h.metrics.drawing.filter(s => s.pull.pulls === i + 1);
+    assert(previews.length >= 5, "一口の間もゲージを更新する");
+    const start = i ? h.metrics.rank[0].pull.score * .5 : 0, end = result.pull.score * result.progress;
+    let prior = i / 2;
+    for (const s of previews) {
+      assert(s.progress > prior && s.progress < result.progress);
+      const quality = s.pull.score * s.progress;
+      assert(quality >= Math.min(start, end) - 1e-6 && quality <= Math.max(start, end) + 1e-6, "途中で適温を通過しても着地点を超えない");
+      prior = s.progress;
+    }
+  }
   await h.run(cs, 1, [.7]);
+  assert(h.metrics.drawing.some(s => s.step === "care1" && s.progress > .35 && s.progress < 1));
   await h.run(cs, 2, extra ? [.81, .5, .5] : [.7]);
   const restored = JSON.parse(JSON.stringify(cs)), rounds = [restored.pull, ...restored.careHistory];
   const after = model.temperatureBands(restored), snapshot = JSON.stringify(restored);
@@ -375,14 +391,14 @@ for (const id of ["orange", "mint"]) for (const learned of [false, true]) {
   const target = naru.naruFinishRange(model.temperatureBands(cs));
   cs.steam.temp = (target.low + target.high) / 2;
   await h.run(cs, 0, [.5, .5]);
-  assert.equal(naru.naruFinishBonus(cs), learned ? .5 : 0, `${id}, learned=${learned}`);
+  assert.equal(naru.naruFinishBonus(cs), learned ? .6 : 0, `${id}, learned=${learned}`);
   assert.equal(cs.naruFinish.learned, learned);
   if (learned) {
     assert.equal(cs.naruFinish.temp, cs.pull.temp);
     const record = JSON.stringify(cs.naruFinish);
     await h.run(cs, 1, [.5]);
     assert.equal(JSON.stringify(cs.naruFinish), record, "care must not re-evaluate first service");
-    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .5);
+    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .6);
   }
 }
 console.log("PASS Naru lesson: real provide for focused/expressive leaves, learned gating, care and serialized record");

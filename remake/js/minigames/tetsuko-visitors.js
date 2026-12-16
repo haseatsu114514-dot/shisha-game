@@ -82,6 +82,8 @@ export const MAX_ARRIVAL = .98;
 
 // 抽選・来客の札・図鑑は同じレア枠を見る。
 export const isRareVisitor = cat => !!(cat?.friend || cat?.afterGathering);
+export const rareGuest = guests => guests.find(guest => isRareVisitor(visitorById(guest.id)));
+
 export function visitorYard(record, random, value) {
   const familiar = new Set(VISITORS.filter(cat => cat.friend && hasMetCharacter(value, cat.friend)).map(cat => cat.friend));
   return { record, random, familiar, seen: new Set(), guests: [], tick: 0, lure: null, gathering: false, tracks: false,

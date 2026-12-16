@@ -1,0 +1,52 @@
+/* 「遊び方」のお試し札。対戦中の手札とは別の見本。 */
+[data-test="ichi-help-sheet"] .ichi-sheet-content { font-size: 1em; line-height: 1.5; }
+[data-test="ichi-help-sheet"] .ichi-tip:last-child { margin-bottom: 0; }
+.ichi-guide-rule { border-bottom: 1px solid #aa8caf50; }
+.ichi-guide-rule summary {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; min-height: 44px; color: var(--sun); font-weight: 700;
+}
+.ichi-guide-rule summary::-webkit-details-marker { display: none; }
+.ichi-guide-rule summary::after { content: "＋"; }
+.ichi-guide-rule[open] summary::after { content: "−"; }
+.ichi-guide-rule p { padding-bottom: .75em; }
+.ichi-guide-rule + button { margin-top: .7em; }
+.ichi-example {
+  margin: 0 0 1em;
+  padding: .65em .25em;
+  border-block: 1px solid #e0c18973;
+  background: radial-gradient(ellipse at center, #533750, transparent 77%), #0d091765;
+  text-align: center;
+}
+.ichi-example-order { display: flex; align-items: center; justify-content: center; gap: .8em; }
+.ichi-example-order b { font-size: 1.25em; color: var(--sun); }
+.ichi-example p { color: var(--muted); font-size: var(--small); font-weight: 700; }
+.ichi-example-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2cqw;
+  margin: .85em 0 .35em;
+}
+.ichi-example-card {
+  border: 1px solid #967896; border-radius: 7px;
+  color: #fff9ef; background: linear-gradient(var(--tint), #160d23);
+  padding: 2px 2px 4px; font: inherit; font-size: var(--small); font-weight: 700;
+  box-shadow: 0 4px 6px #07030e9c;
+  transition: transform .14s ease-out, box-shadow .14s ease-out;
+}
+.ichi-example-card[aria-pressed="true"] {
+  transform: translateY(-4px); border-color: #fff7be;
+  box-shadow: 0 0 0 1px #ffc168, 0 0 12px #f7b74985;
+}
+.ichi-example-art {
+  display: flex; align-items: flex-end;
+  height: clamp(54px, 9cqh, 104px);
+  border-radius: 5px; margin-bottom: 2px;
+  background: center 38% / cover;
+}
+.ichi-example-art b { color: #fff; background: #100918dc; border-radius: 4px; padding: 0 .35em; }
+.ichi-example-card > b { display: block; }
+.ichi-example-result b { color: #9efbee; }
+.ichi-example-result strong { font-size: 1.35em; color: var(--sun); }
+.ichi-example-result small { display: block; color: var(--lavender); font-weight: 700; }
+@container (height < 610px) {
+  [data-test="ichi-help-sheet"] .ichi-sheet-content > p, .ichi-example { margin-bottom: .5em; }
+}

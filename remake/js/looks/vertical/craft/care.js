@@ -1,6 +1,6 @@
 // 炭交換は本編の選択と温度計を写す。焼く数を決定するまで在庫も温度も変えない。
 import { el } from "../../../core/util.js";
-import { setAttr, setFlag } from "../../../core/dom-write.js";
+import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { imgFileUrl } from "../../../core/img-file.js";
 import { coalShape } from "../../../craft/coals.js";
 import { sessionAtBench } from "../../../craft/session.js";
@@ -9,6 +9,10 @@ import { textOf } from "../frame.js";
 
 // 説明のスポットライト: 温度（冷えていく・温度計を見て）の段は右の温度計を、ほかの段は下の操作を明るく抜く
 const THERMO_LINE = /温度|冷え/;
+// 5択の中は4文字まで。選ぶと温度計には低め／高めを含む元の言葉が出る。
+const forecastLabel = word => word.startsWith("虹に近い") ? "虹に近い"
+  : word.startsWith("最適温") ? "最適温"
+  : word === "焦げる寸前！" ? "焦げそう" : word === "冷え切りそう！" ? "冷えそう" : word;
 
 export const careView = {
   id: "care", step: "care", intro: true,
@@ -38,11 +42,11 @@ export const careView = {
       // 選んだ数が一気に温度を上げて葉を傷める数（本編のボタンの data-leaf-damage）なら、そう言う。傷んだ直後は次の替え方を言う
       coach: () => {
         const choice = panel?.querySelector(".care-coals");
-        if (choice?.dataset.test === "care-pull-choice") return "吸えば温度を少し動かせる";
+        if (choice?.dataset.test === "care-pull-choice") return `今の温度は「${choice.dataset.current}」`;
         if (choice?.querySelector('[data-test="care-leaf-hit"]')) return "替えるなら少しずつだ";
         const pressed = choice?.querySelector('.care-coal[aria-pressed="true"]');
-        if (pressed?.dataset.leafDamage) return "一気に替えると葉が傷む";
-        return pressed && pressed.dataset.test !== "care-coal-0" ? "矢印の先が替えた後の温度" : "数を選ぶと上がる先が出る";
+        if (pressed?.dataset.leafDamage) return "葉を守るなら数を減らせ";
+        return pressed && pressed.dataset.test !== "care-coal-0" ? "金の印が交換後の温度だ" : "個数の下が交換後の温度だ";
       },
       thermo: () => ({ node: panel.querySelector(".pull-care .thermo"), mode: "live", projection: true }),
       sync(livePanel, bench) {
@@ -94,7 +98,10 @@ export const careView = {
               onclick: () => { if (!source.disabled && !source.closest("[inert]")) relay(source); },
             });
             if (number) {
-              button.append(el("b", { text: key.slice("care-coal-".length) }), el("small", { text: "個" }));
+              const count = key.slice("care-coal-".length);
+              const forecast = forecastLabel(source.dataset.forecast);
+              button.append(el("span", [el("b", { text: count }), "個"]), el("small", { text: forecast }));
+              if (source.dataset.leafDamage) button.append(el("i.vtc-care-risk", { text: "!", "aria-hidden": "true" }));
               rail.append(button);
             } else {
               if (key !== "care-confirm") button.append(el("span.vtc-care-tool", { "aria-hidden": "true",
@@ -105,10 +112,13 @@ export const careView = {
             return { source, button, number };
           });
           ctrl.dataset.optional = String(choice.dataset.test === "care-pull-choice");
-          ctrl.replaceChildren(...(rail.childElementCount ? [rail, ...actions] : actions));
+          const risk = rail.querySelector(".vtc-care-risk");
+          const warning = risk ? [el("div.vtc-care-warning", [risk.cloneNode(true), "一気に替えると葉が傷みます"])] : [];
+          ctrl.replaceChildren(...(rail.childElementCount ? [rail, ...warning, ...actions] : actions));
         }
         for (const { source, button, number } of mirrored) {
           setFlag(button, "disabled", source.disabled);
+          if (source.dataset.test === "care-confirm") setText(button, textOf(source));
           if (!number) continue;
           setAttr(button, "aria-label", source.getAttribute("aria-label"));
           const pressed = source.getAttribute("aria-pressed");

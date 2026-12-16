@@ -63,7 +63,9 @@
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene .trpg-dice-row { margin: 18px 0; gap: 30px; zoom: 1; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-scene .trpg-die { width: 134px; height: 134px; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-dice-total .trpg-dice-grade { font-size: 28px; font-weight: 700; }
-#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-gauge { margin-bottom: 18px; }
+/* 目標のすぐ近くで印が止まっても、数字を覆わないよう帯の上に置く。 */
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-roll-gauge { margin: 46px 10px 10px; }
+#stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-roll-gauge-goal { top: auto; bottom: calc(100% + 2px); }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > :is(.trpg-roll-reward, .trpg-roll-special) { order: 3; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-modal-body > div > .trpg-rerolls { gap: 22px; margin-top: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-roll-stage .trpg-rerolls .trpg-reroll-choice {

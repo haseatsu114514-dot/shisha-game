@@ -587,6 +587,11 @@
       },
       "lines": [
         {
+          "type": "show_cg",
+          "cg_id": "cg_rio_epilogue",
+          "portrait_only": true
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "ショールームを閉めたあと、凛想さんが小さな紙を差し出した。"
@@ -615,6 +620,10 @@
           "speaker": "rio",
           "face": "smile",
           "text": "返事は今じゃなくていい。渡したかっただけ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -687,6 +696,13 @@
         {
           "speaker": "",
           "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_samechan_epilogue",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "怖い場面が来る前に、サメちゃんが俺の手を取った。"
         },
         {
@@ -698,6 +714,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "終わっても、そのままでいいですよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "samechan",
@@ -754,6 +774,13 @@
     {
       "dialogue_id": "epilogue_hiyori",
       "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_epilogue",
+          "portrait_only": true
+        },
         {
           "speaker": "",
           "face": "",
@@ -825,6 +852,10 @@
           "speaker": "",
           "face": "",
           "text": "ひよりさんが隣の座面をぽんと叩いた。メモは伏せたまま、二人でいただきますを言った。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "metadata": {
@@ -854,6 +885,12 @@
         "morning_call": [
           {"speaker": "hajime", "face": "smile", "text": "今日は俺だけ、五時間も先に進んでませんよ"},
           {"speaker": "noor", "face": "smile", "text": "覚えててくれたの？ 私がパンを焼いて、ハジメはもうお昼を食べてた朝"}
+        ],
+        "quiet_name": [
+          {"speaker": "", "face": "", "text": "ふいに、ヌールさんが黙った。じっと俺の顔を見ている。"},
+          {"speaker": "hajime", "face": "normal", "text": "……ヌール"},
+          {"speaker": "", "face": "", "text": "ひと呼吸おいて、指先にきゅっと力がこもった。"},
+          {"speaker": "noor", "face": "smile", "text": "……うん。ちょっと、黙ってみた"}
         ]
       },
       "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、目の前で一緒に待てるキッチンタイマー。朝のテレビ電話の「ハジメの一日、私より五時間も先に進んでる」は実際に読んでいれば返す。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。#5260: 砂丘の初デート（lover_noor_lv1「七から二」）を読んだ保存だけ、木目をなぞった後に、はじめが数えて二に戻す一往復（seven_two）を挟む。タイマーの設定は変えない。",
@@ -1036,7 +1073,8 @@
         {
           "speaker": "",
           "face": "",
-          "text": "もらった素焼きのハガルを出すと、ヌールさんは小さく笑って、俺の手を握った。"
+          "text": "もらった素焼きのハガルを出すと、ヌールさんは小さく笑って、俺の手を握った。",
+          "id": "noor_take_hand"
         }
       ]
     },
@@ -1073,6 +1111,16 @@
           "speaker": "",
           "face": "",
           "text": "言い終わる前に、つむぎが水のグラスを二つ運んでいった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "メニューをめくっては戻す友達の横で、連れてきたほうが水をひと口飲んだ。"
+        },
+        {
+          "speaker": "customer",
+          "face": "",
+          "text": "ゆっくり選べよ。俺、もっとかかったから"
         },
         {
           "speaker": "",
@@ -1239,7 +1287,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "閉店の少し前。奥まった席に、いつもの鉄仮面さんが座った。"
+          "text": "閉店の少し前。いつもの鉄仮面さんが、奥まった席にやってきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "今日は、鞄のほうが先に椅子に座った。"
         },
         {
           "speaker": "hajime",
@@ -1521,7 +1574,7 @@
     },
     {
       "dialogue_id": "ending_ten_years",
-      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。",
+      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。冒頭と封筒の tonari はカウンター、最後の店先は door。",
       "lines": [
         {
           "speaker": "",
@@ -1604,7 +1657,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "なるは、今もシーシャを続けてるのか分からない。噂では、パティシエとして活躍してるらしい。",
+          "text": "なるは、お菓子のパティスリーとして大成してる。今も吸ってるのか、やってるのかは、分からない。",
           "cue": "sweets"
         },
         {
@@ -1630,7 +1683,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "あの顔が、目に浮かぶ。たぶん、ちょっと上機嫌だったはずだ。"
+          "text": "あの顔が目に浮かんだ。「うまい」は自分で言いたくて、袋の裏に店までの道を描いてもらった。"
         },
         {
           "speaker": "",
@@ -1724,7 +1777,7 @@
           "speaker": "",
           "face": "",
           "text": "カレンダーをめくって、次の定休日と、その次の定休日に、リンゴを一つずつ描いた。",
-          "cue": "tonari"
+          "cue": "door"
         },
         {
           "speaker": "",

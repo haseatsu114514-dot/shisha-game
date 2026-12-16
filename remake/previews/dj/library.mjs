@@ -1,17 +1,13 @@
-import { TRACKS } from './tracks.mjs';
+import { TRACKS, courseTracks, artUrl } from './tracks.mjs';
+import { stretchTempo } from './master-tempo.mjs';
 import { loadClip } from './audio.mjs';
-
-const cover = key => `../../img/ui/dj/art-${TRACKS[key].art}.webp`;
+import { keyMatch } from './model.mjs';
 
 // The opening pair can be changed without starting a set or loading a full deck.
-export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
-  const menu = titleEl.querySelector('.title-menu'), exit = titleEl.querySelector('#title-exit');
-  const open = document.createElement('button'), panel = document.createElement('section');
-  open.type = 'button';
-  open.id = 'title-library';
-  open.setAttribute('aria-haspopup', 'dialog');
-  open.innerHTML = '<span aria-hidden="true"><img alt=""><img alt=""></span>最初の2曲を選ぶ<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-  menu.querySelector('#title-best').before(open);
+export function createLibrary(titleEl, { party, opening, volume, muted, onToggle, onChange }) {
+  const crate = courseTracks(party);
+  const menu = titleEl.querySelector('.title-menu');
+  const open = titleEl.querySelector('#title-library'), panel = document.createElement('section');
   panel.id = 'library';
   panel.hidden = true;
   panel.setAttribute('role', 'dialog');
@@ -20,11 +16,12 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   panel.innerHTML = `
     <div class="library-heading">
       <button type="button" id="library-back" aria-label="変更せずにタイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <h2 id="library-title">最初の2曲を選ぶ</h2><span>${Object.keys(TRACKS).length}曲</span>
+      <h2 id="library-title">最初にかける曲</h2><span>${crate.length}曲</span>
     </div>
+    <div class="library-party"><b></b><span></span></div>
     <div class="library-slots">
-      <button type="button" id="library-a" class="a"><b>A</b><span>1曲目<strong></strong></span></button>
-      <button type="button" id="library-b" class="b"><b>B</b><span>2曲目<strong></strong></span></button>
+      <button type="button" id="library-a" class="a"><b>A</b><span>1曲目 <em></em><strong></strong></span></button>
+      <button type="button" id="library-b" class="b"><b>B</b><span>2曲目 <em></em><strong></strong></span></button>
     </div>
     <div class="library-tools">
       <p class="library-hint" aria-live="polite"></p>
@@ -35,7 +32,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     <div class="library-grid" id="library-grid" role="group" aria-label="曲の一覧"></div>
     <div class="library-actions">
       <button type="button" id="library-reset" aria-label="初期の2曲に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg>初期に戻す</button>
-      <button type="button" id="library-apply" class="gold">この2曲に決定</button>
+      <button type="button" id="library-apply">この曲順に決定</button>
     </div>`;
   titleEl.append(panel);
 
@@ -44,7 +41,7 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   const back = panel.querySelector('#library-back'), apply = panel.querySelector('#library-apply');
   const slots = [...panel.querySelectorAll('.library-slots button')];
   const canListen = !muted && volume > 0 && !!globalThis.AudioContext;
-  let pair = [...tracks], draft, active;
+  let pair = [...opening], draft, active;
   let context, source, pending;
 
   function stop() {
@@ -65,15 +62,19 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     const request = pending = new AbortController();
     try {
       context ??= new AudioContext();
-      const [buffer] = await Promise.all([loadClip(context, key, request.signal, 'high'), context.resume()]);
+      const [clip] = await Promise.all([loadClip(context, key, request.signal, 'high'), context.resume()]);
+      if (request.signal.aborted) return;
+      const bpm = TRACKS[key].bpm, ratio = TRACKS[draft[0]].bpm / bpm;
+      const buffer = await stretchTempo(context, clip, ratio, request.signal, 0, bpm);
       if (request.signal.aborted) return;
       const gain = context.createGain(), now = context.currentTime;
       source = context.createBufferSource();
       source.buffer = buffer;
+      const duration = buffer.duration;
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(volume, now + .04);
-      gain.gain.setValueAtTime(volume, now + buffer.duration - .2);
-      gain.gain.linearRampToValueAtTime(0, now + buffer.duration);
+      gain.gain.setValueAtTime(volume, now + duration - .2);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
       source.connect(gain).connect(context.destination);
       button.classList.add('listening');
       source.onended = () => {
@@ -87,12 +88,13 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     }
   }
 
-  const covers = Object.entries(TRACKS).map(([key, track]) => {
+  const covers = crate.map(key => {
+    const track = TRACKS[key];
     const button = document.createElement('button');
     button.className = 'library-cover';
     button.type = 'button';
     button.dataset.track = key;
-    button.innerHTML = `<img loading="lazy" alt="" src="${cover(key)}"><span></span>`;
+    button.innerHTML = `<img loading="lazy" alt="" src="${artUrl(key)}"><span></span><small>${track.genre} · 勢い${track.energy}</small>`;
     button.querySelector('span').textContent = track.title;
     button.addEventListener('click', () => {
       stop();
@@ -143,9 +145,13 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
   function render() {
     slots.forEach((slot, i) => {
       slot.setAttribute('aria-pressed', String(i === active));
-      slot.querySelector('strong').textContent = TRACKS[draft[i]].title;
+      const track = TRACKS[draft[i]], bpm = TRACKS[draft[0]].bpm;
+      slot.querySelector('strong').textContent = track.title;
+      slot.querySelector('em').textContent = (track.bpm === bpm ? '' : track.bpm + '→') + bpm + ' BPM';
     });
-    hint.textContent = `${active + 1}曲目を選ぼう${canListen ? '　♪ 試聴できます' : ''}`;
+    panel.querySelector('.library-party b').textContent = party.name;
+    panel.querySelector('.library-party span').textContent = party.genres.join(' / ') + ' 限定';
+    hint.textContent = `${active + 1}曲目を選ぼう${!keyMatch(...draft) ? '　キー不一致 −4点' : canListen ? '　♪ 試聴できます' : ''}`;
     for (const button of covers) {
       const i = draft.indexOf(button.dataset.track);
       button.dataset.deck = ['A', 'B'][i] ?? '';
@@ -153,19 +159,24 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     }
   }
   function showPair() {
-    open.querySelectorAll('img').forEach((image, i) => { image.src = cover(pair[i]); });
+    open.querySelectorAll('.opening-slot').forEach((slot, i) => {
+      slot.querySelector('img').src = artUrl(pair[i]);
+      slot.querySelector('b').textContent = TRACKS[pair[i]].title;
+    });
   }
   function close() {
     if (panel.hidden) return;
     silence();
     panel.hidden = true;
-    menu.inert = exit.inert = false;
+    menu.inert = false;
+    onToggle(false);
     open.focus({ preventScroll: true });
   }
   open.addEventListener('click', () => {
     draft = [...pair]; active = 0; render();
     panel.hidden = false;
-    menu.inert = exit.inert = true;
+    menu.inert = true;
+    onToggle(true);
     // Leave jackets unloaded on the title, then fetch even the last row for quick scrolling.
     grid.querySelectorAll('img[loading=lazy]').forEach(image => { image.loading = 'eager'; });
     grid.scrollTop = 0;
@@ -176,12 +187,12 @@ export function createLibrary(titleEl, { tracks, volume, muted, onChange }) {
     stop(); active = i; render();
   }));
   reset.addEventListener('click', () => {
-    stop(); draft = [...tracks]; active = 0; render();
+    stop(); draft = [...party.tracks]; active = 0; render();
     grid.scrollTop = 0;
     updateMore();
   });
   apply.addEventListener('click', () => {
-    pair = [...draft]; showPair(); close(); onChange([...pair]);
+    pair = [...draft]; showPair(); onChange([...pair]); close();
   });
   back.addEventListener('click', close);
   panel.addEventListener('keydown', event => {

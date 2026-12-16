@@ -3,7 +3,7 @@
 // DJ は本体のページ（remake/previews/dj/）で両方の皿と横フェーダーを一度に操作できること。
 import assert from "node:assert/strict";
 import { baseURL, suite } from "./support.mjs";
-import { startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
+import { assertTrpgRerolls, startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const SHORT = { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true };
@@ -262,7 +262,7 @@ await suite("portrait-games", async check => {
             assert.match(await guide.innerText(), /「戻す」か「進める」を長押し/);
             assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
           } else if (target === ".pads") {
-            assert.match(await guide.innerText(), /光ったら長押し、０で離そう/);
+            assert.match(await guide.innerText(), /タップでON、もう一度でOFF.*１拍目.*かけっぱなし/);
           } else if (target === ".heat") {
             assert.match(await guide.innerText(), /聴き比べ[\s\S]*リクエスト[\s\S]*チャレンジ/);
           } else if (target === "#platter-a") {
@@ -322,17 +322,23 @@ await suite("portrait-games", async check => {
       assert.equal(await page.locator(".point.play:visible").getAttribute("id"), "point-play-b");
       assert.match(await page.locator("#coaching").innerText(), /右の ▶/);
       await layout(initial);
-      await press("#play-b");
+      // 入りで早押し・遅押しを作る。操作後に人工的に曲をずらさず、
+      // 実際の音声クロックに合わせてボタンを押す。
+      const ahead = suffix !== "short";
+      await page.evaluate(async () => { window.__djSnapshot = (await import("./app.mjs")).snapshot; });
+      await page.waitForFunction(offset => {
+        const s = window.__djSnapshot();
+        if (s.phase !== "cue" || s.beats[0] < s.cue.start + offset) return false;
+        document.getElementById("play-b").click();
+        return true;
+      }, ahead ? -.32 : .22, { polling: 8, timeout: 6000 });
       await page.waitForFunction(() => !document.getElementById("guide").hidden && !document.getElementById("nudge-back").disabled, null, { timeout: 30000 });
       assert(await page.locator("#nudge-fwd").isEnabled());
-      assert.equal(await page.locator(".nudge:visible").count(), 0, "the buttons stay out of sight while the beat matches");
-      await layout(initial);
 
       // 早い曲は「戻す」、遅い曲は「進める」。光る側を長押しすると、入れた皿がその向きに回る。
-      const ahead = suffix !== "short";
       const button = ahead ? "#nudge-back" : "#nudge-fwd", label = ahead ? "戻す" : "進める";
-      assert.equal(await page.evaluate(amount => window.__dj.slip(amount), ahead ? 0.22 : -0.22), true);
-      await page.waitForFunction(() => document.getElementById("beat").dataset.state === "off", null, { timeout: 8000 });
+      assert.equal(await page.locator("#beat").getAttribute("data-state"), "off");
+      assert.match(await page.locator("#coaching").innerText(), /直せ！/);
       await layout(initial);
       assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
       assert.equal(await page.locator(".nudge.go").textContent(), label, "only the button that fixes it glows");
@@ -354,6 +360,8 @@ await suite("portrait-games", async check => {
       const after = await spin();
       assert((ahead ? before - after : after - before) > 30, "the incoming platter turned in the correction direction");
       assert.equal(await page.locator(".nudge:visible").count(), 0, "the correction controls disappear when the tracks match");
+      const corrected = await page.evaluate(async () => (await import("./app.mjs")).snapshot());
+      assert(Math.abs(corrected.sync.error) < 1e-6, "the hold put both decks on the same beat");
       assert.notEqual(await page.locator("#beat").getAttribute("data-state"), "off", "the beat meter is out of the slip");
       await layout(initial);
     }, { ...options, pageEntry: `${baseURL}previews/dj/index.html?set=1&mute=${options.hasTouch ? 1 : 0}`, pageReadySelector: "#title-start" });
@@ -411,7 +419,7 @@ await suite("portrait-games", async check => {
   }, { ...PHONE, pageEntry: frame("trpg.html?jump=explore"), pageReadySelector: '[data-test="trpg-book-spread"]' });
 
   // ボドゲカフェのスキルは、ダイス劇場の中で選ぶ（VPG29）: 振る前の窓に助力の札は無く、振ると劇場の幕の上で「スキルを使う？」。
-  // 使うと助力のスキルのカットインから投げ込まれ、振り直せる出目なら劇場の中で「振り直す？」（1個目・2個目）が出る。
+  // 使うと助力のスキルのカットインから投げ込まれ、振り直せる出目なら劇場の中で「振り直す？」（小さい目）が出る。
   // 「振り直す？」には、合計が出目と補正の足し算だと分かる式（VPG30）。題は窓の縁に掛からない（VPG32）。画面の字は「切り札」でなく「スキル」（VPG31）
   // 振り直すと、その1個だけを劇場で投げ直し、後の窓は評価の一言・合計・続けるだけ（VPG28）
   await check("trpg-portrait-skills-are-chosen-in-the-dice-show", async page => {
@@ -447,12 +455,13 @@ await suite("portrait-games", async check => {
     await support.tap();
     // 劇場（助力のカットイン → 投げ込み）。振り直せる出目なら、劇場の中で選ぶ札が出る
     const reached = await Promise.race([
-      vis('[data-test="trpg-show-reroll-0"]').waitFor({ timeout: 20000 }).then(() => "reroll"),
+      vis('[data-test^="trpg-show-reroll-"]').waitFor({ timeout: 20000 }).then(() => "reroll"),
       vis('[data-test="trpg-settle"]').waitFor({ timeout: 20000 }).then(() => "settle"),
     ]);
     assert.equal(reached, "reroll", "the seeded throw misses, so the reroll is offered in the show");
     assert.equal(await page.evaluate(() => window.__trpg.state && document.querySelectorAll(".trpg-rerolls").length), 0, "the window does not offer the reroll");
-    await boxesInside(page, ['[data-test="trpg-show-reroll-0"]', '[data-test="trpg-show-reroll-1"]', '[data-test="trpg-show-keep"]'], { tap: 44 });
+    const rerolls = await assertTrpgRerolls(page);
+    await boxesInside(page, [...rerolls, "trpg-show-keep"].map(id => `[data-test="${id}"]`), { tap: 44 });
     // 合計は「出目＋出目＋補正」。補正の札に、何が足されたか（能力・助力）と数が出る
     const eq = await page.evaluate(() => {
       const node = document.querySelector('[data-test="trpg-show-equation"]');
@@ -463,8 +472,9 @@ await suite("portrait-games", async check => {
     assert.equal(eq.dice[0] + eq.dice[1] + eq.bonus, eq.total, "dice + bonus = total");
     assert.match(eq.parts, /助力＋7/, "the bonus says what was added");
     await boxesInside(page, ['[data-test="trpg-show-equation"]']);
-    await vis('[data-test="trpg-show-reroll-1"]').tap();
-    await page.waitForFunction(() => document.querySelector('.trpg-roll-show[data-thrown="1"]'), null, { timeout: 5000 });
+    const lower = eq.dice.indexOf(Math.min(...eq.dice));
+    await vis(`[data-test="trpg-show-reroll-${lower}"]`).tap();
+    await page.locator(`.trpg-roll-show[data-thrown="${lower}"]`).waitFor({ timeout: 5000 });
     await vis('[data-test="trpg-settle"]').waitFor({ timeout: 20000 });
     // 後の窓: 出目・式・ゲージ・内訳は繰り返さない
     for (const hidden of [".trpg-roll-stage .trpg-roll-scene", ".trpg-roll-stage .trpg-roll-gauge", ".trpg-roll-stage .trpg-roll-receipts"]) {

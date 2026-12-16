@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Straight &amp; Ruff</title>
+  <defs>
+    <pattern id="ink" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <circle cx="3" cy="3" r="2.7" fill="#201d24"/>
+    </pattern>
+    <path id="lip" d="M-25 189Q35 149 66 154T144 156Q174 156 208 180Q238 155 266 156T337 178Q382 191 425 173Q310 245 252 253T136 250Q89 245-25 189"/>
+  </defs>
+  <path fill="#f7eed2" d="M0 0H400V400H0Z"/>
+  <path fill="#1a1917" d="M0 0H400V14L365 18L330 15L262 19L206 17L32 25L0 28ZM0 125L73 123L146 129L191 121L182 129L265 127L316 121L400 118V364L296 369L301 365L244 369L175 366L109 361L45 365L28 360L0 362Z"/>
+  <g font-family="Arial, sans-serif" font-weight="900">
+    <text x="7" y="113" font-size="114" letter-spacing="-5" textLength="382" lengthAdjust="spacingAndGlyphs" stroke="#1a1917" stroke-width="3" fill="#1a1917" transform="rotate(-1 200 74)">STRAIGHT</text>
+    <text x="18" y="391" fill="#1a1917" font-size="25" letter-spacing="2">BAUCHAMP</text>
+    <text x="381" y="388" text-anchor="end" fill="#1a1917" font-size="14">SEAM / SCD-11</text>
+  </g>
+  <g transform="rotate(-7 205 210)">
+    <use href="#lip" fill="#f63724"/>
+    <use href="#lip" fill="url(#ink)" opacity=".55"/>
+    <path fill="#fa3423" d="M-5 186Q93 257 198 235Q272 220 410 186Q292 303 198 297T-5 186"/>
+    <path fill="#181814" d="M11 187Q87 174 137 185T207 200Q244 174 287 186Q339 199 383 188Q271 264 207 265Q89 261 11 187"/>
+    <path fill="#f7eed2" d="M58 183L88 184L91 203L71 199ZM93 184L117 185L131 238L106 212ZM121 185L143 189L149 210L128 207ZM147 190L173 196L173 215L150 213ZM177 197L206 201L203 222L175 219ZM210 201L240 190L238 218L209 223ZM245 189L271 187L266 210L244 217ZM276 187L296 190L289 206L269 210ZM300 191L325 193L292 235ZM328 193L350 193L334 202L320 204Z"/>
+    <path fill="#fa3423" d="M90 264Q154 225 213 254Q261 219 292 240L265 263L159 281Z"/>
+    <path fill="#181814" d="M173 246L214 255L205 276L200 259Z"/>
+  </g>
+  <g transform="rotate(-10 76 266)">
+    <path fill="#ffe62b" d="M17 226L107 221L112 313L15 319Z"/>
+    <text x="18" y="304" font-size="102" font-weight="bold" font-family="Georgia, serif" fill="#191917">&amp;</text>
+  </g>
+  <g fill="none" stroke="#f7eed2" stroke-width="15" stroke-linejoin="bevel" transform="rotate(-8 231 300)">
+    <path d="M110 340L139 245M124 258Q204 220 180 270Q174 288 122 300L171 342M215 252Q159 415 259 256M253 362L280 251L336 247M267 303L313 292M312 357L341 249L403 245M323 307L375 289"/>
+  </g>
+  <path stroke="#1a1917" stroke-width="1.5" d="M104 344L136 289M173 333L195 277M334 253L355 224M280 310L301 307M248 336L264 308M118 261L164 249"/>
+</svg>

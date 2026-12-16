@@ -67,6 +67,31 @@ const assertSpeedo = async page => {
 };
 
 await suite("desert-ride", async check => {
+  await check("sandboard-astra-menu-and-practice-audio", async page => {
+    const mood = name => page.locator(`.noor[data-expression="${name}"] img`).waitFor();
+    await mood("smile");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("normal");
+    assert.match(await page.locator(".talk").innerText(), /隙間/);
+    await page.locator('[data-level="hard"]').tap();
+    await mood("serious");
+    await page.locator('[data-do="tip"]').tap();
+    await mood("blush");
+    assert.match(await page.locator(".talk").innerText(), /ブースト/);
+    const warmed = await page.evaluate(() => performance.getEntriesByType("resource")
+      .filter(entry => entry.name.includes("/se/desert_ride/")).map(entry => entry.name));
+    assert.deepEqual(warmed, [], "the title does not preload the race sound bank");
+    await Promise.all([
+      page.waitForRequest("**/assets/audio/se/desert_ride/slide_sand.bgm"),
+      page.locator('[data-do="practice"]').tap(),
+    ]);
+    await page.locator("#lesson").waitFor();
+    await page.locator('[data-do="pause"]').tap();
+    await page.locator('[data-do="home"]').tap();
+    await mood("serious");
+  }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
+    pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
     page.on("request", request => {
@@ -990,6 +1015,16 @@ await suite("desert-ride", async check => {
     await action("home").click();
     assert.equal(await level("easy").getAttribute("aria-pressed"), "true");
     for (const id of ["normal", "hard"]) assert.equal(await level(id).getAttribute("data-do"), "tier-lock");
+    const speech = frame.locator(".talk");
+    assert.match(await speech.innerText(), /ヌール[\s\S]*初級/);
+    await action("tip").click();
+    assert.match(await speech.innerText(), /隙間/);
+    await level("hard").click();
+    assert.match(await speech.innerText(), /中級で私に勝/);
+    assert.equal(await level("easy").getAttribute("aria-pressed"), "true", "a locked tier changes the advice, not the selection");
+    assert.match(await action("race").innerText(), /初級/);
+    await action("intro").click();
+    assert.match(await speech.innerText(), /初級/);
     await action("help").click();
     assert.match(await frame.locator(".guide").innerText(), /空中で左右を押して回転/);
     await action("home").click();
@@ -1014,6 +1049,10 @@ await suite("desert-ride", async check => {
     assert.match(await level("easy").innerText(), /✓/);
     await level("normal").click();
     assert.equal(await level("normal").getAttribute("aria-pressed"), "true");
+    assert.match(await speech.innerText(), /中級/);
+    await action("tip").click();
+    assert.match(await speech.innerText(), /着地/);
+    assert.match(await action("race").innerText(), /中級/);
     // 選択は iframe から postMessage で届く。親の段の記録に反映されてから検査する。
     await page.waitForFunction(() => window.__remake.state.growth.playTiers.desert.last === "normal");
     assert.equal((await get(page)).growth.playTiers.desert.last, "normal", "the chosen tier is remembered in the save");
@@ -1044,6 +1083,9 @@ await suite("desert-ride", async check => {
     assert.match(guide, /上級でヌールに勝つと隠しレース/);
     await action("home").click();
     await level("hard").click();
+    assert.match(await speech.innerText(), /上級/);
+    await action("tip").click();
+    assert.match(await speech.innerText(), /ブースト/);
     await finish("race", "expert");
     assert.match(await frame.locator(".panel > small").innerText(), /上級/);
     assert.match(await result(), /サンドボードの上級をクリア！ 火種が1つ届く。/);

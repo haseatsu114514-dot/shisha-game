@@ -4,7 +4,8 @@
 // →真エンドを確定するスタッフロール→タイトル復帰までを、
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
+import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { readTenYears } from "./ten_years.mjs";
 import { travelToCity, stationFares } from "./station_helpers.mjs";
 
@@ -1186,7 +1187,7 @@ await suite("ch5-full-flow", async check => {
     assert(shopLines.includes("理解の早い子") && shopLines.includes("日本に帰ったんじゃ") && !shopLines.includes("見せたいもの"),
       `the reunion for players who saw the race: ${shopLines.join(" / ")}`);
 
-    // 第4章で一度走った・砂丘へ一度出かけた: 両方出る（最初の再会まで新着の印）。カフェ・オアシスは締めくくりまで出る
+    // 第4章で一度走った・砂丘へ一度出かけた: 両方出る。レース場では再会の次に写真の話もある。
     await seedDubai({ stage: 3, meetDay: 47, inviteDay: 48, watched: true, plays: 1, lastPlayDay: 49,
       best: { total: 61, rank: 3, grade: "B", time: 53.2, chapter: 4, day: 49 } },
     { v: 2, talks: 4, chats: 0, lastTalkDay: 9, outings: 1, lastOutingDay: 5 });
@@ -1222,7 +1223,21 @@ await suite("ch5-full-flow", async check => {
     assert.equal(await page.locator(dt("map-go")).count(), 0, "No race at night");
     await visit("ch5_dubai_guest");
     await dubaiMap(61, 0);
-    assert.equal(await page.locator(`${dt("pin-ch4_dubai_camel")} .evt-badge`).count(), 0, "The track is not new after the reunion");
+    const trackBadge = page.locator(`${dt("pin-ch4_dubai_camel")} .evt-badge`);
+    assert(!ids.includes("ch5_dubai_camel_photo"), "Save the photo for the next visit");
+    assert.equal(await trackBadge.count(), 1, "The unread photo is marked after the reunion");
+    // 写真を見て出走せずに戻る。もう一度訪ねても再会も写真も繰り返さず、砂丘に行ける。
+    for (let visitNumber = 1; visitNumber <= 2; visitNumber++) {
+      await visit("ch4_dubai_camel");
+      await page.locator(dt("camel-title")).waitFor({ timeout: 60000 });
+      await page.locator(dt("camel-close")).click();
+      await dubaiMap(61, 0);
+      const seen = await entered();
+      assert.deepEqual(seen.filter(id => id === "ch5_dubai_camel_again" || id === "ch5_dubai_camel_photo"),
+        ["ch5_dubai_camel_again", "ch5_dubai_camel_photo"], `track return ${visitNumber}: each scene plays once`);
+      assert.equal((await get(page)).flags._ch5_dubai_camel_photo, true);
+      assert.equal(await trackBadge.count(), 0, "No new event after the photo");
+    }
     // 昼: ヌールと砂丘へ → 再会の場面（デスク）→ 2回目からのツアー代 → 滑って夕日 → 同じ日の夜
     before = await get(page);
     await visit("ch4_dubai_dunes");
@@ -1508,6 +1523,47 @@ await suite("ch5-full-flow", async check => {
     assert.equal(gallery, true, "The gallery records the route as 恋人成立");
   });
 
+  await check("chapter-five-sendoff-bgm", async page => {
+    await seedChapterFive(page);
+    const sound = await page.evaluateHandle(async () => {
+      const { state, config } = await import("./js/core/state.js");
+      const { currentBgm, bgmDuckLevel } = await import("./js/core/audio.js");
+      const { hooks } = await import("./js/vn/engine.js");
+      config.bgmVolume = 0.5;
+      Object.assign(state, { phase: "tournament", day: 52 });
+      Object.assign(state.flags, { _ch5_match_started: true, _ch5_match_scheduled: true });
+      Object.assign(state.flags._ch5, { part: "match", scheduleDecision: "decide" });
+      Object.assign(state.flags._ch5.read, { ch5_schedule_contact: true, ch5_tsumugi_menu_board: true });
+      const levels = [];
+      hooks.onLine = (id, line) => {
+        if (id === "ch5_match_day_arrival") levels.push([line.text, currentBgm(), bgmDuckLevel()]);
+      };
+      await (await import("./js/chapters/ch5.js")).resumeChapterFive();
+      return levels;
+    });
+    const read = page.locator(".vt-shell").getByText("続きを読む", { exact: true });
+    await read.tap();
+    await page.locator("#vn.active").waitFor({ state: "attached" });
+    await page.waitForFunction(lines => lines.length, sound);
+    assert.deepEqual((await sound.jsonValue())[0].slice(1), ["tonari", 0.355]);
+    // 見送り中に同じ未読の保存を開き直す。店の曲が同じでも減衰を残さない。
+    assert.equal(await page.evaluate(async () => {
+      await (await import("./js/chapters/ch5.js")).resumeChapterFive();
+      return (await import("./js/core/audio.js")).bgmDuckLevel();
+    }), 1);
+    await arm(page);
+    await read.tap();
+    await committed(page, "ch5_match_day_arrival");
+    const levels = await sound.jsonValue();
+    const arrival = levels.findIndex(([text]) => text?.startsWith("SMOKE LABに着いた"));
+    assert(arrival > 0 && levels.some(([text]) => isSendoff(text)));
+    assert(levels.length > arrival + 1);
+    for (const [i, [text, key, level]] of levels.entries()) {
+      assert.deepEqual([key, level], i <= arrival ? ["tonari", 0.355] : ["bgm_smoke_lab", 1], text);
+    }
+  }, { pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
   await check("chapter-five-legacy-blackboard-controls-send-off", async page => {
     for (const readBoard of [false, true]) {
       await page.evaluate(async readBoard => {
@@ -1682,7 +1738,7 @@ await suite("ch5-full-flow", async check => {
     const order = ["三ヶ月目に決めた名前は、もう書けなかった。あれは、俺ひとりの城の名前だった。",
       "スミさん。tonariって、どうしてこの名前なんですか", "客の隣に座れる店にしたかった……それだけだ",
       "別の日。閉店後、栞さんの部屋で遅い夕飯を作った。", "返事を聞きながら、もう一つボウルを出す。",
-      "閉店の少し前。奥まった席に、いつもの鉄仮面さんが座った。",
+      "閉店の少し前。いつもの鉄仮面さんが、奥まった席にやってきた。",
       "客が帰ったあと、カウンターのいちばん古いトロフィーを拭いた。",
       "戸締まり、頼める？ 明日の朝、返して",
       "スミさんが、昔からそうしてきたように。",

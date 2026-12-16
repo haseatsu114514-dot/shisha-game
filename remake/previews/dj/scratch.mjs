@@ -1,5 +1,5 @@
 // Small, local samples for the performance break. Keep the audio RNG separate from
-// the one that decides the next song and whether a beat slips.
+// the one that decides the next song.
 function noise(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -11,7 +11,7 @@ function noise(seed) {
  * Reverse it once here because negative playback rates aren't portable in Web Audio. */
 export function scratchCut(context, track, beat, deck) {
   if (!track?.buffer?.copyFromChannel && !track?.samples) return null;
-  const rate = context.sampleRate, duration = 60 / track.nativeBpm;
+  const rate = track.buffer?.sampleRate || context.sampleRate, duration = 60 / track.nativeBpm;
   const length = Math.round(duration * rate), center = track.firstBeat + beat * duration;
   const size = track.buffer?.length ?? track.samples.length;
   const offset = Math.max(0, Math.min(Math.round(center * rate - length / 2), size - length));

@@ -3,6 +3,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 // 第2章の自由日。日常の消費・練習・保存・LIME・就寝は既存calendarを使う。
 import { DB, bgUrl } from "../core/data.js";
+import { silenceBgm } from "../core/audio.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { addMoney, addStamina, earnStat, gainAffinity, visitAffinity, affinityLevel } from "../core/stats.js";
 import { imageReady, setBg, toast, withScenePreparation } from "../core/ui.js";
@@ -203,12 +204,12 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
  * 柚ヶ谷の店・支店・外出先への来店（第2章と、第3・4章の出発前の準備期間 chapters/departure-prep.js）。
  * 第2章の地元の店で読む本編（VOL13）も、ここで先に受け持つ（第2章だけ）。
  */
-export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, meetRoamerNow = null }) {
+export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = null, meetRoamerNow = null }) {
   if (spot.unavailable) return { used: false, exerted: false };
   const storyVisit = spot.kind === "rival" && (spot.region || "home") === "home" ? storyVisitDue(state, spot.charId) : null;
   if (storyVisit) return visitStoryAtHome(spot, storyVisit, { staminaGuard });
   // 第2章の大会準備で一台作る（VOL13・ch2-craft-prep.js）。「いつものtonari」なら通常の tonari メニューへ（null）。
-  const craftPrep = spot.kind === "tonari" ? craftPrepDue(state) : null;
+  const craftPrep = !work && spot.kind === "tonari" ? craftPrepDue(state) : null;
   if (craftPrep) return offerCraftPrep(craftPrep, {
     staminaGuard, bg: bgRef("bg_tonari_inside"), trial: strawberryTrialReady(state, DB.dialogues),
   });
@@ -295,8 +296,14 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     // 常連の集まりの♥2は、ライブの夜にもう来られない時期だけ、余りチケットを渡さない終わり方にする（#5268）
     const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags)
       : scene === KURAUDO_TICKET_SCENE ? kuraudoTicketScript(dialogue, kuraudoLiveAhead(state)) : dialogue;
-    const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
-    if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    // ♥5「嘘」は店の音楽を止めて聴く。中断やLOADでもミュートだけを解き、新しい曲を上書きしない。
+    const release = scene === "ch2_kuraudo_sixth" ? silenceBgm() : null;
+    try {
+      const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
+      if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    } finally {
+      release?.();
+    }
   }
   // 街の遊び場の紹介は、第2章でその店へ初めて通った回の最後に一度だけ（VOL13）。
   // 第3・4章の出発前の準備期間では読まない（紹介の記録が付かず、毎回読み直しになるため）。

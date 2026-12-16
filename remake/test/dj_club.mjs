@@ -18,7 +18,7 @@ const msg = (set, rank, total, floor = 80) => ({ type: "dj-result", set, rank, t
 
 check("sets mirror the preview's SET list; ranks S > A > B > C", () => {
   assert.deepEqual(dj.DJ_SETS.map(s => [s.id, s.name]), [[1, "SET 1"], [2, "SET 2"], [3, "SET 3"]]);
-  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 4]);
+  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 5]);
   assert.deepEqual(dj.DJ_RANKS, ["C", "B", "A", "S"]);
 });
 check("readDjResult accepts only well-formed results for the requested set", () => {
@@ -201,7 +201,7 @@ check("SBD39: an A (or S) best gives one sense ember at bedtime, once; B does no
 });
 check("three tiers (#3779): SET 1/2/3 are easy/normal/hard, B or better clears, the top tier gives one white fire once", () => {
   assert.deepEqual(dj.DJ_SETS.map(set => set.tier), ["easy", "normal", "hard"]);
-  assert.deepEqual(dj.DJ_SETS.map(dj.djSetNote), ["ズレなし", "たまにズレる", "ときどきズレる"], "the tier name replaces 入門／本命／上級");
+  assert.deepEqual(dj.DJ_SETS.map(dj.djSetNote), ["判定は広め", "判定は標準", "判定は狭め"], "omit the tier name when already displayed separately");
   const s = { chapter: 3, flags: {}, trpg: { cleared: {} }, kuji: {} };
   assert.deepEqual(dj.recordDjResult(s, msg(1, "C", 40)).tiers, [], "C does not clear");
   assert.deepEqual(dj.recordDjResult(s, msg(1, "B", 60)).tiers, ["easy"]);
@@ -222,11 +222,65 @@ check("state.dj survives save and load without a schema change", () => {
   assert.ok(core.load());
   assert.deepEqual(dj.djRecords(core.state).sets[1].best.rank, "A"); assert.equal(core.state.dj.bestRank, "A");
 });
+check("each party keeps its own opener across results and save/load, including the two sharing SET 1", () => {
+  core.setState(core.newState());
+  const s = core.state, before = dj.djRecords(s);
+  for (const { party } of dj.DJ_COURSES) {
+    assert.equal(dj.djOpening(s, party), null);
+    const pair = [...party.tracks].reverse();
+    assert(dj.saveDjOpening(s, party, pair));
+    assert.equal(dj.saveDjOpening(s, party.id, pair), false, "no duplicate save");
+    pair.reverse();
+    assert.deepEqual(dj.djOpening(s, party), [...party.tracks].reverse(), "the saved pair is a copy");
+  }
+  assert.deepEqual(dj.djRecords(s), before);
+  assert(!dj.djSetOpen(s, 2), "choosing records does not clear SET 1");
+  dj.recordDjResult(s, msg(1, "A", 84));
+  core.save();
+  core.setState(core.newState());
+  assert(core.load());
+  for (const { id, party } of dj.DJ_COURSES) {
+    const pair = dj.djOpening(core.state, party);
+    assert.deepEqual(pair, [...party.tracks].reverse());
+    assert.equal(new URL(dj.djUrl(id, { party: party.id, opening: pair })).searchParams.get("opening"), pair.join(","));
+    pair.reverse();
+    assert.deepEqual(dj.djOpening(core.state, party.id), [...party.tracks].reverse(), "edits stay in the draft");
+  }
+  const [regular, guest] = dj.DJ_COURSES;
+  assert(dj.saveDjOpening(core.state, regular.party, regular.party.tracks));
+  assert.deepEqual(dj.djOpening(core.state, guest.party), [...guest.party.tracks].reverse());
+  assert.equal(dj.djRecords(core.state).sets[1].best.total, 84);
+  assert(dj.djSetOpen(core.state, 2));
+});
+check("unknown, duplicate or out-of-genre tracks are never saved or passed to the player", () => {
+  const party = dj.DJ_COURSES[0].party;
+  for (const pair of [null, "bad", ["boogie"], ["boogie", "boogie"], ["boogie", "removed"], ["coastLight", "highWire"], [...party.tracks, "boogie"]]) {
+    const s = { dj: { openings: { [party.id]: pair } } };
+    assert.equal(dj.djOpening(s, party), null, "a bad old pair falls back to the recommendation");
+    const clean = {};
+    assert(!dj.saveDjOpening(clean, party, pair));
+    assert.deepEqual(clean, {});
+    assert.equal(new URL(dj.djUrl(1, { opening: pair })).searchParams.get("opening"), null);
+  }
+  assert(!dj.saveDjOpening({}, "unknown", party.tracks));
+  const bad = dj.djUrl(2, { party: "festival", opening: ["coastLight", "highWire"] });
+  assert.equal(new URL(bad).searchParams.get("opening"), null, "the actual course determines the allowed genres");
+});
 check("djUrl passes the set, embed flag and the game's mute / BGM volume", () => {
   const url = new URL(dj.djUrl(2, { muted: true, volume: 1.4 }));
   assert.ok(url.pathname.endsWith("/remake/previews/dj/index.html"));
   assert.deepEqual([url.searchParams.get("set"), url.searchParams.get("embed"), url.searchParams.get("mute"), url.searchParams.get("vol")], ["2", "1", "1", "1"]);
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("mute"), null);
+});
+check("club courses keep the three save slots and only offer the festival on SET 1", () => {
+  assert.deepEqual(dj.DJ_COURSES.map(c => [c.id, c.tracks, c.party.genres]), [
+    [1, 3, ["House", "Disco"]], [1, 3, ["EDM", "House"]],
+    [2, 4, ["Techno", "Trance"]], [3, 5, ["Synthwave", "Breaks"]],
+  ]);
+  const requested = (set, party) => new URL(dj.djUrl(set, { party })).searchParams.get("party");
+  assert.equal(requested(1, "festival"), "festival");
+  assert.equal(requested(1, "unknown"), null);
+  for (const id of [2, 3]) assert.equal(requested(id, "festival"), null);
 });
 check("djUrl passes the player's best total for the set only when there is one (DJF07)", () => {
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("best"), null);

@@ -38,6 +38,7 @@ const wishOf = (s, tableId) => s.guests[at(s, tableId).guestId].order;
 
 test("店舗データ集約: tonari・mukai・dubai が1か所（FLOOR_VENUES）に揃い、舞台・保存フラグ・夜定義が整合する", () => {
   assert.deepEqual([...FLOOR_VENUE_IDS], ["tonari", "mukai", "dubai"]);
+  assert.deepEqual(FLOOR_VENUE_IDS.map(id => floorVenue(id).bgm), ["tonari", "bgm_map", "bgm_dubai"]);
   const validLooks = new Set(["short", "bob", "long", "pony", "bun", "curly", "cap", "hat", "glasses"]);
   for (const id of FLOOR_VENUE_IDS) {
     const v = floorVenue(id);
@@ -475,3 +476,34 @@ test("本編導線と境界の整合: mukai・ドバイ接続済み、共用ブ�
   assert.doesNotMatch(staffSrc, /floor-shift|tonari-floor/, "共用ブースは必須チェックポイントのまま維持");
 });
 
+test("mukai の営業曲は店番の間だけ。導入と中断後の曲、LOAD 先の曲は保つ", async t => {
+  // ミュート中も実際の再生予約を確認。画面はチュートリアルを終えて営業中に閉じる。
+  globalThis.document = { documentElement: { dataset: { look: "vertical" } } };
+  t.after(() => { delete globalThis.document; });
+  const { config, newGame } = await import("../js/core/state.js");
+  const { playBgm, requestedBgm, stopBgm } = await import("../js/core/audio.js");
+  const { runVenueFloorShift } = await import("../js/daily/floor-shift.js");
+  const beforeMute = config.mute;
+  config.mute = true;
+  t.after(() => { stopBgm(0); config.mute = beforeMute; });
+  for (const [chapter, before, load] of [[3, "tonari", false], [5, null, false], [5, "tonari", true]]) {
+    const owner = newGame();
+    owner.chapter = chapter;
+    playBgm(before);
+    const seen = [];
+    await runVenueFloorShift({
+      venue: "mukai", owner,
+      intro: () => { assert.equal(requestedBgm(), before); return true; },
+      loadView: async () => ({
+        runTonariFloor({ tutorial }) {
+          seen.push(requestedBgm());
+          if (tutorial) return { tutorial: true };
+          if (load) { newGame(); playBgm("title"); }
+          return null;
+        },
+      }),
+    });
+    assert.deepEqual(seen, ["bgm_map", "bgm_map"]);
+    assert.equal(requestedBgm(), load ? "title" : before);
+  }
+});

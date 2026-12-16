@@ -24,6 +24,7 @@ const AGEHA_LATER_SCENES = [
 const isRepeat = (id, scene) => /^remake_ch2_(ageha|kumicho|kuraudo)_repeat(_[b-i])?$/.test(scene) && scene.includes(id);
 const ids = ["ageha", "kumicho", "kuraudo"];
 const DB = { dialogues: { ...all } };
+let bgmSilences = 0;
 const states = new vm.SyntheticModule(["state", "save", "markMet", "timeOfDay"], function () {
   this.setExport("state", state);
   this.setExport("save", () => saves++);
@@ -31,6 +32,7 @@ const states = new vm.SyntheticModule(["state", "save", "markMet", "timeOfDay"],
   this.setExport("timeOfDay", () => "day");
 }, { context });
 const mocks = {
+  "../core/audio.js": { silenceBgm: () => { bgmSilences++; return () => { bgmSilences--; }; } },
   "../core/travel-budget.js": { spendableMoney: value => value.money },
   "./ch2-commute.js": { normalizeCommuteState() {}, chooseMorningCity: async () => {}, readMorningStationCommute: async () => {}, returnCityHome: async () => {}, travelToLocalInvitation: async () => true },
   "../core/data.js": { DB, bgUrl: x => x },
@@ -45,6 +47,7 @@ const mocks = {
   },
   "../core/ui.js": { withScenePreparation: task => task, imageReady: async () => mode !== "bad-image", setBg: async () => {}, toast: () => {} },
   "../vn/engine.js": { play: async id => {
+    assert.equal(bgmSilences, id === "ch2_kuraudo_sixth" ? 1 : 0, "Only the completed 嘘 mix is heard in silence");
     played.push(id);
     if (mode === "cancel") return { cancelled: true };
     if (mode === "undefined") return;
@@ -114,6 +117,21 @@ async function setup(count) {
   await module.namespace.runChapterTwoPreparation();
 }
 function visit(id, guard = true) { return options.performSpot(module.namespace.PREPARATION_SPOTS.find(s => s.charId === id), { staminaGuard: async () => guard }); }
+// 「嘘」の再生が途中で終わっても、次の場面へ無音を持ち越さない。
+for (const failure of ["cancel", "throw", "replace-state"]) {
+  await setup();
+  heartLevel = 5;
+  for (const entry of CH2_VISIT_STORIES.kuraudo) {
+    if (entry.scene === "ch2_kuraudo_sixth") break;
+    if (entry.done) (state.flags[entry.done] ||= {}).kuraudo = true;
+    else state.flags[`_ch2_read_${entry.scene}`] = true;
+  }
+  mode = failure;
+  if (failure === "throw") await assert.rejects(visit("kuraudo"), /injected/);
+  else assert.equal((await visit("kuraudo")).used, false);
+  assert.equal(played.at(-1), "ch2_kuraudo_sixth");
+  assert.equal(bgmSilences, 0, failure);
+}
 for (const id of ids) {
   for (const count of [undefined, 0, 1, 17]) {
     await setup(count);
@@ -382,6 +400,10 @@ for (const entry of Object.values(CH2_VISIT_STORIES).flat()) assert(loaderDB.dia
 assert.equal(loaderDB.dialogues.ch2_kumicho_second.metadata.flavor_lesson, undefined);
 assert.deepEqual(loaderDB.dialogues.ch2_kumicho_fourth.metadata.flavor_lesson, { dragonfruit: 1 });
 assert.equal(loaderDB.dialogues.ch2_kuraudo_first.metadata.flavor_lesson, undefined);
+for (const { scene } of CH2_VISIT_STORIES.kuraudo) {
+  const rock = ["ch2_kuraudo_first", "ch2_kuraudo_second"].includes(scene);
+  assert.equal(loaderDB.dialogues[scene].metadata?.bgm, rock ? "bgm_last_row" : undefined, scene);
+}
 assert.deepEqual(loaderDB.dialogues.ch2_kuraudo_fourth.metadata.flavor_lesson, { cassis: 1 });
 assert(loaderDB.dialogues.remake_ch2_kuraudo_trpg);
 assert(loaderDB.dialogues.remake_ch2_ageha_aquarium);

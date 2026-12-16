@@ -1,4 +1,4 @@
-@import url("venue-host.css");
+@import url("../axe-rush/title.css");
 
 #axe-app { position: absolute; inset: 0; container-type: size; } /* 試遊ページでは #stage（1280×720）の中に置く（#3076） */
 
@@ -453,9 +453,6 @@
 .axe-game .axe-quiet { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important; }
 
 /* 本編の案内役と無料レッスンも、明るい紙の上で読める墨色に。 */
-html:root[data-ui-theme="paper"] .axe-bar-menu .venue-host { color: var(--paper-ink); background: var(--lavender-soft); border-color: var(--paper-line); }
-html:root[data-ui-theme="paper"] .axe-bar-menu .venue-host-copy small { color: var(--paper-muted); }
-html:root[data-ui-theme="paper"] .axe-bar-menu .venue-host-copy strong { color: var(--lavender); }
 html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-lesson { color: var(--lavender); border-color: var(--lavender-line); }
 
 
@@ -1295,3 +1292,46 @@ html:root[data-density="phone"] .axe-in-stage .axe-how-note { font-size: 26px; }
 html:root[data-density="phone"] .axe-in-stage .axe-how-tag { font-size: 24px; }
 html:root[data-density="phone"] .axe-in-stage .axe-rules .axe-rules-more { font-size: 26px; }
 
+
+/* 来店した夜のメニュー。成績は必要なときだけ開く。 */
+/* 10投の札は部門名と自己ベストが加わるので、3枚の中で一番広く取る。 */
+.sub-menu.axe-bar-menu .sub-choices { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 7fr); }
+.sub-menu.axe-bar-menu .big-choice { padding: 8px; }
+.axe-bar-history { font-size: 23px; line-height: 1.5; }
+.axe-bar-history summary { cursor: pointer; padding: 14px 0; }
+.axe-bar-history p { margin: 8px 0; }
+
+/* The landscape sub-menu scrolls. Portrait fills the remaining space with the shopkeeper. */
+.axe-bar-menu .ar-welcome { height: 420px; }
+#stage[data-portrait-scene="club"] #screen .axe-bar-menu:not([data-view="gear"]) {
+  inset: 0; transform: none; width: 100%; height: 100%; max-height: none; padding: 20px 26px;
+  border: 0; border-radius: 0; box-shadow: none; color: #fff7ef;
+  background: linear-gradient(155deg,#180d2d 54%,#34195b 82%,#190d2c);
+  &:not([hidden]) { display: flex; flex-direction: column; }
+  > * { flex: none; }
+  .ar-welcome { flex: 1 0 410px; margin: -20px -26px 0; }
+  .sub-lead { margin: 3px 0 13px; text-align: center; color: #e7d8ff; }
+  .sub-choices { grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; gap: 10px; }
+  :is(.big-choice,.btn) { border-radius: 0; background: none; border: none; box-shadow: none; color: #fff7ed; padding: 8px; text-shadow: none; }
+  .big-choice { min-height: 98px; text-align: center; }
+  .big-choice + .big-choice { background: linear-gradient(120deg,#583289,#3e236a); border-bottom: 3px solid #9e6add; }
+  .big-choice small { font-size: 21px; color: #e2d0ff; }
+  .axe-bar-versus { grid-column: 1/-1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 26px;
+    color: #261039; clip-path: polygon(3% 0,100% 0,97% 100%,0 100%);
+    background: linear-gradient(112deg,#ff982c 9%,#ffcf70 9.2%,#ffb52e 90%,#ff9528 90.2%); }
+  .axe-bar-versus b { font-size: 40px; }
+  .axe-bar-versus b::before { content: ""; display: inline-block; margin-right: 18px; border: 15px solid transparent; border-left: 24px solid currentColor; border-right: none; }
+  .axe-bar-versus small { color: #551f4a; margin: 0; font-size: 24px; }
+  .axe-bar-divisions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: 100%; gap: 8px; margin: 14px 0; }
+  :is(.axe-bar-division-label,.axe-bar-division-note) { grid-column: 1/-1; font-size: 21px; color: #e5d7ff; }
+  .axe-bar-tier { padding: 4px; font-size: 23px; background: #160a2d77; }
+  .axe-bar-tier-lock { font-size: 20px; }
+  .axe-bar-tier[aria-pressed="true"] { color: #30104e; background: #d7b8ff; }
+  .axe-bar-tier:disabled { color: #dbcdef; opacity: .8; }
+  .axe-bar-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+  .axe-bar-tools .btn { font-size: 23px; min-height: 76px; background: #6f459d73; color: #ffebbc; }
+  .sub-back { top: 20px; right: 26px; padding-inline: 20px; background: #180c2be6; border-radius: 50px; }
+  .axe-bar-history summary { text-align: center; color: #e0c4ff; }
+  .axe-bar-tier-line, .axe-bar-career { color: #ffd39a; }
+  button:enabled:hover:not(.ar-guide) { filter: brightness(1.18); }
+}

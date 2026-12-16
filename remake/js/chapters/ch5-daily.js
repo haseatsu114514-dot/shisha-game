@@ -29,7 +29,7 @@ import { CITY_SHOP } from "./ch2-outings.js";
 import { returnCityHome, travelToLocalInvitation } from "./ch2-commute.js";
 import { cityRegularSpots, visitCityRegular } from "./ch2-preparation.js";
 import { TOKYO, TOKYO_SPOTS, TO_TOKYO_SPOT, performTokyoSpot, inTokyo, tokyoNight, tokyoWakeBackground, chapterFiveMukaiShift,
-  chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes } from "./ch5-tokyo.js";
+  chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes, tokyoBreakfast } from "./ch5-tokyo.js";
 import { DUBAI, DUBAI_SPOTS, TO_DUBAI_SPOT, performDubaiSpot, inDubai, dubaiNight, dubaiWakeBackground, chapterFiveDubaiPin,
   chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiBondHasNew, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
 import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, chapterFiveShopHasNew, performChapterFiveShop, chapterFiveShowroom,
@@ -126,7 +126,7 @@ export function chapterFiveDailyDefinition(io) {
       return Number.isInteger(match) ? match : Infinity;
     },
     nightEvents: {},
-    tonariTalks: () => [cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
+    tonariTalks: ({ customerOnly } = {}) => [!customerOnly && cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
     performTonariTalk: async (id, opts) => {
       if (id !== CATERING_DESK_ID) return performChapterFiveTonariTalk(id, opts);
       await cateringDesk()?.run();
@@ -135,6 +135,7 @@ export function chapterFiveDailyDefinition(io) {
     limeMapKey: () => state.flags[CATERING_FLAG]?.offer,
     // 出張シーシャの依頼（スミさんのLIME）と、期限の過ぎた依頼の片付け
     morningLime: () => deliverCateringMorning(),
+    morningDeparture: tokyoBreakfast,
     // 店めぐり帳: 行き先の行動を終えたら判子（帳面の店だけ）。帳面は右上の LIME の一番上の行から開く
     afterSpot: spot => { noteShopStamp(spot); settleCateringWork({ throughDay: state.day, throughSlot: state.slot }); },
     withLovers: () => cateringBusyContacts(), // 朝の配信除外だけ。同行者や恋愛状態は変更しない
@@ -287,6 +288,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     // 海外・隣町から戻った旧セーブも、既存の接客/練習より先に一度だけ相談する。
     const owner = state;
     if (!await introduceCateringBusiness() || state !== owner) return { used: false, exerted: false };
+    if (options.work) return null; // 途中の試作や来店の場面は次の通常入店に残す。
     // 閉店後の試作が途中なら、まずその続き（LOAD 後など）。
     if (chapterFivePrepPending(state)) {
       await runPrep(io);
@@ -297,7 +299,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     const trial = await offerSumiTrial(io, options);
     if (trial) return trial;
     const scene = dueTonariScene();
-    if (!scene) return null; // いつもの tonari（バイト・練習）
+    if (!scene) return null; // いつもの客席と会話へ
     if (!await io.readAndCommit(scene.id)) return { used: false, exerted: false };
     if (scene.id === PRACTICE) await runPrep(io);
     // 恋人のましろは、この訪問の後に未読の節目を一つだけ読む（#2024 A2。末尾の続きは ch5.js の readScene が足す）。

@@ -69,13 +69,14 @@ await suite("portrait_live_scenes", async check => {
     await guide.waitFor({ state: "hidden" });
     const pad = button(page, "dodge-pad");
     const arena = await field.boundingBox(), stick = await pad.boundingBox();
-    // #5134 で右の 7.8u は温度計用。盤は残りの枠を満たし、温度計には重ならない。
+    // 現行の雑念よけは左右に1.2uずつ取り、盤の上に心境・残り時間・被弾を並べる。
     const frame = await page.locator(".vtc-dodge-arena").boundingBox();
-    const thermo = await button(page, "vt-craft-thermo").boundingBox();
-    assert(Math.abs(frame.width - tall.width * (39 - 7.8) / 39) < 1, JSON.stringify(frame));
+    const margin = tall.width * 1.2 / 39;
+    assert(Math.abs(frame.x - margin) < 1 && Math.abs(frame.width - (tall.width - 2 * margin)) < 1, JSON.stringify(frame));
     assert(arena.width >= frame.width * .98 && arena.height > arena.width * .8);
-    assert(thermo && arena.x + arena.width <= thermo.x && thermo.x + thermo.width <= tall.width + 1,
-      JSON.stringify({ arena, thermo }));
+    assert(await button(page, "vt-craft-thermo").isHidden());
+    const status = await page.locator(".vtc-dodge-status").boundingBox();
+    assert(status && status.y >= 0 && status.y + status.height <= arena.y + 1, JSON.stringify({ status, arena }));
     assert(stick.y >= arena.y + arena.height && stick.width > tall.width * .45);
     const warmup = button(page, "steam-warmup-start");
     await warmup.waitFor();
@@ -86,11 +87,16 @@ await suite("portrait_live_scenes", async check => {
     await warmup.tap();
     await button(page, "steam-clock").waitFor();
     const clock = await button(page, "steam-clock").boundingBox();
-    assert(Math.abs((clock.y + clock.height / 2) - (arena.y + arena.height / 2)) < 4);
+    assert(Math.abs((clock.x + clock.width / 2) - (arena.x + arena.width / 2)) < 4);
+    assert(clock.y >= status.y - 1 && clock.y + clock.height <= status.y + status.height + 1, JSON.stringify({ clock, status }));
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
     await button(page, "dodge-refresh").tap();
     assert.equal(await button(page, "dodge-refresh").getAttribute("data-remaining"), "0");
+    const charging = button(page, "dodge-refresh").locator(".vtc-dodge-icon");
+    assert(await charging.locator(".recharge-ring").isVisible());
+    assert.match(await charging.locator(".action-recharge").textContent(), /^\d\.\d秒$/);
+    assert(await charging.locator("svg").isHidden(), "秒数と絵を重ねない");
     const result = button(page, "vt-craft-result-next");
     await result.waitFor({ timeout: 30000 });
     await result.tap();
@@ -104,15 +110,28 @@ await suite("portrait_live_scenes", async check => {
       const { newSession, openBench } = await import("./js/craft/session.js");
       const { runSteamDodge } = await import("./js/craft/steam.js");
       state.flags._sumi_attack_learned = true;
+      state.stats.guts = 90;
       const cs = newSession("practice");
       openBench(cs, {});
       void runSteamDodge(cs);
     });
     const attack = button(page, "dodge-slash");
+    await attack.waitFor();
+    assert(await attack.locator(".slash-count").isHidden(), "コンボがない時は×0を出さない");
     await attack.tap();
     assert.equal(await attack.getAttribute("data-uses"), "1");
     await button(page, "dodge-precision").tap();
     assert.equal(await button(page, "dodge-precision").getAttribute("aria-pressed"), "true");
+    assert(await button(page, "dodge-precision").locator(".precision-state").isVisible());
+    const refresh = button(page, "dodge-refresh");
+    await refresh.tap();
+    assert.equal(await refresh.getAttribute("data-remaining"), "2");
+    assert.equal(await refresh.locator(".refresh-copy").textContent(), "リフレッシュ");
+    assert.match(await refresh.getAttribute("aria-label"), /残り2回/);
+    for (const action of [attack, button(page, "dodge-precision"), refresh]) {
+      const box = await action.boundingBox(), label = await action.locator(".refresh-copy").boundingBox();
+      assert(label && label.x >= box.x && label.x + label.width <= box.x + box.width, "短い画面でもボタン名が枠内に収まる");
+    }
     assert(await attack.isVisible());
   }, { ...options, viewport: { width: 320, height: 568 } });
 
@@ -724,12 +743,21 @@ await suite("portrait_live_scenes", async check => {
     await phase("choice");
     const layers = await page.locator(".axe-rush .board canvas").evaluateAll(nodes => nodes.map(canvas => {
       const { x, y, width, height } = canvas.getBoundingClientRect();
-      return { x, y, width, height, pixels: canvas.width, scale: canvas.width / width };
+      const matrix = canvas.getContext("2d").getTransform();
+      const project = (u, v) => {
+        const p = new DOMPoint(u, v).matrixTransform(matrix);
+        return { x: x + p.x * width / canvas.width, y: y + p.y * height / canvas.height };
+      };
+      return { x, y, width, height, points: [project(0, 0), project(-195, -195), project(195, 195)] };
     }));
     assert.equal(layers.length, 2);
     const [target, fx] = layers;
-    // The effects layer extends below the target for low hits. Its origin, scale and top square must coincide.
-    for (const key of ["x", "y", "width", "pixels", "scale"]) assert.equal(target[key], fx[key], key);
+    // The flight canvas extends past the edges. Both projections must still
+    // put the centre and opposite corners of the board at the same pixels.
+    for (const [i, p] of target.points.entries()) {
+      assert(Math.hypot(p.x - fx.points[i].x, p.y - fx.points[i].y) < .1, JSON.stringify(layers));
+    }
+    assert(fx.x <= target.x && fx.y <= target.y && fx.x + fx.width >= target.x + target.width);
     assert(target.width > 0 && Math.abs(target.height - target.width) < 1 && fx.height >= target.height);
     const action = button(page, "axe-action");
     const call = page.locator(".axe-rush [data-action=call]");
@@ -748,9 +776,16 @@ await suite("portrait_live_scenes", async check => {
       await phase(aiming);
       assert(Math.abs((await action.boundingBox()).y - primary.y) < 2, "the aim button stays where the player started");
       await page.waitForTimeout(300); // allow the 250 ms double-tap guard to expire
+      const close = await page.locator(".axe-rush .board").boundingBox();
+      assert(close.width > board.width * 1.7, "both aiming axes use the close-up");
+      assert(await page.locator(".axe-rush .hand .grip").isHidden());
     }
     await action.tap();
     await phase("power");
+    await page.locator(".axe-rush .play").evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    const wide = await page.locator(".axe-rush .board").boundingBox();
+    assert(Math.abs(wide.width - board.width) < 1, "pull back to the three lanes for the swipe");
+    assert(await page.locator(".axe-rush .hand .grip").isVisible());
     const guide = await swipeButton(page);
     const powerCall = await call.boundingBox();
     assert(powerCall.y >= board.y + board.height && powerCall.y + powerCall.height <= guide.y, "the kill-shot button remains below the board and above the swipe area");
@@ -997,8 +1032,10 @@ await suite("portrait_live_scenes", async check => {
       const board = await rect('.tt-slot[data-prop="scratcher"] .tt-prop-back');
       const box = await rect('.tt-slot[data-prop="box"] .tt-prop-back');
       const yard = await rect(".tt-yard");
-      const seat = (mat.y + mat.height - yard.y) / yard.height;
-      assert(seat > .57 && seat < .60, "座布団の底辺が裏口のベンチに載る");
+      // tetsuko-art.js のベンチ用座布団は影まで含む。原画の高さ162のうち、120がベンチの座面、84が足元。
+      const seat = (mat.y + mat.height * 120 / 162 - yard.y) / yard.height;
+      assert(seat > .57 && seat < .60, "座布団の接地位置が裏口のベンチに合う");
+      assert(Math.abs(paws.y + paws.height - (mat.y + mat.height * 84 / 162)) < 2, "てつこの足が座布団の上面に着く");
       const level = (paws.y + paws.height - mat.y) / mat.height;
       assert(level > .5 && level < .85 && Math.abs(paws.x + paws.width / 2 - mat.x - mat.width / 2) < 1,
         "てつこの足が座布団の中央に載り、下まで沈まない");

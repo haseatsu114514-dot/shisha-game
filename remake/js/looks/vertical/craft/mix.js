@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
-import { mixBowlPreview } from "../../../craft/art.js";
+import { flavorColor, showMixAmount } from "../../../craft/art.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -12,7 +12,6 @@ import { masteryLevel } from "../../../core/flavor-mastery.js";
 import { mixHeatPlan } from "./equipment.js";
 
 const shelfState = new WeakMap();
-const redLeaves = new Set(["double_apple", "blueberry", "strawberry", "grape", "watermelon"]);
 const categoryFamily = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
 const art = new URL("previews/portrait-stage/img/", document.baseURI);
 const image = (cls, name) => el("img." + cls, { src: new URL(name + ".webp", art).href, alt: "" });
@@ -33,19 +32,47 @@ function packageCrop(row) {
     left: pct("left", w), top: pct("top", h) } });
   return el("span.fr-package", [el("span.vtc-packet", { style: { aspectRatio: w + " / " + h } }, [picture])]);
 }
+
+// 判定は本編のまま。決定できないときは、量を足すか、入れ替えるかを示す。
+function mixAction(rule, ready) {
+  if (ready) return "この配合で決定";
+  const { flavor, exact, singleConflict } = rule;
+  const total = Number(rule.total), missing = rule.required ? rule.required - rule.grams : 0;
+  if (singleConflict === "true") return "葉を1種類にするか「単体で勝負」を解除";
+  if (exact && (total > Number(exact) || total !== Number(rule.grams))) return `${flavor}だけで${exact}gに調整`;
+  if (missing > rule.cap - total) return `ほかの葉を減らして${flavor}をあと${missing}g`;
+  if (missing > 0) return `${flavor}をあと${missing}g`;
+  if (total < Number(rule.minimum)) return `あと${rule.minimum - total}gで決定できる`;
+  return "課題に合う葉を選んでください";
+}
+
+function mixTarget({ flavor, required, grams, exact }) {
+  if (!flavor) return "配合の内訳";
+  if (exact) return `${flavor}単体 ${exact}g`;
+  return Number(grams) >= Number(required) ? `${flavor} ${required}g以上 ✓` : `${flavor} ${grams}/${required}g`;
+}
+
 export const mixView = {
   id: "mix", step: "mix", intro: true,
   match: panel => !!panel.querySelector(".mix"),
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "ctrl", say })),
-    { target: "shelf", say: "葉をタップすると1g入る。下の＋／−でも調整できる" },
+    { target: "shelf", say: "棚から葉を選ぶ。選ぶだけなら量は変わらないぞ" },
+    { target: "selected", say: "＋と−で1gずつ調整だ。長押しでも変えられる" },
+    { target: "summary", say: "入れた葉は、内訳を押して選び直せるぞ" },
     ...extras.map(line => ({ target: "ctrl", ...line })),
   ],
   create({ relay, hold }) {
-    const layers = ["empty", "partial-brown", "partial", "normal-brown", "normal"].map(s => image("vtc-scale-bowl", "ui-bowl-" + s));
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
-    const vessel = el("div.vtc-scale-vessel", { hidden: true });
-    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), ...layers, vessel, grams]);
+    const vessel = el("div.vtc-scale-vessel");
+    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
+    const goal = el("b"), totalLabel = el("b");
+    const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
+    const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" });
+    const empty = el("span", { text: "まだ葉が入っていません" });
+    const summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
+      el("div.vtc-mix-target", [goal, totalLabel]), bar, list,
+    ]);
     const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" }), genres = el("div.vtc-genres");
     // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
     let pointer = null, moved = false;
@@ -67,77 +94,86 @@ export const mixView = {
       if (event.pointerId === pointer?.id) pointer = null;
     });
     const shelfHead = el("div", [genres]);
+    const arrow = (direction, label) => el("button.vtc-mix-arrow", {
+      type: "button", "aria-label": label, text: direction < 0 ? "‹" : "›",
+      onclick: () => shelf.scrollBy({ left: direction * shelf.clientWidth * .8, behavior: "smooth" }),
+    });
+    const prev = arrow(-1, "前の葉"), next = arrow(1, "次の葉");
+    const shelfRow = el("div.vtc-mix-shelf", [prev, shelf, next]);
+    function edges() {
+      setFlag(prev, "disabled", shelf.scrollLeft < 1);
+      setFlag(next, "disabled", shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1);
+    }
+    shelf.addEventListener("scroll", edges);
+    const resize = new ResizeObserver(edges);
+    resize.observe(shelf);
     const selected = el("div.vtc-mix-selected");
     const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
-    const ctrl = el("div.vtc-mix-controls", [shelfHead, shelf, el("div.vtc-mix-footer", [tools, selected, ok])]);
-    let panel, selection, rows = [], chosen, sort, shownVessel;
-    const extras = [], holds = [];
-    const layerOpacity = [];
+    const ctrl = el("div.vtc-mix-controls", [summary, shelfHead, shelfRow, el("div.vtc-mix-footer", [tools, selected, ok])]);
+    let panel, selection, rows = [], chosen, picker;
+    const extras = [], holds = new Map();
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
       const button = el("button.vtc-bench-button", { type: "button", text: source.textContent,
         "aria-label": source.getAttribute("aria-label"), dataset: { test: "vt-" + source.dataset.test },
         onclick: event => {
-          if (!available(source)) return;
+          if (!available(source) || button.disabled) return;
           if (repeat) source.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: event.detail }));
           else relay(source);
         } });
-      if (repeat) holds.push(hold(button, () => available(source) ? source : null, () => {
+      if (repeat) holds.set(button, hold(button, () => available(source) ? source : null, () => {
         if (available(source)) source.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
       }));
       return button;
     }
+    function reveal(node) {
+      if (!node.hidden) node.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
     function select(item) {
-      if (chosen === item) return;
-      chosen?.tile.setAttribute("aria-pressed", "false");
-      chosen = item;
-      selection.flavor = item.id;
-      item.tile.setAttribute("aria-pressed", "true");
-      selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
+      if (chosen !== item) {
+        if (chosen) { holds.get(chosen.minus).end(); holds.get(chosen.plus).end(); }
+        for (const button of [chosen?.tile, chosen?.entry]) setAttr(button, "aria-pressed", "false");
+        chosen = item;
+        selection.flavor = item.id;
+        for (const button of [item.tile, item.entry]) setAttr(button, "aria-pressed", "true");
+        selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
+      }
+      reveal(item.tile);
+      reveal(item.entry);
     }
-    function resetShelf() {
-      const visible = rows.filter(item => !item.tile.hidden).length;
-      shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible, 3)));
-      shelf.toggleAttribute("data-overflow", visible > 3);
+    function filter(genre, focus = chosen) {
+      const maker = picker?.value || "";
+      const available = rows.filter(item => !maker || item.maker === maker);
+      for (const chip of genres.children) {
+        const key = chip.dataset.genre;
+        chip.disabled = !!key && !available.some(item => item.families.includes(key));
+        if (chip.disabled && genre === key) genre = "";
+      }
+      Object.assign(selection, { genre, maker });
+      for (const chip of genres.children) chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
+      for (const item of rows) item.tile.hidden = (!!maker && item.maker !== maker) || (!!genre && !item.families.includes(genre));
+      const visible = rows.filter(item => !item.tile.hidden);
+      shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
+      shelf.toggleAttribute("data-overflow", visible.length > 3);
+      prev.hidden = next.hidden = visible.length <= 3;
       shelf.scrollLeft = 0;
+      if (visible.length) select(visible.includes(focus) ? focus : visible[0]);
+      edges();
     }
-    function sortBy(id) {
-      sort = id;
-      if (selection) selection.genre = id;
-      for (const chip of genres.children) chip.setAttribute("aria-pressed", String(chip.dataset.genre === id));
-      for (const item of rows) {
-        const dim = !!id && !item.families.includes(id);
-        item.tile.style.order = dim ? 1 : 0;
-        item.tile.classList.toggle("dim", dim);
-      }
-      resetShelf();
-    }
-    function filterMaker(value) {
-      selection.maker = value;
-      for (const item of rows) item.tile.hidden = !!value && item.maker !== value;
-      if (chosen?.tile.hidden) {
-        const visible = rows.find(item => !item.tile.hidden);
-        if (visible) select(visible);
-      }
-      resetShelf();
-    }
-    for (const id of Object.keys(GENRES)) {
-      const chip = genre(id, true);
+    for (const id of ["", ...Object.keys(GENRES)]) {
+      const chip = id ? genre(id, true) : el("button.vtc-genre", { type: "button", text: "すべて", style: { "--g": "var(--acc)" } });
       chip.dataset.genre = id;
       chip.setAttribute("aria-pressed", "false");
-      chip.onclick = () => sortBy(sort === id ? null : id);
+      chip.onclick = () => filter(selection.genre === id ? "" : id);
       genres.append(chip);
     }
     ok.onclick = () => { const source = panel?.querySelector('[data-test="mix-ok"]'); if (available(source)) relay(source); };
-    return { pic, ctrl, spots: { shelf, selected, ok },
-      leave() { holds.forEach(h => h.end()); },
+    return { pic, ctrl, spots: { shelf, selected, ok, summary },
+      leave() { resize.disconnect(); holds.forEach(h => h.end()); },
       coach(bench) {
-        const progress = panel?.querySelector(".reg-line")?.dataset.progress;
-        if (progress) return progress;
         const plan = mixHeatPlan(sessionAtBench(bench));
-        const regulation = panel?.querySelector(".reg-line:not(.ok)")?.textContent;
-        return plan ? [regulation, plan].filter(Boolean).join("。") : bench.querySelector(".bench-hint")?.textContent || "";
+        return plan || bench.querySelector(".bench-hint")?.textContent || "";
       },
       thermo: () => ({ node: panel?.querySelector(".mix-temperature-preview .thermo"), mode: "bands" }),
       sync(next, bench) {
@@ -168,7 +204,7 @@ export const mixView = {
             const name = f?.full || row.querySelector(".fr-feature b").textContent;
             const pack = packageCrop(row);
             const badge = el("b.vtc-leaf-grams");
-            const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を1g足す`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
+            const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選ぶ`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const sourceInfo = row.querySelector(".fr-feature");
             const info = proxy(sourceInfo);
@@ -185,23 +221,32 @@ export const mixView = {
             if (help) info.append(el("small", { text: help }));
             const [minusSource, plusSource] = row.querySelectorAll(".fr-btn");
             const minus = proxy(minusSource, true), plus = proxy(plusSource, true);
-            const item = { id, maker, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g") };
+            const color = flavorColor(id);
+            const segment = el("i", { style: { background: color } });
+            const count = el("b");
+            const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
+              dataset: { test: "vt-mix-entry-" + id }, style: { "--leaf": color } }, [el("span", { text: name }), count]);
+            const item = { id, maker, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g"),
+              entry, count, segment, limit: Number(row.dataset.limit) };
+            entry.onclick = () => {
+              if (!tile.hidden) return select(item);
+              if (picker && picker.value !== maker) picker.value = "";
+              filter(item.families.includes(selection.genre) ? selection.genre : "", item);
+            };
             tile.onclick = event => {
               if (event.detail && moved) return;
               select(item);
-              // 下の＋の長押し状態には触れず、本編の計量を1回だけ呼ぶ。
-              if (available(plusSource)) plusSource.click();
             };
             return item;
           });
           shelf.replaceChildren(...rows.map(r => r.tile));
+          bar.replaceChildren(...rows.map(r => r.segment));
+          list.replaceChildren(empty, ...rows.map(r => r.entry));
           selection = shelfState.get(live) || {};
           shelfState.set(live, selection);
-          if (rows.length) select(rows.find(item => item.id === selection.flavor) || rows[0]);
-          sortBy(selection.genre || null);
           const makers = [...new Set(rows.map(item => item.maker))];
           if (craft && makers.length > 1) {
-            const picker = el("select", { "aria-label": "フレーバーメーカー", dataset: { test: "vt-mix-maker" } }, [
+            picker = el("select", { "aria-label": "フレーバーメーカー", dataset: { test: "vt-mix-maker" } }, [
               el("option", { value: "", text: "すべてのメーカー" }),
               ...makers.map(id => {
                 const heat = rows.filter(item => item.maker === id).map(item => DB.flavorById[item.id].heat_tolerance);
@@ -210,54 +255,43 @@ export const mixView = {
               }),
             ]);
             picker.value = makers.includes(selection.maker) ? selection.maker : "";
-            picker.onchange = () => filterMaker(picker.value);
+            picker.onchange = () => filter(selection.genre);
             shelfHead.prepend(el("label.vtc-maker-picker", [el("b", { text: "メーカー" }), picker]));
-            filterMaker(picker.value);
           }
+          filter(selection.genre || "", rows.find(item => item.id === selection.flavor));
         }
-        let red = 0;
+        const rule = live.querySelector(".reg-line").dataset;
+        const total = Number(rule.total), cap = Number(rule.cap);
         for (const item of rows) {
           const amount = item.liveAmount.textContent;
           if (item.shownAmount !== amount) {
             item.shownAmount = amount;
-            item.weight = parseFloat(amount);
+            const weight = parseFloat(amount);
             setText(item.amount, amount);
-            setText(item.badge, item.weight ? String(item.weight) : "");
+            setText(item.badge, weight ? String(weight) : "");
+            item.segment.style.width = (weight * 100 / cap) + "%";
+            item.entry.hidden = !weight;
+            setText(item.count, amount);
+            if (chosen === item && weight) reveal(item.entry);
+            item.minus.disabled = !weight;
+            if (!weight) holds.get(item.minus).end();
           }
-          if (redLeaves.has(item.id)) red += item.weight;
+          const full = total + 1 > cap || parseFloat(amount) + 1 > item.limit;
+          setFlag(item.plus, "disabled", full);
+          if (full) holds.get(item.plus).end();
         }
         for (const { source, button } of extras) {
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }
-        const lcd = live.querySelector(".lcd").textContent;
-        const [total, cap] = lcd.split("/").map(parseFloat);
-        const cs = sessionAtBench(bench);
-        const id = cs?.equip?.bowl;
-        const family = DB.equipById[id]?.family;
-        const sharedProfile = Boolean(family);
-        vessel.hidden = !sharedProfile;
-        const vesselKey = sharedProfile ? `${id}:${family === "silicone" || total > 0}` : "";
-        if (vesselKey !== shownVessel) {
-          shownVessel = vesselKey;
-          for (const layer of layers) layer.hidden = sharedProfile;
-          if (family === "silicone") {
-            vessel.replaceChildren(mixBowlPreview(cs, 0, 145), mixBowlPreview(cs, 1, 145));
-          } else if (sharedProfile) vessel.replaceChildren(mixBowlPreview(cs, total, 145));
-        }
-        const fill = total / cap, redRatio = total ? red / total : 0;
-        const alpha = v => Math.max(0, Math.min(1, v));
-        if (family === "silicone") vessel.lastElementChild.style.opacity = alpha(fill / .65);
-        const partial = alpha(fill / .26), full = alpha((fill - .5) / .5);
-        [1, partial, partial * redRatio, full, full * redRatio].forEach((a, i) => {
-          const opacity = a.toFixed(2);
-          if (layerOpacity[i] === opacity) return;
-          layerOpacity[i] = opacity;
-          layers[i].style.opacity = opacity;
-        });
+        setFlag(empty, "hidden", total > 0);
+        setText(goal, mixTarget(rule));
+        setText(totalLabel, rule.minimum === rule.cap ? `合計 ${total} / ${cap}g` : `合計 ${total}g　上限${cap}g`);
+        showMixAmount(vessel, sessionAtBench(bench), total, cap, 145);
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');
         setFlag(ok, "disabled", source.disabled);
+        setText(ok, mixAction(rule, !source.disabled));
         setAttr(ok, "title", source.textContent);
       },
     };

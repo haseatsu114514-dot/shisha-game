@@ -23,7 +23,9 @@
         { "speaker": "", "face": "", "text": "一つ割ってもらうと、酸っぱさの奥から、焦がしたような香りが立った。" },
         { "speaker": "spice_merchant", "face": "", "text": "丸ごとだと、ゆっくり出る。割ると、すぐ出る。どっちも同じ実だよ" },
         { "speaker": "hajime", "face": "normal", "text": "（ほぐし方一つで、香りの出る速さが変わる。葉と同じだ）" },
-        { "speaker": "", "face": "", "text": "割った半分を、紙に包んで渡された。ポケットの中で、しばらく香っていた。" }
+        { "speaker": "", "face": "", "text": "割った半分を、紙に包んで渡された。もう半分に目をやると、店主がさっと握った。" },
+        { "speaker": "spice_merchant", "face": "", "text": "そっちは、うちの晩飯だよ" },
+        { "speaker": "", "face": "", "text": "もらった半分は、ポケットの中でしばらく香っていた。" }
       ]
     },
     {
@@ -242,6 +244,8 @@
         { "speaker": "cafe_staff", "face": "", "text": "灰の色と、お客様が吸う間です。お話が弾むと、間が空きますので" },
         { "speaker": "", "face": "", "text": "自分の台の炭が、少し寄って見えた。つい腰を浮かせて、台の上へ手を伸ばす。" },
         { "speaker": "cafe_staff", "face": "", "text": "どうぞ、そのままで。炭は、こちらの仕事ですので" },
+        { "speaker": "", "face": "", "text": "慌てて座り直すと、係が少し声を落とした。" },
+        { "speaker": "cafe_staff", "face": "", "text": "同業の方は、皆さま半分ほどお立ちになります" },
         { "speaker": "", "face": "", "text": "係はトングの先で炭を少しだけ動かし、籠を提げて次の席へ回っていった。" }
       ]
     },
@@ -346,6 +350,7 @@
         { "speaker": "naru", "face": "surprise", "text": "……覚えてたのか" },
         { "speaker": "naru", "face": "normal", "text": "一番に来たよ。休んでた理由も聞かずに、「苺で」ってな" },
         { "speaker": "naru", "face": "normal", "text": "張り紙の「必ず作ります」、娘さんが写真に撮ってたんだと" },
+        { "speaker": "", "face": "", "text": "ポケットでスマホが震えた。俺は手すりに両肘をついて、続きを待った。" },
         { "speaker": "naru", "face": "smile", "text": "……何グラムか、聞かねえの？" },
         { "speaker": "hajime", "face": "smile", "text": "聞かない。……お母さん、笑ってた？" },
         { "speaker": "naru", "face": "smile", "text": "笑ってた。娘さんが、またその顔を撮ってた" },

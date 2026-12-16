@@ -297,10 +297,11 @@ export function step(s, dt, input = {}) {
       }
       const handX = clamp(Number.isFinite(input.handX) ? input.handX : 0, -1, 1);
       if (down) { s.shapeGrab = { x0: handX, s0: s.shapeX }; s.holdTime = 0; s.shapeMoved = 0; }
-      if ((press || (easy && up)) && s.shapeGrab && turning) {
+      // 最終位置が pointerup だけで届く速いスライドも反映する。
+      if ((press || (up && Number.isFinite(input.handX))) && s.shapeGrab && turning) {
         s.holdTime += dt;
         const next = clamp(s.shapeGrab.s0 + (handX - s.shapeGrab.x0) * 1.6, -1, 1);
-        s.shapeMoved += Math.abs(next - s.shapeX);
+        s.shapeMoved = Math.max(s.shapeMoved, Math.abs(next - s.shapeGrab.s0));
         s.shapeX = next;
       }
       if (up && s.shapeGrab) {
@@ -308,7 +309,7 @@ export function step(s, dt, input = {}) {
         if (easy) {
           // 初級は何度でもコテを当て、口の広がりを見比べてから札で確定する。
           s.shapeX = SHAPES[nearestShape(s.shapeX)].x;
-        } else if (s.shapeMoved >= 0.15 && s.holdTime >= 0.3) {
+        } else if (s.shapeMoved >= 0.35 || (s.shapeMoved >= 0.15 && s.holdTime >= 0.3)) {
           s.shape = nearestShape(s.shapeX);
           const miss = Math.abs(s.shapeX - SHAPES[s.shape].x);
           finishStep(s, 'shape', 100 - miss * cfg.shapeMiss - offBandPenalty(s, 'shape', 5), events);

@@ -5,10 +5,10 @@ import { TOURNAMENT_PANELS } from "../core/judge-preferences.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 
 const EVENTS = {
-  1: { mark: "crown", city: "橙須", stage: "地元大会", color: "#ff9921", light: "#fff07f", sky: "#ff4053" },
-  2: { mark: "cloud", city: "柚ヶ谷", stage: "県大会", color: "#ff3486", light: "#ffbdfb", sky: "#4de7ff" },
-  3: { mark: "tokyo", city: "東京", stage: "全国大会", color: "#2090ff", light: "#7effff", sky: "#ff204f" },
-  4: { mark: "grand", city: "ドバイ", stage: "世界大会", color: "#eda332", light: "#fff7a6", sky: "#2de5c3" },
+  1: { mark: "crown", city: "橙須", stage: "地元大会", color: "#ff9921", light: "#fff07f" },
+  2: { mark: "cloud", city: "柚ヶ谷", stage: "県大会", color: "#ff3486", light: "#ffbdfb" },
+  3: { mark: "tokyo", city: "東京", stage: "全国大会", color: "#2090ff", light: "#7effff" },
+  4: { mark: "grand", city: "ドバイ", stage: "世界大会", color: "#eda332", light: "#fff7a6" },
 };
 
 // 大会名用の角を切り落としたレタリング。64×88、カウンターは偶奇塗り。
@@ -59,15 +59,14 @@ function lettering(word, row, chapter) {
 }
 
 export function tournamentTitle(chapter) {
-  const { mark, city, stage, color, light, sky } = EVENTS[chapter];
+  const { mark, city, stage, color, light } = EVENTS[chapter];
   const event = TOURNAMENT_PANELS[chapter].event;
   const venue = `img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp`;
   const crest = `img/ui/tournament-show/${mark}.svg`;
   const card = el("div.vs-event", {
-    dataset: { cup: mark }, style: { "--ink": color, "--shine": light, "--sky": sky },
+    dataset: { cup: mark }, style: { "--ink": color, "--shine": light },
   }, [
     el("div.vs-arena", { style: { backgroundImage: `url("${venue}")` } }),
-    el("div.vs-lights"), el("div.vs-dust"),
     el("div.vs-trophy", [
       el("img.vs-crest", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
       el("div.vs-lettering", { role: "img", "aria-label": event },

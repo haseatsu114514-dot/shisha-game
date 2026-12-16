@@ -31,6 +31,13 @@ await suite('craft-phone-layout', async check => {
       const punch = page.locator(`${t('hole-punch')}:not([disabled])`);
       await punch.waitFor({ timeout: 15000 });
       await page.waitForFunction(() => !document.querySelector('.countdown'), null, { timeout: 15000 });
+      await page.waitForFunction(() => {
+        const needle = document.querySelector('.foil-cursor');
+        const target = document.querySelector('.foil-marker.next');
+        if (!needle || !target) return false;
+        return Math.hypot(parseFloat(needle.style.left) - parseFloat(target.style.left),
+          parseFloat(needle.style.top) - parseFloat(target.style.top)) <= 4.5;
+      }, null, { timeout: 15000 });
       await punch.tap();
       const verdict = page.locator(`${t('hole-feedback')} > .stamp`);
       assert.equal(await verdict.textContent(), '浅い穴。少し長く');

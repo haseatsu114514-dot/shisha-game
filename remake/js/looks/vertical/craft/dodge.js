@@ -2,6 +2,7 @@
 import { el } from "../../../core/util.js";
 import { setText, setData } from "../../../core/dom-write.js";
 import { sessionAtBench } from "../../../craft/session.js";
+import { waveColors } from "../../../craft/steam-art.js";
 import { MIND_LABELS } from "../../../craft/steam-mind.js";
 import { setPortraitDodgeRatio } from "../../../craft/dodge-field.js";
 import { portraitTools } from "./art.js";
@@ -30,21 +31,32 @@ function dial() {
 // 芯と光を一枚の小さな絵にまとめ、同種の全弾で共用。弾本体の測定寸法は変えない。
 function light(color, shape) {
   const image = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-28 -28 56 56">
-    <radialGradient id="halo"><stop stop-color="${color}" offset=".11"/><stop stop-color="${color}" stop-opacity=".27" offset=".51"/><stop stop-color="${color}" stop-opacity="0" offset="1"/></radialGradient>
-    <circle r="27" fill="url(#halo)"/><g fill="${color}" stroke="#fff6d5" stroke-width="1.8">${shape}</g>
-    <circle cx="-1" cy="-1" r="3" fill="white"/></svg>`;
+    <radialGradient id="halo">
+      <stop offset=".2" stop-color="${color}" stop-opacity=".82"/>
+      <stop offset=".53" stop-color="${color}" stop-opacity=".25"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearl">
+      <stop offset=".36" stop-color="white"/>
+      <stop offset=".56" stop-color="${color}"/>
+      <stop offset=".82" stop-color="${color}"/>
+      <stop offset="1" stop-color="#26103d"/>
+    </radialGradient>
+    <circle r="27" fill="url(#halo)"/>
+    <g stroke-linejoin="round">
+      <g stroke="#120c26" stroke-width="4">${shape}</g>
+      <g fill="url(#pearl)" stroke="#fff" stroke-width="1.2">${shape}</g>
+    </g>
+    <circle r="3.3" fill="white"/><circle cx="-4" cy="-4" r="1.35" fill="#fff"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(image)}")`;
 }
 
 function lights(pic, stage) {
-  const [orb, spark] = ({
-    local: ["#70d7ff", "#ffad66"], prefectural: ["#ff7d97", "#bdf477"],
-    national: ["#8b8bff", "#ff7ac8"], world: ["#ffbd5e", "#61ebdd"], exhibition: ["#c18cff", "#b2ecff"],
-  })[stage] ?? ["#be99ff", "#ffbe7e"];
+  const [orb, spark] = waveColors(stage);
   const images = {
-    orb: light(orb, '<circle r="7"/>'),
-    spark: light(spark, '<path d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z"/>'),
-    crystal: light("#b784ff", '<path d="M0-11L9 0 0 11-9 0Z"/>'),
+    orb: light(orb, '<circle r="7.5"/>'),
+    spark: light(spark, '<path d="M0-12Q3-5 6-5L11 0 6 5Q3 5 0 12Q-3 5-6 5L-11 0-6-5Q-3-5 0-12Z"/>'),
+    crystal: light("#ffc552", '<path d="M0-12L9 0 0 12-9 0Z"/>'),
     coal: light("#ff7966", '<circle r="10"/>'),
     smoke: light("#c2a3ff", '<circle r="13"/>'),
   };
@@ -165,7 +177,7 @@ export const dodgeView = {
             button.classList.remove(...skin);
             restores.push(() => button.classList.add(...skin));
             button.prepend(icon);
-            for (const badge of button.querySelectorAll(".action-recharge,.slash-count")) move(badge, icon);
+            for (const badge of button.querySelectorAll(".recharge-ring,.action-recharge,.slash-count")) move(badge, icon);
             icons.push(icon);
           }
           // 盤は縦横同じ倍率で枠に収め、真ん中に置く（引き伸ばさない。本編が枠の形に合わせた寸法で盤を作るので、余りはほぼ出ない）

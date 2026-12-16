@@ -49,6 +49,15 @@ const noPromises = { ...save({ promised: [] }), visits: { naru: 8, adam: 1 }, af
 assert.equal(entry(noPromises, pin("naru")), null, "本編の対戦だけでは店の約束にならない");
 assert.equal(entry(noPromises, pin("adam")), null, "訪問数・♥だけでは解放しない");
 assert.equal(entry(save({ chapter: 2, promised: ["ageha"] }), pin("ch2_rei")), null);
+for (const id of ["ayatori", "steve", "volk", "sheikh", "master_hookah", "da_silva", "dr_charcoal"]) {
+  const rival = pin("encounter", { people: [{ role: "guest", id, name: id }] });
+  const s = save({ chapter: 5 });
+  assert.equal(entry(s, rival), null);
+  s.met = { [id]: true };
+  assert.equal(entry(s, rival).charId, id);
+  assert.equal(entry(s, rival).enabled, true);
+  assert.equal(entry(s, { ...rival, people: [] }), null);
+}
 const adam = entry(save({ promised: ["adam"] }), pin("adam"));
 assert.deepEqual({ charId: adam.charId, name: adam.name, enabled: adam.enabled, fresh: adam.fresh }, { charId: "adam", name: "アダム", enabled: true, fresh: true });
 assert.equal(entry(save({ chapter: 2, day: 16, flags: {}, promised: ["ageha"] }), pin("ch2_ageha"))?.charId, "ageha");

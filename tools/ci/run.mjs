@@ -187,7 +187,9 @@ for (const suite of suites) {
           commands.push({ cmd, ok: false, skipped: "aborted", timedOut: false, seconds: 0 });
           continue;
         }
-        if (Date.now() >= deadline) {
+        // The command timer can fire before the wall clock reaches the deadline.
+        // A timeout consumes the attempt, including any commands skipped after it.
+        if (commands.at(-1)?.timedOut || Date.now() >= deadline) {
           commands.push({ cmd, ok: false, skipped: "timeout", timedOut: true, seconds: 0 });
           console.log(`::error::${suite.id} failed: ${cmd} (not run: timeout)`);
           continue;

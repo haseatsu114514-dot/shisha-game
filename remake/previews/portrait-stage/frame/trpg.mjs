@@ -56,7 +56,7 @@ const SHOT_READY = {
   aid: () => find('[data-test="trpg-choice-aid"]'), // 仲間の助力を付けられる宣言（札に「助力で 約N%」が出る）
   roll: () => find(".trpg-dice-total") && !document.querySelector(".trpg-roll-show"),
   showaid: () => find('[data-test="trpg-show-support"]'), // 劇場の中で、助力を使うか選ぶ所（VPG29）
-  showreroll: () => find('[data-test="trpg-show-reroll-0"]'), // 劇場の中で、振り直すか選ぶ所（VPG29）
+  showreroll: () => find('[data-test^="trpg-show-reroll-"]'), // 劇場の中で、振り直すか選ぶ所（VPG29）
   topics: () => document.querySelector(".trpg-root.trpg-idle") && find(".trpg-topic-list .trpg-topic"),
   explore: () => document.querySelector('.trpg-root.trpg-idle[data-phase="explore"]') && find(".trpg-spot"),
 };

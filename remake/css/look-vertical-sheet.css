@@ -487,14 +487,15 @@
 .vt-shell .vt-sheet-host:is([data-kind="shop"], [data-tone="shop"]) {
   --r-text: #38283f;
   --r-dim: #695970;
-  --r-lilac: #69497e;
+  --r-lilac: var(--vt-violet);
   --r-line: #d5c8dc;
   --r-panel: #fffdf9;
   --r-deep: #efe8f1;
   --r-paper: #f7f3ed;
   --r-gold: #945b14;
   --shop-raised: 0 calc(.2 * var(--u)) calc(.6 * var(--u)) #38283f1f;
-  --shop-key: linear-gradient(180deg, #79578e, #5b3b70);
+  --shop-key: linear-gradient(180deg, #7850bb, var(--vt-violet));
+  --shop-header: linear-gradient(125deg, #613c8e, var(--vt-plum));
   --shop-short: #a12c36;
   border-color: #d5c8dc;
   background: repeating-linear-gradient(35deg, #72547d05 0 1px, transparent 1px 4px), var(--r-paper);
@@ -524,7 +525,7 @@
   gap: calc(.25 * var(--u)) var(--u);
   padding: var(--u) calc(1.2 * var(--u));
   color: #fffaf5;
-  background: linear-gradient(125deg, #654375, #362540);
+  background: var(--shop-header);
   box-shadow: inset 0 -1px #fff3;
 }
 .vt-sheet-host .vt-sheet-pane .s-shop-head .rs-h {
@@ -684,7 +685,7 @@
   padding: var(--card-pad);
   border-radius: calc(1.3 * var(--u));
 }
-.vt-sheet-pane .s-shop-row.s-selected { border-color: var(--r-lilac); background: #f8f0fc; box-shadow: 0 0 0 1px var(--r-lilac), var(--shop-raised); }
+.vt-sheet-pane .s-shop-row.s-selected { border-color: var(--r-lilac); background: #efe7ff; box-shadow: 0 0 0 1px var(--r-lilac), var(--shop-raised); }
 .vt-sheet-pane .s-shop-row.s-errand { border-color: #b88542; box-shadow: 0 0 0 1px #b88542, var(--shop-raised); }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-shop-product {
   grid-row: 1;
@@ -862,7 +863,7 @@
   text-align: center;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn:is(.s-shop-step.s-plus, .s-shop-checkout):enabled {
-  border-color: #5b3b70;
+  border-color: var(--r-lilac);
   color: #fff;
   background: var(--shop-key);
   box-shadow: inset 0 1px #fff3, var(--shop-raised);
@@ -940,7 +941,7 @@
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-head {
   padding: var(--u) calc(1.4 * var(--u));
   border-bottom: 0;
-  background: linear-gradient(125deg, #654375, #362540);
+  background: var(--shop-header);
 }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-head > .rs-h { color: #fffaf5; font-family: var(--gothic); font-size: calc(2 * var(--u)); font-weight: 800; letter-spacing: 0; }
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-body { padding: calc(1.2 * var(--u)) calc(1.4 * var(--u)) calc(1.6 * var(--u)); }
@@ -1009,7 +1010,7 @@
 .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-foot { padding: calc(.8 * var(--u)) calc(1.2 * var(--u)); background: linear-gradient(180deg, #fffdf9, #f0e9f1); }
 .vt-shell .vt-sheet-host[data-tone="shop"] .vt-sheet-pane > .rs-foot > .rs-btn {
   min-height: calc(5 * var(--u));
-  border-color: #5b3b70;
+  border-color: var(--r-lilac);
   color: #fff;
   background: var(--shop-key);
   font-weight: 700;
@@ -1034,118 +1035,184 @@
 .vt-sheet-pane .s-log-row > .rs-inl:first-child { color: var(--r-gold); }
 .vt-sheet-pane .s-log-inner { color: var(--r-lilac); }
 
-/* 装備欄から開く縦ポスター。初登場の名前帯（.vt-cv-band）と、詰め方・配合の札と決定を使う。
-   作りの CSS は作業台を出すまで読み込まれない。丸いボタンの面取りは外枠と共用。 */
+/* 装備選択も手帳の見開き。表紙の光と煙を機材の後ろへ移し、候補の紙と決定の帯を下に置く。 */
 .vt-shell[data-sheet="menu"][data-layout="full"] .vt-body { display: none; }
-.vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host { border: 0; background: #0b0812; }
+.vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host { background: var(--plum); }
 .vt-shell[data-sheet="menu"][data-layout="full"] .vt-sheet-host .rs-body { padding: 0; touch-action: manipulation; }
 .vt-shell[data-sheet="menu"] .rs-body > .vt-loadout { flex: 1 0 auto; }
 .vt-loadout {
-  --accent: #ffda91;
+  --accent: var(--highlight);
   --edge: calc(1.4 * var(--u));
-  display: grid;
-  grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto auto / minmax(0, 1fr);
-  isolation: isolate;
-  overflow: clip;
-  padding: max(.5rem, env(safe-area-inset-top)) 0 max(var(--u), var(--safe-b));
-  color: #f8f6ee;
-  background:
-    linear-gradient(#0b0812a6, transparent 27%, #120c1d 57%, #0b0812),
-    url("../img/ui/character_intros/graphic/bg_hajime.webp") 15% top / auto 67% no-repeat;
-  font: 500 max(14px, calc(1.55 * var(--u)))/1.5 var(--gothic);
+  display: grid; isolation: isolate; overflow: clip;
+  grid-template: auto minmax(calc(14 * var(--u)), 1fr) auto auto auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) 0 var(--safe-b);
+  background: var(--plum); color: var(--paper);
+  font: 500 max(14px, calc(1.55 * var(--u)))/1.48 var(--gothic);
 }
-.vt-loadout[data-finish="suiha"] { --accent: #90e6d7; }
-.vt-loadout :is(header, footer, .vt-loadout-tools) {
-  display: flex; align-items: center; justify-content: space-between; gap: .6em; padding-inline: var(--edge);
+.vt-loadout[data-finish="suiha"] { --accent: #90f2da; }
+.vt-loadout :is(header, footer) {
+  display: flex; align-items: center; justify-content: space-between; gap: .5em; padding-inline: var(--edge);
 }
-.vt-loadout header b { font: 700 calc(2.1 * var(--u))/1.2 var(--mincho); letter-spacing: .04em; }
+.vt-loadout header {
+  min-height: var(--menu-head); background: var(--menu-ink); border-bottom: 2px solid var(--paper);
+}
+.vt-loadout header b {
+  font-size: calc(2 * var(--u)); line-height: 1.2; letter-spacing: .02em;
+  transform: skew(-8deg) rotate(-2deg); text-shadow: 2px 2px var(--plum);
+}
 .vt-loadout header button, .vt-loadout-finishes button {
-  min-height: 44px; padding: 0 .7em; border: 1px solid #ffffff47; border-radius: 1em;
-  background: #120c1de6; font-size: max(13px, calc(1.4 * var(--u))); font-weight: 700;
+  position: relative; isolation: isolate; min-height: 44px; padding: 0 .8em;
+  font-size: max(13px, calc(1.4 * var(--u))); font-weight: 700; color: var(--plum);
 }
-.vt-loadout header button:active, .vt-loadout-finishes button:active { background: #483453; }
-.vt-shell[data-sheet="menu"] .vt-loadout button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.vt-loadout header button::before, .vt-loadout-finishes button::before {
+  content: ""; position: absolute; inset: 12% 0; z-index: -1; clip-path: var(--menu-cut); background: var(--paper);
+}
+.vt-loadout header button:last-child::before { background: var(--highlight); }
+.vt-loadout header button:disabled::before { background: var(--wash); }
+.vt-loadout button:enabled:active { scale: .96; }
+.vt-shell[data-sheet="menu"] .vt-loadout button:focus-visible { outline: 3px solid var(--ember); outline-offset: -3px; }
 
-/* 所持している大会台だけを右に添える。ほかの機材は店と同じ絵の切り抜きと色を保つ。 */
+/* 主役の真後ろに円を置く。台は使っている場合だけ右に添える。 */
 .vt-loadout-stage {
-  display: flex; min-height: 0; padding: var(--u) var(--edge) 0;
-  background: radial-gradient(ellipse closest-side, #e2caad65, transparent);
+  --sun: 50% 48%;
+  position: relative; isolation: isolate; display: flex; min-height: 0;
+  padding: var(--u) var(--edge) calc(1.5 * var(--u));
+}
+.vt-loadout-stage:has(.vt-loadout-stand) { --sun: 34% 48%; }
+.vt-loadout-stage::before, .vt-loadout-stage::after {
+  content: ""; position: absolute; z-index: -2; inset: 0 0 calc(-2.5 * var(--u)); pointer-events: none;
+  background: var(--menu-mark),
+    radial-gradient(circle closest-side at var(--sun), var(--accent) 0 87%, var(--paper) 87.5% 90%, transparent 91%),
+    repeating-conic-gradient(from 21deg at var(--sun), var(--menu-rays));
+}
+.vt-loadout-stage::after {
+  z-index: -1; opacity: .63; background: var(--menu-smoke) right center / 100% 100% no-repeat;
+  mask-image: linear-gradient(95deg, transparent 24%, #000 86%);
+}
+.vt-loadout-type {
+  position: absolute; z-index: -1; left: -2%; top: 2%; color: transparent;
+  font: italic 900 calc(10.5 * var(--u))/1 var(--display); letter-spacing: -.08em;
+  transform: rotate(-7deg); -webkit-text-stroke: 1.5px #fffef9bd;
 }
 .vt-loadout-art, .vt-loadout-icon { container-type: size; display: grid; place-items: center; }
-.vt-loadout-art { flex: 1; filter: drop-shadow(0 8px 10px #080510aa); }
+.vt-loadout-art {
+  flex: 1; filter: drop-shadow(-2px -1px white) drop-shadow(2px 1px white) drop-shadow(4px 5px var(--plum));
+}
 .vt-loadout .vt-loadout-model { width: 100%; height: 100%; object-fit: contain; min-height: 0; min-width: 0; }
 .vt-loadout :is(.vt-loadout-art, .vt-loadout-icon) > .rs-crop {
   height: min(94cqh, 94cqw / var(--crop-ar)); align-self: center;
 }
 .vt-loadout-stand {
   flex: 0 0 35%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
-  /* 縦長の台に高さを決めさせず、銘が2行になっても装備ボタンまで収める。 */
   contain: size; align-items: center; min-width: 0; padding-bottom: var(--u);
 }
+.vt-loadout-stand img { filter: drop-shadow(2px 2px white) drop-shadow(2px 3px var(--plum)); }
 .vt-loadout-stand span {
-  writing-mode: vertical-rl; padding: .55em .2em; border-inline-start: 2px solid var(--accent);
-  color: #fff6e3; background: #101820de; font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
+  writing-mode: vertical-rl; padding: .4em .2em; border-inline-start: 3px solid var(--accent);
+  background: var(--plum); font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
 }
-.vt-loadout-caption { text-align: center; padding-bottom: var(--u); }
+.vt-loadout-caption { text-align: center; padding-bottom: var(--u); background: linear-gradient(118deg, #3f206d 0 30%, var(--index-ink) 30.2%); }
 .vt-loadout-band {
-  display: grid; place-items: center; min-height: calc(6 * var(--u)); margin: 0 -8% calc(3 * var(--u));
-  background: #f6f3e9; transform: rotate(-5deg);
-  box-shadow: 0 5px #090e15, 0 10px var(--accent), 0 15px 25px #0009;
+  display: grid; place-items: center; min-height: calc(6 * var(--u)); margin: 0 -8% calc(2.4 * var(--u));
+  background: var(--paper); transform: rotate(-4deg); box-shadow: 0 4px var(--plum), 0 9px var(--accent);
 }
 .vt-loadout-name {
   max-width: 82%; font-size: max(18px, calc(35 * var(--u) / var(--letters, 9))); font-weight: 900;
-  line-height: 1.16; letter-spacing: -.045em; color: #090e15; transform: skewX(-10deg); text-wrap: balance;
+  line-height: 1.16; letter-spacing: -.045em; color: var(--plum); transform: skewX(-10deg); text-wrap: balance;
 }
-.vt-loadout-spec { color: var(--accent); font-weight: 700; }
-.vt-loadout-note { padding: .2em var(--edge) 0; text-wrap: balance; }
-.vt-loadout-tools { border-top: 1px solid #ffffff2b; padding-block: .35em; min-height: 44px; }
-.vt-loadout-tools > b { margin-right: auto; }
-.vt-loadout-tools > span { font-size: .93em; }
-.vt-loadout-finishes { display: flex; gap: 6px; }
-.vt-loadout-finishes button { min-width: 4.1em; }
-.vt-loadout-finishes [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #120c1d; }
+.vt-loadout-mark svg {
+  display: inline-block; height: 1.35em; width: 1.35em; vertical-align: -.3em; margin-right: .25em;
+  stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.vt-loadout header .vt-loadout-mark svg { stroke-width: 4; }
+.vt-loadout-spec, .vt-loadout-note { display: flex; align-items: center; justify-content: space-evenly; flex-wrap: wrap; }
+.vt-loadout-spec > span { white-space: nowrap; }
+.vt-loadout-spec b { margin-left: .4em; color: var(--accent); font: italic 900 1.45em var(--display); }
+.vt-loadout-spec .vt-loadout-mark { color: var(--accent); }
+.vt-loadout-note { padding: .18em var(--edge) 0; text-wrap: balance; }
+.vt-loadout-note:empty { display: none; }
+.vt-loadout-position {
+  margin-left: .75em; color: var(--highlight); font-size: .75em; font-variant-numeric: tabular-nums;
+  white-space: nowrap; vertical-align: .1em;
+}
+.vt-loadout-effect {
+  position: absolute; bottom: 7%; left: var(--edge); transform: rotate(-3deg); padding: .18em .95em;
+  font-weight: 700; clip-path: var(--menu-cut); color: var(--plum); background: var(--accent);
+}
+.vt-loadout-effect:empty { display: none; }
+.vt-loadout-sample:not([hidden]) { display: flex; align-items: center; gap: .5em; }
+.vt-loadout-finishes { display: flex; }
+.vt-loadout-finishes button { min-width: 44px; color: white; padding: 0 .55em; }
+.vt-loadout-finishes button::before { background: #503072; }
+.vt-loadout-finishes button::after {
+  content: ""; display: inline-block; width: .78em; height: .78em; margin-left: .28em;
+  border-radius: 50%; border: 1px solid; background: #223c76; vertical-align: -.06em;
+}
+.vt-loadout-finishes [data-finish="suiha"]::after { background: #50bda2; }
+.vt-loadout-finishes [aria-pressed="true"] { color: var(--plum); }
+.vt-loadout-finishes [aria-pressed="true"]::before { background: var(--accent); box-shadow: inset 0 -3px #8667a6; }
 
-/* 配合の葉と同じ横送り。長い贈り物名と非対応の理由は折り返して残す。 */
+/* 装備中の札には紫の印。選択中の札は金の紙と右上のカーソルで区別する。 */
 .vt-loadout-cards {
-  display: grid; grid-auto-flow: column; grid-auto-columns: calc(12.8 * var(--u)); gap: calc(.8 * var(--u));
-  padding: .5em var(--edge); overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: #a78c65 #211627;
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc(10.2 * var(--u)); gap: var(--u);
+  padding: .85em var(--edge) 1em; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--edge); scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--violet) var(--wash);
+  background: linear-gradient(165deg, var(--paper) 40%, transparent), var(--menu-mark), var(--wash);
 }
-.vt-loadout-cards:not(:has(> :nth-child(3))) { justify-content: center; grid-auto-columns: 46%; }
+.vt-loadout-cards:not(:has(> :nth-child(4))) { justify-content: center; }
+.vt-loadout-cards:not(:has(> :nth-child(3))) { grid-auto-columns: calc(14 * var(--u)); }
 .vt-loadout-cards .vt-loadout-card {
-  position: relative; min-width: 0; display: grid; grid-template-rows: calc(7.6 * var(--u)) auto; align-content: start;
-  gap: .3em; padding: .45em .35em; scroll-snap-align: start; text-align: center; overflow-wrap: anywhere;
-  border: 1px solid #ffffff38; border-radius: calc(1.7 * var(--u)); background: #120c1dd9;
-  box-shadow: inset 0 1px #ffffff29; font-size: max(13px, calc(1.45 * var(--u))); line-height: 1.3;
+  position: relative; min-width: 0; display: grid; grid-template-rows: calc(9.6 * var(--u));
+  gap: .3em; padding: .35em .27em; scroll-snap-align: center; text-align: center; overflow-wrap: anywhere;
+  border: 2px solid var(--hairline); border-radius: 2px; background: white; color: var(--plum);
+  box-shadow: 2px 3px var(--hairline); font-size: max(13px, calc(1.4 * var(--u))); line-height: 1.3;
 }
 .vt-loadout-card[aria-pressed="true"] {
-  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, #120c1d);
-  box-shadow: 0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 32%, transparent);
+  border-color: var(--plum); background: linear-gradient(115deg, #ffffff50 43%, transparent 43.5%), var(--accent);
+  box-shadow: 3px 4px var(--plum);
 }
-.vt-loadout-card > b { text-wrap: balance; }
-.vt-loadout-card:disabled { color: #dacee1; cursor: default; }
+.vt-loadout-card[aria-pressed="true"]::after {
+  content: ""; position: absolute; right: 0; top: 0; width: 1.45em; height: 1.45em; background: var(--plum);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 63% 55%, 16% 84%, 45% 38%);
+}
+/* 札の読み上げは正式名。視覚上は大見出し以外に名前を繰り返さない。 */
+.vt-loadout-card > b, .vt-loadout-position > span {
+  position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.vt-loadout-tag {
+  grid-area: 1 / 1; align-self: end; justify-self: center; z-index: 1; max-width: 100%;
+  font-size: max(12px, calc(1.35 * var(--u))); line-height: 1.25; letter-spacing: -.03em;
+  padding: .1em .5em; background: var(--plum); color: white; clip-path: var(--menu-cut);
+}
+.vt-loadout-card:disabled { color: var(--r-dim); cursor: default; }
 .vt-loadout-card:disabled .vt-loadout-icon { opacity: .5; }
 .vt-loadout-badge {
-  grid-row: 1; grid-column: 1; align-self: start; justify-self: start; z-index: 1; border-radius: .4em;
-  background: var(--accent); color: #241509; font-size: 12px; font-weight: 700; padding: .15em .38em;
+  grid-area: 1 / 1; align-self: start; justify-self: start; z-index: 1; clip-path: var(--menu-cut);
+  background: var(--violet); color: white; font-size: 12px; font-weight: 700; padding: .15em .55em;
 }
-.vt-loadout-icon { grid-row: 1; grid-column: 1; }
-.vt-loadout-card:disabled .vt-loadout-badge { align-self: center; background: #371c2bea; color: #ffcfbe; }
-.vt-loadout footer { padding-top: .4em; }
-.vt-loadout footer div {
-  flex: 1; padding: .5em .85em; display: grid; background: #261b2c; border: 1px solid #b99866;
-  border-radius: calc(1.3 * var(--u)); line-height: 1.35;
-}
-.vt-loadout footer span { font-size: .9em; color: #ffe2c2; }
-.vt-loadout footer b { font-size: 1.08em; }
+.vt-loadout-icon { grid-area: 1 / 1; filter: drop-shadow(0 2px #35195542); }
+.vt-loadout-card:has(.vt-loadout-tag) .vt-loadout-icon { margin-bottom: 1.5em; }
+.vt-loadout-card:disabled .vt-loadout-badge { justify-self: center; background: #6a2044; line-height: 1.1; padding-inline: .42em; }
+.vt-loadout footer { padding-block: .55em; background: linear-gradient(111deg, #321956 58%, transparent 58.2%), var(--plum); }
+.vt-loadout-current:not([hidden]) { display: grid; line-height: 1.35; text-wrap: balance; }
+.vt-loadout footer span { font-size: .9em; color: #e3d1ff; }
+.vt-loadout footer b { font-size: 1.06em; }
+.vt-loadout-current:has(b[hidden]) > span { font-weight: 700; color: var(--accent); font-size: 1.05em; }
+.vt-loadout-current:has(b[hidden]) > span::before { content: "✓"; margin-right: .6em; }
 .vt-loadout .vt-loadout-ok {
-  position: relative; flex: none; width: calc(8.7 * var(--u)); aspect-ratio: 1; border-radius: 50%;
-  background: url("../img/ui/vertical/pad-button.webp") center / cover; color: white;
-  font: 700 calc(2.25 * var(--u)) var(--mincho); text-align: center; text-shadow: 0 2px 6px #0b0812;
+  text-align: center; flex: none; min-height: 48px; width: 35%; height: calc(6.6 * var(--u)); clip-path: var(--menu-cut);
+  background: var(--highlight); color: var(--plum); font: 900 calc(2.35 * var(--u)) var(--gothic);
+  transform: rotate(-2deg); box-shadow: inset 0 -6px var(--ember);
 }
+.vt-loadout-ok::after { content: "›"; margin-left: .45em; font: 900 1.3em/1 var(--display); }
 .vt-loadout-ok:disabled { filter: grayscale(1) brightness(.7); }
 @container vtshell (min-aspect-ratio: 39 / 73) {
-  .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(5.7 * var(--u)) auto; }
-  .vt-loadout .vt-loadout-ok { width: calc(7.2 * var(--u)); }
+  .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(8 * var(--u)); }
   .vt-loadout-band { min-height: calc(5 * var(--u)); }
+  .vt-loadout-position, .vt-loadout-effect { font-size: 12px; }
+  .vt-loadout-sample:not([hidden]) { flex-direction: column; gap: 0; }
+  .vt-loadout-sample > span { line-height: 1; }
+  .vt-loadout-effect { bottom: 11%; }
+  .vt-loadout-stand span { font-size: 12px; writing-mode: horizontal-tb; text-align: center; padding: 0 .4em; }
+  .vt-loadout-stand { grid-template: minmax(0,1fr) auto / minmax(0,1fr); }
 }

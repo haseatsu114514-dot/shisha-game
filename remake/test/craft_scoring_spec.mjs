@@ -473,7 +473,7 @@ const lotosCup = finalize({
 assert.equal(lotosCup.foilSkipped, true);
 assert.equal(lotosCup.holes.score, null);
 assert.equal(Object.hasOwn(lotosCup.parts, "holes"), false);
-assert.equal(lotosCup.total, 62.5, "four completed parts share the score when foil is skipped");
+assert.equal(lotosCup.total, 55, "four completed parts share the score when foil is skipped (redesign weights heat .25 / shisha .15 / care .05+.05)");
 assert.equal(improvementOf(lotosCup), "次の練習：炭がフラッシュする取り頃を確かめよう。");
 
 

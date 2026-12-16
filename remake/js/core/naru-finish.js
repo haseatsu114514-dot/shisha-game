@@ -1,6 +1,6 @@
 // なる「焼き際の見極め」。帯・表示・確定・採点が同じ試作値を使う。
 // 味の種類を条件にせず、提供時の実温度だけを記録する。温度そのものは変えない。
-export const NARU_FINISH = Object.freeze({ version: 1, low: .75, high: .90, bonus: .5 });
+export const NARU_FINISH = Object.freeze({ version: 1, low: .75, high: .90, bonus: .6 }); // 2026-12-14 再調整: 再設計後の第1章アルミ省略特例（shisha .45）でも「最適帯の上の位置で中央に負けない」を保つため .5→.6
 const object = value => value && typeof value === "object" && !Array.isArray(value);
 const playable = cs => cs && typeof cs.mode === "string" && !["tutorial", "drill"].includes(cs.mode);
 

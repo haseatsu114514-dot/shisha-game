@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -185 1000 370" fill="#14141c">
+  <defs>
+    <g id="curl">
+      <path d="M62 5C179-121 283 77 494-95C350 74 180-65 62 5Z"/>
+      <path d="M96-36C228-144 334 14 392-110C376-1 208-105 96-36Z"/>
+      <path d="M89 64C249-23 300 151 484 22C318 175 216 21 89 64Z"/>
+    </g>
+  </defs>
+  <use href="#curl"/><use href="#curl" transform="rotate(180)"/>
+</svg>

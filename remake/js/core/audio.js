@@ -9,6 +9,7 @@ let seBus = null;
 let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
+let lastCoalEmberAt = -Infinity;
 let rainMode = null;
 let rainLoop = null;
 let rainBuffer = null;
@@ -161,8 +162,9 @@ const RECORDED_SE = {
 const WATER_LOOP = "water_loop.wav", WATER_END = "water_end.wav";
 const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 
-const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
+const seAllowed = () => audioUnlocked && !!ctx && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
+const seEnabled = () => seAllowed() && ctx.state === "running";
 
 export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
@@ -304,23 +306,42 @@ export function createTetsukoVoices() {
   } };
 }
 
+const rankImpacts = {
+  surge: "craft_rank/surge.mp3", leap: "craft_rank/leap.mp3", fall: "craft_rank/fall.mp3",
+};
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
-export function createCraftRankCue() {
+export function createCraftRankCue(take) {
+  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
+  const voiceId = take || "ice";
+  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
+  const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
+    ? `craft_rank/${folder}${grade}.mp3` : null;
   let request = 0, voice = null;
   const stop = () => {
     request++;
     voice?.stop(.04);
     voice = null;
   };
-  return { stop, async play(grade) {
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
-    stop();
-    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
+  return {
+    stop,
+    warm(grade) {
+      const file = rankCallFile(grade);
+      if (file && seAllowed() && !rotateHeld) return loadSeBuffer(file);
+    },
+    async play(grade) {
+      const file = rankCallFile(grade);
+      if (!file) return;
+      stop();
+      // 初回タップで AudioContext が復帰中でも、デコードを始めておく。
+      if (!seAllowed() || rotateHeld) return;
+      const token = request, start = performance.now();
+      const buffer = await loadSeBuffer(file);
+      // 飛び級などで先読みが間に合わなければ、次の操作に遅れて声が重なるのを防ぐ。
+      if (!buffer || token !== request || rotateHeld || performance.now() - start > 450) return;
+      voice = recordedVoice(file, { gain: .9 });
+    },
+  };
 }
 
 function fadeRecordedVoice(voice, gain, seconds, fade) {
@@ -583,8 +604,9 @@ export function unlockAudio(options) {
     // resume() is asynchronous. Read the latest request only after it succeeds;
     // stop/scene changes during unlock must not revive an old title request.
     if (pendingBgm && bgmEnabled()) {
-      const k = pendingBgm; pendingBgm = null;
+      const k = pendingBgm;
       if (k === currentKey && currentEl) {
+        pendingBgm = null;
         // play() の拒否は読み込み失敗ではない。次の操作でも同じ曲・位置を使う。
         const a = currentEl;
         if (!bgmPaused && !rotateHeld && !document.hidden) a.play().catch(() => {
@@ -695,6 +717,7 @@ const SYNTH_SE_GAIN = Object.freeze({
   ch1Title: 1,
   chapterCall: 1,
   click: 1.92,
+  coalJust: 0.71,
   coalPlace: 6.39,
   coalSnip: 8.67,
   crack: 0.81,
@@ -1112,7 +1135,24 @@ function playSlotMusic(kind) {
   }
 }
 
+function justChime(rate = 1) {
+  tone({ freq: 1568 * rate, dur: .3, vol: .2 });
+  tone({ freq: 2093 * rate, dur: .4, vol: .14, delay: .04 });
+  noise({ dur: .25, vol: .08, filter: 8000, type: "highpass" });
+}
+
+let lastRankImpact = -Infinity;
 export const SE = {
+  prepareRankImpacts() {
+    if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
+  },
+  // 連打はひとまとまりにする。降格・飛び級は直前の加点音で消さない。
+  rankImpact(kind) {
+    if (!seEnabled() || rotateHeld) return;
+    if (kind === "surge" && ctx.currentTime - lastRankImpact < .48) return;
+    lastRankImpact = ctx.currentTime;
+    recordedVoice(rankImpacts[kind], { gain: kind === "surge" ? .7 : .92 });
+  },
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
@@ -1141,7 +1181,28 @@ export const SE = {
     tone({ freq: f * 1.5, type: "triangle", dur: 0.14, vol: 0.16, delay: 0.06 });
   },
   miss: () => tone({ freq: 220, to: 160, type: "sawtooth", dur: 0.16, vol: 0.08 }),
-  just: () => { tone({ freq: 1568, type: "sine", dur: 0.3, vol: 0.2 }); tone({ freq: 2093, type: "sine", dur: 0.4, vol: 0.14, delay: 0.04 }); noise({ dur: 0.25, vol: 0.08, filter: 8000, type: "highpass" }); },
+  just: () => justChime(),
+  // 取り頃を続けて取ると、いつもの2音が一段ずつ上がる。全成功の最後だけ低い和音を添える。
+  coalJust: (streak = 1, allJust = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    const step = Math.min(4, Math.max(1, Math.round(streak) || 1)) - 1;
+    const rate = 2 ** ([0, 2, 4, 7][step] / 12);
+    justChime(rate);
+    if (!allJust) return;
+    const root = 2093 * rate / 8;
+    tone({ freq: root, type: "triangle", dur: .5, vol: .14, delay: .04 });
+    tone({ freq: root * 1.5, dur: .44, vol: .12, delay: .08 });
+    tone({ freq: root * 2.5, dur: .45, vol: .1, delay: .12 });
+  },
+  // 着火時の録音より小さな単発のはぜ音。複数の炭が同時にはぜても重ねない。
+  coalEmber: (strength = 0) => {
+    if (!seEnabled() || rotateHeld || ctx.currentTime - lastCoalEmberAt < .12) return;
+    lastCoalEmberAt = ctx.currentTime;
+    const heat = Math.min(1, Math.max(0, Number(strength) || 0));
+    const filter = 1700 + 2400 * heat + Math.random() * 700;
+    noise({ dur: .026, vol: .06 + .1 * heat, filter, sweepTo: filter * .55, q: 1.5 });
+    if (heat > .65) noise({ dur: .016, vol: .075, filter: filter * 1.2, delay: .035 + Math.random() * .03 });
+  },
   crackle: () => { for (let i = 0; i < 4; i++) noise({ dur: 0.03, vol: 0.1, filter: 2500 + Math.random() * 3000, delay: Math.random() * 0.25, q: 2 }); },
   bubbling: () => { for (let i = 0; i < 6; i++) tone({ freq: 180 + Math.random() * 120, to: 90, type: "sine", dur: 0.09, vol: 0.12, delay: i * 0.09 + Math.random() * 0.04 }); },
   whoosh: () => noise({ dur: 0.7, vol: 0.14, filter: 400, q: 0.6, sweepTo: 2600 }),
@@ -1600,20 +1661,21 @@ const versusFile = id => `versus/${id}.mp3`;
 const versusMusic = chapter => versusFile(`score-${chapter || "duel"}`);
 
 // 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
-export function preloadVersusAudio(chapter) {
-  const files = seEnabled() && !rotateHeld ? ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])].map(versusFile) : [];
+export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
+  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter) {
+export function createVersusAudio(chapter, { rushOnly = false } = {}) {
   const voices = [], winds = [];
   let closed = false, arcIndex = 0, score;
   const active = () => !closed && seEnabled() && !rotateHeld;
   let timeout;
   const ready = Promise.race([
-    preloadVersusAudio(chapter),
+    preloadVersusAudio(chapter, { rushOnly }),
     new Promise(resolve => { timeout = setTimeout(resolve, 600); }),
   ]).finally(() => clearTimeout(timeout));
 
@@ -1636,7 +1698,7 @@ export function createVersusAudio(chapter) {
     start() {
       if (closed || score) return;
       score = playVersusScore(versusMusic(chapter));
-      if (chapter && active() && !play(versusFile("charge"), .48)) {
+      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
@@ -2094,7 +2156,10 @@ export function preloadBgm(key) {
 export function playBgm(key, { resumeFading = false } = {}) {
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
+  // ミュート解除・音声解禁で同じ予約を再開する場合、待機中の演出音量を保つ。
+  const pendingDuck = key && key === pendingBgm ? bgmDuck : 1;
   stopBgm(0.6);
+  if (pendingDuck !== 1) duckBgm(pendingDuck, 0);
   currentKey = key;
   if (!key) return;
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。

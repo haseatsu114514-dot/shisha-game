@@ -21,7 +21,7 @@ import { chapterTitleArt, CHAPTER_TITLE_ART } from "./chapter-title-art.js";
 import { uiThemeFrame } from "./ui-theme.js";
 import { withLoadingNotice } from "./module-loading.js";
 import { withLoading, comicLoadingRequired } from "./loading.js";
-import { gameLoadingOptions } from "./loading-context.js";
+import { LOADING_FLAVORS } from "./loading-flavors.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
 export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
@@ -538,12 +538,14 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
+export function toast(text, { ms = 2600, kind = "", se = "", receipt = null } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
   const t = el(`div.toast${kind ? "." + kind : ""}`, effect
     ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
     : { text });
+  // 縦画面の入手札。絵は実際に表示する時にのみ作る。
+  if (receipt) t.receipt = receipt;
   layers.toasts.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
@@ -556,17 +558,17 @@ export function loadingNotice(label = "読み込んでいます…", { test = "m
 }
 
 /**
- * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくても漫画のロード画面を出す
+ * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくてもフレーバー解説のロード画面を出す
  * （2026-11-12 オーナー「決まった場面は毎回出す」）。load の結果（章のモジュールなど）を返し、失敗はそのまま投げる。
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
   if (!comicLoadingRequired()) return withSceneLoading(load(), label);
-  return withLoading(() => load(), { label, fixed: true, ...gameLoadingOptions(state) });
+  return withLoading(() => load(), { label, fixed: true, flavors: LOADING_FLAVORS });
 }
 
 /**
- * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。漫画つきのロード画面は
+ * 実際の素材待ち（会話中の場面準備など）に出す小さい通知だけを使う。解説つきのロード画面は
  * ゲーム開始時と決まった場面（起動・章の始め・セーブからの再開）だけに出し、会話中の短い
  * 待ちには入れない（2026-12-05 オーナー仕様訂正、#4821）。読書記録も付けない。
  */
@@ -852,7 +854,7 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
@@ -896,7 +898,7 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: el("span", { html: keepWords(body) }).textContent,
+        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }

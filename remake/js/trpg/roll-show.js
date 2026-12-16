@@ -70,6 +70,12 @@ function word(text, cls = "") {
   return el("span.trpg-rs-word" + (cls ? "." + cls : ""), [el("span.c", { dataset: { c: t }, text: t })]);
 }
 
+// 能力・経験・助力・勢い・見立てが重なっても、補正の名前と値は同じ行で読む。
+function bonusDetail(parts, fallback = "補正") {
+  if (!parts?.length) return el("small", { text: fallback });
+  return el("small.trpg-rs-parts", parts.map(text => el("span", { text })));
+}
+
 /**
  * @param host 判定の窓を載せている幕（.trpg-overlay）。演出はその上に重なり、終わると自分で片付く。
  * @param show { title, who, rule, dice: [a, b], thrown: 振り直した1個の番号（最初の判定は null）, bonus, bonusLabel, total, goal, mixed,
@@ -110,10 +116,10 @@ export function playRollShow(host, show) {
     el("span.trpg-rs-crack", { html: CRACK }),
   ]));
   const plus = [el("span.trpg-rs-plus.a", { text: "+" }), el("span.trpg-rs-plus.b", { text: "+" })];
-  // 補正がいくつか重なる時（能力＋助力など）は、何が足されて＋N になったかを丸の中に書く（劇場の中でスキルを選ぶ時に bonusParts を渡す。VPG30）
+  // 補正がいくつか重なる時は、何が足されて＋N になったかを添える。
   const parts = Array.isArray(show.bonusParts) && show.bonusParts.length > 1 ? show.bonusParts : null;
   const chip = el("div.trpg-rs-chip", { dataset: { parts: parts ? String(parts.length) : "" } },
-    [el("small", { text: parts ? parts.join("\n") : show.bonusLabel || "補正" }), el("b", { text: "＋" + bonus })]); // 内訳は1つずつ改行（丸の中で語の途中で折れない）
+    [bonusDetail(parts, show.bonusLabel || "補正"), el("b", { text: "＋" + bonus })]);
   const head = el("header.trpg-rs-head", [
     el("small.trpg-rs-kicker", { text: thrown === null ? "DICE ROLL" : "RE-ROLL" }),
     el("strong", { text: show.title }), show.who ? el("span", { text: show.who + (show.bonusLabel && show.bonusLabel !== "補正" ? " · " + show.bonusLabel : "") }) : null,
@@ -707,7 +713,7 @@ export function showRollChoice(host, opts) {
     el("div.trpg-rs-choice-eq", { dataset: { test: "trpg-show-equation" } }, [
       el("span.trpg-rs-eq-num", { text: String(dice[0]) }), el("i", { text: "＋" }), el("span.trpg-rs-eq-num", { text: String(dice[1]) }),
       bonus ? el("i", { text: "＋" }) : null,
-      bonus ? el("span.trpg-rs-eq-chip", [el("small", { text: parts.length ? parts.join("・\u200b") : "補正" }), el("b", { text: String(bonus) })]) : null, // 折れる時は「・」の後だけ
+      bonus ? el("span.trpg-rs-eq-chip", [bonusDetail(parts), el("b", { text: String(bonus) })]) : null,
       el("i", { text: "＝" }),
       el("strong", { text: String(opts.total) }),
     ].filter(Boolean)),

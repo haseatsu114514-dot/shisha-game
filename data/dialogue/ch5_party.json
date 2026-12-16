@@ -427,6 +427,10 @@
     {
       "dialogue_id": "ch5_party_close",
       "lines": [
+        { "speaker": "", "face": "", "text": "棚に立てたスマホの前に、みんなでぎゅっと詰めた。" },
+        { "speaker": "", "face": "", "text": "シャッターの音に、俺の笑顔がちょっと遅れた。" },
+        { "speaker": "everyone", "face": "", "text": "もう一枚！", "portrait": false },
+        { "speaker": "", "face": "", "text": "二枚目は、誰もカメラを見ていない。みんな俺のほうを向いて笑っていた。" },
         { "speaker": "", "face": "", "text": "夜更けまで、tonariの明かりは消えなかった。" },
         { "speaker": "hajime", "face": "normal", "text": "（……帰ってきたんだな）" }
       ]

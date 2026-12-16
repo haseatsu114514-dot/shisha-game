@@ -106,7 +106,7 @@ function scoreScenario(name, experience = {}, prepared = false) {
 }
 
 assert.equal(SENSU_BAR, 90.8, "calibrated chapter 1 mid first-clear target");
-assert.deepEqual(WEIGHTS, { holes: .2, heat: .2, shisha: .2, care1: .2, care2: .2 });
+assert.deepEqual(WEIGHTS, { water: .2, holes: .3, heat: .25, shisha: .15, care1: .05, care2: .05 });
 assert.equal(scoreScenario("precise").rank, 1, "starter equipment and Lv.1 can win with precise execution");
 assert.equal(scoreScenario("careful").rank, 3, "calibrated bar makes this unprepared Lv.1 run close");
 assert.equal(scoreScenario("careful", mastered.flavorMastery).rank, 1, "mastery lets careful operation win");
@@ -118,8 +118,11 @@ assert.equal(scoreScenario("needsPractice", mastered.flavorMastery, true).rank, 
 assert(experienced.cs.total - novice.cs.total >= 8, "full mastery is worth at least its disclosed eight points");
 assert.notEqual(scoreScenario("rough", mastered.flavorMastery, true).rank, 1,
   "max mastery and all rehearsal bonuses cannot turn rough execution into a win");
+// FB の重み再配分で調整は各5%（合計10%）になったが、2026-12-14 の再調整で旧目標に復帰:
+// 調整の世話を放棄した一台（調整25点）には準備・熟練ボーナスが乗らないため、
+// 他工程が満点級でも最大準備・最大熟練では勝ち切れない（bonusOf の careKept ガード）。
 assert.notEqual(scoreScenario("unattended", mastered.flavorMastery, true).rank, 1,
-  "mastery does not replace the two after-service adjustments");
+  "neglected adjustments cannot win even with full mastery and preparation (recalibrated 2026-12-14)");
 assert.equal(novice.cs.parts.care1, 76);
 assert.equal(novice.cs.parts.care2, 75);
 assert.equal(outcomeOf(SENSU_BAR - .1).rank, 3);

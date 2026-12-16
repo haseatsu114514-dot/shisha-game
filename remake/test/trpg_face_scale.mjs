@@ -171,9 +171,11 @@ test("extended cast (sai, regulars), regular-table costume aliases, speaker bust
   const typical = bustTypicalWidths(keyed);
   for (const f of frames) {
     const st = bustFrameStyle(f.face, f.character, typical[f.character], { faceFrac: 0.24, eyeFrac: 0.4, forImg: true });
-    const wPx = 232 * parseFloat(st.width) / 100;
-    const figTop = 318 * parseFloat(st.top) / 100 - (f.face.eye_y - f.face.figtop) * (wPx / f.src[0]);
-    assert.ok(figTop >= 0, `${f.file} head/hat clipped in 232x318 dock: ${figTop}`);
+    for (const [width, height] of [[232, 318], [0.86 * 318, 318]]) {
+      const wPx = width * parseFloat(st.width) / 100;
+      const figTop = height * parseFloat(st.top) / 100 - (f.face.eye_y - f.face.figtop) * (wPx / f.src[0]);
+      assert.ok(figTop >= 0, `${f.file} head/hat clipped in ${width}x${height} dock: ${figTop}`);
+    }
     const match = /translate\(-([\d.]+)%,/.exec(st.transform);
     assert.ok(match && Math.abs(parseFloat(match[1]) - (f.face.cx / f.src[0] * 100)) < 0.01);
   }

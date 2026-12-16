@@ -7,6 +7,24 @@ export const COSTUME_KEYS = new Set(["apple-thief/hajime/bellboy", "apple-thief/
   "leaf-mail/tsumugi/mitten",
   "apple-thief/adam/bernard",
   "moonflower-encore/kuraudo/gilbert",
+  // GMの兼役も同じ演者のまま、役に合わせて衣装を替える。
+  "regular-harbor/sai/fisher",
+  "regular-mail/sai/keeper",
+  "regular-mail/sai/child",
+  "regular-mail/sai/painter",
+  "ordinary-cup/hiyori/fisher",
+  "leaf-mail/tsumugi/keeper",
+  "leaf-mail/tsumugi/child",
+  "leaf-mail/tsumugi/painter",
+  "apple-thief/adam/thief",
+  "apple-thief/adam/armand",
+  "moonflower-encore/kuraudo/valerio",
+  "moonflower-encore/kuraudo/ghost",
+  "purikura-hero/sai/prisma",
+  "purikura-hero/sai/golem",
+  "mist-kingdom/sai/mirute",
+  "mist-kingdom/sai/mina",
+  "mist-kingdom/sai/messenger",
 ]);
 
 export function costumeKey(scenarioId, characterId, roleId) {

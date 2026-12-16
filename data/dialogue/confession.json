@@ -1228,7 +1228,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan"
       },
       "lines": [
@@ -1304,7 +1304,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan",
         "set_romance": "samechan"
       },
@@ -1400,7 +1400,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan"
       },
       "lines": [

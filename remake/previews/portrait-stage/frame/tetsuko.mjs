@@ -50,7 +50,9 @@ async function pose(name) {
   } else if (name === "end") { // 今日の終わり: おやつ・じゃらし・ブラシ・なでる、と付き合ってくれる回数を使い切って、帰りの札（ハート → なかよし）が出た所
     const screen = document.querySelector(test("time-screen"));
     const press = async (id, ms) => { if (!screen.dataset.ended) { document.querySelector(test(id)).click(); await wait(ms); } };
-    await press("treat", 4300);
+    // おやつは種類を決めるまで一日が進まない。止め絵ではカリカリを選ぶ。
+    document.querySelector(test("treat")).click();
+    await press("treat-kibble", 4300);
     for (let i = 0; i < 5; i++) await press("play", i < 3 ? 700 : 1500);
     await wait(1400);
     await press("brush", 1300); await press("brush", 1300);

@@ -8,7 +8,7 @@ const wallet = (money=100000) => ({chapter:1,money,owned:[],flags:{_axe_bar_reco
 test('legacy hatchet stays tier one, with revised chapter-one price and the existing sway multiplier',()=>{
  assert.equal(PERSONAL_AXES.length,3);assert.equal(PERSONAL_AXES[0].id,'gear_hatchet');assert.equal(PERSONAL_AXES[0].price,HOBBY_GEAR.gear_hatchet.price);assert.equal(PERSONAL_AXES[0].price,5000);assert.equal(PERSONAL_AXES[0].steady,AXE_STEADY);assert.equal(PERSONAL_AXES[0].steady,.9);
  assert.deepEqual(PERSONAL_AXES.map(g=>g.price),[5000,9000,15000]);
- assert.deepEqual(Object.keys(HOBBY_GEAR),['gear_hatchet','gear_hatchet_balanced','gear_hatchet_precision','gear_dice','gear_headphones']);
+ assert.deepEqual(Object.keys(HOBBY_GEAR),['gear_hatchet','gear_hatchet_balanced','gear_hatchet_precision','gear_dice','gear_dice_2','gear_dice_3','gear_headphones']);
  const old=wallet();old.owned.push('gear_hatchet');assert.equal(bestOwnedAxe(old).id,'gear_hatchet');assert.equal(buyAxe(old,'gear_hatchet'),false);assert.equal(old.money,100000);
 });
 test('purchase is atomic, charged once, and does not require buying lower tiers',()=>{for(const gear of PERSONAL_AXES){const s=wallet(gear.price);const records=structuredClone(s.flags);assert(buyAxe(s,gear.id));assert.equal(s.money,0);assert.deepEqual(s.owned,[gear.id]);assert.equal(buyAxe(s,gear.id),false);assert.equal(s.money,0);assert.deepEqual(s.flags,records);assert.equal(bestOwnedAxe(s),gear);}});

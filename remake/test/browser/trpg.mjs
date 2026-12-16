@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { assertTrpgChoiceFits, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
+import { assertTrpgChoiceFits, assertTrpgRerolls, revealTrpgSpot, rollTrpgCheck, startTrpgStory } from "./trpg_start.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = new URL("trpg-preview.html?harness=1", process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/trpg");
@@ -69,8 +69,8 @@ async function twistStep(page) {
 // 劇場の中で選ぶ札が出たら、札が画面の中で押せることも確かめる（onChoice で中身も見られる）。
 async function checkRoll(page, { support = null, reroll = false, onChoice = null } = {}) {
   await declare(page);
-  await rollTrpgCheck(page, { support, reroll, onChoice: async kind => {
-    await assertTrpgChoiceFits(page, kind === "aid" ? ["trpg-show-support", "trpg-show-nosupport"] : ["trpg-show-reroll-0", "trpg-show-reroll-1", "trpg-show-keep"]);
+  await rollTrpgCheck(page, { support, reroll, onChoice: async (kind, rerolls) => {
+    await assertTrpgChoiceFits(page, kind === "aid" ? ["trpg-show-support", "trpg-show-nosupport"] : [...rerolls, "trpg-show-keep"]);
     await onChoice?.(kind);
   } });
   await hit(page, '[data-test="trpg-settle"]');
@@ -230,7 +230,7 @@ try {
     await page.locator('[data-test="trpg-compare-notes"]').click();
     assert((await page.locator(".trpg-note-card").first().textContent()).includes("ノート"));
     await page.keyboard.press("Escape");
-    await explore(page);
+    await explore(page, { spots: ["menu", "window"] });
     await page.screenshot({ path: path.join(artifacts, "prepare-pc.png") });
     await finish(page, { aroma: "tea", seat: "window", approach: "quiet" });
     assert.equal(await page.locator('[data-test="trpg-ending-title"]').textContent(), "雨音のある一台");
@@ -289,7 +289,7 @@ try {
       assert.equal(await page.locator('[data-test="trpg-roll-reward"]').getAttribute("data-kind"), "question");
       assert.equal(await page.locator('[data-test="trpg-roll-special"]').textContent(), "クリティカル！", "The result names the event; the rule is explained in the help");
       assert(await inStage('[data-test="trpg-roll-reward"]'), "The reward is not hidden under the buttons");
-      assert.equal(await page.locator('[data-test="trpg-reroll-0"]').count(), 0, "A critical offers no reroll");
+      assert.equal(await page.locator('button[data-test^="trpg-reroll-"]').count(), 0, "A critical offers no reroll");
       await page.locator('[data-test="trpg-settle"]').tap();
       await nextLines(page);
       assert.equal((await snap()).extraQuestions, 1);
@@ -369,7 +369,10 @@ try {
       assert(back.bottom <= result.top + 1 && Math.abs((back.left + back.right) - (result.left + result.right)) < 4, "The two are stacked under the cards");
       await page.screenshot({ path: path.join(artifacts, label + ".png") });
       // 開き直しても同じ結果。出目は転がし直さない。
-      await hit(page, '[data-test="trpg-hypothesis-back"]'); await hit(page, '[data-test="trpg-interpret"]');
+      assert.equal(await page.locator('[data-test="trpg-hypothesis-back"]').textContent(), "調査に戻る");
+      await hit(page, '[data-test="trpg-hypothesis-back"]');
+      assert.equal(await page.locator(".trpg-spot:not(.checked):disabled").count(), 3, "Returning to the room keeps the investigation limit");
+      await hit(page, '[data-test="trpg-interpret"]');
       assert.equal(await strip.getAttribute("data-fresh"), "false");
       assert.equal(await page.locator(".trpg-hypothesis-stage .trpg-hint-mark").count(), 2);
       // 残った見立てを選ぶと的中。決まりは「？」に書いてある。
@@ -441,13 +444,16 @@ try {
     }
     assert.equal(closed.after, closed.before, "The first press only puts the cards away");
     assert(closed.gone);
-    // 転生: 卓にいるPLの数だけ札があり、表は本人、裏は役。
+    // 転生: PLとGMの札があり、表は本人、裏は役。
     const pc = (await page.evaluate(() => __trpg.snapshot())).pc, [incarnation] = await staged("trpg-incarnate");
-    assert.equal(incarnation.cards.length, 3);
+    assert.equal(incarnation.cards.length, 4);
+    const gmCard = incarnation.cards.at(-1);
+    assert.deepEqual([gmCard.front, gmCard.title, gmCard.back], ["GM ひより", "GMPC", "旅人オル"]);
+    assert.match(gmCard.art, /costumes\/ordinary-cup\/hiyori_oru\.webp$/);
     assert.equal(incarnation.cards[0].front, "はじめ"); assert.equal(incarnation.cards[0].back, pc.name); assert.equal(incarnation.cards[0].title, pc.title);
     assert.match(incarnation.cards[0].art, /costumes\/ordinary-cup\/hajime_/, "The role side wears the costume art");
     // この配役のリーフはフードで毛先が覆われており、髪のすき間に台紙がない。
-    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false],
+    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false, false],
       "Clip the apprentice and Pippin, leaving Leaf's hood intact");
     assert.equal(incarnation.hidden, "true"); assert.equal(incarnation.pointer, "none", "The staging never blocks the table");
     assert.equal(incarnation.place, "ゲームマスター ひより", "The story is told by the game master");
@@ -465,6 +471,7 @@ try {
     // ひよりが旅人オルを演じる場面では、本人が役の衣装を着た立ち絵を使う。
     assert.equal(seen.npc.who, "旅人オル"); assert.equal(seen.npc.aside, "GMPC ひより");
     assert.match(seen.npc.art, /img\/ui\/trpg\/costumes\/ordinary-cup\/hiyori_oru\.webp/);
+    assert(seen.npc.art.includes(gmCard.art), "The GM wears the same costume on the card and in dialogue");
     assert.doesNotMatch(seen.npc.art, /trpg-npc-gm/, "The costume is the single role portrait");
     assert.equal(seen.pc.who, pc.name, "A player in role is named by the character"); assert.equal(seen.pc.aside, "はじめ");
     assert.match(seen.pc.art, /costumes\/ordinary-cup\/hajime_/, "and wears the role costume");
@@ -592,7 +599,7 @@ try {
           animations: node.getAnimations({ subtree: true }).length, line: document.querySelector(".trpg-speech p").textContent };
       });
       assert.equal(before.calm, "true");
-      assert.equal(before.fronts, 3);
+      assert.equal(before.fronts, 4);
       assert.equal(before.animations, 0);
       await page.locator('.trpg-incarnate[data-arrived="true"]').waitFor();
       assert.equal(await page.locator('.trpg-incarnate-card[data-side="back"]').count(), before.fronts);
@@ -723,19 +730,21 @@ try {
       await choose.waitFor();
       assert.equal(await show.count(), 1, "The show turns into the choice without closing");
       assert.equal(await page.locator('[data-test="trpg-settle"]').count(), 0, "The result window waits under the show");
-      assert.equal(await page.locator('[data-test="trpg-reroll-0"]').count(), 0, "The window offers no reroll card");
+      assert.equal(await page.locator('button[data-test^="trpg-reroll-"]').count(), 0, "The window offers no reroll card");
       assert.equal((await choose.locator(".trpg-rs-choose-prompt").innerText()).trim(), "振り直す？");
       // 合計は「出目 ＋ 出目 ＋ 補正 ＝ 合計」の式で、判定の値そのまま。札の見込みは結果の窓の札と同じ書き方
       const eq = await choose.locator('[data-test="trpg-show-equation"]').evaluate(q => ({ dice: [...q.querySelectorAll(".trpg-rs-eq-num")].map(n => Number(n.textContent)),
         bonus: Number(q.querySelector(".trpg-rs-eq-chip > b").textContent), total: Number(q.querySelector("strong").textContent) }));
       assert.deepEqual(eq, { dice: pending.dice, bonus: pending.bonus, total: pending.dice[0] + pending.dice[1] + pending.bonus });
-      for (const i of [0, 1]) assert.match(await page.locator(`[data-test="trpg-show-reroll-${i}"]`).innerText(), new RegExp(`${i + 1}個目（${pending.dice[i]}）を振り直す[\\s\\S]*(成功|ひと手間以上) 約\\d+%`));
-      await assertTrpgChoiceFits(page, ["trpg-show-reroll-0", "trpg-show-reroll-1", "trpg-show-keep"]);
+      const rerolls = await assertTrpgRerolls(page);
+      await assertTrpgChoiceFits(page, [...rerolls, "trpg-show-keep"]);
       // 振り直し: 選んだ1個だけが投げ直される。選ぶ札はその場で片付く。途中のタップで結果まで飛ぶ。
-      await hit(page, '[data-test="trpg-show-reroll-0"]');
+      assert.deepEqual(pending.dice, [12, 8]);
+      await hit(page, '[data-test="trpg-show-reroll-1"]');
       await page.locator(".trpg-roll-show:not(.trpg-rs-choosing)").waitFor();
       const again = await seen(), rerolled = (await page.evaluate(() => __trpg.snapshot())).pending;
-      assert.deepEqual([again.thrown, again.settle], ["0", false]);
+      assert.deepEqual([again.thrown, again.settle], ["1", false]);
+      assert.deepEqual(rerolled.dice, [12, 14]);
       assert.equal(await page.locator('[data-test^="trpg-show-"], [data-test^="trpg-reroll-"]:not([data-test="trpg-reroll-receipt"])').count(), 0, "The spent reroll cards leave at once");
       assert.deepEqual(again.dice, rerolled.dice);
       assert.equal(rerolled.rerolled, true);
@@ -766,6 +775,16 @@ try {
     await page.locator('[data-test="trpg-settle"]').waitFor();
     assert.equal(await page.evaluate(() => window.__shows), 0, "Reduced motion keeps the quiet table");
     assert.equal(await page.locator(".trpg-roll-stage").getAttribute("data-shown"), null);
+    assert.deepEqual(await assertTrpgRerolls(page, false), ["trpg-reroll-1"]);
+  });
+  await run("reroll-tied-dice", { seed: "122" }, { reducedMotion: "reduce" }, async page => {
+    await startTrpgStory(page); await nextLines(page); await declare(page);
+    await hit(page, '[data-test="trpg-roll"]');
+    await page.locator('[data-test="trpg-settle"]').waitFor();
+    assert.deepEqual(await assertTrpgRerolls(page, false), ["trpg-reroll-0", "trpg-reroll-1"]);
+    await hit(page, '[data-test="trpg-reroll-1"]');
+    assert.deepEqual(await page.evaluate(() => __trpg.snapshot().pending.dice), [8, 16]);
+    assert.equal(await page.locator(".trpg-rerolls").count(), 0);
   });
   // 成功した出目には振り直しを出さない（2026-11-27 オーナー決定）: 劇場の中にも結果の窓にも。動きを減らす設定の窓も同じ。
   // seed 2 は最初の判定が 19＋11＋4＝34 の成功（20の目なし）。成功しなかった出目に出ることは roll-show-* と reroll-cancel-and-low-motion で見る。
@@ -876,9 +895,10 @@ try {
   ];
   for (const movie of movies) await run(movie.label, { scenario: "shark-last-order", traveler: movie.profile, seed: movie.seed }, movie.options, async page => {
     await begin(page);
-    for (const id of ["radio", "leaves", "fan", "lamp"]) {
+    for (const id of ["radio", "leaves", "fan"]) {
       await hit(page, '[data-test="trpg-spot-' + id + '"]'); await nextLines(page);
     }
+    assert(await page.locator('[data-test="trpg-spot-lamp"]').isDisabled());
     assert(await page.locator('[data-test="trpg-spot-rope"]').isDisabled());
     const pressure = (await page.evaluate(() => __trpg.snapshot())).pressure;
     await hit(page, '[data-test="trpg-compare-notes"]');

@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import vm from "node:vm";
 
 const code = await fs.readFile(new URL("../js/core/audio.js", import.meta.url), "utf8");
-async function boot({ fail = false, deferred = false } = {}) {
+async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   const config = { seVolume: .6, bgmVolume: .5 };
   const sources = [], requests = [], intervals = new Map(), timers = new Map(), listeners = new Map(), bytes = new Map();
   let serial = 0, oscillatorCount = 0, release, audioContext;
@@ -41,7 +41,7 @@ async function boot({ fail = false, deferred = false } = {}) {
     addEventListener() {}
   }
   const document = { hidden: false, addEventListener: (type, fn) => listeners.set(type, fn) };
-  const context = vm.createContext({ document, window: { AudioContext }, console, Math, Promise, Date, AbortController, TextDecoder, crypto: webcrypto,
+  const context = vm.createContext({ document, window: { AudioContext }, performance: { now }, console, Math, Promise, Date, AbortController, TextDecoder, crypto: webcrypto,
     setTimeout: fn => { const id = ++serial; timers.set(id, fn); return id; }, clearTimeout: id => timers.delete(id),
     setInterval: fn => { const id = ++serial; intervals.set(id, fn); return id; }, clearInterval: id => intervals.delete(id),
     fetch: async url => {
@@ -211,6 +211,21 @@ async function boot({ fail = false, deferred = false } = {}) {
 }
 
 {
+  const { audio, sources, requests } = await boot();
+  audio.unlockAudio({ warm: false });
+  await audio.preloadVersusAudio(1, { rushOnly: true });
+  const vs = audio.createVersusAudio(1, { rushOnly: true });
+  await vs.ready;
+  assert.deepEqual(requests.map(r => r.split("/").at(-1)), ["score-1.mp3", "rush.mp3"]);
+  vs.start();
+  assert.deepEqual(sources.map(s => s.buffer.file), ["score-1.mp3"], "the clock opens without a charge sound");
+  vs.entrance(1);
+  assert.equal(sources.at(-1).buffer.file, "rush.mp3");
+  vs.stop();
+  assert(sources.every(s => s.stops.length));
+}
+
+{
   const { audio, config, requests, sources } = await boot();
   config.bgmVolume = 0;
   audio.unlockAudio({ warm: false });
@@ -235,6 +250,73 @@ async function boot({ fail = false, deferred = false } = {}) {
   assert(sources.length > 0 && sources.every(s => !s.buffer.file), "failed cue downloads keep synthesized fallback");
   vs.stop();
 }
+
+{
+  const { audio, sources, requests, config, visibility } = await boot();
+  const cue = audio.createCraftRankCue();
+  await cue.warm("C");
+  await cue.play("D");
+  assert.equal(requests.length, 0, "rank calls wait for user unlock");
+  audio.unlockAudio({ warm: false });
+  await cue.warm("C");
+  await cue.warm(undefined); // SSSに到達、次の段がない
+  assert.equal(sources.length, 0);
+  await cue.play("C");
+  assert.equal(requests.length, 1, "reuse prefetched audio");
+  assert(requests[0].endsWith("craft_rank/ice/C.mp3"), "a new bench defaults to ICE");
+  await cue.play("B");
+  assert(sources[0].stops.length, "the next promotion fades the previous call");
+  assert.deepEqual(sources.map(s => s.buffer.file), ["C.mp3", "B.mp3"]);
+  config.mute = true;
+  await cue.warm("A");
+  await cue.play("A");
+  config.mute = false;
+  visibility(true);
+  await cue.play("A");
+  visibility(false);
+  assert.equal(requests.length, 2, "mute and hidden tabs skip rank audio requests");
+  for (const grade of ["D", "A", "S", "SS", "SSS"]) await cue.play(grade);
+  cue.stop();
+  assert.equal(sources.length, 7);
+  assert(sources.every(s => s.stops.length));
+}
+
+{
+  const { audio, sources, requests, config, context } = await boot();
+  audio.unlockAudio({ warm: false });
+  for (const take of ["ice", "edge", "growl", "../invalid"]) {
+    const cue = audio.createCraftRankCue(take);
+    await cue.warm("B");
+    await cue.play("B");
+    assert(requests.at(-1).endsWith("craft_rank/" + (take === "../invalid" ? "" : take + "/") + "B.mp3"));
+    cue.stop();
+  }
+  await audio.SE.prepareRankImpacts();
+  assert.equal(sources.length, 4);
+  audio.SE.rankImpact("surge");
+  audio.SE.rankImpact("surge");
+  audio.SE.rankImpact("fall");
+  audio.SE.rankImpact("leap");
+  config.mute = true;
+  context().currentTime += 1;
+  audio.SE.rankImpact("surge");
+  assert.deepEqual(sources.slice(4).map(s => s.buffer.file), ["surge.mp3", "fall.mp3", "leap.mp3"]);
+}
+
+for (const stale of ["stop", "late", "newer"]) {
+  let ms = 0;
+  const { audio, sources, release } = await boot({ deferred: true, now: () => ms });
+  audio.unlockAudio({ warm: false });
+  const cue = audio.createCraftRankCue();
+  const first = cue.play("A");
+  if (stale === "stop") cue.stop();
+  if (stale === "late") ms += 600;
+  const next = stale === "newer" ? cue.play("S") : null;
+  release();
+  await Promise.all([first, next]);
+  assert.deepEqual(sources.map(s => s.buffer.file), next ? ["S.mp3"] : [], `discard stale rank call: ${stale}`);
+}
+console.log("PASS craft rank: all calls, prefetch, replacement, stop, mute, visibility and late loads");
 
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);

@@ -28,11 +28,13 @@ export function checkForecast(scenario, state, kind, { support = false, approach
   const momentum = Number.isInteger(state.momentum) ? state.momentum : 0;
   // The declared PC's stat is printed on the sheet; it is public like the flat base it replaces.
   const { base } = approachBase(scenario, kind, approach, sheets);
-  const baseBonus = base + (support ? DICE.support : 0) + momentum * DICE.momentum;
+  const experienceBonus = state.experienceBonus ?? 0;
+  const baseBonus = base + experienceBonus + (support ? DICE.support : 0) + momentum * DICE.momentum;
   // The potential is deliberately identical for correct and incorrect guesses.
   const potentialBonus = kind === "prepare" && state.hypothesis ? (scenario.rules?.hypothesisBonus || 0) * DICE.hypothesis : 0;
   return {
     baseBonus,
+    experienceBonus,
     base,
     momentum,
     potentialBonus,

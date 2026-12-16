@@ -136,11 +136,12 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
     onDraw(time, bullets, warning) {
       if (!bullets) return;
       for (const b of bullets) if (!seen.has(b)) { seen.add(b); lastSpawn = time; }
-      frames.push({ time, wave: warning?.kind, bullets: bullets.length });
+      frames.push({ time, wave: warning?.kind, bullets: bullets.length, launched: warning?.launched });
     } });
   await h.startCountdown(); h.countdown.resolve(); await flush();
   for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
   assert.equal(frames[0].wave, 'passingStars');
+  assert(frames.some(f => f.wave === 'passingStars' && f.launched === 4), 'keep the last pair of cues until it fires');
   assert(frames.every(f => f.bullets || f.wave));
   assert(new Set(frames.map(f => f.wave).filter(Boolean)).size >= 6);
   const kinds = new Set([...seen].map(b => b.type));
@@ -153,6 +154,39 @@ test('10-minute tournament shows a warning on the first frame and keeps spawning
   assert(firing.length < seen.size);
   assert(lastSpawn > 19.2 && lastSpawn < 20);
   assert(Math.abs(frames.at(-1).time - 20) < .051);
+});
+
+test('laser cue, descending tip and trailing edge use the visible hitbox through the whole wave', async () => {
+  let warned = false, first;
+  const heights = [], offsets = [];
+  const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 1, steamSeconds: 600 },
+    onDraw(time, bullets, warning) {
+      if (!bullets) return;
+      if (warning?.line === 'laser' && time < warning.due) {
+        warned = true;
+        assert(!bullets.some(b => b.beam));
+      }
+      first ??= bullets.find(b => b.beam);
+      if (!first || !bullets.includes(first)) return;
+      assert(warned);
+      const { beam, node, h: length, x, y } = first;
+      assert.equal(node.style.height, `${beam.h}px`);
+      const offset = parseFloat(node.style.transform.split(',')[1]);
+      assert.equal(node.style.transform, `translate3d(${x}px,${offset}px,0)`);
+      assert(offset >= (offsets.at(-1) ?? -beam.h), 'neither end may reverse');
+      assert.equal(y, Math.max(0, offset));
+      assert(Math.abs(y + length - Math.min(beam.h, offset + beam.h)) < 1e-8);
+      offsets.push(offset);
+      heights.push(length);
+    } });
+  await h.startCountdown(); h.countdown.resolve(); await flush();
+  for (let i = 0; h.frames.size && i < 410; i++) h.advanceFrame(50);
+  assert(first);
+  const peak = heights.indexOf(first.beam.h), last = heights.lastIndexOf(first.beam.h);
+  assert(peak >= 5 && last > peak && heights.length - last >= 3);
+  assert(offsets[0] < 0 && offsets[last] === 0 && offsets.at(-1) > first.beam.h * .75);
+  for (let i = 1; i <= peak; i++) assert(heights[i] > heights[i - 1]);
+  for (let i = last + 1; i < heights.length; i++) assert(heights[i] < heights[i - 1]);
 });
 
 test('only sustained slow frames reduce decorative effects while the wave continues', async () => {
@@ -218,6 +252,7 @@ test('collision publishes the settled score at the last displayed progress in bo
     await h.startCountdown(); h.countdown.resolve(); await flush();
     for (let i = 0; i < 14; i++) h.advanceFrame(50);
     assert(h.metrics.rank.at(-1).progress > 0);
+    assert(new Set(h.metrics.rank.map(s => s.progress)).size >= 4, "最初の700msも無傷の時間を小刻みに反映する");
     h.hitNextBullet();
     let before;
     for (let i = 0; i < 12 && h.metrics.rank.at(-1).score === 100; i++) {

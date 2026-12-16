@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Housecopter</title>
+  <defs>
+    <path id="blade" d="M0 0L34-5L48-15L243-17L251-3L50 4L33 2Z"/>
+    <g id="rotor">
+      <use href="#blade"/>
+      <use href="#blade" transform="rotate(120)"/>
+      <use href="#blade" transform="rotate(240)"/>
+    </g>
+  </defs>
+  <path fill="#ff642a" d="M0 0H400V400H0Z"/>
+  <path fill="#fceaca" d="M0 36H400V367H0Z"/>
+  <path fill="#128782" d="M0 122H400V367H0Z"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#162e31">
+    <text x="16" y="26" font-size="21" letter-spacing="5">BAUCHAMP</text>
+    <text x="385" y="25" font-size="14" text-anchor="end">10</text>
+    <text x="10" y="112" font-size="95" letter-spacing="-5" textLength="376" lengthAdjust="spacingAndGlyphs">HOUSECOPTER</text>
+    <text x="16" y="389" font-size="13" letter-spacing="1">SEAM / SCD-10</text>
+    <path d="M323 374L308 392H318L333 374ZM337 374L322 392H332L347 374ZM351 374L336 392H346L361 374ZM365 374L350 392H360L375 374ZM379 374L364 392H374L389 374Z"/>
+  </g>
+  <svg y="122" width="400" height="245" viewBox="0 0 400 245">
+    <g stroke="#fceaca" fill="none">
+      <circle cx="148" cy="123" r="105" stroke-width="5"/>
+      <path stroke-width="22" d="M110 60V186M186 60V186M110 123H186"/>
+      <path stroke-width="5" stroke-dasharray="15 9" d="M148-10V26M148 220V260M0 123H50M247 123H400"/>
+    </g>
+    <g transform="translate(148 123) rotate(26)">
+      <g fill="#0e484e" opacity=".7" transform="translate(18 20)">
+        <path d="M-75 0Q-75-53 13-37L220-4V4L13 37Q-75 53-75 0"/>
+        <use href="#rotor" transform="rotate(-38)"/>
+      </g>
+      <path stroke="#162e31" stroke-width="6" fill="none" d="M-55-47H51M-55 47H51M-35-47V47M30-47V47"/>
+      <path fill="#162e31" d="M194-23L210-30V30L194 23L192 5H40V-5H192Z"/>
+      <path fill="#ff642a" stroke="#162e31" stroke-width="3" d="M-76 0Q-76-52 16-37L56-25L219-5V5L56 25L16 37Q-76 52-76 0Z"/>
+      <path fill="#162e31" d="M-69-2Q-67-27-30-30L-41-2ZM-69 2Q-67 27-30 30L-41 2ZM-26-32L-32-18H17V-31ZM-26 32L-32 18H17V31Z"/>
+      <path stroke="#fceaca" stroke-width="6" d="M72-22V22M82-21V21M92-20V20"/>
+      <use href="#rotor" transform="rotate(-38)" fill="#162e31"/>
+      <circle r="13" fill="#ff642a"/>
+      <circle r="7" fill="#162e31"/>
+    </g>
+  </svg>
+</svg>
