@@ -1,6 +1,7 @@
 // 雑念弾幕の難度表。舞台ごとに、予告つきの波を決まった難度配分で一巡させる。
 // DOM・保存状態に触れない純関数だけを置く。数値の根拠は docs/spec/steam_mind_and_patterns.md。
 
+import { bloomPath } from "./steam-paths.js";
 import { planConstellation, constellationShots } from "./steam-constellations.js";
 import { isLineWave, planLineWave, lineWaveShots } from "./steam-lines.js";
 
@@ -197,6 +198,7 @@ function garland(plan, width, speed) {
       }
       for (const sign of [-1, 1]) {
         shots.push({ type: odd ? "spark" : "orb", x: openingX + sign * (halfGap + 16 + span * t),
+          path: { sign, curtain: 38 * (1 - t) ** 2, phase: t * TAU + row * Math.PI },
           y: -20 - depth, angle: Math.PI / 2, speed: speed * .88, delay });
       }
     }
@@ -225,13 +227,14 @@ function rainCurtain(plan, width, height, speed) {
       }
       const y = -20 - depth;
       bullets.push({ type: row % 2 ? "spark" : "orb", x: (lane + .5) * width / RAIN_LANES + slope * (y - height / 2),
+        path: { rain: kind === "diagonal" ? 0 : 30, slope },
         y, angle: Math.atan2(1, slope), speed: speed * .83, delay });
     }
   }
   return bullets;
 }
 
-function pointBloom(plan, speed) {
+function pointBloom(plan, width, speed) {
   const { kind, x, y, angle } = plan, { spokes, rows } = POINT_WAVES[kind];
   const bullets = [];
   for (let row = 0; row < rows; row++) {
@@ -251,6 +254,8 @@ function pointBloom(plan, speed) {
         scale = .86 + .11 * Math.cos(3 * Math.PI * t + row * Math.PI);
       }
       bullets.push({ type: row % 2 ? "spark" : "orb", x, y, angle: angle + Math.sign(ray) * spread,
+        path: { fan: kind === "fan" ? 1.5 : kind === "fountain" ? 2 : 2.5,
+          sign: -Math.sign(ray), axis: x, top: y, ray: t, span: Math.min(x, width - x) - 12, phase: row * .85 },
         speed: speed * scale, delay: row * .32 });
     }
   }
@@ -275,6 +280,7 @@ function flowerRanks(plan, height, speed) {
           ? radius * (inner ? .34 : .79 + .21 * Math.cos(7 * theta))
           : radius * (inner ? .51 : .92 + .08 * Math.cos(7 * theta));
         bullets.push({ type: inner ? "spark" : "orb", x: centerX + sign * r * Math.cos(theta),
+          path: bloomPath(plan, sign, r * Math.cos(theta) / radius, r * Math.sin(theta) / radius, inner),
           y: centerY + r * Math.sin(theta), angle, speed: speed * (inner ? .96 : .82), delay: inner ? delay : 0 });
       }
     }
@@ -305,13 +311,14 @@ export function waveBullets(plan, { width, height, speed }) {
     for (let i = 0; i < 3; i++) for (const sign of [-1, 1]) {
       const offset = plan.kind === "passingStars" ? .43 - i * .06 : i === 1 ? .31 : .40;
       shots.push({ type: i === 1 ? "orb" : "spark", x: width * (.5 + sign * offset),
+        path: { sign, star: plan.kind === "passingStars" ? 25 : i === 1 ? -23 : 38 },
         y: -18, angle: Math.PI / 2, speed, delay: i * .16 });
     }
     return shots;
   }
   if (plan.constellation) return constellationShots(plan, width, height, speed);
   if (plan.line) return lineWaveShots(plan, width, height, speed);
-  if (plan.side === "point") return pointBloom(plan, speed);
+  if (plan.side === "point") return pointBloom(plan, width, speed);
   if (Object.hasOwn(BLOOMS, plan.kind)) return flowerRanks(plan, height, speed);
   if (plan.kind === "sweep") return practiceSweep(plan, width, height, speed);
   const shots = Object.hasOwn(RAIN_WAVES, plan.kind) ? rainCurtain(plan, width, height, speed)

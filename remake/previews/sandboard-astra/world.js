@@ -394,8 +394,8 @@ export function createWorld(canvas, art) {
     if (!self) {
       const y = r.air ? -125 : r.boostT || r.flow ? -119 : -136;
       c.font = "italic bold 17px Suien"; c.textAlign = "center";
-      paint(c,ink,-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
-      c.fillStyle = tint; c.fillText(rivalName(who),0,y+8);
+      paint(c,"#211236",-42,y-9,46,y-14,35,y+12,-44,y+15,-38,y+4,-46,y+5);
+      c.fillStyle = who === "naru" ? "#f4a9ff" : "#c3b0ff"; c.fillText(rivalName(who),0,y+8);
     }
     if (!reduced) {
       const load = lift || !r.t ? 0 : Math.sin(r.z*.18)*Math.min(1,r.speed/35);

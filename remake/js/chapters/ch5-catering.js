@@ -368,7 +368,7 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
   addStamina(CATERING_STAMINA);
   earnStat("insight", 4);
   save();
-  toast(`出張の手取り ${yen(settled.paid)}`, { kind: "good" });
+  toast(`出張の手取り ${yen(settled.paid)}`, { kind: "good", receipt: { stamp: true } });
   if (settled.tickets) toast(`スミさんから、くじ券を${settled.tickets}枚もらった（Dr.fookahのくじに、1枚500円分として使える）`, { kind: "good", se: "get" });
   else toast("出張を終えた。また頼みが来たら、スミさんから届く");
   return { used: true, exerted: true };

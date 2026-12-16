@@ -1,9 +1,9 @@
 // 縦画面の作る場面: 穴あけ（試作の holes・VPL27・VPL58・VPL80・VPL90）。上の絵＝アルミ（本編の foil_interactive_top）に、
-// まだ開けていない目印の点（紫に白い縁。アルミの銀にも開けた穴の黒にも紛れない・CRN20）・次の目印（大きめのひし形と、ちょうどいい穴の大きさの
-// 点線の丸）・開けた穴・針（水色の道具と、刺す位置を囲む輪）。押している間は針先で穴が育つ。
+// まだ開けていない目印の点（真鍮色に白い縁。アルミの銀にも開けた穴の黒にも紛れない・CRN20）・次の目印（大きめのひし形と、ちょうどいい穴の大きさの
+// 点線の丸）・開けた穴・針（象牙色の道具と、刺す位置を囲む輪）。押している間は針先で穴が育つ。
 // 下＝真ん中に大きな「刺す」（押すと色が下から満ち、満ちたら金＝離す時、深すぎると赤）、左下に開けた数。「刺す」のまわりの点の輪はやめた（CRN21）。
 // 本編の runHoles（craft/holes.js）の画面を読んで描く: 目印・穴・針の位置（本編の .foil-target-plane の中の %）、押している長さ（針の --press と
-// data-depth）、穴の判定（.foil-hole の種類と深さ）、判定の文字（.stamp）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
+// data-depth）、穴の判定（.foil-hole の種類と深さ）、押した瞬間と離した瞬間の判定（.hr-feedback）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
 // 中継する（押し始めと離す。押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）。
 // 本編が出す前段と後段も同じ画面で写す: 穴の配置（テンプレート）を選ぶ札と「決定」（hole-template-*・hole-reuse・hole-start。前回の穴の開け直しは
 // 絵の穴を押す）、桜井版の「次のリングへ」「結果へ」（hole-next・hole-done）。
@@ -42,7 +42,9 @@ const ZONES = { shallow: "under", small: "good", wide: "over", large: "over" };
 // 本編が配置を出す前（初回の説明の間）に見せる点の数（本編の既定の配置 DEFAULT_HOLE_TEMPLATE の穴の数）
 const PREVIEW_HOLES = ringsForTemplate(HOLE_TEMPLATES.find((item) => item.id === DEFAULT_HOLE_TEMPLATE) || HOLE_TEMPLATES[0])
   .reduce((sum, ring) => sum + ring.targets, 0);
-// 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.holes）。この文の時は段を分けて、指す所を決める
+const MISSED = { MISS: "押し遅れ", EARLY: "早すぎる", LATE: "遅すぎる" };
+const LENGTH = { shallow: "短すぎる", small: "ぴったり", wide: "少し長い", large: "長すぎる" };
+// 本編の説明（チュートリアルの初回と「？」）。この文の時は段を分けて、指す所を決める
 const HOLES_HELP = speech(TUTORIAL_STEP_HELP.holes.detail);
 // ほかの文（チュートリアル以外の「？」の本文と、本編 craft/holes.js が足す一覧）は、話している部品を指す。
 // 一覧の行は名前で（リングの名前の行はアルミ）、ほかは中身で決める。並びの先は見えている物（配置選びの間は「刺す」が無いので、操作の段）
@@ -70,11 +72,11 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
-    { target: "foil", say: "穴は多けりゃいいってもんじゃねぇ" },
-    { target: ["cards", "foil"], say: "注文に合わせて、軽くする・普通・重くするを選べ" },
-    { target: "foil", say: "金の輪がつく最初の穴が見本だ。目印からのずれを覚えよう" },
-    { target: "poke", say: "同じ位置と押す長さで揃えると高得点だ" },
-    { target: "count", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
+    { target: "foil", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
+    { target: ["cards", "foil"], say: "狙う吸い感に合わせて、配置を選べ" },
+    { target: "foil", say: "針先の輪がひし形に重なったら押せ" },
+    { target: "poke", say: "金色で離せ。押す長さを揃えるんだ" },
+    { target: "count", say: "左下は開けた穴の数だ。外した目印には穴が開かないぞ" },
     { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
@@ -99,8 +101,7 @@ export const holesView = {
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
-    const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } });
-    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots, judges]);
+    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots]);
     const pic = el("div.vtc-holes-pic", [foil]);
 
     // ---- 配置選び
@@ -110,16 +111,24 @@ export const holesView = {
     const start = el("button.vtc-ok.vtc-ht-ok", { type: "button", "aria-label": "この配置で穴あけを始める", dataset: { test: "vt-holes-start" } }, [el("span.vtc-ok-t", { text: "決定" })]);
     const choose = el("div.vtc-ht", [cards, info, start]);
     // ---- 穴あけ
+    const verb = el("small.vtc-lab", { text: "刺す" });
     const poke = el("button.vtc-ok.vtc-hold.vtc-poke", { type: "button", "aria-label": "刺す（長押し）", dataset: { test: "vt-holes-poke" } }, [
-      el("i.vtc-fill"), el("i.vtc-fill-line"), el("span.vtc-ok-t.vtc-tool-t", { html: NEEDLE_SVG }), el("small.vtc-lab", { text: "刺す" }),
+      el("i.vtc-fill"), el("i.vtc-fill-line"), el("span.vtc-ok-t.vtc-tool-t", { html: NEEDLE_SVG }), verb,
     ]);
     const countNum = el("b"), countAll = el("small");
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
     const next = el("button.vtc-pill.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
-    const punch = el("div.vtc-hp", [poke, count, next]);
+    const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
+    const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } }, [
+      el("span", [el("small", { text: "押す位置" }), timing]),
+      el("span", [el("small", { text: "押す長さ" }), length]),
+    ]);
+    const streak = el("b", { text: "0" });
+    const combo = el("span.vtc-hole-combo", { dataset: { test: "vt-holes-combo" } }, [streak, el("small", { text: "COMBO" })]);
+    const punch = el("div.vtc-hp", [judges, poke, count, combo, next]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
-    let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", stampSig = "", holeCount = -1;
+    let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", holeCount = -1;
     let foilSig = "", holeParts = [], markerHtml = "", redoSig = "";
     let pressedAt = 0, raf = 0, reactRaf = 0, sentDone = false, cursor = null, foilDirty = true;
     const shown = new WeakMap();
@@ -137,7 +146,8 @@ export const holesView = {
       ? `${node.style.left}|${node.style.top}|${node.className}|${node.hidden}|${node.dataset.depth}|${node.style.getPropertyValue("--press")}`
       : "";
     let cursorSignature = "";
-    let lastNeedleState = null;
+    let lastNeedleState = null, target = null;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 
     function renderCursor(now, snapshot = null) {
       if (!panel || phase !== "punch" || !pic.isConnected) return;
@@ -149,10 +159,17 @@ export const holesView = {
         // 針（道具・輪・育つ穴）はまとめて本編の判定の座標（針の left/top）へ動かす。本編が針を動かしたその場で写す（#4819）
         const [x, y] = at(cursor);
         attr(needle, "transform", `translate(${fixed(x)} ${fixed(y)})`);
+        // 針が近い時だけひし形を一回り大きくする。針と判定の座標は動かさない。
+        if (target) {
+          const near = Math.max(0, 1 - Math.hypot(x - target.x, y - target.y) / 25);
+          const scale = still?.matches || document.body.classList.contains("reduce-shake") ? 1 : .8 + .35 * near;
+          attr(target.node, "transform", `translate(${fixed(target.x)} ${fixed(target.y)}) scale(${scale.toFixed(2)})`);
+        }
         const resting = snapshot && typeof snapshot.resting === "boolean" ? snapshot.resting : cursor.classList.contains("resting");
         if (needle.classList.contains("resting") !== resting) needle.classList.toggle("resting", resting);
       }
       const pressing = showTip && (snapshot && typeof snapshot.pressing === "boolean" ? snapshot.pressing : cursor.classList.contains("pressing"));
+      if (needle.classList.contains("pressing") !== pressing) needle.classList.toggle("pressing", pressing);
       if (pressing && !pressedAt) pressedAt = now;
       if (!pressing) pressedAt = 0;
       const depth = pressing ? ((snapshot && snapshot.depth !== undefined ? snapshot.depth : cursor.dataset.depth) || "shallow") : "";
@@ -164,7 +181,10 @@ export const holesView = {
       const levelValue = level.toFixed(3), fillValue = fill.toFixed(3);
       if (poke.style.getPropertyValue("--level") !== levelValue) poke.style.setProperty("--level", levelValue);
       if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
-      if (poke.dataset.zone !== zone) poke.dataset.zone = zone;
+      if (poke.dataset.zone !== zone) {
+        poke.dataset.zone = zone;
+        verb.textContent = zone === "good" || zone === "over" ? "離す" : "刺す";
+      }
       if (poke.classList.contains("live-press") !== pressing) poke.classList.toggle("live-press", pressing);
       const growR = pressing ? (depth === "shallow" ? HOLE_R.shallow * level : HOLE_R[depth] || HOLE_R.small) : 0;
       attr(grow, "r", growR.toFixed(2));
@@ -253,9 +273,7 @@ export const holesView = {
       foilSig = nextFoil;
       const parts = holes.map((hole) => {
         const [x, y] = at(hole);
-        const anchor = hole.classList.contains("reference")
-          ? `<circle class="vtc-first-hole" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)] + 2.2}"/>` : "";
-        return `${anchor}<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
+        return `<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
       });
       if (parts.length < holeParts.length || holeParts.some((part, i) => part !== parts[i])) {
         holeLayer.innerHTML = parts.join("");
@@ -273,6 +291,9 @@ export const holesView = {
       if (markerHtml !== nextMarkers) {
         markerHtml = nextMarkers;
         markerLayer.innerHTML = markerHtml;
+        const node = markerLayer.querySelector(".vtc-target");
+        const [x, y] = node ? at(markers.find(marker => marker.classList.contains("next"))) : [];
+        target = node ? { node, x, y } : null;
       }
       if (redoSig === nextRedo) return;
       redoSig = nextRedo;
@@ -303,7 +324,7 @@ export const holesView = {
       countAll.textContent = `/${total}`;
     }
 
-    /** 穴が1つ増えた時、「刺す」を光らせる（ちょうどいい穴＝金の光、そのほか＝小さく揺れる）と、判定の文字。 */
+    /** 穴が1つ増えた時、「刺す」を光らせる（ちょうどいい穴＝金の光、そのほか＝小さく揺れる）。 */
     function react(holes) {
       if (holeCount >= 0 && holes.length > holeCount) {
         const hole = holes.at(-1);
@@ -316,26 +337,31 @@ export const holesView = {
         });
       }
       holeCount = holes.length;
-      const stamp = [...(panel?.querySelectorAll(".foil-target-plane > .stamp, .hr-feedback .stamp") || [])].at(-1);
-      const text = textOf(stamp);
-      const sig = stamp ? `${text}|${holes.length}` : "";
-      if (!stamp || sig === stampSig) return;
-      stampSig = sig;
-      const kind = /EXCELLENT|CLEAN/.test(text) ? "excellent" : /GOOD|DONE/.test(text) ? "good" : "miss";
-      const tag = el(`b.vtc-jtag.${kind}`, { text });
-      judges.replaceChildren(tag);
-      setTimeout(() => tag.classList.add("out"), 1200);
-      setTimeout(() => tag.remove(), 2400);
+    }
+
+    // 判定は操作の上に二つだけ。穴に数字や判定札を重ねない。
+    function drawFeedback({ timing: mark, depth, combo: chain }) {
+      const position = MISSED[mark] || mark || "◆ で押す";
+      const size = LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
+      if (timing.textContent !== position) {
+        timing.textContent = position;
+        timing.dataset.tone = MISSED[mark] ? "miss" : "hit";
+      }
+      if (length.textContent !== size) {
+        length.textContent = size;
+        length.dataset.tone = depth && depth !== "small" ? "miss" : "hit";
+      }
+      if (streak.textContent !== (chain || "0")) streak.textContent = chain || "0";
     }
 
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
       coach: () => textOf(panel?.querySelector(".ht-lesson-coach")) || ({
-        choose: "配置を選んで、始めろ",
-        next: "埋まったら、次のリングへ",
-        done: "開け終えたら、結果へ",
-      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "水色の輪がひし形に重なったら押せ。満ちたら離せ" : "目印で押し、満ちたら離せ"),
+        choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
+        next: "次はもう一つ内側の目印を狙え。",
+        done: "タイミングと穴の揃いを見てみよう。",
+      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "針は時計回りだ。輪をひし形に合わせろ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         const panelChanged = panel !== livePanel;
@@ -378,9 +404,9 @@ export const holesView = {
         }
         if (phase === "choose") {
           const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
-          // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数（本編の札の .btn-label と .ht-option-holes。2026-12-09 オーナー指示）
+          // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数。リング別の内訳は各札の読み上げに残す。
           const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node),
-            holes: textOf(node.querySelector(".ht-option-holes")), label: node.getAttribute("aria-label") || "",
+            holes: node.dataset.holes, label: node.getAttribute("aria-label") || "",
             on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
             id: (node.dataset.test || "").replace(/^hole-template-/, "") }));
           const nextCards = JSON.stringify(items.map((item) => [item.live, item.name, item.holes]));
@@ -388,7 +414,7 @@ export const holesView = {
             cardSig = nextCards;
             cards.replaceChildren(...items.map((item) => el("button.vtc-card.vtc-ht-card", { type: "button", dataset: { live: item.live, test: `vt-${item.live}` }, "aria-label": item.label || item.name }, [
               el("span.vtc-ht-art", { html: item.live === "hole-reuse" ? patternSvg("") : patternSvg(item.id) }), el("b", { text: item.name }),
-              item.holes ? el("small.vtc-ht-holes", { text: item.holes }) : null,
+              item.holes ? el("small.vtc-ht-holes", { text: item.holes, title: item.label }) : null,
             ])));
           }
           items.forEach((item, i) => {
@@ -410,7 +436,9 @@ export const holesView = {
         const host = plane();
         if (host) {
           const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
-          const total = holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
+          const feedback = one('[data-test="hole-feedback"]')?.dataset;
+          const total = Number(feedback?.planned) || holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
+          if (feedback) drawFeedback(feedback);
           drawCount(holes, total);
           react(holes);
           // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。

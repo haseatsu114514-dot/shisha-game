@@ -95,7 +95,7 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
     "ui-theme.js": { uiThemeFrame: () => "img/ui/frame.webp" },
     "module-loading.js": { withLoadingNotice: (p) => p, LOADING_NOTICE_DELAY_MS: 500 },
     "loading.js": { withLoading: (prepare) => Promise.resolve().then(() => prepare({})), comicLoadingRequired: () => false, loadingContinues: () => false, useSceneLoadingComics: () => false },
-    "loading-context.js": { gameLoadingOptions: () => ({}) },
+    "loading-flavors.js": await import("../js/core/loading-flavors.js"),
     "stage-fit.js": { syncBackdrop: () => {} },
     "dom-write.js": await import("../js/core/dom-write.js"), // 変化時だけ書く部品は、本物をそのまま使う（#3500）
     "loading-prefetch.js": {

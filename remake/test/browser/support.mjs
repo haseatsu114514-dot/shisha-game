@@ -11,7 +11,7 @@ import { installStaminaGuideReader } from "./stamina_guide_reader.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 export const baseURL = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
-const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
+export const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
 // Each case uses a new browser context: no existing player's storage is opened.
 export async function suite(name, run, {
@@ -160,6 +160,84 @@ export async function pickMapPin(page, id) {
   await pin.waitFor({ state: "attached" });
   if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
   await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
+}
+
+// 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
+export async function checkMapActionLayout(page, spot, actionId) {
+  const original = page.viewportSize();
+  const reducedMotion = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // 店頭のボタンは弾むので、配置は静止時に測る。
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.waitForFunction(({ width, height }) => {
+      const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
+      return visualViewport.width === width && visualViewport.height === height
+        && shell?.width === width && shell.height === height;
+    }, viewport);
+    const layout = await page.locator(".vt-map-place").evaluate(heading => {
+      const box = node => node.getBoundingClientRect().toJSON();
+      const name = heading.querySelector("b");
+      const nameRange = document.createRange();
+      nameRange.selectNodeContents(name);
+      const face = heading.querySelector(".vt-map-cta > .vt-map-cta-face");
+      const mark = face.querySelector(".vt-map-cta-mark");
+      const action = face.querySelector(".vt-map-cta-action");
+      const arrow = action.querySelector(".vt-map-cta-arrow");
+      const label = action.querySelector(".vt-map-cta-label");
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      return {
+        heading: box(heading), artwork: box(face), mark: box(mark), arrow: box(arrow), action: box(action),
+        words: [mark.textContent, label.textContent],
+        label: text.getBoundingClientRect().toJSON(),
+        name: box(name), nameLines: [...nameRange.getClientRects()].map(r => r.toJSON()),
+        type: box(heading.querySelector(".vt-dest-type")),
+        card: box(document.querySelector('[data-test="vt-dest"]')),
+        buttons: [...heading.querySelectorAll("button")].filter(node => node.getClientRects().length)
+          .map(node => ({ id: node.dataset.test, name: node.getAttribute("aria-label"), ...box(node) })),
+      };
+    });
+    const { name, nameLines, type, card, buttons } = layout;
+    const context = `${spot} at ${viewport.width}px`;
+    assert.deepEqual(buttons.map(button => button.id), [actionId], context);
+    const [button] = buttons;
+    if (actionId === "vt-work") assert.match(button.name, /^仕事・/, context);
+    assert.equal(nameLines.length, 1, `${context}: the full shop name fits on one line`);
+    assert(nameLines[0].left >= 0 && nameLines[0].right <= type.left && name.right <= type.left,
+      `${context}: the shop name is visible to the left of the shop type`);
+    const middle = box => box.y + box.height / 2;
+    assert(Math.abs(middle(name) - middle(type)) <= 1 && Math.abs(middle(type) - middle(button)) <= 1,
+      `${context}: name, type and action share one row`);
+    const nameGap = type.left - name.right;
+    assert(Math.abs(name.left - layout.heading.left) <= 1 && nameGap > 0 && nameGap < 12,
+      `${context}: the shop name and type stay together at the left edge`);
+    assert(button.left > type.right && Math.abs(button.right - layout.heading.right) <= 1,
+      `${context}: the action stays at the right edge of the heading`);
+    assert(layout.artwork.left >= button.left - 1 && Math.abs(layout.artwork.right - button.right) <= 1,
+      `${context}: the visible action fits its hit area and is right aligned`);
+    assert(button.height >= 48 && button.width >= 44
+      && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
+    const { artwork, mark, action, label, arrow } = layout;
+    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事する"] : ["VS", "挑む"], context);
+    assert(label.left >= artwork.left && label.right <= artwork.right
+      && label.top >= artwork.top && label.bottom <= artwork.bottom,
+      `${context}: the whole action label fits inside its background`);
+    assert(mark.right <= label.left && label.right <= arrow.left && arrow.right <= artwork.right
+      && arrow.top >= artwork.top && arrow.bottom <= artwork.bottom,
+      `${context}: mark ends at ${mark.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
+    assert(label.left >= action.left - 1 && arrow.right <= action.right + 1
+      && Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: label and arrow align inside their panel`);
+    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
+      const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');
+      const image = sign.locator(".store-logo img");
+      await image.evaluate(node => node.decode());
+      await sign.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`) });
+    }
+  }
+  await page.setViewportSize(original);
+  await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });
 }
 
 // 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。

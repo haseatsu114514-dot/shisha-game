@@ -288,7 +288,7 @@ async function checkSlotDensity(page) {
   await page.locator(next).tap();
   await checkLayout(".reel-intro .ri-panel", { targets: [next], required: [".ri-text"] });
   assert.match(await page.locator(".reel-intro .ri-text").textContent(), /勝手に1回転/);
-  assert.equal(await page.locator(next).textContent(), "説明を閉じる");
+  assert.equal(await page.locator(next).textContent(), "体力を使わずに1回まわす");
   await page.locator(next).tap();
   await checkLayout(".reel-night.show .rn-label");
   await page.locator(".reel-night").waitFor({ state: "detached" });
@@ -315,8 +315,9 @@ async function checkSlotDensity(page) {
   await lamp.tap();
 
   const close = '[data-test="reel-note-close"]';
+  assert.equal(await page.getByText("フリーズ殿堂入り").count(), 0);
   const notePages = [
-    [".rn-table", ".rn-history small", ".rn-hall"],
+    [".rn-table", ".rn-history small", ".rn-scores"],
     [".rn-tile-head", ".rn-tile-body", ".rn-card .cue-chip"],
     [".rn-setting small", ".rn-hint-head"],
   ];

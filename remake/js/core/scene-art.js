@@ -4,21 +4,22 @@ import { state } from "./state.js";
 import { on } from "./bus.js";
 import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
-import { pickHomeRigId, SUMI_RIG } from "./home-rig-pick.js";
+import { rigProjection, servedArt, servedPart } from "../craft/served-art.js";
+import { pickHomeRigId, SUMI_RIG, PRO_RIG } from "./home-rig-pick.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
   return { file, ratio: crop[2] / crop[3], crop, size: [width, 1120] };
 }
 export const TOURNAMENT_STAND = standArt("shisha_home_pro.png", 449, [53, 19, 343, 1055]);
-export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [52, 33, 606, 1025]);
+export const TABLETOP_STAND = standArt("shisha_home_tabletop.png", 710, [128, 32, 454, 1019]);
 const tournamentRigs = positions => positions.map(([x, y, h]) => ({
   ...TOURNAMENT_STAND, x, y, h,
 }));
 
 // h は横長の自室（1280×720）での高さ。特注台とその限定色の高さは共通。
 const customStand = owned => ({
-  owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 24, 421, 1059]), h: 187,
+  owned, ...standArt(`shisha_home_${owned}.png`, 457, [18, 23, 421, 1060]), h: 187,
 });
 const HOME_SCENE_PROPS = [
   { owned: SUMI_RIG, ...TABLETOP_STAND, h: 99 },
@@ -43,12 +44,33 @@ export const HOME_SHISHA_BG = "bg_home_shisha_night.png";
 const isHomeShisha = (url) => sceneFile(url) === HOME_SHISHA_BG;
 const isHomeScene = (url) => isHome(url) || isHomeShisha(url);
 const isPhotoRoom = url => /\/backgrounds\/photo2?\//.test(url);
+
+// 寝る前の一服だけホースと装備を重ねる。展示・通常の自室では未装着のまま。
+function assembledHomeRig(prop, placement) {
+  const stem = { [SUMI_RIG]: "tabletop", [PRO_RIG]: "pro" }[prop.owned] || prop.owned;
+  const { tray, width, center, size, px } = rigProjection(stem);
+  // 正射影では片側のホースの分まで含めて軸が中央にある。左右の余白は詰めない。
+  const parts = ["bowl", "hms"].map(slot => {
+    const { id, art, filter, scale, rise } = servedPart(slot, state?.equip);
+    const side = size * scale;
+    const y = center - side / 2 - rise * Math.cos(Math.PI / 18) * px;
+    return { slot, id, image: servedArt(art), filter, bounds: [(width - side) / 2, y, side, side] };
+  });
+  // 完成品の上端から実測した接地位置まで。特注台は全色共通。
+  const bottom = { tabletop: 967, stand_stainless: 977 }[stem] || 976;
+  const top = Math.min(...parts.map(p => p.bounds[1]));
+  const height = bottom - top;
+  const h = stem === "tabletop" ? 212 : Math.round(prop.h * height / px / (tray + 3.85));
+  return { ...prop, ...placement, h, image: servedArt(`served_${stem}`), held: servedArt(`held_${stem}`),
+    size: [width, 1000], crop: [0, top, width, height], ratio: width / height, parts };
+}
+
 function roomPlacement(prop, url) {
   const tabletop = prop.owned === SUMI_RIG;
   if (isHomeShisha(url)) {
-    if (tabletop) return { ...prop, x: 640, y: 500, h: 170 };
+    if (tabletop) return assembledHomeRig(prop, { x: 640, y: 500 });
     const room = url.includes("/dot/") ? imgFileUrl("backgrounds/dot/bg_home_night.webp") : img("backgrounds/bg_home_night.png");
-    return { ...prop, x: 440, y: 602, room, viewBox: "27 252 800 468" };
+    return assembledHomeRig(prop, { x: 440, y: 602, room, viewBox: "27 252 800 468" });
   }
   if (isPhotoRoom(url)) {
     // 写真背景は縦長（405×720換算）。通常版はベッド脇、アニメ色調版はソファを避けた位置。
@@ -222,11 +244,15 @@ function propsFor(url, { homeRigs = true } = {}) {
   }
   return (SCENE_PROPS[sceneFile(url)] || []).filter((p) => available.has(p.file));
 }
+const propUrl = p => p.image || img(`ui/scene_props/${p.file}`);
+const homeRigKey = props => props.flatMap(p => [p.owned, ...(p.parts || []).map(part => part.id)]).join(",");
 export function sceneArtUrls(url, options) {
   if (!url) return [];
   const film = cinemaFilm(url);
   const props = propsFor(url, options);
-  return [...new Set([props[0]?.room || url, ...props.map((p) => img(`ui/scene_props/${p.file}`)), ...(film ? cinemaScenes(film) : [])])];
+  const images = props.flatMap(p => p.parts
+    ? [propUrl(p), p.held, ...p.parts.map(propUrl)] : [propUrl(p)]);
+  return [...new Set([props[0]?.room || url, ...images, ...(film ? cinemaScenes(film) : [])])];
 }
 
 /** 背景と台を一枚としてcoverする。横長のマッププレビューも同じ切り取りになる。 */
@@ -239,7 +265,7 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
   // 制作画面の家背景は所持品が変わっても台を足さないので、再描画の対象にしない。
   if (isHomeScene(url) && homeRigs) {
     host.dataset.homeScene = url;
-    host.dataset.homeRigs = props.map((p) => p.owned).join(",");
+    host.dataset.homeRigs = homeRigKey(props);
   }
   host.style.backgroundImage = url ? `url("${url}")` : "none";
   // 絵の名前はいつも data-scene-bg にも書く。時間帯の色（css/look-neo.css）はこの名前で判定する。
@@ -302,11 +328,19 @@ export function renderSceneArt(host, url, { homeRigs = true } = {}) {
     if (p.crop) {
       node = document.createElementNS(ns, "svg");
       for (const [k, v] of Object.entries({ x: p.x - width / 2, y: p.y - p.h, width, height: p.h, viewBox: p.crop.join(" ") })) node.setAttribute(k, String(v));
-      const art = picture(img(`ui/scene_props/${p.file}`), 0, 0, ...p.size);
+      const art = picture(propUrl(p), 0, 0, ...p.size);
+      if (p.held) art.dataset.held = p.held;
       node.append(art);
-      node.dataset.homeRig = p.owned;
+      for (const part of p.parts || []) {
+        const layer = picture(part.image, ...part.bounds);
+        layer.dataset.slot = part.slot;
+        layer.dataset.equipment = part.id;
+        if (part.filter) layer.style.filter = part.filter;
+        node.append(layer);
+      }
+      if (p.owned) node.dataset.homeRig = p.owned;
       svg.append(node);
-    } else node = picture(img(`ui/scene_props/${p.file}`), p.x - width / 2, p.y - p.h, width, p.h);
+    } else node = picture(propUrl(p), p.x - width / 2, p.y - p.h, width, p.h);
     node.classList.add("scene-prop");
     if (/_night\.png$/.test(file)) node.style.filter = "brightness(0.74)";
     // 自室の所持品は、部屋の暖かい光に合わせて色を寄せる（無補正だと合成感が強い・#3418）
@@ -330,7 +364,7 @@ function refreshHomeArt() {
     refreshQueued = false;
     document.querySelectorAll("[data-home-scene]").forEach((host) => {
       const url = host.dataset.homeScene;
-      const rigs = propsFor(url).map((p) => p.owned).join(",");
+      const rigs = homeRigKey(propsFor(url));
       if (rigs !== host.dataset.homeRigs) renderSceneArt(host, url);
     });
   });

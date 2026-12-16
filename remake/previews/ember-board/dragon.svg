@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-550 -550 1100 1100">
+  <defs>
+    <linearGradient id="current" x1="294" y1="320" x2="-357" y2="-370" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#488ce9"/>
+      <stop offset=".33" stop-color="#4764cf"/>
+      <stop offset=".72" stop-color="#3d85eb"/>
+      <stop offset="1" stop-color="#aa92ff"/>
+    </linearGradient>
+    <linearGradient id="mist">
+      <stop stop-color="#bb9bff" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#57c8ff"/>
+    </linearGradient>
+    <linearGradient id="pearl" x2=".3" y2="1">
+      <stop stop-color="#ffecb4"/>
+      <stop offset="1" stop-color="#eeb86c" stop-opacity=".2"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#current)">
+    <path d="M253 309C650-13 311-597-186-413C-496-298-544 118-281 298C-486 120-447-245-172-351C231-506 563-54 253 309Z"/>
+    <path d="M-130 382C-542 241-430-378-40-313C-332-306-461 142-130 382Z" opacity=".6"/>
+    <path d="M-489-46C-459-463-50-642 276-373C-83-599-430-380-489-46Z"/>
+    <path d="M127 340Q199 332 240 269Q300 188 310 123Q322 208 275 258C397 154 433 248 519 43C495 252 368 187 300 312Q224 319 121 381L100 372Z"/>
+    <path d="M307 300C399 195 483 327 536 140C531 306 409 252 307 300Z"/>
+    <path d="M117 387Q196 357 305 337C236 336 173 408 117 387Z"/>
+    <path d="M307 328C365 307 421 354 487 263Q449 350 365 331Z"/>
+    <path d="M-18 396Q-125 407-231 341Q-119 392-18 396Z"/>
+  </g>
+  <path fill="url(#mist)" d="M454 290C183 694-419 533-492 100C-383 480 190 590 454 290Z"/>
+  <g fill="none" stroke="#ffe2a0" stroke-width="5">
+    <path d="M360 203C503-16 477-304 229-449"/>
+    <path d="M-81 479C-561 370-631-233-185-459"/>
+    <path d="M-343 208C-486-186-27-501 226-217C404-17 178 233 61 235"/>
+    <path d="M82 361C251 338 218 153 456 171"/>
+    <path d="M140 377C320 363 301 278 461 289"/>
+    <circle cx="39" cy="423" r="52"/>
+  </g>
+  <circle cx="39" cy="423" r="37" fill="url(#pearl)"/>
+  <path d="M200 322Q233 270 298 264Q253 317 200 322Z" fill="#fff3c6"/>
+  <path d="M-138-496L-83-529L-14-521L-81-512Z" fill="#fff3c6"/>
+  <circle cx="16" cy="-513" r="8" fill="#fff3c6"/>
+</svg>

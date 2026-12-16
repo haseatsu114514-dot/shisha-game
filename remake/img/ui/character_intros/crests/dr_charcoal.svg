@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>チャコール博士　熱を読みつづける計器、三本のペンと職人の火</title>
+  <defs>
+    <g id="rule">
+      <path d="M0 0H14V3H0ZM5 7H14V9H5ZM5 14H14V16H5ZM5 21H14V23H5Z"/>
+    </g>
+    <g id="degrees">
+      <path d="M0 -60V-43M7 -58L6 -50M14 -56L12 -48M20 -54L18 -46" fill="none" stroke="#fff" stroke-width="2.2"/>
+    </g>
+    <g id="nib">
+      <path d="M0 0L-11 14L-6 31L-6 120L0 142L6 120V31L11 14ZM0 6L-6 13L-2 23H2L6 13ZM-3 28V114L3 103V28Z" fill-rule="evenodd"/>
+      <path d="M-9 11L-18 18L-12 55L-13 19L-9 14ZM9 11L18 18L12 55L13 19L9 14Z"/>
+      <path d="M-9 58V112L-4 131M9 75V109L5 130M0 10V24" fill="none" stroke="#fff" stroke-width="1.6"/>
+    </g>
+    <g id="dial">
+      <path d="M200 47C164 47 141 67 132 86L161 111L171 90L145 84Q166 57 200 55ZM154 91L165 94L160 102Z" fill-rule="evenodd"/>
+      <path d="M200 62Q162 62 150 88M185 59L163 78L158 83M137 86L163 102M131 96L165 122M200 91Q177 91 167 108M182 111L186 101L197 96" fill="none" stroke="#fff" stroke-width="1.8"/>
+      <path d="M130 80Q146 48 183 41M138 96L169 121" fill="none" stroke="#fff" stroke-width="3.6" stroke-dasharray="2 4"/>
+      <path d="M131 84L143 124L132 117L135 145L124 113ZM135 74L103 33L118 78L127 96ZM125 69L113 47L127 87Z" fill-rule="evenodd"/>
+      <path d="M170 110L141 115L149 136L181 134L188 109ZM175 116L151 119L154 130L176 128ZM173 113L163 132L159 132L169 113Z" fill-rule="evenodd"/>
+      <path d="M156 116L154 125L166 112ZM140 126L141 152L148 155L153 174L161 143L151 145L146 140L143 155ZM162 143L179 142L181 151L167 156L169 150Z"/>
+      <path d="M137 94L168 118M147 143L177 139L188 134M144 161L159 182L161 166M116 51L120 91L113 95L125 118" fill="none" stroke="#fff" stroke-width="1.8"/>
+    </g>
+    <g id="rig">
+      <path d="M167 163V251L171 259L167 267L178 293L178 285L182 290L182 157L178 167ZM171 170H178V247L171 239ZM171 251L178 254V277L171 265Z" fill-rule="evenodd"/>
+      <use href="#rule" transform="translate(155 183)"/>
+      <use href="#rule" transform="translate(155 211)"/>
+      <use href="#rule" transform="translate(155 239)"/>
+      <path d="M152 175V239L156 256L166 270L181 333M158 267L175 316L175 340L200 361M175 162L170 157V148L155 151M151 178L159 179L166 186" fill="none" stroke="#fff" stroke-width="1.9"/>
+      <path d="M159 158L154 190L154 215M163 268L166 300L181 324" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 4"/>
+      <path d="M145 228L141 170L134 157L132 173L140 188ZM149 244L144 273L161 324L150 274ZM143 230L132 194L130 229L145 258ZM134 202L135 230L141 236Z" fill-rule="evenodd"/>
+      <path d="M102 177L120 193M142 224L118 215L125 221M142 273L164 342L165 332L179 352L189 361M110 186L123 224L123 238L134 251L142 256V271L162 323" fill="none" stroke="#fff" stroke-width="1.7"/>
+      <path d="M159 269L180 307L175 319L185 332L173 323L195 366L170 332L174 328L168 304Z"/>
+    </g>
+  </defs>
+  <path d="M93 183L83 89L91 51L103 64M113 221L119 252L138 273M320 158L328 121L322 83L299 71M283 247L297 224L297 212L310 201L313 173M116 71L125 122L131 166M294 53L282 117L268 165M179 319H221M193 327H207" fill="none" stroke="#fff" stroke-width="1.8"/>
+  <use href="#dial"/>
+  <use href="#dial" transform="translate(400 0) scale(-1 1)"/>
+  <g transform="translate(200 124)">
+    <use href="#degrees" transform="rotate(-52)"/>
+    <use href="#degrees" transform="rotate(-26)"/>
+    <use href="#degrees"/>
+    <use href="#degrees" transform="rotate(26)"/>
+    <path d="M47 -37L35 -28M43 -42L38 -38" fill="none" stroke="#fff" stroke-width="2.2"/>
+  </g>
+  <path d="M200 109L231 68L210 115L214 120L200 135L186 120L191 110ZM200 114L193 120L200 128L207 120ZM207 106L219 89L210 106Z" fill-rule="evenodd"/>
+  <use href="#rig"/>
+  <use href="#rig" transform="translate(400 0) scale(-1 1)"/>
+  <use href="#nib" transform="translate(91 72) rotate(-14) scale(.77 .94)"/>
+  <use href="#nib" transform="translate(300 80) rotate(13) scale(.73 .92)"/>
+  <use href="#nib" transform="translate(320 96) rotate(14) scale(.66 .87)"/>
+  <path d="M187 133L200 142L213 133V263L225 284L219 302L200 317L181 302L175 284L187 263ZM192 145V267L180 286L188 299L200 310L212 299L220 286L208 267V145Z" fill-rule="evenodd"/>
+  <path d="M198 181H202V279L211 289L200 302L189 289L198 279ZM197 155H203V163H197ZM198 167H202V176H198Z"/>
+  <path d="M200 313V375M184 319L200 344L216 319M177 348L195 368M205 368L223 348" fill="none" stroke="#fff" stroke-width="2.1"/>
+  <path d="M190 335L200 389L210 335L200 344Z"/>
+  <path d="M195 48C175 42 194 35 190 24Q201 31 192 41ZM199 50C193 32 205 32 210 9Q218 25 201 36ZM205 47Q216 36 213 22Q225 38 205 47"/>
+</svg>

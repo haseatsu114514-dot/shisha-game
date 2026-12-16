@@ -119,11 +119,11 @@ async function readIntro(page, touch, keyboard = false) {
     await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
   } else await next.dblclick();
-  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューでスロットノート/);
+  assert.match(await intro.locator('.ri-text').innerText(), /体力を使う自由行動で.*勝手に1回転.*メニューの「スロノート」/);
   assert.equal(await page.evaluate(async () =>
     (await import('./js/core/state.js')).state.reel.count), countBefore,
   'Drew before the explanation finished');
-  const close = intro.getByRole('button', { name: '説明を閉じる' });
+  const close = intro.getByRole('button', { name: countBefore ? '説明を閉じる' : '体力を使わずに1回まわす', exact: true });
   if (touch) await close.tap();
   else await close.press('Space');
   await intro.waitFor({ state: 'detached' });
