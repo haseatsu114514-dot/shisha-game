@@ -313,7 +313,7 @@
     flex-direction: column;
     align-items: stretch;
     background:
-      linear-gradient(#10051eee, #10051e38 25%, #10051e22 50%, #10051eef 82%),
+      linear-gradient(#100712b0, #160d0930 20%, #10071116 50%, #10051eef 82%),
       #130b08 url(lane.webp) center / 100% 100%;
     padding: 0 0 calc(1.2 * var(--ax));
     text-align: center;
@@ -461,7 +461,7 @@
     z-index: -1;
     transform-origin: 50% 43%;
     background:
-      linear-gradient(#100419ef, #15052180 9%, transparent 20% 65%, #120820b3 82%, #09040efa),
+      linear-gradient(#120904ea, #1a0f0b66 8%, transparent 16% 64%, #2014117c 82%, #0e0806ed),
       #130b08 url(lane.webp) center / 100% 100% no-repeat;
   }
   .hud {
@@ -625,18 +625,15 @@
       max-width: none;
     }
     &[data-id="maki"] img { transform: scaleX(-1); }
-    /* Only the moving arm is replaced. Hiyori's airborne prop is already
-       drawn on the playfield, so omit it from the original throw pose. */
-    &[data-id="maki"]:has(.swing:not([hidden])) img {
+    /* Selection uses the original portrait with just the sleeve replaced. */
+    &.featured[data-id="maki"]:has(.swing:not([hidden])) img {
       z-index: 1;
       clip-path: polygon(0 0, 64% 0, 62% 15%, 59% 21%, 61% 25%, 63.7% 31%, 63.7% 37%, 100% 37%, 100% 100%, 0 100%);
     }
-    &[data-id="adam"]:is([data-pose="throw"], [data-pose="windup"]) img {
+    &.featured[data-id="adam"] img {
       clip-path: polygon(0 0, 100% 0, 100% 100%, 27% 100%, 38% 36%, 37% 30%, 32% 25%, 0 21%);
     }
-    &[data-id="hiyori"][data-pose="throw"] img {
-      clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%, 0 18%, 24% 17%);
-    }
+    &[data-view="back"] img { display: none; }
   }
   .hajime { left: 22%; top: 4%; }
   .hajime[data-pose="cheer"] { left: 17%; }
@@ -658,20 +655,21 @@
     scale: .9;
     filter: brightness(.87) drop-shadow(0 0 calc(.5 * var(--ax)) #20061c);
   }
-  .cut[data-pose="windup"] {
-    width: min(86%, 38cqh);
-    left: 52%;
-    top: 0;
+  .cut[data-view="back"] {
+    left: 29%;
+    top: -13%;
+    width: min(106%, 50cqh);
+    transform-origin: 48% 81%;
+    mask-image: linear-gradient(black 74%, transparent 99%);
+    filter: drop-shadow(.2em .28em .34em #351704ab);
   }
-  .cut[data-id="hiyori"][data-pose="windup"] {
-    top: -12%;
-    left: 56%;
-  }
-  .cut[data-pose="throw"] {
-    width: min(96%, 45cqh);
-    top: -4%;
-    left: 51%;
-    &[data-id="hiyori"] { top: -13%; }
+  [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) {
+    --target: min(34cqh, 28 * var(--ax));
+    .dialogue::after {
+      top: 70%;
+      background: linear-gradient(transparent, #150b06ba 65%, #0d0603ef);
+    }
+    .bubble, .advice { translate: 0 calc(8 * var(--ax)); }
   }
   [data-actor="opponent"] .play:is([data-phase="cpu"], [data-phase="flight"]) .hajime {
     left: -12%;
@@ -937,7 +935,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     [data-reduced-motion="false"] {
-      .hajime, .cut { transition: opacity .15s, scale .24s, filter .24s, left .22s ease-out; }
+      .hajime, .cut:not([data-view="back"]) { transition: opacity .15s, scale .24s, filter .24s, left .22s ease-out; }
       .play { transition: grid-template-rows .2s ease-out; }
       .play::before { transition: scale .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
@@ -1169,6 +1167,49 @@
   .results .quote {
     color: #ffdded;
   }
+  /* This layer follows the square board and never intercepts taps. */
+  .declaration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--blue-x) var(--blue-y), transparent 5%, #073c5766 13%, #071328ae 53%, transparent 78%);
+    animation: rush-call 1.1s both;
+    svg { height: auto; }
+    .pin {
+      position: absolute;
+      width: 28%;
+      left: var(--blue-x);
+      top: var(--blue-y);
+      translate: -50% -50%;
+      filter: drop-shadow(0 0 .16em #06dfff) drop-shadow(0 0 .45em #006eff);
+      animation: rush-lock .41s cubic-bezier(.23, .94, .3, 1.15) both;
+    }
+    .shout {
+      position: absolute;
+      width: 111%;
+      left: 50%;
+      top: var(--banner-y);
+      translate: -50% -50%;
+      rotate: -6deg;
+      filter: drop-shadow(0 .16em .14em #09101b);
+      animation: rush-call-type .32s cubic-bezier(.16,.8,.32,1.22) both;
+      svg { width: 100%; display: block; }
+      b {
+        position: absolute;
+        top: 64%;
+        left: 0;
+        width: 100%;
+        font-family: "Suien Gothic", sans-serif;
+        text-align: center;
+        font-size: min(2.25 * var(--ax), 8cqh);
+        letter-spacing: .08em;
+        color: #fff5bf;
+        -webkit-text-stroke: .27em #0c172a;
+        paint-order: stroke fill;
+        text-shadow: 0 .14em #001d39;
+      }
+    }
+  }
   .game-callout {
     position: absolute;
     left: 50%;
@@ -1355,6 +1396,21 @@
   24% { opacity: 1; }
   82%, 100% { transform: translateY(-15%); opacity: 0; }
 }
+@keyframes rush-call {
+  from { opacity: 0; }
+  9%, 78% { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes rush-lock {
+  from { transform: scale(2) rotate(-80deg); }
+  63% { transform: scale(.86) rotate(4deg); }
+  to { transform: none; }
+}
+@keyframes rush-call-type {
+  from { opacity: 0; transform: translateX(-36%) scaleX(1.45); }
+  58% { opacity: 1; }
+  to { transform: none; }
+}
 @keyframes rush-raise {
   from { translate: 15% 30%; opacity: 0; }
 }
@@ -1364,11 +1420,12 @@
   to { translate: 30% 50%; opacity: 0; }
 }
 @keyframes rush-ready {
-  to { transform: rotate(5deg) translateY(-3%); }
+  from { transform: translate(-3%, 5%) rotate(-4deg); }
+  to { transform: rotate(2deg); }
 }
 @keyframes rush-release {
-  from { transform: translate(6%, 3%) rotate(4deg); }
-  45% { transform: translate(-3%, -1%) rotate(-3deg); }
+  from { transform: translate(-2%, 2%); }
+  45% { transform: translate(1%, -2%); }
   to { transform: none; }
 }
 @keyframes rush-pop {

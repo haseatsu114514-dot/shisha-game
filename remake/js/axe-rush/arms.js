@@ -83,14 +83,13 @@ export function drawHands(hand, mesh) {
 
 // Retain the exact story face, collar and apron. Mirror only the illustrated
 // sleeve and arm into the same portrait coordinates as the original sprite.
-function makiArm(c, pose, mesh) {
+function makiArm(c, mesh) {
   c.save();
   c.clip(new Path2D("M0 120H331V213L376 247V440H0Z"));
   c.translate(376, 120);
   c.scale(-1, 1);
-  c.drawImage(frames, pose === "windup" ? 0 : 376, 1000, 376, 320, 0, 0, 376, 320);
+  c.drawImage(frames, 0, 1000, 376, 320, 0, 0, 376, 320);
   c.restore();
-  if (pose !== "windup") return;
   underFingers(c, "M257 215 L290 198 Q297 196 301 198 L316 209 L331 229 L327 263 Q318 271 310 266 Q302 258 294 261 L284 275 L254 268Z");
   c.translate(303, 230);
   c.rotate(.055);
@@ -120,17 +119,7 @@ function windup(c, p, mesh, id) {
   }
 }
 
-// Hiyori already has the extended-arm pose in the original character set.
-function adamRelease(p) {
-  p("M334 310 Q294 293 250 278 L169 221 Q145 209 131 208 L99 177 Q89 165 84 173 Q79 181 100 204 L64 209 L31 207 Q17 207 23 216 Q26 224 61 226 L37 253 Q31 262 41 262 L81 234 L71 261 Q67 274 77 271 L99 240 L107 247 Q111 254 117 250 L125 239 L143 240 Q190 291 230 313 Q256 345 324 381Z", adam.light, ink, 2);
-  p("M111 220 Q96 221 81 232 L40 261 L62 226 L36 221 L112 215 Q123 216 143 231 L160 230 L147 236 Q182 268 240 298 L309 330 L327 378 Q267 346 230 313 Q181 277 143 240 L124 239 L114 249 L106 246 L104 231 L77 269 L89 230Z", adam.shade);
-  p("M62 226 L77 220 M91 228 L81 234 M100 204 L112 209 M107 247 L105 234 L114 227 M134 236 L145 234 M235 303 L249 308", null, adam.deep, 1.4);
-  p("M346 272 Q306 270 273 283 L261 331 L265 380 L277 396 L336 406 L364 375", "#eee8ed", ink, 2);
-  p("M280 308 L303 345 L297 316 L339 363 L325 331 L354 374 L333 404 L277 394 L266 373Z", "#afa6b1");
-  p("M285 281 Q264 343 288 396 M325 355 L305 336", null, "#66596a");
-}
-
-export function drawSwing(canvas, id, pose, crop, mesh) {
+export function drawFeatured(canvas, id, crop, mesh) {
   if (id === "maki") {
     const source = loadArms();
     if (!source.complete || !source.naturalWidth) {
@@ -138,9 +127,9 @@ export function drawSwing(canvas, id, pose, crop, mesh) {
       // both layers are ready. A change of opponent can detach this canvas.
       canvas.hidden = true;
       source.addEventListener("load", () => {
-        if (!canvas.isConnected || canvas.parentElement.dataset.pose !== pose) return;
+        if (!canvas.isConnected) return;
         canvas.hidden = false;
-        drawSwing(canvas, id, pose, crop, mesh);
+        drawFeatured(canvas, id, crop, mesh);
       }, { once: true });
       return;
     }
@@ -152,8 +141,70 @@ export function drawSwing(canvas, id, pose, crop, mesh) {
   c.clearRect(0, 0, canvas.width, canvas.height);
   c.setTransform(scale, 0, 0, scale, -x * scale, -y * scale);
   c.save();
-  if (id === "maki") makiArm(c, pose, mesh);
-  else if (pose === "windup") windup(c, pen(c), mesh, id);
-  else adamRelease(pen(c));
+  if (id === "maki") makiArm(c, mesh);
+  else windup(c, pen(c), mesh, id);
   c.restore();
+}
+
+// Each sheet has two poses separated by a transparent gutter. Register the
+// grip in the first pose and fingertips in the second, in source pixels.
+const rear = {
+  maki: {
+    split: 830, scale: 1, grip: [597, 220], reach: [1663, 160], tilt: 0,
+    fingers: "M556 195 Q570 187 587 187 L611 176 L633 176 L642 265 L606 260 L598 256 Q581 261 568 247Z",
+  },
+  hiyori: {
+    split: 716, scale: 1.06, grip: [582, 291], reach: [1455, 179], tilt: .025,
+    fingers: "M545 257 L567 256 Q581 259 595 260 L604 258 L624 265 L628 336 L595 338 L588 327 Q574 323 560 318Z",
+  },
+  adam: {
+    split: 768, scale: 1, grip: [604, 230], reach: [1414, 168], tilt: .095,
+    fingers: "M555 203 L586 181 Q590 179 594 180 L620 186 Q644 189 657 209 L657 296 L618 287 Q593 282 580 270 L555 255Z",
+  },
+};
+
+export function loadRival(id = "hiyori") {
+  const art = rear[id];
+  if (!art.image || (art.image.complete && !art.image.naturalWidth)) {
+    art.image = new Image();
+    art.image.src = new URL("../../axe-rush/" + id + "-back.webp", import.meta.url);
+  }
+  return art.image.decode();
+}
+
+const stage = 900, release = { x: 658, y: 140 };
+export function drawBack(canvas, id, pose, mesh) {
+  const { image, split, scale, grip, reach, tilt, fingers } = rear[id];
+  const c = canvas.getContext("2d");
+  const unit = canvas.width / stage;
+  c.save();
+  c.setTransform(unit, 0, 0, unit, 0, 0);
+  c.clearRect(0, 0, stage, stage);
+  if (pose === "windup") {
+    c.translate(600, 242);
+    c.scale(scale, scale);
+    c.translate(-grip[0], -grip[1]);
+    c.drawImage(image, 0, 0, split, image.height, 0, 0, split, image.height);
+    underFingers(c, fingers);
+    c.translate(...grip);
+    c.rotate(tilt);
+    drawHatchet(c, mesh, inHand, 0);
+  } else {
+    const w = image.width - split;
+    c.translate(release.x, release.y);
+    c.rotate(-.25);
+    c.scale(scale, scale);
+    c.drawImage(image, split, 0, w, image.height, split - reach[0], -reach[1], w, image.height);
+  }
+  c.restore();
+}
+
+// Start the flight at the outstretched hand even on short screens.
+export function rivalCamera(canvas, surface) {
+  const box = canvas.getBoundingClientRect(), board = surface.getBoundingClientRect();
+  const scale = 390 / board.width, unit = box.width / stage;
+  return new DOMMatrix()
+    .translate((box.left + unit * release.x - board.left) * scale - 195,
+      (box.top + unit * release.y - board.top) * scale - 195)
+    .scale(unit * scale).rotate(14);
 }
