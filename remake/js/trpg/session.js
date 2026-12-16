@@ -184,8 +184,8 @@ export class TrpgSession {
       checkPressure: { success: 0, mixed: 1, trouble: 1 }, detourThreshold: 1, hypothesisBonus: 0,
       ...scenario.rules };
     this.rerollActor = scenario.cast.find(c => c.abilityType === "reroll")?.id || "hajime";
-    // 自分のダイス（VOL07）: 卓が盛り上がり1から始まる。ダイスは振らないので、同じseedの出目は変わらない。
-    this.warmStart = warmStart === true;
+    // マイダイスの段階だけ開始時に加算。従来の true は第1段階。乱数は使わない。
+    this.warmStart = warmStart === true ? 1 : [1, 2, 3].includes(warmStart) ? warmStart : false;
     this.state = {
       scenarioId: scenario.id, version: scenario.version, seed: Number(seed) >>> 0, phase: "cover",
       experienceBonus: trpgExperience(experience).bonus,
@@ -232,7 +232,7 @@ export class TrpgSession {
   }
   start() {
     this.require("cover"); this.state.phase = "listen";
-    if (this.warmStart) this.cheer(1, "マイダイスを卓に並べた");
+    if (this.warmStart) this.cheer(this.warmStart, "マイダイスを卓に並べた");
   }
 
   /** How many questions the story's character answers tonight: one more after a successful first roll (TRF02). */

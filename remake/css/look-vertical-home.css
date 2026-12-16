@@ -250,6 +250,8 @@
   & + .vt-affinity-layer .vt-gain-label { justify-self: end; }
 }
 
+/* 台の下半分は暗転させず、会話の帯の手前から影を落とす。 */
+.vt-shell[data-scene="vn"]:has(.vth-hajime) .vt-veil { top: calc(var(--top-h) * .72); }
 /* 窓辺での一口。左手前にはじめ、右奥に手持ちの台。星は頭の上の夜空へ。 */
 .vth-hajime {
   position: absolute; pointer-events: none; left: 27%; top: 22%;
@@ -303,5 +305,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vth-glow, .vth-leaf-g, .vth-hajime:not(.still) { animation: none; }
-  .vth-room, .vth-cell, .vth-bowls .mix-vessel-art, .vth-leaf, .vth-pick { transition: none; }
+  .vth-pic, .vth-room, .vth-cell, .vth-bowls .mix-vessel-art, .vth-leaf, .vth-leaf::before, .vth-pick { transition: none; }
 }

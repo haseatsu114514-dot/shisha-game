@@ -342,6 +342,7 @@ export async function stepMix(cs) {
   if (state !== owner) throw new DOMException("Mix owner changed", "AbortError");
   const reg = regulationFor(cs);
   const cap = capacity(cs);
+  const minimum = reg?.exact ?? 12;
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
@@ -355,7 +356,10 @@ export async function stepMix(cs) {
   const lcd = el("div.lcd");
   const vessel = el("div.mix-vessel", { dataset: { test: "mix-vessel" } });
   const taste = el("div.mix-taste", { "aria-live": "polite", dataset: { test: "mix-taste" } });
-  const regLine = el("div.reg-line");
+  const regLine = el("div.reg-line", { dataset: { cap, minimum } });
+  if (reg?.min) Object.assign(regLine.dataset, {
+    flavor: leafName(reg.flavor), required: reg.min, exact: reg.exact ?? "",
+  });
   const recipeLine = el("div.recipe-line");
   const thermometer = preparationGauge(cs);
   const idealLine = el("span.mix-ideal"), optimalLine = el("span.mix-optimal");
@@ -398,7 +402,8 @@ export async function stepMix(cs) {
   const redraw = () => {
     const total = totalOf();
     lcd.textContent = `${total.toFixed(1)} g / ${cap} g`;
-    lcd.classList.toggle("ok", total >= 12 && total <= cap && (reg?.exact == null || total === reg.exact));
+    const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
+    lcd.classList.toggle("ok", weightOk);
     lcd.style.setProperty("--mix-fill", String(clamp(total / cap, 0, 1))); // スマホの量のゲージ（css/craft-phone.css）。表示だけ
     vessel.replaceChildren(mixBowlPreview(cs, total));
     vessel.dataset.filled = String(total > 0);
@@ -423,12 +428,13 @@ export async function stepMix(cs) {
     temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
-    if (reg === REGULATION[2]) {
-      const berry = flavorFamilyGrams(cs.mix, reg.flavor);
-      regLine.dataset.progress = `合計 ${Number(total.toFixed(1))}/12g　苺 ${Number(berry.toFixed(1))}/${reg.min}g`;
-    }
+    // 縦画面にも、決定の判定と同じ容量・課題の系統合計・単体条件を渡す。
+    regLine.dataset.total = total;
+    if (reg?.min) regLine.dataset.grams = flavorFamilyGrams(cs.mix, reg.flavor);
+    const singleOk = !singleStyle || !cs.singleStyle || Object.values(cs.mix).filter(g => g > 0).length === 1;
+    regLine.dataset.singleConflict = !singleOk && total > 0;
     recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
-    okBtn.disabled = !(total >= 12 && total <= cap && info.regOk && (!singleStyle || !cs.singleStyle || Object.values(cs.mix).filter(g=>g>0).length===1));
+    okBtn.disabled = !(weightOk && info.regOk && singleOk);
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
     // フレーバーの持ち（#1081 E02）: 配合で決まる傷みにくさ（flavorMixLife）を一言で。基準1.0との比較だけで、新しい閾値は作らない。
     if (lifePreview) {
@@ -465,7 +471,7 @@ export async function stepMix(cs) {
       else if (d < 0) SE.click();
       redraw();
     };
-    const row = el("div.flavor-row", { dataset: { flavor: id } }, [
+    const row = el("div.flavor-row", { dataset: { flavor: id, limit: limit(id) } }, [
       el("span.fr-package", [flavorPackageArt(id, 54)]),
       el("div.fr-name", [
         el("button.fr-feature", { type: "button", dataset: { test: `flavor-info-${id}` }, "aria-label": `${f?.short_name || f?.name || id}の特徴を見る`,

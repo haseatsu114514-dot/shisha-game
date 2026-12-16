@@ -292,6 +292,8 @@ export function keepTrpgBookmark(state, scenario, ticket, mark) {
     seed: ticket.seed, assignments: clone(ticket.assignments), pc: mark.pc ? clone(mark.pc) : null,
     actions: clone(mark.actions), phase: mark.phase, title: mark.title || "",
     // 成長点（TRF13）: 続きから遊ぶ時は、しおりを挟んだ時と同じ能力で始める（押した順番の再生が同じ結果になる）。
+    // ダイスを買い替えても再開時の盛り上がりと判定を保つ。未購入の0も記録する。
+    ...(Number.isInteger(ticket.warmStart) ? { warmStart: ticket.warmStart } : {}),
     ...(Number.isSafeInteger(ticket.experience) && ticket.experience > 0 ? { experience: ticket.experience } : {}),
     ...(Number.isInteger(ticket.growth) && ticket.growth > 0 ? { growth: ticket.growth } : {}) };
   return true;

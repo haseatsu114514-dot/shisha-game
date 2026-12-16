@@ -136,6 +136,26 @@ await suite("look-vertical-motion", async (check) => {
     assert(dawn.x >= 0 && dawn.x + dawn.width <= w + 1 && dawn.y >= h * 0.5 && dawn.y + dawn.height <= h, `日付の題字が画面の下の方に収まる ${JSON.stringify(dawn)}`);
     assert.equal(await hintShown(page), false);
     await page.evaluate(() => window.__dawn);
+    // 2桁への切替と天気予報。動き軽減では最初から朝の数字だけを出す。
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(async () => {
+      const { nightToMorning } = await import("./js/core/transitions.js");
+      window.__dawn = nightToMorning(null, async () => ({
+        fromDay: 9, day: 10, fromLeft: 10, left: 9, weather: "rain", forecast: "晴れ", tournamentName: "HAZE: NATIONAL TOKYO",
+      }));
+    });
+    const date = page.locator("#vt-motion .tr-dawn-card");
+    await date.locator(".tr-city").waitFor();
+    assert.deepEqual(await date.locator(".tr-flip i").allTextContents(), ["10", "9"]);
+    assert.equal(await date.locator(".tr-dawn-forecast").textContent(), "明日は晴れ");
+    const layout = await date.evaluate(card => {
+      const boxes = [...card.querySelectorAll(".tr-dawn-day > .tr-flip, .tr-dawn-sub, .date-sky")].map(el => el.getBoundingClientRect());
+      return { fits: boxes.every(r => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight),
+        separated: boxes[1].bottom <= boxes[2].top, moving: card.querySelector(".tr-city").getAnimations({ subtree: true }).length };
+    });
+    assert.deepEqual(layout, { fits: true, separated: true, moving: 0 });
+    await page.evaluate(() => window.__dawn);
   }, { ...TALL, pageEntry: withLook("vertical") });
 
   await check("kuji-lights-and-opening", async page => {

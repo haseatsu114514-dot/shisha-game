@@ -294,8 +294,8 @@ if (embedded) {
         level: tiers.includes(data.tier) ? data.tier : tiers[0],
       });
       sound.mute(muted);
-      home();
       if (data.tutorial) start(true);
+      else home();
     }
     if (data?.type === "sandboard-progress" && data.run === runId) {
       state.tiers = data.tiers;

@@ -264,7 +264,7 @@ html:root[data-density="phone"] body:not(:root) :is(
   .reel-intro .ri-next, .reel-intro .rn-close,
   .reel-intro .rn-tile-head, .reel-intro .rn-tile-body, .reel-intro .cue-chip,
   .reel-note :is(.rn-cols h3, .rn-setting-box h3, .rn-table, .rn-history, .rn-history small,
-    .rn-hall, .rn-empty, .rn-setting, .rn-setting small, .rn-hint-head, .rn-hints),
+    .rn-empty, .rn-setting, .rn-setting small, .rn-hint-head, .rn-hints),
   .reel-night .rn-label, .reel-widget .rw-bubble,
   .reel-cutin :is(.rc-aim, .rc-freeze-text span, .rc-freeze-sub)
 ) {

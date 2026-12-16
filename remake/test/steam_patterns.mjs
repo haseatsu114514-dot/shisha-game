@@ -5,7 +5,7 @@ import { SKILL_TUNING } from '../js/core/growth-effects.js';
 import { waveEmitters } from '../js/craft/steam-art.js';
 import { heartTouchesBullet } from '../js/craft/steam-heart.js';
 import { isLineWave } from '../js/craft/steam-lines.js';
-import { groupWaveShots, advanceFlight, syncBloom, launchMotion, flightStep, laserLength } from '../js/craft/steam-flights.js';
+import { groupWaveShots, placeBullet, advanceFlight, syncBloom, launchMotion, flightStep, placeLaser } from '../js/craft/steam-flights.js';
 import { STEAM_STAGES, STEAM_TABLES, steamStageOf, steamTableFor, steamPace, waveTiming, createWaveSequence, aimedEntry, planWave, waveBullets, crystalPair, SWEEP_LANES, RAIN_LANES }
   from '../js/craft/steam-patterns.js';
 
@@ -304,26 +304,30 @@ function checkMotion(kind, speed, distance) {
 
 function checkLaser(shot, plan, height, warn, interval) {
   const { kind, chapter } = plan;
-  const { grow, hold, retract, x, y, w, h } = shot;
-  near(grow, .22 + .26 * h / height, kind + ': longer beams take longer to grow');
-  near(hold, .38 + .035 * chapter, kind + ': hold');
-  near(retract, .16, kind + ': retract');
-  const end = grow + hold + retract;
-  assert(warn + shot.delay + end < interval, kind + ': retracts before the next warning');
-  const box = { x: x - w / 2, y: y - h / 2, w };
-  assert.equal(box.y, 0);
-  for (const [age, fraction] of [[-.01, 0], [0, 0], [grow / 4, .25], [grow / 2, .5],
-    [grow, 1], [grow + hold, 1], [grow + hold + retract / 2, .5], [end, 0], [end + .01, 0]]) {
-    box.h = laserLength(shot, age);
-    near(box.h, h * fraction, kind + ': beam length at ' + age);
-    if (!fraction) continue;
-    assert(heartTouchesBullet(box, x, box.h + HIT_R - .01, HIT_R), kind + ': visible tip hits');
-    assert(!heartTouchesBullet(box, x, box.h + HIT_R + .01, HIT_R), kind + ': safe beyond the tip');
+  const { grow, hold, drain, x, w, h } = shot;
+  assert.equal(h, height, kind + ': reaches the bottom');
+  assert(grow >= .30 && grow <= .48, kind + ': travel time');
+  near(hold, .29 + .035 * chapter, kind + ': hold');
+  near(drain, .25, kind + ': tail travel');
+  const end = grow + hold + drain;
+  assert(warn + shot.delay + end < interval, kind + ': exits before the next warning');
+  const box = { beam: shot, x: x - w / 2, w };
+  for (const [age, tail, tip] of [[-.01, 0, 0], [0, 0, 0], [grow / 4, 0, .25], [grow / 2, 0, .5],
+    [grow, 0, 1], [grow + hold, 0, 1], [end - drain / 2, .5, 1], [end, 1, 1], [end + .01, 1, 1]]) {
+    const offset = placeLaser(box, age);
+    near(box.y, h * tail, kind + ': tail at ' + age);
+    near(box.y + box.h, h * tip, kind + ': tip at ' + age);
+    near(offset, h * (tip + tail - 1), kind + ': painted position at ' + age);
+    if (tip === tail) continue;
+    assert(heartTouchesBullet(box, x, h * tip + HIT_R - .01, HIT_R), kind + ': visible tip hits');
+    assert(!heartTouchesBullet(box, x, h * tip + HIT_R + .01, HIT_R), kind + ': safe ahead');
+    assert(heartTouchesBullet(box, x, h * tail - HIT_R + .01, HIT_R), kind + ': visible tail hits');
+    assert(!heartTouchesBullet(box, x, h * tail - HIT_R - .01, HIT_R), kind + ': safe behind');
   }
 }
 
 // 二拍の途中でK22に入り、後発の直前・直後に切れても全ての点が中央で揃う。
-function checkBloom(plan, shots, distance) {
+function checkBloom(plan, shots, distance, height) {
   const slow = SKILL_TUNING.afterglowSpeed, delay = shots.at(-1).delay;
   const slowCenter = distance / shots[0].speed / slow;
   for (const [start, end] of [[0, 0], [delay * .25, delay * .75], [delay * .25, delay + .03], [0, slowCenter]]) {
@@ -345,11 +349,16 @@ function checkBloom(plan, shots, distance) {
       if (!b.delay) assert.equal(b.y, shots[i].y);
       near(b.x + b.flight.x, shots[i].x, plan.kind + ': mirrored x');
       near(b.y + b.flight.y, shots[i].y + Math.sin(b.angle) * distance, plan.kind + ': outline at center');
+      const half = b.type === 'orb' ? 8 : 11;
+      const body = { ...b, w: half * 2, h: half * 2 };
+      placeBullet(body, b.x + b.flight.x - half, b.y + b.flight.y - half, height);
+      near(body.x + half, shots[i].x, plan.kind + ': K22 figure x');
+      near(body.y + half, shots[i].y + Math.sin(b.angle) * distance, plan.kind + ': K22 figure y');
     }
   }
 }
 
-// Every moving formation translates without turning, even across the afterglow slowdown.
+// 層自体の直進と個々の弾の曲線運動を分けて検査する。
 const panelShapes = new Set();
 for (const kind of chapterWaves) {
   const plan = planWave(kind, { width: W, height: H, hx: W/2, hy: H/2, random: () => .3 });
@@ -405,6 +414,37 @@ for (const roll of [.1, .9]) {
     assert(points.some(p => Math.abs(p.x - edge) <= 7 && Math.abs(p.y - y) < .01), 'side entry has a warning');
   }
 }
+// 実際の曲線上で、縁から入る前と盤内を通る全区間を検査する。
+// 強い体調補正でも半径 5.34px の芯が、通路内で左右30pxずつ動けること。
+function checkPath(plan, shots, width, height) {
+  if (plan.line === 'laser') return; // 光柱は checkLaser が通過中の両端を確認する。
+  const label = plan.kind + ' ' + width;
+  const up = plan.side === 'bottom';
+  let travel = 0;
+  for (const shot of shots) {
+    const w = shot.w ?? (shot.type === 'orb' ? 16 : 22);
+    const h = shot.h ?? w;
+    const body = { x: shot.x - w / 2, y: shot.y - h / 2, w, h, path: shot.path };
+    const at = y => {
+      const x = shot.x + (y - shot.y) * Math.cos(shot.angle) / Math.sin(shot.angle);
+      placeBullet(body, x - w / 2, y - h / 2, height);
+      travel = Math.max(travel, Math.hypot(body.x + w / 2 - x, body.y + h / 2 - y));
+    };
+    at(shot.y);
+    assert(up ? body.y >= height : body.y + h <= 0, label + ': enters from outside');
+    for (let i = 0; i <= 80; i++) {
+      at(height * (up ? 1 - i / 80 : i / 80));
+      const y = body.y + h / 2;
+      if (plan.side === 'point' && y - plan.y < 200) continue;
+      const axis = plan.openingX ?? plan.x ?? ((plan.gap + .5) * width / RAIN_LANES + plan.slope * (y - height / 2));
+      const margin = Math.abs(body.x + w / 2 - axis) - w / 2 - 5.34;
+      assert(margin >= 30, label + ': blocked at ' + y + ' margin ' + margin);
+      if (plan.openingX != null) assert(margin >= plan.halfGap - 1, label + ': crossed the opening');
+    }
+  }
+  assert(travel > 12, plan.kind + ': the figure changes in flight');
+}
+
 // #5302: 縦の盤の両端から、実戦と同じ左右の振り幅で抽選する。
 for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
   for (const table of STEAM_TABLES.slice(1)) for (const eased of [false, true]) {
@@ -415,6 +455,7 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
       const plan = planWave(kind, { width, height, hx, hy: height / 2, random: () => roll });
       const { speed, warn } = waveTiming(table, pace, kind);
       const shots = groupWaveShots(waveBullets(plan, { width, height, speed }));
+      checkPath(plan, shots, width, height);
       const distance = height / 2 + (plan.radius ? plan.radius + (plan.constellation ? 16 : 18) : 20);
       for (const b of shots) {
         if (b.type === 'laser') checkLaser(b, plan, height, warn, pace.waveEvery);
@@ -444,7 +485,7 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
         const rim = shots.find(b => b.type === 'orb'), star = shots.find(b => b.type === 'spark');
         assert(star.speed > rim.speed && star.delay > rim.delay);
         assert(Math.abs(distance / rim.speed - distance / star.speed - star.delay) < 1e-8);
-        checkBloom(plan, shots, distance);
+        checkBloom(plan, shots, distance, height);
         assert(shots.every(b => b.x >= 10 && b.x <= width - 10));
       } else if (plan.slope != null) {
         // 各珠の発射時刻をずらして層が細切れになるのを防ぐ。
@@ -454,4 +495,4 @@ for (const [width, height] of [[510, 637], [547, 594], [721, 451]]) {
     }
   }
 }
-console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, acceleration, K22 synchronization, laser reach, mirrored ranks and reachable safe gaps');
+console.log('[steam patterns] PASS: chapter difficulty, tutorial pace, fixed difficulty budgets, non-repeating waves, acceleration, K22 synchronization, laser reach, mirrored ranks, curved paths and reachable safe gaps');

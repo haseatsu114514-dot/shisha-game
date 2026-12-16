@@ -181,6 +181,7 @@ function start() {
     scene?.leave?.();
     frame.reset();
     sceneName = next || "";
+    if (next === "home") homeBreath.preload();
     scene = next ? scenes[next] : null;
     frame.root.dataset.scene = sceneName;
     frame.root.dataset.layout = scene?.layout || ""; // "full": 下画面を出さない場面（試作どおりのタイトルなど）
@@ -300,10 +301,9 @@ function start() {
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
   function syncNotices() {
     const lines = [];
-    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.textContent.trim());
+    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.receipt ? toast : toast.textContent.trim());
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
-      if (card.matches(".affinity")) { lines.push(card); continue; }
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);
@@ -362,6 +362,9 @@ function start() {
       lastCueSync = now;
       scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
+    if (activeDialogueId() === "home_shisha_night") {
+      homeBreath.sync(now, sceneName === "vn" && !root.dataset.vtLoading && !isCovering());
+    } else if (homeBreath.active) homeBreath.clear();
     const inLime = sceneName === "sheet" && scene.kind === "lime";
     const atHome = activeDialogueId() === "home_shisha_night";
     const ready = (atHome || affinity.pending || inLime) && affinityReady();
@@ -463,6 +466,7 @@ function start() {
       offKeyboard();
       homeBreath.clear();
       affinity.clear();
+      homeBreath.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

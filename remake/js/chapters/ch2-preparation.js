@@ -204,12 +204,12 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
  * 柚ヶ谷の店・支店・外出先への来店（第2章と、第3・4章の出発前の準備期間 chapters/departure-prep.js）。
  * 第2章の地元の店で読む本編（VOL13）も、ここで先に受け持つ（第2章だけ）。
  */
-export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, meetRoamerNow = null }) {
+export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = null, meetRoamerNow = null }) {
   if (spot.unavailable) return { used: false, exerted: false };
   const storyVisit = spot.kind === "rival" && (spot.region || "home") === "home" ? storyVisitDue(state, spot.charId) : null;
   if (storyVisit) return visitStoryAtHome(spot, storyVisit, { staminaGuard });
   // 第2章の大会準備で一台作る（VOL13・ch2-craft-prep.js）。「いつものtonari」なら通常の tonari メニューへ（null）。
-  const craftPrep = spot.kind === "tonari" ? craftPrepDue(state) : null;
+  const craftPrep = !work && spot.kind === "tonari" ? craftPrepDue(state) : null;
   if (craftPrep) return offerCraftPrep(craftPrep, {
     staminaGuard, bg: bgRef("bg_tonari_inside"), trial: strawberryTrialReady(state, DB.dialogues),
   });

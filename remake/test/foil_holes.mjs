@@ -8,7 +8,7 @@ import vm from "node:vm";
 import { artHeight } from "../js/craft/art.js";
 const craftRoot = new URL("../js/craft/", import.meta.url);
 let now = 1000, nextFrame = 1, frames = new Map(), keymap = null, panel = null, automated = null;
-const stamps = [], delayed = [], results = [], visualHoles = [];
+const stamps = [], delayed = [], results = [], visualHoles = [], ranks = [];
 const seCalls = [], seArgs = [];
 const winListeners = {};
 const fakeWindow = { addEventListener: (type, fn) => (winListeners[type] ||= []).push(fn), removeEventListener: (type, fn) => { winListeners[type] = (winListeners[type] || []).filter((f) => f !== fn); } };
@@ -42,7 +42,7 @@ const values = {
   "steps.js": { stepVent: async () => { throw new Error("Foil drill must not enter the vent step"); } },
   "audio.js": { SE: Object.fromEntries(["foilPunch", "perfect", "good", "miss", "just", "whoosh"].map((name) => [name, (...args) => { seCalls.push(name); seArgs.push([name, ...args]); }])) },
   "session.js": { benchRoot: () => null, waitBenchReady: async () => {}, explainTutorialStep: async () => true, stepPanel: () => { panel ||= new Element("div.panel"); panel.replaceChildren(); return panel; }, refreshBench: () => {}, tickerSay: () => {}, reactAudience: () => {}, scoreStep: () => {},
-    setBenchRankProgress: () => {}, setBenchHoleAction: (cs, event) => visualHoles.push({ cs, ...event }) },
+    setBenchRankProgress: (_cs, live) => ranks.push(live), setBenchHoleAction: (cs, event) => visualHoles.push({ cs, ...event }) },
   "common.js": { timingLabel: () => { throw new Error("Foil drill must not score charcoal"); },
     gradeOf: (score) => score >= 90 ? "S" : score >= 80 ? "A" : score >= 65 ? "B" : score >= 50 ? "C" : "D", autoSkill: () => automated,
     skill: { slow: () => 1, window: () => 1 }, resultCard: async (_, data) => results.push(data), keys: (map) => { keymap = map; return () => { keymap = null; }; }, popStamp: (_, text, kind) => stamps.push({ text, kind }) },
@@ -159,7 +159,7 @@ assert.equal(conditions.heatDelta({ ...outerOnly, environment: { rainy: true } }
 
 async function start(auto = null, templateId = "outer24", mode = "drill", preparation = undefined, choose = true, extra = {}) {
   now = 1000; automated = auto; panel = null; keymap = null; frames.clear(); stamps.length = 0; delayed.length = 0; results.length = 0; visualHoles.length = 0;
-  ringStart = 0; earnedBonus = 0;
+  ringStart = 0; earnedBonus = 0; ranks.length = 0;
   const cs = { mode, holes: null, holeTemplateId: templateId, preparation, ...extra };
   const running = holes.runHoles(cs); await settle();
   if (!auto && choose) {
@@ -193,6 +193,7 @@ async function advance() { const fn = delayed.shift(); assert(fn, "ring advance 
 // 押した穴は演出側が勝手に消さない。実穴として残り、次の目印へ進む。
 let probe = await start();
 await punchAt(idealAt(5.76, 24, 0)); await punchAt(idealAt(5.76, 24, 1));
+assert.deepEqual(ranks.map(s => [s.progress, s.score]), [[1/24, 70], [1/24, 100], [2/24, 85], [2/24, 100]]);
 assert.equal(visualHoles.length, 2); assert.equal(visualHoles.at(-1).dots.length, 2);
 assert.deepEqual(visualHoles.at(-1).target, visualHoles.at(-1).dots.at(-1));
 assert.equal(visualHoles.at(-1).cs, probe.cs); assert.equal(probe.cs.holes, null);
@@ -314,11 +315,17 @@ active = await start(null, "outer24");
 now = 1000 + Math.round((idealAt(5.76, 24, 0) + .2) * 1000); // フレームを回さず、窓の外で押す
 fire("hole-punch", "pointerdown");
 assert.equal(stamps.at(-1).text, "空打ち");
+assert.equal(find("hole-feedback").dataset.timing, "LATE");
 now += 100; fire("hole-punch", "pointerup"); await settle();
 assert.equal(visualHoles.length, 0, "a blank press makes no hole");
+assert.equal(ranks.length, 0, "a blank press earns no rank progress");
 await frame(now + 10); // ループが回ると目印0は MISS として解決する
+const feedback = find("hole-feedback").dataset;
+assert.equal(feedback.timing, "MISS");
+assert.equal(feedback.planned, "24", "a missed marker does not lower the displayed target");
 const goodStamp = await punchAt((now - 1000) / 1000, 180); // 目印1は窓の後半（+70ms）で GOOD
 assert.equal(goodStamp.text, "GOOD");
+assert.deepEqual([feedback.timing, feedback.depth, feedback.combo], ["GOOD", "small", "1"]);
 for (let j = 2; j < 24; j++) await punchAt(idealAt(5.76, 24, j));
 await advance(); await active.running;
 assert.equal(active.cs.holes.judges.miss, 1);
@@ -333,7 +340,9 @@ assert.equal(active.cs.holes.score, 95);
 active = await start(null, "outer12-middle12");
 for (let j = 0; j < 3; j++) await punchAt(idealAt(5.76, 12, j));
 assert(stamps.some((stamp) => stamp.text === "3 COMBO / NEXT SPEED +4%"));
+assert.equal(find("hole-feedback").dataset.combo, "3");
 await punchAt(idealAt(5.76, 12, 3) + .12); // OK でコンボリセット（獲得済みは残る）
+assert.equal(find("hole-feedback").dataset.combo, "0");
 for (let j = 4; j < 12; j++) await punchAt(idealAt(5.76, 12, j));
 assert(stamps.some((stamp) => stamp.text === "3 COMBO / NEXT SPEED +8%"));
 assert(stamps.some((stamp) => stamp.text === "6 COMBO / NEXT SPEED +12%"));

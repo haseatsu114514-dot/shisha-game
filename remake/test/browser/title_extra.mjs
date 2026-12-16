@@ -11,20 +11,28 @@
 //   4. ボドゲカフェは、セーブの本棚のまま開き、「EXTRAへ戻る」で画面へ戻る。
 //   5. この機能より前のセーブ（斧投げの体験済み）からも拾って開く。
 //   6. 縦持ち（縦画面）でも同じ画面が縦の並べ方で出る。
+//   7. DJ はフライヤーで選び、最初の2曲は EXTRA を閉じるまでパーティごとに覚える。
 import assert from "node:assert/strict";
 import { suite, baseURL, storageSnapshot } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const KEY = "suien_remake_extra_played";
 const GAMES = ["axe", "trpg", "dj", "camel", "desert"]; // 店番・てつこ・一台勝負はミニゲームとして扱わない
-const ready = (page) => page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
+const portrait = { viewport: { width: 390, height: 844 } };
+const ready = async (page) => {
+  await page.locator("#boot").waitFor({ state: "detached", timeout: 30000 });
+  await page.locator(".vt-tt-ready").waitFor();
+};
 const openExtra = async (page) => {
-  const vertical = await page.evaluate(() => document.documentElement.dataset.vt === "on");
-  await page.locator(t(vertical ? "vt-title-extra" : "title-extra")).click();
+  await page.locator(t("vt-title-extra")).click();
   await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
 };
 const chips = (page, id) => page.locator(`${t(`extra-chips-${id}`)} .xs-chip`).evaluateAll((ns) => ns.map((n) =>
   [n.querySelector("b").textContent, n.classList.contains("is-locked") ? "lock" : n.classList.contains("is-on") ? "on" : n.classList.contains("is-pick") ? "pick" : "info"]));
+const waitForSlide = (page, game) => page.waitForFunction(id => {
+  const slide = document.querySelector(".xs-slide.is-current");
+  return slide?.dataset.game === id && Math.abs(slide.getBoundingClientRect().left - slide.parentElement.getBoundingClientRect().left) < 1;
+}, game);
 /** セーブ枠に state の形を書く（key は "auto" か手動の枠）。fill は value に中身を足す文。 */
 const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
   const core = await import("./js/core/state.js");
@@ -38,21 +46,21 @@ const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
 await suite("title_extra", async (check) => {
   await check("hidden-until-the-axe", async (page) => {
     await ready(page);
-    assert.equal(await page.locator(t("title-extra")).count(), 0);
+    assert.equal(await page.locator(t("vt-title-extra")).count(), 0);
     // ↑↓は押せない「つづきから」を飛ばす。
-    await page.locator(t("title-new")).hover(); await page.mouse.move(1200, 40);
+    await page.locator(t("vt-title-new")).hover(); await page.mouse.move(10, 40);
     await page.keyboard.press("ArrowDown");
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".title-item.is-current")].map((n) => n.dataset.test)), ["title-gallery"]);
+    assert.deepEqual(await page.locator('.vt-tt-item[aria-current="true"]').evaluateAll(ns => ns.map(n => n.dataset.test)), ["vt-title-gallery"]);
     assert.equal(await page.locator(t("extra-screen")).count(), 0);
     assert.equal(await page.evaluate((key) => localStorage.getItem(key), KEY), null);
-  });
+  }, portrait);
 
   await check("screen-locks-and-axe-round-trip", async (page) => {
     await ready(page);
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await page.reload(); await ready(page);
     const before = await storageSnapshot(page);
-    assert.deepEqual(await page.locator(t("title-extra")).evaluate((n) => [n.querySelector(".ti-en").textContent, n.querySelector(".ti-ja").textContent]),
+    assert.deepEqual(await page.locator(t("vt-title-extra")).evaluate((n) => [n.querySelector(".vt-tt-en").textContent, n.querySelector(".vt-tt-ja").textContent]),
       ["EXTRA", "あそびば"]);
     await openExtra(page);
     assert.equal(await page.locator(`${t("extra-count")} b`).textContent(), "2");
@@ -75,12 +83,12 @@ await suite("title_extra", async (check) => {
     assert.deepEqual(await chips(page, "axe"), [["練習", "pick"], ["初級", "on"], ["中級", "lock"], ["上級", "lock"]]);
     // 次の矢印で、まだ遊んでいない遊び（ボドゲカフェ）のスライドへ。説明だけで、あそぶは押せない
     await page.locator(t("extra-next")).click();
-    await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "trpg");
+    await waitForSlide(page, "trpg");
     assert.equal(await page.locator(t("extra-name-trpg")).textContent(), "？？？");
     assert(await page.locator(t("extra-play-trpg")).isDisabled());
     // 練習を開いて中断し、AXE RUSH のタイトルから「戻る」で元のスライドへ。
     await page.locator(t("extra-axe")).click();
-    await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "axe");
+    await waitForSlide(page, "axe");
     await page.locator(t("extra-chip-axe-practice")).click();
     await page.locator(t("extra-play-axe")).click();
     await page.locator(t("extra-host-axe")).waitFor();
@@ -103,7 +111,7 @@ await suite("title_extra", async (check) => {
     assert.equal(await page.evaluate(() => document.body.dataset.screen), "title");
     // 本編のセーブ・設定は変わらない
     assert.deepEqual(await storageSnapshot(page), before);
-  });
+  }, portrait);
 
   await check("progress-comes-from-the-furthest-save", async (page) => {
     await ready(page);
@@ -117,15 +125,62 @@ await suite("title_extra", async (check) => {
     // クリアした段には印
     assert.equal(await page.locator(`${t("extra-chips-axe")} .xs-chip.is-cleared`).count(), 2);
     await page.locator(t("extra-dj")).click();
-    assert.deepEqual(await chips(page, "dj"), [["SET 1", "pick"], ["SET 2", "on"], ["SET 3", "lock"]]);
+    await waitForSlide(page, "dj");
+    assert.deepEqual(await chips(page, "dj"), [["SET 1", "pick"], ["SET 1", "pick"], ["SET 2", "on"], ["SET 3", "lock"]]);
     // キーでも選べる: ← で斧投げへ、↑ で段をひとつ下へ、Esc でとじる
-    await page.keyboard.press("ArrowLeft"); await page.keyboard.press("ArrowLeft");
-    await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "axe");
+    await page.keyboard.press("ArrowLeft"); await waitForSlide(page, "trpg");
+    await page.keyboard.press("ArrowLeft"); await waitForSlide(page, "axe");
     await page.keyboard.press("ArrowUp");
     assert.deepEqual((await chips(page, "axe")).find(([, state]) => state === "on"), ["中級", "on"]);
     await page.keyboard.press("Escape");
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
-  });
+  }, portrait);
+
+  await check("dj-party-flyers", async (page) => {
+    await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
+    await seedSave(page, "auto", 'value.dj = { sets: { 1: { plays: 1, best: { rank: "B", total: 68 } } }, openings: { mirror: ["housecopter", "boogie"] } };');
+    await page.reload(); await ready(page);
+    const before = await storageSnapshot(page);
+    await openExtra(page);
+    await page.locator(t("extra-dj")).tap();
+    await waitForSlide(page, "dj");
+    const slide = page.locator(t("extra-slide-dj"));
+    await page.waitForFunction(() => [...document.querySelectorAll(".xs-flyer")].every(n => n.complete && n.naturalWidth > 0));
+    assert.deepEqual(await slide.locator(".xs-flyer").evaluateAll(ns => ns.map(n => n.alt)),
+      ["MIRROR BALL House / Disco", "HEAT WAVE EDM / House", "RUSH Techno / Trance", "AFTERGLOW Synthwave / Breaks"]);
+    assert.deepEqual(await slide.locator(".xs-tier").allTextContents(), ["初級", "初級", "中級", "上級"]);
+    assert.match(await slide.locator(".xs-line").textContent(), /RUSH/);
+    assert(await slide.evaluate(n => n.querySelector(".xs-play").getBoundingClientRect().bottom <= document.querySelector(".xs-pager").getBoundingClientRect().top));
+    const dj = page.frameLocator(t("dj-frame"));
+    const launch = async (id, name, pair) => {
+      await page.locator(t(`extra-chip-dj-${id}`)).tap();
+      assert((await slide.locator(".xs-line").textContent()).includes(name));
+      await page.locator(t("extra-play-dj")).tap();
+      await dj.locator("#title-start").waitFor();
+      await dj.locator(".opening-slot b").first().waitFor();
+      assert.equal(await dj.locator("#party-name").textContent(), name);
+      assert.deepEqual(await dj.locator(".opening-slot b").allTextContents(), pair);
+    };
+    const exit = async () => {
+      await dj.locator("#title-exit").tap();
+      await page.locator(t("extra-play-dj")).waitFor();
+    };
+    await launch(1, "MIRROR BALL", ["Housecopter", "Disco Boogie"]);
+    await dj.locator("#title-library").tap();
+    await dj.locator('[data-track="electroSwing"]').tap();
+    await dj.locator('[data-track="keepMovin"]').tap();
+    await dj.locator("#library-apply").tap();
+    await exit();
+    await launch("festival", "HEAT WAVE", ["Coast Light", "High Wire"]);
+    await exit();
+    await launch(2, "RUSH", ["Magpie", "Trance City"]);
+    await exit();
+    await launch(1, "MIRROR BALL", ["Electro Swing", "Keep On Movin'"]);
+    await exit();
+    await page.locator(t("extra-close")).tap();
+    await page.locator(t("extra-screen")).waitFor({ state: "detached" });
+    assert.deepEqual(await storageSnapshot(page), before);
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
 
   await check("board-game-cafe-opens-the-saved-shelf", async (page) => {
     await ready(page);
@@ -143,7 +198,7 @@ await suite("title_extra", async (check) => {
     await page.reload(); await ready(page);
     await openExtra(page);
     await page.locator(t("extra-trpg")).click();
-    await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "trpg");
+    await waitForSlide(page, "trpg");
     assert.deepEqual(await chips(page, "trpg"), [[`本 ${owned}冊`, "info"], ["物語 0", "info"]]);
     const before = await storageSnapshot(page);
     await page.locator(t("extra-play-trpg")).click();
@@ -154,18 +209,18 @@ await suite("title_extra", async (check) => {
     await close.click();
     await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
     assert.deepEqual(await storageSnapshot(page), before);
-  });
+  }, portrait);
 
   await check("older-save-opens-extra", async (page) => {
     await ready(page);
     await seedSave(page, "auto", "value.chapter = 1; value.day = 6; value.flags._axe_lesson_done = true;");
     await page.reload(); await ready(page);
-    assert.equal(await page.locator(`${t("title-extra")} .ti-en`).textContent(), "EXTRA");
+    assert.equal(await page.locator(`${t("vt-title-extra")} .vt-tt-en`).textContent(), "EXTRA");
     // 拾った分は端末の記録にも残す（後でセーブを消しても開いたまま）
     assert.deepEqual(JSON.parse(await page.evaluate((key) => localStorage.getItem(key), KEY)), ["axe"]);
-    assert(await page.locator(t("title-continue")).isEnabled());
-    assert.equal(await page.locator(t("title-load")).count(), 0);
-  });
+    assert(await page.locator(t("vt-title-continue")).isEnabled());
+    assert.equal(await page.locator(t("vt-title-load")).count(), 0);
+  }, portrait);
 
   await check("portrait-vertical-look", async (page) => {
     const extra = page.locator(t("vt-title-extra"));
@@ -178,7 +233,7 @@ await suite("title_extra", async (check) => {
     assert.equal(await page.locator(`${t("vt-title-save-transfer")} .vt-tt-en`).textContent(), "DATA");
     assert.deepEqual(backup, { ...await subtitles("vt-title-config"), text: "引き継ぎ&バックアップ" });
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe"])), KEY);
-    await page.reload();
+    await page.reload(); await ready(page);
     await extra.waitFor({ timeout: 30000 });
     await extra.tap();
     await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
@@ -193,10 +248,10 @@ await suite("title_extra", async (check) => {
     assert(m.play.width >= m.w * 0.7 && m.play.bottom <= m.pager.top + 1 && m.pager.bottom <= m.h, JSON.stringify(m));
     // 指で横に流すと、止まった所のスライドが今のスライドになる
     await page.locator(t("extra-track")).evaluate((n) => n.scrollTo({ left: n.clientWidth * 4, behavior: "auto" }));
-    await page.waitForFunction(() => document.querySelector(".xs-slide.is-current")?.dataset.game === "desert");
+    await waitForSlide(page, "desert");
     assert.equal(await page.locator(t("extra-name-desert")).textContent(), "？？？");
     assert.equal(await page.locator(".xs-dot.is-current").getAttribute("data-test"), "extra-desert");
     await page.locator(t("extra-close")).tap();
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
-  }, { pageEntry: `${baseURL}?look=vertical`, pageReadySelector: '[data-test="vt-title"]', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-});
+  }, { ...portrait, isMobile: true, hasTouch: true });
+}, { entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });

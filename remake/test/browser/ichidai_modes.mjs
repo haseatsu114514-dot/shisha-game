@@ -1,7 +1,7 @@
 // 1対1の通しと本編からの独立は ichidai.mjs。遊び方・人数・デッキ・入門をここで確認する。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
-import { trial, id, ui, hand, tap, phase, start, checkBoxes, playRound } from "./ichidai_support.mjs";
+import { trial, id, ui, hand, tap, phase, start, settle, checkBoxes, playRound } from "./ichidai_support.mjs";
 
 await suite("ichidai-modes", async check => {
   await check("setup-and-four-players", async page => {
@@ -89,6 +89,114 @@ await suite("ichidai-modes", async check => {
     const names = await hand(page).locator(".ichi-card-name").allInnerTexts();
     assert(names.some(name => preview.includes("「" + name + "」")), "交換後の手札から提案する");
   }, trial("seed=5&speed=6", { viewport: { width: 320, height: 568 } }));
+
+  await check("guide-trial-and-pair-hints", async page => {
+    await start(page, "menu-intro");
+    const guide = ui(page, "help-sheet");
+    await guide.waitFor();
+    const before = await page.evaluate(() => window.__ichidai.game);
+    await checkBoxes(page, guide.locator(".ichi-example-card"), 3);
+    for (const [card, heat, points] of [["heat_in", 6, 3], ["ice_hose", 3, 1], ["encore", 5, 7]]) {
+      const example = guide.locator(`[data-example="${card}"]`);
+      await example.tap();
+      assert.equal(await example.getAttribute("aria-pressed"), "true");
+      const result = guide.locator(".ichi-example-result");
+      assert((await result.innerText()).replace(/\s+/g, "").includes("熱5→" + heat));
+      assert.equal(await result.locator("strong").innerText(), points + "点");
+    }
+    assert.match(await guide.locator(".ichi-example-result").innerText(), /次の一口に＋2点/);
+    await tap(page, "help-close");
+    assert(await ui(page, "commit").isDisabled(), "例を試しても対戦の手札は未選択");
+    const hints = hand(page).locator(".ichi-value:visible");
+    assert.deepEqual(await hints.allInnerTexts(), ["5点", "3点", "1点", "7点"]);
+    await hand(page).nth(3).tap();
+    const pairs = ["組で7点", "組で5点", "組で3点", "7点"];
+    assert.deepEqual(await hints.allInnerTexts(), pairs, "選んだアンコール以外は2枚の合計点");
+    for (const expected of [[], pairs]) {
+      await tap(page, "help");
+      await tap(page, "assist");
+      await tap(page, "help-close");
+      assert.deepEqual(await hints.allInnerTexts(), expected);
+    }
+    assert.deepEqual(await page.evaluate(() => window.__ichidai.game), before, "例とヒントの操作で対戦を進めない");
+    await hand(page).nth(1).tap();
+    assert.equal(await ui(page, "preview").getAttribute("data-points"), "5");
+    await tap(page, "commit");
+    await phase(page, "score");
+    assert.equal(await ui(page, "score-row-0").getAttribute("data-points"), "5");
+  }, trial("seed=11&speed=6", { viewport: { width: 320, height: 568 }, reducedMotion: "reduce" }));
+
+  await check("inspect-pair-and-skip-reveal", async page => {
+    await start(page);
+    const before = await page.evaluate(() => window.__ichidai.game);
+    const sheet = ui(page, "inspect-sheet");
+    const report = sheet.locator(".ichi-inspect-report b");
+    await settle(page);
+    const input = await page.context().newCDPSession(page);
+    const card = await hand(page).nth(2).boundingBox();
+    const touch = (type, x, y) => input.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+    await touch("touchStart", card.x + card.width / 2, card.y + card.height / 2);
+    await sheet.waitFor();
+    await touch("touchEnd");
+    await settle(page);
+    assert(await sheet.isVisible(), "長押しを離しても下の選択ボタンを押さない");
+    assert.equal(await ui(page, "tab-2").getAttribute("aria-pressed"), "true", "長押しした札を開く");
+    await checkBoxes(page, sheet.locator(".ichi-thumb"), 4);
+    const area = await sheet.locator(".ichi-held").boundingBox();
+    const x = area.x + area.width / 2, y = area.y + area.height / 2;
+    await touch("touchStart", x, y);
+    for (let i = 1; i <= 5; i++) await touch("touchMove", x - 14 * i, y);
+    await touch("touchEnd");
+    await settle(page);
+    await input.detach();
+    assert.equal(await ui(page, "tab-3").getAttribute("aria-pressed"), "true", "左に送ると次の札");
+    assert.equal(await sheet.locator(".ichi-held .ichi-card").getAttribute("data-card"), "inner");
+    assert.match(await report.innerText(), /^1枚で 熱 5 → 6/);
+    assert.equal(await report.locator("strong").innerText(), "7点");
+    assert.equal(await ui(page, "pick").innerText(), "この札を選ぶ");
+    await tap(page, "pick");
+    assert.equal(await sheet.count(), 0);
+    assert.equal(await hand(page).nth(3).getAttribute("aria-pressed"), "true");
+    assert.equal(await ui(page, "commit").innerText(), "1枚出す");
+
+    await tap(page, "inspect");
+    await settle(page);
+    assert.equal(await ui(page, "tab-3").getAttribute("aria-pressed"), "true");
+    assert.equal(await ui(page, "pick").innerText(), "選択を外す");
+    await tap(page, "tab-1");
+    await tap(page, "inspect-close");
+    await sheet.waitFor({ state: "detached" });
+    assert.equal(await hand(page).nth(3).getAttribute("aria-pressed"), "true");
+    assert.equal(await ui(page, "preview").getAttribute("data-points"), "7");
+    assert.deepEqual(await page.evaluate(() => window.__ichidai.game), before, "眺めて閉じるだけでは配札も相手の手も変えない");
+
+    await tap(page, "inspect");
+    await settle(page);
+    await tap(page, "tab-0");
+    assert.match(await report.innerText(), /^2枚で 熱 5 → 6/);
+    assert.equal(await report.locator("strong").innerText(), "9点");
+    assert.equal(await ui(page, "pick").innerText(), "2枚目に選ぶ");
+    await tap(page, "pick");
+    assert.equal(await ui(page, "commit").innerText(), "2枚出す");
+    assert.equal(await ui(page, "preview").getAttribute("data-points"), "9");
+    await tap(page, "commit");
+    await phase(page, "reveal");
+    const reveal = ui(page, "showdown");
+    const shown = await reveal.locator(".ichi-played").evaluateAll(seats =>
+      seats.map(seat => [...seat.querySelectorAll(".ichi-card")].map(card => card.dataset.card)));
+    await reveal.tap();
+    await phase(page, "score");
+    assert.equal(await reveal.count(), 0);
+    const { history, seats, round } = await page.evaluate(() => window.__ichidai.game);
+    assert.deepEqual([history.length, round, seats[0].doubles], [1, 1, 1], "公開を飛ばしても一口分だけ採点");
+    const [me, foe] = history[0].rows;
+    assert.deepEqual(me.cards, ["inner", "windguard"]);
+    assert.deepEqual(shown, [foe.cards, me.cards], "公開した札と判定が一致");
+    assert.equal(me.points, 9);
+    assert.equal(seats[0].score, me.total);
+  }, trial("kit=b&seed=33&foe=a&speed=1", { reducedMotion: "no-preference" }));
 
   await check("assist-help-and-cancel", async page => {
     await tap(page, "menu-help");

@@ -156,4 +156,128 @@ await suite("ichidai", async check => {
     await vs.tap();
     assert.equal(await vs.count(), 0);
   }, trial("versus=2"));
+
+  // 熱の卓では、手札・熱・予告・判定の表示だけを見て対戦する。
+  const heatTrial = {
+    ...phone, reducedMotion: "reduce", pageEntry: `${baseURL}ichidai.html?look=vertical&seed=5`,
+    pageReadySelector: id("menu-quick"),
+  };
+  const turn = (page, round) => page.locator(
+    `${id("board")}[data-round="${round}"][data-turn="0"][data-busy="false"][data-review="false"]`);
+  const current = (page, name) => ui(page, name).getAttribute("data-current");
+  const heats = page => Promise.all([current(page, "heat-0"), current(page, "heat-1")]);
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    await check(`heat-touch-${width}x${height}`, async page => {
+      const visible = async name => {
+        const button = ui(page, name);
+        await button.waitFor();
+        const box = await button.boundingBox();
+        assert(box && box.width >= 39 && box.height >= 39, `${name} を指で押せる`);
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        assert(x >= 0 && x < width && y >= 0 && y < height, `${name} の中心が画面内にある`);
+      };
+      await visible("menu-quick");
+      await tap(page, "menu-quick");
+      await turn(page, 1).waitFor();
+      for (const name of ["hand-0", "hand-3", "cool", "warm"]) await visible(name);
+      assert.equal(await current(page, "heat"), "4");
+      await tap(page, "hand-2");
+      await tap(page, "warm");
+      assert.equal(await current(page, "heat"), "5");
+      assert.deepEqual(await heats(page), ["4", "4"], "加熱の予告はどちらの台にも反映しない");
+      assert(await ui(page, "commit").isDisabled(), "加熱してもダブルアップルの適温に届かない");
+      await tap(page, "cool");
+      await tap(page, "cancel");
+      await tap(page, "hand-1");
+      assert(await ui(page, "commit").isDisabled(), "熱4はミントには高すぎる");
+      await tap(page, "cool");
+      assert.equal(await current(page, "heat"), "3");
+      await visible("commit");
+      assert(await ui(page, "commit").isEnabled(), "冷ますと選択中のミントを出せる");
+      const preview = ui(page, "preview");
+      assert.equal(await preview.getAttribute("data-points"), "3");
+      assert.equal(await preview.getAttribute("data-after"), "2");
+      assert.deepEqual(await heats(page), ["4", "4"], "冷却と仕上がりの予告で確定した熱は変わらない");
+      await tap(page, "warm");
+      assert(await ui(page, "commit").isDisabled(), "熱を戻したら確定できない");
+      await tap(page, "cancel");
+      assert.equal(await current(page, "score-0"), "0", "予告は得点に加算しない");
+      await tap(page, "help");
+      await visible("close");
+      await tap(page, "close");
+      assert(await turn(page, 1).isVisible(), "説明を閉じても同じ手番で続けられる");
+      await tap(page, "pause");
+      await visible("resign");
+      await tap(page, "resign");
+      await ui(page, "menu-quick").waitFor();
+      assert.equal(await ui(page, "board").isVisible(), false);
+    }, { ...heatTrial, viewport: { width, height } });
+  }
+
+  await check("heat-drag-match-replay", async page => {
+    const saved = await storageSnapshot(page);
+    await tap(page, "decks");
+    for (const flavor of ["mint", "vanilla", "blueberry", "double_apple", "peach", "cardamom"]) {
+      await checkImages(ui(page, "read-" + flavor).locator(`img[data-product-art="${flavor}"]`), 1);
+    }
+    await tap(page, "close");
+    await tap(page, "menu-quick");
+    await turn(page, 1).waitFor();
+    assert.deepEqual(await heats(page), ["4", "4"]);
+    const center = async name => {
+      const box = await ui(page, name).boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const a = await center("hand-0"), b = await center("seat-0-0");
+    // ドラッグは pointer 経路をマウスで駆動する。CDP 合成タッチのドラッグ直後は
+    // Chromium が次のタップの click を合成せず、実機の指操作では起きない取りこぼしになるため。
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x, b.y, { steps: 8 });
+    await page.mouse.up();
+    await page.locator(`${id("score-0")}[data-current="3"]`).waitFor();
+    await turn(page, 1).waitFor();
+    assert.equal(await current(page, "heat-0"), "3", "相手が札を出してもみんとで下げた自分の熱を保つ");
+
+    // 自分の台の熱で出せる札を優先。なければ最寄りの適温まで動かす。
+    let total = 3, rival = 0;
+    const play = async () => {
+      const cards = page.locator('[data-test^="ichi-hand-"]');
+      assert.equal(await cards.count(), 4, "出した札は手札に補充される");
+      const ready = cards.and(page.locator(".ready-card"));
+      const card = (await ready.count() ? ready : cards.and(page.locator('[data-reachable="true"]'))).first();
+      const heat = Number(await current(page, "heat"));
+      const lo = Number(await card.getAttribute("data-lo")), hi = Number(await card.getAttribute("data-hi"));
+      const delta = Math.max(lo, Math.min(hi, heat)) - heat;
+      const key = (await card.getAttribute("data-test")).slice("ichi-".length);
+      for (let i = 0; i < Math.abs(delta); i++) await tap(page, delta < 0 ? "cool" : "warm");
+      assert(await ui(page, key).evaluate(n => n.classList.contains("ready-card")));
+      await tap(page, key);
+      const points = Number(await ui(page, "preview").getAttribute("data-points"));
+      assert.equal(await current(page, "score-0"), String(total), "注文が変わっても合計点を引き継ぐ");
+      assert(points > 0);
+      total += points;
+      await tap(page, "commit");
+      await page.locator(`${id("score-0")}[data-current="${total}"]`).waitFor({ state: "attached" });
+    };
+    for (let round = 1; round <= 5; round++) {
+      if (round > 1) await play();
+      await turn(page, round).waitFor();
+      await play();
+      await page.locator(`${id("board")}[data-review="true"][data-busy="false"]`).waitFor();
+      const score = Number(await current(page, "score-1"));
+      assert(score > rival, "相手の合計点も注文ごとに増える");
+      rival = score;
+      await tap(page, "next");
+      if (round < 5) await turn(page, round + 1).waitFor();
+    }
+    const verdict = total === rival ? "引き分け" : total > rival ? "勝利" : "敗北";
+    assert.equal(await ui(page, "result").locator("h2").innerText(), verdict, "5組の合計点だけで決着");
+    await tap(page, "replay");
+    await turn(page, 1).waitFor();
+    assert.equal(await current(page, "heat"), "4");
+    assert.deepEqual(await heats(page), ["4", "4"]);
+    for (const side of [0, 1]) assert.equal(await current(page, `score-${side}`), "0");
+    assert.deepEqual(await storageSnapshot(page), saved, "再戦まで本編の保存に触れない");
+  }, heatTrial);
 }, { readShopGreeting: false });

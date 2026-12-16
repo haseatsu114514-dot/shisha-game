@@ -46,15 +46,9 @@ export function smokeTint(color, amount = .42) {
 }
 
 /** 部屋の空気のゆらぎ（渦のある流れ）。流れの関数 ψ を sin の重ね合わせで作り、その回転を速度にする */
-function flow(x, y, t) {
-  let u = 0, v = 0;
-  const W = [[5.1, 3.3, .9, 0], [-3.7, 6.2, 1.3, 2.1], [8.3, -4.9, 1.9, 4.4], [2.2, 9.1, .7, 1.2], [13.1, 7.7, 2.3, .6]];
-  for (const [kx, ky, w, ph] of W) {
-    const c = Math.cos(kx * x + ky * y + w * t + ph) / Math.hypot(kx, ky);
-    u += ky * c; v -= kx * c;
-  }
-  return [u, v];
-}
+const FLOW_W = [
+  [5.1, 3.3, .9, 0], [-3.7, 6.2, 1.3, 2.1], [8.3, -4.9, 1.9, 4.4], [2.2, 9.1, .7, 1.2], [13.1, 7.7, 2.3, .6],
+].map(([kx, ky, w, ph]) => [kx, ky, w, ph, Math.hypot(kx, ky)]);
 
 // 吐く口（breath）の既定値。場面ごとの値は下の BREATH で上書きする
 const DEFAULTS = {
@@ -86,9 +80,10 @@ const DEFAULTS = {
  * random を渡すと、同じ乱数列で同じ煙になる（テスト用）。
  */
 export function createSmokeField({ random = Math.random } = {}) {
-  let parts = [], breaths = [], time = 0, nextId = 1;
+  let parts = [], nextParts = [], breaths = [], time = 0, nextId = 1;
   const palettes = [], paletteIndex = new Map(), alive = new Map();
   let z = null, al = null, pl = null, bufW = 0, bufH = 0;
+  let prevLeft = 0, prevRight = -1, prevTop = 0, prevBottom = -1, lastPx = null;
 
   // 色の表: [色の番号][塗り 0〜3][濃さの段] → 32bit の色（ImageData と同じ並び）
   const paletteFor = (color, solid, vivid) => {
@@ -169,10 +164,19 @@ export function createSmokeField({ random = Math.random } = {}) {
             b.pals[b.pals.length > 1 && side > 0 ? 1 : 0], false);
         }
       }
-      breaths = breaths.filter((b) => b.t < b.dur);
+      let bw = 0;
+      for (let i = 0; i < breaths.length; i++) {
+        const b = breaths[i];
+        if (b.t < b.dur) breaths[bw++] = b;
+      }
+      breaths.length = bw;
       const old = parts;
-      parts = [];
-      for (const p of old) {
+      parts = nextParts;
+      parts.length = 0;
+      nextParts = old;
+      const ft = time * .6;
+      for (let idx = 0; idx < old.length; idx++) {
+        const p = old[idx];
         p.age += dt;
         if (p.age >= p.life) { alive.set(p.id, alive.get(p.id) - 1); continue; }
         // 大きな房は消えぎわに小さな房へちぎれる
@@ -185,7 +189,13 @@ export function createSmokeField({ random = Math.random } = {}) {
               r * (.4 + .2 * random()), p.life * (.35 + .2 * random()), p.pal, true);
           }
         }
-        const [fu, fv] = flow(p.x * ASPECT * 1.2 + p.seed * .02, p.y * 1.2, time * .6);
+        const fx = p.x * ASPECT * 1.2 + p.seed * .02, fy = p.y * 1.2;
+        let fu = 0, fv = 0;
+        for (let j = 0; j < FLOW_W.length; j++) {
+          const w = FLOW_W[j];
+          const c = Math.cos(w[0] * fx + w[1] * fy + w[2] * ft + w[3]) / w[4];
+          fu += w[1] * c; fv -= w[0] * c;
+        }
         const drag = Math.exp(-p.drag * dt);
         p.vx = p.vx * drag + fu * p.turb * dt * .5;
         p.vy = p.vy * drag + (fv * p.turb * .5 - p.buoy) * dt;
@@ -194,23 +204,50 @@ export function createSmokeField({ random = Math.random } = {}) {
         p.rot += p.spin * dt;
         parts.push(p);
       }
+      old.length = 0;
     },
 
     /** いまの煙を、幅 W・高さ H の升目（Uint32Array。ImageData と同じ並び）へ描く。戻り値は塗った升目の数 */
     paint(px, W = GRID_W, H = GRID_H) {
-      if (bufW !== W || bufH !== H) { z = new Float32Array(W * H); al = new Float32Array(W * H); pl = new Uint8Array(W * H); bufW = W; bufH = H; }
-      z.fill(0); al.fill(0); px.fill(0);
+      if (bufW !== W || bufH !== H) {
+        z = new Float32Array(W * H); al = new Float32Array(W * H); pl = new Uint8Array(W * H);
+        bufW = W; bufH = H;
+        px.fill(0);
+        prevLeft = W; prevRight = -1; prevTop = H; prevBottom = -1;
+      } else {
+        const samePx = px === lastPx;
+        if (prevTop <= prevBottom && prevLeft <= prevRight) {
+          const span = prevRight - prevLeft + 1;
+          if (span === W) {
+            const s = prevTop * W, e = (prevBottom + 1) * W;
+            z.fill(0, s, e); al.fill(0, s, e);
+            if (samePx) px.fill(0, s, e);
+          } else {
+            for (let y = prevTop, row = prevTop * W; y <= prevBottom; y++, row += W) {
+              const s = row + prevLeft, e = s + span;
+              z.fill(0, s, e); al.fill(0, s, e);
+              if (samePx) px.fill(0, s, e);
+            }
+          }
+        }
+        if (!samePx) px.fill(0);
+      }
+      lastPx = px;
       let left = W, right = -1, topRow = H, bottomRow = -1;
       // 形と光は基準の升目で計算する。描画先の細かさや縦横比が変わっても、煙の座標と大きさは同じ。
       const xScale = W / GRID_W, yScale = H / GRID_H, xStep = 1 / xScale, yStep = 1 / yScale;
       // 1) 丸を「てっぺんがほぼ平らな丘」として重ね、升目ごとにいちばん高い丘を残す
-      for (const p of parts) {
+      for (let pi = 0; pi < parts.length; pi++) {
+        const p = parts[pi];
         const R = size(p) * GRID_H;
         if (R < 1) continue;
         const k = p.age / p.life, c = Math.cos(p.rot), s = Math.sin(p.rot);
+        const pal = p.pal, soft = p.soft, disks = p.disks;
         // 消えぎわは薄くする。ゆっくりふくらむ煙（漂う煙）は、生まれぎわも薄くから
         const alpha = (p.fade ? Math.min(1, (1 - k) * 2.3) : 1) * (p.swell > 1 && !p.born ? Math.min(1, .25 + p.age / p.swell) : 1) * p.alpha;
-        for (const [ox, oy, rr, wait] of p.disks) {
+        for (let di = 0; di < disks.length; di++) {
+          const disk = disks[di];
+          const ox = disk[0], oy = disk[1], rr = disk[2], wait = disk[3];
           const g = p.born ? 1 : Math.min(1, Math.max(0, (k - wait) / .16));
           const r = R * rr * (1 - (1 - g) ** 2);
           if (r < .7) continue;
@@ -219,25 +256,43 @@ export function createSmokeField({ random = Math.random } = {}) {
           const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(W - 1, Math.ceil(cx + rx));
           const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(H - 1, Math.ceil(cy + ry));
           if (x0 > x1 || y0 > y1) continue;
-          left = Math.min(left, x0); right = Math.max(right, x1);
-          topRow = Math.min(topRow, y0); bottomRow = Math.max(bottomRow, y1);
-          const inv = 1 / (r * r), top = 2.5 + .3 * r;
+          if (x0 < left) left = x0;
+          if (x1 > right) right = x1;
+          if (y0 < topRow) topRow = y0;
+          if (y1 > bottomRow) bottomRow = y1;
+          const r2 = r * r, inv = 1 / r2, top = 2.5 + .3 * r;
           for (let y = y0; y <= y1; y++) {
             const dy = (y + .5 - cy) * yStep, dy2 = dy * dy;
-            for (let x = x0, i = y * W + x0; x <= x1; x++, i++) {
-              const dx = (x + .5 - cx) * xStep, t2 = (dx * dx + dy2) * inv;
-              if (t2 >= 1) continue;
-              const h = top * (1 - t2 * t2 * t2) + .01;
-              if (h > z[i]) { z[i] = h; pl[i] = p.pal; }
-              // 透けは、重なった丸のうちいちばん濃いものに合わせる（丸ごとの濃淡を出さない）。soft の煙は縁へ向かって薄くする
-              const a = p.soft ? alpha * Math.min(1, (1 - t2) * 1.7) : alpha;
-              if (a > al[i]) al[i] = a;
+            const rem = r2 - dy2;
+            if (rem <= 0) continue;
+            const halfX = Math.sqrt(rem) * xScale;
+            const rx0 = Math.max(x0, Math.floor(cx - halfX - .5));
+            const rx1 = Math.min(x1, Math.ceil(cx + halfX - .5));
+            const row = y * W;
+            if (soft) {
+              for (let x = rx0, i = row + rx0; x <= rx1; x++, i++) {
+                const dx = (x + .5 - cx) * xStep, t2 = (dx * dx + dy2) * inv;
+                if (t2 >= 1) continue;
+                const h = top * (1 - t2 * t2 * t2) + .01;
+                if (h > z[i]) { z[i] = h; pl[i] = pal; }
+                // 透けは、重なった丸のうちいちばん濃いものに合わせる（丸ごとの濃淡を出さない）。soft の煙は縁へ向かって薄くする
+                const a = alpha * Math.min(1, (1 - t2) * 1.7);
+                if (a > al[i]) al[i] = a;
+              }
+            } else {
+              for (let x = rx0, i = row + rx0; x <= rx1; x++, i++) {
+                const dx = (x + .5 - cx) * xStep, t2 = (dx * dx + dy2) * inv;
+                if (t2 >= 1) continue;
+                const h = top * (1 - t2 * t2 * t2) + .01;
+                if (h > z[i]) { z[i] = h; pl[i] = pal; }
+                if (alpha > al[i]) al[i] = alpha;
+              }
             }
           }
         }
       }
       // 2) 丘の傾きから、光の当たり方で4色に塗り分ける。雲の外周は塗り分けない（外へ落ちる傾きを数えない）
-      const [lx, ly, lz] = LIGHT, s2 = 3, flat = s2 * lz;
+      const lx = LIGHT[0], ly = LIGHT[1], lz = LIGHT[2], s2 = 3, s2sq = s2 * s2, flat = s2 * lz;
       let painted = 0;
       // 一口目や消えぎわの煙は画面の一部だけを占める。光を計算するのは丸が届く範囲だけ。
       for (let y = topRow; y <= bottomRow; y++) {
@@ -247,7 +302,7 @@ export function createSmokeField({ random = Math.random } = {}) {
           const zl = x > 0 ? z[i - 1] : 0, zr = x < W - 1 ? z[i + 1] : 0, zu = y > 0 ? z[i - W] : 0, zd = y < H - 1 ? z[i + W] : 0;
           const gx = ((zr > 0 ? zr : zc) - (zl > 0 ? zl : zc)) * xScale;
           const gy = ((zd > 0 ? zd : zc) - (zu > 0 ? zu : zc)) * yScale;
-          const lam = (-gx * lx - gy * ly + flat) / Math.sqrt(gx * gx + gy * gy + s2 * s2);
+          const lam = (-gx * lx - gy * ly + flat) / Math.sqrt(gx * gx + gy * gy + s2sq);
           const tone = lam >= .8 ? 3 : lam >= .44 ? 2 : lam >= .16 ? 1 : 0;
           const step = Math.round(Math.min(1, al[i]) * ALPHA_STEPS);
           if (!step) continue; // soft の煙の、いちばん外の縁
@@ -255,10 +310,11 @@ export function createSmokeField({ random = Math.random } = {}) {
           painted++;
         }
       }
+      prevLeft = left; prevRight = right; prevTop = topRow; prevBottom = bottomRow;
       return painted;
     },
 
-    clear() { parts = []; breaths = []; alive.clear(); },
+    clear() { parts.length = 0; nextParts.length = 0; breaths.length = 0; alive.clear(); },
   };
 }
 

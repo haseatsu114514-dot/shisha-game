@@ -82,6 +82,8 @@ async function homeOvercastNight(page, owned) {
 await suite("home-rig-backgrounds", async check => {
   if (!baseline) await check("portrait-blender-rigs", async page => {
     await setup(page);
+    // 以降で使う通常の自室と、最初の帰宅会話の背景を揃える。実写版は別の配置・縮尺。
+    await page.evaluate(() => { Object.assign(HQ.core.config, { photoBackgrounds: "off", dotBackgrounds: false }); });
     await home(page, ["home_rig_set"], "night");
     await page.evaluate(async () => {
       const { RIG_HOME_SCENE } = await import("./js/daily/home-rig.js");
@@ -107,21 +109,27 @@ await suite("home-rig-backgrounds", async check => {
         return { size: [w, h], box: [l - pad, t - pad, r - l + 2 * pad, b - t + 2 * pad] };
       };
     });
+    await page.locator('.vt-shell[data-scene="vn"] .vt-telop .vt-glass').waitFor();
     await page.locator('.vt-bgimg [data-home-rig="home_rig_set"]').waitFor();
-    const ids = ["home_rig_pro", "stand_walnut", "stand_stainless", "stand_custom", "stand_custom_melty",
-      "stand_custom_tosu", "stand_custom_engraved", "home_rig_set"];
-    const bowls = ["rokuro_wan", "rokuro_tsutsu", "rokuro_hira", "rokuro_tsutsu_phunnel", "rokuro_wan_phunnel",
-      "rokuro_hira_phunnel", "suyaki_hagal", "silicone_bowl"];
-    for (const served of [true, false]) for (const id of ids) {
-      const index = ids.indexOf(id);
-      const bowl = bowls[index], hms = ["lotos_hagal", "tanukish_lid", "amaburst_hms"][index % 3];
+    // 台・器・ヒーマネ・完成時の器の絵。深いリッドでもシリコンの器にはアルミを巻かない。
+    const loadouts = [
+      ["home_rig_pro", "rokuro_wan", "lotos_hagal"],
+      ["stand_walnut", "rokuro_tsutsu", "tanukish_lid", "rokuro_tsutsu-deep"],
+      ["stand_stainless", "rokuro_hira", "amaburst_hms"],
+      ["stand_custom", "rokuro_tsutsu_phunnel", "lotos_hagal"],
+      ["stand_custom_melty", "rokuro_wan_phunnel", "tanukish_lid", "rokuro_wan_phunnel-deep"],
+      ["stand_custom_tosu", "rokuro_hira_phunnel", "amaburst_hms"],
+      ["stand_custom_engraved", "suyaki_hagal", "lotos_hagal"],
+      ["home_rig_set", "silicone_bowl", "tanukish_lid"],
+    ];
+    for (const served of [true, false]) for (const [id, bowl, hms, bowlArt = bowl] of loadouts) {
       await page.evaluate(async ({ id, served, bowl, hms }) => {
         HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id, bowl, hms];
         Object.assign(HQ.core.state.equip, { bowl, hms });
         const file = served ? HQ.art.HOME_SHISHA_BG : "bg_home_night.png";
         await HQ.ui.setBg(HQ.data.img(`backgrounds/${file}`), { instant: true });
       }, { id, served, bowl, hms });
-      // 縦の会話に実際に写した台を調べる。右壁の床置き台も画面内に収まる。
+      // 縦の会話に実際に写した台を調べる。床置き台も画面内に収まる。
       const rig = page.locator(`.vt-bgimg [data-home-rig="${id}"]`);
       await rig.waitFor();
       const result = await rig.evaluate(async node => {
@@ -157,7 +165,8 @@ await suite("home-rig-backgrounds", async check => {
         assert.equal(result.active.box[0], 0, "持ち上げたホースは左の立ち絵に隠れるところまで続く");
         assert.equal(result.active.box[1], y, "吸うときもハガルの受け口は動かない");
         for (const part of result.parts) {
-          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${part.id}.webp`));
+          const art = part.id === bowl ? bowlArt : hms;
+          assert(result.preloads.includes(part.url) && part.url.endsWith(`/ui/served/${art}.webp`), art);
           assert.deepEqual(part.original, [280, 280]);
           assert.equal(part.size[0], part.size[1]);
           assert(Math.abs(part.x + part.size[0] / 2 - w / 2) < 0.01, "取り付け位置は台の軸上");
@@ -171,6 +180,8 @@ await suite("home-rig-backgrounds", async check => {
       const [width, height] = result.visible;
       assert(height > 0 && Math.abs(width / height - box[2] / box[3]) < 1e-6, `${file} 台を歪めない`);
       if (served) continue;
+      assert.equal(result.held, undefined, "通常の自室には手持ちのホースを付けない");
+      assert(!result.preloads.some(url => url.includes("/ui/served/")), "展示用は完成品を先読みしない");
       const product = await page.evaluate(async id => {
         const { equipmentArtwork } = await import("./js/daily/shop.js");
         const { url, size, box } = equipmentArtwork(HQ.data.DB.equipById[id]);
@@ -233,7 +244,7 @@ await suite("home-rig-backgrounds", async check => {
       for (const key of ["money", "flavorStock", "stats", "statXp"]) {
         assert.deepEqual(after[key], await page.evaluate(key => HQ.beforeNight[key], key), key);
       }
-      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "葉のない夜に家シーシャの誘いを追加しない");
+      assert.equal(await page.locator(".home-shisha-dialog").count(), 0, "黄色の夜に家シーシャの誘いを追加しない");
       const entered = await page.evaluate(() => HQ.entered);
       assert(entered.includes("remake_homecoming_2"));
       assert(entered.indexOf("remake_homecoming_2") < entered.indexOf("ch1_sumi_home_rig_homecoming"));

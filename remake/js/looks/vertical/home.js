@@ -171,12 +171,28 @@ export function createHomeScene(frame) {
 
   let box = null, mode = "", roomSig = "", view = null;
 
+  // 絵全体をタップできる。背景と台を同じ倍率で寄せ、足元やホースの位置を保つ。
+  function frameRig(zoomed) {
+    const rig = room.querySelector("svg[data-home-rig]");
+    inspect.hidden = !rig || mode !== "setup";
+    if (!rig) return;
+    inspect.setAttribute("aria-pressed", String(zoomed));
+    const { x, y, width, height } = rig;
+    const cx = x.baseVal.value + width.baseVal.value / 2;
+    const cy = y.baseVal.value + height.baseVal.value / 2;
+    // ノートが絵の下端に重なる分だけ中心を上げる。小さい画面でも手前の吸い口を隠さない。
+    const fraction = zoomed ? .82 : rig.dataset.homeRig === "home_rig_set" ? .45 : .56;
+    const h = height.baseVal.value / fraction;
+    rig.ownerSVGElement.setAttribute("viewBox", `${cx - 400} ${cy - (zoomed ? .43 : .46) * h} 800 ${h}`);
+  }
+
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
     const sig = `${url}|${state?.equip?.rig || ""}|${(state?.owned || []).join(",")}|${state?.equip?.bowl || ""}|${state?.equip?.hms || ""}`;
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
+    frameRig(false);
   }
 
   // 気になる葉をいくつか選んでから、次の画面で1gずつ量を変えられる。
@@ -427,6 +443,7 @@ export function createHomeScene(frame) {
     inspect.lastElementChild.textContent = "装備を見る";
     root.dataset.mode = mode;
     view = mode === "setup" ? setupView() : mode === "mix" ? mixView() : mode === "recipes" ? recipesView() : mode === "confirm" ? confirmView() : null;
+    frameRig(false);
     if (mode !== "mix") delete root.dataset.shelf;
     dial.root.hidden = !view?.dial;
     if (!view) panel.replaceChildren();

@@ -17,7 +17,7 @@ export class Session {
   constructor({ mode = "practice", tutorial = false, opponent = tutorial ? null : "hiyori", lessonContext = null,
     division = "rec", difficulty = "normal", bestOf = 1, gearId = "house", seed, steady } = {}) {
     const versus = mode === "versus";
-    const validOpponent = versus ? opponent === (difficulty === "secret" ? "adam" : "hiyori")
+    const validOpponent = versus ? (difficulty === "secret" ? opponent === "adam" : ["hiyori", "maki"].includes(opponent))
       : [null, "hiyori", "shark"].includes(opponent);
     steady ??= AXE_EQUIPMENT[gearId]?.steady;
     if ((!versus && !Object.hasOwn(MODES, mode)) || !validOpponent || ![1, 3].includes(bestOf)

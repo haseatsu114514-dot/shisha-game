@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000" fill="#18171d">
+  <title>煙の刻盤・四方から煙の芯に向かう針</title>
+  <defs>
+    <g id="petal">
+      <path d="M0 -28Q-12 -8 -1 -2Q-2 -15 0 -28ZM3 -24L3 -8L7 -14Z"/>
+    </g>
+    <g id="flower">
+      <use href="#petal"/><use href="#petal" transform="rotate(60)"/>
+      <use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(180)"/>
+      <use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(300)"/>
+    </g>
+    <g id="ray">
+      <!-- 湯気の立つ小花と、熱を刻む針。 -->
+      <path d="M0 -35L-7 -98L-3 -111V-192H3V-111L7 -98ZM0 -148L-15 -168L0 -175L15 -168Z" fill-rule="evenodd"/>
+      <g fill="none" stroke="#18171d">
+        <circle cy="-228" r="37" stroke-width="4"/>
+        <circle cy="-228" r="30" stroke-width="3"/>
+        <circle cy="-228" r="43" stroke-width="5" stroke-dasharray="2 5.505"/>
+        <path d="M-6 -187L-26 -171L-43 -168M6 -187L26 -171L43 -168M-34 -253Q-20 -278 0 -286Q20 -278 34 -253" stroke-width="2"/>
+        <circle cy="-133" r="7" stroke-width="3"/>
+        <path d="M-68 -144L-24 -144L-16 -133L-24 -122H-68M68 -144L24 -144L16 -133L24 -122H68" stroke-width="1" stroke-dasharray="1 3"/>
+      </g>
+      <use href="#flower" transform="translate(0 -228)"/>
+      <path d="M-65 -133L-25 -137L-11 -133L-25 -129ZM65 -133L25 -137L11 -133L25 -129ZM-24 -110L-16 -124L-8 -125ZM24 -110L16 -124L8 -125Z
+        M-26 -160L-10 -142L-19 -144ZM26 -160L10 -142L19 -144ZM0 -293L-6 -280L0 -275L6 -280Z"/>
+      <g transform="rotate(45)">
+        <path d="M0 -49L-5 -84L-2 -98V-237L-5 -248L0 -281L5 -248L2 -237V-98L5 -84ZM-17 -206L-9 -199L-9 -111ZM17 -206L9 -199L9 -111Z"/>
+        <path d="M-52 -282Q0 -297 52 -282L14 -284L0 -290L-14 -284Z"/>
+        <g stroke="#18171d" fill="none">
+          <circle cy="-251" r="9" stroke-width="3"/>
+          <circle cy="-99" r="5" stroke-width="2.5"/>
+          <path d="M-24 -214V-129M24 -214V-129" stroke-dasharray="1 4" stroke-width="4"/>
+          <path d="M-43 -276L-17 -251L-34 -219M43 -276L17 -251L34 -219" stroke-width="1.5"/>
+        </g>
+      </g>
+    </g>
+  </defs>
+  <use href="#ray"/><use href="#ray" transform="rotate(90)"/>
+  <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(270)"/>
+  <g stroke="#18171d" fill="none">
+    <circle r="38" stroke-width="9"/><circle r="47" stroke-width="2.5"/>
+    <circle r="53" stroke-width="4.5" stroke-dasharray="1.6 5.3377"/>
+  </g>
+</svg>
