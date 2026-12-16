@@ -38,14 +38,15 @@ function bestOf(saves, score) {
 /**
  * 遊びごとの進み具合。owner は選んだセーブの写し（遊びを始める時にさらに写して渡す）。
  * - axe: 段＝10投の部門（初級 レク・中級 アマ・上級 プロ）。練習（3投）は段の外でいつでも
- * - dj: セット（1〜3。開き方は本編と同じ djSetOpen）
+ * - dj: パーティ（初級の2つは SET 1 の記録が共通。開き方は本編と同じ djSetOpen）
  * - camel: 出られる大会（本編と同じ availableCamelCups）
  * - desert: 段と、来てくれる相手（なるは上級クリアか、もう会っていれば）
  * - trpg: 本棚（持っている本・遊び終えた物語・部員）
  */
 export async function loadExtraProgress(saves = extraSaves()) {
-  const [{ DJ_SETS, djSetOpen, djRecords }, camel, desert] = await Promise.all([
-    import("../minigames/dj.js"), import("../chapters/ch4-camel-progress.js"), import("../chapters/ch4-desert-progress.js")]);
+  const [{ DJ_SETS, DJ_COURSES, djSetOpen, djSetNote, djRecords, djOpening }, camel, desert, { flyerUrl }] = await Promise.all([
+    import("../minigames/dj.js"), import("../chapters/ch4-camel-progress.js"), import("../chapters/ch4-desert-progress.js"),
+    import("../../previews/dj/flyers.mjs")]);
   const axeOwner = bestOf(saves, (s) => tierScore(s, "axe"));
   const djOwner = bestOf(saves, (s) => DJ_SETS.filter((set) => djSetOpen(s, set.id)).length * 10 + tierRecord(s, "dj").cleared.length);
   const camelOwner = bestOf(saves, (s) => camel.availableCamelCups(s).length * 10 + tierRecord(s, "camel").cleared.length);
@@ -56,8 +57,13 @@ export async function loadExtraProgress(saves = extraSaves()) {
   return {
     axe: { owner: axeOwner, tiers: tierCards(axeOwner, "axe") },
     dj: { owner: djOwner, tiers: tierCards(djOwner, "dj"),
-      sets: DJ_SETS.map((set, index) => ({ ...set, open: djSetOpen(djOwner, set.id), best: djSets[set.id]?.best?.rank || null,
-        lock: index ? `${TIER_LABEL[DJ_SETS[index - 1].tier]}クリアで開く` : "" })) },
+      courses: DJ_COURSES.map(({ id, party }) => {
+        const set = DJ_SETS[id - 1], previous = DJ_SETS[id - 2];
+        return { ...set, party, pick: party.id === "festival" ? party.id : id,
+          open: djSetOpen(djOwner, id), best: djSets[id]?.best?.rank || null, note: djSetNote(set),
+          flyer: flyerUrl(party), opening: djOpening(djOwner, party),
+          lock: previous ? `${TIER_LABEL[previous.tier]}でB以上` : "" };
+      }) },
     camel: { owner: camelOwner, tiers: tierCards(camelOwner, "camel"), cups: camel.availableCamelCups(camelOwner), record: camel.camelRaceRecord(camelOwner) },
     desert: { owner: desertOwner, tiers: tierCards(desertOwner, "desert"), rivals: desert.desertRivals(desertOwner), records: desert.desertRecords(desertOwner) },
     trpg: { owner: trpgOwner, books: trpgOwner.trpg?.owned?.length || 0, cleared: Object.keys(trpgOwner.trpg?.cleared || {}).length,

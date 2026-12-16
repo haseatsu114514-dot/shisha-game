@@ -75,25 +75,42 @@ class BeatFx {
     this.input = gain(1); this.dry = gain(1);
     this.input.connect(this.dry); this.dry.connect(output);
 
-    // FLANGER mixes the dry signal with an equal copy swept between 0.5 and 6.5 ms.
+    // FLANGER adds a moving comb to the unattenuated deck mix. Keep the kick
+    // out of the return so it doesn't swell or disappear as the delay moves.
+    let tap = this.input;
+    if (context.createBiquadFilter) {
+      this.lowCut = context.createBiquadFilter();
+      this.lowCut.type = 'highpass'; this.lowCut.frequency.value = 260;
+      this.lowCut.Q.value = 0;
+      this.input.connect(this.lowCut); tap = this.lowCut;
+    }
     // One sweep per bar, locked to the master even if resumed halfway through a bar.
     const now = context.currentTime, inBar = mod(beatAt(master, now), 4), phase = inBar * Math.PI / 2;
     this.barStart = now - inBar * 60 / master.bpm; // share the oscillator's time origin with the FX display
-    this.sweep = context.createDelay(.01); this.sweep.delayTime.value = .0035;
     this.depth = gain(.003); this.flanger = gain(0);
     this.lfo = context.createOscillator(); this.lfo.frequency.value = master.bpm / 240;
     if (phase) this.lfo.setPeriodicWave(context.createPeriodicWave([0, Math.sin(phase)], [0, Math.cos(phase)]));
-    this.lfo.connect(this.depth); this.depth.connect(this.sweep.delayTime); this.lfo.start(now);
-    this.input.connect(this.sweep); this.sweep.connect(this.flanger); this.flanger.connect(output);
-    // Reinforce the moving comb on small speakers. The resonant band sweeps
-    // up when the delay shortens, leaving the dry kick intact.
+    this.lfo.connect(this.depth); this.lfo.start(now);
+    // Three successively quieter passes sharpen the jet sound. Explicit
+    // taps keep the full 0.5–6.5 ms range: a feedback loop would force the
+    // minimum delay up to one Web Audio render block (~3 ms at 44.1 kHz).
+    this.taps = [];
+    for (const level of [1, .55, .3]) {
+      const delay = context.createDelay(.01), send = gain(level);
+      delay.delayTime.value = .0035;
+      this.depth.connect(delay.delayTime);
+      tap.connect(delay); delay.connect(send); send.connect(this.flanger);
+      this.taps.push({ delay, send }); tap = delay;
+    }
+    this.flanger.connect(output);
+    // Lift the moving harmonics on small speakers as the delay shortens.
     if (context.createBiquadFilter) {
       this.resonance = context.createBiquadFilter();
-      this.resonance.type = 'bandpass'; this.resonance.frequency.value = 710;
-      this.resonance.Q.value = 1.6;
-      this.travel = gain(-2020);
+      this.resonance.type = 'bandpass'; this.resonance.frequency.value = 960;
+      this.resonance.Q.value = 2.4;
+      this.travel = gain(-2200);
       this.lfo.connect(this.travel); this.travel.connect(this.resonance.detune);
-      this.lift = gain(1.6);
+      this.lift = gain(1.15);
       this.flanger.connect(this.resonance); this.resonance.connect(this.lift); this.lift.connect(output);
     }
 
@@ -122,15 +139,17 @@ class BeatFx {
       p.cancelScheduledValues(now); p.setValueAtTime(from, now);
       p.linearRampToValueAtTime(value, now + .008);
     };
-    fade(this.flanger, flanger ? .55 : 0); fade(this.dry, flanger ? .55 : echo ? .48 : 1);
+    fade(this.flanger, flanger ? .5 : 0);
+    fade(this.dry, echo ? .48 : 1);
     fade(this.send, echo ? 1 : 0);
     if (echo || flanger || reset) fade(this.echo, echo ? .5 : 0); // leave the tail on a normal release
     this.active = name;
   }
   disconnect() {
     this.lfo.stop();
-    this.resonance?.disconnect(); this.travel?.disconnect(); this.lift?.disconnect(); this.bright?.disconnect();
-    for (const node of [this.input, this.dry, this.lfo, this.depth, this.sweep, this.flanger, this.repeat, this.send, this.echo, this.tail]) node.disconnect();
+    for (const { delay, send } of this.taps) { delay.disconnect(); send.disconnect(); }
+    this.lowCut?.disconnect(); this.resonance?.disconnect(); this.travel?.disconnect(); this.lift?.disconnect(); this.bright?.disconnect();
+    for (const node of [this.input, this.dry, this.lfo, this.depth, this.flanger, this.repeat, this.send, this.echo, this.tail]) node.disconnect();
   }
 }
 
@@ -156,7 +175,9 @@ export class DJAudio {
   get fx() { return this.effects?.active ?? null; }
   setFx(name) {
     if (name !== null && name !== 'flanger' && name !== 'echo') return false;
-    if (!this.effects || !this.mix.running || !(this.mix.cue || this.mix.scratch) || this.muted || !this.volume || this.context.state !== 'running') return false;
+    if (!this.effects || !this.mix.running || this.muted || !this.volume || this.context.state !== 'running') return false;
+    // The mix keeps playing behind the record crate. Its FX can still be switched off there.
+    if (!(this.mix.cue || this.mix.scratch || (this.mix.phase === 'select' && name === null))) return false;
     if (this.fx !== name) this.effects.set(name, this.now);
     return true;
   }
@@ -521,7 +542,7 @@ export class DJAudio {
   /** 選曲: load the picked candidate on the empty deck (see model chooseTrack). */
   choose(index) {
     const picked = chooseTrack(this.mix, index, this.now);
-    if (picked) { this.effects?.set(null, this.now, true); this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
+    if (picked) { this.stopScratch(); this.cut = null; this.stopPreview(); this.clips.clear(); }
     if (picked && this.context) { this.tracks[picked.id] = null; this.ensure(picked.id).catch(() => {}); }
     return picked;
   }
@@ -529,7 +550,7 @@ export class DJAudio {
   update(now = this.now) {
     if (this.previewing && now >= this.previewing.until) this.stopPreview(); // the few seconds are over
     const view = updateSet(this.mix, now);
-    if (this.mix.phase === 'select' && this.fx) this.effects.set(null, this.now, true);
+    if (view.finished) this.effects?.set(null, this.now, true);
     if (this.cut && !this.mix.scratch) { this.stopScratch(); this.cut = null; }
     if (this.cut) for (const voice of this.cut.voices) {
       if (now < voice.end) continue;
@@ -538,7 +559,6 @@ export class DJAudio {
       if (this.retiring.has(voice)) this.stopVoice(voice, now);
     }
     if (view.stopped != null) {
-      this.effects?.set(null, this.now, true); // no held pad or echo in selection / results
       const id = view.stopped;
       const track = this.tracks[id];
       if (this.mix.scratch && track) {

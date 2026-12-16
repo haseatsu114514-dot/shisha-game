@@ -57,7 +57,8 @@ function chipsFor(id, progress) {
     { pick: "practice", label: "練習", note: "3投", open: true },
     ...p.tiers.map((t) => ({ pick: t.tier, label: t.label, note: `10投・${DIVISION_NAME[t.tier]}`, open: t.open, cleared: t.cleared, lock: t.lock })),
   ];
-  if (id === "dj") return p.sets.map((set) => ({ pick: set.id, label: set.name, note: set.best ? `ベスト ${set.best}` : String(set.label || "").replace(/^(入門|本命|上級)・/, ""),
+  if (id === "dj") return p.courses.map((set) => ({ pick: set.pick, label: set.name, flyer: set.flyer, party: set.party, tier: TIER_LABEL[set.tier],
+    note: set.best ? `ベスト ${set.best}` : set.note,
     open: set.open, cleared: p.tiers.find((t) => t.tier === set.tier)?.cleared, lock: set.lock }));
   if (id === "camel") {
     const names = { practice: "練習レース", rookie: "入門大会", standard: "標準大会", expert: "上級大会" };
@@ -75,8 +76,8 @@ function chipsFor(id, progress) {
   ] : [{ label: "部を作ったばかり", note: "店の常連と遊ぶ本から", open: true }];
   return [];
 }
-/** 最初に選んでおく札: 開いている中でいちばん上。 */
-const firstPick = (chips) => [...chips].reverse().find((chip) => chip.pick != null && chip.open)?.pick ?? null;
+/** 開いている中でいちばん上の段。DJ の初級は従来どおり MIRROR BALL から。 */
+const firstPick = (chips) => [...chips].reverse().find((chip) => chip.pick != null && chip.open && chip.pick !== "festival")?.pick ?? null;
 
 const START = {
   axe: async (host, signal, pick, progress) => {
@@ -99,10 +100,13 @@ const START = {
     const owner = progress?.trpg?.owner;
     return mountTrpgTrial(host, { from: owner ? copy(owner) : null, preset: "fresh", signal, exitLabel: "EXTRAへ戻る" }).finished;
   },
-  dj: async (host, signal, pick) => {
+  dj: async (host, signal, pick, progress) => {
     const { runDjSet } = await import("../minigames/dj.js");
     if (signal.aborted) return;
-    return runDjSet({ host, signal, set: pick || 1, muted: !!(config.mute || config.muted), volume: config.bgmVolume });
+    // EXTRA を開いている間だけ、パーティごとに最初の2曲を覚える。本編の記録には書き戻さない。
+    const course = progress?.dj.courses.find((item) => item.pick === pick);
+    return runDjSet({ host, signal, set: course?.id ?? 1, party: course?.party.id, muted: !!(config.mute || config.muted), volume: config.bgmVolume,
+      opening: course?.opening, onOpening: (pair) => { if (course) course.opening = pair; } });
   },
   // ラクダは、出られる大会と自己ベストをセーブから渡し、大会はゲームの中の札で選ぶ
   camel: async (host, signal, _pick, progress) => {
@@ -178,38 +182,51 @@ function extraScreen(played, progress) {
       ? (LOGO[game.id] ? el("img.xs-logo", { src: LOGO[game.id], alt: INFO[game.id].kicker, draggable: "false" }) : el("b.xs-title-text", { text: INFO[game.id].kicker }))
       : el("b.xs-title-text.is-locked", { text: "LOCKED" });
     const chipRow = el("div.xs-chips", { dataset: { test: `extra-chips-${game.id}` } });
+    const flyers = game.id === "dj" && open && !!progress?.dj;
+    const line = el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと、ここでいつでも遊べるようになります。" });
+    if (flyers) {
+      chipRow.setAttribute("role", "group");
+      chipRow.setAttribute("aria-label", "パーティを選ぶ");
+      line.setAttribute("aria-live", "polite");
+    }
     const play = el("button.xs-play", { type: "button", disabled: !open, dataset: { test: `extra-play-${game.id}` }, onclick: () => start(index) },
       [el("span", { text: "あそぶ" }), el("i", { "aria-hidden": "true" })]);
     const node = el(`section.xs-slide${open ? "" : ".is-locked"}`, { role: "group", "aria-roledescription": "スライド",
       "aria-label": `${index + 1} / ${EXTRA_GAMES.length} ${open ? game.label : "まだ遊んでいないミニゲーム"}`, dataset: { test: `extra-slide-${game.id}`, game: game.id } }, [
       el("div.xs-stage", [frame, thumbs]),
-      el("div.xs-info", [
+      el(flyers ? "div.xs-info.xs-dj-info" : "div.xs-info", [
         el("div.xs-title", [title]),
         el("h2.xs-name", { text: open ? game.label : "？？？", dataset: { test: `extra-name-${game.id}` } }),
-        el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと、ここでいつでも遊べるようになります。" }),
+        flyers ? el("span.xs-party-prompt", { text: "パーティを選ぶ" }) : null,
+        line,
         chipRow,
         el("div.xs-info-foot", [el("p.xs-note", { text: open ? "遊んだ結果はセーブに残りません。" : "" }), play]),
       ]),
     ]);
     shotAt[game.id] = 0;
-    renderChips(game, open, chipRow);
+    renderChips(game, open, chipRow, line);
     return { node, frame, shots, thumbs, game, open };
   });
 
-  function renderChips(game, open, row) {
+  function renderChips(game, open, row, line) {
     const chips = open ? chipsFor(game.id, progress) : [];
+    const keepFocus = game.id === "dj" && row.contains(document.activeElement);
     if (!(game.id in picks)) picks[game.id] = firstPick(chips);
     row.replaceChildren(...chips.map((chip) => {
       const selectable = chip.pick != null && chip.open;
       const on = selectable && picks[game.id] === chip.pick;
+      if (chip.party && on) line.textContent = `${chip.party.name}　${chip.party.genres.join(" / ")}`;
       return el(`${selectable ? "button" : "span"}.xs-chip${chip.open ? "" : ".is-locked"}${chip.cleared ? ".is-cleared" : ""}${on ? ".is-on" : ""}${selectable ? ".is-pick" : ""}`, {
-        ...(selectable ? { type: "button", "aria-pressed": String(on), onclick: () => { SE.click?.(); picks[game.id] = chip.pick; renderChips(game, open, row); } } : {}),
+        ...(selectable ? { type: "button", "aria-pressed": String(on), onclick: () => { SE.click?.(); picks[game.id] = chip.pick; renderChips(game, open, row, line); } } : {}),
         dataset: { test: `extra-chip-${game.id}-${chip.pick ?? chip.label}` } }, [
+        chip.flyer ? el("img.xs-flyer", { src: chip.flyer, alt: `${chip.party.name} ${chip.party.genres.join(" / ")}`, draggable: "false" }) : null,
         el("b", { text: chip.label }),
+        chip.tier ? el("span.xs-tier", { text: chip.tier }) : null,
         chip.open ? (chip.note ? el("small", { text: chip.note }) : null) : el("small", { text: chip.lock || "まだ" }),
       ]);
     }));
     row.hidden = !chips.length;
+    if (keepFocus) row.querySelector(".is-on")?.focus({ preventScroll: true });
   }
   function showShot(index, n) {
     const slide = slides[index];

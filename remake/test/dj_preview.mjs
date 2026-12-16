@@ -49,7 +49,7 @@ await check('waveforms follow the actual entry, including re-cue, pause and a la
   assert(nudgeDeck(m,to,.24,time(38)).fixed);near(grid(38).lanes[to].position,3);
  }
 });
-await check('the optional effect signal follows the pad under the finger and yields to the count-in',()=>{
+await check('the optional effect signal follows the active pad and yields to the count-in',()=>{
  for(const set of [S2,S3]){
   const m=createSet(set,()=>0,quickEntry());playDeck(m,0,0);
   const at=sec(m.decks[0],4);
@@ -78,7 +78,7 @@ await check('the optional effect signal follows the pad under the finger and yie
  assert.deepEqual(padCue(m,beatGrid(m,next),null,next),{kind:'press',pad:'echo'});
  pauseMix(m,next);assert.equal(padCue(m,beatGrid(m,next),null,next),null);
 });
-await check('beat FX: release on the first beat after a half beat or more, once per transition, with no penalty for missing',()=>{
+await check('beat FX: tap off on the first beat after a half beat or more, once per transition, with no penalty for missing',()=>{
  const m=createSet(S1);assert.equal(releaseAccent(m,0,2),0);
  playDeck(m,0,0);
  assert.equal(releaseAccent(m,1,1.5),0,'fourth beat');
@@ -629,6 +629,7 @@ await check('scratch: one light tap completes a quantized out-and-back, rapid ev
 
 class PadContext extends Context{
  createDelay(){const n=new Node();n.delayTime=new Param();return n;}
+ createBiquadFilter(){const n=new Node();n.frequency=new Param();n.detune=new Param();n.Q=new Param();return n;}
  createOscillator(){const n=new Source();n.frequency=new Param();n.setPeriodicWave=wave=>{n.wave=wave;};return n;}
  createPeriodicWave(real,imag){return {real,imag};}
 }
@@ -641,8 +642,20 @@ await check('pads: both post-fader meters feed a four-beat FLANGER and half-beat
   near(p.repeat.delayTime.value,half);
   near(p.tail.delayTime.value+128/c.sampleRate,half);
   near(p.lfo.started.t,0);near(p.lfo.frequency.value,1/sec(A,4));
-  assert(p.lfo.connections.includes(p.depth)&&p.depth.connections.includes(p.sweep.delayTime));
-  near(p.sweep.delayTime.value-p.depth.gain.value,.0005);near(p.sweep.delayTime.value+p.depth.gain.value,.0065);
+  assert(p.lfo.connections.includes(p.depth)&&p.lfo.connections.includes(p.travel));
+  assert(p.input.connections.includes(p.dry)&&p.input.connections.includes(p.lowCut));
+  assert.equal(p.lowCut.type,'highpass');assert(p.lowCut.frequency.value>=200,'keep kick and bass out of the added sweep');
+  assert.equal(p.taps.length,3);
+  let upstream=p.lowCut,level=Infinity;
+  for(const {delay,send} of p.taps){
+   assert(upstream.connections.includes(delay)&&delay.connections.includes(send)&&send.connections.includes(p.flanger));
+   assert(p.depth.connections.includes(delay.delayTime));
+   near(delay.delayTime.value-p.depth.gain.value,.0005);near(delay.delayTime.value+p.depth.gain.value,.0065);
+   assert(send.gain.value>0&&send.gain.value<level,'each delayed copy gets quieter');
+   upstream=delay;level=send.gain.value;
+  }
+  assert(p.travel.connections.includes(p.resonance.detune)&&p.travel.gain.value<0);
+  assert(p.flanger.connections.includes(p.resonance)&&p.resonance.connections.includes(p.lift)&&p.lift.connections.includes(a.output));
   assert.equal(a.deckLevel(1),0);
   c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(.5);
   for(const [id,v] of a.voices.entries()){
@@ -652,8 +665,9 @@ await check('pads: both post-fader meters feed a four-beat FLANGER and half-beat
   near(a.deckLevel(0),.25);near(a.deckLevel(1),.125);near(a.level(),0);
   const voices=live(c);
   assert(a.setFx('flanger'));assert.equal(a.fx,'flanger');assert.equal(a.setFx('scratch'),false);
-  assert.deepEqual([p.dry,p.flanger,p.send].map(n=>n.gain.value),[.55,.55,0]);
-  assert(p.input.connections.includes(p.sweep)&&p.sweep.connections.includes(p.flanger));
+  assert.deepEqual([p.dry,p.flanger,p.send].map(n=>n.gain.value),[1,.5,0]);
+  assert(p.dry.gain.calls.every(([gain])=>gain===1),'FLANGER never ducks the original mix');
+  near(p.flanger.gain.calls.at(-1)[1],c.currentTime+.008);
   assert(p.flanger.connections.includes(a.output)&&p.dry.connections.includes(a.output));
   c.currentTime=sec(A,34.25);a.update();assert(a.setFx(null));assert.equal(a.fx,null);
   assert.deepEqual([p.dry,p.flanger].map(n=>n.gain.value),[1,0]);
@@ -661,12 +675,13 @@ await check('pads: both post-fader meters feed a four-beat FLANGER and half-beat
   assert(a.setFx('echo'));assert.equal(a.fx,'echo');assert.equal(p.send.gain.value,1);
   assert(p.echo.connections.includes(a.output)&&p.echo.connections.includes(p.tail)&&p.tail.connections.includes(p.echo));
   assert(a.setFx(null));assert.equal(p.send.gain.value,0);near(p.echo.gain.value,.5);near(p.dry.gain.value,1);
-  assert(a.setFx('echo'));assert(a.setFx('flanger'));assert.equal(p.echo.gain.value,0);assert.equal(a.fx,'flanger');
+  assert(a.setFx('echo'));assert(a.setFx('flanger'));assert.equal(p.echo.gain.value,0);assert.equal(a.fx,'flanger');near(p.dry.gain.value,1);
   assert.deepEqual(live(c),voices);assert.equal(c.sources.length,2);
   await a.dispose();assert.equal(a.fx,null);assert(p.lfo.stopped);assert.equal(p.lfo.connections.length,0);assert.equal(p.tail.connections.length,0);
+  for(const {delay,send} of p.taps){assert.equal(delay.connections.length,0);assert.equal(send.connections.length,0);}
  }
 });
-await check('pads: mute, pause, OS interruption, selection and results all clear the effect; the sweep resumes in phase',async()=>{
+await check('pads: mute, pause, OS interruption and results clear the effect; the sweep resumes in phase',async()=>{
  const a=new DJAudio(PadContext,{loadTrack});await a.play(0);const c=a.context,A=a.mix.decks[0];
  c.currentTime=sec(A,1.5);assert(a.setFx('flanger'));a.muted=true;assert.equal(a.fx,null);near(a.output.gain.value,0);assert.equal(a.setFx('echo'),false);
  a.muted=false;assert(a.setFx('echo'));a.setVolume(0);assert.equal(a.fx,null);a.setVolume(.18);
@@ -675,11 +690,25 @@ await check('pads: mute, pause, OS interruption, selection and results all clear
  near(a.effects.barStart,c.currentTime-sec(A,1.5));assert(old.lfo.stopped);near(a.effects.lfo.wave.real[1],Math.SQRT1_2);near(a.effects.lfo.wave.imag[1],-Math.SQRT1_2);
  assert(a.setFx('echo'));c.change('interrupted');assert.equal(a.fx,null);await a.start();assert.equal(a.fx,null);
  c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(1);assert(a.setFx('flanger'));
- c.currentTime=sec(A,64);assert(a.update().select);assert.equal(a.fx,null);assert(a.setFx('echo'),'free play during scratch');
- assert(finishScratch(a.mix));a.update();assert.equal(a.fx,null);assert.equal(a.setFx('echo'),false);const {id}=a.choose(0),B=a.mix.decks[1],entry=B.at+sec(B,a.mix.cue.start-B.beat);
- c.currentTime=entry;a.update();await a.play(id);a.setMix(0);assert(a.setFx('echo'));
+ c.currentTime=sec(A,64);assert(a.update().select);assert.equal(a.fx,'flanger');assert(a.setFx('echo'),'free play during scratch');
+ assert(finishScratch(a.mix));a.update();assert.equal(a.fx,'echo');assert.equal(a.setFx('flanger'),false);
+ const {id}=a.choose(0),B=a.mix.decks[1],entry=B.at+sec(B,a.mix.cue.start-B.beat);
+ assert.equal(a.fx,'echo','choosing the next record leaves the effect engaged');
+ c.currentTime=entry;a.update();await a.play(id);a.setMix(0);assert.equal(a.fx,'echo');
  c.currentTime=entry+sec(B,32);assert(a.update().finished);assert.equal(a.fx,null);assert.equal(a.setFx('flanger'),false);
  near(a.effects.echo.gain.value,0);near(a.effects.dry.gain.value,1);await a.dispose();
+});
+await check('pads: both effects stay on across handover, scratch and selection until manually turned off, with no reward in the crate',async()=>{
+ for(const effect of ['flanger','echo']){
+  const a=new DJAudio(PadContext,{loadTrack});await a.play(0);const c=a.context,A=a.mix.decks[0],fx=a.effects;
+  assert(a.setFx(effect));c.currentTime=sec(A,32);a.update();await a.play(1);a.setMix(1);
+  c.currentTime=sec(A,64);a.update();assert.equal(a.mix.phase,'scratch');assert.equal(a.fx,effect);
+  c.currentTime=sec(A,80);a.update();assert.equal(a.mix.phase,'select');assert.equal(a.fx,effect);
+  assert.equal(a.effects,fx,'preserve the same audio graph and LFO');
+  assert(a.setFx(null));assert.equal(a.fx,null);near(fx.flanger.gain.value,0);near(fx.send.gain.value,0);near(fx.dry.gain.value,1);
+  assert.equal(releaseAccent(a.mix,0,c.currentTime),0);
+  assert(a.choose(0));assert.equal(a.fx,null);await a.dispose();
+ }
 });
 await check('sound effects (DJF02): silent without oscillators (no throw); with them, every event builds nodes on its own bus that follows the game volume and mute',async()=>{
  const plain=new DJAudio(Context,{setIndex:0,loadTrack});const quiet=new DJSfx(plain);assert.equal(quiet.play('entry',{grade:'PERFECT'}),false,'no audio context yet');await plain.play(0);assert.equal(quiet.play('entry',{grade:'PERFECT'}),false,'a context without oscillators');assert.equal(quiet.count,0);await plain.dispose();

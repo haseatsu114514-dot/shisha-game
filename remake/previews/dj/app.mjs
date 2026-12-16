@@ -1,3 +1,4 @@
+import { flyerButton, flyerUrl } from './flyers.mjs';
 import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
@@ -5,7 +6,7 @@ import { createLibrary } from './library.mjs';
 import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
-import { TRACKS, SETS, PARTIES, artUrl, OVERVIEWS } from './tracks.mjs';
+import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
 import { createDjTutorial } from './tutorial.mjs';
 import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs';
 // View of the DJ set (2026-11-11 renewal, DJS20〜). Three things the screen always answers:
@@ -31,9 +32,11 @@ const tell = message => { try { if (embedded) window.parent.postMessage(message,
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer: coarse)');
 const sideOf = id => id ? '右' : '左', deckOf = id => id ? 'B' : 'A';
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
-const festival = setIndex === 0 && params.get('party') === 'festival';
-const party = festival ? PARTIES.find(p => p.id === 'festival') : SETS[setIndex].party;
-let opening = party.tracks;
+const party = partyForSet(setIndex + 1, params.get('party'));
+// The club owns its save. In the standalone preview, keep each choice in
+// this history entry when changing parties or reloading the booth.
+const savedOpening = embedded ? params.get('opening')?.split(',') : history.state?.djOpenings?.[party.id];
+let opening = validOpening(party, savedOpening) ? savedOpening : party.tracks;
 let pickIndex = null;
 let retryDeck = null;
 let audio, disposed = false, frame = 0, view = { mode: 'idle' }, message = '', subMessage = '', toastUntil = 0, judgeUntil = 0, shownPlay = null, lastCount = '', shownTracks = [null, null], shownSelect = null;
@@ -97,38 +100,67 @@ function showDecks() {
 buildBand();
 create();
 
-const music = titleMusic($('title-sound'), party.tracks[0], audio);
+const music = titleMusic($('title-sound'), () => opening[0], audio, !embedded && history.state?.djQuiet);
 function updateMusic() {
   if (disposed || document.hidden || rotated.matches || !$('library').hidden || $('dj-title').hidden) music.stop();
   else void music.play();
 }
 const library = createLibrary($('dj-title'), {
-  party, count: SETS[setIndex].count, volume: audio.volume, muted: audio.muted,
+  party, opening, volume: audio.volume, muted: audio.muted,
   onToggle: updateMusic,
   onChange(pair) {
     opening = pair;
+    if (embedded) tell({ type: 'dj-opening', pair });
+    else history.replaceState({ ...history.state, djOpenings: { ...history.state?.djOpenings, [party.id]: pair } }, '');
     resetSet();
   },
 });
+const yoruLines = [
+  ['smile', '今夜はオープンデッキの日。\nはじめくんも、一回やっていきなよ'],
+  ['normal', '頭が近づくと数字が出るから、0で▶。\n押した瞬間に次の曲が走り出すよ'],
+  ['serious', '八小節かけて、ゆっくり。\n真ん中の横のフェーダーで渡すの'],
+  ['normal', '曲の速さは機材が合わせてくれる。\n拍がずれたら、皿を回して寄せればいい'],
+];
+let yoruIndex = 0;
+function yoruTip(index) {
+  yoruIndex = index;
+  const [face, line] = yoruLines[index];
+  $('yoru-face').src = `../../img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_${face}.webp`;
+  put('yoru-line', line);
+}
+$('yoru').addEventListener('click', () => yoruTip((yoruIndex + 1) % yoruLines.length));
+
 function showParty() {
   const count = SETS[setIndex].count;
   put('party-name', party.name);
+  $('title-flyer').src = flyerUrl(party);
   put('party-length', count + '曲');
-  put('party-wish', party.wish);
+  put('party-wish', party.wish.replace('、', '、\n'));
   put('party-genre', party.genres.join(' / '));
-  put('party-goal', '勢い ' + party.arc[count].join(' → '));
+  put('party-goal', '勢い ' + party.arc[count].join('→'));
 }
-// A course fixes its crate. The club chooses the course itself; the stand-alone
-// preview can navigate between the same courses before starting a set.
-$('change-course').hidden = embedded;
-$('change-course').addEventListener('click', () => {
-  const next = new URL(location.href);
-  next.searchParams.delete('best');
-  next.searchParams.delete('party');
-  next.searchParams.set('set', festival || setIndex === 2 ? 1 : setIndex + 2);
-  if (setIndex === 2) next.searchParams.set('party', 'festival');
-  location.assign(next);
-});
+// In the club the parent presents the flyers and enforces unlocks.
+if (!embedded) {
+  const list = $('party-list'), open = $('change-course');
+  open.hidden = false;
+  open.addEventListener('click', () => list.showModal());
+  $('bills-back').addEventListener('click', () => list.close());
+  for (const [tier, choices] of SET_PARTIES.entries()) for (const p of choices) {
+    const button = flyerButton(p, { set: tier + 1, count: SETS[tier].count, level: SETS[tier].label.split('・')[0], note: p.wish.replace('、', '、\n') });
+    if (p === party) button.setAttribute('aria-current', 'true');
+    button.addEventListener('click', () => {
+      if (p === party) { list.close(); return; }
+      const next = new URL(location.href);
+      next.searchParams.delete('best');
+      next.searchParams.delete('party');
+      next.searchParams.set('set', tier + 1);
+      if (p !== SETS[tier].party) next.searchParams.set('party', p.id);
+      history.replaceState({ ...history.state, djQuiet: music.quiet }, '', next);
+      location.reload();
+    });
+    list.querySelector('.seam-bills').append(button);
+  }
+}
 const djTutorial = createDjTutorial($('dj-stage'), {
   player: () => audio,
   onClose: () => {
@@ -315,6 +347,7 @@ function showTitle(visible) {
   updateMusic();
   for (const node of $('dj-stage').children) if (node !== title) node.inert = visible;
   if (visible) {
+    yoruTip(0);
     showParty();
     put('title-set', SETS[setIndex].name);
     put('title-label', SETS[setIndex].label);
@@ -351,30 +384,28 @@ $('crossfader').addEventListener('input', e => {
   if (audio.mix.scratch) e.target.value = String(audio.mix.mix);
   else audio.setMix(e.target.value);
 });
-// Momentary performance pads. Capture the finger so sliding off the pad cannot leave an effect latched.
+// A tap latches one effect. Only a second tap on that pad counts as a
+// timed OFF. Switching directly to the other sound never earns a bonus.
 const pads = ['flanger', 'echo'].map(name => ({ name, el: $('fx-' + name) }));
 const fxDecks = $('fx-decks');
-let heldPad = null;
-function pressPad(name, pointer) {
-  if (heldPad || !audio.setFx(name)) return;
-  shown.fxFeedback = null; shown.echoReleased = null;
-  heldPad = { name, pointer, started: audio.now };
+const FX_WARNING_BEATS = 8;
+function togglePad(name) {
+  const off = audio.fx === name;
+  if (!audio.setFx(off ? null : name)) return;
+  const now = audio.now, previous = shown.latch;
+  shown.fxFeedback = null;
+  shown.latch = off ? null : { name, started: now };
+  shown.echoReleased = off && name === 'echo' ? now : null;
+  if (off && previous && (audio.mix.cue || audio.mix.scratch)) scorePad(previous, now);
   updatePads();
 }
-function releasePad(pointer, reward = false) {
-  if (!heldPad || pointer !== heldPad.pointer) return;
-  const { name, started } = heldPad;
-  heldPad = null;
-  if (audio.fx !== name) return;
-  audio.setFx(null);
-  // The echo outlives the button, even if pointer capture was cancelled.
-  if (name === 'echo') shown.echoReleased = audio.now;
-  const gain = reward ? releaseAccent(audio.mix, started, audio.now) : 0;
-  if (reward && audio.mix.lastFx) {
+function scorePad({ name, started }, now) {
+  const gain = releaseAccent(audio.mix, started, now);
+  if (audio.mix.lastFx) {
     const { grade, awarded } = audio.mix.lastFx;
     const label = { SHORT:'半拍以上ためよう', EARLY:'早い！', LATE:'遅い！', GOOD:'GOOD', PERFECT:'PERFECT' }[grade];
     const points = awarded && grade === 'PERFECT' ? ' +1点' : '';
-    shown.fxFeedback = { text: 'FX　' + label + points, until: audio.now + 1.25 };
+    shown.fxFeedback = { text: 'FX　' + label + points, until: now + 1.25 };
     if (awarded) praise('BEAT FX　' + grade, grade === 'PERFECT' ? '１拍目ぴったり！' : '１拍目に近い！');
   }
   if (gain) {
@@ -382,27 +413,24 @@ function releasePad(pointer, reward = false) {
     say('fix', { text: '今の音、いいね！' });
     buzz(FEEL.buzz.GOOD);
   }
-  updatePads();
 }
 for (const { name, el } of pads) {
+  // Grade the downstroke, as with ▶. Let assistive activation use click.
   el.addEventListener('pointerdown', e => {
     if (e.button || el.disabled) return;
     e.preventDefault();
-    el.setPointerCapture(e.pointerId);
-    pressPad(name, e.pointerId);
+    togglePad(name);
   });
-  el.addEventListener('pointerup', e => releasePad(e.pointerId, true));
-  for (const event of ['pointercancel', 'lostpointercapture']) el.addEventListener(event, e => releasePad(e.pointerId));
   el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     e.preventDefault();
-    if (!e.repeat) pressPad(name, name);
+    if (!e.repeat && !el.disabled) togglePad(name);
   });
-  el.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') releasePad(name, true); });
-  el.addEventListener('blur', () => releasePad(name));
+  el.addEventListener('click', e => { if (!e.detail) togglePad(name); });
 }
-window.addEventListener('blur', () => releasePad(heldPad?.pointer));
+// The crate covers the controls but the live mix is still audible.
+$('pick-fx-off').addEventListener('click', () => { if (audio.fx) togglePad(audio.fx); });
 // FX comes after the crossfader. The rings follow each deck's contribution
 // to that mix. During the tail the last mix repeats, even if the fader moves.
 function drawEffect(effect, now, repeats) {
@@ -421,32 +449,42 @@ function drawEffect(effect, now, repeats) {
 function updatePads() {
   const now = audio.now, active = audio.fx, silent = audio.muted || !audio.volume;
   const enabled = !!(audio.mix.cue || audio.mix.scratch) && audio.mix.running && !silent;
+  const selecting = audio.mix.phase === 'select' && !!active;
   if (!enabled) { shown.fxFeedback = null; shown.echoReleased = null; }
   const feedback = now < shown.fxFeedback?.until ? shown.fxFeedback.text : '';
-  if (!active) heldPad = null;
-  const echoStart = heldPad?.started ?? shown.echoReleased;
-  const repeats = echoStart == null ? Infinity : (now - echoStart) * audio.tempo / 30;
+  if (!active) shown.latch = null;
+  const start = shown.latch?.started ?? shown.echoReleased;
+  const beats = start == null ? Infinity : (now - start) * audio.tempo / 60;
+  const warning = !!active && beats >= FX_WARNING_BEATS;
+  const repeats = 2 * beats;
   const effect = active || (repeats < 5 ? 'tail' : null);
   if (effect) drawEffect(effect, now, repeats);
-  if (enabled === shown.pads && effect === shown.effect && shown.padSignal === shown.action && shown.padFeedback === feedback) return;
+  if (enabled === shown.pads && effect === shown.effect && shown.padSignal === shown.action && shown.padFeedback === feedback &&
+      warning === shown.fxWarning && selecting === shown.fxSelecting) return;
   shown.padFeedback = feedback;
+  shown.fxWarning = warning;
+  shown.fxSelecting = selecting;
   $('pad-label').classList.toggle('fx-feedback', !!feedback);
   shown.padSignal = shown.action;
   shown.pads = enabled;
   shown.effect = effect;
   $('beat').toggleAttribute('data-fx', !!active);
-  // Keep the effect name visible above the player's finger even when the
-  // entry countdown, scratch or timing correction owns the coaching panel.
+  // The warning never takes over the entry countdown or the timing correction.
   if (effect) fxDecks.dataset.effect = effect;
   else delete fxDecks.dataset.effect;
-  put('fx-name', !effect ? '' : effect === 'flanger' ? 'FLANGER' : 'ECHO');
-  put('fx-sound', { flanger:'4拍でうねる', echo:'半拍ごとに響く', tail:'余韻' }[effect] || '');
+  fxDecks.toggleAttribute('data-fx-warning', warning);
+  const label = active ? active.toUpperCase() + ' ON' : effect === 'tail' ? 'ECHO OFF' : '';
+  put('fx-name', label);
+  put('fx-sound', warning ? 'かけっぱなし！' : { flanger:'ジェット音を重ねる', echo:'半拍ずつ音を返す', tail:'余韻' }[effect] || '');
+  $('pick-fx-off').hidden = !selecting;
+  if (selecting) put('pick-fx-off', label + (warning ? '　かけっぱなし！' : '') + '　タップでOFF');
   for (const { name, el } of pads) {
     el.disabled = !enabled;
     el.setAttribute('aria-pressed', String(active === name));
   }
-  const signal = { ready:'もうすぐ', press:'今、長押し！', hold:'そのままキープ', release:'離す！' }[shown.action];
-  put('pad-label', feedback || signal || (silent ? 'FX　／　ミュート中' : active ? '1拍目で離そう' : '自由に長押し・1拍目で離す'));
+  const signal = active ? (shown.action === 'release' ? '今、タップでOFF！' : '再タップでOFF')
+    : { ready:'もうすぐ', press:'タップでON！' }[shown.action] || 'タップでON';
+  put('pad-label', feedback || (silent ? 'FX　／　ミュート中' : signal));
 }
 
 // 皿（2026-11-13 DJG）: 入れた曲の拍がズレた時、その皿を回して戻す。時計回りで曲を先へ送り、反時計回りで戻す（1回転 = FEEL.jog.beatsPerTurn 拍）。
@@ -1019,9 +1057,9 @@ function praise(label, text) {
 }
 function actionCue(m, grid, now, n) {
   if (!m.running || retryDeck !== null) return null;
-  // Finish an overlapping release window (at most 0.35 beat) before showing
-  // the four-count. A late hold must not lose its zero halfway through.
-  if (n.count && padCue(m, grid, heldPad, now)?.kind !== 'release') return null;
+  // Keep the OFF signal visible for its whole scoring window.
+  const pad = padCue(m, grid, shown.latch, now);
+  if (n.count && pad?.kind !== 'release') return null;
   if (shown.correcting) {
     const ahead = view.sync.error > 0;
     return { kind: ahead ? 'back' : 'forward', label: sideOf(view.sync.deck) + 'の曲が' + (ahead ? '早い！' : '遅い！'),
@@ -1034,14 +1072,12 @@ function actionCue(m, grid, now, n) {
   if (!m.cue || n.warn) return null;
   if (shown.praise?.cue === m.cue && now < shown.praise.until) return shown.praise;
   if (audio.muted || !audio.volume) return null;
-  const pad = padCue(m, grid, heldPad, now);
   if (!pad) return null;
   const name = pad.pad === 'echo' ? 'ECHO　エコー' : 'FLANGER　フランジャー';
-  if (pad.kind === 'ready') return { ...pad, label: name, text: '光ったら長押し' };
-  if (pad.kind === 'press') return { ...pad, label: name, text: '今、長押し！' };
-  if (pad.kind === 'release') return { ...pad, label: name, text: '今、離せ！' };
-  if (pad.beats > 4) return { ...pad, label: name, text: 'そのまま長押し！' };
-  return { ...pad, label: name, text: '０で離そう！' };
+  if (pad.kind === 'ready') return { ...pad, label: name, text: '光ったらタップ' };
+  if (pad.kind === 'press') return { ...pad, label: name, text: 'タップでON！' };
+  if (pad.kind === 'release') return { ...pad, label: name, text: '今、再タップ！' };
+  return { ...pad, label: name, text: '０で再タップ！' };
 }
 function showAction(action, n) {
   const kind = action?.kind ?? '';
@@ -1065,10 +1101,10 @@ function showAction(action, n) {
     n.count = ''; n.untilHead = null;
     const flanger = action.pad === 'flanger';
     const where = flanger ? '左の FLANGER' : '右の ECHO';
-    n.main = kind === 'ready' ? where + ' に指を構えよう' : kind === 'press' ? where + ' を長押し！'
-      : kind === 'release' ? '今、指を離そう！' : '押したまま、０まで待とう';
-    n.sub = kind === 'ready' || kind === 'press' ? (flanger ? '音がうねる' : '音がこだまする') + '。見送ってもOK'
-      : '０が小節の１拍目。ここで離すとフロアが沸く';
+    n.main = kind === 'ready' ? where + ' に指を構えよう' : kind === 'press' ? where + ' をタップ！'
+      : kind === 'release' ? '今、同じボタンをタップ！' : '０で同じボタンをタップしよう';
+    n.sub = kind === 'ready' || kind === 'press' ? (flanger ? '曲にジェット音を重ねる' : '半拍遅れで音を繰り返す') + '。見送ってもOK'
+      : '０が小節の１拍目。ここで切るとフロアが沸く';
     n.points = ['fx-' + action.pad];
   }
 }
@@ -1211,6 +1247,7 @@ function render() {
   frame = requestAnimationFrame(render);
 }
 showTitle(!params.has('shot'));
+if (!embedded && !['set', 'stage', 'shot', 'party'].some(key => params.has(key))) $('party-list').showModal();
 // The channel meters and the four-beat count follow the on-air deck.
 function controllerLeds(now) {
   const m = audio.mix;
