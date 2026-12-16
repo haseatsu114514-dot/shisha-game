@@ -134,7 +134,8 @@ await suite("ch1-tournament", async check => {
     });
     assert.equal(groups.after, groups.before, "Comment history changed saved craft state");
     for (const { step, kind, seen, pool } of groups.groups) {
-      assert.equal(pool.length, 10, `${step}/${kind}: missing variants`);
+      // #5550: 工程の候補数。画面に同時に流す10本とは別で、蒸らしは特に多い。
+      assert.equal(pool.length, step === "steam" ? 14 : 12, `${step}/${kind}: missing variants`);
       assert.equal(new Set(pool).size, pool.length);
       assert(seen.every(text => pool.includes(text)), `${step}/${kind}: wrong reaction`);
       assert.equal(new Set(seen).size, 5, `${step}/${kind}: recent reaction repeated`);
@@ -168,12 +169,22 @@ await suite("ch1-tournament", async check => {
       const lane = box("comments");
       return {
         top: lane.top, right: lane.right, header: Math.max(box("steps").bottom, box("rank").bottom),
-        thermo: box("thermo").left, color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
+        thermo: box("thermo").left,
+        comments: [...document.querySelectorAll(".vtc-comments .nico")].map(node => ({
+          special: node.classList.contains("special"), red: node.classList.contains("red"),
+          color: getComputedStyle(node).color, animation: getComputedStyle(node).animationName,
+        })),
       };
     });
     assert(hud.top >= hud.header && hud.right < hud.thermo, JSON.stringify(hud));
-    assert.equal(hud.color, "rgb(255, 255, 255)");
-  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    // 先頭も低確率で赤になる。特別な停止コメント1本と通常の各行を別々に検査する。
+    assert.equal(hud.comments.length, 10);
+    assert.equal(hud.comments.filter(c => c.special).length, 1);
+    for (const { special, red, color, animation } of hud.comments) {
+      assert.equal(color, special ? "rgb(255, 56, 56)" : red ? "rgb(255, 82, 82)" : "rgb(255, 255, 255)");
+      assert.equal(animation, special ? "nico-stop" : "nico-fly");
+    }
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "no-preference",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
   await check("delayed-assets-gate", async page => {
