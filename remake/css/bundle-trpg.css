@@ -4308,7 +4308,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-salon[data-view="shelf"] .trpg-member-list { inset: 18px 20px calc(36px + var(--cafe-tap)); padding: 18px 94px 18px 0; }
 #stage .trpg-salon[data-view="shelf"] .trpg-flipbook {
   --spread-height: calc(100cqh - var(--nav-h) - var(--nav-gap));
-  width: min(100%, calc(var(--spread-height) - 3px));
+  /* 短い画面でも横開きの片ページに見えるよう、幅を高さの5/6までにする。 */
+  width: min(100%, calc(var(--spread-height) * 5 / 6));
   height: var(--spread-height);
   aspect-ratio: auto;
 }
