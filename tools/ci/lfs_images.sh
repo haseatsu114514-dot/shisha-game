@@ -2,7 +2,7 @@
 # Replace Git LFS pointer files in the checked-out game folders with the real
 # images and DJ audio. Used by CI and the Pages deploy.
 #   tools/ci/lfs_images.sh hash   # print a key for the LFS cache
-#   tools/ci/lfs_images.sh fetch  # download (or take from .git/lfs/objects) and replace
+#   tools/ci/lfs_images.sh fetch  # verify tracking, fetch/cache, verify content and replace
 #   tools/ci/lfs_images.sh check  # fail if a pointer is left
 # It only looks at files on disk. `git lfs ls-files` / `git lfs pull` scan the
 # whole tree and, in a sparse blobless checkout, fetch every missing file one by
@@ -61,46 +61,40 @@ if [ -f remake/test/dot_art.mjs ] \
     '/remake/img/cinema/screens/'
 fi
 
-pointers() {
-  find "${dirs[@]}" -type f -size -2k \
-    \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -path 'assets/audio/dj/*.mp3' \) \
-    -exec grep -l -m1 '^version https://git-lfs.github.com/spec/v1' {} + 2>/dev/null | sort || true
-}
+# Detect selected tracked files missing from disk, but not sparse exclusions.
+# Do not hide errors in find/grep under a process substitution. NUL-delimited
+# names keep spaces and embedded newlines intact from discovery to check-attr.
+missing=$(git ls-files --deleted -- "${dirs[@]}")
+if [ -n "$missing" ]; then
+  printf 'Missing tracked assets in checkout:\n%s\n' "$missing" >&2
+  exit 1
+fi
+list=$(mktemp)
+trap 'rm -f "$list"' EXIT
+find "${dirs[@]}" -type f -size -2k \
+  \( -iname '*.png' -o -iname '*.webp' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -path 'assets/audio/dj/*.mp3' \) \
+  -exec bash -c 'grep --null -l -m1 "^version https://git-lfs.github.com/spec/v1" "$@" || [ "$?" -eq 1 ]' _ {} + | sort -z > "$list"
 
 case "${1:-}" in
   hash)
-    mapfile -t files < <(pointers)
-    if [ "${#files[@]}" -eq 0 ]; then echo none; else cat "${files[@]}" | sha256sum | cut -c1-32; fi
+    # xargs preserves list order and chunks cat calls below the OS argv limit.
+    if [ ! -s "$list" ]; then echo none; else xargs -0 cat < "$list" | sha256sum | cut -c1-32; fi
     ;;
   fetch)
-    mapfile -t files < <(pointers)
-    # A file pinned as a normal Git file in .gitattributes must never be a
-    # pointer: that means a commit replaced the real file by mistake.
-    bad=()
-    for f in "${files[@]}"; do
-      [ "$(git check-attr filter -- "$f" | sed 's/.*: //')" = lfs ] || bad+=("$f")
-    done
-    if [ "${#bad[@]}" -gt 0 ]; then
-      printf 'Asset replaced by a Git LFS pointer (it is pinned as a normal Git file; restore it from main): %s\n' "${bad[@]}" >&2
-      exit 1
+    # One attribute check and one Python process for all cached objects.
+    # Only missing downloads fall back to individual git-lfs processes.
+    if [ -s "$list" ]; then
+      python3 tools/ci/lfs_batch_fetch.py --checkout-from "$list"
+    else
+      echo "Git LFS assets to fetch: 0"
     fi
-    echo "Git LFS assets to fetch: ${#files[@]}"
-    # Ask the LFS API once per 100 objects first; the per-file smudge below then finds them locally.
-    # One API request per file hit "LFS: API rate limit exceeded" (CI has no credentials) when a PR
-    # re-encoded hundreds of images (2026-11-13). A failure here only falls back to the per-file download.
-    if [ "${#files[@]}" -gt 0 ]; then
-      python3 tools/ci/lfs_batch_fetch.py "${files[@]}" || echo "Git LFS batch download failed; falling back to per-file download" >&2
-    fi
-    for f in "${files[@]}"; do
-      git lfs smudge -- "$f" < "$f" > "$f.lfs-tmp"
-      mv "$f.lfs-tmp" "$f"
-    done
     "$0" check
     ;;
   check)
-    mapfile -t left < <(pointers)
-    if [ "${#left[@]}" -gt 0 ]; then
-      printf 'Git LFS pointer left instead of an asset: %s\n' "${left[@]}" >&2
+    if [ -s "$list" ]; then
+      while IFS= read -r -d '' f; do
+        printf 'Git LFS pointer left instead of an asset: %s\n' "$f" >&2
+      done < "$list"
       exit 1
     fi
     echo "OK: no selected Git LFS pointers left in ${dirs[*]}"
