@@ -4871,16 +4871,17 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
       assert(await coal.evaluate(n => {
         const rect = n.getBoundingClientRect(), center = rect.x + rect.width / 2;
-        const [left, right] = [...n.querySelectorAll(".vtc-tong-jaw path:first-child")].map(path => {
+        const [near, far] = [...n.querySelectorAll(".vtc-tong-jaw path:first-child")].map(path => {
           const matrix = path.getScreenCTM();
           return { matrix, tip: path.getPointAtLength(0).matrixTransform(matrix) };
         });
-        const a = left.tip, b = right.tip;
-        return Math.hypot(left.matrix.e - right.matrix.e, left.matrix.f - right.matrix.f) < 1
-          && Math.abs(left.matrix.e - center) < 1 && Math.abs(a.y - b.y) < 1
-          && a.x < center - rect.width * .4 && b.x > center + rect.width * .4
-          && b.x - a.x <= rect.width * 1.04 && a.y <= rect.top + rect.height * .5;
-      }), "one centered grip, level tips barely wider than the coal and no deeper than halfway");
+        const gap = (far.tip.x - near.tip.x) / rect.width;
+        const depth = (near.tip.y - far.tip.y) / rect.width;
+        return Math.hypot(near.matrix.e - far.matrix.e, near.matrix.f - far.matrix.f) < 1
+          && Math.abs(near.matrix.e - center) < 1 && Math.abs((near.tip.x + far.tip.x) / 2 - center) < 1
+          && gap > .31 && gap < .39 && depth > .40 && depth < .49
+          && near.tip.y <= rect.top + rect.height * .62;
+      }), "one centered grip, narrow tips on the near-left and far-right edges of the top face");
       assert.equal(await coal.locator(".vtc-cue:visible").count(), 0);
       assert.equal(await page.locator(".vtc-full-burn, .vtc-fissures").count(), 0);
       assert.equal(await page.locator(".vtc-coal-judges .vtc-jtag:last-child .vtc-coal-offset").textContent(), "0.02秒後");
