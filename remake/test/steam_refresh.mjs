@@ -1,3 +1,4 @@
+import { installSteamGeometry } from './browser/steam_geometry.mjs';
 // 8秒リチャージ式の範囲消去、初期の回復なし、成長による範囲・1段階回復、根性★とK06で増えるストック（SB01）。
 // PC／横持ちタッチ。BASE_URL=<プレビューURL> node remake/test/steam_refresh.mjs （SHOTS=<フォルダ>）
 import assert from 'node:assert/strict';
@@ -13,6 +14,7 @@ if(shots) fs.mkdirSync(shots,{recursive:true});
 async function checkRefresh(name, viewport, mobile) {
   const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile}),errors=[];
   await installLoadingComicReader(page);
+  await page.addInitScript(installSteamGeometry);
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
   await page.waitForSelector('[data-test="title-new"]');
@@ -23,7 +25,7 @@ async function checkRefresh(name, viewport, mobile) {
     window.enemies=()=>{
       const h=new DOMMatrix(document.querySelector('.dodge-heart').style.transform),hx=h.e+14,hy=h.f+14;
       return [...document.querySelectorAll('.dodge-word,.dodge-object')].map(n=>{
-        const m=new DOMMatrix(n.style.transform),cx=Math.max(m.e,Math.min(hx,m.e+n.offsetWidth)),cy=Math.max(m.f,Math.min(hy,m.f+n.offsetHeight));
+        const {x,y,w,h}=steamBulletRect(n),cx=Math.max(x,Math.min(hx,x+w)),cy=Math.max(y,Math.min(hy,y+h));
         return {node:n,distance:Math.hypot(hx-cx,hy-cy)};
       });
     };
@@ -81,20 +83,34 @@ async function checkRefresh(name, viewport, mobile) {
   if(shots) await page.screenshot({path:`${shots}/${name}-refresh-medium-before.png`});
   const medium=await page.evaluate(()=>new Promise((resolve,reject)=>{
     const deadline=performance.now()+8000;
+    const box = document.querySelector('.dodge');
+    let lastPair = 0, pairPeriod = 0;
+    const pairs = new MutationObserver(list => {
+      const crystals = list.filter(m => m.target === box)
+        .flatMap(m => [...m.addedNodes]).filter(n => n.matches?.('.dodge-object.crystal'));
+      if (crystals.length !== 2) return;
+      const now = performance.now();
+      if (lastPair) pairPeriod = now - lastPair;
+      lastPair = now;
+    });
+    pairs.observe(box, {childList:true});
     const attempt=()=>{
       const radius=T.steam.refreshEffect().radius,b=enemies();
-      if(!document.querySelector('.dodge-heart').classList.contains('shield')&&
+      const untilPair = lastPair + pairPeriod - performance.now();
+      // Use refresh just before a known beat so its normal rest can never look like a postponed spawn.
+      if(untilPair > 0 && untilPair < 600 && !document.querySelector('.dodge-heart').classList.contains('shield')&&
           b.some(b=>b.distance<=radius)&&b.some(b=>b.distance>radius&&b.distance<=180)) {
+        pairs.disconnect();
         const times=window.spawnTimes={at:performance.now(),next:0};
         const observer=new MutationObserver(list=>{
-          if(list.some(m=>[...m.addedNodes].some(n=>n.matches?.('.dodge-word,.dodge-object,.dodge-line')))) {
+          if(list.some(m=>[...m.addedNodes].some(n=>n.matches?.('.dodge-formation,.dodge-object,.dodge-line')))) {
             times.next=performance.now();observer.disconnect();
           }
-        });observer.observe(document.querySelector('.dodge'),{childList:true});
+        });observer.observe(document.querySelector('.dodge'),{childList:true,subtree:true});
         // Observe and consume in one task: bullets cannot move between them.
         resolve(consume('x'));return;
       }
-      if(performance.now()>=deadline) {reject(new Error('No unshielded near/far refresh opportunity'));return;}
+      if(performance.now()>=deadline) {pairs.disconnect();reject(new Error('No unshielded near/far refresh opportunity before a firing beat'));return;}
       requestAnimationFrame(attempt);
     };
     attempt();
@@ -142,7 +158,17 @@ async function checkRefresh(name, viewport, mobile) {
   await page.evaluate(()=>startSteam(41));
   // 新しい作業台は素材decode後に蒸らし画面を作る。未生成のtraceを参照しない。
   await page.locator('[data-test="mental-trace"]').waitFor();
-  await page.waitForFunction(()=>document.querySelector('[data-test="mental-trace"]').dataset.level==='shaken',null,{timeout:10000});
+  await page.waitForFunction(()=>{
+    if (document.querySelector('[data-test="mental-trace"]').dataset.level === 'shaken') return true;
+    const target = steamInterceptPoint();
+    if (target) {
+      const box = document.querySelector('.dodge'), r = box.getBoundingClientRect();
+      box.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse',
+        clientX: r.left + target.x / parseFloat(box.style.width) * r.width,
+        clientY: r.top + target.y / parseFloat(box.style.height) * r.height }));
+    }
+    return false;
+  },null,{timeout:10000});
   const recovered=await page.evaluate(()=>consume('x'));
   assert.equal(recovered.levelBefore,'shaken');assert.equal(recovered.levelAfter,'unsteady','Growth refresh must recover exactly one mental level');
   assert(recovered.missesUnchanged&&recovered.tempUnchanged&&recovered.correctlyRemoved);

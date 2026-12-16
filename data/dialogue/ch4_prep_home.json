@@ -88,7 +88,7 @@
     },
     {
       "dialogue_id": "ch4_prep_hiyori",
-      "comment": "#3097 PR-I（計画 4-4）。ドバイへ発つ前の準備3日、tonariでの再会の後、夜のtonariの対面（客席・シフト）で一度だけ（daily/hiyori.js の HIYORI_PREP_TALKS・meetHiyoriAtTonari）。ひよりは恋人・友人ならドバイへ来る（到着の ch4_hiyori_dubai_* は驚きの場面）ので、同行・応援・有給には触れない。会議の前の手の握り方を、儚い女の秘伝として渡す。第3章の送り出しを読んだ時だけ、荷造りの報告を返す。恋愛は進めない。",
+      "comment": "#3097 PR-I（計画 4-4）。ドバイへ発つ前の準備3日、tonariでの再会の後、夜のtonariの対面（客席・シフト）で一度だけ（daily/hiyori.js の HIYORI_PREP_TALKS・meetHiyoriAtTonari）。ひよりは恋人・友人ならドバイへ来る（到着の ch4_hiyori_dubai_* は驚きの場面）ので、同行・応援・有給には触れない。会議の前の手の握り方を、儚い女の秘伝として渡す。第3章の送り出しを読んだ時だけ、荷造りの報告を返す。恋愛は進めない。 東京で定時退勤の電話を聞いた時だけ、今度は地元で豚定に誘われる。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_tonari_inside.png"
       },
@@ -103,6 +103,13 @@
             "speaker": "hiyori",
             "face": "smile",
             "text": "でしょ。総務の言うことは、聞いとくものよ"
+          }
+        ],
+        "dinner": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "目の前のひよりさんから、LIMEが届いた。『今日は定時で消えそこねた。豚定、行こ』"
           }
         ]
       },
@@ -136,11 +143,6 @@
           "text": "大事な会議の前に、私がやってること、教えてあげよっか"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "会議、ですか"
-        },
-        {
           "speaker": "hiyori",
           "face": "normal",
           "text": "手をぎゅっと握って、ゆっくり開くの。三回。……それで、だいたい息が戻る",
@@ -167,6 +169,13 @@
           "face": "smile",
           "text": "……ほら。儚い女の秘伝、伝授完了",
           "inner": "スミさん、絶対見てた"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_read_hiyori_tokyo_contact",
+          "next_true": "dinner",
+          "next_false": ""
         }
       ]
     },

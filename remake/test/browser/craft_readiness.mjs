@@ -23,7 +23,7 @@ await suite("craft-readiness", async check => {
     // attributed to the bench that this case has not opened yet. Slower than before: two UI-art
     // workers instead of one parallel batch, hence the longer limit.
     await page.waitForFunction(() => performance.getEntriesByType("resource")
-      .some(entry => /\/backgrounds\/(?:dot\/)?bg_home_day\.(png|webp)(\?|$)/.test(entry.name)), null, { timeout: 45000 });
+      .some(entry => /\/backgrounds\/(?:(?:dot|photo|photo2)\/)?bg_home_day\.(png|webp)(\?|$)/.test(entry.name)), null, { timeout: 45000 });
     await init(page);
     const scope = await page.evaluate(() => {
       const { DB, img, makingUrl, faceIconUrl, portraitInfo, bgUrl } = T.data;
@@ -32,7 +32,7 @@ await suite("craft-readiness", async check => {
       const allowed = new Set([...current, ...T.readiness.craftAssetUrls(cs.mode, { cs }),
         ...["normal", "sad", "surprise"].map(face => portraitInfo("hajime", face, "classic")?.src)]);
       const people = ["hajime", "pakki", "sensu", "uezono", "dr_charcoal", "naru", "adam", "minto"];
-      const oldMaking = DB.manifest.making.filter(name => !/^(heat_|hajime_heat_scene)/.test(name));
+      const oldMaking = DB.manifest.making.filter(name => !name.startsWith("heat_"));
       const previous = [...new Set([
         ...oldMaking.map(makingUrl), img("ui/continue/backdrop_stage.png"), bgUrl("bg_tournament_stage"),
         ...people.flatMap(id => [faceIconUrl(id), ...DB.manifest.portraits[id].faces.map(face => portraitInfo(id, face)?.src)]),
@@ -171,9 +171,9 @@ await suite("craft-readiness", async check => {
     assert.equal(await page.locator(".bench").evaluate(node => node.inert), false);
   });
 
-  await check("mixed-shapes-keyboard-and-automatic-removal", async page => {
+  await check("cube-coals-keyboard-and-automatic-removal", async page => {
     await init(page);
-    // This fixture exercises unlocked mixed coals, independently of the lesson-gate tests.
+    // Resume a legacy mixed plan. The chosen cube shape must cover every coal, including the basket.
     await page.evaluate(() => {
       Object.assign(T.core.state.flags, { _coal_cube_learned: true, _coal_mix_unlocked: true });
       T.core.state.owned.push("cube_charcoal");
@@ -190,6 +190,7 @@ await suite("craft-readiness", async check => {
         window.requestAnimationFrame = fn => raf(() => fn(coalClock));
         Math.random = () => .5;
         window.cs = T.session.newSession("tournament");
+        cs.equip.charcoal = "cube_charcoal";
         cs.coalTypes = ["cube_charcoal", "flat_charcoal", "cube_charcoal"];
         window.before = JSON.stringify(T.core.state);
         T.session.openBench(cs);
@@ -206,8 +207,7 @@ await suite("craft-readiness", async check => {
       height: parseFloat(n.querySelector(".coal-sprite").style.height),
     })));
     assert.match(shapes[0].image, /heat_cube_cold/);
-    assert.match(shapes[1].image, /heat_flat_cold/);
-    assert(shapes[0].height > shapes[1].height, "キューブにフラットと同じ厚みを使った");
+    assert(shapes.every(shape => /heat_cube_cold/.test(shape.image) && shape.height === shapes[0].height), "旧混合の台も同じ形で焼き始める");
     // CRN09: 同じ秒に抽選された炭も、取り頃の開き始めは決まった間隔ずつ後ろへずれる（0→5.8秒、1→5.8+間隔、2→5.8+間隔×2）
     const gap = await page.evaluate(async () => (await import("./js/craft/heat_logic.js")).HEAT_TUNING.readyGap);
     await page.evaluate(() => { coalClock = 1000 + (5.8 + .5 * T.common.skill.window(cs) / 2) * 1000; });
@@ -216,7 +216,7 @@ await suite("craft-readiness", async check => {
     await page.locator('[data-test="coal-1"]').focus(); await page.keyboard.press("Enter");
     assert.equal(await page.locator('[data-test="coal-count"]').textContent(), "2 / 3");
     assert.match(await page.locator('[data-test="stored-coal-0"] .c-cold').getAttribute("style"), /heat_cube_cold/);
-    assert.match(await page.locator('[data-test="stored-coal-1"] .c-cold').getAttribute("style"), /heat_flat_cold/);
+    assert.match(await page.locator('[data-test="stored-coal-1"] .c-cold').getAttribute("style"), /heat_cube_cold/);
     // 3個目は放っておくと灰になって落ちる（取り頃の1.75倍）
     await page.evaluate(gap => { coalClock = 1000 + (5.8 + 2 * gap) * 1.8 * 1000; }, gap);
     await page.locator('[data-test="step-summary"]').waitFor();

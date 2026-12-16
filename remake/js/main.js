@@ -1,4 +1,5 @@
 // 起動: ステージの拡縮 → データ読込 → タイトル。
+import { usePortraitRenderer } from "./core/portrait-mode.js";
 import { installNoZoom } from "./core/no-zoom.js";
 import { installDoubleTapGuard } from "./core/double-tap-guard.js";
 import { installPcMode } from "./core/pc-mode.js";
@@ -7,7 +8,7 @@ import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
-import { initLayers, imageReady, FRAME_ART } from "./core/ui.js";
+import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
 import { preloadBgm, unlockAudio } from "./core/audio.js";
@@ -31,7 +32,7 @@ import { craftTest } from "./craft/test-controls.js";
 import { showTitle } from "./scenes/title.js";
 import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
 import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
-installNoZoom(); // ダブルタップによる拡大を止める（#2826。ピンチは禁止しない）
+installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
 installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zoom が入っていれば __suienNoZoom を見て自動で何もしない
 enableSeenLinePersistence(); // 既読SKIPの記録は本編でだけ端末に残す
@@ -42,6 +43,8 @@ try { const q = new URLSearchParams(location.search).get("debug"); if (q !== nul
 
 /** 廃止したDS風表示の選択（"normal"/"ds"）を保存していたキー。起動時に消す。 */
 export const LEGACY_TITLE_LAYOUT_KEY = "suien_title_layout";
+
+export { fadeRecoveryBgm };
 
 export function resumeAfterUpdate({ request = false } = {}) {
   const canResume = state && document.body.dataset.screen !== "title" &&
@@ -55,6 +58,7 @@ export function resumeAfterUpdate({ request = false } = {}) {
 }
 
 export async function boot() {
+  if (usePortraitRenderer()) document.documentElement.dataset.vtOnly = "on";
   initStageFit($("#stage")); // 画面の当て方は共通部品（core/stage-fit.js・#3076）
   installRotateGuard(); // 縦持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
@@ -175,7 +179,10 @@ export async function boot() {
   installStaleModuleRecovery({
     canResume: () => resumeAfterUpdate(),
     requestResume: () => resumeAfterUpdate({ request: true }),
-    reload: () => location.reload(),
+    reload: async () => {
+      await fadeRecoveryBgm();
+      location.reload();
+    },
   });
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   $("#boot").classList.add("done");

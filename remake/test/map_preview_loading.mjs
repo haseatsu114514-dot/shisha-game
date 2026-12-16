@@ -152,7 +152,7 @@ const overrides = {
   "stats.js": { AFFINITY_RANK_PTS: [0, 9, 20, 33, 48, 66], affinityLevel: () => 0, earnStat: noop, gainAffinity: noop, STAMINA_LOW: 20 },
   "growth.js": { growthEnabled: () => false, hidaneTotal: () => 0 },
   "state.js": { state, STAT_KEYS: [], config: {}, save: noop, timeOfDay: () => (state.slot ? "night" : "day") },
-  "audio.js": { SE: { click: noop, select: noop }, setRainAmbience: noop },
+  "audio.js": { SE: { click: noop, select: noop }, setRainAmbience: noop, stopBgm: noop },
   "transition-kit.js": { reducedMotion: () => false },
   "scene-motions.js": { trainRide: noop },
   "train-icon.js": { TRAIN_ICON_SVG: "<svg/>" },

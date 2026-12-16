@@ -1,0 +1,24 @@
+/* 水入れの絵だけ。本編のボタン、目盛りとガラスの配置はそのまま。 */
+.astra-water .vtc-w-body { opacity: .97; }
+.astra-water .vtc-w-deep { opacity: .68; }
+.astra-water .vtc-w-bubbles circle {
+  fill: inherit;
+  stroke: #edffff;
+  stroke-width: 2.3;
+}
+.astra-water .vtc-w-stream, .astra-water .vtc-w-spill {
+  opacity: .92;
+  stroke: #ecffff;
+  stroke-opacity: .9;
+  stroke-width: 1.9;
+  stroke-dasharray: 12 33 25 64;
+  filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vtc-water-pic.pouring .astra-water .vtc-w-stream,
+  .vtc-water-pic.pouring .astra-water .vtc-w-spill,
+  .vtc-water-pic.draining .astra-water .vtc-w-spill {
+    animation: astra-water-glints .23s linear infinite;
+  }
+}
+@keyframes astra-water-glints { to { stroke-dashoffset: -134; } }

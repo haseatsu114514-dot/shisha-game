@@ -13,14 +13,22 @@ const browser = await chromium.launch({ headless: true,
 const errors = [];
 
 async function open(viewport, name, reducedMotion = "no-preference", variant = null) {
+  const portrait = viewport.height > viewport.width, trainCase = name.startsWith("train-");
   const context = await browser.newContext({ viewport, reducedMotion,
-    ...(shots ? { recordVideo: { dir: shots, size: viewport } } : {}),
+    ...(shots && (portrait || !trainCase) ? { recordVideo: { dir: shots, size: viewport } } : {}),
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(`${name}: ${e.message}`));
+  const oldRequests = [];
+  if (trainCase) page.on("request", request => {
+    if (/\/motions\/train\.js|\/ui\/transitions\/train\//.test(request.url())) oldRequests.push(request.url());
+  });
   const url = new URL(base);
   if (variant) url.searchParams.set("movar", variant);
-  await page.goto(url.href); await page.waitForSelector('[data-test="title-new"]');
+  if (portrait) url.searchParams.set("look", "vertical");
+  await page.goto(url.href);
+  if (portrait) await page.waitForFunction(() => window.__verticalLook?.scene() === "title");
+  else await page.waitForSelector('[data-test="title-new"]');
   await page.evaluate(async () => {
     const core = await import("./js/core/state.js"); core.newGame();
     const ui = await import("./js/core/ui.js");
@@ -109,7 +117,7 @@ async function open(viewport, name, reducedMotion = "no-preference", variant = n
     };
     document.addEventListener("keydown", (e) => { if (e.key === "Enter") audit.keys++; });
   });
-  return { context, page };
+  return { context, page, oldRequests };
 }
 
 async function checkScene(name, viewport, label, variant = null, stallPenFrames = false) {
@@ -201,70 +209,86 @@ async function checkScene(name, viewport, label, variant = null, stallPenFrames 
   }
 }
 
-// 電車（作り直しの c・TMG54）は実際のアニメーションを通常速度で測る。車両が画面を覆ってから場面を替える・時間帯の色・任意の乗客・保存不変を確認。
+// 在来線は走行音の間に到着先へ替える。縦の舞台では黒い幕の上に車窓を出し、往復で流れる向きを変える。
 async function checkTrains() {
+  const tall = { width: 390, height: 844 }, small = { width: 320, height: 568 }, wide = { width: 1280, height: 720 };
   const cases = [
-    ["normal", { width: 1280, height: 720 }, { cameo: null, tone: "night" }],
-    ...["samechan", "hiyori", "minto", "adam", "tsumugi", "ageha", "kumicho", "kuraudo"].map(cameo => [cameo, { width: 1280, height: 720 }, { cameo }]),
-    ["halloween", { width: 844, height: 390 }, { halloween: true, cameo: "samechan" }],
-    ["portrait", { width: 390, height: 844 }, { halloween: true, cameo: "hiyori" }],
-    ["slow-arrival", { width: 1280, height: 720 }, { cameo: null, delay: 1300 }],
-    ["missing-crowd", { width: 1280, height: 720 }, { cameo: null, unavailable: true }],
+    ["portrait", tall, 0, { from: "home", to: "widehanga" }],
+    ["portrait-night", small, 1600, { from: "widehanga", to: "home", tone: "night" }],
+    ["portrait-calm", small, 0, { from: "home", to: "widehanga" }, true],
+    ["normal", wide, 0],
+    ["slow-arrival", wide, 1600],
   ];
   const selectedCases = cases.filter(c => !process.env.TRAIN_CASE_FILTER || c[0] === process.env.TRAIN_CASE_FILTER);
   assert(selectedCases.length, "TRAIN_CASE_FILTER matched no case");
-  for (const [name, viewport, options] of selectedCases) {
-    const { page, context } = await open(viewport, `train-${name}`);
+  for (const [name, viewport, delay, route, calm = false] of selectedCases) {
+    const { page, context, oldRequests } = await open(viewport, `train-${name}`);
     try {
-      if (options.unavailable) await page.route("**/ui/transitions/train/crowd_*.webp", route => route.fulfill({ status: 404, body: "test missing image" }));
-      if (name === "normal") await page.evaluate(async () => (await import("./js/core/mg-kit.js")).setMotionPalette("free"));
-      await page.evaluate(options => {
+      await page.evaluate(async ({ delay, route, calm }) => {
+        const { SE } = await import("./js/core/audio.js");
+        const train = SE.train;
         T.core.state.chapter = 2;
-        window.trainAudit = { mid: 0, opacity: null, done: false, before: JSON.stringify(T.core.state), start: performance.now() };
-        // 画面の四隅と中央が、どれも車両（.train-car）の下にあるか（切り口の外が見えたまま場面を替えない）
-        const coveredPoints = () => {
-          const r = document.getElementById("stage").getBoundingClientRect();
-          const pts = [[r.left + 2, r.top + 2], [r.right - 3, r.top + 2], [r.left + 2, r.bottom - 3], [r.right - 3, r.bottom - 3], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
-          return pts.filter(([x, y]) => document.elementsFromPoint(x, y).some(n => n.classList?.contains("train-car"))).length;
-        };
+        if (calm) document.body.classList.add("reduce-shake");
+        const before = JSON.stringify(T.core.state), start = performance.now();
+        const selector = '[data-transition="train-fade"]';
+        window.trainAudit = { mid: 0, sound: [], opacity: null, done: false };
+        SE.train = seconds => { trainAudit.sound.push(seconds); train(seconds); };
         window.trainRun = T.motions.trainRide(async () => {
-          trainAudit.mid++;
-          const node = document.querySelector(".mo-train");
-          trainAudit.opacity = Number(getComputedStyle(node).opacity);
-          trainAudit.covering = T.transitions.isCovering();
-          trainAudit.points = coveredPoints();
-          trainAudit.flag = node.dataset.covered;
-          if (options.delay) await new Promise(r => setTimeout(r, options.delay));
-          document.getElementById("bg").style.backgroundColor = "rgb(9, 7, 19)";
-        }, options).then(() => {
-          trainAudit.elapsed = performance.now() - trainAudit.start;
-          trainAudit.unchanged = trainAudit.before === JSON.stringify(T.core.state);
-          trainAudit.done = true;
-        });
-      }, options);
-      await page.waitForFunction(() => window.trainAudit.opacity === 1);
+          const node = document.querySelector(selector);
+          const style = getComputedStyle(node), rect = node.getBoundingClientRect();
+          const stage = node.parentElement.getBoundingClientRect();
+          Object.assign(trainAudit, {
+            mid: trainAudit.mid + 1, opacity: Number(style.opacity), color: style.backgroundColor,
+            covering: T.transitions.isCovering(), children: node.childElementCount,
+            coversStage: rect.width === stage.width && rect.height === stage.height,
+          });
+          const arrival = delay && new Promise(resolve => setTimeout(resolve, delay));
+          if (route) {
+            const car = document.querySelector(`#vt-motion > ${selector} > .local-train`);
+            const transform = layer => getComputedStyle(car.querySelector(`.local-train-${layer}`)).transform;
+            const x = layer => new DOMMatrixReadOnly(transform(layer)).m41;
+            const far = x("skyline"), near = x("near"), cabin = transform("cabin");
+            // 通常速度のまま、同じ時間で進んだ実際の距離を比べる。
+            await new Promise(resolve => setTimeout(resolve, 240));
+            trainAudit.window = {
+              tone: car.dataset.tone, to: car.dataset.to,
+              far: x("skyline") - far, near: x("near") - near, still: cabin === transform("cabin"),
+              visible: getComputedStyle(car).visibility === "visible" && Number(getComputedStyle(car).opacity) > 0,
+              full: Math.abs(rect.width - innerWidth) <= 1 && Math.abs(rect.height - innerHeight) <= 1,
+            };
+          }
+          if (arrival) await arrival;
+          trainAudit.coveredAtArrival = node.isConnected && Number(getComputedStyle(node).opacity) === 1 && T.transitions.isCovering();
+        }, route).then(() => {
+          Object.assign(trainAudit, { elapsed: performance.now() - start, done: true,
+            unchanged: before === JSON.stringify(T.core.state), overlays: document.querySelectorAll(selector).length,
+            coveringAfter: T.transitions.isCovering(),
+          });
+        }).catch(error => { trainAudit.error = error.message; }).finally(() => { SE.train = train; });
+      }, { delay, route, calm });
+      await page.waitForFunction(() => window.trainAudit.mid || window.trainAudit.error);
+      assert.equal(await page.evaluate(() => trainAudit.error), undefined);
       await page.keyboard.press("Enter");
-      const visible = await page.evaluate(() => ({
-        guests: document.querySelectorAll(".train-guest").length,
-        costumes: document.querySelectorAll(".train-costume").length,
-        backdrop: document.querySelectorAll(".mo-train .mo-back").length,
-        tone: document.querySelector(".mo-train").dataset.tone,
-        keys: audit.keys,
-      }));
-      assert.deepEqual(visible, { guests: options.cameo ? 1 : 0, costumes: options.halloween ? 2 : 0, backdrop: 0, tone: options.tone || "day", keys: 0 });
-      if (options.unavailable) assert.equal(await page.locator('.mo-train image[href*="/transitions/train/"]').count(), 0);
-      if (shots) await page.screenshot({ path: `${shots}/train-${name}-covered.png` });
-      await page.waitForFunction(() => trainAudit.done);
-      const result = await page.evaluate(() => ({ ...trainAudit,
-        overlays: document.querySelectorAll(".mo-train").length, coveringAfter: T.transitions.isCovering() }));
-      assert.equal(result.mid, 1); assert.equal(result.opacity, 1); assert.equal(result.covering, true);
-      assert.equal(result.unchanged, true); assert.equal(result.overlays, 0); assert.equal(result.coveringAfter, false);
-      assert.equal(result.points, 5, `${name}: the car covers all corners before the scene changes`); assert.equal(result.flag, "1");
-      // 乗っている時間は「最短 C_RIDE（train.js の 900ms）と場面の差し替え（mid）の長い方」。わざと遅らせた
-      // 到着（delay）は、最短を超えた分だけ全体が延びるのが仕様なので、その分だけ上限に足す（演出自体の余裕は同じ）。
-      const budget = 2800 + Math.max(0, (options.delay || 0) - 900);
-      assert(result.elapsed < budget, `${name}: ${result.elapsed}ms took too long (budget ${budget}ms)`);
-      await page.keyboard.press("Enter"); assert.equal(await page.evaluate(() => audit.keys), 1);
+      assert.equal(await page.evaluate(() => audit.keys), 0);
+      if (shots && route) {
+        await page.waitForFunction(() => trainAudit.window || trainAudit.error);
+        await page.screenshot({ path: `${shots}/train-${name}-covered.png` });
+      }
+      await page.waitForFunction(() => trainAudit.done || trainAudit.error);
+      const { elapsed, window: view, ...result } = await page.evaluate(() => trainAudit);
+      assert.deepEqual(result, { mid: 1, sound: [1.34], opacity: 1, color: "rgb(0, 0, 0)", done: true,
+        covering: true, children: route ? 1 : 0, coversStage: true, coveredAtArrival: true, unchanged: true, overlays: 0, coveringAfter: false });
+      if (route) {
+        const { far, near, ...car } = view;
+        const direction = route.to === "home" ? 1 : -1;
+        assert.deepEqual(car, { tone: route.tone ?? "day", to: route.to, still: calm, visible: true, full: true });
+        assert(far * direction > 0 && near * direction > far * direction, `${name}: 遠景 ${far}px、手前 ${near}px`);
+        assert.equal(await page.locator("#vt-motion > *").count(), 0);
+      }
+      assert.deepEqual(oldRequests, []);
+      assert(elapsed < 2400 + delay, `${name}: ${elapsed}ms`);
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(() => audit.keys), 1);
       if (name === "normal") {
         const policy = await page.evaluate(async () => {
           const { trainPassengers } = await import("./js/motions/train-passengers.js");
@@ -288,23 +312,36 @@ async function checkTrains() {
         assert.deepEqual(policy, { seen: ["adam", "hiyori", "minto", "samechan", "tsumugi"], inbound: ["ageha", "kumicho", "kuraudo"], invalidRoute: null, invalidCity: null, unknownInbound: null, occasional: true, stable: true,
           chapter1: null, unknown: null, seasonal: true, ordinary: false, chapter3: false, unchanged: true });
       }
-      console.log(`PASS train ${name}: ${Math.round(result.elapsed)}ms, slide/cover/cleanup/save`);
+      console.log(`PASS train ${name}: ${Math.round(elapsed)}ms, fade/sound/cleanup/save`);
     } finally { await context.close(); }
   }
   if (process.env.TRAIN_CASE_FILTER) return;
-  for (const mode of ["skip", "reduced", "turbo", "exception"]) {
-    const { page, context } = await open({ width: 1280, height: 720 }, `train-${mode}`, mode === "reduced" ? "reduce" : "no-preference");
+  for (const viewport of [tall, wide]) for (const mode of ["skip", "reduced", "turbo", "exception"]) {
+    const { page, context, oldRequests } = await open(viewport, `train-${mode}`, mode === "reduced" ? "reduce" : "no-preference");
     try {
       const result = await page.evaluate(async mode => {
         if (mode === "skip") document.body.classList.add("vn-skip");
         if (mode === "turbo") window.__remake.vnTest.turbo = true;
-        let mid = 0, rejected = false;
-        try { await T.motions.trainRide(() => { mid++; if (mode === "exception") throw Error("expected train failure"); }); }
+        const { SE } = await import("./js/core/audio.js");
+        const sound = [];
+        SE.train = seconds => sound.push(seconds);
+        let mid = 0, rejected = false, covered, car;
+        try { await T.motions.trainRide(() => {
+          mid++;
+          covered = T.transitions.isCovering();
+          car = !!document.querySelector("#vt-motion .local-train");
+          if (mode === "exception") throw Error("expected train failure");
+        }); }
         catch (e) { if (e.message !== "expected train failure") throw e; rejected = true; }
-        return { mid, rejected, overlays: document.querySelectorAll(".mo-train").length, covering: T.transitions.isCovering() };
+        return { mid, rejected, covered, car, sound, overlays: document.querySelectorAll('[data-transition="train-fade"], .local-train').length, covering: T.transitions.isCovering() };
       }, mode);
-      assert.deepEqual(result, { mid: 1, rejected: mode === "exception", overlays: 0, covering: false });
-      console.log(`PASS train ${mode}`);
+      const played = mode === "skip" || mode === "exception";
+      assert.deepEqual(result, { mid: 1, rejected: mode === "exception", covered: played, car: played && viewport === tall,
+        sound: played ? [1.34] : [], overlays: 0, covering: false });
+      assert.deepEqual(oldRequests, []);
+      await page.keyboard.press("Enter");
+      assert.equal(await page.evaluate(() => audit.keys), 1);
+      console.log(`PASS train ${mode} ${viewport.width}×${viewport.height}`);
     } finally { await context.close(); }
   }
 }
@@ -487,9 +524,9 @@ async function checkShiftSign() {
 
 try {
   await checkTrains();
+  if (!process.argv.includes("--train-only")) {
   await checkShinkansen();
   await checkFlights();
-  if (!process.argv.includes("--train-only")) {
   const desktop = { width: 1280, height: 720 }, mobile = { width: 844, height: 390 };
   const { page: auditPage, context: auditContext } = await open(desktop, "pen-audit");
   try {

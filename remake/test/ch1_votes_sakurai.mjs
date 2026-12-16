@@ -15,9 +15,11 @@ function craft({ holes = null, heat = 86, pull = 100, stats = BASE_STATS, care =
     pull: { score: pull, ...(attack.includes(1) ? { attack: true } : {}) }, stats: { ...stats },
     careHistory: care.map((score, i) => ({ score, ...(attack.includes(i + 2) ? { attack: true } : {}) })), total: 90 };
 }
-function match(cs, style = "sakurai", personalBallots = true) {
+// 審査の仕組み（各回の本命・最後の1点の決め手）を見る試験なので、見せる票を詰める前の配り方で照合する。
+// 接戦の配り方（VBD04）は末尾でまとめて確かめる。
+function match(cs, style = "sakurai", personalBallots = true, closeRace = false) {
   const attempt = {};
-  beginCh1Votes(attempt, { style, personalBallots });
+  beginCh1Votes(attempt, { style, personalBallots, closeRace });
   for (let round = 0; round < 4; round++) {
     assert.equal(castCh1Votes(attempt, round, cs), true);
     assert.equal(castCh1Votes(attempt, round, cs), false, "二重投入しない");
@@ -197,6 +199,21 @@ for (const base of [70, 80, 90]) {
   assert.equal(voteStyleFrom({ craftVersion: "renewal" }, "?vote=sakurai"), "sakurai");
   assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, "?vote=classic&look=neo"), "classic");
   assert.equal(voteStyleFrom({ craftVersion: "sakurai" }, "?vote=oops"), "sakurai");
+}
+
+// 接戦の配り方（VBD04）: 新しい試合は、審査の票で決まる順位をそのまま、見せる票の差を詰める。
+for (const style of ["sakurai", "classic"]) {
+  for (const settings of [{}, { heat: 70, care: [97, 97] }, { heat: 70, care: [97, 97], attack: [1, 2, 3] },
+    { heat: 70, pull: 65, care: [95, 100] }, { heat: 95, pull: 65, care: [99, 96] }, { heat: 60, pull: 60, care: [60, 60] }]) {
+    const cs = craft(settings);
+    const judging = match(cs, style), close = match(cs, style, true, true);
+    assert.deepEqual(close.result.rows.map(row => row.id), judging.result.rows.map(row => row.id), `${style}: 順位は審査の票と同じ`);
+    for (const judge of CH1_JUDGES) assert.equal(Object.values(close.votes[judge]).reduce((a, b) => a + b, 0), 10);
+    assert.equal(close.result.rows.reduce((a, b) => a + b.points, 0), 34);
+    const [first, second] = close.result.rows;
+    assert(first.points - second.points >= 1 && first.points - second.points <= 3, `${style}: 1位と2位は1〜3点差`);
+    assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千須の最後の1点ははじめへ");
+  }
 }
 
 console.log("PASS: Chapter 1 Sakurai-style votes (per-round, judge focus, attack band, last point, style switch)");

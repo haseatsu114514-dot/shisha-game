@@ -5,7 +5,7 @@ import { newState } from "../core/state.js";
 import { el } from "../core/util.js";
 import { mountTrpgCampaign } from "./campaign-view.js";
 import { mountTrpgRecruitment } from "./club-view.js";
-import { loadTrpgClubResources } from "./index.js";
+import { loadTrpgShelf } from "./index.js";
 import { TRPG_TRIAL_PRESETS, trpgTrialState } from "./trial-state.js";
 
 export { TRPG_TRIAL_PRESETS, trpgTrialState };
@@ -48,7 +48,7 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
     // 本編では街で会って誘う。試遊では、まだ誘っていない人がいる時だけ、本棚から会いに行ける。
     const canRecruit = resources.catalog.participants.some(person => person.interested === true && !owner.trpg.club.members[person.id]);
     controller = mountTrpgCampaign(host, {
-      getState: () => owner, save: () => true, closeLabel: from ? (exitLabel || "閉じる") : "試遊の設定へ", signal, resources: null,
+      getState: () => owner, save: () => true, closeLabel: from ? (exitLabel || "閉じる") : "試遊の設定へ", signal, resources,
       visitMember: canRecruit ? async (personId, shared, visitSignal) =>
         mountTrpgRecruitment(host, { getState: () => owner, personId, ...shared, save: () => true, signal: visitSignal }).finished : null,
     });
@@ -78,7 +78,7 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
 
   // ready は、最初の本棚が画面に出た時に解決する。
   const ready = (async () => {
-    resources ||= await loadTrpgClubResources({ signal });
+    if (!resources?.scenarios) resources = await loadTrpgShelf({ signal, shared: resources });
     if (disposed) return;
     if (from) openFrom(from); else open(preset);
     await controller?.ready;

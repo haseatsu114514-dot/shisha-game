@@ -31,7 +31,7 @@ export const TRPG_THEME_BGM = Object.freeze({
   magic: "bgm_trpg_magic",     // fading-familiar
   fox: "bgm_trpg_fox",         // fox-market
   stage: "bgm_trpg_stage",     // stage-ghost
-  castle: "bgm_trpg_castle",   // moonflower-encore
+  castle: "bgm_trpg_stage",    // moonflower-encore（吸血鬼バンドの古城に Death Waltz）
   sparkle: "bgm_purikura",     // purikura-hero: 既存のプリクラ曲
   mansion: "bgm_trpg_mansion", // doll-requiem
 });

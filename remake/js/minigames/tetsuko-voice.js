@@ -14,7 +14,7 @@ function pack(slot, groups) {
 
 const GREETING = {
   calm: pack("greet:calm", [
-    [3, ["来た。となり、あけといた", "遅いぞ。席は、あけてある", "まあ、入れ。今日は機嫌がいい"]],
+    [3, ["来た。隣、あけといた", "遅いぞ。席は、あけてある", "まあ、入れ。今日は機嫌がいい"]],
     [4, ["そこ座れ。急がなくていい", "来たのか。……別に、待ってない", "今日も、この席だ"]],
     [5, ["おかえり、くらい言ってやる", "きみの足音、もう覚えた"]],
   ]),
@@ -24,7 +24,7 @@ const GREETING = {
     [5, ["きみの体温で寝る。動かないで", "隣で寝ていい。狭いけど", "枕は、きみの膝でいい"]],
   ]),
   playful: pack("greet:playful", [
-    [3, ["きょうは先につかまえるからな", "逃げるなよ。今日は本気だ", "先に動いたほうが、勝ちだろ", "逃げる暇は、やらない"]],
+    [3, ["今日は先に捕まえるからな", "逃げるなよ。今日は本気だ", "先に動いたほうが、勝ちだろ", "逃げる暇は、やらない"]],
     [4, ["そのひょろひょろ、こっちへ回せ", "三回は付き合う。そのあと寝る"]],
     [5, ["勝たせてやる。たまに、な", "捕まえたら、離さないから"]],
   ]),
@@ -57,7 +57,7 @@ const CARE = {
     [5, ["うまくて、ちょっと怒れない", "うまい。……礼は、喉で鳴らす"]],
   ]),
   catch: pack("care:catch", [
-    [3, ["つかまえた。しばらく、俺のだ", "遅い。獲物は、俺のだ", "離すな。まだ遊んでる"]],
+    [3, ["捕まえた。しばらく、俺のだ", "遅い。獲物は、俺のだ", "離すな。まだ遊んでる"]],
     [4, ["勝った。今日のボスは、俺", "この棒は、没収だ"]],
     [5, ["捕まえた相手は、逃がさない", "……きみの指、あったかい", "獲物は、離さない主義だ"]],
   ]),
@@ -100,7 +100,7 @@ const WISH = {
     [5, ["一口じゃ、足りないだろ", "きみの手からが、うまい", "袋の音、俺は聞き逃さない"]],
   ]),
   watch: pack("wish:watch", [
-    [3, ["何もするな。となりにいろ", "動かなくていい。そこにいろ", "沈黙が、いちばん楽だ"]],
+    [3, ["何もするな。隣にいろ", "動かなくていい。そこにいろ", "沈黙が、いちばん楽だ"]],
     [4, ["話しかけなくていい。隣でいい", "忙しいなら、帰れ。……嘘"]],
     [5, ["ただ、いろ。それが望みだ", "きみの気配で、じゅうぶん"]],
   ]),
@@ -110,6 +110,12 @@ const WISH = {
     [5, ["きみの選んだ物なら、使う", "……隣に、座れるやつ"]],
   ]),
 };
+
+const LONELY = pack("lonely", [
+  [3, ["……今日は、誰も来ないな", "隣、あけといたのに"]],
+  [4, ["俺が呼んだら、返事くらいしろよ"]],
+  [5, ["……みんなが来るまで、ここにいろ"]],
+]);
 
 const PLAY = pack("play", [
   [3, ["遅い。もっと振れ", "その先から、目を離すな"]],
@@ -124,7 +130,7 @@ const SHY = pack("shy", [
 ]);
 
 const SULK = pack("sulk", [
-  [3, ["いまはさわるな。となりにいるのは、いい", "今は触るな。見てる分には、許す", "しつこい。少し、離れろ"]],
+  [3, ["今は触るな。隣にいるのは、いい", "今は触るな。見てる分には、許す", "しつこい。少し、離れろ"]],
   [4, ["機嫌は、自分で直す", "黙って、隣にいろ"]],
   [5, ["手は止めろ。そこにいるのは、いい", "……あとで、なでるのは許す", "怒ってない。……ちょっとだけだ"]],
 ]);
@@ -151,7 +157,7 @@ const CATALOG = Object.freeze([
   ...Object.values(GREETING).flat(),
   ...Object.values(CARE).flat(),
   ...Object.values(WISH).flat(),
-  ...PLAY, ...SHY, ...SULK, ...LAP, ...JEALOUS_IN, ...JEALOUS_OUT,
+  ...LONELY, ...PLAY, ...SHY, ...SULK, ...LAP, ...JEALOUS_IN, ...JEALOUS_OUT,
 ]);
 
 /** 検査用。画面の選択と同じ並び（slot・届く肉球・文）。 */
@@ -193,6 +199,7 @@ export function tetsukoThought(session, reaction) {
   if (reaction.shy) return pick(session, SHY);
   if (reaction.kind === "open") return pick(session, jealousOnArrival(session) ? JEALOUS_IN : GREETING[session.mood]);
   if (reaction.id === "ask") return pick(session, WISH[session.wish?.kind]);
+  if (reaction.id === "lonely" && session.stage >= 3) return pick(session, LONELY);
   if (reaction.pose === "lap") return pick(session, LAP);
   if (reaction.kind === "leave" && jealousOnLeave(session)) return pick(session, JEALOUS_OUT);
   if (reaction.kind === "play") return pick(session, PLAY);

@@ -29,7 +29,7 @@ export const PERK_HELP = Object.freeze({
   stamina: "最大体力が増える", sleep: "寝た時の体力の戻りが増える", charm: "好感度が上がりやすい", stage: "大会の審査員の第一印象が上がる",
   heat: "炭焼き・熱管理のジャスト帯が広がる", pull: "吸い出しのジャスト帯が広がる", dodge: "蒸らしで雑念に当たりにくくなる", breath: "リフレッシュの範囲が広がる",
   floorRare: "店番にレア客が来やすくなる", floorTop: "店番でトップ替えを頼まれやすくなる",
-  floorMatch: "店番のシャッフルで注文に合うミックスが出やすくなる",
+  floorMatch: "店番のリロードで注文に合うミックスが出やすくなる",
   gauge: "作りのゲージがゆっくりになる", leaf: "吸いすぎても葉が傷みにくい", tongue: "フレーバーの熟練度が伸びやすい", coal: "炭の熱が下がりにくい",
   exp: "もらえる経験値が増える（レベルが早く上がる）", luck: "パッキースロットで揃った時の経験値が増える",
 });
@@ -45,9 +45,10 @@ export const HELP_PAGES = Object.freeze([
   { id: "fire", title: "火種", build: () => el("div", [
     el("ul.gh-list", [
       row(fire("any"), HIDANE_NAME.any, "白いマス（能力・スキル・人のマス）に使える。色のマスには使えない"),
-      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」を灯す火。どの色でも灯せる"),
+      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」だけに使う。どの色でも灯せる"),
     ]),
-    el("p.gh-note", { text: "払う時は火種が先。色の火は、まだ灯していない色のマスの数ぶんを取っておき、余った分をその色の盤のマスに使う。" }),
+    // 火種はふつうのマス、色の火は色のマスだけ（2026-12-11 SBD169）。色の火が使い道なく余らないよう、持てる数を決めてある（core/growth-color.js）
+    el("p.gh-note", { text: "色の火は、まだ灯していない色のマスの数まで持てる。超える分は火種でもらう。" }),
     el("p.gh-note", { text: `色の火は各色${COLOR_LIMIT}個まで。それより後の報酬は火種になる。くじの色の火は、通常の箱のラストワン賞で一度だけ。` }),
     el("h4.gh-sub", { text: "もらえる時" }),
     el("ul.gh-gains", [
@@ -64,7 +65,7 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の輪。同じ火種1で、伸びが2倍"),
     row(sample("stat", "feature", pic("icons/perk_heat.webp")), "✦のマス", "灯すと、できることが1つ増える"),
     row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角。火種2〜7。新しい技や便利"),
-    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。その人と♥5になると火種1で灯せて、すぐ身につく"),
+    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。条件を満たすと火種1で灯せて、すぐ身につく（ライバルは1対1で勝つと）"),
     row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形。色の火1つで灯す。先の道が開き、このマスの力も入る"),
   ]) },
   // 人のマス（旧 授業。SBD140→SBD163）: 灯すまでの順番と札の下の印。盤の右のパネルの図と同じ順番
@@ -72,9 +73,8 @@ export const HELP_PAGES = Object.freeze([
     row(el("span.gh-key", { text: "1" }), "出会う", "会うまでは「?」の影絵。誰のマスかは伏せてある"),
     row(el("span.gh-key", { text: "2" }), "♥5まで仲良くなる", "スミさんなど、仲の良さを問わない人もいる"),
     row(el("span.gh-key", { text: "3" }), "盤で灯す", "道をつなげて火種1で灯す。灯したらすぐ身につく"),
-    row(el("span.gh-tag.gb-lesson-tag.t-heart", { text: "♥4/5" }), "仲良くなる途中", "札の下の印。♥が届くと灯せる"),
-    row(el("span.gh-tag.gb-lesson-tag.t-heart.only", { text: "あと♥1" }), "あとは♥だけ", "道は届いた。札が桃色に脈打つ"),
-    row(el("span.gh-tag.gb-lesson-tag.t-road", { text: "♥達成" }), "あとは道だけ", "仲は足りた。盤の道をつなごう"),
+    row(el("span.gh-key", { text: "VS" }), "ライバルは勝負", "ライバルのマスは、1対1のバトルで勝つと灯せる。好感度は関係ない"),
+    row(el("span.gh-key", { text: "札" }), "条件の見方", "何が要るかは、札と右のパネルに文章で出る"),
     row(el("span.gh-tag.gb-lesson-tag.t-now", { text: "今" }), "今灯せる", "内省の時に、札を選んで「灯す」"),
   ]) },
   { id: "perks", title: "能力", build: () => el("div.gh-perks", Object.keys(BOARD_JA).map((k) => el(`section.gh-perk-col.b-${k}`, [
@@ -86,17 +86,16 @@ export const HELP_PAGES = Object.freeze([
   ]))) },
   { id: "states", title: "マスの状態", build: () => el("ul.gh-list", [
     row(sample("stat", "lit"), "灯した", "盤の色に光る"),
-    row(sample("stat", "pending"), "仮置き", "「決定」を押すまでは戻せる"),
+    row(sample("stat", "pending"), "組み直しで灯した", "組み直しの「決定」で確定する"),
     row(sample("stat", "ready"), "今灯せる", "明滅して、上に小さな火"),
     row(sample("stat", "far"), "道がまだ", "線でつながった隣を先に灯す。どの道から進んでもいい"),
-    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／♥が足りない"),
+    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／条件がまだ"),
   ]) },
   { id: "how", title: "操作", build: () => el("ul.gh-list.gh-plain", [
     row(el("span.gh-key", { text: "1" }), "マスを押す", "右に、灯すと何が変わるかが出る"),
-    row(el("span.gh-key", { text: "2" }), "「灯す」→「決定」", "選んだマスをもう一度押しても灯る。最後にまとめて決める"),
-    row(el("span.gh-key", { text: "◎" }), "目標にする", "欲しいマスに印。「目標まで灯す」で道をまとめて"),
-    row(el("span.gh-key", { text: "→" }), "近い目的地", "何も選んでいない時、右に近いスキルが3つ"),
-    row(el("span.gh-key", { text: "＋" }), "拡大・移動", "− 全体 ＋ と、ドラッグ・スクロール"),
+    row(el("span.gh-key", { text: "2" }), "「灯す」", "その場で灯って身につく。選んだマスをもう一度押しても灯る"),
+    row(el("span.gh-key", { text: "→" }), "近くのスキル", "何も選んでいない時、右に近いスキルが3つ。押すと道が浮かぶ"),
+    row(el("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => el("ul.gh-list.gh-plain", [
     row(el("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),
@@ -127,7 +126,7 @@ export async function openBoardHelp({ page = "flow" } = {}) {
   next.addEventListener("click", () => go(index + 1));
   draw();
   await modal({
-    title: "心得の盤の見方", className: "gboard-help",
+    title: "育成の見方", className: "gboard-help",
     body: el("div.gh", { dataset: { test: "board-help-pages" } }, [dots, el("div.gh-head", [title, el("div.gh-nav", [prev, next])]), body]),
     options: [{ label: "閉じる", value: true, primary: true, test: "board-help-close" }],
   });

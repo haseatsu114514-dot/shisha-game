@@ -3,14 +3,19 @@ import { recordTierClear, tierOpen } from "../core/play-tiers.js";
 // DJ ミニゲームを本編から開く部品（2026-11-01 DJS10・クラブSEAM DJS12）。遊びの本体は remake/previews/dj/ をそのまま同じ画面に重ねて使う。
 // ミニゲームは時間を使わない（#2113）: 行動・日付・お金・体力は変えない。記録は state.dj に残し、
 // 心得の盤の「遊びのご褒美」（SBD39・growth.js の claimPlayRewards）が state.dj.bestRank を読んで、寝る前に感覚の火種を1つ渡す。
-import { SETS } from "../../previews/dj/tracks.mjs";
+import { PARTIES, SETS } from "../../previews/dj/tracks.mjs";
 
 export const DJ_RANKS = Object.freeze(["C", "B", "A", "S"]);
 // tier: ミニゲームの三段階（#3779・core/play-tiers.js）。SET 1＝初級・SET 2＝中級・SET 3＝上級。
 // 段の「クリア」は、そのセットを B ランク以上で回しきること。解放は今までどおり（前のセットを1回回しきる）。
 const SET_TIERS = Object.freeze(["easy", "normal", "hard"]);
-export const DJ_SETS = Object.freeze(SETS.map((set, index) => Object.freeze({ id: index + 1, name: set.name, label: set.label, tracks: set.count, tier: SET_TIERS[index] })));
-/** セットの段を除いた説明（「入門・ズレなし」→「ズレなし」）。段の名前と並べる時に重ねない。 */
+export const DJ_SETS = Object.freeze(SETS.map((set, index) => Object.freeze({ id: index + 1, name: set.name, label: set.label, tracks: set.count, tier: SET_TIERS[index], party: set.party })));
+// 夏フェスは初級の別選曲。記録・段の解放は通常の SET 1 と共通にし、保存上のセットは3つに保つ。
+const festival = PARTIES.find(party => party.id === "festival");
+export const DJ_COURSES = Object.freeze([
+  DJ_SETS[0], Object.freeze({ ...DJ_SETS[0], name: festival.name, party: festival }), ...DJ_SETS.slice(1),
+]);
+/** セットの段を除いた説明（「入門・判定は広め」→「判定は広め」）。段の名前と並べる時に重ねない。 */
 export const djSetNote = set => String(set?.label || "").replace(/^(入門|本命|上級)・/, "");
 const rankIndex = rank => DJ_RANKS.indexOf(rank);
 const record = value => value && typeof value === "object" && !Array.isArray(value) ? value : null;
@@ -115,24 +120,24 @@ export function djNightChoices(value, window) {
 
 /** 本編の音量設定と、自分のモニターヘッドホン（VOL07・▶の判定の幅が前後¼拍広い）を DJ へ渡す URL。
  *  best: このセットの自己ベストの点（0〜100・無ければ付けない）。結果の板が「自己ベストまであと○点」を出す（DJF07）。 */
-export function djUrl(set, { muted = false, volume = 0.5, phones = false, phone = false, best = null } = {}) {
+export function djUrl(set, { party = null, muted = false, volume = 0.5, phones = false, best = null } = {}) {
   const url = new URL("../../previews/dj/index.html", import.meta.url);
   url.searchParams.set("set", String(set));
   url.searchParams.set("embed", "1");
+  if (set === 1 && party === festival.id) url.searchParams.set("party", party);
   if (muted) url.searchParams.set("mute", "1");
   if (Number.isFinite(volume)) url.searchParams.set("vol", String(Math.max(0, Math.min(1, volume))));
   if (phones === true) url.searchParams.set("phones", "1");
-  if (phone === true) url.searchParams.set("phone", "1"); // スマホ密度（表示だけ。判定・採点は変わらない）
   if (percent(best) !== null) url.searchParams.set("best", String(percent(best))); // 表示だけ。記録は本編の state.dj が正本
   return url.href;
 }
 
 /**
- * DJ を host（本編の #stage・1280×720）の上に重ねて開く。「戻る」か signal の中断で閉じる。
+ * DJ を縦画面のまま本編・EXTRA・デバッグの host に重ねる。「戻る」か signal の中断で閉じる。
  * セットを回しきるたびに onResult(result) を呼ぶ（もう一度遊べば何度でも）。
  * 戻り値: { results: [...] }。閉じたら iframe は片付ける。
  */
-export function runDjSet({ host, set = 1, signal = null, muted = false, volume = 0.5, phones = false, phone = typeof document !== "undefined" && document.documentElement.dataset.density === "phone", best = null, onResult = null } = {}) {
+export function runDjSet({ host, set = 1, party = null, signal = null, muted = false, volume = 0.5, phones = false, best = null, onResult = null } = {}) {
   if (!host || !DJ_SETS.some(item => item.id === set)) return Promise.reject(new Error("DJ set unavailable"));
   return new Promise(resolve => {
     const results = [];
@@ -142,9 +147,13 @@ export function runDjSet({ host, set = 1, signal = null, muted = false, volume =
     frame.title = `DJ ${DJ_SETS[set - 1].name}`;
     frame.dataset.test = "dj-frame";
     frame.setAttribute("allow", "autoplay");
-    // ステージいっぱいに重ねる（ワイドステージでは 1280 より広い）。DJ の板は中で枠の横幅に合わせて最大1600まで広がる（controller-fx.mjs）。
-    // iframe の中には safe-area（iPhone 横持ちのノッチ）が届かないので、ノッチの分だけ枠を内側に寄せ、端のデッキが欠けないようにする（base.css の --stage-safe-l/r）
-    Object.assign(frame.style, { position: "absolute", left: "var(--stage-safe-l, 0px)", top: "0", width: "calc(100% - var(--stage-safe-l, 0px) - var(--stage-safe-r, 0px))", height: "100%", border: "0", zIndex: "60", background: "#0b0812" });
+    // iframe 内では端末の safe area が取れない。親で上の切り欠きと下のホームバーを避ける。
+    Object.assign(frame.style, {
+      position: "absolute", left: "var(--stage-safe-l, 0px)", top: "env(safe-area-inset-top, 0px)",
+      width: "calc(100% - var(--stage-safe-l, 0px) - var(--stage-safe-r, 0px))",
+      height: "calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))",
+      border: "0", zIndex: "60", background: "#0b0812",
+    });
     let done = false;
     const finish = () => {
       if (done) return;
@@ -166,9 +175,7 @@ export function runDjSet({ host, set = 1, signal = null, muted = false, volume =
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });
     frame.addEventListener("load", () => { try { frame.contentWindow?.focus(); } catch { /* same origin only */ } }, { once: true });
-    const src = new URL(djUrl(set, { muted, volume, phones, phone, best }));
-    if (document.documentElement.dataset.look === "vertical") src.searchParams.set("layout", "auto");
-    frame.src = src.href;
+    frame.src = djUrl(set, { party, muted, volume, phones, best });
     host.append(frame);
   });
 }

@@ -56,7 +56,7 @@ export const PURIKURA_CHAR = Object.freeze({ minto: "minto", ageha: "ageha", tsu
  * プリ機のグリーンバックで抜いた写真（VPO22・VPO24。asset_sources/purikura-greenback-20261128/。2026-11-28 オーナー
  * 「文字が入ってない版のそのプリにする／再生成してもいい／背景選んだりプリクラらしさも入れたい」）。落書きを消してコマの背景を抜いた絵と、
  * 抜いたコマの位置（core/purikura-key-data.js。生成の道具が書く）。2回目からの撮影で「自分でらくがき」を選ぶと、
- * 選んだ背景の上にこの絵を重ね、その上に文字・スタンプ・ペンで描く（daily/purikura-studio.js）。この絵の無い写真は「自分でらくがき」を出さない。
+ * 選んだ背景の上にこの絵を重ね、その上に文字・スタンプ・ペンで描く（daily/purikura-studio.js）。この絵が無い場合は core/purikura-photo.js で立ち絵から落書き前のコマを組む。
  */
 export const purikuraKey = (cg) => (cg && Object.hasOwn(PURIKURA_KEY_PANELS, cg)
   ? { url: `img/cgs/purikura-key/${cg}.webp`, panels: PURIKURA_KEY_PANELS[cg] } : null);

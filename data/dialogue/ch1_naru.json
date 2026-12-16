@@ -188,19 +188,14 @@
           "text": "口に入れた時と、吐いた後でどう変わるか。そこまでイメージして作るのが、面白いんだ"
         },
         {
-          "type": "choice",
-          "prompt": "お菓子の組み立てについて聞かれている",
-          "id": "naru_first_nose",
-          "choices": [
-            {
-              "text": "お菓子から考えるんですね",
-              "next": "nose_wow"
-            },
-            {
-              "text": "（そんな作り方もあるのか）",
-              "next": "nose_bitter"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "お菓子の後味まで、煙にするんですね……！"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "そうそう。思った通りにならない時もあるけど、それも次のヒントになる"
         },
         {
           "speaker": "naru",
@@ -320,30 +315,6 @@
           {
             "type": "set_flag",
             "flag": "naru_first_bluff"
-          }
-        ],
-        "nose_wow": [
-          {
-            "speaker": "hajime",
-            "face": "surprise",
-            "text": "お菓子の後味まで、煙にするんですね……！"
-          },
-          {
-            "speaker": "naru",
-            "face": "smile",
-            "text": "そうそう。思った通りにならない時もあるけど、それも次のヒントになる"
-          }
-        ],
-        "nose_bitter": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（俺はフレーバーの名前から選んでた。完成した味を、先に思い浮かべるのか）"
-          },
-          {
-            "speaker": "naru",
-            "face": "smile",
-            "text": "難しく考えなくていい。お前が好きな菓子から、試してみろよ"
           }
         ],
         "early_lime_exchange": [
@@ -718,6 +689,7 @@
     },
     {
       "dialogue_id": "ch1_naru_third",
+      "comment": "#5258: 味覚不調の間（daily/taste-distant.js の tasteDistant。第2章DAY5の夜〜第3章の輪郭が戻るまで）だけ、味の言い当てを熱と炭の位置への気づきに替える（distant_first・distant_last）。第1章・発症前・回復後は現稿（taste_first・taste_last）。大会の前後（trust_before／after）は別に判定。ノート・記憶 naru_together・センスの報酬は共通。",
       "lines": [
         {
           "speaker": "naru",
@@ -740,14 +712,10 @@
           "text": "出されたシーシャを吸う。……途轍もなく甘い。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "だが、全く喉に引っかかる感じがなく、上品な後味が残る。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "……すごい。この甘さで、全然煙が重たくないんですね。どうやって……"
+          "type": "condition",
+          "condition_type": "taste_distant",
+          "next_true": "distant_first",
+          "next_false": "taste_first"
         },
         {
           "speaker": "naru",
@@ -770,24 +738,10 @@
           "text": "客の『美味しい』は優しいからな。作る側の遠慮なしが聞きたいんだ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "正直、悔しいくらい美味しいです"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……でも、最後のひと吸いだけ、ほんの少し焦げの気配がしました"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "たぶん、炭の最後の位置が"
-        },
-        {
-          "speaker": "naru",
-          "face": "surprise",
-          "text": "…………お前、それ気づくのか"
+          "type": "condition",
+          "condition_type": "taste_distant",
+          "next_true": "distant_last",
+          "next_false": "taste_last"
         },
         {
           "type": "condition",
@@ -827,6 +781,69 @@
         }
       ],
       "branches": {
+        "taste_first": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "だが、全く喉に引っかかる感じがなく、上品な後味が残る。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……すごい。この甘さで、全然煙が重たくないんですね。どうやって……"
+          }
+        ],
+        "distant_first": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（甘い。……その先が、やっぱり遠い）"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……煙、軽いですね。どうやって……"
+          }
+        ],
+        "taste_last": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "正直、悔しいくらい美味しいです"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……でも、最後のひと吸いだけ、ほんの少し焦げの気配がしました"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "たぶん、炭の最後の位置が"
+          },
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "…………お前、それ気づくのか"
+          }
+        ],
+        "distant_last": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "最後だけ、喉に熱が残りました"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "炭の位置、最後に少し変えました？"
+          },
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "……そこ、見てたのか"
+          }
+        ],
         "trust_before": [
           {
             "speaker": "naru",
@@ -1481,19 +1498,11 @@
           "text": "出発前に、KEMURIYAへ寄った。しばらく消えていた看板の灯りが、点いている。"
         },
         {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "おう。約束の一台か"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "それはドバイのあと。開けたって聞いたから"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "冷やかしかよ。……座れ。一台、出す"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_naru_reply_meal",
+          "next_true": "meal",
+          "next_false": "cup"
         },
         {
           "speaker": "",
@@ -1549,7 +1558,54 @@
           "type": "set_flag",
           "flag": "ch1_naru_after_return_done"
         }
-      ]
+      ],
+      "comment": "第3章の報告（ch3_naru_reconcile）で「帰ったら、一緒に飯を」を選んで読み終えた保存（_ch3_naru_reply_meal）だけ、看板の後を二人で食べる場面にする（#5257）。「約束の一台を」を選んだ保存と、記録のない保存は cup（現稿）。",
+      "branches": {
+        "meal": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "おう。腹、減ってるか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "うん。今日は飯から、だろ？"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "焼き目のついたサンドが二つ。俺がひと口かじると、なるも自分の分をかじった。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……バナナ、ずいぶん熟れてる。うまいな、これ"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "だろ。いいとこまで待ったんだよ"
+          }
+        ],
+        "cup": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "おう。約束の一台か"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "それはドバイのあと。開けたって聞いたから"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "冷やかしかよ。……座れ。一台、出す"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch1_naru_after_return_firstshop",

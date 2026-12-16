@@ -53,7 +53,10 @@ function showRecoveryNote({ canResume, onReload }) {
   go.textContent = canResume
     ? "読み込みに失敗しました ── タップで再読み込み（オートセーブから再開）"
     : "読み込みに失敗しました ── タップで再読み込み";
-  go.addEventListener("click", onReload);
+  go.addEventListener("click", () => {
+    go.disabled = true;
+    onReload();
+  });
   const close = document.createElement("button");
   close.type = "button";
   close.className = "update-close";

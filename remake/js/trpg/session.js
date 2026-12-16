@@ -2,6 +2,7 @@
 const copy = value => structuredClone(value);
 
 export const TEAMWORK_MAX = 2;
+export const BOOKMARK_ACTIONS = Object.freeze(["start", "ask", "endInterview", "inspect", "consult", "search", "interpret", "plan", "beginCheck", "reroll", "settleCheck"]);
 /** Character sheet stats. A PC's rating in the chosen stat replaces the flat base bonus. */
 export const STATS = Object.freeze(["eye", "hand", "talk", "nerve"]);
 /** The human player's seat: companions earn a spotlight when they act for the first time. */
@@ -48,6 +49,13 @@ export function buildPc(scenario, choices = {}, growth = 0) {
  */
 export const GROWTH_MAX = 2;
 export const growthOf = value => Number.isInteger(value) ? Math.max(0, Math.min(GROWTH_MAX, value)) : 0;
+/** 1卓を遊び終えるたびに全員の経験値が1増える。キャラクターの能力とは別に、判定に毎回加える。 */
+export const EXPERIENCE_STEPS = Object.freeze([1, 3, 6, 10]);
+export function trpgExperience(plays) {
+  const points = Number.isSafeInteger(plays) && plays > 0 ? plays : 0;
+  const bonus = EXPERIENCE_STEPS.filter(step => points >= step).length;
+  return { points, bonus, need: bonus < EXPERIENCE_STEPS.length ? EXPERIENCE_STEPS[bonus] - points : 0 };
+}
 /** Where an archetype's growth goes when the player does not place it: its best stat first, never past the maximum. */
 export function grownStats(builder, stats, growth = 0) {
   const grown = { ...stats };
@@ -147,7 +155,8 @@ function seededPick(seed, label) {
 export const SEARCH_RULED = Object.freeze({ success: 2, mixed: 1, trouble: 0 });
 
 export class TrpgSession {
-  constructor(scenario, { seed = Date.now(), profileId = null, pc = null, companions = {}, warmStart = false, growth = 0 } = {}) {
+  #restoring = false;
+  constructor(scenario, { seed = Date.now(), profileId = null, pc = null, companions = {}, warmStart = false, growth = 0, experience = 0 } = {}) {
     if (!scenario?.profiles?.length || scenario.profiles.length < 1) throw new Error("Missing traveler profiles");
     this.scenario = scenario;
     // The player's own character replaces the authored default on that seat; each companion brings the character they made.
@@ -171,7 +180,7 @@ export class TrpgSession {
     if (!profile) throw new Error("Unknown traveler profile");
     this.profile = profile;
     this.flow = scenario.flow || { prepare: ["aroma", "seat"], serve: ["approach"] };
-    this.rules = { exploreLimit: 6, pressureMax: 3, initialPressure: 0, inspectionPressure: 0,
+    this.rules = { exploreLimit: 3, pressureMax: 3, initialPressure: 0, inspectionPressure: 0,
       checkPressure: { success: 0, mixed: 1, trouble: 1 }, detourThreshold: 1, hypothesisBonus: 0,
       ...scenario.rules };
     this.rerollActor = scenario.cast.find(c => c.abilityType === "reroll")?.id || "hajime";
@@ -179,6 +188,7 @@ export class TrpgSession {
     this.warmStart = warmStart === true;
     this.state = {
       scenarioId: scenario.id, version: scenario.version, seed: Number(seed) >>> 0, phase: "cover",
+      experienceBonus: trpgExperience(experience).bonus,
       profileId: profile.id, clues: [], consulted: [], hypothesis: null,
       plan: Object.fromEntries(Object.values(this.flow).flat().map(field => [field, null])),
       pressure: this.rules.initialPressure, teamwork: 2, heat: 0, momentum: 0, heatLog: [], extraQuestions: 0, hints: {},
@@ -206,6 +216,17 @@ export class TrpgSession {
     this.state.heatLog.push({ amount: gained, reason, heat: this.state.heat, tier: tiers ? heatTier(this.state.heat) : 0 });
   }
   snapshot() { return copy(this.state); }
+  // 旧しおりで既に調べた場所や振り直した目はそのまま復元する。続きからの操作は現行ルール。
+  restore(actions) {
+    this.require("cover");
+    this.#restoring = true;
+    try {
+      for (const [key, ...args] of actions) {
+        if (!BOOKMARK_ACTIONS.includes(key)) throw new Error("Unknown bookmarked action");
+        this[key](...args);
+      }
+    } finally { this.#restoring = false; }
+  }
   require(phase) {
     if (this.state.phase !== phase || this.state.pending) throw new Error("Action unavailable in this phase");
   }
@@ -245,7 +266,8 @@ export class TrpgSession {
     const spot = this.scenario.spots.find(s => s.id === id);
     if (!spot) throw new Error("Unknown investigation spot");
     const fresh = !this.state.clues.includes(id);
-    if (fresh && this.state.clues.length >= this.rules.exploreLimit) throw new Error("Investigation limit reached");
+    const limit = this.#restoring ? (this.rules.inspectionPressure ? 4 : 6) : this.rules.exploreLimit;
+    if (fresh && this.state.clues.length >= limit) throw new Error("Investigation limit reached");
     if (fresh) {
       this.state.clues.push(id);
       this.state.pressure = Math.min(this.rules.pressureMax, this.state.pressure + this.rules.inspectionPressure);
@@ -262,7 +284,7 @@ export class TrpgSession {
 
   interpret(id) {
     this.require("explore");
-    if (this.state.clues.length < 3) throw new Error("Collect three clues before discussing the plan");
+    if (this.state.clues.length < this.rules.exploreLimit) throw new Error("Collect three clues before discussing the plan");
     if (!this.scenario.hypotheses.some(h => h.id === id)) throw new Error("Unknown hypothesis");
     this.state.hypothesis = id;
     this.state.phase = this.flow.twist ? "twist" : "prepare";
@@ -282,14 +304,15 @@ export class TrpgSession {
   search() {
     this.require("explore");
     if (this.state.search) throw new Error("Already searched");
-    if (this.state.clues.length < 3) throw new Error("Collect three clues before a closer look");
+    if (this.state.clues.length < this.rules.exploreLimit) throw new Error("Collect three clues before a closer look");
     const { seat, stat, base } = this.searchBase();
     const dice = ["search:a", "search:b"].map(label => seededPick(this.state.seed, label) % DICE.sides + 1);
-    const outcome = outcomeOf(dice, base);
+    const experienceBonus = this.state.experienceBonus, bonus = base + experienceBonus;
+    const outcome = outcomeOf(dice, bonus);
     const wrong = this.scenario.hypotheses.filter(h => h.id !== this.profile.id).map(h => h.id);
     const first = wrong.length ? seededPick(this.state.seed, "search:ruled") % wrong.length : 0;
     const ruled = wrong.map((_, i) => wrong[(first + i) % wrong.length]).slice(0, SEARCH_RULED[outcome.grade] || 0);
-    this.state.search = { seat, stat, dice, base, bonus: base, ...outcome, ruled };
+    this.state.search = { seat, stat, dice, base, experienceBonus, bonus, ...outcome, ruled };
     if (outcome.grade === "success") this.cheer(1, "目星が冴えた");
     return copy(this.state.search);
   }
@@ -319,7 +342,8 @@ export class TrpgSession {
     const chosen = declared.approach;
     this.state.pending = {
       kind, dice: [this.die(), this.die()], base: declared.base,
-      bonus: declared.base + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
+      experienceBonus: this.state.experienceBonus,
+      bonus: declared.base + this.state.experienceBonus + hypothesisBonus + (support ? DICE.support : 0) + momentum * DICE.momentum, hypothesisBonus, momentum,
       approach: chosen?.id || null, actor: chosen?.actor || null, sheet: chosen ? chosen.sheet || chosen.actor : null, stat: chosen?.stat || null,
       helper: support ? helper : null, rerolled: false,
     };
@@ -375,9 +399,16 @@ export class TrpgSession {
     return null;
   }
 
-  reroll(index) {
+  /** 高い目は残す。ゾロ目ならどちらか一つを選べる。 */
+  rerollTargets() {
     const p = this.state.pending;
-    if (!p || ![0, 1].includes(index) || p.rerolled || this.state.used[this.rerollActor] || this.state.teamwork < 1) throw new Error("Reroll unavailable");
+    if (!p || p.rerolled || this.state.used[this.rerollActor] || this.state.teamwork < 1 || outcomeOf(p.dice, p.bonus).grade === "success") return [];
+    return [0, 1].filter(i => this.#restoring || p.dice[i] <= p.dice[1 - i]);
+  }
+
+  reroll(index) {
+    if (!this.rerollTargets().includes(index)) throw new Error("Reroll unavailable");
+    const p = this.state.pending;
     this.state.used[this.rerollActor] = true;
     this.state.teamwork--;
     p.rerolled = true;

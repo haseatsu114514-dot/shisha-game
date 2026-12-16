@@ -447,6 +447,10 @@ test("the ♥5 café visit is Noor's finale; a romantic answer makes the next du
   const dunes = desertDailySpots(value, day + 1)[1];
   assert.match(dunes.desc, /ヌールとの約束/); assert.match(dunes.desc, /ツアー代はいらない/);
   assert.equal(dunes.hasNew(), true);
+  value.flags._story_shuraba_unresolved = true;
+  assert.equal(desertOutingStatus(value, day + 1).invited, false, "期間中に告白の約束を消化しない");
+  delete value.flags._story_shuraba_unresolved;
+  assert.equal(desertOutingStatus(value, day + 1).invited, true, "話し直した後に約束の砂丘へ行ける");
   // 付き合う（恋人）／友達のまま、どちらでも告白は終わり、次からは相場のツアー代
   value.lovers = ["noor"];
   assert.equal(noorConfessionWaiting(value), false);
@@ -857,4 +861,21 @@ test("Naru comes once the top tier is cleared; saves that already met her keep h
   assert.deepEqual(desertRivals(waiting), ["noor"]);
   // 壊れた保存でも throw しない
   assert.deepEqual(desertRivals({ desert: "x", growth: { playTiers: { desert: "x" } } }), ["noor"]);
+});
+
+test("the adopted board preserves earlier scores and records the new course separately", () => {
+  const value = { chapter: 4, day: 2, flags: {} };
+  const noor = { won: true, who: "noor", gap: 1 };
+  const old = result(26000, "S", { rulesVersion: 2, tier: "normal", race: noor });
+  recordDesertResult(value, old);
+  const newRace = result(7000, "B", { rulesVersion: 3, tier: "normal", race: noor });
+  assert(recordDesertResult(value, newRace).newBest);
+  assert(!recordDesertResult(value, newRace).newBest);
+  const records = desertRecords(JSON.parse(JSON.stringify(value)));
+  assert.equal(records.bests.normal.score, 26000);
+  assert.equal(records.sandboardBests.normal.score, 7000);
+  assert.equal(records.best.rulesVersion, 3);
+  assert.equal(records.bestRank, "S");
+  assert.equal(records.legacyBest.score, 26000);
+  assert.equal(recordDesertResult(value, old), null);
 });

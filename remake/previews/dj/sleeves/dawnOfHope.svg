@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Dawn of Hope</title>
+<defs>
+  <linearGradient id="haze" x2="0" y2="1">
+    <stop stop-color="#a997d5"/><stop offset=".36" stop-color="#ffb8a7"/>
+    <stop offset=".62" stop-color="#ffdc90"/><stop offset="1" stop-color="#ff8a74"/>
+  </linearGradient>
+  <path id="tern" d="M0 0Q9 0 16 5Q22-5 41-5Q22-1 17 13Q10 4 0 0"/>
+  <pattern id="reflection" width="5" height="9" patternUnits="userSpaceOnUse">
+    <path d="M0 2H5V6H0Z" fill="#fff7bf"/>
+  </pattern>
+</defs>
+<rect width="400" height="400" fill="url(#haze)"/>
+<circle cx="238" cy="223" r="80" fill="#fff7bf"/>
+<path d="M0 153Q105 213 165 228Q252 252 346 246H0" fill="#f19a81"/>
+<path d="M400 183Q325 192 293 219L189 259H400" fill="#ca7495"/>
+<path d="M0 202L146 242 233 255H0" fill="#b16288"/>
+<path d="M0 244H400V345H0Z" fill="#ee8d8a"/>
+<path d="M158 244L233 353 313 244" fill="url(#reflection)"/>
+<path d="M0 256H178M317 256H400M204 269H305M138 281H240M233 306H382" stroke="#ffbb92" stroke-width="3"/>
+<path d="M0 266Q75 271 119 298T253 351L0 394Z" fill="#7d426f"/>
+<path d="M400 263Q344 310 291 314C212 323 84 357 0 313V400H400Z" fill="#442956"/>
+<g fill="#442956">
+  <use href="#tern" x="124" y="141"/>
+  <use href="#tern" transform="translate(93 156) rotate(14) scale(.73)"/>
+  <use href="#tern" transform="translate(166 173) rotate(-7) scale(.55)"/>
+  <text x="200" y="77" text-anchor="middle" font-size="62" font-style="italic" font-family="'Times New Roman',serif" textLength="339" lengthAdjust="spacingAndGlyphs">Dawn of Hope</text>
+  <text x="200" y="106" text-anchor="middle" font-size="13" letter-spacing="4" font-family="Arial,sans-serif">CENTURION_OF_WAR</text>
+</g>
+<text x="200" y="374" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" letter-spacing="3" fill="#fff1c2">SEAM / SCD-15</text>
+</svg>

@@ -378,7 +378,9 @@ try {
   };
   const startDraft = async () => {
     await draft.evaluate(() => {
-      T.fresh(); T.vn.backlog().length = 0; window.finished = false;
+      // DAY3はつむぎの初登場を通過済み。カットインでSKIPを止めず（#4875）、下描きの選択まで進める。
+      T.fresh().flags._intro_tsumugi = true;
+      T.vn.backlog().length = 0; window.finished = false;
       T.vn.play("ch1_tsumugi_work_in_progress").then(() => { window.finished = true; });
     });
     await draft.waitForFunction(() => T.vn.backlog().length > 0);

@@ -13,6 +13,8 @@ import { chapterThreeMapModel } from "../js/chapters/ch3-map-model.js";
 import { classifyFlag } from "../js/core/carry.js";
 import { AFFINITY_RANK_PTS } from "../js/core/stats.js";
 import { availableOptionalScenes, commitOptionalRead } from "../js/chapters/ch3-story-wiring.js";
+import { tetsukoBackdoorText } from "../js/minigames/tetsuko-shop.js";
+import { visitorBookEntry } from "../js/minigames/tetsuko-visitors.js";
 
 function departure({ member = false, legacy = false } = {}) {
   const value = newState();
@@ -117,6 +119,19 @@ const ids = (value, window) => chapterThreeOutings(value, window.id).map(item =>
   const after = { ...before.value, flags: { ...before.value.flags, _ch3_intro: { ...before.value.flags._ch3_intro,
     stage: chapterThreeScenes(before.value).findIndex(scene => scene.id === "ch3_volk_first") + 1 } } };
   assert(chapterThreeOutingCandidates(after).some(item => item.id === "volk_visit"), "Open after the first visit");
+  // 代わりに♥5後の話を読んだ回は数えても、貸し傘を借りたことにはしない。
+  const run = structuredClone(after);
+  assert.equal(classifyFlag("_ch3_volk_umbrella"), "progression");
+  for (const [scene, expected] of [["ch3_outing_volk_visit", undefined], ["other", undefined],
+    ["ch3_outing_volk_visit_c", undefined], ["ch3_outing_volk_visit_b", 1], ["ch3_outing_volk_visit_c", 2],
+    ["ch3_outing_volk_visit_b", 2], ["ch3_outing_volk_visit_c", 2]]) {
+    recordChapterThreeOuting(run, "volk_visit", run.slot, scene);
+    assert.equal(run.flags._ch3_volk_umbrella, expected);
+  }
+  commitOptionalRead(after, "ch3_volk_second");
+  assert.equal(after.flags._ch3_volk_umbrella, 1);
+  commitOptionalRead(after, "ch3_volk_third");
+  assert.equal(after.flags._ch3_volk_umbrella, 2);
 }
 
 // 旧ルートの非会員は従来どおり空き時間を増やさない。
@@ -185,6 +200,27 @@ function nextWindow(value) {
   assert.equal(claimChapterThreeOuting(value, window.id, "mukai_help"), null);
 }
 
+// 第3章と第5章で同じ買い置きを見る。入口とMENUを開くだけなら、来客も食数も確定しない。
+{
+  const visitors = { foodDay: 34, meal: "bonito", servings: 4 };
+  const value = { chapter: 3, day: 33, flags: { _tetsuko_time: { visitors } } };
+  assert.match(tetsukoBackdoorText(value), /ベンチ/);
+  assert.equal(visitorBookEntry(value).record.servings, 4);
+  value.day++;
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  Object.assign(value, { chapter: 5, day: 80 });
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  assert.deepEqual(visitors, { foodDay: 34, meal: "bonito", servings: 4 });
+  value.flags._tetsuko_time.visitors = { foodDay: 34, richFood: true };
+  assert.equal(visitorBookEntry(value).record.servings, 1, "食数のない旧セーブは一皿");
+  assert.match(tetsukoBackdoorText(value), /もう一匹/);
+  value.flags._tetsuko_time.visitors = { foodDay: 80 };
+  assert.equal(visitorBookEntry(value), null, "無料の小皿だけでは図鑑は開かない");
+  assert.match(tetsukoBackdoorText(value), /ベンチ/);
+  value.flags._tetsuko_time.visitors = { visits: { mint: 1 } };
+  assert.equal(visitorBookEntry(value).selected, "mint", "三毛に会っていなくても会った猫から開く");
+}
+
 // てつこ（#1993）: mukaiの裏口で毎回選べる。体力だけ少し戻し、能力・お金は付かない。背景は裏口（街の道）。
 {
   const { value, window } = at("d5-noon");
@@ -223,7 +259,8 @@ function nextWindow(value) {
   assert.deepEqual(Object.keys(byId).sort(), [...OUTING_DIALOGUE_IDS].sort());
   for (const dialogue of data.dialogues) {
     const lines = [...dialogue.lines, ...Object.values(dialogue.branches || {}).flat()];
-    assert(lines.every(line => !line.type || ["condition", "choice", "sfx"].includes(line.type)),
+    assert(lines.every(line => !line.type || ["condition", "choice", "sfx"].includes(line.type)
+      || (dialogue.dialogue_id === "ch3_outing_enmaku_visit" && line.type === "note" && line.note_id === "recipe_scene_can_on_the_shelf")),
       `${dialogue.dialogue_id}: no reward/meeting control lines`);
     assert(!lines.some(line => line.type === "set_flag" || line.type === "apply"));
   }
@@ -769,13 +806,27 @@ console.log("PASS: park day/night rotation, old saves, SAVE/LOAD and duplicate c
       assert.deepEqual(scene.branches[call.next_true], [{ ...before[0], text: before[0].text.replace("あんちゃん", "兄弟") }]);
       lines.splice(index, 1, ...before);
     }
-    assert(lines.length >= 12, `${id}: a full scene, not a stub`);
-    assert(lines.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
+    // 返事の選択（#5225）は、どちらを選んでも台詞だけの一本道になる。選べる道ごとに同じ条件を確かめる
+    let paths = [[]];
+    for (const line of lines) {
+      if (line.type !== "choice") { paths = paths.map(path => [...path, line]); continue; }
+      assert.match(line.prompt, /について聞かれている$/, `${id}: the choice says what is being asked`);
+      assert.equal(line.choices.length, 2, `${id}: a two-way answer`);
+      paths = paths.flatMap(path => line.choices.map(choice => {
+        const branch = scene.branches[choice.next];
+        assert(branch?.length > 0, `${id}: ${choice.next} has lines`);
+        return [...path, ...branch];
+      }));
+    }
+    for (const path of paths) {
+      assert(path.length >= 12, `${id}: a full scene, not a stub`);
+      assert(path.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
+      if (id !== "ch3_home_call_sumi_pocket") assert(path.filter(line => line.speaker === from).length >= 4, `${id}: ${from} speaks`);
+      const text = path.map(line => line.text).join("\n");
+      assert.doesNotMatch(text, /大会|ダブルアップル|舌|なるさん/, `${id}: readable before and after the taste returns, apart from the story`);
+      assert.match(text, /スマホ|電話|通話/, `${id}: reads as a call`);
+    }
     assert.equal(scene.metadata, undefined, `${id}: no reward or background override`);
-    if (id !== "ch3_home_call_sumi_pocket") assert(lines.filter(line => line.speaker === from).length >= 4, `${id}: ${from} speaks`);
-    const text = lines.map(line => line.text).join("\n");
-    assert.doesNotMatch(text, /大会|ダブルアップル|舌|なるさん/, `${id}: readable before and after the taste returns, apart from the story`);
-    assert.match(text, /スマホ|電話|通話/, `${id}: reads as a call`);
   }
 }
 console.log("PASS: home calls replace a Tokyo rest one at a time, only from contacts and only before the national tournament");

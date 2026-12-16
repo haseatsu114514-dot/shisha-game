@@ -1,10 +1,10 @@
 // TRPGに入った瞬間の開幕（#2719）。深緑のフェルトの幕に真鍮の札とダイスが置かれ、幕が上下に開いて卓が見える。
 // 見た目だけ: 操作は塞がず（pointer-events: none）、進行・判定・保存には触れない。
-// full = ボドゲカフェの本棚・試遊の本棚に入った時（約1.5秒）。open = 本棚から卓を始めた時の短い開き（約0.7秒）。
+// full = ボドゲカフェの本棚・試遊の本棚に入った時。open = 本棚から卓を始めた時の短い開き。
 // 動きを減らす設定では、動かさずに札だけを短く見せて消す。
 const D20 = '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><polygon points="50,2 95,26 95,74 50,98 5,74 5,26"/>'
   + '<path d="M50 2 25 68 75 68 50 2M5 26 25 68 5 74M95 26 75 68 95 74M50 98 25 68M50 98 75 68M5 26 50 2 95 26"/></svg>';
-const MS = { full: 1500, open: 720, calm: 700 };
+const MS = { full: 950, open: 720, calm: 450 };
 const EASE = { in: "cubic-bezier(.55,0,.85,.35)", out: "cubic-bezier(.16,1,.3,1)", open: "cubic-bezier(.7,0,.25,1)" };
 const IDLE = Object.freeze({ finished: Promise.resolve(), cancel() {} });
 let showing = null;

@@ -1,3 +1,4 @@
+import { recordVolkUmbrella } from "./ch3-progress.js";
 import { syncTokyoVisits } from "../core/tokyo-visits.js";
 // 全国大会の勝利後だけ進む第3章の後日談。大会の順位・報酬はここでは変更しない。
 export const CH3_AFTERMATH_SCENES = Object.freeze([
@@ -190,6 +191,7 @@ export function completeAftermathDetour(value, id) {
   const scene = availableAftermathDetours(value).find(item => item.id === id);
   if (!scene) return false;
   value.flags[detourReadFlag(id)] = true;
+  recordVolkUmbrella(value, id);
   if (scene.outing) value.flags[`_outing_done_${scene.outing}`] = true; // 日常ループの約束（daily/calendar.js）と同じ印
   return true;
 }

@@ -4,12 +4,16 @@ import { prepareImage } from "./loading-prefetch.js";
 import { LOADING_COMICS, eligibleLoadingComics } from "./loading-comics.js";
 import { LOADING_NOTICE_DELAY_MS } from "./module-loading.js";
 
-let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity;
+let active = null, previousComic = null, upcomingComic = null, preferredComic = null, lastReadAt = -Infinity, lastOptionalComicAt = -Infinity;
 // Reading hold: a tap or key is accepted only after the art has been on screen this long and this long
 // after preparation finished, so taps left over from the previous screen cannot skip an unread comic.
 const READ_GUARD_SHOWN_MS = 700, READ_GUARD_READY_MS = 250;
 // Right after a comic was read, a follow-up wait shows progress only, without a second reading hold.
 const FIXED_GAP_MS = 2000;
+// 任意の待ち（本編のミニゲーム開始＝activity）で漫画を出したら、次の任意の漫画まで最低この間隔を空ける（紫タイル廃止・B案）。
+// 起動・章の開始/再開のような固定の場面は従来どおり毎回出す（オーナー指示）ので、この間隔の対象にしない。
+// 対象を activity に限るのは、本編で任意表示になるのがミニゲーム開始だけのため（試遊プレビュー等の素の呼び出しは従来どおり）。
+const COMIC_MIN_INTERVAL_MS = 90000;
 // Comic art is given this long. Missing or slower art leaves the plain gate, which never holds.
 // For players the comic is a must (comicLoadingRequired): give its images more time on a slow line.
 const COMIC_ART_TIMEOUT_MS = 4000, REQUIRED_ART_TIMEOUT_MS = 15000;
@@ -180,18 +184,29 @@ export async function withLoading(prepare, {
       signal?.throwIfAborted();
       return await prepare({ signal: signal || new AbortController().signal, report() {} });
     }
-    if (!active.soft) throw new Error("A loading gate is already active");
+    // 先行ゲートの準備がまだ終わっていない間は、従来どおり二重起動として弾く。
+    // 先行ゲートの完了が後続の処理に依存する作りがあり得るため、ここで待つと
+    // 互いに待ち合って止まる（loading_gate の検査が守る不変条件）。
+    // soft な先行ゲートは従来どおり常に待つ（場面内の短い待ちは画面を占有しない）。
+    if (!active.soft && !active.prepared) throw new Error("A loading gate is already active");
+    // 準備が終わった先行ゲートは、絵の到着待ちか読み終わり待ちだけで閉じる。
+    // デバッグパネルはローディング画面の上でも操作できるため、読み終わり待ちの間に
+    // ミニゲーム開始が来うる（#5381）。その場合は閉じるのを待ってから自分のゲートを取る。
     await active.closed;
   }
   signal?.throwIfAborted();
   let closeGate;
-  const gate = { soft: soft || autoAdvance, closed: new Promise(resolve => { closeGate = resolve; }) };
+  // prepared: 準備（prepare）が終わったかどうか。終わったゲートは呼び出し側の処理に
+  // 依存せず閉じるので、後続の withLoading が閉じるのを待ってよい（上の while を参照）。
+  const gate = { soft: soft || autoAdvance, prepared: false, closed: new Promise(resolve => { closeGate = resolve; }) };
   if (!autoAdvance) active = gate;
   // required: a shown gate always carries its comic (it waits for the art, then holds for reading).
   // forced: a fixed point shows the gate at once even when nothing needs loading.
   // continuing: a comic was read a moment ago, so this follow-up gate only shows progress.
   const required = comicLoadingRequired();
   const continuing = required && performance.now() - lastReadAt <= FIXED_GAP_MS;
+  // 任意の場面（activity）の漫画は最低間隔の間は出さない（進み具合だけ出す）。固定の場面は対象外。
+  const optionalCoolingDown = activity && !fixed && performance.now() - lastOptionalComicAt <= COMIC_MIN_INTERVAL_MS;
   const forced = fixed && required && !continuing;
   if (forced) delayMs = 0;
   // In-game workbench/minigame: keep input locked while the preparation runs, but promote to
@@ -370,6 +385,7 @@ export async function withLoading(prepare, {
     });
     card.classList.remove("is-waiting");
     comicShown = true; comicShownAt = performance.now();
+    if (activity && !fixed) lastOptionalComicAt = comicShownAt; // 任意の漫画の最低間隔は「実際に出た時」から数える
     recordIfVisible();
     carriedArt = { comic: shown, images };
   };
@@ -381,7 +397,7 @@ export async function withLoading(prepare, {
     return Promise.all(shown.panels.map(panel => prepareImage(panel.src, { timeoutMs: artTimeout, signal: controller.signal })));
   };
   const prepareComic = () => {
-    comic = continuing ? null : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
+    comic = continuing || optionalCoolingDown ? null : selectLoadingComic(comics, { context, chapter, isMet, isRead, shownHistory });
     const bootAlreadyPainted = !!bootNode && !bootNode.classList.contains("is-preparing");
     if (bootAlreadyPainted) chromeSettled = true;
     const chromeReady = Promise.all([ensureChromeAssets(), bootNode ? window.SUIEN_BOOT_READY : null]);
@@ -477,11 +493,15 @@ export async function withLoading(prepare, {
         bar.classList.add("is-determinate");
         const value = Math.max(0, Math.min(done, total));
         maxProgress = Math.max(maxProgress, value / total);
+        // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
+        status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
         overlay.style.setProperty("--loading-progress", maxProgress);
       } })),
       aborted,
     ]);
+    // ここから先、このゲートは絵の到着待ちと読み終わり待ちだけで閉じる。
+    gate.prepared = true;
     if (autoAdvance) {
       // Just like an activity, don't keep the player waiting for the comic art itself.
       if (overlay.isConnected) {
@@ -506,6 +526,8 @@ export async function withLoading(prepare, {
       // whole guard (owner 2026-11-14: it looked finished while still waiting). Creep it from
       // wherever preparation left it to full across the guard instead; it lands on 1 when ready.
       const from = Math.max(0.12, Math.min(1, parseFloat(overlay.style.getPropertyValue("--loading-progress")) || 0));
+      // 最後に件数の報告がなかったときは、読む時間の演出に実測の数字を残さない。
+      if (maxProgress < 1) delete status.dataset.percent;
       const creepStart = performance.now();
       const creep = () => {
         const t = Math.min(1, (performance.now() - creepStart) / Math.max(1, wait));
@@ -517,6 +539,7 @@ export async function withLoading(prepare, {
       cancelAnimationFrame(creepFrame);
       overlay.style.setProperty("--loading-progress", "1");
       overlay.classList.add("is-ready");
+      delete status.dataset.percent;
       statusText.textContent = "準備完了";
       status.setAttribute("aria-label", "準備完了");
       proceed.setAttribute("aria-hidden", "false");

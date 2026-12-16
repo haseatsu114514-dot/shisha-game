@@ -16,8 +16,11 @@ const cases = [
 ];
 
 // 背景の規格は 1920×1080。大会会場だけは、オーナーが全採用した描き直し（#3282 B10）が Codex の内蔵生成の上限 1672×941 の原寸
-// （拡大しない。data/background_catalog.json の accepted）なので、その大きさを期待する。ほかの絵は今までどおり 1920×1080。
-const EXPECTED_SIZE = { bg_tournament_stage: [1672, 941] };
+// （拡大しない。data/background_catalog.json の accepted）なので、その大きさを期待する。
+// フーカーのショールームは、オーナー承認済みの r5 店内イラスト（2026-12-13、PR #5317）が、承認済み構図の切り出し・引き伸ばしを
+// 避けるため縦 756×1344 の原寸採用（台帳 bg_fookah_showroom.png の accepted）なので、その大きさを期待する。
+// ほかの絵は今までどおり 1920×1080。
+const EXPECTED_SIZE = { bg_tournament_stage: [1672, 941], bg_fookah_showroom: [756, 1344] };
 
 await suite("ch1-facility-art", async check => {
   for (const [device, viewport] of [["pc", { width: 1920, height: 1080 }], ["touch", { width: 844, height: 390 }]]) {
@@ -27,7 +30,9 @@ await suite("ch1-facility-art", async check => {
         const result = await page.evaluate(async ({ id, time, speaker, dialogue }) => {
           const core = await import("./js/core/state.js"), data = await import("./js/core/data.js");
           const ui = await import("./js/core/ui.js"), engine = await import("./js/vn/engine.js");
-          core.newGame(); core.config.dotBackgrounds = false; // 既存の施設アート（原寸・雨）自体を検証するスイート。ドット差し替えは dot_art.mjs の担当。
+          core.newGame();
+          core.config.dotBackgrounds = false;
+          core.config.photoBackgrounds = "off"; // 既存の施設アートの原寸を検証する。
           Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: 2 });
           core.state.met[speaker] = true; core.state.flags[`_intro_${speaker}`] = true;
           core.config.textSpeed = 4; ui.clearScreen();
@@ -54,7 +59,9 @@ await suite("ch1-facility-art", async check => {
       const result = await page.evaluate(async time => {
         const core = await import("./js/core/state.js"), data = await import("./js/core/data.js");
         const ui = await import("./js/core/ui.js"), engine = await import("./js/vn/engine.js"), wx = await import("./js/daily/weather.js");
-        core.newGame(); core.config.dotBackgrounds = false; // 同上（現行アートの雨表現を検証）
+        core.newGame();
+        core.config.dotBackgrounds = false;
+        core.config.photoBackgrounds = "off"; // 同上（現行アートの雨表現を検証）
         Object.assign(core.state, { phase: "daily", day: 4, slot: time === "day" ? 0 : 1, weatherSeed: 1 });
         core.state.met.naru = true; core.state.flags._intro_naru = true; core.config.textSpeed = 4;
         ui.clearScreen(); const art = data.sceneBg("bg_c_station", time);

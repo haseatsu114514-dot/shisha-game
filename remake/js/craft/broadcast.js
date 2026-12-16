@@ -9,7 +9,8 @@ import { state } from "../core/state.js";
 import { layers } from "../core/ui.js";
 import { tickerSay, benchRoot } from "./session.js";
 
-const ROWS = [0, 1, 2, 3, 4];
+// 行は10本。ニコ動のように画面の上半分を埋めるほど流す（VCP18）。
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 let generation = 0;
 const timers = new Set();
 // 一台の間だけ抽選履歴を保持。表示の消去では忘れず、セーブには書き込まない。
@@ -29,7 +30,7 @@ function pickFresh(cs, pool, count) {
     available.splice(available.indexOf(text), 1);
     recent.push(text);
   }
-  recentComments.set(cs, recent.slice(-24));
+  recentComments.set(cs, recent.slice(-64)); // 1回の結果で10本流すので、5回ぶん覚える（VCP18）
   return chosen;
 }
 
@@ -55,7 +56,7 @@ export function comment(cs, text, { cls = "", row = null } = {}) {
   const preferred = row == null ? null : row % ROWS.length;
   const r = free.includes(preferred) ? preferred : pick(free);
   // 同時表示中の行は共有せず、行内の高さも少しずらす。
-  const top = 5 + r * 18 + rand(-1.5, 1.5);
+  const top = 2 + r * 9.6 + rand(-0.25, 0.25);
   const dur = 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。
   const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
   b.lane.append(c);
@@ -88,9 +89,9 @@ export function burst(cs, kind, n = null) {
     ? chapterSection(cs)?.rivalComments || DB.broadcast?.nico?.rival || []
     : nicoPool(cs, kind);
   if (!live(cs) || !pool.length) return;
-  n = n ?? (kind === "perfect" ? 3 : 2);
+  n = n ?? (kind === "perfect" ? 6 : 3);
   const cls = ["perfect", "miss", "rival"].includes(kind) ? kind : "";
-  pickFresh(cs, pool, n).forEach((text, i) => defer(cs, () => comment(cs, text, { cls }), i * 750));
+  pickFresh(cs, pool, n).forEach((text, i) => defer(cs, () => comment(cs, text, { cls }), i * 420));
 }
 
 /** 点数（0〜100）→ 観客の反応の段階 */
@@ -124,18 +125,18 @@ export function completed(cs, step, score) {
   const shared = DB.broadcast?.completion?.[step]?.[kind] || [];
   const local = chapterSection(cs)?.completion?.[step]?.[kind] || [];
   const generic = nicoPool(cs, genericKind);
-  // 工程に触れた視聴者コメント2本を先頭に、短い歓声3本を続けて数を増やす。
+  // 工程に触れた視聴者コメント2本を先頭に、短い歓声8本を続けて数を増やす（VCP18 で3本→8本）。
   // 章別の一言があれば1本はそこから選び、章ごとの客席の空気を出す。
   // 以前の「【炭焼き】…」のような機械的な工程ラベルは付けない（コメント自体が工程に触れている）。
   const specific = local.length && shared.length
     ? [...pickFresh(cs, local, 1), ...pickFresh(cs, shared, 1)]
     : pickFresh(cs, [...shared, ...local], 2);
-  const lines = specific.length ? [...specific, ...pickFresh(cs, generic, 3)] : pickFresh(cs, generic, 3);
+  const lines = [...specific, ...pickFresh(cs, generic, 8)];
   let delay = 0;
   lines.forEach((text, i) => {
     if (i === 0) comment(cs, text, { cls });
     else {
-      delay += rand(320, 650);
+      delay += rand(120, 300);
       defer(cs, () => comment(cs, text, { cls }), delay);
     }
   });

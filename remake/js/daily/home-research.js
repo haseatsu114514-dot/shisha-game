@@ -10,13 +10,14 @@
 // レシピを足すときは flavors と ratio を書けば見つかる。
 // 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
 import { DB } from "../core/data.js";
+import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 
-/** 割合の差（ポイント）。12g では 1g が約8.3ポイントなので、見つかるのは目安から1g以内 */
-export const RATIO_FOUND = 9;
+/** 制作・家・大会とも、目安からの差を各系統の割合（ポイント）で判定する。 */
+export const RATIO_FOUND = 10;
 /** これ以内なら「もう少し○○を」と分かる（目安から2g強まで） */
 export const RATIO_NEAR = 20;
-export const RESEARCH_FLAG = "_home_research";
+export { RESEARCH_FLAG };
 
 const familyOf = (id, flavorById = DB.flavorById) => flavorById?.[id]?.family || id;
 
@@ -40,9 +41,11 @@ export function ratioFit(recipe, mix, flavorById = DB.flavorById) {
   const ratio = recipe?.ratio;
   if (!ratio || typeof ratio !== "object") return null;
   const keys = Object.keys(ratio);
-  const weight = keys.reduce((sum, k) => sum + (Number(ratio[k]) || 0), 0);
+  const families = mixFamilies(mix, flavorById);
+  if (!keys.length || families.length !== keys.length || families.some(k => !Number.isFinite(ratio[k]) || ratio[k] <= 0)) return null;
+  const weight = keys.reduce((sum, k) => sum + ratio[k], 0);
   const grams = keys.map((k) => flavorFamilyGrams(mix, k, flavorById));
-  const total = Object.values(mix || {}).reduce((sum, g) => sum + (Number.isFinite(g) && g > 0 ? g : 0), 0);
+  const total = grams.reduce((sum, g) => sum + g, 0);
   if (!(weight > 0) || !(total > 0) || grams.some((g) => !(g > 0))) return null;
   let worst = 0, short = null, long = null, shortGap = -1, longGap = 1;
   keys.forEach((k, i) => {
@@ -51,7 +54,9 @@ export function ratioFit(recipe, mix, flavorById = DB.flavorById) {
     if (diff < shortGap) { shortGap = diff; short = k; }
     if (diff > longGap) { longGap = diff; long = k; }
   });
-  const level = worst <= RATIO_FOUND ? "found" : worst <= RATIO_NEAR ? "near" : "pair";
+  // 同じ銘柄の小数gを合算しても、境界ちょうどなら含める。表示用の整数％には丸めない。
+  const within = limit => worst <= limit + 1e-9;
+  const level = within(RATIO_FOUND) ? "found" : within(RATIO_NEAR) ? "near" : "pair";
   return { level, short: level === "found" ? null : short, long: level === "found" ? null : long, worst };
 }
 
@@ -78,14 +83,8 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (!recipe || save.recipes?.[recipe.id] || ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
-  (save.recipes ||= {})[recipe.id] = { day, [via]: true };
-  const notes = save.flags?.[RESEARCH_FLAG];
-  if (notes && typeof notes === "object" && notes[recipe.id]) {
-    delete notes[recipe.id];
-    if (!Object.keys(notes).length) delete save.flags[RESEARCH_FLAG];
-  }
-  return recipe;
+  if (!recipeUnlocked(save, recipe) || ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
+  return recordRecipe(save, recipe, { day, via });
 }
 
 /**
@@ -95,21 +94,20 @@ export function discoverRecipe(save, mix, { day = save?.day, via = "home", recip
 export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (!recipe || save.recipes?.[recipe.id]) return null;
+  if (!recipeUnlocked(save, recipe) || save.recipes?.[recipe.id]) return null;
   const fit = ratioFit(recipe, mix, flavorById);
   if (!fit) return null;
+  if (fit.level === "found") {
+    recordRecipe(save, recipe, { day });
+    return { level: fit.level, recipe, short: null, long: null };
+  }
   save.flags ||= {};
   const notes = save.flags[RESEARCH_FLAG] && typeof save.flags[RESEARCH_FLAG] === "object" ? save.flags[RESEARCH_FLAG] : {};
-  if (fit.level === "found") {
-    (save.recipes ||= {})[recipe.id] = { day, home: true };
-    delete notes[recipe.id];
-  } else {
-    notes[recipe.id] = { level: fit.level, short: fit.short && leafOfFamily(mix, fit.short, flavorById),
-      long: fit.long && leafOfFamily(mix, fit.long, flavorById), mix: { ...mix }, day };
-  }
-  if (Object.keys(notes).length) save.flags[RESEARCH_FLAG] = notes;
-  else delete save.flags[RESEARCH_FLAG];
-  return { level: fit.level, recipe, short: notes[recipe.id]?.short || null, long: notes[recipe.id]?.long || null };
+  const short = fit.short && leafOfFamily(mix, fit.short, flavorById);
+  const long = fit.long && leafOfFamily(mix, fit.long, flavorById);
+  notes[recipe.id] = { level: fit.level, short, long, mix: { ...mix }, day };
+  save.flags[RESEARCH_FLAG] = notes;
+  return { level: fit.level, recipe, short, long };
 }
 
 /** 自分で見つけた一台か（家シーシャ・大会）。店で載せた旧セーブの記録は false。 */
@@ -121,7 +119,9 @@ export const selfFound = (entry) => !!(entry?.home || entry?.tournament);
  */
 export function recipeMemoKnown(save, recipe) {
   if (!recipe) return false;
-  if (!selfFound(save?.recipes?.[recipe.id])) return true;
+  if (recipe.scene_unlock) return sceneRecipeRead(save, recipe);
+  const entry = save?.recipes?.[recipe.id];
+  if (!selfFound(entry) && !entry?.social) return true;
   const flags = save.flags || {};
   if (recipe.hint_note) return !!flags[`_note_${recipe.hint_note}`];
   if (recipe.idea_hint && !recipe.idea) return !!flags[`_note_idea_${recipe.id}`];

@@ -213,20 +213,23 @@ try {
   // 下中央の操作ヒント・表示設定は出さず、メニュー行は72px以上。
   for (const [w, h] of [[844, 390], [844, 340]]) await check(`phone-landscape-${w}x${h}-sizes`, { viewport: { width: w, height: h }, isMobile: true, hasTouch: true }, async p => {
     await seed(p);
-    for (const rowCount of [5, 6, 7]) {
-      if (rowCount > 5) {
-        // NEXT CYCLE と EXTRA が順に増えてもステージ内に収まる。
-        await p.evaluate(async (count) => {
-          if (count === 6) {
+    // 周回はつづきからにまとめ、斧投げの記録があるときだけ EXTRA が増える。
+    for (const record of ["none", "cycle", "extra"]) {
+      if (record !== "none") {
+        await p.evaluate(async (record) => {
+          if (record === "cycle") {
             const meta = await import("./js/core/cycle-meta.js");
             meta.saveCycleMeta({ ...meta.emptyCycleMeta(), unlocked: true });
           } else {
             const extra = await import("./js/core/extra-games.js");
             extra.recordExtraPlay("axe");
           }
-        }, rowCount);
+        }, record);
         await p.reload(); await ready(p);
       }
+      assert.equal(await button(p, "title-next-cycle").count(), 0);
+      const rowCount = record === "extra" ? 6 : 5;
+      assert.equal(await button(p, "title-extra").count(), record === "extra" ? 1 : 0);
       const m = await p.evaluate(() => {
         // 縮み率は高さで測る（ワイドステージ #2861 では幅が1280より広がるが、高さは720のまま）
         const stage = document.querySelector("#stage").getBoundingClientRect(), k = stage.height / 720;

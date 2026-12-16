@@ -218,7 +218,7 @@ try {
         craft: mix ? { mode: "tournament", chapter: 3, total: 90, mix,
           parts: { holes: 90, heat: 90, shisha: 90, care1: 90, care2: 90 } } : null,
         votes, voted: 4, lastVotes: null, roundVotes: [], result: { rank: 1, rows, win: true },
-        history: [], entry: null, prizePaid: true, prizeReceived: 150000, tastingSeed: 1, tastingPlan: null,
+        history: [], entry: null, prizePaid: true, prizeReceived: 200000, tastingSeed: 1, tastingPlan: null,
       };
       const { runChapterThreeTournament } = await import("./js/chapters/ch3-tournament.js");
       await runChapterThreeTournament();

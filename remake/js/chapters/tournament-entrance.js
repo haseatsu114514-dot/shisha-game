@@ -1,12 +1,13 @@
 // 大会の入場カットイン（ライバル → 主人公）。第1章の entrance() を共有部品にしたもの（#2031）。
-// 保存には触れない演出だけの部品。自動で送られる。
+// 保存には触れない演出だけの部品。通常は自動送り。会話のSKIP中はタップでも1枚ずつ送れる。
+import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
 import { el, sleep } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
-import { SE } from "../core/audio.js";
+import { SE, preloadVersusAudio } from "../core/audio.js";
 import { vnTest } from "../vn/engine.js";
 import { introSources } from "../vn/intro.js";
-import { stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
+import { showMode, stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
 
 // 章ごとの入場カード。ring＝二つ名、note＝はじめの心の声。face は人物素材の id（内部名と違う人物だけ）。
 export const ENTRANCE_CARDS = Object.freeze({
@@ -64,12 +65,32 @@ function entryTag(number) {
   ]);
 }
 
+// 会話のSKIP中も、名乗りは自動では飛ばさない。タップした1枚だけを送る。
+// 初対面のカットイン（vn/intro.js）や入場後のVSには入力を持ち越さない。
+function holdEntryCard(card) {
+  const duration = 2800;
+  if (!document.body.classList.contains("vn-skip")) return sleep(duration);
+  return new Promise(resolve => {
+    const timer = setTimeout(finish, duration);
+    function finish() {
+      clearTimeout(timer);
+      card.removeEventListener("click", finish);
+      card.style.pointerEvents = "";
+      resolve();
+    }
+    card.style.pointerEvents = "auto";
+    card.addEventListener("click", finish);
+  });
+}
+
 /** cards を順に1枚ずつ出す。chapter を渡すと ENTRANCE_CARDS の章のカードを使う。heroNote ははじめのカードの一言を差し替える。 */
 export async function playEntrance(chapterOrCards, { auto = Boolean(window.__remake?.craftTest?.auto || vnTest.turbo), heroNote = null } = {}) {
   const styles = tournamentStylesReady();
   if (styles) await styles;
   const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
+  const chapter = Array.isArray(chapterOrCards) ? null : chapterOrCards;
+  if (chapter && !auto && ["full", "calm"].includes(showMode())) void preloadVersusAudio(chapter, { rushOnly: true });
   const host = el("div.entrance");
   // 初対面の既読や台詞を動かさず、設定で選ばれた人物絵・背景だけを再利用する。
   const tags = cards.map((_, index) => entryTag(index + 1));
@@ -101,7 +122,13 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       await sleep(30);
       card.classList.add("in");
       me ? SE.fanfare() : SE.select();
-      await sleep(auto ? 80 : 2800);
+      await (auto ? sleep(80) : holdEntryCard(card));
+    }
+    // 名乗りと前夜の一言を最後まで見せてから、同じ出場者で一枚の対戦画面にする。
+    if (!auto && cards.length === 4 && host.isConnected) {
+      const ids = cards.map(c => c.face || c.id);
+      // 最後に登場した主人公を左上に置き、ライバルは入場順のまま。
+      await playBattleVersus([ids.at(-1), ...ids.slice(0, -1)], host, chapter);
     }
   } finally {
     host.remove();

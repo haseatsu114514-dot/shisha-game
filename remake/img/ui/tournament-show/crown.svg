@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="gold" x2=".14" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#fff388"/><stop offset=".48" stop-color="#fda138"/>
+      <stop offset=".53" stop-color="#a94718"/><stop offset=".76" stop-color="#ffbd2e"/><stop offset="1" stop-color="#fff69a"/>
+    </linearGradient>
+    <path id="wing" d="M181 288Q105 249 8 163L35 227 130 284 42 246 64 283 166 319 73 300 98 330 198 356Z"/>
+    <path id="leaf" d="M0 0Q-32-4-45-48Q-10-34 0 0M1 0Q-4-30 21-43Q21-12 1 0"/>
+    <g id="laurel">
+      <path fill="none" stroke="#ffd976" stroke-width="5" d="M316 590Q150 584 97 435"/>
+      <use href="#leaf" transform="translate(290 585) rotate(-60)"/><use href="#leaf" transform="translate(248 574) rotate(-52)"/>
+      <use href="#leaf" transform="translate(214 561) rotate(-42)"/><use href="#leaf" transform="translate(178 537) rotate(-32)"/>
+      <use href="#leaf" transform="translate(148 509) rotate(-15)"/><use href="#leaf" transform="translate(124 478)"/>
+    </g>
+    <path id="gem" d="M0-18L12 0 0 18-12 0Z" fill="#ff3356" stroke="#fff6a1" stroke-width="4"/>
+  </defs>
+  <g fill="url(#gold)" stroke="#351121" stroke-width="4">
+    <use href="#wing"/><use href="#wing" transform="translate(640) scale(-1 1)"/>
+    <path fill="#28102e" stroke="#ffe399" stroke-width="8" d="M320 123L562 238 511 441 320 595 129 441 78 238Z"/>
+    <path fill="#911840" stroke="url(#gold)" stroke-width="7" d="M320 144L538 247 495 427 320 570 145 427 102 247Z"/>
+    <path d="M320 537L201 440 320 492 439 440Z"/>
+    <use href="#laurel"/><use href="#laurel" transform="translate(640) scale(-1 1)"/>
+    <use href="#gem" transform="translate(320 590) scale(1.5)"/>
+  </g>
+  <path fill="#ffeccc" opacity=".88" d="M216 178C88 144 249 84 148 28C272 61 134 127 216 178M171 183C40 138 136 75 64 48C162 57 81 124 171 183M424 178C552 144 391 84 492 28C368 61 506 127 424 178M469 183C600 138 504 75 576 48C478 57 559 124 469 183"/>
+  <g stroke="#fff7ba" stroke-width="4" fill="url(#gold)">
+    <path d="M183 96L250 129 246 68 288 112 320 32 352 112 394 68 390 129 457 96 419 195Q320 176 221 195Z"/>
+    <path fill="#631336" d="M221 145Q320 106 419 145L412 173Q320 154 228 173Z"/>
+    <circle cx="319" cy="32" r="13"/><circle cx="182" cy="92" r="9"/><circle cx="458" cy="92" r="9"/>
+    <use href="#gem" transform="translate(320 145) scale(1.6)"/><use href="#gem" x="266" y="151"/><use href="#gem" x="374" y="151"/>
+  </g>
+  <path fill="#fff" d="M186 38L191 87 235 92 191 96 186 133 181 96 140 92 181 87ZM420 519L425 548 452 553 425 557 420 592 416 557 390 553 416 548Z"/>
+</svg>

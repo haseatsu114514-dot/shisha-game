@@ -19,7 +19,7 @@ export function buildCraftProgress(steps, { iconRail = false } = {}) {
   const phases = PHASES.filter(([, , ids]) => !steps.length || ids.some(id => available.has(id)));
   const count = el("b.bench-progress-count");
   const subStep = (phase, id, title, lessonStep) => {
-    if (iconRail && id === "place") return "炭の配置";
+    if (iconRail && id === "place") return "焼く炭の数";
     if (iconRail && lessonStep === "timer") return "蒸らし時間";
     return SUB_STEP[phase]?.(id, title || "") || "";
   };

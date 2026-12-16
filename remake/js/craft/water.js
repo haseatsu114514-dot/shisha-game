@@ -1,4 +1,5 @@
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { rigPerformance } from "./rig-performance.js";
 
 // 実水量だけを扱う。波・入力・温度・得点は保存値に含めない。
 export const WATER = Object.freeze({
@@ -63,11 +64,12 @@ export function waterDrawFeel(q) {
 }
 
 /** どの吸い感も満点で確定できる。手際とこぼした量だけを採点する。 */
-export function evaluateWater(quantity, seconds, spilled = 0) {
+export function evaluateWater(quantity, seconds, spilled = 0, rig) {
   const zone = waterBand(quantity);
   const timePenalty = Math.min(15, Math.floor(Math.max(0, seconds - 6)));
   const lost = Number.isFinite(spilled) ? Math.max(0, spilled) : 0;
-  const spillPenalty = Math.min(100, Math.max(0, Math.ceil(lost * 130 - 1e-8)));
+  const penaltyRate = 1 - rigPerformance(rig).spillCutPct / 100;
+  const spillPenalty = Math.min(100, Math.max(0, Math.ceil(lost * 130 * penaltyRate - 1e-8)));
   return { zone, drawFeel: waterDrawFeel(quantity), seconds, spilled: lost, spillPenalty, score: Math.max(0, 100 - timePenalty - spillPenalty) };
 }
 

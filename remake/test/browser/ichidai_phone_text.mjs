@@ -1,191 +1,174 @@
+// 縦の卓を実寸で検査する。札、審査の数字、案内、設定をすべて対象にする。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
-import { overflowed } from "./ichidai_support.mjs";
+import { suite } from "./support.mjs";
+import { trial, ui, hand, tap, phase, start, settle, checkBoxes } from "./ichidai_support.mjs";
 
-// 横持ちスマホの一台勝負（#3557）: 文字は実効 11.5px 以上（検査は 11.4）、
-// 押せる箱は配合と同じ実寸 39px 以上（--phone-tap / --help-hit）。
-// 極小のトークン札（s-tiny / s-mini）と札の左上の印（.ichi-gem の数字）は枠に収まらないので対象外。
-const t = (name) => `[data-test="${name}"]`;
-const MIN_FONT = 11.4;
-const MIN_TAP = 39;
-const phone = { viewport: { width: 846, height: 393 }, isMobile: true, hasTouch: true };
-const phone844 = { ...phone, viewport: { width: 844, height: 390 } };
-const practice = { pageEntry: `${baseURL}ichidai.html?kit=a&tournament=practice&level=1&seed=33`, pageReadySelector: t("ichi-menu-start") };
-
-const scanText = (minFont) => {
-  const stage = document.querySelector("#stage");
-  const k = stage.getBoundingClientRect().width / stage.offsetWidth;
-  const small = [];
-  for (const node of stage.querySelectorAll("*")) {
-    if (![...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())) continue;
-    if (node.closest(".s-tiny, .s-mini, .ichi-gem, .ichi-vs")) continue;
-    let hidden = false;
-    for (let a = node; a && a !== stage; a = a.parentElement) {
-      const o = getComputedStyle(a);
-      if (o.display === "none" || o.visibility === "hidden" || o.opacity === "0" || a.hidden) hidden = true;
+async function readable(page, scene) {
+  await settle(page);
+  const problems = await page.evaluate(() => {
+    const stage = document.querySelector("#stage");
+    const frame = stage.getBoundingClientRect();
+    const issues = [];
+    if (Math.abs(frame.width - stage.offsetWidth) > 1 || Math.abs(frame.height - stage.offsetHeight) > 1
+        || frame.width > frame.height || frame.bottom > innerHeight + 1 || frame.right > innerWidth + 1) {
+      issues.push("縦の卓が縮小または画面外");
     }
-    if (hidden) continue;
-    const style = getComputedStyle(node);
-    if (style.display === "none" || style.visibility === "hidden") continue;
-    const box = node.getBoundingClientRect();
-    const effective = parseFloat(style.fontSize) * k;
-    if (!box.width || !box.height || effective === 0 || effective >= minFont) continue;
-    small.push(`${node.tagName.toLowerCase()}.${String(node.className).replace(/ /g, ".")} "${node.textContent.trim().slice(0, 8)}" ${effective.toFixed(1)}px`);
-  }
-  return small;
-};
-
-const scanTaps = (minTap) => {
-  const stage = document.querySelector("#stage");
-  const small = [];
-  for (const name of ["ichi-menu-start", "ichi-menu-quick", "ichi-coal-help", "ichi-assist", "ichi-embers", "ichi-do-hint", "ichi-help", "ichi-close", "ichi-fast"]) {
-    const node = document.querySelector(`[data-test="${name}"]`);
-    if (!node) continue;
-    let hidden = false;
-    for (let a = node; a; a = a.parentElement) {
-      const o = getComputedStyle(a);
-      if (o.display === "none" || o.visibility === "hidden" || o.opacity === "0" || a.hidden) hidden = true;
-    }
-    if (hidden) continue;
-    const box = node.getBoundingClientRect();
-    if (Math.min(box.width, box.height) + 0.05 < minTap) small.push(`${name} ${box.width.toFixed(1)}x${box.height.toFixed(1)}`);
-  }
-  return small;
-};
-
-const enterGame = async (page) => {
-  await page.locator(t("ichi-menu-quick")).click();
-  const skip = page.locator(".ichi-vs-skip");
-  try { await skip.waitFor({ timeout: 4000 }); await skip.click(); } catch {}
-  await page.locator(t("ichi-game")).waitFor({ timeout: 30000 });
-  await page.waitForFunction(() => {
-    const g = document.querySelector('[data-test="ichi-game"]');
-    return g && (g.dataset.phase === "prep" || g.dataset.phase === "serve" || g.dataset.turn === "me");
-  }, null, { timeout: 30000 });
-  // 卓の登場演出（ichi-board-in・0.9秒）の途中は、置き場の札がまだ画面の下から上がってくる。終わってから測る（#4613）
-  await page.waitForFunction(() => document.querySelector(".ichi-board")?.getAnimations()
-    .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 });
-};
-
-await suite("ichidai-phone-text", async (check) => {
-  await check("menu-846x393", async (page) => {
-    assert.deepEqual(await page.evaluate(scanText, MIN_FONT), [], "menu: small text");
-    assert.deepEqual(await page.evaluate(scanTaps, MIN_TAP), [], "menu: small taps");
-  }, { ...phone, pageEntry: `${baseURL}ichidai.html`, pageReadySelector: t("ichi-menu-start") });
-
-  await check("game-846x393", async (page) => {
-    await enterGame(page);
-    assert.deepEqual(await overflowed(page), [], "game: overflow");
-    assert.deepEqual(await page.evaluate(scanText, MIN_FONT), [], "game: small text");
-    assert.deepEqual(await page.evaluate(scanTaps, MIN_TAP), [], "game: small taps");
-  }, { ...phone, pageEntry: `${baseURL}ichidai.html?kit=a&tournament=practice&level=1&seed=33`, pageReadySelector: t("ichi-menu-start") });
-
-  // 葉の盆: 2行名が右上の残り枚数の丸に隠れないこと（#3557。844x390 実プレイで ダブルアップル→「アッ」等）
-  await check("market-844x390-leaf-names", async (page) => {
-    await enterGame(page);
-    for (const i of [0, 1, 2]) await page.locator(t(`ichi-hand-${i}`)).click();
-    await page.locator(t("ichi-embers")).click();
-    await page.locator(t("ichi-market")).waitFor({ timeout: 15000 });
-    await page.waitForFunction(() => {
-      const nodes = [...document.querySelectorAll("*")].filter((n) => /あなたのターン/.test(n.textContent || ""));
-      return !nodes.some((n) => {
-        const r = n.getBoundingClientRect();
-        const o = getComputedStyle(n);
-        return r.width > 200 && o.opacity !== "0" && o.visibility !== "hidden" && o.display !== "none";
-      });
-    }, null, { timeout: 8000 }).catch(() => {});
-    const problems = await page.evaluate(() => {
-      const need = ["ダブルアップル", "ブラックティー", "ブルーベリー"];
-      const overlap = (a, b) => {
-        const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-        const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-        return x * y;
-      };
-      const out = [];
-      for (const name of need) {
-        const card = [...document.querySelectorAll("[data-test^='ichi-market-'] .ichi-card")].find((n) => (n.querySelector(".ichi-card-name")?.textContent || "").replace(/\u200b/g, "").includes(name));
-        if (!card) { out.push(`missing ${name}`); continue; }
-        const title = card.querySelector(".ichi-card-name");
-        const count = card.closest(".ichi-pile-card")?.querySelector(".ichi-count");
-        if (!count) continue;
-        const cr = count.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(title);
-        let area = 0;
-        for (const r of range.getClientRects()) area += overlap(r, cr);
-        if (area > 1) out.push(`重なり ${name} ${area.toFixed(0)}px²`);
+    const dialog = document.querySelector(".ichi-sheet");
+    const visible = dialog || document.querySelector("#ichidai-app");
+    if (!dialog && visible.querySelector('[data-phase="play"]')) {
+      const box = selector => visible.querySelector(selector).getBoundingClientRect();
+      if (box(".ichi-prize").bottom > box(".ichi-order").bottom) issues.push("一票の案内が注文の下枠を越える");
+      if (box(".ichi-rival-name").top < box(".ichi-header").bottom) issues.push("相手の名前が記録ボタンに重なる");
+      if (box(".ichi-actions").bottom > frame.bottom + 1) issues.push("手札を出すボタンが画面外");
+      for (const card of visible.querySelectorAll(".ichi-card")) {
+        if (card.getBoundingClientRect().bottom > box(".ichi-actions").top + 1) issues.push("手札が操作ボタンに重なる");
       }
-      return out;
-    });
-    assert.deepEqual(problems, [], "market leaf names");
-
-    const readouts = await page.evaluate(() => {
-      const stage = document.querySelector("#stage");
-      const k = stage.getBoundingClientRect().width / stage.offsetWidth;
-      return [".ichi-coal-left i", ".ichi-market-head b", ".ichi-coal-fire.is-ember", ".ichi-trend.is-up"].map(
-        selector => [...document.querySelectorAll(selector)].map(el => parseFloat(getComputedStyle(el).fontSize) * k));
-    });
-    assert.ok(readouts.every(sizes => sizes.length && sizes.every(size => size >= MIN_FONT)), JSON.stringify(readouts));
-
-    const confirm = async test => {
-      const box = await page.locator(t(test)).boundingBox();
-      assert.ok(Math.min(box.width, box.height) >= MIN_TAP, `${test}: ${JSON.stringify(box)}`);
-    };
-    await page.locator(`${t("ichi-market")} .ichi-pile-main`).first().tap();
-    await confirm("ichi-pack");
-    await page.locator(t("ichi-pack")).tap();
-    // 詰めたあと、このターンにすることが残っていなければ相手の番になり、盆は相手の詰め方を見せる。
-    // 次の自分の番で盆がまた開くので、しまってから「ターンを終える」を測る（#4613）
-    await page.waitForFunction(() => !document.querySelector('[data-test="ichi-market"]') || document.querySelector('[data-test="ichi-game"]').dataset.turn !== "me");
-    if (await page.evaluate(() => document.querySelector('[data-test="ichi-game"]').dataset.turn !== "me")) {
-      await page.waitForFunction(() => document.querySelector('[data-test="ichi-game"]').dataset.turn === "me", null, { timeout: 30000 });
-      if (await page.locator(t("ichi-market-close")).count()) await page.locator(t("ichi-market-close")).tap();
     }
-    await page.locator(t("ichi-market")).waitFor({ state: "detached" });
-    await confirm("ichi-end");
-  }, { ...phone844, ...practice });
-
-  await check("help-844x390", async (page) => {
-    await enterGame(page);
-    await page.locator(t("ichi-help")).tap();
-    const next = page.locator(t("ichi-help-next"));
-    for (;;) {
-      const problems = await page.evaluate(({ minFont, minTap }) => {
-        const stage = document.querySelector("#stage");
-        const bounds = stage.getBoundingClientRect();
-        const k = bounds.width / stage.offsetWidth;
-        const sheet = document.querySelector(".ichi-help").getBoundingClientRect();
-        const problems = [];
-        if (sheet.top < bounds.top || sheet.bottom > bounds.bottom) problems.push("遊び方が画面外");
-        for (const li of document.querySelectorAll(".ichi-help li")) {
-          if (parseFloat(getComputedStyle(li).fontSize) * k < minFont || li.scrollWidth > li.clientWidth + 1) problems.push(li.textContent);
+    for (const node of visible.querySelectorAll("*")) {
+      if (!node.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const { width, height } = node.getBoundingClientRect();
+      if (!width || !height) continue;
+      const name = (node.dataset.test || node.className || node.tagName) + " " + node.textContent.trim().slice(0, 12);
+      if (node.matches("button, select") && Math.min(width, height) < 39) issues.push(`${name} 押せる範囲 ${width}×${height}`);
+      if (node.matches("option")) continue;
+      for (const text of node.childNodes) {
+        if (text.nodeType !== Node.TEXT_NODE || !text.textContent.trim()) continue;
+        const size = parseFloat(getComputedStyle(node).fontSize);
+        if (size < 11.4) issues.push(`${name} 小さい字 ${size}`);
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        for (const line of range.getClientRects()) {
+          if (line.left < frame.left - 1 || line.right > frame.right + 1) issues.push(`${name} 横にはみ出し`);
+          // 説明や履歴など縦に送れる箱は、中身が画面外に続いていても読み進められる。
+          for (let p = node; p && p !== stage.parentElement; p = p.parentElement) {
+            const css = getComputedStyle(p);
+            const r = p.getBoundingClientRect();
+            if (css.overflowX !== "visible" && (line.left < r.left - 1 || line.right > r.right + 1)) issues.push(`${name} 横が切れる`);
+            if (/auto|scroll/.test(css.overflowY)) break;
+            if ((css.overflowY !== "visible" || p === stage) && (line.top < r.top - 2 || line.bottom > r.bottom + 2)) issues.push(`${name} 縦が切れる`);
+          }
         }
-        for (const button of document.querySelectorAll(".ichi-help-buttons button")) {
-          const { width, height, bottom } = button.getBoundingClientRect();
-          if (Math.min(width, height) < minTap || bottom > bounds.bottom) problems.push(button.textContent);
-        }
-        return problems;
-      }, { minFont: MIN_FONT, minTap: MIN_TAP });
-      assert.deepEqual(problems, []);
-      if (await next.isDisabled()) break;
-      await next.tap();
+      }
     }
-    await page.locator(t("ichi-help-close")).tap();
-  }, { ...phone844, ...practice });
+    return [...new Set(issues)];
+  });
+  assert.deepEqual(problems, [], scene);
+}
 
-  await check("versus-844x390-long-name", async (page) => {
-    await page.locator(t("ichi-menu-quick")).tap();
-    await page.locator(".ichi-vs-player.p-1 > b").waitFor();
-    const placement = await page.evaluate(() => {
-      const stage = document.querySelector("#stage").getBoundingClientRect();
-      const labels = [...document.querySelectorAll(".ichi-vs-player > :is(b, small)")];
-      return labels.flatMap(label => {
-        const rect = label.getBoundingClientRect();
-        return rect.left < stage.left || rect.right > stage.right || rect.top < stage.top || rect.bottom > stage.bottom
-          ? [label.textContent] : [];
-      });
-    });
-    assert.deepEqual(placement, [], "VSの長い名前を画面内に表示");
-  }, { ...phone844, ...practice, reducedMotion: "reduce",
-    pageEntry: `${practice.pageEntry}&face=sumi&name=${encodeURIComponent("†黒羅雨℃† ロングネームの対戦相手")}` });
-});
+await suite("ichidai-phone-text", async check => {
+  for (const [width, height, players] of [[390, 844, 2], [320, 568, 2], [320, 568, 4], [430, 932, 4]]) {
+    await check(`portrait-${width}x${height}-${players}`, async page => {
+      assert.equal(await page.locator("#rotate-hint").isVisible(), false);
+      await readable(page, "メニュー");
+      await tap(page, "menu-start");
+      await ui(page, "tournament").selectOption("national");
+      await ui(page, "kit").selectOption("c");
+      await readable(page, "長い大会名とデッキ名");
+      await tap(page, "setup-back");
+      await start(page);
+      await readable(page, "手札と対戦相手");
+      await hand(page).nth(3).tap();
+      await readable(page, "選んだ1枚の効果と見込み");
+      await hand(page).nth(3).tap();
+      await tap(page, "help");
+      await readable(page, "遊び方");
+      await ui(page, "assist").tap();
+      await tap(page, "help-close");
+      await hand(page).nth(0).tap();
+      await hand(page).nth(2).tap();
+      await readable(page, "2枚選択時");
+      await checkBoxes(page, hand(page), 4);
+      const labels = await hand(page).evaluateAll(nodes => nodes.map(card => {
+        const boxes = [".ichi-card-name", ".ichi-gem", ".ichi-skill"].map(selector => {
+          const node = card.querySelector(selector);
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return range.getBoundingClientRect();
+        });
+        const r = card.getBoundingClientRect();
+        return boxes.every((a, i) => a.width > 0 && a.height > 0 && a.left >= r.left - 1 && a.right <= r.right + 1
+          && a.top >= r.top - 1 && a.bottom <= r.bottom + 1 && boxes.slice(i + 1).every(b =>
+            a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1));
+      }));
+      assert.deepEqual(labels, [true, true, true, true], "すべての手札で名前・熱・効果が重ならない");
+      await tap(page, "commit");
+      await phase(page, "score");
+      await readable(page, "審査結果");
+      await tap(page, "next");
+      await hand(page).nth(0).tap();
+      if (await ui(page, "call").isEnabled()) await tap(page, "call");
+      await readable(page, "2口目の一票と宣言");
+      await hand(page).nth(0).tap();
+      await tap(page, "log");
+      await readable(page, "履歴");
+      await tap(page, "log-close");
+      await tap(page, "quit");
+      await readable(page, "中断");
+      await tap(page, "quit-cancel");
+      await page.evaluate(() => window.__ichidai.autoplay(40));
+      await phase(page, "end");
+      await readable(page, "最終順位");
+      await tap(page, "leave");
+      await ui(page, "menu-quick").waitFor();
+    }, trial(`kit=b&tournament=practice&seed=33&speed=6&players=${players}`, {
+      viewport: { width, height }, reducedMotion: "reduce",
+    }));
+  }
+
+  await check("long-name-vs", async page => {
+    await tap(page, "menu-quick");
+    const vs = ui(page, "vs");
+    await vs.waitFor();
+    assert(await vs.evaluate(n => n.classList.contains("is-still")));
+    const labels = vs.locator(".ichi-vs-player > b");
+    assert.match(await labels.nth(1).innerText(), /ロングネームの対戦相手/);
+    await checkBoxes(page, labels, 2);
+    await vs.tap();
+    await phase(page, "play");
+    await readable(page, "長い対戦相手名");
+  }, trial("kit=a&seed=33&speed=0.5&face=sumi&name=" + encodeURIComponent("†黒羅雨℃† ロングネームの対戦相手"), {
+    viewport: { width: 320, height: 568 }, reducedMotion: "reduce",
+  }));
+
+  await check("desktop-keeps-portrait", async page => {
+    try {
+      await page.setViewportSize({ width: 1366, height: 768 });
+      await ui(page, "menu-quick").click();
+      await phase(page, "play");
+      await readable(page, "PCでも縦のまま");
+      const box = await page.locator("#stage").boundingBox();
+      assert(Math.abs(box.x + box.width / 2 - 683) < 1, "卓は中央");
+      assert(box.width < box.height);
+      assert.equal(await page.locator("#rotate-hint").isVisible(), false);
+      await hand(page).nth(0).click();
+      await ui(page, "commit").click();
+      await phase(page, "score");
+    } finally {
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    await ui(page, "next").click();
+    await readable(page, "PCの縦長ウィンドウ");
+  }, trial("kit=c&seed=9&speed=6", { isMobile: false, hasTouch: false }));
+
+  await check("rotation-keeps-selection", async page => {
+    await start(page);
+    await hand(page).nth(1).tap();
+    const game = await page.evaluate(() => window.__ichidai.game);
+    try {
+      await page.setViewportSize({ width: 844, height: 390 });
+      const hint = page.locator("#rotate-hint");
+      await hint.waitFor();
+      assert.match(await hint.innerText(), /縦向き/);
+      assert(await hint.evaluate(n => n.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2))));
+    } finally {
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+    assert.equal(await hand(page).nth(1).getAttribute("aria-pressed"), "true");
+    assert.deepEqual(await page.evaluate(() => window.__ichidai.game), game);
+    await tap(page, "commit");
+    await phase(page, "score");
+    await tap(page, "next");
+    await readable(page, "縦に戻った次の一口");
+  }, trial("seed=7&speed=6"));
+}, { readShopGreeting: false });

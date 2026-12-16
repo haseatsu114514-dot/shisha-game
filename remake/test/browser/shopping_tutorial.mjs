@@ -77,10 +77,16 @@ await suite('shopping-tutorial',async check=>{
   await close.waitFor();
   const sheet = page.locator('.vt-sheet-pane[data-kind="modal"]');
   assert.match(await sheet.innerText(), /AH レモン[\s\S]*1箱（50g）/);
-  const art = sheet.locator('img[src*="/shop/heaven10/lemon.webp"]');
+  const art = sheet.locator('img[src*="/shop/af-master/lemon.webp"]');
   await art.waitFor();
   await art.evaluate(img => img.decode());
   assert.equal(await art.isVisible(), true);
+  const packageAspect = await art.evaluate(img => {
+   const { width, height } = img.getBoundingClientRect();
+   return { width, height, expected: img.naturalWidth / img.naturalHeight };
+  });
+  assert(Math.abs(packageAspect.width / packageAspect.height - packageAspect.expected) < .03,
+   `the package art keeps its proportions: ${JSON.stringify(packageAspect)}`);
   assert(await close.evaluate(button => {
    const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
    return button === hit || button.contains(hit);

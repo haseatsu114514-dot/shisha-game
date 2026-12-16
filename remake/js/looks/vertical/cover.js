@@ -1,12 +1,13 @@
 // 縦画面「煙の舞台」: 見るだけの覆い（場面転換・日付の札・章タイトル・巻頭の詩・登場カットイン・読み込みの一言など）。
 // 本編の覆い（#fx の中身・暗転の幕）に見えている文字と大きな絵を読み、縦の外枠の中に出す。パッドは消して、触れたら本編へ中継する。
-// 登場カットインは、縦画面で決めた案A「縦のポスター」（VPL22・VPL28）に組み直す: 上に人物、真ん中に斜めの帯と名前、下に一言。
+// 登場カットインは、「一閃」。斜めに絵を開き、人物と名前の帯を両側から入れて一言を出す。
 // 名前・二つ名・一言・好きなフレーバー・色・絵は、本編が出したカットイン（vn/intro-art.js の .cutin.art-intro）からそのまま読む。
 // 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの絵、下の空きに章の情報。
 // どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
-// 出し方（2026-12-01 オーナー「出現の仕方とかなんかしょぼい」）: 光の線が横に走り（0〜0.5秒）、そこから絵が上下に開いて白く光る（0.5秒・効果音の「ドン」）、
-// ロゴに光が走り、章の名前が一字ずつ浮かぶ（1.05秒〜・効果音の鈴）。後ろに煙と火の粉。時刻は効果音 cue/chapter_call.wav と同じ（css/look-vertical.css の .vt-ct）。
-import { graphicIntro } from "../../vn/intro-graphic.js";
+// 風で章番号、打音で絵、鈴で章題（cue/chapter_call.wav に合わせた時刻は css/look-vertical.css の .vt-ct）。
+import { stageParked } from "../../core/portrait-mode.js";
+import { MOTIONS } from "../../vn/intro-art.js";
+import { characterCrest, graphicIntro } from "../../vn/intro-graphic.js";
 import { introQuote } from "./intro-quote.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -55,7 +56,6 @@ function readCutin(host) {
     graphic: host.dataset.art === "graphic",
     motion: host.dataset.motion || "sharp",
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
-    shadow: cs.getPropertyValue("--portrait-bg").trim() || "#0b0812",
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
     name,
@@ -74,12 +74,10 @@ const TITLE_LOGO = imgFileUrl("ui/ui_title_logo_rich.webp");
  * 章タイトルの絵の置き方（VPN27・VPN28）: 上の空きにゲームタイトル、縦の真ん中に章タイトルの絵、下の空きに章の情報の3段。
  * 絵は、縦画面用に作り直した文字の無い正方形の絵（core/chapter-title-art.js の square。2026-11-28 オーナー「今の横長画像をベースに縦画面用のを再生成してみて
  * タイトルや章情報は上下でやるから画像メインのに」）を、画面の幅いっぱいに置く。正方形の絵が無い章は、横長の絵（1280×720）を切らずに置く。
- * 白地の絵（第1章）は、同じ絵をぼかした背景を敷かない（灰色ににごるため）。上下の白い余白を暗い画面へ溶かし、光の帯のように見せる。
+ * 白地の絵は、同じ絵をぼかした背景を敷かない（灰色ににごるため）。上下の白い余白を暗い画面へ溶かし、光の帯のように見せる。
+ * この扱いは TITLE_LIGHT に挙げた章だけに使う（2026-12-13 の章絵差し替えで第1章の絵が白地でなくなったため、現在は対象なし）。
  */
-const TITLE_LIGHT = new Set([1]);
-/** 火の粉（下から上がる小さな光）。位置・大きさ・速さ・遅れは毎回同じ（並びがちらつかないように固定）。 */
-const EMBERS = [[8, 2.2, 6.4, 0.6], [17, 1.4, 7.6, 2.9], [26, 1.8, 5.8, 1.4], [37, 1.2, 8.2, 4.1], [46, 2, 6.8, 0.2], [55, 1.4, 7.2, 3.3],
-  [63, 1.7, 6, 1.9], [72, 1.2, 8, 4.6], [81, 2.1, 6.6, 1.1], [90, 1.5, 7.4, 2.5]];
+const TITLE_LIGHT = new Set();
 
 /** 覆いの中の章タイトル（本編の .chapter-title-shield の .chapter-card、第1章は専用の演出 .ch1-title-motion）。無ければ null。 */
 function readChapterTitle(roots) {
@@ -139,6 +137,11 @@ export function createCoverScene(frame, own) {
   /** 本編のステージ中央の一番上の要素へ、タップを中継する（詩の送りなど、覆いがタップを待っている時に詰まらないように）。 */
   function relay() {
     if (holding) return;
+    if (stageParked()) {
+      const front = document.getElementById("fx")?.lastElementChild;
+      if (front) { lastTap = performance.now(); relayTap(front); }
+      return;
+    }
     const stage = document.getElementById("stage");
     const rect = stage?.getBoundingClientRect();
     if (!rect?.width) return;
@@ -151,10 +154,14 @@ export function createCoverScene(frame, own) {
 
   function renderPoster(card) {
     const len = [...card.plainName.replace(/\s/g, "")].reduce((n, ch) => n + (/[\x20-\x7e]/.test(ch) ? 0.55 : 1), 0);
-    // 2段の名前は副名のぶんだけ小さくする。ふりがなの余白は CSS で確保する。
-    const size = Math.min(card.subName ? 5.8 : 6.9, 39.5 / Math.max(1, len));
+    // 縁取りと傾きを含めて左右に余白を残す。帯の高さと、ふりがな・副名による上限は CSS で決める。
+    const size = 35.5 / Math.max(1, len);
+    const { hold, out } = MOTIONS[card.motion] || MOTIONS.sharp;
+    const crest = characterCrest(card.id);
+    const quote = card.line ? introQuote(card.line) : null;
+    const tagSize = Math.min(1.85, 33 / Math.max(1, [...card.title].length));
     poster.dataset.m = card.motion;
-    poster.style.cssText = `--ci:${card.color};--ci-shadow:${card.shadow};--name-size:${size.toFixed(2)}`;
+    poster.style.cssText = `--ci:${card.color};--name-size:${size.toFixed(2)};--tag-size:${tagSize.toFixed(2)};--cv-hold:${hold}ms;--cv-out:${out}ms`;
     // 人物の配置（単位 --u の数）。実際の大きさは画面の縦の長さに合わせて css/look-vertical.css の .vt-cv-art が引く
     const frame = card.graphic && graphicIntro(card.id, "graphic")?.frame.vertical;
     if (frame) {
@@ -165,15 +172,20 @@ export function createCoverScene(frame, own) {
     poster.dataset.char = card.id;
     poster.setAttribute("aria-label", `${card.plainName}の紹介`);
     poster.replaceChildren(...[ // 無い物（null）は除く
-      card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
-      el("i.vt-cv-veil"),
-      card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
-      el("div.vt-cv-band", [el("i.vt-cv-accent"), card.subName
+      el("div.vt-cv-window", [
+        card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
+        el("i.vt-cv-veil"),
+        crest && el("img.vt-cv-crest", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
+        card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
+        el("i.vt-cv-screen"),
+      ].filter(Boolean)),
+      el("div.vt-cv-lines", { "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => el("i", { style: { "--i": i } }))),
+      el("div.vt-cv-band", [card.subName
         ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })])
         : nameHtml(card.name)]),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
       el("div.vt-cv-say", [
-        card.line ? introQuote(card.line) : null,
+        quote,
         card.flavor ? el("p.vt-cv-flavor", [el("small", { text: card.flavorLabel }), el("b", { text: card.flavor })]) : null,
       ]),
     ].filter(Boolean));
@@ -193,17 +205,15 @@ export function createCoverScene(frame, own) {
     const art = title.art ? el("img.vt-ct-art", { src: title.art, alt: "", draggable: "false" }) : null;
     call.replaceChildren(...[ // 置かない物（null）は除く（replaceChildren は null を「null」という文字にしてしまう）
       title.art && !light ? el("img.vt-ct-amb", { src: title.art, alt: "", draggable: "false" }) : null,
-      // 煙（下から立ちのぼる薄いもや）と火の粉
-      el("div.vt-ct-smoke", { "aria-hidden": "true" }, [el("i"), el("i"), el("i"), el("i")]),
-      el("div.vt-ct-embers", { "aria-hidden": "true" }, EMBERS.map(([x, size, sec, delay]) =>
-        el("i", { style: `--x:${x}%;--s:${size};--t:${sec}s;--d:${delay}s` }))),
-      // 3段の中身（絵が開く瞬間に、この段だけ小さく揺らす。下地は動かさないので画面の端が見えない）
       el("div.vt-ct-in", [
         el("div.vt-ct-head", { "aria-hidden": "true" }, [el("div.vt-ct-mark", { style: `--logo:url("${TITLE_LOGO}")` }, [
           el("img.vt-ct-logo", { src: TITLE_LOGO, alt: "", draggable: "false" })])]),
         art ? el("div.vt-ct-pic", [art]) : el("div.vt-ct-pic.empty"),
-        // 絵の上に重ねる枠: 横に走る光の線と、そこから上下へ開いて絵の縁に残る金の線
-        el("div.vt-ct-frame", { "aria-hidden": "true" }, [el("i.vt-ct-slash"), el("i.vt-ct-edge.top"), el("i.vt-ct-edge.bottom")]),
+        // 一拍だけ章番号を読ませる。左右の線が合うと上下の縁になって開く。
+        el("div.vt-ct-frame", { "aria-hidden": "true" }, [
+          el("div.vt-ct-slash", [el("span", { text: title.no })]),
+          el("i.vt-ct-edge.top"), el("i.vt-ct-edge.bottom"),
+        ]),
         el("div.vt-ct-copy", { "aria-hidden": "true" }, [
           el("div.vt-ct-en", { text: `CHAPTER ${title.chapter}` }),
           // 章の名前は一字ずつ浮かぶ（字の順は --i）
@@ -216,7 +226,15 @@ export function createCoverScene(frame, own) {
       el("i.vt-ct-flash", { "aria-hidden": "true" }),
     ].filter(Boolean));
     // 絵を読み終えたら動き出す（本編が絵を先に読んでいるので、ふつうはすぐ。読めない時も 1.2 秒で文字だけ出す）
-    const go = () => { if (call.contains(art) || !art) call.dataset.ready = "1"; };
+    const go = () => {
+      if (art && !call.contains(art)) return;
+      if (art && !art.naturalWidth) {
+        // 第1章の正方形が壊れていても、読み込み失敗のアイコンを残さない。
+        art.parentElement.classList.add("empty");
+        art.remove();
+      }
+      call.dataset.ready = "1";
+    };
     if (!art) { go(); return; }
     const timer = setTimeout(go, 1200);
     const done = () => { clearTimeout(timer); go(); };
@@ -255,6 +273,7 @@ export function createCoverScene(frame, own) {
         renderPoster(readCutin(cutin));
         posterHost = cutin;
       }
+      poster.classList.toggle("out", cutin.classList.contains("ci-leaving"));
       poster.hidden = false;
     } else {
       poster.hidden = true;

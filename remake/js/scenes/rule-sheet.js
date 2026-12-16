@@ -15,28 +15,33 @@ const regionalGuestAnnounced = () => tournamentFinished(state, 2) || state?.chap
 export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
   const regulation = chapter === state?.chapter ? regulationFor({ mode: "tournament" }) : REGULATION[chapter];
   const tournament = { 1: "SMOKE CROWN CUP", 2: "県大会", 3: "全国大会", 4: "HAZE: GRAND SMOKE" }[chapter] || "大会";
-  const challenge = chapter === 3 && regulation?.label
-    ? `${regulation.label}。甘み・苦み・後味の調整で一台に仕上げる。`
-    : regulation?.label || "大会の課題を確認する。";
+  const challenge = regulation?.label || (chapter === 4 ? "自由課題（最高の一台）" : "大会の課題を確認する。");
   const stock = chapter === 4
-    ? "出発前に持ち込み申請した方針の葉は大会が預かり、当日は好きなだけ使える。ほかの葉は自分の在庫から持ち込む。事前に練習した葉ほど、本番で手に馴染む。"
-    : "課題の葉は大会が用意し、当日は好きなだけ使える。ほかの葉は自分の在庫から持ち込む。事前に買って練習した葉ほど、本番で手に馴染む。";
-  const article = (number, title, ...body) => el("section.rule-article", [
-    el("h3", { text: `第${number}条　${title}` }), ...body.map(text => el("p", { text })),
-  ]);
+    ? "申請した葉は使い放題。ほかの葉は自分の在庫から持ち込む。"
+    : "課題の葉は大会が用意し、好きなだけ使える。ほかの葉は自分の在庫から持ち込む。";
+  const article = (title, text) => el("section.rule-article", [el("h3", { text: title }), el("p", { text })]);
   const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter, guestAnnounced);
+  const legacyScore = chapter === 1 && judging[0] === "一台の総合点で順位を決める。";
+  const craft = { 2: state?.flags?._ch2_tournament, 3: state?.flags?._ch3_tournament, 4: state?.flags?._ch4?.match }[chapter]?.craft;
+  if (judging && !legacyScore && (!craft || craft.tastingVersion === 1)) {
+    if (chapter === 4) judging[0] += "提供以降の工程点は4人の重みを平均して計算する。";
+    judging[0] += "提供からは工程の出来が8割、各審査員の試喫が2割。香り・味わい・煙・吸い心地・持ちを確かめる。味は十分に出ればよく、調整で熱を戻せば挽回できる。";
+  }
+  const summary = legacyScore ? judging[0] : chapter === 1
+    ? ch1JudgingSummary()
+    : finalOnlyMatch(chapterMatch(chapter), chapter) ? FINAL_ONLY_SUMMARY : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
   return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
     el("p.rule-sheet-eyebrow", { text: tournament }),
-    el("h2", { text: "競技規則" }),
-    el("p.rule-sheet-lead", { text: chapter === 2
-      ? `苺${regulation.min}g以上で一台を提供し、同じ台を2回調整する。`
-      : chapter === 3 ? `支給チョコ${regulation.min}g以上／提供後に調整2回／投票${CH3_SPEND.length}回`
-      : "出場前に確認する項目" }),
-    article("一", "課題", challenge),
-    article("二", "材料", stock),
-    article("三", "一台の進行", "一台を制作し、吸い出して提供する。その後も同じ一台を二度調整する。"),
-    judging ? article("四", "審査", ...judging) : null,
-    el("p.rule-sheet-foot", { text: "大会運営委員会" }),
+    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge),
+    article("材料", stock + "事前に練習した葉ほど手に馴染む。"),
+    el("section.rule-article", [el("h3", { text: "一台の進行" }),
+      el("ol.rule-course", ["制作", "提供", "調整", "再調整"].map(text => el("li.rule-stop", { text }))),
+    ]),
+    judging && article("審査", summary),
+    judging && !legacyScore && el("details.rule-fine-print", [
+      el("summary", { text: "投票の細則" }), el("h3", { text: "第四条　審査" }),
+      ...judging.map(text => el("p", { text })),
+    ]),
   ]);
 }
 
@@ -49,6 +54,12 @@ const formNote = "挑戦ごとにライバルの調子と比較票を回す卓�
 const allocationRule = (useComparison, useForm) => useComparison
   ? `1点なら最高評価の台へ。2点以上なら、1点を別の台への比較票とし、残りを最高評価の台へ入れる。審査員が持ち回りで見る台が次点の評価から${COMPARISON_MARGIN}点以内ならその台へ、それより差があれば次点へ入れる。${useForm ? formNote : ""}`
   : "各回は1位に「その回の点−1」、2位に1点。";
+function ch1JudgingSummary() {
+  const attempt = state?.chapter === 1 ? state.tournament?.voteAttempt : null;
+  const pace = !attempt || attempt.personalBallots ? "どこで何点入れるかは審査員次第。" : "各回の配点は固定。";
+  const scope = (attempt ? isSakuraiVotes(attempt) : voteStyleFrom(config) === "sakurai") ? "その回に仕上げた工程" : "その回までに仕上げた工程";
+  return `審査員3人が各10点。${pace}${scope}を見て投票し、総得票で順位が決まる。千須の最後の1点はもう一口吸いたい一台へ。`;
+}
 function ch1Judging() {
   const tournament = state?.chapter === 1 ? state.tournament : null;
   const attempt = tournament?.voteAttempt;
@@ -64,6 +75,16 @@ function ch1Judging() {
   return `${pacing(!attempt || attempt.personalBallots, roundPoints)}${rule}千須は最終回の持ち点から1点を残し、もう一口吸いたい一台へ入れる。${evaluation}`;
 }
 
+// 最終評価だけで決める試合（FVO・2026-12-12）。試合前は新しい方式、試合中は開始時の方式で説明する。
+const FINAL_ONLY_CHAPTERS = new Set([2, 3, 4]);
+const chapterMatch = chapter => chapter === 2 ? state?.flags?._ch2_tournament
+  : chapter === 3 ? state?.flags?._ch3_tournament : chapter === 4 && state?.chapter === 4 ? state.flags?._ch4?.match : null;
+const finalOnlyMatch = (match, chapter) => FINAL_ONLY_CHAPTERS.has(chapter) && (!match?.craft || !!match.finalOnly);
+const FINAL_ONLY_SUMMARY = "途中の票はなし。二度目の調整まで吸ってから一度だけ投票し、総得票で順位が決まる。";
+const finalOnlyAllocation = judges =>
+  `審査員${judges}人が各10点を持つ。途中の回には入れず、二度目の調整まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
+const finalOnlyStandings = order =>
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら好みなどの補正を加える前の最後の出来栄え、そこも同じなら審査と同じ順で決める。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
@@ -78,40 +99,44 @@ function laterJudging(chapter, guestAnnounced) {
     const guestRule = guestAnnounced || guest !== "samechan"
       ? `${CH2_JUDGE_PROFILES[guest].label}はあげはに${ageha}点、クラウドに${kuraudo}点、`
       : "ゲスト審査員は大会当日発表。";
+    const finalOnly = finalOnlyMatch(progress, 2);
     return [
-      `その回までの出来栄えを比べる。${guestRule}${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
-      allocation(CH2_SPEND, progress, judges.length),
-      standings("あげは・はじめ・神崎竜二・クラウド"),
+      `${finalOnly ? "最後に仕上がった一台の出来栄えを比べる。" : "その回までの出来栄えを比べる。"}${guestRule}${CH2_JUDGE_PROFILES[doctor].label}は神崎竜二に${CH2_JUDGE_BIAS[doctor].kumicho}点、${CH2_JUDGE_PROFILES[chair].label}はクラウドに${CH2_JUDGE_BIAS[chair].kuraudo}点を評価に加える。`,
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH2_SPEND, progress, judges.length),
+      (finalOnly ? finalOnlyStandings : standings)("あげは・はじめ・神崎竜二・クラウド"),
     ];
   }
   if (chapter === 3) {
     const { emil, dr_charcoal } = CH3_JUDGE_PROFILES;
     const progress = state?.flags?._ch3_tournament;
     const judges = chapterThreeJudges(progress?.craft ? progress : undefined);
-    const uezono = judges.includes("uezono");
+    const uezono = judges.includes("uezono"), finalOnly = finalOnlyMatch(progress, 3);
     return [
-      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}はその回までの出来栄えを比べる。綾取の柑橘にはエミルが${emil.citrus}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
-      `試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
+      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。綾取の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
+      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、綾取は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、"}水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
       ...(uezono ? ["上園は提供時の香りも見る。水を挟まず綾取の直後に吸った台は評価が1点下がる。"] : []),
-      allocation(CH3_SPEND, progress, judges.length),
-      standings("はじめ・綾取・スティーブ・ヴォルク"),
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH3_SPEND, progress, judges.length),
+      (finalOnly ? finalOnlyStandings : standings)("はじめ・綾取・スティーブ・ヴォルク"),
     ];
   }
   if (chapter === 4) {
     const match = state?.chapter === 4 ? state.flags?._ch4?.match : null;
     const legacy = match?.craft && (match.rulesVersion ?? 1) < 3;
     const judges = chapterFourJudges(match?.craft ? match : undefined);
+    const finalOnly = finalOnlyMatch(match, 4);
     const { sensu, da_silva, emil, dr_charcoal } = CH4_JUDGE_WEIGHTS;
     const doctor = judges.includes("dr_charcoal")
       ? [`博士は炭の温度を${dr_charcoal[1]}、調整1回目を${dr_charcoal[3]}、調整2回目を${dr_charcoal[4]}、ほかの項目を各${dr_charcoal[0]}として見る。`] : [];
     return [
       legacy
         ? "千須・ダ・シルヴァ・エミルは、はじめの台をその回までに仕上げた工程の平均で評価し、最後の回は一台の総合点を見る。"
-        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、その回までに確定した項目で評価する。穴あけを省いた台は、その項目を外す。項目の重みは、千須が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
+        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、${finalOnly ? "二度目の調整のあとに全項目で一度だけ評価する" : "その回までに確定した項目で評価する"}。穴あけを省いた台は、その項目を外す。項目の重みは、千須が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
       ...doctor,
-      "相手の台には、各回ごとの出来栄えの点を使う。",
-      allocation(CH4_SPEND, match, judges.length),
-      "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、そこも同じなら各回の審査と同じ順で決める。",
+      finalOnly ? "相手の台には、最後の出来栄えの点を使う。" : "相手の台には、各回ごとの出来栄えの点を使う。",
+      finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH4_SPEND, match, judges.length),
+      finalOnly
+        ? "審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最後の出来栄え（はじめは一台の総合点）、そこも同じなら審査と同じ順で決める。"
+        : "各回の審査で評価が同じなら、はじめ・なる・シェイク・王 煙楼の順。最終順位は総得票で決め、同点なら最終回の出来栄え（はじめは一台の総合点）、そこも同じなら各回の審査と同じ順で決める。",
     ];
   }
   return null;

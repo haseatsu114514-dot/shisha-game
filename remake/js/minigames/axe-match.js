@@ -2,10 +2,10 @@
 import { KILLS, KILL_ROTATION, CLUSTERS, MODES, canCall, killState, closuresOf, resolveThrow, totalOf } from "./axe-model.js";
 
 export const DIFFICULTIES = {
-  easy: { name: "やさしい", aim: .38, kill: .14, power: [.38, .86] },
-  normal: { name: "ふつう", aim: .22, kill: .09, power: [.46, .78] },
-  hard: { name: "むずかしい", aim: .10, kill: .05, power: [.54, .70] },
-  secret: { name: "裏ボス", aim: .08, kill: .035, power: [.54, .70] },
+  easy: { name: "やさしい", aim: .38, kill: .14, offBoard: .14 },
+  normal: { name: "ふつう", aim: .22, kill: .09 },
+  hard: { name: "むずかしい", aim: .10, kill: .05 },
+  secret: { name: "裏ボス", aim: .08, kill: .035 },
 };
 export const MATCH_THROWS = MODES.league.throws;
 /** From the third sudden-death attempt on, a double miss is measured. */
@@ -42,7 +42,7 @@ export const inSuddenDeath = match => match.player.length === MATCH_THROWS && ma
   && totalOf(match.player) === totalOf(match.opponent) && turnOf(match) !== null;
 export function takeTurn(match, actor, input) {
   if (turnOf(match) !== actor || !["player", "opponent"].includes(actor)) throw new RangeError("Not this player's turn");
-  const keep = shot => { if (input.baseAim) shot.baseAim = { ...input.baseAim }; if (input.sway) shot.sway = { ...input.sway }; return shot; };
+  const keep = shot => { if (input.baseAim) shot.baseAim = { ...input.baseAim }; return shot; };
   if (inSuddenDeath(match)) {
     const rounds = match.suddenDeath.map(r => ({ ...r }));
     if (actor === "player") rounds.push({ target: suddenDeathTarget(rounds.length), player: null, opponent: null });
@@ -84,7 +84,7 @@ export function planOpponent(match) {
     const round = match.suddenDeath.at(-1), target = KILLS.find(k => k.id === round.target);
     const random = randomFor(match.seed, 100 + match.suddenDeath.length);
     return { x: target.x + (random() * 2 - 1) * settings.kill, y: target.y + (random() * 2 - 1) * settings.kill,
-      power: settings.power[0] + random() * (settings.power[1] - settings.power[0]), called: round.target };
+      called: round.target };
   }
   const index = match.opponent.length, random = randomFor(match.seed, index);
   const state = killState(match.opponent, MATCH_THROWS);
@@ -93,8 +93,9 @@ export function planOpponent(match) {
   const target = wanted ? KILLS.find(k => k.row === wanted && canCall(k.id, match.opponent, MATCH_THROWS)) || null : null;
   const aim = target || openAim(match.opponent, match.division, index);
   const spread = target ? settings.kill : settings.aim;
-  return { x: aim.x + (random() * 2 - 1) * spread, y: aim.y + (random() * 2 - 1) * spread,
-    power: settings.power[0] + random() * (settings.power[1] - settings.power[0]), called: target?.id || null };
+  const x = aim.x + (random() * 2 - 1) * spread, y = aim.y + (random() * 2 - 1) * spread;
+  const drift = random() < (settings.offBoard ?? 0) ? (x < 0 ? -2 : 2) : 0;
+  return { x, y, drift, called: target?.id || null };
 }
 /** The shot a turn would record, without committing it. Used to show the opponent's planned throw. */
 export const resolveTurn = (match, actor, input) => {

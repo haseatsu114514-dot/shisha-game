@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
+import { trpgCafeOptions, waitForTrpgShelf } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
 async function hit(page, id) {
@@ -77,7 +78,7 @@ await suite("venue-hours", async runCheck => {
 
     await check(label + "-sai-free-trial-stop-bust-and-return", async page => {
       await setup(page, { chapter: 2 }); await page.evaluate(() => V.openCafe());
-      await portraitReady(page, "sai"); await page.locator(t("trpg-trial-open")).waitFor();
+      await portraitReady(page, "sai"); await waitForTrpgShelf(page); await page.locator(t("trpg-trial-open")).waitFor();
       const before = await snapshot(page);
       await hit(page, "trpg-trial-open");
       assert(await page.locator(t("trpg-trial-stop")).isDisabled());
@@ -90,13 +91,19 @@ await suite("venue-hours", async runCheck => {
       await hit(page, "trpg-trial-roll"); await hit(page, "trpg-trial-roll");
       // あふれた時のサイの一言（trpg_club.json の host_bust。2026-11-22 に「おっと、7を超えました。今回はここまでです」へ改稿）
       assert.match(await page.locator(t("venue-host-line")).innerText(), /7を超えました/);
+      // フォーカス移動による横ずれを再現する。外枠が動けばサイの案内ごと左端が切れる。
+      const stage = page.locator('#stage[data-portrait-scene="trpg"]');
+      assert.equal(await stage.evaluate(node => node.scrollLeft), 0);
+      assert.equal(await stage.evaluate(node => { node.scrollLeft = 45; return node.scrollLeft; }), 0);
       await assertFits(page, ".venue-host, .trpg-trial-actions button");
       assert.equal(await snapshot(page), before);
       await hit(page, "trpg-trial-back");
       // Founding is now the VN played on entry, before the trial shelf opens.
       assert(await page.evaluate(() => !!V.core.state.trpg.club.founded));
       await hit(page, "trpg-trial-open");
-    }, options);
+      await hit(page, "trpg-trial-back"); await waitForTrpgShelf(page);
+      await hit(page, "trpg-campaign-close");
+    }, trpgCafeOptions(baseURL, label));
   }
 
   await check("rio-night-floor-and-day-shopping", async page => {
@@ -119,11 +126,11 @@ await suite("venue-hours", async runCheck => {
 
   await check("night-cafe-has-no-free-day-trial", async page => {
     await setup(page, { chapter: 2, slot: 1 }); await page.evaluate(() => V.openCafe());
-    await portraitReady(page, "sai"); await page.locator(t("trpg-campaign-notice")).waitFor();
+    await portraitReady(page, "sai"); await waitForTrpgShelf(page);
     assert(await page.evaluate(() => !!V.core.state.trpg.club.founded));
     assert.equal(await page.locator(t("trpg-trial-open")).count(), 0);
     assert.match(await page.locator(t("venue-host-line")).innerText(), /今夜/);
-  });
+  }, trpgCafeOptions(baseURL, "touch"));
 
   await check("trial-load-cancel-does-not-touch-new-save", async page => {
     await setup(page, { chapter: 2 }); await page.evaluate(() => V.openCafe());

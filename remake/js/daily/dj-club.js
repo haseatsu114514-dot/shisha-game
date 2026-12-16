@@ -20,14 +20,17 @@ import { venueHost } from "../core/venue-host.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
-import { CLUB_MET_FLAG, CLUB_A_TALK_FLAG, DJ_SETS, djRecords, djSetNote, djSetOpen, djTalkAfterSet, recordDjResult, runDjSet } from "../minigames/dj.js";
+import { CLUB_MET_FLAG, CLUB_A_TALK_FLAG, DJ_COURSES, DJ_SETS, djRecords, djSetNote, djSetOpen, djTalkAfterSet, recordDjResult, runDjSet } from "../minigames/dj.js";
 import { gearOffer, ownsGear } from "../core/hobby-gear.js";
-import { arrivalGreeted, markArrival, playArrival } from "./venue-arrivals.js";
+import { VENUE_ARRIVALS, arrivalGreeted, arrivalSeenKey, arrivalTurnKey, markArrival, playArrival } from "./venue-arrivals.js";
 
 export { DJ_NIGHT, DJ_NIGHT_FIRST, djNightChoices, clubKnown } from "../minigames/dj.js";
 export { CLUB_A_TALK_FLAG };
 const DIALOGUE_IDS = ["ch3_club_first", "ch5_club_first", "ch3_club_first_after", "ch3_club_a_talk", "ch3_club_request", "ch3_club_last_set", "venue_yoru_greet", "venue_yoru_return",
-  "venue_yoru_set_S", "venue_yoru_set_A", "venue_yoru_set_B", "venue_yoru_set_C", "ch3_club_floor_edge", "ch3_club_low_corner"];
+  "venue_yoru_set_S", "venue_yoru_set_A", "venue_yoru_set_B", "venue_yoru_set_C", "ch3_club_shoes", "ch3_club_floor_edge", "ch3_club_low_corner"];
+// 入店時に靴の話を聞いた後、ほかの節目と重ならないセットの終わりに一度だけ。
+const shoes = { scene: "ch3_club_shoes", flag: arrivalSeenKey("ch3_club_shoes") };
+const floorEdge = VENUE_ARRIVALS.club_seam.pool.indexOf("ch3_club_floor_edge");
 /** 初めて入る夜の、ヨルが名乗るまでの場面。第5章で初めて会うなら第5章の場面（2026-11-07 オーナー）。 */
 export const clubFirstScene = value => value?.chapter === 5 ? "ch5_club_first" : "ch3_club_first";
 // 背景（Issue #2199）: 初回の階段の上は入口、名乗った後に階段を下りると店内（台詞の bg 行）、メニューとAの会話は店内。
@@ -49,7 +52,7 @@ const bestText = (s, id) => {
   const item = djRecords(s).sets[id];
   // 開き方は全ミニゲーム共通（ひとつ下の段のクリア・#4195 M-35）。DJ のクリアは B 以上で回しきること
   if (!djSetOpen(s, id)) return `${TIER_LABEL[DJ_SETS[id - 2]?.tier] || "ひとつ下"}クリア（${DJ_SETS[id - 2]?.name || "前のセット"}を B 以上）で開く`;
-  return item.best ? `自己ベスト ${item.best.rank}・${item.best.total}点 · ${item.plays}回` : `${DJ_SETS[id - 1].tracks}曲をつなぐ · まだ記録なし`;
+  return item.best ? `自己ベスト ${item.best.rank}・${item.best.total}点 · ${item.plays}回` : "まだ記録なし";
 };
 
 /** 入ってセットを選ぶ。戻ると false を返す（遊んでも行動は進まないので常に false）。 */
@@ -101,7 +104,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p.sub-lead", { text: "今夜はオープンデッキ。▶と横フェーダーで曲をつなぐ。時間は進まない。" }),
+          el("p.sub-lead", { text: "選べるのは表示の2ジャンルだけ。▶と横フェーダーでつなぐ。時間は進まない。" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
@@ -110,10 +113,16 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ
           el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }),
           el("p.sub-note", { text: `${TIER_RULE_LINE}（クリアは B 以上で回しきる）`, dataset: { test: "dj-tier-rule" } }),
-          el("div.sub-choices", DJ_SETS.map(set => el("button.big-choice", {
-            type: "button", disabled: !djSetOpen(owner, set.id), dataset: { test: `dj-set-${set.id}`, tier: set.tier },
-            onclick: () => { if (djSetOpen(owner, set.id)) resolve(set.id); },
-          }, [el("b", { text: `${TIER_LABEL[set.tier]}｜${set.name}　${djSetNote(set)}` }), el("small", { text: bestText(owner, set.id) })]))),
+          el("div.sub-choices", DJ_COURSES.map(course => {
+            const { id, tier, party } = course;
+            const guest = party.id === "festival";
+            const record = guest ? "記録・クリアはSET 1と共通" : bestText(owner, id);
+            return el("button.big-choice", {
+              type: "button", disabled: !djSetOpen(owner, id), dataset: { test: guest ? "dj-festival" : `dj-set-${id}`, tier },
+              onclick: () => { if (djSetOpen(owner, id)) resolve(course); },
+            }, [el("b", { text: `${TIER_LABEL[tier]}｜${course.name}　${party.genres.join(" / ")}` }),
+              el("small", { text: `${course.tracks}曲・${djSetNote(course)}　${record}` })]);
+          })),
           el("button.btn.ghost.small.sub-back", { type: "button", text: "← 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }));
         showScreen("dj-club", host);
       });
@@ -121,8 +130,8 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
       host.hidden = true;
       stopBgm(0.4);
       void import("../core/extra-games.js").then((m) => m.recordExtraPlay("dj")).catch(() => {}); // タイトルの EXTRA（EXT01）
-      const { results } = await runDjSet({ host: document.getElementById("stage") || layers.screen, set: pick, signal: controller.signal,
-        muted: !!config.mute, volume: config.bgmVolume, phones: ownsGear(owner, "gear_headphones"), best: djRecords(owner).sets[pick]?.best?.total ?? null,
+      const { results } = await runDjSet({ host: document.getElementById("stage") || layers.screen, set: pick.id, party: pick.party.id, signal: controller.signal,
+        muted: !!config.mute, volume: config.bgmVolume, phones: ownsGear(owner, "gear_headphones"), best: djRecords(owner).sets[pick.id]?.best?.total ?? null,
         onResult: result => {
           if (!current()) return;
           const saved = recordDjResult(owner, result);
@@ -137,7 +146,8 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
       const last = results.at(-1);
       if (last) toast(`針間ヨル「${firstLine(dialogues, `venue_yoru_set_${last.rank}`)}」`);
       // セットの後のヨルとの会話（初めてのA・常連のリクエスト・閉店前の交代。一度ずつ、1回に一つまで・SPC26）
-      const talk = djTalkAfterSet(owner, results);
+      const heard = owner.flags[arrivalTurnKey("club_seam")] > floorEdge;
+      const talk = djTalkAfterSet(owner, results) || (last && heard && !owner.flags[shoes.flag] && shoes);
       if (talk) {
         await setBg(INSIDE(), { fast: true });
         if (!current() || !await read(talk.scene)) break;

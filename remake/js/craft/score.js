@@ -16,11 +16,14 @@ import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { gradeOf, craftRankThresholds } from "./common.js";
 import { grantAwards } from "../core/awards.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
-import { foilHeatProfile } from "./holes_logic.js";
+import { foilHeatProfile, effectiveOpenings } from "./holes_logic.js";
 import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-model.js";
-import { bowlAromaBonus } from "./temperature-records.js";
+import { bowlAromaBonus, recordedTemperatureState } from "./temperature-records.js";
 import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
+import { calculateDrawWeight, drawWeightLabel, hagalTypeOf, waterWeightRatio } from "./weight.js";
+import { mixFinish } from "./mix-impression.js";
+import { leafKeepBonus } from "./flavor-life.js";
 
 const WATER_TASTE_FACTOR = .5;
 
@@ -44,7 +47,8 @@ export function configEffectLabel(group, value) {
   return Object.entries(fx).map(([key, n]) => `${EFFECT_WORDS[key] || key}${n >= 0 ? "＋" : "−"}${Math.abs(n)}`).join("・");
 }
 
-export const WEIGHTS = { holes: .2, heat: .2, shisha: .2, care1: .2, care2: .2 };
+// 6工程の重み（再設計 FB §1-1）。水入れは採点された一台だけ scoreWeights が有効化する。
+export const WEIGHTS = { water: .20, holes: .30, heat: .25, shisha: .15, care1: .05, care2: .05 };
 /** 千須が持ち点を動かす基準（これ未満なら千須票は入らず、普通に負ける） */
 export const SENSU_BAR = 90.8; // MEASURE.md: 第1章・mid 初回突破率 74.2%（742/1000）。
 
@@ -79,9 +83,15 @@ export function computeShisha(cs) {
   const maker = makerMixProfile(cs);
   const coal = coalWarmth(cs);
   const p = cs.pull || { score: 60, temp: bands.center, pulls: 3 };
-  const overheated = Number.isFinite(p.temp) ? p.temp > bands.ideal[1] : !!p.over;
+  // 提供後に葉が傷み、適温帯が狭まっても、提供済みの一口を過熱扱いにしない。
+  const served = recordedTemperatureState(p);
+  const overheated = served === true ? false : served === false && typeof p.over === "boolean"
+    ? p.over : Number.isFinite(p.temp) ? p.temp > bands.ideal[1] : !!p.over;
   const st = cs.steam || { min: 5, hits: 2, score: 70 };
   const care = cs.careHistory?.length ? { score: cs.careHistory.reduce((sum, item) => sum + item.score, 0) / cs.careHistory.length } : cs.care || { score: 60 };
+  // 仕上げの上位2回を従来の配合点の枠内で評価。途中集計や再表示で二重に足さない。
+  const finish = mixFinish(cs);
+  const mixScore = finish?.mixScore ?? m.score;
   const grams = m.total || 12;
   const packFx = CONFIG_EFFECTS.pack[cs.pack] || {};
   const packDraw = packFx.draw || 0;
@@ -97,7 +107,7 @@ export function computeShisha(cs) {
   const drawW = cs.waterResult?.drawFeel ? 0 : waterComfort(cs.water).drawW;
   const draw = clamp(baseDraw + maker.bonuses.draw + drawW, 0, 100);
   const smoke = clamp(baseDraw * 0.45 + c.heatPower * 0.35 + (fourFx.smoke || 0) + opening * 6 + coal.smokeBonus + maker.bonuses.smoke, 0, 100);
-  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h, equipSpecOf(cs.equip?.bowl)?.bowlType).stability;
+  const baseHeatStability = h.outerEven * 45 + c.heatStability * 0.38 + care.score * 0.12 + hms + foilHeatProfile(h).stability;
   const heatStability = clamp(baseHeatStability + maker.bonuses.heatStability, 0, 100);
   const safePulls = 3 + (maker.safePullsBonus || 0);
   const extraPulls = Math.max(0, (p.pulls || 3) - safePulls);
@@ -106,19 +116,38 @@ export function computeShisha(cs) {
   const gift = giftBowlEffect(cs);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   // 慣れた葉ほど香りを再現しやすい。甘さ・清涼感などの強さを品質点にしない。
-  const aroma = clamp(m.score * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10
+  const aroma = clamp(mixScore * 0.38 + c.aromaRetention * 0.28 + p.score * 0.22 + st.score * 0.12 - burnRisk * 0.2 + 10
     + (gift?.aroma || 0) + bowlAromaBonus(cs, bands) + maker.bonuses.aroma + mastery.aromaBonus, 0, 100);
   const taste = clamp(38 + (grams - 12) * 4 + (packFx.taste || 0) + opening * 8 + (m.intensity - 5) * 3 + maker.bonuses.taste + WATER_TASTE_FACTOR * drawW, 0, 100);
   const duration = clamp(baseHeatStability * 0.55 + (grams - 12) * 3 + (packFx.duration || 0) + care.score * 0.25 + maker.bonuses.duration, 0, 100);
-  const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + taste * 0.10 + smoke * 0.10
-    + duration * 0.05 + draw * 0.05 + m.score * 0.08 + p.score * 0.07;
+  // 大会では十分に味が出た先の濃さは個性。濃さの実測値はそのまま残す。
+  const flavorQuality = cs.tastingVersion === 1 ? Math.min(50, taste) : taste;
+  const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + flavorQuality * 0.10 + smoke * 0.10
+    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07;
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
+  // 重さ drawWeight（DESIGN-FA）。既存 draw とは独立で、後工程では再補正しない。
+  // 水入れ未確定の一台は中立（補正0）、実効開口は穴あけ確定時点の値をそのまま使う。
+  const weight = calculateDrawWeight({
+    hagalType: hagalTypeOf(cs),
+    waterWeightRatio: cs.waterResult ? waterWeightRatio(cs.water) : 0,
+    packing: cs.pack ?? "normal",
+    effectiveOpenings: effectiveOpenings(cs.holes),
+  });
+  const drawWeight = Math.round(weight.drawWeight * 10) / 10;
   return {
+    ...finish,
     ...(cs.waterResult?.drawFeel ? { drawFeel: drawFeel(cs) } : {}),
     draw: Math.round(draw), smoke: Math.round(smoke), heatStability: Math.round(heatStability), burnRisk: Math.round(burnRisk),
     aroma: Math.round(aroma), taste: Math.round(taste), duration: Math.round(duration),
     craftQuality,
     craftQualityRaw: Math.round(clamp(rawQuality, 0, 100) * 1000) / 1000,
+    drawWeight,
+    drawWeightLabel: drawWeightLabel(drawWeight),
+    drawWeightBreakdown: weight.breakdown,
+    ...(Number.isFinite(cs.targetDrawWeight) ? {
+      weightDelta: Math.round((drawWeight - cs.targetDrawWeight) * 10) / 10,
+      weightError: Math.round(Math.abs(drawWeight - cs.targetDrawWeight) * 10) / 10,
+    } : {}),
   };
 }
 
@@ -126,12 +155,20 @@ export function computeShisha(cs) {
 export function bonusOf(cs = null) {
   let b = 0;
   const notes = [];
+  // 再調整（2026-12-14）: 調整の世話を放棄した一台には、前日準備とフレーバー熟練のボーナスを乗せない。
+  // 再設計FBで調整の重みが各5%に下がっても、「世話をしない一台は最大準備・最大熟練でも勝ち切れない」
+  // という従来のバランス目標を保つため。調整2回とも記録があり、両方40以上の一台だけが対象。
+  const careKept = !cs || [cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score]
+    .every(v => Number.isFinite(v) && v >= 40);
   const naru = growthEnabled() ? naruFinishBonus(cs) : 0;
   if (naru) { b += naru; notes.push(`焼き際の見極め +${naru.toFixed(1)}`); }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
   if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }
   if(cs&&cs.mode!=="tutorial"&&!cs.failed){
+    // 葉を守った: 吸い出し・調整で葉を傷めすぎず、赤い葉が残っているほど総合に足す（2026-12-11 オーナー）
+    const kept = leafKeepBonus(cs);
+    if (kept.bonus > 0) { b += kept.bonus; notes.push(`葉を守った（赤い葉${kept.red}枚） +${kept.bonus.toFixed(1)}`); }
     if(floralLayers(state,cs,DB.flavorById).length){
       const layers=(cs.careHistory||[]).slice(0,2).filter(c=>!c.failed&&Number.isFinite(c.score)).length;
       if(layers){b+=layers*LESSON_TUNING.flowerLayer;notes.push(`花を重ねる・調整で${layers}層の香りが立った`);}
@@ -149,7 +186,7 @@ export function bonusOf(cs = null) {
   const impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (impression > 0) { b += impression; notes.push(`盤の第一印象 +${impression.toFixed(1)}`); }
   // この2記録は第1章の準備。後章の旧セーブに残っていても、その章の加点にはしない。
-  if ((cs?.chapter ?? state?.chapter) === 1) {
+  if ((cs?.chapter ?? state?.chapter) === 1 && careKept) {
     if (state?.rehearsal === "great") { b += 3; notes.push("前日リハーサルの手応え"); }
     else if (state?.rehearsal === "good") { b += 1.5; notes.push("前日リハーサルの手応え"); }
     if (state?.flags?._last_night === "practice") { b += 2; notes.push("前夜の最終調整"); }
@@ -158,7 +195,7 @@ export function bonusOf(cs = null) {
   }
   const gift = cs && giftBowlEffect(cs);
   if (gift?.bonus) { b += gift.bonus; notes.push(gift.note); }
-  const mastery = cs && cs.mode === "tournament"
+  const mastery = cs && cs.mode === "tournament" && careKept
     ? mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById).bonus : 0;
   if (mastery > 0) { b += mastery; notes.push(`フレーバーの熟練度 +${mastery.toFixed(1)}`); }
   return { bonus: b, notes };
@@ -166,17 +203,42 @@ export function bonusOf(cs = null) {
 
 /** 最終採点と暫定表示で同じ重みを使う。 */
 export function scoreWeights(cs) {
-  // アルミ穴あけを飛ばした一台は穴あけの重みを外す。第1章大会だけ完成品を40%にする。
+  // 水入れは採点された一台だけ重みを持つ（未採点の一台では重み自体を外す）。
+  // アルミ穴あけを飛ばした一台は穴あけの重みを外す。第1章大会だけ完成品の比重を上げる。
   const foilSkipped = !!cs.holes?.skipped;
   const weights = { ...WEIGHTS };
-  if (Number.isFinite(cs.waterResult?.score)) weights.water = .05;
+  if (!Number.isFinite(cs.waterResult?.score)) delete weights.water;
   if (foilSkipped) {
     delete weights.holes;
     if ((cs?.chapter ?? state?.chapter) === 1 && cs.mode === "tournament") {
-      Object.assign(weights, { heat: .2, shisha: .4, care1: .2, care2: .2 });
+      Object.assign(weights, { heat: .25, shisha: .45, care1: .05, care2: .05 });
     }
   }
   return weights;
+}
+
+const GRADE_STAGE_LABELS = { water: "水入れ", holes: "穴あけ", heat: "炭焼き", shisha: "完成品", care1: "調整1回目", care2: "調整2回目" };
+/**
+ * 完成品ランク（再設計 FB §2）。S = ボーナス抜きの総合92以上＋穴90以上＋他工程すべて80以上。
+ * A = 80以上 / B = 65以上 / C = 65未満。総合92以上で S にならない場合は理由（gradeNote）を返す。
+ * 進行度用途の cumulativeRankScore / craftRankProgress とは分離する（FB §2-2）。
+ */
+export function craftGrade(total, parts = {}) {
+  if (!Number.isFinite(total)) return { grade: "C", gradeNote: "" };
+  if (total >= 92) {
+    const failing = [];
+    if (Number.isFinite(parts.holes) && parts.holes < 90)
+      failing.push(`${GRADE_STAGE_LABELS.holes} ${parts.holes.toFixed(1)} / 必要 90.0`);
+    for (const key of ["water", "heat", "shisha", "care1", "care2"]) {
+      if (Number.isFinite(parts[key]) && parts[key] < 80)
+        failing.push(`${GRADE_STAGE_LABELS[key]} ${parts[key].toFixed(1)} / 必要 80.0`);
+    }
+    if (!failing.length) return { grade: "S", gradeNote: "" };
+    return { grade: "A", gradeNote: `Sランクまで：${failing.join("・")}` };
+  }
+  if (total >= 80) return { grade: "A", gradeNote: "" };
+  if (total >= 65) return { grade: "B", gradeNote: "" };
+  return { grade: "C", gradeNote: "" };
 }
 
 function measuredCraftParts(cs) {
@@ -195,7 +257,10 @@ export function provisionalCraftScore(cs) {
   const parts = measuredCraftParts(cs);
   const entries = Object.entries(scoreWeights(cs)).filter(([key]) => Number.isFinite(parts[key]));
   const weight = entries.reduce((sum, [, w]) => sum + w, 0);
-  return weight ? clamp(entries.reduce((sum, [key, w]) => sum + parts[key] * (w / weight), 0), 0, 100) : null;
+  if (!weight) return null;
+  const average = entries.reduce((sum, [key, w]) => sum + parts[key] * (w / weight), 0);
+  // 重みの丸め誤差だけで境目をまたがないよう、climbingCraftScore と同じ精度で丸める。
+  return clamp(Math.round(average * 1e6) / 1e6, 0, 100);
 }
 
 /**
@@ -254,13 +319,20 @@ export function finalize(cs) {
   const weights = scoreWeights(cs);
   const foilSkipped = !!cs.holes?.skipped;
   const wsum = Object.values(weights).reduce((sum, w) => sum + w, 0) || 1;
-  const total = clamp(Object.entries(weights).reduce((s, [k, w]) => s + parts[k] * (w / wsum), 0) + bonus, 0, 100);
+  // ランク判定用スコアはボーナス抜きの重み付き平均（FB §1-2）。cs.total は従来どおりボーナス込みで、
+  // 大会の進行や表示の互換を保つ。未確定工程は0点として扱い、重みの再正規化で飛ばさない。
+  const gradeScore = clamp(Object.entries(weights).reduce((s, [k, w]) => s + (parts[k] ?? 0) * (w / wsum), 0), 0, 100);
+  cs.gradeScore = Math.round(gradeScore * 10) / 10;
+  const total = clamp(gradeScore + bonus, 0, 100);
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
     cs.rank = craftRankProgress(cs.rankScore, cumulativeRankFloors(cs)).grade;
+    cs.gradeNote = "";
   } else {
-    cs.rank = gradeOf(cs.total);
+    const graded = craftGrade(cs.gradeScore, parts);
+    cs.rank = graded.grade;
+    cs.gradeNote = graded.gradeNote;
   }
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;

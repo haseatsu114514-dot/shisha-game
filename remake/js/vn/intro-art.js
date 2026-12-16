@@ -233,6 +233,8 @@ export function animateIntro(host, id, motion = "sharp", { skip = new Set() } = 
 export function exitIntro(host, motion = "sharp") {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   const { out } = MOTIONS[motion] || MOTIONS.sharp;
+  // 縦画面も本編の退場開始に合わせる。台詞が2行の時もタイマーを二重に持たない。
+  host.classList.add("ci-leaving");
   const fade = (node, duration, delay = 0) => node?.animate([{ opacity: 1 }, { opacity: 0 }], { duration, delay, fill: "forwards" });
   if (motion === "sharp") {
     host.querySelector(".ci-ribbon")?.animate([{ transform: "rotate(4deg)" }, { transform: "translateX(1480px) rotate(4deg)" }],

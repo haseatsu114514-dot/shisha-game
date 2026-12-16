@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 try {
   for (const mobile of [false, true]) {
-    const context = await browser.newContext({ viewport: mobile ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: mobile, isMobile: mobile });
+    const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage(), errors = [], seFailures = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("response", r => { if (r.url().includes("/assets/audio/se/") && r.status() >= 400) seFailures.push(r.url()); });
@@ -38,7 +38,8 @@ try {
       };
     });
     await page.goto(process.env.BASE_URL || "http://127.0.0.1:8123/remake/", { waitUntil: "domcontentloaded" });
-    await page.locator('[data-test="title-new"]').waitFor();
+    const vertical = new URL(page.url()).searchParams.get("look") === "vertical";
+    await page.locator(vertical ? '[data-test="vt-title-menu"]' : '[data-test="title-new"]').waitFor();
     await page.evaluate(async () => {
       window.audio = await import("./js/core/audio.js"); window.config = (await import("./js/core/state.js")).config;
       config.bgmVolume = 0; config.seVolume = .8; audio.stopBgm(0); audio.applyVolumes();
@@ -75,10 +76,37 @@ try {
       await page.evaluate(id => audio.SE[id](), id);
       assert((await page.evaluate(() => seStarts.at(-1).file)).startsWith(file), id);
     }
+    const calls = await page.evaluate(async () => {
+      const clips = [];
+      for (const take of ["original", "ice", "edge", "growl"]) {
+        const cue = audio.createCraftRankCue(take);
+        for (const grade of ["D", "C", "B", "A", "S", "SS", "SSS"]) {
+          await cue.warm(grade);
+          await cue.play(grade);
+          const { buffer } = seNodes.at(-1);
+          const samples = buffer.getChannelData(0);
+          const peak = samples.reduce((p, s) => Math.max(p, Math.abs(s)), 0);
+          clips.push([grade, seStarts.at(-1).file, buffer.duration, peak]);
+        }
+        cue.stop();
+      }
+      await audio.SE.prepareRankImpacts();
+      for (const kind of ["surge", "fall", "leap"]) {
+        audio.SE.rankImpact(kind);
+        const { buffer } = seNodes.at(-1);
+        clips.push([kind, seStarts.at(-1).file, buffer.duration,
+          buffer.getChannelData(0).reduce((p, s) => Math.max(p, Math.abs(s)), 0)]);
+      }
+      return clips;
+    });
+    for (const [grade, file, duration, peak] of calls) {
+      assert.equal(file, `${grade}.mp3`);
+      assert(duration > .25 && duration < 3 && peak > .1 && peak < 1, `${grade} decodes to an audible call with headroom`);
+    }
     await page.evaluate(() => { config.mute = true; audio.applyVolumes(); });
     await page.waitForFunction(() => rms() === 0, null, { timeout: 3000 });
     assert.deepEqual(errors, []); assert.deepEqual(seFailures, []);
-    console.log(`PASS: ${mobile ? "touch" : "PC"} WAV decode, real samples, continuous loop, volume/mute, final bubble, SE mappings and cleanup`);
+    console.log(`PASS: ${mobile ? "touch" : "PC"} WAV/MP3 decode, real samples, continuous loop, volume/mute, final bubble, SE mappings, rank calls and cleanup`);
     await context.close();
   }
 } finally { await browser.close(); }

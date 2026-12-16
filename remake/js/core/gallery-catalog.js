@@ -1,6 +1,6 @@
 import { PHOTO_KEEPSAKES, purikuraId } from "./gallery-progress.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
-import { PURIKURA_PHOTOS, PURIKURA_CHAR } from "./purikura-data.js";
+import { PURIKURA_PHOTOS, PURIKURA_CHAR, purikuraKey } from "./purikura-data.js";
 
 export const GALLERY_TABS = [
   ["all", "すべて"], ["still", "スチル"], ["cheki", "チェキ"],
@@ -134,12 +134,12 @@ export function galleryEntries(manifest, catalog, progress, seen) {
   }));
   // 自分でらくがきした写真（VPO22）は、その絵の項目で、いちばん新しい落書きを重ねて見せる（おまかせの絵にも切り替えられる）
   for (const p of progress.purikura) {
-    const entry = p.cg && p.doodle ? entries.find(e => e.id === p.cg) : null;
+    const entry = p.doodle && purikuraKey(p.cg) ? entries.find(e => e.id === p.cg) : null;
     if (entry) entry.doodle = p.doodle;
   }
-  // 絵のある撮影は、上の絵の項目に出す（同じ写真を立ち絵の写真として重ねない）。絵の無い撮影・旧セーブだけ撮影ごとに出す
+  // 抜いたCGのない相手の自作プリは、立ち絵で組んだ2コマを撮影ごとに表示する。
   const pictured = new Set(entries.map(e => e.id));
-  progress.purikura.filter(p => p.design || !(p.cg && pictured.has(p.cg))).forEach(p => entries.push({
+  progress.purikura.filter(p => p.design || p.doodle && !purikuraKey(p.cg) || !(p.cg && pictured.has(p.cg))).forEach(p => entries.push({
     id: purikuraId(p), kind: "purikura", photo: p, unlocked: true,
     title: "第" + p.chapter + "章・DAY" + (p.chapterDay ?? p.day) + (p.slot === 0 ? " 昼" : " 夜") + "のプリクラ",
   }));

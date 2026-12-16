@@ -7,24 +7,24 @@ const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
 // 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
 const PEDAL_STEPS = [
-  { target: "#lamps", text: "光ってる札が、今の工程。土が器になるまで、この順で手を入れていこう" },
-  { target: ".pedal-track", text: "左でろくろを回すよ。上ほど速い。白い針を金の帯の中に入れて" },
-  { target: "#cue", text: "芯出しは、この帯の「押す」「離す」に合わせて右のパッドを押して" },
-  { target: '#lamps [data-step="open"]', text: "くぼみは長押しで沈めて、深さが金の帯に入ったら離す。底は残してね" },
-  { target: '#lamps [data-step="pull"]', text: "挽き上げは、金の輪を指で下から上へ。指をつけたまま、三回ね" },
-  { target: '#lamps [data-step="shape"]', text: "形は、押したまま左右に動かして選ぶ。離すと決まるよ" },
-  { target: '#lamps [data-step="cut"]', text: "最後は左のペダルを下げて、ろくろを止める。右をタップして糸を引こう" },
-  { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
+  { target: "#lamps", text: "金色が今の工程だよ" },
+  { target: ".pedal-track", text: "左で回転を調節。白い針を金の帯へ" },
+  { target: "#pad", text: "このボタンで土を動かすよ。上の合図で押す、離す" },
+  { target: '#lamps [data-step="open"]', text: "くぼみは長押し。金の帯で離してね" },
+  { target: '#lamps [data-step="pull"]', text: "金の輪に合わせて、ボタンを上になぞる。三回ね" },
+  { target: '#lamps [data-step="shape"]', text: "左右になぞって、好きな形で離そう" },
+  { target: '#lamps [data-step="cut"]', text: "ペダルを下げて、止まったらタップ" },
+  { target: "#cue", text: "ここを見て。僕がタイミングを教えるよ" },
 ];
 const EASY_STEPS = [
   PEDAL_STEPS[0],
-  { target: "#pad", text: "ろくろは僕が回しておくね。手を使うのは、下のパッドだけ" },
-  { target: "#cue", text: "芯出しは、帯のゲージが満ちるまで下のパッドを長押しね" },
-  { target: '#lamps [data-step="open"]', text: "くぼみも長押し。帯に「離す」が出たら指を離してね" },
-  { target: '#lamps [data-step="pull"]', text: "挽き上げは、指で下から上へなぞる。二回ね" },
-  { target: '#lamps [data-step="shape"]', text: "形は、出てきた札から選んで。形で器のくせが変わるよ" },
-  { target: '#lamps [data-step="cut"]', text: "最後はタップで糸を引いて、器を切り離そう" },
-  { target: ".coach", text: "迷ったら上を見て。することと、うまくいった目安が出てるから" },
+  { target: ["#pad", "#easy-shapes"], text: "操作はここだよ。回転は僕に任せて" },
+  { target: "#cue", text: "芯出しは、ぶれが止まるまで長押し" },
+  { target: '#lamps [data-step="open"]', text: "くぼみも長押し。「離す」で指を上げてね" },
+  { target: '#lamps [data-step="pull"]', text: "ボタンを上になぞって、指を離す。二回ね" },
+  { target: '#lamps [data-step="shape"]', text: "好きな形をタップしよう" },
+  { target: '#lamps [data-step="cut"]', text: "最後はタップで糸切り" },
+  PEDAL_STEPS[7],
 ];
 const steps = [];
 /** 選んでいる難しさに合わせて、メグルの説明を入れ替える。 */
@@ -66,7 +66,7 @@ start.addEventListener("click", (event) => {
 
 const replay = el("button.gold.big", {
   type: "button", text: "メグルの案内", dataset: { test: "rokuro-tutorial-replay" },
-  style: { marginTop: "16px" }, onclick: () => explain(),
+  onclick: () => explain(),
 });
 function toggleReplay() { replay.hidden = !portrait.matches; }
 const portrait = matchMedia("(orientation: portrait)");

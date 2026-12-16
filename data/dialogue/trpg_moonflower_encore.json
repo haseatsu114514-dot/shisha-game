@@ -32,7 +32,7 @@
   },
   "fallbackEnding": "together",
   "rules": {
-    "exploreLimit": 4,
+    "exploreLimit": 3,
     "pressureMax": 6,
     "initialPressure": 0,
     "inspectionPressure": 1,
@@ -49,7 +49,13 @@
       "id": "kuraudo",
       "part": "GM",
       "role": "語り手と、家令ギルバート",
-      "color": "#9b1b3f"
+      "color": "#9b1b3f",
+      "costumeRole": "gilbert",
+      "costumeSpeaker": "家令ギルバート",
+      "extraCostumes": {
+        "伯爵ヴァレリオ": "valerio",
+        "幽霊の客席": "ghost"
+      }
     },
     {
       "id": "hajime",
@@ -58,7 +64,7 @@
       "color": "#c98f6a",
       "ability": "土壇場のひらめき",
       "abilityType": "reroll",
-      "abilityText": "判定後、サイコロ1個を一度だけ振り直す",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "sheet": {
         "name": "ノエル",
         "title": "新人の裏方",
@@ -1040,10 +1046,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "四か所かぁ。うちなら、まず一番前のお客さんが何してるか見るかな",
+          "text": "三か所かぁ。うちなら、まず一番前のお客さんが何してるか見るかな",
           "variants": {
             "regulara": {
-              "text": "四か所なら、まずは客席からどうですか。前の方がよく見えそうです",
+              "text": "三か所なら、まずは客席からどうですか。前の方がよく見えそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3416,7 +3422,7 @@
     "hypothesisTitle": "最後の一曲に、何が足りない？",
     "arrivalRole": "家令ギルバート／物語",
     "riskLabel": "アンコール",
-    "exploreIdle": "……調べられるのは四箇所まで。メモと相談は、何度でもいい",
+    "exploreIdle": "……調べられるのは三箇所まで。メモと相談は、何度でもいい",
     "listenIdle": "……アンコールが止まらない。まずは、状況をつかもう",
     "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
     "serveIdle": "……ここが見せ場だ。最後の一曲を、届けてくれ",
@@ -3437,7 +3443,7 @@
       "explore": {
         "kicker": "03 / 城を調べる",
         "title": "最後の一曲の手がかり",
-        "description": "調べられるのは四箇所まで。三つ以上の手がかりから、最後の一曲に要るものを考えよう。",
+        "description": "三箇所を調べて、最後の一曲に要るものを考えよう。",
         "button": "見立てを話す"
       },
       "twist": {
@@ -3464,7 +3470,7 @@
         "description": "古城の夜が明けた。さて、今夜のライブの感想は？"
       }
     },
-    "help": "家令に二つ質問します。最初の判定に成功すると、もう一つ聞けます。城は最大四箇所まで。初めて調べる場所ごとにアンコールが一つ高まります。手がかりが三つ集まったら見立てを話し、コウモリ騒ぎを切り抜けて、最後の一曲を準備しましょう。相談とメモは何度でも見られます。見立てが合うと準備の判定に＋5。",
+    "help": "家令に二つ質問します。最初の判定に成功すると、もう一つ聞けます。城は最大三箇所まで。初めて調べる場所ごとにアンコールが一つ高まります。手がかりが三つ集まったら見立てを話し、コウモリ騒ぎを切り抜けて、最後の一曲を準備しましょう。相談とメモは何度でも見られます。見立てが合うと準備の判定に＋5。",
     "exitText": "ライブをここで中断して、本棚へ戻ります。次に遊ぶと、最後の一曲に要るものが変わっているかもしれません。",
     "endingKicker": "AFTER THE ENCORE / 今夜の終演",
     "stats": {
@@ -3486,21 +3492,25 @@
     "pages": [
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/01.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/01-portrait.webp",
         "alt": "月の下、丘の上に建つ月光花城の窓に灯りがともる",
         "text": "月の丘を登りきると、月光花城の窓からギターと拍手が聞こえてくる。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/02.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/02-portrait.webp",
         "alt": "燭台のそばで、マント姿の伯爵がギターを弾き、隣で楽団員がドラムを叩く",
         "text": "大広間の舞台では、吸血鬼のバンド「ノクターン」が演奏している。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/03.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/03-portrait.webp",
         "alt": "青白い鬼火の向こうで、客席の幽霊たちが拍手をしている",
         "text": "曲が終わるたび、青白い鬼火の向こうの客席からアンコールが上がる。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/04.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/04-portrait.webp",
         "alt": "家令が片手を上げ、振り向いた三人に声をかける",
         "text": "九度目の拍手が響くなか、家令が三人を呼び止めた。"
       }

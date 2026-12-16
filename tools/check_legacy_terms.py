@@ -97,6 +97,10 @@ LEGACY_ERROR_CURRENT = {
     # 2026-11-15 追加（オーナー最終決定・#3664）: 芸名の頭の字「玖」→「黒」（†黒羅雨℃†。玖は同梱フォントに無く、途中案の紅も不採用）。
     "玖羅雨℃": "†黒羅雨℃†（kuraudo）に統一",
     "紅羅雨℃": "†黒羅雨℃†（kuraudo）に統一",
+    # 2026-12-12 追加（オーナー訂正・VKS01〜04）: 「貴方ノ為ノ此ノ煙。」はV系好きが集うシーシャ屋。V系のコンセプトカフェではない。
+    "V系コンセプト": "クラウド（kuraudo）の店「貴方ノ為ノ此ノ煙。」はV系好きが集うシーシャ屋（コンセプトカフェではない）",
+    "V系コンカフェ": "クラウド（kuraudo）の店「貴方ノ為ノ此ノ煙。」はV系好きが集うシーシャ屋（コンセプトカフェではない）",
+    "visual-kei concept": "kuraudo's shop is a shisha bar where visual-kei fans gather, not a concept cafe",
 }
 # 2026-11-14: docs/reports/ も日付つきの検証記録（履歴）として扱う。鴉葬レヰ時代のレポートを現行の事実へ書き換えないため。
 HISTORY_PATHS = ("docs/archive/", "docs/qa/", "docs/owner_requests.md", "docs/reports/")

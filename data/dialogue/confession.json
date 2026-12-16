@@ -71,7 +71,7 @@
               "next_id": "confession_minto_accept"
             },
             {
-              "text": "「話してくれてありがとう」と返す（今のままでいる）",
+              "text": "「栞さんとは、これからも友達でいたい」と伝える",
               "next_id": "confession_minto_reject"
             }
           ]
@@ -218,6 +218,16 @@
       },
       "lines": [
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "話してくれてありがとう。知ってたけど、栞さんの口から聞けてよかった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺、栞さんとは、これからも友達でいたい"
+        },
+        {
           "speaker": "minto",
           "face": "ura_normal",
           "text": "……そっか。……うん。今、ちょっと、うまく笑えないけど"
@@ -304,7 +314,7 @@
               "next_id": "confession_tsumugi_accept"
             },
             {
-              "text": "「また明日、いつもの席で」と、いつも通りに返す",
+              "text": "「また明日、いつもの席で」と友達のまま別れる",
               "next_id": "confession_tsumugi_reject"
             }
           ]
@@ -525,9 +535,11 @@
           "text": "あげはは煉瓦の壁にもたれて、深く息を吸った。"
         },
         {
-          "speaker": "ageha",
-          "face": "serious",
-          "text": "昨日の続き。してほしいこと、言う練習"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 4,
+          "next_true": "after_world",
+          "next_false": "next_day"
         },
         {
           "speaker": "ageha",
@@ -573,7 +585,28 @@
             }
           ]
         }
-      ]
+      ],
+      "branches": {
+        "next_day": [
+          {
+            "speaker": "ageha",
+            "face": "serious",
+            "text": "昨日の続き。してほしいこと、言う練習"
+          }
+        ],
+        "after_world": [
+          {
+            "speaker": "ageha",
+            "face": "serious",
+            "text": "全国のあと、言ったじゃん。してほしいこと、言う練習中って"
+          },
+          {
+            "speaker": "ageha",
+            "face": "normal",
+            "text": "その続き。……ずっと、言うタイミング探してた"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "confession_ageha_accept",
@@ -1195,7 +1228,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan"
       },
       "lines": [
@@ -1271,7 +1304,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan",
         "set_romance": "samechan"
       },
@@ -1367,7 +1400,7 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "min_chapter": 2,
         "private_scene": true,
-        "bgm": "sweets_or_sweets",
+        "bgm": "bgm_detour",
         "bgm_on_speaker": "samechan"
       },
       "lines": [
@@ -1427,14 +1460,17 @@
       },
       "lines": [
         {
+          "id": "hiyori_walk_open_1",
           "speaker": "",
           "text": "tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。"
         },
         {
+          "id": "hiyori_walk_open_2",
           "speaker": "hajime",
           "text": "ひよりさん。さっきの話の続き、いいですか"
         },
         {
+          "id": "hiyori_walk_open_3",
           "speaker": "hiyori",
           "text": "……うん。実は私も、まだ帰りたくなかった……",
           "face": "love_blush"
@@ -1490,12 +1526,45 @@
               "next_id": "confession_hiyori_accept"
             },
             {
-              "text": "「これからも、遊びに誘っていいですか」と聞く",
+              "text": "「友達として、また遊びに誘っていいですか」と聞く",
               "next_id": "confession_hiyori_reject"
             }
           ]
         }
-      ]
+      ],
+      "comment": "#5259: 入りの三行（hiyori_walk_open_1〜3）は、締めくくり（hiyori_bond_finale「続きは、帰り道で」）と同じ章・同じ日で今夜の同行者がひよりなら現稿のまま、それ以外は walk_later（後日）、締めくくりの章・日の記録がない旧保存は walk_unrecorded（過去の約束を引用しない）に替える。判定と差し替えは daily/romance.js の hiyoriConfessionTiming・hiyoriConfessionScript。ギャラリー等で台本をそのまま読む時は現稿。",
+      "branches": {
+        "walk_later": [
+          {
+            "speaker": "",
+            "text": "『少し歩けますか』と送ると、ひよりさんはいつもの通りで待っていてくれた。"
+          },
+          {
+            "speaker": "hajime",
+            "text": "スミさんには聞かれたくないって言ってた話、今、いいですか"
+          },
+          {
+            "speaker": "hiyori",
+            "text": "……うん。あの日ね、信号が全部、赤ならいいのにって思ってた",
+            "face": "love_blush"
+          }
+        ],
+        "walk_unrecorded": [
+          {
+            "speaker": "",
+            "text": "tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。"
+          },
+          {
+            "speaker": "hajime",
+            "text": "ひよりさん、今日は俺から話してもいいですか"
+          },
+          {
+            "speaker": "hiyori",
+            "text": "……うん。もう少し、歩こうか",
+            "face": "love_blush"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "confession_hiyori_accept",
@@ -1507,6 +1576,12 @@
         {
           "speaker": "hajime",
           "text": "遊ぶ時間も、何もしない時間も、もっと一緒にいたいです"
+        },
+        {
+          "speaker": "hiyori",
+          "text": "私でよければ……",
+          "face": "love_blush",
+          "inner": "よければって何。私がいいって言って"
         },
         {
           "speaker": "hajime",
@@ -1591,7 +1666,7 @@
       "lines": [
         {
           "speaker": "hajime",
-          "text": "これからも、遊びに誘っていいですか"
+          "text": "友達として、また遊びに誘っていいですか"
         },
         {
           "speaker": "hiyori",
@@ -1902,4 +1977,3 @@
     }
   ]
 }
-

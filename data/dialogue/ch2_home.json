@@ -2994,7 +2994,12 @@
         {
           "speaker": "samechan",
           "face": "smile",
-          "text": "ここは、ネムリブカの岩場じゃ。休みたい者は、勝手に休んでゆけばよい"
+          "text": "ここは、ネムリブカの岩場じゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "勝ち負けは陸の話じゃ。わしの店では、くつろいだ者が勝ちじゃぞ"
         },
         {
           "speaker": "",
@@ -4663,7 +4668,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……怖そうですね"
+          "text": "……怖そうですね。どんな映画なんですか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "excited",
+          "text": "サメ映画の話か？ ……座るがよい。長くなるぞ"
         },
         {
           "speaker": "samechan",
@@ -4736,6 +4746,17 @@
           "speaker": "",
           "face": "",
           "text": "相席になったひよりさんが、窓ガラスに映る自分を、横目でじっと見ていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "少し開いた窓から、風が入ってきた。"
+        },
+        {
+          "speaker": "hiyori",
+          "face": "sad",
+          "text": "……風、冷たいね",
+          "inner": "この角度、昨日三回練習した"
         },
         {
           "speaker": "hiyori",

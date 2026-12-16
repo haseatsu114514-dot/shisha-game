@@ -140,6 +140,10 @@ assert.match(dailySource, /\.\.\.CAFE_TASTE_IDS, \.\.\.NIGHT_SCENE_IDS, \.\.\.ST
 assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "cafe_staff").text, /^マルハバ。/, "カフェ・ランタンの店員");
 // 台詞の長さ（1台詞48字・選択肢の外の文字。dialogue-edit スキル）
 for (const id of [...NIGHT_SCENE_IDS, ...STALL_SCENE_IDS]) for (const line of daily[id].lines) {
+  if (id === "ch4_souq_stall_karak_c" && line.type === "note") {
+    assert.equal(line.note_id, "recipe_scene_paper_cup_toast");
+    continue;
+  }
   assert(fullwidth(line.text) <= 48, `${id}: ${line.text}`);
   if (line.speaker) assert(!line.text.endsWith("。"), `${id}: 台詞の末尾に「。」を付けない`);
 }

@@ -8,8 +8,9 @@ async function setup(page, turbo = true) {
     const data = await import("./js/core/data.js"), ui = await import("./js/core/ui.js");
     const spots = await import("./js/daily/spots.js"), weather = await import("./js/daily/weather.js");
     core.newGame(); core.state.phase = "daily"; core.state.day = 8; core.state.weatherSeed = 4;
-    // 曇天差分と地図プレビューの遅延ルートは現行（非ドット）背景で検証する。
+    // 曇天差分と地図プレビューの遅延ルートは通常背景で検証する。
     core.config.dotBackgrounds = false;
+    core.config.photoBackgrounds = "off";
     vn.vnTest.turbo = turbo;
     window.I = { core, vn, data, ui, spots, weather };
     ui.showScreen("map", document.createElement("div"));

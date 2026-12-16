@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 254">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".18" y2="1">
+      <stop stop-color="#fff"/><stop offset=".36" stop-color="#fffbdc"/>
+      <stop offset=".57" stop-color="#ffd553"/><stop offset=".8" stop-color="#ff9624"/><stop offset="1" stop-color="#ff4633"/>
+    </linearGradient>
+    <path id="vs" d="M48 58L61 63 55 48 88 57 82 45 115 54 113 60 122 57 117 69 124 68 119 148Q168 66 247 13L228 35 262 16Q174 105 119 217L117 204 110 231 101 217 96 224 85 200 84 210 70 161 74 168 63 108 63 122Z
+      M302 70L292 74 283 90 276 94 260 112 267 95Q235 100 219 116Q288 112 284 137L290 132 285 147Q263 189 130 219L152 207 135 208 185 186 168 190 223 161 207 173 248 147Q225 144 171 155L177 149 167 147 171 139 165 143Q170 115 193 99L182 102Q245 51 296 53L288 56 310 57Z"/>
+  </defs>
+  <path fill="#ff1556" d="M3 208L94 149 20 182 295 42 264 67 358 26 258 100 345 69 215 146 255 138 58 233 103 200 27 230 101 174Z"/>
+  <path fill="#130b20" d="M5 192L91 139 24 165 119 96 267 66 348 32 306 74 356 56 280 116 343 90 249 161 310 139 73 239 116 204 6 235 104 173Z"/>
+  <use href="#vs" y="7" fill="#fa2251" stroke="#190f23" stroke-width="12" stroke-linejoin="round"/>
+  <use href="#vs" fill="url(#gold)" stroke="#fff7b1" stroke-width="2.8" stroke-linejoin="round"/>
+  <path fill="#fff6be" d="M42 80L58 112 65 151Z M138 98L160 62 195 36Z M166 178L107 246 136 199Z M305 96L348 67 309 103Z M37 62L26 36 41 47Z M26 88L16 82 17 90Z M313 51L326 36 324 47Z M290 157L301 151 293 162Z M207 194L286 164 238 186Z M66 178L53 154 61 181Z"/>
+</svg>

@@ -138,6 +138,7 @@ async function floorBoundary(mode) {
   Object.assign(account, { chapter: 2, met: { tsumugi: true, naru: true, adam: true }, affinity: { tsumugi: 9, naru: 20, adam: 30 } });
   const newcomers = ["ageha", "kumicho", "kuraudo", "samechan"];
   for (const id of ["minto", ...newcomers]) { account.met[id] = true; account.affinity[id] = 9; }
+  account.flags._shishark_opened = true; // サメちゃんは自分の店（試煙会の次の日に開店）を開いてから来る（#5293）
   for (const id of newcomers) assert(!VISITORS[id].chapters.includes(1));
   const later = new Set();
   for (let day = 1; day <= 365; day++) { account.day = day; await module.namespace.serveFloor(account, signal); later.add(calls.at(-1).visitor); }

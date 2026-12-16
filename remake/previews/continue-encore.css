@@ -1,0 +1,193 @@
+/* 比較用の操作は舞台の外へ。縦の本編と同じ幅640、短い端末でも操作列を確保。 */
+:root {
+  --bar: calc(104px + env(safe-area-inset-bottom, 0px));
+  --height: calc(100dvh - var(--bar));
+  color-scheme: dark;
+}
+#viewport { bottom: var(--bar); background: #090810; }
+:root[data-vt-continue] #stage {
+  --page-scale: tan(atan2(min(100vw, var(--height) * .65), 640px));
+  height: min(1390px, calc(var(--height) / var(--page-scale)));
+}
+footer {
+  position: fixed; inset: auto 0 0; height: var(--bar); padding: 5px 6px;
+  background: #171523; border-top: 1px solid #ffffff30;
+}
+footer > * { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 520px; margin: auto; }
+footer .options { margin-top: 5px; grid-template-columns: 1.6fr 1.1fr 1fr 1fr; }
+footer :is(button,select) {
+  height: 44px; min-width: 0; padding: 0 2px; border-radius: 6px; border: 1px solid #fff2;
+  background: #282635; color: #fff; font: 700 14px var(--font); cursor: pointer;
+}
+footer [aria-pressed=true] { background: #ffe5a0; color: #211611; }
+#status {
+  position: fixed; left: 50%; bottom: calc(var(--bar) + 7px); translate: -50% 0;
+  color: white; background: #100f18; padding: 6px 18px; font-size: 15px; white-space: nowrap;
+}
+/* A 逆転 ── 見開きのタイトル、切り抜いた人物、次のコマへ突き抜ける矢印。 */
+:root[data-vt-continue] #screen > .gameover[data-encore=rush]:not([data-timed-out=true]) {
+  --highlight: #ffea22;
+  --cta: linear-gradient(168deg,#fff887 0%,#ffe81b 42%,#ffc400 100%);
+  --text-on-cta: #110d16;
+  .encore-art {
+    background: radial-gradient(ellipse 70% 43% at 46% 30%,#ffdb27 5%,#ff5125 55%,#ee102b 85%,#ae052e);
+  }
+  .halo {
+    inset: 0; background: radial-gradient(#21021d 2.8px,transparent 3px) 0 0 / 10px 10px;
+    mask: radial-gradient(ellipse at 29% 20%,#0009,transparent 50%),linear-gradient(330deg,black,transparent 50%);
+  }
+  .rays {
+    inset: -12%; background:
+      repeating-conic-gradient(at 50% 36%, transparent 0 4deg,#160a1999 4.3deg 4.9deg,transparent 5.1deg 10deg,#160a19 10deg 12deg,transparent 12deg 19deg),
+      repeating-conic-gradient(at 50% 36%,#fff997 0 2deg,transparent 2.3deg 13deg);
+    mask: radial-gradient(ellipse at 50% 36%,transparent 14%,#0005 27%,black 52%);
+  }
+  .encore-art i[style] {
+    background: #fff9c8; width: calc(13px + var(--n) * 6px); aspect-ratio: 1; rotate: 13deg;
+    clip-path: polygon(50% 0,62% 38%,100% 50%,62% 60%,50% 100%,38% 60%,0 50%,38% 38%);
+    animation: encore-star 2s var(--delay) infinite;
+  }
+  .go-look-fore {
+    top: calc(var(--panel-end) - 170px); background: #100b15;
+    clip-path: polygon(0 19%,24% 13%,14% 10%,90% 3%,85% 8%,100% 0,100% 100%,0 100%);
+  }
+  .go-look-fore::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(-19deg,#f22036 0 8px,transparent 8px 19px);
+    clip-path: polygon(0 75%,0 100%,50% 100%,24% 95%,39% 95%);
+  }
+  &:is([data-cue="0"],[data-cue="2"],[data-cue="4"],[data-cue="6"]):not([data-skip-entry=true]) .rays {
+    animation: encore-impact .42s ease-out;
+  }
+  &[data-last-cue=true] .rays { animation: encore-impact .45s ease-out; }
+  .go-sumi-img { filter: drop-shadow(6px 4px #fff) drop-shadow(-5px -4px #fff) drop-shadow(10px 9px #140912); }
+  .go-title { inset: calc(var(--top-margin) + 31px) auto auto 21px; width: 445px; }
+  .encore-logo {
+    font-size: 96px; letter-spacing: .006em; color: #fff; transform-origin: left center;
+    transform: rotate(-5deg) skew(-14deg) scaleX(.695); -webkit-text-stroke: 17px #120819;
+    paint-order: stroke fill; filter: drop-shadow(0 7px #130b16) drop-shadow(0 5px #ffdf00) drop-shadow(0 4px #150818);
+  }
+  .encore-logo span { color: var(--highlight); }
+  .go-clock { inset: var(--top-margin) 0 auto auto; width: 198px; height: 173px; rotate: 7deg; right: 6px; }
+  .go-clock .go-manga-burst {
+    display: block; inset: -11px -5px; background: #100918; rotate: -4deg; animation: none;
+  }
+  .go-clock::after {
+    content: "秒"; color: #fff; right: 18px; bottom: 18px; -webkit-text-stroke: 7px black; font-size: 28px;
+  }
+  .go-clock.go-count-endless::after { content: none; }
+  .go-count { color: var(--highlight); font-size: 93px; }
+  &.go-urgent .go-count { color: #fff; text-shadow: 5px 5px 0 #ff1030; }
+  .go-dialogue {
+    background: white; border: 6px solid var(--ink); rotate: -2deg;
+    transform: skew(-6deg); box-shadow: 7px 8px 0 var(--ink);
+  }
+  .go-dialogue::before {
+    content: ""; left: 66%; top: -42px; width: 64px; height: 44px; border: 0;
+    background: var(--ink); clip-path: polygon(0 100%,100% 0,58% 100%);
+  }
+  .go-dialogue::after {
+    content: ""; left: 66%; top: -25px; width: 55px; height: 32px; border: 0;
+    background: white; clip-path: polygon(0 100%,84% 0,58% 100%);
+  }
+  .go-look-name { background: var(--ink); color: var(--highlight); transform: skew(-9deg) rotate(-4deg); }
+  mark.go-letter { color: #e30b26; background: linear-gradient(transparent 74%, #ffeb37 74%); }
+  .go-retry {
+    clip-path: polygon(4% 3%,100% 0,96% 96%,0 100%);
+    rotate: -1deg;
+  }
+  .go-retry:not(:disabled):focus-visible {
+    outline: none; box-shadow: inset 0 0 0 8px #ff9600;
+  }
+  .encore-call { transform: skew(-9deg); letter-spacing: -.025em; }
+  .encore-call::before { content: "もう一回！"; }
+  .encore-arrow { right: 8%; }
+}
+@keyframes encore-impact { from { scale: 1.45; filter: brightness(2); } }
+@keyframes encore-star { 0%,100% { scale: .6; } 45% { scale: 1.14; } }
+
+/* B 鼓動 ── 大会ステージの照明。残り時間を胸元のメーターで刻む。 */
+:root[data-vt-continue] #screen > .gameover[data-encore=beat]:not([data-timed-out=true]) {
+  --highlight: #57fff7;
+  --ink: #0a051e;
+  --cta: linear-gradient(110deg,#ac12c3,#eb107c 48%,#ff365d);
+  --text-on-cta: white;
+  --face-y: calc(var(--panel-end) / 2 - 68px);
+  --zoom: clamp(.54,tan(atan2(100cqh - 410px, 1060px)),.95);
+  .encore-art {
+    background: linear-gradient(#06041be6,#340e77aa 35%,#090432 68%),url("../img/backgrounds/bg_tournament_yuzugaya_dusk.webp") center / cover;
+  }
+  .halo {
+    left: 50%; top: var(--face-y); width: min(93%,46cqh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle,#55eafa 35%,#5067ff99 59%,transparent 70%);
+    border: 6px solid #bdfdff; box-shadow: 0 0 20px #1bdfff, inset 0 0 20px #1bdfff;
+    outline: 2px solid #fa54fb; outline-offset: 13px;
+  }
+  .halo::after {
+    content: ""; position: absolute; inset: -34px;
+    background: repeating-conic-gradient(#d8faff 0 1deg, transparent 1deg 4deg);
+    mask: radial-gradient(closest-side,transparent 97%,#000 97% 99%,transparent 99%);
+  }
+  .rays {
+    inset: 0; background: repeating-linear-gradient(116deg, transparent 0 80px,#9bf7ff69 82px 84px, transparent 86px 92px,#efbaff70 94px 101px,transparent 104px 210px);
+    mask: linear-gradient(#0008 0%,transparent 35%,black 58%);
+  }
+  .go-sumi-img { filter: drop-shadow(-6px 0px 1px #81fdff) drop-shadow(8px 1px 2px #fd62dd); }
+  .go-look-fore {
+    background: linear-gradient(transparent calc(var(--panel-end) - 383px),#100624ed calc(var(--panel-end) - 202px),#09041b var(--panel-end));
+  }
+  .go-title {
+    inset: calc(var(--top-margin) + 7px) 0 auto; width: 100%; text-align: center;
+  }
+  .encore-logo {
+    font-size: 89px; letter-spacing: -.025em; transform: skew(-10deg) scaleX(.96);
+    color: white; -webkit-text-stroke: 2px white;
+    text-shadow: 0 5px #138be5,0 0 18px #16deff,0 0 58px #04a2ff;
+  }
+  .encore-logo span { color: #ff2f95; -webkit-text-stroke: 1px #ffd2ed; text-shadow: 0 4px #b21c8c,0 0 30px #ff009d; }
+  .go-clock {
+    inset: auto 0 calc(100% - var(--panel-end) + 162px); height: 147px; width: 147px; margin: auto;
+    background: #100820; border-radius: 50%; box-shadow: 0 0 29px #321880; z-index: 2;
+  }
+  .go-count { font-size: 78px; color: white; text-shadow: 0 0 20px #41b7fc; transform: translateY(-.08em); }
+  .go-count-ring { display: block; width: 100%; height: 100%; }
+  .go-ring-progress { stroke: var(--highlight); stroke-width: 9; }
+  .go-ring-track { stroke: #7041a4; stroke-width: 9; }
+  .go-ring-ticks { stroke: #ff7be0; stroke-width: 4; }
+  .go-ring-crosshair, .go-ring-glint { display: none; }
+  .go-clock::before, .go-clock::after {
+    content: ""; inset: 32px auto 32px 100%; width: 240px; transform: none;
+    background: repeating-linear-gradient(90deg,var(--highlight) 0 5px,transparent 5px 10px);
+    clip-path: polygon(0 46%,8% 45%,12% 24%,16% 40%,19% 0,24% 41%,29% 15%,34% 36%,40% 28%,46% 44%,52% 40%,60% 26%,65% 46%,72% 39%,78% 46%,100% 46%,100% 54%,78% 54%,72% 61%,65% 54%,60% 74%,52% 60%,46% 56%,40% 72%,34% 64%,29% 85%,24% 59%,19% 100%,16% 60%,12% 76%,8% 55%,0 54%);
+    animation: encore-meter 1s ease-out infinite;
+  }
+  .go-clock::before { left: auto; right: 100%; transform: scaleX(-1); }
+  &.go-urgent { --highlight: #ff3967; }
+  .go-dialogue {
+    background: linear-gradient(110deg,#281747cc,#150725aa); border-block: 2px solid #ab97ff88;
+    padding-top: 20px; border-radius: 16px;
+  }
+  .go-look-name {
+    color: var(--highlight); background: #181031; padding: 1px 12px 4px; left: 48px;
+    border-left: 5px solid currentColor; letter-spacing: .08em;
+  }
+  .go-speech-text { color: white; }
+  mark.go-letter { color: #63fff2; }
+  .go-retry {
+    border-radius: 25px; border: 4px solid #ffaada;
+    box-shadow: inset 0 0 25px #ff65a6, 0 0 30px #fd22777a, 0 8px #620d55;
+  }
+  @container (height < 1200px) {
+    --face-y: calc(var(--panel-end) / 2 - 68px);
+    --zoom: clamp(.52,tan(atan2(100cqh - 454px, 1060px)),.73);
+    .go-clock { width: 121px; height: 121px; }
+    .go-count { font-size: 65px; }
+    .halo { width: 36cqh; }
+    .go-title { top: var(--top-margin); }
+    .encore-logo { font-size: 76px; }
+  }
+  .encore-call::before { content: "リベンジ！"; }
+  .encore-call { transform: skew(-8deg); text-shadow: 0 5px #921053; }
+  &[data-choice=retry] .encore-call { text-shadow: none; }
+}
+@keyframes encore-meter { 0% {scale: 1 1} 32% {scale: 1 .48} 55% {scale: 1 .74} 92% {scale: 1 .34} }

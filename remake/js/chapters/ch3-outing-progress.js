@@ -1,6 +1,6 @@
 // 東京の自由時間に地図から選ぶ行き先（#1655）。「訪ねる理由」と結果を持つ一行動。
 // DOMを持たない判定と確定。再生・演出は ch3-activities.js が担う。
-import { chapterThreeScenes, chapterThreeProgress, completeChapterThreeFreeTime } from "./ch3-progress.js";
+import { chapterThreeScenes, chapterThreeProgress, completeChapterThreeFreeTime, recordVolkUmbrella } from "./ch3-progress.js";
 import { chapterThreeActivityWindow } from "./ch3-activity-progress.js";
 import { tokyoWindowReserved, tokyoGymWindowAllowed } from "../core/tokyo-clock.js";
 import { visitAffinity } from "../core/stats.js";
@@ -232,7 +232,7 @@ export function outingCounts(value) {
 }
 
 /** 完読した外出の回数。日常ループと旧行程の両方で、確定境界を通ってから呼ぶ。 */
-export function recordChapterThreeOuting(value, id, slot = value.slot) {
+export function recordChapterThreeOuting(value, id, slot = value.slot, scene = null) {
   const counts = outingCounts(value);
   const next = { ...counts, [id]: (counts[id] || 0) + 1 };
   // 雨の日の版を読んだ回（回数を記録する前に判定する。読み分けと同じ条件）
@@ -245,6 +245,7 @@ export function recordChapterThreeOuting(value, id, slot = value.slot) {
   // mukaiの手伝いは、味が戻ってからの回数も数える（導入の巡回を、戻った後の1回目から始めるため）
   if (id === "mukai_help" && tasteRecovered(value)) next.mukai_help_back = visitCount(counts.mukai_help_back) + 1;
   value.flags[OUTINGS_FLAG] = next;
+  recordVolkUmbrella(value, scene);
 }
 
 export const outingReason = (value, outing) => outing.reasonAgain && outingCounts(value)[outing.id] ? outing.reasonAgain
@@ -277,7 +278,7 @@ export function chapterThreeOutings(value, windowId) {
 export function claimChapterThreeOuting(value, windowId, id) {
   const outing = chapterThreeOutings(value, windowId).find(item => item.id === id);
   if (!outing?.ok || !completeChapterThreeFreeTime(value, windowId)) return null;
-  recordChapterThreeOuting(value, id, outing.window.slot);
+  recordChapterThreeOuting(value, id, outing.window.slot, outingDialogueId(value, outing, outing.window));
   return outing;
 }
 

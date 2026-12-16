@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffed94"/><stop offset=".12" stop-color="#fffed9"/>
+      <stop offset=".31" stop-color="#d88927"/><stop offset=".42" stop-color="#8b3311"/>
+      <stop offset=".56" stop-color="#ffe781"/><stop offset=".71" stop-color="#fff6b7"/>
+      <stop offset=".9" stop-color="#e49622"/><stop offset="1" stop-color="#93320b"/>
+    </linearGradient>
+    <linearGradient id="ruby" x2="0" y2="1">
+      <stop stop-color="#71112d"/><stop offset=".22" stop-color="#ff4739"/>
+      <stop offset=".48" stop-color="#e40729"/><stop offset=".5" stop-color="#ad0026"/>
+      <stop offset="1" stop-color="#5a0d2e"/>
+    </linearGradient>
+    <linearGradient id="type" x2=".08" y2="1">
+      <stop stop-color="white"/><stop offset=".54" stop-color="#fffedb"/>
+      <stop offset=".55" stop-color="#ffe453"/><stop offset="1" stop-color="#ffad29"/>
+    </linearGradient>
+    <radialGradient id="bulb" cx=".36" cy=".32" r=".7">
+      <stop stop-color="white"/><stop offset=".55" stop-color="#fff9ae"/><stop offset="1" stop-color="#ff8021"/>
+    </radialGradient>
+    <path id="star" d="M0-15 4-5 15-5 6 2 10 13 0 7-10 13-6 2-15-5-4-5Z" stroke="#913412" stroke-width="2" stroke-linejoin="round" fill="url(#gold)"/>
+    <path id="wing" d="M147 109H79Q55 108 45 88L55 87Q24 83 15 59L30 61Q10 52 3 23Q37 43 85 37Q113 35 135 28Z"/>
+    <g id="side">
+      <use href="#wing" fill="#3a1024" stroke="#300d22" stroke-width="5" stroke-linejoin="round"/>
+      <use href="#wing" fill="#f78717" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M8 29Q51 49 127 32L138 105H78Q63 104 51 91L102 93Q36 84 21 64L64 70Q17 56 8 29Z" fill="#350e35"/>
+      <path d="M18 40Q65 54 123 40L131 95 64 88Q54 85 45 74L61 76Q32 65 18 40Z" stroke="url(#gold)" stroke-width="3" fill="url(#ruby)"/>
+      <path d="M65 95Q97 100 124 100" fill="none" stroke="url(#bulb)" stroke-linecap="round" stroke-width="5.6" stroke-dasharray=".3 10"/>
+      <use href="#star" transform="translate(78 29) rotate(-10)"/>
+      <use href="#star" transform="translate(45 30) scale(.65) rotate(-23)"/>
+      <use href="#star" transform="translate(107 20) scale(.65) rotate(12)"/>
+    </g>
+    <!-- PUFF! は左右の羽で同じ向きに読む。 -->
+    <path id="letters" fill-rule="evenodd" d="M0 28V0H10Q20 0 20 10Q20 20 9 20H8V28ZM8 7V13H10Q13 13 13 10T10 7Z
+      M22 0H30V18Q30 22 33 22T36 18V0H44V18Q44 29 33 29T22 18Z
+      M47 0H65V7H55V11H64V18H55V28H47Z
+      M68 0H86V7H76V11H85V18H76V28H68Z
+      M89 0H99L97 18H90ZM93 20A4.5 4.5 0 1 0 93.1 20Z"/>
+    <g id="word" stroke-linejoin="round">
+      <use href="#letters" stroke="#510224" stroke-width="5" y="2"/>
+      <use href="#letters" fill="url(#type)" stroke="#fff7b1" stroke-width=".9"/>
+    </g>
+  </defs>
+  <use href="#side"/><use href="#side" transform="translate(360) scale(-1 1)"/>
+  <use href="#word" transform="translate(34 48) rotate(3) scale(.75 .98) skewX(-4)"/>
+  <use href="#word" transform="translate(253 52) rotate(-3) scale(.75 .98) skewX(-6)"/>
+</svg>

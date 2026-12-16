@@ -12,9 +12,11 @@ export function carryIndex(stats) {
   return Math.max(0, Math.min(1, (sum - S0) / (SMAX - S0))) ** CARRY_GAMMA;
 }
 
-/** U1/U3の接続口。周回・引き継ぎの確証がない既存セーブは必ずP=0。 */
+/** 旧5能力と心得の盤の大きい方を採る。開始時の盤の記録がない旧セーブは従来通り。 */
 export function difficultyForRun(value, { cycle = 1, carryStats = false } = {}) {
-  return cycle > 1 && carryStats === true ? carryIndex(value?.cycleStartStats) : 0;
+  if (!(cycle > 1 && carryStats === true)) return 0;
+  const board = value?.carryOptions?.startBoardRatio;
+  return Math.max(carryIndex(value?.cycleStartStats), Number.isFinite(board) && board <= 1 ? board : 0);
 }
 
 export function chapterFactor(chapter) {

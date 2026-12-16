@@ -1,5 +1,6 @@
 // マップ画面。ピンを選んで「行く」を押すと、その行き先で解決する Promise を返す。
 // 見た目は旧版を踏襲: 橙須の街マップ／看板型のピン（面識のある相手は顔ドット絵）／右下の墨×金パネル。
+import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
 import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
@@ -56,8 +57,8 @@ function peopleRow(people) {
   if (!people.length) return null;
   return el("span.pin-people", { "aria-label": `在店：${people.map(p => p.name).join("、")}` }, people.map(person => {
     const face = person.known && faceIconUrl(person.id);
-    return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role } })
-      : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role }, html:
+    return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" } })
+      : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" }, html:
         '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6"/><path d="M5 30v-4a11 11 0 0 1 22 0v4Z"/></svg><b>?</b>' });
   }));
 }
@@ -147,8 +148,9 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
  *                      free（表示する一言）があれば、その行き先は代金がかからない
  * @param opts.onShown  マップと解禁の余韻を出し終えたとき（LIME の初回案内など）
  * @param opts.onStationDeparture 運賃の確定後、出発時に読む章固有の場面
- * @param opts.onBeforeGo (spot) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
- * 戻り値: スポットID。interruptMap(v) で外から閉じたときは v
+ * @param opts.onBeforeGo (spot, shift) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
+ * @param opts.workShift 店番できる店の勤務条件を返す。
+ * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
@@ -221,6 +223,7 @@ export function cueMove(shield, spot) {
  *  ノッチ（safe-area）にかかる端のピンは、その分だけ内側へ寄せる（--pin-nudge-x）。PC の 16:9 では何もしない。 */
 const MAP_TOP_SAFE = 40, MAP_BOTTOM_SAFE = 8, MAP_SIDE_SAFE = 8;
 function fitMapCrop(pins) {
+  if (portraitOnly()) return;
   const stage = document.getElementById?.("stage");
   if (!stage?.style?.setProperty || !pins?.isConnected || typeof pins.getBoundingClientRect !== "function") return;
   const width = parseFloat(stage.style.getPropertyValue("--stage-w")) || 1280;
@@ -253,7 +256,7 @@ function fitMapCrop(pins) {
   stage.style.setProperty("--map-crop", `${Math.round(crop)}px`);
 }
 
-function openMap({ plannerContext = null, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null }, initialUrl, initialBackdrop) {
+function openMap({ allowBattle = false, notice = "", reminder = "", visitReminder = "", eventPin = null, eventPinLabel = "", guide = null, onShown = null, onBeforeGo = null, visitBlock = null, regions = null, regionId = null, onRegionChange = null, onStationDeparture = null, inviteAtShop = null, workShift = null }, initialUrl, initialBackdrop) {
   return new Promise((resolve) => {
     const night = timeOfDay() === "night";
     const tod = night ? "night" : "day";
@@ -261,7 +264,9 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
     const mapSpots = () => region ? typeof region.spots === "function" ? region.spots() : region.spots : allSpots();
     updateHud();
     const info = el("div.map-info");
-    const pins = el("div.map-pins");
+    // 行き先の判定・移動は共通。縦では看板の値と操作だけを渡す。
+    const destinations = portraitOnly() ? new Map() : null;
+    const pins = destinations ? null : el("div.map-pins");
     let selected = null;
     const owner = state;
     // Own the pending image by the mounted map and region, not by the shared background layer.
@@ -385,7 +390,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
     };
     const idleInfo = () => {
       clearSpotInfo();
-      if (guide) {
+      if (guide || destinations) {
         // GUIDE 中は右下の案内箱を出さない。天気予報は GUIDE 側に表示する。
         info.replaceChildren();
         return;
@@ -402,6 +407,12 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
     const portraitMap = () => document.documentElement?.dataset.vt === "on";
     let detailsWerePortrait = false;
     const renderInfo = (s) => {
+      if (destinations) {
+        info.replaceChildren();
+        if (availability(s).ok) info.dataset.test = "map-go";
+        else delete info.dataset.test;
+        return;
+      }
       detailsWerePortrait = portraitMap();
       const av = availability(s);
       const known = knowsOwner(s);
@@ -495,8 +506,11 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       if (moving || revealing || root.classList.contains("done")) return;
       stationTrip?.cancel(); stationTrip = null;
       if (selected?.id !== s.id) {
-        pins.querySelector(".spot-pin.sel")?.classList.remove("sel");
-        btn.classList.add("sel");
+        if (destinations) root.dataset.selectedSpot = s.id;
+        else {
+          pins.querySelector(".spot-pin.sel")?.classList.remove("sel");
+          btn.classList.add("sel");
+        }
         SE.uiCursor?.();
       }
       selected = s;
@@ -510,7 +524,8 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       SE.uiCursor?.();
       clearSpotInfo();
       stationTrip?.cancel(); stationTrip = null; selected = null;
-      pins.querySelectorAll(".spot-pin").forEach(p => p.classList.remove("sel"));
+      delete root.dataset.selectedSpot;
+      pins?.querySelectorAll(".spot-pin").forEach(p => p.classList.remove("sel"));
       const cancel = () => { stationTrip?.cancel(); stationTrip = null; idleInfo(); };
       const destinations = stationDestinations(state, regions || [], region?.id);
       const choose = (item) => {
@@ -574,24 +589,25 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
           dataset: { test: `station-destination-${item.id}` }, onclick: () => choose(item) })),
         el("button.mi-go.mi-go-alt", { type: "button", text: "キャンセル", dataset: { test: "station-cancel" }, onclick: cancel }));
     };
-    const go = async (s, mode = null) => {
-      if (moving || revealing || root.classList.contains("done")) return;
+    const go = async (s, shift = null) => {
+      if (moving || revealing || state !== owner || shift?.blocked || root.classList.contains("done")) return;
       if (!availability(s).ok) { renderInfo(s); return; }
       moving = true;
       try {
         // 移動演出・行動消費より前に、当該スポット固有の確認を行う。
-        if (onBeforeGo && !(await onBeforeGo(s))) return;
-        if (root.classList.contains("done")) return;
+        if (onBeforeGo && !(await onBeforeGo(s, shift))) return;
+        if (state !== owner || root.classList.contains("done")) return;
         if (!availability(s).ok) { renderInfo(s); return; }
         SE.uiDecide?.();
         stationTrip?.cancel(); stationTrip = null;
-        cueMove(pins.querySelector(`[data-spot="${s.id}"] .shield`), s);
+        cueMove(pins?.querySelector(`[data-spot="${s.id}"] .shield`), s);
         warmGeneration++;
         wakeWarm();
         stopReveal();
         retire(root);
         info.classList.add("leaving");
         interrupt = null;
+        const mode = shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
         resolve(mode ? `${s.id}:${mode}` : s.id);
       } finally {
         moving = false;
@@ -600,12 +616,13 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
 
     function renderPins() {
       stopReveal();
-      pins.replaceChildren();
+      pins?.replaceChildren();
+      destinations?.clear();
       const freshPins = [];
       const spots = mapSpots().filter(spotVisible);
       mapNotice.textContent = notice || "";
       const reveals = newlyRevealedSpots(state, region?.id || "osu", spots.map(s => ({
-        id: s.id, revealed: isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
+        id: s.id, revealed: !s.silentReveal && isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
       })));
       for (const s of spots) {
       const av = availability(s);
@@ -640,11 +657,64 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
+      const speech = `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
+      const challenge = allowBattle && !guide && !locked ? charId => {
+        if (moving || revealing || state !== owner || root.classList.contains("done")) return;
+        interruptMap({ battle: charId, background: s.preview || s.bg });
+      } : null;
+      if (destinations) {
+        const shop = ["rival", "store", "baito", "shop"].includes(s.theme) && s.id !== "ch4_dubai_naru";
+        const residents = people.map(p => ({
+          name: shop && p.role === "owner" && p.name === "見知らぬ客" ? "？？？" : p.name,
+          id: p.known ? p.id : null, src: p.known && faceIconUrl(p.id) || "", role: p.role,
+        }));
+        const pin = {
+          id: s.id, name: caption, category, status, cost: locked ? 0 : cost,
+          objective: objective?.label || "", objectiveOrder: objective?.order ?? Infinity,
+          off: !av.ok && !av.guided || !!guide && guide.pin !== s.id,
+          guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
+          badge: badge?.textContent || "", hidane: !!badge?.classList.contains("hidane-badge"),
+          lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
+          speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
+          x: s.x, y: s.y, artwork: facility || logo,
+          hidden: reveals.includes(s.id), challenge,
+          activate: () => selected === s && av.ok ? go(s) : select(s),
+        };
+        // 店番には客席の料金が要らない。営業時間・訪問済み・今夜の予定は入店と同じ条件で見る。
+        const shift = !locked && !guide && workShift?.(s);
+        if (shift) {
+          const workplace = { ...s, cost: 0 };
+          const access = availability(workplace);
+          pin.workShift = { ...shift, blocked: shift.blocked || (!access.ok && access.why),
+            run: () => go(workplace, shift) };
+        }
+        // 店の受付は通常の入店と独立。段取りが変わったらLIMEと同じく、行動を使わず地図を更新する。
+        if (!locked && !guide && s.shopAction) pin.shopAction = { ...s.shopAction, run: async () => {
+          if (moving || revealing || state !== owner || root.classList.contains("done")) return;
+          moving = true;
+          try {
+            const changed = await s.shopAction.run();
+            if (changed && state === owner && !root.classList.contains("done")) interruptMap("__lime__");
+          } finally { moving = false; }
+        } };
+        const invite = !locked && !guide && inviteAtShop?.(s);
+        if (invite) pin.invite = async () => {
+          if (moving || revealing || root.classList.contains("done")) return;
+          moving = true;
+          try {
+            await invite();
+            if (state === owner && owner.pendingInvite && !root.classList.contains("done")) interruptMap("__lime__");
+          } finally { moving = false; }
+        };
+        destinations.set(s.id, pin);
+        if (pin.hidden) freshPins.push({ btn: pin, spot: s });
+        continue;
+      }
       const btn = el(`button.spot-pin.pin-${locked ? "locked" : s.theme}${av.ok || av.guided ? "" : ".off"}${guideCls}${logo ? ".branded" : ""}${hasFacility && !logo ? ".facility-location" : ""}${facility ? ".facility-pin" : ""}${closed ? ".closed" : ""}`, {
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
-        "aria-label": `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`,
+        "aria-label": speech,
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
         el("div.pin-visual", [
@@ -667,6 +737,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
         btn.style.setProperty('--facility-art-height', crop.style.height);
         for (const axis of ['x', 'y']) btn.style.setProperty(`--facility-badge-${axis}`, facility.style.getPropertyValue(`--facility-badge-${axis}`));
       }
+      btn.challenge = challenge;
       const revealIndex = reveals.indexOf(s.id);
       if (revealIndex >= 0) {
         btn.style.visibility = "hidden";
@@ -676,7 +747,13 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       }
       if (!guide && stationDestinations(state, regions || [], region?.id).length) {
         const station = region?.id === "widehanga" ? { x: 15, y: 37 } : { x: 15, y: 36 };
-        pins.append(el("button.spot-pin.pin-station", {
+        if (destinations) destinations.set("station", {
+          id: "station", category: "travel", name: `駅・一律${yen(STATION_FARE)}`, status: "時間消費なし",
+          x: station.x, y: station.y, people: [], objectiveOrder: Infinity,
+          speech: `駅から電車で街を移動する・どこへでも一律 片道${yen(STATION_FARE)}・時間消費なし`,
+          activate: openStation,
+        });
+        else pins.append(el("button.spot-pin.pin-station", {
           type: "button", style: { left: `${station.x}%`, top: `${station.y}%` },
           dataset: { test: "station-open", spot: "station" },
           "aria-label": `駅から電車で街を移動する・どこへでも一律 片道${yen(STATION_FARE)}・時間消費なし`,
@@ -684,13 +761,14 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
         }, [el("div.pin-visual", [el("div.shield", [el("div.ico", [el("span.pin-symbol", { html: TRAIN_ICON_SVG })])])]),
           el("div.sub-label", { text: `駅・一律${yen(STATION_FARE)}` }), el("small.pin-status", { text: "時間消費なし" })]));
       }
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => fitMapCrop(pins));
+      if (pins && typeof requestAnimationFrame === "function") requestAnimationFrame(() => fitMapCrop(pins));
       if (freshPins.length) {
         revealing = true;
         root.dataset.revealing = "true";
         const groups = portraitMap() ? freshPins.map(pin => [pin]) : [freshPins];
         const clearReveal = (group) => {
           for (const { btn } of group) {
+            if (destinations) { btn.hidden = false; continue; }
             btn.style.visibility = "";
             btn.classList.remove("newly-revealed");
             btn.querySelectorAll(".pin-reveal-ring, .pin-reveal-label").forEach(node => node.remove());
@@ -707,6 +785,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
             pop: () => {
               SE.pon?.();
               for (const [index, { btn }] of group.entries()) {
+                if (destinations) { btn.hidden = false; continue; }
                 btn.style.visibility = "";
                 btn.classList.add("newly-revealed");
                 btn.style.setProperty("--reveal-delay", `${Math.min(index * 90, 360)}ms`);
@@ -750,10 +829,10 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       ]) : null,
       info,
     ]);
-    root.plannerContext = plannerContext;
     // 出すはずの地図の絵。背景の層が読み込みの時間切れで空のままでも、縦画面の地図はこれを読んで自分で出す（VMC03）
     if (initialUrl) root.dataset.backdrop = initialUrl;
     if (region) root.dataset.region = region.id;
+    if (destinations) bindDestinations(root, destinations);
     renderPins();
     showScreen("map", root);
     recoverBackdrop(initialUrl, initialBackdrop);
@@ -764,7 +843,7 @@ function openMap({ plannerContext = null, notice = "", reminder = "", visitRemin
       // 横持ちへ戻ったとき、その時点で選ばれている店の写真を出す。
       if (selected && !revealing && !root.classList.contains("done") && detailsWerePortrait !== portraitMap()) renderInfo(selected);
     };
-    globalThis.addEventListener?.("resize", refit);
+    if (!destinations) globalThis.addEventListener?.("resize", refit);
     interrupt = (v) => { stationTrip?.cancel(); stationTrip = null; interrupt = null; warmGeneration++; wakeWarm(); stopReveal(); retire(root); resolve(v); };
     mapShown = true;
     showPrompts();

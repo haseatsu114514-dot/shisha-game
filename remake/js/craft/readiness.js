@@ -1,12 +1,13 @@
 // 操作に必要な現在の素材を待つ。別工程・全員の全表情は開始条件にしない。
-import { makingUrl, portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
+import { portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
+import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
 import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
-import { WORKER_SCENES, workerSceneKey } from "./worker-scenes.js";
+import { WORKER_SCENES, workerSceneKey, workerSceneUrl } from "./worker-scenes.js";
 import { benchBgRef } from "./worker.js";
 import { audienceAssetUrls } from "./audience.js";
 import { craftStepSkinUrls } from "./skin.js";
@@ -35,14 +36,13 @@ const VERTICAL_SHARED_FILES = {
 };
 const VERTICAL_PROPS = {
   water: ["ui-sink-faucet", "ui-bottle-open"],
-  pack: ["ui-bowl-airy", "ui-bowl-normal", "ui-bowl-firm"],
   heat: ["ui-stove-zoom"],
   timer: ["ui-ktimer-tall"],
 };
 const VERTICAL_PREVIEW_ART = {
-  mix: ["ui-scale", "ui-bowl-empty", "ui-bowl-partial-brown", "ui-bowl-partial", "ui-bowl-normal-brown", "ui-bowl-normal"],
+  mix: ["ui-scale"],
   heat: ["craft-coal-hajime"],
-  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale"],
+  pull: ["craft-pull-hajime", "craft-pull-hajime-exhale", "craft-coal-hajime"], // 調整を吸わずに戻した結果は炭焼きの立ち姿
 };
 function verticalCraftAssetUrls(step) {
   const doc = globalThis.document;
@@ -61,14 +61,22 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   // 縦画面の作り工程では、隠れている横作業台・手元・観客立ち絵の大量読み込みを待たず、実際に描く素材だけ読む。
   if (globalThis.document?.documentElement?.dataset?.vt === "on" && VERTICAL_STEPS.has(step)) {
     const files = [...(VERTICAL_SHARED_FILES[kind] || [])];
+    if (kind === "mix" || kind === "pack") files.push(...bowlArtFiles(cs, kind));
+    if (care) {
+      const tool = cs?.carePreviewLook || "stove";
+      files.push(coalSpriteFiles(cs?.equip?.charcoal).ash);
+      if (tool !== "stove") files.push(tool === "basket" ? "heat_carrier.png" : "heat_stove.png");
+    }
     if (kind === "heat") {
       const n = count ?? (cs ? coalCount(cs) : 3);
       const types = cs ? coalTypes(cs, n) : ["flat_charcoal", "cube_charcoal"];
       types.forEach(type => files.push(...Object.values(coalSpriteFiles(type))));
     }
     return [...new Set([
-      ...files.map(makingUrl),
+      ...files.map(makingArtUrl),
       ...verticalCraftAssetUrls(step),
+      care && cs?.carePreviewLook !== "basket" && imgFileUrl(cs?.carePreviewLook === "counter"
+        ? "ui/vertical-craft/craft-coal-hajime.webp" : "ui/vertical-craft/ui-stove-zoom.webp"),
       backdrop,
       imgFileUrl("ui/face_icons/new/face_sumi.webp"),
     ].filter(Boolean))];
@@ -79,8 +87,7 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
     if (mounted) files.push(mounted);
   }
   const scene = WORKER_SCENES[workerSceneKey(kind, null, mode)];
-  if (scene) files.push(scene.file);
-  if (["mix", "pack"].includes(kind)) files.push(...bowlArtFiles(cs));
+  if (["mix", "pack"].includes(kind)) files.push(...bowlArtFiles(cs, kind));
   if (kind === "heat") {
     const n = count ?? (cs ? coalCount(cs) : 3);
     const types = cs ? coalTypes(cs, n) : ["flat_charcoal", "cube_charcoal"];
@@ -88,7 +95,8 @@ export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null,
   }
   const people = cs?.audienceIds || (mode === "tournament" ? ["pakki", "sensu", "uezono", "dr_charcoal"] : ["hajime", "sumi"]);
   return [...new Set([
-    ...files.map(makingUrl),
+    ...files.map(makingArtUrl),
+    scene && workerSceneUrl(scene),
     ...craftStepSkinUrls(care ? "care" : step),
     ...verticalCraftAssetUrls(step),
     backdrop,

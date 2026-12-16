@@ -1,5 +1,6 @@
 // 第5章・機械仕掛けの神。帰郷後のプロローグ→自由行動→日程→試合当日→後日談→フィナーレまでを、場面単位で保存する。
 // 状態遷移は ch5-progress.js。ここは表示と再生だけを持つ。
+import { playDuel } from "./battle-versus.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
@@ -13,13 +14,14 @@ import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "
 import { state, save } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, modal, withSceneLoading, toast } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
-import { play, hooks, vnTest } from "../vn/engine.js";
+import { play, hooks, vnTest, clearLog } from "../vn/engine.js";
 import { playChapterPoem } from "../scenes/chapter-poem.js";
-import { stopBgm, playBgm, preloadBgm } from "../core/audio.js";
-import { shurabaBgm } from "../core/story-audio.js";
+import { stopBgm, playBgm, preloadBgm, duckBgm, bgmDuckLevel, requestedBgm } from "../core/audio.js";
+import { shurabaBgm, STORY_BGM } from "../core/story-audio.js";
 import { CHAPTER_TITLE_ART } from "../core/chapter-title-art.js";
 import { selectStoryEnding } from "../core/story-routes.js";
 import { playStaffRoll } from "../scenes/staff-roll.js";
+import { playTenYears, buildTenYearsLines } from "../scenes/ten-years.js";
 import { playResult } from "../scenes/result.js";
 import { chapterGrowthChart } from "../daily/status.js";
 import { readDialogues } from "../core/chapter-data.js";
@@ -40,7 +42,7 @@ import { exhibitionResultReason } from "../craft/tournament-result-reason.js";
 import { naruTastingCategory } from "../craft/naru-tasting.js";
 import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCENE_FILES, CH5_PREP_TRIALS,
   chapterFiveAftermathScene, chapterFiveSceneTail,
-  chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho,
+  chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho, chapterFiveRelationshipDialogue,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
@@ -66,6 +68,7 @@ const MATCH_CARDS = {
   beforeSecond: { title: "二台目の前に", description: "ここまでの日々が、二台目を作る。" },
 };
 const MATCH_ORDER = ["arrival", "firstCup", "beforeSecond"];
+const SENDOFF_VOLUME = 0.355; // 休業日の朝、店の曲を約9dB下げる
 // 二本目の前の場面のうち、この cue の行は制作後に回し、実際の調整実績で差し替える。
 const ADJUST_CUE = "second_cup_adjust";
 // この cue の行（初めて会う客に尋ね、先に吸ってもらう。STK02）も制作後に回し、調整の行に続けて台本のまま読む。
@@ -77,11 +80,15 @@ const NEWCOMER_CUE = "second_cup_newcomer";
 const NEWCOMER_TSUMUGI_CUE = "second_cup_newcomer_tsumugi";
 const NEWCOMER_TSUMUGI_SOURCES = Object.freeze(["ch5_tsumugi_look_first", "ch5_tsumugi_serving"]);
 const HELD_CUES = [ADJUST_CUE, NEWCOMER_CUE, NEWCOMER_TSUMUGI_CUE];
-// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。
+// 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。failed は FAILED_LINES。
 const ADJUST_LINES = {
   recovered: "一度、熱が揺れた。炭を一つ離して、戻す。客がもう一度ホースを持つまで、待った。",
   offband: "炭を動かした。それでも最後まで、熱は落ち着ききらなかった。客は黙って、ホースを持った。",
-  failed: "煙が、途中で荒れた。客は一口だけ吸って、ホースを置いた。",
+};
+// 失敗した一台の地の文（#5257）。提供の前（吸い出しまで）に崩れた時は客の前へ出さず、提供の後の調整で崩れた時は客が置いたホースを待つ。
+const FAILED_LINES = {
+  beforeServe: "俺はホースを置いた。これじゃ、あの席に持っていけない。",
+  afterServe: "客がホースを置いた。俺は、もう一度その手が伸びるのを待った。",
 };
 
 const { button, perform } = createChapterActions({ current, test, logName: "[ch5]", renderError });
@@ -101,10 +108,24 @@ function hud() {
 const card = createChapterCard({ hud, screen: "ch5", test, heading: "第五章 ／ 機械仕掛けの神", menuButton });
 
 const TSUMUGI_OSHI_SCENE = "ch5_tsumugi_oshi";
+// 十年後の交際相手別追加分（#5366）。state.lovers がちょうど1人の時だけ、その1人の分を差し込む。なるは全員共通のまま。
+const TEN_YEARS_LOVERS = Object.freeze({
+  rio: { dialogue: "ending_ten_years_rio" },
+  ageha: { dialogue: "ending_ten_years_ageha" },
+  samechan: { dialogue: "ending_ten_years_samechan" },
+  hiyori: { dialogue: "ending_ten_years_hiyori" },
+  mashiro: { dialogue: "ending_ten_years_mashiro" },
+  noor: { dialogue: "ending_ten_years_noor" },
+  tsumugi: { dialogue: "ending_ten_years_tsumugi_extra", afterCue: "gallery" },
+  minto: { dialogue: "ending_ten_years_minto_extra", afterCue: "mint" },
+});
 
 /** 必要な台本をすべて確認してから DB に公開する。欠けていれば状態を進めない。 */
 async function loadDialogues() {
-  const files = { ...CH5_SCENE_FILES, ch5_shops: [TSUMUGI_OSHI_SCENE] };
+  const files = { ...CH5_SCENE_FILES,
+    ending: [...CH5_SCENE_FILES.ending, "ending_ten_years", ...Object.values(TEN_YEARS_LOVERS).map(entry => entry.dialogue)],
+    ch5_shops: [TSUMUGI_OSHI_SCENE,
+      "ch5_naru_bond_finale", "ch5_kumicho_bond_finale", "ch5_kuraudo_bond_finale"] };
   const groups = await Promise.all(Object.entries(files).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
   for (const [ids, dialogues] of groups) {
     Object.assign(DB.dialogues, Object.fromEntries(ids.map(id => [id, dialogues[id]])));
@@ -187,7 +208,7 @@ async function openChapter(advance) {
 
 async function readScene(owner, id, { keepHud = false } = {}) {
   if (!current(owner)) return false;
-  const source = chapterFiveUnrecordedDialogue(state, DB.dialogues[id]);
+  const source = chapterFiveRelationshipDialogue(state, chapterFiveUnrecordedDialogue(state, DB.dialogues[id]));
   if (!source) throw new Error(`台本がありません: ${id}`);
   // 台本の metadata.bg は持ち込まず、ch5-progress.js の対応表（仮置き）で背景を決める。
   // 二本目の調整の行と、そのあとの初めて会う客の行は、制作の後で読む（ここでは外す）。
@@ -223,8 +244,14 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   const scan = SCAN_SCENES[id];
   if (scan && !chapterFiveRead(state, id)) { await sceneMoment("scanGlitch", scan); if (!current(owner)) return false; }
   if (!current(owner)) return false;
-  // 節目だけ既存曲へ切り替える（#1668 2-7）。表に無い場面は tonari。
-  playBgm(bgm);
+  // 試合当日は見送りの分岐が終わり、背景が研究所に替わるまで店の曲を薄く残す（#5185）。
+  const arrival = id === CH5_MATCH_SCENES.arrival;
+  playBgm(arrival ? CH5_DEFAULT_BGM : bgm);
+  const previousLevel = arrival ? bgmDuckLevel() : 1;
+  if (arrival) duckBgm(SENDOFF_VOLUME, 240);
+  const onBackground = arrival ? ref => {
+    if (current(owner) && bgUrl(ref) === bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.firstCup])) playBgm(bgm);
+  } : null;
   // 読了のcheckpointまで保存を出さない。会話中のMENUは置かない。
   const controller = new AbortController();
   owner.controller = controller;
@@ -235,7 +262,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     if (args[0] === "ch5_schedule_contact" && args[1] === "ch5_schedule_contact_choice") scheduleChoice = args[2];
   } : null;
   const previousCondition = hooks.evalCondition;
-  const conditionHook = id === CH5_MATCH_SCENES.arrival ? line => line.condition_type === "story_seen"
+  const conditionHook = arrival ? line => line.condition_type === "story_seen"
     ? chapterFiveRead(owner.state, line.dialogue)
     : previousCondition?.(line) : null;
   if (choiceHook) hooks.onChoice = choiceHook;
@@ -243,7 +270,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   try {
     // スタッフロールの後の修羅場の開始は、同席している恋人だけを視線のカットインに出す（motion gaze）
     const cast = id === CH5_POST_ENDING.open ? chapterFivePostEndingCast(state) : null;
-    const result = await play(dialogue, { signal: controller.signal, ...(cast?.length ? { cast } : {}) });
+    const result = await play(dialogue, { signal: controller.signal, onBackground, ...(cast?.length ? { cast } : {}) });
     const finished = current(owner) && !controller.signal.aborted && !!result && !result.cancelled;
     if (finished && id === "ch5_schedule_contact") {
       // ※捕捉できなかった場合は安全側（先送り）に倒す。日程を誤って確定させない。
@@ -251,6 +278,8 @@ async function readScene(owner, id, { keepHud = false } = {}) {
     }
     return finished;
   } finally {
+    // 通常は研究所への曲替えで音量が戻る。店で中断したときだけ自分の減衰を解く。
+    if (arrival && requestedBgm() === CH5_DEFAULT_BGM && bgmDuckLevel() === SENDOFF_VOLUME) duckBgm(previousLevel);
     if (choiceHook && hooks.onChoice === choiceHook) hooks.onChoice = previousOnChoice;
     if (conditionHook && hooks.evalCondition === conditionHook) hooks.evalCondition = previousCondition;
     if (owner.controller === controller) owner.controller = null;
@@ -346,6 +375,7 @@ async function renderStage(owner) {
     const due = await preparePostEnding(owner);
     if (!current(owner)) return;
     if (due) return renderPostEnding(owner);
+    if (progress.tenYears !== undefined) return showResult(owner);
   }
   return renderComplete(owner);
 }
@@ -490,6 +520,10 @@ async function renderMatch(owner) {
         for (const name of MATCH_ORDER) {
           const sceneId = CH5_MATCH_SCENES[name];
           if (chapterFiveRead(state, sceneId)) continue;
+          if (name === "firstCup") {
+            await playDuel("shisha_9000");
+            if (!current(owner)) return;
+          }
           if (!await readAndCommit(owner, sceneId)) return;
         }
         await renderStage(owner);
@@ -561,9 +595,11 @@ async function craftSecondCup(owner) {
   // 吸い出しの画面離脱は負けにしない。記録を残さず二本目の前へ戻す。
   if (!cs.failed && await runPull(cs) === false) { if (current(owner)) await renderStage(owner); return; }
   if (!current(owner)) return;
+  let served = false;
   if (!cs.failed) {
     // 提供直後のひと口。実配合と提供時の温度から（第1章と同じ部品）。
     if (!await playLines(owner, "ch5_second_cup_served", servedEvaluationLines(cs))) return;
+    served = true;
     for (const round of [1, 2]) {
       openBench(cs, { steps: CRAFT_STEPS });
       await waitBenchReady(cs);
@@ -582,7 +618,8 @@ async function craftSecondCup(owner) {
   awardTournamentExp(chapterFiveMatchOutcome(state) === "win" ? 1 : 2, cs);
   save();
   const held = DB.dialogues[CH5_MATCH_SCENES.beforeSecond]?.lines || [];
-  const text = ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
+  const text = failed ? FAILED_LINES[served ? "afterServe" : "beforeServe"]
+    : ADJUST_LINES[category] || held.find(line => line.cue === ADJUST_CUE)?.text;
   // 調整の行に続けて、初めて会う客に尋ねる行を台本のまま読む。提供できなかった一台では読まない（先に吸ってもらえない）。
   const newcomer = held.filter(line => line.cue === NEWCOMER_CUE);
   const borrowed = held.filter(line => line.cue === NEWCOMER_TSUMUGI_CUE);
@@ -646,18 +683,58 @@ function backToTitle() {
   location.reload();
 }
 
-/**
- * スタッフロールの後のリザルト（#2902）。初回の締め（そのままか、話し直しを全部読んだ後）はタイトルへ、
- * 完了カードからの見直しはカードへ戻る。勝負の結果は保存済みの won と挙手だけを読む。
- */
+/** 十年後の差し込み分。既存の後日談と同じく、交際相手がちょうど1人の時だけ返す。 */
+function tenYearsExtras(value) {
+  const lovers = [...new Set(value?.lovers || [])].filter(id => Object.hasOwn(TEN_YEARS_LOVERS, id));
+  if (lovers.length !== 1) return null;
+  const entry = TEN_YEARS_LOVERS[lovers[0]];
+  const lines = DB.dialogues[entry.dialogue]?.lines;
+  if (!lines?.length) return null;
+  return entry.afterCue ? { afterCue: { [entry.afterCue]: lines } } : { episode: lines };
+}
+
+/** 話し直しがすべて終わってから十年後へ。スタッフロールだけを見直した場合は従来のリザルトへ。 */
 async function showResult(owner, { toTitle = true } = {}) {
   hud();
   const progress = chapterFiveProgress(state);
   const tally = chapterFiveVoteTally(state);
-  await playResult(state, { match: { won: progress.won, tally: tally?.total || null }, next: toTitle ? "タイトルへ" : "もどる" });
-  if (!current(owner)) return;
-  if (toTitle) return backToTitle();
-  return renderComplete(owner);
+  const match = { won: progress.won, tally: tally?.total || null };
+  if (progress.tenYears !== undefined) {
+    playBgm(STORY_BGM.ending);
+    const lines = buildTenYearsLines(DB.dialogues.ending_ten_years.lines, tenYearsExtras(state));
+    await playTenYears(lines, {
+      start: progress.tenYears, current: () => current(owner),
+      bookmark: index => { progress.tenYears = index; save({ quiet: true }); },
+    });
+    if (!current(owner)) return;
+    stopBgm();
+    noteTrueEnd();
+  }
+  while (current(owner)) {
+    // 別のクリアデータを読み込んだ場合は、その周回の持ち物で開始すると誤解させない。
+    const meta = readCycleMeta();
+    const nextCycle = progress.tenYears !== undefined && meta.unlocked && meta.carryPackage?.fromCycleId === state.cycleId
+      ? state.cycle + 1 : 0;
+    const choice = await playResult(state, { match, nextCycle, next: toTitle ? "タイトルへ" : "もどる" });
+    if (!current(owner)) return;
+    if (!choice.startCycle) {
+      delete progress.tenYears;
+      if (toTitle) return backToTitle();
+      return renderComplete(owner);
+    }
+    // タイトルと同じ引き継ぎ選択・上書き確認。取り消しなら読み直さずに選択へ戻る。
+    const [{ openNextCycleOptions }, chapter] = await Promise.all([import("../scenes/title.js"), import("./ch1.js")]);
+    if (!current(owner)) return;
+    const result = await openNextCycleOptions(meta);
+    if (result.started) {
+      owner.active = false;
+      document.body.classList.remove("ch5-intro");
+      clearLog();
+      stopBgm(0);
+      void chapter.startNewGame();
+      return;
+    }
+  }
 }
 
 /**
@@ -674,7 +751,7 @@ async function renderStaffRoll(owner) {
   if (!current(owner)) return;
   if (!first) return showResult(owner, { toTitle: false });
   if (!recordChapterFiveCredits(state)) throw new Error("スタッフロールの記録を確定できません");
-  noteTrueEnd({ justFinished: true }); // 戻った先のタイトルに NEXT CYCLE が出る
+  noteTrueEnd({ justFinished: true }); // タイトルの「つづきから」にクリア後のデータが加わる
   save();
   // 恋人が2人以上なら、タイトルの前にスタッフロールの後の修羅場と話し直し（IR32）。読み終えたらタイトルへ。
   const due = await preparePostEnding(owner);
@@ -710,7 +787,7 @@ async function renderPostEnding(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG[next.id]));
   if (!current(owner)) return;
   const [title, description, note] = next.talk
-    ? ["話し直し", "本人が決めた日に、一人ずつ会って話す。", `${next.index}人目／${next.total}人`]
+    ? ["話し直し", next.talk === "noor" ? "ヌールさんが決めた夜、テレビ電話で話す。" : "本人が決めた日に、一人ずつ会って話す。", `${next.index}人目／${next.total}人`]
     : next.id === CH5_POST_ENDING.aftercare
       ? ["閉店後のtonari", "最後の一人と話した夜。店に戻る。", ""]
       : ["後日のtonari", "閉店後のtonariで、次の話を読む。", ""];
@@ -762,9 +839,15 @@ function renderComplete(owner) {
   const pending = chapterFiveCreditsPending(state);
   const next = button(owner, pending ? "スタッフロールへ" : "スタッフロールを見る", "complete-credits", () => renderStaffRoll(owner), true);
   const actions = completionActions(owner, button, next, { onTitle: pending ? undefined : backToTitle });
+  if (!pending && chapterFiveProgress(state).won) {
+    actions.push(button(owner, "十年後の後日談を読む", "ten-years", () => {
+      chapterFiveProgress(state).tenYears = 0;
+      return showResult(owner);
+    }));
+  }
   actions.push(...reflectionActions(owner)); // 時間を使わない盤の入口はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
-    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの NEXT CYCLE から、${nextCycle}周目をはじめられます。` : ""}`, "",
+    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
     [el("div.end-radar", { dataset: { test: test("growth") } }, [
       chapterGrowthChart(state, 300),

@@ -1,0 +1,949 @@
+{
+ "takenAt": "2026-12-12T00:22:02.160Z",
+ "entry": "http://127.0.0.1:8123/remake/?look=vertical",
+ "seed": 20261211,
+ "results": [
+  {
+   "id": "01-title",
+   "title": "タイトル（セーブなし）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "01-title_01_title-fresh.png",
+     "note": "起動直後のタイトル。セーブなし（つづきからは押せない）"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "01-title",
+   "title": "タイトル（セーブなし）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "01-title_01_title-fresh@320x568.png",
+     "note": "起動直後のタイトル。セーブなし（つづきからは押せない）"
+    }
+   ],
+   "errors": [],
+   "seconds": 9
+  },
+  {
+   "id": "02-title-save",
+   "title": "タイトル（セーブあり）・はじめからの確認",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "02-title-save_01_title-with-save.png",
+     "note": "第1章 DAY7 のセーブがある時のタイトル（つづきからに日付）"
+    },
+    {
+     "file": "02-title-save_02_title-new-confirm.png",
+     "note": "セーブがある時に「はじめから」を押した確認"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "03-title-config",
+   "title": "タイトル→設定",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "03-title-config_01_title-config.png",
+     "note": "タイトルの「設定」"
+    }
+   ],
+   "errors": [],
+   "seconds": 8
+  },
+  {
+   "id": "03-title-config",
+   "title": "タイトル→設定",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "03-title-config_01_title-config@320x568.png",
+     "note": "タイトルの「設定」"
+    }
+   ],
+   "errors": [],
+   "seconds": 8
+  },
+  {
+   "id": "04-title-gallery",
+   "title": "タイトル→ギャラリー",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "04-title-gallery_01_title-gallery.png",
+     "note": "タイトルの「ギャラリー」を開いた所"
+    }
+   ],
+   "errors": [],
+   "seconds": 9
+  },
+  {
+   "id": "05-chapter-title",
+   "title": "第1章の章題コール",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "05-chapter-title_01_chapter1-title-call.png",
+     "note": "第1章の章題（煙がつなぐ街）"
+    }
+   ],
+   "errors": [],
+   "seconds": 8
+  },
+  {
+   "id": "06-talk-and-cutin",
+   "title": "会話（地の文→登場カットイン→話者1人）・LOG",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "06-talk-and-cutin_01_talk-first-page.png",
+     "note": "本編の会話 ch1_naru_first の最初のページ（KEMURIYA）"
+    },
+    {
+     "file": "06-talk-and-cutin_02_cutin-naru.png",
+     "note": "なるの登場カットイン（縦のポスター）"
+    },
+    {
+     "file": "06-talk-and-cutin_03_talk-after-cutin.png",
+     "note": "カットインの後の会話（話している人の立ち絵）"
+    },
+    {
+     "file": "06-talk-and-cutin_04_talk-log.png",
+     "note": "会話の LOG（履歴）"
+    }
+   ],
+   "errors": [],
+   "seconds": 21
+  },
+  {
+   "id": "06-talk-and-cutin",
+   "title": "会話（地の文→登場カットイン→話者1人）・LOG",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "06-talk-and-cutin_01_talk-first-page@320x568.png",
+     "note": "本編の会話 ch1_naru_first の最初のページ（KEMURIYA）"
+    },
+    {
+     "file": "06-talk-and-cutin_02_cutin-naru@320x568.png",
+     "note": "なるの登場カットイン（縦のポスター）"
+    },
+    {
+     "file": "06-talk-and-cutin_03_talk-after-cutin@320x568.png",
+     "note": "カットインの後の会話（話している人の立ち絵）"
+    },
+    {
+     "file": "06-talk-and-cutin_04_talk-log@320x568.png",
+     "note": "会話の LOG（履歴）"
+    }
+   ],
+   "errors": [],
+   "seconds": 26
+  },
+  {
+   "id": "07-talk-two",
+   "title": "会話（2人：相手を残したまま、はじめが話す）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "07-talk-two_01_talk-one-speaker.png",
+     "note": "みんとが話す（1人）"
+    },
+    {
+     "file": "07-talk-two_02_talk-hajime-with-partner.png",
+     "note": "はじめが話す間、みんとが残る（2人の場面）"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "08-choice",
+   "title": "選択肢（返事の札）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "08-choice_01_choice-first.png",
+     "note": "PEPPERMINT の会話で出る返事の札（1枚目が選ばれている）"
+    },
+    {
+     "file": "08-choice_02_choice-cursor-down.png",
+     "note": "十字キーの下で2枚目へ"
+    }
+   ],
+   "errors": [],
+   "seconds": 16
+  },
+  {
+   "id": "08-choice",
+   "title": "選択肢（返事の札）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "08-choice_01_choice-first@320x568.png",
+     "note": "PEPPERMINT の会話で出る返事の札（1枚目が選ばれている）"
+    },
+    {
+     "file": "08-choice_02_choice-cursor-down@320x568.png",
+     "note": "十字キーの下で2枚目へ"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  },
+  {
+   "id": "09-map",
+   "title": "地図（昼）・全体・一覧・行き先・セーブ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "09-map_01_map-day.png",
+     "note": "第1章 DAY5 昼の地図（最初は tonari が選ばれている）"
+    },
+    {
+     "file": "09-map_02_map-overview.png",
+     "note": "全体表示"
+    },
+    {
+     "file": "09-map_03_map-list.png",
+     "note": "行き先の一覧（いちばん下の店で十字キーの下）"
+    },
+    {
+     "file": "09-map_04_map-destination-minto.png",
+     "note": "PEPPERMINT を選んだ所（料金・写真）"
+    },
+    {
+     "file": "09-map_05_map-cannot-go.png",
+     "note": "行けない店（EDEN）を選んだ所"
+    },
+    {
+     "file": "09-map_06_map-save-sheet.png",
+     "note": "地図の「セーブ」"
+    }
+   ],
+   "errors": [],
+   "seconds": 20
+  },
+  {
+   "id": "09-map",
+   "title": "地図（昼）・全体・一覧・行き先・セーブ",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "09-map_01_map-day@320x568.png",
+     "note": "第1章 DAY5 昼の地図（最初は tonari が選ばれている）"
+    },
+    {
+     "file": "09-map_02_map-overview@320x568.png",
+     "note": "全体表示"
+    },
+    {
+     "file": "09-map_03_map-list@320x568.png",
+     "note": "行き先の一覧（いちばん下の店で十字キーの下）"
+    },
+    {
+     "file": "09-map_04_map-destination-minto@320x568.png",
+     "note": "PEPPERMINT を選んだ所（料金・写真）"
+    },
+    {
+     "file": "09-map_05_map-cannot-go@320x568.png",
+     "note": "行けない店（EDEN）を選んだ所"
+    },
+    {
+     "file": "09-map_06_map-save-sheet@320x568.png",
+     "note": "地図の「セーブ」"
+    }
+   ],
+   "errors": [],
+   "seconds": 17
+  },
+  {
+   "id": "10-map-night",
+   "title": "地図（夜）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "10-map-night_01_map-night.png",
+     "note": "第1章 DAY5 夜の地図"
+    }
+   ],
+   "errors": [],
+   "seconds": 9
+  },
+  {
+   "id": "11-map-tutorial",
+   "title": "地図のはじめての案内",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "11-map-tutorial_01_map-tutorial-1.png",
+     "note": "はじめて地図を開いた時の案内（1枚目）"
+    }
+   ],
+   "errors": [],
+   "seconds": 8
+  },
+  {
+   "id": "12-tonari-menu",
+   "title": "tonari の行動選び",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "12-tonari-menu_01_tonari-actions.png",
+     "note": "tonari に入った所の行動選び"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "12-tonari-menu",
+   "title": "tonari の行動選び",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "12-tonari-menu_01_tonari-actions@320x568.png",
+     "note": "tonari に入った所の行動選び"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "13-map-ch2",
+   "title": "第2章の朝の小窓と地図",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "13-map-ch2_01_ch2-morning-dialog.png",
+     "note": "第2章 DAY2 朝の行き先の小窓"
+    },
+    {
+     "file": "13-map-ch2_02_ch2-map.png",
+     "note": "第2章の地元の地図"
+    }
+   ],
+   "errors": [],
+   "seconds": 21
+  },
+  {
+   "id": "14-lime",
+   "title": "LIME（一覧・トーク）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "14-lime_01_lime-list.png",
+     "note": "LIME のトーク一覧（未読1件）"
+    },
+    {
+     "file": "14-lime_02_lime-talk.png",
+     "note": "LIME のトーク画面"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "14-lime",
+   "title": "LIME（一覧・トーク）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "14-lime_01_lime-list@320x568.png",
+     "note": "LIME のトーク一覧（未読1件）"
+    },
+    {
+     "file": "14-lime_02_lime-talk@320x568.png",
+     "note": "LIME のトーク画面"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "15-menu",
+   "title": "MENU（各タブ・常連図鑑）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "15-menu_01_menu-open.png",
+     "note": "MENU を開いた所（最初のタブ）"
+    },
+    {
+     "file": "15-menu_02_menu-status.png",
+     "note": "MENU の status タブ"
+    },
+    {
+     "file": "15-menu_03_menu-people.png",
+     "note": "MENU の people タブ"
+    },
+    {
+     "file": "15-menu_04_menu-items.png",
+     "note": "MENU の items タブ"
+    },
+    {
+     "file": "15-menu_05_menu-system.png",
+     "note": "MENU の system タブ"
+    },
+    {
+     "file": "15-menu_06_menu-awards.png",
+     "note": "MENU の awards タブ"
+    },
+    {
+     "file": "15-menu_07_menu-guest-book.png",
+     "note": "MENU → 常連図鑑"
+    }
+   ],
+   "errors": [],
+   "seconds": 29
+  },
+  {
+   "id": "15-menu",
+   "title": "MENU（各タブ・常連図鑑）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "15-menu_01_menu-open@320x568.png",
+     "note": "MENU を開いた所（最初のタブ）"
+    },
+    {
+     "file": "15-menu_02_menu-status@320x568.png",
+     "note": "MENU の status タブ"
+    },
+    {
+     "file": "15-menu_03_menu-people@320x568.png",
+     "note": "MENU の people タブ"
+    },
+    {
+     "file": "15-menu_04_menu-items@320x568.png",
+     "note": "MENU の items タブ"
+    },
+    {
+     "file": "15-menu_05_menu-system@320x568.png",
+     "note": "MENU の system タブ"
+    },
+    {
+     "file": "15-menu_06_menu-awards@320x568.png",
+     "note": "MENU の awards タブ"
+    },
+    {
+     "file": "15-menu_07_menu-guest-book@320x568.png",
+     "note": "MENU → 常連図鑑"
+    }
+   ],
+   "errors": [],
+   "seconds": 26
+  },
+  {
+   "id": "16-growth-board",
+   "title": "心得の盤（能力の盤を灯す）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "16-growth-board_01_board-open.png",
+     "note": "観音堂で開いた心得の盤（白い火種3つ）"
+    },
+    {
+     "file": "16-growth-board_02_board-lit.png",
+     "note": "丸ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）"
+    },
+    {
+     "file": "16-growth-board_03_board-tab-sense.png",
+     "note": "盤の札「sense」"
+    },
+    {
+     "file": "16-growth-board_04_board-tab-body.png",
+     "note": "盤の札「body」"
+    }
+   ],
+   "errors": [],
+   "seconds": 17
+  },
+  {
+   "id": "16-growth-board",
+   "title": "心得の盤（能力の盤を灯す）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "16-growth-board_01_board-open@320x568.png",
+     "note": "観音堂で開いた心得の盤（白い火種3つ）"
+    },
+    {
+     "file": "16-growth-board_02_board-lit@320x568.png",
+     "note": "丸ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）"
+    },
+    {
+     "file": "16-growth-board_03_board-tab-sense@320x568.png",
+     "note": "盤の札「sense」"
+    },
+    {
+     "file": "16-growth-board_04_board-tab-body@320x568.png",
+     "note": "盤の札「body」"
+    }
+   ],
+   "errors": [],
+   "seconds": 17
+  },
+  {
+   "id": "20-craft-setup",
+   "title": "シーシャ作り：機材選び",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "20-craft-setup_01_setup-guide.png",
+     "note": "機材選び：初回の説明（操作の説明の札）"
+    },
+    {
+     "file": "20-craft-setup_02_setup-play.png",
+     "note": "機材選び：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 19
+  },
+  {
+   "id": "21-craft-water",
+   "title": "シーシャ作り：水入れ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "21-craft-water_01_water-guide.png",
+     "note": "水入れ：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "21-craft-water_02_water-play.png",
+     "note": "水入れ：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  },
+  {
+   "id": "22-craft-mix",
+   "title": "シーシャ作り：配合",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "22-craft-mix_01_mix-guide.png",
+     "note": "配合：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "22-craft-mix_02_mix-play.png",
+     "note": "配合：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "22-craft-mix",
+   "title": "シーシャ作り：配合",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "22-craft-mix_01_mix-guide@320x568.png",
+     "note": "配合：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "22-craft-mix_02_mix-play@320x568.png",
+     "note": "配合：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "23-craft-pack",
+   "title": "シーシャ作り：詰め方",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "23-craft-pack_01_pack-guide.png",
+     "note": "詰め方：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "23-craft-pack_02_pack-play.png",
+     "note": "詰め方：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 12
+  },
+  {
+   "id": "24-craft-holes",
+   "title": "シーシャ作り：穴あけ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "24-craft-holes_01_holes-guide.png",
+     "note": "穴あけ：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "24-craft-holes_02_holes-play.png",
+     "note": "穴あけ：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 12
+  },
+  {
+   "id": "25-craft-heat",
+   "title": "シーシャ作り：炭焼き",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "25-craft-heat_01_heat-guide.png",
+     "note": "炭焼き：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "25-craft-heat_02_heat-play.png",
+     "note": "炭焼き：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  },
+  {
+   "id": "26-craft-timer",
+   "title": "シーシャ作り：蒸らし時間（タイマー）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "26-craft-timer_01_timer-play.png",
+     "note": "蒸らし時間（タイマー）：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 17
+  },
+  {
+   "id": "27-craft-dodge",
+   "title": "シーシャ作り：蒸らし（雑念よけ）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "27-craft-dodge_01_dodge-guide.png",
+     "note": "蒸らし（雑念よけ）：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "27-craft-dodge_02_dodge-play.png",
+     "note": "蒸らし（雑念よけ）：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  },
+  {
+   "id": "28-craft-pull",
+   "title": "シーシャ作り：吸い出し",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "28-craft-pull_01_pull-guide.png",
+     "note": "吸い出し：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "28-craft-pull_02_pull-play.png",
+     "note": "吸い出し：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 14
+  },
+  {
+   "id": "28-craft-pull",
+   "title": "シーシャ作り：吸い出し",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "28-craft-pull_01_pull-guide@320x568.png",
+     "note": "吸い出し：初回の説明（スミさんのスポットライト1段目）"
+    },
+    {
+     "file": "28-craft-pull_02_pull-play@320x568.png",
+     "note": "吸い出し：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 12
+  },
+  {
+   "id": "29-craft-care",
+   "title": "シーシャ作り：調整（熱管理）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "29-craft-care_01_care-play.png",
+     "note": "調整（熱管理）：操作する画面（説明を閉じた直後）"
+    }
+   ],
+   "errors": [],
+   "seconds": 18
+  },
+  {
+   "id": "30-craft-result-holes",
+   "title": "シーシャ作り：工程の結果の札（穴あけ・自動で成功）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "30-craft-result-holes_01_result-holes.png",
+     "note": "穴あけを終えた結果の札"
+    }
+   ],
+   "errors": [],
+   "seconds": 14
+  },
+  {
+   "id": "31-craft-result-pull",
+   "title": "シーシャ作り：吸い出しの結果とランク（自動で成功）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "31-craft-result-pull_01_result-pull-rank.png",
+     "note": "吸い出しを終えた結果の札と右上のランク"
+    }
+   ],
+   "errors": [],
+   "seconds": 15
+  },
+  {
+   "id": "40-floor",
+   "title": "店番（tonari のフロア営業）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "40-floor_01_floor-before-open.png",
+     "note": "店番を開いた所（開店前）"
+    },
+    {
+     "file": "40-floor_02_floor-five-guests.png",
+     "note": "営業中（5卓に客）"
+    },
+    {
+     "file": "40-floor_03_floor-table-selected.png",
+     "note": "卓2を選んで下の画面がその客に替わった所"
+    }
+   ],
+   "errors": [],
+   "seconds": 14
+  },
+  {
+   "id": "40-floor",
+   "title": "店番（tonari のフロア営業）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "40-floor_01_floor-before-open@320x568.png",
+     "note": "店番を開いた所（開店前）"
+    },
+    {
+     "file": "40-floor_02_floor-five-guests@320x568.png",
+     "note": "営業中（5卓に客）"
+    },
+    {
+     "file": "40-floor_03_floor-table-selected@320x568.png",
+     "note": "卓2を選んで下の画面がその客に替わった所"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  },
+  {
+   "id": "41-axe",
+   "title": "斧投げ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "41-axe_01_axe-choice.png",
+     "note": "斧投げの最初の画面"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "42-camel",
+   "title": "ラクダレース",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "42-camel_01_camel-tutorial.png",
+     "note": "ラクダレースの説明（ファーリス）"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "43-desert",
+   "title": "DESERT RIDE（砂丘）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "43-desert_01_desert-start.png",
+     "note": "DESERT RIDE の最初の画面"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "44-dj",
+   "title": "DJ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "44-dj_01_dj-tutorial.png",
+     "note": "DJ の最初の画面（説明）"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "45-tetsuko",
+   "title": "てつこといっしょ",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "45-tetsuko_01_tetsuko-guide.png",
+     "note": "てつこといっしょ（最初の説明）"
+    }
+   ],
+   "errors": [],
+   "seconds": 8
+  },
+  {
+   "id": "46-trpg",
+   "title": "TRPGバー",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "46-trpg_01_trpg-room.png",
+     "note": "TRPGバーの部屋"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "50-tournament-interval",
+   "title": "大会：合間のアイキャッチと中継の会話",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "50-tournament-interval_01_tournament-eyecatch.png",
+     "note": "合間のアイキャッチ"
+    },
+    {
+     "file": "50-tournament-interval_02_tournament-live-talk.png",
+     "note": "中継の枠つきの会話"
+    }
+   ],
+   "errors": [],
+   "seconds": 29
+  },
+  {
+   "id": "51-tournament-vote",
+   "title": "大会：中間投票（審査員の票）",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "51-tournament-vote_01_tournament-ballot.png",
+     "note": "審査員の投票用紙"
+    }
+   ],
+   "errors": [],
+   "seconds": 11
+  },
+  {
+   "id": "51-tournament-vote",
+   "title": "大会：中間投票（審査員の票）",
+   "size": "320x568",
+   "ok": true,
+   "files": [
+    {
+     "file": "51-tournament-vote_01_tournament-ballot@320x568.png",
+     "note": "審査員の投票用紙"
+    }
+   ],
+   "errors": [],
+   "seconds": 10
+  },
+  {
+   "id": "52-tournament-result",
+   "title": "大会：優勝の大見出しと順位表",
+   "size": "390x844",
+   "ok": true,
+   "files": [
+    {
+     "file": "52-tournament-result_01_tournament-champion.png",
+     "note": "優勝の大見出し"
+    },
+    {
+     "file": "52-tournament-result_02_tournament-standings.png",
+     "note": "順位表"
+    }
+   ],
+   "errors": [],
+   "seconds": 13
+  }
+ ]
+}

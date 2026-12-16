@@ -10,7 +10,7 @@ globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v
 const { DB } = await import('../js/core/data.js');
 const flavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
-DB.recipes = []; DB.ngMixes = [];
+DB.recipes = [];
 const { DUBAI_FLAVORS, releasedFlavor } = await import('../js/daily/shop.js');
 const { TOKYO_FLAVORS, NIGHTSIDE_RELEASE_FLAVORS, nightsideOnSale, tokyoShopFlavors } = await import('../js/daily/shop-catalogs.js');
 const { MUKAI_DELIVERY_STEPS } = await import('../js/chapters/ch3-deliveries.js');

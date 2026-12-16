@@ -17,8 +17,9 @@ async function setup(page, { restore = false } = {}) {
     else {
       const s = K.core.newGame();
       Object.assign(s, { chapter: 2, phase: "daily", day: 1, slot: 0, money: 100000 });
-      s.met.samechan = true; // The existing chapter-one encounter already introduced her.
-      Object.assign(s.flags, { _intro_samechan: true, _samechan_first_encounter: true, _samechan_nickname_known: true });
+      s.met.samechan = true; // The chapter-two shopfront encounter already introduced her (#5293).
+      Object.assign(s.flags, { _intro_samechan: true, _samechan_first_encounter: true, _samechan_nickname_known: true,
+        _shishark_opened: true }); // SHISHARK opens after the tasting night
     }
     K.ch1.setupHooks(); K.vn.vnTest.turbo = true;
     K.vn.vnTest.choose = () => 0;

@@ -434,7 +434,7 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .foil-marker.next { background: #f58055; outline: 2px solid #251b29; outline-offset: 3px; }
 .foil-marker.next::after { content: ""; position: absolute; inset: 2px; background: #291c28; }
 /* CRN05: 開けた穴は盤の上ではっきり見える大きさに（採点の穴径 HOLE_SIZES は変えない・見た目だけ約1.6倍）。めくれた縁を明るく、外側を暗く縁取る */
-.foil-hole { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 43% 55% 40% 52%; background: radial-gradient(ellipse at 62% 28%, #030205 48%, #2a2630 72%, #7b7480); box-shadow: 0 0 0 2px #fbf4e0, 0 0 0 3.5px #2b2433b0, -1px 2px 4px 2px #0000004d; animation: hole-pop .24s var(--ease-out); }
+.foil-hole { position: absolute; width: 11.8px; height: 11.8px; margin: -5.9px 0 0 -5.9px; border-radius: 43% 55% 40% 52%; background: radial-gradient(ellipse at 62% 28%, #030205 48%, #2a2630 72%, #7b7480); box-shadow: 0 0 0 2px #fbf4e0, 0 0 0 3.5px #2b2433b0, -1px 2px 4px 2px #0000004d; animation: hole-pop .24s var(--ease-out); }
 .foil-hole::before { content: ""; position: absolute; inset: -5px; border-radius: 45% 51% 40% 48%; background: linear-gradient(135deg, #20203255, transparent 45%, #fff6dd55 70%, transparent); pointer-events: none; }
 .foil-hole::after { content: ""; position: absolute; top: calc(50% - 1px); left: -7px; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, #4e465ccc 30%, transparent 46%, #fff5dacc 70%, transparent); transform: rotate(var(--scratch-angle, -28deg)); pointer-events: none; }
 .foil-hole.close, .foil-hole.miss, .foil-hole.rough { border-radius: 24% 52% 32% 60%; }
@@ -462,9 +462,9 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .foil-cursor.pressing::before { opacity: 1; transform: scale(calc(1 + var(--press, 0) * 2)); }
 .foil-cursor[data-depth="wide"] { border-color: #ffd27a; }
 .foil-cursor[data-depth="large"] { border-color: #ff9a76; }
-.foil-hole.shallow { width: 8px; height: 8px; margin: -4px 0 0 -4px; opacity: .8; box-shadow: 0 0 0 1.5px #e6dfcc, 0 0 0 2.5px #2b2433a0; }
-.foil-hole.wide { width: 19px; height: 19px; margin: -9.5px 0 0 -9.5px; }
-.foil-hole.large { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+.foil-hole.shallow { width: 5.4px; height: 5.4px; margin: -2.7px 0 0 -2.7px; opacity: .8; box-shadow: 0 0 0 1.5px #e6dfcc, 0 0 0 2.5px #2b2433a0; }
+.foil-hole.wide { width: 13.2px; height: 13.2px; margin: -6.6px 0 0 -6.6px; }
+.foil-hole.large { width: 13.7px; height: 13.7px; margin: -6.85px 0 0 -6.85px; }
 .foil-dent { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: inset 1px -1px 2px #13101a66, 0 0 0 1px #fff8; animation: foil-dent-fade 1.6s ease-out forwards; }
 @keyframes foil-dent-fade { 60% { opacity: .8; } to { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .foil-dent { animation: none; opacity: .4; } }
@@ -552,8 +552,8 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .c-ash { opacity: var(--ash, 0); }
 .c-white { opacity: var(--white, 0); }
 .coal-corners { position: absolute; inset: 0; border: 2px solid #ddd7c077; border-radius: 5px; pointer-events: none; mask-image: linear-gradient(#000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)), linear-gradient(90deg, #000 0 15px, transparent 15px calc(100% - 15px), #000 calc(100% - 15px)); mask-composite: intersect; }
-.coal.pikan .coal-sprite { filter: brightness(1.65) drop-shadow(0 0 10px #ffc978b3); animation: heat-flash .26s ease-out infinite alternate; }
-@keyframes heat-flash { from { filter: brightness(1.9) drop-shadow(0 0 12px #ffd58acc); } to { filter: brightness(1.12) drop-shadow(0 0 3px #ff9a3c44); } }
+.coal.pikan .coal-sprite { filter: brightness(1.36) saturate(1.16) drop-shadow(0 0 10px #ff8a34cc); animation: heat-flash .26s ease-out infinite alternate; }
+@keyframes heat-flash { from { filter: brightness(1.48) saturate(1.22) drop-shadow(0 0 12px #ff963ce6); } to { filter: brightness(1.08) saturate(1.05) drop-shadow(0 0 3px #ff6a1f4d); } }
 body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .coal .effect-insight { display: none; position: absolute; right: -15px; top: -12px; }
 .coal.soon .effect-insight { display: inline-grid; }
@@ -618,7 +618,7 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .clock-art { display: block; width: 100%; height: 100%; }
 .clock-art svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .clock-art .segment { opacity: 0.1; }
-.clock-art .segment.on { opacity: 0.94; }
+.clock-art .segment:is(.on, [data-clock-lit]) { opacity: 0.94; }
 .clock-art .colon { opacity: 0.85; }
 
 /* ---------------------------------------------------------------- 蒸らし（雑念弾幕） */
@@ -865,12 +865,13 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
   font-size: 23px;
   font-weight: 700;
   color: #fff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 7px rgba(0, 0, 0, 0.6);
+  /* ニコ動風: 白い太字に黒の縁取り（VCP18） */
+  text-shadow: 1.5px 1.5px 0 #000, -1.5px 1.5px 0 #000, 1.5px -1.5px 0 #000, -1.5px -1.5px 0 #000,
+    0 1.5px 0 #000, 0 -1.5px 0 #000, 1.5px 0 0 #000, -1.5px 0 0 #000, 0 2px 4px rgba(0, 0, 0, 0.7);
   transform: translateX(100cqw);
   animation: nico-fly linear forwards;
   will-change: transform;
 }
-.nico.perfect { color: #ffe79a; }
 .nico.miss { color: #ff9a9a; }
 .nico.rival { color: #aad4ff; }
 @keyframes nico-fly { to { transform: translateX(-100%); } }
@@ -1093,6 +1094,8 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .pull-play[hidden] { display: none; }
 .pull-play { display: flex; flex-direction: column; gap: 14px; }
 .care-coals { display: flex; flex-direction: column; gap: 14px; }
+.care-coal[aria-pressed="true"] { outline: 3px solid #ffda8b; outline-offset: -3px; }
+.care-coals > .care-confirm { align-self: center; min-width: 30%; }
 .care-coals-ask { margin: 0; font-size: 26px; font-weight: 800; color: #ffe3a1; letter-spacing: .06em; }
 .care-coals-lead { margin: 0; font-size: 18px; color: #f4eee4; }
 .care-burn { position: relative; }
@@ -1102,46 +1105,6 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
   grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
 }
 .care-coal { min-width: 0; padding: 14px 8px; font-size: 19px; }
-.care-coal-cools { margin-inline-start: .25em; font-size: .9em; }
-.care-coals-ask:has(.care-coal-legend) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-.care-coal-legend { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; font-size: .66em; letter-spacing: 0; }
-.care-coal-legend > span { display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
-.care-coal-legend > span::before { content: ""; width: .65em; height: .65em; border-radius: 2px; }
-.care-coal-legend .care-key-now::before { width: 2px; height: .9em; background: #fff; box-shadow: 0 0 0 1px #241a2a; }
-.care-coal-legend .care-key-end::before { transform: rotate(45deg); background: #241a2a; box-shadow: 0 0 0 1px #fff; }
-.care-key-ideal::before { background: #77cfa6; }
-.care-key-danger::before { background: #bf454b; }
-/* どの札も同じ温度軸。白線を現在地、ひし形を交換直後の位置に置く。 */
-.care-coal-forecast {
-  --care-marker: 9px;
-  position: relative; display: block; flex: none; width: calc(100% - 12px); height: 12px;
-  margin: 5px auto 4px; border-radius: 99px; box-shadow: 0 0 0 1px #241a2a;
-  background: linear-gradient(90deg, transparent var(--care-danger), #bf454b var(--care-danger)),
-    linear-gradient(90deg, #dce9f5 0 var(--care-ideal-low), #77cfa6 var(--care-ideal-low) var(--care-ideal-high),
-      #efb16d var(--care-ideal-high) 100%);
-}
-.care-coal-forecast::before, .care-coal-forecast::after { content: ""; position: absolute; }
-.care-coal-forecast::before {
-  left: var(--care-now); top: -3px; bottom: -3px; width: 3px; transform: translateX(-50%);
-  background: #fff; box-shadow: 0 0 0 1px #241a2a;
-}
-.care-coal-forecast::after {
-  left: var(--care-end); top: 50%; width: var(--care-marker); height: var(--care-marker); border-radius: 1px;
-  transform: translate(-50%, -50%) rotate(45deg); background: #241a2a; box-shadow: 0 0 0 1.5px #fff;
-}
-.care-coal-forecast[data-burns="true"]::after { background: #a51e3d; box-shadow: 0 0 0 2px #fff2d5; }
-html[data-density="phone"] .care-coals .care-coal-cools { font-size: max(.9em, calc(11.6px / var(--k, 1))); }
-html[data-density="phone"] .care-coals .care-coal-legend { font-size: max(.66em, calc(11.6px / var(--k, 1))); }
-html[data-density="phone"] .care-coals .care-coal-forecast {
-  --care-marker: max(9px, calc(6px / var(--k, 1)));
-  height: max(12px, calc(7px / var(--k, 1)));
-}
-/* 炭の置き方（E06 案A）。個数の前に選んでおく三択。 */
-.care-places { display: flex; align-items: center; gap: 8px; }
-.care-places-label { font-size: 16px; font-weight: 800; color: #ffe3a1; margin-right: 4px; }
-.care-place { min-width: 0; flex: 1; padding: 8px 6px; font-size: 16px; }
-.care-place .btn-desc { font-size: 12px; }
-.care-place[aria-pressed="true"] { border-color: #ffb36a; box-shadow: inset 0 -3px #ffb36a; }
 /* 画面全体の大爆発（TH17）。ステージ全体を覆う。 */
 .screen-blast { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .screen-blast.still { background: #fff4d0; animation: blast-still .45s ease-out forwards; }
@@ -1524,8 +1487,6 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 .ent-ring { color: #c9a7e6; }
 .ent-name { color: #f6f1fa; text-shadow: 0 2px 8px #150d22; }
 .ent-note { color: #c9a7e6; }
-.nico { color: #f6f1fa; }
-.nico.perfect { color: #e3bd6e; }
 /* 心得「残り香」: 斬ったあと3秒だけ、実際にゆっくりになった雑念へ薄い余韻。 */
 .dodge.afterglow .dodge-word { text-shadow: 0 0 9px #d9bdf5; }
 
@@ -1574,7 +1535,8 @@ body:not(:root) .bench[data-step="pack"] .mix-temperature-preview {
 @media (prefers-reduced-motion:reduce) { .pull-runaway-cell, .pull-runaway-alert { animation:none; } }
 
 /* 明るい会場でも、観客の一言の文字と輪郭が背景へ溶けない。 */
-.nico { -webkit-text-stroke: 1px #190e21; paint-order: stroke fill; }
+/* ニコ動風の黒い縁取り（VCP18 で 1px→3px。paint-order で文字の内側は削らない） */
+.nico { -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
 
 /* #2862 「?」の中の補足（詰め方の一覧など。工程が替わると外れる）。 */
 .bench-guide-extra ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
@@ -1609,12 +1571,12 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 /* ---------- 桜井版（リニューアル前の作業台・CRN16）: 作業台の data-craft-version="sakurai" で、リニューアルの見た目を前に戻す ----------
    穴の大きさと縁（CRN05）・炭の判定文字の光り（CRN09）。吸い出しの光り・行き先・弧、穴のそばの判定は、桜井版では JS が出さない。
    片方の版に決めたら、このまとまりごと消す（リニューアルを残すとき）か、上のリニューアルの規則を前の値へ戻す（桜井版を残すとき）。 */
-.bench[data-craft-version="sakurai"] .foil-hole { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: radial-gradient(ellipse at 65% 25%, #060509 45%, #34313a 75%, #89828b); box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; animation: hole-pop-classic .2s var(--ease-out); }
+.bench[data-craft-version="sakurai"] .foil-hole { width: 7.6px; height: 7.6px; margin: -3.8px 0 0 -3.8px; background: radial-gradient(ellipse at 65% 25%, #060509 45%, #34313a 75%, #89828b); box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; animation: hole-pop-classic .2s var(--ease-out); }
 .bench[data-craft-version="sakurai"] .foil-hole::after { top: 4px; }
 .bench[data-craft-version="sakurai"] :is(.foil-hole.perfect, .foil-hole.good) { box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; }
-.bench[data-craft-version="sakurai"] .foil-hole.shallow { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; opacity: .75; box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; }
-.bench[data-craft-version="sakurai"] .foil-hole.wide { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
-.bench[data-craft-version="sakurai"] .foil-hole.large { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; }
+.bench[data-craft-version="sakurai"] .foil-hole.shallow { width: 3.5px; height: 3.5px; margin: -1.75px 0 0 -1.75px; opacity: .75; box-shadow: -1px 1px 1px 1px #f6f0debd, 1px -1px 2px 2px #332f386b; }
+.bench[data-craft-version="sakurai"] .foil-hole.wide { width: 8.4px; height: 8.4px; margin: -4.2px 0 0 -4.2px; }
+.bench[data-craft-version="sakurai"] .foil-hole.large { width: 8.8px; height: 8.8px; margin: -4.4px 0 0 -4.4px; }
 @keyframes hole-pop-classic { from { transform: scale(2); } }
 .bench[data-craft-version="sakurai"] .heat-feedback .stamp { animation: none !important; }
 
@@ -1635,5 +1597,14 @@ html .bench[data-mode] .pull-tag.focus[data-tone="rush"] { color: #ffd2b8; borde
 .draw-gauge-preview { left: var(--draw-next); width: 10px; height: 10px; border: 1.5px dashed #fff3b8; }
 .draw-feel-gauge[data-current=""] .draw-gauge-now, .draw-feel-gauge[data-forecast=""] .draw-gauge-preview { display: none; }
 .bench-right > .draw-feel-gauge { position: absolute; z-index: 3; top: 3px; right: 48px; }
+.draw-weight-preview {
+  box-sizing: border-box; padding: 4px 8px; border: 1px solid #a5ceca70; border-radius: 6px;
+  background: #191722ed; color: #f7f3ec; pointer-events: none; font-size: 12px; line-height: 1.3;
+}
+.draw-weight-preview[hidden] { display: none !important; }
+.bench-right > .draw-weight-preview { position: absolute; z-index: 3; top: 3px; left: 0; max-width: calc(100% - 176px); }
+body.craft-stage:not(.game-ds) .bench[data-mode] .bench-right > .draw-weight-preview {
+  position: fixed; left: 16px; right: auto; top: 84px; width: 310px; max-width: none;
+}
 
 .foil-hole.reference { outline: 1px dashed #ffe1a0; outline-offset: 3px; }

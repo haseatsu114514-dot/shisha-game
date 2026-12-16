@@ -133,14 +133,53 @@
         {
           "speaker": "",
           "face": "",
-          "text": "コロッケを二つ買った。一つは、スミさんの分だ。"
+          "text": "自分の分に、コロッケを一つ。もう一つは、スミさんの分だ。"
+        },
+        {
+          "type": "choice",
+          "prompt": "スミさんの分について聞かれている",
+          "id": "ch3_sumi_side_dish",
+          "choices": [
+            {
+              "text": "スミさんの分も、コロッケにする",
+              "next": "dish_croquette"
+            },
+            {
+              "text": "スミさんの分は、メンチカツにする",
+              "next": "dish_menchi"
+            }
+          ]
         },
         {
           "speaker": "hajime",
           "face": "normal",
           "text": "（味は遠くても、揚げたての熱さは分かる）"
         }
-      ]
+      ],
+      "branches": {
+        "dish_croquette": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "コロッケを二つ、同じ袋に入れてもらった。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_sumi_croquette"
+          }
+        ],
+        "dish_menchi": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "隣に並んでいたメンチカツを一つ、足してもらった。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_sumi_menchi"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_prep_farewell",
@@ -180,9 +219,19 @@
           "text": "向こうの店には、向こうのやり方がある。最初は、口より目を使え"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……はい。見てきます"
+          "type": "choice",
+          "prompt": "向こうでのやり方について聞かれている",
+          "id": "ch3_farewell_eyes",
+          "choices": [
+            {
+              "text": "……はい。見てきます",
+              "next": "eyes_watch"
+            },
+            {
+              "text": "聞いてもいいか、確かめる",
+              "next": "eyes_ask"
+            }
+          ]
         },
         {
           "speaker": "sumi",
@@ -203,6 +252,13 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "はい"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_sumi_croquette",
+          "next_true": "dish_croquette_memory",
+          "next_false": "dish_menchi_check"
         },
         {
           "speaker": "",
@@ -243,7 +299,63 @@
           "speaker": "",
           "text": "店を出て振り返ると、看板の灯りがまだ点いていた。"
         }
-      ]
+      ],
+      "branches": {
+        "eyes_watch": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい。見てきます"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_farewell_watch"
+          }
+        ],
+        "eyes_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "分からない時は、聞いてもいいですか"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "見て分からなけりゃ、聞け。黙って間違えるよりいい"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_farewell_ask"
+          }
+        ],
+        "dish_menchi_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_sumi_menchi",
+            "next_true": "dish_menchi_memory"
+          }
+        ],
+        "dish_croquette_memory": [
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "昼のコロッケ、うまかった。あそこのは、冷めても衣が立ってる"
+          }
+        ],
+        "dish_menchi_memory": [
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "昼のメンチ、うまかった。……お前の分より、高いのを寄こしたな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "餞別の、逆です"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_train_departure",

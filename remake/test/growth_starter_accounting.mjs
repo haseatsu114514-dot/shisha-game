@@ -93,6 +93,7 @@ for (const room of [1, 2, 3, 4, 5, 0]) {
     if (lesson.revealFlag) s.flags[lesson.revealFlag] = true;
   }
   s.flags._ch4_sheikh_revealed = true;
+  s.flags._battle_wins = Object.fromEntries(board.LESSONS.filter(l => l.rival).map(l => [l.who, true])); // ライバルは全員に勝った状態で試す（2026-12-13 の改修）
   const priced = board.NODES.filter(node => node.cost > 0);
   for (let guard = 0; guard < board.NODES.length * 2; guard++) {
     const view = board.replay(g, []);

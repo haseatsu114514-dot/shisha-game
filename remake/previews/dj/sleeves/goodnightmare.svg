@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Goodnightmare</title>
+<defs>
+  <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+    <circle r="1.2" cx="2" cy="2" fill="#251835"/>
+  </pattern>
+  <g id="eye">
+    <path d="M33 208Q128 181 162 252Q65 273 33 208" fill="#edff6f"/>
+    <path d="M101 192Q125 219 110 273Q82 230 101 192"/>
+    <circle cx="91" cy="221" r="6" fill="#fff"/>
+  </g>
+</defs>
+<rect width="400" height="400" fill="#ba9bf2"/>
+<rect width="400" height="400" fill="url(#dots)" opacity=".57"/>
+<g font-family="Georgia,serif" font-style="italic" font-weight="bold" text-anchor="middle" fill="#150e21">
+  <text x="200" y="40" font-size="39">good</text>
+  <text x="200" y="95" font-size="69" letter-spacing="-3" textLength="320" lengthAdjust="spacingAndGlyphs">nightmare</text>
+</g>
+<g fill="#150e21">
+  <path d="M-25 25L102 158Q135 143 168 145L154 128L210 142L228 135L221 143Q278 146 298 158L425 25V405H-25Z"/>
+  <use href="#eye"/>
+  <use href="#eye" transform="translate(400) scale(-1 1)"/>
+  <path d="M178 282Q200 271 222 282L200 299Z" fill="#ba9bf2"/>
+  <path stroke="#ba9bf2" stroke-width="2" fill="none" d="M-4 293L113 303M-7 333L113 311M404 293L287 303M407 333L287 311M178 311Q191 316 200 297Q209 316 222 311"/>
+</g>
+<g font-family="Arial,sans-serif" fill="#ba9bf2" text-anchor="middle">
+  <text x="200" y="359" font-size="16" font-weight="bold" letter-spacing="3">KEVIN MACLEOD</text>
+  <text x="200" y="381" font-size="11" letter-spacing="2">SEAM • SCD-06</text>
+</g>
+</svg>

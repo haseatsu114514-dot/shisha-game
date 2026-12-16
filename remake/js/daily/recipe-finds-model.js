@@ -1,4 +1,5 @@
 // 第3章以降の「新しい一台を発見する」連鎖（#2020 G・2026-11-11 オーナー「推奨で全部進めて」）の判定。DOM を持たない。
+import { recordRecipe, returnFlag } from "../core/recipe-book.js";
 import { triedNotedMix } from "./cafe-ideas.js";
 
 // ヒントを聞く→自分で試す→相手に返す:
@@ -10,7 +11,7 @@ import { triedNotedMix } from "./cafe-ideas.js";
 // 前の周回で載せた配合は、ヒントを聞いた次の来店で返せる。
 
 /** 名前を付けた一台を、教えてくれた人に返した印（周回では持ち越さない・core/carry.js）。 */
-export const returnFlag = recipe => `_recipe_return_${recipe.id}`;
+export { returnFlag };
 /** ヒントを聞いた印（台本の note 行が立てる。第1章のヒントと同じ名前）。 */
 export const hintFlag = recipe => `_note_${recipe.hint_note}`;
 export const hintSceneId = recipe => `recipe_find_${recipe.id}_hint`;
@@ -51,7 +52,9 @@ export function recipeFindAt(value, spotId, recipes, heartOf = () => 0) {
 export function settleRecipeFind(value, pick) {
   if (!value?.flags || !pick?.recipe) return false;
   if (pick.kind === "hint") value.flags[hintFlag(pick.recipe)] = true;
-  else if (pick.kind === "return") value.flags[returnFlag(pick.recipe)] = true;
-  else return false;
+  else if (pick.kind === "return") {
+    value.flags[returnFlag(pick.recipe)] = true;
+    recordRecipe(value, pick.recipe, { via: "social" });
+  } else return false;
   return true;
 }

@@ -54,20 +54,6 @@ export function createCloudSaveSync({ remote, readLocal, storage, projectId }) {
       await upload(uid, current, stored?.revision ?? 0);
     },
     autoUpload,
-    async autoUploadGuest(uid) {
-      if (readBase(uid)) {
-        await autoUpload(uid);
-        return false;
-      }
-      const { local, stored } = await inspect(uid);
-      if (!local) return false;
-      if (stored) {
-        if (stored.digest !== local.digest) throw new Error(CLOUD_SAVE_CONFLICT);
-        return false;
-      }
-      await upload(uid, local, 0);
-      return true;
-    },
     restored(uid, stored) { remember(uid, stored.revision, stored.digest); },
     disconnect(uid) { storage.removeItem(keyFor(uid)); },
   };

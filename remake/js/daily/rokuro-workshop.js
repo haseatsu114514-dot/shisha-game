@@ -6,13 +6,15 @@ import { bgUrl } from "../core/data.js";
 import { layers, modal, setBg, showScreen, toast } from "../core/ui.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { currentBgm, playBgm, stopBgm } from "../core/audio.js";
-import { ROKURO_FEE, ROKURO_PLACE, collectRokuro, fireRokuro, hagalSpec, keepsOlderPiece, kilnPiece, workshopOpen } from "../core/rokuro.js";
+import { ROKURO_FEE, ROKURO_PLACE, collectRokuro, fireRokuro, hagalSpec, keepsOlderPiece, kilnPiece, rokuroKey, workshopOpen } from "../core/rokuro.js";
 import { TIERS, TIER_LABEL, defaultTier, openTiers, recordTierClear, rememberTier, tierRecord } from "../core/play-tiers.js";
 import { play } from "../vn/engine.js";
 import { playIntro } from "../vn/intro.js";
 import { runRokuro } from "../minigames/rokuro.js";
+import { arrivalSeenKey } from "./venue-arrivals.js";
 
-const ids = ["first", "guide", "return", "firing", "drying", "pickup"].map(name => "ch3_kumogama_" + name);
+const ids = ["first", "guide", "return", "firing", "drying", "pickup", "photo"].map(name => "ch3_kumogama_" + name);
+const photoSeen = arrivalSeenKey("ch3_kumogama_photo");
 let active = false;
 
 export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUntilActionEnds } = {}) {
@@ -53,14 +55,17 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
 
     if (pending) {
       if (day < pending.readyDay) { await read("drying"); return false; }
-      if (!await read("pickup")) return false;
+      const photo = pending.warped === true && !owner.flags[photoSeen];
+      if (!await read(photo ? "photo" : "pickup")) return false;
+      // 受け取りを後日にしても同じ器を二度撮らない。
+      if (photo) { owner.flags[photoSeen] = true; save(); }
       const spec = hagalSpec(pending);
-      const held = owner.flags._rokuro_pieces?.[pending.shape];
+      const held = owner.flags._rokuro_pieces?.[rokuroKey(pending.shape, pending.family)];
       const keepBest = keepsOlderPiece(owner, pending);
       const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}・評価${held.grade}` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
-        body: `${TIER_LABEL[spec.tier]}で挽いた器。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
-          + (keepBest ? `手元の同じ形の器（${heldLabel}）を残す。` : "今日からシーシャ作りに使える。"),
+        body: `${TIER_LABEL[spec.tier]}で挽いた${spec.family === "phunnel" ? "ファンネル（保温系と好相性）" : "ストレート（直熱系と好相性）"}。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
+          + (keepBest ? `手元の同じ形・系統の器（${heldLabel}）を残す。` : "今日からシーシャ作りに使える。"),
         options: [{ label: "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
           { label: "受け取ってしまう", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });
@@ -70,7 +75,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
 
     const affordable = () => spendableMoney(owner) >= ROKURO_FEE;
     const playNow = await modal({ title: ROKURO_PLACE.label, signal: controller.signal,
-      body: "昼の行動を1回使ってハガルを挽く。焼き上がりは翌日。" + (affordable() ? "" : " 体験料が足りない。"),
+      body: "ファンネルかストレートを選び、昼の行動を1回使ってハガルを挽く。焼き上がりは翌日。" + (affordable() ? "" : " 体験料が足りない。"),
       options: [{ label: "ろくろ体験　3,000円", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
         { label: "地図に戻る", value: false, test: "rokuro-back" }] });
     if (!playNow || !current() || !affordable()) return false;
@@ -78,7 +83,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     stopBgm(0.3);
     let result;
     try {
-      result = await runRokuro({ host: document.getElementById("stage"), signal: controller.signal, muted: !!(config.mute || config.muted),
+      result = await runRokuro({ host: document.body, signal: controller.signal, muted: !!(config.mute || config.muted),
         volume: config.seVolume, musicVolume: config.bgmVolume, time,
         tiers: openTiers(owner, "rokuro"), tier: defaultTier(owner, "rokuro"), cleared: tierRecord(owner, "rokuro").cleared });
     } finally {

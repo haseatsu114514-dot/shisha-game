@@ -45,9 +45,11 @@ BGM は CC0 なので、`.bgm`（単体再配布を避けるゲーム専用形�
 | 試験前夜、消えかけの使い魔（fading-familiar） | magic | `bgm_trpg_magic` | Magic Town / controllerhead | [OGA](https://opengameart.org/content/magic-town) |
 | 夜市と狐のお面（fox-market） | fox | `bgm_trpg_fox` | Hot Springs Town / Kistol | [OGA](https://opengameart.org/content/hot-springs-town) |
 | 幕の降りない劇場（stage-ghost） | stage | `bgm_trpg_stage` | Death Waltz / northivanastan | [OGA](https://opengameart.org/content/death-waltz) |
-| 月光花の古城と、終わらないアンコール（moonflower-encore） | castle | `bgm_trpg_castle` | Apparitions Ball / Bobjt | [OGA](https://opengameart.org/content/apparitions-ball) |
+| 月光花の古城と、終わらないアンコール（moonflower-encore） | castle | `bgm_trpg_stage` | Death Waltz / northivanastan | [OGA](https://opengameart.org/content/death-waltz) |
 | 盛れない勇者と、プリ帳の魔王（purikura-hero） | sparkle | `bgm_purikura` | 既存のプリクラ曲 | [README.md](../README.md) |
 | 人形館のレクイエム（doll-requiem） | mansion | `bgm_trpg_mansion` | musicbox1_spooky_waltz（4 Music Box Tracks）/ Aureolus_Omicron | [OGA](https://opengameart.org/content/4-music-box-tracks) |
+
+古城は #5185 で劇場と同じ曲に変更した。旧曲 [Apparitions Ball / Bobjt](https://opengameart.org/content/apparitions-ball)（`bgm_trpg_castle`）は音源と出典を保管。
 
 作者名は OpenGameArt の投稿者名。オーナー判断（2026-11-10）で、CC0 だがスタッフロール（`remake/js/scenes/staff-roll.js`）に曲名・作者と Kenney の効果音を載せる。
 

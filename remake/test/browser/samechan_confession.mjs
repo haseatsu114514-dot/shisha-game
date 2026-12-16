@@ -1,6 +1,6 @@
 // #442 / old #338. Real chapter-2 modules/VN/save fixtures; later-chapter reachability is not implemented.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { baseURL, suite, assertFits } from "./support.mjs";
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -18,6 +18,7 @@ async function setup(page, restore = false) {
       const s = K.core.newGame();
       Object.assign(s, { chapter: 2, phase: "daily", day: 1, slot: 0, money: 100000 });
       s.flags._intro_samechan = s.flags._samechan_nickname_known = true;
+      s.flags._shishark_opened = true; // SHISHARK opens after the tasting night (#5293)
       s.met.samechan = true; s.contacts.push("samechan");
     }
     K.ch1.setupHooks(); K.vn.vnTest.turbo = true; K.vn.vnTest.choose = () => 0;
@@ -41,6 +42,30 @@ async function setup(page, restore = false) {
 await suite("samechan-confession", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
+  await check("samechan-confession-bgm", async page => {
+    await setup(page);
+    await page.mouse.click(4, 4);
+    const result = await page.evaluate(async () => {
+      const audio = await import("./js/core/audio.js");
+      await K.data.loadConfessionDialogue();
+      const seen = [];
+      K.vn.hooks.onLine = (id, line) => {
+        if (line.text) seen.push([id, audio.requestedBgm()]);
+      };
+      const tracks = [];
+      for (const reply of [0, 1]) {
+        audio.playBgm("bgm_yuzugaya");
+        K.vn.vnTest.choose = () => reply;
+        await K.vn.play("confession_samechan");
+        tracks.push(audio.requestedBgm());
+      }
+      return { seen, tracks };
+    });
+    for (const id of ["confession_samechan", "confession_samechan_accept", "confession_samechan_reject"]) {
+      assert(result.seen.some(([scene, key]) => scene === id && key === "bgm_detour"), id);
+    }
+    assert.deepEqual(result.tracks, ["bgm_yuzugaya", "bgm_yuzugaya"]);
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 } });
   const modes = [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
   for (const [mode, opts] of modes) {
     const options = { ...opts, reducedMotion: "reduce" };
@@ -155,6 +180,8 @@ await suite("samechan-confession", async check => {
           const saved = K.core.newState(); Object.assign(saved, { schema: 5, chapter: 2, phase: "daily", day: 1, slot: 1 });
           saved.story.samechan = 40; saved.affinity.samechan = 72; saved.affinityCarry.samechan = 0.6;
           saved.flags._intro_samechan = saved.flags._samechan_nickname_known = true;
+          // 試煙会（DAY9）を読み終えた旧セーブ。SHISHARKはその次の日から開く（#5293）
+          saved.flags._ch2_read_remake_ch2_ageha_tasting = true;
           if (kind === "friend") saved.flags._friend_samechan = true;
           if (kind === "lover") {
             saved.lovers = ["samechan"]; saved.lovePts.samechan = 49; saved.loveLevel.samechan = 4;
@@ -233,16 +260,23 @@ await suite("samechan-confession", async check => {
         s.lovers = []; s.flags._friend_samechan = true;
         K.romance.onDialogueEnter("confession_samechan_accept", K.data.DB.dialogues.confession_samechan_accept);
         const friend = K.snap(); delete s.flags._friend_samechan;
-        // IR36: 第2・3章で迎えた締めくくりの告白は持ち越す。判断は締めくくりの章で、第4章以降に初めて迎えた分は閉じる
+        // IR36: 第2〜4章で迎えた締めくくりの告白は持ち越す。判断は締めくくりの章で、第5章まで開く（SMC05・RMC01）。
+        // 出会う前の第1章に記録された締めくくり（ありえない記録）は閉じる
         s.chapter = 4; const heldLater = K.romance.romanceRouteOpen("samechan");
         const finale = s.finales.samechan; s.finales.samechan = { ...finale, chapter: 4 };
+        const chapterFour = K.romance.romanceRouteOpen("samechan");
+        s.chapter = 5; s.finales.samechan = { ...finale, chapter: 5 };
+        const chapterFive = K.romance.romanceRouteOpen("samechan");
+        s.finales.samechan = { ...finale, chapter: 1 };
         const tooLate = K.romance.romanceRouteOpen("samechan"); s.finales.samechan = finale;
         s.chapter = 2; delete s.romanceChoices.bond_q1_samechan;
         const fabricated = K.romance.romanceRouteOpen("samechan");
-        return { chapter1, unread, missing, before, sharkLime, otherLime, friend, heldLater, finaleChapter: finale?.chapter, tooLate, fabricated };
+        return { chapter1, unread, missing, before, sharkLime, otherLime, friend, heldLater, chapterFour, chapterFive, finaleChapter: finale?.chapter, tooLate, fabricated };
       });
       assert(!r.chapter1 && !r.unread && !r.missing && !r.tooLate && !r.fabricated);
       assert.equal(r.finaleChapter, 2); assert(r.heldLater, "第2章で迎えた締めくくりの告白は第4章でも持ち越す（IR36）");
+      assert(r.chapterFour, "第4章の準備期間に迎えた締めくくりも告白へ進める（SMC05）");
+      assert(r.chapterFive, "第5章で迎えた締めくくりも告白へ進める（RMC01）");
       assert.deepEqual(r.before.lovers, ["samechan"]);
       assert.equal(r.sharkLime.length, 1); assert.equal(r.sharkLime[0].id, "_lover_private_account_samechan");
       assert(r.otherLime.some(m => m.accept_event === "date_mashiro"));

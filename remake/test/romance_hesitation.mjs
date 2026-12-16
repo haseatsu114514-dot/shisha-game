@@ -44,6 +44,14 @@ check("独身・同じ恋人の再読では迷いなし。重複は人数にし�
 check("呼称・名乗りの境界・凛想の立ち絵ID", () => {
   assert.equal(loverCallName("minto", base()), "栞さん");
   assert.equal(loverCallName("minto", { flags: {} }), "みんとさん");
+  // あげはは交際成立だけでは「さん」が外れず、初デート（lover_ageha_lv1）読了で外れる（#5272）
+  assert.equal(loverCallName("ageha", base(["ageha"])), "あげはさん");
+  assert.equal(loverCallName("ageha", { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] }), "あげは");
+  const agehaSeen = { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] };
+  const hesitation = createRomanceHesitation(agehaSeen, { target: "noor", kind: "commit" });
+  assert.equal(hesitation.view().memories[0].line.text, "（あげはの顔が、浮かんだ）");
+  assert.equal(hesitation.choose("continue", agehaSeen).status, "pending");
+  assert.deepEqual(hesitation.choose("continue", agehaSeen).apology.map(l => l.text), ["（あげは……ごめん）"]);
   assert.deepEqual(ids.map(id => loverCallName(id, base())), ["栞さん", "つむぎちゃん", "凛想さん", "あげはさん", "ましろちゃん", "サメちゃん", "ひよりさん", "ヌールさん"]);
   const p = createRomanceHesitation(base(["rio", "unknown"]), { target: "noor", kind: "commit" });
   assert.equal(p.view().memories[0].portrait.id, "rio");

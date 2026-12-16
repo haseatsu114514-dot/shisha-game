@@ -77,6 +77,8 @@ export const DESERT_CONTROL_ART = Object.freeze({
 });
 // desert-ride.css が滑走中の立て直しと結果カードに使う絵。
 const RECOVER_UI_ART = "ui/desert_ride_hud/recover-badge.webp";
+const RESULT_STAT_ART = ["stat_time", "stat_combo", "stat_fall", "stat_land", "stat_trick", "stat_boost"]
+  .map(name => `ui/desert_ride_result/${name}.webp`);
 // メダルはランクごとの絵（DSR106。字は絵に入っている）。ランクの名前は革の名札、自己ベスト更新は漆の札の絵
 const RESULT_UI_ART = ["board", "ribbon_win", "ribbon_lose", "rank_s", "rank_a", "rank_b", "rank_c", "plate_rank", "stamp_best", "button_primary", "button_secondary"]
   .map(name => `ui/desert_ride_result/${name}.webp`);
@@ -95,17 +97,27 @@ export function preloadHudArt() {
   }
 }
 
-/** 滑り始めてから空き時間に1枚ずつ先読みし、CSS から使う画像を保持する。 */
+function waitForUiIdle() {
+  return new Promise(resolve => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(resolve, { timeout: 1000 });
+    else setTimeout(resolve, 100);
+  });
+}
+
+/** 滑り始めてから空き時間に先読みし、CSS から使う画像を保持する。 */
 export async function warmDesertUi(practice, isCurrent) {
   if (typeof Image === "undefined") return;
+  // 成績欄の小さなアイコンは最初の空き時間にまとめて読み込み、結果を開く時の追加通信を避ける。
+  if (!practice && RESULT_STAT_ART.some(file => !warmedUiImages.has(file))) {
+    await waitForUiIdle();
+    if (!isCurrent()) return;
+    void Promise.all(RESULT_STAT_ART.map(warmUiImage));
+  }
   const files = practice ? [RECOVER_UI_ART] : [RECOVER_UI_ART, ...RESULT_UI_ART];
   for (const file of files) {
     if (!isCurrent()) return;
     if (!warmedUiImages.has(file)) {
-      await new Promise(resolve => {
-        if (typeof requestIdleCallback === "function") requestIdleCallback(resolve, { timeout: 1000 });
-        else setTimeout(resolve, 100);
-      });
+      await waitForUiIdle();
       if (!isCurrent()) return;
     }
     await warmUiImage(file);

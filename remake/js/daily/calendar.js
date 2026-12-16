@@ -4,7 +4,8 @@ import { el, sleep, yen } from "../core/util.js";
 import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
 import { DB, bgUrl, displayName } from "../core/data.js";
@@ -20,7 +21,7 @@ import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination }
 import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
 import { isRainy, weatherOf, tomorrowForecast } from "./weather.js";
 import { spotById, deliverToRival, visitRival, visitSpot, restAtHome, isClosed, isUnlocked, storyCount, CHAR_STAT, bgRef, VISIT_BG, facilityGrowth } from "./spots.js";
-import { tonariMenu, tonariCustomer, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
+import { tonariMenu, tonariCustomer, tonariWorkShift, doBaito, SHIFT_SLOTS, SHIFT_STAMINA, shiftOpen } from "./tonari.js";
 import { openShop, visitRio, ownsFlavor, flavorPackageArt, FLAVOR_BOX_GRAMS } from "./shop.js";
 import { openingStatus } from "./spot-hours.js";
 import { deliverMorning, deliverFirstLime, pushNotice, unreadCount, actionInviteNeedingReply, openLime, limeCoach, expireInvitations, rescheduleInvitation, completeInvitation, invitationReadBeforeMeeting } from "./phone.js";
@@ -30,7 +31,7 @@ import { FIRST_AWARD } from "../core/awards-data.js";
 import { maybeConfession, playDate } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
-import { syncSamechanKnowledge, maybeSamechanEncounter, visitSamechan } from "./samechan.js";
+import { syncSamechanKnowledge, visitSamechan } from "./samechan.js";
 
 import { invitationCost, invitationTravelFare, invitationGrowth, invitationSlots, shishaInvitation, storeInvitationSpot, storeInvitationDialogue, invitationVisitSpot, immediateInvitation } from "./invitations.js";
 import { bondInvitation } from "./lime-pacing.js";
@@ -226,10 +227,7 @@ function chooseSpot(options) {
     await showLowStamina();
     if (state === owner && isChoosingDestination()) options.onShown?.();
   } : options.onShown;
-  return openDestinationMap({ ...options, onShown, plannerContext: () => {
-    const nights = chapterDef.nightEvents;
-    return { nights, tonight: nightPlan(nights), mornings: chapterDef.morningEvents, fixedNight };
-  } });
+  return openDestinationMap({ ...options, onShown });
 }
 
 async function morning() {
@@ -290,6 +288,7 @@ async function readLime(sender) {
   const before = state.pendingInvite;
   const wasWaiting = !!before?.awaitingLimeClose;
   const visitCount = state.tokyoVisits?.plans.length;
+  const mapKey = chapterDef?.limeMapKey?.();
   let interrupted = false;
   let shortcutUsed = false;
   // 章が足す入口の行（第3章の東京の「地元との連絡」など）。使ったら地図を描き直す。
@@ -315,7 +314,7 @@ async function readLime(sender) {
   save();
   // 後の時間帯の約束もデータは維持する。常設バナーは出さない。
   if (!interrupted && state.pendingInvite && state.pendingInvite !== before) interruptMap("__lime__");
-  else if (!interrupted && (shortcutUsed || visitCount !== state.tokyoVisits?.plans.length)) interruptMap("__lime__");
+  else if (!interrupted && (shortcutUsed || visitCount !== state.tokyoVisits?.plans.length || mapKey !== chapterDef?.limeMapKey?.())) interruptMap("__lime__");
 }
 
 async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed = 1 } = {}) {
@@ -656,6 +655,7 @@ async function takeAction() {
   };
   const spotId = await chooseSpot({
     ...mapOptions,
+    allowBattle: true,
     reminder: [mapOptions.reminder || respecMapNotice(state),
       tournamentEve() ? "大会前夜。今夜発病すると、明朝は休養できず不調で本番に入る。" : ""].filter(Boolean).join(" ／ "),
     visitBlock,
@@ -665,18 +665,36 @@ async function takeAction() {
       if (queuedLimeSender) { const sender = queuedLimeSender; queuedLimeSender = null; phoneButton({ sender }); }
       else limeCoach(phoneButton);
     }, // 通知を先にタップした場合は、マップが開いたところで目的のトークへ
-    onBeforeGo: async (destination) => {
+    workShift: spot => spot.kind === "tonari" ? tonariWorkShift() : spot.workShift,
+    onBeforeGo: async (destination, shift) => {
+      const owner = state;
+      if (shift) {
+        const [{ workTicket }, forecast] = await Promise.all([import("./work-ticket.js"), shift.forecast?.()]);
+        if (state !== owner || !isChoosingDestination()) return false;
+        const start = await modal({ ...workTicket(shift, forecast),
+          options: [{ label: "シフトに入る", value: true, primary: true, test: "work-start" },
+            { label: "戻る", value: false, test: "work-cancel" }] });
+        if (!start || state !== owner) return false;
+      }
       if (destination.boardOnly) return true; // 行動枠も約束も進めない
       const spendsAction = !["shop", "rest"].includes(destination.kind)
         && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
       // カフェの入店・買い物は枠を使わない。LIME の確認はこれまでどおり行う。
       if (destination.kind !== "trpg" && spendsAction && !await confirmRespecClose()) return false;
-      return confirmLimeReminder(destination, { spendsAction });
+      return confirmLimeReminder(destination, { spendsAction, slotsUsed: shift?.slots });
     },
   });
+  if (spotId?.battle) {
+    const owner = state;
+    const { runRivalBattle } = await import("./rival-battle.js");
+    if (state === owner) await runRivalBattle(spotId.battle, { bg: spotId.background ? bgRef(spotId.background) : null });
+    return;
+  }
   if (spotId === "__lime__") return; // LIME で誘いに乗った → 次の takeAction で約束へ
   // 廃止前の rest:practice も通常の帰宅として扱う（#783）。
-  const [baseId] = String(spotId).split(":");
+  const [baseId, mode] = String(spotId).split(":");
+  // 縦の通常入店は客席へ。仕事ボタンのない旧舞台は従来の店内選択を残す。
+  const work = mode === "work" ? true : mode === "customer" ? false : undefined;
   let spot = chapterDef.spotById?.(baseId) || spotById(baseId);
   if (!spot) throw new Error(`行き先が見つかりません: ${spotId}`);
   const blocked = visitBlock(spot);
@@ -695,9 +713,12 @@ async function takeAction() {
     return;
   }
   const spotOwner = state, saveGate = { release: null };
+  // 地元・柚ヶ谷・帰国後とも、地図から店へ行く時だけ。第5章の通い店は相手を talkWith に持つ。
+  const battleInvite = spot.kind === "rival"
+    ? battlePromiseAtVisit(spotOwner, spot.id, affinityLevel(spot.charId || spot.talkWith), DB.dialogues) : null;
   let outcome;
   try {
-    outcome = await paidAction(() => performSpotAction(spot, saveGate), {
+    outcome = await paidAction(() => performSpotAction(spot, saveGate, work), {
       ...facilityGrowth(spot),
       consumed: (result) => result.used && spot.kind === "spot",
       exp: (result) => result.exp || spotExpTarget(spot),
@@ -705,6 +726,14 @@ async function takeAction() {
   } finally { saveGate.release?.(); }
   const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
+  // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
+  if (battleInvite) {
+    const { charId, dialogue } = battleInvite;
+    const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
+    const result = await play(dialogue, { bg });
+    if (state !== spotOwner) return;
+    if (result && !result.cancelled) (spotOwner.flags._battle_promises ||= {})[charId] = true;
+  }
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);
@@ -718,7 +747,7 @@ async function takeAction() {
   await afterAction({ exerted, spent, xp });
 }
 
-async function performSpotAction(spot, saveGate) {
+async function performSpotAction(spot, saveGate, work) {
   const actionOwner = state;
   const scheduledGuestSpot = hiyoriShopLocation();
   const scheduledCityVisit = cityGuestAtShop(spot);
@@ -735,7 +764,7 @@ async function performSpotAction(spot, saveGate) {
     return { used: completed, exerted: completed };
   }
   if (chapterDef.performSpot) {
-    const result = await chapterDef.performSpot(spot, { staminaGuard,
+    const result = await chapterDef.performSpot(spot, { staminaGuard, work,
       // 居合わせた人と、来店の途中で先に話す（あげはの店ではプリクラの前。その人とも撮れる）。読んだら true。保存は来店の精算に任せる
       roamer: scheduledRoamer,
       meetRoamerNow: () => meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), deferSave: true }),
@@ -743,6 +772,11 @@ async function performSpotAction(spot, saveGate) {
       holdSaveUntilActionEnds: () => { saveGate.release ??= holdActionSave(actionOwner); },
     });
     if (result) {
+      // 第5章の地元の店（chapters/ch5-shops.js）でも、tonariでの再会より前のひよりと相席する（RMC06。下の通常の来店と同じ）
+      if (result.used && state === actionOwner && state.chapter === 5 && scheduledGuestSpot === spot.id) {
+        const guestBg = bgRef(spot.bg || VISIT_BG[spot.charId] || "bg_tonari_inside");
+        if (await visitHiyoriAtShop(spot, { scheduledSpot: scheduledGuestSpot, bg: guestBg })) await consultLessons("hiyori", { bg: guestBg });
+      }
       // 第3章以降の店の人が、配合を教える／名前を付けた一台を受け取る（#2020 G・daily/recipe-finds.js）
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
@@ -760,10 +794,11 @@ async function performSpotAction(spot, saveGate) {
   let slotsUsed = 1;
   let exp = null;
   if (spot.kind === "tonari") {
-    const sub = await tonariMenu({ talks: chapterDef?.tonariTalks?.() });
+    const customerOnly = work === false;
+    const sub = work ? "baito" : await tonariMenu({ customerOnly, talks: chapterDef?.tonariTalks?.({ customerOnly }) });
     if (state !== actionOwner || !sub) return { used: false, exerted };
     if (chapterDef?.performTonariTalk) {
-      const talk = await chapterDef.performTonariTalk(sub);
+      const talk = await chapterDef.performTonariTalk(sub, { staminaGuard });
       if (talk) return talk;
       if (state !== actionOwner) return { used: false, exerted };
     }
@@ -784,7 +819,7 @@ async function performSpotAction(spot, saveGate) {
     }
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
-    if (sub === "baito" && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
+    if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
     if (!(await staminaGuard(sub === "baito" ? -SHIFT_STAMINA : -16))) return { used: false, exerted };
     if (state !== actionOwner) return { used: false, exerted: false };
     // 店番の途中は保存しない（途中の体力・訪問記録だけが残らないよう、行動の精算まで保存を止める）
@@ -938,11 +973,19 @@ function invitationSourceMessage(inv) {
 async function travelToInvitation(inv) {
   const owner = state, day = state.day, slot = state.slot;
   const id = invitationVisitSpot(inv, invitationSourceMessage(inv));
-  const destination = chapterDef.spotById?.(id) || spotById(id);
+  const source = invitationSourceMessage(inv);
+  const destination = isFriendEvent(inv.event) && source?.region
+    ? { id: inv.event, region: source.region }
+    : chapterDef.spotById?.(id) || spotById(id);
   if (await chapterDef.beforeInvitation?.(destination) === false
     || state !== owner || state.day !== day || state.slot !== slot || state.pendingInvite !== inv) {
     throw new Error("約束へ向かう移動が中断されました");
   }
+}
+
+function venueOpen(id) {
+  const spot = chapterDef.spotById?.(id) || spotById(id);
+  return !spot || !isClosed(spot);
 }
 
 async function runInvitation(inv, { advanceSlot = false } = {}) {
@@ -952,7 +995,7 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
       return { done: false, spent: 0 };
     }
     const owner = state;
-    const result = await playSamechanDate({ invite: inv, cost: invitationCost(inv.event), advanceSlot });
+    const result = await playSamechanDate({ invite: inv, cost: invitationCost(inv.event), advanceSlot, venueOpen });
     if (result.done && state === owner) completeInvitation(inv);
     return result;
   }
@@ -1014,7 +1057,7 @@ async function meetInvitation(inv) {
     state.visitedDay[spot.id] = state.day;
     addStamina(-10);
   } else if (/^date_/.test(inv.event)) {
-    if (!await playDate(inv.sender) || state !== owner) return false; // 絆・ステ・体力はデート側で
+    if (!await playDate(inv.sender, { first: inv.event.startsWith("date_first_"), venueOpen }) || state !== owner) return false; // 絆・ステ・体力はデート側で
     // ひよりの feelings_spoken（#1434 決定B）。恋人・絆Lv2以降のデートの帰りに一度だけ。条件は route.events。
     if (inv.sender === "hiyori") await playHiyoriEvent("feelings_spoken");
   } else if (isFriendEvent(inv.event)) {
@@ -1150,7 +1193,7 @@ async function endDay({ returnedToTonari = false } = {}) {
     if (state !== owner) return;
   }
   // 別の約束で人と会った夜に告白は重ねない（予約は残り、落ち着いた夜に回る）
-  // 告白は第1〜3章の物語。第5章（confessions: false）では夜に告白の場面を始めない。
+  // 第5章の地元では、以前の章で保留した告白を再開できる。
   const strainOwner = state;
   const confessed = chapterDef.confessions === false ? false
     : await maybeConfession(beat, { busyNight: metTonight || rested || state.flags._eve_slept === state.day, companion });
@@ -1173,9 +1216,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
-    await maybeSamechanEncounter({ hasNightEvent: nightCount > 0 || !!chapterDef.nightEvents[state.day]
-      || state.flags._night_event_day === `${state.chapter}:${state.day}`,
-      hasAppointment: !!appointment && (appointment.day ?? state.day) === state.day, hadConfession: confessed, athome });
+    // サメちゃんとの初対面は、第2章の地図の店先（SHISHARK・開店準備中）を夜に訪ねた時だけ（#5293。daily/samechan.js）。帰り道では起こさない。
     const owner = state, index = state.day % 3;
     const key = `_homecoming_seen_${index}`;
     if (!config?.fastDaily || !owner.flags[key]) {

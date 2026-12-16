@@ -100,6 +100,31 @@
           "text": "なるが俺の台を指して、悔しそうに笑った。俺もつられて笑い、水を飲んだ。"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "壁に貼ってある地元大会の写真に気づいた。俺の手元に、赤ペンで丸がついている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "なるさん、この丸は？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "その炭の置き方、俺が教えたんだ。客に聞かれるたびに自慢してる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "そんなに聞かれるんですか？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "……まあ、聞かれなくても言う"
+        },
+        {
           "speaker": "naru",
           "face": "normal",
           "text": "県の連中の癖、まとめといた。あとでノートの写真送るわ"
@@ -133,6 +158,10 @@
           "speaker": "",
           "face": "",
           "text": "二台の間に、水を二つ並べた。片づけの時間まで、なるの店の話を聞いていた。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_last_draw"
         }
       ],
       "comment": "DAY3の祝い。味か客の話を一つ選んでから、なるへ実際に一台を返す。質問の記録と本編の読了は別。途中保存からは同じ質問を再生し、DAY11の決裂の選択は変更しない。",
@@ -550,14 +579,19 @@
           "text": "一口吸う。熱は前より低い。煙は細い。そこから先を、舌が拾わない。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "すみません。今は、うまく言えなくて"
-        },
-        {
-          "speaker": "adam",
-          "face": "normal",
-          "text": "なら、無理に答えなくていい。また分かる日に吸え"
+          "type": "choice",
+          "prompt": "試作の顔について聞かれている",
+          "id": "ch2_adam_which_face",
+          "choices": [
+            {
+              "text": "今は、うまく言えないと謝る",
+              "next": "face_sorry"
+            },
+            {
+              "text": "熱と煙の細さだけ答える",
+              "next": "face_numbers"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -584,7 +618,43 @@
           "face": "",
           "text": "店を出て、ノートを開いた。優勝した日の炭の置き方に、今日も丸をつけた。"
         }
-      ]
+      ],
+      "branches": {
+        "face_sorry": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "すみません。今は、うまく言えなくて"
+          },
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "なら、無理に答えなくていい。また分かる日に吸え"
+          }
+        ],
+        "face_numbers": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "熱が前より低くて、煙が細いです"
+          },
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "それは台を見れば分かる。俺が聞いたのは、顔だ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "……すみません"
+          },
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "謝らなくていい。分かる日に、また吸え"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_minto_warning",
@@ -638,6 +708,21 @@
           "text": "……えっ"
         },
         {
+          "type": "choice",
+          "prompt": "祭りの手伝いについて聞かれている",
+          "id": "ch2_minto_festival_help",
+          "choices": [
+            {
+              "text": "手伝いますよ、祭りの日",
+              "next": "help_offer"
+            },
+            {
+              "text": "……すみません。今は大会で",
+              "next": "help_sorry"
+            }
+          ]
+        },
+        {
           "speaker": "minto",
           "face": "smile",
           "text": "何があっても、みんとはここにいるから。疲れたら、いつでも吸いにおいで。ね？"
@@ -657,7 +742,38 @@
           "face": "",
           "text": "突き放されなかったことが、なぜだか少しだけ、こたえた。"
         }
-      ]
+      ],
+      "branches": {
+        "help_offer": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……手伝いますよ。祭りの日"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "……ありがと。でも、今のは聞かなかったことにして"
+          },
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "その顔で手伝われたら、みんと、心配で接客できないもん"
+          }
+        ],
+        "help_sorry": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……すみません。今は、大会のことで"
+          },
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "うん。知ってる。だから、言わなかったの"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_naru_window",
@@ -876,9 +992,23 @@
           "text": "はい。……お水が要る顔でした"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "受け取ったコップは、少しだけ冷たかった。言い返す言葉は、見つからなかった。"
+          "type": "choice",
+          "prompt": "寄せられた水について聞かれている",
+          "id": "ch2_tsumugi_water",
+          "choices": [
+            {
+              "text": "コップを受け取る",
+              "next": "water_take"
+            },
+            {
+              "text": "大丈夫、と首を振る",
+              "next": "water_decline"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_a_glass_of_water"
         }
       ],
       "branches": {
@@ -954,6 +1084,35 @@
             "speaker": "",
             "face": "",
             "text": "つむぎは線の続きを言わず、コップをこちらへ寄せた。"
+          }
+        ],
+        "water_take": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "受け取ったコップは、少しだけ冷たかった。言い返す言葉は、見つからなかった。"
+          }
+        ],
+        "water_decline": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……大丈夫。まだ平気だから"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……じゃあ、ここに置いておきます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "つむぎはコップを、俺の手の届くところへ置いた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "しばらくして、手を伸ばした。少しだけ冷たかった。言い返す言葉は、見つからなかった。"
           }
         ]
       }

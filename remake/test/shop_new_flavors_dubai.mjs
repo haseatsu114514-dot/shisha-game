@@ -10,7 +10,7 @@ const core = await import('../js/core/state.js');
 const { DB } = await import('../js/core/data.js');
 const flavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
-DB.recipes = []; DB.ngMixes = [];
+DB.recipes = [];
 const { SHOP_FLAVORS, DUBAI_FLAVORS, releasedFlavor } = await import('../js/daily/shop.js');
 const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_SHOP_NAME } = await import('../js/daily/shop-catalogs.js');
 const { isTournamentFlavorLegal } = await import('../js/craft/steps.js');

@@ -170,7 +170,7 @@ try {
     assert.equal(await page.evaluate(() => Q.core.state.flavorStock.mint - Q.stockBefore), mintGrams);
     console.log(`[coal browser] ${label}: old snapshot/hose, refill and actual ${mintGrams}g saved`);
 
-    // The lesson unlocks cube, while four/mixed still require their independent flags.
+    // The lesson unlocks cube, while four requires its own flag. A legacy mix flag cannot introduce a mixed batch.
     await page.evaluate(async () => {
       Q.cs = Q.session.newSession("drill");
       Q.session.openBench(Q.cs); await Q.session.waitBenchReady(Q.cs);
@@ -183,10 +183,11 @@ try {
     await page.locator('[data-test="opt-four"]').click(); await page.evaluate(() => Q.placement);
     assert.equal(await page.locator('[data-test="opt-mixed"]').count(), 0);
     assert.equal(await page.evaluate(() => Q.coals.coalCount(Q.cs)), 4);
-    await page.evaluate(() => { Q.core.state.flags._coal_mix_unlocked = true; Q.placement = Q.steps.stepPlace(Q.cs); });
+    await page.evaluate(() => { Q.core.state.flags._coal_mix_unlocked = true; Q.cs.equip.charcoal = 'cube_charcoal'; Q.placement = Q.steps.stepPlace(Q.cs); });
     await page.locator('[data-test="opt-four"]').click();
-    await page.locator('[data-test="opt-mixed"]').click(); await page.evaluate(() => Q.placement);
-    assert.deepEqual(await page.evaluate(() => Q.cs.coalTypes), ["cube_charcoal", "flat_charcoal", "flat_charcoal", "flat_charcoal"]);
+    await page.evaluate(() => Q.placement);
+    assert.equal(await page.locator('[data-test="opt-mixed"]').count(), 0);
+    assert.deepEqual(await page.evaluate(() => Q.cs.coalTypes), Array(4).fill("cube_charcoal"));
 
     await page.evaluate(async () => {
       Q.cs = Q.session.newSession("tournament"); Q.cs.equip.charcoal = "flat_charcoal";

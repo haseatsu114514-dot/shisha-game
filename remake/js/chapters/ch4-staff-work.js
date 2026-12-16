@@ -61,8 +61,8 @@ export async function adjustChapterFourStaffService(choice, { isCurrent = () => 
   cs.audienceIds = [];
   cs.lessonHelp = { care: {
     brief: "客が話してくれた希望に合わせ、一度だけ調整する",
-    detail: choice === "sweetness" ? "甘さは控えめ。炭の数と置き方を決め、茶の香りを確かめてから戻す"
-      : "軽い吸い心地の希望。炭の数と置き方を決め、最低一口で確かめてから戻す",
+    detail: choice === "sweetness" ? "甘さは控えめ。焼き足す炭を選び、必要なら一口吸って茶の香りを確かめる"
+      : "軽い吸い心地の希望。焼き足す炭を選び、そのまま戻すか一口吸って確かめる",
   } };
   cs.eventTitle = "共用ブースの一台";
   cs.eventNote = "注文を聞いた客へ、一度だけ調整して戻す";

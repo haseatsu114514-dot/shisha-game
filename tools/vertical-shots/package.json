@@ -1,0 +1,16 @@
+{
+  "name": "shisha-vertical-shots",
+  "private": true,
+  "type": "module",
+  "description": "水煙前線 縦画面の主要画面を撮る道具（tools/vertical-shots）",
+  "scripts": {
+    "before": "node shoot_vertical.mjs ./before",
+    "after": "node shoot_vertical.mjs ./after",
+    "compare": "node compare_shots.mjs ./before ./after"
+  },
+  "dependencies": {
+    "playwright": "1.62.1",
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0"
+  }
+}

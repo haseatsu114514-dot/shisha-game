@@ -183,13 +183,13 @@ test("limited investigation consumes tide only once; rereading and consulting st
   const s = new TrpgSession(shark, { profileId: "light", seed: 4 });
   s.start(); s.beginCheck("listen"); s.settleCheck(); interviewDone(s);
   const before = s.snapshot().pressure;
-  for (const spot of shark.spots.slice(0, 4)) s.inspect(spot.id);
-  assert.equal(s.snapshot().pressure, Math.min(6, before + 4));
+  for (const spot of shark.spots.slice(0, 3)) s.inspect(spot.id);
+  assert.equal(s.snapshot().pressure, Math.min(6, before + 3));
   const state = s.snapshot();
   s.inspect("radio"); s.consult("hiyori"); s.consult("hiyori");
   assert.equal(s.snapshot().pressure, state.pressure);
   assert.throws(() => s.inspect("rope"), /limit/);
-  assert.equal(s.snapshot().clues.length, 4);
+  assert.equal(s.snapshot().clues.length, 3);
   s.interpret("light"); twistDone(s);
   assert.equal(s.snapshot().phase, "prepare");
 });
@@ -762,10 +762,10 @@ test("a full session talks to the story's character, survives a twist and reads 
   }
 });
 
-test("role costumes: 125 origin outfits are keyed, and a built sheet resolves to that character's art", async () => {
+test("role costumes: 147 outfits are keyed, and a built sheet resolves to that character's art", async () => {
   const { COSTUME_KEYS, hasCostume, costumeUrl, costumeKey } = await import("../js/trpg/costumes.js");
   const retired = ["リラ", "りら", "かこ", "ナンディ", "チャド", "焚口ショウ", "mystery_girl", "カフカ", "lira", "kako", "nandi", "chad", "takiguchi", "kafka"];
-  assert.equal(COSTUME_KEYS.size, 125);
+  assert.equal(COSTUME_KEYS.size, 147);
   for (const key of COSTUME_KEYS) {
     const [scenarioId, characterId, roleId] = key.split("/");
     assert(scenarioId && characterId && roleId, key);
@@ -775,6 +775,11 @@ test("role costumes: 125 origin outfits are keyed, and a built sheet resolves to
   assert(hasCostume("moonflower-encore", "ageha", "kirara"));
   assert(hasCostume("moonflower-encore", "adam", "ziek"));
   assert(hasCostume("doll-requiem", "hiyori", "cecilia"));
+  assert(hasCostume("ordinary-cup", "hiyori", "oru"));
+  assert(hasCostume("shark-last-order", "samechan", "mira"));
+  assert(hasCostume("leaf-mail", "tsumugi", "mitten"));
+  assert(hasCostume("apple-thief", "adam", "bernard"));
+  assert.match(costumeUrl("moonflower-encore", "kuraudo", "gilbert"), /\/moonflower-encore\/rei_gilbert\.webp$/);
   assert(!hasCostume("apple-thief", "hajime", "nope"));
   const url = costumeUrl("apple-thief", "hajime", "bellboy");
   assert.match(url, /\/img\/ui\/trpg\/costumes\/apple-thief\/hajime_bellboy\.webp$/);

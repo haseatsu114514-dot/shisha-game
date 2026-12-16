@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { WATER, STEM_TIP, DEEP_WATER_LIMIT, waterComfort, evaluateWater } from "../js/craft/water.js";
 
+import { waterBottle } from "../js/looks/vertical/craft/water-bottle.js";
+import { bottleLiquid, spillStream } from "../js/looks/vertical/craft/water-tilt.js";
+
 globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
 const { DB } = await import("../js/core/data.js");
@@ -18,6 +21,38 @@ newGame();
 let checks = 0;
 function check(name, fn) { fn(); checks++; console.log(`PASS ${name}`); }
 const near = (a, b, epsilon = 1e-10) => assert.ok(Math.abs(a - b) < epsilon, `${a} != ${b}`);
+
+check("the water surface reaches the lower lip only after tipping", () => {
+  for (const model of ["pro", "tabletop", "stand_stainless", "stand_walnut", "stand_custom"]) {
+    const shape = waterBottle(model);
+    const { pose, upright } = bottleLiquid(shape);
+    const [, cy] = shape.pivot;
+    const lip = angle => {
+      const a = angle * Math.PI / 180;
+      return cy + (shape.rim - cy) * Math.cos(a) + shape.half[0][0] * Math.sin(a);
+    };
+    near(upright(1), shape.rim);
+    let previousAngle = 0;
+    for (const q of [.9, .56, .44, .1]) {
+      assert.deepEqual(pose(q, 0), { angle: 0, surface: upright(q) });
+      const mid = pose(q, .5), full = pose(q, 1);
+      assert.ok(mid.surface > lip(mid.angle), model);
+      near(full.surface, lip(full.angle));
+      assert.ok(full.angle > previousAngle, model);
+      previousAngle = full.angle;
+    }
+  }
+});
+
+check("the last water falls from the release point after the bottle moves away", () => {
+  const draw = spillStream();
+  assert.equal(draw(.03, null, 0, 800), null);
+  const jet = draw(.08, [450, 350], .6, 800);
+  const tail = draw(.04, null, 0, 800);
+  assert.equal(tail.transform, jet.transform);
+  assert.notEqual(tail.path, jet.path);
+  assert.equal(draw(.3, null, 0, 800), null);
+});
 
 check("named thresholds", () => {
   assert.equal(STEM_TIP, .30);
@@ -78,7 +113,9 @@ const none = computeShisha({ ...cs, water: 0 });
 check("G6: ideal water leaves the craft score unpenalized", () => {
   // 同じ構成の水量適正時の内訳。穴数由来の熱安定減点は適用しない。
   assert.deepEqual(ideal, { draw: 80, smoke: 56, heatStability: 59, burnRisk: 25,
-    aroma: 69, taste: 42, duration: 47, craftQuality: 63, craftQualityRaw: 62.558 });
+    aroma: 69, taste: 42, duration: 47, craftQuality: 63, craftQualityRaw: 62.558,
+    drawWeight: 35, drawWeightLabel: "軽め",
+    drawWeightBreakdown: { base: 50, hagal: -16, water: 0, packing: 0, holes: 1 } });
 });
 check("G6: missing water and whole ideal band have identical complete stats", () => {
   for (const water of [undefined, NaN, "0", WATER.low, .5, WATER.high]) {

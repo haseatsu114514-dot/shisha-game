@@ -14,6 +14,7 @@ import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { recipeMemoKnown } from "./home-research.js";
+import { recipeMemoAfter } from "../core/recipe-book.js";
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
@@ -219,6 +220,8 @@ function peopleTab() {
     const face = faceIconUrl(id);
     const lover = (state.lovers || []).includes(id);
     const relation = relationshipStatus(id);
+    // 友達・恋人の絆や次に会う方法は、メニューで個人の詳細を開いたときに見せる。
+    const settled = lover || relation.label.startsWith("友達");
     // 直近の交流の思い出を前面に。無い人は中立のまま（反復する♥説明は全体ガイドへ集約）
     const memory = recentMemoryEcho(id);
     const hearts = heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), {
@@ -233,12 +236,12 @@ function peopleTab() {
           state.contacts.includes(id) ? el("span.pp-lime", { text: "LIME" }) : null,
         ]),
         memory ? el("p.pp-memory", { text: memory }) : null,
-        !lover && relation.label !== "友達" && relation.hint ? el("p.pp-next", { text: relation.hint }) : null,
+        !settled && relation.hint ? el("p.pp-next", { text: relation.hint }) : null,
       ]),
     ]);
   });
   return el("div.st-people", [
-    el("p.pp-guide", { text: "♥は親しさ。交流の進み方は相手によって異なる。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は♥5でその節目へ（恋愛・友情のどちらでも受け取れる）。恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。LIMEの連絡先があれば、友達・恋人になった後も交流は続く。" }),
+    el("p.pp-guide", { text: "♥は親しさ。交流の進み方は相手によって異なる。♥3で恋愛か友情を選び、どちらでも♥5で贈り物をもらえる相手がいる。「恋愛ルート」は交際前。付き合うと「恋人」に変わる。絆と次の会い方はメニューの「人間関係」で名前を開いて確認しよう。" }),
     ...(rows.length ? rows : [el("p", { text: "まだ誰とも親しくなっていない。" })]),
   ]);
 }
@@ -269,9 +272,13 @@ function craftMemoRows(id) {
 }
 
 function recipeDetails(recipe) {
-  const name = (id) => String(DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id).split(" ").pop();
+  const name = (id) => {
+    const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
+    return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
+  };
   const entry = state.recipes[recipe.id], day = entry?.day;
   const ratioText = (table) => recipe.flavors.map((id) => `${name(id)} ${table[id]}`).join("：");
+  const after = recipeMemoAfter(state, recipe);
   return el("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
     el("h4", { text: recipe.name }),
     el("div.recipe-detail-text", [
@@ -279,13 +286,17 @@ function recipeDetails(recipe) {
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
       recipe.ratio ? el("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
       recipe.golden ? el("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
-      el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。" : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
+      el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
+        : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
+          : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
+            : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
       ...craftMemoRows(recipe.id),
-      el("p", { text: `発見日：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
+      el("p", { text: `${entry?.social || entry?.memory ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
       recipe.memo && recipeMemoKnown(state, recipe) ? el("p", { text: recipe.memo })
         : entry?.home ? el("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
           : entry?.tournament ? el("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
+      after ? el("p", { text: after }) : null,
     ]),
   ]);
 }

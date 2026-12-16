@@ -85,31 +85,36 @@
 #vn.sepia .vn-cutin-layer { filter: sepia(0.75) contrast(0.95) brightness(0.92); }
 #vn.flashback .vn-cutin-layer { filter: grayscale(1) contrast(0.92); }
 
-.vn-cutin { position: absolute; pointer-events: none; animation: .22s ease-out both; }
+.vn-cutin { position: absolute; pointer-events: none; --rim: #f6d899; --light: #c3b0ff; }
 .vn-cutin-shadow { position: absolute; inset: 0; filter: drop-shadow(0 14px 22px rgba(4, 0, 10, .55)); }
 .vn-cutin-clip { position: absolute; inset: 0; overflow: hidden; }
 /* 中: 今の背景を大きくぼかして敷き、夜紫を重ねる。背景が取れない時は夜紫だけ */
 .vn-cutin-bg { position: absolute; inset: -30px; background: #2a1a3c center 40% / cover no-repeat; filter: blur(6px) saturate(1.05) brightness(.82); transform: scale(1.5); }
-.vn-cutin-tint { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(26, 14, 42, .78) 0%, rgba(48, 28, 74, .42) 50%, rgba(70, 42, 100, .2) 100%); }
-.vn-cutin-halo { position: absolute; inset: 0; mix-blend-mode: screen;
-  background: radial-gradient(ellipse 34% 62% at var(--hx, 50%) var(--hy, 50%), rgba(255, 226, 186, .34), rgba(214, 170, 255, .14) 55%, transparent 78%); }
+.vn-cutin-tint { position: absolute; inset: 0; background: linear-gradient(100deg, rgba(24, 12, 42, .92), rgba(52, 28, 83, .5) 55%, rgba(29, 14, 52, .84)); }
+.vn-cutin-halo { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .7;
+  background: radial-gradient(ellipse 50% 95% at 50% 55%, var(--light), transparent 83%); }
 .vn-cutin-art { position: absolute; max-width: none; max-height: none;
   filter: drop-shadow(0 0 10px rgba(12, 5, 24, .6)) drop-shadow(0 0 1px rgba(232, 206, 255, .55)); }
-.vn-cutin-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 62%, rgba(14, 7, 24, .55) 100%); }
-.vn-cutin-sheen { position: absolute; inset: 0; opacity: 0; background: linear-gradient(112deg, transparent 42%, rgba(255, 236, 200, .42) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; }
+.vn-cutin-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 76%, rgba(14, 7, 24, .5) 100%); }
+.vn-cutin-sheen { position: absolute; inset: 0; opacity: 0; background: linear-gradient(112deg, transparent 42%, rgba(255, 236, 200, .26) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; }
 .vn-cutin svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.vn-cutin-glow { fill: none; stroke: rgba(196, 160, 255, .5); stroke-width: 5; filter: blur(3px); }
-.vn-cutin-edge { fill: none; stroke: #e7c98f; stroke-width: 1.6; }
-.vn-cutin-accent { fill: none; stroke: rgba(231, 201, 143, .55); stroke-width: 1; }
-.vn-cutin-inner { fill: none; stroke: rgba(231, 201, 143, .38); stroke-width: 1; }
+.vn-cutin-glow { fill: none; stroke: var(--light); opacity: .55; stroke-width: 6; filter: blur(4px); }
+.vn-cutin-edge { fill: none; stroke: var(--rim); stroke-width: 2; }
+.vn-cutin-accent, .vn-cutin-inner { fill: none; stroke: var(--rim); stroke-width: 1.5; opacity: .8; }
+.vn-cutin-smoke { fill: var(--light); opacity: .22; }
+.vn-cutin-pin { fill: #241534; stroke: var(--rim); stroke-width: 2; }
+.vn-cutin-gem { fill: var(--rim); }
+.vn-cutin-startle, .vn-cutin-sparks { fill: #fff1bb; filter: drop-shadow(0 0 5px #ffbd5477); }
+.vn-cutin-startle { transform-origin: 129px 108px; animation: vn-cutin-startle .36s .09s ease-out both; }
+.vn-cutin-sparks { animation: vn-cutin-sparks .8s .1s ease-out both; }
 
-/* 受け取る: 線だけ琥珀色 */
-.vn-cutin[data-tone="amber"] .vn-cutin-edge { stroke: #f0b060; }
-.vn-cutin[data-tone="amber"] .vn-cutin-glow { stroke: rgba(255, 190, 110, .5); }
-/* 沈む: 色を落とした暗い青紫。顔の後ろの光は無し */
-.vn-cutin[data-tone="cool"] .vn-cutin-tint { background: linear-gradient(100deg, rgba(10, 8, 26, .9) 0%, rgba(22, 20, 52, .66) 60%, rgba(30, 30, 70, .5) 100%); }
-.vn-cutin[data-tone="cool"] .vn-cutin-halo { display: none; }
-.vn-cutin[data-tone="cool"] .vn-cutin-art { filter: saturate(.72) brightness(.9) drop-shadow(0 0 10px rgba(6, 4, 20, .7)); }
+/* 感謝は暖かい琥珀、沈む時は彩度を落とした青紫。 */
+.vn-cutin[data-tone="amber"] { --rim: #ffd287; --light: #ffb45f; }
+.vn-cutin[data-tone="amber"] .vn-cutin-tint { background: linear-gradient(105deg, #25122fe6, #7e394180, #2a1539cf); }
+.vn-cutin[data-tone="cool"] { --rim: #c4bbdf; --light: #9da6ec; }
+.vn-cutin[data-tone="cool"] .vn-cutin-tint { background: linear-gradient(100deg, #0a081aea, #161434a8 60%, #1e1e46b3); }
+.vn-cutin[data-tone="cool"] .vn-cutin-halo { opacity: .27; }
+.vn-cutin[data-tone="cool"] .vn-cutin-art { filter: saturate(.72) drop-shadow(0 0 10px #060414b3); }
 
 /* 決意: 全幅の目元の帯。帯より上の画面を暗くし、帯の中に細い光の筋 */
 .vn-cutin[data-frame="eyes"] .vn-cutin-tint { background: linear-gradient(90deg, rgba(20, 10, 32, .94) 0%, rgba(46, 26, 70, .5) 40%, rgba(46, 26, 70, .5) 60%, rgba(20, 10, 32, .94) 100%); }
@@ -121,15 +126,65 @@
 .vn-cutin-dim { position: absolute; inset: 0 0 240px 0; background: linear-gradient(180deg, rgba(8, 3, 16, .5) 70%, transparent); animation: vn-cutin-fade .14s ease-out both; }
 
 /* 出る動き */
-.vn-cutin[data-enter="cut"] { animation: vn-cutin-wipe .2s cubic-bezier(.2, .8, .2, 1) both; }
-.vn-cutin[data-enter="cut"] .vn-cutin-art { animation: vn-cutin-art-slide .38s cubic-bezier(.2, .8, .2, 1) both; }
+.vn-cutin[data-enter="cut"] { animation: vn-cutin-wipe .17s cubic-bezier(.2, .8, .2, 1) both; }
+.vn-cutin[data-enter="cut"] .vn-cutin-art { animation: vn-cutin-start .34s ease-out both; }
 .vn-cutin[data-enter="soft"] { animation: vn-cutin-fade .5s ease-out both; }
 .vn-cutin[data-enter="soft"] .vn-cutin-art { animation: vn-cutin-art-sink .7s ease-out both; }
-.vn-cutin[data-enter="rise"] { animation: vn-cutin-rise .36s cubic-bezier(.2, .8, .2, 1) both; }
+.vn-cutin[data-enter="rise"] { animation: vn-cutin-rise .46s cubic-bezier(.2, .8, .2, 1) both; }
 .vn-cutin[data-enter="eyes"] { animation: vn-cutin-wipe .16s cubic-bezier(.2, .8, .2, 1) both; }
 .vn-cutin[data-enter="eyes"] .vn-cutin-art { animation: vn-cutin-art-slide-r .5s cubic-bezier(.2, .8, .2, 1) both; }
 .vn-cutin[data-enter="eyes"] .vn-cutin-streak { animation: vn-cutin-streak .45s ease-out both; }
 .vn-cutin:is([data-enter="cut"], [data-enter="rise"], [data-enter="eyes"]) .vn-cutin-sheen { animation: vn-cutin-sheen .6s ease-out .06s both; }
+
+/* 同じ絵でも台詞の間に合わせて反応を変える。動きは一度だけ、静止時も印を残す。 */
+.vn-cutin[data-reaction="fluster"] { --light: #ffadc8; }
+.vn-cutin[data-reaction="fluster"] .vn-cutin-art { animation: vn-cutin-fluster .43s ease-out both; }
+.vn-cutin-fluster, .vn-cutin-nod {
+  fill: none; stroke: #ffe3e4; stroke-linecap: round; stroke-width: 7;
+  animation: vn-cutin-fade .22s .08s both;
+}
+@keyframes vn-cutin-fluster {
+  from { transform: translate(-22px, 8px); }
+  32% { transform: translateX(11px); }
+  55% { transform: translateX(-8px); }
+  78% { transform: translateX(4px); }
+  to { transform: none; }
+}
+
+/* 図星。少し固まってから汗が落ちる。 */
+.vn-cutin[data-reaction="caught"] { --light: #77c6ff; }
+.vn-cutin[data-reaction="caught"] .vn-cutin-art { animation: vn-cutin-art-sink .32s .25s ease-out both; }
+.vn-cutin-drop {
+  fill: #91ddff; fill-rule: evenodd; stroke: #e2f7ff; stroke-width: 3;
+  transform-origin: 110px 48px; animation: vn-cutin-drop .46s .2s ease-out both;
+}
+@keyframes vn-cutin-drop {
+  from { transform: translateY(-8px) scale(.2); opacity: 0; }
+  50% { transform: none; opacity: 1; }
+  to { transform: translateY(14px); }
+}
+
+/* 言いよどむ間を三つの菱で刻む。 */
+.vn-cutin-dot { fill: #e7e0ff; animation: vn-cutin-rise .28s ease-out both; }
+.vn-cutin[data-reaction="hesitate"] .vn-cutin-art { animation-delay: .18s; }
+
+/* 励ましへの応答や、受け取った品を大切にすると約束するときの小さなうなずき。 */
+.vn-cutin[data-reaction="nod"] .vn-cutin-art { animation: vn-cutin-nod .52s .21s ease-in-out both; }
+.vn-cutin-nod { stroke: #ffedb9; animation: vn-cutin-rise .32s .28s ease-out both; }
+@keyframes vn-cutin-nod {
+  0%, 100% { transform: none; }
+  48% { transform: translateY(13px); }
+}
+
+/* 勝負を決める場面では、目の高さから上下に開く。絵の縦横比はそのまま。 */
+.vn-cutin[data-reaction="focus"] { animation: vn-cutin-focus .2s ease-out both; }
+.vn-cutin[data-reaction="focus"] .vn-cutin-art { animation: vn-cutin-zoom .45s ease-out both; transform-origin: 50% 53%; }
+@keyframes vn-cutin-focus {
+  from { clip-path: inset(48% 0); }
+  to { clip-path: inset(-20px 0); }
+}
+@keyframes vn-cutin-zoom { from { transform: scale(1.1); } to { transform: none; } }
+
 /* 消える動き（長さは conversation-cutin.js の LEAVE_MS と合わせる） */
 .vn-cutin.leave[data-leave="cut"] { animation: vn-cutin-wipe-out .16s ease-in both; }
 .vn-cutin.leave[data-leave="soft"] { animation: vn-cutin-fade-out .3s ease-in both; }
@@ -139,13 +194,29 @@
 
 @keyframes vn-cutin-wipe { from { clip-path: inset(-60px 100% -60px 0); } to { clip-path: inset(-60px -60px -60px 0); } }
 @keyframes vn-cutin-wipe-out { from { clip-path: inset(-60px -60px -60px 0); opacity: 1; } to { clip-path: inset(-60px 100% -60px 0); opacity: .4; } }
-@keyframes vn-cutin-art-slide { from { transform: translateX(-34px); } to { transform: none; } }
+/* はっとして一瞬だけ肩を上げる。帽子が切れないよう、反動は小さく。 */
+@keyframes vn-cutin-start {
+  from { transform: translate(-40px, 12px); }
+  42% { transform: translate(6px, -5px); }
+  70% { transform: translate(-2px, 2px); }
+  to { transform: none; }
+}
+@keyframes vn-cutin-startle {
+  from { transform: scale(.25); opacity: 0; }
+  45% { transform: scale(1.16); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes vn-cutin-sparks {
+  from { opacity: 0; transform: translateY(14px); }
+  50% { opacity: 1; }
+  to { opacity: .78; transform: none; }
+}
 @keyframes vn-cutin-art-slide-r { from { transform: translateX(46px); } to { transform: none; } }
 @keyframes vn-cutin-art-sink { from { transform: translateY(-8px); } to { transform: none; } }
 @keyframes vn-cutin-sheen { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 0; background-position: -40% 0; } }
 @keyframes vn-cutin-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vn-cutin-fade-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes vn-cutin-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes vn-cutin-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes vn-cutin-squash { from { transform: scaleY(1); opacity: 1; } to { transform: scaleY(.04); opacity: 0; } }
 @keyframes vn-cutin-streak { from { transform: translateX(-30%); opacity: .9; } to { transform: none; opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .vn-cutin, .vn-cutin *, .vn-cutin-dim { animation: none !important; } }

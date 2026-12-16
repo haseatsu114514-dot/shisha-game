@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { LOVER_CONTINUE_SCRIPTS, chooseContinueSpeaker } from "../js/chapters/continue-lovers.js";
+import { ENCORE_CUE_SECONDS, prepareContinueScript } from "../js/chapters/continue-context.js";
 import { resolvePortrait } from "../js/core/portrait-resolver.js";
 
 // 恋人がいなければ必ずスミさん。乱数の値や直前の出演者に関係なく、未成立の人物は出ない。
@@ -47,7 +48,12 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
   assert.equal(s.speaker, id); assert.equal(s.duration, 20); assert.equal(s.audio, null); assert.equal(s.id, `lover_${id}`);
   assert.deepEqual(s.cues.map(c => c.at), [0, 1.8, 4.2, 7, 10.3, 13.6, 16.5]);
   assert(["retry", "quit"].every(k => Array.isArray(s.reactions[k].text) && s.reactions[k].text.length === 1 && s.reactions[k].faces.length > 0 && s.reactions[k].word));
-  for (const text of [...s.cues.map(c => c.text), ...Object.values(s.reactions).flatMap(r => r.text)]) {
+  const { cues } = prepareContinueScript(s, { lossOrdinal: 1 }, { encore: true });
+  assert.deepEqual(cues, prepareContinueScript(s, { lossOrdinal: 2 }, { encore: true }).cues);
+  assert.deepEqual(cues.map(c => c.at), ENCORE_CUE_SECONDS);
+  assert.deepEqual(cues.filter((_, i) => [0, 2, 4, 6, 8, 10, 13].includes(i)).map(c => c.text),
+    s.cues.map(c => c.text), id + ": original lines stay in order");
+  for (const text of [...cues.map(c => c.text), ...Object.values(s.reactions).flatMap(r => r.text)]) {
     assert(width(text) <= 22, `${id}: one line: ${text}`);
     assert.doesNotMatch(text, /[（）]/, `${id}: no inner monologue: ${text}`);
     assert.doesNotMatch(text, /。$/, `${id}: no sentence-final 。: ${text}`);
@@ -56,7 +62,7 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
   // 連敗の短縮 [0,2,5,6] でも単独で読める行だけが残る（index 2・5 は前の行を受けない）。
   for (const index of [2, 5]) assert.doesNotMatch(s.cues[index].text, /^(それ|そう|でも|だから)/, `${id}: cue ${index} must stand alone`);
   // 表情の近似も本編と共通。quick CI では画像本体を展開しないので Git の登録を確認する。
-  const faces = new Set([...s.cues.map(c => c.face), ...Object.values(s.reactions).flatMap(r => r.faces)]);
+  const faces = new Set([...cues.map(c => c.face), ...Object.values(s.reactions).flatMap(r => r.faces)]);
   const paths = new Set();
   for (const face of faces) {
     const latest = resolvePortrait(manifest, id, face, "latest");
@@ -72,5 +78,5 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
 }
 assert.equal(LOVER_CONTINUE_SCRIPTS.tsumugi.cues.at(-1).face, "smile", "Tsumugi's dark last beat should smile");
 assert.equal(LOVER_CONTINUE_SCRIPTS.minto.cues[0].face, "ura_surprise", "romance Minto uses private pose");
-console.log("PASS: Sumi-or-lover selection, eight seven-line lover scripts, latest art and framing present");
+console.log("PASS: Sumi-or-lover selection, eight original and 14-line lover scripts, latest art and framing present");
 

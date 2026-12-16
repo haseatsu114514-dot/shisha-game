@@ -1,8 +1,48 @@
 // #2190 final item 6: saved craft fixtures rendered through the actual final result table.
 import assert from "node:assert/strict";
-import { suite, assertFits, storageSnapshot } from "./support.mjs";
+import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
 
 await suite("judge-comment-2190", async check => {
+  await check("vertical-mix-change", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      core.newGame();
+      Object.assign(core.state, { phase: "tournament", day: 14 });
+      const { clearScreen } = await import("./js/core/ui.js");
+      clearScreen();
+      const { withMinigameStyles } = await import("./js/minigames/minigame-styles.js");
+      await withMinigameStyles(["tournament", "craft-effects"]);
+      const { sampleCraft } = await import("./js/craft/tournament-show-dev.js");
+      const { beginCh1Votes, castCh1Votes } = await import("./js/craft/ch1-votes.js");
+      const { showStandings } = await import("./js/craft/result.js");
+      const { temperatureBands } = await import("./js/craft/temperature-model.js");
+      const { captureImpression } = await import("./js/craft/mix-impression.js");
+      const cs = sampleCraft(false), attempt = core.state.tournament;
+      const [low, high] = temperatureBands(cs).ideal;
+      for (const [record, temp] of [[cs.pull, low + .001], [cs.careHistory[0], high - .001]]) {
+        Object.assign(record, { temp, inZone: true });
+        record.impression = captureImpression(cs, record);
+      }
+      attempt.rulesVersion = 2;
+      beginCh1Votes(attempt, { closeRace: false });
+      castCh1Votes(attempt, 0, cs);
+      castCh1Votes(attempt, 1, cs);
+      window.standingsDone = showStandings(3, cs.total, cs, attempt);
+    });
+    const dialog = page.locator("dialog.judge-ballot[open]");
+    const line = dialog.locator(".ballot-comment:not(.pending) .ballot-glass p");
+    await line.waitFor();
+    assert.match(await line.innerText(), /さっきより酸味をはっきり/);
+    assert(await line.evaluate(p => p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1));
+    await dialog.locator(".ballot-next").tap();
+    await line.waitFor();
+    assert.equal(await dialog.getAttribute("data-judge"), "dr_charcoal");
+    assert.match(await line.innerText(), /熱加減/);
+    await dialog.locator(".ballot-skip").tap();
+    await page.locator('[data-test="standings-next"]').tap();
+    await page.evaluate(() => window.standingsDone);
+  }, { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, pageEntry: baseURL + "?look=vertical" });
+
   for (const viewport of [{ width: 1180, height: 740 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await check(`${viewport.width}x${viewport.height}`, async page => {
       await page.evaluate(async () => {

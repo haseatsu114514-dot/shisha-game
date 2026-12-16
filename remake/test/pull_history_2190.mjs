@@ -1,5 +1,6 @@
 // Real runPull/runCare and production thermal/leaf calculations; DOM, audio and clocks are controlled ports.
 import assert from "node:assert/strict";
+import * as rigPerformance from "../js/craft/rig-performance.js";
 import * as craftVersion from "../js/core/craft-version.js";
 import { HEAT_GRADES, replacementCoals } from "../js/craft/heat_logic.js";
 import { LESSON_TUNING } from "../js/core/growth-effects.js";
@@ -70,6 +71,7 @@ class Node {
   }
 }
 
+const FRAME_MS = 16;
 async function harness({ learned = false, noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
@@ -88,7 +90,8 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     "../core/ui.js": { countdown: async () => {}, shake: noop },
     "../core/audio.js": { SE: new Proxy({}, { get: () => noop }), startBubbling: () => noop },
-    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, setBenchRankProgress: (_cs, snapshot) => metrics.rank.push(snapshot), tickerSay: noop, reactAudience: noop,
+    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, tickerSay: noop, reactAudience: noop,
+      setBenchRankProgress: (_cs, snapshot, options) => (options?.drawing ? metrics.drawing : metrics.rank).push(snapshot),
       setBenchTemperature: (_cs, temp) => { metrics.temperature = temp; }, setBenchDraw: noop, failBench: async () => {}, setBenchLeaf: noop, dockBenchLeaf: noop,
       strainBench: () => false, scoreStep: noop, waitBenchReady: async () => {}, explainTutorialStep: async () => true, craftTest: { auto, aim: null } },
     "./common.js": { gradeOf, autoSkill: () => auto, skill: { slow: () => 1, window: cs => cs.retryAssist ? 5.8 : 1, clarity: () => noWobble ? 1 / .7 : 1 },
@@ -96,6 +99,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     "./heat.js": { HEAT_GRADES },
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
+    "./score.js": await import("../js/craft/score.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
     "./art.js": art,
     "./thermometer.js": { buildThermometer: () => ({ root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop }) },
@@ -104,12 +108,16 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
     "../core/craft-version.js": { ...craftVersion },
     "./flavor-life.js": life, "./coals.js": coals, "./temperature-model.js": model,
+    "./mix-impression.js": await import("../js/craft/mix-impression.js"),
     "./flavor-guide.js": { actualExpressionCard: () => "Recorded expression" },
     "./clock.js": { createCraftClock: () => ({ now: () => now, paused: false, dispose: noop }) },
     "./effect-visual.js": { effectVisible: () => false, effectBadge: noop, effectLine: noop, senseExtra: () => 0, effectTier: () => 0 },
     "./water.js": water,
+    "./rig-performance.js": rigPerformance,
     // 制作の表示名と、心得の盤の効き目（盤を灯していない状態。#2166）
     "./context.js": { craftContext },
+    "./audience.js": { audienceFor: () => [] },
+    "../core/data.js": { faceIconUrl: () => null },
     "../core/state.js": { state: {} },
     // 炭の在庫（COAL01）。この一台は練習なので、大会の炭を使う処理は呼ばれない
     "../core/coal-stock.js": { isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id), SUPPLIED_COAL,
@@ -125,8 +133,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
   const source = fs.readFileSync(new URL("../js/craft/pull.js", import.meta.url), "utf8");
   const mod = new vm.SourceTextModule(source, { context });
   await mod.link(spec => {
-    // 救済の段（WIN13）も本物を使う。この一台は救済なし。
-    if (["./pull-draw.js", "./stage-layout.js", "./retry-assist-level.js", "./runaway-cells.js"].includes(spec)) {
+    if (["./pull-draw.js", "./stage-layout.js", "./runaway-cells.js"].includes(spec)) {
       const source = fs.readFileSync(new URL(`../js/craft/${spec}`, import.meta.url), "utf8");
       return new vm.SourceTextModule(source, { context });
     }
@@ -138,7 +145,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
   const until = async predicate => {
     for (let step = 0; step < 4000; step++) {
       await flush(); if (predicate()) return;
-      now += 16; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
+      now += FRAME_MS; const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn(now));
     }
     throw Error(`Native pull fixture did not reach the requested state: ${JSON.stringify({ now, frames: frames.size, button: find("pull-stop")?.disabled, pos: panel.querySelector(".pg-needle").dataset.pos, choosing: !!find("care-coal-0") })}`);
   };
@@ -146,6 +153,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     metrics, zones: mod.namespace.ZONES,
     async runAuto(cs, round = 0) {
       metrics.rank = [];
+      metrics.drawing = [];
       let done = false;
       const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
       running.then(() => { done = true; }, () => { done = true; });
@@ -153,17 +161,19 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
       await running;
       assert.equal(frames.size, 0, "Completed automatic pull disposes its frame loop");
     },
-    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, optionalPull, skipPull = false } = {}) {
+    async run(cs, round, positions, coalCount = 2, { beforeSwap, beforePull, skipPull = false } = {}) {
       metrics.pullHeat = [];
       metrics.rank = [];
-      const running = round ? mod.namespace.runCare(cs, { round, optionalPull }) : mod.namespace.runPull(cs);
-      // E06 案A: 調整の温度は炭で戻す。標準の置き方で2個替え、吸いは確かめの一口にする。
+      metrics.drawing = [];
+      const running = round ? mod.namespace.runCare(cs, { round }) : mod.namespace.runPull(cs);
+      // E06 案A: 調整の温度は炭で戻す。通常は2個替え、吸いは確かめの一口にする。
       if (round) {
         await until(() => find(`care-coal-${coalCount}`));
         beforeSwap?.(find);
         find(`care-coal-${coalCount}`).click();
+        find("care-confirm").click();
       }
-      if (round && (optionalPull ?? cs.mode === "tournament")) {
+      if (round) {
         await until(() => find("care-return"));
         const before = metrics.temperature, leaf = JSON.stringify(cs.leaf);
         let ticks = 0;
@@ -180,7 +190,10 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
         }
       }
       await until(() => find("pull-stop") && !find("pull-stop").disabled);
-      beforePull?.(find, panel);
+      if (beforePull) await beforePull(find, panel, ms => {
+        const end = now + ms;
+        return until(() => now >= end);
+      });
       for (const target of positions) {
         await until(() => !find("pull-stop").disabled && Math.abs(Number(panel.querySelector(".pg-needle").dataset.pos) / 100 - target) < .015);
         const before = metrics.temperature;
@@ -202,6 +215,27 @@ const fresh = steamSeconds => {
   cs.steam = { score: 100, temp: model.temperatureBands(cs).ideal[0] + .0001 };
   return cs;
 };
+
+// 台の説明どおり、開始から同じ8コマ後の針を比較する。調整の針には効かない。
+async function needleAt(rig, round = 0) {
+  const h = await harness(), cs = fresh(480);
+  cs.equip.rig = rig;
+  if (round) cs.pull = { temp: model.temperatureBands(cs).center };
+  let pos;
+  await h.run(cs, round, round ? [.5] : [.5, .5], 1, { async beforePull(find, panel, advance) {
+    await advance(8 * FRAME_MS);
+    pos = Number(panel.querySelector(".pg-needle").dataset.pos);
+  } });
+  return pos;
+}
+const standardPos = await needleAt("home_rig_pro");
+assert(standardPos > 0);
+assert.equal(await needleAt(undefined), standardPos);
+assert.equal(await needleAt("stand_walnut"), standardPos);
+assert(Math.abs(await needleAt("stand_stainless") * 1.12 - standardPos) < .02);
+assert(Math.abs(await needleAt("stand_custom") * 1.10 - standardPos) < .02);
+assert.equal(await needleAt("stand_custom", 1), await needleAt("home_rig_pro", 1));
+console.log("PASS 台の操作感: 吸い出しの針だけ装備に応じてゆっくりになる");
 
 // 第3章の焼失経路。広い穴と蒸らしの乱数両端は共通。炭が全部早取りのケースと、
 // 4回被弾した状態で暴走マスを避けて焦げるケースを別々に通す。失敗状態は直接書かない。
@@ -229,6 +263,41 @@ for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hit
 }
 console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four runaway cells");
 
+// 本番の吸い出しの終了時に試喫のための一台を固定する。後から届く調整結果では更新しない。
+{
+  const h = await harness({ tournament: true }), cs = fresh(480);
+  Object.assign(cs, { mode: "tournament", chapter: 1, tastingVersion: 1,
+    holes: { skipped: true, outerEven: 1 }, mixInfo: { score: 90, total: 12, intensity: 5 } });
+  await h.run(cs, 0, [.5, .5]);
+  const served = JSON.parse(JSON.stringify(cs.pull.tasting));
+  assert(Number.isFinite(served.craftQuality) && Number.isFinite(served.duration));
+  assert(Number.isFinite(cs.pull.thermal));
+  await h.run(cs, 1, [], 1, { skipPull: true });
+  assert(Number.isFinite(cs.careHistory[0].thermal));
+  assert.deepEqual(cs.pull.tasting, served);
+  assert.equal(cs.careHistory[0].tasting, undefined);
+}
+
+// 同じ炭と器なら、針を止めるまでの同じ2秒間に落ちる熱は難易度に左右されない。
+for (const count of [0, 2]) {
+  const samples = [];
+  for (const level of [0, 1, 2]) {
+    const h = await harness({ tournament: true, noWobble: true });
+    const cs = Object.assign(fresh(480), { mode: "tournament", chapter: 1, pull: { temp: .5 }, pullDone: true,
+      retryAssist: level > 0, retryAssistLevel: level });
+    await h.run(cs, 1, [.5], count, {
+      async beforePull(_find, _panel, advance) {
+        const start = h.metrics.temperature;
+        await advance(2000);
+        assert(h.metrics.temperature < start, "試し吸いの待機中も冷える");
+        samples.push([start, h.metrics.temperature]);
+      },
+    });
+  }
+  assert.deepEqual(samples[1], samples[0], "イージーでも冷え方は同じ");
+  assert.deepEqual(samples[2], samples[0], "ベリーイージーでも冷え方は同じ");
+}
+
 // #4884: 全章の大会は2回の調整を維持し、各回の吸いは任意。同じ温度・葉・在庫の実計算を通す。
 for (const chapter of [1, 2, 3, 4, 5]) {
   const h = await harness({ tournament: true }), cs = fresh(480);
@@ -248,7 +317,7 @@ for (const chapter of [1, 2, 3, 4, 5]) {
 for (const count of [0, 1, 2, 3]) {
   const h = await harness(), cs = fresh(480);
   Object.assign(cs, { mode: "tutorial", pull: { temp: .5 }, pullDone: true });
-  await h.run(cs, 1, [], count, { optionalPull: true, skipPull: true });
+  await h.run(cs, 1, [], count, { skipPull: true });
   assert.equal(cs.careHistory.length, 1);
   assert.equal(cs.careCoals.count, count);
   assert.equal(h.metrics.coalsUsed, 0, "最初の接客は店の炭を使う");
@@ -263,12 +332,26 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
     ["shisha", 1, .5], ["shisha", 2, 1],
   ]);
   assert.equal(h.metrics.rank.at(-1).pull.score, cs.pull.score);
+  for (const [i, result] of h.metrics.rank.entries()) {
+    const previews = h.metrics.drawing.filter(s => s.pull.pulls === i + 1);
+    assert(previews.length >= 5, "一口の間もゲージを更新する");
+    const start = i ? h.metrics.rank[0].pull.score * .5 : 0, end = result.pull.score * result.progress;
+    let prior = i / 2;
+    for (const s of previews) {
+      assert(s.progress > prior && s.progress < result.progress);
+      const quality = s.pull.score * s.progress;
+      assert(quality >= Math.min(start, end) - 1e-6 && quality <= Math.max(start, end) + 1e-6, "途中で適温を通過しても着地点を超えない");
+      prior = s.progress;
+    }
+  }
   await h.run(cs, 1, [.7]);
+  assert(h.metrics.drawing.some(s => s.step === "care1" && s.progress > .35 && s.progress < 1));
   await h.run(cs, 2, extra ? [.81, .5, .5] : [.7]);
   const restored = JSON.parse(JSON.stringify(cs)), rounds = [restored.pull, ...restored.careHistory];
   const after = model.temperatureBands(restored), snapshot = JSON.stringify(restored);
   assert.deepEqual(rounds.map(result => result.pulls), extra ? [2, 1, 3] : [2, 1, 1]);
   assert(rounds.every(result => result.inZone && !result.failed), "Every result is a recorded thermal success");
+  assert(rounds.every(result => Number.isFinite(result.impression?.sourness)), "Each actual stage keeps its own lemon impression");
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {
@@ -308,14 +391,14 @@ for (const id of ["orange", "mint"]) for (const learned of [false, true]) {
   const target = naru.naruFinishRange(model.temperatureBands(cs));
   cs.steam.temp = (target.low + target.high) / 2;
   await h.run(cs, 0, [.5, .5]);
-  assert.equal(naru.naruFinishBonus(cs), learned ? .5 : 0, `${id}, learned=${learned}`);
+  assert.equal(naru.naruFinishBonus(cs), learned ? .6 : 0, `${id}, learned=${learned}`);
   assert.equal(cs.naruFinish.learned, learned);
   if (learned) {
     assert.equal(cs.naruFinish.temp, cs.pull.temp);
     const record = JSON.stringify(cs.naruFinish);
     await h.run(cs, 1, [.5]);
     assert.equal(JSON.stringify(cs.naruFinish), record, "care must not re-evaluate first service");
-    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .5);
+    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .6);
   }
 }
 console.log("PASS Naru lesson: real provide for focused/expressive leaves, learned gating, care and serialized record");
@@ -368,7 +451,7 @@ for (const charcoal of ["flat_charcoal", "cube_charcoal"]) {
 }
 console.log("PASS E06: measured positive heat cap after flat/cube response, no lower-pull refund");
 
-// The placement preview can be reached by focus and uses the same coal grade as the swap.
+// Coal selection stays pending until confirmed and its prediction uses the actual swap heat.
 for (const grade of ["raw", "just"]) {
   const h = await harness(), cs = fresh(480);
   cs.heat = { picks: Array(3).fill(grade) };
@@ -377,16 +460,20 @@ for (const grade of ["raw", "just"]) {
   await h.run(cs, 1, [.5], 2, {
     beforeSwap(find) {
       const two = find("care-coal-2");
-      two.emit("focus");
-      const standard = h.metrics.preview;
-      assert(standard > h.metrics.temperature);
+      const initial = h.metrics.temperature;
+      assert.equal(h.metrics.preview, initial);
+      const four = find("care-coal-4");
+      four.click();
+      const high = h.metrics.preview;
+      two.click();
       two.emit("blur");
-      assert.equal(h.metrics.preview, null);
-      find("care-place-inner").click();
       forecast = h.metrics.preview;
-      assert(forecast > standard);
-      two.emit("pointerenter");
-      assert.equal(h.metrics.preview, forecast);
+      assert(forecast > initial && forecast < high);
+      assert.equal(h.metrics.temperature, initial);
+      assert.equal(h.metrics.coalsUsed, 0);
+      assert.equal(two["aria-pressed"], "true");
+      assert.equal(four["aria-pressed"], "false");
+      assert(!find("care-place-inner"));
     },
     beforePull() { assert(Math.abs(h.metrics.temperature - forecast) < 1e-10); },
   });
@@ -417,4 +504,4 @@ await assisted.run(practice, 0, [.5, .5], 0, { beforePull(find, panel) {
   deep.emit("pointerleave");
   assert.notEqual(assisted.metrics.preview, predicted);
 } });
-console.log("PASS pull previews: graded coal swap matches outcome after placement changes, assisted bounds and deep-pull focus/hover");
+console.log("PASS pull previews: graded coal swap matches outcome after reselecting the coal count, assisted bounds and deep-pull focus/hover");

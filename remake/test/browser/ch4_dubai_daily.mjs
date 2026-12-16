@@ -8,7 +8,7 @@
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
-import { baseURL, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -83,6 +83,44 @@ async function seed(page, adjust = null) {
 }
 
 await suite("ch4-dubai-daily", async check => {
+  await check("vertical-dubai-night-bgm", async page => {
+    await page.mouse.click(4, 4);
+    const ids = ["ch4_story_sumi_call", "ch4_story_yosegaki", "ch4_story_bench"];
+    const result = await page.evaluate(async ids => {
+      const core = await import("./js/core/state.js");
+      const audio = await import("./js/core/audio.js");
+      const vn = await import("./js/vn/engine.js");
+      const { readDialogues } = await import("./js/core/chapter-data.js");
+      const { CH4_DEFAULT_BGM } = await import("./js/chapters/ch4-progress.js");
+      const scenes = await readDialogues("ch4_dubai_story", ids);
+      Object.assign(core.newGame(), { chapter: 4, slot: 2 });
+      (await import("./js/chapters/ch1.js")).setupHooks();
+      vn.vnTest.turbo = true;
+      vn.vnTest.choose = () => 0;
+      audio.playBgm(CH4_DEFAULT_BGM);
+      const tracks = [];
+      for (const id of ids) {
+        const during = new Set();
+        vn.hooks.onLine = () => during.add(audio.requestedBgm());
+        await vn.play(scenes[id]);
+        tracks.push({ id, during: [...during], after: audio.requestedBgm() });
+      }
+      // 中断前に別の場面が曲を変えたら、古い会話を閉じても街の曲へ戻さない。
+      vn.vnTest.turbo = false;
+      const controller = new AbortController();
+      const firstLine = new Promise(resolve => { vn.hooks.onLine = () => resolve(audio.requestedBgm()); });
+      const call = vn.play(scenes.ch4_story_sumi_call, { signal: controller.signal });
+      const before = await firstLine;
+      audio.playBgm("bgm_yuzugaya");
+      controller.abort();
+      return { tracks, before, cancelled: (await call).cancelled, after: audio.requestedBgm() };
+    }, ids);
+    assert.deepEqual(result.tracks, ids.map(id => ({ id, during: ["bgm_window"], after: "bgm_dubai" })));
+    assert.equal(result.before, "bgm_window");
+    assert.equal(result.cancelled, true);
+    assert.equal(result.after, "bgm_yuzugaya");
+  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 } });
+
   for (const [device, options] of [
     ["pc", {}],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -363,6 +401,47 @@ await suite("ch4-dubai-daily", async check => {
     assert.notEqual(state.flags._ch4.read.ch4_stranger_first, true, "The market meeting waits for its own deadline");
   });
 
+  for (const mode of ["customer", "work"]) await check(`vertical-cafe-${mode}`, async page => {
+    await seed(page, (value, progress) => {
+      const p = value.flags._ch4;
+      for (const id of ["ch4_opening", "ch4_arrival_inn"]) progress.completeChapterFourScene(value, id);
+      for (const id of ["ch4_dubai_souq", "ch4_stranger_first", "ch4_festa", "ch4_inn_tool_care", "ch4_dubai_cafe"]) p.read[id] = true;
+      p.firstDay = 1;
+      value.day = p.startDay + 2; value.slot = 0; p.day = 3;
+      Object.assign(value.flags, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+    });
+    if (mode === "work") await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      state.money = 2999; // 一台分を持っていなくても働ける
+      save();
+    });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await pickMapPin(page, "ch4_dubai_cafe");
+    await page.locator(dt("vt-work")).waitFor();
+    const before = await get(page);
+    if (mode === "work") {
+      await checkMapActionLayout(page, "cafe-lantern", "vt-work");
+      assert.equal(before.money, 2999);
+      assert(await page.locator(dt("vt-a")).isDisabled(), "所持金不足の日は客として入店できない");
+      await page.evaluate(() => localStorage.removeItem("suien_floor"));
+      await page.locator(dt("vt-work")).tap();
+      await page.locator(dt("vt-work-start")).tap();
+      await page.locator('[data-test="vt-floor"] [data-venue="dubai"]').waitFor();
+      assert.equal((await get(page)).money, before.money, "勤務時は一台分を支払わない");
+      return;
+    }
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-cafe-order-grape_mint")).tap();
+    await page.locator(dt("vt-pin-ch4_dubai_cafe")).waitFor();
+    const after = await get(page);
+    assert.deepEqual(after.flags._ch4_cafe_orders, { grape_mint: 1 });
+    assert.deepEqual([after.slot, after.money, after.visitedDay?.dubai_cafe_shift],
+      [1, before.money - 3000, undefined], "再訪でも直接一台注文。店番の記録はつかない");
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
   // カフェ・ランタン: 最初の場面の後に現地のメニューから一台（グレープミント）。路地裏のカフェ: 吸いながら聞く文化の話は、
   // 先に一台（ミント）頼んでから。翌日のカフェ・ランタン: 再訪の会話の後におまかせ（まだ頼んでいないダブルアップル）。
   // カフェはどちらも一台3,000円（同じ行き先は一日一度）。
@@ -536,6 +615,7 @@ await suite("ch4-dubai-daily", async check => {
       await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
       await takeCall.click();
       await page.locator("#vn.active").waitFor();
+      assert.equal(await page.evaluate(async () => (await import("./js/core/audio.js")).requestedBgm()), "bgm_window");
       await loadSlot(page);
       await takeCall.waitFor();
       assert(!(await get(page)).flags._ch4.read.ch4_story_sumi_call, "Interrupted call is not read and can be chosen again");

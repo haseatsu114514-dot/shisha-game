@@ -11,13 +11,15 @@ import { FloorScene } from "./floor-scene.js";
 import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
-import { state } from "../../core/state.js";
+import { floorVenue } from "../../daily/floor-venues.js";
+import { config, state } from "../../core/state.js";
 import { DB } from "../../core/data.js";
 import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
 
 import { imgFileUrl } from "../../core/img-file.js";
+import { playBgm, playSe, preloadBgm, requestedBgm } from "../../core/audio.js";
 import { readGalleryProgress, recordFloorGuest } from "../../core/gallery-progress.js";
 
 const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
@@ -78,7 +80,7 @@ async function loadCss() {
  */
 export async function runVerticalFloor({
   venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, night = false, dusk = false,
-  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null,
+  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null, discard = false,
 } = {}) {
   if (signal?.aborted || !isCurrent()) return null;
   const owner = state;
@@ -95,26 +97,42 @@ export async function runVerticalFloor({
   el.className = "phone";
   el.lang = "ja";
   el.dataset.kind = "floor";
+  el.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches || config.reduceShake);
   root.append(el);
 
   let pendingRep = null;
+  let feverBgmKey = null; // フィーバー中はプリクラの曲に替える。替える前の曲を覚えて、終わったら戻す
+  const FEVER_BGM = "bgm_purikura";
   return new Promise((resolve) => {
     let done = false, raf = 0, scene = null;
     const phone = {
       el, fixed: false, extOpts: {},
-      loadRep: (id) => floorRep(owner, id),
-      saveRep: (id, rep) => { pendingRep = { id, rep }; },
-      seenGuests: readGalleryProgress().floorGuests,
+      seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
+      se: (id) => playSe(id),
+      feverBgm: (on) => {
+        if (on) {
+          if (feverBgmKey) return;
+          feverBgmKey = requestedBgm() || floorVenue(venue).bgm;
+          playBgm(FEVER_BGM);
+        } else if (feverBgmKey) {
+          const restore = feverBgmKey;
+          feverBgmKey = null;
+          if (state === owner && requestedBgm() === FEVER_BGM) playBgm(restore);
+        }
+      },
+      loadRep: (id) => (discard ? 0 : floorRep(owner, id)),
+      saveRep: (id, rep) => { if (!discard) pendingRep = { id, rep }; },
+      seenGuests: discard ? undefined : readGalleryProgress().floorGuests,
       // 登場カットインの名簿は、カットイン本体と同じキャラ定義（data/characters.json）。
-      isKnownCutInGuest: (id) => !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
-      onArrival: ({ id, name }) => { if (state === owner && isCurrent()) recordFloorGuest(id, name); },
+      isKnownCutInGuest: (id) => !discard && !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),
+      onArrival: ({ id, name }) => { if (!discard && state === owner && isCurrent()) recordFloorGuest(id, name); },
       onExtOption: () => {},
       onHowto: () => finish({ again: "tutorial" }),
       onTutorialDone: ({ skipped }) => finish({ tutorial: true, skipped: !!skipped }),
       setScene: () => {
         // 精算の2枚めの後（試作では地図へ戻る所）: 本編の精算を返す
         const result = floorResult(scene.s, getAllowances());
-        if (pendingRep && owner?.flags) owner.flags[FLOOR_REP_FLAG] = { ...owner.flags[FLOOR_REP_FLAG], [pendingRep.id]: pendingRep.rep };
+        if (!discard && pendingRep && owner?.flags) owner.flags[FLOOR_REP_FLAG] = { ...owner.flags[FLOOR_REP_FLAG], [pendingRep.id]: pendingRep.rep };
         finish({ ...result, rep: scene.rep, repGain: scene.repGain });
       },
     };
@@ -125,12 +143,27 @@ export async function runVerticalFloor({
       el.style.height = `${Math.min(h, fu * 92)}px`;
       scene?.relayout?.();
     };
-    const onClick = (event) => scene?.onClick(event);
+    // マウスで押した卓や、矢印で移る前のボタンを Enter で再び押さないようにする。
+    // Tab で選んだボタンの操作はブラウザに任せる。
+    const blurButton = () => {
+      if (root.activeElement?.matches("button")) root.activeElement.blur();
+    };
+    const onClick = (event) => {
+      if (event.detail > 0) blurButton();
+      scene.onClick(event);
+    };
     const onKey = (event) => {
       if (done || !scene) return;
+      if (event.target instanceof Element && !host.contains(event.target)
+        && event.target.closest('[data-test="debug-toggle"], [data-test="debug-panel"]')) return;
       const dir = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
-      if (dir) { event.preventDefault(); scene.move(dir); return; }
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); scene.pressA(); return; }
+      if (dir) { event.preventDefault(); blurButton(); scene.move(dir); return; }
+      if (event.key === "Enter" || event.key === " ") {
+        if (root.activeElement?.matches("button:focus-visible")) return;
+        event.preventDefault();
+        scene.pressA();
+        return;
+      }
       if (scene.onKey?.(event.key)) event.preventDefault();
     };
     const tick = (now) => {
@@ -151,6 +184,8 @@ export async function runVerticalFloor({
       removeEventListener("keydown", onKey, true);
       signal?.removeEventListener("abort", abort);
       host.remove();
+      // フィーバー中の中断でも、LOAD先の曲を上書きせず通常の復帰処理を通す。
+      phone.feverBgm(false);
       if (document.body.dataset.screen === "vt-floor") clearScreen();
       resolve(result);
     }
@@ -163,11 +198,12 @@ export async function runVerticalFloor({
     fit();
     scene = new FloorScene(phone, kit, {
       main: { venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
-        boardNodes: owner?.growth?.nodes || [] },
+        boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();
     scene.mount();
     verticalFloorTest.scene = scene;
+    void preloadBgm(FEVER_BGM); // フィーバーに入った時に、曲が遅れて鳴らないよう先に読んでおく
     el.addEventListener("click", onClick);
     addEventListener("resize", fit);
     addEventListener("keydown", onKey, true);

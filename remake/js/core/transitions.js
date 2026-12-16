@@ -4,7 +4,7 @@
 // 紫の図形の型（一筆・波）は、作り直しが済むまでの旧型。旧型の一覧は asset_sources/transitions/scene-plan-20261009/README.md。
 import { el, sleep, nextFrame } from "./util.js";
 import { SE } from "./audio.js";
-import { W, H, COLOR, EASE, reducedMotion, svg, stageSvg, move, holdKeys } from "./transition-kit.js";
+import { W, H, COLOR, EASE, reducedMotion, calmFlash, svg, stageSvg, move, holdKeys } from "./transition-kit.js";
 import { moveCurtain, moveStyle } from "./transition-moves.js";
 import { state } from "./state.js";
 import { createEntrySound } from "./entry-sound.js";
@@ -85,21 +85,35 @@ export function smokeArt() {
   return smokeUrls;
 }
 let smokeReady = null; // null＝まだ読んでいない、Promise＝読み込み中、true／false＝結果
-const smokeImages = []; // デコード済みの3枚を保持し、GC後の切り替えでも再取得させない
+const smokeImages = []; // デコード済みの3枚をページの寿命まで保持する
 const canMask = () => typeof CSS !== "undefined" && !!CSS.supports
   && (CSS.supports("mask-image", 'url("x.png")') || CSS.supports("-webkit-mask-image", 'url("x.png")'));
 /** マスクと煙の絵を先に読む（このファイルを読み込んだ時に一度）。読めるまでの切り替えは、前の背景を薄くするだけ */
 export function warmSmoke() {
   if (smokeReady !== null) return smokeReady;
   if (typeof Image !== "function" || !canMask()) { smokeReady = false; return false; }
-  smokeReady = Promise.all(Object.entries(smokeArt()).map(([key, src]) => {
-    const img = new Image();
-    // CSS の mask-image は CORS で取りに行く。先読みも同じ取り方にしないと、ほどくたびに取り直す（煙の絵は普通の背景なのでそのまま）
-    if (key !== "haze") img.crossOrigin = "anonymous";
-    smokeImages.push(img);
-    img.src = src;
-    return img.decode();
-  })).then(() => (smokeReady = true), () => { smokeImages.length = 0; return (smokeReady = false); });
+  // 初回起動で先読みの後に Service Worker がページを制御すると、Image を保持しても
+  // CSS の初回使用時に再取得される。小さな3枚だけ同じ Blob URL でデコードと描画を行う。
+  smokeReady = Promise.all(Object.entries(smokeArt()).map(async ([key, src]) => {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(`Smoke image: ${response.status}`);
+    return [key, await response.blob()];
+  })).then(async entries => {
+    const urls = {};
+    await Promise.all(entries.map(async ([key, blob]) => {
+      const img = new Image();
+      smokeImages.push(img);
+      urls[key] = URL.createObjectURL(blob);
+      img.src = urls[key];
+      await img.decode();
+    }));
+    smokeUrls = urls;
+    return (smokeReady = true);
+  }).catch(() => {
+    for (const img of smokeImages) URL.revokeObjectURL(img.src);
+    smokeImages.length = 0;
+    return (smokeReady = false);
+  });
   return smokeReady;
 }
 // 起動の早い段階（ui.js がこのファイルを読む時）に読み始める。ブラウザでないテストの環境では何もしない。
@@ -356,8 +370,7 @@ export async function retryStroke(mid, host = document.getElementById("fx")) {
 
 // ---------------------------------------------------------------- 夜明け: 就寝 → 翌朝（TMG47・見本 remake/previews/motion-direction/ の3）
 
-// 紫の夜の面とラベンダーの地平線をやめ、ゲームの絵で作る。眠る前の部屋の絵が暗く沈み、左下に日付の題字が出て、
-// 窓から差す光で朝の部屋の絵に替わる。天気は図形ではなく、窓の光（晴れ）・青みと曇りの絵（くもり）・窓の雨（雨）で伝える。
+// 部屋が暗くなると前日の題字が浮かぶ。窓が明けるのに合わせて数字を送り、朝の天気を添える（#5270）。
 
 /**
  * 日付の題字（夜明けの幕・朝のDAYカード）の明朝（Suien Name・font-display: swap）を待つ。
@@ -382,24 +395,67 @@ export function plainDateType(card, nodes) {
   for (const node of nodes) if (node) node.style.fontFamily = "var(--font)";
 }
 
-function flipNumber(from, value) {
+function flipNumber(from, value, headline = false) {
   // 旧セーブ等から文字列の全角数字が渡っても、朝の日付は DAY1 と同じ半角で描く。
   const asciiDigits = (number) => String(number).replace(/[０-９]/g, digit => String(digit.charCodeAt(0) - 0xff10));
-  const span = el("span.tr-flip", [el("i", { text: asciiDigits(from ?? value) }), el("i", { text: asciiDigits(value) })]);
-  span.lastChild.style.transform = "translateY(100%)";
+  const front = asciiDigits(from ?? value), back = asciiDigits(value);
+  const span = el("span.tr-flip", [el("i", { text: front }), el("i", { text: back })]);
+  // 10→9 のように前面を外して桁が減っても、中央揃えの題字と「あと」「日」を動かさない。
+  span.style.minWidth = `${Math.max(front.length, back.length)}ch`;
+  // 縦の題字は枠から飛び出すので、夜の間は翌日の数字を隠しておく。
+  if (headline) {
+    span.dataset.digits = String(Math.max(front.length, back.length));
+    span.lastChild.style.opacity = "0";
+  } else span.lastChild.style.transform = "translateY(100%)";
   return span;
 }
-/** 数字を下から送り入れる。中断されても朝の数字が見えたまま残る */
-async function flip(span) {
+/** めくりの中断・動き軽減でも、最後に当日の面だけを残す。 */
+function finishFlip(span) {
+  span.firstChild.remove();
+  span.firstChild.style.transform = "none";
+  span.firstChild.style.opacity = "1";
+}
+
+/** 縦の大きな日付は斜めに交代。残り日数と横画面の日付は従来どおり下から送る。 */
+async function flip(span, headline = false) {
   const [before, after] = span.children;
-  await Promise.all([
-    move(before, [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], 460, { easing: EASE.inOut }),
-    move(after, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], 460, { easing: EASE.inOut }),
-  ]);
-  // WAAPIの中断後も朝の数字が残るよう、最終状態をDOMにも確定する。
-  before.remove();
-  after.style.transform = "translateY(0)";
-  after.style.opacity = "1";
+  if (headline) {
+    await Promise.all([
+      move(before, [
+        { transform: "none", opacity: 1 },
+        { transform: "translate(6%, 4%) rotate(3deg)", offset: .35 },
+        { transform: "translate(-62%, -74%) rotate(-13deg)", opacity: 0 },
+      ], 310, { easing: "ease-in" }),
+      move(after, [
+        { transform: "translate(65%, 48%) rotate(12deg)", opacity: 0 },
+        { transform: "translate(-4%, -3%) rotate(-2deg)", opacity: 1, offset: .68 },
+        { transform: "none", opacity: 1 },
+      ], 480, { delay: 170, easing: "cubic-bezier(.22,.66,.32,1)" }),
+    ]);
+  } else {
+    await Promise.all([
+      move(before, [{ transform: "none" }, { transform: "translateY(-100%)" }], 460, { easing: EASE.inOut }),
+      move(after, [{ transform: "translateY(100%)" }, { transform: "none" }], 460, { easing: EASE.inOut }),
+    ]);
+  }
+  finishFlip(span);
+}
+
+// 街の上で月が沈み、空と日付が同時に切り替わる。窓の明暗や朝の天気は本編に合わせる。
+function cityAtDawn(card, weather, reduced, hold) {
+  const morning = el("i.tr-morning");
+  const moon = el("i.tr-moon");
+  const sun = el("i.tr-sunrise");
+  const city = el("div.tr-city", { dataset: { sky: weather || "" } }, [morning, moon, sun]);
+  card.prepend(city);
+  if (reduced) {
+    moon.hidden = true;
+    return;
+  }
+  // 朝の色と光は数字が動き始めるまで出さない。中断時には朝の絵が残る。
+  move(morning, [{ opacity: 0 }, { opacity: 1 }], 740, { delay: hold, easing: "ease-in-out" });
+  move(moon, [{ transform: "none" }, { transform: "translate(-76px, 220px)" }], 510, { delay: hold, easing: "ease-in" });
+  move(sun, [{ transform: "translate(60px, 260px)" }, { transform: "none" }], 850, { delay: hold + 40, easing: "cubic-bezier(.22,.55,.23,1)" });
 }
 
 /** いま見えている背景（#bg のいちばん上の絵）の写し。夜明けの幕の中で、眠る前と朝の場面として使う。
@@ -422,11 +478,11 @@ export function bgSnapshot() {
 const isHome = (pic) => /bg_home/.test(`${pic?.style?.backgroundImage || ""} ${pic?.dataset?.sceneBg || ""} ${pic?.dataset?.homeScene || ""}`);
 
 /**
- * 眠る前の部屋の絵が暗く沈み、朝の日付（DAYと残り日数）が左下に出て数字が送られ、窓から差す光で朝の部屋の絵に替わる。
+ * 灯りを落とし、日付（DAYと残り日数）が切り替わる一拍で朝の部屋へ。
  * mid() は暗く沈んだ間に日付を進めて朝の背景にし、{ day, left, weather, sick, forecast, … } を返す。
  */
 export async function nightToMorning(host, mid) {
-  const reduced = reducedMotion();
+  const reduced = calmFlash();
   const typeReady = dateTypeReady(); // 灯りが落ちる間に、日付の題字の明朝を読む
   const unhold = holdCover();
   const node = el("div.tr-dawn", { "aria-hidden": "true", dataset: { transition: "dawn" } });
@@ -451,72 +507,92 @@ export async function nightToMorning(host, mid) {
     const grade = el("div.tr-dawn-grade");
     node.append(night, grade);
     await nextFrame();
-    move(night, [{ opacity: 0 }, { opacity: 1 }], reduced ? 200 : 320, { easing: "ease" });
+    // 縦の舞台は地が不透明。写しを一度透明にすると部屋が一瞬消えてから灯りが戻ってしまう。
+    if (!mounted.frame.portrait) move(night, [{ opacity: 0 }, { opacity: 1 }], reduced ? 200 : 320, { easing: "ease" });
     await move(grade, [{ opacity: 0 }, { opacity: 0.9 }], reduced ? 260 : 460, { easing: "ease" });
     const info = await mid();
     if (!info) return;
-    // 2. 朝の絵（mid() が #bg に置いた朝の背景の写し）。窓を中心に広がる光の形で見せる
+    // 2. 朝の絵（mid() が #bg に置いた背景の写し）は題字の準備中・動き軽減時にも先に見せない。
     const day = bgSnapshot();
     const home = isHome(day);
     const weather = info.sick ? null : info.weather ?? (info.rain ? "rain" : null);
     if (info.sick) node.classList.add("sick");
     if (day) {
       day.classList.add("day");
-      if (!reduced) day.classList.add("masked"); // 窓から広がる光の形（css: .tr-dawn-pic.day.masked）
-      node.style.setProperty?.("--dawn-at", home ? "61% 31%" : "50% 22%");
+      day.style.opacity = "0";
+      if (home) day.classList.add("home");
       node.insertBefore?.(day, grade);
     }
     if (info.eve) {
       // 大会・勝負の前夜の当日版（#2688 F3 の時間経過の型）: 日付は出さず、長い夜のあとゆっくり明ける。DAYは当日の場面が出す。
       // 選別（#2809）で A10 の大会前夜への適用は外したので、今は info.eve を渡す呼び出し元がない（前夜は暗転のまま）。
       await sleep(reduced ? 700 : 900);
-      await dawnReveal(node, day, grade, { reduced, slow: 1.5 });
+      await dawnReveal(day, grade, { reduced, slow: 1.5 });
       await move(node, [{ opacity: 1 }, { opacity: 0 }], 400, { easing: "ease" });
       return;
     }
-    // 3. 日付の題字（左下）。最終日が決まっていない章（第5章の日程未定）は残り日数を送らず、章の一言だけ出す
-    const dayFlip = flipNumber(reduced ? info.day : info.fromDay, info.day);
-    const leftFlip = info.left === null || info.left === undefined ? null : flipNumber(reduced ? info.left : info.fromLeft, info.left);
-    const label = weather ? (await import("../daily/weather.js").catch(() => ({}))).WEATHER_LABEL?.[weather] : null;
-    const sub = info.sick
-      ? el("div.tr-dawn-sub", [el("span", { text: "……熱っぽい" })])
-      : !leftFlip ? el("div.tr-dawn-sub", [el("span", { text: info.undatedNote || "" })])
-      : el("div.tr-dawn-sub", [el("span", { text: `${info.tournamentName || "SMOKE CROWN CUP"} まで あと` }), leftFlip, el("span", { text: "日" })]);
-    if (label) sub.append(el("span.tr-dawn-wx", { text: label, dataset: { weather } }));
+    // 3. 最終日が決まっていない章は章の一言だけ。天気と予報は数字が落ち着いてから同じ行に出す。
+    const dayFlip = flipNumber(reduced ? info.day : info.fromDay, info.day, mounted.frame.portrait);
+    const leftFlip = info.sick || info.left == null ? null : flipNumber(reduced ? info.left : info.fromLeft, info.left);
+    const sub = leftFlip
+      ? el("div.tr-dawn-sub", [el("span", { text: `${info.tournamentName || "SMOKE CROWN CUP"} まで あと` }), leftFlip, el("span", { text: "日" })])
+      : el("div.tr-dawn-sub", { text: info.sick ? "……熱っぽい" : info.undatedNote || "" });
     const rule = el("i.tr-dawn-rule");
     const dayHead = el("div.tr-dawn-day", [el("small", { text: info.dayLabel || "DAY" }), dayFlip]);
     const card = el("div.tr-dawn-card", { dataset: { test: "dawn-card" } }, [dayHead, rule, sub]);
-    if (info.forecast) card.append(el("small.tr-dawn-sub.tr-dawn-forecast", { text: `明日は${info.forecast}`, dataset: { test: "dawn-forecast" } }));
+    const wx = weather ? (await import("../motions/dawn-weather.js").catch(() => null))?.weatherBadge(weather, "tr-dawn-wx", "currentColor") : null;
+    const sky = wx || info.forecast ? el("div.date-sky") : null;
+    if (wx) sky.append(wx.badge);
+    if (info.forecast) sky.append(el("small.tr-dawn-forecast", { text: `明日は${info.forecast}`, dataset: { test: "dawn-forecast" } }));
+    if (sky) {
+      if (!reduced) sky.style.opacity = "0";
+      card.append(sky);
+    }
     if (!(await typeReady)) plainDateType(card, [dayHead, leftFlip]);
+    const portrait = mounted.frame.portrait;
+    const hold = portrait ? 600 : 460;
     node.append(card);
+    if (portrait) {
+      if (info.dayLabel) dayHead.classList.add("chapter-label");
+      cityAtDawn(card, weather, reduced, hold);
+    }
     if (reduced) {
-      [dayFlip, leftFlip].filter(Boolean).forEach((s) => { s.firstChild.remove(); s.firstChild.style.transform = ""; s.firstChild.style.opacity = ""; });
+      finishFlip(dayFlip);
+      if (leftFlip) finishFlip(leftFlip);
       await move(card, [{ opacity: 0 }, { opacity: 1 }], 200, { easing: "ease" });
       if (weather === "sun") SE.birds?.();
-      await dawnReveal(node, day, grade, { reduced });
+      await dawnReveal(day, grade, { reduced });
       await sleep(1100);
       await move(node, [{ opacity: 1 }, { opacity: 0 }], 300, { easing: "ease" });
       return;
     }
-    move(card, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], 380, { easing: EASE.out });
-    move(rule, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 640, { delay: 120, easing: EASE.out });
-    if (info.sick) {
-      card.animate([
-        { transform: "skewX(0deg) scale(1)", filter: "blur(0)" },
-        { transform: "skewX(3deg) scale(1.02)", filter: "blur(1.2px)" },
-        { transform: "skewX(-2deg) scale(.99)", filter: "blur(.4px)" },
-        { transform: "skewX(0deg) scale(1)", filter: "blur(0)" },
-      ], { duration: 900, iterations: Infinity, easing: "ease-in-out" });
+    if (portrait) {
+      move(dayHead, [
+        { transform: "translate(-65%, 18%)", opacity: 0 },
+        { transform: "translate(3%, -1%)", opacity: 1, offset: .72 },
+        { transform: "none" },
+      ], 450, { easing: "cubic-bezier(.24,.65,.32,1)" });
+      move(sub, [{ opacity: 0, transform: "translateX(26%)" }, { opacity: 1, transform: "none" }], 390, { delay: 180, easing: EASE.out });
     }
-    await sleep(380);
+    move(card, [{ opacity: 0, transform: portrait ? "translateY(140px)" : "translateY(20px)" }, { opacity: 1, transform: "none" }], 400, { easing: EASE.out });
+    move(rule, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], 680, { delay: 140, easing: EASE.out });
+    await sleep(hold);
+    // 4. 日付の交代と同時に朝が差す。寝込んだ日はゆっくり明け、晴れの小鳥も鳴らさない。
     SE.tick();
-    await Promise.all([flip(dayFlip), info.sick || !leftFlip ? null : sleep(90).then(() => flip(leftFlip))]);
-    await sleep(info.sick ? 650 : 160);
-    // 4. 窓から朝が広がる。天気は窓の光・青み・窓の雨で。晴れた朝は小鳥の声（雨・曇り・寝込んだ朝は鳴らさない）
+    const slow = info.sick ? 1.45 : weather && weather !== "sun" ? 1.2 : 1;
+    // 雨粒の範囲は横の自室の絵に合わせてある。縦では曇天の絵と青み、傘の札を使う。
+    const rainPane = weather === "rain" && home && !mounted.frame.portrait;
+    const light = dawnReveal(day, grade, { weather, rainPane, slow });
+    await Promise.all([flip(dayFlip, mounted.frame.portrait), leftFlip && sleep(70).then(() => flip(leftFlip))]);
     if (weather === "sun") SE.birds?.();
-    await dawnReveal(node, day, grade, { weather, home, slow: weather && weather !== "sun" ? 1.2 : 1 });
+    if (sky) {
+      sky.style.opacity = "";
+      move(sky, [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], 360, { easing: EASE.out });
+    }
+    await light;
+    await sleep(portrait ? 480 : 620);
     // 5. 日付が抜けて朝の場面へ（写しは #bg と同じ絵なので、上の画面だけが戻ってくる）
-    move(card, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px)" }], 340, { easing: EASE.in });
+    move(card, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: portrait ? "translateY(160px)" : "translateY(-12px)" }], 340, { easing: EASE.in });
     await move(node, [{ opacity: 1 }, { opacity: 0 }], 380, { delay: 120, easing: "ease" });
   } finally {
     mounted.remove();
@@ -524,23 +600,27 @@ export async function nightToMorning(host, mid) {
   }
 }
 
-/** 朝の絵を窓から広げ、暗さを引く。晴れは窓の光と差し込む筋、くもり・雨は青み、雨は窓に雨（自室の絵のときだけ） */
-async function dawnReveal(node, day, grade, { reduced = false, weather = null, home = false, slow = 1 } = {}) {
-  if (reduced || !day) {
-    if (day) await move(day, [{ opacity: 0 }, { opacity: 1 }], 260, { easing: "ease" });
-    move(grade, [{ opacity: 0.9 }, { opacity: 0 }], reduced ? 260 : 700, { easing: "ease" });
-    return;
+/** 朝の絵の中に光を置き、縦の上窓と同じ範囲で明ける。大きなマスクを毎フレーム描き直さず、絵は透明度だけで替える。 */
+async function dawnReveal(day, grade, { reduced = false, weather = null, rainPane = false, slow = 1 } = {}) {
+  const ms = reduced ? 260 : 1000 * slow;
+  if (day && weather && !reduced) {
+    const light = el(weather === "sun" ? "i.tr-dawn-sun" : "i.tr-dawn-cool");
+    day.append(light);
+    move(light, [
+      { opacity: 0, transform: "scale(1)" },
+      { opacity: 1, offset: .48 },
+      { opacity: 0, transform: "scale(1.25)" },
+    ], ms + 560, { easing: "ease-in-out" });
+    if (rainPane) {
+      const rain = el("i.tr-dawn-rainpane");
+      day.append(rain);
+      move(rain, [{ opacity: 0, backgroundPosition: "0 0" }, { opacity: .7, offset: .5 },
+        { opacity: 0, backgroundPosition: "-80px 340px" }], ms + 560, { easing: "linear" });
+    }
   }
-  const fx = [];
-  if (weather === "sun") {
-    fx.push([el("i.tr-dawn-sun"), [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], 1600]);
-    if (home) for (const b of ["b1", "b2"]) fx.push([el(`i.tr-dawn-beam.${b}`), [{ opacity: 0 }, { opacity: 0.8, offset: 0.4 }, { opacity: 0 }], 1600]);
-  } else if (weather) {
-    fx.push([el("i.tr-dawn-cool"), [{ opacity: 0 }, { opacity: 0.4, offset: 0.4 }, { opacity: 0 }], 1700]);
-  }
-  if (weather === "rain" && home) fx.push([el("i.tr-dawn-rainpane"), [{ opacity: 0, backgroundPosition: "0 0" }, { opacity: 0.85, offset: 0.25 }, { opacity: 0.6, offset: 0.8 }, { opacity: 0, backgroundPosition: "-80px 340px" }], 2000]);
-  fx.forEach(([n]) => node.insertBefore?.(n, grade.nextSibling));
-  fx.forEach(([n, frames, ms], i) => move(n, frames, ms, { delay: i * 120, easing: "ease-out" }));
-  move(grade, [{ opacity: 0.9 }, { opacity: 0 }], 800 * slow, { easing: EASE.inOut });
-  await move(day, [{ maskSize: "0% 0%", webkitMaskSize: "0% 0%" }, { maskSize: "420% 420%", webkitMaskSize: "420% 420%" }], 1000 * slow, { easing: EASE.inOut });
+  if (day) day.style.opacity = "1"; // フェードが中断されても夜に戻さない
+  await Promise.all([
+    move(grade, [{ opacity: .9 }, { opacity: 0 }], ms, { easing: "ease-in-out" }),
+    day && move(day, [{ opacity: 0 }, { opacity: 1 }], ms, { easing: "ease-out" }),
+  ]);
 }

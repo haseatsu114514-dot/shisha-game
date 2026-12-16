@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 150">
+  <defs>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#fffbd5"/><stop offset=".34" stop-color="#fff079"/>
+      <stop offset=".58" stop-color="#ed9620"/><stop offset=".81" stop-color="#fffcab"/><stop offset="1" stop-color="#ffae26"/>
+    </linearGradient>
+    <linearGradient id="red" x2="0" y2="1">
+      <stop stop-color="#fff283"/><stop offset=".2" stop-color="#ff8836"/>
+      <stop offset=".48" stop-color="#ff393d"/><stop offset=".49" stop-color="#db022d"/><stop offset=".9" stop-color="#ac0639"/><stop offset="1" stop-color="#ff485d"/>
+    </linearGradient>
+    <path id="reach" d="M6 5H33V59H6ZM60 2H88V46Q88 90 30 102L16 79Q60 72 60 44Z
+      M105 36H198V63H105Z
+      M216 10Q270 11 295 0L308 22Q293 28 272 30V39H315V63H271Q268 91 230 102L215 81Q243 75 244 63H208V39H245V32H220Z
+      M332 1H367L360 66H337ZM349 71A15.5 15.5 0 1 0 349.1 71Z"/>
+  </defs>
+  <g transform="translate(48 29) rotate(-4 184 52) skewX(-9)" stroke-linejoin="round">
+    <use href="#reach" y="9" stroke="#430628" stroke-width="23"/>
+    <use href="#reach" y="6" stroke="#be5208" stroke-width="18"/>
+    <use href="#reach" stroke="url(#rim)" stroke-width="19"/>
+    <use href="#reach" stroke="#72001d" stroke-width="10"/>
+    <use href="#reach" fill="url(#red)" stroke="#fffcdc" stroke-width="3"/>
+    <path d="M10 21V9H27M64 19V6H82M109 47V40H191M214 50V43H249M337 20V5H362" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <path fill="#fffde0" d="m42 16 4 18 20 4-20 4-4 18-4-18-20-4 20-4ZM304 5l3 12 14 3-14 3-3 12-3-12-14-3 14-3ZM400 76l5 19 22 4-22 4-5 19-5-19-22-4 22-4Z"/>
+</svg>

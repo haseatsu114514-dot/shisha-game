@@ -25,6 +25,7 @@ import { CH4_PROLOGUE, CH4_RESOLUTION, CH4_SCENE_BG, CH4_SCENE_BGM, CH4_DEFAULT_
   endChapterFourDay, finishChapterFourEve, chapterFourMandatory, revealChapterFourSheikh,
   chapterFourTournamentOutcome, chapterFourAfterDefeat, recordChapterFourStrategy,
   CH4_PREP_SCENES, chapterFourPrepPending, departChapterFour, chapterFourRead, chapterFourFirstLoverMilestones,
+  chapterFourDepartureMemoryLead, chapterFourDepartureMemoryReturn,
   chapterFourDaily, enterChapterFourEve, chapterFourEveDay, chapterFourTournamentDay, chapterFourArrivalsDue,
   CH4_ARRIVAL_SCENES, CH4_FRIEND_ARRIVAL_SCENES, CH4_GUEST_ARRIVAL_SCENES, chapterFourArrivalEveningsDue } from "./ch4-progress.js";
 
@@ -47,11 +48,12 @@ import { CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENE, 
 import { markPetit } from "../core/petit-shuraba.js";
 import { grantAward } from "../core/awards.js";
 import { strainSuspect } from "../core/lover-strain.js";
+import { loverCallName } from "../core/romance-hesitation.js";
 import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_BG, CH4_BEACH_GROUP_SCENE, chapterFourBeachCast, chapterFourBeachDue,
   chapterFourBeachCostume, chapterFourBeachGroupCostume, chapterFourBeachInvitees, chapterFourBeachLoverScene, chapterFourBeachScript,
   chapterFourBeachCloseScene, commitChapterFourBeach } from "./ch4-beach.js";
 import { CH4_EVENING_DIALOGUE_FILES, CH4_EVENING_BG, selectChapterFourEvening, chapterFourEveningPartner,
-  chapterFourEveningRecord } from "./ch4-story-wiring.js";
+  chapterFourEveningRecord, chapterFourNoorStarScript } from "./ch4-story-wiring.js";
 import { CH4_CAMEL_SCENE_FILES, camelSceneBg, visitCamelRace } from "./ch4-camel-race.js";
 import { readChapterFourStaffCheckpoint } from "./ch4-staff-work.js";
 import { CH4_STAFF_IDS } from "./ch4-staff-work-progress.js";
@@ -148,7 +150,8 @@ async function readScene(owner, id, portraitCostume) {
   const craft = chapterFourProgress(state).match?.craft;
   // 結果発表の後ろには、来てくれた人の一言をつなぐ（ch4-morning.js・#3097 第3弾）
   const actual = id === "ch4_final" && craft ? chapterFourFinalDialogue(source, state, craft)
-    : id === "ch4_defeat" && craft ? chapterFourDefeatDialogue(source, state, craft)
+    : id === "ch4_defeat" ? chapterFourNoorStarScript(craft ? chapterFourDefeatDialogue(source, state, craft) : source, state, "loss")
+    : id === "ch4_sensu_old_rival" ? chapterFourNoorStarScript(source, state, "win")
     : id === "ch4_result" ? chapterFourResultScript(source, state, DB.dialogues) : source;
   const dialogue = { ...actual, metadata: { ...source.metadata, bg: "" } };
   const bgm = CH4_SCENE_BGM[id] || CH4_DEFAULT_BGM;
@@ -268,12 +271,25 @@ async function readFirstLoverMilestones(owner) {
   const ready = current(owner) && await lover.prepareLoverMilestones(ids);
   if (!current(owner)) return false;
   if (!ready) return true;
+  // 回想と分かるように、入りの地の文を挟み、最後に朝へ戻る（#5259）。
+  const morning = bgUrl("bg_home_day");
+  const narration = (key, texts) => ({ dialogue_id: `ch4_departure_memory_${key}`, metadata: { private_scene: true },
+    lines: texts.map(text => ({ speaker: "", face: "", text })) });
+  let last = null;
   for (const id of lover.loverMilestonesDue(ids, { home: true })) {
     showScreen("none", null);
     hud();
     const controller = owner.controller = new AbortController();
-    try { await lover.readLoverMilestone(id, { signal: controller.signal, home: true }); }
-    finally { if (owner.controller === controller) owner.controller = null; }
+    try {
+      const lead = await play(narration(id, chapterFourDepartureMemoryLead(id, loverCallName(id, state), !last)),
+        { bg: morning, signal: controller.signal });
+      if (current(owner) && lead && !lead.cancelled
+        && await lover.readLoverMilestone(id, { signal: controller.signal, home: true })) last = id;
+    } finally { if (owner.controller === controller) owner.controller = null; }
+    if (!current(owner)) return false;
+  }
+  if (last) {
+    await play(narration("return", [chapterFourDepartureMemoryReturn(last)]), { bg: morning });
     if (!current(owner)) return false;
   }
   return true;
@@ -652,7 +668,7 @@ async function showChapterFourCommittedResult(result) {
     const { resultCountdown } = await import("../craft/result.js");
     const { CH4_CONTESTANTS } = await import("./ch4-tournament-state.js");
     await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS,
-      event: "HAZE: GRAND SMOKE", sub: `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
+      event: "HAZE: GRAND SMOKE", sub: match.finalOnly ? `審査員${judgeCount}人、持ち点の行方。` : `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
     retireScreen();
   }
   const options = [
@@ -744,7 +760,7 @@ async function renderDefeat(owner, variant = null, { fresh = false } = {}) {
   await warmGameOver();
   if (!current(owner)) return;
   hud();
-  // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。選んだ段は次の一台の開始まで保存する。
+  // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。選んだ段は次の一台の開始まで保存する。
   const root = buildGameOver({ context, variant, difficulty: retryAssistOffer(chapterFourRetryContext(state)),
     onRetry: level => perform(owner, async () => {
       if (!root.isConnected || chapterFourTournamentOutcome(state) !== "loss") return;

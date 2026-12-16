@@ -4,9 +4,10 @@ import argparse
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / 'asset_sources/shop-art-issue586/equipment-followup'
@@ -16,11 +17,15 @@ PREMIUM_RECORDS = ROOT / 'asset_sources/premium-equipment-vol08'
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--stands-only', action='store_true',
+                        help='Rebuild the stand thumbnails from the shared home renders only')
     args = parser.parse_args()
-    original_items = json.loads((RECORDS / 'sources.json').read_text())['items']
+    original_items = []
+    if not args.stands_only:
+        original_items = json.loads((RECORDS / 'sources.json').read_text())['items']
+        if [item['id'] for item in original_items] != ['lotos_hagal', 'flat_charcoal', 'cube_charcoal']:
+            raise ValueError('Unexpected original shop illustration IDs')
     premium_items = json.loads((PREMIUM_RECORDS / 'sources.json').read_text())['items']
-    if [item['id'] for item in original_items] != ['lotos_hagal', 'flat_charcoal', 'cube_charcoal']:
-        raise ValueError('Unexpected original shop illustration IDs')
     # 2026-11-11 オーナー採用: 高密度フラット炭C（#3335）・くじ限定台3種（#3336）・アマバースト・タヌキッシュリッド2種（#3337）
     if [item['id'] for item in premium_items] != ['kumogama_phunnel', 'lotos_plus', 'stand_walnut', 'stand_custom',
                                                   'dense_flat_charcoal', 'stand_custom_melty', 'stand_custom_tosu',
@@ -28,6 +33,8 @@ def main():
                                                   'stand_stainless']:
         raise ValueError('Only the approved premium illustrations are selected')
     items = original_items + premium_items
+    if args.stands_only:
+        items = [item for item in items if item['id'].startswith('stand_')]
     mappings, report = [], []
     for item in items:
         source, delivery = ROOT / item['source'], ROOT / item['delivery']
@@ -36,12 +43,12 @@ def main():
             raise ValueError(f'Changed original: {source}')
         with Image.open(source) as original:
             original.load()
-            if original.mode != 'RGBA' or original.width != original.height:
-                raise ValueError(f'Expected square RGBA: {source}')
-            # Encode the whole square with a transparent border; native PNGs stay intact.
-            scaled = original.resize((368, 368), Image.Resampling.LANCZOS)
+            if original.mode != 'RGBA' or (not item['id'].startswith('stand_') and original.width != original.height):
+                raise ValueError(f'Expected RGBA (square except for stand renders): {source}')
+            # Keep the home render's proportions and the shop card's transparent border.
+            scaled = ImageOps.contain(original, (368, 368), Image.Resampling.LANCZOS)
             canvas = Image.new('RGBA', (512, 512))
-            canvas.paste(scaled, (72, 72))
+            canvas.paste(scaled, ((512 - scaled.width) // 2, (512 - scaled.height) // 2))
             encoded = io.BytesIO()
             canvas.save(encoded, format='WEBP', quality=88, method=6, exact=True)
             data = encoded.getvalue()
@@ -74,10 +81,24 @@ def main():
                                size=list(image.size), box=box, alpha=list(alpha.getextrema())))
         if source.read_bytes() != raw:
             raise ValueError(f'Original was modified: {source}')
-    outputs = {
-        ROOT / 'remake/js/daily/shop-equipment-art.js': '// Derived by tools/build_shop_equipment_art.py; pending candidates are excluded.\nexport const SHOP_EQUIPMENT_ART = {\n' + '\n'.join(mappings) + '\n};\n',
-        PREMIUM_RECORDS / 'validation.json': json.dumps(dict(items=report[len(original_items):]), indent=2) + '\n',
-    }
+    module = ROOT / 'remake/js/daily/shop-equipment-art.js'
+    validation = PREMIUM_RECORDS / 'validation.json'
+    if args.stands_only:
+        # Other equipment has independent render passes. Keep their crops and records intact.
+        js = module.read_text()
+        previous = json.loads(validation.read_text())['items']
+        if [row['id'] for row in previous] != [item['id'] for item in premium_items]:
+            raise ValueError('Unexpected premium validation IDs')
+        for item, line in zip(items, mappings):
+            js, count = re.subn(f'^  "{item["id"]}": .*$', line, js, flags=re.MULTILINE)
+            if count != 1:
+                raise ValueError(f'Expected one mapping for {item["id"]}')
+        updates = {row['id']: row for row in report}
+        report = [updates.get(row['id'], row) for row in previous]
+    else:
+        js = '// Derived by tools/build_shop_equipment_art.py; pending candidates are excluded.\nexport const SHOP_EQUIPMENT_ART = {\n' + '\n'.join(mappings) + '\n};\n'
+        report = report[len(original_items):]
+    outputs = {module: js, validation: json.dumps(dict(items=report), indent=2) + '\n'}
     for path, content in outputs.items():
         if args.check:
             if path.read_text() != content:

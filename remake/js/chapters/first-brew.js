@@ -18,13 +18,14 @@ export function configureFirstBrew(cs) {
   cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
   cs.orderHint = "注文はサッパリ系。レモン・オレンジ・ミントから選ぶ。単体でも、組み合わせてもいい";
-  cs.lessonHelp = { mix: { brief: "サッパリ系の葉を選び、合計12gにする", detail: `スミ「${cs.orderHint}」` } };
+  cs.lessonHelp = { mix: { brief: "＋で1g、長押しで続けて追加。合計12gにする", detail: `スミ「${cs.orderHint}」` } };
   return cs;
 }
 
 export function firstBrewResponse(mix = {}) {
   const lemon = Number(mix.lemon) || 0, orange = Number(mix.orange) || 0, mint = Number(mix.mint) || 0;
   if (mint >= lemon + orange) return "mint";
+  if (lemon > 0 && lemon === orange && mint === 0) return "lemon_orange";
   return lemon >= orange ? mint > 0 ? "lemon_mint" : "lemon" : mint > 0 ? "orange_mint" : "orange";
 }
 
@@ -124,11 +125,11 @@ export async function serveFirstBrew(progress) {
     // 説明の鍵は工程（care）。既定の「最低1回吸って」ではなく、吸いは任意だと伝える。
     cs.lessonHelp = { ...cs.lessonHelp, care: {
       brief: "炭を替えて熱を戻す。吸って確かめるかは、そのあと決める",
-      detail: "スミ「吸われた一台は冷えていく。温度計を見て、替える炭の数と置き方を決めろ。替えたら戻していい。迷ったら一口吸え」",
+      detail: "スミ「吸われた一台は冷えていく。温度計を見て、焼き足す炭の数を決めろ。替えたら戻していい。迷ったら一口吸え」",
     } };
     openBench(cs, { steps: [["care1", "調整"]], entryStep: "care" });
     // 調整はこの1回だけなので、題は回数を付けない「調整」。
-    try { await runCare(cs, { round: 1, optionalPull: true, title: "調整" }); }
+    try { await runCare(cs, { round: 1, title: "調整" }); }
     catch (error) { if (state !== owner) return false; throw error; }
     if (state !== owner) return false;
     const expression = mixExpression(cs, cs.care.temp);

@@ -40,6 +40,14 @@ if [ -f remake/test/kuji_limited.mjs ] \
     '/remake/img/shop/equipment-v2/stand_custom_engraved.webp'
 fi
 
+# The portrait Ichidai Shobu quick test checks that every card has its art
+# file, but the quick job's sparse checkout predates this image directory.
+if [ -f remake/test/ichidai_duel.mjs ] \
+  && [ ! -f remake/img/ui/ichidai/card/all_in.webp ] \
+  && [ "$(git config --bool core.sparseCheckout || true)" = true ]; then
+  GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout add '/remake/img/ui/ichidai/card/'
+fi
+
 # Same situation for the dot-art quick test: it checks that every listed dot
 # background and dot portrait file exists, but the quick job's sparse checkout
 # predates these image directories. It also checks the film scenes that the dot

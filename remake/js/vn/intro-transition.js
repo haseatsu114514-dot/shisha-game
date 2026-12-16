@@ -258,9 +258,9 @@ function morph(ctx) {
       keep(animate(ink, [{ transform: "translateY(101%)" }, { transform: "translateY(0)" }], { duration: 320, easing: EASE.inOut }));
       if (rect.img?.isConnected) keep(animate(rect.img, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: 260 }));
       // ② 影がカメラへ迫り、頭の位置をカットインに合わせる（260〜549ms、速度比較のB）
-      keep(animate(sil, [{ transform: "none" }, { transform: t.to }], { duration: 289, delay: 260, easing: "cubic-bezier(.45,0,.2,1)" }));
-      await sleep(549);
-      shape = await ready;
+      const zoom = keep(animate(sil, [{ transform: "none" }, { transform: t.to }], { duration: 289, delay: 260, easing: "cubic-bezier(.45,0,.2,1)" }));
+      // 描画の開始が遅れても、影が顔の位置に着いてから形を変える。
+      [shape] = await Promise.all([ready, finished(zoom)]);
 
       const mountCutin = () => {
         unmount = showCutin(ctx);

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { findRecipes, recipeFindAt, recipeFindScenes, settleRecipeFind, hintFlag, returnFlag, hintSceneId, returnSceneId }
   from "../js/daily/recipe-finds-model.js";
+import { recipeGiftNote, restoreSocialRecipes } from "../js/core/recipe-book.js";
 import { markNotedMixTried } from "../js/daily/cafe-ideas.js";
 import { classifyFlag, flagVerdict, buildCarryPackage } from "../js/core/carry.js";
 
@@ -31,6 +32,7 @@ for (const r of recipes) {
   const key = setKey(r.flavors);
   assert.ok(!existingKeys.has(key), `同じ組み合わせのレシピが二つある: ${r.id} / ${existingKeys.get(key)}`);
   existingKeys.set(key, r.id);
+  if (r.impression) assert.ok(r.impression.length <= 9 && !r.impression.includes(r.name), r.id);
 }
 
 // 店の品ぞろえ（daily/shop.js・daily/shop-catalogs.js の配列をそのまま読む）
@@ -44,7 +46,7 @@ const HOME = listIn(shopSrc, "SHOP_FLAVORS"), CITY = listIn(catalogSrc, "WIDEHAN
 const ALL = [...new Set([...HOME, ...CITY, ...TOKYO])]; // ドバイ店＝日本の各店の葉を全部
 // その章で、ヒントを聞いた土地のうちに葉をそろえられる（第3章は東京の店だけ、第4章はドバイ、第5章は地元・柚ヶ谷・東京・ドバイ）
 const SHELF = { 3: TOKYO, 4: ALL, 5: ALL };
-// 大会の支給の葉（craft/steps.js の REGULATION）。同じ章の大会の課題で +14 の組み合わせを増やさない
+// 大会の支給の葉（craft/steps.js の REGULATION）。ヒントで同じ章の大会の課題を先に明かさない
 const supply = Object.fromEntries([...text("remake/js/craft/steps.js").matchAll(/^\s*(\d):\s*\{\s*flavor:\s*"(\w+)"/gm)].map(m => [Number(m[1]), m[2]]));
 assert.equal(supply[3], "chocolate");
 assert.equal(supply[5], "double_apple");
@@ -99,7 +101,7 @@ const fresh = (chapter, extra = {}) => ({ chapter, flags: {}, met: {}, recipes: 
 const hearts = levels => id => levels[id] || 0;
 
 {
-  const s = fresh(3);
+  const s = fresh(3, { day: 40 });
   // 会っていない人からは聞かない・好感度が足りなければ聞かない・ほかの店では聞かない・章が違えば聞かない
   assert.equal(recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 5 })), null, "会っていない");
   s.met.steve = true;
@@ -114,11 +116,12 @@ const hearts = levels => id => levels[id] || 0;
   assert.equal(s.flags._note_recipe_hint_lime_second_puff, true);
   assert.equal(recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 5 })), null);
   markNotedMixTried(s, steve);
-  assert.deepEqual(s.recipes, {}, "相手に報告できてもレシピ帳に増えない");
+  assert.deepEqual(s.recipes, {}, "作っただけでは返す前に記帳しない");
   const back = recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 2 }));
   assert.deepEqual([back.kind, back.sceneId], ["return", "recipe_find_lime_second_puff_return"]);
   settleRecipeFind(s, back);
   assert.equal(s.flags[returnFlag(steve)], true);
+  assert.deepEqual(s.recipes[steve.id], { day: s.day, social: true }, "返したときに記帳");
   assert.equal(recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 5 })), null, "返すのは一度だけ");
   // 第5章の東京の Smoke & Glory でも、返した後は何も出ない
   s.chapter = 5;
@@ -161,6 +164,22 @@ assert.equal(recipeFindAt(fresh(3), "", recipes), null);
 assert.equal(settleRecipeFind(fresh(3), { kind: "other", recipe: steve }), false);
 assert.equal(settleRecipeFind(fresh(3), null), false);
 
+// 第1〜2章のメモと第3章以降の返礼。旧保存では日付を作らず、先に自力で発見した記録はそのまま。
+{
+  const gifts = recipes.filter(r => recipeGiftNote(r));
+  assert.deepEqual(gifts.map(recipeGiftNote).sort(), ["idea_melty_summer", "recipe_hint_apple_pie", "recipe_hint_peach_sorbet", "recipe_hint_perfume"]);
+  const old = fresh(5, { recipes: { apple_pie: { day: 3, home: true } }, flags: {
+    _note_recipe_hint_apple_pie: true, _note_recipe_hint_peach_sorbet: true, _note_idea_melty_summer: true,
+    [hintFlag(steve)]: true, [returnFlag(festa)]: true, _home_research: { peach_sorbet: { level: "near" } },
+  } });
+  restoreSocialRecipes(old, recipes);
+  restoreSocialRecipes(old, recipes);
+  assert.deepEqual(old.recipes, { apple_pie: { day: 3, home: true }, peach_sorbet: { day: null, social: true },
+    melty_summer: { day: null, social: true }, festa_punch: { day: null, social: true } });
+  assert.equal(old.flags._home_research, undefined);
+  assert.equal(old.recipes[steve.id], undefined, "ヒントだけでは返した扱いにならない");
+}
+
 // ---------------------------------------------------------------- C. 周回（NG+）
 assert.equal(classifyFlag(returnFlag(steve)), "person");
 assert.equal(flagVerdict(returnFlag(steve)), "reset");
@@ -177,6 +196,7 @@ assert.equal(flagVerdict(hintFlag(steve)), "reset");
   const back = recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 2 }));
   assert.equal(back?.kind, "return");
   settleRecipeFind(s, back);
+  assert.deepEqual(s.recipes[steve.id], { day: 9 }, "返した後も元の入手記録を保つ");
   assert.equal(recipeFindAt(s, "ch3_tokyo_steve", recipes, hearts({ steve: 2 })), null);
 }
 

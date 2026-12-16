@@ -2,8 +2,11 @@
 import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
+import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
 import { maxStamina } from "./stats.js";
 import { syncRespecOpportunity } from "./growth-respec.js";
+import { growthEnabled } from "./growth-mode.js";
+import { NODES, BOARD_TOTAL_COST } from "./growth-board-layout.js";
 
 // §3.5: 自己ベスト best は知識・記録系として knowledge に含める。
 const GROUP_KEYS = {
@@ -62,7 +65,11 @@ export function startNextCycle(pkg, options = {}) {
   // flags はパッケージ側で carry 判定済みなので、グループ選択によらず適用する。
   if (Object.hasOwn(pkg, "flags")) next.flags = structuredClone(pkg.flags);
   // KJ05: くじ限定の台と第5章の限定台くじの箱は、どう作ったパッケージから始めても持ち越さない。
-  if (Array.isArray(next.owned)) next.owned = next.owned.filter((id) => !KUJI_ONLY_EQUIPMENT.includes(id));
+  if (Array.isArray(next.owned)) {
+    // 旧版の引き継ぎに借りた卓上台があっても持ち越さない。自分の台を持ち越した場合は貸出不要。
+    next.owned = next.owned.filter((id) => id !== SUMI_RIG && !KUJI_ONLY_EQUIPMENT.includes(id));
+    closeSumiRigLoan(next);
+  }
   if (next.kuji && typeof next.kuji === "object") for (const grade of KUJI_LIMITED_GRADES) delete next.kuji[grade];
 
   // §3.4-3: 抽出時に落ちた枠も復旧する。既定装備も所持していなければ枠を落とす。
@@ -77,6 +84,13 @@ export function startNextCycle(pkg, options = {}) {
   next.cycleId = newCycleId();
   next.cycleStartStats = structuredClone(Object.fromEntries(STAT_KEYS.map(key => [key, next.stats[key]])));
   next.statsAtChapterStart = structuredClone(next.cycleStartStats);
+  // 盤の成長は旧5能力に表れない。持ち込んだマスの火種の割合をここで固定し、
+  // 周回中にマスを灯したり、組み直したりしても相手の強さは変えない。
+  if (growthEnabled() && Array.isArray(next.growth?.nodes)) {
+    const lit = new Set(next.growth.nodes);
+    const cost = NODES.reduce((sum, node) => sum + (lit.has(node.id) ? node.cost : 0), 0);
+    next.carryOptions.startBoardRatio = cost / BOARD_TOTAL_COST;
+  }
   setState(next);
   if (next.growth?.respec) syncRespecOpportunity(next.growth, next);
   // §3.4-4: maxStamina はグローバル state の根性を読むため、差し替えの後で計算する。

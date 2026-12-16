@@ -21,6 +21,15 @@ for (const k of board.BOARD_KEYS) {
     assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, "線は上下左右の隣だけ（斜めなし）");
   }
 }
+// 縦の盤の札に出す一行（SBD166）: スキル・人のマス・✦は short を持ち、全角21字まで（札の幅で1行に収まる）
+for (const n of Object.values(N).filter((n) => n.kind === "skill" || n.kind === "lesson")) {
+  assert(n.short && n.short.length <= 21, `${n.id} の一行（short）が21字まで: ${n.short}`);
+}
+for (const [k, f] of Object.entries(board.FEATURES)) assert(f.short && f.short.length <= 21, `✦ ${k} の一行`);
+for (const n of Object.values(N).filter((n) => n.kind === "stat" || n.kind === "gate")) {
+  const p = board.perkOf(n);
+  if (p) assert(p.short && p.short.length <= 24, `${n.id} の恩恵の一行: ${p.short}`);
+}
 assert.notDeepEqual(board.LAYOUTS.body.edges, board.LAYOUTS.sense.edges, "盤によって形が違う");
 assert.notDeepEqual(board.LAYOUTS.sense.edges, board.LAYOUTS.wisdom.edges);
 // 3枚の形はそれぞれ違う（SBD64）: どの2枚を比べても、置き場所の違うマスが多い
@@ -70,14 +79,17 @@ for (const k of board.BOARD_KEYS) {
 // 第1章の人は六角のスキルの先（紋から火種6〜7）、第2章からの人は色の台座の先のいちばん奥（台座から能力のマス2つ先）。
 // ♥を問わない授業（スミさんなど）は今までどおり近く。
 for (const l of board.LESSONS) {
+  const locked = !!(l.need || l.rival); // 錠のある授業（♥か、ライバルは1対1の勝利）は奥に置く
+  // 王煙楼・博士は章の終わりの人（SBD91）。もともと♥を問わず台座のすぐ先にいるので、「台座から2つ先」の置き方の対象外
+  const deepPlaced = locked && !["M-S7", "M-W9"].includes(l.id);
   const route = board.pathTo(l.id, new Set()).path.filter((id) => id !== l.id);
   const cost = board.pathTo(l.id, new Set()).cost - N[l.id].cost; // 道のり（人のマス自身の火種1は除く。SBD163）
   const gates = route.filter((id) => N[id].kind === "gate").length;
   if ((l.ring ?? 1) === 1) {
     assert.equal(gates, 0, `${l.id}: 第1章の人の授業は関門なし`);
     assert.equal(N[l.id].band, 1, `${l.id}: 近くの帯`);
-    if (l.need) {
-      assert.deepEqual(N[l.id].links.map((id) => N[id].kind), ["skill"], `${l.id}: ♥が要る授業は、六角のスキルの先だけにつながる`);
+    if (locked) {
+      assert.deepEqual(N[l.id].links.map((id) => N[id].kind), ["skill"], `${l.id}: 錠のある授業は、六角のスキルの先だけにつながる`);
       assert.equal(N[N[l.id].links[0]].ring, 1, `${l.id}: 第1章のスキル`);
       assert(cost >= 6 && cost <= 7, `${l.id}: 紋から火種6〜7（${cost}）`);
     } else {
@@ -86,15 +98,15 @@ for (const l of board.LESSONS) {
   } else {
     assert.equal(gates, 1, `${l.id}: 第2章からの人の授業は関門の先`);
     assert.equal(N[l.id].band, 3, `${l.id}: 関門の先の帯`);
-    if (l.need) {
+    if (deepPlaced) {
       const beyond = route.slice(route.findIndex((id) => N[id].kind === "gate") + 1);
       assert.deepEqual(beyond.map((id) => N[id].kind), ["stat", "stat"], `${l.id}: ♥が要る授業は、台座から能力のマス2つ先（いちばん奥）`);
       assert.deepEqual(N[l.id].links, [beyond[1]], `${l.id}: 道の端（その先は無い）`);
     }
     assert(cost <= 10, `${l.id}: 紋から遠すぎない（火種${cost}）`);
   }
-  // ♥が要る授業は、どれも紋から火種5以上（最初にもらう火種だけで、通りすがりに届かない）
-  if (l.need) assert(cost >= 5, `${l.id}: 紋から火種5以上（${cost}）`);
+  // 錠のある授業は、どれも紋から火種5以上（最初にもらう火種だけで、通りすがりに届かない）
+  if (locked) assert(cost >= 5, `${l.id}: 紋から火種5以上（${cost}）`);
   assert.equal(N[l.id].ring, l.ring ?? 1, `${l.id}: 授業の章はデータどおり`);
   const others = new Set(board.LESSONS.filter((x) => x.id !== l.id && x.board === l.board).flatMap((x) => board.pathTo(x.id, new Set()).path));
   assert(board.pathTo(l.id, others).cost <= board.pathTo(l.id, new Set()).cost, `${l.id}: 先に進んだ道で遠くならない`);
@@ -161,7 +173,7 @@ for (const k of board.BOARD_KEYS) {
   // 授業は会う章の順に紋から遠い（SBD65）: どの章の授業も、前の章の授業より近くない。
   // v14（SBD149）から、これは♥を問わない授業どうしの決まり。♥が要る授業の距離は「♥5になる頃に届く」で決め（上の検査）、
   // 章の順は色の台座と章の結界が守る（第2章からの人の授業は、その章にならないと届かない）
-  const costOf = (ring) => board.LESSONS.filter((l) => l.board === k && !l.need && (l.ring ?? 1) === ring).map((l) => board.pathTo(l.id, new Set()).cost);
+  const costOf = (ring) => board.LESSONS.filter((l) => l.board === k && !l.need && !l.rival && (l.ring ?? 1) === ring).map((l) => board.pathTo(l.id, new Set()).cost);
   for (let r = 1; r < 4; r++) for (let r2 = r + 1; r2 <= 4; r2++) {
     const a = costOf(r), b = costOf(r2);
     if (a.length && b.length) assert(Math.max(...a) <= Math.min(...b), `${k}: 第${r}章の授業（${a}）は第${r2}章の授業（${b}）より近い`);
@@ -178,8 +190,11 @@ for (const k of board.BOARD_KEYS) {
   const plain = board.boardNodes("body").filter((n) => n.kind === "stat" && !n.peak && !n.notable && !n.worth);
   const sample = plain.find((n) => [1, 2, 3].every((b) => plain.some((m) => m.perk === n.perk && m.band === b)));
   assert(sample, "3つの帯にまたがる恩恵がある");
-  const unit = Number(/[\d.]+/.exec(board.SQUARE_PERKS.body.perks[sample.perk].text)[0]);
-  for (const b of [1, 2, 3]) assert.equal(Number(/[\d.]+/.exec(board.perkOf(plain.find((m) => m.perk === sample.perk && m.band === b)).text)[0]), unit * board.PERK_TIERS[b].mult, `帯${b}は×${board.PERK_TIERS[b].mult}`);
+  const unit = board.SQUARE_PERKS.body.perks[sample.perk].value; // 効果の値は文章でなくデータの value（2026-12-13 の改修で文章から数字を外した）
+  for (const b of [1, 2, 3]) {
+    const node = plain.find((m) => m.perk === sample.perk && m.band === b);
+    assert.equal(board.perkTotals("body", new Set([node.id])).find((p) => p.key === sample.perk).sum, unit * board.PERK_TIERS[b].mult, `帯${b}は×${board.PERK_TIERS[b].mult}`);
+  }
   assert.equal(board.perkOf(plain.find((m) => m.band === 3)).tierName, "色のマスの先");
   // 色の台座（SBD89）: 色の火をはめると先へ進めて、台座の能力も手に入る。各盤の4つの台座に、その盤の4つの能力を1つずつ。台座1つ＝台座の先のマス×4/3
   for (const k of board.BOARD_KEYS) {
@@ -187,18 +202,18 @@ for (const k of board.BOARD_KEYS) {
     assert.deepEqual(gates.map((g) => g.perk).sort(), { body: ["charm", "sleep", "stage", "stamina"],
       sense: ["breath", "dodge", "heat", "pull"], wisdom: ["coal", "gauge", "leaf", "tongue"] }[k], `${k}: 台座の能力は盤の4つの能力を1つずつ`);
     for (const g of gates) {
-      const p = board.perkOf(g), u = Number(/[\d.]+/.exec(board.SQUARE_PERKS[k].perks[g.perk].text)[0]);
+      const p = board.perkOf(g), u = board.SQUARE_PERKS[k].perks[g.perk].value;
       assert.equal(p.tierName, "色のマス");
-      assert.equal(Number(/[\d.]+/.exec(p.text)[0]), u * board.GATE_TIER.mult, `${g.id}: 台座は×${board.GATE_TIER.mult}`);
+      assert.equal(board.perkTotals(k, new Set([g.id])).find((x) => x.key === g.perk).sum, u * board.GATE_TIER.mult, `${g.id}: 台座は×${board.GATE_TIER.mult}`);
     }
-    const g0 = gates[0], unit = Number(/[\d.]+/.exec(board.SQUARE_PERKS[k].perks[g0.perk].text)[0]);
+    const g0 = gates[0], unit = board.SQUARE_PERKS[k].perks[g0.perk].value;
     const before = board.perkTotals(k, new Set()).find((p) => p.key === g0.perk).sum;
     const after = board.perkTotals(k, new Set([g0.id])).find((p) => p.key === g0.perk).sum;
     assert.equal(after - before, unit * board.GATE_TIER.mult, `${k}: はめた台座の能力が合計に入る`);
   }
   const notable = board.boardNodes("body").find((n) => n.notable === "ironsleep");
   assert.equal(board.perkOf(notable).notable.name, "不眠の体");
-  assert.equal(board.perkOf(notable).text, "寝た時の体力の回復 ＋18%（端数は次の睡眠へ）", "金のマス（要）は帯の倍率×2（SBD73 で×1.5、SBD162 で×2）。眠りの単位は3%（2026-11-02 に2%・SBD160 で3%）");
+  assert.equal(board.perkTotals("body", new Set([notable.id])).find((p) => p.key === "sleep").sum, 18, "金のマス（要）は帯の倍率×2（SBD73 で×1.5、SBD162 で×2）。眠りの単位は3（2026-11-02 に2・SBD160 で3）。文章には数字を出さない（2026-12-13 の改修）ので、効き目は合計で確かめる");
   for (const n of board.NODES.filter((x) => x.kind === "stat" && !x.peak)) assert(board.SQUARE_PERKS[n.board].perks[n.perk], `${n.id}: 恩恵が決まっている`);
 }
 // 店番の能力は近くと台座の先に分け、同じ帯の能力2マス分を1マスに集約する。
@@ -213,7 +228,8 @@ for (const [key, boardKey, ids, amounts] of [
   assert.deepEqual(ids.map((id) => N[id].band), [1, 3]);
 }
 for (const [id, value] of Object.entries({ B2: 12, B17: 2.4, S3: 16, S14: 24, W1: 8, W13: 12 })) { // SBD160 で基準を上げた後の値
-  assert.equal(Number(/[\d.]+/.exec(board.perkOf(N[id]).text)[0]), value);
+  const n = N[id];
+  assert.equal(Math.round(board.perkTotals(n.board, new Set([id])).find((p) => p.key === n.perk).sum * 10) / 10, value);
 }
 assert.deepEqual(board.HIDANE_NAME, { any: "火種", body: "紅火", sense: "蒼火", wisdom: "翠火" }, "火種の名前（SBD62）");
 
@@ -230,7 +246,7 @@ assert.equal(board.statCount("body", new Set([...bodyCore, "K20"])), 25);
 assert.equal(board.statsFilled("body", bodyCore), true, "K20は全部灯した判定に含めない");
 assert.deepEqual(board.BOARD_KEYS.map(board.statTotal), [25, 25, 25]);
 assert.equal(N.K20.kind,"stat");assert.equal(N.K20.perk,"charm");assert.equal(N.K20.cost,2);
-assert.equal(board.perkOf(N.K20).text,"好感度が上がりやすく（＋10%）","火種2のマスは恩恵も2マス分（SBD112。人柄の基準は SBD160 で1→2）");
+assert.equal(board.perkTotals("body", new Set(["K20"])).find((p) => p.key === "charm").sum, 10, "火種2のマスは恩恵も2マス分（SBD112。人柄の基準は SBD160 で1→2）。文章には数字を出さない（2026-12-13 の改修）ので、効き目は合計で確かめる");
 for (const k of board.BOARD_KEYS) {
   const sk = [...board.SKILLS,...board.STAT_UPGRADES].filter((x) => x.board === k);
   assert.equal(sk.reduce((n, x) => n + x.cost, 0), 38, `${k}: スキルの火種は各38（v15 でユニークなスキルの火種2を足した。v16 は店番のスキルの2を、火種7→6の2つで相殺）`);
@@ -250,7 +266,7 @@ assert.equal(board.BOARD_TOTAL_COST, growth.BOARD_TOTAL, "盤の全部と火種�
 assert(board.LESSONS.every((l) => N[l.id].cost === 1), "人のマスは火種1（SBD163。前は火種いらず）");
 // 段はなくした（SBD63）。段の「できること」は ✦のマスに移した
 for (const name of ["STEP_TEXT", "QUALITY_STEPS", "RANKS", "LESSON_MIN_STEP", "stepOf", "stepForCount", "squaresToNextStep", "rankOfStep"]) assert.equal(board[name], undefined, `${name} は無い`);
-assert.deepEqual(board.NODES.filter((n) => n.feature).map((n) => n.feature).sort(), Object.keys(board.FEATURES).sort(), "✦のマスは6つ（できること1つにつき1マス）");
+assert.deepEqual(board.NODES.filter((n) => n.feature).map((n) => n.feature).sort(), Object.keys(board.FEATURES).sort(), "✦の機能はそれぞれ一つのマスで開く");
 assert(board.NODES.filter((n) => n.feature).every((n) => n.kind === "stat" && n.band <= 2), "✦は関門なしで届くマス");
 
 // ---------------------------------------------------------------- 規則
@@ -300,26 +316,23 @@ assert.equal(board.statRatio("body", five), 3 / board.statTotal("body"));
 {
   const totals = Object.fromEntries(board.perkTotals("body", five).map((p) => [p.key, p]));
   const expect = {};
-  for (const id of five) { const p = board.perkOf(N[id]); const key = N[id].perk; expect[key] = (expect[key] || 0) + Number(/[\d.]+/.exec(p.text)[0]); }
+  for (const id of five) { const key = N[id].perk; expect[key] = (expect[key] || 0) + board.perkTotals("body", new Set([id])).find((p) => p.key === key).sum; }
   for (const [key, sum] of Object.entries(expect)) assert.equal(totals[key].sum, sum, `${key} の合計`);
   const all = new Set(board.boardNodes("body").map((n) => n.id));
   for (const p of board.perkTotals("body", all)) assert.equal(p.sum, p.max, `${p.key}: 全部灯すと最大`);
 }
 
-// 払い方: その盤の色の火種を先に、足りない分を万能で（1.9）
-assert.deepEqual(board.paymentFor(N.K03, { any: 3, body: 1 }), { any: 3, body: 1 }, "万能を先に、足りない分を色で");
-assert.deepEqual(board.paymentFor(N.K03, { any: 9, body: 9 }), { any: 4 }, "万能が足りれば色は使わない");
-assert.equal(board.paymentFor(N.K03, { any: 1, sense: 9 }), null, "ほかの色は使えない");
+// 払い方（SBD169）: 白い火種はふつうのマスだけ、色の火は色のマスだけ
+assert.deepEqual(board.paymentFor(N.K03, { any: 4, body: 1 }), { any: 4 }, "スキルは白い火種で払う");
+assert.equal(board.paymentFor(N.K03, { any: 3, body: 9 }), null, "色の火はふつうのマスに使えない");
+assert.equal(board.paymentFor(N.K03, { any: 3, body: 9 }, { capped: true }), null, "上限の後も、色の火はふつうのマスに使えない");
+assert.equal(board.paymentFor(N.K03, { any: 1, sense: 9 }), null, "ほかの色も使えない");
 assert.equal(board.paymentFor(N["M-S1"], {}), null, "人のマスも火種1が要る（SBD163）");
 assert.deepEqual(board.paymentFor(N["M-S1"], { any: 1 }), { any: 1 });
-// 色の予約: まだ越えていない関門の数ぶんの色は、普通のマスに使わない（#1801 引継ぎ B）
-assert.deepEqual(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 1 }), { any: 2, body: 2 }, "色3のうち1は関門用に残す");
-assert.equal(board.paymentFor(N.K03, { any: 2, body: 3 }, { reserve: 2 }), null, "色3のうち2を残すと4に足りない");
-assert.deepEqual(board.paymentFor(N.K03, { any: 0, body: 4 }, { reserve: 0 }), { body: 4 });
-assert.equal(board.paymentFor(N.B1, { any: 0, body: 1, sense: 1 }, { reserve: 2 }), null, "色は全部関門の予約");
-assert.equal(board.spendableHidane(N.B3, { any: 0, body: 2, sense: 0, wisdom: 0 }, { reserve: 12 }), 0, "不足表示にも使う数は予約後の0");
-assert.equal(board.spendableHidane(N.B3, { any: 0, body: 0, sense: 13, wisdom: 0 }, { reserve: 12, capped: true }), 1, "上限後は予約を越えた他盤の色が使える");
-assert.deepEqual(board.paymentFor(N.B3, { any: 0, body: 0, sense: 13, wisdom: 0 }, { reserve: 12, capped: true }), { sense: 1 });
+assert.equal(board.spendableHidane(N.B3, { any: 0, body: 2, sense: 0, wisdom: 0 }), 0, "不足表示も白い火種だけを数える");
+assert.equal(board.spendableHidane(N.B3, { any: 3, body: 2 }), 3);
+assert.equal(board.spendableHidane(N.BG1, { any: 3, body: 0, sense: 2 }), 2, "色のマスは色の火を数える");
+assert.equal(board.spendableHidane(N.BG1, { any: 3 }, { capped: true }), 3, "上限の後だけ白い火種も数える");
 // 関門: 色つきの火種でだけ越える。その盤の色が先、無ければほかの色（SBD53）
 assert.deepEqual(board.paymentFor(N.BG1, { any: 9, body: 1, sense: 1 }), { body: 1 });
 assert.deepEqual(board.paymentFor(N.BG1, { any: 9, sense: 1 }), { sense: 1 }, "ほかの色でも越えられる");
@@ -330,23 +343,19 @@ assert.equal(board.nodeLabel(N.BG1), "才能の色のマス");
 
 // 確定: 払った種類を記録し、火種を減らす。節目の色のために灯した数を数える
 g.hidane = { any: 2, body: 1, sense: 0, wisdom: 0 };
-const committed = board.commitPending([B, B2]);
+const committed = board.lightNodes([B, B2]);
 assert.deepEqual(committed.map((n) => n.id), [B, B2]);
-assert.deepEqual(g.paid, { [B]: { any: 1 }, [B2]: { any: 1 } }, "万能を先に使う");
+assert.deepEqual(g.paid, { [B]: { any: 1 }, [B2]: { any: 1 } }, "白い火種で払う");
 assert.equal(growth.hidaneTotal(g), 1);
 assert.equal(g.litSince.body, 2);
 assert.equal(status(B), "unlocked");
 
-// 目標（2.4）: 一番安い道。灯した所は0
+// 道（旧 目標 2.4 は 2026-12-13 の改修で廃止）: 一番安い道。灯した所は0。選んだマスまでの道の表示に使う
 const route = board.pathTo("K03", new Set(g.nodes));
 assert(route.path.length > 0 && route.path.at(-1) === "K03");
 assert(!route.path.includes(B), "灯したマスは道に入れない");
 assert.equal(route.cost, route.path.reduce((n, id) => n + N[id].cost, 0));
-g.hidane.any = 50;
-const towards = board.pendingTowards(g, [], "K03");
-assert.deepEqual(towards, route.path, "目標まで灯す: 火種が足りれば道を全部仮置き");
-g.hidane.any = 1;
-assert.equal(board.pendingTowards(g, [], "K03").length, 1, "火種1なら1マスだけ");
+assert.equal(g.target, null, "目標は持たない（旧セーブの目標も読み込みで消える）");
 
 // 授業の錠（2.6）: スミさんは条件なし／ほかは♥5（段の条件は SBD63 でなくした）。まだ会っていない相手は伏せる
 g.hidane.any = 50;
@@ -355,15 +364,17 @@ const lessonPath = board.pathTo("M-S1", new Set()).path.filter((id) => id !== "M
 assert.equal(status("M-S1"), "far", "道が届いていない");
 assert.equal(board.lessonLock(N["M-S1"], new Set()), null, "スミさんの授業は錠なし（好感度・段の条件なし）");
 const lessonStats = lessonPath;
-assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats))?.heart, true, "アダムの授業は♥5が要る");
+assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats))?.battle, true, "アダムのマスはライバル: 1対1の勝利が要る（2026-12-13 の改修。好感度は見ない）");
 assert.equal(board.hasMet("adam"), false);
 assert.equal(board.hasMet("sumi"), true, "スミさんは最初から知っている");
 core.state.affinity.adam = 999;
-assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats)), null, "♥5で開く");
+assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats))?.battle, true, "好感度だけでは開かない");
+core.state.flags._battle_wins = { adam: true };
+assert.equal(board.lessonLock(N["M-S2"], new Set(lessonStats)), null, "1対1で勝てば開く");
 assert.equal(board.hasMet("adam"), true);
 // 灯すと今のゲームのフラグが立つ（アタックを習得）
 g.nodes = []; g.paid = {};
-const lessonRun = board.pendingTowards(g, lessonStats, "M-S1");
+const lessonRun = board.pathTo("M-S1", new Set()).path;
 assert(lessonRun.includes("M-S1"), "♥の条件が無ければ道の先で灯せる");
 board.commitPending(lessonRun);
 // 灯したその場で身につく（SBD163。相談の手順は無い）
@@ -396,6 +407,7 @@ core.state.affinity.adam = 0;
   core.state.met = { ...(core.state.met || {}) };
   for (const l of board.LESSONS) core.state.met[l.who] = true; // 小道は会った人の分だけ出るので、全員に会った状態で
   core.state.flags._ch4_sheikh_revealed = true;
+  core.state.flags._battle_wins = Object.fromEntries(board.LESSONS.filter((l) => l.rival).map((l) => [l.who, true])); // ライバルは全員に勝った状態で試す
   const gates = board.NODES.filter((n) => n.kind === "gate").length;
   const paid = board.NODES.filter((n) => n.cost > 0 && !(n.kind === "lesson" && n.need)); // ♥5が要る人のマスは、この試行では仲良くなっていないので除く
   let seed = 7;
@@ -627,7 +639,7 @@ growth.setGrowthPreview(false);
 assert.equal(attack.canStudyAttack(), true, "盤が無効なら今のまま");
 assert.equal(coal.canStudyCubeCoals(), true);
 
-console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 person squares (1 hidane, learned on lighting; SBD163), chapter reach + gate-free ch1 skills, 3 equal boards of 67 + person squares (223 total, about 70% of the 201 non-person squares in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, color-first payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
+console.log("[growth board] PASS: v13 ring-tree boards (loops, forked perks, 3 notables, toll skills on loops), heart lessons deep (ch1 behind a skill at 6-7, later at the far end beyond a gate; v14), heart-free lessons near and farther by chapter, no steps (perk totals + ✦ squares), bands near×1/mid×2/beyond-gate×3, gates by colored hidane, 22 person squares (1 hidane, learned on lighting; SBD163), chapter reach + gate-free ch1 skills, 3 equal boards of 67 + person squares (223 total, about 70% of the 201 non-person squares in run 1), 3 unique side skills (K25-K27; v15), 3 floor-shift side skills (K28-K30; v16), connect rules, replay, white-for-plain and color-for-gate payment, target path, lesson locks + flags, v2 refund, save/load, stats untouched, tonari lessons gated");
 
 // 組み直し: 実際の経路と支払を使う保存fixture。獲得ペースの通し証明とは分ける。
 const respec = await import("../js/core/growth-respec.js");

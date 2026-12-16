@@ -51,7 +51,7 @@ async function load(page, press) {
 async function readLinesToBoard(page, press) {
   await page.locator(intro).filter({ hasText: /観音堂/ }).waitFor();
   // 新しい行の立ち絵が用意できるまで、前の本文が残る。▼が消えた時点で送りを受け付けたと見なし、次の行を飛ばさない。
-  for (const line of [/観音堂まで来た/, /ここに来い/, /煙の匂いがしない/, /思い出せ/, /よみがえった/, /三つの盤/]) {
+  for (const line of [/観音堂まで来た/, /本当に勝てますかね/, /情けねえ顔してんな/, /大事なことの前/, /煙の匂いがしない/, /よみがえった/, /もう一度出すなら/]) {
     await page.locator(intro).filter({ hasText: line }).waitFor();
     await page.locator("#vn.active .vn-next.show").waitFor();
     const before = await page.locator(intro).textContent();
@@ -105,11 +105,12 @@ async function useTutorial(page, press, label) {
   await assertFits(page, ".gb-tutorial-bubble, .gb-light");
   await screenshot(page, `day3-${label}-light.png`);
   await press(t("board-light"));
-  await page.locator(`${t(eligible)}[data-status="pending"]`).waitFor();
-  for (let i = 0; i < 3; i++) await press(t("board-tutorial-next"));
+  // 灯すとその場で確定して保存する（SBD168）。案内は 続けて灯す・右のパネル・絵つきの見方
+  await page.locator(`${t(eligible)}[data-status="unlocked"]`).waitFor();
+  for (let i = 0; i < 2; i++) await press(t("board-tutorial-next"));
   await press(t("board-tutorial-done"));
   await press(t("board-decide"));
-  // The actual close boundary saves both the node and the visit.
+  // Lighting saved the node; the close boundary saves the visit.
   await page.locator(map).waitFor();
   return eligible.replace(/^board-node-/, "");
 }

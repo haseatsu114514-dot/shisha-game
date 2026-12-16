@@ -34,9 +34,24 @@ assert.equal(carry.flagVerdict("seenDemo"), "carry");
 const root = new URL("../../", import.meta.url);
 const copy = (v) => JSON.parse(JSON.stringify(v));
 
-// ---------------------------------------------------------------- A. SCHEMA 33 と後方互換
+// 友情を選んだ記録と自主来店の印は、今の周回にだけ残る。
 {
-  assert.equal(SCHEMA, 33);
+  const s = newState();
+  const records = { _friend_mashiro: "person", _spot_guide_minto: "progression" };
+  for (const [key, category] of Object.entries(records)) {
+    s.flags[key] = true;
+    assert.equal(carry.classifyFlag(key), category);
+  }
+  const pkg = buildCarryPackage(s);
+  for (const key of Object.keys(records)) {
+    assert.equal(s.flags[key], true);
+    assert.equal(key in pkg.flags, false);
+  }
+}
+
+// ---------------------------------------------------------------- A. SCHEMA 34 と後方互換
+{
+  assert.equal(SCHEMA, 34);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };
@@ -333,12 +348,13 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 {
   const { KUJI_ONLY_EQUIPMENT, KUJI_LIMITED_GRADES } = await import("../js/core/rules.js");
   const s = newState();
-  s.owned = [...s.owned, "stand_custom", ...KUJI_ONLY_EQUIPMENT];
+  s.owned = [...s.owned, "home_rig_set", "stand_custom", ...KUJI_ONLY_EQUIPMENT];
   s.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
   s.kujiTickets = 4;
   const before = copy(s);
   const pkg = buildCarryPackage(s);
   for (const id of KUJI_ONLY_EQUIPMENT) assert.ok(!pkg.owned.includes(id), `${id} は持ち越さない`);
+  assert(!pkg.owned.includes("home_rig_set"), "スミさんの貸出用の台は持ち越さない");
   assert.ok(pkg.owned.includes("stand_custom"), "店で買える台は従来どおり持ち越す");
   assert.deepEqual(Object.keys(pkg.kuji), ["g10000"]);
   for (const grade of KUJI_LIMITED_GRADES) assert.ok(!(grade in pkg.kuji), `${grade} の箱は持ち越さない`);

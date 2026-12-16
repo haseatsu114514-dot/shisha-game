@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { scheduleChapterTwoTrpgNight } from "../js/chapters/ch2-progress.js";
-import { kuraudoStickerDue } from "../js/core/ryuji-visit.js";
+import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../js/core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead } from "../js/core/bond-after.js";
 
 const root = new URL("../../", import.meta.url);
@@ -24,6 +24,7 @@ const AGEHA_LATER_SCENES = [
 const isRepeat = (id, scene) => /^remake_ch2_(ageha|kumicho|kuraudo)_repeat(_[b-i])?$/.test(scene) && scene.includes(id);
 const ids = ["ageha", "kumicho", "kuraudo"];
 const DB = { dialogues: { ...all } };
+let bgmSilences = 0;
 const states = new vm.SyntheticModule(["state", "save", "markMet", "timeOfDay"], function () {
   this.setExport("state", state);
   this.setExport("save", () => saves++);
@@ -31,6 +32,7 @@ const states = new vm.SyntheticModule(["state", "save", "markMet", "timeOfDay"],
   this.setExport("timeOfDay", () => "day");
 }, { context });
 const mocks = {
+  "../core/audio.js": { silenceBgm: () => { bgmSilences++; return () => { bgmSilences--; }; } },
   "../core/travel-budget.js": { spendableMoney: value => value.money },
   "./ch2-commute.js": { normalizeCommuteState() {}, chooseMorningCity: async () => {}, readMorningStationCommute: async () => {}, returnCityHome: async () => {}, travelToLocalInvitation: async () => true },
   "../core/data.js": { DB, bgUrl: x => x },
@@ -45,6 +47,7 @@ const mocks = {
   },
   "../core/ui.js": { withScenePreparation: task => task, imageReady: async () => mode !== "bad-image", setBg: async () => {}, toast: () => {} },
   "../vn/engine.js": { play: async id => {
+    assert.equal(bgmSilences, id === "ch2_kuraudo_sixth" ? 1 : 0, "Only the completed 嘘 mix is heard in silence");
     played.push(id);
     if (mode === "cancel") return { cancelled: true };
     if (mode === "undefined") return;
@@ -63,7 +66,7 @@ const mocks = {
   "../daily/shop.js": { openShop: async () => null },
   "./ch2-purikura.js": { offerAgehaPurikura: async () => true },
   // MELTY PUFFでのクラウドの挨拶回の後日（#3468 A案）。判定は実物を使う
-  "../core/ryuji-visit.js": { kuraudoStickerDue },
+  "../core/ryuji-visit.js": { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY },
   // #3693 ♥5後の会話。判定は本物を使い、台本の読み込みは何もしない（このテストの保存は締めくくり前）
   "../core/bond-after.js": { bondAfterNext, markBondAfterRead, loadBondAfterScenes: async () => {} },
   // あげはの♥3の質問（#1988）は affinity_stages.mjs で確認する。ここでは質問が無い通常訪問だけを見る
@@ -76,7 +79,7 @@ const mocks = {
       if (mode === "cancel") return false;
       (state.finales ||= {})[id] = { route: "friend" }; return true;
     } },
-  "./ch2-outings.js": { CITY_OUTINGS: [], CITY_SHOP: { id: "ch2_shop" }, knownCityOutings: () => [], introduceCitySpot: () => false, outingDialogue: () => null, recordOutingVisit: () => {} },
+  "./ch2-outings.js": { CITY_HALL: { id: "ch2_tournament_hall", unavailable: "今は用がない" }, CITY_OUTINGS: [], CITY_SHOP: { id: "ch2_shop" }, knownCityOutings: () => [], introduceCitySpot: () => false, outingDialogue: () => null, recordOutingVisit: () => {} },
   "./ch2-city-data.js": { MAP: { day: "map" }, STOPS: ids.map(id => ({ id, name: id })), ROOMS: Object.fromEntries(ids.map(id => [id, id])) },
   "./ch2-progress.js": { dayOneProgress: () => ({ startDay: 15 }), recordCityVisit: () => {}, scheduleChapterTwoTrpgNight },
   // 地元の店で読む第2章の本編（VOL13）は ch2_story_visits.mjs で確認する
@@ -114,6 +117,21 @@ async function setup(count) {
   await module.namespace.runChapterTwoPreparation();
 }
 function visit(id, guard = true) { return options.performSpot(module.namespace.PREPARATION_SPOTS.find(s => s.charId === id), { staminaGuard: async () => guard }); }
+// 「嘘」の再生が途中で終わっても、次の場面へ無音を持ち越さない。
+for (const failure of ["cancel", "throw", "replace-state"]) {
+  await setup();
+  heartLevel = 5;
+  for (const entry of CH2_VISIT_STORIES.kuraudo) {
+    if (entry.scene === "ch2_kuraudo_sixth") break;
+    if (entry.done) (state.flags[entry.done] ||= {}).kuraudo = true;
+    else state.flags[`_ch2_read_${entry.scene}`] = true;
+  }
+  mode = failure;
+  if (failure === "throw") await assert.rejects(visit("kuraudo"), /injected/);
+  else assert.equal((await visit("kuraudo")).used, false);
+  assert.equal(played.at(-1), "ch2_kuraudo_sixth");
+  assert.equal(bgmSilences, 0, failure);
+}
 for (const id of ids) {
   for (const count of [undefined, 0, 1, 17]) {
     await setup(count);
@@ -382,6 +400,10 @@ for (const entry of Object.values(CH2_VISIT_STORIES).flat()) assert(loaderDB.dia
 assert.equal(loaderDB.dialogues.ch2_kumicho_second.metadata.flavor_lesson, undefined);
 assert.deepEqual(loaderDB.dialogues.ch2_kumicho_fourth.metadata.flavor_lesson, { dragonfruit: 1 });
 assert.equal(loaderDB.dialogues.ch2_kuraudo_first.metadata.flavor_lesson, undefined);
+for (const { scene } of CH2_VISIT_STORIES.kuraudo) {
+  const rock = ["ch2_kuraudo_first", "ch2_kuraudo_second"].includes(scene);
+  assert.equal(loaderDB.dialogues[scene].metadata?.bgm, rock ? "bgm_last_row" : undefined, scene);
+}
 assert.deepEqual(loaderDB.dialogues.ch2_kuraudo_fourth.metadata.flavor_lesson, { cassis: 1 });
 assert(loaderDB.dialogues.remake_ch2_kuraudo_trpg);
 assert(loaderDB.dialogues.remake_ch2_ageha_aquarium);
@@ -470,6 +492,17 @@ assert.equal(module.namespace.PREPARATION_SPOTS.find(s => s.charId === "ageha").
 for (const [id, closedOn] of Object.entries(module.namespace.CH2_CLOSED_ON)) {
   assert.equal(Array.from({ length: 12 }, (_, i) => 16 + i).filter(day => day % 7 === closedOn).length, 1, id);
 }
+// 挨拶を逃しても定休日に会える。店は挨拶済みのその日も閉まり、翌日から通常営業に戻る。
+const ryujiSchedule = { chapter: 2, day: 16, slot: 0, met: { ageha: true, kumicho: true },
+  flags: { _ch2_day1: { startDay: 15 }, _ageha_first_purikura: true } };
+assert.equal(ryujiShopClosedForMelty(ryujiSchedule), true);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 17 }), false);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 21 }), true);
+ryujiSchedule.flags._ryuji_melty_greeting = true;
+ryujiSchedule.flags._ryuji_melty_visit = "2:16:0";
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, slot: 1 }), true);
+assert.equal(ryujiShopClosedForMelty({ ...ryujiSchedule, day: 17 }), false);
+
 console.log("PASS: kumicho/kuraudo small-talk rotation with greetings, ♥5 finale after the visit list, weekly closing day");
 
 // Entering preparation after the initial deliveries must not create TRPG appointments
@@ -565,6 +598,64 @@ console.log("PASS: three everyday talks are loaded, rotate, retain normal fees/r
   await visit("kumicho"); assert.notEqual(played.at(-1), live);
 }
 console.log("PASS: Cloud's live night appears once during the chapter 3 departure prep for ticket holders");
+
+// #5268: クラウド♥2（常連の集まり・余りチケット）を、ライブの夜にもう来られない時期（第3章の出発前の最後の夜・第4章の出発前など）に
+// 読んだら、客が帰った後を branches.no_live に替えてチケットを渡さない（♥2の既読だけ）。常連の予想に「新曲」と答えるくだりは共通。
+// 第2章と、第3章の準備期間でライブの夜が残っている時は、従来どおりチケットを渡す台本のまま。
+{
+  const scene = "ch2_kuraudo_group_concert_prep";
+  const source = all[scene];
+  const offer = source.lines.findIndex(line => line.id === "kuraudo_ticket_offer");
+  assert.equal(source.lines[offer]?.text, "……今度、ライブがある");
+  const texts = lines => JSON.stringify(Array.from(lines, line => line.text ?? `[${line.type}:${line.flag}]`));
+  const common = source.lines.slice(0, offer);
+  assert(common.some(line => line.text === "……あ、その……たぶん……新曲……"), "Cloud's small 'new song' stays in the common part");
+  assert(!common.some(line => line.type === "set_flag"), "the ticket flag is only in the ticket ending");
+  assert.equal(texts(source.branches.no_live), JSON.stringify(["……隣の席、キミにって思ったんだけど。もう発つんだよな",
+    "……はい。でも、二曲目の予想、俺も混ぜてもらっていいですか", "……曲、知らないだろ", "新曲に一票です。クラウドさんと同じで", "……これで三票だな"]));
+  assert(source.branches.no_live.every(line => !line.type && line.speaker && typeof line.face === "string"), "the no-live ending is plain lines");
+  const entry = CH2_VISIT_STORIES.kuraudo.find(item => item.scene === scene);
+  const earlier = CH2_VISIT_STORIES.kuraudo.slice(0, CH2_VISIT_STORIES.kuraudo.indexOf(entry));
+  // 定休日（day % 7 === 1）を避けた準備期間: 2〜4日目の夜、5日目の朝に発つ。6〜8日目の準備は8日目が定休日
+  const prep = (record, day, slot) => () => { state.chapter = 3; state.day = day; state.slot = slot; state.flags._ch3_prep = record; };
+  const cases = [
+    ["chapter 2: the live night is in the chapter 3 prep", () => { state.chapter = 2; state.day = 20; state.slot = 1; }, true],
+    ["chapter 3 prep, a night with nights left", prep({ startDay: 2, days: 3, departed: false }, 2, 1), true],
+    ["chapter 3 prep, the last day's daytime: tonight is left", prep({ startDay: 2, days: 3, departed: false }, 4, 0), true],
+    ["chapter 3 prep, the last night", prep({ startDay: 2, days: 3, departed: false }, 4, 1), false],
+    ["chapter 3 prep, only the shop's closed night is left", prep({ startDay: 6, days: 3, departed: false }, 7, 1), false],
+    ["chapter 3 after departure", prep({ startDay: 2, days: 3, departed: true }, 3, 0), false],
+    ["chapter 3 with no prep record (old save)", () => { state.chapter = 3; state.day = 30; state.slot = 0; }, false],
+    ["chapter 4 departure prep", () => { state.chapter = 4; state.day = 60; state.slot = 0; state.flags._ch4_prep = { startDay: 60, days: 3, departed: false }; }, false],
+  ];
+  for (const [label, prepare, ahead] of cases) {
+    await setup(2); heartLevel = 2; DB.dialogues[scene] = source;
+    for (const item of earlier) item.done ? (state.flags[item.done] ||= {}).kuraudo = true : state.flags[`_ch2_read_${item.scene}`] = true;
+    prepare();
+    assert.notEqual(state.day % 7, 1, `${label}: the visit itself is on an open day`);
+    assert.equal(module.namespace.kuraudoLiveAhead(state), ahead, label);
+    assert.equal((await visit("kuraudo")).used, true, label);
+    const read = played.at(-1);
+    if (ahead) assert.equal(read, scene, `${label}: the loaded script with the ticket`);
+    else {
+      assert.equal(read.dialogue_id, scene, label);
+      assert.equal(texts(read.lines), texts([...common, ...source.branches.no_live]), `${label}: the common part, then the no-live ending`);
+      assert(!Array.from(read.lines).some(line => line.type === "set_flag" && line.flag === "_ch2_kuraudo_ticket"), `${label}: no ticket`);
+    }
+    assert.equal(state.flags[`_ch2_read_${scene}`], true, `${label}: ♥2 is read either way`);
+    assert.equal(state.flags._ch2_kuraudo_ticket, undefined, `${label}: the visit itself never forges the ticket`);
+    assert.equal(DB.dialogues[scene], source, `${label}: the loaded script is never replaced`);
+    assert(source.lines.some(line => line.type === "set_flag" && line.flag === "_ch2_kuraudo_ticket"), "the loaded script keeps the ticket ending");
+  }
+  // 既に第2章でチケットを受け取っている人のチケット・既読は、後の章の来店で消さない
+  await setup(2); heartLevel = 3; Object.assign(state.flags, { _ch2_kuraudo_ticket: true, [`_ch2_read_${scene}`]: true });
+  for (const item of earlier) item.done ? (state.flags[item.done] ||= {}).kuraudo = true : state.flags[`_ch2_read_${item.scene}`] = true;
+  state.chapter = 4; state.day = 60; state.slot = 0; state.flags._ch4_prep = { startDay: 60, days: 3, departed: false };
+  assert.equal((await visit("kuraudo")).used, true);
+  assert.equal(played.at(-1), "ch2_kuraudo_fourth", "the next stage (♥3) comes next");
+  assert.equal(state.flags._ch2_kuraudo_ticket, true);
+}
+console.log("PASS: Cloud's ♥2 keeps the ticket only while a live night is still ahead (#5268)");
 
 // #3097 PR-I: 東京・ドバイへ発つ前の送り出し（daily/spots.js の CHAPTER_TALKS の prep。準備期間だけ・章ごと・チケットの有無の判定は
 // departure_home_talks.mjs が実物で確かめる）。柚ヶ谷の店の来店では、ライブの夜と同じく、続編・段階・締めくくり・いつもの会話より先に

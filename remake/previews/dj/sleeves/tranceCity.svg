@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Trance City</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#302d92"/><stop offset=".32" stop-color="#9f9bff"/>
+    <stop offset=".62" stop-color="#ffece1"/><stop offset="1" stop-color="#8e80ff"/>
+  </linearGradient>
+  <pattern id="windows" width="28" height="11" patternUnits="userSpaceOnUse" patternTransform="skewY(-27)">
+    <path fill="#4737bb" d="M0 0H27V8H0Z"/>
+  </pattern>
+  <g id="block">
+    <path d="M0 48L90 2 126 20 36 66Z" fill="#e4dbff"/>
+    <path d="M0 48L36 66V540H0Z" fill="#262279"/>
+    <path d="M36 66L126 20V540H36Z" fill="url(#windows)"/>
+  </g>
+  <path id="star" d="M0-39Q2-2 36 0Q2 2 0 39Q-3 2-36 0Q-3-2 0-39" fill="#fff"/>
+</defs>
+<rect width="400" height="400" fill="url(#sky)"/>
+<circle cx="225" cy="219" r="63" fill="#fff" opacity=".66"/>
+<use href="#block" transform="translate(-40 260) scale(.73)"/>
+<use href="#block" transform="translate(50 212) scale(.72)"/>
+<use href="#block" transform="translate(155 283) scale(.65)"/>
+<use href="#block" transform="translate(270 180) scale(.78)"/>
+<use href="#block" transform="translate(222 248)"/>
+<use href="#block" transform="translate(-37 112)"/>
+<use href="#block" transform="translate(106 298)"/>
+<use href="#block" transform="translate(319 217)"/>
+<use href="#star" x="52" y="122"/>
+<use href="#star" x="284" y="248"/>
+<use href="#star" transform="translate(315 227) scale(.4)"/>
+<g fill="white" font-family="Arial,sans-serif">
+  <text x="23" y="32" font-size="14" letter-spacing="5">MINTODOG</text>
+  <text x="377" y="32" font-size="12" letter-spacing="1" text-anchor="end">SEAM : SCD-04</text>
+  <text x="17" y="92" font-style="italic" letter-spacing="-3" font-size="58" textLength="360" lengthAdjust="spacingAndGlyphs">TRANCE CITY</text>
+</g>
+</svg>

@@ -16,6 +16,7 @@ import { imgFileUrl } from "../../core/img-file.js";
 import { save, state } from "../../core/state.js";
 import { el } from "../../core/util.js";
 import { on } from "../../core/bus.js";
+import { useHudAction } from "../../daily/hud.js";
 import { createSpotlight } from "./craft/tutorial.js";
 import { FIRST_AWARD } from "../../core/awards-data.js";
 
@@ -105,7 +106,7 @@ function createAwardTutorial(frame) {
       if (was === "map") {
         advance(2);
         save(); // 地図で行き先を選んでいる時（手動セーブと同じ所）だけ保存する
-        document.querySelector("#hud .hud-menu")?.click();
+        useHudAction("menu");
       } else if (was === "menu") {
         advance(3);
         document.querySelector('#modal .dmenu .dm-awards')?.click();

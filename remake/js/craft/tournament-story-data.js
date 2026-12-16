@@ -92,16 +92,19 @@ export function tournamentStoryDialogue(cs, event, random = Math.random, context
   else if (event === "interlude1" && chapter === 2) ids.push(`interlude1_2_ageha_${agehaServedVotes(context.progress)}`,
     "interlude1_2_mid", `interlude1_2_hajime_${hajimeServedState(cs)}`);
   // 第4章の提供後と調整1回目の後は、直前の途中順位（はじめの順位・先頭・持ち点の並び）だけを語る。
-  // なるが先頭と言うのは、実際になるが先頭のときだけ（正本「中間でなるが上回り、はじめが焦りそうになる」）。
+  // なるが先頭と言うのは、実際になるが先頭のときだけ（更新前に始めた途中の票ありの試合。正本は2026-12-12に「中盤、なるの甘い香りに客席が振り返り、はじめが焦りそうになる」へ改めた）。
   // 持ち点が同じで、その回の出来の差で上に出ているだけなら「先頭に並んだ」と言う（tied）。
   // はじめも同じ持ち点なら「並ばれた」、なるの方が多ければ「前に」と焦りかける（level）。
+  // 最終評価だけの試合（FVO03）は途中の票も順位も無い。なるの一台の出来が上のときだけ、客席の反応で焦りかける。
   else if (event === "interlude1" && chapter === 4) {
-    if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude1_4_naru${context?.tied ? "_tie" : ""}`,
+    if (context?.finalOnly) ids.push(`interlude1_4_final${context.naruAhead ? "_naru" : ""}`);
+    else if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude1_4_naru${context?.tied ? "_tie" : ""}`,
       `interlude1_4_naru_${context?.level ? "level" : "ahead"}`);
     else ids.push(`interlude1_4_${context?.rank === 1 ? "lead" : "chase"}`);
     ids.push("interlude1_4");
   } else if (event === "interlude2" && chapter === 4) {
-    if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude2_4_naru${context?.tied ? "_tie" : ""}`);
+    if (context?.finalOnly) { if (context.naruAhead) ids.push("interlude2_4_final_naru"); }
+    else if (context?.rank !== 1 && context?.leader === "naru") ids.push(`interlude2_4_naru${context?.tied ? "_tie" : ""}`);
     ids.push("interlude2_4");
   }
   // 第1章の優勝の流れは、ch1_tournament_judging の後にみんととアダムの待ち時間を読む（結果は言わない）。

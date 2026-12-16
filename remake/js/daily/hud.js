@@ -1,3 +1,4 @@
+import { portraitOnly } from "../core/portrait-mode.js";
 import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 // 日常パートの常時表示（日付・時間帯・所持金・体力・スマホ・MENU）。
 // 「次の大会まで あと◯日」は左上カードに出さない（#3033・オーナー指示 2026-11-09。ラベルが印に
@@ -18,7 +19,7 @@ import { isRainy } from "./weather.js";
 import { chapterDay, chapterDaysLeft, chapterFinalDay, chapterGoalLabel, departurePrep } from "../core/chapter-clock.js";
 import { growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
 import { unclaimedAwardCount } from "../core/awards.js";
-import { NODE_BY_ID, pathTo } from "../core/growth-board.js";
+import { NODE_BY_ID } from "../core/growth-board.js";
 import { boardPerks, LESSON_TUNING } from "../core/growth-effects.js";
 
 // 体力バーは従来幅の半分から、盤で増えた最大体力の分だけ伸ばす（#3821）。
@@ -80,6 +81,13 @@ function scheduleRecovery() {
 }
 
 // 地図で行き先を選んでいる間だけ、M キーで MENU を開く（MENU の中では M・Esc で閉じる）。
+// 地図と行動選びの縦ボタンには現在の章の操作を直接渡す。
+export function useHudAction(id) {
+  if (!layers.hud.classList.contains("show")) return;
+  if (id === "menu") handlers.menu?.();
+  else if (id === "lime") handlers.phone?.();
+}
+
 let menuKey = false;
 function installMenuKey() {
   if (menuKey) return;
@@ -94,7 +102,7 @@ function installMenuKey() {
     const button = layers.hud.querySelector(".hud-menu");
     if (!button) return;
     e.preventDefault();
-    button.click();
+    if (portraitOnly()) useHudAction("menu"); else button.click();
   });
 }
 
@@ -107,6 +115,7 @@ export function initHud(h) {
   clearTimeout(recoveryTimer);
   pendingRecovery = null;
   handlers = { ...handlers, ...h };
+  const direct = portraitOnly();
   dom = {
     area: el("div.dc-area", { text: HOME_CITY_EN }),
     dayLabel: el("span.dc-day-label", { text: "日付" }),
@@ -117,18 +126,16 @@ export function initHud(h) {
     // 所持金・大会まで・体力のラベルは文字を残し（読み上げ・説明用）、画面では ¥・🏆・♥ の印に置き換える（CSS・#2853）
     leftLabel: el("span.dc-label", { text: "次の大会まで" }),
     stamina: el("div.hud-stamina", [el("span.dc-label", { text: "体力" }), el("div.hud-stamina-meter", { style: { flex: `0 0 ${HUD_GAUGE_WIDTH}px` } }, [el("i.hud-bar", [el("span.gauge-track", [el("b")])])])]),
-    phone: el("button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
+    phone: el(direct ? "span.hud-lime" : "button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: direct ? null : () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
     // 経験値と次のレベルまで（SPEC 6.1a）。置き場所は情報カードの体力の下（REPORT P4・R5）
     exp: el("div.hud-exp", { hidden: true, dataset: { test: "hud-exp" } }, [
       el("span.hx-lv"), el("i.hud-bar.hx-bar", [el("b.hx-settled"), el("b.hx-today")]), el("small.hx-left"),
-      // 盤の目標までの火種（SPEC 6.1「火の番まで 火種6」）。目標が無い間は出さない
-      el("small.hx-target", { hidden: true, dataset: { test: "hud-target" } }),
     ]),
     // 未使用の火種の印。火の色・個数入りで、LIME の未読の赤丸と区別する（REPORT P5・R6）
     hidane: el("em.hidane-badge", { hidden: true, dataset: { test: "hud-hidane" } }),
     // まだ受け取っていないアワードのご褒美の数。LIME の未読と同じ赤丸に数字（2026-12-04 オーナー「メニューに達成した数がlimeとかみたいに1とか2とか」）
     award: el("em.award-badge", { hidden: true, dataset: { test: "hud-award" } }),
-    menu: el("button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
+    menu: el(direct ? "span.hud-menu" : "button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: direct ? null : () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
   };
   dom.menu.append(dom.hidane, dom.award);
   const moneyRow = el("div.dc-row.money", { title: "所持金" }, [el("span.dc-label", { text: "所持金" }), dom.money]);
@@ -150,7 +157,7 @@ export function initHud(h) {
     // 所持金が動いたらコインの音（バイト代・手当・賞金・買い物・運賃など全部ここを通る）。
     // 続けて動く時や、店の売り買いが自分でも SE.money を呼ぶ時は、音の側（audio.js の minGap）が1回にまとめる。
     SE.money();
-    if (!dom) return;
+    if (!dom || direct) return;
     const pop = el(`div.money-pop${delta < 0 ? ".minus" : ""}`, { text: `${delta > 0 ? "+" : "−"}${yen(Math.abs(delta))}` });
     dom.moneyRow.append(pop);
     setTimeout(() => pop.remove(), 1400);
@@ -202,24 +209,9 @@ function updateGrowth() {
   left.textContent = g.max ? "MAX" : "";
   left.hidden = !left.textContent;
   dom.exp.dataset.milestone = g.nextMilestone && !g.max ? "true" : "false";
-  renderTarget(view);
   const leftText = g.max ? `Lv.${g.level} MAX` : `次のレベルまで EXP ${g.left}${g.nextMilestone ? "（次は節目。火種のご褒美がある）" : ""}`;
   dom.exp.title = leftText;
   dom.exp.setAttribute("aria-label", dom.exp.title);
-}
-
-/** 盤で目標にしたマスまでの経路で使う火種の合計（手持ちとの差額ではない）。届いたら目標は盤の決定で外れる（SPEC 2.4） */
-function renderTarget(g) {
-  const target = dom.exp.querySelector(".hx-target");
-  const node = g.target ? NODE_BY_ID[g.target] : null;
-  if (!node) { target.hidden = true; target.textContent = ""; return; }
-  const name = node.kind === "stat" ? (node.notable ? "金のマス" : "マス") : node.kind === "gate" ? "色のマス" : node.name;
-  const { cost } = pathTo(node.id, new Set(g.nodes));
-  target.hidden = false;
-  // 情報カードは幅が狭いので、ゲージを潰さない短い印だけ出す。目標の名前は説明（title・読み上げ）で
-  target.textContent = `◎火種${cost}`;
-  target.title = `心得の盤の目標「${name}」までに使う火種${cost}（経路の合計）`;
-  target.setAttribute("aria-label", target.title);
 }
 
 export function showHud(v = true) {

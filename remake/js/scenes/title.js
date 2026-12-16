@@ -1,4 +1,5 @@
 // タイトル画面。
+import { portraitOnly } from "../core/portrait-mode.js";
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
@@ -7,7 +8,7 @@ import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
 import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
 import { peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
-import { readCycleMeta } from "../core/cycle-meta.js";
+import { CYCLE_META_KEY, readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
 import { playBgm, stopBgm, SE, applyVolumes } from "../core/audio.js";
 import { clearLog } from "../vn/engine.js";
@@ -16,7 +17,7 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
-import { fullscreenButton, openSaveTransfer, saveTransferRow } from "./save-transfer.js";
+import { fullscreenButton, openSaveTransfer } from "./save-transfer.js";
 
 async function loadFirstChapter() {
   try {
@@ -37,10 +38,9 @@ let titleRevision = 0;
  * リリース前に消す: remake/js/dev/ を消すときに、この関数と下の呼び出しも消す（README・debug-panel.js の注記）。
  */
 const DEBUG_TAPS = 5;
-function debugTapToggle(node) {
-  if (!node?.addEventListener) return;
+function createDebugTap() {
   let taps = 0, timer = 0;
-  node.addEventListener("click", () => {
+  return () => {
     taps += 1;
     clearTimeout(timer);
     timer = setTimeout(() => { taps = 0; }, 1500);
@@ -58,7 +58,7 @@ function debugTapToggle(node) {
       toast("デバッグの道具を消します");
       setTimeout(() => location.reload(), 900);
     }
-  });
+  };
 }
 
 function buildLabel() {
@@ -88,9 +88,9 @@ export function startPackageFromMeta(meta) {
 }
 
 const CYCLE_GROUPS = [
-  ["stats", "能力・経験値・心得の盤", "引き継ぐと大会の相手も強くなります（第3・4章）。"],
+  ["stats", "能力・経験値・心得の盤", "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。"],
   ["money", "所持金"],
-  ["items", "所持品"],
+  ["items", "所持品", "好感度でもらった贈り物も含みます。"],
   ["knowledge", "知識・記録"],
 ];
 let nextCycleStarting = false;
@@ -122,15 +122,16 @@ export async function openNextCycleOptions(meta) {
         onchange: (e) => { groups[key] = e.target.checked; },
       });
       input.checked = true;
-      const caption = note ? el("span", [label, el("small", [el("br"), note])]) : el("span", { text: label });
+      const caption = note ? el("span", [label, el("small.cycle-note", [el("br"), note])]) : el("span", { text: label });
       return el("label.cfg-row", [caption, input]);
     });
     const choice = await modal({
       title: `${nextCycle}周目をはじめる`,
-      body: el("div.cfg", [
-        el("p", { text: "能力・経験値・心得の盤と持ち物（好感度でもらった贈り物も）を引き継いで、出会いからもう一度はじめます。" }),
-        el("p", { text: "好感度・恋愛や出会いの記録は引き継がれず、新しく始まります。" }),
+      className: "cfg-modal",
+      body: el("div.cfg.cycle-options", [
+        el("p.cycle-lead", { text: `${pkg.fromCycle}周目から引き継ぐものを選んでください。` }),
         ...rows,
+        el("p.cycle-note", { text: "好感度や恋愛、出会いの記録は引き継がれません。物語は最初から始まります。" }),
       ]),
       options: [
         { label: "はじめる", value: true, primary: true, test: "cycle-start" },
@@ -170,8 +171,7 @@ export async function openNextCycleOptions(meta) {
     const freshPkg = startPackageFromMeta(freshMeta);
     const currentSave = peekResumeSaveEntry();
     if (!freshPkg
-      || freshMeta.carryPackage.fromCycleId !== meta.carryPackage.fromCycleId
-      || freshMeta.carryPackage.at !== meta.carryPackage.at
+      || JSON.stringify(freshMeta.carryPackage) !== JSON.stringify(meta.carryPackage)
       || currentSave?.key !== existing?.key || currentSave?.raw !== existing?.raw) {
       await modal({
         title: "周回開始",
@@ -198,6 +198,7 @@ export async function openNextCycleOptions(meta) {
 // メニューを閉じて描き直した時は、直前に選んでいた行へ戻す（設定を閉じたら CONFIG のまま）。
 let cursorTest = null;
 let keepCursor = false;
+let storageBound = false;
 let keysBound = false;
 let titleLive = () => false; // いま出ているタイトルが操作を受け付けているか（showTitle が差し替える）
 let refreshTitleSaves = () => {};
@@ -215,13 +216,19 @@ function setCursor(nodes, node, { focus = false, sound = false } = {}) {
   if (focus) node.focus?.({ preventScroll: true });
 }
 
+function bindTitleStorage() {
+  if (storageBound || typeof window.addEventListener !== "function") return;
+  storageBound = true;
+  window.addEventListener("storage", (event) => {
+    if (!titleLive()) return;
+    if (event.key !== null && event.key !== CYCLE_META_KEY && !SAVE_SLOTS.some(slot => slot.key === event.key)) return;
+    refreshTitleSaves();
+  });
+}
+
 function bindTitleKeys() {
   if (keysBound || typeof document.addEventListener !== "function") return;
   keysBound = true;
-  window.addEventListener("storage", (event) => {
-    if (!titleLive() || (event.key !== null && !SAVE_SLOTS.some(slot => slot.key === event.key))) return;
-    refreshTitleSaves();
-  });
   document.addEventListener("keydown", (e) => {
     if (!titleLive() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     // 確認・設定などの小窓や会話を開いている間は、そちらの操作（タイトルの上に重なる画面へ行くはずのキーを奪わない）
@@ -273,39 +280,27 @@ function overwriteProgressText(entry) {
   return `現在の進行${progress}が新しいオートセーブに置き換わります。`;
 }
 
+// #5186: showScreen の差し替えに合わせて、縦タイトルのデータも入れ替える。
+// 小窓・端末回転の間は残し、別の画面に移った後は古い操作や絵を参照しない。
+const verticalTitles = new WeakMap();
+export function getVerticalTitle() {
+  return verticalTitles.get(layers.screen.firstElementChild);
+}
+
 export function showTitle(preparedArt = null) {
+  const direct = portraitOnly() || document.documentElement?.dataset.look === "vertical"
+    && new URLSearchParams(location.search).get("verticalTitle") === "1";
   const revision = ++titleRevision;
   let leaving = false;
   const current = () => !leaving && revision === titleRevision && document.body.dataset.screen === "title";
   const refresh = () => { if (current()) { keepCursor = true; showTitle(); } };
   titleLive = current;
   layers.hud.classList.remove("show");
-  setBg(bgUrl("bg_title"), { instant: true });
+  // 共通の静止背景はギャラリーの角や場面転換で見える（紫タイル廃止・B案）。タイトル専用の絵はタイトル画面の中だけに閉じ、
+  // 裏の共通背景には暗色＋紋様を使う。
+  setBg(null, { instant: true, common: true });
   playBgm("title");
-  let latest = peekResumeSaveEntry();
-  const cycleMeta = readCycleMeta();
-  const cyclePkg = startPackageFromMeta(cycleMeta);
-  const menu = el("nav.title-menu");
-  const rows = []; // メニューの行（作った順）
-  // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
-  const item = (en, ja, fn, test, disabled = false, note = "") => {
-    const node = el("button.title-item", {
-      disabled: disabled || null, dataset: { test },
-      onclick: () => {
-        if (!current()) return;
-        setCursor(rows, node);
-        SE.uiDecide?.(); node.classList.add("is-picked"); fn();
-      },
-      onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
-      onfocus: () => setCursor(rows, node, { sound: node.matches(":focus-visible") }),
-    }, [
-      el("span.ti-en", { text: en }),
-      el("span.ti-ja", { text: ja }),
-      ...(note ? [el("span.ti-note", { text: note })] : []),
-    ]);
-    rows.push(node);
-    return node;
-  };
+  const item = (en, ja, run, test, disabled = false, note = "") => ({ en, ja, run, test, disabled, note });
   const loadGame = async (initialSlot) => {
     if (!current()) return;
     let chapter;
@@ -346,46 +341,143 @@ export function showTitle(preparedArt = null) {
         chapter.startNewGame(); // 開始後の本編の完了は待たない
       });
     }, "title-new");
-  const cycleItems = (cycleMeta?.unlocked === true ? [item("NEXT CYCLE", cyclePkg ? `${cyclePkg.fromCycle + 1}周目をはじめる` : "次の周目をはじめる", async () => {
-      const chapter = await loadFirstChapter();
-      if (!chapter || !current()) return;
-      const result = await openNextCycleOptions(cycleMeta);
-      if (!current()) return;
-      if (!result.started) { refresh(); return; }
-      leaving = true;
-      // startNextCycle が作った state のまま opening へ。
-      smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
-    }, "title-next-cycle")] : []);
-  const continueItem = item("CONTINUE", "つづきから", () => { if (latest) void loadGame(latest); }, "title-continue", !latest, saveHeadline(latest?.data));
+  // スタッフロール後に残る引き継ぎ用の記録と、物語を再開するセーブを区別する。
+  // 選択中に別タブで保存されても、表示したデータを基準に読み込み・上書き前の照合を行う。
+  let continueSource;
+  const continueItem = item("CONTINUE", "つづきから", chooseSave, "title-continue");
+  function updateContinue() {
+    const latest = peekResumeSaveEntry();
+    const meta = readCycleMeta();
+    const pkg = startPackageFromMeta(meta);
+    const headline = saveHeadline(latest?.data);
+    continueItem.disabled = !latest && !pkg;
+    continueItem.note = [headline, pkg && `${pkg.fromCycle + 1}周目へ`].filter(Boolean).join(" ／ ");
+    continueSource = { latest, meta, pkg, headline };
+  }
+  async function chooseSave() {
+    const { latest, meta, pkg, headline } = continueSource;
+    if (!pkg) return latest && loadGame(latest);
+    const choice = await modal({
+      title: "つづきから",
+      options: [
+        ...(latest ? [{
+          label: latest.key === SAVE_SLOTS[0].key ? "オートセーブ" : "セーブデータ",
+          sub: headline ? `${headline}から再開` : "保存したところから再開", value: "resume", primary: true, test: "continue-resume",
+        }] : []),
+        { label: "クリア後のデータ", sub: `${pkg.fromCycle}周目から引き継いで${pkg.fromCycle + 1}周目へ`,
+          value: "cleared", primary: !latest, test: "continue-cleared" },
+        { label: "戻る", value: "cancel", test: "continue-cancel" },
+      ],
+    });
+    if (!current()) return;
+    if (choice === "resume" && latest) return loadGame(latest);
+    if (choice !== "cleared") { refresh(); return; }
+    const chapter = await loadFirstChapter();
+    if (!chapter || !current()) return;
+    const result = await openNextCycleOptions(meta);
+    if (!current()) return;
+    if (!result.started) { refresh(); return; }
+    leaving = true;
+    clearLog();
+    // startNextCycle が作った state のまま opening へ。
+    smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: "dark", titleEntry: true });
+  }
+  updateContinue();
+  const galleryItem = item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery");
+  let dataButton;
+  const onlineAction = import("./cloud-save.js").then(async cloud => {
+    const open = await cloud.titleCloudSaveAction();
+    return open ? () => open(dataButton) : null;
+  }).catch(() => null);
+  const dataItem = item("DATA", "引き継ぎ&バックアップ", async () => {
+    // 接続設定の取得が遅い場合も、端末の引き継ぎは先に使える。
+    let timeout;
+    const openOnline = await Promise.race([
+      onlineAction,
+      new Promise(resolve => { timeout = setTimeout(() => resolve(null), 700); }),
+    ]);
+    clearTimeout(timeout);
+    if (current() && !layers.modal.classList.contains("show")) await openSaveTransfer({ onlineAction: openOnline });
+  }, "title-save-transfer");
   // EXTRA（あそびば・EXT01）は初めて斧投げを遊んだあと、タイトルに出る。
   const extraItems = extraUnlocked(extraPlayedNow())
     ? [item("EXTRA", "あそびば", () => openExtra({ reopenTitle: () => showTitle() }).then(refresh), "title-extra")]
     : [];
-  menu.append(newItem, ...cycleItems, continueItem, ...extraItems,
-    item(galleryLabel(), "ギャラリー", () => openGallery().then(refresh), "title-gallery"),
-    item("DATA", "引き継ぎ&バックアップ", openSaveTransfer, "title-save-transfer"),
+  const items = [newItem, continueItem, ...extraItems,
+    galleryItem,
+    dataItem,
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
-  );
+  ];
+  const art = preparedArt || currentArt || pickTitleArt();
+  bindTitleStorage();
+  if (direct) {
+    // #screen には場面の寿命を表す印だけ置く。横タイトルのボタン・キー処理・登場演出は作らない。
+    const owner = el("div", { hidden: true, dataset: { verticalTitle: "" } });
+    const model = {
+      items, revision: 0, version: buildLabel(), tapVersion: createDebugTap(),
+      logo: imgFileUrl("ui/ui_title_logo_rich.webp"), artUrl: "",
+      choose(row) {
+        if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
+        SE.uiDecide?.();
+        row.run();
+      },
+    };
+    // クラウド処理の間は DATA を無効にする。小窓で縦ボタンが外れてもタイトル自体は有効。
+    dataButton = {
+      get isConnected() { return owner.isConnected && current(); },
+      set disabled(value) { dataItem.disabled = value; model.revision++; },
+    };
+    refreshTitleSaves = () => {
+      updateContinue();
+      model.revision++;
+    };
+    verticalTitles.set(owner, model);
+    showScreen("title", owner);
+    displayArt(loaded => { model.artUrl = loaded.url; model.revision++; });
+    return;
+  }
+
+  const menu = el("nav.title-menu");
+  const rows = []; // メニューの行（作った順）
+  // 押した行は一瞬光らせる（.is-picked。確認や煙の幕が出る前から、押せたことが分かる）。
+  for (const { en, ja, run, test, disabled, note } of items) {
+    const node = el("button.title-item", {
+      disabled: disabled || null, dataset: { test },
+      onclick: () => {
+        if (!current()) return;
+        setCursor(rows, node);
+        SE.uiDecide?.(); node.classList.add("is-picked"); run();
+      },
+      onpointerenter: (e) => { if (e.pointerType !== "touch") setCursor(rows, node, { sound: !e.buttons }); },
+      onfocus: () => setCursor(rows, node, { sound: node.matches(":focus-visible") }),
+    }, [
+      el("span.ti-en", { text: en }),
+      el("span.ti-ja", { text: ja }),
+      ...(note ? [el("span.ti-note", { text: note })] : []),
+    ]);
+    rows.push(node);
+    menu.append(node);
+  }
 
   // カーソルの初期位置。決定を押すだけで本編へ入れるよう、いちばん使う行に置く。
   const byTest = (test) => rows.find((n) => n.dataset.test === test && !n.disabled);
-  const continueRow = continueItem;
+  dataButton = byTest("title-save-transfer");
+  const continueRow = rows.find(row => row.dataset.test === "title-continue");
   refreshTitleSaves = () => {
-    latest = peekResumeSaveEntry();
-    continueRow.disabled = !latest;
-    const text = saveHeadline(latest?.data);
+    updateContinue();
+    continueRow.disabled = continueItem.disabled;
+    const text = continueItem.note;
     const note = continueRow.querySelector(".ti-note");
     if (!text) note?.remove();
     else if (note) note.textContent = text;
     else continueRow.append(el("span.ti-note", { text }));
-    if (!latest && continueRow.classList.contains("is-current")) setCursor(rows, rows[0]);
+    if (continueRow.disabled && continueRow.classList.contains("is-current")) setCursor(rows, rows[0]);
   };
   const remembered = keepCursor ? byTest(cursorTest) : null;
   keepCursor = false;
   setCursor(rows, remembered || byTest("title-continue") || byTest("title-new"));
   bindTitleKeys();
 
-  const art = preparedArt || currentArt || pickTitleArt();
   // メニューを閉じただけの再描画（同じ絵の使い回し）は、フェードを繰り返さずそのまま置く。
   const reused = art === currentArt && document.body.dataset.screen === "title";
   const artNode = el("div.title-art", { "aria-hidden": "true", dataset: { character: art.character } });
@@ -420,17 +512,8 @@ export function showTitle(preparedArt = null) {
     }, true);
     globalThis.setTimeout?.(() => root.classList.add("is-ready"), 1650); // 行の登場（0.85s + 段差 + 0.34s）が終わるまで待つ
   }
-  debugTapToggle(root.querySelector(".title-ver"));
-  showScreen("title", root, {
-    onShown: () => {
-      import("./cloud-save.js").then(async cloud => {
-        const open = await cloud.titleCloudSaveAction();
-        if (!open || !current() || !root.isConnected) return;
-        const row = item("CLOUD", "クラウド保存", () => { void open(row); }, "cloud-save");
-        menu.append(row);
-      }).catch(() => {});
-    },
-  });
+  root.querySelector(".title-ver")?.addEventListener("click", createDebugTap());
+  showScreen("title", root);
   const brand = root.querySelector(".title-brand");
   const fallback = el("strong.title-logo-fallback", { text: "水煙前線 — EN:CODE", hidden: true });
   brand.append(fallback);
@@ -439,10 +522,7 @@ export function showTitle(preparedArt = null) {
   logo.addEventListener("error", fallbackLogo);
   if (logo.complete && !logo.naturalWidth) fallbackLogo();
   const requested = performance.now();
-  const place = (loaded) => {
-    // 幕の終了待ちでrootが未接続のときも、そのrootへ絵を準備する。
-    if (revision !== titleRevision) return;
-    currentArt = loaded;
+  displayArt(loaded => {
     artNode.dataset.character = loaded.character;
     artNode.dataset.art = loaded.file;
     artNode.style.backgroundImage = `url("${loaded.url}")`;
@@ -459,10 +539,19 @@ export function showTitle(preparedArt = null) {
     artNode.addEventListener("animationend", (e) => {
       if (e.animationName === "title-art-in" && timing._animStart != null) timing.animMs = Math.round(performance.now() - timing._animStart);
     });
-    loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
-  };
-  if (art.ready) place(art);
-  else prepareTitleArt(art).then(place);
+  });
+
+  function displayArt(render) {
+    const place = loaded => {
+      // 幕の終了待ちで未接続の場合も準備し、後から開いたタイトルには適用しない。
+      if (revision !== titleRevision) return;
+      currentArt = loaded;
+      render(loaded);
+      loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
+    };
+    if (art.ready) place(art);
+    else prepareTitleArt(art).then(place);
+  }
 }
 
 export async function openConfig(opts = {}) {
@@ -491,9 +580,9 @@ export async function openConfig(opts = {}) {
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
   const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
-  const autoSpeed = segRow("AUTO（自動で送る）の速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
+  const autoSpeed = segRow("自動送りの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
     String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
-  const skipMode = segRow("SKIPで飛ばす文", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
+  const skipMode = segRow("スキップする文章", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
     config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
@@ -526,7 +615,7 @@ export async function openConfig(opts = {}) {
   });
   const fullscreen = fullscreenButton();
   const heading = (text) => el("h4.cfg-heading", { text });
-  // よく触る順（音 → 文字と演出 → 画面）。セーブの書き出し／読み込みは端末の引っ越し用なので最後に置く（#4871）
+  // よく触る順（音 → 文字と演出 → 画面）。セーブの書き出し／読み込み・引き継ぎコードはタイトルの DATA だけに置く（#4871 オーナー決定 2026-12-06）
   return modal({
     title: "設定",
     body: el("div.cfg", [
@@ -541,10 +630,8 @@ export async function openConfig(opts = {}) {
       row("揺れ・閃光を減らす", reduceShake),
       row("一度見た演出を短く", shortSeen),
       ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
-      heading("セーブの引っ越し"),
-      saveTransferRow(),
     ]),
-    options: [{ label: "閉じる", value: true, primary: true, test: "cfg-close" }],
+    options: [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }],
     className: "cfg-modal",
     confirmSe: "uiDecide",
   });

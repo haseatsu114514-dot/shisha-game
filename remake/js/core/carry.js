@@ -4,6 +4,7 @@
 // 好感度・恋愛のキーは構造的に混入しない。
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { STAT_KEYS, cleanCoalStock, cleanRamuneStock } from "./state.js";
+import { SUMI_RIG } from "./home-rig-pick.js";
 import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 
 const clone = (v) => structuredClone(v);
@@ -38,7 +39,7 @@ export const STATE_KEY_RULES = {
   story: { verdict: "reset", note: "§2.4" },
   visits: { verdict: "reset", note: "§2.2" },
   visitedDay: { verdict: "reset", note: "§2.2" },
-  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。くじ限定の台（KJ05）だけリセット（§2.1）" },
+  owned: { verdict: "conditional", note: "購入・報酬品は引き継ぐ。好感度の締めくくりでもらった専用ハガル（gift）も引き継ぐ（台帳 NGC01）。借りた卓上台とくじ限定の台（KJ05）はリセット（§2.1）" },
   equip: { verdict: "conditional", note: "引き継いだ所持にある装備の枠だけ残す（§2.1）" },
   flavors: { verdict: "carry", note: "図鑑記録（§2.1）" },
   flavorMastery: { verdict: "carry", note: "系統ごとのXP（§2.1）" },
@@ -134,6 +135,10 @@ export const FLAG_EXACT_RULES = [
   ["_axe_bar_sighting_done", "progression"],
   ["_axe_lesson_done", "ui"],
   ["_axe_throw_unlocked", "person"],
+  ["_battle_intro_legacy", "progression"], // 夜の予定を延期できなかった旧保存の中間準備
+  ["_battle_promises", "person"], // 店主ごとの練習の約束。次の周回では改めて誘われる
+  ["_battle_chapter_wins", "person"], // 章ごとの対戦済み記録
+  ["_battle_wins", "person"], // ライバルとの1対1バトルの勝利記録（心得の盤のライバルマスの解放）。周回では改めて挑む
   ["_board_starter_given", "ui"],
   ["_board_tutorial_done", "ui"],
   ["_stamina_red_tutorial_done", "ui"],
@@ -165,6 +170,9 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_city_visit_kumicho", "person"],
   ["_ch2_city_visit_kuraudo", "person"],
   ["_ch2_cleared", "progression"],
+  ["_ch2_clinic_asked_deadline", "progression"], // 耳鼻科で大会までに戻るかを聞いた（ch2_ent_clinic）。夜にスミさんへ伝える一行で返す
+  ["_ch2_clinic_promised", "progression"], // DAY5に受診をスミさんへ約束した（ch2_slump_taste）。耳鼻科の書き出しで返す
+  ["_ch2_clinic_resisted", "progression"], // DAY5に「でも、大会が……」と返した（ch2_slump_taste）。耳鼻科の書き出しで返す
   ["_ch2_coal_role_coals", "progression"],
   ["_ch2_coal_role_plate", "progression"],
   // #3097 PR-B: 行き帰りの電車の小品（chapters/ch2-commute.js）。読んだ日と各回の既読。window_sent は写真をつむぎへ送った（後日の LIME の条件）
@@ -186,8 +194,12 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_eve_done", "progression"],
   ["_ch2_followup_done", "progression"],
   ["_ch2_halloween_active", "progression"],
+  ["_ch2_kanzaki_rule_alone", "progression"], // 神崎の「炭替えは二人で」に一人で回すと返した（ch2_kumicho_greeting）。DAY6の炭替えで返す
+  ["_ch2_kanzaki_rule_ask", "progression"], // 同じく「疲れてる日は声をかける」と返した
   ["_ch2_kumicho_public_reveal", "person"],
   ["_ch2_last_yuzugaya_day", "progression"],
+  ["_ch2_light_heat_first", "progression"], // DAY6の軽めの一台を温度から見た（ch2_title_customer_back）。県大会の作業台で返す
+  ["_ch2_light_smoke_first", "progression"], // 同じく煙の量から見た
   ["_ch2_morning_departed", "progression"],
   ["_ch2_stay_local_since", "progression"],
   ["_ch2_naru_hurt", "person"],
@@ -196,6 +208,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_naru_warm_done", "person"],
   ["_ch2_naru_warm_flavor", "person"],
   ["_ch2_no_audience", "progression"],
+  ["_ch2_notebook_pocket", "progression"], // DAY4の満席の手伝いで、ノートをポケットに差した（ch2_full_house_help）
+  ["_ch2_notebook_shelf", "progression"], // 同じく棚に置いたまま手伝った
   ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）。大会の加点にはしない
   ["_ch2_preparation_started", "progression"],
   ["_ch2_preview_seen", "progression"],
@@ -228,6 +242,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_revisit_done", "progression"],
   ["_ch2_rules_read", "progression"],
   ["_ch2_samechan_judge", "progression"],
+  ["_ch2_score_guest_deleted", "progression"], // スマホの採点表の「客」を消した（ch2_phone_score_sheet）。県大会の講評のあとで返す
+  ["_ch2_score_guest_kept", "progression"], // 同じく空欄のまま残した
   ["_ch2_scout_seen", "progression"],
   ["_ch2_scout_tasting", "progression"],
   ["_ch2_strawberry_sample_given", "progression"],
@@ -243,6 +259,15 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_vibes_understood", "progression"],
   ["_ch3_aftermath", "progression"],
   ["_ch3_cleared", "progression"],
+  // 第3章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch3_coffee_black", "progression"], // mukai初日のコーヒーをブラックで飲んだ → 大会後のラテ
+  ["_ch3_coffee_sugar", "progression"], // 同じく砂糖を一つ入れた
+  ["_ch3_farewell_ask", "progression"], // 出発前夜「口より目」に、分からない時は聞くと答えた → mukai到着・帰郷後の報告
+  ["_ch3_farewell_watch", "progression"], // 同じく、見てくると答えた
+  ["_ch3_memo_ash", "progression"], // 東京の店でノートの温度の隣に灰の色を書いた → 鉄の煙
+  ["_ch3_memo_time", "progression"], // 同じく吸っていた時間を書いた
+  ["_ch3_sumi_croquette", "progression"], // 耳鼻科の帰りにスミの分もコロッケにした → 出発前夜
+  ["_ch3_sumi_menchi", "progression"], // 同じくスミの分をメンチカツにした
   ["_ch3_delivery_ayatori", "person"],
   ["_ch3_delivery_offer", "progression"],
   ["_ch3_delivery_return", "progression"],
@@ -257,6 +282,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
+  ["_ch3_volk_umbrella", "progression"], // 鉄の煙の貸し傘。1 は借りている、2 は返した
   ["_petit_count", "progression"], // プチ修羅場（core/petit-shuraba.js）。読んだ数・最後に読んだ日・読んだ場面。周回では持ち越さない
   ["_petit_last_day", "progression"],
   ["_petit_seen_cinema", "progression"],
@@ -284,6 +310,7 @@ export const FLAG_EXACT_RULES = [
   ["_tonari_floor_tutorial", "progression"], // 店番のチュートリアル（TFL64）を済ませた（飛ばした）。周回では持ち越さない
   ["_shift_through_night", "progression"], // 店番（昼から夜まで・2コマ。TFL62）を済ませた日。夜の約束は仕事の後に向かう
   ["_ch3_naru_party_ready", "progression"],
+  ["_ch3_naru_reply_meal", "person"], // 第3章のなるへの報告で「帰ったら、一緒に飯を」を選んで読み終えた。第4章の出発前の来店で一緒に食べる（#5257）
   ["_ch3_pizza_party", "progression"],
   ["_minto_calling_paid", "progression"],
   ["_ch3_prep", "progression"],
@@ -293,6 +320,7 @@ export const FLAG_EXACT_RULES = [
   // 第3章の来店後に届くLIMEの既読条件（#3097）。
   ["_ch3_read_ch3_mashiro_play_1", "progression"],
   ["_ch3_read_ch3_mashiro_play_2", "progression"],
+  ["_ch3_read_ch3_mukai_after_tournament", "progression"],
   ["_ch3_read_ch3_mukai_latte_cat", "progression"],
   ["_ch3_read_ch3_mukai_no_hat", "progression"],
   ["_ch3_read_ch3_ayatori_bakery", "progression"],
@@ -347,6 +375,16 @@ export const FLAG_EXACT_RULES = [
   ["_ch4_sheikh_revealed", "progression"],
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
+  // 第4章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch4_chair_offer", "progression"], // 市場で旅装の男にも椅子を引いた → 大会前夜の路地裏
+  ["_ch4_chair_sit", "progression"], // 同じく、引かれた椅子に座った
+  ["_ch4_gold_coal", "progression"], // スークで金色の箱の炭を一個買った → 宿で割る・帰国後のスミさん
+  ["_ch4_hall_coal_moved", "progression"], // 練習会場で冷房が止まった時、炭を一つ離した → 世界大会の調整の前
+  ["_ch4_hall_waited", "progression"], // 同じく、冷房が戻るまで測った
+  ["_ch4_meal_honest", "progression"], // 出発前の特訓で、夜はまだ残すと答えた → 宿の電話のスミさん
+  ["_ch4_naru_shirt_white", "progression"], // スークで、なるに白の方がらしいと言った → 前夜祭の入口
+  ["_ch4_wang_check", "progression"], // 前夜祭で王煙楼に「明日、確かめてください」と答えた → 大会の朝の控室
+  ["_ch4_wang_honest", "progression"], // 同じく、まだ待たせる方だと答えた
   ["_ch5", "progression"],
   ["_ch5_noor_calls", "progression"], // 第5章の地元の家で休んだ時に読んだ、恋人のヌールのテレビ電話（場面ID→読んだ日。chapters/ch5-noor-calls.js・#4640）。周回では持ち越さない
   ["_ch5_cleared", "progression"],
@@ -356,15 +394,20 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_staff_roll_done", "progression"],
   ["_ch5_sumi_trial", "progression"], // 第5章の決戦前の実制作練習（閉店後にスミさんが吸う一台・#2020 F。chapters/ch5-sumi-trial.js）。周回では作り直す
   ["_ch5_tokyo_attic", "progression"],
+  ["_ch5_tokyo_breakfast_day", "progression"],
   ["_ch5_tokyo_van", "progression"], // 初回の東京行き配送便に乗せてもらう会話を読み終えた（ch5-tokyo.js）
   ["_ch5_dubai_letter", "progression"],
   ["_ch5_dubai_letters", "progression"], // 読んだドバイ招待状の通数（ch5-travel.js）
   ["_ch5_dubai_ticket", "progression"], // 招待状に同封された往復切符の所持（ch5-travel.js）
   ["_ch5_dubai_back_day", "progression"], // ドバイから帰国した通算日（ch5-travel.js）
   ["_ch5_dubai_guest", "progression"],
+  ["_ch5_sheikh_grape", "progression"], // シェイクの最後の手紙への返事。次の到着時に額の中の絵が変わる
+  ["_ch5_sheikh_water", "progression"],
+  ["_ch5_sheikh_bag", "progression"],
   ["_ch5_dubai_talks", "progression"],
   ["_ch5_dubai_flights", "progression"],
   ["_ch5_dubai_camel_again", "progression"], // 第5章のラクダレース場の再会を読んだ（chapters/ch5-dubai.js）
+  ["_ch5_dubai_camel_photo", "progression"], // 第5章で再訪したレース場で、ハビーバの写真を見た
   ["_ch5_dubai_camel_meet", "progression"], // 第5章の店先でファーリスに会い（会い直し）、翌朝のレースに誘われた（第4章で走っていない人・2026-11-07）
   ["_ch5_camel_known", "progression"], // 第5章の店先の場面で第4章の段階を出し分ける一時の印（chapters/ch5-dubai.js。再生の前に立て、後で消す）
   ["_ch5_dubai_dunes_again", "progression"], // 第5章の砂丘の前の再会を読んだ
@@ -374,6 +417,13 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_party_sumi_cover", "progression"], // 打ち上げの修羅場の後にスミさんの締めを読んだ（chapters/ch5-party.js・#4690）
   ["_ch5_shop_talks", "progression"],
   ["_ch5_catering", "progression"], // 第5章の出張シーシャの依頼（次に届く日・今の依頼・作った回数。chapters/ch5-catering-model.js）。くじ券そのものは kujiTickets（GCH25 から持ち越す）
+  // 第5章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch5_face_evening", "progression"], // 新人編の初日、はじめの猫の顔を「閉店前は、だいたい」と答えた（三人目の場面で返る）
+  ["_ch5_face_kept", "progression"], // 同じく、描き直そうかと聞いて「そのままでいい」と言われた
+  ["_ch5_cat_timer", "progression"], // ノートの名前で、つむぎが好きな猫にタイマーの横の猫を選んだ（勝負の朝の黒板で返る）
+  ["_ch5_cat_dragon", "progression"], // 同じく、龍の煙を尻尾にした猫を選んだ
+  ["_ch5_doctor_smoke", "progression"], // C.STATIONで博士に「むせない台」のことを言った（勝負の後の共作で返る）
+  ["_ch5_doctor_light", "progression"], // 同じく、器具の青い光のことを聞いた
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],
@@ -396,7 +446,7 @@ export const FLAG_EXACT_RULES = [
   ["_city_guest_day", "progression"],
   ["_coal_cube_learned", "unlock"], // キューブ炭の授業（M-W1）
   ["_coal_four_unlocked", "unlock"], // 炭の4点置き（M-W2）
-  ["_coal_mix_unlocked", "unlock"], // フラット炭とキューブ炭の混ぜ置き（M-W2）
+  ["_coal_mix_unlocked", "unlock"], // 旧版の解放記録。現行の炭選びでは参照しない。
   ["_cold_pending", "pending"],
   ["_confession_due", "pending"],
   ["_confession_go", "person"],
@@ -615,6 +665,8 @@ export const FLAG_EXACT_RULES = [
   ["_private_night_char", "progression"],
   ["_private_night_day", "progression"],
   ["_kuraudo_melty_greeting", "person"],
+  ["_kuraudo_moonflower_listen", "person"], // ♥1「月光花」で「サビ以外も聴く」を選んだ（#5258）
+  ["_kuraudo_moonflower_scene", "person"], // ♥1「月光花」で「夜の景色が浮かんだ」を選んだ（#5258）
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],
@@ -671,6 +723,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_seen_cafe_ch2_taste", "progression"],
   ["_spot_seen_cafe_uezono_break", "person"],
   ["_spot_seen_cafe_master_quiz", "progression"],
+  ["_spot_follow_cafe_master_quiz", "progression"],
   ["_spot_seen_cafe_naru_break", "person"],
   ["_spot_seen_cafe_naru_rio", "person"],
   ["_spot_seen_ch1_tsumugi_low_water", "person"],
@@ -688,6 +741,7 @@ export const FLAG_EXACT_RULES = [
   ["_spot_seen_choizap_minto", "person"],
   ["_spot_seen_choizap_naru", "person"],
   ["_spot_seen_choizap_oldman", "progression"],
+  ["_spot_follow_choizap_oldman", "progression"],
   ["_spot_seen_cs_ch2_candy", "progression"], // #3097 第2弾
   ["_spot_seen_cs_ch2_haze", "progression"],
   ["_spot_seen_cs_ch2_new_staff", "progression"], // #3097 第1弾
@@ -714,6 +768,7 @@ export const FLAG_EXACT_RULES = [
   ["_sumi_double_apple_received", "person"],
   ["_sumi_rig_home_seen", "progression"],
   ["_sumi_rig_received_day", "progression"],
+  ["_sumi_rig_returned", "progression"],
   // 凛想が味の不調に気づいた回（第2章）を読んだか。第3・4章の出発前の凛想の会話が分岐に使う（data/dialogue/ch3_ch4_home.json）
   ["_talk_seen_ch2_rio_taste", "person"],
   // なるの看板の電球の回（第2章）を読んだか。休業の夜の消えた看板と、第4章の到着で再開後の看板を一言返す分岐に使う（STK81・STK85）
@@ -941,9 +996,9 @@ export function buildCarryPackage(s) {
   data.reel = clone(s?.reel ?? {});
   data.kujiTickets = Number.isInteger(s?.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0; // 旧券の換算分（#4775）も切り捨てない
   data.best = clone(s?.best ?? {});
-  // 装備: くじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
+  // 装備: 借りた卓上台とくじ限定の台（KJ05）を除いた所持を引き継ぐ。好感度の締めくくりでもらった専用ハガルも引き継ぐ（NGC01）。
   // 装備中の枠も、残った所持にあるものだけを残す（空いた枠を既定装備に戻すのは周回開始側の仕事で、ここでは枠ごと落とす）。
-  const dropped = new Set(KUJI_ONLY_EQUIPMENT);
+  const dropped = new Set([SUMI_RIG, ...KUJI_ONLY_EQUIPMENT]);
   data.owned = (Array.isArray(s?.owned) ? s.owned : []).filter((id) => !dropped.has(id));
   const ownedSet = new Set(data.owned);
   data.equip = Object.fromEntries(Object.entries(s?.equip ?? {}).filter(([, id]) => ownedSet.has(id)));

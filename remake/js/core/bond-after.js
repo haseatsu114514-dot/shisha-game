@@ -130,13 +130,15 @@ export const BOND_AFTER = Object.freeze({
 export const BOND_AFTER_SCENE_IDS = Object.freeze(Object.values(BOND_AFTER)
   .flatMap(item => [...item.scenes.map(scene => scene.id), ...item.shorts]));
 
-/** 締めくくりを友人として迎えた人か（恋人・恋愛ルートは除く）。 */
-export function bondAfterEligible(value, id) {
+/** 締めくくり後の友人交流。友情で締めくくった人と、告白を断って友達のままの人。
+ * 恋愛ルートの人は告白を待つ（第5章で迎えた締めくくりも同じ・RMC01。ましろの休日のお茶も第5章の東京で届く・RMC05）。 */
+export function friendFinaleReached(value, id) {
   const finale = value?.finales?.[id];
-  if (!BOND_AFTER[id] || !finale) return false;
-  if ((value.lovers || []).includes(id)) return false;
+  if (!finale || (value.lovers || []).includes(id)) return false;
   return finale.route === "friend" || !!value.flags?.[`_friend_${id}`];
 }
+
+export const bondAfterEligible = (value, id) => !!BOND_AFTER[id] && friendFinaleReached(value, id);
 
 const readList = (value, id) => {
   const list = value?.flags?.[FLAG]?.[id];

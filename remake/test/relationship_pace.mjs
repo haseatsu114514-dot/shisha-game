@@ -22,10 +22,20 @@ await page.addInitScript(() => { try { localStorage.setItem("suien_floor", "inst
 const errors = []; page.on("pageerror", e => errors.push(e.message));
 const actions = [], snapshots = []; let currentThread = null, lastKey = "", lastProgress = Date.now();
 async function press(selector) {
-  const node = page.locator(selector).first();
-  if (!await node.count() || !await node.isVisible() || !await node.isEnabled()) return false;
-  try { if (touch) await node.tap({ timeout: 1500 }); else await node.click({ timeout: 1500 }); return true; }
-  catch { return false; } // A changing screen can retire an optional control before input.
+  // 盤を閉じる途中などにボタンが消えても、次の画面の同名ボタンを待ったり押したりしない。
+  const node = await page.$(selector);
+  if (!node) return false;
+  try {
+    if (!await node.isVisible() || !await node.isEnabled()) return false;
+    if (touch) await node.tap({ timeout: 1500 });
+    else await node.click({ timeout: 1500 });
+    return true;
+  } catch (error) {
+    if (error.name === "TimeoutError" || !await node.evaluate(el => el.isConnected)) return false;
+    throw error;
+  } finally {
+    await node.dispose();
+  }
 }
 try {
   await page.goto(base); await page.locator('[data-test="title-new"]').waitFor();

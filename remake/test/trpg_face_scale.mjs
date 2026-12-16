@@ -17,16 +17,56 @@ function cropStats(frame) {
 }
 
 test("costume frames cover every wired role with a consistent face scale", () => {
-  assert.equal(frames.length, 125);
   const keys = new Set(frames.map(f => `${f.scenario}/${f.character}/${f.role_id}`));
-  for (const key of COSTUME_KEYS) {
-    assert.ok(keys.has(key), `missing crop for ${key}`);
-  }
+  assert.equal(frames.length, keys.size, "each costume has exactly one crop");
+  assert.deepEqual(keys, COSTUME_KEYS, "every costume key has its matching crop");
   for (const rec of frames) {
     const s = cropStats(rec);
     assert.ok(Math.abs(s.cheek - FACE_FRAC) < 0.03, `${rec.file} cheek frac ${s.cheek}`);
     assert.ok(Math.abs(s.eye - EYE_Y) < 0.03, `${rec.file} eye line ${s.eye}`);
     assert.ok(Math.abs(s.cx - 0.5) < 0.03, `${rec.file} face center ${s.cx}`);
+  }
+});
+
+test("costume hair gaps follow the art across portrait sizes without cutting eyes or clothing", async () => {
+  const { bustFrameStyle, clipHairGaps } = await import("../js/trpg/face-crops.js");
+  // Ray through a source pixel center, using the same even-odd rule as the CSS clip.
+  function hidden(face, x, y) {
+    let inside = false;
+    for (const points of face.hair_gaps || []) {
+      for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
+        const y1 = points[i + 1], y2 = points[j + 1];
+        if ((y1 > y) !== (y2 > y) && x < points[i] + (points[j] - points[i]) * (y - y1) / (y2 - y1)) inside = !inside;
+      }
+    }
+    return inside;
+  }
+  for (const frame of frames) {
+    const { face, file, src } = frame;
+    const clip = clipHairGaps({}, face).clipPath;
+    assert.equal(costumeIconStyle(frame).clipPath, clip, file);
+    assert.equal(bustFrameStyle(face, frame.character).clipPath, clip, file);
+    if (!face.hair_gaps) {
+      assert.equal(clip, undefined, file);
+      continue;
+    }
+    assert.match(clip, /^polygon\(evenodd,/);
+    assert.deepEqual(src, [896, 1200], file);
+    for (const points of face.hair_gaps) {
+      assert.ok(points.length >= 6 && points.length % 2 === 0, file);
+      assert.ok(points.every((v, i) => Number.isFinite(v) && v >= 0 && v <= src[i % 2]), file);
+    }
+    for (const eye of [face.eye_l, face.eye_r]) assert.ok(!hidden(face, ...eye), file);
+  }
+  for (const [id, role, paper, keep] of [
+    ["hajime", "apprentice", [[388, 132], [389, 177]], [[457, 159]]],
+    ["adam", "nico", [[349, 132], [392, 220], [500, 183]], [[430, 160]]],
+    ["tsumugi", "luca", [[363, 418], [366, 424], [424, 442], [516, 412]], [[362, 394], [423, 447], [485, 438]]],
+  ]) {
+    const key = resolvedCostumeKey("regular-harbor", id, role);
+    const { face } = frames.find(f => [f.scenario, f.character, f.role_id].join("/") === key);
+    for (const [x, y] of paper) assert.ok(hidden(face, x + 0.5, y + 0.5), `${key} paper ${x},${y}`);
+    for (const [x, y] of keep) assert.ok(!hidden(face, x + 0.5, y + 0.5), `${key} art ${x},${y}`);
   }
 });
 
@@ -131,9 +171,11 @@ test("extended cast (sai, regulars), regular-table costume aliases, speaker bust
   const typical = bustTypicalWidths(keyed);
   for (const f of frames) {
     const st = bustFrameStyle(f.face, f.character, typical[f.character], { faceFrac: 0.24, eyeFrac: 0.4, forImg: true });
-    const wPx = 232 * parseFloat(st.width) / 100;
-    const figTop = 318 * parseFloat(st.top) / 100 - (f.face.eye_y - f.face.figtop) * (wPx / f.src[0]);
-    assert.ok(figTop >= 0, `${f.file} head/hat clipped in 232x318 dock: ${figTop}`);
+    for (const [width, height] of [[232, 318], [0.86 * 318, 318]]) {
+      const wPx = width * parseFloat(st.width) / 100;
+      const figTop = height * parseFloat(st.top) / 100 - (f.face.eye_y - f.face.figtop) * (wPx / f.src[0]);
+      assert.ok(figTop >= 0, `${f.file} head/hat clipped in ${width}x${height} dock: ${figTop}`);
+    }
     const match = /translate\(-([\d.]+)%,/.exec(st.transform);
     assert.ok(match && Math.abs(parseFloat(match[1]) - (f.face.cx / f.src[0] * 100)) < 0.01);
   }

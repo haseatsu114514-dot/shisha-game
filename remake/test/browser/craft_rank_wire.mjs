@@ -189,17 +189,21 @@ await suite('craft-rank-wire', async check => {
       const cs = session.newSession('rehearsal');
       cs.holes = { score: 95 };
       cs.heat = { score: 95, heatPower: 75 };
+      // 章別の弾幕には中央を通らない波がある。静止中の心に向かう練習の弾で、被弾時のランクを検証する。
+      cs.stage = 'practice';
       cs.steamSeconds = 90;
       const b = session.openBench(cs, { steps: CRAFT_STEPS });
       await b.ready;
       window.steamCheck = { cs, penalty: STEAM_TUNING.hitPenalty };
       void runSteamDodge(cs);
     });
-    await page.locator('.vtc-rank-meter').waitFor();
+    await page.locator('.vtc-rank-box').waitFor();
     const readings = await page.evaluate(() => new Promise(resolve => {
       const source = document.querySelector('.craft-rank-meter i');
-      const portrait = document.querySelector('.vtc-rank-meter i');
+      const portraitBox = document.querySelector('.vtc-rank-box');
       const read = bar => parseFloat(bar.style.width);
+      // #5350: 縦画面は横ゲージを出さず、同じ量をランクの字の染め上げ（data-fill=0..1）で表す。
+      const readPortrait = () => parseFloat(portraitBox.dataset.fill) * 100;
       const start = read(source);
       let before = start;
       let hit;
@@ -208,16 +212,16 @@ await suite('craft-rank-wire', async check => {
         // The live hit count is published with the source rank update, independently of the hit animation.
         if (!hit && window.steamCheck.cs.steamLive?.hits > 0) hit = { before, after };
         before = after;
-        if (!hit || read(portrait) !== hit.after) return;
+        if (!hit || Math.abs(readPortrait() - hit.after) > .001) return;
         observer.disconnect();
-        resolve({ start, ...hit, portrait: read(portrait), grade: document.querySelector('.vtc-rank').getAttribute('aria-label'), sourceGrade: document.querySelector('.craft-rank').dataset.grade });
+        resolve({ start, ...hit, portrait: readPortrait(), grade: document.querySelector('.vtc-rank').getAttribute('aria-label'), sourceGrade: document.querySelector('.craft-rank').dataset.grade });
       });
       observer.observe(source, { attributes: true, attributeFilter: ['style'] });
-      observer.observe(portrait, { attributes: true, attributeFilter: ['style'] });
-      setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: read(portrait) }); }, 45000);
+      observer.observe(portraitBox, { attributes: true, attributeFilter: ['data-fill'] });
+      setTimeout(() => { observer.disconnect(); resolve({ start, ...hit, portrait: readPortrait() }); }, 45000);
     }));
     assert(readings.before > readings.start && readings.after < readings.before, JSON.stringify(readings));
-    assert.equal(readings.after, readings.portrait);
+    assert(Math.abs(readings.after - readings.portrait) < .001, JSON.stringify(readings));
     assert.equal(readings.grade, '制作ランク ' + readings.sourceGrade);
     await page.locator('[data-test="vt-craft-result"]').waitFor({ timeout: 45000 });
     const result = await page.evaluate(async () => {
@@ -228,7 +232,7 @@ await suite('craft-rank-wire', async check => {
       const band = cumulativeRankWindow(cs, DB.flavorById, 'steam');
       const expectedMeter = 100 * Math.min(1, Math.max(0, (band.value - band.from) / (band.to - band.from)));
       return { expectedMeter, hits: cs.steam.hits, expected: Math.max(0, 100 - cs.steam.hits * penalty), actual: cs.steam.score,
-        progress: parseFloat(document.querySelector('.vtc-rank-meter i').style.width) };
+        progress: parseFloat(document.querySelector('.vtc-rank-box').dataset.fill) * 100 };
     });
     assert(result.hits > 0, JSON.stringify(result));
     assert.equal(result.actual, result.expected);
@@ -251,11 +255,23 @@ await suite('craft-rank-wire', async check => {
     await page.locator('[data-test="water-pour"]').waitFor({ state: 'attached' });
     for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise(requestAnimationFrame));
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable', 'no rank before the first pour');
-    assert.equal(await page.locator('.vtc-rank-meter').isHidden(), true);
+    assert.equal(await page.locator('.vtc-rank-meter').count(), 0, '#5350: 縦画面に横ゲージは無い（染め上げが代わり）');
+    assert.equal(await page.locator('.vtc-rank-box').getAttribute('data-fill'), '0', 'no dye before the first pour');
     const button = label => page.locator('[data-test="vt-craft"] button', { hasText: label });
     if (await button('やってみる').isVisible()) await button('やってみる').click();
     await button('注ぐ').hover();
+    await page.evaluate(() => {
+      const box = document.querySelector('.vtc-rank-box');
+      window.waterDye = new Set();
+      const observer = new MutationObserver(() => {
+        const value = Number(box.dataset.fill);
+        if (value > 0 && value < .99) waterDye.add(value);
+        if (value >= .99) observer.disconnect();
+      });
+      observer.observe(box, { attributes: true, attributeFilter: ['data-fill'] });
+    });
     await page.mouse.down(); await page.waitForTimeout(2600); await page.mouse.up();
+    assert(await page.evaluate(() => waterDye.size >= 3), 'the water rises through several distinct dye levels');
     await page.waitForFunction(() => document.querySelector('.craft-rank').dataset.grade === 'D');
     await button('決定').click();
     const changes = await page.evaluate(async () => {
@@ -277,6 +293,150 @@ await suite('craft-rank-wire', async check => {
     assert(rise >= 0 && !changes.seen[rise].confirmed, `the rank rises during the foil, before it is confirmed: ${JSON.stringify(changes)}`);
     assert(changes.seen.slice(rise).every(({ grade }) => grade === 'C'), `confirming the foil keeps the reached rank: ${JSON.stringify(changes)}`);
     assert.equal(changes.portrait, '制作ランク C');
+    await page.locator('.vtc-rank-box[data-grade="C"] .vtc-rank-picture').waitFor();
+    assert.equal(await page.locator('.vtc-steps li.now b').textContent(), '穴あけ');
+
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+
+  // 工程終了の自動遷移がない配置選びで、銀地と染めの両方が全段で読めることを確認。
+  await check('portrait-rank-dye', async page => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(async () => {
+      (await import('./js/core/state.js')).newGame();
+      const session = await import('./js/craft/session.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const cs = session.newSession('rehearsal');
+      cs.foilOptIn = true;
+      await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
+      const { runHoles } = await import('./js/craft/holes.js');
+      void runHoles(cs);
+    });
+    await page.locator('.vtc-steps li.now').waitFor();
+    await page.evaluate(() => document.querySelector('.vtc-intro-skip')?.click());
+    const silhouettes = new Set();
+    for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
+      await page.evaluate(value => {
+        const source = document.querySelector('.craft-rank');
+        source.dataset.grade = value;
+        source.title = '制作ランク ' + value;
+        const meter = source.querySelector('.craft-rank-meter');
+        meter.hidden = false;
+        meter.firstElementChild.style.width = '50%';
+      }, grade);
+      const box = page.locator('.vtc-rank-box[data-grade="' + grade + '"]');
+      await box.locator('.vtc-rank-picture').waitFor();
+      assert.equal(await box.getAttribute('data-fill'), grade === 'SSS' ? '1' : '0.5');
+      const lighting = page.locator('.vtc-rank-light');
+      assert.equal(await lighting.getAttribute('data-grade'), grade);
+      const moving = await lighting.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
+        [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
+      assert.deepEqual(moving, [], grade + ' reduced motion: ' + JSON.stringify(moving));
+      // 動きを抑えても段ごとに違う形が残る。色を無視し、縮小した光の透過度で比較。
+      const alpha = await lighting.locator('canvas').evaluate(pattern => {
+        const sample = document.createElement('canvas');
+        sample.width = 16;
+        sample.height = 20;
+        const ctx = sample.getContext('2d');
+        ctx.drawImage(pattern, 0, 0, 16, 20);
+        return Array.from(ctx.getImageData(0, 0, 16, 20).data.filter((_, i) => i % 4 === 3));
+      });
+      if (grade === 'B') {
+        assert(alpha.some((a, i) => i % 16 < 4 && a > 32), 'B lights the left edge');
+        assert(alpha.some((a, i) => i % 16 >= 12 && a > 32), 'B lights the right edge');
+      }
+      const silhouette = alpha.join(',');
+      assert(!silhouettes.has(silhouette), grade + ' has distinct background lighting');
+      silhouettes.add(silhouette);
+      assert.equal(await page.locator('.vtc-rank-previous').count(), 0);
+      const active = await box.evaluate(node => node.getAnimations({ subtree: true }).map(a =>
+        [a.effect.target.className, a.transitionProperty || a.animationName, a.effect.getTiming().duration]));
+      assert.deepEqual(active, [], grade + ' reduced motion: ' + JSON.stringify(active));
+      if (grade === 'A') {
+        // 原画484pxの中央ではなく、大文字（98〜417px）の中央に液面が来る。
+        const cut = await box.locator('.vtc-rank-fill-art').evaluate(node =>
+          parseFloat(getComputedStyle(node).clipPath.slice('inset('.length)));
+        assert(Math.abs(cut * 484 / 100 - 257.5) < .1, 'Aromatic at 50%');
+      }
+    }
+
+    // 同じ作業台のまま降格→回復→飛び級。見た目の寿命はアニメーションの終了に合わせる。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const states = await page.evaluate(async () => {
+      const source = document.querySelector('.craft-rank'), meter = source.querySelector('.craft-rank-meter');
+      const box = document.querySelector('.vtc-rank-box'), rank = box.parentElement;
+      const change = async (grade, value, step = 'holes') => {
+        const updated = new Promise(resolve => {
+          const observer = new MutationObserver(() => {
+            if (box.dataset.grade !== grade || Number(box.dataset.fill) !== value / 100) return;
+            observer.disconnect();
+            resolve();
+          });
+          observer.observe(box, { attributes: true });
+        });
+        source.dataset.grade = grade;
+        source.title = '制作ランク ' + grade;
+        meter.dataset.step = step;
+        meter.firstElementChild.style.width = value + '%';
+        await updated;
+        return {
+          previous: rank.querySelectorAll('.vtc-rank-previous').length,
+          lost: box.querySelectorAll('.vtc-rank-lost').length,
+          ray: box.querySelectorAll('.vtc-rank-ray').length,
+        };
+      };
+      const fall = await change('B', 35);
+      await Promise.all([...box.querySelectorAll('img[src]')].map(img => img.decode()));
+      const small = await change('B', 41);
+      const surge = await change('B', 80);
+      const loss = await change('B', 62);
+      const leap = await change('S', 22);
+      const reset = await change('S', 0, 'heat');
+      // 昇格では絵のサイズと位置を保つ。大幅加点も、染める層は光るだけ。
+      const shifted = [], partial = [];
+      const picture = box.querySelector('.vtc-rank-picture');
+      const axis = box.getBoundingClientRect().x + box.offsetWidth / 2;
+      for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
+        const before = picture.getBoundingClientRect();
+        await change(grade, grade === 'SSS' ? 100 : 35);
+        if (grade === 'SS' || grade === 'SSS') {
+          const copy = rank.querySelector('.vtc-rank-previous')?.getBoundingClientRect();
+          if (!copy || ['x', 'y', 'width', 'height'].some(k => Math.abs(copy[k] - before[k]) > .1)) {
+            shifted.push([grade, 'previous']);
+          }
+          // 英字ごと一度に表示する。光や色の層だけを動かすのは可。
+          for (const a of [...box.getAnimations(), ...picture.getAnimations()]) {
+            if (a.effect.getKeyframes().some(k => k.maskImage || k.maskPosition || k.clipPath)) partial.push(grade);
+          }
+        }
+        await Promise.all([...box.querySelectorAll('img[src]')].map(img => img.decode()));
+        if (grade.startsWith('S')) {
+          const art = picture.getBoundingClientRect();
+          if (Math.abs(art.x + art.width / 2 - axis) > .5 || art.top < 0 || art.right > innerWidth) {
+            shifted.push([grade, 'center']);
+          }
+        }
+        // 最初のDだけは直前のSからの降格で、破片が落ちる。
+        if (grade === 'D') continue;
+        if (grade !== 'SSS') await change(grade, 76);
+        for (const a of rank.getAnimations({ subtree: true })) {
+          const node = a.effect.target;
+          if (!node.matches('.vtc-rank-box, .vtc-rank-previous, .vtc-rank-picture')) continue;
+          if (a.effect.getKeyframes().some(k => (k.transform && k.transform !== 'none') || k.scale || k.translate)) {
+            shifted.push([grade, node.className]);
+          }
+        }
+      }
+      return { fall, small, surge, loss, leap, reset, shifted, partial };
+    });
+    assert.equal(states.fall.previous, 4);
+    assert.equal(states.small.ray, 0);
+    assert.equal(states.surge.ray, 1);
+    assert.equal(states.loss.lost, 1);
+    assert.deepEqual(states.leap, { previous: 1, lost: 0, ray: 1 });
+    assert.equal(states.reset.lost, 0);
+    assert.deepEqual(states.shifted, [], "昇格・大幅加点でもランクの絵は定位置");
+    assert.deepEqual(states.partial, [], "SS・SSSの昇格時は先頭のSだけを見せない");
+    await page.locator('.vtc-rank-previous, .vtc-rank-ray, .vtc-rank-lost').first().waitFor({ state: 'detached' });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
 
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）
@@ -320,8 +480,8 @@ await suite('craft-rank-wire', async check => {
       await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
       void runCare(cs, { round: 1 });
     });
-    const placement = page.locator('[data-test="care-place-outer"]');
-    await placement.waitFor();
+    const coals = page.locator('[data-test="care-coal-1"]');
+    await coals.waitFor();
     const layout = await page.evaluate(() => {
       const { cs, refreshBench } = window.finalCare;
       cs.pullDone = true; cs.pull = { score: 85 };
@@ -337,7 +497,7 @@ await suite('craft-rank-wire', async check => {
         burst: burst.getBoundingClientRect().toJSON(),
         opacity: Number(rankStyle.opacity),
         panelInFront: Number(getComputedStyle(panel).zIndex) > Number(rankStyle.zIndex),
-        buttons: [...panel.querySelectorAll('.care-place, .care-coal')].map(button => button.getBoundingClientRect().toJSON()),
+        buttons: [...panel.querySelectorAll('.care-coal')].map(button => button.getBoundingClientRect().toJSON()),
       };
     });
     assert(layout.burst.width > 0 && layout.opacity > .9, 'The large rank remains visible');
@@ -345,8 +505,9 @@ await suite('craft-rank-wire', async check => {
       'The large rank leaves the coal choices clear');
     assert(layout.panelInFront, 'The coal choices remain in front when the rank flies back');
     await page.locator('.craft-rank-burst').waitFor({ state: 'detached' });
-    if (options.hasTouch) await placement.tap();
-    else await placement.click();
-    assert.equal(await placement.getAttribute('aria-pressed'), 'true');
+    if (options.hasTouch) await coals.tap();
+    else await coals.click();
+    await page.locator('[data-test="care-confirm"]').click();
+    await page.locator('[data-test="care-pull-choice"]').waitFor();
   }, options);
 });

@@ -51,10 +51,16 @@
       ]
     },
     {
+      "dialogue_id": "ch5_dubai_leave",
+      "lines": [
+        { "speaker": "", "face": "", "text": "シェイクが用意してくれた車に荷物を積んだ。" },
+        { "speaker": "", "face": "", "text": "空港へ向かう車の窓から、屋敷の門が小さくなっていくのを見ていた。" }
+      ]
+    },
+    {
       "dialogue_id": "ch5_dubai_back",
       "lines": [
-        { "speaker": "", "face": "", "text": "迎えの車で空港へ送ってもらい、東京行きの便に乗った。" },
-        { "speaker": "", "face": "", "text": "屋敷の門が、後ろの窓の中で小さくなっていった。噴水の音は、もう聞こえない。" },
+        { "speaker": "", "face": "", "text": "搭乗口で切符を見せて、東京行きの便に乗った。" },
         { "speaker": "", "face": "", "text": "座席に身を預けると、荷物は来た時と変わらないのに、肩の力だけが少し抜けていた。" },
         { "speaker": "", "face": "", "text": "雲を抜けると、暗い海の縁に、小さな灯りが細く並んでいる。" },
         { "speaker": "", "face": "", "text": "ずっと探していた形に、やっと会えた気がした。" },
@@ -64,7 +70,7 @@
     {
       "dialogue_id": "ch5_dubai_arrival",
       "lines": [
-        { "speaker": "", "face": "", "text": "空港を出ると、迎えの車が待っていた。運転手は名前を確かめただけで、何も聞かなかった。" },
+        { "speaker": "", "face": "", "text": "空港から車に揺られて、シェイクの屋敷に着いた。" },
         { "speaker": "", "face": "", "text": "屋敷の門をくぐる。中庭の噴水の向こうで、シェイクが手を上げた。" },
         { "speaker": "sheikh", "face": "smile", "text": "よく来た。王者も、ここでは客だ" },
         { "speaker": "hajime", "face": "smile", "text": "お招き、ありがとうございます" },
@@ -235,12 +241,27 @@
       "comment": "第5章でドバイへ来て、最初にラクダレース場へ行った日だけ、練習レースの前の会話（ch4_camel_replay）の代わりに読む。第4章で一度でも走った人だけ（第4章で走っていない人は第5章の店先 ch5_dubai_camel_meet で会うので読まない。chapters/ch5-dubai.js）。大会・シェイクの正体には触れない。",
       "lines": [
         { "speaker": "", "face": "", "text": "朝のレース場。ハリールの白い車の横で、見覚えのある顔が両手を大きく振った。" },
-        { "speaker": "faris", "face": "normal", "text": "ハジメ！ 日本に帰ったんじゃなかったの？" },
+        { "speaker": "faris", "face": "normal", "text": "おかえり、ハジメ！" },
+        { "speaker": "hajime", "face": "smile", "text": "それも百回練習したんですか？" },
+        { "speaker": "faris", "face": "normal", "text": "一回。今のが一回目" },
         { "speaker": "hajime", "face": "smile", "text": "また来ました。……ハビーバに、会いたくなって" },
         { "speaker": "faris", "face": "normal", "text": "ハビーバ、きっと喜ぶよ。叔父さんも、顔には出さないけど絶対嬉しいんだから" },
         { "speaker": "", "face": "", "text": "柵の向こうで、ラクダの長い首が、こちらへゆっくり向いた。" },
         { "speaker": "khalil", "face": "normal", "text": "……戻ったか。乗りなさい。ハビーバが待っている" },
         { "speaker": "faris", "face": "normal", "text": "今日も連打しないでよ。リモコン、はい" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_dubai_camel_photo",
+      "lines": [
+        { "speaker": "", "face": "", "text": "レース場の柵にもたれて、ファーリスが叔父さんに声をかけた。" },
+        { "speaker": "faris", "face": "normal", "text": "叔父さん、ハビーバの写真、一枚ちょうだい。ハジメに送るから" },
+        { "speaker": "", "face": "", "text": "ハリールさんは黙ってスマホを渡した。首を少しかしげたハビーバが写っている。" },
+        { "speaker": "", "face": "", "text": "指で送っても、送っても、同じ角度の首が続く。" },
+        { "speaker": "faris", "face": "normal", "text": "……どこまで行ってもハビーバだ" },
+        { "speaker": "khalil", "face": "normal", "text": "昨日の分だ" },
+        { "speaker": "", "face": "", "text": "最後の一枚だけ、近すぎて鼻しか写っていなかった。" },
+        { "speaker": "hajime", "face": "smile", "text": "……俺、これがいいです" }
       ]
     },
     {
@@ -306,8 +327,9 @@
           { "speaker": "", "face": "", "text": "Dr.fookah ドバイ店の前。葉の缶を抱えた店員が、こちらを見て足を止めた。" },
           { "speaker": "faris", "face": "normal", "text": "ハジメ！ 日本に帰ったんじゃなかったの？" },
           { "speaker": "hajime", "face": "smile", "text": "帰りました。また、遊びに来たんです" },
-          { "speaker": "faris", "face": "normal", "text": "おかえり。前は、ゆっくり遊ぶ前に帰っちゃったよね" },
-          { "speaker": "hajime", "face": "normal", "text": "そうでした。あの時は、慌ただしくて" },
+          { "speaker": "faris", "face": "normal", "text": "おかえり、ハジメ！" },
+          { "speaker": "hajime", "face": "smile", "text": "それも百回練習したんですか？" },
+          { "speaker": "faris", "face": "normal", "text": "一回。今のが一回目" },
           { "type": "condition", "condition_type": "flag_count", "flag": "_ch5_camel_known", "threshold": 2, "next_true": "again_track", "next_false": "again_shop" }
         ],
         "again_shop": [
@@ -338,13 +360,21 @@
         { "speaker": "noor", "face": "smile", "text": "写真の車も、私が運転してるの。かっこいいでしょ" },
         { "speaker": "hajime", "face": "surprise", "text": "え、この坂を？" },
         { "speaker": "noor", "face": "normal", "text": "砂は、慌てなければ待ってくれる。……で、ハジメは観光？" },
-        { "speaker": "hajime", "face": "normal", "text": "知り合いに招かれて、遊びに来たんです。日本では、シーシャの店で働いてて" },
+        { "type": "choice", "prompt": "旅の目的について聞かれている", "id": "ch5_noor_purpose", "choices": [{ "text": "遊びに来たと言う", "next": "purpose_visit" }, { "text": "シーシャの勉強だと言う", "next": "purpose_study" }] },
         { "speaker": "noor", "face": "surprise", "text": "シーシャのお店の人！ 父が聞いたら喜ぶよ。毎晩、奥の席で吸ってるから" },
         { "speaker": "noor", "face": "smile", "text": "日本のお店の話、今度聞かせて。息抜きしたくなったら、また吸いに来て" },
         { "speaker": "hajime", "face": "smile", "text": "はい、また来ます" },
         { "speaker": "noor", "face": "smile", "text": "約束！ ……あ、今の顔、ちょっとカワイイ" },
         { "speaker": "hajime", "face": "surprise", "text": "（……からかわれてる。たぶん）" }
-      ]
+      ],
+      "branches": {
+        "purpose_visit": [
+          { "speaker": "hajime", "face": "normal", "text": "知り合いに招かれて、遊びに来たんです。日本では、シーシャの店で働いてて" }
+        ],
+        "purpose_study": [
+          { "speaker": "hajime", "face": "normal", "text": "半分は、シーシャの勉強です。日本で、シーシャの店をやってて" }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_noor_cafe_again",
@@ -357,9 +387,36 @@
         { "speaker": "hajime", "face": "normal", "text": "すみません。……あの頃は、バタバタしてて" },
         { "speaker": "noor", "face": "smile", "text": "ふふ、許す。また来てくれたから" },
         { "speaker": "noor", "face": "smile", "text": "座って座って。父のおまかせでいい？" },
-        { "speaker": "hajime", "face": "smile", "text": "お願いします" },
+        { "type": "choice", "prompt": "注文について聞かれている", "id": "ch5_noor_order", "choices": [{ "text": "おまかせで頼む", "next": "order_father" }, { "text": "ダブルアップルを頼む", "next": "order_apple" }] },
         { "speaker": "", "face": "", "text": "奥の席から、ヌールさんのお父さんが、こちらへ軽くカップを上げた。" },
         { "speaker": "noor", "face": "smile", "text": "話したいこと、たまってるんだから。また明日も来てね" }
+      ],
+      "branches": {
+        "order_father": [
+          { "speaker": "hajime", "face": "smile", "text": "お願いします" }
+        ],
+        "order_apple": [
+          { "speaker": "hajime", "face": "normal", "text": "ダブルアップルを。扉を開けた時から、気になってて" },
+          { "speaker": "noor", "face": "smile", "text": "父と同じ。あれ、父の毎晩のやつだよ" }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_noor_dunes_cheese",
+      "lines": [
+        { "speaker": "", "face": "", "text": "板を置くと、ヌールさんが包みを二つ、膝に載せた。" },
+        { "speaker": "noor", "face": "smile", "text": "はい。電話で頼まれた、チーズたっぷりのほう" },
+        { "speaker": "hajime", "face": "smile", "text": "……本当に、端からはみ出してますね" },
+        { "speaker": "noor", "face": "smile", "text": "今日は画面越しじゃないから、ちゃんと受け取ってね" }
+      ]
+    },
+    {
+      "dialogue_id": "ch5_noor_dunes_honey",
+      "lines": [
+        { "speaker": "", "face": "", "text": "板を置くと、ヌールさんが包みを二つ、膝に載せた。" },
+        { "speaker": "noor", "face": "smile", "text": "はちみつ、少しのほうがハジメの分。電話でそう言ってたでしょ？" },
+        { "speaker": "hajime", "face": "surprise", "text": "ヌールさんのほう、包み紙まで染みてますよ" },
+        { "speaker": "noor", "face": "smile", "text": "ふふ、こっちも一口いる？" }
       ]
     },
     {
@@ -371,7 +428,7 @@
         { "speaker": "", "face": "", "text": "紙には大きく「ハジメ」。その下に、小さな星が一つ。" },
         { "speaker": "noor", "face": "smile", "text": "ハジメ！ こっち！ ……ガイドの札、自分の恋人に使うの初めて" },
         { "speaker": "hajime", "face": "surprise", "text": "ヌールさん。迎えに来てくれたんですか" },
-        { "speaker": "noor", "face": "normal", "text": "当たり前でしょ。屋敷の迎えより先に着くの、大変だったんだから" },
+        { "speaker": "noor", "face": "normal", "text": "当たり前でしょ。屋敷の人にも、今日は私が送るって言ってあるの" },
         { "speaker": "", "face": "", "text": "ヌールさんは紙をたたんで、上着のポケットにしまった。" },
         { "speaker": "", "face": "", "text": "たたんだ紙の角が、ポケットから少しはみ出している。" },
         { "speaker": "noor", "face": "normal", "text": "ねえ、これ見て" },
@@ -386,11 +443,11 @@
     },
     {
       "dialogue_id": "ch5_noor_lover_night",
-      "comment": "#4010 第5章、恋人のヌールの夜。ほかの恋人の第4章「到着の夕方」（ch4_*_dubai_evening）に当たる。出迎え（ch5_noor_lover_welcome）を読んだ後、ドバイで迎える夜に一度だけ（chapters/ch5-dubai.js の dubaiNight）。屋敷の門の前まで車で送ってもらう。遠距離では声しか届かないことを、手の甲を叩く一度の手で見せる。ドバイの夜は日本の夜中（時差五時間）。lover_noor_lv5 の「夜の線」・キスは使わない。表情は normal / smile / surprise に加えて新版の sad / serious / blush（#4640 HSC09。横画面で現行の画風を選んだ時は通常の顔）。",
+      "comment": "#4010 第5章、恋人のヌールの夜。ほかの恋人の第4章「到着の夕方」（ch4_*_dubai_evening）に当たる。出迎え（ch5_noor_lover_welcome）を読んだ後、ドバイで迎える夜に一度だけ（chapters/ch5-dubai.js の dubaiNight）。屋敷の門まで会いに来たヌールと車内で話す。遠距離では声しか届かないことを、手の甲を叩く一度の手で見せる。ドバイの夜は日本の夜中（時差五時間）。lover_noor_lv5 の「夜の線」・キスは使わない。表情は normal / smile / surprise に加えて新版の sad / serious / blush（#4640 HSC09。横画面で現行の画風を選んだ時は通常の顔）。",
       "metadata": { "private_scene": true },
       "lines": [
-        { "speaker": "", "face": "", "text": "夜、屋敷の門の前まで、ヌールさんの車が送ってくれた。" },
-        { "speaker": "", "face": "", "text": "エンジンを切っても、ヌールさんはしばらく降りなかった。" },
+        { "speaker": "", "face": "", "text": "夜、屋敷の門の前で、ヌールさんの車のライトが二回またたいた。" },
+        { "speaker": "", "face": "", "text": "俺が助手席に座ると、ヌールさんはエンジンを切った。" },
         { "speaker": "noor", "face": "normal", "text": "……日本だと、今、何時？" },
         { "speaker": "hajime", "face": "normal", "text": "夜中の、二時くらいです" },
         { "speaker": "noor", "face": "smile", "text": "じゃあ、いつもならハジメは寝てて、私はお盆を持って走ってる時間" },
@@ -435,7 +492,7 @@
         { "speaker": "", "face": "", "text": "ヌールさんは札を高く掲げて、ロビーの真ん中で一回だけ振った。もう、隣にいるのに。" },
         { "speaker": "hajime", "face": "surprise", "text": "もう、見つけてもらってますよ" },
         { "speaker": "noor", "face": "smile", "text": "知ってる。掲げたかっただけ" },
-        { "speaker": "noor", "face": "normal", "text": "父がね、札を見て笑ってた。「二つ目の星は、店の壁に貼るのか」って" },
+        { "speaker": "noor", "face": "normal", "text": "今朝、父に聞かれたの。「星が二つになったら、店の壁に貼るのか」って" },
         { "speaker": "hajime", "face": "smile", "text": "貼るんですか" },
         { "speaker": "noor", "face": "smile", "text": "貼らない。これは、ハジメが持って帰る札だから" },
         { "speaker": "noor", "face": "normal", "text": "日本の時計、また消すね……時差、ゼロ" }

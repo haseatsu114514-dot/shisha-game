@@ -3,7 +3,7 @@
 import { canReadOptionalStory, selectStoryEvening } from "../core/story-routes.js";
 import { characterRegion, dueTokyoVisit, visitContacts } from "../core/tokyo-visits.js";
 import { TOKYO_EVE_WINDOW } from "../core/tokyo-clock.js";
-import { chapterThreeScenes, chapterThreeProgress } from "./ch3-progress.js";
+import { chapterThreeScenes, chapterThreeProgress, recordVolkUmbrella } from "./ch3-progress.js";
 import { confessionLanded } from "./ch3-romance-entry.js";
 import { AFFINITY_RANK_PTS } from "../core/stats.js";
 
@@ -162,7 +162,7 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
     met: ["steve"], heart: { steve: 2 }, outings: { mukai_steve: 3 }, outingsUntil: "ch3_steve_low_heat", host: "steve" },
   // ひよりルートの tokyo_contact（#1434 決定B）。route.events と同じ条件に、mukai到着後・東京滞在中でないことを足す。
   // ましろの告白（#1930・台本は IR20 の正式原稿）。任意4場面を読み終えた後の休日に、彼女の部屋で。返事が交際／友人の着地になる。
-  confession_mashiro: { file: "confession", label: "ましろちゃんの部屋でお茶", location: "ましろの部屋", bg: "bg_home_day",
+  confession_mashiro: { file: "confession", label: "ましろちゃんの部屋でお茶（告白）", location: "ましろの部屋", bg: "bg_home_day",
     after: ["ch3_mashiro_play_3", "ch3_mashiro_practice"], unsettled: ["mashiro"] },
   hiyori_tokyo_contact: { file: "hiyori", label: "ひよりからの夜の通話", location: "閉店後のmukaiの前", bg: "bg_street_night",
     after: ["ch3_mukai_arrival"], met: ["hiyori"], away: ["hiyori"] },
@@ -295,6 +295,7 @@ export function availableOptionalScenes(routes, value) {
  */
 export function commitOptionalRead(value, id) {
   value.flags[optionalReadFlag(id)] = true;
+  recordVolkUmbrella(value, id);
 }
 
 /**

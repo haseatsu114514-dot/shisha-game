@@ -19,10 +19,10 @@ export function namedGuestWeight(id, seen) {
 
 // 本編で名前・素性が明かされる章。既存の店番に専用注文がある人だけを登録する（#4992）。
 // なる・アダム・あげは・神崎・クラウド・綾取・スティーブ・ヴォルクは characters.json の rival_ch*。
-// ヴォルクの第2章の無名の姿は数えない。サメちゃんは開店前の第1章（daily/samechan.js）。
+// ヴォルクの第2章の無名の姿は数えない。サメちゃんは第2章の店先で名乗り、試煙会のあとSHISHARKが開いてから通う（#5293・daily/samechan.js）。
 const NAMED_GUEST_DEBUT = Object.freeze({
-  tsumugi: 1, minto: 1, naru: 1, adam: 1, rio: 1, hiyori: 1, samechan: 1,
-  ageha: 2, kumicho: 2, kuraudo: 2,
+  tsumugi: 1, minto: 1, naru: 1, adam: 1, rio: 1, hiyori: 1,
+  ageha: 2, kumicho: 2, kuraudo: 2, samechan: 2,
   ayatori: 3, steve: 3, volk: 3, yoru: 3, mashiro: 3,
   noor: 4, da_silva: 4, sheikh: 4, master_hookah: 4,
 });
@@ -36,6 +36,8 @@ export function namedGuestChapterAllows(owner, id) {
   const debut = NAMED_GUEST_DEBUT[id];
   if (FROM_CHAPTER_FIVE.has(id)) return owner.chapter >= 5;
   if (TONARI_REGULARS.has(id) || RIVALS.has(id)) return owner.chapter >= debut;
+  // 自分の店を開いてからtonariへ遊びに来る（店の話をするため。開店は第2章の試煙会の次の日）
+  if (id === "samechan") return owner.chapter > debut || owner.chapter === debut && !!owner.flags?._shishark_opened;
   return owner.chapter > debut || owner.chapter === debut
     && (owner.phase === "cleared" || owner.flags?.[`_ch${debut}_cleared`] === true);
 }

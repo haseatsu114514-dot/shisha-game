@@ -9,7 +9,7 @@ import { saveHeadline } from "../../scenes/saves.js";
 let busy = false;
 
 /** 本編の地図で行き先を選んでいる時だけ書ける（移動の途中・地図を離れた後は書かない）。 */
-const canSaveHere = () => !!document.querySelector("#screen .map:not(.done) .spot-pin") && !document.querySelector("#modal.show");
+const canSaveHere = () => !!document.querySelector("#screen .map[data-vertical-map]:not(.done), #screen .map:not(.done) .spot-pin") && !document.querySelector("#modal.show");
 
 // 縦画面では小窓の本文が1つの文として写り、空白もまとまる（vertical/menu.js）。折れてほしくない所は語をつなぐ印 U+2060 でつなぐ
 // （NBSP は空白としてまとめられる）。「DAY 5」と「前のセーブ：」を途中で折らない。

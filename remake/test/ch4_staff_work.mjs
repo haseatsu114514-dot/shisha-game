@@ -1,4 +1,5 @@
 // ドバイの仕事: 実選択・作業完了・読了と、旧保存・中断・資源を境界ごとに確認する。
+import { pickHomeRigId } from "../js/core/home-rig-pick.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -264,6 +265,7 @@ for (const mutate of [value => delete value.flags._ch4.routeVersion, value => va
   const window = { addEventListener() {}, removeEventListener() {} };
   let active = true;
   const exports = {
+    "../core/home-rig-pick.js": { pickHomeRigId },
     "../core/state.js": { state: value, save: () => saves++ },
     "../core/tournament-venues.js": { TOURNAMENT_VENUE_BG },
     "../core/chapter-clock.js": { atChapterFinalDay: () => false },

@@ -21,7 +21,7 @@ function shelfEntry({ version, title, author, collection, duration, presentation
     cast: cast.map(({ id, part, color }) => ({ id, part, color })), campaign: { seats: campaign.seats },
     endings: Object.fromEntries(Object.entries(endings).map(([id, { title }]) => [id, { title }])),
     // 絵本の有無とページ文だけは棚でも要る（「絵本をみる」の表示と読み返し用。画像は開いた時に読む）
-    ...(pictureBook ? { pictureBook: { pages: pictureBook.pages.map(({ image, alt, text }) => ({ image, alt, text })) } } : {}) };
+    ...(pictureBook ? { pictureBook: { pages: pictureBook.pages.map(({ image, portraitImage, alt, text }) => ({ image, portraitImage, alt, text })) } } : {}) };
 }
 if (process.argv[2] === "--update-shelf") {
   for (const book of catalog.scenarios) book.shelf = shelfEntry(read("data/" + book.file));
@@ -154,6 +154,7 @@ function validate(rel) {
   need(s.checks.prepare.helper === seats.find(c => c.abilityType === "prepare")?.id && s.checks.serve.helper === seats.find(c => c.abilityType === "serve")?.id, "prepare/serve の helper はスキルの持ち主");
   // Story parts.
   need(s.spots.length === 6 && s.spots.every(p => p.id && p.label && p.short && p.x >= 6 && p.x <= 94 && p.y >= 15 && p.y <= 88), "調査地点は6つ（x 6〜94, y 15〜88）");
+  need(s.rules.exploreLimit === s.spots.length / 2, "調べられるのは6箇所のうち3箇所");
   need(s.profiles.length === 3, "隠れた事情（profiles）は3つ");
   need(JSON.stringify(s.hypotheses.map(h => h.id).sort()) === JSON.stringify(s.profiles.map(p => p.id).sort()), "見立て（hypotheses）のIDは profiles と同じ");
   for (const h of s.hypotheses) { need(h.label && h.description, "hypothesis " + h.id); ref(h.discussion, "hypothesis " + h.id + ".discussion"); }
@@ -195,8 +196,11 @@ function validate(rel) {
       for (const [i, page] of pages.entries()) {
         const where = `pictureBook.pages[${i}]`;
         if (!need(page && typeof page === "object" && !Array.isArray(page), where + " はページのオブジェクト")) continue;
-        if (page.image !== undefined && need(typeof page.image === "string" && page.image.trim(), where + ".image は画像パス")) {
-          need(shipped(page.image), where + ".image の画像 " + page.image + " が存在しない");
+        for (const key of ["image", "portraitImage"]) {
+          const source = page[key];
+          if (source !== undefined && need(typeof source === "string" && source.trim(), `${where}.${key} は画像パス`)) {
+            need(shipped(source), `${where}.${key} の画像 ${source} が存在しない`);
+          }
         }
         const text = typeof page.text === "string" ? page.text.trim() : "";
         if (need(text, where + ".text が空か文字列ではない")) {
@@ -246,7 +250,7 @@ function validate(rel) {
         session.start(); session.beginCheck("listen"); session.settleCheck();
         for (const t of s.interview.topics.slice(0, 2)) session.ask(t.id);
         session.endInterview();
-        for (const spot of s.spots.slice(0, Math.min(3, session.rules.exploreLimit))) session.inspect(spot.id);
+        for (const spot of s.spots.slice(0, session.rules.exploreLimit)) session.inspect(spot.id);
         session.interpret(p.id);
         session.plan(s.flow.twist[0], plan[s.flow.twist[0]]); session.beginCheck("twist"); session.settleCheck();
         for (const f of s.flow.prepare) session.plan(f, plan[f]);
@@ -276,7 +280,7 @@ function validate(rel) {
   const L = id => ids.get(id)?.lines.length || 0, p0 = s.profiles[0];
   const total = L(s.sessionZero.open) + L(s.sessionZero.close) + Object.values(s.companionBuilds).reduce((n, p) => n + L(Object.values(p)[0][0].making), 0)
     + L(s.intro) + L(s.listen) + 1 + Object.values(p0.answers).slice(0, 2).reduce((n, a) => n + L(a.lines), 0)
-    + s.spots.slice(0, 4).reduce((n, spot) => n + L(p0.evidence[spot.id].lines), 0)
+    + s.spots.slice(0, s.rules.exploreLimit).reduce((n, spot) => n + L(p0.evidence[spot.id].lines), 0)
     + checkKindsOf(s).reduce((n, k) => n + L(s.checks[k].approaches[0].declare) + L(s.checks[k].mixed), 0)
     + L(s.hypotheses[0].discussion) + L(s.twist.intro) + L(s.options[s.flow.twist[0]][0].response) + L(s.preparation) + L(s.serving)
     + Object.values(s.consult).reduce((n, id) => n + L(id), 0) + L(s.endings[p0.ending].dialogue) + L(s.debrief.smooth) + L(s.epilogue)

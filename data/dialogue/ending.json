@@ -99,7 +99,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "……で、お前の店の話だ"
+          "text": "……で、この店の話だ"
         },
         {
           "speaker": "hajime",
@@ -109,12 +109,12 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "駅の向こうの喫茶店が、近いうちに閉めるそうだ。カウンターのいい店だ"
+          "text": "次の更新で、ここの契約はお前の名前にする"
         },
         {
           "speaker": "sumi",
           "face": "serious",
-          "text": "半分、俺が出す。残りは、お前の手で返せ"
+          "text": "店ごと譲る。半分はまけとく。残りは、お前の手で返せ"
         },
         {
           "speaker": "hajime",
@@ -129,7 +129,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……tonariは"
+          "text": "……スミさんは"
+        },
+        {
+          "speaker": "sumi",
+          "face": "thinking",
+          "text": "客の側に、座ってみたくなった"
         },
         {
           "speaker": "sumi",
@@ -139,7 +144,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……休みの日も、そうじゃない日も）"
+          "text": "（……ドバイから帰った日は、答えられなかった）"
         },
         {
           "speaker": "hajime",
@@ -149,7 +154,7 @@
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "なら、名前はそれまでに決めとけ。今度は、書けるだろ"
+          "text": "看板は掛け替えていい。名前は、それまでに決めとけ。今度は、書けるだろ"
         },
         {
           "speaker": "",
@@ -160,6 +165,9 @@
     },
     {
       "dialogue_id": "ending_relationship_pending",
+      "metadata": {
+        "private_scene": true
+      },
       "lines": [
         {
           "speaker": "",
@@ -174,10 +182,49 @@
         {
           "speaker": "",
           "face": "",
-          "text": "返事を急がせず、会って話せる日を尋ねた。"
+          "text": "話したいと伝えて、返事を待った。次に話す日を決めるのは、俺じゃない。"
         }
       ],
-      "comment": "エンディング後。複数交際または未解決の話が残る場合。同席者が揃わない時も、謝罪済み・許されたことにはしない。"
+      "comment": "打ち上げの修羅場の後に恋人が一人だけ増えた時は、その人にも電話で打ち明け、返事を待つ。二人以上増えた時は直前の修羅場で打ち明け済み。",
+      "branches": {
+        "disclose": [
+          {"speaker": "", "face": "", "text": "閉店後、打ち上げのあとに付き合い始めた人に、俺から電話をかけた。"},
+          {"speaker": "hajime", "face": "serious", "text": "……付き合い始めた時、俺には他にも恋人がいました"},
+          {"speaker": "hajime", "face": "sad", "text": "今も、まだ話がついていません。黙っていて、本当にごめんなさい"}
+        ],
+        "late_tsumugi": [
+          {"speaker": "tsumugi", "face": "normal", "text": "……私が、はいって言う前に、聞きたかったです"},
+          {"speaker": "tsumugi", "face": "normal", "text": "明日、お店で会っても、返事は聞かないでください"}
+        ],
+        "late_minto": [
+          {"speaker": "minto", "face": "ura_sad", "text": "……私、今、うっかり大丈夫って言いかけた"},
+          {"speaker": "minto", "face": "ura_normal", "text": "大丈夫じゃないよ、はじめくん。今日は切るね"}
+        ],
+        "late_rio": [
+          {"speaker": "rio", "face": "serious", "text": "……君と付き合うかどうか、私が決める時に必要な話だったよ"},
+          {"speaker": "rio", "face": "normal", "text": "考える時間をちょうだい。次は私からかける"}
+        ],
+        "late_ageha": [
+          {"speaker": "ageha", "face": "sad", "text": "待って。うちが好きって言った時、もう？"},
+          {"speaker": "ageha", "face": "normal", "text": "……ごめん、やっぱ待って。今それ以上聞けない"}
+        ],
+        "late_mashiro": [
+          {"speaker": "mashiro", "face": "sad", "text": "……僕、今、何も言えそうにないなぁ"},
+          {"speaker": "mashiro", "face": "normal", "text": "次に話す日、僕が決めてもいい？"}
+        ],
+        "late_samechan": [
+          {"speaker": "samechan", "face": "normal", "text": "……コロちゃん。今は、ちと黙っておれ"},
+          {"speaker": "samechan", "face": "normal", "text": "お主に何と返すか、わしが自分で考えるのじゃ"}
+        ],
+        "late_hiyori": [
+          {"speaker": "hiyori", "face": "sad", "text": "……相談に乗る側だったら、いくらでも言えるのにね"},
+          {"speaker": "hiyori", "face": "normal", "text": "私のことだから。少し、時間をください"}
+        ],
+        "late_noor": [
+          {"speaker": "noor", "face": "normal", "text": "ハジメ。私、ちゃんと聞こえてるよ"},
+          {"speaker": "noor", "face": "normal", "text": "……今は、話せないだけ。もう一度かけるかは、私が決めるね"}
+        ]
+      }
     },
     {
       "dialogue_id": "epilogue_minto",
@@ -208,9 +255,15 @@
           "text": "味見用の皿を受け取ると、栞さんが俺の肩に額を預けた。"
         },
         {
+          "id": "minto_take_hand",
+          "speaker": "",
+          "face": "",
+          "text": "味見の皿を置いて、俺から栞さんの手を取った。"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
-          "text": "うん。どっちの話も聞きたい"
+          "text": "うん。食べながら、店でのことも聞かせて"
         },
         {
           "speaker": "minto",
@@ -250,6 +303,21 @@
       ],
       "metadata": {
         "private_scene": true
+      },
+      "comment": "#5260: 肩に額を預けたままの続きで、はじめから手を取る。初デート（lover_minto_lv1・どちらが先に手をつなぐか）を読んだ保存だけ、勝負の二行（first_date_hands）を minto_take_hand の後に挟む（ch5-progress.js の chapterFiveRelationshipDialogue）。",
+      "branches": {
+        "first_date_hands": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "今日は、俺が先"
+          },
+          {
+            "speaker": "minto",
+            "face": "ura_smile",
+            "text": "……ふふ。じゃあ、食べてる間は離してね"
+          }
+        ]
       }
     },
     {
@@ -318,7 +386,8 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんと、散歩したいです。手は、このままで"
+          "text": "……はじめさんと、散歩したいです。手は、このままで",
+          "id": "tsumugi_walk_hands"
         },
         {
           "speaker": "tsumugi",
@@ -338,6 +407,21 @@
       ],
       "metadata": {
         "private_scene": true
+      },
+      "comment": "#5260: 初デート（lover_tsumugi_lv1「今日のは、わざとです」）を読んだ保存だけ、散歩の言葉の後に、今度ははじめが道を選ぶ一往復（first_date_turn）を挟む（ch5-progress.js の chapterFiveRelationshipDialogue）。tonari の前を通る話はそのまま。",
+      "branches": {
+        "first_date_turn": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "じゃあ、一本手前で曲がろうか"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "smile",
+            "text": "……はじめさんも、道、覚えてたんですね"
+          }
+        ]
       }
     },
     {
@@ -422,7 +506,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "mukaiの定休日。ましろちゃんは、道具箱を開けずに座っていた。"
+          "text": "休みを合わせて、東京へ来た。mukaiの定休日。ましろちゃんの道具箱は閉じたままだ。"
         },
         {
           "speaker": "mashiro",
@@ -457,7 +541,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "うん。……じゃあ明日、買い置きも一緒に選ぼ"
+          "text": "うん。……じゃあ、帰りの電車までに、買い置きのお茶も一緒に選ぼ"
         },
         {
           "speaker": "",
@@ -484,7 +568,29 @@
     },
     {
       "dialogue_id": "epilogue_rio",
+      "comment": "lover_rio_lv5 で二人の先のことを話した後だけ指輪の話をする。未読のときは、次の休みの約束。",
+      "branches": {
+        "early": [
+          {"speaker": "", "face": "", "text": "ショールームを閉めたあと、凛想さんが小さな紙を差し出した。"},
+          {"speaker": "hajime", "face": "normal", "text": "試香紙にしては、数字が書いてありますね"},
+          {"speaker": "rio", "face": "normal", "text": "来月の、私の休み。君と合う日、ある？"},
+          {"speaker": "", "face": "", "text": "シフトを開いて、重なった日を一つずつ読み上げた。三つ目で、凛想さんが笑った。"},
+          {"speaker": "rio", "face": "smile", "text": "よかった。一日くらいは、朝から会いたくて"},
+          {"speaker": "hajime", "face": "smile", "text": "じゃあ、朝ご飯から。何がいいですか？"},
+          {"speaker": "rio", "face": "smug", "text": "厚いトースト。バターが溶けてるうちに、蜂蜜をたっぷり"},
+          {"speaker": "hajime", "face": "normal", "text": "……お腹、空いてきました"},
+          {"speaker": "", "face": "", "text": "凛想さんのお腹が、小さく鳴った。"},
+          {"speaker": "rio", "face": "normal", "text": "……今の、聞こえた？"},
+          {"speaker": "hajime", "face": "smile", "text": "夕飯も、一緒にどうですか"},
+          {"speaker": "rio", "face": "smile", "text": "うん。そっちは、今すぐ"}
+        ]
+      },
       "lines": [
+        {
+          "type": "show_cg",
+          "cg_id": "cg_rio_epilogue",
+          "portrait_only": true
+        },
         {
           "speaker": "",
           "face": "",
@@ -514,6 +620,10 @@
           "speaker": "rio",
           "face": "smile",
           "text": "返事は今じゃなくていい。渡したかっただけ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "hajime",
@@ -586,6 +696,13 @@
         {
           "speaker": "",
           "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_samechan_epilogue",
+          "portrait_only": true
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "怖い場面が来る前に、サメちゃんが俺の手を取った。"
         },
         {
@@ -597,6 +714,10 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "終わっても、そのままでいいですよ"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "samechan",
@@ -653,6 +774,13 @@
     {
       "dialogue_id": "epilogue_hiyori",
       "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "type": "show_cg",
+          "cg_id": "cg_hiyori_epilogue",
+          "portrait_only": true
+        },
         {
           "speaker": "",
           "face": "",
@@ -724,6 +852,10 @@
           "speaker": "",
           "face": "",
           "text": "ひよりさんが隣の座面をぽんと叩いた。メモは伏せたまま、二人でいただきますを言った。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         }
       ],
       "metadata": {
@@ -732,7 +864,36 @@
     },
     {
       "dialogue_id": "epilogue_noor",
-      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、遠距離のテレビ電話の画面の端にいつも映っていたキッチンタイマー（画面の外は、こうなってた）。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。",
+      "branches": {
+        "seven_two": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……五、六、七、二"
+          },
+          {
+            "speaker": "noor",
+            "face": "surprise",
+            "text": "戻った！"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "ここでは、俺がガイドですから"
+          }
+        ],
+        "morning_call": [
+          {"speaker": "hajime", "face": "smile", "text": "今日は俺だけ、五時間も先に進んでませんよ"},
+          {"speaker": "noor", "face": "smile", "text": "覚えててくれたの？ 私がパンを焼いて、ハジメはもうお昼を食べてた朝"}
+        ],
+        "quiet_name": [
+          {"speaker": "", "face": "", "text": "ふいに、ヌールさんが黙った。じっと俺の顔を見ている。"},
+          {"speaker": "hajime", "face": "normal", "text": "……ヌール"},
+          {"speaker": "", "face": "", "text": "ひと呼吸おいて、指先にきゅっと力がこもった。"},
+          {"speaker": "noor", "face": "smile", "text": "……うん。ちょっと、黙ってみた"}
+        ]
+      },
+      "comment": "DSR20 ヌールの後日談。恋人がヌール一人の時だけ（selectStoryEnding）。ヌールが日本へ来て、今度ははじめがガイドをする（ch4_noor_cafe_4 の約束）。大会の結果には触れない。能力値は上げない。 #4010（#4017）で増補: 「一日一か所」のあとに、一か所目を聞かれたはじめが何も思いつかず tonari の床を指す（ch4_noor_cafe_4 の「ハジメが『ここ』って指す場所がいい」の回収）と、目の前で一緒に待てるキッチンタイマー。朝のテレビ電話の「ハジメの一日、私より五時間も先に進んでる」は実際に読んでいれば返す。二か所目は明日、迷ったら二人で迷う（ch4_noor_cafe_4 の「先に迷うガイド」の呼応）。スミさんは黙って炭を起こす人のまま。#5260: 砂丘の初デート（lover_noor_lv1「七から二」）を読んだ保存だけ、木目をなぞった後に、はじめが数えて二に戻す一往復（seven_two）を挟む。タイマーの設定は変えない。",
       "metadata": {
         "private_scene": true
       },
@@ -850,27 +1011,34 @@
         {
           "speaker": "noor",
           "face": "surprise",
-          "text": "あ、このタイマー"
+          "text": "ねえ、このタイマー、何に使うの？"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "キッチンタイマーですか？ 蒸らしに使ってるやつです"
+          "text": "蒸らしの時間を計るんです。これが鳴るまで、ちょっと待ちます"
         },
         {
           "speaker": "noor",
           "face": "smile",
-          "text": "テレビ電話の時、画面の端にいつも映ってた子。こんなに小さかったんだ"
+          "text": "じゃあ、鳴るまで私もここに座ってていい？"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "id": "noor_wait_together",
+          "text": "もちろん。一緒に待ちましょう"
         },
         {
           "speaker": "noor",
           "face": "normal",
-          "text": "……画面の外は、こうなってたんだね"
+          "text": "……ふふ。今日は、二人の時計が一緒だね"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "彼女はタイマーには触らずに、カウンターの木目を指でなぞった。"
+          "text": "彼女はタイマーには触らずに、カウンターの木目を指でなぞった。",
+          "id": "noor_trace_grain"
         },
         {
           "speaker": "noor",
@@ -905,7 +1073,8 @@
         {
           "speaker": "",
           "face": "",
-          "text": "もらった素焼きのハガルを出すと、ヌールさんは小さく笑って、俺の手を握った。"
+          "text": "もらった素焼きのハガルを出すと、ヌールさんは小さく笑って、俺の手を握った。",
+          "id": "noor_take_hand"
         }
       ]
     },
@@ -946,6 +1115,16 @@
         {
           "speaker": "",
           "face": "",
+          "text": "メニューをめくっては戻す友達の横で、連れてきたほうが水をひと口飲んだ。"
+        },
+        {
+          "speaker": "customer",
+          "face": "",
+          "text": "ゆっくり選べよ。俺、もっとかかったから"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "奥のカウンターには、いつもの客がもう座っていた。帰郷した夜、酸っぱい顔で座っていた人だ。"
         },
         {
@@ -966,17 +1145,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "教わった詰め方で葉をほぐす。相手の吸う間に合わせて、炭を一つ離した。"
+          "text": "いつもの袋を開けて、教わった手つきで葉をほぐす。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ゆっくり蒸らして、煙が立ったところで客の前に置く。"
+          "text": "ゆっくり蒸らし、吸い出しを済ませて、客の前に置いた。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "いつもの袋と、使い慣れた道具で作った一台だった。"
+          "text": "一口目から、次の一口までが、今日は少し長い。炭を一つ離した。"
         },
         {
           "speaker": "customer",
@@ -1108,7 +1287,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "閉店の少し前。奥まった席に、いつもの鉄仮面さんが座った。"
+          "text": "閉店の少し前。いつもの鉄仮面さんが、奥まった席にやってきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "今日は、鞄のほうが先に椅子に座った。"
         },
         {
           "speaker": "hajime",
@@ -1263,27 +1447,32 @@
         },
         {
           "type": "bg",
-          "bg": "res://assets/backgrounds/bg_cafe_day.png"
+          "bg": "res://assets/backgrounds/bg_tonari_inside_day.png"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "半年後。駅の向こうの、元は喫茶店だった小さな店。"
+          "text": "半年後。契約書の名前が変わって、最初の朝。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "カウンターは、前の店のまま残した。窓から差す光が、木目を柔らかく照らしている。"
+          "text": "窓から差す光が、カウンターの木目を柔らかく照らしている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カウンターの端で、スミさんが水を飲んでいた。"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "開店祝いだ。……出資者の顔で、見に来ただけだ"
+          "text": "祝いだ。……取り立てのついでに、寄っただけだ"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "半分、ちゃんと返しますから"
+          "text": "残り、ちゃんと返しますから"
         },
         {
           "speaker": "sumi",
@@ -1293,7 +1482,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "店先の黒板には、葉っぱの耳の猫が座っていた。今朝早く、つむぎが描いていったらしい。"
+          "text": "店先の黒板には、葉っぱの耳の猫が座っていた。今朝早く、つむぎが描いたらしい。"
         },
         {
           "speaker": "",
@@ -1303,12 +1492,17 @@
         {
           "speaker": "sumi",
           "face": "thinking",
-          "text": "……tonariは"
+          "text": "……鍵は"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "今朝は、つむぎちゃんが開けてます。……鍵、まだ返してもらってないんで"
+          "text": "つむぎちゃんが、先に開けてました。あの夜の鍵、まだ返してもらってないんで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんが、カウンターに古い鍵束を置いた。マスターから預かって、二十年使ってきた鍵だ。"
         },
         {
           "speaker": "sumi",
@@ -1318,12 +1512,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "買い物メモの裏に、店の名前を書いた。今度は、最後まで書けた。"
+          "text": "買い物メモの裏に、店の名前を書いた。『tonari』。今度は、最後まで書けた。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "最初の炭を、一つ起こす。まだ誰も座っていない席のために。"
+          "text": "最初の炭を、一つ起こす。今日、最初に座る誰かのために。"
         },
         {
           "speaker": "",
@@ -1377,6 +1571,421 @@
           }
         ]
       }
+    },
+    {
+      "dialogue_id": "ending_ten_years",
+      "comment": "9000に勝った周のスタッフロールと話し直しの後。cueで縦の背景を替える。人物は表示しない。冒頭と封筒の tonari はカウンター、最後の店先は door。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あれから、十年。",
+          "cue": "tonari"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "世界大会で優勝したの、何年だっけ。トロフィーをひっくり返して、日付を見た。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんから継いだtonariは、今もなんとか続いてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "昨日は満席。おとといは、雨宿りの客が一人。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "葉巻のバーの頃からのカウンターは、俺の代でもう二度、塗り直した。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "こないだ、つむぎちゃんの個展に行った。うちの黒板の猫が、壁いっぱいにいた。",
+          "cue": "gallery"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あの絵のコンテストで入選したのをきっかけに、今はアーティストとして絵を描いて暮らしてる。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "はじめさん。あの子、そろそろ描き直しに行ってもいいですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "えっ。今の、消すの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……じゃあ、隣にもう一匹"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "コンカフェシーシャの「ぺぱーみんと」は、今や全国に店がある。オーナーはもちろん、みんとだ。",
+          "cue": "mint"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "どの店でも、あのチョコミントのパフェが食べられる。"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "はじめくん、聞いて！ みんと、今月の人気投票、二位だったの！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "一位じゃないのに、なんでそんなに嬉しそうなの"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "だって、一位の子ね。みんとが一号店で、パフェの作り方から教えたんだよ♡"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるは、お菓子のパティスリーとして大成してる。今も吸ってるのか、やってるのかは、分からない。",
+          "cue": "sweets"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "少し前、常連さんが差し入れてくれたマドレーヌが、なるの焼いたやつだった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ひと口かじったら、貝殻のふちが、ちょっと焦げてて、かりっとしてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "その人が店先で「ふちが香ばしいですね」と褒めたら、ぶっきらぼうに返されたらしい。"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……わかるか。半年かかったんだ。その、ふちのとこだけで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あの顔が目に浮かんだ。「うまい」は自分で言いたくて、袋の裏に店までの道を描いてもらった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんはシーシャを引退して、海外に引っ越した。もう何年も会ってない。",
+          "cue": "sea"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "たまに、海の写真が届く。いつも同じベランダから、同じ角度で。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "今日は、船が三隻"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "前の写真を見返した。二隻だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "……なんか、幸せそうだなあ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "で、今朝。店のポストに、やけに重たい封筒が届いた。",
+          "cue": "tonari"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "緑のリンゴと、赤いリンゴ。差出人を見る前に、電話をかけた。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "届いたか、同志よ。ダブルアップルランドの招待券だ",
+          "cue": "park"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……アダムさん。この、観覧車までリンゴの遊園地、ほんとに造ったんですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "ああ。閉園した遊園地を買い取って、丸ごと造り替えた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "どこにそんなお金が……"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "俺の全財産をはたいた。残りは銀行から借りた。おかげで、会社の借金は38億円だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……俺、普通にお金払って入りますよ"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "招待券は二枚つづりだ。片方をよく見ろ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一枚目は入園無料。二枚目は、次回の入園料が半額。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……二回、来いってことですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "一度では、ただのアップルだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カレンダーをめくって、次の定休日と、その次の定休日に、リンゴを一つずつ描いた。",
+          "cue": "door"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の前で、誰かが立ち止まった。黒板の猫を、指で一匹ずつ数えてる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "『はじめての方も、どうぞ』。その一行は、十年前のままだ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアが、少しだけ開いた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いらっしゃいませ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_rio",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "凛想さんは海外メーカーで、新しい香りを決める側になったらしい。",
+          "cue": "magazine"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "この前届いた業界誌に、「問屋街の魔女」として載っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "新作のブルーベリーの説明には、「日本の小さな店で吸われ方を教わった」とある。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "その記事を切り抜いて、黒板の横に貼っておいた。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_ageha",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "あげははMELTY PUFFを自分の店にして、今は県内に二店舗あるらしい。",
+          "cue": "manual"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スマホにつけていた温度のメモが、そのまま新人向けのマニュアルになったって聞いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "LIMEで表紙の写真が届いた。ギャル文字で「バイブスの取説」って書いてある。"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "ハジメっち、これ読める？ うちは読めない笑"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_samechan",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "サメちゃんの店で月に一度やっていたサメ映画の上映会が、すっかり名物になったらしい。",
+          "cue": "film"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ついに自主制作の短編まで撮ったそうだ。主演はコロちゃん、監督・脚本・声はサメちゃん。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小さな映画祭で賞をとって、記念上映の招待状が届いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "裏に小さく、「怖い場面は、わしも目をつぶって撮った」と書いてあった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_hiyori",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ひよりさんが、斧投げの大会で表彰台に上ったらしい。",
+          "cue": "axe"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "地元のニュースに、投げる瞬間の全力の笑顔が載っていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "インタビューでは、なぜか物憂げに「的が、私を呼んでいたの……」と答えていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "記事の写真とコメントを見比べて、カウンターで思わず笑ってしまった。"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_mashiro",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "tonariと同じように、東京のmukaiはましろが引き継いだらしい。",
+          "cue": "mukai"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜は重い葉、昼はスターサインティーとブロンドの組み合わせが評判だとか。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「シガーマン」の名前はいまだに大柄な男だと思われている。届いた手紙の最後に、こうあった。"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "シガーマンって人、まだ見つからないんだよね……"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_noor",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヌールさんはガイドのデスクから独立して、自分の砂漠ツアー会社を始めたらしい。",
+          "cue": "desert"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "日本からのお客さんが一番多い。ツアーの最後は、カフェ・オアシスでお父さんのダブルアップル。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "たまにかかってくるテレビ電話の向こうは、いつも眩しい砂丘だ。"
+        },
+        {
+          "speaker": "noor",
+          "face": "normal",
+          "text": "ハジメ、今日の砂は、いい線だよ"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_tsumugi_extra",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "会場の奥に、猫じゃない絵が一枚だけあった。炭を置く手の絵で、題名はない。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……あの頃の「次のページ」です。それだけ、非売品なので"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ending_ten_years_minto_extra",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのあと、お店のじゃない方のLIMEに、栞さんから一通だけ届いた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「店のみんとは、今日も頑張りました」。それだけ読んで、少し笑った。"
+        }
+      ]
     }
   ]
 }

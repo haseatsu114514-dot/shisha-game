@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 try {
   for (const touch of [false, true]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, hasTouch: touch, isMobile: touch });
+    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.audioTrace = []; window.audioContexts = []; window.audioGains = []; let serial = 0, active = 0;

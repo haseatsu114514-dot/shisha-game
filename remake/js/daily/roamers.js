@@ -27,6 +27,7 @@ import { allSpots, isUnlocked, isClosed, isClosedBase, isClosedDay, isTemporaryC
 import { hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestVisit } from "./city-guests.js";
 import { ryujiAtMeltyPuff, kuraudoGreetingDue } from "../core/ryuji-visit.js";
+import { shisharkOpen } from "../core/affinity-stages.js";
 import { chainVisitDue, playChainStage } from "../chapters/visit-chain-play.js";
 import { recordChapterFiveTalk } from "../chapters/visit-chains.js";
 
@@ -81,9 +82,12 @@ export const ROAMERS = Object.freeze([
   // みんとは私服のお忍び（正体がつながった後だけ）。地図には出さない
   { id: "minto", chapters: [1, 2], shop: "minto", at: elsewhere("minto"), incognito: true,
     ready: value => metStory("minto")(value) && !!value.flags?._minto_identity_revealed, bond: true },
-  { id: "samechan", chapters: [2], shop: "shishark", at: elsewhere("samechan"), ready: samechanKnown, bond: true },
+  // 居合わせの台詞は自分の店を開いた後の話なので、SHISHARKの開店（第2章の試煙会の次の日・#5293）から
+  { id: "samechan", chapters: [2], shop: "shishark", at: elsewhere("samechan"), ready: value => samechanKnown(value) && shisharkOpen(value), bond: true },
   { id: "ageha", chapters: [2], shop: "ch2_ageha", at: elsewhere("ageha"), ready: metStory("ageha"), bond: true },
-  { id: "kumicho", chapters: [2], shop: "ch2_kumicho", at: greetedAgeha("kumicho", "_ryuji_melty_greeting"), ready: metStory("kumicho"), bond: true },
+  { id: "kumicho", chapters: [2], shop: "ch2_kumicho",
+    at: (spot, value, reason) => spot.id === "ch2_ageha" ? reason === "closed" && !!value.flags._ryuji_melty_greeting : elsewhere("kumicho")(spot),
+    ready: value => metStory("kumicho")(value) && !ryujiAtMeltyPuff(value), bond: true },
   { id: "kuraudo", chapters: [2], shop: "ch2_rei", at: greetedAgeha("kuraudo", "_kuraudo_melty_greeting"), ready: metStory("kuraudo"), bond: true },
   { id: "rio", chapters: [1, 2], at: shishaShop, ready: metStory("rio"), bond: true },
   { id: "tsumugi", chapters: [1, 2], at: spot => shishaShop(spot) || spot.id === "cafe", ready: metStory("tsumugi"), bond: true },
@@ -204,7 +208,7 @@ export function roamerPlan(value = state) {
     for (const { entry } of order) {
       const reason = offReason(entry, value, spots, busy);
       if (!reason) continue;
-      const here = open.filter(spot => spot.id !== entry.shop && entry.at(spot, value)).sort((a, b) => a.id.localeCompare(b.id));
+      const here = open.filter(spot => spot.id !== entry.shop && entry.at(spot, value, reason)).sort((a, b) => a.id.localeCompare(b.id));
       if (!here.length) continue;
       const spot = here[Math.floor(roll(value, `where:${entry.id}`) * here.length) % here.length];
       const hidden = !!entry.incognito || roll(value, "hidden") < GUERRILLA_RATE;

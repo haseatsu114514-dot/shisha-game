@@ -313,6 +313,38 @@ for (let cycle = 1; cycle <= 3; cycle++) {
 growth.setGrowthPreview(false);
 console.log("growth NG+: PASS (three cycles × five chapters, retained additive perks/lessons/payment, reward reset, SAVE/LOAD, unchanged resources)");
 
+// 通常プレイでは旧5能力が10のままでも、周回開始時の盤に応じて大会の相手が強くなる。
+{
+  const { NODES, BOARD_TOTAL_COST } = await import("../js/core/growth-board-layout.js");
+  const { difficultyForRun, liftRivalScore } = await import("../js/core/ngplus-difficulty.js");
+  const difficulty = s => confirmRunDifficulty(s, difficultyForRun);
+  growth.setGrowthPreview(true);
+  const first = newState();
+  first.growth = growth.newGrowth();
+  first.growth.nodes = ["B1", "K20", "B1", "unknown"];
+  assert.equal(difficulty(first), 0);
+  const carried = buildCarryPackage(first);
+  const second = startNextCycle(carried, { fromCycle: 1 });
+  assert.deepEqual(second.cycleStartStats, initial.stats);
+  const ratio = 3 / BOARD_TOTAL_COST; // B1は火種1、K20は2。重複と存在しないマスは除く。
+  assert.equal(difficulty(second), ratio);
+  second.growth.nodes = NODES.map(n => n.id);
+  save(); core.load();
+  assert.equal(difficulty(core.state), ratio, "周回中の成長・再読込では補正が変わらない");
+  const full = startNextCycle(buildCarryPackage(core.state), { fromCycle: 2 });
+  assert.equal(difficulty(full), 1);
+  for (let chapter = 1; chapter <= 4; chapter++) {
+    const rival = s => liftRivalScore(80, difficulty(s), chapter);
+    assert(rival(first) < rival(second) && rival(second) < rival(full));
+  }
+  assert.equal(difficulty(startNextCycle(carried, { fromCycle: 1, groups: { stats: false } })), 0);
+  for (const key of core.STAT_KEYS) carried.stats[key] = 55;
+  assert.equal(difficulty(startNextCycle(carried, { fromCycle: 1 })), .5, "旧5能力の方が高ければそちらを使う");
+  delete full.carryOptions.startBoardRatio;
+  assert.equal(difficulty(full), 0, "開始時の記録が無い旧セーブは今の盤から補正を推定しない");
+  growth.setGrowthPreview(false);
+}
+
 // 旧セーブの「灯したが相談がまだの授業」は、人のマスとして灯したその場で身についた扱いにする（SBD163）。
 // 周回で好感度が0に戻っても効き目・点灯・支払は外さず、相談の会話は出さない。
 const { NODE_BY_ID } = await import("../js/core/growth-board.js");
@@ -348,18 +380,24 @@ growth.setGrowthPreview(false);
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
+  cur.equip.rig = "stand_custom";
   cur.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
   setState(cur); save();
   const kujiPkg = buildCarryPackage(cur);
   const kujiNext = startNextCycle(kujiPkg, { fromCycle: 1 });
   assert.equal(kujiNext.kujiTickets, 6, "くじ券は持ち越す");
+  assert.equal(kujiNext.flags._sumi_rig_returned, true, "自分の台を引き継ぐと卓上台を借りない");
   assert.ok(kujiNext.owned.includes("stand_custom"), "店で買える特注台は従来どおり持ち越す");
+  assert.equal(kujiNext.equip.rig, "stand_custom", "持ち越す台の装備は保つ");
   for (const id of KUJI_ONLY_EQUIPMENT) assert.ok(!kujiNext.owned.includes(id), `${id} は持ち越さない`);
   assert.deepEqual(Object.keys(kujiNext.kuji), ["g10000"], "ほかのくじの箱は持ち越し、限定台くじの箱は作り直す");
   // 手で作った・古い形のパッケージでも持ち越さない
-  const handMade = startNextCycle({ ...kujiPkg, owned: [...kujiPkg.owned, "stand_custom_tosu"],
+  const handMade = startNextCycle({ ...kujiPkg, owned: [...kujiPkg.owned, "stand_custom_tosu", "home_rig_set"],
+    equip: { ...kujiPkg.equip, rig: "stand_custom_tosu" },
     kuji: { ...kujiPkg.kuji, g20000: { order: [0], drawn: 0, emptyDay: null } }, kujiTickets: 9 }, { fromCycle: 1 });
   assert.ok(!handMade.owned.includes("stand_custom_tosu"));
+  assert(!handMade.owned.includes("home_rig_set"));
+  assert(!Object.hasOwn(handMade.equip, "rig"), "持ち越せない台は自動選択に戻す");
   assert.ok(!("g20000" in handMade.kuji));
   assert.equal(handMade.kujiTickets, 9);
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));

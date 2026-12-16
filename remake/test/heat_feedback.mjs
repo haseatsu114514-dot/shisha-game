@@ -116,6 +116,7 @@ try {
       }, { compact, count });
       if (compact) {
         await page.locator(`[data-test="care-coal-${count}"]`).click();
+        await page.locator('[data-test="care-confirm"]').click();
         await page.waitForSelector('[data-test="care-tong"]');
         assert.match(await page.locator('[data-test="care-tong"]').textContent(), new RegExp(`焼いておいた炭を${count}個、トングで持ってくる`));
         assert.equal(await page.locator('[data-test="care-burn"], .stove .coal').count(), 0, `${label}: 交換で炭焼きを挟まない`);

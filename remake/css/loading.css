@@ -1,3 +1,5 @@
+/* 縦画面とPCの縦列は、下の @media で夜景・白いロゴ・2コマ・ラベンダーの進捗に統一する。
+   以下は旧横画面との共通部分。 */
 /* Loading screen: a printed two-panel comic intermission over a dim neon lounge (owner mockup
    style-ref-03, 1170x658 → asset_sources/issue-loading-mockup/). Stack, top to bottom:
    pearl logo (same art as the title screen, soft mist behind) → paper sheet (title + 2 panels +
@@ -14,12 +16,14 @@
    is built from the same parts under .boot-gate, so every rule below applies to it too (2026-11-17 LPOS03:
    the stack stays put when the boot screen hands over to the game's first loading screen). */
 :root { --loading-sheet: 1; }
+:is(.loading-gate, .boot-gate, .loading-exit-haze) {
+  --loading-backdrop-art: url("../img/ui/loading/loading_bg.webp"); /* 背景イラスト（正式アート: 案B「霞と奥行き」、原画は asset_sources/ui/loading/） */
+}
 :is(.loading-gate, .boot-gate) {
   /* --- Swappable placeholders: replace these in one place when the final art arrives. --- */
   --loading-logo: url("../img/ui/ui_title_logo_rich.webp");    /* 上中央のロゴ（タイトル画面と同じ光沢ロゴ。起動時に読込済み） */
   --loading-bar-gradient: linear-gradient(90deg, #ff5fa8 0%, #b45cf0 50%, #3fd0e8 100%); /* 進捗バーの色 */
   --loading-backdrop: #100b18;                                  /* 背景の下地色 */
-  --loading-backdrop-art: url("../img/ui/loading/loading_bg.webp"); /* 背景イラスト（正式アート: 案B「霞と奥行き」、原画は asset_sources/ui/loading/） */
   --loading-backdrop-art-pos: center;                           /* イラストの寄せ位置 */
   --loading-backdrop-fx: 0;                                     /* CSS の窓・煙装飾の強さ（イラスト差し込み時は 0） */
   /* --- Paper / ink palette shared with the comic spec (tools/loading_comic_cut.py PAPER / INK). --- */
@@ -182,7 +186,7 @@
    その後も「準備完了」は琥珀色のまま、「進む」の札は琥珀の縁でゆっくり光り続ける（LOADING… の間と一目で見分けられる）。
    変えるのは色・影・不透明度だけで、大きさと位置は変えない（起動画面からの引き継ぎや漫画の有無で位置を比べている）。
    出る時刻と入力の受け付けは core/loading.js のまま。一度きりの光は「揺れ・閃光を減らす」で、動きは端末の「動きを減らす」で止める（色と縁は残す）。
-   #4553 強化: 縁だけでなく札の面自体を明色（横画面=琥珀〜金の面＋濃い文字／縦画面=明るいピンクの面＋濃い文字）にし、
+   #4553 強化: 縁だけでなく札の面自体を明色（縦画面では下の専用指定で発光を止め、淡い金色の面と濃い文字）にし、
    バーも完了時は琥珀一色に切り替え、「準備完了」は太く・明るくする。呼吸は明るさ（filter）と影だけで行い、
    大きさ・位置は変えない（起動画面との引き継ぎ位置を比べる検査があるため、scale や font-size は変えない）。 */
 :is(.loading-gate, .boot-gate).is-ready .loading-bar { transition: none; animation: loading-ready-bar 1s ease-out; }
@@ -215,7 +219,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
    core/loading.js が 20秒押されないと .is-idle と .loading-nudge を足す。「進む」の札の真上（札の中心に合わせて JS が left・bottom を置く）で、
    札を指す下向きの矢印が弾むだけ。文の案内・札の光の輪は出さない。触れても素通し（押すのは画面のどこでもよい）で、並び・大きさは動かさない。
    矢印は札のすぐ上の「準備完了」の行に重なるので、その間だけ「準備完了」を見えなくして（場所は残す）行を矢印に譲る。バーはそのまま。
-   横画面の札は琥珀、縦画面（煙の舞台）の札はピンクなので、矢印も同じ色にそろえる。 */
+   矢印も操作欄に合わせた色にする。 */
 .loading-nudge { position: absolute; z-index: 5; display: grid; justify-items: center; padding-bottom: calc(3 * var(--loading-unit));
   transform: translateX(-50%); pointer-events: none; --nudge: #f2b04a; --nudge-glow: #f0b45c;
   animation: loading-nudge-in .5s cubic-bezier(.2, .9, .3, 1.25) both; }
@@ -253,49 +257,131 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   transform: translateX(-50%); box-shadow: 0 0 0 100vmax #000;
 }
 
-/* Phone/tablet portrait = 縦画面C案「煙の舞台」のロード画面（2026-11-27 オーナー「縦画面をメインに」・要望台帳 LDC44。
-   試作 previews/portrait-stage/loading.css と同じ形）。上にロゴ、真ん中に紙面（2コマを上下に積んで幅いっぱいに）、
-   下の親指の届く所に、バー・LOADING の印・大きな「進む」の札（タイトルのメニューの行と同じ角丸の札）。
-   cq units here are the gate (= visible viewport minus padding). The title, panels and note share one column.
-   Two panels of 3:2 take 4/3 of the column width. Reserve 30cqh + 100px for the logo, text, gaps and controls.
-   「進む」の札は準備中も同じ場所・同じ大きさで暗く「準備しています…」を出し、準備完了で灯る（起動画面からの引き継ぎで位置を動かさない）。 */
+/* ロード画面の出口（core/loading.js leaveLoading・#2688 A14）。同じ下地と背景の絵の面が、もやの晴れるように薄れる */
+.loading-exit-haze { position: absolute; inset: 0; z-index: 110; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 70%, #dcd1f433, transparent 70%), var(--loading-backdrop-art) center / cover no-repeat, #100b18; }
+.loading-exit-haze.is-viewport { position: fixed; z-index: 900; }
+
+/* 縦画面とPCの縦列。起動直後も共通ゲートも、漫画以外の高さを先に確保し、
+   残りに3:2の2コマを最大幅で収める。cq はセーフエリアを除いたゲートの寸法。 */
 @media (orientation: portrait), (orientation: landscape) and (pointer: fine) {
-  :is(.loading-gate, .boot-gate) { --loading-unit: calc(100cqw / 720); --loading-backdrop-art-pos: 70% 50%; --loading-gutter: var(--vt-comic-gap);
-    --vt-comic-gap: 1.2cqh;
-    --vt-pad: max(14px, 3.6cqw); --vt-go-h: clamp(44px, 6.4cqh, 56px);
-    padding: max(10px, env(safe-area-inset-top, 0px)) var(--vt-pad) max(12px, env(safe-area-inset-bottom, 0px)); }
-  .loading-logo { width: min(288px, 69cqw); height: 8.28cqh; margin: 0 0 1.3cqh; }
-  .loading-card {
-    --vt-card-pad: clamp(10px, 4.6cqw, 24px);
-    --vt-comic-width: min(calc(100cqw + 2px - 2 * var(--vt-card-pad)), calc(.75 * (70cqh - 100px)));
-    width: calc(var(--vt-comic-width) + 2 * var(--vt-card-pad) + 2px);
-    padding: 1.4cqh var(--vt-card-pad);
+  /* 夜景を本編と同じ紫黒に溶かし、退場時も同じ色のまま次の画面へ渡す。 */
+  :is(.loading-gate, .boot-gate, .loading-exit-haze) {
+    background:
+      linear-gradient(180deg, #0b08124d, #0b0812a6 62%, #0b0812ed 90%),
+      var(--loading-backdrop-art) 98% center / cover no-repeat, #0b0812;
   }
-  .loading-comic { display: grid; gap: var(--vt-comic-gap); }
-  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption) { gap: 7px; margin: 0; line-height: 1.5; }
-  :is(.loading-comic-title, .loading-blank-title, .loading-comic-caption, .loading-blank-caption)::before { width: 6px; }
-  :is(.loading-comic-title, .loading-blank-title) { height: calc(1.5em + var(--vt-comic-gap)); padding: 0 0 var(--vt-comic-gap); font-size: clamp(18px, 5.3cqw, 28px); }
-  .loading-panels { grid-template-columns: 1fr; }
-  .loading-panels::after { transform: translate(-50%, -50%) rotate(90deg); }
-  /* 一行解説は全角18字まで（loading_comics_spec.mjs）。印とその右の間隔、字間を含めてコマと同じ幅に収める。 */
-  :is(.loading-comic-caption, .loading-blank-caption) { height: 1.5em; font-size: min(clamp(12px, 4.2cqw, 17px), calc((var(--vt-comic-width) - 14px) / 18.4)); }
-  :is(.loading-comic-caption, .loading-blank-caption)::before { height: 6px; transform: rotate(45deg) scale(.7071); }
-  .loading-gauge { margin-top: 1.9cqh; }
-  .loading-gauge::before, .loading-gauge::after { display: none; }
-  .loading-bar { width: 70cqw; height: clamp(8px, 1.1cqh, 12px); }
-  .loading-status { margin-top: 1.2cqh; font-size: clamp(15px, 4.4cqw, 20px); }
-  .loading-proceed { position: relative; display: grid; place-items: center; width: 100%; min-height: var(--vt-go-h); margin: 1.4cqh 0 0; padding: 0 1em;
-    border-color: #ffffff38; background: #120c1d99; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 14px #0008;
-    font-size: clamp(15px, 4.6cqw, 19px); letter-spacing: .16em; text-indent: .16em; opacity: .55; color: transparent; }
-  .loading-proceed::after { content: "準備しています…"; position: absolute; inset: 0; display: grid; place-items: center; color: #f0eaf8; font-size: .86em; font-weight: 600; letter-spacing: .12em; }
-  :is(.loading-gate, .boot-gate).is-ready .loading-proceed { color: #451531; border-color: #ffd7ec; background: linear-gradient(180deg, #ffe0f1 0%, #ffadd9 55%, #ff8fc7 100%);
-    box-shadow: 0 0 0 1.5px #ff9bd28c, 0 0 24px #ff9bd266, 0 6px 14px #0008; animation: loading-ready-proceed .9s ease-out, loading-vt-proceed 1.8s ease-in-out .9s infinite; }
-  :is(.loading-gate, .boot-gate).is-ready .loading-proceed::after { content: none; }
-  /* 長く押されない時の矢印（上の .loading-nudge）を、縦画面の札と同じピンクに */
-  .loading-nudge { --nudge: #ff8fc7; --nudge-glow: #ff9bd2; padding-bottom: 4px; }
-  .loading-nudge-arrow { width: 34px; height: 34px; }
+  :is(.loading-gate, .boot-gate) {
+    --loading-unit: calc(100cqw / 720);
+    --loading-gutter: clamp(6px, 1cqh, 12px);
+    /* 起動時は .vt-shell の外にあるため、本編の --ui とタイトルの --acc をここでも指定する。 */
+    --vt-accent: #c3b0ff;
+    --vt-ready: #f1d79a;
+    --vt-pad: clamp(9px, 3cqw, 16px);
+    --vt-logo-h: min(9.3cqh, 21cqw, 104px);
+    --vt-title-h: clamp(32px, 5cqh, 56px);
+    --vt-note-h: clamp(26px, 4.6cqh, 48px);
+    --vt-bar-h: clamp(5px, .75cqh, 8px);
+    --vt-status-h: clamp(24px, 3.6cqh, 36px);
+    --vt-go-h: clamp(44px, 6.4cqh, 60px);
+    /* 6.5cqh = ロゴ下 + バー上 + 状態の上下。コマ間と題名下には同じ間隔を空ける。 */
+    --vt-art-h: calc(93.5cqh - var(--vt-logo-h) - var(--vt-title-h) - var(--vt-note-h)
+      - 2 * var(--loading-gutter) - var(--vt-bar-h) - var(--vt-status-h) - var(--vt-go-h));
+    --vt-art-w: min(calc(100cqw - 2 * var(--vt-pad)), calc(.75 * var(--vt-art-h)));
+    padding: max(12px, env(safe-area-inset-top, 0px)) clamp(10px, 3vw, 18px) max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  /* 紙の枠、箔、光沢は出さず、漫画と操作欄の端をそろえる。 */
+  :is(.loading-gate, .boot-gate)::before, :is(.loading-gate, .boot-gate)::after,
+  .loading-logo::before, .loading-card::before, .loading-card::after, .loading-panels::after,
+  :is(.loading-comic-caption, .loading-blank-caption)::before,
+  .loading-gauge::before, .loading-gauge::after, .loading-bar::after, .loading-bar-fill::after { content: none; }
+  .loading-logo {
+    width: min(58cqw, 300px); height: var(--vt-logo-h); margin: 0 0 1.6cqh;
+  }
+  .loading-logo::after { filter: drop-shadow(0 3px 7px #000a); }
+  .loading-card {
+    width: var(--vt-art-w); padding: 0; border: 0; background: none; box-shadow: none;
+  }
+  :is(.loading-comic-title, .loading-blank-title) {
+    height: var(--vt-title-h); margin: 0 0 var(--loading-gutter); padding: 0; gap: .58em;
+    font-size: min(clamp(17px, 5.5cqw, 27px), calc(var(--vt-art-w) / 11)); letter-spacing: .1em;
+    color: #f0eaf8; background: none;
+  }
+  :is(.loading-comic-title, .loading-blank-title)::before {
+    width: .55em; height: .55em; margin-left: .15em; transform: rotate(45deg);
+    border-radius: .1em; background: var(--vt-accent); box-shadow: none;
+  }
+  :is(.loading-comic-title, .loading-blank-title)::after {
+    content: ""; flex: 1; height: 1px; background: #c3b0ff66;
+  }
+  .loading-panels { grid-template-columns: minmax(0, 1fr); }
+  .loading-panel-art { box-shadow: 0 0 0 1px #f0eaf882; }
+  /* 登録上限の全角18字を一行に収める。 */
+  :is(.loading-comic-caption, .loading-blank-caption) {
+    height: var(--vt-note-h); margin: 0; justify-content: center; color: #e2dbea;
+    font-size: min(4cqw, 17px, calc(var(--vt-art-w) / 18.65)); font-weight: 700;
+  }
+
+  .loading-gauge { margin-top: 2.3cqh; }
+  .loading-bar, :is(.loading-gate, .boot-gate).is-ready .loading-bar {
+    width: var(--vt-art-w); height: var(--vt-bar-h); background: #453b55;
+    border-radius: 1px; box-shadow: none; animation: none;
+  }
+  .loading-bar-fill { background: var(--vt-accent); }
+  :is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { background: var(--vt-ready); }
+  /* 件数未確定の間だけ短いバーが往復する。数値が届いたらその割合のまま描く。 */
+  :is(.loading-gate, .boot-gate) .loading-bar:not(.is-determinate) .loading-bar-fill {
+    width: 25%; animation: loading-search 1.6s ease-in-out infinite alternate;
+  }
+  :is(.loading-gate, .boot-gate):not(.is-ready) .loading-bar.is-determinate .loading-bar-fill {
+    width: min(99%, calc(var(--loading-progress, 0) * 100%)); transition: none;
+  }
+  .loading-status {
+    width: var(--vt-art-w); height: var(--vt-status-h); margin-top: 1.3cqh; gap: .6em;
+    font-size: clamp(14px, 4cqw, 19px); letter-spacing: .18em; text-indent: 0;
+    color: #f0eaf8; text-shadow: none;
+  }
+  .loading-status::after { margin-left: auto; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .loading-status[data-percent]::after { content: attr(data-percent); color: var(--vt-accent); }
+  .loading-emblem { color: var(--vt-accent); filter: none; }
+  .loading-emblem .emblem-glow { display: none; animation: none; }
+  /* 入力を受け付ける .is-ready と同時に、シーシャの印をチェックに替えて100%を出す。 */
+  .loading-gate.is-ready .loading-emblem { display: none; }
+  .loading-gate.is-ready .loading-status {
+    color: var(--vt-ready); font-size: clamp(16px, 4.8cqw, 22px); letter-spacing: .1em;
+    text-shadow: none; animation: none;
+  }
+  .loading-gate.is-ready .loading-status::before {
+    content: ""; width: 1.15em; height: 1.15em; border-radius: 50%;
+    background: var(--vt-ready) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-9' stroke='%23120c1d' stroke-width='2.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .loading-gate.is-ready .loading-status::after { content: "100%"; }
+  /* 読み込み中は操作欄の高さを確保。完了時は明るい面と矢印でタップを促す。 */
+  .loading-proceed {
+    position: relative; display: grid; place-items: center; width: var(--vt-art-w);
+    height: var(--vt-go-h); margin: 1.3cqh 0 0; padding: 0 1em; border: 0; border-radius: min(1em, 19px);
+    font-size: clamp(16px, 4.8cqw, 21px); letter-spacing: .14em; text-indent: .14em;
+  }
+  :is(.loading-gate, .boot-gate).is-ready .loading-proceed {
+    color: #120c1d; background: var(--vt-ready); box-shadow: none; opacity: 1; animation: none;
+  }
+  .loading-proceed::before, .loading-proceed::after { content: ""; position: absolute; right: 7%; }
+  .loading-proceed::before { width: 1.2em; height: 2px; background: currentColor; }
+  .loading-proceed::after {
+    width: .5em; height: .5em; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg);
+  }
+  /* 完了の合図は一度だけ。表示位置・タップ領域は動かさない。 */
+  @media (prefers-reduced-motion: no-preference) {
+    body:not(.reduce-shake) .loading-gate.is-ready .loading-status::before { animation: loading-check-in .28s ease-out; }
+    body:not(.reduce-shake) .loading-gate.is-ready .loading-proceed::before,
+    body:not(.reduce-shake) .loading-gate.is-ready .loading-proceed::after { animation: loading-arrow-in .38s ease-out; }
+  }
+  .loading-nudge { --nudge: var(--vt-ready); padding-bottom: 3px; }
+  .loading-nudge-arrow { width: min(34px, 5.6cqh); height: min(34px, 5.6cqh); filter: none; }
 }
-@keyframes loading-vt-proceed { 0%, 100% { opacity: .95; filter: brightness(1); } 50% { opacity: 1; filter: brightness(1.1); box-shadow: 0 0 0 1.5px #ff9bd2bf, 0 0 34px #ff9bd299, 0 6px 14px #0008; } }
+@keyframes loading-check-in { from { transform: scale(.6); } 65% { transform: scale(1.12); } }
+@keyframes loading-arrow-in { from { translate: -.65em 0; } }
+@keyframes loading-search { from { transform: none; } to { transform: translateX(300%); } }
 
 /* Phone held sideways (a short landscape screen). The gate leaves the letterboxed #stage like portrait does
    (core/loading.js adds .is-viewport), so cq units are the real screen. The logo stays, shrunk to a compact
@@ -335,14 +421,10 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 
 @media (prefers-reduced-motion: reduce) {
   :is(.loading-gate, .boot-gate), :is(.loading-gate, .boot-gate)::before, .loading-logo::before, .loading-logo::after, .loading-card, .loading-panels figure, .loading-emblem path, .loading-bar::after, .loading-bar-fill, .loading-proceed { animation: none; }
+  :is(.loading-gate, .boot-gate) .loading-bar:not(.is-determinate) .loading-bar-fill { animation: none; }
   .loading-emblem .emblem-glow, :is(.loading-gate, .boot-gate).is-ready .emblem-glow { animation: none; opacity: .7; }
   /* 準備完了の合図も動かさない。琥珀色の「準備完了」と縁の光った「進む」の札は静止したまま残す（#3812）。 */
   :is(.loading-gate, .boot-gate).is-ready :is(.loading-bar, .loading-status, .loading-proceed) { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { animation: none; }
   :is(.loading-gate, .boot-gate).is-ready .loading-proceed { opacity: .92; }
 }
-
-/* ロード画面の出口（core/loading.js leaveLoading・#2688 A14）。同じ下地と背景の絵の面が、もやの晴れるように薄れる */
-.loading-exit-haze { position: absolute; inset: 0; z-index: 110; pointer-events: none;
-  background: radial-gradient(ellipse 70% 60% at 50% 70%, #dcd1f433, transparent 70%), url("../img/ui/loading/loading_bg.webp") center / cover no-repeat, #100b18; }
-.loading-exit-haze.is-viewport { position: fixed; z-index: 900; }

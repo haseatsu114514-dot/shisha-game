@@ -1,4 +1,4 @@
-// #2020 H: 穴あけの「外周24穴」を、スミさんの授業「四つ置き・混ぜ置き」（M-W2）で解放する。
+// #2020 H: 穴あけの「外周24穴」を、スミさんの授業「炭の四つ置き」（M-W2）で解放する。
 // 教わる前は選べず、相談の場面を読んで習得すると次の一台から選べる。習得済みの旧セーブ・周回でも開いたまま。
 // node remake/test/outer24_lesson.mjs
 import assert from "node:assert/strict";
@@ -26,7 +26,7 @@ assert.deepEqual(teachers.map(lesson => lesson.id), ["M-W2"], "外周24穴を開
 const lesson = teachers[0];
 assert.deepEqual([lesson.who, lesson.need, lesson.ring, lesson.board, lesson.reward, lesson.scene],
   ["sumi", 0, 2, "wisdom", "skill", "lesson_sumi_four"]);
-assert.deepEqual(lesson.unlocks.slice(0, 2), ["_coal_four_unlocked", "_coal_mix_unlocked"], "既存の炭の解放はそのまま");
+assert.deepEqual(lesson.unlocks, ["_coal_four_unlocked", FLAG], "同じ炭の四つ置きと外周24穴を解放");
 assert.match(lesson.text, /「外周24穴」/, "盤とTRAININGのカードで、次の制作で選べるものが分かる");
 
 // 2. 教わる場面: 最後に外周の配置を短く教わる（台詞の規範: 48字以内・改行なし・話者付きの末尾に「。」なし）

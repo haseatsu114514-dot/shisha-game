@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Disco Boogie</title>
+  <defs>
+    <radialGradient id="gold" cx=".33" cy=".29" r=".69">
+      <stop stop-color="#fff9a9"/><stop offset=".39" stop-color="#ffd031"/>
+      <stop offset=".6" stop-color="#fa8120"/><stop offset=".9" stop-color="#bc273d"/>
+      <stop offset="1" stop-color="#ff9135"/>
+    </radialGradient>
+    <g id="shine" fill="#fff8b4">
+      <path d="M0-52Q4-4 42 0Q4 4 0 52Q-4 4-42 0Q-4-4 0-52"/>
+      <path d="M-23-23L0-4L23-23L4 0L23 23L0 4L-23 23L-4 0Z"/>
+    </g>
+    <g id="mesh" fill="none" stroke="#822238" stroke-width="3">
+      <path d="M0-114V114M0-114C40-114 40 114 0 114M0-114C76-114 76 114 0 114M0-114C108-114 108 114 0 114M0-114C132-114 132 114 0 114"/>
+      <path d="M114 0Q0 41-114 0M111 26Q0 69-111 26M101 53Q0 93-101 53M87 74Q0 111-87 74M68 91Q0 124-68 91"/>
+    </g>
+    <g id="wordmark" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="110" font-weight="bold" letter-spacing="-6" stroke-linejoin="round">
+      <text x="83" y="258" textLength="277" lengthAdjust="spacingAndGlyphs">Disco</text>
+      <text x="22" y="335" textLength="330" lengthAdjust="spacingAndGlyphs">Boogie</text>
+    </g>
+  </defs>
+  <path fill="#451729" d="M0 0H400V400H0Z"/>
+  <g fill="none" stroke-width="19">
+    <path stroke="#e53456" d="M-8 374L400 87M-7 63L412 355"/>
+    <path stroke="#ff822a" d="M-8 344L400 57M-7 33L412 325"/>
+    <path stroke="#ffd14d" d="M-8 314L400 27M-7 3L412 295"/>
+  </g>
+  <g transform="translate(153 119) rotate(-24)">
+    <circle r="118" fill="#451729"/>
+    <circle r="114" fill="url(#gold)"/>
+    <path fill="#fff8ac" d="M-55-43L-28-37L-30-10L-57-16ZM0-62L26-63L29-36L0-35ZM56-13L81-19L81 10L56 15ZM-29 46L0 48V73L-27 71Z"/>
+    <path fill="#ff7944" d="M-30-10L0-8V20L-30 18ZM29-36L54-39L57-13L30-10Z"/>
+    <path fill="#9c1833" d="M30 19L57 16L53 41L29 45ZM-56 15L-30 19L-28 45L-53 41ZM-81 9L-98 5L-96-22L-81-18Z"/>
+    <path fill="none" stroke="#822238" stroke-width="3" d="M110-30Q0 14-110-30M97-59Q0-16-97-59M82-79Q0-46-82-79M62-96Q0-70-62-96M42-106Q0-88-42-106"/>
+    <use href="#mesh"/>
+    <use href="#mesh" transform="scale(-1 1)"/>
+  </g>
+  <use href="#shine" transform="translate(100 84)"/>
+  <use href="#shine" transform="translate(226 44) scale(.57)"/>
+  <use href="#shine" transform="translate(34 219) scale(.63)"/>
+  <use href="#shine" transform="translate(367 316) scale(.72)"/>
+  <g transform="rotate(-10 214 250)" stroke-width="5">
+    <use href="#wordmark" fill="#451729" stroke="#451729" stroke-width="22"/>
+    <use href="#wordmark" y="14" fill="#e53456" stroke="#e53456"/>
+    <use href="#wordmark" y="7" fill="#ff8a28" stroke="#ff8a28"/>
+    <use href="#wordmark" fill="#fff8b4" stroke="#fff8b4"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#fff8b4" text-anchor="end">
+    <text x="372" y="30" font-size="21" letter-spacing="5">FUPI</text>
+    <text x="378" y="381" font-size="13" letter-spacing="1.5">SEAM / SCD-13</text>
+  </g>
+</svg>

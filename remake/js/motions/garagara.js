@@ -22,6 +22,7 @@ import { openingFor, playOpening } from "./kuji-opening.js";
 import { svg, reducedMotion, calmFlash, H } from "../core/transition-kit.js";
 import { stageParts, ballPart, railPart, grad, BALL, RANK_LIGHT, SHOP, AX, AY, R, BALL_R, EXIT, LAND, REST } from "./garagara-stage.js";
 import { artPart } from "./kuji-art.js";
+import { glassDraw } from "./kuji-draw.js";
 import { createFx } from "./kuji-fx.js";
 
 export { BALL };
@@ -133,6 +134,8 @@ const MOOD = { S: [1, 0.6, 1], LAST: [1, 0.6, 1], A: [0.8, 0.34, 0.8], B: [0.42,
  */
 export async function garagara(host, rankOrRanks = "C", { onHandoff, look, title, narrow = false, view = null } = {}) {
   const ranks = (Array.isArray(rankOrRanks) ? rankOrRanks : [rankOrRanks]).map((r) => (BALL[r] ? r : "C"));
+  // 縦画面は、玉の動きまで見える専用の八角胴。旧画面の部品は作らない。
+  if (view) return glassDraw(host, ranks, { view, look, title, onHandoff });
   const multi = ranks.length > 1;
   const reduced = reducedMotion();
   const calm = calmFlash();

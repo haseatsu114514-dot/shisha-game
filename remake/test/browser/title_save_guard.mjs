@@ -6,7 +6,8 @@ const fixture = new URL("test/browser/fixtures/title_save.html", baseURL);
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 async function openTitle(page) {
   await button(page, "MENU").click();
-  await button(page, "タイトルへ戻る").click();
+  const saveFirst = await page.evaluate(() => !new URLSearchParams(location.search).has("chapter") && qa.canSave);
+  await button(page, saveFirst ? "セーブしてタイトルへ" : "タイトルへ戻る").click();
 }
 
 async function assertStillPlaying(page) {

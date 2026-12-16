@@ -1,4 +1,4 @@
-// リザルト画面（#2902）。スタッフロールを流し終えたあとに一度出し、ボタンでタイトル（見直しなら完了カード）へ進む。
+// リザルト画面（#2902）。スタッフロールを流し終えたあとに一度出し、十年後の読了時はここから次の周回へ進める。
 // 項目は保存に既にある記録から拾う。新しく数え始めたのはプレイ時間（state.playMs）だけ。
 // 基本画面は必要な数字だけを大きく出し、説明の文は置かない（ミニゲームを含めたUI方針）。
 import { el, yen } from "../core/util.js";
@@ -54,12 +54,14 @@ function loverText(value, lovers) {
  * リザルト画面を出し、ボタンが押されるまで待つ。
  * @param value 保存の形（state）
  * @param opts.match 第5章の勝負（resultSummary を参照）
+ * @param opts.nextCycle 読了後に開始できる周回数。0なら周回の選択を出さない。
  * @param opts.next ボタンの文言（初回は「タイトルへ」、完了カードからの見直しは「もどる」）
  */
-export function playResult(value, { match = null, next = "タイトルへ" } = {}) {
+export function playResult(value, { match = null, next = "タイトルへ", nextCycle = 0 } = {}) {
   const summary = resultSummary(value, { match });
   return new Promise(resolve => {
     const done = () => resolve(summary);
+    const back = el(`button.btn.result-next${nextCycle ? "" : ".primary"}`, { type: "button", dataset: { test: "result-next" }, text: next, onclick: done });
     const host = el("main.result-screen", { dataset: { test: "result" }, "aria-label": "リザルト" }, [
       el("div.panel.result-panel", [
         el("h1.result-title", { text: "RESULT" }),
@@ -76,7 +78,12 @@ export function playResult(value, { match = null, next = "タイトルへ" } = {
           item("恋人", "lovers", loverText(value, summary.lovers)),
           item("所持金", "money", yen(summary.money)),
         ]),
-        el("button.btn.primary.result-next", { type: "button", dataset: { test: "result-next" }, text: next, onclick: done }),
+        nextCycle ? el("p.result-cycle-question", { text: `${nextCycle}周目に入りますか？` }) : null,
+        nextCycle ? el("div.result-choices", [
+          el("button.btn.primary", { type: "button", dataset: { test: "ending-cycle" },
+            text: "引き継いで始める", onclick: () => resolve({ ...summary, startCycle: true }) }),
+          back,
+        ]) : back,
       ]),
     ]);
     showScreen("result", host);

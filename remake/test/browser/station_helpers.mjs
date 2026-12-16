@@ -1,29 +1,41 @@
 import assert from 'node:assert/strict';
+import { openVerticalMapList } from './support.mjs';
 import { STATION_FARE } from '../../js/daily/station-travel.js';
 
 const fares = new WeakMap();
 export const stationFares = page => fares.get(page) || 0;
 
 // Use the actual station UI; keep the fare separate from each venue's own cost.
-export async function travelToCity(page, destination, { touch } = {}) {
+export async function travelToCity(page, destination, { touch, portraitLabel } = {}) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   const snapshot = () => page.evaluate(async () => structuredClone((await import('./js/core/state.js')).state));
   const before = await snapshot(), from = before.flags._ch2_region;
   const fare = from === destination ? 0 : STATION_FARE;
   const hit = async id => {
-    const button = page.locator(`[data-test="${id}"]`);
+    const button = typeof id === 'string' ? page.locator(`[data-test="${id}"]`) : id;
     if (touch ?? await page.evaluate(() => matchMedia('(pointer:coarse)').matches)) await button.tap();
     else await button.click();
   };
   if (fare) {
-    await hit('station-open');
-    await hit('station-destination-' + destination);
+    const choices = page.locator('.vt-map-actions:not([hidden]) .vt-choice');
+    if (portraitLabel) {
+      await openVerticalMapList(page);
+      await hit('vt-row-station');
+      await hit(choices.filter({ hasText: portraitLabel }));
+    } else {
+      await hit('station-open');
+      await hit('station-destination-' + destination);
+    }
     assert.deepEqual(await snapshot(), before, 'Selecting a city does not charge before confirmation');
-    await hit('station-confirm');
+    await hit(portraitLabel ? choices.filter({ hasText: '移動する' }) : 'station-confirm');
     // The region flag commits before the arrival transition; wait for the new map to be rendered too.
-    await page.locator(`.map:not(.done)[data-region="${destination}"][data-station-arrived="${destination}"] [data-test="station-open"]`).waitFor();
+    const arrival = page.locator(`.map:not(.done)[data-region="${destination}"][data-station-arrived="${destination}"]`);
+    if (portraitLabel) {
+      await arrival.waitFor({ state: 'attached' });
+      await page.locator(`.vt-map[data-region="${destination}"] [data-test="vt-pin-station"]`).waitFor();
+    } else await arrival.locator('[data-test="station-open"]').waitFor();
   }
-  await page.locator(`.map:not(.done)[data-region="${destination}"]`).waitFor();
+  await page.locator(`${portraitLabel ? '.vt-map' : '.map:not(.done)'}[data-region="${destination}"]`).waitFor();
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
   const after = await snapshot();
   assert(Number.isFinite(after.playMs) && after.playMs >= before.playMs,

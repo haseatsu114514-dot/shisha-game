@@ -68,6 +68,9 @@ try {
   assert.equal(await page.evaluate(() => window.__remake.state.tournament.lastRank), null);
   await page.evaluate(() => { window.__remake.craftTest.auto = 'good'; });
   await page.locator('[data-test="retry"]').click();
+  assert.equal(await page.locator('[data-test="game-over"]').getAttribute('data-phase'), 'difficulty');
+  assert.equal(await page.evaluate(() => window.__remake.state.tournament.losses), 1);
+  await page.locator('[data-test="retry-assist-no"]').click();
   assert.equal(await page.locator('[data-test="game-over"]').getAttribute('data-phase'), 'reaction');
   assert.equal(await page.evaluate(() => window.__remake.state.tournament.attempts), 1, 'reaction plays before rewinding the tournament');
   // 読み上げ領域は台詞の live だけを見る（残り時間・戻り先の説明も .go-a11y）。読み上げるのは retry 反応の text。

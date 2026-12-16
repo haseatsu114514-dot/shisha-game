@@ -54,7 +54,7 @@ function readSnapshot(input) {
   const marks = stepFill === null ? { next: null, floor: null } : { next: unit("next", value.marks), floor: unit("floor", value.marks) };
   const debt = stepFill === null ? 0 : unit("debt", value) ?? 0;
   return { grade, progress: grade === null ? null : grade === "SSS" ? 1 : progress, trackAcrossGrades: value.trackAcrossGrades === true,
-    stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
+    step: stepFill === null ? "" : value.step ?? "", stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
 }
 
 const motionAllowed = () => !document.hidden && !document.body.classList.contains("reduce-shake")
@@ -96,7 +96,8 @@ const trails = new WeakMap();
  */
 function trailRankMeter(meter, from, to) {
   if (!(from > to + .5) || typeof meter.animate !== "function" || !motionAllowed()) return;
-  let trail = trails.get(meter);
+  const previous = trails.get(meter);
+  let trail = previous?.node;
   if (trail?.parentNode !== meter) {
     trail = document.createElement("b");
     trail.className = "rank-trail";
@@ -104,18 +105,21 @@ function trailRankMeter(meter, from, to) {
     Object.assign(trail.style, { position: "absolute", left: "0", top: "0", bottom: "0", width: "0", zIndex: "-1", pointerEvents: "none" });
     meter.style.isolation = "isolate"; // 残像を帯の地より上、ゲージと境目の印より下へ
     meter.append(trail);
-    trails.set(meter, trail);
   }
   // 前の残像がまだ縮みきっていなければ、今見えている長さから続ける。
-  const span = meter.clientWidth;
-  const showing = span ? 100 * trail.getBoundingClientRect().width / span : 0;
-  trail.getAnimations?.().forEach(animation => animation.cancel());
+  let showing = 0;
+  if (previous?.node === trail && previous.animation?.playState === "running") {
+    const span = meter.getBoundingClientRect().width;
+    if (span) showing = 100 * trail.getBoundingClientRect().width / span;
+    previous.animation.cancel();
+  }
   const start = `${Math.min(100, Math.max(from, showing))}%`, end = `${Math.max(0, to)}%`;
-  trail.animate([
+  const animation = trail.animate([
     { width: start, background: "#fff6e0", easing: "linear" },
     { width: start, background: "#ff6a55", offset: .34, easing: "cubic-bezier(.5, 0, .3, 1)" },
     { width: end, background: "#ff4a3d" },
   ], { duration: 700 });
+  trails.set(meter, { node: trail, animation });
 }
 
 const SHARDS = [[-1, -.7, -320], [.9, -.8, 280], [-.75, .6, 420], [1, .55, -380]];
@@ -127,6 +131,8 @@ const SHARDS = [[-1, -.7, -320], [.9, -.8, 280], [-.75, .6, 420], [1, .55, -380]
  */
 export function hitCraftRank(target, art = []) {
   if (typeof target?.animate !== "function" || !motionAllowed()) return;
+  const origin = globalThis.getComputedStyle?.(target).getPropertyValue("--rank-flare-x").trim() || "50%";
+  const width = target.clientWidth || 120, height = target.clientHeight || 56;
   // 色の関数の並びをそろえて、途中の色も滑らかにつなぐ。
   const tint = (light, sepia, saturate, hue, glow) => `brightness(${light}) sepia(${sepia}) saturate(${saturate}) hue-rotate(${hue}deg) drop-shadow(0 0 ${glow})`;
   const timing = { duration: 540, easing: "linear" };
@@ -150,8 +156,6 @@ export function hitCraftRank(target, art = []) {
     ], timing);
   }
   for (const old of Array.from(target.querySelectorAll?.(":scope > .rank-shard") ?? [])) old.remove();
-  const origin = globalThis.getComputedStyle?.(target).getPropertyValue("--rank-flare-x").trim() || "50%";
-  const width = target.clientWidth || 120, height = target.clientHeight || 56;
   const size = Math.max(5, Math.min(14, height * .12));
   const reach = Math.max(14, Math.min(40, height * .45));
   // 破片の出どころ（入れ物の左上から）と、右・下へ飛べる残り（回った時の張り出しも見込む）。
@@ -201,6 +205,8 @@ export function mirrorCraftRankMeter(meter, source) {
   const width = source && !source.hidden ? source.firstElementChild.style.width : "";
   const shown = meter.firstElementChild.style.width;
   if (meter.hidden !== !width) meter.hidden = !width;
+  const step = source?.dataset.step ?? "";
+  if (meter.dataset.step !== step) meter.dataset.step = step;
   for (const key of ["--rank-move-time", "--rank-move-ease"]) {
     const value = source?.style.getPropertyValue(key) || "";
     if (meter.style.getPropertyValue(key) === value) continue;
@@ -242,6 +248,7 @@ export function buildCraftRank(initial = null) {
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
   let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0, losses = 0, hits = 0;
+  let drawStart = null;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -254,18 +261,27 @@ export function buildCraftRank(initial = null) {
     if (!isCompact && continuation) fallback.append(el("small", { text: continuation }));
     host.replaceChildren(fallback);
     if (!art || !value.grade) return;
+    // 正式な絵が読み終わるまで簡易表示（文字）は出さない。先に文字が出て後から絵に
+    // 差し替わる二段表示をなくすためで、文字に戻るのは読み込みに失敗した時だけ。
+    fallback.style.visibility = "hidden";
     const picture = el("img", { alt: "", draggable: false, decoding: "async" });
     const valid = () => !disposed && token === generation && picture.parentNode === host;
-    picture.addEventListener("load", () => { if (valid() && picture.naturalWidth > 0) host.dataset.artReady = "true"; });
-    picture.addEventListener("error", () => { if (valid()) delete host.dataset.artReady; });
+    picture.addEventListener("load", () => {
+      if (!valid()) return;
+      if (picture.naturalWidth > 0) host.dataset.artReady = "true";
+      else fallback.style.visibility = ""; // 絵として読めなかったら文字に戻す
+    });
+    picture.addEventListener("error", () => { if (valid()) { delete host.dataset.artReady; fallback.style.visibility = ""; } });
     host.append(picture);
     picture.src = art;
   };
   // miss は、その更新がミス（浅い穴・被弾・余分な吸いなど）による時。減った分を赤い光で見せる（#4567）。
-  const update = (input, { animate = true, announce = true, pulse = false, miss = false } = {}) => {
+  const update = (input, { animate = true, announce = true, pulse = false, miss = false, drawing = false } = {}) => {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
+    // 縦の蒸らしは別の札がカウンターを受け取って演出する。裏の札を測り直さない。
+    const mirrored = root.closest?.(".bench[data-portrait-dodge]");
     const rankChanged = before?.grade !== next.grade;
     const pictureChanged = !before || ["grade", "label", "wide", "compact"].some(key => before[key] !== next[key]);
     current = next;
@@ -281,6 +297,11 @@ export function buildCraftRank(initial = null) {
       draw(compact, next, next.compact, token, true);
     }
     meter.hidden = next.progress === null;
+    if (next.step !== before?.step) meter.dataset.step = next.step;
+    if (drawing) meter.dataset.drawing = "1";
+    else if (meter.dataset.drawing) delete meter.dataset.drawing;
+    if (meter.dataset.drawDelta !== undefined) delete meter.dataset.drawDelta;
+    if (next.reset || next.progress === null) drawStart = null;
     if (next.progress === null) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
@@ -304,34 +325,44 @@ export function buildCraftRank(initial = null) {
       // 増減は「借り」も含めた位置で見る（左端を割った後のミスも減りとして光らせる）。
       const signed = width - next.debt * 100;
       const delta = signed - displayedWidth;
+      // 吸っている間は幅だけ追従。小刻みな減少を連打せず、一口ぶんの増減に一度だけ反応する。
+      if (drawing) drawStart ??= displayedWidth;
+      const change = drawing ? 0 : signed - (drawStart ?? displayedWidth);
+      if (!drawing && drawStart !== null) {
+        // 縦画面でも最後のフレームの差ではなく、吸い始めからの増減（帯に対する%）を使う。
+        meter.dataset.drawDelta = String(Math.round(change * 100) / 100);
+        drawStart = null;
+      }
       let lossFlash = false;
-      if (delta) {
+      if (delta || change) {
         // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて弾むように伸びる。減る時は一気に落ちる。
         // 次の工程へ移った時は縮む動きを見せずに戻す。
-        const duration = delta > 0 ? Math.min(680, 130 + 58 * delta) : next.reset ? 0 : 120;
+        const duration = drawing ? 110 : delta > 0 ? Math.min(680, 130 + 58 * delta) : next.reset ? 0 : 120;
         meter.style.setProperty("--rank-move-time", `${Math.round(duration)}ms`);
-        const ease = next.reset ? "" : delta >= 3 ? SPRING_EASE : delta < 0 ? DROP_EASE : "";
+        const ease = next.reset || drawing ? "" : delta >= 3 ? SPRING_EASE : delta < 0 ? DROP_EASE : "";
         if (ease) meter.style.setProperty("--rank-move-ease", ease);
         else meter.style.removeProperty("--rank-move-ease");
-        const shownFill = parseFloat(fill.style.width) || 0;
+        const shownFill = Math.max(0, signed - change);
         fill.style.width = `${width}%`;
         displayedWidth = signed;
-        if (pulse && delta > 0) {
+        if (pulse && change > 0) {
           meter.dataset.gain = String(++gains);
-          pulseRankMeter(meter);
+          if (!mirrored) pulseRankMeter(meter);
         }
         // ミスで減った時と、帯の5%以上まとめて減った時は赤く光らせ、減った分を残像で見せる。手際の秒のような小さな減りは光らせない。
-        lossFlash = stepped && !next.reset && (miss ? delta < 0 : delta <= -5);
+        lossFlash = stepped && !next.reset && (miss ? change < 0 : change <= -5);
         if (lossFlash) {
           meter.dataset.loss = String(++losses);
-          pulseRankMeter(meter, "loss");
-          trailRankMeter(meter, shownFill, width);
+          if (!mirrored) {
+            pulseRankMeter(meter, "loss");
+            trailRankMeter(meter, shownFill, width);
+          }
         }
       }
       // ミス（差し引きでゲージが伸びた時も）と大きな減りでは、ランクの札がダメージを受ける（CRN24）。
       if (stepped && !next.reset && (miss || lossFlash)) {
         meter.dataset.hit = String(++hits);
-        hitCraftRank(root, [full, compact]);
+        if (!mirrored) hitCraftRank(root, [full, compact]);
       }
     }
     if (rankChanged || !before || before.label !== next.label) {
@@ -343,7 +374,7 @@ export function buildCraftRank(initial = null) {
       if (animate && before && next.grade && root.isConnected && !document.hidden && !reduced()) {
         const change = !before.grade ? "enter" : CRAFT_GRADES.indexOf(next.grade) > CRAFT_GRADES.indexOf(before.grade) ? "up" : "down";
         // 最初にランクを出す時は、まだ再始動するアニメーションがない。
-        if (before.grade) void root.offsetWidth;
+        if (before.grade && !mirrored) void root.offsetWidth;
         root.dataset.change = change;
         timer = setTimeout(() => { timer = null; delete root.dataset.change; }, CHANGE_TIME[change]);
       }

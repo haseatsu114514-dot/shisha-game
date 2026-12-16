@@ -71,7 +71,12 @@ async function setup(page, { day = 4, slot = 1, manual = true } = {}) {
         const table = s.tables.find((x) => !skip.includes(x.id) && ["order", "care", "bill", "tend"].includes(C.model.floorTap(s, x.id)));
         if (!table) return;
         const kind = C.model.floorTap(s, table.id), guest = s.guests[table.guestId];
-        if (kind === "order") a.act({ type: "order", tableId: table.id, mix: C.bot.bestMix(s, guest.order).id });
+        if (kind === "order") {
+          const choice = C.bot.bestMix(s, guest.order);
+          // 枠を使い切っていたら、リロードして引き直す（#5373。ボットと同じ判断）
+          if (choice) a.act({ type: "order", tableId: table.id, mix: choice.id });
+          else a.act({ type: "shuffle" });
+        }
         else if (kind === "care") a.act({ type: "care", tableId: table.id, verb: C.floorData.CALLS[table.call.type].verb });
         else a.act({ type: kind, tableId: table.id });
       }
@@ -115,7 +120,7 @@ await suite("tonari-floor", async (check) => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (label, body, options = {}) => (!selected || selected.includes(label)
     ? check(label, body, { reducedMotion: "reduce", ...options }) : Promise.resolve());
-  const MARK = { best: "◎", good: "○", none: "×" };
+  const MARK = { best: "◎", good: "○", fair: "△", none: "×" };
 
   // 勤務札から入り、店番（昼から夜まで・2コマ。TFL62）を終えて基本給と歩合を受け取る。
   // はじめての店番は、スミさんの前振りのあとチュートリアル（TFL64。ここでは飛ばす。中身は pc-tutorial）。
@@ -143,7 +148,8 @@ await suite("tonari-floor", async (check) => {
     await page.locator('[data-test="map-go"]').click();
     const card = page.locator('[data-test="tonari-baito"]');
     assert.match(await card.innerText(), /シフトに入る（バイト）/);
-    assert.match(await card.innerText(), /【はじめての店番】昼から夜まで、五つの卓を一人で回す（2コマ）.*基本給8,000円＋売上の10%/);
+    assert.match(await card.innerText(), /はじめての店番（昼〜夜・2コマ）/);
+    assert.doesNotMatch(await card.innerText(), /基本給/, "勤務札は短く、日当の内訳は精算で見せる");
     const before = await page.evaluate(() => ({ money: C.core.state.money, stamina: C.core.state.stamina, slot: C.core.state.slot }));
     await page.evaluate(() => { C.trace = []; C.toasts = []; }); // 早じまいを測った勤務の記録を消す
     await card.click();
@@ -170,11 +176,12 @@ await suite("tonari-floor", async (check) => {
       tutorial: C.core.state.flags._tonari_floor_tutorial, through: C.core.state.flags._shift_through_night,
       order: Object.keys(C.core.state.flags).filter((k) => k.startsWith("_shift_order_")), baitoCount: C.core.state.baitoCount }));
     assert.equal(after.error, undefined);
-    assert.equal(after.result.rank, "S");
+    // 初日は、出した枠が補充されない分（#5373）◎の比率が下がる。Aも大入りの範囲（モデル側の通し検査と同じ物差し）
+    assert(["S", "A"].includes(after.result.rank), `手際よく回せば大入り（${after.result.rank}）`);
     assert.equal(after.result.left, 0, "手際よく回せば、誰も待ちきれずに帰らない");
     assert(after.result.counts.tend >= 1, "炭の調整に回っている");
     assert.equal(after.dusk, "true", "営業の半ばで日が暮れた");
-    assert.deepEqual(after.floor, { nights: 1, best: "S", fans: after.result.fans, top: after.result.sales }, "回した回数・最高の評価・ファン・売上の最高が残る");
+    assert.deepEqual(after.floor, { nights: 1, best: after.result.rank, fans: after.result.fans, top: after.result.sales }, "回した回数・最高の評価・ファン・売上の最高が残る");
     assert(after.floor.fans > 0);
     assert.equal(after.visited, 4);
     assert.equal(after.baitoCount, 1);
@@ -205,8 +212,11 @@ await suite("tonari-floor", async (check) => {
     });
     await page.locator('.map:not(.done) [data-spot="tonari"]').click();
     await page.locator('[data-test="map-go"]').click();
-    await page.waitForFunction(() => /今日の予報：/.test(document.querySelector('[data-test="tonari-baito"]')?.innerText || ""));
-    assert.match(await page.locator('[data-test="tonari-baito"]').innerText(), /これまでの最高：上々/);
+    // 2回目からは、その日の客の予報（フロアの台本の forecast）を札に出す
+    await page.waitForFunction(() => /（昼〜夜・2コマ）/.test(document.querySelector('[data-test="tonari-baito"]')?.innerText || ""));
+    const forecasts = await page.evaluate(async () => Object.values((await import("./js/daily/tonari-floor-data.js")).NIGHTS).flatMap((n) => [n.forecast].flat()));
+    const shiftText = await page.locator('[data-test="tonari-baito"]').innerText();
+    assert(forecasts.some((f) => shiftText.includes(`${f}（昼〜夜・2コマ）`)), shiftText);
     await page.locator('[data-test="tonari-baito"]').click();
     await page.locator(t("intro")).waitFor();
     assert.deepEqual(await page.evaluate(() => C.trace.filter((id) => /floor/.test(id))), ["tonari_floor_start"]);
@@ -383,8 +393,8 @@ await suite("tonari-floor", async (check) => {
       assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll(".tf-spot")].map((n) => [n.dataset.phase === "empty", n.querySelector(".tf-plate").getClientRects().length > 0]).every(([empty, shown]) => empty === shown)), true);
       assert.equal(await spot(1).locator(".tf-plate").isVisible(), false);
       assert.equal(await spot(5).locator(".tf-plate").isVisible(), true);
-      // 卓の札: 用件・客の気分（帯。色と印と名前）・卓番号・残り秒（第1章の注文は12秒から。序盤はやさしい・#5048）
-      assert.equal(await tagText(1), `注文 ${label1} 1 12`);
+      // 卓の札: 用件・客の気分（帯。色と印と名前）・卓番号・残り秒（第1章の注文は13秒から。序盤はやさしい・#5048。#5373で待ち時間を延ばした）
+      assert.equal(await tagText(1), `注文 ${label1} 1 13`);
       assert.equal(await spot(1).getAttribute("data-tone"), "act");
       assert.equal(await spot(1).getAttribute("data-wish"), g1.order.wish);
       assert.deepEqual(await spot(1).locator(".tf-tag-req .tf-wish").evaluate((n) => [n.dataset.wish, !!n.querySelector("svg")]), [g1.order.wish, true]);
@@ -423,7 +433,7 @@ await suite("tonari-floor", async (check) => {
           fontSize: parseFloat(getComputedStyle(n.querySelector(".tf-shuffle-main > span")).fontSize),
         };
       });
-      assert.deepEqual([shuffleSkin.label, shuffleSkin.cost, shuffleSkin.clock, shuffleSkin.emblem], ["シャッフル", "2秒", true, true]);
+      assert.deepEqual([shuffleSkin.label, shuffleSkin.cost, shuffleSkin.clock, shuffleSkin.emblem], ["リロード", "2秒", true, true]);
       assert.match(shuffleSkin.frame, /\/bar-shuffle\.webp/);
       assert(shuffleSkin.height >= 64 && shuffleSkin.fontSize >= 28, `シャッフルの高さ・文字サイズ: ${JSON.stringify(shuffleSkin)}`);
       assert.equal(await spot(1).getAttribute("data-target"), "true");
@@ -535,14 +545,14 @@ await suite("tonari-floor", async (check) => {
       // シャッフル: 並んでいるミックスを全部入れ替える。入れ替えには2秒かかり、その間はミックスを出せない（列は閉じて、店へ戻る）
       await table(1).click();
       assert.deepEqual(await page.locator(t("shuffle")).evaluate((n) => [n.querySelector(".tf-shuffle-main > span:not(.tf-icon)").textContent, n.querySelector(".tf-shuffle-cost").textContent.trim(), n.getAttribute("aria-label")]),
-        ["シャッフル", "2秒", "シャッフル（2秒かかる）"], "かかる秒数が、ボタンに出ている");
+        ["リロード", "2秒", "リロード（2秒かかる）"], "かかる秒数が、ボタンに出ている");
       const waitBefore = await api((a) => C.model.floorWaitLeft(a.state(), 1));
       await page.locator(t("shuffle")).click();
       assert.equal(await api((a) => a.mode()), "live", "入れ替えには時間がかかるので、列は閉じる");
       assert.deepEqual(await api((a) => [a.state().shuffles, C.model.floorShuffleLeft(a.state())]), [1, 4]);
       assert.equal(await page.locator(t("presets")).getAttribute("data-busy"), "true");
       assert.equal(await page.locator(t("shuffle-busy")).isVisible(), true);
-      assert.match(await page.locator(t("shuffle-busy")).innerText(), /入れ替え中/);
+      assert.match(await page.locator(t("shuffle-busy")).innerText(), /リロード中/);
       assert.equal(await page.locator(".tf-preset-list").evaluate((n) => getComputedStyle(n).visibility), "hidden", "入れ替えの最中は、ミックスを見せない");
       const sidebarShuffle = page.locator(t("shuffle-side"));
       assert.equal(await sidebarShuffle.isDisabled(), true);
@@ -554,7 +564,7 @@ await suite("tonari-floor", async (check) => {
       // その間は、注文待ちの卓を押しても列は開かない（客は待っている）
       await table(1).click();
       assert.equal(await api((a) => a.mode()), "live");
-      assert.equal(await spot(1).locator(".tf-pop").last().innerText(), "入れ替え中…");
+      assert.equal(await spot(1).locator(".tf-pop").last().innerText(), "リロード中…");
       // ボタンに残り秒と進捗が出る（TFL50）
       const count = sidebarShuffle.locator(t("shuffle-count"));
       const progress = () => sidebarShuffle.evaluate((n) => ({ value: n.style.getPropertyValue("--p"),
@@ -578,17 +588,17 @@ await suite("tonari-floor", async (check) => {
       await table(1).click();
       assert.deepEqual(await page.locator(".tf-mix-option").evaluateAll((list) => list.map((n) => n.dataset.mix)), second.map((m) => m.id));
       if (platform === "pc") await page.screenshot({ path: `${shots}/tonari-floor-pc-order.png` }).catch(() => {});
-      // いちばん合う一台を選ぶ → 仕込みが始まり、出した所へ次のミックスが入る
+      // いちばん合う一台を選ぶ → 仕込みが始まり、出した枠は消える（リロードで並べ直すまで戻らない。#5373）
       const pick = await api((a) => C.bot.bestMix(a.state(), a.state().guests[a.state().tables[0].guestId].order));
       await page.locator(`.tf-mix-option[data-mix="${pick.id}"]`).click();
       assert.equal(await api((a) => a.mode()), "live");
       assert.deepEqual(await api((a) => { const x = a.state().tables[0]; return [x.phase, x.mix]; }), ["prep", pick.id]);
       assert.equal(await page.locator(t("shuffle-notice")).isVisible(), false, "注文を受けた卓への案内を残さない");
       const afterServe = await page.locator(".tf-preset").evaluateAll((list) => list.map((n) => n.dataset.mix));
-      assert.equal(afterServe.length, second.length);
+      assert.equal(afterServe.length, second.length - 1);
       assert.equal(afterServe.includes(pick.id), false);
-      assert.deepEqual(afterServe.filter((id, i) => second[i].id !== pick.id),
-        second.filter((option) => option.id !== pick.id).map((option) => option.id), "提供すると、その枠だけに次の札が入る");
+      assert.deepEqual(afterServe,
+        second.filter((option) => option.id !== pick.id).map((option) => option.id), "提供すると、その枠が消えて、並びはそのまま詰まる");
       // 上の帯の仕込み中: 枠の丸が一つ灯る。どの卓の何かは、読み上げに出す（画面の文字にはしない）
       assert.deepEqual(await page.locator(t("making")).evaluate((n) => [n.getAttribute("aria-label"), [...n.querySelectorAll(".tf-making-pips > i")].map((i) => i.dataset.on)]),
         [`仕込み中: 1卓 ${pick.name}`, ["true", "false"]]);
@@ -688,7 +698,7 @@ await suite("tonari-floor", async (check) => {
       assert.equal(await page.locator(".tf-visit-mix .tf-mix-text").evaluate((n) => `${n.querySelector("b").textContent}${n.querySelector(".tf-recipe")?.textContent ?? ""}`),
         await page.evaluate(() => { const s = C.view.floorTest.api.state(); return C.model.mixFullName(s.tables.find((x) => x.id === Number(document.querySelector(".tf-visit-no").textContent.replace(/\D/g, ""))).mix); }));
       assert.deepEqual(await page.locator(".tf-sheet .tf-option b").allInnerTexts().then((list) => list.map((s) => s.replace(/\s/g, ""))),
-        ["炭を替える", "炭を下ろす", "お水を出す", "吸い方を案内する", "雑談する"]);
+        ["炭を替える", "炭を下ろす", "お水を出す", "吸い方を案内する", "会話する"]);
       const t1 = await api((a) => a.state().t);
       await tick(5);
       assert.equal(await api((a) => a.state().t), t1, "頼みに応える間は進まない");
@@ -943,12 +953,12 @@ await suite("tonari-floor", async (check) => {
         assert(options.every((r) => r.inside && !r.cut && r.lines <= 1), `接客の画面の札に収まらない: ${JSON.stringify(options)}`);
         await page.locator(".tf-sheet .tf-link").click();
       }
-      // 3種のミックスは仕込みが長く（9秒）、合った時の満足が高い。1種は早い（5秒）
+      // 3種のミックスは仕込みが長く（8秒）、合った時の満足が高い。1種は早い（4.5秒）。#5373で仕込みを短くした
       assert.deepEqual(await page.evaluate(() => { const a = C.view.floorTest.api, s = a.state(), wish = s.guests[s.tables[0].guestId].order.wish;
         const rich = Object.keys(C.floorData.MIXES).find((id) => C.floorData.MIXES[id].flavors.length === 3 && C.model.mixRatings(id)[wish] === "best");
         s.hand[0] = rich; a.act({ type: "order", tableId: 1, mix: rich });
         const total = a.state().tables[0].make.total; for (let i = 0; i < 60 && a.state().tables[0].phase !== "enjoy"; i++) a.tick(1);
-        return [total, Math.round(a.state().tables[0].mood) >= 85]; }), [18, true]);
+        return [total, Math.round(a.state().tables[0].mood) >= 85]; }), [16, true]);
     }, options);
   }
 
@@ -1116,7 +1126,8 @@ await suite("tonari-floor", async (check) => {
       // 専用の店内でも、接客の画面は同じ形（店内の札は隠れ、右に卓の様子）
       assert.deepEqual(await page.evaluate(() => [getComputedStyle(document.querySelector(".tf-spots")).visibility, !!document.querySelector(".tf-visit-view"), document.querySelector(".tf-visit-no").textContent]),
         ["hidden", true, "4卓"]);
-      assert.equal(await page.locator(".tf-mix-option").count(), 5);
+      // 選択肢は、いま並んでいる枠の分だけ（ほかの卓へ出した分は消えている。#5373）
+      assert.equal(await page.locator(".tf-mix-option").count(), await api((a) => a.state().hand.length));
       await page.locator(".tf-mix-option").first().click();
       assert.equal(await api((a) => a.state().tables[3].phase), "prep");
       await until("s.tables[3].phase === 'enjoy'", [4]);
@@ -1237,7 +1248,7 @@ await suite("tonari-floor", async (check) => {
     const spot = page.locator('.tf-spot[data-id="3"]');
     assert.equal(await spot.getAttribute("data-rare"), "true");
     assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_adam/);
-    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 刺激系 3 12");
+    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 刺激系 3 13");
     await page.locator(t("table-3")).click();
     await page.locator(t("sheet")).waitFor();
     assert.equal(await page.locator(".tf-visit-info > b").innerText(), "アダム");

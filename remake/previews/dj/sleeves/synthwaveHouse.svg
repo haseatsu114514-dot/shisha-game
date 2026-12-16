@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <title>Synthwave House</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#3558b6"/>
+      <stop offset=".52" stop-color="#a495e4"/>
+      <stop offset="1" stop-color="#ffb399"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#5087db"/>
+      <stop offset="1" stop-color="#241c62"/>
+    </linearGradient>
+    <g id="palm" fill="#282566">
+      <path d="M1 0Q-10 79 10 180H1Q-18 83 1 0"/>
+      <path d="M1 2Q-36-24-62 31L-30 9L-39 19L-21 10L-30 19Z"/>
+      <path d="M0 2Q-13-36-51-27L-25-13L-33-21Z"/>
+      <path d="M0 2Q6-45 47-51L22-27L25-37Z"/>
+      <path d="M0 2Q39-26 69 6L39-4L51 4L24-2L31 3Z"/>
+      <path d="M0 0Q44 2 41 56L25 29L32 35Z"/>
+      <path d="M1 1Q-28 2-27 44L-13 18L-15 29Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H400V222H0Z"/>
+  <circle cx="114" cy="165" r="66" fill="#ffdfac"/>
+  <path fill="#ffb691" d="M0 158H159L0 163M0 191L231 184V191M0 204L204 197V204"/>
+  <path fill="#8664aa" d="M0 219L38 213L64 217L105 216L158 205L177 208L229 192V222H0Z"/>
+  <path fill="url(#water)" d="M0 222H400V400H0Z"/>
+  <path fill="none" stroke="#ffc2b4" stroke-width="2.5" d="M66 224H160M89 228H166M78 233H115M119 233H134M69 241H135M108 249H141M61 259H126M47 272H88"/>
+  <path fill="#5a459e" d="M183 157L336 94L400 116V298L182 262Z"/>
+  <path fill="#ffaeae" d="M183 157L336 94V290L183 262Z"/>
+  <path fill="#302174" d="M193 180L322 143V210L193 215ZM193 228L322 227V272L193 256Z"/>
+  <path stroke="#ffaeae" stroke-width="3" d="M213 170V270M235 150V270M260 150V270M290 145V270"/>
+  <path fill="#ffeacb" d="M161 165L339 81V100L161 173ZM161 218L339 208V228L161 227ZM0 267L176 256L400 278V287Z"/>
+  <path fill="#ba7acf" d="M339 81L400 104V121L339 100ZM339 208L400 209V228H339Z"/>
+  <use href="#palm" transform="translate(284 106) scale(1.17 1.04)"/>
+  <use href="#palm" transform="translate(370 147) scale(-.86 .88)"/>
+  <path fill="#241c62" d="M0 282L400 281V400H0Z"/>
+  <g font-family="Arial, sans-serif" fill="#fff3e3">
+    <text x="21" y="34" font-size="19" font-weight="bold" letter-spacing="8">FUPI</text>
+    <text x="377" y="32" text-anchor="end" font-size="11" letter-spacing="1">SEAM / SCD-09</text>
+    <g transform="rotate(-5 200 323)" font-weight="bold" font-style="italic" letter-spacing="-4">
+      <text stroke="#241c62" stroke-width="6" paint-order="stroke" x="16" y="329" font-size="64" textLength="355" lengthAdjust="spacingAndGlyphs">Synthwave</text>
+      <text x="195" y="378" font-size="60" fill="#ffacb9" textLength="179" lengthAdjust="spacingAndGlyphs">House</text>
+    </g>
+    <path stroke="#ffacb9" stroke-width="3" d="M17 373L192 358M17 381L192 366"/>
+  </g>
+</svg>

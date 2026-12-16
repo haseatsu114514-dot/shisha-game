@@ -1,10 +1,9 @@
 // シーシャくじの賞の札に載せる景品の絵。採用済みの商品絵（葉のパッケージ・機材・台）をそのまま使う。
 // 絵が無い景品（小物・絵が未制作の台）は、賞の色のリボンを掛けた箱（景品の包み）にする。
 import { el } from "../core/util.js";
-import { DB, img } from "../core/data.js";
-import { TOURNAMENT_STAND } from "../core/scene-art.js";
-import { flavorPackageArt } from "./shop.js";
-import { SHOP_EQUIPMENT_ART } from "./shop-equipment-art.js";
+import { DB } from "../core/data.js";
+import { equipmentFinish } from "../craft/equipment-style.js";
+import { equipmentArtwork, flavorPackageArt } from "./shop.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 
 /** 原画の box の範囲だけを、size の正方形に収めて見せる */
@@ -38,15 +37,14 @@ function leaf(id, size) {
 /** 景品の絵。size は絵を収める正方形の一辺（px） */
 export function prizeArt(prize, size = 220) {
   if (prize.equipId) {
-    // 店と同じ絵を使う（data/equipment.json の art は絵の名前。別の品の絵を借りることもある）
-    // 炭は箱で当たる（COAL06）ので、店と同じ箱の絵
-    const shop = COAL_BOX_ART[prize.equipId] || SHOP_EQUIPMENT_ART[DB.equipById?.[prize.equipId]?.art || prize.equipId];
-    if (shop) return windowImg(shop.url, shop.box, shop.size, size);
-    if (prize.equipId === "home_rig_pro") {
-      const { file, crop, size: canvas } = TOURNAMENT_STAND;
-      return windowImg(img(`ui/scene_props/${file}`), crop, canvas, size);
-    }
-    return giftBox();
+    // 炭は箱で、それ以外は店と同じ基本形・仕上げで見せる。
+    const item = DB.equipById?.[prize.equipId];
+    const art = COAL_BOX_ART[prize.equipId] || equipmentArtwork(item);
+    if (!art) return giftBox();
+    const frame = windowImg(art.url, art.box, art.size, size);
+    const finish = equipmentFinish(item);
+    if (finish) frame.style.filter = finish;
+    return frame;
   }
   if (prize.type === "flavor" && prize.flavorId) return leaf(prize.flavorId, size) || giftBox();
   if (prize.type === "flavor" && prize.flavors?.length) {

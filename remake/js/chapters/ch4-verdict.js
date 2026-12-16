@@ -1,7 +1,7 @@
 // 世界大会の実配合・提供温度・二度の調整から表示を組み立てる。物語の台本は書き換えない。
 import { DB } from "../core/data.js";
 import { flavorFamilyGrams } from "../craft/score.js";
-import { servedEvaluationLines, servedStateLine } from "../craft/served-eval.js";
+import { servedEvaluationLines, servedMixWords, servedStateLine } from "../craft/served-eval.js";
 import { evaluationOf, feedbackLine } from "../craft/feedback.js";
 import { careStartTemp } from "../craft/pull.js";
 import { preferenceFit, SWEET_AIM } from "../craft/flavor-preference.js";
@@ -19,6 +19,17 @@ const SWEET_TASTE_LINES = Object.freeze({
   outside: "熱が合わず、狙った甘さは確かめきれなかった。",
 });
 const line = (text, speaker = "") => ({ speaker, face: speaker ? "normal" : "", text });
+const HALL_HINTS = Object.freeze({
+  moved: "冷房が止まった練習会場では、重くなりかけた所で炭を一つ離すと、重さが止まった。",
+  waited: "冷房が止まった練習会場では、五分で一口目が重くなった。照明の下は、もっと早い。",
+});
+// 二度の調整の前に「吸い心地を聞く」を選んだ回数で、作業着の客の最後の一言を足す（#5225・customerChecks）。
+const CUSTOMER_LAST_WORDS = Object.freeze({
+  twice: "途中で二度、聞いてくれたな。答えるのも、悪くなかった",
+  once: "途中で一度、聞いてくれたな。あれで、一息つけた",
+  none: "途中、何も聞かれなかった。なのに、重くなる前に直ってた",
+});
+const CUSTOMER_LAST_LINE = "そうか。……札がなくても、また頼む";
 
 export function chapterFourCraftAdvice(value, step) {
   const plan = PLANS[value.flags?._ch4_strategy];
@@ -32,6 +43,9 @@ export function chapterFourCraftAdvice(value, step) {
     hints.push("路地裏では、換気が変わると熱も変わった。前と同じ手順でも、今の温度と吸い心地を確かめよう。");
   }
   if ([9, 10].includes(step) && read.ch4_stranger_third) hints.push("前夜の『明日の私に、出してくれ』。さっきの一口をそのまま正解にしない。");
+  // 練習会場で冷房が止まった時に選んだ手（#5225）。一度目の調整の前に一言だけ返す。
+  if (step === 9 && value.flags?._ch4_hall_coal_moved) hints.push(HALL_HINTS.moved);
+  else if (step === 9 && value.flags?._ch4_hall_waited) hints.push(HALL_HINTS.waited);
   return hints;
 }
 
@@ -80,14 +94,28 @@ export function chapterFourReviewLines(value, cs) {
 /**
  * 固定の自分の操作描写（ブロンドをほぐす〜炭を一つ離す）だけを、完了した一台の味と熱の2行に差し替える。
  * 配合%・調整マーク・太陽の講評は直前の結果モーダルに任せ、ここでは成績表を繰り返さない。
- * 操作に左右されない「ふと視線を感じた」以降と、対戦相手の場面は既存台本のまま。
+ * 客が最後の一口を終えて香りを尋ねたら、本番の配合で答える。
  */
 export function chapterFourFinalDialogue(source, value, cs) {
   const start = source.lines.findIndex(row => row.text === "俺は普通のブロンドをほぐす。和の配合は、何度も試したものだ。");
   const end = source.lines.findIndex(row => row.text?.startsWith("ふと視線を感じた。"));
   const served = cs.pullDone && !cs.pull?.failed ? servedEvaluationLines(cs) : [];
-  return { ...source, lines: start >= 0 && end > start
-    ? [...source.lines.slice(0, start), ...served, ...source.lines.slice(end)] : served };
+  const lines = start >= 0 && end > start ? [...source.lines.slice(0, start), ...served, ...source.lines.slice(end)] : served;
+  const mix = served.length ? servedMixWords(cs) : null;
+  const words = chapterFourCustomerLastWords(cs);
+  return { ...source, lines: lines.flatMap(row => {
+    if (row.cue === "ch4_customer_mix" && mix) return { ...row, text: `${mix}です` };
+    if (row.text === CUSTOMER_LAST_LINE && words) return [row, line(words, "customer")];
+    return row;
+  }) };
+}
+
+/** 調整の前に吸い心地を聞いた回数から、作業着の客の最後の一言を選ぶ。記録の無い保存は空（台本どおり）。 */
+export function chapterFourCustomerLastWords(cs) {
+  const checks = (cs?.customerChecks || []).filter(value => typeof value === "boolean");
+  if (!checks.length) return "";
+  const asked = checks.filter(Boolean).length;
+  return !asked ? CUSTOMER_LAST_WORDS.none : asked >= 2 ? CUSTOMER_LAST_WORDS.twice : CUSTOMER_LAST_WORDS.once;
 }
 
 /** 敗北でも、未完了の提供や「最後まで吸いたくなる」という固定の成功評価を捏造しない。 */

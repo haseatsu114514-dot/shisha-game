@@ -1,3 +1,4 @@
+import { playDuel } from "./battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
@@ -31,6 +32,7 @@ import { deliverLimeMessage, morningMessages, openLime } from "../daily/phone.js
 import { chapterGrowthChart } from "../daily/status.js";
 import { onDialogueEnter } from "../daily/romance.js";
 import { recordRomanceChoice, bondCondition } from "../daily/bonds.js";
+import { tasteDistant } from "../daily/taste-distant.js";
 import { storySeen, storyCount } from "../daily/spots.js";
 import { recordCg } from "../scenes/gallery.js";
 import { newSession, openBench, tickerSay, waitBenchReady, warmBenchEntry, runDrill } from "../craft/session.js";
@@ -81,7 +83,9 @@ export function setupHooks() {
     .replace(/\{tsumugiFollowers\}/g, typeof DB.characters.tsumugi?.art_sns?.followers === "number" ? `${DB.characters.tsumugi.art_sns.followers / 10000}万` : "たくさん")
     .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
-  hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue) : bondCondition(line);
+  // taste_distant は物語の味覚不調の間か（daily/taste-distant.js。#5258）
+  hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue)
+    : line.condition_type === "taste_distant" ? tasteDistant() : bondCondition(line);
   hooks.onChoice = (dialogueId, choiceId, branch, nextId, choice, line) => {
     // 途中の質問・締めくくりの最後の質問（choice.romance＝隠し恋愛値。選択肢 id ごとに一度だけ）
     recordRomanceChoice(line, choice);
@@ -90,6 +94,13 @@ export function setupHooks() {
       && ["draft_window", "draft_hands"].includes(branch)) {
       state.flags._tsumugi_contest_draft_window = branch === "draft_window";
       state.flags._tsumugi_contest_draft_hands = branch === "draft_hands";
+      save();
+    }
+    // クラウドの♥1「月光花」の実回答。♥2で選んだ一枚を渡す時の返事を出し分ける（#5258）。旧セーブの読了からは補わない。
+    if (dialogueId === "ch2_kuraudo_second" && choiceId === "ch2_kuraudo_moonflower"
+      && ["moon_scene", "moon_listen"].includes(branch)) {
+      state.flags._kuraudo_moonflower_scene = branch === "moon_scene";
+      state.flags._kuraudo_moonflower_listen = branch === "moon_listen";
       save();
     }
     // 後日の反応は、実際に選んだ接し方とDAY2の読了だけを根拠にする。
@@ -158,8 +169,7 @@ async function openingPart() {
   clearScreen();
   if (!progress.introDone) {
     stopBgm();
-    void preloadBgm("tonari"); // 店の曲を準備し、再生は詩と章題の後に始める。
-    void preloadBgm("bgm_cold_open"); // 博士のコールドオープン専用曲（#4999）。場面が始まるまでに読み切る。
+    void preloadBgm("bgm_cold_open"); // 博士の場面で先に必要になる曲（#4999）。
     void preparePoemPanel(1); // コールドオープンを読んでいる間に、続く巻頭ポエムの横長の漫画を読んでおく（OSP20）
     await setBg(null, { instant: true }); // 先に暗転を置いてから場面を重ねる（後から来た暗転に場面が隠れないように）
     // コールドオープン: 第5章の前、博士がある大会の録画を見ている（COP01〜。リードしている一人にスポット、調整する手元。スチルは拡大しない。録画の手・口元・後ろ姿と煙だけ。目元・客・会場の全景は見せない）。
@@ -168,10 +178,11 @@ async function openingPart() {
     // Decorative images keep loading alongside narration; decoding them must not
     // hold the first dialogue window (the cold-open lines need no portraits/bg).
     const co = DB.dialogues.ch1_cold_open;
-    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の場面は無音なので、下で必ず止める。
+    playBgm("bgm_cold_open"); // 博士の場面の間だけ鳴らす（#4999）。続く詩の残響に重ならないよう、下で必ず止める。
     await play(co ? { ...co, metadata: { ...(co.metadata || {}), effect: "" } } : "ch1_cold_open"); // 下の煙もやは場面側で描く
-    stopBgm();
+    stopBgm(0.4); // 詩でミュートする前に、600msの暗転の中で曲を消し切る。
     scene.stop();
+    void preloadBgm("tonari"); // 詩と章題の間に店の曲を準備する。
     await sleep(600);
     if (!await playChapterPoem(1) || state !== owner) return false; // 章タイトルの前の巻頭ポエム（序詩を兼ねる。brand/chant_poems.md）
     const titleResult = await playCh1Title();
@@ -186,6 +197,8 @@ async function openingPart() {
   }
   playBgm("tonari");
   await playTsumugiStory(1); // 初日に取材と連絡先交換。配達・他店のイベントより先に関係を作る。
+  // スミさんの講座は、店を描くことになったつむぎの「どういう仕組みなんですか」から（2026-12-14 オーナー）。取材の直後、帰る前に流す。
+  if (!progress.departureDone && await sumiLecture(progress, owner) === false) return false;
   if (!progress.departureDone) {
     await play("ch1_tsumugi_departure", { bg: TONARI });
     progress.departureDone = true;
@@ -224,21 +237,26 @@ async function openingPart() {
     progress.nicknameDone = true;
     save();
   }
-  // スミさんの講座（#4878）: 仕事帰りに戻った鉄仮面さんの「水の役目」の質問から、シーシャの仕組みを図つきで話す。
-  // 好感度の段階会話（ch1_sumi_basics）と同じ台本を、強制の場面なので能力の報酬の文だけ除いて流す。
-  // 読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない（core/affinity-stages.js の visitStoryScene）。
-  if (progress.nameLater && !progress.lectureDone) {
-    const lecture = DB.dialogues.ch1_sumi_basics;
-    if (lecture?.lines && storyCount("sumi") < 2) {
-      const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
-      if (result?.cancelled || state !== owner) return false;
-    }
-    progress.lectureDone = true;
-    save();
-  }
+  // つむぎが帰った後まで進んでいた保存（講座が鉄仮面さんの後にあった頃の冒頭）は、ここで講座を読む。
+  if (await sumiLecture(progress, owner) === false) return false;
   state.phase = "daily";
   state.statsAtChapterStart = { ...state.stats };
   save();
+}
+
+// スミさんの講座（#4878）: シーシャの仕組みを図つきで話す。好感度の段階会話（ch1_sumi_basics）と同じ台本を、
+// 強制の場面なので能力の報酬の文だけ除いて流す。読んだ保存では、段階の2本目を続きの会話に替えて講座を二度読ませない
+// （core/affinity-stages.js の visitStoryScene）。新しい冒頭を読んだ保存（nameLater）だけに流す。
+async function sumiLecture(progress, owner) {
+  if (!progress.nameLater || progress.lectureDone) return true;
+  const lecture = DB.dialogues.ch1_sumi_basics;
+  if (lecture?.lines && storyCount("sumi") < 2) {
+    const result = await play({ ...lecture, lines: lecture.lines.filter(line => !isRewardCue(line)) }, { bg: TONARI });
+    if (result?.cancelled || state !== owner) return false;
+  }
+  progress.lectureDone = true;
+  save();
+  return true;
 }
 
 export async function resumeGame() {
@@ -570,7 +588,7 @@ async function midPreparation() {
     progress.feedbackRead = true;
     save();
   }
-  // 家シーシャ（#638）: 中盤の修行のあと、スミさんが「これやる」とミャアの卓上台を譲る（一度だけ・途中から再開しても渡す）
+  // 家シーシャ（#638）: まだ台がないときは、中盤の修行のあとにスミさんからミャアの卓上台を借りる
   await giveSumiRig({ bg: TONARI_N });
 }
 
@@ -602,6 +620,8 @@ async function naruMatch(progress) {
   }
   if (!progress.stockDone) { await prepareFlavorStock(); requireCurrent(); progress.stockDone = true; save(); }
   if (!progress.practiceDone) {
+    await playDuel("naru");
+    requireCurrent();
     beginEvePractice(progress);
     const cs = await runFullPractice({ kind: "midcheck", orderId: "naru_match", note: "なるとの一台勝負（スミさん審査）",
       onStep: (step) => { if (NARU_MATCH_ASIDES[step]) toast(NARU_MATCH_ASIDES[step], { ms: 3200 }); },
@@ -732,7 +752,7 @@ function prepareTournamentAttempt(newTournament) {
 function startTournamentCraft() {
   const cs = newSession("tournament");
   cs.retryAssist = state.tournament.retryAssist === true;
-  cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 3敗ごとに一段ずつ判定が広がる（WIN13）
+  cs.retryAssistLevel = chosenAssistLevel(state.tournament); // 選んだ段を今回の一台だけに適用する（WIN13）
   // 桜井式の試合だけ、吸い出し・調整の温度計に「攻めの帯」を出す（craft/attack-band.js）。
   if (isSakuraiVotes(state.tournament.voteAttempt)) cs.voteStyle = "sakurai";
   return cs;
@@ -1139,7 +1159,7 @@ async function showGameOver({ rank = 0, reason = "rank", variant = null, cs = nu
     context: !preview && owner?.phase === "tournament"
       ? recordContinueContext(owner, owner.tournament, owner.tournament.attempts, craftContinueContext(cs, { chapter: 1, reason, rank }))
       : craftContinueContext(cs, { chapter: 1, reason, rank }),
-    // 3敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
+    // 1敗目からは、再挑戦を押した同じ画面で難易度を選ぶ（WIN14）。
     difficulty: tournament ? retryAssistOffer(tournament) : 0,
     onRetry: async level => {
       if (!owner) { location.reload(); return; }

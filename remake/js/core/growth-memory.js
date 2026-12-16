@@ -1,4 +1,5 @@
 // 配合と完成した一台の記録。答えの黄金比は参照せず、プレイヤーが作った配合を保存する。
+import { recipeGrams } from "../craft/mix-ratio.js";
 import { growthEnabled, ensureGrowth } from "./growth.js";
 import { growthSkill, growthLesson } from "./growth-effects.js";
 
@@ -52,7 +53,7 @@ export function growthCraftMemo(s, id) {
   return Object.keys(mix).length ? { ...record, mix } : null;
 }
 
-/** 既知のレシピだけ。記録が無ければ通常の2:1:1…で、goldenの値を読まない。 */
+/** 既知のレシピだけ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
 export function growthRecallOptions(s, recipes, flavors, allowed) {
   if (!growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
@@ -66,9 +67,8 @@ export function growthRecallOptions(s, recipes, flavors, allowed) {
     if (!available(mix)) {
       const ids = recipe.flavors.map(family => allowed.find(id => id === family || flavors[id]?.family === family));
       if (ids.some(id => !id) || !ids.length) continue;
-      const weights = ids.map((_, i) => i === 0 ? 2 : 1), total = weights.reduce((a,b) => a+b,0);
-      const grams = weights.map(weight => Math.floor(12 * weight / total));
-      for (let i=0,left=12-grams.reduce((a,b)=>a+b,0);left>0;left--,i++) grams[i%grams.length]++;
+      const grams = recipeGrams(recipe.flavors, recipe.ratio, 12);
+      if (!grams) continue;
       mix = Object.fromEntries(ids.map((id,i) => [id,grams[i]]));
     }
     options.push({ id: recipe.id, name: recipe.name, mix });

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { installLoadingComicReader } from './loading_reader.mjs';
-import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '../../../');
@@ -25,12 +25,10 @@ async function aimAxe(page, touch = false) {
   await stanceAt(page, { touch });
   if (!await page.locator('[data-test="axe-coach"]').count()) await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'power');
 }
-async function pullAxe(page, touch = false, power = .62) {
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、power になる速さで弾く（axe_flick_input.mjs）。
-  await flickFromHandle(page, { touch, power });
+async function pullAxe(page, touch = false) {
+  await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  const actual = Number(await page.locator('[data-test="axe-game"]').getAttribute('data-power'));
-  assert(Math.abs(actual - power) < .06, `actual flick power ${actual} must match the gesture ${power}`);
+  await assertAxeStuck(page);
 }
 async function boot(page) {
   await page.goto(base);
@@ -44,7 +42,8 @@ try {
     ['mobile', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
   ]) {
     if (process.env.ONLY_DEVICE && process.env.ONLY_DEVICE !== label) continue;
-    const context = await browser.newContext(options);
+    // 移動・日付変更の演出は端末の「動きを減らす」で短縮。会話と選択肢は同じ画面で操作する。
+    const context = await browser.newContext({ ...options, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await installLoadingComicReader(page);
     // 店番（フロア営業・TFL62）は回さない（シフトを通り過ぎるだけ。support.mjs の floorGame と同じ）
@@ -90,6 +89,8 @@ try {
         const axe = await import('./js/daily/hiyori-axe.js');
         window.Q = { core, vn, spots, hiyori, axe, spotAvailability, events: [], current: null };
         core.config.textSpeed = 4;
+        // 設定「一度見た演出を短く」。スロットの抽選・精算や初回の会話は通常どおり。
+        core.config.shortSeen = core.config.fastDaily = true;
         vn.vnTest.turbo = true;
         vn.vnTest.choose = id => id === 'remake_tutorial_offer' ? 1 : 0;
         window.__remake.craftTest.auto = 'good';
@@ -108,18 +109,24 @@ try {
       await click('[data-test="title-new"]');
       await page.waitForFunction(() => Q.core.state);
       // Only random seeds are fixed; all progress, payments and rewards come from normal gameplay.
-      await page.evaluate(() => { Q.core.state.seed = 131; Q.core.state.weatherSeed = 4; Q.core.state.reel.seed = 4321; });
+      // 昼夜を使う店番の前に、DAY2の目撃後に4晩続けて相席できる種を使う。
+      // 行き先は毎回、地図と同じ hiyoriShopLocation と spotAvailability から選ぶ。
+      await page.evaluate(() => { Q.core.state.seed = 5; Q.core.state.weatherSeed = 4; Q.core.state.reel.seed = 4321; });
       // The gift adds another real visit beyond the original axe/work scope.
       // Keep those existing modes' budget and all game-state assertions intact.
       const deadline = Date.now() + (giftGoal ? 12 : workGoal ? 10 : 8) * 60000;
-      let lastKey = '', lastProgress = Date.now(), lastMapKey = '';
+      let lastKey = '', lastProgress = Date.now(), lastMapKey = '', hiyoriThrows = 0;
       while (Date.now() < deadline) {
-        await page.waitForTimeout(90);
+        await page.waitForTimeout(50);
         const snap = await page.evaluate(() => {
           const s = Q.core.state;
+          const axe = document.querySelector('[data-test="axe-game"]')?.dataset;
           return { day: s.day, slot: s.slot, money: s.money, stamina: s.stamina, flags: s.flags,
             affinity: s.affinity.hiyori || 0, screen: document.body.dataset.screen,
             vn: document.querySelector('#vn')?.classList.contains('active'), current: Q.current,
+            next: !!document.querySelector('.vn-next.show'), choice: !!document.querySelector('.vn-choices.show button'),
+            axe: axe && { phase: axe.phase, tutorial: axe.tutorial === 'true' },
+            prompt: !!document.querySelector('[data-test="coach-lime"], [data-test="levelup-ok"], [data-test="board-tutorial-skip"], [data-test="board-close"]'),
             phone: !!document.querySelector('.phone-overlay'), cutin: !!document.querySelector('.cutin.in'),
             modal: document.querySelector('#modal')?.classList.contains('show'),
             map: !!document.querySelector('#screen .map:not(.done)'),
@@ -132,21 +139,19 @@ try {
           : workGoal ? snap.flags._hiyori_work_talk_done && snap.flags._hiyori_bond_question_done
           : snap.flags._hiyori_real_self_known) && !snap.vn && snap.slot === 2 && !snap.modal && !snap.cutin) break;
         assert(snap.day < 14, 'The natural hiyori sequence must fit before the tournament');
-        const axe=page.locator('[data-test="axe-game"]');
-        if(await axe.count()) {
-          if(!seen.has('actual-axe') && await page.locator('[data-test="axe-action"]:not([disabled])').isVisible()) {
-            await page.screenshot({path:path.join(out,`${label}-actual-axe.png`)});seen.add('actual-axe');
+        if (snap.axe) {
+          const { phase, tutorial } = snap.axe;
+          if (!tutorial && !seen.has('actual-axe') && phase === 'choice') {
+            await page.screenshot({ path: path.join(out, `${label}-actual-axe.png`) });
+            seen.add('actual-axe');
           }
           // AXR08: when Maki is already known, her one-throw lesson comes first. Read it through like a player.
-          if(await click('[data-test="axe-coach-next"]')) continue;
-          const inputPhase = await axe.getAttribute('data-phase');
-          // Let each tutorial panel be read above before the next gesture.
-          if (['choice', 'horizontal', 'vertical'].includes(inputPhase)) await aimAxe(page, label === 'mobile');
-          else if (inputPhase === 'power') await pullAxe(page, label === 'mobile');
-          else {
-            const button=page.locator('[data-test="axe-action"]:not([disabled])');
-            if(await button.isVisible()) { await click('[data-test="axe-action"]:not([disabled])'); }
-          }
+          if (await click('[data-test="axe-coach-next"]')) continue;
+          if (['choice', 'horizontal', 'vertical'].includes(phase)) await aimAxe(page, label === 'mobile');
+          else if (phase === 'power') {
+            await pullAxe(page, label === 'mobile');
+            if (!tutorial) hiyoriThrows++;
+          } else await click('[data-test="axe-action"]:not([disabled])');
           continue;
         }
         if (snap.cutin) {
@@ -172,29 +177,34 @@ try {
           } else if (!await click('[data-test="phone-next"]')) await click('[data-test="phone-close"]');
           continue;
         }
-        if (await click('[data-test="coach-lime"]')) continue;
-        // 寝る前のレベルアップ（心得の盤）。初回はOKを押すまで待つ全画面の演出。
-        if (await click('[data-test="levelup-ok"]')) continue;
-        // 大会前夜の内省で盤が開いたら、初回案内を閉じて盤から戻る。
-        if (await click('[data-test="board-tutorial-skip"]')) continue;
-        if (await click('[data-test="board-close"]')) continue;
+        // 会話を送るたびに案内を一つずつ問い合わせず、出ている時だけ操作する。
+        if (snap.prompt) {
+          if (await click('[data-test="coach-lime"]')) continue;
+          if (await click('[data-test="levelup-ok"]')) continue;
+          if (await click('[data-test="board-tutorial-skip"]')) continue;
+          if (await click('[data-test="board-close"]')) continue;
+        }
         if (snap.modal) {
+          // 帰宅演出が短い日は、ひよりの会話後に任意の家シーシャが出る。配合中なら「やめる」で戻り、「今日は寝る」を選ぶ。
+          if (await click('[data-test="home-mix-cancel"]') || await click('[data-test="home-shisha-skip"]')) continue;
           if (await click('[data-test="reel-intro"]') || await click('[data-test="drill-finish"]') || await click('[data-test="status-close"]')) continue;
-          await click('#modal .modal-actions button');
+          await click('#modal .modal-actions button:enabled');
           continue;
         }
         if (snap.vn) {
           if ((snap.current?.id?.startsWith('hiyori_') || snap.current?.id?.startsWith('axe_bar_'))
             && !['hiyori_peach_talk', 'hiyori_promise'].includes(snap.current.id)) {
+            if (snap.choice) { await click('.vn-choices.show button'); continue; }
+            // 台詞の切り替わりをまたがないよう、話者・表情と同時に取得した送りマークで判定する。
+            if (!snap.next) continue;
             const shot = `${snap.current.id}-${snap.current.speaker || 'narration'}-${snap.current.face || 'default'}`;
-            if (!seen.has(shot) && await page.locator('.vn-next.show').isVisible()) {
-              await page.waitForTimeout(350);
+            if (!seen.has(shot)) {
+              await page.locator('.vn-next.show').waitFor();
+              await page.waitForTimeout(150);
               await page.screenshot({ path: path.join(out, `${label}-${shot}.png`) });
               seen.add(shot);
             }
-            if (!await click('.vn-choices.show button')) {
-              if (await page.locator('.vn-next.show').isVisible()) { await page.waitForTimeout(40); await click('.vn-box'); }
-            }
+            await click('.vn-box');
           }
           continue;
         }
@@ -306,6 +316,7 @@ try {
       assert(final.events.find(e => e.id === 'hiyori_meeting').day > final.events.find(e => e.id === 'axe_bar_sighting').day,
         '正式初対面は実目撃の翌日以降');
       assert(final.state.flags._hiyori_tonari_afterwork_done);
+      assert.equal(hiyoriThrows, 3, 'Three real throws with Hiyori, excluding the lesson');
       assert(final.state.flags._hiyori_real_self_known);
       assert.equal(!!final.state.flags._hiyori_work_talk_done,workGoal);
       if(workGoal){

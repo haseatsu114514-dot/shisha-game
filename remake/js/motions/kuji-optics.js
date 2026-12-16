@@ -65,7 +65,8 @@ export function showPrizePearl(host, rank, position, view, calm) {
     y = position[1] - (view?.y ?? 0) - h * 0.48;
   shot
     .animate([{ opacity: 0 }, { opacity: 1, offset: 0.17 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], {
-      duration: 910,
+      // 縦の抽選器は札と交差して消えるまで大玉を保ち、元の鉢を一瞬映さない。
+      duration: view ? 1250 : 910,
       fill: "both"
     })
     .finished.then(

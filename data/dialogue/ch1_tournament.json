@@ -621,19 +621,19 @@
           "text": "さあ、選手の皆さんはやれることを全部やりました！ ここからは審査員の時間ですよ〜♪"
         },
         {
-          "type": "choice",
-          "prompt": "結果待ちについて聞かれている",
-          "id": "judging_wait",
-          "choices": [
-            {
-              "text": "なるに話しかける",
-              "next": "wait_talk"
-            },
-            {
-              "text": "黙って結果を待つ",
-              "next": "wait_silent"
-            }
-          ]
+          "speaker": "",
+          "face": "",
+          "text": "膝の上で、自分の拳をじっと見ていた。隣で、なるが小さく息を吐く。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……なるさんは、緊張しないんですか"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "するよ。……するに決まってんだろ、こんなの"
         },
         {
           "speaker": "naru",
@@ -715,27 +715,7 @@
           "text": "投票タイム、残りわずかッ！ 千須審査員長の最後の1点が動きますッ！"
         }
       ],
-      "branches": {
-        "wait_talk": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "……なるさんは、緊張しないんですか"
-          },
-          {
-            "speaker": "naru",
-            "face": "normal",
-            "text": "するよ。……するに決まってんだろ、こんなの"
-          }
-        ],
-        "wait_silent": [
-          {
-            "speaker": "",
-            "face": "",
-            "text": "膝の上で、自分の拳をじっと見ていた。隣で、なるが小さく息を吐く。"
-          }
-        ]
-      }
+      "branches": {}
     },
     {
       "dialogue_id": "ch1_tournament_reveal",
@@ -845,6 +825,10 @@
         },
         {
           "type": "hide_cg"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_last_point"
         }
       ]
     },
@@ -868,6 +852,11 @@
           "speaker": "",
           "face": "",
           "text": "なるは壁に背を預け、天井を仰いだ。震える右手のまま、声は揺れていなかった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「勝ちました」って、真っ先に言いたくて、この人を探してきたのに。"
         },
         {
           "speaker": "naru",
@@ -979,19 +968,14 @@
           "text": "……懐かしい店の味だ。人が帰ってくる店の"
         },
         {
-          "type": "choice",
-          "prompt": "懐かしい味について聞かれている",
-          "id": "after_natsukashii",
-          "choices": [
-            {
-              "text": "あの、懐かしいって……？",
-              "next": "nat_ask"
-            },
-            {
-              "text": "（懐かしい……？）",
-              "next": "nat_think"
-            }
-          ]
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（懐かしい……？ 俺の一台が？）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "それだけ言って、千須は何も説明せずに立ち去った。"
         },
         {
           "speaker": "naru",
@@ -1018,6 +1002,21 @@
         {
           "speaker": "",
           "face": "",
+          "text": "ロビーの端で、上園さんがスマホに打った見出しを指でなぞっていた。"
+        },
+        {
+          "speaker": "uezono",
+          "face": "normal",
+          "text": "「惜しくも敗れた」を消せば、店の名前が入るねえ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面に「EDENのアダム」と打ち直して、上園さんはにっこり笑った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "ガラス越しにのぞくと、片付けの進む客席の隅に、チャコール博士が一人残っていた。"
         },
         {
@@ -1027,7 +1026,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "目が合う寸前まで、ノートPCを打ち続けていた。画面を閉じて、出口へ消えた。"
+          "text": "博士は目が合う寸前まで、ノートPCを打ち続けていた。画面を閉じ、出口へ消えた。"
         },
         {
           "type": "hide_cg"
@@ -1035,7 +1034,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "表彰式の採点表は見ないまま鞄へ。そのあと、地元メディアがマイクを向けた。"
+          "text": "採点表は見ないまま、鞄にしまった。そこへ、地元メディアがマイクを向けた。"
         },
         {
           "speaker": "",
@@ -1192,44 +1191,11 @@
           "next_true": "ta_tsumugi_color_promise"
         },
         {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……今日の煙、すごかったです。きれいでした。……でも"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "彼女は少しだけ迷ってから、ドアの前で振り返った。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "sad",
-          "text": "……最後の方の、はじめさんの顔。[pause]少しだけ、浮かれて見えました"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "え？"
-        },
-        {
           "type": "condition",
           "condition_type": "flag",
-          "flag": "_shuraba_ch1",
-          "next_true": "ta_shuraba_tsumugi"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……ううん。なんでもないです。おやすみなさい"
-        },
-        {
-          "type": "sfx",
-          "id": "doorbell"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"
+          "flag": "_tsumugi_contest_submitted",
+          "next_true": "ta_drawing_goodnight",
+          "next_false": "ta_face_goodnight"
         },
         {
           "speaker": "",
@@ -1249,7 +1215,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "スミさん。会長が二回吸って、顔も見ていたのを、見てました"
+            "text": "スミさん。会長が二回吸うところも、そのあとの顔も、ちゃんと見てました"
           },
           {
             "speaker": "sumi",
@@ -1315,30 +1281,6 @@
             "flag": "interview_sumi"
           }
         ],
-        "nat_ask": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "あの、懐かしいって……？"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "だが千須は答えず、軽く手を上げただけで立ち去った。"
-          }
-        ],
-        "nat_think": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（懐かしい……？ 俺の一台が？）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "それだけ言って、千須は何も説明せずに立ち去った。"
-          }
-        ],
         "promise_kept": [
           {
             "speaker": "naru",
@@ -1371,7 +1313,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "店の奥の席から、つむぎが帰り支度をして、俺の横で立ち止まった。"
+            "text": "窓際の席から、つむぎが帰り支度をして、俺の横で立ち止まった。"
           },
           {
             "speaker": "tsumugi",
@@ -1562,6 +1504,75 @@
               }
             ]
           }
+        ],
+        "ta_face_goodnight": [
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……今日の煙、すごかったです。きれいでした。……でも"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "彼女は少しだけ迷ってから、ドアの前で振り返った。"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "sad",
+            "text": "……最後の方の、はじめさんの顔。[pause]少しだけ、浮かれて見えました"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "え？"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_shuraba_ch1",
+            "next_true": "ta_shuraba_tsumugi"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……ううん。なんでもないです。おやすみなさい"
+          },
+          {
+            "type": "sfx",
+            "id": "doorbell"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ドアベルが鳴って、彼女は夜に消えた。浮かれていたのか、優勝した日の俺の顔が。"
+          }
+        ],
+        "ta_drawing_goodnight": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "鞄の留め具が、かちりと鳴った。俺は写真の送り先をもう一人選んだ。"
+          },
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_shuraba_ch1",
+            "next_true": "ta_shuraba_tsumugi"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "おやすみなさい、はじめさん"
+          },
+          {
+            "type": "sfx",
+            "id": "doorbell"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ベルが鳴った。写真の下に「送信しました」と出た。"
+          }
         ]
       }
     },
@@ -1576,12 +1587,12 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "各テーブル、蒸らし完了！ 炭の上に細い煙が立っていないか、審査員がじっと見ていますよ〜！"
+          "text": "各テーブル、蒸らし完了！ 炭の熱がうまく回っているか、審査員がじっと見ていますよ〜！"
         },
         {
           "speaker": "pakki",
           "face": "excited",
-          "text": "おお〜、4台とも煙が立ち上がってきましたよ〜♪ いい出だし！"
+          "text": "おお〜、4台とも香りがゆっくり立ち上ってきましたよ〜♪ いい出だし！"
         },
         {
           "speaker": "pakki",

@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftBasePay, floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -46,43 +46,80 @@ export const SHIFT_SLOTS = 2;
 export const SHIFT_STAMINA = 40;
 /** シフトに入れるか（昼からだけ。夜からは入れない）。 */
 export const shiftOpen = (s = state) => s.slot === 0;
-// 歩合の率は、心得の盤の「売り上手」（K28。SBD157）を灯していれば上がる
-const shiftPayText = () => `基本給${floorShiftBasePay(state.chapter).toLocaleString("ja-JP")}円＋売上の${floorCommissionPercent(growthFloorPerks(state)?.commission)}%`;
-function shiftNote(forecast = "", stamp = "") {
-  const manager = state.chapter >= 5;
-  const what = manager ? "昼から夜まで、今日の営業を引き受ける（2コマ）。仕事終わりにはスミさんと話せる"
-    : "昼から夜まで、五つの卓を一人で回す（2コマ）。上がったあとはスミさんと話せる";
-  const head = floorProgress().nights ? (forecast ? `今日の予報：${forecast}。` : "") : "【はじめての店番】";
-  return `${head}${what}。${shiftPayText()}${stamp ? `（これまでの最高：${stamp}）` : ""}`;
+// 勤務札のひとことは短く（2026-12-12 オーナー「2択にしては説明が長すぎる　システム全部説明する必要もない」）:
+// 何をするか（昼から夜まで・2コマ）と、その日の客の予報だけ。日当の内訳は精算で、店番の回し方はスミさんの前振りとチュートリアルで分かる。
+function shiftNote(forecast = "") {
+  if (state.chapter >= 5) return `${forecast || "今日の営業を引き受ける"}（昼〜夜・2コマ）`;
+  if (!floorProgress().nights) return "はじめての店番（昼〜夜・2コマ）";
+  return forecast ? `${forecast}（昼〜夜・2コマ）` : "昼から夜まで店番（2コマ）";
 }
 // シフト上がりのスミさんの話は、夜の店で読む（店番は昼から夜まで）。勤務札の「新しい話」も、夜に読めるかで見る（照会だけ。時間帯は戻す）
 function sumiStoryAfterShift() {
   const slot = state.slot;
-  try { state.slot = Math.max(slot, 1); return hasNewStory("sumi"); } finally { state.slot = slot; }
-}
-/** 勤務札の予報と最高の評価は、フロアの台本を読めてから足す（このメニューの取り込みは増やさない。読めなければ出さないだけ）。 */
-async function fillFloorForecast(card, prefix = "") {
-  const owner = state;
-  const { nights, best } = floorProgress();
-  if (!card || !nights) return;
   try {
-    const [{ pickNight }, { RANKS }] = await Promise.all([import("./tonari-floor-model.js"), import("./tonari-floor-data.js")]);
-    if (state !== owner) return; // 入店の幕の間はまだ画面に載っていないので、載っているかは見ない
-    const night = pickNight(nights, shiftSeed(), { rainy: isRainy(), daytime: true });
-    const note = card.querySelector("small");
-    if (note && !card.disabled) note.textContent = `${prefix}${shiftNote(night.forecast, RANKS.find((r) => r.id === best)?.stamp || "")}`;
-  } catch { /* 予報なしの札のまま */ }
+    state.slot = Math.max(slot, 1);
+    return hasNewStory("sumi") || bondAfterNext(state, "sumi")?.kind === "story"
+      || !!ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+  } finally { state.slot = slot; }
+}
+/** 開店前と同じ種でその日の予報を読む。初日と読み込みに失敗した日は予報なし。 */
+async function floorForecast() {
+  const owner = state;
+  const { nights } = floorProgress();
+  if (!nights) return "";
+  try {
+    const { pickNight } = await import("./tonari-floor-model.js");
+    if (state !== owner) return "";
+    return pickNight(nights, shiftSeed(), { rainy: isRainy(), daytime: true }).forecast;
+  } catch { return ""; }
 }
 
-export function tonariMenu({ talks = [] } = {}) {
+// シフト、練習、大会準備の行動選び。画面が交代すれば操作も一緒に破棄される。
+// 縦では所有者に項目を渡し、ボタンを組み立てるのは縦のメニューだけにする。
+export function actionMenu({ title, lead, choices, back, grid = false }) {
+  const items = choices.filter(Boolean);
+  if (globalThis.document?.documentElement?.dataset?.vtOnly === "on") {
+    const owner = el("div", { dataset: { verticalActions: "sub" } });
+    owner.verticalActions = { title, lead, choices: items, back };
+    return owner;
+  }
+  return el(grid ? "div.sub-menu.drill-menu" : "div.sub-menu", [
+    el("h2.sub-title", { text: title }), el("p.sub-lead", { text: lead }),
+    el(grid ? "div.sub-choices.grid" : "div.sub-choices", items.map(item => {
+      const sub = el("small", { text: item.sub });
+      const button = el(item.done ? "button.big-choice.done" : "button.big-choice", {
+        dataset: { test: item.test }, disabled: item.disabled, onclick: item.run,
+      }, [el("b", { text: item.label }), sub]);
+      item.setSub = text => { sub.textContent = text; };
+      return button;
+    })),
+    back ? el("button.btn.ghost.small.sub-back", { text: back.label, dataset: { test: back.test }, onclick: back.run }) : null,
+  ]);
+}
+
+function shiftBlock() {
+  if (state.visitedDay.tonari_baito === state.day) return "今日のシフトはもう終わった";
+  return shiftOpen() ? "" : "シフトは昼から入る。夜からは入れない";
+}
+
+/** 昼の勤務札を地図に渡し、予報は「仕事」を選んだ時だけ読む。 */
+export function tonariWorkShift() {
+  const blocked = shiftBlock();
+  const fresh = !blocked && sumiStoryAfterShift();
+  const forecast = state.chapter < 5 && !floorProgress().nights ? () => "はじめての店番" : floorForecast;
+  return { venue: "tonari", slots: SHIFT_SLOTS, stamina: SHIFT_STAMINA, blocked, fresh, forecast };
+}
+
+export function tonariMenu({ talks = [], customerOnly = false } = {}) {
   return new Promise((resolve) => {
     setBg(bgUrl(TONARI_BG, timeOfDay()), { fast: true });
     playBgm("tonari");
     const tsumugiKnown = !!(state.met.tsumugi || state.flags._met_tsumugi || (state.story.tsumugi || 0) > 0);
     const tsumugiPresent = tsumugiAtTonari(state);
     const manager = state.chapter >= 5;
-    const customerStory = state.visitedDay.tonari_customer !== state.day && tsumugiPresent && hasNewStory("tsumugi");
-    const shiftStory = state.visitedDay.tonari_baito !== state.day && sumiStoryAfterShift();
+    const customerStory = state.visitedDay.tonari_customer !== state.day && tsumugiPresent
+      && (hasNewStory("tsumugi") || bondAfterNext(state, "tsumugi")?.kind === "story");
+    const shiftStory = !customerOnly && state.visitedDay.tonari_baito !== state.day && sumiStoryAfterShift();
     const pickIt = (value) => { retire(root); resolve(value); };
     // 今日もう済ませた行動は押せない札にして理由を見せる（押すとメニューが閉じて地図へ戻っていた・#3555）。
     // 体力の消費は数字で見せない（ゲージでなんとなく把握するゲーム性・MAP04）。
@@ -91,39 +128,41 @@ export function tonariMenu({ talks = [] } = {}) {
     const DONE = {
       customer: today.tonari_customer === state.day ? "今日はもう客席で一服した" : null,
       // シフトは昼から夜まで（2コマ）。夜からは入れない（TFL62）
-      baito: today.tonari_baito === state.day ? "今日のシフトはもう終わった" : !shiftOpen() ? "シフトは昼から入る。夜からは入れない" : null,
+      baito: shiftBlock(),
       strawberry: makanaiDone ? "今日はもうまかないで練習した" : null,
     };
     const opt = (title, desc, value, test) => {
       const done = DONE[value] || null;
-      return el(`button.big-choice${done ? ".done" : ""}`, { dataset: { test }, disabled: !!done || (value === "hiyori_axe" && !hiyoriAxeAffordable()),
-        onclick: () => { SE.select(); pickIt(value); } }, [
-        // 済んだ行動も、店の様子（つむぎがいる 等）の説明は残し、その後ろに理由を添える。
-        el("b", { text: title }), el("small", { text: done ? `${desc} ── ${done}` : desc }),
-      ]);
+      return { label: title, sub: done ? `${desc} ── ${done}` : desc, test, done,
+        disabled: !!done || (value === "hiyori_axe" && !hiyoriAxeAffordable()),
+        run: () => { SE.select(); pickIt(value); } };
     };
     const customerTitle = state.chapter === 1 && tsumugiKnown && tsumugiPresent && !DONE.customer
       ? "つむぎのいる客席で一服" : "お客さんとして一服";
-    const shiftNew = shiftStory ? "【新しい話（シフト後）】" : "";
-    const shiftCard = opt(manager ? "店長として店に立つ" : "シフトに入る（バイト）", `${shiftNew}${shiftNote()}`, "baito", "tonari-baito");
-    fillFloorForecast(shiftCard, shiftNew);
-    const root = showScreen("tonari", el("div.sub-menu", [
-      el("h2.sub-title", { text: "tonari" }),
-      el("p.sub-lead", { text: manager ? "店長として任されたtonari。出かける時は、人手に合わせてスミさんが店に立ってくれる。今日はどうする？" : state.slot === 0 ? "昼のtonari。窓際でスミさんが道具を整えている。今日はどうする？" : "夜のtonari。客席から常連の笑い声が聞こえる。今日はどうする？" }),
-      el("div.sub-choices", [
+    const shiftNew = shiftStory ? "【新しい話】" : "";
+    const shiftCard = !customerOnly && opt(manager ? "店長として店に立つ" : "シフトに入る（バイト）", `${shiftNew}${shiftNote()}`, "baito", "tonari-baito");
+    if (shiftCard && !shiftCard.disabled) void floorForecast().then(forecast => {
+      if (!forecast) return;
+      shiftCard.sub = shiftNew + shiftNote(forecast);
+      shiftCard.setSub?.(shiftCard.sub);
+    });
+    const root = showScreen("tonari", actionMenu({
+      title: "tonari", lead: !customerOnly && manager ? "店長として任されたtonari。出かける時は、人手に合わせてスミさんが店に立ってくれる。今日はどうする？" : state.slot === 0 ? "昼のtonari。窓際でスミさんが道具を整えている。今日はどうする？" : "夜のtonari。客席から常連の笑い声が聞こえる。今日はどうする？",
+      choices: [
         opt(customerTitle, `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
           : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
         // #2213 B04: 「まかないで練習」はシフト上がりのメニューへ移した（独立の行動にしない）
         // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
-        strawberryTrialOpen() ? opt("苺を試す（まかない）", "体力を使う・1行動。試煙会の苺で一台。確かめるのは熱だけ", "strawberry", "tonari-strawberry") : null,
+        strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
-        ...talks.map(({ id, label }) => opt(label, "1行動。体力は使わない", id, id)),
-        hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
-          ? "夜の寄り道。参加3000円・体力を使う・行動1回。3投を一緒に楽しむ"
+        ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
+        // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
+        state.chapter !== 5 && hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
+          ? "参加3000円。3投を一緒に楽しむ"
           : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
-      ]),
-      el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "sub-back" }, onclick: () => { SE.cancel(); pickIt(null); } }),
-    ]));
+      ],
+      back: { label: "← マップに戻る", test: "sub-back", run: () => { SE.cancel(); pickIt(null); } },
+    }));
   });
 }
 
@@ -295,8 +334,8 @@ function afterShiftMenu(owner, signal) {
       resolve(value);
     };
     const abort = () => finish(false);
-    const opt = (title, desc, value, test) =>
-      el("button.big-choice", { dataset: { test }, onclick: () => { if (!settled && current()) { SE.select(); finish(value); } } }, [el("b", { text: title }), el("small", { text: desc })]);
+    const opt = (label, sub, value, test) => ({ label, sub, test,
+      run: () => { if (!settled && current()) { SE.select(); finish(value); } } });
     const choices = [
       canStudyAttack() ? opt("蒸らしアタックの授業を受ける", "スミさんと蒸らしアタックを練習する", "attack", "after-attack") : null,
       canStudyCubeCoals() ? opt("キューブ炭の授業を受ける", "スミさんと火の違いを確かめる", "cube_coals", "after-cube-coals") : null,
@@ -305,14 +344,10 @@ function afterShiftMenu(owner, signal) {
       makanaiOpen() ? opt("まかないで練習", `空いた台で一台作る。今日の葉：${staffFlavors(state).map(id => `${DB.flavorById?.[id]?.short_name || id} ${staffStock(state, id)}g`).join("、")}。私物も使える`, "makanai", "after-makanai") : null,
     ].filter(Boolean);
     if (!choices.length) { resolve("none"); return; }
-    const root = el("div.sub-menu", [
-      el("h2.sub-title", { text: "シフト上がり" }),
-      el("p.sub-lead", { text: "シフト上がりにできるのは1つだけ。" }),
-      el("div.sub-choices", [
-        ...choices,
-        opt("まっすぐ上がる", "今日はここまで", "none", "after-none"),
-      ]),
-    ]);
+    const root = actionMenu({
+      title: "シフト上がり", lead: "シフト上がりにできるのは1つだけ。",
+      choices: [...choices, opt("まっすぐ上がる", "今日はここまで", "none", "after-none")],
+    });
     signal.addEventListener("abort", abort, { once: true });
     showScreen("tonari", root);
   });
@@ -426,10 +461,12 @@ async function afterShiftSumiTalk(owner, signal) {
   } else {
     // ♥5の締めくくりの後（#3693）: 定型の一言の代わりに、スミさんの♥5後の場面を一度ずつ。読み終えたら短い汎用（core/bond-after.js）。
     // 報酬はいつものバイト上がりと同じ（増やさない）。台本を読めなければ定型の一言へ戻す。中断したら既読にせず、次の上がりで読み直す。
+    // 読み切った後の短い反復で、第2章だけのシフトの話を塞がない。
     let after = bondAfterNext(state, "sumi");
     if (after) { try { await loadBondAfterScenes(DB); } catch { after = null; } }
     if (!current()) return false;
-    const ch2Talk = after ? null : ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+    const ch2Talk = after?.kind === "story" ? null : ch2ShiftTalkDue(state, DB.dialogues, { tsumugiHere: tsumugiAtTonari(state) });
+    if (ch2Talk) after = null;
     const result = await play(after?.scene || ch2Talk || "remake_sumi_after_shift", { bg: TONARI_BG, signal });
     if (!current() || result?.cancelled) return false;
     if (result) {
@@ -454,17 +491,15 @@ export function chooseDrill({ title = "自主練", lead = "苦手な工程を反
       if (value === null) SE.cancel(); else SE.select();
       retire(root); resolve(value);
     };
-    const root = showScreen("tonari", el("div.sub-menu.drill-menu", [
-      el("h2.sub-title", { text: title }),
-      el("p.sub-lead", { text: lead }),
-      el("div.sub-choices.grid", Object.entries(DRILLS).map(([id, d]) =>
-        el("button.big-choice", { dataset: { test: `drill-${id}` }, onclick: () => pick(id) }, [
-          el("b", { text: `${d.label}${id === recommended ? "（おすすめ）" : ""}` }),
-          el("small", { text: `${d.desc}（自己ベスト ${"★".repeat(Math.max(0, state.best[id] ?? 0)) || "なし"}）` }),
-        ])
-      )),
-      allowBack ? el("button.btn.ghost.small.sub-back", { text: "← 戻る", dataset: { test: "drill-back" }, onclick: () => pick(null) }) : null,
-    ]));
+    const root = showScreen("tonari", actionMenu({
+      title, lead, grid: true,
+      choices: Object.entries(DRILLS).map(([id, d]) => ({
+        label: `${d.label}${id === recommended ? "（おすすめ）" : ""}`,
+        sub: `${d.desc}（自己ベスト ${"★".repeat(Math.max(0, state.best[id] ?? 0)) || "なし"}）`,
+        test: `drill-${id}`, run: () => pick(id),
+      })),
+      back: allowBack ? { label: "← 戻る", test: "drill-back", run: () => pick(null) } : null,
+    }));
   });
 }
 

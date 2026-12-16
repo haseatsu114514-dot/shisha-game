@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Espelhar</title>
+<defs>
+  <linearGradient id="paper" x2=".65" y2="1">
+    <stop stop-color="#fff7cf"/><stop offset=".6" stop-color="#caffbd"/><stop offset="1" stop-color="#5fcabb"/>
+  </linearGradient>
+  <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <path d="M0 0H13V13H0ZM13 13H26V26H13Z" fill="#23286b"/>
+  </pattern>
+  <g id="wing">
+    <path fill="#191266" d="M202 229Q134 76 21 112C34 201 71 229 110 239C68 271 79 332 145 327C193 324 203 272 202 229Z"/>
+    <path fill="#fb7372" d="M194 232Q140 108 39 123Q107 127 124 195Z"/>
+    <path fill="#86fade" d="M187 240Q99 221 60 159Q77 247 187 240"/>
+    <path fill="#e2ff72" d="M184 244Q79 245 113 296Q164 330 184 244Z"/>
+    <path fill="url(#grid)" d="M177 257Q84 250 122 307Q165 311 177 257"/>
+    <circle cx="89" cy="165" r="14" fill="#fffbd4"/>
+    <circle cx="61" cy="138" r="7" fill="#fffbd4"/>
+    <path d="M200 222Q201 174 177 154" stroke="#191266" stroke-width="3" fill="none"/>
+    <circle cx="176" cy="153" r="4" fill="#191266"/>
+  </g>
+</defs>
+<rect width="400" height="400" fill="url(#paper)"/>
+<use href="#wing"/>
+<use href="#wing" transform="translate(400) scale(-1 1)"/>
+<g fill="#191266" text-anchor="middle">
+  <text x="200" y="84" font-family="'Times New Roman',serif" font-size="98" letter-spacing="-6" textLength="350" lengthAdjust="spacingAndGlyphs">Espelhar</text>
+  <text x="200" y="143" font-family="Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing="6">FUPI</text>
+  <path d="M19 354H381M19 378H381" stroke="#191266" stroke-width="2"/>
+  <text x="200" y="371" font-family="Arial,sans-serif" font-size="13" letter-spacing="6">SEAM / SCD-08</text>
+</g>
+</svg>

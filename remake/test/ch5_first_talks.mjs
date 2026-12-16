@@ -111,6 +111,7 @@ for (const [id, talk] of Object.entries(CH5_FIRST_TALKS)) {
   const lines = scenesOf("ch2_kumicho").ch2_kumicho_after_ch2.lines;
   const kanzaki = lines.filter(line => line.speaker === "kumicho").map(line => line.text).join("\n");
   assert.match(kanzaki, /昔の俺/);
+  assert.doesNotMatch(kanzaki, /動画越し|画面越し/, "第4章に現地まで来た場合も同じ話を読める");
   assert.doesNotMatch(kanzaki, /あんちゃん|兄弟/, "the shared first visit works before and after the brotherhood cup");
   assert.doesNotMatch(kanzaki, /しやす|しやし|小僧|僕|私/);
   assert.doesNotMatch(kanzaki, /組|カタギ|足を洗|極道/, "Kanzaki's past stays unconfirmed");
@@ -129,6 +130,26 @@ for (const [file, id] of [["ch5_shops", "ch5_kuraudo_shop"], ["ch5_shops", "ch5_
   const hajime = scenesOf(file)[id].lines.filter(line => line.speaker === "hajime" && !/^（/.test(line.text)).map(line => line.text);
   assert(hajime.length >= 2, id);
   for (const text of hajime) assert.doesNotMatch(text, /(?:だよ|だね|じゃん|だよね|するよ|してたね)$/, `${id}: ${text}`);
+}
+
+// 帰国後の締めくくりは連絡先がない場合だけ交換。王煙楼の電話は接客中の五つの話と同じ順番で一度だけ読む。
+{
+  const shop = scenesOf("ch5_shops"), tokyo = scenesOf("ch5_tokyo");
+  for (const id of ["naru", "kumicho", "kuraudo", "ayatori"]) {
+    const scene = (id === "ayatori" ? tokyo : shop)["ch5_" + id + "_bond_finale"];
+    assert.equal(scene.metadata.bond_finale, id);
+    const contact = scene.lines.find(line => line.condition_type === "contact" && line.char_id === id);
+    assert(!contact.next_true);
+    if (id === "naru") assert.equal(contact.threshold, 2, "旧保存の物語数による交換済み判定");
+    assert(scene.branches[contact.next_false].some(line => line.type === "set_flag" && line.flag === "_lime_contact_" + id));
+    assert.equal(scene.lines.filter(line => line.type === "apply").length, 1);
+    assert(scene.lines.every(line => line.type !== "choice" && !line.affinity));
+  }
+  for (let i = 1; i <= 5; i++) {
+    const phone = shop["ch5_phone_master_hookah_" + i];
+    assert(phone?.lines.some(line => line.speaker === "master_hookah"));
+    assert(phone.lines.every(line => ["", "hajime", "master_hookah"].includes(line.speaker) && !line.type && !line.affinity));
+  }
 }
 
 // ---- 接続 ----------------------------------------------------------------------------

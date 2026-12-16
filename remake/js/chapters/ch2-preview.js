@@ -4,6 +4,8 @@ import { createChapterActions } from "../core/chapter-actions.js";
 import { newState, setState, state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { storeLogo } from "../core/store-logos.js";
+import { createFacilityIcon } from "../daily/facility-icons.js";
+import { CITY_HALL } from "./ch2-outings.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { initLayers, layers, setBg, imageReady, withSceneLoading } from "../core/ui.js";
 import { unlockAudio } from "../core/audio.js";
@@ -121,11 +123,15 @@ async function startPreview() {
 
 function mapPin(stop, index) {
   const read = visited.has(stop.id);
+  const hall = stop.id === "c_station";
+  const caption = hall && read ? CITY_HALL.unavailable : read ? "もう一度話す" : "初めて訪れる";
   const pin = el("button.ch2-pin", {
     type: "button", class: `${read ? "read " : ""}${stop.id === "c_station" ? "c-station" : stop.id}`,
     disabled: previewSession.busy, dataset: { test: `ch2-preview-pin-${stop.id}`, read: String(read) },
-    "aria-label": `${stop.name}、${read ? "挨拶を読了、もう一度話す" : "初めて訪れる"}`,
+    "aria-label": `${stop.name}、${read && !hall ? "挨拶を読了、もう一度話す" : caption}`,
+    "aria-disabled": String(hall && read),
     onclick: () => perform(async () => {
+      if (hall && read) return;
       if (!await playScene(stop.id, stop.sceneLabel || `${stop.name}の入口`)) return;
       visited.add(stop.id);
       state.flags[`_ch2_city_visit_${stop.id}`] = true;
@@ -136,9 +142,10 @@ function mapPin(stop, index) {
       focusTest(ROOMS[stop.id] ? "ch2-preview-inside" : (allRead() ? "ch2-preview-station" : `ch2-preview-pin-${stop.id}`));
     }),
   }, [
-    el("span.ch2-pin-num", { text: read ? "✓" : String(index + 1), "aria-hidden": "true" }),
+    el("span.ch2-pin-num", { "aria-hidden": "true" }, [hall
+      ? createFacilityIcon(CITY_HALL.facilityIcon, { size: 32, decorative: true }) : read ? "✓" : String(index + 1)]),
     el("span.ch2-pin-title", { text: stop.name }),
-    el("span.ch2-pin-caption", { text: read ? "もう一度話す" : "初めて訪れる" }),
+    el("span.ch2-pin-caption", { text: caption }),
   ]);
   return el("li", { style: { left: `${stop.x}%`, top: `${stop.y}%` } }, [pin]);
 }

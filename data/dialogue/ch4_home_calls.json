@@ -635,21 +635,57 @@
           "text": "……こっちは、もう夜です。だから、左が夜で、右が昼"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "描けたら、見せてね"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……はい。猫の耳の葉っぱも、白っぽくしておきます"
+          "type": "choice",
+          "prompt": "描いている空について聞かれている",
+          "id": "ch4_call_tsumugi_sky",
+          "choices": [
+            {
+              "text": "描けたら見せてと言う",
+              "next": "sky_show"
+            },
+            {
+              "text": "猫はどちらの空か聞く",
+              "next": "sky_cat"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "通話が切れた。カーテンを閉めても、白い光の残りが、しばらく目の奥にあった。"
         }
-      ]
+      ],
+      "branches": {
+        "sky_show": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "描けたら、見せてね"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……はい。猫の耳の葉っぱも、白っぽくしておきます"
+          }
+        ],
+        "sky_cat": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "猫は、どっちの空にいるの？"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "smile",
+            "text": "……真ん中です。夜と昼の、境目に"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "猫の耳の葉っぱも、白っぽくしておきます"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_home_call_mashiro_chai",
@@ -711,16 +747,42 @@
           "text": "帰ってきたら、作り方教えてねぇ。僕、鍋の番するから"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "うん。カルダモン、買って帰る"
+          "type": "choice",
+          "prompt": "帰ってからの約束について聞かれている",
+          "id": "ch4_call_mashiro_chai",
+          "choices": [
+            {
+              "text": "カルダモンを買って帰る",
+              "next": "chai_cardamom"
+            },
+            {
+              "text": "砂糖は多めで覚えておく",
+              "next": "chai_sugar"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
           "text": "通話が切れる前に、「多めで」と念を押す低い声が、もう一度だけ聞こえた。"
         }
-      ]
+      ],
+      "branches": {
+        "chai_cardamom": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "うん。カルダモン、買って帰る"
+          }
+        ],
+        "chai_sugar": [
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "うん。ムカイさんの分は、砂糖多めで"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_home_call_ayatori_menu",

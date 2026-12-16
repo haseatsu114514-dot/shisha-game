@@ -137,6 +137,7 @@ export const BOOST = Object.freeze({ minGauge: 0.25, duration: 3, land: 0.05, pe
 // 評価の境目は DEFAULT_SEED（コース「稜線」）で合わせた: 空中で回って着地も決める＝S、回らないが着地を決めてブーストも使う＝A、
 // 着地が「良い」止まり＝B、ジャンプを使わず避けるだけ＝C（remake/test/desert_ride.mjs のボットで照合）。
 // 本番は COURSE_PACKS から1本を選ぶ（同じ長さ・難易度帯で、カーブと配置だけが違う）。
+export const SANDBOARD_RULES_VERSION = 3; // 新コース・速度・即時着地で得点が変わる
 export const RULES_VERSION = 2; // 離陸加点なし・着地回復。旧記録とは点数を比較しない
 export const DEFAULT_SEED = 7;
 export const CURVE_STEP = 2; // heading/offset の焼きテーブル間隔（m）
@@ -905,13 +906,13 @@ export const resultTier = value => tierOf(value?.tier);
 
 /** 自己ベスト表示の区分。報酬と段の判定は従来どおり resultTier を使う。 */
 export const desertBestKey = result => result.race?.who === "naru" ? "naru" : resultTier(result);
-export function desertDisplayBests({ best, easyBest, bests } = {}) {
+export function desertDisplayBests({ best, easyBest, bests } = {}, version = RULES_VERSION) {
   const records = {};
   // 本編の総合ベストには対戦相手と段が残る。旧試遊ページの総合ベストは区分できない。
   const knownKey = best?.finished ? desertBestKey(best) : null;
   for (const key of [...TIERS, "naru"]) {
     const top = bests?.[key] ?? (key === "easy" ? easyBest : key === knownKey ? best : null);
-    if (top?.rulesVersion === RULES_VERSION && Number.isFinite(top.score) && RANK_ORDER.includes(top.rank)) {
+    if (top?.rulesVersion === version && Number.isFinite(top.score) && RANK_ORDER.includes(top.rank)) {
       records[key] = { score: top.score, rank: top.rank, rulesVersion: top.rulesVersion };
     }
   }
@@ -921,13 +922,13 @@ export function desertDisplayBests({ best, easyBest, bests } = {}) {
 /** 保存する記録の形を検査して整える（形が合わなければ null）。段（tier）は知っている値だけ残す（無ければ resultTier で中級）。 */
 export function readResult(value) {
   if (!value || typeof value !== "object" || value.finished !== true) return null;
-  if (value.rulesVersion != null && value.rulesVersion !== 1 && value.rulesVersion !== RULES_VERSION) return null;
+  if (value.rulesVersion != null && ![1, RULES_VERSION, SANDBOARD_RULES_VERSION].includes(value.rulesVersion)) return null;
   const n = (v, lo = 0) => Number.isFinite(v) && v >= lo ? v : null;
   const score = n(value.score), time = n(value.time), maxCombo = n(value.maxCombo), falls = n(value.falls);
   if (score === null || time === null || maxCombo === null || falls === null || !RANK_ORDER.includes(value.rank)) return null;
   const race = value.race && typeof value.race === "object" && typeof value.race.won === "boolean" && n(value.race.gap) !== null
     ? { won: value.race.won, gap: Math.round(value.race.gap * 10) / 10, who: value.race.who === "naru" ? "naru" : "noor" } : null;
-  return { ...(value.rulesVersion === RULES_VERSION ? { rulesVersion: RULES_VERSION } : {}), finished: true, score: Math.round(score), rank: value.rank, time: Math.round(time * 10) / 10, maxCombo: Math.round(maxCombo), falls: Math.round(falls),
+  return { ...(value.rulesVersion >= RULES_VERSION ? { rulesVersion: value.rulesVersion } : {}), finished: true, score: Math.round(score), rank: value.rank, time: Math.round(time * 10) / 10, maxCombo: Math.round(maxCombo), falls: Math.round(falls),
     bigJumps: Math.round(n(value.bigJumps) ?? 0), perfect: Math.round(n(value.perfect) ?? 0), good: Math.round(n(value.good) ?? 0), nearMiss: Math.round(n(value.nearMiss) ?? 0),
     tricks: Math.round(n(value.tricks) ?? 0), bestTrick: Math.round(n(value.bestTrick) ?? 0), boosts: Math.round(n(value.boosts) ?? 0), race,
     ...(TIERS.includes(value.tier) ? { tier: value.tier } : {}) };

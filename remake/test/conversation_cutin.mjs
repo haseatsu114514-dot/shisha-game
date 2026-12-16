@@ -31,8 +31,8 @@ for (const [id, k] of Object.entries(KINDS)) {
 assert(!CUES.some((c) => c.dialogue === "ch1_opening" || c.dialogue === "ch1_tsumugi_first"), "内容と合わない2か所は外す");
 const adamCue = CUES.find((c) => c.dialogue === "ch1_adam_first" && c.kind === "2c");
 assert(adamCue, "序盤はアダム初回の「その顔」");
-assert.equal(adamCue.portraitWidth, 0.60, "アダム初回の帯だけ縦画面の幅60%");
-assert.deepEqual(CUES.filter((c) => c.portraitWidth), [adamCue], "他の帯の大きさはそのまま");
+assert.equal(adamCue.portraitWidth, 0.53, "アダム初回の帯だけ縦画面の幅53%");
+assert.deepEqual(CUES.filter((c) => c.portraitWidth), [adamCue], "個別に幅を指定するのはアダム初回だけ");
 // 相手の行に置くのは、相手がはじめの顔に触れた台詞だけ
 for (const cue of CUES.filter((c) => KINDS[c.kind].on === "partner")) assert.match(cue.text, /顔|目の下/, `${cue.dialogue}: 顔に触れた台詞`);
 
@@ -189,6 +189,25 @@ assert.equal(layer.children.length, 1);
 ct.clear();
 assert.equal(layer.children.length, 0);
 assert.equal([...timers.values()].filter((t) => t.ms === KINDS["2c"].ms).length, 0, "clear は消去タイマーも止める");
+
+// 同じ絵でも台詞によって反応を変える。動きを減らしても印が残り、元の印とは重ならない。
+for (const [dialogue, reaction, marks] of [
+  ["ch1_adam_first", undefined, ["startle"]],
+  ["ch1_tsumugi_third", "fluster", ["fluster"]],
+  ["ch5_tsumugi_makes_for_hajime", "caught", ["drop"]],
+  ["ch2_abyss_baito", "hesitate", ["dot", "dot", "dot"]],
+  ["ch1_sumi_bond_finale", "nod", ["nod"]],
+  ["ch4_tournament_start", "focus", []],
+]) {
+  const cue = CUES.find((c) => c.dialogue === dialogue);
+  const shown = ct.show(cue, conversationCutinSrc(cue), { still: true });
+  assert.equal(shown.dataset.still, "true");
+  assert.equal(shown.dataset.reaction, reaction, dialogue);
+  const svg = shown.children.find((c) => c.tag === "svg");
+  const symbols = svg.children.map((c) => c.attrs.class).filter((c) => /^vn-cutin-(startle|sparks|fluster|drop|dot|nod)$/.test(c));
+  assert.deepEqual(symbols, marks.map((mark) => `vn-cutin-${mark}`), dialogue);
+  ct.clear();
+}
 
 // 7) 会話エンジンの接続: 次の行・SKIP・LOG・会話の開始と終了で片付け、文字送りが終わった時に待っていた分を出す
 const engine = fs.readFileSync(path.join(root, "remake/js/vn/engine.js"), "utf8");

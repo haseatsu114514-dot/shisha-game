@@ -44,27 +44,17 @@ async function gauge(page, value, cycle) {
   assert(current < value, "Read the rising gauge before its stop point");
   await page.clock.runFor(Math.ceil((value - current) * cycle / 2));
 }
-async function gauge_(page, value) {
-  const current = Number(await root(page).getAttribute("data-timing"));
-  assert(current < value, "Read the rising gauge before its stop point");
-  await page.clock.runFor(Math.ceil((value - current) * 2400 / 2));
-}
 async function boardStop(page, value, cycle, next, touch) {
   await gauge(page, value, cycle);
   assert.equal(await page.locator(".axe-target").getAttribute("aria-disabled"), "false");
   await hit(page, ".axe-target", touch);
   await phase(page, next);
 }
-async function throwWithBoard(page, { touch = false, power = .62, focus = true, finish = 1320 } = {}) {
+async function throwWithBoard(page, { touch = false, aim = .5, finish = 1320 } = {}) {
   await action(page, touch); await phase(page, "horizontal");
-  await boardStop(page, .5, 3600, "vertical", touch);
-  await boardStop(page, .5, 3600, "power", touch);
-  if (focus) {
-    await gauge(page, .4, 2400);
-    await root(page).focus(); await page.keyboard.press("f");
-    assert.equal(await root(page).getAttribute("data-focused"), "true");
-  }
-  await boardStop(page, power, 2400, "flight", touch);
+  await boardStop(page, aim, 3600, "vertical", touch);
+  await boardStop(page, aim, 3600, "power", touch);
+  await action(page, touch);
   await page.clock.runFor(finish); await phase(page, "result");
 }
 async function fits(page) {
@@ -98,10 +88,10 @@ await suite("axe-polish", async check => {
     const before = await start(page);
     const shown = [];
     for (let i = 0; i < 3; i++) {
-      await throwWithBoard(page, { touch, power: i === 0 ? .93 : .62, focus: i !== 0 });
+      await throwWithBoard(page, { touch, aim: i === 0 ? .995 : .5 });
       await fits(page);
       const result = await page.locator('[data-test="axe-result"]').innerText();
-      if (i === 0) { assert.match(result, /DROP/); assert.match(result, /54〜70%/); }
+      if (i === 0) { assert.match(result, /MISS/); assert.doesNotMatch(result, /54〜70%|回転/); }
       else { assert.match(result, /BULL'S EYE/); assert.match(result, /赤い中心に命中/); }
       shown.push(Number(await page.locator(".axe-result-value > span").textContent()));
       assert.equal(Number(await page.locator(".axe-total strong").textContent()), shown.reduce((a, b) => a + b, 0));
@@ -129,7 +119,7 @@ await suite("axe-polish", async check => {
     // #3423: the summary is the large chalkboard window and the rank letter is branded on the pine medallion.
     assert.match(await page.locator(".axe-panel").evaluate(node => getComputedStyle(node, "::before").borderImageSource), /chalk-window\.webp/);
     assert.match(await page.locator(".axe-rank strong").evaluate(node => getComputedStyle(node).backgroundImage), /rank-medallion\.webp/);
-    assert.match(await page.locator(".axe-result-tip").textContent(), /平均 4\.00点\/投 · ブル 2 · キル 0\/0 · 落下 1/);
+    assert.match(await page.locator(".axe-result-tip").textContent(), /平均 4\.00点\/投 · ブル 2 · キル 0\/0/);
     const displayedTotal = Number(await page.locator(".axe-total strong").textContent());
     await capture(page, `${label}-summary`); await action(page, touch);
     const completed = await page.evaluate(() => window.axePolishPromise);
@@ -140,27 +130,20 @@ await suite("axe-polish", async check => {
     assert.deepEqual(await storageSnapshot(page), before);
   }, context);
 
-  await check("keyboard-focus-is-once-and-reaim-keeps-use", async page => {
+  await check("reaim-keeps-the-turn-and-does-not-throw", async page => {
     const before = await start(page);
-    await action(page); await phase(page, "horizontal"); await page.clock.runFor(300);
-    await root(page).focus();
-    for (const modifier of ["Control", "Meta", "Alt"]) {
-      await page.keyboard.press(`${modifier}+f`);
-      assert.equal(Number(await root(page).getAttribute("data-focus-remaining")), 0, `${modifier}+F must preserve focus`);
-      assert(!await page.locator('[data-test="axe-focus"]').isDisabled());
-    }
-    await root(page).focus(); await page.keyboard.press("f");
-    const first = Number(await root(page).getAttribute("data-focus-remaining"));
-    assert(first > 1100);
-    await page.clock.runFor(400); await page.keyboard.press("F");
-    const second = Number(await root(page).getAttribute("data-focus-remaining"));
-    assert(second < first - 300, "Repeated F must not refill focus");
-    await page.locator('[data-test="axe-reaim"]').click(); await phase(page, "choice");
-    await action(page); await phase(page, "horizontal"); await page.clock.runFor(300);
-    await root(page).focus(); await page.keyboard.press("f");
-    assert.equal(Number(await root(page).getAttribute("data-focus-remaining")), 0);
-    assert(await page.locator('[data-test="axe-focus"]').isDisabled());
-    const result = await cancel(page, before); assert.equal(result.throws.length, 0);
+    await action(page); await phase(page, "horizontal");
+    await boardStop(page, .6, 3600, "vertical", false);
+    await boardStop(page, .5, 3600, "power", false);
+    await page.clock.runFor(300);
+    const reaim = page.locator('[data-test="axe-reaim"]:not([disabled])');
+    assert.match(await reaim.innerText(), /狙い直/);
+    await reaim.click(); await phase(page, "choice");
+    assert.equal(await root(page).getAttribute("data-player-throws"), "0");
+    await throwWithBoard(page);
+    const result = await cancel(page, before);
+    assert.equal(result.throws.length, 1);
+    assert.equal(result.throws[0].score, 6);
   });
 
   await check("impact-pauses-in-rules-and-opponent-rejects-shortcuts", async page => {
@@ -176,16 +159,14 @@ await suite("axe-polish", async check => {
     await capture(page, "pc-impact");
     await page.clock.runFor(1250); assert.equal(Number(await effect.getAttribute("opacity")), 0);
     await action(page); await phase(page, "opponent-ready");
-    const actorBefore = await root(page).evaluate(n => ({ actor: n.dataset.actor, held: n.dataset.held,
-      player: n.dataset.playerThrows, opponent: n.dataset.opponentThrows, focus: n.dataset.focusRemaining }));
+    const actorBefore = await root(page).evaluate(n => ({ actor: n.dataset.actor, player: n.dataset.playerThrows, opponent: n.dataset.opponentThrows }));
     const board = await page.locator(".axe-target").boundingBox();
     // Physical input on a disabled board exercises its event guard; locator.click would refuse the test input.
     await page.mouse.click(board.x + board.width / 2, board.y + board.height / 2);
-    await root(page).focus(); await page.keyboard.press("f");
+    await root(page).focus(); await page.keyboard.press("Space");
     assert.equal(await root(page).getAttribute("data-phase"), "opponent-ready");
     assert.equal(await page.locator(".axe-target").getAttribute("aria-disabled"), "true");
-    assert.deepEqual(await root(page).evaluate(n => ({ actor: n.dataset.actor, held: n.dataset.held,
-      player: n.dataset.playerThrows, opponent: n.dataset.opponentThrows, focus: n.dataset.focusRemaining })), actorBefore);
+    assert.deepEqual(await root(page).evaluate(n => ({ actor: n.dataset.actor, player: n.dataset.playerThrows, opponent: n.dataset.opponentThrows })), actorBefore);
     const result = await cancel(page, before); assert.equal(result.match.player.length, 1); assert.equal(result.match.opponent.length, 0);
   });
 
@@ -194,8 +175,7 @@ await suite("axe-polish", async check => {
     await action(page); await phase(page, "horizontal");
     await boardStop(page, .5, 3600, "vertical", false);
     await boardStop(page, .5, 3600, "power", false);
-    await gauge(page, .4, 2400); await root(page).focus(); await page.keyboard.press("f");
-    await gauge(page, .62, 2400); await page.locator(".axe-target").click();
+    await action(page);
     await page.clock.runFor(40); await phase(page, "result");
     assert.match(await page.locator(".axe-result-label").textContent(), /BULL'S EYE/);
     assert.equal(Number(await page.locator(".axe-impact-fx").getAttribute("opacity")), 0);
@@ -203,7 +183,7 @@ await suite("axe-polish", async check => {
     const result = await cancel(page, before); assert.equal(result.throws[0].score, 6);
   }, { reducedMotion: "reduce" });
 
-  await check("green-power-cue-and-zero-point-wood-contact-never-celebrate", async page => {
+  await check("zero-point-wood-contact-never-celebrates", async page => {
     const before = await start(page, { opponent: null });
     await page.evaluate(() => {
       window.axeSoundStarts = 0;
@@ -218,12 +198,9 @@ await suite("axe-polish", async check => {
     await action(page); await phase(page, "horizontal");
     await boardStop(page, .995, 3600, "vertical", false);
     await boardStop(page, .995, 3600, "power", false);
-    await gauge(page, .62, 2400);
-    assert.equal(await page.locator(".axe-timing").getAttribute("data-quality"), "sweet");
-    assert.match(await page.locator('[data-test="axe-power-cue"]').textContent(), /いま放す/);
+    assert.equal(await page.locator(".axe-timing").isVisible(), false);
     assert.equal(await root(page).getAttribute("data-preview-score"), "0");
-    await capture(page, "pc-green-power");
-    await page.locator(".axe-target").click();
+    await action(page);
     const beforeImpact = await page.evaluate(() => window.axeSoundStarts);
     assert(beforeImpact > 0, "the throw must schedule sound layers");
     const predicted = await root(page).evaluate(n => ({ x: Number(n.dataset.landingX), y: Number(n.dataset.landingY) }));
@@ -257,12 +234,10 @@ await suite("axe-polish", async check => {
     await action(page); await phase(page, "horizontal");
     await boardStop(page, .5, 3600, "vertical", false);
     await boardStop(page, .5, 3600, "power", false);
-    await gauge(page, .4, 2400); await root(page).focus(); await page.keyboard.press("f");
-    await gauge(page, .62, 2400);
     const halo = page.locator(".axe-zone-halo");
     assert.equal(Number(await halo.getAttribute("opacity")) > 0, true);
     assert.equal(await halo.getAttribute("data-kind"), "bull");
-    await page.locator(".axe-target").click(); await phase(page, "flight");
+    await action(page); await phase(page, "flight");
     assert.equal(await root(page).getAttribute("data-slow-motion"), "false");
     await page.clock.runFor(240);
     assert(Number(await page.locator(".axe-ghost").first().getAttribute("opacity")) > 0, "afterimages follow the axe mid-flight");
@@ -289,7 +264,7 @@ await suite("axe-polish", async check => {
     await page.clock.runFor(300); await page.locator('[data-call="upper-left"]').click();
     await action(page); await phase(page, "horizontal");
     await boardStop(page, .5, 3600, "vertical", false); await boardStop(page, .5, 3600, "power", false);
-    await boardStop(page, .62, 2400, "flight", false);
+    await action(page); await phase(page, "flight");
     assert.equal(await root(page).getAttribute("data-slow-motion"), "true");
     await page.clock.runFor(700); assert.equal(await root(page).getAttribute("data-phase"), "flight", "slow motion stretches the approach");
     // 板に届くのは0.84秒（飛ぶ時計は最初のフレームの分だけ遅れて始まる）。結果はそこから接触の止め（0点で刺されば50ms）の後
@@ -317,20 +292,20 @@ await suite("axe-polish", async check => {
     assert.equal(await root(page).getAttribute("data-called"), "");
     await page.clock.runFor(300); await at(...blue("lower-right"));
     assert.equal(await root(page).getAttribute("data-called"), "lower-right");
-    await throwWithBoard(page, { focus: false });
+    await throwWithBoard(page, {});
     assert.match(await page.locator('[data-test="axe-result"]').innerText(), /MISS/);
     await action(page); await phase(page, "choice");
     assert.match(await page.locator('[data-test="axe-call-status"]').textContent(), /残り1回/);
     const result = await cancel(page, before); assert.equal(result.throws[0].called, "lower-right"); assert.equal(result.division, "rec");
   });
 
-  await check("drop-earns-a-bonus-call-and-the-half-switch-flips-the-lane", async page => {
+  await check("a-wood-miss-does-not-increase-calls-and-the-half-switch-flips-the-lane", async page => {
     const before = await start(page, { opponent: null, mode: "league", division: "pro" });
     assert.equal(await root(page).getAttribute("data-division"), "pro");
-    await throwWithBoard(page, { power: .93, focus: false });
-    assert.match(await page.locator('[data-test="axe-result"]').innerText(), /追加の宣言/);
+    await throwWithBoard(page, { aim: .995 });
+    assert.match(await page.locator('[data-test="axe-result"]').innerText(), /MISS/);
     await action(page); await phase(page, "choice");
-    assert.match(await page.locator('[data-test="axe-call-status"]').textContent(), /残り3回.*落下で\+1/);
+    assert.match(await page.locator('[data-test="axe-call-status"]').textContent(), /残り2回/);
     for (let i = 1; i < 5; i++) { await throwWithBoard(page); await action(page); await phase(page, "choice"); }
     assert.equal(await root(page).getAttribute("data-half"), "1");
     assert.equal(await page.locator(".axe-target").getAttribute("data-half"), "1");
@@ -346,7 +321,7 @@ await suite("axe-polish", async check => {
   await check("best-of-three-series-opens-a-second-game", async page => {
     const before = await start(page, { mode: "versus", autoAdvance: false, difficulty: "hard", seed: 0, bestOf: 3 });
     for (let i = 0; i < 10; i++) {
-      await throwWithBoard(page, { power: .93, focus: false });
+      await throwWithBoard(page, { aim: .995 });
       await action(page); await phase(page, "opponent-ready"); await page.clock.runFor(2200); await phase(page, "result"); await action(page);
     }
     await phase(page, "summary");
@@ -364,7 +339,7 @@ await suite("axe-polish", async check => {
     assert.deepEqual(result.series.wins, { player: 0, opponent: 1 }); assert.equal(result.series.winner, null);
     assert.equal(result.series.games[0].winner, "opponent");
   });
-  // 的に集中する配置（2026-11-10 オーナー指摘）: 的は中央で動かない／狙いの札は的の上に投げる前だけ／回転ゲージは的の右に縦／
+  // 的は中央で動かない。狙いの札は構える前だけに表示する。
   // 見守りとチャレンジは構えたら消える／動かない的と動く照準は別の層で、filter を使わない。
   for (const [label, context, touch] of [
     ["pc", { viewport: { width: 1280, height: 720 } }, false],
@@ -374,7 +349,7 @@ await suite("axe-polish", async check => {
     page.on("response", response => { const name = response.url().match(/ui\/axe_throw\/((?:gauge|button-throw|tag|hud|score|chalk|rank|banner|wood|cut)-[a-z-]+\.webp)$/)?.[1]; if (name && response.ok()) parts.add(name); });
     const before = await start(page, { mode: "league", opponent: "hiyori", seed: 11, division: "am" });
     const box = selector => page.locator(selector).first().evaluate(node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; });
-    const shown = selector => page.locator(selector).first().evaluate(node => node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
+    const shown = selector => page.locator(selector).first().isVisible();
     const close = (a, b, message) => assert(Math.abs(a - b) <= 1.5, `${message}: ${a} / ${b}`);
     const game = await box('[data-test="axe-game"]'), pane = await box(".axe-board-pane");
     close(pane.width, pane.height, "the board pane is square");
@@ -413,14 +388,13 @@ await suite("axe-polish", async check => {
       }
     };
     await chosen("normal", ["upper-left", "lower-right"]);
-    // Painted parts (#3207): every tag, the throw plate and the gauge frame are drawn from the generated art, not flat CSS boxes.
+    // The aim tags and throw control keep their painted parts.
     const art = (selector, pseudo) => page.locator(selector).first().evaluate((node, pseudo) => {
       const style = getComputedStyle(node, pseudo); return { image: style.borderImageSource, opacity: Number(style.opacity) }; }, pseudo);
     assert.match((await art('[data-call="normal"]', "::after")).image, /tag-selected-amber\.webp/);
     assert.match((await art('[data-call="upper-left"]', "::after")).image, /tag-slate-blue\.webp/);
     assert.match((await art('[data-test="axe-throw"] .axe-throw-button', "::before")).image, /button-throw-orange\.webp/);
-    assert.equal((await art('[data-test="axe-throw"] .axe-throw-button', "::after")).opacity, 0);
-    assert.deepEqual([...parts].sort(), ["banner-green.webp", "banner-orange.webp", "button-throw-green.webp", "button-throw-orange.webp", "chalk-window.webp", "cut-mark.webp", "gauge-frame.webp", "gauge-needle.webp",
+    assert.deepEqual([...parts].sort(), ["banner-green.webp", "banner-orange.webp", "button-throw-orange.webp", "chalk-window.webp", "cut-mark.webp",
       "hud-plate.webp", "rank-medallion.webp", "score-slot.webp", "tag-selected-amber.webp", "tag-selected.webp", "tag-slate-blue.webp", "tag-slate.webp", "wood-chips.webp"], "all parts are loaded before the first throw");
     // #3423: the header plate, the score slots, the total and the companion's chalkboard are drawn from the generated art, not flat CSS boxes.
     assert.match((await art(".axe-header", "::before")).image, /hud-plate\.webp/);
@@ -443,34 +417,18 @@ await suite("axe-polish", async check => {
     await hit(page, '[data-call="normal"]', touch); await page.clock.runFor(300);
     assert.equal(Number(await page.locator(".axe-called-ring").getAttribute("opacity")), 0);
     await chosen("normal", ["upper-left"]);
-    // Once the stance is taken, only the board, the gauge and the stop buttons remain.
+    // Once the stance is taken, the board and aim buttons stay visible.
     await action(page, touch); await phase(page, "horizontal");
     for (const selector of [".axe-calls", ".axe-companion", ".axe-challenges", ".axe-call-status", ".axe-result-card"]) assert.equal(await shown(selector), false, selector + " is gone while aiming");
     const aiming = await box(".axe-board-pane");
     close(aiming.left, pane.left, "the board does not move"); close(aiming.width, pane.width, "the board keeps its size");
-    const gauge = await box(".axe-gauge");
-    assert(gauge.left >= aiming.right - 1 && gauge.left - aiming.right <= game.width * .03, "the gauge stands right next to the board");
-    assert(gauge.height >= aiming.height * .9 && gauge.width * 5 < gauge.height, "the gauge is a tall bar almost as high as the board");
-    for (const selector of ['[data-test="axe-action"]', '[data-test="axe-focus"]', '[data-test="axe-reaim"]']) {
+    for (const selector of ['[data-test="axe-action"]', '[data-test="axe-reaim"]']) {
       const control = await box(selector);
-      assert(control.left >= gauge.right - 1 && control.right <= game.right + 1 && control.bottom <= game.bottom + 1, selector + " stays in the right column");
+      assert(control.left >= aiming.right - 1 && control.right <= game.right + 1 && control.bottom <= game.bottom + 1, selector + " stays beside the board");
     }
     await boardStop(page, .5, 3600, "vertical", touch); await boardStop(page, .5, 3600, "power", touch);
-    // The needle rises with the rotation (bottom = 0%), moved by transform only.
-    const needleAt = () => page.locator('[data-test="axe-needle"]').evaluate(node => ({ transform: node.style.transform, left: node.style.left, y: node.getBoundingClientRect().top }));
-    await gauge_(page, .3); const low = await needleAt();
-    await gauge_(page, .6); const high = await needleAt();
-    assert.equal(low.left, ""); assert.match(low.transform, /^translateY\(/);
-    assert(high.y < low.y - gauge.height * .2, `the needle climbs: ${low.y} -> ${high.y}`);
-    const sweet = await box(".axe-sweet"), stick = await box(".axe-stick");
-    assert(sweet.top > stick.top && sweet.bottom < stick.bottom && sweet.width >= gauge.width * .9, "the green band lies inside the sticking band");
-    assert(high.y >= sweet.top - 2 && high.y <= sweet.bottom + 2, "60% is inside the green band");
-    assert.match((await art(".axe-body > .axe-timing", "::before")).image, /gauge-frame\.webp/);
-    assert.match((await art(".axe-needle", "::before")).image, /gauge-needle\.webp/);
-    assert.equal((await art('[data-test="axe-throw"] .axe-throw-button', "::after")).opacity, 1, "the green plate shows while the release is in the green band");
-    const slot = await box(".axe-body > .axe-timing");
-    assert(gauge.left > slot.left && gauge.right < slot.right && gauge.top > slot.top && gauge.bottom < slot.bottom, "the colour bands sit inside the frame's slot");
-    await hit(page, ".axe-target", touch); await phase(page, "flight");
+    assert.equal(await page.locator(".axe-timing").isVisible(), false, "release has no timing gauge");
+    await action(page, touch); await phase(page, "flight");
     close((await box(".axe-board-pane")).left, pane.left, "the board does not move in flight");
     assert.equal(await shown(".axe-companion"), false);
     await page.clock.runFor(1320); await phase(page, "result");

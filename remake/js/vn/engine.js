@@ -1,3 +1,5 @@
+import { portraitOnly, stageParked } from "../core/portrait-mode.js";
+import { completeRecipeNote, recipeGiftNote, sceneRecipeNote } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -19,7 +21,7 @@ import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } fro
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
 import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
-import { SE, playSe, playBgm, preloadBgm, currentBgm, duckBgm } from "../core/audio.js";
+import { SE, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
@@ -162,8 +164,8 @@ export async function dialogueSequence(run) {
 }
 
 export const vnTest = { turbo: false, choose: null }; // テスト用: 瞬時表示＋自動送り・選択肢の方針
-/** 選択肢が出た直後、Enter/Space で選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
-const CHOICE_KEY_GUARD_MS = 450;
+/** 選択肢が出た直後、Enter/Space・縦画面の丸ボタンで選ばない時間（送りの連打で先頭を選ばないため。矢印で選び直した後は効かない） */
+export const CHOICE_KEY_GUARD_MS = 450;
 
 function buildDom() {
   // 設定のコードは会話の準備中に読み、タップ時は同じイベント内でモーダルを開く。
@@ -181,19 +183,22 @@ function buildDom() {
     next: el("div.vn-next", { text: "▼" }),
     choices: el("div.vn-choices"),
     log: el("div.vn-log"),
-    controls: el("div.vn-controls"),
+    direct: portraitOnly(),
   };
   dom.box = el("div.vn-box", [dom.name, dom.text, dom.inner, dom.next]);
-  const ctl = (label, fn, test) => el("button.vn-ctl", { text: label, dataset: { test }, onclick: (e) => { e.stopPropagation(); fn(); } });
-  dom.autoBtn = ctl("AUTO", () => setAuto(!autoMode), "vn-auto");
-  dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
-  dom.autoBtn.setAttribute("aria-pressed", "false");
-  dom.skipBtn.setAttribute("aria-pressed", "false");
-  dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
-  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
+  if (!dom.direct) {
+    dom.controls = el("div.vn-controls");
+    const ctl = (label, fn, test) => el("button.vn-ctl", { text: label, dataset: { test }, onclick: (e) => { e.stopPropagation(); fn(); } });
+    dom.autoBtn = ctl("AUTO", () => setAuto(!autoMode), "vn-auto");
+    dom.skipBtn = ctl("SKIP", () => setSkip(!skipMode), "vn-skip");
+    dom.autoBtn.setAttribute("aria-pressed", "false");
+    dom.skipBtn.setAttribute("aria-pressed", "false");
+    dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
+  }
+  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, ...(dom.controls ? [dom.controls] : []), dom.log);
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
-  nameFit = createNameFit(dom.name);
-  host.addEventListener("pointerup", (e) => {
+  if (!dom.direct) nameFit = createNameFit(dom.name);
+  if (!dom.direct) host.addEventListener("pointerup", (e) => {
     if (!running || dom.log.classList.contains("show") || e.target.closest(".vn-ctl, .vn-choices, .vn-log")) return;
     if (performance.now() < running.openLockUntil) return;
     if (autoMode || skipMode) { setAuto(false); setSkip(false); }
@@ -230,6 +235,14 @@ function buildDom() {
           swipe.confirm.focus();
         } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
           e.preventDefault(); swipe.confirm.click();
+        }
+        return;
+      }
+      if (running.replies) {
+        // 矢印と決定は縦のカーソルへ渡す。番号キーは同じ選択肢を直接決定する。
+        if (/^[1-3]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
+          e.preventDefault();
+          running.replies[Number(e.key) - 1]?.choose();
         }
         return;
       }
@@ -275,11 +288,24 @@ export function tapAdvance() {
   return true;
 }
 
+// 縦のボタンは会話のコマンドを直接呼ぶ。AUTO と SKIP の状態はキー操作とも共有する。
+export function dialogueControls() {
+  if (!running || !dom?.direct) return null;
+  return {
+    "vn-log": { run: openLog },
+    "vn-auto": { run: () => setAuto(!autoMode), on: autoMode },
+    "vn-skip": { run: () => setSkip(!skipMode), on: skipMode },
+    "vn-config": { run: openSettings },
+  };
+}
+
+export const dialogueReplies = () => running?.waitingChoice ? running.replies : null;
+
 function setAuto(v) {
   if (v) setSkip(false);
   autoMode = v;
-  dom?.autoBtn.classList.toggle("on", v);
-  dom?.autoBtn.setAttribute("aria-pressed", String(v));
+  dom?.autoBtn?.classList.toggle("on", v);
+  dom?.autoBtn?.setAttribute("aria-pressed", String(v));
   clearTimeout(autoTimer);
   if (v) kickAuto();
 }
@@ -289,8 +315,8 @@ function setSkip(v) {
   if (v) { cutin?.clear(); setAuto(false); }
   skipMode = v;
   document.body.classList.toggle("vn-skip", v);
-  dom?.skipBtn.classList.toggle("on", v);
-  dom?.skipBtn.setAttribute("aria-pressed", String(v));
+  dom?.skipBtn?.classList.toggle("on", v);
+  dom?.skipBtn?.setAttribute("aria-pressed", String(v));
   clearTimeout(autoTimer);
   if (v && running?.typing) completeTyping();
   if (v || autoMode) kickAuto();
@@ -349,6 +375,7 @@ function waitSceneAssets(task, owner = running, assets = task.assetsReady || tas
  * 会話を再生する。
  * @param idOrDlg dialogue_id か dialogue オブジェクト
  * @param opts.bg  背景の上書き（res:// パス可）
+ * @param opts.onBackground 台本の bg 行で背景が切り替わった時に呼ぶ（引数は行の bg 参照）
  * @param opts.unscaledBgWait  背景画像の待ち時間はデバッグの倍速に連動させない
  * @param opts.signal 呼出し元が場面を破棄したとき、読了・末尾報酬なしで閉じる
  * @param opts.portraitCostume この会話の立ち絵だけに使う衣装指定（{ speaker, key }。何人かまとめる時は { speakers: [...], key }）
@@ -403,6 +430,7 @@ export function play(idOrDlg, opts = {}) {
       portraitCostume: opts.portraitCostume,
       cancelOnSkip: !!opts.cancelOnSkip,
       onAdvanceInput: opts.onAdvanceInput,
+      onBackground: opts.onBackground,
       cast: Array.isArray(opts.cast) ? opts.cast : null, // motion "gaze" に出す人（その場にいる恋人）
       previewProtagonist: opts.previewProtagonist === true,
       waitingChoice: false,
@@ -416,8 +444,8 @@ export function play(idOrDlg, opts = {}) {
       visited: [dlg.dialogue_id || ""],
       ready: false, // 背景・立ち絵の読み込み待ちの間は送らない
       context: sceneContext(dlg), // 公私の文脈（名前欄・ログの呼び名）。jump 先の metadata で切り替わる
-      bgmBefore: currentBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
-      bgmSwitched: false,
+      bgmBefore: requestedBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
+      sceneTrack: null,
       bgmOnSpeaker: null,
       pendingIntros: [], // 立ち絵と実際の発話を読んだ後に出す初登場カットイン
       spoken: new Set(),
@@ -449,7 +477,7 @@ export function play(idOrDlg, opts = {}) {
     document.body.classList.toggle("vn-lift-props", !!meta.lift_scene_props);
     // BGM の準備は並行して進めるだけにして、会話の開始は待たせない。
     // 再生は playBgm 側が準備完了を待って始めるので、曲は用意でき次第フェードインする。
-    preloadBgm(meta.bgm || currentBgm());
+    preloadBgm(meta.bgm || requestedBgm());
     if (hooks.onEnter) hooks.onEnter(dlg.dialogue_id || "", dlg);
     dropRetired(); // 選び終えた前の画面（マップ等）を会話の後ろに残さない
     // 会話の間は、まだ片付いていない画面（大会の作業台・結果表など）も後ろに見せない（会話が終われば戻る）
@@ -490,7 +518,7 @@ function sceneBgm(meta) {
   if (!meta?.bgm) return;
   running.bgmOnSpeaker = meta.bgm_on_speaker ? { id: meta.bgm_on_speaker, key: meta.bgm } : null;
   if (running.bgmOnSpeaker) return;
-  running.bgmSwitched = true;
+  running.sceneTrack = meta.bgm;
   playBgm(meta.bgm);
 }
 
@@ -498,7 +526,7 @@ function speakerBgm(id) {
   const cue = running?.bgmOnSpeaker;
   if (!cue || cue.id !== id) return;
   running.bgmOnSpeaker = null;
-  running.bgmSwitched = true;
+  running.sceneTrack = cue.key;
   playBgm(cue.key);
 }
 
@@ -507,7 +535,8 @@ const sceneContext = (dlg) => (dlg?.metadata?.private_scene ? "private" : null);
 
 /** 連絡の種類は明示された現在の場面だけに表示し、公私の呼び名・声の区別は保つ。 */
 function lineDisplayName(line, r) {
-  const speaker = String(line.speaker || "");
+  // 初対面を演じる行だけ、名札とログの名前を伏せる。立ち絵や声には元の speaker を使う。
+  const speaker = line.speaker && line.hide_name === true ? "???" : String(line.speaker || "");
   const name = speaker === "samechan" && line.voice === "korochan" ? "コロちゃん"
     : speaker ? displayName(speaker, state, { context: r.context }) : "";
   const scene = r.currentId && r.currentId !== r.id ? DB.dialogues[r.currentId] : r.dlg;
@@ -618,6 +647,12 @@ function finish(cancelled = false) {
   if (!cancelled) completeDialogueAffinity(r);
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
+  if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
+    if (completeRecipeNote(state, recipe, note)) {
+      const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
+      toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+    }
+  }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
@@ -635,7 +670,10 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
   releaseDuck(r);
-  if (r.bgmSwitched) playBgm(r.bgmBefore, { resumeFading: true });
+  // LOAD や別場面が要求した曲を、終了した会話の復帰処理で上書きしない。
+  if (r.sceneTrack && r.owner === state && requestedBgm() === r.sceneTrack) {
+    playBgm(r.bgmBefore, { resumeFading: true });
+  }
   r.resolve({ id: r.id, visited: r.visited, ...(cancelled ? { cancelled: true } : {}) });
 }
 
@@ -780,6 +818,7 @@ function next() {
       r.ready = false;
       waitSceneAssets(sceneSetBg(line.bg), r).then(() => {
         if (running !== r) return;
+        r.onBackground?.(line.bg);
         r.ready = true;
         next();
       });
@@ -874,6 +913,13 @@ function applyLine(line) {
 }
 
 function onNote(line) {
+  // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
+  const note = line.note_id;
+  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || r.memo_after?.note === note);
+  if (recipe) {
+    (running.recipeNotes ||= []).push({ recipe, note });
+    return;
+  }
   state.flags[`_note_${line.note_id}`] = true;
   toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }
@@ -1105,7 +1151,7 @@ async function showLine(line) {
     dom.name.style.setProperty("--vn-name-length", String([...name].length));
     dom.name.title = name;
     dom.name.classList.add("show");
-    nameFit.fit();
+    nameFit?.fit();
   } else {
     dom.name.classList.remove("show");
   }
@@ -1114,7 +1160,7 @@ async function showLine(line) {
   // 心の声の薄墨（#2828 採用7）: 「（」で始まる行は誰の行でも薄墨・少し小さく出し、文字送りの音を鳴らさない。
   r.innerVoice = /^（/.test(stripTags(text));
   dom.box.classList.toggle("has-inner", !!inner);
-  r.pages = dialoguePages(text, inner, dom.text, dom.inner);
+  r.pages = dialoguePages(text, inner, dom.text, dom.inner, { useCssWidth: stageParked() });
   r.pageIdx = 0;
   if (!NO_PORTRAIT.has(speaker) && Object.hasOwn(r.slots, speaker)) {
     r.spoken.add(speaker);
@@ -1349,11 +1395,11 @@ function updatePortraits(speaker, face, explicit = false) {
         dom.portraits.querySelector(`img[data-speaker="${oldest}"]`)?.remove();
       }
       r.slots[speaker] = slot;
-      img = el(skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
+      img = el(dom.direct || skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
       img.onerror = () => { img.remove(); delete r.slots[speaker]; layoutPortraits(); };
       dom.portraits.append(img);
       // SKIP中は入場のためのフレーム待ちとアニメーションを作らず、名前・本文と一緒に出す。
-      if (!skipMode && !vnTest.turbo) entrance = (async () => {
+      if (!dom.direct && !skipMode && !vnTest.turbo) entrance = (async () => {
         await nextFrame(); await nextFrame();
         if (running !== r || !img.isConnected) return;
         img.classList.remove("enter");
@@ -1362,7 +1408,7 @@ function updatePortraits(speaker, face, explicit = false) {
     }
     img.dataset.face = face || "normal";
     if (img.getAttribute("src") !== info.src) img.src = info.src;
-    frame(img, info);
+    if (!dom.direct) frame(img, info);
   }
   for (const img of dom.portraits.querySelectorAll("img")) img.classList.toggle("active", img.dataset.speaker === speaker);
   layoutPortraits();
@@ -1415,7 +1461,7 @@ function shareCeilingSink(host) {
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
-  shareCeilingSink(dom.portraits);
+  if (!dom.direct) shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
@@ -1446,6 +1492,23 @@ function showChoices(line) {
   dropPosterShelf();
   if (line.layout === "posters" && line.choices?.length) return showPosterChoices(line);
   const growthHint = growthChoiceIndex(state, r.currentId || r.id, line, DB.choiceHints, r.growthScene);
+  const replies = (line.choices || []).map((c, i) => {
+    const shortfall = c.condition_type === "money" ? Number(c.threshold || 0) - state.money : 0;
+    return {
+      html: formatHtml(c.text || "……"), hint: i === growthHint, disabled: shortfall > 0,
+      reason: shortfall > 0 ? `所持金不足（あと${shortfall.toLocaleString("ja-JP")}円）` : "",
+      choose: () => { if (running === r && shortfall <= 0) pickChoice(line, c); },
+    };
+  });
+  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
+  r.choiceShownAt = performance.now();
+  r.choiceNavigated = false;
+  if (dom.direct) {
+    r.replies = replies;
+    dom.choices.classList.add("show");
+    kickAuto();
+    return;
+  }
   const reasons = [];
   let focused, highlighted;
   const moveSound = (button) => {
@@ -1455,35 +1518,32 @@ function showChoices(line) {
     SE.uiCursor?.();
   };
   const buttons = (line.choices || []).map((c, i) => {
-    const shortfall = c.condition_type === "money" ? Number(c.threshold || 0) - state.money : 0;
-    const hint = i === growthHint ? "会話の気配" : null;
+    const { disabled, html, choose, reason } = replies[i];
+    const hint = replies[i].hint ? "会話の気配" : null;
     const reasonId = `vn-choice-money-reason-${i}`;
     const button = el(`button.vn-choice${i === growthHint ? ".growth-hint" : ""}`, {
-      html: formatHtml(c.text || "……"),
-      "aria-label": shortfall > 0 ? `${c.text || "……"}${hint ? `（${hint}）` : ""}` : hint ? `${c.text}（${hint}）` : null,
-      "aria-describedby": shortfall > 0 ? reasonId : null,
-      "aria-disabled": shortfall > 0 ? "true" : null,
+      html,
+      "aria-label": disabled ? `${c.text || "……"}${hint ? `（${hint}）` : ""}` : hint ? `${c.text}（${hint}）` : null,
+      "aria-describedby": disabled ? reasonId : null,
+      "aria-disabled": disabled ? "true" : null,
       style: { animationDelay: `${i * 45}ms` },
       dataset: { test: `choice-${i}` },
       onfocus: () => {
-        if (shortfall > 0 || focused === button) return;
+        if (disabled || focused === button) return;
         focused = button;
         if (button.matches(":focus-visible")) moveSound(button);
       },
       onpointerenter: (e) => {
-        if (shortfall <= 0 && highlighted !== button && e.pointerType !== "touch" && !e.buttons) moveSound(button);
+        if (!disabled && highlighted !== button && e.pointerType !== "touch" && !e.buttons) moveSound(button);
       },
-      onclick: (e) => { e.stopPropagation(); if (shortfall <= 0) pickChoice(line, c); },
+      onclick: (e) => { e.stopPropagation(); choose(); },
     });
-    reasons.push(shortfall > 0 ? el("span.vn-choice-reason", { id: reasonId, text: `所持金不足（あと${shortfall.toLocaleString("ja-JP")}円）` }) : null);
+    reasons.push(disabled ? el("span.vn-choice-reason", { id: reasonId, text: reason }) : null);
     return button;
   });
   focused = highlighted = buttons.find((button) => button.getAttribute("aria-disabled") !== "true");
-  setChoicePrompt(hooks.interpolate && line.prompt ? hooks.interpolate(String(line.prompt)) : line.prompt);
   dom.choices.replaceChildren(...buttons);
   dom.choices.classList.add("show");
-  r.choiceShownAt = performance.now();
-  r.choiceNavigated = false;
   focused?.focus();
   // 選択肢は1行（GUI22）。文言は全角26字以内で書く。差し込みで長くなったときだけ字を縮める
   buttons.forEach((b, i) => {
@@ -1537,6 +1597,11 @@ function autoChoose() {
     if (c) pickChoice(r.choiceLine, c);
     return;
   }
+  if (r.replies) {
+    const idx = vnTest.choose?.(r.id, r.choiceLine.choices.map(c => c.text || "")) || 0;
+    r.replies[Math.max(0, Math.min(r.replies.length - 1, idx | 0))]?.choose();
+    return;
+  }
   const btns = [...dom.choices.querySelectorAll(".vn-choice")];
   const idx = vnTest.choose ? vnTest.choose(r.id, btns.map((b) => b.textContent)) : 0;
   btns[Math.max(0, Math.min(btns.length - 1, idx | 0))]?.click();
@@ -1549,6 +1614,7 @@ function pickChoice(line, c) {
   if (r.owner !== state) return finish(true);
   SE.uiDecide?.();
   r.waitingChoice = false;
+  r.replies = null;
   if (r.posterSwipe) dropPosterShelf();
   dom.choices.classList.remove("show");
   dom.choices.replaceChildren();
@@ -1640,7 +1706,7 @@ function applyChoice(line, c) {
 
 function closeLog() {
   dom.log.classList.remove("show");
-  dom.controls.querySelector('[data-test="vn-log"]')?.focus();
+  dom.controls?.querySelector('[data-test="vn-log"]')?.focus();
   kickAuto();
 }
 
@@ -1690,7 +1756,7 @@ function refreshPortraits() {
     const info = scenePortraitInfo(image.dataset.speaker, image.dataset.face);
     if (!info) continue;
     image.src = info.src;
-    frame(image, info);
+    if (!dom.direct) frame(image, info);
   }
 }
 

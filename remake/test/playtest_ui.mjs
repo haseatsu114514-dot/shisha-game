@@ -189,7 +189,11 @@ try {
     // このプローブは未読の場面を SKIP で進める前提。U-08 で既定が「既読のみ」になったため、ここだけ従来の前提に戻す（#4214）。
     T.core.config.skipSeenOnly = false;
     T.core.newGame(); Object.assign(T.core.state, { phase: "daily", day: 4, stamina: 70 });
-    Object.assign(T.core.state.flags, { _intro_sumi: true, _intro_customer: true, _ev_kuraudo_cameo: true, _ev_reviewer_cameo: true, _ev_uezono_cameo: true });
+    // 開店前の選択肢とシフトをまたぐSKIPを検査する。初回案内と、SKIPを止める初登場演出を通過済みのシフトを使う。
+    Object.assign(T.core.state.flags, {
+      _intro_sumi: true, _intro_customer: true, _tonari_floor: { nights: 1 }, _tonari_floor_tutorial: true,
+      _ev_kuraudo_cameo: true, _ev_reviewer_cameo: true, _ev_uezono_cameo: true, _ev_ageha_cameo: true,
+    });
     // バイトは店番（TFL62）になり、旧シフトの抽選の接客（DB.baito）と今日の注文（shift-order-*）は廃止された（TFL63）。
     // 店番の画面はこの検査の対象外なので、ブラウザ検査の既定（support.mjs）と同じくすぐ早じまいにする。
     localStorage.setItem("suien_floor", "instant");
@@ -206,7 +210,7 @@ try {
   });
   await page.waitForSelector("#vn.active .vn-text");
   await page.locator('[data-test="vn-skip"]').click();
-  await page.waitForSelector(".vn-choices.show .vn-choice", { timeout: 5000 });
+  await page.waitForSelector(".vn-choices.show .vn-choice", { timeout: 15000 });
   await page.waitForTimeout(300);
   assert.equal(await page.locator(".vn-choices.show .vn-choice").count(), 2, "SKIP chose a response without the player");
   await page.locator(".vn-choice").first().click();

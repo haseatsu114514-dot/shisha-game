@@ -176,9 +176,10 @@ export function playResultCut(root, { figure = null, who = "", how = "", label =
       { transform: "skewX(-12deg) scaleX(1)", offset: .82, easing: EASE.in }, { transform: "skewX(-12deg) scaleX(0)", transformOrigin: "right center" }], { duration: ms, easing: "linear" });
     fx.animate(node.querySelector(".trpg-cutin-figure"), [{ opacity: 0, transform: "translateX(-90px)", easing: EASE.out }, { opacity: 1, transform: "translateX(0)", offset: .2 },
       { opacity: 1, transform: "translateX(14px)", offset: .8, easing: "ease-in" }, { opacity: 0, transform: "translateX(70px)" }], { duration: ms, easing: "linear" });
-    fx.animate(node.querySelector(".trpg-cutin-copy"), [{ opacity: 0, transform: "translateX(70px)", easing: EASE.out }, { opacity: 1, transform: "translateX(0)", offset: .22 },
+    // 幅640の卓で、登場直後も「クリティカル！」の末尾まで見せる。
+    fx.animate(node.querySelector(".trpg-cutin-copy"), [{ opacity: 0, transform: "translateX(28px)", easing: EASE.out }, { opacity: 1, transform: "translateX(0)", offset: .22 },
       { opacity: 1, transform: "translateX(-10px)", offset: .8, easing: "ease-in" }, { opacity: 0, transform: "translateX(-60px)" }], { duration: ms, easing: "linear" });
-    fx.animate(node.querySelector("strong"), [{ transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 300, delay: ms * .16, easing: EASE.back });
+    fx.animate(node.querySelector("strong"), [{ transform: "scale(1.18)" }, { transform: "scale(1)" }], { duration: 300, delay: ms * .16, easing: EASE.back });
   }
   fx.at(ms + 40, fx.cancel);
   return fx;

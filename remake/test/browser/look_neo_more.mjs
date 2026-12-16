@@ -3,7 +3,7 @@
 //   1. css/look-neo-board.css の全規則が :root[data-look="neo"] の中にある（旧版の見た目に触れない）。
 //   2. 見出し・盤の札・右の説明・下の帯・丸い札・ボタンが暗い面と明るい文字になり、紙の絵（ui/paper）を使わない。
 //      並び・寸法・文は旧版と同じ（面の色と線だけを替えた）。押せる大きさは旧版以上。1280×720 と横持ちスマホの両方。
-//   3. マスを選ぶ→灯す→決定、見方の窓、はじめての案内が、新版でもそのまま使える。
+//   3. マスを選ぶ→灯す（その場で確定）→閉じる、見方の窓、はじめての案内が、新版でもそのまま使える。
 //   4. 盤の面の中（マス・道・紋）の描き方は旧版と同じ。
 //   5. 配色テーマ7種のどれでも同じ見た目。旧版へ戻すと、計算済みスタイルが最初から旧版の時と一致する。
 // 絵の部品（css/look-neo-art.css・LK19）:
@@ -144,9 +144,9 @@ const measure = (page) => page.evaluate(() => {
   };
   const selectors = { root: ".gboard", header: ".gb-header", title: ".gb-title", level: ".gb-level", gauge: ".gb-gauge", place: ".gb-place",
     help: '[data-test="board-help"]', close: '[data-test="board-close"]', tabOn: ".gb-tab.on", tabOff: ".gb-tab:not(.on)", tabHead: ".gb-tab.on .gb-tab-head",
-    viewport: '[data-test="board-viewport"]', zoom: '[data-test="board-zoom-in"]', side: ".gb-side", sideTitle: ".gb-p-title", placeChip: ".gb-place-chip", goalName: ".gb-goal-name", goalFire: ".gb-goal-fire b", barSum: ".gb-bar-sum",
+    viewport: '[data-test="board-viewport"]', zoom: '[data-test="board-zoom-near"]', side: ".gb-side", sideTitle: ".gb-p-title", placeChip: ".gb-place-chip", goalName: ".gb-goal-name",
     footer: ".gb-footer", wallet: ".gb-wallet", hidane: ".gb-hidane", decide: '[data-test="board-decide"]',
-    light: ".gb-light", aim: ".gb-aim", barName: ".gb-bar-name", barLine: ".gb-bar-line" };
+    light: ".gb-light", barName: ".gb-bar-name", barLine: ".gb-bar-line" };
   return { look: document.documentElement.dataset.look, art: document.querySelector(".gboard").classList.contains("has-art"),
     ...Object.fromEntries(Object.entries(selectors).map(([key, selector]) => [key, part(selector)])) };
 });
@@ -154,7 +154,7 @@ const measure = (page) => page.evaluate(() => {
 const lum = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
 const darkFace = (p) => !/ui\/paper/.test(p.face + p.frame) && ((p.fill[3] ?? 1) < .05 ? /rgba?\((\d+), (\d+), (\d+)/.test(p.face) : lum(p.fill) < .3);
 const brightInk = (p) => lum(p.ink) > .6;
-// 凡例と右の説明の一文は「？」の見方へ移した（SBD117）。代わりに、上の短い札・近い目的地の名前と火種の数・横棒の数字を見る。
+// 凡例と右の説明の一文は「？」の見方へ移した（SBD117）。代わりに、上の短い札・近くのスキルの名前を見る（数字は 2026-12-13 の改修で盤から外した）。
 const GEOMETRY = ["header", "title", "level", "gauge", "placeChip", "help", "close", "tabOn", "tabOff", "viewport", "zoom", "side", "sideTitle", "goalName", "footer", "wallet", "decide"];
 
 async function boardLook(page, { phone }) {
@@ -165,7 +165,7 @@ async function boardLook(page, { phone }) {
   for (const key of ["root", "header", "tabOn", "tabOff", "side", "footer", "wallet", "help", "close", "zoom"]) {
     assert(darkFace(neo[key]), `${key} は暗い面で、紙の絵を使わない ${JSON.stringify(neo[key])}`);
   }
-  for (const key of ["title", "level", "place", "tabOn", "sideTitle", "goalName", "goalFire", "barSum", "hidane", "barName", "help", "close"]) {
+  for (const key of ["title", "level", "place", "tabOn", "sideTitle", "goalName", "hidane", "barName", "help", "close"]) {
     assert(brightInk(neo[key]), `${key} の文字は暗い面の上で読める明るさ ${JSON.stringify(neo[key].ink)}`);
   }
   assert(lum(neo.barLine.fill) < .5 || neo.barLine.fill[3] < .3, "能力の線の溝は暗い");
@@ -194,22 +194,21 @@ async function boardLook(page, { phone }) {
     assert(neo[key].height >= 44 - .5 && neo[key].real >= classic[key].real - (key === "decide" ? 2 : .5) && (phone || neo[key].real >= 44 - .5), `${key} の押せる大きさ ${JSON.stringify(neo[key])}`);
   }
 
-  // 3. マスを選ぶ → 灯す → 決定。
+  // 3. マスを選ぶ → 灯す（その場で確定。SBD168）→ 閉じる。
   const before = await page.evaluate(() => ({ any: window.lookBoard.core.state.growth.hidane.any, nodes: window.lookBoard.core.state.growth.nodes.length }));
   await press(page, page.locator(".gb-node.s-available").first());
   await page.locator(".gb-light").waitFor();
   const picked = await measure(page);
   assert(picked.light.face.includes("linear-gradient") && lum(picked.light.ink) < .3, "灯すは金の札");
-  assert(darkFace(picked.aim) && brightInk(picked.aim), `目標にするは夜紫の札 ${JSON.stringify(picked.aim)}`);
-  assert(picked.light.height >= 44 - .5 && picked.aim.height >= 44 - .5, "右の説明のボタンの押せる大きさ");
+  assert(picked.light.height >= 44 - .5, "右の説明のボタンの押せる大きさ");
   assert(await page.locator(".gb-side").evaluate((node) => node.scrollHeight <= node.clientHeight + 1), "マスの説明とボタンが、右の説明の面に送らずに収まる");
   await press(page, page.locator(".gb-light"));
-  await page.locator(".gb-node.s-pending").waitFor();
-  assert.match(await page.locator(t("board-decide")).textContent(), /決定（1）/);
+  await page.waitForFunction((n) => window.lookBoard.core.state.growth.nodes.length === n, before.nodes + 1);
+  assert.equal(await page.locator(t("board-decide")).textContent(), "閉じる", "灯したらそのまま閉じる（決定は無い）");
   await press(page, page.locator(t("board-decide")));
   await page.locator(t("growth-board")).waitFor({ state: "detached" });
   const after = await page.evaluate(() => ({ any: window.lookBoard.core.state.growth.hidane.any, nodes: window.lookBoard.core.state.growth.nodes.length }));
-  assert.equal(after.nodes, before.nodes + 1, "決定でマスが1つ灯る");
+  assert.equal(after.nodes, before.nodes + 1, "灯すとマスが1つ灯る");
   assert.equal(after.any, before.any - 1, "火種が1つ減る");
 
   // 見方の窓（モーダル）も夜紫の面。閉じられる。
@@ -249,9 +248,9 @@ const stylesOf = (page, targets, { variables = true } = {}) => page.evaluate(({ 
 const ALL = ["", "::before", "::after"];
 // 新版で面を替える部品。
 const CHROME = [[".gboard", [""]], [".gb-header", [""]], [".gb-title", [""]], [".gb-level", [""]], [".gb-gauge", [""]], [".gb-gauge b", [""]], [".gb-place", [""]],
-  ['[data-test="board-help"]', [""]], ['[data-test="board-zoom-in"]', [""]], [".gb-tab.on", [""]], [".gb-tab:not(.on)", [""]], [".gb-tab.on .gb-tab-head", [""]], [".gb-tab:not(.on) .gb-tab-head", [""]],
-  [".gb-tab-line", [""]], ['[data-test="board-viewport"]', [""]], [".gb-side", ALL], [".gb-p-title", [""]], [".gb-place-chip", [""]], [".gb-goal", [""]], [".gb-goal-name", [""]], [".gb-goal-fire b", [""]], [".gb-bar-name", [""]], [".gb-bar-line", [""]], [".gb-bar-line b", [""]],
-  [".gb-bar-sum", [""]], [".gb-footer", [""]], [".gb-wallet", [""]], [".gb-hidane", [""]], [".gb-hidane b", [""]], [".gb-hidane i", [""]],
+  ['[data-test="board-help"]', [""]], ['[data-test="board-zoom-near"]', [""]], [".gb-tab.on", [""]], [".gb-tab:not(.on)", [""]], [".gb-tab.on .gb-tab-head", [""]], [".gb-tab:not(.on) .gb-tab-head", [""]],
+  [".gb-tab-line", [""]], ['[data-test="board-viewport"]', [""]], [".gb-side", ALL], [".gb-p-title", [""]], [".gb-place-chip", [""]], [".gb-goal", [""]], [".gb-goal-name", [""]], [".gb-bar-name", [""]], [".gb-bar-line", [""]], [".gb-bar-line b", [""]],
+  [".gb-footer", [""]], [".gb-wallet", [""]], [".gb-hidane", [""]], [".gb-hidane b", [""]], [".gb-hidane i", [""]],
   ['[data-test="board-decide"]', [""]]];
 // 盤の面の中（新版でも旧版と同じ描き方のまま）。
 const INSIDE = [[".gb-node.s-available .gb-face", ALL], [".gb-node.s-available .gb-glyph", [""]], [".gb-node.gate .gb-face", ALL], [".gb-node.skill .gb-face", ALL], [".gb-node.lesson .gb-face", ALL],
@@ -445,14 +444,14 @@ await suite("look-neo-more", async (check) => {
     for (let n = 0; n < 3; n++) await page.locator(t("board-tutorial-next")).click();
     await page.locator(".gb-node.s-available").first().click();
     await page.locator(".gb-light").click();
-    await page.locator(".gb-node.s-pending").waitFor();
+    await page.locator(".gb-node.s-unlocked").waitFor();
   }, { pageEntry: NEO });
 
   await check("board-same-in-every-ui-theme", async (page) => {
     await openBoard(page);
     await page.locator(".gb-node.s-available").first().click();
     await page.locator(".gb-light").waitFor();
-    const parts = [...CHROME.filter(([selector]) => !/gb-bar|gb-goal/.test(selector)), [".gb-light", [""]], [".gb-aim", [""]], [".gb-p-state", [""]], ...INSIDE];
+    const parts = [...CHROME.filter(([selector]) => !/gb-bar|gb-goal/.test(selector)), [".gb-light", [""]], [".gb-p-state", [""]], ...INSIDE];
     const read = async (theme) => {
       await page.evaluate((theme) => { document.documentElement.dataset.uiTheme = theme; document.activeElement?.blur(); }, theme);
       await page.mouse.move(2, 2);

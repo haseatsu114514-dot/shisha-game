@@ -125,7 +125,7 @@ try {
     await read("ch1_tsumugi_first");
     const third = await read("ch1_tsumugi_third");
     await read("ch1_tsumugi_fourth", [1, 1]);
-    await read("ch1_tsumugi_fifth", [1, 1]);
+    await read("ch1_tsumugi_fifth");
     await read("ch1_minto_first");
     await read("ch1_naru_first");
     const before = JSON.stringify(core.state);

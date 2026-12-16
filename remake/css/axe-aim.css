@@ -176,7 +176,7 @@
 }
 
 /* Keep the large swipe surface above the sleeve on the right. */
-.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-timing {
+.axe-game[data-input-mode="tap-pull"].axe-first-person .axe-release-pane {
   inset: auto var(--axe-inset-r) var(--axe-flick-bottom) auto; width: 270px; pointer-events: none;
 }
 .axe-game[data-input-mode="tap-pull"].axe-first-person .axe-pull-track {
@@ -238,7 +238,7 @@
 .axe-game[data-input-mode="tap-pull"].axe-first-person[data-phase="power"] .axe-panel {
   overflow: visible;
 }
-.axe-game.axe-first-person[data-phase="power"] .axe-panel :is(.axe-live-score, .axe-stability-meter) { max-width: 260px; }
+.axe-game.axe-first-person[data-phase="power"] .axe-panel .axe-live-score { max-width: 260px; }
 .axe-game.axe-first-person[data-phase="power"] .axe-panel .axe-controls {
   display: grid; grid-template-columns: 130px 154px; gap: 8px; width: max-content;
 }
@@ -311,9 +311,8 @@
   background: linear-gradient(90deg, #18110c10, #18110cd9);
 }
 .axe-game.axe-first-person[data-phase="result"]:not([data-tutorial="true"]) .axe-panel .axe-result-card::before { content: none; }
-.axe-first-person .axe-power-review-text { white-space: normal; text-wrap: pretty; }
 .axe-first-person .axe-zoom figcaption { background: #130e0bdd; border: 0; border-bottom: 1px solid #b58b5b; border-radius: 0; }
-.axe-first-person .axe-zoom figcaption :is(strong, .axe-zoom-power) {
+.axe-first-person .axe-zoom figcaption strong {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden;
 }
 .axe-first-person .axe-zoom figcaption span { font: 700 22px/1.2 system-ui, sans-serif; }

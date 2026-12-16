@@ -1,6 +1,6 @@
 // 縦画面「煙の舞台」: シーシャ作り（作る場面・2026-11-28 VPN30・VPN31）。見た目は試作（remake/previews/portrait-stage/ の app.mjs の craftHtml・
 //   craftTelopHtml・craftCtrlHtml・thermoHtml・rankHtml、style.css の作る場面の部分）と同じ:
-//   上＝工程の並び（絵記号の丸。今の工程が光る・名前の文字は出さない VPL31）と制作ランク、真ん中＝工程の絵と温度計、
+//   上＝工程の並び（今の作業名と前後の絵記号）と制作ランク、真ん中＝工程の絵と温度計、
 //   下＝スミさんの顔と一言・「？」、いちばん下＝工程ごとの操作。日付・体力・お金は出さない（VPL12）。外枠の十字キーと丸ボタンは使わず、
 //   画面いっぱいに組む（layout "full"。下画面の操作は工程ごとに形が違うため）。
 // 本編の「操作の説明」（工程の初回と「？」）は、説明の箱ではなくスミさんの説明のスポットライトで見せる（craft/tutorial.js・VPN32）:
@@ -11,11 +11,15 @@
 //   どの工程にも共通の、始まりの 3・2・1・GO!（core/ui.js の countdown）と工程の結果の札（craft/common.js の resultCard）もここで写す。
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
 //   live-stage.js が本編の要素を縦に配置する。
+import { SE } from "../../core/audio.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
 import { setAttr, setData, setFlag } from "../../core/dom-write.js";
-import { mirrorCraftRankMeter } from "../../craft/rank-hud.js";
+import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
+import { createRankLighting } from "./craft/rank-smoke.js";
+import { hitCraftRank } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
+import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
@@ -26,8 +30,10 @@ import { dodgeView } from "./craft/dodge.js";
 import { waterView } from "./craft/water.js";
 import { mixView } from "./craft/mix.js";
 import { pullView } from "./craft/pull.js";
+import { prepareServing, servingScene } from "./craft/serve.js";
 import { packView } from "./craft/pack.js";
 import { holesView } from "./craft/holes.js";
+import { coalCountView } from "./craft/coal-plan.js";
 import { heatView } from "./craft/heat.js";
 import { careView } from "./craft/care.js";
 import { timerView } from "./craft/timer.js";
@@ -51,7 +57,7 @@ import { timerView } from "./craft/timer.js";
  *   tutorial     … 説明のスポットライトの段（無くてよい。書き方は craft/tutorial.js の冒頭）。
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
-const VIEWS = [waterView, mixView, packView, holesView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
 
 const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
@@ -60,17 +66,19 @@ const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ラン�
 // 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
-// 導入「SHISHA MAKE START」を見せ終えた作業台（一台につき一度。小窓などで作る場面を離れて戻っても繰り返さない・#4841）
-const introducedBenches = new WeakSet();
+// 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
+const introducedSessions = new WeakSet();
 // css/look-vertical-craft.css の .vtc-intro の動きの長さ。消すのは題が去り終えた時（vtc-intro-leave の animationend）で、時間で消すのは動きが走らない時の保険（#4914）
-const INTRO_MS = 1400;
-// 導入の火の粉（上の金の線から上がる小さな光・#4914）。線の上の位置（%）・大きさ・遅れ（秒）・横の流れ（u）は毎回同じ
-const INTRO_SPARKS = [[12, 1.6, 0.52, -0.9], [26, 1.1, 0.62, 0.5], [39, 1.8, 0.56, -0.4], [61, 1.2, 0.66, 0.8], [74, 1.7, 0.54, 0.3], [88, 1.2, 0.6, -0.6]];
-
+const INTRO_MS = 2600;
+// 雨の札（RNY02）は一台につき一度、導入「SHISHA MAKE START」が去った後に少しだけ出す（2026-12-12 オーナー「ずっと出てると邪魔」）。
+// 長さは css/look-vertical-craft.css の vtc-weather-flash と同じ。消すのはその animationend で、時間で消すのは動きが走らない時の保険
+const rainNoticed = new WeakSet();
+const WEATHER_MS = 3600;
 // 工程の並びの絵記号（試作の ICONS と同じ 24×24 の線画）。本編の工程（craft/progress.js の PHASES）ごと
 const STEP_ICONS = {
   water: '<path d="M12 3.5C10 7 6.5 10.4 6.5 14.5a5.5 5.5 0 0 0 11 0c0-4.1-3.5-7.5-5.5-11Z"/><path d="M9 15a3 3 0 0 0 2 2.5"/>',
   pack: '<path d="M5 8h14l-1.5 5.5a4 4 0 0 1-3.9 3h-3.2a4 4 0 0 1-3.9-3zM9 20h6M12 16.5V20"/>',
+  mix: '<path d="M4 19C3 9 10 5 21 3c-1 11-6 17-17 16Zm0 0 11-10m-5 5V9m0 5h5"/>',
   holes: '<circle cx="12" cy="12" r="8"/><circle class="f" cx="9" cy="10" r="1"/><circle class="f" cx="15" cy="10" r="1"/><circle class="f" cx="12" cy="15" r="1"/>',
   heat: '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>',
   steam: '<path d="M7 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M12 20c-2-2.5 2-4.5 0-7s2-4.5 0-7M17 20c-2-2.5 2-4.5 0-7s2-4.5 0-7"/>',
@@ -153,26 +161,26 @@ function holdButton(button, live, keyClick) {
 /** 作業台が見えていて、今の工程に縦の画面があるか（vertical.js の evaluate が見る）。 */
 export const craftOpen = () => !!viewFor(liveBench());
 
+/**
+ * お手本動画シート（craft/demo.js）が開いているか。シートは動画のネイティブ操作と背後の作業台との
+ * 位置関係をそのまま保つ必要があるので、開いている間は作業台を写さず元の構図で見せる（vertical.js の native 場面 benchDemo）。
+ */
+export const benchDemoOpen = () => !!document.querySelector("#screen > .bench:not(.done) > .bench-demo-sheet");
+
 export function createCraftScene(frame) {
   const bgHost = el("div.vtc-bg");
-  const lighting = el("div.vtc-rank-light", { hidden: true, "aria-hidden": "true" });
+  const { wall: lighting, setGrade: setLighting } = createRankLighting();
   const pic = el("div.vtc-pic", { dataset: { test: "vt-craft-pic" } }, [bgHost, lighting]);
   const veil = el("i.vtc-veil", { "aria-hidden": "true" });
   const steps = el("ol.vtc-steps", { "aria-label": "工程", dataset: { test: "vt-craft-steps" } });
-  const rankArt = el("img", { alt: "", draggable: "false" });
-  const rankMark = el("b.vtc-rank-mark", { "aria-hidden": "true" });
-  rankArt.addEventListener("error", () => { rankArt.hidden = true; rankMark.hidden = false; });
-  rankArt.addEventListener("load", () => {
-    rankArt.hidden = false;
-    rankMark.hidden = true;
-  });
-  const rankMeter = el("i.vtc-rank-meter", [el("i")]);
-  const rankBox = el("span.vtc-rank-box", [rankArt, rankMark]);
+  const badge = createRankBadge(lighting);
+  const rankBox = badge.box;
   const rank = el("div.vtc-rank", { hidden: true, role: "img", dataset: { test: "vt-craft-rank" } }, [
-    rankBox, rankMeter,
+    rankBox,
   ]);
   // 雨の日の札（2026-12-11 オーナー・RNY02）: 雨の日の一台は、湿気で熱が入りにくい（蒸らしと吸い出しの温度の上がり方が遅い。
-  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない
+  // craft/steam-climate.js・conditions.js）。本編の作業台の数値はそのままで、縦の画面ではこの札で知らせる。雨でない日は出さない。
+  // 出しっぱなしにせず、一台の始まりに数秒だけ（syncWeather）。蒸らし時間ではスミさんが「長めに蒸らせ」と言う（craft/timer.js）
   const weather = el("span.vtc-weather", { hidden: true, role: "img", "aria-label": "雨の日。湿気で熱が入りにくい", dataset: { test: "vt-craft-weather" } }, [
     el("span", { html: craftIcon(RAIN_ICON) }), el("b", { text: "雨" }), el("small", { text: "湿気で熱が入りにくい" }),
   ]);
@@ -213,33 +221,51 @@ export function createCraftScene(frame) {
   const count = el("b.vtc-count", { hidden: true, "aria-live": "assertive", dataset: { test: "vt-craft-count" } });
   const comments = el("div.vtc-comments", { "aria-hidden": "true" });
   const mirroredComments = new Map();
-  // 作りパートに入る時の導入（#4841・#4914 で「火入れ」に作り直し）。押す操作は塞がず、説明のスポットライトよりも上に一瞬だけ重ねる。
-  // 火種が灯り、光の線が左右へ走って上下2本の金の線に割れ、その間に明朝の題が一字ずつ立ち、火の粉と煙を残して上へ薄れる
-  const intro = el("div.vtc-intro", { hidden: true, role: "img", "aria-label": "シーシャメイク スタート", dataset: { test: "vt-craft-intro" } }, [
-    el("i.vtc-intro-shade"),
-    el("span.vtc-intro-smoke", [el("i"), el("i"), el("i")]),
-    el("span.vtc-intro-mark", [
-      el("i.vtc-intro-flare"), el("i.vtc-intro-rule.top"), el("i.vtc-intro-rule.bottom"), el("i.vtc-intro-ember"),
-      el("span.vtc-intro-title", [
+  // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
+  const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
+    dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  ❯❯" })]);
+  const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
+    dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
+    el("div.vtc-intro-title", { "aria-hidden": "true" }, [
+      el("i.vtc-intro-paper"), el("i.vtc-intro-sun"), el("i.vtc-intro-streaks"),
+      el("div.vtc-intro-cut", [
+        el("img.vtc-intro-hero", { src: IMG + "ui/vertical-craft/hajime-start.jpg", alt: "", draggable: "false", fetchpriority: "low" }),
+      ]),
+      el("i.vtc-intro-smoke"),
+      el("div.vtc-intro-type", [
         el("b.vtc-intro-kicker", { text: "SHISHA MAKE" }),
         el("strong.vtc-intro-word", [..."START"].map((ch, i) => el("span", { text: ch, style: { "--i": i } }))),
       ]),
-      el("span.vtc-intro-sparks", INTRO_SPARKS.map(([x, size, delay, drift]) =>
-        el("i", { style: { "--x": `${x}%`, "--s": size, "--d": `${delay}s`, "--dx": drift } }))),
+      el("div.vtc-intro-sparks", [el("i"), el("i"), el("i"), el("i")]),
     ]),
+    skip,
   ]);
-  let introTimer = 0;
+  let introTimer = 0, introFrame = 0;
   const root = el("div.vtc", { dataset: { test: "vt-craft" } }, [pic, veil, steps, weather, rank, thermo.root, drawGauge, count, body, comments, result, spotlight.root, intro]);
 
   let bench = null, view = null, viewDef = null, panel = null, content = null;
-  let rankGrade = "", rankMotion, countMotion;
+  let rankGrade = "", countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
   let shownResult, shownGuide;
+  let servingArt;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
   const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
 
-  const hideIntro = () => { clearTimeout(introTimer); intro.hidden = true; };
+  const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
+  const armIntroTimeout = () => { clearTimeout(introTimer); introTimer = setTimeout(hideIntro, INTRO_MS * 2); };
+  skip.addEventListener("click", event => { event.stopPropagation(); hideIntro(); });
+  let weatherTimer = 0;
+  const hideWeather = () => { clearTimeout(weatherTimer); weather.hidden = true; };
+  weather.addEventListener("animationend", (event) => { if (event.animationName === "vtc-weather-flash") hideWeather(); });
+  intro.addEventListener("animationstart", event => {
+    if (intro.hidden) return;
+    // 初回の描画に時間がかかっても、保険のタイマーが題字や打音を追い越さないようにする。
+    if (event.target.matches(".vtc-intro-title")) armIntroTimeout();
+    if (event.animationName === "vtc-intro-slice") SE.whoosh();
+    const firstLetter = event.animationName === "vtc-intro-letter" && event.target.matches(".vtc-intro-word > :first-child");
+    if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact();
+  });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
     const summary = liveGuide()?.querySelector(":scope > summary");
@@ -256,7 +282,8 @@ export function createCraftScene(frame) {
     view?.leave?.();
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
-    view = nextDef ? nextDef.create(kit) : null;
+    servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
+    view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
     root.dataset.step = nextDef?.id || "";
     coach.classList.remove("quiet");
     coachText = null;
@@ -279,69 +306,95 @@ export function createCraftScene(frame) {
       phases.unshift({ id: "water", state: waterNow ? "now" : waterDone ? "done" : "" });
       if (waterNow && packing) packing.state = "";
     }
-    const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",");
+    // パッキングには配合・詰め・穴あけが含まれる。工程の番号を進めずに手元の作業名を出す。
+    const at = phases.findIndex(phase => phase.state === "now");
+    const detail = textOf(phases[at]?.source?.querySelector(".bench-phase-step"));
+    const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",") + "|" + detail;
     if (sig === stepSig) return;
     stepSig = sig;
-    if (steps.children.length !== phases.length || phases.some(({ id }, i) => steps.children[i].dataset.step !== id)) {
-      steps.replaceChildren(...phases.map(({ id }) => el("li", { dataset: { step: id }, html: STEP_ICONS[id] ? craftIcon(STEP_ICONS[id]) : "" })));
-    }
-    phases.forEach(({ source, id, state }, i) => {
-      const item = steps.children[i];
-      const name = source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ";
-      setAttr(item, "aria-label", name);
-      if (state === "now") setAttr(item, "aria-current", "step");
-      else if (item.hasAttribute("aria-current")) item.removeAttribute("aria-current");
-      if (item.className !== state) item.className = state;
-      if (!STEP_ICONS[id]) item.innerHTML = craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36");
-    });
+    const first = Math.max(0, Math.min(at - 1, phases.length - 3));
+    steps.style.setProperty("--phases", phases.length);
+    steps.style.setProperty("--reached", Math.max(0, at + 1));
+    steps.replaceChildren(...phases.map(({ source, id, state }, i) => {
+      const current = state === "now";
+      const name = current && detail || (source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ");
+      const icon = current && STEP_ICONS[panel.dataset.step] ? panel.dataset.step : id;
+      const item = el("li", { dataset: { step: id }, "aria-label": name,
+        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36"),
+      });
+      item.className = state;
+      if (current) {
+        item.setAttribute("aria-current", "step");
+        item.append(el("b", { text: name }));
+      }
+      if (i < first || i >= first + 3) item.hidden = true;
+      return item;
+    }));
   }
 
-  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら「—」。 */
+  let rankFillPrev = null;
+  /**
+   * 染め上げの量（#5350）: 本編の横ゲージ（.craft-rank-meter）の量をそのまま割合に写す。
+   * ゲージが半分なら字も半分染まる。横ゲージ自体は縦画面には出さない（染め上げが代わり）。
+   * ゲージ側の gain／loss／hit の合図もここで受け、染まりの光と札の被ダメージに写す
+   * （旧 mirrorCraftRankMeter の縦画面ぶんの役割）。
+   */
+  function syncRankFill(grade) {
+    const meter = bench?.querySelector(".craft-rank-meter");
+    const width = meter && !meter.hidden ? meter.firstElementChild?.style.width : "";
+    const pct = width ? parseFloat(width) : NaN;
+    const fill = Number.isFinite(pct) ? Math.min(1, Math.max(0, pct / 100)) : 0;
+    const value = grade === "SSS" ? "1" : String(fill);
+    if (rankBox.style.getPropertyValue("--rank-fill") !== value) rankBox.style.setProperty("--rank-fill", value);
+    if (rankBox.dataset.fill !== value) rankBox.dataset.fill = value;
+    const debt = parseFloat(meter?.style.getPropertyValue("--rank-debt")) / 100 || 0;
+    const signed = fill - debt;
+    const { step, gain, loss, hit, drawing, drawDelta } = meter?.dataset || {};
+    const previous = rankFillPrev;
+    rankFillPrev = width ? { meter, step, grade, signed, gain, loss, hit, drawDelta } : null;
+    // 工程の切り替えによるリセットと、吸っている途中の小刻みな更新には反応しない。
+    if (!width || !grade || !previous || previous.meter !== meter || previous.step !== step) return false;
+    if (drawing || !rankMotionAllowed()) return false;
+    // 吸い終わった瞬間だけ、一口ぶんの変化をまとめて見せる。
+    const ended = drawDelta !== undefined && previous.drawDelta !== drawDelta;
+    const delta = ended ? Number(drawDelta) / 100 : signed - previous.signed;
+    // 一度に帯の18%以上が入った昇格には飛び級と同じ重みを付ける。
+    const burst = delta >= .18 && hit === previous.hit;
+    if (previous.grade !== grade) return !!previous.grade && burst;
+    if (grade !== "SSS" && (burst || delta <= -.025 || gain !== previous.gain || loss !== previous.loss)) {
+      badge.flow(signed - delta, signed, burst);
+      if (burst) SE.rankImpact("surge");
+    }
+    if (hit !== previous.hit) hitCraftRank(rank, [rankBox]);
+  }
+
+  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら空けておく。 */
   function syncRank() {
     const live = bench.querySelector(".craft-rank");
     const visible = !!live && !live.hidden;
     const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
-    const meter = live?.querySelector(".craft-rank-meter");
-    mirrorCraftRankMeter(rankMeter, meter);
+    const largeGain = syncRankFill(grade);
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
+    const wasVisible = !!rankSig && !rank.hidden;
     rankSig = sig;
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
-    lighting.dataset.grade = grade;
-    if (grade !== rankGrade) {
-      rankMotion?.cancel();
-      // 本編の札と同じく、上がる時（初めて付いた時も）は弾み、下がる時は傾いて崩れかけてから持ち直す（CRN22）。
-      const moving = grade && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (moving && GRADES.indexOf(grade) > GRADES.indexOf(rankGrade)) {
-        rankMotion = rankBox.animate([
-          { transform: rankGrade ? "scale(.78)" : "scale(1.9) rotate(-10deg)", opacity: rankGrade ? 1 : 0 },
-          { transform: "translateY(-2px) scale(1.18) rotate(-3deg)", opacity: 1, offset: .4 },
-          { transform: "scale(.96) rotate(1deg)", offset: .65 },
-          { transform: "none" },
-        ], { duration: 500, easing: "ease-out" });
-      } else if (moving && rankGrade) {
-        rankMotion = rankBox.animate([
-          { transform: "none" },
-          { transform: "translate(3%, 8%) rotate(7deg) scale(.88)", offset: .16 },
-          { transform: "translate(-4%, 4%) rotate(-4deg) scale(.94)", offset: .38 },
-          { transform: "translate(2%, 1%) rotate(2deg)", offset: .6 },
-          { transform: "none" },
-        ], { duration: 480, easing: "ease-out" });
-      }
+    setLighting(grade);
+
+    if (grade !== rankGrade || visible !== wasVisible) {
+      const moving = grade && visible && wasVisible && rankMotionAllowed();
+      const change = !moving ? 0 : !rankGrade ? 1 : GRADES.indexOf(grade) - GRADES.indexOf(rankGrade);
+      const leap = change > 1 || (change === 1 && largeGain);
+      if (visible && grade) SE.prepareRankImpacts();
+      badge.setGrade(grade, change, leap);
+      if (change < 0) SE.rankImpact("fall");
+      if (leap) SE.rankImpact("leap");
       rankGrade = grade;
     }
     if (!live) return;
     const label = live.getAttribute("aria-label");
-    if (rank.getAttribute("aria-label") !== label) rank.setAttribute("aria-label", label);
-    const mark = grade || "—";
-    if (rankMark.textContent !== mark) rankMark.textContent = mark;
-    const src = grade ? `${IMG}ui/craft-rank/rank-${grade}.webp` : "";
-    if (src === (rankArt.getAttribute("src") || "") && grade) return;
-    rankArt.hidden = true;
-    rankMark.hidden = false;
-    if (src) rankArt.src = src;
-    else rankArt.removeAttribute("src");
+    setAttr(rank, "aria-label", label);
   }
 
   /**
@@ -368,7 +421,12 @@ export function createCraftScene(frame) {
     const card = panel?.querySelector(":scope > .result-card:not(.done)");
     const button = card?.querySelector(".rc-next");
     if (!card || !button) {
-      if (!result.hidden) { result.hidden = true; shownResult = null; delete root.dataset.result; }
+      if (!result.hidden) {
+        result.hidden = true;
+        shownResult = null;
+        delete root.dataset.result;
+        result.querySelector(".vtc-serve")?.remove();
+      }
       return;
     }
     const report = card.querySelector(".rc-report");
@@ -377,7 +435,7 @@ export function createCraftScene(frame) {
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
-      if (aroma >= .05) lines.push(`${cs.equip.bowl === "silicone_bowl" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
+      if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
     const mark = card.querySelector(".rc-evaluation");
     const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
@@ -385,7 +443,16 @@ export function createCraftScene(frame) {
     setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
+    if (shownResult?.card !== card) {
+      result.querySelector(".vtc-serve")?.remove();
+      const cs = servingArt && sessionAtBench(bench);
+      // 失敗時にも pullDone が立つ。調整中や失敗の結果には完成演出を重ねない。
+      if (cs?.pullDone && cs.pull && !cs.failed && !cs.pull.failed) {
+        result.prepend(servingScene(cs, servingArt, title === "提供"));
+      }
+    }
     shownResult = { card, title, evaluation, next, disabled, lines };
+    setData(result, "step", panel.dataset.step || "");
     const scored = !!report;
     if (scored) {
       result.dataset.report = panel.dataset.step;
@@ -447,15 +514,17 @@ export function createCraftScene(frame) {
 
   /** 作業台に初めて縦の作る場面を写した時に一度だけ、導入を流す（読み込みの画面が消えて作業台が見えてから）。 */
   function syncIntro() {
-    if (!bench || panel?.dataset.lightBriefing === "true" || introducedBenches.has(bench)) return;
-    introducedBenches.add(bench);
-    clearTimeout(introTimer);
-    intro.hidden = true;
+    if (panel?.dataset.step === "care") { if (!intro.hidden) hideIntro(); return; }
+    const cs = bench && sessionAtBench(bench);
+    // 単独の工程で、すでに制限時間のカウントが出ている時はそちらを優先する。
+    if (!cs || panel?.dataset.lightBriefing === "true") return;
+    if (!count.hidden || !result.hidden) { introducedSessions.add(cs); if (!intro.hidden) hideIntro(); return; }
+    if (introducedSessions.has(cs)) return;
+    introducedSessions.add(cs);
+    hideIntro();
     void intro.offsetWidth; // 前の一台の導入が残っていても、動きを頭から
     intro.hidden = false;
-    // 作業台の絵を組む間は最初のコマが遅れ、動きの始まりが表示を頼んだ時刻より 0.3〜0.9 秒後ろへずれる（#4914 で実測）。
-    // 頼んだ時刻から数えて消すと題が立つ前に切れるので、消すのは題が去り終えた時。裏のタブなどで動きが走らない時だけ、倍の時間で消す
-    introTimer = setTimeout(hideIntro, INTRO_MS * 2);
+    introFrame = requestAnimationFrame(armIntroTimeout);
   }
 
   function syncBackground() {
@@ -469,12 +538,35 @@ export function createCraftScene(frame) {
     if (url !== ambientUrl) { ambientUrl = url; frame.setAmbient(url); }
   }
 
+  /**
+   * 雨の札を、一台につき一度だけ少し出す。導入の題が去り、説明のスポットライトも閉じてから（調整だけの一台は導入が無いのでそのまま）。
+   * 雨でない一台では出さない。
+   */
+  function syncWeather() {
+    const cs = sessionAtBench(bench);
+    if (!cs?.environment?.rainy) { if (!weather.hidden) hideWeather(); return; }
+    if (rainNoticed.has(cs) || !intro.hidden || !spotlight.root.hidden) return;
+    if (!introducedSessions.has(cs) && panel?.dataset.step !== "care") return;
+    rainNoticed.add(cs);
+    clearTimeout(weatherTimer);
+    weather.hidden = true;
+    void weather.offsetWidth; // 前の一台の札が残っていても、動きを頭から
+    weather.hidden = false;
+    weatherTimer = setTimeout(hideWeather, WEATHER_MS * 2);
+  }
+
   function fitCoach() {
     if (!coachText) sayText.replaceChildren();
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
   }
   function sync() {
-    bench = liveBench();
+    const nextBench = liveBench();
+    if (bench !== nextBench) {
+      rankGrade = rankSig = "";
+      rankFillPrev = null;
+      badge.stop();
+    }
+    bench = nextBench;
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
@@ -485,11 +577,8 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
-    syncIntro();
     syncSteps();
     syncRank();
-    const rainy = !!sessionAtBench(bench)?.environment?.rainy;
-    if (weather.hidden === rainy) weather.hidden = !rainy;
     view.sync(panel, bench);
     const say = view.coach(bench);
     if (say !== coachText) {
@@ -507,6 +596,8 @@ export function createCraftScene(frame) {
     syncCount();
     syncResult();
     syncGuide();
+    syncIntro();
+    syncWeather();
   }
 
   return {
@@ -518,6 +609,7 @@ export function createCraftScene(frame) {
       frame.setHud("none");
       frame.setAccent("#ffc978");
       rankGrade = "";
+      rankFillPrev = null;
       stepSig = rankSig = countSig = ""; coachText = null;
       shownResult = shownGuide = null;
       spotlight.hide();
@@ -531,9 +623,9 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); backgroundObserver.disconnect(); rankMotion?.cancel(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
-    dir() {}, a() {}, chip() {}, tap() {},
+    dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},
   };
 }

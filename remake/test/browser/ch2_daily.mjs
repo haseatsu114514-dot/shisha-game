@@ -7,16 +7,16 @@ const evidence = (process.env.COMPARISON_DIR || fileURLToPath(new URL('../../../
 fs.mkdirSync(evidence, { recursive: true });
 const t = name => `[data-test="${name}"]`;
 const map = '[data-destination-selection]:not(.done)';
-async function setup(page, { money = 36000, unknown = false, reel = false, guest = null, stamina = 100, weatherSeed = 7, morning = null } = {}) {
+async function setup(page, { money = 36000, unknown = false, reel = false, guest = null, stamina = 100, weatherSeed = 7, morning = null, flags = {} } = {}) {
   page.setDefaultTimeout(30000);
-  const seeded = await page.evaluate(async ({ money, unknown, reel, guest, stamina, weatherSeed, morning }) => {
+  const seeded = await page.evaluate(async ({ money, unknown, reel, guest, stamina, weatherSeed, morning, flags }) => {
     const core = await import('./js/core/state.js');
     const value = core.newGame();
     // These map-flow cases start the morning after a recent shift; the optional shift invite has its own coverage.
     Object.assign(value, { chapter: 2, phase: 'daily', day: 15, slot: 2, money, stamina, weatherSeed, lastBaitoDay: 15 });
     value.flags = { _kuraudo_trpg_introduced: true, _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: 'complete', titleSeen: true },
       _ch2_city_visit_c_station: true, _lime_tut: 1, _lime_opened: true,
-      _hiyori_meeting_done: true, _hiyori_message_delivered: true };
+      _hiyori_meeting_done: true, _hiyori_message_delivered: true, ...flags };
     value.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
     value.flavorStock = { mint: 21.5, double_apple: 6 }; value.keepsakes = ['qa_old_keepsake'];
     value.relationshipMemories = ['qa_old_memory']; value.loverSince = { minto: 10 }; value.lastDate = { minto: 13 };
@@ -60,7 +60,7 @@ async function setup(page, { money = 36000, unknown = false, reel = false, guest
     const before = structuredClone(value);
     void (await import('./js/chapters/ch2.js')).resumeChapterTwo();
     return before;
-  }, { money, unknown, reel, guest, stamina, weatherSeed, morning });
+  }, { money, unknown, reel, guest, stamina, weatherSeed, morning, flags });
   await page.locator(`${t('ch2-morning-home')}, ${t('ch2-main-error')}`).first().waitFor();
   return seeded;
 }
@@ -225,11 +225,18 @@ await suite('ch2-daily',async check=>{
       });
     });
     for(const overlap of overlaps)assert(overlap.area<1,`Station covers another control: ${JSON.stringify(overlap)}`);
-    // 既存3店舗と用品店、紹介済みTRPGバー。
-    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(),5);
+    // 既存3店舗と用品店、県大会ホール、C.STATION、紹介済みTRPGバー。
+    assert.equal(await page.locator('.spot-pin[data-test^="pin-ch2_"]').count(),6);
     assert.deepEqual((await page.locator('.spot-pin').evaluateAll(nodes=>nodes.map(n=>n.dataset.test))).sort(),
-      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-trpg_bar','station-open'].sort());
-    await settled(page);await page.locator(t('pin-ch2_rei')).click();
+      ['pin-ch2_ageha','pin-ch2_kumicho','pin-ch2_rei','pin-ch2_shop','pin-ch2_c_station','pin-ch2_tournament_hall','pin-trpg_bar','station-open'].sort());
+    await settled(page);
+    const hall = page.locator(t('pin-ch2_tournament_hall'));
+    const [venue, ageha] = await Promise.all([hall.boundingBox(), page.locator(t('pin-ch2_ageha')).boundingBox()]);
+    assert(ageha.x + ageha.width <= venue.x || ageha.y >= venue.y + venue.height, '県大会ホールがMELTY PUFFの操作を遮らない');
+    await hall.dblclick();
+    assert.equal(await page.locator(t('map-why')).textContent(), '今は用がない');
+    assert.equal(await page.locator('.map-info .mi-go:enabled').count(), 0);
+    await page.locator(t('pin-ch2_rei')).click();
     await page.locator('.mi-preview:not(.loading)').waitFor();
     const preview=await page.locator('.mi-preview').evaluate(async node=>{
       const src=node.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
@@ -354,7 +361,7 @@ await suite('ch2-daily',async check=>{
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
-    assert.match(await page.locator('.modal-body').innerText(), /片道200円.*帰りの切符代も200円必要/);
+    assert.match(await page.locator('.modal-body').innerText(), /帰りの切符代も200円必要。地元の地図の駅からも行ける/);
     await capture(page, 'morning-city-choice.png');
     assert.equal((await value(page)).flags._ch2_region, 'home');
     await page.locator(t('ch2-morning-city')).click();
@@ -404,8 +411,8 @@ await suite('ch2-daily',async check=>{
     ['fixed-night', { day: 23 }, /今夜の予定.*アフサール新作の試煙会/, '__ch2_morning_train'],
     ['unread-store', { day: 22, flags: { _ch2_read_remake_ch2_ageha_badday: false } }, /まだ読んでいない用件.*MELTY PUFF/, '__ch2_morning_train'],
     ['first-visit', { day: 22, flags: { _ch2_visited_ch2_c_station: false } }, /初めて訪ねる場所.*C\.STATION/, '__ch2_morning_train'],
-    ['unread-commute', { day: 22, flags: { _ch2_commute_regulars: false } }, /片道200円.*帰りの切符代も200円必要/, 'ch2_commute_morning_regulars'],
-    ['day-story', { day: 22, flags: { _ch2_read_ch2_naru_lunch: false } }, /片道200円.*帰りの切符代も200円必要/, 'ch2_naru_lunch'],
+    ['unread-commute', { day: 22, flags: { _ch2_commute_regulars: false } }, /帰りの切符代も200円必要/, 'ch2_commute_morning_regulars'],
+    ['day-story', { day: 22, flags: { _ch2_read_ch2_naru_lunch: false } }, /帰りの切符代も200円必要/, 'ch2_naru_lunch'],
     ['unread-lime', { day: 22, message: { id: 'qa_morning_lime', day: 22, chapter: 2, read: false,
       msg: { id: 'qa_morning_lime', sender: 'sumi', type: 'chat', messages: ['確認を頼む'], important: true } } },
     /LIMEに未読の用件/, '__ch2_morning_train'],
@@ -456,8 +463,20 @@ await suite('ch2-daily',async check=>{
     await page.locator(t('ch2-morning-home')).click(); await page.locator('.map[data-region="home"]').waitFor();
     await reloadSave(page); assert.equal((await value(page)).money, 2000, 'Reload does not buy a second return ticket');
   });
+  // #5293: 第2章の SHISHARK は試煙会（DAY9）まで開店準備中の店先。昼は工事中で入れず、料金もかからない。
+  await check('chapter-two-home-city-shishark-is-a-preparing-front-by-day', async page => {
+    await setup(page); await begin(page); await settled(page);
+    const before = await value(page);
+    await page.locator(t('pin-shishark')).click();
+    assert.equal(await page.locator(`${t('pin-shishark')}.off`).count(), 1, 'the preparing front is closed by day');
+    assert.match(await page.locator('.map-info').getAttribute('aria-label'), /工事中/);
+    assert.equal(await page.locator(t('map-go')).count(), 0, 'no map-go action before the night');
+    const after = await value(page);
+    assert.equal(after.money, before.money); assert.equal(after.slot, before.slot); assert(!after.met.samechan);
+  });
   await check('chapter-two-home-city-shishark-is-visitable', async page => {
-    await setup(page); await begin(page);
+    // 試煙会を読んで店が開いた後（#5293）
+    await setup(page, { flags: { _shishark_opened: true } }); await begin(page);
     await page.locator(t('pin-shishark')).waitFor();
     const before = await value(page);
     await act(page, 'shishark');

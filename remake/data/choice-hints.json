@@ -12,26 +12,6 @@
       "preferred": "scout_honest",
       "reason": "正直な偵察をなるが肯定する"
     },
-    "ch1_naru_first:naru_first_nose": {
-      "target": "naru",
-      "kind": "conversation",
-      "options": [
-        "nose_wow",
-        "nose_bitter"
-      ],
-      "preferred": "nose_wow",
-      "reason": "作り方への興味を言葉で伝える"
-    },
-    "ch1_rio_first:rio_first_pen": {
-      "target": "rio",
-      "kind": "conversation",
-      "options": [
-        "pen_rush",
-        "pen_watch"
-      ],
-      "preferred": "pen_watch",
-      "reason": "丁寧な仕事を見抜いた返答を凛想が明確に気に入る"
-    },
     "ch1_tsumugi_first:tsumugi_first_serve": {
       "target": "tsumugi",
       "kind": "conversation",
@@ -62,16 +42,6 @@
       "preferred": "memo_warm",
       "reason": "絵を描いた気持ちを否定しないと先に伝える"
     },
-    "ch1_tsumugi_fifth:tsumugi_fifth_heart": {
-      "target": "tsumugi",
-      "kind": "conversation",
-      "options": [
-        "heart_word",
-        "heart_nod"
-      ],
-      "preferred": "heart_word",
-      "reason": "今の作品への好意を明確な言葉で伝える"
-    },
     "ch1_day5_sumi_story:day5_hand": {
       "target": "sumi",
       "kind": "conversation",
@@ -81,26 +51,6 @@
       ],
       "preferred": "hand_silent",
       "reason": "触れてほしくなさそうな様子を尊重"
-    },
-    "ch1_day5_sumi_story:day5_taste": {
-      "target": "sumi",
-      "kind": "conversation",
-      "options": [
-        "taste_honest",
-        "taste_rival"
-      ],
-      "preferred": "taste_honest",
-      "reason": "作り手への率直な感想を伝え、スミが肯定する"
-    },
-    "ch1_minto_second:minto_second_charm": {
-      "target": "minto",
-      "kind": "conversation",
-      "options": [
-        "charm_ride",
-        "charm_dizzy"
-      ],
-      "preferred": "charm_ride",
-      "reason": "話についてきてほしいみんとの呼びかけに乗る"
     },
     "ch1_tsumugi_bond_question:bond_q1_tsumugi": {
       "target": "tsumugi",

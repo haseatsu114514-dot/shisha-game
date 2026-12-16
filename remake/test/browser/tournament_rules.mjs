@@ -31,9 +31,12 @@ await suite("tournament-rules", async check => {
       const legacyThird = ruleSheetPanel(3).textContent;
       s.chapter = 4;
       const fourth = ruleSheetPanel(4).textContent;
+      // 途中の票を入れる規則で始めた試合（FVO03より前の保存）。
+      s.flags._ch4 = { match: { craft: {}, rulesVersion: 5, personalBallots: true, comparisonBallot: true, rivalForm: {} } };
+      const midFourth = ruleSheetPanel(4).textContent;
       s.flags._ch4 = { match: { craft: {}, rulesVersion: 2 } };
       const legacyFourth = ruleSheetPanel(4).textContent;
-      return { first, legacy, legacyJudging, secondBefore, second, legacySecond, third, legacyThird, fourth, legacyFourth };
+      return { first, legacy, legacyJudging, secondBefore, second, legacySecond, third, legacyThird, fourth, midFourth, legacyFourth };
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
@@ -49,10 +52,18 @@ await suite("tournament-rules", async check => {
     assert.match(rules.third, /ドバジ チョコレート.*4g以上.*大会支給/s);
     assert(!/私物持ち込み/.test(rules.third), "No brought-in wording once the challenge leaf is supplied");
     assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
-    for (const sheet of [rules.second, rules.third, rules.fourth]) {
+    for (const sheet of [rules.midFourth]) {
       assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
     }
+    // 第2〜4章の新しい試合は最終評価だけで決める（FVO01〜FVO03）。試合中の旧セーブは開始時の方式のまま。
+    for (const sheet of [rules.second, rules.third, rules.fourth]) {
+      assert.match(sheet, /途中の票はなし.*一度だけ投票/);
+      assert.match(sheet, /第四条　審査.*各10点.*途中の回には入れず.*4・3・2・1点.*基礎票1点/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最後の出来栄え/);
+      assert.doesNotMatch(sheet, /比較票|どこで何点入れるか/);
+    }
+    assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*どこで何点入れるかは審査員次第/);
     // #4753 で第2章の審査席はサメちゃん・チャコール博士・千須。上園は旧セーブの試合だけ
     assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表.*チャコール博士.*千須/);
     assert.doesNotMatch(rules.secondBefore, /サメちゃん|あげはに2点/);
@@ -66,7 +77,8 @@ await suite("tournament-rules", async check => {
     assert.doesNotMatch(rules.legacyThird, /上園/);
     assert.match(rules.fourth, /はじめの台は.*穴あけを省いた台は、その項目を外す.*千須が最終総合を25.*ダ・シルヴァが炭の温度を25.*エミルが調整2回目を25.*ほかの項目は各15/);
     assert.match(rules.fourth, /博士は炭の温度を25.*審査員4人が各10点/);
-    assert.match(rules.fourth, /相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
+    assert.match(rules.fourth, /二度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
+    assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);
     assert.doesNotMatch(rules.legacyFourth, /項目の重み|比較票/);

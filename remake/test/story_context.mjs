@@ -48,6 +48,76 @@ function paths(id, state, knownFlags = false) {
   return run(scene.lines,scene.branches || {},value,[]);
 }
 const state = (chapter,phase='daily',met={}) => ({chapter,phase,day:1,flags:{},met,stats:{},money:100000});
+// なるへの電話。第2章で実際に選んだ返事を引き継ぎ、記録のない保存ではどちらの記憶も語らない。
+{
+  const responses = paths('ch2_naru_confrontation', state(2));
+  assert.equal(responses.length, 2);
+  for (const [index, response] of [...responses, []].entries()) {
+    const save = state(3);
+    for (const row of response) if (row.type === 'set_flag') save.flags[row.flag] = true;
+    const [phone] = paths('ch3_naru_contact_before_tournament', save);
+    const naru = phone.filter(row => row.speaker === 'naru').map(row => row.text).join('\n');
+    assert.equal(naru.includes('スマホ伏せてくれた'), index === 0);
+    assert.equal(naru.includes('教えなきゃよかった'), index === 1);
+    assert.match(naru, /今、飯は食えてる/);
+  }
+}
+// 施設の静かな回に、前の客との出会いを一度だけ返す。既読印のない旧保存も通常の本文を読む。
+for (const [id, source, speaker] of [
+  ['cafe_baked','cafe_master_quiz','master_cafe'], ['choizap_scenery','choizap_oldman','old_man'],
+]) {
+  const [usual] = paths(id,state(1));
+  assert(!usual.some(row=>row.speaker===speaker));
+  for (const chapter of [1,2,5]) {
+    const save = state(chapter);
+    const seen = '_spot_seen_'+source, done = '_spot_follow_'+source;
+    assert(DB.dialogues[source].lines.some(row=>row.type==='set_flag' && row.flag===seen));
+    save.flags[seen] = true;
+    const [again] = paths(id,save);
+    assert.equal(again.filter(row=>row.speaker===speaker).length,1);
+    assert(again.some(row=>row.type==='set_flag' && row.flag===done));
+    assert.deepEqual(again.slice(-usual.length),usual);
+    save.flags[done] = true;
+    assert.deepEqual(paths(id,save),[usual]);
+  }
+}
+// 鉄の煙。借りた時だけ、どちらの来店経路でも返せる。選択による感想と報酬は変えない。
+for (const phase of ['daily','aftermath']) for (const umbrella of [undefined,1,2]) {
+  const value = state(3,phase,{volk:true});
+  if (umbrella) value.flags._ch3_volk_umbrella = umbrella;
+  for (const [id,phrase,show] of [
+    ['ch3_volk_second','三人は、濡れずに帰った',!umbrella],
+    ['ch3_outing_volk_visit_b','三人は、濡れずに帰った',!umbrella],
+    ['ch3_volk_third','晴れの日も、来い',umbrella===1],
+    ['ch3_outing_volk_visit_c','晴れの日も、来い',umbrella===1],
+  ]) for (const rows of paths(id,value)) {
+    assert.equal(rows.filter(row => row.text?.includes(phrase)).length, Number(show), id);
+    assert.equal(rows.filter(row => row.type==='apply').length, Number(id.startsWith('ch3_volk_')), id);
+  }
+}
+// てつこの膝。立とうとした方だけ引き留める。どちらも台本内で回復・時間消費・好感度付与をしない。
+{
+  const [stay,stand] = paths('ch3_outing_tetsuko_lap',state(3));
+  assert(stay.some(row=>row.text==='もう少しいる') && !stay.some(row=>row.text==='……延長ですね'));
+  assert(stand.some(row=>row.text==='そろそろ立つ') && stand.some(row=>row.text==='……延長ですね'));
+  assert([...stay,...stand].every(row=>!row.type && !row.affinity && !row.stats));
+}
+// 再会後のtonari。店長就任はひよりの好感度や本人の訪問回数に依存しない。
+for (const value of [state(1), state(2, 'aftermath'), state(5)]) {
+  const [lines] = paths('hiyori_tonari_followup', value);
+  const call = value.chapter === 5 ? '店長さん' : '新人くん';
+  assert.deepEqual(lines.filter(row => row.text?.startsWith('お水、おかわり')).map(row => row.text), ['お水、おかわりください。' + call]);
+}
+// 静かな席を一緒に調整した後だけ、次の夜に二人で黙って座れる。どちらを選んでも思い出は一つ。
+for (const value of [state(2), state(2, 'aftermath'), state(5)]) {
+  const id = 'samechan_shop_closing_check';
+  assert.equal(paths(id, value).length, 1);
+  value.flags._samechan_quiet_seat_done = true;
+  const [movie, quiet] = paths(id, value);
+  assert(movie.some(row => row.text?.includes('映画の話')) && !movie.some(row => row.text?.includes('余は寝た')));
+  assert(quiet.some(row => row.voice === 'korochan' && row.text === '余は寝た。返事は要らぬ'));
+  for (const rows of [movie, quiet]) assert.deepEqual(rows.filter(row => row.type === 'remember').map(row => row.memory_id), ['samechan_notes']);
+}
 // #2056: 大会前・大会後・後続章でも、神崎の素性を公表済みとして扱わない。
 for (const value of [state(2), state(2,'cleared'), state(3)]) {
   for (const id of ['ch2_tournament_entrance','ch2_kumicho_third','ch2_kumicho_fourth','ch2_kumicho_after_ch2']) {
@@ -55,9 +125,16 @@ for (const value of [state(2), state(2,'cleared'), state(3)]) {
       const text=rows.map(row=>row.text || '').join('\n');
       assert.doesNotMatch(text,/昔は組を張って|昔の組|足は洗った|カタギの範囲|隠したまま同じ舞台|昔のことを自分から話して/,id);
       if(id==='ch2_tournament_entrance') assert.match(text,/今日は、いち職人として来た。文句なら、俺の煙に言いな/);
-      if(id==='ch2_kumicho_fourth' && tournamentFinished(value,2)) {
-        assert.match(text,/職人として来たって言ってましたね/);
-        assert.match(text,/それ以上は、まだ分からない/);
+      // 素性を聞くかは2択（#5225）。聞いた時だけ、大会後は入場の名乗りを返す。聞かなければ問いそのものが出ない
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='思い切って、聞いてみる')) {
+        if (tournamentFinished(value,2)) {
+          assert.match(text,/職人として来たって言ってましたね/);
+          assert.match(text,/それ以上は、まだ分からない/);
+        } else assert.match(text,/本当にヤクザなんですか/);
+      }
+      if(id==='ch2_kumicho_fourth' && rows.some(row=>row.text==='何も聞かずに、煙を吸う')) {
+        assert.doesNotMatch(text,/ヤクザなんですか|職人として来たって/);
+        assert.match(text,/煙だけでいい気がした/);
       }
     }
   }
@@ -89,7 +166,8 @@ const sumiCases = [
   ['調整練習だけ', {_craft_practice_runs:[{...fullRun,scope:'care'}]}],
 ];
 const sumiFirst = paths('ch1_sumi_basics', state(1))[0];
-assert(sumiFirst.some(row => row.speaker === 'salaryman'));
+assert(sumiFirst.some(row => row.speaker === 'tsumugi')); // 講座で質問するのはつむぎ（2026-12-14 オーナー C1D03）
+assert(!sumiFirst.some(row => row.speaker === 'salaryman'));
 assert(!sumiFirst.some(row => row.speaker === 'customer'));
 assert.equal(paths('ch1_sumi_basics', state(1)).length, 1, 'スミの基礎説明は分岐しない');
 for (const [label,flags] of sumiCases) for (const [chapter,phase] of [[1,'daily'],[1,'aftermath'],[2,'daily']]) {
@@ -150,6 +228,21 @@ for(const seen of [false,true]) {
     else {assert.doesNotMatch(text,/約束、覚えてたか/);assert.match(text,/今日はお前の一台/);}
   }
 }
+// 第5章では、スタッフになったつむぎと帰国後の挨拶を済ませたみんと。昔の話を始め直さず、選択・記憶・贈り物は残す。
+for (const id of [...VISIT_SEQ.tsumugi, 'ch1_tsumugi_pink_smoke', 'ch1_tsumugi_bond_finale', 'ch1_minto_first']) {
+  const then = state(1), now = state(5);
+  for (const v of [then,now]) Object.assign(v.flags,{_delivery_minto:true,_tsumugi_contest_research:true,_tsumugi_contest_art_seen:true});
+  const earlier = paths(id,then), later = paths(id,now);
+  assert.equal(earlier.length,later.length,id);
+  later.forEach((rows,i) => {
+    const text = rows.map(row => row.text || '').join('');
+    assert.doesNotMatch(text,/常連のつむぎ|寡黙な常連客|応募の絵に入ってます|スミさんに断って|配達してくれた|初ご来店|初めてのお客様/,id);
+    assert.deepEqual(effects(rows),effects(earlier[i]),id);
+    if (id === 'ch1_tsumugi_fifth') assert.match(text,/応募の夜に見せてもらった絵/);
+  });
+}
+for (const rows of paths('ch1_tsumugi_second',state(5)))
+  assert(!rows.some(line => line.flag === '_tsumugi_contest_research'), '取材の旗がない保存でも過去の応募を始め直さない');
 // Audit every connected chapter-1 affinity stage, including choice branches and prior knowledge.
 for (const id of Object.values(VISIT_SEQ).flat()) for(const known of [false,true]) {
   for(const rows of paths(id,state(3,'daily'),known)) {

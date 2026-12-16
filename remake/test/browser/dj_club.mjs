@@ -1,10 +1,11 @@
 // クラブSEAM（DJS10・DJS12）: 東京の夜の自由時間に地下の店をのぞくと、初回だけ店主の針間ヨルとの出会いの場面が流れ、
 // メニューから DJ を同じ画面に重ねて回し、結果を state.dj に記録して保存する。初めてAランク以上を出した夜だけヨルと話す。
 // 時間・お金・体力・好感度は変えない。
-// 地図からの入口（chapters/ch3.js）は PR #2166 の完了後に接続するので、ここでは visitDjClub を直接呼ぶ。
+// 縦画面で、visitDjClub からの操作と、東京の地図からの入口をそれぞれ確かめる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
+const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 
@@ -32,14 +33,14 @@ async function seedNight(page) {
     core.saveConfig(); core.save(); core.requestResumeOnBoot();
   });
   await page.reload();
-  await page.locator(t("ch3-intro-free")).waitFor();
+  await page.locator(t("vt-ch3-intro-map")).waitFor();
 }
 
 const djFrame = async page => {
   await page.locator(t("dj-frame")).waitFor();
   for (let i = 0; i < 100; i++) {
     const frame = page.frames().find(f => /previews\/dj\/index\.html/.test(f.url()));
-    if (frame && await frame.locator("#exit").isVisible().catch(() => false)) return frame; // app.mjs が埋め込みと判定して出すまで待つ
+    if (frame && await frame.locator("#title-exit").isVisible().catch(() => false)) return frame; // app.mjs が埋め込みと判定して出すまで待つ
     await page.waitForTimeout(50);
   }
   throw new Error("DJ frame did not load");
@@ -94,8 +95,11 @@ await suite("dj-club", async check => {
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
     assert.match(await page.locator(t("dj-set-2")).innerText(), /初級クリア（SET 1を B 以上）で開く/);
     // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。記録の一行に上級クリアの火種
-    assert.deepEqual(await page.locator('[data-test^="dj-set-"]').evaluateAll(nodes => nodes.map(node => node.querySelector("b").textContent)),
-      ["初級｜SET 1　ズレなし", "中級｜SET 2　たまにズレる", "上級｜SET 3　ときどきズレる"]);
+    const sets = page.locator('[data-test^="dj-set-"]');
+    assert.deepEqual(await sets.locator("b").allTextContents(),
+      ["初級｜SET 1　House / Disco", "中級｜SET 2　Techno / Trance", "上級｜SET 3　Synthwave / Breaks"]);
+    assert.deepEqual(await sets.locator("small").evaluateAll(nodes => nodes.map(node => node.textContent.split("　")[0])),
+      ["3曲・判定は広め", "4曲・判定は標準", "5曲・判定は狭め"]);
     assert.equal(await page.locator(t("dj-tiers")).innerText(), "初級— 中級— 上級— · 上級クリアで火種1");
     const after = await page.evaluate(async () => {
       const dj = await import("./js/minigames/dj.js"), p = await import("./js/chapters/ch3-progress.js");
@@ -103,15 +107,24 @@ await suite("dj-club", async check => {
     });
     assert.match(after, /クラブSEAM/, "the map names the club after the first visit");
 
-    await page.locator(t("dj-set-1")).click();
+    await page.locator(t("dj-set-1")).tap();
+    await page.locator('#stage[data-portrait-scene="dj"]').waitFor();
     const frame = await djFrame(page);
+    assert.equal(await frame.locator("#title-best").textContent(), "");
+    assert(await frame.locator("#title-sound").isHidden(), "host volume is zero");
+    await frame.locator("#title-start").tap();
+    assert(await frame.locator("#dj-title").isHidden());
+    assert(await frame.locator(t("activity-tutorial")).isHidden());
     assert(await frame.locator("#exit").isVisible(), "← 戻る is shown when opened from the game");
     let s = await snap(frame);
     assert.equal(s.embedded, true); assert.equal(s.set, 0); assert.equal(s.volume, 0, "follows the game's BGM volume (0 in this test)"); assert.equal(s.muted, false);
     const box = await page.locator(t("dj-frame")).boundingBox(), stage = await page.locator("#stage").boundingBox();
     assert(Math.abs(box.width - stage.width) < 2 && Math.abs(box.height - stage.height) < 2, "DJ covers the game stage");
+    assert(Math.abs(box.x - stage.x) < 2 && Math.abs(box.y - stage.y) < 2, "DJ stays aligned after the club menu scrolls");
+    assert.deepEqual(await frame.evaluate(() => ({ width: innerWidth, height: innerHeight })), phone.viewport, "DJ receives the phone's actual viewport");
+    assert.equal(new URL(frame.url()).searchParams.get("layout"), null, "the host does not select a DJ layout");
     // The DJ really runs inside the game: ▶ A starts the set.
-    await frame.locator("#play-a").click();
+    await frame.locator("#play-a").tap();
     for (let i = 0; i < 100 && !(s = await snap(frame)).running; i++) await page.waitForTimeout(50);
     assert(s.running); assert.deepEqual(s.playing, [true, false]);
 
@@ -126,17 +139,26 @@ await suite("dj-club", async check => {
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save") || "null")?.dj?.bestRank);
     assert.equal(saved, "A", "recorded to the autosave");
 
-    await frame.locator("#exit").click();
+    await frame.locator("#exit").tap();
     await page.locator(t("dj-frame")).waitFor({ state: "detached" });
     // 初めてのAランク: ヨルと短く話してからメニューへ戻る（一度だけ）。
     await page.locator(".toast", { hasText: "針間ヨル「いいつなぎ" }).waitFor();
-    await page.locator("#vn.active").waitFor(); // 隠れた古いメニューを「戻った」と取り違えない
+    await page.locator(t("vt-text")).waitFor(); // 隠れた古いメニューを「戻った」と取り違えない
     const talk = await readUntil(page, t("dj-club-menu"));
     assert.ok(talk.includes("針間ヨル"), JSON.stringify(talk));
     assert.equal((await get(page)).flags._club_yoru_a_talk, true);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /おかえり/);
     assert(!(await page.locator(t("dj-set-2")).isDisabled()), "SET 2 opens after SET 1");
     assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト A・84点 · 1回/);
+
+    // 再訪時はタイトルにも自己ベストが載る。演奏せずにクラブへ戻れば挑戦回数は増えない。
+    await page.locator(t("dj-set-1")).tap();
+    const replay = await djFrame(page);
+    assert.match(await replay.locator("#title-best").innerText(), /^BEST\s+84$/);
+    await replay.locator("#title-exit").tap();
+    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
+    await page.locator(t("dj-club-menu")).waitFor();
+    assert.equal((await get(page)).dj.sets[1].plays, 1);
 
     await page.locator(t("dj-club-back")).click();
     await page.waitForFunction(() => window.__djVisitDone === false);
@@ -150,14 +172,50 @@ await suite("dj-club", async check => {
     assert.equal(await page.locator("#vn.active").count(), 0, "no replay of the first meeting");
     await page.locator(t("dj-club-back")).click();
     await page.waitForFunction(() => window.__djVisitDone === false);
-  });
+  }, phone);
+
+  await check("summer-festival-shares-set-1", async page => {
+    await seedNight(page);
+    await page.evaluate(async () => {
+      const club = await import("./js/daily/dj-club.js");
+      window.__remake.state.flags._club_yoru_first_done = true;
+      window.__djVisit = club.visitDjClub();
+    });
+    await readUntil(page, t("dj-club-menu"));
+    const guest = page.locator(t("dj-festival"));
+    assert.match(await guest.innerText(), /初級｜夏フェス.*EDM \/ House[\s\S]*記録・クリアはSET 1と共通/);
+    assert(await page.locator(t("dj-set-2")).isDisabled());
+    await guest.tap();
+    const frame = await djFrame(page);
+    assert.equal(new URL(frame.url()).searchParams.get("party"), "festival");
+    const s = await snap(frame);
+    assert.equal(s.set, 0);
+    assert.equal(s.party, "夏フェス");
+    assert.deepEqual(s.tracks, ["coastLight", "highWire"]);
+    assert(await frame.locator("#change-course").isHidden(), "only the club can change the course");
+    await frame.locator("#title-library").tap();
+    assert.deepEqual(await frame.locator("#library-grid [data-track]").evaluateAll(nodes => nodes.map(n => n.dataset.track).sort()),
+      ["coastLight", "funkyHouse", "glassCanal", "highWire", "housecopter", "prismRush", "sewerNightclub"]);
+    await frame.locator("#library-back").tap();
+    await frame.evaluate(() => window.parent.postMessage({ type: "dj-result", set: 1, rank: "B", total: 67, floor: 76 }, location.origin));
+    await page.waitForFunction(() => window.__remake.state.dj?.sets[1].plays === 1);
+    await frame.locator("#title-exit").tap();
+    await page.locator(t("dj-frame")).waitFor({ state: "detached" });
+    await page.locator(t("dj-club-menu")).waitFor();
+    assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト B・67点 · 1回/);
+    assert(await page.locator(t("dj-set-2")).isEnabled());
+    assert(await page.locator(t("dj-set-3")).isDisabled());
+    assert.deepEqual(Object.keys((await get(page)).dj.sets), ["1", "2", "3"]);
+    await page.locator(t("dj-club-back")).tap();
+    assert.equal(await page.evaluate(() => window.__djVisit), false);
+  }, { ...phone, viewport: { width: 320, height: 568 } });
 
   // 本編の入口（DJS11）: 夜の自由時間のカード → 東京の地図 → 地下の店 → 出会い → メニュー → 戻ると同じ自由時間のカード。
   await check("from-the-tokyo-map-at-night", async page => {
     await seedNight(page);
     const before = await get(page);
-    assert.match(await page.locator(t("ch3-intro-map")).innerText(), /行き先を選ぶ/);
-    await page.locator(t("ch3-intro-map")).click();
+    assert.match(await page.locator(t("vt-ch3-intro-map")).innerText(), /行き先を選ぶ/);
+    await page.locator(t("vt-ch3-intro-map")).tap();
     await page.locator(t("ch3-map")).waitFor();
     const pin = page.locator(t("ch3-map-place-club_unknown"));
     assert.match(await pin.innerText(), /地下の店/, "the club is unnamed before the first visit");
@@ -168,18 +226,18 @@ await suite("dj-club", async check => {
     const names = await readUntil(page, t("dj-club-menu"));
     assert.ok(names.includes("？？？") && names.includes("針間ヨル"), JSON.stringify(names));
     await page.locator(t("dj-club-back")).click();
-    await page.locator(t("ch3-intro-free")).waitFor();
+    await page.locator(t("vt-ch3-intro-map")).waitFor();
     const after = await get(page);
     for (const key of ["day", "slot", "money", "stamina", "chapter"]) assert.deepEqual(after[key], before[key], key);
     assert.deepEqual(after.flags._ch3_intro, before.flags._ch3_intro, "the free time is still open");
     assert.deepEqual(after.tokyoVisits?.closedSlots, before.tokyoVisits?.closedSlots, "no free-time slot closed");
     assert.equal(after.flags._club_yoru_first_done, true);
     // 二回目の地図ではクラブの名前で出る。
-    await page.locator(t("ch3-intro-map")).click();
+    await page.locator(t("vt-ch3-intro-map")).tap();
     await page.locator(t("ch3-map")).waitFor();
     await page.locator(t("ch3-map-place-club")).click();
     assert.match(await page.locator(t("ch3-map-place-club")).innerText(), /クラブSEAM/);
     assert.equal(await page.locator('[data-store-logo="ch3_club"]').count(), 1, "the SEAM logo shows once the club is known");
     await page.keyboard.press("Escape");
-  });
-});
+  }, phone);
+}, { entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });

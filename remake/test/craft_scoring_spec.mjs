@@ -32,7 +32,6 @@ DB.flavorById = Object.fromEntries(flavors.map((f) => [f.id, f]));
 DB.equipment = equipment;
 DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = recipes;
-DB.ngMixes = [];
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
 // 1. データ整合性: メーカー6社・表記統一・禁止語チェック
@@ -189,6 +188,11 @@ const baseCraftState = {
   care: { score: 60 },
   pack: "normal",
 };
+const outerOnlyCup = { ...baseCraftState, holes: { ...baseCraftState.holes, outer: 12, middle: 0, total: 12 } };
+const phunnelCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "hagal_80beat" } });
+const straightCup = computeShisha({ ...outerOnlyCup, equip: { ...outerOnlyCup.equip, bowl: "suyaki_hagal" } });
+assert.equal(phunnelCup.heatStability, straightCup.heatStability, "outer holes contribute equally to heat stability across bowl types");
+assert.equal(phunnelCup.duration, straightCup.duration, "foil placement contributes equally to duration across bowl types");
 const shishaResults = {};
 for (const [maker, [fid]] of Object.entries(sampleByMaker)) {
   const cs = { ...baseCraftState, mix: { [fid]: 12 } };
@@ -469,7 +473,7 @@ const lotosCup = finalize({
 assert.equal(lotosCup.foilSkipped, true);
 assert.equal(lotosCup.holes.score, null);
 assert.equal(Object.hasOwn(lotosCup.parts, "holes"), false);
-assert.equal(lotosCup.total, 62.5, "four completed parts share the score when foil is skipped");
+assert.equal(lotosCup.total, 55, "four completed parts share the score when foil is skipped (redesign weights heat .25 / shisha .15 / care .05+.05)");
 assert.equal(improvementOf(lotosCup), "次の練習：炭がフラッシュする取り頃を確かめよう。");
 
 

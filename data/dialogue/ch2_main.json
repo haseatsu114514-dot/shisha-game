@@ -153,19 +153,35 @@
           "text": "原因までは、俺には分からねえ。続くなら、医者に診てもらえ"
         },
         {
-          "speaker": "hajime",
-          "face": "sad",
-          "text": "でも、大会が……"
+          "type": "choice",
+          "prompt": "医者に診てもらうかについて聞かれている",
+          "id": "ch2_slump_clinic",
+          "choices": [
+            {
+              "text": "明日、診てもらいます",
+              "next": "clinic_promise"
+            },
+            {
+              "text": "でも、大会が……",
+              "next": "clinic_resist"
+            }
+          ]
         },
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんは答えずに、俺の鞄をカウンターへ置いた。"
+          "type": "show_cg",
+          "cg_id": "cg_ch2_taste_distant",
+          "portrait_only": true
         },
         {
           "speaker": "",
           "face": "",
           "text": "片づけようとしても、手が止まる。置かれた鞄を、今夜の俺はうまく受け取れなかった。"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
         },
         {
           "speaker": "",
@@ -177,7 +193,41 @@
           "face": "",
           "text": "舌の真ん中だけが、ぽっかり何も拾わない。"
         }
-      ]
+      ],
+      "branches": {
+        "clinic_promise": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "……明日、診てもらいます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは小さくうなずいて、俺の鞄をカウンターへ置いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_clinic_promised"
+          }
+        ],
+        "clinic_resist": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "でも、大会が……"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "スミさんは答えずに、俺の鞄をカウンターへ置いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_clinic_resisted"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_sofa_burn",
@@ -364,9 +414,19 @@
           "text": "疲れてる日の炭替えは、二人でやりな。恥じゃねえ、段取りでさ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……はい。黒いとこが消えるまで焼きます。疲れてる日は、声をかけます"
+          "type": "choice",
+          "prompt": "二人での炭替えについて聞かれている",
+          "id": "ch2_kanzaki_coal_rule",
+          "choices": [
+            {
+              "text": "疲れてる日は、声をかけます",
+              "next": "rule_ask"
+            },
+            {
+              "text": "一人で回せるよう、練習します",
+              "next": "rule_alone"
+            }
+          ]
         },
         {
           "speaker": "sumi",
@@ -406,6 +466,43 @@
             "speaker": "kumicho",
             "face": "normal",
             "text": "県大会で、ここの若いのと並ぶと聞きやしてね"
+          }
+        ],
+        "rule_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい。黒いとこが消えるまで焼きます。疲れてる日は、声をかけます"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_kanzaki_rule_ask"
+          }
+        ],
+        "rule_alone": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……黒いとこが消えるまで焼きます。一人で回せるように、練習します"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "normal",
+            "text": "練習は止めやせん。けど、段取りは別の話でさ"
+          },
+          {
+            "speaker": "kumicho",
+            "face": "serious",
+            "text": "手が足りねえ日を、腕のせいにしなさんな"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……はい"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_kanzaki_rule_alone"
           }
         ]
       }
@@ -656,6 +753,13 @@
           "text": "炭替えは、二人でやる。決めたとおりだ"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_kanzaki_rule_alone",
+          "next_true": "rule_alone_memory",
+          "next_false": "rule_ask_check"
+        },
+        {
           "speaker": "sumi",
           "face": "normal",
           "text": "炭を見るか、皿を持つか。今、引き受けられる方を言ってくれ"
@@ -884,6 +988,33 @@
             "face": "",
             "text": "「皿は俺。炭はスミさん。待ってほしい時は伝える」。"
           }
+        ],
+        "rule_ask_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_kanzaki_rule_ask",
+            "next_true": "rule_ask_memory"
+          }
+        ],
+        "rule_alone_memory": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "（一人で回せるようにするって、神崎さんの前で言ったのに）"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "決まりは、俺の返事より先に、この店のものになっていた。"
+          }
+        ],
+        "rule_ask_memory": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（疲れてる日は、声をかける。神崎さんの前で、そう言ったんだ）"
+          }
         ]
       }
     },
@@ -903,6 +1034,12 @@
           "speaker": "",
           "face": "",
           "text": "医師と経過を見ながら、睡眠と食事を整える。吸って確かめ続けるのはやめた。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_clinic_asked_deadline",
+          "next_true": "deadline_told"
         },
         {
           "speaker": "",
@@ -969,7 +1106,16 @@
           "face": "",
           "text": "誰もいない店に頭を下げて、鍵を閉めた。"
         }
-      ]
+      ],
+      "branches": {
+        "deadline_told": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "大会までに戻るかと聞いたら、いつまでとは言えないと言われた。それも、そのまま話した。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_sumi_silence",
@@ -1141,7 +1287,7 @@
         {
           "speaker": "kumicho",
           "face": "normal",
-          "text": "あんちゃん。さっきのは俺の台でさ。今度は自分の台で吸ってみな"
+          "text": "さっきのは俺の台でさ。今度は自分の台で吸ってみな"
         },
         {
           "speaker": "hajime",
@@ -1499,7 +1645,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "味は確かめられない。吸い出しで、煙の量と温度だけを見て出した。"
+          "text": "味は確かめられない。吸い出しで見られるのは、煙の量と温度だけだ。"
+        },
+        {
+          "type": "choice",
+          "prompt": "軽めの確かめ方について聞かれている",
+          "id": "ch2_light_check_first",
+          "choices": [
+            {
+              "text": "煙の量から見る",
+              "next": "light_smoke"
+            },
+            {
+              "text": "温度から見る",
+              "next": "light_heat"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -1517,6 +1678,13 @@
           "text": "会計の横で、もうノートを開いていた。「大会の一台、半分。軽い一台、最後まで」。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_light_smoke_first",
+          "next_true": "note_smoke",
+          "next_false": "note_heat"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "その下に、点をつけた。五点と、十点。"
@@ -1526,7 +1694,45 @@
           "face": "",
           "text": "顔を上げた時には、ドアベルはもう鳴り終わっていた。"
         }
-      ]
+      ],
+      "branches": {
+        "light_smoke": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "一口吸い出して、吐いた煙の太さを見る。まだ多い。煙が落ち着くまで待ってから出した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_light_smoke_first"
+          }
+        ],
+        "light_heat": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "吸い出す前に、ボウルの縁に手をかざす。熱が強い。炭を少し外へ寄せてから出した。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_light_heat_first"
+          }
+        ],
+        "note_smoke": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "その横に、小さく「煙から」と書き足す。"
+          }
+        ],
+        "note_heat": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "その横に、小さく「熱から」と書き足す。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch2_kemuri_thermometer",
@@ -1678,20 +1884,14 @@
     },
     {
       "dialogue_id": "ch2_samechan_tasting_seats",
+      "comment": "DAY9の試煙会（#4688）。SHISHARKの開店前日。第2章の店先で先に会っていれば顔見知りとして話しかけ、会っていなければここで通称を聞いて知り合い、最後にLIMEを交わす（#5293）。この夜を読み終えた翌日から店に通える（core/affinity-stages.js の shisharkOpen）。",
       "lines": [
         {
-          "speaker": "",
-          "face": "",
-          "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "何してるんですか、サメちゃん"
-        },
-        {
-          "type": "set_flag",
-          "flag": "_samechan_nickname_known"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_samechan_nickname_known",
+          "next_true": "met_intro",
+          "next_false": "new_intro"
         },
         {
           "speaker": "samechan",
@@ -1709,9 +1909,19 @@
           "text": "余の尾びれが証拠だ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "人の肘で試さないんですね"
+          "type": "choice",
+          "prompt": "椅子の間隔について聞かれている",
+          "id": "ch2_samechan_elbow",
+          "choices": [
+            {
+              "text": "人の肘で試さないのか聞く",
+              "next": "elbow_ask"
+            },
+            {
+              "text": "俺の肘、貸しましょうか",
+              "next": "elbow_lend"
+            }
+          ]
         },
         {
           "speaker": "sensu",
@@ -1736,7 +1946,7 @@
         {
           "speaker": "samechan",
           "face": "normal",
-          "text": "わしは王の側近じゃ。陸ではSHISHARKの店主をしておる"
+          "text": "わしは王の側近じゃ。陸では、明日開くSHISHARKの店主をしておる"
         },
         {
           "speaker": "sensu",
@@ -1787,8 +1997,132 @@
           "speaker": "samechan",
           "face": "smile",
           "text": "よかろう。引き受けるぞ。四台とも、最後の調整まで吸わせてもらうからのう"
+        },
+        {
+          "type": "condition",
+          "condition_type": "contact",
+          "char_id": "samechan",
+          "next_false": "new_outro"
         }
-      ]
+      ],
+      "branches": {
+        "met_intro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "受付を抜けると、客席の端でサメちゃんが椅子と椅子の間に拳を入れていた。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "何してるんですか、サメちゃん"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_samechan_nickname_known"
+          }
+        ],
+        "new_intro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "受付を抜けると、客席の端で、サメのフードを被った女性が椅子と椅子の間に拳を入れていた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "右手のサメのパペットまで、真剣な顔で椅子の背をのぞき込んでいる。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "あの、何を測ってるんですか？"
+          },
+          {
+            "speaker": "samechan",
+            "face": "surprise",
+            "text": "む。……お主、見ておったのか"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "すみません。tonariのはじめです。お名前を聞いても？"
+          },
+          {
+            "speaker": "samechan",
+            "face": "serious",
+            "text": "名などというものは、王国では重要ではないのじゃ"
+          },
+          {
+            "speaker": "samechan",
+            "face": "normal",
+            "text": "強いていうなら、サメちゃんと呼ばれておる"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_samechan_nickname_known"
+          }
+        ],
+        "new_outro": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "千須会長が席を離れると、サメちゃんは俺の方へ向き直った。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺、その県大会に出るんです"
+          },
+          {
+            "speaker": "samechan",
+            "face": "surprise",
+            "text": "なんと、出場者であったか。では審査席から、お主の一台を吸うことになるのう"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "のう、LIMEを交換せんか。店が開いたら、客の目で一度見てほしいのじゃ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "ぜひ。開いたら、客として座りに来ます"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "連絡先を交換すると、アカウント名には、サメの絵文字（🦈）だけが出ていた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_lime_contact_samechan"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_met_samechan"
+          }
+        ],
+        "elbow_ask": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "人の肘で試さないんですね"
+          }
+        ],
+        "elbow_lend": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺の肘、貸しましょうか"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "気持ちだけもらっておくぞ。客の肘は、試すものではないからのう"
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 // CONTINUEの描画。台本・抽選・遷移から独立させ、1行のテロップを文字ごとに出す。
-// 2026-11-13 オーナー決定（#2524・CV61）: 本編の既定は C 漫画の大ゴマ（layout:"manga"・continue-looks.js）。
+// 本編の縦画面「灯火」は漫画版の配置・選択肢を使う（layout:"manga"・continue-looks.js）。
 // 前の版の neon（筆文字・円形HUD・鋭角ボタン）と保留中の A 熾火（ember）も残す。
 import { el } from "../core/util.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
@@ -25,7 +25,7 @@ const NEON_FACE_PX = 524.8;
 const NEON_FACE_CENTER_Y = 273;
 
 export function createContinueView({ script, speaker, character, chapter, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
-  // C 漫画（manga・本編の既定）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
+  // C 漫画（manga・灯火の土台）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
   const look = CONTINUE_LOOKS.includes(layout) ? layout : null;
   const neon = layout === "neon" || !!look;
   // #2524 「記憶の暗室」（layout:"inner"）。2026-11-06 に一度既定（#2713）にしたが、2026-11-07 オーナー決定で neon に戻し、比較用に残す。
@@ -81,7 +81,7 @@ export function createContinueView({ script, speaker, character, chapter, lover 
       el("img.go-choice-frame.go-choice-frame-selected", { src: art("neon_retry_frame"), alt: "", "aria-hidden": "true", draggable: "false" })];
   }
   const actions = el("div.end-actions", [retry, quit]);
-  // 3敗目からの「難易度を下げる？」（WIN14）。再挑戦を押した後だけ、同じ画面の中に名前だけの選択肢を出す。
+  // 1敗目からの「難易度を下げる？」（WIN14）。再挑戦を押した後だけ、同じ画面の中に名前だけの選択肢を出す。
   const picker = el("div.go-difficulty", { hidden: true, role: "group", "aria-label": "難易度を下げる？", dataset: { test: "retry-difficulty" } });
   retry.setAttribute("aria-describedby", "continue-return");
   quit.setAttribute("aria-describedby", "continue-return");

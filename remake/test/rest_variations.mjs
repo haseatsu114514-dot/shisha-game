@@ -21,6 +21,16 @@ let present = []; // 今ドバイにいる人（ch4-beach.js の chapterFourBeac
 let innDay = 1, toolCareRead = false, modalBody = '';
 const context = vm.createContext({ console });
 const noop = () => {};
+/** 返事の2択（#5225）を、選べる道ごとの一本道に開く。分岐を読み終えたら元の並びへ戻る。 */
+const choicePaths = scene => scene.lines.reduce((routes, line) => line.type !== 'choice' ? routes.map(route => [...route, line])
+  : routes.flatMap(route => {
+    assert.match(line.prompt, /について聞かれている$/, `${scene.dialogue_id}: the choice says what is being asked`);
+    assert.equal(line.choices.length, 2, `${scene.dialogue_id}: a two-way answer`);
+    return line.choices.map(choice => {
+      assert(scene.branches?.[choice.next]?.length, `${scene.dialogue_id}: ${choice.next} has lines`);
+      return [...route, ...scene.branches[choice.next]];
+    });
+  }), [[]]);
 const readDialogues = async (file, ids) => {
   if (!ids.length) return {};
   const data = JSON.parse(fs.readFileSync(path.resolve(root, '../../data/dialogue', file + '.json')));
@@ -166,13 +176,17 @@ for (const [,base,,rest] of cases) for (const suffix of revisits(rest)) {
   assert.equal(homeCalls.length, 20);
   for (const { scene: id, from } of local.HOME_DAY_CALLS) {
     const scene = DB.dialogues[id];
-    const lines = scene?.lines?.filter(line => line.type !== 'sfx') || [];
-    assert(lines.length >= 10 && !scene.metadata && lines.every(line => !line.type), `${id}: a full scene without rewards`);
-    assert(lines.filter(line => line.speaker === from).length >= 4, `${id}: ${from} talks`);
-    const extra = local.HOME_DAY_CALL_EXTRA_SPEAKERS[id] || [];
-    assert(lines.every(line => ['', 'hajime', from, ...extra].includes(line.speaker)), `${id}: only the caller and Hajime`);
-    assert(!lines.some(line => /大会|審査|優勝|順位/.test(line.text)), `${id}: nothing about the world tournament`);
-    for (const line of lines) assert([...line.text].reduce((n,c)=>n+(c.codePointAt(0)<=255?0.5:1),0)<=48);
+    assert(scene?.lines?.length && !scene.metadata, `${id}: a full scene without rewards`);
+    // 返事の2択（#5225）は、どちらを選んでも台詞だけの一本道になる。選べる道ごとに同じ条件を確かめる
+    for (const route of choicePaths(scene)) {
+      const lines = route.filter(line => line.type !== 'sfx');
+      assert(lines.length >= 10 && lines.every(line => !line.type), `${id}: a full scene without rewards`);
+      assert(lines.filter(line => line.speaker === from).length >= 4, `${id}: ${from} talks`);
+      const extra = local.HOME_DAY_CALL_EXTRA_SPEAKERS[id] || [];
+      assert(lines.every(line => ['', 'hajime', from, ...extra].includes(line.speaker)), `${id}: only the caller and Hajime`);
+      assert(!lines.some(line => /大会|審査|優勝|順位/.test(line.text)), `${id}: nothing about the world tournament`);
+      for (const line of lines) assert([...line.text].reduce((n,c)=>n+(c.codePointAt(0)<=255?0.5:1),0)<=48);
+    }
   }
   const innVisit = cases[2][2], restKey = '_spot_turn_ch4_dubai_inn';
   const rest = async (slot) => {

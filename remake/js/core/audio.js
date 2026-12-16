@@ -9,6 +9,7 @@ let seBus = null;
 let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
+let lastCoalEmberAt = -Infinity;
 let rainMode = null;
 let rainLoop = null;
 let rainBuffer = null;
@@ -161,10 +162,11 @@ const RECORDED_SE = {
 const WATER_LOOP = "water_loop.wav", WATER_END = "water_end.wav";
 const INTRO_DRUM = "axe_throw/cue_drum.wav", INTRO_AIR = "ui_whoosh.wav";
 
-const seEnabled = () => audioUnlocked && ctx?.state === "running" && !document.hidden
+const seAllowed = () => audioUnlocked && !!ctx && !document.hidden
   && !config.mute && !config.muted && Number(config.seVolume) > 0;
+const seEnabled = () => seAllowed() && ctx.state === "running";
 
-function loadSeBuffer(file) {
+export function loadSeBuffer(file) {
   if (seBuffers.has(file)) return Promise.resolve(seBuffers.get(file));
   if (!ctx?.decodeAudioData || typeof fetch !== "function" || Date.now() < (seRetryAt.get(file) || 0)) return Promise.resolve(null);
   if (!seLoads.has(file)) {
@@ -194,9 +196,9 @@ function loadSeBuffer(file) {
 }
 
 const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s => s.files), INTRO_DRUM, WATER_LOOP, WATER_END, "faucet_flow.wav"])];
-// タイトル・メニュー・保存と、初回から鳴りうるボーナス音を先に読む（#3500 D-1）。
+// タイトル・メニュー・保存の音を先に読む（#3500 D-1）。
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
-  "card", "save", "reelBigBonus", "reelRegBonus"];
+  "card", "save"];
 let seWarm = null;
 
 /** 録音SEを全部、今すぐ読む（音の確認ページ・検査用）。全部読めたら true。 */
@@ -224,7 +226,7 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {}) {
+export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, destination = seBus } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
@@ -233,7 +235,7 @@ function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0 } = {
   source.playbackRate.value = rate;
   output.gain.setValueAtTime(loop ? 0 : gain * level, ctx.currentTime);
   if (loop) output.gain.linearRampToValueAtTime(gain * level, ctx.currentTime + .04);
-  source.connect(output).connect(seBus);
+  source.connect(output).connect(destination);
   const voice = { file, source, output, level, stop(fade = 0) {
     if (!seVoices.has(voice)) return;
     output.gain.cancelScheduledValues(ctx.currentTime);
@@ -304,23 +306,42 @@ export function createTetsukoVoices() {
   } };
 }
 
+const rankImpacts = {
+  surge: "craft_rank/surge.mp3", leap: "craft_rank/leap.mp3", fall: "craft_rank/fall.mp3",
+};
+
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
-export function createCraftRankCue() {
+export function createCraftRankCue(take) {
+  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
+  const voiceId = take || "ice";
+  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
+  const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
+    ? `craft_rank/${folder}${grade}.mp3` : null;
   let request = 0, voice = null;
   const stop = () => {
     request++;
     voice?.stop(.04);
     voice = null;
   };
-  return { stop, async play(grade) {
-    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return;
-    stop();
-    if (!audioUnlocked || !ctx || rotateHeld || document.hidden) return;
-    const token = request;
-    const file = `craft_rank/${grade}.mp3`;
-    const buffer = await loadSeBuffer(file);
-    if (buffer && token === request && !rotateHeld) voice = recordedVoice(file, { gain: .9 });
-  } };
+  return {
+    stop,
+    warm(grade) {
+      const file = rankCallFile(grade);
+      if (file && seAllowed() && !rotateHeld) return loadSeBuffer(file);
+    },
+    async play(grade) {
+      const file = rankCallFile(grade);
+      if (!file) return;
+      stop();
+      // 初回タップで AudioContext が復帰中でも、デコードを始めておく。
+      if (!seAllowed() || rotateHeld) return;
+      const token = request, start = performance.now();
+      const buffer = await loadSeBuffer(file);
+      // 飛び級などで先読みが間に合わなければ、次の操作に遅れて声が重なるのを防ぐ。
+      if (!buffer || token !== request || rotateHeld || performance.now() - start > 450) return;
+      voice = recordedVoice(file, { gain: .9 });
+    },
+  };
 }
 
 function fadeRecordedVoice(voice, gain, seconds, fade) {
@@ -536,10 +557,13 @@ export function playCamelRaceSe(id, { gain = 1, rate = 1, cut = 0 } = {}) {
 }
 
 function syncPulls() { activePulls.forEach(pull => pull.sync()); }
-function stopRecordedVoices() { seVoices.forEach(voice => voice.stop()); }
+function stopActiveSe() {
+  seVoices.forEach(voice => voice.stop());
+  stopSlotMusic();
+}
 document.addEventListener?.("visibilitychange", () => {
   syncPulls();
-  if (document.hidden) stopRecordedVoices();
+  if (document.hidden) { stopActiveSe(); versusScore?.stop(); }
   syncRain();
 });
 // 縦持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
@@ -548,7 +572,7 @@ let rotateHeld = false;
 document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
-  if (rotateHeld) { stopRecordedVoices(); currentEl?.pause(); resetBgmTempo(); }
+  if (rotateHeld) { stopActiveSe(); currentEl?.pause(); resetBgmTempo(); }
   else if (currentEl && !bgmPaused) currentEl.play().catch(() => {});
 });
 
@@ -580,8 +604,9 @@ export function unlockAudio(options) {
     // resume() is asynchronous. Read the latest request only after it succeeds;
     // stop/scene changes during unlock must not revive an old title request.
     if (pendingBgm && bgmEnabled()) {
-      const k = pendingBgm; pendingBgm = null;
+      const k = pendingBgm;
       if (k === currentKey && currentEl) {
+        pendingBgm = null;
         // play() の拒否は読み込み失敗ではない。次の操作でも同じ曲・位置を使う。
         const a = currentEl;
         if (!bgmPaused && !rotateHeld && !document.hidden) a.play().catch(() => {
@@ -605,6 +630,7 @@ export function applyVolumes() {
   const muted = config.mute || config.muted;
   if (bgmEnabled() && pendingBgm && !currentEl) playBgm(pendingBgm);
   if (seBus) seBus.gain.value = muted ? 0 : config.seVolume;
+  if (versusScore) versusScore.output.gain.value = muted ? 0 : config.bgmVolume * versusHeadroom();
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * bgmDuck;
   if (currentEl) currentEl.volume = bgmLevel(currentKey);
@@ -620,7 +646,7 @@ export function applyVolumes() {
     }
   }
   syncPulls();
-  if (muted || !(Number(config.seVolume) > 0)) stopRecordedVoices();
+  if (muted || !(Number(config.seVolume) > 0)) stopActiveSe();
   syncRain();
 }
 
@@ -691,6 +717,7 @@ const SYNTH_SE_GAIN = Object.freeze({
   ch1Title: 1,
   chapterCall: 1,
   click: 1.92,
+  coalJust: 0.71,
   coalPlace: 6.39,
   coalSnip: 8.67,
   crack: 0.81,
@@ -797,7 +824,7 @@ function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, de
   o.stop(t + dur + 0.02);
 }
 
-function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type = "bandpass", sweepTo = null }) {
+function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type = "bandpass", sweepTo = null, destination = null }) {
   const c = ensureCtx();
   if (!c) return;
   const t = c.currentTime + delay;
@@ -827,7 +854,7 @@ function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type =
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol * synthGain, t + Math.min(0.04, dur / 3));
   g.gain.exponentialRampToValueAtTime(0.0001 * synthGain, t + dur);
-  src.connect(f).connect(g).connect(seBus);
+  src.connect(f).connect(g).connect(destination || seBus);
   src.start(t, offset, dur);
   return src;
 }
@@ -911,7 +938,221 @@ function boardCrackle({ gain = .45, rate = 1, delay = 0 } = {}) {
   lastVariant.set("board-crackle", file);
   recordedVoice(file, { gain, rate, delay });
 }
+// 蒸らしの効果音。発音の芯・倍音の変化・短いノイズを重ね、1キューを1個のPCMに焼く。
+// voices: 遅れ、長さ、開始Hz、終了Hz、相対音量、倍音比、変調の深さ、立ち上がり秒。
+const STEAM_CUES = {
+  shot: {
+    peak: .28, air: [.026, .08, 3500, 950],
+    voices: [[0, .069, 780, 460, 1, 2, 1.9], [.006, .039, 1640, 1130, .24, 1.5, .8]],
+  },
+  volley: {
+    peak: .40, air: [.043, .21, 5100, 1800], echo: [.060, .17],
+    voices: [[0, .102, 540, 262, 1, 2, 3.1], [0, .127, 704, 487, .43, 1.5, 1.4],
+      [.019, .121, 1038, 841, .38, 2, 1.0]],
+  },
+  "light-bar": {
+    peak: .39, air: [.087, .38, 3000, 840], echo: [.081, .14],
+    voices: [[0, .143, 225, 165, 1, 1, .9], [.007, .17, 418, 690, .58, 2, 2.4],
+      [.033, .119, 1080, 880, .27, 1.5, .7]],
+  },
+  charge: {
+    peak: .23, air: [.26, .14, 3300, 1900],
+    voices: [[0, .29, 210, 730, .88, 1.5, 2.5, .084], [.051, .29, 415, 1460, .30, 2, 2, .12],
+      [.138, .175, 740, 1730, .29, 2, 1.1, .045]],
+  },
+  laser: {
+    peak: .55, air: [.168, .53, 5100, 1000], echo: [.087, .18],
+    voices: [[0, .238, 458, 188, 1, 1, 4.4], [0, .167, 1310, 430, .56, 2.05, 2.7],
+      [.014, .276, 320, 191, .55, 1.5, 1.8, .015], [.073, .146, 742, 385, .25, 1, 2.6]],
+  },
+  steamHit: {
+    peak: .64, air: [.144, .61, 2740, 580], echo: [.049, .16],
+    voices: [[0, .198, 340, 112, 1, 1, 3.5], [.007, .216, 547, 250, .62, 1.42, 2.3],
+      [.031, .146, 283, 170, .45, 1.01, .9]],
+  },
+  steamGraze: {
+    peak: .27, air: [.021, .08, 6700, 3000], echo: [.051, .13],
+    voices: [[0, .089, 1335, 1720, .80, 2, 1.3], [.018, .115, 1950, 2580, .51, 2.17, 1.15]],
+  },
+};
+const STEAM_SAMPLE_RATE = 24000;
+const steamBuffers = new Map();
+
+function steamCueBuffer(kind) {
+  if (steamBuffers.has(kind)) return steamBuffers.get(kind);
+  const { voices, air, echo, peak } = STEAM_CUES[kind];
+  const rate = STEAM_SAMPLE_RATE;
+  const length = Math.ceil((Math.max(air[0], ...voices.map(([delay, dur]) => delay + dur)) + (echo?.[0] ?? 0)) * rate);
+  const buffer = ctx.createBuffer(1, length, rate);
+  const data = buffer.getChannelData(0);
+  // 発音ごとの周波数スイープと、立ち上がりで明るく減衰時に丸くなるFMの倍音。
+  for (const [delay, dur, from, to, gain, ratio, index, attack = .004] of voices) {
+    const first = Math.round(delay * rate), samples = Math.floor(dur * rate);
+    const glide = (to / from) ** (1 / samples);
+    let phase = 0, freq = from;
+    for (let i = 0; i < samples && first + i < length; i++) {
+      const progress = i / samples, tail = 1 - progress;
+      const env = Math.min(1, i / (attack * rate)) * tail ** 2;
+      phase += 2 * Math.PI * freq / rate;
+      freq *= glide;
+      data[first + i] += gain * env * Math.sin(phase + index * tail ** 2 * Math.sin(phase * ratio));
+    }
+  }
+  // 固定シードの帯域ノイズ。発音の質感を作り、弾幕の抽選には影響させない。
+  const [dur, gain, high, low] = air, samples = Math.floor(dur * rate);
+  const upper = 1 - Math.exp(-2 * Math.PI * high / rate), lower = 1 - Math.exp(-2 * Math.PI * low / rate);
+  let seed = 4977, wide = 0, narrow = 0;
+  for (let i = 0; i < samples; i++) {
+    seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+    const sample = seed / 2147483648 - 1;
+    wide += (sample - wide) * upper;
+    narrow += (sample - narrow) * lower;
+    data[i] += (wide - narrow) * gain * Math.min(1, i / 36) * (1 - i / samples) ** 3;
+  }
+  if (echo) {
+    const [seconds, gain] = echo, offset = Math.floor(seconds * rate);
+    for (let i = length - 1; i >= offset; i--) data[i] += data[i - offset] * gain;
+  }
+  let measured = 0;
+  for (const sample of data) measured = Math.max(measured, Math.abs(sample));
+  const scale = peak / Math.max(.001, measured);
+  for (let i = 0; i < length; i++) data[i] *= scale;
+  steamBuffers.set(kind, buffer);
+  return buffer;
+}
+
+function playSteamCue(kind, rate = 1) {
+  if (!seEnabled() || rotateHeld) return;
+  const voice = ctx.createBufferSource();
+  voice.buffer = steamCueBuffer(kind);
+  voice.playbackRate.value = rate;
+  voice.connect(seBus);
+  voice.onended = () => voice.disconnect();
+  voice.start();
+}
+
+// パッキー専用の短い曲。飛翔の最後のAからフリーズ冒頭のDへ解決する。
+// 曲の切替やスキップ時は、予約した音もまとめて消す。通常の停止音や他のSEには触れない。
+let slotMusic = null;
+function stopSlotMusic() {
+  if (!slotMusic) return;
+  const { bus, voices, start } = slotMusic, now = ctx.currentTime;
+  slotMusic = null;
+  const end = now <= start ? now : now + .025;
+  if (bus.gain.cancelAndHoldAtTime) bus.gain.cancelAndHoldAtTime(now);
+  else bus.gain.cancelScheduledValues(now);
+  bus.gain.linearRampToValueAtTime(0, end);
+  for (const voice of voices) voice.stop(end);
+}
+
+function playSlotMusic(kind) {
+  stopSlotMusic();
+  if (!seEnabled() || rotateHeld) return;
+  const duration = { boot: 1.5, flight: 3.2, freeze: 3, big: 2.35, reg: 2.1 }[kind];
+  if (!duration) return;
+  const start = ctx.currentTime + .008, bus = ctx.createGain(), voices = new Set();
+  slotMusic = { bus, voices, start };
+  const track = (voice) => {
+    voices.add(voice);
+    voice.onended = () => {
+      voices.delete(voice);
+      if (voices.size) return;
+      bus.disconnect();
+      if (slotMusic?.bus === bus) slotMusic = null;
+    };
+  };
+  bus.connect(seBus);
+  bus.gain.setValueAtTime(1, start + duration - .14);
+  bus.gain.linearRampToValueAtTime(0, start + duration);
+  // 音高は中央のレからの半音差、時刻・長さは16分音符単位。
+  const tick = { boot: .09, flight: .125, freeze: .13, big: .12, reg: .105 }[kind];
+  const note = (at, key, len, type, vol, hold = 0, bend = 1) => {
+    const t = start + at * tick, d = len * tick, f = 293.665 * 2 ** (key / 12);
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f * bend, t);
+    if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(f, t + Math.min(.045, d * .65));
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + (hold ? .012 : .003));
+    if (hold) g.gain.linearRampToValueAtTime(vol * .72, t + hold * d);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    osc.connect(g).connect(bus);
+    osc.start(t);
+    osc.stop(t + d);
+    track(osc);
+  };
+  const air = (at, dur, vol, filter, sweepTo) =>
+    track(noise({ delay: start - ctx.currentTime + at * tick, dur, vol, filter, sweepTo, destination: bus }));
+  const chime = (at, key, vol = .077) => {
+    note(at, key, 3.6, "sine", vol);
+    note(at, key + 12.2, 1.4, "sine", vol * .27);
+  };
+  if (kind === "boot") {
+    // 電源スイッチ、二段の矩形波、起動完了のチャイム。
+    air(0, .05, .19, 2600, 900);
+    note(0, -17, 2, "sine", .15, 0, 3);
+    [12, 19].forEach((key, i) => note(1 + i, key, .86, "square", .048, .58));
+    [0, 7, 12, 16, 19, 26].forEach((key, i) => chime(4 + i, key, .115));
+    [7, 16, 24].forEach(key => note(10, key, 6.6, "triangle", .06, .22));
+    return;
+  }
+  const flight = kind === "flight", freeze = kind === "freeze", reg = kind === "reg";
+  // 1拍ごとの和音。飛翔は低音の刻みから、BIGとフリーズはブラスのアクセントから入る。
+  const D = [0, 4, 7], G = [-7, -3, 0], A = [-5, -1, 2], Bm = [-3, 0, 4];
+  const chords = flight ? [Bm, G, D, G, A, A] : freeze ? [D, Bm, G, A, D] : reg ? [G, A, Bm, D] : [D, G, A, D];
+  const last = (chords.length - 1) * 4;
+  for (const [i, chord] of chords.entries()) {
+    const at = i * 4, end = at === last;
+    const len = end ? duration / tick - last : 3.8;
+    note(at, chord[0] - 12, len, "triangle", .099, .67);
+    for (const key of chord) note(at, key, len, reg ? "sine" : "sawtooth", reg ? .033 : .026, .74);
+    note(at, -26, 1.85, "sine", .14, 0, 3.6);
+    if (!end) air(at + 2, .1, .125, 1800, 5700);
+    if (!flight && (i === 0 || end)) air(at, .58, .11, 7400, 2800);
+    if (reg || flight) {
+      const keys = reg ? [31, 24, 19, 12] : [0, 7, 12, 7];
+      keys.forEach((key, j) => chime(at + j, chord[0] + key, reg ? .072 : .035 + .006 * i));
+    }
+  }
+  // 主旋律 [開始位置、音高、音の長さ]。ブラスは少し低い所から吹き上げ、微妙にずらした二声を重ねる。
+  const lead = flight ? [[0, 4, 3], [3, 7, 1], [4, 9, 3], [7, 12, 1], [8, 16, 4], [12, 12, 2], [14, 16, 2], [16, 19, 3], [19, 21, 1], [20, 23, 5]]
+    : freeze ? [[0, 12, 3], [3, 7, 1], [4, 16, 3], [7, 14, 1], [8, 12, 2], [10, 16, 2], [12, 19, 3], [15, 23, 1], [16, 24, 7]]
+    : reg ? [[0, 9, 2], [2, 12, 2], [4, 11, 2], [6, 14, 2], [8, 16, 2], [10, 19, 2], [12, 24, 7]]
+    : [[0, 7, 1.7], [2, 7, .8], [3, 9, 1], [4, 12, 2.7], [7, 9, 1], [8, 11, 1.7], [10, 14, 1.7], [12, 12, 7.5]];
+  for (const [at, key, len] of lead) {
+    note(at, key, len, "triangle", .085, .74, reg ? 1 : .96);
+    note(at, key + .065, len, reg ? "sine" : "sawtooth", reg ? .032 : .048, .68, reg ? 1 : .98);
+    if (freeze) note(at, key - 12.05, len, "sawtooth", .044, .81, .93);
+  }
+  if (flight) {
+    air(15, 1.32, .11, 380, 5500);
+    for (let j = 0; j < 6; j++) air(22 + j * .5, .07, .07 + .015 * j, 1900, 4700);
+  } else if (!reg) {
+    note(last, 4, 6, "triangle", .065, .8, .96);
+    note(last, -24, 6, "sine", .082, .54);
+    [12, 16, 19, 24, 28, 31, 36].forEach((key, i) => chime(last + i * .57, key));
+    for (const at of [last - 2, last - 1, last - .5]) air(at, .08, .15, 2800, 5200);
+  }
+}
+
+function justChime(rate = 1) {
+  tone({ freq: 1568 * rate, dur: .3, vol: .2 });
+  tone({ freq: 2093 * rate, dur: .4, vol: .14, delay: .04 });
+  noise({ dur: .25, vol: .08, filter: 8000, type: "highpass" });
+}
+
+let lastRankImpact = -Infinity;
 export const SE = {
+  prepareRankImpacts() {
+    if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
+  },
+  // 連打はひとまとまりにする。降格・飛び級は直前の加点音で消さない。
+  rankImpact(kind) {
+    if (!seEnabled() || rotateHeld) return;
+    if (kind === "surge" && ctx.currentTime - lastRankImpact < .48) return;
+    lastRankImpact = ctx.currentTime;
+    recordedVoice(rankImpacts[kind], { gain: kind === "surge" ? .7 : .92 });
+  },
   click: () => tone({ freq: 1200, to: 900, type: "triangle", dur: 0.05, vol: 0.12 }),
   textAdvance: () => tone({ freq: 950, to: 650, type: "triangle", dur: 0.04, vol: 0.06 }),
   select: () => { tone({ freq: 660, type: "triangle", dur: 0.08, vol: 0.18 }); tone({ freq: 990, type: "triangle", dur: 0.1, vol: 0.14, delay: 0.05 }); },
@@ -940,7 +1181,28 @@ export const SE = {
     tone({ freq: f * 1.5, type: "triangle", dur: 0.14, vol: 0.16, delay: 0.06 });
   },
   miss: () => tone({ freq: 220, to: 160, type: "sawtooth", dur: 0.16, vol: 0.08 }),
-  just: () => { tone({ freq: 1568, type: "sine", dur: 0.3, vol: 0.2 }); tone({ freq: 2093, type: "sine", dur: 0.4, vol: 0.14, delay: 0.04 }); noise({ dur: 0.25, vol: 0.08, filter: 8000, type: "highpass" }); },
+  just: () => justChime(),
+  // 取り頃を続けて取ると、いつもの2音が一段ずつ上がる。全成功の最後だけ低い和音を添える。
+  coalJust: (streak = 1, allJust = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    const step = Math.min(4, Math.max(1, Math.round(streak) || 1)) - 1;
+    const rate = 2 ** ([0, 2, 4, 7][step] / 12);
+    justChime(rate);
+    if (!allJust) return;
+    const root = 2093 * rate / 8;
+    tone({ freq: root, type: "triangle", dur: .5, vol: .14, delay: .04 });
+    tone({ freq: root * 1.5, dur: .44, vol: .12, delay: .08 });
+    tone({ freq: root * 2.5, dur: .45, vol: .1, delay: .12 });
+  },
+  // 着火時の録音より小さな単発のはぜ音。複数の炭が同時にはぜても重ねない。
+  coalEmber: (strength = 0) => {
+    if (!seEnabled() || rotateHeld || ctx.currentTime - lastCoalEmberAt < .12) return;
+    lastCoalEmberAt = ctx.currentTime;
+    const heat = Math.min(1, Math.max(0, Number(strength) || 0));
+    const filter = 1700 + 2400 * heat + Math.random() * 700;
+    noise({ dur: .026, vol: .06 + .1 * heat, filter, sweepTo: filter * .55, q: 1.5 });
+    if (heat > .65) noise({ dur: .016, vol: .075, filter: filter * 1.2, delay: .035 + Math.random() * .03 });
+  },
   crackle: () => { for (let i = 0; i < 4; i++) noise({ dur: 0.03, vol: 0.1, filter: 2500 + Math.random() * 3000, delay: Math.random() * 0.25, q: 2 }); },
   bubbling: () => { for (let i = 0; i < 6; i++) tone({ freq: 180 + Math.random() * 120, to: 90, type: "sine", dur: 0.09, vol: 0.12, delay: i * 0.09 + Math.random() * 0.04 }); },
   whoosh: () => noise({ dur: 0.7, vol: 0.14, filter: 400, q: 0.6, sweepTo: 2600 }),
@@ -954,7 +1216,14 @@ export const SE = {
     tone({ freq: 160, to: 48, type: "sawtooth", dur: 0.34, vol: 0.16, delay: 0.42 });
     noise({ dur: 0.18, vol: 0.1, filter: 700, delay: 0.42 });
   },
-  // 蒸らし専用。切断は硬く、被弾は低く、かすりは短い高音。
+  // 開始のカウントダウン中に作り、プレイ中は短いサンプルを鳴らすだけ。
+  prepareSteam: () => {
+    if (seEnabled() && !rotateHeld) Object.keys(STEAM_CUES).forEach(steamCueBuffer);
+  },
+  steamFire: (kind, accent = true) => {
+    if (!Object.hasOwn(STEAM_CUES, kind)) return;
+    playSteamCue(kind, accent ? 1 : .93);
+  },
   steamSlash: (hit, tier = 0) => {
     if (!seEnabled() || rotateHeld) return;
     noise({ dur: .10, vol: hit ? .21 : .11, filter: 1300, sweepTo: 5200, q: .72 });
@@ -963,17 +1232,8 @@ export const SE = {
     tone({ freq: pitch, to: pitch * .52, type: "triangle", dur: .092, vol: .2, attack: .002 });
     tone({ freq: pitch * 1.64, to: pitch * 1.26, dur: .13, vol: .064, delay: .012 });
   },
-  steamHit: () => {
-    if (!seEnabled() || rotateHeld) return;
-    tone({ freq: 160, to: 56, dur: .22, vol: .34, attack: .003 });
-    tone({ freq: 410, to: 105, type: "triangle", dur: .14, vol: .13, attack: .003 });
-    noise({ dur: .095, vol: .16, filter: 720, q: .52 });
-  },
-  steamGraze: () => {
-    if (!seEnabled() || rotateHeld) return;
-    tone({ freq: 1240, to: 2040, dur: .084, vol: .095, attack: .003 });
-    tone({ freq: 2580, to: 2280, dur: .052, vol: .035, delay: .014 });
-  },
+  steamHit: () => playSteamCue("steamHit"),
+  steamGraze: () => playSteamCue("steamGraze"),
   heartbeat: () => { tone({ freq: 70, to: 45, type: "sine", dur: 0.14, vol: 0.4 }); tone({ freq: 70, to: 45, type: "sine", dur: 0.12, vol: 0.3, delay: 0.2 }); },
   tick: () => tone({ freq: 2000, type: "square", dur: 0.02, vol: 0.05 }),
   count: () => { tone({ freq: 880, type: "square", dur: 0.08, vol: 0.12 }); tone({ freq: 440, type: "sine", dur: 0.25, vol: 0.12 }); },
@@ -1036,7 +1296,70 @@ export const SE = {
   coalSnip: () => { noise({ dur: 0.04, vol: 0.02, filter: 4000 }); tone({ freq: 700, to: 200, type: "triangle", dur: 0.05, vol: 0.005 }); },
   coalPlace: () => tone({ freq: 280, to: 160, type: "triangle", dur: .08, vol: .025 }),
   foilPunch: () => noise({ dur: .06, vol: .02, filter: 4200, q: .6 }),
-  // MOKUMOKUパッキー（日常スロット）
+  // PUFF!PUFF!パッキー専用。レバーの二段の爪音から、停止ごとに高くなる打音へ。
+  slotPowerLoss: () => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ filter: 2600, sweepTo: 430, dur: .075, vol: .3 });
+    tone({ freq: 185, to: 46, type: "triangle", dur: .36, vol: .29, attack: .002 });
+    tone({ freq: 1480, to: 120, type: "sine", dur: .21, vol: .1, delay: .03 });
+  },
+  slotFinale: (bonus) => playSlotMusic(bonus),
+  slotBoot: () => playSlotMusic("boot"),
+  slotFlight: () => playSlotMusic("flight"),
+  stopSlotMusic,
+  slotLever: () => {
+    if (!seEnabled() || rotateHeld) return;
+    noise({ filter: 3100, sweepTo: 1200, dur: .04, vol: .27 });
+    tone({ freq: 310, to: 105, type: "triangle", dur: .09, vol: .19, attack: .002 });
+    tone({ freq: 176, to: 78, type: "square", dur: .065, vol: .086, delay: .043 });
+    noise({ filter: 820, sweepTo: 3900, dur: .2, vol: .14, delay: .045 });
+  },
+  slotStop: (i = 0) => {
+    if (!seEnabled() || rotateHeld) return;
+    const freq = [523, 659, 784][i];
+    noise({ filter: 2700, dur: .023, vol: .22 });
+    tone({ freq: 265, to: 96, type: "triangle", dur: .065, vol: .17, attack: .001 });
+    tone({ freq, type: "square", dur: .081, vol: .064, delay: .009, attack: .002 });
+    tone({ freq: freq * 2, dur: .12, vol: .072, delay: .012 });
+  },
+  // 点灯の一撃に続く「ぷぷぷっ」。プレミアだけ高音のきらめきが追いかける。
+  slotPeka: (premium = false) => {
+    if (!seEnabled() || rotateHeld) return;
+    tone({ freq: 172, to: 54, dur: .24, vol: .29, attack: .002 });
+    tone({ freq: 465, to: 140, type: "square", dur: .063, vol: .077, attack: .001 });
+    noise({ filter: 3800, sweepTo: 500, dur: .085, vol: .23 });
+    [659, 880, 1319].forEach((freq, i) => {
+      const delay = .063 + i * .082;
+      tone({ freq: freq * .65, to: freq, dur: .06, vol: .13, delay });
+      tone({ freq, type: "triangle", dur: i === 2 ? .4 : .14, vol: .16, delay: delay + .024 });
+      tone({ freq: freq * 1.5, dur: .25, vol: .068, delay: delay + .03 });
+    });
+    if (premium) [1760, 2217, 2637, 3520].forEach((freq, i) =>
+      tone({ freq, dur: .27, vol: .085, delay: .31 + i * .045 }));
+  },
+  // テンパイの鼓動の上を駆け上がり、次の鼓動の前で切る。
+  slotReach: () => {
+    if (!seEnabled() || rotateHeld) return;
+    [784, 988, 880, 1109, 988, 1245, 1109, 1397].forEach((freq, i) =>
+      tone({ freq, type: "triangle", dur: .12, vol: .055 + i * .008, delay: .053 + i * .055 }));
+    noise({ filter: 670, sweepTo: 4200, dur: .44, vol: .085, delay: .07 });
+  },
+  slotPrize: (role) => {
+    if (!seEnabled() || rotateHeld) return;
+    if (role === "replay") {
+      [1175, 784, 1175].forEach((freq, i) =>
+        tone({ freq, to: freq * 1.4, dur: .15, vol: .14, delay: i * .09 }));
+    } else if (role === "cherry") {
+      [1047, 1568].forEach((freq, i) =>
+        tone({ freq, type: "triangle", dur: .21, vol: .17, delay: i * .085 }));
+    } else if (role === "bell") {
+      [1175, 1568, 2349].forEach((freq, i) => {
+        tone({ freq, dur: .42, vol: .12, delay: i * .092 });
+        tone({ freq: freq * 2.02, dur: .18, vol: .04, delay: i * .092 });
+      });
+    }
+  },
+  // 設定変更やラクダレースの代用音は従来どおり。
   reelLever: () => { noise({ dur: 0.05, vol: 0.18, filter: 1800 }); tone({ freq: 220, to: 120, type: "square", dur: 0.06, vol: 0.06 }); },
   reelStop: () => { tone({ freq: 520, to: 300, type: "square", dur: 0.04, vol: 0.07 }); noise({ dur: 0.03, vol: 0.1, filter: 2600 }); },
   reelWin: () => { tone({ freq: 1175, type: "triangle", dur: 0.08, vol: 0.12 }); tone({ freq: 1568, type: "triangle", dur: 0.12, vol: 0.1, delay: 0.07 }); },
@@ -1296,6 +1619,130 @@ export function playSe(id, ...args) {
   (SE[key] || SE[id] || (() => {}))(...args);
 }
 
+// 大会名とVSは一続きの短い曲。元の会場曲は再生位置を保って絞り、VSの曲だけをBGM音量で鳴らす。
+// 途中で次の曲に切り替わったときも、古い画面から遅れて元の曲を戻さない。
+let versusScore = null;
+// 音量を両方上げた場合だけ、曲と衝突音の同時ピーク（実測 .80 と .65）に合わせて比率を保ったまま絞る。
+const versusHeadroom = () => 1 / Math.max(1, .80 * config.bgmVolume + .65 * config.seVolume);
+const canScore = () => !versusScore && audioUnlocked && ctx?.state === "running" && !document.hidden && !rotateHeld
+  && bgmEnabled() && !bgmPaused && !bgmSilences;
+
+function playVersusScore(file) {
+  if (!canScore() || !seBuffers.has(file)) return;
+  const previousDuck = bgmDuck;
+  const source = ctx.createBufferSource(), output = ctx.createGain();
+  source.buffer = seBuffers.get(file);
+  output.gain.value = config.bgmVolume * versusHeadroom();
+  source.connect(output).connect(master);
+  source.onended = () => { source.disconnect(); output.disconnect(); };
+  duckBgm(0, 80);
+  // メディア要素の volume を変えられない端末でも元の曲を重ねない。
+  let release;
+  const timer = setTimeout(() => { release = silenceBgm(); }, 85);
+  source.start();
+  const score = {
+    output,
+    stop() {
+      if (versusScore !== score) return;
+      versusScore = null;
+      clearTimeout(timer);
+      release?.();
+      if (bgmDuck === 0) duckBgm(previousDuck, 180);
+      output.gain.setValueAtTime(output.gain.value, ctx.currentTime);
+      output.gain.linearRampToValueAtTime(0, ctx.currentTime + .025);
+      source.stop(ctx.currentTime + .025);
+    },
+  };
+  versusScore = score;
+  return score;
+}
+
+const versusFile = id => `versus/${id}.mp3`;
+const versusMusic = chapter => versusFile(`score-${chapter || "duel"}`);
+
+// 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
+export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
+  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
+  if (canScore()) files.unshift(versusMusic(chapter));
+  return Promise.all(files.map(loadSeBuffer));
+}
+
+// 遅い回線では会場曲を続け、効果音はその場で合成する。
+export function createVersusAudio(chapter, { rushOnly = false } = {}) {
+  const voices = [], winds = [];
+  let closed = false, arcIndex = 0, score;
+  const active = () => !closed && seEnabled() && !rotateHeld;
+  let timeout;
+  const ready = Promise.race([
+    preloadVersusAudio(chapter, { rushOnly }),
+    new Promise(resolve => { timeout = setTimeout(resolve, 600); }),
+  ]).finally(() => clearTimeout(timeout));
+
+  function pan(from, to, seconds) {
+    const panner = ctx.createStereoPanner?.();
+    if (!panner) return seBus;
+    panner.pan.setValueAtTime(from, ctx.currentTime);
+    panner.pan.linearRampToValueAtTime(to, ctx.currentTime + seconds);
+    panner.connect(seBus);
+    return panner;
+  }
+  function play(path, gain, rate = 1, destination = seBus) {
+    if (score && score === versusScore) gain *= versusHeadroom();
+    const voice = recordedVoice(path, { gain, rate, destination });
+    if (voice) voices.push(voice);
+    return voice;
+  }
+  return {
+    ready,
+    start() {
+      if (closed || score) return;
+      score = playVersusScore(versusMusic(chapter));
+      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
+        winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
+      }
+    },
+    crest() {
+      if (!active() || !chapter) return;
+      if (!play(versusFile("crest"), .56)) play(INTRO_DRUM, .68, 1.1);
+    },
+    entrance(index) {
+      if (!active()) return;
+      const side = index % 2 ? 1 : -1, rate = .95 + index * .09;
+      const destination = pan(side * .78, 0, .2 / rate);
+      if (play(versusFile("rush"), .32, rate, destination)) return;
+      play(INTRO_AIR, .37, rate, destination);
+      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination }));
+    },
+    clash() {
+      if (!active() || play(versusFile("impact"), .72)) return;
+      play(INTRO_DRUM, .65, .89);
+      winds.push(noise({ filter: 440, sweepTo: 56, type: "lowpass", dur: .44, vol: .82 }));
+      for (const delay of [0, .043, .115]) winds.push(noise({ filter: 4500, sweepTo: 650, dur: .13, vol: .33, delay }));
+    },
+    arc() {
+      if (!active()) return;
+      const i = arcIndex++, destination = pan(0, i % 2 ? -.68 : .68, .11);
+      if (!play(versusFile("arc"), .28, .9 + Math.random() * .22, destination)) {
+        winds.push(noise({ filter: 5900, sweepTo: 1350, dur: .085, vol: .21, destination }));
+      }
+    },
+    exit() {
+      if (!active()) return;
+      for (const side of [-1, 1]) {
+        winds.push(noise({ filter: 1700 + side * 500, sweepTo: 6100, dur: .22, vol: .24, destination: pan(0, side, .13) }));
+      }
+    },
+    stop() {
+      closed = true;
+      score?.stop();
+      for (const voice of voices) voice.stop(.012);
+      for (const source of winds) source.stop();
+      voices.length = winds.length = 0;
+    },
+  };
+}
+
 /** CONTINUE専用SE。既存AudioContext/設定を共有し、離脱時は予約済みの音も止める。 */
 export function createContinueAudio({ enabled = true } = {}) {
   let alive = true, paused = false, output = null, restore = 0, holdMix = 1;
@@ -1475,7 +1922,7 @@ const bgmLevel = (key) => config.mute || config.muted || bgmPaused ? 0
 // PCでは音程を保ち、タッチ端末では音程補正の負荷を避ける。
 let bgmTempo = 1, bgmTempoTarget = 1;
 const TEMPO_EASE = 0.22;
-const TEMPO_BGM = new Set(["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12"]);
+const TEMPO_BGM = new Set(["bgm_camel_race", "bgm_ethnic05", "bgm_ethnic08", "bgm_ethnic12", "bgm_sand_naru", "bgm_sand_noor"]);
 
 // 再生中の要素・src・currentTime は変えず、倍率だけ0.01刻みで反映する。
 // タッチ端末は重い音程補正を使わず、音程も上がる再生で加速する。
@@ -1709,7 +2156,10 @@ export function preloadBgm(key) {
 export function playBgm(key, { resumeFading = false } = {}) {
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
+  // ミュート解除・音声解禁で同じ予約を再開する場合、待機中の演出音量を保つ。
+  const pendingDuck = key && key === pendingBgm ? bgmDuck : 1;
   stopBgm(0.6);
+  if (pendingDuck !== 1) duckBgm(pendingDuck, 0);
   currentKey = key;
   if (!key) return;
   // 無音の新しい曲は、設定を戻したときにだけ取りに行く。すでに鳴った曲は applyVolumes が位置を保つ。
@@ -1848,6 +2298,7 @@ export function duckBgm(level = 1, ms = 150) {
 }
 
 export function stopBgm(fadeSec = 0.8) {
+  versusScore?.stop();
   const key = currentKey;
   currentKey = null;
   pendingBgm = null;

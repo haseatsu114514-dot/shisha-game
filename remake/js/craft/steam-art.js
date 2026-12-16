@@ -2,171 +2,272 @@
 import { el, clamp } from "../core/util.js";
 import { smokeUrl } from "./smoke-art.js";
 import { makingUrl } from "../core/data.js";
-import { SWEEP_LANES, RAIN_LANES, waveDriftOffset } from "./steam-patterns.js";
-
-// 心の状態（#2519）ごとの精神世界の色と金の輪の揺れ。無心は澄み、動揺すると赤く大きく揺れる。
+const TAU = 2 * Math.PI;
+// 心の状態（#2519）ごとの精神世界の色と金の輪。無心は澄み、動揺すると赤く大きく揺れる。
+const ringStyles = rgb => Array.from({ length: 4 }, (_, i) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${.08 - i * .012})`);
 const MIND_WORLD = {
-  clear: { halo: "#a8e6ff30", ring: [190, 225, 240], wobble: 1.2, pace: .45 },
-  steady: { halo: "#9d8bba26", ring: [205, 185, 143], wobble: 3, pace: .7 },
-  unsteady: { halo: "#e4bc7726", ring: [228, 188, 119], wobble: 5, pace: 1.3 },
-  shaken: { halo: "#ef879533", ring: [239, 135, 149], wobble: 9, pace: 2.6 },
+  clear: { halo: "#a8e6ff30", rings: ringStyles([190, 225, 240]) },
+  steady: { halo: "#9d8bba26", rings: ringStyles([205, 185, 143]) },
+  unsteady: { halo: "#e4bc7726", rings: ringStyles([228, 188, 119]) },
+  shaken: { halo: "#ef879533", rings: ringStyles([239, 135, 149]) },
 };
 
 export const HEART_ART = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>';
 export const BULLET_ART = {
-  orb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="var(--wave-orb,#b7a4e1)" fill-opacity=".7" stroke="#f9f2ff" stroke-width="1"/><circle cx="12" cy="12" r="6" fill="var(--wave-orb,#d3c5ee)"/><circle cx="11" cy="10" r="3.5" fill="#fff8e8"/><path d="M6 8a7 7 0 0 1 5-3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>',
+  crystal: '<svg viewBox="0 0 24 24"><path d="m12 1 9 10-9 12L3 11Z" fill="#bb83d9" stroke="#fff2ff" stroke-width="1.2"/><path d="m12 3 2 8-2 9-4-9Z" fill="#fbe7ff"/><path d="M4 11h16" fill="none" stroke="#e5b7f4"/></svg>',
   coal: '<svg viewBox="0 0 24 24"><path d="m12 1 10 7-2 12-11 3L1 13 4 4Z" fill="#53222c" stroke="#ffbe78" stroke-width="1.2"/><path d="m4 4 8 4 10 0-7 7 5 5M12 8l-3 15M1 13l8 2 6 0" fill="none" stroke="#ff915b" stroke-width="1.4"/><path d="m6 6 5 3-2 4-4-1Z" fill="#ffbf73" fill-opacity=".75"/></svg>',
   clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1c253e" stroke="#d5e4fb" stroke-width="1.2"/><circle cx="12" cy="12" r="8" fill="none" stroke="#8498bf" stroke-width=".7"/><path d="M12 4v2m8 6h-2m-6 8v-2m-8-6h2M12 7v5l4 2" fill="none" stroke="#e8f2ff" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg>',
-  spark: '<svg viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="var(--wave-star,#b38456)" fill-opacity=".9" stroke="#fff2dd" stroke-width="1"/><path d="m12 4 1.5 6.5L20 12l-6.5 1.5L12 20l-1.5-6.5L4 12l6.5-1.5Z" fill="#fff1c8"/></svg>',
   smoke: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#8e76be" fill-opacity=".25" stroke="#c8b5e8" stroke-width="1"/><path d="M8 20C1 12 17 3 21 12c4 9-12 13-13 5-1-7 11-9 10-3s-7 7-8 3" fill="none" stroke="#ddd1f9" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#f0e4ff"/></svg>',
 };
 
-// 短冊を一つのSVGパスにする。同じ輪郭の中に細い白波が走る。
-export function tideArt({ cells, w, h }) {
-  const path = (inset) => cells.map(c => `M${c.x} ${(c.y + inset).toFixed(2)}h${c.w}v${c.h - inset * 2}h-${c.w}Z`).join("");
-  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path fill="var(--wave-orb,#86d6c5)" d="${path(0)}"/><path fill="#f4ffff" d="${path(3)}"/></svg>`;
+export function waveColors(stage) {
+  return ({
+    local: ["#18baff", "#ff882f"], prefectural: ["#ff386c", "#9ce839"],
+    national: ["#605bff", "#ff39a9"], world: ["#ff9618", "#00e5cc"], exhibition: ["#a545ff", "#22d6ff"],
+  })[stage] ?? ["#be99ff", "#ffbe7e"];
 }
 
-function drawWaveWarning(ctx, warning, width, height) {
-  const { side, gap, otherGap, slope = 0, shots } = warning;
-  const vertical = side === "top" || side === "bottom" || side === "vertical";
-  if (side !== "point") {
-    const lane = vertical ? width / RAIN_LANES : height / SWEEP_LANES;
-    const inset = Math.max(...shots.map(shot => Math.abs(shot.drift ?? 0)));
-    // 挟み撃ちは左右に共通する隙間だけを示す。
-    const lo = warning.openingX != null ? warning.openingX - warning.halfGap : (Math.max(gap, otherGap ?? gap) - 1) * lane + inset;
-    const hi = warning.openingX != null ? warning.openingX + warning.halfGap : (Math.min(gap, otherGap ?? gap) + 2) * lane - inset;
-    const shift = slope * height / 2;
-    const [ax, ay, bx, by, cx, cy, dx, dy] = vertical
-      ? [lo - shift, 0, lo + shift, height, hi + shift, height, hi - shift, 0]
-      : [0, lo, width, lo, width, hi, 0, hi];
-    ctx.fillStyle = "#89ece429"; ctx.strokeStyle = "#a6f1e2ac"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.lineTo(dx, dy); ctx.fill();
-    ctx.setLineDash([5, 9]);
-    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.moveTo(cx, cy); ctx.lineTo(dx, dy); ctx.stroke();
-  }
-  if (side === "point") {
-    const { x, y, angle } = warning, reach = Math.hypot(width, height);
-    // 全段に共通する切れ目の内側を照らす。射出口のすぐ近くは帯に含めない。
-    ctx.setLineDash([]); ctx.fillStyle = "#89ece429";
-    ctx.beginPath(); ctx.arc(x, y, reach, angle - .12, angle + .12);
-    ctx.arc(x, y, 110, angle + .12, angle - .12, true); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#ffe0b0b8"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
-  }
-  if (warning.line) {
-    // 初弾が点いた後も、未発射の光線と波頭だけを予告し続ける。
-    for (let i = warning.launched; i < shots.length; i++) {
-      const shot = shots[i];
-      ctx.strokeStyle = shot.delay ? "#d9bcffce" : "#ffdc9adb";
-      ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      if (shot.type === "laser") {
-        if (shot.w < shot.h) {
-          ctx.moveTo(shot.x, shot.y - shot.h / 2); ctx.lineTo(shot.x, shot.y + shot.h / 2);
-        } else {
-          ctx.moveTo(shot.x - shot.w / 2, shot.y); ctx.lineTo(shot.x + shot.w / 2, shot.y);
-        }
-      } else {
-        const left = shot.x - shot.w / 2;
-        const top = shot.y - shot.h / 2 + Math.sin(shot.angle) * shot.speed * .6;
-        for (const cell of shot.cells) ctx.lineTo(left + cell.x, top + cell.y + cell.h / 2);
-      }
-      ctx.stroke();
+// 盤の縁で発射口を知らせる。各弾と同じ時刻・向きから作る。
+// 同じ位置から続く列は一つの印にまとめ、最後の拍を放ったら消す。
+export function waveEmitters(wave, width, height) {
+  const points = [];
+  for (const [index, shot] of wave.shots.entries()) {
+    let { x, y } = shot;
+    if (shot.type === "laser") {
+      y = 0;
+    } else if (wave.radius) {
+      // 輪や星座は、左右の図形それぞれの中心で知らせる。
+      x = wave.openingX + Math.sign(x - wave.openingX) * (wave.halfGap + 16 + (wave.radiusX ?? wave.radius));
+    } else if (wave.slope) {
+      // 上下の辺との交点が盤外なら、そこから左右の辺まで同じ傾きで進める。
+      const edgeY = clamp(y, 0, height);
+      x += wave.slope * (edgeY - y);
+      y = edgeY + (clamp(x, 0, width) - x) / wave.slope;
+      if (y < 0 || y > height) continue;
     }
-    ctx.setLineDash([]);
-    return;
+    x = clamp(x, 7, width - 7);
+    y = clamp(y, 7, height - 7);
+    const point = points.find(p => Math.abs(p.x - x) < 10 && Math.abs(p.y - y) < 10);
+    if (point) point.last = index;
+    else points.push({ x, y, last: index });
   }
-  if (warning.openingX != null) {
-    // 輪・花はすべて縦の平行線になるため、入ってくる辺に実際の並びを点で映す。
-    for (const shot of shots) {
-      const y = shot.y + Math.sin(shot.angle) * shot.speed * (1.1 - shot.delay);
-      ctx.fillStyle = shot.type === "orb" ? "#ffce87bb" : "#deaffbcc";
-      ctx.beginPath(); ctx.arc(shot.x, y, 2.2, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.setLineDash([]);
-    return;
-  }
-  // 実際に発射する弾と同じ進路。後発の弾は色と線の間隔を変える。
-  for (const shot of shots) {
-    const forwardX = Math.cos(shot.angle), forwardY = Math.sin(shot.angle);
-    const traceTime = side === "point" ? .47 : .76;
-    ctx.strokeStyle = shot.delay ? "#deaffba3" : "#ffce879e"; ctx.lineWidth = 1.35;
-    ctx.setLineDash(shot.delay ? [3, 6] : [8, 5]);
-    ctx.beginPath(); ctx.moveTo(shot.x, shot.y);
-    for (let i = 1; i <= 8; i++) {
-      const age = traceTime * i / 8, forward = age * shot.speed;
-      const drift = shot.drift ? waveDriftOffset(shot.drift, age) : 0;
-      ctx.lineTo(shot.x + forwardX * forward - forwardY * drift,
-        shot.y + forwardY * forward + forwardX * drift);
-    }
-    ctx.stroke();
-  }
+  return points;
+}
+
+// 細い破線の間は安全。発射する列から順に光を集め、伸びる白い芯の先にも終点を残す。
+function drawBeamGuide(ctx, shot, height, remaining, reduced) {
+  const { x, h } = shot;
+  const y = Math.min(h, height - 5);
+  const charge = reduced ? .6 : clamp(1 - remaining / .55, 0, 1);
+  ctx.save();
+  ctx.strokeStyle = "#ffd89c";
+  ctx.globalAlpha = .44 + .38 * charge;
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([5, 9]);
+  ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, y - 5); ctx.stroke();
   ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y); ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath();
+  ctx.stroke();
+  if (remaining > 0) {
+    ctx.beginPath(); ctx.arc(x, 7, 9 + 12 * (1 - charge), 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
 }
 
-export function buildSteamWorld(width, height, initialLevel = "steady") {
+// 盤面の時計と同じ目盛りを発射口に集める。予告中は輪郭だけを描き、実弾の白い芯と区別。
+function drawDial(ctx, x, y, charge, direction, color) {
+  const radius = 16 + (1 - charge) * 28;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(direction * charge * 1.8);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, radius, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = "#ffe8bb";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    ctx.moveTo(radius + 3, 0);
+    ctx.lineTo(radius + (i % 4 ? 6 : 12), 0);
+    ctx.rotate(TAU / 24);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEmitters(ctx, wave, width, height, time, reduced, color) {
+  const points = wave.emitters ??= waveEmitters(wave, width, height);
+  const beam = wave.line === "laser";
+  if (wave.radius || wave.side === "point") {
+    const charge = reduced ? .5 : clamp(1 - (wave.due - time) / .9, 0, 1);
+    for (const point of points) {
+      if (point.last >= wave.launched) drawDial(ctx, point.x, point.y, charge, point.x < width / 2 ? -1 : 1, color);
+    }
+  }
+  if (beam) {
+    for (let i = wave.launched; i < wave.shots.length; i++) {
+      const shot = wave.shots[i];
+      drawBeamGuide(ctx, shot, height, wave.due + shot.delay - time, reduced);
+    }
+  }
+  const pulse = reduced ? .5 : (1 + Math.cos((wave.due - time) * 9)) / 2;
+  const radius = (beam ? 8 : 6) + pulse * 2;
+  ctx.fillStyle = beam ? "#ff8b5688" : color + "88";
+  ctx.beginPath();
+  for (const { x, y, last } of points) {
+    if (last < wave.launched) continue;
+    ctx.moveTo(x + radius, y);
+    ctx.arc(x, y, radius, 0, TAU);
+  }
+  ctx.fill();
+  ctx.fillStyle = beam ? "#fff5ca" : "#fff0ce";
+  ctx.beginPath();
+  for (const { x, y, last } of points) {
+    if (last < wave.launched) continue;
+    if (beam) {
+      ctx.moveTo(x, y - 5); ctx.lineTo(x + 4, y);
+      ctx.lineTo(x, y + 5); ctx.lineTo(x - 4, y); ctx.closePath();
+    } else {
+      ctx.moveTo(x + 2.5, y);
+      ctx.arc(x, y, 2.5, 0, TAU);
+    }
+  }
+  ctx.fill();
+}
+
+// 光柱の放射を、実際に伸びた長さの中だけで光らせる。戻り始めに余光を消す。
+function drawBeamPulse(ctx, b, age, color) {
+  const phase = (age - b.beam.grow) / b.beam.hold;
+  if (phase >= 1 || b.h < 10) return;
+  const x = b.beam.x;
+  const y = phase <= 0 ? b.h : b.h * phase;
+  const span = 12 + 14 * (1 - Math.abs(phase));
+  ctx.fillStyle = color + "99";
+  ctx.beginPath();
+  ctx.moveTo(x - span, y); ctx.lineTo(x, Math.max(0, y - 7));
+  ctx.lineTo(x + span, y); ctx.lineTo(x, Math.min(b.h, y + 7)); ctx.fill();
+  if (phase < 0) return;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(x, y, span * .72, 4, 0, 0, TAU); ctx.stroke();
+}
+
+function trailImage(scale, color) {
+  const image = el("canvas");
+  image.width = Math.ceil(48 * scale); image.height = Math.ceil(8 * scale);
+  const ctx = image.getContext("2d");
+  if (!ctx) return null;
+  const gradient = ctx.createLinearGradient(0, 0, image.width, 0);
+  gradient.addColorStop(0, color + "00");
+  gradient.addColorStop(.65, color + "9a");
+  gradient.addColorStop(1, "#fff5dddc");
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.moveTo(0, image.height / 2); ctx.lineTo(image.width, 0); ctx.lineTo(image.width, image.height);
+  ctx.fill();
+  return image;
+}
+
+export function buildSteamWorld(width, height, initialLevel = "steady", stage) {
   const canvas = el("canvas.dodge-world", { "aria-hidden": "true", dataset: { test: "steam-world" } });
   const scale = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext("2d");
+  ctx?.setTransform(scale, 0, 0, scale, 0, 0);
+  const [orb, spark] = waveColors(stage);
+  const trails = { orb: trailImage(scale, orb), spark: trailImage(scale, spark),
+    crystal: trailImage(scale, "#ffcb76") };
+  const sky = el("canvas.dodge-world-sky", { "aria-hidden": "true" });
+  sky.width = canvas.width; sky.height = canvas.height;
+  const skyCtx = sky.getContext("2d");
   const mist = ["left", "right"].map((key) => el(`i.dodge-mist.${key}`, {
     style: { "--mist": `url("${smokeUrl(key)}")` }, "aria-hidden": "true",
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
   // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
-  const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" } },
+  const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" }, style: { willChange: "opacity" } },
     [el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
-  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, canvas, ...mist]);
+  const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, sky, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
   let seed = 314159;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
-  const motes = Array.from({ length: 52 }, () => ({ x: random() * width, y: random() * height, r: .5 + random() * 1.3, p: random() * 6.28 }));
-  let lastDraw = -Infinity, burst = null;
-  const draw = (time, hx, hy, bullets = [], warning = null, level = "steady", graze = null) => {
-    if (!ctx || time - lastDraw < .032) return;
-    lastDraw = time;
-    canvas.dataset.frame = time.toFixed(2);
-    const t = reduced ? 0 : time, cx = width * .5, cy = height * .55;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const bg = ctx.createLinearGradient(0, 0, width * .3, height);
-    bg.addColorStop(0, "#17112847"); bg.addColorStop(.6, "#16192b30"); bg.addColorStop(1, "#0e0c1c44");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, width, height);
-    const mind = MIND_WORLD[level] || MIND_WORLD.steady;
-    const halo = ctx.createRadialGradient(cx, cy, 6, cx, cy, width * .48);
+  const motes = Array.from({ length: 52 }, () => {
+    const x = random() * width, y = random() * height, r = .5 + random() * 1.3, p = random() * 6.28;
+    return { x, y, r, alpha: .17 + .12 * Math.sin(p) };
+  });
+  let skyBg = null;
+  if (skyCtx) {
+    skyBg = skyCtx.createLinearGradient(0, 0, width * .3, height);
+    skyBg.addColorStop(0, "#17112847"); skyBg.addColorStop(.6, "#16192b30"); skyBg.addColorStop(1, "#0e0c1c44");
+  }
+  const bursts = [];
+  let lastDraw = -Infinity, lastFrame = "", hasContent = false;
+  let skyLevel = "";
+  function paintSky(level) {
+    if (!skyCtx || skyLevel === level) return;
+    skyLevel = level;
+    const cx = width * .5, cy = height * .55, mind = MIND_WORLD[level] || MIND_WORLD.steady;
+    skyCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    skyCtx.clearRect(0, 0, width, height);
+    skyCtx.fillStyle = skyBg; skyCtx.fillRect(0, 0, width, height);
+    const halo = skyCtx.createRadialGradient(cx, cy, 6, cx, cy, width * .48);
     halo.addColorStop(0, mind.halo); halo.addColorStop(.38, "#77668816"); halo.addColorStop(1, "#16122400");
-    ctx.fillStyle = halo; ctx.fillRect(0, 0, width, height);
-    // 奥へ溶ける、細い金の円。判定を持つ弾よりずっと暗く描く。
+    skyCtx.fillStyle = halo; skyCtx.fillRect(0, 0, width, height);
+    skyCtx.lineWidth = .8;
     for (let i = 0; i < 4; i++) {
-      const r = 65 + i * 32 + Math.sin(t * mind.pace + i) * mind.wobble;
-      ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.6, r * .6, -.18 + i * .08, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${mind.ring.join(",")},${.08 - i * .012})`; ctx.lineWidth = .8; ctx.stroke();
+      const r = 65 + i * 32;
+      skyCtx.beginPath(); skyCtx.ellipse(cx, cy, r * 1.6, r * .6, -.18 + i * .08, 0, TAU);
+      skyCtx.strokeStyle = mind.rings[i]; skyCtx.stroke();
     }
-    const horizon = ctx.createLinearGradient(0, 0, width, 0);
-    horizon.addColorStop(0, "#d6c49b00"); horizon.addColorStop(.5, "#cbb79828"); horizon.addColorStop(1, "#d6c49b00");
-    ctx.fillStyle = horizon; ctx.fillRect(0, height * .75, width, .7);
-    for (const m of motes) {
-      const y = (m.y - t * (2 + m.r) % height + height) % height;
-      ctx.globalAlpha = .18 + .17 * Math.sin(t * .65 + m.p);
-      ctx.fillStyle = "#dcd0ae"; ctx.beginPath(); ctx.arc(m.x + Math.sin(t * .2 + m.p) * 7, y, m.r, 0, 6.28); ctx.fill();
+    skyCtx.fillStyle = "#dcd0ae";
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      skyCtx.globalAlpha = m.alpha;
+      skyCtx.beginPath(); skyCtx.arc(m.x, m.y, m.r, 0, TAU); skyCtx.fill();
     }
-    ctx.globalAlpha = 1;
-    // 弾の芯と当たり判定はDOM。軌跡だけを奥のCanvasへ描く。
-    for (const b of bullets) {
-      if (b.word || b.type === "laser" || b.type === "tide") continue;
-      const x = b.x + b.w / 2, y = b.y + b.h / 2;
-      const vx = b.trailX ?? b.vx, vy = b.trailY ?? b.vy;
-      const length = (b.drift ? 38 : 28) / Math.hypot(vx, vy);
-      const dx = vx * length, dy = vy * length;
-      const trail = ctx.createLinearGradient(x - dx, y - dy, x, y);
-      trail.addColorStop(0, "#dcd4b600"); trail.addColorStop(1, b.drift ? "#d5a9ffa0" : "#e5d4ad70");
-      ctx.strokeStyle = trail; ctx.lineWidth = b.drift ? 2 : 1.3;
-      ctx.beginPath(); ctx.moveTo(x - dx, y - dy); ctx.lineTo(x, y); ctx.stroke();
+    skyCtx.globalAlpha = 1;
+  }
+  const draw = (time, hx, hy, bullets = null, warning = null, level = "steady", graze = null, lightEffects = false, speedFactor = 1) => {
+    if (!ctx || time - lastDraw < (lightEffects ? .05 : .032)) return;
+    paintSky(level);
+    lastDraw = time;
+    const frame = time.toFixed(2);
+    if (frame !== lastFrame) { lastFrame = frame; canvas.dataset.frame = frame; }
+    while (bursts.length && time - bursts[0].time >= .45) bursts.shift();
+    const hasGraze = !!(graze && time - graze.time < .3);
+    const hasWarning = !!(warning && warning.launched < warning.shots.length);
+    // 直前のフレームは一度だけ消す。芯はDOMで動かし、速度に応じた尾を奥に描く。
+    if (hasContent) ctx.clearRect(0, 0, width, height);
+    hasContent = !!(hasWarning || hasGraze || bursts.length);
+    if (bullets?.length) {
+      const maxX = width + 30, maxY = height + 30;
+      for (let i = 0; i < bullets.length; i++) {
+        const b = bullets[i];
+        if (b.beam) {
+          const age = time - b.born;
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          if (age < b.beam.grow) drawBeamGuide(ctx, b.beam, height, 0, reduced);
+          if (!reduced && !lightEffects) drawBeamPulse(ctx, b, age, spark);
+          hasContent = true;
+          continue;
+        }
+        const trail = trails[b.type] ?? trails.orb;
+        if (!trail || b.ux === undefined || reduced || (b.flight && lightEffects)) continue;
+        const x = b.x + b.w * .5, y = b.y + b.h * .5;
+        if (x < -30 || x > maxX || y < -30 || y > maxY) continue;
+        const body = b.flight ?? b;
+        const length = 9 + (body.currentSpeed ?? b.speed) * speedFactor * (b.path?.star ? .28 : .14);
+        const half = b.type === "orb" ? 4 : 6;
+        ctx.setTransform(b.ux * scale, b.uy * scale, -b.uy * scale, b.ux * scale, x * scale, y * scale);
+        ctx.drawImage(trail, -length, -half, length, half * 2);
+        hasContent = true;
+      }
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
     }
-    if (warning) drawWaveWarning(ctx, warning, width, height);
-    if (graze && time - graze.time < .3) {
+    if (hasWarning) drawEmitters(ctx, warning, width, height, time, reduced, orb);
+    if (hasGraze) {
       const progress = (time - graze.time) / .3;
       const radius = 16 + (reduced ? 0 : progress * 11);
       const { angle } = graze;
@@ -178,33 +279,58 @@ export function buildSteamWorld(width, height, initialLevel = "steady") {
       for (let i = -1; i <= 1; i++) {
         const direction = angle + i * .42, distance = radius + 4 + (i === 0 ? 4 : 0);
         ctx.beginPath();
-        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, Math.PI * 2);
+        ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, TAU);
         ctx.fill();
       }
       ctx.restore();
     }
-    if (burst) {
-      const p = clamp((time - burst.time) / .85, 0, 1);
-      for (const particle of burst.particles) {
-        ctx.globalAlpha = (1 - p) * .85;
-        ctx.fillStyle = "#e4ffe9";
-        const spread = reduced ? 0 : p * 35;
-        ctx.beginPath(); ctx.arc(particle.x + Math.cos(particle.angle) * spread, particle.y + Math.sin(particle.angle) * spread, (1 - p) * 2, 0, Math.PI * 2); ctx.fill();
+    for (const burst of bursts) {
+      const p = clamp((time - burst.time) / .45, 0, 1), fade = 1 - p;
+      const spread = reduced ? 0 : 1 - fade * fade * fade;
+      const { data, refresh } = burst;
+      const stride = lightEffects ? 8 : 4;
+      ctx.globalAlpha = fade;
+      ctx.lineWidth = 1 + 1.6 * fade;
+      ctx.strokeStyle = refresh ? "#99ffed" : "#ffde99";
+      ctx.fillStyle = "#fffce4";
+      // 一度の操作で消した全弾の破片を一つのパスにまとめる。
+      ctx.beginPath();
+      for (let i = 0; i < data.length; i += stride) {
+        const dx = data[i + 2], dy = data[i + 3];
+        const x = data[i] + dx * spread, y = data[i + 1] + dy * spread;
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - dx * spread * fade * .58, y - dy * spread * fade * .58);
       }
+      ctx.stroke();
+      ctx.beginPath();
+      const r = 2.6 * fade;
+      for (let i = 0; i < data.length; i += stride) {
+        const x = data[i] + data[i + 2] * spread, y = data[i + 1] + data[i + 3] * spread;
+        ctx.moveTo(x, y - r * 1.6); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 1.6); ctx.lineTo(x - r, y);
+      }
+      ctx.fill();
       ctx.globalAlpha = 1;
-      if (p === 1) { burst.echoes.forEach(n => n.remove()); burst = null; }
     }
   };
-  draw(0, width / 2, height / 2, [], null, initialLevel);
-  return { root, draw, dissolve(time, cleared, { echoWords = true } = {}) {
-    burst?.echoes.forEach(n => n.remove());
-    const echoes = cleared.filter(b => echoWords && b.word).map(b => el("span.dodge-thought-echo", {
-      text: b.node.textContent, style: { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` },
-    }));
-    root.append(...echoes);
-    burst = { time, echoes, particles: cleared.flatMap((b, i) => Array.from({ length: 5 }, (_, j) => ({
-      x: b.x + b.w / 2, y: b.y + b.h / 2, angle: (i * 1.7 + j) * 2.4,
-    }))) };
+  draw(0, width / 2, height / 2, null, null, initialLevel);
+  return { root, draw, dissolve(time, cleared, hx, hy, action) {
+    if (!cleared.length) return;
+    const refresh = action === "refresh";
+    const data = [];
+    for (const b of cleared) {
+      const cx = b.x + b.w * .5, cy = b.beam ? clamp(hy, 0, b.h) : b.y + b.h * .5;
+      if (cx < 0 || cx > width || cy < 0 || cy > height) continue;
+      // 波紋はハートから外へ、斬撃は切断面の左右へ散らす。
+      const base = refresh ? Math.atan2(cy - hy, cx - hx) : -.35;
+      for (let j = 0; j < (reduced ? 1 : 4); j++) {
+        const angle = base + (refresh ? (j - 1.5) * .76 : (j % 2) * Math.PI + (j > 1 ? .9 : 0));
+        const length = j === 1 || j === 2 ? 46 : 26;
+        data.push(cx, cy, Math.cos(angle) * length, Math.sin(angle) * length);
+      }
+      if (data.length >= 4 * 4 * 36) break;
+    }
+    if (bursts.length === 2) bursts.shift();
+    bursts.push({ time, data, refresh });
     lastDraw = -Infinity;
   } };
 }

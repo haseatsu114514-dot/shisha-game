@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { suite, assertFits } from "./support.mjs";
-import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
+import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const required=["_hiyori_cracks_done","_hiyori_tonari_return_done","_hiyori_tonari_followup_done","_hiyori_tonari_afterwork_done"];
 async function setup(page) {
   await page.evaluate(async required=>{
@@ -33,12 +33,10 @@ async function aimAxe(page, touch = false) {
   await stanceAt(page, { touch });
   if (!await page.locator('[data-test="axe-coach"]').count()) await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'power');
 }
-async function pullAxe(page, touch = false, power = .62) {
-  // 2026-11-12: 投げ方は「上へ弾く」。右の取っ手から、power になる速さで弾く（axe_flick_input.mjs）。
-  await flickFromHandle(page, { touch, power });
+async function pullAxe(page, touch = false) {
+  await flickFromHandle(page, { touch });
   await page.waitForFunction(() => document.querySelector('[data-test="axe-game"]')?.dataset.phase === 'result');
-  const actual = Number(await page.locator('[data-test="axe-game"]').getAttribute('data-power'));
-  assert(Math.abs(actual - power) < .06, `actual flick power ${actual} must match the gesture ${power}`);
+  await assertAxeStuck(page);
 }
 async function finish(page,touch=false) {
   for(let n=0;n<3;n++){await phase(page,"choice");await aimAxe(page,touch);await pullAxe(page,touch);await action(page,touch);}
@@ -53,10 +51,10 @@ await suite("hiyori-axe-story",async check=>{
     await page.evaluate(()=>{const s=S.core.state;s.flags._intro_maki=true;s.met.maki=true;S.started=S.before();S.run=S.daily.playHiyoriEvent("axe_reveal");});
     const coach=page.locator('[data-test="axe-coach"][data-kind="welcome"]');await coach.waitFor({timeout:60000});
     assert.match(await coach.innerText(),/連れと一緒に/);
-    assert.equal(await page.locator('[data-test="axe-portrait"]').count(),0,"The lesson is Maki's, not hiyori's");
+    assert.equal(await page.locator('.axe-rush .bubble b').textContent(),"マキ","The lesson is Maki's, not hiyori's");
     await page.locator('[data-test="axe-coach-skip"]').click();
     await page.locator('[data-test="axe-game"][data-tutorial="false"][data-phase="choice"]').waitFor();
-    assert.equal(await page.locator('.axe-companion strong').textContent(),"ひより");
+    assert.equal(await page.locator('.axe-rush .bubble b').textContent(),"ひより");
     assert.equal(await page.evaluate(()=>S.core.state.flags._axe_lesson_done),true);
     await page.locator('[data-test="axe-cancel"]').click();assert(!await page.evaluate(()=>S.run));
     // Without having met Maki, the event goes straight to the three throws.

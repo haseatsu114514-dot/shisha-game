@@ -1,0 +1,83 @@
+/* 第0.8版の札の組み方。枠としるしは比較対象の ichidai-skin-a.css / -b.css を使う。 */
+.ichi-game {
+  --ichi-text: #f6f1fa;
+  --z-scorch: #c8402f; --z-just: #f2b93b; --z-band: #6fbf73; --z-off: #e2d27e; --z-cold: #7f90a6;
+  --k-fruit: #e98222; --k-cool: #2f9cc4; --k-spice: #b0492e; --k-floral: #8a5cc0; --k-sweet: #b88a45; --k-none: #8a8196;
+  position: absolute;
+  inset: 0;
+  color: var(--ichi-text);
+  line-height: 1.35;
+  overflow: hidden;
+}
+/* 既定の札は A 案、卓は採用版の絵。 */
+#compare.default-mat { --ichi-mat: url("../../../../remake/img/ui/ichidai/table/mat.webp"); }
+
+/* ── 帯（0〜10。色だけ） ── */
+.ichi-strip { display: grid; grid-template-columns: repeat(11, 1fr); gap: 1px; height: 10px; }
+.ichi-strip i { border-radius: 2px; }
+.ichi-game .z-scorch { background: var(--z-scorch); color: #fff; }
+.ichi-game .z-just { background: var(--z-just); }
+.ichi-game .z-band { background: var(--z-band); }
+.ichi-game .z-off { background: var(--z-off); }
+.ichi-game .z-cold { background: var(--z-cold); }
+.ichi-game .k-fruit { --kc: var(--k-fruit); } .ichi-game .k-cool { --kc: var(--k-cool); } .ichi-game .k-spice { --kc: var(--k-spice); }
+.ichi-game .k-floral { --kc: var(--k-floral); } .ichi-game .k-sweet { --kc: var(--k-sweet); } .ichi-game .k-none { --kc: var(--k-none); }
+
+/* 札の寸法と種類の色 */
+.ichi-card {
+  width: var(--cw);
+  height: calc(var(--cw) * 1.4);
+  border-radius: calc(var(--cw) * .07);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: calc(var(--cw) * .03);
+  padding: calc(var(--cw) * .055);
+  overflow: hidden;
+}
+.ichi-card::before { content: ""; position: absolute; border-radius: calc(var(--cw) * .05); border: 1px solid; pointer-events: none; }
+.ichi-card.t-coal { --tc: #f08a2b; }
+.ichi-card.t-tech { --tc: #b48cf0; }
+.ichi-card.t-tech.w-puff { --tc: #ff7f57; }
+.ichi-card.t-tool { --tc: #6fc0de; }
+.ichi-card.t-event { --tc: #e3bd6e; }
+.ichi-card.t-person { --tc: #86dba0; }
+.ichi-card.t-bowl { --tc: #d98a5f; }
+.ichi-card.t-hmd { --tc: #c9d2dc; }
+.ichi-card.t-flavor { --tc: var(--kc); }
+
+.ichi-card-head { position: relative; z-index: 1; display: flex; align-items: center; gap: calc(var(--cw) * 0.04); min-height: calc(var(--cw) * 0.2); min-width: 0; }
+.ichi-gem { position: relative; display: grid; place-items: center; width: calc(var(--cw) * 0.22); height: calc(var(--cw) * 0.22); min-width: 20px; min-height: 20px; border-radius: 50%; flex: none; }
+.ichi-gem b { font-size: max(13px, calc(var(--cw) * 0.14)); font-weight: 900; line-height: 1; }
+.ichi-gem.is-cap b { font-size: max(12px, calc(var(--cw) * .12)); }
+.ichi-card-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 900; line-height: 1.15; overflow: hidden; display: block; max-height: calc(1.2em * 3 + 2px); text-wrap: balance; line-break: strict; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.ichi-game .ichi-card.s-hand .ichi-card-name.is-tight { font-size: 12px; letter-spacing: 0; }
+
+.ichi-boxart { display: block; height: 100%; max-width: 100%; background-repeat: no-repeat; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }
+.ichi-glyph { font-size: 26px; font-weight: 900; color: rgba(255, 255, 255, 0.82); line-height: 1; }
+.ichi-card-art { position: relative; z-index: 1; display: grid; place-items: center; min-height: 0; border-radius: calc(var(--cw) * 0.04); overflow: hidden; }
+.ichi-artimg { display: block; }
+.ichi-card-art .m-art, .ichi-card-art .m-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ichi-card-art .m-sprite { width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65)); }
+.ichi-card-art .ichi-boxart { height: 92%; }
+
+.ichi-card-line { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 3px; padding: 0 4px; border: 1px solid; min-width: 0; }
+.ichi-card-line span { font-size: 12px; font-weight: 700; line-height: 17px; white-space: nowrap; color: var(--ichi-text); }
+.ichi-line-type { font-weight: 900; }
+.ichi-line-sub { flex: 1; min-width: 0; overflow: hidden; }
+.ichi-rar { position: absolute; right: 3px; bottom: 3px; z-index: 2; font-style: normal; font-size: 12px; font-weight: 900; line-height: 15px; padding: 0 4px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.ichi-card .ichi-strip { position: relative; z-index: 1; height: 8px; }
+.ichi-card.r-R::after, .ichi-card.r-SR::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+
+/* 小さい札（マットの炭・器具、相手のマット）: 絵と左上の印だけ */
+.ichi-card.s-mini { grid-template-rows: minmax(0, 1fr); padding: calc(var(--cw) * 0.07); }
+.ichi-card.s-mini .ichi-card-head { position: absolute; left: 2px; top: 2px; min-height: 0; z-index: 2; }
+/* 拡大した札: 文と番号まで */
+.ichi-card.s-big .ichi-card-name { font-size: 19px; }
+.ichi-card.s-big .ichi-card-line { gap: 8px; padding: 0 8px; }
+.ichi-card.s-big .ichi-card-line span { font-size: 14px; line-height: 22px; }
+.ichi-card.s-big .ichi-rar { font-size: 14px; line-height: 20px; padding: 0 7px; right: 6px; bottom: 6px; }
+.ichi-card.s-big .ichi-strip { height: 12px; }
+.ichi-card-text { position: relative; z-index: 1; margin: 0; padding: 8px 10px; border-radius: 6px; background: linear-gradient(180deg, #f3ead9, #e2d4bb); color: #2b2018; font-size: 15px; font-weight: 600; line-height: 1.45; white-space: pre-line; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.ichi-card-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 6px; }
+.ichi-card-foot span { font-size: 12px; font-weight: 700; color: rgba(246, 241, 250, 0.72); white-space: nowrap; }

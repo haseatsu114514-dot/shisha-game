@@ -778,12 +778,12 @@ async function dailyMenu(page, { phone }) {
     for (const [name, rect] of [["左の帯", m.side], ["上の帯", m.head], ["中身", m.panel], ["閉じる", m.close]]) assert(inside(rect, m.sheet, 1), `${label}: ${name}が面の中 ${JSON.stringify(rect)}`);
     assert(!m.overflowX, `${label}: 中身が横にはみ出さない`);
     for (const block of m.blocks) assert(block.left >= m.panel.left - 1 && block.right <= m.panel.right + 1, `${label}: ${block.what} が面の左右に収まる ${JSON.stringify(block)}`);
-    assert.equal(m.title, "MENU");
+    assert.equal(m.title, "メニュー");
     for (const part of ["DAY5/14", "あと9日", "体力", "所持金42,000円"]) assert(m.summary.includes(part), `${label}: 上の帯に ${part} が残る（${m.summary}）`);
     for (const row of m.summaryRows) assert(inside(row, m.head, 1) && row.right <= m.close.left, `${label}: 上の帯の項目が「閉じる」に掛からない ${JSON.stringify(row)}`);
-    assert.deepEqual(m.tabs.map((tab) => tab.id), ["status", "people", "items", "system"]);
+    assert.deepEqual(m.tabs.map((tab) => tab.id), ["agenda", "people", "items", "status"]);
     for (const tab of m.tabs) {
-      assert(inside(tab, m.side, 1) && tab.height >= 80 - .5 && tab.real >= 38, `${label}: タブ ${tab.id} の大きさ ${JSON.stringify(tab)}`);
+      assert(inside(tab, m.side, 1) && tab.height >= 48 - .5 && tab.real >= 38, `${label}: タブ ${tab.id} の大きさ ${JSON.stringify(tab)}`);
       assert(inside(tab.label, tab, 1), `${label}: タブの名前がタブに収まる`);
     }
     assert(m.close.height >= (phone ? 72 : 44) - .5 && m.close.real >= 38, `${label}: 「閉じる」の押せる大きさ ${JSON.stringify(m.close)}`);
@@ -804,7 +804,9 @@ async function dailyMenu(page, { phone }) {
     assert.equal(m.figures, 1);
   };
 
-  // ステータス: 左にはじめの立ち絵。
+  // 手帳から育成に切り替えると、左にはじめの立ち絵。
+  assert(await page.locator('[data-test="menu-agenda"]').isVisible());
+  await press(page, page.locator('[data-test="menu-tab-status"]'));
   await figureReady("hajime");
   let m = await measureMenu(page);
   assert.equal(m.tab, "status");
@@ -854,8 +856,8 @@ async function dailyMenu(page, { phone }) {
   await press(page, page.locator('[data-test="menu-person-tsumugi"]'));
   await figureReady("sumi");
 
-  // 持ち物・システム: 人物の絵は出さず、同じ面を全幅で使う。
-  for (const [tab, label] of [["items", "持ち物"], ["system", "システム"]]) {
+  // 持ち物: 人物の絵は出さず、同じ面を全幅で使う（システムタブは撤去・#4871）。
+  for (const [tab, label] of [["items", "持ち物"]]) {
     await press(page, page.locator(`[data-test="menu-tab-${tab}"]`));
     await page.waitForFunction((tab) => document.querySelector(".dmenu")?.dataset.tab === tab && !document.querySelector(".dmenu .neo-figure.show"), tab);
     m = await measureMenu(page);
@@ -863,15 +865,14 @@ async function dailyMenu(page, { phone }) {
     assert.equal(m.figure, null, `${label}: 人物の絵は出さない`);
     assert(m.panel.width >= 1000, `${label}: 面を全幅で使う ${m.panel.width}`);
   }
-  const system = await page.locator(".dmenu .dm-system > button").evaluateAll((nodes) => nodes.map((node) => {
+  // システムタブは撤去（#4871 オーナー決定 2026-12-06）: 設定はアワードの下の札、タイトルへ戻るは左の帯の下に独立。
+  // スロットノート・大会の規則は MENU に出さない。全画面は設定の中だけ
+  const system = await page.locator('.dmenu .dm-side :is([data-test="menu-config"], [data-test="menu-title"])').evaluateAll((nodes) => nodes.map((node) => {
     const r = node.getBoundingClientRect(), style = getComputedStyle(node);
     return { test: node.dataset.test, real: r.height, frame: style.borderImageSource, face: style.backgroundImage + style.backgroundColor, color: style.color };
   }));
-  // スロットノートは導入した時だけなので、この状態には無い。アワード（#4619）はシステムではなくタブの下の札（2026-12-04 オーナー「アワードはメニューから見れるように」）
-  // 「タイトルへ戻る」は最後・全画面は設定の中だけ（#4871）
-  assert.deepEqual(system.map((button) => button.test).slice(0, 2), ["menu-config", "menu-rules"]);
-  assert.equal(system.at(-1).test, "menu-title");
-  assert(!system.some((button) => button.test === "fullscreen"), "全画面のボタンはシステムに出さない");
+  assert.deepEqual(system.map((button) => button.test), ["menu-config", "menu-title"]);
+  assert.equal(await page.locator('.dmenu :is([data-test="menu-rules"], [data-test="menu-reel"], [data-test="fullscreen"])').count(), 0, "規則・スロットノート・全画面は MENU に出さない");
   const awards = await page.locator('.dmenu .dm-side > [data-test="menu-awards"]').evaluate((node) => {
     const r = node.getBoundingClientRect(), last = node.parentElement.querySelector(".dm-tabs > .dm-tab:last-child").getBoundingClientRect();
     return { below: r.top >= last.bottom, height: r.height, icon: getComputedStyle(node.querySelector(".dm-icon")).maskImage || getComputedStyle(node.querySelector(".dm-icon")).webkitMaskImage };
@@ -885,8 +886,9 @@ async function dailyMenu(page, { phone }) {
   await press(page, page.locator('[data-test="menu-close"]'));
   await page.locator(".dmenu").waitFor({ state: "detached" });
   await page.waitForFunction(() => !document.querySelector(".neo-figure") && getComputedStyle(document.getElementById("hud")).visibility === "visible");
-  // 開き直しても1枚だけ出る。
+  // 開き直して育成に戻っても1枚だけ出る。
   await press(page, page.locator('[data-test="hud-menu"]'));
+  await press(page, page.locator('[data-test="menu-tab-status"]'));
   await figureReady("hajime");
   assert.equal(await page.locator(".neo-figure").count(), 1);
   await page.keyboard.press("Escape");
@@ -922,9 +924,12 @@ function assertModal(m, label, { phone }) {
 async function modals(page, { phone }) {
   await openDaily(page);
   const system = async (id) => {
-    await press(page, page.locator('[data-test="hud-menu"]'));
-    await press(page, page.locator('[data-test="menu-tab-system"]'));
-    await press(page, page.locator(`[data-test="menu-${id}"]`));
+    // 規則は MENU から外した（#4871。C.STATION の導線で読む）。紙の見た目だけ確かめる
+    if (id === "rules") await page.evaluate(async () => { (await import("./js/scenes/rule-sheet.js")).openRuleSheet(); });
+    else {
+      await press(page, page.locator('[data-test="hud-menu"]'));
+      await press(page, page.locator(`[data-test="menu-${id}"]`));
+    }
     await page.locator("#modal.show .modal-box").waitFor();
     await page.waitForTimeout(350); // 出現（pop-in 0.3 秒）
   };
@@ -972,9 +977,11 @@ async function modals(page, { phone }) {
   await press(page, mute);
   assert.equal(await mute.getAttribute("aria-pressed"), "false");
   await press(page, page.locator("#modal .modal-actions button").last());
-  await closed();
-
+  // 設定を閉じると MENU の元のタブへ戻る（#4871）。MENU も閉じる
+  await page.locator('[data-test="menu-close"]').waitFor();
   assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
+  await press(page, page.locator('[data-test="menu-close"]'));
+  await closed();
 
   // 規則の紙は配られた紙なので、紙の上の字は墨のまま読める。
   await system("rules");
@@ -2007,16 +2014,16 @@ await suite("look-neo", async (check) => {
       const a = icon.getBoundingClientRect(), b = label.getBoundingClientRect(), t = tab.getBoundingClientRect();
       return { tab: tab.dataset.tab, mask: style.maskImage || style.webkitMaskImage, indent: parseFloat(style.textIndent), width: a.width, height: a.height,
         fill: style.backgroundColor, color: getComputedStyle(tab).color,
-        inside: a.left >= t.left && a.right <= t.right && a.top >= t.top && a.bottom <= t.bottom, aboveLabel: a.bottom <= b.top + 0.5, tabHeight: t.height };
+        inside: a.left >= t.left && a.right <= t.right && a.top >= t.top && a.bottom <= t.bottom, beforeLabel: a.right <= b.left + 0.5, tabHeight: t.height };
     }));
     const neo = await icons();
-    assert.deepEqual(neo.map((i) => i.tab), ["status", "people", "items", "system"]);
+    assert.deepEqual(neo.map((i) => i.tab), ["agenda", "people", "items", "status"]);
     for (const icon of neo) {
       assert(icon.mask.includes("data:image/svg+xml"), `${icon.tab}: 線画の絵記号（インライン SVG）`);
       assert(icon.indent < -20, `${icon.tab}: 絵文字の字は見せない`);
       assert(Math.abs(icon.width - icon.height) < 0.5 && icon.width >= 22, `${icon.tab}: 絵記号の大きさ ${icon.width}×${icon.height}`);
       assert.equal(icon.fill, icon.color, `${icon.tab}: 絵記号はタブの文字色で塗る`);
-      assert(icon.inside && icon.aboveLabel, `${icon.tab}: 絵記号はタブの中・名前の上 ${JSON.stringify(icon)}`);
+      assert(icon.inside && icon.beforeLabel, `${icon.tab}: 絵記号はタブの中・名前の左 ${JSON.stringify(icon)}`);
     }
     assert.equal(new Set(neo.map((i) => i.mask)).size, 4, "4つのタブは別々の絵記号");
     // タブは今までどおり押せる。

@@ -3,6 +3,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
 // 第2章の自由日。日常の消費・練習・保存・LIME・就寝は既存calendarを使う。
 import { DB, bgUrl } from "../core/data.js";
+import { silenceBgm } from "../core/audio.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { addMoney, addStamina, earnStat, gainAffinity, visitAffinity, affinityLevel } from "../core/stats.js";
 import { imageReady, setBg, toast, withScenePreparation } from "../core/ui.js";
@@ -13,7 +14,7 @@ import { allSpots, isClosed, VISIT_COST, CHAR_STAT, VISIT_BG, bgRef, setChapterV
 import { setHiyoriExtraShops } from "../daily/hiyori.js";
 import { addRoamerSpots } from "../daily/roamers.js";
 import { trpgSpot, maybeRecruitTrpgMember } from "../daily/trpg.js";
-import { CITY_OUTINGS, CITY_SHOP, knownCityOutings, introduceCitySpot, outingDialogue, recordOutingVisit } from "./ch2-outings.js";
+import { CITY_HALL, CITY_OUTINGS, CITY_SHOP, knownCityOutings, introduceCitySpot, outingDialogue, recordOutingVisit } from "./ch2-outings.js";
 import { offerAgehaPurikura } from "./ch2-purikura.js";
 import { openShop } from "../daily/shop.js";
 import { MAP, STOPS, ROOMS } from "./ch2-city-data.js";
@@ -25,14 +26,14 @@ import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
 import { consultLessons, gainExp } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
-import { kuraudoStickerDue } from "../core/ryuji-visit.js";
+import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 
 const stat = { ageha: "sense", kumicho: "guts", kuraudo: "charm" };
 // day % 7（1=月曜）。第2章の準備期間（通算16〜27日）では各店とも1日だけ休む（#2027）。
 // 定休日の私的な誘いは daily/romance.js の dateSchedule に同じ曜日を書いている。
-export const CH2_CLOSED_ON = Object.freeze({ kumicho: 0, kuraudo: 1 });
+export const CH2_CLOSED_ON = Object.freeze({ kumicho: RYUJI_CLOSED_WEEKDAY, kuraudo: 1 });
 // 通い訪問の小会話。初回相談と続編だけを前提にし、来店数で巡回する（#2027）
 // あげはの b〜d は ch2_ageha_story.json（VOL13）。大会の前後どちらに読んでも成り立つ話だけにする（出発前の準備期間でも読む）。
 // あげはの f（ズボーの誤解・SPC02）は ch2_preparation.json。早めに読めるよう2番目に置く。
@@ -57,6 +58,34 @@ export function kuraudoLiveDue(value) {
   return !!prep && !prep.departed && Number.isInteger(prep.startDay) && (value.slot ?? 0) >= 1 && !!value.flags._ch2_kuraudo_ticket
     && !value.flags[`_talk_seen_${KURAUDO_LIVE_SCENE}`] && !!DB.dialogues[KURAUDO_LIVE_SCENE]?.lines?.length;
 }
+/** クラウド♥2の常連の集まりと余りチケット（core/affinity-stages.js の訪問列）。台本は data/dialogue/ch2_rei.json。 */
+export const KURAUDO_TICKET_SCENE = "ch2_kuraudo_group_concert_prep";
+/**
+ * いまクラウドの♥2（KURAUDO_TICKET_SCENE）を読んだら、この後ライブの夜（kuraudoLiveDue）に来られるか（#5268）。
+ * 第2章までは、この先の第3章の出発前の準備期間に来られる。第3章の準備期間は、昼の来店ならその夜から、夜の来店なら翌日から、
+ * 出発の朝の前の夜までに、店の定休日（CH2_CLOSED_ON）でない夜が残っているか。
+ * 第3章の出発後・準備期間の無い旧保存・第4章（出発前の準備期間を含む）より後は来られない。
+ */
+export function kuraudoLiveAhead(value) {
+  if (!(value?.chapter >= 3)) return true;
+  const prep = value?.chapter === 3 ? value.flags?._ch3_prep : null;
+  if (!prep || prep.departed || !Number.isInteger(prep.startDay) || !Number.isInteger(prep.days) || !Number.isInteger(value.day)) return false;
+  for (let day = (value.slot ?? 0) >= 1 ? value.day + 1 : value.day; day < prep.startDay + prep.days; day++) {
+    if (day % 7 !== CH2_CLOSED_ON.kuraudo) return true;
+  }
+  return false;
+}
+/**
+ * ライブの夜にもう来られない時（kuraudoLiveAhead が false）だけ、客が帰った後のチケットの話（kuraudo_ticket_offer の行から最後まで）を
+ * branches.no_live に替える。隣の席は渡さず（_ch2_kuraudo_ticket を立てない）、二曲目の予想に三票目を入れて終える（#5268）。
+ * 来られる時と、分岐の無い台本は、読み込んだ台本のまま。読み込んだ台本は書き換えない。
+ */
+export function kuraudoTicketScript(source, liveAhead) {
+  const rest = liveAhead ? null : source?.branches?.no_live;
+  const at = Array.isArray(source?.lines) ? source.lines.findIndex(line => line?.id === "kuraudo_ticket_offer") : -1;
+  if (!Array.isArray(rest) || !rest.length || at < 0) return source;
+  return { ...source, lines: [...source.lines.slice(0, at), ...rest] };
+}
 function repeatScene(id) {
   const pool = (REPEAT_POOL[id] || []).filter(scene => DB.dialogues[scene]?.lines?.length);
   return pool.length ? pool[(state.flags._ch2_talks?.[id] || 0) % pool.length] : `remake_ch2_${id}_repeat`;
@@ -69,11 +98,14 @@ const descriptions = {
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
   kumicho: "看板は煙草店。事務所のようにも見える。",
-  kuraudo: "CDとギターと薔薇の、V系コンセプト店。",
+  kuraudo: "V系好きが集う、CDと薔薇のシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
   label: stop.name, area: CH2_CITY_NAME, closedOn: CH2_CLOSED_ON[stop.id],
+  // 自由行動の施設ピンは絵の下に状態の札が付く。県大会ホールとMELTY PUFFの押せる範囲を左右に分ける。
+  ...(stop.id === "ageha" ? { x: 76, y: 58 } : {}),
+  ...(stop.id === "kumicho" ? { extraClosedDay: ryujiShopClosedForMelty } : {}),
   theme: "store", glyph: "煙", cost: VISIT_COST, stamina: -16, desc: descriptions[stop.id],
   unknownDesc: unknownDescriptions[stop.id],
   previewUrl: ROOMS[stop.id], face: stop.id,
@@ -172,11 +204,12 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
  * 柚ヶ谷の店・支店・外出先への来店（第2章と、第3・4章の出発前の準備期間 chapters/departure-prep.js）。
  * 第2章の地元の店で読む本編（VOL13）も、ここで先に受け持つ（第2章だけ）。
  */
-export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, meetRoamerNow = null }) {
+export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = null, meetRoamerNow = null }) {
+  if (spot.unavailable) return { used: false, exerted: false };
   const storyVisit = spot.kind === "rival" && (spot.region || "home") === "home" ? storyVisitDue(state, spot.charId) : null;
   if (storyVisit) return visitStoryAtHome(spot, storyVisit, { staminaGuard });
   // 第2章の大会準備で一台作る（VOL13・ch2-craft-prep.js）。「いつものtonari」なら通常の tonari メニューへ（null）。
-  const craftPrep = spot.kind === "tonari" ? craftPrepDue(state) : null;
+  const craftPrep = !work && spot.kind === "tonari" ? craftPrepDue(state) : null;
   if (craftPrep) return offerCraftPrep(craftPrep, {
     staminaGuard, bg: bgRef("bg_tonari_inside"), trial: strawberryTrialReady(state, DB.dialogues),
   });
@@ -259,8 +292,18 @@ export async function visitPreparationSpot(spot, { staminaGuard, roamer = null, 
     if (!await playFinale(id, { bg: ROOMS[id], deferSave: true }) || state !== owner) return { used: false, exerted: false };
   } else {
     // 長い段階会話の旧背景指定（metadata.bg）より、いま居る店の室内を優先する。
-    const result = await play(scene, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
-    if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    // クラウドの♥2は、♥1の実回答で返事の一行だけを替える（#5258）。
+    // 常連の集まりの♥2は、ライブの夜にもう来られない時期だけ、余りチケットを渡さない終わり方にする（#5268）
+    const script = scene === "remake_ch2_kuraudo_revisit" ? kuraudoRevisitScript(dialogue, state.flags)
+      : scene === KURAUDO_TICKET_SCENE ? kuraudoTicketScript(dialogue, kuraudoLiveAhead(state)) : dialogue;
+    // ♥5「嘘」は店の音楽を止めて聴く。中断やLOADでもミュートだけを解き、新しい曲を上書きしない。
+    const release = scene === "ch2_kuraudo_sixth" ? silenceBgm() : null;
+    try {
+      const result = await play(script === dialogue ? scene : script, { growthScene: true, ...(stage && !stage.done ? { bg: ROOMS[id] } : {}) }); // 段階会話・再訪の固有場面（X5）
+      if (state !== owner || !result || result.cancelled) return { used: false, exerted: false };
+    } finally {
+      release?.();
+    }
   }
   // 街の遊び場の紹介は、第2章でその店へ初めて通った回の最後に一度だけ（VOL13）。
   // 第3・4章の出発前の準備期間では読まない（紹介の記録が付かず、毎回読み直しになるため）。
@@ -351,6 +394,18 @@ function cityVisitConversation(id) {
   return { first, live, sole, stages, stage, followup, finale, story, later, repeat, sticker, after };
 }
 
+/**
+ * クラウド♥2（remake_ch2_kuraudo_revisit）の「俺に、ですか？」への返事を、♥1「月光花」の実回答で替える（#5258）。
+ * 段階会話は台詞の行だけで組む（下の visit の検査）ので、条件の行を置かずに本文の一行を差し替える。
+ * 記録のない保存は台本の文（「……キミに聴かせたくて、選んだ」）のまま。読み込んだ台本は書き換えない。
+ */
+export function kuraudoRevisitScript(source, flags = {}) {
+  const key = flags?._kuraudo_moonflower_scene ? "reply_scene" : flags?._kuraudo_moonflower_listen ? "reply_listen" : null;
+  const reply = key ? source?.branches?.[key]?.[0]?.text : null;
+  if (!reply || !Array.isArray(source?.lines)) return source;
+  return { ...source, lines: source.lines.map(line => line?.id === "kuraudo_revisit_reply" ? { ...line, text: reply } : line) };
+}
+
 // よその店に居合わせる人（daily/roamers.js）も、第2章は柚ヶ谷の店にいることがある
 const ROAMER_CITY_SHOPS = () => state.chapter === 2 ? PREPARATION_SPOTS : [];
 
@@ -434,7 +489,7 @@ export async function runChapterTwoPreparation() {
               hasNew: () => trial || !!craftPrepDue(state) || hasNewEvent(spot),
             };
           }) },
-        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
+        { id: "widehanga", label: `隣町・${CH2_CITY_NAME}`, background: () => MAP[timeOfDay()], spots: () => [...PREPARATION_SPOTS, CITY_HALL, CITY_SHOP, ...knownCityOutings(state).filter(spot => spot.kind !== "trpg"), trpgSpot(), ...allSpots("widehanga")].filter(Boolean) },
       ],
       onRegionChange: id => {
         state.flags._ch2_region = id;
@@ -443,7 +498,7 @@ export async function runChapterTwoPreparation() {
       },
       onStationDeparture: readMorningStationCommute,
     }),
-    spotById: id => [...PREPARATION_SPOTS, CITY_SHOP, ...knownCityOutings(state)].find(spot => spot.id === id),
+    spotById: id => [...PREPARATION_SPOTS, CITY_HALL, CITY_SHOP, ...knownCityOutings(state)].find(spot => spot.id === id),
     performSpot: visitPreparationSpot,
     nightEvents,
   });

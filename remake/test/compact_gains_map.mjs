@@ -162,7 +162,12 @@ try {
   assert.equal(await page.locator(".evt-badge.story").count(),0);
 
   // 店名は閉店日も残す。臨時休暇は別の札で伝え、訪問できない理由も一致する。
-  await page.evaluate(async () => { T.core.state.flags._temporary_closed_naru="1:4"; await T.openMap(); });
+  await page.evaluate(async () => {
+    // 翌晩もなるが店にいるセーブで検査する。居合わせによる「今夜は早じまい」は別の休業理由。
+    T.core.state.seed = 1;
+    T.core.state.flags._temporary_closed_naru = "1:4";
+    await T.openMap();
+  });
   await page.waitForSelector('[data-test="pin-naru"] .pin-status');
   assert.equal(await page.locator('[data-test="pin-naru"] .sub-label').textContent(),"KEMURIYA");
   assert.equal(await page.locator('[data-test="pin-naru"] .pin-status').textContent(),"本日臨時休業");
@@ -171,6 +176,7 @@ try {
   assert.equal(await page.locator('[data-test="map-go"]').count(),0);
   await page.evaluate(async () => { T.core.state.day=5; await T.openMap(); });
   await page.waitForSelector('[data-test="pin-naru"]');
+  assert.equal(await page.evaluate(() => T.spots.isTemporaryClosed(T.spots.SPOTS.find(s => s.id === "naru"))), false);
   assert.equal(await page.locator('[data-test="pin-naru"] .pin-status').count(),0);
   await page.locator('[data-test="pin-naru"]').click(); await page.locator('[data-test="map-go"]').click();
   assert.equal(await page.evaluate(() => T.mapPromise),"naru");

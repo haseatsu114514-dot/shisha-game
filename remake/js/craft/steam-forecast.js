@@ -19,19 +19,23 @@ export function buildSteamWeather(cs) {
   ]);
 }
 
-export function buildSteamTemperature(cs) {
+export function buildSteamTemperature(cs, duration = 0) {
   const thermometer = buildThermometer({ cs, compact: true, width: 64, height: 360 });
+  if (duration) thermometer.range(steamTemperatureRange(cs, duration));
   const state = el("span.pull-state");
   const read = el("div.pull-read.steam-temperature-read", [state]);
   thermometer.root.append(read);
+  let lastTemp = NaN, lastBands = null, shownText = null, shownTone = null;
   return { ...thermometer, update(temp) {
     thermometer.update(temp);
     const bands = temperatureBands(cs);
+    if (temp === lastTemp && bands === lastBands) return;
+    lastTemp = temp; lastBands = bands;
     // 毎フレーム呼ばれるので、変わった時だけ書く（同じ文字でも書くとページ全体の再計算が走って重い・CRN）
     const text = thermometer.root.getAttribute("aria-valuetext");
-    if (state.textContent !== text) state.textContent = text;
+    if (shownText !== text) { shownText = text; state.textContent = text; }
     const tone = temp >= DANGER_TEMP ? "danger" : isRainbowTemperature(temp, bands) ? "optimal" : isIdealTemperature(temp, bands) ? "ok" : temp > bands.ideal[1] ? "hot" : "cool";
-    if (read.dataset.tone !== tone) read.dataset.tone = tone;
+    if (shownTone !== tone) { shownTone = tone; read.dataset.tone = tone; }
   } };
 }
 

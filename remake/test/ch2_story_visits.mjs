@@ -30,7 +30,7 @@ const mocks = {
     earnStat: (id, n) => { state.growth.push([id, n]); }, gainAffinity: (id, n) => { state.affinity.push([id, n]); },
     visitAffinity: kind => ({ story: 16, talk: 8 })[kind] }, // 来店の好感度（AFB01）
   "remake/js/core/ui.js": { withScenePreparation: task => task, imageReady: async () => true, setBg: async () => {}, toast: () => {} },
-  "remake/js/core/audio.js": { preloadBgm: () => {} },
+  "remake/js/core/audio.js": { preloadBgm: () => {}, silenceBgm: () => assert.fail("通常の来店ではBGMを消さない") },
   "remake/js/vn/engine.js": { play: async (id, opts) => {
     played.push([id, opts?.bg || null]);
     if (mode === "cancel" && id === "ch2_naru_window") return { cancelled: true };
@@ -62,7 +62,6 @@ const mocks = {
   "remake/js/core/growth.js": { consultLessons: async id => { lessons.push(id); return []; },
     gainExp: (base, { key, tag }) => { state.growth.push([base, key, tag]); } },
   "remake/js/core/chapter-data.js": { readDialogues: async () => ({}) },
-  "remake/js/core/ryuji-visit.js": { kuraudoStickerDue: () => false },
   "remake/js/core/affinity-stages.js": { AGEHA_AFFINITY_VISITS: [], CH2_VISIT_STORIES: {}, ch2VisitDone: () => false, ch2VisitReady: () => true },
   "remake/js/chapters/ch2-craft-prep.js": { craftPrepDue: () => prepDue, offerCraftPrep: async () => ({ used: true, exerted: true }) },
   // 通いの続き（#3097）。段の判定と記録は visit_chains.mjs が実物で確かめる。ここは来店の分岐と精算だけ
@@ -70,7 +69,7 @@ const mocks = {
     playChainStage: async (due, read) => !!(await read(due.stage.id)) },
 };
 const REAL = ["remake/js/chapters/ch2-preparation.js", "remake/js/chapters/ch2-story.js", "remake/js/chapters/ch2-story-data.js", "remake/js/chapters/ch2-outings.js",
-  "remake/js/core/bond-after.js"]; // ♥5後の会話（#3693）の判定は実物。台本の読み込みは上の chapter-data の差し替えを使う
+  "remake/js/core/bond-after.js", "remake/js/core/ryuji-visit.js"]; // ♥5後の会話（#3693）の判定は実物。台本の読み込みは上の chapter-data の差し替えを使う
 const modules = new Map([["remake/js/core/state.js", statePort]]);
 async function moduleAt(p) {
   if (modules.has(p)) return modules.get(p);

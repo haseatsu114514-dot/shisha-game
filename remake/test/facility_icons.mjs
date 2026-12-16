@@ -16,7 +16,7 @@ for (const data of [bytes, copy]) {
   assert.equal(createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), '76fea0c4c5d0fd46364b9ed5df5fa0826d11eda4');
 }
 assert.deepEqual(Object.entries(FACILITY_ICONS).map(([id, { label }]) => [id, label]),
-  [['rojiura_cinema', '路地裏シネマ'], ['kannondo', '観音堂'], ['home', '自宅'], ['kohaku', '喫茶こはく'], ['axe_bar', '斧投げBar'],
+  [['tournament_hall', '県大会ホール'], ['rojiura_cinema', '路地裏シネマ'], ['kannondo', '観音堂'], ['home', '自宅'], ['kohaku', '喫茶こはく'], ['axe_bar', '斧投げBar'],
     ['choizap', 'サクッとジム'], ['trpg_bar', 'ボドゲカフェ'],
     // MPI（2026-11-02 オーナー採用）: 1枚ずつの透過 WebP
     ['tokyo_park', '東京の公園'], ['mukai_back_room', 'mukaiの奥の部屋'], ['mukai_attic', 'mukaiの屋根裏'], ['smartphone', 'スマホ'],
@@ -90,6 +90,13 @@ for (const [id, entry] of Object.entries(FACILITY_ICONS).filter(([, e]) => e.ext
   for (const [other,b] of extraBounds.entries()) if (other !== index) assert(x+w <= b[0] || x >= b[2] || y+h <= b[1] || y >= b[3], 'Supplement neighbor leaks');
 }
 assert(fs.statSync(new URL('../../assets/ui/map-facilities-extra-579.webp', import.meta.url)).size < 512000);
+// Pillow は SVG 非対応。ホールの透明な外周とバッジの位置は browser/facility_icons.mjs で描画して検査する。
+const hall = FACILITY_ICONS.tournament_hall;
+assert.equal(hall.src, new URL('../../assets/ui/map-tournament-hall.svg', import.meta.url).href);
+assert.deepEqual(hall.sheetSize, [64, 64]);
+assert.deepEqual(hall.rect, [0, 0, 64, 64]);
+assert(fs.statSync(new URL(hall.src)).size < 160000);
+const rasterEntries = Object.entries(FACILITY_ICONS).filter(([id]) => id !== 'tournament_hall');
 // A transparent rectangular corner is not a valid event attachment point.
 const anchors = spawnSync('python3', ['-c', `
 from PIL import Image
@@ -102,10 +109,10 @@ for entry in json.loads(sys.argv[3]).values():
  assert all(a.getpixel((xx,y))<128 for xx in range(x+1,left+w)), 'anchor is inside the artwork rather than at its right contour'
 `, new URL('../../assets/ui/map-facilities-579.png', import.meta.url).pathname,
 new URL('../../assets/ui/map-facilities-extra-579.webp', import.meta.url).pathname,
-JSON.stringify(Object.fromEntries(Object.entries(FACILITY_ICONS).map(([id, e]) => [id, { ...e, path: e.src ? new URL(e.src).pathname : null }])))], { encoding: 'utf8' });
+JSON.stringify(Object.fromEntries(rasterEntries.map(([id, e]) => [id, { ...e, path: e.src ? new URL(e.src).pathname : null }])))], { encoding: 'utf8' });
 assert.equal(anchors.status, 0, anchors.stderr);
 // 単独画像は定義と同じ寸法で、外周1pxが完全に透明。
-const singles = Object.entries(FACILITY_ICONS).filter(([, e]) => e.src && e.src !== new URL('../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href);
+const singles = rasterEntries.filter(([, e]) => e.src && e.src !== new URL('../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href);
 assert.equal(singles.length, 21);
 const singleCheck = spawnSync('python3', ['-c', `
 from PIL import Image

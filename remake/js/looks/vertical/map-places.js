@@ -46,7 +46,7 @@ const HOME_PINS = {
 const SQUARE_PINS = {
   // 第1章（橙須）。昼 v3-5・夜はその照明違い
   home: {
-    station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [32, 38],
+    station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [67, 22],
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },

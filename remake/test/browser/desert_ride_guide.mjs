@@ -22,8 +22,13 @@ await suite("desert-ride-guide", async check => {
       assert.equal(await cue.isVisible(), false, "regaining speed clears immediately");
       await page.evaluate(() => { const r = window.__desertRide; r.game.speed = 8; r.redraw(); });
       assert.equal(await cue.isVisible(), false, "the next low-speed period needs a fresh wait");
-      await cue.waitFor({ state: "visible" });
-      await page.evaluate(() => window.__desertRide.setSpeedUp(1));
+      // 案内が見えた瞬間に走りを止めてから測る（測る前にコースが進むと、速さが戻って案内が消える）
+      await page.waitForFunction(() => {
+        const node = document.querySelector('[data-test="desert-return-cue"]');
+        if (!node || node.hidden || !node.getBoundingClientRect().width) return false;
+        window.__desertRide.setSpeedUp(1); window.__desertRide.pause(true);
+        return true;
+      });
       const box = await cue.boundingBox(), stage = await page.locator("#stage").boundingBox();
       assert(box.x >= stage.x && box.x + box.width <= stage.x + stage.width);
       assert.equal(await page.locator(t("action-cue")).isVisible(), false, "Space lesson only appears in practice");

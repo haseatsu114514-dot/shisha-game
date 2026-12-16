@@ -83,19 +83,24 @@ await suite("mix-temperature", async check => {
       addFlavorStock("white_gummy_bear", 12);
       addFlavorStock("death_by_ice", 12);
       QA.cs.staffPractice = true;
-      QA.core.state.owned.push("hagal_80beat", "rokuro_wan");
-      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false } };
-      QA.run = QA.steps.stepSetup(QA.cs).then(() => QA.steps.stepMix(QA.cs));
+      QA.core.state.owned.push("hagal_80beat", "rokuro_wan", "rokuro_wan_phunnel");
+      QA.cs.rokuroPieces = { wan: { grade: "S", warped: false }, wan_phunnel: { grade: "B", warped: false } };
+      const { stepPanel } = await import("./js/craft/session.js");
+      QA.run = QA.steps.pickEquipment(stepPanel("setup", "機材 ハガル"), QA.cs, "bowl").then(() => QA.steps.stepMix(QA.cs));
     });
     const selector = id => page.locator(`[data-test="vt-${id}"]`);
     const add = id => selector(`mix-select-${id}`);
     const comparison = selector("gear-compare");
     await comparison.locator("summary").waitFor();
+    assert.equal(await page.locator('[data-test="opt-rokuro_wan"] .equipment-family').innerText(), "ストレート");
+    assert.equal(await page.locator('[data-test="opt-rokuro_wan_phunnel"] .equipment-family').innerText(), "ファンネル");
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
     // 雲窯の器は評価で広さが変わらない（2026-12-02 RKR14。椀は ×0.96 で、店のハガルより狭い）
-    assert.match(await comparison.locator("li").filter({ hasText: "雲窯の椀" }).textContent(), /適温の幅 1.04 → 1倍/);
+    for (const name of ["雲窯の椀ハガル", "雲窯の椀ファンネル"]) {
+      assert.match(await comparison.locator("li").filter({ hasText: name }).textContent(), /適温の幅 1.04 → 1倍/);
+    }
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();
@@ -205,6 +210,7 @@ await suite("mix-temperature", async check => {
       await page.evaluate(() => { QA.run = QA.pull.runCare(QA.cs, { round: 1 }); });
       await page.locator('[data-test="care-coals"]').waitFor(); await expectBands(page, preview.t);
       await page.locator('[data-test="care-coal-0"]').click();
+      await page.locator('[data-test="care-confirm"]').click();
       // 大会の調整は交換のあと「吸って調整する？」を挟む（#4884）。0個のまま一口吸って温度を測る。
       await page.locator('[data-test="care-pull"]').click();
       await keep(page);
@@ -332,7 +338,11 @@ await suite("mix-temperature", async check => {
         await QA.session.openBench(cs).ready;
         QA.run = care ? QA.pull.runCare(cs) : QA.pull.runPull(cs);
       }, { care, band });
-      if (care) await page.locator('[data-test="care-coal-0"]').click();
+      if (care) {
+        await page.locator('[data-test="care-coal-0"]').click();
+        await page.locator('[data-test="care-confirm"]').click();
+        await page.locator('[data-test="care-pull"]').click();
+      }
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();
       await page.locator(".pull-state").filter({ hasText: band === "low" ? /適温・低/ : /適温・高/ }).waitFor();
       await assertFits(page, ".pull-read");

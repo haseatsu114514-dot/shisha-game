@@ -38,7 +38,7 @@ const ports = {
   staffFlavors: () => [], staffStock: () => 0,
 };
 const ctx = vm.createContext({ console, queueMicrotask, AbortController });
-const actual = new Set(['core/shift-pay.js', 'core/chapter-features.js', 'core/stat-step-tables.js', 'daily/home-rig.js', 'core/home-rig-pick.js', 'daily/tonari.js', 'daily/tsumugi-schedule.js', 'core/bond-after.js', 'core/chapter-data.js']);
+const actual = new Set(['core/shift-pay.js', 'core/chapter-features.js', 'core/stat-step-tables.js', 'daily/home-rig.js', 'core/home-rig-pick.js', 'core/rules.js', 'daily/tonari.js', 'daily/tsumugi-schedule.js', 'core/bond-after.js', 'core/chapter-data.js']);
 const modules = new Map();
 function get(id) {
   if (!modules.has(id)) modules.set(id, new vm.SourceTextModule(fs.readFileSync(new URL(id, root), 'utf8'), { context: ctx, identifier: id }));
@@ -75,13 +75,14 @@ for (const chapter of chapters) {
   for (const feature of ['earlyHomeRig', 'baitoCameos']) assert.equal(features.chapterFeatureEnabled(chapter, feature), chapter === 1);
 }
 assert.equal(features.chapterFeatureEnabled(1, 'unknown'), false);
-// DAY1/2/13/14, partial/full rest, old ownership including pro-only: exact old gift window.
+// 貸し出しの期間と休みの判定は同じ。自分の台を先に持っていたらミャアを借りない。
 for (const chapter of chapters) for (const day of [1, 2, 13, 14])
-  for (const owned of [[], [rig.SUMI_RIG], [rig.PRO_RIG]]) for (const rest of [undefined, { fullDay: false }, { fullDay: true }]) {
+  for (const owned of [[], [rig.SUMI_RIG], [rig.PRO_RIG], ["stand_stainless"]]) for (const rest of [undefined, { fullDay: false }, { fullDay: true }]) {
     reset({ chapter, day, owned, restDay: rest });
     DB.dialogues[rig.RIG_SCENE] = {};
     const before = JSON.stringify(state);
-    const due = chapter === 1 && day >= 2 && day < 14 && !rest?.fullDay && !owned.includes(rig.SUMI_RIG);
+    const eligible = chapter === 1 && day >= 2 && day < 14 && !rest?.fullDay;
+    const due = eligible && owned.length === 0;
     await rig.giveEarlyHomeRig();
     assert.equal(state.owned.includes(rig.SUMI_RIG), due || owned.includes(rig.SUMI_RIG));
     if (due) {
@@ -91,7 +92,12 @@ for (const chapter of chapters) for (const day of [1, 2, 13, 14])
       assert.equal(state.money, 20000); assert.equal(state.stamina, 100);
       const received = JSON.stringify(state); await rig.giveEarlyHomeRig();
       assert.equal(JSON.stringify(state), received); assert.equal(saves.length, 1);
-    } else { assert.equal(JSON.stringify(state), before); assert.equal(trace.length, 0); assert.equal(saves.length, 0); }
+    } else {
+      const expected = JSON.parse(before);
+      if (eligible && !owned.includes(rig.SUMI_RIG)) expected.flags._sumi_rig_returned = true;
+      assert.equal(JSON.stringify(state), JSON.stringify(expected));
+      assert.equal(trace.length, 0); assert.equal(saves.length, 0);
+    }
     cases++;
   }
 reset(); await rig.giveEarlyHomeRig(); // Missing gift dialogue still grants/saves, as before.

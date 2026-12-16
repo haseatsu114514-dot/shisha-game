@@ -4,6 +4,235 @@ import { RACE, CUE, WHIP, PLAYER, PACK, DRAFT, DUEL, createRace, stepRace, press
   draftTarget, whipDrain, staminaRecovery, finishMargins, inSpurt,
   gradeOf, GRADES, RANK_POINTS, RIVAL_PROFILES, POLICIES, CAMEL_CUPS, camelMastered, camelExpert } from "../js/minigames/camel-race-model.js";
 
+import { createRace as createChase, step, pilotInput, scoreState, call, whip } from "../camel-astra/model.js";
+
+import { createTraining } from "../camel-astra/training.js";
+import { duelLanes, finishView, PHOTO } from "../camel-astra/track.js";
+
+// 実技は入力を待ち、本番の判定で超加速を１回決める。完走や採点には進まない。
+{
+  const lesson = createTraining();
+  const s = lesson.race;
+  function waitForInput(phase) {
+    for (let i = 0; i < 600; i++) if (!lesson.advance(1 / 120)) break;
+    assert.equal(lesson.phase, phase);
+    const snapshot = structuredClone(s);
+    for (let i = 0; i < 120; i++) assert(!lesson.advance(1 / 120));
+    assert.deepEqual(s, snapshot);
+  }
+  lesson.speak();
+  assert.equal(s.badCalls, 0);
+  waitForInput("voice");
+  lesson.speak();
+  lesson.speak();
+  waitForInput("whip");
+  assert.equal(s.perfect, 1);
+  const stamina = s.stamina;
+  whip(s, true);
+  waitForInput("release");
+  assert(s.stamina < stamina);
+  whip(s, false);
+  waitForInput("duel");
+  assert.equal(s.duel.id, "kamal");
+  // 指を離してしまった場合にも押し直して成功できる。
+  for (let attempt = 0; attempt < 3; attempt++) {
+    whip(s, true);
+    waitForInput("duel");
+    assert(lesson.canCall());
+    if (attempt === 2) lesson.speak();
+    whip(s, false);
+    s.boosting = false;
+  }
+  waitForInput("done");
+  assert.equal(s.perfect, 2);
+  assert.equal(s.events.filter(event => event === "breakthrough").length, 1);
+  assert(!s.done && s.finishedAt === null);
+}
+
+// 誰に寄っても、奥からカマル、リーフ、サブール、ハビーバ。ズーム途中も交差しない。
+{
+  const race = createChase();
+  const start = duelLanes(race, -1, 0);
+  assert.deepEqual(race.rivals.map(r => r.id), ["kamal", "reef", "sabur"]);
+  for (let rival = 0; rival < 3; rival++) {
+    const other = (rival + 1) % 3;
+    for (const gap of [-14, -11, -8, 0, 8, 11, 14]) {
+      race.rivals[other].distance = race.distance + gap;
+      let previous = start;
+      for (let i = 0; i <= 40; i++) {
+        const lanes = duelLanes(race, rival, i / 40);
+        for (const [j, lane] of lanes.entries()) {
+          if (j > 0) assert(lane.foot > lanes[j - 1].foot);
+          if (i > 0) assert(lane.size > previous[j].size, "ズーム中は4頭とも拡大");
+          if (j === 3 || j === rival) {
+            assert.equal(lane.opacity, 1);
+          } else {
+            if (i > 0) assert(lane.opacity < previous[j].opacity);
+            const meters = Math.abs(race.rivals[j].distance - race.distance);
+            const opacity = meters <= 8 ? 0.30 : meters === 11 ? 0.15 : 0;
+            assert(Math.abs(lane.opacity - (1 - (1 - opacity) * i / 40)) < 1e-8);
+          }
+        }
+        previous = lanes;
+      }
+      assert.deepEqual(duelLanes(race, rival, 0), start);
+    }
+    race.rivals[other].distance = race.distance;
+  }
+}
+
+// 同じ刻みの中で２頭がゴールしても、先に通った瞬間の鼻先の差を写す。
+for (const playerFirst of [true, false]) {
+  const s = createChase();
+  const rival = s.rivals[0];
+  s.distance = s.length - (playerFirst ? 0.04 : 0.1);
+  rival.distance = s.length - (playerFirst ? 0.1 : 0.04);
+  s.speed = rival.speed = 20;
+  step(s, 1 / 120);
+  assert(s.done);
+  assert.equal(s.won, playerFirst);
+  assert.equal(s.photo.t, Math.min(s.finishedAt, rival.finishedAt));
+  const snapshot = structuredClone(s);
+  for (const height of [248, 318, 470, 574]) {
+    const start = finishView(s, height, 0, false);
+    const shot = finishView(s, height, PHOTO.shutter, false);
+    const end = finishView(s, height, PHOTO.end, false);
+    assert.deepEqual(shot.lanes.map(r => r.id), ["kamal", "player"]);
+    const winner = playerFirst ? 1 : 0;
+    assert(!start.crossed && shot.crossed && shot.scale > start.scale);
+    let previous = start;
+    for (let frame = 1; frame <= 30; frame++) {
+      const next = finishView(s, height, PHOTO.shutter * (frame / 30), false);
+      assert(next.lanes[winner].nose > previous.lanes[winner].nose, "寄りの途中で鼻先が後ろに戻らない");
+      previous = next;
+    }
+    assert(end.lanes[winner].nose > shot.lanes[winner].nose);
+    assert(shot.lanes[winner].nose > shot.lanes[1 - winner].nose);
+    assert(Math.abs(shot.lanes[1].meters - shot.lanes[0].meters - s.margin) < 1e-9);
+    assert.equal(shot.lanes[winner].nose, shot.line);
+    const approach = finishView(s, height, PHOTO.shutter - 0.3, false);
+    const reveal = finishView(s, height, PHOTO.reveal, false);
+    assert(approach.line - approach.lanes[winner].nose < 15, "線に届く前に減速する");
+    assert(reveal.lanes[winner].nose > shot.line && reveal.lanes[winner].nose < 390, "発表時にも先着の鼻先が見える");
+    assert(reveal.t > shot.t && end.t > reveal.t);
+    assert(end.line < shot.line, "通過後にカメラが追う");
+    for (const r of end.lanes) assert(r.nose - end.scale * 270 > 390, "２頭とも画面の右へ走り抜ける");
+    for (let frame = 1; frame <= 30; frame++) {
+      const next = finishView(s, height, PHOTO.shutter + frame / 30, false);
+      assert(next.lanes[winner].nose > next.lanes[1 - winner].nose, "通過後に着順が逆転しない");
+      assert(next.lanes.every((r, i) => r.nose > previous.lanes[i].nose), "ゴールで静止しない");
+      previous = next;
+    }
+    assert.deepEqual(finishView(s, height, 0, true), shot);
+    assert.deepEqual(finishView(s, height, PHOTO.end, true), shot);
+  }
+  assert.deepEqual(s, snapshot);
+}
+
+// 接戦扱いの境界でも２頭の顔を画面内に収め、先頭が単独なら１頭で通過する。
+{
+  const s = createChase();
+  s.distance = s.length - 0.02;
+  s.rivals[0].distance = s.length - PHOTO.threshold;
+  s.speed = s.rivals[0].speed = 20;
+  step(s, 1 / 120);
+  const start = finishView(s, 574, 0, false);
+  assert.equal(start.lanes.length, 2);
+  assert(start.lanes.every(r => r.nose > 50 * start.scale && r.nose < start.line));
+  const next = finishView(s, 574, PHOTO.shutter, false);
+  assert(next.lanes.every((r, i) => r.nose > start.lanes[i].nose));
+  s.photo.lanes.find(r => r.id === "kamal").distance = s.length - PHOTO.threshold;
+  const solo = finishView(s, 574, PHOTO.shutter, false);
+  assert.deepEqual(solo.lanes.map(r => r.id), ["player"]);
+  assert.equal(solo.lanes[0].nose, solo.line);
+}
+
+// 表情用のスタミナはそれぞれの走りに合わせて消耗・回復する。速度にも着順にも影響させない。
+{
+  const race = createChase();
+  const reference = createChase();
+  assert(race.rivals.every(r => r.stamina === 100));
+  let recovery = false;
+  for (let i = 0; i < 120 * 100 && !race.done; i++) {
+    const previous = race.rivals.map(r => r.stamina);
+    for (const r of reference.rivals) r.stamina = 0;
+    for (const s of [race, reference]) {
+      pilotInput(s, "perfect");
+      step(s, 1 / 120);
+    }
+    race.rivals.forEach((r, j) => {
+      assert(r.stamina >= 0 && r.stamina <= 100);
+      if (r.stamina > previous[j]) recovery = true;
+      assert.equal(r.distance, reference.rivals[j].distance);
+    });
+  }
+  assert(recovery && race.done);
+  assert(race.rivals.every(r => r.stamina < 50));
+  assert.equal(new Set(race.rivals.map(r => Math.round(r.stamina))).size, 3);
+  assert.deepEqual(scoreState(race), scoreState(reference));
+}
+
+// 競り合いでムチ加速中の PERFECT だけが超加速。1つの合図は1回まで。
+{
+  function attempt({ duel = true, held = true, stamina = 100, delay = 0 } = {}) {
+    const race = createChase();
+    race.t = race.cue.at + delay - 1 / 120;
+    if (duel) race.duel = { id: "kamal", start: 1, end: 4 };
+    race.stamina = stamina;
+    whip(race, held);
+    step(race, 1 / 120);
+    race.events.length = 0;
+    call(race);
+    call(race);
+    return race;
+  }
+  const success = attempt();
+  assert.deepEqual(success.events, ["perfect", "breakthrough"]);
+  assert.deepEqual(attempt({ delay: .2 }).events, ["good"]);
+  for (const options of [{ duel: false }, { held: false }, { stamina: 0 }]) {
+    const normal = attempt(options);
+    assert.deepEqual(normal.events, ["perfect"]);
+    assert(normal.surge < success.surge);
+  }
+}
+
+// 本編で使う縦画面のレースから、既存の大会・記録・認定へつなぐ。
+for (const [index, cup] of CAMEL_CUPS.entries()) {
+  for (const policy of ["perfect", "spam", "none"]) {
+    const race = createChase(Math.max(0, index - 1), 7, cup);
+    assert.equal(scoreRace(scoreState(race)), null, "do not score a cancelled race");
+    assert.equal(race.length, cup.length);
+    assert.equal(race.finalFrom, cup.length / 4);
+    assert.equal(race.rivals.find(r => r.id === "kamal").name, "カマル");
+    for (let frame = 0; frame < 120 * 100 && !race.done; frame++) {
+      pilotInput(race, policy);
+      step(race, 1 / 120);
+      race.events.length = 0;
+    }
+    assert(race.done);
+    assert.equal(new Set(race.order).size, 4);
+    const photo = finishView(race, 318, PHOTO.shutter, false);
+    const first = photo.lanes.find(r => r.id === race.order[0]);
+    assert(Math.abs(first.meters - race.length) < 1e-9);
+    assert(photo.lanes.every(r => r.nose <= first.nose));
+    if (race.margin > 2.5) assert.equal(photo.lanes.length, 1, "大差なら１着だけに寄る");
+    const score = scoreRace(scoreState(race));
+    assert.equal(score.cup, cup.id);
+    assert.equal(score.rank, race.order.indexOf("player") + 1);
+    assert.equal(score.time, race.finishedAt);
+    if (policy === "perfect") {
+      assert.equal(score.rank, 1);
+      assert(score.stats.duels > 0);
+      assert.equal(score.stats.spam, 0);
+      if (cup.id === "standard") assert(camelMastered(score));
+      if (cup.id === "expert") assert(camelExpert(score));
+    } else {
+      assert.equal(score.rank, 4);
+      if (policy === "spam") assert(score.stats.spam > 0);
+    }
+  }
+}
+
 // 同じ seed なら同じレース。違う seed なら輪の間隔とライバルの個体差が変わる。
 {
   const a = simulateRace({ seed: 7, policy: "perfect" }), b = simulateRace({ seed: 7, policy: "perfect" });

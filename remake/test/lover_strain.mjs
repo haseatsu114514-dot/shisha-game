@@ -6,7 +6,7 @@ import { STRAIN_IDS, STRAIN_REMOTE_IDS, STRAIN_SIGN1, STRAIN_SIGN2, STRAIN_TALK,
   STRAIN_TALK_GAP, STRAIN_TALK_REST, STRAIN_KEEP_VALUE, STRAIN_EXCUSE_VALUE, STRAIN_SCENES, STRAIN_OUTCOME_FLAGS,
   strainRecord, strainOf, strainLovers, strainPaused, strainDrift, addStrain, easeStrain, strainCause, strainUnread, syncStrain,
   tickStrain, strainTalkPick, endLoverRelation, settleStrainTalk, strainSuspect, strainVisit, strainSignMessage,
-  strainTalkScenes, joinStrainScenes, strainReunionPick, deferStrainReunion, settleStrainReunion,
+  strainTalkScenes, joinStrainScenes, strainReunionPick, deferStrainReunion, settleStrainReunion, priorRelationLime,
   STRAIN_REUNION_WAIT, STRAIN_REUNION_DAYS, STRAIN_REUNION_FLAG } from "../js/core/lover-strain.js";
 import { FLAG_EXACT_RULES, STATE_KEY_RULES } from "../js/core/carry.js";
 
@@ -77,6 +77,18 @@ const border = { ...save(["hiyori"], { chapter: 2, day: 1 }), inbox: [{ ...morni
 assert.equal(strainUnread(border, "hiyori"), false);
 border.day = 2;
 assert.equal(strainUnread(border, "hiyori"), true);
+const anniversary = save(["noor"], { day: 15 });
+syncStrain(anniversary);
+addStrain(anniversary, "noor", 2, "decline");
+const card = { ...morning("noor", 10), id: "_lover_anniv_noor_n10" };
+anniversary.inbox.push(card);
+assert.equal(strainUnread(anniversary, "noor"), false, "Unopened anniversaries never count as neglect");
+tickStrain(anniversary);
+assert.equal(strainOf(anniversary, "noor"), 2);
+Object.assign(card, { read: true, replyState: "replied" });
+card.msg.replies = [{ text: "ありがとう" }];
+syncStrain(anniversary);
+assert.equal(strainOf(anniversary, "noor"), 2, "Anniversaries do not change strain in either direction");
 ghost.day = 1;
 const ghostEvents = run(ghost, 23);
 assert.equal(strainOf(ghost, "hiyori"), 10.5, "Half a point for each morning the message stays unopened");
@@ -234,6 +246,20 @@ ex.day = 30;
 settleStrainTalk(ex, "tsumugi", "end");
 Object.assign(ex, { chapter: 3, day: 1 });
 assert.equal(strainReunionPick(ex), null, "Only once per lover: the second goodbye is final");
+const last = save(["noor"], { chapter: 5, day: 70, flags: { _elapsed_calendar: true } });
+settleStrainTalk(last, "noor", "end");
+last.day += 13;
+assert.equal(strainReunionPick(last), null, "No reunion on the thirteenth day");
+last.day++;
+last.flags._story_shuraba_unresolved = true;
+assert.equal(strainReunionPick(last), null);
+delete last.flags._story_shuraba_unresolved;
+assert.equal(strainReunionPick(last), "noor", "The final chapter gives a chance after fourteen days");
+assert.equal(settleStrainReunion(last, "noor"), true);
+last.lovers.push("noor");
+settleStrainTalk(last, "noor", "end");
+last.day += 14;
+assert.equal(strainReunionPick(last), null, "The final chapter also limits reunions to one");
 const legacy = { ...save([], { day: 5 }), loverStrain: { by: { rio: { ex: 2 } } } };
 legacy.flags._friend_rio = true;
 assert.equal(strainReunionPick(legacy), null);
@@ -241,6 +267,31 @@ legacy.day = 2 + STRAIN_REUNION_DAYS;
 assert.equal(strainReunionPick(legacy), "rio", "A record without its chapter waits two weeks instead");
 delete legacy.flags._friend_rio;
 assert.equal(strainReunionPick(legacy), null, "Only someone who really went back to friends");
+
+// ---- 復縁後のすれ違いは新しいやり取りから数える（#5271: 別れのきっかけになった一通が翌朝から再度カウントされる問題）
+const cycle = save(["tsumugi"], { day: 10 });
+const old = morning("tsumugi", 8); // 別れのきっかけになった未読の一通
+cycle.inbox.push(old);
+cycle.day = 10 + STRAIN_UNREAD_DAYS;
+assert.equal(strainUnread(cycle, "tsumugi"), true, "Before the breakup, the unopened message counts");
+addStrain(cycle, "tsumugi", 10, "unread");
+settleStrainTalk(cycle, "tsumugi", "end");
+Object.assign(cycle, { chapter: 2, day: 1 });
+assert.equal(settleStrainReunion(cycle, "tsumugi"), true);
+cycle.lovers.push("tsumugi"); delete cycle.flags._friend_tsumugi; // rejoinLover と同じ後処理
+assert.equal(priorRelationLime(old), true, "Her earlier messages are marked as the previous relationship's");
+assert.equal(old.read, false, "Not silently marked as read");
+assert.equal(old.msg.messages[0], "おはよう", "The text itself is untouched and stays readable");
+cycle.day = 5;
+assert.equal(strainUnread(cycle, "tsumugi"), false, "The old message no longer counts after the reunion");
+tickStrain(cycle);
+assert.equal(strainOf(cycle, "tsumugi"), 0, "The morning after adds nothing for the old message");
+const fresh = { ...morning("tsumugi", cycle.day), chapter: 2 };
+cycle.inbox.push(fresh);
+assert.equal(priorRelationLime(fresh), false);
+assert.equal(strainUnread(cycle, "tsumugi"), false, "The day a new message arrives is not neglect");
+cycle.day += STRAIN_UNREAD_DAYS;
+assert.equal(strainUnread(cycle, "tsumugi"), true, "A new message left unopened counts as usual");
 assert.ok(FLAG_EXACT_RULES.some(([name, kind]) => name === STRAIN_REUNION_FLAG && kind === "person"));
 
 // ---- 保存: 周回では持ち越さない。壊れた値は空から

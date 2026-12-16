@@ -64,10 +64,10 @@ function trpgAssetUrls({ manifest, tableTalk, tutorialLines = [] }, scenarios) {
     s.cast.forEach(c => {
       urls.add(portraitUrl(manifest, c.id));
     });
-    const gm = s.cast.find(c => c.part === "GM")?.id;
+    const gm = s.cast.find(c => c.part === "GM");
     s.dialogues.forEach(d => d.lines.forEach(l => {
       urls.add(portraitUrl(manifest, l.speaker, l.face));
-      if (l.speaker === gm && !/卓の会話$|はじめての人へ|場面/.test(String(l?.role ?? ""))) {
+      if (!gm?.costumeRole && l.speaker === gm?.id && !/卓の会話$|はじめての人へ|場面/.test(String(l?.role ?? ""))) {
         const npcId = npcIdFor(l);
         if (npcId) urls.add(npcPortraitUrl(npcId));
       }
@@ -85,8 +85,8 @@ export async function preloadTrpgAssets(resources, scenario, { signal } = {}) {
   if (signal?.aborted) throw signal.reason || new DOMException("Aborted", "AbortError");
 }
 
-export async function loadTrpgShelf({ signal } = {}) {
-  const shared = await loadTrpgClubResources({ signal });
+export async function loadTrpgShelf({ signal, shared = null } = {}) {
+  shared ||= await loadTrpgClubResources({ signal });
   return { ...shared, scenarios: shared.catalog.scenarios.map(({ id, shelf }) => ({ id, ...shelf })) };
 }
 
@@ -108,7 +108,7 @@ export async function loadTrpgLibrary({ signal, scenarioId = null, preloadAssets
   const tutorialLines = (tutorial?.lines || []).filter(l => people.has(l.speaker));
   const costumeFrames = Object.fromEntries((Array.isArray(frames) ? frames : []).filter(f => f?.face)
     .map(f => [f.scenario + "/" + f.character + "/" + f.role_id, f]));
-  const resources = { catalog, scenarios, characters, manifest, club, tableTalk, tutorialLines, costumeFrames };
+  const resources = { catalog, scenarios, characters, manifest, club, tableTalk, tutorialLines, practice: tutorial?.practice, costumeFrames };
   validateCast(resources, scenarios);
   if (preloadAssets) await Promise.all([...trpgAssetUrls(resources, scenarios)].map(url => preload(url, signal)));
   if (signal?.aborted) throw signal.reason || new DOMException("Aborted", "AbortError");

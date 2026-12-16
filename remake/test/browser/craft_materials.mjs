@@ -3,11 +3,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
 const shots = process.env.SHOTS;
-const ngMixes = JSON.parse(fs.readFileSync(new URL("../../../data/ng_mixes.json", import.meta.url), "utf8")).ng_mixes;
-const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
-const ngCase = ng => Object.fromEntries(ng.flavors.map(family => [
-  flavors.find(flavor => flavor.family === family && flavor.id !== family)?.id || family, 6,
-]));
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
 const click = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
@@ -89,6 +84,7 @@ await suite("craft-materials", async check => {
           const steps = await import("./js/craft/steps.js"), ui = await import("./js/core/ui.js");
           const s = core.newGame(); s.chapter = 5;
           s.owned.push("hagal_80beat", "suyaki_hagal");
+          s.equip.bowl = bowl;
           ui.clearScreen(); session.craftTest.auto = null;
           window.F = { core, steps, session, cs: session.newSession("tournament") };
           F.cs.orderFlavorIds = ["double_apple"];
@@ -96,7 +92,7 @@ await suite("craft-materials", async check => {
           F.beforeStock = JSON.stringify(s.flavorStock);
           F.running = (async () => { await steps.stepSetup(F.cs); await steps.stepMix(F.cs); })();
         }, bowl);
-        await click(page, `[data-test="opt-${bowl}"]`, touch);
+        assert.equal(await page.locator(`[data-test="opt-${bowl}"]`).count(), 0);
         const plus = '[data-test="mix-plus-double_apple"]', minus = '[data-test="mix-minus-double_apple"]';
         const ok = page.locator('[data-test="mix-ok"]');
         await ok.waitFor();
@@ -125,79 +121,83 @@ await suite("craft-materials", async check => {
         assert.equal(result.stock, result.beforeStock, "The supplied match leaf does not consume private stock");
       }
     }, { ...options, reducedMotion: "reduce" });
-    // #1906-2→#4198 C-32: 評価は毎回更新し、NG理由は確定後に発動した全件を表示する。
-    const ngSetup = async (page, ids, golden = false) => {
+    // 配合の種類や組み合わせだけでは点を下げず、確定前に黄金比の答えを見せない。
+    const mixSetup = async (page, ids, golden = false) => {
       await page.evaluate(async ({ ids, golden }) => {
         const core = await import("./js/core/state.js"), session = await import("./js/craft/session.js");
         const steps = await import("./js/craft/steps.js"), ui = await import("./js/core/ui.js");
         const { DB } = await import("./js/core/data.js");
         core.newGame();
-        if (golden) DB.recipes = [...DB.recipes, { id: "test_ng_golden", name: "NG併存fixture", flavors: ["mint", "vanilla"], golden: { mint: 1, vanilla: 1 } }];
+        if (golden) DB.recipes = [...DB.recipes, { id: "test_mix_golden", name: "黄金比fixture", flavors: ["mint", "vanilla"], ratio: { mint: 1, vanilla: 1 }, golden: { mint: 1, vanilla: 1 } }];
         const cs = session.newSession("drill");
         cs.equip.bowl = "suyaki_tsumugi"; cs.orderFlavorIds = ids;
         await session.openBench(cs).ready;
         ui.layers.toasts.replaceChildren();
-        window.NG?.observer?.disconnect();
+        window.MIX?.observer?.disconnect();
         const seen = [];
         const observer = new MutationObserver(records => {
           for (const r of records) for (const n of r.addedNodes) if (n.matches?.(".toast")) seen.push(n.textContent);
         });
         observer.observe(ui.layers.toasts, { childList: true });
-        window.NG = { core, cs, seen, observer, reasons: DB.ngMixes.map(ng => ng.text), run: steps.stepMix(cs).then(() => "done", e => e.name) };
+        window.MIX = { core, cs, seen, observer, run: steps.stepMix(cs).then(() => "done", e => e.name) };
       }, { ids, golden });
       await page.locator(`[data-test="mix-plus-${ids[0]}"]`).waitFor();
     };
     const changeGrams = async (page, id, grams) => {
       for (let i = 0; i < Math.abs(grams); i++) await click(page, `[data-test="mix-${grams > 0 ? "plus" : "minus"}-${id}"]`, touch);
     };
-    const ngNotices = page => page.evaluate(() => NG.seen.filter(text => NG.reasons.includes(text)));
-    await check(`${device}-ng-family-confirmation`, async page => {
-      assert.equal(ngMixes.length, 6, "Current NG catalog has six entries");
-      for (const [mix, expected, golden] of [
-        [{ mint: 6, vanilla: 6 }, 1, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, 1, false],
-        [{ mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6, coconut: 6 }, 3, false],
-        [{ dobaj_mint: 6, vanilla: 6 }, 1, true],
-        ...ngMixes.map(ng => [ngCase(ng), 1, false]),
+    const notices = page => page.evaluate(() => MIX.seen);
+    await check(`${device}-mix-family-confirmation`, async page => {
+      for (const [mix, golden] of [
+        [{ mint: 6, vanilla: 6 }, false],
+        [{ dobaj_mint: 6, vanilla: 6 }, false],
+        [{ mint: 2, dobaj_mint: 2, absal_mint: 2, vanilla: 6, coconut: 6 }, false],
+        [{ absal_double_apple: 6, coconut: 6 }, false],
+        [{ vanilla: 6, coconut: 6 }, false],
+        [{ absal_mint: 6, coconut: 6 }, false],
+        [{ blueberry: 6, pineapple: 6 }, false],
+        [{ pineapple: 6, double_apple: 6 }, false],
+        [{ dobaj_mint: 6, vanilla: 6 }, true],
       ]) {
-        await ngSetup(page, Object.keys(mix), golden);
+        await mixSetup(page, Object.keys(mix), golden);
         for (const [id, g] of Object.entries(mix)) await changeGrams(page, id, g);
-        assert.deepEqual(await ngNotices(page), [], "Changing grams must not reveal NG reasons");
-        assert.equal(await page.evaluate(() => NG.cs.mixInfo), null);
+        assert.deepEqual(await notices(page), [], "Changing grams must not reveal a golden ratio");
+        assert.equal(await page.evaluate(() => MIX.cs.mixInfo), null);
         await click(page, '[data-test="mix-ok"]', touch);
-        assert.equal(await page.evaluate(() => NG.run), "done");
-        const info = await page.evaluate(() => NG.cs.mixInfo);
-        assert.equal(info.ngReasons.length, expected, "All matching NG penalties remain in the evaluation");
-        // #4198 C-32: NG理由は発動した全件をトーストで知らせる（旧仕様は1件だけ）。
-        assert.deepEqual(await ngNotices(page), info.ngReasons, "Show every existing reason, not recipe/balance notes");
-        assert.equal(await page.locator("#toasts .toast").filter({ hasText: info.ngReasons[0] }).count(), 1);
+        assert.equal(await page.evaluate(() => MIX.run), "done");
+        const info = await page.evaluate(() => MIX.cs.mixInfo);
+        assert.equal(info.score, 90);
+        assert(!("ngReasons" in info));
         if (golden) {
           assert.equal(info.golden, "hit");
-          assert(await page.locator("#toasts .toast").filter({ hasText: "黄金比！" }).isVisible(), "Golden and NG notices coexist");
+          assert.equal((await notices(page)).length, 1);
+          assert(await page.locator("#toasts .toast").filter({ hasText: "黄金比！" }).isVisible());
+        } else {
+          assert.deepEqual(await notices(page), [], "No warnings for the choice of flavors");
         }
       }
     }, { ...options, reducedMotion: "reduce" });
-    await check(`${device}-ng-withdraw-and-cancel`, async page => {
-      await ngSetup(page, ["dobaj_mint", "vanilla", "lemon"]);
+    await check(`${device}-mix-withdraw-and-cancel`, async page => {
+      await mixSetup(page, ["dobaj_mint", "vanilla", "lemon"]);
       await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
       await changeGrams(page, "vanilla", -6); await changeGrams(page, "lemon", 6);
-      assert.deepEqual(await ngNotices(page), []);
+      assert.deepEqual(await notices(page), []);
       await click(page, '[data-test="mix-ok"]', touch);
-      assert.equal(await page.evaluate(() => NG.run), "done");
-      assert.deepEqual(await page.evaluate(() => NG.cs.mixInfo.ngReasons), [], "A removed NG mix must not leave a stale reason");
-      assert.deepEqual(await ngNotices(page), []);
+      assert.equal(await page.evaluate(() => MIX.run), "done");
+      assert.deepEqual(await page.evaluate(() => MIX.cs.mix), { dobaj_mint: 6, lemon: 6 }, "Only the final choice is confirmed");
+      assert.deepEqual(await notices(page), []);
 
-      await ngSetup(page, ["dobaj_mint", "vanilla"]);
+      await mixSetup(page, ["dobaj_mint", "vanilla"]);
       await changeGrams(page, "dobaj_mint", 6); await changeGrams(page, "vanilla", 6);
       const before = await storageSnapshot(page);
-      await page.evaluate(() => { NG.core.newGame(); NG.afterLoad = JSON.stringify(NG.core.state); });
-      // Load/new game invalidates this pending step; a late confirmation cannot report its old NG.
+      await page.evaluate(() => { MIX.core.newGame(); MIX.afterLoad = JSON.stringify(MIX.core.state); });
+      // Load/new game invalidates this pending step; a late confirmation cannot report its old mix.
       await click(page, '[data-test="mix-ok"]', touch);
-      assert.equal(await page.evaluate(() => NG.run), "AbortError");
-      assert.deepEqual(await ngNotices(page), []);
-      assert.equal(await page.evaluate(() => JSON.stringify(NG.core.state)), await page.evaluate(() => NG.afterLoad));
+      assert.equal(await page.evaluate(() => MIX.run), "AbortError");
+      assert.deepEqual(await notices(page), []);
+      assert.equal(await page.evaluate(() => JSON.stringify(MIX.core.state)), await page.evaluate(() => MIX.afterLoad));
       assert.deepEqual(await storageSnapshot(page), before);
-      assert.equal(await page.evaluate(() => NG.cs.mixInfo), null);
+      assert.equal(await page.evaluate(() => MIX.cs.mixInfo), null);
     }, { ...options, reducedMotion: "reduce" });
     await check(`${device}-packing`, async page => {
       await setup(page);
@@ -283,7 +283,7 @@ await suite("craft-materials", async check => {
       // #2937: 凡例・集計・採点の説明は「?」へ。基本画面には置かない。
       assert.equal(await page.locator(".foil-legend, .hr-score, .hr-combo, .hr-role").count(), 0, "Foil base screen must stay uncluttered");
       assert.equal(await page.locator('.bench-guide-extra[data-test="hole-guide"] li').count(), 6);
-      // 針は狙う目印の手前の端から 0.4秒×slow で重なる。押して、時計を進めてから離す。
+      // 針はリング開始時に15度手前。等速回転の理想時刻まで仮想時計を進めて押す。
       const slow = await page.evaluate(() => F.common.skill.slow(F.cs) * 1.3);
       const advance = ms => page.evaluate(async ms => {
         F.clock += ms;
@@ -302,16 +302,26 @@ await suite("craft-materials", async check => {
           await page.mouse.down(); await advance(ms); await page.mouse.up();
         }
       };
-      for (let k = 0; k < 12; k++) {
-        await advance(400 * slow);
+      const hold = 180;
+      const playRing = async (period, first, target, keyboard) => {
+        let elapsed = 0;
+        for (let k = first; k < 12; k++) {
+          const at = period / 24 + k * period / 12;
+          await advance(at - elapsed);
+          await pressAtMarker(target, keyboard);
+          elapsed = at + hold;
+        }
+      };
+      const pressAtMarker = async (target, keyboard) => {
         assert.equal(await page.locator(".foil-markers .foil-marker.next").count(), 1);
         const gap = await page.evaluate(() => {
           const a = document.querySelector(".foil-markers .next").getBoundingClientRect(), b = document.querySelector("[data-test=foil] .foil-cursor").getBoundingClientRect();
           return Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2);
         });
         assert(gap < 1, `Next marker disagrees with the scoring target: ${gap}px`);
-        await pressHold('[data-test="hole-punch"]', 250, true);
-      }
+        await pressHold(target, hold, keyboard);
+      };
+      await playRing(5760 * slow, 0, '[data-test="hole-punch"]', true);
       assert.equal(await page.locator(".foil-holes .foil-hole.perfect").count(), 12);
       assert.equal(await page.locator(".foil-holes .foil-hole.small").count(), 12, "A moderate press must leave the standard small hole");
       assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "CLEAN", "A ring of aligned small holes has its own completion verdict");
@@ -325,18 +335,13 @@ await suite("craft-materials", async check => {
       await click(page, '[data-test="hole-next"]', touch);
       await page.waitForFunction(() => !document.querySelector('[data-test="hole-punch"]').disabled);
       assert.deepEqual(await page.locator(".foil-holes .foil-hole").evaluateAll(ns => ns.map(n => [n.style.left, n.style.top])), locations);
-      await advance(900 * slow); // 弧の奥の端で休んでいる針
-      await pressHold('[data-test="foil"]', 250); // Off-target puncture: it stands as that mark's hole (#3023).
-      assert.equal(await page.locator(".foil-holes .foil-hole.rough").count(), 1);
-      for (let k = 1; k <= 12; k++) {
-        await advance(400 * slow);
-        await pressHold('[data-test="hole-punch"]', 250);
-        if (k === 3) await capture(page, `${device}-foil-punches`);
-      }
-      assert.equal(await page.locator(".foil-holes .foil-hole").count(), 24);
-      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "DONE", "A completed ring with an off-target hole is not CLEAN");
+      // 外周の12連続成功で中周は16%加速。中周の最初の目印は入力せず、MISSでも穴が開かないことを確認する。
+      await playRing(5040 * slow / 1.16, 1, '[data-test="foil"]', false);
+      await capture(page, `${device}-foil-punches`);
+      assert.equal(await page.locator(".foil-holes .foil-hole").count(), 23);
+      assert.equal(await page.locator('[data-test="hole-feedback"] .stamp').innerText(), "DONE", "A ring with a missed marker is not CLEAN");
       assert.equal(await page.locator(".foil-markers .next").count(), 0);
-      assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 24, "Hand illustration lost the real holes");
+      assert.equal(await page.locator(".worker-punch-dots ellipse").count(), 23, "Hand illustration lost the real holes");
       // 完成した時点で時間の帯は止まる。結果へ進むのも桜井版の完了ボタン。
       const bars = await page.evaluate(async () => {
         const before = document.querySelector('.hr-time-bar b').style.width;
@@ -347,12 +352,12 @@ await suite("craft-materials", async check => {
       assert.equal(bars[1], bars[0]);
       await click(page, '[data-test="hole-done"]', touch);
       await page.waitForFunction(() => F.cs.holes !== null);
-      // 桜井版は穴あけ操作を片付けてから結果を見せる。24穴の記録は下で確認する。
+      // 桜井版は穴あけ操作を片付けてから結果を見せる。開けた穴と未入力の記録は下で確認する。
       await page.locator(".result-card.show").waitFor();
       assert.equal(await page.locator('[data-test="foil"]').count(), 0);
       // 選んだ24穴は外周・中周の2リング。選ばなかった中心入り36穴の内周は混ざらない。
-      const result = await page.evaluate(() => ({ template: F.cs.holes.templateId, outer: F.cs.holes.outer, middle: F.cs.holes.middle, inner: F.cs.holes.inner }));
-      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 12, inner: 0 });
+      const result = await page.evaluate(() => ({ template: F.cs.holes.templateId, outer: F.cs.holes.outer, middle: F.cs.holes.middle, inner: F.cs.holes.inner, miss: F.cs.holes.judges.miss }));
+      assert.deepEqual(result, { template: "outer12-middle12", outer: 12, middle: 11, inner: 0, miss: 1 });
       await click(page, '[data-test="step-next"]', touch);
       await page.evaluate(()=>F.running);
     }, options);

@@ -137,7 +137,7 @@ const text = (log, id) => log.lines.filter(line => line.id === id).map(line => l
 
 await suite("ch4-staff-work", async check => {
   for (const spec of [
-    { role: 0, order: 0, preparation: "tools", question: "sweetness", result: "good", coals: 3, place: "inner", reloadAt: "notebook" },
+    { role: 0, order: 0, preparation: "tools", question: "sweetness", result: "good", coals: 3, place: "std", reloadAt: "notebook" },
     { role: 1, order: 1, preparation: "seats", question: "strength", result: "rough", coals: 0, place: null, reloadAt: "care" },
   ]) await check(`${spec.preparation}-${spec.result}-real-care-and-saved-callback`, async page => {
     await seed(page);
@@ -196,10 +196,11 @@ await suite("ch4-staff-work", async check => {
       assert(!(await observed(page)).entries.includes("ch4_staff_order"), "LOAD resumes care without asking the order twice");
     }
     // 炭は実UIで選び、その後の吸いだけ既存の腕前フックで操作する。runCare/採点/結果は差し替えない。
-    if (spec.place) await page.locator(dt(`care-place-${spec.place}`)).click();
+    assert.equal(await page.locator(".care-place").count(), 0);
     await page.evaluate(async auto => { (await import("./js/craft/session.js")).craftTest.auto = auto; },
       spec.result === "good" ? "good" : "bad");
     await page.locator(dt(`care-coal-${spec.coals}`)).click();
+    await page.locator('[data-test="care-confirm"]').click();
     await finishNight(page);
     state = await get(page);
     const service = state.flags._ch4.staffWork.service;
@@ -260,7 +261,7 @@ await suite("ch4-staff-work", async check => {
     assert.match(feedback, spec.result === "good" ? /今は、香りが分かります/ : /まだ少し吸いづらい/);
     assert.doesNotMatch(feedback, spec.result === "good" ? /まだ少し吸いづらい|作り直す間/ : /今は、香りが分かります|作り直す間/);
     assert.match(echo, spec.order ? /先に吸い心地の強さを聞いた/ : /先に甘さの好みを聞いた/);
-    assert.match(echo, spec.coals ? /炭を3個、内寄りに替えた/ : /炭を替えずに整えようとした/);
+    assert.match(echo, spec.coals ? /炭を3個、いつもの位置に替えた/ : /炭を替えずに整えようとした/);
     assert.match(echo, spec.result === "good" ? /戻してからの返事まで/ : /一度戻しても、整いきらなかった/);
     assert.doesNotMatch(echo, /リハーサルでも通した|作り直しを頼んだ/);
     assert.deepEqual(chunks.flatMap(chunk => chunk.warnings), [], "all real VN branches must resolve, including before LOAD");

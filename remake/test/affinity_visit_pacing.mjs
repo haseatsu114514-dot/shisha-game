@@ -10,7 +10,8 @@ const thresholds = [0,9,20,33,48,66];
 const level = n => thresholds.reduce((a,p,i) => n >= p ? i : a, 0);
 function harness(id, initial = 9) {
   const played=[], gains=[], charges=[], stats=[];
-  const s={chapter:2,day:16,slot:1,phase:'daily',money:100000,stamina:100,flags:{},story:{},visits:{},met:{[id]:true},affinity:{[id]:initial},affinityCarry:{},contacts:[],finales:{},lovers:[],romanceChoices:{}};
+  // サメちゃんの店は試煙会の次の日から開く（#5293）。開店後の通いを測るため、開店済みから始める
+  const s={chapter:2,day:16,slot:1,phase:'daily',money:100000,stamina:100,flags:id==='samechan'?{_shishark_opened:true}:{},story:{},visits:{},met:{[id]:true},affinity:{[id]:initial},affinityCarry:{},contacts:[],finales:{},lovers:[],romanceChoices:{}};
   const c={console,AbortController,state:s,DB:{dialogues:{}},played,gains,charges,stats,
     cancel:null,swap:null,answer:1,missingAnswer:false,hasAffinity:()=>true,firstMeetingAction:()=>false,
     queueAffinityGain:()=>{},tier01:()=>0,growthPerks:()=>({}),
@@ -66,6 +67,7 @@ function harness(id, initial = 9) {
   vm.runInContext(strip(read('remake/js/daily/samechan.js'))+'\nthis.visitSamechan=visitSamechan;this.samechanVisitDialogue=samechanVisitDialogue;',c);
   // ♥5後の会話（#3693・core/bond-after.js）の判定は実物。名前が ch2-preparation の定数とぶつからないよう関数の中で読み、使う3つだけを出す
   vm.runInContext(`(()=>{${strip(read('remake/js/core/bond-after.js'))}\nObject.assign(globalThis,{bondAfterNext,markBondAfterRead,loadBondAfterScenes});})();`,c);
+  vm.runInContext(strip(read('remake/js/core/ryuji-visit.js')),c);
   vm.runInContext(strip(read('remake/js/chapters/ch2-preparation.js'))+'\nthis.visitPreparationSpot=visitPreparationSpot;',c);
   const spot=id==='samechan'?{id:'shishark',cost:3000,stamina:-16}:{id:'ch2_ageha',charId:'ageha',region:'widehanga',kind:'rival',cost:3000,stamina:-16};
   const visit=()=>id==='samechan'?c.visitSamechan(spot):c.visitPreparationSpot(spot,{staminaGuard:async()=>true});

@@ -1,6 +1,7 @@
 // #1652: 第2章の夜の予定を実際の ch2-story / night-events で日送りする。
 // 転機の夜は固定のまま、訪問・会話の夜だけが休養で後送りされ、DAY2・8の自由な夜と大会前の期限を守ることを確かめる。
 // node --experimental-vm-modules remake/test/ch2_night_pacing.mjs
+import { pickHomeRigId } from '../js/core/home-rig-pick.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,6 +20,7 @@ function fixed(values) {
   return new vm.SyntheticModule(names, function () { for (const n of names) this.setExport(n, values[n]); }, { context });
 }
 const ports = new Map([
+  ['remake/js/core/home-rig-pick.js', fixed({ pickHomeRigId })],
   ['remake/js/core/state.js', statePort],
   ['remake/js/core/data.js', fixed({ DB: { dialogues: new Proxy({}, { get: () => ({ lines: [{}] }) }) }, bgUrl: id => id })],
   ['remake/js/core/ui.js', fixed({ imageReady: async () => true, setBg: async () => {} })],

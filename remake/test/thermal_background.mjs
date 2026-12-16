@@ -181,9 +181,11 @@ try {
   // 交換する炭は焼き直さない（#2213）。焼いておいた炭をトングで持ってきて入れ替えると温度が戻る。
   const chosen = await backdropTemp();
   await page.locator('[data-test="care-coal-2"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.waitForSelector('[data-test="care-tong"]');
   assert.match(await page.locator('[data-test="care-tong"]').textContent(), /焼いておいた炭を2個、トングで持ってくる/);
-  assert.equal(await page.locator('[data-test="care-burn"], .stove .coal').count(), 0, 'the coal swap must not start a coal burn');
+  assert.equal(await page.locator('.stove .coal').count(), 0, 'burning the chosen count does not require a second timing game');
+  await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0, null, { timeout: 15000 });
   const swapped = await backdropTemp();
   assert(swapped > chosen + .03, `coal swap did not raise the temperature: ${chosen} -> ${swapped}`);
@@ -203,36 +205,38 @@ try {
   await shot('care-pulled');
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
-  // E06 案A（#2213）: 置き方で戻る熱が変わる（外寄り＜内寄り）。熱管理の吸いは確かめの一口で、上げ吸いのジャストでも温度は少ししか動かない。
-  const placedSwap = async (place) => {
+  // 同じ開始温度から、焼く個数で戻る熱が変わる。
+  const exchange = async count => {
     await page.evaluate(() => { cs.pull.temp = .46; window.run = T.care.runCare(cs); });
     await page.waitForSelector('[data-test="care-coals"]');
-    assert.equal(await page.locator('[data-test="care-place-std"]').getAttribute('aria-pressed'), 'true', 'standard placement is the default');
-    await page.locator(`[data-test="care-place-${place}"]`).click();
-    assert.equal(await page.locator(`[data-test="care-place-${place}"]`).getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.care-place').count(), 0);
     const before = await backdropTemp();
-    await page.locator('[data-test="care-coal-2"]').click();
+    await page.locator(`[data-test="care-coal-${count}"]`).click();
+    await page.locator('[data-test="care-confirm"]').click();
+    await page.locator('[data-test="care-pull"]').click();
     await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0, null, { timeout: 15000 });
     return (await backdropTemp()) - before;
   };
-  const outerRise = await placedSwap('outer');
+  const single = await exchange(1);
   await pullAt(45, 55); await page.keyboard.press('Enter'); await page.waitForSelector('.result-card.show');
-  assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を2個、外寄りに置いて交換した/);
+  assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を1個交換した/);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
-  const innerRise = await placedSwap('inner');
-  assert(innerRise > outerRise + .04, `inner placement must return more heat than outer: ${outerRise} vs ${innerRise}`);
-  assert.equal(await page.evaluate(() => cs.careCoals.place), 'inner');
+  const double = await exchange(2);
+  assert(double > single, `two coals must return more heat: ${single} vs ${double}`);
+  assert.equal(await page.evaluate(() => cs.careCoals.place), 'std');
   const beforeUp = await backdropTemp();
   await pullAt(80, 84);
   const upPull = (await backdropTemp()) - beforeUp;
   assert(upPull < .07, `a heat-care pull must only nudge the temperature: ${upPull}`);
   await page.keyboard.press('Enter'); await page.waitForSelector('.result-card.show');
-  assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を2個、内寄りに寄せて交換した/);
+  assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を2個交換した/);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
   // TH94・TH95: 左に赤い葉の持ち、右に吸った回数の5つの点。5回で吸えなくなる。3回目から吸いすぎ（葉が1枚ずつ焦げる・疲れ・減点）。
   await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 2, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
+  await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0);
   assert(await page.locator('[data-test="leaf-icon"]').isVisible(), 'the five-leaf life indicator must be visible');
   assert(await page.locator('[data-test="pull-count"]').isVisible(), 'the pull counter must be visible');
@@ -274,6 +278,8 @@ try {
   // 最後の赤が茶色になって赤0枚になると失敗する。
   await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 1, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
+  await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0);
   await pullAt(45, 55); await pullAt(45, 55); await pullAt(45, 55);
   await page.waitForSelector('.result-card.show');
@@ -285,6 +291,8 @@ try {
   // 提供後に炭を替えずに放っておくと冷え切って、その一台はダメになる。
   await page.evaluate(() => { cs.failed = null; cs.pull.temp = .2; Math.random = () => .99; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
+  await page.locator('[data-test="care-pull"]').click();
   await page.waitForSelector('.result-card.show', { timeout: 20000 });
   assert.equal(await page.locator('.result-card.show .rc-title').textContent(), 'シーシャが冷え切ってしまった');
   assert.deepEqual(await page.evaluate(() => [cs.failed, cs.care.failed]), ['cold', 'cold']);
@@ -313,6 +321,7 @@ try {
   // 熱管理: 焦げる寸前で炭を3個も替えると、吸わなくても一番上へ届いて画面全体が爆発する。
   await page.evaluate(() => { cs.burnt = false; cs.failed = null; cs.pull = { ...cs.pull, temp: .93 }; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-3"]').click();
+  await page.locator('[data-test="care-confirm"]').click();
   await page.waitForSelector('[data-test="screen-blast"]', { timeout: 8000 });
   await shot('screen-blast');
   await page.waitForSelector('.result-card.show', { timeout: 15000 });

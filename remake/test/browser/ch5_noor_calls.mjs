@@ -71,7 +71,9 @@ await suite("ch5-noor-calls", async check => {
     assert.equal(restTurns(afterCall), restTurns(before), "休む場面の巡回は進めない");
     assert(afterCall.stamina > before.stamina, "休んだ体力は戻る");
     assert.deepEqual([afterCall.affinity.noor, afterCall.loveLevel.noor, afterCall.money], [before.affinity.noor, before.loveLevel.noor, before.money],
-      "好感度・絆・お金は変わらない");
+      "好感度・未読の節目・お金は変わらない");
+    const points = s => s.lovePts.noor + (s.loveCarry.noor || 0) + (s.flags._noor_love_waiting_pts || 0);
+    assert(points(afterCall) > points(before), "通話を最後まで読んだら絆が深まる。未読の節目があるときは保留する");
     // 同じ日の夜は、いつもの休む場面（続けて鳴らない）
     await rest(page);
     await mapReady(page, { day: 52, slot: 0 });
@@ -90,6 +92,19 @@ await suite("ch5-noor-calls", async check => {
     const state = await get(page);
     assert((await logText(page)).includes(DUSK), "日本の夜の休みに、ドバイの夕方のテレビ電話を読む");
     assert.deepEqual(state.flags._ch5_noor_calls, { ch5_noor_call_morning: 51, ch5_noor_call_dusk: 53 });
+  });
+
+  await check("short-call-five-days-after-the-first-three", async page => {
+    await seed(page, { day: 60, flags: { _ch5_noor_calls: {
+      ch5_noor_call_morning: 51, ch5_noor_call_dusk: 53, ch5_noor_call_father_cup: 55,
+    } } });
+    await mapReady(page, { day: 60, slot: 0 });
+    await rest(page);
+    await mapReady(page, { day: 60, slot: 1 });
+    assert((await logText(page)).includes("大きいほう、あげる"));
+    assert.equal((await get(page)).flags._ch5_noor_calls.ch5_noor_call_toast, 60);
+    assert.equal((await get(page)).flags._ch5_noor_calls.filling, "ch5_noor_pick_cheese");
+    assert((await logText(page)).includes("端っこからはみ出す"));
   });
 
   await check("not-a-lover-reads-the-usual-rest", async page => {

@@ -212,3 +212,8 @@
   .xs-shot, .xs-slide { transition: none; }
 }
 body.reduce-shake .extra-screen { animation: none; }
+
+/* Keep the action in the existing photo frames when using the portrait captures. */
+.xs-slide[data-game="axe"] img[src$="/menu.webp"] { object-position: 50% 10%; }
+.xs-slide[data-game="axe"] img[src$="/aim.webp"] { object-position: 50% 29%; }
+.xs-slide[data-game="axe"] img[src$="/hit2.webp"] { object-position: 50% 13%; }

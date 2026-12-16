@@ -9,6 +9,11 @@ const bgmUrl = key => ["bgm", "mp3"].map(ext => `${key}.${ext}`)
   .find(name => manifest.bgm.includes(name)) || null;
 assert.equal(bgmUrl("bgm_tournament_wait"), "bgm_tournament_wait.mp3");
 
+assert.equal(bgmUrl("bgm_standby"), "bgm_standby.mp3");
+const src = rel => fs.readFile(new URL("../js/" + rel, import.meta.url), "utf8");
+assert.match(await src("chapters/ch1.js"), /playBgm\("bgm_tournament_wait"\)/, "第1章の会場入りは従来の待機曲");
+assert.match(await src("astra/tournament-audio.js"), /WAIT = "bgm_tournament_wait"/, "Astraの待機曲は従来どおり");
+
 const timers = [], elements = [], frames = [];
 let now = 0;
 class Audio {
@@ -121,5 +126,11 @@ AudioContext.last.state = "interrupted"; interrupted.pause();
 AudioContext.last.resume = () => new Promise(resolve => { releaseResume = () => { AudioContext.last.state = "running"; resolve(); }; });
 audio.unlockAudio(); audio.stopBgm(0); releaseResume(); await Promise.resolve();
 assert.equal(audio.currentBgm(), null); assert.equal(interrupted.paused, true);
+
+audio.playBgm("bgm_standby");
+assert.equal(audio.currentBgm(), "bgm_standby");
+assert.equal(elements.at(-1).src, "bgm_standby.mp3");
+assert.equal(elements.at(-1).loop, true);
+audio.stopBgm(0);
 
 console.log("[BGM tournament wait] PASS: playback, volume, mute, unlock, interrupted recovery and pause ownership");

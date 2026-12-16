@@ -65,7 +65,7 @@ async function choicesFit(page, expected) {
 }
 
 const questions = {
-  tsumugi: ["絵の話がなくても、つむぎちゃんに会いたいよ", "描けない日も、ここでゆっくりしていって"], // #2221 の添削に合わせる
+  tsumugi: ["絵の話がなくても、つむぎちゃんに会いたいよ", "友達なんだから、ここでゆっくりしていって"], // #2221 の添削に合わせる
   rio: ["用事がなくても、凛想さんに会いに来ます", "次の試香も、俺に手伝わせてください"],
   minto: ["栞さんと二人だと、ちょっと緊張する", "また話そう。愚痴でも聞くよ"], // #1730 で栞へはタメ口に統一
 };
@@ -201,6 +201,8 @@ await suite("relationship-ui", async check => {
       ]) for (const value of [0, 1]) {
         await page.evaluate(({ id, scene }) => {
           const s = R.fresh(); s.met[id] = true; s.affinity[id] = 33;
+          // 面識ありの相手なので登場カットインも済ませておく（カットインは SKIP を止める・#4875）。
+          s.flags[`_intro_${id}`] = true;
           if (id === "samechan") { s.chapter = 2; s.flags._samechan_nickname_known = true; }
           R.vn.vnTest.turbo = false; R.logStart = R.vn.backlog().length;
           R.pending = R.vn.play(scene);

@@ -85,6 +85,7 @@ test('portrait and background switches work independently through data.js', () =
   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
 });
 
+
 test('dot portrait reuses new-variant placement and folds expressions into normal', () => {
   const p = dot.applyDotPortrait(manifest, resolved('tsumugi', 'smile'));
   assert.equal(p.dot, true);

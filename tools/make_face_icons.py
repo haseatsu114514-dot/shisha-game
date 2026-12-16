@@ -62,6 +62,15 @@ TUNE = {
     # 他キャラより目の位置が沈むため、頭頂余白引き上げを抑止し icon_box 基準で実測差分 dy=+0.07 だけ目線を揃える
     "hiyori":  {"dy": 0.07, "allow_cut": True},
 }
+# 画風ごとの手調整（TUNE と同じ書き方。その画風の絵だけに効く）。
+STYLE_TUNE = {
+    "new": {
+        # 2026-12-12 オーナー「はじめの顔がやや左側にある。もう少し右でセンタリングして」。
+        # 新バージョンのはじめは顔を左へ向け、帽子のつばが右へ張り出す。頬の中央で合わせると円の中で顔が左に寄って見えるので、
+        # 枠を左へ寄せて鼻と口を円の真ん中に置く（大会の持ち点の板・投票の顔・LIME などの丸い顔）
+        "hajime": {"dx": -0.08},
+    },
+}
 # 別衣装のアイコン: 出力名 → (キャラのフォルダ, 表情)。
 # minto_private = 本名「栞」を聞いた後の私的な場面（LIME・恋人の絆）で使う私服の顔
 EXTRA = {"minto_private": ("minto", "ura_normal")}
@@ -99,7 +108,7 @@ def face_box(char_id: str, im: Image.Image, style: str = CLASSIC, *, align_icon_
         return None
     left, top, right, bottom = bbox
     cw, ch = right - left, bottom - top
-    custom = TUNE.get(char_id, {})
+    custom = {**TUNE.get(char_id, {}), **STYLE_TUNE.get(style, {}).get(char_id, {})}
     p = {**DEFAULT, **custom}
     entry = metrics_entry(char_id, style)
     if not p.get("abs") and "f" not in custom and entry and "chin" in entry:

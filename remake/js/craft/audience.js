@@ -12,6 +12,8 @@ import { imageReady, modal } from "../core/ui.js";
  * <br>は textContent に入らないので、読み上げ・判定用の本文はそのまま。
  */
 function wrapNote(note) {
+  // 縦の蒸らしで裏にある札は本文だけ更新する。再表示時の幅は ResizeObserver が拾う。
+  if (note.closest?.(".bench[data-portrait-dodge]")) return;
   const raw = note.dataset.raw ?? note.textContent;
   const size = parseFloat(getComputedStyle(note).fontSize) || 16;
   if (!note.clientWidth) return;

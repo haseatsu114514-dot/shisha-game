@@ -56,7 +56,7 @@ const SHOT_READY = {
   aid: () => find('[data-test="trpg-choice-aid"]'), // 仲間の助力を付けられる宣言（札に「助力で 約N%」が出る）
   roll: () => find(".trpg-dice-total") && !document.querySelector(".trpg-roll-show"),
   showaid: () => find('[data-test="trpg-show-support"]'), // 劇場の中で、助力を使うか選ぶ所（VPG29）
-  showreroll: () => find('[data-test="trpg-show-reroll-0"]'), // 劇場の中で、振り直すか選ぶ所（VPG29）
+  showreroll: () => find('[data-test^="trpg-show-reroll-"]'), // 劇場の中で、振り直すか選ぶ所（VPG29）
   topics: () => document.querySelector(".trpg-root.trpg-idle") && find(".trpg-topic-list .trpg-topic"),
   explore: () => document.querySelector('.trpg-root.trpg-idle[data-phase="explore"]') && find(".trpg-spot"),
 };
@@ -65,9 +65,18 @@ async function pose(name) {
   await until(() => find('[data-test="trpg-book-spread"]'));
   await wait(1400); // 入口の幕が上がるのを待つ
   if (name === "library") return;
-  // 止め絵の物語の頁へめくる
-  const tab = await until(() => find(`[data-test="trpg-tab-${SHOT_SCENARIO}"]`));
-  if (tab.getAttribute("aria-current") !== "true") { tab.click(); await wait(700); }
+  // 止め絵の物語の頁へめくる。縦はしおりを出さない（VSS02）ので、本の下の矢印で1冊ずつめくる
+  const tabTest = `trpg-tab-${SHOT_SCENARIO}`, current = () => document.querySelector(`[data-test="${tabTest}"]`)?.getAttribute("aria-current") === "true";
+  await until(() => document.querySelector(`[data-test="${tabTest}"]`));
+  for (let guard = 0; guard < 20 && !current(); guard++) {
+    const tab = find(`[data-test="${tabTest}"]`);
+    if (tab) { tab.click(); await wait(700); continue; }
+    const tabs = [...document.querySelectorAll(".trpg-book-tab")];
+    const target = tabs.findIndex(node => node.dataset.test === tabTest), at = tabs.findIndex(node => node.getAttribute("aria-current") === "true");
+    (await until(() => find(`[data-test="trpg-page-${target > at ? "next" : "prev"}"]`))).click();
+    await until(() => document.querySelector('[data-test="trpg-book-spread"]:not([data-turn])'));
+    await wait(200);
+  }
   if (name === "turned") return;
   (await until(() => find(`[data-test="trpg-play-${SHOT_SCENARIO}"]`))).click();
   await until(() => find('[data-test="trpg-start"]'), { timeout: 30000 });

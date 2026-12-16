@@ -99,10 +99,10 @@ async function scan(dir) {
 await scan(new URL("remake/js/", ROOT));
 for (const id of calls) assert(cues[id], `unknown cue ${id}`);
 const axeCode = await fs.readFile(new URL("remake/js/minigames/axe.js", ROOT), "utf8");
-// 斧投げが鳴らす音（2026-11-11 作り直し）: 呼び出しの引数に出てくる id を集め、AXE_SE の全部と失敗音（miss・合成のまま）がそろうこと。
+// 板に当たれば刺さり、板の外では落下音が鳴る。回転で弾かれる演出はなく、旧 bounce 音源は下の登録検査で引き続き確認する。
 const axeIds = new Set([...audio.AXE_SE ? Object.keys(audio.AXE_SE) : [], "miss"]);
 const axeCalls = [...axeCode.matchAll(/playAxeSe\(([^;]*?)\)(?:;|\s*$)/gm)].flatMap(match => [...match[1].matchAll(/"([A-Za-z]+)"/g)].map(word => word[1])).filter(id => axeIds.has(id));
-assert.deepEqual([...new Set(axeCalls)].sort(), ["throw", "stop", "call", "cueDrum", "cueClear", "stick", "killshot", "bounce", "drop", "miss", "cheer", "win", "lose"].sort());
+assert.deepEqual([...new Set(axeCalls)].sort(), ["throw", "stop", "call", "cueDrum", "cueClear", "stick", "killshot", "drop", "miss", "cheer", "win", "lose"].sort());
 
 // 4) Behaviour: nothing before unlock; recordings after preload; mute is silent; a missing file falls back to the synth (or stays silent).
 const live = await boot();

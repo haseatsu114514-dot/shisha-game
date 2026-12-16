@@ -394,7 +394,15 @@ export function initSideArea({ stage, advance, standalone: alone = false, readSe
   dom = build(stage.parentElement);
   onStageFit(layout);
   layout({ stage, k: Number(stage.style.getPropertyValue("--k")) || 1 });
-  if (standalone) return; // 帯・ボタンの追随（HUD・会話・場面の監視）は本編だけ
+  if (standalone) {
+    // ネイティブの縦卓は fitStage で拡縮せず、CSS が決めた実寸にだけ追随する。
+    if (stage.hasAttribute("data-native-size")) {
+      const observer = new ResizeObserver(() => layout({ stage, k: 1 }));
+      observer.observe(stage);
+      observer.observe(stage.parentElement);
+    }
+    return;
+  }
   on("hud", () => scheduleSync());
   document.addEventListener("lookchange", applyMode);
   // 場面の変化（会話の開始・終了、モーダル、HUD の出し入れ、選択肢、AUTO／SKIP の切り替え、作業台の「?」の開閉）で合わせ直す。

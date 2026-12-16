@@ -5,13 +5,29 @@
 制作・吸引・UIのCC0録音SEは [shisha-se/README.md](shisha-se/README.md) に出典・加工・原音と代用の区別を記録する。
 TRPGの効果音・シナリオ別BGM（CC0・2026-11-10の仮採用）は [trpg-audio/README.md](trpg-audio/README.md)。
 
+大会名とVSの短い[専用曲](versus-score/README.md)と[効果音](versus-sfx/README.md)は `assets/audio/se/versus/` に収録。曲の音量はBGM設定に従う。
+
 ミニゲーム（斧投げ）の仮SE（CC0・2026-11-10・オーナー試聴待ち）は [minigame-se/README.md](minigame-se/README.md)。
 
 本編の仮BGM・UI効果音（CC0・2026-11-10。あとで差し替えやすい中央対応表）は [main-placeholder-audio/README.md](main-placeholder-audio/README.md)。
 
 本編の効果音 第1弾・第2弾（CC0・2026-11-11／11-13。拍手・コイン・ガラス・シャッター・猫・炭・好感度のベル・セーブ・店の扉・入手・朝の小鳥。オーナー試聴待ち）は [main-se-20261111/README.md](main-se-20261111/README.md)。
 
-## ゲーム用BGMの出典（40ファイル）
+## #5185 の書き下ろし（2026-12-14 採用）
+
+試聴版の4曲と巻頭詩の残響をそのまま収録。すべてこのゲーム用に[合成・作曲](story-5185/compose.py)したもので、外部の音源やサンプルは使っていない。Python 3、NumPy、SciPy、FFmpeg を用意し、リポジトリのルートから `python3 asset_sources/music/story-5185/compose.py /tmp/story-5185` で5音源を再生成できる。
+
+2026-12-15 に、この5曲を Suno の Cover で再制作した音源へ差し替えた（Issue #5439）。原曲のメロディ・テンポを残し、音色と演奏の質を上げたもの。生成は Suno Pro（生成時の商用利用可の条件）。組み込み時に実測の拍グリッドでループ尺に切りそろえ、音量は原曲の統合ラウドネス（4曲は約−18 LUFS、`bgm_afterlight` は約−33 LUFS）に合わせた。採用テイクは各曲テイク1: [遠回りの帰り道](https://suno.com/song/c985fb41-4247-4f9e-bc82-c04c44795ac8)／[午前一時の窓](https://suno.com/song/6aae636e-d9ea-4ae1-a2df-003131e68eca)／[出番まで、あと少し](https://suno.com/song/79c115e6-bddf-4677-8a48-f80ac92fb814)／[灯りの残響](https://suno.com/song/798f8857-0559-4ee5-b69a-9d6e4cb3f28e)／[一番後ろの席](https://suno.com/song/c98e14b1-dfc8-4d70-8f8a-f1800bd32de7)。原曲（compose.py 版）は Git の履歴に残る。
+
+| ファイル | 曲名 | 使用場面 |
+|---|---|---|
+| `bgm_detour.mp3` | 遠回りの帰り道 | サメちゃんの告白と両方の返事 |
+| `bgm_window.mp3` | 午前一時の窓 | ドバイの電話、寄せ書き、宿の前のベンチ |
+| `bgm_standby.mp3` | 出番まで、あと少し | 第2章の県大会控室 |
+| `bgm_afterlight.mp3` | 灯りの残響 | 各章の巻頭詩の間だけ（約−33 LUFS） |
+| `bgm_last_row.mp3` | 一番後ろの席 | クラウドの店の第1・2話。♥5「嘘」は無音 |
+
+## ゲーム用BGMの出典（台帳作成時の40ファイル）
 
 `assets/audio/bgm/` の実ファイルを [再生目録](../../remake/data/manifest.json) の `bgm` と照合した。「記録の所在」は今回の追記前の参照先も示す。取得日を確認できない場合は「不明」とし、確認できた採用日・生成日・出典確認日は括弧に記した。
 
@@ -66,7 +82,7 @@ OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に�
 |---|---|
 | `tonari.mp3` | tonari 店内で再生。埋め込みタグに `Asahina akari` とあるが、曲名・作者を裏付ける配布ページ、利用条件、取得日の記録は見つからなかった。 |
 
-### 現行の40ファイルに含まれない曲
+### 台帳作成時の40ファイルに含まれない曲
 
 | ファイル・キー | 曲名 | 作者 | 配布元 | 利用条件 | 取得日 | 状態 |
 |---|---|---|---|---|---|---|
@@ -82,7 +98,7 @@ OpenTracks の2曲はゲームBGMとして利用可。単体公開や容易に�
 | `title`・`staffRoll` → `title` | Hookah Midnight Loop | 掲載なし | スタッフロール自体が再生する曲。オーナーの Suno 自作曲。 |
 | `judging`・`aftermath`・`tasteDistant` | 票が開くまで／今日の一台、そのあと／香りが遠い夜 | 掲載なし | オーナーの Suno 自作曲。 |
 | `shopHome` → `tonari` | 不明 | 掲載なし | 配布元と曲名が不明。 |
-| `map` → `bgm_map` | Chill lofi inspired | 掲載あり | 対応表と目録に登録済みだが未使用。地図は第1・3章が `dailyCity`、第2章が `yuzugaya`、第4章が `dubai`、第5章が `shopHome`。 |
+| `map` → `bgm_map` | Chill lofi inspired | 掲載あり | 第3・5章のmukaiの店番で使用。地図は第1・3章が `dailyCity`、第2章が `yuzugaya`、第4章が `dubai`、第5章が `shopHome`。 |
 | `resultWin`・`ending` | Daisy | 1曲として掲載 | 別々の2ファイルに同一曲。 |
 | 砂漠ライド・てつこといっしょ | 民族12／08／05、月明かりの灯台 | 掲載あり | 本編対応表の外で再生。魔王魂3曲の作者欄は推奨クレジットの「魔王魂」、公式の作曲者名は森田交一。 |
 | ラクダレース・TRPGのシナリオ10曲 | Firebrand、OpenGameArt の10曲 | 掲載あり | 本編対応表の外で再生。砂漠ライド練習の民族12とラクダレースの Firebrand は別曲。 |

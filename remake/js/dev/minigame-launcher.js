@@ -1,7 +1,7 @@
 // The debug menu calls the current game implementations directly. Results live only in memory.
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { withSceneLoading } from "../core/ui.js";
-import { config, newState } from "../core/state.js";
+import { config, newState, state } from "../core/state.js";
 import { bgmDuckLevel, duckBgm, playBgm, requestedBgm, stopBgm } from "../core/audio.js";
 import { DJ_SETS, djUrl } from "../minigames/dj.js";
 import { CAMEL_CUPS } from "../minigames/camel-race-model.js";
@@ -14,20 +14,18 @@ const GAMES = [
     return runAxeThrow({ host, signal, mode: "practice", opponent: null });
   } },
   { id: "camel", label: "ラクダレース", start: async (host, signal) => {
-    const { runCamelRace } = await import("../minigames/camel-race.js");
+    const { runCamelRace } = await import("../minigames/camel-chase.js");
     if (signal.aborted) return;
-    return runCamelRace({ host, signal, cups: CAMEL_CUPS.map(cup => cup.id) });
+    return runCamelRace({ host, signal, tutorial: false, cups: CAMEL_CUPS.map(cup => cup.id) });
   } },
-  // 砂丘はヌールにもなる（好敵手）にも挑める（本編ではヌールに勝つと来る。2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）
-  { id: "desert", label: "DESERT RIDE（砂丘）", start: async (host, signal) => {
-    const { runDesertRide } = await import("../minigames/desert-ride.js");
+  // サンドボード（砂丘）は本編と同じ sandboard.js（iframe）で開くので、DJ・ろくろと同じく stage の外に出す。
+  // 段は全部開き、ヌールにもなる（好敵手）にも最初から挑めるのがデバッグの意味（本編ではヌールに勝つと来る。
+  // 2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）。旧 desert-naru の「なると直接対戦」は
+  // 新UIに直接開始の指定方法が無いため、なるの札（EX）が最初から開いていることで代替する。
+  { id: "desert", label: "サンドボード（砂丘）", fixed: true, start: async (host, signal) => {
+    const { runSandboard } = await import("../minigames/sandboard.js");
     if (signal.aborted) return;
-    return runDesertRide({ host, signal, rivals: ["noor", "naru"] });
-  } },
-  { id: "desert-naru", label: "DESERT RIDE（なると勝負）", start: async (host, signal) => {
-    const { runDesertRide } = await import("../minigames/desert-ride.js");
-    if (signal.aborted) return;
-    return runDesertRide({ host, signal, rivals: ["noor", "naru"], startRival: "naru" });
+    return runSandboard({ host, signal, tutorial: false, tiers: ["easy", "normal", "hard"], tier: "normal", rivals: ["noor", "naru"], naruSlot: true });
   } },
   // DJ だけ iframe で開く。iPhone の Safari では、拡大縮小（transform）された #stage の中にある iframe が
   // 真っ黒に描かれてしまうことがあるため、デバッグでは stage の外（body 直下・画面いっぱい）に出して開く。
@@ -42,25 +40,44 @@ const GAMES = [
     if (signal.aborted) return;
     return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume, tiers: ["easy", "normal", "hard"], tier: "normal" });
   } },
-  // tonari フロア営業（バイトのワンオペ営業）。本編の状態には触れず、結果は捨てる。客の並びは開くたびに変わる。
-  // はじめて＝進め方つきのゆっくりした営業／いつもの夜＝本編の人物が一人遊びに来る／満席の日＝いちばん忙しい営業
+  // 縦画面の店番（looks/vertical/floor.js）。showScreen("vt-floor") で画面を差し替えるため replacesScreen 扱い。
+  // discard: true で評判（flags._floor_rep）とギャラリー記録を一切書かず、結果は捨てる。
+  // 旧・横画面の店番はデバッグに出さない（オーナー指示: デバッグは最新の店番だけ）。
+  // 店舗は tonari / mukai（第3章）/ ドバイ（第4章）。BGM と来客候補は店舗定義から引く。
+  // チュートリアルへの再入は、段取りが tonari 前提のため tonari だけ。
   ...[
-    ["floor-first", "フロア営業（はじめて）", { level: 0 }],
-    ["floor", "フロア営業（いつもの夜）", { level: 1, visitor: true }],
-    ["floor-full", "フロア営業（満席の日）", { level: 6, kind: "full", chapter: 2 }], // 第2章のミックス（ミルク系など）も並ぶ
-  ].map(([id, label, opts]) => ({ id, label, start: async (host, signal) => {
-    const [{ runTonariFloor, FLOOR_VISITORS }, { bgUrl }] = await Promise.all([import("../daily/tonari-floor-view.js"), import("../core/data.js")]);
+    ["floor-vertical", "フロア営業（縦画面）", "tonari", 1],
+    ["floor-vertical-mukai", "フロア営業（縦画面・ムカイ）", "mukai", 3],
+    ["floor-vertical-dubai", "フロア営業（縦画面・ドバイ）", "dubai", 4],
+  ].map(([id, label, venue, chapter]) => ({ id, label, replacesScreen: true, start: async (_host, signal) => {
+    const isTonari = venue === "tonari";
+    const [{ runVerticalFloor }, { floorVenue }, tonariFloor] = await Promise.all([
+      import("../looks/vertical/floor.js"),
+      import("../daily/floor-venues.js"),
+      isTonari ? import("../daily/tonari-floor-view.js") : null,
+    ]);
     if (signal.aborted) return;
-    playBgm("tonari");
+    const startState = state;
+    const isCurrent = () => !signal.aborted && state === startState;
+    const venueDef = floorVenue(venue);
+    playBgm(venueDef.bgm);
     const seed = Date.now() >>> 0;
-    const visitors = Object.keys(FLOOR_VISITORS);
-    return runTonariFloor({
-      mount: host, signal, seed, level: opts.level, kind: opts.kind || null, chapter: opts.chapter || 1, night: true,
-      visitor: opts.visitor ? visitors[seed % visitors.length] : null,
-      art: bgUrl("res://assets/backgrounds/bg_tonari_inside.png", "night"),
-    });
+    // tonari は従来どおり FLOOR_VISITORS から、他店はその店の visitors から選ぶ（他店に無い人物は解決できないため）
+    const visitors = Object.keys((isTonari ? tonariFloor.FLOOR_VISITORS : venueDef.visitors) ?? {});
+    const base = {
+      venue, seed, level: 1, chapter, night: true,
+      visitor: visitors.length ? visitors[seed % visitors.length] : null,
+      discard: true, isCurrent, signal,
+    };
+    if (!isTonari) return runVerticalFloor({ ...base, offerTutorial: false });
+    for (;;) {
+      const result = await runVerticalFloor({ ...base, offerTutorial: true });
+      if (!isCurrent() || !result || result.again !== "tutorial") return result;
+      const tut = await runVerticalFloor({ ...base, tutorial: true });
+      if (!isCurrent() || !tut) return null;
+    }
   } })),
-  { id: "tetsuko", label: "てつこといっしょ", start: async (_host, signal) => {
+  { id: "tetsuko", label: "てつこといっしょ", replacesScreen: true, start: async (_host, signal) => {
     const value = newState();
     value.chapter = 3; value.phase = "daily"; value.day = 5;
     const { openTetsukoTime } = await import("../minigames/tetsuko-time.js");
@@ -70,12 +87,25 @@ const GAMES = [
   // ボドゲカフェは、本編と同じ本棚と卓を使い捨ての状態で開く試遊（TRF21。URL の ?trial=trpg と同じもの）。
   // 入口は1つに統一し、夜・物語（ready）から始める。昼（noon）は中の「試遊の設定」から選び直せる。
   { id: "trpg", label: "ボドゲカフェ（TRPG）", start: async (host, signal) => {
-    const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
-      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+    const [{ mountTrpgTrial }, resources] = await withSceneLoading(Promise.all([
+      import("../trpg/trial.js"), import("../trpg/index.js").then(m => m.loadTrpgShelf({ signal })),
+      withMinigameStyles("trpg", signal),
     ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
-    return mountTrpgTrial(host, { preset: "ready", signal, exitLabel: "試遊を閉じる" }).finished;
+    return mountTrpgTrial(host, { preset: "ready", signal, resources, exitLabel: "試遊を閉じる" }).finished;
+  } },
+  // パッキースロット（daily/reel.js）。使い捨ての state で host に mount し、#fx・#modal を前面に出すため underFx 指定。
+  { id: "slot", label: "パッキースロット", underFx: true, usesEphemeralState: true, start: async (host, signal) => {
+    const { openDebugReel } = await import("./debug-reel.js");
+    if (signal.aborted) return;
+    return openDebugReel(host, signal);
+  } },
+  // シーシャくじ（daily/kuji.js ＋ kuji-reveal.js）。showScreen("shop") で本編の店シートへ載せ、縦の外枠（look-vertical-kuji.css）で写す。
+  { id: "kuji", label: "シーシャくじ", replacesScreen: true, usesEphemeralState: true, start: async (host, signal) => {
+    const { openDebugKuji } = await import("./debug-kuji.js");
+    if (signal.aborted) return;
+    return openDebugKuji(host, signal);
   } },
 ];
 
@@ -125,7 +155,7 @@ export function mountMiniGameDebug() {
       document.querySelector("[data-test='debug-minigame-host']")?.remove();
       document.querySelector("[data-test='debug-minigame-close']")?.remove();
       stopBgm(0);
-      if (game.id === "tetsuko") screenLost = true;
+      if (game.replacesScreen || (game.usesEphemeralState && screenBefore !== "title")) screenLost = true;
       const controller = new AbortController();
       current = controller;
       const host = document.createElement("div");
@@ -137,8 +167,8 @@ export function mountMiniGameDebug() {
         host.style.setProperty("--stage-safe-r", "env(safe-area-inset-right, 0px)");
         document.body.append(host);
       } else {
-        Object.assign(host.style, { position: "absolute", inset: "0", zIndex: "100", background: "#100d18" });
-        if (game.id !== "tetsuko") stage.append(host);
+        Object.assign(host.style, { position: "absolute", inset: "0", zIndex: game.underFx ? "35" : "100", background: "#100d18" });
+        if (!game.replacesScreen) stage.append(host);
       }
       const close = document.createElement("button");
       close.type = "button";

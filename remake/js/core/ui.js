@@ -1,9 +1,10 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
+import { portraitOnly } from "./portrait-mode.js";
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
 import { emit, on } from "./bus.js";
-import { SE, setRainAmbience } from "./audio.js";
+import { SE, setRainAmbience, stopBgm } from "./audio.js";
 import { state, STAT_KEYS, config } from "./state.js";
 import { reducedMotion } from "./transition-kit.js";
 import { DB, displayName, faceIconUrl, allFaceIconUrls, assetUrl } from "./data.js";
@@ -35,14 +36,11 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
+  // クラウド保存は Google でログインした端末だけ、セーブしたときに送る。起動時には読み込まない（CLS01〜03）。
   on("save-persisted", () => {
+    try { if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") return; } catch { return; }
     import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
   });
-  try {
-    if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") {
-      import("../scenes/cloud-save.js").then(m => m.resumeCloudSave()).catch(() => {});
-    }
-  } catch { /* 端末の保存が使えない場合も画面は開ける。 */ }
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {
     const fx = stepped ? DB.statusTexts?.statTierFx?.[key]?.[currentStep - 1] : "";
@@ -292,13 +290,13 @@ function playOutdoorArrival(cued, url, tint) {
  * assetsReady は画像の取得・デコードだけを待つ。読み込み表示と操作解禁の条件を混同しない。
  */
 export function setBg(url, {
-  instant = false, tint = null, fast = false, brief = false, ready = [], homeRigs = true, mapBackdrop = false, unscaledBgWait = false,
+  instant = false, tint = null, fast = false, brief = false, ready = [], homeRigs = true, mapBackdrop = false, unscaledBgWait = false, common = false,
 } = {}) {
   const host = layers.bg;
   const art = { homeRigs };
   const sceneImages = sceneArtUrls(url, art);
   const isShown = () => !!url && bgShown === key;
-  const key = `${url}|${tint || ""}|${sceneImages.join("|")}`;
+  const key = `${url}|${tint || ""}|${sceneImages.join("|")}${common ? "|common" : ""}`;
   const sceneArrival = takeSceneArrival(); // consume even on redraw; never carry an entry into a later scene
   // 時間が過ぎる波（transitions.waveBeat）が覆ったまま預けた幕。新しい背景を描いてから開く（#2688 F3）
   const handoff = takeParkedCover();
@@ -320,34 +318,31 @@ export function setBg(url, {
   ]);
   bgTask = Promise.all([curtain?.covered, bgAssetsReady]).then(([, loaded]) => {
     if (bgRevision !== revision) return; // 待っている間に別の背景が指定された
-    // 背景の絵そのもの（先頭）が読めなかった（通信失敗・時間切れ）ときは、前の背景を残す。読めない絵の層を重ねて
-    // 前の背景を片付けると、黒一色の画面になる（#3203）。同じ背景をもう一度指定したら読み直すよう、記録は今出ている背景に戻す。
-    // 背景を消す指定（url なし＝暗転）と、まだ何も出ていない最初の背景は、これまでどおり差し替える。
+    // 背景の絵そのもの（先頭）が読めなかった（通信失敗・時間切れ）ときは、前の背景を残さず共通の暗色に戻す
+    // （紫タイル廃止・B案。#3203 の「前の背景を残す」は置き換え）。前の絵を残すと、場面と合わない絵やタイトル専用の
+    // 絵が思わぬ所へ写り続ける。同じ背景をもう一度指定したら読み直すよう、記録は空に戻す。
     // Pins must never be drawn over a shop. Give a missing map its own neutral background;
-    // the mounted map owns late recovery. Other scene failures keep the previous art as before.
+    // the mounted map owns late recovery.
     const missingMap = mapBackdrop && (!url || !loaded[0]);
-    const shownUrl = missingMap ? null : url;
-    const keep = !mapBackdrop && !!url && loaded[0] === false && host.children.length > 0;
-    const next = keep ? null : el("div.bg-img");
-    if (keep) bgNow = bgShown;
-    else {
-      bgShown = missingMap ? "" : key;
-      if (missingMap) bgNow = ""; // a later retry must not coalesce with this placeholder
-      renderSceneArt(next, shownUrl, art);
-      if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty("background-image"); }
-      else if (!url) next.classList.add("black");
-      if (fast) next.classList.add("fast");
-      if (tint) next.dataset.tint = tint;
-      host.append(next);
-      // 時間帯の色（css/look-neo.css の #bg[data-tone] ~ #vn）。いま出した絵の名前と色調から決める
-      const tone = sceneTone(next.dataset.sceneBg, tint);
-      if (tone) host.dataset.tone = tone; else delete host.dataset.tone;
-      syncBackdrop(shownUrl, tint, instant);
-    }
-    // 場面はここで確定する。絵が読めず前の背景を残したときも、入店の合図は落とさない（進行は止めない）。
+    const failed = !mapBackdrop && !!url && loaded[0] === false;
+    const shownUrl = missingMap || failed ? null : url;
+    const next = el("div.bg-img");
+    bgShown = missingMap || failed ? "" : key;
+    if (missingMap || failed) bgNow = ""; // a later retry must not coalesce with this placeholder
+    renderSceneArt(next, shownUrl, art);
+    if (missingMap) { next.classList.add("map-fallback"); next.style.removeProperty?.("background-image"); }
+    else if (failed || (common && !url)) { next.classList.add("common"); next.style.removeProperty?.("background-image"); }
+    else if (!url) next.classList.add("black");
+    if (fast) next.classList.add("fast");
+    if (tint) next.dataset.tint = tint;
+    host.append(next);
+    // 時間帯の色（css/look-neo.css の #bg[data-tone] ~ #vn）。いま出した絵の名前と色調から決める
+    const tone = sceneTone(next.dataset.sceneBg, tint);
+    if (tone) host.dataset.tone = tone; else delete host.dataset.tone;
+    syncBackdrop(shownUrl, tint, instant);
+    // 場面はここで確定する。絵が読めなかったときも、入店の合図は落とさない（進行は止めない）。
     curtain?.commitArrival?.(url);
     if (!curtain) sceneArrival.commitArrival(url);
-    if (keep) return; // 背景・余白のぼかし・雨は前の場面のまま
     playOutdoorArrival(sceneArrival.cued, shownUrl, tint);
     weatherBg = shownUrl || "";
     weatherTint = tint || "";
@@ -416,7 +411,7 @@ export function refreshWeather() {
 
 /** 画面を差し替える。name は CSS の data-screen（見た目の切替）とテスト用 */
 let screenRevision = 0;
-export function showScreen(name, node, { ready = null, onShown } = {}) {
+export function showScreen(name, node, { ready = null } = {}) {
   const host = layers.screen;
   const revision = ++screenRevision;
   const commit = () => {
@@ -425,7 +420,6 @@ export function showScreen(name, node, { ready = null, onShown } = {}) {
     host.replaceChildren(node || el("div"));
     document.body.dataset.screen = name;
     refreshWeather();
-    onShown?.();
   };
   // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
   const show = ready ? () => ready.then(commit, () => {}) : commit;
@@ -459,6 +453,15 @@ export function clearScreen() {
 
 // ---------------------------------------------------------------- 煙ワイプ（遷移の共通部品・master_spec #20）
 
+const TITLE_BGM_FADE_SEC = 0.3;
+
+/** 復帰の再読み込みで音声要素が消える前に、再生中の曲を短くフェードする。 */
+export async function fadeRecoveryBgm() {
+  stopBgm(0.15);
+  // 最後の音量更新にも1フレーム分の余裕を持たせる。
+  await sleep(180);
+}
+
 /**
  * 画面を煙で覆い、覆った瞬間に mid() を実行してから晴らす（大会の会場入り・タイトルから始める時）。
  * 作り直し（TMG60）: ぼかした丸の重なりをやめ、場面の切り替えと同じ煙のにじみ（smokeCurtain の型）を濃く長くした。
@@ -470,7 +473,10 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
   w.dataset.color = color;
   w.classList.remove("clear");
   w.classList.add("cover", "smoke");
-  if (titleEntry) w.classList.add("resume");
+  if (titleEntry) {
+    w.classList.add("resume");
+    stopBgm(TITLE_BGM_FADE_SEC);
+  }
   const coverMs = titleEntry ? 180 : 700;
   const revealMs = titleEntry ? 300 : 1200;
   const veil = el("div.wipe-smoke");
@@ -504,6 +510,7 @@ export async function smokeWipe(mid, { color = "light", titleEntry = false } = {
 
 /** タイトルの NEW GAME 専用。縦画面の表層も覆えるよう body に置き、短く暗転してから開く。 */
 export async function titleStartFade(mid) {
+  stopBgm(TITLE_BGM_FADE_SEC);
   if (reducedMotion()) { await mid?.(); return; }
   const veil = el("div.title-start-fade", { "aria-hidden": "true" });
   document.body.append(veil);
@@ -531,12 +538,14 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "" } = {}) {
+export function toast(text, { ms = 2600, kind = "", se = "", receipt = null } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
   const t = el(`div.toast${kind ? "." + kind : ""}`, effect
     ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
     : { text });
+  // 縦画面の入手札。絵は実際に表示する時にのみ作る。
+  if (receipt) t.receipt = receipt;
   layers.toasts.append(t);
   requestAnimationFrame(() => t.classList.add("show"));
   setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.remove(), 400); }, ms);
@@ -826,7 +835,7 @@ function paintedBox(node) {
   return best;
 }
 
-/** 選択肢つきのモーダル。options: [{label, value, primary, test}] */
+/** 選択肢つきのモーダル。options: [{label, sub?, value, primary, test}] */
 // ブラウザの文節の判定が「上｜書き」の間で折ることがある（「このデータで上／書きされます」。TXW07）。
 // 確認の文を表示する時だけ、語の中に改行しない印（U+2060）を入れる。渡された文字列そのものは変えない。
 const KEEP_WORDS = ["上書き"];
@@ -845,24 +854,29 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
+    const direct = portraitOnly() && !className && typeof body === "string" && !body.includes("<")
+      && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
+    const confirm = o => {
+      if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
+    };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
-    }, [
+    }, direct ? [] : [
       title ? el("h3", { text: title }) : null,
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
-          text: o.label,
+          text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
           dataset: { test: o.test || "" },
-          onclick: () => { if (!o.disabled && !settled && !signal?.aborted) { SE[confirmSe]?.(); close(o.value); } },
-        })
+          onclick: () => confirm(o),
+        }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
     ]);
     const close = (value) => {
@@ -881,26 +895,34 @@ export function modal({ title = "", body = "", options = [{ label: "OK", value: 
       resolve(value);
     };
     const abort = () => close(null);
+    if (direct) {
+      box.dataset.verticalActions = "dialog";
+      box.verticalActions = {
+        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+      };
+    }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
-    const primary = buttons.find((button) => !button.disabled && button.classList.contains("primary")) || buttons.find((button) => !button.disabled) || buttons[0];
-    const dismiss = buttons.filter((_, i) => options[i]?.dismiss !== false).reverse()
-      .find((button) => !button.disabled && !button.classList.contains("primary")) || primary;
+    const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
+    const dismiss = options.slice().reverse().find(o => o.dismiss !== false && !o.disabled && !o.primary) || primary;
+    const choose = option => direct ? confirm(option) : buttons[options.indexOf(option)]?.click();
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。
       const top = layers.modal.lastElementChild;
-      if (e.key === "Tab") { trapModalTab(e, top); return; }
+      if (e.key === "Tab") { if (!direct) trapModalTab(e, top); return; }
       if (top !== box || e.repeat) return;
-      if (e.key === "Escape") { e.preventDefault(); dismiss?.click(); }
-      if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
-        e.preventDefault(); primary?.click();
+      if (e.key === "Escape") { e.preventDefault(); choose(dismiss); }
+      // 縦の選択肢は十字キーで移したカーソルを決定する（vertical/keyboard.js）。
+      if (!direct && e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
+        e.preventDefault(); choose(primary);
       }
     };
     layers.modal.replaceChildren(backdrop, box);
     layers.modal.classList.add("show");
     window.addEventListener("keydown", onKeyDown);
     signal?.addEventListener("abort", abort, { once: true });
-    primary?.focus();
+    buttons[options.indexOf(primary)]?.focus();
   });
 }
 
@@ -1036,8 +1058,11 @@ export async function chapterTitle({ no, name, read, sub }) {
     SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
-    await sleep(hold);
+    // 縦専用では非描画のカードに transition が発生しない。表示枠の末尾を退場に使う。
+    const leave = portraitOnly() && !reducedMotion() ? 700 : 0;
+    await sleep(hold - leave);
     card.classList.add("out");
+    if (leave) await sleep(leave);
     // タイマーだけで消すと最後の描画より先にremoveされる。動き軽減や背景タブでも待ち続けない。
     await Promise.race([
       Promise.all(card.getAnimations().map(animation => animation.finished.catch(() => {}))),
@@ -1050,19 +1075,23 @@ export async function chapterTitle({ no, name, read, sub }) {
   }
 }
 
-/** DAYカード（日付の区切り）。クリックを吸い込み、読み終わるまで待つ。weather は小見出しの後ろに出す天気（sun／cloud／rain） */
+/** 朝のDAYカード。夜明けの幕と同じ題字と天気の札を、日付をめくらずに見せる。 */
 export async function dayCard(title, sub, { ms = 1900, weather = null, forecast = null } = {}) {
   const typeReady = dateTypeReady(); // 題字の明朝を待つ（夜明けの幕と同じ。間に合わなければゴシックのまま描く・#3813）
-  const wx = weather ? (await import("../motions/dawn-weather.js").catch(() => null))?.weatherBadge(weather, "dc-weather", "currentColor") : null;
-  // 就寝→翌朝の日付の題字（tr-dawn-card）と同じ組み方（TMG60）: 左下に「DAY」の小さな字と大きな数字、細い線、小見出し
   const m = /^([A-Z]+)\s+(\d+)$/.exec(title);
   const head = m ? [el("small", { text: m[1] }), el("b", { text: m[2] })] : [el("b.word", { text: title })];
   const titleNode = el("div.dc-title", head);
-  const card = el("div.day-card", [titleNode, el("i.dc-rule"), sub ? el("div.dc-sub", [sub, wx?.badge]) : null]);
-  if (forecast) card.append(el("small.dc-sub", { text: `明日は${forecast}`, dataset: { test: "day-forecast" } }));
+  const card = el("div.day-card", [titleNode, el("i.dc-rule"), sub ? el("div.dc-sub", { text: sub }) : null]);
+  const wx = sub && weather ? (await import("../motions/dawn-weather.js").catch(() => null))?.weatherBadge(weather, "dc-weather", "currentColor") : null;
+  if (wx || forecast) {
+    const tomorrow = forecast ? el("small", { text: `明日は${forecast}`, dataset: { test: "day-forecast" } }) : null;
+    card.append(el("div.date-sky", [wx?.badge, tomorrow]));
+  }
   if (!(await typeReady)) plainDateType(card, [titleNode]);
   // 縦画面を縦持ちで使っている間は、縦の舞台（VPO18）で上の絵の下の方に出す（css/base.css の .mo-portrait.day-card）
   const mounted = mountMotion(card, { portrait: true, host: layers.fx });
+  // 追加と show が同じ描画にまとまっても、細線と天気の入りを飛ばさない。
+  void card.offsetWidth;
   SE.card();
   await nextFrame();
   card.classList.add("show");

@@ -48,3 +48,34 @@ export function chapterFourEveningPartner(routes, value) {
 
 /** 前夜の解決記録（保存用。flags._ch4_evening）。deferred は第3章の茶化し専用なので第4章では常に空。 */
 export const chapterFourEveningRecord = result => ({ kind: result.kind, participants: [...result.participants] });
+
+/**
+ * 前夜にヌールと過ごした記録（完読後の flags._ch4_evening が date で、参加者にヌール）。前夜の「残る／帰る」は問わない。
+ * 休んだ・別の人・予定の重なり・記録なしでは false。交際や好感度だけでは判定しない（#5260）。
+ */
+export const chapterFourNoorEveDate = value => {
+  const evening = value?.flags?._ch4_evening;
+  return evening?.kind === "date" && Array.isArray(evening.participants) && evening.participants.includes("noor");
+};
+
+// 前夜の「カフェ・オアシス。終わったら、ここ」「ミントティー、二つ用意しとく」の回収（#5260）。
+// 勝った時は千須が去った後、屋敷へ向かう前にカフェへ。負けた時はトングをしまった後、CONTINUE の前に写真が一枚。
+const CH4_NOOR_STAR = Object.freeze({
+  win: Object.freeze([
+    { type: "bg", bg: "res://assets/backgrounds/bg_dubai_cafe_salim_day.png" },
+    { speaker: "", face: "", text: "地図を開く前に、カフェ・オアシスの前で手を振る人が見えた。" },
+    { speaker: "noor", face: "smile", text: "おかえり、ハジメ。迷わなかった？" },
+    { speaker: "hajime", face: "smile", text: "はい。星、一つで十分でした" },
+    { speaker: "", face: "", text: "グラスを二つ、軽く合わせた。ひと口飲んだら、やっと「ただいま」が出た。" },
+  ]),
+  loss: Object.freeze([
+    { speaker: "", face: "", text: "ヌールさんから写真が一枚届いた。湯気の立つグラスが二つ。" },
+    { speaker: "hajime", face: "normal", text: "……今、行きます" },
+  ]),
+});
+
+/** 大会後の場面（勝ち: ch4_sensu_old_rival、負け: ch4_defeat）の末尾に、前夜にヌールと過ごした時だけ足す。 */
+export function chapterFourNoorStarScript(source, value, outcome) {
+  if (!chapterFourNoorEveDate(value) || !CH4_NOOR_STAR[outcome]) return source;
+  return { ...source, lines: [...source.lines, ...CH4_NOOR_STAR[outcome].map(line => ({ ...line }))] };
+}

@@ -5,7 +5,7 @@ import { temperatureBands } from "../js/craft/temperature-model.js";
 import { naruTastingCategory, naruTastingLine } from "../js/craft/naru-tasting.js";
 import { recognitionId } from "../js/craft/recognition.js";
 import { hajimeServedState, tournamentStoryDialogue } from "../js/craft/tournament-story-data.js";
-import { goodPointOf } from "../js/craft/advice.js";
+import { goodPointOf, GOOD_POINT_LINES } from "../js/craft/advice.js";
 
 // 審査待ちのなるの一言が、提供＋2回調整の実績区分と一致すること。直前の試飲演出とも食い違わないこと。
 DB.flavorById = { lemon: { short_name: "AH レモン", heat_tolerance: 1 }, mint: { short_name: "AH ミント", heat_tolerance: 1 } };
@@ -50,7 +50,7 @@ const beforeWear = { ...hot, inZone: true, over: false };
 const recorded = { ...steady, pull: beforeWear, careHistory: [beforeWear, beforeWear] };
 assert.equal(naruTastingCategory(recorded), "steady");
 assert.equal(recognitionId(recorded), "steady");
-assert.match(goodPointOf(recorded), /提供と2回の調整/);
+assert.equal(goodPointOf(recorded), `今回よかったこと：${GOOD_POINT_LINES.steady[0]}`);
 assert.equal(hajimeServedState(recorded), "good");
 assert.match(tastingText(recorded), /最後まで届けた/);
 const confirmedCold = { ...hot, inZone: false, over: false, under: true };

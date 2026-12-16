@@ -57,7 +57,8 @@ await suite("loading-gate", async check => {
       const preparationStarted = new Promise(resolve => { started = resolve; });
       window.clicksBehindGate = 0;
       window.addEventListener('click', () => { window.clicksBehindGate++; }, { once: true });
-      withLoading(() => new Promise(resolve => {
+      withLoading(({ report }) => new Promise(resolve => {
+        window.__reportLoading = report;
         window.__releaseLoadingGate = resolve;
         started();
       }), { host, delayMs: 0, comics }).then(() => {}, () => {});
@@ -75,13 +76,23 @@ await suite("loading-gate", async check => {
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('.loading-gate').count(), 1, 'Input must not skip preparation');
     assert.equal(await page.evaluate(() => window.clicksBehindGate), 0);
+    const status = page.locator('.loading-status');
+    assert.equal(await status.getAttribute('data-percent'), null, 'No percentage before the first count');
+    for (const [done, shown] of [[1, 5], [12, 60], [8, 60], [20, 99]]) {
+      await page.evaluate(done => window.__reportLoading(done, 20), done);
+      assert.equal(await status.getAttribute('data-percent'), shown + '%');
+      const fill = await page.locator('.loading-bar-fill').evaluate(node =>
+        node.getBoundingClientRect().width / node.parentNode.getBoundingClientRect().width);
+      assert(Math.abs(fill * 100 - shown) < .1, 'The gauge and percentage update together without going backwards');
+    }
     await page.evaluate(() => window.__releaseLoadingGate());
     await page.locator('.loading-gate.is-ready').waitFor();
     assert.equal(await page.locator('.loading-proceed').evaluate(node => getComputedStyle(node).opacity !== '0'), true, 'The reading prompt appears');
     assert.equal(await page.locator('.loading-gate').count(), 1);
+    assert.equal(await status.getAttribute('data-percent'), null, 'Ready replaces the pending percentage');
     await page.keyboard.press('Enter');
     await page.locator('.loading-gate').waitFor({ state: 'detached' });
-  });
+  }, { viewport: { width: 390, height: 844 } });
   // 2026-12-01 オーナー「ロード完了したらちょっとした効果音流したい」「完了した後に数十秒あまりにも次へみたいなのタップしないと
   // 矢印とかとボタン押してねってアナウンス出るようにしたい」→ 同日「タップで進むって書いてあるし矢印が動くだけでいいかも　触られてなかったら」:
   // 準備完了で音を1回鳴らし、押されないまま時間がたつと「進む」の札の真上で矢印だけが弾む（既定は20秒。ここでは idleHintMs で短くする）。
@@ -522,7 +533,8 @@ await suite("loading-gate", async check => {
         host, comics: [broken], fixed: true, onRead: comic => fallbackReads.push(comic.id),
       });
       await new Promise(resolve => {
-        const poll = () => document.querySelector('.loading-gate .loading-blank-title') ? resolve() : setTimeout(poll, 20);
+        // The image may fail before the two paint frames that precede preparation.
+        const poll = () => finish && document.querySelector('.loading-gate .loading-blank-title') ? resolve() : setTimeout(poll, 20);
         poll();
       });
       const fallbackImages = document.querySelectorAll('.loading-panels img').length;

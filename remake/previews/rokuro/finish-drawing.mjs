@@ -328,26 +328,35 @@ export function drawKiln(canvas, progress, piece, reduced = false, firedAtlas = 
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
   ctx.fillStyle = '#43221a';
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  const kiln = ready(art.blenderKiln) ? art.blenderKiln : art.kiln;
-  if (ready(kiln)) ctx.drawImage(kiln, 0, 0, WIDTH, HEIGHT);
+  // 窯の外枠を切って炉床に寄る。両方の背景で棚の中央を同じ高さに合わせる。
+  const arch = ready(art.blenderKiln);
+  const kiln = arch ? art.blenderKiln : art.kiln;
+  if (ready(kiln)) {
+    const height = arch ? 600 : HEIGHT;
+    const width = height * kiln.naturalWidth / kiln.naturalHeight;
+    ctx.drawImage(kiln, (WIDTH - width) / 2, arch ? -176 : 0, width, height);
+  }
   if (firedAtlas || ready(piece)) {
+    // ハガルは奥の耐火れんが約2段分。回転見本・静止画ともに脚の下端は画像の高さの95%。
+    const size = 112, floor = 300;
+    const x = (WIDTH - size) / 2, y = floor - size * 0.95;
+    const radius = size * 0.42;
     ctx.save();
-    ctx.translate(291, 307);
-    ctx.scale(1, 0.17);
-    const shadow = ctx.createRadialGradient(0, 0, 4, 0, 0, 67);
-    shadow.addColorStop(0, 'rgba(24, 9, 7, .66)');
-    shadow.addColorStop(0.45, 'rgba(35, 13, 8, .44)');
+    ctx.translate(WIDTH / 2, floor - size * 0.03);
+    ctx.scale(1, 0.23);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    shadow.addColorStop(0, 'rgba(24, 9, 7, .95)');
+    shadow.addColorStop(0.5, 'rgba(35, 13, 8, .6)');
     shadow.addColorStop(1, 'rgba(37, 14, 8, 0)');
-    ellipse(ctx, 0, 0, 67, 67, shadow);
+    ellipse(ctx, 0, 0, radius, radius, shadow);
     ctx.restore();
     ctx.save();
     if (firedAtlas) {
       ctx.filter = `sepia(0.36) saturate(${1 + glow * 0.40}) brightness(${0.59 + glow * 0.42})`;
-      paintFiredView(ctx, firedAtlas, 0, 0.28 + glow * 0.72, 162, 81, 252);
+      paintFiredView(ctx, firedAtlas, 0, 0.28 + glow * 0.72, x, y, size);
     } else {
-      const height = 188, width = height * piece.naturalWidth / piece.naturalHeight;
       ctx.filter = `sepia(${0.70 + glow * 0.22}) saturate(${1 + glow * 0.45}) brightness(${0.7 + glow * 0.36})`;
-      ctx.drawImage(piece, 288 - width / 2, 316 - height, width, height);
+      ctx.drawImage(piece, x, y, size, size);
     }
     ctx.restore();
   }

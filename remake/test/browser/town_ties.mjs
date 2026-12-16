@@ -120,16 +120,25 @@ await suite("town-ties", async check => {
         Object.assign(s.flags, { _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true, _ch2_region: "home",
           _spot_follow_rio_naru: true });
         Object.assign(s.met, { rio: true, naru: true });
-        s.affinity.rio = 40;
+        // 第5章でも、凛想との関係が締めくくり前なら、最初の通いの次の来店から読み残しの会話・問い・締めくくりへ戻る（RMC02）。
+        // ここは♥3までの会話と問いを読み終え、次の会話（♥4）を待つ進行にする。来店のたびに♥3の点へ戻し、
+        // ♥4の会話が割り込まない5回の来店で、お茶・仕入れ相談の順番だけを見る（♥5の締めくくり後は♥5後の場面が代わりに出る）
+        const pts = 40;
+        s.story.rio = 4;
+        s.romanceChoices.bond_q1_rio = { char: "rio", value: lover ? 1 : 0, day: 20 };
+        Object.assign(s.flags, { _rio_affinity_question_done: true, _spot_seen_ch1_rio_prototype_night: true });
         Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
         vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
         ui.showScreen("map", document.createElement("div"));
+        const { hasNewStory } = await import("./js/daily/spots.js");
         const trace = [], enter = vn.hooks.onEnter;
         vn.hooks.onEnter = (id, dlg) => { enter?.(id, dlg); trace.push(id); };
         const rows = [];
         try {
           for (let n = 0; n < 5; n++) {
             vn.clearLog(); trace.length = 0;
+            s.affinity.rio = pts;
+            if (hasNewStory("rio")) throw new Error("fixture: rio still has an unread relationship scene");
             const before = s.affinity.rio;
             const visit = await shops.performChapterFiveShop(shops.chapterFiveShowroom(s), { staminaGuard: async () => true });
             rows.push({ visit, scene: trace[0], lines: vn.backlog().map(l => l.text), gained: s.affinity.rio - before });

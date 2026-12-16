@@ -1,5 +1,6 @@
 // DAY3の質問とDAY6の分担は、選択・実作業・本編読了を混同しない。
 // 既存ch2_night_pacingからも実行する。node --experimental-vm-modules remake/test/ch2_mandatory_work.mjs
+import { pickHomeRigId } from "../js/core/home-rig-pick.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -63,7 +64,11 @@ async function play(id) {
       assert.equal(visibleCg, "cg_ch2_naru_score_sheet");
       visibleCg = null;
     } else {
-      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type), `${id}: unexpected effect ${line.type}`);
+      const recipeNote = line.type === "note" && (
+        (id === "ch2_naru_warm" && line.note_id === "recipe_scene_last_draw")
+        || (id === "ch2_tsumugi_color" && line.note_id === "recipe_scene_a_glass_of_water")
+      );
+      assert(!line.type || ["hide_portrait", "sfx"].includes(line.type) || recipeNote, `${id}: unexpected effect ${line.type}`);
       if (line.text) shown.push([id, line.text]);
     }
   }
@@ -72,6 +77,7 @@ async function play(id) {
 }
 
 const modules = new Map([
+  ["remake/js/core/home-rig-pick.js", fixed({ pickHomeRigId })],
   ["remake/js/core/state.js", statePort],
   ["remake/js/core/data.js", fixed({ DB: { dialogues }, bgUrl: id => id })],
   ["remake/js/core/ui.js", fixed({ imageReady: async () => true, setBg: async () => {} })],

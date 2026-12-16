@@ -10,6 +10,7 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
+import { steamPresets } from "../../../craft/steam-time.js";
 import { textOf } from "../frame.js";
 import { speech } from "./tutorial.js";
 
@@ -20,7 +21,6 @@ const KTIMER = { ar: [885, 1207], lcd: [12.54, 12.84, 74.58, 29.16],
 const KEY_TEXT = { min: ["分"], sec: ["秒"], start: ["スタート", "＆ストップ"], reset: ["リセット"] };
 // 本編のボタン
 const LIVE = { min: "timer-minute-up", sec: "timer-second-up", start: "timer-start", reset: "timer-reset", shorten: "steam-shorten" };
-const PRESETS = [3, 5, 8];
 // 液晶の7つの区画（本編 craft/digital-clock.js と同じ形）
 const SEG_DIGITS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 const SEG_PATHS = { a: "M6 2h28l4 4-4 4H6L2 6Z", b: "m38 8 4 4v20l-4 4-4-4V12Z", c: "m38 38 4 4v20l-4 4-4-4V42Z", d: "M6 64h28l4 4-4 4H6l-4-4Z",
@@ -61,8 +61,8 @@ export const timerView = {
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },
-  create({ relay }) {
-    let panel = null, sig = "", started = false;
+  create({ relay, presetMinutes = steamPresets() }) {
+    let panel = null, sig = "", started = false, seconds = 0;
     let shownDigits = "";
     const lcd = el("output.vtc-lcd", { "aria-live": "polite", dataset: { test: "vt-timer-lcd" },
       html: lcdSvg,
@@ -80,7 +80,7 @@ export const timerView = {
     const shorten = el("button.vtc-shorten", { type: "button", hidden: true, dataset: { test: "vt-timer-shorten" } });
     const stage = el("div.vtc-timer", [ktimer]);
     const pic = el("div.vtc-timer-pic", [stage, shorten]);
-    const presets = PRESETS.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
+    const presets = presetMinutes.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
     const presetReset = el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
     const round = (cls, key, label, text, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
       el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
@@ -129,11 +129,12 @@ export const timerView = {
         const set = !!node?.querySelector(".thermo-range:not([hidden])");
         return { node, mode: "forecast", note: "目安", label: set ? `蒸らし後の温度の目安 ${range}。${dodge}` : "蒸らし後の温度の目安" };
       },
+      get seconds() { return seconds; },
       sync(livePanel) {
         panel = livePanel;
         const clock = textOf(panel.querySelector('[data-test="timer-display"] .clock-value')) || "00:00";
         const [mm, ss] = clock.split(":").map(Number);
-        const seconds = (mm || 0) * 60 + (ss || 0);
+        seconds = (mm || 0) * 60 + (ss || 0);
         const shortLive = liveOf("shorten");
         // 本編がタイマーを出す前（初回の説明の間）は、押せる形で見せる（押しても本編のボタンが無いので何も起きない）
         const startLive = liveOf("start");

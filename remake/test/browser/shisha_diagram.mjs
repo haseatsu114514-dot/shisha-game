@@ -129,19 +129,19 @@ await suite("shisha-diagram", async check => {
 
   await check("skip-and-restart", async page => {
     await selectScene(page);
-    // SKIP（早送り）で一気に送っても二重に出ない
-    await page.locator('[data-test="vn-skip"]').click();
-    for (let i = 0; i < 40; i++) {
-      assert((await count(page)) <= 1, "no duplicate diagram during skip");
-      const ended = await page.evaluate(() =>
-        document.querySelector("#preview-status")?.textContent.includes("会話終了"));
-      if (ended) break;
-      await page.locator(".vn-text").click({ force: true });
-      await page.waitForTimeout(40);
-    }
-    // 終わったら図は残らない
-    await page.waitForFunction(() => document.querySelector(".sd-diagram") === null);
+    // SKIPの自動送りだけで読了させ、その間も図は1つだけ。
+    const skip = page.locator('[data-test="vn-skip"]');
+    await skip.click();
+    await page.waitForFunction(() => {
+      if (document.querySelectorAll(".sd-diagram").length > 1) throw new Error("no duplicate diagram during skip");
+      return document.querySelector("#preview-status")?.textContent.includes("会話終了");
+    });
+    assert.equal(await count(page), 0, "no diagram after skipping the explanation");
 
+    // SKIPは読了後も保持される。次の再生は手送りで図の段階を確かめる。
+    await skip.evaluate(button => {
+      if (button.getAttribute("aria-pressed") === "true") button.click();
+    });
     // 「もう一度」で再生し直す＝play()の入口で前の図を消す（LOADと同じ経路）
     await page.locator("#preview-restart").click();
     await page.waitForFunction(() =>

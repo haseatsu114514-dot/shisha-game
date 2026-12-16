@@ -18,7 +18,7 @@ const msg = (set, rank, total, floor = 80) => ({ type: "dj-result", set, rank, t
 
 check("sets mirror the preview's SET list; ranks S > A > B > C", () => {
   assert.deepEqual(dj.DJ_SETS.map(s => [s.id, s.name]), [[1, "SET 1"], [2, "SET 2"], [3, "SET 3"]]);
-  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 4]);
+  assert.deepEqual(dj.DJ_SETS.map(s => s.tracks), [3, 4, 5]);
   assert.deepEqual(dj.DJ_RANKS, ["C", "B", "A", "S"]);
 });
 check("readDjResult accepts only well-formed results for the requested set", () => {
@@ -201,7 +201,7 @@ check("SBD39: an A (or S) best gives one sense ember at bedtime, once; B does no
 });
 check("three tiers (#3779): SET 1/2/3 are easy/normal/hard, B or better clears, the top tier gives one white fire once", () => {
   assert.deepEqual(dj.DJ_SETS.map(set => set.tier), ["easy", "normal", "hard"]);
-  assert.deepEqual(dj.DJ_SETS.map(dj.djSetNote), ["ズレなし", "たまにズレる", "ときどきズレる"], "the tier name replaces 入門／本命／上級");
+  assert.deepEqual(dj.DJ_SETS.map(dj.djSetNote), ["判定は広め", "判定は標準", "判定は狭め"], "the tier name replaces 入門／本命／上級");
   const s = { chapter: 3, flags: {}, trpg: { cleared: {} }, kuji: {} };
   assert.deepEqual(dj.recordDjResult(s, msg(1, "C", 40)).tiers, [], "C does not clear");
   assert.deepEqual(dj.recordDjResult(s, msg(1, "B", 60)).tiers, ["easy"]);
@@ -228,14 +228,26 @@ check("djUrl passes the set, embed flag and the game's mute / BGM volume", () =>
   assert.deepEqual([url.searchParams.get("set"), url.searchParams.get("embed"), url.searchParams.get("mute"), url.searchParams.get("vol")], ["2", "1", "1", "1"]);
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("mute"), null);
 });
+check("club courses keep the three save slots and only offer the festival on SET 1", () => {
+  assert.deepEqual(dj.DJ_COURSES.map(c => [c.id, c.tracks, c.party.genres]), [
+    [1, 3, ["House", "Disco"]], [1, 3, ["EDM", "House"]],
+    [2, 4, ["Techno", "Trance"]], [3, 5, ["Synthwave", "Breaks"]],
+  ]);
+  const requested = (set, party) => new URL(dj.djUrl(set, { party })).searchParams.get("party");
+  assert.equal(requested(1, "festival"), "festival");
+  assert.equal(requested(1, "unknown"), null);
+  for (const id of [2, 3]) assert.equal(requested(id, "festival"), null);
+});
 check("djUrl passes the player's best total for the set only when there is one (DJF07)", () => {
   assert.equal(new URL(dj.djUrl(1)).searchParams.get("best"), null);
   assert.equal(new URL(dj.djUrl(1, { best: 82.4 })).searchParams.get("best"), "82");
   assert.equal(new URL(dj.djUrl(1, { best: 0 })).searchParams.get("best"), "0");
   for (const bad of [null, undefined, -1, 101, NaN, "x"]) assert.equal(new URL(dj.djUrl(1, { best: bad })).searchParams.get("best"), null, String(bad));
 });
-check("djUrl passes the phone density only when asked", () => {
-  assert.equal(new URL(dj.djUrl(1)).searchParams.get("phone"), null);
-  assert.equal(new URL(dj.djUrl(1, { phone: true })).searchParams.get("phone"), "1");
+check("all devices use the same portrait DJ page; monitor headphones still widen the entry window", () => {
+  const url = new URL(dj.djUrl(1, { phone: true, phones: true }));
+  assert.equal(url.searchParams.get("phone"), null);
+  assert.equal(url.searchParams.get("layout"), null);
+  assert.equal(url.searchParams.get("phones"), "1");
 });
 console.log(`DJ club: ${groups} groups PASS`);

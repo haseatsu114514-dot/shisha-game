@@ -2,14 +2,15 @@ import { el } from "../core/util.js";
 import { layers } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { sceneBg } from "../core/data.js";
-import { readTetsukoRecord } from "../minigames/tetsuko-model.js";
-import { visitorYard } from "../minigames/tetsuko-visitors.js";
+import { catMeal } from "../minigames/tetsuko-shop.js";
+import { visitorBookEntry, visitorYard } from "../minigames/tetsuko-visitors.js";
 import { renderVisitorBook } from "../minigames/tetsuko-visitor-book.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 
 export async function openCatVisitorBook(value, current) {
-  const record = readTetsukoRecord(value).visitors;
-  if (!record.visits.calico) return;
+  const entry = visitorBookEntry(value);
+  if (!entry) return;
+  const { record, selected } = entry;
   await withMinigameStyles("tetsuko");
   if (!current() || !layers.modal) return;
   // 一覧は現在のセーブのコピーで読む。ふれあい・抽選・保存は始めない。
@@ -24,7 +25,9 @@ export async function openCatVisitorBook(value, current) {
     const book = el("div.tt-menu-visitor-body");
     const overlay = el("div.gal-overlay", { dataset: { test: "cat-visitor-book" } }, [
       el("section.gal.gal-cat-visitor-book", { role: "dialog", "aria-modal": "true", "aria-label": "猫図鑑" }, [
-        el("header.gal-head", [el("h2", { text: "猫図鑑" }), closeButton]), book,
+        el("header.gal-head", [el("h2", { text: "猫図鑑" }), closeButton]),
+        record.meal && el("p.tt-menu-meal", { text: `${catMeal(record.meal).name}　あと${record.servings}食`, dataset: { test: "cat-visitor-book-meal" } }),
+        book,
       ]),
     ]);
     const select = selected => {
@@ -56,7 +59,7 @@ export async function openCatVisitorBook(value, current) {
       page = renderVisitorBook(book, { el, yard, selected, page, select, dayLabel, sceneBg });
     }
     const observer = new MutationObserver(() => { if (overlay.parentNode !== home || !home.classList.contains("show")) close(); });
-    draw("calico");
+    draw(selected);
     home.replaceChildren(overlay);
     home.classList.add("show");
     observer.observe(home, { childList: true, attributes: true, attributeFilter: ["class"] });

@@ -1,0 +1,257 @@
+{
+  "model": "OpenAI ImageGen",
+  "reference": "b7c8789ec の同じコマと、character_variants/new/hajime の通常立ち絵。帽子は左寄りに先の細い白い煙2本、黒無地のつば。台詞と場面を引き継ぎ、コマごと描き直した。",
+  "export": "remake/img/loading/ に WebP 品質85。縦の原画は上下に等分して各1086×724。「畳みの極意」は上1086×724+0+26、下1047×698+19+750をともに1047×698へ。単独の原画は「出るとはまだ」1086×724、「龍のかくれんぼ」618×412。龍の後半は既存の絵。",
+  "equipment": {
+    "models": "Blender #5252 (7b09ab5401bc1255ab8235ade6e3cd7ad3f5b25e) の remake/img/ui/scene_props/。機材の接続は siryou の web-refs/images/stand-russian-03.jpg を参照。写真は収録しない。",
+    "hajime-entered-already-2": {
+      "cast": [
+        "hajime",
+        "sumi"
+      ],
+      "scene": "準備中、ボウル未装着",
+      "stand": "shisha_home_pro.webp。節のある銀の軸、真鍮の縁、肩の丸い透明ガラス",
+      "hmd": null,
+      "coals": 0,
+      "hose": "右ポートから黒いホース1本が垂れ、卓上の硬いハンドルへ。左にパージ弁。",
+      "tip": null,
+      "composition": "昼のとなり。モザイクランプと緑のソファ。二人の間に受け皿の上のポストから底まで見せる。"
+    },
+    "emil-one-year-part": {
+      "cast": [
+        "hajime",
+        "emil"
+      ],
+      "scene": "手入れ中。卓上のゴムの輪を2コマ目で掲げる。",
+      "stand": "shisha_home_tabletop.webp。青い多面ガラス、真鍮の節と花形の皿",
+      "hmd": null,
+      "coals": 0,
+      "hose": "取り外し中。左右の接続口を見せる。",
+      "tip": null,
+      "composition": "日中のテラス。1コマ目は卓上台全体を二人の間に置き、2コマ目は輪の奥に同じ台が見える。"
+    }
+  },
+  "qa": "原画の帽子、台詞、台の首・ポートと受け皿を目視。縦画面390×844・320×568で表示とタップ送りを確認。",
+  "comics": [
+    {
+      "id": "sumi-cold-tea",
+      "title": "冷めた紅茶",
+      "sources": [
+        {
+          "file": "sumi-cold-tea.png",
+          "sha256": "7209d25c3f72a595088da1e63fd79716c01d94f159acea8699ea073e5d90ca76"
+        }
+      ],
+      "panels": [
+        {
+          "file": "sumi-cold-tea-1.webp",
+          "alt": "はじめがカップを見て「お茶、冷めました。」。スミさんは頬杖をついて「話しすぎたな。」。"
+        },
+        {
+          "file": "sumi-cold-tea-2.webp",
+          "alt": "スミさんが指を立てて楽しそうに話を続ける。はじめがノートを持ち「話はまだ熱い。」。"
+        }
+      ]
+    },
+    {
+      "id": "sumi-cloth-fold",
+      "title": "畳みの極意",
+      "sources": [
+        {
+          "file": "sumi-cloth-fold.png",
+          "sha256": "d629d262766ab0ccb036941257a0b0a5c6fa4325b28153818e25c7290719c388"
+        }
+      ],
+      "panels": [
+        {
+          "file": "sumi-cloth-fold-1.webp",
+          "alt": "左: はじめが清潔な白いふきんを持ち「畳み方は？」。スミさんが「角をそろえろ。」。"
+        },
+        {
+          "file": "sumi-cloth-fold-2.webp",
+          "alt": "はじめが鶴の形に畳んだ白いふきんを手に「鶴になった。」。スミさんは驚いて眼鏡をずらす。"
+        }
+      ]
+    },
+    {
+      "id": "restored-15",
+      "title": "本日の一杯",
+      "sources": [
+        {
+          "file": "restored-15.png",
+          "sha256": "69f7971b8f8d0332b44281000ca32068ee595fe3d9def165cd3c5066c9d2c248"
+        }
+      ],
+      "panels": [
+        {
+          "file": "restored-15-1.webp",
+          "alt": "茶色の帽子とスーツのムカイさんが渋く「いつものを。」。注文を取るはじめ「はい。」。"
+        },
+        {
+          "file": "restored-15-2.webp",
+          "alt": "出てきたのはクマの顔のラテアート。ムカイさん「耳、大きめで。」。はじめはにこにこしている。"
+        }
+      ]
+    },
+    {
+      "id": "restored-17",
+      "title": "似顔絵",
+      "sources": [
+        {
+          "file": "restored-17.png",
+          "sha256": "209125c4bbc322e56f5445447d5dcfe976969c9c79ca466f9bf1c665ca001fcc"
+        }
+      ],
+      "panels": [
+        {
+          "file": "restored-17-1.webp",
+          "alt": "タブレットで絵を描くつむぎに、はじめが身を乗り出して「俺も描いて。」。"
+        },
+        {
+          "file": "restored-17-2.webp",
+          "alt": "つむぎが見せた絵は、はじめの帽子とパーカーの猫。はじめ「猫になった。」。つむぎ「似てます。」。"
+        }
+      ]
+    },
+    {
+      "id": "restored-26",
+      "title": "永久指名",
+      "sources": [
+        {
+          "file": "restored-26.png",
+          "sha256": "5f2b6e30d351b29fb6bd6b75aa7cc59f430b4cacf38addeb453a4a6f054026d8"
+        }
+      ],
+      "panels": [
+        {
+          "file": "restored-26-1.webp",
+          "alt": "アダムが改まって招待状を差し出し「大事な報告だ。」。はじめは身構えている。"
+        },
+        {
+          "file": "restored-26-2.webp",
+          "alt": "結婚式場で、タキシードのアダムが赤リンゴと青リンゴに「生涯、これだけ。」。はじめ「相手、味？」。"
+        }
+      ]
+    },
+    {
+      "id": "restored-38",
+      "title": "月曜の香り",
+      "sources": [
+        {
+          "file": "restored-38.png",
+          "sha256": "adf7ba7ff97dca7c4e9982e208b5b12b167e43d639d926c4c392a978e6018a1d"
+        }
+      ],
+      "panels": [
+        {
+          "file": "restored-38-1.webp",
+          "alt": "凛想が細い試香紙を差し出して「何の香り？」。はじめは香りを確かめている。"
+        },
+        {
+          "file": "restored-38-2.webp",
+          "alt": "香りから月曜の会社の景色が浮かぶ。はじめ「月曜。」。凛想「正解。」。"
+        }
+      ]
+    },
+    {
+      "id": "sui-long-review",
+      "title": "一言の講評",
+      "sources": [
+        {
+          "file": "sui-long-review.png",
+          "sha256": "151fd0005a693db6a435c5c1ca00ab9b3d6f101da34e1077bf52c7dee2242d37"
+        }
+      ],
+      "panels": [
+        {
+          "file": "sui-long-review-1.webp",
+          "alt": "店のカウンターで、はじめが紅茶とお菓子を前に「感想、ください。」。腕を組んだ千須が「一言で済む。」。"
+        },
+        {
+          "file": "sui-long-review-2.webp",
+          "alt": "千須が巻物を広げると、講評の紙が店の奥まで長く続き、はじめはその紙にぐるぐる巻きにされている。はじめ「一言じゃない。」。"
+        }
+      ]
+    },
+    {
+      "id": "hajime-entered-already",
+      "title": "出るとはまだ",
+      "sources": [
+        {
+          "file": "hajime-entered-already-1.png",
+          "sha256": "1e19d2a88923988eb0272dabaa8f75d3d23418bb8c5796b8903a8cea0a89c4d7"
+        },
+        {
+          "file": "hajime-entered-already-2.png",
+          "sha256": "87af4cf9e0a8005fbbd1499b0ac0fca7c363195776828d98c363a7bb2e32183b"
+        }
+      ],
+      "panels": [
+        {
+          "file": "hajime-entered-already-1.webp",
+          "alt": "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。"
+        },
+        {
+          "file": "hajime-entered-already-2.webp",
+          "alt": "準備中のシーシャ台を挟み、はじめが「俺、まだ出るとは……」。スミさんは腕を組んで「明日から特訓だ」。"
+        }
+      ]
+    },
+    {
+      "id": "emil-one-year-part",
+      "title": "いちばんの若手",
+      "sources": [
+        {
+          "file": "emil-one-year-part.png",
+          "sha256": "7b50a9eb3c55f6758cdd90dd18f4fd2a95196aa75dbee289d04891cffe052ac2"
+        }
+      ],
+      "panels": [
+        {
+          "file": "emil-one-year-part-1.webp",
+          "alt": "はじめが卓上の古いナルギレを見て、何代目かエミルに尋ねる。"
+        },
+        {
+          "file": "emil-one-year-part-2.webp",
+          "alt": "エミルが新品の黒いゴムの輪を掲げ「こいつだけ一年目」。奥には使い込まれた台がある。"
+        }
+      ]
+    },
+    {
+      "id": "sai-three-squares",
+      "title": "席までどうぞ",
+      "sources": [
+        {
+          "file": "sai-three-squares.png",
+          "sha256": "825f290ba499def118f1db2c6af5cc6f8472f7b8eb286711314c3854f9dc1db3"
+        }
+      ],
+      "panels": [
+        {
+          "file": "sai-three-squares-1.webp",
+          "alt": "サイが「席までどうぞ」と、床に紙を並べた通路へはじめを案内する。"
+        },
+        {
+          "file": "sai-three-squares-2.webp",
+          "alt": "戻る矢印のマスでサイがはじめを入口へ押し戻す。「一度、振り出しです」。"
+        }
+      ]
+    },
+    {
+      "id": "wang-dragon-hide-and-seek",
+      "title": "龍のかくれんぼ",
+      "sources": [
+        {
+          "file": "wang-dragon-hide-and-seek-1.png",
+          "sha256": "32677b6f6476763e9886f84df668f823fc7d65dab3734aedbb7805537b59d965"
+        }
+      ],
+      "panels": [
+        {
+          "file": "wang-dragon-hide-and-seek-1.webp",
+          "alt": "王煙楼が「龍を探してみろ」と言い、はじめが赤い布を持って見回す。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 // 工程で比較するものを、そのまま小さい断面図／俯瞰図にする。装飾のみ（名前・選択状態はボタン側）。
 import { el } from "../core/util.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { coalShape } from "./coals.js";
+import { STOVE_ZOOM_SPOTS } from "./heat_view.js";
 
 function mark(shapes) {
   return el("i.craft-choice-mark", { "aria-hidden": "true",
@@ -13,10 +16,16 @@ export function packingMark(kind, locked) {
   return mark(`<path d="M7 15l3 11q2 5 12 6v5h5v-5q8-1 11-7l3-10"/>${leaves}${lock}`);
 }
 
-export function coalLayoutMark(count) {
-  const spots = count === 3 ? [[24,12],[13,30],[35,30]] : [[15,15],[33,15],[15,33],[33,33]];
-  return mark('<circle cx="24" cy="24" r="21" opacity=".6"/>' + spots.map(([x,y]) =>
-    `<rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2" fill="currentColor" transform="rotate(18 ${x} ${y})"/>`).join(""));
+/** 炭焼きの実際のコンロと同じ座標に、選ぶ種類の炭を載せる。 */
+export function coalStoveMark(types) {
+  const spots = STOVE_ZOOM_SPOTS[types.length];
+  return el("i.craft-choice-mark.coal-stove-mark", { "aria-hidden": "true" }, [
+    el("span", [
+      el("img", { src: imgFileUrl("ui/vertical-craft/ui-stove-zoom.webp"), alt: "" }),
+      ...types.map((type, i) => el("img", { src: imgFileUrl(`ui/making/heat_${coalShape(type)}_cold.webp`), alt: "",
+        style: { left: `${spots[i][0] * 100}%`, top: `${spots[i][1] * 100}%` } })),
+    ]),
+  ]);
 }
 
 export function holePatternMark(rings) {
@@ -25,13 +34,4 @@ export function holePatternMark(rings) {
     return `<circle cx="${(24+19*r*Math.cos(a)).toFixed(2)}" cy="${(24+19*r*Math.sin(a)).toFixed(2)}" r="1.25" stroke="none" fill="currentColor"/>`;
   })).join("");
   return mark(`<circle cx="24" cy="24" r="21" opacity=".65"/>${dots}`);
-}
-
-/** 炭の組み合わせ（PHN）: 同じ炭＝同じ四角3つ、混ぜる＝1つだけ大きい四角（キューブ）。 */
-export function coalMixMark(mixed, count = 3) {
-  const spots = count === 3 ? [[24,12],[13,30],[35,30]] : [[15,15],[33,15],[15,33],[33,33]];
-  return mark('<circle cx="24" cy="24" r="21" opacity=".6"/>' + spots.map(([x,y], i) => {
-    const big = mixed && i === 0, half = big ? 6.5 : 4.5;
-    return `<rect x="${x-half}" y="${y-half}" width="${half*2}" height="${half*2}" rx="${big ? 1 : 2.5}" ${big ? 'fill="currentColor"' : 'fill="none"'} transform="rotate(18 ${x} ${y})"/>`;
-  }).join(""));
 }

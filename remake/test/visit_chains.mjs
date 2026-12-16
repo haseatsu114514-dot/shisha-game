@@ -46,6 +46,8 @@ const save = (extra = {}) => ({ chapter: 3, day: 40, slot: 0, phase: "daily", fl
   // 第4章の龍龍水煙館（#4010）: 小会話3本の後。第4章のドバイの間だけ。壊れた記録は0本として読む
   const wang = save({ chapter: 4, flags: { _ch4_longlong: { read: {}, talks: 2 } } });
   assert.equal(chainStageAt(wang, "longlong"), null, "小会話2本では開かない");
+  const maxWang = { ...wang, flags: { _ch4_longlong: { talks: 0 } }, finales: { master_hookah: { route: "friend" } } };
+  assert.equal(chainStageAt(maxWang, "longlong")?.stage.id, "ch4_chain_tea_1", "小会話を挟まず♥5になっても茶を選べる");
   wang.flags._ch4_longlong.talks = 3;
   assert.equal(chainStageAt(wang, "longlong")?.stage.id, "ch4_chain_tea_1");
   assert.equal(chainStageAt({ ...wang, chapter: 5 }, "longlong"), null, "第4章の外では開かない");

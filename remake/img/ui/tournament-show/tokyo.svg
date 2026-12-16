@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ff4740"/><stop offset=".5" stop-color="#fb0957"/><stop offset="1" stop-color="#84004c"/>
+    </linearGradient>
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#21faff"/><stop offset=".55" stop-color="#1266f3"/><stop offset="1" stop-color="#77f6ff"/>
+    </linearGradient>
+    <pattern id="office" width="14" height="14" patternUnits="userSpaceOnUse"><path fill="#1c4782" d="M0 0h14v14H0z"/><path fill="#b1fdff" d="M2 2h7v5H2z"/></pattern>
+    <path id="wing" d="M4 166L216 257 184 278 65 234ZM35 237L203 296 151 313 68 279ZM54 289L145 320 81 329Z"/>
+    <path id="star" d="M0-22L6-7 21-7 9 3 14 19 0 10-14 19-9 3-21-7-6-7Z"/>
+  </defs>
+  <g fill="none">
+    <circle cx="320" cy="332" r="254" stroke="#fff" stroke-width="5"/>
+    <circle cx="320" cy="332" r="239" stroke="url(#chrome)" stroke-width="15" stroke-dasharray="274 12 40 6"/>
+    <circle cx="320" cy="332" r="215" fill="#0d1236" stroke="#028cff" stroke-width="9"/>
+    <circle cx="320" cy="191" r="135" fill="url(#sun)" stroke="#fff" stroke-width="5"/>
+    <path stroke="#ffcedd" stroke-width="4" d="M206 119H436M193 146H447M185 173H455"/>
+  </g>
+  <g stroke="#defaff" stroke-width="4" fill="url(#chrome)">
+    <use href="#wing"/><use href="#wing" transform="translate(640)scale(-1 1)"/>
+    <path fill="#121037" d="M129 238V120H166V181H185V92H218V216H240V174H283L327 237 370 184H413V143H458V93L490 119V203H511V173H532V257Z"/>
+    <path fill="url(#office)" d="M117 295V171H151V208H200V146H232V227H265V271H392V114H426V235H458V183H509V252L534 300Z"/>
+  </g>
+  <path fill="#fff" stroke="#101838" stroke-width="6" d="M226 281L281 183 289 143 282 143V123H299L306 77H300V62H312L320 6 328 62H340V77H334L341 123H358V143H351L359 183 414 281Z"/>
+  <path fill="#ff1049" d="M305 113L312 76H328L335 113ZM287 183L296 145H344L353 183ZM270 220L282 195H358L371 220Z"/>
+  <path fill="#0f1634" stroke="#e0fbff" stroke-width="6" d="M69 373L320 588 571 373 542 260H93Z"/>
+  <path fill="url(#chrome)" d="M116 446L320 571 524 446 320 601ZM10 391L166 509 71 466ZM630 391L474 509 569 466Z"/>
+  <g fill="#fff"><use href="#star" x="320" y="523"/><use href="#star" transform="translate(267 510)scale(.62)"/><use href="#star" transform="translate(373 510)scale(.62)"/></g>
+</svg>

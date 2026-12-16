@@ -111,7 +111,7 @@ body.craft-stage .craft-rank-burst { --from-x: 837px; --from-y: 330px; }
 /* 提供後に作業台を開き直す時点から、調整のランクは作業風景側に出す。
    帯や余白へ戻る途中も炭の札を手前に保つ。 */
 .bench[data-mode="tournament"][data-chapter="5"]:is(:not([data-step]), [data-step="care"]) > .craft-rank-burst { --from-x: 200px; }
-.bench[data-mode="tournament"][data-chapter="5"][data-step="care"]:has(> .craft-rank-burst) > .bench-right:has(.care-places) {
+.bench[data-mode="tournament"][data-chapter="5"][data-step="care"]:has(> .craft-rank-burst) > .bench-right:has(.care-coal-btns) {
   z-index: 31;
 }
 /* 出る瞬間は大きく白く光った所から叩き込まれ、弾んで止まる（CRN22）。舞台の中で止まって読ませる間（〜62%）は変えない。 */

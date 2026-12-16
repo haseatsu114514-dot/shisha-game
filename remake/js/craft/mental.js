@@ -11,6 +11,7 @@ export function buildMentalTrace(width, height, pressureInputs = {}) {
   const path = trace.querySelector("path");
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   let lastDraw = -Infinity, level = "", previousHits = 0, beat = 0, beatAt = 0;
+  let hitFlash = null;
   trace.dataset.pressure = String(mind.pressure);
   const update = (time, hits) => {
     const stress = mind.tension(time);
@@ -42,11 +43,16 @@ export function buildMentalTrace(width, height, pressureInputs = {}) {
   update(0, 0);
   return { root: trace, update, hit(time, hits) {
     mind.hit(time); lastDraw = -Infinity;
-    trace.classList.remove("mental-hit"); void trace.offsetWidth; trace.classList.add("mental-hit");
+    hitFlash?.cancel();
+    if (!reduced) hitFlash = trace.animate?.([
+      { transform: "none", backgroundColor: "#ed79981c" },
+      { transform: "translateX(-4px)", offset: .15 }, { transform: "translateX(4px)", offset: .45 },
+      { transform: "none", backgroundColor: "transparent" },
+    ], { duration: 450, easing: "ease-out" });
     return update(time, hits);
   }, recoverStep(time, hits) {
     mind.recoverStep(time);
-    lastDraw = -Infinity; trace.classList.remove("mental-hit");
+    lastDraw = -Infinity; hitFlash?.cancel();
     return update(time, hits);
   }, cut(time, hits, words) {
     mind.cut(time, words);

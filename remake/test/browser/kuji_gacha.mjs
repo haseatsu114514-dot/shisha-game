@@ -1,8 +1,8 @@
 // シーシャくじのガチャ風の演出（2026-11-11 オーナー要望）。本編のショップから引いて、
 // ガラガラ → 賞の札／連続の結果、SKIP、S賞の見せ場、ラストワン賞の続き、スマホ横持ち、動きを減らす設定を確かめる。
-// 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここは見せ方だけ。
+// 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここでは見せ方と、当たった機材を装備するまでの操作を確かめる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -20,10 +20,17 @@ async function setup(page, values = {}) {
   await page.locator('[data-tab="kuji"]').click();
   await page.locator('[data-test="kuji-g5000"]').waitFor();
 }
-// 箱の先頭に、指定の景品（data/kuji.json の prizes の番号）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
+// 箱の先頭に、指定の景品（機材ID・葉のID・詰め合わせの賞）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
 const stack = (page, grade, front, drawn = 0) => page.evaluate(([grade, front, drawn]) => {
   const box = G.core.state.kuji[grade], pool = box.order.slice(drawn), head = [];
-  for (const i of front) { const at = pool.indexOf(i); if (at < 0) throw new Error(`prize ${i} is not left in ${grade}`); head.push(...pool.splice(at, 1)); }
+  for (const key of front) {
+    const at = pool.findIndex(i => {
+      const p = box.prizes[i];
+      return (p.equipId || p.flavorId || p.rank) === key;
+    });
+    if (at < 0) throw new Error(`prize ${key} is not left in ${grade}`);
+    head.push(...pool.splice(at, 1));
+  }
   box.order.splice(drawn, box.order.length - drawn, ...head, ...pool);
   box.drawn = drawn;
 }, [grade, front, drawn]);
@@ -41,10 +48,219 @@ async function setCount(page, grade, n) {
 const drawN = async (page, grade, n) => { await setCount(page, grade, n); await tap(page, `kuji-${grade}`); };
 const gone = (page, test) => page.locator(`[data-test="${test}"]`).waitFor({ state: "detached" });
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core.SAVE_KEY)));
-// 上級機材くじ（g5000）の景品の番号: 0＝S賞 くるみ材と真鍮の台、1〜5＝A賞（4・5＝PRO の炭の箱・COAL06）、6＝B賞 東京の葉 3種セット（各100g）、7〜10＝C賞（各50g・GCH28）
-const S = 0, A = 2, B = 6, C = 7;
+// 東京の上級機材くじ。景品が増減しても、同じ台・機材・葉を指定する。
+const S = "stand_walnut", A = "lotos_plus", B = "B", C = "lime";
+const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
+const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅蓮
 
 await suite("kuji-gacha", async check => {
+  const portrait = {
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
+    pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
+  };
+  await check("kuji-shop-lineup", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = newGame();
+      Object.assign(state, { phase: "daily", chapter: 1, day: 5, slot: 0, money: 50000, kujiTickets: 3 });
+      state.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    await tap(page, "sheet-kuji-g1000-less");
+    const count = page.locator('[data-test="sheet-kuji-g1000-count"]');
+    await count.filter({ hasText: "2連" }).waitFor();
+    const { prizes, lastOne } = await page.evaluate(() => window.__remake.state.kuji.g1000);
+    const secret = lastOne.name.replace(/^ラストワン賞・/, "");
+    const row = page.locator(".vt-sheet-pane .s-kuji-row");
+    assert.match(await row.locator(".s-kuji-lastone").innerText(), /シークレット/);
+    assert.equal(await row.locator(".s-rank-LAST button").count(), 0);
+    assert(!(await row.innerText()).includes(secret), "ラストワン賞は中身を伏せる");
+    for (const rank of ["S", "A", "B", "C"]) {
+      const card = row.locator(`[data-test="sheet-kuji-g1000-lineup-${rank}"]`);
+      if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
+      await card.tap();
+      const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
+      await catalog.waitFor();
+      const items = catalog.locator(".s-kuji-catalog-item");
+      const expected = prizes.filter(p => p.rank === rank);
+      assert.equal(await items.count(), expected.length);
+      if (rank === "A") {
+        const amber = items.filter({ hasText: "琥珀アマバースト" });
+        assert.match(await amber.innerText(), /HMD.*定価 ¥5,000/s);
+        await amber.locator(".s-kuji-lineup-art img").waitFor();
+        assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
+      }
+      for (const { name, count: total } of expected) {
+        const item = items.filter({ hasText: name });
+        assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
+        await item.locator(".s-kuji-lineup-art :is(img, .s-kj-gift)").first().waitFor();
+      }
+      assert(!(await catalog.innerText()).includes(secret));
+      const next = rank === "S" ? "C" : "S";
+      await tap(page, `sheet-kuji-catalog-${next}`);
+      await catalog.locator(".s-kuji-catalog-item").filter({ hasText: prizes.find(p => p.rank === next).name }).waitFor();
+      assert.equal(await items.count(), prizes.filter(p => p.rank === next).length);
+      await tap(page, "sheet-kuji-lineup-close");
+      assert.equal(await count.innerText(), "2連", "詳細を閉じても選んだ回数を保つ");
+    }
+    assert.deepEqual(await page.evaluate(() => {
+      const { money, kujiTickets, kuji } = window.__remake.state;
+      return [money, kujiTickets, kuji.g1000.drawn];
+    }), [50000, 3, 0], "景品を見ただけではお金・くじ券・玉は減らない");
+  }, portrait);
+
+  await check("kuji-craft-equipment", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js") };
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", chapter: 3, day: 5, slot: 0, money: 50000 });
+      state.flags._kuji_seen = true;
+      document.body.dataset.screen = "daily";
+      G.done = openShop({ branch: "tokyo" });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    await tap(page, "sheet-kuji-g5000-lineup-A");
+    const item = name => page.locator(".vt-sheet-pane .s-kuji-catalog-item").filter({ hasText: name });
+    const bowl = item("月白ファンネル"), lid = item("金環リッド");
+    for (const gear of [bowl, lid]) await gear.locator(".s-kuji-lineup-art img").waitFor();
+    assert.match(await bowl.innerText(), /18g.*15%/s);
+    assert.match(await bowl.innerText(), /定価 ¥22,000/);
+    assert.match(await lid.innerText(), /熱安定\+6/);
+    assert.match(await lid.innerText(), /定価 ¥26,000/);
+    await tap(page, "sheet-kuji-catalog-B");
+    const bundle = item("東京の葉 3種セット");
+    assert.match(await bundle.innerText(), /合計120g・¥4,040相当/);
+    assert.match(await bundle.innerText(), /残り\s*2\/2/);
+    await tap(page, "sheet-kuji-lineup-close");
+    await stack(page, "g5000", ["moon_phunnel"]);
+    await tap(page, "sheet-kuji-g5000");
+    await tap(page, "kuji-skip");
+    const win = page.locator(".kuji-card.reveal.rank-A");
+    await win.locator(".kj-art-img img").waitFor();
+    assert.match(await win.innerText(), /月白ファンネル/);
+    await tap(page, "kuji-close");
+    await tap(page, "sheet-kuji-g5000-lineup-A");
+    assert.match(await bowl.innerText(), /残り\s*0\/1/);
+    assert.match(await bowl.innerText(), /所持済み/);
+    assert.match(await lid.innerText(), /残り\s*1\/1/);
+    await tap(page, "sheet-kuji-lineup-close");
+    await tap(page, "sheet-shop-leave");
+    await page.evaluate(async () => {
+      await G.done;
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => true });
+    });
+    await tap(page, "sheet-menu-loadout");
+    await tap(page, "sheet-menu-change");
+    await tap(page, "sheet-menu-slot-bowl");
+    await tap(page, "sheet-opt-moon_phunnel");
+    await page.locator(".vt-loadout-name").filter({ hasText: "月白ファンネル" }).waitFor();
+    assert.match(await page.locator(".vt-loadout-note").innerText(), /18g.*15%/s);
+    await tap(page, "vt-loadout-ok");
+    await page.locator('[data-test="sheet-menu-slot-bowl"]').filter({ hasText: "月白ファンネル" }).waitFor();
+    await page.evaluate(() => G.core.flushPendingSave());
+    const state = await saved(page);
+    assert.deepEqual([state.money, state.kuji.g5000.drawn, state.equip.bowl], [47000, 1, "moon_phunnel"]);
+  }, portrait);
+
+  await check("kuji-glass-single", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    for (const rank of ["C", "LAST"]) {
+      await page.evaluate(rank => { window.__kuji = window.__remake.dev.motion("garagara-" + rank); }, rank);
+      if (rank === "C") await page.locator('[data-test="kuji-crank"]').tap(); // ラストワンは自動で回る
+      await page.locator('.mo-garagara[data-phase="spin"]').waitFor();
+      assert.equal(await page.locator(".kj-marquee, .kj-call").count(), 0);
+      const drum = page.locator(".mo-garagara canvas.kj-glass");
+      // 胴の中心付近を縮小して読み、静止画や空の描画面のままになっていないか確かめる。
+      const moving = await drum.evaluate(async canvas => {
+        const small = document.createElement("canvas");
+        small.width = small.height = 32;
+        const ctx = small.getContext("2d");
+        let before;
+        for (let i = 0; i < 120 && canvas.closest('.mo-garagara[data-phase="spin"]'); i++) {
+          ctx.clearRect(0, 0, 32, 32);
+          ctx.drawImage(canvas, canvas.width / 4, canvas.height / 3, canvas.width / 2, canvas.height / 4, 0, 0, 32, 32);
+          const pixels = ctx.getImageData(0, 0, 32, 32).data;
+          if (before && pixels.some((v, i) => Math.abs(v - before[i]) > 30)) return true;
+          before = pixels;
+          await new Promise(requestAnimationFrame);
+        }
+        return false;
+      });
+      assert(moving, "回転中に胴の絵が変わる");
+      await page.waitForFunction(() => document.querySelector('.mo-garagara[data-phase="drop"]'));
+      await page.locator(`.mo-garagara[data-hit="${rank}"][data-count="1"]`).waitFor();
+      await page.locator(`.kuji-card.reveal.rank-${rank}`).waitFor();
+      await tap(page, "kuji-close");
+      await page.evaluate(() => window.__kuji);
+    }
+  }, portrait);
+
+  await check("kuji-glass-ten-draw", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      const { SE } = await import("./js/core/audio.js");
+      window.__stops = 0;
+      SE.reelStop = () => { window.__stops++; };
+      window.__kuji = window.__remake.dev.motion("garagara-10S");
+    });
+    await page.locator('.mo-garagara[data-phase="spin"]').waitFor();
+    const drum = await page.locator(".mo-garagara canvas.kj-glass").boundingBox();
+    assert(Math.abs(drum.x) < 2 && Math.abs(drum.y) < 2 && Math.abs(drum.width - 320) < 2 && Math.abs(drum.height - 568) < 2,
+      `縦の描画面が短い画面の四辺に合う ${JSON.stringify(drum)}`);
+    const skip = page.locator('[data-test="kuji-skip"]');
+    assert((await skip.boundingBox()).height >= 40);
+    await page.waitForFunction(() => document.querySelector('.mo-garagara[data-hit="S"][data-count="10"]'), null, { timeout: 16000 });
+    await skip.tap();
+    assert.equal(await page.evaluate(() => window.__stops), 0, "スロットの停止音は使わない");
+    await page.locator(".kuji-flip-all").tap();
+    assert.equal(await page.locator(".kuji-short.kj-open").count(), 10);
+    assert.equal(await page.locator(".kuji-short.rank-S").count(), 1);
+    await page.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
+  await check("kuji-glass-eleven-cards", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-10LAST@g5000"); });
+    await page.locator('[data-test="kuji-skip"]').tap();
+    await page.locator(".kuji-flip-all").tap();
+    const panel = page.locator(".kuji-multi-panel.kj-complete");
+    await panel.waitFor();
+    assert.equal(await panel.locator(".kuji-short.kj-open").count(), 11);
+    assert.equal(await panel.locator(".kuji-short.rank-LAST").count(), 1);
+    // 最後の横長の札も、めくっている途中から横スクロールが生じない。
+    const excess = await panel.evaluate(async node => {
+      let dx = 0;
+      do {
+        dx = Math.max(dx, node.scrollWidth - node.clientWidth);
+        await new Promise(requestAnimationFrame);
+      } while (node.getAnimations({ subtree: true }).some(a => a.animationName === "kj-tile-open" && a.playState === "running"));
+      return dx;
+    });
+    assert(excess <= 1, `一覧の右端のはみ出し ${excess}px`);
+    const box = await panel.locator(".kj-done").boundingBox();
+    assert(box.height >= 40 && box.y + box.height <= 568);
+    await panel.locator(".kj-done").tap();
+    await page.evaluate(() => window.__kuji);
+  }, { ...portrait, viewport: { width: 320, height: 568 } });
+
+  await check("kuji-glass-reduced-motion", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(() => { window.__kuji = window.__remake.dev.motion("garagara-S"); });
+    await page.locator(".mo-garagara canvas.kj-glass").waitFor();
+    assert.equal(await page.locator('.kj-opening, .kj-fx, [data-test="kuji-crank"], [data-test="kuji-skip"]').count(), 0);
+    await page.locator(".kuji-card.reveal.rank-S").waitFor();
+    await tap(page, "kuji-close");
+    await page.evaluate(() => window.__kuji);
+    assert.equal(await page.locator("#vt-motion > *").count(), 0);
+  }, { ...portrait, reducedMotion: "reduce" });
+
   await check("single-full-motion", async page => {
     await setup(page);
     await stack(page, "g5000", [C]);
@@ -87,7 +303,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator(".kuji-card.reveal").count(), 0, "札はガラガラのあとに開く");
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 40);
     await page.locator(".kuji-card.reveal.rank-C").waitFor({ timeout: 9000 });
-    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AH ライム（50g）/);
+    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AH ライム（20g）/);
     assert.equal(await page.locator(".kuji-card.reveal .kj-banner").count(), 0, "大当たりの帯はS賞だけ");
     assert((await page.locator(".kuji-card.reveal .kj-art").locator("img, .kj-gift").count()) >= 1, "景品の絵（無ければ包み）が載る");
     // 札の地は描いた絵（C賞は白い箔の札）
@@ -190,7 +406,7 @@ await suite("kuji-gacha", async check => {
   });
   await check("ten-pull-showcase-and-grid", async page => {
     await setup(page, { owned: ["lotos_plus"] });
-    await stack(page, "g5000", [B, S, A, C, C, B, 8, 8, 9, 10]); // A＝ロートスプラスHMD（持っているので中古買い取り）
+    await stack(page, "g5000", [B, S, A, C, C, B, ...otherLeaves]); // A＝ロートスプラスHMD（持っているので中古買い取り）
     await drawN(page, "g5000", 10);
     await page.locator('.mo-garagara[data-mode="multi"]').waitFor();
     assert.equal(await page.locator(".kuji-multi-panel.kj-wait").count(), 1, "結果はガラガラのあと");
@@ -223,7 +439,7 @@ await suite("kuji-gacha", async check => {
   });
   await check("ten-pull-flip-all", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, 8, 8, 9, 10, B]);
+    await stack(page, "g5000", tokyoTen);
     await drawN(page, "g5000", 10);
     await tap(page, "kuji-skip");
     // 結果のボタンは、くじの木と真鍮の見た目（共通の紙とラベンダーのボタンのままにしない。LK22）
@@ -233,6 +449,7 @@ await suite("kuji-gacha", async check => {
     await tap(page, "kuji-flip-all");
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short.kuji-facedown").count(), 0);
+    assert.match(await page.locator(".kuji-short.rank-A .kuji-name").innerText(), /紅蓮アマバースト/);
     assert.equal(await page.locator('[data-test="kuji-showcase"]').count(), 0, "すべてめくるはS賞の見せ場も飛ばす");
     await page.locator(".kuji-multi-panel .kj-done").click();
     await gone(page, "kuji-multi-reveal");
@@ -280,7 +497,7 @@ await suite("kuji-gacha", async check => {
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
   await check("reduced-motion", async page => {
     await setup(page);
-    await stack(page, "g5000", [S, B, C, C, B, 8, 8, 9, 10, B]);
+    await stack(page, "g5000", tokyoTen);
     await tap(page, "kuji-g5000");
     // 止まった抽選器を短く見せてから札。粒子と SKIP は出さない
     await page.locator(".mo-garagara").waitFor();
@@ -294,6 +511,7 @@ await suite("kuji-gacha", async check => {
     await page.locator(".kuji-multi-panel.kj-in").waitFor();
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short").count(), 5);
+    assert((await saved(page)).owned.includes("flare_amaburst"));
     await page.locator(".kuji-multi-panel .kj-done").click();
     await gone(page, "kuji-multi-reveal");
   }, { reducedMotion: "reduce" });

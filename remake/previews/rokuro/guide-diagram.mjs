@@ -66,11 +66,16 @@ function finger(ctx, fromX, fromY, tipX, tipY, width = 21) {
   ctx.restore();
 }
 
-const STEMMED_CUP = `M 174 62 C 173 109 198 150 247 165
-  C 265 171 267 185 240 207 L 336 207
-  C 309 185 311 171 329 165 C 378 150 403 109 402 62
-  Q 392 53 382 62 C 379 114 348 140 310 144
-  L 266 144 C 228 140 197 114 194 62 Q 184 53 174 62 Z`;
+// 雲窯の器は差し込み筒が下まで続く。中央の突起はファンネルを挽くときに残す。
+function cupSection(phunnel, wide = false) {
+  const shoulder = wide ? 144 : 174;
+  const inner = shoulder + 21;
+  return `M ${shoulder} 64 Q ${shoulder} 117 231 158 Q 240 164 233 207
+    L 343 207 Q 336 164 345 158 Q ${WIDTH - shoulder} 117 ${WIDTH - shoulder} 64
+    Q ${WIDTH - shoulder - 10} 54 ${WIDTH - inner} 64 Q ${WIDTH - inner} 125 323 138
+    ${phunnel ? 'Q 311 136 308 79 Q 288 72 268 79 Q 265 136 253 138' : 'L 253 138'}
+    Q ${inner} 125 ${inner} 64 Q ${shoulder + 10} 54 ${shoulder} 64 Z`;
+}
 
 const scenes = {
   center(ctx) {
@@ -88,7 +93,18 @@ const scenes = {
     label(ctx, '上を支える', 481, 35);
   },
 
-  open(ctx) {
+  open(ctx, phunnel) {
+    if (phunnel) {
+      clay(ctx, `M 191 207 Q 167 52 214 73 Q 222 154 245 154
+        Q 264 154 266 78 Q 288 67 310 78 Q 312 154 331 154
+        Q 354 154 362 73 Q 409 52 385 207 Z`);
+      finger(ctx, 214, 24, 243, 126, 29);
+      arrow(ctx, 333, 34, 333, 116);
+      line(ctx, [[309, 79], [397, 43]], GOLD, 2.5);
+      label(ctx, '中央を残す', 474, 43);
+      label(ctx, '周りを押す', 98, 110);
+      return;
+    }
     clay(ctx, `M 191 207 C 184 162 178 114 193 86
       C 208 70 224 68 241 73 C 239 100 246 134 264 151
       Q 288 171 313 151 C 331 133 338 100 335 73
@@ -102,9 +118,9 @@ const scenes = {
     label(ctx, '底を残す', 485, 183);
   },
 
-  pull(ctx) {
-    clay(ctx, STEMMED_CUP);
-    finger(ctx, 262, 96, 366, 117);
+  pull(ctx, phunnel) {
+    clay(ctx, cupSection(phunnel));
+    finger(ctx, phunnel ? 322 : 262, phunnel ? 43 : 96, 358, 110);
     finger(ctx, 493, 107, 385, 117);
     arrow(ctx, 337, 133, 337, 76);
     arrow(ctx, 420, 132, 420, 75);
@@ -113,13 +129,9 @@ const scenes = {
     label(ctx, '一緒に上へ', 474, 166);
   },
 
-  shape(ctx) {
-    clay(ctx, `M 144 67 C 154 117 196 156 247 167
-      C 264 172 265 187 240 207 L 336 207
-      C 311 187 312 172 329 167 C 380 156 422 117 432 67
-      Q 423 57 410 65 C 392 108 352 141 308 145
-      L 268 145 C 225 141 184 108 166 65 Q 153 57 144 67 Z`);
-    finger(ctx, 292, 84, 389, 98);
+  shape(ctx, phunnel) {
+    clay(ctx, cupSection(phunnel, true));
+    finger(ctx, phunnel ? 330 : 292, 84, 389, 98);
     finger(ctx, 500, 128, 416, 111, 26);
     ctx.save();
     ctx.translate(426, 105);
@@ -137,8 +149,8 @@ const scenes = {
     label(ctx, 'コテで整える', 470, 165);
   },
 
-  cut(ctx) {
-    clay(ctx, STEMMED_CUP);
+  cut(ctx, phunnel) {
+    clay(ctx, cupSection(phunnel));
     line(ctx, [[109, 205], [468, 205]], PAPER, 4);
     line(ctx, [[109, 191], [109, 218]], '#d8ac69', 9);
     line(ctx, [[468, 191], [468, 218]], '#d8ac69', 9);
@@ -150,7 +162,7 @@ const scenes = {
   },
 };
 
-export function drawGuide(canvas, key) {
+export function drawGuide(canvas, key, family = 'straight') {
   const ctx = canvas.getContext('2d');
   ctx.save();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
@@ -162,7 +174,7 @@ export function drawGuide(canvas, key) {
   ctx.fillRect(49, 208, 478, 15);
   line(ctx, [[49, 208], [527, 208]], WHEEL, 3);
   const paint = Object.hasOwn(scenes, key) ? scenes[key] : scenes.center;
-  paint(ctx);
+  paint(ctx, family === 'phunnel');
   ctx.restore();
 }
 

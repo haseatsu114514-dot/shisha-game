@@ -58,6 +58,8 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     'bonds.js': { bondInvites: noop, friendMessages: noop },
     'story-knowledge.js': { syncMintoKnowledge: noop }, 'hiyori-route.js': { hiyoriEventStatus: noop },
     'story-contact.js': { storyThreadStatus: () => null },
+    // 復縁より前の交際のLIMEの印（#5271）。実物 core/lover-strain.js と同じ判定
+    'lover-strain.js': { priorRelationLime: item => !!item?.priorRelation },
     // 路地裏シネマの紹介済みか（サメちゃんの外出の誘いだけが読む）。この試験の返信は映画の誘いを扱わない
     'cinema-discovery.js': { cinemaDiscovered: () => false },
     // 朝の配分（LM08）。この試験は1件のやりとりだけを見るので、配分は使わない
@@ -68,7 +70,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   };
   const context = vm.createContext({ console, setTimeout: (fn, ms) => { const id = {}; timers.set(id, { fn, ms }); return id; }, clearTimeout: id => timers.delete(id), requestAnimationFrame: noop, document: {}, Math, Date, Set, Promise });
   const modules = new Map();
-  const phone = new vm.SourceTextModule(source + '\nexport { dayLabel, runItem as testRunItem, receiveItem, scheduledInvitation, messageContent, phoneShell, sumiBaitoInvite };', { context });
+  const phone = new vm.SourceTextModule(source + '\nexport { dayLabel, runItem as testRunItem, receiveItem, messageContent, phoneShell, sumiBaitoInvite };', { context });
   await phone.link(async specifier => {
     const key = specifier.split('/').at(-1);
     if (!modules.has(key)) {
@@ -387,7 +389,7 @@ test('accepted invitation saves one existing acknowledgement after the player re
     accept_event: '__sumi_baito__', accept_text: '入ります！',
     accept_reply: { sender: 'sumi', stamp: 'st_sumi_ack' },
     hint: '乗るとそのまま昼から夜までの店番へ（行動を2回使う）。いつもの給料に上乗せがつく',
-    messages: ['急で悪い。今日、昼のシフト入れるか？', '常連の団体が入ってな。人手が足りん', '……代わりと言っちゃなんだが、給料は弾むぞ'],
+    messages: ['急で悪い。今日、昼のシフト入れるか？', '今日は昼から客が重なりそうでな。もう一人欲しい', '……代わりと言っちゃなんだが、給料は弾むぞ'],
     decline_response: { text: '……そうか。なら、こっちで回す' } };
   assert.deepEqual(JSON.parse(JSON.stringify(generated)), legacy);
   f.item.msg = JSON.parse(JSON.stringify(legacy)); // A serialized pre-template save.
@@ -605,4 +607,23 @@ for (const chapter of [3, 5]) test(`Mukai accepted shift replies with one owned 
   await flush(); await f.finish(); await run;
   assert.equal(f.item.log.filter(line => line.stamp === 'st_mukai_master_ack').length, 1);
   assert.equal(f.media[0].content.asset.owner, 'mukai_master');
+});
+
+test('another day is a confirmed reply without a booking, a rejection or strain', async () => {
+  const f = await fixture({ invitation: true, lover: true });
+  Object.assign(f.item.msg, { accept_event: 'date_first_minto', lover: true });
+  const run = f.run();
+  const option = f.picks[0].options.find(o => o.text === '別の日にしよう');
+  assert.ok(option && !option.later, 'different from leaving the reply for later');
+  assert.equal(f.picks[0].options[2].later, true, 'keep the existing third choice for a pending reply');
+  assert.equal(f.picks[0].options[3], option);
+  f.picks[0].resolve(option);
+  await f.finish(); await run;
+  assert.equal(f.item.result, 'postponed');
+  assert.equal(f.item.replyState, 'replied');
+  assert.equal(f.item.done, true);
+  assert.equal(f.item.strain, true);
+  assert.equal(f.original.pendingInvite, undefined);
+  assert.equal(f.item.log.filter(x => x.me).length, 1);
+  assert.match(f.item.log.at(-1).note, /2日後/);
 });

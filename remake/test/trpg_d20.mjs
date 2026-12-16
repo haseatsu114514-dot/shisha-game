@@ -1,20 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-const source=fs.readFileSync(new URL('../js/trpg/session.js',import.meta.url),'utf8');
-const {TrpgSession,specialOf,DICE}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+import { practiceRoll } from '../js/trpg/practice.js';
+import { TrpgSession, specialOf, DICE } from '../js/trpg/session.js';
+import * as campaign from '../js/trpg/campaign.js';
 const scenario=JSON.parse(fs.readFileSync(new URL('../../data/dialogue/trpg_ordinary.json',import.meta.url)));
-const travelURL='data:text/javascript;base64,'+Buffer.from(fs.readFileSync(new URL('../js/core/travel-budget.js',import.meta.url))).toString('base64');
-const busURL='data:text/javascript;base64,'+Buffer.from(fs.readFileSync(new URL('../js/core/bus.js',import.meta.url))).toString('base64');
-const masterySource=fs.readFileSync(new URL('../js/core/play-mastery.js',import.meta.url),'utf8').replace("'./bus.js'",JSON.stringify(busURL));
-const masteryURL='data:text/javascript;base64,'+Buffer.from(masterySource).toString('base64');
-const campaignSource=fs.readFileSync(new URL('../js/trpg/campaign.js',import.meta.url),'utf8')
-  .replace('"../core/travel-budget.js"',JSON.stringify(travelURL))
-  .replace('"../core/play-mastery.js"',JSON.stringify(masteryURL))
-  .replace('"./regulars.js"',JSON.stringify(new URL('../js/trpg/regulars.js',import.meta.url).href))
-  .replace('"./play-record.js"',JSON.stringify(new URL('../js/trpg/play-record.js',import.meta.url).href));
-const campaign=await import('data:text/javascript;base64,'+Buffer.from(campaignSource).toString('base64'));
-
 // The scenes a full session adds between the old ones: two questions after the first roll, a twist after the guess.
 function interviewDone(s) {
   if (s.snapshot().phase !== "interview") return;
@@ -28,6 +18,22 @@ function twistDone(s) {
 }
 
 const catalog=JSON.parse(fs.readFileSync(new URL('../../data/trpg_catalog.json',import.meta.url)));
+test("the door practice has two complete routes and uses the table's critical and grade boundaries", () => {
+  const { practice } = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/trpg_tutorial.json', import.meta.url)));
+  assert.deepEqual(practice.choices.map(c => c.stat), ["eye", "talk"]);
+  for (const choice of practice.choices) {
+    for (const [a, b, grade, special] of [[1, 14, "trouble", "fumble"], [7, 9, "mixed", null],
+      [12, 14, "mixed", null], [13, 14, "success", null], [20, 1, "success", "critical"]]) {
+      const values = [a, b];
+      const result = practiceRoll(choice.stat, 3, () => (values.shift() - .5) / DICE.sides);
+      assert.deepEqual(result.dice, [a, b]);
+      assert.equal(result.total, a + b + 3);
+      assert.equal(result.grade, grade);
+      assert.equal(result.special, special);
+      assert(choice[result.grade]?.length);
+    }
+  }
+});
 const counts=(sides,bonus,success,mixed)=>{
   const out={success:0,mixed:0,trouble:0};
   for(let a=1;a<=sides;a++)for(let b=1;b<=sides;b++)out[a+b+bonus>=success?'success':a+b+bonus>=mixed?'mixed':'trouble']++;

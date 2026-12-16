@@ -1,12 +1,13 @@
 // 縦画面「煙の舞台」（C案）の様式（2026-11-27 オーナー「第1章を今日作った縦UIで作って」・要望台帳 VPN）。
 // 試作 remake/previews/portrait-stage/ で詰めた縦の画面（上に絵・真ん中にテロップ・下に補助ボタンの段と大きなパッド）で、本編の第1章を遊ぶ。
-// 作り: 本編の画面（#stage・1280×720）は動かしたまま見えなくし、その内容を縦の外枠へ写して、押す・選ぶは本編へ中継する。
+// 通常起動では縦の外枠を表示する間、#stage のレイアウトと描画を止める。操作は各場面のコマンドか共通の部品へ渡す。
 // 進行・判定・報酬・保存は本編のまま。
 // 写す場面: タイトル・会話と返事・登場カットイン（縦のポスター）・地図・tonari の行動選びなどのボタンの画面・確かめの小窓・
 //   MENU・LIME・設定・セーブ／ロード・LOG・店・章のクリア（シート）・場面転換や日付の札などの覆い・
 //   シーシャ作りのうち縦の画面がある工程（作る場面。いまは水入れ・詰め方・穴あけ・炭焼き・蒸らし時間・VPN30・VPN31。vertical/craft.js の登録表）。
 // 大会の会場会話・投票・幕間・表彰は本編の演出で進める。
 // 専用の外枠がない場面では本編の操作部品を縦長の舞台に表示する。
+import { usePortraitRenderer } from "../core/portrait-mode.js";
 import { state } from "../core/state.js";
 import { el } from "../core/util.js";
 import { on } from "../core/bus.js";
@@ -16,7 +17,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { createFrame } from "./vertical/frame.js";
 import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
-import { refreshPortraits } from "../vn/engine.js";
+import { activeDialogueId, refreshPortraits } from "../vn/engine.js";
 import { createTalkScene } from "./vertical/talk.js";
 import { createMapScene } from "./vertical/map.js";
 import { createMenuScene } from "./vertical/menu.js";
@@ -26,7 +27,8 @@ import { createSheetScene } from "./vertical/sheet.js";
 import { createScrollCues } from "./vertical/scroll-cues.js";
 import { awardTutorial } from "./vertical/award-tutorial.js";
 import { createBoardScene, boardOpen } from "./vertical/board.js";
-import { createCraftScene, craftOpen } from "./vertical/craft.js";
+import { createCraftScene, craftOpen, benchDemoOpen } from "./vertical/craft.js";
+import { createHomeBreath } from "./vertical/home-breath.js";
 import { createHomeScene, homeShishaOpen } from "./vertical/home.js";
 import { livePortraitScene, setLivePortraitScene } from "./vertical/live-stage.js";
 import { createMotionLayer } from "./vertical/motion-layer.js";
@@ -64,7 +66,7 @@ export async function setActive(on) {
 }
 
 function syncOrientation() {
-  if (!query.matches) session ??= start();
+  if (!query.matches || usePortraitRenderer()) session ??= start();
   else {
     session?.stop();
     session = null;
@@ -74,21 +76,26 @@ function syncOrientation() {
 function portraitScene(own, frontMotion) {
   // 夜明けの絵が薄れる先も上窓で描く。縦の演出自体は #vt-motion に置いてある。
   if (frontMotion?.matches(".tr-dawn")) return { kind: "gap", hold: true };
-  // 大会入場は全章で同じ縦ポスターを使う。日付や幕の札は第1章だけを全面に出す。
+  // 大会入場と巻頭詩は全章で縦の専用表示を使う。外枠で写すと非描画の #viewport 内の詩はコマごと隠れる。
   const frontFx = document.getElementById("fx")?.lastElementChild;
-  const entrance = !frontMotion && frontFx?.matches(".entrance");
+  const fullPage = !frontMotion && frontFx?.matches(".entrance, .chapter-poem");
   const chapterOneCard = state?.chapter === 1 && (frontMotion ? frontMotion.matches(".day-card") :
-    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn, .chapter-poem[data-poem="poem_ch1"]'));
-  const interlude = (entrance || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
+    frontFx?.matches('.beat, .round-cut, .day-card, .tr-dawn'));
+  const interlude = (fullPage || chapterOneCard) && !topDialogOpen() && !document.querySelector("#modal.show");
   if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
     && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)")
-    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull]):not(.done)")
+    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull], [data-portrait-dodge]):not(.done)")
     && craftOpen()) {
     return { kind: "scene", name: "craft" };
   }
   let found = interlude ? { kind: "scene", name: "interlude" } : boardOpen() ? { kind: "scene", name: "board" } : detectState(own, true);
+  // お手本動画シートが出ている間は、作業台ごと元の構図のまま見せる（シートの動画・操作と暗幕・重なりは本物の DOM のまま）。
+  // 通常の作業台の写し（craft）より先に判定し、シートを閉じたら通常の写しへ戻る。
+  if (found.kind !== "scene" && !topDialogOpen() && !document.querySelector("#modal.show") && benchDemoOpen()) {
+    found = { kind: "scene", name: "benchDemo" };
+  }
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
   const live = !interlude && !tournament && livePortraitScene();
@@ -103,13 +110,14 @@ function portraitScene(own, frontMotion) {
   // シーシャ作り: 作業台の今の工程に縦の画面があれば、作る場面として写す（会話・写せる小窓が上に出ている間と、画面の一番上の小窓の間は除く）
   if (found.kind !== "scene" && !topDialogOpen() && craftOpen()) found = { kind: "scene", name: "craft" };
   // 地図のピンが現れる演出・地図の上のスロットの間も、地図のまま写す
-  if (found.kind === "none" && document.querySelector("#screen > .map:not(.done) .map-pins > .spot-pin") && !document.getElementById("modal")?.classList.contains("show")
+  if (found.kind === "none" && document.querySelector("#screen > .map[data-vertical-map]:not(.done), #screen > .map:not(.done) .map-pins > .spot-pin") && !document.getElementById("modal")?.classList.contains("show")
     && !document.querySelector("#fx > :is(.gboard, .reel-intro, .kuji-overlay)")) found = { kind: "scene", name: "map" };
   return found;
 }
 
 function start() {
   const root = document.documentElement;
+  if (usePortraitRenderer()) root.dataset.vtOnly = "on";
   root.dataset.vt = "on"; // 本編の会話の箱を縦のテロップと同じ比にする（css/look-vertical.css）
   refreshPortraits();
   let scene = null, sceneName = "";
@@ -131,6 +139,8 @@ function start() {
     // CONTINUE は本編の文字・ボタン・アニメーションを直接表示する。
     continue: { native: true }, tournament: { native: true }, tournamentResult: createTournamentResultScene(),
     interlude: { native: true }, chapterClear: { native: true },
+    // 章の読み込み失敗画面と、お手本動画シート表示中の作業台は、元の構図全体をそのまま見せる。
+    chapterError: { native: true }, benchDemo: { native: true },
     title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
     home: createHomeScene(frame),
@@ -153,10 +163,13 @@ function start() {
   let holdSince = 0, pressable = false, gap = false, noneSince = 0, hold = false, coverBlocked = false;
 
   let preparation = null;
+  const homeBreath = createHomeBreath(frame.picture);
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
+  const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
     affinity.clear();
+    homeBreath.clear();
     scenes.sheet.clearAffinity();
     wake();
   });
@@ -166,6 +179,7 @@ function start() {
     scene?.leave?.();
     frame.reset();
     sceneName = next || "";
+    if (next === "home") homeBreath.preload();
     scene = next ? scenes[next] : null;
     frame.root.dataset.scene = sceneName;
     frame.root.dataset.layout = scene?.layout || ""; // "full": 下画面を出さない場面（試作どおりのタイトルなど）
@@ -284,10 +298,9 @@ function start() {
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
   function syncNotices() {
     const lines = [];
-    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.textContent.trim());
+    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.receipt ? toast : toast.textContent.trim());
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
-      if (card.matches(".affinity")) { lines.push(card); continue; }
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));
     }
     for (const cut of document.querySelectorAll("#fx > .lvup:not(.out)")) if (cut.dataset.line) lines.push(cut.dataset.line);
@@ -300,20 +313,24 @@ function start() {
   }
 
   function affinityPlacement() {
+    // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
+    const reward = affinity.rewardNext;
+    if (reward && sceneName === "sheet") return null;
+    if (sceneName === "craft" && frame.root.querySelector(".vtc-intro:not([hidden])")) return null;
     if (sceneName === "vn") {
-      if (frame.root.dataset.posters === "true" || frame.picture.querySelector(".vt-cutin:not([hidden])")) return null;
+      if (frame.root.dataset.posters === "true" || frame.root.querySelector(".vt-cutin:not([hidden])")) return null;
       const picture = frame.picture.getBoundingClientRect();
       const telop = frame.telop.getBoundingClientRect();
       const unit = picture.width / 39;
       const bottom = telop.top - 0.7 * unit;
       // 通常の立ち絵の顔は絵の上半分に収まる。長い選択肢などで空き帯がなければ待つ。
-      if (!unit || bottom - 7.8 * unit < picture.top + picture.height * 0.52) return null;
+      if (!unit || bottom - 10.4 * unit < picture.top + picture.height * 0.52) return null;
       return { y: bottom, dialogue: true };
     }
     if (sceneName === "sheet" && !["menu", "shop"].includes(scene.kind)) return null;
     // 読了後、次の画面が開くまで背景だけの間にも、終わったイベントの札を出す。
     const betweenScenes = sceneName === "cover" && gap && !document.body.matches(".in-vn, .vn-open");
-    if (!betweenScenes && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
+    if (!betweenScenes && !(reward && sceneName === "home") && !["map", "menu", "board", "craft", "sheet"].includes(sceneName) &&
         !(sceneName === "" && document.getElementById("stage")?.dataset.portraitScene)) return null;
     const unit = frame.affinityLayer.getBoundingClientRect().width / 39;
     return { y: frame.hud.getBoundingClientRect().bottom + 0.8 * unit, dialogue: false };
@@ -338,6 +355,9 @@ function start() {
       lastCueSync = now;
       scrollCues.sync(!!root.dataset.vtLoading || !!preparation || isCovering());
     }
+    if (activeDialogueId() === "home_shisha_night") {
+      homeBreath.sync(now, sceneName === "vn" && !root.dataset.vtLoading && !isCovering());
+    } else if (homeBreath.active) homeBreath.clear();
     const inLime = sceneName === "sheet" && scene.kind === "lime";
     const ready = (affinity.pending || inLime) && affinityReady();
     const placement = ready && affinity.pending && !inLime ? affinityPlacement() : null;
@@ -369,6 +389,9 @@ function start() {
       const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (target === motionLayer.root && record.type === "childList") { dirty = true; other = true; continue; }
       if (!target || own.some((mine) => mine.contains(target))) continue;
+      // 盤・操作は縦の画面へ移した実物。元の蒸らし温度計の更新でシーンを測り直さない。
+      // 結果カード・ガイド・工程の切り替わりは .steam の外にあり、通常どおり検出する。
+      if (sceneName === "craft" && target.closest(".bench[data-portrait-dodge] .steam")) continue;
       // 吸い出し内部の数値・表示文の更新では場面は切り替わらない。針は専用の購読、
       // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
@@ -404,6 +427,7 @@ function start() {
     if (stopped) return;
     if (document.hidden) {
       cancelAnimationFrame(frameId); frameId = 0; clearTimeout(timer); timer = 0;
+      if (homeBreath.active) homeBreath.pause();
       affinity.sync(null);
       scenes.sheet.syncAffinity(false);
       return;
@@ -426,9 +450,11 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offAffinity();
+      offReward();
       offState();
       offKeyboard();
       affinity.clear();
+      homeBreath.clear();
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -439,6 +465,7 @@ function start() {
       motionLayer.unmount();
       root.removeAttribute("data-vt-native");
       delete window.__verticalLook;
+      delete root.dataset.vtOnly;
       delete root.dataset.vt;
       delete root.dataset.vtLoading;
       refreshPortraits();

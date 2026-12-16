@@ -1,3 +1,4 @@
+import { stageParked } from "../../core/portrait-mode.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -11,7 +12,7 @@
 const byId = (id) => document.getElementById(id);
 
 // 場面ごとに、現行ステージの一番上に来ていてよい層（#stage の直下の id）。
-const EXPECTED_LAYERS = { vn: ["vn", "bg"], map: ["screen", "hud"], title: ["screen"], menu: ["screen", "hud"], dialog: ["modal"], sheet: ["modal"], log: ["vn"], shop: ["screen", "hud"] };
+const EXPECTED_LAYERS = { vn: ["vn", "bg"], map: ["screen", "hud"], title: ["screen"], menu: ["screen", "hud"], dialog: ["modal"], sheet: ["modal"], log: ["vn"], shop: ["screen", "hud"], chapterError: ["screen", "hud"] };
 // 場面ごとの確認点（ステージの幅・高さに対する割合）。HUD のボタンがある隅は避ける。
 const PROBES = {
   vn: [[0.5, 0.42], [0.3, 0.5], [0.7, 0.5], [0.5, 0.86]],
@@ -22,6 +23,7 @@ const PROBES = {
   sheet: [[0.5, 0.5]],
   log: [[0.5, 0.5]],
   shop: [[0.5, 0.5], [0.3, 0.6], [0.7, 0.4]],
+  chapterError: [[0.5, 0.5], [0.3, 0.6], [0.7, 0.4]],
 };
 // 演出の層（#fx）にあっても場面を止めない、短い効果。その場のレベルアップの札（.lvup・SBD122）と火種の粒・光も、押せない飾り。
 const FX_HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spark";
@@ -29,7 +31,8 @@ const FX_HARMLESS = ".flash, .stat-flight, .lvup, .gfx-fly, .gfx-ring, .gfx-spar
 const FX_INTERACTIVE = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
 // 会話の層（#vn）に元からある部品。これ以外が足されている間は未対応として扱う。図解（.sd-diagram, #4583）は写せる。
-const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log, .sd-diagram";
+// 香りの霞（.vn-scent）も、色と広がりだけの演出なので写せる（縦側の写しは talk.js の syncScent）。
+const VN_PARTS = ".vn-effect, .vn-cg, .vn-portraits, .vn-cutin-layer, .vn-box, .vn-choices, .vn-controls, .vn-log, .sd-diagram, .vn-scent";
 
 const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" });
 
@@ -67,6 +70,7 @@ function layerOf(node, stage) {
 }
 /** ステージの (px, py)（割合）で一番上にある要素の層。own（自分の外枠）は除く。 */
 function topLayer(stage, rect, px, py, own) {
+  if (!rect) return null;
   const x = rect.left + rect.width * px, y = rect.top + rect.height * py;
   if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return null;
   // 回転案内（新版の縦持ちでは、外枠を出すまで全面を覆っている）も、自分の外枠と同じく確認から除く
@@ -117,7 +121,8 @@ function simpleDialog(modal) {
   if (!actions.length || actions.length > 6) return false;
   // 読み物（規則の紙・一覧・表・見出しのある文）は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す。
   // 店の商品の絵（.shop-product-art）は背景の絵で描く物（ハガルなど）もあるので、img が無くても絵として数える（#4801: 説明が絵なしの選択肢の画面になっていた）
-  if (body && body.querySelector("button, input, select, textarea, canvas, img, svg, video, iframe, [contenteditable], article, section, ul, ol, table, h1, h2, h3, h4, h5, h6, .shop-product-art")) return false;
+  // くじの案内（.kuji-detail）は look-vertical-kuji.css 用の読み物なので、選択肢の画面に縮めず縦の店シートで出す（#5471）。
+  if (body && body.querySelector("button, input, select, textarea, canvas, img, svg, video, iframe, [contenteditable], article, section, ul, ol, table, h1, h2, h3, h4, h5, h6, .shop-product-art, .kuji-detail")) return false;
   return [...box.children].every((node) => node.matches("h3, .modal-body, .modal-actions"));
 }
 
@@ -157,10 +162,15 @@ function knownBase() {
 export function detectState(own = [], vertical = document.documentElement.dataset.vt === "on") {
   const body = document.body, stage = byId("stage");
   if (!stage) return GAP;
+  // デバッグのミニゲーム試遊（dev/minigame-launcher.js）が開いている間は、外枠に写さず現行の画面をそのまま見せる。
+  // 試遊の受け皿は #stage の中に出るため、タイトル等の場面判定が勝つと舞台が止まったまま受け皿が見えなくなる（#5371）。
+  if (document.querySelector('[data-test="debug-minigame-host"]')) return NONE;
   const modal = byId("modal");
-  const rect = stage.getBoundingClientRect();
-  if (!rect.width || !rect.height) return GAP;
+  const rect = stageParked() ? null : stage.getBoundingClientRect();
+  if (rect && (!rect.width || !rect.height)) return GAP;
   if (vertical && stage.querySelector("dialog.judge-ballot[open]")) return { kind: "scene", name: "tournament" };
+  // 東京の地図など最前面の dialog は親ごと縦で表示する。投票・結果の専用配置は維持する。
+  if (!rect && topDialogOpen() && !stage.querySelector("dialog.review[open]")) return NONE;
   if (modal?.classList.contains("show")) {
     // 演出の層の操作する画面（心得の盤など）が上に出ていれば、そちらを現行の画面で見せる
     if (byId("fx")?.querySelector(FX_INTERACTIVE)) return NONE;
@@ -171,7 +181,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
       return { kind: "scene", name: "tournament" };
     }
     // 文と選択肢だけの小窓は、下画面の選択肢に（上画面はその場の絵のまま）
-    if (simpleDialog(modal)) return { kind: "scene", name: "menu", variant: "dialog" };
+    if (modal.lastElementChild?.dataset.verticalActions === "dialog" || simpleDialog(modal)) return { kind: "scene", name: "menu", variant: "dialog" };
     const kind = sheetKind(modal);
     return kind ? { kind: "scene", name: "sheet", variant: kind } : NONE;
   }
@@ -203,7 +213,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   if (overlays.length || (wipe && !own.includes(wipe) && (wipe.classList.contains("black") || wipe.classList.contains("cover")))) {
     const layer = topLayer(stage, rect, 0.5, 0.5, own);
     // base: 覆いの下が写せる場面（会話・地図・タイトル・ボタンの画面・空き）か。新版の縦持ちは、回転案内から外枠へ戻すかをこれで決める
-    return { kind: "cover", pressable: layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
+    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
   }
 
   const vn = byId("vn"), screen = byId("screen");
@@ -221,11 +231,16 @@ export function detectState(own = [], vertical = document.documentElement.datase
     return GAP; // 会話の素材待ちの間
   } else {
     const live = screen?.querySelector(":scope > :not(.done)");
+    // 縦専用タイトルには判定用の横メニューも、重なりを調べる横の描画面もない。
+    if (vertical && body.dataset.screen === "title" && live?.hasAttribute("data-vertical-title")) {
+      return { kind: "scene", name: "title" };
+    }
+    if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
     if (!live || !live.childElementCount && !live.textContent.trim()) return GAP; // 前の画面を片付けて、次が出るまでの間
     if (body.dataset.screen === "map" && live.matches(".map")) {
       // 案内の箱のボタン（駅の行き先・第2章の配達メモなど）は、一覧に写す（vertical/map.js）
       if (live.dataset.revealing === "true" || reelBusy(live, performance.now())) return NONE;
-      if (!live.querySelector(".map-pins > .spot-pin")) return NONE; // ピンの無い作りの地図は写さない
+      if (!live.hasAttribute("data-vertical-map") && !live.querySelector(".map-pins > .spot-pin")) return NONE; // ピンの無い作りの地図は写さない
       scene = "map";
     } else if (body.dataset.screen === "title" && live.matches(".title") && live.querySelector(".title-menu")) {
       scene = "title";
@@ -233,6 +248,10 @@ export function detectState(own = [], vertical = document.documentElement.datase
       scene = "menu"; // tonari の行動選びなど、ボタンが並ぶだけの画面（daily/tonari.js の .sub-menu）
     } else if (simpleCard(live)) {
       scene = "menu"; variant = live.matches("main.ch2-stop") ? "stop" : "card";
+    } else if (live.matches("main.ch2-error")) {
+      // 章の読み込み失敗画面（chapters/ch2.js）。カードだけを写し替えると大きさ・位置が変わるので、
+      // 元の 1280×720 の構図全体をそのまま縦で見せる（vertical.js の native 場面 chapterError）。
+      scene = "chapterError";
     } else if (live.matches("section.shop-paper") && !live.querySelector(SHEET_BLOCKERS)) {
       scene = "sheet"; variant = "shop"; // 店（daily/shop.js の入口と1階の売り場）はシートで写す
     } else if (live.matches(".end-screen") && !live.querySelector(SHEET_BLOCKERS)) {
@@ -245,7 +264,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
 
   // 安全網: ステージの数点で一番上の要素を取り、その場面で想定する層でなければ未対応とする。
   const probe = variant === "shop" || variant === "end" ? "shop" : scene;
-  for (const [px, py] of PROBES[probe]) {
+  if (rect) for (const [px, py] of PROBES[probe]) {
     const layer = topLayer(stage, rect, px, py, own);
     // 更新通知など、舞台の外にある要素がタイトルに重なっても縦のメニューを維持する。
     if (scene === "title" && layer === "outside") continue;

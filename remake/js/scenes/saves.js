@@ -60,7 +60,7 @@ export async function loadWithRecovery({ initialSlot, beforeLoad }) {
     title: "つづきから再開できませんでした",
     body: changed ? "オートセーブが更新されました。表示を確認して、もう一度お試しください。"
       : future ? "このセーブは新しいバージョンのゲームで作られました。ゲームを更新してからお試しください。"
-      : "オートセーブを読み込めませんでした。設定から引っ越し用のセーブを読み込めます。",
+      : "オートセーブを読み込めませんでした。タイトルの「引き継ぎ&バックアップ」からセーブを読み込めます。",
     options: [{ label: "閉じる", value: true, primary: true, test: "resume-load-error-close" }],
   });
   return false;

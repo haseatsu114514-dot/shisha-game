@@ -84,12 +84,12 @@
 #stage .dr-controls[hidden] { display: none; }
 #stage .dr-touch-pair { position: absolute; display: block; bottom: calc(18px + var(--controls-lift)); height: 164px; }
 #stage .dr-touch-pair .dr-touch { position: absolute; bottom: 0; }
-#stage .dr-steer-pair { left: 10px; width: 286px; }
-#stage .dr-steer-pair .dr-touch { width: 142px; height: 142px; bottom: 8px; }
+#stage .dr-steer-pair { left: 20px; width: 276px; }
+#stage .dr-steer-pair .dr-touch { width: 132px; height: 132px; bottom: 6px; }
 #stage .dr-steer-pair .dr-left { left: 0; } #stage .dr-steer-pair .dr-right { left: 144px; }
-#stage .dr-touch-pair:not(.dr-steer-pair) { right: 8px; width: 322px; }
-#stage .dr-touch.dr-boost { left: 0; width: 158px; height: 158px; bottom: 2px; }
-#stage .dr-touch.dr-jump { right: 0; width: 162px; height: 162px; }
+#stage .dr-touch-pair:not(.dr-steer-pair) { right: 20px; width: 300px; }
+#stage .dr-touch.dr-boost { left: 0; width: 144px; height: 144px; }
+#stage .dr-touch.dr-jump { right: 0; width: 144px; height: 144px; }
 /* 着地の札（重なったら押す → 今！ → 構えた！）: ジャンプのすぐ上 */
 #stage .dr-land-tag { bottom: calc(100% + 6px); left: auto; right: 0; translate: 0 0; padding: 5px 14px; font-size: 24px; z-index: 7; }
 #stage .dr-land-ring { transform: scale(calc(1 + var(--land, 1) * .1)); }
@@ -119,16 +119,36 @@
 #stage .dr-card.dr-menu { display: flex; flex-direction: column; box-sizing: border-box; padding: 0 20px 30px; }
 #stage .dr-menu-head { position: static; order: 1; flex: none; width: auto; padding: 64px 0 0 16px; z-index: 2; }
 #stage .dr-menu .dr-title { max-width: none; font-size: 124px; }
-/* 題字のロゴ（DSR108）: 縦は幅いっぱい近くに大きく */
-#stage .desert-ride .dr-menu[data-kind="title"] .dr-title { width: 560px; font-size: 0; }
-#stage .desert-ride .dr-menu[data-kind="title"] .dr-menu-head { padding: 34px 0 0; display: grid; justify-items: center; }
+/* ロゴ、二人の絵、ボタンの板の間に余白をとり、短い画面では絵を縮める。 */
+#stage .dr-card.dr-menu[data-kind="title"] { padding: 0 32px clamp(42px, 4.4cqh, 62px); }
+#stage .desert-ride .dr-menu[data-kind="title"] .dr-title { width: min(100%, clamp(420px, 43cqh, 536px)); font-size: 0; }
+#stage .desert-ride .dr-menu[data-kind="title"] .dr-menu-head { padding: clamp(38px, 4.3cqh, 58px) 0 0; display: grid; justify-items: center; }
 #stage .dr-menu[data-kind="practiced"] .dr-title { font-size: 88px; }
 #stage .dr-menu-hero { position: relative; order: 2; flex: 1 1 0; min-height: 0; left: auto; bottom: auto; width: auto; height: auto; }
 #stage .dr-menu-rival { left: 30px; bottom: 96px; width: 200px; }
 #stage .dr-menu-rider { left: 250px; bottom: 16px; width: 350px; }
 #stage .dr-menu-dust { left: 262px; bottom: -4px; width: 350px; }
 #stage .dr-menu-sun { left: -160px; top: auto; bottom: 200px; }
+#stage .dr-menu[data-kind="title"] .dr-menu-hero { margin-block: 8px 20px; transform: none; }
+#stage .dr-menu[data-kind="title"] .dr-menu-hero img { max-height: calc(100% - 24px); object-fit: contain; object-position: center bottom; }
+#stage .dr-menu[data-kind="title"] .dr-menu-rival { left: 0; bottom: 18%; }
+#stage .dr-menu[data-kind="title"] :is(.dr-menu-rider, .dr-menu-dust) { left: 36%; }
+/* ロゴと滑る二人に動きを付ける。描画中のゲームを動かさず、合成で処理できるプロパティだけを変える。 */
+@media (prefers-reduced-motion: no-preference) {
+  #stage .desert-ride:not([data-reduced-motion="true"]) .dr-menu[data-kind="title"] .dr-title { animation: dr-portrait-logo-drift 2.8s ease-in-out infinite alternate; }
+  #stage .desert-ride:not([data-reduced-motion="true"]) .dr-menu[data-kind="title"] .dr-menu-rider { animation: dr-portrait-rider-glide 2.6s ease-in-out infinite alternate; }
+  #stage .desert-ride:not([data-reduced-motion="true"]) .dr-menu[data-kind="title"] .dr-menu-rival { animation: dr-portrait-rival-glide 3.3s ease-in-out -.9s infinite alternate; }
+  #stage .desert-ride:not([data-reduced-motion="true"]) .dr-menu[data-kind="title"] .dr-menu-dust { animation: dr-portrait-dust-drift 2.6s ease-in-out infinite alternate; }
+}
+@keyframes dr-portrait-logo-drift { from { translate: 0 3px; } to { translate: 0 -9px; scale: 1.025; } }
+@keyframes dr-portrait-rider-glide { from { transform: translate(-6px, 1px) rotate(-1.4deg); } to { transform: translate(10px, -21px) rotate(1.4deg); } }
+@keyframes dr-portrait-rival-glide { from { transform: translate(0, 2px); } to { transform: translate(-12px, -12px) rotate(-1deg); } }
+@keyframes dr-portrait-dust-drift { from { transform: translate(4px, -2px) scale(.96); opacity: .78; } to { transform: translate(-14px, 5px) scale(1.09); opacity: .5; } }
 #stage .dr-menu-board { position: relative; order: 3; flex: none; right: auto; top: auto; width: auto; transform: none; gap: 14px; padding: 12px 0 14px; border-width: 22px 34px; border-image-width: 22px 34px; z-index: 2; }
+#stage .dr-menu[data-kind="title"] .dr-menu-board { gap: 18px; padding: 16px 12px 17px; border-inline-width: 26px; border-image-width: 22px 26px; }
+#stage .dr-menu[data-kind="title"] .dr-best-slot:empty { display: none; }
+#stage .dr-menu[data-kind="title"] .dr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+#stage .dr-menu[data-kind="title"] .dr-act-start { grid-column: 1 / -1; }
 #stage .dr-card.dr-menu .dr-tier.dr-tier { min-height: 104px; }
 #stage .dr-card.dr-menu .dr-tier.dr-tier b { font-size: 34px; }
 #stage .dr-card.dr-menu .dr-tier.dr-tier small { font-size: 20px; }
@@ -144,7 +164,7 @@
 #stage .dr-tier:disabled .dr-tier-stars { display: none; }
 #stage .dr-tier-stars { height: 26px; font-size: 24px; line-height: 26px; }
 /* なるの札（4枚目・DSR107）: 4枚が幅に収まるよう、名前は少し小さく。開いたら顔、閉じている間は「？？？」と錠 */
-#stage .dr-card.dr-menu .dr-tiers[data-slots="4"] { gap: 8px; }
+#stage .dr-card.dr-menu .dr-tiers[data-slots="4"] { gap: 12px; }
 #stage .dr-card.dr-menu .dr-tiers[data-slots="4"] .dr-tier.dr-tier { padding: 8px 2px 9px; }
 #stage .dr-card.dr-menu .dr-tiers[data-slots="4"] .dr-tier.dr-tier b { font-size: 30px; letter-spacing: .02em; }
 #stage .dr-card.dr-menu .dr-tier.dr-tier-naru b { font-size: 28px; letter-spacing: 0; }
@@ -169,33 +189,40 @@
 #stage .dr-card.dr-menu .dr-help-actions .dr-button.dr-button.dr-help-more { width: auto; font-size: 26px; }
 
 /* ───────── 結果: 上から、勝敗の帯・評価のメダル・合計・記録（6つに絞る）・ボタン ───────── */
+#stage .desert-ride[data-phase="result"] { touch-action: pan-y; }
 #stage .desert-ride[data-phase="result"] .dr-panel { display: block; background: radial-gradient(ellipse 110% 46% at 50% 26%, rgba(255, 196, 120, .2), rgba(30, 14, 16, .8) 76%), linear-gradient(180deg, rgba(40, 18, 20, .3), rgba(24, 10, 12, .7)); }
-#stage .dr-card.dr-result { width: 100%; max-width: none; height: 100%; max-height: none; box-sizing: border-box; padding: 34px 22px 28px; display: flex; flex-direction: column; gap: 12px; }
+#stage .dr-card.dr-result { width: 100%; max-width: none; height: 100%; max-height: none; box-sizing: border-box;
+  padding: 28px 24px max(var(--result-bottom, 36px), calc(18px + env(safe-area-inset-bottom, 0px) / var(--k, 1)));
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px; overflow-y: auto; overscroll-behavior: contain; }
+/* デバッグから開いた時だけ、左下の終了ボタンが結果の操作に重ならない高さを確保する。 */
+#stage [data-test="debug-minigame-host"] .dr-card.dr-result { --result-bottom: max(36px, calc(41px / var(--k, 1))); }
 #stage .dr-result-hero { flex: none; gap: 6px; }
 #stage .dr-result .dr-kicker { display: none; }
-#stage .dr-result .dr-race-result { min-height: 84px; padding: 16px 70px 20px; }
-#stage .dr-result .dr-race-result b { font-size: 32px; }
+#stage .dr-result .dr-race-result { min-height: 84px; padding: 16px 56px 20px; }
+#stage .dr-result .dr-race-result b { flex-basis: auto; font-size: 32px; }
 #stage .dr-result .dr-race-result span { font-size: 22px; }
 #stage .dr-result .dr-race-result em { font-size: 24px; }
-#stage .dr-result .dr-rank { --medal-w: clamp(230px, 24cqh, 330px); --coin: calc(var(--medal-w) * .643); margin: 0 0 -14px; }
+#stage .dr-result .dr-rank { --medal-w: clamp(206px, 20cqh, 295px); --coin: calc(var(--medal-w) * .643); margin: 0 0 -14px; }
 #stage .dr-result .dr-rank b { font-size: calc(var(--medal-w) * .34); }
 #stage .dr-result .dr-rank span { font-size: 24px; }
 #stage .dr-result .dr-total { font-size: 24px; }
+#stage .dr-result :is(.dr-total, .dr-best) { margin-bottom: 0; }
 #stage .dr-result .dr-total strong { font-size: 76px; }
 #stage .dr-result .dr-next-rank { font-size: 24px; }
 /* 伸ばし方の一言は出さない（読む量を減らす。次の評価までの点は残す） */
 #stage .dr-result .dr-next { display: none; }
 #stage .dr-result .dr-best { font-size: 22px; }
 #stage .dr-result .dr-best[data-new="true"] { font-size: 26px; }
-#stage .dr-result-side { flex: 1 1 0; min-height: 0; padding-top: 0; gap: 12px; }
-#stage .dr-result-tags { margin: 0; }
-#stage .dr-result .dr-rows { grid-template-columns: 1fr 1fr; gap: 0 14px; padding: 4px 0; border-width: 18px 26px; border-image-width: 18px 26px; }
+#stage .dr-result-side { flex: 1 0 auto; padding-top: 0; gap: 12px; }
+#stage .dr-result-side:has(> .dr-tier-note) { display: grid; grid-template: "tier note" auto "stats stats" auto "actions actions" 1fr / auto minmax(0, 1fr); }
+#stage .dr-result-tags { grid-area: tier; align-self: center; margin: 0; }
+#stage .dr-result .dr-rows { grid-area: stats; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; padding: 4px 0; border-width: 18px 26px; border-image-width: 18px 26px; }
 /* 記録の1ます: 左に印、右に短い名前と値。印は生成した絵（gpt-image-2.6-sunburst。asset_sources/ui/minigame-visuals-20261127/portrait/）。
    はじめは名前の字を消して印だけにしていたが、オーナー「29になってる鎖付きのやつなんなのかよくわからない」（VPG16）で、印だけでは意味が通じないものがあると分かったので、短い名前を添える */
-#stage .dr-result .dr-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 0; align-items: center; align-content: center; min-width: 0; padding: 6px 0; line-height: 1.2; }
-#stage .dr-result .dr-row::before { content: ""; grid-row: 1 / 3; width: 76px; height: 76px; background: var(--stat, none) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 8, 2, .5)); }
+#stage .dr-result .dr-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 0; align-items: center; align-content: center; min-width: 0; padding: 5px 0; line-height: 1.2; animation: none; }
+#stage .dr-result .dr-row::before { content: ""; grid-row: 1 / 3; width: 68px; height: 68px; background: var(--stat, none) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 8, 2, .5)); }
 #stage .dr-result .dr-row > span { grid-column: 2; align-self: end; justify-self: start; text-align: left; font-size: 22px; font-weight: 700; color: #e9caa0; white-space: nowrap; }
-#stage .dr-result .dr-row strong { grid-column: 2; align-self: start; justify-self: start; min-width: 0; font-size: 28px; white-space: normal; text-align: left; }
+#stage .dr-result .dr-row strong { grid-column: 2; align-self: start; min-width: 0; font-size: 28px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 #stage .dr-result .dr-row[data-test="desert-time"] { --stat: url("../../../img/ui/desert_ride_result/stat_time.webp"); }
 #stage .dr-result .dr-row[data-test="desert-combo"] { --stat: url("../../../img/ui/desert_ride_result/stat_combo.webp"); }
 #stage .dr-result .dr-row[data-test="desert-falls"] { --stat: url("../../../img/ui/desert_ride_result/stat_fall.webp"); }
@@ -207,13 +234,12 @@
 #stage .dr-result .dr-row[data-test="desert-falls"] { order: 3; } #stage .dr-result .dr-row[data-test="desert-boosts"] { order: 4; }
 #stage .dr-result .dr-row:is([data-test="desert-landings"], [data-test="desert-tricks"]) { order: 5; grid-column: 1 / -1; }
 #stage .dr-result .dr-row[data-test="desert-tricks"] { order: 6; }
-#stage .dr-result .dr-row strong { white-space: nowrap; }
 /* 記録は6つ（時間・コンボ・転倒・着地・トリック・ブースト）。大ジャンプ・かすめた・立て直し・カービング・コースは、縦では出さない */
 #stage .dr-result .dr-row:is([data-test="desert-jumps"], [data-test="desert-near"], [data-test="desert-recoveries"], [data-test="desert-carves"], [data-test="desert-result-course"]) { display: none; }
-#stage .dr-result .dr-tier-note { margin: 0; font-size: 24px; }
-#stage .dr-result .dr-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-#stage .dr-card.dr-result .dr-button.dr-button { flex: 1 1 calc(50% - 6px); min-width: 0; min-height: 88px; font-size: 27px; padding: 8px 10px; }
-#stage .dr-card.dr-result .dr-button.dr-button.primary { flex: 1 1 100%; min-height: 110px; font-size: 38px; letter-spacing: .2em; }
+#stage .dr-result .dr-tier-note { grid-area: note; align-self: center; justify-self: end; margin: 0; padding-inline: 12px; font-size: 24px; }
+#stage .dr-result .dr-actions { grid-area: actions; margin-top: auto; display: flex; flex: none; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#stage .dr-card.dr-result .dr-actions > .dr-button.dr-button { flex: 1 1 0; min-width: 0; min-height: 88px; font-size: 26px; padding: 8px 6px; }
+#stage .dr-card.dr-result .dr-actions > .dr-button.dr-button.primary { flex-basis: 100%; min-height: 106px; font-size: 38px; letter-spacing: .2em; }
 
 /* ───────── 縦が短い端末（16:9 など。ステージの高さ 1200 未満）: 題字・絵・メダルを小さくして収める ───────── */
 @container (max-height: 1200px) {
@@ -222,15 +248,15 @@
   #stage .dr-menu-rival { left: 40px; bottom: 70px; width: 160px; }
   #stage .dr-menu-rider { left: 290px; width: 280px; }
   #stage .dr-menu-dust { left: 296px; width: 290px; height: 130px; }
-  #stage .dr-card.dr-result { padding: 22px 22px 20px; gap: 8px; }
-  #stage .dr-result .dr-rank { --medal-w: clamp(190px, 19cqh, 240px); }
+  #stage .dr-card.dr-result { padding-top: 20px; gap: 8px; }
+  #stage .dr-result .dr-rank { --medal-w: clamp(182px, 18cqh, 214px); }
+  #stage [data-test="debug-minigame-host"] .dr-card.dr-result { padding-top: 16px; }
+  #stage [data-test="debug-minigame-host"] .dr-result .dr-rank { --medal-w: clamp(160px, 15.5cqh, 186px); }
   #stage .dr-result .dr-total strong { font-size: 66px; }
   #stage .dr-result-side { gap: 8px; }
-  #stage .dr-result .dr-row { padding: 3px 0; }
-  #stage .dr-result .dr-row { grid-template-columns: 58px minmax(0, 1fr); padding: 3px 0; }
-  #stage .dr-result .dr-row::before { width: 58px; height: 58px; }
+  #stage .dr-result .dr-row { grid-template-columns: 56px minmax(0, 1fr); padding: 3px 0; }
+  #stage .dr-result .dr-row::before { width: 56px; height: 56px; }
   #stage .dr-result .dr-row strong { font-size: 24px; }
-  /* ボタンは、主の下に残りを1段で */
-  #stage .dr-card.dr-result .dr-button.dr-button { flex: 1 1 0; min-height: 84px; font-size: 24px; letter-spacing: 0; padding: 8px 4px; }
-  #stage .dr-card.dr-result .dr-button.dr-button.primary { flex: 1 1 100%; min-height: 100px; font-size: 36px; letter-spacing: .2em; }
+  #stage .dr-card.dr-result .dr-actions > .dr-button.dr-button { font-size: 24px; letter-spacing: 0; }
+  #stage .dr-card.dr-result .dr-actions > .dr-button.dr-button.primary { min-height: 100px; font-size: 36px; letter-spacing: .2em; }
 }

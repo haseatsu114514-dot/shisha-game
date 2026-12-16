@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { installSteamGeometry } from './browser/steam_geometry.mjs';
 import { installLoadingComicReader } from './browser/loading_reader.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ headless: true,
@@ -328,7 +329,21 @@ try {
     assert(samples.at(-1)>initial, `${name}: temperature failed to rise`);
     assert(samples.every((v,i)=>i===0||v>=samples[i-1]), `${name}: a hit lowered the temperature`);
     await capture(p, `steam-${name}`);
-    await p.waitForFunction(() => document.querySelector('[data-test="mental-trace"]').dataset.level === 'shaken',null,{timeout:8000});
+    // 中央に留まると一度も被弾しない並びがある。実際の弾に向けて操作し、動揺中に表情の画像が届いたところを検査する。
+    await p.evaluate(installSteamGeometry);
+    await p.waitForFunction(() => {
+      if (document.querySelector('[data-test="mental-trace"]').dataset.level === 'shaken') {
+        return document.querySelector('.worker-actor[src*="surprise"]')?.naturalWidth > 0;
+      }
+      const target = window.steamInterceptPoint();
+      if (target) {
+        const box = document.querySelector('.dodge'), r = box.getBoundingClientRect();
+        box.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse',
+          clientX: r.left + target.x * r.width / parseFloat(box.style.width),
+          clientY: r.top + target.y * r.height / parseFloat(box.style.height) }));
+      }
+      return false;
+    }, null, {timeout:8000});
     const shaken = await p.locator('.dodge-beat-line').evaluate(n => ({ height:n.getBBox().height, color:getComputedStyle(n).stroke }));
     assert(shaken.height > calmTrace.height * 2, `${name}: heartbeat did not visibly break`);
     assert.notEqual(shaken.color,calmTrace.color);

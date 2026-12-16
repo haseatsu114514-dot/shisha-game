@@ -5,12 +5,13 @@ import { attackRange, inAttackRange } from "./attack-band.js";
 // 管は一本のグラデーション（クリーム→黄→適温のミント→橙→赤→深紅）。薄い横目盛りを重ね、現在地より上だけ少し暗くする。
 // 文字の目盛りは置かず、管の中の印で示す。低め・高めを作り分ける配合では、中央だけを虹で強調しない。
 // 一番上の焦げる帯に炎、熱管理の冷え切り帯に雪の結晶（TH32〜TH35）。
-import { rokuroShape } from "../core/rokuro.js";
+import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { el } from "../core/util.js";
 import { setAttr, setData, setFlag } from "../core/dom-write.js";
 import { DANGER_TEMP, IDEAL, temperatureBands, isIdealTemperature, isRainbowTemperature, nearRainbowSide, visualTemperature } from "./temperature-model.js";
 import { DB, makingUrl } from "../core/data.js";
 import { artImg } from "./art.js";
+import { glazeImage } from "../core/making-art.js";
 
 const FLAME = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.2 1c.6 2.6 3.8 4.1 3.8 7.6A4 4 0 0 1 4 8.9c0-1.7.8-2.9 1.9-3.8-.1 1.6.6 2.6 1.6 2.8C7 6 7.3 3.3 8.2 1Z"/></svg>`;
 const SNOW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.3 2.6 8 4.2l1.7-1.6M6.3 13.4 8 11.8l1.7 1.6" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -93,10 +94,12 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     rangeNote,
     attackNote,
   ]);
-  const shape = !bandPreview && rokuroShape(cs?.equip?.bowl);
-  const glaze = shape ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape } }, [
-    el("img", { src: makingUrl("bowl_empty_clay.png"), alt: "示温釉の器", style: { filter: "sepia(.7) saturate(1.8) hue-rotate(175deg)" } }),
-    el("img", { src: makingUrl("bowl_empty_clay.png"), alt: "", style: { filter: "saturate(1.7) brightness(1.35)" } }),
+  const bowl = cs?.equip?.bowl;
+  const shape = rokuroShape(bowl), family = rokuroFamily(bowl);
+  const art = !bandPreview && rokuroArt(shape, family);
+  const glaze = art ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape, family }, style: { display: "block", overflow: "hidden" } }, [
+    el("img", { ...glazeImage(art.cool), alt: "示温釉の器" }),
+    el("img", { ...glazeImage(art.hot), alt: "" }),
   ]) : null;
   if (glaze) root.append(glaze);
   const zone = tube.querySelector(".thermo-zone"), optimal = tube.querySelector(".thermo-optimal"), heat = tube.querySelector(".thermo-heat");
@@ -192,11 +195,13 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     range.style.bottom = pct(bounds.low);
     range.style.height = pct(bounds.high - bounds.low);
     rangeNote.style.bottom = `calc(var(--thermo-inset) + ${(bounds.low + bounds.high) / 2} * (100% - 2 * var(--thermo-inset)) - 9px)`;
-  }, preview(temp, label = "点線：止めたらここ") {
+  }, preview(temp, label = "点線：止めたらここ", word = "") {
     const hidden = compact || temp == null;
     setFlag(projected, "hidden", hidden); setFlag(projectedLabel, "hidden", hidden);
     if (temp == null) return;
     if (projectedLabel.textContent !== label) projectedLabel.textContent = label;
+    // 行き先の温度の言葉（調整の炭替えで「適温・高」など。今の温度のままなら空）。縦画面の温度計が札に出す
+    setData(projectedLabel, "word", word);
     // 点線の位置は 0.5% 刻み。行き先の判定には呼び出し側で元の温度を使う。
     const position = Math.round(temp * 200);
     if (previewPosition === position) return;

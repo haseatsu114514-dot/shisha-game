@@ -118,10 +118,14 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
   assert.equal(chapterTwoDaySceneDue({ chapter: 3, slot: 0, flags: clinicRead }, 7, dialogues, { keepsAction: true }), null, "chapter 2 only");
   // 夜を増やさない・自由な夜（DAY2・8）を塞がない
   assert.deepEqual(CH2_NIGHTS.map(entry => entry.day), [3, 4, 5, 6, 7, 9, 10, 11, 12, 13]);
-  // 報酬・選択・面識の操作を持たない
+  // 報酬・面識の操作を持たない。返答の2択（#5225）は置けるが、付ける印は答えの記録（_ch2_ の選択の印）だけ
   for (const id of ["ch2_full_house_help", "ch2_morning_notes", "ch2_phone_score_sheet"]) {
     const all = [...dialogues[id].lines, ...Object.values(dialogues[id].branches || {}).flat()];
-    assert(!all.some(line => ["apply", "note", "choice", "set_flag", "show_cg"].includes(line.type)), `${id}: no reward, choice or flag`);
+    assert(!all.some(line => ["apply", "note", "show_cg"].includes(line.type)), `${id}: no reward`);
+    const recordFlags = { ch2_full_house_help: ["_ch2_notebook_pocket", "_ch2_notebook_shelf"],
+      ch2_phone_score_sheet: ["_ch2_score_guest_deleted", "_ch2_score_guest_kept"] }[id] || [];
+    assert.deepEqual(all.filter(line => line.type === "set_flag").map(line => line.flag).sort(), recordFlags, `${id}: only the answer record flags`);
+    assert(all.filter(line => line.type === "choice").every(line => line.choices.every(c => !c.condition_type && !c.romance)), `${id}: plain replies only`);
     assert.doesNotMatch(text(id), /【|上がった|♥|好感度/, `${id}: no reward cue`);
     assert.deepEqual([...new Set(all.filter(line => typeof line.text === "string").map(line => line.speaker))].filter(Boolean).sort(),
       id === "ch2_full_house_help" ? ["hajime", "sumi"] : ["hajime"], `${id}: speakers`);

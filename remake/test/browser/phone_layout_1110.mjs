@@ -58,7 +58,7 @@ await suite("phone-layout-1110", async check => {
         const cs = session.newSession("rehearsal");
         await session.openBench(cs).ready;
         window.phoneOptions = { steps, cs };
-        void steps.stepSetup(cs);
+        void steps.pickEquipment(session.stepPanel("setup", "機材 ハガル"), cs, "bowl");
       });
       await page.locator('.bench[data-step="setup"] .opt-grid').waitFor();
       const setup = await page.evaluate(() => {

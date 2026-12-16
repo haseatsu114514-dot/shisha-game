@@ -165,7 +165,8 @@ await suite("flavor-expression", async check => {
       assert.equal(await actual.locator(".is-forecast").count(), 0, "Actual bars use a solid value rather than a prediction interval");
       assert.equal(await actual.locator('[role="meter"]').count(), 3);
       assert(!/予想/.test(await actual.innerText()));
-      assert.match(await page.locator('[data-test="result-good-point"]').innerText(), /適温に整えて提供/);
+      // GPR01: 適温で出した一口目を褒める（言い回しは制作ランクで変わる）。
+      assert.match(await page.locator('[data-test="result-good-point"]').innerText(), /^今回よかったこと：一口目/);
       assert.match(await page.locator(".rt-next-tip").innerText(), /調整2回目は少し熱を戻して/);
       await actual.scrollIntoViewIfNeeded();
       await assertFits(page, '[data-test="actual-flavor"] .flavor-axis');
