@@ -441,4 +441,18 @@ for (const id of ["tsumugi", "minto"]) {
   assert.equal(relationshipStatus("noor").label, "告白を選べる", "話し直した後は約束の案内に戻る");
   console.log("[LM12] PASS noor sunset promise held while shuraba unresolved (#5266)");
 }
+// #5594: ひより再会の誘い（hiyori_sumi_tonari_report）は昼枠（time_slot: noon）で返事の期限は昼の行動前。
+// 人物欄が「夜のtonariで再会」と案内すると期限に間に合わないため、昼の返事を案内する。
+{
+  const { relationshipStatus } = await import("../js/daily/relationship-status.js");
+  const s = core.newGame();
+  Object.assign(s, { chapter: 1, phase: "daily", day: 9, slot: 0 });
+  s.met.hiyori = true; s.affinity.hiyori = PTS[3];
+  s.flags._hiyori_cracks_done = true;
+  const gated = relationshipStatus("hiyori");
+  assert.equal(gated.label, "スミさんとの再会待ち");
+  assert.match(gated.hint, /昼の行動前にLIMEで返事/);
+  assert.ok(!gated.hint.includes("夜のtonariで再会"), "再会の誘いは昼枠なので夜と案内しない");
+  console.log("[LM13] PASS hiyori reunion invite is guided as a noon LIME reply (#5594)");
+}
 console.log("[lime pacing] PASS");
