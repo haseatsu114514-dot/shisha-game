@@ -375,6 +375,28 @@ button:active { filter:brightness(1.1); }
 .bar i { display:block; height:100%; background:linear-gradient(135deg,#ce895a 2%,#eab58f 42%,#ffe3b2); }
 .low .bar i { background:#fd715f; }
 .low .breath b { color:#ff8c77; }
+/* スタミナ回復の見せ方（#5558）: 自然回復中は淡い緑、瞬間回復はバーの光と「+量」の浮き出し。 */
+.meters { position:relative; }
+.bar { transition:box-shadow .3s; }
+.bar i { transition:filter .25s; }
+.bar.flash { box-shadow:inset 0 0 0 .35cqw #130f1a, 0 0 2.4cqw #7dff96; }
+.bar.flash i { filter:brightness(1.35); }
+.dashboard:not(.low) .bar.recovering i { background:linear-gradient(135deg,#7fae6a 2%,#a9cf8d 42%,#dcf0b4); }
+.recover-fx {
+  position:absolute; right:2cqw; top:-.4cqh; z-index:3;
+  font-family:Arial,sans-serif; font-weight:bold; font-style:italic; font-size:4.6cqw;
+  color:#8dff9e; text-shadow:0 .3cqw 1cqw #0d2413, 0 0 1.6cqw #2f7a3d;
+  opacity:0; pointer-events:none;
+}
+.recover-fx.duel { color:#ffe477; text-shadow:0 .3cqw 1cqw #2a1e05, 0 0 1.6cqw #8a6d1f; }
+@media (prefers-reduced-motion:no-preference) {
+  .recover-fx.show { animation:recover-float .95s ease-out forwards; }
+  @keyframes recover-float {
+    0% { opacity:0; transform:translateY(55%); }
+    18% { opacity:1; }
+    100% { opacity:0; transform:translateY(-95%); }
+  }
+}
 .controls {
   display:grid; flex:1; grid-template-columns:1fr 24cqw 1fr; column-gap:2.8cqw;
   align-items:center; min-height:0; position:relative;
