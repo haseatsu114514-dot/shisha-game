@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
+const PORTRAIT = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const CONFIG_KEY = "suien_remake_config";
 const t = (id) => `[data-test="${id}"]`;
 const look = (page) => page.evaluate(() => ({
@@ -66,6 +67,7 @@ await suite("look-default", async (check) => {
     assert.equal(await page.locator(t("sheet-cfg-look")).count(), 0);
   });
 
+  // URL に様式を指定せず、保存された設定だけで移行を確認する。
   await check("saved-look-migrates-once", async (page) => {
     await asPlayer(page, { look: "classic" });
     assert.equal((await look(page)).choice, "vertical", "既定のまま旧版だった端末は一度だけ縦画面へ（LK24）");
@@ -80,7 +82,7 @@ await suite("look-default", async (check) => {
     assert.equal(state.choice, "vertical", "新版を選んでいた端末は既定（縦画面）へ移す（LK24）");
     // ほかの設定は移行で変えない
     assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).config.bgmVolume), 0.2);
-  });
+  }, PORTRAIT);
 
   await check("player-default-vertical-applies-to-every-chapter", async (page) => {
     await asPlayer(page, undefined);
@@ -95,5 +97,5 @@ await suite("look-default", async (check) => {
       const state = await look(page);
       assert.deepEqual([state.look, state.choice], ["vertical", "vertical"], `第${chapter}章も縦画面`);
     }
-  });
+  }, PORTRAIT);
 });

@@ -1,5 +1,5 @@
 // VOL07（#2273・#1904）: ミニゲームの自分の道具。一度だけ買えて、SAVE/LOADで二重購入・二重効果にならない。
-// 効き目は小さく、何が変わるかは数値で決まっている（斧の照準針×0.9・DJの▶判定の幅+¼拍・TRPGの盛り上がり1から）。
+// 効き目は小さく、何が変わるかは数値で決まっている（斧の照準針×0.9・DJの▶判定の幅+¼拍・TRPGの盛り上がり1～3から）。
 // node --experimental-vm-modules remake/test/hobby_gear.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -20,8 +20,8 @@ const { buildCarryPackage } = await import("../js/core/carry.js");
 
 // 1. 品目: どの店で・何章から・いくら・何が変わるか。
 const { HOBBY_GEAR } = gear;
-assert.deepEqual(Object.keys(HOBBY_GEAR).sort(), ["gear_dice", "gear_hatchet", "gear_hatchet_balanced", "gear_hatchet_precision", "gear_headphones"]);
-const expect = { gear_hatchet: ["axe_bar", 1, 5000], gear_hatchet_balanced: ["axe_bar", 1, 9000], gear_hatchet_precision: ["axe_bar", 1, 15000], gear_dice: ["trpg_bar", 2, 3800], gear_headphones: ["club", 3, 20000] };
+assert.deepEqual(Object.keys(HOBBY_GEAR).sort(), ["gear_dice", "gear_dice_2", "gear_dice_3", "gear_hatchet", "gear_hatchet_balanced", "gear_hatchet_precision", "gear_headphones"]);
+const expect = { gear_hatchet: ["axe_bar", 1, 5000], gear_hatchet_balanced: ["axe_bar", 1, 9000], gear_hatchet_precision: ["axe_bar", 1, 15000], gear_dice: ["trpg_bar", 2, 1000], gear_dice_2: ["trpg_bar", 2, 3000], gear_dice_3: ["trpg_bar", 2, 10000], gear_headphones: ["club", 3, 20000] };
 for (const [id, [venue, chapter, price]] of Object.entries(expect)) {
   const g = HOBBY_GEAR[id];
   assert.deepEqual([g.venue, g.chapterMin, g.price], [venue, chapter, price], id);
@@ -46,14 +46,39 @@ assert.equal(gear.ownsGear(s, "gear_hatchet"), true);
 assert.equal(gear.buyGear(s, "gear_hatchet"), false, "LOAD後も買い直せない");
 // 柚ヶ谷では帰りの電車賃を残す（Dr.fookah と同じ spendableMoney）。
 s = core.newGame();
-Object.assign(s, { chapter: 2, money: 3900, flags: { _ch2_region: "widehanga", _ch2_preparation_started: true } });
-assert.equal(gear.gearStatus(s, "gear_dice").reason, "money", "帰りの200円を残すと3,800円に届かない");
-s.money = 4000;
+Object.assign(s, { chapter: 2, money: 1199, flags: { _ch2_region: "widehanga", _ch2_preparation_started: true } });
+assert.equal(gear.gearStatus(s, "gear_dice").reason, "money", "帰りの200円を残すと1,000円に届かない");
+s.money = 15000;
+assert.equal(gear.buyGear(s, "gear_dice_2"), false, "途中からは買えない");
+assert.equal(gear.buyGear(s, "gear_dice_3"), false);
+assert.equal(s.money, 15000);
+s.money = 1200;
 assert.equal(gear.buyGear(s, "gear_dice"), true);
 assert.equal(s.money, 200);
 // 機材ではないので、Dr.fookah の機材一覧や制作の選択肢には出ない（DB.equipById に無い）。周回では購入品として引き継ぐ。
 const carried = buildCarryPackage(s);
 assert(carried.owned.includes("gear_dice"), "周回でも購入品として残る");
+
+// 既存のダイスが1段目。上位品に買い替えても最初のダイスの来店会話が残る。
+assert.equal(gear.diceTier({ owned: ["gear_dice"] }), 1);
+for (const [id, price, tier] of [["gear_dice_2", 3000, 2], ["gear_dice_3", 10000, 3]]) {
+  s.money = price + 199;
+  assert.equal(gear.buyGear(s, id), false);
+  assert.equal(gear.diceTier(s), tier - 1);
+  assert.equal(s.money, price + 199);
+  s.money++;
+  assert(gear.buyGear(s, id));
+  assert.equal(s.money, 200);
+  core.save(); s = core.load(); core.setState(s);
+  assert.deepEqual(s.owned.filter(g => g.startsWith("gear_dice")), [id]);
+  assert.equal(gear.diceTier(s), tier);
+  assert.equal(gear.diceTier(buildCarryPackage(s)), tier);
+  assert(gear.ownsGear(s, "gear_dice"));
+  s.money = 20000;
+  assert.equal(gear.buyGear(s, id), false);
+  assert.equal(gear.buyGear(s, "gear_dice"), false);
+  assert.equal(s.money, 20000);
+}
 
 // 上位斧も同じ購入処理・SAVE/LOAD・周回の購入品経路。旧マイ斧は交換・返金しない。
 for (const id of ["gear_hatchet_balanced", "gear_hatchet_precision"]) {
@@ -102,7 +127,7 @@ assert.equal(dj.createSet(SETS[0], Math.random, { allowance: 999 }).allowance, .
 assert.equal(new URL(djUrl(1, { phones: true })).searchParams.get("phones"), "1");
 assert.equal(new URL(djUrl(1)).searchParams.get("phones"), null, "持っていなければ付けない");
 
-// 5. TRPG: マイダイスは盛り上がり1から。ダイスは振らないので、同じseedの出目は変わらない。
+// 5. TRPG: マイダイスは盛り上がり1～3から。ダイスは振らないので、同じseedの出目は変わらない。
 const scenario = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/trpg_ordinary.json", import.meta.url), "utf8"));
 const plainTable = new TrpgSession(scenario, { seed: 42 }), diceTable = new TrpgSession(scenario, { seed: 42, warmStart: true });
 plainTable.start(); diceTable.start();
@@ -112,6 +137,13 @@ assert.deepEqual(diceTable.snapshot().heatLog.at(-1), { amount: 1, reason: "マ�
 assert(1 < HEAT.tiers[0], "1では勢い（判定+4）はまだ付かない");
 assert.equal(diceTable.snapshot().momentum, 0);
 assert.deepEqual(Array.from({ length: 6 }, () => diceTable.die()), Array.from({ length: 6 }, () => plainTable.die()), "出目の並びは同じ");
-assert.equal(new TrpgSession(scenario, { seed: 42, warmStart: "yes" }).warmStart, false, "true のときだけ");
+assert.equal(new TrpgSession(scenario, { seed: 42, warmStart: "yes" }).warmStart, false);
+for (const level of [1, 2, 3]) {
+  const table = new TrpgSession(scenario, { seed: 42, warmStart: level });
+  table.start();
+  assert.equal(table.snapshot().heat, level, "効果を重ねない");
+  assert.equal(table.snapshot().momentum, level === 3 ? 1 : 0, "盛り上がりの通常の閾値で勢いが付く");
+  assert.equal(table.die(), new TrpgSession(scenario, { seed: 42 }).die());
+}
 
 console.log("PASS hobby gear: venues, one purchase across save/load, hatchet aim needle ×0.9, headphones ±¼ beat, dice start the table warm");

@@ -4,6 +4,7 @@
 // 離れた位置の独立したボタン（保存の確かめ方は従来どおり）。大会の規則・DAY2の案内は MENU から外した（スロットノートは人間関係タブの図鑑の並びへ移した・2026-12-09）
 // （規則は C.STATION で読める。スロット本体と記録は残す）。常連図鑑・猫図鑑は人間関係タブの中から開く。
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
+import { portraitOnly } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el, yen } from "../core/util.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
@@ -21,7 +22,7 @@ import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/gr
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
-import { EQUIPMENT_STYLES, equipmentStyle, equipmentFamilyName, matchingEquipmentStyle } from "../craft/equipment-style.js";
+import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
@@ -242,16 +243,18 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const openGear = async type => {
       const listPosition = rememberPosition();
       const host = el("section.dm-card.dm-loadout-picker");
-      const back = () => {
+      const back = (confirmed = false) => {
         show("items");
         restorePosition(listPosition);
-        panel.querySelector(`[data-test="menu-slot-${type}"]`)?.focus({ preventScroll: true });
+        const slot = panel.querySelector(`[data-test="menu-slot-${type}"]`);
+        if (confirmed) slot?.classList.add("dm-confirmed");
+        slot?.focus({ preventScroll: true });
       };
       const backButton = (label, action, test) => el("button.dm-btn", {
         type: "button", text: label, dataset: { test }, onclick: action,
       });
-      const detail = el("section.dm-card", { hidden: true });
-      panel.replaceChildren(backButton("‹ 装備欄に戻る", back, "menu-gear-back"), host, detail);
+      const detail = el("section.dm-compare", { hidden: true });
+      panel.replaceChildren(backButton("‹ 装備欄に戻る", () => back(), "menu-gear-back"), host, detail);
       restorePosition();
       const equip = chosen => {
         if (!host.isConnected || state !== owner) return;
@@ -263,7 +266,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         // 営業中など保存できない場面では、装備を反映して次の保存を待つ。
         if (saveOk) save();
         if (type === "rig") emit("hud"); // 自室で台を替えたら背景も更新する。
-        back();
+        back(true);
       };
       if (type === "rig") {
         // 機材と同じ札を縦の装備画面へ渡す。装備ボタンを押すまでは見本を切り替えるだけ。
@@ -286,7 +289,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         if (owner.equip.rig) host.append(backButton("自動に戻す", () => equip(null), "menu-rig-auto"));
         return;
       }
-      const [{ pickEquipment }, { equipmentComparisonRows }] = await Promise.all([
+      const [{ pickEquipment }, { equipmentComparisons }] = await Promise.all([
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
       if (!host.isConnected || state !== owner) return;
@@ -295,9 +298,25 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         host.hidden = true;
         detail.hidden = false;
         const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
-        detail.replaceChildren(el("b", { text: title }), el("ul", equipmentComparisonRows(cs, candidates)), body, backButton("選択に戻る", () => {
-          detail.hidden = true; host.hidden = false; restorePosition();
-        }, "setup-compare-close"));
+        const estimates = equipmentComparisons(cs, candidates);
+        const rows = estimates.map(estimate => comparisonRow(estimate, cs.equip[type]));
+        // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
+        body.querySelectorAll(".equipment-compare-list > section").forEach((section, i) => {
+          if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
+        });
+        detail.replaceChildren(
+          el("div.dm-compare-heading", [
+            el("b", { text: title }),
+            backButton("選択に戻る", () => {
+              detail.hidden = true; host.hidden = false; restorePosition();
+            }, "setup-compare-close"),
+          ]),
+          el("p.dm-compare-key", { text: "晴れ・葉12g・炭3個・8分　▲▼ 装備中比" }),
+          el("ul.dm-compare-rows", rows),
+          menuDetails("details.dm-compare-details",
+            el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
+            {}, "guides", () => [body]),
+        );
         restorePosition();
         detail.querySelector("button")?.focus({ preventScroll: true });
       });
@@ -707,6 +726,28 @@ function flavorRow(f) {
 
 const EQUIPMENT_SLOTS = { bowl: "ハガル", hms: "ヒーマネ" };
 
+function comparisonRow({ item, before, values }, currentId) {
+  const stat = (label, i, unit) => {
+    const change = values[i] - before[i];
+    const arrow = change === 0 ? "" : change > 0 ? "▲" : "▼";
+    return el("div.dm-compare-stat", [
+      el("small", { text: label }),
+      el("b", { text: `${i === 1 ? "+" : ""}${values[i]}${unit}` }),
+      arrow ? el(`span.dm-compare-arrow${change > 0 ? ".up" : ".down"}`, { text: arrow }) : null,
+    ]);
+  };
+  return el("li", [
+    el("div.dm-compare-item", [
+      equipmentProductArt(item.id, 48), el("b", { text: item.name }),
+      item.id === currentId ? el("small.dm-current", { text: "装備中" }) : null,
+    ]),
+    el("div.dm-compare-stats", [
+      stat("蒸らし後", 0, "%"), stat("一口で", 1, "%"),
+      stat("適温幅", 2, "倍"), stat("冷却速度", 3, "%"),
+    ]),
+  ]);
+}
+
 function equipmentContents(openGear, seen) {
   const owned = (state.owned || []).map(id => DB.equipById[id]).filter(Boolean);
   const equip = state.equip || {};
@@ -722,8 +763,9 @@ function equipmentContents(openGear, seen) {
   }, [
     el("small.dm-equip-kind", { text: EQUIPMENT_SLOTS[type] || "炭" }),
     item ? equipmentProductArt(item.id, 48) : null,
-    el("b", { text: type === "charcoal" ? coalChipText(item) || "未装着" : item ? equipmentFamilyName(item) || item.name : "未装着" }),
-    item && equipmentFamilyName(item) ? el("span.dm-equip-model", { text: item.name }) : null,
+    item && type !== "charcoal" ? el("b.dm-equip-model", [
+      item.name.slice(0, -3), el("span.dm-model-end", { text: item.name.slice(-3) }),
+    ]) : el("b", { text: coalChipText(item) || "未装着" }),
   ]);
   const types = menuDetails("details.dm-equip-types",
     el("summary.dm-btn", { text: "機材の種類・所持状況", dataset: { test: "menu-equipment-types" } }),
@@ -783,6 +825,10 @@ function itemsTab(openRecipe, openGear, seen) {
       el("img.dm-group-art", { src: imgFileUrl(`ui/menu-notebook/${id}.webp`), alt: "" }),
       el("span", { text: title }),
       el("span.dm-group-count", { text: count }),
+      // 分類を開く前にも、装備を替える場所が絵で分かるようにする。
+      id === "shisha" && portraitOnly() ? el("span.dm-equip-strip",
+        [state.equip?.bowl, state.equip?.hms, state.equip?.charcoal, equippedRigId(state)]
+          .map(itemId => equipmentProductArt(itemId, 52))) : null,
     ]), seen, id, cards, id === "shisha" && !toolsCount && !recipeCount);
   return [
     el("div.dm-col.dm-items", [

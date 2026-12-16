@@ -9,7 +9,7 @@ import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
-import { venueHost } from "../core/venue-host.js";
+import { makiTitle } from "../axe-rush/title.js";
 import { addMoney, addStamina, earnStat, staminaAfter } from "../core/stats.js";
 import { showHud } from "./hud.js";
 import { AXE_BAR } from "./axe-bar-data.js";
@@ -224,8 +224,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       history.addEventListener("toggle", () => {
         host.scrollTop = history.open ? history.offsetTop : 0;
       });
-      host.append(el("h2.sub-title", { text: AXE_BAR.label }),
-        venueHost("maki", DB.dialogues[welcome]?.lines?.[0]?.text || "", DB), status,
+      host.append(makiTitle({ label: AXE_BAR.label, greeting: DB.dialogues[welcome]?.lines?.[0]?.text || "" }), status,
         el("div.sub-choices", playButtons), divisions, el("div.axe-bar-tools", [lesson, gearButton]), history,
         el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "axe-bar-back" }, onclick: () => pick(null) }));
       menuNodes = [...host.childNodes];

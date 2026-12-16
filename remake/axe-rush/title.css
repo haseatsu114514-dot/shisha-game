@@ -1,0 +1,138 @@
+/* Both the venue and EXTRA leave a different amount of space for Maki. */
+.ar-welcome {
+  position: relative;
+  container-type: size;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    linear-gradient(175deg,#170d31de,transparent 39%,#240d36aa 84%,#180d2d 96%),
+    linear-gradient(110deg,#6c29bd6b,transparent 70%),
+    url(../img/backgrounds/bg_axe_lounge_night.webp) 72% center / cover;
+  font-weight: 900;
+  text-align: left;
+}
+.ar-welcome .ar-brand {
+  position: absolute;
+  top: 2.6cqw;
+  left: 2cqw;
+  width: min(49cqw, 44cqh);
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 1cqw .7cqw #110723);
+}
+.ar-brand img { display: block; width: 100%; }
+.ar-brand span {
+  position: absolute;
+  right: 10%;
+  bottom: -3%;
+  transform: rotate(-6deg) skewX(-11deg);
+  color: #fff7dc;
+  background: linear-gradient(100deg, #472074, #1e0b37);
+  border: .4cqw solid #ffca68;
+  box-shadow: .65cqw .65cqw #bc4c22;
+  padding: .45cqw 2cqw .5cqw 2.4cqw;
+  font-size: min(3.8cqw, 3.3cqh);
+  letter-spacing: .18em;
+  line-height: 1.15;
+}
+.ar-welcome button.ar-guide {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  text-align: left;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+}
+.ar-welcome button.ar-guide:focus-visible { outline: .65cqw solid white; outline-offset: -1cqw; }
+.ar-portrait { position: absolute; inset: 0; overflow: clip; }
+.ar-welcome .ar-maki {
+  position: absolute;
+  top: 12%;
+  left: 54%;
+  translate: -50% 0;
+  width: auto;
+  max-width: none;
+  height: min(205cqh,224cqw);
+  mask-image: linear-gradient(black 34%, transparent 44%);
+  filter: drop-shadow(-.65cqw .2cqw #e2a6ff) drop-shadow(0 1cqw 2.2cqw #18062799);
+}
+.ar-speech {
+  position: absolute;
+  display: grid;
+  align-items: center;
+  inset: auto 5cqw 5.6cqw;
+  min-height: 4.6em;
+  padding: 1em .9em .75em;
+  box-sizing: border-box;
+  transform: rotate(-1.8deg);
+  border: .9cqw solid #210d3f;
+  box-shadow: 0 1.1cqw #a272ff, 0 1.65cqw #130726;
+  color: #260e3d;
+  background:
+    linear-gradient(110deg, #fffaec 70%, transparent),
+    radial-gradient(#d7c5eb 23%, transparent 27%) 0 0/1.15cqw 1.15cqw #fff8ef;
+  font-size: min(4.45cqw, 4cqh);
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: pre-line;
+  text-shadow: none;
+}
+.ar-speech::before, .ar-speech::after {
+  content: "";
+  position: absolute;
+  bottom: 99%;
+  left: 59%;
+  width: 11cqw;
+  height: 7cqw;
+  background: #fff9ed;
+  clip-path: polygon(0 100%, 100% 0, 61% 100%);
+}
+.ar-speech::before {
+  width: 15.4cqw;
+  height: 9cqw;
+  left: calc(59% - 2.3cqw);
+  bottom: 100%;
+  background: #210d3f;
+}
+.ar-speech strong, .ar-speech .ar-next {
+  position: absolute;
+  line-height: 1.25;
+  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
+  background: linear-gradient(120deg,#2d114a,#6836bd);
+  color: white;
+  white-space: nowrap;
+}
+.ar-speech strong {
+  top: -1.15em;
+  left: -1.6cqw;
+  font-size: 1.12em;
+  letter-spacing: .08em;
+  padding: .27em 1.1em;
+}
+.ar-speech strong::before { content: "✦"; color: #ffcb63; padding-right: .45em; }
+.ar-speech .ar-next {
+  bottom: -1em;
+  right: -1.5cqw;
+  padding: .35em 1.4em;
+  font-size: .8em;
+}
+.ar-next::after {
+  content: "";
+  display: inline-block;
+  margin-left: .8em;
+  border: .4em solid transparent;
+  border-left: .6em solid #ffcc69;
+  border-right: none;
+}
+@container (min-aspect-ratio: 1/1) {
+  .ar-welcome .ar-brand { width: min(39cqw,50cqh); }
+  .ar-brand span { font-size: 3.9cqh; }
+  .ar-welcome .ar-maki { height: 187%; top: 2%; left: 50%; }
+  .ar-speech { font-size: min(4.2cqw, 5.6cqh); }
+}
