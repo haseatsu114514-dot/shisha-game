@@ -73,6 +73,7 @@ function cityScene() {
       </g>
     </g>`);
   }
+  const oasisRim = "M991 1176.5C999 1192 1222 1178 1239 1161.5C1239 1156 1175 1144 1110 1149C1059 1152 995 1167 991 1176.5Z";
   return `<svg class="loading-city-scene" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
     <g class="loading-building">
       <path fill="#252238" d="M89 1092H96V1064H110V1040H125V1026H179V1043H205V1067H219V1137H211V1156H193V1168H175V1182H132V1170H110V1140H89Z"/>
@@ -115,6 +116,28 @@ function cityScene() {
     <path class="loading-office" style="--office-offset: 15s" fill="#ffce8a" d="M1076 1039h4v4h-4zM1082 1039h5v4h-5zM1089 1039h5v4h-5zM1096 1039h3v4h-3z"/>
     <path class="loading-office" style="--office-offset: 8.5s" fill="#252440" d="M1177 1032h17v7h-17zM1177 1050h17v13h-17z"/>
     <path class="loading-office" style="--office-offset: 2.3s" fill="#c5ceff" d="M1178 1008h6v4h-6zM1186 1008h6v4h-6zM1178 1017h6v4h-6zM1186 1017h6v4h-6z"/>
+    <g transform="translate(994 748)">
+      <circle r="10" fill="#282e57" opacity=".88" style="filter:blur(3px)"/>
+      <g class="loading-beacon">
+        <circle r="13" fill="#ff4563" opacity=".58" style="filter:blur(7px)"/>
+        <circle r="5" fill="#ff765d" style="filter:blur(2px)"/>
+        <circle r="2.45" fill="#ffe3be"/>
+      </g>
+    </g>
+    <!-- 展望台まで昇る窓の手前に、元絵の鉄骨を重ねる。 -->
+    <g class="loading-lift">
+      <ellipse cx="996" cy="1106" rx="10" ry="13" fill="#ffac6e" opacity=".86" style="filter:blur(6px)"/>
+      <path d="M990 1098h12v15h-12z" fill="#8f6167" opacity=".7"/>
+      <path d="M992 1102h3v7h-3zM997 1102h3v7h-3zM991 1099h10v1h-10z" fill="#ffe5ab"/>
+    </g>
+    <path d="M990 957l11 8M990 973h11M990 993l12-10M990 1000h12M990 1010l12 9M990 1029h12M990 1049l12-9M990 1062h12M990 1076l12 8M990 1099h12" fill="none" opacity=".6" stroke="#9f7b8c" stroke-width="1.2"/>
+    <!-- 屋根の縁と同じ軌道を天板にも薄く映す。全ての光を一つの破線の位相で動かす。 -->
+    <g class="loading-oasis" fill="none" stroke-linecap="round">
+      <path d="${oasisRim}" pathLength="100" stroke="#98c7ff" stroke-width="36" stroke-dasharray="7 93" transform="translate(0 2756) scale(1 -1.24)" opacity=".33" style="filter:blur(24px)"/>
+      <path d="${oasisRim}" pathLength="100" stroke="#8e88ff" stroke-width="20" stroke-dasharray="18 82" opacity=".84" style="filter:blur(9px)"/>
+      <path d="${oasisRim}" pathLength="100" stroke="#95d6ff" stroke-width="10" stroke-dasharray="9 91" opacity=".85" style="filter:blur(4.5px)"/>
+      <path d="${oasisRim}" pathLength="100" stroke="#e0eaff" stroke-width="4" stroke-dasharray="3 97" style="filter:blur(1.6px)"/>
+    </g>
   </svg>`;
 }
 

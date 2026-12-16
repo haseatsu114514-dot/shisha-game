@@ -141,6 +141,31 @@ for (const [label, options] of screens) {
     assert.equal(wheel.delay, cabin.delay);
     assert.notEqual(wheel.direction, cabin.direction, "Each cabin counter-rotates to stay upright");
     assert.equal(new Set(offsets).size, 6, "The office lights switch at different times");
+    const { beacon, lift, rim } = await scene.evaluate(svg => {
+      // 各アニメーションの異なる時点を直接測り、起動の速さや撮影のタイミングに左右されないようにする。
+      const sample = (selector, read) => {
+        const el = svg.querySelector(selector);
+        const [animation] = el.getAnimations();
+        const { delay, duration } = animation.effect.getTiming();
+        const original = animation.currentTime;
+        // 起動時刻を引いた負の遅延を補い、往復のうち次の上りを時刻0以降で測る。
+        const start = delay + Math.ceil(-delay / (2 * duration)) * 2 * duration;
+        const values = [.25, .75].map(phase => {
+          animation.currentTime = start + duration * phase;
+          return read(el);
+        });
+        animation.currentTime = original;
+        return values;
+      };
+      return {
+        beacon: sample(".loading-beacon", el => Number(getComputedStyle(el).opacity)),
+        lift: sample(".loading-lift", el => el.getScreenCTM().f),
+        rim: sample(".loading-oasis", el => getComputedStyle(el.lastElementChild).strokeDashoffset),
+      };
+    });
+    assert(beacon[0] > beacon[1], "The red beacon fades between pulses");
+    assert(lift[0] > lift[1], "The lift rises toward the observation deck");
+    assert.notEqual(rim[0], rim[1], "The glow travels around the glass roof");
     assert.equal(await page.locator(titleButton).count(), 0, "The title waits until the reader moves on");
     const music = await page.evaluateHandle(() => window.bootTitleAudio);
     assert(await music.evaluate(a => a?.paused && a.currentTime === 0), "The loading screen prepares title music silently");
