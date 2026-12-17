@@ -54,13 +54,19 @@ await suite("ch2-rain-j08", async (check) => {
     async function assertVisibleRain(host, count) {
       await host.waitFor({ state: "visible" });
       assert.equal(await host.locator(".weather-drop").count(), count);
-      const moving = await host.evaluate(node => {
-        if (getComputedStyle(node).pointerEvents !== "none") return false;
-        return [...node.querySelectorAll(".weather-drop")].some(drop => {
-          const r = drop.getBoundingClientRect();
-          return r.x > 0 && r.x < innerWidth && r.y > 0 && r.y < innerHeight
-            && drop.getAnimations().some(a => a.playState === "running");
-        });
+      const moving = await host.evaluate(async node => {
+        // レイヤーの挿入直後、最初の描画フレームまでは CSS アニメがまだ始まっていない。
+        const deadline = performance.now() + 2000;
+        do {
+          if (getComputedStyle(node).pointerEvents !== "none" || !node.isConnected) return false;
+          if ([...node.querySelectorAll(".weather-drop")].some(drop => {
+            const r = drop.getBoundingClientRect();
+            return r.x > 0 && r.x < innerWidth && r.y > 0 && r.y < innerHeight
+              && drop.getAnimations().some(a => a.playState === "running");
+          })) return true;
+          await new Promise(requestAnimationFrame);
+        } while (performance.now() < deadline);
+        return false;
       });
       assert(moving, "縦画面内で動く雨粒があり、入力を奪わない");
     }
