@@ -2,7 +2,7 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
-import { DB, bgUrl, displayName, loadConfessionDialogue } from "../core/data.js";
+import { DB, bgUrl, displayName, loadConfessionDialogue, loadDeferredDialogues } from "../core/data.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
@@ -112,10 +112,19 @@ const card = createChapterCard({ hud, screen: "ch3-intro", test, heading: "第�
   chapterClear: false, footerActions,
   beforeNote: sceneId => sceneId ? createChapterThreeWayfinding(state, chapterThreeScenes(state), sceneId) : null });
 
-/** 必要な四ファイルをすべて確認してから DB に公開する。 */
+/** 章の台本は必要な場面をすべて確認してから DB に公開する。 */
 async function loadIntroDialogues() {
   await loadStoryRoutes();
-  const groups = await Promise.all(Object.entries(FILES).map(async ([file, ids]) => [ids, await readDialogues(file, ids)]));
+  const groups = await Promise.all(Object.entries(FILES).map(async ([file, ids]) => {
+    if (file !== "hiyori") return [ids, await readDialogues(file, ids)];
+    // 夜の通話だけ切り出すと、タイトルで先読みしない環境では出発前のtonariで
+    // ピーチ・約束・絆の判定に使うルートが空になる。同じ台本の取得と登録を共有する。
+    const { dialogues } = await loadDeferredDialogues();
+    for (const id of ids) {
+      if (!dialogues[id]?.lines?.length) throw new Error(`${file}: 台本が不足しています ${id}`);
+    }
+    return [ids, dialogues];
+  }));
   for (const [ids, dialogues] of groups) {
     Object.assign(DB.dialogues, Object.fromEntries(ids.map(id => [id, dialogues[id]])));
   }
