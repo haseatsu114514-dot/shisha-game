@@ -176,6 +176,51 @@ await suite("title_extra", async (check) => {
     } finally { resume(); }
   }, { ...portrait, hasTouch: true, isMobile: true });
 
+  await check("camel-countdown-reuses-course", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    await page.locator(t("extra-play-camel")).tap();
+    await page.locator(t("camel-start")).tap();
+    const cup = page.locator("[data-cup=rookie]");
+    await cup.waitFor();
+    const canvas = page.locator(".race canvas");
+    await canvas.evaluate(async node => {
+      await Promise.all(["sunset.webp", "suv.webp"].map(name => {
+        const image = new Image();
+        image.src = "./camel-astra/" + name;
+        return image.decode();
+      }));
+      const ctx = node.getContext("2d"), draw = ctx.drawImage;
+      node.skies = 0;
+      ctx.drawImage = function(image, ...args) {
+        if (image.src?.endsWith("/sunset.webp")) node.skies++;
+        return draw.call(this, image, ...args);
+      };
+    });
+    const start = new Date("2026-12-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(+start + 60000));
+    await cup.evaluate(button => button.click());
+    const redraws = () => canvas.evaluate(node => node.skies);
+    await page.clock.runFor(250);
+    const first = await redraws();
+    assert(first >= 1, "出走前の空を描く");
+    await page.clock.runFor(1000);
+    assert.equal(await page.locator(".race .banner span").textContent(), "2");
+    assert.equal(await redraws(), first, "カウントの数字だけ進み、静止した走路は描き直さない");
+    await canvas.evaluate(node => node.dispatchEvent(new Event("contextrestored")));
+    await page.clock.runFor(100);
+    assert(await redraws() > first, "描画面の復帰時はカウント中でも描き直す");
+    const restored = await redraws();
+    await page.clock.runFor(1800);
+    assert(await redraws() > restored, "カットインの後は走路も動く");
+    assert(await page.locator(t("camel-voice")).isVisible());
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
   await check("dj-party-flyers", async (page) => {
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await seedSave(page, "auto", 'value.dj = { sets: { 1: { plays: 1, best: { rank: "B", total: 68 } } }, openings: { mirror: ["housecopter", "boogie"] } };');
