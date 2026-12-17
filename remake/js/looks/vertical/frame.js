@@ -430,5 +430,17 @@ export const cssUrl = (value) => {
   return m ? new URL(m[2], document.baseURI).href : "";
 };
 
-export const textOf = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
+export const textOf = (node) => {
+  if (!node) return "";
+  // <br> は textContent では無言で消え、区切りの前後が連結してしまう（#5665）。改行を空白として読み取る。
+  const read = (n) => {
+    if (!n) return "";
+    if (n.nodeType === 3) return n.textContent || "";
+    if (n.nodeType !== 1) return n.textContent || "";
+    if (n.tagName === "BR") return " ";
+    if (!n.childNodes) return n.textContent || "";
+    return [...n.childNodes].map(read).join("");
+  };
+  return read(node).replace(/\s+/g, " ").trim();
+};
 export const shown = sourceVisible;

@@ -5716,6 +5716,16 @@
       "run": ["node remake/test/look.mjs"]
     },
     {
+      "id": "text-of-br",
+      "title": "縦画面の写し取り（textOf）: 本文の <br> 区切りが前後連結せず空白になる（#5665）",
+      "kind": "quick",
+      "paths": [
+        "remake/js/looks/vertical/frame.js",
+        "remake/test/text_of_br.mjs"
+      ],
+      "run": ["node remake/test/text_of_br.mjs"]
+    },
+    {
       "id": "look-default",
       "title": "見た目の様式の既定: 縦画面が本編の既定・起動時の旧設定の移行・テスト用サーバーの共通舞台",
       "kind": "browser",
