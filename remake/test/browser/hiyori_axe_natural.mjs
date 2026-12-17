@@ -140,6 +140,7 @@ try {
           : snap.flags._hiyori_real_self_known) && !snap.vn && snap.slot === 2 && !snap.modal && !snap.cutin) break;
         assert(snap.day < 14, 'The natural hiyori sequence must fit before the tournament');
         if (snap.axe) {
+          assert.notEqual(snap.screen, 'axe-bar', 'The free sighting must not start a paid solo game or its lesson');
           const { phase, tutorial } = snap.axe;
           if (!tutorial && !seen.has('actual-axe') && phase === 'choice') {
             await page.screenshot({ path: path.join(out, `${label}-actual-axe.png`) });
