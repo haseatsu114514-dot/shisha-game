@@ -286,6 +286,14 @@ await suite("title_extra", async (check) => {
     await waitForSlide(page, "trpg");
     assert.deepEqual(await chips(page, "trpg"), [[`本 ${owned}冊`, "info"], ["物語 0", "info"]]);
     const before = await storageSnapshot(page);
+    // 棚の一覧を受け取れなかった時は、閉じるボタンの出ない卓を残さず EXTRA に戻す。
+    await page.route("**/data/trpg_catalog.json", route => route.fulfill({ contentType: "application/json", body: "{" }), { times: 1 });
+    const failed = page.waitForResponse("**/data/trpg_catalog.json");
+    await page.locator(t("extra-play-trpg")).click();
+    await failed;
+    await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
+    assert.equal(await page.locator(t("extra-host-trpg")).count(), 0);
+    assert.deepEqual(await storageSnapshot(page), before);
     await page.locator(t("extra-play-trpg")).click();
     await page.locator(t("extra-host-trpg")).waitFor();
     const close = page.locator(t("trpg-campaign-close")).first();

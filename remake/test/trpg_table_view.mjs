@@ -1101,6 +1101,36 @@ test('picture book waits for decode, preloads one page, and turns, returns and s
   assert.deepEqual(JSON.parse(JSON.stringify(marks[0].actions)), [['start']]);
 });
 
+test('a stalled illustration cannot trap the reader and late art only appears on its own page', async t => {
+  const delayed = [];
+  decodeImage = () => new Promise(resolve => delayed.push(resolve));
+  const { api, q } = mount(pictureBookScenario);
+  t.after(() => { api.destroy(); decodeImage = () => Promise.resolve(); });
+  timers.length = delays.length = 0;
+  q('trpg-start').click();
+  const book = q('trpg-picturebook'), next = q('trpg-picturebook-next');
+  const caption = q('trpg-picturebook-page');
+  const art = () => book.querySelector('.trpg-picturebook-image')?.getAttribute('alt');
+  assert.equal(next.disabled, true);
+  timers[delays.indexOf(1500)]();
+  assert.equal(caption.textContent, '文 1。');
+  assert.equal(next.disabled, false);
+  assert.equal(art(), undefined);
+  delayed[0](); await flush();
+  assert.equal(art(), '絵 1', 'the current illustration still appears after a delay');
+  next.click();
+  timers[delays.lastIndexOf(1500)]();
+  assert.equal(caption.textContent, '文 2。');
+  assert.equal(art(), undefined, 'the previous illustration is not shown with new text');
+  next.click();
+  delayed[2](); await flush();
+  delayed[1](); await flush();
+  assert.equal(caption.textContent, '文 3。');
+  assert.equal(art(), '絵 3', 'a late page cannot replace the current illustration');
+  q('trpg-picturebook-back').click(); await flush();
+  assert.equal(art(), '絵 2');
+});
+
 test('picture book switches artwork with the page shape and falls back after a portrait decode failure', async t => {
   const fetched = [];
   let resize, disconnected = false;

@@ -17,7 +17,7 @@ class AudioContext {
   createBufferSource() { return { connect: n => n, disconnect() {}, start() {}, stop() {}, playbackRate: { value: 1 } }; }
   resume() { return Promise.resolve(); } suspend() { return Promise.resolve(); } close() { return Promise.resolve(); }
 }
-const context = vm.createContext({ AudioContext, URL, document: { hidden: false, addEventListener() {}, removeEventListener() {} }, Math, console });
+const context = vm.createContext({ AudioContext, AbortController, URL, document: { hidden: false, addEventListener() {}, removeEventListener() {} }, Math, console });
 context.globalThis = context;
 const source = await fs.readFile(new URL("../js/trpg/audio.js", import.meta.url), "utf8");
 const module = new vm.SourceTextModule(source, { context, identifier: new URL("../js/trpg/audio.js", import.meta.url).href,
@@ -69,4 +69,47 @@ assert.equal(master.gain.value.toFixed(2), "0.21");
 config.mute = true; sound.play("tap");
 assert.equal(master.gain.value, 0);
 sound.destroy();
-console.log("PASS: TRPG theme BGM switch/restore, ambience off under BGM, SE volume follows settings");
+
+// Web Audio を使えない端末でも、効果音がボタン操作の例外にならない。
+config.mute = false; config.seVolume = .7;
+context.AudioContext = class { constructor() { throw new Error("AudioContext quota"); } };
+const blocked = createTrpgAudio();
+assert.doesNotThrow(() => blocked.play("tap"));
+blocked.destroy();
+
+// 録音を待つ本数を制限し、離席すると進行中の取得も未着手のキューも残さない。
+let decoded = 0;
+context.AudioContext = class extends AudioContext {
+  async decodeAudioData() { decoded++; return { sampleRate: this.sampleRate }; }
+};
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const response = { ok: true, async arrayBuffer() { return new ArrayBuffer(0); } };
+for (const saveData of [true, false]) {
+  context.navigator = { connection: { saveData } };
+  const pending = [];
+  context.fetch = (_, { signal }) => new Promise(resolve => pending.push({ signal, resolve }));
+  const a = createTrpgAudio();
+  a.play("tap"); a.play("tap");
+  assert.equal(pending.length, saveData ? 1 : 2);
+  a.destroy();
+  for (const { signal, resolve } of pending) { assert(signal.aborted); resolve(response); }
+  await flush();
+  assert.equal(pending.length, saveData ? 1 : 2);
+  assert.equal(decoded, 0);
+}
+
+// 同じ本棚で再開しても、取得・デコードは失敗したファイルだけやり直す。
+const cache = new Map();
+let fetched = 0;
+const total = new Set(Object.values(cues.TRPG_SE).flat()).size;
+context.fetch = async () => ++fetched === 1 ? { ok: false } : response;
+const first = createTrpgAudio("harbor", cache);
+config.mute = true; first.play("tap"); assert.equal(fetched, 0);
+config.mute = false; first.play("tap"); await flush();
+assert.deepEqual([fetched, decoded, first.snapshot().samples], [total, total - 1, total - 1]);
+first.destroy();
+const second = createTrpgAudio("harbor", cache);
+second.play("tap"); await flush();
+assert.deepEqual([fetched, decoded, second.snapshot().samples], [total + 1, total, total]);
+second.destroy();
+console.log("PASS: TRPG BGM, SE volume, blocked audio, bounded sample loads, cancellation and replay reuse");

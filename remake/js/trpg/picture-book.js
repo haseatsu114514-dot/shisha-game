@@ -2,6 +2,7 @@ import { el } from "../core/util.js";
 
 const TURN_GUARD = 280;
 const IMAGE_WAIT = 5000;
+const CAPTION_WAIT = 1500;
 
 export function hasPictureBook(scenario) {
   return Array.isArray(scenario.pictureBook?.pages) && scenario.pictureBook.pages.length > 0;
@@ -11,10 +12,14 @@ function loadImage(src, alt, signal) {
   if (!src || signal.aborted) return Promise.resolve(null);
   const image = el("img.trpg-picturebook-image", { alt: alt || "", draggable: "false" });
   return new Promise(resolve => {
+    let settled = false;
     const finish = result => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       image.onload = image.onerror = null;
       signal.removeEventListener("abort", failed);
+      if (!result) image.removeAttribute?.("src");
       resolve(result);
     };
     const failed = () => finish(null);
@@ -45,7 +50,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   const images = new Map(), loads = new AbortController();
   const previousFocus = document.activeElement;
   const underlying = [...root.children].filter(child => !child.inert);
-  let resolveFinished, finished = false, requested = 0, revision = 0, portrait, ready = false, shownAt = 0, art = null;
+  let resolveFinished, captionTimer, finished = false, requested = 0, revision = 0, portrait, ready = false, shownAt = 0, art = null;
   const completion = new Promise(resolve => { resolveFinished = resolve; });
   const control = (kind, label, action, attrs = {}) => el(`button.trpg-button.trpg-picturebook-${kind}`, {
     type: "button", text: label, dataset: { test: `trpg-picturebook-${kind}` }, onclick: action, ...attrs,
@@ -82,20 +87,9 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     if (!images.has(key)) images.set(key, loadPageArt(page, usePortrait, loads.signal));
     return images.get(key);
   }
-  async function show(index) {
-    const pageRevision = ++revision;
-    requested = index;
-    ready = false;
-    book.focus({ preventScroll: true });
-    book.dataset.ready = "false";
-    back.disabled = next.disabled = true;
-    skip.disabled = index === last;
-
-    const image = await picture(index);
-    if (finished || pageRevision !== revision) return;
+  function showCaption(index) {
     art?.remove();
-    art = image;
-    if (art) book.prepend(art);
+    art = null;
     book.dataset.page = String(index + 1);
     number.textContent = `${index + 1}/${pages.length}`;
     text.textContent = pages[index].text;
@@ -105,6 +99,28 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     book.dataset.ready = "true";
     shownAt = performance.now();
     ready = true;
+  }
+  async function show(index) {
+    const pageRevision = ++revision;
+    requested = index;
+    ready = false;
+    book.focus({ preventScroll: true });
+    book.dataset.ready = "false";
+    back.disabled = next.disabled = true;
+    skip.disabled = index === last;
+
+    // 回線が詰まった時も縦絵と横絵のタイムアウトを両方待たせず、先に本文と操作を出す。
+    // 後から届いた絵は、そのまま同じ頁を開いている時だけ添える。
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(() => {
+      if (!finished && pageRevision === revision && !ready) showCaption(index);
+    }, CAPTION_WAIT);
+    const image = await picture(index);
+    if (finished || pageRevision !== revision) return;
+    clearTimeout(captionTimer);
+    if (!ready) showCaption(index);
+    art = image;
+    if (art) book.prepend(art);
     if (index < last) void picture(index + 1);
   }
   function turn(direction) {
@@ -142,6 +158,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   function finish(result) {
     if (finished) return;
     finished = true;
+    clearTimeout(captionTimer);
     loads.abort();
     resize?.disconnect();
     signal?.removeEventListener("abort", cancel);

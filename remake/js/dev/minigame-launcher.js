@@ -89,7 +89,7 @@ const GAMES = [
   { id: "trpg", label: "ボドゲカフェ（TRPG）", start: async (host, signal) => {
     const [{ mountTrpgTrial }, resources] = await withSceneLoading(Promise.all([
       import("../trpg/trial.js"), import("../trpg/index.js").then(m => m.loadTrpgShelf({ signal })),
-      withMinigameStyles("trpg", signal),
+      withMinigameStyles("trpg", signal, undefined, 15000),
     ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
