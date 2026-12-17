@@ -4,7 +4,7 @@ import { el, sleep, yen } from "../core/util.js";
 import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard, withSceneLoading } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, prepareLoveAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
 import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
@@ -28,7 +28,7 @@ import { deliverMorning, deliverFirstLime, pushNotice, unreadCount, actionInvite
 import { onAction as spinReel, presentNow as showReelNow, installReel } from "./reel.js";
 import { grantAward } from "../core/awards.js";
 import { FIRST_AWARD } from "../core/awards-data.js";
-import { maybeConfession, playDate } from "./romance.js";
+import { maybeConfession, playDate, firstLoverDateSeen } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, visitSamechan } from "./samechan.js";
@@ -1022,6 +1022,30 @@ function venueOpen(id) {
   return !spot || !isClosed(spot);
 }
 
+// 初デートは節目の台本が必須（旧セーブの未読Lv1も同じ）。失敗したまま
+// 日常ループへ返すと、同じ予約を即座に拾い直す。移動と精算は繰り返さない。
+async function prepareBookedDate(inv) {
+  const owner = state, day = owner.day, slot = owner.slot;
+  const stillBooked = () => state === owner && owner.day === day && owner.slot === slot && owner.pendingInvite === inv;
+  while (stillBooked() && owner.lovers?.includes(inv.sender)) {
+    if (await prepareLoveAffinity([inv.sender])) return stillBooked();
+    if (!stillBooked()) return false;
+    const retry = await modal({
+      title: "デートの会話を読み込めませんでした",
+      body: "このまま読み直すか、約束を別の日に変更できます。",
+      options: [{ label: "もう一度読み込む", value: true, primary: true, test: "date-script-retry" },
+        { label: "別の日にする", value: false, test: "date-script-later" }],
+    });
+    if (!stillBooked()) return false;
+    if (!retry) {
+      rescheduleInvitation(inv, "通信のため、約束を別の日に改めることにした");
+      save();
+      return false;
+    }
+  }
+  return false;
+}
+
 async function runInvitation(inv, { advanceSlot = false } = {}) {
   if (inv.event === "date_samechan") {
     if (!samechanDateReady()) {
@@ -1033,6 +1057,8 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
     if (result.done && state === owner) completeInvitation(inv);
     return result;
   }
+  if (/^date_/.test(inv.event) && DB.loverEventsLoaded === false && !firstLoverDateSeen(inv.sender)
+    && !await prepareBookedDate(inv)) return { done: false, spent: 0 };
   const owner = state, slot = state.slot;
   const releaseSave = holdActionSave(owner);
   try {

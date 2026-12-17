@@ -279,7 +279,7 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
 let milestonePlaying = false;
 
 /** 恋人の最初の節目（Lv1＝初めてのデート）が済んだら、通常のデートに切り替える。 */
-const firstLoverDateSeen = (id) => (state.loverEventsSeen || []).includes(`lover_${id}_lv1`);
+export const firstLoverDateSeen = (id) => (state.loverEventsSeen || []).includes(`lover_${id}_lv1`);
 
 /**
  * 現在の絆Lvまでの最初の未読場面。LIMEや旧セーブで先に進んでも、未読の前段を飛ばさない。
