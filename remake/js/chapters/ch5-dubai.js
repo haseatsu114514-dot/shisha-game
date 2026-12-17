@@ -82,7 +82,9 @@ export const DUBAI_SPOTS = Object.freeze([
 /** 東京の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
 export const TO_DUBAI_SPOT = Object.freeze({
   id: "ch5_to_dubai", kind: "ch5_dubai", region: "tokyo", label: "ドバイへ（飛行機）", area: "東京・空港行きのバス", x: 62, y: 81, theme: "stadium", glyph: "空",
-  face: "sheikh", preview: "bg_tokyo_station",
+  // face は付けない: spot-people.js が face を「その場に居る人」として地図に出し、VS勝負の入口まで付く（#5666）。
+  // シェイクは切符の送り主で、東京の移動ピンには居ない。到着先の屋敷の札（DUBAI_SPOTS）には face が付いている。
+  preview: "bg_tokyo_station",
   desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動。東京に戻ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
 });
 
