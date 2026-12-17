@@ -126,7 +126,10 @@ export async function runDaily(def) {
   if (def.startNextDay && chapterDay(state) === 1) { await endDay({ returnedToTonari: true }); save(); }
   // 第1・2章の初対面は斧BARで目撃した翌日以降。同じセーブのまま翌日を迎えた場合も、
   // 先読みが遅い／失敗したまま来店を精算しない。「地図へ進む」を選んだら毎朝は聞かない。
-  let checkHiyori = owner.chapter === 1 || owner.chapter === 2;
+  // 第4章ではドバイ出発前に限り、前章で「約束」を読んで締めくくりの前に中断した人が
+  // tonariで続きを読める。通常の送り出しは準備期間の別台本なので、この取得は要らない。
+  let checkHiyori = owner.chapter === 1 || owner.chapter === 2
+    || owner.chapter === 4 && def.departure && owner.flags._hiyori_promise_done && !owner.finales?.hiyori;
   while (state.day < finalDayAbs()) {
     if (checkHiyori && hiyoriFirstMeetingReady(owner)) {
       checkHiyori = false;
