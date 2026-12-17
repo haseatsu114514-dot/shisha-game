@@ -73,7 +73,7 @@ const values = {
   "status.js": { openStatus: async () => {} }, "menu.js": { openMenu: async () => null }, "reel.js": { onAction: noop, presentNow: async () => {}, installReel: noop, changeSetting: () => false },
   // はじめてのアワード（AWD31。地図に戻った時に出す）。アワードは remake/test/awards.mjs と look_vertical の award-* で確かめる
   "awards.js": { grantAward: noop }, "awards-data.js": { FIRST_AWARD: "first_entry" },
-  "romance.js": { maybeConfession: async () => false, playDate: async () => {} },
+  "romance.js": { maybeConfession: async () => false, playDate: async () => {}, firstLoverDateSeen: () => false },
   "samechan-date.js": { samechanDateReady: () => false, playSamechanDate: async () => ({ done: false, spent: 0 }) },
   "bond-after.js": { bondAfterNext: () => null, markBondAfterRead() {}, loadBondAfterScenes: async () => {} },
   "bonds.js": { afterStory: async () => {}, isFinaleEvent: () => false, playFinale: async () => {}, isFriendEvent: () => false, playFriendHangout: async () => {},

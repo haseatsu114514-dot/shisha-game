@@ -128,6 +128,53 @@ const watchArrival = page => page.evaluateHandle(async () => {
 const isSendoff = text => !!text?.includes("私、明日もここで作ります");
 
 await suite("ch5-full-flow", async check => {
+  for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
+    await check(`cold-booked-date-${action}`, async page => {
+      await seedChapterFive(page);
+      await page.evaluate(async () => {
+        const { state, save } = await import("./js/core/state.js");
+        const { manualDateInvite } = await import("./js/daily/romance.js");
+        Object.assign(state, { day: 55, lovers: ["minto"], loveLevel: { minto: 1 }, contacts: ["sumi", "minto"] });
+        Object.assign(state.flags, { _morning_55: true, _intro_ch5_catering_business: true,
+          _minto_name_known: true, _minto_identity_revealed: true, _intro_minto: true });
+        state.met.minto = true;
+        state.lovePts.minto = 10;
+        state.loverSince.minto = 52;
+        state.limeRead.push("_lover_private_account_minto");
+        const msg = manualDateInvite("minto");
+        state.inbox.push({ id: msg.id, day: 55, originId: msg.id, msg, read: true, done: true, result: "accepted", log: [] });
+        state.limeRead.push(msg.id);
+        state.pendingInvite = { event: msg.accept_event, sender: "minto", originId: msg.id, slot: 0, day: 55 };
+        save();
+      });
+      await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+      let requests = 0;
+      await page.route("**/lover_events.json*", route => ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue());
+      await loadSlot(page);
+      const choice = page.locator(dt(`vt-date-script-${action}`));
+      await choice.waitFor();
+      const pending = await get(page);
+      assert.equal(pending.pendingInvite.event, "date_first_minto");
+      assert.deepEqual([pending.day, pending.slot, pending.money, pending.stamina], [55, 0, 50000, 100]);
+      assert.equal(requests, 1, "No automatic retry");
+      await choice.tap();
+      await page.waitForFunction(() => !window.__remake.state.pendingInvite);
+      const after = await get(page);
+      if (action === "retry") {
+        assert.equal(requests, 2);
+        assert.deepEqual(after.loverEventsSeen, ["lover_minto_lv1"]);
+        assert.deepEqual([after.lastDate.minto, after.slot], [55, 1]);
+      } else {
+        assert.equal(requests, 1);
+        assert.deepEqual([after.day, after.slot, after.money, after.stamina], [55, 0, 50000, 100]);
+        assert.equal(after.inbox.find(item => item.id === pending.pendingInvite.originId).needsResend, true);
+        assert.equal(after.loverEventsSeen.includes("lover_minto_lv1"), false);
+      }
+    }, { viewport: { width, height }, isMobile: true, hasTouch: true,
+      pageEntry: baseURL + "?look=vertical", pageReadySelector: dt("vt-title-continue"),
+      ignoreFailedResource: failure => failure.startsWith("503 ") && failure.includes("/lover_events.json") });
+  }
+
   await check("r10-scene-comments-stay-out-of-vn-and-log", async page => {
     const cases = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
