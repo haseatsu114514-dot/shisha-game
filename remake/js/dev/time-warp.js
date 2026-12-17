@@ -3,8 +3,10 @@
 // CSS・Web Animations の再生速度をまとめて rate 倍にする。音（BGM・効果音）の高さと長さは変えない。
 // ?debug=1 の時だけ debug-panel.js から読み込まれる。リリース前に remake/js/dev/ ごと消す。
 
+import { setResourceTimeout } from "../core/module-loading.js";
+
 const real = {
-  setTimeout: window.setTimeout.bind(window),
+  setTimeout: setResourceTimeout,
   setInterval: window.setInterval.bind(window),
   raf: window.requestAnimationFrame.bind(window),
   now: performance.now.bind(performance),

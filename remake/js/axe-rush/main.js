@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 import { loadArms, loadRival } from "./arms.js";
 import { loadVenue } from "./board.js";
 import { createSound } from "./sound.js";
@@ -240,7 +241,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     if (options.mode === "versus") pictures.push(loadRival(options.opponent));
     const pending = new Set(pictures);
     const stop = () => request.abort();
-    const timeout = setTimeout(stop, 25000);
+    const timeout = setResourceTimeout(stop, 25000);
     lifetime.signal.addEventListener("abort", stop, { once: true });
     try {
       const [lines] = await Promise.race([

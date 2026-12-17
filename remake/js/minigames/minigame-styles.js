@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 // 本編ではゲームごとのスタイルを元のカスケード位置で読み込む。
 // 単体の試遊ページは HTML で同じスタイルを読み込み済み。
 import { buildVersioned } from "../core/asset-version.js";
@@ -42,7 +43,7 @@ export function waitForMinigameLinks(name, links, timeoutMs = 0) {
     link.onerror = () => reject(new Error("ゲームのスタイルを読み込めませんでした: " + link.href));
   })));
   return timeoutMs ? Promise.race([loaded, new Promise((_, reject) => {
-    deadline = setTimeout(() => reject(new Error("ゲームのスタイルの読み込みがタイムアウトしました: " + name)), timeoutMs);
+    deadline = setResourceTimeout(() => reject(new Error("ゲームのスタイルの読み込みがタイムアウトしました: " + name)), timeoutMs);
   })]).finally(() => clearTimeout(deadline)) : loaded;
 }
 

@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 import { DB } from "../core/data.js";
 import { mountTrpg } from "./view.js";
 import { npcIdFor, npcPortraitUrl, portraitUrl, sceneUrl } from "./presentation.js";
@@ -8,7 +9,7 @@ async function json(url, signal) {
   const controller = new AbortController();
   const cancel = () => controller.abort(signal.reason);
   if (signal?.aborted) cancel(); else signal?.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(() => controller.abort(new Error("Resource timeout")), 15000);
+  const timeout = setResourceTimeout(() => controller.abort(new Error("Resource timeout")), 15000);
   try {
     const response = await fetch(url, { cache: "no-cache", signal: controller.signal });
     if (!response.ok) throw new Error("Resource unavailable: " + response.status);
