@@ -92,6 +92,36 @@ await suite("desert-ride", async check => {
   }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
     pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
+  await check("sandboard-astra-cancel-stalled-art", async page => {
+    // Hold a required race sheet. Back must cancel it, not just hide the loading screen.
+    await page.clock.install();
+    const gate = Promise.withResolvers();
+    const props = "**/sandboard_astra/props.webp";
+    await page.route(props, async route => {
+      await gate.promise;
+      await route.continue();
+    }, { times: 2 });
+    const practice = page.locator('[data-do="practice"]');
+    try {
+      const canceled = page.waitForEvent("requestfailed", req =>
+        req.url().endsWith("/sandboard_astra/props.webp") && req.failure()?.errorText.includes("ERR_ABORTED"));
+      await Promise.all([page.waitForRequest(props), practice.tap()]);
+      await page.locator('.screen-loading [data-do="home"]').tap();
+      await canceled;
+      await practice.waitFor();
+
+      // With no input, the same stall eventually offers a way back too.
+      await Promise.all([page.waitForRequest(props), practice.tap()]);
+      await page.clock.fastForward(30001);
+      await page.locator('.screen-error [data-do="home"]').tap();
+    } finally {
+      gate.resolve();
+    }
+    await practice.tap();
+    await page.locator("#lesson").waitFor();
+  }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
+    pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
     page.on("request", request => {

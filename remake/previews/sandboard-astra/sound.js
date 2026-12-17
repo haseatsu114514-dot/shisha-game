@@ -37,7 +37,7 @@ export function createSound() {
 
   function stop() {
     se.stop();
-    if (track && requestedBgm() === track) stopBgm(0);
+    if (track && requestedBgm() === track) stopBgm(0, { cancelDownload: true });
     release?.();
     release = track = null;
     paused = false;
