@@ -251,6 +251,25 @@ await suite("dj-club", async check => {
   }, { ...phone, viewport: { width: 320, height: 568 } });
 
   // 本編の入口（DJS11）: 夜の自由時間のカード → 東京の地図 → 地下の店 → 出会い → メニュー → 戻ると同じ自由時間のカード。
+  await check("cold-dj-module-retry", async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await seedNight(page);
+    await page.locator(t("vt-ch3-intro-map")).tap();
+    await page.locator(t("ch3-map-place-club_unknown")).click();
+    await page.locator(t("ch3-map-action-dj")).click();
+    await readUntil(page, t("dj-club-menu"));
+    const before = await get(page);
+    await page.route("**/previews/dj/app.mjs", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.locator(t("dj-set-1")).tap();
+    await page.locator(".toast", { hasText: "DJを読み込めませんでした" }).waitFor();
+    await page.locator(t("dj-club-menu")).waitFor();
+    assert.equal(await page.locator(t("dj-frame")).count(), 0);
+    const after = await get(page);
+    for (const key of ["day", "slot", "stamina", "money", "dj"]) assert.deepEqual(after[key], before[key], key);
+    await page.locator(t("dj-set-1")).tap();
+    await returnToFlyers(page, await djFrame(page));
+  }, { ...phone, ignoreFailedResource: failure => /^503 .*\/previews\/dj\/app\.mjs$/.test(failure) });
+
   await check("from-the-tokyo-map-at-night", async page => {
     await seedNight(page);
     const before = await get(page);

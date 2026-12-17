@@ -1,6 +1,8 @@
 // 本編のラクダレース。旧版は camel-race.html から引き続き試遊できる。
 // セーブや報酬の確定は訪問の呼び出し元に任せ、完走した全レースを順に返す。
 import { config } from "../core/state.js";
+import { toast } from "../core/ui.js";
+import { waitForMinigameLinks } from "./minigame-styles.js";
 import { currentBgm, playBgm, requestedBgm, silenceBgm, stopBgm } from "../core/audio.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { prepareImage } from "../core/loading-prefetch.js";
@@ -9,6 +11,8 @@ import { withMinigameLoading } from "./minigame-loading.js";
 // タイトル・大会選択・結果では、専用のタイトル曲（Suno生成・オーナー採用）を本編のBGMとして流す。
 const CAMEL_MENU_BGM = "bgm_camel_title";
 const MENU_PHASES = new Set(["title", "cups", "guide", "rules", "result"]);
+
+let styleRetry = 0;
 
 // 配信時の js/bundle と開発時の js/minigames は同じ深さ。
 const assets = (name) => new URL("../../camel-astra/" + name, import.meta.url).href;
@@ -68,10 +72,22 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
       exit = resolve;
     });
     const muted = config.mute || config.muted;
+    const stylesheet = new URL(buildVersioned(assets("style.css")));
+    // 無応答のリクエストをブラウザが共有したままでも、次の入場は新しい通信から始める。
+    if (styleRetry) stylesheet.searchParams.set("retry", String(styleRetry));
     dispose = mountRace(host, {
       ...options,
       assets,
-      stylesheet: buildVersioned(assets("style.css")),
+      stylesheet: stylesheet.href,
+      // 本編は必須の style.css だけを待つ。失敗時は完走扱いにせず、元の画面から再入場できる。
+      watchStyle(link, reveal) {
+        waitForMinigameLinks("ラクダレース", [link], 15000).then(reveal, () => {
+          exit();
+          if (signal?.aborted || !link.isConnected) return;
+          styleRetry++;
+          toast("ラクダレースを読み込めませんでした。もう一度お試しください", { se: "error" });
+        });
+      },
       musicVolume: muted ? 0 : config.bgmVolume,
       seVolume: muted ? 0 : config.seVolume,
       onFinish: (run) => runs.push(run),
