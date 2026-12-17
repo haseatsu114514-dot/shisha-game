@@ -52,11 +52,11 @@ export const TUTORIAL_STEPS = Object.freeze([
     text: ["光っているマスから灯せる。", "まずは紋の隣を選ぼう。"] },
   // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
   { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
-    text: ["このマスで伸びる力は右に出る。", "「灯す」を押そう。"] },
+    text: ["このマスで伸びる力は、効果に表示される。", "「灯す」を押そう。"] },
   { id: "more", title: "続けて灯す", target: '[data-test="board-viewport"]',
     text: ["これで、ひとつ心得が身についた。", "ほかのマスも、続けて灯せる。"] },
-  { id: "side", title: "右のパネル", target: '[data-test="board-preview"]',
-    text: ["マスを選ぶと、右に効果が表示される。", "選ぶだけなら、火種は減らない。"] },
+  { id: "side", title: "効果のパネル", target: '[data-test="board-preview"]',
+    text: ["マスを選ぶと、効果が表示される。", "選ぶだけなら、火種は減らない。"] },
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
     text: ["マスの形や印、火種のもらい方は、", "「？」の絵つきの見方でいつでも確かめられる。", "火種を灯せるのは、静かな場所で振り返った時だけ。"] },
 ]);
