@@ -278,10 +278,19 @@ export async function playOpening(host, phases, { sounds, calm, skipped }) {
       else sounds.play("rise", phase === "LAST" ? 0.73 : 1, 0.71);
       let chime = false,
         lastPaint = -100;
-      await new Promise(resolve => {
+      const finished = await new Promise(resolve => {
+        // rAF 内の例外は外の Promise に伝わらない。画像や描画面を失ったときは
+        // 予告だけを打ち切り、確定済みの玉と札へ進める（SKIP も待たせない）。
         function tick(now) {
+          try { frame(now); }
+          catch (error) {
+            console.warn("くじの予告を省略しました", error);
+            resolve(false);
+          }
+        }
+        function frame(now) {
           if (skipped()) {
-            resolve();
+            resolve(false);
             return;
           }
           const t = clamp((now - before) / duration);
@@ -302,14 +311,16 @@ export async function playOpening(host, phases, { sounds, calm, skipped }) {
           const fadeIn = i === 0 ? clamp((now - start) / 95) : 1;
           const fadeOut = i === phases.length - 1 ? clamp(((1 - t) * duration) / (night && !calm ? 85 : 205)) : 1;
           screen.style.opacity = String(Math.min(fadeIn, fadeOut));
-          if (t >= 1) resolve();
+          if (t >= 1) resolve(true);
           else requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       });
+      if (!finished) break;
     }
   } finally {
     observer.disconnect();
     screen.remove();
+    canvas.width = 0;
   }
 }
