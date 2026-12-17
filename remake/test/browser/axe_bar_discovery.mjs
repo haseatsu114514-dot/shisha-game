@@ -63,6 +63,9 @@ async function beginSighting(page) {
 await suite("axe-bar-discovery", async check => {
   for (const [device, options, mode] of [["pc", {}, "normal"], ["touch", touch, "skip"], ["auto", {}, "auto"]]) {
     await check(`${device}-rumor-sighting-next-day`, async page => {
+      if (device === "touch") {
+        assert.equal(await page.evaluate(() => !!window.__remake.DB.hiyori?.route), false, "省データ時はタイトルでひよりを先読みしない");
+      }
       await setup(page);
       const before = await resources(page);
       const locked = await page.evaluate(async () => {
@@ -184,4 +187,9 @@ await suite("axe-bar-discovery", async check => {
     assert.equal(await page.evaluate(() => A.vn.isPlaying()), false, "対面済みの旧保存へ目撃を後付けしない");
     await page.locator(t("axe-bar-back")).click();
   });
+}, {
+  // タッチの実来店はタイトルの先読みなしで通し、開始後の台本取得から翌晩の初対面まで確かめる。
+  initScript: () => {
+    if (navigator.maxTouchPoints) Object.defineProperty(navigator.connection, "saveData", { value: true });
+  },
 });
