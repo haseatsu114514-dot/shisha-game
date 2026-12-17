@@ -31,9 +31,16 @@ const defer = () => { let resolve, reject; const promise = new Promise((res, rej
     await Promise.all([assert.rejects(first, /craft-stage/), assert.rejects(shared, /craft-stage/)]);
     assert.equal(shown, 0, 'a partially styled bench must stay off screen');
     assert(links[1].removed);
+    // 失敗通知すら来なかった場合も、失敗した一枚だけを元の位置で読み直せる。
+    const stalled = withMinigameStyles(['craft', 'craft-stage'], null, () => ++shown, 5);
+    await assert.rejects(stalled, /craft-stage/);
+    assert(links[2].removed);
+    assert.equal(shown, 0);
     const retry = enter();
-    assert.deepEqual(links.map(link => link.href), ['craft', 'craft-stage', 'craft-stage']);
-    links[2].onload();
+    assert.deepEqual(links.map(link => link.href), ['craft', 'craft-stage', 'craft-stage', 'craft-stage']);
+    links[2].onload(); // 遅れて応答しても再試行分とは別
+    assert.equal(shown, 0);
+    links[3].onload();
     await retry;
     assert.equal(shown, 1);
     assert.equal(enter(), 2, 'a warm or standalone entry remains synchronous');

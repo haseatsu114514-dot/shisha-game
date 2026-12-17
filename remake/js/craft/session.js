@@ -195,7 +195,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     return bench;
   }
   bench?.dispose();
-  const stylesReady = craftStylesReady(cs.mode);
+  const entry = cs.preview ? null : new AbortController();
+  const stylesReady = craftStylesReady(cs.mode, entry?.signal);
   // 縦の各工程は自前の作業風景・温度計を持つ。従来の作業風景は
   // 実物を縦に配置する工程（通気と0分蒸らし）に入った時だけ準備する。
   const direct = portraitOnly() && !cs.preview;
@@ -244,6 +245,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   b.dispose = () => {
     if (b.disposed) return;
     b.disposed = true;
+    entry?.abort();
     observer.disconnect();
     finishMount();
     thermal?.dispose();
