@@ -36,6 +36,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   const help = campaignEndings || readOnly ? [...SHOP_HELP, ["三つのエンド",
     "見立てを当てる、相手の望みに合う提案をする、判定に2回成功する。この三つで星が一つずつ付きます。星3つならトゥルー、1〜2つならノーマル、0ならバッド。どれでもクリアです。本棚に各エンドを初めて見た回が残ります。"]] : SHOP_HELP;
   const abort = new AbortController();
+  const sampleCache = new Map(); // 録音だけを本棚を閉じるまで共有。AudioContext は卓ごとに閉じる。
   const owner = getState();
   const visitStamp = owner && `${owner.chapter}:${owner.day}:${owner.slot}`;
   let trial = null;
@@ -65,7 +66,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   };
   function close() {
     if (disposed) return;
-    disposed = true; abort.abort(); root?.remove(); entrance?.cancel();
+    disposed = true; abort.abort(); sampleCache.clear(); root?.remove(); entrance?.cancel();
     signal?.removeEventListener("abort", close);
     resolveFinished({ completed });
   }
@@ -435,7 +436,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
 
   async function readPictureBook(scenario) {
     busy = true;
-    const audio = createTrpgAudio(scenario.presentation.theme);
+    const audio = createTrpgAudio(scenario.presentation.theme, sampleCache);
     abort.signal.addEventListener("abort", audio.destroy, { once: true });
     try {
       audio.setTheme(scenario.presentation.theme);
@@ -479,7 +480,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         scenario = sessionResources.scenario;
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
-      await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed,
+      await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache,
         allowReplay: false, closeLabel: "カフェへ戻る", warmStart,
         pc: mark?.pc || null, resume: mark ? { actions: mark.actions } : null, growth, experience,
         // しおりは場面の区切りごとに保存する。夜の行動もお金も使わない。
