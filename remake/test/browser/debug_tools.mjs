@@ -4,6 +4,11 @@ import { suite, baseURL } from "./support.mjs";
 import { turnToTrpgBook } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
+const portraitDebug = {
+  pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
+  pageReadySelector: t("vt-title-new"),
+  viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+};
 const openPanel = async page => {
   await page.locator(t("debug-toggle")).click();
   await page.locator(t("debug-panel")).waitFor();
@@ -76,11 +81,7 @@ await suite("debug-tools", async check => {
     await page.locator(t("vt-title-new")).waitFor({ timeout: 30000 });
     assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel, "closing does not write the normal save");
-  }, {
-    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
-    pageReadySelector: t("vt-title-new"),
-    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
-  });
+  }, portraitDebug);
 
   await check("minigame-return-panel-on-touch", async page => {
     await openPanel(page);
@@ -541,7 +542,7 @@ await suite("debug-tools", async check => {
     window.__bgmAudio = await import("./js/core/audio.js");
   });
 
-  const verifyTitleBgmLifecycle = async (page, games) => {
+  const verifyTitleBgmLifecycle = async (page, games, titleReady = t("title-new")) => {
     await attachBgmAudio(page);
     await openPanel(page);
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "title"
@@ -571,7 +572,7 @@ await suite("debug-tools", async check => {
       }
       await page.locator(t("debug-toggle")).click();
       await page.locator(t("debug-minigame-close")).click();
-      await page.locator(t("title-new")).waitFor({ timeout: 30000 });
+      await page.locator(titleReady).waitFor({ timeout: 30000 });
       await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "title"
         && window.__bgmElements.some(a => a.src.endsWith("/title.mp3") && !a.paused && a.volume > 0));
       await page.waitForFunction(() => window.__bgmElements
@@ -587,8 +588,13 @@ await suite("debug-tools", async check => {
     ["dj-1", "dj-frame", null],
   ]));
 
+  // TRPGの本棚は旧stageの試験用レイアウトでは不可視になることがある。
+  // 見える本棚を待つ検査も、実際のゲームと同じ縦画面で通す。
   await check("minigames-stop-title-bgm-and-restore-on-close-part2", page => verifyTitleBgmLifecycle(page, [
     ["trpg", "trpg-book-spread", "bgm_trpg"],
+  ], portraitDebug.pageReadySelector), portraitDebug);
+
+  await check("tetsuko-stops-title-bgm-and-restores-on-close", page => verifyTitleBgmLifecycle(page, [
     ["tetsuko", "tetsuko-start", "bgm_tetsuko_time"],
   ]));
 
