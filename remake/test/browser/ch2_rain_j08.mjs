@@ -49,28 +49,36 @@ await suite("ch2-rain-j08", async (check) => {
     });
 
     // #5566: 横版の非表示 #weather だけを検査すると、縦画面で全く降っていなくても通ってしまう。
-    const mapRain = page.locator('.vt-map.rain[data-region="widehanga"] .vt-weather');
-    const vnRain = page.locator(".vt-bg > .vt-weather");
-    async function assertVisibleRain(host, count) {
+    const mapLayer = '.vt-shell[data-scene="map"] .vt-map.rain[data-region="widehanga"] .vt-weather';
+    const vnLayer = '.vt-shell[data-scene="vn"] .vt-bg > .vt-weather';
+    const stationLayer = `${vnLayer}[data-view="station"]`;
+    const mapRain = page.locator(mapLayer);
+    const vnRain = page.locator(vnLayer);
+    async function assertVisibleRain(selector, count) {
+      const host = page.locator(selector);
       await host.waitFor({ state: "visible" });
       assert.equal(await host.locator(".weather-drop").count(), count);
-      const moving = await host.evaluate(async node => {
-        // レイヤーの挿入直後、最初の描画フレームまでは CSS アニメがまだ始まっていない。
-        const deadline = performance.now() + 2000;
-        do {
-          if (getComputedStyle(node).pointerEvents !== "none" || !node.isConnected) return false;
-          if ([...node.querySelectorAll(".weather-drop")].some(drop => {
-            const r = drop.getBoundingClientRect();
-            return r.x > 0 && r.x < innerWidth && r.y > 0 && r.y < innerHeight
-              && drop.getAnimations().some(a => a.playState === "running");
-          })) return true;
-          await new Promise(requestAnimationFrame);
-        } while (performance.now() < deadline);
-        return false;
-      });
-      assert(moving, "縦画面内で動く雨粒があり、入力を奪わない");
+      // 地図から会話に移る間も、画面を覆う仮の背景に雨を描く。外れた仮レイヤーではなく、
+      // 現在のシーンの現役レイヤーをフレームごとに見て、実際に画面に降っている雨だけを数える。
+      await page.waitForFunction(({ selector, count }) => {
+        const node = document.querySelector(selector);
+        if (!node) return false;
+        const style = getComputedStyle(node);
+        if (style.visibility !== "visible" || style.pointerEvents !== "none") return false;
+        const drops = [...node.querySelectorAll(".weather-drop")];
+        if (drops.length !== count) return false;
+        const area = node.closest(".vt-pic").getBoundingClientRect();
+        return drops.some(drop => {
+          const r = drop.getBoundingClientRect();
+          return r.width > 0 && r.height > 0
+            && r.right > Math.max(0, area.left) && r.left < Math.min(innerWidth, area.right)
+            && r.bottom > Math.max(0, area.top) && r.top < Math.min(innerHeight, area.bottom)
+            && drop.getAnimations().some(a => a.playState === "running");
+        });
+      }, { selector, count }, { timeout: 2000 })
+        .catch(error => { throw new Error("縦画面内で動く雨粒があり、入力を奪わない: " + selector, { cause: error }); });
     }
-    await assertVisibleRain(mapRain, 78);
+    await assertVisibleRain(mapLayer, 78);
     assert.equal(await mapRain.locator(".weather-ripple").count(), 0);
     const day2MapRain = await page.evaluate(() => ({
       weather: document.body.dataset.weather,
@@ -126,7 +134,7 @@ await suite("ch2-rain-j08", async (check) => {
       return out;
     });
     assert.deepEqual(sceneChecks.station, { mode: "outdoor", view: "station", sky: "day", drops: 54 });
-    await assertVisibleRain(vnRain, 54);
+    await assertVisibleRain(stationLayer, 54);
     assert.equal(await vnRain.locator(".weather-ripple").count(), 9);
     await page.screenshot({ path: path.join(shotsDir, "02-ch2-rain-station-day.png") });
 
@@ -155,7 +163,7 @@ await suite("ch2-rain-j08", async (check) => {
       await ui.setBg("img/backgrounds/bg_cafe_overcast_day.webp", { instant: true });
     });
     await page.waitForFunction(() => document.querySelectorAll(".vt-bg .weather-sheet.window").length === 6);
-    await assertVisibleRain(vnRain, 30);
+    await assertVisibleRain(`${vnLayer}[data-mode="indoor"]`, 30);
     assert(await vnRain.evaluate(n => Math.abs(n.clientWidth / n.clientHeight - 16 / 9) < .01));
     await page.screenshot({ path: path.join(shotsDir, "03b-rain-cafe-window.png") });
 
