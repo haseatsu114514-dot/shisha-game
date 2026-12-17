@@ -1,5 +1,5 @@
 // ライバルとの1対1のシーシャバトルの本体（Issue #5239）。地図のVSの入口（daily/battle-trial.js）から呼ばれる。
-// 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 自分の点と相手の基準点を比べる。
+// 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 常連3人による投票。第1章の本編勝負の採点は変えない。
 // 勝敗の扱いはオーナー決定（#5239）:
 // - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
 //   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
@@ -9,6 +9,7 @@
 import { state, save } from "../core/state.js";
 import { realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
+import { castRivalBallots } from "./rival-ballot.js";
 import { computeShisha } from "../craft/score.js";
 import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
@@ -41,9 +42,8 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   const score = Math.round(avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score));
-  const diff = score - baseline;
-  const result = diff >= NARU_MATCH_DRAW_MARGIN ? "win" : diff <= -NARU_MATCH_DRAW_MARGIN ? "lose" : "draw";
-  return { result, score, baseline, failed: false };
+  const vote = castRivalBallots({ who, cs, shisha, score, baseline, margin: NARU_MATCH_DRAW_MARGIN, state: s });
+  return { ...vote, score, baseline, failed: false };
 }
 
 /** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
@@ -142,8 +142,22 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   save();
   await playDuelResult(who, match, current);
   if (!current()) return null;
+  // 先に #5603 のルーレットで発表し、勝者が分かる票の内訳はそのあとで見せる。
+  if (match.ballots) {
+    try {
+      const { showRivalBallots } = await import("./rival-vote-show.js");
+      if (!current() || !await showRivalBallots(who, match, { bg, isCurrent: current })) return null;
+    } catch (error) {
+      console.warn("常連の投票演出を省略しました", error);
+    }
+  }
+  if (!current()) return null;
   const lines = rivalBattleResultLines(who, match.result);
-  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
+  if (match.counts) {
+    const { hajime, rival, abstain } = match.counts;
+    lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });
+  }
+  if (earned > 0) lines.push({ text: `経験値＋${earned}` });
   if (lines.length && current()) {
     const { play } = await import("../vn/engine.js");
     await play({ dialogue_id: `rival_battle_result_${who}`, lines, branches: {} }, { bg });
