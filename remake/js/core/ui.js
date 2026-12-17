@@ -570,14 +570,46 @@ export function loadingNotice(label = "読み込んでいます…", { test = "m
   return { onShow: () => { layers.fx.append(notice); }, onHide: () => { notice.remove(); } };
 }
 
+// 章のコード／CSSが応答せず、失敗通知さえ来ない時の復帰用。遅い回線でも依存ファイルが
+// 届いている間は待つ。対象は取得だけ。ロード画面を読む時間や本編の処理は計らない。
+async function waitForChapterAssets(task) {
+  let timer, observer;
+  const stalled = new Promise((_, reject) => {
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => reject(new Error("章の読み込みが30秒間進みませんでした")), 30000);
+    };
+    arm();
+    try {
+      observer = new PerformanceObserver(list => {
+        if (list.getEntries().some(entry => /\.(?:js|css)(?:[?#]|$)/.test(entry.name))) arm();
+      });
+      observer.observe({ type: "resource" });
+    } catch { /* リソースの監視が使えない場合もタイマーは残す */ }
+  });
+  try { return await Promise.race([task, stalled]); }
+  finally { observer?.disconnect(); clearTimeout(timer); }
+}
+
+// 省データ時は第1章を先読みしない。NEW GAME の暗転や再読込時の起動画面より手前に出す。
+export function withFirstChapterLoading(task) {
+  const ready = waitForChapterAssets(task);
+  const label = "本編を読み込んでいます…";
+  if (!document.querySelector(".title-start-fade, #boot:not(.done)")) return withSceneLoading(ready, label);
+  const notice = el("div.vn-loading", { role: "status", text: label, dataset: { test: "chapter-loading" },
+    style: { position: "fixed", zIndex: "1001", whiteSpace: "nowrap", fontSize: "16px" } });
+  return withLoadingNotice(ready, { onShow: () => document.body.append(notice), onHide: () => notice.remove() });
+}
+
 /**
  * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくてもフレーバー解説のロード画面を出す
  * （2026-11-12 オーナー「決まった場面は毎回出す」）。load の結果（章のモジュールなど）を返し、失敗はそのまま投げる。
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
-  if (!comicLoadingRequired()) return withSceneLoading(load(), label);
-  return withLoading(() => load(), { label, fixed: true, flavors: LOADING_FLAVORS });
+  const prepare = () => waitForChapterAssets(load());
+  if (!comicLoadingRequired()) return withSceneLoading(prepare(), label);
+  return withLoading(prepare, { label, fixed: true, flavors: LOADING_FLAVORS });
 }
 
 /**

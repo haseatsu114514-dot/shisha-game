@@ -29,7 +29,12 @@ function available() {
 }
 
 function readConfiguration() {
-  configuration ??= fetch(new URL("cloud-save-config.json", GAME_ROOT), { cache: "no-store" })
+  if (configuration) return configuration;
+  // DATA は先に端末の操作を開く。一方で設定の通信が止まると、その後の再確認も
+  // バックアップも同じ未完了の Promise を待ち続けるので、本文の受信まで時間を区切る。
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  configuration = fetch(new URL("cloud-save-config.json", GAME_ROOT), { cache: "no-store", signal: controller.signal })
     .then(response => {
       if (!response.ok) throw new Error("config");
       return response.json();
@@ -39,7 +44,8 @@ function readConfiguration() {
     .catch(() => {
       configuration = null;
       return undefined;
-    });
+    })
+    .finally(() => clearTimeout(timer));
   return configuration;
 }
 

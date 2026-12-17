@@ -3,9 +3,73 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 await suite("resume-loading-a01", async check => {
+  await check("save-data-new-game-stall-keeps-title-until-a-fresh-tap", async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    let firstRequest;
+    await page.route("**/js/chapters/ch1.js", route => { firstRequest = route; });
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    assert(!firstRequest, "saveData ではタイトルから第1章を先読みしない");
+    await page.clock.install();
+    const start = page.locator('[data-test="vt-title-new"]');
+    await start.tap();
+    const notice = page.locator('[data-test="chapter-loading"]');
+    await notice.waitFor();
+    assert(firstRequest);
+    assert(await notice.evaluate(node => node.parentElement === document.body &&
+      Number(getComputedStyle(node).zIndex) > Number(getComputedStyle(document.querySelector(".title-start-fade")).zIndex)));
+    await page.clock.fastForward(31000);
+    await page.locator(".title-start-fade").waitFor({ state: "detached" });
+    await start.waitFor();
+    assert.equal(await notice.count(), 0);
+    // 時間切れの後に取得が完了してもゲームは開始・保存されない。改めて押した時だけ開始する。
+    await firstRequest.continue();
+    await page.evaluate(() => import("./js/chapters/ch1.js").then(() => true));
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), null);
+    await start.tap();
+    await page.waitForFunction(() => document.body.classList.contains("vn-open"));
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")).day), 1);
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  await check("portrait-continue-recovers-before-chapter-one-victory", async page => {
+    const before = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s, { phase: "tournament", day: 14, slot: 0, money: 75813 });
+      s.tournament.victory = { step: 0, revealed: false, paid: false };
+      core.save();
+      return localStorage.getItem(core.SAVE_KEY);
+    });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.connection, "saveData", { value: true });
+      localStorage.setItem("suien_loading_comics", "always");
+    });
+    let attempts = 0;
+    await page.route("**/css/bundle-tournament.css*", route =>
+      ++attempts === 1 ? route.abort("aborted") : route.continue());
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await page.locator('[data-test="vt-title-continue"]').tap();
+    const retry = page.locator('[data-test="sheet-resume-retry"]');
+    await retry.waitFor();
+    assert.equal(attempts, 1);
+    const stopped = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
+    // 通常の CONTINUE は読み込んだ時刻だけ更新する。発表・報酬・日付を進めない。
+    assert.deepEqual(stopped, { ...JSON.parse(before), savedAt: stopped.savedAt });
+    await Promise.all([page.waitForEvent("load"), retry.tap()]);
+    await page.locator('[data-test="final-vote"]').first().waitFor({ state: "attached" });
+    assert.equal(attempts, 2);
+    assert.deepEqual(await page.evaluate(async () => {
+      const { state, consumeResumeOnBoot } = await import("./js/core/state.js");
+      return [state.money, state.day, state.tournament.victory.paid, consumeResumeOnBoot()];
+    }), [75813, 14, false, false]);
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+
   await check("chapter-three-aftermath-recovers-after-versioned-js-is-removed", async page => {
     let published = "old";
     const requests = [];

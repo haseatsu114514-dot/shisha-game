@@ -16,7 +16,7 @@ import { modal, toast } from "../core/ui.js";
 import { addStamina } from "../core/stats.js";
 import { rescheduleInvitation } from "../daily/phone.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
-import { runDaily } from "../daily/calendar.js";
+import { runDaily, prepareHiyoriRoute } from "../daily/calendar.js";
 import { updateHud } from "../daily/hud.js";
 import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
@@ -188,7 +188,7 @@ export async function runChapterFiveDaily(io) {
   // 東京にいる保存の再開・LOAD: 最初の地図から、スティーブ・ヴォルクの締めくくりの「!」と MENU の案内を出せるよう台詞を先に読む。
   // ヌールに会っていれば（地元でもドバイでも）、MENU の締めくくり・告白の案内のためにカフェ・オアシスの台詞も先に読む
   const owner = state;
-  await Promise.all([preloadTokyoScenes(), preloadNoorScenes()]);
+  await Promise.all([preloadTokyoScenes(), preloadNoorScenes(), owner.met?.hiyori && prepareHiyoriRoute(owner)]);
   if (state !== owner) return;
   // 帰郷後の新事業は最初の依頼より先に相談する。旧海外セーブは帰国後のtonariで補完。
   if (!await introduceCateringBusiness() || state !== owner) return;
