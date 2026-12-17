@@ -92,6 +92,32 @@ async function openCloudFromTitle(page) {
 const settle = page => page.waitForTimeout(4500);
 
 await suite("cloud-save-browser", async check => {
+  await check("stalled-configuration-allows-local-actions-and-a-fresh-retry", async page => {
+    const sdk = await useFakeCloud(page);
+    let calls = 0;
+    await page.route("**/cloud-save-config.json", route => {
+      if (++calls === 1) return; // 応答もエラーも来ない
+      return route.fulfill({ json: CONFIG });
+    });
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await page.clock.install();
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await page.locator('[data-test="vt-title-save-transfer"]').tap();
+    const pane = page.locator('[data-test="vt-sheet-pane"]');
+    const retry = pane.getByRole("button", { name: "オンライン接続を再確認" });
+    await retry.waitFor();
+    assert(await pane.getByRole("button", { name: "コピーしたセーブを読み込む" }).isEnabled());
+    assert.equal(calls, 1);
+    await page.clock.fastForward(16000);
+    await retry.tap();
+    await pane.getByRole("button", { name: "オンラインのセーブを確認" }).waitFor();
+    assert.equal(calls, 2);
+    assert.deepEqual(sdk, []);
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), null);
+  }, { ...portrait, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href,
+    pageReadySelector: '[data-test="vt-title-new"]' });
+
   await check("players-without-google-never-load-firebase", async page => {
     const sdk = await useFakeCloud(page);
     await reload(page);

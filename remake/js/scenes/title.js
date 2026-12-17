@@ -6,7 +6,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { DB, bgUrl } from "../core/data.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
-import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
+import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withFirstChapterLoading } from "../core/ui.js";
 import { peekPreviousSaveEntry, peekInterruptedSaveEntry, peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
 import { CYCLE_META_KEY, readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
@@ -21,7 +21,7 @@ import { fullscreenButton, openSaveTransfer } from "./save-transfer.js";
 
 async function loadFirstChapter() {
   try {
-    return await withScenePreparation(import("../chapters/ch1.js"));
+    return await withFirstChapterLoading(import("../chapters/ch1.js"));
   } catch {
     toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
     return null;
