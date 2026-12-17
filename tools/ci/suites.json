@@ -674,6 +674,13 @@
       "run": ["node remake/test/ch5_noor_calls.mjs"]
     },
     {
+      "id": "ch5-dubai-night",
+      "title": "Chapter 5 Dubai night: staying at the sheikh's residence sets _home_tonight so the local homecoming scene is skipped (#5667)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch5-dubai.js", "remake/test/ch5_dubai_night.mjs"],
+      "run": ["node remake/test/ch5_dubai_night.mjs"]
+    },
+    {
       "id": "growth-levelup-browser-1",
       "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
       "kind": "browser",

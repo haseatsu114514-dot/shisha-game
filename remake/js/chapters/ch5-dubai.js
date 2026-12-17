@@ -579,6 +579,7 @@ async function visitNoorChain(owner, fee) {
 
 /** 夜: ドバイにいれば屋敷の客間で寝る（帰らない）。 */
 export async function dubaiNight() {
+  state.flags._home_tonight = true; // 地元の帰り道の一言・自宅の場面はドバイでは出さない（#5667。東京の tokyoNight と同じ）
   // 恋人のヌールが屋敷の門まで会いに来る夜（#4010。出迎えの後に一度だけ）
   const owner = state, scene = noorLoverSceneDue(state, "night");
   if (scene) {
