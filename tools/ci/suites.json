@@ -649,6 +649,13 @@
       "run": ["node remake/test/battle_trial.mjs"]
     },
     {
+      "id": "ch5-dubai-pin-people",
+      "title": "Chapter-5 Tokyo flight pin shows no Sheikh presence or VS battle; the Dubai residence keeps both (#5666)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch5-dubai.js", "remake/js/daily/spot-people.js", "remake/js/daily/battle-trial.js", "remake/test/ch5_dubai_pin_people.mjs"],
+      "run": ["node remake/test/ch5_dubai_pin_people.mjs"]
+    },
+    {
       "id": "rival-battle-5239",
       "title": "Rival 1-on-1 battle body: level-scaled baselines, win/draw/lose judging, _battle_wins recording and per-chapter win lock, Shisha-9000 excluded (#5239)",
       "kind": "quick",
