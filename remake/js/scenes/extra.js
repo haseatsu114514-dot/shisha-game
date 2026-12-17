@@ -93,12 +93,15 @@ const START = {
   // ボドゲカフェは、いちばん進んだセーブの本棚・部員のまま、使い捨ての写しで開く（trpg/trial.js の from）
   trpg: async (host, signal, _pick, progress) => {
     const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
-      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+      import("../trpg/trial.js"), withMinigameStyles("trpg", signal, undefined, 15000),
     ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
     const owner = progress?.trpg?.owner;
-    return mountTrpgTrial(host, { from: owner ? copy(owner) : null, preset: "fresh", signal, exitLabel: "EXTRAへ戻る" }).finished;
+    const trial = mountTrpgTrial(host, { from: owner ? copy(owner) : null, preset: "fresh", signal, exitLabel: "EXTRAへ戻る" });
+    // 本棚の読込失敗時は閉じるボタンがない。finished を待たず、通常の失敗処理で EXTRA へ戻す。
+    await trial.ready;
+    return trial.finished;
   },
   dj: async (host, signal, pick, progress) => {
     const { runDjSet } = await import("../minigames/dj.js");

@@ -33,7 +33,7 @@ export async function maybeRecruitTrpgMember(personId) {
     let resources;
     try {
       [resources] = await withSceneLoading(Promise.all([
-        loadTrpgClubResources({ signal: abort.signal }), withMinigameStyles("trpg", abort.signal),
+        loadTrpgClubResources({ signal: abort.signal }), withMinigameStyles("trpg", abort.signal, undefined, 15000),
       ]), "場面を準備しています…", { signal: abort.signal });
     } catch {
       if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に会った時に、もう一度。");
@@ -79,11 +79,18 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
   try {
     showHud(false);
     refreshPlaceCue("trpg_bar");
-    await Promise.all([
+    // CSS の失敗が早くても、暗転が地図を消し終わるのを待ってから日常へ戻す。
+    const [, styled] = await Promise.all([
       enterScene(CITY_BACKGROUNDS.trpg),
-      withSceneLoading(withMinigameStyles("trpg", abort.signal), "場面を準備しています…", { signal: abort.signal }),
+      withSceneLoading(withMinigameStyles("trpg", abort.signal, undefined, 15000), "場面を準備しています…", { signal: abort.signal })
+        .then(() => true, () => false),
     ]);
     if (!currentVisit() || abort.signal.aborted) return { completed: false };
+    if (!styled) {
+      showHud(hadHud);
+      toast("ボドゲカフェを準備できませんでした。地図からもう一度お試しください。");
+      return { completed: false };
+    }
     showScreen("trpg", host); playBgm("bgm_trpg"); // #788 採用曲。倍率は既定1.0（asset_sources/music/adopted-minigame-bgm-20261020.md）
     observer.observe(layers.screen, { childList: true });
     const [{ play }, { DB }, arrivals] = await Promise.all([

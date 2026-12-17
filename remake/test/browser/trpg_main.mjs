@@ -860,6 +860,19 @@ await suite("trpg-main", async run => {
       const { runDaily } = await import("./js/daily/calendar.js");
       runDaily({ nightEvents: {}, onQuit: () => {} });
     });
+    // 初回だけスタイルの取得に失敗しても、入店前の地図からやり直せる（夜・お金・初対面を消費しない）。
+    const css = /\/css\/bundle-trpg\.css(?:\?.*)?$/;
+    let requests = 0;
+    await page.route(css, route => ++requests === 1 ? route.fulfill({ status: 503, body: "" }) : route.continue());
+    await pickMapPin(page, "trpg_bar");
+    const firstPin = await button(page, "vt-pin-trpg_bar").elementHandle();
+    await hit(page, "vt-a");
+    await page.waitForFunction(pin => !pin.isConnected, firstPin);
+    await button(page, "vt-pin-trpg_bar").waitFor({ state: "attached" });
+    assert.equal(requests, 1);
+    const back = await snapshot(page);
+    assert.deepEqual([back.day, back.slot, back.money, back.stamina, !!back.flags._intro_sai], [3, 1, 3000, 52, false]);
+    assert.equal(await page.locator(".trpg-screen, link[href*='bundle-trpg.css']").count(), 0);
     await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await advanceSaiIntro(page);
     await shown(page, "trpg-buy-ordinary-cup");
@@ -869,7 +882,8 @@ await suite("trpg-main", async run => {
     await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await shown(page, "trpg-play-ordinary-cup");
     await assertShelfControls(page);
-  });
+    assert.equal(requests, 2);
+  }, { ...phone, ignoreFailedResource: failure => failure.startsWith("503 ") && /\/css\/bundle-trpg\.css(?:\?.*)?$/.test(failure) });
   await check("isolated-demo-and-chapter-gate", async page => {
     await prepare(page); const before = await storageSnapshot(page);
     await page.goto(new URL("trpg-campaign-preview.html", baseURL).href);
