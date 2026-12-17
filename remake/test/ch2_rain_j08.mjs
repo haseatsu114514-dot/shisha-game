@@ -140,11 +140,25 @@ const outdoorSheet = host.children[0];
 const outdoorDrops = outdoorSheet.children.filter((c) => c.classList.has("weather-drop"));
 const outdoorMist = outdoorSheet.children.filter((c) => c.classList.has("weather-mist"));
 const outdoorRipples = outdoorSheet.children.filter((c) => c.classList.has("weather-ripple"));
-assert.equal(outdoorDrops.length, 54);
+assert.equal(outdoorDrops.length, 78);
 assert.equal(outdoorMist.length, 1);
-assert.equal(outdoorRipples.length, 8);
+assert.equal(outdoorRipples.length, 0, "俯瞰地図の屋根に水紋を置かない");
 const depths = new Set(outdoorDrops.map((d) => d.dataset.depth));
 assert.deepEqual(depths, new Set(["far", "mid", "near"]), "遠・中・近の3層雨粒が揃っている");
+
+const beforeDrawing = JSON.stringify(state);
+function station() {
+  renderWeatherLayer(host, rainScene(STATION, "vn"), { sky: "day", view: "station", el: mockEl });
+  return host.children[0].children;
+}
+const strokes = station().filter(c => c.classList.has("weather-drop")).map(c => c.style);
+assert.equal(strokes.length, 54);
+assert.equal(host.children[0].children.filter(c => c.classList.has("weather-ripple")).length, 9);
+for (const key of ["--wind", "--length", "animationDuration", "animationDelay"]) {
+  assert(new Set(strokes.map(style => style[key])).size > 12, key + " に粒ごとの差がある");
+}
+assert.deepEqual(station().filter(c => c.classList.has("weather-drop")).map(c => c.style), strokes);
+assert.equal(JSON.stringify(state), beforeDrawing, "雨の再描画は天候と進行を変えない");
 
 // 室内窓の構築（ch1_facility_art 互換の 1窓5粒 = windows.length * 5）
 const indoorScene = rainScene(CITY_BACKGROUNDS.c_station, "vn");

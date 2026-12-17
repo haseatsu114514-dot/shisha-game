@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const shotsDir = process.env.SHOTS_DIR || "/tmp/ch2-rain-j08";
 fs.mkdirSync(shotsDir, { recursive: true });
@@ -24,6 +24,7 @@ await suite("ch2-rain-j08", async (check) => {
         weatherSeed: 4, // day=16 で isRainy(16) === true
       });
       s.flags = {
+        _vertical_map_tutorial_done: true,
         _ch1_cleared: true,
         _ch2_day1: { startDay: 15, stage: "complete", titleSeen: true },
         _ch2_preparation_started: true,
@@ -41,13 +42,30 @@ await suite("ch2-rain-j08", async (check) => {
         _hiyori_message_delivered: true,
       };
       s.met = { hajime: true, sumi: true, naru: true, adam: true, minto: true, tsumugi: true, ageha: true, kumicho: true, kuraudo: true };
-      core.save();
+      localStorage.setItem("suien_backup_guide", "1");
       window.__remake.vnTest.turbo = true;
       (await import("./js/chapters/ch1.js")).setupHooks();
       void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
     });
 
-    await page.locator('.map[data-destination-selection][data-region="widehanga"]:not(.done) [data-test="pin-ch2_ageha"]').waitFor({ timeout: 30000 });
+    // #5566: 横版の非表示 #weather だけを検査すると、縦画面で全く降っていなくても通ってしまう。
+    const mapRain = page.locator('.vt-map.rain[data-region="widehanga"] .vt-weather');
+    const vnRain = page.locator(".vt-bg > .vt-weather");
+    async function assertVisibleRain(host, count) {
+      await host.waitFor({ state: "visible" });
+      assert.equal(await host.locator(".weather-drop").count(), count);
+      const moving = await host.evaluate(node => {
+        if (getComputedStyle(node).pointerEvents !== "none") return false;
+        return [...node.querySelectorAll(".weather-drop")].some(drop => {
+          const r = drop.getBoundingClientRect();
+          return r.x > 0 && r.x < innerWidth && r.y > 0 && r.y < innerHeight
+            && drop.getAnimations().some(a => a.playState === "running");
+        });
+      });
+      assert(moving, "縦画面内で動く雨粒があり、入力を奪わない");
+    }
+    await assertVisibleRain(mapRain, 78);
+    assert.equal(await mapRain.locator(".weather-ripple").count(), 0);
     const day2MapRain = await page.evaluate(() => ({
       weather: document.body.dataset.weather,
       sky: document.body.dataset.weatherSky,
@@ -64,20 +82,35 @@ await suite("ch2-rain-j08", async (check) => {
     assert.equal(day2MapRain.sky, "day");
     assert.equal(day2MapRain.mode, "outdoor");
     assert.equal(day2MapRain.view, "map");
-    assert.equal(day2MapRain.drops, 54);
+    assert.equal(day2MapRain.drops, 78);
     assert.deepEqual(day2MapRain.depths, ["far", "mid", "near"]);
-    assert.equal(day2MapRain.ripples, 8);
+    assert.equal(day2MapRain.ripples, 0);
     assert.equal(day2MapRain.mist, 1);
     assert(day2MapRain.weatherZ < day2MapRain.screenZ, "雨レイヤーは常にUI(#screen)の背面にある");
     await page.screenshot({ path: path.join(shotsDir, "01-ch2-rain-map-day.png") });
+
+    // 小画面の地図で全体 → 寄る。表示切替は雨の作り直しや入力遮断を起こさない。
+    const firstDrop = await mapRain.locator(".weather-drop").first().elementHandle();
+    await page.setViewportSize({ width: 320, height: 568 });
+    const zoom = page.locator('[data-test="vt-chip-wide"]');
+    await zoom.tap();
+    await page.locator(".vt-map.overview").waitFor();
+    await zoom.tap();
+    await page.locator(".vt-map:not(.overview)").waitFor();
+    assert(await firstDrop.evaluate(n => n.isConnected));
+    await page.setViewportSize({ width: 390, height: 844 });
 
     // 2. 柚ヶ谷駅前広場（屋外・昼の雨）と C.STATION 柚ヶ谷店（窓あり室内・5窓×5粒=25粒）と MELTY PUFF（窓なし室内・0粒）
     const sceneChecks = await page.evaluate(async () => {
       const ui = await import("./js/core/ui.js");
       const { STATION } = await import("./js/chapters/ch2-city-data.js");
       const out = {};
-
+      window.__remake.vnTest.turbo = false;
+      ui.showScreen("none", null);
       await ui.setBg(STATION, { instant: true });
+      void (await import("./js/vn/engine.js")).play({
+        dialogue_id: "rain-view", lines: [{ speaker: "hajime", text: "（次に柚ヶ谷へ行く前に、ここの時計とスマホを見比べよう）" }],
+      });
       out.station = {
         mode: document.querySelector("#weather")?.dataset.mode,
         view: document.querySelector("#weather")?.dataset.view,
@@ -87,6 +120,8 @@ await suite("ch2-rain-j08", async (check) => {
       return out;
     });
     assert.deepEqual(sceneChecks.station, { mode: "outdoor", view: "station", sky: "day", drops: 54 });
+    await assertVisibleRain(vnRain, 54);
+    assert.equal(await vnRain.locator(".weather-ripple").count(), 9);
     await page.screenshot({ path: path.join(shotsDir, "02-ch2-rain-station-day.png") });
 
     const cStationRain = await page.evaluate(async () => {
@@ -100,7 +135,23 @@ await suite("ch2-rain-j08", async (check) => {
       };
     });
     assert.deepEqual(cStationRain, { mode: "indoor", windows: 5, drops: 25 });
+    // 縦長の切り抜きでは窓が画面外に出る店もある。窓領域を越えて描かない。
+    const panes = vnRain.locator(".weather-sheet.window");
+    await panes.first().waitFor({ state: "attached" });
+    assert.equal(await panes.count(), 5);
+    assert.equal(await panes.locator(".weather-drop").count(), 25);
+    assert(await panes.evaluateAll(nodes => nodes.every(n => getComputedStyle(n).overflow === "hidden")));
     await page.screenshot({ path: path.join(shotsDir, "03-ch2-rain-indoor-c-station.png") });
+
+    // 喫茶こはくは縦の中央にも窓が映る。原画と同じ比率で切り抜き、動く水滴が見える。
+    await page.evaluate(async () => {
+      const ui = await import("./js/core/ui.js");
+      await ui.setBg("img/backgrounds/bg_cafe_overcast_day.webp", { instant: true });
+    });
+    await page.waitForFunction(() => document.querySelectorAll(".vt-bg .weather-sheet.window").length === 6);
+    await assertVisibleRain(vnRain, 30);
+    assert(await vnRain.evaluate(n => Math.abs(n.clientWidth / n.clientHeight - 16 / 9) < .01));
+    await page.screenshot({ path: path.join(shotsDir, "03b-rain-cafe-window.png") });
 
     const agehaIndoor = await page.evaluate(async () => {
       const ui = await import("./js/core/ui.js");
@@ -113,6 +164,7 @@ await suite("ch2-rain-j08", async (check) => {
       };
     });
     assert.deepEqual(agehaIndoor, { mode: "indoor", windows: 0, drops: 0 });
+    await vnRain.waitFor({ state: "detached" });
     await page.screenshot({ path: path.join(shotsDir, "04-ch2-rain-indoor-windowless-ageha.png") });
 
     // 3. 晴れの日（weatherSeed=0, day=16）は雨が一切出ない
@@ -130,6 +182,7 @@ await suite("ch2-rain-j08", async (check) => {
       };
     });
     assert.deepEqual(sunnyCheck, { weather: "none", hidden: true, drops: 0 });
+    await vnRain.waitFor({ state: "detached" });
     await page.screenshot({ path: path.join(shotsDir, "05-ch2-sunny-map-day.png") });
 
     // 4. prefers-reduced-motion: reduce では雨粒・水紋アニメが非表示になり、静かな雨天空気層だけが残る
@@ -138,7 +191,8 @@ await suite("ch2-rain-j08", async (check) => {
       const { state } = await import("./js/core/state.js");
       const ui = await import("./js/core/ui.js");
       state.weatherSeed = 4;
-      ui.refreshWeather();
+      const { STATION } = await import("./js/chapters/ch2-city-data.js");
+      await ui.setBg(STATION, { instant: true });
       const drop = document.querySelector("#weather .weather-drop");
       const ripple = document.querySelector("#weather .weather-ripple");
       return {
@@ -148,6 +202,11 @@ await suite("ch2-rain-j08", async (check) => {
       };
     });
     assert.deepEqual(reducedCheck, { weather: "outdoor", dropDisplay: "none", rippleDisplay: "none" });
+    await vnRain.waitFor({ state: "visible" });
+    assert.equal(await vnRain.evaluate(n => n.getAnimations({ subtree: true }).length), 0);
     await page.screenshot({ path: path.join(shotsDir, "06-ch2-rain-reduced-motion.png") });
+  }, {
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
   });
 });

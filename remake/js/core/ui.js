@@ -412,10 +412,12 @@ export function refreshWeather() {
   setData(document.body, "weather", scene?.mode || "none");
   setData(document.body, "weatherSky", sky);
   setRainAmbience(scene?.mode || null);
-  const key = scene ? JSON.stringify({ scene, sky, view }) : "";
+  // 同じ「street」でもベンチや店先で水紋が浮かないよう、足元の舗装を確認した原画にだけ出す。
+  const pavement = view === "station" || (view === "street" && /(?:^|\/)bg_street_/.test(weatherBg));
+  const key = scene ? JSON.stringify({ scene, sky, view, pavement }) : "";
   if (key === weatherKey) return;
   weatherKey = key;
-  renderWeatherLayer(layers.weather, scene, { sky, view, el });
+  renderWeatherLayer(layers.weather, scene, { sky, view, pavement, el });
 }
 
 // ---------------------------------------------------------------- 画面
