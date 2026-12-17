@@ -95,10 +95,18 @@ export async function warmInBackground(tasks, {
   saveData = () => globalThis.navigator?.connection?.saveData === true,
 } = {}) {
   for (const task of tasks) {
-    if (!isCurrent() || saveData()) return;
+    // A task may be { run, light: true }: light tasks are small data only
+    // (scripts / dialogue JSON, never images) and may still warm under
+    // saveData, so entrances do not each pay a cold fetch there (#5636).
+    const run = typeof task === "function" ? task : task?.run;
+    const light = typeof task === "function" ? false : task?.light === true;
+    if (typeof run !== "function") continue;
+    if (!isCurrent()) return;
+    if (saveData() && !light) continue;
     await yieldTask();
     // Hidden pages do not need speculative work; foreground entry still loads on demand.
-    if (!isCurrent() || isHidden() || saveData()) return;
-    try { await task(); } catch { /* Foreground loaders own errors and retries. */ }
+    if (!isCurrent() || isHidden()) return;
+    if (saveData() && !light) continue;
+    try { await run(); } catch { /* Foreground loaders own errors and retries. */ }
   }
 }
