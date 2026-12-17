@@ -322,7 +322,7 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 2, scene: "ch2_adam_out_of_stock" },
     // #3097 第2弾（VOL20）: 皮が途切れた日は遠出しない決まりで、柚ヶ谷の林檎を一つだけ頼まれる
     { chapter: 2, scene: "ch2_adam_apple_errand" },
-    // #3097 第3弾: 皮の長さの手帳。はじめが運んだ林檎は途切れなかった
+    // #3097 第3弾: 皮の長さの手帳。頼んだ日の赤と、アダムが柚ヶ谷で買った林檎の黒丸
     { chapter: 2, scene: "ch2_adam_peel_record" },
     { chapter: 3, scene: "ch3_prep_adam", prep: true },
     { chapter: 4, scene: "ch4_prep_adam", prep: true },
