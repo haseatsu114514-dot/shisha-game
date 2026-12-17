@@ -24,9 +24,24 @@ import { withLoading, comicLoadingRequired } from "./loading.js";
 import { LOADING_FLAVORS } from "./loading-flavors.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
-import { CLOUD_SAVE_SESSION_KEY, cardSession, pendingBackup, needsGuide } from "./backup-status.js";
+import { CLOUD_SAVE_SESSION_KEY, cardSession, pendingBackup, needsGuide, guidePending } from "./backup-status.js";
 export { CLOUD_SAVE_SESSION_KEY };
 export const layers = {};
+
+// 初回保存の案内はタイトルでだけ出す（#5640）。本編の場面（冒頭スチル等）で保存が
+// 走ったら印は付けずに控えておき、タイトルへ戻った時に一度だけ出す。
+let backupGuideDeferred = false;
+function showBackupGuide() {
+  if (!needsGuide()) return;
+  if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
+    import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
+  } else toast("このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。", { ms: 5500 });
+}
+function flushBackupGuide() {
+  if (!backupGuideDeferred) return;
+  backupGuideDeferred = false;
+  showBackupGuide();
+}
 
 export function initLayers() {
   if (!$("#weather")) $("#stage").insertBefore(el("div#weather", { "aria-hidden": "true" }), $("#screen"));
@@ -41,10 +56,10 @@ export function initLayers() {
   on("save-persisted", ({ immediate, protect } = {}) => {
     try {
       if (!cardSession() && localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") {
-        if (immediate && needsGuide()) {
-          if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
-            import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
-          } else toast("このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。", { ms: 5500 });
+        if (immediate && guidePending()) {
+          // タイトル以外では場面に重ねない。タイトルへ戻るまで控える（#5640）。
+          if (document.body.dataset.screen === "title") { backupGuideDeferred = false; showBackupGuide(); }
+          else backupGuideDeferred = true;
         }
         return;
       }
@@ -433,6 +448,7 @@ export function showScreen(name, node, { ready = null } = {}) {
     host.replaceChildren(node || el("div"));
     document.body.dataset.screen = name;
     refreshWeather();
+    if (name === "title") flushBackupGuide();
   };
   // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
   const show = ready ? () => ready.then(commit, () => {}) : commit;
