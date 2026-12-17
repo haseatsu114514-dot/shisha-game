@@ -466,6 +466,7 @@ await suite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe, true);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1 });
+    assert((await backlog(page)).some(line => line.startsWith("グレープミントを頼み")), "指名した時は自分で注文する");
     assert(state.flavorLessons.includes("ch4_dubai_taste_grape_mint"), "The first grape mint teaches the leaves a little");
     assert.equal(state.money, money - 3000, "One shisha at the central cafe is 3,000 yen");
     // 夜: 路地裏のカフェ。文化の話（素焼きのボウル）は、先に一台頼んでから読む。
@@ -483,6 +484,9 @@ await suite("ch4-dubai-daily", async check => {
     await dubaiMap(page, { day: 52, slot: 1 });
     state = await get(page);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1, mint: 1, double_apple: 1 }, "Omakase serves one not yet tried");
+    const log = await backlog(page);
+    assert(log.includes("選ばれたのは、ダブルアップルだった。"));
+    assert(!log.some(line => line.includes("ダブルアップルを頼み")), "おまかせの後に二台目を注文しない");
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe_revisit, true);
     assert.equal(state.flags._ch4_dubai_talks.center_cafe, 1);
     assert.equal(state.money, money - 9000, "Three cafe visits at 3,000 yen");

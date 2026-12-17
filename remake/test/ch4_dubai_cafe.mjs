@@ -95,9 +95,11 @@ for (const id of culture) {
   assert(!lines.some(line => ["traveler", "sheikh", "master_hookah", "da_silva"].includes(line.speaker)), `${id}: 旅装の男・王煙楼・太陽は出さない`);
   assert(!lines.some(line => /王煙楼|シェイク|旅装/.test(line.text)), `${id}: 本筋の人物に触れない`);
 }
-// 閉店前の茶は、一台を吸い終えた後に読む（来た時に閉店前、とは書かない）
+// 昼夜ともに、休憩の茶の直後に居合わせたなると話せる（#5596）。
 assert(TALKS_AFTER_ORDER.includes("ch4_alley_talk_c"));
 assert.match(daily.ch4_alley_talk_c.lines[0].text, /^吸い終えるころには/);
+assert.doesNotMatch(daily.ch4_alley_talk_c.lines.map(line => line.text).join(""), /閉店|誰もいない|夜の風|一日の終わり/);
+assert.doesNotMatch(daily.ch4_naru_dubai_7.lines.map(line => line.text).join(""), /夜、水をもらい/);
 // 場面の中で吸う回（約束の一台・あの男の葉）には注文を重ねない
 assert.deepEqual([...SMOKED_IN_SCENE], ["ch4_stranger_second", "ch4_alley_cafe_quiet"]);
 // カフェ・ランタンの最初の場面は、店を出る選択肢で終わらない（そのまま一台頼む）

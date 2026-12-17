@@ -1,6 +1,6 @@
 // Existing Dubai revisit progress drives the map marker. No new save keys or dialogue.
 // node --experimental-vm-modules remake/test/ch4_dubai_new_talks.mjs
-import { DUBAI_DEADLINES, NARU_TALK_DEADLINES } from "../js/chapters/ch4-progress.js";
+import { CH4_PLACE_BG, DUBAI_DEADLINES, NARU_TALK_DEADLINES } from "../js/chapters/ch4-progress.js";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -27,10 +27,11 @@ const first = {
 for (const id of Object.values(pools).flat()) DB.dialogues[id] = { dialogue_id: id, lines: [{ text: id }] };
 let canReadSecond = false, cancelled = false, chainDue = null;
 const played = [];
+let background;
 const context = vm.createContext({ console });
 const module = new vm.SourceTextModule(source, { context });
 const overrides = {
-  state, DB, layers: { hud: { firstElementChild: null } }, CH4_PLACE_BG: {}, CH4_SCENE_BG: {}, CH4_FREE_SCENE_IDS: [],
+  state, DB, layers: { hud: { firstElementChild: null } }, CH4_PLACE_BG, CH4_SCENE_BG: {}, CH4_FREE_SCENE_IDS: [],
   CAFE_PLACES: [], CAFE_TASTE_IDS: [], NIGHT_SCENE_IDS: [], STALL_SCENE_IDS: [],
   INN_TRIAL_IDS: [], REHEARSAL_IDS: [], LONGLONG_IDS: [],
   DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_DAILY_EVE_DAY: 13,
@@ -42,7 +43,7 @@ const overrides = {
   spendableMoney: () => 100000, stallChoices: () => [],
   // カフェ・ランタンの二択（Issue #4254）では客として吸う側を選び、それ以外のモーダルは従来どおり未選択（中止）にする
   modal: async ({ options } = {}) => options?.some(option => option.value === 'customer') ? 'customer' : undefined,
-  setBg: async () => {}, bgUrl: id => id,
+  setBg: async id => { background = id; }, bgUrl: id => id, timeOfDay: () => state.slot ? 'night' : 'day',
   play: async dialogue => { played.push(dialogue.dialogue_id); return { cancelled: cancelled === true || cancelled === dialogue.dialogue_id }; },
   // 通いの続き（#3097）。段の判定・記録は visit_chains.mjs が実物で確かめる。ここはスークの来店の分岐だけ
   chainVisitDue: async place => chainDue?.stage.place === place ? chainDue : null,
@@ -190,5 +191,14 @@ assert.equal(spot('souq').hasNew(), true, 'NG+ reset permits revisits again');
   assert.deepEqual(played, [...extra, extra[0]], 'added talks rotate without returning to the first (jet lag) talk');
   assert.equal(state.flags._ch4_dubai_talks.naru, 3 + extra.length + 1);
   assert.equal(spot('naru').hasNew(), false);
+  // #5596: 七つ目の会話は昼も夜も地図から選べる。訪れた時刻の宿で読む。
+  for (const [slot, bg] of [[0, 'bg_dubai_inn_day'], [1, 'bg_dubai_inn_night']]) {
+    state.slot = slot;
+    state.flags._ch4_dubai_talks.naru = 6;
+    assert((await perform(spot('naru'))).used);
+    assert.equal(played.at(-1), 'ch4_naru_dubai_7');
+    assert.equal(background, bg);
+    assert.equal(state.flags._ch4_dubai_talks.naru, 7);
+  }
 }
 console.log('PASS Dubai new-talk markers: four pools, actual visits, completion, repeat, interruption, load, missing scripts and reset');
