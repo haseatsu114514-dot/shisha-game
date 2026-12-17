@@ -155,10 +155,10 @@ await suite("venue-hours", async runCheck => {
       await V.spots.visitSpot(V.spots.spotById("choizap"));
       return { dayLines, lines: V.vn.backlog().map(l => l.text).join(" "), flags: V.core.state.flags };
     });
-    assert.match(result.dayLines, /アプリのフォーム動画/);
+    assert.match(result.dayLines, /アプリで受付を済ませ、そのままフォーム動画を開く/);
     assert(!/スタッフが来る|フォームを直される/.test(result.dayLines));
     // 夜の束の一本目（束ごとに順番に読む。daily/spots.js の quietTurn）
-    assert.match(result.lines, /夜の境内/); assert.match(result.lines, /夜の無人ジム/);
+    assert.match(result.lines, /夜の境内/); assert.match(result.lines, /夜のサクッとジム。入口でアプリをかざすと、ロックが外れた/);
     assert(!result.flags._spot_seen_kannon_adam && !result.flags._spot_seen_kannon_oldman);
   });
 });
