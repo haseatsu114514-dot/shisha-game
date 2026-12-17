@@ -54,6 +54,43 @@ await suite("debug-tools", async check => {
     }
   });
 
+  await check("portrait-debug-fast-forward-keeps-sandboard-load-deadline", async page => {
+    // 本物の iframe の通信だけを3秒遅らせる。ゲーム側の20秒が ×8 で実時間2.5秒に縮むと、
+    // ready が届く前にタイトルへ戻ってしまう。等速→終了→倍速で同じ項目をもう一度開く。
+    const sentinel = '{"debugSentinel":true}';
+    await page.evaluate(value => localStorage.setItem("suien_remake_save", value), sentinel);
+    const held = [];
+    await page.route("**/previews/sandboard-astra/index.html*", async route => {
+      const start = performance.now();
+      await new Promise(resolve => setTimeout(resolve, 3100));
+      held.push(performance.now() - start);
+      await route.continue();
+    });
+    const frame = page.frameLocator(t("sandboard-frame"));
+    const pending = page.locator(t("debug-minigame-host")).getByRole("status");
+    for (const speed of [1, 8]) {
+      await openPanel(page);
+      await page.locator(t(`debug-speed-${speed}`)).tap();
+      assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), String(speed));
+      await page.locator(t("debug-minigame-desert")).tap();
+      await pending.waitFor();
+      await frame.locator('[data-do="naru"]').tap({ timeout: 15000 });
+      assert(held.shift() >= 3000, "the actual document request was delayed in real time");
+      assert.equal(await pending.count(), 0);
+      await frame.locator('[data-do="race"]').tap();
+      await frame.locator("#play:not([hidden])").waitFor({ timeout: 15000 });
+      await openPanel(page);
+      await page.locator(t("debug-minigame-close")).tap();
+      await page.locator(t("sandboard-frame")).waitFor({ state: "detached" });
+      await page.locator(t("vt-title-new")).waitFor();
+      assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel);
+    }
+  }, { ...portraitDebug, serviceWorkers: "block", storageState: {
+    cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [
+      { name: "suien_remake_config", value: JSON.stringify({ mute: true, bgmVolume: 0, seVolume: 0 }) },
+    ] }],
+  } });
+
   await check("debug-trpg-plays-a-book-in-shipped-portrait", async page => {
     // The legacy source-stage fixture above still exercises open/close and save isolation.
     // Play the redesigned book shelf using the shipped portrait renderer.

@@ -1,4 +1,6 @@
 // The debug menu calls the current game implementations directly. Results live only in memory.
+import { LOADING_NOTICE_DELAY_MS } from "../core/module-loading.js";
+import { realTime } from "./time-warp.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { withSceneLoading } from "../core/ui.js";
 import { config, newState, state } from "../core/state.js";
@@ -23,9 +25,19 @@ const GAMES = [
   // 2026-11-25 オーナー「デバッグからなると対戦できるようにしたい」）。旧 desert-naru の「なると直接対戦」は
   // 新UIに直接開始の指定方法が無いため、なるの札（EX）が最初から開いていることで代替する。
   { id: "desert", label: "サンドボード（砂丘）", fixed: true, start: async (host, signal) => {
-    const { runSandboard } = await import("../minigames/sandboard.js");
-    if (signal.aborted) return;
-    return runSandboard({ host, signal, tutorial: false, tiers: ["easy", "normal", "hard"], tier: "normal", rivals: ["noor", "naru"], naruSlot: true });
+    // 固定枠の裏に通常のロード表示が隠れるため、アプリから ready が届くまで枠内に出す。
+    const notice = document.createElement("div");
+    notice.className = "vn-loading";
+    notice.setAttribute("role", "status");
+    notice.style.cssText = "white-space:nowrap;font-size:14px";
+    notice.textContent = "サンドボードを読み込み中…";
+    const timer = realTime.setTimeout(() => host.append(notice), LOADING_NOTICE_DELAY_MS);
+    const hide = () => { clearTimeout(timer); notice.remove(); };
+    try {
+      const { runSandboard } = await import("../minigames/sandboard.js");
+      if (signal.aborted) return;
+      await runSandboard({ host, signal, tutorial: false, tiers: ["easy", "normal", "hard"], tier: "normal", rivals: ["noor", "naru"], naruSlot: true, onReady: hide });
+    } finally { hide(); }
   } },
   // DJ だけ iframe で開く。iPhone の Safari では、拡大縮小（transform）された #stage の中にある iframe が
   // 真っ黒に描かれてしまうことがあるため、デバッグでは stage の外（body 直下・画面いっぱい）に出して開く。
@@ -221,13 +233,13 @@ export function mountMiniGameDebug() {
       // DJ の iframe が読み込まれなかった場合の見張り: 真っ黒なまま放置せず、直接開くリンクを出す。
       let watchTimer = null;
       if (game.djSet) {
-        const deadline = Date.now() + 10000;
+        const deadline = realTime.now() + 10000;
         const checkFrame = () => {
           if (controller.signal.aborted || !host.isConnected) return;
           let loaded = false;
           try { loaded = !!host.querySelector("iframe")?.contentDocument?.querySelector("#dj-stage"); } catch { loaded = false; }
           if (loaded) return;
-          if (Date.now() < deadline) { watchTimer = setTimeout(checkFrame, 500); return; }
+          if (realTime.now() < deadline) { watchTimer = realTime.setTimeout(checkFrame, 500); return; }
           host.replaceChildren();
           const note = document.createElement("p");
           note.style.cssText = "color:#f4f0e6;font:14px/1.6 system-ui,sans-serif;padding:24px 16px 8px;margin:0";
@@ -238,7 +250,7 @@ export function mountMiniGameDebug() {
           link.style.cssText = "color:#a6e9e4;font:700 15px system-ui,sans-serif;padding:8px 16px";
           host.append(note, link);
         };
-        watchTimer = setTimeout(checkFrame, 500);
+        watchTimer = realTime.setTimeout(checkFrame, 500);
       }
       try { await game.start(host, controller.signal); }
       catch (error) { if (!controller.signal.aborted) { host.textContent = `開始できませんでした: ${error.message}`; if (!host.isConnected) (game.fixed ? document.body : stage).append(host); } return; }
