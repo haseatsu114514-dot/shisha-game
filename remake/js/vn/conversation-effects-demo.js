@@ -3,7 +3,7 @@
 // 判断用のデモ: 本編の台本・進行・保存には触れない。実際の会話UI（CSS・立ち絵・背景・文字送りの音）を使い、
 // 文字送りだけデモ専用のプレイヤーで行う（演出が文字送りの速さを変えるため）。新しい画像・音の収録なし。
 import { loadAll, portraitInfo, sceneBg, displayName, DB } from "../core/data.js";
-import { newGame, state, config } from "../core/state.js";
+import { newState, setState, state, config } from "../core/state.js";
 import { initLayers, layers, setBg } from "../core/ui.js";
 import { SE, unlockAudio } from "../core/audio.js";
 import { applyUiTheme } from "../core/ui-theme.js";
@@ -377,7 +377,8 @@ try {
   initLayers();
   await loadAll();
   await Promise.all([document.fonts.load('700 24px "Suien Name"', "ひよりハジメ"), document.fonts.load('500 32px "Suien Gothic"')]);
-  newGame();
+  // 本編の newGame() は保存できるか試し書きする。デモは既存の AUTO も読まず、メモリ上だけで開始する。
+  setState(newState(), null);
   for (const id of Object.keys(DB.characters)) { state.met[id] = true; markIntroSeen(id); }
   buildDom();
   const bg = sceneBg("bg_tonari_inside_night.png", "night");
