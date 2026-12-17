@@ -34,6 +34,18 @@ export function activatePortraitMinigameStyles(name, onReady) {
   return () => { link.media = "not all"; };
 }
 
+// 挿入前の link を監視する。template を使わない Shadow DOM も同じ期限で待てるようにする。
+export function waitForMinigameLinks(name, links, timeoutMs = 0) {
+  let deadline;
+  const loaded = Promise.all(links.map(link => new Promise((resolve, reject) => {
+    link.onload = resolve;
+    link.onerror = () => reject(new Error("ゲームのスタイルを読み込めませんでした: " + link.href));
+  })));
+  return timeoutMs ? Promise.race([loaded, new Promise((_, reject) => {
+    deadline = setTimeout(() => reject(new Error("ゲームのスタイルの読み込みがタイムアウトしました: " + name)), timeoutMs);
+  })]).finally(() => clearTimeout(deadline)) : loaded;
+}
+
 export function withMinigameStyles(name, signal = null, start = () => {}, timeoutMs = 0) {
   // 一つの場面の上書きが共通CSSを挟む場合も、それぞれ元の位置に展開する。
   if (Array.isArray(name)) {
@@ -47,14 +59,7 @@ export function withMinigameStyles(name, signal = null, start = () => {}, timeou
     const fragment = template.content.cloneNode(true);
     const links = [...fragment.querySelectorAll("link")];
     // 回線が切れたまま load/error が来なくても、次は失敗した template だけ張り直せるようにする。
-    let deadline;
-    const loaded = Promise.all(links.map(link => new Promise((resolve, reject) => {
-      link.onload = resolve;
-      link.onerror = () => reject(new Error("ゲームのスタイルを読み込めませんでした: " + link.href));
-    })));
-    const request = timeoutMs ? Promise.race([loaded, new Promise((_, reject) => {
-      deadline = setTimeout(() => reject(new Error("ゲームのスタイルの読み込みがタイムアウトしました: " + name)), timeoutMs);
-    })]).finally(() => clearTimeout(deadline)) : loaded;
+    const request = waitForMinigameLinks(name, links, timeoutMs);
     ready = request.then(() => template.remove(), error => {
       for (const link of links) link.remove();
       pending.delete(template);

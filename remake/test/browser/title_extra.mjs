@@ -44,6 +44,37 @@ const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
 }, { key, fill });
 
 await suite("title_extra", async (check) => {
+  await check("camel-shadow-style-recovery", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    await page.clock.install();
+    const stalled = Promise.withResolvers();
+    const hold = async route => { await stalled.promise; await route.continue(); };
+    await page.route("**/camel-astra/style.css*", hold, { times: 1 });
+    await page.route("**/camel-astra/result.css*", hold);
+    const enter = page.locator(t("extra-play-camel"));
+    try {
+      const request = page.waitForRequest("**/camel-astra/style.css*");
+      await enter.tap();
+      await request;
+      await page.locator(t("camel-game")).waitFor({ state: "attached" });
+      assert(!await page.locator(t("camel-start")).isVisible());
+      await page.clock.fastForward(16000);
+      await enter.waitFor();
+      assert.equal(await page.locator(t("camel-game")).count(), 0, "操作できない画面を閉じてあそびばに戻る");
+      // 再入場では結果用のCSSだけ保留したまま。スタート画面と閉じる操作には不要。
+      await enter.tap();
+      await page.locator(t("camel-start")).waitFor();
+      await page.clock.fastForward(16000);
+      await page.locator(t("camel-close")).tap();
+      await enter.waitFor();
+    } finally { stalled.resolve(); }
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
   await check("hidden-until-the-axe", async (page) => {
     await ready(page);
     // 旧舞台の fixture では裏にある横タイトルの登場が遅く、準備中は最初のキーを演出スキップに使う。
