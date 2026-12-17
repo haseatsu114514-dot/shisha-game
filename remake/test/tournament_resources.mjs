@@ -158,7 +158,7 @@ assert.equal(notices.length, 12, "each tournamentDay run waits for dialogue, ope
 for (let i = 0; i < 4; i++) {
   assert.deepEqual(notices.slice(i * 3, i * 3 + 3), [
     { label: "大会の会話を読み込んでいます…" },
-    { label: "音楽を準備しています…" }, { label: "大会の準備をしています…" },
+    { label: "開会式を準備しています…" }, { label: "大会の準備をしています…" },
   ], "every initial/retry run keeps the ordered loading gates");
 }
 // LOAD after reading one cheer must resume the other before capturing entry resources.

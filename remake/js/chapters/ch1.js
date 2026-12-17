@@ -790,28 +790,34 @@ function interval(sub, title = "INTERVAL") {
   return { title, sub, note: mine ? `はじめ 現在${mine.rank}位 ・ ${mine.points}pt` : "" };
 }
 
-async function tournamentDay() {
-  // 日常からの入場も当日セーブの再開も、前夜の処理・試行回数の更新より先に台本だけを再試行する。
-  const owner = state;
-  for (;;) {
+// 入場前と開会式前は別々の待ち。試行・票を確定した後で CSS が失敗しても
+// 大会そのものや到着会話をやり直さず、失敗した地点の通信だけを再試行する。
+async function waitTournamentResource(owner, load, label, title) {
+  while (state === owner) {
     try {
-      await withSceneLoading(loadTournamentCraftDialogue(), "大会の会話を読み込んでいます…");
-      break;
+      await withSceneLoading(load(), label);
+      return state === owner;
     } catch {
-      if (state !== owner) return;
+      if (state !== owner) return false;
       const retry = await modal({
-        title: "大会の会話を読み込めませんでした",
+        title,
         body: "通信を確認して、もう一度お試しください。",
         options: [
           { label: "もう一度試す", value: true, primary: true, test: "tournament-retry" },
           { label: "タイトルへ戻る", value: false, test: "tournament-title" },
         ],
       });
-      if (state !== owner) return;
-      if (!retry) { location.reload(); return; }
+      if (state !== owner) return false;
+      if (!retry) { location.reload(); return false; }
     }
   }
-  if (state !== owner) return;
+  return false;
+}
+
+async function tournamentDay() {
+  const owner = state;
+  if (!await waitTournamentResource(owner, loadTournamentCraftDialogue,
+    "大会の会話を読み込んでいます…", "大会の会話を読み込めませんでした")) return;
   // DAY14から再開しても、実際に延期した準備だけを本番の前に救済する。
   syncNightQueue(NIGHT_EVENTS, { resting: false });
   await runNightPlan(NIGHT_EVENTS, async () => {
@@ -839,7 +845,9 @@ async function tournamentDay() {
   void warmGameOver();
   await smokeWipe(() => playBgm("bgm_tournament_wait"), { color: "dark" });
   await playTournamentArrival();
-  await withSceneLoading(Promise.all([openingBgmReady, withMinigameStyles("tournament")]), "音楽を準備しています…");
+  const openingReady = () => Promise.all([openingBgmReady, withMinigameStyles("tournament", null, undefined, 15000)]);
+  if (!await waitTournamentResource(owner, openingReady,
+    "開会式を準備しています…", "開会式の画面を読み込めませんでした")) return;
   playBgm("bgm_tournament_edm");
   await playLive("ch1_tournament_opening", venue("開会"));
   const regulation = regulationFor({ mode: "tournament" });
