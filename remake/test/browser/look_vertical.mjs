@@ -4520,6 +4520,7 @@ await suite(suiteName, async (runCheck) => {
     // 水入れ（VPN31）: 縦の作る場面の流し台とボトル。外枠の「注ぐ」「こぼす」の長押しを本編のボタンへ pointerdown／pointerup で中継し、
     // 本編の水量（毎フレーム読む）がボトルの水面になる。「決定」で本編の水入れが終わり、水量が cs.water に入る
     await waitScene(page, "title");
+    await page.clock.install();
     await runCraftStep(page, { module: "./js/craft/water-view.js", fn: "stepWater" });
     await waitScene(page, "craft");
     await assertCraftShell(page, "water intro");
@@ -4636,28 +4637,39 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(ordinary.fill.high, 0);
     assert(Math.abs(ordinary.fill.ideal * ordinary.idealHeight - ordinary.idealDepth) < 1, "color ends at the waterline");
     assert(Math.abs(ordinary.pos - ((poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
-    // 短押しと長押しで、水量とボトルの傾きの両方が変わる。
+    // 短押しは描画待ちの往復で長押しにならないよう、実際の入力間でゲームの時計を進める。
+    // 離してからも演出の傾きが続くため、直立へ戻ったことを確かめてから次を押す。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));
-    let shortAngle, longAngle;
-    await holdShell(page, "vt-water-drain", 0, async () => {
-      await page.waitForFunction(() => Number(document.querySelector('#screen [data-test="water-step"]').dataset.tilt) >= 18);
-      shortAngle = await angle();
-    });
-    const short = await level();
-    await holdShell(page, "vt-water-drain", 0, async () => {
-      await page.waitForFunction(() => Number(document.querySelector('#screen [data-test="water-step"]').dataset.tilt) >= 62);
-      longAngle = await angle();
-      const spill = await page.locator(".vtc-w-spill").evaluate(path => {
-        const matrix = path.transform.baseVal.consolidate()?.matrix;
-        const width = path.getBBox().width;
-        const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction-bands");
-        return { mouth: matrix?.e, right: matrix?.a * width, upright: path.ownerSVGElement.viewBox.baseVal.width / 2,
-          gap: gauge.getBoundingClientRect().left - path.getBoundingClientRect().right };
+    const liveTilt = async () => Number(await page.locator(`#screen ${t("water-step")}`).getAttribute("data-tilt"));
+    let shortAngle, longAngle, short;
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
+    try {
+      await holdShell(page, "vt-water-drain", 0, async () => {
+        await page.clock.runFor(176);
+        const tilt = await liveTilt();
+        assert(tilt >= 18 && tilt < 62, `the short hold reaches only the first drain range: ${tilt}`);
+        shortAngle = await angle();
       });
-      assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
-      assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-spills-right.png` });
-    });
+      short = await level();
+      await page.clock.runFor(640);
+      assert.equal(await angle(), 0, "the bottle returns upright before the next hold");
+      assert.equal(await level(), short, "water stops draining while the bottle returns upright");
+      await holdShell(page, "vt-water-drain", 0, async () => {
+        await page.clock.runFor(560);
+        assert(await liveTilt() >= 62, "the long hold reaches the stronger drain range");
+        longAngle = await angle();
+        const spill = await page.locator(".vtc-w-spill").evaluate(path => {
+          const matrix = path.transform.baseVal.consolidate()?.matrix;
+          const width = path.getBBox().width;
+          const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction-bands");
+          return { mouth: matrix?.e, right: matrix?.a * width, upright: path.ownerSVGElement.viewBox.baseVal.width / 2,
+            gap: gauge.getBoundingClientRect().left - path.getBoundingClientRect().right };
+        });
+        assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
+        assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-spills-right.png` });
+      });
+    } finally { await page.clock.resume(); }
     assert(shortAngle > 0 && longAngle > shortAngle + 3, `the bottle tilts farther right: ${shortAngle}° → ${longAngle}°`);
     await page.waitForFunction(() => document.querySelector('#screen [data-test="water-step"]').dataset.flow === "stopped");
     const drained = await level();
