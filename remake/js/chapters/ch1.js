@@ -269,8 +269,13 @@ export async function resumeGame() {
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");
   if (state.chapter === 5) return resumeChapterModule(() => import("./ch5.js"), m => m.resumeChapterFive(), "第5章へ戻っています…");
   // 第1章の保存からの再開も決まった場面: プレイヤーの既定では漫画のロード画面を出してから続ける（core/ui.js）。
-  await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
-    ? withMinigameStyles("tournament") : null, "続きを準備しています…");
+  try {
+    await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
+      ? withMinigameStyles("tournament") : null, "続きを準備しています…");
+  } catch {
+    // 優勝発表のスタイルを取得できなくても、タイトルを片付けたまま止めない。
+    return showResumeError();
+  }
   if (state.phase === "cleared") return showClear();
   if (state.phase === "aftermath") return finishAfterTournament();
   // 第1章の制作途中は保存しない。大会本体のLOADは当日冒頭から入場と一台をやり直す。
