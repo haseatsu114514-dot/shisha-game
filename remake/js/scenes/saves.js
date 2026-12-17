@@ -2,14 +2,14 @@
 import { modal } from "../core/ui.js";
 import { SCHEMA, autoSaveResult, loadFromSlot, peekResumeSaveEntry } from "../core/state.js";
 import { cycleBadgeText } from "../core/cycle-display.js";
-import { chapterDay } from "../core/chapter-clock.js";
+import { chapterDayTitle } from "../core/chapter-clock.js";
 
 /** タイトルの「つづきから」に添える章・日付・時間帯。 */
 export function saveHeadline(data) {
   if (!data?.day || (Number(data.schema) || 0) > SCHEMA) return "";
   const badge = cycleBadgeText(data);
   const time = data.phase === "daily" ? (data.slot >= 1 ? "・夜" : "・昼") : "";
-  return `${badge ? badge + "・" : ""}第${data.chapter || 1}章　DAY ${chapterDay(data)}${time}`;
+  return `${badge ? badge + "・" : ""}第${data.chapter || 1}章　${chapterDayTitle(data)}${time}`;
 }
 
 /** 保存できる場面では、AUTOへの保存成功か明示的な破棄を待ってから場面を終了する。

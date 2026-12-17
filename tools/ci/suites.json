@@ -688,6 +688,13 @@
       "run": ["node remake/test/ch5_dubai_night.mjs"]
     },
     {
+      "id": "departure-day-label",
+      "title": "Departure prep period shows '出発前 N日目' instead of DAY N in save headline and vertical map (#5658)",
+      "kind": "quick",
+      "paths": ["remake/js/scenes/saves.js", "remake/js/looks/vertical/map.js", "remake/js/core/chapter-clock.js", "remake/test/departure_day_label.mjs"],
+      "run": ["node --experimental-vm-modules remake/test/departure_day_label.mjs"]
+    },
+    {
       "id": "growth-levelup-browser-1",
       "title": "Growth HUD gauge, EXP chip, night level-up and hidane badge (?growth=1), part 1/2",
       "kind": "browser",

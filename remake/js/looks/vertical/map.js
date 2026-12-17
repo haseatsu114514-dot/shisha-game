@@ -13,6 +13,7 @@ import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
+import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
@@ -878,7 +879,7 @@ export function createMapScene(frame) {
     // 上の表示: 章・日付・レベル・体力・お金（VPL16）
     const gauge = growthEnabled() && state ? gaugeInfo(growthView()) : null;
     frame.setHud("map", {
-      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `DAY ${hud.day}${hud.night ? "・夜" : ""}` : "",
+      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `${chapterDayTitle(state)}${hud.night ? "・夜" : ""}` : "",
       level: gauge?.level || 0, xp: gauge?.now ?? 0,
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
