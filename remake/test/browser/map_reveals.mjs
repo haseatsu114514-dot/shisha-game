@@ -117,7 +117,7 @@ try {
       // 選択状態の置き場はモードで違う（行き先モードは dataset.selectedSpot、ピンモードは .sel）ので、
       // 本編の縦マップと look_vertical が読むのと同じ式で見る（CI の fixture サーバではピンモードになる）。
       assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot), 'choizap');
-      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使える無人ジム'), 'the new spot card shows its desc');
+      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使えるジム。アプリでセルフ受付。'), 'the new spot card shows its desc');
       results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true });
       console.log(`PASS unlock: ${name}`);
       await context.close();

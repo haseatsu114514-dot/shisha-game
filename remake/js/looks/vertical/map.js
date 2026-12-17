@@ -62,8 +62,8 @@ function facilitySummary(category) {
   switch (category) {
     case "gym":
       return state?.flags?._gym_member
-        ? `運動で魅力が伸びる。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
-        : "初回は会員登録。\n運動で魅力が伸びる。";
+        ? `運動で経験値を獲得。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
+        : "入会時に4,000円。\n運動で経験値を獲得。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
     case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";

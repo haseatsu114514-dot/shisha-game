@@ -88,7 +88,7 @@ export const SPOTS = [
     first: "ch1_choizap_first", bg: "bg_choizap",
     pool: ["choizap_lesson", "choizap_scenery", "choizap_mirror", "choizap_dumbbell", "choizap_stretch", "choizap_posture", "choizap_oldman", "choizap_minto"],
     nightPool: ["venue_choizap_night", "venue_choizap_night_c", "venue_choizap_night_b", "venue_choizap_night_d"],
-    desc: "昼夜使える無人ジム。入会はアプリから。" },
+    desc: "昼夜使えるジム。アプリでセルフ受付。" },
   { id: "c_station", kind: "spot", label: "C.STATION", area: "大会運営", x: 54, y: 66, theme: "stadium", glyph: "C", cost: 2500, requiresMet: "naru", stat: "insight", stamina: -16,
     first: "ch1_c_station_visit", pool: ["cs_staff_greeting", "cs_customer_rumor", "cs_stage_setup", "cs_regular_chat", "cs_sensu_glimpse", "cs_kemuri_solo", "cs_uezono_taste", "cs_pakki_rehearsal", "cs_prep_line"], bg: "bg_c_station",
     desc: "大会を運営するチェーン店。噂も集まる。" },
@@ -844,6 +844,8 @@ export async function visitSpot(spot) {
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
   const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
+  // 入会を見送った時はトレーニングしていない。体力・訪問記録・行動枠・経験値を精算せず地図へ戻る。
+  if (spot.id === "choizap" && !owner.flags._gym_member) return false;
   if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "c_station" });
   addStamina(spot.stamina || 0);
   (state.spotVisits ||= {})[spot.id] = n;
