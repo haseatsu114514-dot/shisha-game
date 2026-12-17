@@ -472,8 +472,12 @@ for (const id of ["tsumugi", "minto"]) {
   tokyo.flags._ch2_region = "tokyo";
   lover(tokyo, 30, "mashiro");
   tokyo.flags._mashiro_time = { count: 1, day: 40 };
-  tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2"];
+  tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2", "lover_mashiro_lv2_b"];
   assert.match(relationshipStatus("mashiro").hint, /今日は一緒に過ごした。また別の日にmukaiで/);
+  // #5622: Lv2の後編（lover_mashiro_lv2_b）だけ未読なら、当日まだ mukai で読めるため「また別の日」と案内しない。
+  tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2"];
+  assert.match(relationshipStatus("mashiro").hint, /mukaiの「ましろちゃんと過ごす」で、二人の時間を/);
+  assert.ok(!relationshipStatus("mashiro").hint.includes("また別の日"), "後編が未読の日は別の日と断定しない");
   // 節目が残っている日は、同日に過ごした後でも mukai の枠が開くため通常の案内を保つ。
   tokyo.loverEventsSeen = ["lover_mashiro_lv1"];
   assert.match(relationshipStatus("mashiro").hint, /mukaiの「ましろちゃんと過ごす」で、二人の時間を/);
