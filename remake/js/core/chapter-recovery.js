@@ -1,7 +1,26 @@
 import { ChapterSaveError, isChapterStart } from "./chapter-save.js";
-import { readSlot, requestResumeOnBoot, restartChapterFromSave, SAVE_SLOTS, state } from "./state.js";
+import {
+  currentAutoSaveSource, flushPendingSave, readSlot, readSlotRaw, requestResumeOnBoot,
+  restartChapterFromSave, SAVE_KEY, SAVE_SLOTS, state,
+} from "./state.js";
+import { isDynamicImportFailure } from "./stale-module-recovery.js";
 import { modal, toast } from "./ui.js";
 import { el } from "./util.js";
+
+// 章内で拾った import 失敗は全体の unhandledrejection に届かず、同じ文書では失敗が残る（#5660）。
+// 台本・CSS 等はその場で再試行。JS のときだけボタンを押してから文書を読み直し、起動時の版確認に任せる。
+export function chapterRetryAction(error, retry) {
+  if (!isDynamicImportFailure(error)) return retry;
+  let reloading = false;
+  return () => {
+    if (reloading) return;
+    reloading = true;
+    // 途中の state を保存せず、最後の確定済みの区切りだけを使う。別タブとの競合時はタイトルへ。
+    const source = flushPendingSave() && currentAutoSaveSource();
+    if (source && readSlotRaw(SAVE_KEY) === source) requestResumeOnBoot();
+    location.reload();
+  };
+}
 
 /** 保存検査のエラーだけ、理由を保管して章のエラーカードに復帰操作を足す。 */
 export function chapterRecoveryActions(error, session, button, validateStart) {

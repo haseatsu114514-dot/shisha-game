@@ -7,7 +7,7 @@ import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
-import { chapterRecoveryActions } from "../core/chapter-recovery.js";
+import { chapterRecoveryActions, chapterRetryAction } from "../core/chapter-recovery.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { awardSceneExp, consultLessons, readyLessons } from "../core/growth.js";
@@ -877,7 +877,7 @@ async function trainInTokyo(owner, windowId) {
 function renderError(owner, error) {
   hud(owner);
   card(owner, "error", "東京編を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。読み終えた場面から再開できます。", [
-    button(owner, "もう一度読み込む", "reload", () => state.chapter === 3 ? resumeChapterThree() : beginChapterThree(), true),
+    button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => state.chapter === 3 ? resumeChapterThree() : beginChapterThree()), true),
     ...chapterRecoveryActions(error, owner, button, chapterThreeProgress),
   ]);
 }
