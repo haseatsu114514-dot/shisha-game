@@ -8,6 +8,7 @@ import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
+import { guardCompletionCardInput } from "../chapters/completion-card-input.js";
 import { makiTitle } from "../axe-rush/title.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { showHud } from "./hud.js";
@@ -99,6 +100,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     syncPlayTiers(owner);
     let tier = defaultTier(owner, "axe");
     const mode = await new Promise(resolve => {
+      // 会話を送った指の click が有料プレイに届かないよう、章クリア時と同じくメニュー上で押したボタンだけを受け付ける。
+      guardCompletionCardInput(host);
       host.hidden = false;
       let lessonOpen = false, gearOpen = false, picked = false;
       const pick = value => { if (!lessonOpen && !gearOpen && !picked) { picked = true; resolve(value); } };
