@@ -124,7 +124,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
       arrivals.markArrival(venue, owner);
     }
     if (!owner.trpg?.club?.founded) {
-      const [{ loadTrpgClubResources }, { playTrpgClubFounding }] = await Promise.all([
+      const [{ loadTrpgClubResources, loadTrpgShelf }, { playTrpgClubFounding }] = await Promise.all([
         import("../trpg/index.js"), import("../trpg/club-event.js"),
       ]);
       let resources;
@@ -135,7 +135,9 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
       }
       const ready = await playTrpgClubFounding({ getState: () => state, ...resources, play, save,
         signal: abort.signal, isCurrent: () => currentVisit() && host.isConnected });
-      if (!ready) return { completed: false };
+      if (!ready || !alive()) return { completed: false };
+      // 部活の設立に使った目録を、本棚でもそのまま使う。
+      library = await loadTrpgShelf({ signal: abort.signal, shared: resources });
     } else if (introduced && !arrivals.arrivalsOff() && !arrivals.arrivalGreeted(venue, owner)) {
       // 夜は、今夜そのまま卓を囲める時だけ席へ案内する（予定がある・顔ぶれや本が足りない夜は、その話にする）。
       // 本棚の資料はここで読み、そのまま本棚の画面へ渡す（二度読まない）。読めなければ本棚の画面が読み直す。

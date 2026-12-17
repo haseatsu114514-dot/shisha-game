@@ -44,6 +44,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   let justFounded = false; // 設立した直後だけ、気づけば部長になっていた場面を出す
   let foundingChoice = null;
   let disposed = false, resources = null, busy = false, completed = false, root = null, entrance = null, lastGain = null;
+  let lastBook = null; // しおりの開き直し用。入店中の直近1冊の台本だけで、配役・判定・セーブ状態は持たない。
   let shelfBook = null; // 開いている見開きの本（id）。描き直しても同じ見開きに戻す
   let resolveFinished;
   const finished = new Promise(r => { resolveFinished = r; });
@@ -66,7 +67,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
   };
   function close() {
     if (disposed) return;
-    disposed = true; abort.abort(); sampleCache.clear(); root?.remove(); entrance?.cancel();
+    disposed = true; abort.abort(); lastBook = null; sampleCache.clear(); root?.remove(); entrance?.cancel();
     signal?.removeEventListener("abort", close);
     resolveFinished({ completed });
   }
@@ -467,7 +468,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     lastGain = null;
     try {
       let sessionResources = resources;
-      if (!scenario.dialogues) {
+      if (lastBook?.scenario.id === scenario.id) {
+        sessionResources = lastBook;
+        scenario = lastBook.scenario;
+      } else if (!scenario.dialogues) {
         root = el("div.trpg-loading", [
           el("p", { role: "status", text: "選んだ物語を読み込んでいます…" }),
           el("button.trpg-button", { type: "button", text: closeLabel, onclick: close, dataset: { test: "trpg-campaign-close" } }),
@@ -478,6 +482,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         });
         if (disposed || getState() !== state) { close(); return; }
         scenario = sessionResources.scenario;
+        // 任意ファイルが欠けた卓のまま固定しない。次は再読み込みして復旧できるようにする。
+        const { catalog, tableTalk, tutorialLines, costumeFrames } = sessionResources;
+        if ((!catalog.tableTalk || Object.keys(tableTalk).length) && (!catalog.tutorial || tutorialLines.length)
+          && Object.keys(costumeFrames).length) lastBook = sessionResources;
       }
       const table = materializeTrpgCast(scenario, cast.assignments);
       await runTrpg(host, { resources: { ...sessionResources, scenario: table }, signal: abort.signal, seed, sampleCache,
