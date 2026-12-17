@@ -2770,14 +2770,18 @@ html:root .trpg-root .trpg-roll-show[data-tone="critical"] .trpg-rs-tint { backg
 html:root .trpg-root .trpg-roll-show[data-tone="mixed"] .trpg-rs-tint { background: radial-gradient(ellipse 65% 58% at 50% 46%, #6ff0b04d 0%, transparent 70%); mix-blend-mode: screen; }
 html:root .trpg-root .trpg-roll-show[data-tone="trouble"] .trpg-rs-tint { background: radial-gradient(ellipse 70% 70% at 50% 46%, #6a1e0e55 0%, #1a0603d9 100%); }
 html:root .trpg-root .trpg-roll-show[data-tone="fumble"] .trpg-rs-tint { background: radial-gradient(ellipse 70% 70% at 50% 46%, #1b2a5566 0%, #03060ff0 100%); backdrop-filter: grayscale(.8); -webkit-backdrop-filter: grayscale(.8); }
-/* 後光: 成功・クリティカルで、合計の後ろの光の筋が回る。 */
+/* 後光: 成功・クリティカルで、合計の後ろに各色（--rs）の光の筋が回る。
+   集中線と同じく、回転する後光と20の目は円周の破線で角度を保つ。 */
 html:root .trpg-root .trpg-roll-show .trpg-rs-rays {
   position: absolute; left: 50%; top: 44%; width: 1900px; height: 1900px; margin: -950px 0 0 -950px; border-radius: 50%; opacity: 0; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rs) 70%, transparent) 0deg 6deg, transparent 6deg 15deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='37' fill='none' stroke='%23ffcf4a' stroke-width='74' transform='rotate(-90)' pathLength='360' stroke-dasharray='6 9' stroke-opacity='.7'/%3E%3C/svg%3E");
   -webkit-mask-image: radial-gradient(circle, #000 0%, #000a 22%, transparent 60%); mask-image: radial-gradient(circle, #000 0%, #000a 22%, transparent 60%);
   mix-blend-mode: screen; animation: trpg-rs-turn 16s linear infinite;
 }
-html:root .trpg-root .trpg-roll-show[data-tone="critical"] .trpg-rs-rays { animation-duration: 6s; }
+html:root .trpg-root .trpg-roll-show[data-tone="critical"] .trpg-rs-rays {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='37' fill='none' stroke='%23ffe36e' stroke-width='74' transform='rotate(-90)' pathLength='360' stroke-dasharray='6 9' stroke-opacity='.7'/%3E%3C/svg%3E");
+  animation-duration: 6s;
+}
 @keyframes trpg-rs-turn { to { rotate: 360deg; } }
 /* 集中線: 漫画の「ドン！」の線。細い線が中心へ向かい、コマ送りでちらつく。
    WebKit の全面円錐グラデーション再描画を避ける。SVG の太い破線を円周360で指定し、
@@ -2917,7 +2921,7 @@ html:root .trpg-root .trpg-roll-show[data-phase="verdict"] .trpg-rs-die[data-hel
 /* 20の目: 金に燃え、後ろに後光。 */
 html:root .trpg-root .trpg-roll-show .trpg-rs-halo {
   position: absolute; inset: -45%; opacity: 0; z-index: -1; border-radius: 50%; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, #ffe08a 0deg 5deg, transparent 5deg 14deg), radial-gradient(circle, #fff6c2 0%, #ffbf3c88 30%, transparent 62%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Ccircle r='37' fill='none' stroke='%23ffe08a' stroke-width='74' transform='rotate(-90)' pathLength='360' stroke-dasharray='5 9'/%3E%3C/svg%3E"), radial-gradient(circle, #fff6c2 0%, #ffbf3c88 30%, transparent 62%);
   -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 64%); mask-image: radial-gradient(circle, #000 18%, transparent 64%);
   animation: trpg-rs-turn 5s linear infinite; mix-blend-mode: screen;
 }
@@ -5283,7 +5287,8 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 /* Illustrated tabletop edition. Keep the established 1280×720 stage and typeface. */
 .trpg-root { --accent: #e7c896; --accent-dark: #4c6b68; --muted: #bdc7c3; background: radial-gradient(ellipse at 8% 0%, #344747 0%, transparent 55%), linear-gradient(130deg, #1c2b2d, #111b23); }
 .trpg-root[data-theme="shark"] { --accent: #eead8c; --accent-dark: #466a7c; background: radial-gradient(ellipse at 80% 0%, #324658 0%, transparent 55%), linear-gradient(135deg, #182e36, #111b23); }
-.trpg-root::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 3px, #a5b6b402 3px 4px); }
+/* 本棚の再表示で全面の反復グラデーションを描き直さず、下端から4pxずつ同じ横線を敷く。 */
+.trpg-root::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, transparent 0 3px, #a5b6b402 3px 4px) 0 100% / 100% 4px; }
 .trpg-button { border-color: #72958c6b; border-radius: 6px; background: #193338; box-shadow: 0 2px 0 #0003; transition: background .15s, border-color .15s, transform .15s; }
 .trpg-button:hover:not(:disabled) { background: #3b5655; border-color: var(--accent); transform: translateY(-1px); }
 .trpg-button:active:not(:disabled) { transform: translateY(1px); }
