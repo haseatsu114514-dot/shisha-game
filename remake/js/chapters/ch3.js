@@ -381,7 +381,7 @@ async function readDialogueScene(owner, scene) {
   // 旧台本に仮置きされた tonari 等の metadata.bg は、東京の場面へ持ち込まない。
   const dialogue = { ...source, metadata: { ...source.metadata, bg: "" } };
   const restoreMeeting = meetingCheckpoint(dialogue);
-  const background = bgUrl(scene.bg, timeOfDay());
+  const background = bgUrl(scene.bg, source.bgTime ?? timeOfDay());
   // 行き先を決めた時点で前のカードを外し、背景待ちを同じ自由時間と誤認させない（背景は標準の幕で替える）。
   showScreen("none", null);
   hud(owner);

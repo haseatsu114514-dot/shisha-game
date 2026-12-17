@@ -86,6 +86,11 @@ export async function runChapterThreeService(value, { read, adjust, save, isCurr
 export function chapterThreeWorkDialogue(value, source) {
   const record = chapterThreeWork(value), service = chapterThreeService(value);
   const branch = key => source.branches?.[key] || [];
+  // mukaiの寄り道は昼も夜も選べる。時計と出だしが合わない時だけ、回想の一行と冒頭の窓の明るさを替える（#5589）。
+  if (source.dialogue_id === "ch3_mukai_breaker" && value.slot === 0)
+    return { ...source, bgTime: "night", lines: [...branch("recall_night"), ...source.lines] };
+  if (source.dialogue_id === "ch3_mukai_wrong_beans" && value.slot === 1)
+    return { ...source, bgTime: "day", lines: [...branch("recall_morning"), ...source.lines] };
   let before = [], notes = [], serviceNote = [];
   if (source.dialogue_id === "ch3_daily_cup_1" && ["tea", "sit"].includes(record?.rest))
     before = branch(`rest_${record.rest}_echo`);

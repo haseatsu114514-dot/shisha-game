@@ -104,11 +104,12 @@ const TALKS = Object.freeze({
   practice: ["ch4_practice_hall_1", "ch4_practice_hall_2", "ch4_practice_hall_3", "ch4_practice_hall_4", "ch4_practice_hall_5", "ch4_practice_hall_6",
     "ch4_practice_hall_7", "ch4_practice_hall_8"],
 });
-// 再訪の会話の背景（行き先の既定と違う場面だけ）。なるの2回目は練習会場、3回目はクリーク沿い、7回目は夜のロビー（地の文が夜）。
+// 再訪の会話の背景。なるの2回目は練習会場、3回目はクリーク沿い、7回目は訪れた時間帯の宿のロビー。
 const TALK_BG = Object.freeze({
   ch4_naru_dubai_1: CH4_PLACE_BG.inn, ch4_naru_dubai_2: CH4_PLACE_BG.venue, ch4_naru_dubai_3: "bg_dubai_street_night",
   ch4_naru_dubai_4: CH4_PLACE_BG.inn, ch4_naru_dubai_5: CH4_PLACE_BG.inn, ch4_naru_dubai_6: CH4_PLACE_BG.inn,
-  ch4_naru_dubai_7: "bg_dubai_inn_night", ch4_naru_dubai_8: CH4_PLACE_BG.inn, ch4_naru_dubai_9: CH4_PLACE_BG.inn, ch4_naru_dubai_10: CH4_PLACE_BG.inn,
+  get ch4_naru_dubai_7() { return timeOfDay() === "night" ? "bg_dubai_inn_night" : CH4_PLACE_BG.inn; },
+  ch4_naru_dubai_8: CH4_PLACE_BG.inn, ch4_naru_dubai_9: CH4_PLACE_BG.inn, ch4_naru_dubai_10: CH4_PLACE_BG.inn,
   // 11 はスークの服屋、12〜14 は宿（13 は宿の近くのスーパーから宿の給湯器へ戻る）
   ch4_naru_dubai_11: CH4_PLACE_BG.souq, ch4_naru_dubai_12: CH4_PLACE_BG.inn, ch4_naru_dubai_13: CH4_PLACE_BG.inn, ch4_naru_dubai_14: CH4_PLACE_BG.inn,
   ch4_practice_hall_1: CH4_PLACE_BG.venue, ch4_practice_hall_2: CH4_PLACE_BG.venue,
@@ -838,7 +839,12 @@ async function orderAtCafe(entry, owner) {
   const id = resolveCafeOrder(state, pick) || CAFE_MENU[0].id;
   const scene = DB.dialogues[tasteScene(state, id)];
   if (!scene?.lines?.length) return true; // 台本が無い時も来店そのものは済んでいる
-  const lines = pick === OMAKASE ? [{ speaker: "", face: "", text: OMAKASE_LINE[entry.place] }, ...scene.lines] : scene.lines;
+  // 味わいの冒頭は自分で品を選ぶ一行。おまかせでは店員が選ぶ描写に替え、注文を重ねない。
+  const lines = pick === OMAKASE ? [
+    { speaker: "", face: "", text: OMAKASE_LINE[entry.place] },
+    { speaker: "", face: "", text: `選ばれたのは、${CAFE_MENU.find(item => item.id === id).label}だった。` },
+    ...scene.lines.slice(1),
+  ] : scene.lines;
   if (!await readPlain({ ...scene, lines }, entry.preview, owner)) return false;
   recordCafeOrder(state, id);
   return true;
