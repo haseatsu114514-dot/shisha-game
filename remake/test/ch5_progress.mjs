@@ -42,7 +42,9 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.ok(!rio.branches.early.some(line => line.type === "show_cg"), "the ring still stays off the schedule visit");
   const ten = files.ending.find(scene => scene.dialogue_id === "ending_ten_years");
   const tenText = ten.lines.map(line => line.text || "").join("\n");
-  assert.match(tenText, /お菓子のパティスリーとして大成してる/);
+  assert.match(tenText, /スミさんから継いだtonari/);
+  assert.match(tenText, /なるは、パティスリーで腕を振るってるらしい。/);
+  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*貝殻のふち/);
   assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
   assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
