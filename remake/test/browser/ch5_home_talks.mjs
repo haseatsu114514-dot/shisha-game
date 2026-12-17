@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { suite, baseURL, pickMapPin } from "./support.mjs";
 import { travelToCity } from "./station_helpers.mjs";
 
+const enableDataSaver = () => Object.defineProperty(navigator.connection, "saveData", { value: true });
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 const mapReady = (page, { day, slot, region = "home" } = {}) => page.waitForFunction(([day, slot, region]) => {
@@ -288,12 +289,20 @@ await suite("ch5-home-talks", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
+    // 省データ環境ではタイトル先読みなしで、相席できるかを判定する前に台本を取得する。
+    await page.addInitScript(enableDataSaver);
     await page.reload();
+    await page.route("**/hiyori.json*", route => route.fulfill({ status: 503 }), { times: 1 });
     await page.locator(dt("vt-title-continue")).click();
     await page.evaluate(async () => {
       const vn = await import("./js/vn/engine.js");
       vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
     });
+    await page.locator(dt("vt-ch5-hiyori-retry")).waitFor();
+    const before = await get(page);
+    assert.deepEqual([before.day, before.slot, before.affinity.hiyori], [60, 1, 41]);
+    assert(!before.flags._hiyori_tonari_followup_done);
+    await page.locator(dt("vt-ch5-hiyori-retry")).tap();
     await page.locator(dt("vt-pin-tonari")).click();
     const seat = page.locator(dt("vt-ch5_tonari_hiyori"));
     await seat.waitFor();
@@ -310,11 +319,13 @@ await suite("ch5-home-talks", async check => {
     assert.equal(state.flags._hiyori_encounter_day, "5:60", "one seat a night");
     assert(state.affinity.hiyori > 41, "the event's own affinity, as in chapters 1-2");
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    ignoreFailedResource: failure => /^503 .*\/hiyori\.json(?:\?|$)/.test(failure),
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, pageReadySelector: dt("vt-title-continue") });
 
   // RMC06: tonariでの再会より前も、第1・2章と同じ道筋で進む。スミさんの話（「スミさんと話す」）→ 地元の夜の店の相席（伝言）
   await check("hiyori-before-the-reunion-continues-in-chapter-five-vertical", async page => {
     page.setDefaultTimeout(30000);
+    await page.addInitScript(enableDataSaver);
     const continueGame = async () => {
       await page.reload();
       await page.locator(dt("vt-title-continue")).click();
@@ -370,7 +381,8 @@ await suite("ch5-home-talks", async check => {
     });
     assert(spot && spot !== "shop", `hiyori drops by a shop on the chapter 5 map: ${spot}`);
     await continueGame();
-    await page.locator(`[data-test="pin-${spot}"] .pin-person[alt="ひより"]`).waitFor({ state: "attached" });
+    // 縦地図は店主以外を「+1」にまとめる。実際に選べるピンの在店者を確認する。
+    assert.match(await page.locator(dt(`vt-pin-${spot}`)).getAttribute("aria-label"), /在店：.*ひより/);
     await clearLog(page);
     await pickMapPin(page, spot);
     await page.locator(dt("vt-a")).tap();
