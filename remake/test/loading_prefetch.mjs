@@ -82,6 +82,25 @@ console.log('image preparation: PASS (abort, timeout, queued load, decoded reten
   await warmInBackground([() => { throw Error('offline'); }, () => starts.push(3)], { yieldTask: async () => {} });
   assert.deepEqual(starts, [1, 3], 'optional failure does not stop later tasks');
 }
+
+// saveData (#5636): plain (heavy) tasks are skipped, but light data tasks
+// still warm — and a heavy task before a light one must not drop it.
+{
+  const ran = [];
+  await warmInBackground([
+    () => ran.push('heavy-first'),
+    { light: true, run: () => ran.push('light-data') },
+    () => ran.push('heavy-image'),
+    { light: true, run: () => ran.push('light-module') },
+  ], { saveData: () => true, yieldTask: async () => {} });
+  assert.deepEqual(ran, ['light-data', 'light-module'], 'saveData warms light data only');
+  await warmInBackground([
+    () => ran.push('normal-heavy'),
+    { light: true, run: () => ran.push('normal-light') },
+  ], { saveData: () => false, yieldTask: async () => {} });
+  assert.deepEqual(ran.slice(2), ['normal-heavy', 'normal-light'], 'normal mode warms everything in order');
+}
+console.log('save-data light warming: PASS (heavy skipped, light warmed, order kept)');
 console.log('background preparation: PASS (yield, serial, stale, hidden, save-data, failure)');
 
 // The actual race loader used by the race entrance (visit/page) must share UI art as well as
