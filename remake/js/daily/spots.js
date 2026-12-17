@@ -844,6 +844,8 @@ export async function visitSpot(spot) {
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
   const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
+  // 入会を見送った時はトレーニングしていない。体力・訪問記録・行動枠・経験値を精算せず地図へ戻る。
+  if (spot.id === "choizap" && !owner.flags._gym_member) return false;
   if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "c_station" });
   addStamina(spot.stamina || 0);
   (state.spotVisits ||= {})[spot.id] = n;
