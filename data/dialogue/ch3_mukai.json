@@ -1586,7 +1586,16 @@
           "face": "",
           "text": "誰も何も言わなかった。ボトルの低い音だけが、店の中に続いていた。"
         }
-      ]
+      ],
+      "branches": {
+        "recall_night": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ボトルの水音を聞いて、あの晩のことを思い出した。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_mukai_wrong_beans",
@@ -1708,6 +1717,10 @@
           "text": "夜に飲めるんなら、帰りにも寄ろうかね"
         },
         {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_mukai_shop.png"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "その日の夜は、いつもより客が三人多かった。みんな、貼り紙を見たと言った。"
@@ -1744,6 +1757,13 @@
         }
       ],
       "branches": {
+        "recall_morning": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "コーヒーの香りがした。今朝のムカイさんの顔が浮かんだ。"
+          }
+        ],
         "beans_rest": [
           {
             "speaker": "hajime",

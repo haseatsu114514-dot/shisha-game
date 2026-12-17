@@ -16,7 +16,7 @@ const preserved = value => { const copy = structuredClone(value); delete copy.fl
 const care = (score = 85, extra = {}) => ({ careHistory: [{ score, coals: 2, over: false, under: false }],
   careCoals: { place: "outer" }, ...extra });
 const all = {};
-for (const file of ["ch3_double_apple", "ch3_main", "ch3_rivals"])
+for (const file of ["ch3_double_apple", "ch3_main", "ch3_rivals", "ch3_mukai"])
   for (const d of JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${file}.json`, import.meta.url))).dialogues)
     all[d.dialogue_id] = d;
 const text = dialogue => dialogue.lines.map(line => line.text || "").join("\n");
@@ -49,6 +49,16 @@ const text = dialogue => dialogue.lines.map(line => line.text || "").join("\n");
   assert.deepEqual(value, before);
   assert.equal(recordChapterThreeServiceCare(value, care()), false);
   assert.deepEqual(value, before);
+}
+
+// #5589 昼夜が逆の時だけ、選択肢を含む元の台本の前に回想の一行を挟む。
+for (const [scene, slot, cue] of [[all.ch3_mukai_breaker, 0, /あの晩/], [all.ch3_mukai_wrong_beans, 1, /今朝/]]) {
+  const original = structuredClone(scene);
+  const recalled = chapterThreeWorkDialogue({ ...seed(), slot }, scene);
+  assert.match(recalled.lines[0].text, cue);
+  assert.equal(recalled.bgTime, slot === 0 ? "night" : "day");
+  assert.deepEqual(recalled.lines.slice(1), original.lines);
+  assert.deepEqual(chapterThreeWorkDialogue({ ...seed(), slot: 1 - slot }, scene), original);
 }
 
 // DAY4の二つの過ごし方は正誤や報酬なし。翌日へ、読了した回答だけが返る。
