@@ -2635,6 +2635,29 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(result.overflows, false);
   }, { ...TALL, pageEntry: entry });
 
+  await check("lime-name-emoji-only-shows-in-sheet", async (page) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { chapter: 2, day: 20, slot: 0, phase: "daily", _lime_tut: 1, _lime_opened: true });
+      s.met.samechan = true;
+      s.flags._samechan_nickname_known = true;
+      s.contacts.push("samechan");
+      const msg = structuredClone(DB.lime.find(m => m.sender === "samechan"));
+      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+        read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      void openLime({ sender: "samechan" });
+    });
+    // 絵文字だけのアカウント名（サメちゃんの「🦈」）は正式な表示名なので、縦シートの名前欄でも消さずに出す（#5662）
+    const name = page.locator(".vt-sheet-host .s-lime-name").filter({ hasText: "🦈" }).first();
+    await name.waitFor();
+    assert.equal((await name.innerText()).trim(), "🦈");
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+
   for (const chapter of [1, 2]) await check(`tonari-work-on-map-ch${chapter}`, async page => {
     if (chapter === 1) await setupDaily(page);
     else {

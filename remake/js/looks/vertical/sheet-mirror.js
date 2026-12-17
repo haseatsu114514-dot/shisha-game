@@ -137,7 +137,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   }
 
   function textNode(src) {
-    const data = clean(src.data);
+    // 名前欄（.lime-name）は、絵文字だけの名前（サメちゃんの「🦈」）が正式な表示名なので飾り除去の対象にしない（#5662）
+    const data = src.parentElement?.classList?.contains("lime-name") ? String(src.data || "") : clean(src.data);
     let node = cache.get(src);
     if (!node || node.nodeType !== Node.TEXT_NODE) { node = document.createTextNode(data); cache.set(src, node); }
     else if (node.data !== data) node.data = data;
