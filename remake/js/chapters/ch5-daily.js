@@ -11,12 +11,12 @@
 // 各地の店めぐり帳（MGR）: 帳面の店で来店を終えると判子が押され、地域・全部がそろうとくじ券。LIMEの「店めぐり帳」で見る（chapters/ch5-shop-stamps.js）。
 import { addRoamerSpots } from "../daily/roamers.js";
 import { state, save, timeOfDay } from "../core/state.js";
-import { bgUrl, displayName, loadDeferredDialogues } from "../core/data.js";
-import { modal, toast, withSceneLoading } from "../core/ui.js";
+import { bgUrl, displayName } from "../core/data.js";
+import { modal, toast } from "../core/ui.js";
 import { addStamina } from "../core/stats.js";
 import { rescheduleInvitation } from "../daily/phone.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
-import { runDaily } from "../daily/calendar.js";
+import { runDaily, prepareHiyoriRoute } from "../daily/calendar.js";
 import { updateHud } from "../daily/hud.js";
 import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
@@ -176,28 +176,6 @@ export function chapterFiveDailyDefinition(io) {
   };
 }
 
-// ひよりは来店後だけでなく、地図の居場所・tonariの相席・スミさんの伝言の判定にも台本が必要。
-// タイトルで先読みしない環境でも、会ったことのある保存では最初の判定に間に合わせる。
-async function prepareHiyoriRoute(owner) {
-  while (state === owner && owner.met?.hiyori) {
-    try {
-      await withSceneLoading(loadDeferredDialogues(), "ひよりの会話を準備しています…");
-      return;
-    } catch {
-      if (state !== owner) return;
-      const retry = await modal({
-        title: "ひよりの会話を読み込めませんでした",
-        body: "地図へ進むと、次にセーブから再開するまでひよりの話はお休みです。",
-        options: [
-          { label: "もう一度読み込む", value: true, test: "ch5-hiyori-retry", primary: true },
-          { label: "地図へ進む", value: false, test: "ch5-hiyori-skip" },
-        ],
-      });
-      if (!retry) return;
-    }
-  }
-}
-
 /** 第5章の自由行動を日常ループで回す。勝負の日の朝（または LOAD）で戻る。 */
 export async function runChapterFiveDaily(io) {
   settleCateringWork(); // 翌朝・LOADでも前の予約を失効させない
@@ -210,7 +188,7 @@ export async function runChapterFiveDaily(io) {
   // 東京にいる保存の再開・LOAD: 最初の地図から、スティーブ・ヴォルクの締めくくりの「!」と MENU の案内を出せるよう台詞を先に読む。
   // ヌールに会っていれば（地元でもドバイでも）、MENU の締めくくり・告白の案内のためにカフェ・オアシスの台詞も先に読む
   const owner = state;
-  await Promise.all([preloadTokyoScenes(), preloadNoorScenes(), prepareHiyoriRoute(owner)]);
+  await Promise.all([preloadTokyoScenes(), preloadNoorScenes(), owner.met?.hiyori && prepareHiyoriRoute(owner)]);
   if (state !== owner) return;
   // 帰郷後の新事業は最初の依頼より先に相談する。旧海外セーブは帰国後のtonariで補完。
   if (!await introduceCateringBusiness() || state !== owner) return;
