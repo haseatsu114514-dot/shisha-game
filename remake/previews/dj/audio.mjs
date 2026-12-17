@@ -19,9 +19,10 @@ export function loadRecording(context, key, signal) {
   return cfg.synth ? renderEdm(context, cfg, signal) : decodeTrack(context, key, new URL('../../../assets/audio/dj/' + cfg.file, import.meta.url), signal, 'high');
 }
 
-async function loadDeck(context, key, signal) {
+async function loadDeck(context, key, signal, opening) {
   const cfg = TRACKS[key];
-  const buffer = await loadRecording(context, key, signal);
+  const buffer = opening && opening.sampleRate === context.sampleRate
+    ? opening : await loadRecording(context, key, signal);
   return { ...await buildBufferTrackData(buffer, cfg, signal), buffer, trimDb: cfg.trimDb };
 }
 
@@ -259,7 +260,11 @@ export class DJAudio {
   async decodeDeck(key) {
     const context = this.context;
     let t;
-    try { t = await this.loadTrack(context, key, this.loading.signal); }
+    // Reuse only the matching decoded opener, never a preview or a different party's track.
+    // Move it into the deck cache, so replacing the deck releases the PCM as usual.
+    const opening = this.openingRecording?.key === key ? this.openingRecording.buffer : null;
+    if (opening) this.openingRecording = null;
+    try { t = await this.loadTrack(context, key, this.loading.signal, opening); }
     catch (cause) {
       if (this.loading.signal.aborted) throw cause;
       throw new TrackLoadError(`${TRACKS[key].title} の音源を読み込めませんでした。`, { cause });
@@ -592,6 +597,7 @@ export class DJAudio {
     if (this.disposed) return;
     this.disposed = true; ++this.revision; this.stopPreview();
     this.loading.abort();
+    this.openingRecording = null;
     pauseMix(this.mix, this.now); this.clearVoices();
     this.cut = null; this.swell = null;
     this.cache.clear(); this.clips.clear(); this.tracks = [null, null];

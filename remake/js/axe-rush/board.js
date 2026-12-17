@@ -54,7 +54,7 @@ export function loadVenue() {
     venue = new Image();
     venue.src = new URL("../../axe-rush/lane.webp", import.meta.url);
   }
-  return venue.decode();
+  return venue;
 }
 
 function timber(c, lane) {

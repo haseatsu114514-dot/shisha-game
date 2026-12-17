@@ -61,6 +61,28 @@ async function audioFixture({ initiallyRunning = false } = {}) {
     frame(ms = 1500) { now += ms; frames.splice(0).forEach(fn => fn()); },
   };
 }
+// A fast menu → race transition must not leave the title MP3 downloading.
+// Do not discard a completed track or the one playing now.
+for (const loading of [true, false]) {
+  const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
+  audio.unlockAudio();
+  audio.playBgm("bgm_sand_title");
+  frame();
+  const title = media[0];
+  let cleared = false;
+  Object.assign(title, {
+    NETWORK_LOADING: 2, networkState: loading ? 2 : 1,
+    removeAttribute(name) { assert.equal(name, "src"); this.src = ""; },
+    load() { assert.equal(this.src, ""); cleared = true; },
+  });
+  audio.stopBgm(0, { cancelDownload: true });
+  audio.playBgm("bgm_sand_noor");
+  await flush();
+  assert.equal(cleared, loading);
+  assert.equal(title.paused, true);
+  assert.equal(media[1].src, "/bgm_sand_noor.mp3");
+  assert.equal(media[1].paused, false);
+}
 {
   const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
   audio.unlockAudio();

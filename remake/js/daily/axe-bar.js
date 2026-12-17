@@ -230,8 +230,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
     // The first paid throw at the bar starts with the owner's free one-throw lesson. Skipping it leads straight on.
     if (!owner.flags._axe_lesson_done) {
-      await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
-      if (!current()) return false;
+      const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
+      if (!current() || lesson.loadFailed) return false;
       owner.flags._axe_lesson_done = true;
       if (!available()) return false;
     }

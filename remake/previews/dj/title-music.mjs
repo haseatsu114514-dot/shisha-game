@@ -5,7 +5,7 @@ import { TRACKS } from './tracks.mjs';
 // can stay pending until a gesture, even if the player has left the title.
 export function titleMusic(button, getTrack, { volume, muted }, quiet = false) {
   button.hidden = muted || !volume || !globalThis.AudioContext;
-  let session;
+  let session, recording;
   function display(state, label) {
     button.dataset.state = state;
     button.querySelector('span').textContent = label;
@@ -13,7 +13,7 @@ export function titleMusic(button, getTrack, { volume, muted }, quiet = false) {
   }
   function stop() {
     session?.abort();
-    session = null;
+    session = recording = null;
     display('silent', '音を出す');
   }
   async function play() {
@@ -34,6 +34,7 @@ export function titleMusic(button, getTrack, { volume, muted }, quiet = false) {
       const key = getTrack();
       const buffer = await loadRecording(ctx, key, signal);
       if (signal.aborted) return;
+      recording = { key, buffer };
       const track = TRACKS[key], source = ctx.createBufferSource(), gain = ctx.createGain();
       source.buffer = buffer;
       source.loop = true;
@@ -57,5 +58,5 @@ export function titleMusic(button, getTrack, { volume, muted }, quiet = false) {
     if (quiet) stop(); else void play();
   });
   if (quiet) stop();
-  return { play, stop, get quiet() { return quiet; } };
+  return { play, stop, get recording() { return recording; }, get quiet() { return quiet; } };
 }

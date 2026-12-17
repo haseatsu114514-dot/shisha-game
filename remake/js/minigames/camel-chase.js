@@ -3,6 +3,7 @@
 import { config } from "../core/state.js";
 import { currentBgm, playBgm, requestedBgm, silenceBgm, stopBgm } from "../core/audio.js";
 import { buildVersioned } from "../core/asset-version.js";
+import { prepareImage } from "../core/loading-prefetch.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 
 // タイトル・大会選択・結果では、専用のタイトル曲（Suno生成・オーナー採用）を本編のBGMとして流す。
@@ -14,13 +15,11 @@ const assets = (name) => new URL("../../camel-astra/" + name, import.meta.url).h
 let loading;
 export function loadCamelArt() {
   if (!loading) {
+    // 走路と車は mountRace の createTrack がタイトル中に読み込む。
+    // そちらや結果の絵を待たず、表紙に失敗しても操作できるようにする。
     loading = Promise.all(
-      ["suv.webp", "sunset.webp", "hajime.webp", "dusk.webp", "cover.webp", "title.webp"].map((name) => {
-        const image = new Image();
-        image.src = assets(name);
-        return image.decode();
-      }),
-    ).catch(() => {
+      ["cover.webp", "title.webp"].map(name => prepareImage(assets(name), { timeoutMs: 3000 })),
+    ).then(() => undefined).catch(() => {
       loading = null;
     });
   }
@@ -47,6 +46,10 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
   let releaseSilence = silenceBgm({ ui: true });
   let menuBgm = false;
   const applyPhase = (phase) => {
+    // カットインとリザルトの絵は、実際にレースを選んだときだけ準備。開始は待たせない。
+    if (phase === "count") {
+      for (const name of ["hajime.webp", "dusk.webp"]) void prepareImage(assets(name), { signal }).catch(() => {});
+    }
     const menu = MENU_PHASES.has(phase);
     if (menu === menuBgm) return;
     menuBgm = menu;

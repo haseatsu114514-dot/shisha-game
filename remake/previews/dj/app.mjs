@@ -343,6 +343,8 @@ $('help').addEventListener('click', () => {
 function showTitle(visible) {
   cancelAnimationFrame(frame);
   const title = $('dj-title');
+  // DJ はタイトルと同じ曲から始まる。再生できた分だけを渡し、読込中や曲の変更時は従来どおり止める。
+  if (!visible && !title.hidden) audio.openingRecording = music.recording;
   title.hidden = !visible;
   updateMusic();
   for (const node of $('dj-stage').children) if (node !== title) node.inert = visible;

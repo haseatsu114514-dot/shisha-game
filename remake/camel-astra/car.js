@@ -2,9 +2,7 @@
 const hubs = [418, 1687];
 const width = 1984,
   height = 793;
-export function createCar(assets) {
-  const suv = new Image();
-  suv.src = assets("suv.webp");
+export function createCar(suv) {
   // 車内と顔の位置は車体の原画で固定し、声を出していない間だけ口を閉じる。
   const cheek = new Path2D("M675 248Q692 247 707 254L707 259L698 276Q685 281 675 270Z");
   const lips = new Path2D("M681 259Q693 260 700 264Q702 266 699 266Q691 263 681 262Q678 260 681 259Z");

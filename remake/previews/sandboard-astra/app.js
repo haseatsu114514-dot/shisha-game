@@ -39,6 +39,7 @@ function save() {
 sound.mute(state.muted);
 
 let mode, g, world, previous, result, record, unlocked;
+let preparing;
 let frame, last, countdown, beat, coast, accumulator, freeze, generation = 0;
 const held = new Map();
 const dt = 1/60;
@@ -58,6 +59,7 @@ function show(next, html) {
 }
 function home() {
   generation++;
+  preparing?.abort();
   sound.menu();
   play.hidden = true;
   world = g = null;
@@ -78,9 +80,10 @@ async function start(practice, retry = false) {
   if (!practice) previous = pack;
   play.hidden = true;
   show("loading",panel("準備中", "LOADING", '<button data-do="home">戻る</button>'));
+  const request = preparing = new AbortController();
   try {
     sound.start(who);
-    const art = await prepare(who);
+    const art = await prepare(who, request.signal);
     if (generation !== token) return;
     const course = practice ? practiceCourse() : buildCourse({ id: pack.id, tier });
     const rival = practice ? null : rivalRun(course,{ who,tier });
@@ -100,6 +103,9 @@ async function start(practice, retry = false) {
     console.error(err);
     sound.stop();
     show("error", panel("読込エラー","DESERT RIDE",'<button class="slab" data-do="home">メニューに戻る</button>'));
+  } finally {
+    request.abort(); // On failure, release the other in-flight pictures too.
+    if (preparing === request) preparing = null;
   }
 }
 function run() {
@@ -169,6 +175,9 @@ function tick(now) {
     const assist = g.course.practice && (canJumpBig(g) || canRecover(g) ||
       (g.airKind === "big" && g.air <= .5));
     accumulator += elapsed * (assist ? .4 : 1);
+    // 高リフレッシュ端末や練習のスロー中、物理更新のないコマで同じ砂丘を描き直さない。
+    // ジャンプやブーストは入力時に発生するので、次の物理更新を待たずに反映する。
+    const redraw = accumulator >= dt || g.events.length > 0;
     const input = {left:false,right:false};
     for (const key of held.values()) input[key] = true;
     while (accumulator >= dt && !g.finished) {
@@ -187,7 +196,7 @@ function tick(now) {
     g.events.length = 0;
     sound.update(g);
     if (g.finished) finish();
-    render();
+    if (redraw) render();
   }
   frame = requestAnimationFrame(tick);
 }
