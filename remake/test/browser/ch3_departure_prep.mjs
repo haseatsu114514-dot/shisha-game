@@ -3,7 +3,7 @@
 // （3日目の昼に耳鼻科、夜に出発前夜）→ 出発の朝の新幹線 → 東京DAY1の場面カード、を実UIで通す。
 // 途中で保存→リロードし、同じ日・同じ時間帯から再開することも確認する。章頭の回想と章題は ch2_tournament が見る。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -120,6 +120,43 @@ await suite("ch3-departure-prep", async check => {
     assert.match(await page.locator('[data-test="ch3-intro-scene"]').innerText(), /DAY 1/);
   });
 
+  await check("hiyori-tonari-before-tokyo-without-title-warmup", async page => {
+    await seed(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.state;
+      // 出発準備の2日目・夜。第2章までに仕事の相談と質問を読了、ピーチの話はまだ。
+      Object.assign(s, { phase: "daily", day: 30, slot: 1, contacts: ["sumi", "hiyori"] });
+      Object.assign(s.met, { hiyori: true, rio: true, sumi: true });
+      s.flags._ch3_prep.step = 4;
+      s.flags._ch3_intro.routeVersion = 3;
+      Object.assign(s.flags, { _morning_30: true, _vertical_map_tutorial_done: true, _intro_hiyori: true,
+        _hiyori_meeting_done: true, _hiyori_sumi_message_done: true, _hiyori_message_delivered: true,
+        _hiyori_cracks_done: true, _hiyori_clockout_done: true, _hiyori_tonari_return_done: true,
+        _hiyori_tonari_followup_done: true, _hiyori_tonari_afterwork_done: true, _hiyori_real_self_known: true,
+        _hiyori_work_talk_done: true, _hiyori_bond_question_done: true });
+      s.affinity.hiyori = 65;
+      s.romanceChoices.bond_q1_hiyori = { char: "hiyori", value: 1 };
+      core.save();
+    });
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).waitFor();
+    let requests = 0;
+    page.on("request", request => { if (/\/hiyori\.json(?:\?|$)/.test(request.url())) requests++; });
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await pickMapPin(page, "tonari");
+    assert.equal(await page.evaluate(() => !!window.__remake.DB.dialogues.hiyori_tokyo_contact?.lines.length), true);
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-tonari-customer")).tap();
+    await page.waitForFunction(() => window.__remake.state.slot !== 1 || window.__remake.state.day !== 30);
+    const state = await get(page);
+    assert.equal(state.flags._hiyori_peach_talk_done, true, "出発前の会話が通常の一服に化けない");
+    assert.equal(state.flags._hiyori_bond_finale_done, true);
+    assert.equal(requests, 1, "通話と出発前の相席で同じファイルを二度読まない");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: `${baseURL}?look=vertical`, pageReadySelector: dt("vt-title-continue") });
   // N3a: 準備期間の来店で、地元の常連が一度だけ送り出しの会話をする（2回目はいつもの来店）。
   await check("hometown-regular-send-off-talk-once", async page => {
     await seed(page, { regulars: true });

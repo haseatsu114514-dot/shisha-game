@@ -1,21 +1,21 @@
 import { spendableMoney } from "../core/travel-budget.js";
 // 日常パートの1日の流れ: 朝（DAYカード・LIME）→ 昼の行動 → 夜の固定イベント → 帰宅 → 翌朝。
 import { el, sleep, yen } from "../core/util.js";
-import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard } from "../core/ui.js";
+import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard, withSceneLoading } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
 import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
 import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
-import { DB, bgUrl, displayName } from "../core/data.js";
+import { DB, bgUrl, displayName, loadDeferredDialogues } from "../core/data.js";
 import { SE, playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
 import { initHud, showHud, updateHud, daysLeft, setPhoneBadge, presentSleepRecovery } from "./hud.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { runHomeShisha } from "./home-shisha.js";
 import { showSumiRigAtHome } from "./home-rig.js";
-import { axeBarDiscovered } from "../core/axe-bar-discovery.js";
+import { axeBarDiscovered, hiyoriFirstMeetingReady } from "../core/axe-bar-discovery.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
 import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
@@ -53,6 +53,29 @@ let onQuit = null;
 let queuedLimeSender = null;
 let dawnShownDay = null; // 夜明けの幕でDAYカードを見せた日（同じ日の朝のDAYカードを重ねない）
 const fixedNight = (day) => nightOccupied(chapterDef.nightEvents, day);
+
+// ひよりは来店後だけでなく、地図の居場所・tonariの相席・スミさんの伝言の判定にも台本が必要。
+// タイトルや章開始の先読みだけに頼らず、対象になって初めての地図では取得を待つ。初対面前は名前を出さない。
+export async function prepareHiyoriRoute(owner) {
+  const topic = owner.met?.hiyori ? "ひより" : "相席";
+  while (state === owner) {
+    try {
+      await withSceneLoading(loadDeferredDialogues(), `${topic}の会話を準備しています…`);
+      return;
+    } catch {
+      if (state !== owner) return;
+      const retry = await modal({
+        title: `${topic}の会話を読み込めませんでした`,
+        body: `地図へ進むと、次にセーブから再開するまで${topic}の話はお休みです。`,
+        options: [
+          { label: "もう一度読み込む", value: true, test: `ch${owner.chapter}-hiyori-retry`, primary: true },
+          { label: "地図へ進む", value: false, test: `ch${owner.chapter}-hiyori-skip` },
+        ],
+      });
+      if (!retry) return;
+    }
+  }
+}
 
 /**
  * 日常パート。章側は実装済みの最終日、街の選択と固有行動だけを差し替えられる。
@@ -101,7 +124,18 @@ export async function runDaily(def) {
   // 第2章の初日配達は章側で行動・帰店報告まで完了済み。
   // 日付だけを飛ばさず、通常日と同じ夜予定・帰宅・就寝を経て翌朝へ進む。
   if (def.startNextDay && chapterDay(state) === 1) { await endDay({ returnedToTonari: true }); save(); }
+  // 第1・2章の初対面は斧BARで目撃した翌日以降。同じセーブのまま翌日を迎えた場合も、
+  // 先読みが遅い／失敗したまま来店を精算しない。「地図へ進む」を選んだら毎朝は聞かない。
+  // 第4章ではドバイ出発前に限り、前章で「約束」を読んで締めくくりの前に中断した人が
+  // tonariで続きを読める。通常の送り出しは準備期間の別台本なので、この取得は要らない。
+  let checkHiyori = owner.chapter === 1 || owner.chapter === 2
+    || owner.chapter === 4 && def.departure && owner.flags._hiyori_promise_done && !owner.finales?.hiyori;
   while (state.day < finalDayAbs()) {
+    if (checkHiyori && hiyoriFirstMeetingReady(owner)) {
+      checkHiyori = false;
+      await prepareHiyoriRoute(owner);
+      if (state !== owner) return;
+    }
     syncNightQueue(chapterDef.nightEvents);
     if (!state.flags[`_morning_${state.day}`]) {
       state.flags[`_morning_${state.day}`] = true;
