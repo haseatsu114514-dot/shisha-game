@@ -122,6 +122,48 @@ await suite("desert-ride", async check => {
   }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
     pageReadySelector: ".conversation", viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
+  await check("sandboard-astra-high-refresh-course", async page => {
+    await page.evaluate(async () => {
+      const { config } = await import("./js/core/state.js");
+      Object.assign(config, { bgmVolume: 0, seVolume: 0 });
+    });
+    await page.locator('[data-do="practice"]').tap();
+    await page.locator("#lesson").waitFor();
+    await page.locator('[data-do="pause"]').tap();
+    const { draws, jump, idle } = await page.evaluate(() => {
+      // 最初の砂丘から1秒間、120 Hzの端末と同じ間隔で描画の機会を与える。
+      const ctx = document.querySelector("#dunes canvas").getContext("2d");
+      const image = ctx.drawImage, raf = window.requestAnimationFrame;
+      let next, count = 0;
+      window.requestAnimationFrame = cb => { next = cb; return 1; };
+      ctx.drawImage = function (source, ...args) {
+        if (source.src?.endsWith("/dunes.webp")) count++;
+        return image.call(this, source, ...args);
+      };
+      try {
+        document.querySelector('[data-do="resume"]').click();
+        const start = performance.now();
+        next(start);
+        count = 0;
+        for (let i = 1; i <= 120; i++) next(start + i * 1000 / 120);
+        const draws = count;
+        // 次の物理更新より先にタップが届いた場合を再現。
+        document.querySelector('[data-key="jump"]').click();
+        next(start + 1000);
+        const jump = count;
+        next(start + 1000);
+        return { draws, jump, idle: count };
+      } finally {
+        window.requestAnimationFrame = raf;
+        ctx.drawImage = image;
+      }
+    });
+    assert(draws >= 59 && draws <= 61, '60 Hzの物理更新に合わせて走路を描く: ' + draws);
+    assert.equal(jump, draws + 1, "ジャンプ入力はすぐ描く");
+    assert.equal(idle, jump, "入力後も同一の絵を描き直さない");
+  }, { pageEntry: new URL("previews/sandboard-astra/index.html?tier=easy", baseURL).href,
+    pageReadySelector: ".conversation", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
   await check("standalone-se-warmup-and-boost-rejection", async page => {
     const requests = [];
     page.on("request", request => {

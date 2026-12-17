@@ -175,6 +175,9 @@ function tick(now) {
     const assist = g.course.practice && (canJumpBig(g) || canRecover(g) ||
       (g.airKind === "big" && g.air <= .5));
     accumulator += elapsed * (assist ? .4 : 1);
+    // 高リフレッシュ端末や練習のスロー中、物理更新のないコマで同じ砂丘を描き直さない。
+    // ジャンプやブーストは入力時に発生するので、次の物理更新を待たずに反映する。
+    const redraw = accumulator >= dt || g.events.length > 0;
     const input = {left:false,right:false};
     for (const key of held.values()) input[key] = true;
     while (accumulator >= dt && !g.finished) {
@@ -193,7 +196,7 @@ function tick(now) {
     g.events.length = 0;
     sound.update(g);
     if (g.finished) finish();
-    render();
+    if (redraw) render();
   }
   frame = requestAnimationFrame(tick);
 }
