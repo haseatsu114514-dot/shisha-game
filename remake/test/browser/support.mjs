@@ -171,11 +171,19 @@ export async function checkMapActionLayout(page, spot, actionId) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.waitForFunction(({ width, height }) => {
+    // 親の外枠が先にリサイズされ、子の container query の寸法は前の画面幅のままのことがある。
+    // 札の実寸が新しい幅・文字サイズに追いついてから、勝負と仕事の同寸・位置を厳密に比べる。
+    await page.waitForFunction(({ width, height, actionId }) => {
       const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
-      return visualViewport.width === width && visualViewport.height === height
-        && shell?.width === width && shell.height === height;
-    }, viewport);
+      if (visualViewport.width !== width || visualViewport.height !== height || shell?.width !== width || shell.height !== height) return false;
+      const action = document.querySelector(`[data-test="${actionId}"] .vt-map-cta-action`);
+      if (!action) return false;
+      const face = action.closest(".vt-map-cta-face").getBoundingClientRect();
+      const expectedWidth = Math.max(120, Math.min(160, 14 * width / 39));
+      const expectedFont = Math.max(13, Math.min(19, expectedWidth * .13));
+      return Math.abs(face.width - expectedWidth) < .05
+        && Math.abs(parseFloat(getComputedStyle(action).fontSize) - expectedFont) < .05;
+    }, { ...viewport, actionId });
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();
       const name = heading.querySelector("b");
@@ -234,13 +242,38 @@ export async function checkMapActionLayout(page, spot, actionId) {
       && Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: label and arrow align inside their panel`);
     const relative = rect => [rect.x - artwork.x, rect.y - artwork.y, rect.width, rect.height];
     sizes.push({ width: artwork.width, height: artwork.height, font: layout.fontSize, label: relative(label), arrow: relative(arrow) });
-    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    let signClip;
     if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
-      const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');
-      const image = sign.locator(".store-logo img");
-      await image.evaluate(node => node.decode());
-      await sign.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`) });
+      // 画面幅とボタンが先に更新され、地図が後から新しい縮尺でピンを作り直す。
+      // 古い看板を掴んで scrollIntoView せず、新しい縮尺の看板を画面内の座標から切り抜く。
+      signClip = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const selectedSign = '.vt-shell[data-scene="map"] .vt-pin[aria-current="true"] .vt-pin-sign';
+        const start = performance.now();
+        while (performance.now() - start < 3000) {
+          await new Promise(requestAnimationFrame);
+          const sign = document.querySelector(selectedSign);
+          const map = sign?.closest(".vt-map:not(.overview)");
+          const pan = sign?.closest(".vt-map-pan");
+          const image = sign?.querySelector(".store-logo img");
+          if (!map || !pan || !image?.complete || !image.naturalWidth) continue;
+          // 16:9 の絵を地図の高さの68%に収めた時の幅（寄った表示の予定寸法）。
+          const width = Math.max(map.clientWidth, map.clientHeight * .68 * 16 / 9);
+          if (!(Math.abs(parseFloat(pan.style.width) - width) <= .05)
+            || pan.getAnimations().some(a => a.playState === "running")) continue;
+          await image.decode();
+          if (sign !== document.querySelector(selectedSign)) continue;
+          const r = sign.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0 || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) continue;
+          const x = Math.floor(r.left + scrollX), y = Math.floor(r.top + scrollY);
+          return { x, y, width: Math.ceil(r.right + scrollX) - x, height: Math.ceil(r.bottom + scrollY) - y };
+        }
+        return null;
+      });
+      assert(signClip, `${context}: the selected shop's decoded sign settles inside the viewport`);
     }
+    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (signClip) await page.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
   }
   await page.setViewportSize(original);
   await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });

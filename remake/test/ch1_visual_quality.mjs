@@ -62,8 +62,19 @@ await suite("ch1-visual-quality", async check => {
           if (weather === "rain") {
             assert.equal(result.rain.mode, place === "street" ? "outdoor" : "indoor");
             assert.deepEqual(result.rain.windows, result.windows, "Overcast variant lost the established window mask");
-            const windows = await page.locator("#weather .window").evaluateAll(nodes => nodes.map(n => [parseFloat(n.style.left), parseFloat(n.style.top), parseFloat(n.style.width), parseFloat(n.style.height)]));
-            assert.deepEqual(windows, result.windows);
+            const panes = await page.locator("#weather .window").evaluateAll(nodes => nodes.map(n =>
+              [n.style.left, n.style.top, n.style.width, n.style.height]));
+            assert.equal(panes.length, result.windows.length, "Each recorded window has exactly one mask");
+            for (const [index, pane] of panes.entries()) {
+              // The same 1280x720 artwork mask is now stored as ratios for portrait cover.
+              // CSSOM may serialize to six significant figures; compare in source-image pixels.
+              const pixels = pane.map((value, axis) => {
+                assert.match(value, /^\d+(?:\.\d+)?%$/, "Window geometry is relative to the source image");
+                return parseFloat(value) * (axis % 2 ? 720 : 1280) / 100;
+              });
+              assert(pixels.every((value, axis) => Math.abs(value - result.windows[index][axis]) <= .001),
+                `Window ${index} mask moved from ${result.windows[index]} to ${pixels}`);
+            }
           }
           await assertFits(page, ".vn-text");
           assert.deepEqual(await storageSnapshot(page), saved, "Displaying weather art changed persisted save data");

@@ -347,8 +347,14 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
+  // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景・台の寄りには重ねない。
+  const weather = !black && !plain && !holdingHose && node?.matches("#bg > .bg-img:last-child")
+    ? document.getElementById("weather") : null;
+  const showRain = weather?.childElementCount && !weather.hidden
+    && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
+  const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -393,6 +399,17 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
   host.replaceChildren(layer);
+  if (showRain) {
+    const rain = weather.cloneNode(true);
+    rain.removeAttribute("id");
+    rain.classList.add("vt-weather");
+    // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
+    if (weather.dataset.mode === "indoor") {
+      rain.style.setProperty("--glass-x", `${focusX}%`);
+      rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
+    }
+    host.append(rain);
+  }
   return url;
 }
 
