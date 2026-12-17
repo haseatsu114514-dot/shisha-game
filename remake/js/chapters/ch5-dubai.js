@@ -38,6 +38,7 @@ import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { CREEK_SCENES, CREEK_SPOT_IDS, CREEK_TURN, creekSpotScenes } from "./ch4-dubai-local.js";
 import { quietTurn } from "../daily/spots.js";
+import { roamerPlan } from "../daily/roamers.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 export const DUBAI = "dubai";
@@ -195,12 +196,29 @@ async function read(id, bg, owner) {
 const unused = { used: false, exerted: false };
 const LOAD_FAILED = "会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます";
 
+/**
+ * その行き先の本人が、この時間帯によその店へ居合わせに出ているか（#5578）。
+ * 地図の在店表示（daily/spot-people.js）は外出中の人を本人の行き先から既に外しているので、
+ * 行き先をタップした時の会話も表示に合わせる。外出先で会えば通常どおり進む。
+ */
+export const dubaiHostAway = (spot, value = state) => {
+  if (!spot?.charId) return false;
+  const out = roamerPlan(value);
+  return !!out && out.id === spot.charId && out.spotId !== spot.id;
+};
+
 /** ドバイの行き先と「ドバイへ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
 export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (spot.id !== TO_DUBAI_SPOT.id && spot.region !== DUBAI) return null;
   const owner = state;
   if (spot.id === TO_DUBAI_SPOT.id && owner.flags._ch2_region !== "tokyo") return unused;
   if (spot.id === "ch5_dubai_home" && !inDubai(owner)) return unused;
+  // 外出中の本人には本人の行き先では会えない。会話・段階・締めくくり・好感度は進めず、行動も使わない（#5578）
+  if (dubaiHostAway(spot, owner)) {
+    const out = roamerPlan(owner);
+    toast(out?.hidden ? "今日はここにいないようだ" : "路地裏のカフェへ出かけているようだ");
+    return unused;
+  }
   try { await loadDubaiScenes(); } catch {
     toast(LOAD_FAILED);
     return unused;
@@ -308,7 +326,7 @@ function bondStoryDue(spot, bond) {
   return nextDubaiBondStory(state, bond.who, bond.where, affinityLevel(bond.who));
 }
 /** 屋敷の行き先に、新しい段階の会話・締めくくり・通いの続きがあるか（地図の「！」）。 */
-export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id]
+export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(spot)
   && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id)
     || bondAfterNext(state, BOND_PLACE[spot.id].who)?.kind === "story");
 
