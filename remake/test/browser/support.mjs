@@ -171,11 +171,19 @@ export async function checkMapActionLayout(page, spot, actionId) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.waitForFunction(({ width, height }) => {
+    // 親の外枠が先にリサイズされ、子の container query の寸法は前の画面幅のままのことがある。
+    // 札の実寸が新しい幅・文字サイズに追いついてから、勝負と仕事の同寸・位置を厳密に比べる。
+    await page.waitForFunction(({ width, height, actionId }) => {
       const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
-      return visualViewport.width === width && visualViewport.height === height
-        && shell?.width === width && shell.height === height;
-    }, viewport);
+      if (visualViewport.width !== width || visualViewport.height !== height || shell?.width !== width || shell.height !== height) return false;
+      const action = document.querySelector(`[data-test="${actionId}"] .vt-map-cta-action`);
+      if (!action) return false;
+      const face = action.closest(".vt-map-cta-face").getBoundingClientRect();
+      const expectedWidth = Math.max(120, Math.min(160, 14 * width / 39));
+      const expectedFont = Math.max(13, Math.min(19, expectedWidth * .13));
+      return Math.abs(face.width - expectedWidth) < .05
+        && Math.abs(parseFloat(getComputedStyle(action).fontSize) - expectedFont) < .05;
+    }, { ...viewport, actionId });
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();
       const name = heading.querySelector("b");
