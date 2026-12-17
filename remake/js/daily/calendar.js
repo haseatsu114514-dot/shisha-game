@@ -392,7 +392,7 @@ function openMenu() {
   return openFullMenu({ canSave: isChoosingDestination });
 }
 
-// 地図の GUIDE は「行き先＋用件」を一文に。店名を繰り返さず、共通操作（看板を2回タップ）は初回だけ添える。
+// 地図の GUIDE は「行き先＋用件」を一文に。店名を繰り返さず、共通操作（ピンを選んで「行く」）は初回だけ添える。
 // ---------------------------------------------------------------- 1日目の案内
 
 const TONARI_BG = "res://assets/backgrounds/bg_tonari_inside.png";
@@ -413,7 +413,7 @@ async function day1Errands() {
       f._errand_shop_told = true;
       save();
     }
-    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。看板を2回タップ。" } }) !== "shop") {
+    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。ピンを選んで「行く」。" } }) !== "shop") {
       if (state !== owner) return;
     }
     if (state !== owner) return;

@@ -656,6 +656,13 @@
       "run": ["node remake/test/ch5_dubai_pin_people.mjs"]
     },
     {
+      "id": "tutorial-guide-text",
+      "title": "Tutorial guides match actual controls: shop guide names pin + Go, board tutorial never assumes the effect panel is on the right (#5648)",
+      "kind": "quick",
+      "paths": ["remake/js/daily/calendar.js", "remake/js/daily/growth-board-tutorial.js", "remake/test/tutorial_guide_text.mjs"],
+      "run": ["node remake/test/tutorial_guide_text.mjs"]
+    },
+    {
       "id": "rival-battle-5239",
       "title": "Rival 1-on-1 battle body: level-scaled baselines, win/draw/lose judging, _battle_wins recording and per-chapter win lock, Shisha-9000 excluded (#5239)",
       "kind": "quick",
