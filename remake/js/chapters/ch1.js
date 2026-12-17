@@ -11,7 +11,7 @@ import { DB, bgUrl, faceIconUrl, realName, displayName, loadTournamentCraftDialo
 import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
-import { layers, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
+import { layers, modal, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
 import { sceneMoment } from "../core/scene-motions.js";
 import { defeatFade, retryStroke } from "../core/transitions.js";
 import { state, save, markMet, setFlag, flag, requestResumeOnBoot, config } from "../core/state.js";
@@ -269,8 +269,13 @@ export async function resumeGame() {
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");
   if (state.chapter === 5) return resumeChapterModule(() => import("./ch5.js"), m => m.resumeChapterFive(), "第5章へ戻っています…");
   // 第1章の保存からの再開も決まった場面: プレイヤーの既定では漫画のロード画面を出してから続ける（core/ui.js）。
-  await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
-    ? withMinigameStyles("tournament") : null, "続きを準備しています…");
+  try {
+    await withChapterLoading(() => state.phase === "tournament" && state.tournament?.victory && !state.tournament.victory.revealed
+      ? withMinigameStyles("tournament") : null, "続きを準備しています…");
+  } catch {
+    // 優勝発表のスタイルを取得できなくても、タイトルを片付けたまま止めない。
+    return showResumeError();
+  }
   if (state.phase === "cleared") return showClear();
   if (state.phase === "aftermath") return finishAfterTournament();
   // 第1章の制作途中は保存しない。大会本体のLOADは当日冒頭から入場と一台をやり直す。
@@ -786,7 +791,27 @@ function interval(sub, title = "INTERVAL") {
 }
 
 async function tournamentDay() {
-  await loadTournamentCraftDialogue();
+  // 日常からの入場も当日セーブの再開も、前夜の処理・試行回数の更新より先に台本だけを再試行する。
+  const owner = state;
+  for (;;) {
+    try {
+      await withSceneLoading(loadTournamentCraftDialogue(), "大会の会話を読み込んでいます…");
+      break;
+    } catch {
+      if (state !== owner) return;
+      const retry = await modal({
+        title: "大会の会話を読み込めませんでした",
+        body: "通信を確認して、もう一度お試しください。",
+        options: [
+          { label: "もう一度試す", value: true, primary: true, test: "tournament-retry" },
+          { label: "タイトルへ戻る", value: false, test: "tournament-title" },
+        ],
+      });
+      if (state !== owner) return;
+      if (!retry) { location.reload(); return; }
+    }
+  }
+  if (state !== owner) return;
   // DAY14から再開しても、実際に延期した準備だけを本番の前に救済する。
   syncNightQueue(NIGHT_EVENTS, { resting: false });
   await runNightPlan(NIGHT_EVENTS, async () => {
@@ -800,7 +825,6 @@ async function tournamentDay() {
   clearScreen();
   initHud({ menu: () => openTournamentMenu() });
   const newTournament = state.phase !== "tournament";
-  const owner = state;
   const group = !newTournament && !state.tournament.entryResources && state.inbox.find(item =>
     item.chapter === 1 && item.day === TOURNAMENT_DAY && Array.isArray(item.requiredMessageIds));
   if (newTournament || group) await enterTournamentDay(group);

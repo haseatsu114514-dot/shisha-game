@@ -154,11 +154,12 @@ assert.equal(session.retryAssistLevel, 0, "断った一台に段は付かない"
 assert.equal(sessions[3].stamina, 52, "declining the assist keeps the entry stamina");
 assert.equal(applyAssistRecovery({ stamina: 9 }, "yes", 130), false, "only an explicit true assists");
 for (const sv of saves) assert.deepEqual(sv.tournament.entryResources, saves[0].tournament.entryResources, "recovery never writes a new entry save");
-assert.equal(notices.length, 8, "each tournamentDay run waits for both opening music and craft assets");
+assert.equal(notices.length, 12, "each tournamentDay run waits for dialogue, opening music and craft assets");
 for (let i = 0; i < 4; i++) {
-  assert.deepEqual(notices.slice(i * 2, i * 2 + 2), [
+  assert.deepEqual(notices.slice(i * 3, i * 3 + 3), [
+    { label: "大会の会話を読み込んでいます…" },
     { label: "音楽を準備しています…" }, { label: "大会の準備をしています…" },
-  ], "every initial/retry run keeps both ordered loading gates");
+  ], "every initial/retry run keeps the ordered loading gates");
 }
 // LOAD after reading one cheer must resume the other before capturing entry resources.
 const resumedEntry = core.newState();
@@ -180,6 +181,19 @@ assert.equal(resumedEntry.tournament.entryResources.stamina, 47);
 assert.equal(resumedEntry.tournament.attempts, 1);
 await vm.runInContext("tournamentDay()", context);
 assert.equal(reopened, 2, "a later attempt does not reopen morning LIME");
+
+// Loading another save while the cold dialogue is in flight must not start the old tournament.
+for (const failed of [false, true]) {
+  const loaded = core.newState(), before = copy(loaded);
+  context.state = resumedEntry;
+  context.loadTournamentCraftDialogue = async () => {
+    context.state = loaded;
+    if (failed) throw Error("offline");
+  };
+  context.modal = () => assert.fail("Do not interrupt the new save with an old prompt");
+  await vm.runInContext("tournamentDay()", context);
+  assert.deepEqual(copy(loaded), before);
+}
 
 const victory = source.slice(source.indexOf("async function victory(cs)"), source.indexOf('  const after = DB.dialogues.ch1_tournament_after;'));
 assert.match(victory, /^async function victory\(cs\) \{\s*const owner = state;/, "victory captures the state owner in its own scope");
