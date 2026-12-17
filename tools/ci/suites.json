@@ -1287,6 +1287,21 @@
       "run": ["node remake/test/browser/resume_loading_a01.mjs"]
     },
     {
+      "id": "hiyori-savedata-load",
+      "title": "Deferred dialogues load on start/resume under saveData so the Hiyori first meeting opens (#5631)",
+      "kind": "browser",
+      "weight": 1.5,
+      "timeout": 10,
+      "paths": [
+        "remake/js/chapters/ch1.js",
+        "remake/js/core/data.js",
+        "remake/js/core/loading-prefetch.js",
+        "remake/js/main.js",
+        "remake/test/browser/hiyori_savedata_load.mjs"
+      ],
+      "run": ["node remake/test/browser/hiyori_savedata_load.mjs"]
+    },
+    {
       "id": "loading-gate",
       "title": "Loading gate, two-panel comic lifecycle, fixed points and scene waits in the game",
       "kind": "browser",

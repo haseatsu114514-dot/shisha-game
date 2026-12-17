@@ -7,7 +7,7 @@ import { el, sleep } from "../core/util.js";
 import { completionActions } from "../core/chapter-actions.js";
 import { playEntrance, CH1_EVE_NOTES } from "./tournament-entrance.js";
 import { playTournamentArrival } from "./ch1-arrival.js";
-import { DB, bgUrl, faceIconUrl, realName, displayName, loadTournamentCraftDialogue } from "../core/data.js";
+import { DB, bgUrl, faceIconUrl, realName, displayName, loadDeferredDialogues, loadTournamentCraftDialogue } from "../core/data.js";
 import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
@@ -145,11 +145,22 @@ export function setupHooks() {
 
 // ---------------------------------------------------------------- 開幕
 
+// 遅延台本（ひより）はタイトル表示中の先読みで読むのが既定だが、省データ設定では
+// 先読み自体を行わない（core/loading-prefetch.js の warmInBackground）。その場合に
+// 日常へ入る前景の入口で読み終えていないと、DB.hiyori が無いまま来店判定が
+// disabled に倒れ、初対面が条件を満たしても開かない（#5631）。
+// loadDeferredDialogues は Promise をメモ化するので、先読み済みなら再取得しない。
+// 失敗時は data.js 側でメモが破棄され、次の開始・再開や第5章の入口で再試行できる。
+async function ensureDeferredDialogues() {
+  try { await loadDeferredDialogues(); } catch { /* 読み直しは次の入口で */ }
+}
+
 export async function startNewGame() {
   setupHooks();
   state.flags._ch1_opening = {};
   save();
   if (await openingPart() === false) return;
+  await ensureDeferredDialogues();
   await dailyPart();
 }
 
@@ -264,6 +275,9 @@ export async function resumeGame() {
   // タイトルの #screen を残したまま、会話より先に出るモーダル（今日の注文・初回パッキー・受け取り）が重なると
   // ぼかした背後にタイトルが透ける。新規開始（openingPart）と同じく、再開の入口で先に片付ける。
   clearScreen();
+  // 省データ設定ではタイトルの先読みが走らないため、再開でも遅延台本を前景で読む（#5631）。
+  // 章の振り分け前に一度だけ待つので、第1・2章のLOADでも同じファイルは重複取得しない。
+  await ensureDeferredDialogues();
   if (state.chapter === 2) return resumeChapterModule(() => import("./ch2.js"), m => m.resumeChapterTwo(), "第2章の街へ戻っています…");
   if (state.chapter === 3) return resumeChapterModule(() => import("./ch3.js"), m => m.resumeChapterThree(), "第3章へ戻っています…");
   if (state.chapter === 4) return resumeChapterModule(() => import("./ch4.js"), m => m.resumeChapterFour(), "第4章へ戻っています…");
