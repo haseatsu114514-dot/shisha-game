@@ -121,6 +121,57 @@ await suite("ch1-opening-resume", async check => {
     assert.deepEqual(resources(reloaded.state), resources(finished.state));
   });
 
+  await check("first-craft-shared-styles-retry", async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const s = core.newGame();
+      Object.assign(s.flags, { _tsumugi_contest_research: true,
+        _ch1_opening: { introDone: true, departureDone: true, firstOrderDone: true, offerDone: true } });
+      core.save();
+    });
+    // 会話中の先読みを、実際の作業台が同じ通信を待つまで保留してから失敗させる。
+    const requests = [];
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route(/\/css\/bundle-craft(?:-stage)?\.css(?:\?.*)?$/, async route => {
+      const name = new URL(route.request().url()).pathname.split("/").pop();
+      requests.push(name);
+      if (name === "bundle-craft.css" && requests.filter(n => n === name).length === 1) {
+        await held;
+        return route.fulfill({ status: 503 });
+      }
+      return route.continue();
+    });
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
+    await page.locator('[data-test="vt-title-continue"]:enabled').tap();
+    try {
+      await page.locator('[data-test="bench-styles-loading"]').waitFor({ state: "attached" });
+      assert.equal(await page.locator("#screen .bench").count(), 0);
+    } finally { release(); }
+    await page.locator('[data-test="vt-bench-styles-retry"]').waitFor();
+    const before = await page.evaluate(() => structuredClone(window.__remake.state));
+    assert.equal(before.flags._ch1_opening.tutorialIntroRead, true);
+    await page.locator('[data-test="vt-bench-styles-retry"]').tap();
+    await page.locator('[data-test="vt-craft-tut-go"]').tap();
+    await page.locator('[data-test="vt-craft-intro"]').waitFor({ state: "hidden" });
+    const pour = page.locator('[data-test="vt-water-pour"]:enabled');
+    await pour.hover();
+    await page.mouse.down();
+    try {
+      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]')?.getAttribute("aria-valuenow")) > 0);
+    } finally { await page.mouse.up(); }
+    const after = await page.evaluate(() => structuredClone(window.__remake.state));
+    assert.deepEqual(resources(after), resources(before));
+    assert.equal(practiceCount(after), 0);
+    assert.equal(await page.locator("#screen .bench").count(), 1);
+    assert.deepEqual(requests.sort(), ["bundle-craft-stage.css", "bundle-craft.css", "bundle-craft.css"]);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    ignoreFailedResource: failure => /^503 .*\/css\/bundle-craft\.css(?:\?.*)?$/.test(failure) });
+
   await check("first-craft-diagram-fits-vertical", async page => {
     await setup(page, { pauseAt: "remake_tutorial_intro", pauseText: "水を張るボトル" });
     await page.evaluate(() => {
