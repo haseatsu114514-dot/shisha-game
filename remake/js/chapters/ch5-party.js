@@ -11,12 +11,12 @@
 // 中断・LOADでは打ち上げを済ませた印を立てない（次に自由行動へ入る時に、始めから読み直す）。
 import { state, save } from "../core/state.js";
 import { DB, sceneBg } from "../core/data.js";
-import { modal, setBg, toast } from "../core/ui.js";
+import { modal, setBg, toast, withSceneLoading } from "../core/ui.js";
 import { playBgm, preloadBgm, stopBgm } from "../core/audio.js";
 import { STORY_BGM, shurabaBgm } from "../core/story-audio.js";
 import { setSceneMood } from "../core/scene-mood.js";
 import { play } from "../vn/engine.js";
-import { readDialogues } from "../core/chapter-data.js";
+import { loadStoryRoutes, readDialogues } from "../core/chapter-data.js";
 import { partyBeforeSeat, partyScenes, partySeat, SEAT_LABELS } from "./ch5-party-plan.js";
 
 export const PARTY_FLAG = "_ch5_after_party"; // 打ち上げを読み終えた
@@ -28,16 +28,12 @@ export const PARTY_CONFLICT_FLAG = "_ch5_party_conflict";
 // （ch5-progress.js の chapterFivePostEndingPlan。二度読まない）。台本の導入の出し分けにも使うので、読み始める前に立て、中断したら外す。
 export const PARTY_SUMI_COVER_FLAG = "_ch5_party_sumi_cover";
 const BG = "bg_tonari_inside_night";
-let routesTask = null;
-function loadRoutes() {
-  routesTask ||= fetch("../data/story_routes.json", { cache: "no-cache" }).then(response => {
-    if (!response.ok) throw new Error(`story_routes: HTTP ${response.status}`);
-    return response.json();
-  }).then(routes => {
-    if (!Array.isArray(routes.heroine_ids) || !routes.romance || !routes.conflict) throw new Error("story_routes: 形式を確認してください");
-    return routes;
-  }).catch(error => { routesTask = null; throw error; });
-  return routesTask;
+// 共通ローダーを使い、応答が返らない場合も他の章と同様に時間を区切る。
+async function prepareParty() {
+  const routes = await loadStoryRoutes();
+  if (!routes.conflict) throw new Error("story_routes: 形式を確認してください");
+  await loadScenes(routes);
+  return routes;
 }
 
 const PARTY_SCENES = ["ch5_party_open", "ch5_party_seat_ask", "ch5_party_seat_sumi", "ch5_party_seat_friend", "ch5_party_seat_lover",
@@ -47,9 +43,12 @@ async function loadScenes(routes) {
   // 修羅場の引き金（席ごと）。席に座る恋人の分と、スミさんの隣・友人の隣
   const triggers = ["sumi", "friend", ...routes.heroine_ids.filter(id => !routes.romance[id]?.resident)].map(id => `ch5_party_trigger_${id}`);
   const scenes = [...PARTY_SCENES, ...triggers];
-  const missing = [...scenes, ...conflicts].filter(id => !DB.dialogues[id]?.lines?.length);
-  if (!missing.length) return;
-  const [party, shuraba] = await Promise.all([readDialogues("ch5_party", scenes), readDialogues("relationship_conflicts", conflicts)]);
+  // 章の開始時に読んだ修羅場の台本まで、打ち上げの再試行ごとに取り直さない。
+  const missing = ids => ids.some(id => !DB.dialogues[id]?.lines?.length);
+  const [party, shuraba] = await Promise.all([
+    missing(scenes) ? readDialogues("ch5_party", scenes) : null,
+    missing(conflicts) ? readDialogues("relationship_conflicts", conflicts) : null,
+  ]);
   Object.assign(DB.dialogues, party, shuraba);
 }
 
@@ -58,12 +57,20 @@ export async function runAfterParty() {
   if (state?.chapter !== 5 || state.flags?.[PARTY_FLAG]) return true;
   const owner = state;
   let routes;
-  try {
-    routes = await loadRoutes();
-    await loadScenes(routes);
-  } catch {
-    toast("打ち上げの会話を読み込めませんでした。次に地図を開く時に、もう一度お試しください。");
-    return false;
+  while (state === owner) {
+    try {
+      routes = await withSceneLoading(prepareParty(), "打ち上げの会話を準備しています…");
+      break;
+    } catch {
+      if (state !== owner) return false;
+      const retry = await modal({
+        title: "打ち上げの会話を読み込めませんでした",
+        body: "地図に進んでも、次に自由行動を再開するときに打ち上げを読み直せます。",
+        options: [{ label: "もう一度読み込む", value: true, primary: true, test: "party-retry" },
+          { label: "地図に進む", value: false, test: "party-later" }],
+      });
+      if (!retry) return false;
+    }
   }
   if (state !== owner) return false;
   const { url, tint } = sceneBg(BG, "night");
