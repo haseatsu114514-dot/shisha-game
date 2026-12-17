@@ -149,6 +149,33 @@ await suite("title_extra", async (check) => {
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
   }, portrait);
 
+  await check("camel-does-not-wait-for-race-art", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    // 表紙よりも後で使う背景の応答が戻らない通信を再現。タイトルを閉じる操作まで通す。
+    let resume;
+    const stalled = new Promise(resolve => { resume = resolve; });
+    const late = [];
+    await page.route(/\/camel-astra\/(sunset|suv|hajime|dusk)\.webp$/, async route => {
+      late.push(new URL(route.request().url()).pathname.split("/").pop());
+      await stalled;
+      await route.continue();
+    });
+    try {
+      await page.locator(t("extra-play-camel")).tap();
+      await page.locator(t("camel-start")).waitFor();
+      await page.locator(t("camel-logo")).evaluate(image => image.decode());
+      assert(late.includes("sunset.webp"), "走路の読み込みが終わらないうちにタイトルを操作できる");
+      assert(!late.includes("dusk.webp"), "結果の絵は最初のメニューに不要");
+      await page.locator(t("camel-close")).tap();
+      await page.locator(t("extra-play-camel")).waitFor();
+    } finally { resume(); }
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
   await check("dj-party-flyers", async (page) => {
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await seedSave(page, "auto", 'value.dj = { sets: { 1: { plays: 1, best: { rank: "B", total: 68 } } }, openings: { mirror: ["housecopter", "boogie"] } };');
