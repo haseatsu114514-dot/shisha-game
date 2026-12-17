@@ -823,8 +823,14 @@ export function createMapScene(frame) {
       const touched = revealTouched;
       revealTouched = false;
       if (!touched && view.isConnected && list.some((pin) => pin.id === last)) {
-        freshSpotId = last;
-        select(last);
+        // 強制目的地（配達・案内のピン）がある時は、演出が終わったら案内先へ戻す（#5645）。
+        // 案内先そのものが最後の解放スポットの時だけ、従来どおり NEW SPOT の見せ方にする。
+        const guided = list.find((pin) => pin.guide);
+        if (guided && guided.id !== last) select(guided.id);
+        else {
+          freshSpotId = last;
+          select(last);
+        }
       }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
