@@ -39,6 +39,24 @@ const mapAt = (page, day, slot) => page.waitForFunction(([day, slot]) => window.
   && window.__remake.state.slot === slot && document.querySelector('.vt-shell[data-scene="map"] [data-test="vt-pin-ch3_tokyo_park"]')
   && !document.querySelector("#modal.show"), [day, slot], { timeout: 30000 });
 
+async function enterWorkshop(page) {
+  await page.evaluate(async () => {
+    const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");
+    const s = core.newGame();
+    Object.assign(s, { chapter: 3, phase: "daily", day: 34, slot: 0, money: 15000 });
+    Object.assign(s.flags, { _elapsed_calendar: true, _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch1_cleared: true, _ch2_cleared: true, _lime_tut: 1,
+      _ch3_opening_read: true, _ch3_rules_read: true, _ch3_registration_read: true, _ch2_region: "tokyo",
+      _ch3_intro: { routeVersion: 3, startDay: 29, titleSeen: true, prologueStep: 4,
+        stage: progress.chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_naru_contact_before_tournament") } });
+    Object.assign(core.config, { mute: true, textSpeed: 4 });
+    core.saveConfig(); core.save();
+  });
+  await loadSlot(page);
+  await mapAt(page, 34, 0);
+  await visit(page);
+  await page.locator('.vt-cv[data-char="meguru"]').waitFor();
+}
+
 await suite("rokuro-workshop", async check => {
   await check("縦持ちでメグルの案内が終わってからろくろを始める", async page => {
     const device = await page.context().newCDPSession(page);
@@ -102,22 +120,25 @@ await suite("rokuro-workshop", async check => {
     await guide.waitFor({ state: "detached" });
   }, phone);
 
-  await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");
-      const s = core.newGame();
-      Object.assign(s, { chapter: 3, phase: "daily", day: 34, slot: 0, money: 15000 });
-      Object.assign(s.flags, { _elapsed_calendar: true, _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch1_cleared: true, _ch2_cleared: true, _lime_tut: 1,
-        _ch3_opening_read: true, _ch3_rules_read: true, _ch3_registration_read: true, _ch2_region: "tokyo",
-        _ch3_intro: { routeVersion: 3, startDay: 29, titleSeen: true, prologueStep: 4,
-          stage: progress.chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_naru_contact_before_tournament") } });
-      Object.assign(core.config, { mute: true, textSpeed: 4 });
-      core.saveConfig(); core.save();
-    });
-    await loadSlot(page);
+  await check("cold-rokuro-module-retry", async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await enterWorkshop(page);
+    await page.route("**/previews/rokuro/app.mjs", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.locator(dt("vt-rokuro-play")).tap();
+    await page.locator(".vt-notice", { hasText: "ろくろを読み込めませんでした" }).waitFor();
     await mapAt(page, 34, 0);
+    assert.equal(await page.locator(dt("rokuro-frame")).count(), 0);
+    const after = await stateOf(page);
+    assert.equal(after.money, 15000);
+    assert.equal(after.flags._rokuro_pending, undefined);
     await visit(page);
-    await page.locator('.vt-cv[data-char="meguru"]').waitFor();
+    await playRokuro(page);
+    await page.frameLocator(dt("rokuro-frame")).locator("#exit").tap();
+    await mapAt(page, 34, 0);
+  }, { ...shortPhone, ignoreFailedResource: failure => /^503 .*\/previews\/rokuro\/app\.mjs$/.test(failure) });
+
+  await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
+    await enterWorkshop(page);
     await playRokuro(page);
     const frame = page.frameLocator(dt("rokuro-frame"));
     await frame.locator("#exit").click();
