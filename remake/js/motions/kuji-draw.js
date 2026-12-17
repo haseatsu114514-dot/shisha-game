@@ -429,6 +429,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     sounds.stop();
     fx?.destroy();
     node.remove();
+    // S→ラストワンの連続時に、前の抽選器の全面3枚を次の回まで保持しない。
+    for (const canvas of [glass, night, rays]) canvas.width = 0;
   }
 
   function handoff() {
