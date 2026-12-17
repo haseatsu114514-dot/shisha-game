@@ -123,6 +123,69 @@ await suite("save-load", async check => {
     serviceWorkers: "block", viewport: { width: 390, height: 844 },
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
+  // #5660: 東京DAY9夜の「客席の綾取」。章側で catch するため unhandledrejection の案内には届かない。
+  await check("chapter-retry-distinguishes-dialogue-503-from-stale-import", async page => {
+    const entry = new URL(baseURL);
+    let latest = "aaaaaaa", scripts = 0, modules = 0;
+    const documents = [];
+    await page.route(url => url.origin === entry.origin && url.pathname === entry.pathname, async route => {
+      const response = await route.fetch();
+      // 最新版への切替後も、版指定のない HTML だけは前の版がキャッシュされている。
+      const build = new URL(route.request().url()).searchParams.get("v") || "aaaaaaa";
+      documents.push(build);
+      const body = (await response.text()).replace('content="dev" data-built', `content="${build}" data-built`);
+      await route.fulfill({ response, body });
+    });
+    await page.route("**/build.json?*", route => route.fulfill({ json: { build: latest } }));
+    await page.route("**/data/dialogue/ch3_prologue.json", route => ++scripts === 1
+      ? route.fulfill({ status: 503, body: "Unavailable" }) : route.continue());
+    await page.route("**/js/chapters/ch3-service.js", route => {
+      modules++;
+      if (new URL(page.url()).searchParams.get("v") === "bbbbbbb") return route.continue();
+      latest = "bbbbbbb";
+      return route.fulfill({ status: 404, body: "Previous deployment removed" });
+    });
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const { CH3_INTRO_SCENES } = await import("./js/chapters/ch3-progress.js");
+      const stage = CH3_INTRO_SCENES.findIndex(scene => scene.id === "ch3_ayatori_mukai_visit");
+      const s = core.newGame();
+      Object.assign(s, { chapter: 3, phase: "daily", day: 40, slot: 2, money: 145050, stamina: 114 });
+      Object.assign(s.flags, { _elapsed_calendar: true, _ch3_intro: { startDay: 32, stage, titleSeen: true, routeVersion: 3 } });
+      Object.assign(core.config, { bgmVolume: 0, seVolume: 0, textSpeed: 4 });
+      localStorage.setItem("suien_save_timing", "bedtime");
+      core.saveConfig(); core.save(); core.requestResumeOnBoot();
+    });
+    await page.reload();
+    const retry = page.locator('[data-test="vt-ch3-intro-reload"]');
+    await retry.waitFor();
+    assert.deepEqual([scripts, modules], [1, 0]);
+    const missing = page.waitForResponse(r => r.url().endsWith("/chapters/ch3-service.js") && r.status() === 404);
+    await retry.tap();
+    await missing;
+    await retry.waitFor();
+    assert.deepEqual(documents, ["aaaaaaa"], "台本の503ではページを開き直さない。404でも操作を待つ");
+    assert.deepEqual([scripts, modules], [2, 1]);
+    const checkpoint = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const saved = core.peekInterruptedSaveEntry()?.raw ?? localStorage.getItem(core.SAVE_KEY);
+      core.state.money = 1; // 途中状態を save() してはならない
+      return saved;
+    });
+    await retry.tap();
+    await page.waitForURL(url => url.searchParams.get("v") === latest);
+    await page.locator('[data-test="vt-text"]').filter({ hasText: "入口に綾取がいた" }).waitFor();
+    assert.deepEqual(documents, ["aaaaaaa", "aaaaaaa", "bbbbbbb"], "再読み込み後の版指定は一度だけ");
+    assert.equal(modules, 2, "新しい文書でだけ再取得する");
+    assert.deepEqual(await page.evaluate(async expected => {
+      const core = await import("./js/core/state.js");
+      const { chapter, day, slot, money, stamina } = core.state;
+      return [window.SUIEN_BUILD, core.peekResumeOnBoot(), localStorage.getItem(core.SAVE_KEY) === expected,
+        chapter, day, slot, money, stamina, core.config.bgmVolume, core.config.seVolume];
+    }, checkpoint), ["bbbbbbb", false, true, 3, 40, 2, 145050, 114, 0, 0]);
+  }, { ...PORTRAIT, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, serviceWorkers: "block",
+    ignoreFailedResource: failure => /^(503 .*\/data\/dialogue\/ch3_prologue\.json|404 .*\/js\/chapters\/ch3-service\.js)$/.test(failure) });
+
   await check("title-sees-autosave-from-another-tab", async page => {
     await page.locator(".vt-tt-ready").waitFor();
     const resume = page.locator('[data-test="vt-title-continue"]');

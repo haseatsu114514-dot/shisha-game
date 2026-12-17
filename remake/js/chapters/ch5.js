@@ -4,7 +4,7 @@ import { playDuel } from "./battle-versus.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
-import { chapterRecoveryActions } from "../core/chapter-recovery.js";
+import { chapterRecoveryActions, chapterRetryAction } from "../core/chapter-recovery.js";
 import { createChapterCard } from "../core/chapter-card.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
@@ -864,7 +864,7 @@ function reflectionActions(owner) {
 
 function renderError(owner, error) {
   card(owner, "error", "第5章を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。読み終えた場面から再開できます。", [
-    button(owner, "もう一度読み込む", "retry", () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive(), true),
+    button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFiveProgress),
   ]);
 }

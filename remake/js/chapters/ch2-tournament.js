@@ -12,7 +12,7 @@ import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el, yen } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
-import { chapterRecoveryActions } from "../core/chapter-recovery.js";
+import { chapterRecoveryActions, chapterRetryAction } from "../core/chapter-recovery.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { state, save, markMet } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
@@ -352,7 +352,7 @@ function renderComplete(owner) {
 function renderError(owner, error) {
   broadcast.clearComments();
   card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。確定した工程から再開できます。", [
-    button(owner, "もう一度読み込む", "reload", () => runChapterTwoTournament(), true),
+    button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => runChapterTwoTournament()), true),
     ...chapterRecoveryActions(error, owner, button),
   ]);
 }
