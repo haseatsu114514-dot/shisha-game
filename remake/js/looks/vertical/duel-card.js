@@ -1,4 +1,6 @@
 // 申し込み専用の正方形の絵と、初登場の横長の絵を使い分ける。訪問先の店内や対戦開始演出には依存しない。
+import { state } from "../../core/state.js";
+import { rivalPanel } from "../../daily/rival-ballot.js";
 import { el } from "../../core/util.js";
 import { faceFrame, portraitInfo, realName } from "../../core/data.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
@@ -36,7 +38,8 @@ export function duelCard(entry, chapter) {
   const who = entry.name || (id === "master_hookah" ? "王 煙楼" : realName(id));
   const line = entry.invitation || shopLines[id];
   const title = chapter >= 5 ? "一台勝負" : "練習試合";
-  const rule = ["一台ずつ作って、", "シーシャの出来ばえを競う。"];
+  const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
+  const rule = [tastes, "常連3人のうち、2票で勝ち。"];
   const rematch = chapter >= 5 ? "何度でも再戦できる。" : "勝った相手との再戦は、次の章から。";
   const note = "大会の出場条件・順位には影響しません。";
   const art = portraitInfo(id, "normal");
@@ -61,5 +64,5 @@ export function duelCard(entry, chapter) {
     el("p.vt-duel-rule", [rule[0], el("br"), rule[1]]),
     el("strong", rematch), el("small", note),
   ]);
-  return { title: `${who}との${title}`, body: [line, rule.join(""), rematch, note].filter(Boolean).join("　"), verticalCard };
+  return { title: `${who}との${title}`, body: [line, rule.join("　"), rematch, note].filter(Boolean).join("　"), verticalCard };
 }

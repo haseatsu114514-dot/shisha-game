@@ -21,13 +21,44 @@ assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
 assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
 
-// 勝敗判定: 基準点±4が引き分け（なる戦と同じ幅）
+// 香味のない工程記録でも、基準点から4点未満の差は引き分け。
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
 assert.equal(M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5)).result, "draw");
 assert.equal(M.judgeRivalBattle(craft(60), { craftQuality: 60 }, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5)).result, "lose", "崩れた一台は負け");
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLevel(5)), null);
+
+// 出来が同じでも常連の好みで結論が変わる。毎回同じ3人で、第三者が見送っても加票しない。
+{
+  const { rivalPanel } = await import("../js/daily/rival-ballot.js");
+  const { craftContext } = await import("../js/craft/context.js");
+  assert.equal(craftContext({ practiceKind: "rival_battle" }).recipient, "常連の3人");
+  assert.equal(craftContext({ practiceOrder: "naru_match" }).recipient, "スミさん");
+  const s = { ...atLevel(5), day: 8, weatherSeed: 1234 };
+  const run = (sweetness, drawFeel) => M.judgeRivalBattle({
+    ...craft(80), pull: { impression: { sweetness } },
+  }, { craftQuality: 80, drawFeel }, "naru", s);
+  const win = run(6, "軽い");
+  assert.deepEqual(win.ballots.map(b => b.winner), ["hajime", "hajime", null]);
+  assert.deepEqual(win.counts, { hajime: 2, rival: 0, abstain: 1 });
+  assert.equal(win.result, "win");
+  assert.equal(run(1, "重い").result, "lose");
+  assert.equal(run(1, "軽い").result, "draw");
+  assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", s).ballots, undefined);
+  assert.equal(rivalPanel("da_silva", s), null);
+  assert.equal(Object.keys(M.RIVAL_BATTLE_BASE).length, 12);
+  for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
+    for (const [region, venue] of [["home", "tonari"], ["tokyo", "mukai"], ["dubai", "dubai"]]) {
+      const here = { ...s, chapter: 5, flags: { _ch2_region: region } };
+      const panel = rivalPanel(who, here);
+      assert.equal(new Set(panel.map(b => b.id)).size, 3);
+      assert(panel.every(b => b.id.startsWith(venue + "-") && b.name && b.preference));
+      const { ballots } = M.judgeRivalBattle(craft(80), { craftQuality: 80 }, who, here);
+      assert.deepEqual(ballots.map(v => v.id), panel.map(v => v.id));
+    }
+  }
+}
 
 // 勝利の記録: 盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）
 {
