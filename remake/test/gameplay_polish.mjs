@@ -114,9 +114,14 @@ try {
     const { runHoles } = await import('./js/craft/holes.js'); const session = await import('./js/craft/session.js');
     const cs = session.newSession('drill'); session.openBench(cs); window.holesRun = runHoles(cs);
   });
-  const feedback = await page.locator('.holes:not(.hole-chooser) .hr-feedback > .stamp').first().evaluate(stamp => {
-    const rail = stamp.parentElement;
-    const foil = rail.closest('.holes').querySelector('.hr-stage > .foil').getBoundingClientRect();
+  // 自動操作でも判定札は次の一刺しで入れ替わる。古い札のハンドルを跨がず、
+  // 現在の札とアルミの座標を、同じ描画フレームで読み切る。
+  const feedback = await (await page.waitForFunction(() => {
+    const holes = document.querySelector('.holes:not(.hole-chooser)');
+    const rail = holes?.querySelector('.hr-feedback');
+    const stamp = rail?.querySelector(':scope > .stamp');
+    if (!stamp) return null;
+    const foil = holes.querySelector('.hr-stage > .foil').getBoundingClientRect();
     const frame = rail.getBoundingClientRect();
     const ink = document.createRange();
     ink.selectNodeContents(stamp);
@@ -127,7 +132,7 @@ try {
     const left = clipped ? Math.max(text.left, frame.left) : text.left;
     const right = clipped ? Math.min(text.right, frame.right) : text.right;
     return { count: rail.querySelectorAll(':scope > .stamp').length, text: stamp.textContent, left, right, foilRight: foil.right };
-  });
+  })).jsonValue();
   assert.equal(feedback.count, 1);
   assert(feedback.text && feedback.right > feedback.left, `the verdict has visible ink: ${JSON.stringify(feedback)}`);
   assert(feedback.left > feedback.foilRight, `visible verdict ink stays outside the foil: ${JSON.stringify(feedback)}`);
