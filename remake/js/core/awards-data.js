@@ -95,7 +95,7 @@ const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ i
 export const AWARD_CHARACTERS = Object.freeze([
   ["sumi", "スミさん"], ["tsumugi", "つむぎ", true], ["naru", "なる"], ["adam", "アダム"], ["minto", "みんと", true],
   ["rio", "凛想", true], ["hiyori", "ひより", true], ["samechan", "サメちゃん", true], ["ageha", "あげは", true],
-  ["kumicho", "神崎竜二"], ["kuraudo", "†黒羅雨℃†"], ["mashiro", "ましろ", true, true], ["ayatori", "綾取陣", false, true], ["steve", "スティーブ", false, true],
+  ["kumicho", "神崎竜二"], ["kuraudo", "†黒羅雨℃†"], ["mashiro", "ましろ", true, true], ["ayatori", "洞吹陣", false, true], ["steve", "スティーブ", false, true],
   ["volk", "ヴォルク", false, true], ["da_silva", "ダ・シルヴァ太陽", false, true], ["master_hookah", "王煙楼", false, true], ["sheikh", "シェイク", false, true], ["noor", "ヌール", true, true],
 ].map(([id, label, lover = false, late = false]) => Object.freeze({ id, label, lover, late })));
 export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp" });

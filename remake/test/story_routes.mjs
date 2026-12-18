@@ -285,7 +285,7 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   assert.doesNotMatch(latte.map(line => line.text || '').join('\n'), /大会|味覚|舌|屋根裏|鍵/);
 }
 {
-  // RLS10: パン屋の紙袋（はじめと綾取の友情）は煙幕の初訪問の後、大会前に一度。ましろ・大会の策・嘘つきの話に触れない。
+  // RLS10: パン屋の紙袋（はじめと洞吹の友情）は煙幕の初訪問の後、大会前に一度。ましろ・大会の策・嘘つきの話に触れない。
   const value = tokyo();
   readUntil(value, 'ch3_naru_work');
   assert(!offered(value).includes('ch3_ayatori_bakery'), 'not before the first Enmaku visit');
@@ -501,7 +501,7 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   assert(!extras.some(id => offered(value).includes(id)));
 }
 {
-  // 綾取とましろの任意場面: 煙幕の初訪問の後にましろ側、mukaiの客として来た後に綾取側。
+  // 洞吹とましろの任意場面: 煙幕の初訪問の後にましろ側、mukaiの客として来た後に洞吹側。
   const value = tokyo();
   readUntil(value, 'ch3_ayatori_first');
   assert(!offered(value).some(id => id.startsWith('ch3_ayatori_mashiro_')), 'no childhood scenes before meeting ayatori');

@@ -21,7 +21,7 @@ async function openAftermath(page, { stage, lit, extra = "" }) {
     p.beginChapterThreeAftermath(s);
     for (const scene of p.CH3_AFTERMATH_SCENES.slice(0, stage)) if (!p.completeChapterThreeAftermathScene(s, scene.id)) throw new Error(scene.id);
     if (extra === "all-detours-read") for (const scene of p.CH3_AFTERMATH_DETOURS) s.flags[`_ch3_read_${scene.id}`] = true;
-    // 綾取の締めくくりの前提（LIME交換の寄り道・答えを返しに行く外出）を大会前に済ませた保存（IR22）
+    // 洞吹の締めくくりの前提（LIME交換の寄り道・答えを返しに行く外出）を大会前に済ませた保存（IR22）
     if (extra === "ayatori-finale") Object.assign(s.flags, { _lime_contact_ayatori: true, _ch3_read_ch3_ayatori_lime: true, _ch3_read_ch3_ayatori_missed: true, _ch3_read_ch3_ayatori_cleanup: true, _ch3_read_ch3_ayatori_liar: true, _ch3_read_ch3_ayatori_first_reply: true, _ch3_outings: { enmaku_answer: 1 } });
     if (extra === "volk-low") s.affinity.volk = 0;
     // ヴォルクの締めくくりの前提（鉄の煙の再訪三つとLIME交換の寄り道）と、大会後に初めて鉄の煙へ寄る場面を済ませた保存（#2028）
@@ -228,13 +228,13 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.doesNotMatch(result.text, /なるって、少し高めの温度で止めるよね|ちょっと相談いい？ 吸い出しのことで/, "the old consult scenes do not play");
   });
 
-  // (d) IR22: 大会前の来店で読めなかった綾取の締めくくり（♥5）を、大会後の寄り道から一度だけ。日時・stage・お金は進めない
+  // (d) IR22: 大会前の来店で読めなかった洞吹の締めくくり（♥5）を、大会後の寄り道から一度だけ。日時・stage・お金は進めない
   await check("ch3-aftermath-ayatori-heart5-finale-once-before-the-cleanup", async (page) => {
     await openAftermath(page, { stage: 1, lit: [], extra: "ayatori-finale" });
     const before = await unchanged(page);
     await page.locator(t("ch3-aftermath-detour-open")).click();
     await page.locator(t("ch3-aftermath-detour")).waitFor();
-    assert.match(await page.locator(t("ch3-aftermath-finale-ayatori")).innerText(), /綾取に呼ばれる（煙幕）/);
+    assert.match(await page.locator(t("ch3-aftermath-finale-ayatori")).innerText(), /洞吹に呼ばれる（煙幕）/);
     await page.locator(t("ch3-aftermath-finale-ayatori")).click();
     await page.waitForFunction(() => !!window.__remake.state.finales?.ayatori, null, { timeout: 30000 });
     await page.locator(t("ch3-aftermath-scene")).waitFor({ timeout: 30000 });
@@ -250,7 +250,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.equal(await page.locator(t("ch3-aftermath-finale-ayatori")).count(), 0, "the finale is read once");
   }, { viewport: { width: 1331, height: 760 } });
 
-  // (d2) #2028: ヴォルクの締めくくり（♥5）は、鉄の煙の寄り道と同じく煙幕の片づけの朝まで（綾取・スティーブの窓は閉じた後）
+  // (d2) #2028: ヴォルクの締めくくり（♥5）は、鉄の煙の寄り道と同じく煙幕の片づけの朝まで（洞吹・スティーブの窓は閉じた後）
   await check("ch3-aftermath-volk-heart5-finale-on-the-cleanup-morning", async (page) => {
     await openAftermath(page, { stage: 3, lit: [], extra: "volk-finale" });
     const before = await unchanged(page);

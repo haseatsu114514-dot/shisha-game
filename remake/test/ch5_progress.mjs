@@ -1013,7 +1013,7 @@ for (const scenes of [
   assert.equal(colorLines("ch5_shop_hands"), 0);
   // 教わった手つきを名前と一緒に渡す（2026-11-27 オーナー）。どの保存でも会っている大会の相手だけを名指しし、つむぎは猫を描く
   const lessons = scene("ch5_tsumugi_lessons").lines.map(line => line.text || "");
-  for (const name of ["なる", "スティーブ", "ヴォルク", "綾取", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
+  for (const name of ["なる", "スティーブ", "ヴォルク", "洞吹", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
   assert(lessons.includes("（……全部、はじめさんなのに）"));
   // 満席の夜の三番と五番はプレイヤーが選ぶ。どちらも失敗にしない（両方の分岐に戻り先の台詞がある）。
   const house = scene("ch5_tsumugi_full_house");

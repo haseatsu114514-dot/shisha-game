@@ -350,13 +350,13 @@ for (const companion of ["ageha", null]) {
   if (companion) assert(!got.some((g) => g.dubai && g.sender === companion), `同行者（${companion}）はドバイでLIMEを送ってこない`);
   assert(got.some((g) => g.dubai && g.id.startsWith("_lover_morning_tsumugi")), "ドバイにいない恋人の朝のひとことは届く");
 }
-// 綾取がドバイへ応援に来た保存（SPC22）では、東京の煙幕から配信を見る前提の第4章のLIMEは届かない。来ていなければ届く。
+// 洞吹がドバイへ応援に来た保存（SPC22）では、東京の煙幕から配信を見る前提の第4章のLIMEは届かない。来ていなければ届く。
 for (const guests of [["ayatori"], []]) {
   reset({ chapter: 4, day: 71, flags: { ...storyDone, _ch2_region: "dubai", _ch4_prep: { startDay: 60, days: 3, step: 0, departed: true },
     _ch4: { startDay: 63, day: 9, stage: 0, part: "free", read: {} }, _ch3_read_ch3_ayatori_steve_notes: true,
     _overseas_companion: { decided: true, companion: null, supports: ["tsumugi", "mashiro"], guests } }, contacts: ["ayatori"] });
   const ids = phone.morningMessages({ fixedNight: () => false, invitations: false }).map(m => m.id);
-  assert.equal(ids.some(id => /^lime_ch4_ayatori_/.test(id)), guests.length === 0, `綾取のドバイ来訪 ${JSON.stringify(guests)}: ${ids}`);
+  assert.equal(ids.some(id => /^lime_ch4_ayatori_/.test(id)), guests.length === 0, `洞吹のドバイ来訪 ${JSON.stringify(guests)}: ${ids}`);
 }
 console.log("[#2024] PASS Dubai story LIME: once each in its Dubai window, none on prep days, nothing from the companion");
 

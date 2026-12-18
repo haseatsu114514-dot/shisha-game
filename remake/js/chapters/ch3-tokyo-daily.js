@@ -101,8 +101,8 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch3_tokyo_mukai", place: "mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店",
     face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり、ましろちゃんと過ごしたりできる。帰りに裏口のてつこにも会える。" }),
   // 東京のライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。mukai は働いている店なので休まない
-  spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "綾取の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
-    face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "綾取の店。お茶と、ノートの続き。", met: "ayatori" }),
+  spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "洞吹の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
+    face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "洞吹の店。お茶と、ノートの続き。", met: "ayatori" }),
   spot({ id: "ch3_tokyo_steve", place: "steve", label: "Smoke & Glory", area: "スティーブの店", x: 23.3, y: 36.1, theme: "rival", glyph: "煙", closedOn: 4,
     face: "steve", teacher: "steve", freshnessKey: "steve", preview: "bg_steve_shop", fee: TOKYO_VISIT_COST, desc: "タイマーの並ぶ店。", met: "steve" }),
   spot({ id: "ch3_tokyo_volk", place: "volk", label: "鉄の煙", area: "ヴォルクの店", x: 55.9, y: 40.4, theme: "rival", glyph: "煙", closedOn: 1,
@@ -133,7 +133,7 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
 function spotHasNew(entry) {
   if (chainStageAt(state, entry.place)) return true; // 通いの続きの次の段（chapters/visit-chains.js）
   if (["mukai", "enmaku", "steve", "volk"].includes(entry.place) && optionalAt(entry.place).length) return true;
-  if (rivalFinaleAt(entry.place)) return true; // 綾取・スティーブ・ヴォルクの締めくくり（IR22・#2028）
+  if (rivalFinaleAt(entry.place)) return true; // 洞吹・スティーブ・ヴォルクの締めくくり（IR22・#2028）
   if (bondAfterStoryAt(entry.place)) return true; // ♥5後の場面（#3693）
   if (entry.place === "mukai") return mukaiBondDue() || outingsAt("mukai").some(outing => !outing.repeat);
   return outingsAt(entry.place).some(outing => !outing.repeat);
@@ -282,7 +282,7 @@ export async function runChapterThreeTokyo(io) {
 
 const OUTING_IDS = OUTING_DIALOGUE_IDS; // 通いの小会話（AFB02）も含む外出の台本
 export const TOKYO_DAILY_IDS = Object.freeze([...ROOM_REST_IDS]);
-// 綾取・スティーブ・ヴォルクの♥3の友人の外出（#3097 PR-H）。LIME の誘い lime_outing_<id>_1 の accept_event で、
+// 洞吹・スティーブ・ヴォルクの♥3の友人の外出（#3097 PR-H）。LIME の誘い lime_outing_<id>_1 の accept_event で、
 // daily/calendar.js の約束の処理が再生して _outing_done_<id> を立てる。大会後の寄り道（ch3-aftermath-progress.js）と同じ台本。
 export const RIVAL_OUTING_FILES = Object.freeze({ ch3_rivals: ["outing_ayatori_1", "outing_steve_1"], ch3_volk: ["outing_volk_1"] });
 
@@ -464,7 +464,7 @@ async function readCall(io, call) {
 const unused = { used: false, exerted: false };
 // 経験値の鍵（SPEC 1.3）: 人に会う行動はその人のキャラID、シフト・ジムは旧行程と同じ行動の鍵（ch3-outings.js の
 // OUTING_EXP・ch3-activities.js）。日常ループは result.exp を地図の行き先の鍵より先に使う（daily/calendar.js）。
-// 寄り道の相手は場所で決まる（mukai・問屋・ましろの部屋＝ましろちゃん、煙幕＝綾取、鉄の煙＝ヴォルク）。
+// 寄り道の相手は場所で決まる（mukai・問屋・ましろの部屋＝ましろちゃん、煙幕＝洞吹、鉄の煙＝ヴォルク）。
 const personExp = id => id ? Object.freeze({ key: id, person: id }) : null;
 const MUKAI_SHIFT_EXP = Object.freeze({ key: "tokyo:mukai_help", place: "tokyo:mukai_help" });
 const GYM_EXP = Object.freeze({ key: "tokyo:gym", place: "tokyo:gym" });
@@ -567,9 +567,9 @@ async function readOptionalHere(io, scene, staminaGuard, owner, stamina = -10) {
   return { used: true, exerted: true, exp: personExp(scene.host || OPTIONAL_HOST[optionalPlace(scene)]) };
 }
 
-/** 店で迎える♥5の締めくくり（daily/bonds.js の条件）。煙幕は綾取（IR22）、Smoke & Glory はスティーブ、鉄の煙はヴォルク（#2028）。 */
+/** 店で迎える♥5の締めくくり（daily/bonds.js の条件）。煙幕は洞吹（IR22）、Smoke & Glory はスティーブ、鉄の煙はヴォルク（#2028）。 */
 const RIVAL_FINALES = Object.freeze({
-  enmaku: Object.freeze({ who: "ayatori", label: "綾取に呼ばれる" }),
+  enmaku: Object.freeze({ who: "ayatori", label: "洞吹に呼ばれる" }),
   steve: Object.freeze({ who: "steve", label: "スティーブに呼ばれる" }),
   volk: Object.freeze({ who: "volk", label: "ヴォルクに呼ばれる" }),
 });
@@ -604,7 +604,7 @@ async function visitRivalShop(entry, io, staminaGuard, owner) {
   return result;
 }
 
-/** 綾取・スティーブ・ヴォルクの締めくくり（daily/bonds.js の条件・一度だけ）。ましろちゃんの節目と同じく行動を一つ使う。 */
+/** 洞吹・スティーブ・ヴォルクの締めくくり（daily/bonds.js の条件・一度だけ）。ましろちゃんの節目と同じく行動を一つ使う。 */
 async function readRivalFinale(who, place, staminaGuard, owner) {
   if (!(await staminaGuard(-10))) return unused;
   const bg = BG(visitBg[place]);

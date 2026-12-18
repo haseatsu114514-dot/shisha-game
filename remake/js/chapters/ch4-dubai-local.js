@@ -121,7 +121,7 @@ export const stallItem = id => STALL_MENU.find(item => item.id === id) || null;
 // LIMEの連絡先にいて、今ドバイに来ていない人だけ（present は ch4-beach.js の chapterFourBeachCast）。
 // 初回の休み（宿の部屋の場面）の後から。世界大会の前の暮らしの電話なので、大会の後は出さない（core/story-context.js）。
 export const HOME_DAY_CALL_FLAG = "_ch4_home_calls";
-// #3097 第3弾で、つむぎ・ましろ・綾取・スティーブの4本を間に足した（ドバイへ来る前の人から先に届くよう、地元の人と交互に並べる）。
+// #3097 第3弾で、つむぎ・ましろ・洞吹・スティーブの4本を間に足した（ドバイへ来る前の人から先に届くよう、地元の人と交互に並べる）。
 export const HOME_DAY_CALLS = Object.freeze([
   { scene: "ch4_home_call_adam_apple", from: "adam" },
   { scene: "ch4_home_call_tsumugi_sky", from: "tsumugi" },

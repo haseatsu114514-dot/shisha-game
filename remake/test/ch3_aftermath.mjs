@@ -152,7 +152,7 @@ const detourIds = ["ch3_mukai_after_tournament", "ch3_cigarman_trace", "ch3_emil
   ...MASHIRO_EXTRAS];
 // #3468 G案（ムカイさん×ヨルの曲順）は mukai の寄り道の末尾
 detourIds.push("ch3_mukai_yoru_playlist");
-// #3097 PR-H: 綾取・スティーブ・ヴォルクの♥3の友人の外出（東京の LIME の誘いで行かなかった分）
+// #3097 PR-H: 洞吹・スティーブ・ヴォルクの♥3の友人の外出（東京の LIME の誘いで行かなかった分）
 const RIVAL_OUTINGS = ["outing_ayatori_1", "outing_steve_1", "outing_volk_1"];
 detourIds.push(...RIVAL_OUTINGS);
 const openFirst = ["ch3_mukai_after_tournament", "ch3_emil_workshop", "ch3_volk_second", "ch3_volk_after_ch3",
@@ -325,7 +325,7 @@ assert(!mukaiAfter.lines.some(line => /屋根裏|鍵/.test(line.text || "")), "t
   assert.deepEqual(volkOpen(), ["ch3_volk_after_ch3"]);
 }
 console.log("PASS: Chapter 3 aftermath reopens Volk's unread visits in order, each with the same optional-scene affinity");
-// #3468 C案: スティーブ×綾取の差し入れ。二人に面識があり、綾取の帰り支度が始まった頃（優勝の翌日〜なるへの報告）だけ。
+// #3468 C案: スティーブ×洞吹の差し入れ。二人に面識があり、洞吹の帰り支度が始まった頃（優勝の翌日〜なるへの報告）だけ。
 // 煙幕の片づけの朝（帰郷の日）からは出さない。好感度は動かさず、ピザは入口の小道具でタイマーのオチを繰り返さない。
 {
   const notes = CH3_AFTERMATH_DETOURS.find(scene => scene.id === "ch3_ayatori_steve_notes");
@@ -352,14 +352,14 @@ console.log("PASS: Chapter 3 aftermath reopens Volk's unread visits in order, ea
   assert.equal(completeAftermathDetour(unread, "ch3_ayatori_steve_notes"), false);
   assert.equal(completeAftermathDetour(save, "ch3_ayatori_steve_notes"), true);
   assert(!open(save), "read once");
-  // 後日の一言は第4章のLIME（綾取の連絡先がある時だけ届く）。差し入れの既読を字面で待つ。
+  // 後日の一言は第4章のLIME（洞吹の連絡先がある時だけ届く）。差し入れの既読を字面で待つ。
   const note = readData("lime_messages").messages.find(message => message.id === "lime_ch4_ayatori_steve_note");
   assert.deepEqual([note.sender, note.chapter, note.trigger_condition, note.trigger_flag],
     ["ayatori", 4, "flag", "_ch3_read_ch3_ayatori_steve_notes"]);
   assert(note.replies.every(reply => !reply.affinity), "the follow-up does not move affinity");
 }
 console.log("PASS: Steve and Ayatori's notes visit opens only before Ayatori packs up, with a chapter-4 LIME follow-up");
-// IR22: 綾取の締めくくり（♥5）は、大会前の来店で読めなかった時だけ大会後の寄り道から。煙幕の片づけの前まで。
+// IR22: 洞吹の締めくくり（♥5）は、大会前の来店で読めなかった時だけ大会後の寄り道から。煙幕の片づけの前まで。
 {
   assert.deepEqual(CH3_AFTERMATH_FINALES.map(entry => [entry.who, entry.dialogue]),
     [["ayatori", "ch3_ayatori_bond_finale"], ["steve", "ch3_steve_bond_finale"], ["volk", "ch3_volk_bond_finale"]]);
@@ -426,7 +426,7 @@ console.log("PASS: Chapter 3 aftermath offers Ayatori's ♥5 finale until the cl
   assert.deepEqual(open(before), [], "scenes read before the tournament are not offered again");
 }
 console.log("PASS: Mashiro and Mukai's shelf and its follow-up open once each at mukai after the win, read-only");
-// #2028: スティーブの締めくくり（♥5）も、大会前に Smoke & Glory で読めなかった時だけ大会後の寄り道から。窓は綾取と同じ。
+// #2028: スティーブの締めくくり（♥5）も、大会前に Smoke & Glory で読めなかった時だけ大会後の寄り道から。窓は洞吹と同じ。
 {
   const entry = CH3_AFTERMATH_FINALES.find(item => item.who === "steve");
   assert.deepEqual([entry.file, entry.place, entry.bg, entry.label], ["ch3_rivals", "Smoke & Glory", "bg_steve_shop", "スティーブに呼ばれる"]);

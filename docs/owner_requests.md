@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-18 綾取 陣の名字を洞吹に（NM09）
+
+オーナー「洞吹（ほらふき）にかえたい　あやとりの苗字を」。つむぎの名字の候補を愛知のシーシャ屋から探す相談の中で、小牧の「Shisha cafe HORAFUKIN」から出た「洞吹」を、つむぎではなく綾取 陣に使うと決めた。既存の人物名と同じく、店名そのものは作中に出さない。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| NM09 | ✅ 本PR | **綾取 陣 → 洞吹 陣（ほらふき じん）**。名前の「陣」、内部ID `ayatori`、画像のファイル名 `saku`、店名「煙幕」は維持。設定の正本（`data/characters.json`・`brand/`）、台詞・画面の文言・カットインの振り仮名、テスト、現行の資料を書き換え、`tools/check_legacy_terms.py` に旧名「綾取」を登録した。要望台帳・`docs/archive/`・`docs/reports/`・`asset_sources/` の過去の記録は当時の名前のまま残す。紋章（`crests/ayatori.svg`）の題の「あやとりの眼」は「糸の眼」に直した（絵柄は変えていない） |
+
 ## 2026-12-18 六角サイに胡散臭さを足す（SAI01〜SAI03）
 
 オーナー「サイの設定やセリフなど描写を盛りたい　ミニゲームの担当ではあるものの胡散臭さも見え隠れするような　悪い人ではないけど」。これまでの「わざと威圧しない・悪役を演じない・提案を断れない効果には無自覚」は保ち、経歴のはぐらかしや妙に慣れた手つきで胡散臭さを出す。どの場面も、種明かしか親切な一言で終える。

@@ -329,7 +329,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_read_ch3_tsumugi_slump", "progression"],
   ["_ch3_read_ch3_mashiro_glass_cloth", "progression"], // 布巾の場面（#3081）。LIMEの trigger_flag に字面で出る
   ["_ch3_read_ch3_ayatori_lime", "progression"],
-  ["_ch3_read_ch3_ayatori_steve_notes", "progression"], // スティーブ×綾取（#3468 C案）。第4章のLIMEの trigger_flag に字面で出る
+  ["_ch3_read_ch3_ayatori_steve_notes", "progression"], // スティーブ×洞吹（#3468 C案）。第4章のLIMEの trigger_flag に字面で出る
   ["_ch3_read_ch3_steve_lime", "progression"],
   ["_ch3_read_ch3_volk_lime", "progression"],
   ["_ch3_read_ch3_minto_small_lies", "progression"],
@@ -652,7 +652,7 @@ export const FLAG_EXACT_RULES = [
   ["_outing_done_naru", "person"],
   ["_outing_done_kuraudo", "person"],
   ["_outing_done_rio", "person"],
-  ["_outing_done_ayatori", "person"], // 綾取・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の約束か大会後の寄り道で立つ
+  ["_outing_done_ayatori", "person"], // 洞吹・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の約束か大会後の寄り道で立つ
   ["_outing_done_samechan", "person"],
   ["_outing_done_steve", "person"],
   ["_outing_done_tsumugi", "person"],

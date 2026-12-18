@@ -83,7 +83,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const dialogues = Object.fromEntries(rows.map(row => [row.dialogue_id, row]));
   const text = id => dialogues[id].lines.map(line => line.text || "");
   const names = { tsumugi: /つむぎ/, minto: /みんと|栞/, rio: /凛想/, ageha: /あげは/, mashiro: /ましろ/, samechan: /サメちゃん/, hiyori: /ひより/,
-    noor: /ヌール/, naru: /なると|なるが|なるは|なるの/, adam: /アダム/, kumicho: /神崎/, kuraudo: /クラウド/, ayatori: /綾取/, steve: /スティーブ/, volk: /ヴォルク/ };
+    noor: /ヌール/, naru: /なると|なるが|なるは|なるの/, adam: /アダム/, kumicho: /神崎/, kuraudo: /クラウド/, ayatori: /洞吹/, steve: /スティーブ/, volk: /ヴォルク/ };
   assert.deepEqual(Object.keys(names), CH4_BEACH_PEOPLE);
   const spine = [CH4_BEACH_SCENES.open, CH4_BEACH_SCENES.groupOpen, CH4_BEACH_SCENES.wave, CH4_BEACH_SCENES.dusk];
   // 追加セリフ（join / wave）の中に、ほかの人の名前・人数の言い切り（二人・一人で・みんな）が無い
@@ -336,8 +336,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
 // ---- 男の枠の追加セリフ: その人とはじめ（と地の文）だけで、恋愛を示す台詞・ほかの人の名前・報酬は無い。
 {
   const rows = readData("dialogue/ch4_beach").dialogues;
-  const names = /つむぎ|みんと|栞|凛想|あげは|ましろ|サメちゃん|ひより|ヌール|アダム|神崎|クラウド|綾取|スティーブ|ヴォルク/g; // 「なる」は普通の言葉に混ざるので見ない
-  const self = { naru: "なる", adam: "アダム", kumicho: "神崎", kuraudo: "クラウド", ayatori: "綾取", steve: "スティーブ", volk: "ヴォルク" };
+  const names = /つむぎ|みんと|栞|凛想|あげは|ましろ|サメちゃん|ひより|ヌール|アダム|神崎|クラウド|洞吹|スティーブ|ヴォルク/g; // 「なる」は普通の言葉に混ざるので見ない
+  const self = { naru: "なる", adam: "アダム", kumicho: "神崎", kuraudo: "クラウド", ayatori: "洞吹", steve: "スティーブ", volk: "ヴォルク" };
   for (const id of [...CH4_BEACH_RIVALS, ...OVERSEAS_GUESTS]) {
     const lines = [CH4_BEACH_SCENES.join[id], CH4_BEACH_SCENES.waves[id]].flatMap(scene => rows.find(item => item.dialogue_id === scene).lines);
     assert(lines.every(line => ["", "hajime", id].includes(line.speaker)), `${id}: only they and Hajime speak`);

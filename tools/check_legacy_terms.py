@@ -58,8 +58,10 @@ LEGACY_ERROR = {
 
 # 2026-11-02 追加。過去の記録（要望台帳・archive・検証記録）には当時の名前が残るので、それ以外だけを見る。
 LEGACY_ERROR_CURRENT = {
-    "綾取 朔": "綾取 陣（あやとり じん）に統一",
-    "綾取朔": "綾取陣に統一",
+    "綾取 朔": "洞吹 陣（ほらふき じん）に統一",
+    "綾取朔": "洞吹陣に統一",
+    # 2026-12-18 追加（オーナー「洞吹（ほらふき）にかえたい　あやとりの苗字を」・NM09）。内部ID ayatori・画像名 saku は維持する。
+    "綾取": "洞吹 陣（ほらふき じん）に統一（2026-12-18 改名・NM09）",
     "向井 玄": "向井 然（むかい しかり）に統一",
     "緑川": "木成頼 栞（きなりせ しおり）に統一",
     "薄羽": "泡沫 ひより（うたかた ひより）に統一",
@@ -150,7 +152,7 @@ IDENTITY_TEXT_EXTENSIONS = EXTENSIONS | {".mjs", ".cjs", ".html", ".css", ".yml"
 #   remake/README.md など走査対象外にも残っていたので全追跡ファイルで禁止する。地名（伏見稲荷・伏見区・伏見桃山など）は許す。
 # 2026-11-07 追加（#2792）: samechan の姓「熱海」→「暑海（あつみ）」。リポジトリ内の出現は全て苗字としての用例だったため、全追跡ファイルでの禁止に含める。
 RENAMED_CHARACTER_RE = re.compile(r"久世|熱海|くぜ さく|朝霧 ?ひより|あさぎり ひより|零-REI-|匂坂|さぎさか|サギサカ|\bSagisaka\b|サイーフ|\bSaif\b|凛(?!とし|々|然|冽|想)|水瀬|白木 ?つむぎ|さぎさか りん|南雲|なぐも しゅうじ|デイビス|Steve Davis|波多野|ラシード|\bRashid\b|アゲハ(?!蝶|チョウ)|\bPak(?:i|ie)\b|サラリーマンさん|宵永|伏見(?!稲荷|区|桃山|城|港|駅|大社|の酒)|ふしみ|フシミ")
-RENAMED_CHARACTER_FIX = "旧キャラ名 → 綾取 陣（ayatori）／†黒羅雨℃†（kuraudo・本名は維持。店名は貴方ノ為ノ此ノ煙。）／泡沫ひより（hiyori・国名の朝霧は維持）／円頓寺 凛想（rio）／猫洞 つむぎ（tsumugi）／黒葉 ましろ（mashiro）／千須 豪（sensu）／スティーブ・A・アッシュ（steve）／暑海 なぎさ（samechan）／ハリール（khalil）／あげは（ageha・本名 夜長 千代子）／Packy（pakki）／鉄仮面さん（salaryman）／ファーリス（faris）に統一（#2474・#2528）"
+RENAMED_CHARACTER_FIX = "旧キャラ名 → 洞吹 陣（ayatori）／†黒羅雨℃†（kuraudo・本名は維持。店名は貴方ノ為ノ此ノ煙。）／泡沫ひより（hiyori・国名の朝霧は維持）／円頓寺 凛想（rio）／猫洞 つむぎ（tsumugi）／黒葉 ましろ（mashiro）／千須 豪（sensu）／スティーブ・A・アッシュ（steve）／暑海 なぎさ（samechan）／ハリール（khalil）／あげは（ageha・本名 夜長 千代子）／Packy（pakki）／鉄仮面さん（salaryman）／ファーリス（faris）に統一（#2474・#2528）"
 MINTO_HAIR_RE = re.compile(r"(?:mint|light)[ -]green (?:hair|twin)|black twin[ -]?tails|ミント(?:グリーン|色)のツイン|黒髪ツインテール|角ツインテール", re.IGNORECASE)
 # 2026-11-04 追加（#2528 残骸チェック）: 改名済みキャラの旧ローマ字。英字は前後が英数字でない時だけ検出する
 # （内部ID kuyuri / sensu / uezono / samechan / dr_charcoal の小文字表記・ファイル名は対象外）。

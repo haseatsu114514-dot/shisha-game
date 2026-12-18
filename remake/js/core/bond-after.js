@@ -74,7 +74,7 @@ export const BOND_AFTER = Object.freeze({
   }),
   // あげは（柚ヶ谷の店 chapters/ch2-preparation.js・第5章の街の店。後日の三本 agehaLaterScene が先）・
   // ましろ（東京の mukai に足した「ましろちゃんと話す」。第3章 chapters/ch3-tokyo-daily.js・第5章 chapters/ch5-tokyo.js）・
-  // 綾取（煙幕の通い。第3章は外出の小会話、第5章は東京の店の小会話の代わり）
+  // 洞吹（煙幕の通い。第3章は外出の小会話、第5章は東京の店の小会話の代わり）
   ageha: entry("ageha", {
     scenes: [{ id: "bond_after_ageha_1", requires: "suyaki_ageha" }, "bond_after_ageha_2", "bond_after_ageha_3",
       "bond_after_ageha_4", "bond_after_ageha_5"],

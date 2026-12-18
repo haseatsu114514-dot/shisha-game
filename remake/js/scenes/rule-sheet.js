@@ -112,11 +112,11 @@ function laterJudging(chapter, guestAnnounced) {
     const judges = chapterThreeJudges(progress?.craft ? progress : undefined);
     const uezono = judges.includes("uezono"), finalOnly = finalOnlyMatch(progress, 3);
     return [
-      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。綾取の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
-      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、綾取は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、綾取は先になりやすい。提供以降、"}水を挟まず綾取の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。綾取の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
-      ...(uezono ? ["上園は提供時の香りも見る。水を挟まず綾取の直後に吸った台は評価が1点下がる。"] : []),
+      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。洞吹の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
+      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、洞吹は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、洞吹は先になりやすい。提供以降、"}水を挟まず洞吹の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。洞吹の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
+      ...(uezono ? ["上園は提供時の香りも見る。水を挟まず洞吹の直後に吸った台は評価が1点下がる。"] : []),
       finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH3_SPEND, progress, judges.length),
-      (finalOnly ? finalOnlyStandings : standings)("はじめ・綾取・スティーブ・ヴォルク"),
+      (finalOnly ? finalOnlyStandings : standings)("はじめ・洞吹・スティーブ・ヴォルク"),
     ];
   }
   if (chapter === 4) {

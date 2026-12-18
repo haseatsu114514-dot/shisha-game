@@ -283,7 +283,7 @@ export const LESSONS = [
     hint: "組長と1対1で勝つと、蒸らさない立ち上げ方を教えてもらえそう",
     short: "蒸らしを00:00で始められる", text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
   { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
-    hint: "綾取と1対1で勝つと、出し方の勝負どころを教えてもらえそう",
+    hint: "洞吹と1対1で勝つと、出し方の勝負どころを教えてもらえそう",
     short: "味の名前を伏せて提供できる", text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
   { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
     hint: "スティーブと1対1で勝つと、みんなで集まる夜に誘ってもらえそう",

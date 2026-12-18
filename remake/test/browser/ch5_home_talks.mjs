@@ -84,7 +84,7 @@ await suite("ch5-home-talks", async check => {
   }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  // 東京にいる保存を LOAD した直後（まだ何もしていない地図）から、♥5の綾取・スティーブ・ヴォルクの店に「!」が付き、MENU の人間関係も
+  // 東京にいる保存を LOAD した直後（まだ何もしていない地図）から、♥5の洞吹・スティーブ・ヴォルクの店に「!」が付き、MENU の人間関係も
   // 「次に〜で会うと、特別なイベントへ。」と案内する（締めくくりの台詞は第5章の東京の台詞の中にあるので、再開の時に読んでおく）。
   await check("tokyo-load-shows-rival-finale-badges-and-menu-hints-before-any-action", async page => {
     await seed(page, { region: "tokyo", met: { ayatori: true, steve: true, volk: true, mukai_master: true }, affinity: { ayatori: 66, steve: 66, volk: 66 },

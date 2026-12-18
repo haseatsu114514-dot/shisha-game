@@ -240,7 +240,7 @@ async function openChapter(advance, resumeError) {
   });
 }
 
-/** 公園の回想 → 現在（綾取の調べもの）。灰色になった回想が煙のにじみでほどける間に背景を替える（#2688 A3・TMG60） */
+/** 公園の回想 → 現在（洞吹の調べもの）。灰色になった回想が煙のにじみでほどける間に背景を替える（#2688 A3・TMG60） */
 const leavesToPresent = () => sceneMoment("leafWave", () => setBg(bgUrl("bg_ch3_saku_video"), { instant: true }));
 
 async function readPrologue(owner, id, bg, ride = null) {
@@ -296,7 +296,7 @@ async function renderPrologue(owner) {
 }
 
 /**
- * 出発前の準備3日（VOL02）: 章頭の回想 → 綾取の調べもの → 章題 → 準備1日目の朝のtonari →
+ * 出発前の準備3日（VOL02）: 章頭の回想 → 洞吹の調べもの → 章題 → 準備1日目の朝のtonari →
  * 地元・柚ヶ谷の日常ループ3日（最後の日の昼に耳鼻科、夜に出発前夜）→ 出発の朝の新幹線 → 東京DAY1。
  * 進み具合は flags._ch3_prep.step（0〜6）。各段は読み終えた時だけ進め、中断・LOADは同じ段から。
  */
@@ -451,7 +451,7 @@ async function renderStage(owner) {
     if (!state.flags._ch3_evening && !await settleEveningAtReady(owner)) return;
     if (!current(owner)) return;
     if (!await chapterGrowthNight(owner, () => current(owner), { evePlace: "tokyo_shrine" })) return;
-    card(owner, "ready", "全国大会の朝", "綾取、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
+    card(owner, "ready", "全国大会の朝", "洞吹、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
         const mod = await loadTournament();
         if (current(owner)) await mod.runChapterThreeTournament();
@@ -571,7 +571,7 @@ function friendActions(owner) {
 }
 
 /**
- * 回復後の試作（#1654）。綾取・スティーブの場面を読んだあと、大会前の場面カードに一度ずつ出す。
+ * 回復後の試作（#1654）。洞吹・スティーブの場面を読んだあと、大会前の場面カードに一度ずつ出す。
  * 寄り道と同じく本筋の予定は進めない。完了と講評の既読は ch3-trials.js が保存する。
  */
 function trialActions(owner) {
@@ -593,10 +593,10 @@ function bondActions(owner) {
   return [
     ...kind ? [button(owner, kind === "question" ? "ましろちゃんと話す（mukai）" : "ましろちゃんに呼ばれる（mukai）",
       `bond-${kind}`, () => readBond(owner, kind))] : [],
-    // 綾取・スティーブ・ヴォルクの締めくくり（#2028）。条件は daily/bonds.js（LIME交換の寄り道と、答えを返す／タイマーを借りる外出・
+    // 洞吹・スティーブ・ヴォルクの締めくくり（#2028）。条件は daily/bonds.js（LIME交換の寄り道と、答えを返す／タイマーを借りる外出・
     // 鉄の煙の四度目の後・♥5）。
     // 友情の着地だけ。版3の東京は日常ループの店（ch3-tokyo-daily.js）から読むので、ここは旧行程の保存のため。
-    ...finaleAtVisit("ayatori") ? [button(owner, "綾取に呼ばれる（煙幕）", "bond-ayatori-finale",
+    ...finaleAtVisit("ayatori") ? [button(owner, "洞吹に呼ばれる（煙幕）", "bond-ayatori-finale",
       () => readBond(owner, "finale", "ayatori"))] : [],
     ...finaleAtVisit("steve") ? [button(owner, "スティーブに呼ばれる（Smoke & Glory）", "bond-steve-finale",
       () => readBond(owner, "finale", "steve"))] : [],
@@ -786,7 +786,7 @@ async function renderFreeTime(owner, window) {
 
 /** 「今日は誰に何を聞きに行くか」「大会までに何を試すか」を、行ける行き先の理由から短く示す。 */
 function freeTimeHint(window) {
-  // 通いの行き先（綾取の煙幕・客のスティーブ）は、初めての時だけ候補に挙げる。
+  // 通いの行き先（洞吹の煙幕・客のスティーブ）は、初めての時だけ候補に挙げる。
   const outings = chapterThreeOutings(state, window.id).filter(item => !item.repeat || item.talks && !outingCounts(state)[item.id]);
   const trials = availableChapterThreeTrials(state);
   const parts = [

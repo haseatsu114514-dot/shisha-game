@@ -123,7 +123,7 @@ await suite("save-load", async check => {
     serviceWorkers: "block", viewport: { width: 390, height: 844 },
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
-  // #5660: 東京DAY9夜の「客席の綾取」。章側で catch するため unhandledrejection の案内には届かない。
+  // #5660: 東京DAY9夜の「客席の洞吹」。章側で catch するため unhandledrejection の案内には届かない。
   await check("chapter-retry-distinguishes-dialogue-503-from-stale-import", async page => {
     const entry = new URL(baseURL);
     let latest = "aaaaaaa", scripts = 0, modules = 0;
@@ -174,7 +174,7 @@ await suite("save-load", async check => {
     });
     await retry.tap();
     await page.waitForURL(url => url.searchParams.get("v") === latest);
-    await page.locator('[data-test="vt-text"]').filter({ hasText: "入口に綾取がいた" }).waitFor();
+    await page.locator('[data-test="vt-text"]').filter({ hasText: "入口に洞吹がいた" }).waitFor();
     assert.deepEqual(documents, ["aaaaaaa", "aaaaaaa", "bbbbbbb"], "再読み込み後の版指定は一度だけ");
     assert.equal(modules, 2, "新しい文書でだけ再取得する");
     assert.deepEqual(await page.evaluate(async expected => {

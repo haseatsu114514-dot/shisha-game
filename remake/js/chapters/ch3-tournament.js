@@ -232,7 +232,7 @@ async function victoryLime(owner) {
 }
 
 function renderEntry(owner) {
-  card(owner, "entry", "全国大会の朝。", "はじめ・綾取・スティーブ・ヴォルク。四人が同時に一台を仕上げる。", [
+  card(owner, "entry", "全国大会の朝。", "はじめ・洞吹・スティーブ・ヴォルク。四人が同時に一台を仕上げる。", [
     button(owner, "会場へ向かう", "start", async () => { checkpoint("opening"); await drive(owner); }, true),
   ], "審査員は千須・チャコール博士・エミル・上園。各10点を四回に分けて投じる。");
 }
@@ -320,9 +320,9 @@ function voteReason(p, cs, judges) {
     const target = displayName(tactic.affected, state);
     const contrast = tactic.delta > 0 ? "香りが強く映った" : "香りが薄く映った";
     const others = affected.filter(who => who !== judge);
-    lines.push(`千須は水を飲んだ。${names([judge])}は水を挟まず、綾取の直後に${target}を試喫。鋭い苦みの余韻で${contrast}（比較${tactic.delta > 0 ? "+" : ""}${tactic.delta}）。${others.length ? `${names(others)}にも残った。` : ""}`);
+    lines.push(`千須は水を飲んだ。${names([judge])}は水を挟まず、洞吹の直後に${target}を試喫。鋭い苦みの余韻で${contrast}（比較${tactic.delta > 0 ? "+" : ""}${tactic.delta}）。${others.length ? `${names(others)}にも残った。` : ""}`);
   } else if (judges.some(judge => last[judge]?.tactic)) {
-    lines.push("千須は水を飲んだ。ほかの席も試喫順と給水が噛み合わず、綾取の鋭い苦みは直後の比較に残らなかった。");
+    lines.push("千須は水を飲んだ。ほかの席も試喫順と給水が噛み合わず、洞吹の鋭い苦みは直後の比較に残らなかった。");
   }
   return lines;
 }

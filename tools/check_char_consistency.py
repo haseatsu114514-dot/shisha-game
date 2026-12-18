@@ -91,7 +91,7 @@ NAME_TO_ID = {
     "表 克己": "salaryman",
     "SHISHA-9000": "shisha_9000",
     "ダ・シルヴァ太陽": "da_silva",
-    "綾取 陣": "ayatori",
+    "洞吹 陣": "ayatori",
     "スティーブ・A・アッシュ": "steve",
     "ヴォルク・イヴァノフ": "volk",
 }
