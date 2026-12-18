@@ -758,10 +758,12 @@ async function takeAction() {
       exp: (result) => result.exp || spotExpTarget(spot),
     });
   } finally { saveGate.release?.(); }
-  const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
+  const { value: { used, exerted, slotsUsed = 1, storyVisit = false }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
   // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
-  if (battleInvite) {
+  // 本編の来店（storyVisit）では重ねない: 帰り道まで読んだ後に店内の約束が差し込まれて巻き戻るため、
+  // 未読のまま残し、次の通常来店で改めて誘う（#5655）。
+  if (battleInvite && !storyVisit) {
     const { charId, dialogue } = battleInvite;
     const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
     const result = await play(dialogue, { bg });
