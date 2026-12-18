@@ -21,7 +21,7 @@
 
 ## UIの表示基準（#1352）
 
-- 本編のUIを確認するときは `remake/` を縦持ち相当（例 390×844）で開く。自動ブラウザでも同じ入口を使う。横持ちは縦移植前の場面や回転案内の確認に使う。[現行の画面仕様](master_spec.md#2026-11-28-縦持ちが基本vpo)
+- 本編UIの確認は実機・自動ブラウザとも `remake/` を縦画面（標準390×844）で開く。横画面・DS風は対象外。[現行の画面仕様](master_spec.md#2026-11-28-縦持ちが基本vpo)
 - 起動時や通信エラー時の操作にも、ゲーム共通の文字・単色の枠を使う。金の飾り枠を焼き込んだ旧ボタン画像は廃止。
 - 本文・通常の操作表示・数字・通貨は `remake/css/base.css` の `--font` を使う。数字の整列は実際の字幅で確認し、`tabular-nums` の指定だけを等幅の証拠にしない。
 - ドット体は `--font-dot` を介して使う。登録された実体は400のみなので、ドット体の太さを上げて強調したことにしない。会話用の明朝と制作画面用の明朝は用途を分け、収録字・数字・記号を確認してから使う。
@@ -54,10 +54,12 @@
 
 ## 日常の作業で読むもの
 
+通常の作業開始時は `AGENTS.md` だけ。必要になったときにこの表から参照先を選ぶ。一覧の文書を一括で開かない。長い資料は章名・キャラID・`dialogue_id`・画面名で探し、該当する見出しと前後だけ読む。現行仕様・台本の確認には、過去ログを先に開かない。
+
 | 作業 | 最初に読む |
 |---|---|
 | 第2〜5章・キャラの作り込み（第1章に揃える） | [chapter_parity_audit.md](spec/chapter_parity_audit.md)（第1章の基準チェックリストと章・キャラごとの不足） |
-| 台詞・会話イベントの追加・編集 | `.claude/skills/dialogue-edit`、`text-style`、`gameplay_agent_reference.md`、必要なら `shisha_reference.md` |
+| 台詞・会話イベントの追加・編集 | `dialogue-edit` と該当台本。必要に応じて `text-style`、[台詞JSONの規則](gameplay_agent_reference.md#dialogue-json-スキーマ)、好感度なら[交流の時系列](gameplay_agent_reference.md#交流の時系列ルール必須)。シーシャの描写は `shisha_reference.md` の該当箇所 |
 | 設定の矛盾点検・ストーリー改善 | `.claude/skills/canon-check`、`story-review`、`review_scope.md`、`brand/` |
 | 画像・CG・立ち絵 | `.claude/skills/codex-image-prompt`、`portrait-fix`、`character-portrait-remaster`、`asset_ai_guidance.md`。立ち絵の頭身・顔アイコン・画風・参照画像は [portrait_standard.md](portrait_standard.md)、背景の画素数・画風・台帳は [background_standard.md](background_standard.md)。シーシャ機材が写るなら [shisha_reference.md §4](shisha_reference.md#4-画像生成の必須手順機材の形と構造) |
 | ゲーム画面・HUD・メニュー・会話窓の設計と見た目の改善 | [game-ui-frontend](../.claude/skills/game-ui-frontend/SKILL.md)（採用済みの画面方針・素材・既存実装を優先） |
@@ -67,7 +69,7 @@
 | Issueの完了済み・残件・保留の整理 | `.claude/skills/issue-triage`（本文・最新コメント・関連PR・mainを照合） |
 | 既存PRのレビュー対応からマージまで | `.claude/skills/pr-to-merge`（依存順・現HEADのCIと指摘・保留を確認） |
 | Issueのタスク分解から実装・PR・マージまで | `.claude/skills/issue-to-merge`（`issue-triage` と `pr-to-merge` をつなぎ、要望は `owner-request`、検証は `web-build-test` を再利用） |
-| テスト・CI | `.claude/skills/web-build-test`、`remake/README.md`、`tools/ci/suites.json` |
+| テスト・CI | `web-build-test`、[起動とテスト](../remake/README.md#テスト)、CI調査は[CIの内部仕様](tools/agent_rules_reference.md#ciの内部仕様)。対象のテストだけ `tools/ci/suites.json` で探す |
 | 開発者コンソールの補助 | `tools/dev_inspector.md`、`tools/dev_event_preview.md`、`tools/dev_event_rehearsal.md`、`tools/remake_browser_checks.md` |
 
 ## AI間の引き継ぎ
