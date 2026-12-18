@@ -56,14 +56,18 @@ export const VENUE_ARRIVALS = Object.freeze({
   // ボドゲカフェ（六角サイ）
   trpg_day: {
     once: TRPG_ONCE,
-    pool: ["trpg_day_shelf", "trpg_day_dice", "trpg_day_family", "trpg_day_bands"],
-    regular: ["trpg_day_regular_a", "trpg_day_regular_b"],
+    // drawer・career・papers は胡散臭さが見え隠れする回（2026-12-18 SAI02。悪い人ではない、で着地させる）
+    pool: ["trpg_day_shelf", "trpg_day_dice", "trpg_day_family", "trpg_day_bands",
+      "trpg_day_drawer", "trpg_day_career", "trpg_day_papers"],
+    regular: ["trpg_day_regular_a", "trpg_day_regular_b", "trpg_day_regular_c"],
   },
   trpg_night: {
     once: [...TRPG_ONCE, { id: "trpg_arrival_new_shoes", when: save => typeof save.trpg?.cleared?.["regular-mail"]?.ending === "string" }],
     idle: ["trpg_night_idle"],
-    pool: ["trpg_night_lamp", "trpg_night_map", "trpg_night_tea", "trpg_night_chairs", "trpg_night_sheet", "trpg_night_other_table"],
-    regular: ["trpg_night_regular_a", "trpg_night_regular_b", "trpg_night_regular_c"],
+    // supper・rumor・rule は胡散臭さが見え隠れする回（2026-12-18 SAI02）
+    pool: ["trpg_night_lamp", "trpg_night_map", "trpg_night_tea", "trpg_night_chairs", "trpg_night_sheet", "trpg_night_other_table",
+      "trpg_night_supper", "trpg_night_rumor", "trpg_night_rule"],
+    regular: ["trpg_night_regular_a", "trpg_night_regular_b", "trpg_night_regular_c", "trpg_night_regular_d"],
   },
   // クラブSEAM（針間ヨル）
   club_seam: {

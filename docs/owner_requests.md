@@ -9,6 +9,16 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-18 六角サイに胡散臭さを足す（SAI01〜SAI03）
+
+オーナー「サイの設定やセリフなど描写を盛りたい　ミニゲームの担当ではあるものの胡散臭さも見え隠れするような　悪い人ではないけど」。これまでの「わざと威圧しない・悪役を演じない・提案を断れない効果には無自覚」は保ち、経歴のはぐらかしや妙に慣れた手つきで胡散臭さを出す。どの場面も、種明かしか親切な一言で終える。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| SAI01 | ✅ 本PR | **設定の正本** → `data/characters.json` の `sai.description` と `brand/character_profiles.md` の「六角サイ」に、胡散臭さの出し方5つ（経歴をはぐらかす・片手で山札を切る・偏ったサイコロを引き出しにしまう・説明書にない勝ち方を知っている・言い当てて種明かしを遅らせる）と限度（だまして得をしない・脅さない・裏社会の確定設定を足さない・経歴の真偽は決めない）を書いた。分かっている本当のことは、海外のボードゲームの説明書を訳す仕事。胡散臭く見えることには気づいているが、提案を断れない効果には無自覚のまま |
+| SAI02 | ✅ 本PR | **来店のやり取りを6本足す**（`venue_arrivals.json`・束は `venue-arrivals.js`）。昼: 偏ったサイコロをしまう鍵付きの引き出し（`trpg_day_drawer`）、前職は「船の上で、カードを配っていました」（`trpg_day_career`）、英語の紙の束は説明書の翻訳（`trpg_day_papers`）。夜: 夕飯のカレーパンを言い当てる（`trpg_night_supper`）、常連のディーラー説と刑事説（`trpg_night_rumor`）、説明書に書いていない勝ち方（`trpg_night_rule`）。今の束の後ろに足したので、すでに束を読み終えた保存でも次の来店から読める |
+| SAI03 | ✅ 本PR | **顔なじみのやり取りを2本足す**: 昼「いい日になりそうなお顔だな、と」（`trpg_day_regular_c`）、夜「今夜は、いい目が出ますよ」「ええ、……たぶん」（`trpg_night_regular_d`） |
+
 ## 2026-12-17 右の試遊版の心得の盤を本編に採用（SBD171）
 
 オーナー「右を本編に採用」。比較の右は朝日・竜・樹の三盤を並べ直した [公開試遊 #5511](https://github.com/haseatsu114514-dot/shisha-game/pull/5511)。先に本編へ入れた変更（#5540）は地紋のみ。この採用は地紋でなく画面全体が対象。
