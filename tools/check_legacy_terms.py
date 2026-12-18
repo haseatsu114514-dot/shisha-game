@@ -69,7 +69,9 @@ LEGACY_ERROR_CURRENT = {
     "汐見 なぎさ": "サメちゃんの本名は暑海 なぎさ（あつみ なぎさ）に統一",
     "熱海なぎさ": "サメちゃんの本名は暑海 なぎさ（あつみ なぎさ）に統一",
     "熱海 なぎさ": "サメちゃんの本名は暑海 なぎさ（あつみ なぎさ）に統一",
-    "猫柳": "猫洞 つむぎ（ねこがほら つむぎ）に統一",
+    "猫柳": "棘 つむぎ（いばら つむぎ）に統一",
+    # 2026-12-18 追加（オーナー「棘つむぎにしよう」・NM10）。内部ID tsumugi は維持する。
+    "猫洞": "棘 つむぎ（いばら つむぎ）に統一（2026-12-18 改名・NM10）",
     "墨田": "炭吉 丈一郎（すみよし じょういちろう）に統一",
     "スハイル": "ファーリス（faris）に統一",
     "suhail": "faris に統一",
@@ -105,7 +107,8 @@ LEGACY_ERROR_CURRENT = {
     "visual-kei concept": "kuraudo's shop is a shisha bar where visual-kei fans gather, not a concept cafe",
 }
 # 2026-11-14: docs/reports/ も日付つきの検証記録（履歴）として扱う。鴉葬レヰ時代のレポートを現行の事実へ書き換えないため。
-HISTORY_PATHS = ("docs/archive/", "docs/qa/", "docs/owner_requests.md", "docs/reports/")
+# 2026-12-18: つむぎの設定案（#5679。猫洞時代の未確定案）も作成時の記録として扱う。改名は README の注記で示す。
+HISTORY_PATHS = ("docs/archive/", "docs/qa/", "docs/owner_requests.md", "docs/reports/", "docs/design/tsumugi-proposals/")
 
 LEGACY_STAT_ERROR = {
     "技術力": "技術",
@@ -152,7 +155,7 @@ IDENTITY_TEXT_EXTENSIONS = EXTENSIONS | {".mjs", ".cjs", ".html", ".css", ".yml"
 #   remake/README.md など走査対象外にも残っていたので全追跡ファイルで禁止する。地名（伏見稲荷・伏見区・伏見桃山など）は許す。
 # 2026-11-07 追加（#2792）: samechan の姓「熱海」→「暑海（あつみ）」。リポジトリ内の出現は全て苗字としての用例だったため、全追跡ファイルでの禁止に含める。
 RENAMED_CHARACTER_RE = re.compile(r"久世|熱海|くぜ さく|朝霧 ?ひより|あさぎり ひより|零-REI-|匂坂|さぎさか|サギサカ|\bSagisaka\b|サイーフ|\bSaif\b|凛(?!とし|々|然|冽|想)|水瀬|白木 ?つむぎ|さぎさか りん|南雲|なぐも しゅうじ|デイビス|Steve Davis|波多野|ラシード|\bRashid\b|アゲハ(?!蝶|チョウ)|\bPak(?:i|ie)\b|サラリーマンさん|宵永|伏見(?!稲荷|区|桃山|城|港|駅|大社|の酒)|ふしみ|フシミ")
-RENAMED_CHARACTER_FIX = "旧キャラ名 → 洞吹 陣（ayatori）／†黒羅雨℃†（kuraudo・本名は維持。店名は貴方ノ為ノ此ノ煙。）／泡沫ひより（hiyori・国名の朝霧は維持）／円頓寺 凛想（rio）／猫洞 つむぎ（tsumugi）／黒葉 ましろ（mashiro）／千須 豪（sensu）／スティーブ・A・アッシュ（steve）／暑海 なぎさ（samechan）／ハリール（khalil）／あげは（ageha・本名 夜長 千代子）／Packy（pakki）／鉄仮面さん（salaryman）／ファーリス（faris）に統一（#2474・#2528）"
+RENAMED_CHARACTER_FIX = "旧キャラ名 → 洞吹 陣（ayatori）／†黒羅雨℃†（kuraudo・本名は維持。店名は貴方ノ為ノ此ノ煙。）／泡沫ひより（hiyori・国名の朝霧は維持）／円頓寺 凛想（rio）／棘 つむぎ（tsumugi）／黒葉 ましろ（mashiro）／千須 豪（sensu）／スティーブ・A・アッシュ（steve）／暑海 なぎさ（samechan）／ハリール（khalil）／あげは（ageha・本名 夜長 千代子）／Packy（pakki）／鉄仮面さん（salaryman）／ファーリス（faris）に統一（#2474・#2528）"
 MINTO_HAIR_RE = re.compile(r"(?:mint|light)[ -]green (?:hair|twin)|black twin[ -]?tails|ミント(?:グリーン|色)のツイン|黒髪ツインテール|角ツインテール", re.IGNORECASE)
 # 2026-11-04 追加（#2528 残骸チェック）: 改名済みキャラの旧ローマ字。英字は前後が英数字でない時だけ検出する
 # （内部ID kuyuri / sensu / uezono / samechan / dr_charcoal の小文字表記・ファイル名は対象外）。

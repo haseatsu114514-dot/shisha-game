@@ -77,7 +77,7 @@ const REWARDS = Object.freeze({
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
-  sumi: "cardamom", tsumugi: "lavender", naru: "vanilla", adam: "double_apple", minto: "mint", rio: "blueberry", hiyori: "peach",
+  sumi: "cardamom", tsumugi: "rose", naru: "vanilla", adam: "double_apple", minto: "mint", rio: "blueberry", hiyori: "peach",
   samechan: "spring_water", ageha: "white_gummy_bear", kumicho: "dragonfruit", kuraudo: "cassis", mashiro: "black_tea",
   ayatori: "absal_earlgrey", steve: "mountain_mist", volk: "nightside_blast_mint", da_silva: "passion_fruit", master_hookah: "lychee",
   sheikh: "grape", noor: "guava",

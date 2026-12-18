@@ -336,18 +336,18 @@ const visitor = (id, name, chapters, stay, rank, drinks, order, refill, lines) =
  * フレーバーのID（一台の材料に入っていれば当たり）か、ミックスのID（その一台そのもの。針間ヨルの「フルーツティー」）を並べる。
  */
 export const VISITOR_FAVORITES = Object.freeze(Object.fromEntries(Object.entries({
-  tsumugi: ["lavender"], naru: ["vanilla"], adam: ["double_apple"], minto: ["mint"], ageha: ["white_gummy_bear", "red_gummy_bear"],
+  tsumugi: ["rose"], naru: ["vanilla"], adam: ["double_apple"], minto: ["mint"], ageha: ["white_gummy_bear", "red_gummy_bear"],
   kumicho: ["dragonfruit"], kuraudo: ["cassis"], samechan: ["spring_water"], mashiro: ["black_tea"], hiyori: ["peach"], rio: ["blueberry"],
   ayatori: ["absal_earlgrey"], steve: ["mountain_mist"], volk: ["nightside_blast_mint"], yoru: ["fruittea", "lemon_tea"],
   noor: ["guava"], da_silva: ["passion_fruit"], master_hookah: ["lychee"], sheikh: ["grape"],
 }).map(([id, list]) => [id, Object.freeze(list)])));
 export const VISITORS = Object.freeze(Object.fromEntries([
-  // つむぎ: ラベンダーを好む（characters.json）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
+  // つむぎ: ローズを好む（characters.json。落ち着く香りとしてはラベンダーもよく頼む）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
   visitor("tsumugi", "つむぎ", [1, 2], "long", "plain", 1,
     { wish: "deep", quote: "……はじめさん。落ち着く色の、ありますか" },
     { wish: "deep", quote: "……もう少し、描いていきます。次も、ゆったりした色のを" }, {
       best: "……やわらかい色。好きです、これ", good: "……落ち着く色、です。ありがとうございます", off: "……少し、にぎやかな色、ですね",
-      fav: "……あ、ラベンダーの紫。いちばん好きな色です",
+      fav: "……あ、ローズの赤。いちばん好きな色です",
       calls: {
         thin: { said: "……煙の色が、薄くなってきました", good: "……色が、戻りました" },
         harsh: { said: "……縁が、ちりちりした色に。熱い、かもです", good: "……やわらかく、なりました" },

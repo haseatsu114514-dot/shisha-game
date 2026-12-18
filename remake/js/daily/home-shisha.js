@@ -101,7 +101,8 @@ export function applyHomeShisha(mix, rig, s = state, { grantMastery = true } = {
   // 台ごとの経験値（卓上台6・大会公式モデル7.5・店の台7〜9）。能力・センスは増やさない。
   const masteryGains = grantMastery ? gainFlavorExperience(s, mix, rig.xp || homeRigXp(rig.id) || 6, DB.flavorById) : [];
   s.flags._home_shisha_day = dayKey(s);
-  if (s.slot >= 1 && growthLesson(s, "M-S3") && entries.some(([id]) => familyOf(id) === "lavender")) {
+  // つむぎの「安心できる色」: 花の葉（クラウドの花の層と同じ floral 系統。ラベンダーやローズ）を混ぜた夜。旧セーブのため保存名は維持する。
+  if (s.slot >= 1 && growthLesson(s, "M-S3") && entries.some(([id]) => DB.flavorById[id]?.category === "floral")) {
     s.flags._home_lavender_sleep = dayKey(s);
   }
   const info = evaluateMix({ mode: "home", mix, equip: { bowl: s.equip?.bowl || "silicone_bowl" } });

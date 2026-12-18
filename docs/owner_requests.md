@@ -9,6 +9,16 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-18 つむぎの名字を棘に・好きな味をローズに（NM10・TSG01・TSG02）
+
+オーナー「棘つむぎにしよう服も赤いし／あとローズに差し替えてデータを／スキルも花系のフレーバーを家で吸うと〜って広げよう」。#5679 の設定見直しの相談の中で、名字・好きな味・スキルだけを先に確定した。目のハイライトや過去の重い設定、絵の作風、話し方、コンテストの中身はまだ相談中で、この節では変えていない。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| NM10 | ✅ 本PR | **猫洞 つむぎ → 棘 つむぎ（いばら つむぎ）**。呼び名「つむぎ」・内部ID `tsumugi` は維持。LIME名は「棘つむぎ」。設定の正本（`data/characters.json`・`brand/`）、台詞、カットインの振り仮名、公式サイト、紋章の題、テスト、現行の資料を書き換え、`tools/check_legacy_terms.py` に旧名「猫洞」を登録した。設定案の保存フォルダ `docs/design/tsumugi-proposals/` は作成時の記録として当時の名前のまま残し、README に改名の注記を足した |
+| TSG01 | ✅ 本PR | **好きなフレーバーをラベンダー → ローズ（アフサール ローズ）**。`characters.json` の `favorite_flavor`、贈り物の好物（`awards-data.js`）、カットインの好きな味、tonari の来店客の好み、公式サイトを差し替えた。ラベンダーは落ち着きたい日・眠れない夜に頼む香りとして残すので、ラベンダーを頼む既存の台詞や機材・配合は変えていない。ローズは第1章から地元の Dr.fookah で買える |
+| TSG02 | ✅ 本PR | **つむぎのスキル「安心できる色」（M-S3）をラベンダー → 花の葉全体へ**。夜の家シーシャで花の系統（クラウドの花の層 M-B2 と同じ floral。ラベンダー・ローズ・ジャスミン・カモミールなど）の葉を混ぜると、翌朝の体力回復が少し増える。効果量（+20%）と保存の目印 `_home_lavender_sleep` は旧セーブのため維持。スキルの説明と伝授会話の3行を直し、ローズで効きミントだけでは効かないテストを足した |
+
 ## 2026-12-18 綾取 陣の名字を洞吹に（NM09）
 
 オーナー「洞吹（ほらふき）にかえたい　あやとりの苗字を」。つむぎの名字の候補を愛知のシーシャ屋から探す相談の中で、小牧の「Shisha cafe HORAFUKIN」から出た「洞吹」を、つむぎではなく綾取 陣に使うと決めた。既存の人物名と同じく、店名そのものは作中に出さない。

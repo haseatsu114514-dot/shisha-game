@@ -59,7 +59,7 @@ NAME_TO_ID = {
     "木成頼 栞": "minto",
     "みんと": "minto",
     "つむぎ": "tsumugi",
-    "猫洞 つむぎ": "tsumugi",
+    "棘 つむぎ": "tsumugi",
     "円頓寺 凛想": "rio",
     "凛想": "rio",
     "あげは（夜長 千代子 / よなが ちよこ）": "ageha",
