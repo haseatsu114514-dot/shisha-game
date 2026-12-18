@@ -64,7 +64,16 @@ await suite("axe-bar-discovery", async check => {
   for (const [device, options, mode] of [["pc", {}, "normal"], ["touch", touch, "skip"], ["auto", {}, "auto"]]) {
     await check(`${device}-rumor-sighting-next-day`, async page => {
       if (device === "touch") {
-        assert.equal(await page.evaluate(() => !!window.__remake.DB.hiyori?.route), false, "省データ時はタイトルでひよりを先読みしない");
+        // 省データでもタイトルで小さい台本を先読みする（#5636）。その先読みが落ちた状態から、開始後の台本取得を確かめる。
+        let titleRequests = 0;
+        await page.route("**/hiyori.json*", route => { titleRequests++; return route.fulfill({ status: 503 }); });
+        await page.reload();
+        await page.locator(t("title-new")).waitFor();
+        for (let i = 0; i < 100 && !titleRequests; i++) await page.waitForTimeout(50);
+        await page.waitForTimeout(300);
+        await page.unroute("**/hiyori.json*");
+        assert.equal(titleRequests, 1, "省データでもタイトルでひよりの台本を一度だけ先読みする");
+        assert.equal(await page.evaluate(() => !!window.__remake.DB.hiyori?.route), false, "先読みが落ちた時はタイトルでひよりを持たない");
       }
       await setup(page);
       const before = await resources(page);
@@ -125,7 +134,8 @@ await suite("axe-bar-discovery", async check => {
       assert.equal(await page.evaluate(() => A.core.state.flags._hiyori_meeting_done), true);
       assert.equal(await page.evaluate(() => A.core.state.met.hiyori), true);
       assert.equal(await page.evaluate(() => A.lines.some(l => l.id === "hiyori_meeting" && /どこかで見たような/.test(l.text))), true);
-    }, options);
+    }, device === "touch"
+      ? { ...options, ignoreFailedResource: failure => /^503 .*\/hiyori\.json(?:\?|$)/.test(failure) } : options);
   }
 
   for (const reason of ["abort", "state", "day", "slot", "chapter", "screen", "pagehide"]) {
@@ -174,11 +184,20 @@ await suite("axe-bar-discovery", async check => {
         Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false, fastDaily: true });
         core.saveConfig(); core.save();
       }, { chapter, sighted, day });
-      let requests = 0;
-      await page.route("**/hiyori.json*", route => ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue());
+      // 省データでもタイトルで小さい台本を一度だけ先読みする（#5636）。その先読みが落ちた後の「つづきから」で、
+      // 入口の最初の取得も落ちる場合を確かめる。先読みの時機に左右されないよう、先読みの失敗を待ってから続ける。
+      let requests = 0, titleRequests = 0, atTitle = true;
+      await page.route("**/hiyori.json*", route => {
+        ++requests;
+        if (atTitle) { titleRequests++; return route.fulfill({ status: 503 }); }
+        return requests - titleRequests === 1 ? route.fulfill({ status: 503 }) : route.continue();
+      });
       await page.reload();
       await page.locator(t("vt-title-continue")).waitFor();
-      assert.equal(requests, 0, "タイトルで再取得しない");
+      for (let i = 0; i < 100 && !titleRequests; i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(300);
+      assert.equal(titleRequests, 1, "タイトルの先読みは一度だけで、再取得しない");
+      atTitle = false;
       await page.locator(t("vt-title-continue")).tap();
       await page.evaluate(() => { window.__remake.vnTest.turbo = true; window.__remake.vnTest.choose = () => 0; });
       const retry = page.locator(t(`vt-ch${chapter}-hiyori-retry`)), pin = page.locator(t("vt-pin-adam"));
@@ -198,7 +217,7 @@ await suite("axe-bar-discovery", async check => {
       await page.locator(t("vt-a")).tap();
       await page.waitForFunction(() => window.__remake.state.slot === 2, null, { timeout: 30000 });
       assert.deepEqual(await result(), [day, 2, 39000, sighted, sighted]);
-      assert.equal(requests, sighted ? 2 : 1, "必要な時だけ再取得する");
+      assert.equal(requests - titleRequests, sighted ? 2 : 1, "必要な時だけ再取得する");
     }, { ...touch, viewport: chapter === 1 ? { width: 390, height: 844 } : { width: 320, height: 568 },
       pageEntry: `${baseURL}?look=vertical`, pageReadySelector: t("vt-title-continue"),
       ignoreFailedResource: failure => /^503 .*\/hiyori\.json(?:\?|$)/.test(failure) });

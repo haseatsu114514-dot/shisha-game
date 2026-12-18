@@ -289,10 +289,12 @@ await suite("ch5-home-talks", async check => {
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
       core.saveConfig(); core.save();
     });
-    // 省データ環境ではタイトル先読みなしで、相席できるかを判定する前に台本を取得する。
+    // 省データ環境でもタイトルで小さい台本を先読みする（#5636）。その先読みも入口の取得も落ちた時に、
+    // 相席できるかを判定する前に再取得を促す。先読みの時機に左右されないよう、再試行の案内が出るまで落とし続ける。
+    let hiyoriDown = true;
+    await page.route("**/hiyori.json*", route => hiyoriDown ? route.fulfill({ status: 503 }) : route.continue());
     await page.addInitScript(enableDataSaver);
     await page.reload();
-    await page.route("**/hiyori.json*", route => route.fulfill({ status: 503 }), { times: 1 });
     await page.locator(dt("vt-title-continue")).click();
     await page.evaluate(async () => {
       const vn = await import("./js/vn/engine.js");
@@ -302,6 +304,7 @@ await suite("ch5-home-talks", async check => {
     const before = await get(page);
     assert.deepEqual([before.day, before.slot, before.affinity.hiyori], [60, 1, 41]);
     assert(!before.flags._hiyori_tonari_followup_done);
+    hiyoriDown = false;
     await page.locator(dt("vt-ch5-hiyori-retry")).tap();
     await page.locator(dt("vt-pin-tonari")).click();
     const seat = page.locator(dt("vt-ch5_tonari_hiyori"));
