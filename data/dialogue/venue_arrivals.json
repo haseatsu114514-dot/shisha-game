@@ -336,7 +336,11 @@
       "dialogue_id": "trpg_cafe_first_visit_lead",
       "lines": [
         { "speaker": "hajime", "face": "normal", "text": "仲間、ですか。一人で来ちゃいましたけど" },
-        { "speaker": "sai", "face": "smile", "text": "ええ。ですから、ひとつご提案が" }
+        { "speaker": "sai", "face": "smile", "text": "さっきの本、少し面白そうだと思いませんでしたか" },
+        { "speaker": "hajime", "face": "normal", "text": "はい、それは" },
+        { "speaker": "sai", "face": "normal", "text": "仲間がいたら、もっと面白いと思いませんか" },
+        { "speaker": "hajime", "face": "normal", "text": "……まあ、そうですね" },
+        { "speaker": "sai", "face": "smile", "text": "よかった。では、ひとつご提案が" }
       ]
     },
     {
@@ -537,6 +541,77 @@
       ]
     },
     {
+      "dialogue_id": "trpg_day_two_boxes",
+      "lines": [
+        { "speaker": "", "face": "", "text": "昼のボドゲカフェ。サイさんが、両手に一つずつ箱を持って待っていた。" },
+        { "speaker": "sai", "face": "smile", "text": "いらっしゃいませ、部長。今日はこちらと、こちら。どちらを試しましょう" },
+        { "speaker": "hajime", "face": "normal", "text": "えっと……じゃあ、右で" },
+        { "speaker": "sai", "face": "normal", "text": "では、その選択で" },
+        { "speaker": "hajime", "face": "normal", "text": "（……あれ。試さないって答えは、なかったな）" },
+        { "speaker": "sai", "face": "smile", "text": "もちろん、棚を見ていくだけでも。部長の自由ですから" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_night_silence",
+      "lines": [
+        { "speaker": "", "face": "", "text": "夜のボドゲカフェ。サイさんは「こんばんは」と言ったきり、にこにことこちらを見ている。" },
+        { "speaker": "hajime", "face": "normal", "text": "……あの" },
+        { "speaker": "sai", "face": "smile", "text": "はい" },
+        { "speaker": "hajime", "face": "normal", "text": "今日、店でちょっと失敗しちゃって。……いや、大したことじゃないんですけど" },
+        { "speaker": "", "face": "", "text": "気づけば、聞かれてもいないことまで話していた。" },
+        { "speaker": "sai", "face": "normal", "text": "話してくださって、ありがとうございます。私は、何も聞いていませんけれど" },
+        { "speaker": "hajime", "face": "surprise", "text": "（……本当だ。一言も聞かれてない）" },
+        { "speaker": "sai", "face": "smile", "text": "少し、お顔が軽くなりましたね。さあ、今夜の席へ" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_day_promise",
+      "lines": [
+        { "speaker": "sai", "face": "smile", "text": "いらっしゃいませ、部長。部長は、約束を守る方ですね" },
+        { "speaker": "hajime", "face": "surprise", "text": "え？ 何か約束、してましたっけ" },
+        { "speaker": "sai", "face": "normal", "text": "いえ、まだ何も。ただ、そういう方だと思っただけです" },
+        { "speaker": "hajime", "face": "normal", "text": "（……なんだろう。次の約束は、もう破れない気がする）" },
+        { "speaker": "sai", "face": "smile", "text": "棚はあちらです。ごゆっくり" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_night_mood",
+      "lines": [
+        { "speaker": "sai", "face": "normal", "text": "こんばんは、部長。今夜は、どんな気分ですか" },
+        { "speaker": "hajime", "face": "normal", "text": "うーん……ちょっと、冒険したい気分かも" },
+        { "speaker": "sai", "face": "smile", "text": "冒険。いい言葉ですね" },
+        { "speaker": "", "face": "", "text": "サイさんの手には、いつの間にか地図の表紙の本があった。" },
+        { "speaker": "hajime", "face": "surprise", "text": "……それ、いつから持ってたんですか" },
+        { "speaker": "sai", "face": "smile", "text": "選んだのは、部長ですよ。私は、伺っただけです" },
+        { "speaker": "sai", "face": "normal", "text": "もちろん、棚のどの本でも。さあ、今夜の一冊を" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_day_one_more",
+      "lines": [
+        { "speaker": "sai", "face": "normal", "text": "いらっしゃいませ、部長。立ち話もなんですから、どうぞ座って" },
+        { "speaker": "hajime", "face": "normal", "text": "あ、じゃあ、少しだけ" },
+        { "speaker": "sai", "face": "smile", "text": "座ったついでに、サイコロを一つだけ振ってみませんか" },
+        { "speaker": "hajime", "face": "normal", "text": "……一回だけなら" },
+        { "speaker": "", "face": "", "text": "気づけば、三回目のサイコロを振っていた。" },
+        { "speaker": "hajime", "face": "normal", "text": "……サイさん。今の、わざとですか？" },
+        { "speaker": "sai", "face": "smile", "text": "何のことでしょう。断っていただいても、よかったんですよ" },
+        { "speaker": "hajime", "face": "normal", "text": "（それが、できないんだよな……）" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_night_candy",
+      "lines": [
+        { "speaker": "sai", "face": "smile", "text": "こんばんは、部長。声を使う夜ですから、よろしければ" },
+        { "speaker": "", "face": "", "text": "手のひらに、のど飴が一つ載せられた。" },
+        { "speaker": "hajime", "face": "smile", "text": "ありがとうございます。助かります" },
+        { "speaker": "sai", "face": "normal", "text": "いえいえ。……ところで、次の夜も、空いていますか" },
+        { "speaker": "hajime", "face": "normal", "text": "え、あ、たぶん……" },
+        { "speaker": "hajime", "face": "normal", "text": "（飴をもらった手前、断りにくい……）" },
+        { "speaker": "sai", "face": "smile", "text": "ご予定は、ご自分の都合で決めてください。飴は、ただのおまけです" }
+      ]
+    },
+    {
       "dialogue_id": "trpg_day_regular_a",
       "lines": [
         { "speaker": "sai", "face": "smile", "text": "いらっしゃいませ、部長。いつもの席、空いていますよ" },
@@ -586,6 +661,20 @@
         { "speaker": "sai", "face": "normal", "text": "こんばんは、部長。今夜は、いい目が出ますよ" },
         { "speaker": "hajime", "face": "surprise", "text": "言い切るんですね" },
         { "speaker": "sai", "face": "smile", "text": "ええ、……たぶん" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_day_regular_d",
+      "lines": [
+        { "speaker": "sai", "face": "smile", "text": "いらっしゃいませ、部長。今日も、来てくださると思っていました" },
+        { "speaker": "hajime", "face": "normal", "text": "（……来るって、誰にも言ってないんだけどな）" }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_night_regular_e",
+      "lines": [
+        { "speaker": "sai", "face": "normal", "text": "こんばんは、部長。いつもの席と、いつもの一杯で、よろしいですね" },
+        { "speaker": "hajime", "face": "normal", "text": "（……「いつもの」って、いつ決まったんだろう）" }
       ]
     },
     {
