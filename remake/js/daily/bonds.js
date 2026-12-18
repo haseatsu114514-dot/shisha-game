@@ -54,19 +54,19 @@ export const BOND_FINALES = {
   // ましろ（#2022）: 第3章の場面カードから（chapters/ch3.js）。告白は寄り道 confession_mashiro（#1930・IR20）が担うので予約しない。
   // 第5章の東京では、mukai の「ましろちゃんと話す」で問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
   mashiro: { dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true },
-  // 綾取（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
+  // 洞吹（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。
   // 煙幕には何度でも通えて♥5に届く（AFB02・#2347）ので、仮の♥1（#2281）は外した。
   ayatori: { dialogue: "ch3_ayatori_bond_finale", tokyoDialogue: "ch5_ayatori_bond_finale", gift: "suyaki_saku" },
   // ヌール（DSR20）: 第4章ドバイのカフェ・オアシスで（chapters/ch4-desert.js）。店の段階の会話と♥3の問いを読んだ♥5で一度だけ。
   // 告白は次の砂丘（ツアー代なし）の夕日の場面 confession_noor が担うので、夜の帰り道には予約しない。
   noor: { dialogue: "ch4_noor_bond_finale", gift: "suyaki_noor", question: "bond_q2_noor", ownConfession: true },
-  // スティーブ（#2028）: 綾取と同じく第3章の東京で、Smoke & Glory への来店（ch3-tokyo-daily.js）・旧行程の場面カード
+  // スティーブ（#2028）: 洞吹と同じく第3章の東京で、Smoke & Glory への来店（ch3-tokyo-daily.js）・旧行程の場面カード
   // （chapters/ch3.js）・大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件は♥5。
   // 第5章の東京の Smoke & Glory でも届け直せる（#2705）。第3章で♥5に届かなかった人用の書き出し（tokyoDialogue）で、
   // 第3章で見た人は finales.steve があるので二度は出ない。
   steve: { dialogue: "ch3_steve_bond_finale", tokyoDialogue: "ch5_steve_bond_finale", gift: "suyaki_steve" },
-  // ヴォルク（#2028）: 綾取・スティーブと同じく第3章の東京で、鉄の煙への来店（ch3-tokyo-daily.js）・旧行程の場面カード
+  // ヴォルク（#2028）: 洞吹・スティーブと同じく第3章の東京で、鉄の煙への来店（ch3-tokyo-daily.js）・旧行程の場面カード
   // （chapters/ch3.js）・大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件は♥5。
   // 鉄の煙は初来店（DAY12夜）から大会まで行動が一つしかないので、実際は大会後の寄り道で読むことが多い。
   // 第5章の東京の鉄の煙でも届け直せる（2026-11-07 オーナー指示「スティーブと揃える」）。スティーブと同じく第3章で見逃した人用の
@@ -287,7 +287,7 @@ const storiesDone = (id) => state.chapter === 5 && bondFinale(id)?.homeDialogue 
     && (isLover(id) || !!state.flags._friend_samechan || !!state.flags[questionDoneKey("samechan")]
       && state.romanceChoices?.bond_q1_samechan?.char === id)
     && samechanHeartEventsDone(state) // ♥4・♥5の来店会話（#2025）
-  // 綾取: LIME交換の寄り道と、助言の後の「答えを返しに行く」外出の両方（ch3-story-wiring.js / ch3-outing-progress.js の保存キーの写し）
+  // 洞吹: LIME交換の寄り道と、助言の後の「答えを返しに行く」外出の両方（ch3-story-wiring.js / ch3-outing-progress.js の保存キーの写し）
   : id === "ayatori" ? (state.chapter || 1) >= 5 || !!state.flags._ch3_read_ch3_ayatori_lime && !!state.flags._lime_contact_ayatori
     && (state.flags._ch3_outings?.enmaku_answer || 0) > 0
     && (["ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply"].every((scene) => !!state.flags[`_ch3_read_${scene}`])
@@ -318,7 +318,7 @@ const storiesDone = (id) => state.chapter === 5 && bondFinale(id)?.homeDialogue 
 export const beforeTokyoDeparture = () => state.chapter === 3 && !!state.flags?._ch3_prep && !state.flags._ch3_prep.departed;
 /**
  * 第3章の東京の店で、その店主に会える間か（#2028）。東京に着いてから、大会後の後日談でその人の窓が閉じるまで
- * （ch3-aftermath-progress.js の CH3_AFTERMATH_FINALES と同じ窓）。綾取・スティーブはなるへの報告まで（煙幕の片づけの朝からは
+ * （ch3-aftermath-progress.js の CH3_AFTERMATH_FINALES と同じ窓）。洞吹・スティーブはなるへの報告まで（煙幕の片づけの朝からは
  * 帰り支度で、その夜に地元へ帰る）、ヴォルクは鉄の煙の寄り道・授業と同じく片づけの朝まで。
  * 段階の番号は CH3_AFTERMATH_SCENES の写し（vm で読む試験の依存を増やさない。ch3_aftermath.mjs で照合）。
  * なるへの報告の後にピザとシーシャの夜が開く時（_ch3_naru_party_ready）は、その夜の画面に寄り道が無いので会えない扱い

@@ -57,7 +57,7 @@ for (const craft of [null, ...[care(0), care(2), care(0, { over: true }), care(1
   const show = lines.findIndex(line => line.type === "show_cg" && line.cg_id === "cg_ch3_national_ask_customer");
   const answer = lines.findIndex((line, index) => index > show && line.speaker === "customer");
   assert(show > 0 && answer > show);
-  assert.equal(lines[show - 1].text, "俺は綾取から目を外し、客へ向き直った。");
+  assert.equal(lines[show - 1].text, "俺は洞吹から目を外し、客へ向き直った。");
   assert.equal(lines[answer + 1].type, "hide_cg");
 }
 // 教訓の心の声は置かない（全体講評C3）
@@ -88,7 +88,7 @@ assert.match(t, /少し熱いです/);
 assert.doesNotMatch(t, /熱くはないです/);
 assert.match(text(adjustmentLines(adj, { careHistory: [care(1, { under: true })] })), /まだ少し薄い/);
 
-// 炭の判断がどちらでも、甘さの話を認めた直後に綾取が本音を漏らす。
+// 炭の判断がどちらでも、甘さの話を認めた直後に洞吹が本音を漏らす。
 for (const coals of [0, 1]) {
   const lines = resultLines(res, { careHistory: [care(coals), care(0)] });
   const recap = lines.findIndex(line => line.id === "ch3_heat_recap");

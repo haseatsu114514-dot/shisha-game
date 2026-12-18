@@ -18,7 +18,7 @@ export function namedGuestWeight(id, seen) {
 
 
 // 本編で名前・素性が明かされる章。既存の店番に専用注文がある人だけを登録する（#4992）。
-// なる・アダム・あげは・神崎・クラウド・綾取・スティーブ・ヴォルクは characters.json の rival_ch*。
+// なる・アダム・あげは・神崎・クラウド・洞吹・スティーブ・ヴォルクは characters.json の rival_ch*。
 // ヴォルクの第2章の無名の姿は数えない。サメちゃんは第2章の店先で名乗り、試煙会のあとSHISHARKが開いてから通う（#5293・daily/samechan.js）。
 const NAMED_GUEST_DEBUT = Object.freeze({
   tsumugi: 1, minto: 1, naru: 1, adam: 1, rio: 1, hiyori: 1,

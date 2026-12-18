@@ -93,11 +93,11 @@ try {
   // 1a) 名前の書き方: 「漢字《よみ》」でふりがな、「｜」で範囲を明示、半角空白は苗字と名前のあいだの小さな空き
   const split = await page.evaluate(async () => {
     const { nameParts, plainName } = await import("./js/vn/intro-art.js");
-    const cases = ["綾取《あやとり》 陣《じん》", "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
+    const cases = ["洞吹《ほらふき》 陣《じん》", "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
     return cases.map((text) => ({ parts: nameParts(text), plain: plainName(text) }));
   });
   assert.deepEqual(split, [
-    { parts: [{ text: "綾取", ruby: "あやとり" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "綾取陣" },
+    { parts: [{ text: "洞吹", ruby: "ほらふき" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "洞吹陣" },
     { parts: [{ text: "神崎", ruby: "かんざき" }, { gap: true }, { text: "竜二", ruby: "りゅうじ" }, { text: "（" }, { text: "組長", ruby: "くみちょう" }, { text: "）" }], plain: "神崎竜二（組長）" },
     { parts: [{ text: "†黒羅雨℃†", ruby: "くらうど" }], plain: "†黒羅雨℃†" },
     // ふりがなの無い漢字（店）は、かなと分けた別の部分になる（全ての漢字にふりがなが付いているかの確認に使う）
@@ -150,8 +150,8 @@ try {
     .map((id) => [id, T.intro.introName(id).main])));
   assert.deepEqual(rule, {
     hajime: "逢縁はじめ", sumi: "炭吉丈一郎", naru: "鳴切亮太（なる）", adam: "アダム", minto: "みんと", shisha_9000: "SHISHA-9000",
-    ayatori: "綾取陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", kuraudo: "†黒羅雨℃†", master_hookah: "王煙楼",
-    tsumugi: "猫洞つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
+    ayatori: "洞吹陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", kuraudo: "†黒羅雨℃†", master_hookah: "王煙楼",
+    tsumugi: "棘つむぎ", rio: "円頓寺凛想", ageha: "あげは", kumicho: "神崎竜二", dr_charcoal: "チャコール博士", pakki: "パッキー",
     sensu: "千須豪", emil: "エミル・ユルマズ", sheikh: "シェイク・ナジュム", da_silva: "ダ・シルヴァ・太陽", mashiro: "黒葉ましろ",
     mukai_master: "向井然", uezono: "上園文太郎", oneesan: "お姉さん", hiyori: "泡沫ひより",
     maki: "斧崎マキ", sai: "六角サイ", salaryman: "鉄仮面さん", yoru: "針間ヨル", meguru: "瀬戸メグル", noor: "ヌール・サーリム", samechan: "サメちゃん",

@@ -142,7 +142,7 @@ export const MUKAI_NIGHTS = Object.freeze({
 // mukai のレア来店（第3章・第5章）。大会・審査に触れない言葉だけを使う。
 // エミルは東京滞在中の一度きりの出会いのため出さず、ムカイさんは店主なので来店客にしない。
 export const MUKAI_VISITORS = Object.freeze(Object.fromEntries([
-  visitor("ayatori", "綾取", [3, 5], "normal", "keen", 1,
+  visitor("ayatori", "洞吹", [3, 5], "normal", "keen", 1,
     { wish: "deep", quote: "やあ、はじめくん。落ち着ける一台、お願いできる？" },
     { wish: "fruit", quote: "もう一台だけ。次は果物が立つやつを頼むよ" }, {
       best: "ふうん…香りの立ち方、思ったより素直だね", good: "落ち着く香りだ。もう少し深くてもいいかな", off: "おや、今日の気配とは少し違う香りだね",

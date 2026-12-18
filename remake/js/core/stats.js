@@ -530,7 +530,7 @@ export function addStamina(n, { sleep = false } = {}) {
   const maximum = maxStamina();
   let amount = n;
   if (sleep && n > 0) {
-    // 基礎回復とK03・ラベンダーは従来どおり四捨五入。盤の上乗せだけを貯め、1未満も捨てない。
+    // 基礎回復とK03・花の葉（つむぎのM-S3）は従来どおり四捨五入。盤の上乗せだけを貯め、1未満も捨てない。
     const base = n * (expHooks?.enabled?.() ? expHooks.sleepMultiplier?.(state) || 1 : 1);
     const rate = (growthPerks(state)?.sleep || 0) / 100;
     amount = base;

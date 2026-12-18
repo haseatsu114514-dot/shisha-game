@@ -437,10 +437,10 @@ export const LOADING_COMICS = [
     contexts: ["craft", "minigame"],
     minChapter: 1,
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2407:allcast-saku-every-order）",
-    caption: "綾取がはじめの注文を当てるという。",
+    caption: "洞吹がはじめの注文を当てるという。",
     panels: [
-      { src: imgFileUrl("loading/saku-every-order-1.webp"), alt: "店のカウンターで、綾取が指を立てて「注文、当ててみせる。」。メニューを持ったはじめが「じゃあ、どうぞ。」。" },
-      { src: imgFileUrl("loading/saku-every-order-2.webp"), alt: "カウンターいっぱいに、紅茶・コーヒー・ジュース・ソーダの飲み物がずらりと並び、綾取はピースして得意げ。はじめ「全部出てきた。」。" },
+      { src: imgFileUrl("loading/saku-every-order-1.webp"), alt: "店のカウンターで、洞吹が指を立てて「注文、当ててみせる。」。メニューを持ったはじめが「じゃあ、どうぞ。」。" },
+      { src: imgFileUrl("loading/saku-every-order-2.webp"), alt: "カウンターいっぱいに、紅茶・コーヒー・ジュース・ソーダの飲み物がずらりと並び、洞吹はピースして得意げ。はじめ「全部出てきた。」。" },
     ],
   },
   {
@@ -450,10 +450,10 @@ export const LOADING_COMICS = [
     contexts: ["craft", "minigame"],
     minChapter: 1,
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2407:allcast-saku-photo-face）",
-    caption: "綾取から、かわいく撮ってと一言。",
+    caption: "洞吹から、かわいく撮ってと一言。",
     panels: [
-      { src: imgFileUrl("loading/saku-photo-face-1.webp"), alt: "店の入口の前で、はじめがスマホを構えて「一枚撮りますね。」。綾取がピースして「かわいく頼むよ。」。" },
-      { src: imgFileUrl("loading/saku-photo-face-2.webp"), alt: "はじめが見せるスマホの画面には、稲妻を背に悪役のように笑う綾取が写っている。本人はきょとんとしている。はじめ「悪役の顔だ。」。" },
+      { src: imgFileUrl("loading/saku-photo-face-1.webp"), alt: "店の入口の前で、はじめがスマホを構えて「一枚撮りますね。」。洞吹がピースして「かわいく頼むよ。」。" },
+      { src: imgFileUrl("loading/saku-photo-face-2.webp"), alt: "はじめが見せるスマホの画面には、稲妻を背に悪役のように笑う洞吹が写っている。本人はきょとんとしている。はじめ「悪役の顔だ。」。" },
     ],
   },
   {
@@ -1154,10 +1154,10 @@ export const LOADING_COMICS = [
     contexts: ["craft"],
     minChapter: 3,
     note: "番外編の2コマ漫画。左から右へ。",
-    caption: "綾取の前でくじを引くはじめ。",
+    caption: "洞吹の前でくじを引くはじめ。",
     panels: [
-      { src: imgFileUrl("loading/ayatori-raffle-box-1.webp"), alt: "綾取が「中身、もう知ってる」と言い、はじめがくじを引く。" },
-      { src: imgFileUrl("loading/ayatori-raffle-box-2.webp"), alt: "くじに「箱」と書いてあり、綾取がくじ箱そのものを差し出す。「景品、これ」。" },
+      { src: imgFileUrl("loading/ayatori-raffle-box-1.webp"), alt: "洞吹が「中身、もう知ってる」と言い、はじめがくじを引く。" },
+      { src: imgFileUrl("loading/ayatori-raffle-box-2.webp"), alt: "くじに「箱」と書いてあり、洞吹がくじ箱そのものを差し出す。「景品、これ」。" },
     ],
   },
   {

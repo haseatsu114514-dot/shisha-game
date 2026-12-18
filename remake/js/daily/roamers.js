@@ -91,7 +91,7 @@ export const ROAMERS = Object.freeze([
   { id: "kuraudo", chapters: [2], shop: "ch2_rei", at: greetedAgeha("kuraudo", "_kuraudo_melty_greeting"), ready: metStory("kuraudo"), bond: true },
   { id: "rio", chapters: [1, 2], at: shishaShop, ready: metStory("rio"), bond: true },
   { id: "tsumugi", chapters: [1, 2], at: spot => shishaShop(spot) || spot.id === "cafe", ready: metStory("tsumugi"), bond: true },
-  // 第3章の東京。店を持つライバル（ヴォルク・綾取・スティーブ）は、自分の店の定休日か早じまいの夜だけ、東京のよその店に出る。
+  // 第3章の東京。店を持つライバル（ヴォルク・洞吹・スティーブ）は、自分の店の定休日か早じまいの夜だけ、東京のよその店に出る。
   // ましろちゃんは休日（働いている mukai には出ない）、エミルは全国大会で名前を知るまで伏せる（台詞は met で分岐）
   { id: "volk", chapters: [3], shop: "ch3_tokyo_volk", at: spot => tokyoShop(spot) && spot.place !== "volk", ready: metStory("volk"), bond: true },
   { id: "ayatori", chapters: [3], shop: "ch3_tokyo_enmaku", at: spot => tokyoShop(spot) && spot.place !== "enmaku", ready: metStory("ayatori"), bond: true },

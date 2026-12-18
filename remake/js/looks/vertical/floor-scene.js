@@ -234,7 +234,7 @@ export class FloorScene {
     this.shiftId = main ? (main.tutorial ? "tutorial" : "main") : FLOOR_SHIFTS[shift] ? shift : "usual";
     this.useVenue(main ? main.venue : FLOOR_SHIFTS[this.shiftId].opts.venue);
     this.art = (name) => `${kit.REMAKE_IMG}ui/tonari-floor/${name}.webp`;
-    // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、あやとりは旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
+    // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、洞吹（ayatori）は旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
     const FACE_FILE = { kuraudo: "new/face_rei", ayatori: "new/face_saku", noor: "face_noor" };
     this.face = (id) => `${kit.REMAKE_IMG}ui/face_icons/${FACE_FILE[id] || `new/face_${id}`}.webp`;
     // 客として来る本編の人物は、店番の丸窓の標準（顔高=幅の74%・目線=上端から53%）に切り直した専用の1枚を使う（#4989）。

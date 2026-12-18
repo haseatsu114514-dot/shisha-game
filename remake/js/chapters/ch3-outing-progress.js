@@ -17,25 +17,25 @@ import { tournamentFinished } from "../core/story-context.js";
  * bg は場所の既定と違う背景（裏口＝街の道）。toast は読了後の一言（省略時は結果から決める）。
  *
  * 好感度のつり合い（2026-11-02 オーナー指定・台帳 AFB02）: 第3章でも、ライバル3人のうち2人を多少寄り道しても
- * ♥5にできるように、綾取の煙幕とスティーブ（客として来るmukai・Smoke & Glory）に何度でも通える。ヴォルクの鉄の煙も
+ * ♥5にできるように、洞吹の煙幕とスティーブ（客として来るmukai・Smoke & Glory）に何度でも通える。ヴォルクの鉄の煙も
  * 初来店の後は同じく通える（RVE07）。値は第1・2章と同じ
  * visitAffinity（一度きりの話と通いの1回目は段階会話の +16、通いの2回目からは小会話の +8）。本筋の場面には付けない。
  */
 export const TOKYO_OUTINGS = Object.freeze([
   { id: "mukai_help", place: "mukai", label: "店番ゲームで働く", repeat: true, stamina: -14, money: 8000, stat: "charm",
     reason: { lost: "味が戻るまでは、煙の量と客の顔で手伝える", back: "戻った舌で、客席の調整を任せてもらう" } },
-  // 綾取の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
+  // 洞吹の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
   { id: "enmaku_notes", place: "enmaku", after: "ch3_ayatori_first", before: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取のノートに、何が書いてあるか聞きに行く" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹のノートに、何が書いてあるか聞きに行く" },
   { id: "enmaku_answer", place: "enmaku", after: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、綾取に答えを返しに行く" },
+    stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、洞吹に答えを返しに行く" },
   // 煙幕に通う（AFB02）。一度きりの話を読み終えてから、何度でも寄れる。
   { id: "enmaku_visit", place: "enmaku", after: "ch3_ayatori_first", label: "煙幕で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b",
       "ch3_outing_enmaku_visit_h", // #5055: 噂を流す b の次。第3章の残り日数で読める位置へ
       "ch3_outing_enmaku_visit_c", "ch3_outing_enmaku_visit_d", "ch3_outing_enmaku_visit_e",
       "ch3_outing_enmaku_visit_f", "ch3_outing_enmaku_visit_g"], // #3097: e〜g
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取の店で、少し一緒に過ごす" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹の店で、少し一緒に過ごす" },
   // スティーブがmukaiへ客として来る（#1696）。タイマー越しに香りの山を逃す癖と、全国へ来た理由。店を訪ねる前まで
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
   { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "スティーブを迎える", repeat: true,
@@ -50,7 +50,7 @@ export const TOKYO_OUTINGS = Object.freeze([
     talks: ["ch3_outing_steve_visit", "ch3_outing_steve_visit_b", "ch3_outing_steve_visit_c",
       "ch3_outing_steve_visit_d", "ch3_outing_steve_visit_e", "ch3_outing_steve_visit_f"], // #3097: d〜f
     stamina: -10, stat: "technique", affinityWith: "steve", reason: "スティーブの店で、少し一緒に過ごす" },
-  // 鉄の煙に通う（2026-11-11 オーナー「推奨で全部」RVE07）。綾取・スティーブと同じく、初来店（DAY12夜）の後に何度でも寄れる。
+  // 鉄の煙に通う（2026-11-11 オーナー「推奨で全部」RVE07）。洞吹・スティーブと同じく、初来店（DAY12夜）の後に何度でも寄れる。
   // 大会の前後どちらでも読む小会話（再訪・LIME交換などの段階の寄り道は ch3-story-wiring.js の任意場面のまま）。
   { id: "volk_visit", place: "volk", after: "ch3_volk_first", label: "鉄の煙で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_volk_visit", "ch3_outing_volk_visit_b", "ch3_outing_volk_visit_c",

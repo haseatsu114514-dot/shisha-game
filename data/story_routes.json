@@ -621,7 +621,7 @@
       "seen": [
         "ch3_ayatori_first"
       ],
-      "comment": "RLS10。煙幕の初訪問の後、大会前に一度。はじめと綾取の、東京でのお客さん同士の友情。"
+      "comment": "RLS10。煙幕の初訪問の後、大会前に一度。はじめと洞吹の、東京でのお客さん同士の友情。"
     },
     "ch3_ayatori_parcel": {
       "seen": [
@@ -669,7 +669,7 @@
       "seen": [
         "ch3_ayatori_mukai_visit"
       ],
-      "comment": "RLS10⑥（VOL21 第3弾）。綾取が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。大会前に一度。"
+      "comment": "RLS10⑥（VOL21 第3弾）。洞吹が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。大会前に一度。"
     },
     "ch3_mashiro_curry": {
       "seen": [
@@ -687,7 +687,7 @@
       "seen": [
         "ch3_ayatori_first"
       ],
-      "comment": "RLS10⑥（VOL21 第3弾）。声のかすれた綾取の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。大会前に一度。"
+      "comment": "RLS10⑥（VOL21 第3弾）。声のかすれた洞吹の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。大会前に一度。"
     },
     "ch3_ayatori_mashiro_tea_tin": {
       "seen": [
@@ -715,7 +715,7 @@
       "seen": [
         "ch3_ayatori_advice"
       ],
-      "comment": "#2028: 綾取とLIMEを交換する。助言の後。♥1（煙幕への再訪で付く好感度）の条件は場面カードの置き方（ch3-story-wiring.js の heart）。"
+      "comment": "#2028: 洞吹とLIMEを交換する。助言の後。♥1（煙幕への再訪で付く好感度）の条件は場面カードの置き方（ch3-story-wiring.js の heart）。"
     },
     "ch3_steve_lime": {
       "seen": [

@@ -1,5 +1,5 @@
 {
-  "comment": "第5章の東京（#2033 D）。勝負の日を決める前の自由行動で、Dr.fookah の配送便（問屋街から東京店へ葉を運ぶ車）に乗せてもらって東京へ行き、mukaiの屋根裏に好きなだけ泊まれる（オーナー指定 2026-11-02。配送便は FIN13 オーナー「東京は配送便で」: 運賃はかからず、昼に出て夜に着く）。乗せてくれるのは名前の無い Dr.fookah の店員（ch5_tokyo_van_first）。ましろ（ヒロイン）は第5章の会話に出さない（ただしG3追加の小会話 ch5_tokyo_mashiro* は例外で、ch5-tokyo.js が巡回再生する）。綾取の煙幕は好評につき延長営業しているので通える（#3676。福岡の店はバイトが回している）。報酬は台詞に書かず、chapters/ch5-tokyo.js が付ける。",
+  "comment": "第5章の東京（#2033 D）。勝負の日を決める前の自由行動で、Dr.fookah の配送便（問屋街から東京店へ葉を運ぶ車）に乗せてもらって東京へ行き、mukaiの屋根裏に好きなだけ泊まれる（オーナー指定 2026-11-02。配送便は FIN13 オーナー「東京は配送便で」: 運賃はかからず、昼に出て夜に着く）。乗せてくれるのは名前の無い Dr.fookah の店員（ch5_tokyo_van_first）。ましろ（ヒロイン）は第5章の会話に出さない（ただしG3追加の小会話 ch5_tokyo_mashiro* は例外で、ch5-tokyo.js が巡回再生する）。洞吹の煙幕は好評につき延長営業しているので通える（#3676。福岡の店はバイトが回している）。報酬は台詞に書かず、chapters/ch5-tokyo.js が付ける。",
   "dialogues": [
     {
       "dialogue_id": "ch5_tokyo_van_first",
@@ -226,7 +226,7 @@
     },
     {
       "dialogue_id": "ch5_tokyo_saku",
-      "comment": "綾取の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。一本目は第3章の帰郷の朝の「君の分の空欄。世界の大会が終わったら書く」（ch3_enmaku_cleanup）の回収。",
+      "comment": "洞吹の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。一本目は第3章の帰郷の朝の「君の分の空欄。世界の大会が終わったら書く」（ch3_enmaku_cleanup）の回収。",
       "lines": [
         { "speaker": "", "face": "", "text": "路地の「煙幕」。黒板の『好評につき延長』の下に、小さく『まだ延長中』と足してあった。" },
         { "speaker": "ayatori", "face": "smile", "text": "あ、世界から帰ってきた人だ。いらっしゃい" },
@@ -236,7 +236,7 @@
         { "speaker": "ayatori", "face": "normal", "text": "バイトの子が回してくれてる。たまに「店長、いつ帰るんですか」って来るけど" },
         { "speaker": "ayatori", "face": "normal", "text": "それより、これ。君の分の空欄" },
         { "type": "sfx", "id": "page" },
-        { "speaker": "", "face": "", "text": "綾取がノートを開く。優勝の日の欄の隣に、新しい字が一行だけ増えていた。" },
+        { "speaker": "", "face": "", "text": "洞吹がノートを開く。優勝の日の欄の隣に、新しい字が一行だけ増えていた。" },
         { "speaker": "ayatori", "face": "smile", "text": "「予想、外れ。本人は、もっと先まで行った」。……世界の後に書くって、約束したからね" },
         { "speaker": "hajime", "face": "normal", "text": "（予想が外れたことを、嬉しそうに書く人だ）" },
         { "speaker": "ayatori", "face": "smile", "text": "一台どうぞ。今日は、材料を先に見る？ 伏せる？" },
@@ -255,7 +255,7 @@
     },
     {
       "dialogue_id": "ch5_tokyo_ayatori_b",
-      "comment": "綾取の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。第3章の「閉めたら、東京の客の続きは聞けない」（ch3_rivals）を受ける。",
+      "comment": "洞吹の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。第3章の「閉めたら、東京の客の続きは聞けない」（ch3_rivals）を受ける。",
       "lines": [
         { "speaker": "", "face": "", "text": "夜の煙幕。客席の仕切りの布が、一枚増えていた。" },
         { "speaker": "ayatori", "face": "normal", "text": "延長したら、常連が増えちゃってさ。席が足りない" },
@@ -263,15 +263,15 @@
         { "speaker": "ayatori", "face": "smug", "text": "増えたように見えるだけ。奥が読めない店は、狭くても広く見える" },
         { "speaker": "hajime", "face": "normal", "text": "……それ、装飾の技術ですか" },
         { "speaker": "ayatori", "face": "normal", "text": "間借りの知恵。借りた店は、壁に釘を打てないから" },
-        { "speaker": "", "face": "", "text": "綾取は布の端を直して、客の答えをノートに書き足した。" },
+        { "speaker": "", "face": "", "text": "洞吹は布の端を直して、客の答えをノートに書き足した。" },
         { "speaker": "ayatori", "face": "smile", "text": "東京の客の続き、まだ聞けてる。……閉めなくて、よかった" }
       ]
     },
     {
       "dialogue_id": "ch5_tokyo_ayatori_c",
-      "comment": "綾取の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。予想ごっこ（外れた方がボウルを洗う）。",
+      "comment": "洞吹の煙幕は好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。第5章の東京の通い（小会話の巡回・chapters/ch5-tokyo.js）。ましろは出さない。予想ごっこ（外れた方がボウルを洗う）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "開店前の煙幕。綾取が、空の皿を三枚並べていた。" },
+        { "speaker": "", "face": "", "text": "開店前の煙幕。洞吹が、空の皿を三枚並べていた。" },
         { "speaker": "ayatori", "face": "smile", "text": "予想ごっこ、しよ。今日の最初の客、何を頼むと思う？" },
         { "speaker": "hajime", "face": "normal", "text": "……ミントですかね。今日、暑いので" },
         { "speaker": "ayatori", "face": "smug", "text": "僕はチャイ。外れた方が、ボウルを洗う" },
@@ -362,7 +362,7 @@
     },
     {
       "dialogue_id": "ch5_tokyo_gym_day",
-      "comment": "東京に泊まっている昼の サクッとジム（会員の時だけ・#2033）。無人のジムなので話す相手はいない。第3章の ch3_choizap_* とは別の、第5章の言葉にする。ましろ・綾取は出さない。",
+      "comment": "東京に泊まっている昼の サクッとジム（会員の時だけ・#2033）。無人のジムなので話す相手はいない。第3章の ch3_choizap_* とは別の、第5章の言葉にする。ましろ・洞吹は出さない。",
       "lines": [
         { "speaker": "", "face": "", "text": "高架下のサクッとジム。昼の店内に、マシンの低い音だけが続いている。" },
         { "speaker": "hajime", "face": "normal", "text": "（屋根裏とmukaiの往復だけだと、体がなまりそうだ）" },
@@ -406,7 +406,7 @@
     {
       "dialogue_id": "ch5_tokyo_saku_d",
       "lines": [
-        { "speaker": "", "face": "", "text": "綾取が、テーブルの下から茶色い紙を取り出した。" },
+        { "speaker": "", "face": "", "text": "洞吹が、テーブルの下から茶色い紙を取り出した。" },
         { "speaker": "ayatori", "face": "normal", "text": "忘れ物。宛名が僕で、字が僕の字" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ、落とし主もここにいますね" },
         { "speaker": "ayatori", "face": "normal", "text": "うん。問題は、いつの僕が書いたかだね" },
@@ -417,7 +417,7 @@
     {
       "dialogue_id": "ch5_tokyo_saku_e",
       "lines": [
-        { "speaker": "", "face": "", "text": "綾取は紙ナプキンに、席の形を描いた。" },
+        { "speaker": "", "face": "", "text": "洞吹は紙ナプキンに、席の形を描いた。" },
         { "speaker": "ayatori", "face": "normal", "text": "ここに人が座ったとして。次に来る人、どこに座る？" },
         { "speaker": "hajime", "face": "normal", "text": "一つ離れて、窓側ですかね" },
         { "speaker": "ayatori", "face": "normal", "text": "僕もそう思った。実際はぴったり隣だった" },
@@ -439,7 +439,7 @@
     {
       "dialogue_id": "ch5_tokyo_saku_g",
       "lines": [
-        { "speaker": "", "face": "", "text": "茶のカップを、綾取は両手で持ち上げた。" },
+        { "speaker": "", "face": "", "text": "茶のカップを、洞吹は両手で持ち上げた。" },
         { "speaker": "ayatori", "face": "normal", "text": "店の音が小さいと、淹れてから客に届くまでが長い" },
         { "speaker": "hajime", "face": "normal", "text": "待たせてる気がするんですか？" },
         { "speaker": "ayatori", "face": "normal", "text": "むしろ、持って歩く音がよく聞こえる" },
@@ -663,21 +663,21 @@
         { "speaker": "", "face": "", "text": "煙幕のカウンターに、紙が一枚伏せてあった。" },
         { "speaker": "ayatori", "face": "smile", "text": "今日は僕が当てる番。君の第一声、ここに書いといた" },
         { "speaker": "hajime", "face": "normal", "text": "……お茶、いただけますか" },
-        { "speaker": "", "face": "", "text": "綾取が紙をめくった。「何を隠してるんですか」。" },
+        { "speaker": "", "face": "", "text": "洞吹が紙をめくった。「何を隠してるんですか」。" },
         { "speaker": "ayatori", "face": "normal", "text": "外れ。どうしてお茶？" },
-        { "speaker": "hajime", "face": "smile", "text": "湯呑みが二つ。綾取さんも飲みたいのかなって" },
+        { "speaker": "hajime", "face": "smile", "text": "湯呑みが二つ。洞吹さんも飲みたいのかなって" },
         { "speaker": "ayatori", "face": "normal", "text": "……うわ。そっちは当たってる" },
-        { "speaker": "", "face": "", "text": "湯呑みの間に、綾取が布包みを置いた。今度こそ聞いた。" },
+        { "speaker": "", "face": "", "text": "湯呑みの間に、洞吹が布包みを置いた。今度こそ聞いた。" },
         { "speaker": "hajime", "face": "normal", "text": "何を隠してるんですか" },
         { "speaker": "ayatori", "face": "smile", "text": "遅いよ。もうバツつけちゃった" },
         { "speaker": "", "face": "", "text": "布の中に、飴色に焼けた素焼きのハガル。柑橘のあとに紅茶が香った。" },
-        { "speaker": "hajime", "face": "normal", "text": "アールグレイだ。綾取さん、これ……" },
+        { "speaker": "hajime", "face": "normal", "text": "アールグレイだ。洞吹さん、これ……" },
         { "speaker": "ayatori", "face": "normal", "text": "福岡から持ってきたんだ。君に使ってほしい" },
         { "speaker": "ayatori", "face": "normal", "text": "柑橘が先で、茶があと。僕が詰めると、ずっとその順番なんだよね" },
         { "speaker": "hajime", "face": "normal", "text": "俺が詰めたら、どうなりますかね" },
         { "speaker": "ayatori", "face": "smile", "text": "それ！ 当てたいんだよ、僕は" },
         { "type": "condition", "condition_type": "contact", "char_id": "ayatori", "next_false": "lime_exchange" },
-        { "speaker": "", "face": "", "text": "綾取はノートに一行書いて、すぐに閉じた。" },
+        { "speaker": "", "face": "", "text": "洞吹はノートに一行書いて、すぐに閉じた。" },
         { "speaker": "hajime", "face": "smile", "text": "今度、ここで答え合わせしましょう。一台、俺に作らせてください" },
         { "type": "show_cg", "cg_id": "cg_bond_ayatori", "portrait_only": true },
         { "speaker": "ayatori", "face": "normal", "text": "うん、……ああ、また外れだ" },

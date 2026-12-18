@@ -66,7 +66,7 @@ function rngFrom(seed) {
   };
 }
 
-/** 挑戦ごとに一度だけ決めて保存する試喫順。綾取は先を狙うが確定はしない。 */
+/** 挑戦ごとに一度だけ決めて保存する試喫順。洞吹は先を狙うが確定はしない。 */
 export function buildTastingPlan(seed, judges = JUDGES) {
   const random = rngFrom(seed);
   // 上園の試喫順は独立に引き、同じseedなら先の三席の順番も給水も保つ。
@@ -155,7 +155,7 @@ export function finishStep(value, craft) {
   return finishTournamentStep(p, craft);
 }
 
-/** 綾取の直後の一口だけが、無給水なら比較される。相手と符号は審査員ごとに違う。 */
+/** 洞吹の直後の一口だけが、無給水なら比較される。相手と符号は審査員ごとに違う。 */
 export function tastingEffect(plan, judge) {
   const order = plan?.order;
   const profile = JUDGE_PROFILES[judge];

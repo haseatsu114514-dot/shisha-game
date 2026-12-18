@@ -71,7 +71,7 @@ await suite("tournament-rules", async check => {
     assert.doesNotMatch(rules.second, /上園/);
     assert.match(rules.legacySecond, /上園はあげはに4点、クラウドに1点.*チャコール博士は神崎竜二に3点.*千須はクラウドに3点/);
     assert.doesNotMatch(rules.legacySecond, /サメちゃん/);
-    assert.match(rules.third, /エミル・チャコール博士・千須.*試喫順.*水を挟まず綾取の直後.*千須は毎回飲む/);
+    assert.match(rules.third, /エミル・チャコール博士・千須.*試喫順.*水を挟まず洞吹の直後.*千須は毎回飲む/);
     assert.match(rules.third, /上園は提供時の香りも見る.*審査員4人が各10点/);
     assert.match(rules.legacyThird, /審査員3人が各10点/);
     assert.doesNotMatch(rules.legacyThird, /上園/);

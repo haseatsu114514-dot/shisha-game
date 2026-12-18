@@ -116,7 +116,7 @@ await suite("ch1-first-play-feedback", async check => {
   await check("day2-night-first-lime-tutorial", async page => {
     await startDaily(page, { day: 2, slot: 1 });
     await page.locator("#fx > .lime-coach").waitFor({ state: "attached", timeout: MAP_LOAD_MS });
-    await page.getByRole("button", { name: /猫洞つむぎからメッセージが届いています/ }).waitFor({ state: "attached" });
+    await page.getByRole("button", { name: /棘つむぎからメッセージが届いています/ }).waitFor({ state: "attached" });
     const before = await ledgers(page);
     assert.equal(await firstLime(page), "waiting");
     await sheet(page, "coach-lime-bubble").tap();
