@@ -97,6 +97,25 @@
         "speaker": "sai",
         "face": "normal",
         "text": "部員集めもお任せします。お店や街でお会いしたときに、声をかけてみてください"
+      },
+      {
+        "speaker": "hajime",
+        "face": "normal",
+        "text": "あの、俺、入るって言いましたっけ？"
+      },
+      {
+        "speaker": "sai",
+        "face": "smile",
+        "text": "いいえ。でも、ご自分の字で書いてくださいました"
+      },
+      {
+        "speaker": "sai",
+        "face": "normal",
+        "text": "やめたくなったら、いつでも言ってくださいね"
+      },
+      {
+        "speaker": "",
+        "text": "……なぜか、言える気がしなかった。"
       }
     ],
     "hiyori": [
@@ -244,7 +263,7 @@
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "まだ振れますよ。もちろん、ここで止めても"
+        "text": "まだ振れますよ。止めるのも、もちろん自由です"
       }
     ],
     "host_bust": [
