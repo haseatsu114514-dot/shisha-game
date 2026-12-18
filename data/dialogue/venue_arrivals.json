@@ -590,7 +590,7 @@
       "dialogue_id": "trpg_day_one_more",
       "lines": [
         { "speaker": "sai", "face": "normal", "text": "いらっしゃいませ、部長。立ち話もなんですから、どうぞ座って" },
-        { "speaker": "hajime", "face": "normal", "text": "あ、じゃあ、少しだけ" },
+        { "speaker": "hajime", "face": "normal", "text": "じゃあ、少しだけ" },
         { "speaker": "sai", "face": "smile", "text": "座ったついでに、サイコロを一つだけ振ってみませんか" },
         { "speaker": "hajime", "face": "normal", "text": "……一回だけなら" },
         { "speaker": "", "face": "", "text": "気づけば、三回目のサイコロを振っていた。" },
@@ -606,7 +606,7 @@
         { "speaker": "", "face": "", "text": "手のひらに、のど飴が一つ載せられた。" },
         { "speaker": "hajime", "face": "smile", "text": "ありがとうございます。助かります" },
         { "speaker": "sai", "face": "normal", "text": "いえいえ。……ところで、次の夜も、空いていますか" },
-        { "speaker": "hajime", "face": "normal", "text": "え、あ、たぶん……" },
+        { "speaker": "hajime", "face": "normal", "text": "え……たぶん、空いてますけど" },
         { "speaker": "hajime", "face": "normal", "text": "（飴をもらった手前、断りにくい……）" },
         { "speaker": "sai", "face": "smile", "text": "ご予定は、ご自分の都合で決めてください。飴は、ただのおまけです" }
       ]
