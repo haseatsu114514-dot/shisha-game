@@ -662,10 +662,11 @@ function avatar(account, small = false) {
   const cls = `lime-face${small ? ".sm" : ""}`;
   const { known, url, custom } = limeFace(account);
   if (custom) {
+    // el() の on〜 は addEventListener で付くので、onerror = null では外れない。
+    // 専用アイコンが読めなければ顔の絵へ一度だけ替え、それも読めなければ頭文字の丸にする（読み直しを繰り返さない）。
     return el(`img.${cls}.custom`, { src: custom, alt: "", onerror: (e) => {
       const node = e.currentTarget;
-      node.onerror = null;
-      if (url) { node.classList.remove("custom"); node.src = url; }
+      if (url && node.classList.contains("custom")) { node.classList.remove("custom"); node.src = url; }
       else node.replaceWith(el(`span.${cls}.blank`, { text: [...limeName(account)][0] || "？" }));
     } });
   }
