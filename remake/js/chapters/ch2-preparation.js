@@ -197,7 +197,9 @@ async function visitStoryAtHome(spot, night, { staminaGuard }) {
   markMet(id);
   earnStat(CHAR_STAT[id], 4);
   if (state === owner) await consultLessons(id, { bg });
-  return { used: true, exerted: true };
+  // storyVisit: 本編の来店だった印。地図の行動の結び（daily/calendar.js）は、練習の約束を
+  // この来店に重ねず次の通常来店へ繰り延べる（#5655。帰り道の場面の後に店内へ巻き戻さない）。
+  return { used: true, exerted: true, storyVisit: true };
 }
 
 /**

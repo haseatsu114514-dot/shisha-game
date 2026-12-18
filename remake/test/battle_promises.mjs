@@ -18,7 +18,7 @@ const calendar = read("../js/daily/calendar.js");
 const action = calendar.slice(calendar.indexOf("async function takeAction()"), calendar.indexOf("async function performSpotAction("));
 const entry = (s, id) => battleEntry(s, { id }, { on: true, storage: null });
 
-async function visit(id, { used = true, onRead, onVisit } = {}) {
+async function visit(id, { used = true, storyVisit = false, onRead, onVisit } = {}) {
   const s = core.state;
   const charId = BATTLE_SHOPS[id];
   const city = id.startsWith("ch2_");
@@ -36,7 +36,7 @@ async function visit(id, { used = true, onRead, onVisit } = {}) {
     performSpotAction: async () => {
       events.push("visit");
       if (used) onVisit?.(s);
-      return { used };
+      return { used, storyVisit };
     },
     play: async (scene, opts) => {
       assert.equal(opts.bg, "room");
@@ -121,6 +121,21 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   loaded.chapter = 4;
   assert.equal(entry(loaded, "minto").enabled, true);
   assert.deepEqual(await visit("minto"), ["visit", "end"]);
+}
+
+// 本編の来店（#5655）: 帰り道まで読む来店には約束を重ねず、未読のまま次の通常来店へ繰り延べる。
+{
+  const s = core.newGame();
+  Object.assign(s, { chapter: 2, day: 26, phase: "daily", slot: 1 });
+  s.story.minto = 1;
+  s.affinity.minto = 24;
+  s.met.minto = true;
+  assert.deepEqual(await visit("minto", { storyVisit: true }), ["visit", "end"], "本編の来店では約束を出さない");
+  assert.equal(s.flags._battle_promises, undefined, "約束は未読のまま残る");
+  s.day++;
+  s.slot = 0;
+  assert.deepEqual(await visit("minto"), ["visit", "battle_promise_minto", "end"], "次の通常来店で改めて誘う");
+  assert.equal(JSON.stringify(s.flags._battle_promises), JSON.stringify({ minto: true }));
 }
 
 // 帰国後の通い店と、約束の途中のLOAD。どちらの進行にも印を残さない。
