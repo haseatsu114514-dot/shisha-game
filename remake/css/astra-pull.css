@@ -135,4 +135,4 @@
 }
 .ap-active [data-care="false"] [data-test="vt-pull-serve"] span:nth-child(2)::after { content: "する"; }
 .ap-active .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { color: #ffe8c8; border-color: #edc78857; opacity: .45; }
-.ap-active .vtc-pull-actions :is([data-test="vt-pull-deep"],[data-test="vt-pull-blind"]) { bottom: calc(100% + var(--u)); }
+.ap-active .vtc-pull-actions [data-test="vt-pull-deep"] { bottom: calc(100% + var(--u)); }

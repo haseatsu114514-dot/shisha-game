@@ -4010,7 +4010,8 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(summary.cup.mix.size, [1200, 760], "serving uses the original export canvas with its full paper frame");
     assert.deepEqual(summary.duel, summary.cup);
     assert.deepEqual(summary.naru, summary.cup);
-    assert.deepEqual(summary.blind, { serving: true, mix: null });
+    // 白紙の味カード（伏せて提供）は煙幕に替えた（AYS01）。旧保存に残る印でも配合のカードを隠さない。
+    assert.deepEqual(summary.blind, summary.cup);
     assert.deepEqual(summary.home, { serving: false, mix: null });
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 

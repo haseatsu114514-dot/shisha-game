@@ -8,7 +8,7 @@ import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
-import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, smokeScreenBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
 import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
@@ -173,15 +173,6 @@ export function bonusOf(cs = null) {
       const layers=(cs.careHistory||[]).slice(0,2).filter(c=>!c.failed&&Number.isFinite(c.score)).length;
       if(layers){b+=layers*LESSON_TUNING.flowerLayer;notes.push(`花を重ねる・調整で${layers}層の香りが立った`);}
     }
-    if(cs.mode==="tournament"&&cs.pullDone&&cs.blindService&&growthLesson(state,"M-B3")&&Number.isFinite(cs.blindVariance)){
-      const limit = LESSON_TUNING.blindSwing;
-      const roll = clamp(cs.blindVariance, -limit, limit);
-      const mix = cs.mixInfo?.score, pull = cs.pull?.score;
-      // 確定した配合と提供の点で、保存した抽選値の範囲を寄せる。
-      const bias = Number.isFinite(mix) && Number.isFinite(pull) ? clamp((mix + pull) / 100 - 1, -1, 1) : 0;
-      const swing = roll * (1 - Math.abs(bias)) + limit * bias;
-      b+=swing;notes.push(`白紙の味カード ${swing>=0?"+":""}${swing.toFixed(1)}`);
-    }
   }
   const impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (impression > 0) { b += impression; notes.push(`盤の第一印象 +${impression.toFixed(1)}`); }
@@ -323,7 +314,10 @@ export function finalize(cs) {
   // 大会の進行や表示の互換を保つ。未確定工程は0点として扱い、重みの再正規化で飛ばさない。
   const gradeScore = clamp(Object.entries(weights).reduce((s, [k, w]) => s + (parts[k] ?? 0) * (w / wsum), 0), 0, 100);
   cs.gradeScore = Math.round(gradeScore * 10) / 10;
-  const total = clamp(gradeScore + bonus, 0, 100);
+  // 煙幕（M-B3）は工程ごとの点が出そろってから数える。ほかのボーナスと同じく総合にだけ足し、ランク判定の点には混ぜない。
+  const smoke = smokeScreenBonus(state, cs, parts, weights);
+  if (smoke) notes.push(`煙幕（${GRADE_STAGE_LABELS[smoke.part] || smoke.part}） +${smoke.bonus.toFixed(1)}`);
+  const total = clamp(gradeScore + bonus + (smoke?.bonus || 0), 0, 100);
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);

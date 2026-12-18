@@ -6,7 +6,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 工程の中身は steps.js（選ぶ工程）と各ミニゲーム（holes/heat/steam/pull/care）。
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
-import { el, sleep, rand } from "../core/util.js";
+import { el, sleep } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
@@ -88,7 +88,6 @@ export function newSession(mode) {
     mode,
     ...(mode === "tournament" && state.chapter <= 4 ? { tastingVersion: 1 } : {}),
     craftVersion: GAME_CRAFT_VERSION,
-    ...(growthLesson(state,"M-B3")?{blindVariance:rand(-LESSON_TUNING.blindSwing,LESSON_TUNING.blindSwing)}:{}),
     chapter: state.chapter,
     audienceIds: audienceFor(mode, state.chapter),
     condition: growthCraftCondition(state, mode, currentCondition()), // 本番の胆力はこの一台だけ
