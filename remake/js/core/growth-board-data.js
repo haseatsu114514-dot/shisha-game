@@ -282,9 +282,11 @@ export const LESSONS = [
   { id: "M-W4", cell: "-5,-1", board: "wisdom", who: "kumicho", need: 0, rival: true, ring: 2, sig: true, reward: "skill", name: "0分立ち上げ",
     hint: "組長と1対1で勝つと、蒸らさない立ち上げ方を教えてもらえそう",
     short: "蒸らしを00:00で始められる", text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
-  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
-    hint: "洞吹と1対1で勝つと、出し方の勝負どころを教えてもらえそう",
-    short: "味の名前を伏せて提供できる", text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
+  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "煙幕",
+    hint: "洞吹と1対1で勝つと、店の名前の由来を教えてもらえそう",
+    // 2026-12-18 オーナー「ホラ吹きはBで入れよう」（AYS01）。前の「白紙の味カード」（味の名前を伏せるボタン）から替えた。
+    // 授業の台本の id は保存・既読の互換のため lesson_ayatori_blank のまま。
+    short: "大会でいちばん低い工程が目立たなくなる", text: "大会の一台で、いちばん点の低かった工程が目立たなくなる。その工程の点を、ほかの工程の平均へ半分だけ近づけて総合を出す（最大+4）", scene: "lesson_ayatori_blank" },
   { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
     hint: "スティーブと1対1で勝つと、みんなで集まる夜に誘ってもらえそう",
     short: "仲間を誘う夜で好感度がまとめて上がる", text: "仲間を誘って「ピザとシーシャの夜」を開ける。誘った人の好感度がまとめて上がる（同じ人は続けて呼べない）", scene: "lesson_steve_pizza" },

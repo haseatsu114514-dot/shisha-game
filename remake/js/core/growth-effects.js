@@ -13,7 +13,7 @@ export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, l
   quickShuffle: .5, commission: 3, feverTables: 1 });
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
-export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
+export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, smokeScreen: .5, smokeScreenCap: 4, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
   && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
@@ -33,6 +33,24 @@ export function grapeReceptionBonus(s, cs, flavors) {
   const grape = grams.get("grape") || 0;
   return grape > 0 && [...grams].every(([family, amount]) => family === "grape" || grape > amount)
     ? LESSON_TUNING.grapeReception : 0;
+}
+/**
+ * 煙幕（M-B3・洞吹）: 大会の一台で、いちばん点の低かった工程を、ほかの工程の平均へ半分だけ近づけた分を足す。
+ * 総合点（finalize）と同じ重み・同じ点の読み方で数える。ボタンや選択はなく、灯せば大会でいつも効く。
+ */
+export function smokeScreenBonus(s, cs, parts, weights) {
+  if (!growthLesson(s, "M-B3") || cs?.mode !== "tournament" || cs.failed) return null;
+  const keys = Object.keys(weights || {}).filter(k => weights[k] > 0);
+  if (keys.length < 2) return null;
+  const score = k => parts?.[k] ?? 0;
+  const part = keys.reduce((low, k) => score(k) < score(low) ? k : low);
+  const total = keys.reduce((sum, k) => sum + weights[k], 0);
+  const rest = keys.filter(k => k !== part);
+  const restWeight = rest.reduce((sum, k) => sum + weights[k], 0);
+  const gap = rest.reduce((sum, k) => sum + score(k) * weights[k], 0) / restWeight - score(part);
+  if (!(gap > 0)) return null;
+  const bonus = Math.min(LESSON_TUNING.smokeScreenCap, weights[part] / total * gap * LESSON_TUNING.smokeScreen);
+  return { part, bonus };
 }
 /** 店の追加注文分。基本給・呼び出し手当・既存の注文報酬は変更しない。 */
 export const callingSalesBonus = (s, condition) => growthLesson(s, "M-B1")

@@ -255,7 +255,8 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(mixFinish(make({ mint: 6, coconut: 6 }, [.5, .5])).mixScore, 100);
   const sorbet = make({ peach: 8, mint: 4 }, [.5]);
   assert.match(taste(sorbet, 2), /桃のシャーベット/);
-  assert.equal(taste({ ...sorbet, blindService: true }, 2), null);
+  // 白紙の味カード（伏せて提供）は煙幕に替えた（AYS01）。旧保存に残る印では配合の印象を伏せない。
+  assert.match(taste({ ...sorbet, blindService: true }, 2), /桃のシャーベット/);
   assert.doesNotMatch(taste(make({ peach: 6, mint: 6 }, [.5]), 2) || "", /シャーベット/);
   assert.equal(mixFinish({ ...sorbet, failed: true }), null);
   const legacy = saved(sorbet);

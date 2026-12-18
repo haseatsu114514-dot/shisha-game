@@ -1106,9 +1106,8 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-pull-actions [data-test="vt-pull-serve"] { right:var(--edge); }
 .vtc-pull-actions [data-test="vt-pull-stop"] { position:absolute; left:50%; bottom:calc(var(--low) + var(--pill) - 1.8 * var(--u)); transform:translateX(-50%); width:var(--pull-button-size); height:var(--pull-button-size); border:1px solid #bd956f; border-radius:50%; background:url("../img/ui/vertical/pad-button.webp") center/cover #2b1d32; display:grid; place-content:center; justify-items:center; font-weight:700; }
 .vtc-pull-actions svg { display:block; width:100%; height:auto; }
-.vtc-pull-actions :is([data-test="vt-pull-blind"], [data-test="vt-pull-deep"]) { position:absolute; bottom:calc(var(--low) + var(--pill) + var(--u)); max-width:28%; }
+.vtc-pull-actions [data-test="vt-pull-deep"] { position:absolute; bottom:calc(var(--low) + var(--pill) + var(--u)); max-width:28%; }
 .vtc-pull-actions [data-test="vt-pull-deep"] { left:var(--edge); }
-.vtc-pull-actions [data-test="vt-pull-blind"] { right:var(--edge); }
 /* 吸い出しと調整の成功帯。use で参照するダイヤルの中へ色を継承する。 */
 .vtc-pull-dial { --pull-just-fill: #52c580; --pull-just-stroke: #a6ffd3; --pull-just-glow: #5ce29899; }
 .vtc-pull-dial svg { width:100%; height:100%; }
@@ -1378,7 +1377,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 @keyframes vtc-serve-ready { 50% { outline-color: #fff6d8; box-shadow: 0 0 calc(1.05 * var(--u)) #ffe2a877; } }
 body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-pull-icon svg { fill: currentColor; }
-.vtc-pull-actions :is([data-test="vt-pull-blind"], [data-test="vt-pull-deep"]) {
+.vtc-pull-actions [data-test="vt-pull-deep"] {
   bottom: calc(100% + var(--u)); padding: .4em; border: 1px solid #a98b72; border-radius: 1em;
   background: #231929; font-size: calc(1.2 * var(--u));
 }

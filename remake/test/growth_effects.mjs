@@ -352,19 +352,18 @@ assert.equal(bonusOf(flowerCs).bonus,0);flowerCs.careHistory.push({score:80});as
 flowerCs.careHistory.push({score:80});const flowerBefore=JSON.stringify(flowerCs);assert.equal(bonusOf(flowerCs).bonus,4);assert.equal(bonusOf(flowerCs).bonus,4);assert.equal(JSON.stringify(flowerCs),flowerBefore);
 assert.equal(effects.floralLayers(core.state,{mix:{rose_a:5,rose_b:7}},{rose_a:{family:"rose",category:"floral"},rose_b:{family:"rose",category:"floral"}}).length,0);
 assert.equal(bonusOf({...flowerCs,mix:{rose:12}}).bonus,0);assert.equal(bonusOf({...flowerCs,failed:true}).bonus,0);assert.equal(bonusOf({...flowerCs,mode:"rehearsal"}).bonus,4);
-const blindCs={mode:"tournament",chapter:2,pullDone:true,blindService:true,blindVariance:2.4};
-const blindBefore=JSON.stringify(blindCs);assert.equal(bonusOf(blindCs).bonus,2.4);assert.equal(bonusOf(blindCs).bonus,2.4);assert.equal(JSON.stringify(blindCs),blindBefore);
-assert.equal(bonusOf({...blindCs,blindVariance:-3}).bonus,-3);assert.equal(bonusOf({...blindCs,blindService:false}).bonus,0);
-assert.equal(bonusOf({...blindCs,pullDone:false}).bonus,0);assert.equal(bonusOf({...blindCs,failed:true}).bonus,0);
-assert.equal(bonusOf(JSON.parse(JSON.stringify(blindCs))).bonus,2.4,"セッション保存の振れ幅を再抽選しない");
-for (const blindVariance of [-3, 0, 3]) {
-  const swing = (mix, pull) => bonusOf({ ...blindCs, blindVariance, mixInfo: { score: mix }, pull: { score: pull } }).bonus;
-  assert.equal(swing(100, 100), 3);
-  assert(swing(90, 80) >= swing(50, 50));
-  if (blindVariance < 3) assert(swing(90, 80) > swing(50, 50));
-  assert(swing(20, 20) < 0);
-}
-growth.setGrowthPreview(false);assert.equal(bonusOf(blindCs).bonus,0);assert.deepEqual(effects.floralLayers(core.state,flowerCs,DB.flavorById),[]);
+// 煙幕（M-B3・AYS01）: 大会の一台で、いちばん低い工程をほかの工程の平均へ半分だけ近づけた分を足す。ボタンはない。
+const smokeW={holes:.30,heat:.25,shisha:.15,care1:.05,care2:.05};
+const smokeCs={mode:"tournament",chapter:2};
+const smokeParts={holes:90,heat:80,shisha:70,care1:30,care2:80};
+const smoke=effects.smokeScreenBonus(core.state,smokeCs,smokeParts,smokeW);
+assert.equal(smoke.part,"care1");assert(Math.abs(smoke.bonus-1.625)<1e-10,"調整1回目30点を、ほかの平均82点へ半分寄せた分（重み5/80）");
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,{holes:20,heat:90,shisha:90,care1:90,care2:90},smokeW).bonus,4,"大きく外した工程でも最大+4まで");
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,{holes:80,heat:80,shisha:80,care1:80,care2:80},smokeW),null,"差がなければ足さない");
+assert.equal(effects.smokeScreenBonus(core.state,{...smokeCs,mode:"rehearsal"},smokeParts,smokeW),null,"大会の一台だけ");
+assert.equal(effects.smokeScreenBonus(core.state,{...smokeCs,failed:true},smokeParts,smokeW),null);
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,smokeParts,{heat:.25}),null,"工程が一つだけなら比べない");
+growth.setGrowthPreview(false);assert.equal(effects.smokeScreenBonus(core.state,smokeCs,smokeParts,smokeW),null);assert.deepEqual(effects.floralLayers(core.state,flowerCs,DB.flavorById),[]);
 console.log("[growth effects] PASS: additive legacy growth, 160+67=227, no resource use or repeated LOAD gain, condition boundaries, fractional affinity, UI totals, leaf/mastery/gauge/heat/pull/stage and mode off");
 // 集団交流は一行動。各人の初回・交流の幅だけを重複なく数える（SPEC X1/X2/X3/X11）。
 growth.setGrowthPreview(true);core.newGame();
