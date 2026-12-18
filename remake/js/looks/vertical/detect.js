@@ -1,4 +1,5 @@
 import { stageParked } from "../../core/portrait-mode.js";
+import { dialogueLog } from "../../vn/engine.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -221,7 +222,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   let scene = null, variant = "";
   if (inVn && vn?.classList.contains("active")) {
     if (vn.classList.contains("intro-morph-dialog-hidden")) return { kind: "cover", pressable: false };
-    if (vn.querySelector(".vn-log.show")) {
+    if (dialogueLog() || vn.querySelector(".vn-log.show")) {
       const layer = topLayer(stage, rect, 0.5, 0.5, own);
       return !layer || EXPECTED_LAYERS.log.includes(layer) ? { kind: "scene", name: "sheet", variant: "log" } : NONE;
     }

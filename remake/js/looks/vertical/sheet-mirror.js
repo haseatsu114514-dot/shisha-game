@@ -13,6 +13,7 @@ import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity } from "../../daily/phone.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
+import { dialogueLog } from "../../vn/engine.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
@@ -43,6 +44,9 @@ function liveSheet() {
   }
   const coach = document.querySelector("#fx > .lime-coach");
   if (coach) return { kind: "coach", root: coach };
+  // 縦だけの時の LOG は、元の部品が無いので中身（model）から描く（#5702）
+  const model = dialogueLog();
+  if (model) return { kind: "log", root: model, model };
   const log = document.querySelector("#vn .vn-log.show");
   if (log) return { kind: "log", root: log };
   const shop = document.querySelector("#screen > section.shop-paper:not(.done)");
@@ -427,6 +431,33 @@ export function createSheetMirror(shell) {
   const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   // 比較を閉じたときは、見ていた候補・仕上げ・棚の位置に戻す。
   const loadouts = new WeakMap();
+  // 縦だけの時の LOG。写しが元の LOG（vn/engine.js の openLog）から作っていた物と同じ部品・同じクラスで組む。開くたびに1回だけ作る
+  const logs = new WeakMap();
+  function logNodes(model) {
+    if (logs.has(model)) return logs.get(model);
+    const part = (tag, kind, cls, value) => {
+      const node = el(tag, { class: cls, text: value == null || value === false ? null : clean(String(value)) });
+      node.dataset.kind = kind;
+      return node;
+    };
+    const close = el("button", { type: "button", class: "rs-btn rs-col s-btn s-small", text: "閉じる",
+      onclick: (event) => { event.stopPropagation(); model.close(); version++; pressing = false; } });
+    close.dataset.kind = "btn";
+    const nodes = {
+      head: [part("div", "blk", "rs-blk rs-col", "LOG"), close],
+      rows: model.rows.map((row) => {
+        const node = part("div", "blk", "rs-blk rs-col s-log-row");
+        node.append(...[
+          row.name ? part("div", "blk", "rs-blk rs-col", row.name) : null,
+          part("span", "inl", "rs-inl", row.text),
+          row.inner ? part("div", "blk", "rs-blk rs-col s-log-inner", row.inner) : null,
+        ].filter(Boolean));
+        return node;
+      }),
+    };
+    logs.set(model, nodes);
+    return nodes;
+  }
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -495,7 +526,7 @@ export function createSheetMirror(shell) {
     const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 6;
     const keep = body.scrollTop;
     const setRegion = (region, sources) => {
-      const list = sources.flatMap((source) => source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node)).filter(Boolean);
+      const list = sources.flatMap((source) => source.built || (source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node))).filter(Boolean);
       if (region === body && kind === "lime") {
         // 吹き出しが増えても表示中のカードを付け直さず、塗りを続ける。
         const keep = new Set(list);
@@ -574,6 +605,15 @@ export function createSheetMirror(shell) {
           ...(back ? [{ id: "back", label: "もどる", run: () => liveSheet()?.root.querySelector(".lime-header .lime-back")?.click() }] : []),
           ...(close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector('[data-test="phone-close"]')?.click() }] : []),
         ],
+      };
+    }
+    if (sheet.kind === "log" && sheet.model) {
+      const { head: top, rows } = logNodes(sheet.model);
+      return {
+        tall: true, status: ["LOG", ""],
+        head: [{ built: top }], body: [{ built: rows }], foot: [],
+        identity: root, stick: true,
+        keys: [{ id: "close", label: "閉じる", run: () => sheet.model.close() }],
       };
     }
     if (sheet.kind === "log") {
