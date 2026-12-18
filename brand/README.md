@@ -9,5 +9,5 @@
 | [chant_poems.md](chant_poems.md) | 巻頭ポエム集（序詩を兼ねる第1章の詩＋第2〜5章の章頭詩）。本家の巻頭詩を調べた結果・採点の物差し・評価・コマ絵の場面とCodex用プロンプトも収める。一行ナレーション10本は素材のみ | `docs/owner_requests.md` OSP01〜10 |
 
 - 正式タイトルは **「水煙前線 -EN:CODE-」**。旧タイトル「煙の向こう側」「ケムリの向こう側」は使わない。
-- 優先順位は、最新のオーナー指示 ＞ `docs/master_spec.md` / `docs/owner_requests.md` ＞ 本フォルダ（人物の基本情報は `data/characters.json` が現行正本）。
+- 人物の基本情報は `data/characters.json` が正本。各ファイルは対象の章・人物の節だけ読む。`docs/master_spec.md` と台帳をいつ開くか、食い違ったときにどちらを優先するか（より新しい日付のオーナー決定）は [現行資料ガイド](../docs/current_documentation_guide.md#同じ事実を何か所でも確かめない) に従う。
 - 矛盾の点検は `.claude/skills/canon-check`、台詞の追加・編集は `.claude/skills/dialogue-edit` を使う。

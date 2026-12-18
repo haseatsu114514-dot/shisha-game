@@ -9,7 +9,7 @@ description: シーシャゲームのIssueを小さな実行タスクに分け�
 
 ## 正本・既存スキルとの分担
 
-- 最初に対象refの [AGENTS.md](../../../AGENTS.md) と [現行資料ガイド](../../../docs/current_documentation_guide.md) を読む。Git安全、通信量、保存、CI・マージ条件はAGENTS.mdを正本とし、このスキルで上書きしない。
+- 最初に対象refの [AGENTS.md](../../../AGENTS.md) と [現行資料ガイド](../../../docs/current_documentation_guide.md) を読む。Git安全、保存、CI・マージ条件はAGENTS.mdを正本とし、このスキルで上書きしない。
 - 要望の解釈・台帳更新・横断確認は [owner-request](../owner-request/SKILL.md)、検証の選択は [web-build-test](../web-build-test/SKILL.md) を使う。台詞・画像等の実装には該当専門スキルを使う。本スキルはタスク間とIssue→PR→マージの進行を補う。
 - 最新のユーザー指示と、この依頼に適用できる取得済み承認を確認する。過去の許可・採用判断を他のIssue、素材、操作へ一般化しない。スキルの呼び出しだけで保留解除や新たな公開範囲の許可を得たことにしない。依頼済みの作業を再承認させない。
 - 「分解だけ」「PRまで」「これはマージしない」等の指定を終点として守る。実装依頼を全Issueの整理や仕組み作りへ広げない。

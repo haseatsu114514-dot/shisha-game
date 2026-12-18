@@ -11,7 +11,7 @@ Use this skill to test browser games the way players experience them: through bo
 
 ## Repository integration
 
-- Follow [AGENTS.md](../../../AGENTS.md), the [current documentation guide](../../../docs/current_documentation_guide.md), and the [existing test entrypoints](../../../remake/README.md). Use [web-build-test](../web-build-test/SKILL.md) for the established commands and CI scope.
+- Follow [AGENTS.md](../../../AGENTS.md) and the [UI display standard](../../../docs/current_documentation_guide.md#uiの表示基準1352). Start the game with [remake/README.md#起動](../../../remake/README.md#起動) and find tests in [remake/README.md#テスト](../../../remake/README.md#テスト); do not read the whole README. Use [web-build-test](../web-build-test/SKILL.md) for the established commands and CI scope.
 - Test the affected `remake/` screen with the existing preview pages, browser support, and deterministic state hooks. A new engine, test framework, CI workflow, or whole-game playthrough is not a prerequisite for a local UI change.
 - Use an isolated browser context or the existing save-isolated preview. Do not overwrite a player's save to reach the test state.
 - For visual evaluation, use the current approved design and [game-ui-frontend](../game-ui-frontend/SKILL.md). Identify the commit, scene, theme, and viewport so stale screenshots cannot stand in for the changed build.
