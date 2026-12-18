@@ -378,9 +378,10 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.match(sceneText(milestone("lover_rio_lv3_b")), /カーテン[\s\S]*バスローブ[\s\S]*紙袋[\s\S]*眼鏡を少しずらして/);
   assert.match(sceneText(milestone("lover_rio_lv5_b")), /ブルーベリーとカルダモン[\s\S]*「改札の前」/);
   const tsumugiClose = dialogues.find(entry => entry.dialogue_id === "lover_tsumugi_lv2_b");
-  assert.deepEqual(tsumugiClose.lines.filter(line => line.speaker === "tsumugi" && line.face === "evil").map(line => line.text), [
-    "……あと、三十秒だけ",
-    "……店に、嫉妬しそうでした。……いえ、嘘です。半分です",
+  // 暗い顔（evil）と、目が笑っていない笑顔（hollow_smile・TSG04）は同じ二行に置く。
+  assert.deepEqual(tsumugiClose.lines.filter(line => line.speaker === "tsumugi" && ["evil", "hollow_smile"].includes(line.face)).map(line => [line.face, line.text]), [
+    ["evil", "……あと、三十秒だけ"],
+    ["hollow_smile", "……店に、嫉妬しそうでした。……いえ、嘘です。半分です"],
   ]);
   // 絵のある3場面: 既存の絵への接続（X3）と、試作の3枚（凛想・ヌール・ひより）の採用
   const cgOf = id => (dialogues.find(entry => entry.dialogue_id === id)?.lines || []).filter(line => line.type === "show_cg").map(line => line.cg_id);

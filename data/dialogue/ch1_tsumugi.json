@@ -1136,7 +1136,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……見てます。……いつも通り"
         },
         {
@@ -1369,7 +1369,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……好きな色なので。濁らせちゃ、だめですよ"
         },
         {
@@ -1419,7 +1419,7 @@
         "promise_before": [
           {
             "speaker": "tsumugi",
-            "face": "evil",
+            "face": "hollow_smile",
             "text": "……はじめさん。大会の日の煙が何色になるか、私が一番に見ます"
           }
         ],
@@ -1524,7 +1524,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……はい。ちゃんと、見てます"
         },
         {
@@ -2273,7 +2273,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……がんばってください。見てます"
         },
         {
@@ -2571,7 +2571,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……おそろい、ですね"
         },
         {

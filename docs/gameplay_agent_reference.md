@@ -187,6 +187,7 @@ Godot版も2026-06-15に削除済みで、`project.godot` が無いのが正し�
 
 - `speaker` は `data/characters.json` の `id` と完全一致が必要
 - `face` の値: `normal` / `smile` / `surprise` / `sad` / `serious` / `smug` / `wink` / `evil` / `excited`
+  - つむぎだけ `hollow_smile`（目に光がなく、口だけ笑う「目が笑っていない笑顔」。2026-12-18 TSG04）。うつむいて影が落ちる `evil` とは別の顔。新しい立ち絵が届くまでは `evil` の絵で代用される（`remake/js/core/portrait-resolver.js`）。使う場面と回数は `brand/character_profiles.md` のつむぎの節に従う。
 - ひよりの通常の台詞行だけ `inner: "本心"` を付けられる。括弧はUIが付け、表の台詞の後に淡いピンクで出す。プレイヤーだけの内心で、主人公の知識・報酬・発話に使わない。詳細は `docs/spec/hiyori_implementation.md`。
 - **一服の「間」**（2026-11-12・KMR11／2026-11-13 見直し・KMR23〜）: `{ "type": "fx", "id": "exhale", "who": "sumi" }` で、立ち絵の口元から煙を吐く（描き方は `remake/js/core/smoke.js`、会話側は `remake/js/vn/breath.js`）。煙が口元を離れるのを見せる短い間（0.5秒）を置いてから、次の行へ進む。
   - **煙は、画面に見えている人の口元からだけ**。`who` には立ち絵の出ている人を書く（省くと、いま話している人）。立ち絵が出ていない人を指しても何も起きない（その人が一度話した後に置く）。自分（はじめ）や、画面にいない人の煙は出さない。一枚絵の上の決まった位置に立てる煙・色つきの煙も置かない（`who`・`style`・`side` 以外は書けない。`remake/test/smoke_field.mjs` が確かめる）。
