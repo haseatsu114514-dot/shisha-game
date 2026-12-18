@@ -985,6 +985,55 @@ await suite(suiteName, async (runCheck) => {
     await assertPadHome(page, "conversation");
   }, { ...TALL, pageEntry: entry });
 
+  // 縦だけの時の LOG（#5702）: 横の LOG を作らず、会話の履歴（本心・選んだ返事・絵文字を除いた文）から縦のシートを描く
+  await check("log-sheet-from-history-without-hidden-log", async (page) => {
+    await manual(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { markIntroSeen } = await import("./js/vn/intro.js");
+      const { play, clearLog } = await import("./js/vn/engine.js");
+      core.newGame();
+      for (const id of Object.keys(DB.characters)) markIntroSeen(id);
+      clearLog();
+      window.sceneRun = play({ dialogue_id: "__vt_log", metadata: { bg: "bg_tonari_inside" }, lines: [
+        { text: "☕ 地の文" },
+        { speaker: "hiyori", face: "normal", text: "ひよりの台詞", inner: "本心の声" },
+        { type: "choice", choices: [{ text: "返事その一" }, { text: "その二" }] },
+        { speaker: "hajime", face: "normal", text: "最後の行" },
+        { speaker: "hajime", face: "normal", text: "もう一行" },
+      ] });
+    });
+    await waitScene(page, "vn");
+    await page.evaluate(async () => {
+      const vn = await import("./js/vn/engine.js");
+      for (let i = 0; i < 200 && !document.querySelector('[data-test="vt-text"]')?.textContent.includes("最後の行"); i++) {
+        const replies = vn.dialogueReplies();
+        if (replies?.length) replies[0].choose(); else vn.tapAdvance();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-text"]')?.textContent.includes("最後の行"));
+    await typed(page);
+    await page.locator(t("vt-chip-vn-log")).tap();
+    await waitScene(page, "sheet");
+    assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "log");
+    assert.equal(await page.locator("#vn .vn-log").count(), 0, "no hidden landscape LOG in portrait-only mode");
+    const rows = await page.locator(".vt-sheet-pane .s-log-row").evaluateAll((nodes) => nodes.map((node) => node.innerText.replace(/\s+/g, " ").trim()));
+    assert.deepEqual(rows, ["地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
+    // 中の「閉じる」で閉じ、もう一度開いて丸ボタンで閉じる。閉じても会話は進まない
+    await page.locator('[data-test="vt-sheet-pane-head"] button').tap();
+    await waitScene(page, "vn");
+    assert.equal(await page.locator(t("vt-text")).textContent(), "最後の行");
+    await page.locator(t("vt-chip-vn-log")).tap();
+    await waitScene(page, "sheet");
+    await pressA(page);
+    await waitScene(page, "vn");
+    assert.equal(await page.locator(t("vt-text")).textContent(), "最後の行");
+    await pressA(page);
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-text"]')?.textContent.includes("もう一行"));
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   for (const skip of [false, true]) {
     await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
       await setupDaily(page, { mapTutorial: true });

@@ -172,6 +172,7 @@ function buildDom() {
   // クリック後の遅延importで、本文を送るタップの上にモーダルを遅れて重ねない。
   settingsReady = import("../scenes/title.js").then(module => { openVnConfig = module.openConfig; });
   const host = layers.vn;
+  const direct = portraitOnly();
   dom = {
     effect: el("div.vn-effect"),
     cg: el("div.vn-cg"),
@@ -182,8 +183,9 @@ function buildDom() {
     inner: el("div.vn-inner", { hidden: true, "aria-live": "polite", "aria-label": "ひよりの本心（はじめには聞こえない）" }),
     next: el("div.vn-next", { text: "▼" }),
     choices: el("div.vn-choices"),
-    log: el("div.vn-log"),
-    direct: portraitOnly(),
+    // 縦だけの時は LOG の部品を作らない（縦の外枠が dialogueLog() の中身から描く・#5702）
+    log: direct ? null : el("div.vn-log"),
+    direct,
   };
   dom.box = el("div.vn-box", [dom.name, dom.text, dom.inner, dom.next]);
   if (!dom.direct) {
@@ -195,11 +197,11 @@ function buildDom() {
     dom.skipBtn.setAttribute("aria-pressed", "false");
     dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
   }
-  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, ...(dom.controls ? [dom.controls] : []), dom.log);
+  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, ...(dom.controls ? [dom.controls] : []), ...(dom.log ? [dom.log] : []));
   cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
   if (!dom.direct) nameFit = createNameFit(dom.name);
   if (!dom.direct) host.addEventListener("pointerup", (e) => {
-    if (!running || dom.log.classList.contains("show") || e.target.closest(".vn-ctl, .vn-choices, .vn-log")) return;
+    if (!running || logView || e.target.closest(".vn-ctl, .vn-choices, .vn-log")) return;
     if (performance.now() < running.openLockUntil) return;
     if (autoMode || skipMode) { setAuto(false); setSkip(false); }
     advance(e);
@@ -207,7 +209,7 @@ function buildDom() {
   window.addEventListener("keydown", (e) => {
     if (!running || !layers.vn.classList.contains("active")) return;
     if (layers.modal.classList.contains("show")) return;
-    if (dom.log.classList.contains("show")) {
+    if (logView) {
       if (e.key === "Escape") { e.preventDefault(); closeLog(); }
       return;
     }
@@ -281,7 +283,7 @@ function buildDom() {
  */
 export function tapAdvance() {
   if (!running || !dom || !layers.vn.classList.contains("active")) return false;
-  if (layers.modal.classList.contains("show") || dom.log.classList.contains("show")) return false;
+  if (layers.modal.classList.contains("show") || logView) return false;
   if (performance.now() < running.openLockUntil) return false;
   if (autoMode || skipMode) { setAuto(false); setSkip(false); }
   advance();
@@ -337,7 +339,7 @@ function kickAuto() {
   if (!running || !running.ready) return;
   const layout = document.documentElement?.dataset;
   if (layout?.look === "vertical" && layout.rotateGuard === "true") return;
-  if (dom.log.classList.contains("show") || vnModalOpen) return;
+  if (logView || vnModalOpen) return;
   const fast = vnTest.turbo || skipMode;
   if (!fast && !autoMode) return;
   if (running.waitingChoice) {
@@ -350,7 +352,7 @@ function kickAuto() {
   // 1050ms＋1字40ms へ少し戻した（30字の行で約2.25秒。速さの設定3段の比は同じ・AUT01）。
   const delay = vnTest.turbo ? 5 : skipMode ? SKIP_DELAY_MS : running.typing ? 200 : (AUTO_BASE_MS + visibleLength((running.fullHtml || "") + (running.fullInnerHtml || "")) * AUTO_PER_CHAR_MS) * autoFactor;
   autoTimer = setTimeout(() => {
-    if (!running || dom.log.classList.contains("show") || vnModalOpen) return;
+    if (!running || logView || vnModalOpen) return;
     if (running.typing && !vnTest.turbo && !skipMode) return kickAuto();
     advance(undefined, false);
   }, delay);
@@ -453,7 +455,7 @@ export function play(idOrDlg, opts = {}) {
     autoFxGap = 0;
     delete dom.cg.dataset.portraitCg;
     cutin?.clear();
-    dom.log.classList.remove("show");
+    hideLog();
     dom.portraits.replaceChildren();
     dom.choices.replaceChildren();
     dropPosterShelf();
@@ -656,7 +658,7 @@ function finish(cancelled = false) {
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
-  dom.log.classList.remove("show");
+  hideLog();
   document.body.classList.remove("in-vn", "vn-open", "vn-lift-props");
   delete dom.cg.dataset.portraitCg;
   dom.cg.classList.remove("show");
@@ -1189,7 +1191,7 @@ function showCutin(r, cue, src) {
   const ok = conversationCutinAllowed(cue, {
     shown: r.cutinShown, skip: skipMode, turbo: vnTest.turbo,
     cg: dom.cg.classList.contains("show") || (!!dom.cg.dataset.portraitCg && document.documentElement.dataset.vt === "on"),
-    log: dom.log.classList.contains("show"), choices: !!r.waitingChoice,
+    log: !!logView, choices: !!r.waitingChoice,
     intro: r.pendingIntros.some(({ id, variant }) => r.spoken.has(id) && !state.flags[introSeenKey(id, variant || "")]),
     protagonistVisible: shown.some((img) => img.dataset.speaker === "hajime"),
     portraits: shown.length, portraitSpeakers: shown.map((img) => img.dataset.speaker),
@@ -1513,7 +1515,7 @@ function showChoices(line) {
   let focused, highlighted;
   const moveSound = (button) => {
     if (running !== r || !r.waitingChoice || r.choiceLine !== line
-      || !button.isConnected || layers.modal.classList.contains("show") || dom.log.classList.contains("show")) return;
+      || !button.isConnected || layers.modal.classList.contains("show") || logView) return;
     highlighted = button;
     SE.uiCursor?.();
   };
@@ -1704,8 +1706,19 @@ function applyChoice(line, c) {
 
 // ---------------------------------------------------------------- ログ
 
+// 開いている LOG。縦だけの時は、縦の外枠がこの中身（rows）を描き、閉じる時に close を呼ぶ。開くたびに作り直す
+let logView = null;
+
+/** 縦だけの時の LOG（開いていなければ null）。rows: 古い順の最後の120行 { name, text, inner }。 */
+export const dialogueLog = () => dom?.direct ? logView : null;
+
+function hideLog() {
+  logView = null;
+  dom.log?.classList.remove("show");
+}
+
 function closeLog() {
-  dom.log.classList.remove("show");
+  hideLog();
   dom.controls?.querySelector('[data-test="vn-log"]')?.focus();
   kickAuto();
 }
@@ -1714,7 +1727,9 @@ function openLog() {
   cutin?.clear();
   SE.select();
   clearTimeout(autoTimer);
-  const list = el("div.log-list", log.slice(-120).map((l) => el("div.log-row", [
+  logView = { rows: log.slice(-120), close: closeLog };
+  if (dom.direct) return;
+  const list = el("div.log-list", logView.rows.map((l) => el("div.log-row", [
     l.name ? el("b", { text: l.name }) : null,
     el("span", { text: l.text }),
     l.inner ? el("div.log-inner", { text: l.inner, "aria-label": "ひよりの本心（はじめには聞こえない）" }) : null,
