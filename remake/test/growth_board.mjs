@@ -196,6 +196,7 @@ for (const k of board.BOARD_KEYS) {
     assert.equal(board.perkTotals("body", new Set([node.id])).find((p) => p.key === sample.perk).sum, unit * board.PERK_TIERS[b].mult, `帯${b}は×${board.PERK_TIERS[b].mult}`);
   }
   assert.equal(board.perkOf(plain.find((m) => m.band === 3)).tierName, "色のマスの先");
+  const { perkMultiplier } = await import("../js/core/growth-effects.js");
   // 色の台座（SBD89）: 色の火をはめると先へ進めて、台座の能力も手に入る。各盤の4つの台座に、その盤の4つの能力を1つずつ。台座1つ＝台座の先のマス×4/3
   for (const k of board.BOARD_KEYS) {
     const gates = board.boardNodes(k).filter((n) => n.kind === "gate");
@@ -204,7 +205,9 @@ for (const k of board.BOARD_KEYS) {
     for (const g of gates) {
       const p = board.perkOf(g), u = board.SQUARE_PERKS[k].perks[g.perk].value;
       assert.equal(p.tierName, "色のマス");
-      assert.equal(board.perkTotals(k, new Set([g.id])).find((x) => x.key === g.perk).sum, u * board.GATE_TIER.mult, `${g.id}: 台座は×${board.GATE_TIER.mult}`);
+      assert.equal(perkMultiplier(g), board.GATE_TIER.mult, `${g.id}: 台座は×${board.GATE_TIER.mult}`);
+      const expected = g.perk === "stage" ? 1.1 : u * board.GATE_TIER.mult;
+      assert.equal(board.perkTotals(k, new Set([g.id])).find((x) => x.key === g.perk).sum, expected, `${g.id}: 華は1点を超えた分だけ減衰`);
     }
     const g0 = gates[0], unit = board.SQUARE_PERKS[k].perks[g0.perk].value;
     const before = board.perkTotals(k, new Set()).find((p) => p.key === g0.perk).sum;
@@ -216,18 +219,18 @@ for (const k of board.BOARD_KEYS) {
   assert.equal(board.perkTotals("body", new Set([notable.id])).find((p) => p.key === "sleep").sum, 18, "金のマス（要）は帯の倍率×2（SBD73 で×1.5、SBD162 で×2）。眠りの単位は3（2026-11-02 に2・SBD160 で3）。文章には数字を出さない（2026-12-13 の改修）ので、効き目は合計で確かめる");
   for (const n of board.NODES.filter((x) => x.kind === "stat" && !x.peak)) assert(board.SQUARE_PERKS[n.board].perks[n.perk], `${n.id}: 恩恵が決まっている`);
 }
-// 店番の能力は近くと台座の先に分け、同じ帯の能力2マス分を1マスに集約する。
+// 店番の能力は近くと色のマスの先に分け、両方灯した分をそのまま足す。
 for (const [key, boardKey, ids, amounts] of [
   ["floorRare", "body", ["B8", "B22"], [2, 3]],
   ["floorTop", "sense", ["S9", "S16"], [4, 6]],
-  ["floorMatch", "wisdom", ["W7", "W16"], [8, 12]],
+  ["floorMatch", "wisdom", ["W7", "W16"], [4, 6]],
 ]) {
   const total = (ids) => board.perkTotals(boardKey, new Set(ids)).find((p) => p.key === key).sum;
   assert.deepEqual(ids.map((id) => total([id])), amounts);
   assert.equal(total(ids), amounts[0] + amounts[1]);
   assert.deepEqual(ids.map((id) => N[id].band), [1, 3]);
 }
-for (const [id, value] of Object.entries({ B2: 12, B17: 2.4, S3: 16, S14: 24, W1: 8, W13: 12 })) { // SBD160 で基準を上げた後の値
+for (const [id, value] of Object.entries({ B2: 12, B17: 1.2, S3: 16, S14: 24, W1: 8, W13: 12 })) { // B17 の華は1点を超えた分の15%を加える
   const n = N[id];
   assert.equal(Math.round(board.perkTotals(n.board, new Set([id])).find((p) => p.key === n.perk).sum * 10) / 10, value);
 }

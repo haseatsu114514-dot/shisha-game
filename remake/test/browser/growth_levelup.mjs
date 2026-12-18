@@ -524,7 +524,7 @@ await suite("growth-levelup", async (runCheck) => {
       // 「葉を守った」（赤い葉の加点）は別の加点なので除き、スモークリングの分だけを比べる
       return {count:ringCs.pull.smokeRings,criticals:ringCs.pull.criticals,justs:ringCs.pull.justs,bonus:score.bonusOf(ringCs).bonus-life.leafKeepBonus(ringCs).bonus};});
     assert.equal(rings.count,3);assert.equal(rings.criticals,3); // 幅が広がってもキープの芯は0.5を中心にする。
-    assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-1)<1e-10);
+    assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-.5)<1e-10,"煙の輪が3回出ても一台に一度だけ0.5点");
   });
 
   await check("lesson-ms7-dragon-calm",async(page)=>{
