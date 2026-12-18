@@ -11,7 +11,7 @@ Use this skill whenever the game needs a visible interface layer. The job is not
 
 ## Repository integration
 
-- Follow [AGENTS.md](../../../AGENTS.md) and the [current documentation guide](../../../docs/current_documentation_guide.md). Use the latest explicit owner decisions and current code; dated design reports are not authority for reverting a newer choice.
+- Follow [AGENTS.md](../../../AGENTS.md) and the [UI display standard](../../../docs/current_documentation_guide.md#uiの表示基準1352). Use the latest explicit owner decisions and current code; dated design reports are not authority for reverting a newer choice.
 - Work in the existing `remake/` ES Modules game. Reuse its DOM UI, CSS variables, image frames, font definitions, previews, and animation helpers. Installing this skill does not request an engine/framework migration or a new UI library.
 - Read only the specification and implementation for the affected screen. Confirm the current font in `remake/css/base.css`; do not pin an old font, palette, or layout from this skill.
 - Preserve approved character identity, art, dialogue, mechanics, and save behavior within the requested scope. Follow [asset guidance](../../../docs/asset_ai_guidance.md) when an asset change is needed.
@@ -89,7 +89,7 @@ Use [frontend prompts](references/frontend-prompts.md) when preparing a screen b
 
 Use the existing preview or reproducible game state and the [game-playtest workflow](../game-playtest/SKILL.md).
 Capture and inspect the actual rendered image, not only DOM assertions. Compare the approved reference, before, and after at the same state and viewport; label a mockup as a mockup.
-Check the affected screen in the vertical look (`?look=vertical`) at a portrait phone size such as 390×844, plus a shorter portrait viewport when the layout is dense. Landscape (1280×720, 844×390) is no longer used: do not capture it or show it to the owner; if a scene has no vertical version yet, say so instead (AGENTS.md「画面は縦画面で見る・見せる」).
+Check the affected screen in the vertical look (`?look=vertical`) at a portrait phone size such as 390×844, plus a shorter portrait viewport when the layout is dense. Landscape (1280×720, 844×390) is no longer used: do not capture it or show it to the owner; if a scene has no vertical version yet, say so instead (AGENTS.md「検証・PR・マージ」の縦画面の項).
 For motion changes, inspect the interaction or a short recording as well as a still image. Emulator results are not evidence of testing on a physical iPhone.
 Report the main visible improvements, remaining differences, and the checks actually run. Reuse existing previews and checks instead of adding a new gallery or CI workflow by default.
 

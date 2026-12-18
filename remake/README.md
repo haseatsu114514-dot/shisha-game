@@ -2,7 +2,7 @@
 
 ## 仕様の所在（2026-11-02 整理）
 
-用途に応じて [ローカル起動](#遊び方ローカル)・[テスト](#テスト)・[セーブ](#セーブ)・[公開版](#公開版の版github-pages) の該当節だけ読む。機能の仕様は [docs/spec/](../docs/spec/) または下のリンクから探す。
+用途に応じて [起動](#起動)・[テスト](#テスト)・[セーブ](#セーブ)・[公開版](#公開版の版github-pages) の該当節だけ読む。機能の仕様は [docs/spec/](../docs/spec/) または下のリンクから探す。
 
 - UIテーマ（紙とラベンダー・制作の紫×白＋金。本編は縦画面専用。横画面・DS風は廃止済み）: [docs/spec/ui_paper_lavender.md](../docs/spec/ui_paper_lavender.md)
 - 左右の余白（横長のスマホでステージの外に余る所）の煙と縁・縦書きの帯・親指ボタン: [docs/spec/side_area.md](../docs/spec/side_area.md)
@@ -15,6 +15,16 @@
 - 第4章ドバイのラクダレース（CAMEL RACE・任意ミニゲーム）: [docs/spec/camel_race.md](../docs/spec/camel_race.md)
 - CONTINUE演出とプレビュー: [docs/spec/continue_button_reactions_sfx_20261010.md](../docs/spec/continue_button_reactions_sfx_20261010.md)、頭の中の呼びかけ（V5）: [docs/spec/continue_inner_voice_20261106.md](../docs/spec/continue_inner_voice_20261106.md)
 - 作り直しの経緯・2026-10-01 改稿取り込み・2026-10-17 実プレイ修正（履歴）: [docs/archive/remake_history_2026-10.md](../docs/archive/remake_history_2026-10.md)
+
+## 起動
+
+```bash
+# リポジトリのルートで
+python3 remake/tools/serve_preview.py --port 8123
+# → 縦画面で http://127.0.0.1:8123/remake/?look=vertical を開く（標準390×844）
+```
+
+ブラウザ回帰テストはテスト用サーバー（`--test-source-stage`）で動かす。手順は [テスト](#テスト)。下の「遊び方（ローカル）」は章ごとの遊びの説明で、起動だけなら読まなくてよい。
 
 ## 遊び方（ローカル）
 
@@ -123,11 +133,7 @@
 生成素材とキャラクターの反応を表示し、横・縦・回転のゲージを順に止める。WATL 2026式の的（刃の幅で採点・宣言制の青7／8点・落下で追加宣言・5投で的を交代・レク／アマ／プロの閉じ方）、3投練習／10投ゲーム、ひよりとの対戦（同点はサドンデス、2本先取のマッチ）がある。PC・スマホ縦横で遊べる。
 本編セーブや好感度・恋人/友人状態は変更しない。[操作・API・検証](../docs/spec/axe_throw.md)。
 
-```bash
-# リポジトリのルートで
-python3 remake/tools/serve_preview.py --port 8123
-# → http://127.0.0.1:8123/remake/ を開く
-```
+起動のコマンドは [起動](#起動)。
 
 効果音・BGMの試聴は `http://127.0.0.1:8123/remake/audio-preview.html`（2026-11-11 に入れた録音の音と前の合成音をボタンで聴き比べる。2026-11-12 に当てた柚ヶ谷・ドバイの曲も聴ける。保存データは変えない。出典は [asset_sources/music/main-se-20261111/](../asset_sources/music/main-se-20261111/README.md)）。
 
@@ -481,8 +487,8 @@ node --experimental-vm-modules remake/test/data_loading.mjs # 接続数・通信
 
 ## まだ無いもの（次の作業候補）
 
-- コード中の未決番号（Q1〜Q20）の判断待ち一覧は `docs/spec/open_questions_ch4_ch5.md`
-- 恋人になってからの章をまたぐ要素（ch4 ドバイに来る／来ない）は第2章以降と一緒に。エンディングの修羅場は接続済み（恋人が2人以上なら、第5章のスタッフロールの後に修羅場→一人ずつの話し直し→タイトル。`chapters/ch5.js`・IR32。検証は `remake/test/browser/staff_roll.mjs`）
+- コード中の番号（Q1〜Q20）は2026-11-02に全件決定済み。決定の一覧は `docs/spec/open_questions_ch4_ch5.md`（コードに残る「※仮置き（Qn）」のコメントは、その箇所を直すときに決定へ書き換える）
+- 実装済み（記録として残す）: 恋人がドバイに来る／来ない（出発前の同行の選択と別便の到着。`core/overseas-companion.js`・`chapters/ch4-progress.js`。規則は [ch4へのヒロイン登場条件](../docs/gameplay_agent_reference.md#ch4ドバイ大会へのヒロイン登場条件)）。エンディングの修羅場も接続済み（恋人が2人以上なら、第5章のスタッフロールの後に修羅場→一人ずつの話し直し→タイトル。`chapters/ch5.js`・IR32。検証は `remake/test/browser/staff_roll.mjs`）
 - BGMの細かい出し分け（現状は場面ごとの基本曲のみ）
 - 本編の街歩き（第1章ピンマップの「商店街を歩く」、#456・#471）は2026-10-31のオーナー指示で完全に廃止した。行き先はピンマップのピンと「ここへ行く」だけで選ぶ。旧試作は `experiments/proto/` に残る（本編からは使わない）。
 

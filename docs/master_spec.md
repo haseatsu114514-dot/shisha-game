@@ -4,7 +4,7 @@
 > - 下の日付付きの節は、**採用済みの最新仕様を新しい順**に積んだもの。同じ題材は新しい節が古い節を上書きする。
 > - 2026-06 に書いた第1部〜第4部（修正26項目・大会パート案・BGM案・モデル別優先順位）は履歴として [archive/master_spec_2026-06_parts1-4.md](archive/master_spec_2026-06_parts1-4.md) へ移した。プレゼン／FLAVOR TRIAL は 2026-10-11 に撤回済み（TP01〜09。穴・炭・完成品・調整1・調整2を各20%で採点）。
 > - 現行の仕様の所在: 第1章の制作・大会の流れと起動・テストは [remake/README.md](../remake/README.md)、ゲームの規則と台詞の書き方は [gameplay_agent_reference.md](gameplay_agent_reference.md)、機能ごとの仕様は [spec/](spec/)（UIテーマ・熟練度と体力・タイトルギャラリー・ロード画面・章末予告・スロット・斧投げ・TRPG・ひより など）、成長（経験値・心得の盤）は [stat-design/](stat-design/SPEC.md)。
-> - 最新のオーナー判断は [owner_requests.md](owner_requests.md)、物語・人物は `brand/`。本書と食い違うときは、より新しい日付の記述を優先する。
+> - 全体は読まず、題材の見出しで検索した節だけ読む。物語・人物は `brand/`。本書・台帳・正本が食い違うときは、より新しい日付のオーナー決定を優先する（台帳をいつ開くかは [現行資料ガイド](current_documentation_guide.md#同じ事実を何か所でも確かめない)）。
 
 ## 2026-12-12 ミックスの仕上げと交流（MXT01〜03）
 
