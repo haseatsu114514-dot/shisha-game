@@ -37,7 +37,7 @@ Object.assign(previous, {
   owned: [...initial.owned, "suyaki_minto", "hagal_80beat"],
   equip: { ...initial.equip, bowl: "suyaki_minto" },
   keepsakes: ["ryuji_purikura", "minto_first_cheki", "unclassified_souvenir"],
-  flags: { _ch5_cleared: true, _gym_member: true, _motion_seen_intro: true, _confession_go: true },
+  flags: { _ch5_cleared: true, _gym_member: true, _gym_stamina: 5, _motion_seen_intro: true, _confession_go: true },
   flavors: ["mint"], flavorStock: { mint: 120 }, flavorMastery: { mint: 36 },
   flavorLessons: ["mint_lesson"], recipes: { mint_mix: true }, best: { drill: 2 },
   goods: [{ name: "小物", sell: 100 }], kuji: { bronze: { drawn: 2, order: [1, 0] } },
@@ -79,7 +79,8 @@ assert.equal(next.equip.bowl, "suyaki_minto");
 assert.ok(Object.values(next.equip).every(id => next.owned.includes(id)));
 assert.deepEqual(next.keepsakes, pkg.keepsakes);
 assert.ok(next.keepsakes.every(id => KEEPSAKE_ORIGINS[id] && KEEPSAKE_ORIGINS[id] !== "person"));
-assert.deepEqual(next.flags, { _gym_member: true, _motion_seen_intro: true });
+// サクッとジムの会員とジムで上がった体力の上限は持ち越さない（#5577）
+assert.deepEqual(next.flags, { _motion_seen_intro: true });
 assert.equal(next.stamina, maxStamina());
 assert.ok(next.stamina > initial.stamina, "引き継いだ根性が最大体力へ反映される");
 assert.deepEqual(next.carryOptions, { groups: allGroups });

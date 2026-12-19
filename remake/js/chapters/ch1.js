@@ -125,12 +125,8 @@ export function setupHooks() {
       setFlag("_tutorial_requested");
       save();
     }
-    // サクッとジム入会（入会金4,000円。会員の再訪時は引き落とさない）
-    // 所持金が足りないときは引き落とさず会員化もしない（選択肢の無効化に加えた二重防御。分岐側が会員フラグで成否を読む）
-    if (dialogueId === "ch1_choizap_first" && branch === "register" && state.money >= 4000) {
-      addMoney(-4000);
-      setFlag("_gym_member");
-    }
+    // サクッとジム入会（入会から半年無料。お金は引き落とさない・#5577・2026-12-19 オーナー決定）
+    if (dialogueId === "ch1_choizap_first" && branch === "register") setFlag("_gym_member");
     // 選択だけを保存する。報酬・補正・読了は、実際の練習/会話を終えてから。
     if (dialogueId === "ch1_day7_last_night" && choiceId === "night_before_choice") {
       state.flags._ch1_eve = { choice: branch };
