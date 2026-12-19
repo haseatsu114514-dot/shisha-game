@@ -24,6 +24,9 @@ const NEW = {
   ch3_steve_watch: { file: "ch3_rivals", who: "steve", heart: 4 },
   ch3_volk_fifth: { file: "ch3_volk", who: "volk", heart: 4 },
   ch3_volk_revisit: { file: "ch3_volk", who: "volk", heart: 4 },
+  // RDP01・RDP02（2026-12-19）: ナイトサイドを作った理由・スティーブの実家のバーベキュー屋（どちらも♥3）
+  ch3_volk_nightside: { file: "ch3_volk", who: "volk", heart: 3 },
+  ch3_steve_smokehouse: { file: "ch3_rivals", who: "steve", heart: 3 },
 };
 
 for (const [id, info] of Object.entries(NEW)) {
