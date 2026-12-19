@@ -975,7 +975,7 @@ async function tournamentDay() {
   if (out.rank === 1) {
     state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
-    // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
+    // 千翠の二口 →「もうだめだ」→ 10カウント → プチュン → 千翠の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
     const judging = DB.dialogues.ch1_tournament_judging;
     const judgingLines = judging.lines.map(line =>
@@ -1008,7 +1008,7 @@ async function tournamentDay() {
 // 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
 const SAKURAI_RULE_LINES = Object.freeze([
   { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千須会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 

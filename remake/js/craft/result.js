@@ -6,7 +6,7 @@ import { craftStageEnabled } from "./stage-layout.js";
 import { improvementOf, goodPointOf } from "./advice.js";
 import { actualExpressionCard } from "./flavor-guide.js";
 // 大会の発表まわり: 中間発表／RESULT 10 COUNT（プチュン=1位確定・パリン=敗北）／
-// 千須の持ち点一括投入カットイン／最終順位表。master_spec 第2部 §4〜5・story ch1【転】
+// 千翠の持ち点一括投入カットイン／最終順位表。master_spec 第2部 §4〜5・story ch1【転】
 import { el, sleep, rand } from "../core/util.js";
 import { DB, faceIconUrl, displayName, portraitInfo } from "../core/data.js";
 import { layers, showScreen, flash, shake, retireScreen } from "../core/ui.js";
@@ -33,7 +33,7 @@ const RIVAL_PALETTE = ["#f0a8d0", "#8fd0ff", "#f0d8a0", "#c9463a"];
 const JUDGES = [
   { id: "uezono" },
   { id: "dr_charcoal", label: "チャコール博士" },
-  { id: "sensu", label: "千須" },
+  { id: "sensu", label: "千翠" },
 ];
 
 /** 第1章の結果演出。旧審査では総合点で順位も決まる。 */
@@ -46,7 +46,7 @@ export function outcomeOf(total, voteRank) {
   return { rank, kind: "close" };
 }
 
-/** 審査員の持ち点（各10点）の最終配分。はじめは上園・博士からも点が入り上位で競り、千須の10点は「最後の一票」として締める（#1282 逆転優勝の廃止、オーナー決定 2026-10-28） */
+/** 審査員の持ち点（各10点）の最終配分。はじめは上園・博士からも点が入り上位で競り、千翠の10点は「最後の一票」として締める（#1282 逆転優勝の廃止、オーナー決定 2026-10-28） */
 export function pointTable(rank) {
   if (rank === 1) return { uezono: { hajime: 4, naru: 2, adam: 2, minto: 2 }, dr_charcoal: { hajime: 3, adam: 3, naru: 3, minto: 1 }, sensu: { hajime: 10 } };
   if (rank === 3) return { uezono: { naru: 4, adam: 3, hajime: 2, minto: 1 }, dr_charcoal: { adam: 5, minto: 2, hajime: 2, naru: 1 }, sensu: { naru: 10 } };
@@ -132,11 +132,11 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   const values = totals(table, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const valuesBefore = totals(beforeTable, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const chairVoted = givenBy(table, "sensu") > givenBy(beforeTable, "sensu");
-  const feed = attempt?.rulesVersion >= 2 ? ["ここまでの工程の審査が終了", chairVoted ? `千須審査員長も${round}回目の配点を投入` : "千須審査員長、持ち点を温存"] : round === 1
-    ? [`${displayName("uezono", state)}、なるに2点・はじめに1点投入！`, "千須審査員長、まだ動かず"]
+  const feed = attempt?.rulesVersion >= 2 ? ["ここまでの工程の審査が終了", chairVoted ? `千翠審査員長も${round}回目の配点を投入` : "千翠審査員長、持ち点を温存"] : round === 1
+    ? [`${displayName("uezono", state)}、なるに2点・はじめに1点投入！`, "千翠審査員長、まだ動かず"]
     : round === 2
-      ? ["チャコール博士、アダムに3点投入！", "千須審査員長、10点まるまる温存"]
-      : [`${displayName("uezono", state)}・チャコール博士は、残りの配点を見極めている`, "千須審査員長、依然10点を温存"];
+      ? ["チャコール博士、アダムに3点投入！", "千翠審査員長、10点まるまる温存"]
+      : [`${displayName("uezono", state)}・チャコール博士は、残りの配点を見極めている`, "千翠審査員長、依然10点を温存"];
   const sakurai = attempt?.voteAttempt && isSakuraiVotes(attempt.voteAttempt) ? sakuraiBoard(attempt.voteAttempt, round - 1) : null;
   const review = evaluationOf(mine);
   const recognition = craftRecognition(cs, { careRounds: Math.max(0, round - 2) });
@@ -149,8 +149,8 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
     el("i.ts-board-glow", { "aria-hidden": "true" }), el("b.ts-round-mark", { "aria-hidden": "true" }, [el("small", { text: "ROUND" }), String(round)]),
     header(`SMOKE CROWN CUP ／ ROUND ${round}`, "中間投票", sakurai ? sakurai.sub : attempt?.voteAttempt?.baseVotes
       ? "審査員3人が各10点を工程ごとに配分 · 全員に基礎票1点"
-      : attempt?.rulesVersion >= 2 ? "審査員3人が各10点を工程ごとに配分。千須は最後の1点を調整後に投じる。"
-        : "審査員3人の持ち点（各10点）。千須審査員長は、まだ1点も入れていない。", true),
+      : attempt?.rulesVersion >= 2 ? "審査員3人が各10点を工程ごとに配分。千翠は最後の1点を調整後に投じる。"
+        : "審査員3人の持ち点（各10点）。千翠審査員長は、まだ1点も入れていない。", true),
     el("div.sd-main", [
       el("div.sd-board", [
         judgeLegend(),
@@ -267,7 +267,7 @@ function sakuraiBoard(p, index) {
   const allocation = p.personalBallots ? "投入する点数は審査員次第" : p.comparisonBallot ? `本命に${points - 1}票・比較票1票`
     : points === 2 ? "1位も2位も1票" : "1位に2票・2位に1票";
   const views = p.views?.[index] || {}, picks = p.picks?.[index] || {};
-  // 速報の行は凡例と同じ短い呼び名（上園・博士・千須）にそろえる。
+  // 速報の行は凡例と同じ短い呼び名（上園・博士・千翠）にそろえる。
   const short = (id) => JUDGE_LOOK[id]?.short || judgeName(id);
   const mine = JUDGES.map(({ id }) => `${short(id)} ${Number(views[id]?.hajime ?? 0).toFixed(1)}`).join(" ／ ");
   const nextNote = index === 0 ? `次は提供の一台。${Object.entries(SAKURAI.focus).map(([id, f]) => `${short(id)}は${f.label}`).join("・")}を見る`
@@ -421,7 +421,7 @@ async function parin(screen, disaster) {
   await sleep(1300);
 }
 
-// ---------------------------------------------------------------- 千須カットイン（持ち点の一括投入）
+// ---------------------------------------------------------------- 千翠カットイン（持ち点の一括投入）
 
 export async function sensuCutin(rank, attempt = null, craft = null) {
   const styles = tournamentStylesReady();
@@ -429,7 +429,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   const modern = attempt?.rulesVersion >= 2;
   const table = modern ? attempt.voteAttempt.votes : pointTable(rank);
   const base = modern ? attempt.voteAttempt.baseVotes : null;
-  // 新規試合は、最後の回（2回目の調整）の票がまだ画面に出ていない。3人の票 → 千須の最後の1点、の順に見せる（TSH03）。
+  // 新規試合は、最後の回（2回目の調整）の票がまだ画面に出ていない。3人の票 → 千翠の最後の1点、の順に見せる（TSH03）。
   const last = modern ? attempt.voteAttempt.finalVotes : null;
   const opening = last ? Object.fromEntries(JUDGE_IDS.map((j) => [j, Object.fromEntries(CONTESTANTS.map((id) => [id, (table[j]?.[id] || 0) - (last[j]?.[id] || 0)]))])) : null;
   const beforeTable = modern ? attempt.voteAttempt.beforeLast : table;
@@ -446,11 +446,11 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   const art = portraitInfo("sensu", "serious")?.src;
   const cut = el("div.nc-cut", [
     el("span.nc-cut-art", art ? [el("img", { src: art, alt: "", decoding: "async" })] : [faceOf("sensu", ".nc-cut-face")]),
-    el("div.nc-cut-text", [el("small", { text: "審査員長" }), el("b", { text: "千須豪" }),
+    el("div.nc-cut-text", [el("small", { text: "審査員長" }), el("b", { text: "千翠豪" }),
       el("div.nc-cut-pt", [el("strong", { text: modern ? "1" : "10" }), el("span", { text: modern ? "もう一口に、残る1点" : "持ち点10、一括投入" })])]),
   ]);
   const ov = el("div.sui-cut.ts-final", { dataset: { test: "final-vote" } }, [el("i.nc-rays", { "aria-hidden": "true" }),
-    header("SMOKE CROWN CUP ／ FINAL VOTE", modern ? "千須の最後の1点" : "千須の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
+    header("SMOKE CROWN CUP ／ FINAL VOTE", modern ? "千翠の最後の1点" : "千翠の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
   stageLights(ov, { beams: 3, dust: 20 });
   layers.fx.append(ov);
   // 押すと、残りの間を詰めて先へ進む（自動で進む画面だが、待たされないように）。
@@ -460,7 +460,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   const pause = (ms) => sleep(hurry ? Math.min(ms, 90) : ms);
   const ranked = (v) => CONTESTANTS.slice().sort((a, b) => v[b] - v[a]).map((id) => ({ id, rank: rankOf(id, v) }));
   const rowOf = (id) => bars.querySelector(`[data-id="${id}"]`);
-  // 3人の最後の回の票（千須の最後の1点は残す）。この画面には審査員の札が無いので、右に3人の札を出して、そこから票を飛ばす。
+  // 3人の最後の回の票（千翠の最後の1点は残す）。この画面には審査員の札が無いので、右に3人の札を出して、そこから票を飛ばす。
   const callers = el("div.nc-callers", { "aria-hidden": "true" }, JUDGE_IDS.map((judge) => el("span.judge-chip.nc-caller", { dataset: { judge }, style: { "--c": JUDGE_LOOK[judge]?.color || "#f6c95e" } }, [
     faceOf(judge, ".judge-face"), el("b", { text: JUDGE_LOOK[judge]?.short || judgeName(judge) }), el("i.judge-pips")])));
   if (opening && showMoves()) ov.append(callers);
@@ -487,7 +487,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   flash("gold");
   await pause(1400);
   ov.classList.remove("cutting");
-  // 千須の色の帯だけが伸び、点数が数え上がる。票の粒は名前の札から飛ぶ。
+  // 千翠の色の帯だけが伸び、点数が数え上がる。票の粒は名前の札から飛ぶ。
   const from = cut.querySelector(".nc-cut-pt strong") || cut;
   for (const row of rows) {
     const id = row.dataset.id, gained = (table.sensu[id] || 0) - (modern ? beforeTable.sensu[id] || 0 : 0);
@@ -525,7 +525,7 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
     row.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)" });
   }
   if (order[0] === "hajime") {
-    // 千須票の前から首位なら「確定」、追い抜いた時だけ「逆転」（#1282: 1位は票前から首位）
+    // 千翠票の前から首位なら「確定」、追い抜いた時だけ「逆転」（#1282: 1位は票前から首位）
     ov.append(el("div.nc-stamp", { text: modern ? "集計！" : rankOf("hajime", before) === 1 ? "確定！" : "逆転！" }));
     SE.stamp();
   }
@@ -556,7 +556,7 @@ export async function resultTable(cs, rank, attempt = null) {
     const lastGain = id => progress?.finalVotes ? JUDGES.reduce((n, j) => n + (progress.finalVotes[j.id]?.[id] || 0), 0) : 0;
     const rows = order.map((id, i) => el(`div.rt-row${id === "hajime" ? ".me" : ""}`, { style: { "--i": String(3 - i) }, dataset: { id, rank: String(attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)) } }, [
       el("span.rt-rank.rank-medal", { text: `${attempt?.rulesVersion >= 2 ? i + 1 : rankOf(id, t)}位` }), faceOf(id, ".rt-face"),
-      el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千須 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
+      el("span.rt-name", [nameOf(id), el("small.rt-votes", { text: `上園 ${table.uezono[id] || 0} · 博士 ${table.dr_charcoal[id] || 0} · 千翠 ${table.sensu[id] || 0}${baseVotes?.[id] ? ` · 基礎 ${baseVotes[id]}` : ""}` })]),
       voteGauge(table, id, "rt-bar", t[id], lastGain(id)), el("span.rt-pt", { "data-gain": gainMark(lastGain(id)) }, [String(t[id]), el("span.rt-pt-unit", { text: " pt" })]),
     ]));
     const evaluation = (score) => {
@@ -571,7 +571,7 @@ export async function resultTable(cs, rank, attempt = null) {
       tabindex: "0", role: "region", "aria-label": "あなたの一台の評価",
     }, [
       el("h4", { text: "あなたの一台" }),
-      progress?.lastPoint && progress.beforeLast ? el("small", { text: `千須の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
+      progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
       Number.isFinite(cs.pull?.temp) && !cs.pull.failed ? actualExpressionCard(cs, cs.pull.temp) : null,
       ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha], ["調整1回目", P.care1], ["調整2回目", P.care2]]
         .filter(([k, v]) => !(k === "穴あけ" && cs.foilSkipped) && (k !== "水入れ" || Number.isFinite(v))).map(([k, v]) =>

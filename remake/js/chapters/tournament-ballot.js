@@ -88,7 +88,7 @@ export const finalOnlyGap = diff => diff <= 0 ? 0 : Math.min(3, Math.ceil(diff /
  * order: 審査の票での今の順位（id の配列。同点は各章の同点の決め方で並べた順）
  * judged: 審査の票の今の合計（基礎票を含む） / shown: 見せる票の今の合計（基礎票を含む・この回の前）
  * plan: [{ judge, amount, prefer: [その審査員がこの回に高く見た順の id] }]
- * fixed: この回に別に入る点（第1章の千須の最後の1点）。shown には含めず、並びの計算には含める
+ * fixed: この回に別に入る点（第1章の千翠の最後の1点）。shown には含めず、並びの計算には含める
  * gapOf: 審査の票の差から見せる差を決める関数（既定は closeRaceGap）
  * capTop: 首位が2位から求める差より離れないようにする（最終評価だけの試合。途中の票の試合は今までどおり）
  * 返り値: { judge: { first, second, points } }。配れない時（最後の回で順位を合わせきれない時）は null

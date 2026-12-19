@@ -66,7 +66,7 @@ export function pickPurikuraPhoto(partner, { rand = Math.random, save: s = state
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
 }
 
-// 審査員（characters.json の role が judge…。上園・千須会長・チャコール博士など）はプリクラの対象外（PFC22 オーナー）。
+// 審査員（characters.json の role が judge…。上園・千翠会長・チャコール博士など）はプリクラの対象外（PFC22 オーナー）。
 const purikuraJudge = id => /^judge/.test(DB.characters[id]?.role || "");
 export function purikuraGuests(spot, extra = []) {
   const people = spotPeople(spot);

@@ -39,7 +39,7 @@ const TASTING_RIVAL_SHIFT = 6; // 2026-12-14 再調整（再設計後の採点�
 // maxPrefDelta は設定パラメータではなく、BASE_PREF_SCALE * prefWeight から一意に導出する。
 export const BASE_PREF_SCALE = 20;
 export const JUDGE_PROFILES = Object.freeze({
-  sensu: Object.freeze({ id: "sensu", label: "千須", qualityWeight: 0.90, prefWeight: 0.10 }),
+  sensu: Object.freeze({ id: "sensu", label: "千翠", qualityWeight: 0.90, prefWeight: 0.10 }),
   dr_charcoal: Object.freeze({ id: "dr_charcoal", label: "チャコール博士", qualityWeight: 0.85, prefWeight: 0.15 }),
   uezono: Object.freeze({ id: "uezono", label: "上園", qualityWeight: 0.78, prefWeight: 0.22 }),
   samechan: Object.freeze({ id: "samechan", label: "サメちゃん", qualityWeight: 0.82, prefWeight: 0.18 }),
