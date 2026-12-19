@@ -20,7 +20,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ご褒美。連携札を1枚、返してあげる"
+          "text": "ご褒美。連携札を1枚、返してあげる"
         }
       ]
     },
@@ -43,7 +43,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……札はもう満タンだね。じゃあ、拍手だけ"
+          "text": "札はもう満タンだね。じゃあ、拍手だけ"
         }
       ]
     },
@@ -54,7 +54,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……1が出ちゃった。ファンブル、だね"
+          "text": "1が出ちゃった。ファンブル、だね"
         },
         {
           "speaker": "hajime",
@@ -66,7 +66,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……大丈夫。物語は、ちゃんと続くから"
+          "text": "大丈夫。物語は、ちゃんと続くから"
         }
       ]
     },
@@ -77,7 +77,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……あ、二つとも同じ目"
+          "text": "あ、二つとも同じ目"
         },
         {
           "speaker": "hajime",
@@ -180,7 +180,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……なんだか、卓があったまってきたね"
+          "text": "なんだか、卓があったまってきたね"
         },
         {
           "speaker": "hajime",
@@ -1014,7 +1014,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……今の、会心のクライマックスだったね。結末に印をつけておく"
+          "text": "今の、会心のクライマックスだったね。結末に印をつけておく"
         }
       ]
     },
