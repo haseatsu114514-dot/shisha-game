@@ -49,4 +49,5 @@ This character's theme color is WINE RED #b8486a, with pale rose #f3d9e1 as the 
 
 - てつこの裏口の猫「パープル」（`remake/img/ui/tetsuko/guest_lavender.webp`・`guest_lavender_act.webp`、原画 `asset_sources/tetsuko-care/originals/hometown_visitors_b.png`）: 紫と白の毛並み。ワインレッド寄りのローズと白の毛並み・薔薇の花びらの斑で描き直す。絵が届いたら、名前（パープル）・毛並みの文（`remake/js/minigames/tetsuko-visitors.js`）・土産話（`remake/js/daily/tetsuko-souvenirs.js`）・仕様（`docs/spec/tetsuko_time.md`）を一緒に直す。猫の ID `lavender` は保存のため残す。
 - ヤンデレの演出のオーラ（`remake/img/vn/tsumugi-yandere-aura.webp`・`remake/css/vn.css` の「赤紫」）: 赤紫を暗いワインレッドに寄せるか確認する。
-- 紋章（`remake/img/ui/character_intros/crests/tsumugi.svg`）、タイトル絵 `remake/img/ui/title_arts/title_art_tsumugi_01_smoke_colors.webp`（一台のミニゲームの絵にも使う）: 紫が使われていないか確認する。
+- タイトル絵 `remake/img/ui/title_arts/title_art_tsumugi_01_smoke_colors.webp`（一台のミニゲームの絵にも使う）: 紫が使われていないか確認する。
+- 紋章（`remake/img/ui/character_intros/crests/tsumugi.svg`）は 2026-12-19 に作り直し済み（TSG48。猫とラベンダーをやめ、棘のつるが巻いたペンと薔薇・ひびの入ったタブレット・一筆の煙）。作図は `crest/crest.py`。
