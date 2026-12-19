@@ -119,6 +119,58 @@ await suite("save-transfer", async check => {
     }
   });
 
+  // 縦だけの時（本番の起動）は、引き継ぎの小窓を横の部品で作らず、中身から縦のシートに描く（#5702）。
+  // 見えないファイルの入力欄だけが箱に残り、コード・ファイルの往復は今までどおり動くこと
+  await check("portrait-only-transfer-sheets-without-hidden-forms", async page => {
+    const s = (id) => page.locator(`[data-test="${id}"]`);
+    const hidden = () => page.locator("#modal .xfer-box *").evaluateAll(nodes => nodes.map(node => node.localName + (node.type ? `:${node.type}` : "")));
+    await seed(page);
+    await s("vt-title-save-transfer").tap();
+    await s("sheet-save-transfer-summary").waitFor();
+    assert.match(await s("sheet-save-transfer-summary").textContent(), /第1章・9日目/);
+    assert.deepEqual(await hidden(), [], "no hidden landscape hub");
+    assert.equal(await page.locator("#modal .xfer-box.xfer-handoff-menu").count(), 1, "the hub box keeps its class for the transfer colors");
+
+    await s("sheet-transfer-code-issue").tap();
+    const code = await s("sheet-export-text").inputValue();
+    assert.match(code, /^SUIEN-SAVE2:/);
+    assert.deepEqual(await hidden(), [], "no hidden landscape export form");
+    await s("sheet-export-copy").tap();
+    await page.waitForFunction(() => /コピー/.test(document.querySelector('[data-test="sheet-export-status"]')?.textContent || ""));
+    await s("sheet-export-close").tap();
+
+    await s("sheet-transfer-code-import").tap();
+    assert.equal(await s("sheet-import-go").isDisabled(), true, "nothing pasted yet");
+    await s("sheet-import-text").fill(code);
+    assert.equal(await s("sheet-import-go").isDisabled(), false);
+    await s("sheet-import-go").tap();
+    await s("sheet-import-confirm").waitFor();
+    assert.equal(await s("sheet-import-confirm").textContent(), "上書きして読み込む");
+    const before = await rawOf(page);
+    await page.keyboard.press("Escape");
+    await s("sheet-save-transfer-summary").waitFor();
+    assert.deepEqual(await rawOf(page), before, "Escape must leave the save untouched");
+
+    // ファイルから: 9日目のコードを、4日目にしたセーブへ読み込む
+    await page.evaluate(() => { const save = JSON.parse(localStorage.getItem("suien_remake_save")); save.day = 4; localStorage.setItem("suien_remake_save", JSON.stringify(save)); });
+    await s("sheet-save-import").tap();
+    await s("sheet-import-pick").waitFor();
+    assert.deepEqual(await hidden(), ["input:file"], "only the invisible file input stays in the box");
+    const chooser = page.waitForEvent("filechooser");
+    await s("sheet-import-pick").tap();
+    await (await chooser).setFiles({ name: "suien-save.txt", mimeType: "text/plain", buffer: Buffer.from(code) });
+    await page.waitForFunction(() => /開きました/.test(document.querySelector('[data-test="sheet-import-file-status"]')?.textContent || ""));
+    assert.equal(await s("sheet-import-text").inputValue(), code);
+    await s("sheet-import-go").tap();
+    await s("sheet-import-confirm").waitFor();
+    assert.match(await page.locator('[data-test="vt-sheet-pane"] .s-xfer-slots').textContent(), /4日目 → 9日目/);
+    await page.evaluate(() => { window.__beforeReload = true; });
+    await s("sheet-import-confirm").tap();
+    await page.waitForFunction(() => !window.__beforeReload, null, { timeout: 15000 });
+    await s("vt-title-new").waitFor({ timeout: 30000 });
+    assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")))).day, 9);
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, pageEntry: `${portraitEntry}&verticalOnly=1`, pageReadySelector: '[data-test="vt-title-new"]' });
+
   await check("online-backup-opens-from-data-instead-of-a-title-row", async page => {
     // Firebase には接続せず、DATA からログインの選択肢まで進めることを確認する。
     await page.route("**/js/core/cloud-save-firebase.js", route => route.fulfill({
