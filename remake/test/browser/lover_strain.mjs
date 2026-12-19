@@ -61,7 +61,7 @@ await suite("lover-strain", async check => {
       return out;
     });
     assert.equal(result.first, 1, "One LIME this morning");
-    assert.deepEqual(result.firstInbox.at(-1), ["_lover_strain_tsumugi_s1_t20", false, ["……最近、ノートの二人のページが、進んでいません", "……忙しい、ですよね。……それだけ、です"]]);
+    assert.deepEqual(result.firstInbox.at(-1), ["_lover_strain_tsumugi_s1_t20", false, ["……最近、カレンダーの丸が、増えてません", "……忙しい、ですよね。……それだけ、です"]]);
     assert.deepEqual(result.firstToasts, ["（……つむぎちゃんの誘いを、続けて断っている）"], "The monologue names the reason");
     assert.equal(result.again, 0, "Once a day");
     assert.equal(result.second, 0, "Her unread message is not buried under another");
