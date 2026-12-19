@@ -156,6 +156,7 @@
         "ch3_steve_lime",
         "ch3_steve_two_timers",
         "ch3_steve_empty_seat",
+        "ch3_steve_smokehouse",
         "ch3_steve_tongs",
         "ch3_steve_watch",
         "confession_mashiro",
@@ -165,6 +166,7 @@
         "ch3_volk_third",
         "ch3_volk_fourth",
         "ch3_volk_lime",
+        "ch3_volk_nightside",
         "ch3_volk_fifth",
         "ch3_volk_revisit",
         "ch3_rival_volk_steve_greeting",
@@ -621,7 +623,7 @@
       "seen": [
         "ch3_ayatori_first"
       ],
-      "comment": "RLS10。煙幕の初訪問の後、大会前に一度。はじめと綾取の、東京でのお客さん同士の友情。"
+      "comment": "RLS10。煙幕の初訪問の後、大会前に一度。はじめと洞吹の、東京でのお客さん同士の友情。"
     },
     "ch3_ayatori_parcel": {
       "seen": [
@@ -669,7 +671,7 @@
       "seen": [
         "ch3_ayatori_mukai_visit"
       ],
-      "comment": "RLS10⑥（VOL21 第3弾）。綾取が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。大会前に一度。"
+      "comment": "RLS10⑥（VOL21 第3弾）。洞吹が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。大会前に一度。"
     },
     "ch3_mashiro_curry": {
       "seen": [
@@ -687,7 +689,7 @@
       "seen": [
         "ch3_ayatori_first"
       ],
-      "comment": "RLS10⑥（VOL21 第3弾）。声のかすれた綾取の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。大会前に一度。"
+      "comment": "RLS10⑥（VOL21 第3弾）。声のかすれた洞吹の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。大会前に一度。"
     },
     "ch3_ayatori_mashiro_tea_tin": {
       "seen": [
@@ -715,7 +717,7 @@
       "seen": [
         "ch3_ayatori_advice"
       ],
-      "comment": "#2028: 綾取とLIMEを交換する。助言の後。♥1（煙幕への再訪で付く好感度）の条件は場面カードの置き方（ch3-story-wiring.js の heart）。"
+      "comment": "#2028: 洞吹とLIMEを交換する。助言の後。♥1（煙幕への再訪で付く好感度）の条件は場面カードの置き方（ch3-story-wiring.js の heart）。"
     },
     "ch3_steve_lime": {
       "seen": [
@@ -922,6 +924,12 @@
       ],
       "comment": "好感度補充: 待たせたピザ（ch3_steve_two_timers）の次（♥3）。"
     },
+    "ch3_steve_smokehouse": {
+      "seen": [
+        "ch3_steve_empty_seat"
+      ],
+      "comment": "RDP02: 低温の原点とアメリカの家（父の小包）。空の席の次（♥3）。面識と♥の条件は場面カードの置き方。締めくくりの条件ではない。"
+    },
     "ch3_steve_tongs": {
       "seen": [
         "ch3_steve_empty_seat"
@@ -933,6 +941,12 @@
         "ch3_steve_tongs"
       ],
       "comment": "好感度補充（A32）: トングの手前のあと、伏せたタイマー（♥4）。"
+    },
+    "ch3_volk_nightside": {
+      "seen": [
+        "ch3_volk_lime"
+      ],
+      "comment": "RDP01: ナイトサイドを作った理由（昼の写真）。LIME交換の後（♥3）。面識と♥の条件は場面カードの置き方。締めくくりの条件ではない。"
     },
     "ch3_volk_fifth": {
       "seen": [

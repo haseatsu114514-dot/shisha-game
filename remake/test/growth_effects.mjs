@@ -307,7 +307,11 @@ assert.equal(effects.settleGrowthPhase(core.state,phaseCs,"care1",{score:80},fal
 const rehearsal={mode:"rehearsal"}, rehearsalRes={score:80};effects.settleGrowthPhase(core.state,rehearsal,"heat",rehearsalRes,true);
 assert.deepEqual(rehearsalRes,{score:80});assert.deepEqual(rehearsal,{mode:"rehearsal"});
 const ringCs={mode:"tournament",chapter:2,pullDone:true,pull:{smokeRings:3}};
-assert.equal(bonusOf(ringCs).bonus,1);assert.equal(bonusOf(ringCs).bonus,1);ringCs.failed=true;assert.equal(bonusOf(ringCs).bonus,0);
+for (const smokeRings of [0,1,3,3]) {
+  ringCs.pull.smokeRings=smokeRings;
+  assert.equal(bonusOf(ringCs).bonus,smokeRings ? .5 : 0,"煙の輪は成功した一台につき一度だけ加点");
+}
+ringCs.failed=true;assert.equal(bonusOf(ringCs).bonus,0);
 const {steamClimate}=await import("../js/craft/steam-climate.js");
 for(const rainy of [false,true])for(const ambientC of [10,19,23,30]){
  const actual=steamClimate({rainy,ambientC}), precise=steamClimate({rainy,ambientC,precision:true});
@@ -348,19 +352,18 @@ assert.equal(bonusOf(flowerCs).bonus,0);flowerCs.careHistory.push({score:80});as
 flowerCs.careHistory.push({score:80});const flowerBefore=JSON.stringify(flowerCs);assert.equal(bonusOf(flowerCs).bonus,4);assert.equal(bonusOf(flowerCs).bonus,4);assert.equal(JSON.stringify(flowerCs),flowerBefore);
 assert.equal(effects.floralLayers(core.state,{mix:{rose_a:5,rose_b:7}},{rose_a:{family:"rose",category:"floral"},rose_b:{family:"rose",category:"floral"}}).length,0);
 assert.equal(bonusOf({...flowerCs,mix:{rose:12}}).bonus,0);assert.equal(bonusOf({...flowerCs,failed:true}).bonus,0);assert.equal(bonusOf({...flowerCs,mode:"rehearsal"}).bonus,4);
-const blindCs={mode:"tournament",chapter:2,pullDone:true,blindService:true,blindVariance:2.4};
-const blindBefore=JSON.stringify(blindCs);assert.equal(bonusOf(blindCs).bonus,2.4);assert.equal(bonusOf(blindCs).bonus,2.4);assert.equal(JSON.stringify(blindCs),blindBefore);
-assert.equal(bonusOf({...blindCs,blindVariance:-3}).bonus,-3);assert.equal(bonusOf({...blindCs,blindService:false}).bonus,0);
-assert.equal(bonusOf({...blindCs,pullDone:false}).bonus,0);assert.equal(bonusOf({...blindCs,failed:true}).bonus,0);
-assert.equal(bonusOf(JSON.parse(JSON.stringify(blindCs))).bonus,2.4,"セッション保存の振れ幅を再抽選しない");
-for (const blindVariance of [-3, 0, 3]) {
-  const swing = (mix, pull) => bonusOf({ ...blindCs, blindVariance, mixInfo: { score: mix }, pull: { score: pull } }).bonus;
-  assert.equal(swing(100, 100), 3);
-  assert(swing(90, 80) >= swing(50, 50));
-  if (blindVariance < 3) assert(swing(90, 80) > swing(50, 50));
-  assert(swing(20, 20) < 0);
-}
-growth.setGrowthPreview(false);assert.equal(bonusOf(blindCs).bonus,0);assert.deepEqual(effects.floralLayers(core.state,flowerCs,DB.flavorById),[]);
+// 煙幕（M-B3・AYS01）: 大会の一台で、いちばん低い工程をほかの工程の平均へ半分だけ近づけた分を足す。ボタンはない。
+const smokeW={holes:.30,heat:.25,shisha:.15,care1:.05,care2:.05};
+const smokeCs={mode:"tournament",chapter:2};
+const smokeParts={holes:90,heat:80,shisha:70,care1:30,care2:80};
+const smoke=effects.smokeScreenBonus(core.state,smokeCs,smokeParts,smokeW);
+assert.equal(smoke.part,"care1");assert(Math.abs(smoke.bonus-1.625)<1e-10,"調整1回目30点を、ほかの平均82点へ半分寄せた分（重み5/80）");
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,{holes:20,heat:90,shisha:90,care1:90,care2:90},smokeW).bonus,4,"大きく外した工程でも最大+4まで");
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,{holes:80,heat:80,shisha:80,care1:80,care2:80},smokeW),null,"差がなければ足さない");
+assert.equal(effects.smokeScreenBonus(core.state,{...smokeCs,mode:"rehearsal"},smokeParts,smokeW),null,"大会の一台だけ");
+assert.equal(effects.smokeScreenBonus(core.state,{...smokeCs,failed:true},smokeParts,smokeW),null);
+assert.equal(effects.smokeScreenBonus(core.state,smokeCs,smokeParts,{heat:.25}),null,"工程が一つだけなら比べない");
+growth.setGrowthPreview(false);assert.equal(effects.smokeScreenBonus(core.state,smokeCs,smokeParts,smokeW),null);assert.deepEqual(effects.floralLayers(core.state,flowerCs,DB.flavorById),[]);
 console.log("[growth effects] PASS: additive legacy growth, 160+67=227, no resource use or repeated LOAD gain, condition boundaries, fractional affinity, UI totals, leaf/mastery/gauge/heat/pull/stage and mode off");
 // 集団交流は一行動。各人の初回・交流の幅だけを重複なく数える（SPEC X1/X2/X3/X11）。
 growth.setGrowthPreview(true);core.newGame();
@@ -540,7 +543,8 @@ growth.setGrowthPreview(false);
  assert(Math.abs(bonusOf(cup()).bonus-1.3)<1e-9);
  const after=Math.round((before+.3)*10)/10;
  assert.equal(score(cup()).total,after,"B19 alone increases actual final score by 0.3");
- assert(Math.abs(effects.boardPerks(board.NODES.map(n=>n.id)).stage-7.3)<1e-9);
+ assert.equal(effects.boardPerks(board.NODES.map(n=>n.id)).stage,2.2);
+ assert.equal(board.perkTotals("body",new Set()).find(p=>p.key==="stage").max,2.2);
  const capped=cup(); capped.holes.score=capped.heat.score=capped.stats.craftQuality=100; capped.careHistory.forEach(c=>c.score=100);
  assert.equal(score(capped).total,100,"B19 does not exceed the score cap");
  assert.equal(effects.boardPerks(["B19"]).charm,10,"keep existing charm instead of replacing it");
@@ -548,6 +552,24 @@ growth.setGrowthPreview(false);
  core.save(); core.load(); assert.equal(score(cup()).total,after,"SAVE/LOAD does not multiply stage bonus");
  core.state.growth.nodes=["B19"];
  assert.equal(bonusOf(cup()).bonus,.3,"stage also works on an old save without its approach route");
+ // 華の最初の1点と✦の0.3点は満額。華の超過分だけを15%にする。
+ for (const [ids, points] of [
+  [["B18","B14"], 1.2],
+  [["B17"], 1.2],
+  [["B18","BG4"], 1.2],
+  [["B18","B14","B15"], 1.3],
+  [["B18","B14","B15","B17","BG4"], 1.9],
+ ]) {
+  core.state.growth.nodes=ids;
+  assert.equal(bonusOf(cup()).bonus,points,ids.join("+"));
+  core.state.growth.nodes=[...ids,"B19","B19"];
+  assert.equal(bonusOf(cup()).bonus,Number((points+.3).toFixed(1)),"✦は華を重ねても1回だけ満額加算");
+ }
+ const fullStage=score(cup());
+ assert.equal(fullStage.total,82.2);
+ assert.equal(fullStage.gradeScore,80,"大会の第一印象は完成品のランク判定に影響しない");
+ assert.deepEqual(fullStage.bonusNotes,["盤の第一印象 +2.2"]);
+ assert.equal(score(capped).total,100,"華と✦を重ねても100点が上限");
  assert.equal(bonusOf({...cup(),mode:"practice"}).bonus,0);
  growth.setGrowthPreview(false); assert.equal(bonusOf(cup()).bonus,0);
  console.log("[notable contracts] PASS: all 9 named squares, 6 features, B19 +0.3 actual score, repeats/LOAD/off");
@@ -640,7 +662,53 @@ growth.setGrowthPreview(false);
   g.nodes = [nearLuck];
   assert.equal(gain(() => growth.gainExp(100)), 100, "勘は行動の経験値には効かない");
   assert.equal(gain(() => growth.awardSlotExp("big", { actionXp: 50 })), 128, "勘（近く）でスロットの上乗せ（50×2）に＋28%（SBD162 で基準10→14）");
+  // 近くのマスを超える分だけ半分。盤の表示と報酬の計算で同じ合計を使う。
+  g.nodes = [...id("wisdom", "exp"), ...id("sense", "luck")];
+  const middle = effects.boardPerks(g.nodes.filter(n => board.NODE_BY_ID[n].band <= 2));
+  assert.deepEqual([middle.exp, middle.luck], [13, 45.5], "中ほどまで灯すと、近くの効果に中ほどの半分が加わる");
+  const all = effects.boardPerks(g.nodes);
+  assert.deepEqual([all.exp, all.luck], [19, 66.5], "学びは8＋22÷2、勘は28＋77÷2");
+  assert.deepEqual(effects.boardPerks([...g.nodes].reverse().concat(nearExp, nearLuck)), all, "順番や重複で合計が変わらない");
+  for (const [key, perk] of [["wisdom", "exp"], ["sense", "luck"]]) {
+    const { sum, max } = board.perkTotals(key, new Set(g.nodes)).find(p => p.key === perk);
+    assert.deepEqual([sum, max], [all[perk], all[perk]]);
+  }
+  const actionXp = gain(() => growth.gainExp(100));
+  assert.equal(actionXp, 119);
+  assert.equal(gain(() => growth.awardSlotExp("big", { actionXp })), 396, "BIGの上乗せは119×2×1.665を最後に丸める");
   g.nodes = [];
   growth.setGrowthPreview(false);
   console.log("[new perks] PASS: 学び (+EXP%, not stacked on slot) and 勘 (+slot EXP%) wired through gainExp");
+}
+
+// サクッとジムの会員の運動（#5577・2026-12-19 オーナー決定）: 体力の上限が1回+1・ジムで合わせて+5まで。
+// 体調の基準にも同じだけ入り、盤の分（体力の枠の長さ＝最大 − 体調の基準）は変わらない（枠が伸びて飛び出さない）。
+{
+  const gym = stats;
+  core.newGame(); growth.setGrowthPreview(true);
+  growth.ensureGrowth();
+  core.state.growth.nodes = [];
+  const board0 = stats.maxStamina() - stats.maxStamina({ forCondition: true });
+  const base = stats.maxStamina(), condition = stats.maxStamina({ forCondition: true });
+  assert.equal(gym.trainAtGym({}), 0, "flags の無い値は触らない");
+  const gains = [];
+  for (let i = 0; i < 7; i++) gains.push(gym.trainAtGym(core.state));
+  assert.deepEqual(gains, [1, 1, 1, 1, 1, 0, 0], "1回+1、6回目からは上がらない");
+  assert.equal(core.state.flags._gym_stamina, gym.GYM_STAMINA_MAX);
+  assert.equal(stats.maxStamina(), base + 5);
+  assert.equal(stats.maxStamina({ forCondition: true }), condition + 5);
+  assert.equal(stats.maxStamina() - stats.maxStamina({ forCondition: true }), board0, "体力の枠の長さ（盤の分）は変えない");
+  assert.equal(gym.gymLiftText(1, core.state), "体力の上限+1（ジムではここまで）");
+  assert.equal(gym.gymLiftText(0, core.state), "");
+  core.save(); core.load();
+  assert.equal(stats.maxStamina(), base + 5, "LOAD のあとも同じ（積み増さない）");
+  for (const broken of [99, -3, "x", null, 2.7]) {
+    core.state.flags._gym_stamina = broken;
+    assert.ok(gym.gymStaminaBonus(core.state) >= 0 && gym.gymStaminaBonus(core.state) <= gym.GYM_STAMINA_MAX, `壊れた値 ${broken} を0〜5に収める`);
+  }
+  core.state.flags._gym_stamina = 2;
+  assert.equal(gym.gymLiftText(1, core.state), "体力の上限+1");
+  delete core.state.flags._gym_stamina;
+  assert.equal(stats.maxStamina(), base);
+  console.log("[gym stamina] PASS: +1 per member workout, capped at +5, condition base follows, board track unchanged");
 }

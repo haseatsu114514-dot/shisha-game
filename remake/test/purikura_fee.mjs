@@ -265,7 +265,7 @@ await check('PFC20 the first solo is always the first-challenge picture, then th
  for(let n=1;n<solos.length;n++){const p=f.pick('solo',{rand:()=>0.999,save:at(history)});assert(!seen.includes(p.cg));seen.push(p.cg);history.push({cg:p.cg});}
  assert.deepEqual([...seen].sort(),[...solos].sort());
 });
-// PFC22: 審査員（上園・千須会長・チャコール博士）はプリクラの対象外。居合わせても「○○と撮る」に出さない。
+// PFC22: 審査員（上園・千翠会長・チャコール博士）はプリクラの対象外。居合わせても「○○と撮る」に出さない。
 await check('PFC22 judges are never offered as purikura partners; other acquaintances still are',async f=>{
  f.state.money=999999;f.setMode('solo');
  f.setPeople(['uezono','sensu','dr_charcoal','adam'].map(id=>({id,role:'guest',known:true,name:id})));

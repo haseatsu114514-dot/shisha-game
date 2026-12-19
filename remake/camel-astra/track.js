@@ -393,7 +393,9 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   // 半透明になる2頭には1枚の小さな描画面を使い回す。
   const layer = document.createElement("canvas");
   const shade = layer.getContext("2d");
-  const car = createCar(assets);
+  const suv = new Image();
+  suv.src = assets("suv.webp");
+  const car = createCar(suv);
   const convoy = createConvoy();
   const markers = ["#ff5448", "#37e6cd", "#669eff", "#d488ff"].map(createMarker);
   const trees = tile(900, 110, palms),
@@ -408,7 +410,9 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     asphalt,
     track,
     vignette;
+  let introFrame = null;
   function resize() {
+    introFrame = null;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
     const scale = Math.min(2, (devicePixelRatio * rect.width) / W);
@@ -429,6 +433,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     asphalt = c.createLinearGradient(0, 0, 0, h * 0.18);
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
+  canvas.addEventListener("contextrestored", resize);
   resize();
   function photoFinish(s, elapsed, reduced) {
     const { lanes, scale, t, line, crossed } = finishView(s, h * 0.68, elapsed, reduced);
@@ -502,6 +507,11 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
+    // カットイン中は数える数字だけが DOM 上で変わる。停止中の走路を毎フレーム塗り直さず、
+    // 遅れて届く空・車とリサイズは反映する。ラクダが現れるフレームからは通常どおり描く。
+    const still = intro && !s.t;
+    if (still && introFrame?.race === s && introFrame.reduced === reduced) return;
+    introFrame = null;
     if (s.done && slowFinish(s)) return photoFinish(s, finishTime, reduced);
     const d = s.distance;
     if (!s.t) {
@@ -731,6 +741,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         c.fillRect(x, h * (0.22 + mod(i * 0.618, 0.5)), 66, (i % 3) + 1);
       }
     }
+    if (still && sky.complete && suv.complete) introFrame = { race: s, reduced };
   }
   return {
     resize,

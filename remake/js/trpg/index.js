@@ -1,3 +1,5 @@
+import { setResourceTimeout } from "../core/module-loading.js";
+import { DB } from "../core/data.js";
 import { mountTrpg } from "./view.js";
 import { npcIdFor, npcPortraitUrl, portraitUrl, sceneUrl } from "./presentation.js";
 import { costumeUrlsFor } from "./costumes.js";
@@ -7,7 +9,7 @@ async function json(url, signal) {
   const controller = new AbortController();
   const cancel = () => controller.abort(signal.reason);
   if (signal?.aborted) cancel(); else signal?.addEventListener("abort", cancel, { once: true });
-  const timeout = setTimeout(() => controller.abort(new Error("Resource timeout")), 15000);
+  const timeout = setResourceTimeout(() => controller.abort(new Error("Resource timeout")), 15000);
   try {
     const response = await fetch(url, { cache: "no-cache", signal: controller.signal });
     if (!response.ok) throw new Error("Resource unavailable: " + response.status);
@@ -32,10 +34,13 @@ async function preload(url, signal) {
 export async function loadTrpgClubResources({ signal } = {}) {
   const base = new URL("../../../data/", import.meta.url);
   const [characters, manifest, { catalog, overlays, club }] = await Promise.all([
-    json(new URL("characters.json", base), signal), json(new URL("../../data/manifest.json", import.meta.url), signal),
+    // 本編は起動時に取得済み。入店や勧誘のたびに再検証して通信断で止めない。単体の卓は従来どおり読む。
+    DB.characters?.hajime ? Object.values(DB.characters) : json(new URL("characters.json", base), signal),
+    DB.manifest?.portraits?.hajime ? DB.manifest : json(new URL("../../data/manifest.json", import.meta.url), signal),
     json(new URL("trpg_catalog.json", base), signal).then(async catalog => {
       const [overlays, club] = await Promise.all([
-        Promise.all((catalog.characterProfiles || []).map(file => json(new URL(file, base), signal))),
+        Promise.all((catalog.characterProfiles || []).map(file =>
+          file === "dialogue/samechan.json" && DB.samechan?.dialogues?.length ? DB.samechan : json(new URL(file, base), signal))),
         json(new URL(catalog.club.file, base), signal),
       ]);
       return { catalog, overlays, club };

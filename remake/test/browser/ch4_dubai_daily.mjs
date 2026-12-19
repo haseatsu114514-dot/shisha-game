@@ -83,6 +83,70 @@ async function seed(page, adjust = null) {
 }
 
 await suite("ch4-dubai-daily", async check => {
+  for (const [width, height, file] of [[390, 844, "ch4_tour"], [320, 568, "ch4_companion"]]) {
+    await check(`cold-retry-${file}`, async page => {
+      await seed(page, (value, progress) => {
+        value.flags._vertical_map_tutorial_done = true;
+        value.lovers = ["tsumugi"];
+        value.contacts.push("tsumugi");
+        value.met.tsumugi = value.flags._intro_tsumugi = true;
+        value.affinity.tsumugi = 80;
+        value.flags._overseas_companion = { decided: true, companion: "tsumugi", supports: [] };
+        for (const id of ["ch4_opening", "ch4_arrival_inn"]) progress.completeChapterFourScene(value, id);
+      });
+      if (file === "ch4_companion") await page.evaluate(async () => {
+        const { state, save } = await import("./js/core/state.js");
+        const g = state.flags._ch4;
+        g.day = 3;
+        state.day = g.startDay + 2;
+        state.slot = 0;
+        state.flags._ch4_tour = { with: "tsumugi" };
+        for (const id of ["ch4_inn_tool_care", "ch4_festa", "ch4_dubai_souq", "ch4_stranger_first"]) g.read[id] = true;
+        g.firstDay = 1;
+        save();
+      });
+      await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+      let requests = 0;
+      await page.route(`**/${file}.json*`, route => ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue());
+      await page.reload();
+      await arm(page);
+      await page.locator("#boot").waitFor({ state: "detached" });
+      await page.locator(dt("vt-title-continue")).tap();
+      const pin = page.locator(dt("vt-pin-ch4_dubai_inn"));
+      if (file === "ch4_tour") {
+        const retry = page.locator(dt("vt-ch4-retry"));
+        await retry.waitFor();
+        const before = await get(page);
+        assert.equal(before.slot, 0);
+        assert.ok(!before.flags._ch4_tour);
+        assert.equal(requests, 1);
+        await retry.tap();
+        await pin.waitFor();
+        const after = await get(page);
+        assert.deepEqual([after.day, after.slot, after.flags._ch4_tour.with], [before.day, 1, "tsumugi"]);
+      } else {
+        await pin.waitFor();
+        const before = await get(page);
+        for (let i = 0; i < 2; i++) {
+          await pickMapPin(page, "ch4_dubai_inn");
+          await page.locator(dt("vt-a")).tap();
+          const choice = page.locator(dt("vt-ch4-inn-companion"));
+          await choice.waitFor();
+          assert.equal(requests, i, "The inn menu must not fetch the dialogue");
+          await choice.tap();
+          await choice.waitFor({ state: "hidden" });
+          await pin.waitFor();
+          const after = await get(page);
+          assert.deepEqual([after.day, after.slot, after.money, after.stamina], [before.day, i, before.money, before.stamina]);
+          assert.deepEqual(after.flags._ch4_companion_time?.read || [], i ? ["ch4_companion_tsumugi_1"] : []);
+        }
+      }
+      assert.equal(requests, 2);
+    }, { viewport: { width, height }, isMobile: true, hasTouch: true,
+      pageEntry: baseURL + "?look=vertical", pageReadySelector: dt("vt-title-continue"),
+      ignoreFailedResource: failure => failure.startsWith("503 ") && failure.includes(`/${file}.json`) });
+  }
+
   await check("vertical-dubai-night-bgm", async page => {
     await page.mouse.click(4, 4);
     const ids = ["ch4_story_sumi_call", "ch4_story_yosegaki", "ch4_story_bench"];
@@ -466,6 +530,7 @@ await suite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe, true);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1 });
+    assert((await backlog(page)).some(line => line.startsWith("グレープミントを頼み")), "指名した時は自分で注文する");
     assert(state.flavorLessons.includes("ch4_dubai_taste_grape_mint"), "The first grape mint teaches the leaves a little");
     assert.equal(state.money, money - 3000, "One shisha at the central cafe is 3,000 yen");
     // 夜: 路地裏のカフェ。文化の話（素焼きのボウル）は、先に一台頼んでから読む。
@@ -483,6 +548,9 @@ await suite("ch4-dubai-daily", async check => {
     await dubaiMap(page, { day: 52, slot: 1 });
     state = await get(page);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1, mint: 1, double_apple: 1 }, "Omakase serves one not yet tried");
+    const log = await backlog(page);
+    assert(log.includes("選ばれたのは、ダブルアップルだった。"));
+    assert(!log.some(line => line.includes("ダブルアップルを頼み")), "おまかせの後に二台目を注文しない");
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe_revisit, true);
     assert.equal(state.flags._ch4_dubai_talks.center_cafe, 1);
     assert.equal(state.money, money - 9000, "Three cafe visits at 3,000 yen");

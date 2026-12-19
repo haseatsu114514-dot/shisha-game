@@ -30,7 +30,7 @@ function board(votes, base, previous = [], standings = null) {
 // 自由配合への講評は最初の一度だけ。提供と調整の温度は本編と同じ順番の審査員が話す。
 function comment(id, round, craft, points) {
   if (round === 1) {
-    if (id === "sensu") return "……票は、一口吸ってからだ。";
+    if (id === "sensu") return "……準備だけでは、票は入れん。";
     if (id === "uezono") return ballotFlavorComment(id, craft.mix) || feedbackLine(id, "default", evaluationOf(craft.heat.score));
     return feedbackLine(id, "heat", evaluationOf(craft.heat.score));
   }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suite, assertFits } from './support.mjs';
+import { suite, assertFits, baseURL } from './support.mjs';
 const shots=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)),process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser');
 fs.mkdirSync(shots,{recursive:true});
 
@@ -108,6 +108,103 @@ await suite('tournament-story',async check=>{
     assert.equal(await page.evaluate(()=>T.story.playTournamentEvent(cs,'interlude1',{card:{title:'INTERVAL'},live:{event:'SMOKE CROWN CUP'}})),true);
     assert.equal(await page.locator('.ts-eyecatch, .ts-live').count(),0);
   },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
+
+  // 第1章の二つの入口。タイトル先読みのない端末で台本だけが一度失敗しても、同じ一台を開始できる。
+  async function seedColdTournament(page, phase) {
+    await page.evaluate(async phase => {
+      const core = await import('./js/core/state.js');
+      const { TSUMUGI_STORY } = await import('./js/chapters/tsumugi-story.js');
+      const s = core.newGame();
+      Object.assign(s, { day: 14, phase, stamina: 93, flavorStock: { double_apple: 60, mint: 30, lemon: 30 } });
+      for (const step of TSUMUGI_STORY) s.flags[step.flag] = true;
+      s.flags._ev_last_night = true;
+      Object.assign(core.config, { textSpeed: 4, mute: true });
+      core.saveConfig();
+      core.save();
+    }, phase);
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, 'saveData', { value: true }));
+  }
+
+  for (const [phase, width, height] of [['daily', 320, 568], ['tournament', 390, 844]]) {
+    await check(`chapter1-${phase}-cold-dialogue-retry`, async page => {
+      await seedColdTournament(page, phase);
+      let requests = 0;
+      await page.route('**/dialogue/tournament_craft.json', route => ++requests === 1
+        ? route.fulfill({ status: 503, body: 'Temporary failure' }) : route.continue());
+      await page.reload();
+      await page.locator('#boot').waitFor({ state: 'detached' });
+      const start = page.locator('[data-test="vt-title-continue"]:enabled .vt-tt-en');
+      await start.waitFor();
+      assert.equal(requests, 0, '大会に入るまで台本は不要');
+      await start.tap();
+      const retry = page.locator('[data-test="vt-tournament-retry"]');
+      await retry.waitFor();
+      const snapshot = () => page.evaluate(() => {
+        const s = window.__remake.state;
+        return [performance.timeOrigin, s.phase, s.tournament.attempts, s.stamina, s.flavorStock.mint];
+      });
+      const [origin, ...before] = await snapshot();
+      assert.deepEqual(before, [phase, 0, 93, 30]);
+      await retry.tap();
+      await page.waitForFunction(() => document.body.innerText.includes('大会当日。'));
+      assert.deepEqual(await snapshot(), [origin, 'tournament', 1, 93, 30]);
+      assert.equal(requests, 2, '初回と選択した再試行の2回だけ');
+      assert.equal(await retry.count(), 0);
+    }, {
+      viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+      pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+      ignoreFailedResource: failure => /^503 .*\/dialogue\/tournament_craft\.json$/.test(failure),
+    });
+  }
+
+  await check('chapter1-retry-opening-styles-after-arrival', async page => {
+    await seedColdTournament(page, 'daily');
+    let release, count = 0;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/css/bundle-tournament.css', async route => {
+      if (++count > 1) return route.continue();
+      await held;
+      return route.fulfill({ status: 503 });
+    });
+    await page.reload();
+    await page.locator('#boot').waitFor({ state: 'detached' });
+    await page.evaluate(async () => {
+      const { vnTest, hooks } = await import('./js/vn/engine.js');
+      vnTest.turbo = true;
+      vnTest.choose = () => 0;
+      window.arrivalLines = 0;
+      hooks.onLine = id => {
+        if (id === 'ch1_tournament_arrival') window.arrivalLines++;
+        if (id === 'ch1_tournament_opening') {
+          window.openingStarted = true;
+          vnTest.turbo = false;
+        }
+      };
+    });
+    await page.locator('[data-test="vt-title-continue"]:enabled .vt-tt-en').tap();
+    try {
+      await page.locator('.vn-loading', { hasText: '開会式を準備しています' }).waitFor({ state: 'attached' });
+    } finally { release(); }
+    const retry = page.locator('[data-test="vt-tournament-retry"]');
+    await retry.waitFor();
+    const snapshot = () => page.evaluate(() => {
+      const { phase, tournament, stamina, flavorStock } = window.__remake.state;
+      return { origin: performance.timeOrigin, arrival: window.arrivalLines, phase, attempts: tournament.attempts,
+        vote: tournament.voteAttempt, entry: tournament.entryResources, stamina, flavorStock };
+    });
+    const before = await snapshot();
+    assert.equal(before.phase, 'tournament');
+    assert.equal(before.attempts, 1);
+    assert(before.arrival > 0 && before.vote && before.entry);
+    await retry.tap();
+    await page.waitForFunction(() => window.openingStarted);
+    assert.deepEqual(await snapshot(), before, '開会式の再試行では到着・試行・票・体力・在庫を二重処理しない');
+    assert.equal(count, 2);
+  }, {
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
+    pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
+    ignoreFailedResource: failure => /^503 .*\/css\/bundle-tournament\.css$/.test(failure),
+  });
 
   await check('chapter1-four-events-in-real-tournament',async page=>{
     page.setDefaultTimeout(60000);

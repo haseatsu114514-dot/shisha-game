@@ -624,7 +624,6 @@ test('each authored GM role uses the actor in costume and marks GMPC in the dock
   const manifest = JSON.parse(await readFile(new URL('../data/manifest.json', import.meta.url), 'utf8'));
   const cases = [
     ['regular_harbor', 'sai', '旅人オル', 'oru', { 漁師の親方: 'fisher' }],
-    ['regular_mail', 'sai', '郵便猫ミトン', 'mitten', { 灯台守のおじいさん: 'keeper', 遠い町の子: 'child', 屋根裏の絵描き: 'painter' }],
     ['ordinary', 'hiyori', '旅人オル', 'oru', { 漁師の女親方: 'fisher' }],
     ['shark', 'samechan', '無線のミラ', 'mira', {}],
     ['leaf_mail', 'tsumugi', '郵便猫ミトン', 'mitten', { 灯台守のおばあさん: 'keeper', 遠い町の子: 'child', 屋根裏の絵描き: 'painter' }],
@@ -777,8 +776,9 @@ test('all 24 NPC portraits render in .trpg-speaker-art without disturbing unpict
 test('speaker dock aligns expressions and role costumes consistently across scenes and aliased scenarios', async () => {
   const framesList = JSON.parse(await readFile(new URL('../img/ui/trpg/costumes/frames.json', import.meta.url), 'utf8'));
   const costumeFrames = Object.fromEntries(framesList.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));
-  const { pictureBook, ...mail } = JSON.parse(await readFile(new URL('../../data/dialogue/trpg_regular_mail.json', import.meta.url), 'utf8'));
-  const mounted = mount(mail, { costumeFrames }), { api, root, q } = mounted;
+  // 常連卓は元の本の衣装を借りる（regular-harbor → ordinary-cup）
+  const { pictureBook, ...harbor } = JSON.parse(await readFile(new URL('../../data/dialogue/trpg_regular_harbor.json', import.meta.url), 'utf8'));
+  const mounted = mount(harbor, { costumeFrames }), { api, root, q } = mounted;
   let enteredStory = false;
   const seen = new Set();
   q('trpg-start').click();
@@ -789,10 +789,10 @@ test('speaker dock aligns expressions and role costumes consistently across scen
     const seat = root.querySelector('[data-speaker="hajime"]').querySelector('img');
     const src = seat.getAttribute('src');
     if (enteredStory) {
-      assert.match(src, /costumes\/leaf-mail\/hajime_\w+\.webp$/);
+      assert.match(src, /costumes\/ordinary-cup\/hajime_\w+\.webp$/);
       const regular = root.querySelector('[data-speaker="regulara"]');
       assert.equal(regular.querySelector('.trpg-missing-costume'), null);
-      assert.match(regular.querySelector('img').getAttribute('src'), /costumes\/leaf-mail\/regulara_\w+\.webp$/);
+      assert.match(regular.querySelector('img').getAttribute('src'), /costumes\/ordinary-cup\/regulara_\w+\.webp$/);
     } else {
       assert.doesNotMatch(src, /costumes/);
     }
@@ -1099,6 +1099,36 @@ test('picture book waits for decode, preloads one page, and turns, returns and s
   assert.equal(JSON.stringify(api.snapshot()), JSON.stringify(direct.api.snapshot()));
   drain();
   assert.deepEqual(JSON.parse(JSON.stringify(marks[0].actions)), [['start']]);
+});
+
+test('a stalled illustration cannot trap the reader and late art only appears on its own page', async t => {
+  const delayed = [];
+  decodeImage = () => new Promise(resolve => delayed.push(resolve));
+  const { api, q } = mount(pictureBookScenario);
+  t.after(() => { api.destroy(); decodeImage = () => Promise.resolve(); });
+  timers.length = delays.length = 0;
+  q('trpg-start').click();
+  const book = q('trpg-picturebook'), next = q('trpg-picturebook-next');
+  const caption = q('trpg-picturebook-page');
+  const art = () => book.querySelector('.trpg-picturebook-image')?.getAttribute('alt');
+  assert.equal(next.disabled, true);
+  timers[delays.indexOf(1500)]();
+  assert.equal(caption.textContent, '文 1。');
+  assert.equal(next.disabled, false);
+  assert.equal(art(), undefined);
+  delayed[0](); await flush();
+  assert.equal(art(), '絵 1', 'the current illustration still appears after a delay');
+  next.click();
+  timers[delays.lastIndexOf(1500)]();
+  assert.equal(caption.textContent, '文 2。');
+  assert.equal(art(), undefined, 'the previous illustration is not shown with new text');
+  next.click();
+  delayed[2](); await flush();
+  delayed[1](); await flush();
+  assert.equal(caption.textContent, '文 3。');
+  assert.equal(art(), '絵 3', 'a late page cannot replace the current illustration');
+  q('trpg-picturebook-back').click(); await flush();
+  assert.equal(art(), '絵 2');
 });
 
 test('picture book switches artwork with the page shape and falls back after a portrait decode failure', async t => {

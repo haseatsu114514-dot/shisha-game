@@ -13,6 +13,7 @@ const growth = await import("../js/core/growth.js");
 const board = await import("../js/core/growth-board.js");
 const stats = await import("../js/core/stats.js");
 const effects = await import("../js/core/growth-effects.js");
+const { floorVenueRules } = await import("../js/daily/floor-venues.js");
 const { luckyOrder, KUJI_HIGH } = await import("../js/daily/kuji-luck.js");
 const { NODE_BY_ID: N } = board;
 
@@ -123,7 +124,11 @@ assert.doesNotMatch(tonari, /quickPay|baitoPay/, "日当の手当に足さない
   // 能力のマスの恩恵（#4255）はそのまま一緒に渡る
   const matchSquare = board.boardNodes("wisdom").find((n) => n.perk === "floorMatch" && n.band === 1);
   g.nodes.push(matchSquare.id);
-  assert.equal(effects.growthFloorPerks(s).floorMatch, 8);
+  assert.equal(effects.growthFloorPerks(s).floorMatch, 4);
+  g.nodes.push(board.boardNodes("wisdom").find((n) => n.perk === "floorMatch" && n.band === 3).id);
+  const { floorMatch } = effects.growthFloorPerks(s);
+  assert.equal(floorMatch, 10, "店番スキルと併用しても注文の読みは合計10ポイント");
+  assert(floorVenueRules("tonari", 1).shuffleMatchPercent + floorMatch < 100, "一番易しい第1章でもシャッフルで注文に合う一台が確定しない");
   g.nodes.length = 0;
   globalThis.localStorage.setItem("suien_growth_preview", "0");
   assert.equal(effects.growthFloorPerks(s), null, "盤が無効なら店番は素の決まり");

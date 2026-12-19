@@ -44,6 +44,37 @@ const seedSave = (page, key, fill) => page.evaluate(async ({ key, fill }) => {
 }, { key, fill });
 
 await suite("title_extra", async (check) => {
+  await check("camel-shadow-style-recovery", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    await page.clock.install();
+    const stalled = Promise.withResolvers();
+    const hold = async route => { await stalled.promise; await route.continue(); };
+    await page.route("**/camel-astra/style.css*", hold, { times: 1 });
+    await page.route("**/camel-astra/result.css*", hold);
+    const enter = page.locator(t("extra-play-camel"));
+    try {
+      const request = page.waitForRequest("**/camel-astra/style.css*");
+      await enter.tap();
+      await request;
+      await page.locator(t("camel-game")).waitFor({ state: "attached" });
+      assert(!await page.locator(t("camel-start")).isVisible());
+      await page.clock.fastForward(16000);
+      await enter.waitFor();
+      assert.equal(await page.locator(t("camel-game")).count(), 0, "操作できない画面を閉じてあそびばに戻る");
+      // 再入場では結果用のCSSだけ保留したまま。スタート画面と閉じる操作には不要。
+      await enter.tap();
+      await page.locator(t("camel-start")).waitFor();
+      await page.clock.fastForward(16000);
+      await page.locator(t("camel-close")).tap();
+      await enter.waitFor();
+    } finally { stalled.resolve(); }
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
   await check("hidden-until-the-axe", async (page) => {
     await ready(page);
     // 旧舞台の fixture では裏にある横タイトルの登場が遅く、準備中は最初のキーを演出スキップに使う。
@@ -149,6 +180,78 @@ await suite("title_extra", async (check) => {
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
   }, portrait);
 
+  await check("camel-does-not-wait-for-race-art", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    // 表紙よりも後で使う背景の応答が戻らない通信を再現。タイトルを閉じる操作まで通す。
+    let resume;
+    const stalled = new Promise(resolve => { resume = resolve; });
+    const late = [];
+    await page.route(/\/camel-astra\/(sunset|suv|hajime|dusk)\.webp$/, async route => {
+      late.push(new URL(route.request().url()).pathname.split("/").pop());
+      await stalled;
+      await route.continue();
+    });
+    try {
+      await page.locator(t("extra-play-camel")).tap();
+      await page.locator(t("camel-start")).waitFor();
+      await page.locator(t("camel-logo")).evaluate(image => image.decode());
+      assert(late.includes("sunset.webp"), "走路の読み込みが終わらないうちにタイトルを操作できる");
+      assert(!late.includes("dusk.webp"), "結果の絵は最初のメニューに不要");
+      await page.locator(t("camel-close")).tap();
+      await page.locator(t("extra-play-camel")).waitFor();
+    } finally { resume(); }
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
+  await check("camel-countdown-reuses-course", async (page) => {
+    await ready(page);
+    await page.evaluate(key => localStorage.setItem(key, JSON.stringify(["axe", "camel"])), KEY);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.locator(t("extra-camel")).tap();
+    await waitForSlide(page, "camel");
+    await page.locator(t("extra-play-camel")).tap();
+    await page.locator(t("camel-start")).tap();
+    const cup = page.locator("[data-cup=rookie]");
+    await cup.waitFor();
+    const canvas = page.locator(".race canvas");
+    await canvas.evaluate(async node => {
+      await Promise.all(["sunset.webp", "suv.webp"].map(name => {
+        const image = new Image();
+        image.src = "./camel-astra/" + name;
+        return image.decode();
+      }));
+      const ctx = node.getContext("2d"), draw = ctx.drawImage;
+      node.skies = 0;
+      ctx.drawImage = function(image, ...args) {
+        if (image.src?.endsWith("/sunset.webp")) node.skies++;
+        return draw.call(this, image, ...args);
+      };
+    });
+    const start = new Date("2026-12-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(+start + 60000));
+    await cup.evaluate(button => button.click());
+    const redraws = () => canvas.evaluate(node => node.skies);
+    await page.clock.runFor(250);
+    const first = await redraws();
+    assert(first >= 1, "出走前の空を描く");
+    await page.clock.runFor(1000);
+    assert.equal(await page.locator(".race .banner span").textContent(), "2");
+    assert.equal(await redraws(), first, "カウントの数字だけ進み、静止した走路は描き直さない");
+    await canvas.evaluate(node => node.dispatchEvent(new Event("contextrestored")));
+    await page.clock.runFor(100);
+    assert(await redraws() > first, "描画面の復帰時はカウント中でも描き直す");
+    const restored = await redraws();
+    await page.clock.runFor(1800);
+    assert(await redraws() > restored, "カットインの後は走路も動く");
+    assert(await page.locator(t("camel-voice")).isVisible());
+  }, { ...portrait, hasTouch: true, isMobile: true });
+
   await check("dj-party-flyers", async (page) => {
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify(["axe", "dj"])), KEY);
     await seedSave(page, "auto", 'value.dj = { sets: { 1: { plays: 1, best: { rank: "B", total: 68 } } }, openings: { mirror: ["housecopter", "boogie"] } };');
@@ -214,6 +317,14 @@ await suite("title_extra", async (check) => {
     await waitForSlide(page, "trpg");
     assert.deepEqual(await chips(page, "trpg"), [[`本 ${owned}冊`, "info"], ["物語 0", "info"]]);
     const before = await storageSnapshot(page);
+    // 棚の一覧を受け取れなかった時は、閉じるボタンの出ない卓を残さず EXTRA に戻す。
+    await page.route("**/data/trpg_catalog.json", route => route.fulfill({ contentType: "application/json", body: "{" }), { times: 1 });
+    const failed = page.waitForResponse("**/data/trpg_catalog.json");
+    await page.locator(t("extra-play-trpg")).click();
+    await failed;
+    await page.locator(`${t("extra-screen")}:not([hidden])`).waitFor();
+    assert.equal(await page.locator(t("extra-host-trpg")).count(), 0);
+    assert.deepEqual(await storageSnapshot(page), before);
     await page.locator(t("extra-play-trpg")).click();
     await page.locator(t("extra-host-trpg")).waitFor();
     const close = page.locator(t("trpg-campaign-close")).first();

@@ -186,12 +186,12 @@ async function finishClubFounding(page, choice = 0) {
   await page.evaluate(async choice => {
     const { vnTest } = await import("./js/vn/engine.js");
     vnTest.choose = () => choice; vnTest.turbo = true;
-    const auto = document.querySelector('[data-test="vn-auto"]');
+    const auto = document.querySelector('[data-test="vt-chip-vn-auto"]');
     if (auto?.getAttribute("aria-pressed") !== "true") auto?.click();
   }, choice);
   await button(page, "trpg-book-spread").waitFor();
   await page.evaluate(async () => { const { vnTest } = await import("./js/vn/engine.js"); vnTest.turbo = false; vnTest.choose = null;
-    const auto = document.querySelector('[data-test="vn-auto"]');
+    const auto = document.querySelector('[data-test="vt-chip-vn-auto"]');
     if (auto?.getAttribute("aria-pressed") === "true") auto.click();
   });
 }
@@ -420,6 +420,11 @@ await suite("trpg-main", async run => {
     ["entry-founding-touch-night", phone, 1, 1],
   ]) await check(label, async page => {
     await prepare(page, { club: false, slot });
+    const requests = [];
+    page.on("request", req => {
+      const path = new URL(req.url()).pathname;
+      if (/\/data\/(characters|manifest|dialogue\/samechan|trpg_catalog|dialogue\/trpg_club)\.json$/.test(path)) requests.push(path.split("/data/")[1]);
+    });
     const before = await snapshot(page);
     await page.evaluate(async () => { const { openTrpgBar } = await import("./js/daily/trpg.js"); openTrpgBar(); });
     await advanceSaiIntro(page);
@@ -444,6 +449,7 @@ await suite("trpg-main", async run => {
     assert.deepEqual(after.trpg.club.members, {});
     assert.equal(after.slot, before.slot); assert.equal(after.money, before.money); assert.equal(after.stamina, before.stamina);
     assert.equal(await button(page, "trpg-club-choice-time").count(), 0, "No founding card remains in the real shelf");
+    assert.deepEqual(requests.sort(), ["dialogue/trpg_club.json", "trpg_catalog.json"], "Founding and shelf reuse boot data and the same catalog");
     await hit(page, "trpg-campaign-close");
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.load(); });
     assert.deepEqual((await snapshot(page)).trpg.club.founded, after.trpg.club.founded);
@@ -761,6 +767,17 @@ await suite("trpg-main", async run => {
     const left = await snapshot(page);
     assert.equal(left.slot, 1, "a bookmark does not spend the night"); assert.deepEqual(left.trpg.cleared, {});
     assert.match(await button(page, "trpg-bookmark-ordinary-cup").textContent(), /しおり/);
+    // 同じ店内では4つの資料を取り直さず、通信が途切れても同じ場面へ復帰できる。
+    const reads = [];
+    page.on("request", req => {
+      const path = new URL(req.url()).pathname;
+      if (/\/(trpg_ordinary|trpg_tutorial|trpg_table_talk|costumes\/frames)\.json$/.test(path)) reads.push(path);
+    });
+    await hit(page, "trpg-resume-ordinary-cup");
+    await revealTrpgSpot(page, '[data-test="trpg-spot-window"]');
+    assert.deepEqual(reads, []);
+    assert.deepEqual((await snapshot(page)).trpg.bookmark, table);
+    await hit(page, "trpg-exit"); await hit(page, "trpg-exit-confirm");
     await hit(page, "trpg-campaign-close");
     await page.waitForFunction(() => window.__trpgBarResult !== null);
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.load(); });
@@ -769,6 +786,7 @@ await suite("trpg-main", async run => {
     // Continue: the same room with the same clue already found, then finish the story as usual.
     await hit(page, "trpg-resume-ordinary-cup");
     await revealTrpgSpot(page, '[data-test="trpg-spot-window"]');
+    assert.equal(reads.length, 4, "Leaving and loading starts a fresh session, not a cached playthrough");
     assert.equal(await button(page, "trpg-picturebook").count(), 0, "resuming a bookmark skips the picture book");
     assert(await button(page, "trpg-spot-menu").evaluate(n => n.classList.contains("checked")), "the bookmarked clue is still found");
     for (const spot of ["window", "bag"]) { await hit(page, "trpg-spot-" + spot); await lines(page); }
@@ -860,6 +878,19 @@ await suite("trpg-main", async run => {
       const { runDaily } = await import("./js/daily/calendar.js");
       runDaily({ nightEvents: {}, onQuit: () => {} });
     });
+    // 初回だけスタイルの取得に失敗しても、入店前の地図からやり直せる（夜・お金・初対面を消費しない）。
+    const css = /\/css\/bundle-trpg\.css(?:\?.*)?$/;
+    let requests = 0;
+    await page.route(css, route => ++requests === 1 ? route.fulfill({ status: 503, body: "" }) : route.continue());
+    await pickMapPin(page, "trpg_bar");
+    const firstPin = await button(page, "vt-pin-trpg_bar").elementHandle();
+    await hit(page, "vt-a");
+    await page.waitForFunction(pin => !pin.isConnected, firstPin);
+    await button(page, "vt-pin-trpg_bar").waitFor({ state: "attached" });
+    assert.equal(requests, 1);
+    const back = await snapshot(page);
+    assert.deepEqual([back.day, back.slot, back.money, back.stamina, !!back.flags._intro_sai], [3, 1, 3000, 52, false]);
+    assert.equal(await page.locator(".trpg-screen, link[href*='bundle-trpg.css']").count(), 0);
     await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await advanceSaiIntro(page);
     await shown(page, "trpg-buy-ordinary-cup");
@@ -869,7 +900,8 @@ await suite("trpg-main", async run => {
     await pickMapPin(page, "trpg_bar"); await hit(page, "vt-a");
     await shown(page, "trpg-play-ordinary-cup");
     await assertShelfControls(page);
-  });
+    assert.equal(requests, 2);
+  }, { ...phone, ignoreFailedResource: failure => failure.startsWith("503 ") && /\/css\/bundle-trpg\.css(?:\?.*)?$/.test(failure) });
   await check("isolated-demo-and-chapter-gate", async page => {
     await prepare(page); const before = await storageSnapshot(page);
     await page.goto(new URL("trpg-campaign-preview.html", baseURL).href);

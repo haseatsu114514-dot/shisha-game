@@ -18,10 +18,10 @@ for (const judge of ["uezono", "dr_charcoal", "sensu"]) {
 for (const judge of ["emil", "da_silva", "sensu"]) {
   const total = CH4_JUDGE_WEIGHTS[judge].slice(0, 5);
   const view = Object.values(JUDGE_VIEWS[judge].steps);
-  // 千須は第1章の等重み（20）と第4章の等重み（15）で形が同じ。比で照合する。
+  // 千翠は第1章の等重み（20）と第4章の等重み（15）で形が同じ。比で照合する。
   assert.deepEqual(view.map(n => n / view[0]), total.map(n => n / total[0]), `${judge} steps follow CH4_JUDGE_WEIGHTS`);
 }
-// 2人ずつ見る所が重ならない（第1・2章：上園/博士/千須、第3章：エミル/博士/千須、第4章：千須/太陽/エミル）。
+// 2人ずつ見る所が重ならない（第1・2章：上園/博士/千翠、第3章：エミル/博士/千翠、第4章：千翠/太陽/エミル）。
 for (const panel of [["uezono", "dr_charcoal", "sensu"], ["emil", "dr_charcoal", "sensu"], ["sensu", "da_silva", "emil"]]) {
   const cups = panel.flatMap(judge => JUDGE_VIEWS[judge].cup);
   assert.equal(new Set(cups).size, cups.length, `${panel.join("/")} read different parts of the cup`);
@@ -53,7 +53,7 @@ for (const [index, item] of items.entries()) {
 }
 
 // 完成品の点は上手でも構造的に80前後で止まる（measure.mjs の perfect: 82）。今までは全員が毎回「完成品」を挙げていた。
-// 見る所で比べると、同じ一台でも上園＝味の濃さ、博士＝焦げやすさ、千須＝煙、エミル＝持ち、太陽＝焦げやすさになる。
+// 見る所で比べると、同じ一台でも上園＝味の濃さ、博士＝焦げやすさ、千翠＝煙、エミル＝持ち、太陽＝焦げやすさになる。
 const standardCup = { aroma: 100, taste: 46, smoke: 65, draw: 80, heatStability: 82, burnRisk: 25, duration: 70, craftQuality: 82 };
 const sharp = { chapter: 1, mode: "tournament", foilSkipped: true, holes: { skipped: true },
   parts: { heat: 100, shisha: 82, care1: 100, care2: 100 }, stats: standardCup };
@@ -63,7 +63,7 @@ assert.deepEqual(sharpPicks, { uezono: "taste", dr_charcoal: "safety", sensu: "s
 for (const panel of [["uezono", "dr_charcoal", "sensu"], ["emil", "dr_charcoal", "sensu"], ["sensu", "da_silva", "emil"]]) {
   assert.equal(new Set(panel.map(judge => judgeDeductionReason(sharp, judge).item)).size, 3, `${panel.join("/")} point at different things`);
 }
-// ふつうの腕（炭87）: 炭を重く見る博士だけが炭を挙げ、上園と千須は自分の見る所の中身を挙げる。
+// ふつうの腕（炭87）: 炭を重く見る博士だけが炭を挙げ、上園と千翠は自分の見る所の中身を挙げる。
 const steady = { ...sharp, parts: { ...sharp.parts, heat: 87 } };
 assert.deepEqual(["uezono", "dr_charcoal", "sensu"].map(judge => judgeDeductionReason(steady, judge).item), ["taste", "heat", "smoke"]);
 assert.equal(judgeDeductionReason(steady, "dr_charcoal").text, JUDGE_DEDUCTION_LINES.dr_charcoal.heat);
@@ -71,7 +71,7 @@ assert.equal(judgeDeductionReason(steady, "dr_charcoal").text, JUDGE_DEDUCTION_L
 const broken = { ...sharp, parts: { ...sharp.parts, care1: 10 } };
 assert.deepEqual(new Set(["uezono", "dr_charcoal", "sensu"].map(judge => judgeDeductionReason(broken, judge).item)), new Set(["care1"]));
 assert.equal(new Set(["uezono", "dr_charcoal", "sensu"].map(judge => judgeDeductionReason(broken, judge).text)).size, 3);
-// 穴を開けた台（第2章以降）は、千須の見る所に穴が入る。
+// 穴を開けた台（第2章以降）は、千翠の見る所に穴が入る。
 const holed = { chapter: 2, mode: "tournament", parts: { holes: 60, heat: 100, shisha: 82, care1: 100, care2: 100 }, stats: standardCup };
 assert.equal(judgeDeductionReason(holed, "sensu").item, "holes");
 assert.equal(judgeDeductionReason(holed, "uezono").item, "taste");

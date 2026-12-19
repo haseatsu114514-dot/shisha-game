@@ -27,7 +27,7 @@ const ACCOUNTS = {
   naru: { name: "鳴切亮太", icon: "naru-private.png" },
   minto: { name: "みんと＠PEPPERMINT", icon: "minto-b.png" },
   rio: { name: "rio.", icon: "rio-a.png" },
-  tsumugi: { name: "猫洞つむぎ", icon: "tsumugi-a.png" },
+  tsumugi: { name: "棘つむぎ", icon: "tsumugi-a.png" },
 };
 // スタンプ・画像（remake/data/manifest.json の limeMedia のうち、この試作に出る物）
 const MEDIA = {

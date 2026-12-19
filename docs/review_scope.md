@@ -1,7 +1,7 @@
 # レビュー対象範囲（矛盾・改行・セリフ点検用）
 
 AI（Claude / GLM 等）や人間がこのリポジトリを「矛盾点・改行・ストーリー・セリフ」で
-見渡すときの**対象範囲と除外リスト**（2026-10-30 更新）。旧 `web/`・Godot版は削除済み（AGENTS.md「Git Safety」を参照）。
+見渡すときの**対象範囲と除外リスト**（2026-10-30 更新）。旧 `web/`・Godot版は削除済み（`project.godot` が残るcheckoutは `tools/check_git_safety.sh` が検出する）。
 レビューは **`remake/` ＋ `data/` ＋ `brand/` が唯一の正史** という前提で行う。
 
 目的:
@@ -16,7 +16,7 @@ AI（Claude / GLM 等）や人間がこのリポジトリを「矛盾点・改�
 |---|---|---|---|
 | **コア（最小）** | `data/dialogue/**` ＋ `brand/story_and_structure.md` ＋ `brand/character_profiles.md` | ~230k | 台詞・ストーリー構成・キャラ設定の「正」 |
 | 標準（実物） | ＋ `data/*.json`（characters / flavors / equipment 等）＋ `remake/js/` | ~375k | 実際にプレイされるブラウザ版の挙動・データ |
-| 仕様照合（必要時のみ） | ＋ `docs/master_spec.md` ＋ `docs/owner_requests.md` | +数十k | 仕様・要望台帳と突き合わせるとき |
+| 仕様照合（必要時のみ） | `docs/master_spec.md`・`docs/owner_requests.md` の、題材で検索した節だけ | 節ごと数k | 正本と現行コードが食い違うときだけ（[開く条件](current_documentation_guide.md#同じ事実を何か所でも確かめない)）。台帳は全体で約70万字あるので丸ごと読まない |
 
 ヒント:
 - 純粋な「セリフの改行・字数（吹き出し溢れ）」は `data/dialogue/**` だけ見ればよい。

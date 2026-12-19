@@ -207,7 +207,6 @@ await suite('craft-phone-layout', async check => {
     const row = await page.evaluate(() => ['.pull-summary', '[data-test="pull-serve"]', '[data-test="pull-stop"]'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right]; }));
     assert(row[0][1] <= row[1][0] + 1 && row[1][1] <= row[2][0] + 1, `吸い出しの下の列が横に重ならない: ${JSON.stringify(row)}`);
     if (grown) { // ズボーは「吸う」の上。状態の札はつぶれない。
-      assert.equal(await page.locator(t('pull-blind')).count(), 0, 'リハーサルでは味の名前を伏せるボタンを出さない');
       const tier = await page.evaluate(() => Object.fromEntries(['.pull-summary', '[data-test="pull-stop"]', '[data-test="pull-deep"]', '.pull-dial']
         .map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [s, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width }]; })));
       assert(tier['[data-test="pull-deep"]'].bottom <= tier['[data-test="pull-stop"]'].top + 1, `ズボーは上の段: ${JSON.stringify(tier)}`);

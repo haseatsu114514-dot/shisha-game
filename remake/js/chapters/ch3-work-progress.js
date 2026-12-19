@@ -79,13 +79,18 @@ export async function runChapterThreeService(value, { read, adjust, save, isCurr
 
 /**
  * 台本の分岐を、保存に残る実体験だけで差し込む。読み取るだけでは保存を変えない。
- * 差し込む場所は台本の行の id で決める（BLC04）: before は id "ch3_work_echo" の行の直後、綾取の一台の記録（serviceNote）は
+ * 差し込む場所は台本の行の id で決める（BLC04）: before は id "ch3_work_echo" の行の直後、洞吹の一台の記録（serviceNote）は
  * id "ch3_service_note" の行の直後、作戦のメモ（notes）は id "ch3_work_notes" の行の直後。印の無い台本では場面の頭に足す。
  * 以前は before を必ず頭に足していたので、返事が問いより先に出る・合図の前に内心が出る、という順番のずれがあった。
  */
 export function chapterThreeWorkDialogue(value, source) {
   const record = chapterThreeWork(value), service = chapterThreeService(value);
   const branch = key => source.branches?.[key] || [];
+  // mukaiの寄り道は昼も夜も選べる。時計と出だしが合わない時だけ、回想の一行と冒頭の窓の明るさを替える（#5589）。
+  if (source.dialogue_id === "ch3_mukai_breaker" && value.slot === 0)
+    return { ...source, bgTime: "night", lines: [...branch("recall_night"), ...source.lines] };
+  if (source.dialogue_id === "ch3_mukai_wrong_beans" && value.slot === 1)
+    return { ...source, bgTime: "day", lines: [...branch("recall_morning"), ...source.lines] };
   let before = [], notes = [], serviceNote = [];
   if (source.dialogue_id === "ch3_daily_cup_1" && ["tea", "sit"].includes(record?.rest))
     before = branch(`rest_${record.rest}_echo`);

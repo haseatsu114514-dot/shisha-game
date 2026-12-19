@@ -49,7 +49,7 @@ for (const [round, quality] of [95,30,98,96].entries()) {
       assert(last.points[last.first] >= last.points[last.second]);
       assert.equal(gained[last.second], Math.max(...recipients.filter(id => id !== last.first).map(id => gained[id])));
     }
-    if (judge === "sensu" && round === 0) assert.deepEqual(gained, {}, "千須は序盤を見送る");
+    if (judge === "sensu" && round === 0) assert.deepEqual(gained, {}, "千翠は序盤を見送る");
   }
   const once = copy(p.votes), onceLast = copy(p.lastVotes); assert.equal(castVotes(p,round,quality),false);
   assert.deepEqual(p.votes,once); assert.deepEqual(p.lastVotes,onceLast);

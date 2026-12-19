@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { backupLabel, backupStatus, cardSession, finishBackup, pendingBackup } from "../js/core/backup-status.js";
+import { backupLabel, backupStatus, cardSession, finishBackup, guidePending, needsGuide, pendingBackup } from "../js/core/backup-status.js";
 import { bindDevice, cardApi, newSecret, uploadCard } from "../js/core/recovery-client.js";
 
 function device() {
@@ -23,6 +23,15 @@ test("後から終わった古い通信で未送信を消さず、再試行ま�
   assert.equal(finishBackup(latest.token), true);
   assert.match(backupLabel(), /バックアップ済み/);
   assert.equal(pendingBackup().protect, false);
+});
+
+test("初回案内は未表示の確認だけでは消費されず、表示の確定で一度だけになる（#5640）", () => {
+  device();
+  assert.equal(guidePending(), true);
+  assert.equal(guidePending(), true); // 確認だけでは印が付かない＝出す場所を後から選べる
+  assert.equal(needsGuide(), true);
+  assert.equal(guidePending(), false);
+  assert.equal(needsGuide(), false);
 });
 
 test("配備前はカード API 無効。保存中に端末の鍵が変わっても上書きしない", async t => {

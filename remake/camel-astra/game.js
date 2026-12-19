@@ -60,9 +60,11 @@ export function mountRace(host, options = {}) {
   const style = document.createElement("link");
   // Shadow DOM 内の CSS が届くまで、各画面が同時に表示されるのを防ぐ。
   node.style.visibility = "hidden";
-  style.onload = style.onerror = () => node.style.removeProperty("visibility");
   style.rel = "stylesheet";
   style.href = stylesheet ?? assets("style.css");
+  const reveal = () => node.style.removeProperty("visibility");
+  if (options.watchStyle) options.watchStyle(style, reveal);
+  else style.onload = style.onerror = reveal;
   const resultStyle = style.cloneNode();
   resultStyle.href = assets("result.css") + new URL(style.href).search;
   root.innerHTML = view;

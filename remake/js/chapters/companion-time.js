@@ -35,11 +35,11 @@ export function companionTimeScene(value = state) {
   const { read } = record(value);
   return COMPANION_TIME_SCENES[id].find(scene => !read.includes(scene)) || null;
 }
-/** いま宿で「（名前）と過ごす（同行）」を選べるか。第4章・今日まだ過ごしていない・台本が読めている時。 */
+/** いま宿で「（名前）と過ごす（同行）」を選べるか。第4章・今日まだ過ごしていない時。台本は選んでから読む。 */
 export function companionTimeOpen(value = state) {
   if (value?.chapter !== 4 || value.flags?._story_shuraba_unresolved) return false;
   const scene = companionTimeScene(value);
-  return !!scene && record(value).day !== value.day && !!DB.dialogues[scene]?.lines?.length;
+  return !!scene && record(value).day !== value.day;
 }
 
 /**
@@ -50,6 +50,7 @@ export async function spendCompanionTime({ read }) {
   const owner = state;
   if (!companionTimeOpen(owner)) return false;
   const id = companionLover(owner), scene = companionTimeScene(owner);
+  if (!DB.dialogues[scene]?.lines?.length) return false;
   const day = owner.day;
   await prepareLoveAffinity([id]);
   if (state !== owner || owner.day !== day || !companionTimeOpen(owner) || companionTimeScene(owner) !== scene) return false;

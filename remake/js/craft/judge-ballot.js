@@ -322,7 +322,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
       const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
       const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === 4;
-      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……票は、一口吸ってからだ。";
+      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
       else {
         const draw = ballotDrawComment(judge, round, craft, to, finalOnly);
         const phrase = draw || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);

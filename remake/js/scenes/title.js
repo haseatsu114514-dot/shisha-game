@@ -6,7 +6,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { DB, bgUrl } from "../core/data.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { galleryEntries, galleryStats } from "../core/gallery-catalog.js";
-import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withScenePreparation } from "../core/ui.js";
+import { layers, showScreen, setBg, smokeWipe, titleStartFade, modal, toast, withFirstChapterLoading } from "../core/ui.js";
 import { peekPreviousSaveEntry, peekInterruptedSaveEntry, peekResumeSaveEntry, newGame, config, saveConfig, SAVE_SLOTS } from "../core/state.js";
 import { CYCLE_META_KEY, readCycleMeta } from "../core/cycle-meta.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
@@ -17,11 +17,11 @@ import { openExtra, extraPlayedNow } from "./extra.js";
 import { extraUnlocked } from "../core/extra-games.js";
 import { loadWithRecovery, saveHeadline } from "./saves.js";
 import { pickTitleArt, prepareTitleArt } from "./title-art.js";
-import { fullscreenButton, openSaveTransfer } from "./save-transfer.js";
+import { fullscreenAction, fullscreenButton, openSaveTransfer } from "./save-transfer.js";
 
 async function loadFirstChapter() {
   try {
-    return await withScenePreparation(import("../chapters/ch1.js"));
+    return await withFirstChapterLoading(import("../chapters/ch1.js"));
   } catch {
     toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
     return null;
@@ -587,18 +587,59 @@ export async function openConfig(opts = {}) {
   const persist = () => {
     if (document.body?.dataset?.screen !== "preview") saveConfig();
   };
+  const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
+  const setVolume = (key, value) => { config[key] = value; applyVolumes(); persist(); opts.onChange?.(key, config[key]); };
+  const toggleMute = () => { config.mute = !config.mute; delete config.muted; applyVolumes(); persist(); opts.onChange?.("mute", config.mute); };
+  const setReduceShake = (on) => { config.reduceShake = on; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); };
+  const setShortSeen = (on) => {
+    config.shortSeen = on;
+    config.fastDaily = on;
+    persist();
+    opts.onChange?.("shortSeen", config.shortSeen);
+    opts.onChange?.("fastDaily", config.fastDaily);
+  };
+  // 段ボタンの選び方（#2857）。保存キーと値は旧 <select> と同じ。
+  const SPEEDS = [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]];
+  const segs = [
+    { label: "文字の速さ", test: "cfg-text-speed", choices: SPEEDS, current: () => String(config.textSpeed), pick: (v) => setConfig("textSpeed", Number(v)) },
+    { label: "自動送りの速さ", test: "cfg-auto-speed", choices: SPEEDS, current: () => String(config.autoSpeed), pick: (v) => setConfig("autoSpeed", Number(v)) },
+    { label: "スキップする文章", test: "cfg-skip-mode", choices: [["seen", "読んだ文だけ"], ["all", "すべて"]],
+      current: () => config.skipSeenOnly ? "seen" : "all", pick: (v) => setConfig("skipSeenOnly", v === "seen") },
+  ];
+  const options = [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }];
+  // 縦だけの時は横の設定の部品を作らず、中身（見出し・行・今の値・押した時）を縦のシート（looks/vertical/sheet-mirror.js）へ渡す（#5702）
+  if (portraitOnly()) {
+    const full = fullscreenAction();
+    const range = (key, test) => ({ test, min: 0, max: 1, step: 0.05, value: () => config[key], set: (v) => setVolume(key, v) });
+    return modal({
+      title: "設定",
+      verticalSheet: { form: "cfg", items: [
+        { heading: "音" },
+        { label: "ミュート（すべての音を消す）", toggle: { className: "cfg-mute", test: "cfg-mute", name: "ミュート", pressed: () => !!config.mute, run: toggleMute } },
+        { label: "BGM 音量", range: range("bgmVolume", "cfg-bgm-volume") },
+        { label: "効果音 音量", range: range("seVolume", "cfg-se-volume") },
+        { heading: "文字と演出" },
+        ...segs.map((seg) => ({ label: seg.label, seg })),
+        { label: "揺れ・閃光を減らす", check: { test: "cfg-reduce-shake", checked: () => !!config.reduceShake, set: setReduceShake } },
+        { label: "一度見た演出を短く", check: { test: "cfg-short-seen", checked: () => !!(config.shortSeen || config.fastDaily), set: setShortSeen } },
+        ...(full ? [{ heading: "画面" }, { label: "画面いっぱいに広げる", button: { className: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
+      ] },
+      options, className: "cfg-modal", confirmSe: "uiDecide",
+    });
+  }
   const row = (label, input) => el("label.cfg-row", [el("span", { text: label }), input]);
   const range = (key, min, max, step, test) =>
     el("input", {
       type: "range", min, max, step, value: config[key],
       dataset: { test },
-      oninput: (e) => { config[key] = Number(e.target.value); applyVolumes(); persist(); opts.onChange?.(key, config[key]); },
+      oninput: (e) => setVolume(key, Number(e.target.value)),
     });
-  // 段ボタン（#2857）。押せる部品を大きくするため <select> から置き換えた。保存キーと値は旧 <select> と同じ。
+  // 段ボタン（#2857）。押せる部品を大きくするため <select> から置き換えた。
   // label で包むと文言のタップが先頭の段に当たるので、行は div にして段の組へ名前を付ける。
-  const segRow = (label, test, choices, current, pick) => {
+  const segRow = ({ label, test, choices, current, pick }) => {
+    const now = current();
     const buttons = choices.map(([value, text]) => el("button.cfg-seg-btn", {
-      type: "button", role: "radio", value, text, "aria-checked": String(value === current),
+      type: "button", role: "radio", value, text, "aria-checked": String(value === now),
       onclick: () => {
         if (pick(value) === false) return;
         for (const b of buttons) b.setAttribute("aria-checked", String(b.value === value));
@@ -606,28 +647,15 @@ export async function openConfig(opts = {}) {
     }));
     return el("div.cfg-row", [el("span", { text: label }), el("div.cfg-seg", { role: "radiogroup", "aria-label": label, dataset: { test } }, buttons)]);
   };
-  const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
-  const speed = segRow("文字の速さ", "cfg-text-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
-    String(config.textSpeed), (v) => setConfig("textSpeed", Number(v)));
-  const autoSpeed = segRow("自動送りの速さ", "cfg-auto-speed", [["1", "おそい"], ["2", "ふつう"], ["3", "はやい"]],
-    String(config.autoSpeed), (v) => setConfig("autoSpeed", Number(v)));
-  const skipMode = segRow("スキップする文章", "cfg-skip-mode", [["seen", "読んだ文だけ"], ["all", "すべて"]],
-    config.skipSeenOnly ? "seen" : "all", (v) => setConfig("skipSeenOnly", v === "seen"));
   const reduceShake = el("input", {
     type: "checkbox", dataset: { test: "cfg-reduce-shake" },
-    onchange: (e) => { config.reduceShake = e.target.checked; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); },
+    onchange: (e) => setReduceShake(e.target.checked),
   });
   reduceShake.checked = !!config.reduceShake;
   const shortSeen = el("input", {
     type: "checkbox",
     dataset: { test: "cfg-short-seen" },
-    onchange: (e) => {
-      config.shortSeen = e.target.checked;
-      config.fastDaily = e.target.checked;
-      persist();
-      opts.onChange?.("shortSeen", config.shortSeen);
-      opts.onChange?.("fastDaily", config.fastDaily);
-    },
+    onchange: (e) => setShortSeen(e.target.checked),
   });
   // 既存端末の片方だけオンの値は開いただけでは変えず、操作時に両方へ反映する。
   shortSeen.checked = !!(config.shortSeen || config.fastDaily);
@@ -636,10 +664,9 @@ export async function openConfig(opts = {}) {
     type: "button", dataset: { test: "cfg-mute" }, "aria-label": "ミュート", "aria-pressed": String(!!config.mute),
     text: config.mute ? "🔇" : "🔊",
     onclick: (e) => {
-      config.mute = !config.mute; delete config.muted; applyVolumes(); persist();
+      toggleMute();
       e.currentTarget.setAttribute("aria-pressed", String(config.mute));
       e.currentTarget.textContent = config.mute ? "🔇" : "🔊";
-      opts.onChange?.("mute", config.mute);
     },
   });
   const fullscreen = fullscreenButton();
@@ -653,14 +680,12 @@ export async function openConfig(opts = {}) {
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
       row("効果音 音量", range("seVolume", 0, 1, 0.05, "cfg-se-volume")),
       heading("文字と演出"),
-      speed,
-      autoSpeed,
-      skipMode,
+      ...segs.map(segRow),
       row("揺れ・閃光を減らす", reduceShake),
       row("一度見た演出を短く", shortSeen),
       ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
     ]),
-    options: [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }],
+    options,
     className: "cfg-modal",
     confirmSe: "uiDecide",
   });

@@ -50,10 +50,10 @@ const values = {
     queue: JSON.parse(JSON.stringify(state.deferredNightEvents || [])), appointment: state.pendingInvite ? { ...state.pendingInvite } : null }),
     STAT_KEYS: ["technique", "sense", "guts", "charm", "insight"], STAT_JA: { technique: "技術", sense: "センス", guts: "根性", charm: "魅力", insight: "洞察" },
     markMet: (id) => state.met[id] = true, loadFromSlot: () => false, requestResumeOnBoot: noop },
-  "ui.js": { withScenePreparation: task => task, imageReady: async () => false, layers: { fx: { append: noop }, modal: elem() }, dropRetired: noop, gainCard: noop, dayCard: async () => {}, modal: async (opts) => { guards.push(state.stamina); guardBodies.push(opts.body); return decisions.length ? decisions.shift() : true; },
+  "ui.js": { withSceneLoading: task => task, withScenePreparation: task => task, imageReady: async () => false, layers: { fx: { append: noop }, modal: elem() }, dropRetired: noop, gainCard: noop, dayCard: async () => {}, modal: async (opts) => { guards.push(state.stamina); guardBodies.push(opts.body); return decisions.length ? decisions.shift() : true; },
     toast: noop, fadeBlack: async (mid) => mid?.(), dayTurn: async (mid) => { const info = await mid?.(); dawns.push({ ...info, absoluteDay: state.day, hudLeft: values["hud.js"].daysLeft() }); }, bannersIdle: async () => {}, setBg: noop, refreshWeather: noop },
   "transitions.js": { refreshPlaceCue: noop },
-  "data.js": { sceneBg: () => ({}), DB: db, loadCinemaDialogue: async () => db, loadLoverEvents: async () => db, bgUrl: (ref) => ref, displayName: id => id }, "saves.js": { saveFlow: async () => {}, loadFlow: async () => {} },
+  "data.js": { sceneBg: () => ({}), DB: db, loadDeferredDialogues: async () => db, loadCinemaDialogue: async () => db, loadLoverEvents: async () => db, bgUrl: (ref) => ref, displayName: id => id }, "saves.js": { saveFlow: async () => {}, loadFlow: async () => {} },
   "audio.js": { SE: { select: noop, cancel: noop }, playBgm: noop },
   "engine.js": { isPlaying: () => false, play: async (id) => { played.push(id); return { id, visited: [id] }; } },
   "hud.js": { initHud: noop, showHud: noop, updateHud: noop, daysLeft: () => modules.get("chapter-clock.js").namespace.chapterDaysLeft(state), setPhoneBadge: noop, presentSleepRecovery: async () => {} },
@@ -73,7 +73,7 @@ const values = {
   "status.js": { openStatus: async () => {} }, "menu.js": { openMenu: async () => null }, "reel.js": { onAction: noop, presentNow: async () => {}, installReel: noop, changeSetting: () => false },
   // はじめてのアワード（AWD31。地図に戻った時に出す）。アワードは remake/test/awards.mjs と look_vertical の award-* で確かめる
   "awards.js": { grantAward: noop }, "awards-data.js": { FIRST_AWARD: "first_entry" },
-  "romance.js": { maybeConfession: async () => false, playDate: async () => {} },
+  "romance.js": { maybeConfession: async () => false, playDate: async () => {}, firstLoverDateSeen: () => false },
   "samechan-date.js": { samechanDateReady: () => false, playSamechanDate: async () => ({ done: false, spent: 0 }) },
   "bond-after.js": { bondAfterNext: () => null, markBondAfterRead() {}, loadBondAfterScenes: async () => {} },
   "bonds.js": { afterStory: async () => {}, isFinaleEvent: () => false, playFinale: async () => {}, isFriendEvent: () => false, playFriendHangout: async () => {},
@@ -82,7 +82,7 @@ const values = {
   "samechan.js": { syncSamechanKnowledge: noop, visitSamechan: async () => false, samechanSpot: () => null, samechanVisitDialogue: () => null },
   "tetsuko-souvenirs.js": { shareCatSouvenir: async () => false, pendingCatSouvenir: () => null }, // 猫の土産話（#4935）はこの検査の対象外
 };
-const files = { "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };
+const files = { "module-loading.js": "core", "asset-version.js": "core", "portrait-resolver.js": "core", "chapter-features.js": "core", "stat-step-tables.js": "core", "cinema.js": "daily", "cinema-discovery.js": "core", "affinity-stages.js": "core", "travel-budget.js": "core", "city-locations.js": "core", "trpg-discovery.js": "core", "ryuji-visit.js": "core", "tsumugi-schedule.js": "daily", "axe-bar-discovery.js": "core", "cafe-ideas.js": "daily", "spot-hours.js": "daily", "axe-bar-data.js": "daily", "chapter-clock.js": "core", "stats.js": "core", "growth.js": "core", "growth-board-data.js": "core", "growth-color.js": "core", "play-mastery.js": "core", "play-tiers.js": "core", "rules.js": "core", "condition.js": "core", "illness.js": "core", "bus.js": "core", "story-knowledge.js": "core", "trpg.js": "daily", "spots.js": "daily", "spot-encounters.js": "daily", "calendar.js": "daily", "battle-trial.js": "daily", "taste-distant.js": "daily", "ch3-scenes.js": "chapters", "invitations.js": "daily", "lime-pacing.js": "daily", "night-events.js": "daily", "minigame-styles.js": "minigames" };
 
 const modules = new Map(), pending = new Map();
 function load(name) {

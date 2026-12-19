@@ -12,6 +12,9 @@ async function prepare(page) {
     const core = await import("./js/core/state.js");
     const vn = await import("./js/vn/engine.js");
     core.newGame(); core.state.flags._qa_preserved = true; core.state.stats.charm = 19;
+    // ゲーム開始時に先読みが終わっていなければ同じ台本の取得が走る。
+    // 正規の台本追加を完了させてから、開発ツールがDB全体を書き換えないことを記録する。
+    await (await import("./js/core/data.js")).loadDeferredDialogues();
     core.save();
     for (const slot of core.SAVE_SLOTS.filter(slot => !slot.auto)) core.saveToSlot(slot.key);
     localStorage.setItem(core.CONFIG_KEY, JSON.stringify({ textSpeed: 4, bgmVolume: 0.2 }));

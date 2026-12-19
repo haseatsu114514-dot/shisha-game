@@ -3,6 +3,8 @@
 // CSS・Web Animations の再生速度をまとめて rate 倍にする。音（BGM・効果音）の高さと長さは変えない。
 // ?debug=1 の時だけ debug-panel.js から読み込まれる。リリース前に remake/js/dev/ ごと消す。
 
+import { registerTimeWarpTimeout } from "../core/module-loading.js";
+
 const real = {
   setTimeout: window.setTimeout.bind(window),
   setInterval: window.setInterval.bind(window),
@@ -30,7 +32,9 @@ export function installTimeWarp() {
   installed = true;
   performance.now = virtualNow;
   Date.now = () => Math.round(virtualNow() + dateOffset);
-  window.setTimeout = (fn, ms = 0, ...args) => real.setTimeout(fn, Math.max(0, Number(ms) || 0) / rate, ...args);
+  const warpedSetTimeout = (fn, ms = 0, ...args) => real.setTimeout(fn, Math.max(0, Number(ms) || 0) / rate, ...args);
+  registerTimeWarpTimeout(warpedSetTimeout, real.setTimeout);
+  window.setTimeout = warpedSetTimeout;
   window.setInterval = (fn, ms = 0, ...args) => real.setInterval(fn, Math.max(1, (Number(ms) || 0) / rate), ...args);
   window.requestAnimationFrame = callback => real.raf(() => callback(virtualNow()));
   // スクリプトで作るアニメーションにも、生成直後に同じ速さを当てる

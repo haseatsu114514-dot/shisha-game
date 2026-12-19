@@ -105,6 +105,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
+/* 縦は背景の上、立ち絵・地図ピンの下。窓だけは背景と同じ cover の切り抜き面を使う。 */
+.vt-weather { position: absolute; inset: 0; pointer-events: none; contain: layout style paint; }
+.vt-bg:has(> .vt-weather[data-mode="indoor"]) { container-type: size; overflow: clip; }
+.vt-weather[data-mode="indoor"] {
+  inset: var(--glass-y) auto auto var(--glass-x);
+  width: max(100cqw, 100cqh * 16 / 9);
+  height: max(100cqh, 100cqw * 9 / 16);
+  translate: calc(0% - var(--glass-x)) calc(0% - var(--glass-y));
+}
 .vt-bgimg.black { background: #000; }
 /* 共通の静止背景・地図の下地を外枠へ写すときも、絵ではなく共通の暗色にする（紫タイル廃止）。 */
 .vt-bgimg.common { background-color: var(--ink); background-image: var(--common-pattern); background-position: center; background-size: auto; background-repeat: no-repeat; }
@@ -125,12 +134,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   mask-image: linear-gradient(transparent, #000 14%, #000 89%, transparent);
 }
 .vt-bgimg.kemuriya { bottom: 8%; mask-image: linear-gradient(#000 89%, transparent); }
-/* EDEN の初来店では左の壁から奥の壁までを入れ、リンゴの額を二つ見せる。 */
-.vt-bgimg.eden-first-visit {
-  bottom: auto; height: min(100%, calc(38 * var(--u)));
-  background-size: 175% auto; background-position: left top;
-  mask-image: linear-gradient(#000 78%, transparent);
-}
 .vt-opening { position: absolute; inset: auto; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--opening-scale)); }
 .vt-opening.tonari-opening[data-shot="counter"] {
   left: 100%; top: 43%; transform-origin: right center;
@@ -183,9 +186,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* ───────── 立ち絵と一枚絵 ───────── */
 /* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
-   既定は「よく動く」（4.2s・-0.6%・1.011）。デバッグメニューで <html> に .vt-breath-calm を付けると「落ち着いた」（6.4s・-0.28%・1.005）へ切り替える。 */
+   動きは「よく動く」（4.2s・-0.6%・1.011）で確定（2026-12-19 オーナー。デバッグで比べた「落ち着いた」は削除）。 */
 :root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
-:root.vt-breath-calm { --vt-breath-name: vt-breathe-calm; --vt-breath-name-flip: vt-breathe-calm-flip; --vt-breath-dur: 6.4s; }
 .vt-actors { position: absolute; inset: 0; }
 .vt-actor { --vt-actor-breath: var(--vt-breath-name); position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite; }
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
@@ -198,8 +200,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
 @keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
 @keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
-@keyframes vt-breathe-calm { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.28%; scale: 1.005; } }
-@keyframes vt-breathe-calm-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.28%; scale: -1.005 1.005; } }
 /* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
 .vt-scent { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
@@ -707,6 +707,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
   background: radial-gradient(ellipse at 50% 42%, #3a2d55 0, #1d1529 55%, #110c18 100%); animation: vt-map-wait 1.2s ease-in-out infinite alternate; }
 @keyframes vt-map-wait { from { opacity: 0.55; } to { opacity: 1; } }
 .vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
+.vt-map.rain .vt-map-img { filter: saturate(.65) brightness(.87); }
+.vt-map:not(.overview) .vt-weather { mask-image: linear-gradient(#000 74%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
 .vt-map.overview .vt-map-pan { box-shadow: 0 0 0 4px #ffffff59, 0 30px 60px #000c; }
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
@@ -822,11 +824,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
   box-shadow: 0 1px 3px #1b1228dd;
 }
 .vt-map[data-region="dubai"].overview .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) .vt-pin-faces { display: none; }
-.vt-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='140'><g stroke='white' stroke-opacity='0.6' stroke-width='1.1' stroke-linecap='round'><line x1='12' y1='4' x2='8' y2='24'/><line x1='54' y1='38' x2='50' y2='58'/><line x1='82' y1='84' x2='78' y2='104'/><line x1='30' y1='98' x2='26' y2='118'/><line x1='68' y1='122' x2='65' y2='136'/></g></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='130' height='200'><g stroke='white' stroke-opacity='0.35' stroke-width='0.9' stroke-linecap='round'><line x1='20' y1='20' x2='17' y2='36'/><line x1='96' y1='70' x2='93' y2='86'/><line x1='60' y1='140' x2='57' y2='156'/></g></svg>");
-  background-size: calc(9 * var(--u)) calc(14 * var(--u)), calc(13 * var(--u)) calc(20 * var(--u)); }
-.vt-map.rain .vt-rain { opacity: 0.55; animation: vt-rain 0.7s linear infinite; }
-@keyframes vt-rain { from { background-position: 0 0, 0 0; } to { background-position: 0 calc(14 * var(--u)), 0 calc(20 * var(--u)); } }
 .vt-guide { margin: 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.3 * var(--u)); border: calc(0.1 * var(--u)) solid #ffe2a680; border-radius: calc(1.4 * var(--u)); font-size: calc(1.35 * var(--u)); font-weight: 700; line-height: 1.45; color: #fff3d6; background: #241708d9; box-shadow: 0 calc(0.4 * var(--u)) var(--u) #0008; }
 .vt-guide[hidden] { display: none; }
 .vt-map-actions { margin: 0 0 calc(0.8 * var(--u)); }

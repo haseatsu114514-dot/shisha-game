@@ -39,6 +39,8 @@ export const CH3_AFTERMATH_DETOURS = Object.freeze([
   // ヴォルクとLIMEを交換する（#2028）。大会前の寄り道と同じく、四度目の来店の後・♥2で（ヴォルクの締めくくりの条件）。
   { id: "ch3_volk_lime", file: "ch3_volk", label: "持ってきたメモ", location: "鉄の煙", bg: "bg_volk_shop", met: ["volk"],
     after: ["ch3_volk_fourth"], heart: { volk: 2 } },
+  { id: "ch3_volk_nightside", file: "ch3_volk", label: "昼の写真", location: "鉄の煙", bg: "bg_volk_shop", met: ["volk"],
+    after: ["ch3_volk_lime"], heart: { volk: 3 } },
   { id: "ch3_volk_fifth", file: "ch3_volk", label: "残る理由", location: "鉄の煙", bg: "bg_volk_shop", met: ["volk"],
     after: ["ch3_volk_lime"], heart: { volk: 4 } },
   { id: "ch3_volk_revisit", file: "ch3_volk", label: "残した一項", location: "鉄の煙", bg: "bg_volk_shop", met: ["volk"],
@@ -62,12 +64,14 @@ export const CH3_AFTERMATH_DETOURS = Object.freeze([
     met: ["steve"], heart: { steve: 1 } },
   { id: "ch3_steve_empty_seat", file: "ch3_rivals", label: "空の席の秒数", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["steve"], after: ["ch3_steve_two_timers"], heart: { steve: 3 } },
+  { id: "ch3_steve_smokehouse", file: "ch3_rivals", label: "蓋を開けるな", location: "Smoke & Glory", bg: "bg_steve_shop",
+    met: ["steve"], after: ["ch3_steve_empty_seat"], heart: { steve: 3 } },
   { id: "ch3_steve_tongs", file: "ch3_rivals", label: "トングの手前", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["steve"], after: ["ch3_steve_empty_seat"], heart: { steve: 4 } },
   { id: "ch3_steve_watch", file: "ch3_rivals", label: "伏せたタイマー", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["steve"], after: ["ch3_steve_tongs"], heart: { steve: 4 } },
-  // #3468 C案。スティーブが煙幕へピザを差し入れる短い別訪問。綾取の帰り支度が始まった頃（片づけの朝の前日）だけ。
-  // 窓の終わりは綾取の授業・締めくくりと同じなるへの報告まで（to）。好感度は動かさない。後日の一言は第4章のLIME。
+  // #3468 C案。スティーブが煙幕へピザを差し入れる短い別訪問。洞吹の帰り支度が始まった頃（片づけの朝の前日）だけ。
+  // 窓の終わりは洞吹の授業・締めくくりと同じなるへの報告まで（to）。好感度は動かさない。後日の一言は第4章のLIME。
   { id: "ch3_ayatori_steve_notes", file: "ch3_rivals", label: "読めない記号", location: "煙幕", bg: "bg_yohaku_shop",
     met: ["ayatori", "steve"], to: "ch3_naru_reconcile" },
   // #3468 H案。ましろ×ムカイさんの棚整理と、札が残る後日の一言。大会前に読めなかった分を同じ既読で順に。
@@ -97,8 +101,8 @@ export const CH3_AFTERMATH_DETOURS = Object.freeze([
     after: ["ch3_mashiro_doze"] },
   // #3468 G案。ムカイさん×ヨルの開店前の曲順。大会前に読めなかった時だけ、同じ既読で。台本は大会に触れない。好感度は動かさない。
   { id: "ch3_mukai_yoru_playlist", file: "ch3_mukai", label: "昼の曲順", location: "mukai", bg: "bg_mukai_shop", met: ["yoru"] },
-  // #3097 PR-H。綾取・スティーブ・ヴォルクの♥3の友人の外出。東京の日常ループでは LIME の誘い（lime_outing_<id>_1）の昼に行くが、
-  // LIME の交換が大会の直前（綾取は助言の後）や大会の後（ヴォルクは四度目の来店の後）になり誘いが届かないことが多いので、
+  // #3097 PR-H。洞吹・スティーブ・ヴォルクの♥3の友人の外出。東京の日常ループでは LIME の誘い（lime_outing_<id>_1）の昼に行くが、
+  // LIME の交換が大会の直前（洞吹は助言の後）や大会の後（ヴォルクは四度目の来店の後）になり誘いが届かないことが多いので、
   // 行かなかった分を帰る前に一度だけ読める。outing=その人の外出の印 _outing_done_<id>（済んだ保存と♥5の締めくくりの後は出さない。
   // 読んだら立て、後日の LIME lime_after_outing_<id> が届く）。条件は誘いと同じ（交換の場面の既読と♥3）。
   // 台本は大会と時間帯に触れないので、大会の前後どちらで読んでも通る。好感度は動かさない（誘いに乗った時の分は日常ループの約束の処理）。
@@ -135,7 +139,7 @@ export function availableAftermathDetours(value) {
 /**
  * 大会後の東京で、心得の盤で灯した授業を相談できる人と場所（SPEC 2.6・SBD61「灯したら、会える所で相談できる」）。
  * from〜to は CH3_AFTERMATH_SCENES の場面id（その場面を読む前の間だけ開く）。寄り道と同じく stage・日時は進めない。
- * 綾取は煙幕の片づけ（店を畳む朝）の前まで、ましろは閉店後の mukai（翌日の夜）だけ。
+ * 洞吹は煙幕の片づけ（店を畳む朝）の前まで、ましろは閉店後の mukai（翌日の夜）だけ。
  * スティーブの授業（ピザとシーシャの夜）はこの夜に開くので、なるへの報告を読んで開催の夜になったら出さない。
  */
 export const CH3_AFTERMATH_LESSONS = Object.freeze([
@@ -163,13 +167,13 @@ export function availableAftermathLessons(value, ready) {
 
 /**
  * 大会後の東京で読める締めくくり（IR22・#2028）。♥5に届いた次の来店が大会の後になった時も、帰る前に一度だけ読める
- * （台本は大会の前後で分かれる）。窓はそれぞれの授業と同じく、綾取・スティーブは煙幕の片づけ（店を畳む朝・その夜に
+ * （台本は大会の前後で分かれる）。窓はそれぞれの授業と同じく、洞吹・スティーブは煙幕の片づけ（店を畳む朝・その夜に
  * 地元へ帰る）の前まで、ヴォルクは片づけの朝まで。窓の終わりは daily/bonds.js の *_LAST_AFTERMATH_STAGE に写してある
  * （ch3_aftermath.mjs で照合）。
  * due(who) は daily/bonds.js の finaleDue（♥5・前提の場面・既読）。寄り道と同じく stage・日時は進めず、保存は変更しない。
  */
 export const CH3_AFTERMATH_FINALES = Object.freeze([
-  { who: "ayatori", file: "ch3_rivals", dialogue: "ch3_ayatori_bond_finale", label: "綾取に呼ばれる", place: "煙幕", bg: "bg_yohaku_shop",
+  { who: "ayatori", file: "ch3_rivals", dialogue: "ch3_ayatori_bond_finale", label: "洞吹に呼ばれる", place: "煙幕", bg: "bg_yohaku_shop",
     from: "ch3_mashiro_recovery", to: "ch3_naru_reconcile" },
   { who: "steve", file: "ch3_rivals", dialogue: "ch3_steve_bond_finale", label: "スティーブに呼ばれる", place: "Smoke & Glory",
     bg: "bg_steve_shop", from: "ch3_mashiro_recovery", to: "ch3_naru_reconcile" },

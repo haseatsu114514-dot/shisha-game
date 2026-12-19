@@ -123,19 +123,60 @@ export function weatherViewKind(background = "", scene = null) {
   return "street";
 }
 
-const OUTDOOR_DROP_COUNT = 54;
-const WINDOW_DROP_COUNT = 5;
-const OUTDOOR_RIPPLES = [
-  [14, 76], [27, 84], [39, 71], [52, 87],
-  [63, 74], [75, 82], [86, 69], [46, 79],
+// 天候抽選とは無関係な描画専用の系列。同じ場面に戻っても配置が飛ばず、乱数やセーブを消費しない。
+function rainPattern(seed) {
+  return (min, max) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return min + (max - min) * seed / 4294967296;
+  };
+}
+
+// 速さは遠景ほどゆっくり。地図はスクロールする絵の幅が画面の約2倍なので少し増やす。
+// 粒ごとに風向きに沿った長さ・初期位相を持たせる。描画中にJSで座標を更新しない。
+const RAIN_PLANES = [
+  { depth: "far", count: 24, mapCount: 32, length: 17, seconds: 1.14 },
+  { depth: "mid", count: 21, mapCount: 31, length: 26, seconds: 0.83 },
+  { depth: "near", count: 9, mapCount: 15, length: 39, seconds: 0.61 },
 ];
 
-/**
- * #weather レイヤーに雨粒・霧・水紋を構築する。
- * - 屋外は遠景(far)・中景(mid)・近景(near)の3層で奥行きを出し、地面の波紋と霧を添える。
- * - 室内は窓ガラス座標にクリッピングし、既存の1窓5粒契約を維持しつつ奥行きと非同期配置を与える。
- */
-export function renderWeatherLayer(host, scene, { sky = "day", view = "street", el } = {}) {
+function rainStreaks(node, pick, map, el) {
+  const wind = pick(5, 10);
+  for (const { depth, count, mapCount, length, seconds } of RAIN_PLANES) {
+    const n = map ? mapCount : count;
+    for (let i = 0; i < n; i++) {
+      const duration = seconds * pick(.87, 1.2);
+      node.append(el("i.weather-drop", { dataset: { depth }, style: {
+        left: `${((i + pick(-.3, 1.3)) * 100 / n).toFixed(2)}%`,
+        "--wind": `${(wind + pick(-2.4, 2.4)).toFixed(2)}deg`,
+        "--length": `${(length * pick(.72, 1.32)).toFixed(1)}px`,
+        "--satellite": `${pick(-34, 34).toFixed(1)}px`,
+        opacity: pick(.73, 1).toFixed(2),
+        animationDuration: `${duration.toFixed(3)}s`,
+        animationDelay: `${-pick(0, duration).toFixed(3)}s`,
+      } }));
+    }
+  }
+}
+
+// 輪の中心が着水点。駅は横断歩道、通りは手前の路面に寄せ、俯瞰地図の屋根には出さない。
+function rainContacts(node, pick, view, el) {
+  for (let i = 0; i < 9; i++) {
+    const x = (i + pick(.16, .84)) * 100 / 9;
+    const curb = view === "station" ? 67 : 77 - x * .12;
+    const y = pick(curb, 79);
+    const size = (y - 55) * pick(.92, 1.32);
+    const duration = pick(1.15, 1.95);
+    node.append(el("b.weather-ripple", { style: {
+      left: `${x.toFixed(1)}%`,
+      top: `${y.toFixed(1)}%`, width: `${size.toFixed(1)}px`,
+      animationDuration: `${duration.toFixed(2)}s`,
+      animationDelay: `${-pick(0, duration).toFixed(2)}s`,
+    } }));
+  }
+}
+
+/** 背景だけに描く。屋外は雨筋と霞、室内は指定された窓ガラスだけに水滴を置く。 */
+export function renderWeatherLayer(host, scene, { sky = "day", view = "street", pavement = view === "station", el } = {}) {
   if (!host || !el) return;
   host.replaceChildren();
   host.dataset.mode = scene?.mode || "none";
@@ -144,81 +185,33 @@ export function renderWeatherLayer(host, scene, { sky = "day", view = "street", 
   host.hidden = !scene;
   if (!scene) return;
 
+  const seed = view === "map" ? 175 : view === "station" ? 526 : 303;
+  const pick = rainPattern(seed + (sky === "night" ? 197 : 0));
   if (scene.mode === "outdoor") {
-    const node = el("div.weather-sheet.outdoor", {
-      dataset: { view, sky },
-      style: { "--rain-travel": "790px" },
-    });
+    const node = el("div.weather-sheet.outdoor", { dataset: { view, sky } });
     node.append(el("span.weather-mist", { "aria-hidden": "true" }));
-    for (let i = 0; i < OUTDOOR_DROP_COUNT; i++) {
-      const depth = i % 6 === 0 ? "near" : i % 2 === 0 ? "mid" : "far";
-      const left = ((i * 29 + (i % 3) * 17 + 7) % 98) + 1;
-      const len = depth === "near" ? 42 + (i % 3) * 6 : depth === "mid" ? 28 + (i % 4) * 4 : 18 + (i % 4) * 3;
-      const w = depth === "near" ? "2px" : depth === "mid" ? "1.6px" : "1.2px";
-      const alpha = depth === "near" ? (0.74 + (i % 3) * 0.05).toFixed(2)
-        : depth === "mid" ? (0.58 + (i % 3) * 0.05).toFixed(2)
-        : (0.40 + (i % 3) * 0.05).toFixed(2);
-      const dur = depth === "near" ? (0.50 + (i % 4) * 0.03).toFixed(2)
-        : depth === "mid" ? (0.64 + (i % 5) * 0.04).toFixed(2)
-        : (0.82 + (i % 5) * 0.05).toFixed(2);
-      const delay = -(((i * 11 + 3) % 23) * 0.045).toFixed(3);
-      node.append(el("i.weather-drop", {
-        dataset: { depth },
-        style: {
-          left: `${left}%`,
-          "--drop-len": `${len}px`,
-          "--drop-w": w,
-          "--drop-alpha": alpha,
-          animationDuration: `${dur}s`,
-          animationDelay: `${delay}s`,
-        },
-      }));
-    }
-    for (let i = 0; i < OUTDOOR_RIPPLES.length; i++) {
-      const [rx, ry] = OUTDOOR_RIPPLES[i];
-      node.append(el("b.weather-ripple", {
-        style: {
-          left: `${rx}%`,
-          top: `${ry}%`,
-          animationDuration: `${(1.35 + (i % 4) * 0.16).toFixed(2)}s`,
-          animationDelay: `${-((i * 0.23) % 1.4).toFixed(2)}s`,
-        },
-      }));
-    }
+    rainStreaks(node, pick, view === "map", el);
+    if (pavement && view !== "map") rainContacts(node, pick, view, el);
     host.append(node);
     return;
   }
 
-  scene.windows.forEach((windowRect, winIdx) => {
-    const node = el("div.weather-sheet.window", {
-      style: {
-        left: `${windowRect[0]}px`,
-        top: `${windowRect[1]}px`,
-        width: `${windowRect[2]}px`,
-        height: `${windowRect[3]}px`,
-        "--rain-travel": `${windowRect[3] + 60}px`,
-      },
-    });
-    for (let i = 0; i < WINDOW_DROP_COUNT; i++) {
-      const depth = i === 0 ? "near" : i <= 2 ? "mid" : "far";
-      const left = ((winIdx * 23 + i * 37 + 11) % 88) + 6;
-      const len = depth === "near" ? 28 : depth === "mid" ? 22 : 16;
-      const w = depth === "near" ? "1.6px" : depth === "mid" ? "1.3px" : "1px";
-      const alpha = depth === "near" ? "0.64" : depth === "mid" ? "0.50" : "0.35";
-      const dur = (0.58 + ((winIdx + i) % 5) * 0.08).toFixed(2);
-      const delay = -(((winIdx * 5 + i * 7) % 17) * 0.07).toFixed(2);
-      node.append(el("i.weather-drop", {
-        dataset: { depth },
-        style: {
-          left: `${left}%`,
-          "--drop-len": `${len}px`,
-          "--drop-w": w,
-          "--drop-alpha": alpha,
-          animationDuration: `${dur}s`,
-          animationDelay: `${delay}s`,
-        },
-      }));
+  // ガラスの座標は原画(1280x720)に対する比率。縦版では原画と同じ cover の面に載せる。
+  for (const [x, y, w, h] of scene.windows) {
+    const node = el("div.weather-sheet.window", { style: {
+      left: `${100 * x / 1280}%`, top: `${100 * y / 720}%`,
+      width: `${100 * w / 1280}%`, height: `${100 * h / 720}%`,
+    } });
+    for (let i = 0; i < 5; i++) {
+      const duration = pick(2.7, 5.8);
+      node.append(el("i.weather-drop", { style: {
+        left: `${(i * 18 + pick(6, 20)).toFixed(2)}%`,
+        "--length": `${pick(7, 20).toFixed(1)}px`,
+        opacity: pick(.45, .88).toFixed(2),
+        animationDuration: `${duration.toFixed(2)}s`,
+        animationDelay: `${-pick(0, duration).toFixed(2)}s`,
+      } }));
     }
     host.append(node);
-  });
+  }
 }

@@ -2,16 +2,19 @@
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
+import { renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
 import { useHudAction } from "../../daily/hud.js";
 import { mapDestinations, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { FIT_DAYS } from "../../core/illness.js";
+import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
+import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
@@ -61,9 +64,10 @@ const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.q
 function facilitySummary(category) {
   switch (category) {
     case "gym":
+      // 入会から半年無料。会員の運動で体力の上限が上がる（合わせて+5まで・core/stats.js・#5577）
       return state?.flags?._gym_member
-        ? `運動で魅力が伸びる。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
-        : "初回は会員登録。\n運動で魅力が伸びる。";
+        ? `${gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で経験値と体力がつく。" : "運動で経験値を獲得。"}\n${FIT_DAYS}日間、風邪をひきにくくなる。`
+        : "入会から半年無料。\n運動で経験値と体力がつく。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
     case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
@@ -207,8 +211,9 @@ export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
   const pins = el("div.vt-map-pins");
-  pan.append(mapImg, pins);
-  const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan, el("i.vt-rain", { "aria-hidden": "true" })]);
+  const rain = el("div.vt-weather", { "aria-hidden": "true", hidden: true });
+  pan.append(mapImg, rain, pins);
+  const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan]);
   const guide = el("div.vt-guide", { hidden: true, dataset: { test: "vt-map-guide" } });
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
@@ -823,8 +828,14 @@ export function createMapScene(frame) {
       const touched = revealTouched;
       revealTouched = false;
       if (!touched && view.isConnected && list.some((pin) => pin.id === last)) {
-        freshSpotId = last;
-        select(last);
+        // 強制目的地（配達・案内のピン）がある時は、演出が終わったら案内先へ戻す（#5645）。
+        // 案内先そのものが最後の解放スポットの時だけ、従来どおり NEW SPOT の見せ方にする。
+        const guided = list.find((pin) => pin.guide);
+        if (guided && guided.id !== last) select(guided.id);
+        else {
+          freshSpotId = last;
+          select(last);
+        }
       }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
@@ -843,7 +854,13 @@ export function createMapScene(frame) {
       if (sel) selectLive(sel);
       cam = null;
     }
-    view.classList.toggle("rain", map.dataset.rain === "true");
+    // 天気は地図側で確定済み。看板と操作の下に置き、行き先を選び直しても雨を再始動しない。
+    const rainy = map.dataset.rain === "true" && region !== "dubai";
+    const sky = rainy ? weatherSkyTone(art, map.dataset.night === "true" ? "night" : "") : "none";
+    if (rain.dataset.sky !== sky) {
+      view.classList.toggle("rain", rainy);
+      renderWeatherLayer(rain, rainy ? { mode: "outdoor" } : null, { sky, view: "map", el });
+    }
     // 案内（チュートリアルの一言）
     const guideText = textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
     guide.hidden = !guideText;
@@ -864,7 +881,7 @@ export function createMapScene(frame) {
     // 上の表示: 章・日付・レベル・体力・お金（VPL16）
     const gauge = growthEnabled() && state ? gaugeInfo(growthView()) : null;
     frame.setHud("map", {
-      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `DAY ${hud.day}${hud.night ? "・夜" : ""}` : "",
+      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `${chapterDayTitle(state)}${hud.night ? "・夜" : ""}` : "",
       level: gauge?.level || 0, xp: gauge?.now ?? 0,
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",

@@ -52,3 +52,8 @@ export function needsGuide() {
     return true;
   } catch { return false; }
 }
+
+/** 案内がまだ出ていないかだけを見る（印は付けない）。出す場所を選ぶ側が needsGuide で確定させる。 */
+export function guidePending() {
+  try { return !localStorage.getItem(GUIDE); } catch { return false; }
+}

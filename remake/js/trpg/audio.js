@@ -62,11 +62,11 @@ const SYNTH_SE_GAIN = Object.freeze({
   whoosh: 3.98,
 });
 
-export function createTrpgAudio(initialTheme = "harbor") {
+export function createTrpgAudio(initialTheme = "harbor", buffers = new Map()) {
   let context = null, master = null, sampleBus = null, bed = [], voices = new Set();
-  let bedBuffer = null, samples = null;
+  let bedBuffer = null, sampleLoad = null;
   let enabled = true, disposed = false, theme = initialTheme, bgmBefore, bgmTheme = null;
-  const buffers = new Map(), lastSample = new Map();
+  const lastSample = new Map();
   let synthGain = 1;
   const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
   function syncLevel() {
@@ -81,19 +81,31 @@ export function createTrpgAudio(initialTheme = "harbor") {
     syncLevel();
     return context;
   }
-  // 19本・約0.9MB の短いWAVを最初の操作で一度だけ読む。失敗した種類は合成音のまま。
+  // 19本を一斉に取りに行くと、遅い回線で絵本や立ち絵の通信枠まで塞いでしまう。
+  // 入店中は復帰した卓でもデコード済みの録音だけを再利用。未取得・取得失敗時は合成音で進める。
   function loadSamples() {
-    if (samples || !context?.decodeAudioData || typeof fetch !== "function") return samples;
-    const files = [...new Set(Object.values(TRPG_SE).flat())];
-    samples = Promise.all(files.map(async file => {
-      try {
-        const response = await fetch(new URL(file, SE_BASE));
-        if (!response.ok) return;
-        const buffer = await context.decodeAudioData(await response.arrayBuffer());
-        if (!disposed) buffers.set(file, buffer);
-      } catch { /* 合成音で続ける */ }
-    }));
-    return samples;
+    if (sampleLoad || disposed || !enabled || !seLevel() || !context?.decodeAudioData || typeof fetch !== "function") return;
+    sampleLoad = new AbortController();
+    const { signal } = sampleLoad;
+    const files = [...new Set(Object.values(TRPG_SE).flat())].filter(file => !buffers.has(file));
+    async function worker() {
+      while (files.length && !signal.aborted) {
+        const file = files.shift();
+        try {
+          const response = await fetch(new URL(file, SE_BASE), { signal, priority: "low" });
+          if (!response.ok || signal.aborted) continue;
+          const data = await response.arrayBuffer();
+          if (signal.aborted) return;
+          const buffer = await context.decodeAudioData(data);
+          if (!signal.aborted) buffers.set(file, buffer);
+        } catch { /* 合成音で続ける */ }
+      }
+    }
+    void worker();
+    if (!globalThis.navigator?.connection?.saveData) void worker();
+  }
+  function cancelSamples() {
+    sampleLoad?.abort(); sampleLoad = null;
   }
   function sample(kind, delay = 0, gain = 1) {
     const ready = (TRPG_SE[kind] || []).filter(file => buffers.has(file));
@@ -147,7 +159,7 @@ export function createTrpgAudio(initialTheme = "harbor") {
         await context.resume();
         loadSamples();
         if (!disposed && enabled) makeBed();
-      } else { stopBed(); if (context) await context.suspend(); }
+      } else { cancelSamples(); stopBed(); if (context) await context.suspend(); }
     } catch { enabled = false; stopBed(); }
     return enabled;
   }
@@ -208,11 +220,14 @@ export function createTrpgAudio(initialTheme = "harbor") {
   function play(kind = "tap") {
     if (disposed || !enabled || !Audio) return;
     // 卓の操作（クリック）の中で初めて鳴る時に、ここで音の準備をする。既定で音はON。
-    if (!context) { ensureContext(); context.resume?.().catch?.(() => {}); }
-    loadSamples(); syncLevel();
-    if (context.state !== "running") return;
-    synthGain = SYNTH_SE_GAIN[kind] ?? 1;
-    playCue(kind);
+    try {
+      if (!seLevel()) { cancelSamples(); syncLevel(); return; }
+      if (!context) { ensureContext(); context.resume?.()?.catch?.(() => {}); }
+      loadSamples(); syncLevel();
+      if (context.state !== "running") return;
+      synthGain = SYNTH_SE_GAIN[kind] ?? 1;
+      playCue(kind);
+    } catch { /* 端末が音声の作成・再生を拒んでも、次の操作（開始・進行・退出）は止めない。 */ }
   }
   function playCue(kind) {
     // Shaken in the hand, then two dice land on the tray: the landing matches the throw animation (780/850ms).
@@ -252,7 +267,7 @@ export function createTrpgAudio(initialTheme = "harbor") {
       bgm: TRPG_THEME_BGM[theme] || null, samples: buffers.size }),
     destroy() {
       if (disposed) return;
-      disposed = true; enabled = false; stopBed();
+      disposed = true; enabled = false; cancelSamples(); stopBed();
       if (bgmTheme !== null && currentBgm() === TRPG_THEME_BGM[bgmTheme]) playBgm(bgmBefore || null); // 入る前の曲へ戻す
       for (const n of voices) { try { n.stop(); } catch {} n.disconnect(); } voices.clear();
       document.removeEventListener("visibilitychange", visibility);

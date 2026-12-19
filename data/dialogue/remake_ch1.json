@@ -2116,7 +2116,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……はい。……ちゃんと、見てます。……ぜんぶ"
         },
         {
@@ -2215,7 +2215,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……がんばって、ください。……それから、あとで、お話を"
         },
         {
@@ -2348,7 +2348,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……はじめさん。……応援、来ました。……みなさんも？"
         },
         {
@@ -2903,7 +2903,7 @@
         "ah_tsumugi_hello": [
           {
             "speaker": "tsumugi",
-            "face": "evil",
+            "face": "hollow_smile",
             "text": "……はじめさん。……応援、来ました。……みなさんも？"
           }
         ],

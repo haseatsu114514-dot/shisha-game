@@ -55,6 +55,7 @@ const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京の
 
 await suite("kuji-gacha", async check => {
   const portrait = {
+    pageReadySelector: '[data-test="vt-title-new"]',
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
     pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
   };
@@ -165,6 +166,61 @@ await suite("kuji-gacha", async check => {
     await page.evaluate(() => G.core.flushPendingSave());
     const state = await saved(page);
     assert.deepEqual([state.money, state.kuji.g5000.drawn, state.equip.bowl], [47000, 1, "moon_phunnel"]);
+  }, portrait);
+
+  await check("kuji-top-prize-render-recovery", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js") };
+      Object.assign(G.core.config, { mute: true, bgmVolume: 0, seVolume: 0 });
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", chapter: 3, day: 5, slot: 0, money: 50000 });
+      state.flags._kuji_seen = true;
+      document.body.dataset.screen = "daily";
+      G.done = openShop({ branch: "tokyo" });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    await page.locator('[data-test="sheet-kuji-g5000"]').waitFor();
+    await stack(page, "g5000", [S, C]);
+    const { size, lastId } = await page.evaluate(async () => {
+      // 残り2玉を金→白にし、必ず月食予告とS・ラストワンの両方の大札を通る。
+      const box = G.core.state.kuji.g5000;
+      box.order.push(...box.order.splice(0, 2));
+      box.drawn = box.order.length - 2;
+      const { warmKujiOptics } = await import("./js/motions/kuji-optics.js");
+      await warmKujiOptics();
+      // 通信失敗だけでなく、取得済みの光が描画時に使えず、粒子用の面も確保できない状態。
+      const draw = CanvasRenderingContext2D.prototype.drawImage, get = HTMLCanvasElement.prototype.getContext;
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...args) {
+        if (this.canvas.classList.contains("kj-lens-film") && image.src?.includes("optical-caustic.webp")) {
+          G.lensFailed = true;
+          throw new DOMException("image unavailable", "InvalidStateError");
+        }
+        return draw.call(this, image, ...args);
+      };
+      HTMLCanvasElement.prototype.getContext = function (...args) {
+        if (this.classList.contains("kj-fx-card")) { G.noFx = true; return null; }
+        return get.apply(this, args);
+      };
+      return { size: box.order.length, lastId: box.lastOne.equipId };
+    });
+    await tap(page, "sheet-kuji-g5000-more");
+    await page.locator('[data-test="sheet-kuji-g5000-count"]').filter({ hasText: "2連" }).waitFor();
+    await tap(page, "sheet-kuji-g5000");
+    for (const rank of ["S", "LAST"]) {
+      const win = page.locator(`.kj-showcase[data-rank="${rank}"] .kuji-card.rank-${rank}`);
+      await win.waitFor({ timeout: 16000 });
+      await win.locator(".kuji-close").tap();
+    }
+    await page.locator(".kuji-multi-panel.kj-complete .kj-done").tap();
+    await gone(page, "kuji-multi-reveal");
+    assert.deepEqual(await page.evaluate(() => [G.lensFailed, G.noFx]), [true, true]);
+    const state = await saved(page);
+    assert.deepEqual([state.kuji.g5000.drawn, state.money], [size, 44000]);
+    for (const id of [S, lastId]) assert.equal(state.owned.filter(item => item === id).length, 1);
+    await tap(page, "sheet-shop-leave");
+    await page.evaluate(() => G.done);
   }, portrait);
 
   await check("kuji-glass-single", async page => {

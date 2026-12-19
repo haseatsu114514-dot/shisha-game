@@ -55,7 +55,7 @@ export function adjustmentLines(lines, craft) {
     ch3_trick_reply: "……替えたのに、僕に釣られたわけじゃないんだ。悔しいなあ",
     ch3_volk_note: "……今の炭替えの判断、記録していいか",
   } : {
-    ch3_reach: "綾取のチョコの苦みがまだ鼻に残る。自分の煙が薄く思え、炭に手が伸びかけた。",
+    ch3_reach: "洞吹のチョコの苦みがまだ鼻に残る。自分の煙が薄く思え、炭に手が伸びかけた。",
     ch3_tell: "……うん。手が出かけた",
   };
   return replaceLines(lines, {

@@ -48,7 +48,7 @@ try {
       };
     }, id);
     // NAMES-1106「カットインの名前表示ルール」: 本名タイプはフルネーム
-    assert.equal(result.name, { ayatori: "綾取陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", mashiro: "黒葉ましろ",
+    assert.equal(result.name, { ayatori: "洞吹陣", steve: "スティーブ・A・アッシュ", volk: "ヴォルク・イヴァノフ", mashiro: "黒葉ましろ",
       maki: "斧崎マキ", sai: "六角サイ" }[id]);
     assert.equal(result.title, result.expectedTitle);
     assert.equal(result.quote, result.expectedQuote);

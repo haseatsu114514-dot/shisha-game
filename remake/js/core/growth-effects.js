@@ -6,14 +6,14 @@ import { STAMINA_CONDITIONS } from "./condition.js";
 
 /** 調整用の初期値。通常マスの百分率とは別に重ねる（SPEC 2.5）。 */
 export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, leaf: .2, holesSeconds: 6, strain: .75,
-  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, smokeRing: 1, afterglowSeconds: 3, afterglowSpeed: .65,
+  forecastRead: .15, bargain: .1, critical: 1.5, criticalCap: 3, momentum: 2, smokeRing: .5, afterglowSeconds: 3, afterglowSpeed: .65,
   // SBD154: 聞き上手＝通いの小会話の好感度に足す点、くじ運＝後ろ半分の上の賞が前半へ移る確率
   listen: 2, kujiLuck: .2,
   // SBD157（店番）: 仕事が早い＝シャッフルにかかる刻みに掛ける割合（2秒→1秒）、売り上手＝歩合に足すポイント、波に乗る＝フィーバーが広がる卓の数に足す数
   quickShuffle: .5, commission: 3, feverTables: 1 });
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
-export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, blindSwing: 3, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
+export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, smokeScreen: .5, smokeScreenCap: 4, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
   && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
@@ -33,6 +33,24 @@ export function grapeReceptionBonus(s, cs, flavors) {
   const grape = grams.get("grape") || 0;
   return grape > 0 && [...grams].every(([family, amount]) => family === "grape" || grape > amount)
     ? LESSON_TUNING.grapeReception : 0;
+}
+/**
+ * 煙幕（M-B3・洞吹）: 大会の一台で、いちばん点の低かった工程を、ほかの工程の平均へ半分だけ近づけた分を足す。
+ * 総合点（finalize）と同じ重み・同じ点の読み方で数える。ボタンや選択はなく、灯せば大会でいつも効く。
+ */
+export function smokeScreenBonus(s, cs, parts, weights) {
+  if (!growthLesson(s, "M-B3") || cs?.mode !== "tournament" || cs.failed) return null;
+  const keys = Object.keys(weights || {}).filter(k => weights[k] > 0);
+  if (keys.length < 2) return null;
+  const score = k => parts?.[k] ?? 0;
+  const part = keys.reduce((low, k) => score(k) < score(low) ? k : low);
+  const total = keys.reduce((sum, k) => sum + weights[k], 0);
+  const rest = keys.filter(k => k !== part);
+  const restWeight = rest.reduce((sum, k) => sum + weights[k], 0);
+  const gap = rest.reduce((sum, k) => sum + score(k) * weights[k], 0) / restWeight - score(part);
+  if (!(gap > 0)) return null;
+  const bonus = Math.min(LESSON_TUNING.smokeScreenCap, weights[part] / total * gap * LESSON_TUNING.smokeScreen);
+  return { part, bonus };
 }
 /** 店の追加注文分。基本給・呼び出し手当・既存の注文報酬は変更しない。 */
 export const callingSalesBonus = (s, condition) => growthLesson(s, "M-B1")
@@ -68,7 +86,15 @@ export function growthCraftCondition(s, mode, condition) {
 export const perkMultiplier = node => (node.kind === "gate" ? GATE_TIER.mult : PERK_TIERS[node.band]?.mult || 1)
   * (node.notable ? NOTABLES[node.notable]?.bonus || 1 : 1) * (node.worth || 1);
 
+// スロットの上乗せには、学びで増えた行動経験値にさらに勘が掛かる。
+// 灯す順に左右されないよう、各合計のうち近くのマス一つ分を超えた分だけ半分にする。
+function experienceBonus(total, perk) {
+  const near = perk.value * PERK_TIERS[1].mult;
+  return total - Math.max(0, total - near) / 2;
+}
+
 export function boardPerks(nodes = []) {
+  let stageFeature = 0;
   const sums = { stamina: 0, sleep: 0, charm: 0, stage: 0, heat: 0, pull: 0,
     dodge: 0, breath: 0, gauge: 0, leaf: 0, tongue: 0, coal: 0,
     exp: 0, luck: 0, floorRare: 0, floorTop: 0, floorMatch: 0 };
@@ -77,7 +103,7 @@ export function boardPerks(nodes = []) {
     const node = NODE_BY_ID[id];
     if (!node || !["stat", "gate"].includes(node.kind)) continue;
     // 舞台映えの✦は人柄とは別の加点。既存の華マスの加点・人柄を置き換えない。
-    if (node.feature === "stage") sums.stage += FEATURES.stage.bonus;
+    if (node.feature === "stage") stageFeature = FEATURES.stage.bonus;
     // 極み（盤の基礎の複合効果）は SBD162 で無くした。能力のマス・色のマスは決まった一つの恩恵だけ
     const perk = SQUARE_PERKS[node.board].perks[node.perk];
     if (perk) {
@@ -85,6 +111,13 @@ export function boardPerks(nodes = []) {
       if (Object.hasOwn(sums, node.perk)) sums[node.perk] += unit * perkMultiplier(node);
     }
   }
+  // 華の最初の1点は満額。超過分は15%に抑え、✦は満額のまま足す。
+  // 盤の表示と採点で値を共有し、0.1点単位で丸めて取得順による誤差を防ぐ。
+  const tenths = Math.round(sums.stage * 10);
+  const stage = Math.min(tenths, 10) + Math.round(Math.max(0, tenths - 10) * .15);
+  sums.stage = (stage + Math.round(stageFeature * 10)) / 10;
+  sums.exp = experienceBonus(sums.exp, SQUARE_PERKS.wisdom.perks.exp);
+  sums.luck = experienceBonus(sums.luck, SQUARE_PERKS.sense.perks.luck);
   return sums;
 }
 

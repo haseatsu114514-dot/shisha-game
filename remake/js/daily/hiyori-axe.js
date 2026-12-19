@@ -41,9 +41,9 @@ export async function playHiyoriAxeSequence(event, { signal } = {}) {
     // 台本の「スタッフの説明を聞いて」の所で、店主マキの1投レッスン。面識がある時だけ（初対面の紹介はBarの来店が担う）。
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（端末に残す・EXT01）
     if (!owner.flags._axe_lesson_done && owner.flags._intro_maki) {
-      await runAxeThrow({ host: document.getElementById("stage"), signal: abort.signal, tutorial: true, opponent: null,
+      const lesson = await runAxeThrow({ host: document.getElementById("stage"), signal: abort.signal, tutorial: true, opponent: null,
         lessonContext: "event", allowRetry: false }).catch(error => { restoreBgm(); throw error; });
-      if (!current()) { restoreBgm(); return false; }
+      if (!current() || lesson.loadFailed) { restoreBgm(); return false; }
       owner.flags._axe_lesson_done = true;
     }
     const game = await runAxeThrow({ host: document.getElementById("stage"), signal: abort.signal,

@@ -12,6 +12,15 @@ const errors = [], missing = [];
 page.on("pageerror", e => errors.push(e.message));
 page.on("response", r => { if (r.status() >= 400 && /\.(webp|png|woff2|css|js)/.test(r.url())) missing.push(r.url()); });
 await page.route("**/assets/audio/bgm/bgm_continue_urgent.mp3", r => r.abort());
+async function resize(viewport) {
+  await page.setViewportSize(viewport);
+  // 仮想時計を進めてもブラウザの resize はまだ届かないことがある。
+  // 前の画面の倍率で測らないよう、共通舞台が新しい実寸に追いつくのを待つ。
+  await page.waitForFunction(({ width, height }) => {
+    const k = Number(document.querySelector("#stage").style.getPropertyValue("--k"));
+    return innerWidth === width && innerHeight === height && k === Math.min(width / 1280, height / 720);
+  }, viewport, { timeout: 5000 });
+}
 async function mount(options = {}) {
   await page.evaluate(async options => {
     const { buildGameOver } = await import("./js/chapters/gameover.js");
@@ -41,7 +50,7 @@ try {
   await page.clock.install({ time: new Date("2026-10-11T09:00:00Z") });
   await page.clock.pauseAt(new Date("2026-10-11T09:00:01Z"));
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 844, height: 390 }]) {
-    await page.setViewportSize(viewport); await mount();
+    await resize(viewport); await mount();
     assert.equal(await page.locator(".gameover").getAttribute("data-layout"), "neon");
     assert.equal(await page.locator(".gameover").getAttribute("data-background"), "stage");
     assert.equal(await page.locator(".go-title").getAttribute("aria-label"), "コンティニューする？");
@@ -86,7 +95,7 @@ try {
   // #2190 P24: the first count is an animation, so show that before it reaches infinity.
   const limitNote = page.locator(".go-limit-note");
   for (const { width, height, minFont } of [{ width: 1180, height: 740, minFont: 16 }, { width: 844, height: 390, minFont: 12 }]) {
-    await page.setViewportSize({ width, height });
+    await resize({ width, height });
     await mount({ variant: 0, context: { lossOrdinal: 1 } });
     assert(await limitNote.isVisible(), "the initial unlimited-time explanation must be visible");
     assert.equal(await limitNote.textContent(), "初回は時間制限なし（カウントは演出です）");
@@ -114,7 +123,7 @@ try {
   // #590: measure the actual scaled target, feedback handoff, guard and both callbacks.
   const saved = await page.evaluate(async () => JSON.stringify({ state: (await import("./js/core/state.js")).state, storage: { ...localStorage } }));
   for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 }, { width: 667, height: 375 }, { width: 390, height: 844 }]) {
-    await page.setViewportSize(viewport);
+    await resize(viewport);
     for (const reducedMotion of [false, true]) for (const choice of ["retry", "quit"]) {
       await mount({ variant: 0, reducedMotion });
       await page.evaluate(choice => document.querySelector(`.go-${choice}`).click(), choice);
@@ -157,7 +166,7 @@ try {
   }
   assert.equal(await page.evaluate(async () => JSON.stringify({ state: (await import("./js/core/state.js")).state, storage: { ...localStorage } })), saved);
   console.log("PASS: centered proceed >=44 CSS px at 1280/844/667/390 widths; 180ms feedback, 450ms guard, both branches, normal/reduced, save unchanged");
-  await page.setViewportSize({ width: 1280, height: 720 }); await mount({ context: { lossOrdinal: 2 } });
+  await resize({ width: 1280, height: 720 }); await mount({ context: { lossOrdinal: 2 } });
   const initial = await reading(); assert.equal(initial.count, "20"); assert.equal(initial.echo, "20");
   await page.clock.runFor(5200);
   const fifteen = await reading(); assert.equal(fifteen.count, "15"); assert.equal(fifteen.echo, "15");
@@ -242,9 +251,10 @@ try {
     assert.equal(await page.locator(".gameover").getAttribute("data-phase"), lossOrdinal === 1 ? "speaking" : "gameover");
     if (lossOrdinal === 1) assert.equal((await reading()).count, "∞");
   }
-  // Measure every visible input after stage scaling, including the portrait-sized DS stage.
-  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }, { width: 390, height: 844 }]) {
-    await page.setViewportSize(viewport); await mount({ variant: 0, reducedMotion: true });
+  // Measure every visible input after stage scaling, including narrow portrait viewports.
+  for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 },
+    { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await resize(viewport); await mount({ variant: 0, reducedMotion: true });
     const targets = await page.locator(".go-retry,.go-quit,.go-next,.go-dialogue").evaluateAll(nodes => nodes.map(n => {
       const r = n.getBoundingClientRect();
       return { name: n.className, x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };

@@ -4,7 +4,7 @@ import { playDuel } from "./battle-versus.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
-import { chapterRecoveryActions } from "../core/chapter-recovery.js";
+import { chapterRecoveryActions, chapterRetryAction } from "../core/chapter-recovery.js";
 import { createChapterCard } from "../core/chapter-card.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
@@ -215,7 +215,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   const lines = id === CH5_MATCH_SCENES.beforeSecond ? source.lines.filter(line => !HELD_CUES.includes(line.cue)) : source.lines;
   // 試作の返り（#1666）は同じ場面の末尾に続けて読み、読了の確定も親場面と一緒にする。
   // 恋人のましろの訪問（#2024 A2）も同じく末尾に続け、親場面と一緒に確定する。
-  // 勝負のあと・前半（勝敗で台本が分かれる）の末尾には、勝敗共通の千須への返事を続ける（STK05）。
+  // 勝負のあと・前半（勝敗で台本が分かれる）の末尾には、勝敗共通の千翠への返事を続ける（STK05）。
   let loverEcho = chapterFiveLoverEcho(state, id);
   if (loverEcho.length) {
     const ready = await prepareLoverMilestones(["mashiro"]);
@@ -864,7 +864,7 @@ function reflectionActions(owner) {
 
 function renderError(owner, error) {
   card(owner, "error", "第5章を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。読み終えた場面から再開できます。", [
-    button(owner, "もう一度読み込む", "retry", () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive(), true),
+    button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFiveProgress),
   ]);
 }

@@ -147,6 +147,14 @@ test('mini-game portraits adopt future Noor and Rio manifest entries without fil
   assert.equal(resolver.resolvePortrait(manifest,id,'smile','classic').style,'classic');
  }
 });
+// 2026-12-18 TSG04: つむぎの「目が笑っていない笑顔」は、新しい立ち絵が届くまで暗い表情（evil）で代用する。
+test('hollow smile falls back to the dark face until its art exists', () => {
+ const manifest = {portraits:{tsumugi:{...legacy,faces:['normal','smile','evil']}},portraitVariants:{new:{
+  tsumugi:{faces:['normal','smile','evil'],h:.9,b:.05,ax:.5,aspect:.75}}}};
+ for(const style of ['new','classic']) assert.equal(resolver.resolvePortrait(manifest,'tsumugi','hollow_smile',style).face,'evil',style);
+ manifest.portraitVariants.new.tsumugi.faces.push('hollow_smile');
+ assert.equal(resolver.resolvePortrait(manifest,'tsumugi','hollow_smile','new').face,'hollow_smile','届いた絵を使う');
+});
 // 2026-11-06 顔アイコンも会話の立ち絵と同じ画風にする（新バージョンの顔アイコンがある人だけ新バージョン）。
 test('face icons follow the selected portrait style', () => {
  data.DB.manifest.faceIcons=['face_tsumugi.png','face_rio.png','face_minto.png','face_minto_private.png'];
@@ -189,7 +197,7 @@ const configCtx = vm.createContext({config:state.config,document:{body:{dataset:
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
  comicLoadingRequired:loading.comicLoadingRequired,
- fullscreenButton(){return null;},saveTransferRow(){return {};},
+ fullscreenButton(){return null;},fullscreenAction(){return null;},portraitOnly(){return false;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
 vm.runInContext(titleSource.slice(titleSource.indexOf('export async function openConfig')).replace('export async function','async function')+';globalThis.openConfig=openConfig;',configCtx);
 await configCtx.openConfig({onChange:(key,value)=>changed=[key,value]});

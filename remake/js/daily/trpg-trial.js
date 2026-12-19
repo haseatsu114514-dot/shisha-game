@@ -10,10 +10,12 @@ export async function openTrpgTrial({ preset = "ready", exitLabel = "タイト�
   ]);
   const host = el("section.trpg-screen", { "aria-label": "ボドゲカフェの試遊", dataset: { test: "trpg-tryout" } });
   showHud(false);
-  await Promise.all([
+  const entered = await Promise.allSettled([
     enterScene(CITY_BACKGROUNDS.trpg),
-    withSceneLoading(withMinigameStyles("trpg"), "場面を準備しています…"),
+    withSceneLoading(withMinigameStyles("trpg", null, undefined, 15000), "場面を準備しています…"),
   ]);
+  // 失敗時も暗転の完了後にタイトルへ戻す（遅れてタイトルを消さない）。
+  for (const result of entered) if (result.status === "rejected") throw result.reason;
   showScreen("trpg", host); playBgm("bgm_trpg");
   const trial = mountTrpgTrial(host, { preset, exitLabel });
   window.__trpgTrial = Object.freeze({ snapshot: () => trial.snapshot(), get ready() { return trial.ready; } });

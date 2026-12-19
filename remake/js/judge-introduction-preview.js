@@ -21,7 +21,7 @@ const judges = {
     criteria: [["熱の安定", "harsh", 3], ["熱の回復", "top", 3, "炭を動かした後の立て直し"]],
   },
   sensu: {
-    name: "千須 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", face: "serious", accent: "#edd2a0",
+    name: "千翠 豪", role: "大会審査員長", type: "総合審査型", icon: "focus", face: "serious", accent: "#edd2a0",
     taste: null,
     criteria: [["吸い心地", "focus", 3, "力まずに吸い続けられるか"], ["煙の量", "thin", 1], ["味の持ち", "clock", 3, "最後まで味が残るか"]],
   },

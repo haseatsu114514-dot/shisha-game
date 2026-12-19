@@ -1,4 +1,6 @@
-import { stageParked } from "../../core/portrait-mode.js";
+import { stageParked, RICH_DIALOG_BODY } from "../../core/portrait-mode.js";
+import { dialogueLog } from "../../vn/engine.js";
+import { limeCoachView } from "../../daily/phone.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -119,10 +121,8 @@ function simpleDialog(modal) {
   if (box.classList.contains("xfer-box")) return false;
   const body = box.querySelector(":scope > .modal-body"), actions = box.querySelectorAll(":scope > .modal-actions > button");
   if (!actions.length || actions.length > 6) return false;
-  // 読み物（規則の紙・一覧・表・見出しのある文）は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す。
-  // 店の商品の絵（.shop-product-art）は背景の絵で描く物（ハガルなど）もあるので、img が無くても絵として数える（#4801: 説明が絵なしの選択肢の画面になっていた）
-  // くじの案内（.kuji-detail）は look-vertical-kuji.css 用の読み物なので、選択肢の画面に縮めず縦の店シートで出す（#5471）。
-  if (body && body.querySelector("button, input, select, textarea, canvas, img, svg, video, iframe, [contenteditable], article, section, ul, ol, table, h1, h2, h3, h4, h5, h6, .shop-product-art, .kuji-detail")) return false;
+  // 読み物・入力欄・絵のある本文は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す（部品の一覧は core/portrait-mode.js）。
+  if (body && body.querySelector(RICH_DIALOG_BODY)) return false;
   return [...box.children].every((node) => node.matches("h3, .modal-body, .modal-actions"));
 }
 
@@ -188,7 +188,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
 
   // 演出の層の、ボタンで閉じるだけの画面（LIME の初回の案内）はシートで写す
   const fxSheet = byId("fx")?.querySelector(":scope > .lime-coach");
-  if (fxSheet && !byId("fx").querySelector(":scope > :is(.gboard, .reel-intro, .kuji-overlay)")) {
+  if ((fxSheet || limeCoachView()) && !byId("fx").querySelector(":scope > :is(.gboard, .reel-intro, .kuji-overlay)")) {
     return { kind: "scene", name: "sheet", variant: "coach" };
   }
 
@@ -221,7 +221,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   let scene = null, variant = "";
   if (inVn && vn?.classList.contains("active")) {
     if (vn.classList.contains("intro-morph-dialog-hidden")) return { kind: "cover", pressable: false };
-    if (vn.querySelector(".vn-log.show")) {
+    if (dialogueLog() || vn.querySelector(".vn-log.show")) {
       const layer = topLayer(stage, rect, 0.5, 0.5, own);
       return !layer || EXPECTED_LAYERS.log.includes(layer) ? { kind: "scene", name: "sheet", variant: "log" } : NONE;
     }
@@ -236,6 +236,8 @@ export function detectState(own = [], vertical = document.documentElement.datase
       return { kind: "scene", name: "title" };
     }
     if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
+    // 縦だけの時の「続きを読み込めませんでした」は、元の部品が無いので中身（verticalEnd）から縦のシートに描く（#5702）
+    if (vertical && live?.matches(".end-screen") && live.verticalEnd) return { kind: "scene", name: "sheet", variant: "end" };
     if (!live || !live.childElementCount && !live.textContent.trim()) return GAP; // 前の画面を片付けて、次が出るまでの間
     if (body.dataset.screen === "map" && live.matches(".map")) {
       // 案内の箱のボタン（駅の行き先・第2章の配達メモなど）は、一覧に写す（vertical/map.js）

@@ -39,7 +39,7 @@ const ICONS = {
 
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
 export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
-  seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, allowReplay = true, onComplete = () => {},
+  seed, profileId = null, pc = null, companions = {}, closeLabel = "卓を片付ける", audio: providedAudio = null, sampleCache, allowReplay = true, onComplete = () => {},
   warmStart = false, resume = null, onBookmark = null, costumeFrames = null, growth = 0, experience = 0 }) {
   // しおり（TMX13）: the table is the seed plus the order of what was pressed. Every action is recorded, the caller keeps
   // the list at each resting point, and a later visit replays it to land on the same scene (dice included).
@@ -145,7 +145,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   const atlas = presentation.choiceArt || null;
   const tileStyle = (row, column) => atlas && Number.isInteger(row)
     ? { "--tile-x": column * 50 + "%", "--tile-y": (atlas.rowCount > 1 ? row * 100 / (atlas.rowCount - 1) : 0) + "%" } : null;
-  const audio = providedAudio || createTrpgAudio(presentation.theme);
+  const audio = providedAudio || createTrpgAudio(presentation.theme, sampleCache);
   audio.setTheme(presentation.theme);
   const scripts = Object.fromEntries(scenario.dialogues.map(d => [d.dialogue_id, d.lines]));
   const background = sceneUrl(scenario);

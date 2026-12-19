@@ -42,7 +42,9 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.ok(!rio.branches.early.some(line => line.type === "show_cg"), "the ring still stays off the schedule visit");
   const ten = files.ending.find(scene => scene.dialogue_id === "ending_ten_years");
   const tenText = ten.lines.map(line => line.text || "").join("\n");
-  assert.match(tenText, /お菓子のパティスリーとして大成してる/);
+  assert.match(tenText, /スミさんから継いだtonari/);
+  assert.match(tenText, /なるは、パティスリーで腕を振るってるらしい。/);
+  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*貝殻のふち/);
   assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
   assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
@@ -114,7 +116,7 @@ assert.equal(CH5_MATCH_SCENES.beforeSecond, r5.second_cup[0]);
 assert.equal(CH5_MATCH_SCENES.win, r5.on_win[0]);
 assert.equal(CH5_MATCH_SCENES.loss, r5.on_loss_or_tie[0]);
 assert.deepEqual(CH5_AFTERMATH.map(scene => scene.id), r5.after_match);
-// 勝負のあと（STK03・STK04）: 前半は勝敗で台本が分かれ、後半と帰店は共通。千須への返事は前半の末尾に続ける。
+// 勝負のあと（STK03・STK04）: 前半は勝敗で台本が分かれ、後半と帰店は共通。千翠への返事は前半の末尾に続ける。
 assert.deepEqual(r5.after_match, ["ch5_doctor_after_match", "ch5_doctor_cocreation", "ch5_return_to_tonari"]);
 assert.equal(CH5_AFTER_MATCH_OPENINGS.win, r5.after_match[0]);
 assert.deepEqual([CH5_AFTER_MATCH_OPENINGS.loss, CH5_AFTER_MATCH_OPENINGS.lossClose, CH5_AFTER_MATCH_OPENINGS.tie],
@@ -575,7 +577,7 @@ for (const [total, category, expected, reason] of [
   // 勝ち固定の頃の旧保存（二本目の記録なし）は勝ちの台本。
   assert.equal(chapterFiveAftermathScene(afterMatch(null, { legacy: true })).id, CH5_AFTER_MATCH_OPENINGS.win);
   assert.equal(chapterFiveAftermathScene(toBeforeSecond()), null);
-  // 千須への返事は、どの前半の末尾にも同じ台本を続ける。ほかの場面には足さない。
+  // 千翠への返事は、どの前半の末尾にも同じ台本を続ける。ほかの場面には足さない。
   for (const id of Object.values(CH5_AFTER_MATCH_OPENINGS)) assert.deepEqual(chapterFiveSceneTail(id), [CH5_AFTER_MATCH_TAIL]);
   for (const id of ["ch5_doctor_cocreation", "ch5_return_to_tonari", CH5_MATCH_SCENES.loss, CH5_AFTER_MATCH_TAIL])
     assert.deepEqual(chapterFiveSceneTail(id), []);
@@ -607,7 +609,7 @@ for (const [total, category, expected, reason] of [
   assert.equal(lines(win).length, 11);
   assert.equal(texts(win).at(-1), "要ると思います。俺も、あの一台から習いたいです");
   assert(!texts(win).some(text => /検品札|エンコード/.test(text)));
-  // 千須への返事（STK05）: 採点の言い方にしない。
+  // 千翠への返事（STK05）: 採点の言い方にしない。
   const tail = lines(CH5_AFTER_MATCH_TAIL);
   assert(tail.some(line => line.speaker === "hajime"
     && line.text === "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"));
@@ -675,7 +677,7 @@ for (const [total, category, expected, reason] of [
     "The variant is chosen by whether one of Tsumugi's serving scenes was read");
 }
 
-// 開幕と決戦当日（STK01・STK05）: 博士が「借りものの集まり」と問い、千須が博士の側に立つ。当日は見学席にいる。
+// 開幕と決戦当日（STK01・STK05）: 博士が「借りものの集まり」と問い、千翠が博士の側に立つ。当日は見学席にいる。
 {
   const lines = id => files.ch5_main.find(row => row.dialogue_id === id).lines;
   // 条件の行（保存に応じて一行だけ返す。2026-11-24 添削 N1・N6）は数えずに並びを見る
@@ -707,7 +709,7 @@ for (const [total, category, expected, reason] of [
   assert(at("毎回、同じお客さんが両方を吸います。もう一度吸いたい方へ一票") > s1.at(-1));
   const arrival = lines(CH5_MATCH_SCENES.arrival).map(line => line.text);
   assert(arrival.some(text => /見学席の端で腕を組んでいた/.test(text)));
-  assert(arrival.some(text => /反対の端には、千須が座っていた/.test(text)));
+  assert(arrival.some(text => /反対の端には、千翠が座っていた/.test(text)));
   assert(arrival.includes("試喫と投票は、公募で集まった一般のお客さんにお願いします"));
   assert(arrival.includes("君の煙も、9000の煙も、皆さんが吸うのは今日が初めてです"));
 }
@@ -1011,7 +1013,7 @@ for (const scenes of [
   assert.equal(colorLines("ch5_shop_hands"), 0);
   // 教わった手つきを名前と一緒に渡す（2026-11-27 オーナー）。どの保存でも会っている大会の相手だけを名指しし、つむぎは猫を描く
   const lessons = scene("ch5_tsumugi_lessons").lines.map(line => line.text || "");
-  for (const name of ["なる", "スティーブ", "ヴォルク", "綾取", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
+  for (const name of ["なる", "スティーブ", "ヴォルク", "洞吹", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
   assert(lessons.includes("（……全部、はじめさんなのに）"));
   // 満席の夜の三番と五番はプレイヤーが選ぶ。どちらも失敗にしない（両方の分岐に戻り先の台詞がある）。
   const house = scene("ch5_tsumugi_full_house");

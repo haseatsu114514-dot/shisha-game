@@ -157,6 +157,21 @@
           "text": "（……あの火力で、この冷たさを最後まで保つのか）"
         },
         {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "強い火で焦げない葉が、向こうの冬には無かった。だから作った"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "作った……って、ナイトサイドを、ですか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "最初は、自分の店の分だけだった。……長い話だ。また今度にする"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "東京でも、ここまで測って作るお店は初めてです"
@@ -1149,6 +1164,172 @@
           }
         }
       ]
+    },
+    {
+      "dialogue_id": "ch3_volk_nightside",
+      "comment": "RDP01（2026-12-19 オーナー「設定の割に薄いので盛りたい」→「ナイトサイドを作った理由」）。LIME交換の後（♥3）。初来店の「長い話だ。また今度にする」の続き。大会に触れないので、大会の前後どちらでも同じ台本で読む。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_volk_shop.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "鉄の煙。計器の壁の下の台に、古い写真が一枚、伏せて置いてあった。"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "凛想が、日本の紹介に使いたいと言った。向こうの店の写真だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "雪に埋もれた小さな店。窓の明かりだけが灯り、空は真っ暗だった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "夜の写真ですか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "昼の十二時だ。向こうの冬は、日がほとんど昇らない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "昼で、これ……"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "だから店の名前を、NIGHTSIDEにした。冬の街は、昼も夜の側にある"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "客が来るのも、いつも夜の側だ。仕事を終えて、凍えた手で扉を開ける"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "ナイトサイドって、最初はお店の名前だったんですね"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "そうだ。会社は、あとから付いてきた"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "軍を出て、開いた店だ。扉が開くたびに、部屋の熱が逃げる"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "客の手を温めるには、強い火が要る。だが、買った葉は焦げた"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "甘い煙が、途中から苦くなる。客は、苦い方を覚えて帰る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（火を弱めれば部屋が冷える。強めれば、葉が焦げる）"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "閉めたあと、毎晩配合を変えて自分で吸った。強い火で焦げない葉ができるまで"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "それを書いたのが、ノートの一冊目だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "七冊の、最初の一冊……"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "常連が、家でも吸いたいと言った。袋に分けて、店の名前を書いた"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "隣の街の店も、同じ袋を欲しがった。その袋が、会社になった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "会社を持っても、今もお店に立つんですね"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "数字は、工場でも揃う。客の手が冷えるのは、店でしか分からない"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヴォルクが写真を裏返した。几帳面な字で、日付と「零下21度」とだけある。"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "開けた日の外気だ。その晩、客は三人来た"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "三人とも、帰りに手袋を忘れた。次の晩に取りに来て、そのまま座った"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "手袋のおかげで、常連さんが三人できたんですね"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "そうなる。……あの頃は、数字しか書かなかった"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "手袋のことは、ノートに一行もない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "今なら、書きますか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "書く。温度の隣に、「手袋」と"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヴォルクは写真を、外気の計器の下に立てかけた。針より先に、雪の窓が目に入る。"
+        },
+        {
+          "type": "apply",
+          "affinity": {
+            "volk": 2
+          }
+        }
+      ],
+      "branches": null
     },
     {
       "dialogue_id": "ch3_volk_after_ch3",

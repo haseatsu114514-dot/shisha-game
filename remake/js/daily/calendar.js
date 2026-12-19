@@ -1,21 +1,21 @@
 import { spendableMoney } from "../core/travel-budget.js";
 // 日常パートの1日の流れ: 朝（DAYカード・LIME）→ 昼の行動 → 夜の固定イベント → 帰宅 → 翌朝。
 import { el, sleep, yen } from "../core/util.js";
-import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard } from "../core/ui.js";
+import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard, withSceneLoading } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, affinityLevel, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, prepareLoveAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition, trainAtGym, gymLiftText } from "../core/stats.js";
 import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
-import { DB, bgUrl, displayName } from "../core/data.js";
+import { DB, bgUrl, displayName, loadDeferredDialogues } from "../core/data.js";
 import { SE, playBgm } from "../core/audio.js";
 import { play } from "../vn/engine.js";
 import { initHud, showHud, updateHud, daysLeft, setPhoneBadge, presentSleepRecovery } from "./hud.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { runHomeShisha } from "./home-shisha.js";
 import { showSumiRigAtHome } from "./home-rig.js";
-import { axeBarDiscovered } from "../core/axe-bar-discovery.js";
+import { axeBarDiscovered, hiyoriFirstMeetingReady } from "../core/axe-bar-discovery.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { chooseSpot as openDestinationMap, interruptMap, isChoosingDestination } from "./map.js";
 import { needsLowStaminaPrompt, showLowStamina } from "./stamina-guide.js";
@@ -28,7 +28,7 @@ import { deliverMorning, deliverFirstLime, pushNotice, unreadCount, actionInvite
 import { onAction as spinReel, presentNow as showReelNow, installReel } from "./reel.js";
 import { grantAward } from "../core/awards.js";
 import { FIRST_AWARD } from "../core/awards-data.js";
-import { maybeConfession, playDate } from "./romance.js";
+import { maybeConfession, playDate, firstLoverDateSeen } from "./romance.js";
 import { samechanDateReady, playSamechanDate } from "./samechan-date.js";
 import { afterStory, isFinaleEvent, playFinale, isFriendEvent, playFriendHangout } from "./bonds.js";
 import { syncSamechanKnowledge, visitSamechan } from "./samechan.js";
@@ -53,6 +53,29 @@ let onQuit = null;
 let queuedLimeSender = null;
 let dawnShownDay = null; // 夜明けの幕でDAYカードを見せた日（同じ日の朝のDAYカードを重ねない）
 const fixedNight = (day) => nightOccupied(chapterDef.nightEvents, day);
+
+// ひよりは来店後だけでなく、地図の居場所・tonariの相席・スミさんの伝言の判定にも台本が必要。
+// タイトルや章開始の先読みだけに頼らず、対象になって初めての地図では取得を待つ。初対面前は名前を出さない。
+export async function prepareHiyoriRoute(owner) {
+  const topic = owner.met?.hiyori ? "ひより" : "相席";
+  while (state === owner) {
+    try {
+      await withSceneLoading(loadDeferredDialogues(), `${topic}の会話を準備しています…`);
+      return;
+    } catch {
+      if (state !== owner) return;
+      const retry = await modal({
+        title: `${topic}の会話を読み込めませんでした`,
+        body: `地図へ進むと、次にセーブから再開するまで${topic}の話はお休みです。`,
+        options: [
+          { label: "もう一度読み込む", value: true, test: `ch${owner.chapter}-hiyori-retry`, primary: true },
+          { label: "地図へ進む", value: false, test: `ch${owner.chapter}-hiyori-skip` },
+        ],
+      });
+      if (!retry) return;
+    }
+  }
+}
 
 /**
  * 日常パート。章側は実装済みの最終日、街の選択と固有行動だけを差し替えられる。
@@ -101,7 +124,18 @@ export async function runDaily(def) {
   // 第2章の初日配達は章側で行動・帰店報告まで完了済み。
   // 日付だけを飛ばさず、通常日と同じ夜予定・帰宅・就寝を経て翌朝へ進む。
   if (def.startNextDay && chapterDay(state) === 1) { await endDay({ returnedToTonari: true }); save(); }
+  // 第1・2章の初対面は斧BARで目撃した翌日以降。同じセーブのまま翌日を迎えた場合も、
+  // 先読みが遅い／失敗したまま来店を精算しない。「地図へ進む」を選んだら毎朝は聞かない。
+  // 第4章ではドバイ出発前に限り、前章で「約束」を読んで締めくくりの前に中断した人が
+  // tonariで続きを読める。通常の送り出しは準備期間の別台本なので、この取得は要らない。
+  let checkHiyori = owner.chapter === 1 || owner.chapter === 2
+    || owner.chapter === 4 && def.departure && owner.flags._hiyori_promise_done && !owner.finales?.hiyori;
   while (state.day < finalDayAbs()) {
+    if (checkHiyori && hiyoriFirstMeetingReady(owner)) {
+      checkHiyori = false;
+      await prepareHiyoriRoute(owner);
+      if (state !== owner) return;
+    }
     syncNightQueue(chapterDef.nightEvents);
     if (!state.flags[`_morning_${state.day}`]) {
       state.flags[`_morning_${state.day}`] = true;
@@ -358,7 +392,7 @@ function openMenu() {
   return openFullMenu({ canSave: isChoosingDestination });
 }
 
-// 地図の GUIDE は「行き先＋用件」を一文に。店名を繰り返さず、共通操作（看板を2回タップ）は初回だけ添える。
+// 地図の GUIDE は「行き先＋用件」を一文に。店名を繰り返さず、共通操作（ピンを選んで「行く」）は初回だけ添える。
 // ---------------------------------------------------------------- 1日目の案内
 
 const TONARI_BG = "res://assets/backgrounds/bg_tonari_inside.png";
@@ -379,7 +413,7 @@ async function day1Errands() {
       f._errand_shop_told = true;
       save();
     }
-    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。看板を2回タップ。" } }) !== "shop") {
+    while (await chooseSpot({ guide: { pin: "shop", text: "Dr.fookahでレモンを仕入れる。ピンを選んで「行く」。" } }) !== "shop") {
       if (state !== owner) return;
     }
     if (state !== owner) return;
@@ -724,10 +758,12 @@ async function takeAction() {
       exp: (result) => result.exp || spotExpTarget(spot),
     });
   } finally { saveGate.release?.(); }
-  const { value: { used, exerted, slotsUsed = 1 }, spent, xp } = outcome;
+  const { value: { used, exerted, slotsUsed = 1, storyVisit = false }, spent, xp } = outcome;
   if (!used || state !== spotOwner) return;
   // 一度の来店の結び。別の行動・報酬にはせず、約束を読み終えた時だけ来店と一緒に保存する。
-  if (battleInvite) {
+  // 本編の来店（storyVisit）では重ねない: 帰り道まで読んだ後に店内の約束が差し込まれて巻き戻るため、
+  // 未読のまま残し、次の通常来店で改めて誘う（#5655）。
+  if (battleInvite && !storyVisit) {
     const { charId, dialogue } = battleInvite;
     const bg = spot.previewUrl || spot.bgUrl || bgRef(VISIT_BG[charId]);
     const result = await play(dialogue, { bg });
@@ -737,10 +773,14 @@ async function takeAction() {
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);
-  // チョコザップ（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい
+  // サクッとジム（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい。
+  // 体力の上限も1上がる（ジムで上がるのは合わせて5まで・core/stats.js の trainAtGym・#5577）
   if ((spot.id === "choizap" || spot.gym) && state.flags._gym_member) {
     state.flags._fit_since = { chapter: state.chapter, day: state.day };
+    const gained = trainAtGym(state);
     toast(`体が整った。${FIT_DAYS}日間は風邪をひきにくい`, { kind: "good" });
+    // 体力の上限は別の知らせにする（一つにまとめると、縦画面で括弧の途中から折れる）
+    if (gained) { toast(gymLiftText(gained, state), { kind: "good" }); updateHud(); }
   }
   // slotsUsed は日常側が追加で進める枠数。行き先で精算済みなら 0。
   state.slot = Math.min(2, state.slot + slotsUsed);
@@ -988,6 +1028,30 @@ function venueOpen(id) {
   return !spot || !isClosed(spot);
 }
 
+// 初デートは節目の台本が必須（旧セーブの未読Lv1も同じ）。失敗したまま
+// 日常ループへ返すと、同じ予約を即座に拾い直す。移動と精算は繰り返さない。
+async function prepareBookedDate(inv) {
+  const owner = state, day = owner.day, slot = owner.slot;
+  const stillBooked = () => state === owner && owner.day === day && owner.slot === slot && owner.pendingInvite === inv;
+  while (stillBooked() && owner.lovers?.includes(inv.sender)) {
+    if (await prepareLoveAffinity([inv.sender])) return stillBooked();
+    if (!stillBooked()) return false;
+    const retry = await modal({
+      title: "デートの会話を読み込めませんでした",
+      body: "このまま読み直すか、約束を別の日に変更できます。",
+      options: [{ label: "もう一度読み込む", value: true, primary: true, test: "date-script-retry" },
+        { label: "別の日にする", value: false, test: "date-script-later" }],
+    });
+    if (!stillBooked()) return false;
+    if (!retry) {
+      rescheduleInvitation(inv, "通信のため、約束を別の日に改めることにした");
+      save();
+      return false;
+    }
+  }
+  return false;
+}
+
 async function runInvitation(inv, { advanceSlot = false } = {}) {
   if (inv.event === "date_samechan") {
     if (!samechanDateReady()) {
@@ -999,6 +1063,8 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
     if (result.done && state === owner) completeInvitation(inv);
     return result;
   }
+  if (/^date_/.test(inv.event) && DB.loverEventsLoaded === false && !firstLoverDateSeen(inv.sender)
+    && !await prepareBookedDate(inv)) return { done: false, spent: 0 };
   const owner = state, slot = state.slot;
   const releaseSave = holdActionSave(owner);
   try {

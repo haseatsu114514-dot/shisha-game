@@ -309,6 +309,10 @@ async function checkLayouts(){
   await page.locator('#title-sound[data-state="playing"]').waitFor({timeout:5000});
   await checkLibrary(page,press);
   await page.locator('#title-sound[data-state="playing"]').waitFor({timeout:5000});
+  const openerRequests = [];
+  page.on('request', request => {
+   if (new URL(request.url()).pathname.endsWith('/assets/audio/dj/funkyHouse.mp3')) openerRequests.push(request.url());
+  });
   await press('title-start');
   assert.equal(await sound.getAttribute('data-state'),'silent');
   assert(await page.locator('#dj-title').isHidden());
@@ -350,7 +354,8 @@ async function checkLayouts(){
   const retry = page.locator('#retry-audio');
   assert(await retry.isHidden());
   if (kind === 'pc') {
-   const track = '**/assets/audio/dj/funkyHouse.mp3';
+   // A came from the title; exercise a failed decode and retry on the other deck.
+   const track = '**/assets/audio/dj/sewerNightclub.mp3';
    await page.route(track, route => route.fulfill({contentType:'audio/mpeg', body:'invalid audio'}), {times:1});
    await press('play-a');
    await retry.waitFor();
@@ -359,6 +364,7 @@ async function checkLayouts(){
    await press('retry-audio');
   } else await press('play-a');
   await until(page,'audio',s=>s.running&&s.rms>1e-5&&s.navi.includes('次は右の ▶'),errors);
+  assert.deepEqual(openerRequests, [], 'deck A reuses its decoded title recording, including on deck B retry');
   // Capture the initial message before gestures and waveform checks: on
   // beat 2 the optional FLANGER countdown takes over these two lines.
   const intro=await page.locator('#coaching, #coach-sub').allTextContents();

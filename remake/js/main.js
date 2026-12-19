@@ -8,7 +8,8 @@ import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
 import { initCraftStage } from "./craft/stage-layout.js";
 import { loadAll, loadDeferredDialogues, DB, bgUrl, setDotArtSource } from "./core/data.js";
-import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm } from "./core/ui.js";
+import { on } from "./core/bus.js";
+import { initLayers, imageReady, FRAME_ART, fadeRecoveryBgm, withFirstChapterLoading } from "./core/ui.js";
 import { installAwardNotice } from "./core/award-notice.js";
 import { loadConfig, saveConfig, state, load, peekSave, peekResumeOnBoot, consumeResumeOnBoot, requestResumeOnBoot, tickPlayTime, useBedtimeSaves, flushPendingSave } from "./core/state.js";
 import { preloadBgm, unlockAudio } from "./core/audio.js";
@@ -142,12 +143,22 @@ export async function boot() {
     const timing = localStorage.getItem("suien_save_timing");
     useBedtimeSaves(timing === "bedtime" || (timing !== "every" && !navigator.webdriver));
   } catch { useBedtimeSaves(true); }
+  // 省データ時やすぐに開始した時は、タイトルの先読みがひよりの台本まで届かない。
+  // 第1・2章の開始／再開時にも取得する。先読み中なら同じ通信を共有し、開始演出は待たせない。
+  on("state-replaced", () => {
+    if (state?.chapter === 1 || state?.chapter === 2) void loadDeferredDialogues().catch(() => {});
+  });
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
   const resumeRequested = consumeResumeOnBoot();
   let trial;
   if (resumeRequested && load()) {
-    const { resumeGame } = await import("./chapters/ch1.js");
-    resumeGame();
+    // 起動直後の解説を閉じた後は #boot の見張りも終わっている。
+    // 取得失敗時に「もう一度読み込む」を押しても、選んだセーブから再開する。
+    const chapter = await withFirstChapterLoading(import("./chapters/ch1.js")).catch(error => {
+      requestResumeOnBoot();
+      throw error;
+    });
+    chapter.resumeGame();
   }
   // TRPGの試遊（TRF21）: ?trial=trpg で、タイトルの代わりに本編と同じボドゲカフェを使い捨ての状態で開く。
   // セーブは読み書きしない。「タイトルへ戻る」でふだんのタイトルへ。
@@ -193,8 +204,10 @@ async function warmUp() {
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
     // 第1章のモジュールも先読みする（「はじめから」を押した時に読み込み待ちでタイトルが残らないように。#4804）
-    () => import("./chapters/ch1.js"),
-    () => loadDeferredDialogues(),
+    // 小さいデータの2件は light: 省データ（saveData）でも先読みする（#5636・2026-12-19 オーナー再確認）。
+    // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
+    { light: true, run: () => import("./chapters/ch1.js") },
+    { light: true, run: () => loadDeferredDialogues() },
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）
