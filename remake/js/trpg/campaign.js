@@ -86,10 +86,13 @@ export function syncTrpgStock(state, catalog) {
   return changed;
 }
 
+/** A book that replaced an older one: the old book's finished table still counts toward the final book (TSG38). */
+export const EARLIER_EDITIONS = Object.freeze({ "thorn-princess": Object.freeze(["leaf-mail"]) });
 /** The final book follows the six members' stories, even in saves that bought its earlier edition. */
 export function trpgBookProgress(state, book) {
   const required = book.clearRequires || [];
-  const done = required.filter(id => typeof state?.trpg?.cleared?.[id]?.ending === "string").length;
+  const cleared = id => typeof state?.trpg?.cleared?.[id]?.ending === "string";
+  const done = required.filter(id => [id, ...(EARLIER_EDITIONS[id] || [])].some(cleared)).length;
   return { ok: done === required.length,
     reason: done === required.length ? "" : `部員の物語を遊ぼう（${done}／${required.length}冊）` };
 }

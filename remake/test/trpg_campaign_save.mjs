@@ -50,6 +50,19 @@ assert.deepEqual(Object.keys(loaded.trpg.club.members), ["hiyori", "samechan"]);
 assert.deepEqual(loaded.trpg.club.founded, { chapter: 2, day: 2 });
 console.log("PASS: schema 13/14 auto/manual migration; schema 15 membership, books, clears and shifts");
 
+// Schema 35 (TSG38): the leaf-mail book became thorn-princess. Bought and stocked copies move over; the finished table stays on the old book.
+const leafSave = copy(core.newState()); leafSave.schema = 34; Object.assign(leafSave, { chapter: 3, day: 2, slot: 1 });
+leafSave.trpg.stock = ["leaf-mail", "ordinary-cup"]; leafSave.trpg.owned = ["leaf-mail"];
+leafSave.trpg.cleared["leaf-mail"] = { chapter: 2, day: 5, gm: "tsumugi", participants: ["tsumugi", "hajime"], ending: "lamp" };
+storage.set("suien_remake_slot3", JSON.stringify(leafSave));
+const leafLoaded = copy(core.loadFromSlot("suien_remake_slot3"));
+assert.deepEqual(leafLoaded.trpg.stock, ["thorn-princess", "ordinary-cup"]); assert.deepEqual(leafLoaded.trpg.owned, ["thorn-princess"]);
+assert.equal(leafLoaded.trpg.cleared["leaf-mail"].ending, "lamp"); assert.equal(leafLoaded.trpg.cleared["thorn-princess"], undefined);
+// A current save is not renamed again on the next load.
+core.setState(leafLoaded); core.saveToSlot("suien_remake_slot3");
+assert.deepEqual(copy(core.loadFromSlot("suien_remake_slot3")).trpg.owned, ["thorn-princess"]);
+console.log("PASS: schema 35 moves the leaf-mail book to thorn-princess and keeps its finished table");
+
 // しおり（TMX13）: a well-formed bookmark survives save/load; a broken one is dropped without touching anything else.
 const bookmark = { id: "ordinary-cup", version: "1", chapter: 2, day: 3, seed: 77, assignments: { hiyori: "hiyori", hajime: "hajime" },
   pc: null, actions: [["start"], ["beginCheck", "listen", { support: false, approach: null }], ["settleCheck"]], phase: "interview", title: "旅人と話す" };

@@ -242,7 +242,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         if (cast.ok && faces.parentNode) faces.replaceChildren(...cast.participants.map(castFace));
       });
       // 作者と、かかる時間
-      card.append(art, el("small.trpg-campaign-book-by", { text: locked ? "？？？ / 作 · ？？？" : scenario.collection + " / 作 · " + scenario.author }));
+      card.append(art, el("small.trpg-campaign-book-by", { text: locked ? "？？？ / 作 · ？？？" : scenario.collection + (scenario.author ? " / 作 · " + scenario.author : "") }));
       if (!locked) card.append(el("small.trpg-campaign-book-time", { text: scenario.duration }));
       // 今夜の卓は、名前の列の代わりに顔を並べる（名前は title と読み上げ用に残す。顔の絵が無い人は頭文字の丸）
       const castLine = () => el("p.trpg-campaign-book-cast", { title: cast.ok ? "今夜の卓：" + cast.participants.map(name).join("・") : cast.reason, dataset: { ok: String(!!cast.ok) },
