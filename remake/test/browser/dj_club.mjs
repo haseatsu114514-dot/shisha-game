@@ -104,8 +104,9 @@ await suite("dj-club", async check => {
     assert.match(await page.locator(t("dj-club-menu")).innerText(), /クラブSEAM/);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /最初はSET 1から/);
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
-    assert.match(await page.locator(t("dj-set-2")).innerText(), /SET 1でB以上を取ると解放/);
-    assert.match(await page.locator(t("dj-set-3")).innerText(), /SET 2でB以上を取ると解放/);
+    // 閉じたセットに開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
+    for (const id of ["dj-set-2", "dj-set-3"]) assert.doesNotMatch(await page.locator(t(id)).innerText(), /解放|B以上/);
+    assert.doesNotMatch(await page.locator(t("dj-club-menu")).innerText(), /ひとつ下の段|クリアすると開く/);
     // 三段階（#3779）。初級は別々の選曲を持つ2パーティで、どちらもSET 1。
     const flyers = page.locator(`${t("dj-club-menu")} button.seam-bill`);
     assert.deepEqual(await flyers.locator(".seam-level").allTextContents(),

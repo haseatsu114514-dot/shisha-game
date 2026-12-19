@@ -1117,7 +1117,7 @@ await suite("desert-ride", async check => {
     await action("home").click();
     assert.equal(await level("normal").getAttribute("data-do"), "normal");
     assert.equal(await level("hard").getAttribute("data-do"), "tier-lock");
-    assert.match(await level("hard").getAttribute("aria-label"), /中級クリアで開く/);
+    assert.equal(await level("hard").getAttribute("aria-label"), "上級（まだ選べません）", "開き方は書かない（2026-12-19 オーナー）");
     assert.match(await level("easy").innerText(), /✓/);
     await level("normal").click();
     assert.equal(await level("normal").getAttribute("aria-pressed"), "true");
@@ -1152,7 +1152,9 @@ await suite("desert-ride", async check => {
     await level("extra").click();
     const guide = await frame.locator(".guide").innerText();
     assert.match(guide, /上級の初クリアで火種/);
-    assert.match(guide, /上級でヌールに勝つと隠しレース/);
+    // 隠しレースの開き方は書かない（2026-12-19 オーナー「解放条件とか書かなくていい」）。ヌールの台詞だけ
+    assert.doesNotMatch(guide, /隠しレース|ヌールに勝つと/);
+    assert.match(guide, /私に勝ったら紹介するね/);
     await action("home").click();
     await level("hard").click();
     assert.match(await speech.innerText(), /上級/);

@@ -5,7 +5,7 @@
 // 線を段で変えるのは、部門の差が閉じ方だけで、Bでは「ふつう」の腕がどの部門もほぼ100%になるため（2026-11-20 計測。docs/spec/axe_throw.md）。
 import { rankOf } from "../minigames/axe-challenges.js";
 import { MODES } from "../minigames/axe-model.js";
-import { TIERS, tierLockNote } from "../core/play-tiers.js";
+import { TIERS } from "../core/play-tiers.js";
 
 /** 段 → 部門。 */
 export const AXE_TIER_DIVISION = Object.freeze({ easy: "rec", normal: "am", hard: "pro" });
@@ -22,9 +22,6 @@ export function axeTierClear(result) {
   const tier = TIERS.find((t) => AXE_TIER_DIVISION[t] === result.division);
   return tier && AXE_TIER_PASS[tier].includes(rankOf(result.total, result.maximum)) ? tier : null;
 }
-
-/** 閉じた段の札に出す開き方（全ミニゲーム共通の core/play-tiers.js の tierLockNote）。初級は空。 */
-export const axeTierLock = tierLockNote;
 
 /**
  * 10投ゲームの段ごとの自己ベスト（#4195 M-35「自己ベストは段ごと」）。records.league.bests[部門] を正とし、

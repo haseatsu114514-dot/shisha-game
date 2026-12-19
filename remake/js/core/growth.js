@@ -642,7 +642,7 @@ const RANK_ORDER = ["D", "C", "B", "A", "S"];
 export const AXE_RANKS = [["S", 0.8], ["A", 0.62], ["B", 0.45], ["C", 0.25], ["D", 0]];
 const rankOf = (total, max) => AXE_RANKS.find(([, min]) => (max > 0 ? total / max : 0) >= min)[0];
 const atLeast = (rank, need) => RANK_ORDER.indexOf(rank) >= RANK_ORDER.indexOf(need);
-/** 斧投げの自己ベストのランク（どのルールでも一番良いもの）。3投練習は数えない（練習は段の外・#4195 M-35 の PLAY_RULES.practice） */
+/** 斧投げの自己ベストのランク（どのルールでも一番良いもの）。3投練習は数えない（練習は段の外・#4195 M-35） */
 function bestAxeRank(s) {
   let best = null;
   for (const [mode, record] of Object.entries(s.flags?._axe_bar_records || {})) {

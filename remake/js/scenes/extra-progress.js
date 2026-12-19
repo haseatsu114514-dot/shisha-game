@@ -3,7 +3,7 @@
 // 状態のうち、その遊びがいちばん進んだもの（遊びごとに選ぶ）から開く。ここは移行を通した写しを読むだけで、どのセーブも書かない。
 // EXTRA で遊んだ結果も、この写しの上で捨てる（scenes/extra.js）。
 import { SAVE_SLOTS, readSlotMigrated, newState, state } from "../core/state.js";
-import { TIERS, TIER_LABEL, tierOpen, tierRecord, tierLockNote, syncPlayTiers } from "../core/play-tiers.js";
+import { TIERS, TIER_LABEL, tierOpen, tierRecord, syncPlayTiers } from "../core/play-tiers.js";
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -17,10 +17,10 @@ export function extraSaves() {
   return saves;
 }
 
-/** 遊びの段の札（初級・中級・上級）。閉じた段には開き方（ひとつ下の段のクリア）。 */
+/** 遊びの段の札（初級・中級・上級）。閉じた段に開き方は書かない（2026-12-19 オーナー）。 */
 export function tierCards(owner, game) {
   const { cleared } = tierRecord(owner, game);
-  return TIERS.map((tier) => ({ tier, label: TIER_LABEL[tier], open: tierOpen(owner, game, tier), cleared: cleared.includes(tier), lock: tierLockNote(tier) }));
+  return TIERS.map((tier) => ({ tier, label: TIER_LABEL[tier], open: tierOpen(owner, game, tier), cleared: cleared.includes(tier) }));
 }
 
 const tierScore = (owner, game) => tierCards(owner, game).reduce((sum, card) => sum + (card.open ? 10 : 0) + (card.cleared ? 1 : 0), 0);
@@ -37,7 +37,7 @@ function bestOf(saves, score) {
 
 /**
  * 遊びごとの進み具合。owner は選んだセーブの写し（遊びを始める時にさらに写して渡す）。
- * - axe: 段＝10投の部門（初級 レク・中級 アマ・上級 プロ）。練習（3投）は段の外でいつでも
+ * - axe: 段＝10投の部門（初級・中級・上級）。練習（3投）は段の外でいつでも
  * - dj: パーティ（初級の2つは SET 1 の記録が共通。開き方は本編と同じ djSetOpen）
  * - camel: 出られる大会（本編と同じ availableCamelCups）
  * - desert: 段と、来てくれる相手（なるは上級クリアか、もう会っていれば）
@@ -58,11 +58,10 @@ export async function loadExtraProgress(saves = extraSaves()) {
     axe: { owner: axeOwner, tiers: tierCards(axeOwner, "axe") },
     dj: { owner: djOwner, tiers: tierCards(djOwner, "dj"),
       courses: DJ_COURSES.map(({ id, party }) => {
-        const set = DJ_SETS[id - 1], previous = DJ_SETS[id - 2];
+        const set = DJ_SETS[id - 1];
         return { ...set, party, pick: party.id === "festival" ? party.id : id,
           open: djSetOpen(djOwner, id), best: djSets[id]?.best?.rank || null, note: djSetNote(set),
-          flyer: flyerUrl(party), opening: djOpening(djOwner, party),
-          lock: previous ? `${TIER_LABEL[previous.tier]}でB以上` : "" };
+          flyer: flyerUrl(party), opening: djOpening(djOwner, party) };
       }) },
     camel: { owner: camelOwner, tiers: tierCards(camelOwner, "camel"), cups: camel.availableCamelCups(camelOwner), record: camel.camelRaceRecord(camelOwner) },
     desert: { owner: desertOwner, tiers: tierCards(desertOwner, "desert"), rivals: desert.desertRivals(desertOwner), records: desert.desertRecords(desertOwner) },
