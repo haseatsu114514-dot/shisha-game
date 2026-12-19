@@ -1,7 +1,7 @@
 import { VOTE_SETTING_OPTIONS } from "../core/vote-style.js";
 // デバッグ用の道具（2026-11-02 オーナー「デバッグ用に役立つ機能入れたい。何倍速とかシーシャ作りパートスキップとか。
 // リリースするときは消すけど」）。URL に ?debug=1 を付けると左下に「DBG」が出る（?debug=0 で消える。端末に覚える）。
-// - 速さ: ×1／×2／×4／×8（time-warp.js。音は変えない）
+// - 速さ: ×1／×2／×4／×8（time-warp.js。音は変えない）。パネルの上に固定し、下へ送っても押せる
 // - シーシャ作り: 自分で／自動で成功／自動で失敗（検査用の craftTest.auto を使う。各工程が操作なしで進む）
 // - 便利: 体力を満タン・お金＋10万円・経験値＋200・火種＋6
 // - 今の状態（章・日・時間帯・体力・お金）
@@ -26,25 +26,14 @@ import { mountMiniGameDebug } from "./minigame-launcher.js";
 
 const SPEED_KEY = "suien_debug_speed";
 const CRAFT_KEY = "suien_debug_craft";
-const BREATH_KEY = "suien_debug_breath";
-const BREATH_CALM_CLASS = "vt-breath-calm";
 const CRAFT_MODES = Object.freeze([
   { value: "", label: "自分で" },
   { value: "good", label: "自動で成功" },
   { value: "bad", label: "自動で失敗" },
 ]);
-const BREATH_MODES = Object.freeze([
-  { value: "lively", label: "よく動く" },
-  { value: "calm", label: "落ち着いた" },
-]);
 const store = {
   get: key => { try { return localStorage.getItem(key); } catch { return null; } },
   set: (key, value) => { try { localStorage.setItem(key, value); } catch {} },
-};
-const applyBreathMode = value => {
-  const mode = value === "calm" ? "calm" : "lively";
-  document.documentElement.classList.toggle(BREATH_CALM_CLASS, mode === "calm");
-  return mode;
 };
 
 const STYLE = `
@@ -57,6 +46,10 @@ const STYLE = `
 .dbg-panel[hidden]{display:none}
 .dbg-panel h4{margin:8px 0 4px;font-size:12px;color:#f5c26b;font-weight:700}
 .dbg-panel h4:first-child{margin-top:0}
+/* 速さはパネルを下へ送っても上に残す（2026-12-19 オーナー「速さのデバックがスクロールしても埋もれるので押せるように」）。 */
+.dbg-pinned{position:sticky;top:-10px;z-index:1;margin:-10px -12px 4px;padding:10px 12px 8px;background:rgba(20,16,30,.98);
+  border-bottom:1px solid #6b5a8a;border-radius:10px 10px 0 0}
+.dbg-pinned h4{margin-top:0}
 .dbg-row{display:flex;flex-wrap:wrap;gap:6px}
 .dbg-panel button{font:600 12px/1 system-ui,sans-serif;padding:7px 9px;border-radius:6px;border:1px solid #6b5a8a;background:#2b2340;color:#f4ede0;cursor:pointer}
 .dbg-panel button[aria-pressed="true"]{background:#f5c26b;border-color:#f5c26b;color:#1c1626}
@@ -166,7 +159,6 @@ export function mountDebugPanel() {
   installTimeWarp();
   setSpeed(Number(store.get(SPEED_KEY)) || 1);
   craftTest.auto = CRAFT_MODES.some(mode => mode.value && mode.value === store.get(CRAFT_KEY)) ? store.get(CRAFT_KEY) : null;
-  const breathMode = applyBreathMode(store.get(BREATH_KEY));
 
   document.head.append(el("style", { id: "dbg-style", textContent: STYLE }));
   const toggle = el("button", { className: "dbg-toggle", type: "button", textContent: "DBG", title: "デバッグ用の道具（` キーでも開閉）",
@@ -200,10 +192,6 @@ export function mountDebugPanel() {
   const syncPortraitStyle = () => { portraitSelect.value = config.portraitStyle; };
   syncPortraitStyle();
   const portraitRow = el("div", { className: "dbg-row" }, [portraitSelect]);
-  // 縦画面の立ち絵の呼吸アニメーション（#4809）。<html> に .vt-breath-calm を付け外しして CSS 側を切り替える。
-  const breathRow = el("div", { className: "dbg-row" }, BREATH_MODES.map(mode => el("button", { type: "button", textContent: mode.label,
-    dataset: { value: mode.value, test: `debug-breath-${mode.value}` },
-    onclick: () => { const next = applyBreathMode(mode.value); store.set(BREATH_KEY, next); pressed(breathRow, next); } })));
   // 立ち絵と背景の画風を別々に切り替える。
   const dotToggle = (key, label, test, refresh) => {
     const button = el("button", { type: "button", textContent: label, dataset: { test }, onclick: () => {
@@ -292,14 +280,12 @@ export function mountDebugPanel() {
   ]);
   pressed(speedRow, getSpeed());
   pressed(craftRow, craftTest.auto || "");
-  pressed(breathRow, breathMode);
   panel.append(
-    el("h4", { textContent: "速さ（音は変わらない）" }), speedRow,
+    el("div", { className: "dbg-pinned", dataset: { test: "debug-speed-pinned" } }, [el("h4", { textContent: "速さ（音は変わらない）" }), speedRow]),
     el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
     el("h4", { textContent: "シーシャ作りの操作" }), craftRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
     el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
-    el("h4", { textContent: "立ち絵の呼吸（縦画面）" }), breathRow,
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
     el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
@@ -314,7 +300,7 @@ export function mountDebugPanel() {
     el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
     el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
   );
-  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); pressed(breathRow, document.documentElement.classList.contains(BREATH_CALM_CLASS) ? "calm" : "lively"); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
+  const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));
   document.addEventListener("keydown", event => {
     if (event.key === "`" && !event.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) open(panel.hidden);

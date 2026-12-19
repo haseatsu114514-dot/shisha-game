@@ -9,6 +9,18 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-19 デバッグ: 立ち絵の呼吸を「よく動く」で確定・スロットを本編と同じ拡大に・速さを上に固定（DBG04〜DBG06）
+
+オーナー「デバックから立ち絵の呼吸は無くす　よく動くで確定　ゆっくりな方は消す」「パッキースロットのデバックはゲーム画面と同じ拡大で」「あと速さのデバックがスクロールしても埋もれるので押せるように」（2026-12-19）。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| DBG04 | ✅ 本PR | **立ち絵の呼吸は「よく動く」で確定**: デバッグの「立ち絵の呼吸（縦画面）」の切り替えを消した（`js/dev/debug-panel.js`）。「落ち着いた」の版（`:root.vt-breath-calm` と `vt-breathe-calm` の動き・`css/tetsuko-time.css` の同じ切り替え）も削除し、縦画面の立ち絵は 4.2秒・−0.6%・1.011倍 の一つだけ（`css/look-vertical.css`）。端末に残った以前の選択（`suien_debug_breath`）は読まない |
+| DBG05 | ✅ 本PR | **パッキースロットの試遊を本編と同じ拡大に**: これまでは横長の舞台のまま縮めて見せていたため、390×844 で筐体が幅約73px（本編の夜のスロットは約261px）だった。試遊の画面が `data-portrait-live="reel"` を名乗り、本編の夜のスロットと同じ縦の舞台（幅640）に載る（`js/looks/vertical/live-stage.js` に、画面が写す場面を名乗れる口を足した）。筐体は本編と同じ3.15倍。拡大後の筐体の分を空け、収まらない小さな画面（320×568）では試遊の画面を縦に送れる。当たりのカットインの間は、本編と同じく後ろの筐体を隠す（`js/dev/debug-reel.js`） |
+| DBG06 | ✅ 本PR | **速さをパネルの上に固定**: 「速さ（音は変わらない）」の段を、パネルを下へ送っても上に残るようにした（`js/dev/debug-panel.js` の `.dbg-pinned`）。ミニゲームや好感度の所まで送っても ×1〜×8 を押せる |
+
+確認: `?look=vertical&debug=1` を 390×844・320×568 で、パネルを一番下まで送って速さを押す・スロットの試遊を開いて回す・REGの演出を出す・閉じてタイトルへ戻る、を撮って見比べた。`remake/test/browser/debug_tools.mjs` の `portrait-debug-speed-stays-reachable-and-slot-matches-game-scale` で、送った後も速さが押せることと、試遊の筐体が本編の縦の拡大（`look-vertical-live.css` の値を読む）と同じ大きさであることを確かめる。
+
 ## 2026-12-19 ダブルアップルランドをアダムの夢として本編で語る（DAL01〜04）
 
 オーナー「ゲーム内でダブルアップルランドが意外とSNSで好評だった　ただ10年後の話なのであまりネタとしてはない　だから例えばアダムの夢として本編中でも語るシーンを作ってイメージをはじめに説明したり」「ポップコーンはアニスとリコリスの味がする」「夢で行こう」「38億はなんか安いのでもっとあげたい」「アダムは自分でアダムとか言わないで欲しい」「1105にしよう」「借金に関しては10年後なので」（2026-12-19）。
