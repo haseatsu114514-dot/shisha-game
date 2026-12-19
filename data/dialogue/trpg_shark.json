@@ -942,7 +942,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……目が向くものを、逃げ道から遠ざけたいです",
+          "text": "あ、……目が向くものを、逃げ道から、遠ざけたいです",
           "variants": {
             "regularb": {
               "text": "……目が向くものを、逃げ道から遠ざけたいです",
@@ -1085,7 +1085,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……エンドロールの絵、描いてもいいですか？",
+          "text": "……エンドロールの絵、描いてもいいですか？ …みんなの分も",
           "variants": {
             "regularb": {
               "text": "最後に港から見た店、絵にしたらよさそうですね",
@@ -2546,13 +2546,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私はセラ。照明係です"
+          "text": "……セラ、です。照明係、です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "暗いところも、高いところも平気です"
+          "text": "暗いところも、高いところも平気です。灯りさえ、あれば"
         },
         {
           "speaker": "samechan",
@@ -2573,7 +2573,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私はノア。照明係で、こういう映画のお約束に詳しいです"
+          "text": "……ノア、です。照明係で、こういう映画の、お約束に詳しいです"
         },
         {
           "speaker": "tsumugi",
