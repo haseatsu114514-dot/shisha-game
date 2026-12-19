@@ -821,7 +821,8 @@ async function performSpotAction(spot, saveGate, work) {
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
       if (result.used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); }
-      if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg() });
+      // 話だけ・店番の行動の後は、居合わせた人の書き出しを合わせる（result.roamLead。#5659）
+      if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), lead: result.roamLead });
       return result;
     }
   }

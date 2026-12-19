@@ -539,7 +539,7 @@ async function goOuting(outing, staminaGuard, owner) {
   if (outing.money) toast(`+${outing.money.toLocaleString("ja-JP")}円`, { kind: "good" });
   // 体力を使う外出だけ、話の初完読で X5（通いの小会話も話ごとに一度。第1・2章の店の会話と同じ）
   if (outing.stamina < 0) earnSceneCompletion(sceneId, owner);
-  return { used: true, exerted: outing.stamina < 0, exp: personExp(outing.affinityWith) };
+  return { used: true, exerted: outing.stamina < 0, exp: personExp(outing.affinityWith), ...(outing.roamLead ? { roamLead: outing.roamLead } : {}) };
 }
 
 async function goGym(entry, staminaGuard, owner) {
@@ -667,7 +667,7 @@ async function visitMukai(io, staminaGuard, owner, holdSaveUntilActionEnds, work
   else if (kind === "chain") result = await readChainHere("mukai", staminaGuard, owner);
   else if (id === "mukai_help") {
     if (work === false || !await staminaGuard(MUKAI_SHIFT_STAMINA)) return unused;
-    if (await mukaiShift(owner, { holdSaveUntilActionEnds })) result = { used: true, exerted: true, exp: MUKAI_SHIFT_EXP };
+    if (await mukaiShift(owner, { holdSaveUntilActionEnds })) result = { used: true, exerted: true, exp: MUKAI_SHIFT_EXP, roamLead: "work" };
   } else result = await goOuting(outingById(id), staminaGuard, owner);
   if (result.used && state === owner) await offerTetsuko(owner);
   return result;
