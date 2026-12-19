@@ -4,17 +4,11 @@ import { el } from "../../core/util.js";
 import { createSpotlight } from "./craft/tutorial.js";
 
 const TUTORIAL_FLAG = "_vertical_map_tutorial_done";
-const MOVE_LINES = {
-  行く: "「行く」を押すと移動する",
-  休む: "「休む」を押すと家に戻る",
-  決定: "「決定」で選んだ項目を確定する",
-};
 
 export function createMapTutorial(frame, { name, card }) {
   const targets = {
     pad: () => frame.dpad,
     card: () => [name, card],
-    move: () => frame.buttonA,
     chips: () => [...frame.chips.querySelectorAll('[data-id="menu"], [data-id="wide"]')],
   };
   const spotlight = createSpotlight({
@@ -85,7 +79,6 @@ export function createMapTutorial(frame, { name, card }) {
       spotlight.open(owner, [
         { target: "pad", say: "十字キーで行き先を選ぶ" },
         { target: "card", say: "行き先とそこにいる人が出る。写真でどんな所かも分かるよ" },
-        { target: "move", say: MOVE_LINES[frame.buttonA.textContent] ?? "行ける場所を選んで、丸いボタンを押すと移動できる" },
         { target: "chips", say: "「メニュー」の手帳で約束を見よう。「全体」で街を広く見られるよ" },
       ]);
     },

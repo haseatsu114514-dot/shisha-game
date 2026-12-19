@@ -282,6 +282,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
+  ["_ch3_outing_met_day", "progression"], // 第3章の外出で今日会った人（#5659）。その日の居合わせの重複を止める印。周回では持ち越さない
   ["_ch3_volk_umbrella", "progression"], // 鉄の煙の貸し傘。1 は借りている、2 は返した
   ["_petit_count", "progression"], // プチ修羅場（core/petit-shuraba.js）。読んだ数・最後に読んだ日・読んだ場面。周回では持ち越さない
   ["_petit_last_day", "progression"],

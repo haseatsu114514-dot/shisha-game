@@ -289,7 +289,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       refusedAt = now;
       refusedReady = ready;
       SE.error();
-      toast(ready ? "「店を出る」を押して、スミさんのところへ戻ろう"
+      toast(ready ? "スミさんのところへ戻ろう"
         : `先に頼まれた${errandName}を購入しよう。ほかの買い物は買い出しの後で`, { kind: "warn" });
     };
     const pointTo = (button, active) => {
@@ -428,7 +428,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           errandBox.textContent = {
             select: `① ${errandName}の「＋」を押そう。${subsidized ? "1箱は店の経費で、所持金は減らない" : "下のボタンで仕入れを確定"}`,
             purchase: `② ↓ 下のボタンで${errandName}を${subsidized ? "受け取ろう。所持金は減らない" : "仕入れよう"}`,
-            leave: "③ 受け取り済み。「店を出る」を押して、スミさんのところへ戻ろう",
+            leave: "③ 受け取り済み。スミさんのところへ戻ろう",
             "return-tab": `①「フレーバー」に戻り、${errandName}を選ぼう。今日は頼まれた葉だけ仕入れる`,
             "return-filter": `①「すべて」に戻り、${errandName}の「＋」を押そう`,
           }[step];

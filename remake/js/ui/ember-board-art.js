@@ -19,7 +19,7 @@ const icons = {
 };
 export const emberIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 export const emberAccent = {
-  minto: "#77efd2", hiyori: "#ffab98", tsumugi: "#e4a5ff",
+  minto: "#77efd2", hiyori: "#ffab98", tsumugi: "#ff8fb1",
   sumi: "#92b5f3", adam: "#f89073", naru: "#ffd077",
 };
 export const emberClasp = `<svg class="clasp" viewBox="0 0 32 32" aria-hidden="true">
