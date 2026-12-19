@@ -12,6 +12,7 @@ import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
 import { layers, modal, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { sceneMoment } from "../core/scene-motions.js";
 import { defeatFade, retryStroke } from "../core/transitions.js";
 import { state, save, markMet, setFlag, flag, requestResumeOnBoot, config } from "../core/state.js";
@@ -296,19 +297,32 @@ async function resumeChapterModule(load, run, label) {
 
 function showResumeError() {
   return new Promise(() => {
+    const title = "続きを読み込めませんでした", sub = "通信を確認して、もう一度お試しください。確定した進行は残っています。";
+    let leaving = false, retry = null, home = null;
     // 同じ文書では失敗した import がキャッシュされ、再取得されないブラウザがある。
     // 既存のLOADと同じ起動経路で、保存済みの続きから文書ごと読み直す。
     const reload = (resume) => {
-      if (retry.disabled || home.disabled) return;
-      retry.disabled = home.disabled = true;
+      if (leaving) return;
+      leaving = true;
+      if (retry) retry.disabled = home.disabled = true;
       if (resume) requestResumeOnBoot();
       location.reload();
     };
-    const retry = el("button.btn.primary", { text: "もう一度試す", dataset: { test: "resume-retry" }, onclick: () => reload(true) });
-    const home = el("button.btn", { text: "タイトルへ戻る", dataset: { test: "resume-title" }, onclick: () => reload(false) });
+    // 縦だけの時は横の画面を作らず、縦のシート（looks/vertical/sheet-mirror.js）へ文と2つのボタンを渡す（#5702）
+    if (portraitOnly()) {
+      const root = el("div.end-screen");
+      root.verticalEnd = { title, sub, actions: [
+        { label: "もう一度試す", primary: true, test: "resume-retry", run: () => reload(true) },
+        { label: "タイトルへ戻る", test: "resume-title", run: () => reload(false) },
+      ] };
+      showScreen("end", root);
+      return;
+    }
+    retry = el("button.btn.primary", { text: "もう一度試す", dataset: { test: "resume-retry" }, onclick: () => reload(true) });
+    home = el("button.btn", { text: "タイトルへ戻る", dataset: { test: "resume-title" }, onclick: () => reload(false) });
     const root = el("div.end-screen", [
-      el("div.end-title", { text: "続きを読み込めませんでした" }),
-      el("div.end-sub", { text: "通信を確認して、もう一度お試しください。確定した進行は残っています。" }),
+      el("div.end-title", { text: title }),
+      el("div.end-sub", { text: sub }),
       el("div.end-actions", [retry, home]),
     ]);
     showScreen("end", root);

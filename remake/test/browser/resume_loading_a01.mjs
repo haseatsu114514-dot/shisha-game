@@ -57,6 +57,10 @@ await suite("resume-loading-a01", async check => {
     const retry = page.locator('[data-test="sheet-resume-retry"]');
     await retry.waitFor();
     assert.equal(attempts, 1);
+    // 縦だけの時は横の失敗画面（見出し・文・ボタン）を作らず、縦のシートが中身から描く（#5702）
+    assert.equal(await page.locator("#screen > .end-screen *").count(), 0, "no hidden landscape recovery screen in portrait-only mode");
+    assert.deepEqual(await page.locator('[data-test="vt-sheet-pane"] :is(.s-end-title, .s-end-sub, .rs-btn)').allTextContents(),
+      ["続きを読み込めませんでした", "通信を確認して、もう一度お試しください。確定した進行は残っています。", "もう一度試す", "タイトルへ戻る"]);
     const stopped = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     // 通常の CONTINUE は読み込んだ時刻だけ更新する。発表・報酬・日付を進めない。
     assert.deepEqual(stopped, { ...JSON.parse(before), savedAt: stopped.savedAt });

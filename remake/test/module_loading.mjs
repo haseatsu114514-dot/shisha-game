@@ -127,7 +127,7 @@ const recoverySource = ch1Source.slice(recoveryStart, recoveryEnd);
 function recoveryHarness() {
   const buttons = new Map(), events = [];
   const context = vm.createContext({
-    withLoadingNotice, singleFlight, loadingNotice: () => ({}),
+    withLoadingNotice, singleFlight, loadingNotice: () => ({}), portraitOnly: () => false,
     // Automated default of core/ui.js withChapterLoading: the module import with the small notice.
     withChapterLoading: (load, label) => withLoadingNotice(load(), {}),
     requestResumeOnBoot: () => events.push('resume-on-boot'),
