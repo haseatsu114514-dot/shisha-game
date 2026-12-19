@@ -494,7 +494,7 @@
       "motion": "soft"
     },
     "art_contest": {
-      "kind": "大学の授業の課題（テーマは先生が決める）",
+      "kind": "大学の授業の課題（前の講評で教授に「光が足りない」と言われ、つむぎだけテーマを「光」にされた）",
       "theme": "光",
       "subject": "灯りを全部落とした、閉店後の夜のtonari（光を描けない）",
       "submission_dialogue_id": "ch1_tsumugi_sketch",
