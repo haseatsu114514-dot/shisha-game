@@ -59,7 +59,7 @@ const def = chapterFiveDailyDefinition({});
 const home = () => def.mapOptions().regions.find(region => region.id === "home").spots();
 const tonari = spots => spots.find(spot => spot.id === "tonari");
 const before = structuredClone(fresh);
-assert.equal(def.untilDay, Infinity);
+assert.equal(def.untilDay, 150, "The daily loop ends at the doctor's deadline (chapter day 90 = day 150)");
 assert.match(def.undatedNote, /まずは tonari へ。博士への連絡は、閉店後の練習を終えてから/);
 assert.equal(progress.chapterFiveCallOpen(fresh), false);
 assert.equal(tonari(home()).hasNew?.(), true, "Mashiro's visit is available on the first day");
@@ -85,14 +85,17 @@ assert.equal(progress.chapterFiveCallOpen(fresh), false, "The trial alone is not
 const notYet = await def.performSpot({ id: "ch5_call", kind: "ch5_call" }, {});
 assert.deepEqual(notYet, { used: false, exerted: false }, "A stale button does not call the doctor early");
 assert.equal(fresh.flags._ch5.read.ch5_unrecorded_day, undefined, "Nothing is read by the stale button");
-// 試作を終えたら出る。期限は無く、案内も急がせない
+// 試作を終えたら出る。挑む日は自由に選べるが、博士の期限（章内日90日目・#5525）は最初から立っている
 assert(progress.recordChapterFivePrepAdjustment(fresh, true));
 assert.equal(progress.chapterFiveCallOpen(fresh), true);
 assert.equal(home().find(spot => spot.id === "ch5_call")?.kind, "ch5_call", "The call opens after the prep");
 assert.match(def.undatedNote, /準備ができたらいつでも。急がなくていい/);
-assert.equal(def.untilDay, Infinity, "No deadline after the call opens");
-fresh.day += 200;
+assert.equal(def.untilDay, 150, "The doctor's deadline stands after the call opens");
+fresh.day += 30;
 assert.equal(home().find(spot => spot.id === "ch5_call")?.kind, "ch5_call", "Still open after a long preparation");
+// 期限（章内日90日目＝通算150日目）へ達したら、強制の勝負の日になる（#5525）
+fresh.day = 150;
+assert.equal(progress.chapterFiveDeadlineDue(fresh), true, "The deadline forces the match day");
 // 日を決めた後（勝負の前夜）は、もう一度は出さない。第5章以外の保存でも false
 const scheduled = structuredClone(fresh);
 assert(progress.completeChapterFiveScene(scheduled, "ch5_unrecorded_day"));
@@ -102,4 +105,4 @@ assert.equal(progress.chapterFiveProgress(scheduled).part, "scheduled");
 assert.equal(progress.chapterFiveCallOpen(scheduled), false);
 assert.equal(progress.chapterFiveCallOpen({ chapter: 4, flags: {} }), false);
 assert.equal(progress.chapterFiveCallOpen(undefined), false);
-console.log("ch5 home map: local story timing, the doctor's call after the prep (no deadline) and free choice passed");
+console.log("ch5 home map: local story timing, the doctor's call after the prep (90-day deadline) and free choice passed");

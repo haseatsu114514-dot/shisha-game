@@ -46,7 +46,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
-  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision,
+  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue,
   beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
@@ -357,6 +357,7 @@ async function renderStage(owner) {
     return renderScene(owner, scene, "", following);
   }
   if (progress.part === "free") {
+    if (chapterFiveDeadlineDue(state)) return renderDeadlineCard(owner);
     if (chapterFiveTimeoutPending(state)) return renderTimeoutCard(owner);
     return chapterFivePrepPending(state) ? renderPrep(owner) : renderFree(owner);
   }
@@ -408,6 +409,18 @@ function metColors() {
   const art = DB.manifest?.introArt || {};
   const order = ["sumi", "naru", "tsumugi", "minto", "adam", "ageha", "mashiro", "ayatori", "hiyori", "samechan", "noor", "sheikh", "dr_charcoal"];
   return order.filter(id => state.met?.[id] && art[id]?.color).map(id => art[id].color).slice(0, 8);
+}
+
+/** 章内日90日目の朝（#5525）。博士の期限が来たので、勝負の日を確定するまで自由行動には戻さない。 */
+async function renderDeadlineCard(owner) {
+  await enterScene(bgUrl(CH5_SCENE_BG.ch5_deadline));
+  if (!current(owner)) return;
+  card(owner, "scene", "勝負の日が来た", "博士の研究所で、次の話を読む。", [
+    button(owner, "続きを読む", "continue", async () => {
+      if (!await readAndCommit(owner, "ch5_deadline")) return;
+      await renderStage(owner);
+    }, true),
+  ], "", "ch5_deadline");
 }
 
 /** 先送りを選んだ直後の復帰先。timeout を読むまで自由行動のカードは出さない。 */
