@@ -282,22 +282,32 @@ function syncFullscreenButton() {
   if (btn) btn.textContent = isFullscreen() ? "全画面を解除" : "全画面";
 }
 
-/** 全画面ボタン（対応端末）／ホーム画面追加の案内ボタン（iPhone）。出さない場面は null */
-export function fullscreenButton() {
+/**
+ * 全画面ボタンの中身（文字・検査名・押した時）。出さない場面は null。
+ * 縦だけの時の設定は、横のボタンを作らずこの中身から縦のシートに描く（#5702）。文字は押すたび・全画面の切り替えのたびに読み直す。
+ */
+export function fullscreenAction() {
   const kind = fullscreenEntry();
   if (!kind) return null;
-  if (kind === "fullscreen") {
-    const btn = el("button.btn.small.xfer-btn", { type: "button", text: isFullscreen() ? "全画面を解除" : "全画面", dataset: { test: "fullscreen" },
-      onclick: async () => { await toggleFullscreen(); syncFullscreenButton(); } });
+  if (kind === "fullscreen") return { test: "fullscreen", label: () => isFullscreen() ? "全画面を解除" : "全画面",
+    run: async () => { await toggleFullscreen(); syncFullscreenButton(); } };
+  return { test: "a2hs-help", label: () => "全画面で遊ぶには",
+    run: () => modal({ title: "全画面で遊ぶには", className: "xfer-modal",
+      body: el("div.xfer-help", { dataset: { test: "a2hs-notice" } }, HOME_HELP.map((t) => el("p", { text: t }))),
+      options: [{ label: "閉じる", value: true, primary: true }] }) };
+}
+
+/** 全画面ボタン（対応端末）／ホーム画面追加の案内ボタン（iPhone）。出さない場面は null */
+export function fullscreenButton() {
+  const action = fullscreenAction();
+  if (!action) return null;
+  const btn = el("button.btn.small.xfer-btn", { type: "button", text: action.label(), dataset: { test: action.test }, onclick: () => action.run() });
+  if (action.test === "fullscreen") {
     // Esc 等でボタン以外から全画面が切り替わっても、表示名を実状態へ追随させる
     document.addEventListener("fullscreenchange", syncFullscreenButton);
     document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
-    return btn;
   }
-  return el("button.btn.small.xfer-btn", { type: "button", text: "全画面で遊ぶには", dataset: { test: "a2hs-help" },
-    onclick: () => modal({ title: "全画面で遊ぶには", className: "xfer-modal",
-      body: el("div.xfer-help", { dataset: { test: "a2hs-notice" } }, HOME_HELP.map((t) => el("p", { text: t }))),
-      options: [{ label: "閉じる", value: true, primary: true }] }) });
+  return btn;
 }
 
 // ---------------------------------------------------------------- 画面

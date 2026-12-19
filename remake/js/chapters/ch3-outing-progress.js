@@ -123,6 +123,8 @@ export const HOME_CALLS = Object.freeze([
   { scene: "ch3_home_call_adam_exit", from: "adam" },
   { scene: "ch3_home_call_samechan_movie", from: "samechan", night: true },
   { scene: "ch3_home_call_rio_face", from: "rio" },
+  // DAL02: 券売機の「切符は、連れが買った」の行き先。閉園した遊園地と、アダムの夢（十年後のダブルアップルランド）
+  { scene: "ch3_home_call_adam_park", from: "adam" },
   { scene: "ch3_home_call_sumi_pocket", from: "sumi", night: true },
   { scene: "ch3_home_call_kumicho_bow", from: "kumicho" },
   { scene: "ch3_home_call_kuraudo_last_song", from: "kuraudo", night: true },

@@ -315,6 +315,8 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 4, scene: "ch4_prep_rio", prep: true },
   ]),
   adam: Object.freeze([
+    // DAL01: 黒板の設計図。十年後に建つダブルアップルランドを、夢として先に見せる（造る話・お金は十年後だけ）
+    { chapter: 2, scene: "ch2_adam_dream_blueprint" },
     // #3097 第1弾: 柚ヶ谷の林檎を買いに行くため、券売機の押し方を習う（はじめは吸った感想を言わない）
     { chapter: 2, scene: "ch2_adam_ticket_machine" },
     // #3097 PR-C: 券売機の回の続き（柚ヶ谷で迷って買った七つの林檎）と、初めての客への「在庫切れ」

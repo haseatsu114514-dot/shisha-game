@@ -197,7 +197,7 @@ const configCtx = vm.createContext({config:state.config,document:{body:{dataset:
  saveConfig(){saves++;},applyVolumes(){},createUiThemeSelect(){return {};},
  LOOKS:[{id:'classic',label:'現行'},{id:'neo',label:'新版'}],DISABLED_LOOKS:['neo'],normalizeLook(v){return v||'classic';},setLook(){},
  comicLoadingRequired:loading.comicLoadingRequired,
- fullscreenButton(){return null;},saveTransferRow(){return {};},
+ fullscreenButton(){return null;},fullscreenAction(){return null;},portraitOnly(){return false;},saveTransferRow(){return {};},
  modal(args){modalArgs=args;return Promise.resolve(true);}});
 vm.runInContext(titleSource.slice(titleSource.indexOf('export async function openConfig')).replace('export async function','async function')+';globalThis.openConfig=openConfig;',configCtx);
 await configCtx.openConfig({onChange:(key,value)=>changed=[key,value]});

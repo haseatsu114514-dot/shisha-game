@@ -362,7 +362,8 @@ fixture = preparation; await loader.namespace.loadPreparationDialogues();
 // + 地元の顔なじみの続き5本（観音堂の老人・喫茶こはくのマスター2本、サクッとジムのスタッフ3本。ch2_home.json・VOL16）
 // + 神崎・クラウドの通いの小会話 f〜i の8本（ch2_preparation.json）と、行き帰りの電車の小品4本（ch2_city.json）（VOL21 第3便）
 // + 行き帰りの電車の小品2本（答案を見せ合う高校生・負けた試合を笑う会社員。ch2_city.json・VOL21 第4便）
-assert.equal(Object.keys(loaderDB.dialogues).length, 163 + Object.values(CH2_VISIT_STORIES).flat().filter(entry => entry.file).length);
+// + アダムの黒板の設計図1本（ダブルアップルランドの夢。ch2_home.json・DAL01）
+assert.equal(Object.keys(loaderDB.dialogues).length, 164 + Object.values(CH2_VISIT_STORIES).flat().filter(entry => entry.file).length);
 assert(loaderDB.dialogues.ch2_rest_notebook?.lines?.length, "first chapter 2 rest scene is loaded");
 for (const id of ["ch2_minto_nickname_notes", "ch2_rio_plain_lunch", "ch2_adam_apple_errand", "ch2_samechan_poster", "ch2_hiyori_mirror_pose",
   "ch2_minto_umbrella_day", "ch2_rio_label_words", "ch2_adam_peel_record", "ch2_samechan_menu_letters", "ch2_hiyori_commute_poem"])
