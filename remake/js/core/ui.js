@@ -1,6 +1,6 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
 import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
-import { $, el, sleep, nextFrame } from "./util.js";
+import { $, el, inlineText, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
 import { emit, on } from "./bus.js";
@@ -979,7 +979,7 @@ export function modal({ title = "", body = "", verticalCard = null, verticalShee
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
+        title, lead: inlineText(el("span", { html: keepWords(body) })), verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
