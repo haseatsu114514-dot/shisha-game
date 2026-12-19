@@ -527,7 +527,8 @@ export const FLAG_EXACT_RULES = [
   ["_friend_minto", "person"],
   ["_friend_noor", "person"],
   ["_friend_samechan", "person"],
-  ["_gym_member", "unlock"],
+  ["_gym_member", "progression"], // サクッとジムの会員。周回には持ち越さない（#5577・2026-12-17 オーナー決定）
+  ["_gym_stamina", "progression"], // ジムの運動で上がった体力の上限（最大+5・core/stats.js の trainAtGym）
   ["_hiyori_bond_finale_done", "person"],
   ["_hiyori_bond_question_done", "person"],
   ["_hiyori_charm_done", "person"],

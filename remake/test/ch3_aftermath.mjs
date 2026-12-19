@@ -20,8 +20,12 @@ assert.deepEqual(CH3_AFTERMATH_SCENES.filter(scene => scene.homecoming).map(scen
 const dialogues = JSON.parse(readFileSync(new URL("../../data/dialogue/ch3_main.json", import.meta.url))).dialogues;
 for (const id of ids) assert(dialogues.some(dialogue => dialogue.dialogue_id === id && dialogue.lines?.length), id);
 const tsumugiResult = dialogues.find(dialogue => dialogue.dialogue_id === "ch3_tsumugi_result");
-assert(tsumugiResult.lines.some(line => line.text?.includes("入選しました")));
-assert(tsumugiResult.lines.some(line => line.cg_id === "cg_ch1_tsumugi_heart_art"));
+// TSG54（2026-12-19 オーナー）: 課題の講評「光がない」を伝え、そのまま火事の夜の過去を本人が全部話す（必須・好感度に連動しない）。
+// 旧い完成画（公募の入選作）は出さない。
+assert(tsumugiResult.lines.some(line => line.text === "「あなたの絵には、光がないね」"));
+assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text?.includes("帰ってきません")));
+assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text === "……火は、見られます。描けないだけで"));
+assert(!tsumugiResult.lines.some(line => line.type === "show_cg" || /入選|公募|応募/.test(line.text || "")));
 assert(tsumugiResult.lines.some(line => line.condition_type === "flag" && line.flag === "_tsumugi_contest_eve"));
 assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line => line.affinity || line.type === "apply"));
 

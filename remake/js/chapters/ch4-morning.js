@@ -22,8 +22,10 @@ export const CH4_AFTER_SCENES = Object.freeze({
   cheers: Object.freeze(Object.fromEntries(CHEER_IDS.map(id => [id, `ch4_after_cheer_${id}`]))),
   lovers: Object.freeze(Object.fromEntries(AFTER_LOVER_IDS.map(id => [id, `ch4_after_cheer_${id}_lover`]))),
 });
+// 決勝で、つむぎが描かずに見る一拍（TSG17・TSG53・#5697②）。ch4_final の、炭を寄せる手を止めて客を待つ心の声の後ろに差し込む。
+export const CH4_TSUMUGI_GLANCE = Object.freeze({ id: "ch4_final_tsumugi_glance", after: "（炭を寄せるのは、この人がホースを置いてからだ）" });
 export const CH4_MORNING_FILES = Object.freeze({ ch4_morning: Object.freeze([CH4_MORNING_SCENES.open, CH4_MORNING_SCENES.crowd,
-  CH4_MORNING_SCENES.more, CH4_MORNING_SCENES.close, ...Object.values(CH4_MORNING_SCENES.cheers),
+  CH4_MORNING_SCENES.more, CH4_MORNING_SCENES.close, ...Object.values(CH4_MORNING_SCENES.cheers), CH4_TSUMUGI_GLANCE.id,
   CH4_AFTER_SCENES.open, CH4_AFTER_SCENES.more, CH4_AFTER_SCENES.close,
   ...Object.values(CH4_AFTER_SCENES.cheers), ...Object.values(CH4_AFTER_SCENES.lovers)]) });
 
@@ -32,7 +34,21 @@ export function chapterFourMorningCheers(value) {
   const lovers = new Set(value?.lovers || []);
   const present = chapterFourBeachCast(value).filter(id => !CH4_BEACH_RIVALS.includes(id) && CH4_MORNING_SCENES.cheers[id]);
   const ordered = [...present.filter(id => lovers.has(id)), ...present.filter(id => !lovers.has(id))];
-  return { cheers: ordered.slice(0, CH4_MORNING_CHEERS_MAX), more: ordered.length > CH4_MORNING_CHEERS_MAX };
+  return { cheers: ordered.slice(0, CH4_MORNING_CHEERS_MAX), more: ordered.length > CH4_MORNING_CHEERS_MAX, present: ordered };
+}
+
+/** つむぎが決勝の会場にいるか（同行者か、別便の到着を読んだ。砂浜・朝の一言と同じ顔ぶれの決まり）。 */
+export const chapterFourTsumugiPresent = value => chapterFourBeachCast(value).includes("tsumugi");
+
+/**
+ * 決勝（ch4_final）に、客席のつむぎのペンが止まる一拍を差し込んだ台本。つむぎがいない旧保存や、
+ * 差し込む位置の台詞が無い時は元の台本のまま。好感度・能力・お金・日付は動かさない。
+ */
+export function chapterFourFinalTsumugi(source, value, dialogues) {
+  const glance = dialogues[CH4_TSUMUGI_GLANCE.id]?.lines;
+  const at = source.lines.findIndex(line => line.text === CH4_TSUMUGI_GLANCE.after);
+  if (!glance?.length || at < 0 || !chapterFourTsumugiPresent(value)) return source;
+  return { ...source, lines: [...source.lines.slice(0, at + 1), ...glance, ...source.lines.slice(at + 1)] };
 }
 
 /** 朝を読むか（大会の場面をまだ読んでいない・朝をまだ読み終えていない）。 */
@@ -58,10 +74,14 @@ export function chapterFourMorningScript(value, dialogues) {
 
 /**
  * 結果発表（ch4_result・優勝の時だけ読む）の後ろに、来てくれた人の一言をつないだ台本。顔ぶれは朝と同じ
- * （chapterFourMorningCheers）。誰も来ていなければ元の台本のまま。好感度・能力・お金・日付は動かさない。
+ * （chapterFourMorningCheers）。ただし、つむぎは枠から外れても必ず入れる。誰も来ていなければ元の台本のまま。
+ * 好感度・能力・お金・日付は動かさない。
  */
 export function chapterFourResultScript(source, value, dialogues) {
-  const { cheers, more } = chapterFourMorningCheers(value);
+  const { cheers: picked, present } = chapterFourMorningCheers(value);
+  // つむぎは決勝で目の光が戻る（TSG17・TSG53）ので、一言の枠（恋人が先）から外れても最後に必ず降りてくる。
+  const cheers = present.includes("tsumugi") && !picked.includes("tsumugi") ? [...picked, "tsumugi"] : picked;
+  const more = present.length > cheers.length;
   // 第4章の旧試合では実際に審査した人物だけが講評する。
   const judges = chapterFourJudges(value?.flags?._ch4?.match);
   const mainLines = judges.includes("dr_charcoal") ? source.lines

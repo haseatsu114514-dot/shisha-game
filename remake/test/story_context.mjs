@@ -238,7 +238,7 @@ for (const id of [...VISIT_SEQ.tsumugi, 'ch1_tsumugi_pink_smoke', 'ch1_tsumugi_b
     const text = rows.map(row => row.text || '').join('');
     assert.doesNotMatch(text,/常連のつむぎ|寡黙な常連客|応募の絵に入ってます|スミさんに断って|配達してくれた|初ご来店|初めてのお客様/,id);
     assert.deepEqual(effects(rows),effects(earlier[i]),id);
-    if (id === 'ch1_tsumugi_fifth') assert.match(text,/応募の夜に見せてもらった絵/);
+    if (id === 'ch1_tsumugi_fifth') assert.match(text,/前にも見せてもらった絵/);
   });
 }
 for (const rows of paths('ch1_tsumugi_second',state(5)))
