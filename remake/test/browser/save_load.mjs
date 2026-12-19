@@ -508,7 +508,18 @@ await suite("save-load", async check => {
     }
     const stateHandle = await page.evaluateHandle(async () => (await import("./js/core/state.js")).state);
     // Observe the real fixed scene before its completion and overnight transition.
-    await page.locator('.mo[data-motion="sketch"]').waitFor();
+    // 提出の場面に一枚絵がある台本では完成画の演出を、無い間（新しい絵 #5690 待ち・TSG55）は
+    // この場面だけの地の文が会話の記録に入ったことを、実際に始まった印にする（ターボでは台詞が自動で進むため）。
+    const hasStill = await page.evaluate(async () => {
+      const { DB } = await import("./js/core/data.js");
+      const scene = DB.dialogues.ch1_tsumugi_sketch;
+      if (!scene) throw new Error("ch1_tsumugi_sketch is not loaded");
+      window.__vnEngine = await import("./js/vn/engine.js");
+      return scene.lines.some(line => line.type === "show_cg");
+    });
+    if (hasStill) await page.locator('.mo[data-motion="sketch"]').waitFor();
+    else await page.waitForFunction(() => window.__vnEngine.backlog()
+      .some(entry => String(entry?.text ?? "").includes("カウンターの前でタブレットを開いた")));
     const sceneText = page.locator("#vn.active .vn-text");
     const submitted = state => state.flags._ev_tsumugi_sketch && state.flags._tsumugi_contest_submitted;
     for (let i = 0; i < 120 && !await stateHandle.evaluate(submitted); i++) {

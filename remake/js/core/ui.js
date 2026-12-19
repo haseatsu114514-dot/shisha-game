@@ -926,8 +926,10 @@ function richBody(html) {
 }
 
 /**
- * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定など）。渡すと横の部品（題・本文・ボタン）を作らず、
- * 中身と選択肢を箱の verticalSheet に持たせて、縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
+ * body: 本文（文字・要素、または要素を作る関数。関数は横の部品を作る時だけ呼ぶ）。
+ * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定の行、または規則の紙などの中身の木・core/sheet-tree.js）。
+ * 渡すと横の部品（題・本文・ボタン）を作らず、中身と選択肢を箱の verticalSheet に持たせて、
+ * 縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
  */
 export function modal({ title = "", body = "", verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
@@ -948,7 +950,7 @@ export function modal({ title = "", body = "", verticalCard = null, verticalShee
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
     }, direct || sheet ? [] : [
       title ? el("h3", { text: title }) : null,
-      typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
+      typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [typeof body === "function" ? body() : body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
           text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,

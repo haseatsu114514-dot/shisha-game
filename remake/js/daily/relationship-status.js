@@ -66,7 +66,7 @@ function finaleHint(id) {
   // 章や滞在地域が違うときは、次の来店を約束しない。
   if (!finaleReachable(id)) return "";
   if (id === "tsumugi" && state.chapter === 1 && state.day < 12 && !state.flags._tsumugi_contest_submitted) {
-    return "つむぎの絵の応募を見届けよう。特別なイベントは、その後に。";
+    return "つむぎの課題の提出を見届けよう。特別なイベントは、その後に。";
   }
   if (id === "minto" && !(state.flags._minto_identity_revealed && state.flags._minto_name_known)) {
     return "LIMEの私的な約束で、仕事を離れた彼女と話そう。";
