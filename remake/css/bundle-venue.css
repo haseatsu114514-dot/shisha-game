@@ -61,11 +61,10 @@ html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-career { color: var(--la
 .axe-bar-menu .axe-bar-divisions { gap: 8px 12px; max-width: none; font-size: 24px; }
 .axe-bar-menu .axe-bar-divisions .btn { min-width: 120px; min-height: 82px; padding: 6px 18px; font-size: 26px; }
 .axe-bar-menu :is(.axe-bar-division-label, .axe-bar-division-note) { font-size: 24px; }
-/* #3779 10投の難しさ: 札は段（初級・中級・上級）と部門（レク・アマ・プロ）を並べて出す。閉じた段は押せず、開き方を札の2行目に出す
+/* #3779 10投の難しさ: 札は段（初級・中級・上級）だけ。閉じた段は押せず、開き方は書かない（2026-12-19 オーナー）
    （薄くすると読めないので、色を落として縁を点線にする）。記録の一行（tierLine）は札の下。 */
 .axe-bar-menu .axe-bar-divisions .axe-bar-tier { align-items: center; justify-content: center; gap: 0; line-height: 1.4; }
 .axe-bar-menu .axe-bar-tier-name { display: flex; align-items: baseline; gap: .3em; white-space: nowrap; }
-.axe-bar-menu .axe-bar-tier-lock { font-size: 24px; white-space: nowrap; }
 .axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled { opacity: 1; border-style: dashed; color: #b8ab95; background: rgba(12, 9, 18, .35); }
 .axe-bar-menu .axe-bar-tier-line { flex-basis: 100%; color: #ffe1a7; font-size: 24px; text-align: center; }
 html:root[data-ui-theme="paper"] .axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled { color: var(--paper-muted); background: rgba(80, 64, 110, .06); border-color: var(--paper-line); border-style: dashed; }

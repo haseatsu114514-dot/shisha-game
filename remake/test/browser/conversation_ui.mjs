@@ -377,7 +377,7 @@ await suite("conversation-ui", async check => {
       await page.locator(".vn-log.show").waitFor();
       await page.locator(".vn-log button").click();
       await page.selectOption("#preview-scene", "choices");
-      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……今日はどうしようか");
+      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "今日はどうしようか");
       await page.locator('[data-test="vn-skip"]').click();
       await page.locator('[data-test="choice-0"]').waitFor();
       const modes = () => page.evaluate(() => ({

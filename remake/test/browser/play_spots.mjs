@@ -66,7 +66,7 @@ async function value(page) {
       lovers: s.lovers, relationshipMemories: s.relationshipMemories, tiers: s.growth?.playTiers?.axe || null });
   }, HOST_INTROS);
 }
-// #3779 10投の難しさの札（初級 レク・中級 アマ・上級 プロ）: 段・押せるか・選んでいるか・閉じた段の開き方
+// #3779 10投の難しさの札（初級・中級・上級）: 段・押せるか・選んでいるか。閉じた段に開き方は書かない（2026-12-19 オーナー）
 async function tierRow(page) {
   return page.locator(".axe-bar-divisions .axe-bar-tier").evaluateAll(nodes => nodes.map(node => ({ tier: node.dataset.tier,
     name: node.querySelector(".axe-bar-tier-name").textContent, lock: node.querySelector(".axe-bar-tier-lock")?.textContent || null,
@@ -301,15 +301,15 @@ await suite("play-spots", async runCheck => {
     if (!(aimed && mode === "league")) return;
     // #3779 初級をクリアした次の夜（保存・読込の後）: 中級が開いて既定になり、上級は閉じたまま。選び直して、開いた中級（アマ）の10投を始められる
     assert.deepEqual(await tierRow(page), [
-      { tier: "easy", name: "初級 レク", lock: null, disabled: false, pressed: false },
-      { tier: "normal", name: "中級 アマ", lock: null, disabled: false, pressed: true },
-      { tier: "hard", name: "上級 プロ", lock: "中級クリアで開く", disabled: true, pressed: false }]);
-    assert.match(await page.locator(t("axe-bar-tier-line")).textContent(), /^初級✓ 中級— 上級— · 上級クリアで火種1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上$/);
+      { tier: "easy", name: "初級", lock: null, disabled: false, pressed: false },
+      { tier: "normal", name: "中級", lock: null, disabled: false, pressed: true },
+      { tier: "hard", name: "上級", lock: null, disabled: true, pressed: false }]);
+    assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級✓ 中級— 上級— · 上級クリアで火種1");
     await hit(page, "axe-bar-tier-easy");
     assert.deepEqual((await tierRow(page)).map(row => row.pressed), [true, false, false]);
-    assert.match(await page.locator(t("axe-bar-division-note")).textContent(), /何も閉じない/);
+    assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "どこを何度狙ってもいい");
     await hit(page, "axe-bar-tier-normal");
-    assert.match(await page.locator(t("axe-bar-division-note")).textContent(), /半分（5投）のあいだ閉じる/);
+    assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "一度当てた的は、5投のあいだ点が下がる");
     const chosen = await value(page);
     await hit(page, "axe-bar-league"); await phase(page, "choice");
     assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "am", "The chosen open tier starts its division");
@@ -318,25 +318,27 @@ await suite("play-spots", async runCheck => {
     assert.deepEqual(chosen.tiers, { cleared: ["easy"], last: "normal" }, "Only the last chosen tier is remembered");
   }, trpgCafeOptions(baseURL, label.startsWith("touch") ? "touch" : "pc"));
 
-  // #3779 新しい保存: 初級（レク）だけが開いていて、中級・上級は押せず、開き方を札に出す。縦画面のマウスとタッチで札が収まり、
+  // #3779 新しい保存: 初級だけが開いていて、中級・上級は押せない（開き方は書かない）。縦画面のマウスとタッチで札が収まり、
   // 閉じた札を実際に押しても選ばれない。開いた初級の10投を始めて取り消しても、何も記録しない
   for (const label of ["pc", "touch"]) {
     await check(label + "-axe-tiers-locked-until-cleared", async page => {
       await setup(page); const before = await value(page);
-      await go(page, "axe_bar"); await assertMenuFits(page); await assertMenuFits(page, ".axe-bar-tier-lock");
+      await go(page, "axe_bar"); await assertMenuFits(page);
       assert.deepEqual(await tierRow(page), [
-        { tier: "easy", name: "初級 レク", lock: null, disabled: false, pressed: true },
-        { tier: "normal", name: "中級 アマ", lock: "初級クリアで開く", disabled: true, pressed: false },
-        { tier: "hard", name: "上級 プロ", lock: "中級クリアで開く", disabled: true, pressed: false }]);
+        { tier: "easy", name: "初級", lock: null, disabled: false, pressed: true },
+        { tier: "normal", name: "中級", lock: null, disabled: true, pressed: false },
+        { tier: "hard", name: "上級", lock: null, disabled: true, pressed: false }]);
       assert.equal(await page.locator(".axe-bar-division-label").textContent(), "10投の難しさ");
-      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級クリアで火種1 · クリア：その部門の10投で、初級はB・中級と上級はAランク以上");
+      assert.equal(await page.locator(t("axe-bar-tier-line")).textContent(), "初級— 中級— 上級— · 上級クリアで火種1");
+      // 専門用語（WATL・部門の名前）と開き方は、メニューのどこにも出さない（2026-12-19 オーナー）
+      assert.doesNotMatch(await page.locator(t("axe-bar-menu")).innerText(), /WATL|レク|アマ|プロ|クリアで開く|段の外|段の条件/);
       await capture(page, label + "-axe-tiers");
       for (const id of ["normal", "hard"]) {
         const closed = page.locator(t("axe-bar-tier-" + id));
         if (label === "touch") await closed.tap({ force: true }); else await closed.click({ force: true });
       }
       assert.deepEqual((await tierRow(page)).map(row => row.pressed), [true, false, false], "A closed tier cannot be chosen");
-      assert.match(await page.locator(t("axe-bar-division-note")).textContent(), /何も閉じない/);
+      assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "どこを何度狙ってもいい");
       await hit(page, "axe-bar-league"); await phase(page, "choice");
       assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "rec");
       await hit(page, "axe-cancel"); await page.locator(".vt-map").waitFor();

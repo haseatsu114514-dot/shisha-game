@@ -379,7 +379,6 @@ async function leftovers(page) {
   assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-lesson"), "教わるの札");
   assertReadable(await inkOn(page, '.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"]'), "選んでいる部門", { gold: true });
   assertReadable(await inkOn(page, '.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="false"]:not(:disabled)'), "選んでいない部門");
-  assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled .axe-bar-tier-lock"), "閉じた段の開き方");
   const other = page.locator('.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="false"]:not(:disabled)').first();
   const label = await other.textContent();
   await press(page, other);
@@ -427,7 +426,7 @@ async function leftovers(page) {
 const AXE_PARTS = [[AXE_GUIDE, [""]], [`${AXE_GUIDE} .ar-speech`, [""]], [`${AXE_GUIDE} strong`, [""]], [AXE_LINE, [""]], [`${AXE_GUIDE} .ar-next`, [""]],
   [".axe-bar-menu .axe-bar-lesson", [""]], [".axe-bar-menu .axe-bar-division-label", [""]], [".axe-bar-menu .axe-bar-division-note", [""]],
   ['.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"]', [""]], [".axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled", [""]],
-  [".axe-bar-menu .axe-bar-tier-lock", [""]], [".axe-bar-menu .axe-bar-tier-line", [""]], [".axe-bar-menu .axe-bar-records", [""]]];
+  [".axe-bar-menu .axe-bar-tier-line", [""]], [".axe-bar-menu .axe-bar-records", [""]]];
 const CLEAR_PARTS = [["#screen .end-screen.clear .end-actions .btn.primary", [""]], ['#screen .end-screen.clear [data-test="end-title"]', [""]]];
 const RESULT_PARTS = [[".result-panel", ALL], [".result-title", [""]], [".result-label", [""]], [".result-hero-value", [""]], [".result-value", [""]], [".result-grid", [""]], [".result-next", [""]]];
 const STATUS_PARTS = [["#modal .st-tab.on", [""]], ["#modal .st-tab:not(.on)", [""]]];

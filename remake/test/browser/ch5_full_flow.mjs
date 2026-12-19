@@ -125,7 +125,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
   };
   return lines;
 });
-const isSendoff = text => !!text?.includes("私、明日もここで作ります");
+const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
   for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {

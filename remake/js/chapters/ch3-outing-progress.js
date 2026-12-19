@@ -25,10 +25,11 @@ export const TOKYO_OUTINGS = Object.freeze([
   { id: "mukai_help", place: "mukai", label: "店番ゲームで働く", repeat: true, stamina: -14, money: 8000, stat: "charm",
     reason: { lost: "味が戻るまでは、煙の量と客の顔で手伝える", back: "戻った舌で、客席の調整を任せてもらう" } },
   // 洞吹の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
+  // roamLead: 一服をしない行動（"talk"＝話だけ／"work"＝店番）。後で居合わせた人の書き出しを合わせる（daily/roamers.js・#5659）
   { id: "enmaku_notes", place: "enmaku", after: "ch3_ayatori_first", before: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹のノートに、何が書いてあるか聞きに行く" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", roamLead: "talk", reason: "洞吹のノートに、何が書いてあるか聞きに行く" },
   { id: "enmaku_answer", place: "enmaku", after: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、洞吹に答えを返しに行く" },
+    stamina: -10, stat: "sense", affinityWith: "ayatori", roamLead: "talk", reason: "どうしたいか、洞吹に答えを返しに行く" },
   // 煙幕に通う（AFB02）。一度きりの話を読み終えてから、何度でも寄れる。
   { id: "enmaku_visit", place: "enmaku", after: "ch3_ayatori_first", label: "煙幕で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b",
@@ -40,7 +41,7 @@ export const TOKYO_OUTINGS = Object.freeze([
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
   { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "スティーブを迎える", repeat: true,
     talks: ["ch3_outing_mukai_steve", "ch3_outing_mukai_steve_b", "ch3_outing_mukai_steve_c"],
-    stamina: -8, money: 3000, stat: "insight", affinityWith: "steve",
+    stamina: -8, money: 3000, stat: "insight", affinityWith: "steve", roamLead: "work",
     reason: "配達先のスティーブが、今日は客として来るらしい", reasonAgain: "スティーブが、また客として来るらしい" },
   // 味の会話（#2028）。マウンテンミストを低い熱で待つ一台。
   { id: "steve_timer", place: "steve", after: "ch3_steve_low_heat", label: "Smoke & Glory に寄る",

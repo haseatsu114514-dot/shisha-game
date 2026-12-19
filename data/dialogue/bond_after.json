@@ -1035,7 +1035,7 @@
       "metadata": {"private_scene": true},
       "lines": [
         {"speaker": "", "face": "", "text": "席に着くと、ひよりさんは儚い顔を作りかけて、途中でやめた。"},
-        {"speaker": "hiyori", "face": "smile", "text": "……いいや。友達の前で儚くしても、元が取れないし", "inner": "演技の燃費、地味に悪いんだよね"},
+        {"speaker": "hiyori", "face": "smile", "text": "いいや。友達の前で儚くしても、元が取れないし", "inner": "演技の燃費、地味に悪いんだよね"},
         {"speaker": "hajime", "face": "smile", "text": "元、取ろうとしてたんですか"},
         {"speaker": "hiyori", "face": "normal", "text": "そりゃあ。儚い女は、高くつくの"},
         {"speaker": "hiyori", "face": "smile", "text": "今日は普通に話すね。……普通の私、声大きいけど、いい？", "inner": "会社では封印してる声量。ここなら解禁"},
@@ -1053,19 +1053,19 @@
       ],
       "branches": {
         "tonari": [
-          { "speaker": "hiyori", "face": "normal", "text": "……あの棚、今でも三歩で届くね", "inner": "ここに座ると、つい数えちゃう" },
+          { "speaker": "hiyori", "face": "normal", "text": "あの棚、今でも三歩で届くね", "inner": "ここに座ると、つい数えちゃう" },
           { "speaker": "hajime", "face": "normal", "text": "ひよりさんがいた頃と同じですか？" },
           { "speaker": "hiyori", "face": "smile", "text": "うん。私が遠いって言ったら、スミさんがその場で動かしてくれたの" },
           { "speaker": "hajime", "face": "smile", "text": "俺、あの棚のおかげでずいぶん楽してます" },
-          { "speaker": "hiyori", "face": "smile", "text": "……よし。じゃあ、今日はもう数えない", "inner": "あの頃の私、いい仕事したなあ" }
+          { "speaker": "hiyori", "face": "smile", "text": "よし。じゃあ、今日はもう数えない", "inner": "あの頃の私、いい仕事したなあ" }
         ],
         "other_shop": [
-          { "speaker": "hiyori", "face": "sad", "text": "……あの棚、三歩ぶん遠い。毎回、ああやって往復してるの", "inner": "総務の血が騒ぐ。動線、引き直したい" },
+          { "speaker": "hiyori", "face": "sad", "text": "あの棚、三歩ぶん遠い。毎回、ああやって往復してるの", "inner": "総務の血が騒ぐ。動線、引き直したい" },
           { "speaker": "hajime", "face": "normal", "text": "店の人に、言います？" },
           { "speaker": "hiyori", "face": "surprise", "text": "言わない言わない！ よその店だよ！" },
-          { "speaker": "hiyori", "face": "normal", "text": "……でも、tonariだったら言ってた。スミさん、すぐ棚を動かしてくれるから" },
+          { "speaker": "hiyori", "face": "normal", "text": "でも、tonariだったら言ってた。スミさん、すぐ棚を動かしてくれるから" },
           { "speaker": "hajime", "face": "smile", "text": "tonariの棚、今もひよりさんがいた頃のままですよ" },
-          { "speaker": "hiyori", "face": "smile", "text": "……知ってる。この前、数えたもん", "inner": "あの店、ちゃんと回ってる。えらい" }
+          { "speaker": "hiyori", "face": "smile", "text": "知ってる。この前、数えたもん", "inner": "あの店、ちゃんと回ってる。えらい" }
         ]
       }
     },
@@ -1076,10 +1076,10 @@
       "lines": [
         {"speaker": "", "face": "", "text": "ひよりさんの鞄に、気の抜けた顔のクマのキーホルダーが増えていた。"},
         {"speaker": "hajime", "face": "normal", "text": "それ、新しいですね"},
-        {"speaker": "hiyori", "face": "sad", "text": "……拾ったの。行き場のない子だったから", "inner": "ガチャ七回目でやっと出た。本命"},
+        {"speaker": "hiyori", "face": "sad", "text": "拾ったの。行き場のない子だったから……", "inner": "ガチャ七回目でやっと出た。本命"},
         {"speaker": "hajime", "face": "normal", "text": "保護フィルム、付いたままですけど"},
-        {"speaker": "hiyori", "face": "surprise", "text": "……っ！"},
-        {"speaker": "hiyori", "face": "smile", "text": "……七回。七回、回しました。儚さより、物欲が勝ちました"}
+        {"speaker": "hiyori", "face": "surprise", "text": "うっ！"},
+        {"speaker": "hiyori", "face": "smile", "text": "七回。七回、回しました。儚さより、物欲が勝ちました"}
       ]
     },
     {
@@ -1088,7 +1088,7 @@
       "metadata": {"private_scene": true},
       "lines": [
         {"speaker": "", "face": "", "text": "あくびを噛み殺したところを、ひよりさんにしっかり見られた。"},
-        {"speaker": "hiyori", "face": "serious", "text": "……はじめくん。今の、三回目", "inner": "先輩センサー、まだ現役"},
+        {"speaker": "hiyori", "face": "serious", "text": "はじめくん。今の、三回目", "inner": "先輩センサー、まだ現役"},
         {"speaker": "hajime", "face": "surprise", "text": "数えてたんですか"},
         {"speaker": "hiyori", "face": "normal", "text": "炭を数えるのと同じ。……疲れてる日は、ちゃんと疲れた顔していいんだよ"},
         {"speaker": "hiyori", "face": "smile", "text": "私が言うと、説得力あるでしょ。儚いの、半分は本当に疲れてたし"},
@@ -1102,13 +1102,13 @@
       "metadata": {"private_scene": true},
       "lines": [
         {"speaker": "", "face": "", "text": "ひよりさんが、手帳の最後のページをこっそり開いた。"},
-        {"speaker": "hiyori", "face": "serious", "text": "……新作の儚い台詞、できたの。採点して"},
+        {"speaker": "hiyori", "face": "serious", "text": "新作の儚い台詞、できたの。採点して"},
         {"speaker": "hajime", "face": "normal", "text": "どうぞ"},
-        {"speaker": "hiyori", "face": "sad", "text": "……私ね、次の雨が上がる頃には、霞になってると思うの", "inner": "三日かけた。自信作"},
+        {"speaker": "hiyori", "face": "sad", "text": "私ね、次の雨が上がる頃には、霞になってると思うの……", "inner": "三日かけた。自信作"},
         {"speaker": "hajime", "face": "normal", "text": "七十点です。霞は、わりと元気そうなので"},
         {"speaker": "hiyori", "face": "surprise", "text": "霞が元気って何！？"},
         {"speaker": "", "face": "", "text": "大きな声が店に響いた。ひよりさんは慌てて口を押さえ、小さく咳払いをした。"},
-        {"speaker": "hiyori", "face": "smile", "text": "……今のは、霞の最後の叫び。次は、八十点取るから", "inner": "手帳に「霞、却下」って書いとこう"}
+        {"speaker": "hiyori", "face": "smile", "text": "今のは、霞の最後の叫び。次は、八十点取るから", "inner": "手帳に「霞、却下」って書いとこう"}
       ]
     },
     {
@@ -1116,7 +1116,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。ひよりは他店の相席（daily/hiyori.js の visitHiyoriAtShop）と、約束した店（playHiyoriHangout）で読むので、どの店でも・偶然でも約束でも通る書き出しにする。店主の名前を出さない。inner は本人の本心（プレイヤーにだけ見える）。斧の正体を知った後（締めくくりの前提）。5本の後の短い汎用（相席・約束の席のいつもの入りの代わり）。",
       "metadata": {"private_scene": true},
       "lines": [
-        {"speaker": "hiyori", "face": "sad", "text": "……あ、来た。今日の私、半分くらい透けてるからね", "inner": "透けてない。全然元気"}
+        {"speaker": "hiyori", "face": "sad", "text": "あ、来た。今日の私、半分くらい透けてるからね", "inner": "透けてない。全然元気"}
       ]
     },
     {
