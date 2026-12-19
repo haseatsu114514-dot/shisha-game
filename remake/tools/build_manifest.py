@@ -156,13 +156,15 @@ def handdrawn_portraits():
 
     例外: はじめは 2026-12-10 に NB3 で作り直した新版（character_variants/new/hajime）が
     正本になったため、handdrawn 経由の振り分けから外す（2026-12-11 オーナー決定）。
+    りおも 2026-12-20 に新デザイン（character_variants/new/rio）へ差し替えたため、
+    同じく handdrawn 経由の振り分けから外す（2026-12-20 オーナー決定）。
     handdrawn 側のファイル自体は過去参照用に残す。
     """
     base = OUT.parent.parent / "img/sprites/character_variants/new/handdrawn"
     entries = {}
     for path in sorted(base.glob("*/chr_*.webp")):
         stem = path.parent.name
-        if stem == "hajime":
+        if stem in ("hajime", "rio"):
             continue
         entries.setdefault(stem, []).append(path.stem.removeprefix(f"chr_{stem}_"))
     return actor_keys(entries)
