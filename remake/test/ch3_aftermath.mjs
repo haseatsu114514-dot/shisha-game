@@ -20,8 +20,12 @@ assert.deepEqual(CH3_AFTERMATH_SCENES.filter(scene => scene.homecoming).map(scen
 const dialogues = JSON.parse(readFileSync(new URL("../../data/dialogue/ch3_main.json", import.meta.url))).dialogues;
 for (const id of ids) assert(dialogues.some(dialogue => dialogue.dialogue_id === id && dialogue.lines?.length), id);
 const tsumugiResult = dialogues.find(dialogue => dialogue.dialogue_id === "ch3_tsumugi_result");
-assert(tsumugiResult.lines.some(line => line.text?.includes("入選しました")));
-assert(tsumugiResult.lines.some(line => line.cg_id === "cg_ch1_tsumugi_heart_art"));
+// TSG54（2026-12-19 オーナー）: 課題の講評「光がない」を伝え、そのまま火事の夜の過去を本人が全部話す（必須・好感度に連動しない）。
+// 旧い完成画（公募の入選作）は出さない。
+assert(tsumugiResult.lines.some(line => line.text === "「あなたの絵には、光がないね」"));
+assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text?.includes("帰ってきません")));
+assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text === "……火は、見られます。描けないだけで"));
+assert(!tsumugiResult.lines.some(line => line.type === "show_cg" || /入選|公募|応募/.test(line.text || "")));
 assert(tsumugiResult.lines.some(line => line.condition_type === "flag" && line.flag === "_tsumugi_contest_eve"));
 assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line => line.affinity || line.type === "apply"));
 
@@ -145,14 +149,15 @@ const VOLK_VISITS = ["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth"];
 const MASHIRO_EXTRAS = ["ch3_mashiro_timer_side", "ch3_mashiro_cup_warm", "ch3_mashiro_glass_cloth",
   "ch3_mashiro_leaf_rest", "ch3_mashiro_bench_tea", "ch3_mashiro_toolbox", "ch3_mashiro_doze", "ch3_mashiro_heavy_room"];
 const detourIds = ["ch3_mukai_after_tournament", "ch3_cigarman_trace", "ch3_emil_workshop", ...VOLK_VISITS, "ch3_volk_after_ch3",
-  "ch3_volk_lime", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_rival_volk_steve_greeting", "ch3_rival_volk_steve_seat",
+  "ch3_volk_lime", "ch3_volk_nightside", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_rival_volk_steve_greeting",
+  "ch3_rival_volk_steve_seat",
   "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply",
-  "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_tongs", "ch3_steve_watch", "ch3_ayatori_steve_notes",
+  "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_smokehouse", "ch3_steve_tongs", "ch3_steve_watch", "ch3_ayatori_steve_notes",
   "ch3_mashiro_mukai_syrup_shelf", "ch3_mashiro_mukai_shelf_tags",
   ...MASHIRO_EXTRAS];
 // #3468 G案（ムカイさん×ヨルの曲順）は mukai の寄り道の末尾
 detourIds.push("ch3_mukai_yoru_playlist");
-// #3097 PR-H: 綾取・スティーブ・ヴォルクの♥3の友人の外出（東京の LIME の誘いで行かなかった分）
+// #3097 PR-H: 洞吹・スティーブ・ヴォルクの♥3の友人の外出（東京の LIME の誘いで行かなかった分）
 const RIVAL_OUTINGS = ["outing_ayatori_1", "outing_steve_1", "outing_volk_1"];
 detourIds.push(...RIVAL_OUTINGS);
 const openFirst = ["ch3_mukai_after_tournament", "ch3_emil_workshop", "ch3_volk_second", "ch3_volk_after_ch3",
@@ -325,7 +330,7 @@ assert(!mukaiAfter.lines.some(line => /屋根裏|鍵/.test(line.text || "")), "t
   assert.deepEqual(volkOpen(), ["ch3_volk_after_ch3"]);
 }
 console.log("PASS: Chapter 3 aftermath reopens Volk's unread visits in order, each with the same optional-scene affinity");
-// #3468 C案: スティーブ×綾取の差し入れ。二人に面識があり、綾取の帰り支度が始まった頃（優勝の翌日〜なるへの報告）だけ。
+// #3468 C案: スティーブ×洞吹の差し入れ。二人に面識があり、洞吹の帰り支度が始まった頃（優勝の翌日〜なるへの報告）だけ。
 // 煙幕の片づけの朝（帰郷の日）からは出さない。好感度は動かさず、ピザは入口の小道具でタイマーのオチを繰り返さない。
 {
   const notes = CH3_AFTERMATH_DETOURS.find(scene => scene.id === "ch3_ayatori_steve_notes");
@@ -352,14 +357,14 @@ console.log("PASS: Chapter 3 aftermath reopens Volk's unread visits in order, ea
   assert.equal(completeAftermathDetour(unread, "ch3_ayatori_steve_notes"), false);
   assert.equal(completeAftermathDetour(save, "ch3_ayatori_steve_notes"), true);
   assert(!open(save), "read once");
-  // 後日の一言は第4章のLIME（綾取の連絡先がある時だけ届く）。差し入れの既読を字面で待つ。
+  // 後日の一言は第4章のLIME（洞吹の連絡先がある時だけ届く）。差し入れの既読を字面で待つ。
   const note = readData("lime_messages").messages.find(message => message.id === "lime_ch4_ayatori_steve_note");
   assert.deepEqual([note.sender, note.chapter, note.trigger_condition, note.trigger_flag],
     ["ayatori", 4, "flag", "_ch3_read_ch3_ayatori_steve_notes"]);
   assert(note.replies.every(reply => !reply.affinity), "the follow-up does not move affinity");
 }
 console.log("PASS: Steve and Ayatori's notes visit opens only before Ayatori packs up, with a chapter-4 LIME follow-up");
-// IR22: 綾取の締めくくり（♥5）は、大会前の来店で読めなかった時だけ大会後の寄り道から。煙幕の片づけの前まで。
+// IR22: 洞吹の締めくくり（♥5）は、大会前の来店で読めなかった時だけ大会後の寄り道から。煙幕の片づけの前まで。
 {
   assert.deepEqual(CH3_AFTERMATH_FINALES.map(entry => [entry.who, entry.dialogue]),
     [["ayatori", "ch3_ayatori_bond_finale"], ["steve", "ch3_steve_bond_finale"], ["volk", "ch3_volk_bond_finale"]]);
@@ -426,7 +431,7 @@ console.log("PASS: Chapter 3 aftermath offers Ayatori's ♥5 finale until the cl
   assert.deepEqual(open(before), [], "scenes read before the tournament are not offered again");
 }
 console.log("PASS: Mashiro and Mukai's shelf and its follow-up open once each at mukai after the win, read-only");
-// #2028: スティーブの締めくくり（♥5）も、大会前に Smoke & Glory で読めなかった時だけ大会後の寄り道から。窓は綾取と同じ。
+// #2028: スティーブの締めくくり（♥5）も、大会前に Smoke & Glory で読めなかった時だけ大会後の寄り道から。窓は洞吹と同じ。
 {
   const entry = CH3_AFTERMATH_FINALES.find(item => item.who === "steve");
   assert.deepEqual([entry.file, entry.place, entry.bg, entry.label], ["ch3_rivals", "Smoke & Glory", "bg_steve_shop", "スティーブに呼ばれる"]);

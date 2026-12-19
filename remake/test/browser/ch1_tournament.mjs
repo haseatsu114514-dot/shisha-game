@@ -134,7 +134,8 @@ await suite("ch1-tournament", async check => {
     });
     assert.equal(groups.after, groups.before, "Comment history changed saved craft state");
     for (const { step, kind, seen, pool } of groups.groups) {
-      assert.equal(pool.length, 10, `${step}/${kind}: missing variants`);
+      // #5550: 工程の候補数。画面に同時に流す10本とは別で、蒸らしは特に多い。
+      assert.equal(pool.length, step === "steam" ? 14 : 12, `${step}/${kind}: missing variants`);
       assert.equal(new Set(pool).size, pool.length);
       assert(seen.every(text => pool.includes(text)), `${step}/${kind}: wrong reaction`);
       assert.equal(new Set(seen).size, 5, `${step}/${kind}: recent reaction repeated`);
@@ -147,8 +148,60 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator('.nico').count(), 0);
   });
 
+  await check("completion-comment-rates-and-rival", async page => {
+    await init(page);
+    const rates = await page.evaluate(async () => {
+      window.cs = T.session.newSession("tournament");
+      await T.open(cs);
+      const original = Math.random, red = [], big = [];
+      try {
+        // 毎回先頭の通常コメントを調べる。直前の結果の遅延表示が残らないことも確認する。
+        for (let i = 0; i < 100; i++) {
+          Math.random = () => i / 100;
+          T.broadcast.completed(cs, "steam", 95);
+          const first = document.querySelector(".bc-lane .nico");
+          if (first.classList.contains("red")) red.push(i);
+          if (first.classList.contains("big")) big.push(i);
+        }
+      } finally { Math.random = original; }
+      T.broadcast.completed(cs, "holes", 20);
+      return { red, big };
+    });
+    assert.deepEqual(rates, { red: [0, 1, 2, 3, 4], big: [0, 1, 2, 3, 4, 5, 6, 7] });
+    await page.waitForFunction(() => document.querySelectorAll(".bc-lane .nico").length === 10);
+    assert.equal(await page.locator(".bc-lane .nico:not(.miss)").count(), 0, "A previous result leaked");
+    // 通常画面では縦画面より行が高い。大文字を最下段にも出して表示帯に収まることを確認。
+    await page.evaluate(() => {
+      const original = Math.random;
+      try {
+        Math.random = () => 0.01;
+        T.broadcast.completed(cs, "steam", 95);
+      } finally { Math.random = original; }
+    });
+    await page.waitForFunction(() => document.querySelectorAll(".bc-lane .nico.big.red").length === 9);
+    assert(await page.locator(".bc-lane").evaluate(lane => {
+      const box = lane.getBoundingClientRect();
+      return [...lane.children].every(n => n.getBoundingClientRect().bottom <= box.bottom);
+    }), "Large comments clipped in the desktop lane");
+
+    for (const mode of ["rehearsal", "tournament"]) {
+      await page.evaluate(mode => {
+        T.broadcast.clearComments();
+        Object.assign(cs, { mode, practiceKind: "rival_battle" });
+        T.broadcast.completed(cs, "steam", 95);
+        T.broadcast.burst(cs, "perfect");
+      }, mode);
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator(".nico").count(), 0, `Rival battle broadcast in ${mode}`);
+    }
+  });
+
   // VCP19: 温度計の目安が出ているときも、コメントの表示域は工程・ランクの下、温度計の左に収める。
-  await check("vertical-comment-clearance", async page => {
+  for (const [label, width, height, reduced] of [
+    ["vertical-comment-clearance", 320, 568, false],
+    ["vertical-comment-clearance-tall", 390, 844, false],
+    ["vertical-comment-clearance-reduced", 320, 568, true],
+  ]) await check(label, async page => {
     await init(page);
     await page.evaluate(async () => {
       Object.assign(T.core.state, { phase: "tournament", chapter: 1, day: 14 });
@@ -161,19 +214,58 @@ await suite("ch1-tournament", async check => {
     await page.locator('.vtc-intro').waitFor({ state: "hidden" });
     await page.locator('[data-test="vt-timer-preset-3"]').tap();
     await page.locator('.vtc-thermo').waitFor();
-    await page.evaluate(() => T.broadcast.completed(cs, "steam", 95));
+    await page.evaluate(async () => {
+      const { resultCard } = await import("./js/craft/common.js");
+      cs.steam = { score: 95 };
+      const original = Math.random;
+      try {
+        Math.random = () => 0.45; // 予約がないと先頭が停止用の4行目を先取りする抽選。
+        window.confirmResult = resultCard(document.querySelector(".bench-panel"), { title: "蒸らし 結果" });
+      } finally { Math.random = original; }
+    });
     await page.waitForFunction(() => document.querySelectorAll(".vtc-comments .nico").length === 10);
     const hud = await page.evaluate(() => {
       const box = name => document.querySelector(".vtc-" + name).getBoundingClientRect();
       const lane = box("comments");
+      const stop = document.querySelector(".vtc-comments .nico.special");
+      const motion = stop.getAnimations()[0];
+      // 通常は停止区間の両端を測る。動き軽減の縦画面はアニメが終了した静止表示。
+      const at = ms => {
+        if (motion) motion.currentTime = ms;
+        const rect = stop.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2 - (lane.left + lane.width / 2), width: rect.width, opacity: Number(getComputedStyle(stop).opacity) };
+      };
+      const original = motion?.currentTime, positions = motion ? [at(1200), at(3100)] : [at()];
+      if (motion) motion.currentTime = original;
       return {
-        top: lane.top, right: lane.right, header: Math.max(box("steps").bottom, box("rank").bottom),
-        thermo: box("thermo").left, color: getComputedStyle(document.querySelector(".vtc-comments .nico")).color,
+        duration: motion?.effect.getTiming().duration, lifetime: stop.style.animationDuration, positions, stopRow: stop.dataset.row,
+        top: lane.top, right: lane.right, width: lane.width, header: Math.max(box("steps").bottom, box("rank").bottom),
+        thermo: box("thermo").left,
+        comments: [...document.querySelectorAll(".vtc-comments .nico")].map(node => ({
+          row: node.dataset.row, inside: node.getBoundingClientRect().top >= lane.top && node.getBoundingClientRect().bottom <= lane.bottom,
+          special: node.classList.contains("special"), red: node.classList.contains("red"),
+          color: getComputedStyle(node).color, animation: getComputedStyle(node).animationName,
+        })),
       };
     });
     assert(hud.top >= hud.header && hud.right < hud.thermo, JSON.stringify(hud));
-    assert.equal(hud.color, "rgb(255, 255, 255)");
-  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    // 先頭も低確率で赤になる。特別な停止コメント1本と通常の各行を別々に検査する。
+    assert.equal(hud.comments.length, 10);
+    assert.equal(new Set(hud.comments.map(c => c.row)).size, 10);
+    assert(hud.comments.every(c => c.inside), JSON.stringify(hud.comments));
+    assert.equal(hud.comments.filter(c => c.special).length, 1);
+    assert.equal(hud.stopRow, "4");
+    assert.equal(hud.lifetime, "3.8s");
+    if (!reduced) assert.equal(hud.duration, 3800);
+    assert(hud.positions.every(p => Math.abs(p.x) < 1 && p.width <= hud.width && (reduced ? p.opacity > 0 : p.opacity === 1)), JSON.stringify(hud.positions));
+    for (const { special, red, color, animation } of hud.comments) {
+      assert.equal(color, special ? "rgb(255, 56, 56)" : red ? "rgb(255, 82, 82)" : "rgb(255, 255, 255)");
+      if (special) assert.equal(animation, reduced ? "nico-hold" : "nico-stop");
+      else if (!reduced) assert.equal(animation, "nico-fly");
+      else assert.notEqual(animation, "nico-fly");
+    }
+    if (reduced) await page.locator(".vtc-comments .nico.special").waitFor({ state: "detached", timeout: 4500 });
+  }, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: reduced ? "reduce" : "no-preference",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
   await check("delayed-assets-gate", async page => {
@@ -583,10 +675,10 @@ await suite("ch1-tournament", async check => {
     const finalVotes = await page.locator('.rt-row').evaluateAll(rows => Object.fromEntries(rows.map(row =>
       [row.dataset.id,{points:parseInt(row.querySelector('.rt-pt').textContent,10),votes:row.querySelector('.rt-votes').textContent}])));
     assert.deepEqual(finalVotes,{
-      naru:{points:5,votes:'上園 2 · 博士 3 · 千須 0'},
-      adam:{points:5,votes:'上園 2 · 博士 3 · 千須 0'},
-      minto:{points:3,votes:'上園 2 · 博士 1 · 千須 0'},
-      hajime:{points:17,votes:'上園 4 · 博士 3 · 千須 10'},
+      naru:{points:5,votes:'上園 2 · 博士 3 · 千翠 0'},
+      adam:{points:5,votes:'上園 2 · 博士 3 · 千翠 0'},
+      minto:{points:3,votes:'上園 2 · 博士 1 · 千翠 0'},
+      hajime:{points:17,votes:'上園 4 · 博士 3 · 千翠 10'},
     });
     for(const [id,points] of Object.entries(interim.points))assert(finalVotes[id].points>=points,`${id}: displayed allocated points returned`);
     await assertFits(page,'.rt-name, .rt-votes, .rt-pt');
@@ -700,7 +792,93 @@ await suite("ch1-tournament", async check => {
     assert.equal(await page.locator('[data-test="standings"], .fx-dim, .ts-token').count(), 0);
   }, mode === "reduced-motion" ? { reducedMotion: "reduce" } : {});
 
-  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千須の最後の1点、順位表の前に大見出し。
+  // 同率首位の選手だけで決選。タップ、通常停止、動きを減らす設定で、同じ確定順位を発表する。
+  for (const mode of ["spin", "skip", "still", "normal"]) await check(`final-runoff-${mode}`, async page => {
+    const saved = await page.evaluate(async mode => {
+      const core = await import("./js/core/state.js"), votes = await import("./js/craft/ch1-votes.js");
+      const result = await import("./js/craft/result.js");
+      core.newGame();
+      ["naru", "adam", "minto"].forEach(core.markMet);
+      const [a, b, c, d, e] = mode === "normal" ? [90, 90, 90, 90, 90] : mode === "spin" ? [99, 73, 94, 80, 72] : [83, 97, 78, 85, 90];
+      const cs = { holes: { score: a }, heat: { score: b }, stats: { craftQuality: c },
+        careHistory: [{ score: d }, { score: e }], total: (a + b + c + d + e) / 5 };
+      window.attempt = { rulesVersion: 2 };
+      const p = votes.beginCh1Votes(attempt, { closeRace: mode !== "still" });
+      for (let i = 0; i < 4; i++) votes.castCh1Votes(attempt, i, cs);
+      const before = JSON.stringify(attempt);
+      window.countdown = result.resultCountdown(cs, result.outcomeOf(cs.total, p.result.rank).kind, attempt);
+      return { before, winner: p.result.rows[0].id };
+    }, mode);
+    const wheel = page.locator('[data-test="result-count"].rf');
+    if (mode !== "still") {
+      await wheel.and(page.locator('[data-reveal="spin"]')).waitFor();
+      const full = mode === "normal";
+      assert.equal(await wheel.getAttribute("data-kind"), full ? "tournament" : "runoff");
+      assert.equal(await wheel.locator(".rf-seat img").count(), full ? 12 : 8);
+      for (const id of full ? ["naru", "adam", "minto", "hajime"] : ["adam", "hajime"]) {
+        assert.equal(await wheel.locator(`.rf-seat[data-id="${id}"]`).count(), full ? 3 : 4);
+      }
+      if (mode === "skip") await wheel.locator(".rf-skip").tap();
+    }
+    await wheel.and(page.locator('[data-reveal="winner"]')).waitFor();
+    assert.equal(await wheel.getAttribute("data-winner"), saved.winner);
+    const hit = wheel.locator(".rf-hit");
+    assert.equal(await hit.count(), 1);
+    assert.equal(await hit.getAttribute("data-id"), saved.winner);
+    const face = await hit.locator(".rf-face").boundingBox(), pointer = await wheel.locator(".rf-pointer").boundingBox();
+    assert(Math.abs(face.x + face.width / 2 - pointer.x - pointer.width / 2) < 1.5 && pointer.y + pointer.height < face.y);
+    await capture(page, `runoff-${mode}`);
+    await page.keyboard.press("Enter");
+    await page.evaluate(() => window.countdown);
+    assert.equal(await page.evaluate(() => JSON.stringify(attempt)), saved.before);
+  }, { viewport: mode === "skip" ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    isMobile: true, hasTouch: true, reducedMotion: mode === "still" ? "reduce" : "no-preference",
+    pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
+
+  // なるとの本編勝負と地図の通常戦は確定した勝者だけを発表する。失敗・引き分けなら勝者を作らない。
+  for (const small of [true, false]) await check(`duel-wheel-${small ? "touch" : "still"}`, async page => {
+    const saved = await page.evaluate(async small => {
+      const core = await import("./js/core/state.js"), map = await import("./js/daily/rival-battle.js");
+      const { playDuelResult } = await import("./js/chapters/battle-versus.js");
+      core.newGame();
+      const before = JSON.stringify(core.state), current = () => true;
+      const craft = score => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
+      for (const who of Object.keys(map.RIVAL_BATTLE_BASE)) {
+        for (const diff of [-3, 0, 3]) {
+          const score = map.rivalBaseline(who) + diff;
+          const m = map.judgeRivalBattle(craft(score), { craftQuality: score }, who);
+          if (m.result !== "draw") throw Error("引き分けの判定が変化");
+          await playDuelResult(who, m, current);
+        }
+        await playDuelResult(who, map.judgeRivalBattle({ failed: true }, null, who), current);
+        await playDuelResult(who, { result: "win" }, () => false);
+        if (document.querySelector(".rf")) throw Error("勝者のない試合で発表画面を表示");
+      }
+      const who = small ? "master_hookah" : "naru", score = map.rivalBaseline(who) + (small ? -4 : 4);
+      const match = map.judgeRivalBattle(craft(score), { craftQuality: score }, who);
+      window.duelResult = playDuelResult(who, match, current);
+      return { before, who, winner: small ? who : "hajime" };
+    }, small);
+    const wheel = page.locator('.rf[data-kind="duel"]');
+    if (small) {
+      await page.locator('.rf[data-reveal="spin"]').waitFor();
+      await wheel.locator(".rf-skip").tap();
+    }
+    await page.locator('.rf[data-reveal="winner"]').waitFor();
+    assert.equal(await wheel.locator(".rf-hit").getAttribute("data-id"), saved.winner);
+    assert.equal(await wheel.locator(".rf-banner span").innerText(), "勝者");
+    for (const id of [saved.who, "hajime"]) assert.equal(await wheel.locator(`.rf-seat[data-id="${id}"]`).count(), 4);
+    await wheel.locator("img").evaluateAll(images => Promise.all(images.map(i => i.decode())));
+    await capture(page, `duel-win-${saved.winner}`);
+    await page.touchscreen.tap(140, 215);
+    await page.evaluate(() => window.duelResult);
+    assert.equal(await wheel.count(), 0);
+    assert.equal(await page.evaluate(async () => JSON.stringify((await import("./js/core/state.js")).state)), saved.before);
+  }, { viewport: small ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    isMobile: true, hasTouch: true, reducedMotion: small ? "no-preference" : "reduce",
+    pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
+
+  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千翠の最後の1点、順位表の前に大見出し。
   for (const touch of [false, true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await startVoteBoard(page);

@@ -1,0 +1,102 @@
+/* 縦画面「煙の舞台」に合わせた復旧カード。QRと手入力用の文字は1枚の画面写真に収める。 */
+dialog.recovery-card {
+  --rc-edge: #c3b0ff;
+  --rc-ink: #1b132c;
+  box-sizing: border-box;
+  margin: auto;
+  width: min(370px, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top) * 2, env(safe-area-inset-bottom) * 2));
+  padding: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 2px solid var(--rc-edge);
+  border-radius: 15px;
+  box-shadow: 0 0 0 3px #110c1e, 0 18px 60px #090513aa;
+  background: radial-gradient(ellipse at top, #483169, #261b3c 75%);
+  color: #faf6ff;
+  text-align: center;
+  font: 600 16px/1.5 var(--font, "Noto Sans JP", sans-serif);
+  letter-spacing: 0;
+}
+dialog.recovery-card::backdrop { background: #0b0812db; }
+dialog.recovery-card[open] { display: grid; gap: 12px; }
+.recovery-card :is(h2, p) { margin: 0; font: inherit; text-wrap: pretty; }
+.recovery-card h2 { font-size: 1.28em; font-weight: 800; outline: 0; }
+.recovery-card .rc-brand {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--rc-edge);
+  letter-spacing: .32em;
+}
+.recovery-card .rc-brand::before, .recovery-card .rc-brand::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid currentColor;
+}
+.recovery-card .rc-ticket {
+  border-radius: 9px;
+  padding: 0 0 8px;
+  background: #fff;
+  color: var(--rc-ink);
+}
+.recovery-card .rc-ticket small { display: block; color: #655b79; font-size: 13px; }
+.recovery-card canvas {
+  display: block;
+  width: min(185px, 100%);
+  height: auto;
+  margin: auto;
+  image-rendering: pixelated;
+}
+.recovery-card code, .recovery-card textarea {
+  display: block;
+  width: 21ch;
+  max-width: 100%;
+  margin-inline: auto;
+  white-space: normal;
+  font: 700 18px/1.35 ui-monospace, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.recovery-card .rc-warning { color: #ffcedc; font-size: .94em; }
+.recovery-card .rc-warning:empty { display: none; }
+.recovery-card label { border-top: 1px dashed var(--rc-edge); padding-top: 12px; }
+.recovery-card textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 8px;
+  color: var(--rc-ink);
+  background: white;
+  padding: 8px;
+  margin-top: 8px;
+  resize: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.recovery-card button {
+  appearance: none;
+  margin: 0;
+  border: 1px solid var(--rc-edge);
+  border-radius: 9px;
+  background: var(--rc-ink);
+  color: inherit;
+  min-height: 46px;
+  padding: 6px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.recovery-card .rc-primary { color: var(--rc-ink); background: var(--rc-edge); }
+.recovery-card :is(button, textarea):focus-visible { outline: 2px solid #ffde98; outline-offset: 2px; }
+.recovery-card button:disabled { opacity: .6; }
+.recovery-card button:active { filter: brightness(.85); }
+@media (max-height: 680px), (max-width: 345px) {
+  dialog.recovery-card[open] { padding: 10px; gap: 6px; font-size: 15px; }
+  .recovery-card canvas { width: 148px; }
+}

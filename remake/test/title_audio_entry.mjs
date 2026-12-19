@@ -61,6 +61,28 @@ async function audioFixture({ initiallyRunning = false } = {}) {
     frame(ms = 1500) { now += ms; frames.splice(0).forEach(fn => fn()); },
   };
 }
+// A fast menu → race transition must not leave the title MP3 downloading.
+// Do not discard a completed track or the one playing now.
+for (const loading of [true, false]) {
+  const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
+  audio.unlockAudio();
+  audio.playBgm("bgm_sand_title");
+  frame();
+  const title = media[0];
+  let cleared = false;
+  Object.assign(title, {
+    NETWORK_LOADING: 2, networkState: loading ? 2 : 1,
+    removeAttribute(name) { assert.equal(name, "src"); this.src = ""; },
+    load() { assert.equal(this.src, ""); cleared = true; },
+  });
+  audio.stopBgm(0, { cancelDownload: true });
+  audio.playBgm("bgm_sand_noor");
+  await flush();
+  assert.equal(cleared, loading);
+  assert.equal(title.paused, true);
+  assert.equal(media[1].src, "/bgm_sand_noor.mp3");
+  assert.equal(media[1].paused, false);
+}
 {
   const { audio, media, frame } = await audioFixture({ initiallyRunning: true });
   audio.unlockAudio();
@@ -225,7 +247,7 @@ const title = await load(await read("../js/scenes/title.js"), {
   showScreen: name => { body.dataset.screen = name; renders++; },
   peekResumeSaveEntry: () => latest, saveHeadline: data => data ? `DAY ${data.day}` : "",
   playBgm: k => events.push(k), stopBgm: fade => events.push(`stop:${fade}`),
-  SE: { select() {} }, withScenePreparation: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
+  SE: { select() {} }, withFirstChapterLoading: task => task, smokeWipe: fn => fn(), titleStartFade: fn => fn(), toast: () => {},
   modal: options => options.title === "設定" ? new Promise(resolve => configCloses.push(resolve)) : Promise.resolve(confirm),
   loadWithRecovery: async ({ initialSlot, beforeLoad }) => { loadRequests.push(initialSlot); return !!selectedSlot && await beforeLoad(); },
   newGame: () => wipes++,

@@ -10,9 +10,10 @@
 import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
-import { limeReplyAffinity } from "../../daily/phone.js";
+import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
+import { dialogueLog } from "../../vn/engine.js";
 const SKIP_TAGS = new Set(["script", "style", "svg", "canvas", "video", "audio", "iframe", "template", "noscript", "rt", "rp", "dialog"]);
 // 写さない飾り（端末の枠・幕・入力中の点々の顔の空き）。新版（looks/neo）が現行の画面に足す飾り（neo- で始まるクラス）も写さない
 const SKIP = ".phone-notch, .phone-status, .modal-backdrop, .dm-backdrop, .lime-face.gap, .modal-ghost, [class^='neo-'], [class*=' neo-']";
@@ -39,16 +40,24 @@ function liveSheet() {
     if (phone) return { kind: "lime", root: phone };
     // 設定の上に重ねたセーブの引っ越しは、一番上の小窓
     const box = [...modal.querySelectorAll(":scope > .xfer-layer > .modal-box")].pop() || modal.querySelector(":scope > .modal-box");
-    if (box) return { kind: "modal", root: box };
+    // 縦だけの時の設定などは、元の部品が無いので中身（model）から描く（#5702）
+    if (box) return box.verticalSheet ? { kind: "modal", root: box, model: box.verticalSheet } : { kind: "modal", root: box };
   }
+  // 縦だけの時の初回案内も、元の部品が無いので中身（model）から描く（#5702）
+  const coachModel = limeCoachView();
+  if (coachModel) return { kind: "coach", root: coachModel, model: coachModel };
   const coach = document.querySelector("#fx > .lime-coach");
   if (coach) return { kind: "coach", root: coach };
+  // 縦だけの時の LOG は、元の部品が無いので中身（model）から描く（#5702）
+  const model = dialogueLog();
+  if (model) return { kind: "log", root: model, model };
   const log = document.querySelector("#vn .vn-log.show");
   if (log) return { kind: "log", root: log };
   const shop = document.querySelector("#screen > section.shop-paper:not(.done)");
   if (shop) return { kind: "shop", root: shop };
   const end = document.querySelector("#screen > .end-screen:not(.done)");
-  if (end) return { kind: "end", root: end };
+  // 縦だけの時の「続きを読み込めませんでした」も、元の部品が無いので中身（model）から描く（#5702）
+  if (end) return end.verticalEnd ? { kind: "end", root: end, model: end.verticalEnd } : { kind: "end", root: end };
   return null;
 }
 
@@ -137,7 +146,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   }
 
   function textNode(src) {
-    const data = clean(src.data);
+    // 名前欄（.lime-name）は、絵文字だけの名前（サメちゃんの「🦈」）が正式な表示名なので飾り除去の対象にしない（#5662）
+    const data = src.parentElement?.classList?.contains("lime-name") ? String(src.data || "") : clean(src.data);
     let node = cache.get(src);
     if (!node || node.nodeType !== Node.TEXT_NODE) { node = document.createTextNode(data); cache.set(src, node); }
     else if (node.data !== data) node.data = data;
@@ -426,6 +436,187 @@ export function createSheetMirror(shell) {
   const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   // 比較を閉じたときは、見ていた候補・仕上げ・棚の位置に戻す。
   const loadouts = new WeakMap();
+  // 縦だけの時の LOG。写しが元の LOG（vn/engine.js の openLog）から作っていた物と同じ部品・同じクラスで組む。開くたびに1回だけ作る
+  const logs = new WeakMap();
+  function logNodes(model) {
+    if (logs.has(model)) return logs.get(model);
+    const part = (tag, kind, cls, value) => {
+      const node = el(tag, { class: cls, text: value == null || value === false ? null : clean(String(value)) });
+      node.dataset.kind = kind;
+      return node;
+    };
+    const close = el("button", { type: "button", class: "rs-btn rs-col s-btn s-small", text: "閉じる",
+      onclick: (event) => { event.stopPropagation(); model.close(); version++; pressing = false; } });
+    close.dataset.kind = "btn";
+    const nodes = {
+      head: [part("div", "blk", "rs-blk rs-col", "LOG"), close],
+      rows: model.rows.map((row) => {
+        const node = part("div", "blk", "rs-blk rs-col s-log-row");
+        node.append(...[
+          row.name ? part("div", "blk", "rs-blk rs-col", row.name) : null,
+          part("span", "inl", "rs-inl", row.text),
+          row.inner ? part("div", "blk", "rs-blk rs-col s-log-inner", row.inner) : null,
+        ].filter(Boolean));
+        return node;
+      }),
+    };
+    logs.set(model, nodes);
+    return nodes;
+  }
+  // 縦だけの時の初回案内。写しが元の案内の吹き出し（daily/phone.js の limeCoach）から作っていた物と同じ部品で組む
+  const coaches = new WeakMap();
+  function coachNode(model) {
+    if (coaches.has(model)) return coaches.get(model);
+    const line = (value) => {
+      const node = el("div", { class: "rs-blk rs-col", text: clean(value) });
+      node.dataset.kind = "blk";
+      return node;
+    };
+    const node = el("button", { type: "button", class: "rs-btn rs-col s-lc-bubble", "aria-label": "案内からLIMEを開く",
+      onclick: (event) => { event.stopPropagation(); model.open(); version++; pressing = false; } },
+    [line(model.title), ...model.lines.map(line)]);
+    node.dataset.kind = "btn";
+    node.dataset.test = "sheet-coach-lime-bubble";
+    coaches.set(model, node);
+    return node;
+  }
+  // 縦だけの時の「続きを読み込めませんでした」。写しが元の画面（chapters/ch1.js の showResumeError）から作っていた物と同じ部品で組む
+  const ends = new WeakMap();
+  function endNodes(model) {
+    if (ends.has(model)) return ends.get(model);
+    const line = (cls, value) => {
+      const node = el("div", { class: `rs-blk rs-col ${cls}`, text: clean(value) });
+      node.dataset.kind = "blk";
+      return node;
+    };
+    const nodes = {
+      head: [line("s-end-title", model.title), line("s-end-sub", model.sub)],
+      foot: model.actions.map((action) => {
+        const node = el("button", { type: "button", class: `rs-btn rs-col s-btn${action.primary ? " s-primary" : ""}`, text: clean(action.label),
+          onclick: (event) => { event.stopPropagation(); action.run(); version++; pressing = false; } });
+        node.dataset.kind = "btn";
+        node.dataset.test = `sheet-${action.test}`;
+        return node;
+      }),
+    };
+    ends.set(model, nodes);
+    return nodes;
+  }
+  // 縦だけの時の設定など（core/ui.js の modal の verticalSheet）。写しが元の小窓（scenes/title.js の openConfig）から
+  // 作っていた物と同じ部品・同じクラスで組む。部品は開くたびに1回だけ作り、押した後の状態（ON/OFF・選んだ段・つまみ）は描くたびに中身から合わせる。
+  // セーブの引っ越し（scenes/save-transfer.js）・規則の紙（scenes/rule-sheet.js）は、行の代わりに中身の木（tree・core/sheet-tree.js）を渡す。
+  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, attrs?, readOnly?, value?, input?, open? }
+  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所、textarea は入力欄、span は文の中、
+  // details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、ほかは箱にする（row: 横に並べる）。
+  // text・disabled・readOnly・value は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか）。
+  // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
+  const forms = new WeakMap();
+  function formNodes(model) {
+    let built = forms.get(model);
+    if (!built) {
+      const refresh = [];
+      const part = (tag, kind, cls, attrs = {}, children = []) => {
+        const node = el(tag, { class: cls, ...attrs }, children);
+        node.dataset.kind = kind;
+        return node;
+      };
+      // 押したら、次に描くのを待たずにその場で状態を合わせる
+      const pressed = (run) => (event) => { event.stopPropagation(); run(); version++; pressing = false; for (const sync of refresh) sync(); };
+      const onOff = (node, on) => { if (node.textContent !== (on ? "ON" : "OFF")) node.textContent = on ? "ON" : "OFF"; };
+      const sheetTest = (test) => (test ? { "data-test": `sheet-${test}` } : {});
+      const control = (item) => {
+        if (item.toggle) {
+          const { toggle } = item;
+          const node = part("button", "btn", `rs-btn rs-col s-${toggle.className}`, { type: "button", ...sheetTest(toggle.test), "aria-label": toggle.name, onclick: pressed(toggle.run) });
+          refresh.push(() => { const on = toggle.pressed(); node.setAttribute("aria-pressed", String(on)); onOff(node, on); });
+          return node;
+        }
+        if (item.range) {
+          const { range } = item;
+          const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.label,
+            oninput: (event) => { range.set(Number(event.target.value)); version++; pressing = false; } });
+          refresh.push(() => { const value = String(range.value()); if (document.activeElement !== node && node.value !== value) node.value = value; });
+          return node;
+        }
+        if (item.seg) {
+          const { seg } = item;
+          const buttons = seg.choices.map(([value, label]) => {
+            const node = part("button", "btn", "rs-btn rs-col s-cfg-seg-btn", { type: "button", value, text: label, onclick: pressed(() => seg.pick(value)) });
+            refresh.push(() => node.setAttribute("aria-checked", String(seg.current() === value)));
+            return node;
+          });
+          return part("div", "blk", `rs-blk rs-row s-${model.form}-seg`, sheetTest(seg.test), buttons);
+        }
+        if (item.check) {
+          const { check } = item;
+          const node = part("button", "check", "rs-check", { type: "button", role: "switch", ...sheetTest(check.test), "aria-label": item.label, onclick: pressed(() => check.set(!check.checked())) });
+          refresh.push(() => { const on = check.checked(); node.setAttribute("aria-checked", String(on)); onOff(node, on); });
+          return node;
+        }
+        const { button } = item;
+        const node = part("button", "btn", `rs-btn rs-col ${button.className.split(" ").map((name) => `s-${name}`).join(" ")}`, { type: "button", ...sheetTest(button.test), onclick: pressed(button.run) });
+        refresh.push(() => { const label = clean(button.text()); if (node.textContent !== label) node.textContent = label; });
+        return node;
+      };
+      // 関数の値は描くたびに読み直し、変わった時だけ書き換える
+      const live = (value, apply) => {
+        if (typeof value !== "function") { apply(value); return; }
+        let last;
+        refresh.push(() => { const now = value(); if (now !== last) { last = now; apply(now); } });
+      };
+      const treeNode = (item) => {
+        if (typeof item === "string") return document.createTextNode(clean(item));
+        const cls = String(item.cls || "").split(/[ .]/).filter(Boolean).map((name) => ` s-${name}`).join("");
+        const attrs = { ...sheetTest(item.test), ...(item.role ? { role: item.role } : {}) };
+        const level = /^h([1-6])$/.exec(item.tag)?.[1];
+        let node;
+        if (item.tag === "button") {
+          node = part("button", "btn", `rs-btn rs-col${cls}`, { type: "button", ...attrs, onclick: pressed(item.run) });
+          live(item.disabled, (off) => { node.disabled = !!off; });
+        } else if (item.tag === "textarea") {
+          node = part("textarea", "area", `rs-area${cls}`, { ...item.attrs, ...attrs,
+            oninput: (event) => { item.input?.(event.target.value); version++; pressing = false; for (const sync of refresh) sync(); } });
+          live(item.readOnly, (on) => { node.readOnly = !!on; });
+          // 打っている間は書き戻さない
+          refresh.push(() => { const value = item.value(); if (document.activeElement !== node && node.value !== value) node.value = value; });
+          return node;
+        } else if (item.tag === "details") {
+          // 写しは閉じた details の中身（summary 以外）を写さず、summary を押すと元の details が開いた
+          const [summary, ...rest] = item.children.filter(Boolean);
+          let open = !!item.open;
+          node = part("div", "blk", `rs-blk rs-col${cls}`, attrs);
+          const head = treeNode({ ...summary, tag: "button", run: () => { open = !open; } });
+          const inner = rest.map(treeNode);
+          refresh.push(() => { const want = open ? [head, ...inner] : [head]; if (node.childNodes.length !== want.length) node.replaceChildren(...want); });
+          return node;
+        } else if (level) node = part("div", "h", `rs-h rs-h${Math.min(Number(level), 4)}${cls}`, attrs);
+        else if (item.tag === "span") node = item.row ? part("span", "blk", `rs-blk rs-row rs-inline${cls}`, attrs) : part("span", "inl", `rs-inl${cls}`, attrs);
+        else node = part("div", "blk", `rs-blk rs-${item.row ? "row" : "col"}${cls}`, attrs);
+        live(item.text, (value) => { if (value != null) node.textContent = clean(value); });
+        // 空の物（出さない行の false・空の文字）は飛ばす
+        if (item.children) node.append(...item.children.filter(Boolean).map(treeNode));
+        return node;
+      };
+      const rows = model.tree ? [treeNode(model.tree)] : model.items.map((item) => item.heading
+        ? part("div", "h", `rs-h rs-h4 s-${model.form}-heading`, { text: clean(item.heading) })
+        : part("div", "blk", `rs-blk rs-row s-${model.form}-row`, {}, [part("div", "blk", "rs-blk rs-col", { text: clean(item.label) }), control(item)]));
+      const actionClass = model.actionClass ? ` s-${model.actionClass}` : "";
+      built = {
+        head: [part("div", "h", "rs-h rs-h3", { text: clean(model.title) })],
+        body: [part("div", "blk", `rs-blk rs-${model.bodyRow ? "row" : "col"} s-modal-body`, {}, model.tree ? rows : [part("div", "blk", `rs-blk rs-col s-${model.form}`, {}, rows)])],
+        foot: model.actions.map((action) => {
+          const node = part("button", "btn", `rs-btn rs-col s-btn${actionClass}${action.primary ? " s-primary" : ""}`,
+            { type: "button", ...sheetTest(action.test), text: clean(action.label), onclick: pressed(action.run) });
+          live(action.disabled, (off) => { node.disabled = !!off; });
+          return node;
+        }),
+        refresh,
+      };
+      forms.set(model, built);
+    }
+    for (const sync of built.refresh) sync();
+    return built;
+  }
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -494,7 +685,7 @@ export function createSheetMirror(shell) {
     const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 6;
     const keep = body.scrollTop;
     const setRegion = (region, sources) => {
-      const list = sources.flatMap((source) => source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node)).filter(Boolean);
+      const list = sources.flatMap((source) => source.built || (source.whole ? [mirror.mirror(source.node)] : mirror.childrenOf(source.node))).filter(Boolean);
       if (region === body && kind === "lime") {
         // 吹き出しが増えても表示中のカードを付け直さず、塗りを続ける。
         const keep = new Set(list);
@@ -575,6 +766,15 @@ export function createSheetMirror(shell) {
         ],
       };
     }
+    if (sheet.kind === "log" && sheet.model) {
+      const { head: top, rows } = logNodes(sheet.model);
+      return {
+        tall: true, status: ["LOG", ""],
+        head: [{ built: top }], body: [{ built: rows }], foot: [],
+        identity: root, stick: true,
+        keys: [{ id: "close", label: "閉じる", run: () => sheet.model.close() }],
+      };
+    }
     if (sheet.kind === "log") {
       const close = node(".log-head button");
       return {
@@ -584,6 +784,14 @@ export function createSheetMirror(shell) {
         keys: close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector(".log-head button")?.click() }] : [],
       };
     }
+    if (sheet.kind === "coach" && sheet.model) {
+      return {
+        tall: false, status: ["LIME", ""],
+        head: [], body: [{ built: [coachNode(sheet.model)] }], foot: [],
+        identity: root,
+        keys: [{ id: "lime", label: "LIMEを開く", run: () => sheet.model.open() }],
+      };
+    }
     if (sheet.kind === "coach") {
       // LIME の初回の案内: 吹き出し（押すと LIME が開く）
       return {
@@ -591,6 +799,14 @@ export function createSheetMirror(shell) {
         head: [], body: src(node(".lc-bubble"), true), foot: [],
         identity: root,
         keys: [{ id: "lime", label: "LIMEを開く", run: () => liveSheet()?.root.querySelector(".lc-bubble")?.click() }],
+      };
+    }
+    if (sheet.kind === "end" && sheet.model) {
+      const { head: top, foot: bottom } = endNodes(sheet.model);
+      return {
+        tall: true, status: [clean(sheet.model.title).replace(/\s+/g, " ").trim(), ""],
+        head: [{ built: top }], body: [], foot: [{ built: bottom }],
+        identity: root, keys: [],
       };
     }
     if (sheet.kind === "end") {
@@ -622,6 +838,14 @@ export function createSheetMirror(shell) {
           id: `shop-${tab.dataset.tab}`, label: text(tab), pressed: tab.classList.contains("on"),
           run: () => liveSheet()?.root.querySelector(`:scope > .shop-tabs > .shop-tab[data-tab="${tab.dataset.tab}"]`)?.click(),
         })),
+      };
+    }
+    if (sheet.kind === "modal" && sheet.model) {
+      const { head: top, body: middle, foot: bottom } = formNodes(sheet.model);
+      return {
+        tall: true, status: [clean(sheet.model.title).replace(/\s+/g, " ").trim(), ""],
+        head: [{ built: top }], body: [{ built: middle }], foot: [{ built: bottom }],
+        identity: root, keys: [],
       };
     }
     // 小窓: 見出し（h3）・本文（送れる）・選択肢のボタン

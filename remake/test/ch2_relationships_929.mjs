@@ -144,13 +144,13 @@ const royalIntroduction = scout.findIndex(l => l.speaker === "samechan" && l.fac
 const royalQuestion = scout.findIndex(l => l.speaker === "sensu" && /コロンブレ陛下.*ご関係/.test(l.text));
 const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で、ぜひ審査員/.test(l.text));
 assert(royalIntroduction >= 0 && royalIntroduction < royalQuestion && royalQuestion < invitation,
-  "千須がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
+  "千翠がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
 assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
   "試煙会でサメちゃんがその場で引き受ける");
-assert(!scout.some(l => l.speaker === "sensu" && /サメちゃん/.test(l.text)), "千須は店主を愛称で呼ばない");
+assert(!scout.some(l => l.speaker === "sensu" && /サメちゃん/.test(l.text)), "千翠は店主を愛称で呼ばない");
 const guest = tournament.ch2_tournament_entrance.branches.entrance_guest;
 assert(guest.some(l => l.speaker === "pakki" && /ゲスト審査員.*サメちゃん/.test(l.text)));
-assert(guest.some(l => l.speaker === "samechan" && /試煙会で千須殿に、県大会の審査員を頼まれた/.test(l.text)));
+assert(guest.some(l => l.speaker === "samechan" && /試煙会で千翠殿に、県大会の審査員を頼まれた/.test(l.text)));
 assert(guest.some(l => !l.speaker && /博士が審査席で.*隣の席では、サメちゃん/.test(l.text)));
 const doctor = all(thermo).filter((l) => l.speaker === "dr_charcoal");
 assert(doctor.length >= 3 && doctor.every((l) => ["normal", "smile"].includes(l.face)), "博士に悪い顔をさせない");

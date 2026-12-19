@@ -1,6 +1,6 @@
 // PEPPERMINTのみんとのチェキ（PFC14・15・17・#3941）。画面を持たない定義だけを置く（記念品・ギャラリー・周回の引き継ぎが共通で読む）。
 // - solo: チェキを頼むと、持っていないものから無作為に1枚（1枚1,000円・被りなし）
-// - twoShot: 2ショットは頼んで出るものではなく、来店の会話の流れで撮って、そのまま渡してくれる一度ずつの回（daily/spots.js の MINTO_TWOSHOT_EVENTS）
+// - twoShot: 来店の会話の流れで一度ずつ渡す回。2ショットから一人の絵に替わってもイベントの分類は変えない（daily/spots.js の MINTO_TWOSHOT_EVENTS）
 // - secret: 正体と本名を知った後、チェキを頼んだときにたまに、トレイの下からこっそりくれる私服の一枚（お代はいらない）
 // 絵の元は asset_sources/photo-frames-3941/gen-20261127/ の候補（オーナー選定 2026-11-27）。
 export const MINTO_CHEKI_PRICE = 1000;
@@ -11,9 +11,10 @@ const solo = (slug, label, words) => ({
   name: `みんとのチェキ（${label}）`, cost: MINTO_CHEKI_PRICE,
   description: `PEPPERMINTで頼んだチェキ。余白に『${words}』。`,
 });
-const twoShot = (slug, label, description) => ({
+const twoShot = (slug, label, description, picturedSolo = false) => ({
   ...cheki(slug, label), scene: `minto_twoshot_${slug}`, kind: "twoShot", twoShot: true,
-  name: `みんととの2ショットチェキ（${label}）`, cost: 0, description,
+  ...(picturedSolo ? { picturedSolo: true } : {}),
+  name: picturedSolo ? `みんとのチェキ（${label}）` : `みんととの2ショットチェキ（${label}）`, cost: 0, description,
 });
 const secret = (slug, label, words) => ({
   id: `minto_secret_cheki_${slug}`, cg: `cg_minto_secret_cheki_${slug}`, label,
@@ -34,13 +35,13 @@ export const MINTO_CHEKIS = Object.freeze([
   solo("cheek_heart", "ほっぺにハート", "ほっぺに ハート♡"),
 ].map(Object.freeze));
 
-/** 会話の流れで撮って渡してくれる2ショット（この順に一本ずつ。daily/spots.js の MINTO_TWOSHOT_EVENTS と同じ順） */
+/** 会話の流れで撮って渡すチェキ（2ショットと一人。既存来店イベントと同じ順） */
 export const MINTO_TWOSHOT_CHEKIS = Object.freeze([
   twoShot("half_heart", "半分このハート", "初めての2ショット。みんとが「2ショット記念日」にしてくれた。余白に『2ショット 記念日♡』。"),
   twoShot("stiff_peace", "かたいピース", "常連さんのおごりで、みんなの前で撮った2ショット。余白に『かたいよ〜？ 次は笑ってね』。"),
-  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠に撮った2ショット。余白に『ちゃんと 飲んでね♡』。"),
-  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、頭の上へ指のツノを立てられた2ショット。余白に『はじめくんも 悪魔の仲間♡』。"),
-  twoShot("side_by_side", "肩を並べて", "「シーシャ相性チェック」のプレゼントの2ショット。余白に『相性 ばっちり♡』。"),
+  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠にと、みんとが撮ってくれた一枚。余白に『ちゃんと 飲んでね♡』。", true),
+  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、みんとが両手で指のツノを立てた一枚。余白に『小悪魔の いたずら♡』。", true),
+  twoShot("side_by_side", "相性チェック", "「シーシャ相性チェック」のプレゼントに、みんとが撮ってくれた一枚。余白に『相性 ばっちり♡』。", true),
 ].map(Object.freeze));
 
 /** こっそりくれる私服の一枚 */

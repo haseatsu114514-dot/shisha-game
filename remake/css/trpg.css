@@ -252,7 +252,8 @@ html .trpg-picturebook[data-layout="portrait"] :is(.trpg-picturebook-tools, .trp
 /* Illustrated tabletop edition. Keep the established 1280×720 stage and typeface. */
 .trpg-root { --accent: #e7c896; --accent-dark: #4c6b68; --muted: #bdc7c3; background: radial-gradient(ellipse at 8% 0%, #344747 0%, transparent 55%), linear-gradient(130deg, #1c2b2d, #111b23); }
 .trpg-root[data-theme="shark"] { --accent: #eead8c; --accent-dark: #466a7c; background: radial-gradient(ellipse at 80% 0%, #324658 0%, transparent 55%), linear-gradient(135deg, #182e36, #111b23); }
-.trpg-root::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent 0 3px, #a5b6b402 3px 4px); }
+/* 本棚の再表示で全面の反復グラデーションを描き直さず、下端から4pxずつ同じ横線を敷く。 */
+.trpg-root::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, transparent 0 3px, #a5b6b402 3px 4px) 0 100% / 100% 4px; }
 .trpg-button { border-color: #72958c6b; border-radius: 6px; background: #193338; box-shadow: 0 2px 0 #0003; transition: background .15s, border-color .15s, transform .15s; }
 .trpg-button:hover:not(:disabled) { background: #3b5655; border-color: var(--accent); transform: translateY(-1px); }
 .trpg-button:active:not(:disabled) { transform: translateY(1px); }

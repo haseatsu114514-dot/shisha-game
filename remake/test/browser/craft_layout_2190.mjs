@@ -207,7 +207,8 @@ await suite("craft-layout-2190", async check => {
     }
     await page.locator('.st-tab[data-tab="items"]').click();
     const itemNotes = await page.locator(".st-items .st-note").evaluateAll(notes => notes.map(note => getComputedStyle(note).position));
-    assert(itemNotes.length >= 2, "Missing item and recipe-book notes");
+    // レシピ帳の「名前をタップすると…」の注記は消した（2026-12-19 TRIM05）。フレーバーの注記で流れの中に置かれることを見る
+    assert(itemNotes.length >= 1, "Missing the flavor note");
     assert(itemNotes.every(position => position === "static"), "Other status-tab notes must remain in normal flow");
     await page.locator('[data-test="recipe-lime_second_puff"]').click();
     assert.equal(await page.locator(".recipe-detail .st-note").evaluate(note => getComputedStyle(note).position), "static",

@@ -78,7 +78,7 @@ await suite("ch1-vote-style", async (check) => {
     const p = await voteAttempt(page);
     assert.equal(p.style, "sakurai"); assert.equal(p.rulesVersion, 3);
     assert.deepEqual(p.attacks, [false, true, true, true], "提供・調整2回とも攻めの帯で終えた");
-    assert.equal(p.lastPoint, "hajime", "攻めた2回目の調整が千須の最後の1点を取る");
+    assert.equal(p.lastPoint, "hajime", "攻めた2回目の調整が千翠の最後の1点を取る");
     assert.equal(p.result.rank, 1);
     for (const round of [1, 2, 3]) for (const judge of ["uezono", "dr_charcoal", "sensu"])
       assert(p.views[round][judge].hajime >= 4, "攻めた回の評価に上積みが入っている");

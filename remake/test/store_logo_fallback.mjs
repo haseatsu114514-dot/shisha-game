@@ -123,3 +123,22 @@ for (const [id, file] of [
 }
 assert.equal(storeLogo('ch4_dubai_longlong').attrs['aria-label'], '龍龍水煙館のロゴ');
 assert.equal(storeLogo('ch4_center_cafe').attrs['aria-label'], 'カフェ・ランタンのロゴ');
+
+for (const [id, file] of [
+  ['ch3_tokyo_mukai', 'mukai-sister-map.webp'],
+  ['ch5_tokyo_mukai', 'mukai-sister-map.webp'],
+  ['ch4_dubai_cafe', 'ch4-dubai-center-cafe-map.webp'],
+]) {
+  const pin = storeLogo(id, { mapPin: true });
+  const url = pin.children[0].attrs.src;
+  assert.ok(url.endsWith('/' + file), id);
+  assert.ok(logos.namespace.allStoreLogoUrls().includes(url), id);
+  assert.equal(storeLogo(id).children[0].attrs.src, storeLogoUrl(id), id);
+  // pinArt はシート全体が表示対象で、読み込み失敗時は pinArt 側の店名へ落ちる。
+  assert.equal(pin.children[0].style.width, '100%', id);
+  assert.equal(pin.children[0].style.height, '100%', id);
+  const pinName = pin.attrs['aria-label'].replace(/のロゴ$/, '');
+  pin.children[0].dispatchEvent(new Event('error'));
+  assert.equal(pin.classList.contains('missing'), true, id);
+  assert.equal(pin.textContent, pinName, id);
+}

@@ -32,7 +32,8 @@ export function costumeKey(scenarioId, characterId, roleId) {
 }
 
 // Regular tables restage an existing short: reuse that book's costumes, plus any keys unique to the restage.
-const SCENARIO_ALIASES = { "regular-mail": "leaf-mail", "regular-harbor": "ordinary-cup" };
+// regular-mail は 2026-12-19 から荊姫の本の汎用版（TSG38）。荊姫の衣装は #5690 で用意する。旧郵便猫の regular-mail のキーは絵の保管のため残す。
+const SCENARIO_ALIASES = { "regular-mail": "thorn-princess", "regular-harbor": "ordinary-cup" };
 
 function costumeSourceId(scenarioId, characterId, roleId) {
   if (COSTUME_KEYS.has(costumeKey(scenarioId, characterId, roleId))) return scenarioId;

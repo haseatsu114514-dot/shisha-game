@@ -103,7 +103,10 @@ export async function runSteamDodge(cs) {
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate3d(${W / 2 - 14}px, ${H / 2 - 14}px, 0)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
   const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true });
   const knob = el("i.dodge-knob");
-  const controlArt = name => el("img", { src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true" });
+  // 縦画面の操作部品はCSSとSVGで描く。非表示の横用原画は表示されるまで取得しない。
+  const controlArt = name => el("img", {
+    loading: portrait ? "lazy" : "eager", src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true",
+  });
   const pad = el("div.dodge-pad", { tabindex: 0, role: "group", "aria-label": "移動スティック。ドラッグまたは矢印キーで移動", dataset: { test: "dodge-pad" } }, [el("span", { "aria-hidden": "true" }, [controlArt("steam_stick_simple_base.png")]), knob]);
   const refreshBtn = el("button.btn.primary.dodge-action.dodge-refresh", { disabled: true, dataset: { test: "dodge-refresh", stock: String(stock) } });
   const refreshRing = el("i.recharge-ring");

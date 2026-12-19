@@ -366,7 +366,7 @@
         {
           "speaker": "pakki",
           "face": "normal",
-          "text": "HAZE: NATIONAL TOKYO！ はじめ、綾取、スティーブ、ヴォルクの四台が同時に始まる！"
+          "text": "HAZE: NATIONAL TOKYO！ はじめ、洞吹、スティーブ、ヴォルクの四台が同時に始まる！"
         },
         {
           "speaker": "sensu",
@@ -396,7 +396,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "綾取はノートを閉じ、審査員の動線を確かめた。"
+          "text": "洞吹はノートを閉じ、審査員の動線を確かめた。"
         },
         {
           "speaker": "steve",
@@ -754,7 +754,7 @@
       "lines": [
         {
           "speaker": "",
-          "text": "残り時間の表示が赤に変わった。千須会長があげはさんの苺をひと口吸って、黙ってホースを置いた。"
+          "text": "残り時間の表示が赤に変わった。千翠会長があげはさんの苺をひと口吸って、黙ってホースを置いた。"
         },
         {
           "speaker": "",
@@ -1281,7 +1281,7 @@
         {
           "speaker": "hajime",
           "face": "serious",
-          "text": "（綾取さんの問い、スティーブさんの待ち方、ヴォルクさんの数字。全部、この手にある）"
+          "text": "（洞吹さんの問い、スティーブさんの待ち方、ヴォルクさんの数字。全部、この手にある）"
         }
       ]
     },
@@ -1486,7 +1486,7 @@
     },
     {
       "dialogue_id": "tournament_craft_serve_3",
-      "comment": "第3章・最初の票の後、吸い出しの前（#3060 審査員への提供開始）。開始前は ch3_tournament_day が受け持つ。綾取の仕掛けは ch3_national_adjustment まで見せない。",
+      "comment": "第3章・最初の票の後、吸い出しの前（#3060 審査員への提供開始）。開始前は ch3_tournament_day が受け持つ。洞吹の仕掛けは ch3_national_adjustment まで見せない。",
       "lines": [
         {
           "speaker": "pakki",
@@ -1532,7 +1532,7 @@
     },
     {
       "dialogue_id": "tournament_craft_preresult_3",
-      "comment": "第3章・講評の後、結果の前（#3060 結果発表前）。綾取は仕掛けの後の勝負の顔のまま。結果は言わない。",
+      "comment": "第3章・講評の後、結果の前（#3060 結果発表前）。洞吹は仕掛けの後の勝負の顔のまま。結果は言わない。",
       "lines": [
         {
           "speaker": "pakki",
@@ -1556,7 +1556,7 @@
         },
         {
           "speaker": "",
-          "text": "綾取の指が、閉じたノートの角を何度もなぞっていた。"
+          "text": "洞吹の指が、閉じたノートの角を何度もなぞっていた。"
         },
         {
           "speaker": "hajime",
@@ -1754,7 +1754,7 @@
     },
     {
       "dialogue_id": "tournament_craft_prestart_3",
-      "comment": "第3章・制作開始の直前、opening_3 の前（#3060 開始前・オーナー 2026-11-10 04:48『全部推奨で』）。ch3_tournament_day・入場の後、作り始める直前。綾取の仕掛けは ch3_national_adjustment まで見せない。結果は言わない。",
+      "comment": "第3章・制作開始の直前、opening_3 の前（#3060 開始前・オーナー 2026-11-10 04:48『全部推奨で』）。ch3_tournament_day・入場の後、作り始める直前。洞吹の仕掛けは ch3_national_adjustment まで見せない。結果は言わない。",
       "lines": [
         {
           "speaker": "",
@@ -2113,7 +2113,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "綾取さんが、客席から閉じたノートを振っていた。"
+          "text": "洞吹さんが、客席から閉じたノートを振っていた。"
         }
       ]
     },
@@ -2151,7 +2151,7 @@
     },
     {
       "dialogue_id": "tournament_craft_interlude3_3",
-      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第3章・二度目の調整の後、講評（tasting）の前。手を離した四人の待ち時間（第2章の interlude3_2・第1章の interlude3_1 に当たる）。ch3-tournament.js が講評を読む前に一度だけ（講評を読んだ保存には後から出さない）。綾取は仕掛けの後の勝負の顔。ましろは客席（ch3_national_adjustment と同じ）。結果・点数は言わない。",
+      "comment": "#3097 第2弾（2026-11-21 オーナー「大会中の途中の会話とかも厚くしたい」） 第3章・二度目の調整の後、講評（tasting）の前。手を離した四人の待ち時間（第2章の interlude3_2・第1章の interlude3_1 に当たる）。ch3-tournament.js が講評を読む前に一度だけ（講評を読んだ保存には後から出さない）。洞吹は仕掛けの後の勝負の顔。ましろは客席（ch3_national_adjustment と同じ）。結果・点数は言わない。",
       "lines": [
         {
           "speaker": "",
@@ -2176,12 +2176,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……綾取さんも、あの人の返事を待ってたんですね"
+          "text": "……洞吹さんも、あの人の返事を待ってたんですね"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "客席で、ましろが小さく手を振っていた。綾取の方にも、同じだけ。"
+          "text": "客席で、ましろが小さく手を振っていた。洞吹の方にも、同じだけ。"
         },
         {
           "speaker": "hajime",

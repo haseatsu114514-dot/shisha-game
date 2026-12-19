@@ -9,6 +9,7 @@ import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
+import { guardCompletionCardInput } from "../chapters/completion-card-input.js";
 import { makiTitle } from "../axe-rush/title.js";
 import { addMoney, addStamina, earnStat, staminaAfter } from "../core/stats.js";
 import { showHud } from "./hud.js";
@@ -100,6 +101,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     syncPlayTiers(owner);
     let tier = defaultTier(owner, "axe");
     const mode = await new Promise(resolve => {
+      // 会話を送った指の click が有料プレイに届かないよう、章クリア時と同じくメニュー上で押したボタンだけを受け付ける。
+      guardCompletionCardInput(host);
       host.hidden = false;
       let lessonOpen = false, gearOpen = false, picked = false;
       const pick = value => { if (!lessonOpen && !gearOpen && !picked) { picked = true; resolve(value); } };
@@ -234,8 +237,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
     // The first paid throw at the bar starts with the owner's free one-throw lesson. Skipping it leads straight on.
     if (!owner.flags._axe_lesson_done) {
-      await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
-      if (!current()) return false;
+      const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
+      if (!current() || lesson.loadFailed) return false;
       owner.flags._axe_lesson_done = true;
       if (!available()) return false;
     }

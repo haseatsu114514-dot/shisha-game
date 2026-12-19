@@ -195,7 +195,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(before.flags._ch3_tournament.stage, "entry");
     assert.equal(before.flags._ch3_tournament.history.length, 0);
     assert.equal(before.tournament.lastRank, 1);
-    assert.match(await page.locator(t("entry")).innerText(), /千須・チャコール博士・エミル・上園/);
+    assert.match(await page.locator(t("entry")).innerText(), /千翠・チャコール博士・エミル・上園/);
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
     let state = await get(page);
@@ -242,11 +242,11 @@ await suite("ch3-tournament", async check => {
         [...new Set(nodes.map(node => node.dataset.contestant))].sort()), ["ayatori", "hajime", "steve", "volk"]);
       assert.deepEqual(await page.locator(".judge-chip").evaluateAll(nodes =>
         [...new Set(nodes.map(node => node.dataset.judge))].sort()), ["dr_charcoal", "emil", "sensu", "uezono"]);
-      // 票の理由は最後の一回だけ。綾取の直後に試喫した影響が出た審査員がいれば、それも言う。
+      // 票の理由は最後の一回だけ。洞吹の直後に試喫した影響が出た審査員がいれば、それも言う。
       const explanation = await page.locator(t("vote-reason")).textContent();
       assert.match(explanation, /持ち点 \+\d+点|どの審査員の上位2人にも入らなかった/);
       assert.doesNotMatch(explanation, /今回 \+/);
-      if (Object.values(finalOnly.lastVotes).some(vote => vote.tactic?.affected)) assert.match(explanation, /綾取の直後/);
+      if (Object.values(finalOnly.lastVotes).some(vote => vote.tactic?.affected)) assert.match(explanation, /洞吹の直後/);
     }
     const continuous = await get(page);
     const reasons = await page.locator(".judge-deduction").allTextContents();

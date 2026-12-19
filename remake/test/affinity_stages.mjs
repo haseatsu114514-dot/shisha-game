@@ -1337,7 +1337,7 @@ await check('Steve (#2028): ♥5 finale after the LIME detour and the timer outi
   s.flags._ch3_aftermath.stage += 1;
   assert.equal(f.bonds.finaleDue('steve'), false, 'from the cleanup morning he cannot be met');
   assert.equal(f.bonds.finaleReachable('steve'), false);
-  // 綾取も同じ窓（煙幕の片づけの朝からは店を畳む）。ヴォルクだけは鉄の煙の寄り道と同じく、片づけの朝まで会える。
+  // 洞吹も同じ窓（煙幕の片づけの朝からは店を畳む）。ヴォルクだけは鉄の煙の寄り道と同じく、片づけの朝まで会える。
   assert.equal(f.bonds.finaleReachable('ayatori'), false, 'Ayatori shares the window: packing the shop that morning');
   assert.equal(f.bonds.finaleReachable('volk'), true, 'Volk can still be met at Iron Smoke on the cleanup morning');
   delete s.flags._ch3_aftermath;

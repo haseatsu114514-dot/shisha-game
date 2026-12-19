@@ -27,7 +27,7 @@ export function purikuraDoodleSource(cg, people, nameFor) {
   if (!people?.length) return null;
   const cast = cg === "cg_purikura_kumicho_trio" ? [...people, "ageha"] : people;
   return {
-    panels: [[12, 12, 616, 520], [12, 548, 616, 520]],
+    panels: [[12, 12, 616, 520], [12, 548, 616, 520]], splitY: 540,
     render: () => el("div.pkd-portraits", ["smile", "normal"].map(expression =>
       el("div.purikura-people", cast.map(id => {
         const face = portraitInfo(id === "minto" ? "oneesan" : id, expression);

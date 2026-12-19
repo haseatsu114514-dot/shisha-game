@@ -1,5 +1,5 @@
 // 「持ち物」の装備選択。候補・装着可否は pickEquipment の札をそのまま使い、
-// 決定だけを元のボタンへ渡す。仕上げは同じ機材の見本で、所持品やセーブの ID にはしない。
+// 決定だけを元のボタンへ渡す。装備候補は既定の絵で表示する。
 import { el } from "../../core/util.js";
 import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
@@ -14,14 +14,13 @@ import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipme
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭", rig: "台" };
 const LETTERING = { bowl: "BOWL", hms: "HMD", charcoal: "COAL", rig: "RIG" };
-const FINISHES = { seikan: "星冠", suiha: "翠波" };
-// 星冠と翠波は台の名。各シリーズのハガルとヒーマネにも、絵に合わせた銘を添える。
+// 既定の機材絵に添える銘。仕上げの色違いは装備候補に含めない。
 const MODELS = new Map([
-  ["silicone_bowl", { seikan: "月白", suiha: "青磁" }],
-  ["amaburst_hms", { seikan: "星火", suiha: "潮騒" }],
-  [PRO_RIG, FINISHES],
+  ["silicone_bowl", "月白"],
+  ["amaburst_hms", "星火"],
+  [PRO_RIG, "星冠"],
 ]);
-const modelUrl = (id, finish) => imgFileUrl(`shop/equipment-v2/${id}_${finish}.webp`);
+const modelUrl = id => imgFileUrl(`shop/equipment-v2/${id}_seikan.webp`);
 
 // 見出しに同じピクトを使い、交換前後でも数値の意味を追えるようにする。
 const MARK = {
@@ -105,10 +104,9 @@ export function createLoadout(grid, mirror) {
   const current = DB.equipById[choosingRig ? rigId : gear[type]];
   let selected = choices.find(c => c.item === current && !c.source.disabled) ||
     choices.find(c => !c.source.disabled) || choices[0];
-  let finish = "seikan";
 
   function modelName(item) {
-    const name = !choosingRig && MODELS.get(item.id)?.[finish];
+    const name = !choosingRig && MODELS.get(item.id);
     return name ? `〈${name}〉${item.name}` : item.name;
   }
 
@@ -116,7 +114,7 @@ export function createLoadout(grid, mirror) {
     const fallback = () => choice.art?.cloneNode(true) || el("span", { text: equipmentFamilyName(choice.item) || "機材" });
     if (choosingRig || !MODELS.has(choice.item.id)) return fallback();
     return el("img.vt-loadout-model", {
-      src: modelUrl(choice.item.id, finish), alt: "", decoding: "async", draggable: "false",
+      src: modelUrl(choice.item.id), alt: "", decoding: "async", draggable: "false",
       onerror: event => event.target.replaceWith(fallback()),
     });
   }
@@ -170,16 +168,6 @@ export function createLoadout(grid, mirror) {
     else cards.append(choice.card);
   }
 
-  const finishes = el("div.vt-loadout-finishes", { role: "group", "aria-label": "仕上げ見本" });
-  if (!choosingRig && (rig?.id === PRO_RIG || choices.some(c => MODELS.has(c.item.id)))) {
-    for (const [id, name] of Object.entries(FINISHES)) {
-      finishes.append(el("button", {
-        type: "button", text: name, dataset: { finish: id, test: `vt-loadout-${id}` },
-        onclick: () => { finish = id; showFinish(); },
-      }));
-    }
-  }
-  const sample = el("div.vt-loadout-sample", [el("span", { text: "仕上げ見本" }), finishes]);
   const currentName = el("b", { text: current?.name || "未装着" });
   const equipped = el("div.vt-loadout-current", [
     el("span", { text: choosingRig && !gear.rig ? "自動（熟練度優先）" : "装備中" }), currentName,
@@ -205,7 +193,7 @@ export function createLoadout(grid, mirror) {
       el("div.vt-loadout-band", [title]), delta, spec, note,
     ]),
     cards,
-    el("footer", [sample, equipped, ok]),
+    el("footer", [equipped, ok]),
   ]);
 
   function preview() {
@@ -214,10 +202,9 @@ export function createLoadout(grid, mirror) {
     const index = [...cards.children].indexOf(selected?.card) + 1;
     position.replaceChildren(el("span", { text: "候補 " }), `${index} / ${choices.length}`);
     position.hidden = choices.length < 2;
-    sample.hidden = !finishes.childElementCount || !(MODELS.has(selected?.item.id) || rig?.id === PRO_RIG);
-    equipped.hidden = !sample.hidden;
+    // 選んでいる機材そのものが装備中なら、札の印だけに留める。台の自動選択は残す。
+    equipped.hidden = !!current && selected?.item === current && !choosingRig;
     currentName.hidden = selected?.item === current;
-    view.dataset.finish = sample.hidden ? "seikan" : finish;
     ok.disabled = !selected || selected.source.disabled;
     if (!selected) {
       title.textContent = "候補なし";
@@ -258,19 +245,15 @@ export function createLoadout(grid, mirror) {
     ok.setAttribute("aria-label", `${item.name}を${ok.textContent}`);
   }
 
-  function showFinish() {
-    for (const button of finishes.children) button.setAttribute("aria-pressed", String(button.dataset.finish === finish));
-    if (stand) {
-      stand.src = rig.id === PRO_RIG ? modelUrl(PRO_RIG, finish) : img(`ui/scene_props/${homeRigFile(rig.id)}`);
-      stand.alt = modelName(rig);
-      standName.textContent = rig.id === PRO_RIG ? `大会公式・${FINISHES[finish]}` : "使用中の台";
-    }
-    for (const choice of choices) {
-      choice.name.textContent = modelName(choice.item);
-      if (!choice.icon.childElementCount || MODELS.has(choice.item.id)) choice.icon.replaceChildren(picture(choice));
-    }
-    preview();
+  if (stand) {
+    stand.src = rig.id === PRO_RIG ? modelUrl(PRO_RIG) : img(`ui/scene_props/${homeRigFile(rig.id)}`);
+    stand.alt = modelName(rig);
+    standName.textContent = rig.id === PRO_RIG ? `大会公式・${MODELS.get(PRO_RIG)}` : "使用中の台";
   }
-  showFinish();
+  for (const choice of choices) {
+    choice.name.textContent = modelName(choice.item);
+    choice.icon.replaceChildren(picture(choice));
+  }
+  preview();
   return view;
 }

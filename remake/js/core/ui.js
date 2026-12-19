@@ -1,5 +1,5 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
-import { portraitOnly } from "./portrait-mode.js";
+import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
@@ -24,8 +24,24 @@ import { withLoading, comicLoadingRequired } from "./loading.js";
 import { LOADING_FLAVORS } from "./loading-flavors.js";
 import { loadingPrefetch, prepareImage } from "./loading-prefetch.js";
 
-export const CLOUD_SAVE_SESSION_KEY = "suien_cloud_save_enabled";
+import { CLOUD_SAVE_SESSION_KEY, cardSession, pendingBackup, needsGuide, guidePending } from "./backup-status.js";
+export { CLOUD_SAVE_SESSION_KEY };
 export const layers = {};
+
+// 初回保存の案内はタイトルでだけ出す（#5640）。本編の場面（冒頭スチル等）で保存が
+// 走ったら印は付けずに控えておき、タイトルへ戻った時に一度だけ出す。
+let backupGuideDeferred = false;
+function showBackupGuide() {
+  if (!needsGuide()) return;
+  if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
+    import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
+  } else toast("このブラウザに保存しました。");
+}
+function flushBackupGuide() {
+  if (!backupGuideDeferred) return;
+  backupGuideDeferred = false;
+  showBackupGuide();
+}
 
 export function initLayers() {
   if (!$("#weather")) $("#stage").insertBefore(el("div#weather", { "aria-hidden": "true" }), $("#screen"));
@@ -36,10 +52,20 @@ export function initLayers() {
   for (const id of ["bg", "screen", "vn", "hud", "fx", "toasts", "banners", "wipe", "modal"]) {
     layers[id] = $(`#${id}`);
   }
-  // クラウド保存は Google でログインした端末だけ、セーブしたときに送る。起動時には読み込まない（CLS01〜03）。
-  on("save-persisted", () => {
-    try { if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") return; } catch { return; }
-    import("../scenes/cloud-save.js").then(m => m.afterLocalSave()).catch(() => {});
+  // 端末への実書き込み後だけ。未連携の人のためのアカウントは作らない。
+  on("save-persisted", ({ immediate, protect } = {}) => {
+    try {
+      if (!cardSession() && localStorage.getItem(CLOUD_SAVE_SESSION_KEY) !== "1") {
+        if (immediate && guidePending()) {
+          // タイトル以外では場面に重ねない。タイトルへ戻るまで控える（#5640）。
+          if (document.body.dataset.screen === "title") { backupGuideDeferred = false; showBackupGuide(); }
+          else backupGuideDeferred = true;
+        }
+        return;
+      }
+      const pending = pendingBackup(protect);
+      import("../scenes/cloud-save.js").then(m => m.afterLocalSave(pending, immediate)).catch(() => {});
+    } catch { /* 端末への保存は完了 */ }
   });
   // 報酬カード（旧版の Persona 風カードを踏襲）。ステはステ色の漢字バッジ、好感度は顔＋ハート
   on("stat-gain", ({ key, total, name, starUp: stepped, star: currentStep }) => {
@@ -401,10 +427,12 @@ export function refreshWeather() {
   setData(document.body, "weather", scene?.mode || "none");
   setData(document.body, "weatherSky", sky);
   setRainAmbience(scene?.mode || null);
-  const key = scene ? JSON.stringify({ scene, sky, view }) : "";
+  // 同じ「street」でもベンチや店先で水紋が浮かないよう、足元の舗装を確認した原画にだけ出す。
+  const pavement = view === "station" || (view === "street" && /(?:^|\/)bg_street_/.test(weatherBg));
+  const key = scene ? JSON.stringify({ scene, sky, view, pavement }) : "";
   if (key === weatherKey) return;
   weatherKey = key;
-  renderWeatherLayer(layers.weather, scene, { sky, view, el });
+  renderWeatherLayer(layers.weather, scene, { sky, view, pavement, el });
 }
 
 // ---------------------------------------------------------------- 画面
@@ -420,6 +448,7 @@ export function showScreen(name, node, { ready = null } = {}) {
     host.replaceChildren(node || el("div"));
     document.body.dataset.screen = name;
     refreshWeather();
+    if (name === "title") flushBackupGuide();
   };
   // CSS の失敗は呼び手の準備ゲートが扱う。待ちがある画面だけ、揃ってから差し替える。
   const show = ready ? () => ready.then(commit, () => {}) : commit;
@@ -563,14 +592,46 @@ export function loadingNotice(label = "読み込んでいます…", { test = "m
   return { onShow: () => { layers.fx.append(notice); }, onHide: () => { notice.remove(); } };
 }
 
+// 章のコード／CSSが応答せず、失敗通知さえ来ない時の復帰用。遅い回線でも依存ファイルが
+// 届いている間は待つ。対象は取得だけ。ロード画面を読む時間や本編の処理は計らない。
+async function waitForChapterAssets(task) {
+  let timer, observer;
+  const stalled = new Promise((_, reject) => {
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => reject(new Error("章の読み込みが30秒間進みませんでした")), 30000);
+    };
+    arm();
+    try {
+      observer = new PerformanceObserver(list => {
+        if (list.getEntries().some(entry => /\.(?:js|css)(?:[?#]|$)/.test(entry.name))) arm();
+      });
+      observer.observe({ type: "resource" });
+    } catch { /* リソースの監視が使えない場合もタイマーは残す */ }
+  });
+  try { return await Promise.race([task, stalled]); }
+  finally { observer?.disconnect(); clearTimeout(timer); }
+}
+
+// 省データ時は第1章を先読みしない。NEW GAME の暗転や再読込時の起動画面より手前に出す。
+export function withFirstChapterLoading(task) {
+  const ready = waitForChapterAssets(task);
+  const label = "本編を読み込んでいます…";
+  if (!document.querySelector(".title-start-fade, #boot:not(.done)")) return withSceneLoading(ready, label);
+  const notice = el("div.vn-loading", { role: "status", text: label, dataset: { test: "chapter-loading" },
+    style: { position: "fixed", zIndex: "1001", whiteSpace: "nowrap", fontSize: "16px" } });
+  return withLoadingNotice(ready, { onShow: () => document.body.append(notice), onHide: () => notice.remove() });
+}
+
 /**
  * 章の始め・セーブからの再開（決まった場面）。プレイヤーの既定では、待ちがなくてもフレーバー解説のロード画面を出す
  * （2026-11-12 オーナー「決まった場面は毎回出す」）。load の結果（章のモジュールなど）を返し、失敗はそのまま投げる。
  * 自動操作のブラウザでは従来どおり、0.5秒を超えたときだけ小さな表示を出す。
  */
 export function withChapterLoading(load, label) {
-  if (!comicLoadingRequired()) return withSceneLoading(load(), label);
-  return withLoading(() => load(), { label, fixed: true, flavors: LOADING_FLAVORS });
+  const prepare = () => waitForChapterAssets(load());
+  if (!comicLoadingRequired()) return withSceneLoading(prepare(), label);
+  return withLoading(prepare, { label, fixed: true, flavors: LOADING_FLAVORS });
 }
 
 /**
@@ -860,23 +921,43 @@ export function trapModalTab(event, box) {
   }
 }
 
-export function modal({ title = "", body = "", renderDetails, verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+// 縦の外枠が専用の縦の画面で写す小窓（寝る前の家シーシャ・looks/vertical/home.js）。本編の部品を作って渡す。
+const OWN_VERTICAL_DIALOGS = ["home-shisha-dialog"];
+/** 本文の文字列に、選択肢の画面へ縮めない部品（読み物・入力欄・絵）があるか。絵を読み込まないよう template で調べる。 */
+function richBody(html) {
+  if (!html.includes("<")) return false;
+  const probe = document.createElement("template");
+  probe.innerHTML = html;
+  return !!probe.content.querySelector(RICH_DIALOG_BODY);
+}
+
+/**
+ * body: 本文（文字・要素、または要素を作る関数。関数は横の部品を作る時だけ呼ぶ）。
+ * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定の行、または規則の紙などの中身の木・core/sheet-tree.js）。
+ * 渡すと横の部品（題・本文・ボタン）を作らず、中身と選択肢を箱の verticalSheet に持たせて、
+ * 縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
+ */
+export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
-    const direct = portraitOnly() && !className && typeof body === "string" && !body.includes("<")
+    // 縦だけが描く間、文と選択肢だけの小窓（改行・太字の入った文や、名前つきの小窓も）は本編の部品を作らず、
+    // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。写す文は今までと同じ本文の文字だけ（#5702 段取り3）。
+    const direct = portraitOnly() && !verticalSheet && typeof body === "string" && !richBody(body)
+      && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
+    const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
     };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
-    }, direct ? [] : [
+    }, direct || sheet ? [] : [
       title ? el("h3", { text: title }) : null,
       renderDetails?.(),
-      typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
+      typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [typeof body === "function" ? body() : body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
           text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
@@ -910,15 +991,19 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
+    if (sheet) {
+      box.dataset.verticalSheet = "modal";
+      box.verticalSheet = { ...sheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
+    }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
     const dismiss = options.slice().reverse().find(o => o.dismiss !== false && !o.disabled && !o.primary) || primary;
-    const choose = option => direct ? confirm(option) : buttons[options.indexOf(option)]?.click();
+    const choose = option => direct || sheet ? confirm(option) : buttons[options.indexOf(option)]?.click();
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。
       const top = layers.modal.lastElementChild;
-      if (e.key === "Tab") { if (!direct) trapModalTab(e, top); return; }
+      if (e.key === "Tab") { if (!direct && !sheet) trapModalTab(e, top); return; }
       if (top !== box || e.repeat) return;
       if (e.key === "Escape") { e.preventDefault(); choose(dismiss); }
       // 縦の選択肢は十字キーで移したカーソルを決定する（vertical/keyboard.js）。

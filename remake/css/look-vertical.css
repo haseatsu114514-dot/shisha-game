@@ -105,6 +105,15 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 .vt-bg, .vt-bgimg { position: absolute; inset: 0; }
 .vt-bgimg { background-size: cover; background-repeat: no-repeat; }
+/* 縦は背景の上、立ち絵・地図ピンの下。窓だけは背景と同じ cover の切り抜き面を使う。 */
+.vt-weather { position: absolute; inset: 0; pointer-events: none; contain: layout style paint; }
+.vt-bg:has(> .vt-weather[data-mode="indoor"]) { container-type: size; overflow: clip; }
+.vt-weather[data-mode="indoor"] {
+  inset: var(--glass-y) auto auto var(--glass-x);
+  width: max(100cqw, 100cqh * 16 / 9);
+  height: max(100cqh, 100cqw * 9 / 16);
+  translate: calc(0% - var(--glass-x)) calc(0% - var(--glass-y));
+}
 .vt-bgimg.black { background: #000; }
 /* 共通の静止背景・地図の下地を外枠へ写すときも、絵ではなく共通の暗色にする（紫タイル廃止）。 */
 .vt-bgimg.common { background-color: var(--ink); background-image: var(--common-pattern); background-position: center; background-size: auto; background-repeat: no-repeat; }
@@ -125,12 +134,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   mask-image: linear-gradient(transparent, #000 14%, #000 89%, transparent);
 }
 .vt-bgimg.kemuriya { bottom: 8%; mask-image: linear-gradient(#000 89%, transparent); }
-/* EDEN の初来店では左の壁から奥の壁までを入れ、リンゴの額を二つ見せる。 */
-.vt-bgimg.eden-first-visit {
-  bottom: auto; height: min(100%, calc(38 * var(--u)));
-  background-size: 175% auto; background-position: left top;
-  mask-image: linear-gradient(#000 78%, transparent);
-}
 .vt-opening { position: absolute; inset: auto; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--opening-scale)); }
 .vt-opening.tonari-opening[data-shot="counter"] {
   left: 100%; top: 43%; transform-origin: right center;
@@ -183,9 +186,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* ───────── 立ち絵と一枚絵 ───────── */
 /* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
-   既定は「よく動く」（4.2s・-0.6%・1.011）。デバッグメニューで <html> に .vt-breath-calm を付けると「落ち着いた」（6.4s・-0.28%・1.005）へ切り替える。 */
+   動きは「よく動く」（4.2s・-0.6%・1.011）で確定（2026-12-19 オーナー。デバッグで比べた「落ち着いた」は削除）。 */
 :root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
-:root.vt-breath-calm { --vt-breath-name: vt-breathe-calm; --vt-breath-name-flip: vt-breathe-calm-flip; --vt-breath-dur: 6.4s; }
 .vt-actors { position: absolute; inset: 0; }
 .vt-actor { --vt-actor-breath: var(--vt-breath-name); position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite; }
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
@@ -198,8 +200,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
 @keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
 @keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
-@keyframes vt-breathe-calm { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.28%; scale: 1.005; } }
-@keyframes vt-breathe-calm-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.28%; scale: -1.005 1.005; } }
 /* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
 .vt-scent { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
@@ -721,6 +721,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
   background: radial-gradient(ellipse at 50% 42%, #3a2d55 0, #1d1529 55%, #110c18 100%); animation: vt-map-wait 1.2s ease-in-out infinite alternate; }
 @keyframes vt-map-wait { from { opacity: 0.55; } to { opacity: 1; } }
 .vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
+.vt-map.rain .vt-map-img { filter: saturate(.65) brightness(.87); }
+.vt-map:not(.overview) .vt-weather { mask-image: linear-gradient(#000 74%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
 .vt-map.overview .vt-map-pan { box-shadow: 0 0 0 4px #ffffff59, 0 30px 60px #000c; }
 .vt-pin { position: absolute; width: 0; height: 0; transform: scale(var(--inv, 1)); transition: opacity 0.3s; }
@@ -836,11 +838,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
   box-shadow: 0 1px 3px #1b1228dd;
 }
 .vt-map[data-region="dubai"].overview .vt-pin[aria-current="false"]:not(.guide, .reveal-pop, :focus-within) .vt-pin-faces { display: none; }
-.vt-rain { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='140'><g stroke='white' stroke-opacity='0.6' stroke-width='1.1' stroke-linecap='round'><line x1='12' y1='4' x2='8' y2='24'/><line x1='54' y1='38' x2='50' y2='58'/><line x1='82' y1='84' x2='78' y2='104'/><line x1='30' y1='98' x2='26' y2='118'/><line x1='68' y1='122' x2='65' y2='136'/></g></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='130' height='200'><g stroke='white' stroke-opacity='0.35' stroke-width='0.9' stroke-linecap='round'><line x1='20' y1='20' x2='17' y2='36'/><line x1='96' y1='70' x2='93' y2='86'/><line x1='60' y1='140' x2='57' y2='156'/></g></svg>");
-  background-size: calc(9 * var(--u)) calc(14 * var(--u)), calc(13 * var(--u)) calc(20 * var(--u)); }
-.vt-map.rain .vt-rain { opacity: 0.55; animation: vt-rain 0.7s linear infinite; }
-@keyframes vt-rain { from { background-position: 0 0, 0 0; } to { background-position: 0 calc(14 * var(--u)), 0 calc(20 * var(--u)); } }
 .vt-guide { margin: 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)); padding: calc(0.6 * var(--u)) calc(1.3 * var(--u)); border: calc(0.1 * var(--u)) solid #ffe2a680; border-radius: calc(1.4 * var(--u)); font-size: calc(1.35 * var(--u)); font-weight: 700; line-height: 1.45; color: #fff3d6; background: #241708d9; box-shadow: 0 calc(0.4 * var(--u)) var(--u) #0008; }
 .vt-guide[hidden] { display: none; }
 .vt-map-actions { margin: 0 0 calc(0.8 * var(--u)); }
@@ -1187,6 +1184,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   --fw: 52; --fl: -6.5; --ft: 1.5;
   --band-h: clamp(9.2 * var(--u), .24 * var(--shell-h) - 7.56 * var(--u), 12.7 * var(--u));
   --band-top: min(57.5%, 100% - var(--band-h) - 19 * var(--u) - var(--safe-b));
+  --title-drop: clamp(.7 * var(--u), .3 * var(--band-h) - 1.9 * var(--u), 1.15 * var(--u));
   --paper: #fff9e9; --ink: #111115;
   --print: color-mix(in srgb, var(--ci) 64%, #ffebbb);
   --cv-ease: cubic-bezier(.42,0,.2,1);
@@ -1208,27 +1206,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
   background: radial-gradient(circle, var(--ink) 19%, transparent 20%) 0 0 / calc(.54 * var(--u)) calc(.54 * var(--u));
   clip-path: polygon(0 34%, 100% 3%, 100% 58%, 0 58%); opacity: .47;
 }
-/* 細い白紋が背景の明るい部分に埋まらないよう、画面の奥だけ版の色を深くする。 */
+/* 人物ごとの背景の色味は、紋を名前帯へ移した後も保つ。 */
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
 .vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
-/* 絵の端に紋の中心が隠れないよう、上半身の空いている側に寄せる。 */
-.vt-cv-crest {
-  position: absolute; top: 1.5%; right: 0; width: 44%; aspect-ratio: 1;
-  rotate: 4deg; opacity: .95;
-}
-.vt-cv[data-char="sumi"] .vt-cv-crest { right: -2%; top: 1%; width: 45%; rotate: -20deg; }
-.vt-cv[data-char="hajime"] .vt-cv-crest { right: 62%; top: 1.6%; width: 36%; rotate: -7deg; }
-.vt-cv[data-char="naru"] .vt-cv-crest { top: .7%; width: 40%; }
-.vt-cv[data-char="minto"] .vt-cv-crest { right: 74%; top: .85%; width: 24.5%; rotate: 12deg; }
-.vt-cv[data-char="adam"] .vt-cv-crest { width: 38%; }
-body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
-  animation: vt-cv-engrave var(--cv-hold) linear both;
-}
-@keyframes vt-cv-engrave {
-  from { transform: translate(3%, -2%) scale(1.08); }
-  to { transform: translate(-3%, 2%); }
-}
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));
@@ -1261,6 +1242,20 @@ body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
   display: grid; place-items: center; rotate: -6deg; background: var(--ink);
   animation: vt-cv-band 340ms var(--ease-out) 255ms both;
 }
+/* 採用案：紋は名前帯を横切る一色刷り。上下をぼかし、台詞と立ち絵には重ねない。 */
+.vt-cv-crest {
+  position: absolute; pointer-events: none; z-index: -1; overflow: hidden;
+  inset: calc(-.17 * var(--band-h)) 5.35% calc(-.48 * var(--band-h));
+  mask: linear-gradient(to bottom, transparent 1%, #000 20%, #000 68%, transparent 99%);
+}
+.vt-cv-crest::before {
+  content: ""; position: absolute; top: 64%; left: 47%; width: 106%; aspect-ratio: 1;
+  translate: -50% -50%; rotate: 7deg;
+  mask: var(--cv-crest) center / contain no-repeat;
+  background: color-mix(in srgb, #f2ede7 69%, var(--print)); opacity: .12;
+}
+/* 短い画面では下げ幅を抑え、ふりがなや別名も帯の中に収める。 */
+.vt-cv-band > :is(.vt-cv-name, .vt-cv-name-stack) { translate: 0 var(--title-drop); }
 .vt-cv-name {
   --nsz: calc(var(--name-size) * var(--u));
   font: 700 min(var(--nsz), .68 * var(--band-h))/1.03 var(--intro-name-font); letter-spacing: -.04em; white-space: nowrap;
@@ -1280,7 +1275,7 @@ body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-crest {
 .vt-cv-name-stack small { font: 700 calc(.135 * var(--band-h))/1.15 var(--intro-name-font); letter-spacing: .04em; color: var(--ink); background: var(--paper); padding: 0 .5em; }
 .vt-cv-gap { display: inline-block; width: .23em; }
 .vt-cv-tag {
-  position: absolute; left: 50%; top: calc(var(--band-top) - 2.62 * var(--u)); translate: -50% 0;
+  position: absolute; left: 50%; top: calc(var(--band-top) - 2.62 * var(--u) + var(--title-drop)); translate: -50% 0;
   rotate: -6deg; color: var(--print); padding: .16em .75em;
   font: 700 calc(var(--tag-size) * var(--u))/1.3 var(--intro-name-font); letter-spacing: .06em; white-space: nowrap;
   animation: vt-cv-tag 295ms var(--ease-out) 300ms both;
@@ -1538,9 +1533,19 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .s-dm-cover::after {
   content: ""; position: absolute; inset: -7.5% -28% auto 16%; height: 335%; z-index: -1;
-  background: url("../img/sprites/character_variants/new/hajime/chr_hajime_smile.webp") center top / auto 100% no-repeat;
+  background: url("../img/sprites/character_variants/new/hajime/chr_hajime_normal.webp") center top / auto 100% no-repeat;
   transform: rotate(5deg); transform-origin: 50% 14%;
   filter: drop-shadow(-3px -2px 0 white) drop-shadow(3px 0 0 white) drop-shadow(-5px 3px 0 #2e105d);
+}
+/* 表紙のはじめは体力で表情が変わる（#5555）。クラスは menu.js の summary() が currentCondition().health で付ける。 */
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-green::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_excited.webp");
+}
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-yellow::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_normal.webp");
+}
+.vt-shell[data-sheet="menu"] .s-dm-cover.s-h-red::after {
+  background-image: url("../img/sprites/character_variants/new/hajime/chr_hajime_sad.webp");
 }
 .vt-shell[data-sheet="menu"] .rs-head:has(.s-dm-cover)::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -1558,6 +1563,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-day .s-dm-caption {
   position: absolute; top: 49%; left: 8%; transform: translate(-50%,-50%) rotate(-90deg);
   color: white; font-size: max(calc(.111 * var(--cover-height)), calc(2.4 * var(--u))); text-shadow: 3px 4px #25104f;
+  letter-spacing: .08em;
 }
 .vt-shell[data-sheet="menu"] .s-dm-date { margin-left: 22%; font: inherit; }
 .vt-shell[data-sheet="menu"] .s-dm-double .s-dm-date {
@@ -2038,12 +2044,12 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 
 
-/* ───────── 心得の盤（試作 previews/portrait-stage/growth.css と同じ見た目・VPM04・VPM15。js/looks/vertical/board.js） ─────────
+/* ───────── 心得の盤（JS: looks/vertical/board.js、朝日・竜・樹の地紋: #5511） ─────────
    上画面の中に、上＝題・レベル・火種と盤の札3枚／真ん中＝盤／下＝選んでいるマスの札。十字キーと丸ボタンは外枠の下画面（VPN09） */
 .vb { --bc: #ff8a5c; --gold: #ffe2a6; position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #0b0812e6; }
 .vt-shell[data-scene="board"] :is(.vt-pic, .vt-veil, .vt-telop) { visibility: hidden; }
 .vb-top { position: relative; z-index: 5; padding: max(calc(1.1 * var(--u)), env(safe-area-inset-top, 0px)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); }
-.vb-view { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--bc) 16%, #120c1d) 0, #0b0812 70%); box-shadow: inset 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000, inset 0 calc(-1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000; }
+.vb-view { position: relative; overflow: hidden; touch-action: none; cursor: grab; background: radial-gradient(ellipse at 50% 62%, #251b3b 0, #141026 58%, #100c21 100%); box-shadow: inset 0 calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000, inset 0 calc(-1.6 * var(--u)) calc(1.6 * var(--u)) calc(-1.2 * var(--u)) #000; }
 .vb-card { position: relative; height: calc(10.6 * var(--u)); margin: calc(0.6 * var(--u)) calc(1.2 * var(--u)) calc(0.8 * var(--u)); display: flex; flex-direction: column; gap: calc(0.3 * var(--u)); padding: calc(0.8 * var(--u)) calc(1.3 * var(--u)) calc(0.7 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff30; border-radius: calc(1.9 * var(--u)); background: linear-gradient(180deg, #1e163299, #0e0a18cc); box-shadow: inset 0 calc(0.1 * var(--u)) 0 #ffffff3d; overflow: hidden; }
 .vb[data-far="true"] :is(.vb-tag, .vb-star) { display: none; }
 .vb-sheet, .vb-result { position: absolute; z-index: 30; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(1.6 * var(--u)); background: #0b0812cc; -webkit-backdrop-filter: blur(calc(0.4 * var(--u))); backdrop-filter: blur(calc(0.4 * var(--u))); animation: vb-fade 0.25s ease-out; }
@@ -2078,10 +2084,16 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vb-tab:not([aria-selected="true"]) > .vb-tab-art { opacity: 0.8; }
 .vb-tab > em { position: absolute; right: calc(0.7 * var(--u)); top: calc(0.7 * var(--u)); width: calc(0.9 * var(--u)); height: calc(0.9 * var(--u)); display: grid; place-items: center; border-radius: 50%; font-style: normal; font-size: calc(1.3 * var(--u)); line-height: 1; color: #1a1228; background: var(--bc); box-shadow: 0 0 calc(0.8 * var(--u)) var(--bc); animation: vb-pulse 1.8s ease-in-out infinite; }
 .vb-tab > em.aim { right: calc(-0.3 * var(--u)); top: calc(-0.5 * var(--u)); width: calc(2 * var(--u)); height: calc(2 * var(--u)); background: var(--gold); box-shadow: 0 0 0 calc(0.14 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; animation: none; }
-.vb-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: calc(2.4 * var(--u)); background: center / 100% 100% no-repeat; box-shadow: 0 0 0 calc(0.2 * var(--u)) #f1d79a33; transition: transform 0.36s var(--ease-out); will-change: transform; }
+.vb-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: calc(2.4 * var(--u)); background: radial-gradient(ellipse at 50% 66%, color-mix(in srgb, var(--bc) 9%, #211835), #151025 67%, #130e24); box-shadow: 0 0 0 calc(0.12 * var(--u)) #b9a5df38; transition: transform 0.36s var(--ease-out); will-change: transform; }
+/* 地紋は盤と一緒に動き、線・マスの手前に出ない。寄った時はマスを優先して薄くする。 */
+.vb-plane::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: var(--vb-motif) center / contain no-repeat; opacity: 0.075; transition: opacity 0.2s ease-out; }
+.vb[data-far="true"] .vb-plane::before { opacity: 0.22; }
+.vb-plane[data-motif="body"] { --vb-motif: url("../img/ui/growth_board/motifs/dawn.svg"); }
+.vb-plane[data-motif="sense"] { --vb-motif: url("../img/ui/growth_board/motifs/dragon.svg"); }
+.vb-plane[data-motif="wisdom"] { --vb-motif: url("../img/ui/growth_board/motifs/tree.svg"); }
 .vb-plane.no-anim { transition: none; }
 .vb-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.vb-lines line { stroke: #ffffff47; stroke-width: 0.3; stroke-linecap: round; }
+.vb-lines line { stroke: #e7dcff69; stroke-width: 0.34; stroke-linecap: round; }
 .vb-lines line.locked { stroke: #ffffff1f; stroke-dasharray: 0.5 0.7; }
 .vb-lines line.pending { stroke: #ffe08a; stroke-width: 0.44; stroke-dasharray: 0.9 0.7; animation: vb-dash 0.9s linear infinite; }
 .vb-lines line.lit { stroke: var(--bc); stroke-width: 0.5; filter: drop-shadow(0 0 calc(0.4 * var(--u)) var(--bc)); }
@@ -2557,27 +2569,39 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 /* NEW や本編の用事が付いても、店名・業種・操作は一列のまま。 */
 .vt-map-place:has(.vt-map-action-row) { container-type: inline-size; flex-wrap: wrap; gap: 3px .5em; }
 .vt-map-place:has(.vt-map-action-row)::after { display: none; }
-.vt-map-action-row { display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: calc(.6 * var(--u)); }
+.vt-map-action-row {
+  --map-cta-width: clamp(120px, calc(14 * var(--u)), 160px);
+  --map-cta-gap: calc(.6 * var(--u));
+  /* 「シーシャ屋」の文字、アイコン、余白、線を確保してから店名を組む。 */
+  --map-type-width: calc(2px + max(13px, calc(1.45 * var(--u))) + 1.65 * var(--u) + 5 * max(12px, calc(1.2 * var(--u))));
+  display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: var(--map-cta-gap);
+}
 .vt-map-action-row > button { margin-inline-start: auto; }
-.vt-map-place .vt-map-action-row > b { flex: none; font-size: clamp(15px, 4.8cqi, 19px); letter-spacing: .015em; white-space: nowrap; }
-.vt-map-action-row .vt-dest-type { white-space: nowrap; }
+.vt-map-place .vt-map-action-row > b {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  --map-name-fit: calc((100cqi - var(--map-cta-width) - var(--map-type-width) - 2 * var(--map-cta-gap)) / var(--map-name-em, 1));
+  font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 19px);
+  letter-spacing: .015em; white-space: nowrap;
+}
+.vt-map-action-row .vt-dest-type { flex: none; white-space: nowrap; }
 /* 勤務先にライバルが居合わせた時は、札を縮めず店名の下に並べる。 */
 .vt-map-action-row:has(.vt-battle + .vt-work) { flex-wrap: wrap; row-gap: 0; }
 .vt-map-action-row:has(.vt-battle + .vt-work)::before { content: ""; flex-basis: 100%; order: 1; height: 6px; }
-.vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; flex: 1 1 46%; margin: 0; }
+.vt-map-action-row:has(.vt-battle + .vt-work) > button { order: 2; margin: 0; }
+.vt-map-action-row:has(.vt-battle + .vt-work) > button:first-of-type { margin-inline-start: auto; }
 @container (max-width: 315px) {
-  .vt-map-action-row { gap: 4px; }
-  .vt-map-action-row .vt-dest-type { padding-inline: 4px; }
+  .vt-map-action-row { --map-cta-gap: 4px; --map-type-width: 66px; }
+  .vt-map-action-row .vt-dest-type { padding-inline: 2px; font-size: 12px; font-weight: 750; letter-spacing: 0; }
   .vt-map-action-row .vt-dest-type .vt-ic { display: none; }
-  .vt-map-place .vt-map-action-row > b { font-size: 14px; letter-spacing: 0; }
+  .vt-map-place .vt-map-action-row > b { font-size: clamp(12px, min(4.8cqi, var(--map-name-fit)), 14px); letter-spacing: 0; }
 }
 
 /* 地図の追加操作。記号と行動名、当たり判定は共通。対戦は赤と黒の切り抜き。 */
 .vt-map-cta {
+  container-type: inline-size; flex: 0 0 var(--map-cta-width);
   display: block; min-width: 0; min-height: 48px;
   cursor: pointer; color: #fff; background: none; border: 0; padding: 0; touch-action: manipulation;
 }
-.vt-map-cta:is(:enabled, .vt-work) { container-type: inline-size; flex: 0 1 clamp(120px, calc(14 * var(--u)), 160px); }
 .vt-map-cta[hidden], .vt-map-cta-tag[hidden] { display: none; }
 .vt-map-cta-face {
   position: relative; isolation: isolate; display: grid; align-items: center; justify-items: center;
@@ -2589,11 +2613,11 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-cta-face::before, .vt-map-cta-face::after {
   content: ""; position: absolute; inset: 7% 0 4%; z-index: -1;
   clip-path: polygon(0 20%, 23% 14%, 19% 2%, 55% 8%, 100% 0, 93% 47%, 99% 45%, 90% 94%, 18% 100%, 20% 91%, 1% 96%, 7% 59%);
-  background: #ffe8b9;
+  background: var(--cta-rim, #ffe8b9);
 }
 .vt-map-cta-face::after {
   inset: calc(7% + 2px) 3px calc(4% + 2px) 3px;
-  background: linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%);
+  background: var(--cta-fill, linear-gradient(110deg, #ac1527, #f34426 42%, #ffca65 42% 45%, #27191a 45%, #121214 90%));
 }
 .vt-map-cta-mark {
   color: #fff9de; font: 1000 italic clamp(24px, 25cqi, 38px)/1 var(--gothic);
@@ -2625,38 +2649,18 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { filter: brightness(1.16); }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-map-cta:enabled:is(:active, .vt-down) .vt-map-cta-face { transform: translateY(2px) scale(.96); }
-  body:not(.reduce-shake) .vt-battle:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-map-cta:enabled:not(:active, .vt-down) .vt-map-cta-face { animation: vt-map-cta-invite 2.8s ease-in-out infinite; }
 }
 @keyframes vt-map-cta-invite {
   0%, 24%, 100% { transform: translateY(0); }
   10% { transform: translateY(-4px) rotate(-2deg); }
 }
 
-/* 地図の「仕事する」は勤務票の半券。切り欠きと打刻の動きは紙だけに付ける。 */
-.vt-map-cta.vt-work {
-  --cta-arrow: #00776e; --cta-badge: #ffda88;
-  --stub: #11847f; --paper: #fff2cc; --edge: #ffe4a3;
-  min-width: 98px; color: #183637;
+/* 採用された青緑の「￥ 仕事」。赤の「VS 勝負」と輪郭、寸法、右側の文字の置き方は共通。 */
+.vt-work {
+  --cta-rim: #dcf4df; --cta-arrow: #bfedcf; --cta-badge: #c5eed1;
+  --cta-fill: linear-gradient(110deg, #1e5568, #228b84 42%, #b5e2c1 42% 45%, #233039 45%, #121214 90%);
 }
-.vt-work:disabled { --stub: #625f58; --paper: #d9d5c9; --edge: #979288; color: #4a4843; }
-.vt-work .vt-map-cta-face {
-  grid-template-columns: 29% 71%; letter-spacing: 0;
-}
-.vt-map-cta.vt-work .vt-map-cta-face::before {
-  rotate: -2deg;
-  inset: 6% 0; border: 2px solid var(--edge); border-radius: 3px;
-  clip-path: polygon(0 0, 100% 0, 100% 39%, 96% 50%, 100% 61%, 100% 100%, 0 100%, 0 61%, 4% 50%, 0 39%);
-  background: linear-gradient(90deg, var(--stub) 29%, var(--paper) 29%);
-}
-.vt-work .vt-map-cta-face::after { display: none; }
-.vt-map-cta.vt-work .vt-map-cta-mark {
-  font: 900 clamp(18px, 19cqi, 28px)/1 var(--gothic); padding-left: .1em;
-  color: white; transform: none; text-shadow: none; -webkit-text-stroke: 0;
-}
-.vt-map-cta.vt-work .vt-map-cta-action {
-  gap: .3em; padding-inline-end: 6%; font-size: clamp(12px, 12.3cqi, 19px); text-shadow: none;
-}
-.vt-work .vt-map-cta-tag { rotate: 6deg; text-shadow: none; }
 
 /* 確認の紙と選択肢は、つなぎ目を中心に同じ角度で傾ける。選択・決定は通常の縦メニューが受け持つ。 */
 .vt-shell[data-card="work"] .vt-telop {
@@ -2767,7 +2771,6 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-duel-face { position: absolute; left: 65%; top: 33%; width: min(37cqw, 19cqh); aspect-ratio: 1; }
 .vt-duel[data-art="square"] .vt-duel-face { left: 69%; }
 .vt-duel:is([data-rival="ageha"], [data-rival="ayatori"]) .vt-duel-face { left: 71%; width: min(34cqw, 17.5cqh); }
-.vt-duel[data-rival="da_silva"] .vt-duel-face { left: 72%; top: 36%; }
 .vt-duel-face img { position: absolute; max-width: none; height: auto; }
 .vt-duel-mode {
   position: absolute; left: 0; top: max(6cqw, env(safe-area-inset-top, 0px));
@@ -2775,7 +2778,7 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   background: #151215ed; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
 }
 /* 左上の星、果実、フラスコの口元には見出しを重ねない。 */
-.vt-duel:is([data-rival="sheikh"], [data-rival="da_silva"], [data-rival="dr_charcoal"]) .vt-duel-mode {
+.vt-duel:is([data-rival="sheikh"], [data-rival="dr_charcoal"]) .vt-duel-mode {
   left: auto; right: 0; top: max(3cqw, env(safe-area-inset-top, 0px));
   border-left: none; border-right: 1.7cqw solid var(--tint); padding-inline: 1.6em 1.25em;
   clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);

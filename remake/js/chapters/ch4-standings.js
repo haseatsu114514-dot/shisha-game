@@ -12,7 +12,7 @@ import { CH4_CONTESTANTS, chapterFourJudges, chapterFourStandings } from "./ch4-
 // 開会の場面で紹介した大会名簿。店での面識・旧セーブの既読状態と切り離す。
 const NAME = Object.freeze({
   hajime: "はじめ", naru: "なる", master_hookah: "王 煙楼", sheikh: "シェイク",
-  sensu: "千須", da_silva: "ダ・シルヴァ太陽", emil: "エミル", dr_charcoal: "チャコール博士",
+  sensu: "千翠", da_silva: "ダ・シルヴァ太陽", emil: "エミル", dr_charcoal: "チャコール博士",
 });
 export const chapterFourNameOf = id => NAME[id] || "？？？";
 const NOTES = [

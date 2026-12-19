@@ -49,7 +49,7 @@
       "flavors": ["blueberry", "vanilla"],
       "ratio": {"blueberry": 2, "vanilla": 1},
       "memo": "ブルーベリーの果実にバニラの厚み。デザートみたいな一台。",
-      "idea": {"met": "tsumugi", "lines": ["（つむぎちゃんの絵、夜みたいな青紫だったな）", "（ブルーベリーにバニラ。あんな色の、やさしい煙にできるかも）"]},
+      "idea": {"met": "tsumugi", "lines": ["（つむぎちゃんの絵、夜みたいな深い青だったな）", "（ブルーベリーにバニラ。あんな色の、やさしい煙にできるかも）"]},
       "idea_hint": "つむぎちゃんの絵から浮かんだ「ブルーベリーにバニラ」"
     },
     {
@@ -134,9 +134,9 @@
       "flavors": ["frozen_citrus", "black_tea"],
       "ratio": {"frozen_citrus": 2, "black_tea": 1},
       "hint_note": "recipe_hint_weekend_citron",
-      "hint_text": "綾取「シトラスを先に立たせて、ブラックティーで追いかける」",
-      "memo": "綾取の話から。柑橘と紅茶で、レモンの焼き菓子をイメージした一台。",
-      "recall": ["（綾取さんの、入れてないお菓子の話を思い出す）", "（フローズンシトラスの後に、ブラックティー。今度、試してみよう）"],
+      "hint_text": "洞吹「シトラスを先に立たせて、ブラックティーで追いかける」",
+      "memo": "洞吹の話から。柑橘と紅茶で、レモンの焼き菓子をイメージした一台。",
+      "recall": ["（洞吹さんの、入れてないお菓子の話を思い出す）", "（フローズンシトラスの後に、ブラックティー。今度、試してみよう）"],
       "find": {"person": "ayatori", "chapters": [3], "at": ["ch3_tokyo_enmaku"], "heart": 2}
     },
     {
@@ -218,9 +218,9 @@
       "id": "pink_cat_ear",
       "name": "耳だけピンク",
       "scene_unlock": "memory",
-      "flavors": ["lavender", "peach"],
-      "ratio": {"lavender": 9, "peach": 3},
-      "memo": "ラベンダーにピーチを少し。あのとき、つむぎちゃんは猫の耳にだけ色を足した。",
+      "flavors": ["rose", "peach"],
+      "ratio": {"rose": 9, "peach": 3},
+      "memo": "ローズにピーチを少し。あのとき、つむぎちゃんは猫の耳にだけ色を足した。",
       "legacy_read": "flags._tsumugi_pink_smoke_done"
     },
     {
@@ -254,7 +254,7 @@
       "scene_unlock": "social",
       "flavors": ["lime", "vanilla", "cinnamon"],
       "ratio": {"lime": 6, "vanilla": 5, "cinnamon": 1},
-      "memo": "俺には一口目からコーラを思わせた。綾取さんは、同じ三つで違う答えを聞くのも楽しんでいた。",
+      "memo": "俺には一口目からコーラを思わせた。洞吹さんは、同じ三つで違う答えを聞くのも楽しんでいた。",
       "impression": "コーラ"
     },
     {
@@ -279,8 +279,8 @@
       "id": "a_glass_of_water",
       "name": "コップ一つぶん",
       "scene_unlock": "memory",
-      "flavors": ["spring_water", "lavender"],
-      "ratio": {"spring_water": 8, "lavender": 4},
+      "flavors": ["spring_water", "rose"],
+      "ratio": {"spring_water": 8, "rose": 4},
       "memo": "あのとき、何色って言おうとしたんだろう。",
       "legacy_read": "flags._ch2_read_ch2_tsumugi_color",
       "memo_after": {"note": "recipe_water_returned", "text": "今日は、俺のほうから。", "legacy_read": "flags._ch5.read.ch5_tsumugi_interview"}
@@ -350,11 +350,11 @@
     },
     {
       "id": "third_violet",
-      "name": "三人目の紫",
+      "name": "三人目の赤",
       "scene_unlock": "social",
-      "flavors": ["lavender", "mint"],
-      "ratio": {"lavender": 10, "mint": 2},
-      "memo": "つむぎちゃんのラベンダーと、少しだけミント。あの日、俺は吸うほうの席に座っていた。",
+      "flavors": ["rose", "mint"],
+      "ratio": {"rose": 10, "mint": 2},
+      "memo": "つむぎちゃんのローズと、少しだけミント。あの日、俺は吸うほうの席に座っていた。",
       "legacy_read": "flags._ch5.read.ch5_tsumugi_makes_for_hajime"
     },
     {

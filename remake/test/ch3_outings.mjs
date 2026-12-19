@@ -47,7 +47,7 @@ const ids = (value, window) => chapterThreeOutings(value, window.id).map(item =>
   }
   assert.deepEqual(Object.keys(seen), ["d5-noon", "d6-night", "d8-night", "d9-night", "d10-noon", "d12-noon"]);
   for (const list of Object.values(seen)) assert(list.includes("mukai_help") && list.includes("park_walk") && list.includes("tetsuko"));
-  // 綾取は初対面の後、助言の前後で別の理由。スティーブは店を訪ねた後だけ。
+  // 洞吹は初対面の後、助言の前後で別の理由。スティーブは店を訪ねた後だけ。
   assert(!seen["d6-night"].includes("enmaku_notes"), "Ayatori's shop before meeting him");
   assert(seen["d8-night"].includes("enmaku_notes"));
   assert(!seen["d8-night"].includes("steve_timer"));
@@ -270,7 +270,7 @@ function nextWindow(value) {
   assert.equal(TOKYO_OUTINGS.find(item => item.id === "steve_timer").affinityWith, "steve");
   // 好感度の付く外出は、一度きりの話か、通うたびに台本が変わる行き先（AFB02）。
   assert(TOKYO_OUTINGS.filter(item => item.affinityWith).every(item => !item.repeat || item.talks?.length >= 2), "Repeated affinity outings rotate talks");
-  // 綾取（#2028・AFB02）: 好感度は煙幕への外出の確定時（一度きりの話は段階会話の +15）。台本には報酬行を置かない。
+  // 洞吹（#2028・AFB02）: 好感度は煙幕への外出の確定時（一度きりの話は段階会話の +15）。台本には報酬行を置かない。
   for (const id of ["enmaku_notes", "enmaku_answer"]) {
     assert.deepEqual(outingAffinity(newState(), TOKYO_OUTINGS.find(item => item.id === id)), { ayatori: 15 });
     assert(!JSON.stringify(byId[`ch3_outing_${id}`]).includes("affinity"));
@@ -297,7 +297,7 @@ function nextWindow(value) {
   assert(!plain.pins.some(item => item.id === "park"));
 }
 
-// 綾取のLIME交換と締めくくり（#2028）: 助言の後、煙幕への再訪で♥1になった時だけ場面カードに出る。
+// 洞吹のLIME交換と締めくくり（#2028）: 助言の後、煙幕への再訪で♥1になった時だけ場面カードに出る。
 // 好感度は任意の場面だけで付き、必須場面（本編・後日談の片づけ）では付かない。
 {
   const routes = JSON.parse(fs.readFileSync(new URL("../../data/story_routes.json", import.meta.url)));
@@ -830,3 +830,6 @@ console.log("PASS: park day/night rotation, old saves, SAVE/LOAD and duplicate c
   }
 }
 console.log("PASS: home calls replace a Tokyo rest one at a time, only from contacts and only before the national tournament");
+
+// 外出で会った人の印（#5659）: 周回では持ち越さない進行フラグとして分類される
+assert.equal(classifyFlag("_ch3_outing_met_day"), "progression");

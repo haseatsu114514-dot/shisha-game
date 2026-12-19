@@ -24,7 +24,7 @@ export const ENTRANCE_CARDS = Object.freeze({
     { id: "hajime", ring: "橙須の新星", note: "手順は頭に入ってる。よし、最後まで作りきろ" },
   ],
   3: [
-    { id: "ayatori", ring: "煙幕の勝負師", note: "綾取さん、何を混ぜたんだろう。……もう考えさせられてる" },
+    { id: "ayatori", ring: "煙幕の勝負師", note: "洞吹さん、何を混ぜたんだろう。……もう考えさせられてる" },
     { id: "steve", ring: "低温の研究家", note: "スティーブさんなら、低い熱でチョコの甘さを引き出せそうだ" },
     { id: "volk", ring: "鉄の煙", note: "ヴォルクさんは手がぶれない。二度目の調整も強そうだ" },
     { id: "hajime", ring: "A県を背負う職人", note: "……呼ばれた。息を吐こう。よし、俺の番だ" },

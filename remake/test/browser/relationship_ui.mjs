@@ -280,7 +280,7 @@ await suite("relationship-ui", async check => {
         const ready = R.view.relationshipStatus("hiyori");
         return { tsumugi, minto, hiyori, unfinished, ready };
       });
-      assert.match(summaries.tsumugi.hint, /応募/);
+      assert.match(summaries.tsumugi.hint, /課題の提出/);
       assert.match(summaries.minto.hint, /LIMEの私的な約束/);
       assert.equal(summaries.hiyori.label, "スミさんとの再会待ち");
       assert(!summaries.unfinished.hint.includes("告白"), "Unfinished hiyori finale was advertised");
@@ -384,8 +384,8 @@ await suite("relationship-ui", async check => {
       await closeStatus(page);
     }, { ...options, reducedMotion: "reduce" });
 
-    // #2028: 綾取・ヴォルクも♥5の締めくくりがあるので人間関係に出る。「次に〜で会うと」は東京の店に会える間だけ。
-    // 綾取は大会後の煙幕の片づけの朝から（店を畳む）、ヴォルクは帰郷の夜から（鉄の煙の寄り道と同じ）約束しない。
+    // #2028: 洞吹・ヴォルクも♥5の締めくくりがあるので人間関係に出る。「次に〜で会うと」は東京の店に会える間だけ。
+    // 洞吹は大会後の煙幕の片づけの朝から（店を畳む）、ヴォルクは帰郷の夜から（鉄の煙の寄り道と同じ）約束しない。
     // 第3章の後に♥5へ届いた時も、もう会えない店の「話を進めると、特別なイベントへ」は出さない。
     if (device === "pc") await check("pc-ayatori-and-volk-rows-promise-only-while-they-can-be-met", async page => {
       await setup(page);

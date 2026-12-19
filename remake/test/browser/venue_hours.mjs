@@ -72,9 +72,12 @@ await suite("venue-hours", async runCheck => {
       assert.equal(await snapshot(page), before);
       await page.evaluate(() => V.openAxe()); await portraitReady(page, "maki");
       assert.match(await page.locator(t("venue-host-maki")).innerText(), /斧崎マキ/);
+      // 入場中のメニューを枠外と誤判定しないよう、縦の案内札が画面内に収まってから測る。
+      await page.locator(".axe-bar-menu").evaluate(node => Promise.all(node.getAnimations()
+        .filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished)));
       await assertFits(page, ".venue-host, .axe-bar-menu button");
       assert.equal(await snapshot(page), before);
-    }, options);
+    }, trpgCafeOptions(baseURL, label));
 
     await check(label + "-sai-free-trial-stop-bust-and-return", async page => {
       await setup(page, { chapter: 2 }); await page.evaluate(() => V.openCafe());
@@ -152,10 +155,10 @@ await suite("venue-hours", async runCheck => {
       await V.spots.visitSpot(V.spots.spotById("choizap"));
       return { dayLines, lines: V.vn.backlog().map(l => l.text).join(" "), flags: V.core.state.flags };
     });
-    assert.match(result.dayLines, /アプリのフォーム動画/);
+    assert.match(result.dayLines, /アプリで受付を済ませ、そのままフォーム動画を開く/);
     assert(!/スタッフが来る|フォームを直される/.test(result.dayLines));
     // 夜の束の一本目（束ごとに順番に読む。daily/spots.js の quietTurn）
-    assert.match(result.lines, /夜の境内/); assert.match(result.lines, /夜の無人ジム/);
+    assert.match(result.lines, /夜の境内/); assert.match(result.lines, /夜のサクッとジム。入口でアプリをかざすと、ロックが外れた/);
     assert(!result.flags._spot_seen_kannon_adam && !result.flags._spot_seen_kannon_oldman);
   });
 });

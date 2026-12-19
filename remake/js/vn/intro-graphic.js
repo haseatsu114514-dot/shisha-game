@@ -50,7 +50,7 @@ const FRAME_OVERRIDES = {
   rei: {width: 1220, left: -310, top: 2, right: 77.9, vertical: {width: 106.21, left: -35.68, top: 0.08}},
   rio: {width: 808, left: -136, top: -4, right: 96.1, vertical: {width: 70.31, left: -15.65, top: 0.8}},
   sai: {width: 819, left: -142, top: 4, right: 95.4, vertical: {width: 71.31, left: -16.16, top: 1.47}},
-  saku: {width: 699, left: -93, top: -4, fade: 14, vertical: {width: 60.88, left: -11.95, top: 0.79}},
+  saku: {width: 687, left: -105, top: -7, fade: 14, vertical: {width: 56.09, left: -10.96, top: 1.86}},
   salaryman: {width: 790, left: -100, top: -2, right: 93.7, vertical: {width: 68.76, left: -12.53, top: 0.97}},
   samechan: {width: 765, left: -126, top: -51, fade: 14, vertical: {width: 64.28, left: -13.64, top: 0.41}},
   sheikh: {width: 1738, left: -547, top: -191, right: 68.3, vertical: {width: 124.77, left: -42.4, top: -13.66}},

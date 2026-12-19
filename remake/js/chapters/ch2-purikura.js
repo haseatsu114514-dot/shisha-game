@@ -67,7 +67,7 @@ export function pickPurikuraPhoto(partner, { rand = Math.random, save: s = state
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
 }
 
-// 審査員（characters.json の role が judge…。上園・千須会長・チャコール博士など）はプリクラの対象外（PFC22 オーナー）。
+// 審査員（characters.json の role が judge…。上園・千翠会長・チャコール博士など）はプリクラの対象外（PFC22 オーナー）。
 const purikuraJudge = id => /^judge/.test(DB.characters[id]?.role || "");
 export function purikuraGuests(spot, extra = []) {
   const people = spotPeople(spot);
@@ -137,7 +137,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     if (!live()) return false;
     const nameFor = id => displayName(id === "minto" ? "oneesan" : id, state);
     const doodle = await openPurikuraStudio({
-      title, signal, owned: state.owned,
+      title, signal, owned: state.owned, agehaStarter: mode === "pair",
+      partnerName: mode === "guest" ? nameFor(people[1]) : "",
       photo: purikuraDoodleSource(cg, people, nameFor),
       renderPhoto: drawn => purikuraPhoto(cg, people, mode, nameFor, { doodle: drawn }),
       autoLabel: mode === "solo" ? "おまかせに戻す" : "あげはにおまかせ",

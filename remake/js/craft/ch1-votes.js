@@ -77,12 +77,12 @@ function checkBudget(p, round) {
   }
 }
 /**
- * 千須の最後の1点の入れ先。2回目の調整の出来ではなく、会長がもう一口吸った台へ入れる。
+ * 千翠の最後の1点の入れ先。2回目の調整の出来ではなく、会長がもう一口吸った台へ入れる。
  * 物語では、はじめの一台が昔のスミさんの煙と同じ香り方をしていた（第4章で明かす）。配合・調整の出来によらず、
  * この1点を含めた総得票で1位ならクリア（2026-11-20 オーナー指示・#3916）。
  */
 export const CH1_LAST_POINT = "hajime";
-/** その回に審査員が入れる点。千須だけ最後の回は1点を残し、最後の1点に回す。 */
+/** その回に審査員が入れる点。千翠だけ最後の回は1点を残し、最後の1点に回す。 */
 export const ch1RoundPoints = (judge, round, progress) => judgeSpendPlan(progress, judge)[round] - (judge === "sensu" && round === 3 ? 1 : 0);
 export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } = {}) {
   const p = beginCh1Votes(attempt);
@@ -113,7 +113,7 @@ export function castCh1Votes(attempt, round, cs, { carryP = 0, serveBonus = 0 } 
 
 /**
  * その回の票を確定する。接戦の試合（VBD04）は picks を審査の票に入れ、順位はそれで決め、見せる票は差を詰めて配る。
- * 千須の最後の1点（CH1_LAST_POINT）は、審査の票・見せる票の両方で最後の回の後に入る。
+ * 千翠の最後の1点（CH1_LAST_POINT）は、審査の票・見せる票の両方で最後の回の後に入る。
  */
 function commitCh1Round(p, round, cs, picks, views) {
   const final = round === 3, last = CH1_LAST_POINT;
@@ -170,7 +170,7 @@ export function ch1BeforeLastStandings(p, mineTotal) {
 // ---------------------------------------------------------------- 桜井式（試作・rulesVersion 3）
 // 2026-11-13 オーナー「桜井式も作ってみて　なお気に入らなかったら戻せるようにはしといて」（SKR04）。
 // 案は docs/reports/sakurai_review_20261113.md の柱1〜4（1回ごとの勝負・審査員の見る所・攻めの帯・ライバルの票田）。
-// 持ち点（各10点）・基礎票・千須の最後の1点（はじめへ）は、いままでと同じ。
+// 持ち点（各10点）・基礎票・千翠の最後の1点（はじめへ）は、いままでと同じ。
 // 数値は試作値。根拠（remake/tools/balance/measure.mjs --votes sakurai）は docs/master_spec.md の 2026-11-13 の節。
 export const SAKURAI = Object.freeze({
   /** 攻めの帯で提供・調整を終えた回の上積み（その回の、はじめへの全審査員の評価に足す） */
@@ -273,7 +273,7 @@ function castSakurai(p, round, cs, carryP, serveBonus) {
   p.picks[round] = commitCh1Round(p, round, cs, picks, views);
   p.attacks[round] = sakuraiAttack(cs, round);
   p.voted++;
-  // 千須の最後の1点は、いままでの審査と同じく、もう一口吸った台（はじめ）へ（CH1_LAST_POINT）。
+  // 千翠の最後の1点は、いままでの審査と同じく、もう一口吸った台（はじめ）へ（CH1_LAST_POINT）。
   if (round === 3) finishCh1Votes(p, cs);
   return true;
 }

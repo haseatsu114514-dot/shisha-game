@@ -164,17 +164,30 @@ export async function pickMapPin(page, id) {
 
 // 縦マップの店名の行を実端末サイズで測る。VS・店番・出張の入口はいずれも人物カードの上。
 export async function checkMapActionLayout(page, spot, actionId) {
+  const sizes = [];
   const original = page.viewportSize();
   const reducedMotion = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   // 店頭のボタンは弾むので、配置は静止時に測る。
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
-    await page.waitForFunction(({ width, height }) => {
+    // 親の外枠が先にリサイズされ、子の container query の寸法は前の画面幅のままのことがある。
+    // 札の実寸が新しい幅・文字サイズに追いついてから、勝負と仕事の同寸・位置を厳密に比べる。
+    await page.waitForFunction(({ width, height, actionId }) => {
       const shell = document.querySelector(".vt-shell")?.getBoundingClientRect();
-      return visualViewport.width === width && visualViewport.height === height
-        && shell?.width === width && shell.height === height;
-    }, viewport);
+      if (visualViewport.width !== width || visualViewport.height !== height || shell?.width !== width || shell.height !== height) return false;
+      const action = document.querySelector(`[data-test="${actionId}"] .vt-map-cta-action`);
+      if (!action) return false;
+      const face = action.closest(".vt-map-cta-face").getBoundingClientRect();
+      const expectedWidth = Math.max(120, Math.min(160, 14 * width / 39));
+      const expectedFont = Math.max(13, Math.min(19, expectedWidth * .13));
+      // 下で測るのは見出しの札の文字（.vt-map-cta-label）。描き直しで札が差し替わると、
+      // 新しい札の文字が前の幅の大きさのまま一瞬残ることがあるので、測る札の文字まで待つ。
+      const label = document.querySelector(".vt-map-place .vt-map-cta > .vt-map-cta-face .vt-map-cta-label");
+      return Math.abs(face.width - expectedWidth) < .05
+        && Math.abs(parseFloat(getComputedStyle(action).fontSize) - expectedFont) < .05
+        && !!label && Math.abs(parseFloat(getComputedStyle(label).fontSize) - expectedFont) < .05;
+    }, { ...viewport, actionId });
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();
       const name = heading.querySelector("b");
@@ -190,6 +203,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       return {
         heading: box(heading), artwork: box(face), mark: box(mark), arrow: box(arrow), action: box(action),
         words: [mark.textContent, label.textContent],
+        fontSize: getComputedStyle(label).fontSize,
+        buttonDoesNotShrink: getComputedStyle(face.parentElement).flexShrink === "0",
         label: text.getBoundingClientRect().toJSON(),
         name: box(name), nameLines: [...nameRange.getClientRects()].map(r => r.toJSON()),
         type: box(heading.querySelector(".vt-dest-type")),
@@ -216,10 +231,11 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: the action stays at the right edge of the heading`);
     assert(layout.artwork.left >= button.left - 1 && Math.abs(layout.artwork.right - button.right) <= 1,
       `${context}: the visible action fits its hit area and is right aligned`);
-    assert(button.height >= 48 && button.width >= 44
+    assert(layout.buttonDoesNotShrink, `${context}: shop names must not squeeze the action`);
+    assert(button.height >= 48 && button.width >= 120
       && button.right <= viewport.width && button.bottom <= card.top + 1, `${context}: clipped or undersized action ${JSON.stringify(button)}`);
     const { artwork, mark, action, label, arrow } = layout;
-    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事する"] : ["VS", "挑む"], context);
+    assert.deepEqual(layout.words, actionId === "vt-work" ? ["￥", "仕事"] : ["VS", "勝負"], context);
     assert(label.left >= artwork.left && label.right <= artwork.right
       && label.top >= artwork.top && label.bottom <= artwork.bottom,
       `${context}: the whole action label fits inside its background`);
@@ -228,16 +244,44 @@ export async function checkMapActionLayout(page, spot, actionId) {
       `${context}: mark ends at ${mark.right}, text spans ${label.left}–${label.right}, arrow spans ${arrow.left}–${arrow.right}, face ends at ${artwork.right}`);
     assert(label.left >= action.left - 1 && arrow.right <= action.right + 1
       && Math.abs(middle(label) - middle(arrow)) <= 3, `${context}: label and arrow align inside their panel`);
-    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    const relative = rect => [rect.x - artwork.x, rect.y - artwork.y, rect.width, rect.height];
+    sizes.push({ width: artwork.width, height: artwork.height, font: layout.fontSize, label: relative(label), arrow: relative(arrow) });
+    let signClip;
     if (viewport.width === 390 && (spot === "mukai" || spot === "cafe-lantern")) {
-      const sign = page.locator('.vt-pin[aria-current="true"] .vt-pin-sign');
-      const image = sign.locator(".store-logo img");
-      await image.evaluate(node => node.decode());
-      await sign.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`) });
+      // 画面幅とボタンが先に更新され、地図が後から新しい縮尺でピンを作り直す。
+      // 古い看板を掴んで scrollIntoView せず、新しい縮尺の看板を画面内の座標から切り抜く。
+      signClip = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const selectedSign = '.vt-shell[data-scene="map"] .vt-pin[aria-current="true"] .vt-pin-sign';
+        const start = performance.now();
+        while (performance.now() - start < 3000) {
+          await new Promise(requestAnimationFrame);
+          const sign = document.querySelector(selectedSign);
+          const map = sign?.closest(".vt-map:not(.overview)");
+          const pan = sign?.closest(".vt-map-pan");
+          const image = sign?.querySelector(".store-logo img");
+          if (!map || !pan || !image?.complete || !image.naturalWidth) continue;
+          // 16:9 の絵を地図の高さの68%に収めた時の幅（寄った表示の予定寸法）。
+          const width = Math.max(map.clientWidth, map.clientHeight * .68 * 16 / 9);
+          if (!(Math.abs(parseFloat(pan.style.width) - width) <= .05)
+            || pan.getAnimations().some(a => a.playState === "running")) continue;
+          await image.decode();
+          if (sign !== document.querySelector(selectedSign)) continue;
+          const r = sign.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0 || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) continue;
+          const x = Math.floor(r.left + scrollX), y = Math.floor(r.top + scrollY);
+          return { x, y, width: Math.ceil(r.right + scrollX) - x, height: Math.ceil(r.bottom + scrollY) - y };
+        }
+        return null;
+      });
+      assert(signClip, `${context}: the selected shop's decoded sign settles inside the viewport`);
     }
+    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (signClip) await page.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
   }
   await page.setViewportSize(original);
   await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });
+  return sizes;
 }
 
 // 縦画面の地図の行き先の一覧は、いちばん下の店を選んで十字キーの下で開く（「一覧」の札はセーブに替えた・#4716 OPF01）。

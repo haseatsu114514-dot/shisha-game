@@ -18,7 +18,7 @@ export const RIVAL_BATTLE_BASE = Object.freeze({
   naru: NARU_MATCH_BASELINE.total, adam: 75, minto: 72,
   ageha: 74, kumicho: 77, kuraudo: 75,
   ayatori: 79, steve: 78, volk: 81,
-  da_silva: 82, sheikh: 83, master_hookah: 85, dr_charcoal: 87,
+  sheikh: 83, master_hookah: 85, dr_charcoal: 87,
 });
 const LEVEL_ANCHOR = 5; // このレベルの頃に基準点どおり
 const LEVEL_STEP = 1.2; // 1レベルごとの相手の伸び
@@ -48,7 +48,7 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
 
 /** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
 export function recordBattleWin(s, who) {
-  if (!s || !who) return false;
+  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who)) return false;
   s.flags ||= {};
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
@@ -95,9 +95,18 @@ const GENERIC_LINES = {
   draw: [[null, "甲乙つけがたい一台勝負だった。"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
-export function rivalBattleResultLines(who, result) {
+export function rivalBattleResultLines(who, result, s = state) {
   const rows = RESULT_LINES[who]?.[result] || GENERIC_LINES[result] || [];
-  return rows.map(([speaker, text]) => (speaker ? { speaker, text } : { text }));
+  // あげはは初デート（lover_ageha_lv1）で「さん」を外す約束をしている（#5272）。
+  // 交際中でその約束済みのときだけ、勝利後の内心も呼び捨てに揃える（#5591）。それ以外は現行どおり。
+  const agehaCall = who === "ageha" && result === "win"
+    && (s?.lovers || []).includes("ageha")
+    && (s?.loverEventsSeen || []).includes("lover_ageha_lv1")
+    ? "あげは" : "あげはさん";
+  return rows.map(([speaker, text]) => {
+    const fixed = speaker === "hajime" ? text.replaceAll("あげはさん", agehaCall) : text;
+    return speaker ? { speaker, text: fixed } : { text: fixed };
+  });
 }
 
 /**
@@ -109,7 +118,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (!owner || rivalBaseline(who, owner) == null) return null;
   const chapter = owner.chapter, day = owner.day, slot = owner.slot;
   const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && (!isCurrent || isCurrent());
-  const { playDuel } = await import("../chapters/battle-versus.js");
+  const { playDuel, playDuelResult } = await import("../chapters/battle-versus.js");
   await playDuel(who, () => current());
   if (!current()) return null;
   const { runFullPractice } = await import("../craft/practice.js");
@@ -131,6 +140,8 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
   }
   save();
+  await playDuelResult(who, match, current);
+  if (!current()) return null;
   const lines = rivalBattleResultLines(who, match.result);
   lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
   if (lines.length && current()) {

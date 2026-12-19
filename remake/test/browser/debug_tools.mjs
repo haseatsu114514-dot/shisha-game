@@ -4,6 +4,11 @@ import { suite, baseURL } from "./support.mjs";
 import { turnToTrpgBook } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
+const portraitDebug = {
+  pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
+  pageReadySelector: t("vt-title-new"),
+  viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+};
 const openPanel = async page => {
   await page.locator(t("debug-toggle")).click();
   await page.locator(t("debug-panel")).waitFor();
@@ -14,7 +19,7 @@ await suite("debug-tools", async check => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],
       ["dj-1", "dj-frame"], ["dj-2", "dj-frame"], ["dj-3", "dj-frame"], ["rokuro", "rokuro-frame"],
-      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-book-spread"],
+      ["tetsuko", "tetsuko-start"], ["trpg", "trpg-campaign-close"],
       ["floor-vertical", "vt-floor"], ["floor-vertical-mukai", "vt-floor"], ["floor-vertical-dubai", "vt-floor"],
       ["slot", "reel-lamp"], ["kuji", "kuji-row-g1000"],
     ];
@@ -36,22 +41,6 @@ await suite("debug-tools", async check => {
         const frame = page.frameLocator(t("sandboard-frame"));
         await frame.locator('[data-do="naru"]').waitFor({ timeout: 30000 });
       }
-      if (id === "trpg") {
-        // 物語は、開いた本をめくって選ぶ（TRP11）。「世界一普通の一台」の頁を開いてから遊ぶ
-        await turnToTrpgBook(page, "trpg-play-ordinary-cup");
-        const play = page.locator(t("trpg-play-ordinary-cup"));
-        assert.ok(await play.isEnabled(), "night debug has an actual playable story");
-        await play.click();
-        // 初回の案内は、縦画面ではスポットライトのガイドが先に出る。出ていれば読み飛ばし、店長の説明（会話）なら従来どおりスキップで表紙へ進める
-        const vnSkip = page.locator(t("trpg-skip"));
-        const appeared = await Promise.race([
-          page.locator(t("activity-tutorial")).waitFor({ timeout: 30000 }).then(() => "guide", () => null),
-          vnSkip.waitFor({ timeout: 30000 }).then(() => "vn", () => null),
-        ]);
-        if (appeared === "guide") await page.locator(t("activity-tutorial-skip")).click();
-        else await vnSkip.click();
-        await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
-      }
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), '{"debugSentinel":true}', id);
       await page.locator(t("debug-toggle")).focus();
       await page.keyboard.press("Enter");
@@ -64,6 +53,72 @@ await suite("debug-tools", async check => {
       assert.equal(await page.locator(t("debug-panel")).isVisible(), false);
     }
   });
+
+  await check("portrait-debug-fast-forward-keeps-sandboard-load-deadline", async page => {
+    // 本物の iframe の通信だけを3秒遅らせる。ゲーム側の20秒が ×8 で実時間2.5秒に縮むと、
+    // ready が届く前にタイトルへ戻ってしまう。等速→終了→倍速で同じ項目をもう一度開く。
+    const sentinel = '{"debugSentinel":true}';
+    await page.evaluate(value => localStorage.setItem("suien_remake_save", value), sentinel);
+    const held = [];
+    await page.route("**/previews/sandboard-astra/index.html*", async route => {
+      const start = performance.now();
+      await new Promise(resolve => setTimeout(resolve, 3100));
+      held.push(performance.now() - start);
+      await route.continue();
+    });
+    const frame = page.frameLocator(t("sandboard-frame"));
+    const pending = page.locator(t("debug-minigame-host")).getByRole("status");
+    for (const speed of [1, 8]) {
+      await openPanel(page);
+      await page.locator(t(`debug-speed-${speed}`)).tap();
+      assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), String(speed));
+      await page.locator(t("debug-minigame-desert")).tap();
+      await pending.waitFor();
+      await frame.locator('[data-do="naru"]').tap({ timeout: 15000 });
+      assert(held.shift() >= 3000, "the actual document request was delayed in real time");
+      assert.equal(await pending.count(), 0);
+      await frame.locator('[data-do="race"]').tap();
+      await frame.locator("#play:not([hidden])").waitFor({ timeout: 15000 });
+      await openPanel(page);
+      await page.locator(t("debug-minigame-close")).tap();
+      await page.locator(t("sandboard-frame")).waitFor({ state: "detached" });
+      await page.locator(t("vt-title-new")).waitFor();
+      assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel);
+    }
+  }, { ...portraitDebug, serviceWorkers: "block", storageState: {
+    cookies: [], origins: [{ origin: new URL(baseURL).origin, localStorage: [
+      { name: "suien_remake_config", value: JSON.stringify({ mute: true, bgmVolume: 0, seVolume: 0 }) },
+    ] }],
+  } });
+
+  await check("debug-trpg-plays-a-book-in-shipped-portrait", async page => {
+    // The legacy source-stage fixture above still exercises open/close and save isolation.
+    // Play the redesigned book shelf using the shipped portrait renderer.
+    const sentinel = '{"debugSentinel":true}';
+    await page.evaluate(sentinel => localStorage.setItem("suien_remake_save", sentinel), sentinel);
+    await openPanel(page);
+    await page.locator(t("debug-minigame-trpg")).click();
+    const shelf = page.locator(t("trpg-book-spread"));
+    await shelf.waitFor({ timeout: 30000 });
+    const geometry = await shelf.boundingBox();
+    assert(geometry.width > 0 && geometry.height > 0, "the actual shelf has a drawable page");
+    await turnToTrpgBook(page, "trpg-play-ordinary-cup");
+    const play = page.locator(t("trpg-play-ordinary-cup"));
+    assert(await play.isVisible() && await play.isEnabled(), "night debug has an actual playable story");
+    await play.tap();
+    const guide = page.locator(t("activity-tutorial"));
+    const vnSkip = page.locator(t("trpg-skip"));
+    await guide.or(vnSkip).filter({ visible: true }).first().waitFor({ timeout: 30000 });
+    if (await guide.isVisible()) await page.locator(t("activity-tutorial-skip")).tap();
+    else await vnSkip.tap();
+    await page.locator(t("trpg-start")).waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel, "play does not write the normal save");
+    await openPanel(page);
+    await page.locator(t("debug-minigame-close")).tap();
+    await page.locator(t("vt-title-new")).waitFor({ timeout: 30000 });
+    assert.equal(await page.locator(t("debug-toggle")).innerText(), "DBG");
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel, "closing does not write the normal save");
+  }, portraitDebug);
 
   await check("minigame-return-panel-on-touch", async page => {
     await openPanel(page);
@@ -110,6 +165,39 @@ await suite("debug-tools", async check => {
     pageReadySelector: t("vt-title-new"),
     viewport: { width: 720, height: 1280 },
   });
+
+  // 縦画面（2026-12-19 オーナー）: 速さはパネルを下へ送っても上に残って押せる。
+  // パッキースロットの試遊は本編の夜のスロットと同じ縦の舞台に載り、筐体も本編と同じ拡大で見える。閉じると舞台は元へ戻る。
+  await check("portrait-debug-speed-stays-reachable-and-slot-matches-game-scale", async page => {
+    await openPanel(page);
+    await page.locator(t("debug-panel")).evaluate(node => { node.scrollTop = node.scrollHeight; });
+    const fast = page.locator(t("debug-speed-8"));
+    assert.equal(await fast.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === node;
+    }), true, "the speed buttons stay on top after scrolling the panel down");
+    await fast.tap();
+    assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), "8");
+    await page.locator(t("debug-speed-1")).tap();
+    assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), "1");
+    await page.locator(t("debug-minigame-slot")).tap();
+    await page.locator(t("reel-lamp")).waitFor({ timeout: 30000 });
+    await page.waitForFunction(() => document.getElementById("stage")?.dataset.portraitScene === "reel");
+    const size = await page.evaluate(() => {
+      const stage = document.getElementById("stage");
+      const widget = document.querySelector('[data-test="debug-reel-cabinet"] .reel-widget');
+      // 本編の夜のスロットの拡大（look-vertical-live.css の #stage[data-portrait-scene="reel"] .reel-night .reel-widget）
+      const game = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } })
+        .find(rule => rule.selectorText?.includes('[data-portrait-scene="reel"] .reel-night .reel-widget') && rule.style?.scale);
+      return { k: Number(stage.style.getPropertyValue("--k")), shown: widget.getBoundingClientRect().width, layout: widget.offsetWidth, game: Number(game?.style.scale) };
+    });
+    assert.ok(size.game > 1, `the game's portrait slot scale is found: ${JSON.stringify(size)}`);
+    assert.ok(Math.abs(size.shown - size.layout * size.game * size.k) < 1, `debug slot is shown at the game's scale: ${JSON.stringify(size)}`);
+    await page.locator(t("debug-toggle")).tap();
+    await page.locator(t("debug-minigame-close")).tap();
+    await page.locator(t("vt-title-new")).waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => document.getElementById("stage").dataset.portraitScene || ""), "", "closing returns the stage");
+  }, portraitDebug);
 
   // tonari フロア営業: デバッグに出るのは縦画面の店番だけ（旧・横画面は出さない。#5373）。
   // 試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。休止の窓に本編メニューは出さない。
@@ -524,7 +612,7 @@ await suite("debug-tools", async check => {
     window.__bgmAudio = await import("./js/core/audio.js");
   });
 
-  const verifyTitleBgmLifecycle = async (page, games) => {
+  const verifyTitleBgmLifecycle = async (page, games, titleReady = t("title-new")) => {
     await attachBgmAudio(page);
     await openPanel(page);
     await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "title"
@@ -554,7 +642,7 @@ await suite("debug-tools", async check => {
       }
       await page.locator(t("debug-toggle")).click();
       await page.locator(t("debug-minigame-close")).click();
-      await page.locator(t("title-new")).waitFor({ timeout: 30000 });
+      await page.locator(titleReady).waitFor({ timeout: 30000 });
       await page.waitForFunction(() => window.__bgmAudio.currentBgm() === "title"
         && window.__bgmElements.some(a => a.src.endsWith("/title.mp3") && !a.paused && a.volume > 0));
       await page.waitForFunction(() => window.__bgmElements
@@ -570,8 +658,13 @@ await suite("debug-tools", async check => {
     ["dj-1", "dj-frame", null],
   ]));
 
+  // TRPGの本棚は旧stageの試験用レイアウトでは不可視になることがある。
+  // 見える本棚を待つ検査も、実際のゲームと同じ縦画面で通す。
   await check("minigames-stop-title-bgm-and-restore-on-close-part2", page => verifyTitleBgmLifecycle(page, [
     ["trpg", "trpg-book-spread", "bgm_trpg"],
+  ], portraitDebug.pageReadySelector), portraitDebug);
+
+  await check("tetsuko-stops-title-bgm-and-restores-on-close", page => verifyTitleBgmLifecycle(page, [
     ["tetsuko", "tetsuko-start", "bgm_tetsuko_time"],
   ]));
 

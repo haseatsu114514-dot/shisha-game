@@ -6,8 +6,10 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { el } from "../core/util.js";
 import { layers, toast, trapModalTab } from "../core/ui.js";
-import { CONFIG_KEY, SAVE_KEY, SAVE_SLOTS, config, peekResumeSaveEntry, readSlot, readSlotRaw, isLoadableSave } from "../core/state.js";
+import { backupLabel, cardSession, CLOUD_SAVE_SESSION_KEY, pendingBackup } from "../core/backup-status.js";
+import { protectAutoSave, CONFIG_KEY, SAVE_KEY, SAVE_SLOTS, config, peekResumeSaveEntry, readSlot, readSlotRaw, isLoadableSave } from "../core/state.js";
 import { exportTransferProgress, parseTransferProgress, mergedTransferProgress } from "../core/transfer-progress.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 
 const PREFIX = "SUIEN-SAVE2:";
 const LEGACY_PREFIX = "SUIEN-SAVE1:";
@@ -48,22 +50,33 @@ function transferSettings(source, { strict = false } = {}) {
 // ---------------------------------------------------------------- 重ねて開く小窓
 // 設定画面の上、またはタイトルから開く。閉じる時はこの小窓の層だけを外す。
 
-/** options: { label, value, primary?, dismiss?, test?, keep?: () => void }。keep は閉じずに動かす */
-function modal({ title, body, options, className = "", focusTest }) {
+/**
+ * options: { label, value, primary?, dismiss?, test?, keep?: () => void, disabled?: () => boolean }。keep は閉じずに動かす。
+ * body: 本文（文字・要素、または要素を作る関数）。
+ * sheet: 縦だけの時は横の部品（見出し・本文・ボタン）を作らず、この関数が返す中身の木を縦のシートに描く
+ *        （looks/vertical/sheet-mirror.js の formNodes・#5702）。disabled は縦のシートだけが読む（横は呼ぶ側がボタンを切り替える）。
+ * inputs: 縦だけの時も箱に入れておく見えない部品（ファイルを選ぶ入力欄）。
+ */
+function modal({ title, body, sheet = null, inputs = [], options, className = "", focusTest }) {
   return new Promise((resolve) => {
     const previous = document.activeElement;
+    const direct = !!sheet && portraitOnly();
+    const choose = (o) => { if (o.keep) { o.keep(); return; } close(o.value); };
+    const content = direct ? null : typeof body === "function" ? body() : body;
     // 設定の上でも通常のモーダルと同じ絶対位置で中央に置き、案内と操作を横画面内に収める。
     const box = el(`div.modal-box.xfer-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", "aria-label": title,
       style: { position: "absolute", width: "min(92%, 800px)", maxWidth: "none" },
-    }, [
+    }, direct ? inputs : [
       el("h3", { text: title }),
-      el("div.modal-body", typeof body === "string" ? { text: body } : {}, typeof body === "string" ? [] : [body]),
+      el("div.modal-body", typeof content === "string" ? { text: content } : {}, typeof content === "string" ? [] : [content]),
       el("div.modal-actions", options.map((o) => el(`button.btn.xfer-action${o.primary ? ".primary" : ""}`, {
         type: "button", text: o.label, dataset: { test: o.test || "" },
-        onclick: () => { if (o.keep) { o.keep(); return; } close(o.value); },
+        onclick: () => choose(o),
       }))),
     ]);
+    if (direct) box.verticalSheet = { title, tree: sheet(), actionClass: "xfer-action",
+      actions: options.map((o) => ({ label: o.label, test: o.test, primary: !!o.primary, disabled: o.disabled, run: () => choose(o) })) };
     const backdrop = el("div.modal-backdrop");
     const layer = layers.modal.classList.contains("show") ? el("div.xfer-layer", [backdrop, box]) : null;
     const nodes = layer ? [layer] : [backdrop, box];
@@ -219,6 +232,8 @@ export function applySlots(slots) {
       writes.push({ key: CONFIG_KEY, raw: JSON.stringify(settings) });
     }
     before = writes.map(({ key }) => [key, localStorage.getItem(key)]);
+    const auto = before.find(([key]) => key === SAVE_KEY);
+    if (auto && !protectAutoSave(auto[1])) return false;
   } catch { return false; } // 読取り・統合・退避の失敗では書込みを始めない。
   const written = [];
   try {
@@ -279,22 +294,33 @@ function syncFullscreenButton() {
   if (btn) btn.textContent = isFullscreen() ? "全画面を解除" : "全画面";
 }
 
-/** 全画面ボタン（対応端末）／ホーム画面追加の案内ボタン（iPhone）。出さない場面は null */
-export function fullscreenButton() {
+/**
+ * 全画面ボタンの中身（文字・検査名・押した時）。出さない場面は null。
+ * 縦だけの時の設定は、横のボタンを作らずこの中身から縦のシートに描く（#5702）。文字は押すたび・全画面の切り替えのたびに読み直す。
+ */
+export function fullscreenAction() {
   const kind = fullscreenEntry();
   if (!kind) return null;
-  if (kind === "fullscreen") {
-    const btn = el("button.btn.small.xfer-btn", { type: "button", text: isFullscreen() ? "全画面を解除" : "全画面", dataset: { test: "fullscreen" },
-      onclick: async () => { await toggleFullscreen(); syncFullscreenButton(); } });
+  if (kind === "fullscreen") return { test: "fullscreen", label: () => isFullscreen() ? "全画面を解除" : "全画面",
+    run: async () => { await toggleFullscreen(); syncFullscreenButton(); } };
+  return { test: "a2hs-help", label: () => "全画面で遊ぶには",
+    run: () => modal({ title: "全画面で遊ぶには", className: "xfer-modal",
+      body: () => el("div.xfer-help", { dataset: { test: "a2hs-notice" } }, HOME_HELP.map((t) => el("p", { text: t }))),
+      sheet: () => paragraphs(HOME_HELP, { test: "a2hs-notice" }),
+      options: [{ label: "閉じる", value: true, primary: true }] }) };
+}
+
+/** 全画面ボタン（対応端末）／ホーム画面追加の案内ボタン（iPhone）。出さない場面は null */
+export function fullscreenButton() {
+  const action = fullscreenAction();
+  if (!action) return null;
+  const btn = el("button.btn.small.xfer-btn", { type: "button", text: action.label(), dataset: { test: action.test }, onclick: () => action.run() });
+  if (action.test === "fullscreen") {
     // Esc 等でボタン以外から全画面が切り替わっても、表示名を実状態へ追随させる
     document.addEventListener("fullscreenchange", syncFullscreenButton);
     document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
-    return btn;
   }
-  return el("button.btn.small.xfer-btn", { type: "button", text: "全画面で遊ぶには", dataset: { test: "a2hs-help" },
-    onclick: () => modal({ title: "全画面で遊ぶには", className: "xfer-modal",
-      body: el("div.xfer-help", { dataset: { test: "a2hs-notice" } }, HOME_HELP.map((t) => el("p", { text: t }))),
-      options: [{ label: "閉じる", value: true, primary: true }] }) });
+  return btn;
 }
 
 // ---------------------------------------------------------------- 画面
@@ -305,6 +331,9 @@ function progressLabel(s) {
   const position = s.phase === "cleared" ? `${chapter}クリア済み` : `${chapter}${chapterDay(s)}日目`;
   return cycle ? `${cycle}・${position}` : position;
 }
+
+/** 縦のシートに描く、案内の段落だけの中身（.xfer-help の p を並べた物）。 */
+const paragraphs = (lines, { test } = {}) => ({ tag: "div", cls: "xfer-help", test, children: lines.map((text) => ({ tag: "p", text })) });
 
 const copyText = async (text, area) => {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* 下の選択コピーへ */ }
@@ -335,10 +364,10 @@ async function openExport({ asCode = false } = {}) {
   }
   let entry = candidates[0];
   if (candidates.length > 1) {
+    const lead = asCode ? "引き継ぐセーブを1件選んでください。" : "ファイルに保存するセーブを1件選んでください。";
     const picked = await modal({ title: "書き出すセーブの選択", className: "xfer-modal",
-      body: el("div.xfer-help", [
-        el("p", { text: asCode ? "引き継ぐセーブを1件選んでください。" : "ファイルに保存するセーブを1件選んでください。" }),
-      ]),
+      body: () => el("div.xfer-help", [el("p", { text: lead })]),
+      sheet: () => paragraphs([lead]),
       options: [
         ...candidates.map((c, i) => ({ label: `${c.label}　${progressLabel(c.s)}`, value: c, primary: i === 0,
           test: c.key === SAVE_KEY ? "export-pick-auto" : `export-pick-legacy-${c.key}` })),
@@ -367,39 +396,55 @@ async function openExportDialog(entry, { skipped, asCode }) {
     toast("書き出せるセーブがありません");
     return;
   }
-  const area = transferTextArea({
-    readonly: true, rows: asCode ? 5 : 2, "aria-label": asCode ? "発行した引き継ぎコード" : "バックアップの文字列",
-    spellcheck: "false", dataset: { test: "export-text" },
-  }, { large: asCode });
-  area.value = text;
-  area.addEventListener("focus", () => area.select());
-  const status = el("p.xfer-status", { role: "status", dataset: { test: "export-status" } });
+  // 縦だけの時は横の入力欄・案内の行を作らず、案内の文はここに持って縦のシートが読む（#5702）
+  const direct = portraitOnly();
+  const areaAttrs = { rows: asCode ? 5 : 2, "aria-label": asCode ? "発行した引き継ぎコード" : "バックアップの文字列", spellcheck: "false" };
+  const area = direct ? null : transferTextArea({ readonly: true, ...areaAttrs, dataset: { test: "export-text" } }, { large: asCode });
+  if (area) {
+    area.value = text;
+    area.addEventListener("focus", () => area.select());
+  }
+  const status = direct ? null : el("p.xfer-status", { role: "status", dataset: { test: "export-status" } });
+  let said = "";
+  const say = (value) => { said = value; if (status) status.textContent = value; };
   const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, "").replace("T", "-");
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
     const a = el("a", { href: url, download: `suien-save-${stamp}Z.txt` });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    status.textContent = "ダウンロード先に .txt ファイルがあるか確認してください。";
+    say("ダウンロード先に .txt ファイルがあるか確認してください。");
   };
   const fileOption = { label: "ファイルを保存", test: "export-file", primary: !asCode, keep: download };
   const copyOption = { label: asCode ? "コピー" : "文字列をコピー", test: "export-copy", primary: asCode,
     keep: async () => {
-      status.textContent = await copyText(text, area)
+      say(await copyText(text, area)
         ? "コピーしました。メモなどに貼り付けて保管してください。"
-        : "コピーできませんでした。文字列を長押しし、すべて選択してコピーしてください。";
+        : "コピーできませんでした。文字列を長押しし、すべて選択してコピーしてください。");
     } };
+  const summary = entry.key === SAVE_KEY ? `${entry.label}　${progressLabel(entry.s)}` : `書き出す枠：${entry.label}（${chapterDay(entry.s)}日目）`;
+  const lead = asCode ? "コードをコピーし、移動先で「コピーしたセーブを読み込む」に貼り付けます。"
+    : "セーブを .txt で保存するか、文字列をコピーしてください。";
+  const missing = skipped.length ? `読み取れなかった枠は含みません：${skipped.join("、")}` : "";
+  const note = asCode ? "セーブ・ギャラリー等の共通記録・設定を含みます。コードは他の人に見せないでください。"
+    : "セーブ・CG・写真・ルート記録・周回解放を含みます。設定と本文の既読は含みません。";
   await modal({ title: asCode ? "引き継ぎコードの発行" : "セーブの書き出し", focusTest: asCode ? "export-copy" : undefined,
-    body: el("div.xfer-help", [
-      el("p.xfer-summary", { text: entry.key === SAVE_KEY ? `${entry.label}　${progressLabel(entry.s)}` : `書き出す枠：${entry.label}（${chapterDay(entry.s)}日目）` }),
-      el("p", { text: asCode ? "コードをコピーし、移動先で「コピーしたセーブを読み込む」に貼り付けます。"
-        : "セーブを .txt で保存するか、文字列をコピーしてください。" }),
-      skipped.length ? el("p", { text: `読み取れなかった枠は含みません：${skipped.join("、")}` }) : null,
+    body: () => el("div.xfer-help", [
+      el("p.xfer-summary", { text: summary }),
+      el("p", { text: lead }),
+      missing ? el("p", { text: missing }) : null,
       area,
       status,
-      el("p.xfer-note", { text: asCode ? "セーブ・ギャラリー等の共通記録・設定を含みます。コードは他の人に見せないでください。"
-        : "セーブ・CG・写真・ルート記録・周回解放を含みます。設定と本文の既読は含みません。" }),
+      el("p.xfer-note", { text: note }),
     ]),
+    sheet: () => ({ tag: "div", cls: "xfer-help", children: [
+      { tag: "p", cls: "xfer-summary", text: summary },
+      { tag: "p", text: lead },
+      missing && { tag: "p", text: missing },
+      { tag: "textarea", cls: `xfer-text${asCode ? " xfer-code" : ""}`, test: "export-text", attrs: areaAttrs, readOnly: true, value: () => text },
+      { tag: "p", cls: "xfer-status", role: "status", test: "export-status", text: () => said },
+      { tag: "p", cls: "xfer-note", text: note },
+    ] }),
     options: [
       ...(asCode ? [copyOption] : [fileOption, copyOption]),
       { label: "閉じる", value: false, test: "export-close" },
@@ -407,76 +452,97 @@ async function openExportDialog(entry, { skipped, asCode }) {
 }
 
 async function openImport({ asCode = false } = {}) {
-  const area = transferTextArea({
+  // 縦だけの時は横の入力欄・案内の行を作らず、貼った文字・案内・読んでいる間かをここに持って縦のシートが読む（#5702）。
+  // ファイルを選ぶ入力欄（見えない）だけは、どちらでも小窓の箱に入れる
+  const direct = portraitOnly();
+  const areaAttrs = {
     rows: asCode ? 5 : 3, placeholder: asCode ? "引き継ぎコードを貼り付け" : "書き出した文字列を貼り付け",
     "aria-label": asCode ? "読み込む引き継ぎコード" : "読み込むセーブの文字列",
-    spellcheck: "false", autocapitalize: "off", autocomplete: "off", dataset: { test: "import-text" },
-  }, { large: asCode });
+    spellcheck: "false", autocapitalize: "off", autocomplete: "off",
+  };
+  const area = direct ? null : transferTextArea({ ...areaAttrs, dataset: { test: "import-text" } }, { large: asCode });
   const file = asCode ? null : el("input", { type: "file", accept: ".txt,text/plain", hidden: true, dataset: { test: "import-file" } });
-  const status = el("p.xfer-status", { role: "status", dataset: { test: "import-file-status" } });
-  let reading = false, revision = 0;
+  const status = direct ? null : el("p.xfer-status", { role: "status", dataset: { test: "import-file-status" } });
+  let reading = false, revision = 0, open = true, typed = "", said = "";
+  const pasted = () => (area ? area.value : typed);
+  const paste = (value) => { if (area) area.value = value; else typed = value; };
+  const say = (value) => { said = value; if (status) status.textContent = value; };
+  const read = (on) => { reading = on; if (area) area.readOnly = on; };
   const syncButton = () => {
-    const button = area.closest(".xfer-box")?.querySelector('[data-test="import-go"]');
+    const button = area?.closest(".xfer-box")?.querySelector('[data-test="import-go"]');
     if (button) button.disabled = reading || !area.value.trim();
   };
-  area.addEventListener("input", () => { status.textContent = ""; syncButton(); });
+  const onInput = () => { say(""); syncButton(); };
+  area?.addEventListener("input", onInput);
   file?.addEventListener("change", async () => {
     const selected = file.files?.[0];
     if (!selected) return;
     file.value = ""; // 同じファイルを選び直せるようにする。
     const current = ++revision;
-    const active = () => current === revision && area.isConnected;
-    area.value = ""; // ファイルを選んだのに、前に貼った文字列を読み込ませない。
+    const active = () => current === revision && (area ? area.isConnected : open);
+    paste(""); // ファイルを選んだのに、前に貼った文字列を読み込ませない。
     if (selected.size > MAX_TRANSFER_SIZE) {
-      reading = area.readOnly = false;
-      status.textContent = "ファイルが大きすぎます。ゲームから書き出した .txt ファイルを選んでください。";
+      read(false);
+      say("ファイルが大きすぎます。ゲームから書き出した .txt ファイルを選んでください。");
       syncButton();
       return;
     }
-    reading = area.readOnly = true;
-    status.textContent = "ファイルを開いています…";
+    read(true);
+    say("ファイルを開いています…");
     syncButton();
     try {
       const contents = await selected.text();
       if (active()) {
-        area.value = contents;
-        status.textContent = contents.trim() ? "ファイルを開きました。内容を確認してください。" : "ファイルが空です。";
+        paste(contents);
+        say(contents.trim() ? "ファイルを開きました。内容を確認してください。" : "ファイルが空です。");
       }
     } catch {
-      if (active()) status.textContent = "ファイルを読めません。もう一度選んでください。";
+      if (active()) say("ファイルを読めません。もう一度選んでください。");
     } finally {
-      if (active()) { reading = area.readOnly = false; syncButton(); }
+      if (active()) { read(false); syncButton(); }
     }
   });
+  const lead = asCode ? "元の端末でコピーしたコードを先頭から最後まで貼り付けてください。"
+    : "保存した .txt ファイルを選ぶか、書き出した文字列を貼り付けてください。";
+  const note = "次の画面で読み込むセーブを確認できます。ここではまだ保存されません。";
   const prompt = modal({ title: asCode ? "引き継ぎコードの読み込み" : "セーブの読み込み", focusTest: file ? "import-pick" : undefined,
-    body: el("div.xfer-help", [
-      el("p", { text: asCode ? "元の端末でコピーしたコードを先頭から最後まで貼り付けてください。"
-        : "保存した .txt ファイルを選ぶか、書き出した文字列を貼り付けてください。" }),
+    body: () => el("div.xfer-help", [
+      el("p", { text: lead }),
       file, file ? el("button.btn.small.xfer-btn.xfer-pick", { type: "button", text: "ファイルを選ぶ",
         dataset: { test: "import-pick" }, onclick: () => file.click() }) : null,
       status, area,
-      el("p.xfer-note", { text: "次の画面で読み込むセーブを確認できます。ここではまだ保存されません。" }),
+      el("p.xfer-note", { text: note }),
     ]),
+    sheet: () => ({ tag: "div", cls: "xfer-help", children: [
+      { tag: "p", text: lead },
+      file && { tag: "button", cls: "btn small xfer-btn xfer-pick", test: "import-pick", text: "ファイルを選ぶ", run: () => file.click() },
+      { tag: "p", cls: "xfer-status", role: "status", test: "import-file-status", text: () => said },
+      { tag: "textarea", cls: `xfer-text${asCode ? " xfer-code" : ""}`, test: "import-text", attrs: areaAttrs,
+        readOnly: () => reading, value: () => typed, input: (value) => { typed = value; onInput(); } },
+      { tag: "p", cls: "xfer-note", text: note },
+    ] }),
+    inputs: file ? [file] : [],
     options: [
-      { label: "内容を確認", value: "go", primary: true, test: "import-go" },
+      { label: "内容を確認", value: "go", primary: true, test: "import-go", disabled: () => reading || !typed.trim() },
       { label: "やめる", value: false, test: "import-cancel" },
     ] });
   syncButton();
   const choice = await prompt;
-  if (choice === "go") return openImportWith(area.value);
+  open = false;
+  if (choice === "go") return openImportWith(pasted());
 }
 
 async function openImportWith(text) {
-  const error = body => modal({ title: "読み込めません", body, options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] });
+  const error = body => modal({ title: "読み込めません", body, sheet: () => body, options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] });
   const candidates = parseSaveTextCandidates(text);
   if (!candidates) return error("セーブが壊れているか、今のバージョンで読めない形式です。ファイルやコードの全文を確認してください。今のセーブはそのままです。");
   // #4776: 旧引っ越しファイルに両枠が入っている時は、AUTO 優先で無言に決めず読み込む側に選ばせる。
   let entry = candidates[0];
   if (candidates.length > 1) {
+    const lead = "複数のセーブが含まれています。読み込むセーブを1件選んでください。";
     const picked = await modal({ title: "読み込むセーブの選択", className: "xfer-modal",
-      body: el("div.xfer-help", [
-        el("p", { text: "複数のセーブが含まれています。読み込むセーブを1件選んでください。" }),
-      ]),
+      body: () => el("div.xfer-help", [el("p", { text: lead })]),
+      sheet: () => paragraphs([lead]),
       options: [
         ...candidates.map((c, i) => ({ label: `${c.sourceLabel}　${progressLabel(c.s)}`, value: c, primary: i === 0,
           test: c.sourceKey === SAVE_KEY ? "import-pick-auto" : `import-pick-legacy-${c.sourceKey}` })),
@@ -498,23 +564,35 @@ async function openImportWith(text) {
   const date = new Date(Number.isFinite(entry.s.savedAt) ? entry.s.savedAt : NaN);
   const savedAt = Number.isFinite(date.getTime())
     ? date.toLocaleString("ja-JP", { dateStyle: "medium", timeStyle: "short" }) : "";
+  const picking = `読み込むセーブ　${progressLabel(entry.s)}`, stamp = savedAt ? `保存日時　${savedAt}` : "";
+  const overwrite = replacing ? `この端末のオートセーブ${hasDay ? `（${progressLabel(old)}）` : ""}を上書きします。残す場合は先にバックアップしてください。`
+    : "この端末のオートセーブに保存し、タイトルに戻ります。";
+  const merge = slots.config ? "コードに含まれる設定も置き換えます。CG・写真・ルート・周回などの共通記録は今の記録と統合します。"
+    : slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合。設定と本文の既読は変えません。"
+      : "旧形式のため、今のCG・ルート・周回記録は変えません。";
   const ok = await modal({ title: "読み込みの確認", className: "xfer-modal", focusTest: "import-abort",
-    body: el("div.xfer-help", [
+    body: () => el("div.xfer-help", [
       el("p.xfer-summary", [
-        el("span", { text: `読み込むセーブ　${progressLabel(entry.s)}` }),
-        savedAt ? el("span.xfer-stamp", { text: `保存日時　${savedAt}` }) : null,
+        el("span", { text: picking }),
+        stamp ? el("span.xfer-stamp", { text: stamp }) : null,
       ]),
       change ? el("pre.xfer-slots", { text: change }) : null,
-      el("p", { text: replacing ? `この端末のオートセーブ${hasDay ? `（${progressLabel(old)}）` : ""}を上書きします。残す場合は先にバックアップしてください。`
-        : "この端末のオートセーブに保存し、タイトルに戻ります。" }),
-      el("p.xfer-note", { text: slots.config ? "コードに含まれる設定も置き換えます。CG・写真・ルート・周回などの共通記録は今の記録と統合します。"
-        : slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合。設定と本文の既読は変えません。"
-          : "旧形式のため、今のCG・ルート・周回記録は変えません。" }),
+      el("p", { text: overwrite }),
+      el("p.xfer-note", { text: merge }),
     ]),
+    sheet: () => ({ tag: "div", cls: "xfer-help", children: [
+      { tag: "p", cls: "xfer-summary", children: [{ tag: "span", text: picking }, stamp && { tag: "span", cls: "xfer-stamp", text: stamp }] },
+      change && { tag: "pre", cls: "xfer-slots", text: change },
+      { tag: "p", text: overwrite },
+      { tag: "p", cls: "xfer-note", text: merge },
+    ] }),
     options: [{ label: replacing ? "上書きして読み込む" : "読み込んで保存", value: true, primary: true, test: "import-confirm" }, { label: "やめる", value: false, test: "import-abort" }] });
   if (!ok) return;
   if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブが更新されたため、上書きしませんでした。もう一度、読み込み内容を確認してください。");
   if (!applySlots(slots)) return error("保存できませんでした。セーブと累積記録の保存状態を確認してください。");
+  try {
+    if (cardSession() || localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") pendingBackup(true);
+  } catch { /* インポートしたセーブは端末に残る */ }
   location.reload();
 }
 
@@ -530,41 +608,71 @@ const SAVE_HELP = [
  * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
  * コードとファイルの操作はこの小窓に重ねる。オンライン保存だけは閉じてから開く。
  */
-export async function openSaveTransfer({ onlineAction } = {}) {
+export async function openSaveTransfer({ onlineAction, recoveryAction, previousAction, retryAction } = {}) {
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
-    body: el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
+    body: () => el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
+    sheet: () => paragraphs(SAVE_HELP, { test: "save-storage-guide" }),
     options: [{ label: "閉じる", value: true, primary: true }] });
   const entries = listExportableSaveEntries();
   const canExport = entries.length > 0;
   const summary = entries.length > 1 ? `この端末のセーブ　${entries.length}件から選択`
     : canExport ? `${entries[0].label}　${progressLabel(entries[0].s)}`
       : SAVE_SLOTS.some(slot => readSlotRaw(slot.key) !== null) ? "読み取れるセーブがありません" : "この端末にセーブはありません";
-  const button = (text, test, onclick, disabled = false) => el("button.btn.small.xfer-btn", { type: "button", text, dataset: { test }, onclick, disabled });
-  const section = (title, lead, buttons, test) => el("div.xfer-section", { dataset: { test } }, [
-    el("h4.cfg-heading", title),
-    el("p.xfer-lead", { text: lead }),
-    el("span.xfer-btns", buttons),
-  ]);
+  // ボタン: [文字, 検査名, 押した時, 押せない]
+  const sections = [
+    { test: "save-transfer-code", title: "引き継ぎコード", purpose: "（機種変更・データ削除に）",
+      lead: "元の端末でコピーし、移動先で貼り付けます。設定も引き継げます。", buttons: [
+        ["今のセーブをコピー", "transfer-code-issue", () => openExport({ asCode: true }), !canExport],
+        ["コピーしたセーブを読み込む", "transfer-code-import", () => openImport({ asCode: true })],
+      ] },
+    { test: "save-transfer-file", title: "ファイルでバックアップ",
+      lead: "セーブと共通記録を .txt ファイルに保存します。設定は含みません。", buttons: [
+        ["書き出し", "save-export", () => openExport(), !canExport],
+        ["読み込み", "save-import", () => openImport()],
+      ] },
+  ];
+  const helpButton = ["引き継ぎの手順と注意点", "save-transfer-help", help];
+  const backup = canExport ? backupLabel() : "";
+  const recoveryLead = recoveryAction ? "X で遊ぶ方へ。復旧カードの写真を1枚残すと、その後のセーブも同じ写真から戻せます。" : "";
+  const button = ([text, test, onclick, disabled = false]) => el("button.btn.small.xfer-btn", { type: "button", text, dataset: { test }, onclick, disabled });
+  const buttonTree = ([text, test, run, disabled = false]) => ({ tag: "button", cls: "btn small xfer-btn", test, text, run, disabled });
+  const active = cardSession();
   const choice = await modal({ title: "引き継ぎ&バックアップ", className: "xfer-modal.xfer-handoff-menu", focusTest: "transfer-code-close",
-    body: el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
+    body: () => el("div.xfer-help.xfer-hub", { dataset: { test: "save-transfer" } }, [
       el("p.xfer-summary", { text: summary, dataset: { test: "save-transfer-summary" } }),
-      section(["引き継ぎコード", el("span.xfer-purpose", { text: "（機種変更・データ削除に）" })],
-        "元の端末でコピーし、移動先で貼り付けます。設定も引き継げます。", [
-          button("今のセーブをコピー", "transfer-code-issue", () => openExport({ asCode: true }), !canExport),
-          button("コピーしたセーブを読み込む", "transfer-code-import", () => openImport({ asCode: true })),
-        ], "save-transfer-code"),
-      section("ファイルでバックアップ",
-        "セーブと共通記録を .txt ファイルに保存します。設定は含みません。", [
-          button("書き出し", "save-export", () => openExport(), !canExport),
-          button("読み込み", "save-import", () => openImport()),
-        ], "save-transfer-file"),
-      button("引き継ぎの手順と注意点", "save-transfer-help", help),
+      ...(canExport ? [el("p.xfer-status", { text: backup, dataset: { test: "backup-status" } })] : []),
+      ...(recoveryLead ? [el("p.xfer-lead", { text: recoveryLead })] : []),
+      ...sections.map((part) => el("div.xfer-section", { dataset: { test: part.test } }, [
+        el("h4.cfg-heading", part.purpose ? [part.title, el("span.xfer-purpose", { text: part.purpose })] : part.title),
+        el("p.xfer-lead", { text: part.lead }),
+        el("span.xfer-btns", part.buttons.map(button)),
+      ])),
+      button(helpButton),
     ]),
+    // 縦のシートの写しは、元の .xfer-status に読み上げの印（role="status"）を付けていた
+    sheet: () => ({ tag: "div", cls: "xfer-help xfer-hub", test: "save-transfer", children: [
+      { tag: "p", cls: "xfer-summary", test: "save-transfer-summary", text: summary },
+      canExport && { tag: "p", cls: "xfer-status", role: "status", test: "backup-status", text: backup },
+      recoveryLead && { tag: "p", cls: "xfer-lead", text: recoveryLead },
+      ...sections.map((part) => ({ tag: "div", cls: "xfer-section", test: part.test, children: [
+        { tag: "h4", cls: "cfg-heading", children: [part.title, part.purpose && { tag: "span", cls: "xfer-purpose", text: part.purpose }] },
+        { tag: "p", cls: "xfer-lead", text: part.lead },
+        { tag: "span", cls: "xfer-btns", row: true, children: part.buttons.map(buttonTree) },
+      ] })),
+      buttonTree(helpButton),
+    ] }),
     options: [
+      ...(recoveryAction && canExport ? [{ label: active ? "今すぐバックアップ" : "復旧カードを作る", value: active ? "retry" : "create", test: "card-save" }] : []),
+      ...(recoveryAction ? [{ label: "復旧カードから戻す", value: "read", test: "card-read" }] : []),
+      ...(retryAction ? [{ label: "オンライン接続を再確認", value: "reload", test: "backup-refresh" }] : []),
+      ...(previousAction ? [{ label: "置き換える前の記録", value: "previous", test: "backup-previous" }] : []),
       ...(onlineAction ? [{ label: "オンラインのセーブを確認", value: "online", test: "cloud-save" }] : []),
       { label: "閉じる", value: null, test: "transfer-code-close" },
     ] });
   // クラウド保存はタイトル上に他の小窓がないときだけ開ける。
+  if (choice === "reload") return retryAction();
   if (choice === "online") return onlineAction();
+  if (choice === "previous") return previousAction();
+  if (choice) return recoveryAction(choice);
 }
 

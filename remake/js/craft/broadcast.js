@@ -1,5 +1,9 @@
 // 大会の生放送レイヤー（旧版 #24/#20/#26・N4）。本番（tournament）のときだけ出る。
 // ・ニコ動風コメント: 工程の出来に観客が反応して右から左へ流れる
+//   汎用プールは工程に合う系統だけを混ぜる（蒸らし=nicoCalm / 他の工程=nicoTech / 共通=nico）。
+//   色は白が基本で、赤文字はたまに出るだけ（多色着色はしない）。
+//   perfect・great では赤文字・大文字の特別コメント（nicoSpecial）が1本、中央に止まる。
+// ・ライバルバトル（一台勝負）には配信もコメントも付けない。
 // ・出来栄えは観客の反応とパッキーの実況で伝える
 // ・MC の前振りは固定の人物欄へ。流れるコメントは工程の結果確認中だけ出す
 // 文面は remake/data/broadcast.json。
@@ -11,6 +15,9 @@ import { tickerSay, benchRoot } from "./session.js";
 
 // 行は10本。ニコ動のように画面の上半分を埋めるほど流す（VCP18）。
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const STOP_ROW = 4;
+// 通常画面と縦画面では行の高さが異なる。lh 非対応の環境では縦画面の行高を使う。
+const LINE_HEIGHT = globalThis.CSS?.supports?.("top", "1lh") ? "1lh" : "1.1em";
 let generation = 0;
 const timers = new Set();
 // 一台の間だけ抽選履歴を保持。表示の消去では忘れず、セーブには書き込まない。
@@ -34,7 +41,9 @@ function pickFresh(cs, pool, count) {
   return chosen;
 }
 
-const live = (cs) => cs?.mode === "tournament";
+// ライバルバトルは練習セッション（rehearsal）だが、将来大会モードで呼ばれる経路が
+// できても配信を出さないよう、practiceKind でも明示的に止める。
+const live = (cs) => cs?.mode === "tournament" && cs?.practiceKind !== "rival_battle";
 
 /** 流れるコメントの帯を、作業台の上に用意する（作業台が作り直されても付け直す） */
 function ensure(cs) {
@@ -45,20 +54,29 @@ function ensure(cs) {
   return { lane };
 }
 
-/** コメントを1本流す（右→左） */
-export function comment(cs, text, { cls = "", row = null } = {}) {
+// 赤文字コメントの出現率。通常コメントは白が基本で、赤は「たまに出る」程度に留める
+// （中央に止まる特別コメント nicoSpecial とは別枠）。
+const RED_RATE = 0.05;
+
+/** コメントを1本流す（右→左）。stop=true は赤文字・大文字で中央まで来て止まる特別コメント */
+export function comment(cs, text, { cls = "", row = null, tone = "", big = false, stop = false, reserveStop = false } = {}) {
   if (!live(cs)) return;
   const b = ensure(cs);
   if (!b) return;
   const occupied = new Set([...b.lane.children].map(node => Number(node.dataset.row)));
+  if (reserveStop) occupied.add(STOP_ROW); // 550ms 後の停止文字が最下段へ押し出されないようにする
   const free = ROWS.filter(r => !occupied.has(r));
   if (!free.length) return;
-  const preferred = row == null ? null : row % ROWS.length;
+  const preferred = stop ? STOP_ROW : row == null ? null : row % ROWS.length;
   const r = free.includes(preferred) ? preferred : pick(free);
-  // 同時表示中の行は共有せず、行内の高さも少しずらす。
-  const top = 2 + r * 9.6 + rand(-0.25, 0.25);
-  const dur = 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。
-  const c = el(`div.nico${cls ? "." + cls : ""}`, { text, dataset: { row: r }, style: { top: `${top}%`, animationDuration: `${dur}s` } });
+  // 停止文字だけ高さを2行分に。小さい縦画面でも最下段の大文字は帯の内側に収める。
+  const y = stop || reserveStop
+    ? 0.5 + (r > STOP_ROW ? r + 1 : r) * 100 / (ROWS.length + 1)
+    : 2 + r * 9.6;
+  const top = `min(${y + rand(-0.25, 0.25)}%, 100% - ${LINE_HEIGHT} - 2px)`;
+  const dur = stop ? 3.8 : 4; // 文字の先頭が右端に入ってから末尾が左端を抜けるまで（秒）。stop は中央で止まって消えるまでの秒数。
+  const classes = ["nico", cls, tone, big ? "big" : "", stop ? "special" : ""].filter(Boolean).join(".");
+  const c = el(`div.${classes}`, { text, dataset: { row: r }, style: { top, animationDuration: `${dur}s` } });
   b.lane.append(c);
   c.addEventListener("animationend", () => c.remove(), { once: true });
   defer(cs, () => c.remove(), dur * 1000 + 250);
@@ -77,11 +95,22 @@ function defer(cs, fn, delay) {
 /** 章別の文面節（broadcast.json の chapter1〜5）。無い章は null */
 const chapterSection = (cs) => DB.broadcast?.[`chapter${cs?.chapter}`] || null;
 
-/** 反応プールは共通分へ章別の追加分をマージする（章の空気だけ少し変える） */
-const nicoPool = (cs, kind) => [
-  ...(DB.broadcast?.nico?.[kind] || []),
-  ...(chapterSection(cs)?.nico?.[kind] || []),
-];
+/** 反応プールは共通分へ章別の追加分をマージする（章の空気だけ少し変える）。
+ *  工程が分かる場合は、その工程に合う系統も混ぜる: 蒸らし（待つ工程）は nicoCalm、
+ *  それ以外の手作業の工程は nicoTech。工程が分からない呼び出し（burst/judge）では
+ *  系統を混ぜず、全工程共通の歓声だけに絞る（状態と矛盾するコメントを出さない）。 */
+const familyOf = (step) => (step === "steam" ? "nicoCalm" : "nicoTech");
+const nicoPool = (cs, kind, step = null) => {
+  const pool = [
+    ...(DB.broadcast?.nico?.[kind] || []),
+    ...(chapterSection(cs)?.nico?.[kind] || []),
+  ];
+  if (step) {
+    const fam = familyOf(step);
+    pool.push(...(DB.broadcast?.[fam]?.[kind] || []), ...(chapterSection(cs)?.[fam]?.[kind] || []));
+  }
+  return pool;
+};
 
 /** 同じ種類のコメントを n 本、少しずつずらして流す */
 export function burst(cs, kind, n = null) {
@@ -124,22 +153,32 @@ export function completed(cs, step, score) {
   const cls = genericKind;
   const shared = DB.broadcast?.completion?.[step]?.[kind] || [];
   const local = chapterSection(cs)?.completion?.[step]?.[kind] || [];
-  const generic = nicoPool(cs, genericKind);
-  // 工程に触れた視聴者コメント2本を先頭に、短い歓声8本を続けて数を増やす（VCP18 で3本→8本）。
+  const generic = nicoPool(cs, genericKind, step);
+  // 先頭2本は工程への反応。残り8本のうち、特別コメントがあれば1本はそのために空ける。
   // 章別の一言があれば1本はそこから選び、章ごとの客席の空気を出す。
   // 以前の「【炭焼き】…」のような機械的な工程ラベルは付けない（コメント自体が工程に触れている）。
   const specific = local.length && shared.length
     ? [...pickFresh(cs, local, 1), ...pickFresh(cs, shared, 1)]
     : pickFresh(cs, [...shared, ...local], 2);
-  const lines = [...specific, ...pickFresh(cs, generic, 8)];
+  const specials = DB.broadcast?.nicoSpecial || [];
+  const headline = specials.length && (kind === "perfect" || (kind === "great" && rand(0, 1) < 0.5))
+    ? pickFresh(cs, specials, 1)[0] : null;
+  const lines = [...specific, ...pickFresh(cs, generic, headline ? 7 : 8)];
   let delay = 0;
   lines.forEach((text, i) => {
-    if (i === 0) comment(cs, text, { cls });
+    // 色は白が基本。赤文字はごく低確率で混ぜ、大文字もたまに出す（miss の色は従来どおり固定）。
+    const opts = { cls, reserveStop: !!headline };
+    if (genericKind !== "miss") {
+      if (rand(0, 1) < RED_RATE) opts.tone = "red";
+      if (rand(0, 1) < 0.08) opts.big = true;
+    }
+    if (i === 0) comment(cs, text, opts);
     else {
       delay += rand(120, 300);
-      defer(cs, () => comment(cs, text, { cls }), delay);
+      defer(cs, () => comment(cs, text, opts), delay);
     }
   });
+  if (headline) defer(cs, () => comment(cs, headline, { stop: true }), 550);
 }
 
 /** 結果発表の前に、流れているコメントを片付ける */

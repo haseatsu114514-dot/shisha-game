@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 // 本編ではゲームごとのスタイルを元のカスケード位置で読み込む。
 // 単体の試遊ページは HTML で同じスタイルを読み込み済み。
 import { buildVersioned } from "../core/asset-version.js";
@@ -34,10 +35,22 @@ export function activatePortraitMinigameStyles(name, onReady) {
   return () => { link.media = "not all"; };
 }
 
-export function withMinigameStyles(name, signal = null, start = () => {}) {
+// 挿入前の link を監視する。template を使わない Shadow DOM も同じ期限で待てるようにする。
+export function waitForMinigameLinks(name, links, timeoutMs = 0) {
+  let deadline;
+  const loaded = Promise.all(links.map(link => new Promise((resolve, reject) => {
+    link.onload = resolve;
+    link.onerror = () => reject(new Error("ゲームのスタイルを読み込めませんでした: " + link.href));
+  })));
+  return timeoutMs ? Promise.race([loaded, new Promise((_, reject) => {
+    deadline = setResourceTimeout(() => reject(new Error("ゲームのスタイルの読み込みがタイムアウトしました: " + name)), timeoutMs);
+  })]).finally(() => clearTimeout(deadline)) : loaded;
+}
+
+export function withMinigameStyles(name, signal = null, start = () => {}, timeoutMs = 0) {
   // 一つの場面の上書きが共通CSSを挟む場合も、それぞれ元の位置に展開する。
   if (Array.isArray(name)) {
-    const loading = name.map(part => withMinigameStyles(part, signal)).filter(Boolean);
+    const loading = name.map(part => withMinigameStyles(part, signal, undefined, timeoutMs)).filter(Boolean);
     return loading.length ? Promise.all(loading).then(() => start()) : start();
   }
   const template = globalThis.document?.getElementById?.("styles-" + name);
@@ -46,10 +59,9 @@ export function withMinigameStyles(name, signal = null, start = () => {}) {
   if (!ready) {
     const fragment = template.content.cloneNode(true);
     const links = [...fragment.querySelectorAll("link")];
-    ready = Promise.all(links.map(link => new Promise((resolve, reject) => {
-      link.onload = resolve;
-      link.onerror = () => reject(new Error("ゲームのスタイルを読み込めませんでした: " + link.href));
-    }))).then(() => template.remove(), error => {
+    // 回線が切れたまま load/error が来なくても、次は失敗した template だけ張り直せるようにする。
+    const request = waitForMinigameLinks(name, links, timeoutMs);
+    ready = request.then(() => template.remove(), error => {
       for (const link of links) link.remove();
       pending.delete(template);
       throw error;

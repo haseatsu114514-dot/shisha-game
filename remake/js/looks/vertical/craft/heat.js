@@ -57,7 +57,7 @@ export const heatView = {
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
     { target: "coal", say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", image: TUTORIAL_STEP_HELP.heat.image },
-    { target: "coals", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ" },
+    // 「炭がフラッシュしたらタッチしろ。三つとも焼くぞ」は、閉じた直後の一言と同じなので省いた（TRIM11）
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const { up, hero, judges, pic, stove, ctrl } = heatScene();

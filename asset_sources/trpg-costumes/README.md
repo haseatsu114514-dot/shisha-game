@@ -23,3 +23,7 @@ python3 tools/trpg_costume_cutout.py <シナリオ>/<絵>.webp   # その絵を�
 3. 一覧を1つずつ見て、台紙が見えている所だけ、`trpg_costume_cutout_gaps.json` のその絵の `gaps` / `rims` / `wide`（札の種類 gap / rim / wide）に `[x, y]` を書く。
 4. `python3 tools/trpg_costume_cutout.py --preview <確認用フォルダ> <シナリオ>/<絵>.webp` で作り、暗い背景に載せた絵を等倍以上で見る（髪の先・すき間・白い服や目に穴が無いこと）。2〜4 を、候補に台紙が残らなくなるまで繰り返す。
 5. `git add` のあと `git lfs ls-files` で、原画と透過版が LFS になったことを確かめる。
+
+## つむぎの役衣装の作り直し（2026-12-19・TSG52）
+
+つむぎがPLの4冊の役（8枚）を新しいつむぎに合わせて作り直す。役と衣装の一覧・受け取った後の組み込み・Codex用の依頼文は [tsumugi-roles-20261219.md](tsumugi-roles-20261219.md)。新しい立ち絵（TSG07）が決まってから生成する。

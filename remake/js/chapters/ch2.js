@@ -4,6 +4,7 @@ import { CH2_CITY_NAME, CH2_CITY_EN } from "../core/city-locations.js";
 import { DB, bgUrl } from "../core/data.js";
 import { el, yen } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
+import { chapterRetryAction } from "../core/chapter-recovery.js";
 import { storeLogo } from "../core/store-logos.js";
 import { state, config, save, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
@@ -44,7 +45,7 @@ function setBusy(owner, value) {
   for (const node of layers.screen.querySelectorAll("button")) node.disabled = value || node.dataset.locked === "true";
 }
 const actions = createChapterActions({ current, test, logName: "[ch2]",
-  renderError: () => renderError(() => openChapter(state.chapter === 1)),
+  renderError: (_owner, error) => renderError(error, () => openChapter(state.chapter === 1)),
   buttonOwner: () => session, buttonDisabled: (_owner, disabled) => session?.busy || disabled,
   setBusy, clearBusyIfCurrent: true });
 const button = (label, name, action, primary = false, disabled = false) =>
@@ -468,7 +469,7 @@ async function continuePreparation() {
       ({ runChapterTwoPreparation } = await import("./ch2-preparation.js"));
     })(), "街の台本を準備しています…");
   } catch (error) {
-    if (current(owner)) { console.error("[ch2 preparation]", error); renderError(continuePreparation); }
+    if (current(owner)) { console.error("[ch2 preparation]", error); renderError(error, continuePreparation); }
     return;
   }
   if (!current(owner)) return;
@@ -491,12 +492,12 @@ async function tournament() {
   if (current(owner)) await mod.runChapterTwoTournament();
 }
 
-function renderError(retry) {
+function renderError(error, retry) {
   session.scene = "error";
   layers.hud.replaceChildren();
   showScreen("ch2-error", el("main.ch2-shell.ch2-error", { dataset: { test: test("error") } }, [el("div.ch2-error-card.panel", [
     el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認して、もう一度お試しください。最後に保存した進み具合から再開できます。" }),
-    el("div.ch2-actions", [button("もう一度試す", "retry", retry, true), button("メニュー", "menu", openMenu)]),
+    el("div.ch2-actions", [button("もう一度試す", "retry", chapterRetryAction(error, retry), true), button("メニュー", "menu", openMenu)]),
   ])]));
   focus("retry");
 }

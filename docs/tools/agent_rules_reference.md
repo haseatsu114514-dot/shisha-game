@@ -1,11 +1,10 @@
 # AGENTS.md 参照レイヤー（必要時だけ読む詳細）
 
-`AGENTS.md` は核ルールだけに絞ってある。本書は「特定の作業のときだけ必要な詳細」の置き場で、毎回は読まない。2026-11-15 のルール最適化で `AGENTS.md` から移した。ルールを変えるときは、核ルールは `AGENTS.md`、詳細は本書、と置き場を守る（1ルール1か所）。
+毎回読む共通ルールは `AGENTS.md`。ここは該当作業の節だけ開く。`@AGENTS.md` が展開されない連携では、作業対象と同じrefの `AGENTS.md` を直接読む。
 
 ## 資料の詳細マップ
 
-- 仕様・要望の正本は `docs/master_spec.md` / `docs/owner_requests.md`。物語・人物は `brand/story_and_structure.md` / `brand/character_profiles.md` / `data/characters.json`。
-- ゲーム・台詞の詳細は `docs/gameplay_agent_reference.md`、レビュー範囲は `docs/review_scope.md`、画像・CG・外部素材は `docs/asset_ai_guidance.md`、シーシャの工程・機材・用語の参照先は `docs/shisha_reference.md`。全体の索引は `docs/current_documentation_guide.md`。
+- 資料の正本と作業ごとの入口は [現行資料ガイド](../current_documentation_guide.md#日常の作業で読むもの)。
 - 素材の実物構造・ライセンス・QA確認は省略しない（詳細は `docs/asset_ai_guidance.md`）。
 - 公式プロモーションサイトは `promo/`（ゲーム本体と独立した静的ページ）。作り・更新・載せる範囲は `promo/README.md` に従う。
 
@@ -38,8 +37,7 @@
 
 ## リポジトリ取得の詳細
 
-- shallow/filtered fetchでも少量とは限らない。想定外に転送量が増えたら中断し、状況を報告する。
-- 最新のファイル一式は約1.3GB（`asset_sources/` 約0.5GB。2026-11-11 に `asset_sources/` の画像・動画をLFSへ移す前は約3.5GB）。ゲーム開発に要るのは約0.8GB。履歴には変換前の画像が残るので、全履歴の取得は今も大きい。新しいPCなどでどうしても取得が必要なときは、オーナーの承認を得たうえで次の「軽量取得」を使う（必要なフォルダの最新版だけを取る）。
+- 既存checkoutが使えるなら再利用する。新しい作業場所で必要なフォルダだけ取得したい場合は、次の方法も使える。
 
   ```bash
   git clone --depth 1 --filter=blob:none --sparse https://github.com/haseatsu114514-dot/shisha-game.git
@@ -55,7 +53,7 @@
 - `asset_sources/` の画像（png/jpg/jpeg/webp/gif）・動画（mp4/webm/mov）・zip・pdf は、既存分も含めて Git LFS（2026-11-11 オーナー決定で一括変換。履歴は書き換えていない）。例外は、CIが中身を読むフォルダ（`tools/ci/suites.json` の `sparse` にある `asset_sources/…`）と `asset_sources/shisha-hardware-reference/` で、同じ生成ブロックで通常Gitのまま。
 - `asset_sources/` の原画を見る・加工するときは、そのフォルダだけ `git lfs pull --include="asset_sources/<フォルダ>/**"` で取る。
 - 規定以外の一括LFS変換は、オーナーの依頼があるときだけ行う。
-- worktreeは `GIT_LFS_SKIP_SMUDGE=1` で作り、必要な実体だけ `git lfs pull --include="<パス>"` で取得する。LFSも所有者の無料枠を消費するため `AGENTS.md` の通信量ルールに従う。
+- worktreeは `GIT_LFS_SKIP_SMUDGE=1` で作り、必要な実体だけ `git lfs pull --include="<パス>"` で取得する。
 - 生成した画像・音声は、使う素材を `assets/` 等の所定位置、原画・元データを `asset_sources/` に置いてcommitする。
 
 ## 任意ツール（必須手順にしない）

@@ -1,3 +1,4 @@
+import { watchFrameEntry } from "./frame-entry.js";
 import { readRokuroResult } from "../../previews/rokuro/model.mjs";
 import { portraitStyle } from "../core/portrait-style.js";
 
@@ -28,6 +29,7 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
     function finish(result) {
       if (done) return;
       done = true;
+      stopWatching();
       window.removeEventListener("message", listen);
       window.removeEventListener("pagehide", cancel);
       signal?.removeEventListener("abort", cancel);
@@ -43,14 +45,7 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
     window.addEventListener("message", listen);
     window.addEventListener("pagehide", cancel, { once: true });
     signal?.addEventListener("abort", cancel, { once: true });
-    frame.addEventListener("error", cancel, { once: true });
-    function ready() {
-      frame.inert = false;
-      frame.focus({ preventScroll: true });
-    }
-    frame.addEventListener("load", () => {
-      const doc = frame.contentDocument;
-      if (!doc?.getElementById("board")) { ready(); return; }
+    const stopWatching = watchFrameEntry(frame, "ろくろ", cancel, (doc, ready) => {
       if (fullscreen) doc.documentElement.dataset.safeFrame = "";
       // ガイドを工房のフレーム内で動かし、その画面の向き・座標で操作を照らす。
       const tutorial = doc.createElement("script");
@@ -59,7 +54,7 @@ export function runRokuro({ host, signal, muted = false, volume = 0.6, musicVolu
       tutorial.addEventListener("load", ready, { once: true });
       tutorial.addEventListener("error", ready, { once: true });
       doc.head.append(tutorial);
-    }, { once: true });
+    });
     frame.src = src.href;
     host.append(frame);
   });

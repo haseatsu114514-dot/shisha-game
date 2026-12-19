@@ -1,0 +1,425 @@
+/* 本編と別ページ試遊が共用する「心得の盤」の意匠。 .eb-board の外に適用しない。 */
+@font-face{font-family:EmberMincho;src:url(../fonts/ZenOldMincho-Name-Bold.woff2);font-weight:700}
+@font-face{font-family:EmberGothic;src:url(../fonts/NotoSansJP-Medium.woff2);font-weight:500}
+@font-face{font-family:EmberGothic;src:url(../fonts/NotoSansJP-Bold.woff2);font-weight:700}
+.eb-board *{box-sizing:border-box}
+.eb-board{color-scheme:dark;--gold:#ffdea0;--cream:#fff4de;--edge:#c9ab84aa;--line:#c5a3db60;--ink:#180f29;--serif:EmberMincho,serif}
+.eb-board,.eb-board [data-tab=body]{--tint:#ff9460;--tone:#b63f17;--light:#ffe7a4}
+.eb-board[data-board=sense],.eb-board [data-tab=sense]{--tint:#7bdffa;--tone:#145699;--light:#d6fbff}
+.eb-board[data-board=wisdom],.eb-board [data-tab=wisdom]{--tint:#80efc2;--tone:#066651;--light:#dcffe1}
+html:has(> body.eb-board){background:#0e0a19}
+.eb-board{
+  margin:0;
+  background:
+    radial-gradient(ellipse closest-side at 50% 47%,color-mix(in srgb,var(--tone) 10%,transparent),transparent),
+    radial-gradient(ellipse at 50% 45%,#211830,#120e21 68%,#0e0a19);
+  color:var(--cream);font:500 15px/1.45 EmberGothic,sans-serif;
+  height:100vh;height:100dvh;overflow:hidden;isolation:isolate;user-select:none;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  padding:max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent;
+}
+.eb-board h1,.eb-board h2,.eb-board h3,.eb-board p{margin:0}
+.eb-board h1,.eb-board h2,.eb-board h3,.eb-board strong{font-family:var(--serif);font-weight:700;line-height:1.28}
+.eb-board button{font:inherit;color:inherit;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:filter .15s}
+.eb-board button:disabled{cursor:default}
+.eb-board button:focus-visible{outline:2px solid #fff5cc;outline-offset:3px}
+.eb-board button:active:not(:disabled){filter:brightness(1.35)}
+.eb-board svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+.eb-board img,.eb-board svg,.eb-board button>*{pointer-events:none}
+.eb-board img{object-fit:contain}
+.eb-board header,.eb-board .eb-title,.eb-board .utilities,.eb-board .eb-wallet,.eb-board .eb-wallet span,.eb-board nav,.eb-board .tools,.eb-board .zoom,.eb-board .copy,.eb-board .action,.eb-board .meta,.eb-board .cost,.eb-board .sheet-head,.eb-board .detail,.eb-board footer,.eb-board .eb-payment,.eb-board .legend{display:flex;align-items:center}
+.eb-board header{width:min(94%,1350px);justify-self:center;justify-content:space-between;padding-block:4px 15px;position:relative}
+.eb-board .eb-title{gap:11px}
+.eb-board .emblem{height:42px;width:38px;stroke:none;color:var(--gold);filter:drop-shadow(0 1px 9px #ff822dba)}
+.eb-board h1{font-size:clamp(25px,2.45vw,36px);letter-spacing:.11em;text-shadow:0 2px 8px #0c0415}
+.eb-board .eb-level{color:var(--gold);font:italic 16px Georgia,serif;margin-left:3px;white-space:nowrap}
+.eb-board .eb-level b{font-size:23px}
+.eb-board .utilities{gap:12px}
+.eb-board .utilities button,.eb-board .sheet-head button{border:1px solid var(--edge);width:39px;height:39px;border-radius:50%;color:var(--gold);background:linear-gradient(#372444d4,#180f29f0);box-shadow:inset 0 0 0 3px #130f2466}
+.eb-board .eb-help{font:700 23px Georgia,serif}
+.eb-board .eb-wallet{background:linear-gradient(90deg,transparent,#11091fee 15%,#11091fee 85%,transparent);position:absolute;left:50%;translate:-50% 0;color:#f6e8d4;padding:8px 20px;gap:0}
+.eb-board .eb-wallet:before,.eb-board .eb-wallet:after{position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--edge),transparent);content:""}
+.eb-board .eb-wallet:after{top:auto;bottom:0}
+.eb-board .eb-wallet span{gap:8px;padding:0 clamp(10px,1.3vw,22px);height:22px}
+.eb-board .eb-wallet span+span{border-left:1px solid #d8bb9d50}
+.eb-board .eb-wallet small{font-size:13px;font-weight:700;color:#eee1f5}
+.eb-board .eb-wallet b,.eb-board .cost b{font:700 22px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.eb-board .fire{width:27px;height:27px;filter:drop-shadow(0 0 6px #fff0bb52)}
+.eb-board nav{position:relative;z-index:1;justify-self:center;justify-content:center;gap:9px;width:min(95%,630px);padding-bottom:5px}
+.eb-board nav:before,.eb-board nav:after{content:"";position:absolute;right:102%;width:min(12vw,195px);height:1px;background:linear-gradient(90deg,transparent,#dba55d)}
+.eb-board nav:after{left:102%;transform:scaleX(-1)}
+.eb-board nav button{position:relative;gap:10px;height:54px;flex:1;isolation:isolate;--rim:#a3888291;--bg:#201832}
+.eb-board nav button:before,.eb-board nav button:after{content:"";position:absolute;inset:0;z-index:-1;background:var(--rim);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.eb-board nav button:after{inset:1px;box-shadow:inset 0 2px 6px #ecceff23;background:linear-gradient(#ffffff09,transparent 80%),var(--bg)}
+.eb-board nav button:is([aria-pressed=true],[aria-selected=true]){--rim:linear-gradient(110deg,#ae7237,#ffefb1,#fff1bc,#a96130);--bg:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--tone) 85%,#fff0a1),#2b1322 110%);filter:drop-shadow(0 1px 7px color-mix(in srgb,var(--tone) 66%,transparent))}
+.eb-board nav button:is([aria-pressed=true],[aria-selected=true]) strong:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 5px);width:8px;height:8px;background:#fff1aa;transform:rotate(45deg);box-shadow:0 0 9px #ffc46a}
+.eb-board nav strong{font-size:21px;letter-spacing:.12em}
+.eb-board nav svg{color:var(--tint);width:26px;height:26px;filter:drop-shadow(0 0 6px currentColor)}
+.eb-board nav :is([aria-pressed=true],[aria-selected=true]) svg{color:var(--light)}
+.eb-board nav span{font:700 17px Georgia,serif}
+.eb-board nav small{opacity:.76;font-size:14px;font-weight:700}
+
+/* 盤の道と灯り */
+.eb-board .eb-map{position:relative;overflow:clip;touch-action:none;cursor:grab;}
+.eb-board .eb-map:active{cursor:grabbing}
+.eb-board .eb-plane,.eb-board .eb-painting{transform:var(--camera);position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+.eb-board .eb-map.smooth :is(.eb-plane,.eb-painting){transition:transform .36s cubic-bezier(.2,.74,.24,1)}
+.eb-board .roads{position:absolute;width:calc(var(--cell)*13);height:calc(var(--cell)*13);left:calc(var(--cell)*-6.5);top:calc(var(--cell)*-7);stroke:#a58cba;stroke-width:2.4;opacity:.94}
+.eb-board .roads path{stroke:#b799cf91}
+.eb-board .roads .near{stroke:#f8d6a9;stroke-width:3}
+.eb-board .roads .lit,.eb-board .roads .route{stroke:var(--light);stroke-width:4;filter:drop-shadow(0 0 3px var(--tint)) drop-shadow(0 0 6px var(--tint))}
+.eb-board .roads .route{stroke-dasharray:9 7;animation:eb-stream 1.9s linear infinite;stroke:#fff6cd}
+.eb-board .roads .route.reverse{animation-direction:reverse}
+.eb-board .hub,.eb-board .node{width:calc(var(--cell)*.8);height:calc(var(--cell)*.8);font-size:var(--cell);position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+.eb-board .hub{width:.88em;height:.88em;border-radius:50%;background:radial-gradient(var(--tone),#190a1a 69%);box-shadow:0 0 .43em var(--tone),0 0 .85em var(--tone)}
+.eb-board .hub:before,.eb-board .hub:after{content:"";position:absolute;inset:-.055em;border:1px solid var(--light);transform:rotate(45deg);opacity:.7}
+.eb-board .hub:after{transform:rotate(30deg);inset:-.04em;border-color:var(--tint);border-radius:40%}
+.eb-board .hub img{width:100%;height:100%;position:absolute}
+.eb-board .hub .fire{width:64%;height:64%;filter:drop-shadow(0 0 6px var(--tint))}
+.eb-board .node{--rim:#9586af;--top:#403557;--base:#211833;--glow:transparent;--aura:transparent;--shine:#f6efff3d;--size:.56em;cursor:pointer}
+.eb-board .node .gem,.eb-board .seal,.eb-board .detail i,.eb-board .row i{display:grid;place-items:center;border-radius:50%;position:relative;font-style:normal}
+.eb-board .gem{width:var(--size);height:var(--size);isolation:isolate;background:linear-gradient(145deg,#fff4df,var(--rim) 27%,var(--rim) 69%,#fff6e2);
+  box-shadow:0 3px 6px #0c061d,0 0 .1em var(--glow),0 0 .29em var(--aura);transition:scale .2s}
+.eb-board .gem:before{content:"";position:absolute;inset:1.6px;border-radius:inherit;z-index:-1;box-shadow:inset 0 0 0 2px #180b268c,inset 0 0 0 3px var(--shine);background:radial-gradient(circle at 50% 20%,var(--top),var(--base) 78%)}
+.eb-board .gem img,.eb-board .seal img,.eb-board .detail img,.eb-board .row img{position:absolute;width:60%;height:60%}
+.eb-board .node[data-status=far] .gem img:not(.face),.eb-board .node[data-status=short] .gem img{opacity:.69;filter:sepia(.4) hue-rotate(209deg)}
+.eb-board .node.notable{--rim:#ffd273;--top:#77513c;--size:.61em}
+.eb-board .node.skill{--size:.68em;filter:drop-shadow(0 3px 4px #10081b)}
+.eb-board .skill .gem,.eb-board .skill .gem:before{border-radius:0;clip-path:polygon(24% 6%,76% 6%,100% 50%,76% 94%,24% 94%,0 50%)}
+.eb-board .skill .gem img{width:52%;height:52%}
+.eb-board .gate .gem{transform:rotate(45deg);border-radius:13%;width:.48em;height:.48em}
+.eb-board .gate .fire{transform:rotate(-45deg);width:74%;height:74%}
+.eb-board .node[data-status=sealed]{color:#c2accd;--rim:#9685aa}
+.eb-board .node[data-status=unlocked]{--top:var(--tint);--base:var(--tone);--rim:var(--light);--shine:var(--tint);--glow:var(--tint);--aura:var(--tone)}
+.eb-board .node[data-status=available],.eb-board .node.trail{--top:#85483f;--base:#3c1b30;--rim:#ffdf99;--shine:#ebaf627d;--glow:#ffd779;--aura:#ffa44c8c}
+.eb-board .node[data-status=available] .gem img:not(.face),.eb-board .node[data-status=unlocked] .gem img:not(.face){filter:drop-shadow(0 0 4px #ffda82) drop-shadow(0 1px 2px #3e1821)}
+.eb-board .node[aria-pressed=true]{z-index:2;--glow:#fffabe;--aura:#ffc761;--rim:#fff6b7}
+.eb-board .node[aria-pressed=true] .gem{scale:1.13}
+.eb-board .cursor{position:absolute;inset:-.04em;border:2px solid #ffe099;border-radius:50%;box-shadow:0 0 .1em #ffaf4f,inset 0 0 .08em #ffb646;animation:eb-breathe 2.9s ease-in-out infinite;pointer-events:none}
+.eb-board .cursor:before,.eb-board .cursor:after{content:"";position:absolute;width:.11em;height:.11em;background:#fffad3;top:50%;left:0;translate:-60% -50%;rotate:45deg;box-shadow:0 0 7px #ffbd5c}
+.eb-board .cursor:after{left:100%;translate:-40% -50%}
+.eb-board .node em,.eb-board .star{position:absolute;right:3%;bottom:3%;height:1.45em;padding:0 .34em;border-radius:1em;background:#241835;border:1px solid #a593bc;display:flex;gap:2px;align-items:center;box-shadow:0 1px 4px #140625;color:#fbe6b8;font:700 .168em Georgia,serif}
+.eb-board .node em .fire{width:.88em;height:.88em}
+.eb-board .node em svg{width:.92em;height:.92em;stroke-width:2.7}
+.eb-board .node[data-status=unlocked] em{color:#502505;background:var(--light);border-color:#fffae5;padding:0;justify-content:center;width:1.38em;height:1.38em}
+.eb-board .star{right:2%;bottom:auto;top:0;background:none;border:0;box-shadow:none;color:var(--gold);font-size:.25em;line-height:1;text-shadow:0 1px 3px #9e4119;padding:0}
+.eb-board .mini .node em,.eb-board .mini .star{display:none}
+.eb-board .eb-dust{position:absolute;inset:0;pointer-events:none;opacity:.42}
+.eb-board .eb-dust i{position:absolute;display:block;border-radius:50%;width:2px;height:2px;background:var(--light);box-shadow:0 0 5px var(--tint);animation:eb-float 9s linear infinite}
+/* 親指で操作する下段 */
+.eb-board .tools,.eb-board .eb-card{width:min(94%,788px);justify-self:center;position:relative}
+.eb-board .tools{justify-content:space-between;gap:6px;margin:7px 0 12px}
+.eb-board .tools button,.eb-board .zoom,.eb-board [data-act=detail]{background:#150e26e8;border-radius:30px;color:#ffefd6;border:1px solid #dcc0a483;box-shadow:0 1px 6px #0c051c88}
+.eb-board .tools button{height:40px;min-width:41px;gap:6px;font-size:14px}
+.eb-board .eb-next{padding:0 13px;min-width:0;white-space:normal;font-size:13px}
+.eb-board .eb-next svg:first-child{color:var(--gold)}
+.eb-board .eb-next svg+svg{height:14px;width:14px}
+.eb-board .zoom button{border:none;background:none;box-shadow:none;border-radius:0}
+.eb-board .zoom button:disabled{opacity:.35}
+.eb-board .zoom svg{width:18px}
+.eb-board .eb-overview{padding:0 14px 0 11px;border-left:1px solid #dbc5ff45;height:23px}
+.eb-board .eb-card,.eb-board dialog{background:linear-gradient(116deg,#301d3cfa,#181125fa 48%,#241830fa);border:1px solid var(--edge);border-radius:18px;box-shadow:0 7px 30px #07030fc9,inset 0 2px 6px #ffdcaa17;color:var(--cream)}
+.eb-board .eb-card:before,.eb-board dialog:before{position:absolute;content:"";inset:4px;border:1px solid #c5a3db38;border-radius:14px;pointer-events:none}
+.eb-board .eb-card{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;gap:12px;min-height:134px}
+.eb-board .copy{gap:19px;flex:1;min-width:0;position:relative}
+.eb-board .seal,.eb-board .row i,.eb-board .detail i{width:71px;height:71px;flex:none;border:1px solid var(--gold);background:radial-gradient(circle at top,#6b4552,#1d102a 75%);box-shadow:0 0 0 3px #1d102a,0 0 0 4px #b4875d,inset 0 0 13px #ffbd7533;font-size:65px}
+.eb-board .seal:before{content:"";position:absolute;inset:0;border:1px solid #d89c5c69;rotate:45deg;border-radius:12px}
+.eb-board .seal img{filter:drop-shadow(0 0 7px #ffbe6e78)}
+.eb-board .text{min-width:0}
+.eb-board .meta{font-size:13px;font-weight:700;gap:11px;color:#d5c4df}
+.eb-board .meta span{color:var(--gold);display:flex;align-items:center;gap:6px}
+.eb-board .meta span:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%;box-shadow:0 0 6px currentColor}
+.eb-board [data-status=unlocked] .meta span{color:var(--tint)}
+.eb-board h2{font-size:24px;margin:4px 0 7px}
+.eb-board .text .feature{display:block;color:var(--gold);font-size:.96em}
+.eb-board .text p{color:#f4ebf8;line-height:1.45;text-wrap:pretty}
+.eb-board [data-act=detail]{position:absolute;right:0;top:0;padding:6px 9px 6px 12px;font-size:12px;font-weight:700;gap:3px;color:#dbcde6;background:#332642;border-color:#c7afda66}
+.eb-board [data-act=detail] svg{width:13px}
+.eb-board .action{position:relative;flex-direction:column;gap:7px;min-width:190px}
+.eb-board .eb-payment{font-size:14px;gap:5px;color:var(--gold);height:24px}
+.eb-board .cost{gap:6px;display:inline-flex;vertical-align:middle}
+.eb-board .cost b{font-size:18px}
+.eb-board .cost img{width:22px;height:22px}
+.eb-board .eb-primary,.eb-board footer button{position:relative;width:100%;height:57px;border-radius:12px;background:linear-gradient(#fff2b8,#ffcd73 48%,#e89848);color:#4e210e;box-shadow:inset 0 0 0 1px #fff2bb,inset 0 0 0 4px #efb65d,inset 0 0 0 5px #a96332a1,0 1px 20px #ff9f3b40;gap:8px;font:700 22px var(--serif);letter-spacing:.08em}
+.eb-board .eb-primary svg{width:1.16em;height:1.16em}
+.eb-board [data-status=available] .eb-primary svg{fill:currentColor;stroke:none}
+.eb-board .eb-primary:before,.eb-board .eb-primary:after{content:"";position:absolute;width:6px;height:6px;top:50%;rotate:45deg;left:11px;translate:0 -50%;background:#b77135}
+.eb-board .eb-primary:after{right:11px;left:auto}
+.eb-board .eb-card:not([data-status=available]) .eb-primary{font-size:18px;background:linear-gradient(#5b4166,#321d48);color:var(--gold);box-shadow:inset 0 0 0 1px var(--edge),inset 0 0 0 4px #31243b,inset 0 0 0 5px #ddb97361}
+.eb-board .eb-primary:disabled{opacity:.62}
+.eb-board dialog{position:fixed;width:min(92vw,440px);max-height:86dvh;padding:19px;overflow:hidden}
+.eb-board dialog[open]{display:flex;flex-direction:column}
+.eb-board dialog::backdrop{background:#080411b8;backdrop-filter:blur(6px)}
+.eb-board .sheet-head{justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
+.eb-board .sheet-head button{flex:none}
+.eb-board .sheet-head h2{font-size:21px}
+.eb-board .sheet-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px}
+.eb-board .sheet-body p{font-size:14px;line-height:1.85;color:#e4daef;margin:11px 0}
+.eb-board .sheet-body h3,.eb-board .sheet-body .legend,.eb-board .bill,.eb-board .detail{font-size:17px;color:var(--gold);gap:8px;margin-top:18px}
+.eb-board .detail{padding:5px;font-size:15px}
+.eb-board .comic{width:100%;max-height:30dvh}
+.eb-board .row{width:100%;padding:13px 4px;border-bottom:1px solid var(--line);white-space:normal;gap:11px;text-align:left;font-size:14px}
+.eb-board .row>span{flex:1}
+.eb-board .row small{display:block;font-size:12px;color:#d0c3de;margin-top:2px}
+.eb-board .row svg{color:var(--gold)}
+.eb-board .row i,.eb-board .detail i{width:40px;height:40px;box-shadow:none;font-size:45px}
+.eb-board footer{padding-top:14px;gap:8px}
+.eb-board footer button{font-size:clamp(12px,4vw,15px);height:46px;letter-spacing:0}
+@media(hover:hover){
+  .eb-board button:not(:disabled):hover{filter:brightness(1.22)}
+  .eb-board .node:not([aria-pressed=true]):hover .gem{scale:1.12}
+}
+@media(max-width:1020px){
+  .eb-board header{display:grid;grid-template-columns:1fr auto;row-gap:9px;padding:0 0 10px;width:min(94%,600px)}
+  .eb-board .eb-wallet{position:relative;translate:none;left:auto;grid-area:2 / 1 / 3 / 3;justify-content:space-evenly;padding:9px 0}
+  .eb-board .eb-wallet span{padding:0;justify-content:center;flex:1}
+  .eb-board nav:before,.eb-board nav:after{display:none}
+}
+@media(max-width:740px){
+  .eb-board{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .eb-board .eb-title{gap:5px}
+  .eb-board .emblem{width:29px;height:34px}
+  .eb-board h1{font-size:24px}
+  .eb-board .eb-level{font-size:13px}
+  .eb-board .eb-level b{font-size:19px}
+  .eb-board .utilities{gap:8px}
+  .eb-board .utilities button{width:35px;height:35px}
+  .eb-board .eb-wallet span{gap:5px}
+  .eb-board .eb-wallet small{font-size:12px}
+  .eb-board .eb-wallet b{font-size:19px}
+  .eb-board .fire{width:23px;height:23px}
+  .eb-board nav{gap:4px}
+  .eb-board nav button{height:46px;gap:5px}
+  .eb-board nav strong{font-size:17px;letter-spacing:.04em}
+  .eb-board nav span{font-size:14px}
+  .eb-board nav small{font-size:12px}
+  .eb-board nav svg{width:20px;height:20px}
+  .eb-board .tools{margin:3px 0 9px}
+  .eb-board .tools button{height:37px;font-size:13px}
+  .eb-board .eb-card{flex-direction:column;padding:16px 17px 14px;gap:12px;align-items:stretch;min-height:auto}
+  .eb-board .copy{gap:15px}
+  .eb-board .seal{width:48px;height:48px;font-size:50px}
+  .eb-board .text{flex:1}
+  .eb-board .meta{font-size:12px;gap:9px}
+  .eb-board h2{font-size:20px;margin:5px 0 5px}
+  .eb-board .text p{font-size:clamp(12px,3.56vw,14px)}
+  .eb-board [data-act=detail]{padding:5px 6px 5px 10px;top:-6px}
+  .eb-board .action{flex-direction:row;justify-content:space-between;gap:0}
+  .eb-board .eb-payment{flex:1;font-size:14px}
+  .eb-board .eb-primary{height:50px;width:55%;font-size:21px}
+}
+@media(max-width:365px),(max-height:660px){
+  .eb-board{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .eb-board header{row-gap:4px;padding-bottom:6px}
+  .eb-board .utilities{gap:5px}
+  .eb-board .utilities button{width:31px;height:31px}
+  .eb-board .emblem{width:23px;height:29px}
+  .eb-board h1{font-size:21px}
+  .eb-board .eb-wallet{padding-block:5px}
+  .eb-board .eb-wallet span{gap:3px}
+  .eb-board .eb-wallet b{font-size:16px}
+  .eb-board .fire{width:20px;height:20px}
+  .eb-board nav button{height:38px;gap:3px}
+  .eb-board nav strong{font-size:15px}
+  .eb-board nav svg{width:16px;height:16px}
+  .eb-board .tools{margin:2px 0 5px}
+  .eb-board .tools button{min-width:33px;height:32px;font-size:12px}
+  .eb-board .eb-next{padding:0 8px}
+  .eb-board .eb-overview{padding:0 10px}
+  .eb-board .eb-card{padding:11px 13px;gap:7px}
+  .eb-board .seal{width:38px;height:38px}
+  .eb-board .text p{font-size:12px}
+  .eb-board .meta{gap:5px}
+  .eb-board [data-act=detail]{padding:3px 5px 3px 8px;top:-5px}
+  .eb-board .meta span{gap:3px}
+  .eb-board h2{font-size:17px;margin:4px 0 3px}
+  .eb-board .eb-primary{height:43px;font-size:19px}
+}
+@keyframes eb-stream{to{stroke-dashoffset:32}}
+@keyframes eb-breathe{50%{scale:1.08;filter:brightness(1.3)}}
+@keyframes eb-float{0%{opacity:0}30%{opacity:.8}100%{transform:translate(14px,-80px);opacity:0}}
+@keyframes eb-pop{0%{scale:.85}34%{scale:1.3;filter:brightness(2.6) drop-shadow(0 0 15px var(--light))}}
+@keyframes eb-burst{from{opacity:1;scale:.38}to{opacity:0;scale:1.7;rotate:18deg}}
+@keyframes eb-spend{40%{scale:1.18;filter:brightness(1.7)}}
+.eb-board .fresh .gem{animation:eb-pop .6s ease-out}
+.eb-board .fresh:after{content:"";position:absolute;inset:-30%;background:url(../img/ui/growth_board/burst_rays.webp) center/contain no-repeat;animation:eb-burst .67s ease-out forwards;pointer-events:none}
+.eb-board .spent .fire{animation:eb-spend .5s ease-out}
+@media(prefers-reduced-motion:reduce){.eb-board *,.eb-board *:before,.eb-board *:after{animation:none!important;transition:none!important}.eb-board .fresh:after{display:none}}
+.eb-board .node.skill:is([data-status=available],[data-status=unlocked],.trail){filter:drop-shadow(0 0 .065em var(--glow)) drop-shadow(0 0 .12em var(--aura))}
+.eb-board .node[data-status=available] .gem img:not(.face){filter:brightness(1.18) drop-shadow(0 0 4px #ffbb50)}
+.eb-board .reward{position:absolute;top:6%;left:50%;translate:-50% 0;width:min(83%,360px);height:103px;pointer-events:none;
+  overflow:hidden;background:#191225;box-shadow:0 0 30px #06020ddd,0 0 10px #fbce7680;border:1px solid var(--gold);border-radius:10px;
+  display:flex;align-items:center;justify-content:flex-end;animation:eb-reward 2.3s both}
+.eb-board .reward img{position:absolute;inset:0 auto 0 0;width:85%;height:100%;object-fit:cover;object-position:left center;mask-image:linear-gradient(90deg,black 20%,transparent 85%)}
+.eb-board .reward div{position:relative;text-align:right;padding:15px;width:68%;text-shadow:0 1px 4px #100218}
+.eb-board .reward small{display:block;letter-spacing:.22em;margin-bottom:6px;color:var(--gold)}
+.eb-board .reward strong{font-size:20px}
+.eb-board .spark{position:absolute;width:.038em;height:.09em;border-radius:50%;background:var(--light);box-shadow:0 0 5px 1px var(--tint);animation:eb-scatter .68s ease-out both}
+@keyframes eb-reward{0%,100%{opacity:0;transform:translateY(-18px)}15%,85%{opacity:1;transform:none}}
+@keyframes eb-scatter{0%{transform:rotate(var(--angle)) translateY(.22em)}100%{transform:rotate(var(--angle)) translateY(.94em);opacity:0}}
+
+/* 地紋は全体表示でうっすら見せ、マスに寄るとさらに薄くする。 */
+.eb-board .eb-painting{mix-blend-mode:screen;pointer-events:none}
+/* 地紋の座標は100で1マス。どの盤も原点を中央の火に合わせる。 */
+.eb-board .motif{
+  position:absolute;opacity:.035;transition:opacity .3s;
+  width:calc(var(--cell)*11);height:calc(var(--cell)*11);
+  left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.5);
+  background:center/contain no-repeat}
+.eb-board .eb-map.overview .motif{opacity:.095}
+.eb-board[data-board=body] .motif{background-image:url("../img/ui/growth_board/motifs/dawn.svg");height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
+.eb-board[data-board=sense] .motif{background-image:url("../img/ui/growth_board/motifs/dragon.svg")}
+/* 輪の右下にある竜の目の周りだけ少し濃くする。 */
+.eb-board[data-board=sense] .eb-map.overview .motif{
+  opacity:.18;mask-image:radial-gradient(ellipse 24% 17% at 72% 78%,black 8%,#0008 100%)}
+.eb-board[data-board=wisdom] .motif{background-image:url("../img/ui/growth_board/motifs/tree.svg");top:calc(var(--cell)*-7)}
+.eb-board .eb-map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:#d5c7efae;stroke-width:3.2}
+.eb-board .mini .node{--size:.65em}
+.eb-board .mini .node.skill{--size:.77em}
+.eb-board .mini .gem:before{inset:1.75px}
+.eb-board .mini .node[aria-pressed=true] .cursor{inset:-.09em}
+.eb-board .tools .eb-learn{font-size:14px;gap:5px;padding:0 17px 0 13px;border-color:#e8c889;color:var(--gold);background:linear-gradient(#483044,#221427);box-shadow:inset 0 1px #ffdea52e,0 0 15px #f2b35725}
+.eb-board .eb-learn svg{width:12px}
+.eb-board .eb-next[aria-label]+.eb-learn{display:none}
+@media(max-width:740px){
+  .eb-board .eb-next{padding-inline:10px;gap:4px}
+  .eb-board .tools .eb-learn{font-size:13px;padding:0 11px 0 9px}
+  .eb-board .zoom button{min-width:35px}
+  .eb-board .eb-overview{padding:0 10px}
+}
+@media(max-width:365px){
+  .eb-board .tools .eb-learn{padding:0 8px;font-size:12px}
+  .eb-board .tools button{gap:3px}
+  .eb-board .eb-next{padding:0 8px}
+  .eb-board .eb-next svg+svg{display:none}
+  .eb-board .eb-overview{padding:0 7px}
+  .eb-board .zoom button{min-width:31px}
+}
+.eb-board .mini .node .gem:before{box-shadow:inset 0 0 0 1px #180b268c}
+.eb-board .mini .node .gem img:not(.face){width:68%;height:68%;opacity:.92}
+.eb-board .mini .node.skill .gem img{width:55%;height:55%}
+.eb-board .mini .node[data-status=unlocked] em{display:flex;font-size:.21em}
+.eb-board .mini .node[data-status=unlocked] em svg{width:1.05em;height:1.05em}
+.eb-board .eb-map .roads path{filter:drop-shadow(0 1px 2px #0e0320)}
+.eb-board .eb-map .roads :is(.lit,.route){filter:drop-shadow(0 0 5px var(--tint));stroke-width:5.5}
+.eb-board .eb-map .roads .near{stroke-width:4}
+
+/* 人のマス。会うまでは銀の錠、出会った人は金の額と本人の色で区別する。 */
+.eb-board .node.lesson.unknown{--size:.64em;--rim:#9189ab;--top:#342e4c;--base:#171527}
+.eb-board .clasp{width:53%;height:53%;color:#c9c4e1;filter:drop-shadow(0 1px 1px #050315)}
+.eb-board .node.unknown .gem:after{content:"";position:absolute;inset:5%;rotate:45deg;border:1px solid #9188ad96;border-radius:26%}
+.eb-board .node.unknown[aria-pressed=true] .clasp{color:var(--light)}
+.eb-board .eb-card.unknown .seal{background:#2a243c;box-shadow:0 0 0 3px #1d102a,0 0 0 4px #877fa1;border-color:#9590b3}
+.eb-board .eb-card.unknown .meta span,.eb-board .eb-card.unknown .eb-payment{color:#ccc7dc}
+.eb-board .node.lesson:not(.unknown){--size:.78em;--rim:#ffda8e}
+.eb-board .lesson:not(.unknown) .gem{background:#160e23}
+.eb-board .cameo{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 45% 70%,var(--accent),#21152c 84%);
+  box-shadow:0 0 .17em color-mix(in srgb,var(--accent) 55%,transparent)}
+.eb-board .cameo .face{border-radius:50%;width:94%;height:94%;object-fit:cover}
+.eb-board .cameo .mount{color:#ffe19b;width:128%;height:128%;position:absolute;stroke-width:2.6;filter:drop-shadow(0 1px 1px #381d11)}
+.eb-board .lesson[data-status=unlocked] .cameo{box-shadow:0 0 .2em var(--tint),0 0 .3em var(--tone)}
+.eb-board .lesson[data-status=unlocked] .mount{color:var(--light)}
+.eb-board .node.lesson:not(.unknown)[aria-pressed=true] .gem{scale:1.04}
+.eb-board .node.lesson:not(.unknown) .cursor{inset:-.12em}
+.eb-board .node.lesson[data-status=sealed] em,.eb-board .mini .node.lesson[data-status=unlocked] em{
+  display:grid;place-items:center;right:-6%;bottom:-6%;padding:0;font-size:.21em;width:1.45em;height:1.45em}
+.eb-board .node.lesson[data-status=sealed] em{color:#fff2dc;border-color:#e7c895;background:#2e233c}
+.eb-board .node.lesson[data-status=sealed] em svg{width:1em;height:1em;stroke-width:2.6}
+.eb-board .eb-card.character,.eb-board .reward.character,.eb-board .bond{
+  border-color:#ffda88;
+  background:radial-gradient(ellipse at left top,color-mix(in srgb,var(--accent) 28%,transparent),transparent 63%),linear-gradient(116deg,#322038,#181125 58%,#30203b)}
+.eb-board .eb-card.character:before{border-color:#f8cd874f}
+.eb-board .character .seal{width:84px;height:84px;box-shadow:none;border:0}
+.eb-board .character .seal:before{display:none}
+.eb-board .character .seal img{filter:none}
+.eb-board .character .copy{gap:24px}
+.eb-board .character .meta{color:var(--accent)}
+.eb-board .character h2{text-shadow:0 1px 5px #0d061e;color:#ffebbb}
+.eb-board .character[data-status=sealed] .meta span{color:#ffcbcb}
+.eb-board .bond{margin:16px 0 12px;min-height:115px;padding:12px 5px 12px 42%;position:relative;
+  border:1px solid #ffda8880;border-radius:12px;overflow:hidden;text-align:center;display:grid;align-items:center}
+.eb-board .bond .face,.eb-board .reward.character img.face{
+  position:absolute;width:43%;height:100%;bottom:0;left:0;top:auto;
+  object-fit:contain;object-position:center bottom;mask-image:linear-gradient(to right,#000 88%,transparent);filter:drop-shadow(2px 2px 10px #0d062a)}
+.eb-board .bond strong{font-size:24px;display:block;margin:0 0 5px;color:var(--accent)}
+.eb-board .bond span{display:block;color:var(--gold);font-size:14px}
+.eb-board .bond .hearts{font-size:18px;letter-spacing:.1em}
+.eb-board .hearts b{color:#685872}
+.eb-board .hearts .lit{color:#ff99aa;text-shadow:0 0 6px #ed508a77}
+.eb-board .reward.character{width:min(92%,395px);height:115px}
+.eb-board .reward.character div{padding:12px 16px 12px 0;width:60%}
+.eb-board .reward.character small{color:var(--accent);letter-spacing:.04em}
+.eb-board .reward.character strong{font-size:clamp(16px,5.2vw,21px)}
+.eb-board .reward.character:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 38%,#fff5d05e,transparent 62%);animation:eb-glint 1s both}
+@keyframes eb-glint{from{translate:-100%}to{translate:100%}}
+@media(max-width:740px){
+  .eb-board .character .seal{width:62px;height:62px}
+  .eb-board .character .copy{gap:17px}
+  .eb-board .character .meta{gap:6px}
+}
+@media(max-width:365px),(max-height:660px){
+  .eb-board .character .seal{width:46px;height:46px}
+  .eb-board .character .copy{gap:13px}
+  .eb-board .character .meta{gap:4px}
+  .eb-board .reward.character{height:90px}
+}
+
+/* 本編でだけ加わる「戻る」と組み直し・既存案内。大きな外枠パッドは使わない。 */
+.eb-board.eb-main { height: auto; min-width: 0; isolation: isolate; }
+.eb-board.eb-main > header { width: min(94%, 600px); }
+.eb-board .eb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.eb-board.eb-main .eb-tabs { width: min(94%, 630px); }
+.eb-board .eb-ready { width: 5px; height: 5px; border-radius: 50%; background: var(--tint); position: absolute; right: 10px; top: 7px; opacity: .85; }
+.eb-board .eb-nodes { position: absolute; inset: 0; width: 0; height: 0; }
+.eb-board .gem .vb-ico { filter: none; }
+.eb-board .gem .cameo img { filter: none; }
+.eb-board .node.vb-node { margin: 0; padding: 0; transform: translate(-50%, -50%); }
+.eb-board .node.vb-node:before,.eb-board .node.vb-node:after { display: none; }
+.eb-board .node.fresh:after { display: block; }
+.eb-board .node.vb-node[aria-pressed=true] { z-index: 2; }
+.eb-board .gem .vb-image-fallback { position: absolute; font-size: .24em; color: var(--cream); }
+.eb-board .tools .eb-next { padding: 0 13px; }
+.eb-board .eb-card.vb-card { margin: 0; height: auto; overflow: visible; width: min(94%,788px); }
+.eb-board .eb-state { display: contents; }
+.eb-board .eb-card .seal .vb-art { background: none; box-shadow: none; border: 0; width: 100%; height: 100%; }
+.eb-board .eb-card .seal .vb-art img { width: 60%; height: 60%; }
+.eb-board .eb-card .seal .cameo img { width: 94%; height: 94%; }
+.eb-board .eb-card .seal .vb-art > .clasp { width: 53%; height: 53%; }
+.eb-board .eb-card .text .vb-effect { color:#f4ebf8;font-size:clamp(12px,3.56vw,14px);font-weight:500;line-height:1.42; }
+.eb-board .eb-card .meta .vb-chip { height: auto; padding: 0; border: 0; border-radius: 0; background: none; font: inherit; color: var(--gold); box-shadow: none; }
+.eb-board .eb-card .meta { padding-right: 48px; flex-wrap: wrap; row-gap: 1px; }
+.eb-board .eb-card .text h2 { line-height: 1.2; overflow-wrap: anywhere; }
+.eb-board .eb-card .eb-payment .vb-price { font-size: 14px; height: auto; }
+.eb-board .eb-card .eb-payment .vb-price img { width: 20px; height: 20px; }
+.eb-board .eb-card .eb-payment { flex-wrap: wrap; align-content: center; min-width: 0; height: auto; min-height: 24px; }
+.eb-board .eb-card .eb-payment .eb-hint { color: #dfcbe4; font-size: 12px; font-weight: 700; line-height: 1.38; }
+.eb-board .eb-card .eb-price { gap: 4px; color: var(--gold); }
+.eb-board .eb-card .eb-price b { font: 700 19px Georgia, serif; }
+.eb-board .eb-card .eb-undo { font-size: 12px; text-decoration: underline; padding: 4px 6px; }
+.eb-board .eb-tutorial-actions { display: flex; gap: 8px; margin-top: 8px; }
+.eb-board .eb-tutorial-actions button { pointer-events: auto; min-height: 38px; padding-inline: 8px; border: 1px solid var(--edge); border-radius: 9px; color: var(--gold); background:#361e44; white-space: normal; }
+.eb-board .vb-sheet-card { width: min(100%, 450px); }
+.eb-board .vb-sheet-card [data-act=detail] { position: static; }
+.eb-board .vb-detail .vb-art img,.eb-board .vb-perk img { pointer-events: none; }
+.eb-board .vb-sheet-card .vb-btn { color: var(--cream); }
+.eb-board .vb-sheet-card .vb-btn.primary { color: #6b3210; }
+.eb-board .vb-tut { max-height: 70%; overflow: auto; }
+.eb-board .vb-pops { width: 0; height: 0; }
+
+@media (min-width:741px) {
+  /* PCでも縦の舞台自体は細長い。画面幅だけを基準に財布を題字へ重ねない。 */
+  .eb-board.eb-main > header { display:grid; grid-template-columns:1fr auto; row-gap:9px; padding-block:0 10px; }
+  .eb-board.eb-main .eb-wallet { position:relative; translate:none; left:auto; grid-area:2 / 1 / 3 / 3; justify-content:space-evenly; padding:9px 0; }
+  .eb-board.eb-main .eb-wallet span { padding:0; justify-content:center; flex:1; }
+  .eb-board.eb-main .eb-card.vb-card { flex-direction:column; align-items:stretch; padding:16px 17px 14px; min-height:auto; }
+  .eb-board.eb-main .action { flex-direction:row; justify-content:space-between; }
+  .eb-board.eb-main .eb-primary { width:55%; height:50px; }
+}
+@media (max-width:365px), (max-height:660px) {
+  .eb-board.eb-main .eb-card .meta { padding-right: 43px; }
+  .eb-board.eb-main .eb-card .eb-payment .vb-price { font-size:12px; }
+  .eb-board .eb-card .text .vb-effect { font-size:12px; font-weight:700; }
+}

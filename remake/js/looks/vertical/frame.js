@@ -17,6 +17,7 @@ export const ICONS = {
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   save: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
   list: '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r="1.3" class="f"/><circle cx="4.5" cy="12" r="1.3" class="f"/><circle cx="4.5" cy="17" r="1.3" class="f"/>',
+  briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 12q10 4 20 0M12 13v3"/>',
   bag: '<path d="M5 10a7 7 0 0 1 14 0v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/><rect x="8" y="12" width="8" height="6" rx="1.5"/>',
   growth: '<path d="M12 14V9M5 15v-4h14v4"/><circle cx="12" cy="5.5" r="2.5"/><rect x="2.5" y="15" width="5" height="5" rx="1"/><rect x="9.5" y="15" width="5" height="5" rx="1"/><rect x="16.5" y="15" width="5" height="5" rx="1"/>',
   wide: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
@@ -336,7 +337,6 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const art = node?.querySelector(":scope > svg.scene-art");
   const wideStage = node?.dataset.sceneBg === "bg_tournament_stage.png" && (dialogueId === "ch1_tournament_opening" || wideTournamentStage);
   const kemuriya = node?.dataset.sceneBg === "kemurikusa.png" && (dialogueId === "ch1_naru_first" || dialogueId === "ch1_naru_promise");
-  const edenFirstVisit = node?.dataset.sceneBg === "bg_eden_shop.png" && dialogueId === "ch1_adam_first";
   // 共通の静止背景と地図の下地は絵ではない。紋様の data URI を絵として写さず、共通の暗色として写す（紫タイル廃止）。
   const plain = node?.classList.contains("common") ? "common" : node?.classList.contains("map-fallback") ? "map-fallback" : "";
   const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
@@ -347,21 +347,26 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
+  // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景・台の寄りには重ねない。
+  const weather = !black && !plain && !holdingHose && node?.matches("#bg > .bg-img:last-child")
+    ? document.getElementById("weather") : null;
+  const showRain = weather?.childElementCount && !weather.hidden
+    && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
+  const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";
   const screenSig = art?.querySelector("g.cinema-screen")?.dataset.scene || ""; // 映画館の紙芝居の場面が替わったら写し直す
-  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${edenFirstVisit},${holdingHose}|${boxSig}|${screenSig}`;
+  const sig = `${url}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${wideStage},${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
   layer.classList.toggle("wide-stage", wideStage);
   layer.classList.toggle("kemuriya", kemuriya);
-  layer.classList.toggle("eden-first-visit", edenFirstVisit);
   layer.classList.toggle("common", plain === "common");
   layer.classList.toggle("map-fallback", plain === "map-fallback");
   if (url) {
     layer.style.backgroundImage = `url("${url}")`;
     // ドット絵の背景は縦の構図を中央に描いてあるので、ケムリヤの右寄せ（79%）は元の絵のときだけ
     const kemuriyaX = kemuriya && !/\/backgrounds\/dot\//.test(url) ? 79 : focusX;
-    if (!edenFirstVisit) layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
+    layer.style.backgroundPosition = `${kemuriyaX}% ${focusY}%`;
   }
   if (art) {
     const copy = art.cloneNode(true);
@@ -394,6 +399,17 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
   host.replaceChildren(layer);
+  if (showRain) {
+    const rain = weather.cloneNode(true);
+    rain.removeAttribute("id");
+    rain.classList.add("vt-weather");
+    // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
+    if (weather.dataset.mode === "indoor") {
+      rain.style.setProperty("--glass-x", `${focusX}%`);
+      rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
+    }
+    host.append(rain);
+  }
   return url;
 }
 

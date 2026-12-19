@@ -1,91 +1,90 @@
 {
   "id": "regular-mail",
-  "version": 2,
-  "title": "月夜の常連郵便",
-  "subtitle": "サイと常連が届ける、宛名のにじんだ手紙",
-  "author": "灯森こはる",
-  "collection": "常連卓 02",
+  "version": 3,
+  "title": "眠りの城の常連煙屋",
+  "subtitle": "サイと常連が探す、姫を起こす香り",
+  "author": "",
+  "collection": "船灯文庫・小さな卓の冒険 03",
   "duration": "約10分",
-  "premise": "時計坂の町の夜番に、郵便猫ミトンが手紙を持ってきた。にじんだ宛名で読めるのは「月のよく見える家」だけ。心当たりを探しに、町を歩こう。",
+  "premise": "茨に閉ざされた城で、姫も城の人も眠り続けている。従者ローランに頼まれた旅の煙屋たちは、姫を起こす香りを探す。けれど、姫は自分で眠ることを選んだらしい。",
   "fiction": {
-    "town": "時計坂の町",
-    "shop": "夜番の詰所",
-    "traveler": "郵便猫ミトン"
+    "town": "茨の城",
+    "shop": "城下の煙屋",
+    "traveler": "従者ローラン"
   },
   "cast": [
     {
       "id": "sai",
       "part": "GM",
-      "role": "案内と、郵便猫ミトン",
+      "role": "案内と、従者ローラン",
       "color": "#b8a3cc",
-      "costumeRole": "mitten",
-      "costumeSpeaker": "郵便猫ミトン",
+      "costumeRole": "attendant",
+      "costumeSpeaker": "従者ローラン",
       "extraCostumes": {
-        "灯台守のおじいさん": "keeper",
-        "遠い町の子": "child",
-        "屋根裏の絵描き": "painter"
+        "庭師のおじいさん": "gardener",
+        "料理番の親方": "cook"
       }
     },
     {
       "id": "hajime",
       "part": "PLAYER",
-      "role": "{pc}／時計坂の夜番",
+      "role": "{pc}／新米の煙屋",
       "color": "#89bbc4",
       "ability": "ひらめき",
       "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
-        "name": "ピム",
-        "title": "新米の夜番",
+        "name": "トーマ",
+        "title": "新米の煙屋",
         "stats": {
           "eye": 3,
           "hand": 2,
           "talk": 4,
           "nerve": 2
         },
-        "trait": "町の道なら覚えた。夜の見回りは、まだ少しどきどきする"
+        "trait": "香りの調合は覚えたて。お客の話を聞くのは得意"
       }
     },
     {
       "id": "regulara",
       "part": "PLAYER",
-      "role": "{pc:regulara}／灯りともし",
+      "role": "{pc:regulara}／旅の吟遊詩人",
       "color": "#dab978",
-      "ability": "灯りの段取り",
-      "abilityText": "配達の支度をするとき、判定に一度だけ＋7",
+      "ability": "香りの段取り",
+      "abilityText": "香りの支度をするとき、判定に一度だけ＋7",
       "abilityType": "prepare",
       "sheet": {
-        "name": "ユラ",
-        "title": "灯りともし",
+        "name": "ミラ",
+        "title": "旅の吟遊詩人",
         "stats": {
           "eye": 3,
           "hand": 4,
           "talk": 2,
           "nerve": 2
         },
-        "trait": "町の灯りを守る夜番。暗い道にも目が利く",
-        "likes": "町の灯り"
+        "trait": "旅の噂を歌にして回る。眠る城の歌は、まだ無い",
+        "likes": "旅先の広場"
       }
     },
     {
       "id": "regularb",
       "part": "PLAYER",
-      "role": "{pc:regularb}／鐘つき",
+      "role": "{pc:regularb}／騎士気取りの奇術師",
       "color": "#c9463a",
-      "ability": "鐘の口上",
-      "abilityText": "手紙を渡すとき、判定に一度だけ＋7",
+      "ability": "奇術の口上",
+      "abilityText": "姫に声をかけるとき、判定に一度だけ＋7",
       "abilityType": "serve",
       "sheet": {
-        "name": "レオン",
-        "title": "鐘つき",
+        "name": "ルシアン",
+        "title": "騎士気取りの奇術師",
         "stats": {
           "eye": 2,
           "hand": 2,
           "talk": 4,
           "nerve": 3
         },
-        "trait": "時計塔の鐘をつく。鐘の音と同じくらい、言葉も大きい",
-        "likes": "鐘の響き"
+        "trait": "袖から花を出す奇術師。騎士の名乗りは自己流",
+        "likes": "拍手"
       }
     }
   ],
@@ -93,8 +92,8 @@
   "listen": "trpg_regular_mail_listen",
   "checks": {
     "listen": {
-      "title": "ミトンの話を聞く",
-      "hint": "選んだ行動で判定します。成功すると、ミトンにもう一つ質問できます。",
+      "title": "ローランの話を聞く",
+      "hint": "宣言した煙屋の能力で判定。結果にかかわらず、話の続きを聞けます。",
       "success": "trpg_regular_mail_listen_success",
       "mixed": "trpg_regular_mail_listen_mixed",
       "trouble": "trpg_regular_mail_listen_trouble",
@@ -104,8 +103,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "しゃがんで、目線を合わせる",
-          "detail": "{pc}がミトンの前にしゃがみ、ゆっくり話を聞く",
+          "label": "椅子をすすめて、話を聞く",
+          "detail": "{pc}がローランを店先に座らせ、ゆっくり話を聞く",
           "declare": "trpg_regular_mail_declare_listen_talk"
         },
         {
@@ -113,8 +112,8 @@
           "actor": "regulara",
           "sheet": "regulara",
           "stat": "eye",
-          "label": "灯りを寄せて、宛名を見る",
-          "detail": "{pc:regulara}が灯りを近づけ、にじんだ宛名をよく見る",
+          "label": "ローランの手もとを見る",
+          "detail": "{pc:regulara}が、ローランの手もとと服についた茨をよく見る",
           "declare": "trpg_regular_mail_declare_listen_look"
         },
         {
@@ -122,15 +121,15 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "talk",
-          "label": "大げさに、郵便猫を歓迎する",
-          "detail": "{pc:regularb}が帽子を取り、ミトンを詰所へ迎え入れる",
+          "label": "騎士の礼で、従者を迎える",
+          "detail": "{pc:regularb}が膝をつき、ローランを店に迎える",
           "declare": "trpg_regular_mail_declare_listen_greet"
         }
       ]
     },
     "prepare": {
-      "title": "配達の支度をする",
-      "hint": "宣言した夜番の能力で判定。届ける道と包み方を、一つの配達にします。",
+      "title": "目覚めの香りを支度する",
+      "hint": "宣言した煙屋の能力で、香りと水煙管の支度を判定します。",
       "success": "trpg_regular_mail_prepare_success",
       "mixed": "trpg_regular_mail_prepare_mixed",
       "trouble": "trpg_regular_mail_prepare_trouble",
@@ -141,8 +140,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "自分の手で、手紙を包む",
-          "detail": "{pc}が選んだ包み方で、丁寧に手紙を整える",
+          "label": "自分の手で、香りを調える",
+          "detail": "{pc}が選んだ香りを、丁寧に調える",
           "declare": "trpg_regular_mail_declare_prepare_self"
         },
         {
@@ -151,7 +150,7 @@
           "sheet": "regulara",
           "stat": "hand",
           "label": "{pc:regulara}が支度を整える",
-          "detail": "道具と道順を、手早くそろえる",
+          "detail": "道具と炭を、手早くそろえる",
           "declare": "trpg_regular_mail_declare_prepare_plan"
         },
         {
@@ -159,15 +158,15 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "nerve",
-          "label": "届ける道を、先に見てくる",
-          "detail": "{pc:regularb}が夜道をひと足先に確かめる",
+          "label": "寝室の様子を、先に見てくる",
+          "detail": "{pc:regularb}が茨の廊下をひと足先に確かめる",
           "declare": "trpg_regular_mail_declare_prepare_scout"
         }
       ]
     },
     "serve": {
-      "title": "手紙を届ける",
-      "hint": "宣言した夜番の能力で判定。どの出目でも結末へ進みます。",
+      "title": "姫に声をかける",
+      "hint": "宣言した煙屋の能力で判定。どの出目でも結末へ進みます。",
       "success": "trpg_regular_mail_serve_success",
       "mixed": "trpg_regular_mail_serve_mixed",
       "trouble": "trpg_regular_mail_serve_trouble",
@@ -178,8 +177,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "ミトンから手紙を預かる",
-          "detail": "{pc}がミトンに合図をして、手紙を渡す役を引き受ける",
+          "label": "姫に、声をかける",
+          "detail": "{pc}が選んだ声のかけ方を、姫のそばで試す",
           "declare": "trpg_regular_mail_declare_serve_word"
         },
         {
@@ -187,8 +186,8 @@
           "actor": "regulara",
           "sheet": "regulara",
           "stat": "eye",
-          "label": "渡す時を、見はからう",
-          "detail": "{pc:regulara}が窓の灯りを見て、ちょうどいい時を待つ",
+          "label": "目覚めの時を、見はからう",
+          "detail": "{pc:regulara}が香りの満ちる時を待つ",
           "declare": "trpg_regular_mail_declare_serve_wait"
         },
         {
@@ -196,15 +195,15 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "talk",
-          "label": "ミトンと渡し方を打ち合わせる",
-          "detail": "{pc:regularb}がミトンに、誰がいつ動くかを伝える",
+          "label": "声をかける前に、ひと言添える",
+          "detail": "{pc:regularb}が眠る姫に、短い口上を添える",
           "declare": "trpg_regular_mail_declare_serve_speech"
         }
       ]
     },
     "twist": {
-      "title": "飛ばされた手紙を追う",
-      "hint": "宣言した夜番の能力で判定。どの出目でも物語は続きます。",
+      "title": "扉をふさぐ茨を抜ける",
+      "hint": "宣言した煙屋の能力で判定。どの出目でも物語は続きます。",
       "success": "trpg_regular_mail_twist_success",
       "mixed": "trpg_regular_mail_twist_mixed",
       "trouble": "trpg_regular_mail_twist_trouble",
@@ -214,8 +213,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "先頭で、風の中へ飛びだす",
-          "detail": "{pc}が風に向かって駆けだし、手紙を追う",
+          "label": "先頭で、茨の前に踏みだす",
+          "detail": "{pc}が茨の前に立ち、扉への道を探す",
           "declare": "trpg_regular_mail_declare_twist_dash"
         },
         {
@@ -223,64 +222,64 @@
           "actor": "regulara",
           "sheet": "regulara",
           "stat": "hand",
-          "label": "縄と網を、手早く配る",
-          "detail": "{pc:regulara}が詰所の道具を、みんなに手渡す",
+          "label": "手早く茨をほどく",
+          "detail": "{pc:regulara}が絡んだ茨を一本ずつほどく",
           "declare": "trpg_regular_mail_declare_twist_tools"
         },
         {
-          "id": "twist_call",
+          "id": "twist_speech",
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "talk",
-          "label": "町の窓に、呼びかける",
-          "detail": "{pc:regularb}が窓から顔を出した人に、手紙の行方を聞く",
-          "declare": "trpg_regular_mail_declare_twist_call"
+          "label": "茨に向かって、口上を述べる",
+          "detail": "{pc:regularb}が通してほしいと茨に語りかける",
+          "declare": "trpg_regular_mail_declare_twist_speech"
         }
       ]
     }
   },
   "spots": [
     {
-      "id": "bag",
-      "label": "郵便鞄",
-      "short": "鞄",
-      "x": 52,
-      "y": 82
+      "id": "gate",
+      "label": "茨の門",
+      "short": "門",
+      "x": 14,
+      "y": 72
     },
     {
-      "id": "clock",
-      "label": "時計塔",
-      "short": "時計塔",
-      "x": 27,
-      "y": 16
+      "id": "hall",
+      "label": "宴の広間",
+      "short": "広間",
+      "x": 40,
+      "y": 56
     },
     {
-      "id": "roof",
-      "label": "屋根の上",
-      "short": "屋根",
+      "id": "tower",
+      "label": "塔の糸車",
+      "short": "糸車",
+      "x": 24,
+      "y": 18
+    },
+    {
+      "id": "garden",
+      "label": "薔薇の庭",
+      "short": "庭",
+      "x": 82,
+      "y": 74
+    },
+    {
+      "id": "kitchen",
+      "label": "城の厨房",
+      "short": "厨房",
       "x": 62,
-      "y": 25
+      "y": 44
     },
     {
-      "id": "bridge",
-      "label": "川の橋",
-      "short": "橋",
-      "x": 86,
-      "y": 58
-    },
-    {
-      "id": "bakery",
-      "label": "パン屋の窓",
-      "short": "パン屋",
-      "x": 13,
-      "y": 45
-    },
-    {
-      "id": "board",
-      "label": "掲示板",
-      "short": "掲示板",
-      "x": 38,
-      "y": 47
+      "id": "bedroom",
+      "label": "姫の寝室",
+      "short": "寝室",
+      "x": 72,
+      "y": 20
     }
   ],
   "consult": {
@@ -289,2610 +288,360 @@
   },
   "hypotheses": [
     {
-      "id": "keeper",
-      "label": "丘の灯台守へ",
-      "description": "毎晩、町に灯りをともすおじいさんへの手紙。",
-      "discussion": "trpg_regular_mail_discuss_keeper"
+      "id": "stay",
+      "label": "時を止めておきたい",
+      "description": "城のだれも、いなくならないように。姫は城ごと眠らせた。",
+      "discussion": "trpg_regular_mail_discuss_stay"
     },
     {
-      "id": "child",
-      "label": "引っ越した子へ",
-      "description": "遠くの町へ越していった子どもへの手紙。",
-      "discussion": "trpg_regular_mail_discuss_child"
+      "id": "dream",
+      "label": "夢の庭にいたい",
+      "description": "夢の薔薇の庭が、起きると消えてしまう。",
+      "discussion": "trpg_regular_mail_discuss_dream"
     },
     {
-      "id": "painter",
-      "label": "ミトンを描いた人へ",
-      "description": "ミトン自身が書いた、絵描きへのお礼の手紙。",
-      "discussion": "trpg_regular_mail_discuss_painter"
+      "id": "name",
+      "label": "名前で呼ばれたい",
+      "description": "『姫様』ではなく、名前で呼んでくれる人を待っている。",
+      "discussion": "trpg_regular_mail_discuss_name"
     }
   ],
   "preparation": "trpg_regular_mail_preparation",
   "serving": "trpg_regular_mail_serving",
   "options": {
-    "route": [
+    "aroma": [
       {
-        "id": "roof",
-        "label": "屋根の道",
-        "description": "ミトンが教えてくれた、屋根づたいの近道。",
-        "response": "trpg_regular_mail_choice_route_roof"
+        "id": "rose",
+        "label": "薔薇",
+        "description": "庭いちばんの赤い薔薇。甘く、少しだけ切ない香り。",
+        "response": "trpg_regular_mail_choice_aroma_rose"
       },
       {
-        "id": "river",
-        "label": "川沿いの道",
-        "description": "川下の町まで、土手づたいに歩く。",
-        "response": "trpg_regular_mail_choice_route_river"
+        "id": "lavender",
+        "label": "ラベンダー",
+        "description": "野に咲く紫の花。落ち着いた、静かな香り。",
+        "response": "trpg_regular_mail_choice_aroma_lavender"
       },
       {
-        "id": "stairs",
-        "label": "坂の階段",
-        "description": "百段をのぼって、丘の上へ向かう道。",
-        "response": "trpg_regular_mail_choice_route_stairs"
+        "id": "honey",
+        "label": "はちみつ菓子",
+        "description": "宴の夜に焼いた菓子の、甘くあたたかい香り。",
+        "response": "trpg_regular_mail_choice_aroma_honey"
       }
     ],
-    "wrap": [
+    "place": [
       {
-        "id": "wax",
-        "label": "封蝋",
-        "description": "封を赤い蝋で留め、月の印を押す。",
-        "response": "trpg_regular_mail_choice_wrap_wax"
-      },
-      {
-        "id": "flower",
-        "label": "押し花",
-        "description": "丘に咲く青い花の押し花を、封筒に添える。",
-        "response": "trpg_regular_mail_choice_wrap_flower"
-      },
-      {
-        "id": "bell",
-        "label": "小さな鈴",
-        "description": "封筒の外に、ミトンの首輪と同じ鈴を結ぶ。",
-        "response": "trpg_regular_mail_choice_wrap_bell"
-      }
-    ],
-    "handover": [
-      {
-        "id": "hand",
-        "label": "手渡し",
-        "description": "顔を見て、まっすぐ渡す。",
-        "response": "trpg_regular_mail_choice_handover_hand"
+        "id": "pillow",
+        "label": "枕もと",
+        "description": "姫のすぐそばで、香りを近くに届ける。",
+        "response": "trpg_regular_mail_choice_place_pillow"
       },
       {
         "id": "window",
-        "label": "窓辺にそっと置く",
-        "description": "起こさないように。朝、見つけてもらう。",
-        "response": "trpg_regular_mail_choice_handover_window"
+        "label": "庭の見える窓辺",
+        "description": "窓を開けて、庭の風と一緒に香りを流す。",
+        "response": "trpg_regular_mail_choice_place_window"
       },
       {
-        "id": "song",
-        "label": "歌と一緒に",
-        "description": "ミトンの歌を添えて、手紙を渡す。",
-        "response": "trpg_regular_mail_choice_handover_song"
+        "id": "hall",
+        "label": "宴の広間",
+        "description": "眠る城の人たちのいる広間から、城じゅうへ流す。",
+        "response": "trpg_regular_mail_choice_place_hall"
+      }
+    ],
+    "call": [
+      {
+        "id": "name",
+        "label": "名前を呼ぶ",
+        "description": "『姫様』ではなく、名前で呼びかける。",
+        "response": "trpg_regular_mail_choice_call_name"
+      },
+      {
+        "id": "morning",
+        "label": "『おはよう』と言う",
+        "description": "いつもの朝のように、挨拶をする。",
+        "response": "trpg_regular_mail_choice_call_morning"
+      },
+      {
+        "id": "wait",
+        "label": "そばで静かに待つ",
+        "description": "声はかけない。香りの中で、目覚めを待つ。",
+        "response": "trpg_regular_mail_choice_call_wait"
       }
     ],
     "tactic": [
       {
-        "id": "run",
-        "label": "走って追いかける",
-        "description": "坂を駆けて、落ちてくるところを待つ。",
-        "response": "trpg_regular_mail_choice_tactic_run"
+        "id": "smoke",
+        "label": "煙を通す",
+        "description": "水煙管の煙を、茨のすき間に流す。",
+        "response": "trpg_regular_mail_choice_tactic_smoke"
       },
       {
-        "id": "kite",
-        "label": "凧で捕まえる",
-        "description": "詰所の古い凧を上げ、糸に手紙を引っかける。",
-        "response": "trpg_regular_mail_choice_tactic_kite"
+        "id": "gardener",
+        "label": "庭師に頼む",
+        "description": "茨の扱いを知る、庭師のおじいさんを呼ぶ。",
+        "response": "trpg_regular_mail_choice_tactic_gardener"
       },
       {
-        "id": "bird",
-        "label": "夜の鳥に頼む",
-        "description": "時計塔のふくろうに、ひと声かける。",
-        "response": "trpg_regular_mail_choice_tactic_bird"
+        "id": "ask",
+        "label": "茨にお願いする",
+        "description": "通してほしいと、茨に向かって声をかける。",
+        "response": "trpg_regular_mail_choice_tactic_ask"
       }
     ]
   },
   "profiles": [
     {
-      "id": "keeper",
-      "ending": "lamp",
-      "arrival": "読めるのは『月のよく見える家』です。灯りの油のにおいが、少しします",
+      "id": "stay",
+      "ending": "morning",
+      "arrival": "眠る前の晩、姫様は『みんな、ずっとこのままがいい』と",
       "likes": {
-        "route": [
-          "stairs"
+        "aroma": [
+          "honey"
         ],
-        "wrap": [
-          "wax"
+        "place": [
+          "hall"
         ],
-        "handover": [
-          "hand"
+        "call": [
+          "morning"
         ]
       },
       "evidence": {
-        "bag": {
-          "title": "たくさんの字",
-          "text": "封が浮いて見えた紙の端には、大小さまざまな字。何人かで書いた手紙らしい。",
-          "lines": "trpg_regular_mail_keeper_bag"
+        "gate": {
+          "title": "内側へ伸びた茨",
+          "text": "門の茨は、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
+          "lines": "trpg_regular_mail_stay_gate"
         },
-        "clock": {
-          "title": "九つの鐘と、丘の灯り",
-          "text": "時計塔の鐘が九つ鳴ると、丘の上の灯台に灯りがともる。丘へは、坂の階段で百段。",
-          "lines": "trpg_regular_mail_keeper_clock"
+        "hall": {
+          "title": "送り出しの宴",
+          "text": "広間は宴の途中のまま。飾り文字は『明日旅立つ、騎士団長に』。",
+          "lines": "trpg_regular_mail_stay_hall"
         },
-        "roof": {
-          "title": "町でいちばん高い窓",
-          "text": "屋根の上から見える窓では、丘の灯台のてっぺんがいちばん高い。",
-          "lines": "trpg_regular_mail_keeper_roof"
+        "tower": {
+          "title": "真夜中前の時計",
+          "text": "塔の時計は、真夜中の少し前で止まっている。日付が変われば旅立ちの日だった。",
+          "lines": "trpg_regular_mail_stay_tower"
         },
-        "bridge": {
-          "title": "言いそびれたお礼",
-          "text": "橋の下の船頭たちは、丘の灯りを目印に帰ってくる。『顔を見て礼を言いそびれてる』と笑う。",
-          "lines": "trpg_regular_mail_keeper_bridge"
+        "garden": {
+          "title": "同じ顔ぶれ",
+          "text": "庭師いわく、姫は毎年『来年も、同じ顔ぶれで薔薇を見たい』と言っていた。",
+          "lines": "trpg_regular_mail_stay_garden"
         },
-        "bakery": {
-          "title": "ひとつだけのパン",
-          "text": "丘のおじいさんは毎晩パンを一つ買う。パン屋の主人とは挨拶を交わすくらい。",
-          "lines": "trpg_regular_mail_keeper_bakery"
+        "kitchen": {
+          "title": "全員分の菓子",
+          "text": "厨房には、はちみつ菓子が焼きかけのまま。料理番の寝言は『全員分あるよ』。",
+          "lines": "trpg_regular_mail_stay_kitchen"
         },
-        "board": {
-          "title": "赤い封蝋の貼り紙",
-          "text": "灯台守の署名がある古い貼り紙。赤い封蝋に、月の印が押してある。",
-          "lines": "trpg_regular_mail_keeper_board"
+        "bedroom": {
+          "title": "欠けていない似顔絵",
+          "text": "姫の机に、城の人たち全員の小さな似顔絵。一人も欠けていない。",
+          "lines": "trpg_regular_mail_stay_bedroom"
         }
       },
       "answers": {
-        "where": {
-          "title": "渡し場の船頭たち",
-          "text": "坂の下の渡し場で、船頭たちがみんなで書いた手紙を預かった。",
-          "lines": "trpg_regular_mail_ask_keeper_where"
+        "night": {
+          "title": "旅立ちの前の晩",
+          "text": "騎士団長が旅立つ前の晩、宴の途中で城じゅうが眠った。",
+          "lines": "trpg_regular_mail_ask_stay_night"
         },
-        "moon": {
-          "title": "町でいちばん高いところ",
-          "text": "月のよく見える家は、坂の階段をずっとのぼった先にあるらしい。",
-          "lines": "trpg_regular_mail_ask_keeper_moon"
+        "princess": {
+          "title": "みんなを覚えている姫",
+          "text": "姫は、城のだれの好物も覚えていた。",
+          "lines": "trpg_regular_mail_ask_stay_princess"
         },
-        "smudge": {
-          "title": "川のしぶき",
-          "text": "渡し場で、川のしぶきがかかって宛名がにじんだ。",
-          "lines": "trpg_regular_mail_ask_keeper_smudge"
+        "thorns": {
+          "title": "内側へ伸びた茨",
+          "text": "茨は、城の外ではなく内側へ伸びた。",
+          "lines": "trpg_regular_mail_ask_stay_thorns"
         },
-        "mitten": {
-          "title": "帰り道の目印",
-          "text": "ミトンは毎晩、丘の灯りを目印に帰ってくる。",
-          "lines": "trpg_regular_mail_ask_keeper_mitten"
+        "rose": {
+          "title": "厩にいた従者",
+          "text": "ローランは騎士団長の馬の支度で、城の外の厩にいた。",
+          "lines": "trpg_regular_mail_ask_stay_rose"
         }
       }
     },
     {
-      "id": "child",
-      "ending": "far-window",
-      "arrival": "読めるのは『月のよく見える家』です。小さな子の、丸い字です",
+      "id": "dream",
+      "ending": "garden",
+      "arrival": "姫様は、眠りながら微笑んでおいでです。薔薇の香りがします",
       "likes": {
-        "route": [
-          "river"
+        "aroma": [
+          "rose"
         ],
-        "wrap": [
-          "flower"
-        ],
-        "handover": [
+        "place": [
           "window"
+        ],
+        "call": [
+          "wait"
         ]
       },
       "evidence": {
-        "bag": {
-          "title": "故郷の押し花",
-          "text": "封筒から、押し花の小さな青い花びらがのぞいている。時計坂の丘でよく見る花だ。",
-          "lines": "trpg_regular_mail_child_bag"
+        "gate": {
+          "title": "夜明け色の薔薇",
+          "text": "門の茨に、季節外れの薔薇が満開。昼の庭では見ない、淡い夜明けの色だ。",
+          "lines": "trpg_regular_mail_dream_gate"
         },
-        "clock": {
-          "title": "九時の約束",
-          "text": "時計塔の壁に子どもの字で『九時に、ここで』。その下に、子どもの名前が二つ並んでいる。",
-          "lines": "trpg_regular_mail_child_clock"
+        "hall": {
+          "title": "花の多い庭の絵",
+          "text": "広間に、姫が描いた薔薇の庭の絵。今の庭より、花がずっと多い。",
+          "lines": "trpg_regular_mail_dream_hall"
         },
-        "roof": {
-          "title": "川の先の灯り",
-          "text": "屋根から川下を見ると、遠い町の窓明かりがかすかに見える。月はそちらにも昇っている。",
-          "lines": "trpg_regular_mail_child_roof"
+        "tower": {
+          "title": "半分の織物",
+          "text": "塔の糸車に薔薇色の糸。横の布には、薔薇の庭が半分だけ織られている。",
+          "lines": "trpg_regular_mail_dream_tower"
         },
-        "bridge": {
-          "title": "川下へ越した一家",
-          "text": "橋番いわく、春に一家が川沿いの道を下って越していった。子どもは何度も振り返っていた。",
-          "lines": "trpg_regular_mail_child_bridge"
+        "garden": {
+          "title": "枯れた古株",
+          "text": "姫が小さいころから好きだった薔薇の古株は、去年の冬に枯れた。",
+          "lines": "trpg_regular_mail_dream_garden"
         },
-        "bakery": {
-          "title": "朝に見つけてほしい",
-          "text": "パン屋の娘が手紙を書いた。『朝起きたら、窓辺で見つけてほしい』と話していたらしい。",
-          "lines": "trpg_regular_mail_child_bakery"
+        "kitchen": {
+          "title": "作れないジャム",
+          "text": "料理番の寝言。『姫様の薔薇のジャム、今年は作れないねえ』。",
+          "lines": "trpg_regular_mail_dream_kitchen"
         },
-        "board": {
-          "title": "引っ越しのお知らせ",
-          "text": "掲示板に春の貼り紙。『川下の町へ引っ越します。今度の家は、月のよく見える家です』",
-          "lines": "trpg_regular_mail_child_board"
+        "bedroom": {
+          "title": "微笑む姫",
+          "text": "眠る姫は微笑んでいる。枕もとに、色あせた薔薇の花びらが一枚。",
+          "lines": "trpg_regular_mail_dream_bedroom"
         }
       },
       "answers": {
-        "where": {
-          "title": "パン屋の女の子",
-          "text": "パン屋の裏口で、小さな女の子から『絶対に届けて』と預かった。",
-          "lines": "trpg_regular_mail_ask_child_where"
+        "night": {
+          "title": "古株の前にいた夜",
+          "text": "眠る前の晩、姫は枯れた薔薇の株の前に長くいた。",
+          "lines": "trpg_regular_mail_ask_dream_night"
         },
-        "moon": {
-          "title": "遠くの、窓の大きな家",
-          "text": "月のよく見える家は、この町ではなく遠くの町にあるらしい。",
-          "lines": "trpg_regular_mail_ask_child_moon"
+        "princess": {
+          "title": "庭を歩く姫",
+          "text": "姫は毎朝、庭を歩いて薔薇の香りを確かめていた。",
+          "lines": "trpg_regular_mail_ask_dream_princess"
         },
-        "smudge": {
-          "title": "胸に抱えていた",
-          "text": "書いた女の子が、ずっと胸に抱えていたせいでにじんだ。",
-          "lines": "trpg_regular_mail_ask_child_smudge"
+        "thorns": {
+          "title": "見たことのない花",
+          "text": "茨には、見たことのない色の薔薇が咲いた。",
+          "lines": "trpg_regular_mail_ask_dream_thorns"
         },
-        "mitten": {
-          "title": "橋の上の三人",
-          "text": "前は毎晩、女の子ともう一人の子と橋で遊んでいた。もう一人は春から見ない。",
-          "lines": "trpg_regular_mail_ask_child_mitten"
+        "rose": {
+          "title": "野に出ていた従者",
+          "text": "ローランは、枕もとに飾る薔薇を探しに野へ出ていた。",
+          "lines": "trpg_regular_mail_ask_dream_rose"
         }
       }
     },
     {
-      "id": "painter",
-      "ending": "painter",
-      "arrival": "読めるのは『月のよく見える家』です。書いた人は……ええと、ないしょです",
+      "id": "name",
+      "ending": "name",
+      "arrival": "眠る前の晩、姫様はご自分の名前を、小さな紙に書いておられました",
       "likes": {
-        "route": [
-          "roof"
+        "aroma": [
+          "lavender"
         ],
-        "wrap": [
-          "bell"
+        "place": [
+          "pillow"
         ],
-        "handover": [
-          "song"
+        "call": [
+          "name"
         ]
       },
       "evidence": {
-        "bag": {
-          "title": "肉球のにじみ",
-          "text": "宛名のにじみをよく見ると、小さな肉球の形。インクは、まだ乾ききっていない。",
-          "lines": "trpg_regular_mail_painter_bag"
+        "gate": {
+          "title": "名前のない札",
+          "text": "門の札には『荊姫の城』とだけ。姫の本当の名前は、どこにもない。",
+          "lines": "trpg_regular_mail_name_gate"
         },
-        "clock": {
-          "title": "最初の落書き",
-          "text": "時計塔の壁に、色あせた猫の絵。葉っぱの耳と、煙みたいな尻尾。ミトンにそっくりだ。",
-          "lines": "trpg_regular_mail_painter_clock"
+        "hall": {
+          "title": "姫様の席札",
+          "text": "宴の席札は一人ずつ名前入り。姫の席の札だけ『姫様』とある。",
+          "lines": "trpg_regular_mail_name_hall"
         },
-        "roof": {
-          "title": "屋根裏の丸窓",
-          "text": "屋根づたいに進むと、屋根裏の丸い窓。絵の具の瓶が並び、月が窓いっぱいに映っている。",
-          "lines": "trpg_regular_mail_painter_roof"
+        "tower": {
+          "title": "くり返した名前",
+          "text": "塔の壁に、小さな字で何度も『ルチア』。呼ばれる練習のように。",
+          "lines": "trpg_regular_mail_name_tower"
         },
-        "bridge": {
-          "title": "ミトンの鼻歌",
-          "text": "ミトンは橋を渡るとき、いつも同じ鼻歌を歌う。描いてもらったとき、ずっと聞こえていた歌らしい。",
-          "lines": "trpg_regular_mail_painter_bridge"
+        "garden": {
+          "title": "一度だけの呼び名",
+          "text": "庭師は昔、一度だけ姫を名前で呼んで叱られた。その日、姫は一日笑っていた。",
+          "lines": "trpg_regular_mail_name_garden"
         },
-        "bakery": {
-          "title": "同じ耳の看板猫",
-          "text": "パン屋の看板の猫も、葉っぱの耳。『屋根裏の絵描きさんが描いてくれた』と主人が言う。",
-          "lines": "trpg_regular_mail_painter_bakery"
+        "kitchen": {
+          "title": "本当に好きな香り",
+          "text": "料理番の寝言。姫が好きなのは、薔薇ではなくラベンダー。",
+          "lines": "trpg_regular_mail_name_kitchen"
         },
-        "board": {
-          "title": "絵描きの貼り紙",
-          "text": "掲示板に古い貼り紙。『鈴をつけた葉っぱ耳の猫を見かけたら、元気か教えてください』",
-          "lines": "trpg_regular_mail_painter_board"
+        "bedroom": {
+          "title": "枕の下の紙",
+          "text": "枕の下の紙に『姫様じゃなくて、私を呼んで』。",
+          "lines": "trpg_regular_mail_name_bedroom"
         }
       },
       "answers": {
-        "where": {
-          "title": "拾った……らしい",
-          "text": "ミトンは『拾った』と言うが、目をそらして尻尾を回していた。",
-          "lines": "trpg_regular_mail_ask_painter_where"
+        "night": {
+          "title": "紙に書いた夜",
+          "text": "眠る前の晩、姫は小さな紙に何か書いていた。",
+          "lines": "trpg_regular_mail_ask_name_night"
         },
-        "moon": {
-          "title": "丸い窓の家",
-          "text": "屋根を歩くと、丸い窓に月がまるごと映る家があるという。",
-          "lines": "trpg_regular_mail_ask_painter_moon"
+        "princess": {
+          "title": "いつも『姫様』",
+          "text": "城のだれもが姫を『姫様』と呼ぶ。名前で呼ぶ人はいない。",
+          "lines": "trpg_regular_mail_ask_name_princess"
         },
-        "smudge": {
-          "title": "前足のインク",
-          "text": "インクが乾く前に、ミトンが前足でさわってにじんだ。",
-          "lines": "trpg_regular_mail_ask_painter_smudge"
+        "thorns": {
+          "title": "深くなる茨",
+          "text": "『姫様』と呼ぶと、茨はかえって深くなる。",
+          "lines": "trpg_regular_mail_ask_name_thorns"
         },
-        "mitten": {
-          "title": "描いてもらった耳",
-          "text": "ミトンの葉っぱの耳は、ある人に描いてもらったものらしい。",
-          "lines": "trpg_regular_mail_ask_painter_mitten"
+        "rose": {
+          "title": "姫がつけた名前",
+          "text": "ローランの名前は、小さいころの姫がつけた。ローランは姫の名前を呼んだことがない。",
+          "lines": "trpg_regular_mail_ask_name_rose"
         }
       }
     }
   ],
   "endings": {
-    "lamp": {
-      "title": "灯りに届いた手紙",
-      "line": "手紙は、毎晩の灯りへの『ありがとう』だった。",
-      "dialogue": "trpg_regular_mail_ending_lamp"
+    "morning": {
+      "title": "みんなで迎える朝",
+      "line": "姫が目を開けると、城の人たちも目を覚ました。だれも欠けていなかった。",
+      "dialogue": "trpg_regular_mail_ending_morning"
     },
-    "far-window": {
-      "title": "遠くの窓に届いた手紙",
-      "line": "手紙は、同じ月の下の遠い窓で、朝を待っていた。",
-      "dialogue": "trpg_regular_mail_ending_far_window"
+    "garden": {
+      "title": "夢の庭の香り",
+      "line": "夢の薔薇の香りは、起きた庭にも届いた。姫は、目を覚ますことにした。",
+      "dialogue": "trpg_regular_mail_ending_garden"
     },
-    "painter": {
-      "title": "描いた人に届いた手紙",
-      "line": "手紙は、郵便猫から描いてくれた人への『ありがとう』だった。",
-      "dialogue": "trpg_regular_mail_ending_painter"
+    "name": {
+      "title": "名前を呼ばれた姫",
+      "line": "名前を呼ばれて、姫は目を開けた。茨は、薔薇の垣根になった。",
+      "dialogue": "trpg_regular_mail_ending_name"
     },
     "together": {
-      "title": "宛先探しは明日も",
-      "line": "夜番が道を聞いて回ると、窓から「明日も手伝うよ」と声が返ってきた。",
+      "title": "目覚めを待つ夜",
+      "line": "姫はまだ眠っている。煙屋たちはローランと、姫が自分で起きるのを待つことにした。",
       "dialogue": "trpg_regular_mail_ending_together"
     }
   },
   "epilogue": "trpg_regular_mail_epilogue",
-  "dialogues": [
-    {
-      "dialogue_id": "trpg_regular_mail_session_zero_open",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "この町では、夜の見回り役を夜番と呼びます。どんな役にしますか？"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_session_zero_close",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "役がそろいましたね。最初のページを開きましょう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_make_hiyori_hiyori_yura",
-      "metadata": {
-        "preview_only": true,
-        "making": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "今回はユラ。灯りともしを演じます"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "見回りに出たら、消えた街灯を放っておけないやつです"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、その役でお願いしますね"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_make_hiyori_hiyori_neri",
-      "metadata": {
-        "preview_only": true,
-        "making": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "今回はネリ。風見の見習いを演じます"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "風見が回るたびに、今夜はどの道が歩きやすいか考えてます"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、その役でお願いしますね"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_make_adam_adam_leon",
-      "metadata": {
-        "preview_only": true,
-        "making": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "今回はレオン。鐘つきを演じます"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "時計塔に通い詰めてます。鐘を聞けば、何時かすぐに分かります"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、その役でお願いしますね"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_make_adam_adam_gran",
-      "metadata": {
-        "preview_only": true,
-        "making": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "今回はグラン。旅の天文学者を演じます"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "よその町から、時計坂で月の高さを測りに来ました"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、その役でお願いしますね"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_intro",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "今夜は、見回りに出る夜番たちの話です。出会った人は私が演じます"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "夜番は俺たちですね。ランタンとか、持っていけますか？"
-        },
-        {
-          "speaker": "sai",
-          "role": "",
-          "face": "normal",
-          "text": "ええ。詰所に道具が置いてあります。では、見回りに出るところから",
-          "castIntro": true,
-          "smallTableText": "私は進行役のGMです。空いた役もやりますから、ご安心を"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "見回りか。坂の上まで行くなら、帰りは下りだな"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……帰る相談は、見回りに出てからでも遅くないぞ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "{pc}は詰所の前で、ランタンの火を確かめている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "{pc:regulara}は、坂の街灯を一つずつ見上げている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "{pc:regularb}は時計塔の影で、月の高さから時刻を読んでいる"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "そこへ、手紙をくわえた猫が一匹。耳は葉っぱ、尻尾は煙みたいに揺れている"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "猫だ。あれ、口に何かくわえてるぞ"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "surprise",
-          "text": "おいで。こっちは火がついてるから、気をつけて"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "猫はランタンをひょいとよけて、夜番の足元に座った"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "こんばんは、夜番さん。郵便猫の、ミトンです"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "うわ、しゃべった。そっか、郵便猫って本当に配達するのか"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_listen",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンが前足で封筒を押し出す。宛名のインクが、ところどころにじんでいる"
-        },
-        {
-          "speaker": "regularb",
-          "role": "{pc:regularb}／物語",
-          "face": "normal",
-          "text": "ちょっと待って。ランタン、そっちに向けてもいいか？"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "normal",
-          "text": "一緒に探そうか。ミトン、どこなら読める？"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "読めるところだけ、先にお伝えしますね"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_listen_success",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは前足をそろえ、話す前に夜番たちを順番に見上げた"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "smile",
-          "text": "どうぞ。見回りなら、あとでも行けます"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_listen_mixed",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンがくしゃみをして、封筒の上に鼻先を押しつけてしまった"
-        },
-        {
-          "speaker": "regulara",
-          "role": "{pc:regulara}／物語",
-          "face": "normal",
-          "text": "大丈夫か？ 手紙は先に鞄に入れとこう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは鼻をこすりながら、前足で封筒を押しやった"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_listen_trouble",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ランタンの火がぱちっとはぜて、ミトンは塀の上へ跳んだ"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "surprise",
-          "text": "ごめん。火、もっと離しておくよ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "この高さならよく見えます。お話は、ここからでもいいですか？"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_listen_talk",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc}はしゃがんで、ミトンに封筒の字を読んでもらいます"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "話術で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_listen_look",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regulara}は灯りを寄せて、にじんだ宛名をよく見るぞ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "観察で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_listen_greet",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regularb}は帽子を取って、ミトンにしゃべりやすい場所を聞こう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "話術で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_twist_success",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "風がやんだ一瞬、舞っていた手紙の端をつかんだ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "すごい……！ 夜番さん、ありがとうございます"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_twist_mixed",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "手紙は取り戻した。でも、封筒の角が少し折れてしまった"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは葉っぱの耳をぺたんと伏せて、封筒をのぞき込んだ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "中身は飛んでいません。よかった……"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_twist_trouble",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "手紙は町を一周して、パン屋の煙突に引っかかった"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "パン屋さん、すみません！ その手紙、焼かないでください！"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "パン屋の主人が長い棒で取ってくれた。少し、パンの香りがする"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_twist_dash",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "excited",
-          "text": "{pc}は風に向かって駆けだす！ 手紙から目を離さない"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "度胸で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_twist_tools",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regulara}は、使えそうな道具を手分けして運ぶぞ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "手際で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_twist_call",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regularb}は窓という窓に呼びかける。『手紙を見た者はいないか！』"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "話術で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_prepare_success",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "封筒を包み直して、鞄の留め金をかちりと閉じた"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "よし、今度は鞄ごと飛ばされないようにな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_prepare_mixed",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "包みを一度ほどいて、やり直す。そのぶん、出発が少し遅れた"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "急がば回れ、だな"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "次に風が来ても開かないよう、包みの口を折り返した"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_prepare_trouble",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ランタンの油が切れた。暗い詰所で、手探りの支度になる"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "手が見えん。……おい、包んでるのは俺の指だ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンが窓の鎧戸を開けた。机の上に月明かりが差し込む"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_prepare_self",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "serious",
-          "text": "{pc}は自分の手で、手紙を丁寧に包みます"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "手際で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_prepare_plan",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regulara}が支度するよ。地図と道具、机に並べてくれ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "手際で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_prepare_scout",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regularb}は、届ける道をひと足先に見てこよう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "度胸で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_serve_success",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "鞄の留め金がすんなり開いた。封筒も傷んでいない"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "肝心の手紙は無事だな。さあ、どうぞ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_serve_mixed",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "渡そうとしたとき、鞄の留め金が引っかかった。外すのに少し手間取る"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "ごめん、開いた。もう飛ばさないように両手で持っとこう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_serve_trouble",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "鞄を開けたとたん、ミトンがくしゃみをした。手紙が足元に落ちる"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "…ほこりが……。すみません、もう大丈夫です"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは落ちた手紙を拾って、付いた砂を前足で払った"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_serve_word",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "渡すときは、{pc}がミトンから手紙を預かります"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "話術で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_serve_wait",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regulara}は窓の灯りを見て、渡す時を待つぞ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "観察で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_declare_serve_speech",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "{pc:regularb}がミトンと相談して、渡すときの段取りを決めよう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "話術で判定です。目標は30"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_consult_hiyori",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "字で分からなかったら、封筒に付いたものも見てみよう"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "灯りを近づければ、にじんだところも見えるかもしれない"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "ミトンに頼んで、鞄の手紙を見せてもらおう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_consult_adam",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "この時間なら、まだ窓が開いてる家もあるな"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "パン屋や橋にいる人なら、どの家に手紙が来そうか知ってるかもな"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "じゃあ、灯りがついてるうちに聞きに行こう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_discuss_keeper",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "丘の灯りって、遠くから見えるもんな。お礼を言うなら灯台守だ"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "あの灯りがつくなら、今夜も丘の上にいるはずだな"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、その見立てで進めましょう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_discuss_child",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "引っ越した子に出した手紙なら、この町の中で探しても見つからないな"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "町の外ね。川下には行ったことがある"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、町の外も配達先の候補に入れましょう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_discuss_painter",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "もしかして差出人もミトン？ どうやってペンを持ったんだ？"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "ミトンが自分で出したなら、宛先に心当たりがあるわけだ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "なるほど。では、その見立てで"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_twist_intro",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "詰所の前に戻ったとき、坂を吹き下りてきた風で、ランタンの火が揺れた"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンが鞄から取り出したばかりの手紙が、風にさらわれる"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "にゃっ！？ 手紙が……！"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "おい、手紙のほうが先に出発したぞ！"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "屋根の向こうに行っちゃう！ 早く追いかけよう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "では、夜番の皆さん。どうしますか？"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_tactic_run",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "手紙が降りてきそうな場所まで、夜番たちは坂を駆けだす"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "excited",
-          "text": "足なら負けない、たぶん！"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_tactic_kite",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "詰所の物置から、月の絵の古い凧を引っぱりだす"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "凧なら任せろ。まさか郵便を釣る日が来るとはな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_tactic_bird",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "時計塔のてっぺんで、ふくろうが片目を開けた"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "ふくろうさん、お願いです。手紙を、見ていてください"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_preparation",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "届ける道と、手紙の包み方を決めましょう"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "宛先を考えたときの手がかり、今度は道と包み方に使えるな"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "坂を登るなら、手紙と足もとのどっちも気をつけよう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_serving",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "鞄を持って戸を開けると、頭の真上に月があった"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "serious",
-          "text": "じゃあ行こうか。着いたら、どうやって渡そう？"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "こんな時間だ。もう寝てるかもしれないぞ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_route_roof",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンが地図に前足を乗せて、屋根へ上がるはしごの場所を教えた"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "このはしごか。暗いから、登る前に足場を見よう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_route_river",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "地図で川沿いをたどると、下流の町まで一本の道が続いている"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "川を目印にすれば、暗くても迷わなさそうだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_route_stairs",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丘の灯りを目印に、百段の階段をのぼる道を選んだ"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "百段か……。夜番の足の見せどころだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_wrap_wax",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "赤い封蝋を垂らし、月の印をひとつ押した"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "この印、つぶさないように気をつけて運ぼう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_wrap_flower",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丘に咲く青い花の押し花を、封筒にそっと添えた"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "折れやすいから、手紙の広いほうを上にして入れよう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_wrap_bell",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "封筒の角に、小さな鈴を結ぶ。ちりん、と鳴った"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "あれ、ミトン。首輪にも同じ鈴が付いてるな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_handover_hand",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "戸を叩こう。出てきてくれたら、顔を見て渡したい"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_handover_window",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "起こさないように、窓辺にそっと置いていこう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_choice_handover_song",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "ミトンに歌ってもらって、歌と一緒に渡そう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_keeper_where",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "坂の下の渡し場です。船頭さんたちが、みんなで書いていました"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "渡し場か。川の向こうからも見える家なのかな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_keeper_moon",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "町でいちばん高いところ、だそうです。坂の階段の、ずっと上"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "坂の上……。あそこには、何があったかな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_keeper_smudge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "渡し場で、川のしぶきがかかってしまって……"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……川で宛名が消えたのか"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_keeper_mitten",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "夜の配達の帰りは、いつも丘の灯りを目印にしています"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "迷子にならないのは、あの灯りのおかげです"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_child_where",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "パン屋の裏口で、小さな女の子から預かりました"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "女の子は何度も『絶対に届けてね』と言ったらしい"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_child_moon",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "この町の家じゃない、と言っていました。遠くの、窓の大きな家"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "遠く……。町の外まで届けるのか"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_child_smudge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "女の子、書いたばかりの手紙をしっかり胸に抱えていましたから……"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……大事な手紙なんだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_child_mitten",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "前は毎晩、あの子ともう一人と、橋の上で遊んでいました"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "もう一人の子は、春から見かけません"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_painter_where",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "ええと……拾った、ということにしておいてくれませんか"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは目をそらし、尻尾の先をくるくる回している"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "（あやしい……）"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_painter_moon",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "屋根の上から、丸い窓に月が映るのをよく見ていて……"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "あっ、ごめんなさい、今のは聞かなかったことに"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_painter_smudge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "インクが乾く前に、前足で、さわってしまって……"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "前足で？ 待て、それはつまり……"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ask_painter_mitten",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "ぼくのこの耳、ある人に描いてもらったんです"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンは得意そうに、葉っぱの耳をぴんと立てた"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ending_lamp",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丘の上の灯台。扉が開き、白いひげのおじいさんが目を丸くした"
-        },
-        {
-          "speaker": "sai",
-          "role": "灯台守のおじいさん／物語",
-          "face": "normal",
-          "text": "この年寄りに、手紙かい？ ……五十年で、はじめてだ"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "封を開くと、船頭や子どもたちの字。『毎晩の灯りを、ありがとう』"
-        },
-        {
-          "speaker": "sai",
-          "role": "灯台守のおじいさん／物語",
-          "face": "normal",
-          "text": "そうか……。ちゃんと、見ていてくれたんだなあ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "お届け、完了です"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "灯台守はランタンを持ち、夜番の背中が見えなくなるまで外にいた"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "smile",
-          "text": "おじいさん、まだ戸口にいる。もう一度手を振ってこよう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ending_far_window",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "遠い町の、窓の大きな家。夜明け前の窓辺に、手紙をそっと置いた"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "朝。目を覚ました子が、窓辺の封筒に気づく"
-        },
-        {
-          "speaker": "sai",
-          "role": "遠い町の子／物語",
-          "face": "normal",
-          "text": "……あの子からだ！"
-        },
-        {
-          "speaker": "sai",
-          "role": "遠い町の子／物語",
-          "face": "normal",
-          "text": "こっちの窓からも、同じ月が見えてるよって、返事を書かなきゃ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "返事も、ぼくが届けます"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "返事なら、今度は宛名が読めるといいな"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "smile",
-          "text": "うちの詰所にも、月が見える窓があるぞ。帰ったら教えとこう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ending_painter",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丸窓の屋根裏。絵描きは描きかけの月の前で、うたた寝していた"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "ミトンが、いつもの鼻歌を歌う。絵描きが、ゆっくりと顔を上げた"
-        },
-        {
-          "speaker": "sai",
-          "role": "屋根裏の絵描き／物語",
-          "face": "normal",
-          "text": "……その耳。いちばん最初に描いた、あの子だ"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "描いてくれて、ありがとう。それだけ、言いたかったんです"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "絵描きはその場で封を開いた。差出人の欄には、肉球の印が押してある"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "normal",
-          "text": "ミトン、宛名まで前足で押しちゃったのか？"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "絵描きは椅子を寄せて、ミトンの分の便箋を探し始めた"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_ending_together",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "すみません。ここに置いていっていいか、まだ自信がなくて"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "夜番たちは、ミトンともう一度、宛先に心当たりがないか聞いて回った"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "話を聞きつけた町の人も、窓を開けて一緒に考えてくれた"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "こんなに窓があったんですね。次から、屋根だけじゃなくこっちも見ます"
-        },
-        {
-          "speaker": "hajime",
-          "role": "{pc}／物語",
-          "face": "smile",
-          "text": "明日も来るよ。ミトン、今夜は手紙をだいじにしまっておこう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "ミトンが鞄を抱えてうなずいたところで、今夜はおしまいです"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_debrief_smooth",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "お疲れさまでした。あの風のなか、手紙をよくつかまえましたね"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "smile",
-          "text": "手紙が飛んだときはどうなるかと思いましたよ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_debrief_with_detour",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "お疲れさまでした。今夜はよく歩きましたね"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "次はちゃんと鞄に入れておこうぜ。手紙と鬼ごっこはもう十分だよ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_epilogue",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "今夜の当番はここまでです。ありがとうございました"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "smile",
-          "text": "あ、もう終わりですか。ミトン、次は何を持ってくるんだろう"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "さあ。次は一通で済むといいですね"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "次の当番もやるよ。帰りが下り坂のときはな"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……じゃあ、次までに靴を替えてこい"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "俺は洗濯ばさみですね。次の手紙は飛ばさないぞ"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "smile",
-          "text": "サイさん、次に読んだら、あのパン屋でパン買ってもいいですか？"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／卓の会話",
-          "face": "normal",
-          "text": "ええ。朝のうちなら、焼きたてを分けてくれると思いますよ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_bag",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "封筒の封が少し浮いている。差し出された紙の端だけが見えた"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "紙の端まで、大小さまざまな字で埋まっている。何人かが書いたようだ"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "寄せ書き……？ 誰か一人に、みんなで何か伝えたいのかな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_clock",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "時計塔の鐘が九つ鳴る。少し遅れて、丘の上に灯りがともった"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丘の灯台へは、坂の階段で百段。灯りは一晩も欠かさないらしい"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……毎晩、同じ合図なのか"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_roof",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "屋根にのぼると、町じゅうの窓が見渡せる"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "見渡すかぎり、いちばん高い窓は丘の灯台のてっぺんにある"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "高いところの窓……。月がよく見えそうだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_bridge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "橋の下で、船頭たちが舟をつないでいる"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『丘の灯りのおかげで帰れる。顔を見て礼を言いそびれててな』"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "顔を見て、か。直接渡せたらいいな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_bakery",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "パン屋の窓から、焼きたての匂い。主人が顔を出した"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『丘のおじいさんは毎晩パンを一つ。うちでは挨拶ぐらいしかしないけど』"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "灯台の上からだと、話せるのはパンを買いに下りたときくらいか"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_keeper_board",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "掲示板の隅に、古い貼り紙。『灯台の灯り、今年で五十年』"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "灯台守の署名の横に、月の印がついた赤い封蝋が押してある"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "同じ月の印、詰所にもあったよな。手紙にも使えそうだ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_bag",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "封筒の口から、小さな花びらが一枚のぞいている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "丘でよく見る青い花だ。押し花にして入れたらしい"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "こっちの丘の花か。向こうの町じゃ咲かないのかな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_clock",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "時計塔の壁に、子どもの字の落書きがある"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『九時に、ここで』。その下に、子どもの名前が二つ並んでいる"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "sad",
-          "text": "毎晩ここで待ち合わせてたのかな、二人で"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_roof",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "屋根にのぼると、川がずっと遠くまで光っている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "川下の先に、遠い町の窓明かり。月は、あちらの上にも出ている"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……遠くても、月は同じだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_bridge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "橋の上で、橋番のおばあさんが月を見ている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『春に、川沿いの道を一家が下っていったよ。子どもが何度も振り返ってね』"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……振り返りながら、行ったんだな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_bakery",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "パン屋の主人が、窓から顔を出す"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『うちの娘が手紙を書いてね。朝起きたら、窓辺で見つけてほしいんだと』"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "そうか、玄関で渡すより、朝の窓辺に置けばいいんだ"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_child_board",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "掲示板に、春の日付の貼り紙が残っている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『川下の町へ引っ越します。今度の家は、月のよく見える家です』"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "月のよく見える家……宛名と同じだ！"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_bag",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "郵便鞄の手紙。宛名のにじみに、ランタンを近づける"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "にじみの形は、小さな肉球。インクは、まだ乾ききっていない"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "肉球……？ 書いたあと、猫が触ったのかな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_clock",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "時計塔の壁に、色あせた猫の絵が描かれている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "葉っぱの耳に、煙みたいな尻尾。ミトンにそっくりだ"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "……見ろ、耳まで同じだ。昔からこの町にいたのか？"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_roof",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "屋根づたいに歩くと、屋根裏の丸い窓に出る"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "中には絵の具の瓶。丸い窓いっぱいに、月が映っている"
-        },
-        {
-          "speaker": "regulara",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "屋根づたいでしか来られない窓……。まるで猫の道だな"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_bridge",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "橋を渡りながら、ミトンが小さく鼻歌を歌っている"
-        },
-        {
-          "speaker": "sai",
-          "role": "郵便猫ミトン／物語",
-          "face": "normal",
-          "text": "この歌ですか？ ……描いてもらったとき、ずっと聞こえていた歌です"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "描いてもらったとき……？"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_bakery",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "パン屋の看板にも、葉っぱの耳の猫が描かれている"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『屋根裏の絵描きさんが、描いてくれたんだよ』と主人が笑う"
-        },
-        {
-          "speaker": "regularb",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "屋根裏か。誰の家のことだか、聞いておこう"
-        }
-      ]
-    },
-    {
-      "dialogue_id": "trpg_regular_mail_painter_board",
-      "metadata": {
-        "preview_only": true
-      },
-      "lines": [
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "掲示板に、色あせた貼り紙がある"
-        },
-        {
-          "speaker": "sai",
-          "role": "GM／場面",
-          "face": "normal",
-          "text": "『鈴をつけた葉っぱ耳の猫を見かけたら、元気か教えてください』"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "normal",
-          "text": "鈴の猫って、ミトンのことだよな。描いた人が、探してる？"
-        }
-      ]
-    }
-  ],
-  "_comment": "六角サイがGMを務め、はじめと店の常連二人で遊ぶ郵便猫の短編。",
+  "_comment": "汎用の本（サイがGM・常連A・BがPL）。荊姫の本の汎用版（TSG38）。IDは旧セーブのため regular-mail のまま。サイが演じる人物は男性にし、姫の言葉は地の文で伝える。猫は出さない。姫は香りを吸わない。",
   "flow": {
     "prepare": [
-      "route",
-      "wrap"
+      "aroma",
+      "place"
     ],
     "serve": [
-      "handover"
+      "call"
     ],
     "twist": [
       "tactic"
     ]
   },
   "fitWeights": {
-    "route": 1,
-    "wrap": 1,
-    "handover": 2,
+    "aroma": 1,
+    "place": 1,
+    "call": 2,
     "tactic": 0
   },
   "fallbackEnding": "together",
@@ -2910,92 +659,82 @@
     "hypothesisBonus": 0
   },
   "presentation": {
-    "theme": "leaf",
+    "theme": "thorn",
     "number": "R2",
-    "genre": "絵本ファンタジー",
-    "tagline": "月のよく見える家へ。時計坂の夜番と郵便猫が、一通の手紙を預かった。",
-    "image": "../../img/backgrounds/trpg_leaf-mail_room.webp",
-    "choiceArt": {
-      "src": "../../img/ui/trpg/choices-leaf-mail.webp",
-      "rowCount": 5,
-      "rows": {
-        "route": 0,
-        "wrap": 1,
-        "handover": 2,
-        "tactic": 3,
-        "hypotheses": 4
-      }
-    },
-    "sceneAlt": "大きな月の下の坂の町。郵便鞄、時計塔、屋根の上、川の橋、パン屋の窓、掲示板。",
-    "location": "時計坂の町 / 月夜の大通り",
-    "atmosphere": "大きな月。石畳に、猫の足音がひとつ。",
-    "coverHeading": "宛名のにじんだ手紙が、一通。",
-    "coverRule": "町を調べ、宛先を見立て、手紙を届ける。",
+    "genre": "おとぎ話ファンタジー",
+    "tagline": "サイと常連が、茨の城で眠る姫に目覚めの香りを届ける。",
+    "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)",
+    "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+    "location": "茨の城 / 夕暮れの城下",
+    "atmosphere": "夕暮れの城。茨のすき間から、薔薇の香り。",
+    "coverHeading": "眠り続ける姫が、ひとり。",
+    "coverRule": "城を調べ、眠る理由を見立て、目覚めの香りを届ける。",
     "titleLines": [
-      "月夜の常連郵便"
+      "眠りの城の",
+      "常連煙屋"
     ],
     "fields": {
-      "route": "届ける道",
-      "wrap": "手紙の包み方",
-      "handover": "渡し方",
-      "tactic": "手紙を追う手"
+      "aroma": "目覚めの香り",
+      "place": "水煙管を置く場所",
+      "call": "声のかけ方",
+      "tactic": "茨を抜ける手"
     },
-    "prepareTitle": "どの道で、どう包んで届ける？",
-    "prepareDescription": "道を一つ、包み方を一つ。手がかりを組み合わせて決めよう。",
-    "serveTitle": "封筒を、どう渡す？",
-    "serveDescription": "手紙の渡し方を、一つ選ぶ。",
-    "hypothesisTitle": "この手紙は、だれへの手紙？",
-    "arrivalRole": "郵便猫ミトン／物語",
-    "exploreIdle": "三箇所調べてみましょう。仲間にも相談できます",
-    "listenIdle": "まずはミトンの話を聞きましょう。サイコロは二つです",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "渡し方を決めましょう。ミトンに歌ってもらうこともできます",
+    "prepareTitle": "どの香りを、どこで焚く？",
+    "prepareDescription": "香りを一つ、置き場所を一つ。手がかりを組み合わせて決めよう。",
+    "serveTitle": "眠る姫に、どう声をかける？",
+    "serveDescription": "声のかけ方を、一つ選ぶ。",
+    "hypothesisTitle": "姫は、なぜ眠っている？",
+    "arrivalRole": "従者ローラン／物語",
+    "exploreIdle": "気になる場所を、三箇所選んでください。相談も、何度でも",
+    "listenIdle": "まずは、ローランの話を聞きましょう。サイコロは、二つです",
+    "prepareIdle": "香りの支度を選ぼう。仲間がいれば、スキルも頼める",
+    "serveIdle": "声のかけ方を決めたら、姫のそばへ",
     "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 話を聞く",
-        "title": "月夜の郵便猫",
-        "description": "宛名のにじんだ手紙を持って、猫がやってきた。まずは話を聞こう。",
-        "button": "ミトンの話を聞く"
+        "title": "茨の城の従者",
+        "description": "眠り続ける城から、従者が駆けてきた。まずは話を聞こう。",
+        "button": "ローランの話を聞く"
       },
       "interview": {
-        "kicker": "02 / ミトンと話す",
-        "title": "ミトンに、何を聞く？",
-        "description": "手紙を預かった場所など、宛先の手がかりを聞いてみよう。",
-        "button": "話を聞き終えて、町を調べる"
+        "kicker": "02 / ローランと話す",
+        "title": "ローランに、何を聞く？",
+        "description": "姫が眠った夜のことや、城のことを聞こう。",
+        "button": "話を聞き終えて、城を調べる"
       },
       "explore": {
-        "kicker": "03 / 町を調べる",
-        "title": "宛先の手がかりを探す",
-        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、宛先を見立てよう。",
+        "kicker": "03 / 城を調べる",
+        "title": "眠りの手がかりを探す",
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、姫が眠る理由を見立てよう。",
         "button": "見立てを話す"
       },
       "twist": {
-        "kicker": "04 / 夜の突風",
-        "title": "手紙が、飛んだ",
-        "description": "坂の上から吹きおろす風。手紙を取り戻そう。",
-        "button": "この手で取り戻す"
+        "kicker": "04 / 伸びる茨",
+        "title": "茨が、扉をふさいだ",
+        "description": "寝室の前で、茨が伸びた。扉への道を開こう。",
+        "button": "この手で道を開く"
       },
       "prepare": {
-        "kicker": "05 / 配達の支度",
-        "title": "届ける道と、包み方",
-        "description": "宛先を見立てたら、町の地図と包みの道具を広げよう。",
-        "button": "配達の支度をする"
+        "kicker": "05 / 香りの支度",
+        "title": "目覚めの香りと、置き場所",
+        "description": "姫が眠る理由を考えながら、香りと水煙管の場所を選ぼう。",
+        "button": "香りの支度をする"
       },
       "serve": {
-        "kicker": "06 / 手紙を届ける",
-        "title": "最後に、どう渡す？",
-        "description": "手渡しも、そっと置くことも、歌を添えることもできる。",
-        "button": "手紙を届ける"
+        "kicker": "06 / 姫に声をかける",
+        "title": "最後に、どう声をかける？",
+        "description": "名前を呼ぶことも、挨拶することも、黙って待つこともできる。",
+        "button": "姫に声をかける"
       },
       "ending": {
         "kicker": "卓を囲んで",
         "title": "おつかれさまでした",
-        "description": "夜番とミトンは、手紙をどこまで届けられただろう。"
+        "description": "煙屋たちと眠る姫の、茨の城の一夜。"
       }
     },
-    "help": "ミトンに質問し、町を調べて三つの手がかりから宛先を見立てます。途中で突風が吹き、手紙を取り戻す手を選びます。最後に届ける道・包み方・渡し方を選びます。相談やメモの読み返しは何度でもできます。",
-    "exitText": "この卓はここで終わります。もう一度遊ぶと、別の宛先が待っているかもしれません。",
+    "help": "ローランに二つ質問できます。最初の判定に成功すると三つに増えます。城で三つの手がかりを見つけ、姫が眠る理由を見立てます。途中で茨を抜ける手を、支度では香り・置き場所・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
+    "exitText": "この卓はここで終わります。もう一度遊ぶと、姫は別の理由で眠っているかもしれません。",
     "endingKicker": "この夜の結末",
     "stats": {
       "eye": "観察",
@@ -3007,38 +746,10 @@
     "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "手紙が風に飛ばされた。どうする？",
-    "interviewIdle": "ミトンに聞けるのは二つまでです。何を聞きましょうか？",
-    "twistIdle": "手紙を追う方法と、誰が動くかを決めましょう",
-    "planTitle": "みんなの配達プラン"
-  },
-  "pictureBook": {
-    "pages": [
-      {
-        "image": "../../img/ui/trpg/picturebook/regular-mail/01.webp",
-        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/01-portrait.webp",
-        "alt": "大きな月の下に、時計塔と石畳の坂が見える",
-        "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている。"
-      },
-      {
-        "image": "../../img/ui/trpg/picturebook/regular-mail/02.webp",
-        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/02-portrait.webp",
-        "alt": "詰所の戸口で、夜番が火のともったランタンを手にしている",
-        "text": "夜番は詰所の前で、ランタンの火を確かめている。"
-      },
-      {
-        "image": "../../img/ui/trpg/picturebook/regular-mail/03.webp",
-        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/03-portrait.webp",
-        "alt": "葉っぱの耳と煙のような尻尾の猫が、封筒をくわえて歩いてくる",
-        "text": "石畳に、猫の足音がひとつ。葉っぱの耳の猫が、手紙をくわえてやってきた。"
-      },
-      {
-        "image": "../../img/ui/trpg/picturebook/regular-mail/04.webp",
-        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/04-portrait.webp",
-        "alt": "郵便猫ミトンが、ランタンのそばで夜番の足元に座っている",
-        "text": "郵便猫ミトンはランタンをひょいとよけ、夜番の足元に座った。"
-      }
-    ]
+    "twistTitle": "茨が扉をふさいだ。どうする？",
+    "interviewIdle": "ローランに聞けるのは、二つまでです",
+    "twistIdle": "茨が伸びていきます。手を選んで、だれが動くか決めてください",
+    "planTitle": "みんなの目覚めプラン"
   },
   "debrief": {
     "smooth": "trpg_regular_mail_debrief_smooth",
@@ -3046,8 +757,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "次の夜、ミトンは返事の手紙を鞄に入れて、また夜番の詰所に顔を出した。",
-      "bad": "朝になっても宛先が分からず、手紙はミトンの鞄に戻った。"
+      "true": "次の春、城から煙屋に手紙が届いた。宛名には、姫の名前が書いてあった。",
+      "bad": "夜が明けた。茨は少しだけゆるんだが、姫はまだ眠っている。"
     },
     "seats": [
       {
@@ -3087,13 +798,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この物語で演じる夜番を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この物語で演じる煙屋を決めよう。出自・能力値は、卓のあいだずっと使う",
     "archetypes": [
       {
-        "id": "watch",
-        "name": "ピム",
-        "title": "新米の夜番",
-        "trait": "町の道なら覚えた。夜の見回りは、まだ少しどきどきする",
+        "id": "smoke",
+        "name": "トーマ",
+        "title": "新米の煙屋",
+        "trait": "香りの調合は覚えたて。お客の話を聞くのは得意",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -3103,10 +814,10 @@
         "recommended": true
       },
       {
-        "id": "sweep",
-        "name": "ゴード",
-        "title": "元・煙突掃除",
-        "trait": "屋根の上は庭のようなもの。手紙の扱いは覚えたて",
+        "id": "gardener",
+        "name": "ケイル",
+        "title": "元・庭師見習い",
+        "trait": "茨の扱いなら慣れている。繊細な香りは、まだ少し苦手",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -3116,9 +827,9 @@
       },
       {
         "id": "books",
-        "name": "テト",
-        "title": "本屋の見習い",
-        "trait": "町の地図と昔話に詳しい。走るのは苦手",
+        "name": "テオ",
+        "title": "おとぎ話の本読み",
+        "trait": "城の昔話なら、だいたい読んだ。走るのは苦手",
         "stats": {
           "eye": 4,
           "hand": 2,
@@ -3129,73 +840,73 @@
     ],
     "statHelp": {
       "eye": "よく見て、気づく力。調べる・様子を見るときに使う",
-      "hand": "手先の器用さ。道具を使う・支度するときに使う",
-      "talk": "話す・聞く力。人や猫と向き合うときに使う",
-      "nerve": "怖がらない力。高い所や、勇気が要るときに使う"
+      "hand": "手先の器用さ。道具を使う・香りを支度するときに使う",
+      "talk": "話す・聞く力。人と向き合うときに使う",
+      "nerve": "怖がらない力。茨の前や、勇気が要るときに使う"
     }
   },
   "companionBuilds": {
     "regulara": {
       "regulara": [
         {
-          "id": "yura",
-          "name": "ユラ",
-          "title": "灯りともし",
-          "trait": "町の灯りを守る夜番。暗い道にも目が利く",
-          "likes": "町の灯り",
+          "id": "mira",
+          "name": "ミラ",
+          "title": "旅の吟遊詩人",
+          "trait": "旅の噂を歌にして回る。眠る城の歌は、まだ無い",
+          "likes": "旅先の広場",
           "stats": {
             "eye": 3,
             "hand": 4,
             "talk": 2,
             "nerve": 2
           },
-          "making": "trpg_regular_mail_make_hiyori_hiyori_yura"
+          "making": "trpg_regular_mail_make_regulara_regulara_mira"
         },
         {
-          "id": "neri",
-          "name": "ネリ",
-          "title": "風見の見習い",
-          "trait": "風に流されやすいが、夜道の支度は得意",
-          "likes": "風見の動き",
+          "id": "dahlia",
+          "name": "ダリア",
+          "title": "木こりの娘",
+          "trait": "森で育った。茨も枝も、扱いは慣れたもの",
+          "likes": "薪の香り",
           "stats": {
-            "eye": 3,
+            "eye": 2,
             "hand": 3,
             "talk": 1,
-            "nerve": 4
+            "nerve": 5
           },
-          "making": "trpg_regular_mail_make_hiyori_hiyori_neri"
+          "making": "trpg_regular_mail_make_regulara_regulara_dahlia"
         }
       ]
     },
     "regularb": {
       "regularb": [
         {
-          "id": "leon",
-          "name": "レオン",
-          "title": "鐘つき",
-          "trait": "時計塔の鐘をつく。鐘の音と同じくらい、言葉も大きい",
-          "likes": "鐘の響き",
+          "id": "lucien",
+          "name": "ルシアン",
+          "title": "騎士気取りの奇術師",
+          "trait": "袖から花を出す奇術師。騎士の名乗りは自己流",
+          "likes": "拍手",
           "stats": {
             "eye": 2,
             "hand": 2,
             "talk": 4,
             "nerve": 3
           },
-          "making": "trpg_regular_mail_make_adam_adam_leon"
+          "making": "trpg_regular_mail_make_regularb_regularb_lucien"
         },
         {
-          "id": "gran",
-          "name": "グラン",
-          "title": "旅の天文学者",
-          "trait": "月を測りに来た。宇宙の話は、必ず林檎から始まる",
-          "likes": "月の観測",
+          "id": "galahad",
+          "name": "ガラード",
+          "title": "紋章の騎士",
+          "trait": "古い紋章を掲げる旅の騎士。名乗りが少し長い",
+          "likes": "紋章の手入れ",
           "stats": {
-            "eye": 4,
+            "eye": 3,
             "hand": 2,
             "talk": 3,
-            "nerve": 2
+            "nerve": 3
           },
-          "making": "trpg_regular_mail_make_adam_adam_gran"
+          "making": "trpg_regular_mail_make_regularb_regularb_galahad"
         }
       ]
     }
@@ -3205,29 +916,29 @@
     "close": "trpg_regular_mail_session_zero_close"
   },
   "interview": {
-    "title": "ミトンに、何を聞く？",
-    "prompt": "聞けるのは二つまで。宛先に近づく質問を選ぼう",
+    "title": "ローランに、何を聞く？",
+    "prompt": "聞けるのは二つまで。眠りの理由に近づく質問を選ぼう",
     "picks": 2,
     "topics": [
       {
-        "id": "where",
-        "label": "どこで手紙を預かったか",
-        "description": "手紙を受け取った場所を聞く"
+        "id": "night",
+        "label": "眠った夜のこと",
+        "description": "城じゅうが眠った夜のことを聞く"
       },
       {
-        "id": "moon",
-        "label": "月のよく見える家とは",
-        "description": "宛名の家に心当たりを聞く"
+        "id": "princess",
+        "label": "姫のふだんの様子",
+        "description": "姫が毎日どう過ごしていたか聞く"
       },
       {
-        "id": "smudge",
-        "label": "宛名がにじんだわけ",
-        "description": "にじんだときのことを聞く"
+        "id": "thorns",
+        "label": "茨が伸びたときのこと",
+        "description": "茨の伸び方を聞く"
       },
       {
-        "id": "mitten",
-        "label": "ミトン自身のこと",
-        "description": "郵便猫の毎晩を聞く"
+        "id": "rose",
+        "label": "ローラン自身のこと",
+        "description": "ローランだけが外にいたわけを聞く"
       }
     ]
   },
@@ -3238,5 +949,2249 @@
     "sai",
     "regulara",
     "regularb"
+  ],
+  "dialogues": [
+    {
+      "dialogue_id": "trpg_regular_mail_session_zero_open",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "茨の城へ、目覚めの香りを届けに行く煙屋の話です。どんな役にしますか？"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_session_zero_close",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "俺は{pc}。{pcTitle}でいく"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "役がそろいましたね。城下の煙屋の店先から始めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "今夜は、眠り続ける城の話です。出会う人は、私が演じます"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "俺たちは旅の煙屋ですね。どこを調べるかも、俺たちが決めるんですか？"
+        },
+        {
+          "speaker": "sai",
+          "role": "",
+          "face": "normal",
+          "text": "ええ。進行役のGMは私です。城の様子や、出会う人をお話しします",
+          "castIntro": true,
+          "smallTableText": "城の様子を話す進行役がGMです。空いた役は、私が"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "眠ってる姫か。起こしに行く話なら、得意なほうだ"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……城の話なら、まず門から見たい"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨の城の城下町。夕暮れの石畳に、薔薇の香りが流れてくる"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}は煙屋の店先で、水煙管の炭を確かめている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc:regulara}は広場の噴水のそばで、旅の荷をほどいている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc:regularb}は店の軒先で、夕日の中の城の塔を見上げている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "そこへ、黒い服の従者がひとり。息を切らして駆けてきた"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "ずいぶん急いでるな。城の人か？"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "服に、茨の葉がたくさんついてるな"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "従者は店の前で足を止め、深く頭を下げた"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "煙屋さま。どうか、姫様を起こす香りを作ってください"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_listen",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "従者ローランが、茨の向こうの城を指さした。城は、夕日の中で静まりかえっている"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城の人は、みんな眠ってるのか。わけを聞こう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "normal",
+          "text": "ローランさん、落ち着いて。何があったのか、聞かせてください"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "はい。……ひと月前の夜から、城じゅうが目を覚まさないのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_listen_success",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ローランは胸に手を当て、ゆっくり息を整えた。話す順番が、決まったようだ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "smile",
+          "text": "急がなくていいです。覚えてることから"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_listen_mixed",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ローランの上着のポケットから、摘んだ薔薇がこぼれた。拾い集めるうちに、話の順番が戻る"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "薔薇、全部拾ったよ。話の続きをどうぞ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "大丈夫ですよ。聞ける話は、変わりません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_listen_trouble",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "城のほうから、鐘がひとつ鳴った。眠っている城で、だれが鳴らしたのだろう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "surprise",
+          "text": "今の鐘……。ローランさん、城にだれか起きてるんですか"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "……いいえ。夕暮れに、ひとりでに鳴るのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_listen_talk",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}は店先の椅子をすすめて、ローランの話をゆっくり聞く"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_listen_look",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regulara}が、ローランの手もとと服の茨を確かめます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "観察で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_listen_greet",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regularb}は帽子を取って、従者を店に迎えます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_twist_intro",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "寝室へ向かう廊下。扉の前で、足もとの茨がざわりと動いた"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨は見る間に伸びて、寝室の扉をすっかりふさいでしまう"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "surprise",
+          "text": "姫様……！ まだ、起きたくないのですか"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "うわ、茨が伸びた！ 扉が見えなくなるぞ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "姫に近づくと、茨が深くなる……？"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、煙屋の皆さん。どうしますか？"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_twist_success",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨がするするとほどけ、扉の取っ手が見えた。寝室への道が開く"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "smile",
+          "text": "通れます……！ ありがとうございます"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_twist_mixed",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "扉は開いた。けれど、茨に袖を引っかけてしまった"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ほつれた袖口に、小さな薔薇の花びらが一枚ついている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "袖だけですね。だれも、けがはしていません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_twist_trouble",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨は一度ほどけかけて、また扉を覆った。廊下の灯りがひとつ消える"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "待ってください、今のは、ほどける流れでしたよね！？"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ローランが灯りをともし直すと、茨はしぶしぶ扉の端を空けた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_twist_dash",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が先頭に立って、茨の前に踏みだす"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "度胸で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_twist_tools",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regulara}が、茨を一本ずつほどきます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_twist_speech",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regularb}が茨に、通してほしいと声をかけます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_tactic_smoke",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}が水煙管に火を入れる。白い煙が、茨のすき間へ流れていく"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "香りで、茨の機嫌がよくなるといいんだけど"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_tactic_gardener",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の小屋から、庭師のおじいさんが剪定ばさみを持って来てくれた"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "smile",
+          "text": "この茨はね、切るより、ほどくほうが早いよ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_tactic_ask",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちは扉の前に並び、茨に向かって声をかけることにした"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "少しだけ通してくれ。会いに来ただけなんだ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_prepare_success",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "目覚めの香りの支度ができた。炭がぱちりと鳴り、甘い煙が立ちのぼる"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "いい香りだ。眠っていても届きそうだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_prepare_mixed",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "炭の火が強すぎて、香りが少し焦げた。炭をひとつ、外す"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……よし、今度はちょうどいい"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "煙がやわらかくなりました。では、寝室へ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_prepare_trouble",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "城の風が吹きこみ、炭の火が消えてしまった。暗い部屋で、もう一度火をおこす"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "火が消えた！ 火種、まだ残ってるか？"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ローランが燭台を寄せてくれて、炭にもう一度火が入った"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_prepare_self",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が自分の手で、香りを調える"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_prepare_plan",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regulara}が、道具と炭をそろえます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_prepare_scout",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regularb}が、寝室の様子を先に見てきます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "度胸で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_serve_success",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "香りが寝室を満たした。姫のまつげが、かすかに動く"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あと少しだ。声をかけてみよう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_serve_mixed",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "言いかけた言葉が、のどで止まった。もう一度、息を吸う"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "（焦らなくていい。香りは、まだ部屋に残ってる）"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_serve_trouble",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "廊下で、眠っている騎士の鎧ががしゃんと倒れた"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "surprise",
+          "text": "……っ。大丈夫です。姫様は、まだ眠っておいでです"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室に、また静けさが戻った。香りは、まだ消えていない"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_serve_word",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が姫のそばで、選んだ声のかけ方を試す"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_serve_wait",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regulara}が、ちょうどいい時を見はからいます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "観察で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_declare_serve_speech",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:regularb}が、声をかける前にひと言添えます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_consult_hiyori",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "無理に起こす前に、なんで眠ってるのか知りたいな"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城の人の寝言も聞いてみよう。何かわかるかもしれない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫のことと、城のこと。両方見てみよう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_consult_adam",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨がどっちに伸びてるかも、見ておきたいな"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨が深いところに、何かありそうだ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨が守ってるもの……。そこから考えるのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_discuss_stay",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "みんな一緒のまま、時間を止めたかったのか"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "だれかが旅立つ前の晩、だったんだな"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その見立てで進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_discuss_dream",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢の庭か。起きたら消えるなら、起きたくないよな"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢の香りを、起きた庭にも作れたらいいんだけど"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その見立てで進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_discuss_name",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "肩書きじゃなくて、名前で呼ばれたいのか"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "呼び方ひとつで、起きてくれるかもしれないな"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その見立てで進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_preparation",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "目覚めの香りと、水煙管を置く場所を決めましょう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫が眠る理由は、見当がついた。あとは、どんな香りを届けるかだ"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨に負けない香りにしよう。支度なら手伝うよ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_serving",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室の茨は、もう静かだ。天蓋の下で、姫が眠っている"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "……ここまで来た。どう声をかけようか"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "起こし方ひとつで、目覚めも変わりそうだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_aroma_rose",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭いちばんの赤い薔薇。甘くて、少しだけ切ない香りが立つ"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "この城には、やっぱり薔薇だな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_aroma_lavender",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "野に咲く紫の花。落ち着いた、静かな香りが広がる"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "薔薇の城で、あえてラベンダーか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_aroma_honey",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "宴の夜に焼かれた、はちみつ菓子。甘くあたたかい香りがする"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "これは腹が減る香りだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_place_pillow",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "水煙管を、姫の枕もとへ。香りがいちばん近くで届く"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "近くで、そっと届けよう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_place_window",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の見える窓を開ける。夕風が、香りを庭へ運んでいく"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "庭の風と一緒に流すのか。いいね"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_place_hall",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "水煙管を、宴の広間へ。眠る城の人たちのあいだを、香りが流れる"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城じゅうに届けるのか。大きく出たな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_call_name",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "名前で呼ぼう。『姫様』じゃなくて"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_call_morning",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "いつもの朝みたいに、『おはよう』って言おう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_choice_call_wait",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "声はかけない。香りの中で、目が覚めるのを待とう"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちは寝台のそばに腰を下ろし、静かに息をひそめた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_stay_night",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "騎士団長さまが旅立つ、前の晩でした。宴の途中で、みんな"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "旅立ちの、前の晩……"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_stay_princess",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "姫様は、城のだれの好物も、覚えておいででした"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城の一人ひとりを、大事にしてたんだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_stay_thorns",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "茨は、城の外ではなく、内側へ伸びたのです"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "中の人を、外に出さないように……か"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_stay_rose",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "私は、騎士団長さまの馬の支度で、厩におりました"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "……旅立ちの支度をしていた者だけが、外にいたのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_dream_night",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "あの晩、姫様は枯れた薔薇の株の前に、長くおられて"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……そのまま、眠ったのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_dream_princess",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "毎朝、庭を歩いて、薔薇の香りを確かめるのが日課でした"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "香りで季節を数えてたのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_dream_thorns",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "茨には、見たことのない色の薔薇が咲きました"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "見たことのない色……。夢の花かな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_dream_rose",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "私は、枕もとに飾る薔薇を探しに、野へ出ておりました"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "庭にもう、姫様の好きな薔薇がなかったので"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_name_night",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "眠る前の晩、姫様は小さな紙に、何か書いておられました"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "何を書いてたんだろう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_name_princess",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "城のだれもが、『姫様』とお呼びします。私も、です"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "名前で呼ぶ人は、いなかったのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_name_thorns",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "『姫様』とお呼びすると、茨はかえって深くなるのです"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "呼び方が、気に入らないのかもしれないな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ask_name_rose",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "私の名前は、小さいころの姫様がつけてくださいました"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "……なのに私は、姫様のお名前を呼んだことがありません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_gate",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の茨をよく見ると、枝はみな城の内側へ伸びている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "外から来る人を拒むより、中の人を外へ出さない形だ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "閉じこめてるっていうより、引き止めてるみたいだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_hall",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間では宴の途中のまま、城の人たちが眠っている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "壁の飾り文字は『明日旅立つ、騎士団長に』"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "送り出しの宴……。旅立ちの前の晩に止まったのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_tower",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の上。糸車のそばの時計は、真夜中の少し前で止まっている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "日付が変われば、騎士団長が旅立つ日だった"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "明日が来なければ、だれも旅立たずにすむのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_garden",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の小屋から、庭師のおじいさんが顔を出した。茨の外で、ひとり起きていたらしい"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "normal",
+          "text": "姫様はね、毎年『来年も、同じ顔ぶれで見たい』って"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "同じ顔ぶれ……。今年は、だれか抜けるはずだったのかな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_kitchen",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "厨房には、はちみつ菓子が焼きかけのまま並んでいる"
+        },
+        {
+          "speaker": "sai",
+          "role": "料理番の親方／物語",
+          "face": "normal",
+          "text": "すう……全員分、あるよ……ひとりも、欠けずに……"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "寝言まで、みんなのことなんだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_stay_bedroom",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の机に、城の人たちの小さな似顔絵が並んでいる"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "料理番、庭師、騎士団長……。一人も欠けていない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "全員分……。だれも、忘れたくなかったんだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_gate",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の茨に、季節外れの薔薇が満開に咲いている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "花びらは、昼の庭では見ない、淡い夜明けの色だ"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "この色の薔薇、庭では見かけなかったな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_hall",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間の壁に、姫が描いた薔薇の庭の絵が掛かっている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "描かれた庭は、今の庭より、花がずっと多い"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今の庭より、花がずっと多いな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_tower",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の糸車に、薔薇色の糸が巻きかけになっている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "横の布には、薔薇の庭が半分だけ織られている"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢で見た庭を、起きてから織ってたのかな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_garden",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおじいさんが、枯れた古株の前に立っている"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "serious",
+          "text": "姫様が小さいころから好きだった株でね。去年の冬に"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "好きだった薔薇が、枯れちゃったのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_kitchen",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "厨房で、料理番の親方が鍋の前で眠っている"
+        },
+        {
+          "speaker": "sai",
+          "role": "料理番の親方／物語",
+          "face": "normal",
+          "text": "すう……姫様の薔薇のジャム……今年は、作れないねえ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの古株の薔薇で、作ってたのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_dream_bedroom",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "眠る姫は、かすかに微笑んでいる"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "枕もとに、色あせた薔薇の花びらが一枚"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢の中では、あの薔薇が咲いてるんだ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_gate",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の札には、『荊姫の城』とだけ彫られている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の本当の名前は、札のどこにもない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "荊姫って、あだ名なのか……？"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_hall",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "宴の席札には、一人ずつ名前が書いてある"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の席の札だけ、『姫様』とある"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫の席だけ、名前がないのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_tower",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の壁に、小さな字で同じ名前が何度も書いてある"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『ルチア』。呼ばれる練習のように、くり返し"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "自分の名前を、自分で書いてたのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_garden",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおじいさんが、剪定ばさみを置いた"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "normal",
+          "text": "小さいころ一度だけ、名前で呼んじまってね。叱られたよ"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "smile",
+          "text": "でも姫様、あの日は一日、笑ってたっけ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_kitchen",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "料理番の親方が、ラベンダーの束を抱えて眠っている"
+        },
+        {
+          "speaker": "sai",
+          "role": "料理番の親方／物語",
+          "face": "normal",
+          "text": "すう……姫様が好きなのは、薔薇じゃなくて……ラベンダー……"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "薔薇の城の姫が、本当はラベンダー……"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_name_bedroom",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "枕の下から、小さな紙がのぞいている"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『姫様じゃなくて、私を呼んで』"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……肩書きじゃなくて、本人を、か"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ending_morning",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "香りが、眠る城じゅうへ流れていく"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}の『おはよう』に、姫のまぶたがゆっくり開いた"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫が小さくたずねた。『……おはよう。みんな、いる？』"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間で、厨房で、ひとり、またひとりと城の人が目を覚ます"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "smile",
+          "text": "はい。ひとりも、欠けておりません"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『明日いなくなる人がいても、今日は、いるのね』と姫は笑った"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "翌朝、姫は門まで騎士団長を見送った。似顔絵の裏に、帰る日の約束を書いて"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ending_garden",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "窓から、夢と同じ香りが、庭の風と一緒に流れこむ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の唇が動いた。『……夢と、同じ香り』"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちが待つうちに、姫は自分で目を開け、窓の外の庭を見た"
+        },
+        {
+          "speaker": "sai",
+          "role": "庭師のおじいさん／物語",
+          "face": "smile",
+          "text": "古株の根っこからね、新しい芽が出てたんですよ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『起きても、なくならないのね』。姫は目を丸くした"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "smile",
+          "text": "はい。今年のジャムも、作れます"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "その春、庭には夢と同じ色の薔薇が、一輪だけ咲いた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ending_name",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}が、塔の壁にあった名前で、姫を呼んだ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室の茨が、ふっとゆるむ。姫のまぶたが震えた"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫が目を開けた。『……今、だれか、私を呼んだ？』"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "……はい。ルチア、様"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『様は、いらないわ』。姫は、はじめて笑った"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨はほどけて、城を囲む薔薇の垣根になった"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "それから城では、姫を名前で呼ぶ人が、ひとりずつ増えていった"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_ending_together",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "serious",
+          "text": "……まだ、起きたくないようです。茨も、そのままです"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫は眠ったまま。煙屋たちはローランと、寝台のそばに腰を下ろした"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおじいさんが、温かいお茶を運んできてくれた"
+        },
+        {
+          "speaker": "sai",
+          "role": "従者ローラン／物語",
+          "face": "normal",
+          "text": "姫様が自分で起きるまで、一緒に待っていただけますか"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "うん。香りが残ってるうちは、ここにいよう"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "夜が明けるころ、寝室の茨に、小さなつぼみがひとつついていた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_debrief_smooth",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "お疲れさまでした。姫が眠る理由を、よく考えてくれましたね"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "起こすだけじゃなくて、起きたあとのことまで気になりました"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_debrief_with_detour",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "扉の茨は、なかなか手ごわかったですね"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの茨、天井まで伸びるかと思ったよ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_epilogue",
+      "lines": [
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "今夜の話は、ここまでです。ありがとうございました"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "姫、起きてくれてよかったです。城の人たちの、その後も気になりますね"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ええ。翌朝のおやつは、きっとはちみつ菓子ですね"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨の城、もう一回来てみたいな"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……次は、門の札から先に読もう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "（サイさんのGMメモ、出てくる人の好物まで書いてある）"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "サイさん、次も煙屋の役をやらせてください"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "ええ。店先は、いつでも空けておきますよ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_make_regulara_regulara_mira",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はミラ。旅の吟遊詩人を演じます"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "眠ってる城の話なら、いい歌の種になりそうだ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その役でお願いしますね"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_make_regulara_regulara_dahlia",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はダリア。木こりの娘を演じます"
+        },
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨が出るなら任せてくれ。森で慣れてる"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その役でお願いしますね"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_make_regularb_regularb_lucien",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はルシアン。騎士気取りの奇術師を演じます"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……袖から花を出す。それだけだ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その役でお願いしますね"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_regular_mail_make_regularb_regularb_galahad",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はガラード。紋章の騎士を演じます"
+        },
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "名乗りは長い。覚悟しておけ"
+        },
+        {
+          "speaker": "sai",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "では、その役でお願いしますね"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    }
   ]
 }

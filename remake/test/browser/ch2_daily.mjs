@@ -361,7 +361,7 @@ await suite('ch2-daily',async check=>{
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
-    assert.match(await page.locator('.modal-body').innerText(), /帰りの切符代も200円必要。地元の地図の駅からも行ける/);
+    assert.equal(await page.locator('.modal-body').innerText(), '帰りの切符代も200円必要。');
     await capture(page, 'morning-city-choice.png');
     assert.equal((await value(page)).flags._ch2_region, 'home');
     await page.locator(t('ch2-morning-city')).click();

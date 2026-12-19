@@ -4,6 +4,8 @@ export const LENGTH = 800;
 export const FINAL = LENGTH / 4;
 export const PERFECT = 0.13;
 export const GOOD = 0.35;
+// 競り勝ちボーナス（#5470、#5558で増量）: ムチ約1.4秒分（17/秒）のスタミナが戻る。声の PERFECT（+16）より大きく、疲労圏（20未満）からでも立て直せる量。
+export const DUEL_WIN_STAMINA = 24;
 const EPSILON = 1e-9; // 固定刻みを加算したときの判定端の丸め誤差。
 
 // 先行、追い込み、一定のペース。描画のレーン順は最後まで変えない。
@@ -67,6 +69,7 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     duelLosses: 0,
     final: false,
     photo: null,
+    fx: [],
     done: false,
     won: false,
     margin: null,
@@ -77,6 +80,13 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
 function random(s) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
   return s.seed / 4294967296;
+}
+
+// 瞬間回復の共通処理。実際に戻った量だけを描画側への fx として積む（上限で消えた分は見せない）。
+function recover(s, amount, source) {
+  const before = s.stamina;
+  s.stamina = Math.min(100, s.stamina + amount);
+  if (s.stamina > before) s.fx.push({ type: "recover", source, amount: s.stamina - before });
 }
 
 function judge(s, grade) {
@@ -92,7 +102,7 @@ function judge(s, grade) {
     const breakthrough = perfect && s.duel && s.held && s.boosting;
     if (breakthrough) s.events.push("breakthrough");
     const kick = (perfect ? 3.2 : 1.75) * (s.duel ? 1.35 : 1) + (breakthrough ? 1.6 : 0);
-    s.stamina = Math.min(100, s.stamina + (perfect ? 9 : 5));
+    recover(s, perfect ? 16 : 9, grade);
     s.speed += kick * 0.55;
     s.surge += kick;
   }
@@ -181,8 +191,8 @@ function stamina(s, dt) {
       s.events.push("empty");
     }
   } else {
-    // 空振りを続けるより、いったん離したほうが息は早く戻る。
-    s.stamina = Math.min(100, s.stamina + (s.held ? 1.5 : 3) * dt);
+    // 空振りを続けるより、いったん離したほうが息は早く戻る（#5558で増量: 保持2/秒、離し5/秒）。
+    s.stamina = Math.min(100, s.stamina + (s.held ? 2 : 5) * dt);
     if (s.exhausted && s.stamina >= 30) {
       s.exhausted = false;
       s.events.push("ready");
@@ -266,6 +276,8 @@ function duel(s) {
   if (gap > 0) {
     s.duelWins++;
     r.losses++;
+    // 競り勝つと息が戻る（#5470）。息切れの立て直しは次の step の stamina() が ready 判定で行う。
+    recover(s, DUEL_WIN_STAMINA, "duel");
     s.events.push("win");
   } else {
     s.duelLosses++;

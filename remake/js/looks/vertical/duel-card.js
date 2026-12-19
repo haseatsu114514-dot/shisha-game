@@ -14,7 +14,6 @@ const posters = {
   ayatori: { latin: "AYATORI", tint: "#f9b599", shop: "ch3_enmaku" },
   steve: { latin: "STEVE", tint: "#e4eb45", shop: "ch3_steve" },
   volk: { latin: "VOLK", tint: "#8ccdfa", label: "鉄の煙" },
-  da_silva: { latin: "TAIYO", tint: "#ffad2b", shop: "ch4_festa" },
   master_hookah: { latin: "WANG", tint: "#36d8b4", shop: "ch4_dubai_longlong" },
   sheikh: { latin: "SHEIKH", tint: "#ffd76c", label: "ドバイ王族" },
   dr_charcoal: { latin: "CHARCOAL", tint: "#48d3fb", label: "SMOKE LAB" },

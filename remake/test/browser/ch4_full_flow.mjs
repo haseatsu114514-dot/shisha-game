@@ -4,7 +4,7 @@
 // 自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { suite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 調整前の問い（2回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
@@ -286,6 +286,43 @@ await suite("ch4-full-flow", async check => {
     }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
   }
 
+  await check("hiyori-interrupted-finale-before-dubai-without-title-warmup", async page => {
+    await seed(page);
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const progress = await import("./js/chapters/ch4-progress.js");
+      const s = core.state;
+      if (!progress.advanceToChapterFour(s)) throw new Error("Chapter boundary failed");
+      // 前章の「約束」の読了直後に中断し、絆の締めくくりをまだ読んでいない。ドバイ出発前の2日目の夜。
+      Object.assign(s, { phase: "daily", day: 47, slot: 1, contacts: ["sumi", "hiyori"] });
+      Object.assign(s.met, { hiyori: true, rio: true, sumi: true });
+      s.flags._ch4.titleSeen = true;
+      Object.assign(s.flags._ch4.read, { ch4_sumi_training: true, ch4_strategy: true });
+      Object.assign(s.flags, { _ch4_strategy: "sakura", _morning_47: true, _vertical_map_tutorial_done: true,
+        _overseas_companion: { decided: true, companion: null, supports: ["tsumugi", "mashiro"], guests: [] },
+        _intro_hiyori: true, _hiyori_meeting_done: true, _hiyori_sumi_message_done: true, _hiyori_message_delivered: true,
+        _hiyori_cracks_done: true, _hiyori_clockout_done: true, _hiyori_tonari_return_done: true,
+        _hiyori_tonari_followup_done: true, _hiyori_tonari_afterwork_done: true, _hiyori_real_self_known: true,
+        _hiyori_work_talk_done: true, _hiyori_bond_question_done: true, _hiyori_peach_talk_done: true, _hiyori_promise_done: true });
+      s.affinity.hiyori = 83;
+      s.romanceChoices.bond_q1_hiyori = { char: "hiyori", value: 1 };
+      core.save();
+    });
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await pickMapPin(page, "tonari");
+    await page.locator(dt("vt-a")).tap();
+    await page.locator(dt("vt-tonari-customer")).tap();
+    await page.waitForFunction(() => window.__remake.state.slot !== 1 || window.__remake.state.day !== 47);
+    const s = await get(page);
+    assert.equal(s.flags._hiyori_bond_finale_done, true, "約束の続きが送り出しの会話だけに化けない");
+    assert.equal(s.owned.filter(id => id === "suyaki_hiyori").length, 1);
+    assert.equal(s.affinity.hiyori, 83, "約束の好感度を二重加算しない");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    pageEntry: `${baseURL}?look=vertical`, pageReadySelector: dt("vt-title-continue") });
+
   await check("chapter-four-prologue-dubai-eve-tournament-and-resolution-on-one-save", async page => {
     await seed(page);
     // 1. タイトルからロード → 第3章の完了カード → 第4章へ
@@ -565,7 +602,7 @@ await suite("ch4-full-flow", async check => {
     });
     const board = page.locator(dt("ch4-standings")), next = page.locator(dt("ch4-standings-continue"));
     await board.waitFor();
-    assert.deepEqual(await board.locator(".judge-name").allTextContents(), ["千須", "ダ・シルヴァ太陽", "エミル", "チャコール博士"]);
+    assert.deepEqual(await board.locator(".judge-name").allTextContents(), ["千翠", "ダ・シルヴァ太陽", "エミル", "チャコール博士"]);
     assert.equal(await board.locator(".judge-chip").count(), 4);
     assert.equal(await board.locator('.judge-chip[data-judge="dr_charcoal"]').count(), 1);
     assert.match(await board.locator('li[data-contestant="naru"]').innerText(), /なる/);

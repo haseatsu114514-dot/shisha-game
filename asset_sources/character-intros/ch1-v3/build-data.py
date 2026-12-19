@@ -13,7 +13,7 @@ previous = {c["id"]: c for c in json.loads((base.parent / "personality-v2/charac
 palette = {
  "hajime": ("#eee0bd", "#fff5dc", "smoke", "キャップ・マウスピース・煙"),
  "sumi": ("#ad603b", "#f0c79f", "embers", "炭・トング・ハガル"),
- "tsumugi": ("#bd95d4", "#eaddf4", "sketch", "葉耳と煙の尾を持つ猫・ペン"),
+ "tsumugi": ("#b8486a", "#f3d9e1", "sketch", "葉耳と煙の尾を持つ猫・ペン"),
  "oneesan": ("#929b77", "#e6e9cf", "quiet", "カップ・静かな煙・波紋"),
  "naru": ("#eada39", "#fff5ad", "speed", "バニラの莢・斜線"),
  "adam": ("#ce3d40", "#85c96d", "duality", "左の青りんご（緑）・右の赤りんご・対になる円"),
@@ -27,7 +27,7 @@ palette = {
  "ageha": ("#e956a5", "#ffd7eb", "butterfly", "クマ・グミベア・肉球"),
 }
 shadows = {
- "hajime":"#29251b", "sumi":"#351608", "tsumugi":"#251034", "oneesan":"#1a2a10",
+ "hajime":"#29251b", "sumi":"#351608", "tsumugi":"#2a0f1a", "oneesan":"#1a2a10",
  "naru":"#292c05", "adam":"#092d18", "minto":"#042f22", "rin":"#131746",
  "samechan":"#082a48", "nagumo":"#152539", "maezono":"#062d30", "dr_kemuri":"#032d3a",
  "pakki":"#3a1905", "ageha":"#3b0829"

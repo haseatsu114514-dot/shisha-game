@@ -2,18 +2,18 @@ import { DB, makingUrl } from "./data.js";
 import { imgFileUrl } from "./img-file.js";
 import { ROKURO_FAMILIES, SHAPE_IDS, rokuroArt, rokuroKey } from "./rokuro.js";
 
-// 工房の回転見本は320角、4列×6段。2コマ目（朱は14コマ目）は
-// render_finish.py の pitch ≈ .557、俯角29.1°でミントの素焼きと同じ。
-// 機材のIDと原画名はそのままに、ゲーム中の静止画だけこの方向で切り出す。
+// 工房の回転見本の2コマ目と14コマ目だけを、320角のまま上下に並べて配信する。
+// build_rokuro_stills.mjs で無劣化抽出。俯角29.1°でミントの素焼きと同じ。
+// 焼き上がりの回転・拡大は従来どおり工房で全24コマを読む。
 const TILE = 320;
 const WIDTH = { tsutsu: 212, wan: 216, hira: 244 };
 const frames = new Map();
 for (const shape of SHAPE_IDS) {
   for (const family of ROKURO_FAMILIES) {
     const { cool, hot } = rokuroArt(shape, family);
-    const path = `ui/rokuro/blender-hagal-${rokuroKey(shape, family)}.webp`;
+    const path = `ui/rokuro/still/blender-hagal-${rokuroKey(shape, family)}.webp`;
     frames.set(cool, { path, width: WIDTH[shape], row: 0 });
-    frames.set(hot, { path, width: WIDTH[shape], row: 3 });
+    frames.set(hot, { path, width: WIDTH[shape], row: 1 });
   }
 }
 
@@ -29,8 +29,8 @@ export function makingArtwork(file) {
   if (frame) {
     const { width, row } = frame;
     return {
-      url: imgFileUrl(frame.path), size: [4 * TILE, 6 * TILE],
-      box: [TILE + (TILE - width) / 2, row * TILE + 12, width, TILE - 24],
+      url: imgFileUrl(frame.path), size: [TILE, 2 * TILE],
+      box: [(TILE - width) / 2, row * TILE + 12, width, TILE - 24],
     };
   }
   const bounds = DB.manifest?.makingBox?.[file];
@@ -44,6 +44,6 @@ export function glazeImage(file) {
   const { path, row } = frames.get(file);
   return {
     src: imgFileUrl(path),
-    style: { position: "absolute", maxWidth: "none", width: "400%", height: "600%", left: "-100%", top: `${-100 * row}%` },
+    style: { position: "absolute", maxWidth: "none", width: "100%", height: "200%", left: "0%", top: `${-100 * row}%` },
   };
 }

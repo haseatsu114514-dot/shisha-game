@@ -17,25 +17,25 @@ import { tournamentFinished } from "../core/story-context.js";
  * bg は場所の既定と違う背景（裏口＝街の道）。toast は読了後の一言（省略時は結果から決める）。
  *
  * 好感度のつり合い（2026-11-02 オーナー指定・台帳 AFB02）: 第3章でも、ライバル3人のうち2人を多少寄り道しても
- * ♥5にできるように、綾取の煙幕とスティーブ（客として来るmukai・Smoke & Glory）に何度でも通える。ヴォルクの鉄の煙も
+ * ♥5にできるように、洞吹の煙幕とスティーブ（客として来るmukai・Smoke & Glory）に何度でも通える。ヴォルクの鉄の煙も
  * 初来店の後は同じく通える（RVE07）。値は第1・2章と同じ
  * visitAffinity（一度きりの話と通いの1回目は段階会話の +16、通いの2回目からは小会話の +8）。本筋の場面には付けない。
  */
 export const TOKYO_OUTINGS = Object.freeze([
   { id: "mukai_help", place: "mukai", label: "店番ゲームで働く", repeat: true, stamina: -14, money: 8000, stat: "charm",
     reason: { lost: "味が戻るまでは、煙の量と客の顔で手伝える", back: "戻った舌で、客席の調整を任せてもらう" } },
-  // 綾取の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
+  // 洞吹の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
   { id: "enmaku_notes", place: "enmaku", after: "ch3_ayatori_first", before: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取のノートに、何が書いてあるか聞きに行く" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹のノートに、何が書いてあるか聞きに行く" },
   { id: "enmaku_answer", place: "enmaku", after: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、綾取に答えを返しに行く" },
+    stamina: -10, stat: "sense", affinityWith: "ayatori", reason: "どうしたいか、洞吹に答えを返しに行く" },
   // 煙幕に通う（AFB02）。一度きりの話を読み終えてから、何度でも寄れる。
   { id: "enmaku_visit", place: "enmaku", after: "ch3_ayatori_first", label: "煙幕で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b",
       "ch3_outing_enmaku_visit_h", // #5055: 噂を流す b の次。第3章の残り日数で読める位置へ
       "ch3_outing_enmaku_visit_c", "ch3_outing_enmaku_visit_d", "ch3_outing_enmaku_visit_e",
       "ch3_outing_enmaku_visit_f", "ch3_outing_enmaku_visit_g"], // #3097: e〜g
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "綾取の店で、少し一緒に過ごす" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹の店で、少し一緒に過ごす" },
   // スティーブがmukaiへ客として来る（#1696）。タイマー越しに香りの山を逃す癖と、全国へ来た理由。店を訪ねる前まで
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
   { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "スティーブを迎える", repeat: true,
@@ -50,7 +50,7 @@ export const TOKYO_OUTINGS = Object.freeze([
     talks: ["ch3_outing_steve_visit", "ch3_outing_steve_visit_b", "ch3_outing_steve_visit_c",
       "ch3_outing_steve_visit_d", "ch3_outing_steve_visit_e", "ch3_outing_steve_visit_f"], // #3097: d〜f
     stamina: -10, stat: "technique", affinityWith: "steve", reason: "スティーブの店で、少し一緒に過ごす" },
-  // 鉄の煙に通う（2026-11-11 オーナー「推奨で全部」RVE07）。綾取・スティーブと同じく、初来店（DAY12夜）の後に何度でも寄れる。
+  // 鉄の煙に通う（2026-11-11 オーナー「推奨で全部」RVE07）。洞吹・スティーブと同じく、初来店（DAY12夜）の後に何度でも寄れる。
   // 大会の前後どちらでも読む小会話（再訪・LIME交換などの段階の寄り道は ch3-story-wiring.js の任意場面のまま）。
   { id: "volk_visit", place: "volk", after: "ch3_volk_first", label: "鉄の煙で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_volk_visit", "ch3_outing_volk_visit_b", "ch3_outing_volk_visit_c",
@@ -68,6 +68,12 @@ export const TOKYO_OUTINGS = Object.freeze([
     toast: "てつこに、少し元気をもらった", reason: "裏口のベンチで、看板猫のてつこを構う" },
 ]);
 export const OUTINGS_FLAG = "_ch3_outings";
+// 外出で今日会った人（人物ID→"章:日"）。その日の通常の在店客（daily/roamers.js の居合わせ）で
+// 同じ人が重ねて出ないようにする（#5659）。読み手は roamers.js が同じキーで読む。
+export const OUTING_MET_DAY_FLAG = "_ch3_outing_met_day";
+/** 今日の外出で、その人にもう会ったか（読むだけ）。 */
+export const outingMetToday = (value, person) =>
+  value?.flags?.[OUTING_MET_DAY_FLAG]?.[person] === `${value?.chapter}:${value?.day}`;
 // mukaiのシフトの導入（#3097・RLS03）。味が戻る前は手伝いの回数で、戻った後は戻ってからの回数（mukai_help_back）で巡回する。
 // 戻った後の1回目は、いつも「味、ちゃんと戻ってきたねぇ」の場面から。
 // d〜f はムカイさんが話す回（RLS10・第3章はムカイさんを厚く描く）。少ない回数でも読めるよう、ましろの回と交互に置く。
@@ -117,6 +123,8 @@ export const HOME_CALLS = Object.freeze([
   { scene: "ch3_home_call_adam_exit", from: "adam" },
   { scene: "ch3_home_call_samechan_movie", from: "samechan", night: true },
   { scene: "ch3_home_call_rio_face", from: "rio" },
+  // DAL02: 券売機の「切符は、連れが買った」の行き先。閉園した遊園地と、アダムの夢（十年後のダブルアップルランド）
+  { scene: "ch3_home_call_adam_park", from: "adam" },
   { scene: "ch3_home_call_sumi_pocket", from: "sumi", night: true },
   { scene: "ch3_home_call_kumicho_bow", from: "kumicho" },
   { scene: "ch3_home_call_kuraudo_last_song", from: "kuraudo", night: true },
@@ -245,6 +253,9 @@ export function recordChapterThreeOuting(value, id, slot = value.slot, scene = n
   // mukaiの手伝いは、味が戻ってからの回数も数える（導入の巡回を、戻った後の1回目から始めるため）
   if (id === "mukai_help" && tasteRecovered(value)) next.mukai_help_back = visitCount(counts.mukai_help_back) + 1;
   value.flags[OUTINGS_FLAG] = next;
+  // 相手のいる外出は、その人を「今日会った」として残す（#5659。その日の居合わせで重ねない）
+  const person = TOKYO_OUTINGS.find(outing => outing.id === id)?.affinityWith;
+  if (person) value.flags[OUTING_MET_DAY_FLAG] = { ...(value.flags[OUTING_MET_DAY_FLAG] || {}), [person]: `${value.chapter}:${value.day}` };
   recordVolkUmbrella(value, scene);
 }
 

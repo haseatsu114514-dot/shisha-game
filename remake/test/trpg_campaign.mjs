@@ -79,6 +79,19 @@ test("the shelf has one story per member, two generic books and Sai's finale", (
   assert.deepEqual(finale[0].clearRequires.slice().sort(), members.map(b => b.id).sort());
 });
 
+test("a finished table of the replaced leaf-mail book still counts for the finale (TSG38)", () => {
+  const finale = catalog.scenarios.find(b => b.finale);
+  assert(finale.clearRequires.includes("thorn-princess") && !finale.clearRequires.includes("leaf-mail"));
+  assert(catalog.retiredScenarios.includes("leaf-mail"));
+  const s = friends(state());
+  for (const id of finale.clearRequires.filter(id => id !== "thorn-princess")) s.trpg.cleared[id] = { ending: "memory" };
+  assert.equal(rules.trpgBookProgress(s, finale).ok, false);
+  s.trpg.cleared["leaf-mail"] = { ending: "lamp" };
+  assert(rules.trpgBookProgress(s, finale).ok);
+  // 引退した本の記録も部の点に数える
+  assert(rules.clubRecord(s, catalog).points >= rules.bookPoints(s.trpg.cleared["leaf-mail"]) * finale.clearRequires.length);
+});
+
 test("Sai's finale waits for all six members' stories, including on older saves", async () => {
   const book = catalog.scenarios.find(b => b.finale);
   const story = await json("../../data/" + book.file);

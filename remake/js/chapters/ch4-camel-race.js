@@ -4,7 +4,6 @@ import { state, save } from "../core/state.js";
 import { grantAward } from "../core/awards.js";
 import { paidAction } from "../core/stats.js";
 import { toast } from "../core/ui.js";
-import { growthEnabled } from "../core/growth.js";
 import { runCamelRace, loadCamelArt } from "../minigames/camel-chase.js";
 import { playArrival } from "../daily/venue-arrivals.js";
 import { CAMEL_SCENES, CAMEL_STAGES, camelRaceRecord, camelRaceDestination, recordCamelRaceResult, consumeCamelRaceDaytime,
@@ -72,7 +71,7 @@ export async function visitCamelRace({ read, signal = null, isCurrent = () => tr
   }, { consumed: outcome => outcome.firstClear === true, exp: { key: "camel_race", place: "camel_track", person: "faris" } });
   if (!outcome.completed) return { used: false, exerted: false };
   const { best } = outcome.result;
-  if (outcome.firstClear) toast(`初めてレースを走り切った。${best.rank}位・スコア ${best.total}（${best.grade}）。${growthEnabled() ? "……今夜の精算で、火種がひとつ届く。" : ""}`, { kind: "good" });
+  if (outcome.firstClear) toast(`初めてレースを走り切った。${best.rank}位・スコア ${best.total}（${best.grade}）。`, { kind: "good" });
   else if (outcome.newBest) toast(`自己ベスト更新！ スコア ${best.total}（${best.grade}・${best.rank}位）`, { kind: "good" });
   if (!isCurrent() || state !== value) return { used: true, exerted: true, slotsUsed: 0 };
   // 結果の会話。読み切れなくても記録・消費は済んでいる（二重に付かない）。

@@ -101,7 +101,7 @@ for (let n = 0; n < 240; n++) {
   const close = play(true), legacy = play(false);
   compare(`第1章 ${n}`, close, legacy, close.result.rows, legacy.result.rows, CH1_JUDGES);
   sameSpend(`第1章 ${n}`, close.picks, legacy.picks, CH1_JUDGES);
-  assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千須の最後の1点ははじめへ");
+  assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千翠の最後の1点ははじめへ");
 }
 
 // 第2章・第3章（途中の回にも票が入る旧方式と、最終評価だけの試合・FVO）

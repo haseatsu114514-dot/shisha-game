@@ -208,7 +208,7 @@ const vnModule = synthetic(["play"], { play: (dialogue, { signal }) => {
 const deps = {
   "../core/data.js": dataModule,
   "../core/state.js": stateModule,
-  "../core/stats.js": synthetic(["addStamina", "earnStat", "paidAction", "earnSceneCompletion"], stats),
+  "../core/stats.js": synthetic(["addStamina", "earnStat", "paidAction", "earnSceneCompletion", "trainAtGym", "gymLiftText"], stats),
   "../core/ui.js": uiModule,
   "../vn/engine.js": vnModule,
   "../daily/spots.js": synthetic(["facilityGrowth", "quietTurn"], { facilityGrowth: spot => {
@@ -245,6 +245,7 @@ const ready = async () => { for (let i = 0; i < 10 && !finishPlay; i++) await ne
   assert.equal(selected.money, before.money, "Tokyo charged an existing member again");
   assert.equal(selected.flags._gym_member, true);
   assert.deepEqual(selected.flags._fit_since, { chapter: 3, day: window.day });
+  assert.equal(selected.flags._gym_stamina, (before.flags._gym_stamina || 0) + 1, "会員の運動で体力の上限が1上がる（#5577）");
   assert.equal(saves, 1);
   // SPV03: 一本目は今までの昼の場面。読み終えた回だけ、昼の束を次へ送る
   assert.equal(played.at(-1), "ch3_choizap_day");

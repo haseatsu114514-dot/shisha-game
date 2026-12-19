@@ -31,11 +31,15 @@
       "id": "cloud-save",
       "title": "Opt-in cloud saves, offline retry and concurrent writes from two devices",
       "kind": "quick",
-      "run": ["node --test remake/test/cloud_save.mjs"]
+      "run": [
+        "node --test remake/test/cloud_save.mjs remake/test/cloud_save_versions.mjs remake/test/backup_status.mjs",
+        "node remake/test/save_recovery.mjs",
+        "node remake/tools/firebase/functions/test/recovery.test.js"
+      ]
     },
     {
       "id": "cloud-save-browser",
-      "title": "クラウド保存はGoogleでログインした端末だけ、セーブしたときに送る。起動時・ゲスト・画面に戻った時はFirebaseを読まない（CLS01〜03）",
+      "title": "Google と復旧カードの任意バックアップ、起動時・未連携・画面に戻った時は Firebase を読まない",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,
@@ -45,9 +49,21 @@
         "remake/js/core/cloud-save-sync.js",
         "remake/js/core/ui.js",
         "remake/js/scenes/cloud-save.js",
+        "remake/js/core/backup-status.js",
+        "remake/js/core/recovery-client.js",
+        "remake/js/scenes/recovery-*.js",
+        "remake/css/recovery-card.css",
+        "remake/tools/firebase/**",
+        "remake/vendor/qr/**",
+        "remake/test/browser/recovery_card.mjs",
+        "remake/test/browser/recovery_flow.mjs",
         "remake/test/browser/cloud_save_browser.mjs"
       ],
-      "run": ["node remake/test/browser/cloud_save_browser.mjs"]
+      "run": [
+        "node remake/test/browser/cloud_save_browser.mjs",
+        "node remake/test/browser/recovery_card.mjs",
+        "node remake/test/browser/recovery_flow.mjs"
+      ]
     },
     {
       "id": "first-brew-care-4884",
@@ -633,6 +649,34 @@
       "run": ["node remake/test/battle_trial.mjs"]
     },
     {
+      "id": "ch5-dubai-pin-people",
+      "title": "Chapter-5 Tokyo flight pin shows no Sheikh presence or VS battle; the Dubai residence keeps both (#5666)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch5-dubai.js", "remake/js/daily/spot-people.js", "remake/js/daily/battle-trial.js", "remake/test/ch5_dubai_pin_people.mjs"],
+      "run": ["node remake/test/ch5_dubai_pin_people.mjs"]
+    },
+    {
+      "id": "ch5-dubai-roamer-away",
+      "title": "Chapter-5 Dubai: a host roaming to the alley cafe cannot be met at their own spot in the same slot (#5578)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch5-dubai.js", "remake/js/daily/roamers.js", "remake/js/daily/spot-people.js", "remake/test/ch5_dubai_roamer_away.mjs"],
+      "run": ["node remake/test/ch5_dubai_roamer_away.mjs"]
+    },
+    {
+      "id": "ch3-outing-roamer-dup",
+      "title": "Chapter-3 Tokyo: a person met on today's outing is not planned as a roaming guest again that day (#5659)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch3-outing-progress.js", "remake/js/daily/roamers.js", "remake/js/core/carry.js", "remake/test/ch3_outing_roamer_dup.mjs"],
+      "run": ["node remake/test/ch3_outing_roamer_dup.mjs"]
+    },
+    {
+      "id": "tutorial-guide-text",
+      "title": "Tutorial guides match actual controls: shop guide names pin + Go, board tutorial never assumes the effect panel is on the right (#5648)",
+      "kind": "quick",
+      "paths": ["remake/js/daily/calendar.js", "remake/js/daily/growth-board-tutorial.js", "remake/test/tutorial_guide_text.mjs"],
+      "run": ["node remake/test/tutorial_guide_text.mjs"]
+    },
+    {
       "id": "rival-battle-5239",
       "title": "Rival 1-on-1 battle body: level-scaled baselines, win/draw/lose judging, _battle_wins recording and per-chapter win lock, Shisha-9000 excluded (#5239)",
       "kind": "quick",
@@ -649,6 +693,20 @@
       "title": "Chapter 5 video calls from Noor (lover in Dubai) when resting at home: lover/home/shuraba gate, day=Dubai morning and night=Dubai sunset, once each, day gap, record only after reading, script checks (#4640)",
       "kind": "quick",
       "run": ["node remake/test/ch5_noor_calls.mjs"]
+    },
+    {
+      "id": "ch5-dubai-night",
+      "title": "Chapter 5 Dubai night: staying at the sheikh's residence sets _home_tonight so the local homecoming scene is skipped (#5667)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch5-dubai.js", "remake/test/ch5_dubai_night.mjs"],
+      "run": ["node remake/test/ch5_dubai_night.mjs"]
+    },
+    {
+      "id": "departure-day-label",
+      "title": "Departure prep period shows '出発前 N日目' instead of DAY N in save headline and vertical map (#5658)",
+      "kind": "quick",
+      "paths": ["remake/js/scenes/saves.js", "remake/js/looks/vertical/map.js", "remake/js/core/chapter-clock.js", "remake/test/departure_day_label.mjs"],
+      "run": ["node --experimental-vm-modules remake/test/departure_day_label.mjs"]
     },
     {
       "id": "growth-levelup-browser-1",
@@ -2380,7 +2438,7 @@
     },
     {
       "id": "ch1-votes-sakurai",
-      "title": "第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千須の最後の1点・方式の切替",
+      "title": "第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千翠の最後の1点・方式の切替",
       "kind": "quick",
       "run": ["node remake/test/ch1_votes_sakurai.mjs"]
     },
@@ -2829,7 +2887,18 @@
         "remake/css/tetsuko-time.css",
         "remake/test/browser/tetsuko_theme.mjs"
       ],
-      "run": ["node remake/test/browser/tetsuko_theme.mjs"]
+      "parts": [
+        {
+          "id": "tetsuko-theme-ui",
+          "estimatedMinutes": 4.3,
+          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=theme"]
+        },
+        {
+          "id": "tetsuko-theme-photo",
+          "estimatedMinutes": 2.2,
+          "run": ["node remake/test/browser/tetsuko_theme.mjs --group=photo"]
+        }
+      ]
     },
     {
       "id": "tetsuko-feel",
@@ -5952,6 +6021,8 @@
         "remake/js/daily/preparation.js",
         "remake/js/craft/session.js",
         "remake/css/look-vertical.css",
+        "remake/css/ember-board.css",
+        "remake/js/ui/ember-board-*.js",
         "remake/css/look-vertical-craft.css",
         "remake/css/look-vertical-sheet.css",
         "remake/css/look-vertical-tournament.css",

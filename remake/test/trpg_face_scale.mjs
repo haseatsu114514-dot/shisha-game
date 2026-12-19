@@ -164,7 +164,6 @@ test("extended cast (sai, regulars), regular-table costume aliases, speaker bust
       assert.ok(Math.abs(s.cx - 0.5) < 0.03, `${style}/${id} face center ${s.cx}`);
     }
   }
-  assert.equal(resolvedCostumeKey("regular-mail", "hajime", "watch"), "leaf-mail/hajime/watch");
   assert.equal(resolvedCostumeKey("regular-harbor", "hajime", "sailor"), "ordinary-cup/hajime/sailor");
 
   const keyed = Object.fromEntries(frames.map(f => [`${f.scenario}/${f.character}/${f.role_id}`, f]));

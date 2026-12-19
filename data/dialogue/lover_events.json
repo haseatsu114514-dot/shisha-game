@@ -46,7 +46,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……今の、あったかさの色。初めて見る色で、まだ名前がありません"
+          "text": "……あったかいです。……あ、さっきも、言いました"
         },
         {
           "speaker": "",
@@ -106,22 +106,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎの部屋で、描きかけの下描きを見せてもらうことになった。"
+          "text": "つむぎの部屋に、初めて上がった。机の上に、ひびの入ったタブレットが伏せてある。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……見てください、まだ線だけの、下描きです"
+          "text": "……あの。先に、言っておくことが、あります"
         },
         {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "俺に見せてくれるのか、うれしい"
+          "face": "normal",
+          "text": "うん。何？"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "タブレットを向けたまま、つむぎは画面のうらへ顔を隠した。"
+          "text": "つむぎはタブレットを起こして、画面をこちらへ向けた。それから、画面のうらへ顔を隠した。"
         },
         {
           "speaker": "",
@@ -134,24 +134,34 @@
           "portrait_only": true
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "画面には、tonariのカウンターに立つ俺がいた。炭を置く手、横顔、あくびの途中。何十枚も。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……付き合う前に、描いてました。隠れて、……全部、隠れて"
+        },
+        {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "つむぎちゃん、顔、隠れすぎ"
+          "face": "surprise",
+          "text": "こんなに？"
         },
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……はじめさんの顔色が、気になって、……変、でしたか"
+          "text": "……引きました、か"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "変じゃない、俺は、ちゃんと好きだよ"
+          "text": "引いてない。……俺、こんな顔で炭を置いてるんだ"
         },
         {
           "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……なら、もう少しだけ、隠したままで、……お願いします"
+          "face": "normal",
+          "text": "……描いておかないと、いなくなる気がして、……止められなくて"
         },
         {
           "type": "hide_cg",
@@ -160,7 +170,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……記録、残しました、絵のほうも、距離のほうもです"
+          "text": "……でも、今日の分は、まだ描いてません。……目の前に、いるので"
         }
       ]
     },
@@ -175,97 +185,87 @@
         {
           "speaker": "",
           "face": "",
-          "text": "休みの昼下がり。つむぎが、ひびの入ったタブレットを抱えて部屋に来た。"
+          "text": "休みの昼下がり。つむぎが、紙袋を抱えて部屋に来た。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……煙の色だけ集めた練習帳です。まだ、誰にも見せてなくて"
+          "text": "……これ。……置いていっても、いいですか"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "画面をめくるたび、色の違う煙が現れた。銀、若草、橙。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "何十枚も、ある。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "私に見えてる色です。tonariで見た煙、ぜんぶ"
+          "text": "袋から出てきたのは、くすんだ赤のマグカップだった。持ち手の根元が、少し欠けている。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "この銀色、輪郭だけ二重になってる"
+          "text": "マグ？ ……ちょっと欠けてるけど"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……家で、ずっと使ってたマグ、です。新しいのだと、私のだって、分からないので"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "じゃあ、つむぎちゃんの場所は、ここ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "食器棚の、俺のカップの隣を空けた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……隣、ですか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "嫌だった？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……嫌じゃないです、……嫌じゃない、です"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは赤いマグを棚に置いて、少しずらして、また元に戻した。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……次に来ても、ここに、ありますか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "あるよ。動かさない"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……いつも同じ席の、スーツの人です。吐く前に、一回ためるので"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "最後のほうは、同じ名前のページが続いていた。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "藍、橙、水色。日付だけが違う。"
+          "text": "……はい。……じゃあ、描かなくて、いいです"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "俺のだけ、多くない？"
+          "text": "描く？"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……日によって、色が違うので。一枚に、決められなくて"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "これは、眠そうだった日。これは、よく笑ってた日"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "この藍色は？"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……色の話を、初めてした日です"
+          "text": "あ、……なんでもないです。お茶、いれます。ローズの"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "藍色のページだけ、お気に入りの印がついていた。何度も開いた跡だった。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "俺のページ、全部で何枚あるの？"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……はじめさんだけで、四十三枚です、……多いですか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "多いけど、……うれしい"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "evil",
-          "text": "……よかった、……まだ、増えるので"
+          "text": "湯気の向こうで、つむぎは目まで笑っていた。"
         }
       ]
     },
@@ -305,7 +305,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "テーブルのスケッチブックには、椅子の数だけ俺の横顔が並んでいた。"
+          "text": "スケッチブックは、閉じたまま、いつもの席に置いてあった。"
         },
         {
           "speaker": "hajime",
@@ -340,17 +340,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎは椅子の背から手を離して、鉛筆を拾った。"
+          "text": "つむぎは椅子の背から手を離して、いつもの席のスケッチブックを胸に抱えた。"
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……店に、嫉妬しそうでした。……いえ、嘘です。半分です"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎは頬の影を一筆足し、スケッチブックを閉じてドアに向かった。"
+          "text": "結局、スケッチブックは一度も開かないまま、つむぎはドアに向かった。"
         }
       ]
     },
@@ -370,7 +370,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ラベンダーを主に。つむぎは長く吸うから、炭を外寄りに置いて熱を控えた。"
+          "text": "ローズを主に、ピーチを少しだけ。つむぎは長く吸うから、炭を外寄りに置いて熱を控えた。"
         },
         {
           "speaker": "tsumugi",
@@ -389,7 +389,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……澄んだ、水色。……今の私が、すごく落ち着いてる時の色"
+          "text": "……澄んだ、水色です。……私が、すごく落ち着いてる時の色"
         },
         {
           "speaker": "tsumugi",
@@ -409,7 +409,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……はい。濁った色も、塗るのは好きなので"
+          "text": "……はい。濁ってても、はじめさんの煙なので"
         },
         {
           "speaker": "tsumugi",
@@ -464,7 +464,7 @@
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……あ、すみません。私が、二本持ってくればよかったのに"
+          "text": "あ、……すみません。私が、二本持ってくればよかったのに"
         },
         {
           "speaker": "hajime",
@@ -558,7 +558,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……帰ったら、これ、絵に描きます。……顔は、赤くしないでおきます"
+          "text": "……これがあれば、今夜は、眠れそうです。ローズの缶、開けなくても"
         }
       ]
     },
@@ -572,17 +572,27 @@
         {
           "speaker": "",
           "face": "",
-          "text": "昼の公園。つむぎはベンチに座り、タブレットを膝に置いた。"
+          "text": "昼の公園。つむぎはベンチに座ると、鞄からタブレットを出しかけた。"
         },
         {
-          "speaker": "tsumugi",
-          "face": "sad",
-          "text": "……今日は、煙じゃなくて、はじめさんの顔を描きたいです"
+          "speaker": "",
+          "face": "",
+          "text": "少し考えてから、つむぎはそれを、胸の前に抱えたまま閉じた。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……こっち、見ていてください。少しだけ、そのままで"
+          "text": "……今日は、見てるだけに、します"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "描かないの？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……描くと、画面ばっかり見るので。……今日は、はじめさんを見ます"
         },
         {
           "speaker": "tsumugi",
@@ -596,38 +606,43 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……描くので。……でも、今は線、引けないです"
+          "face": "normal",
+          "text": "……見てる、だけです、……見てる、だけ"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "画面の線は、まだ増えていない。つむぎは小さく笑って、俺の隣へ少し詰めた。"
+          "text": "つむぎは小さく笑って、俺の隣へ少し詰めた。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……近くで見たら、描けるかもしれません"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "肩が触れる距離で、ペンが動く。一本、二本。線は、すぐに止まった。"
+          "text": "……近くで見たら、分かることが、あるかもしれません"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "どうしたの？"
+          "text": "何か分かった？"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……近すぎて、はじめさんの顔、画面に全部入りません"
+          "text": "……右の眉だけ、ちょっと上がります。笑うとき"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "知らなかった"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "smile",
+          "text": "……描いてたときは、気づきませんでした。線は、右も左も、同じにしてたので"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "じゃあ、少し離れようか"
+          "text": "じゃあ、少し離れようか。照れるし"
         },
         {
           "speaker": "tsumugi",
@@ -637,22 +652,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……今日は、入るところだけ描きます。目と、笑ってる口"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "画面には、目と口だけの、ふしぎな顔ができていた。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……色は、まだ塗りません。こんなに近くで見た色、絵の具にないので"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……続きは、また隣で描かせてください。……ずっと先まで"
+          "text": "……今日は、ここで、ずっと見ます"
         },
         {
           "speaker": "",
@@ -681,52 +681,17 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……ひびのほう、とうとう画面がつかなくなって"
+          "text": "……古いほう、とうとう画面がつかなくなって"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "そっか。あの線、もう見られないんだ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……見られます"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "新しい画面が、こちらを向いた。二つの煙が、ほどけきらずに混ざっている。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "水色に、淡いオレンジ。その真ん中を、細い線が一本、斜めに横切っていた。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "これ、ひびの……"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "はい。もう割れてないので、自分で引きました"
+          "text": "そっか。中の絵は？"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……煙の通り道、なくなると困るので"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "困るね。俺の煙も、そこを通ってるし"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……はい。何色になっても、ここを通してください"
+          "text": "……移しました。全部"
         },
         {
           "speaker": "",
@@ -736,37 +701,47 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "捨てませんよ。ここまでの色も、ぜんぶ、私なので"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "布の端から、折りたたんだ紙ナプキンが、何枚かのぞいていた。"
+          "text": "……捨てません。焦げてても、割れてても、私のなので"
         },
         {
           "speaker": "hajime",
-          "face": "surprise",
-          "text": "それ、もしかして"
+          "face": "normal",
+          "text": "俺のも、移したんだ"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんの手を描いた、ナプキンです。捨てられなくて"
+          "text": "……移しました。……でも、新しいほうには、まだ一枚も、描いてません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "一枚も？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……描こうとしたら、手が止まって。……描かないと、って、ならなくて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……描かなくても、明日、いますよね"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "持っててくれたんだ"
+          "text": "いるよ。明日も、その次も"
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
-          "text": "……全部、取ってあります、……多いですか"
+          "face": "smile",
+          "text": "……はい。……知ってました、……聞いただけ、です"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "彼女が画面の線を指でなぞって、そのまま顔を上げた。思ったより、近かった。"
+          "text": "彼女が真っ白な画面を指でなぞって、そのまま顔を上げた。思ったより、近かった。"
         },
         {
           "speaker": "tsumugi",
@@ -781,7 +756,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……キス、しても、いいですか。こういうのは描いたことがなくて、下描きがないんですけど"
+          "text": "……キス、しても、いいですか。……こういうのは、描いたことがなくて、下描きがないんですけど"
         },
         {
           "speaker": "hajime",
@@ -796,17 +771,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "テーブルの上で、新しい画面の細い線が、うすく光っていた。"
+          "text": "テーブルの上で、新しい画面は、白いまま光っていた。"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……線、はみ出しました、……消しません"
+          "text": "……今の、描きません。……描かなくても、忘れないので"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "消さなくていいよ"
+          "text": "うん。俺も"
         }
       ]
     },
@@ -6155,12 +6130,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "夕方になっても、つむぎはベンチを離れなかった。画面には、目と口だけの顔が残っている。"
+          "text": "夕方になっても、つむぎはベンチを離れなかった。タブレットは、閉じたまま胸に抱えている。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……あとは、輪郭です。輪郭は、確かめないと、描けません"
+          "text": "……輪郭だけ、確かめても、いいですか"
         },
         {
           "speaker": "hajime",
@@ -6170,7 +6145,7 @@
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……はい、……動かないでください"
+          "text": "……はい。……動かないでください"
         },
         {
           "type": "show_cg",
@@ -6195,32 +6170,32 @@
         {
           "speaker": "tsumugi",
           "face": "surprise",
-          "text": "……あ……動いてもいいです。今のは、私が動けなくなっただけで"
+          "text": "あ、……動いてもいいです。今のは、私が動けなくなっただけで"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "動かないほうが、描きやすい？"
+          "text": "描くときも、こんなにゆっくり？"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……描きやすい、です。……でも、心臓の音がうるさくて、線が揺れます"
+          "text": "……描くときは、急ぎます。急がないと、いなくなる気がして"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "タブレットの上で、輪郭の線は、少し揺れたまま引かれた。"
+          "text": "指は、顎の先で止まった。"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "揺れてても、いいと思う"
+          "text": "急がなくていいよ"
         },
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……はい。揺れたところが、一番、はじめさんの顔なので"
+          "text": "……はい。……ちゃんと、ここに、いました"
         },
         {
           "type": "hide_cg",
@@ -6229,12 +6204,12 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……指、まだ、熱いです、……今日は、もう描けません"
+          "text": "……指、まだ、熱いです。……今日は、もう、何も描けません"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "完成した絵の、頬の線だけが、ほかの線より少し太かった。"
+          "text": "その日、つむぎのタブレットは、一度も開かなかった。"
         }
       ]
     },
@@ -6246,71 +6221,76 @@
         "hometown": true
       },
       "lines": [
-      {
-        "speaker": "",
-        "face": "",
-        "text": "つむぎの部屋で色を試していたら、紫の絵の具が、服の中まで跳ねた。"
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎの部屋のベランダで、薔薇の鉢を植え替えていた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "土の袋を抱えたまま、つむぎが尻もちをついて、髪まで土だらけになった。"
         },
         {
           "speaker": "",
           "face": "",
           "text": "つむぎは、部屋のユニットバスへ流しに行った。"
-      },
-      {
-        "speaker": "",
-        "face": "",
-        "text": "ドアの外で、しばらく待っていた。"
-      },
-      {
-        "speaker": "hajime",
-        "face": "normal",
-        "text": "まだ？　大丈夫？"
-      },
-      {
-        "speaker": "",
-        "face": "",
-        "text": "開きかけのドアから、湯気がこぼれてきた。"
-      },
-      {
-        "speaker": "",
-        "face": "",
-        "text": "上がったばかりのつむぎが、タオル一枚で、隙間に立っている。"
-      },
-      {
-        "type": "show_cg",
-        "cg_id": "cg_tsumugi_lover_bathpeek",
-        "portrait_only": true
-      },
-      {
-        "speaker": "tsumugi",
-        "face": "surprise",
-        "text": "……はじめさん、まだ、だめ、です、今、出ると、見えます"
-      },
-      {
-        "speaker": "hajime",
-        "face": "normal",
-        "text": "声だけ、かけるつもりだった、ごめん"
-      },
-      {
-        "speaker": "tsumugi",
-        "face": "serious",
-        "text": "……タオルが、緩くて、今、巻き直してます、見ないでください"
-      },
-      {
-        "speaker": "hajime",
-        "face": "normal",
-        "text": "分かった、俺は、こっちを向いてる"
-      },
-      {
-        "type": "hide_cg",
-        "portrait_only": true
-      },
-      {
-        "speaker": "tsumugi",
-        "face": "normal",
-        "text": "……着たら、出ます、少しだけ、待っていてください"
-      }
-    ]
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアの外で、しばらく待っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "まだ？　大丈夫？"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "開きかけのドアから、湯気がこぼれてきた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "上がったばかりのつむぎが、タオル一枚で、隙間に立っている。"
+        },
+        {
+          "type": "show_cg",
+          "cg_id": "cg_tsumugi_lover_bathpeek",
+          "portrait_only": true
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "surprise",
+          "text": "……はじめさん、まだ、だめ、です。今、出ると、見えます"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "声だけ、かけるつもりだった。ごめん"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "serious",
+          "text": "……タオルが、緩くて。今、巻き直してます。見ないでください"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "分かった。俺は、こっちを向いてる"
+        },
+        {
+          "type": "hide_cg",
+          "portrait_only": true
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……着たら、出ます。少しだけ、待っていてください"
+        }
+      ]
     },
     {
       "dialogue_id": "lover_hiyori_lv3_b",

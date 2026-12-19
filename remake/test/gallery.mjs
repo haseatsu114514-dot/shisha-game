@@ -21,6 +21,22 @@ const core = stateModule.namespace, g = modules.get(new URL("gallery-progress.js
 const { galleryEntries, galleryStats, galleryHint, CHAR_LABELS, GALLERY_TABS } = catalogModule.namespace;
 const copy = v => JSON.parse(JSON.stringify(v));
 const photo = { chapter: 2, day: 18, slot: 1, mode: "guest", people: ["hajime", "samechan"] };
+// 最大限にペン・手書き・文字を足した台紙も、ギャラリーの保存サイズに収まる。
+{
+  const { normalizeDoodle, DOODLE_LIMITS } = await import("../js/core/purikura-doodle.js");
+  const pose = { x: -200, y: 1280, r: -180, s: 0.33 };
+  const hand = { ...pose, t: "hand", c: "purple", paths: Array.from({ length: DOODLE_LIMITS.handPaths }, () => [-128, -128]) };
+  const text = { ...pose, t: "text", c: "purple", text: "💖".repeat(24), f: "gothic", e: "white" };
+  const handCount = Math.ceil(DOODLE_LIMITS.handPoints / DOODLE_LIMITS.handPaths);
+  const items = Array.from({ length: DOODLE_LIMITS.items }, (_, i) => i < handCount ? hand : text);
+  const stroke = { c: "yellow", e: "black", w: "xl", p: Array.from({ length: 100 }, (_, i) => i % 2 ? 1080 : 640) };
+  const doodle = normalizeDoodle({ v: 1, items, strokes: Array(DOODLE_LIMITS.strokes).fill(stroke) });
+  assert.deepEqual(doodle.items, items);
+  g.recordGalleryProgress({ flags: { _ageha_purikura_history: [{ ...photo, doodle }] } });
+  assert.deepEqual(copy(g.readGalleryProgress().purikura[0].doodle), doodle);
+  assert.deepEqual(normalizeDoodle({ v: 1, items: [{ ...hand, paths: [[NaN, 0], [1], []] }] }).items, []);
+  storage.clear();
+}
 // First upgraded LOAD: seed pre-feature disk data directly, without save() or a gallery scan.
 {
   const legacy = core.newState();
@@ -234,7 +250,7 @@ for (const c of ALL_MINTO_CHEKIS) {
   assert(entry, c.cg);
   assert.deepEqual({ chapter: entry.chapter, char: entry.char, kind: entry.kind, unlocked: entry.unlocked },
     { chapter: 1, char: "minto", kind: "cheki", unlocked: false }, c.cg);
-  assert.equal(entry.title, (c.secret ? "ないしょのチェキ・" : c.twoShot ? "2ショットチェキ・" : "みんとのチェキ・") + c.label);
+  assert.equal(entry.title, (c.secret ? "ないしょのチェキ・" : c.twoShot && !c.picturedSolo ? "2ショットチェキ・" : "みんとのチェキ・") + c.label);
   const owned = galleryEntries(actualManifest, actualCatalog, g.normalizeGalleryProgress({ keepsakes: [c.id] }), new Set());
   assert.equal(owned.find(item => item.id === c.cg).unlocked, true, c.id);
 }

@@ -1084,7 +1084,6 @@
   background: var(--plum); color: var(--paper);
   font: 500 max(14px, calc(1.55 * var(--u)))/1.48 var(--gothic);
 }
-.vt-loadout[data-finish="suiha"] { --accent: #90f2da; }
 .vt-loadout :is(header, footer) {
   display: flex; align-items: center; justify-content: space-between; gap: .5em; padding-inline: var(--edge);
 }
@@ -1095,11 +1094,11 @@
   font-size: calc(2 * var(--u)); line-height: 1.2; letter-spacing: .02em;
   transform: skew(-8deg) rotate(-2deg); text-shadow: 2px 2px var(--plum);
 }
-.vt-loadout header button, .vt-loadout-finishes button {
+.vt-loadout header button {
   position: relative; isolation: isolate; min-height: 44px; padding: 0 .8em;
   font-size: max(13px, calc(1.4 * var(--u))); font-weight: 700; color: var(--plum);
 }
-.vt-loadout header button::before, .vt-loadout-finishes button::before {
+.vt-loadout header button::before {
   content: ""; position: absolute; inset: 12% 0; z-index: -1; clip-path: var(--menu-cut); background: var(--paper);
 }
 .vt-loadout header button:last-child::before { background: var(--highlight); }
@@ -1175,18 +1174,6 @@
   font-weight: 700; clip-path: var(--menu-cut); color: var(--plum); background: var(--accent);
 }
 .vt-loadout-effect:empty { display: none; }
-.vt-loadout-sample:not([hidden]) { display: flex; align-items: center; gap: .5em; }
-.vt-loadout-finishes { display: flex; }
-.vt-loadout-finishes button { min-width: 44px; color: white; padding: 0 .55em; }
-.vt-loadout-finishes button::before { background: #503072; }
-.vt-loadout-finishes button::after {
-  content: ""; display: inline-block; width: .78em; height: .78em; margin-left: .28em;
-  border-radius: 50%; border: 1px solid; background: #223c76; vertical-align: -.06em;
-}
-.vt-loadout-finishes [data-finish="suiha"]::after { background: #50bda2; }
-.vt-loadout-finishes [aria-pressed="true"] { color: var(--plum); }
-.vt-loadout-finishes [aria-pressed="true"]::before { background: var(--accent); box-shadow: inset 0 -3px #8667a6; }
-
 /* 装備中の札には紫の印。選択中の札は金の紙と右上のカーソルで区別する。 */
 .vt-loadout-cards {
   display: grid; grid-auto-flow: column; grid-auto-columns: calc(10.2 * var(--u)); gap: var(--u);
@@ -1235,7 +1222,7 @@
 .vt-loadout-current:has(b[hidden]) > span { font-weight: 700; color: var(--accent); font-size: 1.05em; }
 .vt-loadout-current:has(b[hidden]) > span::before { content: "✓"; margin-right: .6em; }
 .vt-loadout .vt-loadout-ok {
-  text-align: center; flex: none; min-height: 48px; width: 35%; height: calc(6.6 * var(--u)); clip-path: var(--menu-cut);
+  text-align: center; flex: none; margin-inline-start: auto; min-height: 48px; width: 35%; height: calc(6.6 * var(--u)); clip-path: var(--menu-cut);
   background: var(--highlight); color: var(--plum); font: 900 calc(2.35 * var(--u)) var(--gothic);
   transform: rotate(-2deg); box-shadow: inset 0 -6px var(--ember);
 }
@@ -1245,8 +1232,6 @@
   .vt-loadout-cards .vt-loadout-card { grid-template-rows: calc(8 * var(--u)); }
   .vt-loadout-band { min-height: calc(5 * var(--u)); }
   .vt-loadout-position, .vt-loadout-effect { font-size: 12px; }
-  .vt-loadout-sample:not([hidden]) { flex-direction: column; gap: 0; }
-  .vt-loadout-sample > span { line-height: 1; }
   .vt-loadout-effect { bottom: 11%; }
   .vt-loadout-stand span { font-size: 12px; writing-mode: horizontal-tb; text-align: center; padding: 0 .4em; }
   .vt-loadout-stand { grid-template: minmax(0,1fr) auto / minmax(0,1fr); }

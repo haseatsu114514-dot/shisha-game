@@ -267,12 +267,12 @@
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 61,
-   "blob": "a2fcd63b06ad0acd199b0c8af0c7e3c1ba4c2a18",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 93,
+   "blob": "b14cdbcc85769cf0bc86fee3438f40642d9cd372",
+   "note": "2026-12-17 #5551 で実写寄りの質感をアニメ調にリスタイルし1920x1080化（構図は不変）"
   },
   "bg_ch3_saku_video.png": {
    "place": "ch3_saku_video",
@@ -789,12 +789,12 @@
    "time": "night",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 35,
-   "blob": "d51785b304c54936de9d15d04e18b9f9acd64d08",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 57,
+   "blob": "5aa6ba862e8753119aa61041861224f4c18360bb",
+   "note": "2026-12-17 #5551 で作り直し（窓内に新しい内装：カウンター・高い椅子・赤ソファ）"
   },
   "bg_kumogama_studio_day.png": {
    "place": "kumogama_studio",
@@ -1077,8 +1077,9 @@
     1920,
     1080
    ],
-   "luma": 90,
-   "blob": "6a75e7ae3a7625894049d691ee2b0ba60414dd39"
+   "luma": 119,
+   "blob": "91d30311cb66f7199765d8d4adedbe8c47e0d9fb",
+   "note": "2026-12-17 #5551 で写真寄りの質感をアニメ調にリスタイル（構図・陳列は不変、床は木目調に変化。シーシャ小物は従来どおり SCENE_PROPS が重ねる）"
   },
   "bg_smoke_lab.png": {
    "place": "smoke_lab",
@@ -1120,12 +1121,12 @@
    "time": "",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
    "luma": 68,
-   "blob": "a9afd31c928f959cafee79eb8288de42a70b100a",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "blob": "8c95fadc8776e50bf58c902cf5094de447e5fa69",
+   "note": "2026-12-17 #5551 で作り直し: 両テーブルの完品シーシャとフレーバー缶を追加し1920x1080化（ピザ窯はスティーブの個性として維持）"
   },
   "bg_steve_shop_day.png": {
    "place": "steve_shop",
@@ -1135,9 +1136,10 @@
     1672,
     941
    ],
-   "luma": 107,
-   "blob": "722f6afc49773d4b61e10e4ba8a8a712239513b7",
-   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）"
+   "luma": 108,
+   "blob": "57b62dba6ecf39791b05be0da85f6319a7ad2f30",
+   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）",
+   "note": "2026-12-17 #5551 で両テーブルの完品シーシャとフレーバー缶を追加（構図・ピザ窯は不変）"
   },
   "bg_street_day.png": {
    "place": "street",
@@ -1349,9 +1351,10 @@
     940
    ],
    "luma": 107,
-   "blob": "0f3c5eb1bba88bb1f749968b14ada9af679c5718",
+   "blob": "5e7429dab68cbbe4529d0b1fd77a678621a10a72",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_day.png": {
    "place": "tonari_inside",
@@ -1362,9 +1365,10 @@
     940
    ],
    "luma": 107,
-   "blob": "0f3c5eb1bba88bb1f749968b14ada9af679c5718",
+   "blob": "5e7429dab68cbbe4529d0b1fd77a678621a10a72",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_night.png": {
    "place": "tonari_inside",
@@ -1375,9 +1379,10 @@
     940
    ],
    "luma": 90,
-   "blob": "c3eeb44f25fb1d9af9b57cbec0d2566982a03f64",
+   "blob": "cce5c4a5755bc1e797c79fd68b6cba93edcb4144",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_overcast_day.png": {
    "place": "tonari_inside",
@@ -1388,9 +1393,10 @@
     940
    ],
    "luma": 98,
-   "blob": "007fa98055368c9f851e473d5f56fe109322da99",
+   "blob": "7b594677d1179b6d32cd96acdf07f294e375f1a2",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_inside_overcast_night.png": {
    "place": "tonari_inside",
@@ -1400,10 +1406,11 @@
     1672,
     940
    ],
-   "luma": 92,
-   "blob": "a5b2f90997beb5206a948df2b7c70d28c6ea9427",
+   "luma": 91,
+   "blob": "c8a7796f7e470a541c1f3869a6c6e12320e7b6c4",
    "accepted": "#3810 生成原寸を使用（規格まで拡大しない）",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 でシーシャ部分のみ修正（ボウル＋炭・ホース接続を追加、構図は不変）"
   },
   "bg_tonari_opening_coal.png": {
    "place": "tonari_opening_coal",
@@ -1437,9 +1444,10 @@
     1672,
     941
    ],
-   "luma": 102,
-   "blob": "6d4c2fd00e6408de6c19462ff26091581db25ee0",
-   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う"
+   "luma": 52,
+   "blob": "5d66a6ce433f3d3478088b1f553e84b0078bf667",
+   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
+   "note": "2026-12-17 オーナー指示で再生成: 台（大会用リグ）を参考画像として読み込ませ、4台とも背景へ描き込み（合成の重ね表示は scene-art.js から外し済み）。オーナー承認済み"
   },
   "bg_tournament_stage.png": {
    "place": "tournament_stage",
@@ -1461,9 +1469,10 @@
     1672,
     941
    ],
-   "luma": 172,
-   "blob": "ed71ca2fd75d60345996f2d391d27a373f99248b",
-   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う"
+   "luma": 157,
+   "blob": "07d2b4f8dc4a65bcff240794477e221b58844088",
+   "accepted": "2026-11-20 オーナー採用（#3620）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
+   "note": "2026-12-17 オーナー指示で再生成: 台（大会用リグ）を参考画像として読み込ませ、4台とも背景へ描き込み（合成の重ね表示は scene-art.js から外し済み）。オーナー承認済み"
   },
   "bg_tournament_yuzugaya_dusk.png": {
    "place": "tournament_yuzugaya",
@@ -1482,12 +1491,12 @@
    "time": "",
    "weather": "",
    "size": [
-    1280,
-    720
+    1920,
+    1080
    ],
-   "luma": 55,
-   "blob": "79af39e9665136907ebb943b33a734851f0a32f0",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 57,
+   "blob": "f87578382bd79b837bb543bd9c87756da5e33968",
+   "note": "2026-12-17 #5551 で作り直し: 前景の両テーブルに完品シーシャを主役として追加し1920x1080化（計器の壁は正本設定として維持）"
   },
   "bg_volk_shop_day.png": {
    "place": "volk_shop",
@@ -1497,9 +1506,10 @@
     1672,
     941
    ],
-   "luma": 87,
-   "blob": "f4b5f177fa7d74c0419a43dbcddcb043ee724bbe",
-   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）"
+   "luma": 89,
+   "blob": "0ff78d81dca83173b47803f6fb59385d44f0dfe9",
+   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）",
+   "note": "2026-12-17 #5551 で前景の両テーブルに完品シーシャを追加（計器の壁・構図は不変）"
   },
   "bg_widehanga_map_day.webp": {
    "place": "widehanga_map",
@@ -1577,9 +1587,9 @@
     1280,
     720
    ],
-   "luma": 64,
-   "blob": "a83dc31f6e5f57e90a1599c0564d09735cc034c8",
-   "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+   "luma": 65,
+   "blob": "ec68cc458e7e59ca710e555257054487f6f2a5ab",
+   "accepted": "2026-12-17 #5551 で描き直し（小テーブルに完品シーシャ、右壁の棚にフレーバー瓶、カウンターに予備台を追加）。1280x720（16:9）のまま使う"
   },
   "bg_yohaku_shop_day.png": {
    "place": "yohaku_shop",
@@ -1589,9 +1599,9 @@
     1672,
     941
    ],
-   "luma": 88,
-   "blob": "a8720d7c78779a9fee45ebc27bcd4e861b2ae3b2",
-   "accepted": "2026-11-11 オーナー全採用（#3282）。Codex の内蔵生成の上限 1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）"
+   "luma": 105,
+   "blob": "7354fc2c62e42e57f3dd3c6545f3c66a8a8f7012",
+   "accepted": "2026-12-17 #5551 で描き直し（夜版と配置を揃え、シーシャ台・フレーバー瓶・予備台を追加）。1672x941 の原寸で使う。昼の版: ゲームは時間帯が「昼」と明示された時だけ使う（2026-11-13）"
   },
   "bg_yuzugaya_aquarium.webp": {
    "place": "yuzugaya_aquarium",
@@ -1698,9 +1708,10 @@
     1920,
     1080
    ],
-   "luma": 67,
-   "blob": "a2cec848ddce5f149a9f2c958d199dbe54101cab",
-   "prompt": "asset_sources/issue-3810/README.md"
+   "luma": 102,
+   "blob": "ce9df761e8c2a088988f5c10a217700cd8fa0ea2",
+   "prompt": "asset_sources/issue-3810/README.md",
+   "note": "2026-12-17 #5551 で作り直し（オーナー承認済み: 初期A原画の間取り＋打ちっぱなし、棚に瓶・ジャー、左棚に展示台のみ、右テーブルに台なし）"
   },
   "peppermint.png": {
    "place": "peppermint",

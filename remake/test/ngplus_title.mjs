@@ -111,10 +111,12 @@ function makeFixture(opts = {}) {
       layers: { hud: { classList: { remove() {} } } },
       showScreen: (name, root) => { screens.push({ name, root }); document.body.dataset.screen = name; },
       setBg() {},
-      withScenePreparation: task => task, smokeWipe: (fn) => { calls.smokeWipe++; fn(); }, titleStartFade: fn => { calls.titleStartFade++; fn(); }, toast: () => {},
+      withFirstChapterLoading: task => task, smokeWipe: (fn) => { calls.smokeWipe++; fn(); }, titleStartFade: fn => { calls.titleStartFade++; fn(); }, toast: () => {},
       modal: (args) => new Promise((resolve) => modalCalls.push({ args, resolve })),
     },
     "../core/state.js": {
+      peekPreviousSaveEntry: () => null,
+      peekInterruptedSaveEntry: () => null,
       peekResumeSaveEntry: () => {
         const data = opts.save ?? opts.autoSave;
         return data ? { key: "suien_remake_save", raw: JSON.stringify(data), data } : null;
@@ -137,7 +139,7 @@ function makeFixture(opts = {}) {
     "../core/craft-version.js": { CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion },
     "../core/side-area.js": { refreshSideArea() {} },
     "../core/loading.js": { comicLoadingRequired: () => true, setLoadingComicsMode() {} },
-    "./save-transfer.js": { fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
+    "./save-transfer.js": { fullscreenAction: () => null, fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
     "../chapters/ch1.js": { startNewGame: () => { calls.startNewGame++; }, resumeGame() {} },
     "../vn/engine.js": { clearLog() {} },
     "./extra.js": { openExtra: async () => {}, extraPlayedNow: () => new Set() },
