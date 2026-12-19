@@ -48,16 +48,14 @@ export const timerView = {
     const extra = extras.map((line) => ({ ...line, target: ABOUT_HEAT.test(line.say) ? ["thermo", "lcd"] : "lcd" }));
     if (text === TIMER_HELP) return [
       { target: "timer", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
-      { target: "dial", say: "分は1分、秒は10秒ずつ" }, // 本編の文のまま
       { target: "presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
       { target: ["thermo", "lcd"], say: "熱の目安を見て、3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
-      { target: "start", say: "時間を決めたら、スタートだ" }, // 作る場面の一言（大会・リハーサル）と同じ
+      // 「分は1分、秒は10秒ずつ」（ボタンに＋1分・＋10秒とある）と「時間を決めたら、スタートだ」は省いた（2026-12-19 オーナー・TRIM10）
     ];
     // 本編の文は一文で3行になるので、スミさんの口調の2つの段に分ける（練習の時間は案内しない）
     if (text === TIMER_HINT) return [
       { target: "set", say: "分・秒か下の時間で、蒸らし時間を決めろ" }, // 足した文（本編の「分・秒ボタンか下の時間で蒸らし時間を設定し」を口調に）
       ...extra,
-      { target: "start", say: "時間を決めたら、スタートだ" }, // 作る場面の一言（大会・リハーサル）と同じ
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },

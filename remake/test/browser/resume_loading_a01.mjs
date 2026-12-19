@@ -12,7 +12,9 @@ await suite("resume-loading-a01", async check => {
     await page.route("**/js/chapters/ch1.js", route => { firstRequest = route; });
     await page.reload();
     await page.locator("#boot").waitFor({ state: "detached" });
-    assert(!firstRequest, "saveData ではタイトルから第1章を先読みしない");
+    // 省データでもタイトルで第1章を先読みする（#5636）。その取得が止まったまま「はじめから」を押す。
+    for (let i = 0; i < 100 && !firstRequest; i++) await page.waitForTimeout(50);
+    assert(firstRequest, "saveData でもタイトルで第1章を先読みする");
     await page.clock.install();
     const start = page.locator('[data-test="vt-title-new"]');
     await start.tap();
@@ -57,6 +59,10 @@ await suite("resume-loading-a01", async check => {
     const retry = page.locator('[data-test="sheet-resume-retry"]');
     await retry.waitFor();
     assert.equal(attempts, 1);
+    // 縦だけの時は横の失敗画面（見出し・文・ボタン）を作らず、縦のシートが中身から描く（#5702）
+    assert.equal(await page.locator("#screen > .end-screen *").count(), 0, "no hidden landscape recovery screen in portrait-only mode");
+    assert.deepEqual(await page.locator('[data-test="vt-sheet-pane"] :is(.s-end-title, .s-end-sub, .rs-btn)').allTextContents(),
+      ["続きを読み込めませんでした", "通信を確認して、もう一度お試しください。確定した進行は残っています。", "もう一度試す", "タイトルへ戻る"]);
     const stopped = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     // 通常の CONTINUE は読み込んだ時刻だけ更新する。発表・報酬・日付を進めない。
     assert.deepEqual(stopped, { ...JSON.parse(before), savedAt: stopped.savedAt });

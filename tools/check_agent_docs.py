@@ -54,8 +54,8 @@ if "## Git Safety" not in agents or "check_git_safety.sh" not in agents:
     errors.append("AGENTS.md: missing Git safety instructions")
 if "## Git Safety" in claude:
     errors.append("CLAUDE.md: duplicated Git Safety section")
-if "project.godot" not in agents or "remake/" not in agents:
-    errors.append("AGENTS.md: missing current/legacy distinction")
+if "remake/" not in agents:
+    errors.append("AGENTS.md: missing current game root (remake/)")
 if len(claude.splitlines()) > 80:
     errors.append("CLAUDE.md: entrypoint is too large (>80 lines)")
 

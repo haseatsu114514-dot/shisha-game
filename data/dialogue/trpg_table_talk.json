@@ -389,19 +389,19 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……20が出ました。クリティカル、です"
+          "text": "あ、……20、です。クリティカル、です"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "つむぎの声が、ちょっと弾んでる……！"
+          "text": "つむぎちゃんの声が、ちょっと弾んでる……！"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ご褒美。連携札を1枚、お返しします"
+          "text": "……ご褒美、です。連携札を1枚、お返しします"
         }
       ]
     },
@@ -415,19 +415,19 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……20が出ました。クリティカル、です"
+          "text": "あ、……20、です。クリティカル、です"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "つむぎの声が、ちょっと弾んでる……！"
+          "text": "つむぎちゃんの声が、ちょっと弾んでる……！"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……札はいっぱい。だから、拍手を送ります"
+          "text": "……札は、もういっぱいで。だから、えっと、拍手です"
         }
       ]
     },
@@ -441,7 +441,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……1が出ました。ファンブル、です"
+          "text": "……1、です。ファンブル、です"
         },
         {
           "speaker": "hajime",
@@ -453,7 +453,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "evil",
-          "text": "……ちょっとだけ、面白いことが起きます"
+          "text": "……ちょっとだけ。面白いことが、起きます"
         }
       ]
     },
@@ -487,13 +487,13 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……卓が、あたたかくなってきました"
+          "text": "……卓が、あったかく、なってきました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "つむぎのGM、静かなのに引き込まれるな"
+          "text": "つむぎちゃんのGM、静かなのに引き込まれるな"
         }
       ]
     },
@@ -507,7 +507,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……最高潮。今の卓、描きたいくらいです"
+          "text": "……最高潮、です。今の卓、全部描いておきたいくらい"
         },
         {
           "speaker": "hajime",
@@ -875,7 +875,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……あと1、でした。惜しいです"
+          "text": "あ、……あと1、でした。惜しい、です"
         },
         {
           "speaker": "hajime",
@@ -895,7 +895,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……あと2。もう少しで、届きました"
+          "text": "……あと2、です。もう少しで、届きました"
         },
         {
           "speaker": "hajime",
@@ -1127,7 +1127,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……うまくいきました。質問を、一つ増やします"
+          "text": "……うまく、いきました。質問を、一つ増やします"
         },
         {
           "speaker": "hajime",
@@ -1147,7 +1147,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ごほうびです。次の選択で、合わなそうなものに印をつけます"
+          "text": "……ごほうび、です。次の選択で、合わなそうなものに、印をつけます"
         },
         {
           "speaker": "hajime",
@@ -1167,7 +1167,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……きれいに決まりました。会心のクライマックス、です"
+          "text": "……きれいに、決まりました。会心の、クライマックスです"
         }
       ]
     },

@@ -282,6 +282,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
+  ["_ch3_outing_met_day", "progression"], // 第3章の外出で今日会った人（#5659）。その日の居合わせの重複を止める印。周回では持ち越さない
   ["_ch3_volk_umbrella", "progression"], // 鉄の煙の貸し傘。1 は借りている、2 は返した
   ["_petit_count", "progression"], // プチ修羅場（core/petit-shuraba.js）。読んだ数・最後に読んだ日・読んだ場面。周回では持ち越さない
   ["_petit_last_day", "progression"],
@@ -329,7 +330,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_read_ch3_tsumugi_slump", "progression"],
   ["_ch3_read_ch3_mashiro_glass_cloth", "progression"], // 布巾の場面（#3081）。LIMEの trigger_flag に字面で出る
   ["_ch3_read_ch3_ayatori_lime", "progression"],
-  ["_ch3_read_ch3_ayatori_steve_notes", "progression"], // スティーブ×綾取（#3468 C案）。第4章のLIMEの trigger_flag に字面で出る
+  ["_ch3_read_ch3_ayatori_steve_notes", "progression"], // スティーブ×洞吹（#3468 C案）。第4章のLIMEの trigger_flag に字面で出る
   ["_ch3_read_ch3_steve_lime", "progression"],
   ["_ch3_read_ch3_volk_lime", "progression"],
   ["_ch3_read_ch3_minto_small_lies", "progression"],
@@ -526,7 +527,8 @@ export const FLAG_EXACT_RULES = [
   ["_friend_minto", "person"],
   ["_friend_noor", "person"],
   ["_friend_samechan", "person"],
-  ["_gym_member", "unlock"],
+  ["_gym_member", "progression"], // サクッとジムの会員。周回には持ち越さない（#5577・2026-12-17 オーナー決定）
+  ["_gym_stamina", "progression"], // ジムの運動で上がった体力の上限（最大+5・core/stats.js の trainAtGym）
   ["_hiyori_bond_finale_done", "person"],
   ["_hiyori_bond_question_done", "person"],
   ["_hiyori_charm_done", "person"],
@@ -652,7 +654,7 @@ export const FLAG_EXACT_RULES = [
   ["_outing_done_naru", "person"],
   ["_outing_done_kuraudo", "person"],
   ["_outing_done_rio", "person"],
-  ["_outing_done_ayatori", "person"], // 綾取・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の約束か大会後の寄り道で立つ
+  ["_outing_done_ayatori", "person"], // 洞吹・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の約束か大会後の寄り道で立つ
   ["_outing_done_samechan", "person"],
   ["_outing_done_steve", "person"],
   ["_outing_done_tsumugi", "person"],

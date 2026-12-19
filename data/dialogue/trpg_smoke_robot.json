@@ -110,7 +110,7 @@
           "nerve": 3
         },
         "trait": "よく見て、よく描く。宇宙でも口数は少ない",
-        "likes": "ラベンダー色の星雲と、描きかけのスケッチ"
+        "likes": "ばら星雲。毎晩、同じ時刻の観測"
       }
     }
   ],
@@ -528,7 +528,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……星、たくさん描けそうです"
+          "text": "あ、……宇宙。窓、大きいといいです"
         },
         {
           "speaker": "samechan",
@@ -847,13 +847,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコが、どこを見ているか。それが知りたいです"
+          "text": "あ、……ピコが、どこを見てるか。それが、知りたいです"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……窓と、倉庫の扉。視線の先を、確かめられそうです"
+          "text": "……窓と、倉庫の扉。見てる先、確かめられそうです"
         },
         {
           "speaker": "samechan",
@@ -888,7 +888,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコの設計図、描いておきます"
+          "text": "……ピコの隣、空けておいてください。手元、見てます"
         }
       ]
     },
@@ -905,7 +905,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……最後のひと押し。ちゃんと、見ていてあげたいです"
+          "text": "……最後まで、見てます。ピコのこと、ずっと、見てます"
         },
         {
           "speaker": "hajime",
@@ -940,7 +940,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコの絵、サメちゃんにあげてもいいですか？"
+          "text": "……ピコの絵、一枚だけ、描いてもいいですか。サメちゃんに、あげたいので"
         },
         {
           "speaker": "samechan",
@@ -1060,7 +1060,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……几帳面な字。描き写しておきます"
+          "text": "……几帳面な字です。『予備』の『予』、はねまで、きちんと"
         }
       ]
     },
@@ -1249,7 +1249,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……この青、描きたいです"
+          "text": "……給仕の記録、毎朝、同じ時間です。五時、十二分"
         },
         {
           "speaker": "hajime",
@@ -1496,7 +1496,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……小さなライトがあれば、描けます"
+          "text": "……ライト、あります。ポケットに。小さいの、ですけど"
         }
       ]
     },
@@ -1899,7 +1899,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……封筒の絵、描かせてください"
+          "text": "……封筒の宛名、私が書きます。字、小さくなりますけど"
         }
       ]
     },
@@ -1928,7 +1928,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……この青、描いても描いても足りないです"
+          "text": "……青い、です。……ピコの窓、こんなに、青いんですね"
         },
         {
           "speaker": "adam",
@@ -1975,7 +1975,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……二人並んだ絵。今夜いちばんの絵です"
+          "text": "……並んでます。もう、一人じゃ、ないです"
         },
         {
           "speaker": "samechan",
@@ -2029,7 +2029,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……名札、描きます。ピコと、コロちゃんの分も"
+          "text": "……名札、作ります。ピコと、コロちゃんの分も。コロちゃんのは、ひれの形で"
         }
       ]
     },
@@ -2075,7 +2075,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……地球が昇る時間、描いておきます"
+          "text": "……地球が昇る時間、調べておきます。何時、何分まで"
         },
         {
           "speaker": "samechan",
@@ -2101,7 +2101,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……二人がそろったら、並んだ絵を描きたいです"
+          "text": "……相棒さん、きっと、まだ駅のどこかにいます"
         },
         {
           "speaker": "samechan",
@@ -2332,7 +2332,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、光の筋を描いて向きを読みます"
+          "text": "……{pc:tsumugi}は、光の筋を目で追って、向きを読みます"
         },
         {
           "speaker": "samechan",
@@ -2569,13 +2569,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私はルナ。展望デッキで、星の記録をつけています"
+          "text": "……ルナ、です。展望デッキで、星の……記録を、つけてます"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……ラベンダー色の星雲が、好きです。描きかけが、たくさん"
+          "text": "……ばら星雲、っていうのが、あるんです。赤くて、薔薇の、形の"
         },
         {
           "speaker": "samechan",
@@ -2586,7 +2586,7 @@
       ]
     },
     {
-      "dialogue_id": "trpg_smoke_robot_make_tsumugi_tsumugi_konoha",
+      "dialogue_id": "trpg_smoke_robot_make_tsumugi_tsumugi_ivy",
       "metadata": {
         "preview_only": true,
         "making": true
@@ -2596,25 +2596,31 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……コノハです。貨物の箱から出てきて、そのまま夜番になりました"
+          "text": "……アイビー、です。星の駅の、温室の……薔薇番です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
-          "face": "evil",
-          "text": "……この子も一緒です。葉っぱの耳の猫。検疫は、まだです"
+          "face": "smile",
+          "text": "一鉢だけ、育ててます。……まだ、一度も、枯らしてません"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "猫連れの密航者じゃと！？ お約束を分かっておるのう"
+          "text": "宇宙で薔薇じゃと！？ 水は貴重なのじゃぞ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……自分の分の水を、半分、あげてます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
-          "face": "smile",
-          "text": "つむぎちゃん、その猫の絵、もう描いてあるんだな"
+          "face": "surprise",
+          "text": "つむぎちゃん、それは自分で飲んで"
         }
       ]
     },
@@ -2893,7 +2899,7 @@
           "sheet": "tsumugi",
           "stat": "eye",
           "label": "窓から、流星の向きを読む",
-          "detail": "{pc:tsumugi}が光の筋を描き写し、来る向きを見極める",
+          "detail": "{pc:tsumugi}が光の筋を目で追い、来る向きを見極める",
           "declare": "trpg_smoke_robot_declare_twist_read"
         }
       ]
@@ -3038,7 +3044,7 @@
           "name": "ルナ",
           "title": "展望デッキの記録係",
           "trait": "よく見て、よく描く。宇宙でも口数は少ない",
-          "likes": "ラベンダー色の星雲と、描きかけのスケッチ",
+          "likes": "ばら星雲。毎晩、同じ時刻の観測",
           "stats": {
             "eye": 5,
             "hand": 2,
@@ -3048,18 +3054,18 @@
           "making": "trpg_smoke_robot_make_tsumugi_tsumugi_luna"
         },
         {
-          "id": "konoha",
-          "name": "コノハ",
-          "title": "猫連れの密航者",
-          "trait": "貨物の箱から出てきて、そのまま夜番に雇われた。猫も一緒",
-          "likes": "葉っぱの耳の猫と、ラベンダーの匂いの毛布",
+          "id": "ivy",
+          "name": "アイビー",
+          "title": "温室の薔薇番",
+          "trait": "駅の温室で、薔薇を一鉢だけ育てている。まだ一度も、枯らしていない",
+          "likes": "宇宙で咲いた蕾と、水やりの時間",
           "stats": {
             "eye": 4,
             "hand": 2,
             "talk": 1,
             "nerve": 4
           },
-          "making": "trpg_smoke_robot_make_tsumugi_tsumugi_konoha"
+          "making": "trpg_smoke_robot_make_tsumugi_tsumugi_ivy"
         }
       ]
     }

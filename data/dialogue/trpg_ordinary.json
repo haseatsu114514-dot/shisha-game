@@ -650,7 +650,7 @@
           "speaker": "hiyori",
           "role": "",
           "face": "normal",
-          "text": "じゃ、ページを開いて。今夜は雨の港町から始めるよ"
+          "text": "じゃ、始めよっか。今夜は雨の港町から。どう動くかは、みんな次第だよ"
         },
         {
           "speaker": "hajime",
@@ -853,7 +853,7 @@
         },
         {
           "speaker": "tsumugi",
-          "text": "……私は、名前より、雨の窓を描いておきたいです",
+          "text": "……名前は、なくても。雨の窓は、描いておきたいです",
           "face": "normal",
           "variants": {
             "regularb": {
@@ -1166,7 +1166,7 @@
           "speaker": "tsumugi",
           "role": "",
           "face": "normal",
-          "text": "……窓とカウンター、どっちを見ていたか覚えてますか？",
+          "text": "あ、……窓とカウンター、どっちを見てたか、覚えてますか？",
           "variants": {
             "regularb": {
               "text": "窓とカウンターで、店の音も違いそうですね",
@@ -1185,7 +1185,7 @@
           "speaker": "tsumugi",
           "role": "",
           "face": "normal",
-          "text": "はい。どの席なら落ち着くか、そこから考えましょう",
+          "text": "……はい。どの席なら落ち着くか、そこから、です",
           "variants": {
             "regularb": {
               "text": "オルがどこに座りたそうか、見てみようか",
@@ -2025,7 +2025,7 @@
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
-          "text": "……顔が見える距離。話したくなったら、話せますね",
+          "text": "……顔が、見える距離。話したくなったら、話せます。たぶん",
           "variants": {
             "regularb": {
               "text": "……顔が見える距離。話したくなったら、話せますね",
@@ -2300,7 +2300,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、港のスケッチを一枚添えます",
+          "text": "……{pc:tsumugi}は、港のスケッチを一枚、いえ、二枚添えます",
           "variants": {
             "regularb": {
               "text": "{pc:tsumugi}が港のスケッチを置きます",
@@ -2451,24 +2451,24 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私はルカ。窓辺で絵を描いてる人です"
+          "text": "……私は、ルカ。窓辺で、絵を……描いてる人です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "好きなものは、雨の日の窓。猫も、描きます"
+          "text": "雨の日の窓が、好きで。乾いたら、消えちゃうので、その前に描きます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "猫は描くんだな。つむぎらしい"
+          "text": "つむぎちゃんなら、雨粒まで全部描きそうだな"
         }
       ]
     },
     {
-      "dialogue_id": "trpg_ordinary_make_tsumugi_tsumugi_leaf",
+      "dialogue_id": "trpg_ordinary_make_tsumugi_tsumugi_nel",
       "metadata": {
         "preview_only": true,
         "making": true
@@ -2478,25 +2478,31 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私の役は、リーフ。茶房の看板猫です"
-        },
-        {
-          "speaker": "hiyori",
-          "role": "GM／卓の会話",
-          "face": "surprise",
-          "text": "猫！？ ………いいよ。GMが許します"
-        },
-        {
-          "speaker": "hajime",
-          "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "猫が、店番を……？"
+          "text": "……私は、ネル。茶房の、傘の……預かり番です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "絵も描けます、……肉球で"
+          "text": "預かった傘は、全部、持ち主に返します。一本も、間違えません"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "雨の港町だもんね。……って、全員の顔と傘、覚えるの！？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……覚えます。返せないのは、いやなので"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "つむぎちゃんに預けたら、なくならなそうだな"
         }
       ]
     },
@@ -3700,18 +3706,18 @@
           "making": "trpg_ordinary_make_tsumugi_tsumugi_luca"
         },
         {
-          "id": "leaf",
-          "name": "リーフ",
-          "title": "絵を描く看板猫",
-          "trait": "人の言葉は話せない。よく見て、絵で伝える",
-          "likes": "窓辺の日だまり。煮干し",
+          "id": "nel",
+          "name": "ネル",
+          "title": "傘の預かり番",
+          "trait": "預かった傘は、持ち主に必ず返す。一本も、取り違えない",
+          "likes": "持ち主に返った傘。ローズのお茶",
           "stats": {
             "eye": 5,
             "hand": 1,
             "talk": 1,
             "nerve": 4
           },
-          "making": "trpg_ordinary_make_tsumugi_tsumugi_leaf"
+          "making": "trpg_ordinary_make_tsumugi_tsumugi_nel"
         }
       ],
       "regularb": [

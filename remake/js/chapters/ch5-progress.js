@@ -14,7 +14,7 @@
 //   scheduled  : 「会場へ行く」の確認でだけ試合へ。取り消しは ch5_timeout を読んで free へ戻る
 //   match      : 会場入り → 一杯目 → 二杯目の前 → 二本目の制作（recordChapterFiveSecondCup）
 //                → 観客の挙手の合計で勝敗 →（勝ち）余韻／（負け・同数）そのまま後日談へ
-//   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千須への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
+//   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千翠への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
 //   finale     : ending の場面（開始 → 賄い →（恋人が一人ならその人の後日談）→ 日常 → 鉄仮面さんの名乗り）→ cleared
 //   cleared    : スタッフロール（#517）を最後まで流したら _ch5_staff_roll_done → 周回を解放。勝利時は話し直しの後で十年後（tenYears）→ リザルトで次の周回かタイトルへ
 //     post-ending: 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32。postEnding）
@@ -87,7 +87,7 @@ export const CH5_SCENE_BG = Object.freeze({
   ch5_doctor_after_match_loss: TOURNAMENT_VENUE_BG[5],        // 勝負のあと・前半（負け。挙手に合わせて2通り）
   ch5_doctor_after_match_loss_close: TOURNAMENT_VENUE_BG[5],
   ch5_doctor_after_match_tie: TOURNAMENT_VENUE_BG[5],         // 勝負のあと・前半（同数）
-  ch5_sensu_after_match: TOURNAMENT_VENUE_BG[5],                // 前半の末尾に続く千須への返事（表示は親場面の bg）
+  ch5_sensu_after_match: TOURNAMENT_VENUE_BG[5],                // 前半の末尾に続く千翠への返事（表示は親場面の bg）
   ch5_doctor_cocreation: TOURNAMENT_VENUE_BG[5],              // 勝負のあと・後半（検品札→一緒に作る一台。勝敗共通）
   ch5_return_to_tonari: "bg_tonari_inside_night",    // 仮置き bg
   ch5_prep_answer_heat_adjusted: "bg_tonari_inside_night", // 帰店後の末尾に続く（表示は親場面の bg）
@@ -251,7 +251,7 @@ export const CH5_AFTER_MATCH_OPENINGS = Object.freeze({
   lossClose: "ch5_doctor_after_match_loss_close",
   tie: "ch5_doctor_after_match_tie",
 });
-// 前半の末尾に、勝敗共通で続ける千須への返事（STK05。読了の確定は親場面と一緒）。
+// 前半の末尾に、勝敗共通で続ける千翠への返事（STK05。読了の確定は親場面と一緒）。
 export const CH5_AFTER_MATCH_TAIL = "ch5_sensu_after_match";
 
 // フィナーレで再生しうる ending の全場面。ending_relationship_pending は

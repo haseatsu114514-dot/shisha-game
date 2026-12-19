@@ -363,7 +363,9 @@ await suite("growth-levelup", async (runCheck) => {
       window.optionsRun=(await import("./js/craft/pull.js")).runPull(optionsCs);
     });
     await page.waitForFunction(()=>{const n=document.querySelector('[data-test="pull-omen"]');if(!n?.textContent)return false;const at=performance.now();Object.defineProperty(performance,"now",{configurable:true,value:()=>at});return true;});assert.match(await page.locator(t("pull-omen")).innerText(),/熱|焦げ/);
-    await assertFits(page,'[data-test="pull-stop"],[data-test="pull-deep"],[data-test="pull-blind"],[data-test="pull-serve"],[data-test="pull-omen"]');
+    await assertFits(page,'[data-test="pull-stop"],[data-test="pull-deep"],[data-test="pull-serve"],[data-test="pull-omen"]');
+    // 洞吹の煙幕（M-B3・AYS01）はボタンを持たない。灯していても吸い出しの操作は増えない。
+    assert.equal(await page.locator(t("pull-blind")).count(),0);
   },{viewport:{width:591,height:1280}});
 
   await check("floral-layers-through-real-care",async(page)=>{
@@ -384,21 +386,25 @@ await suite("growth-levelup", async (runCheck) => {
     assert.match(report.first,/ラベンダー|ローズ/);assert.match(report.second,/ラベンダー|ローズ/);assert.notEqual(report.first,report.second);assert.match(report.third,/重なった花の余韻/);
   });
 
-  await check("blind-service-roll-is-fixed",async(page)=>{
+  await check("smoke-screen-lifts-the-lowest-step",async(page)=>{
     await setupDaily(page);
-    await page.evaluate(async()=>{
+    const result=await page.evaluate(async()=>{
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);Object.assign(growth.ensureGrowth(),{nodes:["M-B3"],learned:["M-B3"]});
-      const session=await import("./js/craft/session.js");session.craftTest.auto="good";Math.random=()=>.9;
-      window.blindCs=session.newSession("tournament");blindCs.chapter=2;blindCs.steam={score:100,temp:(await import("./js/craft/temperature-model.js")).temperatureBands(blindCs).center};
-      session.openBench(blindCs);window.blindRun=(await import("./js/craft/pull.js")).runPull(blindCs);
+      const session=await import("./js/craft/session.js"),score=await import("./js/craft/score.js"),effects=await import("./js/core/growth-effects.js"),{state}=await import("./js/core/state.js");session.craftTest.auto="good";
+      const cs=session.newSession("tournament");cs.chapter=2;cs.steam={score:100,temp:(await import("./js/craft/temperature-model.js")).temperatureBands(cs).center};
+      session.openBench(cs);await (await import("./js/craft/pull.js")).runPull(cs);
+      // 調整1回目だけを大きく外した一台。煙幕を灯した時と外した時で、同じ一台を仕上げ直して比べる。
+      // 工程の点は決め打ちにする（完成品の点も固定）。段階ごとのランク表示は組めないので、ランクは完成品ランクの読み方にする（総合点の比較には関係しない）。
+      Object.assign(cs,{holes:{score:90},heat:{score:80},careHistory:[{score:30},{score:80}],stats:{craftQuality:75}});delete cs.rankSteps;
+      const copy=JSON.parse(JSON.stringify(cs));
+      score.finalize(cs);const smoke=effects.smokeScreenBonus(state,cs,cs.parts,score.scoreWeights(cs));
+      growth.ensureGrowth().nodes=[];score.finalize(copy);
+      return {part:smoke?.part,bonus:smoke?.bonus,diff:cs.total-copy.total,grade:[cs.gradeScore,copy.gradeScore],notes:cs.bonusNotes,plain:copy.bonusNotes};
     });
-    await page.locator(t("pull-blind")).click();await assertFits(page,t("pull-blind"));
-    const result=await page.evaluate(async()=>{await blindRun;const core=await import("./js/core/state.js"),score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");
-      // 「葉を守った」（赤い葉の加点）は別の加点なので除き、白紙の味カードの分だけを比べる
-      const own=cs=>score.bonusOf(cs).bonus-life.leafKeepBonus(cs).bonus;
-      const first=score.bonusOf(blindCs);core.state.flags._growth_test_craft=blindCs;core.save();core.load();const copy=core.state.flags._growth_test_craft;
-      return {variance:blindCs.blindVariance,chosen:blindCs.blindService,bonus:own(blindCs),again:own(copy),notes:first.notes};});
-    assert(Math.abs(result.variance-2.4)<1e-10);assert.equal(result.chosen,true);assert(Math.abs(result.bonus-2.4)<1e-10);assert.equal(result.again,result.bonus);assert(result.notes.some(n=>n.startsWith("白紙の味カード")));
+    assert.equal(result.part,"care1");assert(result.bonus>0&&result.bonus<=4);
+    assert(Math.abs(result.diff-result.bonus)<=.1+1e-9,`煙幕の分だけ総合が上がる: ${JSON.stringify(result)}`);
+    assert.equal(result.grade[0],result.grade[1],"ランク判定の点には混ぜない");
+    assert(result.notes.some(n=>n.startsWith("煙幕（調整1回目）")));assert(!result.plain.some(n=>n.startsWith("煙幕")));
   },{viewport:{width:591,height:1280}});
 
   await check("K20-stat-replacement-keeps-save-and-fire",async(page)=>{
@@ -524,7 +530,7 @@ await suite("growth-levelup", async (runCheck) => {
       // 「葉を守った」（赤い葉の加点）は別の加点なので除き、スモークリングの分だけを比べる
       return {count:ringCs.pull.smokeRings,criticals:ringCs.pull.criticals,justs:ringCs.pull.justs,bonus:score.bonusOf(ringCs).bonus-life.leafKeepBonus(ringCs).bonus};});
     assert.equal(rings.count,3);assert.equal(rings.criticals,3); // 幅が広がってもキープの芯は0.5を中心にする。
-    assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-1)<1e-10);
+    assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-.5)<1e-10,"煙の輪が3回出ても一台に一度だけ0.5点");
   });
 
   await check("lesson-ms7-dragon-calm",async(page)=>{
@@ -1341,7 +1347,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(growth.fresh.counts["tokyo:mukai_help"], 1, "シフトはシフトの鍵で一回");
     assert.deepEqual(Object.keys(growth.fresh.counts).filter(key => key.startsWith("ch3_tokyo_")), [], "地図の行き先の鍵で数えない");
   }, { viewport: { width: 1331, height: 760 } });
-  // 日常ループ（版3）で人に会う行動は、その人の鍵で数える（SPEC 1.3）。煙幕の外出＝綾取、鉄の煙の寄り道＝ヴォルク。話の初完読は X5
+  // 日常ループ（版3）で人に会う行動は、その人の鍵で数える（SPEC 1.3）。煙幕の外出＝洞吹、鉄の煙の寄り道＝ヴォルク。話の初完読は X5
   await check("tokyo-daily-rival-person-exp", async (page) => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
@@ -1386,7 +1392,7 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator("#modal.show button", { hasText: "鉄の煙の二度目" }).click();
     await readUntil("ch3_volk_second");
     const growth = await page.evaluate(() => structuredClone(__remake.state.growth));
-    assert.equal(growth.fresh.counts.ayatori, 1, "煙幕の外出は綾取の鍵");
+    assert.equal(growth.fresh.counts.ayatori, 1, "煙幕の外出は洞吹の鍵");
     assert.equal(growth.fresh.counts.volk, 1, "鉄の煙の寄り道はヴォルクの鍵");
     assert.deepEqual(Object.keys(growth.fresh.counts).filter(key => key.startsWith("ch3_tokyo_")), [], "地図の行き先の鍵で数えない");
     for (const who of ["ayatori", "volk"]) {

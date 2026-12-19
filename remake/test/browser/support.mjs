@@ -181,8 +181,12 @@ export async function checkMapActionLayout(page, spot, actionId) {
       const face = action.closest(".vt-map-cta-face").getBoundingClientRect();
       const expectedWidth = Math.max(120, Math.min(160, 14 * width / 39));
       const expectedFont = Math.max(13, Math.min(19, expectedWidth * .13));
+      // 下で測るのは見出しの札の文字（.vt-map-cta-label）。描き直しで札が差し替わると、
+      // 新しい札の文字が前の幅の大きさのまま一瞬残ることがあるので、測る札の文字まで待つ。
+      const label = document.querySelector(".vt-map-place .vt-map-cta > .vt-map-cta-face .vt-map-cta-label");
       return Math.abs(face.width - expectedWidth) < .05
-        && Math.abs(parseFloat(getComputedStyle(action).fontSize) - expectedFont) < .05;
+        && Math.abs(parseFloat(getComputedStyle(action).fontSize) - expectedFont) < .05
+        && !!label && Math.abs(parseFloat(getComputedStyle(label).fontSize) - expectedFont) < .05;
     }, { ...viewport, actionId });
     const layout = await page.locator(".vt-map-place").evaluate(heading => {
       const box = node => node.getBoundingClientRect().toJSON();

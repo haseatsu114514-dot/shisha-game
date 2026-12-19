@@ -294,13 +294,13 @@ function eligible(m, { tournamentDay = false } = {}) {
   // ♥5の締めくくり（呼び方が「兄弟」に変わる・「同士」を「友達」と言い直す）の前にだけ届く。章は LIME の chapter: 2 で絞る。
   if (m.id === "lime_outing_kumicho_1" && !(state.flags._kumicho_sento_introduced && !state.finales?.kumicho)) return false;
   if (m.id === "lime_outing_kuraudo_1" && !(state.flags._ch2_read_ch2_kuraudo_second && !state.finales?.kuraudo)) return false;
-  // 綾取・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）は、この周回で LIME を交換した後（交換の場面の既読。持ち越さない印）、
+  // 洞吹・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）は、この周回で LIME を交換した後（交換の場面の既読。持ち越さない印）、
   // ♥5の締めくくりの前に、東京の昼の空き時間にだけ届く（章と街は LIME の chapter: 3・region: "tokyo"）。日を改めて
   // 届け直さない（important を付けない）ので、東京の14日の空き時間を誘いで塞がない。届かなかった分は大会後の寄り道で読む
   // （ch3-aftermath-progress.js）。受けた約束が体調や予定の重なりで流れた時だけ、次の空きに届け直す（rescheduleInvitation）。
   if (/^lime_outing_(ayatori|steve|volk)_1$/.test(m.id)
     && !(state.flags[`_ch3_read_ch3_${m.sender}_lime`] && !state.finales?.[m.sender] && tokyoNoonOpen())) return false;
-  // 綾取がドバイへ応援に来た保存（SPC22。core/overseas-companion.js の guests）では、東京の煙幕から配信を見る前提の第4章のLIMEは届かない。
+  // 洞吹がドバイへ応援に来た保存（SPC22。core/overseas-companion.js の guests）では、東京の煙幕から配信を見る前提の第4章のLIMEは届かない。
   const guests = state.flags?._overseas_companion?.guests;
   if (m.overseas_guest != null && !!(Array.isArray(guests) && guests.includes(m.sender)) !== m.overseas_guest) return false;
   if (m.overseas_guest && state.limeRead.includes(m.id.replace(/_guest$/, ""))) return false;
@@ -662,10 +662,11 @@ function avatar(account, small = false) {
   const cls = `lime-face${small ? ".sm" : ""}`;
   const { known, url, custom } = limeFace(account);
   if (custom) {
+    // el() の on〜 は addEventListener で付くので、onerror = null では外れない。
+    // 専用アイコンが読めなければ顔の絵へ一度だけ替え、それも読めなければ頭文字の丸にする（読み直しを繰り返さない）。
     return el(`img.${cls}.custom`, { src: custom, alt: "", onerror: (e) => {
       const node = e.currentTarget;
-      node.onerror = null;
-      if (url) { node.classList.remove("custom"); node.src = url; }
+      if (url && node.classList.contains("custom")) { node.classList.remove("custom"); node.src = url; }
       else node.replaceWith(el(`span.${cls}.blank`, { text: [...limeName(account)][0] || "？" }));
     } });
   }
@@ -1440,7 +1441,7 @@ function drawHistory(items, ui) {
 /**
  * LIME アプリを開く（トーク一覧 → 相手を選んで読む）。閉じるまで待つ。
  * 戻り値: この間に乗った誘い [{event, sender, slot}]（state.pendingInvite にも入る）
- * @param opts.tutorial 初回の説明を一覧の上に出す
+ * @param opts.tutorial 初回は、トークを開いた所に返事の期限の一言を出す
  * @param opts.sender   最初に開くトーク（アカウント。みんとの私用は "minto_private"）
  * @param shortcuts 章が足す入口の行（トーク一覧の一番上）。[{ id, label, sub?, tag?, attention?, icon?, run }]。
  *   押すとスマホを閉じてから run() を呼ぶ（例: 第3章の東京の「地元との連絡」）。
@@ -1455,6 +1456,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   if (!contactView && !story) {
     // HUD・案内の穴・プッシュ通知のどこから開いても、地図の上の初回案内を片付ける。
     layers.fx.querySelectorAll(".lime-coach").forEach((coach) => coach.remove());
+    coachView = null;
     state.flags._lime_tut = 1;
     expireInvitations({ fixedNight });
   }
@@ -1481,10 +1483,6 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   const showInboxRows = () => {
     const senders = [];
     for (const it of [...inbox()].reverse()) if (!senders.includes(accountOf(it))) senders.push(accountOf(it));
-    if (tutorial) {
-      ui.chat.append(el("p.lime-tip", { text: "赤い丸は未読。名前をタップしてトークを開こう。", dataset: { test: "lime-tutorial-list" } }));
-      tutorial = false;
-    }
     for (const shortcut of shortcuts) ui.chat.append(el("button.lime-chat-row.lime-shortcut", {
       dataset: { test: `lime-shortcut-${shortcut.id}` },
       onclick: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
@@ -1611,7 +1609,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     const status = !item && storyThreadStatus(sender, state);
     if (status) ui.chat.append(el("p.lime-tip", { text: status, dataset: { test: "lime-story-contact" } }));
     if (threadTutorial && !item && items.some((i) => !i.done)) {
-      ui.chat.append(el("p.lime-tip", { text: "返事は下のボタンから選ぶ。雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
+      ui.chat.append(el("p.lime-tip", { text: "雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
       threadTutorial = false;
     }
     // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
@@ -1669,8 +1667,28 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
  * はじめて LIME が届いたとき、マップの上でアイコンを照らして開かせる（オーナー指定）。
  * 照らしたアイコンか案内を押すと onOpen（＝ふつうに LIME を開く処理）へ。
  */
+// 縦だけの時の初回案内（#5702）。横の案内（.lime-coach）を作らず、縦の外枠がこの中身から描く
+let coachView = null;
+// core/portrait-mode.js の portraitOnly と同じ判定（このファイルの import を増やすと、読み込みを差し替える node の検査が全部止まるため）
+const portraitOnly = () => typeof document !== "undefined" && document.documentElement?.dataset?.vtOnly === "on";
+const COACH_TITLE = "LIMEにメッセージが届いた！";
+const COACH_LINES = ["この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。"];
+
+/** 縦だけの時の初回案内（出ていなければ null）。{ title, lines, open } */
+export const limeCoachView = () => coachView?.owner === state ? coachView : null;
+
 export function limeCoach(onOpen) {
   if (state.flags._lime_tut || !hasUnread()) return false;
+  if (portraitOnly()) {
+    state.flags._lime_tut = 1;
+    const view = coachView = { owner: state, title: COACH_TITLE, lines: COACH_LINES, open: () => {
+      if (coachView !== view || state !== view.owner) return;
+      coachView = null;
+      SE.select(); onOpen();
+    } };
+    SE.phoneReceive();
+    return true;
+  }
   const icon = document.querySelector(".hud-lime");
   const stage = document.getElementById("stage");
   if (!icon || !stage) return false;
@@ -1698,9 +1716,8 @@ export function limeCoach(onOpen) {
     }),
     el("button.lc-bubble", { type: "button", "aria-label": "案内からLIMEを開く", dataset: { test: "coach-lime-bubble" },
       onclick: open, style: { right: `${Math.max(16, stage.offsetWidth - x - w - 4)}px`, top: `${y + h + 22}px` } }, [
-      el("b", { text: "LIMEにメッセージが届いた！" }),
-      el("span", { text: "この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。" }),
-      el("span", { text: "LIMEは、地図で行き先を選んでいる時に開ける。読むだけなら、時間は進まない。" }),
+      el("b", { text: COACH_TITLE }),
+      ...COACH_LINES.map((text) => el("span", { text })),
     ]),
   ]);
   layers.fx.append(coach);

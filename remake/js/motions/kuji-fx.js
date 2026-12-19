@@ -52,7 +52,7 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
     const cw = Math.max(1, Math.round(width * SCALE)), ch = Math.max(1, Math.round(height * SCALE));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
   }
-  const add = (p) => { if (parts.length < MAX) { parts.push(p); wake(); } };
+  const add = (p) => { if (alive && parts.length < MAX) { parts.push(p); wake(); } };
 
   function draw(p) {
     const k = p.age / p.life; // 0→1
@@ -154,6 +154,25 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
 
   function frame(now) {
     if (!alive) return;
+    // 紙吹雪の画像・描画面が使えなくても、賞札の操作は止めない。
+    if (!ctx || !canvas.isConnected) { destroy(); return; }
+    try { render(now); }
+    catch (error) {
+      destroy();
+      console.warn("くじの粒子を省略しました", error);
+    }
+  }
+
+  function destroy() {
+    alive = false;
+    cancelAnimationFrame(raf);
+    canvas.remove();
+    canvas.width = 0;
+    parts = [];
+    ambient = rain = null;
+  }
+
+  function render(now) {
     const dt = Math.min(0.05, (now - (prev || now)) / 1000) * rate;
     prev = now;
     fit();
@@ -242,6 +261,7 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
     motes(colors, perSecond = 9) { ambient = colors ? { colors, rate: perSecond, acc: 0 } : null; if (ambient) wake(); },
     /** 上から降る紙吹雪（seconds のあいだ） */
     confetti({ seconds = 2.4, perSecond = 30, silver = false } = {}) {
+      if (!alive || !ctx) return;
       fit();
       // 左右から一度だけ立ち上がる箔と、その後ゆっくり手前を横切る紙片。
       for (const side of [-1, 1]) {
@@ -253,6 +273,6 @@ export function createFx(host, { className = "kj-fx", view = null } = {}) {
     },
     slow(k = 1) { rate = k; },
     clear() { parts = []; ambient = rain = null; },
-    destroy() { alive = false; cancelAnimationFrame(raf); canvas.remove(); parts = []; },
+    destroy,
   };
 }

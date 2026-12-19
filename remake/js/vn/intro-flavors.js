@@ -6,7 +6,7 @@ const flavors = {
   hajime: "その日の気分", mukai_master: "コーヒー", salaryman: "ダブルアップル＋少しのミント",
   yoru: "フルーツティー", noor: "グアバ",
   sumi: "カルダモン", naru: "バニラ", adam: "ダブルアップル", minto: "ミント",
-  kuraudo: "カシス", tsumugi: "ラベンダー",
+  kuraudo: "カシス", tsumugi: "ローズ",
   rio: "ブルーベリー", ageha: "しろくまグミ／あかくまグミ",
   kumicho: "ドラゴンフルーツ", dr_charcoal: "コーラ", pakki: "ガムシナモン",
   emil: "ピスタチオ", da_silva: "パッションフルーツ", // 2026-11-11 オーナー決定でアサイーから差し替え（RVE05）

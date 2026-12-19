@@ -12,6 +12,7 @@ import { mountColdOpen } from "../scenes/coldopen.js";
 import { playChapterPoem, preparePoemPanel } from "../scenes/chapter-poem.js";
 import { playTonariOpening } from "../scenes/tonari-opening.js";
 import { layers, modal, showScreen, clearScreen, setBg, smokeWipe, dayCard, roundCut, toast, bannersIdle, retire, retireScreen, withSceneLoading, withChapterLoading } from "../core/ui.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { sceneMoment } from "../core/scene-motions.js";
 import { defeatFade, retryStroke } from "../core/transitions.js";
 import { state, save, markMet, setFlag, flag, requestResumeOnBoot, config } from "../core/state.js";
@@ -81,7 +82,7 @@ export function setupHooks() {
   hooks.onCg = recordCg;           // 見たCGはギャラリーで見返せる
   hooks.interpolate = (t) => t.replace(/\{daysLeft\}/g, String(daysLeft() ?? "")).replace(/\{day\}/g, String(chapterDay(state)))
     .replace(/\{tsumugiFollowers\}/g, typeof DB.characters.tsumugi?.art_sns?.followers === "number" ? `${DB.characters.tsumugi.art_sns.followers / 10000}万` : "たくさん")
-    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差");
+    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "光");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
   // taste_distant は物語の味覚不調の間か（daily/taste-distant.js。#5258）
   hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue)
@@ -124,12 +125,8 @@ export function setupHooks() {
       setFlag("_tutorial_requested");
       save();
     }
-    // サクッとジム入会（入会金4,000円。会員の再訪時は引き落とさない）
-    // 所持金が足りないときは引き落とさず会員化もしない（選択肢の無効化に加えた二重防御。分岐側が会員フラグで成否を読む）
-    if (dialogueId === "ch1_choizap_first" && branch === "register" && state.money >= 4000) {
-      addMoney(-4000);
-      setFlag("_gym_member");
-    }
+    // サクッとジム入会（入会から半年無料。お金は引き落とさない・#5577・2026-12-19 オーナー決定）
+    if (dialogueId === "ch1_choizap_first" && branch === "register") setFlag("_gym_member");
     // 選択だけを保存する。報酬・補正・読了は、実際の練習/会話を終えてから。
     if (dialogueId === "ch1_day7_last_night" && choiceId === "night_before_choice") {
       state.flags._ch1_eve = { choice: branch };
@@ -296,19 +293,32 @@ async function resumeChapterModule(load, run, label) {
 
 function showResumeError() {
   return new Promise(() => {
+    const title = "続きを読み込めませんでした", sub = "通信を確認して、もう一度お試しください。確定した進行は残っています。";
+    let leaving = false, retry = null, home = null;
     // 同じ文書では失敗した import がキャッシュされ、再取得されないブラウザがある。
     // 既存のLOADと同じ起動経路で、保存済みの続きから文書ごと読み直す。
     const reload = (resume) => {
-      if (retry.disabled || home.disabled) return;
-      retry.disabled = home.disabled = true;
+      if (leaving) return;
+      leaving = true;
+      if (retry) retry.disabled = home.disabled = true;
       if (resume) requestResumeOnBoot();
       location.reload();
     };
-    const retry = el("button.btn.primary", { text: "もう一度試す", dataset: { test: "resume-retry" }, onclick: () => reload(true) });
-    const home = el("button.btn", { text: "タイトルへ戻る", dataset: { test: "resume-title" }, onclick: () => reload(false) });
+    // 縦だけの時は横の画面を作らず、縦のシート（looks/vertical/sheet-mirror.js）へ文と2つのボタンを渡す（#5702）
+    if (portraitOnly()) {
+      const root = el("div.end-screen");
+      root.verticalEnd = { title, sub, actions: [
+        { label: "もう一度試す", primary: true, test: "resume-retry", run: () => reload(true) },
+        { label: "タイトルへ戻る", test: "resume-title", run: () => reload(false) },
+      ] };
+      showScreen("end", root);
+      return;
+    }
+    retry = el("button.btn.primary", { text: "もう一度試す", dataset: { test: "resume-retry" }, onclick: () => reload(true) });
+    home = el("button.btn", { text: "タイトルへ戻る", dataset: { test: "resume-title" }, onclick: () => reload(false) });
     const root = el("div.end-screen", [
-      el("div.end-title", { text: "続きを読み込めませんでした" }),
-      el("div.end-sub", { text: "通信を確認して、もう一度お試しください。確定した進行は残っています。" }),
+      el("div.end-title", { text: title }),
+      el("div.end-sub", { text: sub }),
       el("div.end-actions", [retry, home]),
     ]);
     showScreen("end", root);
@@ -411,7 +421,7 @@ export const NIGHT_EVENTS = {
     label: "中間準備", pin: "tonari", teaser: "tonari", beat: "大会への準備を確かめに、夜のtonariへ──", ...once("_ev_midcheck", midPreparation) },
   9: { label: "出場者説明会", pin: "c_station", teaser: "イベントホール", beat: "夜。C.STATIONと同じビルのイベントホールへ──", ...once("_ev_meet_rivals", nightScene("ch1_meet_rivals", BG("bg_c_station_night"))) },
   10: { label: "常連さんの変化", schedule: "regular", prerequisites: ["_ev_salaryman"], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの様子が気になって、tonariへ──", ...once("_ev_salaryman_change", nightScene("ch1_salaryman_change", TONARI_N)) },
-  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの応募", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
+  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの提出", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
     done: () => flag("_ev_tsumugi_sketch") && flag("_tsumugi_contest_submitted"),
     run: async () => {
       await playTsumugiStory(11, { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N) });
@@ -961,7 +971,7 @@ async function tournamentDay() {
   if (out.rank === 1) {
     state.tournament.victory = { step: 0, revealed: false, voteMix: { ...cs.mix } };
     save();
-    // 千須の二口 →「もうだめだ」→ 10カウント → プチュン → 千須の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
+    // 千翠の二口 →「もうだめだ」→ 10カウント → プチュン → 千翠の持ち点10が先頭のはじめへ入り、優勝を締める（逆転ではない・#1282）
     // 審査待ちのなるの一言は、実際の調整実績（安定／立て直し／終盤帯外／記録不足）に合わせて差し替える。
     const judging = DB.dialogues.ch1_tournament_judging;
     const judgingLines = judging.lines.map(line =>
@@ -994,7 +1004,7 @@ async function tournamentDay() {
 // 桜井式の審査（SKR04）の説明。審査員の見る所は craft/ch1-votes.js の SAKURAI.focus と同じ言葉にする。
 const SAKURAI_RULE_LINES = Object.freeze([
   { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千須会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "提供の一台は、上園さんが味、博士が火、千翠会長が煙を見るッ！ 3人のうち2人を取れば勝ちが見えるッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 

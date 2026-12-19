@@ -107,7 +107,7 @@ await setup();
 assert.equal(visitDue("adam"), true, "地図のEDENに「！」");
 assert.equal(visitDue("minto"), false);
 let result = await go(EDEN);
-assert.deepEqual(plain(result), { used: true, exerted: true });
+assert.deepEqual(plain(result), { used: true, exerted: true, storyVisit: true });
 assert.deepEqual(played, [["ch2_adam_distance", "res://assets/backgrounds/bg_eden_shop.png"]]);
 assert.equal(state.money, 17000); assert.equal(state.stamina, 84);
 assert.deepEqual(plain(state.affinity), [], "Mandatory scenes give no affinity"); assert.deepEqual(plain(state.growth), [["guts", 4]]);

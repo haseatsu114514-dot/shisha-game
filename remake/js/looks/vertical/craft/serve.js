@@ -94,7 +94,7 @@ const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-
 </svg>`;
 
 export function servingScene(cs, image, serving) {
-  const blend = cs.blindService ? "" : servedMixWords(cs);
+  const blend = servedMixWords(cs);
   const glints = [[18, 25], [79, 17], [25, 65], [68, 44], [87, 75], [34, 8], [12, 50], [73, 86]];
   return el("section.vtc-serve", { dataset: { test: "vt-craft-serve" } }, [
     el("div.vtc-serve-title", [

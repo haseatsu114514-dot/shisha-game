@@ -17,6 +17,8 @@ assert.equal(textOf(card), "試したこと: 炭を一つ減らして、温度�
 
 // 入れ子の要素・前後の空白・改行文字は従来どおり1つの空白へ畳む。
 assert.equal(textOf(div([span([text("  a\n b  ")], "  a\n b  ")], "  a\n b  ")), "a b");
+assert.equal(textOf(div([text("寝ると自動でセーブします。"), br(), span([text("前のセーブ")], "前のセーブ")])),
+  "寝ると自動でセーブします。前のセーブ");
 assert.equal(textOf(null), "");
 assert.equal(textOf(div([], "")), "");
 

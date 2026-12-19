@@ -6,7 +6,7 @@ import { createTournamentAudio } from "./tournament-audio.js";
 const artists = { uezono: "maezono", dr_charcoal: "dr_kemuri", sensu: "sui" };
 export const names = {
   hajime: "はじめ", naru: "なる", adam: "アダム", minto: "みんと",
-  uezono: "上園", dr_charcoal: "チャコール博士", sensu: "千須",
+  uezono: "上園", dr_charcoal: "チャコール博士", sensu: "千翠",
 };
 export const showArt = file => "img/ui/tournament-show/" + file;
 export const img = (src, alt = "") => el("img", { src, alt, draggable: "false" });

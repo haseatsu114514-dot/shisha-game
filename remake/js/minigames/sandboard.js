@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 import { silenceBgm } from "../core/audio.js";
 import { config } from "../core/state.js";
 import { buildVersioned } from "../core/asset-version.js";
@@ -6,7 +7,7 @@ import { SANDBOARD_RULES_VERSION, desertDisplayBests, readResult } from "./deser
 
 export function runSandboard({
   host, signal, tutorial = false, tier = "easy", tiers = ["easy"], cleared = [],
-  rivals = ["noor"], naruSlot = true, reducedMotion = !!config.reduceShake, bests, legacyBest, tierNotes, onTier, onResult,
+  rivals = ["noor"], naruSlot = true, reducedMotion = !!config.reduceShake, bests, legacyBest, tierNotes, onTier, onResult, onReady,
 } = {}) {
   if (!host || signal?.aborted) return Promise.resolve({ results: [], practiced: false });
 
@@ -25,7 +26,7 @@ export function runSandboard({
     const releaseBgm = silenceBgm();
     let practiced = false, initialized = false, done = false;
     let lastRun = 0;
-    const loadTimer = setTimeout(fail, 20000);
+    const loadTimer = setResourceTimeout(fail, 20000);
 
     function fail() {
       if (done) return;
@@ -52,6 +53,7 @@ export function runSandboard({
       if (data?.type === "sandboard-ready" && !initialized) {
         initialized = true;
         clearTimeout(loadTimer);
+        onReady?.();
         send("sandboard-init", {
           tutorial, tier, tiers, cleared, rivals, naruSlot, reducedMotion, legacyBest, tierNotes,
           bests: desertDisplayBests({ bests }, SANDBOARD_RULES_VERSION),

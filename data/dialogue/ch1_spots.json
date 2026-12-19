@@ -21,7 +21,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……「入会金は4,000円。入会も受付もアプリから」か）"
+          "text": "（……「今なら入会から半年無料。入会も受付もアプリから」か）"
         },
         {
           "speaker": "",
@@ -34,10 +34,8 @@
           "id": "choizap_register",
           "choices": [
             {
-              "text": "会員登録する（4,000円）",
-              "next": "register",
-              "condition_type": "money",
-              "threshold": 4000
+              "text": "会員登録する（半年無料）",
+              "next": "register"
             },
             {
               "text": "やめておく",
@@ -49,32 +47,6 @@
       "branches": {
         "register": [
           {
-            "type": "condition",
-            "condition_type": "flag",
-            "flag": "_gym_member",
-            "next_true": "register_ok",
-            "next_false": "register_short"
-          }
-        ],
-        "register_short": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（アプリをダウンロードして、会員登録……あれ、決済エラー？）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "残高が足りず、入会金の4,000円が引き落とせなかった。会員登録は完了していない。"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（お金を用意してから出直そう）"
-          }
-        ],
-        "register_ok": [
-          {
             "speaker": "hajime",
             "face": "normal",
             "text": "（アプリをダウンロードして、会員登録……完了）"
@@ -82,7 +54,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "入会金の4,000円が引き落とされた。"
+            "text": "入会キャンペーンで、最初の半年は無料だった。"
           },
           {
             "speaker": "",
@@ -389,7 +361,7 @@
           {
             "speaker": "hajime",
             "face": "surprise",
-            "text": "（もう1人は……千須会長？）"
+            "text": "（もう1人は……千翠会長？）"
           },
           {
             "type": "set_flag",
@@ -538,7 +510,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "千須会長が、受付のタブレットをこちらに向けた。"
+            "text": "千翠会長が、受付のタブレットをこちらに向けた。"
           },
           {
             "type": "motion",
@@ -774,7 +746,7 @@
         {
           "type": "note",
           "note_id": "sensu_style",
-          "label": "千須会長も序盤から配点し、最後の1点はもう一口吸いたい台に入れる"
+          "label": "千翠会長も序盤から配点し、最後の1点はもう一口吸いたい台に入れる"
         },
         {
           "type": "condition",
@@ -818,7 +790,7 @@
           {
             "speaker": "staff_choizap",
             "face": "",
-            "text": "審査席は正面。千須会長がいつも一番端。会長も序盤から配点します。最後の1点は、もう一口吸いたい台に入れるんですよ"
+            "text": "審査席は正面。千翠会長がいつも一番端。会長も序盤から配点します。最後の1点は、もう一口吸いたい台に入れるんですよ"
           },
           {
             "speaker": "staff_choizap",
@@ -953,7 +925,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "千須会長。一人で静かにシーシャを吸っている。"
+          "text": "千翠会長。一人で静かにシーシャを吸っている。"
         },
         {
           "speaker": "",

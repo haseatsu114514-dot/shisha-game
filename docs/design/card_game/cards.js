@@ -106,7 +106,7 @@ const PUFF = {
 const JUDGES = [
   { id: 'kamizono', n: '上園 文太郎', t: 'おいしいねえ', puffs: [{ ...PUFF.normal, c: 2 }, { ...PUFF.happy, c: 1 }, { ...PUFF.slow, c: 1 }], tx: '伸び（最後のセッションの点−第1セッションの点）が大きい作り手に+4。同点なら全員+2。' },
   { id: 'hakase', n: 'チャコール博士', t: '熱の記録', puffs: [{ ...PUFF.normal, c: 1 }, { ...PUFF.measure, c: 2 }, { ...PUFF.long, c: 1 }], tx: '焦げの回数が少ない作り手に+4（同数なら全員+2）。0回の作り手はさらに+2。' },
-  { id: 'sensu', n: '千須 豪', t: '最後の一口', puffs: [{ ...PUFF.normal, c: 2 }, { ...PUFF.long, c: 2 }], tx: '最終ラウンドの一口の点が高い作り手に+5。同点なら全員+2。' },
+  { id: 'sensu', n: '千翠 豪', t: '最後の一口', puffs: [{ ...PUFF.normal, c: 2 }, { ...PUFF.long, c: 2 }], tx: '最終ラウンドの一口の点が高い作り手に+5。同点なら全員+2。' },
   { id: 'emir', n: 'エミル・ユルマズ', t: '受け継いだ手順', puffs: [{ ...PUFF.normal, c: 2 }, { ...PUFF.slow, c: 2 }], tx: 'ゲーム終了時、ボウルに残った葉が多い作り手に+4。同数なら全員+2。' },
   { id: 'taiyo', n: 'ダ・シルヴァ太陽', t: '熱の芯', puffs: [{ ...PUFF.normal, c: 1 }, { ...PUFF.strong, c: 2 }, { ...PUFF.deep, c: 1 }], tx: 'ジャストの一口の回数が多い作り手に+4。同数なら全員+2。' },
 ];

@@ -123,7 +123,7 @@ await suite("save-load", async check => {
     serviceWorkers: "block", viewport: { width: 390, height: 844 },
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
-  // #5660: 東京DAY9夜の「客席の綾取」。章側で catch するため unhandledrejection の案内には届かない。
+  // #5660: 東京DAY9夜の「客席の洞吹」。章側で catch するため unhandledrejection の案内には届かない。
   await check("chapter-retry-distinguishes-dialogue-503-from-stale-import", async page => {
     const entry = new URL(baseURL);
     let latest = "aaaaaaa", scripts = 0, modules = 0;
@@ -174,7 +174,7 @@ await suite("save-load", async check => {
     });
     await retry.tap();
     await page.waitForURL(url => url.searchParams.get("v") === latest);
-    await page.locator('[data-test="vt-text"]').filter({ hasText: "入口に綾取がいた" }).waitFor();
+    await page.locator('[data-test="vt-text"]').filter({ hasText: "入口に洞吹がいた" }).waitFor();
     assert.deepEqual(documents, ["aaaaaaa", "aaaaaaa", "bbbbbbb"], "再読み込み後の版指定は一度だけ");
     assert.equal(modules, 2, "新しい文書でだけ再取得する");
     assert.deepEqual(await page.evaluate(async expected => {
@@ -508,7 +508,18 @@ await suite("save-load", async check => {
     }
     const stateHandle = await page.evaluateHandle(async () => (await import("./js/core/state.js")).state);
     // Observe the real fixed scene before its completion and overnight transition.
-    await page.locator('.mo[data-motion="sketch"]').waitFor();
+    // 提出の場面に一枚絵がある台本では完成画の演出を、無い間（新しい絵 #5690 待ち・TSG55）は
+    // この場面だけの地の文が会話の記録に入ったことを、実際に始まった印にする（ターボでは台詞が自動で進むため）。
+    const hasStill = await page.evaluate(async () => {
+      const { DB } = await import("./js/core/data.js");
+      const scene = DB.dialogues.ch1_tsumugi_sketch;
+      if (!scene) throw new Error("ch1_tsumugi_sketch is not loaded");
+      window.__vnEngine = await import("./js/vn/engine.js");
+      return scene.lines.some(line => line.type === "show_cg");
+    });
+    if (hasStill) await page.locator('.mo[data-motion="sketch"]').waitFor();
+    else await page.waitForFunction(() => window.__vnEngine.backlog()
+      .some(entry => String(entry?.text ?? "").includes("カウンターの前でタブレットを開いた")));
     const sceneText = page.locator("#vn.active .vn-text");
     const submitted = state => state.flags._ev_tsumugi_sketch && state.flags._tsumugi_contest_submitted;
     for (let i = 0; i < 120 && !await stateHandle.evaluate(submitted); i++) {

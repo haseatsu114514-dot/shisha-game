@@ -1,5 +1,5 @@
 {
-  "comment": "♥5の男の友人の到着（SPC21・SPC22・2026-11-15 オーナー指示）。友人ルートの締めくくり（♥5）を済ませた6人（アダム・神崎・クラウド・綾取・スティーブ・ヴォルク）。出発前の同行の選択で確定する（core/overseas-companion.js の overseasGuestVisitors）。スミさんはtonariの留守番で来ない。",
+  "comment": "♥5の男の友人の到着（SPC21・SPC22・2026-11-15 オーナー指示）。友人ルートの締めくくり（♥5）を済ませた6人（アダム・神崎・クラウド・洞吹・スティーブ・ヴォルク）。出発前の同行の選択で確定する（core/overseas-companion.js の overseasGuestVisitors）。スミさんはtonariの留守番で来ない。",
   "dialogues": [
     {
       "dialogue_id": "ch4_adam_dubai",
@@ -241,7 +241,7 @@
     },
     {
       "dialogue_id": "ch4_ayatori_dubai",
-      "comment": "SPC22（2026-11-15 オーナー指示「あやとりは地元帰る前に時間あるしくる　地元でバイトもいる設定に」）。♥5の男の友人の到着。綾取は全国大会の後も煙幕を延長営業していて（#3676）、煙幕を三日だけ臨時休業にして来る。福岡の店にはバイトがいる。来た保存では東京から配信を見る前提の第4章のLIME（lime_ch4_ayatori_stream・lime_ch4_ayatori_steve_note）は届かない（phone.js）。前夜祭の日の昼、ヒロインの到着の後・前夜祭より前に読む（ch4-progress.js の chapterFourArrivalsDue・CH4_GUEST_ARRIVAL_SCENES）。到着だけで、夕方・砂浜・前夜の過ごし方・修羅場には出さない。好感度・能力・お金は付けない。",
+      "comment": "SPC22（2026-11-15 オーナー指示「あやとりは地元帰る前に時間あるしくる　地元でバイトもいる設定に」）。♥5の男の友人の到着。洞吹は全国大会の後も煙幕を延長営業していて（#3676）、煙幕を三日だけ臨時休業にして来る。福岡の店にはバイトがいる。来た保存では東京から配信を見る前提の第4章のLIME（lime_ch4_ayatori_stream・lime_ch4_ayatori_steve_note）は届かない（phone.js）。前夜祭の日の昼、ヒロインの到着の後・前夜祭より前に読む（ch4-progress.js の chapterFourArrivalsDue・CH4_GUEST_ARRIVAL_SCENES）。到着だけで、夕方・砂浜・前夜の過ごし方・修羅場には出さない。好感度・能力・お金は付けない。",
       "lines": [
         {
           "speaker": "",
@@ -256,7 +256,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "綾取さん！？ どうしてドバイに"
+          "text": "洞吹さん！？ どうしてドバイに"
         },
         {
           "speaker": "ayatori",

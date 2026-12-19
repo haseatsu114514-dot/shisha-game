@@ -18,6 +18,7 @@ import { createFrame } from "./vertical/frame.js";
 import { installVerticalKeyboard } from "./vertical/keyboard.js";
 import { createAffinityNotices } from "./vertical/affinity-notice.js";
 import { activeDialogueId, refreshPortraits } from "../vn/engine.js";
+import { limeCoachView } from "../daily/phone.js";
 import { createTalkScene } from "./vertical/talk.js";
 import { createMapScene } from "./vertical/map.js";
 import { createMenuScene } from "./vertical/menu.js";
@@ -85,7 +86,7 @@ function portraitScene(own, frontMotion) {
   if (!interlude && !boardOpen() && !topDialogOpen() && !livePortraitScene()
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
-    && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)")
+    && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)") && !limeCoachView()
     && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull], [data-portrait-dodge]):not(.done)")
     && craftOpen()) {
     return { kind: "scene", name: "craft" };

@@ -38,6 +38,7 @@ import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { CREEK_SCENES, CREEK_SPOT_IDS, CREEK_TURN, creekSpotScenes } from "./ch4-dubai-local.js";
 import { quietTurn } from "../daily/spots.js";
+import { roamerPlan } from "../daily/roamers.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 export const DUBAI = "dubai";
@@ -82,7 +83,9 @@ export const DUBAI_SPOTS = Object.freeze([
 /** 東京の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
 export const TO_DUBAI_SPOT = Object.freeze({
   id: "ch5_to_dubai", kind: "ch5_dubai", region: "tokyo", label: "ドバイへ（飛行機）", area: "東京・空港行きのバス", x: 62, y: 81, theme: "stadium", glyph: "空",
-  face: "sheikh", preview: "bg_tokyo_station",
+  // face は付けない: spot-people.js が face を「その場に居る人」として地図に出し、VS勝負の入口まで付く（#5666）。
+  // シェイクは切符の送り主で、東京の移動ピンには居ない。到着先の屋敷の札（DUBAI_SPOTS）には face が付いている。
+  preview: "bg_tokyo_station",
   desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動。東京に戻ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
 });
 
@@ -193,12 +196,29 @@ async function read(id, bg, owner) {
 const unused = { used: false, exerted: false };
 const LOAD_FAILED = "会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます";
 
+/**
+ * その行き先の本人が、この時間帯によその店へ居合わせに出ているか（#5578）。
+ * 地図の在店表示（daily/spot-people.js）は外出中の人を本人の行き先から既に外しているので、
+ * 行き先をタップした時の会話も表示に合わせる。外出先で会えば通常どおり進む。
+ */
+export const dubaiHostAway = (spot, value = state) => {
+  if (!spot?.charId) return false;
+  const out = roamerPlan(value);
+  return !!out && out.id === spot.charId && out.spotId !== spot.id;
+};
+
 /** ドバイの行き先と「ドバイへ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
 export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (spot.id !== TO_DUBAI_SPOT.id && spot.region !== DUBAI) return null;
   const owner = state;
   if (spot.id === TO_DUBAI_SPOT.id && owner.flags._ch2_region !== "tokyo") return unused;
   if (spot.id === "ch5_dubai_home" && !inDubai(owner)) return unused;
+  // 外出中の本人には本人の行き先では会えない。会話・段階・締めくくり・好感度は進めず、行動も使わない（#5578）
+  if (dubaiHostAway(spot, owner)) {
+    const out = roamerPlan(owner);
+    toast(out?.hidden ? "今日はここにいないようだ" : "路地裏のカフェへ出かけているようだ");
+    return unused;
+  }
   try { await loadDubaiScenes(); } catch {
     toast(LOAD_FAILED);
     return unused;
@@ -306,7 +326,7 @@ function bondStoryDue(spot, bond) {
   return nextDubaiBondStory(state, bond.who, bond.where, affinityLevel(bond.who));
 }
 /** 屋敷の行き先に、新しい段階の会話・締めくくり・通いの続きがあるか（地図の「！」）。 */
-export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id]
+export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(spot)
   && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id)
     || bondAfterNext(state, BOND_PLACE[spot.id].who)?.kind === "story");
 
@@ -577,6 +597,7 @@ async function visitNoorChain(owner, fee) {
 
 /** 夜: ドバイにいれば屋敷の客間で寝る（帰らない）。 */
 export async function dubaiNight() {
+  state.flags._home_tonight = true; // 地元の帰り道の一言・自宅の場面はドバイでは出さない（#5667。東京の tokyoNight と同じ）
   // 恋人のヌールが屋敷の門まで会いに来る夜（#4010。出迎えの後に一度だけ）
   const owner = state, scene = noorLoverSceneDue(state, "night");
   if (scene) {

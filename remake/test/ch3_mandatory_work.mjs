@@ -182,7 +182,7 @@ for (const focus of ["aroma", "light", "sweet"]) {
   assert.deepEqual(value, before);
 }
 
-// 差し込む場所（BLC04）: 昼の選択の一行は場面の説明の後、綾取の返事は問いかけの前、ノートの記録は「書かせてください」の後。
+// 差し込む場所（BLC04）: 昼の選択の一行は場面の説明の後、洞吹の返事は問いかけの前、ノートの記録は「書かせてください」の後。
 for (const rest of ["tea", "sit"]) {
   const value = seed();
   assert(recordChapterThreeWorkChoice(value, "ch3_rest_before_recovery", { ch3_rest_choice: rest }));
@@ -206,7 +206,7 @@ for (const rest of ["tea", "sit"]) {
   }
   const recovery = text({ lines: all.ch3_mashiro_recovery.lines });
   assert.match(recovery, /今日は俺が洗うよ/); assert.match(recovery, /交代で/);
-  // 綾取の来店: 動画の話は綾取が先に出す。一台の後は、返事 → はじめの一言 → 手帳 → ノートの順。
+  // 洞吹の来店: 動画の話は洞吹が先に出す。一台の後は、返事 → はじめの一言 → 手帳 → ノートの順。
   const visit = all.ch3_ayatori_mukai_visit.lines.map(line => line.text || "");
   assert(visit.findIndex(t => /県大会の動画/.test(t)) < visit.findIndex(t => /動画、見たんですか/.test(t)));
   for (const [result, coals] of [["good", 1], ["good", 0], ["rough", 1], ["failed", 0]]) {
@@ -252,7 +252,7 @@ for (const rest of ["tea", "sit"]) {
   assert.equal(captured.equip.bowl, "silicone_bowl");
   assert.equal(captured.mixInfo.total, 12);
   const display = craftContext(captured);
-  assert.equal(display.recipient, "綾取さん"); assert.doesNotMatch(display.summary, /スミさん|審査員/);
+  assert.equal(display.recipient, "洞吹さん"); assert.doesNotMatch(display.summary, /スミさん|審査員/);
   assert.deepEqual(value, before, "Mandatory adjustment charged resources or granted a reward");
 }
 

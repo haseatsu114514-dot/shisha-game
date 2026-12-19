@@ -3,7 +3,7 @@
 from pathlib import Path
 import unittest
 
-from check_hesitation_fragments import ALLOWLIST, segments_start_fragments
+from check_hesitation_fragments import ALLOWLIST, collect, segments_start_fragments
 
 
 class HesitationFragmentsTest(unittest.TestCase):
@@ -18,6 +18,13 @@ class HesitationFragmentsTest(unittest.TestCase):
             ("……あ、こ、怖いわ", "連続:あ、こ、怖いわ"),
             ("『一緒に撮ろう』『い、一緒に……』。何度も練習した跡だ", "い、一"),
             ("え、あ、あつい", "連続:え、あ、あつい"),
+            # 2026-12-19: 読点の後ろ・小さい字つき・…の断片も拾う
+            ("えっと、き、来るかと思った", "き、来"),
+            ("……城の人は眠っているので、た、たぶん、ばれません", "た、た"),
+            ("きっ、来るかと思った", "きっ、来"),
+            ("しゅ、集中して", "しゅ、集"),
+            ("き…来るかと思った", "き…来"),
+            ("……き……来るかと思った", "き…来"),
         ):
             with self.subTest(text=text):
                 self.assertIn(expected, set(segments_start_fragments(text)) - self.allowed)
@@ -30,9 +37,19 @@ class HesitationFragmentsTest(unittest.TestCase):
             "『一緒に撮ろう』『…一緒に……』。何度も練習した跡だ",
             "え、あ、つられただけです",
             "はい、さん、に、いち！",
+            "……城の人は眠っているので、…たぶん、ばれません",
+            "じゃ、行こう",
+            "……そうだね……",
+            "……ね……。",
         ):
             with self.subTest(text=text):
                 self.assertFalse(set(segments_start_fragments(text)) - self.allowed)
+
+    def test_player_facing_folders_are_scanned(self):
+        files = {rel for where in collect().values() for rel, _ in where}
+        for folder in ("data/", "remake/data/", "remake/js/"):
+            with self.subTest(folder=folder):
+                self.assertTrue(any(rel.startswith(folder) for rel in files))
 
 
 if __name__ == "__main__":

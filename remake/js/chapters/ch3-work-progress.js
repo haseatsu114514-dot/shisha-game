@@ -79,7 +79,7 @@ export async function runChapterThreeService(value, { read, adjust, save, isCurr
 
 /**
  * 台本の分岐を、保存に残る実体験だけで差し込む。読み取るだけでは保存を変えない。
- * 差し込む場所は台本の行の id で決める（BLC04）: before は id "ch3_work_echo" の行の直後、綾取の一台の記録（serviceNote）は
+ * 差し込む場所は台本の行の id で決める（BLC04）: before は id "ch3_work_echo" の行の直後、洞吹の一台の記録（serviceNote）は
  * id "ch3_service_note" の行の直後、作戦のメモ（notes）は id "ch3_work_notes" の行の直後。印の無い台本では場面の頭に足す。
  * 以前は before を必ず頭に足していたので、返事が問いより先に出る・合図の前に内心が出る、という順番のずれがあった。
  */

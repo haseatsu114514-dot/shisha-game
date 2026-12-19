@@ -559,7 +559,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   assert(!said({ rainy: true, distant: true }).includes(rainLine), "味が遠い間は言わない");
   assert([...rainLine].length <= 48, "48字以内");
 }
-// つむぎの人のマスは灯した時に身につく（SBD163）・その夜に使ったラベンダーだけ。無料の一服をEXPへ換算しない。
+// つむぎの人のマスは灯した時に身につく（SBD163）・その夜に使った花の葉だけ（2026-12-18 TSG02でラベンダーから花の葉全体へ）。無料の一服をEXPへ換算しない。
 {
   const growth=await import("../js/core/growth.js"),stats=await import("../js/core/stats.js");
   growth.setGrowthPreview(true);state=newGame();Object.assign(state,{day:4,slot:2,stamina:80});
@@ -572,5 +572,17 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   state.stamina=20;stats.addStamina(20);assert.equal(state.stamina,40);
   state.day++;state.stamina=20;stats.addStamina(20,{sleep:true});assert.equal(state.stamina,40,"翌晩へ効き目を持ち越さない");
   growth.setGrowthPreview(false);
+}
+// 花の葉ならラベンダー以外（ローズ）でも効き、花でない葉（ミント）だけの夜は効かない（TSG02）。
+{
+  const growth=await import("../js/core/growth.js");
+  for(const [id,expect] of [["rose","1:5"],["mint",undefined]]){
+    growth.setGrowthPreview(true);state=newGame();Object.assign(state,{day:5,slot:2,stamina:80});
+    state.owned.push(rig.SUMI_RIG);state.flavors.push(id);state.flavorStock={[id]:24};
+    growth.ensureGrowth().nodes=["M-S3"];growth.ensureGrowth();
+    assert(home.applyHomeShisha({[id]:12},rig.homeRig()),`${id}の一服を出せる`);
+    assert.equal(state.flags._home_lavender_sleep,expect,`${id}: 花の葉だけが翌朝の回復を増やす`);
+    growth.setGrowthPreview(false);
+  }
 }
 console.log("[home shisha] PASS: rigs, offer rules, recipe confirmation, stock/stamina/LOAD boundaries, 12g/24 stamina/no slot, mastery only, safety lines, rainy night");
