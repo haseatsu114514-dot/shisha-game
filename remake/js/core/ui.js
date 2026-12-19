@@ -925,23 +925,28 @@ function richBody(html) {
   return !!probe.content.querySelector(RICH_DIALOG_BODY);
 }
 
-export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+/**
+ * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定など）。渡すと横の部品（題・本文・ボタン）を作らず、
+ * 中身と選択肢を箱の verticalSheet に持たせて、縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
+ */
+export function modal({ title = "", body = "", verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
     // 縦だけが描く間、文と選択肢だけの小窓（改行・太字の入った文や、名前つきの小窓も）は本編の部品を作らず、
     // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。写す文は今までと同じ本文の文字だけ（#5702 段取り3）。
-    const direct = portraitOnly() && typeof body === "string" && !richBody(body)
+    const direct = portraitOnly() && !verticalSheet && typeof body === "string" && !richBody(body)
       && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
+    const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
     };
     const backdrop = el("div.modal-backdrop");
     const box = el(`div.modal-box${className ? "." + className : ""}`, {
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
-    }, direct ? [] : [
+    }, direct || sheet ? [] : [
       title ? el("h3", { text: title }) : null,
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [body]),
       el("div.modal-actions", options.map((o) =>
@@ -976,15 +981,19 @@ export function modal({ title = "", body = "", verticalCard = null, options = [{
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
+    if (sheet) {
+      box.dataset.verticalSheet = "modal";
+      box.verticalSheet = { ...sheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
+    }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
     const dismiss = options.slice().reverse().find(o => o.dismiss !== false && !o.disabled && !o.primary) || primary;
-    const choose = option => direct ? confirm(option) : buttons[options.indexOf(option)]?.click();
+    const choose = option => direct || sheet ? confirm(option) : buttons[options.indexOf(option)]?.click();
     const onKeyDown = (e) => {
       if (!box.isConnected || !layers.modal.classList.contains("show")) return;
       // 設定からセーブの引っ越しを開いた場合は、一番上の小窓の中を巡る。
       const top = layers.modal.lastElementChild;
-      if (e.key === "Tab") { if (!direct) trapModalTab(e, top); return; }
+      if (e.key === "Tab") { if (!direct && !sheet) trapModalTab(e, top); return; }
       if (top !== box || e.repeat) return;
       if (e.key === "Escape") { e.preventDefault(); choose(dismiss); }
       // 縦の選択肢は十字キーで移したカーソルを決定する（vertical/keyboard.js）。

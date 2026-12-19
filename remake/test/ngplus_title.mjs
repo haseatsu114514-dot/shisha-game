@@ -139,7 +139,7 @@ function makeFixture(opts = {}) {
     "../core/craft-version.js": { CRAFT_VERSIONS: craftVersion.CRAFT_VERSIONS, normalizeCraftVersion: craftVersion.normalizeCraftVersion },
     "../core/side-area.js": { refreshSideArea() {} },
     "../core/loading.js": { comicLoadingRequired: () => true, setLoadingComicsMode() {} },
-    "./save-transfer.js": { fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
+    "./save-transfer.js": { fullscreenAction: () => null, fullscreenButton: () => null, openSaveTransfer: async () => {}, saveTransferRow: () => el("div") },
     "../chapters/ch1.js": { startNewGame: () => { calls.startNewGame++; }, resumeGame() {} },
     "../vn/engine.js": { clearLog() {} },
     "./extra.js": { openExtra: async () => {}, extraPlayedNow: () => new Set() },
