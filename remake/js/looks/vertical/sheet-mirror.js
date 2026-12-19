@@ -55,7 +55,8 @@ function liveSheet() {
   const shop = document.querySelector("#screen > section.shop-paper:not(.done)");
   if (shop) return { kind: "shop", root: shop };
   const end = document.querySelector("#screen > .end-screen:not(.done)");
-  if (end) return { kind: "end", root: end };
+  // 縦だけの時の「続きを読み込めませんでした」も、元の部品が無いので中身（model）から描く（#5702）
+  if (end) return end.verticalEnd ? { kind: "end", root: end, model: end.verticalEnd } : { kind: "end", root: end };
   return null;
 }
 
@@ -478,6 +479,28 @@ export function createSheetMirror(shell) {
     coaches.set(model, node);
     return node;
   }
+  // 縦だけの時の「続きを読み込めませんでした」。写しが元の画面（chapters/ch1.js の showResumeError）から作っていた物と同じ部品で組む
+  const ends = new WeakMap();
+  function endNodes(model) {
+    if (ends.has(model)) return ends.get(model);
+    const line = (cls, value) => {
+      const node = el("div", { class: `rs-blk rs-col ${cls}`, text: clean(value) });
+      node.dataset.kind = "blk";
+      return node;
+    };
+    const nodes = {
+      head: [line("s-end-title", model.title), line("s-end-sub", model.sub)],
+      foot: model.actions.map((action) => {
+        const node = el("button", { type: "button", class: `rs-btn rs-col s-btn${action.primary ? " s-primary" : ""}`, text: clean(action.label),
+          onclick: (event) => { event.stopPropagation(); action.run(); version++; pressing = false; } });
+        node.dataset.kind = "btn";
+        node.dataset.test = `sheet-${action.test}`;
+        return node;
+      }),
+    };
+    ends.set(model, nodes);
+    return nodes;
+  }
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -660,6 +683,14 @@ export function createSheetMirror(shell) {
         head: [], body: src(node(".lc-bubble"), true), foot: [],
         identity: root,
         keys: [{ id: "lime", label: "LIMEを開く", run: () => liveSheet()?.root.querySelector(".lc-bubble")?.click() }],
+      };
+    }
+    if (sheet.kind === "end" && sheet.model) {
+      const { head: top, foot: bottom } = endNodes(sheet.model);
+      return {
+        tall: true, status: [clean(sheet.model.title).replace(/\s+/g, " ").trim(), ""],
+        head: [{ built: top }], body: [], foot: [{ built: bottom }],
+        identity: root, keys: [],
       };
     }
     if (sheet.kind === "end") {
