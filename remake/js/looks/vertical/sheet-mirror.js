@@ -10,7 +10,7 @@
 import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
-import { limeReplyAffinity } from "../../daily/phone.js";
+import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
 import { dialogueLog } from "../../vn/engine.js";
@@ -42,6 +42,9 @@ function liveSheet() {
     const box = [...modal.querySelectorAll(":scope > .xfer-layer > .modal-box")].pop() || modal.querySelector(":scope > .modal-box");
     if (box) return { kind: "modal", root: box };
   }
+  // 縦だけの時の初回案内も、元の部品が無いので中身（model）から描く（#5702）
+  const coachModel = limeCoachView();
+  if (coachModel) return { kind: "coach", root: coachModel, model: coachModel };
   const coach = document.querySelector("#fx > .lime-coach");
   if (coach) return { kind: "coach", root: coach };
   // 縦だけの時の LOG は、元の部品が無いので中身（model）から描く（#5702）
@@ -458,6 +461,23 @@ export function createSheetMirror(shell) {
     logs.set(model, nodes);
     return nodes;
   }
+  // 縦だけの時の初回案内。写しが元の案内の吹き出し（daily/phone.js の limeCoach）から作っていた物と同じ部品で組む
+  const coaches = new WeakMap();
+  function coachNode(model) {
+    if (coaches.has(model)) return coaches.get(model);
+    const line = (value) => {
+      const node = el("div", { class: "rs-blk rs-col", text: clean(value) });
+      node.dataset.kind = "blk";
+      return node;
+    };
+    const node = el("button", { type: "button", class: "rs-btn rs-col s-lc-bubble", "aria-label": "案内からLIMEを開く",
+      onclick: (event) => { event.stopPropagation(); model.open(); version++; pressing = false; } },
+    [line(model.title), ...model.lines.map(line)]);
+    node.dataset.kind = "btn";
+    node.dataset.test = "sheet-coach-lime-bubble";
+    coaches.set(model, node);
+    return node;
+  }
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -623,6 +643,14 @@ export function createSheetMirror(shell) {
         head: src(node(".log-head")), body: src(node(".log-list")), foot: [],
         identity: root, stick: true,
         keys: close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector(".log-head button")?.click() }] : [],
+      };
+    }
+    if (sheet.kind === "coach" && sheet.model) {
+      return {
+        tall: false, status: ["LIME", ""],
+        head: [], body: [{ built: [coachNode(sheet.model)] }], foot: [],
+        identity: root,
+        keys: [{ id: "lime", label: "LIMEを開く", run: () => sheet.model.open() }],
       };
     }
     if (sheet.kind === "coach") {

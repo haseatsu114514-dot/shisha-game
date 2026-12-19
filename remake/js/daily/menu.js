@@ -557,7 +557,7 @@ function statusTab(choose, saveOk, seen) {
   return [
     ...tabHeading(openBoard ? "育てる能力を選ぶ" : "能力の効果を見る", growthEnabled()
       ? ["レベルが上がると火種が増えます。", openBoard ? "火種でマスを灯すと、その能力が伸びます。" : "能力を選ぶと、どんな効果があるか読めます。"]
-      : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
+      : ["↑はこの章のはじめから伸びた能力。"], "status"),
     ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
   ];
