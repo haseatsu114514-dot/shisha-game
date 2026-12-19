@@ -9,6 +9,17 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-19 ヴォルクの熱とダークリーフ・王煙楼の教え・龍々（RDP06〜RDP09）
+
+オーナー「ヴォルクは強い火というか熱　ただロシアって寒いしそれでも焦げないって変な話かも」「ロシアは濃いダークリーフが流行ってては本当だけど　だからより耐えるようってのはある　ダークリーフ事情はリサーチして」「マスターフーカーはなんかはじめもカリスマ性を感じたり教わる話を入れたい接する中で東洋哲学的ないい話とかを」「あと龍龍は龍々にする」（2026-12-19。RDP01〜RDP05 の続き）。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| RDP06 | ✅ 本PR | **ヴォルク: 「強い火」ではなく「熱」**。寒い部屋を温めるために強い火が要り葉が焦げた、という理屈をやめた。第3章 鉄の煙の初来店（`ch3_volk_first`）は「向こうの客は、濃いダークリーフに熱をたっぷり入れて、長く吸う」「最後まで熱に耐える葉が、無かった。だから作った」、地の文も「強い熱でも焦げを感じにくい」に。正本は `data/characters.json`・`brand/character_profiles.md`。 |
+| RDP07 | ✅ 本PR | **ナイトサイドの理由をダークリーフ事情から**。好感度の場面「昼の写真」（`ch3_volk_nightside`・♥3）の中ほどを、向こうの客は濃いダークリーフに熱を入れて重い煙を一晩じゅう吸う（冬の夜が長い街の過ごし方）→買った葉は夜の終わりまで熱に持たず焦げた→「熱を控えれば濃さが出ない。入れ続ければ焦げる」→最後まで熱に耐える葉を作った、に書き直した（はじめは「ブロンドなら、とっくに焦げてます」）。調べ: ダークリーフは洗いを抑えたバーレー系中心でブロンド（糖の多いバージニア系）より強く熱に強い、ロシアでは2010年代半ばから自国のダークブレンドが広まり熱を入れて長く吸う吸い方と熱への強さが好まれる（いずれも販売店・愛好家の記述が中心で学術的な裏付けはない）。出典: hookahvault.com「American vs Russian Dark Leaf Shisha」「What Brand of Hookah Tobacco is Mostly Used in Russia?」、smokedex.info「Characteristics of a Russian Shisha Bowl」「Darkside」、vk.ru「Табачный лист из России」、worldhookahmarket.com「What Is Russian Hookah Tobacco?」。要点は `docs/gameplay_agent_reference.md`「リーフ（葉）の規範」へ。 |
+| RDP08 | ✅ 本PR | **王煙楼から、はじめが教わる**。第4章 龍々水煙館の段階の会話（好感度で必ず通る5本）に、古典を一つずつ目の前の手つきに結びつけて足した: 初来店（`ch4_longlong_first`）は声を張らないのに客の背すじが伸びる人だと感じる／水煙袋（`second`）は荘子「達人の息は、かかとから来る」／茶（`fourth`）は老子「杯が役に立つのは、空いているところ」／黙って吸う山場（`fifth`）は荘子の木鶏「何もしないように見えるまで、強くなる。私は、まだ途中だよ」。正本は `brand/character_profiles.md`。巡回の小会話（visit_b〜k）は10本目以降まで回らないので足していない。 |
+| RDP09 | ✅ 本PR | **龍龍水煙館 → 龍々水煙館**。台詞・データ・コード・テスト・現行資料（`brand/`・`docs/` の現行文書・`tools/bg_prompts.txt`）を書き換え、`tools/check_legacy_terms.py` に旧表記を登録。内部ID `longlong`・場面ID・ファイル名、要望台帳・archive・reports の履歴、素材の制作記録（`asset_sources/`）は変えない。地図の店ロゴ画像（`ch4-longlong.webp`）の朱印は中国の看板として「龍龍」と書いた絵のまま（中国語では「々」を使わないため。描き直すなら別途画像生成）。 |
+
 ## 2026-12-19 ヴォルク・スティーブ・王煙楼の作り込み（RDP01〜RDP05）
 
 オーナー「ヴォルクやスティーブやマスターフーカーのキャラが設定の割に薄いので盛りたい」（2026-12-19）。方向の確認でオーナーが選んだもの: ヴォルク＝「ナイトサイドを作った理由」、スティーブ＝「低温の原点とアメリカの家」、王煙楼＝「称号の重みと武人の誇り」「シェイクの師として」、見せる場所＝「本編に少し、好感度で深く」（必ず通る初対面・大会の場面には人柄の出る一言だけ足し、過去は好感度の場面と新しい場面で語る。1人2〜3場面まで）。場面数は BAL02 で足りているので、数ではなく中身を足す。
