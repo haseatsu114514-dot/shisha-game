@@ -26,6 +26,7 @@ const FINISHES = new Map(Object.entries({
   blue: "sepia(.5) saturate(1.8) hue-rotate(165deg)",
   silver: "saturate(0) brightness(1.18)",
   indigo: "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)",
+  wine: "grayscale(1) sepia(1) saturate(3) hue-rotate(-55deg) brightness(.7) contrast(1.05)",
   green: "sepia(.56) saturate(1.4) hue-rotate(78deg)",
   brick: "saturate(1.2) brightness(1.2)",
   amber: "grayscale(1) sepia(1) saturate(4.1) hue-rotate(-14deg) brightness(1.07)",

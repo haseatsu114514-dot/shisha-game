@@ -218,7 +218,7 @@ await suite("ch1-presentation", async check => {
             geometry: { width: rect.width, height: rect.height, size: leaf.style.backgroundSize, position: leaf.style.backgroundPosition } };
         }
         const expected = document.createElement("div");
-        expected.style.filter = "sepia(.6) saturate(1.7) hue-rotate(175deg) brightness(.82)";
+        expected.style.filter = "grayscale(1) sepia(1) saturate(3) hue-rotate(-55deg) brightness(.7) contrast(1.05)"; // つむぎの器はワインレッド（TSG41）
         return { layers: [...n.children].map(child => child.className), overlay, base: document.baseURI, source: image.src,
           decoded: image.naturalWidth > 0 && image.naturalHeight > 0,
           gear: { id: gear.id, family: gear.family, finish: gear.finish },
@@ -228,7 +228,7 @@ await suite("ch1-presentation", async check => {
       const empty = await bowlImage();
       await select(page, '[data-test="mix-plus-double_apple"]', touch);
       const packed = await bowlImage();
-      // 藍色の仕上げは器だけ。蜜の色を保つ葉の面は、詰めた器と切り抜き・位置が一致する。
+      // ワインレッドの仕上げは器だけ。蜜の色を保つ葉の面は、詰めた器と切り抜き・位置が一致する。
       assert.deepEqual(empty.layers, ["art"]);
       assert.deepEqual(packed.layers, ["art", "bowl-leaves"]);
       assert.equal(packed.overlay.source, new URL("img/ui/making/bowl_packed_clay_normal_leaves.webp", packed.base).href);
@@ -244,7 +244,7 @@ await suite("ch1-presentation", async check => {
       for (const [shown, file] of [[empty, "bowl_empty_clay.webp"], [packed, "bowl_packed_clay_normal.webp"]]) {
         assert.equal(shown.source, new URL(`img/ui/making/${file}`, shown.base).href);
         assert(shown.decoded && shown.geometry.width > 0 && shown.geometry.height > 0);
-        assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "indigo" });
+        assert.deepEqual(shown.gear, { id: "suyaki_tsumugi", family: "straight", finish: "wine" });
         assert.equal(shown.filter, shown.expectedFilter);
       }
       assert.deepEqual(packed.geometry, empty.geometry, "Packed leaves must keep the bowl's crop and dimensions");
