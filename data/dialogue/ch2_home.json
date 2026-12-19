@@ -2360,6 +2360,142 @@
       ]
     },
     {
+      "dialogue_id": "ch2_adam_dream_blueprint",
+      "comment": "DAL01（2026-12-19 オーナー「ダブルアップルランドをアダムの夢として本編中でも語る・イメージをはじめに説明」）。第2章の地元の普段の会話（daily/spots.js の CHAPTER_TALKS。アダムの第2章の会話の先頭）。黒板の設計図で、十年後（ending_ten_years）に建っている遊園地の絵（ending/park.webp）を先に見せる。観覧車の赤と緑のゴンドラ・城の屋根の二つの林檎・アニスとリコリスのポップコーン（林檎は入っていない）・二枚つづりの入場券・赤と緑の髪の人の形。本編では夢まで（造った話・お金・借金は十年後だけ。オーナー指示）。左右の色は書かない。大会・味の感想に触れない（第2章の味の不調の前後どちらでも読む）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "EDENに入ると、アダムが黒板にチョークで何かを描いていた。袖まで、粉で白い。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "大きな丸を、小さな丸がぐるりと囲んでいる。とんがり屋根の上には、丸が二つ。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "来たか、同志よ。ちょうどいい、見ていけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "店の配置図ですか？"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "遊園地だ。名を、ダブルアップルランドという"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……遊園地"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムはチョークの先で、大きな丸を叩いた。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "観覧車だ。ゴンドラは、赤と緑を一つおきに吊るす"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "赤と緑で、見える景色が違うんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "同じ景色だ。だが、赤から見るか緑から見るかで、顔が変わる"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "城の屋根には、赤と緑の林檎を一つずつ載せる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "この小さい四角は、売店ですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "ポップコーンだ。アニスとリコリスで仕上げる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "林檎は、入ってないんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "入っていない。ダブルアップルだからな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "入口の、二枚並んだ四角は？"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "入場券だ。二枚つづりにする"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "なんで二枚なんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "ダブルアップルだからだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "黒板の真ん中には、人の形が一つ立っていた。アダムはその髪を、赤と緑に塗り分けた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……真ん中の人は"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "まだ決めていない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ、本当に造るんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "無論、……いつかな"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムは黒板の隅に、小さく「いつか」と書き足した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（夢の話、なんだよな。……顔は、本気だったけど）"
+        }
+      ]
+    },
+    {
       "dialogue_id": "ch2_adam_ticket_machine",
       "lines": [
         {

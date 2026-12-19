@@ -1746,7 +1746,22 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "俺の全財産をはたいた。残りは銀行から借りた。おかげで、会社の借金は38億円だ"
+          "text": "俺の全財産をはたいた。残りは銀行から借りた。会社の借金は、1105億円だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……千百五億！？"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "いい、りんご。縁起のいい数字だろう"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（借金で、縁起をかつがないでほしい）"
         },
         {
           "speaker": "hajime",
