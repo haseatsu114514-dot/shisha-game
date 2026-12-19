@@ -120,8 +120,8 @@ await suite("ch1-first-play-feedback", async check => {
     const before = await ledgers(page);
     assert.equal(await firstLime(page), "waiting");
     await sheet(page, "coach-lime-bubble").tap();
-    await sheet(page, "lime-tutorial-list").waitFor();
-    await fitsScreen(page, "lime-tutorial-list");
+    await sheet(page, "lime-chat-tsumugi").waitFor();
+    assert.equal(await sheet(page, "lime-tutorial-list").count(), 0, "一覧の上の説明は出さない（赤い丸と名前で分かる）");
     await sheet(page, "lime-chat-tsumugi").tap();
     await sheet(page, "lime-tutorial-thread").waitFor();
     await fitsScreen(page, "lime-tutorial-thread");

@@ -35,7 +35,7 @@ function showBackupGuide() {
   if (!needsGuide()) return;
   if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
     import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
-  } else toast("このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。", { ms: 5500 });
+  } else toast("このブラウザに保存しました。");
 }
 function flushBackupGuide() {
   if (!backupGuideDeferred) return;

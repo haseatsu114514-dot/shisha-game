@@ -290,7 +290,7 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(".dmenu .dm-panel > .dm-note").isVisible(), false);
     assert(await page.locator(t("menu-help-text-status")).isHidden());
     await page.locator(t("menu-help-status")).tap();
-    assert.match(await page.locator(t("menu-help-text-status")).innerText(), /項目をタップすると/);
+    assert.match(await page.locator(t("menu-help-text-status")).innerText(), /この章のはじめから伸びた能力/);
     assert.equal(await page.locator(t("menu-help-status")).getAttribute("aria-expanded"), "true");
     await page.locator(t("menu-help-status")).tap();
     assert(await page.locator(t("menu-help-text-status")).isHidden());

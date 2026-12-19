@@ -94,7 +94,7 @@ export function chapterGrowthChart(s = state, size = 300) {
 /** 盤を使う時のステータス（段なし）: 三角のグラフと、盤ごとの灯した数・恩恵の合計 */
 function boardMeTab() {
   const lit = new Set(growthView().nodes); // 見るだけ。成長データが無くても作らない
-  const note = el("p.st-note", { text: "心得の盤で灯した分だけ三角が広がる。項目をタップすると、何に効くかが分かる。" });
+  const note = el("p.st-note", { text: "心得の盤で灯した分だけ三角が広がる。" });
   const rows = BOARD_KEYS.map((k) => {
     const count = statCount(k, lit), sums = perkTotals(k, lit).filter((p) => p.sum);
     return el(`div.st-row.st-b-${k}`, {
@@ -176,7 +176,7 @@ export function tierFx(k) {
 
 function meTab() {
   if (growthEnabled()) return boardMeTab();
-  const note = el("p.st-note", { text: "項目をタップすると、何に効くかが分かる。淡い面は章のはじめ、明るい面が今の自分。" });
+  const note = el("p.st-note", { text: "淡い面は章のはじめ、明るい面が今の自分。" });
   const rows = STAT_KEYS.map((k) => {
     const progress = nextStepProgress(k);
     return el(`div.st-row.st-${k}`, {
@@ -334,7 +334,6 @@ function itemsTab(showRecipe) {
       el("h4", { text: "レシピ名のない一台のメモ" }), ...craftMemoRows("_free"),
     ]) : null,
     ...(recipes.length ? [el("h4", { text: "レシピ帳" }),
-      el("p.st-note", { text: "名前をタップすると、材料・黄金比・発見日を確認できる。" }),
       el("div.chips", recipes.map(r => el("button.chip.gold.recipe-chip", {
         text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => showRecipe(r.id),
       }))),
