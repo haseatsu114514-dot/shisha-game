@@ -429,7 +429,13 @@ export async function stepMix(cs) {
     temperatureHint.textContent = expressive ? "上が高温／味が変わる" : "上が高温／線は中心";
     const m = info.maker;
     const synergyText = m.makerCount <= 1 ? "単一メーカー" : `${m.makerCount}社ミックス`;
-    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
+    // 帯の補正は温度モデルで計算した値をそのまま案内する（同社の相性と虹の寄り補償）。
+    const tuning = m.bandTuning;
+    const tuningText = tuning ? [
+      tuning.compatibility > 0 ? `同社の相性：温度帯 +${((tuning.compatibilityScale - 1) * 100).toFixed(1)}%` : "",
+      tuning.rainbowOffsetBonus * 100 >= .5 ? `適温の寄り：虹幅 +${(tuning.rainbowOffsetBonus * 100).toFixed(1)}%` : "",
+    ].filter(Boolean).join("。") : "";
+    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}。` : ""}`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
     // 縦画面にも、決定の判定と同じ容量・課題の系統合計・単体条件を渡す。

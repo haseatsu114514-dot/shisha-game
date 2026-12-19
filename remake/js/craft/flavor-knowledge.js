@@ -4,7 +4,7 @@
 // 味そのもの・採点は変えない。見えるのは、その時の熟練度で分かっている分だけ。
 // 熟練度は系統ごと（flavor-mastery.js）なので、同じ味のメーカー違いを使い込んでいれば、新しい缶でもよく分かる。
 import { flavorFeatures } from "./flavor-profile.js";
-import { flavorThermalGuide } from "./temperature-model.js";
+import { flavorThermalGuide, flavorBandHint, flavorCompatibilityHint } from "./temperature-model.js";
 import { MASTERY_EFFECT_MAX, MASTERY_UNLOCKS } from "../core/flavor-mastery.js";
 
 export const KNOWLEDGE_MAX = 5;
@@ -53,6 +53,9 @@ export function flavorKnowledge(flavor, level) {
     // ★4: 耐熱と得意な温度帯（どの葉にもある）。温度で味の表情が変わる葉は、その表情も
     tempBand: at >= 4 && thermal ? thermal.tempBandLabel : null,
     thermalNote: at >= 4 && feature.thermalNote ? feature.thermalNote : null,
+    // ★4: 帯の寄りと虹の関係、同メーカーと混ぜる利点（温度モデルの補正値から作る）
+    bandHint: at >= 4 ? flavorBandHint(flavor) : null,
+    compatibilityHint: at >= 4 ? flavorCompatibilityHint(flavor) : null,
     width: at >= 3 && thermal ? thermal.widthLabel : null,
     trait: at >= 4 && thermal?.traitLabel ? thermal.traitLabel : null,
     life: at >= 5 ? leafLifeLabel(flavor) : null,

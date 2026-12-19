@@ -73,6 +73,7 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "", l
     el("p.flavor-guide-note", { dataset: { test: "flavor-heat-note" }, text: know.heatNote || "熱の合わせ方は、まだ分からない。使って確かめよう" }),
     know.tempBand ? el("p.flavor-guide-note", { dataset: { test: "flavor-temp-band" }, text: know.tempBand }) : null,
     know.thermalNote ? el("p.flavor-guide-note", { dataset: { test: "flavor-thermal-note" }, text: know.thermalNote }) : null,
+    know.bandHint ? el("p.flavor-guide-note", { dataset: { test: "flavor-band-hint" }, text: know.bandHint }) : null,
     el("small.flavor-guide-caption", { text: know.rough
       ? "葉の特徴。使い慣れていないので強さはだいたい。品質点ではありません。"
       : "葉の特徴。棒は強さの目安で、品質点ではありません。" }),
@@ -84,6 +85,7 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "", l
       description ? el("p", { text: description }) : null,
       el("p", { text: "甘い香り・お菓子感は香りの系統。感じる甘さは配合と加熱で変わります。" }),
       thermal ? el("p", { dataset: { test: "shop-flavor-guide" }, text: `${makerLabel || thermal.makerLabel} ／ 適温幅：${know.width || "熟練度★3で分かる"}` }) : null,
+      know.compatibilityHint ? el("p", { dataset: { test: "flavor-compatibility-hint" }, text: know.compatibilityHint }) : null,
       know.trait ? el("p", { text: know.trait }) : null,
       know.life ? el("p", { dataset: { test: "flavor-life" }, text: `葉の持ち：${know.life}` }) : null,
       el("p", { dataset: { test: "flavor-effect" }, text: effect }),

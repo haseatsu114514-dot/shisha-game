@@ -12,6 +12,13 @@ export const BAND_TIGHTNESS = 0.7;
 const STARTING_BAND_WIDTH = 0.84;
 const SERVING_HEAT_SHIFT = .055;
 const GREEN_RESERVE = .36;
+// 適温の基準中央。提供時の熱量補正を含めた実際の位置から寄りを測る。
+const BAND_REFERENCE_CENTER = .54;
+// 中央から離れた葉は、狙いにくいぶん虹を少し広げる（現行の虹幅に対する相対倍率の上限）。
+// 広がった分は白金の内側を使い、適温帯と緑の最低幅は広げない。
+const RAINBOW_OFFSET_BONUS_MAX = .25;
+// 同じメーカーの違う葉を混ぜると、熱の扱いやすさが少し増す。配合比が均等なほど上限に近づく。
+const SAME_MAKER_WIDTH_BONUS_MAX = .04;
 export const IDEAL = Object.freeze([0.42, 0.66]);
 export const OPTIMAL = Object.freeze([0.49, 0.59]);
 export const DANGER_TEMP = 0.90;
@@ -96,6 +103,70 @@ export function temperatureBands(cs, flavorById = DB.flavorById) {
   return bands;
 }
 
+/**
+ * メーカーの帯幅と虹の補償係数を、配合した葉のグラム比で合成する。
+ * 同じメーカーの違う葉だけを相性の対象にする（同じ葉を複数の枠に分けても相性は増やさない。
+ * 異なるメーカーを少量混ぜても、残った同社の相性は残す）。
+ */
+export function makerBandProfile(entries, flavorById) {
+  const leaves = [];
+  for (const [id, w] of entries) {
+    if (!Number.isFinite(w) || w <= 0) continue;
+    const maker = makerOfFlavor(id, flavorById);
+    leaves.push({ id, w, maker, spec: MAKER_SPECS[maker] });
+  }
+  if (!leaves.length) {
+    return { makerCount: 0, makerWidth: 1, rainbowOffsetGain: 1, compatibility: 0, compatibilityScale: 1 };
+  }
+  let makerWidth = 0;
+  let rainbowOffsetGain = 0;
+  let sameMakerPairs = 0;
+  const makers = new Set();
+  for (let i = 0; i < leaves.length; i++) {
+    const leaf = leaves[i];
+    makers.add(leaf.maker);
+    makerWidth += leaf.w * leaf.spec.widthFactor;
+    rainbowOffsetGain += leaf.w * leaf.spec.rainbowOffsetGain;
+    for (let j = 0; j < i; j++) {
+      const other = leaves[j];
+      if (leaf.id === other.id || leaf.maker !== other.maker) continue;
+      sameMakerPairs += leaf.w * other.w;
+    }
+  }
+  // 同社の違う葉を半々で混ぜたときに上限に届く。
+  const compatibility = Math.min(1, 4 * sameMakerPairs);
+  const compatibilityScale = 1 + SAME_MAKER_WIDTH_BONUS_MAX * compatibility;
+  return { makerCount: makers.size, makerWidth, rainbowOffsetGain, compatibility, compatibilityScale };
+}
+
+/**
+ * 提供時の適温が中央から離れるほど、虹を少し広げる。
+ * 各葉の寄りを先に平均するのではなく、配合後に実際に狙う中央で決める
+ * （高温葉と低温葉を混ぜて中央へ戻した配合に、補償を持ち込ませない）。
+ */
+export function rainbowOffsetProfile(center, rainbowOffsetGain = 1) {
+  const offset = Math.abs(center - BAND_REFERENCE_CENTER);
+  const bonus = Math.min(RAINBOW_OFFSET_BONUS_MAX, offset * rainbowOffsetGain);
+  return { offset, bonus, scale: 1 + bonus };
+}
+
+/**
+ * 表情対応の葉の割合と、適温の寄りから虹の幅を決める。
+ * 寄りの補償は白金の内側を使い、白金の外周と緑の最低幅には触れない。
+ */
+export function rainbowBandProfile({ halfIdeal, baseHalfIdeal, masteryWidth, expressionWeight, offsetScale }) {
+  // 表情を作り分ける葉が多いほど虹を広げる。
+  const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
+  // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
+  const maxHalfRainbow = Math.max(0, halfIdeal - baseHalfIdeal * masteryWidth * GREEN_RESERVE) / 3;
+  const baseHalfRainbow = maxHalfRainbow * (.5 + .5 * spread);
+  // 白金の外周は補償前の虹を基準に固定する。広がった虹は白金の内側をそのぶん使う。
+  const halfNearRainbow = baseHalfRainbow * 3;
+  const safeOffsetScale = Math.max(1, Math.min(1 + RAINBOW_OFFSET_BONUS_MAX, offsetScale));
+  const halfRainbow = Math.min(halfNearRainbow, baseHalfRainbow * safeOffsetScale);
+  return { spread, maxHalfRainbow, baseHalfRainbow, halfRainbow, halfNearRainbow };
+}
+
 function computeBands(cs, entries, damage, flavorById) {
   let t = entries.reduce((sum, [id, w]) => {
     const value = flavorById?.[id]?.heat_tolerance;
@@ -104,8 +175,10 @@ function computeBands(cs, entries, damage, flavorById) {
   }, 0);
   const validBand = (base) => Number.isFinite(base[1] * t) && base[0] * t > 0 && base[1] * t > base[0] * t;
   if (!Number.isFinite(t) || t <= 0 || !validBand(IDEAL) || !validBand(OPTIMAL)) t = 1;
-  const makerWidth = entries.length
-    ? entries.reduce((sum, [id, w]) => sum + w * MAKER_SPECS[makerOfFlavor(id, flavorById)].widthFactor, 0) : 1;
+  // メーカーの基本幅に、同じメーカーの違う葉を混ぜた相性を加える。
+  const makerBand = entries.length ? makerBandProfile(entries, flavorById)
+    : { makerCount: 0, makerWidth: 1, rainbowOffsetGain: 1, compatibility: 0, compatibilityScale: 1 };
+  const makerWidth = makerBand.makerWidth;
   const equippedCraft = usesCraftEquipment(cs);
   const bowl = cs?.equip?.bowl;
   const vessel = equippedCraft ? bowlSpec(bowl) : null;
@@ -115,8 +188,8 @@ function computeBands(cs, entries, damage, flavorById) {
   const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
   const delicateShare = vessel?.aroma === "delicate"
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
-  const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
-  const center = .54 * t + SERVING_HEAT_SHIFT;
+  const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare) * makerBand.compatibilityScale;
+  const center = BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT;
   // #1106: 葉が傷むほど適温帯を段階的に細くする。中心は動かさず、幅だけを縮める（温度計・ダイヤルで見て分かる）。
   // 試作HMD装備中は、熱が蓋全体に回る分だけこの縮みが半分になる（M-W9）。
   const damageResist = cs?.equip?.hms === PROTO_HMD_ID ? PROTO_HMD_DAMAGE_RESIST : 1;
@@ -133,19 +206,34 @@ function computeBands(cs, entries, damage, flavorById) {
   // 表情対応の葉だけをグラム比で反映。少量を足して全配合の中央狙いを消せない。
   const expressionWeight = entries.reduce((sum, [id, w]) =>
     sum + (flavorById?.[id]?.thermal_expression?.quality === "range" ? w : 0), 0);
-  // 表情を作り分ける葉が多いほど虹を広げる。
-  const spread = expressionWeight >= .999 ? 1 : Math.min(1, .4 * expressionWeight / (1 - expressionWeight));
-  // 虹と白金を適温の中央に揃え、上下に同じ幅の緑を残す。
-  const maxHalfRainbow = (halfIdeal - baseHalfIdeal * masteryWidth * GREEN_RESERVE) / 3;
-  const halfRainbow = maxHalfRainbow * (.5 + .5 * spread);
+  // 配合後の適温が中央から寄っているぶんだけ虹を広げる（白金の内側を使う）。
+  const rainbowOffset = rainbowOffsetProfile(center, makerBand.rainbowOffsetGain);
+  const { spread, baseHalfRainbow, halfRainbow, halfNearRainbow } = rainbowBandProfile({
+    halfIdeal, baseHalfIdeal, masteryWidth, expressionWeight, offsetScale: rainbowOffset.scale,
+  });
   const rainbow = [center - halfRainbow, center + halfRainbow];
-  const platinumWidth = 2 * halfRainbow;
-  const nearRainbow = [
-    rainbow[0] - platinumWidth,
-    rainbow[1] + platinumWidth,
-  ];
+  const nearRainbow = [center - halfNearRainbow, center + halfNearRainbow];
+  // 配合プレビューと札には、実際の帯に使った補正値を渡す。
+  const bandTuning = Object.freeze({
+    makerCount: makerBand.makerCount,
+    makerWidth,
+    equipmentMakerWidth: equipWidth * makerWidth,
+    compatibility: makerBand.compatibility,
+    compatibilityScale: makerBand.compatibilityScale,
+    totalWidthScale,
+    rainbowOffsetGain: makerBand.rainbowOffsetGain,
+    centerOffset: rainbowOffset.offset,
+    rainbowOffsetBonus: rainbowOffset.bonus,
+    rainbowOffsetScale: rainbowOffset.scale,
+    expressionWeight,
+    spread,
+    baseHalfRainbow,
+  });
   return Object.freeze({
     t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale, delicateShare,
+    compatibility: makerBand.compatibility, compatibilityScale: makerBand.compatibilityScale,
+    rainbowOffsetGain: makerBand.rainbowOffsetGain, centerOffset: rainbowOffset.offset,
+    rainbowOffsetBonus: rainbowOffset.bonus, baseHalfRainbow, bandTuning,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
     optimal: Object.freeze([center - halfOptimal, center + halfOptimal]),
     rainbow: Object.freeze(rainbow),
@@ -193,28 +281,28 @@ export function temperatureFitness(temp, bands = temperatureBands()) {
 
 export const MAKER_SPECS = Object.freeze({
   af: Object.freeze({
-    id: "af", label: "アルファーヘブン", widthFactor: 1.00,
+    id: "af", label: "アルファーヘブン", widthFactor: 1.00, rainbowOffsetGain: 1.00,
     bonuses: Object.freeze({ aroma: 4, heatStability: 4, taste: 4, smoke: 3, duration: 2, draw: 2 }),
   }),
   dobaj: Object.freeze({
-    id: "dobaj", label: "ドバジ", widthFactor: 1.25, safePullsBonus: 1,
+    id: "dobaj", label: "ドバジ", widthFactor: 1.25, rainbowOffsetGain: .80, safePullsBonus: 1,
     bonuses: Object.freeze({ aroma: 2, heatStability: 1, taste: 1, smoke: 0, duration: 1, draw: 0 }),
   }),
   afsahr: Object.freeze({
-    id: "afsahr", label: "アフサール", widthFactor: 0.92,
+    id: "afsahr", label: "アフサール", widthFactor: 0.92, rainbowOffsetGain: 1.10,
     bonuses: Object.freeze({ aroma: 5, heatStability: 2, taste: 6, smoke: 2, duration: 3, draw: 0 }),
   }),
   forcefect: Object.freeze({
-    id: "forcefect", label: "フォースフェクタ", widthFactor: 0.72,
+    id: "forcefect", label: "フォースフェクタ", widthFactor: 0.72, rainbowOffsetGain: 1.20,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   // フワリ（実在 Fumari のパロディ）。性質は同じアメリカ系のフォースフェクタに準じる（オーナー決定 2026-10-28）。
   fuwari: Object.freeze({
-    id: "fuwari", label: "フワリ", widthFactor: 0.72,
+    id: "fuwari", label: "フワリ", widthFactor: 0.72, rainbowOffsetGain: 1.20,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   nightside: Object.freeze({
-    id: "nightside", label: "ナイトサイド", widthFactor: 0.75,
+    id: "nightside", label: "ナイトサイド", widthFactor: 0.75, rainbowOffsetGain: .90,
     bonuses: Object.freeze({ aroma: 4, heatStability: 0, taste: 7, smoke: 5, duration: 6, draw: 0 }),
   }),
 });
@@ -593,6 +681,31 @@ export function flavorThermalGuide(flavor) {
     widthLabel,
     traitLabel,
   };
+}
+
+/** 札に出す単品時の帯の特徴。温度ラベルやドバジの耐久説明は flavorThermalGuide に任せる。 */
+export function flavorBandHint(flavor) {
+  if (!flavor) return "";
+  const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
+  const spec = MAKER_SPECS[makerKey] || MAKER_SPECS.af;
+  const t = Number(flavor.heat_tolerance) || 1.0;
+  const center = BAND_REFERENCE_CENTER * t + SERVING_HEAT_SHIFT;
+  const { bonus } = rainbowOffsetProfile(center, spec.rainbowOffsetGain);
+  const hint = [];
+  if (bonus >= .15) hint.push("適温が寄るぶん、虹がかなり広がる");
+  else if (bonus >= .08) hint.push("適温が寄るぶん、虹が広がる");
+  else if (bonus >= .03) hint.push("適温が少し寄るぶん、虹も少し広がる");
+  else hint.push("適温が中央に近く狙いやすい");
+  if (flavor.thermal_expression?.quality === "range") hint.push("温度で表情を作り分けられる");
+  return hint.join("。") + "。";
+}
+
+/** 単品の札でも、同じメーカーを組み合わせる利点が分かるようにする。 */
+export function flavorCompatibilityHint(flavor) {
+  if (!flavor) return "";
+  const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
+  const spec = MAKER_SPECS[makerKey] || MAKER_SPECS.af;
+  return `${spec.label}の違う葉と混ぜると、温度帯が最大${SAME_MAKER_WIDTH_BONUS_MAX * 100}%広がる。`;
 }
 
 

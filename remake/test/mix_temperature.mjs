@@ -16,7 +16,8 @@ const checkModel = (cs, expected, catalog, width = 1.04) => {
   near(bands.t, expected, "t");
   // 幅はモードと熟練度で変わる。ここでは開始時の熟練度で比べる。
   const tight = cs?.mode === "tutorial" ? 1 : BAND_TIGHTNESS;
-  const scale = tight * width * .84;
+  // 同メーカーの違う葉を混ぜた配合は、相性ぶんだけ帯が広がる（#5747）。相性そのものの値は別途検証する。
+  const scale = tight * width * .84 * (bands.compatibilityScale ?? 1);
   const center = .54 * expected + .055;
   bands.ideal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .1416 * scale, "ideal"));
   bands.optimal.forEach((value, i) => near(value, center + (i ? 1 : -1) * .05 * scale, "optimal"));
@@ -69,8 +70,10 @@ const assertCenteredBands = bands => {
   const width = rainbowHigh - rainbowLow;
   assert(bands.ideal[0] < low && low < rainbowLow && rainbowHigh < high && high < bands.ideal[1],
     "green remains on both sides of platinum");
-  near(rainbowLow - low, width, "low platinum is one rainbow wide");
-  near(high - rainbowHigh, width, "high platinum is one rainbow wide");
+  // 白金の外周は補償前の虹（baseHalfRainbow）の3倍に固定する。寄りで広がった虹は白金の内側を使う（#5747）。
+  near((high - low) / 2, 3 * bands.baseHalfRainbow, "platinum outer edge stays at 3x the base rainbow");
+  near(rainbowLow - low, 3 * bands.baseHalfRainbow - width / 2, "low platinum shrinks by the offset bonus");
+  near(high - rainbowHigh, 3 * bands.baseHalfRainbow - width / 2, "high platinum shrinks by the offset bonus");
   near(low - bands.ideal[0], bands.ideal[1] - high, "green is equally wide above and below");
   near((rainbowLow + rainbowHigh) / 2, bands.center, "rainbow is in the middle of the ideal band");
 };
@@ -134,7 +137,20 @@ for (const mix of [...flavors.map(f => ({ [f.id]: 12 })), { lemon: 6, mint: 6 },
 assert(sawFull && sawFocused);
 const halfWidth = mix => { const b = temperatureBands({ mix }); return b.rainbow[1] - b.rainbow[0]; };
 assert(halfWidth({ mint: 12 }) > halfWidth({ mint: 6, vanilla: 6 }) && halfWidth({ mint: 6, vanilla: 6 }) > halfWidth({ vanilla: 12 }) - 1e-12);
-near(halfWidth({ mint: 12 }), 2 * halfWidth({ vanilla: 12 }));
+// 表情対応の葉は虹が2倍。そこへ適温の寄り補償（ミント t=1.2 は +16.3%、バニラ t=0.8 は +5.3%）が乗る（#5747）。
+near(halfWidth({ mint: 12 }), 2 * halfWidth({ vanilla: 12 }) * 1.163 / 1.053);
+// 同メーカー互換と虹の寄り補償の内訳（#5747）。
+const compat5050 = temperatureBands({ mix: { mint: 6, vanilla: 6 } });
+near(compat5050.compatibility, 1, "same-maker 50:50 reaches full compatibility");
+near(compat5050.compatibilityScale, 1.04, "compatibility widens bands by up to 4%");
+near(temperatureBands({ mix: { mint: 6, dobaj_mint: 6 } }).compatibility, 0, "different makers have no compatibility");
+near(temperatureBands({ mix: { mint: 12 } }).compatibility, 0, "a single flavor has no compatibility");
+near(temperatureBands({ mix: { mint: 9, vanilla: 3 } }).compatibility, .75, "compatibility follows the pair ratio");
+near(temperatureBands({ mix: { absal_mint: 12 } }).rainbowOffsetBonus, .217 * 1.1, "afsahr offset bonus");
+near(temperatureBands({ mix: { death_by_ice: 12 } }).rainbowOffsetBonus, .25, "offset bonus is capped at +25%");
+near(temperatureBands({ mix: { white_gummy_bear: 12 } }).rainbowOffsetBonus, .001 * 1.2, "centered flavors get almost no offset bonus");
+// 高温葉と低温葉を混ぜて中央へ戻すと、補償も配合後の中心で決まる（持ち込み不可）。
+near(temperatureBands({ mix: { mint: 6, vanilla: 6 } }).rainbowOffsetBonus, .055, "offset bonus uses the mixed center");
 assertCenteredBands(temperatureBands({ mix: { mint: 10, vanilla: 2 }, leaf: { dmg: 7 },
   equip: { bowl: "nightside_premier_hagal", hms: "tanukish_lid", charcoal: "dense_flat_charcoal" } }));
 console.log(`[mix temperature] PASS: ${boundaryCases} inclusive green/rainbow edges; ${rainbowCases} mixes all show a rainbow that widens with expressive leaves`);
