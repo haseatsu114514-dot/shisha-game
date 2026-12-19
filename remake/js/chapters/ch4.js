@@ -43,7 +43,8 @@ import { chapterFourRetryContext, recordChapterFourRetryChoice } from "./ch4-tou
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 import { TOKYO_RESIDENT_IDS } from "./ch3-story-wiring.js";
 import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
-import { CH4_MORNING_FILES, CH4_MORNING_FLAG, chapterFourMorningDue, chapterFourMorningScript, chapterFourResultScript } from "./ch4-morning.js";
+import { CH4_MORNING_FILES, CH4_MORNING_FLAG, chapterFourFinalTsumugi, chapterFourMorningDue, chapterFourMorningScript,
+  chapterFourResultScript } from "./ch4-morning.js";
 import { CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENE, chapterFourLoversDue, chapterFourLoversScript } from "./ch4-lovers.js";
 import { markPetit } from "../core/petit-shuraba.js";
 import { grantAward } from "../core/awards.js";
@@ -149,7 +150,8 @@ async function readScene(owner, id, portraitCostume) {
   // 台本の metadata.bg は持ち込まず、ch4-progress.js の対応表（仮置き）で背景を決める。
   const craft = chapterFourProgress(state).match?.craft;
   // 結果発表の後ろには、来てくれた人の一言をつなぐ（ch4-morning.js・#3097 第3弾）
-  const actual = id === "ch4_final" && craft ? chapterFourFinalDialogue(source, state, craft)
+  // 決勝には、客席のつむぎのペンが止まる一拍を差し込む（ch4-morning.js・TSG17）
+  const actual = id === "ch4_final" ? chapterFourFinalTsumugi(craft ? chapterFourFinalDialogue(source, state, craft) : source, state, DB.dialogues)
     : id === "ch4_defeat" ? chapterFourNoorStarScript(craft ? chapterFourDefeatDialogue(source, state, craft) : source, state, "loss")
     : id === "ch4_sensu_old_rival" ? chapterFourNoorStarScript(source, state, "win")
     : id === "ch4_result" ? chapterFourResultScript(source, state, DB.dialogues) : source;
