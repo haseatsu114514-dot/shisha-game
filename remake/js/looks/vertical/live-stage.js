@@ -29,6 +29,10 @@ export function livePortraitScene() {
     if (modal.querySelector(":scope > .reel-intro")) return "reel";
     return "";
   }
+  // 本編の部品だけを単独で開く画面（デバッグのスロット試遊など）は、data-portrait-live で写す場面を名乗る。
+  // 本編と同じ縦の舞台（幅640）と同じ拡大で見せるため（2026-12-19 オーナー「パッキースロットのデバックはゲーム画面と同じ拡大で」）。
+  const named = document.querySelector("#stage [data-portrait-live]");
+  if (named && !named.closest(".done, [hidden]")) return named.dataset.portraitLive;
   const game = document.querySelector(games);
   if (game && !game.closest(".done, [hidden]")) return gameScenes[selectors.find(selector => game.matches(selector))];
   const fx = document.getElementById("fx");

@@ -24,6 +24,18 @@ const STYLE = `
 .dbg-reel-row label{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--text-dim)}
 .dbg-reel-row select{padding:6px 10px;border:1px solid var(--panel-edge);border-radius:6px;background:#1e1630;color:#f4ede0}
 .dbg-reel-preview-label{font-size:14px;color:var(--text-dim)}
+/* 縦画面: 本編の夜のスロットと同じ縦の舞台（幅640）に載り、筐体も本編と同じ 3.15 倍で見せる（look-vertical-live.css の .reel-night .reel-widget）。 */
+/* 下は左下の「DBG」ボタン（画面の約44px）に操作の行が隠れないよう空ける。 */
+#stage[data-portrait-scene="reel"] .dbg-reel-screen{padding:max(28px,env(safe-area-inset-top)) 20px calc(80px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+/* 拡大（scale）は場所を取らないので、拡大後の筐体（140×3.15）と、はみ出す翼・台座の分を空ける。収まらない小さな画面では縦に送る。 */
+#stage[data-portrait-scene="reel"] :is(.dbg-reel-head,.dbg-reel-controls){flex:0 0 auto}
+#stage[data-portrait-scene="reel"] .dbg-reel-stage{flex:1 0 auto;min-height:520px}
+#stage[data-portrait-scene="reel"] .dbg-reel-head h2{font-size:30px}
+#stage[data-portrait-scene="reel"] :is(.dbg-reel-sub,.dbg-reel-stats,.dbg-reel-row label,.dbg-reel-preview-label){font-size:18px}
+#stage[data-portrait-scene="reel"] .dbg-reel-cabinet{transform:none}
+#stage[data-portrait-scene="reel"] .dbg-reel-cabinet > .reel-widget{scale:3.15 !important;transform-origin:center}
+/* 当たりのカットインは本編と同じく筐体ごと前に出るので、その間は試遊の筐体を隠す（本編の .reel-night:has(~ .reel-cutin) と同じ）。 */
+#stage[data-portrait-scene="reel"]:has(#fx > .reel-cutin) .dbg-reel-cabinet{visibility:hidden}
 `;
 
 const PREVIEWS = [
@@ -179,7 +191,8 @@ export async function openDebugReel(host, signal) {
   }));
   actionButtons.push(spinOneBtn, spinFiveBtn, noteBtn, applySettingBtn, resetBtn, ...previewButtons);
 
-  const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen" }, "aria-label": "パッキースロット（デバッグ試遊）" }, [
+  // 縦画面では本編の夜のスロットと同じ場面（reel）として縦の舞台に載せる（looks/vertical/live-stage.js）。
+  const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen", portraitLive: "reel" }, "aria-label": "パッキースロット（デバッグ試遊）" }, [
     el("header.dbg-reel-head", [
       el("h2", { text: "MOKUMOKUパッキー（デバッグ試遊）" }),
       el("p.dbg-reel-sub", { text: "使い捨ての状態で動作します。本編の状態・セーブには触れず、閉じると破棄されます。" }),
