@@ -12,7 +12,9 @@ await suite("resume-loading-a01", async check => {
     await page.route("**/js/chapters/ch1.js", route => { firstRequest = route; });
     await page.reload();
     await page.locator("#boot").waitFor({ state: "detached" });
-    assert(!firstRequest, "saveData ではタイトルから第1章を先読みしない");
+    // 省データでもタイトルで第1章を先読みする（#5636）。その取得が止まったまま「はじめから」を押す。
+    for (let i = 0; i < 100 && !firstRequest; i++) await page.waitForTimeout(50);
+    assert(firstRequest, "saveData でもタイトルで第1章を先読みする");
     await page.clock.install();
     const start = page.locator('[data-test="vt-title-new"]');
     await start.tap();

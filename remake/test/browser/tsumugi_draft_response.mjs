@@ -7,13 +7,14 @@ import { suite, assertFits } from "./support.mjs";
 const baseline = JSON.parse(fs.readFileSync(new URL("../../../docs/qa/issue452-tsumugi/baseline-scenes.json", import.meta.url)));
 const WIP = "ch1_tsumugi_work_in_progress", ART = "ch1_tsumugi_sketch";
 const KEYS = ["_tsumugi_contest_draft_window", "_tsumugi_contest_draft_hands"];
+// TSG36（2026-12-19）: 公募は授業の課題「光」になり、出す絵は灯りを落とした夜のtonari。DAY3は何十枚の束（TSG53）。
 const RESPONSES = [
-  "……ほどけていく煙と猫、残しました。私も、残したかったので",
-  "……色のなかった右側、描き込みました。空けてあったとおりに",
+  "……はい、夜なので",
+  "……はい。炭は、描いてないですけど",
 ];
-// DAY3の選択肢。baseline は v2（店内の下描き）当時の台本、current は v3（抽象スケッチ）。
-const DRAFT_LABELS = { baseline: ["窓辺の煙と猫", "カウンターの手元"], current: ["ほどけていく煙と猫", "まだ色のない右側"] };
-const NEUTRAL = "つむぎの指が、窓辺の猫のそばで止まった。";
+// DAY3の選択肢。baseline は v2（店内の下描き）当時の台本、current は TSG53 の何十枚の束。
+const DRAFT_LABELS = { baseline: ["窓辺の煙と猫", "カウンターの手元"], current: ["白く抜けた、窓の灯り", "隅に小さくある、手元"] };
+const NEUTRAL = "つむぎの指が、暗い窓のそばで止まった。";
 const artifacts = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 
 async function prepare(page) {
@@ -48,7 +49,7 @@ async function prepare(page) {
 function assertResponse(lines, answer) {
   assert.equal(lines.includes(NEUTRAL), answer === null);
   RESPONSES.forEach((text, i) => assert.equal(lines.includes(text), answer === i));
-  assert.equal(lines.filter(text => text === "「応募完了」。短い文字を、二人で確かめた。").length, 1);
+  assert.equal(lines.filter(text => text === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
 }
 
 function stateDifferences(expected, actual, path = "") {
@@ -103,11 +104,8 @@ async function finishByInput(page, { touch, answer = 0, snapshot = false, labels
     const before = await page.evaluate(() => ({ n: T.vn.backlog().length, text: document.querySelector(".vn-text").textContent }));
     if (snapshot && await page.evaluate(response => T.lines().some(t => response.includes(t)), [...RESPONSES, NEUTRAL])) {
       await assertFits(page, ".vn-box, .vn-text");
-      assert(await page.locator(".vn-cg.show").evaluate(async node => {
-        const image = new Image(); image.src = node.style.backgroundImage.slice(5, -2);
-        await image.decode();
-        return node.dataset.cg === "cg_ch1_tsumugi_heart_art" && image.naturalWidth > 0;
-      }));
+      // 旧い完成画（葉っぱ耳の猫）は、新しい絵（#5690）が届くまで出さない（2026-12-19 オーナー）。
+      assert.equal(await page.locator(".vn-cg.show").count(), 0, "The old contest still was shown");
       await page.screenshot({ path: `${artifacts}/${touch ? "touch" : "pc"}-tsumugi-answer-${answer}.png` });
       snapshot = false;
     }
@@ -153,6 +151,9 @@ await suite("tsumugi-draft-response", async check => {
           // The wrapper saves, and each save adds the elapsed play time (playMs, #2902).
           // The raw baseline scene does not save, so mirror the clock: it is not a story effect.
           T.core.state.playMs = current.playMs;
+          // TSG36: 出す絵は♥5で渡す絵（旧い完成画）とは別の一枚になったので、提出では「絵を見た」印を付けない。
+          // 旧い台本はここで完成画を見せていたので、その印とギャラリーの記録だけを差し引く。
+          if (!initial.flags._tsumugi_contest_art_seen) delete T.core.state.flags._tsumugi_contest_art_seen;
           const expected = T.game();
           T.core.setState(current); T.vn.backlog().length = 0; await T.story.playTsumugiStory(11);
           const repeated = T.game();
@@ -171,12 +172,13 @@ await suite("tsumugi-draft-response", async check => {
       assert.deepEqual(r.reread, []);
       assert.deepEqual(r.keys, r.answer === null ? [null, null] : [r.answer === 0, r.answer === 1]);
       assertResponse(r.lines, r.answer);
-      assert.equal(r.lines.includes("お守りに送ってくれた絵だ。いよいよ、応募するんだね"), r.known);
-      assert(r.current.flags._tsumugi_contest_submitted && r.current.flags._tsumugi_contest_art_seen);
+      assert(!r.lines.some(t => /お守り|応募/.test(t)), "The submission still talks about the old contest");
+      assert(r.current.flags._tsumugi_contest_submitted);
+      assert.equal(!!r.current.flags._tsumugi_contest_art_seen, r.known, "The submission marked the ♥5 painting as seen");
       assert.equal(r.current.relationshipMemories.filter(m => m === "tsumugi_submission").length, 1);
     }
     assert.equal(differences.length, 0, `State effect changed:\n${differences.join("\n")}`);
-    console.log(`Compared ${rows.length} paths: full game state, CG, routes, submission and rewards unchanged`);
+    console.log(`Compared ${rows.length} paths: full game state, routes, submission and rewards unchanged`);
   });
 
   for (const [label, options, touch] of [
@@ -210,11 +212,11 @@ await suite("tsumugi-draft-response", async check => {
         if (version === "current") assertResponse(art.lines, answer);
         counts[version] = { draftClicks: draft.clicks, choices: draft.choices, artClicks: art.clicks };
       }
-      // #2534 EMO04: the completed-art scene gains three lines after "応募完了"
-      // (reopening the screen, Sumi keeping the sign on, Tsumugi sitting back down).
-      // HDP03 (#3474): and five lines before the form, where Tsumugi keeps the back view she chose.
-      assert.deepEqual(counts.current, { ...counts.baseline, artClicks: counts.baseline.artClicks + 3 + 5 },
-        "Dialogue click count changed");
+      // TSG36・TSG53（2026-12-19 オーナー）: 下描きは何十枚の束に、出す絵は灯りを落とした夜のtonariに書き直した。
+      // 基準の台本（v2）と比べて、下描きは6回少なく、提出の場面は3回多い（旧い一枚絵は出さない）。
+      const rewritten = { draftClicks: counts.baseline.draftClicks && counts.baseline.draftClicks - 6,
+        artClicks: counts.baseline.artClicks + 3 };
+      assert.deepEqual(counts.current, { ...counts.baseline, ...rewritten }, "Dialogue click count changed");
       console.log(`${label}/${answer ?? "legacy"} clicks: ${JSON.stringify(counts)}`);
 
       // Production SKIP stops at the existing two choices; it never supplies an answer.
