@@ -68,6 +68,12 @@ export const TOKYO_OUTINGS = Object.freeze([
     toast: "てつこに、少し元気をもらった", reason: "裏口のベンチで、看板猫のてつこを構う" },
 ]);
 export const OUTINGS_FLAG = "_ch3_outings";
+// 外出で今日会った人（人物ID→"章:日"）。その日の通常の在店客（daily/roamers.js の居合わせ）で
+// 同じ人が重ねて出ないようにする（#5659）。読み手は roamers.js が同じキーで読む。
+export const OUTING_MET_DAY_FLAG = "_ch3_outing_met_day";
+/** 今日の外出で、その人にもう会ったか（読むだけ）。 */
+export const outingMetToday = (value, person) =>
+  value?.flags?.[OUTING_MET_DAY_FLAG]?.[person] === `${value?.chapter}:${value?.day}`;
 // mukaiのシフトの導入（#3097・RLS03）。味が戻る前は手伝いの回数で、戻った後は戻ってからの回数（mukai_help_back）で巡回する。
 // 戻った後の1回目は、いつも「味、ちゃんと戻ってきたねぇ」の場面から。
 // d〜f はムカイさんが話す回（RLS10・第3章はムカイさんを厚く描く）。少ない回数でも読めるよう、ましろの回と交互に置く。
@@ -245,6 +251,9 @@ export function recordChapterThreeOuting(value, id, slot = value.slot, scene = n
   // mukaiの手伝いは、味が戻ってからの回数も数える（導入の巡回を、戻った後の1回目から始めるため）
   if (id === "mukai_help" && tasteRecovered(value)) next.mukai_help_back = visitCount(counts.mukai_help_back) + 1;
   value.flags[OUTINGS_FLAG] = next;
+  // 相手のいる外出は、その人を「今日会った」として残す（#5659。その日の居合わせで重ねない）
+  const person = TOKYO_OUTINGS.find(outing => outing.id === id)?.affinityWith;
+  if (person) value.flags[OUTING_MET_DAY_FLAG] = { ...(value.flags[OUTING_MET_DAY_FLAG] || {}), [person]: `${value.chapter}:${value.day}` };
   recordVolkUmbrella(value, scene);
 }
 

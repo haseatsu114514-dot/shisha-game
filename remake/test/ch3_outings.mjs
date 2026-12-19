@@ -830,3 +830,6 @@ console.log("PASS: park day/night rotation, old saves, SAVE/LOAD and duplicate c
   }
 }
 console.log("PASS: home calls replace a Tokyo rest one at a time, only from contacts and only before the national tournament");
+
+// 外出で会った人の印（#5659）: 周回では持ち越さない進行フラグとして分類される
+assert.equal(classifyFlag("_ch3_outing_met_day"), "progression");
