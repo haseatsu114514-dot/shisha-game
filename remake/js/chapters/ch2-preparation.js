@@ -98,7 +98,7 @@ const descriptions = {
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
   kumicho: "看板は煙草店。事務所のようにも見える。",
-  kuraudo: "V系好きが集う、CDと薔薇のシーシャ屋。",
+  kuraudo: "V系好きが集う、CDとギターのシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
