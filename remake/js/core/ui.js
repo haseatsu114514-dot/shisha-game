@@ -1,5 +1,5 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
-import { portraitOnly } from "./portrait-mode.js";
+import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
 import { $, el, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
@@ -915,12 +915,25 @@ export function trapModalTab(event, box) {
   }
 }
 
+// 縦の外枠が専用の縦の画面で写す小窓（寝る前の家シーシャ・looks/vertical/home.js）。本編の部品を作って渡す。
+const OWN_VERTICAL_DIALOGS = ["home-shisha-dialog"];
+/** 本文の文字列に、選択肢の画面へ縮めない部品（読み物・入力欄・絵）があるか。絵を読み込まないよう template で調べる。 */
+function richBody(html) {
+  if (!html.includes("<")) return false;
+  const probe = document.createElement("template");
+  probe.innerHTML = html;
+  return !!probe.content.querySelector(RICH_DIALOG_BODY);
+}
+
 export function modal({ title = "", body = "", verticalCard = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
-    const direct = portraitOnly() && !className && typeof body === "string" && !body.includes("<")
+    // 縦だけが描く間、文と選択肢だけの小窓（改行・太字の入った文や、名前つきの小窓も）は本編の部品を作らず、
+    // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。写す文は今までと同じ本文の文字だけ（#5702 段取り3）。
+    const direct = portraitOnly() && typeof body === "string" && !richBody(body)
+      && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }

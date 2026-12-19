@@ -1,4 +1,4 @@
-import { stageParked } from "../../core/portrait-mode.js";
+import { stageParked, RICH_DIALOG_BODY } from "../../core/portrait-mode.js";
 import { dialogueLog } from "../../vn/engine.js";
 import { limeCoachView } from "../../daily/phone.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
@@ -121,10 +121,8 @@ function simpleDialog(modal) {
   if (box.classList.contains("xfer-box")) return false;
   const body = box.querySelector(":scope > .modal-body"), actions = box.querySelectorAll(":scope > .modal-actions > button");
   if (!actions.length || actions.length > 6) return false;
-  // 読み物（規則の紙・一覧・表・見出しのある文）は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す。
-  // 店の商品の絵（.shop-product-art）は背景の絵で描く物（ハガルなど）もあるので、img が無くても絵として数える（#4801: 説明が絵なしの選択肢の画面になっていた）
-  // くじの案内（.kuji-detail）は look-vertical-kuji.css 用の読み物なので、選択肢の画面に縮めず縦の店シートで出す（#5471）。
-  if (body && body.querySelector("button, input, select, textarea, canvas, img, svg, video, iframe, [contenteditable], article, section, ul, ol, table, h1, h2, h3, h4, h5, h6, .shop-product-art, .kuji-detail")) return false;
+  // 読み物・入力欄・絵のある本文は選択肢の画面に縮めず、シート（vertical/sheet.js）で出す（部品の一覧は core/portrait-mode.js）。
+  if (body && body.querySelector(RICH_DIALOG_BODY)) return false;
   return [...box.children].every((node) => node.matches("h3, .modal-body, .modal-actions"));
 }
 
