@@ -139,19 +139,19 @@
         "regularb"
       ],
       "shelf": {
-        "version": 2,
-        "title": "月夜の常連郵便",
-        "author": "灯森こはる",
-        "collection": "常連卓 02",
+        "version": 3,
+        "title": "眠りの城の常連煙屋",
+        "author": "",
+        "collection": "船灯文庫・小さな卓の冒険 03",
         "duration": "約10分",
         "presentation": {
-          "theme": "leaf",
+          "theme": "thorn",
           "number": "R2",
-          "genre": "絵本ファンタジー",
-          "image": "../../img/backgrounds/trpg_leaf-mail_room.webp",
-          "sceneAlt": "大きな月の下の坂の町。郵便鞄、時計塔、屋根の上、川の橋、パン屋の窓、掲示板。",
-          "location": "時計坂の町 / 月夜の大通り",
-          "tagline": "月のよく見える家へ。時計坂の夜番と郵便猫が、一通の手紙を預かった。"
+          "genre": "おとぎ話ファンタジー",
+          "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+          "location": "茨の城 / 夕暮れの城下",
+          "tagline": "サイと常連が、茨の城で眠る姫に目覚めの香りを届ける。",
+          "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)"
         },
         "cast": [
           {
@@ -208,46 +208,18 @@
           ]
         },
         "endings": {
-          "lamp": {
-            "title": "灯りに届いた手紙"
+          "morning": {
+            "title": "みんなで迎える朝"
           },
-          "far-window": {
-            "title": "遠くの窓に届いた手紙"
+          "garden": {
+            "title": "夢の庭の香り"
           },
-          "painter": {
-            "title": "描いた人に届いた手紙"
+          "name": {
+            "title": "名前を呼ばれた姫"
           },
           "together": {
-            "title": "宛先探しは明日も"
+            "title": "目覚めを待つ夜"
           }
-        },
-        "pictureBook": {
-          "pages": [
-            {
-              "image": "../../img/ui/trpg/picturebook/regular-mail/01.webp",
-              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/01-portrait.webp",
-              "alt": "大きな月の下に、時計塔と石畳の坂が見える",
-              "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている。"
-            },
-            {
-              "image": "../../img/ui/trpg/picturebook/regular-mail/02.webp",
-              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/02-portrait.webp",
-              "alt": "詰所の戸口で、夜番が火のともったランタンを手にしている",
-              "text": "夜番は詰所の前で、ランタンの火を確かめている。"
-            },
-            {
-              "image": "../../img/ui/trpg/picturebook/regular-mail/03.webp",
-              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/03-portrait.webp",
-              "alt": "葉っぱの耳と煙のような尻尾の猫が、封筒をくわえて歩いてくる",
-              "text": "石畳に、猫の足音がひとつ。葉っぱの耳の猫が、手紙をくわえてやってきた。"
-            },
-            {
-              "image": "../../img/ui/trpg/picturebook/regular-mail/04.webp",
-              "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/04-portrait.webp",
-              "alt": "郵便猫ミトンが、ランタンのそばで夜番の足元に座っている",
-              "text": "郵便猫ミトンはランタンをひょいとよけ、夜番の足元に座った。"
-            }
-          ]
         }
       }
     },

@@ -20,10 +20,20 @@
 Create a production videogame sprite atlas on a TRANSPARENT background, EXACTLY 3 equal columns by 5 equal rows (15 equal SQUARE cells, so the whole canvas is a 3:5 portrait, e.g. 1536x2560), no grid lines, no frame, no paper panels, no lettering or numbers. Each cell has ONE centered independent detailed hand-painted storybook object vignette with a 15% clear margin inside its own cell, never crossing a cell boundary. Cohesive premium illustrated adventure style matching the scenario's background palette: tactile brushwork, crisp silhouettes, a little magical realism. Not flat UI icons, not photorealistic, no people's faces, no text. NO hookah/shisha/waterpipe hardware (no bowls, stems, hoses, charcoal): when an item mentions a shisha ('一台'), show its scent instead, such as a wisp of fragrant smoke, fruit, flowers or a teacup. Paint each item as an evocative object or tiny diorama (no people's faces). Row 1 (一台の香り), left to right: (1) 穏やかな紅茶 — 温かい飲み物を思わせる、落ち着いた香り。; (2) やわらかい果実 — 甘さが少し残る、店のいつもの香り。; (3) 香ばしいスパイス — 印象に残る、少し華やかな香り。 Row 2 (過ごす席), left to right: (4) 雨を眺める窓辺 — 店の会話から少し離れた、静かな席。; (5) 人と話せるカウンター — 店番や、隣の客の顔が見える席。; (6) 古いメニューのそば — 昔の写真や店の記録を眺められる席。 Row 3 (添える言葉), left to right: (7) 声を添えて、少し離れる — 『どうぞ、ごゆっくり』。必要なら呼んでもらう。; (8) いつもの香りの話をする — 旅人の好きなものや、思い出をゆっくり聞く。; (9) 今日のことを聞いてみる — 『長い道のりでした？』。話すきっかけを作る。 Row 4 (来客への対応), left to right: (10) 漁師たちを奥の席へ — 賑やかさを奥にまとめ、手前を静かに保つ。; (11) 旅人と漁師を引き合わせる — オルに漁師たちを紹介して、話すきっかけを作る。; (12) 灯りを落として、静かに — 灯りを落として、親方たちに声を抑えてもらう。 Row 5 (guesses), left to right: (13) 静かに休みたいのかも — 人の声から少し離れ、雨を眺められる時間。; (14) 懐かしい時間が欲しいのかも — 旅先で、いつもの香りや暮らしを思い出す時間。; (15) 誰かと話したいのかも — 一人で過ごした道のりのあと、会話がある時間。
 ```
 
-## R2 月夜の常連郵便（`regular-mail`）
+## R2 眠りの城の常連煙屋（`regular-mail`）
 
-- 背景: 済 / 選択肢の絵: 3列×5行で済
-- 行番号: `route`=0, `wrap`=1, `handover`=2, `tactic`=3, `hypotheses`=4
+- 背景: 未生成（いまは backdrop の色で代用） / 選択肢の絵: 未生成（いまは文字のカードで代用）
+- 行番号: `aroma`=0, `place`=1, `call`=2, `tactic`=3, `hypotheses`=4
+
+```
+--- background: trpg_regular-mail_room.png ---
+Finely finished premium visual-novel game background, single landscape 16:9 image (1280x720), wide cinematic composition, carefully painted anime environment concept art with tactile brush detail, restrained colors, high-quality polished indie game art. NO people, NO silhouettes of people, NO hookah/shisha/waterpipe, NO smoking apparatus, NO text, NO logos, NO watermarks, NO UI. Interior or scene must stay well lit and readable. Not a photograph, not a 3D render, not flat vector art. Scene: 茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。 Setting: 茨の城 / 夕暮れの城下. Mood: 夕暮れの城。茨のすき間から、薔薇の香り。. Fictional place from a tabletop story (おとぎ話ファンタジー). Concrete click-investigation objects, each a distinct readable prop at its position: 茨の門 clearly visible around x14% y72%; 宴の広間 clearly visible around x40% y56%; 塔の糸車 clearly visible around x24% y18%; 薔薇の庭 clearly visible around x82% y74%; 城の厨房 clearly visible around x62% y44%; 姫の寝室 clearly visible around x72% y20%. Keep the upper-center area slightly calm for a title. Believable scale and clean perspective.
+```
+
+```
+--- choices atlas: choices-regular-mail.png ---
+Create a production videogame sprite atlas on a TRANSPARENT background, EXACTLY 3 equal columns by 5 equal rows (15 equal SQUARE cells, so the whole canvas is a 3:5 portrait, e.g. 1536x2560), no grid lines, no frame, no paper panels, no lettering or numbers. Each cell has ONE centered independent detailed hand-painted storybook object vignette with a 15% clear margin inside its own cell, never crossing a cell boundary. Cohesive premium illustrated adventure style matching the scenario's background palette: tactile brushwork, crisp silhouettes, a little magical realism. Not flat UI icons, not photorealistic, no people's faces, no text. NO hookah/shisha/waterpipe hardware (no bowls, stems, hoses, charcoal): when an item mentions a shisha ('一台'), show its scent instead, such as a wisp of fragrant smoke, fruit, flowers or a teacup. Paint each item as an evocative object or tiny diorama (no people's faces). Row 1 (目覚めの香り), left to right: (1) 薔薇 — 庭いちばんの赤い薔薇。甘く、少しだけ切ない香り。; (2) ラベンダー — 野に咲く紫の花。落ち着いた、静かな香り。; (3) はちみつ菓子 — 宴の夜に焼いた菓子の、甘くあたたかい香り。 Row 2 (水煙管を置く場所), left to right: (4) 枕もと — 姫のすぐそばで、香りを近くに届ける。; (5) 庭の見える窓辺 — 窓を開けて、庭の風と一緒に香りを流す。; (6) 宴の広間 — 眠る城の人たちのいる広間から、城じゅうへ流す。 Row 3 (声のかけ方), left to right: (7) 名前を呼ぶ — 『姫様』ではなく、名前で呼びかける。; (8) 『おはよう』と言う — いつもの朝のように、挨拶をする。; (9) そばで静かに待つ — 声はかけない。香りの中で、目覚めを待つ。 Row 4 (茨を抜ける手), left to right: (10) 煙を通す — 水煙管の煙を、茨のすき間に流す。; (11) 庭師に頼む — 茨の扱いを知る、庭師のおじいさんを呼ぶ。; (12) 茨にお願いする — 通してほしいと、茨に向かって声をかける。 Row 5 (guesses), left to right: (13) 時を止めておきたい — 城のだれも、いなくならないように。姫は城ごと眠らせた。; (14) 夢の庭にいたい — 夢の薔薇の庭が、起きると消えてしまう。; (15) 名前で呼ばれたい — 『姫様』ではなく、名前で呼んでくれる人を待っている。
+```
 
 ## 01 世界一普通の一台（`ordinary-cup`）
 
