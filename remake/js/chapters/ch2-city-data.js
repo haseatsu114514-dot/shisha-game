@@ -37,6 +37,8 @@ export const CH2_HOME_IDS = Object.freeze(["ch2_rest_notebook", "cafe_ch2_commut
   "ch2_rio_taste", "ch2_rio_strawberry",
   // #3097 第1弾: 施設の寄り道4本と、凛想・みんと・アダムの第2章の会話（spot-encounters.js の ENCOUNTERS・spots.js の CHAPTER_TALKS）
   "cafe_ch2_foam", "kannon_ch2_omikuji", "choizap_ch2_stairs", "cs_ch2_new_staff", "ch2_rio_city_scent", "ch2_minto_commute_frame", "ch2_adam_ticket_machine",
+  // DAL01: アダムの黒板の設計図（spots.js の CHAPTER_TALKS。アダムの第2章の会話の先頭）
+  "ch2_adam_dream_blueprint",
   // #3097 第2弾: 施設の寄り道を各1本
   "cafe_ch2_clock", "kannon_ch2_incense", "choizap_ch2_neck", "cs_ch2_candy",
   // #3097 PR-I: 喫茶こはくの上園さん（spot-encounters.js）と、SHISHARKのサメちゃんの第2章の会話（daily/samechan.js の SAMECHAN_CH2_TALK）
