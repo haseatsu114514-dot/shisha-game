@@ -41,3 +41,9 @@ export function bindDestinations(owner, pins) {
   owner.dataset.verticalMap = "";
 }
 export const mapDestinations = owner => destinations.get(owner);
+
+// 確かめの小窓（core/ui.js の modal）の本文のうち、縦の選択肢の画面に縮めず、シート（looks/vertical/sheet.js）で出す部品。
+// 読み物（規則の紙・一覧・表・見出しのある文）・入力欄・ボタン・絵。これが無い小窓は、問いの文と返事の札だけで写す（looks/vertical/detect.js）。
+// 店の商品の絵（.shop-product-art）は背景の絵で描く物（ハガルなど）もあるので、img が無くても絵として数える（#4801: 説明が絵なしの選択肢の画面になっていた）
+// くじの案内（.kuji-detail）は look-vertical-kuji.css 用の読み物なので、選択肢の画面に縮めず縦の店シートで出す（#5471）。
+export const RICH_DIALOG_BODY = "button, input, select, textarea, canvas, img, svg, video, iframe, [contenteditable], article, section, ul, ol, table, h1, h2, h3, h4, h5, h6, .shop-product-art, .kuji-detail";
