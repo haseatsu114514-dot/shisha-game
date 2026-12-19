@@ -532,30 +532,16 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
   const { CH2_HOME_IDS } = await import(new URL("remake/js/chapters/ch2-city-data.js", root));
   const call = JSON.parse(read("data/dialogue/ch3_home_calls.json")).dialogues.find(d => d.dialogue_id === "ch3_home_call_adam_park");
   const ending = JSON.parse(read("data/dialogue/ending.json")).dialogues.find(d => d.dialogue_id === "ending_ten_years");
-  // 分岐の中の台詞も含めて読む（DAL04 の試食は味の不調の前後で分かれる）
-  const textOf = scene => [...scene.lines, ...Object.values(scene.branches || {}).flat()].map(line => line.text || "").join("\n");
+  const textOf = scene => scene.lines.map(line => line.text || "").join("\n");
   const blueprint = all.ch2_adam_dream_blueprint;
   assert(CH2_HOME_IDS.includes(blueprint.dialogue_id), "the blueprint is loaded with the chapter 2 home talks");
-  assert(blueprint.lines.every(line => !line.type || line.type === "condition"), "the visit handles reading and affinity");
-  assert(Object.values(blueprint.branches || {}).flat().every(line => !line.type), "the branches carry no commands");
+  assert(blueprint.lines.every(line => !line.type), "the visit handles reading and affinity");
   assert(/ダブルアップルランド/.test(textOf(blueprint)) && /観覧車/.test(textOf(blueprint)) && /ポップコーン/.test(textOf(blueprint)));
   assert(/アニス/.test(textOf(blueprint)) && /リコリス/.test(textOf(blueprint)), "the popcorn is anise and liquorice");
   assert(!blueprint.lines.some(line => line.speaker === "hajime" && /味|甘い|苦い|香り|おいし|うまい/.test(line.text)), "hajime does not judge the taste");
-  // DAL04（2026-12-19 オーナー「普通に好感度イベントで夢語ってる時に」）: 試作のポップコーンを食べた答えだけを、味の不調の前後で分ける
-  // （喫茶こはくの上園さんの回と同じ形）。不調の前は初めてEDENに来た日（ch1_adam_first）の答えを回収し、後は二つ目の顔が出てこない
-  {
-    const tasting = blueprint.lines.filter(line => line.type === "condition");
-    assert(tasting.length === 1 && tasting[0].condition_type === "flag" && tasting[0].flag === "_ch2_taste_distant", "one branch on the taste trouble");
-    const near = blueprint.branches[tasting[0].next_false], far = blueprint.branches[tasting[0].next_true];
-    assert(near?.length && far?.length, "both answers exist");
-    const firstVisit = JSON.parse(read("data/dialogue/ch1_adam.json")).dialogues.find(d => d.dialogue_id === "ch1_adam_first");
-    assert(firstVisit.lines.some(line => line.speaker === "hajime" && /甘かったです。あ、でも後から、薬草みたいなのが/.test(line.text)), "the first visit always has the answer");
-    assert(near.some(line => line.speaker === "hajime" && line.text === "甘いです。あ、でも後から、薬草みたいなのが"), "before: the same answer as the first visit");
-    assert(near.some(line => line.speaker === "adam" && /初めてEDENに来た日/.test(line.text)), "before: Adam remembers the first visit");
-    assert(!far.some(line => line.speaker === "hajime" && /甘い|おいし|うまい|薬草/.test(line.text)), "after: hajime cannot name the faces");
-    assert(far.some(line => line.speaker === "adam" && /二つ目の顔/.test(line.text)), "after: the second face does not come");
-    assert(!far.some(line => line.speaker === "adam" && /舌|不調|医者|病院/.test(line.text)), "after: Adam blames the batch, not hajime's taste");
-  }
+  // DAL04（2026-12-19 オーナー「ダブルアップルポップコーンを試食ではなく語るだけでいいや」）: アダムが顔を語るだけで、はじめは食べない
+  assert(blueprint.lines.some(line => line.speaker === "adam" && /後から薬草の顔/.test(line.text)), "Adam tells the popcorn's second face");
+  assert(!blueprint.branches && !blueprint.lines.some(line => !line.speaker && /口に入れ|一粒/.test(line.text)), "hajime does not taste it");
   assert(/切符は、連れが買った/.test(textOf(call)) && /観覧車/.test(textOf(call)));
   for (const scene of [blueprint, call]) {
     assert(!/大会|本番|優勝|借金|借り|銀行|億|円|お金|買い取|造った|が(少し|かなり|大きく)?上がった/.test(textOf(scene)),

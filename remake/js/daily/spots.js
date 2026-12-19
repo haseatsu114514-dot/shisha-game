@@ -316,7 +316,7 @@ export const CHAPTER_TALKS = Object.freeze({
   ]),
   adam: Object.freeze([
     // DAL01: 黒板の設計図。十年後に建つダブルアップルランドを、夢として先に見せる（造る話・お金は十年後だけ）
-    // DAL04: 同じ回で試作のポップコーンを食べる。答えは味の不調（_ch2_taste_distant）の前後で台本の中で分ける
+    // DAL04: ポップコーンはアダムが語るだけ（試食はしない）
     { chapter: 2, scene: "ch2_adam_dream_blueprint" },
     // #3097 第1弾: 柚ヶ谷の林檎を買いに行くため、券売機の押し方を習う（はじめは吸った感想を言わない）
     { chapter: 2, scene: "ch2_adam_ticket_machine" },
