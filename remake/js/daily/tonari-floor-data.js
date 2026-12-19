@@ -342,7 +342,7 @@ export const VISITOR_FAVORITES = Object.freeze(Object.fromEntries(Object.entries
   noor: ["guava"], da_silva: ["passion_fruit"], master_hookah: ["lychee"], sheikh: ["grape"],
 }).map(([id, list]) => [id, Object.freeze(list)])));
 export const VISITORS = Object.freeze(Object.fromEntries([
-  // つむぎ: ローズを好む（characters.json。落ち着く香りとしてはラベンダーもよく頼む）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
+  // つむぎ: ローズを好む（characters.json。落ち着きたい日も眠れない夜もローズ。2026-12-19 TSG40 でラベンダーから一本化）。煙に色が見える（言葉に色が出るが、人の判定はしない）。ていねいで、間に「……」
   visitor("tsumugi", "つむぎ", [1, 2], "long", "plain", 1,
     { wish: "deep", quote: "……はじめさん。落ち着く色の、ありますか" },
     { wish: "deep", quote: "……もう少し、描いていきます。次も、ゆったりした色のを" }, {

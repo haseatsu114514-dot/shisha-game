@@ -985,6 +985,27 @@ await suite(suiteName, async (runCheck) => {
     await assertPadHome(page, "conversation");
   }, { ...TALL, pageEntry: entry });
 
+  // 縦だけの時の LIME の初回の案内（#5702）: 横の案内を作らず、中身から縦のシートを描く。案内の吹き出しと「LIMEを開く」で1回だけ開く
+  for (const via of ["bubble", "chip"]) {
+    await check(`lime-coach-sheet-without-hidden-coach-${via}`, async (page) => {
+      await setupDaily(page, { talk: true });
+      await page.evaluate(async () => {
+        (await import("./js/core/state.js")).state.flags._lime_tut = 0;
+        window.coachOpened = 0;
+        (await import("./js/daily/phone.js")).limeCoach(() => { window.coachOpened++; });
+      });
+      await waitScene(page, "sheet");
+      assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "coach");
+      assert.equal(await page.locator("#fx .lime-coach").count(), 0, "no hidden landscape coach in portrait-only mode");
+      assert.equal((await page.locator(t("sheet-coach-lime-bubble")).innerText()).replace(/\s+/g, ""),
+        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。");
+      if (via === "bubble") await page.locator(t("sheet-coach-lime-bubble")).tap();
+      else await page.locator(t("vt-chip-lime")).tap();
+      await waitScene(page, "map");
+      assert.equal(await page.evaluate(() => window.coachOpened), 1);
+    }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+  }
+
   // 縦だけの時の LOG（#5702）: 横の LOG を作らず、会話の履歴（本心・選んだ返事・絵文字を除いた文）から縦のシートを描く
   await check("log-sheet-from-history-without-hidden-log", async (page) => {
     await manual(page);
@@ -1054,8 +1075,9 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await selected(), initial);
       assert.equal(await tutorial.getAttribute("data-index"), "1");
 
+      // 「行く」ボタンの段は、押せば分かる説明なので省いた（2026-12-19 オーナー「冗長な説明は消したい」）
       const targets = [
-        [".vt-dpad"], [".vt-name.place", ".vt-dest"], [".vt-a"],
+        [".vt-dpad"], [".vt-name.place", ".vt-dest"],
         [".vt-chip[data-id=menu]", ".vt-chip[data-id=wide]"],
       ];
       for (let index = 0; index < (skip ? 2 : targets.length); index++) {
@@ -1072,13 +1094,7 @@ await suite(suiteName, async (runCheck) => {
         const lines = await tutorial.locator(".vtc-tut-text").evaluate(node => node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight));
         assert(lines < 2.1, `step ${index + 1} fits in two lines`);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-tutorial-${skip ? "short" : "tall"}-${index + 1}.png` });
-        if (index === 2) {
-          const label = await page.locator(t("vt-a")).textContent();
-          assert((await tutorial.locator(".vtc-tut-text").textContent()).includes(`「${label}」`));
-          const button = await page.locator(t("vt-a")).boundingBox();
-          await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
-          assert.equal(await scene(page), "map", "tapping the lit move button only advances the tutorial");
-        } else if (index < targets.length - 1 && (!skip || index === 0)) {
+        if (index < targets.length - 1 && (!skip || index === 0)) {
           await next.tap();
         }
       }
@@ -1123,7 +1139,7 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   // はじめてのアワードの案内（AWD25・AWD31）: 大会に登録してパッキーのアプリが入った後、地図を開くと「エントリー完了」を取り、
-  // 知らせが消えてから地図で MENU の赤い数字（AWD24）→ MENU の「アワード」（AWD23）→ 一覧の「受け取る」・まだのアワードのヒント・集めた数を順に指す
+  // 知らせが消えてから地図で MENU の赤い数字（AWD24）→ MENU の「アワード」（AWD23）→ 一覧の「受け取る」・集めた数を順に指す
   await check("award-tutorial-first-award", async (page) => {
     await setupDaily(page, { awardTutorial: true, registered: true });
     const menuBadge = page.locator(`${t("vt-chip-menu")} em:not(.fire)`);
@@ -1167,15 +1183,13 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await scene(page), "sheet", "MENU stays mirrored while the tutorial covers it");
     await coach.getByRole("button", { name: "やってみる" }).tap();
 
-    // 一覧の段: 受け取る → まだのアワード（ヒント） → 集めた数
+    // 一覧の段: 受け取る → 集めた数（札のヒントの段は省いた。2026-12-19 オーナー「冗長な説明は消したい」）
     const list = page.locator(`${t("vt-award-list-tutorial")}:not([hidden])`);
     await list.waitFor({ timeout: 10000 });
     assert.equal(await page.locator('#modal.show [data-test="awards-menu"]').count(), 1);
     await lit("vt-award-list-tutorial", '[data-test="gal-award-claim-all"]', 1);
     await list.getByRole("button", { name: "つぎへ", exact: true }).click();
-    await lit("vt-award-list-tutorial", ".gal-award.locked", 2);
-    await list.getByRole("button", { name: "つぎへ", exact: true }).click();
-    await lit("vt-award-list-tutorial", ".gal-award-summary", 3);
+    await lit("vt-award-list-tutorial", ".gal-award-summary", 2);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/award-tutorial-list.png` });
     await list.getByRole("button", { name: "やってみる" }).click();
     await page.locator(t("vt-award-list-tutorial")).waitFor({ state: "detached" });
