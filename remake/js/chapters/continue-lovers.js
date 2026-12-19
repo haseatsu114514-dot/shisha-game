@@ -193,30 +193,30 @@ export const LOVER_CONTINUE_SCRIPTS = {
     id: "lover_hiyori", title: "君の一台を", name: "ひより",
     bio: "恋人 / ひより", speaker: "hiyori", duration: 20, audio: null,
     reactions: {
-      retry: { text: ["……うん。応援してるね"], faces: ["normal", "smile"], effect: "warm", word: "応援してるね" },
-      quit: { text: ["……今日は、ゆっくり休んでね"], faces: ["sad", "smile"], effect: "warm", word: "ゆっくり休んでね" },
+      retry: { text: ["うん。応援してるね"], faces: ["normal", "smile"], effect: "warm", word: "応援してるね" },
+      quit: { text: ["今日は、ゆっくり休んでね"], faces: ["sad", "smile"], effect: "warm", word: "ゆっくり休んでね" },
     },
     cues: [
-      { at: 0, face: "normal", text: "……はじめくん、お疲れさま", follow: [
+      { at: 0, face: "normal", text: "はじめくん、お疲れさま", follow: [
         { face: "smile", text: "手、ぎゅっと握ってるよ" },
       ] },
       { at: 1.8, face: "sad", text: "うまくいかない日も、あるよね……", follow: [
         { face: "normal", text: "ほら、手、開いて？" },
       ] },
-      { at: 4.2, face: "normal", text: "……すぐに決めなくても、いいよ", follow: [
-        { face: "smile", text: "……私の本音、聞く？" },
+      { at: 4.2, face: "normal", text: "すぐに決めなくても、いいよ", follow: [
+        { face: "smile", text: "私の本音、聞く？" },
       ] },
       { at: 7, face: "smile", text: "君の一台、吸ってみたいな……", follow: [
-        { face: "normal", text: "……言っちゃった" },
+        { face: "normal", text: "言っちゃった……" },
       ] },
-      { at: 10.3, face: "normal", text: "……続けるなら、応援してる", follow: [
-        { face: "smile", text: "……ふふ、欲張りかな" },
+      { at: 10.3, face: "normal", text: "続けるなら、応援してる", follow: [
+        { face: "smile", text: "ふふ、欲張りかな" },
       ] },
       { at: 13.6, face: "sad", text: "今日は、休んでもいいんだよ……", follow: [
         { face: "normal", text: "でも、私ね" },
         { face: "smile", text: "もう少し、見たいな", emphasis: "もう少し" },
       ] },
-      { at: 16.5, face: "smile", text: "……はじめくんは、どうしたい？" },
+      { at: 16.5, face: "smile", text: "はじめくんは、どうしたい？" },
     ],
   },
   noor: {

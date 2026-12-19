@@ -1545,7 +1545,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……優しい読みね。じゃあ、その線で行ってみましょう"
+          "text": "優しい読みね。じゃあ、その線で行ってみましょう"
         }
       ]
     },
@@ -1597,7 +1597,7 @@
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "sad",
-          "text": "……呼ばれないまま、朝になったら。ううん、そうはさせないわ"
+          "text": "呼ばれないまま、朝になったら……。ううん、そうはさせないわ"
         }
       ]
     },
@@ -1694,7 +1694,7 @@
           "speaker": "hiyori",
           "role": "モヤ／物語",
           "face": "smile",
-          "text": "……見つかっちゃった"
+          "text": "見つかっちゃった"
         },
         {
           "speaker": "hiyori",
@@ -1892,7 +1892,7 @@
           "speaker": "hiyori",
           "role": "司書の幽霊／物語",
           "face": "normal",
-          "text": "……図書館では、お静かに。本たちも、ね"
+          "text": "図書館では、お静かに。本たちも、ね"
         },
         {
           "speaker": "samechan",
@@ -1924,7 +1924,7 @@
           "speaker": "hiyori",
           "role": "モヤ／物語",
           "face": "sad",
-          "text": "……いっしょに、いて、いいの？"
+          "text": "いっしょに……いて、いいの？"
         },
         {
           "speaker": "hiyori",
@@ -1962,7 +1962,7 @@
           "speaker": "hiyori",
           "role": "モヤ／物語",
           "face": "sad",
-          "text": "……もう、見つかってたんだ。最後に、渡したかったのにな"
+          "text": "もう、見つかってたんだ。最後に、渡したかったのにな……"
         },
         {
           "speaker": "hiyori",
@@ -2030,7 +2030,7 @@
           "speaker": "hiyori",
           "role": "モヤ／物語",
           "face": "smile",
-          "text": "……はい。モヤです"
+          "text": "はい。モヤです"
         },
         {
           "speaker": "hiyori",
@@ -2190,7 +2190,7 @@
           "speaker": "hiyori",
           "role": "",
           "face": "sad",
-          "text": "……もう会えないかもしれない子って、ちゃんと見ておきたくなるでしょう"
+          "text": "もう会えないかもしれない子って、ちゃんと見ておきたくなるでしょう"
         },
         {
           "speaker": "hajime",

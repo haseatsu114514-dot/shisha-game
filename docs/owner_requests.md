@@ -33,12 +33,12 @@ TSG34（在学中のバイト）・TSG35（学内の講評展示）・TSG36（�
 
 | ID | 状態 | 内容 |
 |---|---|---|
-| HYV01 | ✅ 本PR | **決まり**: ひよりの台詞は頭を「……」で始めない。言葉はなめらかに始め、余韻は行の最後（「溶けていきそう……」）か文の間（「会いたかった。……これだけは」）に置く。驚きは「え……はじめくん」「あ、奥の席で」の形。`brand/character_profiles.md`（ひよりの節・TSG08）と `characters.json` の `speech_rules.public` に記入。登場カットインの一言も「煙みたいに、／もう遠い昔だけどね……」に |
-| HYV02 | ✅ 本PR | **第1〜2章**: `hiyori.json`（出会い〜tonariでの再会・相席・締めくくり）・`remake_ch1.json`（第1章の大会の応援。つむぎと並ぶ場面）・`ch1_events.json`・`ch2_home.json`・`ch1_spots.json` の157行。行ごとに、頭の「……」を外すだけ／最後へ移す／文の間へ移すを選んだ（最後に置いたのは約3割。毎行を「……」で終えない） |
-| HYV03 | 📥 次のPR | **日常・交流**: `axe_versus`・`bond_after`・`roaming_guests`・`growth_lessons`・`petit_shuraba`・`tournament_dates`・`tournament_craft` ほか |
-| HYV04 | 📥 | **恋人・第3〜5章**: `lover_events`・`confession`・`lover_strain`・`relationship_conflicts`・`ch3_*`・`ch4_*`・`ch5_party`・`ending` ほか |
-| HYV05 | 📥 | **TRPG**: `trpg_*`（ひよりがGM・PLの本） |
-| HYV06 | 📥 | **JSの台詞・恋人の会話（`remake/data/lover.json`）・LIME**: 会話画面の試し表示（`conversation-preview.js`）とその検査の一文も含む |
+| HYV01 | ✅ #5743 | **決まり**: ひよりの台詞は頭を「……」で始めない。言葉はなめらかに始め、余韻は行の最後（「溶けていきそう……」）か文の間（「会いたかった。……これだけは」）に置く。驚きは「え……はじめくん」「あ、奥の席で」の形。`brand/character_profiles.md`（ひよりの節・TSG08）と `characters.json` の `speech_rules.public` に記入。登場カットインの一言も「煙みたいに、／もう遠い昔だけどね……」に |
+| HYV02 | ✅ #5743 | **第1〜2章**: `hiyori.json`（出会い〜tonariでの再会・相席・締めくくり）・`remake_ch1.json`（第1章の大会の応援。つむぎと並ぶ場面）・`ch1_events.json`・`ch2_home.json`・`ch1_spots.json` の157行。行ごとに、頭の「……」を外すだけ／最後へ移す／文の間へ移すを選んだ（最後に置いたのは約3割。毎行を「……」で終えない） |
+| HYV03 | ✅ 本PR | **日常・交流**: `axe_versus`・`bond_after`・`roaming_guests`・`growth_lessons`・`petit_shuraba`・`tournament_dates`・`tournament_craft` の62行 |
+| HYV04 | ✅ 本PR | **恋人・第3〜5章**: `lover_events`・`confession`・`lover_strain`・`relationship_conflicts`・`ch3_*`・`ch4_*`・`ch5_party`・`ending` ほかの109行。「……え。儚く消えたはずの女に？」は驚きの形「え……儚く〜」に |
+| HYV05 | ✅ 本PR | **TRPG**: `trpg_*` 12本の119行（ひよりのPC・GM・NPC役） |
+| HYV06 | ✅ 本PR | **JSの台詞・恋人の会話（`remake/data/lover.json`）・LIME**: 斧の練習の相棒28・続ける画面9・恋人のデート等27・LIME13・会話の見本6。「……」だけの沈黙の吹き出し（`lime_hiyori_dream`）は残した。これで台本・JS・LIMEとも、頭が「……」のひよりの台詞は0件 |
 
 ## 2026-12-19 第4章の決勝で、つむぎの目に光が戻る（TSG57）
 

@@ -217,7 +217,7 @@
           {"speaker": "samechan", "face": "normal", "text": "お主に何と返すか、わしが自分で考えるのじゃ"}
         ],
         "late_hiyori": [
-          {"speaker": "hiyori", "face": "sad", "text": "……相談に乗る側だったら、いくらでも言えるのにね"},
+          {"speaker": "hiyori", "face": "sad", "text": "相談に乗る側だったら、いくらでも言えるのにね"},
           {"speaker": "hiyori", "face": "normal", "text": "私のことだから。少し、時間をください"}
         ],
         "late_noor": [
@@ -841,7 +841,7 @@
         {
           "speaker": "hiyori",
           "face": "normal",
-          "text": "……来週は締め日だから、迎えはお願い。ラーメン屋の前で"
+          "text": "来週は締め日だから、迎えはお願い。ラーメン屋の前で"
         },
         {
           "speaker": "hajime",

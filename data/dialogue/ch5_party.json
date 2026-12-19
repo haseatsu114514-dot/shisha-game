@@ -184,14 +184,14 @@
         ],
         "hiyori": [
           { "speaker": "", "face": "", "text": "ひよりさんは、カウンターの端で、物憂げに窓の外を見ていた。" },
-          { "speaker": "hiyori", "face": "normal", "text": "……世界一の光って、私には少し眩しすぎるね", "inner": "本物来た。近い。世界一が近い" },
+          { "speaker": "hiyori", "face": "normal", "text": "世界一の光って、私には少し眩しすぎるね……", "inner": "本物来た。近い。世界一が近い" },
           { "speaker": "hajime", "face": "normal", "text": "窓の外、真っ暗ですよ" },
-          { "speaker": "hiyori", "face": "sad", "text": "……闇に、溶けていたかったの", "inner": "ツッコミが的確すぎる" },
+          { "speaker": "hiyori", "face": "sad", "text": "闇に、溶けていたかったの……", "inner": "ツッコミが的確すぎる" },
           { "speaker": "", "face": "", "text": "そう言いながら、ひよりさんは俺の空いたグラスに、さっと氷を足した。" },
           { "speaker": "hajime", "face": "surprise", "text": "早い" },
           { "speaker": "hiyori", "face": "smile", "text": "製氷機の場所、変わってないんだもん。元バイトの手は、覚えてるの" },
           { "speaker": "hiyori", "face": "normal", "text": "後輩が世界一なんて、先輩としては、すごく誇らしいです" },
-          { "speaker": "hiyori", "face": "love_blush", "text": "……彼女としても、誇らしいよ。儚くないほうの声で、言っとくね" },
+          { "speaker": "hiyori", "face": "love_blush", "text": "彼女としても、誇らしいよ。儚くないほうの声で、言っとくね" },
           { "speaker": "hajime", "face": "smile", "text": "俺も、ひよりさんが隣にいてくれて、嬉しいです" },
           { "speaker": "hiyori", "face": "smile", "text": "じゃあ、今夜は消えないでおいてあげる", "inner": "終電まで、絶対ここにいる" },
           { "speaker": "", "face": "", "text": "ひよりさんが、カウンターの下で俺の袖をつまんだ。捕まえていてほしい時の、つまみ方だった。" }
@@ -316,8 +316,8 @@
       "comment": "修羅場の引き金。恋人のひよりの隣。",
       "lines": [
         { "speaker": "", "face": "", "text": "ひよりさんは、カウンターの端で、物憂げに窓の外を見ていた。" },
-        { "speaker": "hiyori", "face": "normal", "text": "……世界一の光って、私には少し眩しすぎるね", "inner": "本物来た。近い。世界一が近い" },
-        { "speaker": "hiyori", "face": "love_blush", "text": "……彼女として、誇らしいよ。儚くないほうの声で、言っとくね" },
+        { "speaker": "hiyori", "face": "normal", "text": "世界一の光って、私には少し眩しすぎるね……", "inner": "本物来た。近い。世界一が近い" },
+        { "speaker": "hiyori", "face": "love_blush", "text": "彼女として、誇らしいよ。儚くないほうの声で、言っとくね" },
         { "speaker": "", "face": "", "text": "ひよりさんが、カウンターの下で俺の袖をつまんだ。" },
         { "speaker": "", "face": "", "text": "儚くないほうの声は、店の奥まで、よく通った。" }
       ]
