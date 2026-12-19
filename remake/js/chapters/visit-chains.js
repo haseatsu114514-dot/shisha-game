@@ -6,8 +6,8 @@
 //   第3章 mukai: 豆腐屋の常連さんの相談を聞く → 常連さんの台で一台を試す → 後日、家で作った報告を聞く
 //   第4章 カフェ・ランタン→宿→カフェ: ボウルだけ替える頼み方を知る → 宿で二つ目を試す → 店で感想を交わす
 //   第4章 スーク: スパイス屋の店主に鼻を貸す → 強すぎた香りの直し方 → カフェの主人の礼（#3097）
-//   第4章 龍龍水煙館: 毎日茶だけ飲む客に、明日の茶を選ぶ → その茶を淹れる（#4010）
-//   第4章 龍龍水煙館: 名を聞いて来た若者の台並べを受ける → 後日、龍の描き足された看板の絵はがき（RDP03）
+//   第4章 龍々水煙館: 毎日茶だけ飲む客に、明日の茶を選ぶ → その茶を淹れる（#4010）
+//   第4章 龍々水煙館: 名を聞いて来た若者の台並べを受ける → 後日、龍の描き足された看板の絵はがき（RDP03）
 //   第5章 Smoke & Glory: tonariで作った一台を覚えている客 → スティーブの台で作る → スティーブのカードの余白
 //   第5章 路地裏のカフェ: いつもの一台を出してくれる店員に、閉店後の一台を渡す
 //   第5章 屋敷の中庭の太陽: 庭番へ渡す旗に日本の一語を書く → 太陽の書いた同じ一語を受け取る → 太陽の旗を作る（#4010）
@@ -26,7 +26,7 @@ const plain = value => !!value && typeof value === "object" && !Array.isArray(va
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
 /** 行き先ごとの巡回の回数（各章の小会話の記録をそのまま読む）。 */
 const talksRead = (value, flag, key) => count(plain(value?.flags?.[flag]) ? value.flags[flag][key] : 0);
-/** 龍龍水煙館の段階の会話を読んだか（ch4-longlong.js の記録をそのまま読む）。 */
+/** 龍々水煙館の段階の会話を読んだか（ch4-longlong.js の記録をそのまま読む）。 */
 const longlongRead = (value, scene) => plain(value?.flags?._ch4_longlong) && plain(value.flags._ch4_longlong.read)
   && value.flags._ch4_longlong.read[scene] === true;
 /** そのLIMEが届いているか（受信箱の元の id。ch5-shops.js の電話の条件と同じ読み方）。 */
@@ -115,7 +115,7 @@ export const VISIT_CHAINS = Object.freeze({
       stage({ id: "ch4_chain_spice_3", place: "souq" }),
     ]),
   }),
-  // 第4章のドバイ（RDP03・2026-12-19 オーナー「称号の重みと武人の誇り」）。龍龍水煙館の段階の4本目（茶の順番とLIME交換）を
+  // 第4章のドバイ（RDP03・2026-12-19 オーナー「称号の重みと武人の誇り」）。龍々水煙館の段階の4本目（茶の順番とLIME交換）を
   // 読んだ後の、小会話の番に読む（段階の会話・締めくくりが読める来店はそちらが先。ch4-dubai-daily.js）。名を聞いて来た若い作り手の
   // 台並べを受ける（客ははじめ）→ 後日、置いていった龍の看板の絵はがきで、称号の由来を話す。茶の連なりより先に置く。
   ch4_longlong_master: Object.freeze({
@@ -126,7 +126,7 @@ export const VISIT_CHAINS = Object.freeze({
       stage({ id: "ch4_chain_master_2", place: "longlong" }),
     ]),
   }),
-  // 第4章のドバイ（#4010）。龍龍水煙館（王煙楼の店）の小会話3本、または♥5の締めくくりで開く（段階の会話・締めくくりが読める来店はそちらが先。
+  // 第4章のドバイ（#4010）。龍々水煙館（王煙楼の店）の小会話3本、または♥5の締めくくりで開く（段階の会話・締めくくりが読める来店はそちらが先。
   // ch4-dubai-daily.js）。毎日茶だけ飲む本店の街の客に、はじめが明日の茶を選ぶ → 後日、その茶を淹れる。
   ch4_longlong_tea: Object.freeze({
     chapter: 4,

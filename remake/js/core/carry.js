@@ -367,7 +367,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch4_inn_trial", "progression"], // ドバイの宿での試作結果・講評の読了・実施日（ch4-dubai-daily.js）
   ["_visit_chains", "progression"], // 通いの続きの小さな出来事（第3〜5章・段の既読と選んだ答え。chapters/visit-chains.js）。周回では持ち越さない
   ["_ch4_dubai_nights", "progression"], // ドバイの夜がにぎわう店に夜に行った回数（店ごと・ch4-dubai-local.js）。周回では持ち越さない
-  ["_ch4_longlong", "progression"], // 龍龍水煙館のドバイの店の段階の既読・通いの回数（ch4-longlong.js）
+  ["_ch4_longlong", "progression"], // 龍々水煙館のドバイの店の段階の既読・通いの回数（ch4-longlong.js）
   ["_ch4_desert", "progression"],
   ["_ch4_evening", "progression"],
   ["_ch4_prep", "progression"],
@@ -580,7 +580,7 @@ export const FLAG_EXACT_RULES = [
   ["_lime_contact_kumicho", "person"],
   ["_lime_contact_ayatori", "person"],
   ["_lime_contact_mashiro", "person"],
-  ["_lime_contact_master_hookah", "person"], // 王煙楼。龍龍水煙館の段階会話で交換する（第4章ドバイ）
+  ["_lime_contact_master_hookah", "person"], // 王煙楼。龍々水煙館の段階会話で交換する（第4章ドバイ）
   ["_lime_contact_da_silva", "person"], // 太陽。FESTAの段階会話で交換する（第4章ドバイ）
   ["_lime_contact_minto", "person"],
   ["_lime_contact_naru", "person"],

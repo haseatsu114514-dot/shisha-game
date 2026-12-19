@@ -2,9 +2,9 @@
 // オーナー「3も4も14日」）。日付・昼夜・体力・睡眠・天気・LIMEの受信箱・地図・育成（上限90）・寝る前の家シーシャは
 // 日常ループが持つ。ドバイDAY1〜12がこの日常、DAY13は前夜祭と前夜（ch4.js の今までの「前夜」の流れ）、DAY14が世界大会。
 // ここはドバイだけの部分:
-//   - 行き先: スーク・FESTA・カフェ・ランタン・路地裏のカフェ（約束の後）・龍龍水煙館（王煙楼の店）・なると会う・公式練習会場・
+//   - 行き先: スーク・FESTA・カフェ・ランタン・路地裏のカフェ（約束の後）・龍々水煙館（王煙楼の店）・なると会う・公式練習会場・
 //     クリーク沿い・Dr.fookah ドバイ店・モスク（火種がある時・見学時間）・宿
-//   - 龍龍水煙館: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
+//   - 龍々水煙館: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
 //   - 必須の出会い（FESTAの太陽・スークの出会い・路地裏の約束）は、期限の夜までに寄らなければその夜に読む
 //   - 再訪の会話は data/dialogue/ch4_dubai_daily.json から巡回して読む
 //   - スミさんからの夜の電話（#3097 計画 4-1）: DAY7 の時差の電話を読んだ後の夜に宿で休むと、休む場面の代わりに一本ずつ読む
@@ -144,7 +144,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch4_dubai_souq", place: "souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場。歩くたびに、違うものが目に入る。屋台で軽いものも買える。" }),
   // ドバイの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
-  // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍龍水煙館は王煙楼に会った後から休む。
+  // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍々水煙館は王煙楼に会った後から休む。
   // カフェ・ランタン（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
   spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "store", glyph: "煙",
     closedOn: 3, closedFrom: festaMet,
@@ -153,8 +153,8 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
     preview: CH4_PLACE_BG.center_cafe, cost: 3000, stamina: -10, stat: "sense", desc: "立派なカフェ。現地のメニューから一台頼んで、給仕と客の作法も見る。一台3,000円（約70ディルハム）。夜がにぎわう。" }),
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
-  // 龍龍水煙館（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
-  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍龍水煙館", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
+  // 龍々水煙館（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
+  spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍々水煙館", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
@@ -623,7 +623,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   // 太陽: 来店ごとに通いの小会話と同じ +8（IR23）。段階の会話を読んだ来店は、ほかの店の段階と同じ +16
   if (entry.place === "festa") gainAffinity("da_silva", visitAffinity(festaBond ? "story" : "talk"));
   if (entry.place === "naru") gainAffinity("naru", 5);
-  // 龍龍水煙館: ほかの章のライバルの店と同じ値（段階の会話 +16・通いの小会話 +8。core/stats.js の visitAffinity）
+  // 龍々水煙館: ほかの章のライバルの店と同じ値（段階の会話 +16・通いの小会話 +8。core/stats.js の visitAffinity）
   if (longlong) gainAffinity(LONGLONG_CHAR, visitAffinity(longlong.kind === "story" ? "story" : "talk"));
   // 心得の盤の授業（SPEC 2.6・SBD50）: 会いに行った店で、灯した授業があれば相談して話を聞く（FESTA＝太陽）。
   // 路地裏のカフェの日常の会話で話すのは店員で、シェイクの授業は大会で名を明かすまで伏せる。シェイクへの相談は第5章の屋敷（ch5-dubai.js）。
@@ -734,7 +734,7 @@ async function visitInn(io, owner, staminaGuard) {
   if (!pending) {
     const trialOpen = innTrialDue(state);
     const choice = await modal({ title: trialOpen ? "宿の作業台" : "宿",
-      body: (trialOpen ? "持ってきた葉で一台試せる。試作は1行動・体力16。休むなら体力が戻る。"
+      body: (trialOpen ? "持ってきた葉で一台試せる。試作は1行動。休むなら体力が戻る。"
         : "今日は、どう過ごそう。休むなら体力が戻る。") + (innDayCallHint()?.full || ""),
       options: [
         ...(companion ? [{ label: `${displayName(companion, state, { context: "private" })}と過ごす（同行）`, value: "companion", test: "ch4-inn-companion", primary: true }] : []),
@@ -779,7 +779,7 @@ async function visitRehearsal(owner, staminaGuard) {
   const bg = "bg_dubai_inn_night";
   if (!owner.flags[REHEARSAL_FLAG]?.result) {
     const choice = await modal({ title: "前日リハーサル",
-      body: "本番と同じ手順で一台作り、調整を2回まで通す。1行動・体力16。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
+      body: "本番と同じ手順で一台作り、調整を2回まで通す（1行動）。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
       options: [
         { label: "リハーサルをする", value: "rehearsal", test: "ch4-rehearsal", primary: true },
         { label: "いつもの宿", value: "rest", test: "ch4-rehearsal-rest" },
@@ -882,7 +882,7 @@ async function visitInnChain(owner, staminaGuard) {
   const due = await chainVisitDue("inn");
   if (!due || state !== owner) return null;
   const pick = await modal({ title: "宿",
-    body: "カフェで見た、ボウルだけを替える吸い方を試せる。1行動・体力10。<br>いつもの宿なら、休むこともできる。" + (innDayCallHint()?.full || ""),
+    body: "カフェで見た、ボウルだけを替える吸い方を試せる（1行動）。<br>いつもの宿なら、休むこともできる。" + (innDayCallHint()?.full || ""),
     options: [
       { label: due.stage.label, value: "chain", test: "ch4-inn-chain", primary: true },
       { label: "いつもの宿", value: "inn", test: "ch4-inn-chain-skip" },

@@ -118,7 +118,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない。記録を見るだけなら無料。` : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。" : "";
         const ticket = reason ? participationTicket("axe_bar", "記録閲覧と1投レッスン")
           : participationTicket("axe_bar", "3投・10投の完走時", {
-            fee: AXE_BAR.playCost, action: "夜1回", stamina: owner.stamina - staminaAfter(AXE_BAR.stamina),
+            fee: AXE_BAR.playCost, action: "夜1回", usesStamina: owner.stamina > staminaAfter(AXE_BAR.stamina),
           });
         status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "記録閲覧・1投レッスン・途中終了は消費なし。" }));
       };
