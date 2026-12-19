@@ -646,7 +646,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……旅の煙屋さんの、お話です。ど、どんな役にしますか"
+          "text": "……旅の煙屋さんの、お話です。…どんな役に、しますか"
         }
       ],
       "metadata": {
@@ -698,7 +698,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……お、お腹の鳴る音は、歌に入れないでおきます"
+          "text": "……お腹の、鳴る音は。歌に入れないで、おきます"
         }
       ],
       "metadata": {
@@ -964,7 +964,7 @@
           "speaker": "tsumugi",
           "role": "",
           "face": "normal",
-          "text": "は、はい。進行役のGMは、私です。城や、出会う人を話します",
+          "text": "…はい。進行役のGMは、私です。城や、出会う人を話します",
           "castIntro": true,
           "smallTableText": "城や出会う人を話す進行役がGMです。空いた役は、私が"
         },
@@ -1145,7 +1145,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……だ、大丈夫です。聞ける話は、変わりません"
+          "text": "……大丈夫、大丈夫です。聞ける話は、変わりません"
         }
       ],
       "metadata": {
@@ -1736,7 +1736,7 @@
           "speaker": "tsumugi",
           "role": "侍女ロゼ／物語",
           "face": "surprise",
-          "text": "……っ。だ、大丈夫です。姫様は、まだ眠っておいでです"
+          "text": "……っ。…大丈夫です。姫様は、まだ眠っておいでです"
         },
         {
           "speaker": "tsumugi",
@@ -3346,7 +3346,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……ここで、おしまいです。お、起こしに来てくれて、ありがとうございました"
+          "text": "……ここで、おしまいです。…起こしに来てくれて、ありがとうございました"
         },
         {
           "speaker": "hajime",
@@ -3371,7 +3371,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "evil",
-          "text": "……じ、字が、違います"
+          "text": "……字、字が、違います"
         },
         {
           "speaker": "hiyori",
@@ -3390,7 +3390,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "（つむぎのGMメモ、余白まで薔薇の模様でびっしりだ）"
+          "text": "（つむぎちゃんのGMメモ、余白まで薔薇の模様でびっしりだ）"
         },
         {
           "speaker": "hajime",
@@ -3402,7 +3402,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "bow",
-          "text": "……姫の気持ち、少しだけ、わかる気が……。い、いえ、なんでもないです"
+          "text": "……姫の気持ち、少しだけ、わかる気が。…いえ、なんでもないです"
         }
       ],
       "metadata": {
