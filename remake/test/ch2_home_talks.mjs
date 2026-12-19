@@ -539,6 +539,9 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
   assert(/ダブルアップルランド/.test(textOf(blueprint)) && /観覧車/.test(textOf(blueprint)) && /ポップコーン/.test(textOf(blueprint)));
   assert(/アニス/.test(textOf(blueprint)) && /リコリス/.test(textOf(blueprint)), "the popcorn is anise and liquorice");
   assert(!blueprint.lines.some(line => line.speaker === "hajime" && /味|甘い|苦い|香り|おいし|うまい/.test(line.text)), "hajime does not judge the taste");
+  // DAL04（2026-12-19 オーナー「ダブルアップルポップコーンを試食ではなく語るだけでいいや」）: アダムが顔を語るだけで、はじめは食べない
+  assert(blueprint.lines.some(line => line.speaker === "adam" && /後から薬草の顔/.test(line.text)), "Adam tells the popcorn's second face");
+  assert(!blueprint.branches && !blueprint.lines.some(line => !line.speaker && /口に入れ|一粒/.test(line.text)), "hajime does not taste it");
   assert(/切符は、連れが買った/.test(textOf(call)) && /観覧車/.test(textOf(call)));
   for (const scene of [blueprint, call]) {
     assert(!/大会|本番|優勝|借金|借り|銀行|億|円|お金|買い取|造った|が(少し|かなり|大きく)?上がった/.test(textOf(scene)),

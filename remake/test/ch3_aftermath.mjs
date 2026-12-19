@@ -149,9 +149,10 @@ const VOLK_VISITS = ["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth"];
 const MASHIRO_EXTRAS = ["ch3_mashiro_timer_side", "ch3_mashiro_cup_warm", "ch3_mashiro_glass_cloth",
   "ch3_mashiro_leaf_rest", "ch3_mashiro_bench_tea", "ch3_mashiro_toolbox", "ch3_mashiro_doze", "ch3_mashiro_heavy_room"];
 const detourIds = ["ch3_mukai_after_tournament", "ch3_cigarman_trace", "ch3_emil_workshop", ...VOLK_VISITS, "ch3_volk_after_ch3",
-  "ch3_volk_lime", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_rival_volk_steve_greeting", "ch3_rival_volk_steve_seat",
+  "ch3_volk_lime", "ch3_volk_nightside", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_rival_volk_steve_greeting",
+  "ch3_rival_volk_steve_seat",
   "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply",
-  "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_tongs", "ch3_steve_watch", "ch3_ayatori_steve_notes",
+  "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_smokehouse", "ch3_steve_tongs", "ch3_steve_watch", "ch3_ayatori_steve_notes",
   "ch3_mashiro_mukai_syrup_shelf", "ch3_mashiro_mukai_shelf_tags",
   ...MASHIRO_EXTRAS];
 // #3468 G案（ムカイさん×ヨルの曲順）は mukai の寄り道の末尾

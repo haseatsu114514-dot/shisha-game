@@ -1222,6 +1222,31 @@
           "text": "（世界の王者は、どんな顔であの席に座るんだろう）"
         },
         {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "……あれが、マスターフーカーか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "知ってるの？"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "名前だけな。若い頃、世界中の老舗に一人で乗り込んで、店主と台を並べたって話だ"
+        },
+        {
+          "speaker": "naru",
+          "face": "serious",
+          "text": "負けた店の看板の横には、龍が描いてあるんだとよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……龍の看板、か）"
+        },
+        {
           "type": "condition",
           "condition_type": "met",
           "char_id": "master_hookah",
@@ -1276,6 +1301,21 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（強くしないから、最後まで香りが残るんだ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼の目が、俺の指先で止まった。口元は穏やかなのに、目だけが笑っていない。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "明日、その手が一度でも急いだら、私はそこを取りに行く"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……穏やかな人だと思ってた。台の前では、違うんだ）"
         },
         {
           "speaker": "",
@@ -1602,6 +1642,16 @@
           "speaker": "sheikh",
           "face": "normal",
           "text": "ええ、先生。遠慮はしません"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は、深紅の袖を一つだけ折り返した。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "遠慮されたら、ここまで来た意味がない"
         },
         {
           "speaker": "",
@@ -2178,6 +2228,11 @@
           "speaker": "sheikh",
           "face": "normal",
           "text": "次は、私が挑む番だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "少し離れた台の前で、王煙楼が目を細めた。何かを下ろしたような顔だった。"
         },
         {
           "speaker": "",
