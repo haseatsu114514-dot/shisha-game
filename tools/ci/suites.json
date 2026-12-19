@@ -664,9 +664,9 @@
     },
     {
       "id": "ch3-outing-roamer-dup",
-      "title": "Chapter-3 Tokyo: a person met on today's outing is not planned as a roaming guest again that day (#5659)",
+      "title": "Chapter-3 Tokyo: a person met on today's outing is not planned as a roaming guest again that day, and talk-only / shift visits swap the roamer's smoke opening (#5659)",
       "kind": "quick",
-      "paths": ["remake/js/chapters/ch3-outing-progress.js", "remake/js/daily/roamers.js", "remake/js/core/carry.js", "remake/test/ch3_outing_roamer_dup.mjs"],
+      "paths": ["remake/js/chapters/ch3-outing-progress.js", "remake/js/chapters/ch3-tokyo-daily.js", "remake/js/daily/roamers.js", "remake/js/daily/calendar.js", "remake/js/core/carry.js", "data/dialogue/roaming_guests.json", "remake/test/ch3_outing_roamer_dup.mjs"],
       "run": ["node remake/test/ch3_outing_roamer_dup.mjs"]
     },
     {
