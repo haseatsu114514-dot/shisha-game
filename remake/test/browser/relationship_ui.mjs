@@ -280,7 +280,7 @@ await suite("relationship-ui", async check => {
         const ready = R.view.relationshipStatus("hiyori");
         return { tsumugi, minto, hiyori, unfinished, ready };
       });
-      assert.match(summaries.tsumugi.hint, /応募/);
+      assert.match(summaries.tsumugi.hint, /課題の提出/);
       assert.match(summaries.minto.hint, /LIMEの私的な約束/);
       assert.equal(summaries.hiyori.label, "スミさんとの再会待ち");
       assert(!summaries.unfinished.hint.includes("告白"), "Unfinished hiyori finale was advertised");

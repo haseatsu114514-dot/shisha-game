@@ -345,7 +345,7 @@ export const CHAPTER_TALKS = Object.freeze({
   // #3097 PR-I: 窓際の席のつむぎ（tonariの客席）。同行・応援の話はしない（第4章はドバイへ必ず応援に来る・SPC17）
   tsumugi: Object.freeze([
     // #3097 第5弾: 第2章、客としてtonariへ来た日の窓際の席（木炭と食パン・電車に乗せる猫・客席から聞く炭の音）。
-    // 大会・味の感想・コンテストの結果・煙の色に触れない
+    // 大会・味の感想・課題の講評・煙の色に触れない
     { chapter: 2, scene: "ch2_tsumugi_charcoal_bread" },
     { chapter: 2, scene: "ch2_tsumugi_train_cat" },
     { chapter: 2, scene: "ch2_tsumugi_customer_seat" },
