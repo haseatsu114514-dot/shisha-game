@@ -144,6 +144,12 @@ await suite("issue508-theme", async checkAll => {
         assert.deepEqual(currentLessons, ["ch1_naru_fourth"]);
         assert.deepEqual(result.afterReplay, { flavorMastery: currentMastery, flavorLessons: currentLessons });
         assert.deepEqual(currentGame, beforeGame, `Changed state effect: ${JSON.stringify(opts)}`);
+      } else if (opts.id === "ch1_tsumugi_sketch") {
+        // TSG36（2026-12-19 オーナー）: 出す絵は♥5で渡す絵とは別の一枚（灯りを落とした夜のtonari）になり、
+        // 提出では「絵を見た」印を付けない。ほかの効果は基準の台本と同じ。
+        const before = structuredClone(result.before);
+        if (!opts.art) delete before.flags._tsumugi_contest_art_seen;
+        assert.deepEqual(result.current, before, `Changed state effect: ${JSON.stringify(opts)}`);
       } else assert.deepEqual(result.current, result.before, `Changed state effect: ${JSON.stringify(opts)}`);
       const ls = result.lines;
       if (opts.id === "ch1_naru_fourth") {
@@ -156,7 +162,7 @@ await suite("issue508-theme", async checkAll => {
       }
       if (opts.id === "ch1_tsumugi_work_in_progress") {
         assert(ls.includes("……こっちの方が、描いていられます"));
-        assert.equal(ls.filter(t => t.includes("大会の日は、ちゃんと手を止めて見てます")).length, 1);
+        assert.equal(ls.filter(t => t.includes("大会の日は、ちゃんと、手を止めて見てます")).length, 1);
       }
       if (opts.id === "ch1_tournament_after") {
         assert(ls.includes("（次も、これくらいのを出さないとな）"));
@@ -164,7 +170,7 @@ await suite("issue508-theme", async checkAll => {
         assert.equal(!!result.current.flags.interview_honest, opts.choice === 1);
         assert.equal(!!result.current.flags.interview_sumi, opts.choice === 2);
       }
-      if (opts.id === "ch1_tsumugi_sketch") assert(ls.includes("……はい。葉っぱを描かない日もあるけど、いつも、この子です"));
+      if (opts.id === "ch1_tsumugi_sketch") assert(ls.includes("……火の気が、一つもないな"));
       if (opts.id === "ch1_salaryman_change") assert(ls.includes("え、まだ決まってないの。……じゃあ、着いてから一緒に選ぼう"));
     }
     console.log(`Compared ${scenarios.length} current/baseline scene paths: unchanged state except intentional vanilla lesson`);

@@ -82,7 +82,7 @@ export function setupHooks() {
   hooks.onCg = recordCg;           // 見たCGはギャラリーで見返せる
   hooks.interpolate = (t) => t.replace(/\{daysLeft\}/g, String(daysLeft() ?? "")).replace(/\{day\}/g, String(chapterDay(state)))
     .replace(/\{tsumugiFollowers\}/g, typeof DB.characters.tsumugi?.art_sns?.followers === "number" ? `${DB.characters.tsumugi.art_sns.followers / 10000}万` : "たくさん")
-    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "記憶と気配の交差");
+    .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "光");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
   // taste_distant は物語の味覚不調の間か（daily/taste-distant.js。#5258）
   hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue)
@@ -125,12 +125,8 @@ export function setupHooks() {
       setFlag("_tutorial_requested");
       save();
     }
-    // サクッとジム入会（入会金4,000円。会員の再訪時は引き落とさない）
-    // 所持金が足りないときは引き落とさず会員化もしない（選択肢の無効化に加えた二重防御。分岐側が会員フラグで成否を読む）
-    if (dialogueId === "ch1_choizap_first" && branch === "register" && state.money >= 4000) {
-      addMoney(-4000);
-      setFlag("_gym_member");
-    }
+    // サクッとジム入会（入会から半年無料。お金は引き落とさない・#5577・2026-12-19 オーナー決定）
+    if (dialogueId === "ch1_choizap_first" && branch === "register") setFlag("_gym_member");
     // 選択だけを保存する。報酬・補正・読了は、実際の練習/会話を終えてから。
     if (dialogueId === "ch1_day7_last_night" && choiceId === "night_before_choice") {
       state.flags._ch1_eve = { choice: branch };
@@ -425,7 +421,7 @@ export const NIGHT_EVENTS = {
     label: "中間準備", pin: "tonari", teaser: "tonari", beat: "大会への準備を確かめに、夜のtonariへ──", ...once("_ev_midcheck", midPreparation) },
   9: { label: "出場者説明会", pin: "c_station", teaser: "イベントホール", beat: "夜。C.STATIONと同じビルのイベントホールへ──", ...once("_ev_meet_rivals", nightScene("ch1_meet_rivals", BG("bg_c_station_night"))) },
   10: { label: "常連さんの変化", schedule: "regular", prerequisites: ["_ev_salaryman"], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの様子が気になって、tonariへ──", ...once("_ev_salaryman_change", nightScene("ch1_salaryman_change", TONARI_N)) },
-  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの応募", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
+  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの提出", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
     done: () => flag("_ev_tsumugi_sketch") && flag("_tsumugi_contest_submitted"),
     run: async () => {
       await playTsumugiStory(11, { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N) });

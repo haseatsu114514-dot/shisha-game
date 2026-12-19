@@ -140,10 +140,19 @@ await suite("ch3-departure-prep", async check => {
       core.save();
     });
     await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    // 省データでもタイトルで台本を先読みする（#5636）。先読みが落ちた「温まっていない」状態を作ってから続ける。
+    let requests = 0, titleRequests = 0, atTitle = true;
+    await page.route("**/hiyori.json*", route => {
+      if (atTitle) { titleRequests++; return route.fulfill({ status: 503 }); }
+      requests++;
+      return route.continue();
+    });
     await page.reload();
     await page.locator(dt("vt-title-continue")).waitFor();
-    let requests = 0;
-    page.on("request", request => { if (/\/hiyori\.json(?:\?|$)/.test(request.url())) requests++; });
+    for (let i = 0; i < 100 && !titleRequests; i++) await page.waitForTimeout(50);
+    await page.waitForTimeout(300);
+    assert.equal(titleRequests, 1, "タイトルの先読みは一度だけで、再取得しない");
+    atTitle = false;
     await page.locator(dt("vt-title-continue")).tap();
     await arm(page);
     await pickMapPin(page, "tonari");
@@ -156,7 +165,8 @@ await suite("ch3-departure-prep", async check => {
     assert.equal(state.flags._hiyori_bond_finale_done, true);
     assert.equal(requests, 1, "通話と出発前の相席で同じファイルを二度読まない");
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
-    pageEntry: `${baseURL}?look=vertical`, pageReadySelector: dt("vt-title-continue") });
+    pageEntry: `${baseURL}?look=vertical`, pageReadySelector: dt("vt-title-continue"),
+    ignoreFailedResource: failure => /^503 .*\/hiyori\.json(?:\?|$)/.test(failure) });
   // N3a: 準備期間の来店で、地元の常連が一度だけ送り出しの会話をする（2回目はいつもの来店）。
   await check("hometown-regular-send-off-talk-once", async page => {
     await seed(page, { regulars: true });

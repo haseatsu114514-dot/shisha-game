@@ -21,7 +21,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（……「入会金は4,000円。入会も受付もアプリから」か）"
+          "text": "（……「今なら入会から半年無料。入会も受付もアプリから」か）"
         },
         {
           "speaker": "",
@@ -34,10 +34,8 @@
           "id": "choizap_register",
           "choices": [
             {
-              "text": "会員登録する（4,000円）",
-              "next": "register",
-              "condition_type": "money",
-              "threshold": 4000
+              "text": "会員登録する（半年無料）",
+              "next": "register"
             },
             {
               "text": "やめておく",
@@ -49,32 +47,6 @@
       "branches": {
         "register": [
           {
-            "type": "condition",
-            "condition_type": "flag",
-            "flag": "_gym_member",
-            "next_true": "register_ok",
-            "next_false": "register_short"
-          }
-        ],
-        "register_short": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（アプリをダウンロードして、会員登録……あれ、決済エラー？）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "残高が足りず、入会金の4,000円が引き落とせなかった。会員登録は完了していない。"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "（お金を用意してから出直そう）"
-          }
-        ],
-        "register_ok": [
-          {
             "speaker": "hajime",
             "face": "normal",
             "text": "（アプリをダウンロードして、会員登録……完了）"
@@ -82,7 +54,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "入会金の4,000円が引き落とされた。"
+            "text": "入会キャンペーンで、最初の半年は無料だった。"
           },
           {
             "speaker": "",
