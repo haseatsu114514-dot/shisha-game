@@ -1093,6 +1093,41 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await page.evaluate(() => window.dialogPicks), ["full", "ok"]);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 縦だけの時の設定（#5702 段取り3）: 横の設定の部品を作らず、中身から縦のシートに描く。押した操作は設定に入って保存され、
+  // 押した後の状態（ON/OFF・選んだ段）も中身から出る。MENU から開いた時は「戻る」で MENU に帰る
+  await check("config-sheet-without-hidden-form", async (page) => {
+    await waitScene(page, "title");
+    await page.locator(t("vt-title-config")).tap();
+    await waitScene(page, "sheet");
+    assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the settings box keeps its class");
+    assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape settings");
+    const labels = await page.locator('[data-test="vt-sheet-pane"] .s-cfg-row > .rs-blk:first-child').allTextContents();
+    assert.deepEqual(labels.slice(0, 8), ["ミュート（すべての音を消す）", "BGM 音量", "効果音 音量", "文字の速さ", "自動送りの速さ", "スキップする文章", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    await page.locator(t("sheet-cfg-mute")).tap();
+    assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ON", "true"]);
+    await page.locator('[data-test="sheet-cfg-text-speed"] button[value="3"]').tap();
+    assert.equal(await page.locator('[data-test="sheet-cfg-text-speed"] [aria-checked="true"]').textContent(), "はやい");
+    await page.locator(t("sheet-cfg-short-seen")).tap();
+    assert.equal(await page.locator(t("sheet-cfg-short-seen")).textContent(), "ON");
+    await page.locator(t("sheet-cfg-se-volume")).fill("0.25");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_config")));
+    assert.deepEqual([saved.mute, saved.textSpeed, saved.shortSeen, saved.fastDaily, saved.seVolume], [true, 3, true, true, 0.25]);
+    await page.locator(t("sheet-cfg-close")).tap();
+    await waitScene(page, "title");
+    assert.equal(await page.locator("#modal.show").count(), 0);
+
+    await setupDaily(page);
+    await waitScene(page, "map");
+    await page.locator(t("vt-chip-menu")).tap();
+    await waitScene(page, "sheet");
+    await page.locator(t("vt-chip-tab-config")).tap();
+    await page.locator(t("sheet-cfg-close")).waitFor();
+    assert.equal(await page.locator(t("sheet-cfg-close")).textContent(), "戻る");
+    assert.equal(await page.locator(t("sheet-cfg-mute")).textContent(), "ON", "the saved value shows when reopened");
+    await page.locator(t("sheet-cfg-close")).tap();
+    await page.waitForFunction(() => document.querySelector(".vt-shell")?.dataset.sheet === "menu");
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   for (const skip of [false, true]) {
     await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
       await setupDaily(page, { mapTutorial: true });

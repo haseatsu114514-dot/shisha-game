@@ -40,7 +40,8 @@ function liveSheet() {
     if (phone) return { kind: "lime", root: phone };
     // 設定の上に重ねたセーブの引っ越しは、一番上の小窓
     const box = [...modal.querySelectorAll(":scope > .xfer-layer > .modal-box")].pop() || modal.querySelector(":scope > .modal-box");
-    if (box) return { kind: "modal", root: box };
+    // 縦だけの時の設定などは、元の部品が無いので中身（model）から描く（#5702）
+    if (box) return box.verticalSheet ? { kind: "modal", root: box, model: box.verticalSheet } : { kind: "modal", root: box };
   }
   // 縦だけの時の初回案内も、元の部品が無いので中身（model）から描く（#5702）
   const coachModel = limeCoachView();
@@ -501,6 +502,71 @@ export function createSheetMirror(shell) {
     ends.set(model, nodes);
     return nodes;
   }
+  // 縦だけの時の設定など（core/ui.js の modal の verticalSheet）。写しが元の小窓（scenes/title.js の openConfig）から
+  // 作っていた物と同じ部品・同じクラスで組む。部品は開くたびに1回だけ作り、押した後の状態（ON/OFF・選んだ段・つまみ）は描くたびに中身から合わせる
+  const forms = new WeakMap();
+  function formNodes(model) {
+    let built = forms.get(model);
+    if (!built) {
+      const refresh = [];
+      const part = (tag, kind, cls, attrs = {}, children = []) => {
+        const node = el(tag, { class: cls, ...attrs }, children);
+        node.dataset.kind = kind;
+        return node;
+      };
+      // 押したら、次に描くのを待たずにその場で状態を合わせる
+      const pressed = (run) => (event) => { event.stopPropagation(); run(); version++; pressing = false; for (const sync of refresh) sync(); };
+      const onOff = (node, on) => { if (node.textContent !== (on ? "ON" : "OFF")) node.textContent = on ? "ON" : "OFF"; };
+      const sheetTest = (test) => (test ? { "data-test": `sheet-${test}` } : {});
+      const control = (item) => {
+        if (item.toggle) {
+          const { toggle } = item;
+          const node = part("button", "btn", `rs-btn rs-col s-${toggle.className}`, { type: "button", ...sheetTest(toggle.test), "aria-label": toggle.name, onclick: pressed(toggle.run) });
+          refresh.push(() => { const on = toggle.pressed(); node.setAttribute("aria-pressed", String(on)); onOff(node, on); });
+          return node;
+        }
+        if (item.range) {
+          const { range } = item;
+          const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.label,
+            oninput: (event) => { range.set(Number(event.target.value)); version++; pressing = false; } });
+          refresh.push(() => { const value = String(range.value()); if (document.activeElement !== node && node.value !== value) node.value = value; });
+          return node;
+        }
+        if (item.seg) {
+          const { seg } = item;
+          const buttons = seg.choices.map(([value, label]) => {
+            const node = part("button", "btn", "rs-btn rs-col s-cfg-seg-btn", { type: "button", value, text: label, onclick: pressed(() => seg.pick(value)) });
+            refresh.push(() => node.setAttribute("aria-checked", String(seg.current() === value)));
+            return node;
+          });
+          return part("div", "blk", `rs-blk rs-row s-${model.form}-seg`, sheetTest(seg.test), buttons);
+        }
+        if (item.check) {
+          const { check } = item;
+          const node = part("button", "check", "rs-check", { type: "button", role: "switch", ...sheetTest(check.test), "aria-label": item.label, onclick: pressed(() => check.set(!check.checked())) });
+          refresh.push(() => { const on = check.checked(); node.setAttribute("aria-checked", String(on)); onOff(node, on); });
+          return node;
+        }
+        const { button } = item;
+        const node = part("button", "btn", `rs-btn rs-col ${button.className.split(" ").map((name) => `s-${name}`).join(" ")}`, { type: "button", ...sheetTest(button.test), onclick: pressed(button.run) });
+        refresh.push(() => { const label = clean(button.text()); if (node.textContent !== label) node.textContent = label; });
+        return node;
+      };
+      const rows = model.items.map((item) => item.heading
+        ? part("div", "h", `rs-h rs-h4 s-${model.form}-heading`, { text: clean(item.heading) })
+        : part("div", "blk", `rs-blk rs-row s-${model.form}-row`, {}, [part("div", "blk", "rs-blk rs-col", { text: clean(item.label) }), control(item)]));
+      built = {
+        head: [part("div", "h", "rs-h rs-h3", { text: clean(model.title) })],
+        body: [part("div", "blk", "rs-blk rs-col s-modal-body", {}, [part("div", "blk", `rs-blk rs-col s-${model.form}`, {}, rows)])],
+        foot: model.actions.map((action) => part("button", "btn", `rs-btn rs-col s-btn${action.primary ? " s-primary" : ""}`,
+          { type: "button", ...sheetTest(action.test), text: clean(action.label), ...(action.disabled ? { disabled: true } : {}), onclick: pressed(action.run) })),
+        refresh,
+      };
+      forms.set(model, built);
+    }
+    for (const sync of built.refresh) sync();
+    return built;
+  }
   let observer = null;
   let affinityCard = null, affinitySource = null;
 
@@ -722,6 +788,14 @@ export function createSheetMirror(shell) {
           id: `shop-${tab.dataset.tab}`, label: text(tab), pressed: tab.classList.contains("on"),
           run: () => liveSheet()?.root.querySelector(`:scope > .shop-tabs > .shop-tab[data-tab="${tab.dataset.tab}"]`)?.click(),
         })),
+      };
+    }
+    if (sheet.kind === "modal" && sheet.model) {
+      const { head: top, body: middle, foot: bottom } = formNodes(sheet.model);
+      return {
+        tall: true, status: [clean(sheet.model.title).replace(/\s+/g, " ").trim(), ""],
+        head: [{ built: top }], body: [{ built: middle }], foot: [{ built: bottom }],
+        identity: root, keys: [],
       };
     }
     // 小窓: 見出し（h3）・本文（送れる）・選択肢のボタン
