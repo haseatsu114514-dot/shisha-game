@@ -1,5 +1,5 @@
-import { el } from "../core/util.js";
 import { modal } from "../core/ui.js";
+import { treeDom } from "../core/sheet-tree.js";
 import { config, state } from "../core/state.js";
 import { REGULATION, regulationFor } from "../craft/steps.js";
 import { voteStyleFrom } from "../core/vote-style.js";
@@ -12,14 +12,19 @@ import { CH4_JUDGE_WEIGHTS, CH4_SPEND, chapterFourJudges } from "../chapters/ch4
 
 const regionalGuestAnnounced = () => tournamentFinished(state, 2) || state?.chapter === 2 && state.phase === "tournament";
 
-export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
+export function ruleSheetPanel(chapter = state?.chapter || 1, options = {}) {
+  return treeDom(ruleSheetTree(chapter, options));
+}
+
+/** 規則の紙の中身の木（core/sheet-tree.js）。縦だけの時の小窓は、この木を縦のシートが直接描く（#5702）。 */
+export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = regionalGuestAnnounced() } = {}) {
   const regulation = chapter === state?.chapter ? regulationFor({ mode: "tournament" }) : REGULATION[chapter];
   const tournament = { 1: "SMOKE CROWN CUP", 2: "県大会", 3: "全国大会", 4: "HAZE: GRAND SMOKE" }[chapter] || "大会";
   const challenge = regulation?.label || (chapter === 4 ? "自由課題（最高の一台）" : "大会の課題を確認する。");
   const stock = chapter === 4
     ? "申請した葉は使い放題。ほかの葉は自分の在庫から持ち込む。"
     : "課題の葉は大会が用意し、好きなだけ使える。ほかの葉は自分の在庫から持ち込む。";
-  const article = (title, text) => el("section.rule-article", [el("h3", { text: title }), el("p", { text })]);
+  const article = (title, text) => ({ tag: "section", cls: "rule-article", children: [{ tag: "h3", text: title }, { tag: "p", text }] });
   const judging = chapter === 1 ? [ch1Judging()] : laterJudging(chapter, guestAnnounced);
   const legacyScore = chapter === 1 && judging[0] === "一台の総合点で順位を決める。";
   const craft = { 2: state?.flags?._ch2_tournament, 3: state?.flags?._ch3_tournament, 4: state?.flags?._ch4?.match }[chapter]?.craft;
@@ -30,19 +35,20 @@ export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced =
   const summary = legacyScore ? judging[0] : chapter === 1
     ? ch1JudgingSummary()
     : finalOnlyMatch(chapterMatch(chapter), chapter) ? FINAL_ONLY_SUMMARY : "準備・提供・二度の調整で投票。総得票で順位が決まる。";
-  return el("article.rule-sheet", { dataset: { test: "rule-sheet", chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, [
-    el("p.rule-sheet-eyebrow", { text: tournament }),
+  // 進行の4つ（ol）は横に並ぶ（row）。細則（details）は縦のシートでも、見出しを押すと開く
+  return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
+    { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
     article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge),
     article("材料", stock + "事前に練習した葉ほど手に馴染む。"),
-    el("section.rule-article", [el("h3", { text: "一台の進行" }),
-      el("ol.rule-course", ["制作", "提供", "調整", "再調整"].map(text => el("li.rule-stop", { text }))),
-    ]),
+    { tag: "section", cls: "rule-article", children: [{ tag: "h3", text: "一台の進行" },
+      { tag: "ol", cls: "rule-course", row: true, children: ["制作", "提供", "調整", "再調整"].map(text => ({ tag: "li", cls: "rule-stop", text })) },
+    ] },
     judging && article("審査", summary),
-    judging && !legacyScore && el("details.rule-fine-print", [
-      el("summary", { text: "投票の細則" }), el("h3", { text: "第四条　審査" }),
-      ...judging.map(text => el("p", { text })),
-    ]),
-  ]);
+    judging && !legacyScore && { tag: "details", cls: "rule-fine-print", children: [
+      { tag: "summary", text: "投票の細則" }, { tag: "h3", text: "第四条　審査" },
+      ...judging.map(text => ({ tag: "p", text })),
+    ] },
+  ] };
 }
 
 const focusText = Object.entries(SAKURAI.focus).map(([id, f]) => `${{ uezono: "上園", dr_charcoal: "チャコール博士", sensu: "千翠" }[id]}は${f.detail}`).join("、");
@@ -142,9 +148,14 @@ function laterJudging(chapter, guestAnnounced) {
   return null;
 }
 
-export const openRuleSheet = () => modal({
-  title: "大会の規則",
-  className: "rule-sheet-modal",
-  body: ruleSheetPanel(),
-  options: [{ label: "閉じる", value: true, primary: true, test: "rule-sheet-close" }],
-});
+// 縦だけの時は横の紙を作らず、中身の木を縦のシートへ渡す（#5702）。小窓の本文は横に並ぶ箱（bodyRow）だった
+export const openRuleSheet = () => {
+  const tree = ruleSheetTree();
+  return modal({
+    title: "大会の規則",
+    className: "rule-sheet-modal",
+    body: () => treeDom(tree),
+    verticalSheet: { tree, bodyRow: true },
+    options: [{ label: "閉じる", value: true, primary: true, test: "rule-sheet-close" }],
+  });
+};

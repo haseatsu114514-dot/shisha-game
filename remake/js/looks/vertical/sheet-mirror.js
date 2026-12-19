@@ -504,10 +504,12 @@ export function createSheetMirror(shell) {
   }
   // 縦だけの時の設定など（core/ui.js の modal の verticalSheet）。写しが元の小窓（scenes/title.js の openConfig）から
   // 作っていた物と同じ部品・同じクラスで組む。部品は開くたびに1回だけ作り、押した後の状態（ON/OFF・選んだ段・つまみ）は描くたびに中身から合わせる。
-  // セーブの引っ越し（scenes/save-transfer.js）は、行の代わりに中身の木（tree）を渡す。木の1つは
-  //   { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, attrs?, readOnly?, value?, input? }
-  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所、textarea は入力欄、span は文の中（row: 横に並べる箱）、
-  // ほかは縦の箱にする。text・disabled・readOnly・value は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか）
+  // セーブの引っ越し（scenes/save-transfer.js）・規則の紙（scenes/rule-sheet.js）は、行の代わりに中身の木（tree・core/sheet-tree.js）を渡す。
+  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, attrs?, readOnly?, value?, input?, open? }
+  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所、textarea は入力欄、span は文の中、
+  // details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、ほかは箱にする（row: 横に並べる）。
+  // text・disabled・readOnly・value は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか）。
+  // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
   const forms = new WeakMap();
   function formNodes(model) {
     let built = forms.get(model);
@@ -578,9 +580,18 @@ export function createSheetMirror(shell) {
           // 打っている間は書き戻さない
           refresh.push(() => { const value = item.value(); if (document.activeElement !== node && node.value !== value) node.value = value; });
           return node;
+        } else if (item.tag === "details") {
+          // 写しは閉じた details の中身（summary 以外）を写さず、summary を押すと元の details が開いた
+          const [summary, ...rest] = item.children.filter(Boolean);
+          let open = !!item.open;
+          node = part("div", "blk", `rs-blk rs-col${cls}`, attrs);
+          const head = treeNode({ ...summary, tag: "button", run: () => { open = !open; } });
+          const inner = rest.map(treeNode);
+          refresh.push(() => { const want = open ? [head, ...inner] : [head]; if (node.childNodes.length !== want.length) node.replaceChildren(...want); });
+          return node;
         } else if (level) node = part("div", "h", `rs-h rs-h${Math.min(Number(level), 4)}${cls}`, attrs);
         else if (item.tag === "span") node = item.row ? part("span", "blk", `rs-blk rs-row rs-inline${cls}`, attrs) : part("span", "inl", `rs-inl${cls}`, attrs);
-        else node = part("div", "blk", `rs-blk rs-col${cls}`, attrs);
+        else node = part("div", "blk", `rs-blk rs-${item.row ? "row" : "col"}${cls}`, attrs);
         live(item.text, (value) => { if (value != null) node.textContent = clean(value); });
         // 空の物（出さない行の false・空の文字）は飛ばす
         if (item.children) node.append(...item.children.filter(Boolean).map(treeNode));
@@ -592,7 +603,7 @@ export function createSheetMirror(shell) {
       const actionClass = model.actionClass ? ` s-${model.actionClass}` : "";
       built = {
         head: [part("div", "h", "rs-h rs-h3", { text: clean(model.title) })],
-        body: [part("div", "blk", "rs-blk rs-col s-modal-body", {}, model.tree ? rows : [part("div", "blk", `rs-blk rs-col s-${model.form}`, {}, rows)])],
+        body: [part("div", "blk", `rs-blk rs-${model.bodyRow ? "row" : "col"} s-modal-body`, {}, model.tree ? rows : [part("div", "blk", `rs-blk rs-col s-${model.form}`, {}, rows)])],
         foot: model.actions.map((action) => {
           const node = part("button", "btn", `rs-btn rs-col s-btn${actionClass}${action.primary ? " s-primary" : ""}`,
             { type: "button", ...sheetTest(action.test), text: clean(action.label), onclick: pressed(action.run) });
