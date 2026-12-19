@@ -3339,14 +3339,13 @@ await suite(suiteName, async (runCheck) => {
       guard: document.documentElement.dataset.rotateGuard || "", hud: document.querySelector(".vt-hud").childElementCount,
     }));
     assert.deepEqual(shell, { layout: "full", hint: "none", guard: "", hud: 0 }, "the craft scene fills the shell, without the rotate hint or the date and money");
-    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札→決定を順に明るく抜く（本編は札を出す前なので、外枠は決める前の札を見せる）
+    // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（決定を指す段は、閉じた後の一言と同じなので省いた・TRIM11）（本編は札を出す前なので、外枠は決める前の札を見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     const live = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const packSpots = [
       { target: ".vtc-pack-vessel", say: "ハガルは葉を入れる器、ボウルとも呼ぶ", live },
       { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感に、詰め方が加わる", live },
-      { target: ".vtc-card", say: "ふんわりなら軽く、密にすると重くなる", live },
-      { target: t("vt-pack-ok"), say: "見比べて決めろ。迷ったらノーマルだ", last: true },
+      { target: ".vtc-card", say: "ふんわりなら軽く、密にすると重くなる", live, last: true },
     ];
     for (const [i, spot] of packSpots.entries()) {
       if (i) await nextSpot(page);
@@ -3355,7 +3354,7 @@ await suite(suiteName, async (runCheck) => {
     // 最後の段は「やってみる」で閉じる（ほかを押しても段のまま。本編の説明も開いたまま）
     await nextSpot(page);
     await page.waitForTimeout(150);
-    assert.deepEqual(await page.evaluate(() => [document.querySelector('[data-test="vt-craft-tut"]').dataset.index, document.querySelector("#screen .bench .bench-guide").open]), ["4", true]);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('[data-test="vt-craft-tut"]').dataset.index, document.querySelector("#screen .bench .bench-guide").open]), ["3", true]);
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     // 本編が札を出し、外枠の札がその写しになるまで待つ（説明の間の決める前の札は、本編の札が出ると作り直す）
@@ -3433,19 +3432,17 @@ await suite(suiteName, async (runCheck) => {
       const { runSteamTimer } = await import("./js/craft/timer.js");
       window.timerRun = runSteamTimer(window.vtCraft).then(() => { window.timerDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
     });
-    // 初回の説明: タイマーの絵と液晶→分・秒→早見→温度計→スタートを順に明るく抜く
+    // 初回の説明: タイマーの絵と液晶→早見→温度計を順に明るく抜く（分・秒とスタートの段は省いた・TRIM10）
     await page.locator(t("vt-craft-tut")).waitFor();
     const timerLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const timerSpots = (thermo) => [
       { target: ".vtc-ktimer", say: "葉全体に熱をなじませる工程だ", live: timerLive },
-      { target: ".vtc-t-min, .vtc-t-sec", say: "分は1分、秒は10秒ずつ", live: timerLive },
       { target: ".vtc-presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" },
-      { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て、3〜10分の範囲で時間を決めろ", live: timerLive },
-      { target: t("vt-timer-start"), say: "時間を決めたら、スタートだ", last: true },
+      { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て、3〜10分の範囲で時間を決めろ", live: timerLive, last: true },
     ];
     for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
-      await expectSpot(page, { index: i + 1, count: 5, ...spot });
+      await expectSpot(page, { index: i + 1, count: 3, ...spot });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open && document.querySelector('#screen [data-test="timer-start"]'));
@@ -3483,7 +3480,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
     for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
-      await expectSpot(page, { index: i + 1, count: 5, ...spot });
+      await expectSpot(page, { index: i + 1, count: 3, ...spot });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
@@ -3930,13 +3927,10 @@ await suite(suiteName, async (runCheck) => {
     const pullGuide = [
       "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
       "真ん中は温度をキープ、中央の少し左で下げ、少し右で上げられる",
-      "金色の目盛りは白金だ、止めれば一口で虹に近い適温になる",
-      "星のついた虹の目盛りで止めれば、一口で最適温に届く",
+      "星の虹で止めれば一口で最適温、金色の白金でも虹に近い温度だ",
       "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
-      "提供には最低2口、温度が合ったら2口で出すのが理想だ",
-      "虹に入ったら「提供」で終えろ。一番だ",
+      "虹に入ったら2口で「提供」が一番だ、3口目から評価は少し下がる",
       "蒸らしで被弾すると暴走マスが出て、止めると温度が乱れ葉が傷む",
-      "3口目から評価が少し下がり、吸いすぎると葉も傷む",
     ];
     for (const [i, say] of pullGuide.entries()) {
       if (i) await nextSpot(page);
@@ -4806,7 +4800,6 @@ await suite(suiteName, async (runCheck) => {
       { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて、配置を選べ", live: holesLive },
       { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ", live: holesLive },
       { target: t("vt-holes-poke"), say: "金色で離せ。押す長さを揃えるんだ", live: holesLive },
-      { target: t("vt-holes-count"), say: "左下は開けた穴の数だ。外した目印には穴が開かないぞ", live: holesLive },
       { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
@@ -5072,8 +5065,7 @@ await suite(suiteName, async (runCheck) => {
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive },
-      { target: ".vtc-coal", say: "炭がフラッシュしたらタッチしろ。三つとも焼くぞ", last: true },
+      { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive, last: true },
     ];
     const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
