@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>シーシャ制作パートの流れ（X投稿用）</title>
+<style>
+@font-face { font-family: "SG"; src: url("../../remake/fonts/NotoSansJP-Medium.woff2") format("woff2"); font-weight: 100 599; }
+@font-face { font-family: "SG"; src: url("../../remake/fonts/NotoSansJP-Bold.woff2") format("woff2"); font-weight: 600 900; }
+@font-face { font-family: "SM"; src: url("../../remake/fonts/ZenOldMincho-Name-Bold.woff2") format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "ST"; src: url("../../remake/fonts/Title-Bold.woff2") format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "SE"; src: url("../../promo/fonts/CormorantGaramond-Promo-Italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; }
+
+:root {
+  --gold: #f2cf8a; --gold-hi: #ffe7b0; --gold-dk: #a97a3a;
+  --ink: #f7f0e3; --sub: #cdbfa9; --night: #0c0914; --line: rgba(242, 207, 138, .35);
+  --fire: #ff8a3d; --rain: linear-gradient(90deg, #ff6b6b, #ffd36b, #7dffa0, #6bd8ff, #b78bff);
+  --IMG: "../../remake/img/";
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; color: var(--ink); }
+.slide { position: relative; width: 1080px; height: 1350px; overflow: hidden; margin: 0 auto 40px; background: var(--night); }
+.bg { position: absolute; inset: 0; background:
+  radial-gradient(ellipse 70% 45% at 85% 0%, rgba(255, 160, 70, .28), transparent 70%),
+  radial-gradient(ellipse 70% 50% at 0% 100%, rgba(140, 80, 255, .26), transparent 70%),
+  linear-gradient(180deg, #160f22 0%, #0b0812 55%, #07050b 100%); }
+.bg-photo { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .22; filter: blur(3px) saturate(1.1); }
+.smoke { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(ellipse 40% 12% at 30% 22%, rgba(255, 255, 255, .05), transparent 70%),
+  radial-gradient(ellipse 35% 10% at 70% 60%, rgba(255, 255, 255, .04), transparent 70%); }
+.frame { position: absolute; inset: 18px; border: 2px solid var(--line); border-radius: 22px; pointer-events: none; }
+.tag { position: absolute; right: 44px; bottom: 30px; font-size: 26px; color: var(--sub); letter-spacing: .04em; font-weight: 700; }
+
+/* ---------- 1枚目：流れ図 ---------- */
+.s1 .head { position: absolute; left: 56px; top: 46px; width: 700px; }
+.s1 .logo { width: 300px; display: block; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6)); }
+.s1 .kicker { margin-top: 14px; font-size: 30px; font-weight: 700; color: var(--gold); letter-spacing: .12em; }
+.s1 h1 { margin: 2px 0 0; font-family: "SM", serif; font-size: 78px; white-space: nowrap; line-height: 1.08; letter-spacing: .02em; font-weight: 700;
+  background: linear-gradient(180deg, #fff6df, #f2cf8a 60%, #c8914a); -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .55)); }
+.s1 .lead { margin-top: 8px; font-size: 32px; font-weight: 700; color: var(--ink); }
+.s1 .lead b { color: var(--gold-hi); }
+.s1 .hajime { position: absolute; right: -10px; top: 18px; width: 400px; height: 372px; overflow: hidden; }
+.s1 .hajime img { width: 820px; position: absolute; top: -70px; left: -215px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .6)); }
+.s1 .hajime::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--night)); }
+.s1 .start { position: absolute; right: 250px; top: 300px; font-family: "SE", serif; font-style: italic; font-size: 34px; color: var(--gold-hi); letter-spacing: .06em;
+  text-shadow: 0 2px 10px rgba(255, 170, 70, .8); transform: rotate(-6deg); }
+
+.s1 .flow { position: absolute; left: 40px; right: 40px; top: 376px; display: grid; gap: 12px; }
+.s1 .row { position: relative; display: grid; grid-template-columns: 96px 1fr 210px; align-items: center; height: 118px; padding: 0 16px 0 14px;
+  border-radius: 20px; background: linear-gradient(90deg, rgba(40, 30, 55, .92), rgba(24, 18, 34, .88)); border: 2px solid rgba(242, 207, 138, .28);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.s1 .row + .row::before { content: ""; position: absolute; left: 60px; top: -14px; width: 4px; height: 16px; background: var(--gold); border-radius: 2px; opacity: .8; }
+.s1 .num { width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center; font-family: "ST", "SG", sans-serif; font-size: 36px; font-weight: 800;
+  color: #2a1a08; background: radial-gradient(circle at 35% 30%, #fff3cf, #f2cf8a 55%, #b9823f); box-shadow: 0 0 0 4px rgba(242, 207, 138, .25); }
+.s1 .txt { min-width: 0; }
+.s1 .name { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+.s1 .name b { font-size: 44px; font-weight: 800; letter-spacing: .02em; }
+.s1 .name small { font-size: 26px; font-weight: 700; color: var(--sub); }
+.s1 .chg { margin-top: 4px; font-size: 29px; font-weight: 700; color: var(--gold-hi); white-space: nowrap; }
+.s1 .chg::before { content: "▶ "; color: var(--fire); font-size: 24px; }
+.s1 .rk { position: relative; height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.s1 .rk img { display: block; height: 92px; }
+.s1 .rk .arrow { font-size: 22px; color: var(--sub); margin: 0 2px; }
+.s1 .rk.dim img { height: 80px; opacity: .6; }
+.s1 .row.serve { height: 92px; }
+.s1 .row.serve .name b { font-size: 38px; }
+.s1 .row.last { height: 206px; align-items: start; padding-top: 14px; border: 3px solid rgba(255, 220, 150, .85);
+  background: linear-gradient(90deg, rgba(70, 36, 90, .95), rgba(30, 20, 50, .92)); box-shadow: 0 0 34px rgba(255, 150, 255, .35), 0 6px 18px rgba(0, 0, 0, .5); }
+.s1 .row.last .chg { font-size: 32px; color: #fff; text-shadow: 0 0 12px rgba(255, 140, 255, .8); }
+.s1 .row.last .rk { overflow: visible; }
+.s1 .sss { position: absolute; right: -14px; top: 50%; width: 350px; transform: translateY(-50%) rotate(-4deg); z-index: 3;
+  filter: drop-shadow(0 0 18px rgba(255, 120, 255, .9)) drop-shadow(0 0 40px rgba(120, 220, 255, .6)); }
+.s1 .burst { position: absolute; right: -40px; top: 50%; width: 400px; height: 400px; transform: translate(0, -50%); z-index: 2; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 230, 160, .55) 0 4deg, transparent 4deg 16deg);
+  -webkit-mask: radial-gradient(circle, transparent 20%, #000 32%, transparent 68%); mask: radial-gradient(circle, transparent 20%, #000 32%, transparent 68%); }
+.s1 .climb { display: flex; align-items: center; gap: 0; margin: 6px 0 2px -4px; }
+.s1 .climb img { height: 82px; margin: -9px -8px; }
+
+.s1 .climb i { font-style: normal; color: #ffd2ff; font-size: 30px; margin: 0 4px; font-weight: 800; }
+.s1 .climb em { font-style: normal; font-size: 24px; color: #ffd2ff; font-weight: 800; margin-left: 10px; letter-spacing: .04em; }
+.s1 .row.last .num { margin-top: 50px; }
+
+.s1 .foot { position: absolute; left: 40px; right: 40px; bottom: 18px; height: 140px; }
+.s1 .sumi { position: absolute; left: -6px; bottom: -18px; width: 190px; height: 146px; overflow: hidden; }
+.s1 .sumi img { width: 440px; position: absolute; left: -120px; top: -30px; }
+.s1 .bubble { position: absolute; background: #fbf4e6; color: #2a1d10; border-radius: 22px; padding: 12px 22px; font-weight: 800; font-size: 30px; line-height: 1.35;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .5); white-space: nowrap; }
+.s1 .bubble small { display: block; font-size: 22px; color: #7a5b33; font-weight: 700; }
+.s1 .foot .b-sumi { left: 196px; top: 34px; }
+.s1 .foot .b-sumi::before { content: ""; position: absolute; left: -16px; top: 40px; border: 10px solid transparent; border-right: 16px solid #fbf4e6; border-left: 0; }
+.s1 .pakki { position: absolute; right: 150px; bottom: -14px; width: 150px; }
+.s1 .foot .b-pakki { right: 300px; top: 0; background: #fff; }
+.s1 .foot .b-pakki::after { content: ""; position: absolute; right: -16px; top: 40px; border: 10px solid transparent; border-left: 16px solid #fff; border-right: 0; }
+.s1 .tag { right: 46px; bottom: 34px; }
+
+/* 実画面から切り出したランク札（暗い背景を、行の暗さに溶かす） */
+.badge { display: block; mix-blend-mode: screen; -webkit-mask: radial-gradient(ellipse 58% 56% at 50% 50%, #000 50%, transparent 96%); mask: radial-gradient(ellipse 58% 56% at 50% 50%, #000 50%, transparent 96%); }
+
+/* ---------- 2枚目以降：工程ごと ---------- */
+.rail { position: absolute; left: 40px; right: 40px; top: 36px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.rail span { position: relative; text-align: center; font-size: 24px; font-weight: 800; color: rgba(255, 255, 255, .42); padding-bottom: 14px; letter-spacing: .02em; white-space: nowrap; }
+.rail span::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+.rail span.done { color: rgba(242, 207, 138, .7); }
+.rail span.done::after { background: rgba(242, 207, 138, .55); }
+.rail span.now { color: var(--gold-hi); }
+.rail span.now::after { background: linear-gradient(90deg, #ffe7b0, #f2a54a); box-shadow: 0 0 12px rgba(255, 180, 90, .9); }
+.st-head { position: absolute; left: 48px; right: 48px; top: 112px; display: flex; align-items: center; gap: 26px; height: 120px; }
+.st-num { font-family: "ST", "SG", sans-serif; font-size: 112px; font-weight: 800; line-height: 1; letter-spacing: -.02em;
+  background: linear-gradient(180deg, #fff3cf, #f2cf8a 55%, #b9823f); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .5)); }
+.st-title { min-width: 0; }
+.st-title h2 { margin: 0; font-family: "SM", serif; font-size: 66px; line-height: 1.1; font-weight: 700; color: #fff6e3; white-space: nowrap; text-shadow: 0 3px 0 rgba(0, 0, 0, .5); }
+.st-title h2 small { font-family: "SG", sans-serif; font-size: 34px; font-weight: 800; color: var(--gold); margin-left: 14px; }
+.st-title p { margin: 6px 0 0; font-size: 30px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+.st-rank { margin-left: auto; text-align: center; flex: none; }
+.st-rank .badge { height: 118px; margin: -8px 0 -6px; }
+.st-rank small { display: block; font-size: 22px; font-weight: 800; color: var(--sub); letter-spacing: .06em; }
+.phones { position: absolute; left: 34px; right: 34px; top: 252px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.ph { min-width: 0; }
+.cap { height: 138px; }
+.cap b { display: inline-flex; align-items: center; gap: 10px; padding: 5px 18px 6px 8px; border-radius: 999px; font-size: 30px; font-weight: 800; color: #24170a;
+  background: linear-gradient(180deg, #ffeec7, #f2cf8a); box-shadow: 0 3px 10px rgba(0, 0, 0, .5); }
+.cap b i { font-style: normal; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #24170a; color: var(--gold-hi); font-size: 22px; }
+.cap p { margin: 8px 2px 0; font-size: 26px; line-height: 1.32; font-weight: 700; color: var(--ink); }
+.cap p em { font-style: normal; color: var(--gold-hi); }
+.shot { position: relative; width: 100%; aspect-ratio: 780 / 1688; border-radius: 26px; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 3px #2a2233, 0 0 0 5px rgba(242, 207, 138, .55), 0 16px 34px rgba(0, 0, 0, .65); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot .ring { position: absolute; border: 4px solid #ffd76e; border-radius: 18px; box-shadow: 0 0 0 3px rgba(0, 0, 0, .45), 0 0 18px rgba(255, 200, 90, .9); }
+.duo { display: grid; gap: 18px; }
+.shot.crop { aspect-ratio: auto; height: 340px; }
+.shot.crop img { height: auto; object-fit: initial; }
+.shot.crop em { position: absolute; left: 12px; top: 50px; font-style: normal; font-family: "ST", "SG", sans-serif; font-size: 40px; font-weight: 800; color: #fff; padding: 2px 16px; border-radius: 14px; background: rgba(20, 10, 30, .72); border: 2px solid rgba(255, 215, 140, .7); }
+.shot.crop.hot em { color: #ffe3ff; border-color: #ff9cf2; box-shadow: 0 0 18px rgba(255, 120, 240, .8); }
+.chgbox { position: absolute; left: 34px; right: 34px; bottom: 24px; padding: 18px 30px 20px; border-radius: 24px;
+  background: linear-gradient(180deg, rgba(48, 34, 22, .95), rgba(28, 20, 14, .95)); border: 2px solid rgba(242, 207, 138, .6); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+.chgbox h3 { margin: 0 0 8px; font-size: 28px; font-weight: 800; color: var(--gold); letter-spacing: .14em; }
+.chgbox ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.chgbox li { font-size: 30px; font-weight: 700; line-height: 1.36; color: var(--ink); }
+.chgbox li::before { content: "▶"; color: var(--fire); font-size: 22px; margin-right: 10px; vertical-align: 3px; }
+.chgbox li b { color: var(--gold-hi); font-weight: 800; }
+.st .tag { bottom: auto; top: 112px; right: 52px; }
+
+/* ---------- ランク ---------- */
+.s8 h2 { position: absolute; left: 50px; top: 52px; margin: 0; font-family: "SM", serif; font-size: 70px; font-weight: 700; color: #fff6e3; text-shadow: 0 3px 0 rgba(0, 0, 0, .5); white-space: nowrap; }
+.s8 h2 small { display: block; font-family: "SG", sans-serif; font-size: 30px; font-weight: 800; color: var(--gold); letter-spacing: .12em; margin-bottom: 4px; }
+.s8 .big { position: absolute; left: 40px; top: 230px; width: 560px; height: 640px; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 0 0 3px #2a2233, 0 0 0 6px rgba(255, 200, 255, .7), 0 0 50px rgba(200, 120, 255, .6), 0 18px 40px rgba(0, 0, 0, .7); }
+.s8 .big img { width: 100%; display: block; }
+.s8 .ladder { position: absolute; right: 36px; top: 218px; width: 420px; display: grid; gap: 2px; }
+.s8 .lv { display: grid; grid-template-columns: 170px 1fr; align-items: center; height: 116px; }
+.s8 .lv .badge { height: 116px; justify-self: center; }
+.s8 .lv span { font-size: 27px; font-weight: 800; color: var(--sub); line-height: 1.25; }
+.s8 .lv span b { display: block; font-size: 22px; color: rgba(255, 255, 255, .45); letter-spacing: .06em; }
+.s8 .lv.top { height: 150px; }
+.s8 .lv.top .badge { height: 150px; }
+.s8 .lv.top span { color: #fff; text-shadow: 0 0 12px rgba(255, 140, 255, .8); }
+.s8 .lv.hot span { color: var(--gold-hi); }
+.s8 .ladder::before { content: ""; position: absolute; left: 82px; top: 40px; bottom: 40px; width: 6px; border-radius: 3px;
+  background: linear-gradient(180deg, #ff9cff, #7fe0ff 18%, #ffd36b 40%, #b78bff 58%, #6ba6ff 72%, #9fb4c8 86%, #888); opacity: .5; z-index: -1; }
+.s8 .note { position: absolute; left: 40px; top: 900px; width: 560px; }
+.s8 .note .txt { position: relative; padding: 20px 28px; border-radius: 24px;
+  background: linear-gradient(180deg, rgba(48, 34, 22, .95), rgba(28, 20, 14, .95)); border: 2px solid rgba(242, 207, 138, .6); }
+.s8 .note .txt p { margin: 0; font-size: 29px; line-height: 1.5; font-weight: 700; }
+.s8 .note .txt p b { color: var(--gold-hi); }
+.s8 .pk { position: absolute; left: 34px; bottom: 0; width: 280px; height: 268px; overflow: hidden; }
+.s8 .pk img { position: absolute; width: 320px; left: -20px; top: -70px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6)); }
+.s8 .ladder-h { position: absolute; right: 44px; top: 176px; font-size: 24px; font-weight: 800; color: var(--sub); letter-spacing: .08em; }
+.s8 .b-pakki { position: absolute; left: 330px; bottom: 96px; background: #fff; color: #222; border-radius: 22px; padding: 10px 22px; font-weight: 800; font-size: 30px; box-shadow: 0 6px 16px rgba(0, 0, 0, .5); white-space: nowrap; }
+.s8 .b-pakki small { display: block; font-size: 22px; color: #666; }
+.s8 .s8tag { right: 44px; bottom: 34px; }
+.s8 .b-pakki::after { content: ""; position: absolute; left: -16px; top: 40px; border: 10px solid transparent; border-right: 16px solid #fff; border-left: 0; }
+.s8 .b-pakki em { display: block; font-style: normal; font-size: 22px; color: #8a6a9a; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 1枚目：流れ図 -->
+<section class="slide s1" id="s1">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.16"></div>
+  <div class="smoke"></div>
+  <div class="hajime"><img src="../../remake/img/sprites/characters/hajime/chr_hajime_excited.webp" alt=""></div>
+  <div class="head">
+    <img class="logo" src="../../promo/img/logo.webp" alt="水煙前線 -EN:CODE-">
+    <div class="kicker">シーシャ制作パート</div>
+    <h1>一台ができるまで</h1>
+    <div class="lead">6つの工程で、<b>一台を仕上げる</b></div>
+  </div>
+  <div class="start">Shisha Make Start!</div>
+
+  <div class="flow">
+    <div class="row">
+      <div class="num">01</div>
+      <div class="txt"><div class="name"><b>パッキング</b><small>水入れ・配合・詰め・穴あけ</small></div>
+        <div class="chg">吸い感と、狙う温度が決まる</div></div>
+      <div class="rk dim"><img class="badge" src="shots/badge-D.webp" alt="D"><span class="arrow">›</span><img class="badge" src="shots/badge-C.webp" alt="C"></div>
+    </div>
+    <div class="row">
+      <div class="num">02</div>
+      <div class="txt"><div class="name"><b>炭焼き</b><small>光った瞬間にタッチ</small></div>
+        <div class="chg">火の強さと安定が決まる</div></div>
+      <div class="rk"><img class="badge" src="shots/badge-B.webp" alt="B"></div>
+    </div>
+    <div class="row">
+      <div class="num">03</div>
+      <div class="txt"><div class="name"><b>蒸らし</b><small>時間を決めて、雑念をよける</small></div>
+        <div class="chg">吸い出しを始める温度が決まる</div></div>
+      <div class="rk"><img class="badge" src="shots/badge-B.webp" alt="B"></div>
+    </div>
+    <div class="row">
+      <div class="num">04</div>
+      <div class="txt"><div class="name"><b>吸い出し</b><small>針を止めて、温度を上げ下げ</small></div>
+        <div class="chg">「虹」の温度に入れて仕上げる</div></div>
+      <div class="rk"><img class="badge" src="shots/badge-B.webp" alt="B"></div>
+    </div>
+    <div class="row serve">
+      <div class="num">05</div>
+      <div class="txt"><div class="name"><b>提供</b><small>審査員のテーブルへ</small></div></div>
+      <div class="rk"></div>
+    </div>
+    <div class="row last">
+      <div class="num">06</div>
+      <div class="txt"><div class="name"><b>調整 ×2</b><small>炭を替えて、もう一度「虹」へ</small></div>
+        <div class="climb"><img class="badge" src="shots/badge-A.webp" alt="A"><i>›</i><img class="badge" src="shots/badge-S.webp" alt="S"><i>›</i><img class="badge" src="shots/badge-SS.webp" alt="SS"><i>›</i></div>
+        <div class="chg">ランクが一気に跳ね上がる！</div></div>
+      <div class="rk"></div>
+      <div class="burst"></div>
+      <img class="sss" src="../../remake/img/ui/craft-rank/rank-SSS.webp" alt="SSS">
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="sumi"><img src="../../remake/img/sprites/characters/sumi/chr_sumi_smile.webp" alt=""></div>
+    <div class="bubble b-sumi"><small>スミさん</small>客が満足したなら、それでいい</div>
+  </div>
+  <div class="tag">#水煙前線</div>
+</section>
+
+<section class="slide st" id="s2">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
+  <div class="rail"><span class="now">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span><span class="">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">01</div>
+    <div class="st-title"><h2>パッキング<small>前半</small></h2><p>水を入れ、葉を選んで、ボウルに詰める</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-D.webp" alt="ランクD"><small>ここでランクD</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>水入れ</b><p>長押しで注いで、<br><em>点線の間</em>で止める</p></div>
+      <div class="shot"><img src="shots/water.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>配合</b><p>葉は合計<em>12g</em>。<br>大会は課題の葉も入れる</p></div>
+      <div class="shot"><img src="shots/mix.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>詰め</b><p>ふんわり／ノーマル／<br>デンスパック</p></div>
+      <div class="shot"><img src="shots/pack.webp" alt=""></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>水の量</b> → 吸い感（重い・普通・軽い）</li><li><b>配合</b> → 温度計の「狙う温度帯」</li><li><b>詰め方</b> → 吸い感と、温まりやすさ・葉の持ち</li></ul></div>
+</section>
+
+<section class="slide st" id="s3">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
+  <div class="rail"><span class="now">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span><span class="">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">01</div>
+    <div class="st-title"><h2>パッキング<small>後半</small></h2><p>アルミに穴をあける。ここはリズム勝負</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-C.webp" alt="ランクC"><small>D → C</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>配置</b><p>穴の数で、<br>吸い感と熱が変わる</p></div>
+      <div class="shot"><img src="shots/holes-choose.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>刺す</b><p>回る針が<em>◆</em>に重なった<br>瞬間に押す</p></div>
+      <div class="shot"><img src="shots/holes-mid.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>結果</b><p>ぴったり揃うと、<br><em>配信コメント</em>が沸く</p></div>
+      <div class="shot"><img src="shots/holes-result.webp" alt=""></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>穴の数</b> → 多いほど軽く、少ないほど重い</li><li><b>穴が少ない</b> → 熱がこもりやすい</li><li><b>押すタイミングと長さ</b> → 穴の揃い（点数）</li></ul></div>
+</section>
+
+<section class="slide st" id="s4">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
+  <div class="rail"><span class="done">パッキング</span><span class="now">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span><span class="">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">02</div>
+    <div class="st-title"><h2>炭焼き<small></small></h2><p>コンロで炭を焼いて、いちばんいい瞬間に取る</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-B.webp" alt="ランクB"><small>C → B</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>焼く</b><p>炭が少しずつ<br>赤くなっていく</p></div>
+      <div class="shot"><img src="shots/heat.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>取る</b><p>光った瞬間にタッチで<br><em>EXCELLENT</em></p></div>
+      <div class="shot"><img src="shots/heat-flash.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>結果</b><p>3個とも取り頃なら<br>満点</p></div>
+      <div class="shot"><img src="shots/heat-result.webp" alt=""></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>取るタイミング</b> → 火の強さ・安定・焦げやすさ</li><li><b>早すぎ</b>は火が弱く、<b>待ちすぎ</b>は焼けすぎ</li><li>ランクの色が変わり始める（C → B）</li></ul></div>
+</section>
+
+<section class="slide st" id="s5">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
+  <div class="rail"><span class="done">パッキング</span><span class="done">炭焼き</span><span class="now">蒸らし</span><span class="">吸い出し</span><span class="">提供</span><span class="">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">03</div>
+    <div class="st-title"><h2>蒸らし<small></small></h2><p>時間を決めて、待つ間は心の「雑念」をよける</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-B.webp" alt="ランクB"><small>ランクB</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>時間を決める</b><p>3〜10分。温度計に<br>仕上がりの目安が出る</p></div>
+      <div class="shot"><img src="shots/steam-timer.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>雑念をよける</b><p>ハートを動かして、<br>飛んでくる雑念をかわす</p></div>
+      <div class="shot"><img src="shots/dodge.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>結果</b><p>一度も当たらなければ<br><em>「無心」</em></p></div>
+      <div class="shot"><img src="shots/dodge-result.webp" alt=""></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>蒸らし時間</b> → 吸い出しを始める温度（長いほど熱い）</li><li><b>雑念に当たる</b> → 次の吸い出しに「暴走マス」が出る</li></ul></div>
+</section>
+
+<section class="slide st" id="s6">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
+  <div class="rail"><span class="done">パッキング</span><span class="done">炭焼き</span><span class="done">蒸らし</span><span class="now">吸い出し</span><span class="now">提供</span><span class="">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">04</div>
+    <div class="st-title"><h2>吸い出し<small>→ 05 提供</small></h2><p>針を止めて一口。温度を「虹」に合わせる</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-B.webp" alt="ランクB"><small>ランクB</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>一口吸う</b><p>振れる針を止める。<br><em>赤</em>で温め、<em>青</em>で冷ます</p></div>
+      <div class="shot"><img src="shots/pull-1.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>温度が動く</b><p>温度計の▶が<br>「虹」に近づく</p></div>
+      <div class="shot"><img src="shots/pull-2.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>提供</b><p>虹に入れたら、<br>審査員のテーブルへ</p></div>
+      <div class="shot"><img src="shots/serve.webp" alt=""></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>止めた位置</b> → 温度が上がる・下がる（一度に5口まで）</li><li><b>「虹」の温度</b>で出すのが、いちばんの仕上がり</li></ul></div>
+</section>
+
+<section class="slide st" id="s7">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tournament_stage.webp'); opacity:.13"></div>
+  <div class="rail"><span class="done">パッキング</span><span class="done">炭焼き</span><span class="done">蒸らし</span><span class="done">吸い出し</span><span class="done">提供</span><span class="now">調整</span></div>
+  <div class="st-head">
+    <div class="st-num">06</div>
+    <div class="st-title"><h2>調整<small>×2</small></h2><p>時間がたつと煙が軽くなる。炭を替えて立て直す</p></div>
+    <div class="st-rank"><img class="badge" src="shots/badge-SS.webp" alt="ランクSS"><small>S → SS → SSS</small></div>
+  </div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>炭を替える</b><p>審査員の一言を聞いて、<br>替える炭の数を選ぶ</p></div>
+      <div class="shot"><img src="shots/care-choose.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>もう一度、虹へ</b><p>盤に出た<em>虹の星</em>で<br>針を止める</p></div>
+      <div class="shot"><img src="shots/care-rainbow.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>③</i>ランク急上昇</b><p>2回とも整えると、<br>一気に<em>SS・SSS</em>へ</p></div>
+      <div class="duo"><div class="shot crop"><img src="shots/rank-ss.webp" alt=""><em>SS</em></div><div class="shot crop hot"><img src="shots/rank-sss-c.webp" alt=""><em>SSS！</em></div></div></div></div>
+  <div class="chgbox"><h3>ここで変わる</h3><ul><li><b>替える炭の数</b> → 戻る温度（一気に替えると葉が傷む）</li><li><b>2回とも「虹」で戻す</b> → ランクが一気に跳ね上がる</li></ul></div>
+</section>
+
+<section class="slide s8" id="s8">
+  <div class="bg"></div>
+  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tournament_stage.webp'); opacity:.18"></div>
+  <h2><small>制作ランク</small>D から SSS まで</h2>
+  <div class="big"><img src="shots/rank-sss.webp" alt=""></div>
+  <div class="ladder"><div class="lv top"><img class="badge" src="shots/badge-SSS.webp" alt="SSS"><span><b>SSS</b>調整 2回目</span></div><div class="lv hot"><img class="badge" src="shots/badge-SS.webp" alt="SS"><span><b>SS</b>調整 2回目</span></div><div class="lv hot"><img class="badge" src="shots/badge-S.webp" alt="S"><span><b>S</b>調整 1回目</span></div><div class="lv "><img class="badge" src="shots/badge-A.webp" alt="A"><span><b>A</b>調整 1回目</span></div><div class="lv "><img class="badge" src="shots/badge-B.webp" alt="B"><span><b>B</b>炭焼き</span></div><div class="lv "><img class="badge" src="shots/badge-C.webp" alt="C"><span><b>C</b>穴あけ</span></div><div class="lv "><img class="badge" src="shots/badge-D.webp" alt="D"><span><b>D</b>水入れ</span></div></div>
+  <div class="note">
+    <div class="txt"><p>工程ごとの出来が、<br>ランクに<b>積み上がっていく</b>。<br>上がるたびに、画面の色も変わる。</p></div>
+  </div>
+  <div class="ladder-h">この一台の上がり方</div>
+  <div class="b-pakki"><small>パッキー</small>…………！<em>（いつもの実況が、止まった）</em></div>
+  <div class="pk"><img src="../../remake/img/sprites/characters/pakki/chr_pakki_surprise.webp" alt=""></div>
+  <div class="tag s8tag">#水煙前線</div>
+</section>
+
+</body>
+</html>
