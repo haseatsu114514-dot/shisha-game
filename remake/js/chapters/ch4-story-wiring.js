@@ -59,7 +59,7 @@ export const chapterFourNoorEveDate = value => {
 };
 
 // 前夜の「カフェ・オアシス。終わったら、ここ」「ミントティー、二つ用意しとく」の回収（#5260）。
-// 勝った時は千須が去った後、屋敷へ向かう前にカフェへ。負けた時はトングをしまった後、CONTINUE の前に写真が一枚。
+// 勝った時は千翠が去った後、屋敷へ向かう前にカフェへ。負けた時はトングをしまった後、CONTINUE の前に写真が一枚。
 const CH4_NOOR_STAR = Object.freeze({
   win: Object.freeze([
     { type: "bg", bg: "res://assets/backgrounds/bg_dubai_cafe_salim_day.png" },

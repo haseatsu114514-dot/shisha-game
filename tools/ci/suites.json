@@ -2438,7 +2438,7 @@
     },
     {
       "id": "ch1-votes-sakurai",
-      "title": "第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千須の最後の1点・方式の切替",
+      "title": "第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千翠の最後の1点・方式の切替",
       "kind": "quick",
       "run": ["node remake/test/ch1_votes_sakurai.mjs"]
     },

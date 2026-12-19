@@ -1,4 +1,4 @@
-// 第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千須の最後の1点・方式の切替。
+// 第1章の桜井式の審査（試作・SKR04）: 1回ごとの勝負・審査員の見る所・攻めの帯・千翠の最後の1点・方式の切替。
 import assert from "node:assert/strict";
 import { beginCh1Votes, castCh1Votes, ch1BeforeLastStandings, isSakuraiVotes, sakuraiMine, sakuraiRival, SAKURAI,
   CH1_JUDGES, CH1_CONTESTANTS, CH1_VOTE_VERSION, CH1_SAKURAI_VERSION } from "../js/craft/ch1-votes.js";
@@ -33,9 +33,9 @@ for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
   [{ heat: 70, pull: 65, care: [95, 96], attack: [1, 2, 3] }, 80, "hajime", [11, 8], [12, 8],
     "二度目の調整後の投票で、2位より4点多く取った。"],
   [{ heat: 70, pull: 65, care: [95, 100] }, 80, "naru", [9, 9], [10, 9],
-    "千須の最後の1点ではじめが首位に立った。"],
+    "千翠の最後の1点ではじめが首位に立った。"],
   [{ heat: 95, pull: 65, care: [99, 96] }, 90, "minto", [10, 9], [10, 10],
-    "千須の最後の1点で同点。判定ではじめが首位に立った。"],
+    "千翠の最後の1点で同点。判定ではじめが首位に立った。"],
 ]) {
   const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total }, "sakurai", false)));
   const saved = structuredClone(p);
@@ -85,11 +85,11 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
   const normal = views(BASE_STATS);
   const dense = views({ ...BASE_STATS, taste: BASE_STATS.taste + 14, draw: BASE_STATS.draw - 12, smoke: BASE_STATS.smoke - 5.4 });
   const fluffy = views({ ...BASE_STATS, taste: BASE_STATS.taste - 6, draw: BASE_STATS.draw + 12, smoke: BASE_STATS.smoke + 5.4, burnRisk: BASE_STATS.burnRisk + 5 });
-  assert(dense.uezono > normal.uezono && dense.sensu < normal.sensu, "デンスパックは味の上園に効き、煙の千須に響く");
-  assert(fluffy.sensu > normal.sensu && fluffy.uezono < normal.uezono && fluffy.dr_charcoal < normal.dr_charcoal, "ふんわりは煙の千須に効く");
+  assert(dense.uezono > normal.uezono && dense.sensu < normal.sensu, "デンスパックは味の上園に効き、煙の千翠に響く");
+  assert(fluffy.sensu > normal.sensu && fluffy.uezono < normal.uezono && fluffy.dr_charcoal < normal.dr_charcoal, "ふんわりは煙の千翠に効く");
   const rivalBest = (judge) => Math.max(...["naru", "adam", "minto"].map(id => sakuraiRival(id, judge, 1)));
-  assert(fluffy.sensu > rivalBest("sensu"), "ふんわりの一台は千須の1位を取れる");
-  assert(normal.sensu < rivalBest("sensu"), "ふつうの一台は千須の1位を取れない");
+  assert(fluffy.sensu > rivalBest("sensu"), "ふんわりの一台は千翠の1位を取れる");
+  assert(normal.sensu < rivalBest("sensu"), "ふつうの一台は千翠の1位を取れない");
   for (const judge of CH1_JUDGES) assert.equal(normal[judge], Math.round(Object.entries(SAKURAI.serve[judge])
     .reduce((n, [k, w]) => n + w * (k === "safety" ? 100 - BASE_STATS.burnRisk : k === "pull" ? 100 : BASE_STATS[k]), 0) * 100) / 100);
 }
@@ -110,7 +110,7 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
   const failed = craft({ attack: [3] }); failed.careHistory[1].failed = "burnt";
   assert.deepEqual(sakuraiMine(failed, 3), plain);
   // 満点なら攻めの帯を使わずに最終回の1位を取れる。
-  // 千須の最後の1点は、どちらでも、もう一口吸った台（はじめ）へ入る（#3916）。
+  // 千翠の最後の1点は、どちらでも、もう一口吸った台（はじめ）へ入る（#3916）。
   const center = match(craft());
   assert.equal(center.lastPoint, "hajime");
   assert.equal(center.picks[3].uezono.first, "hajime");
@@ -126,7 +126,7 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
 
 // 逆転: 出だしでつまずいても、後半を攻めれば勝てる（いままでの審査では前半で決まっていた）。
 {
-  // 千須の最後の1点がはじめへ入る（#3916）ので、調整を満点にすれば攻めずに届く。手本は調整97点の一台にする。
+  // 千翠の最後の1点がはじめへ入る（#3916）ので、調整を満点にすれば攻めずに届く。手本は調整97点の一台にする。
   const slip = craft({ heat: 70, pull: 100, care: [97, 97] });
   assert.notEqual(match(slip).result.rank, 1, "攻めなければ届かない");
   assert.equal(match(craft({ heat: 70, care: [97, 97], attack: [1, 2, 3] })).result.rank, 1, "攻めれば逆転できる");
@@ -212,7 +212,7 @@ for (const style of ["sakurai", "classic"]) {
     assert.equal(close.result.rows.reduce((a, b) => a + b.points, 0), 34);
     const [first, second] = close.result.rows;
     assert(first.points - second.points >= 1 && first.points - second.points <= 3, `${style}: 1位と2位は1〜3点差`);
-    assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千須の最後の1点ははじめへ");
+    assert.equal(close.votes.sensu.hajime, close.beforeLast.sensu.hajime + 1, "千翠の最後の1点ははじめへ");
   }
 }
 

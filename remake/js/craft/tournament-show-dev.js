@@ -3,7 +3,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // コンソールで __remake.dev.show("vote-2") など。※今のセーブを上書きする（main.js の開発用ジャンプと同じ）。
 //   vote-1 / vote-2 / vote-3 … 中間投票（票が入る進行）
 //   count / count-lose        … 結果発表のカウント（優勝のプチュン／敗北のパリン）
-//   final / final-lose        … 最後の投票（3人の最後の回の票 → 千須の最後の1点）
+//   final / final-lose        … 最後の投票（3人の最後の回の票 → 千翠の最後の1点）
 //   champion / lose           … 順位表の前の大見出しと順位表
 //   interval                  … 合間のアイキャッチと、中継の枠つきの会話
 //   result / result-lose      … カウント → 最後の投票 → 大見出し → 順位表を通しで

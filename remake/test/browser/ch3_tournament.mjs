@@ -195,7 +195,7 @@ await suite("ch3-tournament", async check => {
     assert.equal(before.flags._ch3_tournament.stage, "entry");
     assert.equal(before.flags._ch3_tournament.history.length, 0);
     assert.equal(before.tournament.lastRank, 1);
-    assert.match(await page.locator(t("entry")).innerText(), /千須・チャコール博士・エミル・上園/);
+    assert.match(await page.locator(t("entry")).innerText(), /千翠・チャコール博士・エミル・上園/);
     await page.locator(t("start")).click();
     await page.locator(t("ready")).waitFor();
     let state = await get(page);
