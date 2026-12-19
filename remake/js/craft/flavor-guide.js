@@ -85,7 +85,6 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "", l
       description ? el("p", { text: description }) : null,
       el("p", { text: "甘い香り・お菓子感は香りの系統。感じる甘さは配合と加熱で変わります。" }),
       thermal ? el("p", { dataset: { test: "shop-flavor-guide" }, text: `${makerLabel || thermal.makerLabel} ／ 適温幅：${know.width || "熟練度★3で分かる"}` }) : null,
-      know.compatibilityHint ? el("p", { dataset: { test: "flavor-compatibility-hint" }, text: know.compatibilityHint }) : null,
       know.trait ? el("p", { text: know.trait }) : null,
       know.life ? el("p", { dataset: { test: "flavor-life" }, text: `葉の持ち：${know.life}` }) : null,
       el("p", { dataset: { test: "flavor-effect" }, text: effect }),

@@ -4,7 +4,8 @@
 // 味そのもの・採点は変えない。見えるのは、その時の熟練度で分かっている分だけ。
 // 熟練度は系統ごと（flavor-mastery.js）なので、同じ味のメーカー違いを使い込んでいれば、新しい缶でもよく分かる。
 import { flavorFeatures } from "./flavor-profile.js";
-import { flavorThermalGuide, flavorBandHint, flavorCompatibilityHint } from "./temperature-model.js";
+import { flavorThermalGuide, flavorBandHint } from "./temperature-model.js";
+import { leafCountFromLife } from "./flavor-life.js";
 import { MASTERY_EFFECT_MAX, MASTERY_UNLOCKS } from "../core/flavor-mastery.js";
 
 export const KNOWLEDGE_MAX = 5;
@@ -27,11 +28,12 @@ export function roughRange(value, level) {
   return v < 3 ? [0, 3] : v < 6 ? [3, 6] : [6, 10];
 }
 
-/** 葉の持ち（mix_life。高いほど吸いすぎで傷みにくい）。 */
+/** 葉の持ち（mix_life → 開始時の葉の枚数で言う。枚数の物差しは leafCountFromLife が正）。 */
 export function leafLifeLabel(flavor) {
-  const life = Number(flavor?.mix_life);
-  if (!Number.isFinite(life) || life <= 0 || Math.abs(life - 1) < .05) return "ふつう。吸いすぎれば傷む";
-  return life > 1 ? "傷みにくい。少し吸いすぎても持ちこたえる" : "傷みやすい。吸いすぎに気をつける";
+  const count = leafCountFromLife(Number(flavor?.mix_life));
+  if (count >= 4.5) return "長持ち。少し吸いすぎても持ちこたえる";
+  if (count <= 3.5) return "傷みやすい。吸いすぎに気をつける";
+  return "ふつう。吸いすぎれば傷む";
 }
 
 /** 熟練度 level（1〜5）の時に分かっている情報。見せない所は null。 */
@@ -53,9 +55,8 @@ export function flavorKnowledge(flavor, level) {
     // ★4: 耐熱と得意な温度帯（どの葉にもある）。温度で味の表情が変わる葉は、その表情も
     tempBand: at >= 4 && thermal ? thermal.tempBandLabel : null,
     thermalNote: at >= 4 && feature.thermalNote ? feature.thermalNote : null,
-    // ★4: 帯の寄りと虹の関係、同メーカーと混ぜる利点（温度モデルの補正値から作る）
+    // ★4: メーカー個性の一言（温度モデルの MAKER_TRAIT_LINES から作る）
     bandHint: at >= 4 ? flavorBandHint(flavor) : null,
-    compatibilityHint: at >= 4 ? flavorCompatibilityHint(flavor) : null,
     width: at >= 3 && thermal ? thermal.widthLabel : null,
     trait: at >= 4 && thermal?.traitLabel ? thermal.traitLabel : null,
     life: at >= 5 ? leafLifeLabel(flavor) : null,
