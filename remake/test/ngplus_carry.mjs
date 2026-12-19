@@ -49,9 +49,9 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   }
 }
 
-// ---------------------------------------------------------------- A. SCHEMA 34 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 35 と後方互換
 {
-  assert.equal(SCHEMA, 34);
+  assert.equal(SCHEMA, 35);
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };

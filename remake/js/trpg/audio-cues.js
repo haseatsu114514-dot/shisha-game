@@ -23,7 +23,8 @@ export const TRPG_SE = Object.freeze({
 export const TRPG_THEME_BGM = Object.freeze({
   harbor: "bgm_trpg",          // ordinary-cup: ボドゲカフェの採用曲そのまま
   shark: "bgm_trpg_shark",     // shark-last-order
-  leaf: "bgm_trpg_leaf",       // leaf-mail
+  leaf: "bgm_trpg_leaf",       // leaf-mail（引退した本）
+  thorn: "bgm_trpg_leaf",      // thorn-princess（新しい曲が届くまで leaf と共用）
   heist: "bgm_trpg_heist",     // apple-thief
   island: "bgm_trpg_island",   // shark-island
   mist: "bgm_trpg_magic",      // mist-kingdom（magic と共用）

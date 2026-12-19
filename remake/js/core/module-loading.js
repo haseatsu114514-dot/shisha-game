@@ -2,9 +2,20 @@
 // 既存の .vn-loading と同じ「500ms超で文言、完了/失敗で除去」パターンだけを、
 // DOM に依存しない形で共有する。show / hide を注入するのでNodeで単体テストできる。
 
-// 通信はデバッグの倍速にならない。画面演出の時計を差し替える前に、読み込みの期限用の時計を確保する。
-// time-warp.js もこの関数を使うため、後から動的 import したゲームにも同じ時計が渡る。
-export const setResourceTimeout = globalThis.setTimeout?.bind(globalThis);
+// 通信はデバッグの倍速にならない。time-warp.js が setTimeout を倍速版へ差し替えている間だけ、
+// 差し替え前の時計を読み込みの期限に使う。通常時やテストの仮想時計では現在の setTimeout を使う。
+let warpedSetTimeout = null;
+let unwarpedSetTimeout = null;
+export function registerTimeWarpTimeout(warped, original) {
+  warpedSetTimeout = typeof warped === "function" && typeof original === "function" ? warped : null;
+  unwarpedSetTimeout = warpedSetTimeout ? original : null;
+}
+export function setResourceTimeout(fn, ms, ...args) {
+  if (warpedSetTimeout && globalThis.setTimeout === warpedSetTimeout) {
+    return unwarpedSetTimeout(fn, ms, ...args);
+  }
+  return globalThis.setTimeout(fn, ms, ...args);
+}
 
 export const LOADING_NOTICE_DELAY_MS = 500;
 
