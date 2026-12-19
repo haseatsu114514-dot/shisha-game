@@ -1456,6 +1456,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   if (!contactView && !story) {
     // HUD・案内の穴・プッシュ通知のどこから開いても、地図の上の初回案内を片付ける。
     layers.fx.querySelectorAll(".lime-coach").forEach((coach) => coach.remove());
+    coachView = null;
     state.flags._lime_tut = 1;
     expireInvitations({ fixedNight });
   }
@@ -1670,8 +1671,28 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
  * はじめて LIME が届いたとき、マップの上でアイコンを照らして開かせる（オーナー指定）。
  * 照らしたアイコンか案内を押すと onOpen（＝ふつうに LIME を開く処理）へ。
  */
+// 縦だけの時の初回案内（#5702）。横の案内（.lime-coach）を作らず、縦の外枠がこの中身から描く
+let coachView = null;
+// core/portrait-mode.js の portraitOnly と同じ判定（このファイルの import を増やすと、読み込みを差し替える node の検査が全部止まるため）
+const portraitOnly = () => typeof document !== "undefined" && document.documentElement?.dataset?.vtOnly === "on";
+const COACH_TITLE = "LIMEにメッセージが届いた！";
+const COACH_LINES = ["この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。", "LIMEは、地図で行き先を選んでいる時に開ける。読むだけなら、時間は進まない。"];
+
+/** 縦だけの時の初回案内（出ていなければ null）。{ title, lines, open } */
+export const limeCoachView = () => coachView?.owner === state ? coachView : null;
+
 export function limeCoach(onOpen) {
   if (state.flags._lime_tut || !hasUnread()) return false;
+  if (portraitOnly()) {
+    state.flags._lime_tut = 1;
+    const view = coachView = { owner: state, title: COACH_TITLE, lines: COACH_LINES, open: () => {
+      if (coachView !== view || state !== view.owner) return;
+      coachView = null;
+      SE.select(); onOpen();
+    } };
+    SE.phoneReceive();
+    return true;
+  }
   const icon = document.querySelector(".hud-lime");
   const stage = document.getElementById("stage");
   if (!icon || !stage) return false;
@@ -1699,9 +1720,8 @@ export function limeCoach(onOpen) {
     }),
     el("button.lc-bubble", { type: "button", "aria-label": "案内からLIMEを開く", dataset: { test: "coach-lime-bubble" },
       onclick: open, style: { right: `${Math.max(16, stage.offsetWidth - x - w - 4)}px`, top: `${y + h + 22}px` } }, [
-      el("b", { text: "LIMEにメッセージが届いた！" }),
-      el("span", { text: "この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。" }),
-      el("span", { text: "LIMEは、地図で行き先を選んでいる時に開ける。読むだけなら、時間は進まない。" }),
+      el("b", { text: COACH_TITLE }),
+      ...COACH_LINES.map((text) => el("span", { text })),
     ]),
   ]);
   layers.fx.append(coach);

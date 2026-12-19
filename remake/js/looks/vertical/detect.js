@@ -1,5 +1,6 @@
 import { stageParked } from "../../core/portrait-mode.js";
 import { dialogueLog } from "../../vn/engine.js";
+import { limeCoachView } from "../../daily/phone.js";
 // 縦持ちの外枠に写せる状態かどうかの見分け。現行の DOM を読むだけで、何も書き換えない。
 // 戻り値の kind:
 //   "scene" … 対応済みの場面（name: "title" | "vn" | "map" | "menu"）。外枠に写す。
@@ -189,7 +190,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
 
   // 演出の層の、ボタンで閉じるだけの画面（LIME の初回の案内）はシートで写す
   const fxSheet = byId("fx")?.querySelector(":scope > .lime-coach");
-  if (fxSheet && !byId("fx").querySelector(":scope > :is(.gboard, .reel-intro, .kuji-overlay)")) {
+  if ((fxSheet || limeCoachView()) && !byId("fx").querySelector(":scope > :is(.gboard, .reel-intro, .kuji-overlay)")) {
     return { kind: "scene", name: "sheet", variant: "coach" };
   }
 

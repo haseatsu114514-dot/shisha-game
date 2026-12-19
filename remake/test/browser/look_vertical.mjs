@@ -985,6 +985,27 @@ await suite(suiteName, async (runCheck) => {
     await assertPadHome(page, "conversation");
   }, { ...TALL, pageEntry: entry });
 
+  // 縦だけの時の LIME の初回の案内（#5702）: 横の案内を作らず、中身から縦のシートを描く。案内の吹き出しと「LIMEを開く」で1回だけ開く
+  for (const via of ["bubble", "chip"]) {
+    await check(`lime-coach-sheet-without-hidden-coach-${via}`, async (page) => {
+      await setupDaily(page, { talk: true });
+      await page.evaluate(async () => {
+        (await import("./js/core/state.js")).state.flags._lime_tut = 0;
+        window.coachOpened = 0;
+        (await import("./js/daily/phone.js")).limeCoach(() => { window.coachOpened++; });
+      });
+      await waitScene(page, "sheet");
+      assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "coach");
+      assert.equal(await page.locator("#fx .lime-coach").count(), 0, "no hidden landscape coach in portrait-only mode");
+      assert.equal((await page.locator(t("sheet-coach-lime-bubble")).innerText()).replace(/\s+/g, ""),
+        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。LIMEは、地図で行き先を選んでいる時に開ける。読むだけなら、時間は進まない。");
+      if (via === "bubble") await page.locator(t("sheet-coach-lime-bubble")).tap();
+      else await page.locator(t("vt-chip-lime")).tap();
+      await waitScene(page, "map");
+      assert.equal(await page.evaluate(() => window.coachOpened), 1);
+    }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+  }
+
   // 縦だけの時の LOG（#5702）: 横の LOG を作らず、会話の履歴（本心・選んだ返事・絵文字を除いた文）から縦のシートを描く
   await check("log-sheet-from-history-without-hidden-log", async (page) => {
     await manual(page);

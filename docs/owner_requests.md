@@ -9,14 +9,15 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
-## 2026-12-18 縦画面の裏で作っている横の画面をなくす（VSO02〜VSO03）
+## 2026-12-18 縦画面の裏で作っている横の画面をなくす（VSO02〜VSO04）
 
 オーナー「なんか縦画面が動いてる時は横画面も動いてるって話を前リサーチした時に言われた　それを移植したりとかで上手くやりたい」「見た目を一切変えないで引き継げるなら引き継ぎたい」（2026-12-18）。計画は #5702。
 
 | ID | 状態 | 内容 |
 |---|---|---|
 | VSO02 | 🔧 #5702（段取り1〜13） | **縦画面の裏で作っている横の画面をなくす（見た目は変えない）** → 調べた結果: #5205 から縦画面の間は横の画面を描いていない（見えない）が、部品は作っていて、縦画面がそれを読んで写している。重さはほとんど無い（写しの処理は4秒で10〜30ms）が、写しの漏れが不具合のもとになってきた（#5471・#5662・#5665）。1回のPRで1つの部品ずつ、元の処理が中身を縦へ直接渡す形に移し、前後の画面写真が画素1つも違わないことを確かめる。大会・続きから・ミニゲームなど、横の画面をそのまま縦に並べ直して見せている場面は二重には動いていないので対象外。自動テストを縦へ移して横の画面を消す所（段取り12・13）は、1〜11 が済んでから分け直す |
-| VSO03 | ✅ 本PR | **段取り1: 会話の LOG** → 縦だけの時は、会話の LOG を開いても見えない横の LOG（最大120行の部品）を作らず、縦のシートが会話の履歴から直接描く（`vn/engine.js` の `dialogueLog`・`looks/vertical/sheet-mirror.js` の `logNodes`・`looks/vertical/detect.js`）。見た目は変えていない: 縦 390×844 と 320×568 で、第1章 KEMURIYA の会話の LOG と、本心・選んだ返事・絵文字を含む LOG を前後で撮り、画素がすべて一致（部品の並びとクラスも、属性の順のほかは同じ）。横の画面（自動テストが使う）と `?verticalOnly=0` は今までどおり。検査は `look_vertical.mjs` の `log-sheet-from-history-without-hidden-log` |
+| VSO03 | ✅ #5704 | **段取り1: 会話の LOG** → 縦だけの時は、会話の LOG を開いても見えない横の LOG（最大120行の部品）を作らず、縦のシートが会話の履歴から直接描く（`vn/engine.js` の `dialogueLog`・`looks/vertical/sheet-mirror.js` の `logNodes`・`looks/vertical/detect.js`）。見た目は変えていない: 縦 390×844 と 320×568 で、第1章 KEMURIYA の会話の LOG と、本心・選んだ返事・絵文字を含む LOG を前後で撮り、画素がすべて一致（部品の並びとクラスも、属性の順のほかは同じ）。横の画面（自動テストが使う）と `?verticalOnly=0` は今までどおり。検査は `look_vertical.mjs` の `log-sheet-from-history-without-hidden-log` |
+| VSO04 | ✅ 本PR | **段取り2: LIME の初回の案内**（オーナー「段取り2も進めて」）→ 縦だけの時は、はじめて LIME が届いた時の案内（地図の上の吹き出し）を、見えない横の案内を作らずに中身から描く（`daily/phone.js` の `limeCoachView`・`looks/vertical/sheet-mirror.js` の `coachNode`・`detect.js`・`looks/vertical.js`）。見た目は変えていない: 縦 390×844 と 320×568 で、案内と、案内を押した後の地図を前後で撮り、画素がすべて一致。吹き出しと「LIMEを開く」のどちらでも1回だけ LIME が開く。**章のクリアは対象外にした**: 第1章のクリアの画面は、横の画面をそのまま縦に並べ直して見せる場面（裏で二重に動いていない）。シートで写しているのは「続きを読み込めませんでした」の画面だけで、めったに出ないため後の段に回す。検査は `look_vertical.mjs` の `lime-coach-sheet-without-hidden-coach-bubble`・`-chip` |
 
 ## 2026-12-18 課題のテーマは「光」（TSG36）
 
