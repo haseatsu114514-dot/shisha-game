@@ -188,7 +188,7 @@
 .count-screen.ts-count .rc-cut { z-index: 2; background: #1c142df0; border: 1px solid #e3bd6e88; border-left: 4px solid #f6d68e; color: #fff6dc; }
 .count-screen.ts-count.smoke-white > * { opacity: 0; }
 
-/* ================================================================ 最後の投票（千須カットイン） */
+/* ================================================================ 最後の投票（千翠カットイン） */
 .sui-cut.ts-final { pointer-events: auto; }
 .sui-cut.ts-final > :not(.ts-lights, .nc-rays) { z-index: 1; }
 .sui-cut.ts-final .tournament-heading h1 { background: var(--ts-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -196,7 +196,7 @@
 .sui-cut.ts-final .nc-row[data-rank="1"], .sui-cut.ts-final .nc-row.lead { filter: drop-shadow(0 0 12px #f6d68e77); }
 .sui-cut.ts-final .nc-row { transition: filter .2s; }
 .sui-cut.ts-final.ts-voting .vote-stack > b, .sui-cut.ts-final .nc-bar b { transition: width .34s cubic-bezier(.2, .9, .3, 1.2); }
-/* 最後の回の票を入れる審査員の札（票の出どころ）。千須のカットインが入る前に退く */
+/* 最後の回の票を入れる審査員の札（票の出どころ）。千翠のカットインが入る前に退く */
 .nc-callers { position: absolute; right: 60px; top: 150px; width: 350px; display: flex; flex-direction: column; gap: 14px; transition: opacity .3s, transform .3s; }
 .nc-callers.out { opacity: 0; transform: translateX(40px); }
 .nc-caller { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto; align-items: center; column-gap: 16px; padding: 12px 18px; min-height: 88px; }

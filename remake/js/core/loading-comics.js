@@ -361,8 +361,8 @@ export const LOADING_COMICS = [
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2374:allcast-sui-stamp-card）",
     caption: "会長が名乗って差し出した一枚。",
     panels: [
-      { src: imgFileUrl("loading/sui-stamp-card-1.webp"), alt: "黒いスーツの千須が「千須だ」とカードを差し出す。はじめは緊張して「会長さん……」。" },
-      { src: imgFileUrl("loading/sui-stamp-card-2.webp"), alt: "はじめが受け取った紙は、マスが並んだスタンプカード。千須は真顔のまま。はじめ「スタンプカードだ。」。" },
+      { src: imgFileUrl("loading/sui-stamp-card-1.webp"), alt: "黒いスーツの千翠が「千翠だ」とカードを差し出す。はじめは緊張して「会長さん……」。" },
+      { src: imgFileUrl("loading/sui-stamp-card-2.webp"), alt: "はじめが受け取った紙は、マスが並んだスタンプカード。千翠は真顔のまま。はじめ「スタンプカードだ。」。" },
     ],
   },
   {
@@ -398,10 +398,10 @@ export const LOADING_COMICS = [
     contexts: ["craft", "minigame"],
     minChapter: 1,
     note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-sui-long-review）",
-    caption: "千須会長の講評は、一言で終わらない。",
+    caption: "千翠会長の講評は、一言で終わらない。",
     panels: [
-      { src: imgFileUrl("loading/sui-long-review-1.webp"), alt: "店のカウンターで、はじめが紅茶とお菓子を前に「感想、ください。」。腕を組んだ千須が「一言で済む。」。" },
-      { src: imgFileUrl("loading/sui-long-review-2.webp"), alt: "千須が巻物を広げると、講評の紙が店の奥まで長く続き、はじめはその紙にぐるぐる巻きにされている。はじめ「一言じゃない。」。" },
+      { src: imgFileUrl("loading/sui-long-review-1.webp"), alt: "店のカウンターで、はじめが紅茶とお菓子を前に「感想、ください。」。腕を組んだ千翠が「一言で済む。」。" },
+      { src: imgFileUrl("loading/sui-long-review-2.webp"), alt: "千翠が巻物を広げると、講評の紙が店の奥まで長く続き、はじめはその紙にぐるぐる巻きにされている。はじめ「一言じゃない。」。" },
     ],
   },
   {
@@ -1078,8 +1078,8 @@ export const LOADING_COMICS = [
     note: "番外編の2コマ漫画。左から右へ。",
     caption: "箱をはさんで、真剣勝負。",
     panels: [
-      { src: imgFileUrl("loading/sensu-paper-sumo-1.webp"), alt: "スミさんと千須が卓の箱をはさんで「今度は勝つ」「受けて立つ」。" },
-      { src: imgFileUrl("loading/sensu-paper-sumo-2.webp"), alt: "紙相撲の小さな土俵を二人で叩き、千須が「まだ土俵の中だ！」と叫ぶ。" },
+      { src: imgFileUrl("loading/sensu-paper-sumo-1.webp"), alt: "スミさんと千翠が卓の箱をはさんで「今度は勝つ」「受けて立つ」。" },
+      { src: imgFileUrl("loading/sensu-paper-sumo-2.webp"), alt: "紙相撲の小さな土俵を二人で叩き、千翠が「まだ土俵の中だ！」と叫ぶ。" },
     ],
   },
   {

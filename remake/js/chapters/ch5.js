@@ -215,7 +215,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   const lines = id === CH5_MATCH_SCENES.beforeSecond ? source.lines.filter(line => !HELD_CUES.includes(line.cue)) : source.lines;
   // 試作の返り（#1666）は同じ場面の末尾に続けて読み、読了の確定も親場面と一緒にする。
   // 恋人のましろの訪問（#2024 A2）も同じく末尾に続け、親場面と一緒に確定する。
-  // 勝負のあと・前半（勝敗で台本が分かれる）の末尾には、勝敗共通の千須への返事を続ける（STK05）。
+  // 勝負のあと・前半（勝敗で台本が分かれる）の末尾には、勝敗共通の千翠への返事を続ける（STK05）。
   let loverEcho = chapterFiveLoverEcho(state, id);
   if (loverEcho.length) {
     const ready = await prepareLoverMilestones(["mashiro"]);

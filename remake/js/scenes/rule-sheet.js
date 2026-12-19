@@ -45,7 +45,7 @@ export function ruleSheetPanel(chapter = state?.chapter || 1, { guestAnnounced =
   ]);
 }
 
-const focusText = Object.entries(SAKURAI.focus).map(([id, f]) => `${{ uezono: "上園", dr_charcoal: "チャコール博士", sensu: "千須" }[id]}は${f.detail}`).join("、");
+const focusText = Object.entries(SAKURAI.focus).map(([id, f]) => `${{ uezono: "上園", dr_charcoal: "チャコール博士", sensu: "千翠" }[id]}は${f.detail}`).join("、");
 const roundPoints = SAKURAI.rounds.map((_, round) => ch1RoundPoints("uezono", round)).join("・");
 const pacing = (personal, spend, judges = 3) => personal
   ? `審査員${judges}人が各10点を持つ。準備・提供・二度の調整のうち、どこで何点入れるかは審査員次第。見送った票は次に持ち越す。`
@@ -58,7 +58,7 @@ function ch1JudgingSummary() {
   const attempt = state?.chapter === 1 ? state.tournament?.voteAttempt : null;
   const pace = !attempt || attempt.personalBallots ? "どこで何点入れるかは審査員次第。" : "各回の配点は固定。";
   const scope = (attempt ? isSakuraiVotes(attempt) : voteStyleFrom(config) === "sakurai") ? "その回に仕上げた工程" : "その回までに仕上げた工程";
-  return `審査員3人が各10点。${pace}${scope}を見て投票し、総得票で順位が決まる。千須の最後の1点はもう一口吸いたい一台へ。`;
+  return `審査員3人が各10点。${pace}${scope}を見て投票し、総得票で順位が決まる。千翠の最後の1点はもう一口吸いたい一台へ。`;
 }
 function ch1Judging() {
   const tournament = state?.chapter === 1 ? state.tournament : null;
@@ -72,7 +72,7 @@ function ch1Judging() {
     ? `各回は、その回に仕上げた工程で決める。提供の回は、${focusText}を見て、制作ボーナスも反映する。温度計の「攻めの帯」で提供・調整を終えると、その回の審査が伸びる。`
     : "各回は、その回までに仕上げた工程の成績で決める。提供の回には制作ボーナスも反映する。";
   const rule = allocationRule(!attempt || attempt.comparisonBallot, !attempt || attempt.rivalForm);
-  return `${pacing(!attempt || attempt.personalBallots, roundPoints)}${rule}千須は最終回の持ち点から1点を残し、もう一口吸いたい一台へ入れる。${evaluation}`;
+  return `${pacing(!attempt || attempt.personalBallots, roundPoints)}${rule}千翠は最終回の持ち点から1点を残し、もう一口吸いたい一台へ入れる。${evaluation}`;
 }
 
 // 最終評価だけで決める試合（FVO・2026-12-12）。試合前は新しい方式、試合中は開始時の方式で説明する。
@@ -112,8 +112,8 @@ function laterJudging(chapter, guestAnnounced) {
     const judges = chapterThreeJudges(progress?.craft ? progress : undefined);
     const uezono = judges.includes("uezono"), finalOnly = finalOnlyMatch(progress, 3);
     return [
-      `エミル・チャコール博士・千須${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。洞吹の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
-      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、洞吹は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、洞吹は先になりやすい。提供以降、"}水を挟まず洞吹の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。洞吹の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千須は毎回飲む。`,
+      `エミル・チャコール博士・千翠${uezono ? "・上園" : ""}は${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。洞吹の柑橘にはエミルが${String(emil.citrus).replace("-", "−")}点、博士が＋${dr_charcoal.citrus}点の補正をかける。`,
+      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、洞吹は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、洞吹は先になりやすい。提供以降、"}水を挟まず洞吹の直後に吸った台の評価は、エミルは${emil.contrast}点、博士は＋${dr_charcoal.contrast}点変わる。洞吹の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%で、千翠は毎回飲む。`,
       ...(uezono ? ["上園は提供時の香りも見る。水を挟まず洞吹の直後に吸った台は評価が1点下がる。"] : []),
       finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH3_SPEND, progress, judges.length),
       (finalOnly ? finalOnlyStandings : standings)("はじめ・洞吹・スティーブ・ヴォルク"),
@@ -129,8 +129,8 @@ function laterJudging(chapter, guestAnnounced) {
       ? [`博士は炭の温度を${dr_charcoal[1]}、調整1回目を${dr_charcoal[3]}、調整2回目を${dr_charcoal[4]}、ほかの項目を各${dr_charcoal[0]}として見る。`] : [];
     return [
       legacy
-        ? "千須・ダ・シルヴァ・エミルは、はじめの台をその回までに仕上げた工程の平均で評価し、最後の回は一台の総合点を見る。"
-        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、${finalOnly ? "二度目の調整のあとに全項目で一度だけ評価する" : "その回までに確定した項目で評価する"}。穴あけを省いた台は、その項目を外す。項目の重みは、千須が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
+        ? "千翠・ダ・シルヴァ・エミルは、はじめの台をその回までに仕上げた工程の平均で評価し、最後の回は一台の総合点を見る。"
+        : `はじめの台は、穴あけ・炭の温度・提供・調整1回目・調整2回目・最終総合のうち、${finalOnly ? "二度目の調整のあとに全項目で一度だけ評価する" : "その回までに確定した項目で評価する"}。穴あけを省いた台は、その項目を外す。項目の重みは、千翠が最終総合を${sensu[5]}、ダ・シルヴァが炭の温度を${da_silva[1]}、エミルが調整2回目を${emil[4]}とし、ほかの項目は各${sensu[0]}。各項目の点に重みをかけて足し、使った重みの合計で割る。`,
       ...doctor,
       finalOnly ? "相手の台には、最後の出来栄えの点を使う。" : "相手の台には、各回ごとの出来栄えの点を使う。",
       finalOnly ? finalOnlyAllocation(judges.length) : allocation(CH4_SPEND, match, judges.length),

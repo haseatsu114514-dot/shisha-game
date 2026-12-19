@@ -407,7 +407,7 @@ assert.equal(value.flags._ch4.part, "resolution");
 assert.equal(value.phase, "aftermath");
 assert.equal(value.flags._ch4_cleared, undefined);
 
-// 勝ち側の本線: 千須 → 屋敷 → 帰国の順。順番違いは確定しない。
+// 勝ち側の本線: 千翠 → 屋敷 → 帰国の順。順番違いは確定しない。
 for (const [index, scene] of CH4_RESOLUTION.entries()) {
   assert.equal(value.flags._ch4.resolution, index);
   const wrong = CH4_RESOLUTION[(index + 1) % CH4_RESOLUTION.length].id;
@@ -605,7 +605,7 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
     // 例外は、答えを後の場面へ返すための章内の記録（STORY_RECORD_FLAGS）を立てる・読むことだけ。
     for (const path of scenePaths(row, STORY_RECORD_FLAGS)) {
       assert(path.every(line => line.type === "sfx" || (typeof line.text === "string" && !line.type)), `${entry.id}: no rewards or state commands`);
-      assert(!/シェイク|ナジュム|王煙楼|太陽|千須|エミル/.test(path.map(line => line.text).join("")), `${entry.id}: no early reveal of the other players or judges`);
+      assert(!/シェイク|ナジュム|王煙楼|太陽|千翠|エミル/.test(path.map(line => line.text).join("")), `${entry.id}: no early reveal of the other players or judges`);
     }
   }
   const before = readData("story_routes").chapters["4"].before_eve;

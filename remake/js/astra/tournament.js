@@ -3,7 +3,7 @@ import { el } from "../core/util.js";
 import { arena, countUp, names, portrait, img, face, button, link, shine, showArt } from "./arena.js";
 
 const marks = ["準備", "提供", "調整 1", "調整 2"];
-const judgeNames = ["上園", "博士", "千須"];
+const judgeNames = ["上園", "博士", "千翠"];
 const title = extra => el("header.ac-title", [
   img(showArt("crown.svg")), el("span", "SMOKE CROWN CUP"), extra,
 ]);
@@ -125,7 +125,7 @@ function ballot(stage, match, index, next, back) {
   });
 }
 
-// 千須の最後の1点も結果に保存された選手へ。順位は同点判定を含む本編のもの。
+// 千翠の最後の1点も結果に保存された選手へ。順位は同点判定を含む本編のもの。
 function lastPoint(stage, match, next) {
   const id = match.result.lastPoint;
   const before = match.rounds[3].rows.find(row => row.id === id);
@@ -133,7 +133,7 @@ function lastPoint(stage, match, next) {
   stage.show("last",
     title(el("em", "最終審査")),
     el("div.ac-last", [lights(), portrait("sensu", "serious"), shine(),
-      el("div.ac-final-label", [el("small", "審査員長　千須"), el("h1", "最後の1点")]),
+      el("div.ac-final-label", [el("small", "審査員長　千翠"), el("h1", "最後の1点")]),
       el("div.ac-coin", [token()]),
       el("div.ac-recipient", [face(id), el("h2", names[id]), el("b", [String(before.points), el("span", " → "), el("strong", after.points + "点")])]),
     ]), el("footer.ac-actions", [button("結果発表へ", next)]));

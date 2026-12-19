@@ -675,10 +675,10 @@ await suite("ch1-tournament", async check => {
     const finalVotes = await page.locator('.rt-row').evaluateAll(rows => Object.fromEntries(rows.map(row =>
       [row.dataset.id,{points:parseInt(row.querySelector('.rt-pt').textContent,10),votes:row.querySelector('.rt-votes').textContent}])));
     assert.deepEqual(finalVotes,{
-      naru:{points:5,votes:'上園 2 · 博士 3 · 千須 0'},
-      adam:{points:5,votes:'上園 2 · 博士 3 · 千須 0'},
-      minto:{points:3,votes:'上園 2 · 博士 1 · 千須 0'},
-      hajime:{points:17,votes:'上園 4 · 博士 3 · 千須 10'},
+      naru:{points:5,votes:'上園 2 · 博士 3 · 千翠 0'},
+      adam:{points:5,votes:'上園 2 · 博士 3 · 千翠 0'},
+      minto:{points:3,votes:'上園 2 · 博士 1 · 千翠 0'},
+      hajime:{points:17,votes:'上園 4 · 博士 3 · 千翠 10'},
     });
     for(const [id,points] of Object.entries(interim.points))assert(finalVotes[id].points>=points,`${id}: displayed allocated points returned`);
     await assertFits(page,'.rt-name, .rt-votes, .rt-pt');
@@ -878,7 +878,7 @@ await suite("ch1-tournament", async check => {
     isMobile: true, hasTouch: true, reducedMotion: small ? "no-preference" : "reduce",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
-  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千須の最後の1点、順位表の前に大見出し。
+  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千翠の最後の1点、順位表の前に大見出し。
   for (const touch of [false, true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
     await init(page);
     await startVoteBoard(page);

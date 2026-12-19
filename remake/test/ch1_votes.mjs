@@ -54,7 +54,7 @@ const mint = match([90, 90, 90, 90, 90], 0, true);
 assert.equal(CH1_JUDGES.reduce((sum, judge) => sum + mint.votes[judge].minto, 0), 0, "旧方式のみんと0票を再現");
 assert.equal(mint.result.rows.find(row => row.id === "minto").points, 1);
 assert.equal(CH1_CONTESTANTS.length, 4);
-// 千須の最後の1点は、出来によらず、もう一口吸った台（はじめ）へ入る（#3916）。80点の一台は入賞を逃す。
+// 千翠の最後の1点は、出来によらず、もう一口吸った台（はじめ）へ入る（#3916）。80点の一台は入賞を逃す。
 assert.equal(match([80, 80, 80, 80, 80]).result.rank, 4);
 assert.equal(match([90, 90, 90, 90, 90]).result.rank, 1);
 for (const score of [60, 80, 90, 100]) assert.equal(match([score, score, score, score, score]).lastPoint, "hajime");

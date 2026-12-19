@@ -562,7 +562,7 @@ export function spotDetailLabel(spot) {
 }
 
 export function hasContact(id, { remember = true } = {}) {
-  if (id === "uezono" || id === "sensu") return false; // 上園・千須会長とは大会などで会い、LIME は交換しない。
+  if (id === "uezono" || id === "sensu") return false; // 上園・千翠会長とは大会などで会い、LIME は交換しない。
   if (state.contacts.includes(id)) return true;
   if (state.flags[`_lime_contact_${id}`] || storyCount(id) >= (LIME_EXCHANGE[id] || 99)) {
     if (remember) state.contacts.push(id);
