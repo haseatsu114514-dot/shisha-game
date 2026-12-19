@@ -383,12 +383,12 @@ body:not(:root) .map .spot-pin.pin-station { width: auto; min-width: 112px; }
 .mix-life-preview .leaf-skin { width: 24px; height: 24px; }
 .mix-life-note { font-size: 12px; line-height: 1.4; min-height: 16px; color: #cfe6b8; text-align: center; }
 /* #5747: パッキング画面の葉の持ちプレビュー（開始枚数 3〜5・0.5刻み）。外すときはこの塊と steps.js の packingLeafPreview を消す。 */
-.pack-life-preview { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--text-dim); }
-.pack-life-preview > b { font-size: 13px; color: #d3c2a8; }
+.pack-life-preview { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--ph-sub, 13px); color: var(--text-dim); }
+.pack-life-preview > b { font-size: var(--ph-sub, 13px); color: #d3c2a8; }
 .pack-life-leaves { display: inline-flex; gap: 6px; }
 .pack-life-preview .flavor-leaf { width: 24px; height: 24px; }
 .pack-life-preview .leaf-skin { width: 24px; height: 24px; }
-.pack-life-preview small { font-size: 12px; color: #cfe6b8; font-variant-numeric: tabular-nums; }
+.pack-life-preview small { font-size: var(--ph-sub, 12px); color: #cfe6b8; font-variant-numeric: tabular-nums; }
 .mix-temperature-preview { min-width: 0; display: grid; gap: 5px; font-size: 13px; color: var(--text-dim); }
 .mix-temperature-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .mix-thermal-scale { position: relative; height: 22px; overflow: hidden; background: #55515d; border: 1px solid #eadbc2; border-radius: 4px; }
@@ -1153,7 +1153,7 @@ body.reduce-shake .coal.pikan .coal-sprite { animation: none; }
 .flavor-leaf[data-stage="brown"] > .leaf-skin { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(-20deg) brightness(.85); }
 .flavor-leaf:is([data-stage="black"], [data-stage="gone"]) > .leaf-skin { filter: grayscale(1) brightness(.22); }
 .flavor-leaf[data-stage="gone"] { opacity: 0; transform: scale(.55); }
-/* #5747: 半葉は右半分だけを見せる（耐久度で開始枚数が 0.5 刻みに変わる）。 */
+/* #5747: 半葉は左半分だけを見せる（耐久度で開始枚数が 0.5 刻みに変わる）。 */
 .flavor-leaf:is([data-stage="half-red"], [data-stage="half-brown"], [data-stage="half-black"]) > .leaf-skin { clip-path: inset(0 50% 0 0); }
 .flavor-leaf[data-stage="half-brown"] > .leaf-skin { filter: grayscale(1) sepia(1) saturate(2.5) hue-rotate(-20deg) brightness(.85); clip-path: inset(0 50% 0 0); }
 .flavor-leaf[data-stage="half-black"] > .leaf-skin { filter: grayscale(1) brightness(.22); clip-path: inset(0 50% 0 0); }

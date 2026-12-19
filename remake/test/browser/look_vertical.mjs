@@ -4364,17 +4364,28 @@ await suite(suiteName, async (runCheck) => {
     const vanillaHeight = await barHeight();
     await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
     await windowOf();
-    assert(Math.abs(await barHeight() - 2 * .84 * vanillaHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
+    const firstMintHeight = await barHeight();
     await start(.706, false, { mint: 12 });
     const [doubleFrom, doubleTo] = await windowOf(2);
-    assert(Math.abs(await barHeight() - 2 * vanillaHeight) < .1, "the drawn bar is twice as tall");
+    const mintHeight = await barHeight();
+    assert(Math.abs(firstMintHeight - .84 * mintHeight) < .1, "at first use the visible rainbow is 84% of the mastered width");
+    // 同じAHでも葉ごとに偏差がある。ミントは表情で2倍になり、白金が収まる幅で止まる。
+    const ratio = await page.evaluate(async () => {
+      const { flavorVarianceDelta } = await import("./js/craft/temperature-model.js");
+      return 2 * (1 + .02 * flavorVarianceDelta("mint")) / (1 - .02 * flavorVarianceDelta("vanilla"));
+    });
+    assert(Math.abs(mintHeight - ratio * vanillaHeight) < .1, "the drawn bar accounts for both leaf variances");
     assert(Math.abs((doubleTo - doubleFrom) / (bestTo - bestFrom) - 2) < 1e-9, "two equal dial cells double the colored area");
     await start(.644, false, { mint: 8, vanilla: 4 });
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
-    // 冷えた所からの上げ吸い。シリコンではいちばん強い一目盛り、反応の大きい80beatでは二目盛りが届く。
-    await windowOf();
-    await start(.545, false, { mint: 12 }, { equip: { bowl: "hagal_80beat", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
+    // #5747 のミントでは .545 からシリコンの一口で虹に届かない。届く温度でも最強の一目盛りだけ。
+    assert.equal(await page.locator(".pull-dial").getAttribute("data-rainbow-stops"), "");
+    assert.equal(await aim.count(), 0);
+    await start(.557, false, { mint: 12 });
+    assert.deepEqual(await windowOf(), [30 / 31, 1]);
+    // 反応の大きい80beatでは同じ温度から二目盛りが届く。
+    await start(.557, false, { mint: 12 }, { equip: { bowl: "hagal_80beat", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
     await windowOf(2);
 
     await page.setViewportSize({ width: 320, height: 568 });
@@ -4444,7 +4455,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.vtCraft.pull?.pulls === 5);
 
     // 白金の外側では、最大のキープでも届かず、最小の上げ吸いでは通り過ぎる。
-    await start(.635, false, { mint: 12 }, { equip: { charcoal: "flat_charcoal" }, rankSteps: ["pull"] });
+    await start(.645, false, { mint: 12 }, { equip: { charcoal: "flat_charcoal" }, rankSteps: ["pull"] });
     assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low");
     const [from, to] = await windowOf();
     const rankWidth = () => page.locator(".craft-rank-meter i").evaluate(node => parseFloat(node.style.width));
