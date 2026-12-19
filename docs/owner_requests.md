@@ -9,6 +9,19 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-19 ひよりの台詞の頭の「……」をやめ、余韻は行の最後に（HYV01〜HYV06）
+
+オーナー「あとひよりの口調とぱっと見つむぎの似て見えるかな？」への見比べ（本編の台詞で「……」始まりがひより47%・つむぎ69%、一人称はどちらも「私」）に続けて、「ひよりはそう修正しよう」（頭の「……」はつむぎの印にし、ひよりは余韻を行の最後か文の間に置く案を採用）。章・ファイルごとに分けて直す。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| HYV01 | ✅ 本PR | **決まり**: ひよりの台詞は頭を「……」で始めない。言葉はなめらかに始め、余韻は行の最後（「溶けていきそう……」）か文の間（「会いたかった。……これだけは」）に置く。驚きは「え……はじめくん」「あ、奥の席で」の形。`brand/character_profiles.md`（ひよりの節・TSG08）と `characters.json` の `speech_rules.public` に記入。登場カットインの一言も「煙みたいに、／もう遠い昔だけどね……」に |
+| HYV02 | ✅ 本PR | **第1〜2章**: `hiyori.json`（出会い〜tonariでの再会・相席・締めくくり）・`remake_ch1.json`（第1章の大会の応援。つむぎと並ぶ場面）・`ch1_events.json`・`ch2_home.json`・`ch1_spots.json` の157行。行ごとに、頭の「……」を外すだけ／最後へ移す／文の間へ移すを選んだ（最後に置いたのは約3割。毎行を「……」で終えない） |
+| HYV03 | 📥 次のPR | **日常・交流**: `axe_versus`・`bond_after`・`roaming_guests`・`growth_lessons`・`petit_shuraba`・`tournament_dates`・`tournament_craft` ほか |
+| HYV04 | 📥 | **恋人・第3〜5章**: `lover_events`・`confession`・`lover_strain`・`relationship_conflicts`・`ch3_*`・`ch4_*`・`ch5_party`・`ending` ほか |
+| HYV05 | 📥 | **TRPG**: `trpg_*`（ひよりがGM・PLの本） |
+| HYV06 | 📥 | **JSの台詞・恋人の会話（`remake/data/lover.json`）・LIME**: 会話画面の試し表示（`conversation-preview.js`）とその検査の一文も含む |
+
 ## 2026-12-19 ヴォルク・スティーブ・王煙楼の作り込み（RDP01〜RDP05）
 
 オーナー「ヴォルクやスティーブやマスターフーカーのキャラが設定の割に薄いので盛りたい」（2026-12-19）。方向の確認でオーナーが選んだもの: ヴォルク＝「ナイトサイドを作った理由」、スティーブ＝「低温の原点とアメリカの家」、王煙楼＝「称号の重みと武人の誇り」「シェイクの師として」、見せる場所＝「本編に少し、好感度で深く」（必ず通る初対面・大会の場面には人柄の出る一言だけ足し、過去は好感度の場面と新しい場面で語る。1人2〜3場面まで）。場面数は BAL02 で足りているので、数ではなく中身を足す。
