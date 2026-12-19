@@ -2,7 +2,7 @@
   {
     "id": "hajime",
     "birthday": "04-08",
-    "name": "はじめ / 逢縁 はじめ（あいえん はじめ）",
+    "name": "はじめ / 逢縁 はじめ（あえん はじめ）",
     "role": "protagonist",
     "age": 22,
     "height_cm": 172,
@@ -24,7 +24,7 @@
     ],
     "intro_cutin": {
       "title": "tonariの見習い",
-      "display_name": "逢縁《あいえん》 はじめ",
+      "display_name": "逢縁《あえん》 はじめ",
       "line": "いつか、自分の店を／持ちたいな",
       "face": "normal",
       "color": "#eee0bd",
