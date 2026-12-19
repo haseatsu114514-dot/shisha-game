@@ -663,6 +663,13 @@
       "run": ["node remake/test/ch5_dubai_roamer_away.mjs"]
     },
     {
+      "id": "ch3-outing-roamer-dup",
+      "title": "Chapter-3 Tokyo: a person met on today's outing is not planned as a roaming guest again that day (#5659)",
+      "kind": "quick",
+      "paths": ["remake/js/chapters/ch3-outing-progress.js", "remake/js/daily/roamers.js", "remake/js/core/carry.js", "remake/test/ch3_outing_roamer_dup.mjs"],
+      "run": ["node remake/test/ch3_outing_roamer_dup.mjs"]
+    },
+    {
       "id": "tutorial-guide-text",
       "title": "Tutorial guides match actual controls: shop guide names pin + Go, board tutorial never assumes the effect panel is on the right (#5648)",
       "kind": "quick",

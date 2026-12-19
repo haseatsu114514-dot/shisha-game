@@ -140,6 +140,9 @@ function roll(value, key) {
   return seeded(value.seed, salt % 1000003);
 }
 const metToday = (value, id) => value.flags?.[ROAM_DAY_FLAG]?.[id] === dayStamp(value);
+// 第3章の外出で今日もう会った人（書き手は chapters/ch3-outing-progress.js の OUTING_MET_DAY_FLAG・#5659）。
+// 接客した直後に、同じ人が「こんな所で会うとは」と通常の在店客で重ねて出ないようにする。本人だけを外し、他の人はその日も出る。
+const outingMetToday = (value, id) => value.flags?.["_ch3_outing_met_day"]?.[id] === dayStamp(value);
 /** その日、よその店でもう誰かと話したか（居合わせる人・ひより・隣町からの客）。一日に一度までにする。 */
 const guestMetToday = value => Object.values(value.flags?.[ROAM_DAY_FLAG] || {}).includes(dayStamp(value))
   || value.flags?._hiyori_encounter_day === dayStamp(value) || value.flags?._city_guest_day === dayStamp(value);
@@ -197,7 +200,7 @@ export function roamerPlan(value = state) {
   planning = true;
   try {
     const people = ROAMERS.filter(entry => entry.chapters.includes(value.chapter) && entry.ready(value)
-      && !metToday(value, entry.id) && !bookedToday(value, entry.id));
+      && !metToday(value, entry.id) && !outingMetToday(value, entry.id) && !bookedToday(value, entry.id));
     if (!people.length) return null;
     const busy = busySpots(value);
     const spots = chapterSpots();
