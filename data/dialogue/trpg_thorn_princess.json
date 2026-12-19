@@ -1,0 +1,3799 @@
+{
+  "id": "thorn-princess",
+  "version": 2,
+  "title": "荊姫は、まだ起きたくない",
+  "subtitle": "茨の城と、目覚めの香り",
+  "author": "",
+  "collection": "船灯文庫・小さな卓の冒険 03",
+  "duration": "約10分",
+  "premise": "茨に閉ざされた城で、姫も城の人も眠り続けている。侍女ロゼに頼まれた旅の煙屋たちは、姫を起こす香りを探す。けれど、姫は自分で眠ることを選んだらしい。",
+  "fiction": {
+    "town": "茨の城",
+    "shop": "城下の煙屋",
+    "traveler": "侍女ロゼ"
+  },
+  "cast": [
+    {
+      "id": "tsumugi",
+      "part": "GM",
+      "role": "案内と、侍女ロゼ",
+      "color": "#b8a3cc",
+      "costumeRole": "maid",
+      "costumeSpeaker": "侍女ロゼ",
+      "extraCostumes": {
+        "庭師のおばあさん": "gardener",
+        "荊姫": "princess",
+        "料理番のおかみ": "cook"
+      }
+    },
+    {
+      "id": "hajime",
+      "part": "PLAYER",
+      "role": "{pc}／新米の煙屋",
+      "color": "#89bbc4",
+      "ability": "ひらめき",
+      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityType": "reroll",
+      "sheet": {
+        "name": "トーマ",
+        "title": "新米の煙屋",
+        "stats": {
+          "eye": 3,
+          "hand": 2,
+          "talk": 4,
+          "nerve": 2
+        },
+        "trait": "香りの調合は覚えたて。お客の話を聞くのは得意"
+      }
+    },
+    {
+      "id": "hiyori",
+      "part": "PLAYER",
+      "role": "{pc:hiyori}／旅の吟遊詩人",
+      "color": "#dab978",
+      "ability": "香りの段取り",
+      "abilityText": "香りの支度をするとき、判定に一度だけ＋7",
+      "abilityType": "prepare",
+      "sheet": {
+        "name": "ミラ",
+        "title": "旅の吟遊詩人",
+        "stats": {
+          "eye": 3,
+          "hand": 4,
+          "talk": 2,
+          "nerve": 2
+        },
+        "trait": "悲しい歌しか歌えない、と言い張る。歌の合間に、よく食べる",
+        "likes": "旅先の屋台の麺。大盛り"
+      },
+      "alternatives": {
+        "regulara": {
+          "role": "{pc:hiyori}／旅の吟遊詩人",
+          "color": "#bb9c72"
+        }
+      }
+    },
+    {
+      "id": "adam",
+      "part": "PLAYER",
+      "role": "{pc:adam}／騎士気取りの奇術師",
+      "color": "#c9463a",
+      "ability": "奇術の口上",
+      "abilityText": "姫に声をかけるとき、判定に一度だけ＋7",
+      "abilityType": "serve",
+      "sheet": {
+        "name": "ルシアン",
+        "title": "騎士気取りの奇術師",
+        "stats": {
+          "eye": 2,
+          "hand": 2,
+          "talk": 4,
+          "nerve": 3
+        },
+        "trait": "剣のかわりに、袖から花を出す。口上は長いが、手は早い",
+        "likes": "袖から出す一輪の花。拍手"
+      },
+      "alternatives": {
+        "regularb": {
+          "role": "{pc:adam}／騎士気取りの奇術師",
+          "color": "#8faeaa"
+        }
+      }
+    }
+  ],
+  "intro": "trpg_thorn_princess_intro",
+  "listen": "trpg_thorn_princess_listen",
+  "checks": {
+    "listen": {
+      "title": "ロゼの話を聞く",
+      "hint": "宣言した煙屋の能力で判定。結果にかかわらず、話の続きを聞けます。",
+      "success": "trpg_thorn_princess_listen_success",
+      "mixed": "trpg_thorn_princess_listen_mixed",
+      "trouble": "trpg_thorn_princess_listen_trouble",
+      "approaches": [
+        {
+          "id": "listen_talk",
+          "actor": "hajime",
+          "sheet": "hajime",
+          "stat": "talk",
+          "label": "椅子をすすめて、話を聞く",
+          "detail": "{pc}がロゼを店先に座らせ、ゆっくり話を聞く",
+          "declare": "trpg_thorn_princess_declare_listen_talk"
+        },
+        {
+          "id": "listen_look",
+          "actor": "hiyori",
+          "sheet": "hiyori",
+          "stat": "eye",
+          "label": "ロゼの手もとを見る",
+          "detail": "{pc:hiyori}が、ロゼの手もとと服についた茨をよく見る",
+          "declare": "trpg_thorn_princess_declare_listen_look"
+        },
+        {
+          "id": "listen_greet",
+          "actor": "adam",
+          "sheet": "adam",
+          "stat": "talk",
+          "label": "騎士の礼で、侍女を迎える",
+          "detail": "{pc:adam}が膝をつき、ロゼを店に迎える",
+          "declare": "trpg_thorn_princess_declare_listen_greet"
+        }
+      ]
+    },
+    "prepare": {
+      "title": "目覚めの香りを支度する",
+      "hint": "宣言した煙屋の能力で、香りと水煙管の支度を判定します。",
+      "success": "trpg_thorn_princess_prepare_success",
+      "mixed": "trpg_thorn_princess_prepare_mixed",
+      "trouble": "trpg_thorn_princess_prepare_trouble",
+      "helper": "hiyori",
+      "approaches": [
+        {
+          "id": "prepare_self",
+          "actor": "hajime",
+          "sheet": "hajime",
+          "stat": "hand",
+          "label": "自分の手で、香りを調える",
+          "detail": "{pc}が選んだ香りを、丁寧に調える",
+          "declare": "trpg_thorn_princess_declare_prepare_self"
+        },
+        {
+          "id": "prepare_plan",
+          "actor": "hiyori",
+          "sheet": "hiyori",
+          "stat": "hand",
+          "label": "{pc:hiyori}が支度を整える",
+          "detail": "道具と炭を、手早くそろえる",
+          "declare": "trpg_thorn_princess_declare_prepare_plan"
+        },
+        {
+          "id": "prepare_scout",
+          "actor": "adam",
+          "sheet": "adam",
+          "stat": "nerve",
+          "label": "寝室の様子を、先に見てくる",
+          "detail": "{pc:adam}が茨の廊下をひと足先に確かめる",
+          "declare": "trpg_thorn_princess_declare_prepare_scout"
+        }
+      ]
+    },
+    "serve": {
+      "title": "姫に声をかける",
+      "hint": "宣言した煙屋の能力で判定。どの出目でも結末へ進みます。",
+      "success": "trpg_thorn_princess_serve_success",
+      "mixed": "trpg_thorn_princess_serve_mixed",
+      "trouble": "trpg_thorn_princess_serve_trouble",
+      "helper": "adam",
+      "approaches": [
+        {
+          "id": "serve_word",
+          "actor": "hajime",
+          "sheet": "hajime",
+          "stat": "talk",
+          "label": "姫に、声をかける",
+          "detail": "{pc}が選んだ声のかけ方を、姫のそばで試す",
+          "declare": "trpg_thorn_princess_declare_serve_word"
+        },
+        {
+          "id": "serve_wait",
+          "actor": "hiyori",
+          "sheet": "hiyori",
+          "stat": "eye",
+          "label": "目覚めの時を、見はからう",
+          "detail": "{pc:hiyori}が香りの満ちる時を待つ",
+          "declare": "trpg_thorn_princess_declare_serve_wait"
+        },
+        {
+          "id": "serve_speech",
+          "actor": "adam",
+          "sheet": "adam",
+          "stat": "talk",
+          "label": "声をかける前に、ひと言添える",
+          "detail": "{pc:adam}が眠る姫に、短い口上を添える",
+          "declare": "trpg_thorn_princess_declare_serve_speech"
+        }
+      ]
+    },
+    "twist": {
+      "title": "扉をふさぐ茨を抜ける",
+      "hint": "宣言した煙屋の能力で判定。どの出目でも物語は続きます。",
+      "success": "trpg_thorn_princess_twist_success",
+      "mixed": "trpg_thorn_princess_twist_mixed",
+      "trouble": "trpg_thorn_princess_twist_trouble",
+      "approaches": [
+        {
+          "id": "twist_dash",
+          "actor": "hajime",
+          "sheet": "hajime",
+          "stat": "nerve",
+          "label": "先頭で、茨の前に踏みだす",
+          "detail": "{pc}が茨の前に立ち、扉への道を探す",
+          "declare": "trpg_thorn_princess_declare_twist_dash"
+        },
+        {
+          "id": "twist_tools",
+          "actor": "hiyori",
+          "sheet": "hiyori",
+          "stat": "hand",
+          "label": "手早く茨をほどく",
+          "detail": "{pc:hiyori}が絡んだ茨を一本ずつほどく",
+          "declare": "trpg_thorn_princess_declare_twist_tools"
+        },
+        {
+          "id": "twist_speech",
+          "actor": "adam",
+          "sheet": "adam",
+          "stat": "talk",
+          "label": "茨に向かって、口上を述べる",
+          "detail": "{pc:adam}が通してほしいと茨に語りかける",
+          "declare": "trpg_thorn_princess_declare_twist_speech"
+        }
+      ]
+    }
+  },
+  "spots": [
+    {
+      "id": "gate",
+      "label": "茨の門",
+      "short": "門",
+      "x": 14,
+      "y": 72
+    },
+    {
+      "id": "hall",
+      "label": "宴の広間",
+      "short": "広間",
+      "x": 40,
+      "y": 56
+    },
+    {
+      "id": "tower",
+      "label": "塔の糸車",
+      "short": "糸車",
+      "x": 24,
+      "y": 18
+    },
+    {
+      "id": "garden",
+      "label": "薔薇の庭",
+      "short": "庭",
+      "x": 82,
+      "y": 74
+    },
+    {
+      "id": "kitchen",
+      "label": "城の厨房",
+      "short": "厨房",
+      "x": 62,
+      "y": 44
+    },
+    {
+      "id": "bedroom",
+      "label": "姫の寝室",
+      "short": "寝室",
+      "x": 72,
+      "y": 20
+    }
+  ],
+  "consult": {
+    "hiyori": "trpg_thorn_princess_consult_hiyori",
+    "adam": "trpg_thorn_princess_consult_adam"
+  },
+  "hypotheses": [
+    {
+      "id": "stay",
+      "label": "時を止めておきたい",
+      "description": "城のだれも、いなくならないように。姫は城ごと眠らせた。",
+      "discussion": "trpg_thorn_princess_discuss_stay"
+    },
+    {
+      "id": "dream",
+      "label": "夢の庭にいたい",
+      "description": "夢の薔薇の庭が、起きると消えてしまう。",
+      "discussion": "trpg_thorn_princess_discuss_dream"
+    },
+    {
+      "id": "name",
+      "label": "名前で呼ばれたい",
+      "description": "『姫様』ではなく、名前で呼んでくれる人を待っている。",
+      "discussion": "trpg_thorn_princess_discuss_name"
+    }
+  ],
+  "preparation": "trpg_thorn_princess_preparation",
+  "serving": "trpg_thorn_princess_serving",
+  "options": {
+    "aroma": [
+      {
+        "id": "rose",
+        "label": "薔薇",
+        "description": "庭いちばんの赤い薔薇。甘く、少しだけ切ない香り。",
+        "response": "trpg_thorn_princess_choice_aroma_rose"
+      },
+      {
+        "id": "lavender",
+        "label": "ラベンダー",
+        "description": "野に咲く紫の花。落ち着いた、静かな香り。",
+        "response": "trpg_thorn_princess_choice_aroma_lavender"
+      },
+      {
+        "id": "honey",
+        "label": "はちみつ菓子",
+        "description": "宴の夜に焼いた菓子の、甘くあたたかい香り。",
+        "response": "trpg_thorn_princess_choice_aroma_honey"
+      }
+    ],
+    "place": [
+      {
+        "id": "pillow",
+        "label": "枕もと",
+        "description": "姫のすぐそばで、香りを近くに届ける。",
+        "response": "trpg_thorn_princess_choice_place_pillow"
+      },
+      {
+        "id": "window",
+        "label": "庭の見える窓辺",
+        "description": "窓を開けて、庭の風と一緒に香りを流す。",
+        "response": "trpg_thorn_princess_choice_place_window"
+      },
+      {
+        "id": "hall",
+        "label": "宴の広間",
+        "description": "眠る城の人たちのいる広間から、城じゅうへ流す。",
+        "response": "trpg_thorn_princess_choice_place_hall"
+      }
+    ],
+    "call": [
+      {
+        "id": "name",
+        "label": "名前を呼ぶ",
+        "description": "『姫様』ではなく、名前で呼びかける。",
+        "response": "trpg_thorn_princess_choice_call_name"
+      },
+      {
+        "id": "morning",
+        "label": "『おはよう』と言う",
+        "description": "いつもの朝のように、挨拶をする。",
+        "response": "trpg_thorn_princess_choice_call_morning"
+      },
+      {
+        "id": "wait",
+        "label": "そばで静かに待つ",
+        "description": "声はかけない。香りの中で、目覚めを待つ。",
+        "response": "trpg_thorn_princess_choice_call_wait"
+      }
+    ],
+    "tactic": [
+      {
+        "id": "smoke",
+        "label": "煙を通す",
+        "description": "水煙管の煙を、茨のすき間に流す。",
+        "response": "trpg_thorn_princess_choice_tactic_smoke"
+      },
+      {
+        "id": "gardener",
+        "label": "庭師に頼む",
+        "description": "茨の扱いを知る、庭師のおばあさんを呼ぶ。",
+        "response": "trpg_thorn_princess_choice_tactic_gardener"
+      },
+      {
+        "id": "ask",
+        "label": "茨にお願いする",
+        "description": "通してほしいと、茨に向かって声をかける。",
+        "response": "trpg_thorn_princess_choice_tactic_ask"
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "id": "stay",
+      "ending": "morning",
+      "arrival": "眠る前の晩、姫様は『みんな、ずっとこのままがいい』と",
+      "likes": {
+        "aroma": [
+          "honey"
+        ],
+        "place": [
+          "hall"
+        ],
+        "call": [
+          "morning"
+        ]
+      },
+      "evidence": {
+        "gate": {
+          "title": "内側へ伸びた茨",
+          "text": "門の茨は、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
+          "lines": "trpg_thorn_princess_stay_gate"
+        },
+        "hall": {
+          "title": "送り出しの宴",
+          "text": "広間は宴の途中のまま。飾り文字は『明日旅立つ、騎士団長に』。",
+          "lines": "trpg_thorn_princess_stay_hall"
+        },
+        "tower": {
+          "title": "真夜中前の時計",
+          "text": "塔の時計は、真夜中の少し前で止まっている。日付が変われば旅立ちの日だった。",
+          "lines": "trpg_thorn_princess_stay_tower"
+        },
+        "garden": {
+          "title": "同じ顔ぶれ",
+          "text": "庭師いわく、姫は毎年『来年も、同じ顔ぶれで薔薇を見たい』と言っていた。",
+          "lines": "trpg_thorn_princess_stay_garden"
+        },
+        "kitchen": {
+          "title": "全員分の菓子",
+          "text": "厨房には、はちみつ菓子が焼きかけのまま。料理番の寝言は『全員分あるよ』。",
+          "lines": "trpg_thorn_princess_stay_kitchen"
+        },
+        "bedroom": {
+          "title": "欠けていない似顔絵",
+          "text": "姫の机に、城の人たち全員の小さな似顔絵。一人も欠けていない。",
+          "lines": "trpg_thorn_princess_stay_bedroom"
+        }
+      },
+      "answers": {
+        "night": {
+          "title": "旅立ちの前の晩",
+          "text": "騎士団長が旅立つ前の晩、宴の途中で城じゅうが眠った。",
+          "lines": "trpg_thorn_princess_ask_stay_night"
+        },
+        "princess": {
+          "title": "みんなを覚えている姫",
+          "text": "姫は、城のだれの好物も覚えていた。",
+          "lines": "trpg_thorn_princess_ask_stay_princess"
+        },
+        "thorns": {
+          "title": "内側へ伸びた茨",
+          "text": "茨は、城の外ではなく内側へ伸びた。",
+          "lines": "trpg_thorn_princess_ask_stay_thorns"
+        },
+        "rose": {
+          "title": "厩にいた侍女",
+          "text": "ロゼは騎士団長の馬の支度で、城の外の厩にいた。",
+          "lines": "trpg_thorn_princess_ask_stay_rose"
+        }
+      }
+    },
+    {
+      "id": "dream",
+      "ending": "garden",
+      "arrival": "姫様は、眠りながら微笑んでおいでです。薔薇の香りがします",
+      "likes": {
+        "aroma": [
+          "rose"
+        ],
+        "place": [
+          "window"
+        ],
+        "call": [
+          "wait"
+        ]
+      },
+      "evidence": {
+        "gate": {
+          "title": "夜明け色の薔薇",
+          "text": "門の茨に、季節外れの薔薇が満開。昼の庭では見ない、淡い夜明けの色だ。",
+          "lines": "trpg_thorn_princess_dream_gate"
+        },
+        "hall": {
+          "title": "花の多い庭の絵",
+          "text": "広間に、姫が描いた薔薇の庭の絵。今の庭より、花がずっと多い。",
+          "lines": "trpg_thorn_princess_dream_hall"
+        },
+        "tower": {
+          "title": "半分の織物",
+          "text": "塔の糸車に薔薇色の糸。横の布には、薔薇の庭が半分だけ織られている。",
+          "lines": "trpg_thorn_princess_dream_tower"
+        },
+        "garden": {
+          "title": "枯れた古株",
+          "text": "姫が小さいころから好きだった薔薇の古株は、去年の冬に枯れた。",
+          "lines": "trpg_thorn_princess_dream_garden"
+        },
+        "kitchen": {
+          "title": "作れないジャム",
+          "text": "料理番の寝言。『姫様の薔薇のジャム、今年は作れないねえ』。",
+          "lines": "trpg_thorn_princess_dream_kitchen"
+        },
+        "bedroom": {
+          "title": "微笑む姫",
+          "text": "眠る姫は微笑んでいる。枕もとに、色あせた薔薇の花びらが一枚。",
+          "lines": "trpg_thorn_princess_dream_bedroom"
+        }
+      },
+      "answers": {
+        "night": {
+          "title": "古株の前にいた夜",
+          "text": "眠る前の晩、姫は枯れた薔薇の株の前に長くいた。",
+          "lines": "trpg_thorn_princess_ask_dream_night"
+        },
+        "princess": {
+          "title": "庭を歩く姫",
+          "text": "姫は毎朝、庭を歩いて薔薇の香りを確かめていた。",
+          "lines": "trpg_thorn_princess_ask_dream_princess"
+        },
+        "thorns": {
+          "title": "見たことのない花",
+          "text": "茨には、見たことのない色の薔薇が咲いた。",
+          "lines": "trpg_thorn_princess_ask_dream_thorns"
+        },
+        "rose": {
+          "title": "野に出ていた侍女",
+          "text": "ロゼは、枕もとに飾る薔薇を探しに野へ出ていた。",
+          "lines": "trpg_thorn_princess_ask_dream_rose"
+        }
+      }
+    },
+    {
+      "id": "name",
+      "ending": "name",
+      "arrival": "眠る前の晩、姫様はご自分の名前を、小さな紙に書いておられました",
+      "likes": {
+        "aroma": [
+          "lavender"
+        ],
+        "place": [
+          "pillow"
+        ],
+        "call": [
+          "name"
+        ]
+      },
+      "evidence": {
+        "gate": {
+          "title": "名前のない札",
+          "text": "門の札には『荊姫の城』とだけ。姫の本当の名前は、どこにもない。",
+          "lines": "trpg_thorn_princess_name_gate"
+        },
+        "hall": {
+          "title": "姫様の席札",
+          "text": "宴の席札は一人ずつ名前入り。姫の席の札だけ『姫様』とある。",
+          "lines": "trpg_thorn_princess_name_hall"
+        },
+        "tower": {
+          "title": "くり返した名前",
+          "text": "塔の壁に、小さな字で何度も『ルチア』。呼ばれる練習のように。",
+          "lines": "trpg_thorn_princess_name_tower"
+        },
+        "garden": {
+          "title": "一度だけの呼び名",
+          "text": "庭師は昔、一度だけ姫を名前で呼んで叱られた。その日、姫は一日笑っていた。",
+          "lines": "trpg_thorn_princess_name_garden"
+        },
+        "kitchen": {
+          "title": "本当に好きな香り",
+          "text": "料理番の寝言。姫が好きなのは、薔薇ではなくラベンダー。",
+          "lines": "trpg_thorn_princess_name_kitchen"
+        },
+        "bedroom": {
+          "title": "枕の下の紙",
+          "text": "枕の下の紙に『姫様じゃなくて、私を呼んで』。",
+          "lines": "trpg_thorn_princess_name_bedroom"
+        }
+      },
+      "answers": {
+        "night": {
+          "title": "紙に書いた夜",
+          "text": "眠る前の晩、姫は小さな紙に何か書いていた。",
+          "lines": "trpg_thorn_princess_ask_name_night"
+        },
+        "princess": {
+          "title": "いつも『姫様』",
+          "text": "城のだれもが姫を『姫様』と呼ぶ。名前で呼ぶ人はいない。",
+          "lines": "trpg_thorn_princess_ask_name_princess"
+        },
+        "thorns": {
+          "title": "深くなる茨",
+          "text": "『姫様』と呼ぶと、茨はかえって深くなる。",
+          "lines": "trpg_thorn_princess_ask_name_thorns"
+        },
+        "rose": {
+          "title": "姫がつけた名前",
+          "text": "ロゼの名前は、小さいころの姫がつけた。ロゼは姫の名前を呼んだことがない。",
+          "lines": "trpg_thorn_princess_ask_name_rose"
+        }
+      }
+    }
+  ],
+  "endings": {
+    "morning": {
+      "title": "みんなで迎える朝",
+      "line": "姫が目を開けると、城の人たちも目を覚ました。だれも欠けていなかった。",
+      "dialogue": "trpg_thorn_princess_ending_morning"
+    },
+    "garden": {
+      "title": "夢の庭の香り",
+      "line": "夢の薔薇の香りは、起きた庭にも届いた。姫は、目を覚ますことにした。",
+      "dialogue": "trpg_thorn_princess_ending_garden"
+    },
+    "name": {
+      "title": "名前を呼ばれた姫",
+      "line": "名前を呼ばれて、姫は目を開けた。茨は、薔薇の垣根になった。",
+      "dialogue": "trpg_thorn_princess_ending_name"
+    },
+    "together": {
+      "title": "目覚めを待つ夜",
+      "line": "姫はまだ眠っている。煙屋たちはロゼと、姫が自分で起きるのを待つことにした。",
+      "dialogue": "trpg_thorn_princess_ending_together"
+    }
+  },
+  "epilogue": "trpg_thorn_princess_epilogue",
+  "dialogues": [
+    {
+      "dialogue_id": "trpg_thorn_princess_session_zero_open",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……旅の煙屋さんの、お話です。ど、どんな役にしますか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_session_zero_close",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "俺は{pc}。{pcTitle}でいく"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……はい。では、城下の煙屋の店先から"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_hiyori_hiyori_mira",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "私はミラ。旅の吟遊詩人よ。……悲しい歌しか、歌えないの"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "でも歌の合間に、屋台の麺を三杯いけるわ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "悲しい歌のあいだに、三杯……"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……お、お腹の鳴る音は、歌に入れないでおきます"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_aside_hiyori_hiyori_mira",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "{pc:hiyori}／物語",
+          "face": "sad",
+          "text": "こんなに静かな城、歌ったら起きちゃうかしら。……少しだけ、小さめに歌うわ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_after_hiyori_hiyori_mira",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ミラの悲しい歌、最後はちょっとだけ明るくしちゃった、……秘密よ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_hiyori_hiyori_dahlia",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "……私はダリア。木こりの娘よ。花のように、か弱いの"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "丸太なら片手で運べるけど"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "か弱い人は、丸太を片手で運ばないよね！？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "evil",
+          "text": "……城の茨、すこし硬めにしておきます"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_adam_adam_lucien",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "俺の役はルシアン。剣のかわりに、袖から花を出す奇術師だ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "騎士を名乗っているが、叙任された覚えはない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "名乗るのは自由なんだ……"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……城の人は眠っているので、た、たぶん、ばれません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_aside_adam_adam_lucien",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "{pc:adam}／物語",
+          "face": "serious",
+          "text": "……拍手のない城か。それでも花は出す。それが奇術師だ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_after_adam_adam_lucien",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ルシアンの花、最後に一輪だけ本物を混ぜておいた。気づいたか？"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_adam_adam_galahad",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "俺の役はガラード。紅い林檎と青い林檎の紋章を掲げる騎士だ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "宇宙は、二つの林檎が並んだところから始まった"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "surprise",
+          "text": "……その話、姫の眠りと、関係ありますか"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ある。これから、関係させる"
+        }
+      ],
+      "metadata": {
+        "preview_only": true,
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_hiyori_hiyori_mira_regulara",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はミラ。旅の吟遊詩人を演じます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その役で始めましょう"
+        }
+      ],
+      "metadata": {
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_hiyori_hiyori_dahlia_regulara",
+      "lines": [
+        {
+          "speaker": "regulara",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はダリア。木こりの娘を演じます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その役で始めましょう"
+        }
+      ],
+      "metadata": {
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_adam_adam_lucien_regularb",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はルシアン。騎士気取りの奇術師を演じます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その役で始めましょう"
+        }
+      ],
+      "metadata": {
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_make_adam_adam_galahad_regularb",
+      "lines": [
+        {
+          "speaker": "regularb",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "今回はガラード。林檎の紋章の騎士を演じます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その役で始めましょう"
+        }
+      ],
+      "metadata": {
+        "making": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_intro",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……今夜は、眠っている姫の、お話です"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "俺たちは旅の煙屋か。どこを調べるかも、俺たちが決めるんだな"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "",
+          "face": "normal",
+          "text": "は、はい。進行役のGMは、私です。城や、出会う人を話します",
+          "castIntro": true,
+          "smallTableText": "城や出会う人を話す進行役がGMです。空いた役は、私が"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "眠り姫のお話ね。……起こすのが、少しかわいそう",
+          "variants": {
+            "regulara": {
+              "text": "眠ってる姫か。起こしに行く話なら、得意なほうだ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "眠れる姫に、騎士気取り。舞台は整ったな",
+          "variants": {
+            "regularb": {
+              "text": "城の話なら、まず門から見てみたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨の城の城下町。夕暮れの石畳に、薔薇の香りが流れてくる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}は煙屋の店先で、水煙管の炭を確かめている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc:hiyori}は広場の噴水で、竪琴の弦を合わせている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc:adam}は店の軒先で、袖の中の花を数えている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "そこへ、黒い服の侍女がひとり。息を切らして駆けてきた"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "まあ、あんなに急いで……。何かあったのね",
+          "variants": {
+            "regulara": {
+              "text": "ずいぶん急いでるな。城の人か？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "服に、茨の葉がたくさんついてるな"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "侍女は店の前で足を止め、深く頭を下げた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "煙屋さま。どうか、姫様を起こす香りを作ってください"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_listen",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "侍女ロゼが、茨の向こうの城を指さした。城は、夕日の中で静まりかえっている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城ごと眠っているのか。まず、わけを聞こう",
+          "variants": {
+            "regularb": {
+              "text": "城の人は、みんな眠ってるのか。わけを聞こう",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "normal",
+          "text": "ロゼさん、落ち着いて。何があったのか、聞かせてください"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "はい。……ひと月前の夜から、城じゅうが目を覚まさないのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_listen_success",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ロゼは胸に手を当て、ゆっくり息を整えた。話す順番が、決まったようだ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "smile",
+          "text": "急がなくていいです。覚えてることから"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_listen_mixed",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ロゼのエプロンから、摘んだ薔薇がこぼれた。拾い集めるうちに、話の順番が戻る"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "きれいな薔薇ね。……はい、全部拾ったわ",
+          "variants": {
+            "regulara": {
+              "text": "薔薇、全部拾ったよ。話の続きをどうぞ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……だ、大丈夫です。聞ける話は、変わりません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_listen_trouble",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "城のほうから、鐘がひとつ鳴った。眠っている城で、だれが鳴らしたのだろう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "{pc}／物語",
+          "face": "surprise",
+          "text": "今の鐘……。ロゼさん、城にだれか起きてるんですか"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "……いいえ。夕暮れに、ひとりでに鳴るのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_listen_talk",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}は店先の椅子をすすめて、ロゼの話をゆっくり聞く"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_listen_look",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:hiyori}は、ロゼの手もとと服の茨をよく見るわ",
+          "variants": {
+            "regulara": {
+              "text": "{pc:hiyori}が、ロゼの手もとと服の茨を確かめます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……観察で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_listen_greet",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:adam}は膝をつき、騎士の礼で侍女を迎える",
+          "variants": {
+            "regularb": {
+              "text": "{pc:adam}は帽子を取って、侍女を店に迎えます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_twist_intro",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "寝室へ向かう廊下。扉の前で、足もとの茨がざわりと動いた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨は見る間に伸びて、寝室の扉をすっかりふさいでしまう"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "surprise",
+          "text": "姫様……！ まだ、起きたくないのですか"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "きゃっ、茨が……！ ……今のは、役の声よ",
+          "variants": {
+            "regulara": {
+              "text": "うわ、茨が伸びた！ 扉が見えなくなるぞ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "姫に近づくと、茨が深くなる……？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "evil",
+          "text": "……では、煙屋の皆さん。どう、しますか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_twist_success",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨がするするとほどけ、扉の取っ手が見えた。寝室への道が開く"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "smile",
+          "text": "通れます……！ ありがとうございます"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_twist_mixed",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "扉は開いた。けれど、茨に袖を引っかけてしまった"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ほつれた袖口に、小さな薔薇の花びらが一枚ついている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……袖だけです。だれも、けがはしていません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_twist_trouble",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨は一度ほどけかけて、また扉を覆った。廊下の灯りがひとつ消える"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "待って、今のは、ほどける流れだったよね！？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ロゼが灯りをともし直すと、茨はしぶしぶ扉の端を空けた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_twist_dash",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が先頭に立って、茨の前に踏みだす"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……度胸で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_twist_tools",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:hiyori}が、手早く茨をほどくわ",
+          "variants": {
+            "regulara": {
+              "text": "{pc:hiyori}が、茨を一本ずつほどきます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_twist_speech",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:adam}が茨に向かって、通してくれと口上を述べる",
+          "variants": {
+            "regularb": {
+              "text": "{pc:adam}が茨に、通してほしいと声をかけます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_tactic_smoke",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}が水煙管に火を入れる。白い煙が、茨のすき間へ流れていく"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "香りで、茨の機嫌がよくなるといいんだけど"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_tactic_gardener",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の小屋から、庭師のおばあさんが剪定ばさみを持って来てくれた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "smile",
+          "text": "この茨はね、切るより、ほどくほうが早いよ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_tactic_ask",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちは扉の前に並び、茨に向かって声をかけることにした"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "お願い、少しだけ通して。……起こしに来たんじゃないの、会いに来たの",
+          "variants": {
+            "regulara": {
+              "text": "少しだけ通してくれ。会いに来ただけなんだ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_prepare_success",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "目覚めの香りの支度ができた。炭がぱちりと鳴り、甘い煙が立ちのぼる"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "いい香り。……眠っていても、きっと届くわ",
+          "variants": {
+            "regulara": {
+              "text": "いい香りだ。眠っていても届きそうだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_prepare_mixed",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "炭の火が強すぎて、香りが少し焦げた。炭をひとつ、外す"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……よし、今度はちょうどいい"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……煙が、やわらかくなりました。では、寝室へ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_prepare_trouble",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "城の風が吹きこみ、炭の火が消えてしまった。暗い部屋で、もう一度火をおこす"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "えっ、消えた！？ ……火種、まだ残ってるかしら",
+          "variants": {
+            "regulara": {
+              "text": "火が消えた！ 火種、まだ残ってるか？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "ロゼが燭台を寄せてくれて、炭にもう一度火が入った"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_prepare_self",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が自分の手で、香りを調える"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_prepare_plan",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:hiyori}が、道具と炭をそろえるわ",
+          "variants": {
+            "regulara": {
+              "text": "{pc:hiyori}が、道具と炭をそろえます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……手際で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_prepare_scout",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:adam}が寝室の様子を、ひと足先に見てくる",
+          "variants": {
+            "regularb": {
+              "text": "{pc:adam}が、寝室の様子を先に見てきます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……度胸で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_serve_success",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "香りが寝室を満たした。姫のまつげが、かすかに動く"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "いいぞ。あとは、声をかけるだけだ",
+          "variants": {
+            "regularb": {
+              "text": "あと少しだ。声をかけてみよう",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_serve_mixed",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "言いかけた言葉が、のどで止まった。もう一度、息を吸う"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "（焦らなくていい。香りは、まだ部屋に残ってる）"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_serve_trouble",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "surprise",
+          "text": "廊下で、眠っている騎士の鎧ががしゃんと倒れた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "surprise",
+          "text": "……っ。だ、大丈夫です。姫様は、まだ眠っておいでです"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室に、また静けさが戻った。香りは、まだ消えていない"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_serve_word",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc}が姫のそばで、選んだ声のかけ方を試す"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_serve_wait",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:hiyori}は、目覚めの時を見はからうわ",
+          "variants": {
+            "regulara": {
+              "text": "{pc:hiyori}が、ちょうどいい時を見はからいます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……観察で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_declare_serve_speech",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "{pc:adam}が声をかける前に、ひと言だけ口上を添える",
+          "variants": {
+            "regularb": {
+              "text": "{pc:adam}が、声をかける前にひと言添えます",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……話術で判定です。目標は30"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_hiyori",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "……眠りたい理由があるなら、無理に起こすのは、少しつらいわね",
+          "variants": {
+            "regulara": {
+              "text": "無理に起こす前に、なんで眠ってるのか知りたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "城の人たちの寝言も、聞いてみましょ。夢の話が出るかも",
+          "variants": {
+            "regulara": {
+              "text": "城の人の寝言も聞いてみよう。何かわかるかもしれない",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫のことと、城のこと。両方見てみよう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_consult_adam",
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "城ごと眠らせるほどだ。よほどの理由がある",
+          "variants": {
+            "regularb": {
+              "text": "茨がどっちに伸びてるかも、見ておきたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "茨がどこに深いか見れば、姫が何を守りたいかも分かるだろう",
+          "variants": {
+            "regularb": {
+              "text": "茨が深いところに、何かありそうだ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "茨が守ってるもの……。そこから考えるのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_discuss_stay",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "みんな一緒のまま、時を止めたかったのね",
+          "variants": {
+            "regulara": {
+              "text": "みんな一緒のまま、時間を止めたかったのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "だれも欠けない朝を、一緒に迎えさせてやりたいな",
+          "variants": {
+            "regularb": {
+              "text": "だれかが旅立つ前の晩、だったんだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その見立てで、進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_discuss_dream",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "夢の庭が、起きたら消えちゃう……。それは、起きたくないわね",
+          "variants": {
+            "regulara": {
+              "text": "夢の庭か。起きたら消えるなら、起きたくないよな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "なら、夢の香りを、こっちの世界に作ってやろう",
+          "variants": {
+            "regularb": {
+              "text": "夢の香りを、起きた庭にも作れたらいいんだけど",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その見立てで、進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_discuss_name",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "『姫様』じゃなくて、名前で呼ばれたいのね",
+          "variants": {
+            "regulara": {
+              "text": "肩書きじゃなくて、名前で呼ばれたいのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "肩書きではなく、本人を見ろ……か。耳が痛いな",
+          "variants": {
+            "regularb": {
+              "text": "呼び方ひとつで、起きてくれるかもしれないな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……では、その見立てで、進めましょう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_preparation",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……目覚めの香りと、水煙管を置く場所を、決めましょう"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "姫が眠る理由は、見当がついた。あとは、どんな香りを届けるかだ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "茨にも負けない、とびきりの香りにしましょ。支度なら手伝うわ",
+          "variants": {
+            "regulara": {
+              "text": "茨に負けない香りにしよう。支度なら手伝うよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_serving",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室の茨は、もう静かだ。天蓋の下で、姫が眠っている"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "……ここまで来た。どう声をかけようか"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "目覚めは、ふつう一度きりだ。言葉は選ぼう",
+          "variants": {
+            "regularb": {
+              "text": "起こし方ひとつで、目覚めも変わりそうだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_aroma_rose",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭いちばんの赤い薔薇。甘くて、少しだけ切ない香りが立つ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "城の名前にぴったりね。香りまで、きれい",
+          "variants": {
+            "regulara": {
+              "text": "この城には、やっぱり薔薇だな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_aroma_lavender",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "野に咲く紫の花。落ち着いた、静かな香りが広がる"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "薔薇の城で、あえてラベンダーなのね",
+          "variants": {
+            "regulara": {
+              "text": "薔薇の城で、あえてラベンダーか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_aroma_honey",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "宴の夜に焼かれた、はちみつ菓子。甘くあたたかい香りがする"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "お腹の空く香りね。……私が先に起きちゃいそう",
+          "variants": {
+            "regulara": {
+              "text": "これは腹が減る香りだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_place_pillow",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "水煙管を、姫の枕もとへ。香りがいちばん近くで届く"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "近くで、そっと届けよう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_place_window",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の見える窓を開ける。夕風が、香りを庭へ運んでいく"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "庭の風と一緒にか。いい舞台だ",
+          "variants": {
+            "regularb": {
+              "text": "庭の風と一緒に流すのか。いいね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_place_hall",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "水煙管を、宴の広間へ。眠る城の人たちのあいだを、香りが流れる"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "城じゅうに届く香りか。派手でいい",
+          "variants": {
+            "regularb": {
+              "text": "城じゅうに届けるのか。大きく出たな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_call_name",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "名前で呼ぼう。『姫様』じゃなくて"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_call_morning",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "いつもの朝みたいに、『おはよう』って言おう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_choice_call_wait",
+      "lines": [
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "声はかけない。香りの中で、目が覚めるのを待とう"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちは寝台のそばに腰を下ろし、静かに息をひそめた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_stay_night",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "騎士団長さまが旅立つ、前の晩でした。宴の途中で、みんな"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "旅立ちの、前の晩……"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_stay_princess",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "姫様は、城のだれの好物も、覚えておいででした"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……一人ひとりを、大事にしてたのね",
+          "variants": {
+            "regulara": {
+              "text": "城の一人ひとりを、大事にしてたんだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_stay_thorns",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "茨は、城の外ではなく、内側へ伸びたのです"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "中から、だれも出ていかないように……か",
+          "variants": {
+            "regularb": {
+              "text": "中の人を、外に出さないように……か",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_stay_rose",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "私は、騎士団長さまの馬の支度で、厩におりました"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "……旅立ちの支度をしていた者だけが、外にいたのです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_dream_night",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "あの晩、姫様は枯れた薔薇の株の前に、長くおられて"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……そのまま、眠ったのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_dream_princess",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "毎朝、庭を歩いて、薔薇の香りを確かめるのが日課でした"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "香りで、季節を数えてたのね",
+          "variants": {
+            "regulara": {
+              "text": "香りで季節を数えてたのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_dream_thorns",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "茨には、見たことのない色の薔薇が咲きました"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "夢から、はみ出してきた花か",
+          "variants": {
+            "regularb": {
+              "text": "見たことのない色……。夢の花かな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_dream_rose",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "私は、枕もとに飾る薔薇を探しに、野へ出ておりました"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "庭にもう、姫様の好きな薔薇がなかったので"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_name_night",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "眠る前の晩、姫様は小さな紙に、何か書いておられました"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "何を書いてたんだろう"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_name_princess",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "城のだれもが、『姫様』とお呼びします。私も、です"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "名前で呼ぶ人は、いなかったのね",
+          "variants": {
+            "regulara": {
+              "text": "名前で呼ぶ人は、いなかったのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_name_thorns",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "『姫様』とお呼びすると、茨はかえって深くなるのです"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "呼び方が、気に入らないのかもな",
+          "variants": {
+            "regularb": {
+              "text": "呼び方が、気に入らないのかもしれないな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ask_name_rose",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "私の名前は、小さいころの姫様がつけてくださいました"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "……なのに私は、姫様のお名前を呼んだことがありません"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_gate",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の茨をよく見ると、枝はみな城の内側へ伸びている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "外から来る人を拒むより、中の人を外へ出さない形だ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "閉じこめてるっていうより、引き止めてるみたいだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_hall",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間では宴の途中のまま、城の人たちが眠っている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "壁の飾り文字は『明日旅立つ、騎士団長に』"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "送り出しの宴か。旅立ちの前の晩に、時が止まったんだな",
+          "variants": {
+            "regularb": {
+              "text": "送り出しの宴……。旅立ちの前の晩に止まったのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_tower",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の上。糸車のそばの時計は、真夜中の少し前で止まっている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "日付が変われば、騎士団長が旅立つ日だった"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "明日が来なければ、だれも行かなくてすむ……",
+          "variants": {
+            "regulara": {
+              "text": "明日が来なければ、だれも旅立たずにすむのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_garden",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭の小屋から、庭師のおばあさんが顔を出した。茨の外で、ひとり起きていたらしい"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "normal",
+          "text": "姫様はね、毎年『来年も、同じ顔ぶれで見たい』って"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "同じ顔ぶれ……。今年は、だれか抜けるはずだったのかな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_kitchen",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "厨房には、はちみつ菓子が焼きかけのまま並んでいる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "料理番のおかみ／物語",
+          "face": "normal",
+          "text": "すう……全員分、あるよ……ひとりも、欠けずに……"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "寝言まで、みんなのことなのね",
+          "variants": {
+            "regulara": {
+              "text": "寝言まで、みんなのことなんだな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_stay_bedroom",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の机に、城の人たちの小さな似顔絵が並んでいる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "料理番、庭師、騎士団長……。一人も欠けていない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "全員分……。だれも、忘れたくなかったんだな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_gate",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の茨に、季節外れの薔薇が満開に咲いている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "花びらは、昼の庭では見ない、淡い夜明けの色だ"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢の色の薔薇……？ 本物の庭には、ないのね",
+          "variants": {
+            "regulara": {
+              "text": "この色の薔薇、庭では見かけなかったな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_hall",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間の壁に、姫が描いた薔薇の庭の絵が掛かっている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "描かれた庭は、今の庭より、花がずっと多い"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "intense",
+          "text": "これは思い出の庭か、夢の庭か……",
+          "variants": {
+            "regularb": {
+              "text": "今の庭より、花がずっと多いな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_tower",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の糸車に、薔薇色の糸が巻きかけになっている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "横の布には、薔薇の庭が半分だけ織られている"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢で見た庭を、起きてから織ってたのかな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_garden",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおばあさんが、枯れた古株の前に立っている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "sad",
+          "text": "姫様が小さいころから好きだった株でね。去年の冬に"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "好きだった薔薇が、消えちゃったのね……",
+          "variants": {
+            "regulara": {
+              "text": "好きだった薔薇が、枯れちゃったのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_kitchen",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "厨房で、料理番のおかみが鍋の前で眠っている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "料理番のおかみ／物語",
+          "face": "normal",
+          "text": "すう……姫様の薔薇のジャム……今年は、作れないねえ"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの古株の薔薇で、作ってたのか"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_dream_bedroom",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "眠る姫は、かすかに微笑んでいる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "枕もとに、色あせた薔薇の花びらが一枚"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "夢の中では、あの薔薇が咲いてるんだ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_gate",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "門の札には、『荊姫の城』とだけ彫られている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の本当の名前は、札のどこにもない"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "荊姫って、あだ名なのか……？"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_hall",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "宴の席札には、一人ずつ名前が書いてある"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫の席の札だけ、『姫様』とある"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "serious",
+          "text": "主役の席だけ、名前がない……か",
+          "variants": {
+            "regularb": {
+              "text": "姫の席だけ、名前がないのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_tower",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "塔の壁に、小さな字で同じ名前が何度も書いてある"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『ルチア』。呼ばれる練習のように、くり返し"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "sad",
+          "text": "……自分の名前を、自分で書いてたの？",
+          "variants": {
+            "regulara": {
+              "text": "自分の名前を、自分で書いてたのか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_garden",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおばあさんが、剪定ばさみを置いた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "normal",
+          "text": "小さいころ一度だけ、名前で呼んじまってね。叱られたよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "smile",
+          "text": "でも姫様、あの日は一日、笑ってたっけ"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_kitchen",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "料理番のおかみが、ラベンダーの束を抱えて眠っている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "料理番のおかみ／物語",
+          "face": "normal",
+          "text": "すう……姫様が好きなのは、薔薇じゃなくて……ラベンダー……"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "薔薇の城の姫が、本当はラベンダー……"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_name_bedroom",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "枕の下から、小さな紙がのぞいている"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "『姫様じゃなくて、私を呼んで』"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……肩書きじゃなくて、本人を、か"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ending_morning",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "香りが、眠る城じゅうへ流れていく"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}の『おはよう』に、姫のまぶたがゆっくり開いた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "surprise",
+          "text": "……おはよう。みんな、いる……？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "広間で、厨房で、ひとり、またひとりと城の人が目を覚ます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "smile",
+          "text": "はい。ひとりも、欠けておりません"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "normal",
+          "text": "明日、行ってしまう人がいても……今日は、いるのね"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "翌朝、姫は門まで騎士団長を見送った。似顔絵の裏に、帰る日の約束を書いて"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ending_garden",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "窓から、夢と同じ香りが、庭の風と一緒に流れこむ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "normal",
+          "text": "……夢と、同じ香り"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "煙屋たちが待つうちに、姫は自分で目を開け、窓の外の庭を見た"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "庭師のおばあさん／物語",
+          "face": "smile",
+          "text": "古株の根っこからね、新しい芽が出てたんですよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "surprise",
+          "text": "起きても、なくならないのね"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "smile",
+          "text": "はい。今年のジャムも、作れます"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "その春、庭には夢と同じ色の薔薇が、一輪だけ咲いた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ending_name",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "{pc}が、塔の壁にあった名前で、姫を呼んだ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "寝室の茨が、ふっとゆるむ。姫のまぶたが震えた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "surprise",
+          "text": "……今、だれか、私を呼んだ？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "……はい。ルチア、様"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "荊姫／物語",
+          "face": "smile",
+          "text": "様は、いらないわ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "茨はほどけて、城を囲む薔薇の垣根になった"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "それから城では、姫を名前で呼ぶ人が、ひとりずつ増えていった"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_ending_together",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "sad",
+          "text": "……まだ、起きたくないようです。茨も、そのままです"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "姫は眠ったまま。煙屋たちはロゼと、寝台のそばに腰を下ろした"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "庭師のおばあさんが、温かいお茶を運んできてくれた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "侍女ロゼ／物語",
+          "face": "normal",
+          "text": "姫様が自分で起きるまで、一緒に待っていただけますか"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "うん。香りが残ってるうちは、ここにいよう"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "夜が明けるころ、寝室の茨に、小さなつぼみがひとつついていた"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_debrief_smooth",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……姫が眠る理由を、最後まで考えてくれましたね"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "起こすだけじゃなくて、起きたあとのことまで気になったな"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_debrief_with_detour",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……扉の茨のところで、一度、私も息を止めてました"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "あの茨、天井まで伸びるかと思ったわ",
+          "variants": {
+            "regulara": {
+              "text": "あの茨、天井まで伸びるかと思ったよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    },
+    {
+      "dialogue_id": "trpg_thorn_princess_epilogue",
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……ここで、おしまいです。お、起こしに来てくれて、ありがとうございました"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "姫、起きてくれてよかったな。城の人たちの、その後も気になる"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "ところで、GMと姫は同じ名前だな。どちらも、いばら",
+          "variants": {
+            "regularb": {
+              "text": "茨の城、絵本みたいできれいだったな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "evil",
+          "text": "……じ、字が、違います"
+        },
+        {
+          "speaker": "hiyori",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "眠ってる間の夢、私も見てみたかったな",
+          "variants": {
+            "regulara": {
+              "text": "茨の城、もう一回来てみたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "（つむぎのGMメモ、余白まで薔薇の模様でびっしりだ）"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "また別の理由で眠ってる回があったら、遊んでみたいな"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "bow",
+          "text": "……姫の気持ち、少しだけ、わかる気が……。い、いえ、なんでもないです"
+        }
+      ],
+      "metadata": {
+        "preview_only": true
+      }
+    }
+  ],
+  "_comment": "作中の既製本をキャラが遊ぶTRPG（TSG38。作者名は出さない）。campaignは配役枠。variantsは代役本人のために書いた台詞。猫は出さない。姫は香りを吸わない。",
+  "flow": {
+    "prepare": [
+      "aroma",
+      "place"
+    ],
+    "serve": [
+      "call"
+    ],
+    "twist": [
+      "tactic"
+    ]
+  },
+  "fitWeights": {
+    "aroma": 1,
+    "place": 1,
+    "call": 2,
+    "tactic": 0
+  },
+  "fallbackEnding": "together",
+  "rules": {
+    "exploreLimit": 3,
+    "pressureMax": 3,
+    "initialPressure": 0,
+    "inspectionPressure": 0,
+    "checkPressure": {
+      "success": 0,
+      "mixed": 1,
+      "trouble": 1
+    },
+    "detourThreshold": 1,
+    "hypothesisBonus": 0
+  },
+  "presentation": {
+    "theme": "thorn",
+    "number": "03",
+    "genre": "おとぎ話ファンタジー",
+    "tagline": "茨の城で眠る姫に、目覚めの香りを届ける。",
+    "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)",
+    "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+    "location": "茨の城 / 夕暮れの城下",
+    "atmosphere": "夕暮れの城。茨のすき間から、薔薇の香り。",
+    "coverHeading": "眠り続ける姫が、ひとり。",
+    "coverRule": "城を調べ、眠る理由を見立て、目覚めの香りを届ける。",
+    "titleLines": [
+      "荊姫は、",
+      "まだ起きたくない"
+    ],
+    "fields": {
+      "aroma": "目覚めの香り",
+      "place": "水煙管を置く場所",
+      "call": "声のかけ方",
+      "tactic": "茨を抜ける手"
+    },
+    "prepareTitle": "どの香りを、どこで焚く？",
+    "prepareDescription": "香りを一つ、置き場所を一つ。手がかりを組み合わせて決めよう。",
+    "serveTitle": "眠る姫に、どう声をかける？",
+    "serveDescription": "声のかけ方を、一つ選ぶ。",
+    "hypothesisTitle": "姫は、なぜ眠っている？",
+    "arrivalRole": "侍女ロゼ／物語",
+    "exploreIdle": "……気になる場所を、三箇所選んでください。相談も、何度でも",
+    "listenIdle": "……まずは、ロゼの話を聞きましょう。サイコロは、二つです",
+    "prepareIdle": "香りの支度を選ぼう。仲間がいれば、スキルも頼める",
+    "serveIdle": "……声のかけ方を決めたら、姫のそばへ",
+    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "phases": {
+      "listen": {
+        "kicker": "01 / 話を聞く",
+        "title": "茨の城の侍女",
+        "description": "眠り続ける城から、侍女が駆けてきた。まずは話を聞こう。",
+        "button": "ロゼの話を聞く"
+      },
+      "interview": {
+        "kicker": "02 / ロゼと話す",
+        "title": "ロゼに、何を聞く？",
+        "description": "姫が眠った夜のことや、城のことを聞こう。",
+        "button": "話を聞き終えて、城を調べる"
+      },
+      "explore": {
+        "kicker": "03 / 城を調べる",
+        "title": "眠りの手がかりを探す",
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、姫が眠る理由を見立てよう。",
+        "button": "見立てを話す"
+      },
+      "twist": {
+        "kicker": "04 / 伸びる茨",
+        "title": "茨が、扉をふさいだ",
+        "description": "寝室の前で、茨が伸びた。扉への道を開こう。",
+        "button": "この手で道を開く"
+      },
+      "prepare": {
+        "kicker": "05 / 香りの支度",
+        "title": "目覚めの香りと、置き場所",
+        "description": "姫が眠る理由を考えながら、香りと水煙管の場所を選ぼう。",
+        "button": "香りの支度をする"
+      },
+      "serve": {
+        "kicker": "06 / 姫に声をかける",
+        "title": "最後に、どう声をかける？",
+        "description": "名前を呼ぶことも、挨拶することも、黙って待つこともできる。",
+        "button": "姫に声をかける"
+      },
+      "ending": {
+        "kicker": "卓を囲んで",
+        "title": "おつかれさまでした",
+        "description": "煙屋たちと眠る姫の、茨の城の一夜。"
+      }
+    },
+    "help": "ロゼに二つ質問できます。最初の判定に成功すると三つに増えます。城で三つの手がかりを見つけ、姫が眠る理由を見立てます。途中で茨を抜ける手を、支度では香り・置き場所・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
+    "exitText": "この卓はここで終わります。もう一度遊ぶと、姫は別の理由で眠っているかもしれません。",
+    "endingKicker": "この夜の結末",
+    "stats": {
+      "eye": "観察",
+      "hand": "手際",
+      "talk": "話術",
+      "nerve": "度胸"
+    },
+    "declareTitle": "どうする？ 行動を宣言しよう",
+    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "sheetTitle": "キャラクターシート",
+    "target": "GMの裁定 · 目標値30（19以上でひと手間）",
+    "twistTitle": "茨が扉をふさいだ。どうする？",
+    "interviewIdle": "……ロゼに聞けるのは、二つまでです",
+    "twistIdle": "……茨が伸びていきます。手を選んで、だれが動くか決めてください",
+    "planTitle": "みんなの目覚めプラン"
+  },
+  "debrief": {
+    "smooth": "trpg_thorn_princess_debrief_smooth",
+    "with-detour": "trpg_thorn_princess_debrief_with_detour"
+  },
+  "campaign": {
+    "aftermath": {
+      "true": "次の春、城から煙屋に手紙が届いた。宛名には、姫の名前が書いてあった。",
+      "bad": "夜が明けた。茨は少しだけゆるんだが、姫はまだ眠っている。"
+    },
+    "seats": [
+      {
+        "actor": "tsumugi",
+        "candidates": [
+          "tsumugi"
+        ],
+        "required": true
+      },
+      {
+        "actor": "hajime",
+        "candidates": [
+          "hajime"
+        ],
+        "required": true
+      },
+      {
+        "actor": "hiyori",
+        "candidates": [
+          "hiyori",
+          "regulara"
+        ],
+        "required": false
+      },
+      {
+        "actor": "adam",
+        "candidates": [
+          "adam",
+          "regularb"
+        ],
+        "required": false
+      }
+    ]
+  },
+  "builder": {
+    "seat": "hajime",
+    "points": 11,
+    "min": 1,
+    "max": 5,
+    "nameMax": 6,
+    "title": "あなたのキャラクターを作る",
+    "intro": "この物語で演じる煙屋を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "archetypes": [
+      {
+        "id": "smoke",
+        "name": "トーマ",
+        "title": "新米の煙屋",
+        "trait": "香りの調合は覚えたて。お客の話を聞くのは得意",
+        "stats": {
+          "eye": 3,
+          "hand": 2,
+          "talk": 4,
+          "nerve": 2
+        },
+        "recommended": true
+      },
+      {
+        "id": "gardener",
+        "name": "ケイル",
+        "title": "元・庭師見習い",
+        "trait": "茨の扱いなら慣れている。繊細な香りは、まだ少し苦手",
+        "stats": {
+          "eye": 2,
+          "hand": 3,
+          "talk": 2,
+          "nerve": 4
+        }
+      },
+      {
+        "id": "books",
+        "name": "テオ",
+        "title": "おとぎ話の本読み",
+        "trait": "城の昔話なら、だいたい読んだ。走るのは苦手",
+        "stats": {
+          "eye": 4,
+          "hand": 2,
+          "talk": 3,
+          "nerve": 2
+        }
+      }
+    ],
+    "statHelp": {
+      "eye": "よく見て、気づく力。調べる・様子を見るときに使う",
+      "hand": "手先の器用さ。道具を使う・香りを支度するときに使う",
+      "talk": "話す・聞く力。人と向き合うときに使う",
+      "nerve": "怖がらない力。茨の前や、勇気が要るときに使う"
+    }
+  },
+  "companionBuilds": {
+    "hiyori": {
+      "hiyori": [
+        {
+          "id": "mira",
+          "name": "ミラ",
+          "title": "旅の吟遊詩人",
+          "trait": "悲しい歌しか歌えない、と言い張る。歌の合間に、よく食べる",
+          "likes": "旅先の屋台の麺。大盛り",
+          "stats": {
+            "eye": 3,
+            "hand": 4,
+            "talk": 2,
+            "nerve": 2
+          },
+          "making": "trpg_thorn_princess_make_hiyori_hiyori_mira",
+          "aside": "trpg_thorn_princess_aside_hiyori_hiyori_mira",
+          "after": "trpg_thorn_princess_after_hiyori_hiyori_mira"
+        },
+        {
+          "id": "dahlia",
+          "name": "ダリア",
+          "title": "木こりの娘",
+          "trait": "花のようにか弱い、と言い張る。……丸太は片手で運ぶ",
+          "likes": "斧の手入れ。ゆるい顔の切り株の置物",
+          "stats": {
+            "eye": 2,
+            "hand": 3,
+            "talk": 1,
+            "nerve": 5
+          },
+          "making": "trpg_thorn_princess_make_hiyori_hiyori_dahlia"
+        }
+      ],
+      "regulara": [
+        {
+          "id": "mira",
+          "name": "ミラ",
+          "title": "旅の吟遊詩人",
+          "trait": "悲しい歌しか歌えない、と言い張る。歌の合間に、よく食べる",
+          "likes": "旅先の屋台の麺。大盛り",
+          "stats": {
+            "eye": 3,
+            "hand": 4,
+            "talk": 2,
+            "nerve": 2
+          },
+          "making": "trpg_thorn_princess_make_hiyori_hiyori_mira_regulara"
+        },
+        {
+          "id": "dahlia",
+          "name": "ダリア",
+          "title": "木こりの娘",
+          "trait": "花のようにか弱い、と言い張る。……丸太は片手で運ぶ",
+          "likes": "斧の手入れ。ゆるい顔の切り株の置物",
+          "stats": {
+            "eye": 2,
+            "hand": 3,
+            "talk": 1,
+            "nerve": 5
+          },
+          "making": "trpg_thorn_princess_make_hiyori_hiyori_dahlia_regulara"
+        }
+      ]
+    },
+    "adam": {
+      "adam": [
+        {
+          "id": "lucien",
+          "name": "ルシアン",
+          "title": "騎士気取りの奇術師",
+          "trait": "剣のかわりに、袖から花を出す。口上は長いが、手は早い",
+          "likes": "袖から出す一輪の花。拍手",
+          "stats": {
+            "eye": 2,
+            "hand": 2,
+            "talk": 4,
+            "nerve": 3
+          },
+          "making": "trpg_thorn_princess_make_adam_adam_lucien",
+          "aside": "trpg_thorn_princess_aside_adam_adam_lucien",
+          "after": "trpg_thorn_princess_after_adam_adam_lucien"
+        },
+        {
+          "id": "galahad",
+          "name": "ガラード",
+          "title": "林檎の紋章の騎士",
+          "trait": "紅い林檎と青い林檎を掲げる。宇宙の話は、必ず林檎から始まる",
+          "likes": "二つ並んだ林檎。宇宙の原点",
+          "stats": {
+            "eye": 3,
+            "hand": 2,
+            "talk": 3,
+            "nerve": 3
+          },
+          "making": "trpg_thorn_princess_make_adam_adam_galahad"
+        }
+      ],
+      "regularb": [
+        {
+          "id": "lucien",
+          "name": "ルシアン",
+          "title": "騎士気取りの奇術師",
+          "trait": "剣のかわりに、袖から花を出す。口上は長いが、手は早い",
+          "likes": "袖から出す一輪の花。拍手",
+          "stats": {
+            "eye": 2,
+            "hand": 2,
+            "talk": 4,
+            "nerve": 3
+          },
+          "making": "trpg_thorn_princess_make_adam_adam_lucien_regularb"
+        },
+        {
+          "id": "galahad",
+          "name": "ガラード",
+          "title": "林檎の紋章の騎士",
+          "trait": "紅い林檎と青い林檎を掲げる。宇宙の話は、必ず林檎から始まる",
+          "likes": "二つ並んだ林檎。宇宙の原点",
+          "stats": {
+            "eye": 3,
+            "hand": 2,
+            "talk": 3,
+            "nerve": 3
+          },
+          "making": "trpg_thorn_princess_make_adam_adam_galahad_regularb"
+        }
+      ]
+    }
+  },
+  "sessionZero": {
+    "open": "trpg_thorn_princess_session_zero_open",
+    "close": "trpg_thorn_princess_session_zero_close"
+  },
+  "interview": {
+    "title": "ロゼに、何を聞く？",
+    "prompt": "聞けるのは二つまで。眠りの理由に近づく質問を選ぼう",
+    "picks": 2,
+    "topics": [
+      {
+        "id": "night",
+        "label": "眠った夜のこと",
+        "description": "城じゅうが眠った夜のことを聞く"
+      },
+      {
+        "id": "princess",
+        "label": "姫のふだんの様子",
+        "description": "姫が毎日どう過ごしていたか聞く"
+      },
+      {
+        "id": "thorns",
+        "label": "茨が伸びたときのこと",
+        "description": "茨の伸び方を聞く"
+      },
+      {
+        "id": "rose",
+        "label": "ロゼ自身のこと",
+        "description": "ロゼだけが外にいたわけを聞く"
+      }
+    ]
+  },
+  "twist": {
+    "intro": "trpg_thorn_princess_twist_intro"
+  }
+}
