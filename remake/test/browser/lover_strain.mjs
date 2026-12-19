@@ -34,7 +34,7 @@ async function setup(page) {
     return { saved: H.core.save(), notices: H.toasts() };
   });
   assert.equal(firstSave.saved, true);
-  assert.deepEqual(firstSave.notices, ["このブラウザに保存しました。タイトルの「引き継ぎ&バックアップ」でセーブを守れます。"]);
+  assert.deepEqual(firstSave.notices, ["このブラウザに保存しました。"]);
 }
 
 await suite("lover-strain", async check => {

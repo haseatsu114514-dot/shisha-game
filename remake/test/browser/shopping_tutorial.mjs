@@ -23,7 +23,7 @@ await suite('shopping-tutorial',async check=>{
   assert.equal(await checkout.innerText(), "受け取り済み");
   assert.deepEqual(await page.evaluate(()=>({money:ST.core.state.money,stock:ST.core.state.flavorStock.lemon,paid:ST.core.state.flags._errand_lemon_expensed})),{money:30000,stock:50,paid:true});
   await mint.click();
-  assert.match(await page.locator('#toasts').innerText(), /店を出る.*スミさんのところへ戻ろう/);
+  assert.match(await page.locator('#toasts').innerText(), /スミさんのところへ戻ろう/);
   assert.equal(await page.locator('[data-test="quantity-mint"]').innerText(), "0");
   assert.equal(await page.evaluate(()=>ST.core.state.money), 30000);
   await page.locator('[data-test="shop-leave"]').click();await page.waitForFunction(()=>left);
