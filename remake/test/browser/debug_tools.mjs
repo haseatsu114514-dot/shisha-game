@@ -166,6 +166,39 @@ await suite("debug-tools", async check => {
     viewport: { width: 720, height: 1280 },
   });
 
+  // 縦画面（2026-12-19 オーナー）: 速さはパネルを下へ送っても上に残って押せる。
+  // パッキースロットの試遊は本編の夜のスロットと同じ縦の舞台に載り、筐体も本編と同じ拡大で見える。閉じると舞台は元へ戻る。
+  await check("portrait-debug-speed-stays-reachable-and-slot-matches-game-scale", async page => {
+    await openPanel(page);
+    await page.locator(t("debug-panel")).evaluate(node => { node.scrollTop = node.scrollHeight; });
+    const fast = page.locator(t("debug-speed-8"));
+    assert.equal(await fast.evaluate(node => {
+      const r = node.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === node;
+    }), true, "the speed buttons stay on top after scrolling the panel down");
+    await fast.tap();
+    assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), "8");
+    await page.locator(t("debug-speed-1")).tap();
+    assert.equal(await page.locator(t("debug-toggle")).getAttribute("data-speed"), "1");
+    await page.locator(t("debug-minigame-slot")).tap();
+    await page.locator(t("reel-lamp")).waitFor({ timeout: 30000 });
+    await page.waitForFunction(() => document.getElementById("stage")?.dataset.portraitScene === "reel");
+    const size = await page.evaluate(() => {
+      const stage = document.getElementById("stage");
+      const widget = document.querySelector('[data-test="debug-reel-cabinet"] .reel-widget');
+      // 本編の夜のスロットの拡大（look-vertical-live.css の #stage[data-portrait-scene="reel"] .reel-night .reel-widget）
+      const game = [...document.styleSheets].flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } })
+        .find(rule => rule.selectorText?.includes('[data-portrait-scene="reel"] .reel-night .reel-widget') && rule.style?.scale);
+      return { k: Number(stage.style.getPropertyValue("--k")), shown: widget.getBoundingClientRect().width, layout: widget.offsetWidth, game: Number(game?.style.scale) };
+    });
+    assert.ok(size.game > 1, `the game's portrait slot scale is found: ${JSON.stringify(size)}`);
+    assert.ok(Math.abs(size.shown - size.layout * size.game * size.k) < 1, `debug slot is shown at the game's scale: ${JSON.stringify(size)}`);
+    await page.locator(t("debug-toggle")).tap();
+    await page.locator(t("debug-minigame-close")).tap();
+    await page.locator(t("vt-title-new")).waitFor({ timeout: 30000 });
+    assert.equal(await page.evaluate(() => document.getElementById("stage").dataset.portraitScene || ""), "", "closing returns the stage");
+  }, portraitDebug);
+
   // tonari フロア営業: デバッグに出るのは縦画面の店番だけ（旧・横画面は出さない。#5373）。
   // 試遊は本編の状態に触れず、最後まで回すと元の画面へ戻る。休止の窓に本編メニューは出さない。
   await check("floor-minigame-plays-through-without-save", async page => {
