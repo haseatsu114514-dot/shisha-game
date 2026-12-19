@@ -3584,6 +3584,278 @@
       }
     },
     {
+      "dialogue_id": "ch4_chain_master_1",
+      "comment": "第4章 龍龍水煙館の通いの続き 1/2（RDP03・2026-12-19 オーナー「設定の割に薄いので盛りたい」→「称号の重みと武人の誇り」）。段階の4本目（ch4_longlong_fourth）の後の小会話の番に読む。名を聞いて来た若い作り手の「台並べ」を受ける。客ははじめ。受ける時だけ袖を一つ折り、目が笑わない。終われば穏やかに戻る。伝え方（master_word: honest＝焦げから正直に／good＝良かったところから）。シェイク・前夜祭・大会・ライチには触れない。時間帯を言わない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "龍龍水煙館の入口で、若い男が足を止めた。背中に、自分の台を背負っている。"
+        },
+        {
+          "speaker": "???",
+          "face": "",
+          "text": "マスターフーカーは、あなたですか。一台、並べさせてください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は杯を置いた。それから、深紅の袖を一つだけ折り返した。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "受けよう。客は……君に頼もうかな"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "俺が、客ですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "台を並べる時は、同じ客に一台ずつ出す。選ぶのは、客だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "二つの台が、俺の前に並んだ。王煙楼の目は、もう笑っていなかった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "若い男の手は速い。炭を置き、葉を詰めながら、何度も王煙楼の台を横目で見ている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼の手は、いつもと同じ速さだった。ただ、一度も俺から目を離さない。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "若い男の台は、三口目で喉の奥に焦げが来た。王煙楼の台は、三口目で甘さが前へ出た。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "君の口から、彼に言ってあげなさい"
+        },
+        {
+          "type": "choice",
+          "prompt": "伝え方について聞かれている",
+          "id": "master_word",
+          "choices": [
+            {
+              "text": "焦げたところから、正直に言う",
+              "next": "honest"
+            },
+            {
+              "text": "良かったところから、先に言う",
+              "next": "good"
+            }
+          ]
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "君は、私の台ばかり見ていた。並べた相手を見るのは、台の前では一番の隙だ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "速い手は、いい。その手で、客の息を待てるようになりなさい"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "若い男は深く頭を下げ、台を背負い直して出ていった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は袖を戻し、いつもの顔で茶を注ぎ直した。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……ああいう人、よく来るんですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "年に何人か。名前を聞いて、来る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "手加減は、しないんですね"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "しない。手を抜かれた台は、誰の役にも立たない"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "名を聞いて来た人には、名前の分だけの台を出す。それが礼だよ"
+        }
+      ],
+      "branches": {
+        "honest": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "三口目で、焦げが来ました。俺は、こっちの台を選びます"
+          },
+          {
+            "speaker": "???",
+            "face": "",
+            "text": "……三口目、ですか"
+          }
+        ],
+        "good": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "一口目は、こっちの方が華やかでした。でも、三口目で焦げが来て"
+          },
+          {
+            "speaker": "???",
+            "face": "",
+            "text": "……一口目は、勝ってたのか"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch4_chain_master_2",
+      "comment": "第4章 龍龍水煙館の通いの続き 2/2（RDP03。1/2の翌日以降）。若い作り手が置いていった、龍の描き足された看板の絵はがき。台並べの旅（カイロ・イスタンブール・ベイルート）、負けた店の主人が看板の横に龍を描いた（描けと言ったことは一度もない・三つ）、英語の客がマスターフーカーと呼び始めた。名乗らないが呼ばれた名からは逃げない。いちばん長く負け続けたのは日本の小さな店（店の名・店主は決めない）。1/2の伝え方（chain_pick）で、絵はがきの裏の字が変わる。シェイク・前夜祭・大会・ライチには触れない。時間帯を言わない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "龍龍水煙館のカウンターに、古い絵はがきが一枚、立てかけてあった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "石造りの店の看板。その横に、下手な龍が描き足してある。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "この前の若者が、置いていった。どこで見つけてきたのか"
+        },
+        {
+          "type": "condition",
+          "condition_type": "chain_pick",
+          "scene": "ch4_chain_master_1",
+          "pick": "honest",
+          "next_true": "card_honest",
+          "next_false": "card_good"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ……龍、ですよね"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "laugh",
+          "text": "龍だよ。描いた主人は、蛇しか描いたことがなかったそうだ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "若い頃、水煙袋一つで、古い店を回った。カイロ、イスタンブール、ベイルート"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "一台、並べさせてほしいと頼んだ。茶も飲まずに座る、無礼な若者だった"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "王煙楼さんが、ですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "負けた店の主人が、看板の横に龍を描いた。描けと言ったことは、一度もない"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "そういう店が、三つある。英語の客が、マスターフーカーと呼び始めた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "自分で名乗ったわけじゃ、ないんですね"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "名乗ったことはない。だが、呼ばれた名からは逃げない"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "いちばん長く負け続けたのは、日本の小さな店だ。言葉を覚えるほど通った"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "台を並べている間も、客は息をしている。……そこで、やっと分かった"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は絵はがきを、茶筒の並ぶ棚の奥に立てかけた。客の席からは見えない。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "飾らないんですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "飾ると、名乗っているようで落ち着かない。……捨てる気にも、ならないけれどね"
+        }
+      ],
+      "branches": {
+        "card_honest": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "裏には、拙い字で「三口目」とだけ書いてあった。"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "君の言葉を、持って帰ったらしい"
+          }
+        ],
+        "card_good": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "裏には、拙い字で「一口目は、勝った」と書いてあった。"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "laugh",
+            "text": "君の言葉の、いいところだけ持って帰ったらしい"
+          }
+        ]
+      }
+    },
+    {
       "dialogue_id": "ch4_chain_tea_1",
       "comment": "第4章 龍龍水煙館（王煙楼のドバイの店）の通いの続き（#4010）1/2。小会話3本の後（ch4-longlong.js の talks）。段階・締めくくりを前提にしない。本店のある街からドバイへ働きに来ている若い客が、毎日茶を一杯だけ飲んで帰る。王煙楼が「明日の茶」をはじめに選ばせる（tea_pick: home＝本店の街の茶／here＝ドバイの市場の甘い茶）。王煙楼は格言で語らず、選んだ茶筒に印をつける手で見せる（反応は短い一言だけ）。客は日本語を話さない（ここでは話さない）。大会・前夜祭・シェイク・ライチには触れない。時間帯を言わない。",
       "lines": [
@@ -5019,6 +5291,338 @@
           "text": "うん。歩く方がいい？ それなら、短い方から教えるよ"
         }
       ]
+    },
+    {
+      "dialogue_id": "ch5_chain_wang_pupil_1",
+      "comment": "第5章 王煙楼の電話の続き 1/2（RDP04・2026-12-19 オーナー「設定の割に薄いので盛りたい」→「シェイクの師として」）。lime_wang_09（大会の日に先生と呼ばれた話。店で言わなかったのは本人が名乗る日を待っていたから）が届き、王煙楼に一度電話した後。十五年前、屋敷に呼ばれてシェイクの一台を一口でホースを置き「この炭は誰が起こした」（sheikh_bond の段階4と同じ出来事を、師の側から）。一年の炭起こし・「いつ、台に触れますか」。王座で本気で向かってくる者がいなくなった弟子に向かうため、五十八で推薦をもらった。はじめに師として礼を言う（弟子には内緒）。礼への返し（pupil_reply: own＝自分の客に出しただけ／you＝王煙楼も本気だった）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "通話がつながると、王煙楼は茶を注ぐ手を止めずに言った。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "LIMEでは、短くしか書かなかったね。あれの話だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "シェイクさんの、先生だったって話ですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "十五年前、ドバイの屋敷に呼ばれた。路地裏で吸った一台が忘れられない、と"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "作る側になりたいと言って、自信のある顔で一台を出した"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "一口で、ホースを置いた。この炭は誰が起こした、と聞いた"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "家の誰か、と答えた。だから、炭を起こすところからやらせた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……炭から、ですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "王族だとは、分かっていた。だが、台の前には客と作り手しかいない"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "あれは一年、一度も文句を言わなかった。聞いてきたのは、一度だけだ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "「いつ、台に触れますか」とね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……なんて答えたんですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "炭が冷める音が聞こえたら、と"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "聞こえるんですか、そんな音"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "laugh",
+          "text": "聞こえた気がした日に、あれは台の前に立っていたよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は、湯気の消えた杯に目を落とした。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "王者になってから、あれに本気で向かってくる者がいなくなった"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "遠慮された台は、育たない。放っておくのは、教えた者の手落ちだ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "だから、協会に頭を下げた。五十八で推薦をもらうのは、少し恥ずかしかったよ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "シェイクさんを、負かすためにですか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "serious",
+          "text": "向かうためだ。勝ち負けは、そのあとでいい"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "……もっとも、私より先に、遠慮しない若者がいたけれどね"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "師として、礼を言うよ。ありがとう"
+        },
+        {
+          "type": "choice",
+          "prompt": "王煙楼の礼について聞かれている",
+          "id": "pupil_reply",
+          "choices": [
+            {
+              "text": "自分の客に出しただけだと言う",
+              "next": "own"
+            },
+            {
+              "text": "王煙楼も本気だったと言う",
+              "next": "you"
+            }
+          ]
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "この話は、あれには内緒だ。弟子に礼を言う師は、格好がつかない"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "はい。内緒にします"
+        }
+      ],
+      "branches": {
+        "own": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺は、自分の客に出しただけです。遠慮する余裕も、なかったです"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "laugh",
+            "text": "それでいい。余裕のある挑戦者ほど、退屈なものはない"
+          }
+        ],
+        "you": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "王煙楼さんも、本気でしたよね。隣の台で、ずっと怖かったです"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "怖がらせたなら、礼を言うのは私の方かな"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "ch5_chain_wang_pupil_2",
+      "comment": "第5章 王煙楼の電話の続き 2/2（RDP04。1/2の翌日以降）。王煙楼が十五年ぶりにシェイクの屋敷へ客として呼ばれ、中庭から電話する。炭はシェイクが起こした（「音で分かった」）。今度はホースを置かず、二口目が少し重い（ch4_ending のはじめと同じ言葉。シェイク「二度目です」）。客なので炭に触らない（ch4_ending「新しい王者も、今日は客だ」）。1/2の返し（chain_pick）で、王煙楼の内緒の一言が変わる。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼からの通話の画面に、白い壁の中庭が映っていた。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "驚いたかな。ドバイの、あれの家だ。十五年ぶりに、客として呼ばれた"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の端から、白い頭布のシェイクが台を運んできた。"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "normal",
+          "text": "ハジメか。先生が誰と話しているのかと思えば"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "シェイクは、王煙楼の前に一台を置いた。炭の角は、もう白くなっている。"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "normal",
+          "text": "先生。炭は、私が起こしました"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "知っている。音で分かった"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼が一口吸う。画面越しにも、シェイクの肩が少し固くなるのが分かった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼は、ホースを置かなかった。二口目を吸ってから、ゆっくり言った。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "二口目が、少し重い"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "surprise",
+          "text": "……同じことを言われたのは、二度目です"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "一度目は？"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "smile",
+          "text": "そこにいる、新しい王者です"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……決勝のあとの、あの一台だ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "王煙楼の手がトングへ伸びかけて、途中で止まった。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "……いけない。今日は客だった。客は、炭に触らない"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "シェイクが炭を一つ、外へ送った。三口目の煙を、王煙楼は長く吐いた。"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "弟子の台に最後まで座るのは、初めてだ。いいものだね"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "normal",
+          "text": "十五年、かかりました"
+        },
+        {
+          "type": "condition",
+          "condition_type": "chain_pick",
+          "scene": "ch5_chain_wang_pupil_1",
+          "pick": "own",
+          "next_true": "secret_own",
+          "next_false": "secret_you"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "画面の向こうで、茶が三杯注がれた。シェイクが、一杯を画面の前に置く。"
+        },
+        {
+          "speaker": "sheikh",
+          "face": "smile",
+          "text": "ハジメの分だ。次は、こちらへ来て飲むといい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "はい。そのときは、炭から起こします"
+        }
+      ],
+      "branches": {
+        "secret_own": [
+          {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "君の言ったとおりだ。あれも今日は、自分の客に出していた"
+          },
+          {
+            "speaker": "sheikh",
+            "face": "normal",
+            "text": "何の話ですか"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "内緒の話だ"
+          }
+        ],
+        "secret_you": [
+          {
+            "speaker": "master_hookah",
+            "face": "normal",
+            "text": "君は、私も本気だったと言ったね。今日は、客として本気で座ったよ"
+          },
+          {
+            "speaker": "sheikh",
+            "face": "normal",
+            "text": "何の話ですか"
+          },
+          {
+            "speaker": "master_hookah",
+            "face": "smile",
+            "text": "内緒の話だ"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_chain_wang_dish_1",
