@@ -6,10 +6,13 @@
 （例: 「き、来るかと思った」= 来るは「くる」なので語頭不一致）が
 演技の吃音に紛れて見逃されるため。
 
-このチェックは、プレイヤーに見える文字列（data/ 配下の JSON の文字列値と
-remake/js/ 配下の JS 文字列リテラル）から、文節の頭にある
-「かな1文字＋、」を抽出し、許可リスト
-（tools/hesitation_fragments_allowlist.txt）に無いものを失敗にする。
+このチェックは、プレイヤーに見える文字列（data/ と remake/data/ 配下の
+JSON の文字列値と、remake/js/ 配下の JS 文字列リテラル）から、文節の頭にある
+断片を抽出し、許可リスト（tools/hesitation_fragments_allowlist.txt）に
+無いものを失敗にする。拾う形（2026-12-19 に読点の後ろ・小さい字・…も追加）:
+  - 「き、来る」   かな1文字＋、（文頭・「（…・読点などの後ろ）
+  - 「きっ、来る」「ちょ、ちょっと」  小さい「っ」や「ゃゅょ」つき（「じゃ、」は除く）
+  - 「き…来る」   、の代わりに…（後ろに語が続くときだけ）
 
 許可リストに残っているのは、感嘆・相づち・擬音など言いよどみではないと
 仕分け済みのものだけ。新しく正当な感嘆などを書いて落ちた場合は、
@@ -30,27 +33,44 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWLIST = os.path.join(ROOT, "tools", "hesitation_fragments_allowlist.txt")
 
-BOUNDARY = set("。！？!?…・「『（〈【\n 　]")
+# 文節の頭とみなす直前の字。読点の後ろ（「えっと、き、来る」）も対象にする。
+BOUNDARY = set("。！？!?…・「『（〈【\n 　]、")
 KANA = re.compile(r"([ぁ-んァ-ヶ])、")
+# かな1文字（＋小さい「ゃゅょ」）（＋小さい「っ」）のあとに、読点か…が続く形。
+FRAGMENT = re.compile(r"([ぁ-んァ-ヶ][ゃゅょャュョ]?[っッ]?)(、|[…‥]+)")
+# 断片の形でも、ふつうの語として使うもの（「じゃ、行こう」）は数えない。
+NOT_FRAGMENT = {"じゃ"}
+WORD_START = re.compile(r"[ぁ-んァ-ヶ一-龥々]")
 
 
 def segments_start_fragments(text):
-    """文節頭の断片と、断片が連続する場合の候補を返す。"""
+    """文節頭の断片と、断片が連続する場合の候補を返す。
+
+    組は「断片＋区切り＋次の1文字」。区切りが…のときは「…」1字にまとめ、
+    次に語が続かない（文末・記号）ものは言いよどみではないので数えない。
+    """
     found = []
     starts = [0]
     for i, ch in enumerate(text):
         if ch in BOUNDARY and i + 1 < len(text):
             starts.append(i + 1)
     for s in starts:
-        m = KANA.match(text, s)
-        if m:
-            nxt = text[m.end():m.end() + 1]
+        m = FRAGMENT.match(text, s)
+        if not m:
+            continue
+        frag, sep = m.groups()
+        if frag in NOT_FRAGMENT:
+            continue
+        nxt = text[m.end():m.end() + 1]
+        if sep == "、":
             if nxt.isspace():
                 nxt = ""
-            found.append(m.group() + nxt)
-            if KANA.match(text, m.end()):
+            found.append(frag + "、" + nxt)
+            if len(frag) == 1 and KANA.match(text, m.end()):
                 # 許可済みの感嘆詞の次にある断片は別の候補として扱う。
                 found.append("連続:" + text[s:].rstrip())
+        elif WORD_START.match(nxt):
+            found.append(frag + "…" + nxt)
     return found
 
 
@@ -129,7 +149,11 @@ def js_literals(path):
 
 def collect():
     hits = {}  # pair -> [(file, example)]
-    for base, pattern in (("data", ".json"), (os.path.join("remake", "js"), ".js")):
+    for base, pattern in (
+        ("data", ".json"),
+        (os.path.join("remake", "data"), ".json"),
+        (os.path.join("remake", "js"), ".js"),
+    ):
         top = os.path.join(ROOT, base)
         for dirpath, _dirs, files in os.walk(top):
             for name in sorted(files):
@@ -149,7 +173,7 @@ def main():
     if "--write-allowlist" in sys.argv:
         lines = [
             "# 言いよどみ断片の許可リスト（tools/check_hesitation_fragments.py が参照）",
-            "# 1行 = 「かな＋、＋次の1文字」。言いよどみではないと仕分け済みの組だけを残す。",
+            "# 1行 = 「断片＋、か…＋次の1文字」（例: あ、い／あっ、ど／ん…す）。言いよどみではないと仕分け済みの組だけを残す。",
             "# 連続: に続けて最初のかなから発話末尾まで書くと、個別の連続候補を許可する。",
             "# 言いよどみはここへ足さず「…」表記で書くこと（2026-11-24 オーナー決定）。",
         ]
