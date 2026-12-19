@@ -1055,6 +1055,44 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector('[data-test="vt-text"]')?.textContent.includes("もう一行"));
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 縦だけの時の確かめの小窓（#5702 段取り3）: 改行・太字の入った文や名前つきの小窓も、横の部品を作らず縦の選択肢へ直接渡す。
+  // 写す文は本文の文字だけ（改行の印は今までどおり詰める）。十字キーで移した札を決定し、答えは1回だけ返る。読み物の本文は今までどおりシート。
+  await check("text-dialogs-go-straight-to-portrait-choices", async (page) => {
+    await setupDaily(page);
+    await waitScene(page, "map");
+    await page.evaluate(async () => {
+      const { modal } = await import("./js/core/ui.js");
+      window.dialogPicks = [];
+      void modal({ title: "家で休む", className: "rest-modal", body: "焦げたソファで横になる。<br><b>体力</b>が少し戻る。",
+        options: [{ label: "少し休む", sub: "体力 +20", value: "short", primary: true, test: "rest-short" },
+          { label: "一日休む", sub: "体力 全回復", value: "full", test: "rest-full" }, { label: "やめる", value: null, test: "rest-cancel" }] })
+        .then((value) => window.dialogPicks.push(value));
+    });
+    await waitScene(page, "menu");
+    assert.equal(await page.locator("#modal .modal-box.rest-modal").count(), 1, "the dialog box keeps its class for the game");
+    assert.equal(await page.locator("#modal :is(h3, .modal-body, .modal-actions)").count(), 0, "no hidden landscape dialog parts");
+    assert.equal(await page.locator(".vt-name.place b").textContent(), "家で休む");
+    assert.equal(await page.locator(".vt-glass.ask .vt-text").textContent(), "焦げたソファで横になる。体力が少し戻る。");
+    assert.deepEqual(await page.locator(".vt-choice").evaluateAll((nodes) => nodes.map((node) => [node.dataset.test, node.innerText.replace(/\s+/g, " ").trim()])),
+      [["vt-rest-short", "少し休む 体力 +20"], ["vt-rest-full", "一日休む 体力 全回復"], ["vt-rest-cancel", "やめる"]]);
+    await pad(page, "down");
+    await pressA(page);
+    await waitScene(page, "map");
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => window.dialogPicks), ["full"], "the highlighted choice resolves once");
+
+    await page.evaluate(async () => {
+      const { modal } = await import("./js/core/ui.js");
+      void modal({ title: "規則", body: "<ul><li>一つ目</li><li>二つ目</li></ul>", options: [{ label: "閉じる", value: "ok", primary: true, test: "rule-ok" }] })
+        .then((value) => window.dialogPicks.push(value));
+    });
+    await waitScene(page, "sheet");
+    assert.equal(await page.locator("#modal .modal-body li").count(), 2, "a reading body still goes to the sheet");
+    await page.locator(t("sheet-rule-ok")).tap();
+    await waitScene(page, "map");
+    assert.deepEqual(await page.evaluate(() => window.dialogPicks), ["full", "ok"]);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   for (const skip of [false, true]) {
     await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
       await setupDaily(page, { mapTutorial: true });
