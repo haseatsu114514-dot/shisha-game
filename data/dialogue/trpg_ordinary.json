@@ -2468,7 +2468,7 @@
       ]
     },
     {
-      "dialogue_id": "trpg_ordinary_make_tsumugi_tsumugi_mimosa",
+      "dialogue_id": "trpg_ordinary_make_tsumugi_tsumugi_nel",
       "metadata": {
         "preview_only": true,
         "making": true
@@ -2478,25 +2478,31 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私の役は、ミモザ。茶房の、帳場の……記録係です"
+          "text": "……私は、ネル。茶房の、傘の……預かり番です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "来たお客さんは、全員書きます。服の色も、座った席も、帰った時間も"
+          "text": "預かった傘は、全部、持ち主に返します。一本も、間違えません"
         },
         {
           "speaker": "hiyori",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "全員……！？ うん、GMとしては、すごく助かるけど"
+          "text": "雨の港町だもんね。……って、全員の顔と傘、覚えるの！？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……覚えます。返せないのは、いやなので"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
-          "face": "surprise",
-          "text": "帳面が、何冊あっても足りなそうだな"
+          "face": "smile",
+          "text": "つむぎちゃんに預けたら、なくならなそうだな"
         }
       ]
     },
@@ -3700,18 +3706,18 @@
           "making": "trpg_ordinary_make_tsumugi_tsumugi_luca"
         },
         {
-          "id": "mimosa",
-          "name": "ミモザ",
-          "title": "帳場の記録係",
-          "trait": "来た客は、一人残らず帳面に書く。服の色まで",
-          "likes": "書き終えた帳面。ローズのお茶",
+          "id": "nel",
+          "name": "ネル",
+          "title": "傘の預かり番",
+          "trait": "預かった傘は、持ち主に必ず返す。一本も、取り違えない",
+          "likes": "持ち主に返った傘。ローズのお茶",
           "stats": {
             "eye": 5,
             "hand": 1,
             "talk": 1,
             "nerve": 4
           },
-          "making": "trpg_ordinary_make_tsumugi_tsumugi_mimosa"
+          "making": "trpg_ordinary_make_tsumugi_tsumugi_nel"
         }
       ],
       "regularb": [
