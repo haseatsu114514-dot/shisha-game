@@ -43,7 +43,7 @@ import { naruTastingCategory } from "../craft/naru-tasting.js";
 import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCENE_FILES, CH5_PREP_TRIALS,
   chapterFiveAftermathScene, chapterFiveSceneTail,
   chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho, chapterFiveRelationshipDialogue,
-  canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
+  canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
   chapterFiveTimeoutPending, recordChapterFiveScheduleDecision,
@@ -440,7 +440,7 @@ async function renderPrep(owner) {
         if (!recordChapterFivePrepTrial(state, trial.id)) return;
         save();
         await renderStage(owner);
-      })), `できた一台は、スミさんが吸って返してくれる。体力${CH5_PREP_TRIAL_STAMINA}。`);
+      })), "できた一台は、スミさんが吸って返してくれる。");
     return;
   }
   const trial = CH5_PREP_TRIALS.find(entry => entry.id === prep.trial);

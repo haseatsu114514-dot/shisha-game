@@ -734,7 +734,7 @@ async function visitInn(io, owner, staminaGuard) {
   if (!pending) {
     const trialOpen = innTrialDue(state);
     const choice = await modal({ title: trialOpen ? "宿の作業台" : "宿",
-      body: (trialOpen ? "持ってきた葉で一台試せる。試作は1行動・体力16。休むなら体力が戻る。"
+      body: (trialOpen ? "持ってきた葉で一台試せる。試作は1行動。休むなら体力が戻る。"
         : "今日は、どう過ごそう。休むなら体力が戻る。") + (innDayCallHint()?.full || ""),
       options: [
         ...(companion ? [{ label: `${displayName(companion, state, { context: "private" })}と過ごす（同行）`, value: "companion", test: "ch4-inn-companion", primary: true }] : []),
@@ -779,7 +779,7 @@ async function visitRehearsal(owner, staminaGuard) {
   const bg = "bg_dubai_inn_night";
   if (!owner.flags[REHEARSAL_FLAG]?.result) {
     const choice = await modal({ title: "前日リハーサル",
-      body: "本番と同じ手順で一台作り、調整を2回まで通す。1行動・体力16。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
+      body: "本番と同じ手順で一台作り、調整を2回まで通す（1行動）。葉は減らず、能力値は増えない。" + (innDayCallHint()?.full || ""),
       options: [
         { label: "リハーサルをする", value: "rehearsal", test: "ch4-rehearsal", primary: true },
         { label: "いつもの宿", value: "rest", test: "ch4-rehearsal-rest" },
@@ -882,7 +882,7 @@ async function visitInnChain(owner, staminaGuard) {
   const due = await chainVisitDue("inn");
   if (!due || state !== owner) return null;
   const pick = await modal({ title: "宿",
-    body: "カフェで見た、ボウルだけを替える吸い方を試せる。1行動・体力10。<br>いつもの宿なら、休むこともできる。" + (innDayCallHint()?.full || ""),
+    body: "カフェで見た、ボウルだけを替える吸い方を試せる（1行動）。<br>いつもの宿なら、休むこともできる。" + (innDayCallHint()?.full || ""),
     options: [
       { label: due.stage.label, value: "chain", test: "ch4-inn-chain", primary: true },
       { label: "いつもの宿", value: "inn", test: "ch4-inn-chain-skip" },
