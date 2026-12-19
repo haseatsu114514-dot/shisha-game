@@ -141,7 +141,8 @@ try {
   assert.deepEqual(report.forced, { xp: 0, sameReel: true });
   assert.deepEqual(report.gymRefusal, { used: false, spent: 0, earned: 0, unchanged: true, spins: 0 });
   assert.deepEqual(report.gymVisits, [
-    { member: true, price: 4000, spent: 8 }, { member: true, price: 0, spent: 8 },
+    // 入会は半年無料（#5577）。入会の回も、その後の回もお金はかからない
+    { member: true, price: 0, spent: 8 }, { member: true, price: 0, spent: 8 },
   ]);
   assert.deepEqual(report.rioRefusal, { spent: 0, unchanged: true, spins: 0 });
   for (const entry of report.cases) {
