@@ -122,6 +122,7 @@ async function message(owner, suffix, lines, others = () => []) {
   save();
   return !pending();
 }
+function checkpoint(stage) { progress().stage = stage; save(); }
 // 東京への連絡カードの案内文。次に開くのが未読の祝福なら、スミさんのトークが先に開くように見せない（#5656）。
 function tokyoMessageGuide() {
   const key = "ch2_tournament_sumi_tokyo";
@@ -132,7 +133,6 @@ function tokyoMessageGuide() {
   if (!next || next === key) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";
   return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";
 }
-function checkpoint(stage) { progress().stage = stage; save(); }
 
 async function commentary(owner, event) {
   hud(owner, true);
