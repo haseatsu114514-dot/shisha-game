@@ -430,5 +430,5 @@ export const cssUrl = (value) => {
   return m ? new URL(m[2], document.baseURI).href : "";
 };
 
-export const textOf = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
+export { inlineText as textOf } from "../../core/util.js";
 export const shown = sourceVisible;
