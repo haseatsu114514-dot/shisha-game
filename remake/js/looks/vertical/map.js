@@ -51,6 +51,7 @@ const DESTINATION_LABELS = {
   temple: ["pin", "寺院"], workshop: ["pottery", "工房"], park: ["pin", "散策"],
   gym: ["dumbbell", "ジム"], cinema: ["film", "映画館"], aquarium: ["fish", "水族館"], bath: ["hotBath", "銭湯"],
   venue: ["trophy", "大会会場"], meeting: ["chat", "待ち合わせ"],
+  lab: ["flask", "研究所"],
   call: ["chat", "連絡"], work: ["shisha", "出張シーシャ"], locked: ["help", "未解放"], unknown: ["help", "未確認"],
   place: ["pin", "スポット"],
 };

@@ -82,7 +82,7 @@ export const CH5_CALL_SPOT = Object.freeze({
  */
 export const CH5_LAB_SPOT = Object.freeze({
   id: "ch5_lab", kind: "ch5_lab", label: "博士の研究所", area: "柚ヶ谷のはずれ", x: 60, y: 20,
-  theme: "shop", glyph: "研", preview: "bg_doctor_lab", mapObjective: { label: "本編のつづき", order: 0 },
+  theme: "shop", destinationType: "lab", glyph: "研", preview: "bg_doctor_lab", mapObjective: { label: "本編のつづき", order: 0 },
   desc: "シーシャ9000が眠る研究所。",
 });
 
