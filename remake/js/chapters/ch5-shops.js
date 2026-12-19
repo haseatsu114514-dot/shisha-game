@@ -407,7 +407,7 @@ export async function performChapterFiveTonariTalk(id, opts = {}) {
   }
   const topics = chapterFiveTalkIds(id);
   const count = owner.flags[TALKS_FLAG]?.[id] || 0;
-  // 龍龍水煙館で読み残した話だけ電話用の稿で続ける。既読は店と共有し、通常の電話の回数は進めない。
+  // 龍々水煙館で読み残した話だけ電話用の稿で続ける。既読は店と共有し、通常の電話の回数は進めない。
   const after = id === "ch5_tonari_master_hookah" ? wangPhoneAfter(owner) : null;
   const scene = after ? after.scene.replace("bond_after_", "ch5_phone_") : topics[count % topics.length];
   const chain = after ? null : await chainVisitDue(id, owner);

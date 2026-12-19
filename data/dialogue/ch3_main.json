@@ -3339,17 +3339,67 @@
     },
     {
       "dialogue_id": "ch3_tsumugi_result",
-      "comment": "第1章の公募取材・応募・大会前夜の『結果が出たら知らせます』を帰郷後に回収。恋愛・好感度には連動しない。旧セーブには未読の約束を捏造しない。 VOL21 第2弾（2026-11-27・RLS10）: スミさんの「そのまま持って帰ってこい」（ch3_prep_farewell）を帰郷の夜に受ける。",
+      "comment": "TSG54（2026-12-19 オーナー）: 第1章の授業の課題（テーマ「光」・TSG36）の講評「あなたの絵には、光がないね」を帰郷の夜に本人が伝え、そのまま火事の夜の過去を自分から全部話す。本編の必須場面で、恋愛・好感度には連動しない。はじめは言葉で救わず、炭を起こして隣に置く。配信を見ながら描いた束（TSG53）。旧セーブには未読の約束を捏造しない（_tsumugi_contest_eve）。♥3（何百枚の束）を先に読んだ時の受けは、♥3の書き直し（#5697）で足す。VOL21 第2弾（2026-11-27・RLS10）: スミさんの「そのまま持って帰ってこい」（ch3_prep_farewell）を帰郷の夜に受ける。",
       "lines": [
         {
           "speaker": "",
           "face": "",
-          "text": "tonariに戻ると、つむぎがいつもの席で待っていた。タブレットを持って、こちらへ来る。"
+          "text": "tonariに戻ると、つむぎがいつもの席にいた。タブレットを両手で持って、こっちを見ている。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさん。公募の結果が出ました"
+          "text": "あ、……おかえり、なさい"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ただいま。待っててくれたんだ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……配信、見てました。最後まで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "テーブルの端に、輪ゴムで留めた紙の束があった。何十枚もある。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……四十二枚、です。決勝の、一台の間だけで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "いちばん上は、画面ごしの俺の手だった。めくっても、めくっても、手だった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "そんなに？ ……よく見てくれてたんだね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "hollow_smile",
+          "text": "……はい。見てました"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……今の笑い方）"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……全国、おめでとう、ございます"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……私も、講評、ありました。課題の"
         },
         {
           "type": "condition",
@@ -3359,101 +3409,144 @@
           "next_false": "result_unseen"
         },
         {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……入選しました。会場で展示してもらえるそうです"
+          "speaker": "",
+          "face": "",
+          "text": "つむぎが画面をこちらへ向けた。教授の講評は、一行だけだった。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "画面には入選の知らせと、応募した絵が並んでいた。"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_ch1_tsumugi_heart_art"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "tonariの窓と、みんなの手元。猫もいる"
+          "text": "「あなたの絵には、光がないね」"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。あの夜、自分で選んで出した絵のままです"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "店の名前も、ちゃんと見えるな。おめでとう、つむぎ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "……ありがとうございます。ここで描けて、よかったです"
-        },
-        {
-          "type": "hide_cg"
+          "text": "……前は、足りない、でした。今度は、ない、です"
         },
         {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "おめでとう、つむぎちゃん。直接聞けて嬉しい"
+          "face": "normal",
+          "text": "光がテーマで、灯りを消した絵だったから？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はい。それも、です"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……教授、正しいです。光、描いてないので、……描けないので"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎは大賞の絵を開いた。しばらく、二人で眺めた。"
+          "text": "つむぎがタブレットを裏返した。角が黒く焦げて、少し歪んでいる。"
         },
         {
           "speaker": "tsumugi",
-          "face": "sad",
-          "text": "……悔しいです"
+          "face": "normal",
+          "text": "……ひびは、先輩の時のです。焦げは、違くて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……昔、家が、燃えました。夜で"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "猫の絵、全部これに入ってて。抱えて、外に出ました"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……玄関、私が開けました。そしたら、うちの子が、先に"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "走って、夜のほうに。……それから、帰ってきません"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "そう言いながら、つむぎの指が、絵の隅をぐっと拡大した。"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "smile",
-          "text": "見てください。ここの線、すごくないですか"
+          "text": "スミさんが、湯沸かしの火を止めた。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "この一本で、ぎゅって握ってるのが分かるんです"
+          "text": "……絵は、全部、残りました。あの子だけ、いなくて"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんも、全国大会、おめでとうございます"
+          "text": "それから、描いておかないと、落ち着かないんです"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……次の絵は、シーシャを作る手を描きたいです"
+          "text": "tonariも、スミさんの手も、……はじめさんの手も。何枚描いても、足りなくて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "火は、見られるんです。でも、描こうとすると、あの夜の"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そこで、言葉が止まった。ペンのキャップを、閉めて、開けて、また閉めた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺は、何も言えなかった。代わりに、カウンターの中へ入った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭を一つ、コンロで起こす。赤くなったのをトングで炭の皿に移して、つむぎの席の端に置いた。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺の手？"
+          "text": "……熱いから、触らないでね"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はじめさんのと。いつか、自分の手も"
+          "text": "……"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つむぎは、皿の上の炭をじっと見ていた。赤いところが、少しずつ白くなっていく。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……見えてる煙の色を、自分の手で出してみたいんです"
+          "text": "……火は、見られます。描けないだけで"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "冷めたら、また起こすよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "しばらくして、つむぎはペンを取った。描き始めたのは、トングを持つ俺の手だった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭は、紙の外にあった。"
         },
         {
           "speaker": "sumi",
           "face": "thinking",
-          "text": "なら、ボウルの洗い方から見てけ。作る手は、そこからだ"
+          "text": "……つむぎ。今度、ボウルの洗い方から見てけ"
         },
         {
           "speaker": "tsumugi",
@@ -3473,12 +3566,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "二人の結果の話を終えると、つむぎは席に戻って、次の白いページを開いた。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんが湯を沸かしながら、俺の手元を見た。"
+          "text": "スミさんがもう一度湯を沸かし始めて、俺の手元を見た。"
         },
         {
           "speaker": "sumi",
@@ -3523,24 +3611,24 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "大会の前、つむぎちゃんが「頑張って」って言ってくれたね。結果も知らせてくれるって"
+            "text": "大会の前の日、出たら知らせるって言ってたやつだ"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はい。はじめさんが戻ったら、直接伝えようと思って"
+            "text": "……はい。直接、のほうが、いいので"
           }
         ],
         "result_unseen": [
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "tonariを描いていた、あの公募の？"
+            "text": "tonariを描いてた、あの課題の？"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はい。応募した絵を、見てください"
+            "text": "……はい"
           }
         ],
         "eyes_ask_report_check": [

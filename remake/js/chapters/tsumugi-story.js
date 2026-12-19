@@ -1,4 +1,4 @@
-// つむぎの取材・コンテスト。本筋の読了と個人的な親しさは分ける。
+// つむぎの取材・授業の課題（TSG36）。本筋の読了と個人的な親しさは分ける。
 import { state, save } from "../core/state.js";
 import { ensureAffinityLevel } from "../core/stats.js";
 import { play, hooks, dialogueSequence } from "../vn/engine.js";

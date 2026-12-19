@@ -1,5 +1,6 @@
 // 本筋では最初の♥1だけを保証し、個別交流・旧セーブ・実際の夜イベントをブラウザで確認する。
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 import { installLoadingComicReader } from "./browser/loading_reader.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -71,8 +72,8 @@ try {
     assert.deepEqual(result.lovers, []); assert.deepEqual(result.answers, {});
     assert.deepEqual(result.memories, ["tsumugi_research", "tsumugi_progress", "tsumugi_submission"]);
     assert(result.lines.includes("うちの店の宣伝になるなら、交換しとけ"));
-    assert(result.lines.some(t => t.includes("記憶と気配の交差")));
-    assert(result.lines.some(t => t.includes("応募完了")));
+    assert(result.lines.some(t => t.includes("「光」")));
+    assert(result.lines.some(t => t.includes("提出完了")));
     assert(!result.lines.some(t => /共感覚|約[5５]万|\{tsumugiContestTheme\}/.test(t)));
     assert.deepEqual(result.reread, [], "Loading replayed or rewarded the fixed story");
   }
@@ -101,8 +102,8 @@ try {
   });
   assert.equal(legacy.catchup.pts, 40); assert.equal(legacy.catchup.carry, 0.6);
   assert.equal(legacy.catchup.stories, 2);
-  assert(legacy.catchup.lines.some(t => t.includes("イラストのコンテスト")));
-  assert(legacy.catchup.lines.some(t => t.includes("応募完了")));
+  assert(legacy.catchup.lines.some(t => t.includes("大学の、課題")));
+  assert(legacy.catchup.lines.some(t => t.includes("提出完了")));
   assert(!legacy.catchup.lines.some(t => t.includes("QRコード") || t.includes("つむぎです")));
   assert.deepEqual(legacy.catchup.memories, ["tsumugi_research", "tsumugi_progress", "tsumugi_submission"]);
   assert.deepEqual(legacy.catchup.reread, [], "Catch-up was not saved before the next free action");
@@ -117,7 +118,7 @@ try {
     await T.story.playTsumugiStory(1);
     return { first, later: T.lines(), stories: s.story.tsumugi, hasContact: T.spots.hasContact("tsumugi") };
   });
-  assert(early.first.some(t => t.includes("イラストのコンテスト")));
+  assert(early.first.some(t => t.includes("大学の、課題")));
   assert.equal(early.first.filter(t => t.includes("QRコード")).length, 1);
   assert.deepEqual(early.later, []); assert.equal(early.stories, 2); assert(early.hasContact);
 
@@ -144,7 +145,9 @@ try {
     assert.equal(route.stories, 6); assert(route.gift);
     assert(!route.visits.some(t => t.includes("ああ、つむぎか") || t.includes("QRコード")));
     assert(route.visits.some(t => /約[5５]万/.test(t)), "Optional SNS scene became inaccessible");
-    assert(route.visits.some(t => t.includes("応募の夜に見せてもらった絵")));
+    // TSG36: DAY11 に出す絵は♥5で渡す絵とは別の一枚なので、♥5は初めて見る絵として読む。
+    assert(route.visits.some(t => t.includes("傷のところは、煙の通り道にしました")));
+    assert(!route.visits.some(t => t.includes("前にも見せてもらった絵")));
     assert(route.lines.some(t => t.includes("別の一枚")));
     assert.equal(route.q1, friend ? 0 : 1); assert.equal(route.finale, friend ? "friend" : "romance");
     assert.equal(route.confessed, !friend); assert.deepEqual(route.lovers, friend ? [] : ["tsumugi"]);
@@ -264,7 +267,7 @@ try {
       assert.equal(end.flags._craft_practice_runs?.length, 1);
       assert.equal(end.flags._craft_practice_runs[0].adjustments, 0);
     }
-    assert(end.lines.some(t => /コンテスト|下描き|応募|はじめさんの番/.test(t)));
+    assert(end.lines.some(t => /課題|下描き|提出|はじめさんの番/.test(t)));
     await calendar.close();
     console.log(`[tsumugi story] PASS: DAY${day} fixed event → next morning`);
   }
@@ -286,15 +289,18 @@ try {
           submitted: T.core.state.flags._tsumugi_contest_submitted, pts: T.core.state.affinity.tsumugi || 0 };
       }, { day, submitted });
       assert(old.submitted); assert.equal(old.pts, 9); assert(old.sameResources);
-      assert.equal(old.first.some(t => t.includes("応募完了")), !submitted);
+      assert.equal(old.first.some(t => t.includes("提出完了")), !submitted);
       assert.deepEqual(old.repeat, []);
     }
   }
   console.log("[tsumugi story] PASS: unread/read DAY12/13 legacy submissions, save/load without duplicate reward");
 
   // DAY11→12→13を同じカレンダーで連続プレイ。自由行動2回を保ち、間の夜は強制回なし。
-  // H08: DAY11の応募は、完成を告げる前半→完成画の提示・応募の後半に分かれる。
-  const sketchTrace = ["ch1_tsumugi_sketch_presentation", "ch1_tsumugi_sketch"];
+  // H08: DAY11の提出は、完成画（一枚絵）がある時だけ、完成を告げる前半→完成画の提示・提出の後半に分かれる。
+  // 旧い完成画は新しい絵（#5690）が届くまで出さない（2026-12-19 オーナー）ので、それまでは1つの場面で読む。
+  const sketchHasStill = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/ch1_main.json", import.meta.url)))
+    .dialogues.find(d => d.dialogue_id === "ch1_tsumugi_sketch").lines.some(line => line.type === "show_cg");
+  const sketchTrace = sketchHasStill ? ["ch1_tsumugi_sketch_presentation", "ch1_tsumugi_sketch"] : ["ch1_tsumugi_sketch"];
   const mandatoryTrace = trace => trace.filter(id => /tsumugi|preparation|midcheck|rehearsal/.test(id));
   const consecutive = await open();
   await consecutive.evaluate(async () => {
@@ -354,10 +360,10 @@ try {
   const final = await consecutive.evaluate(() => ({ trace: T.trace, flags: T.core.state.flags,
     pts: T.core.state.affinity.tsumugi || 0, error: window.calendarError }));
   assert.equal(final.error, undefined); assert.equal(final.pts, 9);
-  assert.equal(final.trace.filter(id => id === "ch1_tsumugi_sketch_presentation").length, 1);
+  assert.equal(final.trace.filter(id => id === "ch1_tsumugi_sketch_presentation").length, sketchHasStill ? 1 : 0);
   assert.equal(final.trace.filter(id => id === "ch1_tsumugi_sketch").length, 1);
   assert.equal(final.trace.filter(id => id === "ch1_tsumugi_eve").length, 1);
-  assert(final.trace.indexOf("ch1_tsumugi_sketch_presentation") < final.trace.indexOf("ch1_tsumugi_sketch"));
+  if (sketchHasStill) assert(final.trace.indexOf("ch1_tsumugi_sketch_presentation") < final.trace.indexOf("ch1_tsumugi_sketch"));
   assert(final.trace.indexOf("ch1_tsumugi_sketch") < final.trace.indexOf("ch1_tsumugi_eve"));
   assert(final.flags._ev_rehearsal && final.flags._ev_last_night);
   assert.equal(final.flags._craft_practice_runs.length, 1);
@@ -365,16 +371,15 @@ try {
   await consecutive.close();
   console.log("[tsumugi story] PASS: continuous DAY11→14, two actions/day, quiet DAY12, DAY13 rehearsal/eve exactly once");
 
-  // #1076 DAY3: つむぎの描きかけ下描き（cg_ch1_tsumugi_sketch_wip）を全景で見せ、回答した箇所へ
-  // 一度だけ寄せる。選んでいない側は寄せず、SKIP・低減モーションでは全景のまま。中断後は残さない。
-  const SKETCH = "cg_ch1_tsumugi_sketch_wip";
-  const FOCUS = ["cg-focus-sketch-cat", "cg-focus-sketch-blank"]; // 0=猫の顔 1=未着色の右側（選択肢の順と一致）
+  // #1076 DAY3 → TSG53（2026-12-19 オーナー）: 下描きは同じカウンターを何十枚も描いた束。旧い一枚絵
+  // （cg_ch1_tsumugi_sketch_wip・葉っぱ耳の猫）は新しい絵（#5690）が届くまで出さない。実際の入力で両方の
+  // 答えを選び、一枚絵が一度も開かず、答えが残ることを確かめる。SKIPでは答えを勝手に入れない。
+  const DRAFT_LABELS = ["白く抜けた、窓の灯り", "隅に小さくある、手元"];
   const draft = await open();
   await draft.evaluate(() => { T.vn.vnTest.turbo = false; T.core.config.textSpeed = 4; T.core.config.skipSeenOnly = false; }); // 未読の台詞も SKIP で送る（既定は既読のみ・#4194）
   const cgSnap = () => {
     const node = document.querySelector(".vn-cg");
-    return { cg: node?.dataset.cg || "", show: !!node?.classList.contains("show"),
-      classes: node ? [...node.classList] : [] };
+    return { cg: node?.dataset.cg || "", show: !!node?.classList.contains("show") };
   };
   const startDraft = async () => {
     await draft.evaluate(() => {
@@ -385,8 +390,6 @@ try {
     });
     await draft.waitForFunction(() => T.vn.backlog().length > 0);
   };
-  // 全画面のCG（z-index）が台詞箱を覆うので、送りはキーボードのEnterで行う（箱クリックは
-  // 当たり判定で弾かれる）。選択だけはボタンを押す。各行の表示時点でCGの寄せ状態を記録する。
   const playDraft = async (answer) => {
     await startDraft();
     const trace = [];
@@ -394,7 +397,7 @@ try {
       if (await draft.evaluate(() => window.finished)) break;
       const choices = draft.locator(".vn-choices button");
       if (await choices.count()) {
-        assert.deepEqual(await choices.allTextContents(), ["ほどけていく煙と猫", "まだ色のない右側"]);
+        assert.deepEqual(await choices.allTextContents(), DRAFT_LABELS);
         await choices.nth(answer).click();
         await draft.waitForFunction(() => window.finished || !document.querySelector(".vn-choices button"));
         continue;
@@ -413,35 +416,21 @@ try {
   };
   for (const answer of [0, 1]) {
     const trace = await playDraft(answer);
-    assert(trace.some(s => s.cg === SKETCH && s.show && !FOCUS.some(f => s.classes.includes(f))),
-      `DAY3 answer ${answer}: draft was not shown full-frame before the eye-guide`);
-    assert(trace.some(s => s.cg === SKETCH && s.classes.includes(FOCUS[answer])),
-      `DAY3 answer ${answer}: the chosen area was never focused`);
-    assert(!trace.some(s => s.classes.includes(FOCUS[1 - answer])),
-      `DAY3 answer ${answer}: focused the area the player did not choose`);
-    assert.equal(await draft.locator(".vn-cg.show").count(), 0, `DAY3 answer ${answer}: the sketch stayed open`);
-    assert.equal(await draft.evaluate(() => T.core.state.flags._tsumugi_contest_progress), true);
+    assert(trace.length > 20, `DAY3 answer ${answer}: the draft scene ended early`);
+    assert(!trace.some(s => s.show), `DAY3 answer ${answer}: an old still was shown`);
+    const flags = await draft.evaluate(() => T.core.state.flags);
+    assert.equal(flags._tsumugi_contest_progress, true);
+    assert.deepEqual([flags._tsumugi_contest_draft_window, flags._tsumugi_contest_draft_hands], [answer === 0, answer === 1]);
   }
-  // 低減モーションでは全景のまま（カメラを動かさない）。
-  await draft.emulateMedia({ reducedMotion: "reduce" });
-  for (const answer of [0, 1]) {
-    const trace = await playDraft(answer);
-    assert(trace.some(s => s.cg === SKETCH && s.show), `DAY3 reduced ${answer}: draft not shown`);
-    assert(!trace.some(s => FOCUS.some(f => s.classes.includes(f))), `DAY3 reduced ${answer}: camera moved`);
-  }
-  await draft.emulateMedia({ reducedMotion: null });
-  // SKIPでも下描きは見せ、カメラは動かさない。答えは勝手に入れない。
   await startDraft();
   await draft.locator('[data-test="vn-skip"]').click();
   await draft.locator(".vn-choices button").first().waitFor();
-  assert.equal(await draft.locator(".vn-cg.show").count(), 1, "DAY3 SKIP hid the draft before the choice");
-  const skipClasses = await draft.evaluate(() => [...(document.querySelector(".vn-cg")?.classList || [])]);
-  assert(!FOCUS.some(f => skipClasses.includes(f)), "DAY3 SKIP moved the camera");
+  assert.equal(await draft.locator(".vn-cg.show").count(), 0, "DAY3 SKIP showed an old still");
   assert.equal(await draft.evaluate(() => T.core.state.flags._tsumugi_contest_draft_window ?? null), null);
   await draft.locator(".vn-choices button").nth(0).click();
   await draft.waitForFunction(() => window.finished, null, { timeout: 20000 });
   await draft.close();
-  console.log("[tsumugi story] PASS: DAY3 draft shown full, answer guides focus once, reduced-motion/SKIP keep the full view");
+  console.log("[tsumugi story] PASS: DAY3 draft bundle by real input, answer kept, no old still, SKIP never answers");
 
   assert.deepEqual(errors, []);
   console.log("[tsumugi story] PASS: first day and DAY3/11/13 calendar events, including the old completed-eve save");

@@ -111,4 +111,10 @@ assert.match(tournament, /\], chapterTwoCheers\)\)/);
 assert.match(tournament, /\], chapterTwoCongratulations\)\)/);
 assert.match(tournament, /read\(owner, "tasteless"\)[\s\S]{0,120}recordSentLime\(state, "tasteless"\)/);
 assert.match(story, /recordSentLime\(owner\)/);
+
+// #5656: 東京への連絡カードは、次に開く相手と案内を一致させる。未読の祝福が先なら「みんなから」と言い、
+// スミさんが次なら従来どおりスミさんと言う。先行トークを飛ばさない順序（requiredMessageIds が先）も維持する。
+assert.match(tournament, /const required = \[\.\.\.\(notice\.requiredMessageIds \|\| \[\]\), key\]/);
+assert.match(tournament, /card\(owner, "tokyo", "東京への連絡", tokyoMessageGuide\(\)/);
+assert.match(tournament, /function tokyoMessageGuide\(\) \{[\s\S]*?next === key\) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";[\s\S]*?return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";/);
 console.log('ch2_lime: ok');

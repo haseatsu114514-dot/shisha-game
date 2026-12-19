@@ -114,7 +114,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const statusText = () => owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
         : !canPay() ? `プレイには${yen(AXE_BAR.playCost)}必要。記録を見るだけなら無料。`
         : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。"
-        : `完走時のみ ${yen(AXE_BAR.playCost)}・体力${AXE_BAR.stamina}・1行動`;
+        : `完走時のみ ${yen(AXE_BAR.playCost)}・1行動`;
       const status = el("p.sub-lead", { text: statusText() });
       const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", text: "マキに教わる・無料1投", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;

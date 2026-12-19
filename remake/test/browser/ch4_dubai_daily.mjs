@@ -4,7 +4,7 @@
 // 別便の応援（恋人・ましろ）がいれば、前夜祭より先に到着の場面を読み、到着した恋人を前夜に誘えること。
 // 到着したサメちゃん・ひよりとは、前夜祭の前に夕方を任意で一度過ごせること（IR18）。
 // カフェでは現地のメニューから一台頼んで味わい、吸いながら現地の文化の話を聞く（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。
-// 龍龍水煙館（王煙楼の店）は最初から地図にあり、通うと段階の会話が進む。先に店で会っていれば前夜祭は顔見知りの分岐。
+// 龍々水煙館（王煙楼の店）は最初から地図にあり、通うと段階の会話が進む。先に店で会っていれば前夜祭は顔見知りの分岐。
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
@@ -647,7 +647,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(state.flags._ch4.day, 13);
     assert.equal(state.day, 61);
     assert.match(await page.locator(dt("ch4-eve")).innerText(), /DAY 13・前夜/);
-    // 龍龍水煙館で会っていなければ、前夜祭は今までどおりの初登場（名前だけ聞いていた）。
+    // 龍々水煙館で会っていなければ、前夜祭は今までどおりの初登場（名前だけ聞いていた）。
     await page.locator(dt("ch4-continue")).click();
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_stranger_third"]`).waitFor({ timeout: 60000 });
     const lines = await backlog(page);
@@ -736,7 +736,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(eve.flags._ch4.day, 13);
   });
 
-  // 龍龍水煙館: 最初から地図にあり、初来店で王煙楼が名乗る（面識・一台6,000円・好感度）。SAVE/LOAD をはさんでも
+  // 龍々水煙館: 最初から地図にあり、初来店で王煙楼が名乗る（面識・一台6,000円・好感度）。SAVE/LOAD をはさんでも
   // 段階は増えも減りもせず、翌日の来店で次の段階（水烟袋）へ進む（同じ行き先は一日一度）。
   await check("longlong-shop-is-open-from-the-start-and-advances-like-a-rival-shop", async page => {
     await seed(page, (value, progress) => {
@@ -819,7 +819,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal((await get(page)).money, money);
   });
 
-  // 先に龍龍水煙館で会っていれば（面識）、前夜祭の王煙楼は顔見知りとして迎え、初対面の地の文・名乗りを繰り返さない。
+  // 先に龍々水煙館で会っていれば（面識）、前夜祭の王煙楼は顔見知りとして迎え、初対面の地の文・名乗りを繰り返さない。
   await check("eve-reception-greets-wang-as-an-acquaintance-after-the-shop", async page => {
     await seed(page, (value, progress) => {
       const p = value.flags._ch4;
@@ -827,7 +827,7 @@ await suite("ch4-dubai-daily", async check => {
       for (const id of ["ch4_dubai_souq", "ch4_stranger_first", "ch4_festa", "ch4_inn_tool_care", "ch4_stranger_second"]) p.read[id] = true;
       p.firstDay = 1;
       value.day = p.startDay + 11; value.slot = 1; p.day = 12;
-      // 龍龍水煙館に一度通った（初来店で名乗った）保存
+      // 龍々水煙館に一度通った（初来店で名乗った）保存
       value.flags._ch4_longlong = { read: { ch4_longlong_first: true }, talks: 0 };
       value.flags._met_master_hookah = true; value.flags._intro_master_hookah = true;
       value.met.master_hookah = true;

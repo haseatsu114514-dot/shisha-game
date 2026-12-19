@@ -206,7 +206,7 @@ export const CH5_MASHIRO_LOVER_ECHO = Object.freeze({
 // 直すか、そのまま手に覚えさせるかを選ぶ。選んだ内容は二杯目の前と帰店後の会話に返る。
 // Q11 仮判断（2026-11-24）: 試作を記録するときに体力だけを一度使う。再調整もこの試作に含める。
 export const CH5_PREP_TRIAL_STAMINA = 10;
-export const CH5_PREP_TRIAL_STAMINA_NOTE = `体力が足りないため、試作できない（体力${CH5_PREP_TRIAL_STAMINA}が必要）。`;
+export const CH5_PREP_TRIAL_STAMINA_NOTE = "体力が足りないため、試作できない。";
 const PREP_PRACTICE = "ch5_free_tonari_practice";
 export const CH5_PREP_TRIALS = Object.freeze([
   { id: "heat", label: "炭を一つ減らして、温度を抑える", point: "柔らかいが、最初の三口が薄い。", adjust: "蒸らしを足して、もう一台" },
