@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-19 クラウドの紋章から薔薇をなくす（CLD07）
+
+オーナー「クラウドの紋章は薔薇じゃないのにしたい」（2026-12-19。つむぎの好きな花をローズに一本化し、つむぎの紋章を薔薇にした #5712 の後）。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| CLD07 | ✅ 本PR | **紋章の薔薇をカシスに**: `remake/img/ui/character_intros/crests/kuraudo.svg` の十字の交点に咲いていた薔薇を、カシスの実の房（7粒。光の三日月と、実の先に残る萼の小さな爪）に替えた。カシスは好きな味で、代表作「CASSIS MEMORIAL」の軸。十字・百合の端・煙の羽・銀の鎖・ロザリオはそのまま。実が十字の横の腕と溶け合わないよう、腕の内側の端を少し短くした。紋章の題も「銀の十字に実るカシスと翼のように広がる煙」に。縦390×844で登場カットイン（名前の帯の後ろ）と対戦画面（クラウドの面・「対戦開始」の並び）を確認。**変えていない物**: 立ち絵の首と手の薔薇のタトゥー、店の紹介「CDと薔薇のシーシャ屋」（`remake/js/chapters/ch2-preparation.js`）、ロード漫画の黒い薔薇、TRPGの役「黒薔薇のフィナーレ」。オーナーの指示は紋章だけなので触っていない |
+
 ## 2026-12-19 つむぎの紫・ラベンダーをなくしてローズに一本化（TSG40〜TSG48・NM11）
 
 オーナー「あとは棘つむぎ　が正しい名前になったけど、ねこがほら残ってないかも」「イシューコメントも直して　あとは紫とかパープルやラベンダー要素も無くしていきたい」「当時カットインとかも変更が色々いるかも　店番とか」（2026-12-19・#5684）。置き換え先は「ローズに一本化」、進め方は「データ・店番・UIを先に（本編の台詞は #5697 に条件として足す）」、カットインの絵は「Codex用の依頼文を作る」を選んだ。
