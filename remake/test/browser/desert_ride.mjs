@@ -1117,7 +1117,7 @@ await suite("desert-ride", async check => {
     await action("home").click();
     assert.equal(await level("normal").getAttribute("data-do"), "normal");
     assert.equal(await level("hard").getAttribute("data-do"), "tier-lock");
-    assert.match(await level("hard").getAttribute("aria-label"), /中級クリアで開く/);
+    assert.equal(await level("hard").getAttribute("aria-label"), "上級（まだ選べません）", "開き方は書かない（2026-12-19 オーナー）");
     assert.match(await level("easy").innerText(), /✓/);
     await level("normal").click();
     assert.equal(await level("normal").getAttribute("aria-pressed"), "true");
