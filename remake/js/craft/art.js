@@ -168,9 +168,11 @@ function leafBlend(mix) {
 function leafMask(tone, share) {
   // 3オクターブのノイズの分布をロジスティック分布で近似し、面積が配合比に沿うようにする。
   const threshold = .5 + .07 * Math.log((1 - share) / share);
+  // シリコンの3種の詰め方で、中央穴を除いた葉面でも各色が偏りにくい組み合わせ。
+  const seed = tone === "blond" ? 31 : 36;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 128" preserveAspectRatio="none">
     <filter id="cut" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".044 .075" numOctaves="3" seed="${tone === "blond" ? 17 : 43}"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".044 .075" numOctaves="3" seed="${seed}"/>
       <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  15 0 0 0 ${.5 - 15 * threshold}"/>
     </filter><rect width="100%" height="100%" filter="url(#cut)"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
