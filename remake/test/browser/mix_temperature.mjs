@@ -97,7 +97,9 @@ await suite("mix-temperature", async check => {
     assert.equal(await page.locator('[data-test="opt-rokuro_wan_phunnel"] .equipment-family').innerText(), "ファンネル");
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
-    assert.match(await comparison.locator("li").filter({ hasText: "80beat" }).textContent(), /一口で ＋12 → 15%/);
+    const changed = comparison.locator("li").filter({ hasText: "80beat" }).locator(".vt-gear-stats .changed");
+    assert.match((await changed.allTextContents()).join(" "), /一口で ＋12 → 15%/);
+    assert.equal(await comparison.locator(".vt-gear-stats span:not(.changed)").filter({ hasText: "→" }).count(), 0);
     // 雲窯の器は評価で広さが変わらない（2026-12-02 RKR14。椀は ×0.96 で、店のハガルより狭い）
     for (const name of ["雲窯の椀ハガル", "雲窯の椀ファンネル"]) {
       assert.match(await comparison.locator("li").filter({ hasText: name }).textContent(), /適温の幅 1.04 → 1倍/);
@@ -105,18 +107,23 @@ await suite("mix-temperature", async check => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();
-    const picker = selector("mix-maker");
-    await picker.selectOption("fuwari");
+    const flavorTab = id => page.locator(`.vtc-genres [data-genre="${id}"]`);
+    await flavorTab("sweet").click();
     await tile("white_gummy_bear").click();
     assert.equal(await tile("death_by_ice").isVisible(), false);
     await plus("white_gummy_bear").click();
     await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
-    await picker.selectOption("forcefect");
+    const coach = selector("craft-coach");
+    assert.equal(await coach.getAttribute("aria-expanded"), "false");
+    await coach.locator("img").click();
+    assert.equal(await coach.getAttribute("aria-expanded"), "true");
+    await coach.locator(".vtc-say-text").waitFor();
+    await flavorTab("fresh").click();
     await tile("death_by_ice").click();
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
     await plus("death_by_ice").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
-    await picker.selectOption("fuwari");
+    await flavorTab("sweet").click();
     await tile("white_gummy_bear").click();
     for (let i = 0; i < 10; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();

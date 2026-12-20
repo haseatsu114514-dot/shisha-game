@@ -1,6 +1,6 @@
 // 縦画面の作る場面: 蒸らし時間を決めるタイマー（試作の timer・VPL105・VPL127〜VPL130）。上の絵＝縦長のキッチンタイマー（液晶の数字と
-// 4つの物理ボタンを重ねる。数字は絵に焼き込まない）、右＝蒸らし後の温度の目安（温度計の針と幅）、下＝早見の 3分・5分・8分 とリセット、
-// いちばん下＝分（＋1分）・秒（＋10秒）・スタート。
+// 4つの物理ボタンを重ねる。数字は絵に焼き込まない）、右＝蒸らし後の温度の目安（温度計の針と幅）。
+// 手元は早見の 3分・5分・8分、その下に＋1分・＋10秒・リセット、右にスタート。
 // 本編の runSteamTimer（craft/timer.js）の画面を読んで描き（液晶の時間・押せるか・目安の幅・雑念回避の長さ）、押した操作は本編のボタン
 // （data-test timer-minute-up／timer-second-up／timer-reset／timer-start／timer-preset-N・steam-shorten）へ中継する。
 // 時間の刻み・上限・最短・目安の計算は本編のまま（ここでは数えない）。
@@ -80,13 +80,14 @@ export const timerView = {
     const pic = el("div.vtc-timer-pic", [stage, shorten]);
     const presets = presetMinutes.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
     const presetReset = el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
-    const round = (cls, key, label, text, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
-      el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
-    ]);
-    const tMin = round("vtc-t-min", "min", "1分足す", "分", "＋1分");
-    const tSec = round("vtc-t-sec", "sec", "10秒足す", "秒", "＋10秒");
-    const tStart = round("vtc-t-start", "start", "スタート", "スタート");
-    const ctrl = el("div.vtc-timer-ctrl", [el("div.vtc-presets", [...presets, presetReset]), tMin, tSec, tStart]);
+    const presetRow = el("div.vtc-presets", presets);
+    const keyButton = (key, text, label = text) => el(`button.vtc-ok.vtc-t-${key}`, {
+      type: "button", text, "aria-label": label, dataset: { key, test: `vt-timer-${key}` },
+    });
+    const tMin = keyButton("min", "＋1分", "1分足す");
+    const tSec = keyButton("sec", "＋10秒", "10秒足す");
+    const tStart = keyButton("start", "スタート");
+    const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, presetReset, tStart]);
 
     const liveOf = (key) => panel?.querySelector(`[data-test="${key.startsWith("p") ? `timer-preset-${key.slice(1)}` : LIVE[key]}"]`);
     const hitMotion = new Map();
@@ -115,7 +116,7 @@ export const timerView = {
 
     return {
       pic, ctrl,
-      spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presets[0].parentElement, set: [presets[0].parentElement, tMin, tSec], start: tStart },
+      spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presetRow, set: [presetRow, tMin, tSec, presetReset], start: tStart },
       // 大会とリハーサルは、本編も練習の決まった時間を案内しない（craft/session.js の explainStepOnce）。
       // 雨の日は、湿気で熱が入りにくい（RNY02。蒸らし後の温度が晴れの日より低い）ので、長めに蒸らすよう言う
       coach: (bench) => {
@@ -129,7 +130,7 @@ export const timerView = {
         const range = textOf(panel?.querySelector('[data-test="steam-forecast-text"]'));
         const dodge = textOf(panel?.querySelector('[data-test="steam-duration-hint"] .steam-duration-main'));
         const set = !!node?.querySelector(".thermo-range:not([hidden])");
-        return { node, mode: "forecast", note: "目安", label: set ? `蒸らし後の温度の目安 ${range}。${dodge}` : "蒸らし後の温度の目安" };
+        return { node, mode: "forecast", seconds, note: "目安", label: set ? `蒸らし後の温度の目安 ${range}。${dodge}` : "蒸らし後の温度の目安" };
       },
       get seconds() { return seconds; },
       sync(livePanel) {
@@ -160,8 +161,8 @@ export const timerView = {
         for (const button of presets) button.setAttribute("aria-pressed", String(seconds === Number(button.dataset.key.slice(1)) * 60));
         for (const [key, off] of Object.entries(state)) {
           keys[key].disabled = off || started;
-          const round = { min: tMin, sec: tSec, start: tStart }[key];
-          if (round) round.disabled = off || started;
+          const button = { min: tMin, sec: tSec, start: tStart }[key];
+          if (button) button.disabled = off || started;
         }
         presetReset.disabled = state.reset || started;
         for (const button of presets) button.disabled = started;
