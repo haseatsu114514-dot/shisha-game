@@ -55,11 +55,14 @@ export const CINEMA_FILMS = Object.freeze({
 export const cinemaPosterUrl = id => CINEMA_FILMS[id] ? `img/cinema-posters/${CINEMA_FILMS[id].poster}.webp` : null;
 /** 見たことのある作品か。上映を選んで精算したときに cinema.js が seenFlag を立てる（セーブに残る）。 */
 export const cinemaFilmSeen = (game, item) => !!item && game?.flags?.[item.seenFlag] === true;
+/** 上映回数がない旧セーブでは、従来どおり最初の上映から巡回する。 */
+export function cinemaScreeningCount(game, item) {
+  const count = Number(game?.flags?.[item.countFlag]);
+  return Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
 /** 次に流す上映。作品ごとの回数（countFlag）で順に回す。 */
-export const cinemaNextScreening = (game, item) => {
-  const count = Number(game?.flags?.[item.countFlag]) || 0;
-  return item.screenings[count % item.screenings.length];
-};
+export const cinemaNextScreening = (game, item) =>
+  item.screenings[cinemaScreeningCount(game, item) % item.screenings.length];
 
 export const CINEMA_FILM_LIST = Object.freeze(Object.values(CINEMA_FILMS));
 /** 上映の台本ID → 作品。 */
@@ -106,5 +109,5 @@ export const CINEMA = Object.freeze({
   x: 30, y: 84, theme: "stadium", glyph: "映",
   cost: 1000, stamina: -8, stat: "insight",
   bg: "bg_rojiura_cinema", preview: "bg_rojiura_cinema",
-  desc: "定番のB級映画に、時期ごとの新作をかける小さな名画座。サメ映画も定番。1,000円・体力を使う・1行動。",
+  desc: "サメ映画が定番の小さな名画座。映画を観ると経験値を多く得られる。1,000円・体力を使う・1行動。",
 });

@@ -162,7 +162,7 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
     face: "naru", preview: CH4_PLACE_BG.inn, stamina: -8, stat: "guts", desc: "同じ街にいる日本の第二代表。少し話す。" }),
   spot({ ...DUBAI_MAP_PLACES.venue, id: "ch4_dubai_practice", place: "practice", label: "公式練習会場", area: "大会会場", theme: "stadium", glyph: "練",
     preview: CH4_PLACE_BG.venue, stamina: -14, stat: "technique", desc: "大会の会場で、本番と同じ台を試せる。空調と炭の減りを確かめる。" }),
-  spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", walk: true, place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),

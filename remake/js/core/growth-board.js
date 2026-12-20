@@ -2,6 +2,7 @@
 // GROWTH_BOARDの裏。通常マスの効果はgrowth-effects.jsが読み、旧statsは保存互換用に保持する。
 import { state } from "./state.js";
 import { affinityLevel } from "./stats.js";
+import { hasRivalWin } from "./growth-lessons.js";
 import { ensureGrowth, HIDANE_KEYS, noteLit, BOARD_TOTAL } from "./growth.js";
 import {
   BOARD_KEYS, BOARD_JA, BOARD_PREFIX, STAT_SQUARES, BOARD_SHAPES,
@@ -124,8 +125,8 @@ export function lessonKnown(node, g, s = state) {
 /** 盤に出すか: 授業も含めて全部出す（中身を伏せるのは lessonKnown）。前の名前のまま残す */
 export const lessonShown = () => true;
 
-/** ライバルとの1対1バトルに勝ったか（勝負の本体が state.flags._battle_wins に書く。#5239 系） */
-export const battleWon = (who, s = state) => !!who && s?.flags?._battle_wins?.[who] === true;
+/** この周回でライバルとの1対1バトルに勝ったか */
+export const battleWon = (who, s = state) => hasRivalWin(s, who);
 /** ライバルの人のマスか（解放は好感度でなく1対1の勝利。2026-12-13 オーナー決定） */
 export const isRivalLesson = (node) => node?.kind === "lesson" && node.rival === true;
 

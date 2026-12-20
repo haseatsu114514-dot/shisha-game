@@ -67,7 +67,7 @@ export const DUBAI_SPOTS = Object.freeze([
     // 小会話を一通り読んだ後の、店員に一台を渡す通いの続き（chapters/visit-chains.js）が読める時に「！」
     hasNew: () => !!chainStageAt(state, "ch5_dubai_alley"),
     desc: "前に旅装のシェイクと向かい合った、小さなカフェ。一台3,000円（約70ディルハム）。" }),
-  spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", walk: true, label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch5_dubai_shop", kind: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: "bg_fookah_dubai", desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
@@ -186,10 +186,10 @@ export async function preloadNoorScenes(value = state) {
 const showBg = (ref, tod) => { const { url, tint } = sceneBg(ref, tod); return setBg(url, { tint }); };
 
 /** 読み終えたら true。中断・LOADは false（代金・体力・既読を残さない）。 */
-async function read(id, bg, owner) {
+async function read(id, bg, owner, options) {
   if (bg) await showBg(bg, timeOfDay());
   if (state !== owner) return false;
-  const result = await play(id);
+  const result = await play(id, options);
   return state === owner && !!result && !result.cancelled;
 }
 
@@ -282,7 +282,7 @@ export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilAction
     if (state !== owner) return unused;
   }
   const scene = after?.scene || dubaiTalkAt(spot, visits);
-  if (!await read(scene, spot.preview, owner)) return unused;
+  if (!await read(scene, spot.preview, owner, { growthScene: true })) return unused;
   if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "ch5_dubai_alley" });
   addStamina(spot.stamina);
   if (after) markBondAfterRead(state, spot.charId, after);
@@ -307,7 +307,7 @@ async function readDubaiChain(spot, due, staminaGuard, owner) {
     return unused;
   }
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return unused;
-  if (!await playChainStage(due, id => read(id, spot.preview, owner)) || state !== owner) return unused;
+  if (!await playChainStage(due, id => read(id, spot.preview, owner, { growthScene: true })) || state !== owner) return unused;
   if (fee) addMoney(-fee, { shishaShop: spot.id === "ch5_dubai_alley" });
   addStamina(spot.stamina);
   // 人に会いに行く行き先（中庭の太陽）の続きは、いつもの小会話と同じだけ仲が深まる（#4010）。路地裏のカフェは店なので付けない。
@@ -333,7 +333,7 @@ export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(s
 /** 段階の会話を一本読む。読み終えた時だけ既読・体力・好感度（段階の値）・能力を確定する。 */
 async function readDubaiBondStory(spot, who, scene, staminaGuard, owner) {
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return unused;
-  if (!await read(scene, spot.preview, owner)) return unused;
+  if (!await read(scene, spot.preview, owner, { growthScene: true })) return unused;
   recordDubaiBondRead(state, scene);
   addStamina(spot.stamina);
   gainAffinity(who, visitAffinity("story"));

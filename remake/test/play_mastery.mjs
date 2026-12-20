@@ -80,7 +80,8 @@ const gifts=[];const off=on('hidane-gift',x=>gifts.push(x));recordPlayMastery(ca
 assert(masteryRecord(capped,'axe').done);assert(cg.rewards['axe-master']);assert.equal(cg.earned,growth.BOARD_TOTAL);assert.equal(gifts.length,0);
 // Daily paid actions: failed/free actions cannot get the chapter-five practice bonus.
 core.setState(core.newState());Object.assign(core.state,{chapter:5,phase:'daily',day:80,slot:0});core.state.flags._ch5={};
-const daily=growth.ensureGrowth();daily.firsts={people:['sumi'],places:['tonari']};daily.fresh={chapter:5,counts:{work:10}};
+const daily=growth.ensureGrowth();daily.firsts={people:['sumi'],places:['tonari']};
+daily.fresh={chapter:5,counts:{work:10},recent:[76,77,78,79].map(day=>({key:'work',day}))};
 const xp=daily.xp;await stats.paidAction(async()=>false,{exp:{key:'work'}});assert.equal(daily.xp,xp);
 await stats.paidAction(async()=>true,{consumed:()=>true,exp:{key:'work'}});assert.equal(daily.xp-xp,30);
 assert.equal(growth.awardActionExp({key:'work'}),24,'second notification in same slot gets no practice bonus');

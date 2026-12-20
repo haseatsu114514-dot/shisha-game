@@ -268,6 +268,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   // ひよりの締めくくり前の段階（RMC04）。段の判定と再生は daily/hiyori.js（hiyori.mjs・affinity_stages.mjs）、ここは相席の配線だけを見る
   let hiyoriStep = null, axeAffordable = true, toasts = [], sumiTalkDue = false;
   const hiyoriCalls = [], guards = [], hiyoriEvents = [];
+  const growthScenes = [];
   const shops = await load("chapters/ch5-shops.js", {
     get state() { return state; }, chapterFiveTalkIds, CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag, ...bondAfter,
     hiyoriChapterFiveSeatOpen: (value = state) => value?.chapter === 5 && value.slot === 1
@@ -297,9 +298,14 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
       state.owned.push("suyaki_" + id);
       return true;
     },
-    SPOTS: [{ id: "naru", cost: 3000, stamina: -16 }], VISIT_BG: { naru: "bg_naru_shop" },
+    SPOTS: [{ id: "naru", cost: 3000, stamina: -16 }, { id: "c_station", cost: 2500, stamina: -16 }], VISIT_BG: { naru: "bg_naru_shop" },
     CHAR_STAT: { naru: "insight" }, PREPARATION_SPOTS: [],
-    DB, readDialogues, play, timeOfDay: () => "day", sceneBg: () => ({ url: "" }),
+    async play(id, options) {
+      const result = await play(id);
+      if (options?.growthScene && !result.cancelled) growthScenes.push(id);
+      return result;
+    },
+    DB, readDialogues, timeOfDay: () => "day", sceneBg: () => ({ url: "" }),
     setBg: async () => {}, spendableMoney: value => value.money,
     addMoney: n => { state.money += n; }, addStamina: n => { state.stamina += n; },
     chainVisitDue, playChainStage, recordChapterFiveTalk: chains.recordChapterFiveTalk,
@@ -365,6 +371,16 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.deepEqual([state.money, state.stamina], [50000, 80], "いつものスミさんとの会話と同じく、代金も体力も使わない");
   assert.equal(state.flags._ch5_shop_talks?.ch5_tonari_sumi, undefined, "いつものスミさんとの会話の巡回は進めない");
   assert.equal(sumiTalk().hasNew(), false);
+  assert.deepEqual(growthScenes, [], "体力を使わない相席や会話は完読報酬の対象外");
+  // C.STATION は人との交流がなくても、通常の来店の本編に完読報酬がある。
+  setState({ chapter: 5, day: 72, slot: 0, money: 50000, stamina: 100, flags: {} });
+  const station = chapterFiveShopById("c_station");
+  cancelNext = true;
+  assert.equal((await performChapterFiveShop(station)).used, false);
+  assert.deepEqual(growthScenes, []);
+  assert((await performChapterFiveShop(station)).used);
+  assert.deepEqual(growthScenes, ["ch5_c_station"]);
+  assert.deepEqual([state.money, state.stamina], [47500, 84]);
   // 前の章で約束した二人だけ、再会に続いてもう一場面。中断時に初回済みにせず、最後に一度だけ精算する。
   for (const [id, seen, extra] of [
     ["kuraudo", "_talk_seen_ch3_prep_kuraudo_live", "ch5_kuraudo_next_live"],
@@ -382,9 +398,20 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     assert(!(await performChapterFiveShop(entry)).used);
     assert.deepEqual([state.money, state.stamina], [50000, 100]);
     setState(structuredClone(state));
+    growthScenes.length = 0;
     assert((await performChapterFiveShop(entry)).used);
     assert.deepEqual(played.slice(-2), [CH5_FIRST_TALKS[id].scene, extra]);
+    assert.deepEqual(growthScenes, [CH5_FIRST_TALKS[id].scene], "再会と追話を合わせて本編一つだけ");
     assert.deepEqual([state.money, state.stamina], [47000, 84]);
+    assert.equal(shops.ns.chapterFiveShopHasNew(entry), false);
+    const welcome = `venue_${id}_day`;
+    DB.dialogues[welcome] = stub(welcome);
+    growthScenes.length = 0;
+    assert((await performChapterFiveShop(entry)).used);
+    assert.equal(played.at(-2), welcome);
+    assert.deepEqual(growthScenes, [played.at(-1)], "毎回の挨拶は数えない");
+    delete DB.dialogues[welcome];
+    assert.deepEqual([state.money, state.stamina], [44000, 68]);
     assert.equal(shops.ns.chapterFiveShopHasNew(entry), false);
   }
   for (const id of ["kumicho", "kuraudo", "naru"]) {
@@ -459,8 +486,10 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     assert.equal((await visit()).used, false);
     assert.deepEqual(state.flags._ch5_shop_talks[place], 8);
     assert.equal(chains.chainRecord(state, chainId).done, 0);
+    growthScenes.length = 0;
     assert((await visit()).used);
     assert.equal(played.at(-1), first.id);
+    assert.deepEqual(growthScenes, place === "naru" ? [first.id] : [], "続きの段も来店のときだけ実際に読んだ話を数える");
     assert.equal(await chainVisitDue(place), null, "同じ日は次の段を出さない");
     state.day += 1;
     assert((await visit()).used);

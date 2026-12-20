@@ -104,17 +104,22 @@ let interrupt = null;
 let warmImage = null;
 
 function timeTag(s) {
-  if (s.boardOnly) return "盤は時間消費なし";
+  if (s.boardOnly) return "時間消費なし";
   if (s.id === "shop" && s.kind === "shop") return "1階は時間消費なし";
   return s.noTime || s.reflect || s.kind === "shop" ? "時間消費なし" : "";
 }
+function actionPreview(s) {
+  if (!growthEnabled() || s.boardOnly || s.noTime || s.reflect) return null;
+  const person = ["rival", "samechan", "ch5_tokyo", "ch5_dubai"].includes(s.kind) && s.charId;
+  const place = ["spot", "axe", "outing"].includes(s.kind) || s.walk || s.gym;
+  const key = s.freshnessKey || s.talkWith || person || (s.kind === "samechan" ? "samechan" : place ? s.id : null);
+  return key ? nextFreshness(key) : null;
+}
 function freshnessTag(s) {
-  if (!growthEnabled()) return null;
-  const key = s.freshnessKey || (s.kind === "rival" || s.kind === "samechan" ? s.charId || "samechan"
-    : s.kind === "spot" || s.kind === "axe" ? s.id : null);
-  if (!key) return null;
-  const { count, rate } = nextFreshness(key);
-  const stage = !count ? "はじめて" : rate === 1 ? "通常" : "なじみ";
+  const preview = actionPreview(s);
+  if (!preview) return null;
+  const { chapterCount, rate } = preview;
+  const stage = !chapterCount ? "はじめて" : rate === 1 ? "通常" : "なじみ";
   return ["mi-freshness", `${stage}・行動EXP ${Math.round(rate * 100)}%`, "map-freshness"];
 }
 /** ピン地図・街歩きに共通する、未決定の行き先選択状態。 */
@@ -695,6 +700,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
+      const effects = locked || freeGuide(s) ? {} : { growth: actionPreview(s), stamina: s.stamina, walk: s.walk };
       const peopleLabel = (list) => `${s.peopleLabel || "在店"}：${list.map(p => p.name).join("、")}`;
       const pinLabel = (present) => `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${present.length ? `・${peopleLabel(present)}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
       const challenge = allowBattle && !guide && !locked ? charId => {
@@ -714,6 +720,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
           badge: badge?.text || "", hidane: !!badge?.hidane,
           lesson: lessons.length ? "相談" : "", people: residents, summary: locked ? "" : s.mapSummary || "",
+          ...effects,
           speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
           activity, newActivity: !!activity && fresh, hidden: !activity && fresh, challenge,
@@ -780,6 +787,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         for (const axis of ['x', 'y']) btn.style.setProperty(`--facility-badge-${axis}`, facility.style.getPropertyValue(`--facility-badge-${axis}`));
       }
       btn.challenge = challenge;
+      btn.effects = effects;
       if (!activity && fresh) {
         btn.style.visibility = "hidden";
         freshPins.push({ btn, spot: s });

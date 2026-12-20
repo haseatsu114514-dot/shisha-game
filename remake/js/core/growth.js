@@ -62,13 +62,37 @@ export const EXP = { action: 30, firstPerson: 40, firstPlace: 40, affinityStep: 
  */
 export const BOND_INVITE_MULT = 1.5;
 export const CH5_PRACTICE_MULT = 1.25;
-/** その章で同じ鍵の 1・2回目 ×1.0、3回目 ×0.8、4回目 ×0.6、5回目以降 ×0.4（1.3） */
+/** 今日を含む直近5日で同じ鍵の 1・2回目 ×1.0、3回目 ×0.8、4回目 ×0.6、5回目以降 ×0.4。 */
+const FRESHNESS_DAYS = 5;
 export const FRESHNESS = [1, 1, 0.8, 0.6, 0.4];
 export const freshness = (count) => FRESHNESS[Math.min(FRESHNESS.length, Math.max(1, count)) - 1];
+
+// 地図の倍率ボタンと心得の盤のヘルプを、同じ説明にする。
+export const FRESHNESS_HELP = {
+  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所に通うと、3回目から基本EXPが下がります。`,
+  steps: ["1〜2回", "3回", "4回", "5回〜"].map((label, i) => ({ label, percent: Math.round(FRESHNESS[i + 1] * 100) })),
+  reset: `${FRESHNESS_DAYS}日前の分は数えません。間をあけると元に戻ります。`,
+  other: "好感度・回復量・初めて読む話のボーナスは変わりません。",
+  slot: "体力を使うと、スロットでEXPが増えることも。",
+};
+
+// 旧セーブの章累計には日付が無い。通いの発見には残し、新鮮さは日付のある行動から数え始める。
+function recentVisits(log, day) {
+  if (!Array.isArray(log?.recent)) return [];
+  return log.recent.filter(v => typeof v?.key === "string" && Number.isInteger(v.day) && v.day > 0
+    && v.day <= day && day - v.day < FRESHNESS_DAYS);
+}
+
+function visitPreview(key, log, recent) {
+  const count = recent.filter(v => v.key === key).length;
+  const chapterCount = Math.floor(num(log?.counts?.[key]));
+  const base = key === "rojiura_cinema" || key === "ch2_aquarium" ? 35 : EXP.action;
+  return { count, rate: freshness(count + 1), chapterCount, base };
+}
+
 export function nextFreshness(key, s = state) {
-  const log = s?.growth?.fresh;
-  const count = log?.chapter === s?.chapter ? Math.max(0, Math.floor(Number(log?.counts?.[key]) || 0)) : 0;
-  return { count, rate: freshness(count + 1) };
+  const log = s?.growth?.fresh?.chapter === s?.chapter ? s?.growth?.fresh : null;
+  return visitPreview(key, log, recentVisits(log, s?.day));
 }
 
 /** Lv L → L+1 に必要な経験値 */
@@ -101,7 +125,7 @@ export function newGrowth() {
     earned: 0,             // これまでに受け取った火種の総数
     starterAccounted: false, // 初回の火種を earned に計上済みか（旧SAVEの一度だけの補正）
     milestones: [],        // 2つ目を渡した節目のレベル（重複防止）
-    fresh: { chapter: 1, counts: {} }, // 新鮮さの鍵 -> その章の回数
+    fresh: { chapter: 1, counts: {} }, // counts＝章累計。行動確定後に recent＝直近5日分の { key, day } を残す
     firsts: { people: [], places: [] }, // 周回内の「はじめて」
     discoveries: { recipes: [], golden: [] }, // 自由行動で精算した配合の発見（周回ごと）
     read: [],              // 自分で選んだ固有場面の完読報酬（開始台本ID、周回ごと）
@@ -175,8 +199,8 @@ export function ensureGrowth(s = state) {
   }));
   g.earned = Math.floor(num(g.earned));
   g.milestones = (Array.isArray(g.milestones) ? g.milestones : []).filter((l) => MILESTONE_LEVELS.includes(l));
-  if (!g.fresh || typeof g.fresh !== "object") g.fresh = fresh.fresh;
-  if (!g.fresh.counts || typeof g.fresh.counts !== "object") g.fresh.counts = {};
+  if (!g.fresh || typeof g.fresh !== "object" || Array.isArray(g.fresh)) g.fresh = fresh.fresh;
+  if (!g.fresh.counts || typeof g.fresh.counts !== "object" || Array.isArray(g.fresh.counts)) g.fresh.counts = {};
   g.firsts = { people: strings(g.firsts?.people), places: strings(g.firsts?.places) };
   g.discoveries = { recipes: strings(g.discoveries?.recipes), golden: strings(g.discoveries?.golden) };
   g.read = strings(g.read);
@@ -421,7 +445,7 @@ export function awardSlotExp(role, { committed = false, actionXp } = {}) {
 }
 
 /**
- * 体力を使った自由行動1回の経験値（X1〜X3）。
+ * コマを使った自由行動1回の経験値（X1〜X3）。
  * @param target.key 新鮮さの鍵（相手のキャラID、スポットID、行動の種類）
  * @param target.person はじめての相手（X2）／ target.place はじめての場所・遊び（X3）
  * @param target.shiftSlots 店番で使った枠数。2コマ勤務は基本の行動経験値だけを2枠ぶん数える。
@@ -433,21 +457,28 @@ export function awardActionExp(target, actionTime = null, scenes = []) {
   closeRespecOpportunity(g); // expの鍵が無い行動でも、実際に確定した最初の自由行動で閉じる。
   if (!target?.key) return 0;
   if (g.fresh.chapter !== state.chapter) g.fresh = { chapter: state.chapter, counts: {} };
-  const count = target.bond ? 0 : (g.fresh.counts[target.key] = nextFreshness(target.key).count + 1);
+  // TRPG・移動など自分で時間を進める行動も、開始時の枠で数える。2コマ勤務も訪問は1回。
+  const at = actionTime || { ...state, chapterFive: !!state.flags?._ch5, matchDay: state.flags?._ch5?.matchDay };
+  const day = at.day ?? state.day;
+  const recent = recentVisits(g.fresh, day);
+  const visit = visitPreview(target.key, g.fresh, recent);
+  if (!target.bond) {
+    g.fresh.counts[target.key] = visit.chapterCount + 1;
+    recent.push({ key: target.key, day });
+    g.fresh.recent = recent;
+  }
   let log = g.chapterLog[state.chapter];
   if (!log || typeof log !== "object" || Array.isArray(log)) log = g.chapterLog[state.chapter] = { people: [], places: [] };
   log.people = strings(log.people); log.places = strings(log.places);
   const collection = target.person ? log.people : log.places, id = target.person || target.place || target.key;
   if (!collection.includes(id)) collection.push(id);
   // 絆の深い相手からの誘い（LM11）は新鮮さで減らさない。
-  const perSlot = target.bond ? EXP.action * BOND_INVITE_MULT : EXP.action * freshness(count);
+  const perSlot = target.bond ? EXP.action * BOND_INVITE_MULT : visit.base * visit.rate;
   const slots = target.shiftSlots === 2 ? 2 : 1;
   let base = perSlot * slots;
   // 第5章の決戦前: 日常の昼・夜の確定行動に、新鮮さを保ったまま練習補正を掛ける。
   // 同じ枠の再通知・無料リトライは補助を増やさない。章1〜4と決戦後は従来どおり。
   let practice = false;
-  // TRPG・移動など自分で時間を進める行動も、開始時の枠で数える。
-  const at = actionTime || { ...state, chapterFive: !!state.flags?._ch5, matchDay: state.flags?._ch5?.matchDay };
   if (state.chapter === 5 && at.chapter === 5 && at.phase === "daily" && at.chapterFive && !at.matchDay
       && Number.isInteger(at.day) && Number.isInteger(at.slot) && [0, 1].includes(at.slot)) {
     const day = `${at.cycle || 1}:${at.day}`;
@@ -461,9 +492,9 @@ export function awardActionExp(target, actionTime = null, scenes = []) {
     }
     g.practiceDay = ledger;
   }
-  let got = gainExp(base, { key: target.key, tag: target.bond ? "絆" : count >= 3 ? "なじみ" : practice ? "日々の学び" : null });
+  let got = gainExp(base, { key: target.key, tag: target.bond ? "絆" : visit.rate < 1 ? "なじみ" : practice ? "日々の学び" : null });
   // 同じ行き先で新しい話を最後まで読んだ時だけ。複数の場面があっても1行動につき1回。
-  if (count >= 2 && [...scenes].some(id => isGrowthScene(id) && !g.read.includes(id))) {
+  if (!target.bond && visit.chapterCount > 0 && [...scenes].some(id => isGrowthScene(id) && !g.read.includes(id))) {
     got += gainExp(EXP.revisitScene, { key: target.key, tag: "通いの発見" });
   }
   if (target.person && !g.firsts.people.includes(target.person)) {

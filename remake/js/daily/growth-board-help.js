@@ -7,7 +7,7 @@ import { portraitOnly } from "../core/portrait-mode.js";
 import { modal } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { BOARD_JA, BOARD_WHERE, HIDANE_NAME, PERK_TIERS, GATE_TIER, SQUARE_PERKS, perkIcon } from "../core/growth-board-data.js";
-import { HIDANE_PER_LEVEL, KEY_GIFT, COLORED_GIFT, WIN_HIDANE, BOARD_TOTAL, COLOR_LIMIT } from "../core/growth.js";
+import { FRESHNESS_HELP, HIDANE_PER_LEVEL, KEY_GIFT, COLORED_GIFT, WIN_HIDANE, BOARD_TOTAL, COLOR_LIMIT } from "../core/growth.js";
 
 // 盤のヘルプはページをめくっても、同じ小窓と送りボタンを使う。
 // 縦ではシートの部品だけを組む。従来の写しで省いていた飾り（aria-hidden）は読み込まない。
@@ -118,6 +118,10 @@ export const HELP_PAGES = Object.freeze([
     row(part("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => part("ul.gh-list.gh-plain", [
+    row(part("span.gh-key", { text: "学" }), "同じ人や場所に通うと？", [
+      FRESHNESS_HELP.intro, "基本EXPは" + FRESHNESS_HELP.steps.map(s => `${s.label}で${s.percent}%`).join("、") + "。",
+      FRESHNESS_HELP.reset, FRESHNESS_HELP.other, FRESHNESS_HELP.slot,
+    ].join("")),
     row(part("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),
     ...Object.keys(BOARD_JA).map((k) => row(part(`span.gh-key.b-${k}`, { text: BOARD_JA[k].slice(0, 1) }), `${BOARD_JA[k]}盤`, BOARD_WHERE[k])),
     row(part("span.gh-key", { text: "才" }), "行動の疲れ", "才能盤の能力マスを灯すほど行動で疲れにくくなり、体調の基準となる基礎体力も増える。"),

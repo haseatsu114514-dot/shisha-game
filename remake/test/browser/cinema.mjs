@@ -202,7 +202,9 @@ await suite("cinema", async check => {
       assert.equal(after.stamina, before.expectedStamina, "existing condition adjustment applies to base cost 8");
       // 心得の盤（通常プレイの既定・#2166）では映画は経験値になる。旧しくみ（?growth=0）では洞察が伸びる
       if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled())) {
-        assert((after.growth?.xp || 0) > (before.growth?.xp || 0), "The screening should earn EXP");
+        assert.equal(after.growth.xp - (before.growth?.xp || 0), 119, "第2章初回の行動EXP44、初訪問50、上映の完読25");
+        assert(after.growth.read.includes("cinema_first_screening"));
+        assert(!after.growth.read.includes("cinema_select"));
         assert.deepEqual(after.stats, before.stats, "The board does not write the old stats");
       } else {
         assert.equal(after.stats.insight, before.stats.insight + 2);

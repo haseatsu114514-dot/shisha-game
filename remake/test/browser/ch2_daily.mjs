@@ -338,19 +338,26 @@ await suite('ch2-daily',async check=>{
     bad=false;await act(page,'ch2_rei');v=await value(page);assert.equal(v.money,33000-stationFares(page));assert.equal(v.slot,1);
   });
   for (const [id, flag, cost, recovery] of [
-    ['ch2_aquarium', '_ageha_aquarium_introduced', 1800, 0],
-    ['ch2_sento', '_kumicho_sento_introduced', 800, 25],
+    ['ch2_aquarium', '_ageha_aquarium_introduced', 1000, -8],
+    ['ch2_sento', '_kumicho_sento_introduced', 800, 40],
   ]) await check(`${id}-completion-cost-and-no-stat-reward`, async page => {
-    await setup(page);
+    await setup(page, { stamina: 40 });
     await page.evaluate(flag => { __remake.state.flags[flag] = true; }, flag);
     await begin(page); await wide(page);
     const before = await value(page);
+    const expectedStamina = await page.evaluate(async delta => (await import('./js/core/stats.js')).staminaAfter(delta), recovery);
     await act(page, id);
     const after = await value(page);
     assert.equal(after.money, before.money - cost);
     assert.equal(after.slot, 1); assert.equal(after.day, before.day);
     assert.deepEqual(after.stats, before.stats);
-    assert.equal(after.stamina, Math.min(await page.evaluate(async () => (await import('./js/core/stats.js')).maxStamina()), before.stamina + recovery));
+    assert.equal(after.stamina, expectedStamina);
+    if (await page.evaluate(async () => (await import('./js/core/growth-mode.js')).growthEnabled())) {
+      assert(after.growth.firsts.places.includes(id));
+      assert(after.growth.read.includes(`remake_${id}_visit`));
+      assert.equal(after.growth.xp - (before.growth?.xp || 0), id === 'ch2_aquarium' ? 119 : 113,
+        '第2章の行動EXP、初訪問と完読。入浴EXPの重複なし');
+    }
     assert(after.flags[`_ch2_visited_${id}`]);
     await reloadSave(page);
     assert((await value(page)).flags[`_ch2_visited_${id}`]);
@@ -457,11 +464,11 @@ await suite('ch2-daily',async check=>{
     await page.locator(t('ch2-morning-home')).waitFor();
     const v = await value(page);
     assert.equal(v.day, 17); assert.equal(v.slot, 0); assert.equal(v.flags._ch2_region, 'home');
-    assert.equal(v.money, 2000, '5000 - outbound 200 - aquarium 1800 - sento 800 - return 200');
+    assert.equal(v.money, 2800, '5000 - outbound 200 - aquarium 1000 - sento 800 - return 200');
     assert.equal((await page.evaluate(() => window.__dailyTrace)).filter(id => id === '__ch2_return_train').length, 1);
     assert(await page.evaluate(() => [...document.querySelectorAll('#bg > div.show')].some(n => n.style.backgroundImage.includes('bg_home'))));
     await page.locator(t('ch2-morning-home')).click(); await page.locator('.map[data-region="home"]').waitFor();
-    await reloadSave(page); assert.equal((await value(page)).money, 2000, 'Reload does not buy a second return ticket');
+    await reloadSave(page); assert.equal((await value(page)).money, 2800, 'Reload does not buy a second return ticket');
   });
   // #5293: 第2章の SHISHARK は試煙会（DAY9）まで開店準備中の店先。昼は工事中で入れず、料金もかからない。
   await check('chapter-two-home-city-shishark-is-a-preparing-front-by-day', async page => {

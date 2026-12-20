@@ -120,7 +120,7 @@ async function openVisit(page, press, courtyard = true) {
   await press(t("map-go"));
   await page.locator(t("kannon-reflect")).waitFor();
   assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(),
-    courtyard ? ["盤を開く", "境内で過ごす（1行動）", "戻る"] : ["盤を開く", "戻る"]);
+    courtyard ? ["盤を開く", "境内の小話を読む", "戻る"] : ["盤を開く", "戻る"]);
 }
 
 await suite("kannondo-day3", async (check) => {
