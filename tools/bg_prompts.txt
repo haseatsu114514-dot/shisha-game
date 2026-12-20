@@ -419,10 +419,10 @@ Anime visual novel background, detailed digital painting, warm lighting, no peop
 Full generation and revision prompts, equipment notes and reference list in asset_sources/backgrounds/ch5-lab-20261220/ (GENERATION.md).
 
 --- LAB1 assets/backgrounds/bg_doctor_lab.png ---
-Daylight through the laboratory windows. SHISHA-9000 rests an elbow on the bench while testing a pair of tongs next to a single bare hookah. Paint the same dappled light across the plates and the wood. See bg_doctor_lab_paint.txt and bg_doctor_lab_wide.txt.
+Cool daylight through the laboratory windows. SHISHA-9000 in profile, testing a pair of tongs next to a single bare hookah on the bench. Keep both subjects inside the central portrait crop. See bg_doctor_lab.txt and bg_doctor_lab_edit.txt.
 
 --- LAB2 assets/backgrounds/bg_shisha9000.png ---
-Early morning in the same laboratory. SHISHA-9000 turns toward the viewer, fingertips on the tongs lying on the workbench. The glass base and forearm cast shadows to the right. See bg_shisha9000_paint.txt.
+Morning light in the same laboratory. The white SHISHA-9000 faces the viewer with the tongs resting on the workbench. Show the whole glass base, stem, tray and connector together in the portrait crop. See bg_shisha9000.txt and bg_shisha9000_edit.txt.
 
 ==========
 湯処 柚の庭（柚ヶ谷の和風スーパー銭湯・2026-12-05）

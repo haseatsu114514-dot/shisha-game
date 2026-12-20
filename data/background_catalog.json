@@ -378,8 +378,8 @@
     1672,
     941
    ],
-   "luma": 114,
-   "blob": "eb27dc85f794e7b9874222b49ba9b5771c241429",
+   "luma": 156,
+   "blob": "ce09cb82db21c78e8d8d172a698f8d119dba0f26",
    "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
    "prompt": "tools/bg_prompts.txt LAB1"
   },
@@ -1066,8 +1066,8 @@
     1672,
     941
    ],
-   "luma": 110,
-   "blob": "064fae7878d8301e25401bef095a102e6adc5c71",
+   "luma": 134,
+   "blob": "aed18a9131414d9d1d391e7f196f64f9dccfb15a",
    "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
    "prompt": "tools/bg_prompts.txt LAB2"
   },
