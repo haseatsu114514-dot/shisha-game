@@ -27,6 +27,7 @@ python3 remake/tools/serve_preview.py --port 8123
 | 水入れ、詰め、穴の配置で共通の吸い感 | draw.js と draw.css |
 | 穴あけの合図、炭の実演、雑念回避 | timing.js と timing.css |
 | 蒸らし時間と予想温度の比較 | timer.js と timer.css |
+| 金・虹で止めたときの針先、吸い終わりの温度計、炭のジャストの演出 | hits.js、lights.js と shared.css |
 | 金・虹での提供と煙 | pull.js と pull.css |
 | 助言、決定ボタン、機材比較 | proposal.js の該当箇所と shared.css |
 

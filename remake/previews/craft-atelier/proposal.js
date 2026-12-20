@@ -11,6 +11,7 @@ import { draw, waterGuide } from "./draw.js";
 import { timing, heatGuide } from "./timing.js";
 import { timer } from "./timer.js";
 import { pull } from "./pull.js";
+import { hits } from "./hits.js";
 
 function decorate(definition, ...parts) {
   const create = definition.create;
@@ -50,8 +51,9 @@ export function installProposal() {
   decorate(waterView, draw);
   decorate(packView, draw, coach);
   decorate(holesView, draw, timing, coach);
+  decorate(heatView, hits);
   decorate(timerView, timer, coach);
-  decorate(pullView, pull);
+  decorate(pullView, pull, hits);
 
   document.addEventListener("toggle", ({ target }) => {
     if (!target.matches(".vt-gear-compare[open]")) return;

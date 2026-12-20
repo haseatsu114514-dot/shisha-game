@@ -73,3 +73,9 @@
   & .opt-grid .opt > .equipment-family { grid-area: 2 / 2; justify-self: start; font-size: 21px; }
   & .opt-grid .opt > .opt-art { grid-column: 1; justify-self: center; transform: scale(1.25); }
 }
+
+/* 針と炭を覆う短い光。操作を透過し、炭は次の取り頃の合図よりも一段奥で描く。 */
+.atelier-light { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+.vtc-stove > .atelier-light { z-index: 2; }
+.vtc-coal-burst.atelier-embers { z-index: 3; }
+.vtc-coal-burst.atelier-embers > i, .vtc[data-result] .atelier-light { display: none; }
