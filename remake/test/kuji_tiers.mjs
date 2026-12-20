@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
-import { TOOL_SKINS, ownsSkin, claimSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
+import { TOOL_SKINS, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin } from "../js/core/tool-skins.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const kuji = read("../../data/kuji.json");
@@ -39,12 +39,22 @@ for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
   for (const g of Object.values(kuji.legacyGrades)) assert.equal(g.machine, undefined, "旧箱には見た目を持たせない（引き途中の旧箱は本店の抽選器で引く）");
 }
 
-// 1c. 初A賞で解放する色はくじごとに1つ。同じ色をホース・トングの両方に使える。
+// 1c. A賞の限定色はくじごとに2色。従来の色を先に解放し、どちらの道具にも使える。
 {
-  const colors = Object.values(kuji.grades).map(g => g.firstASkin);
-  assert.equal(new Set(colors).size, 5, "くじ5種で異なる5色");
+  const previous = { g1000: "lilac", g3000: "mint", g5000: "azure", g10000: "gold", g20000: "ruby" };
+  for (const [id, first] of Object.entries(previous)) {
+    const g = kuji.grades[id];
+    assert.equal(g.firstASkin, undefined);
+    assert.equal(g.aSkins.length, 2, `${id}: A賞で2色を解放`);
+    assert.equal(g.aSkins[0], first, `${id}: 最初の1色を維持`);
+    const old = { flags: { _kuji_tool_skins: { unlocked: { [first]: true }, hose: first, tongs: null } } };
+    assert.deepEqual(nextToolSkin(old, g), TOOL_SKINS[g.aSkins[1]], "旧セーブは2色目から");
+    assert.equal(ownsSkin(old, g.aSkins[1]), false, "次の色を見ても入手はしない");
+  }
+  const colors = Object.values(kuji.grades).flatMap(g => g.aSkins);
+  assert.equal(new Set(colors).size, 10, "くじ5種で異なる10色");
   assert.deepEqual([...colors].sort(), Object.keys(TOOL_SKINS).sort(), "全色がくじで手に入る");
-  assert.equal(new Set(colors.map(id => TOOL_SKINS[id].base)).size, 5, "5種の地色が異なる");
+  assert.equal(new Set(colors.map(id => TOOL_SKINS[id].base)).size, 10, "10種の地色が異なる");
   const save = { flags: {} };
   for (const id of colors) {
     const skin = TOOL_SKINS[id];
@@ -84,7 +94,8 @@ for (const section of ["grades", "legacyGrades"]) {
     const gearIds = [];
     for (const p of all) {
       const where = `${section}.${id}「${p.name}」`;
-      assert.equal(p.firstASkin, undefined, `${where}: 色は初回特典のため景品に固定しない`);
+      assert.equal(p.firstASkin, undefined, `${where}: 旧特典の指定がない`);
+      assert.equal(p.aSkin, undefined, `${where}: 色は景品に固定しない`);
       // consumable（演出だけの品）は旧箱の引き切りにだけ残る。
       assert(["goods", "flavor", "stand", "equip", ...(section === "legacyGrades" ? ["consumable"] : [])].includes(p.type), `${where}: 種類 ${p.type}`);
       assert(Number.isInteger(p.count) && p.count > 0, `${where}: 枚数`);

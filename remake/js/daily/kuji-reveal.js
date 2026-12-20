@@ -79,7 +79,7 @@ function prizeCard(prize, short = false) {
   const tickets = bonus == null ? "" : bonus > 0 ? `くじ券 +${bonus}枚` : "くじ券は上限";
   const first = prize.firstB;
   const ramune = RAMUNE[prize.firstSRamune];
-  const skin = TOOL_SKINS[prize.firstASkin];
+  const skin = TOOL_SKINS[prize.aSkin];
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
@@ -96,7 +96,7 @@ function prizeCard(prize, short = false) {
         short ? null : el("b", { text: "初回特典" }),
         `${ramune.name} ×1`,
       ]) : null,
-      skin ? el("div.kuji-hidane.kuji-first-a", [
+      skin ? el("div.kuji-hidane.kuji-skin-reward", [
         short ? null : el("span", { html: hosePreview(skin) }),
         short ? `限定色「${skin.name}」` : el("div", [
           el("b", { text: `限定色「${skin.name}」獲得` }),

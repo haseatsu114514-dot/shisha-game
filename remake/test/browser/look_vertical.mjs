@@ -3983,14 +3983,14 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
-  const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null, tongs }) => page.evaluate(async ({ module, fn, mode, setup, tongs }) => {
+  const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null, skins = {} }) => page.evaluate(async ({ module, fn, mode, setup, skins }) => {
     try { localStorage.removeItem("suien_step_intro"); } catch {}
     const core = await import("./js/core/state.js");
     const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
-    if (tongs) {
+    for (const [tool, id] of Object.entries(skins)) {
       const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
-      claimSkin(s, tongs);
-      equipSkin(s, "tongs", tongs);
+      claimSkin(s, id);
+      equipSkin(s, tool, id);
     }
     (await import("./js/core/ui.js")).clearScreen();
     const { newSession, openBench } = await import("./js/craft/session.js");
@@ -4000,7 +4000,7 @@ await suite(suiteName, async (runCheck) => {
     await openBench(cs, {}).ready;
     window.vtStepDone = false;
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
-  }, { module, fn, mode, setup, tongs });
+  }, { module, fn, mode, setup, skins });
   const assertNoWorkerScene = async page => {
     assert.equal(await page.locator("#screen .bench-worker, #screen .thermal-backdrop, #screen .panel-smoke").count(), 0);
     await assertStageParked(page);
@@ -4478,8 +4478,11 @@ await suite(suiteName, async (runCheck) => {
     await confirm.tap();
     await page.waitForFunction(() => window.vtStepDone);
     assert.equal(await page.evaluate(() => window.vtCraft.mix.double_apple), 9);
-    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } } });
+    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", skins: { hose: "mint" }, setup: { mix: { mint: 3, double_apple: 9 } } });
     await page.setViewportSize(SHORT.viewport);
+    const hose = page.locator('.vtc-pull-pose [data-hose-skin="mint"]:visible');
+    await page.locator('.vtc-pull-pose.hold [data-hose-skin="mint"]').waitFor();
+    assert.equal(await hose.count(), 1);
     const pullGuide = [
       "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
       "真ん中は温度をキープ、中央の少し左で下げ、少し右で上げられる",
@@ -4547,6 +4550,8 @@ await suite(suiteName, async (runCheck) => {
       if (i === 1) assert(await serve.isDisabled(), "one settled draw cannot be served");
       await stop.tap();
       await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
+      assert.equal(await hose.count(), 1);
+      assert.match(await hose.locator("image").getAttribute("href"), /craft-pull-hajime-exhale\.webp$/);
     }
     await page.waitForFunction(() => document.querySelector(".vtc-coach .vtc-say")?.textContent.includes("「提供する」"));
     assert.match(await serve.innerText(), /提供/);
@@ -5766,7 +5771,7 @@ await suite(suiteName, async (runCheck) => {
     // 炭焼き（VPN31）: 縦の作る場面の寄りのコンロと炭、上に大きくはじめ。炭の焼け具合（本編の炭の --red）と取り頃の光（.pikan）を写し、
     // 外枠の炭を押すと本編のその炭を取る（焼ける速さ・取り頃・採点は本編のまま）。取った炭はコンロから消え、結果の札まで外枠で進める
     await waitScene(page, "title");
-    await runCraftStep(page, { module: "./js/craft/heat.js", fn: "runHeat", tongs: "azure" });
+    await runCraftStep(page, { module: "./js/craft/heat.js", fn: "runHeat", skins: { tongs: "azure" } });
     await waitScene(page, "craft");
     await assertCraftShell(page, "heat intro");
     // チュートリアルの初回の説明（炭の前）も、炭焼きの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:

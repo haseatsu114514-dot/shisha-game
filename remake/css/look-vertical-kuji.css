@@ -859,7 +859,7 @@
   background: #4b3663;
   color: #f8e7ff;
 }
-.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-first-a, .s-kuji-first-b) {
+.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skins, .s-kuji-first-b) {
   display: grid;
   grid-template-columns: 2.1em max-content 1fr;
   align-items: center;
@@ -873,12 +873,25 @@
   background: linear-gradient(105deg, #703526, #362449 45%, #26214a);
 }
 .vt-sheet-pane .s-kuji-first-b > :last-child { justify-self: end; color: #fff7df; }
-.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-first-a) {
+.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skins) {
   grid-template-columns: 3.8em 1fr;
   border-color: #ffd581;
   background: linear-gradient(110deg, #7d4326, #472442 48%, #281e46);
 }
-.vt-sheet-pane .s-kuji-first-a { grid-template-columns: 6.4em 1fr; }
+.vt-sheet-pane .s-kuji-skins { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .5em; }
+.vt-sheet-pane .s-kuji-skins > :first-child { grid-column: 1 / -1; }
+.vt-sheet-pane .s-kuji-skin {
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  align-items: center;
+  gap: .4em;
+  padding: .35em .55em;
+  border: 1px solid #987b9f;
+  border-radius: .4em;
+  background: #241b3f;
+  color: white;
+}
+.vt-sheet-pane .s-kuji-skin.s-is-next { border-color: #ffda74; background: #623249; color: #ffe493; }
 .vt-sheet-pane .s-kuji-skin-art svg { width: 100%; filter: drop-shadow(1px 2px 1px #1d0a28); }
 .vt-sheet-pane .s-kuji-first-s .s-kuji-ramune-art { width: 3.8em; height: 3.4em; object-fit: contain; }
 .vt-sheet-pane :is(.s-kuji-ramune-copy, .s-kuji-skin-copy) { gap: .15em; line-height: 1.4; }
@@ -887,7 +900,7 @@
   font-size: max(11px, 1.26 * var(--u));
   color: #fff6e4;
 }
-.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-first-a, .s-kuji-first-b).s-is-claimed { background: #242747; color: #cdd4ee; border-color: #737da0; }
+.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skin, .s-kuji-first-b).s-is-claimed { background: #242747; color: #cdd4ee; border-color: #737da0; }
 .vt-sheet-pane .s-kuji-first-b .s-kuji-fire { width: 2.1em; height: 2.1em; object-fit: contain; }
 .vt-sheet-pane .s-kuji-catalog-item.s-is-out { filter: grayscale(1); opacity: .7; }
 .vt-sheet-pane .s-kuji-detail { line-height: 1.65; }

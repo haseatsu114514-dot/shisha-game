@@ -2,6 +2,10 @@
 import { clamp, el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
+import { state } from "../../../core/state.js";
+import { equippedSkin } from "../../../core/tool-skins.js";
+import { portraitHose } from "./hose.js";
+import { heldTongFinish } from "./heat-tongs.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
@@ -95,11 +99,18 @@ export const pullView = {
   ],
   create({ cs } = {}) {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
+    const skin = equippedSkin(state, "hose");
+    function portrait(pose, file) {
+      const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
+      const finish = pose === "stand" ? heldTongFinish() : portraitHose(image, pose, skin);
+      return el("div.vtc-pull-pose." + pose, [image, finish]);
+    }
     // 調整を吸わずに戻した結果では、ホースをくわえた絵ではなく、炭焼きと同じトングを持つ立ち姿（stand）にする
     const pic = el("div.vtc-pull-art", [
       el("div.vtc-pull-sky", { "aria-hidden": "true" }),
-      ...[["hold", "craft-pull-hajime"], ["rest", "craft-pull-hajime-exhale"], ["stand", "craft-coal-hajime"]].map(([pose, file]) =>
-        el("img." + pose, { src: new URL(`${file}.webp`, art).href, alt: "" })),
+      portrait("hold", "craft-pull-hajime"),
+      portrait("rest", "craft-pull-hajime-exhale"),
+      portrait("stand", "craft-coal-hajime"),
     ]);
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);

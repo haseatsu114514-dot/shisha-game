@@ -444,14 +444,14 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj .kuji-card.reveal .kj-art > span { scale: 1.58; filter: drop-shadow(0 7px 0 #14154555); }
 .vt-kj .kuji-card.reveal .kj-art > .kj-art-fan { scale: 1.42; }
-.kuji-card :is(.kuji-first-s, .kuji-first-a, .kuji-first-b) { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .65em; }
+.kuji-card :is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .65em; }
 .kuji-card .kuji-first-b > * { white-space: nowrap; }
-.vt-kj .kuji-card:not(.kuji-short) .kuji-hidane:is(.kuji-first-s, .kuji-first-a, .kuji-first-b) {
+.vt-kj .kuji-card:not(.kuji-short) .kuji-hidane:is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) {
   justify-content: center; color: #ffe19c; border: 2px solid #dca95d; background: #392139;
   padding: .35em .7em; border-radius: .5em; font-weight: 900;
 }
-.vt-kj :is(.kuji-first-s, .kuji-first-a, .kuji-first-b) b { color: #fff3d9; }
-.kuji-card .kuji-first-a svg { display: block; width: 6.5em; }
+.vt-kj :is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) b { color: #fff3d9; }
+.kuji-card .kuji-skin-reward svg { display: block; width: 6.5em; }
 .kuji-card .kuji-first-s img { width: 2.2em; height: 1.8em; object-fit: contain; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-first-s { column-gap: .4em; }
 .vt-kj .kuji-short .kuji-first-s { text-wrap: balance; line-height: 1.15; }

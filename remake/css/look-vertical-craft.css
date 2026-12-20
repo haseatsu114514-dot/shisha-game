@@ -1234,11 +1234,12 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   background:linear-gradient(90deg,#1b1428f2,#24172ad9 92%,transparent); pointer-events:none; }
 .vtc-pull-rig b { color:#ffda92; }
 .vtc-pull-art { position:absolute; top:calc(4.8 * var(--u)); left:50%; width:calc(34 * var(--u)); aspect-ratio:798/1200; transform:translateX(-50%); }
-.vtc-pull-art img { position:absolute; inset:0; width:100%; height:100%; }
+.vtc-pull-pose, .vtc-pull-pose > * { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.vtc-pull-pose { isolation:isolate; }
 .vtc-pull-art .rest, .vtc-pull-art .stand, .vtc-pull-art.exhaling .hold { visibility:hidden; }
 .vtc-pull-art.exhaling .rest { visibility:visible; }
 /* 調整を吸わずに戻した結果: ホースをくわえない立ち姿（炭焼きのトングを持つはじめ） */
-.vtc-pull-art.unpulled img { visibility:hidden; }
+.vtc-pull-art.unpulled .vtc-pull-pose { visibility:hidden; }
 .vtc-pull-art.unpulled .stand { visibility:visible; }
 .vtc-pull-smoke { position:absolute; left:55%; top:28.7%; width:calc(58.5 * var(--u)); aspect-ratio:16/9; transform:translate(-34%, -62%); pointer-events:none; }
 .vtc-pull-life, .vtc-pull-actions [data-test="vt-pull-serve"] { position:absolute; bottom:var(--low); min-height:var(--pill); display:flex; align-items:center; gap:.45em; padding:0 .85em; border:1px solid #a98b72; border-radius:99px; background:#231929; }
