@@ -22,9 +22,10 @@ import {
   paymentFor,
   replay,
 } from "../../js/core/growth-board.js";
-import { byID as NODE_BY_ID, maps, emberEdgePath } from "../../js/ui/ember-board-layout.js";
+import { byID as NODE_BY_ID, maps, emberRoad } from "../../js/ui/ember-board-layout.js";
+import { createEmberIgnition } from "../../js/ui/ember-board-ignite.js";
 import { camera } from "../../js/ui/ember-board-camera.js";
-import { emberIcon as svg, emberAccent as accents, emberClasp as clasp, emberMount as mount, emberDust } from "../../js/ui/ember-board-art.js";
+import { emberIcon as svg, emberAccent as accents, emberClasp as clasp, emberMount as mount, emberHub, emberDust, emberMotif } from "../../js/ui/ember-board-art.js";
 
 const $ = (s) => document.querySelector(s);
 const pic = (src, cls = "") => `<img class="${cls}" alt="" draggable="false" src="${src}">`;
@@ -41,6 +42,7 @@ let g,
   practice,
   sound = true,
   audio;
+const ignition = createEmberIgnition(plane);
 const cam = camera($("#map"), () => selected, { onChange: ({ fit, canShrink, canGrow }) => {
   $("#overview span").textContent = fit ? "寄る" : "全体";
   $("#out").disabled = !canShrink;
@@ -63,7 +65,8 @@ const portrait = (n) => pic("../../img/ui/face_icons/new/face_" + n.who + ".webp
 const picture = (n) => {
   if (hidden(n)) return clasp;
   if (known(n)) return `<span class="cameo" style="--accent:${accents[n.who]}">${portrait(n)}${mount}</span>`;
-  if (n.kind === "gate") return fire(n.board);
+  const motif = emberMotif(n);
+  if (motif) return motif;
   return pic(art("icons/" + (n.kind === "skill" ? "skill_" + n.id : perkIcon(n.perk))));
 };
 const type = (n) =>
@@ -92,6 +95,7 @@ function reason(n) {
 }
 
 function start(empty = false) {
+  ignition.clear();
   const s = newGame(null);
   s.chapter = 2;
   s.flags._hiyori_real_self_known = true;
@@ -168,13 +172,11 @@ function renderMap() {
       const path =
         (lit(id) && route[0] === n.id) || (lit(n.id) && route[0] === id) || (route.includes(id) && route.includes(n.id));
       const cls = lit(id) && lit(n.id) ? "lit" : path ? "route" : lit(id) || lit(n.id) ? "near" : "";
-      const d = emberEdgePath(board, n, other);
       // 連結順に関係なく、点線は灯した側から選んだマスへ流す。
       const reverse = path && route.indexOf(n.id) < route.indexOf(id);
-      lines.push(`<path class="${cls}${reverse ? " reverse" : ""}" d="${d}"/>`);
+      lines.push(emberRoad(board, n, id, other, reverse ? cls + " reverse" : cls));
     }
   }
-  const hub = `<div class="hub" aria-hidden="true">${pic(art("hub_" + board))}${fire(board)}</div>`;
   const cells = nodes()
     .map((n) => {
       const st = status(n),
@@ -190,12 +192,13 @@ function renderMap() {
       return `<button data-id="${n.id}" class="node ${n.kind}${hidden(n) ? " unknown" : ""}${n.notable ? " notable" : ""}${route.includes(n.id) ? " trail" : ""}"
       data-status="${st}" aria-pressed="${current}" aria-label="${known(n) ? people[n.who] + "の" : ""}${title(n)}　${reason(n)}" tabindex="${current ? 0 : -1}"
       style="left:calc(var(--cell)*${n.gx});top:calc(var(--cell)*${n.gy})">
-      <i class="gem">${picture(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
+      <i class="gem">${picture(n)}</i>${n.feature || n.notable ? `<i class="star" aria-hidden="true">${n.notable ? "★" : "✦"}</i>` : ""}
       ${mark ? `<em>${mark}</em>` : ""}${current ? '<i class="cursor"></i>' : ""}
     </button>`;
     })
     .join("");
-  plane.innerHTML = `<svg class="roads" viewBox="-650 -700 1300 1300" aria-hidden="true">${lines.join("")}</svg>${hub}${cells}`;
+  plane.innerHTML = `<svg class="roads" viewBox="-750 -800 1500 1500" aria-hidden="true">${lines.join("")}</svg>${emberHub}${cells}`;
+  ignition.render();
 }
 
 const price = (k, amount) => `<span class="cost">${fire(k)}${HIDANE_NAME[k]} <b>× ${amount}</b></span>`;
@@ -266,26 +269,15 @@ function ignite() {
   if (status(n) !== "available" || !lightNodes([n.id]).length) return;
   view = replay(g, []);
   chime(true);
+  ignition.start([n.id], sound ? audio || false : false);
   if (guide) {
     guide.shift();
     if (!guide.length) guide = null;
   }
   render();
   const source = $(`[data-fire="${Object.keys(g.paid[n.id])[0]}"]`);
-  const node = $(`[data-id="${n.id}"]`);
-  node.classList.add("fresh");
   source.classList.add("spent");
   if (n.kind === "lesson" || n.kind === "skill") reward(n);
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    for (let i = 0; i < 12; i++) {
-      const spark = document.createElement("i");
-      spark.className = "spark";
-      spark.style.setProperty("--angle", i * 30 + "deg");
-      spark.style.animationDelay = (i % 3) * 0.05 + "s";
-      node.append(spark);
-      spark.onanimationend = () => spark.remove();
-    }
-  }
   if (guide) {
     const route = guide;
     setTimeout(
@@ -437,11 +429,11 @@ function summary() {
 function help() {
   sheet(
     "盤の見方",
-    `<h3>光るマスから、道を伸ばす</h3>
-    <p>マスを選ぶと効果と費用がわかります。「灯す」を押すと火を使い、隣へ進めます。✓ は灯した印です。</p>
-    <p class="legend">${fire("any")} 火種</p><p>丸は能力、六角はスキル。金のマスは効果が大きめです。</p>
+    `<h3>金の輪のマスから、道を伸ばす</h3>
+    <p>マスを選ぶと効果と費用がわかります。「灯す」を押すと火を使い、隣へ進めます。太く光る道と✓が灯した印です。</p>
+    <p class="legend">${fire("any")} 火種</p><p>丸の中に六角の枠があるとスキル。金の★がついたマスは伸びが2倍です。</p>
     <p class="legend">${svg("lock")} 人のマス</p><p>出会うと錠が顔に変わります。顔に小さな錠が残っていたら、「詳しく」で好感度や勝負の条件を確認できます。</p>
-    <p class="legend">${BOARD_KEYS.map(fire).join("")} 色の火</p><p>ひし形のマス専用です。まず盤と同じ色から使います。</p>
+    <p class="legend">${BOARD_KEYS.map(fire).join("")} 色の火</p><p>ひし形の枠に角炭があるマス専用です。まず盤と同じ色から使います。</p>
     <h3>遠くのマスまで進むには</h3>
     <p>盤をなぞって移動し、ピンチで拡大・縮小。「全体」で見渡して、気になるマスを選び、「道順を見る」で道をたどれます。</p>
     <p>上の本で灯したマスを確認できます。盤の名前の横は、基本の能力マスを灯した数です。</p>

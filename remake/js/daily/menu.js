@@ -121,7 +121,7 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
     for (;;) {
       const action = await showMenu(seen.tab, { saveOk: !!canSave(), saveRule, seen });
       if (!action || !stillCurrent()) return null;
-      // アワードの一覧は MENU の中の一画面: 閉じたら、開く前に見ていたタブの MENU へ戻る
+      // 手帳の「心得の盤」と育成の各能力は同じ盤を開く。閉じたら元のタブに戻る。
       if (action === "growth-board" || BOARD_KEYS.includes(action)) {
         if (canSave() && menuBoardAvailable()) await openGrowthBoard({ place: "menu", board: BOARD_KEYS.includes(action) ? action : null });
         if (!stillCurrent()) return action;
@@ -399,14 +399,15 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       }));
     };
 
+    const openBoard = saveOk && menuBoardAvailable() ? choose : null;
     const render = (id) => {
       if (id === "people") return peopleTab(choose, seen);
-      if (id === "status") return statusTab(choose, saveOk, seen);
+      if (id === "status") return statusTab(openBoard, seen);
       if (id === "items") {
         const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
         return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen);
       }
-      return [agenda(seen), loadout(seen, () => {
+      return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
         SE.uiDecide?.();
         seen.shisha = true;
         show("items", { focus: true });
@@ -575,6 +576,14 @@ function summary() {
 
 // ---------------------------------------------------------------- 手帳
 
+function boardShortcut(openBoard) {
+  return el("button.dm-board-link", { type: "button", dataset: { test: "menu-board" }, onclick: () => openBoard("growth-board") }, [
+    el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/board.webp"), alt: "" }),
+    el("span", { text: "心得の盤" }),
+    el("span.dm-board-stock", [el("small", { text: "火種合計" }), el("b", { text: String(hidaneTotal()) })]),
+  ]);
+}
+
 function agenda(seen) {
   const plan = chapterPlanner(state, { nameOf: id => displayName(id, state) });
   const rows = [];
@@ -637,8 +646,7 @@ function menuBoardAvailable() {
     (state.chapter > 1 || state.flags?._kannon_growth_intro_done);
 }
 
-function statusTab(choose, saveOk, seen) {
-  const openBoard = saveOk && menuBoardAvailable() ? choose : null;
+function statusTab(openBoard, seen) {
   // 行をタップした時だけ、何に効くかをここに出す（タップの案内は「?」へ）
   const note = el("p.dm-note", { hidden: true, id: "dm-ability-effect" });
   const select = (row, text) => {
