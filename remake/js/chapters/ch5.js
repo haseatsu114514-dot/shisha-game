@@ -46,7 +46,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
-  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue,
+  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached,
   beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
@@ -357,7 +357,13 @@ async function renderStage(owner) {
     return renderScene(owner, scene, "", following);
   }
   if (progress.part === "free") {
-    if (chapterFiveDeadlineDue(state)) return renderDeadlineCard(owner);
+    if (chapterFiveDeadlineDue(state)) {
+      if (!progress.read.ch5_deadline) return renderDeadlineCard(owner);
+      // 旧版で期限の電話を読んだ後に日程を取り消した保存。電話を繰り返さず、当日のカードへ戻す。
+      completeChapterFiveScene(state, "ch5_deadline");
+      save();
+      return renderScheduled(owner);
+    }
     if (chapterFiveTimeoutPending(state)) return renderTimeoutCard(owner);
     return chapterFivePrepPending(state) ? renderPrep(owner) : renderFree(owner);
   }
@@ -415,7 +421,7 @@ function metColors() {
 async function renderDeadlineCard(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_deadline));
   if (!current(owner)) return;
-  card(owner, "scene", "勝負の日が来た", "博士の研究所で、次の話を読む。", [
+  card(owner, "scene", "勝負の日が来た", "博士から電話がかかってきた。", [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, "ch5_deadline")) return;
       await renderStage(owner);
@@ -496,7 +502,8 @@ async function renderFree(owner) {
 async function renderScheduled(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_schedule_contact));
   if (!current(owner) || !await deliverLime(owner, CH5_LIME_MILESTONES.prep)) return;
-  card(owner, "scheduled", "勝負の日程が決まった", "店の休業日。博士との勝負は、その日になった。", [
+  const locked = chapterFiveDeadlineReached(state);
+  const actions = [
     button(owner, "会場へ行く", "go-venue", async () => {
       // Q15: 会場入りの確認。本文は台本コメントの指定どおり一字も変えない。
       const choice = await modal({ title: "会場へ行く", body: "この先、勝負の終わりまで自由行動に戻れません。会場へ向かいますか", options: [
@@ -504,19 +511,20 @@ async function renderScheduled(owner) {
         { label: "まだ行かない", value: "stay", test: test("venue-stay") },
       ] });
       if (!current(owner)) return;
-      // 「まだ行かない」は保留だけ。日程はそのままで、このカードに留まる（取り消しは別ボタン）。
+      // 「まだ行かない」は保留だけ。日程はそのままで、このカードに留まる。
       if (choice === "go") {
         if (!beginChapterFiveMatch(state)) throw new Error("試合を開始できません");
         save();
         await renderStage(owner);
       }
     }, true),
-    button(owner, "日程を取り消す", "cancel-schedule", async () => {
-      // 取り消しは ch5_timeout を読んで自由行動へ戻る（日程は白紙）。
-      if (!await readAndCommit(owner, "ch5_timeout")) return;
-      await renderStage(owner);
-    }),
-  ], "会場へ向かう準備ができたら「会場へ行く」。日程を変えたいときは取り消せる。");
+  ];
+  if (!locked) actions.push(button(owner, "日程を取り消す", "cancel-schedule", async () => {
+    if (!await readAndCommit(owner, "ch5_timeout")) return;
+    await renderStage(owner);
+  }));
+  card(owner, "scheduled", "勝負の日程が決まった", "店の休業日。博士との勝負は、その日になった。", actions,
+    locked ? "今日は勝負の日。日程は変更できない。" : "会場へ向かう準備ができたら「会場へ行く」。日程を変えたいときは取り消せる。");
 }
 
 async function renderMatch(owner) {

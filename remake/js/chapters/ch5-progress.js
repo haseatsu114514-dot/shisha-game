@@ -21,7 +21,7 @@
 //
 // 会場のSMOKE LABと客席は ch5_main.json。二杯目の前の振り返りは会話エンジンが既読の交流から選ぶ。
 // 打ち上げで修羅場を読んだ場合、スタッフロール後は話し直しだけが続く（PTY04）。
-import { chapterDay, CHAPTER_FIVE_DEADLINE_DAY } from "../core/chapter-clock.js";
+import { CHAPTER_FIVE_DEADLINE_DAY } from "../core/chapter-clock.js";
 import { selectPostEndingConflict } from "../core/story-routes.js";
 import { captureChapterStart, ChapterSaveError } from "../core/chapter-save.js";
 import { STORY_BGM } from "../core/story-audio.js";
@@ -483,7 +483,7 @@ export function chapterFiveCallOpen(value) {
   if (value?.chapter !== 5) return false;
   let progress;
   try { progress = chapterFiveProgress(value); } catch { return false; } // 地図を出すだけの判定なので、読めない保存では止めない
-  return progress.part === "free" && progress.read[PREP_PRACTICE] === true
+  return progress.part === "free" && !chapterFiveDeadlineReached(value) && progress.read[PREP_PRACTICE] === true
     && !!progress.prep && progress.prep.adjusted !== null;
 }
 /** 博士の期限（勝負の最終日）の通算日。第5章の開始日から CHAPTER_FIVE_DEADLINE_DAY 日目。開始日が読めなければ null。 */
@@ -494,16 +494,18 @@ export function chapterFiveDeadlineDay(value) {
     : null;
 }
 
-/**
- * 章内日90日目に達し、強制の勝負の日を迎えるべき自由行動か（#5525。ch5_deadline 未読のときだけ）。
- * 博士の決めた期限で、「過ぎれば棄権とみなす」ため、90日目の朝に必ず勝負が始まる形にしている。
- */
+/** 90日目以降は、新しい日程の予約も、決まった日程の取り消しもできない。 */
+export function chapterFiveDeadlineReached(value) {
+  const deadline = chapterFiveDeadlineDay(value);
+  return value?.chapter === 5 && deadline !== null && value.day >= deadline;
+}
+
+/** 期限を迎えた自由行動は、旧版で期限の電話を読んで取り消した保存も含め、当日の勝負へ進める（#5525）。 */
 export function chapterFiveDeadlineDue(value) {
-  if (value?.chapter !== 5) return false;
+  if (!chapterFiveDeadlineReached(value)) return false;
   let progress;
   try { progress = chapterFiveProgress(value); } catch { return false; } // 画面を出すだけの判定なので、読めない保存では止めない
-  return progress.part === "free" && progress.read.ch5_deadline !== true
-    && chapterDay(value) >= CHAPTER_FIVE_DEADLINE_DAY;
+  return progress.part === "free";
 }
 
 /** 博士に連絡できるようになった時の知らせ（試作を終えた時に一度）。 */
@@ -598,7 +600,7 @@ export function chapterFiveTimeoutPending(value) {
  */
 export function recordChapterFiveScheduleDecision(value, branch) {
   const progress = chapterFiveProgress(value);
-  if (progress.part !== "free" || !SCHEDULE_BRANCHES.includes(branch)) return false;
+  if (progress.part !== "free" || chapterFiveDeadlineReached(value) || !SCHEDULE_BRANCHES.includes(branch)) return false;
   progress.scheduleDecision = branch;
   return true;
 }
@@ -963,7 +965,7 @@ export function completeChapterFiveScene(value, id) {
     }
     if (id === "ch5_schedule_contact") {
       // runner が先に recordChapterFiveScheduleDecision で選択を保存している場面だけ確定できる。
-      if (progress.scheduleDecision === null) return false;
+      if (progress.scheduleDecision === null || chapterFiveDeadlineReached(value)) return false;
       progress.read[id] = true;
       if (progress.scheduleDecision === "decide") {
         progress.part = "scheduled";
@@ -984,7 +986,7 @@ export function completeChapterFiveScene(value, id) {
     }
     if (id === "ch5_lab_challenge") {
       // 研究所で挑むときも、電話と同じく runner が先に recordChapterFiveScheduleDecision で "decide" を保存している場面だけ確定できる。
-      if (progress.scheduleDecision !== "decide") return false;
+      if (progress.scheduleDecision !== "decide" || chapterFiveDeadlineReached(value)) return false;
       progress.read[id] = true;
       progress.part = "scheduled";
       value.flags._ch5_match_scheduled = true;
@@ -996,6 +998,7 @@ export function completeChapterFiveScene(value, id) {
       // 章内日90日目の強制の勝負（#5525）。その日がそのまま勝負の日になる。
       if (!chapterFiveDeadlineDue(value)) return false;
       progress.read[id] = true;
+      progress.scheduleDecision = null;
       progress.part = "scheduled";
       value.flags._ch5_match_scheduled = true;
       progress.matchDay = value.day;
@@ -1010,13 +1013,13 @@ export function completeChapterFiveScene(value, id) {
     return false;
   }
   if (part === "scheduled") {
-    // 「まだ行かない」の取り消し経路だけが free へ戻る。
-    if (id !== "ch5_timeout") return false;
+    // 期限より前に「日程を取り消す」を選んだときだけ自由行動に戻れる。
+    if (id !== "ch5_timeout" || chapterFiveDeadlineReached(value)) return false;
     progress.read[id] = true;
     progress.part = "free";
     value.flags._ch5_match_scheduled = false;
     progress.scheduleDecision = null;
-    delete progress.matchDay; // 日程は白紙。日常ループはまた勝負の日なしで回る
+    delete progress.matchDay; // 日程は白紙。日常ループは博士の期限までに戻る。
     value.phase = "daily";
     return true;
   }

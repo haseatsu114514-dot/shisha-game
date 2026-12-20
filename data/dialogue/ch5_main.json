@@ -1,5 +1,5 @@
 {
-  "comment": "第5章正史台本。自由行動の期限なし。章進行（対決・真エンディング含む全場面）は remake/js/chapters/ch5-progress.js ほかで接続済み。",
+  "comment": "第5章正史台本。日程を決めずに90日目を迎えたら、その日が勝負の日。章進行（対決・真エンディング含む全場面）は remake/js/chapters/ch5-progress.js ほかで接続済み。",
   "dialogues": [
     {
       "dialogue_id": "ch5_tsumugi_interview",
@@ -4887,7 +4887,7 @@
           }
         ]
       },
-      "comment": "出典: CH5-PRIORITY3-TEXT.md §5。接続済み（ch5-daily.js contactDoctor／ch5-progress.js）。自宅の電話の「博士に連絡する」から、ch5_unrecorded_day が未読なら先に読んで本場面へ。choice は decide（日を決める）と defer（まだ決めない）。decide で _ch5_match_scheduled が立ち、翌日が勝負の日（progress.matchDay）になる。当日の残りの枠は準備に使い、翌朝「会場へ行く／日程を取り消す」のカードへ。defer は ch5_timeout を続けて読み、日程を立てず自由行動へ戻る。取り消しも ch5_timeout を読んで日程を解除する。Q13・Q14は決定済みで、会場SMOKE LABと公募の試喫客の説明は ch5_match_day_arrival 本文にある。本場面には説明用の空欄を置かない。Q18の博士は第3章の審査員と同一人物。背景・通話音・電話中の見せ方などの演出想定は仮置きとして保持。"
+      "comment": "出典: CH5-PRIORITY3-TEXT.md §5。接続済み（ch5-daily.js contactDoctor／ch5-progress.js）。自宅の電話の「博士に連絡する」から、ch5_unrecorded_day が未読なら先に読んで本場面へ。choice は decide（日を決める）と defer（まだ決めない）。decide で _ch5_match_scheduled が立ち、翌日が勝負の日（progress.matchDay）になる。当日の残りの枠は準備に使い、翌朝「会場へ行く」のカードへ。90日目より前なら日程を取り消せる。defer は ch5_timeout を続けて読み、日程を立てず自由行動へ戻る。取り消しも ch5_timeout を読んで日程を解除する。Q13・Q14は決定済みで、会場SMOKE LABと公募の試喫客の説明は ch5_match_day_arrival 本文にある。本場面には説明用の空欄を置かない。Q18の博士は第3章の審査員と同一人物。背景・通話音・電話中の見せ方などの演出想定は仮置きとして保持。"
     },
     {
       "dialogue_id": "ch5_lab_intro",
@@ -4935,7 +4935,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "それを過ぎたら、棄権とみなします。延ばすことも、なしです"
+          "text": "日が決まっていなければ、九十日目の朝に私から電話します。その日に勝負です"
         },
         {
           "speaker": "dr_charcoal",
@@ -4953,7 +4953,7 @@
           "text": "期限まで、あと{daysLeft}日。……覚えておこう。"
         }
       ],
-      "comment": "#5525 博士の研究所の初回訪問。接続済み（ch5-daily.js performDoctorLab／ch5-progress.js）。柚ヶ谷の地図の「博士の研究所」から、未読のときだけ一度読む。期限（章内日90日目・過ぎれば棄権）と博士の動機（最高にコンディションがいい状態の君と勝負したい）はオーナー設定。日数の数え方は第5章の開始日（startDay）からで、chapter-clock.js の chapterDay と一致する。{daysLeft} は期限までの残り日数に置き換わる。"
+      "comment": "#5525 博士の研究所の初回訪問。接続済み（ch5-daily.js performDoctorLab／ch5-progress.js）。柚ヶ谷の地図の「博士の研究所」から、未読のときだけ一度読む。期限（章内日90日目に勝負）と博士の動機（最高にコンディションがいい状態の君と勝負したい）はオーナー設定。日数の数え方は第5章の開始日（startDay）からで、chapter-clock.js の chapterDay と一致する。{daysLeft} は期限までの残り日数に置き換わる。"
     },
     {
       "dialogue_id": "ch5_lab_challenge",
@@ -5007,7 +5007,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "朝、電話が鳴った。今日は、九十日目だ。"
+          "text": "朝、電話が鳴った。博士だ。"
         },
         {
           "speaker": "dr_charcoal",
@@ -5022,7 +5022,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "期限を過ぎれば、棄権でした。今日、こうして迎えられた"
+          "text": "たった今、9000の調整が終わりました。今日は、君と勝負です"
         },
         {
           "speaker": "dr_charcoal",
@@ -5040,7 +5040,7 @@
           "text": "勝負の日は、今日になった。"
         }
       ],
-      "comment": "#5525 章内日90日目の強制の勝負。接続済み（ch5.js renderDeadlineCard／ch5-progress.js chapterFiveDeadlineDue）。日程を決めないまま90日目の朝を迎えたときだけ、自由行動の前に一度読む。読了で当日が勝負の日（progress.matchDay = 当日）になり、「会場へ行く」のカードへ進む。博士の期限設定（過ぎれば棄権とみなす）により、90日目に必ず始まる形にしている。"
+      "comment": "#5525 章内日90日目の強制の勝負。接続済み（ch5.js renderDeadlineCard／ch5-progress.js chapterFiveDeadlineDue）。日程を決めないまま90日目の朝を迎えたときだけ、自由行動の前に一度読む。読了で当日が勝負の日（progress.matchDay = 当日）になり、「会場へ行く」のカードへ進む。期限に達したため、日程の取り消しはできない。"
     },
     {
       "dialogue_id": "ch5_match_day_arrival",
