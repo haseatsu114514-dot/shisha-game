@@ -4,7 +4,7 @@ import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
 import { el, sleep } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
-import { SE, preloadVersusAudio } from "../core/audio.js";
+import { SE, createEntryCalls, preloadVersusAudio } from "../core/audio.js";
 import { vnTest } from "../vn/engine.js";
 import { introSources } from "../vn/intro.js";
 import { showMode, stageLights, tournamentStylesReady } from "../craft/tournament-show.js";
@@ -90,12 +90,14 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
   const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
   const chapter = Array.isArray(chapterOrCards) ? null : chapterOrCards;
+  const calls = auto ? null : createEntryCalls(cards.map(c => c.face || c.id));
   if (chapter && !auto && ["full", "calm"].includes(showMode())) void preloadVersusAudio(chapter, { rushOnly: true });
   const host = el("div.entrance");
   // 初対面の既読や台詞を動かさず、設定で選ばれた人物絵・背景だけを再利用する。
   const tags = cards.map((_, index) => entryTag(index + 1));
   const cast = cards.map(c => introSources(c.face || c.id));
-  const ready = cast.map(({ p, background }) => Promise.all([
+  const ready = cast.map(({ p, background }, index) => Promise.all([
+    index === 0 && calls?.ready,
     p && imageReady(p.src), background && imageReady(background),
   ]));
   // 舞台の光（TSH12）。
@@ -106,6 +108,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       const me = c.id === "hajime";
       const { p, art, background, graphic } = cast[index];
       await ready[index];
+      if (!host.isConnected) return;
       const card = el(`div.ent-card${me ? ".me" : ""}`, { dataset: { art: graphic ? "graphic" : "classic" } }, [
         background ? el("img.ent-backdrop", { src: background, alt: "", onerror: e => e.currentTarget.remove() }) : null,
         p ? el("img.ent-portrait", { src: p.src, alt: "", onerror: e => e.currentTarget.remove() }) : null,
@@ -122,7 +125,9 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       await sleep(30);
       card.classList.add("in");
       me ? SE.fanfare() : SE.select();
+      calls?.play(index, card);
       await (auto ? sleep(80) : holdEntryCard(card));
+      calls?.stop();
     }
     // 名乗りと前夜の一言を最後まで見せてから、同じ出場者で一枚の対戦画面にする。
     if (!auto && cards.length === 4 && host.isConnected) {
@@ -131,6 +136,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
       await playBattleVersus([ids.at(-1), ...ids.slice(0, -1)], host, chapter);
     }
   } finally {
+    calls?.stop();
     host.remove();
   }
 }
