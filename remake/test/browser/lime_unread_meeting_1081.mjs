@@ -2,10 +2,16 @@
 // 予約済みだが本文が未読の誘いは、面会の台本の前に該当トークを自動で開いて読ませる。
 // 自動で承諾・返信したことにはせず、好感度ペナルティも足さない。目的地・移動費は一度だけ確定。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
+
+const entry = new URL("?look=vertical&verticalOnly=1", baseURL).href;
+const readySelector = '.vt-tt-ready [data-test="vt-title-new"]';
 
 await suite("lime-unread-meeting-1081", async check => {
-  for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [platform, options] of [
+    ["pc", { viewport: { width: 390, height: 844 } }],
+    ["touch", { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true }],
+  ]) {
     await check(`${platform}-unread-pending-opens-lime-first`, async page => {
       page.setDefaultTimeout(60000);
       await page.evaluate(async () => {
@@ -34,23 +40,28 @@ await suite("lime-unread-meeting-1081", async check => {
         QA.run = QA.calendar.runDaily({ nightEvents: {} });
       });
       // 導線: 面会の台本より先に、未読の該当トークがLIMEで開く（本文を流し終えると一覧へ戻るボタンが出る）。
-      await page.locator('[data-test="phone-next"]').waitFor();
+      const sheet = page.locator(".vt-sheet-host");
+      const next = sheet.locator('[data-test="sheet-phone-next"]');
+      await next.waitFor();
+      assert.equal(await page.locator(".lime-chat").count(), 0, "縦専用では裏に横のトークを作らない");
       const before = await page.evaluate(() => {
         const s = QA.core.state, item = s.inbox[0];
         return { money: s.money, pending: !!s.pendingInvite, scene: QA.played.includes("ch1_minto_fifth"),
           fifth: !!s.flags._minto_fifth_done, affinity: s.affinity.minto, read: item.read,
           limeRead: s.limeRead.includes("lime_minto_first_holiday"),
-          replies: item.log.filter(l => l.me).length };
+          messages: item.msg.messages.map(m => m.text), replies: item.log.filter(l => l.me).length };
       });
+      assert.deepEqual(await sheet.locator(".s-peer .s-lime-bubble:visible").allTextContents(), before.messages);
       // 場面はまだ始まっておらず、移動費も未確定。承諾・返信は変わっていない。
       assert.equal(before.money, 30000); assert(before.pending); assert(!before.scene); assert(!before.fifth);
       assert.equal(before.affinity, 20); assert.equal(before.replies, 1, "guard adds no extra reply");
       // トークを開いた時点で本文は既読になる（自動承諾・返信はしない）。
       assert(before.read && before.limeRead, "opening the thread marks the unread invite as read");
       // 一覧へ戻って閉じると、読み終えた上で約束の場面が始まる。
-      const act = test => page.locator(`[data-test="${test}"]`)[options.hasTouch ? "tap" : "click"]();
-      await act("phone-next");
-      await act("phone-close");
+      const act = button => options.hasTouch ? button.tap() : button.click();
+      await act(next);
+      await sheet.locator('[data-test="sheet-lime-chat-minto"]').waitFor();
+      await act(sheet.locator('[data-test="sheet-phone-close"]'));
       // 面会フラグの後にも途中の質問が続く。招待の完了まで待って精算を検査する。
       await page.waitForFunction(() => QA.played.includes("ch1_minto_fifth") && QA.core.state.flags._minto_fifth_done
         && QA.core.state.inbox[0].completed);
@@ -65,4 +76,4 @@ await suite("lime-unread-meeting-1081", async check => {
       assert(after.affinity >= 20, "no affinity penalty");
     }, { ...options, reducedMotion: "reduce" });
   }
-});
+}, { entry, readySelector });
