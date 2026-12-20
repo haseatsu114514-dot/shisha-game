@@ -576,6 +576,11 @@ test("club copy fits dialogue limits and the catalog explicitly marks interest",
     if (p.interested) { assert(club.branches[p.id].length >= 2); assert(club.branches[p.id].every(l => l.speaker === p.id)); lines.push(...club.branches[p.id].map(l => l.text)); }
     assert(!["sumi", "naru"].includes(p.id));
   }
+  const exchange = club.branches.exchange_tsumugi;
+  assert(exchange.some(l => l.speaker === "tsumugi" && l.text.includes("はじめさんがいるなら")));
+  assert(exchange.some(l => l.speaker === "hajime" && l.text.includes("気を遣って")));
+  assert(exchange.every(l => ["tsumugi", "hajime"].includes(l.speaker)));
+  lines.push(...exchange.map(l => l.text));
   for (const text of lines) {
     assert(!text.includes("\n")); assert([...text].reduce((n, c) => n + (c.codePointAt(0) <= 255 ? .5 : 1), 0) <= 48, text);
   }

@@ -61,13 +61,22 @@ test("costume hair gaps follow the art across portrait sizes without cutting eye
   for (const [id, role, paper, keep] of [
     ["hajime", "apprentice", [[388, 132], [389, 177]], [[457, 159]]],
     ["adam", "nico", [[349, 132], [392, 220], [500, 183]], [[430, 160]]],
-    ["tsumugi", "luca", [[363, 418], [366, 424], [424, 442], [516, 412]], [[362, 394], [423, 447], [485, 438]]],
   ]) {
     const key = resolvedCostumeKey("regular-harbor", id, role);
     const { face } = frames.find(f => [f.scenario, f.character, f.role_id].join("/") === key);
     for (const [x, y] of paper) assert.ok(hidden(face, x + 0.5, y + 0.5), `${key} paper ${x},${y}`);
     for (const [x, y] of keep) assert.ok(!hidden(face, x + 0.5, y + 0.5), `${key} art ${x},${y}`);
   }
+});
+
+test("Tsumugi's current costumes use their original alpha, without cuts from the old paper artwork", () => {
+  const roles = frames.filter(f => f.character === "tsumugi" && f.scenario !== "leaf-mail");
+  assert.equal(roles.length, 12);
+  for (const f of roles) {
+    assert.equal(f.face.hair_gaps, undefined, f.file);
+    assert.equal(costumeIconStyle(f).clipPath, undefined, f.file);
+  }
+  assert.equal(resolvedCostumeKey("regular-harbor", "tsumugi", "luca"), "ordinary-cup/tsumugi/luca");
 });
 
 test("TRPG seat portraits share the same cheek scale and eye line in both styles", () => {

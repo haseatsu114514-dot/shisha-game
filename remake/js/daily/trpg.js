@@ -17,14 +17,16 @@ export async function maybeRecruitTrpgMember(personId) {
   if (recruiting || !state || state.chapter < 2 || state.phase !== "daily" || !state.trpg?.club?.founded
     || state.trpg.club.members?.[personId] || !state.met?.[personId] || ["sumi", "naru"].includes(personId)) return false;
   const owner = state, abort = new AbortController();
-  const stamp = `${personId}:${owner.chapter}:${owner.day}:${owner.slot}`;
+  const visitStamp = () => `${personId}:${owner.chapter}:${owner.day}:${owner.slot}`;
+  const stamp = visitStamp();
+  const current = () => state === owner && !abort.signal.aborted && visitStamp() === stamp && owner.phase === "daily";
   if (offered.get(owner)?.has(stamp)) return false;
   const cancel = () => abort.abort();
   window.addEventListener("pagehide", cancel, { once: true });
   recruiting = true;
   let unsubscribe = () => {}, observer;
   try {
-    const [{ on }, { layers, toast, withSceneLoading }, { recruitmentStatus }, { loadTrpgClubResources }, { mountTrpgRecruitment }] = await Promise.all([
+    const [{ on }, { layers, toast, withSceneLoading }, { recruitmentStatus, joinTrpgClub }, { loadTrpgClubResources }, { mountTrpgRecruitment }] = await Promise.all([
       import("../core/bus.js"), import("../core/ui.js"), import("../trpg/campaign.js"),
       import("../trpg/index.js"), import("../trpg/club-view.js"),
     ]);
@@ -39,15 +41,19 @@ export async function maybeRecruitTrpgMember(personId) {
       if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に会った時に、もう一度。");
       return false;
     }
-    if (state !== owner || abort.signal.aborted
+    if (!current()
       || !recruitmentStatus(owner, resources.catalog.participants.find(p => p.id === personId), resources.catalog, { allowUnheard: true }).ok) return false;
     if (!offered.has(owner)) offered.set(owner, new Set());
     offered.get(owner).add(stamp);
     const conversation = mountTrpgRecruitment(document.getElementById("stage"), {
-      getState: () => state, personId, ...resources, signal: abort.signal,
+      getState: () => state, personId, ...resources, signal: abort.signal, useVn: true,
     });
     const result = await conversation.finished;
-    return result.joined;
+    if (!result.dialogue) return result.joined;
+    const { play } = await import("../vn/engine.js");
+    if (!current()) return false;
+    const reply = await play(result.dialogue, { signal: abort.signal });
+    return !!reply && !reply.cancelled && current() && joinTrpgClub(owner, resources.catalog, personId);
   } finally { observer?.disconnect(); unsubscribe(); window.removeEventListener("pagehide", cancel); abort.abort(); recruiting = false; }
 }
 

@@ -154,7 +154,7 @@
 #stage .trpg-club-dialog h2 { font-size: 36px; }
 #stage .trpg-club-conversation { flex-direction: column; gap: 16px; }
 #stage .trpg-club-conversation > div:last-child { width: 100%; }
-#stage .trpg-club-conversation p { font-size: 30px; line-height: 1.55; }
+#stage .trpg-club-conversation p { font-size: 30px; line-height: 1.55; min-height: 3.1em; text-wrap: balance; }
 #stage .trpg-club-portrait {
   width: min(100%, 460px);
   height: clamp(260px, calc(var(--stage-h) * .36), 490px);
