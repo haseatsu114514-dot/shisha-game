@@ -1282,28 +1282,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1254,
-    1254
+    1800,
+    1800
    ],
-   "luma": 150,
-   "blob": "d020e2eb1787ce523f9e1f08e4935bd46762ed35",
-   "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319、PR #5810の昼景を修正）。赤レンガ駅前にタクシー乗り場を設け、高架線を道路の向こうまで通す。手入れした街路樹と池の周りに緑を絞り、小さな店は雑居ビルや高架下の一区画に収める。原寸でWebP品質96に変換。",
-   "note": "駅前の高架線は左右の画面外へ続き、東側で道路を鉄橋で越える。mukaiは高架沿いの木造店。南東に公園と池の弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "luma": 139,
+   "blob": "d36ad4fe7d8e0be02cfa3ec6d8edf80f7f6ed3b1",
+   "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
+   "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
+   "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_map_tall_night.png": {
    "place": "tokyo_map_tall",
    "time": "night",
    "weather": "",
    "size": [
-    1254,
-    1254
+    1800,
+    1800
    ],
-   "luma": 89,
-   "blob": "faeaf26f27cfbcd95dc44bd8679b3007d2fd01d6",
-   "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。修正した東京の昼景と同じ構図で、駅舎、通勤電車の窓、高架下の飲食店と弁天堂を照らす夜景。原寸でWebP品質96に変換。",
-   "note": "駅前の高架線は左右の画面外へ続き、東側で道路を鉄橋で越える。mukaiは高架沿いの木造店。南東に公園と池の弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "luma": 62,
+   "blob": "0515b779903701bcf697fc4d96b0462b5bd7026e",
+   "accepted": "#5319 第3章と第5章の東京。縦画面用の正方形地図（1800×1800）。",
+   "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
+   "note": "東京駅前に空港バス、東京店の裏に配送車。高架沿いの木造店にmukaiと屋根裏。公園に抜ける路地に雲窯、池の中島に弁天堂。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_park_day.png": {
    "place": "tokyo_park",
@@ -1570,28 +1570,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    1254,
-    1254
+    1800,
+    1800
    ],
-   "luma": 146,
-   "blob": "c5691fb4e2f2a4e6beb4a30ea99d7ae22e27a70d",
-   "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319、PR #5810の昼景を修正）。駅とホールを結ぶ歩道橋と曲がる大通りを残し、屋上や路地の植栽を整理。通り沿いは間口の狭いビルと小さなひさしの店舗が並ぶ。原寸でWebP品質95に変換。",
-   "note": "駅前から曲がる道に沿って水族館の側壁や銭湯の裏手を見せる。歩道橋はホール脇の入口に続き、第5章の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "luma": 143,
+   "blob": "f926f03300ac2576c12c1dc318c4fdbffbeac659",
+   "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
+   "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は大通りを一本入った路地の煙草屋。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_map_tall_night.webp": {
    "place": "widehanga_map_tall",
    "time": "night",
    "weather": "",
    "size": [
-    1254,
-    1254
+    1800,
+    1800
    ],
-   "luma": 82,
-   "blob": "e2e2604e036961c68b4deec79efd142c0d29ba81",
-   "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。修正した柚ヶ谷の昼景と同じ構図で、駅のガラス屋根や水族館、通りに面した小さな店舗に灯りを入れた夜景。原寸でWebP品質95に変換。",
-   "note": "駅前から曲がる道に沿って水族館の側壁や銭湯の裏手を見せる。歩道橋はホール脇の入口に続き、第5章の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "luma": 65,
+   "blob": "30dec0a6f21f8ed11a14c54a64215e83dc3b79d2",
+   "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
+   "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は大通りを一本入った路地の煙草屋。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",

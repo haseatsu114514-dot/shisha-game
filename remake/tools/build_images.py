@@ -24,11 +24,11 @@ MAX_EDGE = {"ui/making": 1280}
 # 橙須の地図は 2560x1440 で、1枚 1.2MB 以下に収める（#4800 オーナー決定。手描きの画風は書き込みが多く、品質80では超えるので76）。
 # 橙須の従来の正方形地図（2048x2048・MSV07）も同じ上限に収める。
 # 夜は窓や街灯の細かい光で重くなるので、昼より2つ下げる（MSV08 の描き直しで 76・58 では1.2MBを超えた）。
-# 東京の正方形地図（1254x1254・#5319）は昼夜とも品質96で1.2MB以内。
+# 東京の正方形地図（1800×1800）は白線や窓枠を保ちつつ、昼夜各1.2MB以内に収める。
 WEBP_QUALITY = {"backgrounds/bg_home_": 74, "backgrounds/bg_tonari_inside_": 62, "backgrounds/bg_street_": 62,
                 "backgrounds/bg_osu_map_day": 76, "backgrounds/bg_osu_map_night": 74,
                 "backgrounds/bg_osu_map_tall_day": 58, "backgrounds/bg_osu_map_tall_night": 56,
-                "backgrounds/bg_tokyo_map_tall_": 96}
+                "backgrounds/bg_tokyo_map_tall_day": 89, "backgrounds/bg_tokyo_map_tall_night": 95}
 
 
 def targets(m):
