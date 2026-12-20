@@ -1,6 +1,7 @@
 import { renderer, view, focalLength } from './scene.js';
 import { shops, shopInterior } from './shops.js';
 const $ = selector => document.querySelector(selector);
+if (window.parent !== window) document.documentElement.classList.add("embedded");
 const canvas = $('canvas'), menu = $('dialog'), stick = $('#stick');
 const conversation = $('#conversation');
 const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
@@ -16,7 +17,7 @@ let dirty = true, tapped = false;
 
 async function image(path) {
   const img = new Image();
-  img.src = '../../../remake/img/' + path + '.webp';
+  img.src = '../../img/' + path + '.webp';
   await img.decode();
   return img;
 }

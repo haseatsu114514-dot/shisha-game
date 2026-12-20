@@ -470,7 +470,7 @@ node --experimental-vm-modules remake/test/data_loading.mjs # 接続数・通信
 - **速さ** ×1／×2／×4／×8: ゲームの時計（タイマー・アニメーション・ミニゲームの時間）をまとめて速くする。音の高さ・長さは変えない（`js/dev/time-warp.js`）。パネルの上に固定で、下へ送っても押せる（DBG06）
 - **シーシャ作り** 自分で／自動で成功／自動で失敗: 各工程が操作なしで進む（検査用の `craftTest.auto` を使う）
 - **便利**: 体力を満タン・お金＋10万円・経験値＋200・火種＋6、今の章・日・時間帯・体力・お金
-- **ミニゲーム**（セーブに記録しない）: 斧投げ・ラクダレース・DESERT RIDE・DJ・てつこといっしょ・ボドゲカフェ・**tonari フロア営業**（はじめて／いつもの夜／満席の日）を、本編の進みに関係なくその場で開く（`js/dev/minigame-launcher.js`）。閉じる時は DBG から
+- **ミニゲーム**（セーブに記録しない）: 斧投げ・ラクダレース・DESERT RIDE・DJ・[店内さんぽ（3D）](../experiments/proto/shop-walk/README.md)・てつこといっしょ・ボドゲカフェ・**tonari フロア営業**（はじめて／いつもの夜／満席の日）を、本編の進みに関係なくその場で開く（`js/dev/minigame-launcher.js`）。閉じる時は DBG から
 - 会話の早送りは、会話の操作バーの SKIP（設定で未読も飛ばせる）
 - **リリース前に消すもの**: `remake/js/dev/` のフォルダ、`remake/js/main.js` の「デバッグ用の道具」の行、`remake/js/scenes/title.js` の `debugTapToggle`（と `.title-ver` の押せる指定）、`remake/test/browser/debug_tools.mjs` と `tools/ci/suites.json` の `debug-tools`
 

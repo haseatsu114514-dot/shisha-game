@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Suien Gothic";
-  src: url("../../../remake/fonts/NotoSansJP-Bold.woff2") format("woff2");
+  src: url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -12,6 +12,8 @@
   --bottom: max(18px,env(safe-area-inset-bottom));
   --panel: #1c1421d9;
 }
+/* Keep the parent DBG exit button clear of the hints and dialogue. */
+:root.embedded { --bottom: max(44px,env(safe-area-inset-bottom)) }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
 body {
