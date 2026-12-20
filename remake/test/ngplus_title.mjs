@@ -280,16 +280,26 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   await flush();
   assert.equal(fx.modalCalls.length, 1);
   assert.equal(fx.modalCalls[0].args.title, "3周目をはじめる");
-  const itemsInput = findByTest(fx.modalCalls[0].args.body, "cycle-group-items");
+  // 横の小窓の中身は横で描く時だけ組む（#5702）
+  assert.equal(typeof fx.modalCalls[0].args.body, "function");
+  const body = fx.modalCalls[0].args.body();
+  const itemsInput = findByTest(body, "cycle-group-items");
   assert.ok(itemsInput, "4グループのトグルがある");
-  for (const key of ["stats", "money", "knowledge"]) assert.ok(findByTest(fx.modalCalls[0].args.body, `cycle-group-${key}`));
-  const statsInput = findByTest(fx.modalCalls[0].args.body, "cycle-group-stats");
-  const statsRow = fx.modalCalls[0].args.body.children.find(row => row.children.includes(statsInput));
+  for (const key of ["stats", "money", "knowledge"]) assert.ok(findByTest(body, `cycle-group-${key}`));
+  const statsInput = findByTest(body, "cycle-group-stats");
+  const statsRow = body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
   assert.equal(statsLabel, "能力・経験値・心得の盤");
   assert.equal(statsNote.children[1], "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。");
+  // 縦だけの時の切り替え（中身の木）も4グループで、横のチェックと同じ選択を読み書きする
+  const switches = fx.modalCalls[0].args.verticalSheet.tree.children.flatMap(row => row.children || []).filter(item => item?.check).map(item => item.check);
+  assert.deepEqual([...switches.map(check => check.test)], ["cycle-group-stats", "cycle-group-money", "cycle-group-items", "cycle-group-knowledge"]);
+  assert.ok(switches.every(check => check.checked() === true), "初めはすべて引き継ぐ");
   itemsInput.checked = false;
   itemsInput.onchange({ target: itemsInput });
+  assert.equal(switches[2].checked(), false, "横で外した物は縦の切り替えでも外れて見える");
+  switches[1].set(false);
+  switches[1].set(true);
   fx.modalCalls[0].resolve(true);
   await flush();
   assert.equal(fx.modalCalls.length, 2, "オートセーブ確認が出る");
