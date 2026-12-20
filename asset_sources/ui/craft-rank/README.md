@@ -41,6 +41,12 @@ D・Aは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」�
 
 最初の打音の位置はDから順に114、160、180、198、209、230、203ミリ秒。SSの639ミリ秒とSSSの954ミリ秒で「Smokin'」の強勢に合わせて打音と背景の光を重ね、SSSは絵も金から虹に切り替わる。効果音はノイズと金属の共鳴、低音を重ねた独自合成で、声と一緒に48 kHzステレオ、160 kbpsのMP3に収録。
 
+### ICEの力強さを切り替える試遊（#5738）
+
+`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=1` で本編と同じ一台を作れます。画面上部の「声 30%」を開き、現行・30%・60%・100%から選びます。ランクを押すとその場で試聴でき、次の昇格も選んだ声で鳴ります。選択は一台限りで、セーブや通常のプレイには反映されません。
+
+`assets/audio/se/craft_rank/ice-{30,60,100}/` は各C〜SSSの6音。上記ICEを基に、[試聴③の生成手順](https://github.com/haseatsu114514-dot/shisha-game/blob/26bc2de9088a40fb22e8e76dc1518fa3479cc053/asset_sources/music/rank-voice-5738/prepare.py)で作った `ice/` のWAVを使用。現行（末尾0）に③（末尾3）との差分を各割合で足し、四捨五入して48 kHzステレオ、192 kbps MP3に変換しました。声と効果音は同じファイルに入っているため、有声区間の中央成分を中心に加工し、打音の瞬間と残響の末尾を避けています。Dと昇降専用の効果音は現行のままです。
+
 ### 旧コールと昇降の効果音
 
 `original` は `assets/audio/se/craft_rank/` 直下の7音（48 kHz・ステレオ・128 kbps MP3）。temperature 0.93、D・B・S〜SSSは「That was...」に続けたテイク（seed 323）、Cは「Oh yeah...」（322）、Aは「Whoa!」（321）。
