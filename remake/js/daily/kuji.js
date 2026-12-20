@@ -314,7 +314,12 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
     el("span.kuji-price", { text: `1回 ${yen2(price)}` }),
     help,
   ].filter(Boolean));
-  const hero = el("div.kuji-hero", [el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art].filter(Boolean));
+  // ガラガラと同じ色の玉を、まだ箱に残っている賞だけ舞台に浮かべる。
+  const orbit = portraitMotion() && !many && !empty ? el("div.kuji-orbit", { "aria-hidden": "true" },
+    RANKS.filter(rank => box.prizes.some((p, i) => p.rank === rank && rest[i])).map(ballImg)) : null;
+  const hero = el("div.kuji-hero", [
+    el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art, orbit,
+  ].filter(Boolean));
   // S賞の台と帯はひと続きのボタン。案内や残数ゲージには重ねない。
   const display = portraitMotion() && tops.length ? [el("button.kuji-display", {
     dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(box, "S"),

@@ -1,4 +1,4 @@
-/* Dr.fookah のくじ売り場。元のショップと同じ箱・ボタンを sheet-mirror.js が写す。
+/* Dr.fookah のくじ売り場。
    共通の見出し・タブ・退出も、くじまたはその明細が開いている間だけ夜の配色にする。 */
 .vt-shell .vt-sheet-host:has(:is(.s-kuji-row, .s-kuji-catalog, .s-kuji-detail)) {
   --r-text: #fff8eb;
@@ -7,11 +7,11 @@
   --r-line: #6c5b48;
   --r-deep: #0c142e;
   --r-panel: #121d39;
-  /* タブと操作の縁に本編の色を使い、景品の等級色・くじ券の桃色・金箔は残す。 */
-  --kb-control: linear-gradient(#44346b, var(--vt-plum));
+  --kb-court: url("../img/ui/kuji/moon-court.webp");
+  --kb-control: linear-gradient(#233558, #0f1b36);
   --kb-foil: linear-gradient(125deg, #8b5024, #f8c574 12%, #fff4cb 26%, #b57831 42%, #ffc976 65%, #fff1bb 78%, #b46e27);
   --kb-edge: linear-gradient(90deg, transparent, #db963b 23%, #ffebac, #db963b 77%, transparent);
-  --kb-mini: max(10.5px, 1.14 * var(--u));
+  --kb-mini: max(12px, 1.14 * var(--u));
   --kb-space: calc(.72 * var(--u));
   --kb-key: max(34px, 4 * var(--u));
   color: var(--r-text);
@@ -26,7 +26,7 @@
   gap: 0 var(--kb-space);
   padding: calc(.65 * var(--u)) calc(1.2 * var(--u));
   color: #ffdfa3;
-  background: var(--shop-header);
+  background: linear-gradient(120deg, #182f52, #08132b 72%);
   box-shadow: inset 0 -1px #e7bf781f;
 }
 .vt-sheet-host .vt-sheet-pane:has(.s-kuji-row) .s-shop-head .rs-h { font-size: calc(1.85 * var(--u)); line-height: 1.2; }
@@ -57,18 +57,20 @@
 .vt-sheet-pane:has(.s-kuji-row) .s-shop-money > :first-child { color: #e3d5b9; font-size: var(--kb-mini); }
 .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-head > .s-shop-tabs {
   margin: 0;
-  background: var(--vt-plum);
-  border-color: #c3b0ff66;
+  grid-auto-columns: auto;
+  background: #070f25;
+  border-color: #be995455;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-btn.s-shop-tab {
   min-height: var(--kb-key);
-  color: #e6def7;
+  color: #c0cce0;
+  font-size: max(12px, 1.34 * var(--u));
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-btn.s-shop-tab.s-on {
-  color: var(--vt-paper);
-  background: linear-gradient(180deg, transparent, var(--vt-violet));
+  color: #fff0bf;
+  background: linear-gradient(180deg, transparent, #b881344d);
 }
-.vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .s-shop-tabs .rs-btn.s-shop-tab.s-on::after { background: var(--ui); left: 0; right: 0; }
+.vt-sheet-host .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .s-shop-tabs .rs-btn.s-shop-tab.s-on::after { background: var(--kb-edge); left: 0; right: 0; }
 .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-foot {
   padding: .1em .7em;
   align-items: center;
@@ -190,8 +192,8 @@
   flex-direction: column;
   gap: 0;
   overflow: clip;
-  border: 2px solid transparent;
-  border-radius: calc(1.1 * var(--u));
+  border: 1px solid transparent;
+  border-radius: calc(.65 * var(--u));
   background: linear-gradient(#101531, #070e23) padding-box, var(--kb-foil) border-box;
   box-shadow: 0 3px 6px #02051b77;
 }
@@ -205,27 +207,24 @@
   padding: 0 var(--u);
   min-height: calc(4.45 * var(--u));
   white-space: nowrap;
-  background: var(--kb-edge) center bottom / 100% 1px no-repeat, linear-gradient(110deg, #0d0f27, var(--kb-deep), #100f26);
+  background: var(--kb-edge) center bottom / 100% 1px no-repeat, linear-gradient(110deg, #101531, var(--kb-deep), #080d22);
 }
 .vt-sheet-pane .s-kuji-pickup {
-  flex: none;
-  padding: .28em .8em;
-  font: italic 900 var(--kb-mini)/1.1 Georgia, serif;
-  letter-spacing: .04em;
-  color: #4e260c;
-  background: linear-gradient(#ffedab, #e79c39);
-  clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%);
+  color: #ffe5a0;
+  font: italic bold 12px/1.1 Georgia, serif;
+  padding-right: .65em;
+  border-right: 1px solid #f2cc8177;
 }
 .vt-sheet-pane .s-kuji-name {
-  color: #fff7da;
-  font: 900 calc(2.18 * var(--u))/1.2 var(--mincho);
-  letter-spacing: .045em;
-  text-shadow: 0 2px 2px #020821, 0 0 .6em var(--kb-tint);
+  font: 900 max(17px, 2.45 * var(--u))/1.2 var(--mincho);
+  letter-spacing: .04em;
+  color: #fff6cf;
+  text-shadow: 0 2px 2px #020821;
 }
 .vt-sheet-pane .s-kuji-price {
   margin-left: auto;
   color: #ffe4a0;
-  font-size: calc(1.35 * var(--u));
+  font-size: max(12px, 1.35 * var(--u));
   font-weight: 800;
 }
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-help {
@@ -273,15 +272,14 @@
   isolation: isolate;
   overflow: clip;
   min-height: calc(10 * var(--u));
-  background: url("../img/ui/kuji/kuji-palace.svg") center / 100% 100% no-repeat, var(--kb-deep);
+  background: var(--kb-court) center / 100% 100% no-repeat, var(--kb-deep);
 }
 .vt-sheet-pane .s-kuji-hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 42%, var(--kb-tint), transparent 78%);
-  mix-blend-mode: color;
-  opacity: .72;
+  background: radial-gradient(ellipse at 50% 61%, var(--kb-tint), transparent 64%);
+  mix-blend-mode: soft-light;
 }
 .vt-sheet-pane .s-kuji-hero::after {
   content: "";
@@ -296,22 +294,38 @@
   mix-blend-mode: screen;
   animation: vt-kuji-twinkle 3.3s ease-in-out infinite;
 }
-.vt-sheet-pane .s-kuji-shop, .vt-sheet-pane .s-kuji-lastone {
+/* 抽選器の玉が煙と一緒にふわりと浮く。台と賞の札には重ねない。 */
+.vt-sheet-pane .s-kuji-orbit {
   position: absolute;
-  z-index: 2;
-  top: .48em;
-  left: .65em;
-  font-size: var(--kb-mini);
-  font-weight: 700;
-  color: #ffe5a5;
-  text-shadow: 0 1px 2px #050a23, 0 0 4px #090611;
+  inset: 0;
+  pointer-events: none;
 }
-.vt-sheet-pane .s-kuji-lastone { display: none; }
+.vt-sheet-pane .s-kuji-orbit::before, .vt-sheet-pane .s-kuji-orbit::after {
+  content: "";
+  position: absolute;
+  inset: 17% 1% -16%;
+  background: url("../img/ui/transitions/smoke/haze.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: .18;
+  animation: vt-kuji-haze 6s ease-in-out infinite;
+}
+.vt-sheet-pane .s-kuji-orbit::after { animation-delay: -3s; scale: -1 1; }
+.vt-sheet-pane .s-kuji-orbit .s-kuji-ball {
+  position: absolute;
+  width: min(7cqw, 11cqh);
+  filter: saturate(1.55) contrast(1.15) drop-shadow(0 2px 2px #08051e) drop-shadow(0 0 4px #fff6bc99);
+  animation: vt-kuji-drift 4.6s ease-in-out infinite alternate;
+}
+.vt-sheet-pane .s-kuji-orbit .s-rank-S { width: min(11cqw, 16cqh); left: 66%; top: 47%; animation-delay: -1s; }
+.vt-sheet-pane .s-kuji-orbit .s-rank-A { left: 25%; top: 23%; animation-delay: -3s; }
+.vt-sheet-pane .s-kuji-orbit .s-rank-B { left: 80%; top: 64%; animation-delay: -4s; }
+.vt-sheet-pane .s-kuji-orbit .s-rank-C { left: 61%; top: 28%; width: min(5cqw, 8cqh); }
+.vt-sheet-pane .s-kuji-shop, .vt-sheet-pane .s-kuji-lastone { display: none; }
 .vt-sheet-pane .s-kuji-pickup-art {
   position: absolute;
-  bottom: 8%;
+  bottom: 14%;
   width: 100%;
-  height: min(85cqh, 81cqw);
+  height: min(79cqh, 81cqw);
   justify-content: center;
   align-items: flex-end;
   gap: 0;
@@ -324,7 +338,7 @@
   width: min(119cqw, 159cqh);
   aspect-ratio: 1;
   background: url("../img/ui/kuji/burst.webp") center / contain no-repeat, radial-gradient(closest-side, #fff5c2, var(--kb-tint) 30%, transparent 69%);
-  opacity: .62;
+  opacity: .34;
   mix-blend-mode: screen;
   animation: vt-kuji-spin 52s linear infinite;
 }
@@ -344,7 +358,7 @@
   background: radial-gradient(closest-side, #02041dc4, transparent);
 }
 .vt-sheet-pane .s-kuji-pickup-item > :first-child {
-  filter: contrast(1.12) drop-shadow(0 0 2px #fff0aa) drop-shadow(0 3px 5px #050525ee);
+  filter: contrast(1.15) drop-shadow(0 1px 2px #080925) drop-shadow(0 0 4px #fff2a3);
   animation: vt-kuji-float 4s ease-in-out infinite;
 }
 .vt-sheet-pane .s-kuji-pickup-item .rs-crop { height: min(100%, 56cqw / var(--crop-ar, 1)); }
@@ -353,15 +367,14 @@
 .vt-sheet-pane .s-kuji-pickup-item.s-is-out > :first-child { filter: grayscale(1); opacity: .44; animation: none; }
 .vt-sheet-pane .s-kuji-pickup-item.s-is-out .s-kuji-pickup-name { text-decoration: line-through; color: #ccc; }
 .vt-sheet-pane .s-kuji-hero:has(.s-many) {
-  --kb-caption: calc(3.4 * var(--u));
+  --kb-caption: max(32px, 3.4 * var(--u));
   background-size: 100% calc(100% - var(--kb-caption));
   background-position: top;
   background-color: #0b0b27;
 }
-.vt-sheet-pane .s-kuji-hero:has(.s-many) .s-kuji-shop { display: none; }
 .vt-sheet-pane .s-kuji-pickup-art.s-many {
-  bottom: calc(6% + var(--kb-caption));
-  height: min(89cqh - var(--kb-caption), 67cqw);
+  bottom: calc(13% + .87 * var(--kb-caption));
+  height: min(82cqh - .82 * var(--kb-caption), 67cqw);
 }
 .vt-sheet-pane .s-kuji-pickup-art.s-many .s-kuji-pickup-item { flex: 1 1 0; min-width: 0; }
 .vt-sheet-pane .s-kuji-pickup-art.s-many .rs-crop { height: min(100%, 30cqw / var(--crop-ar, 1)); }
@@ -370,7 +383,7 @@
   position: absolute;
   display: block;
   align-content: center;
-  top: calc(100% + 6cqh);
+  top: calc(100% + 13cqh - .13 * var(--kb-caption));
   width: 100%;
   height: var(--kb-caption);
   padding-inline: .35em;
@@ -395,7 +408,7 @@
   padding: 0 var(--u);
   min-height: calc(4.1 * var(--u));
   background: var(--kb-edge) center top / 100% 1px no-repeat, var(--kb-edge) center bottom / 100% 1px no-repeat,
-    linear-gradient(105deg, #731736, #b22c45 25%, #6d1635 53%, #340f2a);
+    linear-gradient(105deg, #49142c, #952448 32%, #5a183d 72%, #291432);
   text-shadow: 0 1px 2px #380921;
   white-space: nowrap;
 }
@@ -415,11 +428,11 @@
 }
 .vt-sheet-pane .s-kuji-top-name {
   text-align: center;
-  font: 900 calc(1.49 * var(--u))/1.25 var(--mincho);
+  font: 900 max(13px, 1.75 * var(--u))/1.25 var(--mincho);
   color: #fff8d8;
   white-space: normal;
 }
-.vt-sheet-pane .s-kuji-top-left { font-weight: 800; font-size: calc(1.28 * var(--u)); color: #ffdb89; }
+.vt-sheet-pane .s-kuji-top-left { font-weight: 800; font-size: max(12px, 1.28 * var(--u)); color: #ffdb89; }
 .vt-sheet-pane .s-kuji-display .s-kuji-top-prize::after {
   content: "";
   width: .5em;
@@ -435,7 +448,7 @@
 .vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-rank {
   position: absolute;
   bottom: calc(100% + 2.4 * var(--u));
-  left: 5%;
+  left: 6%;
   width: 29%;
   aspect-ratio: 132 / 120;
   display: block;
@@ -463,11 +476,11 @@
   gap: calc(.8 * var(--u));
   padding: calc(.62 * var(--u)) var(--u);
   flex-wrap: nowrap;
-  font-size: calc(1.24 * var(--u));
+  font-size: max(12px, 1.24 * var(--u));
   font-weight: 700;
 }
 .vt-sheet-host .vt-sheet-pane .rs-meter.s-kuji-gauge {
-  height: calc(.88 * var(--u));
+  height: max(5px, .6 * var(--u));
   background: #070918;
   border-color: #997343;
 }
@@ -536,7 +549,7 @@
   border-radius: calc(.9 * var(--u));
   background:
     linear-gradient(180deg, #0002, transparent 25%, transparent 65%, #030b21ba 78%) padding-box,
-    radial-gradient(ellipse at center 42%, var(--kr-light), var(--kr-color) 41%, var(--kr-dark) 81%) padding-box,
+    radial-gradient(ellipse at center 42%, var(--kr-color), var(--kr-dark) 73%) padding-box,
     linear-gradient(125deg, var(--kr-light), #ffefc5, var(--kr-color), var(--kr-light)) border-box;
   box-shadow: inset 0 0 0 2px #0c0d274f, 0 2px 4px #0008;
   color: #fff;
@@ -577,9 +590,10 @@
   padding: .12em .32em;
   border-radius: .35em;
   color: #fff;
+  white-space: nowrap;
   background: #03091c99;
   font-weight: 800;
-  font-size: max(10px, 1.2 * var(--u));
+  font-size: max(12px, 1.2 * var(--u));
 }
 .vt-sheet-pane .s-kuji-lineup .s-kuji-prize-names {
   grid-column: 1 / -1;
@@ -666,7 +680,7 @@
   padding: 0 .25em;
   color: var(--vt-paper);
   border-radius: calc(.75 * var(--u));
-  border: 1px solid var(--ui);
+  border: 1px solid #d6bb82a8;
   background: var(--kb-control);
   box-shadow: inset 0 1px #fff3;
 }
@@ -704,7 +718,7 @@
   border: 2px solid #ffe39a;
   border-radius: var(--u);
   color: #4a2107;
-  background: linear-gradient(180deg, #fff5c1, #ffcf58 44%, #f69a19 51%, #ffcc58 98%);
+  background: linear-gradient(170deg, #fff5c1, #ffde84 40%, #f7af37 78%, #ffe295);
   box-shadow: inset 0 0 0 1px #d78118, inset 0 0 .7em #fff58b, 0 3px #94440d, 0 0 10px #ffa51f45;
   text-shadow: 0 1px #fff6b3;
   font-size: calc(1.5 * var(--u));
@@ -738,7 +752,7 @@
 .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw-ticket.s-kuji-draw {
   border-color: #ffc9de;
   color: #fffaf6;
-  background: linear-gradient(#fd92bf, #ec478b 46%, #ce226c 51%, #e64486);
+  background: linear-gradient(165deg, #f572ae, #bc2866 46%, #8b1650 78%, #da377f);
   box-shadow: inset 0 0 0 1px #ad1c69, inset 0 0 .6em #ffd2ee77, 0 3px #7c1149;
   text-shadow: 0 1px 2px #810b3d;
 }
@@ -831,7 +845,7 @@
 }
 .vt-sheet-pane .s-kuji-catalog-item:only-child .s-kuji-lineup-art {
   padding: calc(2 * var(--u)) 0;
-  background: url("../img/ui/kuji/kuji-palace.svg") center / 100% 100%, var(--kr-dark);
+  background: var(--kb-court) center / 100% 100%, var(--kr-dark);
 }
 .vt-sheet-pane .s-kuji-catalog-item:only-child .s-kuji-lineup-art > * {
   filter: drop-shadow(0 0 4px #ffeac6ab) drop-shadow(0 3px 6px #030417);
@@ -883,8 +897,17 @@
 @media (max-height: 720px) {
   .vt-shell .vt-sheet-host:has(.s-kuji-row) { --kb-space: calc(.42 * var(--u)); --kb-key: max(32px, 3.55 * var(--u)); }
   .vt-sheet-pane .s-kuji-heading { display: none; }
+  .vt-sheet-pane .s-kuji-top-name { font-size: 12px; }
+  .vt-sheet-pane .s-kuji-top-tag { padding-inline: .38em; letter-spacing: 0; }
+  .vt-sheet-pane .s-kuji-prize.s-rank-LAST { padding: 0 .25em; gap: .2em; }
+  .vt-sheet-pane .s-kuji-lineup .s-kuji-prize-left { padding-inline: .12em; }
+  .vt-sheet-pane .s-kuji-draws.s-two .s-kuji-draw-cost { font-size: 12px; }
+  .vt-sheet-pane .s-kuji-pass { padding-inline: .55em; }
+  .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-lineup { padding-inline: .17em; column-gap: .14em; }
+  .vt-sheet-pane .s-kuji-banner-head { min-height: calc(3.7 * var(--u)); padding-inline: .6em; }
+  .vt-sheet-pane .s-kuji-pickup { padding-right: .35em; }
   .vt-sheet-pane:has(.s-kuji-row) .s-shop-head { padding-block: calc(.45 * var(--u)); }
-  .vt-sheet-pane .s-kuji-banner-head { min-height: calc(3.7 * var(--u)); }
+
   .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .s-kuji-banner .s-kuji-top-prize { min-height: calc(3.35 * var(--u)); }
   .vt-sheet-pane .s-kuji-banner:not(:has(.s-many)) .s-kuji-top-rank {
     bottom: calc(100% + .8 * var(--u));
@@ -897,14 +920,22 @@
   .vt-sheet-pane .s-kuji-prize.s-rank-LAST { min-height: calc(3.2 * var(--u)); }
   .vt-sheet-host .vt-sheet-pane[data-kind="shop"] .rs-btn.s-kuji-draw { min-height: calc(5.05 * var(--u)); }
 }
+@keyframes vt-kuji-haze {
+  from { transform: translate(-9%, 18%); opacity: 0; }
+  45% { opacity: .55; }
+  to { transform: translate(10%, -22%); opacity: 0; }
+}
+@keyframes vt-kuji-drift { to { transform: translate(-30%, -46%); } }
 @keyframes vt-kuji-spin { to { transform: rotate(1turn); } }
 @keyframes vt-kuji-float { 50% { transform: translateY(-1.5%); } }
 @keyframes vt-kuji-twinkle { 0%, 100% { opacity: .38; } 50% { opacity: 1; } }
 @keyframes vt-kuji-shine { 26%, 100% { transform: translateX(110%); } }
+body.reduce-shake .vt-sheet-pane .s-kuji-orbit .s-kuji-ball,
 body.reduce-shake .vt-sheet-pane .s-kuji-row *::before,
 body.reduce-shake .vt-sheet-pane .s-kuji-row *::after,
 body.reduce-shake .vt-sheet-pane .s-kuji-pickup-item > :first-child { animation: none; }
 @media (prefers-reduced-motion: reduce) {
+  .vt-sheet-pane .s-kuji-orbit .s-kuji-ball,
   .vt-sheet-pane[data-kind="shop"] .s-kuji-row *::before, .vt-sheet-pane[data-kind="shop"] .s-kuji-row *::after,
   .vt-sheet-pane[data-kind="shop"] .s-kuji-pickup-item > :first-child { animation: none; }
 }

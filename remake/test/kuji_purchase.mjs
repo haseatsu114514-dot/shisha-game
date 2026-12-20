@@ -13,13 +13,13 @@ const strip = source => source
   .replace(/^import .*;\s*$/gm, "")
   .replace(/^export\s*\{[^}]*\};\s*$/gm, "")
   .replace(/^export /gm, "");
-const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock] = await Promise.all([
+const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, growthLessons, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock] = await Promise.all([
   read("../js/daily/kuji.js"), read("../js/core/state.js"), read("../js/core/util.js"),
   read("../js/core/stats.js"), read("../../data/kuji.json"), read("../js/core/travel-budget.js"),
   read("../js/core/gallery-progress.js"), read("../js/daily/kuji-tickets.js"), read("../../data/equipment.json"),
   read("../js/daily/kuji-reveal.js"), // 結果の札（賞・景品名・重複の表示）。ガラガラと粒子は高速送りでは読み込まない
   // state.js と gallery-progress.js の依存も埋め込み、本番の SAVE/LOAD を通す。
-  read("../js/core/flavor-mastery.js"), read("../js/core/growth-starter.js"),
+  read("../js/core/flavor-mastery.js"), read("../js/core/growth-starter.js"), read("../js/core/growth-lessons.js"),
   read("../js/core/legacy-cast-save.js"), read("../js/core/chapter-save.js"),
   read("../js/core/minto-cheki-data.js"), // gallery-progress.js がチェキの絵の一覧（ALL_MINTO_CHEKIS）を読む（PFC14 から）
   read("../js/core/motion-frame.js"), // kuji-reveal.js が縦の舞台かを見る（VPO17。この検査は横の #modal のまま）
@@ -51,6 +51,7 @@ ${strip(mintoCheki)}
 ${strip(galleryProgress)}
 ${strip(flavorMastery)}
 ${strip(growthStarter)}
+${strip(growthLessons)}
 ${strip(legacyCastSave)}
 ${strip(chapterSave)}
 ${coreWithPersist}

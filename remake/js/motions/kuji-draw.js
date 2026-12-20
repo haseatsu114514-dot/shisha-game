@@ -1,13 +1,14 @@
 // 縦画面の福引き。回し始めのタップは演出を早めるだけで、賞玉の順も数も受け取ったまま。
 // 座標は画面の幅700。玉の当たり判定は抽選には使わず、賞玉だけ出口から受け皿まで時刻で動かす。
 import { el, sleep } from "../core/util.js";
-import { SE, createKujiAudio, warmKujiAudio } from "../core/audio.js";
+import { SE, createKujiAudio, warmKujiAudio, preloadBubbling, startBubbling } from "../core/audio.js";
 import { reducedMotion, calmFlash } from "../core/transition-kit.js";
 import { kujiBallUrl, lookOf, KUJI_LOOKS } from "./kuji-art.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
 import { opticalUrl, showPrizePearl, warmKujiOptics } from "./kuji-optics.js";
 import { BALL, RANK_LIGHT } from "./garagara-stage.js";
 import { createGlass } from "./kuji-glass.js";
+import { warmKujiShisha, drawShisha } from "./kuji-shisha.js";
 import { glassPearl } from "./kuji-tumble.js";
 import { paintNight } from "./kuji-night.js";
 import { createFx } from "./kuji-fx.js";
@@ -183,9 +184,13 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   const phases = still ? [] : openingFor(ranks);
   const sounds = createKujiAudio();
   warmKujiAudio();
+  const rigs = warmKujiShisha();
+  if (!still) preloadBubbling();
+  let stopWater;
   if (!calm && ranks.some(top)) void warmKujiOptics();
   const pics = Object.fromEntries([...new Set(ranks)].map(r => [r, glassPearl(r) || el("img", { src: kujiBallUrl(r) })]));
   const machine = createGlass(look);
+  const court = el("img", { src: opticalUrl("moon-stage"), alt: "", decoding: "async" });
   const night = el("canvas.kj-night"),
     rays = el("canvas.kj-light"),
     glass = el("canvas.kj-glass");
@@ -228,13 +233,26 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   host.append(node);
   const fx = still ? null : createFx(node, { view });
   const stopped = () => skipped || !node.isConnected;
-  let h = 0,
+  let rigReady = false,
+    h = 0,
     oldTime = 0,
     count = 0,
     best = -1,
     lastTick = -1,
     change = -1,
     shot = false;
+  // 天板の奥行きの中央を抽選器の接地位置に合わせる。読込中・失敗時は従来の夜景。
+  function backdrop() {
+    if (!h || stopped()) return;
+    const g = night.getContext("2d");
+    if (!court.complete || !court.naturalWidth) return paintNight(g, h);
+    const feet = h * .444 + 425 * Math.min(1, h / 1170);
+    g.fillStyle = "#050b24";
+    g.fillRect(0, 0, 700, h);
+    g.drawImage(court, 0, 0, 700, feet / .65);
+  }
+  court.onload = backdrop;
+
   const fit = () => {
     if (h === Math.round(view.h)) return;
     h = Math.round(view.h);
@@ -242,7 +260,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       c.width = 700;
       c.height = h;
     }
-    paintNight(night.getContext("2d"), h);
+    backdrop();
     node.style.setProperty("--kj-scale", Math.min(1, h / 1170));
   };
   const at = y => [view.x + 350, view.y + y];
@@ -315,7 +333,10 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     const scale = Math.min(1, h / 1170);
     const close = calm ? 0 : ramp(t, STOP - 320, STOP + 250);
     const zoom = scale * (1 + 0.065 * power + close * (multi ? 0.13 : 0.52));
-    const y = h * 0.444 - close * (multi ? 86 : 301) * scale;
+    const offset = -close * (multi ? 86 : 301) * scale;
+    const y = h * 0.444 + offset;
+    // 寄りの間も足と天板の位置をそろえる。
+    night.style.transform = `translateY(${offset}px) scale(${zoom / scale})`;
     const cy = y + CUP * zoom;
     const idx = Math.min(steps.length - 1, Math.floor((t - start) / beat));
     const step = steps[Math.max(0, idx)];
@@ -328,7 +349,11 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     if (node.dataset.phase !== phase) node.dataset.phase = phase;
     if (!still) {
       spinSound(t, angle, power, y);
-      if (oldTime < STOP && t >= STOP) sounds.play("lock", 0.78, 0.77);
+      if (oldTime < STOP && t >= STOP) {
+        stopWater?.();
+        stopWater = null;
+        sounds.play("lock", 0.78, 0.77);
+      }
       if (idx >= 0 && change !== start + idx * beat) {
         change = start + idx * beat;
         if (!multi || top(rank) || rank === "A") SE.kujiNote(1 + 2 * idx);
@@ -345,6 +370,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     ctx.translate(350, y);
     ctx.scale(zoom, zoom);
     machine(ctx, angle, dt, gate);
+    rigReady ||= rigs.every(image => image.complete);
+    if (rigReady) drawShisha(ctx, rigs, t, Math.max(power, focus), color, calm || still);
     ctx.restore();
     sign.style.opacity = String(1 - close);
     axle.style.transform = `translate(-50%,-50%) translateY(${y}px) scale(${zoom}) rotate(${angle}rad)`;
@@ -406,13 +433,14 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
             if (!started && (pushed || now - ready >= AUTO)) {
               started = now;
               spin.remove();
+              stopWater = startBubbling({ gain: .78 });
               sounds.play("build", 1.06, 0.73);
               sounds.play("lock", 1.2, 0.58);
               if (!calm) fx.ring(...at(h * 0.444), { color: "#89f9ff", r0: 50, r1: 380, width: 5, life: 0.68 });
             }
             const t = started ? now - started : -1;
             // 待っている間は、静止した金具や玉の衝突を計算し直さない。
-            if (started || h !== Math.round(view.h)) draw(t, now - prev);
+            if (started || h !== Math.round(view.h) || (!rigReady && rigs.every(image => image.complete))) draw(t, now - prev);
             prev = now;
             if (t >= last.land + hold) handoff();
             if (t >= last.land + hold + 235) resolve();
@@ -426,8 +454,10 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     }
     if (skipped) handoff();
   } finally {
+    stopWater?.({ tail: false });
     sounds.stop();
     fx?.destroy();
+    court.onload = null;
     node.remove();
     // S→ラストワンの連続時に、前の抽選器の全面3枚を次の回まで保持しない。
     for (const canvas of [glass, night, rays]) canvas.width = 0;
