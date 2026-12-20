@@ -5,8 +5,7 @@
 // 本編の runHoles（craft/holes.js）の画面を読んで描く: 目印・穴・針の位置（本編の .foil-target-plane の中の %）、押している長さ（針の --press と
 // data-depth）、穴の判定（.foil-hole の種類と深さ）、押した瞬間と離した瞬間の判定（.hr-feedback）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
 // 中継する（押し始めと離す。押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）。
-// 本編が出す前段と後段も同じ画面で写す: 穴の配置（テンプレート）を選ぶ札と「決定」（hole-template-*・hole-reuse・hole-start。前回の穴の開け直しは
-// 絵の穴を押す）、桜井版の「次のリングへ」「結果へ」（hole-next・hole-done）。
+// 配置選びと前回の穴の開け直しは runHoles の選択状態から直接描く。桜井版の「次のリングへ」「結果へ」は本編へ中継する。
 // チュートリアルの初回の説明（本編は配置の札の前に開く）の間は、穴あけの形（「刺す」と、既定の配置の数の点）を見せる。説明の間は「刺す」・
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
@@ -66,7 +65,7 @@ export const holesView = {
   id: "holes",
   step: "holes",
   // 蓋の通気（stepVent。同じ holes の工程）とは、穴あけの部品（配置の札・アルミ）があるかで見分ける。結果の札だけの時も穴あけ（通気は結果を出さない）
-  match: (panel) => !!panel.querySelector('[data-test="hole-start"], [data-test="hole-punch"], [data-test="foil"]')
+  match: (panel) => !!panel.querySelector('[data-test="hole-punch"], [data-test="foil"]')
     || !!panel.querySelector(":scope > .result-card"),
   intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "アルミ穴あけ", // チュートリアルの初回の説明
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
@@ -84,7 +83,7 @@ export const holesView = {
       ? extras.filter(line => ["狙う", "押し加減"].includes(line.label))
       : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
-  create({ hold, relay, icon }) {
+  create({ hold, relay, icon, sync }) {
     // 目印と穴は動かない層、針（道具・輪・育つ穴）は毎フレーム書き替える軽い層に分ける
     const marks = el("div.vtc-foil-plane", {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
@@ -128,8 +127,8 @@ export const holesView = {
     const punch = el("div.vtc-hp", [judges, poke, count, combo, next]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
-    let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", holeCount = -1;
-    let foilSig = "", holeParts = [], markerHtml = "", redoSig = "";
+    let panel = null, sourceBench = null, phase = "", countSig = "", cardOptions = null, ctrlSig = "", holeCount = -1;
+    let foilSig = "", holeParts = [], markerHtml = "", previewDots = null;
     let hasPressed = false, pressedAt = 0, raf = 0, reactRaf = 0, sentDone = false, cursor = null, foilDirty = true;
     const shown = new WeakMap();
     const attr = (node, name, value) => {
@@ -140,7 +139,7 @@ export const holesView = {
     };
     const wake = () => { if (!raf && phase === "punch" && panel) raf = requestAnimationFrame(frame); };
     const one = (selector) => panel?.querySelector(selector) || null;
-    const plane = () => one('[data-test="foil"] .foil-target-plane') || one('[data-test="hole-preview"] .foil-target-plane');
+    const plane = () => one('[data-test="foil"] .foil-target-plane');
     const isFxNoise = (node) => node?.nodeType === 1 && (node.classList.contains("fx-layer") || !!node.closest?.(".fx-layer"));
     const cursorKey = (node) => node
       ? `${node.style.left}|${node.style.top}|${node.className}|${node.hidden}|${node.dataset.depth}|${node.style.getPropertyValue("--press")}`
@@ -243,7 +242,8 @@ export const holesView = {
     });
 
     hold(poke, () => live(one('[data-test="hole-punch"]')));
-    start.addEventListener("click", () => { const target = live(one('[data-test="hole-start"]')); if (target) relay(target); });
+    const chooser = () => panel?.craftStep?.id === "holes" && !panel.closest("[inert]") ? panel.craftStep : null;
+    start.addEventListener("click", () => chooser()?.confirm());
     next.addEventListener("click", () => {
       const target = live(one('[data-test="hole-next"]')) || live(one('[data-test="hole-done"]'));
       if (!target) return;
@@ -251,29 +251,63 @@ export const holesView = {
       if (target.dataset.test === "hole-done") { sentDone = true; next.hidden = true; }
       relay(target);
     });
-    cards.addEventListener("click", (event) => {
-      const card = event.target.closest(".vtc-card");
-      const target = card && live(one(`[data-test="${card.dataset.live}"]`));
-      if (target) relay(target);
-    });
-    dots.addEventListener("click", (event) => {
-      const dot = event.target.closest(".vtc-redo");
-      const target = dot && live(one(`[data-test="${dot.dataset.live}"]`));
-      if (target) relay(target);
-    });
 
-    /** 絵: 目印・穴・針先（本編の盤から）。前回の穴の開け直しの穴は押せるボタンにする。 */
+    function drawTemplate(step, explaining) {
+      if (previewDots !== step.dots) {
+        previewDots = step.dots;
+        holeLayer.replaceChildren();
+        holeParts = [];
+        target = null;
+        foilSig = "";
+        markerHtml = step.selected.reuse ? "" : step.dots.map(({ a, ring }) =>
+          `<circle class="vtc-todo" cx="${fixed(Math.cos(a) * ring.r * 100)}" cy="${fixed(Math.sin(a) * ring.r * 100)}" r="${TODO_R}"/>`).join("");
+        markerLayer.innerHTML = markerHtml;
+        dots.replaceChildren(...(step.selected.reuse ? step.dots.map(dot => el("button.vtc-redo", {
+          type: "button", style: dot.position, "aria-label": dot.label,
+          dataset: { live: dot.test, key: dot.key, depth: dot.depth },
+          onclick: () => { if (chooser() === step) { step.toggle(dot.key); sync(); } },
+        }, [el("i")])) : []));
+      }
+      for (const dot of dots.children) attr(dot, "aria-pressed", String(step.redo.has(dot.dataset.key)));
+
+      // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数。リング別の内訳は各札の読み上げに残す。
+      if (cardOptions !== step.options) {
+        cardOptions = step.options;
+        cards.replaceChildren(...step.options.map(item => el("button.vtc-card.vtc-ht-card", {
+          type: "button", dataset: { live: item.test, test: `vt-${item.test}` }, "aria-label": item.label || item.name,
+          onclick: () => { if (chooser() === step) { step.select(item); sync(); } },
+        }, [
+          el("span.vtc-ht-art", { html: patternSvg(item.reuse ? "" : item.template.id) }), el("b", { text: item.name }),
+          item.holes ? el("small.vtc-ht-holes", { text: item.holes, title: item.label }) : null,
+        ])));
+      }
+      const paused = !!panel.closest("[inert]");
+      step.options.forEach((item, i) => {
+        const card = cards.children[i];
+        card.disabled = paused;
+        card.classList.toggle("recommended", !!item.recommended);
+        attr(card, "aria-pressed", String(item === step.selected));
+      });
+      if (infoDraw.textContent !== step.draw) infoDraw.textContent = step.draw;
+      if (infoHeat.textContent !== step.heat) infoHeat.textContent = step.heat;
+      start.disabled = !explaining && (paused || step.disabled);
+      attr(start, "aria-label", step.startLabel);
+      ctrlSig = "choose|";
+    }
+
+    /** 絵: 穴あけ中の目印・穴・針先（本編の盤から）。 */
     function drawFoil() {
       foilDirty = false;
       const host = plane();
       if (!host) return; // 結果の札だけの間などは、最後に描いた箔を残す
       const markers = [...host.querySelectorAll(".foil-marker")];
       const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
-      const redo = [...host.querySelectorAll(".foil-reuse-dot")];
-      const nextRedo = JSON.stringify(redo.map((node) => [node.style.left, node.style.top, node.dataset.test, node.getAttribute("aria-pressed"),
-        node.getAttribute("aria-label"), node.querySelector(".foil-hole")?.className]));
+      if (previewDots) {
+        previewDots = null;
+        dots.replaceChildren();
+      }
       const nextFoil = JSON.stringify([holes, markers].map(group => group.map(node => [node.style.left, node.style.top, node.className])));
-      if (foilSig === nextFoil && redoSig === nextRedo) return;
+      if (foilSig === nextFoil) return;
       foilSig = nextFoil;
       const parts = holes.map((hole) => {
         const [x, y] = at(hole);
@@ -299,13 +333,6 @@ export const holesView = {
         const [x, y] = node ? at(markers.find(marker => marker.classList.contains("next"))) : [];
         target = node ? { node, x, y } : null;
       }
-      if (redoSig === nextRedo) return;
-      redoSig = nextRedo;
-      dots.replaceChildren(...redo.map((dot) => {
-        const hole = dot.querySelector(".foil-hole");
-        return el("button.vtc-redo", { type: "button", style: { left: dot.style.left, top: dot.style.top }, "aria-pressed": dot.getAttribute("aria-pressed") || "false",
-          "aria-label": dot.getAttribute("aria-label") || "開け直す", dataset: { live: dot.dataset.test, depth: hole ? depthOf(hole) : "small" } }, [el("i")]);
-      }));
     }
 
     /** 毎フレーム: 針先・押している長さ（外部から DOM が書き替わった時の予備経路）。 */
@@ -361,7 +388,7 @@ export const holesView = {
     return {
       pic, ctrl,
       spots: { foil, poke, count, cards, start, next },
-      coach: () => textOf(panel?.querySelector(".ht-lesson-coach")) || ({
+      coach: () => panel?.craftStep?.coach || ({
         choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
         done: "タイミングと穴の揃いを見てみよう。",
@@ -384,7 +411,7 @@ export const holesView = {
         panel = livePanel;
         // 説明の間は、説明が指す「刺す」「決定」を押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
         const explaining = !!bench?.querySelector(".bench-guide")?.open;
-        const choosing = !!one('[data-test="hole-start"]');
+        const choosing = panel?.craftStep?.id === "holes";
         if (choosing) sentDone = false; // 同じ工程のやり直し
         const punching = !!one('[data-test="hole-punch"]');
         phase = choosing ? "choose" : punching ? "punch" : phase || "idle";
@@ -404,7 +431,7 @@ export const holesView = {
         ctrl.dataset.phase = pic.dataset.phase = phase;
         choose.hidden = phase !== "choose";
         punch.hidden = phase === "choose";
-        if (foilDirty) drawFoil();
+        if (!choosing && foilDirty) drawFoil();
         bindCursor(plane()?.querySelector(".foil-cursor") || null);
         cursorSignature = cursorKey(cursor);
         if (phase === "punch" && (panelChanged || phase !== previousPhase || cursorSignature !== previousCursorSignature)) {
@@ -412,34 +439,7 @@ export const holesView = {
           renderCursor(performance.now());
         }
         if (phase === "choose") {
-          const options = [...panel.querySelectorAll(".ht-option, .hole-reuse")];
-          // 札は大きく「軽くする／普通／重くする」、下に小さく穴の数。リング別の内訳は各札の読み上げに残す。
-          const items = options.map((node) => ({ live: node.dataset.test, name: textOf(node.querySelector(".btn-label")) || textOf(node),
-            holes: node.dataset.holes, label: node.getAttribute("aria-label") || "",
-            on: node.getAttribute("aria-pressed") === "true", off: !live(node), recommended: node.dataset.recommended === "true",
-            id: (node.dataset.test || "").replace(/^hole-template-/, "") }));
-          const nextCards = JSON.stringify(items.map((item) => [item.live, item.name, item.holes]));
-          if (nextCards !== cardSig) {
-            cardSig = nextCards;
-            cards.replaceChildren(...items.map((item) => el("button.vtc-card.vtc-ht-card", { type: "button", dataset: { live: item.live, test: `vt-${item.live}` }, "aria-label": item.label || item.name }, [
-              el("span.vtc-ht-art", { html: item.live === "hole-reuse" ? patternSvg("") : patternSvg(item.id) }), el("b", { text: item.name }),
-              item.holes ? el("small.vtc-ht-holes", { text: item.holes, title: item.label }) : null,
-            ])));
-          }
-          items.forEach((item, i) => {
-            const card = cards.children[i];
-            card.disabled = item.off;
-            card.classList.toggle("recommended", item.recommended);
-            card.setAttribute("aria-pressed", String(item.on));
-          });
-          for (const [node, selector] of [[infoDraw, ".ht-draw"], [infoHeat, ".ht-heat"]]) {
-            const label = textOf(one(selector));
-            if (node.textContent !== label) node.textContent = label;
-          }
-          const go = one('[data-test="hole-start"]');
-          start.disabled = !explaining && !live(go);
-          start.setAttribute("aria-label", textOf(go?.querySelector(".btn-label")) || "この配置で穴あけを始める");
-          ctrlSig = "choose|";
+          if (choosing) drawTemplate(panel.craftStep, explaining);
           return;
         }
         const host = plane();
