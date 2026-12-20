@@ -1,14 +1,66 @@
 // 家の一服を実DOMで操作し、葉・体力・能力端数と保存復帰を検証する。
-// 起動: python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
-// 原本の舞台を操作する回帰。通常プレビューの縦画面では、写しが原本のタブを覆う。
+// 起動: python3 remake/tools/serve_preview.py --port 8123 --test-no-cloud-save
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits, storageSnapshot } from "./support.mjs";
-import { rotateThroughGuard } from "./rotate_guard.mjs";
+import { suite, baseURL, storageSnapshot } from "./support.mjs";
 
 const out = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 fs.mkdirSync(out, { recursive: true });
 const t = id => `[data-test="${id}"]`;
+const pc = { viewport: { width: 390, height: 844 } };
+const touch = { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true };
+const devices = [["pc", pc], ["touch", touch]];
+const menuBody = '.vt-sheet-pane[data-kind="menu"] .rs-body';
+const entry = new URL(baseURL);
+entry.searchParams.set("look", "vertical");
+entry.searchParams.set("verticalOnly", "1");
+
+async function assertFits(page, selector) {
+  const boxes = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+    const box = node.getBoundingClientRect(), shell = node.closest(".vt-shell").getBoundingClientRect();
+    return { text: node.textContent.trim(), visible: box.width > 0 && box.height > 0,
+      contained: box.top >= Math.max(0, shell.top) - 1 && box.bottom <= Math.min(innerHeight, shell.bottom) + 1 &&
+        box.left >= Math.max(0, shell.left) - 1 && box.right <= Math.min(innerWidth, shell.right) + 1,
+      fits: node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1 };
+  }));
+  assert(boxes.length, selector);
+  for (const box of boxes) assert(box.visible && box.contained && box.fits, JSON.stringify(box));
+}
+
+async function openRecipes(page) {
+  await page.locator(t("vt-chip-tab-items")).click();
+  await page.locator(t("sheet-menu-group-recipes")).click();
+  await page.locator(t("sheet-menu-recipes")).waitFor();
+}
+
+// 横に回した時の案内越しに、タブや閉じるボタンを押しても届かない。
+async function guardRecipeBook(page, viewport) {
+  const state = async () => ({
+    tab: await page.locator(".vt-chip[aria-pressed=true]").first().getAttribute("data-test"),
+    closed: await page.evaluate(() => recipeClosed), state: await page.evaluate(() => JSON.stringify(__remake.state)),
+    storage: await storageSnapshot(page),
+  });
+  const before = await state();
+  await page.setViewportSize({ width: viewport.height, height: viewport.width });
+  await page.locator('html[data-rotate-guard=true] #rotate-hint .portrait-required').waitFor();
+  for (const target of ["vt-chip-tab-items", "vt-a"]) {
+    const hit = await page.locator(t(target)).evaluate(node => {
+      const box = node.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+      const guard = document.getElementById("rotate-hint"), r = guard.getBoundingClientRect();
+      // 横持ちでもゲーム用の body は中央の縦列。この列全体を案内が覆う。
+      const game = document.body.getBoundingClientRect();
+      return { x, y, covers: r.left <= game.left && r.right >= game.right && r.top <= 0 && r.bottom >= innerHeight,
+        visible: box.width > 0 && box.height > 0, blocked: guard.contains(document.elementFromPoint(x, y)) };
+    });
+    assert(hit.covers && hit.visible && hit.blocked, `${target}: ${JSON.stringify(hit)}`);
+    await page.touchscreen.tap(hit.x, hit.y);
+  }
+  assert.deepEqual(await state(), before);
+  await page.setViewportSize(viewport);
+  await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+  assert.deepEqual(await state(), before);
+}
+
 const recipes = JSON.parse(fs.readFileSync(new URL("../../../data/recipes.json", import.meta.url), "utf8")).recipes;
 const flavors = JSON.parse(fs.readFileSync(new URL("../../../data/flavors.json", import.meta.url), "utf8")).flavors;
 const flavorById = Object.fromEntries(flavors.map(flavor => [flavor.id, flavor]));
@@ -21,13 +73,23 @@ const snapshot = page => page.evaluate(() => {
   return structuredClone({ owned: s.owned, equip: s.equip, money: s.money, stats: s.stats,
     statXp: s.statXp, flavorStock: s.flavorStock, stamina: s.stamina, slot: s.slot });
 });
+async function checkLeaf(page, id, grams, left) {
+  const row = page.locator(`.vth-uses li[data-flavor="${id}"]`);
+  const flavor = flavorById[id];
+  assert.equal(await row.getAttribute("aria-label"), `${flavor.short_name || flavor.name}：${grams}g使用 → 残り${left}g`);
+  assert.equal(await row.locator(":scope > span:not(.shop-product-art,.vth-tin)").innerText(), leafName(id));
+  assert.equal(await row.locator(":scope > b").innerText(), `${grams}g`);
+  assert.equal(await row.locator(":scope > small").innerText(), `残り${left}g`);
+}
+
 async function offer(page) {
   await page.evaluate(async () => {
     __remake.vnTest.turbo = false;
     window.homeDone = null;
     void (await import("./js/daily/home-shisha.js")).runHomeShisha().then(value => { homeDone = value; });
   });
-  await page.locator(t("home-shisha-mix")).waitFor();
+  await page.locator(t("vt-home-shisha-mix")).waitFor();
+  assert.equal(await page.locator("#modal.show > .home-shisha-dialog:empty").count(), 1);
 }
 
 await suite("home-shisha", async check => {
@@ -38,13 +100,13 @@ await suite("home-shisha", async check => {
       const { DB } = await import("./js/core/data.js");
       const state = core.newGame();
       state.recipes = Object.fromEntries(DB.recipes.map(recipe => [recipe.id, { day: 8 }]));
-      void (await import("./js/daily/status.js")).openStatus();
+      void (await import("./js/daily/menu.js")).openMenu();
     });
-    await page.locator('[data-tab="items"]').click();
+    await openRecipes(page);
     assert.equal(await page.locator('[data-recipe]').count(), recipes.length);
     for (const recipe of recipes) {
-      await page.locator(t(`recipe-${recipe.id}`)).click();
-      const detail = await page.locator(t("recipe-detail")).innerText();
+      await page.locator(t(`sheet-recipe-${recipe.id}`)).click();
+      const detail = await page.locator(t("sheet-recipe-detail")).innerText();
       assert(detail.includes(recipe.name), `${recipe.id}: name`);
       assert(detail.includes(`材料：${recipe.flavors.map(leafName).join(" ／ ")}`), `${recipe.id}: ingredients`);
       // どのレシピにも割合の目安がある（HSN05・HSN08）。黄金比はオーナー確定分だけで、無いレシピには行を出さない（HSN07）
@@ -53,15 +115,12 @@ await suite("home-shisha", async check => {
       if (recipe.golden) assert(detail.includes(`黄金比：${table(recipe.golden)}（割合）`), `${recipe.id}: golden ratio`);
       else assert(!detail.includes("黄金比"), `${recipe.id}: no golden line`);
       assert(detail.includes("発見日：DAY 8"), `${recipe.id}: discovery day`);
-      await page.locator(t("recipe-back")).click();
+      await page.locator(t("sheet-recipe-back")).click();
     }
-    await page.locator(t("status-close")).click();
-  });
+    await page.locator(t("vt-a")).click();
+  }, pc);
   // #1906: 家で発見した配合を、在庫や保存内容を変えずにレシピ帳で読み返す。
-  // portrait は縦持ちから始める（#2789・#2794: スマホの縦持ちは回転ガードで止める）。ガードがレシピ帳の操作を
-  // 止め、保存も変えないことを確かめてから、横（844×390）へ戻して同じ帳面を読み返す。
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
-    ["portrait", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of [...devices, ["portrait", { ...touch, viewport: pc.viewport }]]) {
     await check(`${label}-discovered-recipe-details`, async page => {
       const before = await page.evaluate(async () => {
         const core = await import("./js/core/state.js"), s = core.newGame();
@@ -69,28 +128,26 @@ await suite("home-shisha", async check => {
         s.flavorStock = {}; // 閲覧には材料の在庫を要求しない。
         core.save(); core.load();
         window.recipeClosed = false;
-        void (await import("./js/daily/status.js")).openStatus().then(() => { recipeClosed = true; });
+        void (await import("./js/daily/menu.js")).openMenu().then(() => { recipeClosed = true; });
         return JSON.stringify(core.state);
       });
       const storage = await storageSnapshot(page);
-      if (label === "portrait") await rotateThroughGuard(page, { portrait: options.viewport, landscape: { width: 844, height: 390 },
-        label: "portrait/recipe-book", targets: [page.locator('[data-tab="items"]'), page.locator(t("status-close"))],
-        state: async () => ({ tab: await page.locator(".st-tabs .on").getAttribute("data-tab"), closed: await page.evaluate(() => recipeClosed),
-          state: await page.evaluate(() => JSON.stringify(__remake.state)), storage: await storageSnapshot(page) }) });
-      await page.locator('[data-tab="items"]').click();
+      await page.locator(t("sheet-menu-agenda")).waitFor();
+      if (label === "portrait") await guardRecipeBook(page, options.viewport);
+      await openRecipes(page);
       assert.equal(await page.locator('[data-recipe]').count(), 2);
-      assert.equal(await page.locator(t("recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
-      assert.equal(await page.locator(t("recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
-      await page.locator(t("recipe-lime_second_puff")).scrollIntoViewIfNeeded();
-      if (options.hasTouch) await page.locator(t("recipe-lime_second_puff")).tap();
+      assert.equal(await page.locator(t("sheet-recipe-peach_sorbet")).count(), 0, "未発見は名前も操作も出さない");
+      assert.equal(await page.locator(t("sheet-recipe-secret_probe")).count(), 0, "未知・裏レシピの保存IDを露出しない");
+      await page.locator(t("sheet-recipe-lime_second_puff")).scrollIntoViewIfNeeded();
+      if (options.hasTouch) await page.locator(t("sheet-recipe-lime_second_puff")).tap();
       else {
-        await page.locator(t("recipe-lime_second_puff")).focus();
+        await page.locator(t("sheet-recipe-lime_second_puff")).focus();
         await page.keyboard.press("Enter");
       }
-      const detail = page.locator(t("recipe-detail"));
+      const detail = page.locator(t("sheet-recipe-detail"));
       assert.match(await detail.innerText(), /材料：.*レモン.*ライム/);
       // 家で見つけた一台（HSN05）: 割合の目安を書く。黄金比の無いレシピに「黄金比」の行は出さない（HSN07）
-      assert.match(await page.locator(t("recipe-ratio")).innerText(), /^割合の目安：レモン 3：ライム 1$/);
+      assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：レモン 3：ライム 1$/);
       assert.doesNotMatch(await detail.innerText(), /黄金比/);
       assert.match(await detail.innerText(), /発見日：DAY 3/);
       assert.match(await detail.innerText(), /発見時のグラム数は記録していない/);
@@ -98,44 +155,51 @@ await suite("home-shisha", async check => {
       assert.match(await detail.innerText(), /寝る前の家シーシャで、組み合わせを試していて見つけた一台。/);
       assert.doesNotMatch(await detail.innerText(), /スティーブ/);
       assert.doesNotMatch(await detail.innerText(), /白桃ソルベ|secret_probe/);
-      await assertFits(page, '[data-test="recipe-detail"]');
-      const text = detail.locator('.recipe-detail-text');
-      // 詳細本文に読める高さ（#1906）。DS風は廃止したので、どの横画面でも同じ基準で測る。
-      const textBox = await text.evaluate(node => ({ client: node.clientHeight, scroll: node.scrollHeight }));
+      const text = detail.locator(".s-recipe-detail-text");
+      const scroll = page.locator(menuBody);
+      // 詳細全体を手帳の中でスクロール。各段落が横にはみ出さず、読める高さを確保する。
+      const textBox = await text.evaluate(node => ({ client: node.closest(".rs-body").clientHeight, scroll: node.scrollHeight }));
+      assert(await detail.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
       assert(textBox.client >= Math.min(96, textBox.scroll), `詳細本文に読める高さを確保する（${label}: ${textBox.client}px / 内容${textBox.scroll}px）`);
-      await assertFits(page, '[data-test="recipe-back"]');
-      for (const paragraph of await text.locator('p').all()) {
+      await assertFits(page, '[data-test="sheet-recipe-back"]');
+      const paragraphs = await text.locator(":scope > div").all();
+      assert(paragraphs.length >= 5);
+      for (const paragraph of paragraphs) {
         await paragraph.scrollIntoViewIfNeeded();
         assert(await paragraph.evaluate(node => {
-          const bounds = node.getBoundingClientRect(), frame = node.parentElement.getBoundingClientRect();
-          return bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1;
+          const bounds = node.getBoundingClientRect(), frame = node.closest(".rs-body").getBoundingClientRect();
+          return bounds.top >= frame.top - 1 && bounds.bottom <= frame.bottom + 1 &&
+            bounds.left >= frame.left - 1 && bounds.right <= frame.right + 1 && node.scrollWidth <= node.clientWidth + 1;
         }), "材料・割合の目安・発見日・メモをスクロールして最後まで読める");
       }
-      await text.evaluate(node => { node.scrollTop = 0; });
-      await page.locator(t("recipe-back")).scrollIntoViewIfNeeded();
-      await assertFits(page, '[data-test="recipe-back"]');
+      await scroll.evaluate(node => { node.scrollTop = 0; });
+      await page.locator(t("sheet-recipe-back")).scrollIntoViewIfNeeded();
+      await assertFits(page, '[data-test="sheet-recipe-back"]');
       await page.screenshot({ path: `${out}/recipe-details-${label}.png` });
-      assert.equal(await page.evaluate(() => recipeClosed), false, "詳細閲覧中もSTATUSの呼出元を再開しない");
-      await page.locator(t("recipe-back")).click();
-      assert.equal(await page.locator('[data-tab="items"].on').count(), 1);
-      assert(await page.locator(t("recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
-      await page.locator(t("recipe-sumi_basic")).click();
-      assert.match(await page.locator(t("recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
+      assert.equal(await page.evaluate(() => recipeClosed), false, "詳細閲覧中もMENUの呼出元を再開しない");
+      await page.locator(t("sheet-recipe-back")).click();
+      await page.locator(t("sheet-recipe-lime_second_puff")).waitFor();
+      assert.equal(await page.locator(t("vt-chip-tab-items")).getAttribute("aria-pressed"), "true");
+      assert(await page.locator(t("sheet-recipe-lime_second_puff")).evaluate(node => node === document.activeElement));
+      await page.locator(t("sheet-recipe-sumi_basic")).click();
+      assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ダブルアップル 2：ミント 1$/);
       assert.doesNotMatch(await detail.innerText(), /黄金比/);
       assert.match(await detail.innerText(), /最初の稽古でスミさんが見せた型/, "店で載せた旧セーブの記録はメモをそのまま出す");
       assert.match(await detail.innerText(), /発見日：記録なし/);
       assert.equal(await page.evaluate(() => JSON.stringify(__remake.state)), before);
       assert.deepEqual(await storageSnapshot(page), storage, "閲覧と戻る操作は保存も消費も行わない");
-      await page.locator(t("status-close")).click();
+      await page.locator(t("vt-a")).click();
       await page.waitForFunction(() => recipeClosed);
       // 旧セーブの未知IDだけでは、空の帳面に名前を作らない。
       await page.evaluate(async () => {
         __remake.state.recipes = { secret_probe: { day: 1 } };
-        void (await import("./js/daily/status.js")).openStatus();
+        void (await import("./js/daily/menu.js")).openMenu();
       });
-      await page.locator('[data-tab="items"]').click();
+      await page.locator(t("vt-chip-tab-items")).click();
+      await page.locator(t("sheet-menu-group-shisha")).waitFor();
       assert.equal(await page.locator('[data-recipe]').count(), 0);
-      assert.doesNotMatch(await page.locator('.st-items').innerText(), /レシピ帳|まだ白紙/);
+      assert.equal(await page.locator(t("sheet-menu-group-recipes")).count(), 0);
+      assert.doesNotMatch(await scroll.innerText(), /レシピ帳|まだ白紙/);
       // 持ち物・発見数が増えても、詳細先頭と元のスクロール位置へ戻れる。
       const lastId = await page.evaluate(async () => {
         const { DB } = await import("./js/core/data.js");
@@ -143,19 +207,23 @@ await suite("home-shisha", async check => {
         __remake.state.recipes = Object.fromEntries(DB.recipes.map(r => [r.id, { day: 8 }]));
         return DB.recipes.at(-1).id;
       });
-      await page.locator('[data-tab="items"]').click();
-      const last = page.locator(t(`recipe-${lastId}`));
+      await page.locator(t("vt-chip-tab-agenda")).click();
+      await page.locator(t("sheet-menu-agenda")).waitFor();
+      await openRecipes(page);
+      const last = page.locator(t(`sheet-recipe-${lastId}`));
       await last.scrollIntoViewIfNeeded();
-      const scrollTop = await page.locator('.status-modal .modal-body').evaluate(node => node.scrollTop);
+      const scrollTop = await scroll.evaluate(node => node.scrollTop);
       assert(scrollTop > 0);
       await last.click();
-      assert.equal(await page.locator('.status-modal .modal-body').evaluate(node => node.scrollTop), 0);
-      await page.locator(t("recipe-back")).click();
-      assert.equal(await page.locator('.status-modal .modal-body').evaluate(node => node.scrollTop), scrollTop);
+      await page.locator(t("sheet-recipe-detail")).waitFor();
+      assert.equal(await scroll.evaluate(node => node.scrollTop), 0);
+      await page.locator(t("sheet-recipe-back")).click();
+      await last.waitFor();
+      assert.equal(await scroll.evaluate(node => node.scrollTop), scrollTop);
     }, options);
   }
 
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of devices) {
     await check(`${label}-mix-recipe-and-reload`, async page => {
       const hit = async id => label === "touch" ? page.locator(t(id)).tap() : page.locator(t(id)).click();
       await page.evaluate(async () => {
@@ -171,7 +239,7 @@ await suite("home-shisha", async check => {
         window.secondRigGrant = await rig.giveSumiRig();
         const ui = await import("./js/core/ui.js");
         await ui.bannersIdle();
-        ui.showScreen("home", document.createElement("div"));
+        ui.clearScreen();
         await ui.setBg((await import("./js/core/data.js")).bgUrl("bg_home", "night"), { fast: true });
       });
       assert.equal(await page.evaluate(() => secondRigGrant), false);
@@ -180,29 +248,30 @@ await suite("home-shisha", async check => {
       assert.deepEqual(before.flavorStock, { lemon: 20, mint: 20 }, "The rig gift and repeated receipt must leave all private leaves unchanged");
 
       await offer(page);
-      assert.match(await page.locator(".home-shisha-dialog").innerText(), /寝る前の家シーシャ/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /体力\s*[+＋−-]?\d/);
-      assert.match(await page.locator(".home-shisha-dialog").innerText(), /体力を使う/);
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /大きく減る/);
-      assert.match(await page.locator(".home-shisha-dialog").innerText(), /配合だけ|作りパートまで/);
-      await hit("home-shisha-mix");
-      await hit("home-plus-lemon"); await hit("home-mix-cancel"); await hit("home-shisha-skip");
+      assert.match(await page.locator(".home-shisha-dialog").getAttribute("aria-label"), /寝る前の家シーシャ/);
+      const cost = await page.locator(".vth-cost").getAttribute("aria-label");
+      assert.match(cost, /体力を使う/);
+      assert.doesNotMatch(cost + await page.locator(".vth").innerText(), /体力\s*[+＋−-]?\d|大きく減る/);
+      assert.match(await page.locator(t("vt-home-shisha-mix")).innerText(), /葉を選んで吸う/);
+      assert.match(await page.locator(t("vt-home-shisha-craft")).innerText(), /一から作る/);
+      await hit("vt-home-shisha-mix");
+      await hit("vt-home-leaf-lemon"); await hit("vt-home-mix-cancel"); await hit("vt-home-shisha-skip");
       await page.waitForFunction(() => homeDone === false);
       assert.deepEqual(await snapshot(page), before, "Cancelled mixing must not consume anything");
 
-      await offer(page); await hit("home-shisha-mix");
-      for (let n = 0; n < 9; n++) await hit("home-plus-lemon");
-      for (let n = 0; n < 2; n++) await hit("home-plus-mint");
-      assert(await page.locator(t("home-mix-ok")).isDisabled(), "11g is not a complete bowl");
-      await hit("home-plus-mint");
-      assert(await page.locator(t("home-mix-ok")).isEnabled());
-      assert.equal(await page.locator(t("home-ratio-lemon")).textContent(), "75%");
-      assert.equal(await page.locator(t("home-ratio-mint")).textContent(), "25%");
-      await assertFits(page, ".home-mix-row button, .home-shisha-dialog .modal-actions button");
+      await offer(page); await hit("vt-home-shisha-mix");
+      for (let n = 0; n < 9; n++) await hit("vt-home-leaf-lemon");
+      for (let n = 0; n < 2; n++) await hit("vt-home-leaf-mint");
+      assert(await page.locator(t("vt-home-mix-ok")).isDisabled(), "11g is not a complete bowl");
+      await hit("vt-home-leaf-mint");
+      assert(await page.locator(t("vt-home-mix-ok")).isEnabled());
+      assert.equal(await page.locator(".vth-legend .vth-chip-leaf").filter({ hasText: "レモン" }).locator("b").textContent(), "75%");
+      assert.equal(await page.locator(".vth-legend .vth-chip-leaf").filter({ hasText: "ミント" }).locator("b").textContent(), "25%");
+      await assertFits(page, ".vth-leaf, .vth-step, .vth-action");
       await page.screenshot({ path: `${out}/home-shisha-${label}-mix.png` });
       // 画面操作は実入力。決定後の短い会話だけをturboで送る。
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
-      await hit("home-mix-ok"); await page.waitForFunction(() => homeDone === true);
+      await hit("vt-home-mix-ok"); await page.waitForFunction(() => homeDone === true);
       const after = await snapshot(page);
       // 体力-24は根性で軽くなる。根性30＝10段の3段目（STATUS-P1）で -22.67 → 80から57。
       assert.deepEqual(after, { ...before, flavorStock: { ...before.flavorStock, lemon: 11, mint: 17 }, stamina: 57, statXp: {} });
@@ -221,22 +290,22 @@ await suite("home-shisha", async check => {
         __remake.state.flavorStock.lime = 10;
         __remake.state.recipes.lime_second_puff = { day: 1 }; // 旧セーブの記録からは再現できる
       });
-      await offer(page); await hit("home-shisha-recipe");
-      await page.locator(t("home-recipe-lime_second_puff")).waitFor();
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(), /配合/);
-      await assertFits(page, ".home-shisha-dialog .modal-actions button");
+      await offer(page); await hit("vt-home-shisha-recipe");
+      await page.locator(t("vt-home-recipe-lime_second_puff")).waitFor();
+      assert.doesNotMatch(await page.locator(".vth").innerText(), /配合/);
+      await assertFits(page, ".vth-action");
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
-      await hit("home-recipe-lime_second_puff");
-      await page.locator(t("home-recipe-confirm")).waitFor();
-      assert.match(await page.locator(t("home-recipe-leaf-lemon")).innerText(), /9g使用 → 残り2g/);
-      assert.match(await page.locator(t("home-recipe-leaf-lime")).innerText(), /3g使用 → 残り7g/);
-      await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
+      await hit("vt-home-recipe-lime_second_puff");
+      await page.locator(t("vt-home-recipe-confirm-ok")).waitFor();
+      await checkLeaf(page, "lemon", 9, 2);
+      await checkLeaf(page, "lime", 3, 7);
+      await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
       assert.deepEqual(await snapshot(page), { ...after, flavorStock: { ...after.flavorStock, lemon: 2, lime: 7 }, stamina: 34,
         stats: before.stats, statXp: {} });
     }, options);
   }
 
-  await check("recipe-consumption-confirmation-1180", async page => {
+  await check("recipe-consumption-confirmation", async page => {
     const hit = id => page.locator(t(id)).click();
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), s = core.newGame();
@@ -245,33 +314,33 @@ await suite("home-shisha", async check => {
       s.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
       s.recipes.sumi_basic = { day: 1 };
       Object.assign(core.config, { bgmVolume: 0, seVolume: 0, voiceBlip: false });
-      (await import("./js/core/ui.js")).showScreen("home", document.createElement("div"));
+      (await import("./js/core/ui.js")).clearScreen();
       core.save();
     });
     const choose = async () => {
-      await offer(page); await hit("home-shisha-recipe"); await hit("home-recipe-sumi_basic");
-      await page.locator(t("home-recipe-confirm")).waitFor();
+      await offer(page); await hit("vt-home-shisha-recipe"); await hit("vt-home-recipe-sumi_basic");
+      await page.locator(t("vt-home-recipe-confirm-ok")).waitFor();
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
-    assert.match(await page.locator(t("home-recipe-leaf-absal_mint")).innerText(), /アフサール ミント：4g使用 → 残り26g/);
-    assert.match(await page.locator(t("home-recipe-leaf-double_apple")).innerText(), /8g使用 → 残り12g/);
-    assert.match(await page.locator(t("home-recipe-condition")).innerText(), /体調：好調 → 通常/);
-    assert.doesNotMatch(await page.locator(t("home-recipe-condition")).innerText(), /\d/);
-    await assertFits(page, '[data-test="home-recipe-confirm"] p, [data-test="home-recipe-confirm"] li, .home-shisha-dialog .modal-actions button');
-    await page.screenshot({ path: `${out}/home-recipe-confirmation-1180.png` });
+    await checkLeaf(page, "absal_mint", 4, 26);
+    await checkLeaf(page, "double_apple", 8, 12);
+    assert.match(await page.locator(".vth-note").innerText(), /体調：好調 → 通常/);
+    assert.doesNotMatch(await page.locator(".vth-note").innerText(), /\d/);
+    await assertFits(page, ".vth-page p, .vth-uses li, .vth-action");
+    await page.screenshot({ path: `${out}/home-recipe-confirmation.png` });
     assert.deepEqual(await snapshot(page), before); assert.deepEqual(await storageSnapshot(page), storage);
-    await page.keyboard.press("Escape"); await hit("home-shisha-skip");
+    await page.keyboard.press("Escape"); await hit("vt-home-shisha-skip");
     await page.waitForFunction(() => homeDone === false);
     assert.deepEqual(await snapshot(page), before); assert.deepEqual(await storageSnapshot(page), storage);
 
     await choose();
     await page.evaluate(() => { __remake.state.flavorStock.double_apple = 3; });
     const changed = await snapshot(page);
-    await hit("home-recipe-confirm-ok");
-    await page.locator(t("home-shisha-skip")).waitFor();
-    assert.equal(await page.locator(t("home-shisha-recipe")).count(), 0, "在庫不足になったレシピを提示しない");
-    await hit("home-shisha-skip"); await page.waitForFunction(() => homeDone === false);
+    await hit("vt-home-recipe-confirm-ok");
+    await page.locator(t("vt-home-shisha-skip")).waitFor();
+    assert.equal(await page.locator(t("vt-home-shisha-recipe")).count(), 0, "在庫不足になったレシピを提示しない");
+    await hit("vt-home-shisha-skip"); await page.waitForFunction(() => homeDone === false);
     assert.deepEqual(await snapshot(page), changed); assert.deepEqual(await storageSnapshot(page), storage);
 
     // 確認画面で実際のLOAD APIを通し、古い決定ボタンでは別のセーブを消費しない。
@@ -282,17 +351,17 @@ await suite("home-shisha", async check => {
     await choose();
     await page.evaluate(async () => { (await import("./js/core/state.js")).loadFromSlot("suien_remake_slot1"); });
     const loaded = await snapshot(page), loadedStorage = await storageSnapshot(page);
-    await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === false);
+    await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === false);
     assert.deepEqual(await snapshot(page), loaded); assert.deepEqual(await storageSnapshot(page), loadedStorage);
 
     await choose();
     await page.evaluate(() => { __remake.vnTest.turbo = true; });
-    await hit("home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
+    await hit("vt-home-recipe-confirm-ok"); await page.waitForFunction(() => homeDone === true);
     assert.deepEqual(await snapshot(page), { ...before, flavorStock: { double_apple: 12, mint: 10, absal_mint: 26 }, stamina: 39 });
-  }, { viewport: { width: 1180, height: 740 } });
+  }, touch);
 
   // #1081 D04-D06: HUDの現在色・回復後・誘い中LOAD・単品の文言。
-  for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
+  for (const [label, options] of devices) {
     await check(`${label}-health-and-offer-load`, async page => {
       const hit = async id => label === "touch" ? page.locator(t(id)).tap() : page.locator(t(id)).click();
       await page.evaluate(async () => {
@@ -301,35 +370,40 @@ await suite("home-shisha", async check => {
         const s = H.core.newGame(); Object.assign(s, {phase:"daily",day:8,slot:2,stamina:80});
         s.stats.guts = 0; s.flags._sumi_double_apple_received = true; s.flavorStock = {mint:30};
         H.hud.initHud({}); H.hud.showHud(); __remake.vnTest.turbo = false;
+        s.flags._vertical_map_tutorial_done = true;
+        void (await import("./js/daily/map.js")).chooseSpot();
       });
+      await page.locator(".vt-bar.st").waitFor();
       assert.equal(await page.evaluate(() => H.home.homeShishaOffer()), null, "台なし");
       await page.evaluate(() => H.core.state.owned.push("home_rig_set"));
       for (const [before, after, health] of [[25,25,"red"],[50,50,"yellow"],[51,51,"green"],[80,45,"yellow"],[10,40,"yellow"],[40,70,"green"]]) {
         const result = await page.evaluate(({before,after}) => {
           H.core.state.stamina=before; H.stats.addStamina(after-before); H.hud.updateHud();
-          return {health:document.querySelector('.hud-stamina').dataset.health, offered:!!H.home.homeShishaOffer()};
+          return !!H.home.homeShishaOffer();
         }, {before,after});
-        assert.deepEqual(result,{health,offered:health==="green"});
-        if (health === "green") { await offer(page); await hit("home-shisha-skip"); await page.waitForFunction(()=>homeDone===false); }
+        await page.locator(`.vt-bar.st[data-health="${health}"]`).waitFor();
+        assert.equal(result, health === "green");
+        if (health === "green") { await offer(page); await hit("vt-home-shisha-skip"); await page.waitForFunction(()=>homeDone===false); }
         else assert.equal(await page.evaluate(()=>H.home.runHomeShisha()),false);
       }
       // 実保存APIで黄色の別セーブをLOADし、緑の旧誘いを押しても消費しない。
       await page.evaluate(()=>{H.core.state.stamina=50;H.core.saveToSlot("suien_remake_slot1");H.core.state.stamina=80;});
       await offer(page);
       const loaded = await page.evaluate(()=>{H.core.loadFromSlot("suien_remake_slot1");return structuredClone(H.core.state);});
-      await hit("home-shisha-mix"); await page.waitForFunction(()=>homeDone===false);
+      await hit("vt-home-shisha-mix"); await page.waitForFunction(()=>homeDone===false);
       assert.deepEqual(await page.evaluate(()=>structuredClone(H.core.state)),loaded);
       assert.equal(await page.evaluate(()=>H.home.runHomeShisha()),false);
-      assert.equal(await page.locator(t("home-shisha-mix")).count(),0);
+      await page.locator(t("vt-home-shisha-mix")).waitFor({ state: "detached" });
       assert.equal(loaded.owned.filter(id=>id==="home_rig_set").length,1);
-      // 単品でも選択画面・感想に「配合」と表示しない。
+      // 単品の葉の選択欄・感想に「配合」と表示しない（左上の工程名は共通の「配合」）。
       await page.evaluate(()=>{H.core.state.stamina=80;window.homeLines=[];
         __remake.vnTest.turbo=true;});
-      await offer(page); await hit("home-shisha-mix");
-      assert.doesNotMatch(await page.locator(".home-shisha-dialog").innerText(),/配合/);
-      for(let i=0;i<12;i++) await hit("home-plus-mint");
+      await offer(page); await hit("vt-home-shisha-mix");
+      await page.locator(t("vt-home-shelf")).waitFor();
+      assert.doesNotMatch(await page.locator(".vth-panel").innerText(), /配合/);
+      for(let i=0;i<12;i++) await hit("vt-home-leaf-mint");
       await page.evaluate(async()=>{const vn=await import("./js/vn/engine.js");vn.hooks.onLine=(_id,line)=>homeLines.push(line.text);__remake.vnTest.turbo=true;});
-      await hit("home-mix-ok"); await page.waitForFunction(()=>homeDone===true);
+      await hit("vt-home-mix-ok"); await page.waitForFunction(()=>homeDone===true);
       assert.doesNotMatch((await page.evaluate(()=>homeLines)).join(" "),/配合/);
       assert.match((await page.evaluate(()=>homeLines)).join(" "),/この味の感触/);
     }, options);
@@ -338,8 +412,8 @@ await suite("home-shisha", async check => {
   // 実ページの再読み込み→CONTINUEを通し、一服の前・会話中・会話後を検査する。
   // 卓上台と大会台の両方で整数Pへの繰越しを含め、保存済み消費と報酬を照合する。
   for (const [label, rig, growth, options] of [
-    ["pc", "home_rig_set", .5, {}],
-    ["touch", "home_rig_pro", .75, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
+    ["pc", "home_rig_set", .5, pc],
+    ["touch", "home_rig_pro", .75, touch],
   ]) for (const timing of ["before", "during", "after"]) {
     await check(`${label}-${timing}-dialogue-reload`, async page => {
       const hit = async id => label === "touch" ? page.locator(t(id)).tap() : page.locator(t(id)).click();
@@ -358,15 +432,15 @@ await suite("home-shisha", async check => {
         core.saveConfig(); core.save();
       }, rig);
       const before = await snapshot(page);
-      await offer(page); await hit("home-shisha-recipe");
-      await page.locator(t("home-recipe-lime_second_puff")).waitFor();
-      await hit("home-recipe-lime_second_puff");
-      await page.locator(t("home-recipe-confirm")).waitFor();
+      await offer(page); await hit("vt-home-shisha-recipe");
+      await page.locator(t("vt-home-recipe-lime_second_puff")).waitFor();
+      await hit("vt-home-recipe-lime_second_puff");
+      await page.locator(t("vt-home-recipe-confirm-ok")).waitFor();
       if (timing !== "before") {
         if (timing === "after") await page.evaluate(() => { __remake.vnTest.turbo = true; });
-        await hit("home-recipe-confirm-ok");
+        await hit("vt-home-recipe-confirm-ok");
         if (timing === "during") {
-          await page.locator("#vn.active .vn-box").waitFor();
+          await page.locator(".vt-shell[data-scene=vn] .vt-telop").waitFor();
           assert.equal(await page.evaluate(() => homeDone), null, "Reload while the home dialogue is still unfinished");
         } else await page.waitForFunction(() => homeDone === true);
       }
@@ -376,12 +450,12 @@ await suite("home-shisha", async check => {
       const savedResources = Object.fromEntries(Object.keys(before).map(key => [key, saved[key]]));
       const continueSave = async () => {
         await page.reload();
-        await page.locator(t("title-continue")).waitFor({ timeout: 30000 });
+        await page.locator('.vt-tt-ready [data-test="vt-title-continue"]:enabled').waitFor({ timeout: 30000 });
         await page.locator("#boot").waitFor({ state: "detached" });
         await page.evaluate(() => { __remake.vnTest.turbo = true; });
-        await hit("title-continue");
+        await hit("vt-title-continue");
         await page.waitForFunction(() => __remake.state?.day === 9 && __remake.state.slot === 0
-          && document.querySelector('[data-destination-selection]:not(.done)'), null, { timeout: 30000 });
+          && document.querySelector(".vt-shell[data-scene=map] .vt-pin"), null, { timeout: 30000 });
       };
       await continueSave();
       // 一日の終わりを再開した最初のCONTINUEだけ、通常の就寝回復14を受ける。
@@ -399,4 +473,4 @@ await suite("home-shisha", async check => {
       assert.equal(await page.evaluate(() => __remake.state.flags._home_shisha_day), persisted.flags._home_shisha_day);
     }, options);
   }
-});
+}, { entry: entry.href, readySelector: t("vt-title-new") });

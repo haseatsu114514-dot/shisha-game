@@ -423,7 +423,7 @@ node remake/test/continue_readiness.mjs     # 素材遅延・曲取得失敗・2
 node remake/test/vn_visual_readiness.mjs     # 遅い表情・CG表示/退場・SKIPの幕・選択で停止
 ```
 
-以下のブラウザ回帰は、原本の舞台を操作するテスト用サーバーで実行する。`--test-source-stage` は必須（[依存の準備・実行方法](../docs/tools/remake_browser_checks.md#ローカル実行)）。通常プレビューは自動ブラウザでも縦画面の写しを前面に出すため、`home_shisha.mjs` などが原本のタブをクリックしようとして、前面の写しに遮られる場合がある。プレイヤーの縦画面を確認するときは「遊び方」の通常プレビューを使う。
+以下のブラウザ回帰をまとめて実行するときは、従来の舞台を操作する検査が含まれるため、サーバーを `--test-source-stage` 付きで起動する（[依存の準備・実行方法](../docs/tools/remake_browser_checks.md#ローカル実行)）。`home_shisha.mjs` はテスト用サーバーでも縦画面を指定し、家シーシャと MENU のレシピ帳を操作する。この検査だけなら通常のプレビューでも実行できる。
 
 ```bash
 python3 remake/tools/serve_preview.py --port 8123 --test-source-stage &
