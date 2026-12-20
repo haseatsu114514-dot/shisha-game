@@ -67,44 +67,116 @@ async function chooseTemplate(panel, cs, freshPhases) {
   // Saved sessions keep their captured choices and selected legacy layout.
   const available = cs.availableHoleTemplateIds || availableHoleTemplates().map(template => template.id);
   const templates = HOLE_TEMPLATES.filter(template => available.includes(template.id) || template.id === cs.holeTemplateId);
-  let selected = templates.find((template) => template.id === cs.holeTemplateId)
+  let initial = templates.find((template) => template.id === cs.holeTemplateId)
     || templates.find((template) => template.id === DEFAULT_HOLE_TEMPLATE) || templates[0];
   const previous = lightLesson ? null : previousFoil(cs, templates.filter(template => available.includes(template.id)));
-  if (lighten && autoSkill()) selected = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || selected;
-  let recalled = !!previous && !!cs.preparation.reuseFoil;
-  if (recalled) selected = previous.template;
+  if (lighten && autoSkill()) initial = templates.find(template => template.id === LIGHT_HOLE_TEMPLATE) || initial;
+  const illustrated = craftStageEnabled() && !renewalCraft(cs);
   const redo = new Set();
+  const options = templates.map(template => ({
+    template, name: template.feel || template.label, label: templateName(template),
+    test: `hole-template-${template.id}`, recommended: lighten && template.id === LIGHT_HOLE_TEMPLATE,
+    holes: `${Object.values(template.counts).reduce((sum, n) => sum + n, 0)}穴`,
+  }));
+  if (previous) options.unshift({ template: previous.template, reuse: true, name: "前回の穴を使う", test: "hole-reuse" });
+
+  // 選択・予想・開け直す穴は共通の状態。縦では横画面の箔やボタンを組み立てない。
+  const choice = await new Promise(resolve => {
+    let render;
+    const step = panel.craftStep = {
+      id: "holes", options, redo,
+      selected: previous && cs.preparation.reuseFoil ? options[0] : options.find(option => !option.reuse && option.template === initial),
+      select(option) {
+        if (step.done) return;
+        step.selected = option;
+        redo.clear();
+        SE.good();
+        draw();
+      },
+      toggle(key) {
+        if (!step.selected.reuse || step.done) return;
+        if (!redo.delete(key)) redo.add(key);
+        previewDraw();
+      },
+      confirm() {
+        if (step.disabled || step.done) return;
+        step.done = true;
+        resolve(step.selected);
+      },
+    };
+    function draw() {
+      const { template: selected, reuse: recalled } = step.selected;
+      step.dots = ringsForTemplate(selected).flatMap((ring, i) => {
+        const saved = recalled ? previous.foil.rings[i] : null;
+        const phase = saved?.phase ?? freshPhases?.get(ring.id) ?? -Math.PI / 2;
+        return Array.from({ length: ring.targets }, (_, k) => {
+          const a = phase + k * 2 * Math.PI / ring.targets;
+          const dot = { ring, a, position: holePosition(a, ring.r) };
+          if (!saved) return dot;
+          const hole = saved.holes[k];
+          return { ...dot, key: `${i}:${k}`, depth: depthOf(hole.size), angle: hole.a,
+            test: `hole-reuse-${ring.id}-${k}`, label: `${ring.label}の穴 ${k + 1}を開け直す` };
+        });
+      });
+      previewDraw();
+    }
+    function previewDraw() {
+      const { template: selected, reuse: recalled } = step.selected;
+      step.disabled = lighten && selected.id !== LIGHT_HOLE_TEMPLATE;
+      step.coach = !lightLesson ? "" : !lighten ? "今は軽い。「普通」の配置ならそのままだ"
+        : step.disabled ? "今日は穴を多くして「軽くする」でいくぞ"
+        : "それでいこう。外周から順に、同じ加減で開けるぞ";
+      step.startLabel = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
+        : illustrated ? "穴あけを始める" : "この配置で穴あけを始める";
+      // 呼び出した穴は実際の径、開け直しと新規の目印は標準の小穴で予想する。
+      const holes = { outer: 0, middle: 0, ...selected.counts, total: Object.values(selected.counts).reduce((sum, n) => sum + n, 0) };
+      if (recalled) {
+        const sizes = { small: 0, wide: 0, large: 0, shallow: 0 };
+        for (const dot of step.dots) sizes[redo.has(dot.key) ? "small" : dot.depth]++;
+        holes.holeSizes = sizes;
+      }
+      const { warmup } = foilHeatProfile(holes);
+      // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
+      step.draw = `吸い感：${drawFeel({ ...cs, holes })}`;
+      step.heat = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
+      const forecast = drawResistance({ ...cs, holes });
+      if (panel.directCraft) Object.assign(panel.drawGauge, { current: currentDraw, forecast });
+      else updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw, forecast);
+      render?.();
+    }
+    if (!panel.directCraft) render = mountTemplate(panel, step, illustrated, lightLesson, previous);
+    draw();
+    if (autoSkill()) step.confirm();
+  });
+  SE.good();
+  cs.holeTemplateId = choice.template.id;
+  return { template: choice.template, recalled: choice.reuse ? previous.foil : null, redo };
+}
+
+function mountTemplate(panel, step, illustrated, lightLesson, previous) {
   const preview = el("div.foil.ht-preview", { role: "img", dataset: { test: "hole-preview" } });
   const counts = el("div.ht-counts", { dataset: { test: "hole-template-counts" } });
   const note = el("small.ht-note");
   const lesson = lightLesson ? el("p.ht-lesson-coach", { role: "status" }) : null;
   const drawStat = el("span.ht-draw"), heatStat = el("span.ht-heat");
   const stats = el("div.ht-description", { role: "status" }, [drawStat, heatStat]);
-  const illustrated = craftStageEnabled() && !renewalCraft(cs);
-  const choices = templates.map((template) => {
-    // 大きく「軽くする／普通／重くする」、下に小さく穴の数（初心者は吸いの重さで選べる・2026-12-09 オーナー指示）
-    const button = el("button.btn.ht-option", { "aria-label": templateName(template), dataset: {
-      test: `hole-template-${template.id}`, recommended: String(lighten && template.id === LIGHT_HOLE_TEMPLATE),
-      holes: `${Object.values(template.counts).reduce((sum, n) => sum + n, 0)}穴`,
-    } }, [
+  const choices = step.options.map(option => {
+    const { template, name, test, recommended, holes } = option;
+    const button = option.reuse ? el("button.btn.ghost.small.hole-reuse", {
+      type: "button", text: name, dataset: { test },
+    }) : el("button.btn.ht-option", { "aria-label": option.label, dataset: { test, recommended: String(recommended), holes } }, [
       illustrated ? holePatternMark(ringsForTemplate(template)) : null,
-      el("span.btn-label", { text: template.feel || template.label }),
+      el("span.btn-label", { text: name }),
       template.feel ? el("small.ht-option-holes", { text: template.label }) : null,
     ]);
-    button.addEventListener("click", () => {
-      selected = template; recalled = false; redo.clear(); SE.good(); draw();
-    });
+    button.addEventListener("click", () => step.select(option));
     return button;
   });
   const startLabel = el("span.btn-label");
   const start = el("button.btn.primary", { dataset: { test: "hole-start" } }, [startLabel]);
-  const reuse = previous ? el("button.btn.ghost.small.hole-reuse", {
-    type: "button", text: "前回の穴を使う", dataset: { test: "hole-reuse" },
-  }) : null;
-  reuse?.addEventListener("click", () => {
-    selected = previous.template; recalled = true; redo.clear(); SE.good(); draw();
-  });
+  start.addEventListener("click", step.confirm);
   const editHint = previous ? el("small.hole-reuse-hint", { text: "そのまま使うか、開け直す穴だけ選べる。" }) : null;
+  const cards = previous ? [choices[0], editHint, ...choices.slice(1)] : choices;
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
@@ -115,20 +187,23 @@ async function chooseTemplate(panel, cs, freshPhases) {
   panel.append(el(illustrated ? "div.holes.hole-chooser" : "div.holes", [
     el("div.hr-stage", [preview]),
     el("div.ht-side", illustrated ? [
-      el("div.hole-chooser-scroll", [title, reuse, editHint, ...choices, stats, lesson, help]), start,
-    ] : [title, reuse, editHint, ...choices, counts, stats, lesson, help, note, start]),
+      el("div.hole-chooser-scroll", [title, ...cards, stats, lesson, help]), start,
+    ] : [title, ...cards, counts, stats, lesson, help, note, start]),
   ]));
-  function updateStart() {
-    if (lesson) {
-      start.disabled = lighten && selected.id !== LIGHT_HOLE_TEMPLATE;
-      lesson.textContent = !lighten ? "今は軽い。「普通」の配置ならそのままだ"
-        : start.disabled ? "今日は穴を多くして「軽くする」でいくぞ"
-        : "それでいこう。外周から順に、同じ加減で開けるぞ";
-    }
-    startLabel.textContent = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
-      : illustrated ? "穴あけを始める" : "この配置で穴あけを始める";
-  }
-  function draw() {
+  let previewDots;
+  return () => {
+    start.disabled = step.disabled;
+    startLabel.textContent = step.startLabel;
+    if (lesson) lesson.textContent = step.coach;
+    drawStat.textContent = step.draw;
+    heatStat.textContent = step.heat;
+    if (previewDots === step.dots) return;
+    previewDots = step.dots;
+    const { template: selected, reuse: recalled } = step.selected;
+    choices.forEach((button, i) => button.setAttribute("aria-pressed", String(step.options[i] === step.selected)));
+    if (editHint) editHint.hidden = !recalled;
+    counts.textContent = templateCountsLabel(selected);
+    note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
     const plane = el("div.foil-target-plane");
     preview.replaceChildren(foilSurface(), plane);
     preview.setAttribute("role", recalled ? "group" : "img");
@@ -136,69 +211,26 @@ async function chooseTemplate(panel, cs, freshPhases) {
     RINGS.forEach((ring) => plane.append(el("div.foil-ring", {
       style: { width: `${ring.r * 100}%`, height: `${ring.r * 100}%`, opacity: selected.counts[ring.id] ? "1" : ".2" },
     })));
-    ringsForTemplate(selected).forEach((ring, i) => {
-      for (let k = 0; k < ring.targets; k++) {
-        if (!recalled) {
-          const a = (freshPhases?.get(ring.id) ?? -Math.PI / 2) + k * 2 * Math.PI / ring.targets;
-          plane.append(el("i.foil-marker.planned", { style: holePosition(a, ring.r), dataset: { ring: ring.id } }));
-          continue;
-        }
-        const savedRing = previous.foil.rings[i];
-        const hole = savedRing.holes[k], key = `${i}:${k}`;
-        const target = savedRing.phase + k * 2 * Math.PI / ring.targets;
-        const width = 10; // 盤に対するボタンの幅（%）
-        const button = el("button.foil-reuse-dot", {
-          type: "button", style: { ...holePosition(target, ring.r), width: `${width}%`, height: `${width}%` },
-          "aria-pressed": "false",
-          "aria-label": `${ring.label}の穴 ${k + 1}を開け直す`, dataset: { test: `hole-reuse-${ring.id}-${k}` },
-        }, [el(`i.foil-hole.${depthOf(hole.size)}`, { style: {
-          left: `${50 + (Math.cos(hole.a) - Math.cos(target)) * ring.r * 5000 / width}%`,
-          top: `${50 + (Math.sin(hole.a) - Math.sin(target)) * ring.r * 5000 / width}%`,
-        } })]);
-        button.addEventListener("click", () => {
-          if (redo.has(key)) redo.delete(key);
-          else redo.add(key);
-          button.setAttribute("aria-pressed", String(redo.has(key)));
-          updateStart();
-          previewDraw();
-        });
-        plane.append(button);
+    for (const dot of step.dots) {
+      if (!recalled) {
+        plane.append(el("i.foil-marker.planned", { style: dot.position, dataset: { ring: dot.ring.id } }));
+        continue;
       }
-    });
-    choices.forEach((button, i) => button.setAttribute("aria-pressed", String(!recalled && templates[i] === selected)));
-    reuse?.setAttribute("aria-pressed", String(recalled));
-    if (editHint) editHint.hidden = !recalled;
-    updateStart();
-    counts.textContent = templateCountsLabel(selected);
-    note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
-    previewDraw();
-  }
-  function previewDraw() {
-    // 呼び出した穴は実際の径、開け直しと新規の目印は標準の小穴で予想する。
-    const holes = { outer: 0, middle: 0, ...selected.counts, total: Object.values(selected.counts).reduce((sum, n) => sum + n, 0) };
-    if (recalled) {
-      const sizes = { small: 0, wide: 0, large: 0, shallow: 0 };
-      previous.foil.rings.forEach((ring, i) => ring.holes.forEach(hole => {
-        const depth = redo.has(`${i}:${hole.k}`) ? "small" : depthOf(hole.size);
-        sizes[depth]++;
-      }));
-      holes.holeSizes = sizes;
+      const width = 10; // 盤に対するボタンの幅（%）
+      const button = el("button.foil-reuse-dot", {
+        type: "button", style: { ...dot.position, width: `${width}%`, height: `${width}%` },
+        "aria-pressed": "false", "aria-label": dot.label, dataset: { test: dot.test },
+      }, [el(`i.foil-hole.${dot.depth}`, { style: {
+        left: `${50 + (Math.cos(dot.angle) - Math.cos(dot.a)) * dot.ring.r * 5000 / width}%`,
+        top: `${50 + (Math.sin(dot.angle) - Math.sin(dot.a)) * dot.ring.r * 5000 / width}%`,
+      } })]);
+      button.addEventListener("click", () => {
+        step.toggle(dot.key);
+        button.setAttribute("aria-pressed", String(step.redo.has(dot.key)));
+      });
+      plane.append(button);
     }
-    const { warmup } = foilHeatProfile(holes);
-    // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
-    drawStat.textContent = `吸い感：${drawFeel({ ...cs, holes })}`;
-    heatStat.textContent = `熱：${warmup > 1.015 ? "上がりやすい" : warmup < .985 ? "上がりにくい" : "標準"}`;
-    updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw,
-      drawResistance({ ...cs, holes }));
-  }
-  draw();
-  await new Promise((resolve) => {
-    start.addEventListener("click", resolve, { once: true });
-    if (autoSkill()) start.click();
-  });
-  SE.good();
-  cs.holeTemplateId = selected.id;
-  return { template: selected, recalled: recalled ? previous.foil : null, redo };
+  };
 }
 
 // 毎フレーム動く部分は、値が変わった時だけ書く。同じ値でも DOM へ書くと、ページ全体の見た目の再計算が毎フレーム走って重くなる（CRN・穴あけの重さ）
@@ -222,7 +254,7 @@ export async function runHoles(cs) {
   const root = benchRoot(cs);
   const isCurrent = () => gameState === owner && benchRoot(cs) === root;
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
-  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、針がリング上を回り続ける", { brief: "穴の配置を選んでから、穴あけを始める" });
+  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、針がリング上を回り続ける", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
   // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
   const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));

@@ -755,7 +755,7 @@ const SCENES = [
     { id: "21-craft-water", step: "water", label: "水入れ", module: "./js/craft/water-view.js", fn: "stepWater" },
     { id: "22-craft-mix", step: "mix", label: "配合", module: "./js/craft/steps.js", fn: "stepMix", short: true },
     { id: "23-craft-pack", step: "pack", label: "詰め方", module: "./js/craft/steps.js", fn: "stepPack", short: true },
-    { id: "24-craft-holes", step: "holes", label: "穴あけ", module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true } },
+    { id: "24-craft-holes", step: "holes", label: "穴あけ", module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true }, short: true },
     { id: "25-craft-coal", step: "coal-count", label: "炭の置き方", module: "./js/craft/steps.js", fn: "stepPlace", mode: "home", short: true },
     { id: "25-craft-heat", step: "heat", label: "炭焼き", module: "./js/craft/heat.js", fn: "runHeat", short: true },
     { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer", short: true },
@@ -780,6 +780,17 @@ const SCENES = [
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
   } })),
+  { id: "24-craft-holes-reuse", title: "シーシャ作り：前回の穴を開け直す", short: true, run: async (page, shoot) => {
+    const holes = Array.from({ length: 12 }, (_, k) => ({ k, a: k * Math.PI / 6, d: 0, size: k ? 1 : 1.7, kind: "perfect" }));
+    const foil = { templateId: "outer12", elapsed: 10, rings: [{ phase: 0, holes }] };
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal",
+      setup: { foilOptIn: true, preparation: { previous: { foil } } } });
+    await page.locator(t("vt-hole-reuse")).tap();
+    await page.locator('.vtc-redo[data-live="hole-reuse-outer-0"]').tap();
+    await page.locator('.vtc-redo[aria-pressed="true"]').waitFor();
+    await settle(page);
+    await shoot("redo", "前回の穴を使い、外周の1穴だけ開け直す");
+  } },
   { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", run: async (page, shoot) => {
     // 結果の札は自動運転だと120msで自動で閉じてしまうので、「次へ」ボタンを無効化して表示を保つ（中身は本物）
     await page.evaluate(() => {

@@ -5329,6 +5329,45 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(".toast.water-level").count(), 0, "there is no water commentary after confirmation");
   }, { ...TALL, pageEntry: entry });
 
+  await check("craft-holes-reuse-in-the-shell", async page => {
+    await waitScene(page, "title");
+    const holes = Array.from({ length: 12 }, (_, k) => ({ k, a: k * Math.PI / 6, d: 0, size: k ? 1 : 1.7, kind: "perfect" }));
+    const foil = { templateId: "outer12", elapsed: 10, rings: [{ phase: 0, holes }] };
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal",
+      setup: { foilOptIn: true, preparation: { previous: { foil } } } });
+    await waitScene(page, "craft");
+    const reuse = page.locator(t("vt-hole-reuse")), start = page.locator(t("vt-holes-start"));
+    const first = page.locator('.vtc-redo[data-live="hole-reuse-outer-0"]');
+    await reuse.tap();
+    assert.equal(await reuse.getAttribute("aria-pressed"), "true");
+    assert.equal(await start.getAttribute("aria-label"), "この配置で進む");
+    assert.equal(await page.locator(".vtc-redo").count(), 12);
+    assert.equal(await first.getAttribute("data-depth"), "large");
+    const gauge = page.locator(".vtc > .draw-feel-gauge");
+    const reusedForecast = await gauge.getAttribute("data-forecast");
+    await first.tap();
+    assert.equal(await first.getAttribute("aria-pressed"), "true");
+    assert.equal(await start.getAttribute("aria-label"), "選んだ穴を開け直す");
+    assert.equal(await gauge.getAttribute("data-forecast"), "1.5", "redo forecasts a standard hole");
+    await first.tap();
+    assert.equal(await start.getAttribute("aria-label"), "この配置で進む");
+    assert.equal(await gauge.getAttribute("data-forecast"), reusedForecast);
+    assert.notEqual(reusedForecast, "1.5");
+    await first.tap();
+    await page.locator(t("vt-hole-template-outer12-middle12")).tap();
+    assert.equal(await page.locator(".vtc-redo").count(), 0);
+    assert.equal(await page.locator(".vtc-todo").count(), 24);
+    await reuse.tap();
+    assert.equal(await first.getAttribute("aria-pressed"), "false", "choosing another template clears redo");
+    await first.tap();
+    await assertStageParked(page);
+    assert.equal(await page.locator("#screen .bench-panel > *, #screen .draw-feel-gauge, #screen .draw-weight-preview").count(), 0);
+    await start.tap();
+    await page.waitForFunction(() => document.querySelectorAll(".vtc-foil-marks .vtc-hole").length === 11);
+    assert.equal(await page.locator(".vtc-redo").count(), 0);
+    assert.equal(await page.evaluate(() => window.vtCraft.holeTemplateId), "outer12");
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("craft-holes-in-the-shell", async (page) => {
     // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編の「穴を開ける」へ押し始めと離すを中継。
     // 押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）、桜井版の「次のリングへ」「結果へ」、結果の札まで外枠で進める
@@ -5363,14 +5402,20 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
-    // 配置選び: 本編の札を写し、決定で本編の「穴あけを始める」へ
+    // 配置選びは本編の選択状態から直接描き、決定後も同じ針と配置で遊ぶ。
     await page.locator(`${t("vt-holes-start")}:not([disabled])`).waitFor();
-    const choose = await page.evaluate(() => ({
-      shell: [...document.querySelectorAll(".vtc-ht-card")].map((card) => [card.dataset.live, card.getAttribute("aria-pressed")]),
-      live: [...document.querySelectorAll("#screen .ht-option")].map((node) => [node.dataset.test, node.getAttribute("aria-pressed")]),
-      planned: document.querySelectorAll(".vtc-foil-marks .vtc-todo").length, liveDots: document.querySelectorAll("#screen .ht-preview .foil-marker.planned").length,
-      coach: document.querySelector(".vtc-say-text").textContent, now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step,
-    }));
+    await assertStageParked(page);
+    assert.equal(await page.locator("#screen .bench-panel > *, #screen .draw-feel-gauge, #screen .draw-weight-preview").count(), 0, "no hidden hole chooser or gauge");
+    const choose = await page.evaluate(() => {
+      const step = document.querySelector("#screen .bench-panel").craftStep;
+      return {
+        shell: [...document.querySelectorAll(".vtc-ht-card")].map((card) => [card.dataset.live, card.getAttribute("aria-pressed")]),
+        live: step.options.map(item => [item.test, String(step.selected === item)]),
+        planned: document.querySelectorAll(".vtc-foil-marks .vtc-todo").length,
+        liveDots: Object.values(step.selected.template.counts).reduce((sum, n) => sum + n, 0),
+        coach: document.querySelector(".vtc-say-text").textContent, now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step,
+      };
+    });
     assert(choose.shell.length > 0, JSON.stringify(choose));
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
@@ -5423,8 +5468,8 @@ await suite(suiteName, async (runCheck) => {
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     // 説明中も外枠の決定ボタンは押せる見た目なので、本編側の操作再開も確認する。
-    await page.locator('#screen .bench[data-help-paused="false"] .bench-panel:not([inert]) [data-test="hole-start"]:enabled')
-      .waitFor({ state: "attached" });
+    await page.locator('#screen .bench[data-help-paused="false"] .bench-panel:not([inert])').waitFor({ state: "attached" });
+    await page.waitForFunction(() => document.querySelector("#screen .bench-panel").craftStep?.disabled === false);
     await page.locator(`${t("vt-holes-start")}:not([disabled])`).waitFor();
     const pause = async () => page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
     await page.locator(t("vt-holes-start")).tap();
@@ -5561,7 +5606,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.vtStepDone === true || window.vtCraftError);
     const res = await page.evaluate(() => window.vtCraftError || { total: window.vtCraft.holes.total, score: typeof window.vtCraft.holes.score, template: window.vtCraft.holes.templateId });
     assert.deepEqual(res, { total: 24, score: "number", template: "outer12-middle12" });
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("craft-heat-loading-keeps-the-rotate-hint-hidden", async (page) => {
     await waitScene(page, "title");
