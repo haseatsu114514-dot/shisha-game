@@ -153,35 +153,50 @@ function compatiblePair(bowl, hms) {
   return !(isSuyakiBowl(bowl) && hms === "tanukish_lid");
 }
 
-/** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
-export function pickEquipment(panel, cs, type, showComparison = modal) {
+/** 装備の選択肢と比較の内容。縦の持ち物と横の機材選びは同じ所持品と対応判定を使う。 */
+export function equipmentChoices(cs, type) {
   cs = { ...cs, foilOptIn: true };
   const label = equipmentSlots[type], currentId = cs.equip[type];
   const owned = type === "charcoal" ? (hasCoalTraining(state.flags) ? coalChoices() : ["flat_charcoal"]).map(id => DB.equipById[id]).filter(Boolean)
     : state.owned.map(id => DB.equipById[id]).filter(e => e?.type === type);
   const compatible = e => type === "bowl" ? compatiblePair(e.id, cs.equip.hms)
     : type !== "hms" || compatiblePair(cs.equip.bowl, e.id);
-  const preview = el("div", [equipmentPreview(cs)]);
-  panel.append(preview);
-  panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
-    onclick: () => {
-      const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces)])));
-      showComparison({ title: `${label}を見比べる`, className: "flavor-guide-dialog", body: el("div", [list, el("div.equipment-compare-set", [equipmentPreview(cs)])]),
-        options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
-    },
-  }));
-  return choose(panel, owned.map((e) => {
+  const options = owned.map((e) => {
     const disabled = !compatible(e);
     const guide = equipmentUse(e);
-    const art = equipmentProductArt(e.id, 96);
     const family = equipmentFamilyName(e);
     const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
     return {
-      value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", [art]),
+      value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family,
       desc: type === "charcoal" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
       disabled, badge: disabled ? (type === "bowl" ? "装備中のHMDに非対応" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
       auto: !disabled && e.id === currentId,
     };
+  });
+  const details = ({ create = el, guide = el, showArt = true } = {}) => {
+    const list = create("div.equipment-compare-list", owned.map(item => create("section", [
+      create("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces, guide),
+    ])));
+    return create("div", [list, create("div.equipment-compare-set", [equipmentPreview(cs, { create, showArt })])]);
+  };
+  return { owned, options, title: `${label}を見比べる`, details };
+}
+
+/** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
+export function pickEquipment(panel, cs, type, showComparison = modal) {
+  cs = { ...cs, foilOptIn: true };
+  const { options, title, details } = equipmentChoices(cs, type);
+  const preview = el("div", [equipmentPreview(cs)]);
+  panel.append(preview);
+  panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
+    onclick: () => {
+      showComparison({ title, className: "flavor-guide-dialog", body: details(),
+        options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
+    },
+  }));
+  return choose(panel, options.map(option => {
+    const art = equipmentProductArt(option.value, 96);
+    return { ...option, mark: art && el("i.opt-art", [art]) };
   }), { automatic: false, onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
 }
 
@@ -254,15 +269,11 @@ export function evaluateMix(cs) {
   const candidate = recipeForMix(mix);
   const recipe = recipeUnlocked(state, candidate) && ratioFit(candidate, mix)?.level === "found" ? candidate : null;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
-  if (growthLesson(state, "M-W6") && cardamom > 0 && cardamom / total <= .2) {
+  if (state.flags?._sumi_cardamom_learned === true && cardamom > 0 && cardamom / total <= .2) {
     score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");
   }
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
     score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
-  }
-  const tea = flavorFamilyGrams(mix, "black_tea") / total;
-  if (total > 0 && growthLesson(state, "M-B5") && tea >= .1 && tea <= .2) {
-    score += LESSON_TUNING.mix; notes.push("ブラックティーを一割。全体の1〜2割で合わせた");
   }
   if (ids.length === 1 && cs.singleStyle === true && growthLesson(state,"M-S2")) {
     const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : state,mix,DB.flavorById);
@@ -659,7 +670,7 @@ export async function stepMix(cs) {
   // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
   // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
   const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
-  if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
+  if (tournamentFind) toast(`📖 ${r ? "レシピ帳に書き加えた" : "配合の勘で発見"}「${tournamentFind.name}」`, { kind: "good", se: "page" });
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }

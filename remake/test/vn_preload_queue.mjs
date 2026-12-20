@@ -30,8 +30,8 @@ function imageStub() {
   return { FakeImage, started, active, finish };
 }
 
-async function loadData(Image) {
-  const context = vm.createContext({ console, AbortController, setTimeout, clearTimeout, Image, fetch: async () => { throw new Error("no fetch"); } });
+async function loadData(Image, connection) {
+  const context = vm.createContext({ console, AbortController, setTimeout, clearTimeout, Image, navigator: { connection }, fetch: async () => { throw new Error("no fetch"); } });
   const modules = new Map();
   const load = (filename) => {
     if (!modules.has(filename)) modules.set(filename, new vm.SourceTextModule(fs.readFileSync(filename, "utf8"), { context, identifier: filename }));
@@ -44,6 +44,25 @@ async function loadData(Image) {
 }
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+{
+  const { FakeImage, started, finish } = imageStub();
+  const connection = { saveData: false };
+  const { preload } = await loadData(FakeImage, connection);
+  await preload(["in-flight", "queued"], 0);
+  connection.saveData = true;
+  finish("in-flight");
+  await preload(["future"], 0);
+  assert.deepEqual(started, ["in-flight"], "省データでは残りの列も新しい先読みも止める");
+  const foreground = preload(["now", "portrait"], 100);
+  assert.deepEqual(started, ["in-flight", "now", "portrait"], "表示に使う絵は並列で読む");
+  finish("now"); finish("portrait");
+  await foreground;
+  connection.saveData = false;
+  await preload(["future"], 0);
+  assert.deepEqual(started, ["in-flight", "now", "portrait", "future"]);
+  finish("future");
+}
 
 {
   const { FakeImage, started, active, finish } = imageStub();

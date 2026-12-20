@@ -72,6 +72,23 @@ const log = [];
 const LOG_LIMIT = 300;
 const RELOAD_LOG_KEY = "suien_remake_reload_log";
 let dom = null;
+// 縦専用では #vn に表示部品を作らない。会話の進行と一緒に現在のページ・立ち絵等を保持し、
+// 縦の会話画面が出ている間だけ更新を通知する。LOG・演出から戻った時も同じページを描ける。
+export const dialogueView = () => dom?.view || null;
+function setNext(visible) {
+  if (dom.direct) {
+    dom.view.next = visible;
+    dom.view.changed?.();
+  } else dom.next.classList.toggle("show", visible);
+}
+function clearPortraits() {
+  if (dom.direct) dom.view.actors.clear();
+  else dom.portraits.replaceChildren();
+}
+function hidePortraitCg() {
+  if (dom.direct) dom.view.portraitCg = null;
+  else delete dom.cg.dataset.portraitCg;
+}
 let nameFit = null;
 let cutin = null; // 会話カットイン（はじめの顔の帯。#2990・2026-11-20 再設計 CCR）
 let settingsReady = null;
@@ -173,7 +190,7 @@ function buildDom() {
   settingsReady = import("../scenes/title.js").then(module => { openVnConfig = module.openConfig; });
   const host = layers.vn;
   const direct = portraitOnly();
-  dom = {
+  dom = direct ? { direct, view: { actors: new Map() } } : {
     effect: el("div.vn-effect"),
     cg: el("div.vn-cg"),
     portraits: el("div.vn-portraits"),
@@ -183,12 +200,11 @@ function buildDom() {
     inner: el("div.vn-inner", { hidden: true, "aria-live": "polite", "aria-label": "ひよりの本心（はじめには聞こえない）" }),
     next: el("div.vn-next", { text: "▼" }),
     choices: el("div.vn-choices"),
-    // 縦だけの時は LOG の部品を作らない（縦の外枠が dialogueLog() の中身から描く・#5702）
-    log: direct ? null : el("div.vn-log"),
+    log: el("div.vn-log"),
     direct,
   };
-  dom.box = el("div.vn-box", [dom.name, dom.text, dom.inner, dom.next]);
   if (!dom.direct) {
+    dom.box = el("div.vn-box", [dom.name, dom.text, dom.inner, dom.next]);
     dom.controls = el("div.vn-controls");
     const ctl = (label, fn, test) => el("button.vn-ctl", { text: label, dataset: { test }, onclick: (e) => { e.stopPropagation(); fn(); } });
     dom.autoBtn = ctl("AUTO", () => setAuto(!autoMode), "vn-auto");
@@ -196,10 +212,13 @@ function buildDom() {
     dom.autoBtn.setAttribute("aria-pressed", "false");
     dom.skipBtn.setAttribute("aria-pressed", "false");
     dom.controls.append(ctl("LOG", openLog, "vn-log"), dom.autoBtn, dom.skipBtn, ctl("設定", openSettings, "vn-config"));
+    host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, dom.controls, dom.log);
+    nameFit = createNameFit(dom.name);
   }
-  host.replaceChildren(dom.effect, dom.cg, dom.portraits, dom.cutin, dom.box, dom.choices, ...(dom.controls ? [dom.controls] : []), ...(dom.log ? [dom.log] : []));
-  cutin = createConversationCutin(dom.cutin, { sound: (name) => SE[name]?.() });
-  if (!dom.direct) nameFit = createNameFit(dom.name);
+  cutin = createConversationCutin(dom.cutin, {
+    sound: (name) => SE[name]?.(),
+    present: direct ? parts => { dom.view.cutin = parts; dom.view.changed?.(); } : null,
+  });
   if (!dom.direct) host.addEventListener("pointerup", (e) => {
     if (!running || logView || e.target.closest(".vn-ctl, .vn-choices, .vn-log")) return;
     if (performance.now() < running.openLockUntil) return;
@@ -215,7 +234,7 @@ function buildDom() {
     }
     if (e.key === "Control") { setSkip(true); return; }
     if (running.waitingChoice) {
-      const choices = [...dom.choices.querySelectorAll('.vn-choice:not([aria-disabled="true"])')];
+      const choices = dom.direct ? [] : [...dom.choices.querySelectorAll('.vn-choice:not([aria-disabled="true"])')];
       // 本文を送るつもりで連打した Enter/Space が、出たばかりの選択肢（先頭にフォーカス）を押さないように（#3556）。
       // 押しっぱなしの連続入力はいつでも、出た直後の短い間は、ほかの操作（矢印・SKIP など）をしていない限り受け付けない。
       const sendKey = e.key === "Enter" || e.key === " ";
@@ -234,9 +253,11 @@ function buildDom() {
         if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
           e.preventDefault();
           swipe.move(e.key === "ArrowRight" ? 1 : -1); // 音と題名の札は onMove が更新する
-          swipe.confirm.focus();
+          swipe.confirm?.focus();
         } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
-          e.preventDefault(); swipe.confirm.click();
+          e.preventDefault();
+          if (dom.direct) swipe.pick();
+          else swipe.confirm.click();
         }
         return;
       }
@@ -308,6 +329,7 @@ function setAuto(v) {
   autoMode = v;
   dom?.autoBtn?.classList.toggle("on", v);
   dom?.autoBtn?.setAttribute("aria-pressed", String(v));
+  dom?.view?.changed?.();
   clearTimeout(autoTimer);
   if (v) kickAuto();
 }
@@ -453,27 +475,31 @@ export function play(idOrDlg, opts = {}) {
       spoken: new Set(),
     };
     autoFxGap = 0;
-    delete dom.cg.dataset.portraitCg;
+    hidePortraitCg();
     cutin?.clear();
     hideLog();
-    dom.portraits.replaceChildren();
-    dom.choices.replaceChildren();
+    clearPortraits();
     dropPosterShelf();
     setChoicePrompt("");
-    dom.text.innerHTML = "";
-    dom.next.classList.remove("show");
-    dom.inner.replaceChildren();
-    dom.inner.hidden = true;
-    dom.box.classList.remove("has-inner");
+    if (dom.direct) {
+      Object.assign(dom.view, { name: "", kind: "narration", page: null, diagram: null, scent: null, cg: null });
+    } else {
+      dom.choices.replaceChildren();
+      dom.text.innerHTML = "";
+      dom.inner.replaceChildren();
+      dom.inner.hidden = true;
+      dom.box.classList.remove("has-inner");
+      dom.name.textContent = "";
+      dom.name.classList.remove("show");
+    }
+    setNext(false);
     hideShishaDiagram(); // 前の場面やLOAD前の図解を残さない（#1128）
     setCinemaScreen(null); // 映画館のスクリーンは、screen 行が来るまで作品の代表の場面を流す（#4484・BGU18）
-    dom.name.textContent = "";
-    dom.name.classList.remove("show");
     const meta = dlg.metadata || {};
     const bg = opts.bg || meta.bg;
     const portraitsReady = firstPortraits(dlg);
     const bgReady = bg ? sceneSetBg(bg, portraitsReady, opts.unscaledBgWait) : Promise.resolve();
-    dom.effect.dataset.effect = meta.effect || "";
+    if (!dom.direct) dom.effect.dataset.effect = meta.effect || "";
     // #2447 item10: metadata.lift_scene_props の場面だけ、背景の台（卓上・床）を本文ボックスの
     // 上辺まで持ち上げて、下半分が会話ウィンドウに隠れないようにする。既定の家の場面には付けない。
     document.body.classList.toggle("vn-lift-props", !!meta.lift_scene_props);
@@ -660,15 +686,18 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("active");
   hideLog();
   document.body.classList.remove("in-vn", "vn-open", "vn-lift-props");
-  delete dom.cg.dataset.portraitCg;
-  dom.cg.classList.remove("show");
-  releaseCg();
-  dom.portraits.replaceChildren();
+  hidePortraitCg();
+  if (dom.direct) Object.assign(dom.view, { cg: null, diagram: null, scent: null });
+  else {
+    dom.cg.classList.remove("show");
+    releaseCg();
+  }
+  clearPortraits();
   cutin?.clear();
   hideShishaDiagram(); // 会話終了（SKIP/キャンセル含む）で図解を片付ける（#1128）
   dropPosterShelf(); // 縦画面の上の絵へ移したポスター棚も残さない
   setCinemaScreen(null, { redraw: false }); // 紙芝居の場面は会話の中だけ。次に映画館を描く時は代表の場面から
-  dom.effect.dataset.effect = "";
+  if (!dom.direct) dom.effect.dataset.effect = "";
   layers.vn.classList.remove("sepia", "flashback");
   // SKIPは会話が終わっても解除しない（場面をまたいで保持する。#3558 項目7・オーナー決定 2026-11-25）
   releaseDuck(r);
@@ -705,7 +734,7 @@ function next() {
   // BGMの息継ぎは、その行を読み終えて次へ進むところで戻す。すぐ次の台詞行も duck なら下げたまま渡す（戻して下げ直すと音量が波打つ）。
   if (!r.queue[0]?.duck || r.queue[0].type) releaseDuck(r);
   // 読み終えた行の合図を、次の行の画像待ち・制御行へ持ち越さない。
-  dom.next.classList.remove("show");
+  setNext(false);
   r.pages = null;
   // 制御行はまとめて処理し、表示する台詞行に着いたら止まる
   for (;;) {
@@ -714,7 +743,7 @@ function next() {
     const type = line.type || "";
     if (type === "romance_hesitation") { resumeRomanceHesitation(line.action); return; }
     if (type === "romance_memory") {
-      dom.portraits.replaceChildren(); r.slots = {};
+      clearPortraits(); r.slots = {};
       continue;
     }
     if (!type) return introThenShow(line);
@@ -793,9 +822,12 @@ function next() {
       return;
     }
     if (type === "hide_portrait") {
-      dom.portraits.querySelector(`img[data-speaker="${line.char_id}"]`)?.remove();
+      if (dom.direct) { dom.view.actors.delete(line.char_id); dom.view.changed?.(); }
+      else {
+        dom.portraits.querySelector(`img[data-speaker="${line.char_id}"]`)?.remove();
+        layoutPortraits();
+      }
       delete r.slots[line.char_id];
-      layoutPortraits();
       continue;
     }
     if (type === "buy_keepsake") {
@@ -804,10 +836,14 @@ function next() {
       continue;
     }
     if (type === "hide_cg") {
-      delete dom.cg.dataset.portraitCg;
+      hidePortraitCg();
+      if (dom.direct) {
+        if (!line.portrait_only) dom.view.cg = null;
+        dom.view.changed?.();
+      }
       if (line.portrait_only) continue;
       r.ready = false;
-      dom.cg.classList.remove("show", "cg-focus-window", "cg-focus-sketch-cat", "cg-focus-sketch-blank");
+      dom.cg?.classList.remove("show", "cg-focus-window", "cg-focus-sketch-cat", "cg-focus-sketch-blank");
       visualSettled(dom.cg).then(() => { releaseCg(); if (running === r) { r.ready = true; next(); } });
       return;
     }
@@ -832,7 +868,7 @@ function next() {
     // 一服の「間」（KMR11）: 口元から煙を吐き、煙が顔の前に広がるまで短く待ってから次の行へ（晴れると表情が変わっている）。
     // 早送り中は煙も間も出さない
     if (type === "fx" && line.id === "exhale") {
-      const hold = skipMode || vnTest.turbo ? 0 : vnBreath(line, { host: layers.vn, portraits: dom.portraits });
+      const hold = dom.direct || skipMode || vnTest.turbo ? 0 : vnBreath(line, { host: layers.vn, portraits: dom.portraits });
       if (!hold) continue;
       r.ready = false;
       sleep(hold).then(() => { if (running === r) { r.ready = true; next(); } });
@@ -852,7 +888,7 @@ function jumpTo(id) {
   running.branches = target.branches || {};
   running.context = sceneContext(target);
   if (target.metadata?.clear_portraits) {
-    dom.portraits.replaceChildren();
+    clearPortraits();
     running.slots = {};
   }
   running.visited.push(id);
@@ -940,6 +976,7 @@ function runFx(line) {
   else if (id === "flashback") layers.vn.classList.add("flashback");
   else if (id === "flashback_off") layers.vn.classList.remove("flashback");
   else if (id === "scent") scent(line.color || "#e8c27a", line.color2 || line.color || "#b8743a");
+  else if (dom.direct) return; // 以降は横の一枚絵専用の寄り引き
   // #1076: 完成CGの窓辺へ短く視線を寄せる／全景へ戻す。SKIP中・低減モーションではカメラを動かさない。
   else if (id === "cg_focus_window") { if (!skipMode && !reducedMotion()) dom.cg.classList.add("cg-focus-window"); }
   else if (id === "cg_focus_reset") dom.cg.classList.remove("cg-focus-window");
@@ -950,6 +987,14 @@ function runFx(line) {
 }
 
 function scent(c1, c2) {
+  if (dom.direct) {
+    const puff = dom.view.scent = { c1, c2 };
+    dom.view.changed?.();
+    setTimeout(() => {
+      if (dom.view.scent === puff) { dom.view.scent = null; dom.view.changed?.(); }
+    }, 4200);
+    return;
+  }
   const puff = el("div.vn-scent", { style: { "--c1": c1, "--c2": c2 } });
   layers.vn.append(puff);
   setTimeout(() => puff.remove(), 4200);
@@ -962,11 +1007,13 @@ async function showPortraitCg(id) {
   if (!target) return; // 未登録・画像未着地の縦スチルは黙って飛ばす（立ち絵・表情を維持）
   const url = document.documentElement.dataset.vt === "on" ? target : null;
   if (url && !await waitSceneAssets(imageReady(url, 15000), r)) return;
-  if (running === r) dom.cg.dataset.portraitCg = id;
+  if (running !== r) return;
+  if (dom.direct) { dom.view.portraitCg = { id, url: target, tall: true }; dom.view.changed?.(); }
+  else dom.cg.dataset.portraitCg = id;
 }
 
 async function showCg(id, effect = "") {
-  delete dom.cg.dataset.portraitCg;
+  hidePortraitCg();
   const r = running;
   // 縦の一枚絵は横版の取得を待たない。縦版が読めない時だけ横版を使う。
   const portrait = sceneStill(id);
@@ -981,6 +1028,11 @@ async function showCg(id, effect = "") {
   // effect:"cheki": シャッター→フラッシュ→フィルムが出てきて現像されたところで、同じ位置にCGを置く
   const place = (instant) => {
     if (running !== r) return;
+    if (dom.direct) {
+      dom.view.cg = { id, url, tall: url === portrait };
+      dom.view.changed?.();
+      return;
+    }
     if (portrait && url !== portrait) dom.cg.dataset.wideFallback = id;
     else delete dom.cg.dataset.wideFallback;
     dom.cg.dataset.cg = id;
@@ -991,7 +1043,7 @@ async function showCg(id, effect = "") {
   };
   if (effect === "cheki" && !vnTest.turbo) await chekiShot(url, () => place(true));
   if (running !== r) return;
-  if (!dom.cg.classList.contains("show") || dom.cg.dataset.cg !== id) place(false);
+  if (dom.direct ? dom.view.cg?.id !== id : !dom.cg.classList.contains("show") || dom.cg.dataset.cg !== id) place(false);
   if (!vnTest.turbo) await visualSettled(dom.cg);
   if (running !== r) return;
   if (hooks.onCg) hooks.onCg(id);
@@ -1013,6 +1065,7 @@ function releaseCg() {
  * 本文を出さずに止めたままにしない（上限を超えたら次へ進む）。 */
 async function visualSettled(node, ms = 800) {
   await nextFrame();
+  if (!node) return; // 縦専用では横の一枚絵もそのアニメーションも無い
   const animations = node.getAnimations().filter((animation) => {
     const iterations = animation.effect?.getTiming?.()?.iterations;
     return iterations !== Infinity && animation.playState !== "idle";
@@ -1075,10 +1128,14 @@ async function showLine(line) {
   const optionalCutinReady = optionalCutin ? imageReady(cutinSrc, 250) : null;
   if (cutinSrc && !optionalCutin) images.push(cutinSrc);
   // 選択したUIの書体で折り返す。初回だけ代替フォントでページを決めない。
-  const fontReady = Promise.all([dom.text, dom.name].map(node => {
-    const type = getComputedStyle(node);
+  // look-vertical.css と同じ組版（字 32px・字間 0.03em・有効幅 544px）。実寸への丸めで改行を変えない。
+  const root = dom.direct && getComputedStyle(document.documentElement);
+  const metrics = root && { width: 548, fontStyle: "normal", fontFamily: root.getPropertyValue("--font"),
+    fontSize: "32px", fontWeight: root.getPropertyValue("--vt-dialogue-weight"), letterSpacing: 32 * 0.03 };
+  const types = dom.direct ? [metrics] : [getComputedStyle(dom.text), getComputedStyle(dom.name)];
+  const fontReady = Promise.all(types.map((type, i) => {
     const font = `${type.fontStyle} ${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;
-    const sample = node === dom.text ? String(line.text || "あ") : "あ";
+    const sample = i === 0 ? String(line.text || "あ") : "あ";
     if (document.fonts.check?.(font, sample)) return;
     // 書体待ちが止まると本文が出ない。先読み（vn-fonts.js）と同じ上限で、届き次第差し替える。
     let timer;
@@ -1088,7 +1145,7 @@ async function showLine(line) {
     ]).finally(() => clearTimeout(timer));
   }));
   // 先読み16枚の外にある表情も、実際に使う行でデコードを待つ。
-  const frameReady = imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep:true });
+  const frameReady = !dom.direct && imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep:true });
   await waitSceneAssets(Promise.all([fontReady, frameReady, optionalCutinReady, ...images.map((url) => imageReady(url, 15000))]), r);
   if (running !== r) return;
   if (line._romanceTransient && !r.hesitation?.model.current(state)) return finish(true);
@@ -1122,11 +1179,15 @@ async function showLine(line) {
   else releaseDuck(r);
   r.beat = beatMs(line.beat);
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
-  if (line.diagram) showShishaDiagram(line.diagram, { still: reducedMotion() || skipMode || vnTest.turbo });
+  if (line.diagram) {
+    const still = reducedMotion() || skipMode || vnTest.turbo;
+    if (dom.direct) dom.view.diagram = line.diagram === "hide" ? null : { step: line.diagram, still };
+    else showShishaDiagram(line.diagram, { still });
+  }
   let text = String(line.text || "");
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
-  dom.box.classList.toggle("reward", !!cue);
+  if (!dom.direct) dom.box.classList.toggle("reward", !!cue);
   if (cue) {
     applyCue(cue);
     const clauses = text.slice(2).split("。").filter(Boolean).flatMap((clause) => {
@@ -1148,21 +1209,27 @@ async function showLine(line) {
   log.push({ name, text: stripTags(text), ...(inner ? { inner: stripTags(inner) } : {}) });
   if (log.length > LOG_LIMIT) log.shift();
   // 入場待ちの間は前の名札と本文をそろえて残す。以降はawaitを挟まず一緒に切り替える。
-  if (speaker) {
-    dom.name.textContent = name;
-    dom.name.style.setProperty("--vn-name-length", String([...name].length));
-    dom.name.title = name;
-    dom.name.classList.add("show");
-    nameFit?.fit();
+  const thought = speaker === "hajime" && /^（/.test(line.text || "");
+  if (dom.direct) {
+    dom.view.name = speaker ? name : "";
+    dom.view.kind = cue ? "reward" : thought ? "thought" : !speaker ? "narration" : "say";
   } else {
-    dom.name.classList.remove("show");
+    if (speaker) {
+      dom.name.textContent = name;
+      dom.name.style.setProperty("--vn-name-length", String([...name].length));
+      dom.name.title = name;
+      dom.name.classList.add("show");
+      nameFit?.fit();
+    } else {
+      dom.name.classList.remove("show");
+    }
+    dom.box.classList.toggle("narration", !speaker);
+    dom.box.classList.toggle("thought", thought);
+    dom.box.classList.toggle("has-inner", !!inner);
   }
-  dom.box.classList.toggle("narration", !speaker);
-  dom.box.classList.toggle("thought", speaker === "hajime" && /^（/.test(line.text || ""));
   // 心の声の薄墨（#2828 採用7）: 「（」で始まる行は誰の行でも薄墨・少し小さく出し、文字送りの音を鳴らさない。
   r.innerVoice = /^（/.test(stripTags(text));
-  dom.box.classList.toggle("has-inner", !!inner);
-  r.pages = dialoguePages(text, inner, dom.text, dom.inner, { useCssWidth: stageParked() });
+  r.pages = dialoguePages(text, inner, dom.text, dom.inner, { useCssWidth: stageParked(), metrics });
   r.pageIdx = 0;
   if (!NO_PORTRAIT.has(speaker) && Object.hasOwn(r.slots, speaker)) {
     r.spoken.add(speaker);
@@ -1187,14 +1254,14 @@ function cutinBackdrop() {
 
 /** 会話カットイン（#2990・2026-11-20 再設計 CCR）。台本で決めた行だけ、出せる条件（1会話1回・相手の立ち絵の枚数）を満たす時に出す */
 function showCutin(r, cue, src) {
-  const shown = [...dom.portraits.querySelectorAll("img")];
+  const shown = Object.keys(r.slots);
   const ok = conversationCutinAllowed(cue, {
     shown: r.cutinShown, skip: skipMode, turbo: vnTest.turbo,
-    cg: dom.cg.classList.contains("show") || (!!dom.cg.dataset.portraitCg && document.documentElement.dataset.vt === "on"),
+    cg: dom.direct ? !!(dom.view.portraitCg || dom.view.cg) : dom.cg.classList.contains("show") || (!!dom.cg.dataset.portraitCg && document.documentElement.dataset.vt === "on"),
     log: !!logView, choices: !!r.waitingChoice,
     intro: r.pendingIntros.some(({ id, variant }) => r.spoken.has(id) && !state.flags[introSeenKey(id, variant || "")]),
-    protagonistVisible: shown.some((img) => img.dataset.speaker === "hajime"),
-    portraits: shown.length, portraitSpeakers: shown.map((img) => img.dataset.speaker),
+    protagonistVisible: shown.includes("hajime"),
+    portraits: shown.length, portraitSpeakers: shown,
   });
   if (!ok) return;
   r.cutinShown = true;
@@ -1255,7 +1322,7 @@ function renderPage() {
   const page = r.pages[r.pageIdx];
   const raw = page.text;
   r.fullHtml = r.innerVoice ? `<span class="tx-voice">${formatHtml(raw)}</span>` : formatHtml(raw);
-  dom.text.dataset.pageLines = raw.includes("\n") ? "2" : "1";
+  if (!dom.direct) dom.text.dataset.pageLines = raw.includes("\n") ? "2" : "1";
   r.fullInnerHtml = page.inner ? formatHtml(page.inner) : "";
   r.spokenLength = visibleLength(r.fullHtml);
   const total = r.spokenLength + visibleLength(r.fullInnerHtml);
@@ -1263,13 +1330,13 @@ function renderPage() {
   // 文中ポーズ（#2828 採用3）: [pause] の位置で文字送りを止める。続きのページは発言を出し終えた所から始まる。
   r.pauses = page.continuation ? [] : pausePoints(raw).filter((at) => at > 0 && at < r.spokenLength);
   stopTyping(r);
-  dom.next.classList.remove("show");
+  setNext(false);
   const speed = vnTest.turbo ? 4 : config.textSpeed;
   if (speed >= 4 || skipMode) {
     r.typing = false;
     r.shown = total;
     finalizeRender(total);
-    dom.next.classList.add("show");
+    setNext(true);
     kickAuto();
     return;
   }
@@ -1347,8 +1414,14 @@ function typedInto(node) {
 
 function renderTyped(shown) {
   const r = running;
-  typedInto(dom.text)(r.fullHtml, Math.min(shown, r.spokenLength));
+  const spoken = Math.min(shown, r.spokenLength);
   const innerShown = Math.max(0, shown - r.spokenLength);
+  if (dom.direct) {
+    dom.view.page = { text: r.fullHtml, inner: r.fullInnerHtml, spoken, innerShown, complete: !r.typing };
+    dom.view.typed?.();
+    return;
+  }
+  typedInto(dom.text)(r.fullHtml, spoken);
   const hideInner = !r.fullInnerHtml || innerShown === 0;
   if (dom.inner.hidden !== hideInner) dom.inner.hidden = hideInner;
   typedInto(dom.inner)(r.fullInnerHtml, innerShown);
@@ -1360,6 +1433,7 @@ function renderTyped(shown) {
 // 台詞の出切り（completeTyping）と、スキップ・速度4の即時表示（renderPage）の両方から使う。
 function finalizeRender(total) {
   renderTyped(total);
+  if (dom.direct) return; // 縦の本文は complete で全文を描き直す
   typedWriters.delete(dom.text);
   typedWriters.delete(dom.inner);
   renderTyped(total);
@@ -1373,7 +1447,7 @@ function completeTyping() {
   const total = r.totalLength ?? (r.spokenLength + visibleLength(r.fullInnerHtml));
   r.shown = total;
   finalizeRender(total);
-  dom.next.classList.add("show");
+  setNext(true);
   // 相手の行の会話カットインは、台詞が出切ってから出す
   cutin?.reveal();
   kickAuto();
@@ -1386,18 +1460,34 @@ function updatePortraits(speaker, face, explicit = false) {
   let entrance = Promise.resolve();
   const info = speaker && canShowPortrait(speaker, explicit) ? scenePortraitInfo(speaker, face) : null;
   if (info) {
-    let img = dom.portraits.querySelector(`img[data-speaker="${speaker}"]`);
-    if (!img) {
+    if (!Object.hasOwn(r.slots, speaker)) {
       const used = Object.values(r.slots);
       let slot = [0, 1].find((s) => !used.includes(s));
       if (slot === undefined) {
         const oldest = Object.keys(r.slots)[0];
         slot = r.slots[oldest];
         delete r.slots[oldest];
-        dom.portraits.querySelector(`img[data-speaker="${oldest}"]`)?.remove();
+        if (dom.direct) dom.view.actors.delete(oldest);
+        else dom.portraits.querySelector(`img[data-speaker="${oldest}"]`)?.remove();
       }
       r.slots[speaker] = slot;
-      img = el(dom.direct || skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
+    }
+    if (dom.direct) {
+      dom.view.actors.set(speaker, {
+        face: face || "normal", src: info.src,
+        failed() {
+          if (running !== r || dom.view.actors.get(speaker) !== this) return;
+          delete r.slots[speaker];
+          dom.view.actors.delete(speaker);
+          dom.view.changed?.();
+        },
+      });
+      return entrance;
+    }
+    let img = dom.portraits.querySelector(`img[data-speaker="${speaker}"]`);
+    if (!img) {
+      const slot = r.slots[speaker];
+      img = el(skipMode || vnTest.turbo ? "img.portrait" : "img.portrait.enter", { alt: "", dataset: { speaker, slot: String(slot) }, draggable: "false" });
       img.onerror = () => { img.remove(); delete r.slots[speaker]; layoutPortraits(); };
       dom.portraits.append(img);
       // SKIP中は入場のためのフレーム待ちとアニメーションを作らず、名前・本文と一緒に出す。
@@ -1410,8 +1500,9 @@ function updatePortraits(speaker, face, explicit = false) {
     }
     img.dataset.face = face || "normal";
     if (img.getAttribute("src") !== info.src) img.src = info.src;
-    if (!dom.direct) frame(img, info);
+    frame(img, info);
   }
+  if (dom.direct) return entrance;
   for (const img of dom.portraits.querySelectorAll("img")) img.classList.toggle("active", img.dataset.speaker === speaker);
   layoutPortraits();
   return entrance;
@@ -1463,7 +1554,7 @@ function shareCeilingSink(host) {
 function layoutPortraits() {
   const imgs = [...dom.portraits.querySelectorAll("img")];
   dom.portraits.dataset.count = String(imgs.length);
-  if (!dom.direct) shareCeilingSink(dom.portraits);
+  shareCeilingSink(dom.portraits);
   for (const img of imgs) {
     const pos = imgs.length <= 1 ? "center" : img.dataset.slot === "0" ? "left" : "right";
     img.dataset.pos = pos;
@@ -1481,6 +1572,7 @@ function layoutPortraits() {
  */
 function setChoicePrompt(text) {
   const prompt = String(text || "").trim();
+  if (dom.direct) { dom.view.prompt = prompt; return; }
   if (prompt) dom.choices.dataset.prompt = prompt;
   else delete dom.choices.dataset.prompt;
   dom.choices.role = prompt ? "group" : null;
@@ -1507,7 +1599,7 @@ function showChoices(line) {
   r.choiceNavigated = false;
   if (dom.direct) {
     r.replies = replies;
-    dom.choices.classList.add("show");
+    dom.view.changed?.();
     kickAuto();
     return;
   }
@@ -1562,7 +1654,8 @@ function dropPosterShelf() {
   liveShelf?.remove();
   liveShelf = null;
   if (running) running.posterSwipe = null;
-  dom.choices.classList.remove("posters");
+  if (dom.direct) dom.view.shelf = null;
+  else dom.choices.classList.remove("posters");
   layers.vn.classList.remove("posters-choosing");
 }
 
@@ -1570,7 +1663,7 @@ function dropPosterShelf() {
 function showPosterChoices(line) {
   const r = running;
   const swipe = createPosterSwipe({
-    choices: line.choices,
+    direct: dom.direct, choices: line.choices,
     onPick: (c) => pickChoice(line, c),
     onMove: () => {
       if (running !== r || !r.waitingChoice || r.choiceLine !== line) return;
@@ -1579,13 +1672,20 @@ function showPosterChoices(line) {
   });
   r.posterSwipe = swipe;
   liveShelf = swipe.root;
-  dom.choices.replaceChildren(swipe.root, swipe.confirm);
-  dom.choices.classList.add("show", "posters");
+  if (dom.direct) {
+    dom.view.shelf = swipe.root;
+    dom.view.prompt = "";
+    r.replies = [{ html: "決定", hint: false, choose: swipe.pick }];
+    dom.view.changed?.();
+  } else {
+    dom.choices.replaceChildren(swipe.root, swipe.confirm);
+    dom.choices.classList.add("show", "posters");
+  }
   r.choiceShownAt = performance.now();
   r.choiceNavigated = false;
   // 選ぶ間は会話欄と操作札を隠し、ポスターを大きく映す（css/vn/poster-swipe.css）。
   layers.vn.classList.add("posters-choosing");
-  swipe.confirm.focus();
+  swipe.confirm?.focus();
   kickAuto();
 }
 
@@ -1618,22 +1718,32 @@ function pickChoice(line, c) {
   r.waitingChoice = false;
   r.replies = null;
   if (r.posterSwipe) dropPosterShelf();
-  dom.choices.classList.remove("show");
-  dom.choices.replaceChildren();
+  if (dom.direct) dom.view.changed?.();
+  else {
+    dom.choices.classList.remove("show");
+    dom.choices.replaceChildren();
+  }
   if (line._romanceTransient) return resumeRomanceHesitation(c.action);
   const model = createRomanceHesitation(state, romanceIntent(state, r.currentId || r.id, line, c, DB.dialogues));
   if (model) {
     setAuto(false); setSkip(false);
     r.hesitation = {
       model, line, choice: c, queue: r.queue,
-      slots: { ...r.slots }, portraits: [...dom.portraits.childNodes],
-      boxClass: dom.box.className,
-      display: [dom.name, dom.text, dom.inner, dom.next].map(node => ({
-        node, html: node.innerHTML, className: node.className, style: node.style.cssText, title: node.title,
-      })),
+      slots: { ...r.slots },
+      ...(dom.direct ? {
+        actors: new Map(dom.view.actors), name: dom.view.name, kind: dom.view.kind, page: dom.view.page, speaker: r.speaker,
+      } : {
+        portraits: [...dom.portraits.childNodes],
+        boxClass: dom.box.className,
+        display: [dom.name, dom.text, dom.inner, dom.next].map(node => ({
+          node, html: node.innerHTML, className: node.className, style: node.style.cssText, title: node.title,
+        })),
+      }),
     };
-    // 元の立ち絵ノードは退避したまま保ち、回想中のactive/表情更新を当てない。
-    dom.portraits.replaceChildren(); r.slots = {};
+    // 元の立ち絵は退避したまま保ち、回想中のactive/表情更新を当てない。
+    if (dom.direct) dom.view.actors.clear();
+    else dom.portraits.replaceChildren();
+    r.slots = {};
     return showRomanceHesitation();
   }
   applyChoice(line, c);
@@ -1659,6 +1769,13 @@ function restoreRomanceHesitation() {
   const r = running, saved = r.hesitation;
   r.queue = saved.queue;
   r.slots = saved.slots;
+  if (dom.direct) {
+    r.speaker = saved.speaker;
+    Object.assign(dom.view, { actors: saved.actors, name: saved.name, kind: saved.kind, page: saved.page });
+    refreshPortraits();
+    r.hesitation = null;
+    return saved;
+  }
   dom.portraits.replaceChildren(...saved.portraits);
   refreshPortraits(); // 回想中に画風を変えていたら、元の相手も現在の設定へ合わせる。
   layoutPortraits();
@@ -1730,12 +1847,12 @@ function openLog() {
   logView = { rows: log.slice(-120), close: closeLog };
   if (dom.direct) return;
   const list = el("div.log-list", logView.rows.map((l) => el("div.log-row", [
-    l.name ? el("b", { text: l.name }) : null,
+    l.name ? el("b.log-speaker", { text: l.name }) : null,
     el("span", { text: l.text }),
     l.inner ? el("div.log-inner", { text: l.inner, "aria-label": "ひよりの本心（はじめには聞こえない）" }) : null,
   ])));
   dom.log.replaceChildren(
-    el("div.log-head", [el("span", { text: "LOG" }), el("button.btn.small", { text: "閉じる", onclick: (e) => { e.stopPropagation(); closeLog(); } })]),
+    el("div.log-head", [el("span", { text: "会話ログ" }), el("button.btn.small", { text: "閉じる", onclick: (e) => { e.stopPropagation(); closeLog(); } })]),
     list,
   );
   dom.log.classList.add("show");
@@ -1767,11 +1884,19 @@ async function openSettings() {
 /** 設定とDBG共通。会話の進行・LOG・人物の並びは変えず、表示中の画風だけ更新する。 */
 function refreshPortraits() {
   if (!running) return;
+  if (dom.direct) {
+    for (const [speaker, actor] of dom.view.actors) {
+      const info = scenePortraitInfo(speaker, actor.face);
+      if (info) actor.src = info.src;
+    }
+    dom.view.changed?.();
+    return;
+  }
   for (const image of dom.portraits.querySelectorAll("img")) {
     const info = scenePortraitInfo(image.dataset.speaker, image.dataset.face);
     if (!info) continue;
     image.src = info.src;
-    if (!dom.direct) frame(image, info);
+    frame(image, info);
   }
 }
 

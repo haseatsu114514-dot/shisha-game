@@ -7,14 +7,14 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // 大会では章の台本（chapters/ch1.js）が工程の間に実況や会話を挟むので、
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep } from "../core/util.js";
-import { showScreen, setBg, retire, layers, flash, shake, imageReady } from "../core/ui.js";
+import { showScreen, setBg, retire, layers, flash, shake, imageReady, toast } from "../core/ui.js";
 import { SE, createCraftRankCue } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { equippedRigId, pickHomeRigId } from "../core/home-rig-pick.js";
 import { state, timeOfDay, save } from "../core/state.js";
 import { GAME_CRAFT_VERSION, renewalCraft } from "../core/craft-version.js";
 import { currentCondition, addStamina, tier01 } from "../core/stats.js";
-import { growthSkill, growthCraftCondition, growthLesson, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { growthSkill, growthCraftCondition, growthLesson, precisionBonuses, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { noteGrowthCraftOwner } from "../core/growth-memory.js";
 import { buildWorkerScene, WORKER_STEPS, benchBgRef } from "./worker.js";
 import { sceneArtUrls } from "../core/scene-art.js";
@@ -47,8 +47,8 @@ import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
-import { climbingCraftScore } from "./score.js";
-import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow } from "./cumulative-rank.js";
+import { climbingCraftScore, volkStepBonus } from "./score.js";
+import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
 import { buildRivalWindows } from "./rival-windows.js";
@@ -741,10 +741,11 @@ function burstRank(b, grade) {
 }
 
 /** 操作中の値は開いている作業台だけで保持する。 */
-export function setBenchRankProgress(cs, live, { pulse = false, miss = false, drawing = false } = {}) {
+export function setBenchRankProgress(cs, live, { pulse = false, miss = false, drawing = false, preview = false, rankMiss = miss } = {}) {
   if (!benchRoot(cs) || bench.owner !== state || !bench.rankHud) return;
   bench.rankLive = live;
-  updateBenchRank({ live: true, pulse, miss, drawing });
+  const judgment = live && !drawing && !preview ? { miss: rankMiss } : null;
+  updateBenchRank({ live: true, pulse, miss, drawing, judgment });
 }
 
 // 工程中のゲージ（#4567）。今の工程の帯を、進み具合と出来で満たす。採点しない工程（配合・詰め方など）の間は直前の工程の帯のまま。
@@ -780,7 +781,7 @@ function stepRankGauge(b, floors, grade) {
  * ランクとゲージを今の採点から描き直す。ゲージが次のランクの境目に届いたら、工程の途中でもその場で上がる（#4567）。
  * settled は工程の点が確定した時（操作中の暫定ではない更新）。大きなランクの絵はそこでまとめて出す。
  */
-function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false, drawing = false, settled = !live } = {}) {
+function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false, drawing = false, judgment = null, settled = !live } = {}) {
   if (!bench?.rankHud) return;
   const cs = bench.cs;
   const final = !!cs.parts && Number.isFinite(cs.total);
@@ -793,7 +794,20 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   else if (cumulative && !cumulativeRankMeasured(cs, bench.rankLive)) score = null;
   else if (cumulative) score = cumulativeRankScore(cs, DB.flavorById, bench.rankLive);
   else score = climbingCraftScore(cs, bench.sequence, thresholds, bench.rankLive);
+  // 未確定の押し込み・吸い出し中の補間・再描画では回数を使わない。
+  let guarded = false;
+  if (cumulative && !legacyFinal && score !== null && !cs.failed && growthLesson(state, "M-W10")) {
+    if (!final && (judgment || (!live && !cs.waterRankPreview && !cs.pullRankLive))) {
+      guarded = guardRankDrop(cs, rankGaugeStep(bench), bench.confirmedRankScore, score, judgment?.miss);
+      bench.confirmedRankScore = score;
+    } else if (!final && (drawing || cs.pullRankLive)) {
+      // 吸い始めに口数だけ先に増える。降格が決まるのは一口の着地点。
+      score = Math.max(score, bench.confirmedRankScore ?? 0);
+    }
+    score = guardedRankValue(cs, score);
+  }
   const progress = score === null ? null : craftRankProgress(score, thresholds);
+  if (guarded) toast("もう一回！　ランクを守った", { kind: "rank-guard", ms: 1600 });
   // 初回制作では、水を注ぐ前と配合の秤が空の間は札を隠す。確定した水の点とゲージは引き継ぐ。
   if (cs.chapter === 1 && cs.mode === "tutorial") {
     const emptyMix = bench.panel.dataset.step === "mix" && !Object.values(cs.mix).some(grams => grams > 0);
@@ -846,6 +860,20 @@ export function refreshBench() {
   }
 }
 
+// 札には総合のうち、今回の操作で増えた分だけを出す。調整の履歴は札を閉じてから入る。
+function precisionNote(cs, step) {
+  if (step === "care" && ![1, 2].includes(cs.careRound)) return "";
+  const volk = step === "pull" || step === "care" ? volkStepBonus(cs, cs[step]) : 0;
+  if (!cs?.[step]?.manualJusts && !volk) return "";
+  const previous = precisionBonuses(state, step === "care" ? cs : { ...cs, [step]: null });
+  const current = precisionBonuses(state, step === "care" ? { ...cs, careHistory: [...(cs.careHistory || []), cs.care] } : cs);
+  const notes = [];
+  if (current.precision > previous.precision) notes.push(`キルショット +${(current.precision - previous.precision).toFixed(1)}`);
+  if (current.crimson > previous.crimson) notes.push(`紅蓮 +${(current.crimson - previous.crimson).toFixed(1)}`);
+  if (volk) notes.push(`Точность +${volk.toFixed(1)}`);
+  return notes.length ? `総合　${notes.join("・")}` : "";
+}
+
 /** 結果は左下の人物へ。審査点・好感度は変えず、実際の工程スコアを読む。 */
 export function presentBenchResult(panel, title, advice = "") {
   const score = bench?.panel === panel ? bench.cs[panel.dataset.step]?.score ?? 0 : 0;
@@ -854,7 +882,8 @@ export function presentBenchResult(panel, title, advice = "") {
     reactAudience(bench.cs, evaluation.kind, { force: true, score, title, text: advice, final: true });
     completed(bench.cs, panel.dataset.step, score);
   }
-  return { evaluation, hasAudience: !!(bench?.panel === panel && bench.audience) };
+  return { evaluation, hasAudience: !!(bench?.panel === panel && bench.audience),
+    precision: bench?.panel === panel ? precisionNote(bench.cs, panel.dataset.step) : "" };
 }
 
 /** その一台を見ている人だけが反応する。古い工程の非同期処理から次の画面へ漏らさない。 */

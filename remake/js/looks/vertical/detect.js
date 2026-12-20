@@ -235,6 +235,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
     if (vertical && body.dataset.screen === "title" && live?.hasAttribute("data-vertical-title")) {
       return { kind: "scene", name: "title" };
     }
+    if (vertical && live?.verticalShop) return { kind: "scene", name: "sheet", variant: "shop" };
     if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
     // 縦だけの時の「続きを読み込めませんでした」は、元の部品が無いので中身（verticalEnd）から縦のシートに描く（#5702）
     if (vertical && live?.matches(".end-screen") && live.verticalEnd) return { kind: "scene", name: "sheet", variant: "end" };

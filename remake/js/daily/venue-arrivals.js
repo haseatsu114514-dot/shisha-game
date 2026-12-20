@@ -172,9 +172,15 @@ export function commitArrival(venue, picked, save = state) {
   delete save.flags[arrivalNoteKey(venue)];
 }
 
-/** 台本の読み込みを待つ。失敗しても店には入れる（やり取りを出さないだけ）。 */
-export async function readyArrivals() {
-  try { await loadVenueArrivals(); return true; } catch { return false; }
+// 斧投げBarの入店処理と直後の playArrival は、同じ取得結果を使う。
+// 失敗時もそのタスクの間だけ共有し、次の操作では再び取得できるようにする。
+let arrivalRequest;
+export function readyArrivals() {
+  arrivalRequest ??= loadVenueArrivals().then(() => true, () => {
+    setTimeout(() => { arrivalRequest = null; }, 0);
+    return false; // 任意の会話がなくても入店できる
+  });
+  return arrivalRequest;
 }
 
 /**

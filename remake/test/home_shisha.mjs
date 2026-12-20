@@ -449,10 +449,12 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const { conditionForRatio } = await import("../js/core/condition.js");
   const { goldenLabel } = await import("../js/craft/steps.js");
   const { notifyPracticeLemon } = await import("../js/core/mastery-notice.js");
+  const { growthLesson, shishaStamina } = await import("../js/core/growth-effects.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
     .replace(/^export /gm, "");
   let pending = [], saves = 0, rainyNight = false;
   const flow = vm.runInNewContext(`${source}\n({ runHomeShisha });`, {
+    growthLesson, shishaStamina,
     get state() { return core.state; }, DB, HOME_GRAMS: home.HOME_GRAMS, HOME_STAMINA: home.HOME_STAMINA,
     // 雨の夜（RNY02）: 天気は外から決める。作りパートの上乗せの判定と倍率は本物を使う
     isRainy: () => rainyNight, homeRainBonus: home.homeRainBonus, HOME_RAIN_MASTERY: home.HOME_RAIN_MASTERY,
@@ -498,6 +500,17 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   assert.equal(state.stamina, expectedAfter); assert.equal(state.flags._home_shisha_day, "1:9");
   assert.deepEqual(state.flavorMastery, { double_apple: 4, mint: 2 }, "熟練度は従来どおり系統へ付与する");
   const saved = JSON.stringify(loadGame()); assert.equal(await flow.runHomeShisha(), false); assert.equal(JSON.stringify(core.state), saved);
+
+  const growth = await import("../js/core/growth.js");
+  growth.setGrowthPreview(true);
+  const learned = start();
+  growth.ensureGrowth().nodes = ["M-B5"];
+  state.stamina = 72;
+  await advance("home-shisha-recipe", "recipe"); await advance("home-recipe-sumi_basic", "sumi_basic");
+  assert.match(text(pending[0].body), /肩の力を抜いて.*体調：好調 → 好調/);
+  await advance("home-recipe-confirm-ok", true); assert.equal(await learned, true);
+  assert.equal(state.stamina, 52, "基本消費24から20へ");
+  assert.deepEqual(state.flavorStock, { double_apple: 12, mint: 10, absal_mint: 26 });
 
   const cancelled = start(), beforeCancel = JSON.stringify(state);
   await confirm(); await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null);

@@ -10,8 +10,6 @@ globalThis.document ||= { addEventListener() {}, createElement: () => ({ style: 
 const M = await import("../js/daily/rival-battle.js");
 const { DB, useManifest } = await import("../js/core/data.js");
 const { temperatureBands } = await import("../js/craft/temperature-model.js");
-const { startNaruFinish, recordNaruFinish, naruFinishRange } = await import("../js/core/naru-finish.js");
-const { LESSON_TUNING } = await import("../js/core/growth-effects.js");
 
 const atLevel = (level, chapter = 1) => ({ growth: { level }, chapter, flags: {} });
 const craft = (score) => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
@@ -148,15 +146,23 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   const single = { mix: { mint: 0, lemon: 12 } };
   assert.doesNotMatch(M.rivalBattleAside("adam", "mix", single, s), /単体の美学/);
   assert.match(M.rivalBattleAside("adam", "mix", { ...single, singleStyle: true }, s), /単体の美学/);
-  assert.match(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね|紅蓮/);
+  const heated = { ...pull(bands.center), heat: { timings: [{}, {}, {}], manualJusts: 1 } };
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", heated, atLevel(5)), /紅蓮/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", pull(bands.center), s), /紅蓮/);
+  assert.match(M.rivalBattleAside("kuraudo", "pull", heated, s), /紅蓮/);
   assert.match(M.rivalBattleAside("kumicho", "pull", { ...pull(bands.center), steam: { zeroSteam: true } }, s), /蒸らしなし/);
-  assert.match(M.rivalBattleAside("master_hookah", "pull", { ...pull(bands.center), dragonStreak: LESSON_TUNING.dragonStreak }, s), /龍/);
-  const finish = pull(naruFinishRange(bands).low);
-  finish.pull.score = 90;
-  startNaruFinish(finish, true);
+  const dragon = pull(bands.center);
+  dragon.dragonStreak = 3;
+  assert.doesNotMatch(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  dragon.pull.dragonSmoke = true;
+  assert.match(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  assert.equal(M.rivalBattleAside("master_hookah", "care1", dragon, s), "");
+  const legacy = { version: 1, learned: true, recorded: true, hit: true, bonus: .6, temp: bands.center };
+  const finish = { ...pull(bands.center), naruFinish: legacy };
   assert.doesNotMatch(M.rivalBattleAside("naru", "pull", finish, s), /焼き際/);
-  assert.equal(recordNaruFinish(finish, bands), true);
-  assert.match(M.rivalBattleAside("naru", "pull", finish, s), /焼き際/);
+  assert.match(M.rivalBattleAside("naru", "pull", finish, s), /虹/);
+  assert.match(M.rivalBattleAside("naru", "pull", pull(bands.nearRainbow[0]), s), /金/);
 }
 
 // 結果の場面: 店主6人には相手の声があり、その他は地の文だけ

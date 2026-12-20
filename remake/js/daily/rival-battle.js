@@ -9,8 +9,7 @@
 import { state, save } from "../core/state.js";
 import { DB, faceIconUrl, realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
-import { floralLayers, growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
-import { naruFinishBonus } from "../core/naru-finish.js";
+import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
@@ -85,14 +84,14 @@ export function rivalBattleAside(who, step, cs, s = state) {
     const name = (leaf?.short_name || leaf?.name)?.split(" ").pop();
     if (!name) return "";
     if (who === "adam" && leaves.length === 1 && cs.singleStyle && growthLesson(s, "M-S2")) return `${name}一つか。単体の美学だな`;
-    if (who === "kuraudo" && floralLayers(s, cs, DB.flavorById).length) return "……花を重ねたな。いい和音だ";
     return voice.mix(name);
   }
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
   // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
-  if (who === "naru" && naruFinishBonus(cs)) return "その焼き際だ！ 見極めたな";
+  // なるの「配合の勘」は家と大会での発見専用。一台勝負では通常の金・虹に反応する。
+  if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅蓮だ";
   if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
-  if (who === "master_hookah" && cs.dragonStreak >= LESSON_TUNING.dragonStreak) return "おお、君の煙にも龍が出たね";
+  if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";
   // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
   const bands = temperatureBands(cs);
   if (isRainbowTemperature(cs.pull.temp, bands)) return voice.pull("虹");

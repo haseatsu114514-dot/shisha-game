@@ -333,7 +333,8 @@ await suite("growth-fx", async (check) => {
         s.affinity = { ...(s.affinity || {}), adam: 60 };
         window.adamHeart = stats.affinityLevel("adam");
         gr.hidane.any = 6;
-        gr.nodes.push("M-S1", "M-W1"); // 蒸らしアタック・キューブ炭＝灯した（＝身についた）
+        gr.nodes.push("M-S1", "M-W4");
+        s.flags._ch5_cleared = true;
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
       });
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
@@ -370,12 +371,12 @@ await suite("growth-fx", async (check) => {
       assert.equal(await page.locator(t("board-node-M-S4")).locator(".gb-lesson-tag").count(), 0);
       assert.match(await page.locator(".gb-p-state").innerText(), /物語が進んで出会うと/);
       await page.locator(t("board-tab-wisdom")).click();
-      const learned = page.locator(t("board-node-M-W1"));
+      const learned = page.locator(t("board-node-M-W4"));
       assert.equal(await learned.locator(".gb-node-state").innerText(), "✓");
-      await pick("M-W1");
+      await pick("M-W4");
       assert.equal(await flow.getAttribute("data-now"), "done");
       // 道が届いていない人のマス（♥は要らない）: 「灯す」が今で、このマスの火種が出る
-      await pick("M-W2");
+      await pick("M-W9");
       const far = await steps();
       assert.equal(await flow.getAttribute("data-now"), "light");
       const left = far.find((row) => row[0] === "灯す")[2];
@@ -397,8 +398,9 @@ await suite("growth-fx", async (check) => {
         const lit = new Set();
         const reach = (id) => { for (const n of b.pathTo(id, lit).path) lit.add(n); };
         reach("K06");                                                  // アダムの授業（M-S2）の手前のスキルまで道をつなぐ
-        for (const n of b.pathTo("M-W1", lit).path.slice(0, -1)) lit.add(n); // キューブ炭（♥不要）の隣まで
-        gr.nodes.push(...lit, "M-W2");                                 // M-W2 は灯した（＝身についた）
+        s.flags._ch5_cleared = true;
+        for (const n of b.pathTo("M-W9", lit).path.slice(0, -1)) lit.add(n);
+        gr.nodes.push(...lit, "M-W4");
         window.boardDone = g.openGrowthBoard({ place: "kannon" });
       });
       await page.locator(`${t("growth-board")}[data-art]`).waitFor();
@@ -431,7 +433,7 @@ await suite("growth-fx", async (check) => {
       assert.deepEqual([open.phase, open.tag, open.halo, open.anim], ["lp-open", "", true, "none"], JSON.stringify(open));
       // 今灯せる・灯した（身についた）
       await page.locator(t("board-tab-wisdom")).click();
-      const ready = await look("M-W1"), done = await look("M-W2");
+      const ready = await look("M-W9"), done = await look("M-W4");
       assert.deepEqual([ready.status, ready.phase, ready.tag], ["available", "lp-ready", "今"], JSON.stringify(ready));
       assert.deepEqual([done.status, done.phase, done.tag], ["unlocked", "lp-done", ""], JSON.stringify(done));
       // まだ遠い（♥も道もまだ）は、印なし（♥の進み具合は盤の札に出さない。2026-12-13 の改修）で、顔を沈める

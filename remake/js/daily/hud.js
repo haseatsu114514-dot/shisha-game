@@ -20,12 +20,12 @@ import { chapterDay, chapterDaysLeft, chapterFinalDay, chapterGoalLabel, departu
 import { growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
 import { unclaimedAwardCount } from "../core/awards.js";
 import { NODE_BY_ID } from "../core/growth-board.js";
-import { boardPerks, LESSON_TUNING } from "../core/growth-effects.js";
+import { boardPerks } from "../core/growth-effects.js";
 
 // 体力バーは従来幅の半分から、盤で増えた最大体力の分だけ伸ばす（#3821）。
 // 初期幅・見た目の上限だけを決める。実際の体力量やバランスは盤と maxStamina() が持つ。
 const HUD_GAUGE_WIDTH = 120;
-const MAX_BOARD_STAMINA = boardPerks(Object.keys(NODE_BY_ID)).stamina + LESSON_TUNING.stamina;
+const MAX_BOARD_STAMINA = boardPerks(Object.keys(NODE_BY_ID)).stamina;
 
 function staminaTrackWidth() {
   if (!growthEnabled()) return HUD_GAUGE_WIDTH; // 旧能力モードでは従来表示を保持。

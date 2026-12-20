@@ -111,6 +111,7 @@ async function heat(ratio, delay, mode = "tournament") {
 }
 const yellow = await heat(.5, .4), red = await heat(.25, .4);
 assert.equal(yellow.just, 3); assert.equal(yellow.score, 100);
+assert.equal(yellow.manualJusts, 3);
 assert.equal(red.just, 0); assert.equal(red.score, 80); assert(red.burnRisk > yellow.burnRisk);
 const greenLate = await heat(.51, .55), yellowLate = await heat(.5, .55);
 assert.equal(greenLate.just, 3); assert.equal(yellowLate.just, 0); assert(greenLate.aromaRetention > yellowLate.aromaRetention);
@@ -221,6 +222,7 @@ assert.equal(layers()["--white"], 1);
 await frame(1000 + 1.8 * (5.8 + 2 * heatLogic.HEAT_TUNING.readyGap) * 1000); await settle();
 assert.equal(expiredCs.heat.over, 3);
 assert(expiredCs.heat.timings.every((timing) => timing.automatic && timing.errorSeconds > 0 && timing.rating === "MISS"));
+assert.equal(expiredCs.heat.manualJusts, 0);
 assert.equal(expiredCs.heat.timingAccuracy, 14);
 assert.equal(find("step-summary").children[0].text, "工程点：14点 ／ 取り頃：0/3個");
 nextButton().onclick(); await expiredRun;

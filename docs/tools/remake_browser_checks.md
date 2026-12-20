@@ -30,6 +30,45 @@ CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/browser/save_load.mjs
 
 プレイヤーの画面を確認するときは `--test-source-stage` を外して起動し、`/remake/` を縦持ちで開く。テスト用サーバーで縦画面の回帰を行う既存スイートは、自分で縦画面を指定する。
 
+## ミューズ本体の週次確認（[#5636](https://github.com/haseatsu114514-dot/shisha-game/issues/5636)）
+
+週1回、最新の `origin/main` と同じ SHA の検査用チェックアウトで実施する。実行日・SHA・Chromium の版を記録し、上の手順でテスト用サーバーと Playwright を準備する。以下はリポジトリのルートから直列に実行する。各コマンドの終了コードとログを残し、失敗しても独立した入口の確認は続ける。
+
+```bash
+node --experimental-vm-modules remake/test/vn_preload_queue.mjs
+node tools/ci/run.mjs --kind quick --suites loading-prefetch
+node tools/ci/run.mjs --kind browser --suites resume-loading-a01,venue-arrivals,cinema,dj-club,rokuro-workshop
+node remake/test/browser/axe_bar_discovery.mjs
+node remake/test/browser/ch1_opening_resume.mjs
+node remake/test/browser/tournament_story.mjs
+```
+
+既存の通常ケースと省データ・通信障害のケースを分けて読む。全ケースが省データ設定になるわけではない。来店と映画館の通常ケースも省データで通すには、上記の後に次を実行する。
+
+```bash
+BASE_URL='http://127.0.0.1:8123/remake/?saveData=1' node remake/test/browser/venue_arrivals.mjs
+BASE_URL='http://127.0.0.1:8123/remake/?saveData=1' node remake/test/browser/cinema.mjs
+```
+
+プレイヤー画面は別ポートで `--test-source-stage` なしで配信し、`/remake/?look=vertical` を縦390×844と320×568で開く。入口ごとに新規の Chromium コンテキストを使う。通常と省データを比較するときは、初回のページ遷移前に次を実行し、遷移後に値を読み戻す。クエリだけでは本編の通信設定は変わらない。
+
+```js
+await context.addInitScript(value => {
+  Object.defineProperty(navigator.connection, "saveData", { value, configurable: true });
+}, saveData);
+```
+
+| 入口 | 操作と判定 |
+| --- | --- |
+| 第1章 | はじめから → 冒頭会話 → 初回制作。保存し再読み込み → つづきから。ひよりの目撃・初対面、制作再開も確認。 |
+| 来店 | 斧投げBar、ボドゲカフェの昼と夜、クラブSEAM、ラクダレース場へ。会話からメニューへ進み、戻っても同じ枠で既読や料金が増えないこと。 |
+| 映画館 | サメちゃんからの紹介 → 地図から入場 → ポスター選択 → 上映 → 地図。失敗時は無料、成功時は1,000円・1行動だけ。 |
+| 大会 | 大会当日の朝と制作途中の保存から再開。掛け合い・工程・結果が開き、再試行で在庫や挑戦回数が二重に減らないこと。 |
+
+設定だけを変えた比較を先に行い、次に対象の台本だけの応答遅延、初回503、無応答を別々に試す。入口のタップから最初の操作可能時点までの秒数、該当リクエストの回数、画像欠け・文字切れ・操作不能の有無を記録する。極端な待ちは同条件で再測定し、通常時と前回の値を添える。Chromium の模擬結果を実機の測定と混同しない。
+
+問題は #5636 に日時・SHA・端末条件・手順・期待と実際・再現回数・ログや画面写真を記録する。進行不能は重複を検索し、既存の個別 Issue に追記するか、新規に切り出して #5636 と相互リンクする。環境エラー・未実施・時間切れは成功と区別する。
+
 ## 対象と限界
 
 `save_load.mjs`は次を確認する。

@@ -804,18 +804,20 @@
     pointer-events: none;
     width: min(86%, 38cqh);
     aspect-ratio: 1;
-    top: -6%;
+    top: 5%;
     right: -4%;
-    transform-origin: 83% 95%;
-    transform: translateY(calc(-14% * var(--lift, 0))) rotate(calc(7deg * var(--lift, 0)));
     canvas {
       display: none;
-      mask-image: linear-gradient(black 85%, transparent 100%);
+      width: 150%;
+      height: 150%;
+      transform-origin: 43% 48%;
     }
   }
   [data-actor="player"]:not([data-phase="summary"]) {
     .play[data-phase="power"] .grip { display: block; }
-    &[data-reduced-motion="false"] .play[data-phase="flight"] .release { display: block; }
+    &[data-reduced-motion="false"] .play[data-phase="flight"] {
+      .hand:not([data-released]) .grip, .hand[data-released] .release { display: block; }
+    }
   }
   [data-tutorial="false"] .hand {
     grid-area: 1 / 1 / -1 / -1;
@@ -824,7 +826,9 @@
   }
   [data-tutorial="true"] .play:is([data-phase="x"], [data-phase="y"], [data-phase="power"], [data-phase="flight"]) {
     .hajime { opacity: 0; }
-    .hand { right: 12%; width: min(67%, 32cqh); }
+    /* Keep the coach clear of the throwing arm in first person. */
+    .cut[data-id="coach"] { left: 16%; mask-image: linear-gradient(black 80%, transparent); }
+    .hand { right: 4%; width: min(67%, 32cqh); }
   }
   .play .board:after {
     content: "";
@@ -1012,14 +1016,19 @@
     .swipe-cue { text-align: left; }
     .advice { text-align: right; font-size: calc(1.35 * var(--ax)); }
   }
-  .play[data-phase="power"] .action svg {
-    animation: rush-lift 1.2s ease-in-out infinite;
+  .play[data-phase="power"] .action {
+    background: linear-gradient(#893619, #4b1c0c);
+    border-radius: calc(1.1 * var(--ax));
+    box-shadow: inset 0 0 0 calc(.2 * var(--ax)) var(--gold), inset 0 0 calc(1.2 * var(--ax)) #ff9b4033;
+    svg { animation: rush-lift 1.2s ease-in-out infinite; }
+    &::after { display: none; }
   }
   .ar-field[data-pulling="true"] .action { color: var(--gold); }
 
   @media (prefers-reduced-motion: no-preference) {
     [data-reduced-motion="false"] {
       .hajime, .cut:not([data-view="back"]) { transition: opacity .15s, scale .24s, filter .24s, left .22s ease-out; }
+      .cut[data-id="coach"] { transition: none; }
       .play { transition: grid-template-rows .2s ease-out; }
       .play::before { transition: width .2s ease-out, top .2s ease-out; }
       .play[data-phase="result"] .bubble { animation: rush-enter .22s ease-out; }
@@ -1029,7 +1038,6 @@
       .play[data-phase="flight"] .cut { animation: rush-release .42s both; }
     }
     [data-reduced-motion="false"][data-actor="player"] {
-      .play[data-phase="flight"] .release { animation: rush-follow .46s ease-out both; }
       .play[data-phase="power"] .grip { animation: rush-raise .2s ease-out; }
     }
   }
@@ -1504,11 +1512,6 @@
 }
 @keyframes rush-raise {
   from { opacity: 0; }
-}
-@keyframes rush-follow {
-  from { translate: 5% 8%; }
-  24% { translate: -3% -16%; }
-  to { translate: 30% 50%; opacity: 0; }
 }
 @keyframes rush-ready {
   from { transform: translate(-3%, 5%) rotate(-4deg); }

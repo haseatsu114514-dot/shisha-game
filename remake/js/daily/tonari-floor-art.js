@@ -26,6 +26,7 @@ const GLYPHS = {
   leave: '<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',
   lamp: '<path d="M12 2v3"/><path d="M8.5 5h7l2.5 8a6 6 0 0 1-12 0z"/><path d="M10 21h4M12 19v2"/>',
   coin: '<ellipse cx="12" cy="7" rx="6" ry="2.5"/><path d="M6 7v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M6 12v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>',
+  practice: '<path d="M5 21V3l15 5-15 5"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
   pause: '<path d="M9 6v12m6-12v12"/>',
   door: '<path d="M6 21V4h10v17"/><path d="M4 21h16"/><path d="M13 12v.1"/>',

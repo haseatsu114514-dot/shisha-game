@@ -26,7 +26,7 @@ const fresh = earned => {
   return { s, g };
 };
 
-const T = growth.BOARD_TOTAL; // 盤の全部＝受け取りの上限（SBD163 で人のマスの火種22を足して 223）
+const T = growth.BOARD_TOTAL; // 盤の全部＝受け取りの上限（SBD163 で人のマスの火種21を足して 222）
 const STARTER = tutorial.STARTER_HIDANE; // 最初にそろえる手元の数（SBD153: 6つ渡す → 手元が3つになるまで）
 assert.equal(STARTER, 3);
 
@@ -93,6 +93,7 @@ for (const room of [1, 2, 3, 4, 5, 0]) {
     if (lesson.revealFlag) s.flags[lesson.revealFlag] = true;
   }
   s.flags._ch4_sheikh_revealed = true;
+  s.flags._ch5_cleared = true;
   s.flags._battle_wins = Object.fromEntries(board.LESSONS.filter(l => l.rival).map(l => [l.who, true])); // ライバルは全員に勝った状態で試す（2026-12-13 の改修）
   const priced = board.NODES.filter(node => node.cost > 0);
   for (let guard = 0; guard < board.NODES.length * 2; guard++) {

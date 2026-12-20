@@ -15,6 +15,7 @@ const plain = v => JSON.parse(JSON.stringify(v));
 let state, played, picks, practice, drills, stamina, guard = true, playMode = "ok";
 const context = vm.createContext({ console });
 const exportsOf = {
+  "../core/growth-effects.js": { shishaStamina: (await import("../js/core/growth-effects.js")).shishaStamina },
   "../core/state.js": { state: undefined },
   "../core/data.js": { DB },
   "../core/stats.js": { addStamina: n => { stamina.push(n); state.stamina += n; } },
@@ -112,6 +113,17 @@ for (const [cs, grade] of grades) {
   assert.deepEqual(played, ["ch2_prep_rehearsal_intro", `ch2_prep_rehearsal_${grade}`]);
   assert.equal(practice[0].adjustments, true); assert.equal(practice[0].staffPractice, false); assert.equal(practice[0].kind, "rehearsal");
   assert.equal(state.flags._ch2_prep_rehearsal_result, grade); assert.equal(state.flags._ch2_prep_rehearsal_done, true);
+}
+// ましろは一台作る練習だけ。風邪の警告にも同じ量を渡す。
+for (const [pick, expected] of [["full", -13.6], ["drill", -16]]) {
+  setup(12);
+  state.growth = { nodes: ["M-B5"] };
+  picks = [pick, "heat"]; practiceResult = grades0(90);
+  const charged = await prep.offerCraftPrep(prep.craftPrepDue(state), {
+    staminaGuard: async n => { assert.equal(n, expected); return true; }, bg: "tonari",
+  });
+  assert.equal(charged.used, true);
+  assert.deepEqual(stamina, [expected]);
 }
 // 工程を選んだ練習（第1章の前夜の部分練習と同じ runDrill）。自己ベストを記録する。戻れば何もしない
 setup(12); picks = ["drill", "heat"];

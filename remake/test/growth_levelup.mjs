@@ -273,8 +273,8 @@ assert.deepEqual(old.nodes, ["B1", "K03"], "知らないマスIDは落とす");
 core.state.flags._coal_cube_learned = true;
 core.state.growth.nodes.push("M-S1");
 growth.ensureGrowth();
-assert.ok(core.state.growth.nodes.includes("M-W1"), "キューブ炭の旧フラグ → 授業のマス");
-assert.ok(core.state.growth.learned.includes("M-W1"), "旧フラグの授業は習得済みとして灯る");
+assert.equal(core.state.flags._coal_cube_learned, true);
+assert(!core.state.growth.nodes.includes("M-W1") && !core.state.growth.learned.includes("M-W1"), "旧フラグから盤のマスを復活させない");
 // 人のマスは灯したその場で身につく（SBD163。相談の手順は無い）: 前の版で灯して相談を待っていたものも身につき、フラグが立つ
 assert.ok(core.state.growth.learned.includes("M-S1"), "灯した人のマスは身についている（SBD163）");
 assert.equal(core.state.flags._sumi_attack_learned, true, "灯した人のマスのフラグを立てる");
@@ -282,8 +282,8 @@ delete core.state.flags._sumi_attack_learned;
 growth.ensureGrowth();
 assert.equal(core.state.flags._sumi_attack_learned, true, "身についたスキルのフラグは周回で消えても戻す");
 delete core.state.flags._coal_cube_learned; delete core.state.flags._sumi_attack_learned;
-// 上限: 盤の全部を超えて渡さない（3盤とも68の盤で204。SBD162 で極み3つを外し、SBD163 で人のマス22を火種1にして223）
-assert.equal(growth.BOARD_TOTAL, 223);
+// 上限: 盤の全部を超えて渡さない（3盤とも68の盤で204。SBD162 で極み3つを外し、SBD163 で人のマス21を火種1にして222）
+assert.equal(growth.BOARD_TOTAL, 222);
 core.state.growth = { ...growth.newGrowth(), earned: growth.BOARD_TOTAL - 1 };
 levelEvents.length = 0;
 growth.gainExp(growth.totalExpFor(12));

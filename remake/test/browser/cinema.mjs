@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { baseURL, pickMapPin, suite, assertFits } from "./support.mjs";
 
 const map = '[data-destination-selection]:not(.done)';
 const t = id => `[data-test="${id}"]`;
@@ -48,12 +48,60 @@ async function setup(page, { introduced = false, run = false } = {}) {
     };
     if (run) void (await import("./js/daily/calendar.js")).runDaily({ mapOptions: route.mapOptions, performSpot: route.performSpot, nightEvents: {}, untilDay: 30 });
   }, { introduced, run });
-  if (run) await page.locator(map).waitFor();
+  if (run) {
+    if (await page.evaluate(() => document.documentElement.dataset.look === "vertical")) {
+      await page.locator(t("vt-pin-rojiura_cinema")).waitFor({ state: "attached" });
+    } else await page.locator(map).waitFor();
+  }
 }
 async function settled(page) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
 }
 await suite("cinema", async check => {
+  for (const [width, height, introduced] of [[320, 568, false], [390, 844, true]]) {
+    await check(`save-data-${introduced ? "screening" : "introduction"}-retry`, async page => {
+      let requests = 0;
+      await page.route("**/dialogue/cinema.json", route => ++requests === 1
+        ? route.fulfill({ status: 503, body: "temporary failure" }) : route.continue());
+      await setup(page, { introduced, run: introduced });
+      const snapshot = () => page.evaluate(() => {
+        const s = C.core.state;
+        return { day: s.day, slot: s.slot, money: s.money, stamina: s.stamina, receipt: s.flags._samechan_visit,
+          ticket: s.flags._cinema_visit, introduced: s.flags._samechan_cinema_introduced, visits: s.spotVisits?.rojiura_cinema };
+      });
+      const before = await snapshot();
+      if (introduced) {
+        const enter = async () => {
+          await pickMapPin(page, "rojiura_cinema");
+          const pin = await page.locator(t("vt-pin-rojiura_cinema")).elementHandle();
+          await page.locator(t("vt-a")).tap();
+          await page.waitForFunction(pin => !pin.isConnected, pin);
+          await page.locator(t("vt-pin-rojiura_cinema")).waitFor({ state: "attached" });
+        };
+        await enter();
+        assert.deepEqual(await snapshot(), before);
+        assert.equal(requests, 1);
+        await enter();
+        const after = await snapshot();
+        assert.equal(after.slot, 1);
+        assert.equal(after.money, before.money - 1000);
+        assert.equal(after.visits, 1);
+      } else {
+        const visit = () => page.evaluate(() => C.samechan.visitSamechan(C.samechan.samechanSpot()));
+        assert.equal(await visit(), false);
+        assert.deepEqual(await snapshot(), before);
+        assert.equal(requests, 1);
+        assert.equal(await visit(), true);
+        const after = await snapshot();
+        assert.equal(after.introduced, true);
+        assert.equal(after.money, before.money - 3000);
+      }
+      assert.equal(requests, 2);
+    }, { viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+      pageEntry: new URL("?look=vertical&saveData=1", baseURL).href, pageReadySelector: t("vt-title-new"),
+      ignoreFailedResource: failure => /^503 .*\/dialogue\/cinema\.json$/.test(failure) });
+  }
+
   for (const [mode, options] of [["pc", {}], ["touch", {
     viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true,
   }]]) {
@@ -436,4 +484,6 @@ await suite("cinema", async check => {
       }, options);
     }
   }
-});
+}, { initScript: () => {
+  if (new URLSearchParams(location.search).has("saveData")) Object.defineProperty(navigator.connection, "saveData", { value: true });
+} });

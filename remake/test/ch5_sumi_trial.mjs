@@ -173,7 +173,7 @@ assert.equal(sumiTrialResult({ ...cup({ heat: 85, steam: 90, pull: 88 }), holes:
   assert(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `tonari order ${order}`);
   const offer = daily.slice(daily.indexOf("async function offerSumiTrial"), daily.indexOf("async function runPrep"));
   assert.match(offer, /runFullPractice\(\{ kind: "ch5_sumi_trial", adjustments: false/, "提供までの一台（調整は本番）");
-  assert.match(offer, /staminaGuard\(-SUMI_TRIAL_STAMINA\)/);
+  assert.match(offer, /const stamina = shishaStamina\(owner, -SUMI_TRIAL_STAMINA\);[\s\S]*staminaGuard\(stamina\)[\s\S]*addStamina\(stamina\)/);
   const saveAt = offer.indexOf("save(); // 講評中");
   assert(saveAt > offer.indexOf("recordSumiTrial(owner") && saveAt < offer.indexOf("sumiTrialScene("), "作り終えたら講評の前に保存");
   assert.match(offer, /"usual"[\s\S]*declineSumiTrialTonight\(state\); return null;/, "断れば、いつもの tonari");

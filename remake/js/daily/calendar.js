@@ -43,6 +43,7 @@ import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
+import { shishaStamina } from "../core/growth-effects.js";
 import { EXP, gainExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
@@ -861,7 +862,8 @@ async function performSpotAction(spot, saveGate, work) {
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
     if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
-    if (!(await staminaGuard(sub === "baito" ? -SHIFT_STAMINA : -16))) return { used: false, exerted };
+    const stamina = sub === "baito" ? -SHIFT_STAMINA : sub === "strawberry" ? shishaStamina(actionOwner, -16) : -16;
+    if (!(await staminaGuard(stamina))) return { used: false, exerted };
     if (state !== actionOwner) return { used: false, exerted: false };
     // 店番の途中は保存しない（途中の体力・訪問記録だけが残らないよう、行動の精算まで保存を止める）
     if (sub === "baito" && saveGate) {
@@ -872,7 +874,7 @@ async function performSpotAction(spot, saveGate, work) {
     // #2213 B04: 「まかないで練習」はシフト上がりのメニューで選ぶ（tonari.js）。独立の行動としては選べない。
     if (sub === "strawberry") {
       const { runStrawberryTrial } = await import("../chapters/ch2-strawberry-trial.js");
-      addStamina(-16);
+      addStamina(stamina);
       const { masteryGained } = await runStrawberryTrial({ bg: TONARI_BG, isCurrent: () => state === actionOwner });
       if (masteryGained) toast("使ったフレーバーの熟練度が育った。持ち物で確認できる", { kind: "good" });
     } else if (sub === "baito") {
