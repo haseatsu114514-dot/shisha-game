@@ -155,7 +155,8 @@ await suite("home-shisha", async check => {
   }, { ...touch, viewport: pc.viewport });
 
   await check("all-discovered-recipe-details", async page => {
-    assert.equal(recipes.length, 39, "既存の39件を維持");
+    assert.equal(recipes.filter(r => !r.id.startsWith("mix_")).length, 39, "既存の39件を維持");
+    assert.equal(recipes.length, 365, "寄り道と自宅で見つかる326組を追加");
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const { DB } = await import("./js/core/data.js");

@@ -31,9 +31,9 @@ export function mixFamilies(mix, flavorById = DB.flavorById) {
 
 /** 系統の組が同じレシピ（なければ null）。 */
 export function recipeForMix(mix, recipes = DB.recipes, flavorById = DB.flavorById) {
-  const key = mixFamilies(mix, flavorById).join("+");
-  if (!key) return null;
-  return (recipes || []).find((r) => Array.isArray(r?.flavors) && r.flavors.slice().sort().join("+") === key) || null;
+  const families = mixFamilies(mix, flavorById);
+  if (!families.length) return null;
+  return (recipes || []).find(r => r.flavors?.length === families.length && families.every(id => r.flavors.includes(id))) || null;
 }
 
 /**
@@ -41,7 +41,17 @@ export function recipeForMix(mix, recipes = DB.recipes, flavorById = DB.flavorBy
  * short はいちばん足りない系統、long はいちばん多すぎる系統（どちらも差が1ポイント未満なら null）。
  */
 export function ratioFit(recipe, mix, flavorById = DB.flavorById, tolerance = RATIO_FOUND) {
-  const ratio = recipe?.ratio;
+  // 同じ葉の別比率も一つの名前で扱う。各葉の最大のずれが最小のものを次の試作の手掛かりにする。
+  const fit = ratio => fitOneRatio(ratio, mix, flavorById, tolerance);
+  let best = fit(recipe?.ratio);
+  for (const [i, ratio] of (recipe?.variations || []).entries()) {
+    const next = fit(ratio);
+    if (next && (!best || next.worst < best.worst)) best = { ...next, variation: i + 1 };
+  }
+  return best;
+}
+
+function fitOneRatio(ratio, mix, flavorById, tolerance) {
   if (!ratio || typeof ratio !== "object") return null;
   const keys = Object.keys(ratio);
   const families = mixFamilies(mix, flavorById);
@@ -86,8 +96,9 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (!recipeUnlocked(save, recipe) || ratioFit(recipe, mix, flavorById, discoveryTolerance(save))?.level !== "found") return null;
-  return recordRecipe(save, recipe, { day, via });
+  if (!recipeUnlocked(save, recipe)) return null;
+  const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
+  return fit?.level === "found" ? recordRecipe(save, recipe, { day, via, variation: fit.variation }) : null;
 }
 
 /**
@@ -101,7 +112,7 @@ export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipe
   const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   if (!fit) return null;
   if (fit.level === "found") {
-    recordRecipe(save, recipe, { day });
+    recordRecipe(save, recipe, { day, variation: fit.variation });
     return { level: fit.level, recipe, short: null, long: null };
   }
   save.flags ||= {};

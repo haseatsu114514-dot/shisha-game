@@ -20,6 +20,7 @@ import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { markNotedMixTried } from "./cafe-ideas.js";
 import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
 import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
+import { rememberedRatio } from "../core/recipe-book.js";
 import { HOME_GRAMS, mixPercents, recipeGrams } from "../craft/mix-ratio.js";
 import { homeRig, homeRigXp } from "./home-rig.js";
 import { tasteDistant } from "./taste-distant.js";
@@ -60,9 +61,9 @@ export function tasteOf(info) {
 }
 
 /** レシピ帳から作るときの配合（12g）。黄金比があればそれで、なければ割合の目安（ratio）、どちらも無ければ最初の葉を主役に 2:1:1…。在庫が足りなければ null */
-export function recipeMix(recipe, { stockOf = flavorStock, owned = ownedFlavorIds() } = {}) {
+export function recipeMix(recipe, { stockOf = flavorStock, owned = ownedFlavorIds(), entry } = {}) {
   if (!recipe?.flavors?.length) return null;
-  const grams = recipeGrams(recipe.flavors, recipe.golden || recipe.ratio, HOME_GRAMS);
+  const grams = recipeGrams(recipe.flavors, recipe.golden || rememberedRatio(recipe, entry), HOME_GRAMS);
   if (!grams) return null;
   const mix = {};
   for (const [i, fam] of recipe.flavors.entries()) {
@@ -246,7 +247,8 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
 export function researchLines(research, mix = {}) {
   if (!research?.recipe) return [];
   const leaves = Object.keys(mix).filter((id) => mix[id] > 0);
-  const names = leaves.length <= 3 ? leaves.map(leafName).join("と") : "重ねた香り";
+  const list = leaves.map(leafName).join("と");
+  const names = leaves.length <= 3 && list.length <= 24 ? list : "重ねた香り";
   const say = (text, face = "normal") => ({ speaker: "hajime", face, text });
   if (research.level === "found") {
     return [say(`（……これだ。${names}がひとつの味にまとまった）`, "surprise"), say(`（レシピ帳に「${research.recipe.name}」と書いておこう）`, "smile")];
@@ -320,7 +322,7 @@ function homeOptions() {
     .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }));
   for (const r of DB.recipes || []) {
     if (!state.recipes?.[r.id]) continue;
-    const mix = recipeMix(r, { owned });
+    const mix = recipeMix(r, { owned, entry: state.recipes[r.id] });
     if (mix) options.push({ name: r.name, id: r.id, golden: r.golden, mix });
   }
   return options;

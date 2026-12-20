@@ -1,4 +1,5 @@
 // 配合と完成した一台の記録。答えの黄金比は参照せず、プレイヤーが作った配合を保存する。
+import { rememberedRatio } from "./recipe-book.js";
 import { HOME_GRAMS, recipeGrams } from "../craft/mix-ratio.js";
 import { growthEnabled, ensureGrowth } from "./growth.js";
 import { growthSkill } from "./growth-effects.js";
@@ -84,7 +85,7 @@ export function growthRecallOptions(s, recipes, flavors, allowed) {
     if (!available(mix)) {
       const ids = recipe.flavors.map(family => allowed.find(id => id === family || flavors[id]?.family === family));
       if (ids.some(id => !id) || !ids.length) continue;
-      const grams = recipeGrams(recipe.flavors, recipe.ratio, HOME_GRAMS);
+      const grams = recipeGrams(recipe.flavors, rememberedRatio(recipe, s.recipes[recipe.id]), HOME_GRAMS);
       if (!grams) continue;
       mix = Object.fromEntries(ids.map((id,i) => [id,grams[i]]));
     }

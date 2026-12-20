@@ -1469,7 +1469,8 @@
         {
           "type": "set_flag",
           "flag": "_ch2_commute_window"
-        }
+        },
+        { "type": "note", "note_id": "recipe_scene_mix_064" }
       ],
       "branches": {
         "photo_sent": [
