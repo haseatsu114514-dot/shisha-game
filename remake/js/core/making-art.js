@@ -19,6 +19,8 @@ for (const shape of SHAPE_IDS) {
 
 /** 表示と先読みは常に同じ画像を使う。 */
 export function makingArtUrl(file) {
+  // 琥珀色の刻み葉は透過レイヤーだけを配信用のWebPで持つ。
+  if (file?.startsWith("blond/")) return imgFileUrl(`ui/making/${file}`);
   const frame = frames.get(file);
   return frame ? imgFileUrl(frame.path) : makingUrl(file);
 }
