@@ -102,6 +102,17 @@ async function settle(page, ms = 800) {
   await sleep(ms);
 }
 
+// 盤の縮小アニメーション中にアイコンが届くと、同じ盤でも小画面の輪郭に差が出る。
+// --fixed-time の時は端末の「動きを減らす」を使い、カメラが静止した盤を撮る。
+async function setupBoard(page) {
+  await setupDaily(page);
+  if (FIXED) await page.emulateMedia({ reducedMotion: "reduce" });
+}
+async function settleBoard(page) {
+  await settle(page);
+  await page.waitForFunction(() => !document.querySelector("#toasts > .toast, .vt-notices .vt-notice"));
+}
+
 // ---------------------------------------------------------------- 地図・日常の準備（look_vertical.mjs の setupDaily と同じ）
 /** 第1章 DAY5 の昼の地図を、本物の日常ループ（runDaily）で出す。 */
 async function setupDaily(page, { slot = 0, talk = false, mapTutorial = false } = {}) {
@@ -582,7 +593,7 @@ const SCENES = [
 
   // ===== 心得の盤 =====
   { id: "16-growth-board", title: "心得の盤（能力の盤を灯す）", short: true, run: async (page, shoot) => {
-    await setupDaily(page);
+    await setupBoard(page);
     await page.evaluate(async () => {
       const growth = await import("./js/core/growth.js");
       const { state } = await import("./js/core/state.js");
@@ -593,17 +604,49 @@ const SCENES = [
     });
     await waitScene(page, "board");
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
-    await settle(page, 1200);
+    await settleBoard(page);
     await shoot("board-open", "観音堂で開いた心得の盤（白い火種3つ）");
-    await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""), null, { timeout: 10000 });
-    await pressA(page);
-    await settle(page);
-    await shoot("board-lit", "丸ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）");
+    await page.locator(t("vt-board-primary")).tap();
+    await settleBoard(page);
+    await shoot("board-lit", "盤の操作ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）");
     for (const tab of ["sense", "body"]) {
       await page.locator(t(`vt-board-tab-${tab}`)).tap();
-      await settle(page);
+      await settleBoard(page);
+      // 切り替え先の絵が読み込まれてから一度寄り、同じ全体表示に戻ったところを撮る。
+      await page.locator(".eb-map.overview").waitFor();
+      await page.locator(t("vt-chip-zoom")).tap();
+      await page.locator(".eb-map:not(.overview)").waitFor();
+      await settle(page, 450);
+      await page.locator(t("vt-chip-zoom")).tap();
+      await page.locator(".eb-map.overview").waitFor();
+      await settleBoard(page);
       await shoot(`board-tab-${tab}`, `盤の札「${tab}」`);
     }
+  } },
+  { id: "16-board-help", title: "心得の盤（初回の案内と育成の見方）", short: true, run: async (page, shoot) => {
+    await setupBoard(page);
+    await page.evaluate(async () => {
+      localStorage.removeItem("suien_board_tutorial");
+      const growth = await import("./js/core/growth.js");
+      window.boardRun = growth.openGrowthBoard({ place: "kannon" });
+    });
+    await waitScene(page, "board");
+    await page.locator(".vb-tut").waitFor();
+    await settleBoard(page);
+    await shoot("tutorial", "初回の案内");
+    await page.locator(t("vt-chip-tutorial-skip")).tap();
+    await page.locator(t("vt-chip-help")).tap();
+    const help = page.locator(".vt-board-modal");
+    for (const [index, title] of ["ながれ", "火種", "マスの種類", "人のマス", "能力", "マスの状態", "操作", "決まり"].entries()) {
+      if (index) await help.locator(t("sheet-board-help-next")).tap();
+      await help.locator(".s-gh-title").filter({ hasText: title }).waitFor();
+      await settleBoard(page);
+      await shoot(`help-${index + 1}`, `育成の見方「${title}」`);
+    }
+    await help.locator(t("sheet-board-help-close")).tap();
+    await help.waitFor({ state: "hidden" });
+    await page.locator(t("vt-board-close")).tap();
+    await waitScene(page, "map");
   } },
 
   // ===== Dr.fookah 本店（第5章は限定台くじに替わる） =====
