@@ -3,15 +3,17 @@
 import { smokeAllowed } from "../../core/smoke.js";
 import { el } from "../../core/util.js";
 import { servedArt } from "../../craft/served-art.js";
-import { forwardBreath } from "./home-smoke.js";
+import { forwardBreath, loadBreath } from "./home-smoke.js";
 
 export function createHomeBreath(picture) {
   const tip = el("img.vth-mouthpiece", { alt: "", draggable: "false" });
   const view = el("div.vth-pov", { dataset: { test: "vt-home-breath" }, "aria-hidden": "true" }, [tip]);
-  let plume, last = null, elapsed = 0;
+  let ready, plume, last = null, elapsed = 0;
 
   function preload() {
     if (!tip.src) tip.src = servedArt("home_mouthpiece");
+    if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) ready ??= loadBreath();
+    else ready = null;
   }
 
   function pause() {
@@ -22,7 +24,7 @@ export function createHomeBreath(picture) {
 
   function clear() {
     plume?.destroy();
-    plume = null;
+    ready = plume = null;
     view.remove();
     delete view.dataset.phase;
     last = null;
@@ -33,7 +35,7 @@ export function createHomeBreath(picture) {
     if (!visible) { pause(); return; }
     if (!view.dataset.phase) {
       preload();
-      view.classList.toggle("still", !smokeAllowed() || document.body.classList.contains("reduce-shake"));
+      view.classList.toggle("still", !ready);
       view.dataset.phase = "inhale";
     }
     if (!view.isConnected) picture.querySelector(".vt-actors")?.after(view);
@@ -45,7 +47,8 @@ export function createHomeBreath(picture) {
     const still = view.classList.contains("still");
     if (view.dataset.phase === "inhale" && elapsed >= (still ? 600 : 1580)) {
       view.dataset.phase = "exhale";
-      if (!still) plume = forwardBreath(view);
+      if (!still) plume = forwardBreath(view, ready);
+      ready = null;
     }
   }
 

@@ -302,7 +302,8 @@
   transform-origin: top center; transform: translate(calc(-50% - 14 * var(--u)), 9%) rotate(36deg) scale(.85);
   filter: drop-shadow(-3px 5px 8px #0a0d2385);
 }
-.vth-breath { mask-image: linear-gradient(transparent, black 12% 69%, transparent 82%); }
+/* 視点に近い煙は会話欄の奥までつなげる。 */
+.vth-breath { height: 83%; mask-image: linear-gradient(transparent, black 5% 93%, transparent); }
 .vth-pov:not(.still)[data-phase="inhale"] .vth-mouthpiece { animation: vth-inhale 1.58s ease-in-out both; }
 .vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation: vth-lower 1.06s ease-out both; }
 .vth-pov[data-paused] .vth-mouthpiece { animation-play-state: paused !important; }
