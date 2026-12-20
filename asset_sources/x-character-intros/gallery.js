@@ -144,12 +144,6 @@ const data = [
         "label": "同意書とペンを差し出す",
         "card": "cards/07_rio_G.png",
         "paper": "source/sketches/07_rio_G.png"
-      },
-      {
-        "pose": "H",
-        "label": "実家の大きなおにぎりを両手に",
-        "card": "cards/07_rio_H.png",
-        "paper": "source/sketches/07_rio_H.png"
       }
     ]
   },

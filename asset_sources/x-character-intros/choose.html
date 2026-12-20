@@ -9,24 +9,22 @@ nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bo
 select{max-width:355px;background-color:#fffdf8;min-height:42px}.arrow{padding:0;width:42px;min-width:42px;display:grid;place-items:center}.arrow svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .buttons{gap:0;background:#e6e4de;border-radius:7px;padding:3px}.buttons button{border:0;padding:5px 16px;min-height:35px;font-size:14px;color:#54555b}.buttons button[aria-pressed=true]{background:#fffefa;color:#18243a;box-shadow:0 1px 4px #241b0722}
 .top{min-height:102px;flex-wrap:wrap;padding:17px 0}.number{font:italic 25px Georgia,serif;color:#a04230;padding-right:5px}h1{font:700 clamp(22px,2.3vw,34px) "Yu Mincho","Hiragino Mincho ProN",serif;margin:0;letter-spacing:.025em}.role{color:#68666b;font-size:14px;margin-left:10px}.help{margin-left:auto;color:#6e6c68;font-size:13px}
-#grid{display:grid;gap:clamp(8px,1.15vw,20px);grid-template-columns:repeat(5,minmax(0,1fr))}
-#grid.just{grid-template-columns:repeat(2,minmax(0,1fr));max-width:890px;margin:auto}
+#grid{display:grid;gap:clamp(8px,1.15vw,20px);grid-template-columns:repeat(2,minmax(0,1fr));max-width:890px;margin:auto}
 .tile{min-width:0;position:relative}.pic{background:#faf3e9;display:block;border:1px solid #ddd5c6;position:relative;cursor:zoom-in;overflow:hidden;padding:0;width:100%;line-height:1}.pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}#grid.post .pic img{aspect-ratio:7/8}.pic:hover img{opacity:.9}.pic svg{width:29px;height:29px;background:#fffdf8ea;border-radius:100%;position:absolute;right:7px;top:7px;padding:6px;stroke:#292a31;stroke-width:1.8;fill:none}
 .caption{width:100%;text-align:left;align-items:center;padding:10px 6px;border:0;gap:8px;margin-top:5px;min-height:45px}
-.caption b{font:600 23px Georgia,serif}.caption em{font:600 11px sans-serif;background:#f6e1d7;color:#a03929;border-radius:2px;padding:4px 5px;white-space:nowrap}
+.caption b{font:600 23px Georgia,serif}
 .caption i{margin-left:auto;width:23px;height:23px;border-radius:4px;border:1.6px solid #afa99e;background:#fffdf9;text-align:center;font:700 16px/22px sans-serif;flex-shrink:0}
 .caption[aria-pressed=true]{color:#fff;background:#194c4b}.caption[aria-pressed=true] i{color:#184947;border-color:#fff}.picked .pic{outline:3px solid #194c4b;outline-offset:-3px}.desc{font-size:14px;color:#54534f;padding:2px 4px}
 footer{border-top:1px solid #dbd6cc;margin-top:28px;padding-top:20px;align-items:flex-start;justify-content:space-between}.notes{flex:1}input{border:0;border-bottom:1px solid #bbb6af;background:transparent;padding:8px;max-width:570px;width:100%;border-radius:0}label{white-space:nowrap;font-weight:600}.primary{background:#172638;color:white;border-color:#172638}.primary:hover{background:#334759}.hint{font-size:13px;color:#686660;margin-top:22px}
 dialog{border:0;border-radius:9px;padding:24px;max-width:min(94vw,680px);background:#fcfaf5;color:#242a35}dialog::backdrop{background:#111723cd}
 #viewer{max-width:94vw;padding:12px}#enlarged{display:block;max-height:calc(90vh - 115px);max-width:calc(93vw - 24px);height:auto;object-fit:contain;margin:auto}.modalnav{margin-top:10px;justify-content:space-between}.modalnav .toggle{flex:1}#vtitle{text-align:center;font-size:14px;line-height:1.55;margin:0 0 9px}#export{width:560px}h2{font:700 23px serif;margin:0 0 13px}textarea{width:100%;height:48vh;padding:12px;font-size:14px;line-height:1.8;background:#fffefa;border:1px solid #d3c9ba}#msg{font-size:13px;min-height:1.6em;margin-top:10px}
-@media(max-width:950px){.help{margin-left:0;width:100%}.top{gap:8px}.flex{gap:6px}.desc{font-size:13px}.role{margin-left:2px}.notes{width:100%;flex-basis:100%}footer{flex-wrap:wrap}.caption{padding:5px;gap:4px}#grid:not(.just){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}}
-@media(max-width:660px){header>div{height:60px;gap:8px}header img{width:87px}header button{min-height:36px;font-size:13px;padding:5px 10px}.counter{font-size:12px}header .sub{display:none}nav{display:block;padding-bottom:10px}.navrow{margin-bottom:12px}.navrow select{min-width:0;width:100%;font-size:14px;padding:5px}.flex.choices{justify-content:space-between;gap:4px}.buttons button{font-size:12px;padding:6px 8px}.top{min-height:0;padding:15px 0}.top h1{font-size:20px}.number{font-size:20px}.role{display:none}.help{font-size:12px}#grid,#grid:not(.just){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.caption{padding:5px 5px;gap:6px;min-height:37px}.desc{font-size:12px;line-height:1.5}.caption b{font-size:20px}.pic svg{right:5px;top:5px;width:26px;height:26px}footer{margin-top:19px;padding-top:14px}.notes{font-size:14px}.hint{font-size:12px}.modalnav{gap:5px}.modalnav button{padding:6px 9px;font-size:13px}#viewer{max-width:98vw}#export{padding:14px}#export .flex{gap:5px}#export button{padding:6px 9px;font-size:13px}}
+@media(max-width:950px){.help{margin-left:0;width:100%}.top{gap:8px}.flex{gap:6px}.desc{font-size:13px}.role{margin-left:2px}.notes{width:100%;flex-basis:100%}footer{flex-wrap:wrap}.caption{padding:5px;gap:4px}}
+@media(max-width:660px){header>div{height:60px;gap:8px}header img{width:87px}header button{min-height:36px;font-size:13px;padding:5px 10px}.counter{font-size:12px}header .sub{display:none}nav{display:block;padding-bottom:10px}.navrow{margin-bottom:12px}.navrow select{min-width:0;width:100%;font-size:14px;padding:5px}.flex.choices{justify-content:space-between;gap:4px}.buttons button{font-size:12px;padding:6px 8px}.top{min-height:0;padding:15px 0}.top h1{font-size:20px}.number{font-size:20px}.role{display:none}.help{font-size:12px}#grid{gap:16px 10px}.caption{padding:5px 5px;gap:6px;min-height:37px}.desc{font-size:12px;line-height:1.5}.caption b{font-size:20px}.pic svg{right:5px;top:5px;width:26px;height:26px}footer{margin-top:19px;padding-top:14px}.notes{font-size:14px}.hint{font-size:12px}.modalnav{gap:5px}.modalnav button{padding:6px 9px;font-size:13px}#viewer{max-width:98vw}#export{padding:14px}#export .flex{gap:5px}#export button{padding:6px 9px;font-size:13px}}
 
 @media(min-width:951px){main{max-width:1350px;padding-block:15px}nav{padding-bottom:12px}.top{min-height:0;padding-block:12px}header>div{height:60px;max-width:1350px}#grid.just{max-width:clamp(630px,calc((100vh - 350px)*1.74),1130px)}.caption{min-height:34px;padding:5px 6px}.desc{font-size:13px}footer{margin-top:15px;padding-top:13px}.hint{margin-top:7px}}
-@media(max-width:390px){.buttons button{padding-inline:6px}.caption em{font-size:10px}.buttons{padding:2px}footer .flex button{font-size:13px;padding-inline:11px}}
-#grid.just.trio{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,clamp(850px,calc((100vh - 385px)*2.63),1350px))}
+@media(max-width:390px){.buttons button{padding-inline:6px}.buttons{padding:2px}footer .flex button{font-size:13px;padding-inline:11px}}
  .fact{font-size:15px;line-height:1.65;text-align:center;padding-top:16px;display:flex;align-items:baseline;justify-content:center;gap:13px}.fact b{color:#923e25;white-space:nowrap;font-family:serif}
- @media(max-width:660px){#grid.just.trio{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}#grid.just.trio .tile:last-child{grid-column:1/-1;width:calc((100% - 10px)/2);margin:auto}.fact{font-size:13px;text-align:left;gap:10px}}
+ @media(max-width:660px){.fact{font-size:13px;text-align:left;gap:10px}}
  </style>
 <header><div><img src="source/logo.webp" alt="水煙前線"><span class="sub">紹介画像の選別</span><span class="counter" id="counter"></span><button id="show">選択結果</button></div></header>
 <main>
@@ -47,6 +45,14 @@ const storage='suien-intro-kobore-1';let i=6,post=true,fresh=false,picks={},memo
 function unavailable(){txt('status','このブラウザでは自動保存が使えません。閉じる前に「選択結果」でテキスト保存してください。')}
 try{const saved=JSON.parse(localStorage.getItem(storage)||'{}');picks=saved.picks||{};memo=saved.memo||{};i=Number.isInteger(saved.i)&&data[saved.i]?saved.i:6}catch(e){unavailable()}
 function save(){try{localStorage.setItem(storage,JSON.stringify({picks,memo,i}))}catch(e){unavailable()}}
+// 一覧から外した案の記号だけを除き、ほかの選択とメモを引き継ぐ。
+let changed=false
+data.forEach((r,n)=>{
+ if(!picks[n])return
+ const kept=r.art.filter(a=>picks[n].includes(a.pose)).map(a=>a.pose).join('')
+ if(kept!==picks[n]){picks[n]=kept;changed=true}
+})
+if(changed)save()
 const options=data.map(r=>{const o=document.createElement('option');$('select').append(o);return o})
 function selected(n){return picks[n]||''}
 function sync(){
@@ -68,11 +74,11 @@ const zoom='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M
 function show(){
  const r=data[i];txt('num',r.num);txt('name',r.name);txt('role',r.title);txt('fact',r.fact);$('note').value=memo[i]||''
  mark('all',!fresh);mark('fresh',fresh);mark('rough',!post);mark('post',post)
- let grid=$('grid');grid.className='just '+(post?'post ':'')+(r.art.length>2?'trio':'');grid.replaceChildren()
+ let grid=$('grid');grid.className=post?'just post':'just';grid.replaceChildren()
  r.art.forEach((o,k)=>{
 
  const a=o.pose,box=document.createElement('div');box.className='tile';box.dataset.k=a
- box.innerHTML='<button class="pic" aria-label="'+a+'を拡大"><img>'+zoom+'</button><button class="caption" aria-label="'+a+'を選択"><b>'+a+'</b>'+(o.pose==='H'?'<em>新作</em>':'')+'<i></i></button><div class="desc"></div>'
+ box.innerHTML='<button class="pic" aria-label="'+a+'を拡大"><img>'+zoom+'</button><button class="caption" aria-label="'+a+'を選択"><b>'+a+'</b><i></i></button><div class="desc"></div>'
  let im=box.querySelector('img');im.alt=o.label;im.src=post?o.card:o.paper;box.querySelector('.desc').textContent=o.label
  box.querySelector('.caption').onclick=()=>toggle(a)
  box.querySelector('.pic').onclick=()=>{v=k;$('viewer').showModal();view(0)}

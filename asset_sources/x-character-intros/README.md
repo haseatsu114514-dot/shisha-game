@@ -1,18 +1,18 @@
 # 水煙前線　X用キャラクター紹介
 
-[全33人を見比べる PDF](comparison.pdf) ・ [投稿用PNG 67枚](cards/) ・ [代替テキスト](ALT.md) ・ [手描き風ラフ](source/sketches/)
+[全33人を見比べる PDF](comparison.pdf) ・ [投稿用PNG 66枚](cards/) ・ [代替テキスト](ALT.md) ・ [手描き風ラフ](source/sketches/)
 
-1人につき1枚の画像。1回の投稿では2人分を選び、計2枚を添付する想定です。下段のラフはキャラごとに2案、凛想は3案。採用案は未決定です。
+1人につき1枚の画像。1回の投稿では2人分を選び、計2枚を添付する想定です。下段のラフはキャラごとに2案ずつ。採用案は未決定です。
 
-| 07F　傘 | 07G　同意書 | 07H　実家のおにぎり |
-| --- | --- | --- |
-| ![傘](cards/07_rio_F.png) | ![同意書](cards/07_rio_G.png) | ![おにぎり](cards/07_rio_H.png) |
+| 07F　傘 | 07G　同意書 |
+| --- | --- |
+| ![傘](cards/07_rio_F.png) | ![同意書](cards/07_rio_G.png) |
 
 ## 選び方
 
-- 下表の英字を押すと1400×1600のPNGが開きます。番号と英字を組み合わせて、たとえば「07H、08F」のように記録できます。
+- 下表の英字を押すと1400×1600のPNGが開きます。番号と英字を組み合わせて、たとえば「07F、08F」のように記録できます。
 - 全素材を手元に取得したら [choose.html](choose.html) をブラウザで開けます。画像で拡大、下の英字で選択と解除。「ラフのみ」で挿絵を比較できます。複数候補とメモが残せます。共有には「選択結果」からテキストを書き出してください。選択内容はブラウザ内に保存され、GitHubへ自動送信されません。
-- [characters.json](characters.json) の各人の `selected` は採用する1文字を記録する欄です。例は凛想の `"selected": "H"`。未決定なら空欄を保ちます。
+- [characters.json](characters.json) の各人の `selected` は採用する1文字を記録する欄です。例は凛想の `"selected": "F"`。未決定なら空欄を保ちます。
 
 ## 候補一覧
 
@@ -26,7 +26,7 @@
 | 04 | アダム | [F 両手にリンゴをひとつずつ](cards/04_adam_F.png) ／ [G リンゴをひとかじり](cards/04_adam_G.png) | 実は、カップ麺の作り方がわからない。 [出典](../../brand/character_profiles.md#L61) |
 | 05 | みんと | [F グラスにミントを添える](cards/05_minto_F.png) ／ [G ウインクして両手でハート](cards/05_minto_G.png) | 実家の喫茶店で使っていた古いトングを今も愛用。 [出典](../../brand/character_profiles.md#L84) |
 | 06 | 棘 つむぎ | [B 薔薇を描く](cards/06_tsumugi_B.png) ／ [D ペンを立てて構図を測る](cards/06_tsumugi_D.png) | 長いメッセージを送っては消し、結局スタンプひとつ。 [出典](../../brand/character_profiles.md#L445) |
-| 07 | 円頓寺 凛想 | [F 傘の下で振り返る](cards/07_rio_F.png) ／ [G 同意書とペンを差し出す](cards/07_rio_G.png) ／ [H 実家の大きなおにぎりを両手に](cards/07_rio_H.png) | 実家は商店街のおにぎり屋。具は端までぎっしり。 [出典](../../data/dialogue/lover_events.json#L2082-L2092) |
+| 07 | 円頓寺 凛想 | [F 傘の下で振り返る](cards/07_rio_F.png) ／ [G 同意書とペンを差し出す](cards/07_rio_G.png) | 実家は商店街のおにぎり屋。具は端までぎっしり。 [出典](../../data/dialogue/lover_events.json#L2082-L2092) |
 | 08 | 泡沫 ひより | [F 帰り道に腕時計を確かめる](cards/08_hiyori_F.png) ／ [G 小さなマスコットを頬に寄せる](cards/08_hiyori_G.png) | 実は斧投げバーの常連。的に刺さると思わず大声が。 [出典](../../brand/character_profiles.md#L680) |
 | 09 | サメちゃん | [F コロちゃんの王冠を直す](cards/09_samechan_F.png) ／ [G コロちゃんと敬礼](cards/09_samechan_G.png) | サメ映画は大好き。怖い場面だけは目をそらす。 [出典](../../data/characters.json#L1373) |
 | 10 | あげは | [F グミをつまんでウインク](cards/10_ageha_F.png) ／ [G スマホで自撮り](cards/10_ageha_G.png) | 店にプリクラがあるのに、ひとりで撮ったことはない。 [出典](../../brand/character_profiles.md#L158) |
@@ -70,13 +70,13 @@ cd asset_sources/x-character-intros
 ```sh
 npm ci
 npx playwright install chromium
-node render.cjs 07H
+node render.cjs 07F
 ```
 
 | コマンド | 更新する画像 |
 | --- | --- |
-| `node render.cjs 07` | 凛想の3案 |
-| `node render.cjs 07H 08F` | この2案 |
+| `node render.cjs 07` | 凛想の2案 |
+| `node render.cjs 07F 08F` | この2案 |
 | `node render.cjs --selected` | selected を記入したキャラの採用案 |
 | `node render.cjs` | 全案 |
 
@@ -88,4 +88,4 @@ node render.cjs 07H
 
 ## 円頓寺 凛想
 
-[登場カットインの比較と背景原画](../character-intros/graphic-20261031/replacements/2026-12-20-rio/) を参照。紹介画像には通常表情を使用しました。カットインの首飾り・服装の見直しと二つ名の変更は [#5866](https://github.com/haseatsu114514-dot/shisha-game/issues/5866) で別途扱います。
+[登場カットインの比較と背景原画](../character-intros/graphic-20261031/replacements/2026-12-20-rio/) を参照。紹介画像は通常表情で、ラフは傘と同意書の2案です。実家のおにぎりは丸むすび。店先ののれんは紺地に白い「握」の一字です。カットインの首飾り・服装の見直しと二つ名の変更は [#5866](https://github.com/haseatsu114514-dot/shisha-game/issues/5866) で別途扱います。

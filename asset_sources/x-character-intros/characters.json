@@ -235,12 +235,6 @@
         "label": "同意書とペンを差し出す",
         "fgSrc": "source/portraits/07_rio_normal.webp",
         "sketch": "source/sketches/07_rio_G.png"
-      },
-      {
-        "pose": "H",
-        "label": "実家の大きなおにぎりを両手に",
-        "fgSrc": "source/portraits/07_rio_normal.webp",
-        "sketch": "source/sketches/07_rio_H.png"
       }
     ]
   },

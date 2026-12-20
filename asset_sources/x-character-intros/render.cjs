@@ -1,4 +1,4 @@
-// node render.cjs [07 | 07H | 07 08 | --selected]    引数なしなら全案。
+// node render.cjs [07 | 07F | 07 08 | --selected]    引数なしなら全案。
 const fs = require('node:fs')
 const path = require('node:path')
 const { chromium } = require('playwright')
