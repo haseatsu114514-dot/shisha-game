@@ -155,8 +155,8 @@ export function createMenuScene(frame) {
     const hud = readHud();
     frame.setChips([
       back ? { id: "back", icon: "back", label: "もどる", name: back.label || textOf(back) } : null,
-      menu.kind === "sub" && shown(document.querySelector("#hud .hud-lime")) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
-      menu.kind === "sub" && shown(document.querySelector("#hud .hud-menu")) ? menuChip(hud) : null,
+      menu.kind === "sub" && (hud?.lime || shown(document.querySelector("#hud .hud-lime"))) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
+      menu.kind === "sub" && (hud?.menu || shown(document.querySelector("#hud .hud-menu"))) ? menuChip(hud) : null,
     ].filter(Boolean));
     const dirs = card ? ["left", "right", "up", "down"] : ["up", "down"];
     frame.setPad({ dirs: list.length > 1 ? dirs : [], a: { face: "ok", disabled: !usable(list[pick]) } });

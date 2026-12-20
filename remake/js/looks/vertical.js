@@ -167,6 +167,11 @@ function start() {
   let preparation = null;
   const homeBreath = createHomeBreath(frame.picture);
   const affinity = createAffinityNotices(frame.affinityLayer, wake);
+  function invalidateScene() {
+    dirty = detectSoon = true;
+    wake();
+  }
+  const offHud = on("vertical-hud", invalidateScene);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
@@ -450,6 +455,7 @@ function start() {
       clearTimeout(timer);
       observer.disconnect();
       scrollCues.stop();
+      offHud();
       offAffinity();
       offReward();
       offState();

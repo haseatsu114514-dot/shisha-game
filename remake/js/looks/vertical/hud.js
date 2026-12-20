@@ -1,7 +1,11 @@
+import { portraitOnly } from "../../core/portrait-mode.js";
+import { portraitHud } from "../../daily/hud.js";
+
 // 現行の HUD（日付・時間帯・所持金・体力・LIME・MENU）の表示を読む。読むだけで書き換えない。
 const text = (node) => node?.textContent?.trim() || "";
 
 export function readHud() {
+  if (portraitOnly()) return portraitHud();
   const hud = document.querySelector("#hud .hud");
   if (!hud) return null;
   const slot = hud.querySelector(".dc-slot");
