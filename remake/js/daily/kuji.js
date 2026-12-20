@@ -6,6 +6,7 @@ import { el, yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
 import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { layers, modal, toast } from "../core/ui.js";
+import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
@@ -367,6 +368,34 @@ export function kujiClerkLine(box, { first = false, rio = false, rioName = "凛�
   return null;
 }
 
+/** 「?」を押した時だけ案内を組む。引き途中の旧箱でも、景品と値段はその箱の記録を使う。 */
+function openKujiGuide({ g, box }) {
+  const tickets = kujiTicketsPerDraw(box.price ?? g.price);
+  const paragraph = (text, cls) => ({ tag: "p", text, cls });
+  const lines = [
+    paragraph("ガラガラを1回まわすと玉が1つ出て、玉の色で賞が決まる。上に残りの玉の数と当たる物が書いてある。くじは1階で昼夜とも引ける。置いてあるくじは店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
+  ];
+  if (g.limited) {
+    const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
+    lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
+  }
+  // 売り場では短くまとめた景品名も、ここではすべて載せる。
+  for (const rank of RANKS.slice(1)) {
+    const names = box.prizes.filter(p => p.rank === rank)
+      .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name);
+    if (names.length) lines.push(paragraph(`${rank}賞: ${names.join("・")}`, "kuji-detail-prizes"));
+  }
+  if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));
+  lines.push(paragraph(`くじ券は、どのくじにも1枚500円分として使える（このくじは1回${tickets}枚）。何枚かあれば、まとめて引ける。`
+    + `Dr.fookahで買い物をすると、${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる。アワードの報酬にも付く。`));
+  const tree = { tag: "div", cls: "kuji-detail", children: lines };
+  return modal({
+    title: "くじの案内", className: "shop-dialog",
+    body: () => treeDom(tree), verticalSheet: { tree },
+    options: [{ label: "閉じる", value: null, primary: true, test: "kuji-help-close" }],
+  });
+}
+
 /** ショップの「くじ」タブの中身。shop はその店（grades を参照） */
 export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(state)) {
   const view = currentRows = {};
@@ -379,7 +408,6 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   const list = grades(shop);
   if (!list.length) return [el("p.shop-empty", { text: "くじはまだ入荷していない" })];
   const rows = [];
-  const guide = "ガラガラを1回まわすと玉が1つ出て、玉の色で賞が決まる。上に残りの玉の数と当たる物が書いてある。くじは1階で昼夜とも引ける。置いてあるくじは店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。";
   const staffed = state.slot === 1 && state.day % 7 !== RIO_AWAY_DAY && state.met.rio;
   const firstSeen = !state.flags._kuji_seen;
   state.flags._kuji_seen = true;
@@ -390,29 +418,9 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   const clerk = kujiClerkLine(stock[0].box, { first: firstSeen, rio: staffed && shop === "home", rioName: displayName("rio", state) });
   if (clerk) rows.push(el("p.kuji-note", { text: clerk.text, dataset: { test: "kuji-clerk", kind: clerk.kind } }));
   // 「?」は専用の行を作らず、最初のくじのバナーの見出しの横に小さく置く。
-  // 限定台くじ（KJ05）は、S賞の限定の台も載せる。どのくじも、くじ券の決まり（GCH25）
-  const top = stock[0].g;
-  // 当たる物の全部の名前（一覧は「お試しの葉 5g」などに短くまとめているので、ここで全部見られる）
-  const allPrizes = (box) => RANKS.slice(1).filter((rank) => box.prizes.some((p) => p.rank === rank))
-    .map((rank) => el("p.kuji-detail-prizes", { text: `${rank}賞: ${box.prizes.filter((p) => p.rank === rank).map((p) => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name).join("・")}` }));
-  const topPrice = stock[0].box.price ?? top.price;
-  // くじ券（GCH25）: どのくじにも1枚500円分。もらえる所も書く
-  const ticketRule = el("p", { text: `くじ券は、どのくじにも1枚500円分として使える（このくじは1回${kujiTicketsPerDraw(topPrice)}枚）。何枚かあれば、まとめて引ける。`
-    + `Dr.fookahで買い物をすると、${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる。アワードの報酬にも付く。` });
-  const guideBody = () => el("div.kuji-detail", top.limited ? [
-    el("p", { text: guide }),
-    el("p", { text: `S賞（くじ限定の台。店では売っていない）: ${stock[0].box.prizes.filter((p) => p.rank === "S").map((p) => p.name).join("・")}` }),
-    ...allPrizes(stock[0].box),
-    el("p", { text: `持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${kujiTicketsPerDraw(topPrice)}枚）に替わる。` }),
-    ticketRule,
-  ] : [
-    el("p", { text: guide }),
-    ...allPrizes(stock[0].box),
-    ticketRule,
-  ]);
   let help = el("button.kuji-help", {
     text: "?", "aria-label": "くじの案内", dataset: { test: "kuji-help" },
-    onclick: (event) => { event.stopPropagation(); SE.select(); modal({ title: "くじの案内", className: "shop-dialog", body: guideBody(), options: [{ label: "閉じる", value: null, primary: true, test: "kuji-help-close" }] }); },
+    onclick: (event) => { event.stopPropagation(); SE.select(); openKujiGuide(stock[0]); },
   });
   const refill = DB.kuji.meta?.refillDays || 3;
   for (const { g, box } of stock) {
