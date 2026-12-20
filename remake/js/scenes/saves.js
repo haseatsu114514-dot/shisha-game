@@ -59,7 +59,7 @@ export async function loadWithRecovery({ initialSlot, beforeLoad }) {
   await modal({
     title: "つづきから再開できませんでした",
     body: changed ? "オートセーブが更新されました。表示を確認して、もう一度お試しください。"
-      : future ? "このセーブは新しいバージョンのゲームで作られました。ゲームを更新してからお試しください。"
+      : future ? "新版のセーブです。ゲーム更新後に再試行。"
       : "オートセーブを読み込めませんでした。タイトルの「引き継ぎ&バックアップ」からセーブを読み込めます。",
     options: [{ label: "閉じる", value: true, primary: true, test: "resume-load-error-close" }],
   });

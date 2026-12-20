@@ -65,7 +65,7 @@ export const STATE_KEY_RULES = {
   tournament: { verdict: "reset", note: "§2.2。通算記録はメタ層の lifetime が担う" },
   reel: { verdict: "carry", note: "日常スロット一式（§2.1）" },
   kuji: { verdict: "conditional", note: "くじの抽選状態（§2.1）。第5章の限定台くじの箱だけはリセット（KJ05）" },
-  kujiTickets: { verdict: "carry", note: "くじ券（どのくじにも1枚500円分・GCH25）。アワードの報酬は全セーブで1回しか受け取れないので、使い残しは次の周回へ持ち越す" },
+  kujiTickets: { verdict: "carry", note: "全くじ共通券（1枚500円分・GCH25）。アワード報酬は全セーブで1回限り。残りは次周へ" },
   goods: { verdict: "carry", note: "売却小物（§2.1）" },
   lovers: { verdict: "reset", note: "§2.4" },
   loveLevel: { verdict: "reset", note: "§2.4" },

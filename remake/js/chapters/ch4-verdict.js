@@ -40,7 +40,7 @@ export function chapterFourCraftAdvice(value, step) {
     if (read.ch4_dubai_souq) hints.push("スークで触れた香りを思い出し、混ぜる葉の特徴を見比べる。");
   }
   if ([6, 9, 10].includes(step) && read.ch4_stranger_second) {
-    hints.push("路地裏では、換気が変わると熱も変わった。前と同じ手順でも、今の温度と吸い心地を確かめよう。");
+    hints.push("路地裏は換気で熱が変化。同じ手順でも今の温度・吸い心地を確認。");
   }
   if ([9, 10].includes(step) && read.ch4_stranger_third) hints.push("前夜の『明日の私に、出してくれ』。さっきの一口をそのまま正解にしない。");
   // 練習会場で冷房が止まった時に選んだ手（#5225）。一度目の調整の前に一言だけ返す。

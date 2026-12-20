@@ -218,7 +218,7 @@ export async function openTokyoLime({ signal = null } = {}) {
     return [...options, ...planner];
   };
   const guide = playerRegion(state) === "tokyo" && !state.flags._ch3_lime_contact_guide
-    ? "届いた話はトークで読める。自分から相談したいときは、電話印（☎）の「地元との連絡」を開こう。" : "";
+    ? "届いた話はトークで確認。相談は☎「地元との連絡」から。" : "";
   if (guide) state.flags._ch3_lime_contact_guide = true;
   save();
   const onAction = (id, action) => {

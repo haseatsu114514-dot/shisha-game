@@ -493,7 +493,7 @@ await suite("save-transfer", async run => {
     assert.notEqual(updated.suien_remake_save, before.suien_remake_save);
     await page.locator('[data-test="sheet-import-confirm"]').click();
     await page.locator('[data-test="sheet-import-error-ok"]').waitFor();
-    assert.match(await page.locator(`${TOP} .s-modal-body`).textContent(), /上書きしませんでした/);
+    assert.match(await page.locator(`${TOP} .s-modal-body`).textContent(), /上書き中止/);
     assert.deepEqual(await rawOf(page), updated);
   });
 

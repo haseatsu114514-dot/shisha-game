@@ -194,7 +194,7 @@ async function read(id, bg, owner) {
 }
 
 const unused = { used: false, exerted: false };
-const LOAD_FAILED = "会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます";
+const LOAD_FAILED = "会話読込失敗。代金・行動は未消費。地図から再選択可。";
 
 /**
  * その行き先の本人が、この時間帯によその店へ居合わせに出ているか（#5578）。

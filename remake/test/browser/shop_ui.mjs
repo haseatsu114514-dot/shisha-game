@@ -773,7 +773,7 @@ await suite("shop-ui", async check => {
       const reach = platform === 'touch' ? 38 : 44;
       assert(help.across >= reach && help.down >= reach, `「?」の押せる範囲は見た目より広い（${reach}px 以上）: ${JSON.stringify(help)}`);
       await tap(page, 'kuji-help');
-      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラを1回まわすと玉が1つ出て、玉の色で賞が決まる。上に残りの玉の数と当たる物が書いてある/);
+      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラ1回で玉1つ。色で賞決定。残数・賞品は上に表示/);
       assert.match(await page.locator('.kuji-detail-prizes').first().innerText(), /A賞.*琥珀アマバースト/);
       await page.locator('[data-test="kuji-help-close"]').click();
       await page.locator('[data-test="shop-leave"]').click();

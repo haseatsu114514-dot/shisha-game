@@ -378,7 +378,7 @@ function openKujiGuide({ g, box }) {
   const tickets = kujiTicketsPerDraw(box.price ?? g.price);
   const paragraph = (text, cls) => ({ tag: "p", text, cls });
   const lines = [
-    paragraph("ガラガラを1回まわすと玉が1つ出て、玉の色で賞が決まる。上に残りの玉の数と当たる物が書いてある。くじは1階で昼夜とも引ける。置いてあるくじは店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
+    paragraph("ガラガラ1回で玉1つ。色で賞決定。残数・賞品は上に表示。くじは1階で昼夜可。各店1種類。他の街のDr.fookahは別のくじ。"),
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
@@ -392,7 +392,7 @@ function openKujiGuide({ g, box }) {
   }
   if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));
   lines.push(paragraph(`くじ券は、どのくじにも1枚500円分として使える（このくじは1回${tickets}枚）。何枚かあれば、まとめて引ける。`
-    + `Dr.fookahで買い物をすると、${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる。アワードの報酬にも付く。`));
+    + `Dr.fookahで${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円購入ごとに1枚進呈。アワード報酬でも入手。`));
   const tree = { tag: "div", cls: "kuji-detail", children: lines };
   return modal({
     title: "くじの案内", className: "shop-dialog",

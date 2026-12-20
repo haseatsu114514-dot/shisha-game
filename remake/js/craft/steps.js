@@ -115,7 +115,7 @@ function choose(panel, options, { cols = 2, onPreview, automatic = true, stove =
 const lessonHint = (cs, id, fallback) => id === "mix" && cs.orderHint ? cs.orderHint : (cs.mode === "tutorial" && LESSON[id]) || fallback;
 const chapterTwoTasteNote = {
   headline: "苺の輪郭が、つかめない",
-  detail: "ミックスは見えている。でも、舌では確かめられない。手元と温度を頼りに組み立てよう。",
+  detail: "ミックスは見えるが味見不可。手元と温度を頼りに調合。",
 };
 const tasteDisrupted = (cs) => cs.mode === "tournament" && cs.chapter === 2;
 

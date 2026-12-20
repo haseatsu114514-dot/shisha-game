@@ -462,7 +462,7 @@ export function makerMixProfile(cs, flavorById = DB.flavorById) {
 export const EQUIP_CATEGORY_GUIDE = Object.freeze({
   bowl: "ボウル（ハガル）：フレーバー（葉）を詰める器。容量と材質で「適温の広さ・味の濃さ・温まる速さ」が変わる。",
   hms: "HMD（ヒートマネジメント）：ボウルの上に載せて炭を入れる金属製の蓋。適温帯の広さや熱安定が変わる。",
-  charcoal: "炭（チャコール）：熱源の形状。フラット（平型）とキューブ（角型）は大きさの違いで、熱の持ちと燃焼時間が変わる。",
+  charcoal: "炭（チャコール）：熱源。平型と角型の大きさで保熱・燃焼時間が変化。",
 });
 
 const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).power;
@@ -500,7 +500,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
     id: "kumogama_phunnel", type: "bowl", bowlType: "phunnel", capacity: 16, widthFactor: 1.10,
     steamRate: .98, pullRate: .97, coolingRate: .92, aroma: "firstCare",
     warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
-    summary: "背の高い中央の筒でシロップが葉の下へ落ちにくいファンネル。適温帯が+10%広がり、16gまで詰められる。",
+    summary: "中央の高い筒でシロップが葉の下に落ちにくい。適温帯+10%、容量16g。",
   }),
   moon_phunnel: Object.freeze({
     id: "moon_phunnel", type: "bowl", bowlType: "phunnel", capacity: 18, widthFactor: EQUIP_WIDTH_FACTORS.bowl.moon_phunnel,
@@ -593,7 +593,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   dense_flat_charcoal: Object.freeze({
     id: "dense_flat_charcoal", type: "charcoal", widthFactor: 1.06, power: flatThreePower, response: 1.00, burnRisk: 0, smokeBonus: 0,
     warmup: `穏やか・安定（火力×${flatThreePower.toFixed(2)}）`, responseLabel: "標準（1口ずつ微調整しやすい）",
-    summary: "フラット炭の上位版（PRO）。火力はフラットと同じで、適温帯が少し広い（×1.06）。熱が長持ちし、短い蒸らしでも温まりやすい。焦げリスクは増えない。",
+    summary: "フラット炭上位版（PRO）。火力・焦げリスク同じ。適温帯×1.06。保温性が高く短い蒸らしでも温まりやすい。",
   }),
   cube_charcoal: Object.freeze({
     id: "cube_charcoal", type: "charcoal", widthFactor: 0.94, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
@@ -633,7 +633,7 @@ export function equipSpecOf(id, pieces) {
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,
       id,
-      summary: "使い込まれた専用の素焼きハガル。対応する系統の葉を3g以上詰めると、染み込んだ香りが立ち上がる。",
+      summary: "使い込んだ専用素焼きハガル。対応系統の葉3g以上で染みた香りが立つ。",
     };
   }
   return null;

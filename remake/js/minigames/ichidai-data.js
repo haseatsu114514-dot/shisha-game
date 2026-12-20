@@ -25,7 +25,7 @@ export const FLAVORS = Object.freeze([
   { id: "rose", name: "ローズ", brand: "アフサール", kind: "floral", t: 4, lo: 3, hi: 4, j: [4], s: 5, pair: "fruit", ab: "" },
   { id: "lavender", name: "ラベンダー", brand: "アルファーヘブン", kind: "floral", t: 3, lo: 3, hi: 5, j: [4], s: 7, pair: "sweet", ab: "【鎮静】ボウルに2枚以上あれば、相手のカードで自分の炭と判定熱は変わらない。" },
   { id: "jasmine", name: "ジャスミン", brand: "アフサール", kind: "floral", t: 3, lo: 4, hi: 6, j: [5], s: 7, pair: "fruit", ab: "【余韻】ボウルに2枚以上あれば、各セッション最後の一口+1。" },
-  { id: "spring_water", name: "スプリングウォーター", brand: "アフサール", kind: "floral", t: 1, lo: 2, hi: 8, j: [], s: 10, pair: "none", ab: "【つなぎ】ほかの葉があるかぎり主役にならない。脇役のとき、主役の相性を必ず満たす。" },
+  { id: "spring_water", name: "スプリングウォーター", brand: "アフサール", kind: "floral", t: 1, lo: 2, hi: 8, j: [], s: 10, pair: "none", ab: "【つなぎ】単独時のみ主役。脇役なら主役の相性を必ず満たす。" },
   { id: "vanilla", name: "バニラ", brand: "アルファーヘブン", kind: "sweet", t: 3, lo: 5, hi: 7, j: [6], s: 8, pair: "spice", ab: "【NG：ミント】ミントと2枚ずつ以上重なると、ミックスと相性の加点なし。" },
   { id: "white_gummy_bear", name: "しろくまグミ", brand: "フワリ", kind: "sweet", t: 3, lo: 4, hi: 6, j: [5], s: 8, pair: "fruit", ab: "" },
   { id: "chocolate", name: "チョコレート", brand: "ドバジ", kind: "sweet", t: 4, lo: 5, hi: 6, j: [6], s: 7, pair: "cool", ab: "" },
@@ -35,7 +35,7 @@ export const FLAVORS = Object.freeze([
 // 容量（第0.8版）: 葉は一口ごとに1枚減るので、容量がそのまま一台の寿命になる。準備の4ターンで詰められるのは16枚
 // （80beatは1ターンに5枚なので18枚）。CPU同士の釣り合いは1枚で大きく動く（計りは docs/design/card_game/v0.3_design.md の「10.」）
 export const BOWLS = Object.freeze([
-  { id: "silicone", name: "シリコンボウル", cap: 15, ab: "【扱いやすい】ゲーム中1回、自分の焦げを取り消す。焦げの葉を失わず、その一口はズレ（1点）になる。" },
+  { id: "silicone", name: "シリコンボウル", cap: 15, ab: "【扱いやすい】ゲーム中1回、自分の焦げを葉を失わずズレ（1点）に変更。" },
   { id: "beat80", name: "80beatハガル", cap: 18, ab: "【大口】「詰める」で5枚まで取れる。" },
   { id: "funnel", name: "雲窯ファンネルハガル", cap: 16, ab: "【蜜だまり】各セッション最初の一口では、葉が減らない。" },
   { id: "clay", name: "素焼きハガル", cap: 16, ab: "【育つ器】単品なら毎口+1。2種類以上入っているあいだは濃厚にならない。" },
@@ -61,7 +61,7 @@ export const HMDS = Object.freeze([
 export const CARDS = Object.freeze([
   { id: "flat", name: "フラット炭", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】置いた次の自分のターンに焼ける。" },
   { id: "cube", name: "キューブ炭", type: "coal", ig: 2, heat: 3, tx: "火3。【火持ち】火が大きく、長くもつ。焼けるまで2ターン。" },
-  { id: "dense_flat", name: "フラット炭PRO", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】置いた次の自分のターンに焼ける。火力ゾーンにのせたとき、カードを1枚引く。" },
+  { id: "dense_flat", name: "フラット炭PRO", type: "coal", ig: 1, heat: 2, tx: "火2。【早い】次の自ターンに焼成。火力ゾーン配置時1枚引く。" },
   { id: "heat_in", name: "熱を入れる吸い", type: "tech", need: 1, when: "puff", tx: "この一口の判定熱+1。適温かジャストになったら、さらに印象+1。" },
   { id: "heat_out", name: "熱を逃がす吸い", type: "tech", need: 6, when: "puff", tx: "この一口の判定熱−2。適温かジャストになったら、さらに+1点。" },
   { id: "blow", name: "ブロー", type: "tech", need: 4, when: "puff", tx: "この一口、自分は焦げない。焦げライン以上なら適温として採点する。" },
@@ -70,7 +70,7 @@ export const CARDS = Object.freeze([
   { id: "duel", name: "勝負の一服", type: "tech", need: 3, when: "puff", tx: "この審査で一票を取ったら、さらに+3点。" },
   { id: "read", name: "吸い方を読む", type: "tech", need: 0, when: "turn", tx: "次のラウンドの審査カードを、自分だけ先に見る。" },
   { id: "ash_tap", name: "灰落とし", type: "tech", need: 3, when: "turn", tx: "次の自分のターン、炭が弱らない。" },
-  { id: "add_coal", name: "追い炭", type: "tech", need: 0, extra: 1, when: "turn", tx: "山札の上から2枚までを、裏向きのまま種火（火1）として、空いている炭の枠に置く。このターン、カードをもう1枚使える。" },
+  { id: "add_coal", name: "追い炭", type: "tech", need: 0, extra: 1, when: "turn", tx: "山札上から2枚まで裏向きで空き炭枠へ（種火・火1）。今ターン追加で1枚使用可。" },
   { id: "tongs", name: "トングさばき", type: "tech", need: 3, pay: { fire: 1 }, extra: 1, when: "turn", tx: "熱を1落として使う。カードを2枚引く。このターン、カードをもう1枚使える。" },
   { id: "fan", name: "火おこし", type: "tech", need: 1, when: "any", tx: "自分の炭焼き場の炭を、すべて1段階進める。" },
   { id: "inner", name: "内寄せ", type: "tech", need: 3, when: "turn", tx: "このセッションの終わりまで、自分の印象+1。" },
@@ -78,7 +78,7 @@ export const CARDS = Object.freeze([
   { id: "loosen", name: "葉をほぐす", type: "tech", need: 3, when: "turn", tx: "このセッションの終わりまで、一口ごとの葉が減らない。" },
   { id: "breath", name: "ひと息", type: "tech", need: 0, extra: 1, when: "turn", tx: "カードを1枚引く。このターン、カードをもう1枚使える。" },
   { id: "reset", name: "仕切り直し", type: "tech", need: 5, pay: { fire: 2 }, extra: 1, when: "turn", tx: "熱を2落として使う。カードを3枚引く。このターン、カードをもう1枚使える。" },
-  { id: "windguard", name: "風防", type: "tool", need: 2, when: "any", tx: "風防カウンターを2個のせて出す。炭が弱るとき、火を1下げるかわりにカウンターを1個取ってよい。0個になったら灰へ。相手のカードで自分の炭は弱らない。" },
+  { id: "windguard", name: "風防", type: "tool", need: 2, when: "any", tx: "風防カウンター2個で登場。炭弱化時、火−1の代わりに1個消費可。0個で灰へ。相手札で自炭は弱らない。" },
   { id: "chacosta", name: "チャコスタ", type: "tool", need: 3, when: "any", tx: "自分のターンのはじめ、炭焼き場に炭が3つ以上あれば、カードを1枚引く。" },
   { id: "timer", name: "キッチンタイマー", type: "tool", need: 1, when: "any", tx: "自分のターンのはじめに炭が焼けたら、カードを1枚引く（1ターンに1枚まで）。" },
   { id: "ice_hose", name: "アイスホース", type: "tool", need: 4, when: "any", tx: "上側のズレを適温として扱う。" },

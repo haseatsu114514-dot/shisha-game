@@ -877,7 +877,7 @@ async function trainInTokyo(owner, windowId) {
 
 function renderError(owner, error) {
   hud(owner);
-  card(owner, "error", "東京編を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。読み終えた場面から再開できます。", [
+  card(owner, "error", "東京編を再開できませんでした", "通信・保存地点を確認し再試行。既読場面から再開可能。", [
     button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => state.chapter === 3 ? resumeChapterThree() : beginChapterThree()), true),
     ...chapterRecoveryActions(error, owner, button, chapterThreeProgress),
   ]);

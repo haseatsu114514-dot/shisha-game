@@ -98,7 +98,7 @@ export const TOKYO_SPOTS = Object.freeze([
   // 帰りも東京店から出る配送便（地図の絵は配送便のアイコン #3022。新幹線の駅の絵は使わない）。
   // ピンの位置は、駅の絵だった頃（y: 20）と同じ所に見えるよう少し下げたもの。
   spot({ id: HOME_ID, label: "地元へ帰る（配送便）", area: "Dr.fookah 東京店の帰りの便", x: 40, y: 28, theme: "rest", glyph: "便", preview: "bg_street",
-    desc: "配送便で橙須へ帰る（運賃はかからない）。昼に出て夜に着くので、今日の昼と夜の2行動を使う。" }),
+    desc: "無料の配送便で橙須へ帰る。今日の昼発・夜着で2行動消費。" }),
 ]);
 
 /** 地元の地図に出す「東京へ（配送便）」。昼だけ出る。 */
@@ -107,7 +107,7 @@ export const TOKYO_SPOTS = Object.freeze([
 export const TO_TOKYO_SPOT = Object.freeze({
   id: "ch5_to_tokyo", kind: "ch5_tokyo", label: "東京へ（配送便）", area: "Dr.fookah の搬入口", x: 8, y: 48, theme: "stadium", glyph: "便",
   preview: "bg_shop",
-  desc: "Dr.fookah の配送便に乗せてもらう（運賃はかからない）。昼に出て夜に着くので、今日の昼と夜の2行動を使う。ムカイさんの屋根裏に好きなだけ泊まれて、帰りも配送便。",
+  desc: "Dr.fookahの無料配送便で往復。今日の昼発・夜着で2行動消費。ムカイさんの屋根裏に何泊でも可。",
 });
 
 // 配送便は昼だけ。乗れない時もピンは残し、理由を出す（ドバイの砂丘と同じ見せ方）。
@@ -246,7 +246,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
   if (work === true && !spot.shift) return { used: false, exerted: false };
   const owner = state;
   try { await loadTokyoScenes(); } catch {
-    toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
+    toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };

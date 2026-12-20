@@ -22,11 +22,11 @@ import { participantStatus, recruitmentStatus, foundTrpgClub, tableStatus, syncT
 
 // 店の決まりは画面に常に出さず、右上の「？」で読む（#2719・ミニゲーム共通のUI方針）。
 const SHOP_HELP = [
-  ["夜の卓", "営業が終わるまで待ってから、空いている部員と集まって遊びます（夜の1枠）。中断した本は、しおりから続きを遊べます。結末を迎えた本も、もう一度遊べます。"],
-  ["部のランク", "遊び終えた本・見た結末・星の数で、部の実績が貯まります（1冊につき 遊び終えた＋2、結末1つ＋1、星1つ＋1）。ランクが上がると、はじめの役の能力に成長点が付きます（ランク2で＋1、ランク4で＋2）。"],
+  ["夜の卓", "営業終了後、空いた部員と遊ぶ（夜の1枠）。中断した本はしおりから再開。結末後も再プレイ可。"],
+  ["部のランク", "部の実績（1冊ごと）：完了＋2、見た結末1つ＋1、星1つ＋1。はじめの役の能力に成長点：ランク2で＋1、ランク4で＋2。"],
   ["本を買う", "入荷したシナリオ本を買うと、仲間と遊べます。買い物は時間を使いません。"],
-  ["9冊の物語", "部員それぞれの物語が1冊ずつ。部員なしで遊べる2冊は、サイと店の常連が卓を囲みます。部員の6冊を遊び終えると、サイの最後の物語が入荷します。空いた仲間の席は、この店の常連が手伝います。"],
-  ["部活と勧誘", "相手から部活の話を聞いたら、好感度に関係なく対面で誘えます。勧誘に追加の時間はかかりません。"],
+  ["9冊の物語", "部員ごとに1冊。部員不要の2冊はサイと常連が同卓。部員の6冊クリアでサイの最終話入荷。空席は常連が補う。"],
+  ["部活と勧誘", "相手から部活の話を聞けば、好感度不問で対面勧誘可。追加時間なし。"],
   ["昼の試遊（七つの灯り）", "サイコロの合計を7に近づけます。振り足すか、止めるか。7を超えると失敗です。無料で、時間も使いません。"],
 ];
 
@@ -34,7 +34,7 @@ const SHOP_HELP = [
 export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy = () => false,
   readOnly = false, campaignEndings = false, closeLabel = "街へ戻る", signal, resources: suppliedResources = null, visitMember = null, greeted = false } = {}) {
   const help = campaignEndings || readOnly ? [...SHOP_HELP, ["三つのエンド",
-    "見立てを当てる、相手の望みに合う提案をする、判定に2回成功する。この三つで星が一つずつ付きます。星3つならトゥルー、1〜2つならノーマル、0ならバッド。どれでもクリアです。本棚に各エンドを初めて見た回が残ります。"]] : SHOP_HELP;
+    "見立て的中・望み通りの提案・判定2回成功で各星一つ。星3つ：トゥルー、1〜2つ：ノーマル、0：バッド。全てクリア扱い。本棚に各エンド初見回を記録。"]] : SHOP_HELP;
   const abort = new AbortController();
   const sampleCache = new Map(); // 録音だけを本棚を閉じるまで共有。AudioContext は卓ごとに閉じる。
   const owner = getState();
@@ -162,7 +162,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
           ["知り合いを誘うのは苦手と伝える", "trpg-club-choice-people", "proposal_people"],
         ].map(([label, test, choice]) => button(label, test, () => {
           // どちらの断り文句も「手伝う」返事に言い換えられる。
-          if (foundTrpgClub(getState(), catalog)) { save(); foundingChoice = choice; justFounded = true; render("「" + catalog.club.name + "」の部長になりました（いつの間にか）。相手の部活の話を聞いたら、対面で誘ってみよう。"); }
+          if (foundTrpgClub(getState(), catalog)) { save(); foundingChoice = choice; justFounded = true; render("「" + catalog.club.name + "」の部長に就任。相手の部活の話を聞いたら対面で誘おう。"); }
         }, state.phase !== "daily")),
       ]));
       host.replaceChildren(root); root.focus({ preventScroll: true }); return;

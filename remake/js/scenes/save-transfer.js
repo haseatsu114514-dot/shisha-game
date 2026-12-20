@@ -285,7 +285,7 @@ const HOME_HELP = [
   "Safari の共有ボタン →「ホーム画面に追加」。",
   "Safari のまま遊ぶなら「ぁあ」メニュー →「ツールバーを非表示」（iOS 15 以降）。",
   "iOS の設定 → Safari →「横向きのタブバー」をオフにするとバーが細くなります。",
-  "ホーム画面版は Safari と保存場所が別なので、先にここで「書き出し」してから、ホーム画面版で「読み込み」してください。",
+  "Safariとは保存先が別。ここで「書き出し」→ホーム画面版で「読み込み」。",
 ];
 
 // 同じハンドラを登録し、いま開いている設定のボタンだけを更新する。
@@ -483,7 +483,7 @@ async function openImport({ asCode = false } = {}) {
     paste(""); // ファイルを選んだのに、前に貼った文字列を読み込ませない。
     if (selected.size > MAX_TRANSFER_SIZE) {
       read(false);
-      say("ファイルが大きすぎます。ゲームから書き出した .txt ファイルを選んでください。");
+      say("ファイル容量超過。ゲーム出力の.txtを選択。");
       syncButton();
       return;
     }
@@ -535,7 +535,7 @@ async function openImport({ asCode = false } = {}) {
 async function openImportWith(text) {
   const error = body => modal({ title: "読み込めません", body, sheet: () => body, options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] });
   const candidates = parseSaveTextCandidates(text);
-  if (!candidates) return error("セーブが壊れているか、今のバージョンで読めない形式です。ファイルやコードの全文を確認してください。今のセーブはそのままです。");
+  if (!candidates) return error("セーブ破損または現版非対応。ファイルやコード全文を確認。現セーブは維持。");
   // #4776: 旧引っ越しファイルに両枠が入っている時は、AUTO 優先で無言に決めず読み込む側に選ばせる。
   let entry = candidates[0];
   if (candidates.length > 1) {
@@ -588,7 +588,7 @@ async function openImportWith(text) {
     ] }),
     options: [{ label: replacing ? "上書きして読み込む" : "読み込んで保存", value: true, primary: true, test: "import-confirm" }, { label: "やめる", value: false, test: "import-abort" }] });
   if (!ok) return;
-  if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブが更新されたため、上書きしませんでした。もう一度、読み込み内容を確認してください。");
+  if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブ更新で上書き中止。読込内容を再確認。");
   if (!applySlots(slots)) return error("保存できませんでした。セーブと累積記録の保存状態を確認してください。");
   try {
     if (cardSession() || localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") pendingBackup(true);
@@ -597,7 +597,7 @@ async function openImportWith(text) {
 }
 
 const SAVE_HELP = [
-  "同じ配布リンクを同じブラウザーで開けば、自動セーブの続きから遊べます。アカウントは不要です。",
+  "同じブラウザー・配布リンクで自動セーブから再開。アカウント不要。",
   "Xアプリの中からSafariやChromeに移ると、前のセーブが表示されないことがあります。",
   "移動前に「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。",
   "ファイルは別の「書き出し」と「読み込み」から。シークレットモードを閉じる前やデータを消す前にも控えてください。",
@@ -633,7 +633,7 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
   ];
   const helpButton = ["引き継ぎの手順と注意点", "save-transfer-help", help];
   const backup = canExport ? backupLabel() : "";
-  const recoveryLead = recoveryAction ? "X で遊ぶ方へ。復旧カードの写真を1枚残すと、その後のセーブも同じ写真から戻せます。" : "";
+  const recoveryLead = recoveryAction ? "X では復旧カードの写真1枚で、その後のセーブも復旧可能。" : "";
   const button = ([text, test, onclick, disabled = false]) => el("button.btn.small.xfer-btn", { type: "button", text, dataset: { test }, onclick, disabled });
   const buttonTree = ([text, test, run, disabled = false]) => ({ tag: "button", cls: "btn small xfer-btn", test, text, run, disabled });
   const active = cardSession();

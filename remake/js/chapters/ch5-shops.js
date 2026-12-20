@@ -192,7 +192,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   if (!entry) return null;
   const owner = state;
   try { await loadShopScenes(entry); } catch {
-    toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
+    toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
     return unused;
   }
   if (state !== owner) return unused;
@@ -292,7 +292,7 @@ async function agehaRomanceVisit(entry, owner) {
     if (state !== owner || !await playQuestionVisit("ageha", { bg: shopBg, deferSave: true }) || state !== owner) return unused;
   } else {
     try { await loadConfessionDialogue(); } catch {
-      toast("会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます");
+      toast("会話読込失敗。代金・行動は未消費。地図から再選択可。");
       return unused;
     }
     if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;

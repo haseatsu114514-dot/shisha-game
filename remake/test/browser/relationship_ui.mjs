@@ -139,7 +139,7 @@ await suite("relationship-ui", async check => {
           const expectedHearts = await page.evaluate(id => R.stats.affinityLevel(id), id);
           assert.deepEqual(await row.locator(".ui-heart").evaluateAll(hearts => hearts.map(h => h.style.getPropertyValue("--fill"))),
             Array.from({ length: 5 }, (_, i) => i < expectedHearts ? "100%" : "0%"));
-          assert.match(await page.locator(".pp-guide").textContent(), /交流の進み方は相手によって異なる/);
+          assert.match(await page.locator(".pp-guide").textContent(), /進行は相手次第/);
           await row.scrollIntoViewIfNeeded();
           await assertFits(page, `[data-person="${id}"], [data-person="${id}"] .pp-memory`);
           await closeStatus(page);

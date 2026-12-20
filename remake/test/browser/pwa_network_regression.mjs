@@ -142,7 +142,7 @@ try {
         });
         assert.deepEqual(visit.result, { used: false, exerted: false });
         assert.equal(visit.after, visit.before); assert.equal(visit.savedAfter, visit.saved);
-        assert.match(visit.notice, /室内を読み込めませんでした/);
+        assert.match(visit.notice, /室内読込失敗/);
         record({ event: 'failed-visit', ...visit });
         brokenImage = false;
         assert.equal(await page.evaluate(async url => (await import('./js/core/ui.js')).imageReady(url, 3000), imagePath), true, '同じ URL で画像の再取得に成功する');

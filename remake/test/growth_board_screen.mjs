@@ -213,7 +213,7 @@ Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any:
   hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: null });
 scenario = (await openScenario()).done;
 button("BG1").click();
-assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でも灯せる/);
+assert.match(root.querySelector(".gb-p-sub").textContent, /受取上限到達後は火種でも点灯可/);
 assert.equal(root.querySelector('[data-test="board-light"]').textContent, "灯す（火種1）");
 lightSelected();
 button("K07").click(); lightSelected();

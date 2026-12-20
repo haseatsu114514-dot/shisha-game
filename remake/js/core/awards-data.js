@@ -169,9 +169,9 @@ export const AWARDS = Object.freeze([
   award("minto_cheki", "bronze", "game", "余白にサイン", "みんとに頼める通常のソロチェキを1種類受け取る。",
     { chapter: 2, revealPhase: "daily", locked: "第2章の街で写真を撮る。" }),
   // プラチナ（2026-12-03 オーナー「プラチナも何種か欲しい　8股とか大変なやつで」）。八方美人のほかは、対象がそろうと自動で獲得する（AUTO_AWARDS）
-  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系のアワード（プラチナを除く）40個をすべて獲得する。別のセーブ・別の周回で集めてもよい。"),
+  award("platinum", "platinum", "game", "煙の殿堂", "ゲーム系・ユニーク系全40個獲得（プラチナ除外）。別セーブ・別周回可。"),
   award("board_all", "platinum", "game", "心得を灯しきる", "心得の盤の、火種で灯すマスをすべて灯す。"),
-  award("bonds_all", "platinum", "game", "十九人の絆", "人ごとのアワード19個をすべて獲得する（好感度のある全員を♥5にする）。別のセーブ・別の周回で集めてもよい。"),
+  award("bonds_all", "platinum", "game", "十九人の絆", "人物別アワード全19個獲得（好感度対象全員♥5）。別セーブ・別周回可。"),
   award("all_awards", "platinum", "game", "煙のすべて", "ほかのアワードを、プラチナも含めてひとつ残らず獲得する。"),
   // ユニーク系 — 遊び方に名前を付ける
   award("two_timer", "silver", "unique", "浮気者", "恋人が同時に2人以上いる間に、デート中の着信でバレかける「プチ修羅場」を最後まで読む。",

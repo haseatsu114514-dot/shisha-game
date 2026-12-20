@@ -329,7 +329,7 @@ function itemsTab(showRecipe) {
     })(),
     el("h4", { text: "フレーバー" }),
     el("div.chips", fl.length ? fl.map((f) => el("span.chip", [f.short_name || f.name, el("small.chip-g", { text: grams(f.id) })])) : [el("span.chip.dim", { text: "所持0" })]),
-    el("p.st-note", { text: "1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で消費。大会の課題フレーバーは支給され、本番中は好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。" }),
+    el("p.st-note", { text: "1箱50g。自宅試作・店持込・大会の課題外で消費。本番の課題葉は無制限支給・在庫不減。熟練度上限Lv.5。" }),
     growthCraftMemo(state,"_free") ? el("div.recipe-detail", { dataset: { test: "craft-memo-free" } }, [
       el("h4", { text: "レシピ名のない一台のメモ" }), ...craftMemoRows("_free"),
     ]) : null,
