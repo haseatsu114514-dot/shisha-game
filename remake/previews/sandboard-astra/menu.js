@@ -105,7 +105,7 @@ export function guide(locked, state) {
   const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます。";
   const lessons = `
     <p><b>左右で岩をよけよう</b>急坂で加速。カーブは内側へ。<br>岩すれすれで得点アップ！</p>
-    <p><b>水色の台でジャンプ！</b>左右の長押しで回転。早めに離してね。<br>輪が重なったら「着地」！</p>
+    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>早めに離し、輪が重なったら「着地」！</p>
     <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>岩で転んだらすぐ押し直して！<br>25%未満でも残り全部で復帰できるよ。</p>
     <p><b>稲妻で25%補給</b>ブースト中なら最大0.75秒延長。<br>金色の砂でブーストすると最高速だよ！</p>
     `;
@@ -131,7 +131,7 @@ export function results(r, record, unlocked, pinned, stats, state, awardNote) {
     ${(winner ? [player, opponent] : [opponent, player]).map(([src, who, time], i) => `<div class="finisher"><b>${i + 1}</b><img src="${src}" alt="">${who}<strong>${clock(time)}</strong></div>`).join("")}
     </div>` : "";
   const note = unlocked ? "なるとの勝負が解放された！" : duel ? (winner ? duel.gap.toFixed(1) + "秒差で勝利！" : "あと " + duel.gap.toFixed(1) + " 秒！") :
-    !r.perfect ? "着地は輪が重なる瞬間を狙おう！" : !r.tricks ? "大ジャンプの後に左右で回転！" : "次は本番でヌールと勝負！";
+    !r.perfect ? "着地は輪が重なる瞬間を狙おう！" : !r.tricks ? "大ジャンプ中、左か右を長押しで回転！" : "次は本番でヌールと勝負！";
   const progress = awardNote ? `<p class="note">${escapeText(awardNote)}</p>` : "";
   const secondary = state.embedded ? btn("exit", "砂丘を下りる")
     : duel ? (unlocked ? btn("challenge", "なると勝負") : btn("race", pinned ? "再レース" : "別コース")) : btn("retry", "再練習");

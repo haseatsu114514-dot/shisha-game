@@ -9,16 +9,17 @@ function hint(g) {
   if (canRecover(g)) return "今だよ！「復帰」を押して！";
   if (g.stats.recoveries && g.z < 950) return "立て直せたね！ その調子！";
   if (g.airKind === "big") {
-    if (g.spinHold && g.air < .75) return "左右を離して着地の準備！";
+    if (g.spinHold && g.air < .75) return "指を離して着地の準備！";
     if (g.air < .55) return "輪が重なったら着地！";
-    return g.z < lesson.trick ? "右の輪が縮んだら着地だよ！" : "左右の長押しで回ってみて！";
+    if (g.z >= lesson.trick && !g.spinArmed && g.steer) return "いったん離してから\n左か右を長押し！";
+    return g.z < lesson.trick ? "右の輪が縮んだら着地だよ！" : "左か右を長押ししてみて！";
   }
   if (canJumpBig(g)) return "ここでジャンプ！";
   if (g.z < lesson.rock) return "行きたい方を長押ししてみて！";
   if (g.z < lesson.bump) return "右に岩！ 左によけるか跳んで！";
   if (g.z < lesson.firstBump) return "水色の台でボタンが光るよ。\nそこでジャンプ！";
   if (g.z < lesson.trick) return "「着地」ですぐ降りるよ。\n輪が重なる瞬間を狙って！";
-  if (g.z < lesson.trickBump) return "跳んだら左右の長押しで回転！\n着地前に離してね。";
+  if (g.z < lesson.trickBump) return "台で跳んで左か右を長押し！\n回ったら離してね。";
   if (g.z < lesson.boost) return "着地や回転でゲージがたまるよ！";
   if (g.z < lesson.recover) return "25%からブースト！\n岩を砕いてみて！";
   if (g.z < 950) return "岩で転んだら即ブースト！\n25%未満でも残りがあれば復帰！";

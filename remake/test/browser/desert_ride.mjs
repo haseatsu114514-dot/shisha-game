@@ -1098,7 +1098,7 @@ await suite("desert-ride", async check => {
     await action("intro").click();
     assert.match(await speech.innerText(), /初級/);
     await action("help").click();
-    assert.match(await frame.locator(".guide").innerText(), /空中で左右を押して回転/);
+    assert.match(await frame.locator(".guide").innerText(), /空中で左か右を長押しして回転！/);
     await action("home").click();
     await finish("race", "good");
     await page.locator(".toast", { hasText: "ヌール「" }).waitFor();

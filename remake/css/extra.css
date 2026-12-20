@@ -308,10 +308,12 @@ body.reduce-shake .extra-screen { animation: none; }
   .extra-screen, .xs-slide, .xs-stage { gap: calc(1.5 * var(--u)); }
   .xs-info { row-gap: calc(1.8 * var(--u)); padding-block: 1%; }
 }
-/* DJ はフライヤーが2段。ノッチやホームバー、見出しを除いた実際の高さで写真枠を選ぶ。 */
+/* DJ はフライヤーが2段。札とサムネイルの高さを確保し、残りに合わせて写真枠だけを幅56u相当から縮める。 */
 @container extra-pages (min-aspect-ratio: 7/12) {
   .extra-screen[data-game="dj"] .xs-nav { top: calc(19 * var(--u)); }
-  .xs-slide:has(.xs-dj-info) .xs-frame { width: calc(56 * var(--u)); justify-self: center; }
+  .xs-slide:has(.xs-dj-info) { grid-template-rows: minmax(0, max-content) auto; }
+  .xs-slide:has(.xs-dj-info) .xs-stage { align-self: stretch; grid-template-rows: minmax(56px, calc(56 * var(--u) * 761 / 1280)) auto; }
+  .xs-slide:has(.xs-dj-info) .xs-frame { height: 100%; justify-self: center; }
   .xs-dj-info .xs-logo { width: calc(15 * var(--u)); }
   .xs-dj-info .xs-chips { margin-block: 0; }
 }
