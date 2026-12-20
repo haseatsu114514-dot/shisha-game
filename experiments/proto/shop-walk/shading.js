@@ -1,7 +1,7 @@
-// The numbered modes are shared with the renderer for art, cutouts and lights.
+// Surface modes shared by the room builder and the painting shader.
 export const materials = {
   wood:7, woodX:8, metal:9, cloth:10, leaf:11, marble:12, leather:13, light:14,
-  rug:15, glass:16, woodZ:17, plaster:18, tile:19,
+  rug:15, glass:16, woodZ:17, plaster:18, tile:19, paper:20, city:21
 };
 
 export const vertex = `
@@ -11,6 +11,7 @@ attribute float mode;
 uniform vec3 eye;
 uniform vec4 rotation;
 uniform vec2 scale;
+uniform float shift;
 varying vec2 tex;
 varying vec3 tint, world, surface;
 varying float kind;
@@ -19,6 +20,7 @@ void main() {
   vec2 t = vec2(dot(p.xz, rotation.yx), p.y);
   float z = dot(t, rotation.zw * vec2(1., -1.));
   vec2 xy = vec2(dot(p.xz, rotation.xy * vec2(1., -1.)), dot(t, rotation.wz));
+  xy.y+=shift*z;
   gl_Position = vec4(xy * scale, z * 1.004 - .08016, z);
   world = position;
   tint = color;
@@ -29,142 +31,136 @@ void main() {
 
 export const fragment = `
 precision highp float;
-uniform sampler2D art, photo, textile, grain;
+uniform sampler2D art, textile, grain;
 uniform vec2 size;
-uniform vec3 eye;
-uniform vec3 lamps[6];
-uniform float daylight, night;
+uniform vec3 eye, lamps[6];
+uniform float daylight, night, heel;
 varying vec3 world, tint, surface;
 varying vec2 tex;
 varying float kind;
 
-vec2 mirrored(vec2 uv) { return abs(fract(uv*.5)*2.-1.); }
-vec3 timber(vec2 st) {
-  // The foreground planks of the night photograph provide continuous wood grain.
-  vec2 uv = mirrored(st * vec2(1.55,.88));
-  vec3 timber = texture2D(photo,(vec2(317.,1590.)+uv*vec2(420.,310.))/vec2(1080.,1920.)).rgb;
-  return (.27 + timber*vec3(1.78,2.42,3.47));
-}
-
-vec3 lighting(vec3 base, vec3 n, vec3 v, float gloss, float shine, float noise) {
-  vec3 ambient = mix(vec3(.073,.071,.109),vec3(.32,.35,.36),daylight);
-  vec3 sum = ambient * (1. + n.y*.24);
-  vec3 highlights = vec3(0.);
-  vec3 warm = mix(vec3(1.,.69,.43),vec3(1.,.87,.75),daylight);
-  for (int i=0;i<6;i++) {
-    vec3 d = lamps[i]-world;
-    float dist2 = dot(d,d);
-    vec3 l = d*inversesqrt(max(.001,dist2));
-    vec3 power = warm * (1.44-.48*daylight) / (dist2+.56);
-    float nl = max(0.,dot(n,l));
-    float spec = max(.0001,dot(n,normalize(v+l)));
-    sum += power*(.03 + nl);
-    highlights += power*pow(spec,shine)*nl;
-  }
-  // Light from windows, shelf strips and the pools at the back of the room.
-  float edge = max(abs(world.x)/2.9, abs(world.z-4.25)/4.25);
-  float bar = (night*2.-1.)*world.x;
-  float strip = exp(-3.8*abs(world.y-1.44))*smoothstep(1.2,2.7,bar);
-  float sconce = exp(-2.*length(vec2(abs(world.x)-1.26,world.y-1.96))) * smoothstep(6.,8.5,world.z);
-  sum += warm * (strip*1.7 + sconce*2.4);
-  sum += vec3(.15,.24,.47) * night * (1.-n.x) * smoothstep(-.6,2.8,-world.x);
-  sum *= (1.-.33*smoothstep(.82,1.,edge))*(.62+.38*smoothstep(0.,.4,world.y+.20*abs(n.y)));
-  // Reflected pendant pools across the floor, soft shadows at the base of the walls.
-  float ceiling = smoothstep(2.85,3.3,world.y);
-  float corners = smoothstep(2.16,2.89,abs(world.x))*smoothstep(3.38,4.24,abs(world.z-4.25));
-  sum *= 1.-.58*corners-.18*ceiling;
-  if (world.y<.05) {
-    float pool=cos(world.z*2.73 + 1.9)*.43+.55;
-    sum *= (.40 + .31*daylight + .98*pool) * (1.-.48*smoothstep(1.,1.8,abs(world.x)));
-    sum += warm * .22 * pool * exp(-3.*world.x*world.x);
-  }
-  float rim = pow(1.-clamp(dot(n,v),0.,1.),4.);
-  // Use the shop photo as a blurred reflection in varnish, brass and glass.
-  vec3 ray = reflect(-v,n);
-  vec3 reflection = texture2D(photo,vec2(.5+ray.x*.45,.5-ray.y*.44)).rgb;
-  reflection = mix(vec3(.16,.09,.055),reflection,.34);
-  vec3 luster = highlights*(1.6+shine*.018) + reflection*(.4+rim*1.6);
-  vec3 color = base*sqrt(sum) + gloss*luster*(.83+noise*.34);
-  // Soft shoulder on bright highlights.
-  return min(color,.81) + .19*(1.-exp(-max(vec3(0.),color-.81)*5.26));
-}
+vec2 mirrored(vec2 p) { return abs(fract(p*.5)*2.-1.); }
+float square(float x){return x*x;}
 
 void main() {
-  float m = floor(kind+.5);
+  float m=floor(kind+.5);
   if (m==5. || m==6.) {
-    vec4 ink = texture2D(art, tex);
-    if (ink.a < .45) {
-      if (m==5.) discard;
-      vec2 d = 4.0 / size;
-      float rim = max(max(texture2D(art,tex+vec2(d.x,0)).a,texture2D(art,tex-vec2(d.x,0)).a),
-                      max(texture2D(art,tex+vec2(0,d.y)).a,texture2D(art,tex-vec2(0,d.y)).a));
-      if (rim < .45) discard;
-      ink.rgb = vec3(1.,.88,.66);
-    }
-    vec3 light = mix(vec3(.99,.93,.86),vec3(1.),daylight);
-    light *= .84+.16*smoothstep(.0,1.12,world.y);
-    if (m==5.) light *= vec3(.79,.72,.65);
-    gl_FragColor = vec4(ink.rgb * tint * light, 1.);
+    // The left boot is drawn higher on two of the sheets. Its lower leg
+    // has a separate transparent margin. Align that sole once in sprite UVs.
+    vec2 coord=tex;
+    if(m==6. && tex.x<480./896.) coord.y-=heel*clamp((tex.y-.75)/.226,0.,1.);
+    vec4 ink=texture2D(art,coord);
+    if(ink.a<.45) discard;
+    vec3 light=mix(vec3(1.,.946,.89),vec3(1.,.985,.98),daylight);
+    light*=.80+.20*smoothstep(0.,1.12,world.y);
+    if (m==5.) light*=vec3(.85,.78,.74);
+    gl_FragColor=vec4(ink.rgb*tint*light,1.);
     return;
   }
-  if (m==3. || m==4.) {
-    float radius = length(tex * 2. - 1.);
-    gl_FragColor = m==4.
-      ? vec4(tint, exp(-radius*5.5)*max(0.,1.-radius))
-      : vec4(.045,.023,.039,tint.r*(1.-smoothstep(.16,1.,radius)));
+  if(m==3. || m==4.) {
+    float radius=length(tex*2.-1.);
+    gl_FragColor=m==4.
+      ? vec4(tint,exp(-radius*6.7)*max(0.,1.-radius))
+      : vec4(.115,.044,.033,tint.r*(1.-smoothstep(.09,1.,radius)));
     return;
   }
-  vec3 v = normalize(eye-world);
-  vec3 n = normalize(surface);
-  if (dot(n,v)<0.) n = -n;
-  vec3 base = tint;
-  if (m==1. || m==2.) base *= texture2D(art,tex/size).rgb;
-  if (m==22. || m==23.) {
-    base *= texture2D(photo,tex/vec2(1080.,1920.)).rgb;
-    if (m==22.) base *= vec3(.86,.95,1.12);
-    else base = base*1.09 + vec3(.30,.19,.10)*pow(abs(dot(n,v)),5.);
-  }
-  if (m==14.) base = base*1.04 + vec3(.5,.49,.51)*pow(abs(dot(n,v)),3.);
-  if (m==2. || m==22. || m==23. || m==14.) {
+  vec3 base=tint;
+  if(m==1. || m==2.) base*=texture2D(art,tex/size).rgb;
+  if(m==2. || m==14.) {
     gl_FragColor=vec4(base,1.);
     return;
   }
-  vec3 an = abs(n);
-  vec2 st = an.y>.65 ? world.xz : vec2(an.x>an.z ? world.z : world.x,world.y);
-  vec3 fleck = texture2D(grain,st*1.45).rgb;
-  float gloss = .012;
-  float shine = 45.;
-  if (m==7. || m==8. || m==17.) {
-    if (m==8. || (m==17. && an.x>.65)) st=st.yx;
-    base *= timber(st)*(.9+.19*fleck.g);
-    gloss=.145;
-    shine=95.;
-  } else if (m==9.) {
-    base *= .88+.24*fleck.g;
-    gloss=.47;
-    shine=155.;
-  } else if (m==10. || m==13. || m==15.) {
-    if (m==15.) base=texture2D(textile,tex).rgb;
-    base *= .81+.36*fleck.r;
-    base += .075*pow(1.-max(dot(n,v),0.),3.);
-    gloss=m==13. ? .18 : .009;
-  } else if (m==11.) {
-    base *= .74+.52*fleck.b;
-    gloss=.18;
-  } else if (m==12. || m==19.) {
-    vec3 stone = texture2D(grain,st*.32).rgb;
-    float vein = 1.-smoothstep(.004,.078,abs(stone.b+fleck.b*.13-.6));
-    base *= .89+.19*stone.g-.11*vein;
-    gloss=m==12. ? .29 : .21;
-    shine=105.;
-  } else if (m==16.) {
-    gloss=.41;
-    shine=195.;
-  } else if (m==18.) {
-    base *= .81+.23*fleck.b+.15*fleck.r;
+  vec3 v=normalize(eye-world), n=normalize(surface);
+  if(dot(n,v)<0.) n=-n;
+  vec3 an=abs(n);
+  vec2 st=an.y>.65 ? world.xz : vec2(an.x>an.z ? world.z : world.x,world.y);
+  if(m==21.) {
+    // Project the ray through the sash onto the buildings outside. The view
+    // changes behind the window frame while walking alongside the sofa.
+    vec3 outside=world-v*(1.85/max(.16,dot(n,v)));
+    float x=an.x>.5 ? -outside.z : outside.x;
+    float q=mod(x*.76,2.);
+    float h=clamp((outside.y+.26)/4.3,0.,1.);
+    vec2 nearBlock=vec2(5.+72.*clamp((q-.42)/1.16,0.,1.),mix(411.,72.,h));
+    vec2 farBlock=vec2(114.+78.*clamp((mod(q+1.,2.)-.42)/1.16,0.,1.),mix(411.,111.,h));
+    float join=smoothstep(.42,.58,abs(q-1.));
+    vec3 sky=mix(texture2D(art,nearBlock/size).rgb,texture2D(art,farBlock/size).rgb,join);
+    gl_FragColor=vec4(sky*vec3(.98,1.,1.13)+vec3(.02,.008,.01),1.);
+    return;
   }
-  n = normalize(n + (fleck-.5)*.048);
-  gl_FragColor = vec4(lighting(base,n,v,gloss,shine,fleck.r),1.);
+  vec3 fleck=texture2D(grain,st*1.23).rgb;
+  float gloss=.009;
+  if(m==7. || m==8. || m==17.) {
+    if(m==8. || (m==17. && an.x>.65)) st=st.yx;
+    vec3 rings=texture2D(grain,st*vec2(1.38,.16)+fleck.b*.018).rgb;
+    base*=.82+.25*rings.b+.065*rings.g+.09*fleck.g;
+    gloss=.20;
+  } else if(m==9. || m==16.) {
+    gloss=.59;
+  } else if(m==10. || m==13. || m==15.) {
+    if(m==15.) base=texture2D(textile,tex).rgb;
+    base*=.91+.18*fleck.r;
+    gloss=m==13. ? .24 : .016;
+  } else if(m==11.) {
+    base*=.79+.40*fleck.b;
+    gloss=.12;
+  } else if(m==12. || m==19.) {
+    vec3 stone=texture2D(grain,st*.58).rgb;
+    if(m==19. && daylight>.5) {
+      // Terrazzo flecks from the foreground of PEPPERMINT.
+      base=texture2D(art,(vec2(15.,1031.)+mirrored(st*vec2(.86,3.9))*vec2(189.,48.))/size).rgb;
+      base=mix(base,vec3(.97,.83,.72),.29);
+    } else {
+      float vein=1.-smoothstep(.004,.08,abs(stone.b+fleck.b*.13-.6));
+      base*=.91+.20*stone.g-.12*vein;
+    }
+    gloss=m==12. ? .29 : .15;
+  } else if(m==18.) {
+    base*=.91+.144*fleck.b+.046*fleck.r;
+  } else if(m==20.) {
+    // KEMURIYA's repeating damask, between the bookcase and the artwork.
+    base=texture2D(art,(vec2(1218.,269.)+mirrored(st*1.45)*vec2(144.,199.))/size).rgb;
+  }
+
+  // Warm pendants, strips under the cabinets and grazing light from the windows.
+  vec3 warm=mix(vec3(1.,.72,.43),vec3(1.,.89,.81),daylight);
+  vec3 ambient=mix(vec3(.39,.345,.32),vec3(.62,.64,.635),daylight);
+  vec3 light=ambient*(1.+.18*n.y);
+  float specular=0.;
+  for(int i=0;i<6;i++) {
+    vec3 d=lamps[i]-world;
+    float d2=dot(d,d);
+    vec3 l=d*inversesqrt(max(.001,d2));
+    float power=(1.38-daylight*.64)/(d2+.59);
+    float cosine=max(0.,dot(n,l));
+    light+=warm*power*(.055+cosine);
+    float a=max(0.,dot(n,normalize(l+v)));
+    float sharp=square(square(square(square(square(a)))));
+    specular+=sharp*sharp*power*cosine;
+  }
+  float side=world.x*(night*2.-1.);
+  float strip=smoothstep(1.28,2.7,side)*exp(-3.6*abs(world.y-1.49));
+  float sconce=smoothstep(6.6,8.4,world.z)*exp(-1.9*length(vec2(abs(world.x)-1.35,world.y-2.04)));
+  light+=warm*(strip*1.7+sconce*.86);
+  float ends=smoothstep(3.4,4.25,abs(world.z-4.25));
+  float wall=smoothstep(2.24,2.92,abs(world.x));
+  light*=1.-.20*max(ends,wall)-.23*ends*wall;
+  light*=.81+.19*smoothstep(.0,.46,world.y+.4*an.y);
+  if(world.y<.06) {
+    float beam=world.z+.55*world.x;
+    float stripe=1.-smoothstep(.59,.76,abs(mod(beam+.19,2.66)-1.33));
+    float pool=.5-.5*cos(2.72*world.z+.37);
+    float edge=1.-smoothstep(.88,1.92,abs(world.x));
+    light*=.52+.26*daylight+.24*edge;
+    light+=warm*edge*(.59*pool+.68*night*stripe);
+  }
+  float rim=square(square(1.-clamp(dot(n,v),0.,1.)));
+  vec3 reflected=reflect(-v,n);
+  float glint=square(square(.5+.5*cos(8.*reflected.x+3.*reflected.y)));
+  vec3 shine=vec3(.21,.16,.09)+warm*(2.65*specular+rim*(.27+.68*glint));
+  vec3 color=base*sqrt(light)+gloss*shine;
+  color+=vec3(.018,.005,.001);
+  gl_FragColor=vec4(min(color,.83)+.17*(1.-exp(-max(vec3(0.),color-.83)*5.88)),1.);
 }`;
 
 // Three scales of seamless grain for plaster, fibres and highlights.
@@ -224,16 +220,16 @@ export function contactShadows(gl, compile) {
       float angle=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));
       vec2 ray=vec2(cos(angle),sin(angle));
       for (int i=0;i<7;i++) {
-        float r=(.016+.028*float(i));
+        float r=.012+.021*float(i);
         vec2 stepUV=ray*max(1.5,r/d*focal)*pixel;
         float a=d-z(uv+stepUV);
         float b=d-z(uv-stepUV);
         float crease=max(0.,slope(a,r)+slope(b,r)-.035);
         ao+=crease*(1.-smoothstep(.08,.65,max(abs(a),abs(b))));
-        ray=mat2(-.737,.676,-.676,-.737)*ray;
+        ray=mat2(.223,.975,-.975,.223)*ray;
       }
-      color*=exp(-ao*.153);
-      color=(color-.34)*1.083+.34;
+      color*=exp(-ao*.096);
+      color=(color-.34)*1.05+.34;
       gl_FragColor=vec4(color,1.);
     }`);
   const buffer=gl.createBuffer();
