@@ -312,6 +312,7 @@ assert.equal(savedFoil.rings[1].holes[2].size, logic.HOLE_SIZES.small);
 
 // 空打ちは穴を作らずコンボだけ切る。窓を過ぎた未入力は MISS になり、穴は作られない。
 active = await start(null, "outer24");
+panel.drawGauge = {};
 now = 1000 + Math.round((idealAt(5.76, 24, 0) + .2) * 1000); // フレームを回さず、窓の外で押す
 fire("hole-punch", "pointerdown");
 assert.equal(stamps.at(-1).text, "空打ち");
@@ -323,10 +324,13 @@ await frame(now + 10); // ループが回ると目印0は MISS として解決�
 const feedback = find("hole-feedback").dataset;
 assert.equal(feedback.timing, "MISS");
 assert.equal(feedback.planned, "24", "a missed marker does not lower the displayed target");
+assert.equal(panel.drawGauge.forecast, 1 / 8, "one expired marker leaves 23 possible openings, even after a blank press");
 const goodStamp = await punchAt((now - 1000) / 1000, 180); // 目印1は窓の後半（+70ms）で GOOD
 assert.equal(goodStamp.text, "GOOD");
 assert.deepEqual([feedback.timing, feedback.depth, feedback.combo], ["GOOD", "small", "1"]);
 for (let j = 2; j < 24; j++) await punchAt(idealAt(5.76, 24, j));
+assert.equal(panel.drawGauge.forecast, null, "the last hit closes the forecast even after a miss");
+assert.equal(panel.drawGauge.current, 1 / 8);
 await advance(); await active.running;
 assert.equal(active.cs.holes.judges.miss, 1);
 assert.equal(active.cs.holes.judges.good, 1);
@@ -367,7 +371,11 @@ assert.equal(active.cs.holes.manualJusts, 0);
 assert.equal(active.cs.holes.score, 99);
 
 // 目安時間を過ぎても、未解決の目印は MISS として数え、結果へ進める。時間評価は0。
-active = await start(null, "outer12-middle12"); await frame(35000);
+active = await start(null, "outer12-middle12");
+panel.drawGauge = {};
+await frame(35000);
+assert.equal(panel.drawGauge.forecast, 12 / 8, "only the inner 12 markers are left");
+assert(!seCalls.includes("perfect"), "no celebration for an empty ring");
 assert(find("hole-plan").textContent.includes("次のリングへ"));
 assert(find("hole-punch").disabled);
 await advance();
@@ -380,7 +388,12 @@ assert.equal(active.cs.holes, null); await advance(); await active.running;
 assert.equal(active.cs.holes.timeRatio, 0); assert.equal(results.at(-1).button, "確認して次の工程へ");
 assert.equal(active.cs.holes.judges.miss, 12); assert.equal(active.cs.holes.total, 12);
 // 制限時間を超えたまま放置した一枚は、全目印 MISS で時間評価0のまま終えられる。
-active = await start(); await frame(35000);
+active = await start();
+panel.drawGauge = {};
+await frame(35000);
+assert.equal(panel.drawGauge.forecast, null);
+assert.equal(panel.drawGauge.current, 24 / 8);
+assert(!seCalls.includes("perfect"));
 assert.equal(delayed.length, 1, "missed-out ring still schedules the result step");
 await advance(); await active.running;
 assert.equal(results.at(-1).button, "確認して次の工程へ");
