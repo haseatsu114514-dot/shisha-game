@@ -65,33 +65,47 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .eb-map:active{cursor:grabbing}
 .eb-board .eb-plane,.eb-board .eb-painting{transform:var(--camera);position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
 .eb-board .eb-map.smooth :is(.eb-plane,.eb-painting){transition:transform .36s cubic-bezier(.2,.74,.24,1)}
-.eb-board .roads{position:absolute;width:calc(var(--cell)*13);height:calc(var(--cell)*13);left:calc(var(--cell)*-6.5);top:calc(var(--cell)*-7);stroke:#a58cba;stroke-width:2.4;opacity:.94}
+.eb-board .roads{position:absolute;width:calc(var(--cell)*15);height:calc(var(--cell)*15);left:calc(var(--cell)*-7.5);top:calc(var(--cell)*-8);stroke:#a58cba;stroke-width:2.4;opacity:.94}
 .eb-board .roads path{stroke:#b799cf91}
 .eb-board .roads .near{stroke:#f8d6a9;stroke-width:3}
 .eb-board .roads .lit,.eb-board .roads .route{stroke:var(--light);stroke-width:4;filter:drop-shadow(0 0 3px var(--tint)) drop-shadow(0 0 6px var(--tint))}
 .eb-board .roads .route{stroke-dasharray:9 7;animation:eb-stream 1.9s linear infinite;stroke:#fff6cd}
 .eb-board .roads .route.reverse{animation-direction:reverse}
 .eb-board .hub,.eb-board .node{width:calc(var(--cell)*.8);height:calc(var(--cell)*.8);font-size:var(--cell);position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
-.eb-board .hub{width:.88em;height:.88em;border-radius:50%;background:radial-gradient(var(--tone),#190a1a 69%);box-shadow:0 0 .43em var(--tone),0 0 .85em var(--tone)}
-.eb-board .hub:before,.eb-board .hub:after{content:"";position:absolute;inset:-.055em;border:1px solid var(--light);transform:rotate(45deg);opacity:.7}
-.eb-board .hub:after{transform:rotate(30deg);inset:-.04em;border-color:var(--tint);border-radius:40%}
-.eb-board .hub img{width:100%;height:100%;position:absolute}
-.eb-board .hub .fire{width:64%;height:64%;filter:drop-shadow(0 0 6px var(--tint))}
-.eb-board .node{--rim:#9586af;--top:#403557;--base:#211833;--glow:transparent;--aura:transparent;--shine:#f6efff3d;--size:.56em;cursor:pointer}
+.eb-board .hub {
+  width:2.96em;height:2.96em;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 68%,color-mix(in srgb,var(--tone) 52%,#120d20),#150c23 58%,transparent 74%);
+}
+.eb-board .hub svg {width:100%;height:100%;stroke:none;filter:drop-shadow(0 0 .045em var(--tint))}
+.eb-board .hub-coal {filter:drop-shadow(0 0 5px #ff5527)}
+.eb-board .eb-haze {filter:blur(8px);opacity:.9}
+.eb-board .vb-goal-ico .vb-motif{width:62%;height:62%}
+.eb-board .vb-perk .vb-motif{width:calc(3 * var(--u));height:calc(3 * var(--u))}
+.eb-board .vb-gains .vb-motif{width:calc(2.6 * var(--u));height:calc(2.6 * var(--u))}
+.eb-board .node .vb-motif {width:73%;height:73%;position:absolute;filter:drop-shadow(0 2px 1px #130420)}
+.eb-board :is(.seal,.row,.detail) .vb-motif {width:62%;height:62%}
+.eb-board .node:is([data-status=far],[data-status=short]) .vb-motif {opacity:.86;filter:saturate(.72)}
+.eb-board .node{--rim:#be9c7c;--top:#3d304d;--base:#17112b;--glow:transparent;--aura:transparent;--shine:#f6efff3d;--size:.56em;cursor:pointer}
 .eb-board .node .gem,.eb-board .seal,.eb-board .detail i,.eb-board .row i{display:grid;place-items:center;border-radius:50%;position:relative;font-style:normal}
 .eb-board .gem{width:var(--size);height:var(--size);isolation:isolate;background:linear-gradient(145deg,#fff4df,var(--rim) 27%,var(--rim) 69%,#fff6e2);
   box-shadow:0 3px 6px #0c061d,0 0 .1em var(--glow),0 0 .29em var(--aura);transition:scale .2s}
-.eb-board .gem:before{content:"";position:absolute;inset:1.6px;border-radius:inherit;z-index:-1;box-shadow:inset 0 0 0 2px #180b268c,inset 0 0 0 3px var(--shine);background:radial-gradient(circle at 50% 20%,var(--top),var(--base) 78%)}
+.eb-board .gem:before{content:"";position:absolute;inset:1.6px;border-radius:inherit;z-index:-1;box-shadow:inset 0 0 0 2px #180b268c,inset 0 0 0 3px var(--shine);background:radial-gradient(ellipse 60% 28% at 45% 13%,#fff8eb30,transparent),radial-gradient(circle at 50% 20%,var(--top),var(--base) 78%)}
 .eb-board .gem img,.eb-board .seal img,.eb-board .detail img,.eb-board .row img{position:absolute;width:60%;height:60%}
 .eb-board .node[data-status=far] .gem img:not(.face),.eb-board .node[data-status=short] .gem img{opacity:.69;filter:sepia(.4) hue-rotate(209deg)}
 .eb-board .node.notable{--rim:#ffd273;--top:#77513c;--size:.61em}
 .eb-board .node.skill{--size:.68em;filter:drop-shadow(0 3px 4px #10081b)}
-.eb-board .skill .gem,.eb-board .skill .gem:before{border-radius:0;clip-path:polygon(24% 6%,76% 6%,100% 50%,76% 94%,24% 94%,0 50%)}
-.eb-board .skill .gem img{width:52%;height:52%}
-.eb-board .gate .gem{transform:rotate(45deg);border-radius:13%;width:.48em;height:.48em}
-.eb-board .gate .fire{transform:rotate(-45deg);width:74%;height:74%}
+/* マスは丸いガラス。案内で使う六角とひし形は内側の金具に刻む。 */
+.eb-board .skill .gem:after,.eb-board .gate .gem:after {
+  content:"";position:absolute;inset:3%;background:var(--light);opacity:.88;
+  clip-path:polygon(evenodd,25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%,25% 7%,
+    28% 13%,7% 50%,28% 87%,72% 87%,93% 50%,72% 13%,28% 13%);
+}
+.eb-board .skill .gem img{width:55%;height:55%}
+.eb-board .node.gate{--size:.76em;--rim:var(--tint)}
+.eb-board .gate .gem:after{inset:0;clip-path:polygon(evenodd,50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 8%,8% 50%,50% 92%,92% 50%,50% 8%)}
+.eb-board .gate .gem .vb-motif{width:54%;height:54%}
 .eb-board .node[data-status=sealed]{color:#c2accd;--rim:#9685aa}
-.eb-board .node[data-status=unlocked]{--top:var(--tint);--base:var(--tone);--rim:var(--light);--shine:var(--tint);--glow:var(--tint);--aura:var(--tone)}
+.eb-board .node[data-status=unlocked]{--top:var(--tone);--base:#24172b;--rim:var(--light);--shine:var(--tint);--glow:var(--tint);--aura:var(--tone)}
 .eb-board .node[data-status=available],.eb-board .node.trail{--top:#85483f;--base:#3c1b30;--rim:#ffdf99;--shine:#ebaf627d;--glow:#ffd779;--aura:#ffa44c8c}
 .eb-board .node[data-status=available] .gem img:not(.face),.eb-board .node[data-status=unlocked] .gem img:not(.face){filter:drop-shadow(0 0 4px #ffda82) drop-shadow(0 1px 2px #3e1821)}
 .eb-board .node[aria-pressed=true]{z-index:2;--glow:#fffabe;--aura:#ffc761;--rim:#fff6b7}
@@ -255,28 +269,22 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .reward div{position:relative;text-align:right;padding:15px;width:68%;text-shadow:0 1px 4px #100218}
 .eb-board .reward small{display:block;letter-spacing:.22em;margin-bottom:6px;color:var(--gold)}
 .eb-board .reward strong{font-size:20px}
-.eb-board .spark{position:absolute;width:.038em;height:.09em;border-radius:50%;background:var(--light);box-shadow:0 0 5px 1px var(--tint);animation:eb-scatter .68s ease-out both}
 @keyframes eb-reward{0%,100%{opacity:0;transform:translateY(-18px)}15%,85%{opacity:1;transform:none}}
-@keyframes eb-scatter{0%{transform:rotate(var(--angle)) translateY(.22em)}100%{transform:rotate(var(--angle)) translateY(.94em);opacity:0}}
 
 /* 地紋は全体表示でうっすら見せ、マスに寄るとさらに薄くする。 */
 .eb-board .eb-painting{mix-blend-mode:screen;pointer-events:none}
-/* 地紋の座標は100で1マス。どの盤も原点を中央の火に合わせる。 */
+/* 地紋の原点を中央のシーシャ台に合わせる。 */
 .eb-board .motif{
-  position:absolute;opacity:.035;transition:opacity .3s;
+  position:absolute;opacity:.17;transition:opacity .3s;
   width:calc(var(--cell)*11);height:calc(var(--cell)*11);
   left:calc(var(--cell)*-5.5);top:calc(var(--cell)*-5.5);
-  background:center/contain no-repeat}
-.eb-board .eb-map.overview .motif{opacity:.095}
-.eb-board[data-board=body] .motif{background-image:url("../img/ui/growth_board/motifs/dawn.svg");height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
-.eb-board[data-board=sense] .motif{background-image:url("../img/ui/growth_board/motifs/dragon.svg")}
-/* 輪の右下にある竜の目の周りだけ少し濃くする。 */
-.eb-board[data-board=sense] .eb-map.overview .motif{
-  opacity:.18;mask-image:radial-gradient(ellipse 24% 17% at 72% 78%,black 8%,#0008 100%)}
-.eb-board[data-board=wisdom] .motif{background-image:url("../img/ui/growth_board/motifs/tree.svg");top:calc(var(--cell)*-7)}
-.eb-board .eb-map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:#d5c7efae;stroke-width:3.2}
+  background:var(--board-crest) center/contain no-repeat;scale:1.1}
+.eb-board .eb-map.overview .motif{opacity:.34}
+.eb-board[data-board=body] .motif{height:calc(var(--cell)*11.5);top:calc(var(--cell)*-6)}
+.eb-board[data-board=wisdom] .motif{top:calc(var(--cell)*-7)}
+.eb-board .eb-map .roads path:not([class~="lit"],[class~="near"],[class~="route"]){stroke:color-mix(in srgb,var(--light) 72%,transparent);stroke-width:3.6}
 .eb-board .mini .node{--size:.65em}
-.eb-board .mini .node.skill{--size:.77em}
+.eb-board .mini .node:is(.skill,.gate){--size:.78em}
 .eb-board .mini .gem:before{inset:1.75px}
 .eb-board .mini .node[aria-pressed=true] .cursor{inset:-.09em}
 .eb-board .tools .eb-learn{font-size:14px;gap:5px;padding:0 17px 0 13px;border-color:#e8c889;color:var(--gold);background:linear-gradient(#483044,#221427);box-shadow:inset 0 1px #ffdea52e,0 0 15px #f2b35725}
@@ -308,7 +316,7 @@ html:has(> body.eb-board){background:#0e0a19}
 /* 人のマス。会うまでは銀の錠、出会った人は金の額と本人の色で区別する。 */
 .eb-board .node.lesson.unknown{--size:.64em;--rim:#9189ab;--top:#342e4c;--base:#171527}
 .eb-board .clasp{width:53%;height:53%;color:#c9c4e1;filter:drop-shadow(0 1px 1px #050315)}
-.eb-board .node.unknown .gem:after{content:"";position:absolute;inset:5%;rotate:45deg;border:1px solid #9188ad96;border-radius:26%}
+.eb-board .node.unknown .gem:after{content:"";position:absolute;inset:7%;border:1px solid #9188ad96;border-radius:50%}
 .eb-board .node.unknown[aria-pressed=true] .clasp{color:var(--light)}
 .eb-board .eb-card.unknown .seal{background:#2a243c;box-shadow:0 0 0 3px #1d102a,0 0 0 4px #877fa1;border-color:#9590b3}
 .eb-board .eb-card.unknown .meta span,.eb-board .eb-card.unknown .eb-payment{color:#ccc7dc}
@@ -376,7 +384,7 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .eb-nodes { position: absolute; inset: 0; width: 0; height: 0; }
 .eb-board .gem .vb-ico { filter: none; }
 .eb-board .gem .cameo img { filter: none; }
-.eb-board .node.vb-node { margin: 0; padding: 0; transform: translate(-50%, -50%); }
+.eb-board .node.vb-node { margin: 0; padding: 0; border-radius:50%; transform: translate(-50%, -50%); }
 .eb-board .node.vb-node:before,.eb-board .node.vb-node:after { display: none; }
 .eb-board .node.fresh:after { display: block; }
 .eb-board .node.vb-node[aria-pressed=true] { z-index: 2; }
@@ -439,9 +447,9 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board .vb-sheet-card .vb-btn { font:700 14px var(--font); min-height:42px; border:1px solid var(--edge); background:#ffffff0e; }
 
 /* 盤の紋と火の縁を、候補の列・詳細の見出しにも使う。 */
-.eb-board[data-board=body],.eb-board [data-tab=body] { --board-crest:url("../img/ui/growth_board/motifs/dawn.svg"); --seal-rim:url("../img/ui/growth_board/hub_body.webp"); }
-.eb-board[data-board=sense],.eb-board [data-tab=sense] { --board-crest:url("../img/ui/growth_board/motifs/dragon.svg"); --seal-rim:url("../img/ui/growth_board/hub_sense.webp"); }
-.eb-board[data-board=wisdom],.eb-board [data-tab=wisdom] { --board-crest:url("../img/ui/growth_board/motifs/tree.svg"); --seal-rim:url("../img/ui/growth_board/hub_wisdom.webp"); }
+.eb-board[data-board=body],.eb-board [data-tab=body] { --board-crest:url("../img/ui/growth_board/motifs/heat.svg"); --seal-rim:url("../img/ui/growth_board/hub_body.webp"); }
+.eb-board[data-board=sense],.eb-board [data-tab=sense] { --board-crest:url("../img/ui/growth_board/motifs/mist.svg"); --seal-rim:url("../img/ui/growth_board/hub_sense.webp"); }
+.eb-board[data-board=wisdom],.eb-board [data-tab=wisdom] { --board-crest:url("../img/ui/growth_board/motifs/aroma.svg"); --seal-rim:url("../img/ui/growth_board/hub_wisdom.webp"); }
 .eb-board .vb-sheet-card:is(.eb-choices,.vb-detail) {
   --rule:linear-gradient(90deg, transparent, #dca75985 15%, #ffda98 50%, #dca75985 85%, transparent);
   padding:22px clamp(16px,5.2vw,26px); gap:0; border:1px solid #b7864d; border-radius:5px;

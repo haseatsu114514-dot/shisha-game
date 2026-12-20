@@ -3272,13 +3272,18 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#fx > .gboard").count(), direct ? 0 : 1);
     assert(await page.evaluate(() => !!window.boardControl()));
     assert.equal(await page.locator(".eb-tabs [role=tab]").count(), 3);
-    for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
+    for (const selector of [".vb-fire img", ".vb-node.skill .vb-ico"]) {
       const icons = page.locator(selector);
       assert(await icons.count(), selector);
       for (const icon of await icons.all()) {
         await icon.waitFor({ state: "visible" });
         assert(await icon.evaluate(img => img.naturalWidth > 0), selector);
       }
+    }
+    for (const selector of [".hub svg", ".vb-node[data-id=B1] .vb-motif", ".vb-art .vb-motif", ".vb-node.gate .vb-motif"]) {
+      const icon = page.locator(selector).first();
+      await icon.waitFor({ state: "visible" });
+      assert(await icon.evaluate(svg => svg.getBBox().width > 0 && svg.getBBox().height > 0), selector);
     }
     await assertFits(page, "board");
     assert.equal(await page.locator(".vt-shell").getAttribute("data-layout"), "full");
@@ -3338,6 +3343,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(pops, [], "no number floats up from a lit square");
     assert.equal(await page.locator(`.vb-node[data-id="${first}"] .vb-tag`).count(), 0, "a lit square has no number under it");
     assert.equal(await page.locator(`.vb-node[data-id="${first}"].fresh`).count(), 1, "the lit square catches fire");
+    assert.equal(await page.locator(".roads .eb-haze").count(), 1, "only the newly lit connection retains smoke");
     assert.equal(await page.locator(t("vt-board-decide")).count(), 0, "no decide button outside respec");
     // 十字キーで隣のマスへ（カーソルが動き、本編の盤でも同じマスを選ぶ）
     for (const dir of ["up", "left", "right", "down"]) {

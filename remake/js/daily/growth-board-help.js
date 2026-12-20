@@ -84,9 +84,9 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "", pic("icons/perk_stamina.webp")), "能力のマス", "火種1。灯すたびに少し伸びる"),
     row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の輪。同じ火種1で、伸びが2倍"),
     row(sample("stat", "feature", pic("icons/perk_heat.webp")), "✦のマス", "灯すと、できることが1つ増える"),
-    row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角。火種2〜7。新しい技や便利"),
+    row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角の枠。火種2〜7で新しい技を覚える"),
     row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。条件を満たすと火種1で灯せて、すぐ身につく（ライバルは1対1で勝つと）"),
-    row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形。色の火1つで灯す。先の道が開き、このマスの力も入る"),
+    row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形の枠に角炭。色の火1つで灯す。先の道が開き、このマスの力も入る"),
   ]) },
   // 人のマス（旧 授業。SBD140→SBD163）: 灯すまでの順番と札の下の印。盤の右のパネルの図と同じ順番
   { id: "lesson", title: "人のマス", build: () => part("ul.gh-list.gh-plain.gh-lesson", [

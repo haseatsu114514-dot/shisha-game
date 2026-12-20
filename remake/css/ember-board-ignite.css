@@ -1,0 +1,70 @@
+/* 水が泡立ち、灯した道を通ってマスに光が届く。 */
+.eb-board .hub-bubbles { opacity: 0; }
+.eb-board .eb-draw .hub-bubbles {
+  transform-box: fill-box;
+  animation: eb-effervesce .39s ease-out var(--draw-delay) both;
+}
+.eb-board .eb-draw .hub-coal { animation: eb-simmer .47s ease-out var(--draw-delay) both; }
+@keyframes eb-effervesce {
+  from { opacity: 0; transform: translateY(48%); }
+  30%,65% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-42%); }
+}
+@keyframes eb-simmer {
+  25% { filter: brightness(2.4) drop-shadow(0 0 5px #ff6320) drop-shadow(0 0 8px #ff3300); }
+}
+.eb-board .eb-mist {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: var(--cell);
+  height: var(--cell);
+  overflow: visible;
+}
+.eb-board .eb-plume {
+  stroke: none;
+  filter: blur(2px) drop-shadow(0 0 6px var(--tint));
+  animation: eb-travel linear both;
+}
+@keyframes eb-travel {
+  from { offset-distance: 0%; opacity: 0; }
+  15%,85% { opacity: 1; }
+  to { offset-distance: 100%; opacity: 0; }
+}
+
+/* 本編の旧拡大処理は座標も変わるので、枠の中だけを弾ませる。 */
+.eb-board .node.fresh { animation: none; }
+.eb-board .node.fresh .gem, .eb-board .node.fresh:after { animation-delay: var(--arrival); }
+.eb-board .node.fresh:after { opacity: 0; }
+.eb-board .eb-puff {
+  position: absolute;
+  inset: -33%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 31% 40%, var(--light), transparent 25%),
+    radial-gradient(ellipse at 60% 23%, var(--tint), transparent 26%),
+    radial-gradient(ellipse at 75% 47%, var(--light), transparent 25%);
+  animation: eb-diffuse .82s ease-out var(--arrival) both;
+}
+.eb-board .eb-puff:before, .eb-board .eb-puff:after {
+  content: "";
+  position: absolute;
+  inset: 17% 11% 5%;
+  border: 2px solid #fffbd8;
+  border-bottom-color: transparent;
+  border-radius: 53% 41% 52% 48%;
+  filter: blur(1px);
+}
+.eb-board .eb-puff:after { inset: 3% 8% 13%; rotate: 120deg; border-color: var(--light) transparent; }
+@keyframes eb-diffuse {
+  from { opacity: 0; transform: scale(.4); }
+  24% { opacity: .8; }
+  to { opacity: 0; transform: translateY(-50%) scale(1.5) rotate(42deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-board .eb-puff, .eb-board .node.fresh:after, .eb-board .eb-plume { display: none; }
+}
+.reduce-shake .eb-board .node.fresh .gem { animation: none; }
+.reduce-shake .eb-board .node.fresh:after { display: none; }

@@ -47,9 +47,9 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
     text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
-    text: ["丸いマスは力が伸びる。六角はスキル。", "顔の札は、その人から教わるスキル。条件は札を選ぶと出る。", "ひし形は色のマス。色の火で灯すと先が開く。"] },
+    text: ["丸の中の絵が伸びる力を表す。六角の枠はスキル。", "顔の札は、その人から教わるスキル。条件は札を選ぶと出る。", "ひし形の枠に角炭があるのが色のマス。色の火で灯すと先が開く。"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
-    text: ["光っているマスから灯せる。", "まずは紋の隣を選ぼう。"] },
+    text: ["光っているマスから灯せる。", "まずは中央のシーシャ台の隣を選ぼう。"] },
   // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
   { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
     text: ["このマスで伸びる力は、効果に表示される。", "「灯す」を押そう。"] },
