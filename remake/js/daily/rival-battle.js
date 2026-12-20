@@ -61,13 +61,13 @@ export function recordBattleWin(s, who) {
 
 // 一台勝負だけの掛け声。配合の確定時と最初の提供時に一言ずつ。次の工程を止めず、記録にも残さない。
 const ASIDES = {
-  naru: { mix: name => `${name}か。どう出す？`, pull: band => `おっ、${band}で止めやがった！` },
+  naru: { mix: name => `${name}か。どう出す？`, pull: band => `おお、${band}で止めやがった！` },
   adam: { mix: name => `${name}か。香りが楽しみだ`, pull: band => `ほう、${band}で出すか！` },
   minto: { mix: name => `${name}だ！ 一口ちょうだい？`, pull: band => `えっ、もう${band}？ ずるーい！` },
-  ageha: { mix: name => `${name}、うちも気になる！`, pull: band => `わっ、${band}！ 今の見たよ！` },
+  ageha: { mix: name => `${name}、うちも気になる！`, pull: band => `わあ、${band}！ 今の見たよ！` },
   kumicho: { mix: name => `${name}とは、粋だねえ`, pull: band => `お見事！ ${band}にぴたりだ` },
   kuraudo: { mix: name => `……${name}。どんな音になる？`, pull: band => `……おっ。${band}で決めたな` },
-  ayatori: { mix: name => `${name}だね。書いておこう`, pull: band => `あっ、${band}だ。今の何口目？` },
+  ayatori: { mix: name => `${name}だね。書いておこう`, pull: band => `${band}だ。今の何口目？` },
   steve: { mix: name => `ヘイ、${name}で来たか！`, pull: band => `ワオ！ ${band}で決めたな！` },
   volk: { mix: name => `${name}か。何分蒸らす？`, pull: band => `……${band}か。正確だな` },
   sheikh: { mix: name => `${name}か。隣まで香るよ`, pull: band => `おお、${band}だ。私にも一口` },
