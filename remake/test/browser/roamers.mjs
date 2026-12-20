@@ -32,6 +32,24 @@ async function prepare(page, { id, chapter = 1, day = 5, slot = 0, met = true, h
   }, { id, chapter, day, slot, met, hidden, reason, identity });
 }
 
+// 店主との会話も、実際にその店に凛想がいる日の抽選結果で読む。
+async function prepareRioVisit(page) {
+  await prepare(page, { id: "rio" });
+  await page.evaluate(() => {
+    R.meetRio = (shop, day) => {
+      R.trace.length = 0;
+      R.core.state.day = day;
+      const spot = R.spots.spotById(shop);
+      for (let seed = 1; seed < 20000; seed++) {
+        R.core.state.seed = seed;
+        const plan = R.roamers.roamerAt(spot);
+        if (plan?.id === "rio") return R.roamers.meetRoamer(spot, plan);
+      }
+      throw new Error(`DAY${day} の ${shop} に凛想が居合わせる種が見つからない`);
+    };
+  });
+}
+
 await suite("roamers", async check => {
   await check("plan-is-stable-shown-on-map-and-read-only", async page => {
     const plan = await prepare(page, { id: "uezono", met: false });
@@ -112,6 +130,59 @@ await suite("roamers", async check => {
     assert.equal(result.ok, true);
     assert(result.gained > 0, "友人・ライバルは好感度が少し上がる");
     for (const id of ["rio", "adam", "tsumugi"]) assert(!result.seen.includes(id), `${id} は会う前には居合わせない`);
+  });
+
+  await check("shop-guest-pair-only-once-after-the-ordinary-talk", async page => {
+    await prepareRioVisit(page);
+    const result = await page.evaluate(async () => {
+      const visit = async (shop, day) => {
+        if (!await R.meetRio(shop, day)) throw new Error("凛想の来客会話を完了できない");
+        const { flags, affinity, money } = R.core.peekSave();
+        const scenes = R.trace.filter((x, i) => x.scene !== R.trace[i - 1]?.scene).map(x => x.scene);
+        return { scenes, seen: flags._roam_seen_pair_rio_minto, count: flags._roam_seen_rio, affinity, money };
+      };
+      const slot = "suien_remake_slot1";
+      R.core.saveToSlot(slot);
+      delete R.core.state.met.minto;
+      delete R.core.state.story.minto;
+      const unknown = await visit("minto", 5);
+      R.core.loadFromSlot(slot);
+      const elsewhere = await visit("naru", 5);
+      R.core.loadFromSlot(slot);
+      const first = await visit("minto", 5);
+      R.core.load();
+      const repeat = await visit("minto", 7); // DAY6は定休日
+      return { unknown, elsewhere, first, repeat };
+    });
+    for (const ordinary of [result.unknown, result.elsewhere]) {
+      assert.deepEqual(ordinary.scenes, ["roam_rio_first"]);
+      assert.equal(ordinary.seen, undefined, "未面識の店主や別の店では既読にしない");
+    }
+    assert.deepEqual(result.first, { ...result.elsewhere, scenes: ["roam_rio_first", "shop_guest_rio_minto"], seen: true, count: 1 },
+      "通常の会話のあとに続け、好感度と所持金は通常の来客と同じ");
+    assert.deepEqual(result.repeat.scenes, ["roam_rio_a"]);
+    assert.equal(result.repeat.count, 2);
+    assert.equal(result.repeat.seen, true);
+  });
+
+  await check("load-during-the-shop-guest-pair-leaves-both-talks-unread", async page => {
+    await prepareRioVisit(page);
+    await page.evaluate(() => {
+      R.owner = R.core.state;
+      R.engine.hooks.onLine = scene => {
+        if (scene === "shop_guest_rio_minto") R.engine.vnTest.turbo = false;
+      };
+      R.pending = R.meetRio("minto", 5);
+    });
+    await page.waitForFunction(() => !R.engine.vnTest.turbo);
+    const result = await page.evaluate(async () => {
+      const loaded = R.core.load();
+      const ok = await R.pending;
+      const untouched = [R.owner, loaded, R.core.peekSave()].every(s => !s.flags._roam_seen_pair_rio_minto
+        && !s.flags._roam_seen_rio && !s.flags._roam_day?.rio && !s.affinity.rio);
+      return { ok, untouched, playing: R.engine.isPlaying() };
+    });
+    assert.deepEqual(result, { ok: false, untouched: true, playing: false });
   });
 
   await check("never-at-busy-own-or-closed-shops-and-everyone-appears", async page => {
