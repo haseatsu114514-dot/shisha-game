@@ -205,10 +205,15 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
       }
       // 同じ器・同じ重さで銘柄を交換しても、計量と詰め方で同じ葉色を使う。
       const leafOf = view => handmade ? view.children[0].children[0] : view.children[1];
-      const filters = new Set();
+      const filters = {};
       for (const [tone, mix] of [
+        ["red", { double_apple: 12 }],
+        ["red", { peach: 12 }],
         ["red", { double_apple: 6, peach: 6 }],
-        ["blond", { double_apple: 5, peach: 4, mango: 3 }],
+        ["red", { double_apple: 5, peach: 4, mango: 3 }],
+        ["red", { rose: 12 }],
+        ["blond", { white_gummy_bear: 6, mountain_mist: 6 }],
+        ["dark", { nightside_blast_mint: 12 }],
         ["dark", { dark_earlgrey: 12 }],
         ["red", { peach: 6, double_apple: 6 }],
       ]) {
@@ -216,7 +221,8 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
         showMixAmount(scale, sample, 12, item.capacity, 145);
         assert.equal(scale.dataset.leafTone, tone, item.id);
         const filter = leafOf(scale.children[1]).style.filter;
-        filters.add(filter);
+        if (tone in filters) assert.equal(filter, filters[tone], item.id);
+        filters[tone] = filter;
         assert.equal(Boolean(filter), tone !== "red");
         for (const view of scale.children.slice(1)) {
           assert.equal(leafOf(view)?.style.filter || "", filter, item.id);
@@ -233,7 +239,40 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
           if (handmade) assert.equal(Boolean(leaf.style.maskImage), item.family === "phunnel");
         }
       }
-      assert.equal(filters.size, 3, item.id);
+      assert.equal(new Set(Object.values(filters)).size, 3, item.id);
+
+      // 量が変わらない入替も反映し、同じ配合なら投入順・工程で葉の模様が変わらない。
+      const patches = view => leafOf(view).children.map(node => {
+        assert((node.style.backgroundImage || node.style.background).includes("url("), item.id);
+        return [node.style.filter, node.style.maskImage];
+      });
+      function mixLeaves(mix) {
+        const sample = { ...cs, mix };
+        showMixAmount(scale, sample, 12, item.capacity, 145);
+        const pattern = patches(scale.children[1]);
+        for (const view of scale.children.slice(2)) assert.deepEqual(patches(view), pattern, item.id);
+        for (const pack of ["fluffy", "normal", "firm"]) {
+          const view = packingBowlPreview(sample, pack);
+          assert.deepEqual(patches(view), pattern, item.id);
+          assert.equal(view.children[0].style.filter, empty.children[0].style.filter, item.id);
+          if (handmade) assert.equal(Boolean(leafOf(view).style.maskImage), item.family === "phunnel");
+        }
+        return pattern;
+      }
+      const half = mixLeaves({ peach: 6, white_gummy_bear: 6 });
+      assert.deepEqual(half.map(([filter]) => filter), [filters.red, filters.blond]);
+      assert.equal(half[0][1], "none");
+      assert.match(half[1][1], /^url\(/);
+      assert.deepEqual(mixLeaves({ white_gummy_bear: 6, rose: 4, double_apple: 2 }), half);
+      assert.notDeepEqual(mixLeaves({ peach: 5, white_gummy_bear: 7 }), half);
+      const withoutRed = mixLeaves({ white_gummy_bear: 6, nightside_blast_mint: 6 });
+      assert.deepEqual(withoutRed.map(([filter]) => filter), [filters.blond, filters.dark]);
+      const three = mixLeaves({ double_apple: 4, mountain_mist: 4, nightside_blast_mint: 4 });
+      assert.deepEqual(three.slice(0, 2), half);
+      assert.equal(three[2][0], filters.dark);
+      assert.match(three[2][1], /^url\(/);
+      assert.notEqual(three[1][1], three[2][1]);
+      assert.deepEqual(mixLeaves({ nightside_blast_mint: 4, mountain_mist: 4, double_apple: 4 }), three);
     }
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),
