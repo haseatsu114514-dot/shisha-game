@@ -39,7 +39,7 @@ export function installVerticalKeyboard(frame, handlers, active) {
     const dir = DIRS[event.key], board = frame.root.dataset.scene === "board";
     if (padless && blocked(frame.picture)) return;
     if (dir && padless) {
-      if (!board && dir !== "up" && dir !== "down") return;
+      if (!board && frame.root.dataset.scene !== "title" && dir !== "up" && dir !== "down") return;
       after(event, () => handlers.dir(dir));
       return;
     }

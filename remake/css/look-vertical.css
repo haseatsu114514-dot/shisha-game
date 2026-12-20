@@ -1063,32 +1063,32 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt {
   --acc: #ffbea1;
   --row: clamp(44px, 6.45cqh, calc(5.65 * var(--u)));
-  --pad-b: max(3.6cqh, var(--safe-b));
+  --pad-b: max(3.6cqh, 24px + var(--safe-b));
   --tt-rows: 5;
   --tt-low: calc(var(--row) * var(--tt-rows) + var(--pad-b));
   position: absolute; inset: 0; overflow: hidden;
   background: #171722;
 }
-/* 4:5 の同じ構図。縦長でも左右の顔を残し、背の低い端末では絵の下を多めに切る。 */
+/* 4:5の原画。両端の顔と下寄りの手元を残し、下端だけをメニューになじませる。 */
 .vt-tt-pic {
   position: absolute; inset: 0 0 auto; width: 100%; height: min(132cqw, 100% - var(--tt-low)); overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 62%, transparent 100%);
-  mask-image: linear-gradient(#000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent 98%);
+  mask-image: linear-gradient(#000 70%, transparent 98%);
 }
 .vt-tt-pic:disabled { cursor: default; opacity: 1; }
 .vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .vt-tt-pic:focus-visible, .vt-tt-item:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
 .vt-tt-ver {
-  position: absolute; z-index: 5; right: calc(1.5 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px));
-  padding: 12px; margin: -12px; font-size: max(12px, calc(1.15 * var(--u))); font-weight: 700; letter-spacing: .02em;
-  color: #fff7e4cb; text-shadow: 0 1px 3px #160d23, 0 0 6px #080511;
+  position: absolute; z-index: 5; right: 7%; bottom: var(--safe-b);
+  height: calc(var(--pad-b) - var(--safe-b)); display: grid; align-items: center;
+  padding: 0 8px; margin: 0 -8px; font-size: max(12px, calc(1.15 * var(--u))); color: #9593a2;
   cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .vt-tt-body {
   position: absolute; inset: auto 0 0; padding: 0 7% var(--pad-b); pointer-events: none;
 }
-.vt-tt-brand { display: grid; justify-items: center; margin-bottom: 2.4cqh; }
-.vt-tt-logo { width: min(74%, 30cqh); height: auto; filter: brightness(0) invert(98%); }
+.vt-tt-brand { display: grid; justify-items: center; margin-bottom: 1.85cqh; }
+.vt-tt-logo { width: min(70%, 28cqh); height: auto; filter: brightness(0) invert(98%) drop-shadow(0 1px 3px #11111c99); }
 .vt-tt-logo[hidden] { display: none; }
 
 .vt-tt-menu { display: grid; margin: 0; font-family: "Suien Title", var(--gothic); pointer-events: auto; }
@@ -1110,6 +1110,27 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-tt-item[disabled] { opacity: .52; cursor: default; }
 .vt-tt-item:active:not(:disabled) { background: #ffffff0c; }
+
+/* 絵の下寄りの手元も残す。背の低い端末では5〜6項目を3段にまとめる。 */
+.vt-tt:where(:has(.vt-tt-item:nth-child(6))) { --row: clamp(44px, 5.9cqh, calc(5.65 * var(--u))); }
+@container vtshell (min-aspect-ratio: 1 / 2) {
+  .vt-tt {
+    --row: max(48px, 8.5cqh);
+    --tt-low: calc(var(--row) * 3 + var(--pad-b));
+  }
+  .vt-tt-body { padding-inline: 3%; }
+  .vt-tt-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vt-tt-item { padding: 0; justify-items: center; grid-template-columns: 100%; }
+  .vt-tt-item:nth-child(2) { border-top: 0; }
+  .vt-tt-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .vt-tt-ja { font-size: max(14px, calc(1.65 * var(--u))); }
+  .vt-tt-item[data-test="vt-title-save-transfer"] .vt-tt-ja { font-size: min(4.1cqw, calc(1.65 * var(--u))); }
+  .vt-tt-en, .vt-tt-note { font-size: max(11px, calc(1.2 * var(--u))); max-width: 100%; }
+  .vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-en { display: none; }
+  .vt-tt-item[aria-current="true"]::before {
+    inset: auto 32% 0; height: 2px; border: none; transform: none; background: var(--acc);
+  }
+}
 
 /* 入場のみ短くフェードする。タップで即時完了。 */
 .vt-tt-enter:not(.vt-tt-ready) .vt-tt-body { animation: vt-tt-in .45s var(--ease-out) both; }
