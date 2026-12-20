@@ -891,7 +891,7 @@ function lampOff() {
  * 筐体を host に置き、溜まった結果を順に見せる。戻り値=見せ終わったら解決する Promise
  * （マップでは待たずに操作できる。夜の行動のあとは calendar が待ってから一日を終える）
  */
-export function mountReel(host, { delay = 500 } = {}) {
+export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
   if (!state?.reel?.installed) return Promise.resolve();
   const owner = state;
   // 演出中は、停止処理が参照している同じリールを新しいマップへ移す。
@@ -900,9 +900,6 @@ export function mountReel(host, { delay = 500 } = {}) {
     host.append(widget);
     return current;
   }
-  widget = buildWidget();
-  host.append(widget);
-  setStops(state.reel.shown || [LEFT_BAR_AIM_STOP, 1, 2]); // 前回見せた出目のまま（未消化の結果は出目に出さない）。初回は左の下段にBAR
   // 初回説明を読み終えた旧セーブには、設定の説明が増えたことを一度だけ知らせる（画面は止めない）
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
@@ -911,6 +908,10 @@ export function mountReel(host, { delay = 500 } = {}) {
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
+  if (pendingOnly && !queue.length && !notice) return Promise.resolve();
+  widget = buildWidget();
+  host.append(widget);
+  setStops(state.reel.shown || [LEFT_BAR_AIM_STOP, 1, 2]); // 前回見せた出目のまま（未消化の結果は出目に出さない）。初回は左の下段にBAR
   if (!queue.length && !notice) return Promise.resolve();
   // 抽選済みの列を保存してから演出を再生する。保存できなければ結果は次の再生まで保留する（寝る時のオートセーブでもその場で書く）。
   if (!save({ quiet: true, force: true })) return Promise.resolve();

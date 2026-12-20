@@ -14,7 +14,7 @@ function liveMenu() {
   if (dialog) return { kind: "dialog", root: dialog, model: dialog.verticalActions };
   const live = document.querySelector("#screen > :not(.done)");
   if (!live) return null;
-  if (live.verticalActions) return { kind: "sub", root: live, model: live.verticalActions };
+  if (live.verticalActions) return { kind: live.dataset.verticalActions, root: live, model: live.verticalActions };
   if (live.matches(".sub-menu")) return { kind: "sub", root: live };
   if (live.matches("main.ch2-contest")) return { kind: "card", root: live };
   if (live.matches("main.ch2-stop")) return { kind: "stop", root: live };

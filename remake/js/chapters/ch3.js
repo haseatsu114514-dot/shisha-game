@@ -67,7 +67,7 @@ let session = null;
 const current = owner => session === owner && owner.active && owner.state === state;
 const test = name => `ch3-intro-${name}`;
 
-const { button, perform } = createChapterActions({ current, test, logName: "[ch3 intro]", renderError });
+const { button, perform } = createChapterActions({ card: true, current, test, logName: "[ch3 intro]", renderError });
 
 function menuButton(owner) {
   return el("button.btn", { type: "button", text: "MENU", dataset: { test: test("menu") },
@@ -110,7 +110,7 @@ function footerActions(owner, name) {
 
 const card = createChapterCard({ hud, screen: "ch3-intro", test, heading: "第三章 ／ 嘘つきたちの夜", menuButton,
   chapterClear: false, footerActions,
-  beforeNote: sceneId => sceneId ? createChapterThreeWayfinding(state, chapterThreeScenes(state), sceneId) : null });
+  beforeNote: (sceneId, root) => sceneId ? createChapterThreeWayfinding(state, chapterThreeScenes(state), sceneId, root) : null });
 
 /** 章の台本は必要な場面をすべて確認してから DB に公開する。 */
 async function loadIntroDialogues() {

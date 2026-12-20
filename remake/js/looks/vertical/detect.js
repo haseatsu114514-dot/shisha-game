@@ -236,7 +236,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
       return { kind: "scene", name: "title" };
     }
     if (vertical && live?.verticalShop) return { kind: "scene", name: "sheet", variant: "shop" };
-    if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
+    if (vertical && live?.verticalActions) return { kind: "scene", name: "menu", variant: live.dataset.verticalActions === "sub" ? "" : live.dataset.verticalActions };
     // 縦だけの時の「続きを読み込めませんでした」は、元の部品が無いので中身（verticalEnd）から縦のシートに描く（#5702）
     if (vertical && live?.matches(".end-screen") && live.verticalEnd) return { kind: "scene", name: "sheet", variant: "end" };
     // 縦の地図はピンも案内もデータで受け取る。空の枠だけでも表示できる。

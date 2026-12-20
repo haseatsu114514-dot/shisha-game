@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { seedChapterTwoDelivery, seedChapterThree } from "../../remake/test/browser/look_chapter_seeds.mjs";
 
 // ---------------------------------------------------------------- 引数
 const args = process.argv.slice(2);
@@ -442,16 +443,7 @@ const SCENES = [
     await choices.first().waitFor({ state: "hidden" });
   } },
   { id: "13-map-delivery", title: "第2章初日の配達の地図", short: true, run: async (page, shoot) => {
-    await arm(page);
-    await page.evaluate(async () => {
-      const s = (await import("./js/core/state.js")).newGame();
-      Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 0, money: 36000, weatherSeed: 7 });
-      Object.assign(s.flags, { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "map", titleSeen: true },
-        _vertical_map_tutorial_done: true, _award_tutorial: 4 });
-      (await import("./js/chapters/ch2-deliveries.js")).acceptChapterTwoDeliveries(s);
-      (await import("./js/chapters/ch1.js")).setupHooks();
-      void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
-    });
+    await seedChapterTwoDelivery(page);
     await waitScene(page, "map", 40000);
     await page.locator(".vt-dest-photo.ready").waitFor();
     await settle(page, 1200);
@@ -459,6 +451,29 @@ const SCENES = [
     await selectRow(page, "station");
     await settle(page);
     await shoot("return", "配達が残っている間の駅");
+  } },
+
+  { id: "13-map-stop", title: "第2章・配達済みの店頭", short: true, run: async (page, shoot) => {
+    await seedChapterTwoDelivery(page, "kumicho");
+    await waitScene(page, "map", 40000);
+    await selectRow(page, "ch2_kumicho");
+    await pressA(page);
+    await page.locator(t("vt-ch2-main-back-map")).waitFor();
+    await settle(page);
+    await shoot("stop", "店内をのぞく・地図へ戻る");
+    await page.locator(t("vt-ch2-main-back-map")).tap();
+    await waitScene(page, "map");
+  } },
+  { id: "13-chapter-card", title: "第3章・東京の行程", short: true, run: async (page, shoot) => {
+    await seedChapterThree(page, { cards: true });
+    await page.reload();
+    await page.locator(t("vt-ch3-map-open")).waitFor({ timeout: 40000 });
+    await settle(page);
+    await shoot("card", "東京の地図と行動を選ぶ");
+    await pressA(page);
+    await page.locator("dialog[open]").waitFor();
+    await page.keyboard.press("Escape");
+    await waitScene(page, "menu");
   } },
 
   // ===== LIME・MENU =====

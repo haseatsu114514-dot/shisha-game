@@ -92,7 +92,7 @@ const FAILED_LINES = {
   afterServe: "客がホースを置いた。俺は、もう一度その手が伸びるのを待った。",
 };
 
-const { button, perform } = createChapterActions({ current, test, logName: "[ch5]", renderError });
+const { button, perform } = createChapterActions({ card: true, current, test, logName: "[ch5]", renderError });
 
 function menuButton(owner) {
   return el("button.btn", { type: "button", text: "MENU", dataset: { test: test("menu") },

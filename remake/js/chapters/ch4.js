@@ -63,7 +63,7 @@ let session = null;
 const current = owner => session === owner && owner.active && owner.state === state;
 const test = name => `ch4-${name}`;
 
-const { button, perform } = createChapterActions({ current, test, logName: "[ch4]", renderError });
+const { button, perform } = createChapterActions({ card: true, current, test, logName: "[ch4]", renderError });
 
 function menuButton(owner) {
   return el("button.btn", { type: "button", text: "MENU", dataset: { test: test("menu") },
@@ -381,13 +381,16 @@ async function renderFree(owner) {
   const lover = await loverActions(owner);
   if (!current(owner)) return;
   card(owner, "free", `DAY ${model.day}・自由行動`, `ドバイの街を歩く。大会まであと${model.daysLeft}日。`,
-    [...model.destinations.map(destination => el("div.ch4-destination", [
-      ...(hasStoreLogo(`ch4_${destination.id}`) ? [storeLogo(`ch4_${destination.id}`, { width: 180, height: 104 })] : []),
-      destination.ok === false
-        ? el("button.btn", { type: "button", text: destination.label, disabled: true, dataset: { test: test(`go-${destination.id}`) } })
-        : button(owner, destination.label, `go-${destination.id}`, () => visit(owner, destination.id), destination.kind === "end_day"),
-      el("p.ch4-destination-purpose", { text: `${destination.purpose}${destination.unreadCount > 0 ? "（未読あり）" : ""}` }),
-    ])), ...lover],
+    [...model.destinations.map(destination => {
+      const choice = button(owner, destination.label, `go-${destination.id}`, () => visit(owner, destination.id), destination.kind === "end_day", destination.ok === false);
+      if (choice.run) return choice;
+      choice.disabled = destination.ok === false;
+      return el("div.ch4-destination", [
+        ...(hasStoreLogo(`ch4_${destination.id}`) ? [storeLogo(`ch4_${destination.id}`, { width: 180, height: 104 })] : []),
+        choice,
+        el("p.ch4-destination-purpose", { text: `${destination.purpose}${destination.unreadCount > 0 ? "（未読あり）" : ""}` }),
+      ]);
+    }), ...lover],
     [model.guide, model.hint, model.note].filter(Boolean).join(" "));
 }
 

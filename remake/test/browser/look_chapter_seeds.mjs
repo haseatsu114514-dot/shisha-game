@@ -5,6 +5,21 @@ export const arm = (page) => page.evaluate(async () => {
   vn.vnTest.turbo = true; vn.vnTest.choose = () => 0;
 });
 
+/** 第2章の配達中。届けた店は店頭の選択肢を開ける。 */
+export async function seedChapterTwoDelivery(page, delivered = "") {
+  await arm(page);
+  await page.evaluate(async (delivered) => {
+    const s = (await import("./js/core/state.js")).newGame();
+    Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 0, money: 36000, weatherSeed: 7 });
+    Object.assign(s.flags, { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "map", titleSeen: true },
+      _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+    (await import("./js/chapters/ch2-deliveries.js")).acceptChapterTwoDeliveries(s);
+    if (delivered) s.flags._ch2_deliveries.done[delivered] = true;
+    (await import("./js/chapters/ch1.js")).setupHooks();
+    void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
+  }, delivered);
+}
+
 /** 第2章の DAY2（配達を終えた後の日常）の朝から。 */
 export async function seedChapterTwoDaily(page) {
   await arm(page);

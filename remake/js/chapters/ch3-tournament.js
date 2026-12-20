@@ -87,7 +87,7 @@ let session;
 const live = owner => session === owner && owner.active && owner.state === state;
 const progress = () => tournamentProgress(state);
 
-const { button, perform } = createChapterActions({ current: live, test: id,
+const { button, perform } = createChapterActions({ card: true, current: live, test: id,
   logName: "[ch3 tournament]", renderError });
 
 function menuButton(owner) {

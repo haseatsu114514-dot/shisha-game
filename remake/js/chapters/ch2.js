@@ -285,27 +285,39 @@ function renderStop(stop, failed = false) {
   const delivering = deliveryPending(state, stop.id);
   session.scene = "stop";
   showHud(false);
-  showScreen("ch2-stop", el("main.ch2-shell.ch2-stop", { dataset: { test: test("stop"), stop: stop.id } }, [el("div.ch2-stop-card.panel", [
+  const title = stop.sceneLabel || stop.name;
+  const lead = failed ? "室内を読み込めませんでした。再読み込みするか、地図へ戻れます。" : "少し中を見せてもらうか、次の場所へ向かおう。";
+  const inside = async () => {
+    if (delivering) return visit(stop);
+    const owner = session;
+    const ready = await withScenePreparation(imageReady(ROOMS[stop.id], 15000));
+    if (!current(owner)) return;
+    if (!ready) { renderStop(stop, true); return; }
+    if (!await scene(`ch2_city_${stop.id}_inside`, ROOMS[stop.id], undefined, stop)) return;
+    state.flags[`_ch2_city_inside_${stop.id}`] = true;
+    save();
+    if (await mapBackground()) renderMap();
+  };
+  const back = async () => { if (await mapBackground()) renderMap(); };
+  const label = failed ? "室内を再読み込み" : "店内をのぞく";
+  const dataset = { test: test("stop"), stop: stop.id };
+  if (portraitOnly()) {
+    const owner = session;
+    const root = el("main", { dataset: { ...dataset, verticalActions: "stop" } });
+    const choice = (text, id, action, primary = false) => ({
+      label: text, test: test(id), primary, run: () => actions.perform(owner, action),
+      get disabled() { return owner.busy; },
+    });
+    root.verticalActions = { title, lead, choices: [choice(label, "inside", inside, true), choice("地図へ戻る", "back-map", back)] };
+    showScreen("ch2-stop", root);
+    return;
+  }
+  showScreen("ch2-stop", el("main.ch2-shell.ch2-stop", { dataset }, [el("div.ch2-stop-card.panel", [
     el("p.ch2-kicker", { text: "第2章・DAY1 / 配達" }),
     storeLogo((stop.shopId || `ch2_${stop.id}`), { width: 240, height: 140 }),
-    el("h1", { text: stop.sceneLabel || stop.name }),
-    failed ? el("p.ch2-room-warning", { role: "status", text: "室内を読み込めませんでした。再読み込みするか、地図へ戻れます。" })
-      : el("p", { text: "少し中を見せてもらうか、次の場所へ向かおう。" }),
-    el("div.ch2-actions", [
-      button(failed ? "室内を再読み込み" : "店内をのぞく", "inside", async () => {
-        if (delivering) return visit(stop);
-        const owner = session;
-        const ready = await withScenePreparation(imageReady(ROOMS[stop.id], 15000));
-        if (!current(owner)) return;
-        if (!ready) { renderStop(stop, true); return; }
-        if (!await scene(`ch2_city_${stop.id}_inside`, ROOMS[stop.id], undefined, stop)) return;
-        state.flags[`_ch2_city_inside_${stop.id}`] = true;
-        save();
-        if (!await mapBackground()) return;
-        renderMap();
-      }, true),
-      button("地図へ戻る", "back-map", async () => { if (await mapBackground()) { renderMap(); } }),
-    ]),
+    el("h1", { text: title }),
+    failed ? el("p.ch2-room-warning", { role: "status", text: lead }) : el("p", { text: lead }),
+    el("div.ch2-actions", [button(label, "inside", inside, true), button("地図へ戻る", "back-map", back)]),
   ])]));
   focus("inside");
 }
@@ -330,7 +342,7 @@ function renderMap() {
   ].filter(Boolean).join("・");
   const owner = session;
   const destinations = portraitOnly() ? new Map() : null;
-  const panel = destinations ? { actions: [], guide: "", unlock: "", hud: {
+  const panel = destinations ? { actions: [], guide: "", unlock: "", ambient: session.mapAvailable ? MAP.day : "", hud: {
     day: chapterDay(state), money: yen(state.money).replace(/円$/, ""),
     lime: () => actions.perform(owner, openLimeFromMap),
     menu: () => actions.perform(owner, openMapMenu),
