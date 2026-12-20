@@ -146,9 +146,10 @@ export async function boot() {
   if (vertical) {
     document.documentElement.dataset.look = "vertical";
     await vertical.setActive(true);
-    if (query.get("iceTrial") === "1" && bench.rankCue) {
+    const iceTrial = query.get("iceTrial");
+    if ((iceTrial === "1" || iceTrial === "cast") && bench.rankCue) {
       const { installRankVoiceTrial } = await import("./rank-voice-trial.js");
-      installRankVoiceTrial(bench);
+      installRankVoiceTrial(bench, iceTrial);
     }
   }
   async function play() {

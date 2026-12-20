@@ -41,6 +41,21 @@ D・Aは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」�
 
 最初の打音の位置はDから順に114、160、180、198、209、230、203ミリ秒。SSの639ミリ秒とSSSの954ミリ秒で「Smokin'」の強勢に合わせて打音と背景の光を重ね、SSSは絵も金から虹に切り替わる。効果音はノイズと金属の共鳴、低音を重ねた独自合成で、声と一緒に48 kHzステレオ、160 kbpsのMP3に収録。
 
+### 女性の話者を切り替える試遊（#5738）
+
+`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=cast` で一台を作りながら試聴できます。水入れ画面上部の「声 ③」を開き、話者またはC〜SSSを押すとその場で聴けます。選んだ声はその後初めて到達するランクにも使われます。初期値は③です。試聴では採点や到達ランクは変わらず、話者はセーブされません。初期Dと昇降専用の効果音は現行のままです。
+
+| ボタン | 話者 | `assets/audio/se/craft_rank/` 内のフォルダー |
+|---|---|---|
+| 現行 | ICE（Cosette） | `ice/` |
+| ①明るめ | Alice（`bf_alice`） | `ice-cast-1/` |
+| ②クール | Emma（`bf_emma`） | `ice-cast-2/` |
+| ③力強め | Sarah（`af_sarah`） | `ice-cast-3/` |
+
+3人とも [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) の英語プリセット。[ONNX版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) でランク絵の英語名をローカル合成し、発声の長さと位置を打音に合わせ、③は上位ランクの抑揚も調整しました。声のクローンは使っていません。
+
+ICEは声と効果音が同じファイルに入っているため、[UVR-MDX-NET-Inst_HQ_3](https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models) と帯域・時間の絞り込みで各ランクの打音や氷の響きを取り出しました。新しい声に約229ミリ秒間隔で左右に減衰する反響を付け直しています。声と重なる箇所では元の効果音と一部差があります。各MP3は48 kHzステレオ、192 kbps。長さとラウドネスは同じランクのICEに合わせています。
+
 ### ICEの力強さを切り替える試遊（#5738）
 
 `/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=1` で本編と同じ一台を作れます。画面上部の「声 30%」を開き、現行・30%・60%・100%から選びます。ランクを押すとその場で試聴でき、次の昇格も選んだ声で鳴ります。選択は一台限りで、セーブや通常のプレイには反映されません。

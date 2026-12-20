@@ -1,13 +1,21 @@
-// ?iceTrial=1 の縦画面の試遊だけ。声はこの一台で切り替え、採点・到達ランク・セーブは動かさない。
+// 縦画面の試遊だけ。?iceTrial=1 は強さ、?iceTrial=cast は話者をこの一台で切り替える。
 import { el } from "../core/util.js";
 import { loadSeBuffer, recordedVoice, unlockAudio } from "../core/audio.js";
 import { CRAFT_GRADES } from "./rank-hud.js";
 
-export function installRankVoiceTrial(bench) {
+export function installRankVoiceTrial(bench, mode) {
   const shell = document.querySelector(".vt-shell");
   if (!shell) return;
-  let strength = 30, grade = "A", sequence = 0, voice;
-  const file = rank => `craft_rank/ice${strength && rank !== "D" ? "-" + strength : ""}/${rank}.mp3`;
+  const cast = mode === "cast";
+  const current = { label: "現行", folder: "ice" };
+  const choices = cast ? [
+    current,
+    { label: "①明るめ", short: "①", folder: "ice-cast-1" },
+    { label: "②クール", short: "②", folder: "ice-cast-2" },
+    { label: "③力強め", short: "③", folder: "ice-cast-3" },
+  ] : [current, ...[30, 60, 100].map(n => ({ label: n + "%", folder: "ice-" + n }))];
+  let selected = choices[cast ? 3 : 1], grade = "A", sequence = 0, voice;
+  const file = rank => `craft_rank/${rank === "D" ? current.folder : selected.folder}/${rank}.mp3`;
   function stop() {
     sequence++;
     voice?.stop(.04);
@@ -28,35 +36,37 @@ export function installRankVoiceTrial(bench) {
     play: rank => speak(rank),
     warm: rank => rank && loadSeBuffer(file(rank)),
   };
+  function warmNext() {
+    const next = CRAFT_GRADES[CRAFT_GRADES.indexOf(bench.rankCueTop || "D") + 1];
+    if (next) void bench.rankCue.warm(next);
+  }
+  if (cast) warmNext();
 
   const summary = el("summary", { "aria-label": "昇格ボイスを切り替える" });
   const close = el("button", { type: "button", text: "閉じる" });
   const status = el("p", { role: "status" });
-  const levels = [0, 30, 60, 100];
-  const label = n => n ? n + "%" : "現行";
   const options = (values, name, text, choose) => el("div", { role: "group", "aria-label": name },
     values.map(value => el("button", { type: "button", text: text(value), onclick: () => choose(value) })));
-  const voices = options(levels, "声の強さ", label, level => play(level, grade));
-  const ranks = options(CRAFT_GRADES.slice(1), "試聴ランク", grade => grade, grade => play(strength, grade));
+  const voices = options(choices, cast ? "話者" : "声の強さ", choice => choice.label, choice => play(choice, grade));
+  const ranks = options(CRAFT_GRADES.slice(1), "試聴ランク", grade => grade, grade => play(selected, grade));
   const root = el("details.vtc-voice-trial", [summary, el("section", [
     el("header", [el("strong", { text: "昇格ボイス　女性声" }), close]),
-    el("p", { text: "声の力強さを選ぶ（音量は一定）" }), voices,
+    el("p", { text: cast ? "女性の声を選んで聴き比べ" : "声の力強さを選ぶ（音量は一定）" }), voices,
     el("p", { text: "ランクを選んで再生" }), ranks, status,
   ])]);
   function update() {
-    summary.textContent = "声 " + label(strength);
-    for (const button of voices.children) button.setAttribute("aria-pressed", button.textContent === label(strength));
+    summary.textContent = "声 " + (selected.short ?? selected.label);
+    for (const button of voices.children) button.setAttribute("aria-pressed", button.textContent === selected.label);
     for (const button of ranks.children) button.setAttribute("aria-pressed", button.textContent === grade);
-    status.textContent = "次の昇格から「" + label(strength) + "」で再生";
+    status.textContent = "次の昇格から「" + selected.label + "」で再生";
   }
-  async function play(level, rank) {
+  async function play(choice, rank) {
     unlockAudio({ warm: false });
-    strength = level;
+    selected = choice;
     grade = rank;
     const playing = speak(grade, true);
     const ticket = sequence;
-    const next = CRAFT_GRADES[CRAFT_GRADES.indexOf(bench.rankCueTop || "D") + 1];
-    if (next) void bench.rankCue.warm(next);
+    warmNext();
     update();
     if (!await playing && ticket === sequence) status.textContent = "再生できません。消音設定や通信をご確認ください。";
   }
