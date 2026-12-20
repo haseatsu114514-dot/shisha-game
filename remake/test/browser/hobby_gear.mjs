@@ -109,6 +109,8 @@ await suite("hobby-gear", async check => {
     assert.equal(await page.locator(t('axe-game')).getAttribute('data-gear-id'), 'gear_hatchet_precision');
     for (let i = 0; i < 3; i++) await axeThrow(page);
     await axePhase(page, 'summary'); await page.locator(t('axe-action') + ':not([disabled])').click();
+    // 投げ終えると店のメニューへ戻る（その夜は何度でも・MGX04）。帰ると、行動を使ったと返す
+    await page.locator('.axe-bar-menu:not([hidden]) [data-test="axe-bar-back"]').click();
     assert.equal(await page.evaluate(() => G.flow), true);
     const finished = await page.evaluate(() => ({money:G.core.state.money,owned:G.core.state.owned,
       records:G.core.state.flags._axe_bar_records}));

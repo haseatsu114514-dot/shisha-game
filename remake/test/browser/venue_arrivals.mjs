@@ -118,7 +118,7 @@ await suite("venue-arrivals", async check => {
     await page.locator(t("axe-bar-back")).click(); await page.evaluate(() => V.flow);
   });
 
-  // ---- 斧投げBar: 投げ終えた後は、結果に合った締めの会話。次の来店でマキがその結果に触れる ----
+  // ---- 斧投げBar: 投げ終えたら店のメニューへ戻り（その夜は何度でも・MGX04）、帰る時に結果に合った締めの会話。次の来店でマキがその結果に触れる ----
   await check("axe-bar-finish-conversation-and-next-visit", async page => {
     await setup(page);
     await page.evaluate(() => {
@@ -141,6 +141,12 @@ await suite("venue-arrivals", async check => {
     await phase("summary");
     await page.evaluate(() => { V.lines.length = 0; });
     await page.locator(t("axe-action")).click();
+    const back = page.locator('.axe-bar-menu:not([hidden]) [data-test="axe-bar-back"]');
+    await back.waitFor();
+    assert.equal(await page.evaluate(() => V.vn.isPlaying()), false, "メニューへ戻る間は会話を挟まない");
+    assert.equal(await page.evaluate(() => V.core.state.money), 12000 - 3000, "料金は最初の完走で1回分");
+    assert.equal(await page.evaluate(() => V.result), undefined, "店にいる間は来店を終えない");
+    await back.click();
     await readScene(page);
     await page.waitForFunction(() => V.result !== undefined);
     const done = await page.evaluate(() => ({ result: V.result, ids: V.ids(), flags: V.flags(), money: V.core.state.money,
