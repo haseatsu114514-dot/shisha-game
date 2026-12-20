@@ -146,8 +146,8 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
     }
     if (r.role === "miss" && lower[0] === "bar") missBar++;
   }
-  eq(roles, { miss: 63646, cherry: 10863, replay: 13432, big: 5177, bell: 2341, reg: 4053, freeze: 1, rare: 487 });
-  eq(overlaps, { big: 306, reg: 375 });
+  eq(roles, { miss: 63745, cherry: 10869, replay: 13420, big: 5397, bell: 2338, reg: 3751, freeze: 1, rare: 479 });
+  eq(overlaps, { big: 307, reg: 373 });
   assert.equal(nonBonusLower777, 0);
   assert(Math.abs(single.bonus / single.count - 0.50) < 0.05, "単独チェリーは約半分が重複");
   assert(Math.abs(linked.bonus / linked.count - 0.0172) < 0.005, "連チェリーは重複が少ない");
@@ -185,6 +185,18 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
   assert.equal(spinSeries(locked, {})[0].role, "freeze");
 }
 
+// スロノートの数え方で、単独＋プレミア＋チェリー重複を抽選表から復元する。
+function bonusWeights(w) {
+  const { chance, bigShare } = reel.core.CHERRY_OVERLAP;
+  return {
+    big: w.big + w.rare + w.cherry * chance * bigShare,
+    reg: w.reg + w.cherry * chance * (1 - bigShare),
+  };
+}
+function close(actual, expected, label) {
+  assert(Math.abs(actual - expected) < 1e-10, `${label}: ${actual} != ${expected}`);
+}
+
 // 最近の不調の補い（#1281 オーナー決定）: 直近30回転の当たりが2回なら×1.25、1回以下なら×1.5。
 // 30回転そろうまでは無効。生涯の裏確変（×2.5）とは掛け合わせず大きい方だけ。
 {
@@ -203,14 +215,15 @@ assert.equal(JSON.stringify(reel.core.STRIPS), stripsBefore, "リーチ目生成
   const base = { count: 100, missRun: 0, bonusGap: 3, zoneLeft: 0, bonusCount: 12, freezeCount: 1, setting: 3 };
   const plainW = weights(base);
   const slumpW = weights({ ...base, recent: recentWith(1) });
-  assert.equal(slumpW.reg, Math.round(plainW.reg * 1.5));
-  assert.equal(slumpW.big, Math.round(plainW.big * 1.5));
-  assert.equal(slumpW.miss, plainW.miss - (slumpW.reg - plainW.reg) - (slumpW.big - plainW.big), "増えた分はハズレから移す");
-  assert.equal(Object.values(slumpW).reduce((a, b) => a + b, 0), Object.values(plainW).reduce((a, b) => a + b, 0), "合計は変えない");
+  for (const role of ["big", "reg"]) {
+    close(bonusWeights(slumpW)[role], bonusWeights(plainW)[role] * 1.5, role);
+  }
+  close(slumpW.miss, plainW.miss - (slumpW.reg - plainW.reg) - (slumpW.big - plainW.big), "増えた分はハズレから移す");
+  close(Object.values(slumpW).reduce((a, b) => a + b, 0), Object.values(plainW).reduce((a, b) => a + b, 0), "合計は変えない");
   // 生涯の裏確変中は ×2.5 のまま（×1.5 を掛け重ねない）
   const rescueBase = { ...base, bonusCount: 2 };
   eq(weights({ ...rescueBase, recent: recentWith(0) }), weights(rescueBase));
-  assert.equal(weights(rescueBase).reg, Math.round(plainW.reg * RESCUE.mult));
+  close(bonusWeights(weights(rescueBase)).reg, bonusWeights(plainW).reg * RESCUE.mult, "生涯の裏確変");
   // 最初の30回転は旧仕様と同じ抽選（窓がそろわない）。回転ごとに記録が伸び、30で止まる。
   const machine = { seed: 7, count: 0, missRun: 0, bonusGap: 0, zoneLeft: 0, bonusCount: 0, freezeCount: 0, setting: 3 };
   for (let action = 0; action < 60; action++) {
@@ -248,12 +261,34 @@ for (const setting of [1, 2, 3, 4, 5, 6]) {
 }
 context.Math = Math;
 
-// 敗北なしの設定配分と、設定ごとの役の確率は従来どおり。
-eq(reel.core.SETTINGS, {
-  1: { weight: 30, reg: 0.85, big: 0.92, bell: 24 }, 2: { weight: 25, reg: 0.92, big: 0.96, bell: 26 },
-  3: { weight: 20, reg: 1, big: 1, bell: 28 }, 4: { weight: 12, reg: 1.12, big: 1.05, bell: 30 },
-  5: { weight: 8, reg: 1.25, big: 1.1, bell: 32 }, 6: { weight: 5, reg: 1.45, big: 1.18, bell: 36 },
-});
+// マイジャグラーⅤの設定差を短い周回向けに換算。通常時の表示値が実際の抽選と一致する。
+{
+  const { SETTINGS, effectiveTable, CEILING, spinSeries, rngFor } = reel.core;
+  const reference = [[273.1, 409.6], [270.8, 385.5], [266.4, 336.1], [254, 290], [240.1, 268.6], [229.1, 229.1]];
+  eq(Object.values(SETTINGS).map(s => s.weight), [30, 25, 20, 12, 8, 5]);
+  eq(Object.values(SETTINGS).map(s => s.bell), [24, 26, 28, 30, 32, 36]);
+  let gap = Infinity;
+  for (let setting = 1; setting <= 6; setting++) {
+    const cfg = SETTINGS[setting];
+    assert(cfg.big >= cfg.reg && cfg.big - cfg.reg < gap);
+    gap = cfg.big - cfg.reg;
+    if (setting > 1) for (const role of ["big", "reg"]) assert(cfg[role] > SETTINGS[setting - 1][role]);
+    eq([cfg.big, cfg.reg].map(weight => +(65536 * 0.14 / weight).toFixed(1)), reference[setting - 1]);
+    for (const count of [0, 40, 85]) for (const zoneLeft of [0, 1]) for (const retry of [false, true]) {
+      const w = Object.fromEntries(effectiveTable({ setting, count, bonusCount: 12, zoneLeft }, retry).map(r => [r.id, r.weight]));
+      assert(Object.values(w).every(weight => weight >= 0));
+      if (retry) eq([w.miss, w.rare, w.freeze], [0, 0, 0]);
+      else close(Object.values(w).reduce((sum, weight) => sum + weight, 0), 1000, "通常抽選の合計");
+      for (const role of ["big", "reg"]) close(bonusWeights(w)[role], cfg[role] * (zoneLeft ? 1.5 : 1), role);
+    }
+    for (let seed = 1; seed <= 128; seed++) {
+      const machine = { seed, setting, count: 15, missRun: 0, bonusGap: CEILING.mainRun, zoneLeft: 0, freezeCount: 0 };
+      const roll = rngFor(seed, machine.count)();
+      assert.equal(spinSeries(machine, {})[0].role, roll < cfg.reg / (cfg.big + cfg.reg) ? "reg" : "big", "天井でも設定別の比率");
+    }
+  }
+  assert.equal(gap, 0);
+}
 
 // 大会敗北は同じ周回に記録された分だけ、次の設定抽選に使う。
 {
@@ -446,7 +481,7 @@ assert.equal(summary.currentHints.length, 0);
 eq(summary.settingSince, { chapter: 2, day: 15, chapterDay: 1 }, "設定の間隔は通算日、表示は章内日で記録する");
 reel.rememberHint("第2章の示唆");
 assert.equal(reel.splitHints(s.reel).current[0].chapterDay, 1);
-// 設定期間別の観測: 数値順で最新3件まで。現在の記録が無ければ過去から補わない。
+// 設定期間別の観測: 数値順で全期間。現在の記録が無ければ過去から補わない。
 const observed = {
   settingDraws: 12,
   note: { periods: {
@@ -464,6 +499,7 @@ eq(reel.noteSummary(observed).periodStats, {
     { period: 10, spins: 30, big: 1, reg: 2, bell: 4 },
     { period: 9, spins: 25, big: 1, reg: 1, bell: 3 },
     { period: 2, spins: 20, big: 0, reg: 2, bell: 2 },
+    { period: 1, spins: 10, big: 1, reg: 0, bell: 1 },
   ],
 });
 assert.equal(JSON.stringify(observed), observedBefore, "集計表示は記録を書き換えない");
@@ -481,7 +517,8 @@ for (const settingDraws of [undefined, null, "12", 1.5, NaN]) {
 }
 // 週替わりと章替わりの結果が、それぞれの期間にだけ記録される。
 const recorded = s.reel.pending.slice(weeklyResults.length);
-eq(summary.periodStats, {
+const basic = ({ period, spins, big, reg, bell }) => ({ period, spins, big, reg, bell });
+eq({ current: basic(summary.periodStats.current), past: summary.periodStats.past.map(basic) }, {
   current: {
     period: s.reel.settingDraws, spins: recorded.length,
     big: recorded.filter((r) => r.role === "big" || r.role === "rare" || r.overlap === "big").length,
@@ -496,6 +533,75 @@ eq(summary.periodStats, {
   }],
 });
 eq(summary.history.map((h) => h.ren), s.reel.pending.filter((r) => reel.core.PEKA.includes(r.role) || !!r.overlap).reverse().map((r) => r.ren));
+
+// 同じ設定の再抽選でも全項目を区切る。天井用の間隔・予告・累計は切らない。
+{
+  let run = core.newGame();
+  Object.assign(run, { phase: "daily", day: 2 });
+  const seed = 7;
+  Object.assign(run.reel, { installed: true, seed, setting: reel.core.settingDraw(seed, 1) });
+  const spin = (role, overlap = null) => {
+    run.reel.lock = { count: run.reel.count, role, overlap, cue: "blue" };
+    reel.onAction({ spent: 10 });
+  };
+  spin("rare"); spin("bell"); spin("miss");
+  const first = plain(run.reel.note.periods[0]);
+  const setting = run.reel.setting;
+  run.day += 7;
+  spin("cherry", "reg");
+  assert.equal(run.reel.setting, setting);
+  assert.equal(run.reel.pending.at(-1).games, 3, "天井のカウントは持ち越す");
+  const now = run.reel.note.periods[1];
+  eq(now, { since: run.reel.settingSince, spins: 1, big: 0, reg: 1, bell: 0, cherry: 1, replay: 0,
+    freeze: 0, current: 0, maxGap: 1, history: [{ ...run.reel.settingSince, kind: "REG", games: 1, ren: false }] });
+  spin("cherry", "big"); spin("miss");
+  const beforeLoad = plain(reel.noteSummary(run.reel));
+  core.save(); core.load(); run = core.state;
+  eq(reel.noteSummary(run.reel), beforeLoad);
+  spin("freeze");
+  const totals = reel.noteSummary(run.reel);
+  eq(totals.rows, [["BIG", 2, "1/3.5"], ["REG", 1, "1/7.0"], ["ボーナス合算", 4, "1/1.8"],
+    ["チェリー", 2, "1/3.5"], ["ベル", 1, "1/7.0"], ["リプレイ", 0, "—"]]);
+  eq(totals.periodStats.past, [{ period: 0, ...first }]);
+  const period = totals.periodStats.current;
+  eq([period.spins, period.big, period.reg, period.freeze, period.cherry, period.maxGap], [4, 1, 1, 1, 2, 2]);
+  eq(period.history.map(h => [h.kind, h.games, h.ren]), [["FREEZE", 2, true], ["BIG", 1, true], ["REG", 1, false]]);
+  assert.equal(totals.history.at(-2).games, 3);
+  run.chapter++;
+  spin("replay");
+  const next = reel.noteSummary(run.reel);
+  eq(next.periodStats.past, [period, ...totals.periodStats.past]);
+  assert.equal(next.periodStats.current.spins, next.spins - totals.spins);
+  assert(next.periodStats.current.replay >= 1);
+  assert.equal(run.reel.freezeCount, 1);
+  assert.equal(next.freezeLog.length, 1);
+}
+
+// 4項目だけの旧セーブに追記しても、過去の期間や期間不明の履歴を今回に混ぜない。
+{
+  const run = core.newGame();
+  Object.assign(run, { phase: "daily", day: 3 });
+  const legacy = { spins: 6, big: 1, reg: 0, bell: 2 };
+  Object.assign(run.reel, { installed: true, setting: 2, settingSince: { chapter: 1, day: 2 }, count: 6,
+    note: { periods: { 0: { ...legacy } }, big: 1, bell: 2, history: [{ kind: "BIG", games: 5 }] } });
+  const spin = role => {
+    run.reel.lock = { count: run.reel.count, role, overlap: null, cue: "" };
+    reel.onAction({ spent: 10 });
+  };
+  spin("reg");
+  const current = reel.noteSummary(run.reel).periodStats.current;
+  assert.equal(current.partial, true);
+  eq(basic(current), { period: 0, ...legacy, spins: 7, reg: 1 });
+  eq(current.history.map(h => h.kind), ["REG"]);
+  run.day += 7;
+  for (let i = 0; i < 12; i++) spin("big");
+  const summary = reel.noteSummary(run.reel);
+  assert.equal(summary.big, 13);
+  assert.equal(summary.history.length, 10);
+  assert.equal(summary.periodStats.current.big, 12);
+  assert.equal(summary.periodStats.current.history.length, 10);
+  eq(summary.periodStats.past, [current]);
+}
 
 // 固定シード群から連チャンの実例を探す。リプレイも1回転として前回当選との差を数える。
 let renSeed = null, sawLongGap = false, sawFive = false, sawSix = false, sawEarlyFirst = false;
@@ -529,5 +635,5 @@ for (const setting of [1, 2, 3, 4, 5, 6, 0, -1, 1.5, 7, undefined, null, NaN]) {
   assert(allHintText.includes(line), `settingHint line must belong to known hint lines: ${line}`);
   if (!reel.core.SETTINGS[setting]) assert(kind("neutral").lines.includes(line), "不明な設定で確定のヒントを出さない");
 }
-console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, guaranteed odd/even lines, unchanged game odds and settings, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, gakkun, period observations and ren boundaries");
+console.log("[reel hints] PASS: cherry patterns, reach lines and 100k-spin regression, guaranteed odd/even lines, setting-specific BB/RB odds, reset and cumulative data, spoiler-free guide, period-separated history across same-day change, SAVE/LOAD, chapter redraw and legacy saves, guarded settingHint, gakkun, period observations and ren boundaries");
 
