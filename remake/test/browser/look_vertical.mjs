@@ -1179,6 +1179,35 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.ruleClosed), true);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 縦だけの時、DAY2の案内も横の小窓を作らず、中身の木から縦のシートに描く（#5702）。規則を見て戻っても同じ
+  await check("day2-guide-sheet-without-hidden-window", async (page) => {
+    await setupDaily(page);
+    await waitScene(page, "map");
+    await page.evaluate(async () => {
+      window.guideClosed = false;
+      (await import("./js/scenes/day2-guide.js")).openDay2Guide().then(() => { window.guideClosed = true; });
+    });
+    await waitScene(page, "sheet");
+    const pane = page.locator(t("vt-sheet-pane"));
+    const guide = page.locator(t("sheet-day2-guide"));
+    for (const round of ["first", "after rules"]) {
+      await guide.waitFor();
+      assert.equal(await page.locator("#modal .modal-box.guide-modal").count(), 1, `the box keeps its class (${round})`);
+      assert.equal(await page.locator("#modal .modal-box *").count(), 0, `no hidden landscape guide (${round})`);
+      assert.equal(await pane.locator(".rs-h3").first().textContent(), "DAY2の案内");
+      assert.deepEqual(await guide.locator(".s-guide-topic > .rs-inl").allTextContents(), ["大会", "公式アプリ", "昼と夜", "配達"]);
+      assert.match(await guide.locator(".s-guide-topic").first().textContent(), /SMOKE CROWN CUP.*提供した一台を二度調整する/);
+      if (round === "first") {
+        await page.locator(t("sheet-day2-guide-rules")).tap();
+        await page.locator(t("sheet-rule-sheet")).waitFor();
+        await page.locator(t("sheet-rule-sheet-close")).tap();
+      }
+    }
+    await page.locator(t("sheet-day2-guide-close")).tap();
+    await waitScene(page, "map");
+    assert.equal(await page.evaluate(() => window.guideClosed), true);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   // 縦だけの時、フレーバーカードは横の小窓を作らず、中身の木から縦のシートに描く（#5702）。
   // 共有している間は押したボタンだけ止め、終わったら案内の文を出してまた押せる
   await check("flavor-card-sheet-without-hidden-card", async (page) => {
