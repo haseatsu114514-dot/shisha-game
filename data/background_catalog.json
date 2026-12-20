@@ -550,28 +550,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 119,
-   "blob": "c551942644d466968f05a15ec08e43b828dab9a2",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第4章 ドバイ 昼（#4888 v4 候補c・文字消し済み）。1章 v3-5 の画風・縮尺を参照に新規生成。",
-   "note": "バージュ・ハリファ風の超高層・帆の形のホテル・額縁の門・風の塔の旧市街・アブラの浮かぶクリーク。ラクダのコースと砂丘は描かず、左下に砂漠へ出る道。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 155,
+   "blob": "2b6fdb25cfb51fd17f178358436938828f1373d2",
+   "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来のドバイの地図を参照した昼景。原寸でWebP品質96に変換。",
+   "note": "クリークの両岸に旧市街と高層街。砂漠へ出る道は左下。第5章の屋敷と中庭、客間は左上。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_dubai_map_tall_dusk.webp": {
    "place": "dubai_map_tall",
    "time": "dusk",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 100,
-   "blob": "6d2772f80c523b931ca93041d27cbd3e1185f5e1",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第4章 ドバイ 夕景。候補c の昼を主参照に、同じ構図で照明だけ夕方にした版（ずれ確認済み）。夜の行動枠で使う（bg_dubai_map_dusk と同じ役）。",
-   "note": "ゲームのドバイの夜枠は夕景を使うので、夜の正方形は入れていない。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 134,
+   "blob": "7fd4e6049c663a15830adc97488693972d754499",
+   "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。同じ街の昼景を基にした、夜の行動枠に使う夕景。原寸でWebP品質96に変換。",
+   "note": "クリークの両岸に旧市街と高層街。砂漠へ出る道は左下。第5章の屋敷と中庭、客間は左上。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_dubai_sheikh_residence.png": {
    "place": "dubai_sheikh_residence",
@@ -1282,28 +1282,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 119,
-   "blob": "dcc05f3d736f5584e8a48d5b9a50ad665bef5ea2",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第3章 東京 昼（#4888 v3 候補a）。1章 v3-5 の画風・縮尺を参照に新規生成。",
-   "note": "赤れんがの駅・高架・オフィス街・池と弁天堂のある細かい街。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 145,
+   "blob": "1f57ce4a87697e2b5b2fb0f4fa2fcc43d7eaf53c",
+   "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の東京の地図を参照した昼景。原寸でWebP品質96に変換。",
+   "note": "赤レンガ駅と緑の電車が通る高架。南東の池に弁天堂があり、第5章の飛行機は東側。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_map_tall_night.png": {
    "place": "tokyo_map_tall",
    "time": "night",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 73,
-   "blob": "2786b02a4ba7be9445139f24f55c0d26b5e7448f",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第3章 東京 夜（night2）。候補a の昼を主参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
-   "note": "現行の夜（bg_tokyo_map_night）と同じくらいの明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 95,
+   "blob": "a7399632a2efd96dac77806663c3ffcbc9463712",
+   "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。同じ街の昼景を基にした、赤レンガ駅と高架下を照らした夜景。原寸でWebP品質96に変換。",
+   "note": "赤レンガ駅と緑の電車が通る高架。南東の池に弁天堂があり、第5章の飛行機は東側。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_park_day.png": {
    "place": "tokyo_park",
@@ -1570,28 +1570,28 @@
    "time": "day",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 125,
-   "blob": "5e6434cb2747658e485fe4d4081ea5c001b0f8a9",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第2章 柚ヶ谷 昼（#4888 v3 候補b）。1章 v3-5 の画風・縮尺を参照に新規生成。",
-   "note": "駅・ガラスの塔・丸い百貨店・スクランブル交差点のある細かい街。スポットは周りと同じ大きさの建物で看板で見分ける。屋上の小さな英字が一つ残る（Dr.fookah の建物）。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 149,
+   "blob": "6f32f67eafa1f231851d7c7e8064423a3b507518",
+   "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の柚ヶ谷の地図を参照した昼景。原寸でWebP品質96に変換。",
+   "note": "駅前デッキと大会ホール、水族館と銭湯を目印にする。第5章の博士の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_map_tall_night.webp": {
    "place": "widehanga_map_tall",
    "time": "night",
    "weather": "",
    "size": [
-    2048,
-    2048
+    1254,
+    1254
    ],
-   "luma": 95,
-   "blob": "02afb2bbfdf326676ca47c4560b5a36e3d17d6d4",
-   "accepted": "2026-12-05 #4888 オーナー「マップはおすすめので確定」: 縦画面の地図だけで使う正方形 2048x2048（横画面・会話の背景は 16:9 の地図のまま）",
-   "prompt": "Grok GenerateImage（#4888）。1024x1024 を Lanczos で 2048x2048 に拡大し、build_images.py と同じ品質（昼58・夜56）の WebP にした。 第2章 柚ヶ谷 夜。候補b の昼を主参照に、同じ構図で照明だけ夜にした版（ずれ確認済み）。",
-   "note": "現行の夜（bg_widehanga_map_night）に近い明るさ。ピンは remake/js/looks/vertical/map-places.js の SQUARE_PINS（正方形の百分率）。昼と夜は同じ構図・同じ座標。"
+   "luma": 90,
+   "blob": "8432f4259618fd6c84398dfb84eac4d1e5b8bc69",
+   "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
+   "prompt": "画像生成（#5319）。同じ街の昼景を基にした、水族館と商店街の灯りを残した夜景。原寸でWebP品質96に変換。",
+   "note": "駅前デッキと大会ホール、水族館と銭湯を目印にする。第5章の博士の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",

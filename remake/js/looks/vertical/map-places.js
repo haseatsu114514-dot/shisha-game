@@ -80,9 +80,11 @@ const OSU_STATION_PINS = {
   shop: [14, 15], minto: [46, 15], cafe: [36, 32], choizap: [87, 33], axe_bar: [61.5, 40],
   tonari: [14.5, 64], kannon: [29.5, 62], naru: [79, 66], adam: [34, 80], c_station: [57, 87], rest: [84, 86],
   station: [23, 39], shishark: [48.5, 62.5],
-  ch5_to_tokyo: [27, 16], ch5_call: [92, 76], ch5_catering: [66, 73],
+  ch5_to_tokyo: [27, 16], ch5_call: [92, 76],
 };
-export const osuStationPinPosition = (id) => OSU_STATION_PINS[id];
+// 出張先は依頼の内容によらず、商店街の南東に置く。
+export const osuStationPinPosition = (id, destinationType) =>
+  destinationType === "work" ? [66, 73] : OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
 const SQUARE_CAMEL = { game: [10, 82], meeting: [63, 69] };
