@@ -233,9 +233,10 @@ function lineupCard(g, box, rank, list, rest, names, header) {
   const groups = available.length ? names.filter(n => !n.out) : names;
   const first = groups[0].name;
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
-  const label = gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
+  const grams = groups.length === 1 && groups[0].key.startsWith("leaf:") ? pool[0].p.grams ?? 50 : 0;
+  const label = grams ? `${pool.length > 1 ? pool.length + "種から1つ" : "残り1種"}\n${grams <= 10 ? "お試し" : ""}${grams}g`
+    : gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
     : groups.length === 1 ? first
-    .replace(/^(お試しの葉|各種フレーバー) (\d+g)$/, "$1\n$2")
     .replace(/セット（(各.+)）$/, "\n$1")
     .replace(/（(\d+g)）$/, "\n$1")
     : samples[0].p.type === "stand" ? "シーシャ台・機材"

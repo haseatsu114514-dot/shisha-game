@@ -750,7 +750,7 @@ await suite("shop-ui", async check => {
       // 当たる物: 賞ごとに1行。ラストワン賞は中身を出さず、条件だけ（括弧の説明は付けない）。横にはみ出さない。
       const prizes = page.locator('[data-test="kuji-prizes-g1000"] .kuji-prize');
       assert.deepEqual(await prizes.evaluateAll(items => items.map(n => [n.dataset.rank, n.querySelector('.kuji-prize-rank').textContent, n.querySelector('.kuji-prize-names').textContent, n.querySelector('.kuji-prize-left').textContent])), [
-        ["A", "A賞", "各種機材", "5/5"], ["B", "B賞", "AH ミント（20g）", "5/5"],
+        ["A", "A賞", "各種機材", "5/5"], ["B", "B賞", "各種フレーバー 20g", "5/5"],
         ["C", "C賞", "お試しの葉 5g", "29/29"], ["LAST", "ラストワン賞", "最後の1玉を引いた人にもう1つ", "1/1"]]);
       assert.equal(await prizes.locator('img.kuji-ball').count(), 4, "賞の玉の絵");
       assert.doesNotMatch(await page.locator('[data-test="kuji-row-g1000"]').innerText(), /ナイトサイド/, "ラストワン賞の中身は伏せる");

@@ -126,6 +126,10 @@ await suite("kuji-gacha", async check => {
     for (const rank of ["S", "A", "B", "C"]) {
       const card = row.locator(`[data-test="sheet-kuji-g1000-lineup-${rank}"]`);
       if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
+      if (rank === "B" || rank === "C") {
+        const label = card.locator(".s-kuji-prize-names");
+        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "12種から1つ\nお試し5g");
+      }
       await card.tap();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
       await catalog.waitFor();
@@ -138,10 +142,11 @@ await suite("kuji-gacha", async check => {
         await amber.locator(".s-kuji-lineup-art img").waitFor();
         assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
       }
-      for (const { name, count: total } of expected) {
+      for (const { name, count: total, flavorId } of expected) {
         const item = items.filter({ hasText: name });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
-        await item.locator(".s-kuji-lineup-art :is(img, .s-kj-gift)").first().waitFor();
+        const art = item.locator(".s-kuji-lineup-art");
+        await art.locator(flavorId ? "img" : ":is(img, .s-kj-gift)").first().waitFor();
       }
       assert(!(await catalog.innerText()).includes(secret));
       const next = rank === "S" ? "C" : "S";
