@@ -76,14 +76,18 @@ for (const bg of ["img/backgrounds/bg_station_walk_night.webp", "img/backgrounds
   assert.deepEqual(rainScene(bg, "ch2-city"), { mode: "outdoor", windows: [] }, `屋外背景が outdoor になっていない: ${bg}`);
 }
 
-// 3. 第2章の窓なし室内（MELTY PUFF・侠煙堂奥・貴方ノ為ノ此ノ煙。・閉店後あげは店・TRPGカフェ・侠煙堂店先）は部屋の中に雨を降らせない
+// 3. 第2章の窓なし室内（MELTY PUFF入口・侠煙堂奥・貴方ノ為ノ此ノ煙。・閉店後あげは店・TRPGカフェ・侠煙堂店先）は部屋の中に雨を降らせない
 for (const bg of [
   ROOMS.ageha,
   ROOMS.kumicho,
   ROOMS.kuraudo,
   CH2_SCENE_BACKGROUNDS.agehaClosed,
   CITY_BACKGROUNDS.trpg,
-  "img/backgrounds/bg_ageha_shop.webp",
+  "img/backgrounds/bg_rojiura_cinema_space.webp",
+  "img/backgrounds/bg_axe_lane.webp",
+  "img/backgrounds/bg_club_seam.webp",
+  "img/backgrounds/bg_tonari_customer_hands.webp",
+  "img/backgrounds/bg_tonari_opening_coal.webp",
   "img/backgrounds/bg_ryuji_shop.webp",
 ]) {
   const scene = rainScene(bg, "vn");
@@ -97,6 +101,9 @@ const windowedCh2 = [
   [CITY_BACKGROUNDS.shop, 3],
   [CITY_BACKGROUNDS.aquarium, 4],
   [CITY_BACKGROUNDS.sento, 4],
+  // MELTY PUFF の入口・閉店後と違い、昼の店内原画には左手の外窓がある。
+  ["img/backgrounds/bg_ageha_shop.webp", 3],
+  ["../assets/backgrounds/bg_ch2_volk_entry.webp", 6],
   ["img/backgrounds/bg_volk_shop.webp", 4],
   ["img/backgrounds/bg_volk_shop_day.webp", 4],
 ];
@@ -149,12 +156,14 @@ assert.deepEqual(depths, new Set(["far", "mid", "near"]), "遠・中・近の3�
 
 const beforeDrawing = JSON.stringify(state);
 function station() {
-  renderWeatherLayer(host, rainScene(STATION, "vn"), { sky: "day", view: "station", el: mockEl });
+  renderRain(STATION);
   return host.children[0].children;
 }
 const strokes = station().filter(c => c.classList.has("weather-drop")).map(c => c.style);
 assert.equal(strokes.length, 54);
-assert.equal(host.children[0].children.filter(c => c.classList.has("weather-ripple")).length, 9);
+const plaza = host.children[0].children.find(c => c.classList.has("weather-ground"));
+assert.equal(plaza.dataset.surface, "widehanga_station");
+assert.equal(plaza.children.filter(c => c.classList.has("weather-ripple")).length, 9);
 for (const key of ["--wind", "--length", "animationDuration", "animationDelay"]) {
   assert(new Set(strokes.map(style => style[key])).size > 12, key + " に粒ごとの差がある");
 }
@@ -182,12 +191,65 @@ function renderRain(file) {
 for (const file of [
   "img/backgrounds/bg_osu_map_tall_station_rain_day.webp?v=1",
   "bg_osu_map_tall_station_rain_night.webp#map",
-  "bg_osu_map_tall_day.png", "bg_widehanga_map_tall_night.webp", "bg_tokyo_map_day.png", "bg_tokyo_map_tall_day.webp",
+  "bg_osu_map_finale_day.webp", "bg_osu_map_tall_day.png", "bg_widehanga_map_tall_night.webp", "bg_tokyo_map_day.png", "bg_tokyo_map_tall_day.webp",
 ]) {
   assert.equal(renderRain(file), undefined);
   assert.equal(host.dataset.mode, "outdoor", file);
   assert.equal(host.dataset.view, "map", file);
   assert.equal(host.dataset.place, "map", file);
+}
+// 地面の切り抜きと音色は表示中の背景に追随する。昼夜とも地面に9か所の着水点。
+for (const [place, names] of Object.entries({
+  park: ["tokyo_park_day", "tokyo_park_night", "tokyo_benten_day", "tokyo_benten_night", "toosu_park_day"],
+  station: ["tokyo_station_day", "tokyo_station_night", "widehanga_station_day"],
+  street: ["club_seam_entrance", "mukai_backdoor_day", "mukai_backdoor_night", "ch2_venue_bench_night",
+    "kemurikusa_outside_night", "station_walk_night", "shishark", "shishark_preparing_night"],
+})) {
+  for (const name of names) {
+    const ground = renderRain(`img/backgrounds/bg_${name}.webp?v=5`);
+    assert.equal(host.dataset.mode, "outdoor", name);
+    assert.equal(host.dataset.place, place, name);
+    assert.equal(ground.dataset.surface, name.replace(/_(day|night)$/, ""));
+    assert.match(ground.style["--pools"], /radial-gradient/);
+    assert.equal(ground.children.length, 9);
+    for (const ripple of ground.children) {
+      assert(ripple.classList.has("weather-ripple"));
+      const x = parseFloat(ripple.style.left), y = parseFloat(ripple.style.top);
+      assert(x > 0 && x < 100 && y >= 55 && y <= 95, name);
+      if (name === "club_seam_entrance") assert(x <= 45, "入口の階段には降らせない");
+      if (name.startsWith("shishark")) assert(x < 56 && y > 69, "店の壁には降らせない");
+    }
+  }
+}
+for (const name of [
+  "ageha_cafe_day", "ageha_room_night", "ageha_shop", "axe_lounge_night", "c_station_lobby",
+  "ch3_hotel_night", "ch3_saku_video", "doctor_lab", "fookah_tokyo", "kumogama_studio_day",
+  "kumogama_studio_night", "longlong_shop", "mukai_attic", "mukai_shop", "mukai_shop_day",
+  "ramen_counter_night", "shiori_room_day", "shiori_room_night", "shisha9000", "smoke_lab",
+  "smoke_lab_duel_day", "steve_shop", "steve_shop_day", "tonari_inside", "yohaku_shop", "yohaku_shop_day",
+]) {
+  const file = `bg_${name}.png#room`;
+  assert.equal(renderRain(file), undefined);
+  assert.equal(host.dataset.mode, "indoor", name);
+  assert.equal(host.dataset.place, name === "ageha_cafe_day" ? "cafe" : "window", name);
+  assert(host.children.length > 0 && host.children.every(n => n.classList.has("window")), name);
+  for (const [x, y, w, h] of rainScene(file, "vn").windows) {
+    assert(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1280 && y + h <= 720, name);
+  }
+}
+renderRain("bg_ch3_train_arrival.webp");
+assert.equal(host.dataset.place, "train");
+assert.equal(host.children.length, 1);
+assert.equal(host.children[0].children.length, 24);
+assert.equal(weatherSkyTone("bg_club_seam_entrance.webp"), "night");
+assert.equal(weatherSkyTone("bg_mukai_shop.webp"), "night");
+assert.equal(weatherSkyTone("bg_mukai_shop_day.webp"), "day");
+for (const style of ["dot", "photo", "photo2"]) {
+  assert.equal(renderRain(`img/backgrounds/${style}/bg_tokyo_station_day.webp`), undefined);
+  assert.equal(host.dataset.mode, "outdoor");
+  assert.equal(host.children[0].children.filter(n => n.classList.has("weather-ripple")).length, 0);
+  renderRain(`img/backgrounds/${style}/bg_shiori_room_day.webp`);
+  assert.equal(host.children.length, 0);
 }
 assert.equal(renderRain("bg_street_overcast_night.webp").dataset.surface, "road");
 assert.equal(host.dataset.time, "night");
@@ -202,6 +264,9 @@ assert.equal(host.children.length, 6);
 renderRain("bg_cafe_night.webp");
 assert.equal(host.dataset.format, "portrait");
 assert.equal(host.children.length, 4);
+renderRain("bg_home_shisha_night.webp");
+assert.equal(host.children.length, 4);
+assert.equal(host.dataset.place, "home");
 renderRain("bg_home_overcast_night.webp");
 assert.equal(host.dataset.place, "home");
 assert.equal(host.dataset.format, "wide");

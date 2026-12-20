@@ -697,9 +697,13 @@ function rainRandom() {
 
 const RAIN_PLACES = {
   street: { far: .28, road: .26, cutoff: 5400, detail: .52, material: "stone", gap: .09 },
+  station: { far: .32, road: .21, cutoff: 4750, detail: .38, material: "stone", gap: .14 },
+  park:   { far: .31, road: .08, cutoff: 3850, detail: .46, material: "leaf", gap: .12 },
   map:    { far: .23, road: .15, cutoff: 3700, detail: .26, material: "stone", gap: .20 },
   temple: { far: .24, road: .16, cutoff: 4100, detail: .46, material: "stone", gap: .16 },
   cafe:   { far: .16, road: .07, cutoff: 1520, detail: .35, material: "glass", gap: .18 },
+  window: { far: .14, road: .05, cutoff: 1310, detail: .27, material: "glass", gap: .27 },
+  train:  { far: .19, road: .02, cutoff: 1100, detail: .22, material: "glass", gap: .11 },
   home:   { far: .13, road: .03, cutoff: 1050, detail: .25, material: "sill", gap: .36 },
   indoor: { far: .12, road: .02, cutoff:  870, detail: .12, material: "sill", gap: .55 },
 };
@@ -740,13 +744,14 @@ function rainBed(ctx, size, pavement) {
   return buffer;
 }
 
-// 石畳、ガラス、庇の短い打音。観音堂の軒滴だけは着水後に音程が少し上がる。
+// 石畳、木の葉、ガラス、庇の短い打音。観音堂の軒滴だけは着水後に音程が少し上がる。
 function rainImpact(ctx, material) {
   const water = material === "water";
-  const tone = { stone: .05, glass: .20, sill: .24, water: .50 }[material];
-  const pitch = { stone: 2250, glass: 1170, sill: 530, water: 850 }[material];
+  const noise = material === "leaf" ? .43 : .70;
+  const tone = { stone: .05, leaf: .09, glass: .20, sill: .24, water: .50 }[material];
+  const pitch = { stone: 2250, leaf: 760, glass: 1170, sill: 530, water: 850 }[material];
   const frequency = pitch * (water ? 1 : .78 + rainRandom() * .44);
-  const length = water ? .018 : .005 + rainRandom() * .005;
+  const length = water ? .018 : (material === "leaf" ? .009 : .005) + rainRandom() * .005;
   const decay = Math.exp(-1 / (RAIN_RATE * length));
   const size = Math.round(RAIN_RATE * length * 7);
   const buffer = ctx.createBuffer(2, size, RAIN_RATE);
@@ -756,7 +761,7 @@ function rainImpact(ctx, material) {
   let ring = 1, phase = 0, last = 0, low = 0;
   for (let i = 0; i < size; i++) {
     phase += 2 * Math.PI * frequency / RAIN_RATE * (water ? 1 + .19 * (1 - ring) : 1);
-    last += .70 * (rainRandom() * 2 - 1 - last);
+    last += noise * (rainRandom() * 2 - 1 - last);
     low += .25 * (last - low);
     const v = level * Math.min(i / 4, 1) * ring * ((last - low) * ring + tone * Math.sin(phase));
     left[i] = v * Math.sqrt(1 - pan);

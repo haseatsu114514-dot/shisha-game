@@ -337,7 +337,17 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
 }
 
 /* 背景と同じ cover の面。反射は動かさず、上の波紋と短い光だけを動かす。 */
-.weather-ground { position: absolute; inset: 0; }
+/* 雨で明るくなる路面は空の色、夜は周りの街灯の色を拾う。木立の下は弱くする。 */
+.weather-ground { position: absolute; inset: 0; --puddle: #b8defb94; }
+[data-time="night"] .weather-ground { --puddle: #ffca82ad; }
+[data-place="park"] .weather-ground { --puddle: #c8e2f472; }
+.weather-ground:not([data-surface="road"]):not([data-surface="steps"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--pools);
+  mask-image: repeating-linear-gradient(#000b, #000 1px, #0004 2px, #0007 4px, #000c 6px);
+}
 .weather-ground[data-surface="road"] {
   clip-path: polygon(65% 58%, 68.6% 58%, 76.5% 100%, 14% 100%, 47.5% 74%, 56% 67%);
   background: #12233c70;
@@ -393,12 +403,22 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   animation: scene-rain-ring .92s .25s linear both;
 }
 
-/* 室内には通り雨を流さず、ガラスについた小粒だけが時折ゆっくり伝う。 */
-.weather-sheet.window {
-  background:
-    radial-gradient(ellipse 1.4px 1.9px at 21% 35%, #edf9ffb0, #19385866 70%, transparent) 0 0 / 37px 61px,
-    radial-gradient(ellipse 1.1px 1.6px at 75% 61%, #e9f8ffad, #06162f66 72%, transparent) 0 0 / 53px 34px,
-    linear-gradient(155deg, #badfff12, #4d709306);
+/* 窓から差す昼の日光だけを抑える。曇天差分・夜景・窓のない部屋はそのまま。 */
+[data-mode="indoor"][data-sky="day"]:not(:empty) {
+  background: linear-gradient(168deg, #243a5859, #42597a30 60%, #1a27411c);
+}
+[data-mode="indoor"][data-sky="day"] .weather-sheet.window {
+  background: radial-gradient(ellipse 50% 50%, #354f7348, transparent);
+}
+
+/* ガラスに留まった細かい粒。位置は窓ごとに異なり、小さな光とその下の影をまとめて描く。 */
+.weather-sheet.window::before {
+  content: "";
+  position: absolute;
+  width: 1.8px;
+  height: 2.4px;
+  border-radius: 50%;
+  box-shadow: var(--beads);
 }
 .weather-sheet.window .weather-drop {
   width: 1px;
@@ -415,6 +435,22 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   height: 4px;
   border-radius: 60% 60% 50% 50%;
   box-shadow: inset 1px 1px #e6f9ffba, inset -1px -1px #17365685, 0 1px 1px #21385663;
+}
+/* 車窓の下辺に沿って切る。走る列車のガラスでは風を受けて雫が斜めに伸びる。 */
+[data-mode="indoor"][data-place="train"] .weather-sheet.window {
+  clip-path: polygon(0 0, 100% 0, 100% 99%, 3% 56%, 0 51%);
+  background: linear-gradient(95deg, transparent, #354f7359 9%, #354f733d);
+}
+[data-place="train"] .window .weather-drop {
+  animation-name: train-window-bead;
+  width: 1.5px;
+  height: calc(var(--length) * 2);
+}
+@keyframes train-window-bead {
+  from { transform: translate(24cqh, calc(-50cqh - 42px)) rotate(23deg); }
+  43% { transform: translate(3cqh, -9cqh) rotate(28deg); }
+  52% { transform: translate(2cqh, -8cqh) rotate(25deg); }
+  to { transform: translate(-23cqh, 52cqh) rotate(21deg); }
 }
 @keyframes scene-window-bead {
   from { transform: translateY(calc(-50cqh - 24px)); }

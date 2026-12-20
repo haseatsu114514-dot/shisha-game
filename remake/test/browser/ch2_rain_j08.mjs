@@ -149,12 +149,17 @@ await suite("ch2-rain-j08", async (check) => {
       };
     });
     assert.deepEqual(cStationRain, { mode: "indoor", windows: 5, drops: 25 });
-    // 縦長の切り抜きでは窓が画面外に出る店もある。窓領域を越えて描かない。
+    // 雨の柚ヶ谷店は、窓と背景を一緒に右へ寄せて縦の画面内に収める。
     const panes = vnRain.locator(".weather-sheet.window");
     await panes.first().waitFor({ state: "attached" });
     assert.equal(await panes.count(), 5);
     assert.equal(await panes.locator(".weather-drop").count(), 25);
     assert(await panes.evaluateAll(nodes => nodes.every(n => getComputedStyle(n).overflow === "hidden")));
+    await assertVisibleRain(`${vnLayer}[data-mode="indoor"]`, 25);
+    assert(await panes.evaluateAll(nodes => nodes.some(n => {
+      const r = n.getBoundingClientRect();
+      return Math.min(innerWidth, r.right) - Math.max(0, r.left) > 10;
+    })));
     await page.screenshot({ path: path.join(shotsDir, "03-ch2-rain-indoor-c-station.png") });
 
     // 喫茶こはくは縦の中央にも窓が映る。原画と同じ比率で切り抜き、動く水滴が見える。
@@ -166,6 +171,24 @@ await suite("ch2-rain-j08", async (check) => {
     await assertVisibleRain(`${vnLayer}[data-mode="indoor"]`, 30);
     assert(await vnRain.evaluate(n => Math.abs(n.clientWidth / n.clientHeight - 16 / 9) < .01));
     await page.screenshot({ path: path.join(shotsDir, "03b-rain-cafe-window.png") });
+
+    // 雨の日の東京。公園では地面の反射、乗車後は斜めの車窓の中だけに雨粒を残す。
+    await page.evaluate(async () => {
+      const ui = await import("./js/core/ui.js");
+      await ui.setBg("img/backgrounds/bg_tokyo_park_day.webp", { instant: true });
+    });
+    await assertVisibleRain(`${vnLayer}[data-place="park"]`, 54);
+    const pathRain = vnRain.locator('.weather-ground[data-surface="tokyo_park"]');
+    assert.equal(await pathRain.locator(".weather-ripple").count(), 9);
+    assert.match(await pathRain.evaluate(n => getComputedStyle(n, "::before").backgroundImage), /radial-gradient/);
+    await page.evaluate(async () => {
+      const ui = await import("./js/core/ui.js");
+      await ui.setBg("img/backgrounds/bg_ch3_train_arrival.webp", { instant: true });
+    });
+    await assertVisibleRain(`${vnLayer}[data-place="train"]`, 24);
+    assert.equal(await vnRain.locator(".weather-ground,.outdoor").count(), 0);
+    assert.match(await panes.evaluate(n => getComputedStyle(n).clipPath), /^polygon/);
+    assert.equal(await panes.locator(".weather-drop").first().evaluate(n => getComputedStyle(n).animationName), "train-window-bead");
 
     const agehaIndoor = await page.evaluate(async () => {
       const ui = await import("./js/core/ui.js");

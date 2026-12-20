@@ -1,4 +1,23 @@
 // 寝る前の台だけに、窓・ランプの映り込みと一口の反応を重ねる。
+import { el } from "../../core/util.js";
+import { rainScene, renderWeatherLayer } from "../../daily/weather.js";
+
+// 寝る前は台の種類で部屋が変わり、拡大と持ち上げで viewBox も動く。
+// 実際に描いた部屋の直後（台より奥）に原画と同じ大きさで雨を置く。
+export function addHomeWindowRain(art) {
+  const room = art.querySelector(":scope > image");
+  const scene = rainScene(room?.getAttribute("href"), document.body.dataset.screen);
+  if (!scene?.windows.length) return;
+  const glass = document.createElementNS(art.namespaceURI, "foreignObject");
+  glass.setAttribute("width", "1280");
+  glass.setAttribute("height", "720");
+  glass.setAttribute("pointer-events", "none");
+  const host = el("div.vth-window-rain", { "aria-hidden": "true", style: { position: "absolute", inset: "0" } });
+  renderWeatherLayer(host, scene, { sky: "night", view: "indoor", place: "home", el });
+  glass.append(host);
+  room.after(glass);
+}
+
 // Blender の正面図（高さ1000）の水面の中心、管先、水面の半径、左端のホースの高さと太さ。
 const GLASS = {
   home_rig_set: [767, 803, 118, 923, 34],

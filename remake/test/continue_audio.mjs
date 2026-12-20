@@ -224,6 +224,23 @@ config.mute = false;
 audio.applyVolumes();
 assert.equal(beds().length, 4);
 assert.equal(beds()[2].buffer, beds()[0].buffer);
+// 屋外の葉音・駅前の舗装・車窓・店内を移っても、共通の遠雨と路面を鳴らし直さない。
+const hear = (mode, place) => {
+  audio.setRainAmbience(mode, place);
+  sources.at(-1).onended();
+  const sample = sources.at(-1).buffer.getChannelData(0);
+  assert(sample.every(Number.isFinite) && sample.some(x => x !== 0), place);
+  assert.equal(beds().length, 4);
+  return beds()[2].output.output.frequency.value;
+};
+const station = hear("outdoor", "station");
+const paving = beds()[3].output.gain.value;
+const park = hear("outdoor", "park");
+assert(park > cafe && park < station && beds()[3].output.gain.value < paving);
+const shop = hear("indoor", "window");
+const train = hear("indoor", "train");
+const inside = hear("indoor", "indoor");
+assert(inside < train && train < shop && shop < cafe);
 audio.setRainAmbience(null);
 assert(beds().every(s => s.stops.length === 1));
 console.log("PASS: rain layers, map / cafe / home, dialogue gain, temple drip, mute and cache");

@@ -419,6 +419,12 @@ export function enterScene(url, { map = false, clear = true, ...opts } = {}) {
 
 // 会話の開始・終了では音量だけを切り替える。天気の再判定や描画は不要。
 export function syncRainSound() {
+  // 家シーシャは夜の行動場所が背景に残ったまま、縦の専用画面で窓辺の部屋を描く。
+  if (layers.modal?.lastElementChild?.verticalSheet?.home) {
+    const rain = !document.hidden && weatherOf() === "rain";
+    setRainAmbience(rain ? "indoor" : null, "home");
+    return;
+  }
   const weather = layers.weather?.dataset;
   const quiet = document.body.classList.contains("in-vn") || document.body.dataset.screen === "bench";
   setRainAmbience(weather?.mode, weather?.place, quiet);
