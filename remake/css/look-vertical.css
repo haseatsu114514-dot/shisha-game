@@ -33,8 +33,8 @@
 :root[data-vt-only="on"] #backdrop:has(+ #stage[data-portrait-scene="gallery"]) { display: none; }
 :root[data-vt-loading] #viewport { opacity: 0; }
 :root[data-vt-loading] :is(.vt-shell, .vt-motion) { visibility: hidden; }
-/* 専用の縦配置へ移している途中の画面。既存の操作座標の幅を保ち、縦は表示領域を使い切る。 */
-:root[data-vt-native] #stage { height: calc(100dvh / var(--k, 1)); }
+/* 開発用の単独試遊枠だけは専用の操作座標を維持する。 */
+:root[data-vt] #stage:not([data-portrait-scene]):has([data-test="debug-minigame-host"]) { height: calc(100dvh / var(--k, 1)); }
 /* 本編の会話の箱を、縦のテロップと同じ比（全角約16字×2行）にする。本編の会話エンジンがこの幅で2行ずつページを分ける（VPL29）。
    テロップ: 幅 33 単位・字 1.94 単位・字間 0.03em → 本編: 字 32px なら幅 544px（エンジンは幅 −4 で測るので 548px） */
 html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box .vn-text,

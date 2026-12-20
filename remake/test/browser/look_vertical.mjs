@@ -761,6 +761,27 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#hud > *").count(), 0);
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  await check("portrait-waits-for-the-next-scene-without-shrinking-the-stage", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(() => {
+      const screen = document.getElementById("screen");
+      const pending = document.createElement("main");
+      pending.textContent = "準備中";
+      window.restoreTitle = () => pending.replaceWith(title);
+      const title = screen.firstElementChild;
+      title.replaceWith(pending);
+    });
+    await waitScene(page, "cover");
+    // 以前は未判定の状態が600ms続くと横の舞台に戻っていた。
+    await page.waitForTimeout(850);
+    await assertStageParked(page);
+    await page.evaluate(() => window.restoreTitle());
+    await waitScene(page, "title");
+    await page.locator(t("vt-title-config")).tap();
+    await waitScene(page, "sheet");
+    await assertStageParked(page);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("vertical-title-without-source-menu", async page => {
     const ready = () => page.locator(".vt-tt-ready").waitFor();
     const noSource = async () => {

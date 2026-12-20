@@ -8,7 +8,7 @@ import { limeCoachView } from "../../daily/phone.js";
 //   "cover" … 見るだけの覆い（場面転換・日付の札・章タイトル・詩・登場カットイン）。外枠のまま暗くして、
 //             見えている文字と絵だけを写す（vertical/cover.js）。pressable は、覆いがステージ中央でタップを受ける状態かどうか。
 //   "gap"   … 場面と場面のあいだの、何も出ていない短い間。外枠のまま少し待つ。
-//   "none"  … 未対応（シーシャ作り・大会・ミニゲームなど）。現行の画面をそのまま見せる（新版の縦持ちは回転案内）。
+//   "none"  … 専用画面・最前面の dialog などの追加判定を呼び出し側で行う。
 // MENU・LIME・小窓（設定・セーブ／ロード・セーブの引っ越し・規則の紙・確認）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面は "scene"（name: "sheet"）として
 // 下画面や縦長のシート（vertical/sheet.js）へ写す。
@@ -149,15 +149,6 @@ function sheetKind(modal) {
   return box.querySelector(SHEET_BLOCKERS) ? "" : "modal";
 }
 
-/** 覆いの下の画面が、外枠に写せる種類か（会話・地図・タイトル・ボタンの画面・何も無い間）。 */
-function knownBase() {
-  const body = document.body;
-  if (body.classList.contains("in-vn") || body.classList.contains("vn-open")) return true;
-  const live = byId("screen")?.querySelector(":scope > :not(.done)");
-  if (!live || !live.childElementCount && !live.textContent.trim()) return true;
-  return live.matches(".map, .title, .sub-menu, section.shop-paper, .end-screen") || simpleCard(live);
-}
-
 /**
  * いまの状態。own は自分の外枠の要素（重なりの確認から除く）。
  * 第2〜5章の地図の案内の箱のボタン、場面カード、確かめの小窓も写せる場面として扱う（新版の縦持ち。LK13）。
@@ -197,7 +188,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
 
   // 覆い: 演出の層に何か出ている・煙や暗転で覆っている
   const cover = vertical && portraitCover();
-  if (cover) return { kind: "cover", pressable: cover.kind === "beat", base: true };
+  if (cover) return { kind: "cover", pressable: cover.kind === "beat" };
   const overlays = [...(byId("fx")?.children || [])].filter((node) => !node.matches(FX_HARMLESS));
   if (vertical) {
     const screen = byId("screen");
@@ -217,8 +208,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   const wipe = byId("wipe");
   if (overlays.length || (wipe && !own.includes(wipe) && (wipe.classList.contains("black") || wipe.classList.contains("cover")))) {
     const layer = topLayer(stage, rect, 0.5, 0.5, own);
-    // base: 覆いの下が写せる場面（会話・地図・タイトル・ボタンの画面・空き）か。新版の縦持ちは、回転案内から外枠へ戻すかをこれで決める
-    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
+    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown" };
   }
 
   const vn = byId("vn"), screen = byId("screen");
