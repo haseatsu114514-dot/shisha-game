@@ -126,6 +126,11 @@ export const dodgeView = {
     let resize, source, board, sourceBench;
     const restores = [], icons = [];
     function move(node, parent) {
+      if (!node.parentNode) {
+        parent.append(node);
+        restores.push(() => node.remove());
+        return;
+      }
       const anchor = document.createComment("portrait");
       node.replaceWith(anchor);
       parent.append(node);
@@ -142,14 +147,15 @@ export const dodgeView = {
           outcome.hidden = !text;
           outcome.dataset.calm = String(Number(report?.score) === 100);
         }
-        const steam = panel.querySelector(":scope > .steam");
+        const direct = panel.craftStep;
+        const steam = direct || panel.querySelector(":scope > .steam");
         if (steam && source !== steam) {
           source = steam;
           sourceBench = panel.closest(".bench");
           sourceBench?.setAttribute("data-portrait-dodge", "");
-          board = steam.querySelector(".dodge");
-          const clock = steam.querySelector(".dodge-timer");
-          const controls = steam.querySelector(".dodge-controls");
+          board = direct?.board || steam.querySelector(".dodge");
+          const clock = direct?.clock || steam.querySelector(".dodge-timer");
+          const controls = direct?.controls || steam.querySelector(".dodge-controls");
           lights(pic, board.dataset.stage);
           move(board, pic);
           move(clock, time);

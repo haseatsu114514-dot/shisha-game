@@ -3981,12 +3981,14 @@ await suite(suiteName, async (runCheck) => {
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
     "The button to close the guide fits in the portrait screen");
     assert.equal(await shell.locator(t("steam-clock")).textContent(), "05:00");
+    await assertStageParked(page);
+    assert.equal(await page.locator("#screen .steam, .vtc-dodge-status .clock-art, .vtc-dodge-input img").count(), 0);
     await close.tap();
     await guide.waitFor({ state: "hidden" });
     await page.waitForFunction(() => document.querySelector(".bench").dataset.helpPaused === "false");
     assert.equal(await page.locator("#screen .bench-panel").evaluate(node => node.inert), false);
     assert.deepEqual(desktopControls, [], "縦の操作に表示されない横用の絵を読み込まない");
-  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
   async function rotateBench(page) {
     await page.setViewportSize({ width: 844, height: 390 });
     // 縦専用の現在は外枠を維持し、横向きの間は操作を回転案内で覆う。

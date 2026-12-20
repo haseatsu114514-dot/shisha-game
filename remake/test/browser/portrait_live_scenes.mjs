@@ -81,7 +81,9 @@ await suite("portrait_live_scenes", async check => {
     const warmup = button(page, "steam-warmup-start");
     await warmup.waitFor();
     await page.setViewportSize(wide);
-    await page.locator("#screen .steam-play .dodge .steam-warmup").waitFor();
+    await page.waitForFunction(() => document.documentElement.dataset.rotateGuard === "true");
+    assert(await page.locator("#rotate-hint .portrait-required").isVisible());
+    assert.equal(await page.locator("#screen .steam-play").count(), 0);
     await page.setViewportSize(tall);
     await field.waitFor();
     await warmup.tap();
@@ -101,7 +103,7 @@ await suite("portrait_live_scenes", async check => {
     await result.waitFor({ timeout: 30000 });
     await result.tap();
     assert.equal(await page.evaluate(async () => (await window.dodgeDone).refreshesUsed), 1);
-  }, options);
+  }, { ...options, pageReadySelector: '[data-test="vt-title-new"]', pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href });
 
   await check("short-screen-learned-dodge-actions", async page => {
     await start(page);
@@ -133,7 +135,7 @@ await suite("portrait_live_scenes", async check => {
       assert(label && label.x >= box.x && label.x + label.width <= box.x + box.width, "短い画面でもボタン名が枠内に収まる");
     }
     assert(await attack.isVisible());
-  }, { ...options, viewport: { width: 320, height: 568 } });
+  }, { ...options, pageReadySelector: '[data-test="vt-title-new"]', pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, viewport: { width: 320, height: 568 } });
 
   await check("day-7-match-opens-standard-water-step", async page => {
     await start(page, { chapter: 1, day: 7, slot: 2 });
