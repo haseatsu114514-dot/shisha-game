@@ -21,6 +21,7 @@ import { RIO_AWAY_DAY, KUJI_TICKET_MAX, SHOP_TICKET_YEN, kujiTicketsPerDraw } fr
 import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.js";
 import { nameParts, reveal, revealMany } from "./kuji-reveal.js";
 import { prizeArt } from "./kuji-prize-art.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { kujiBallUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { luckyOrder } from "./kuji-luck.js";
@@ -203,7 +204,7 @@ function showLineup(box, initial) {
       return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
         el("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
         el("div.kuji-catalog-copy", [
-          el(sheet ? "span.kuji-catalog-name" : "b", { text: p.name }),
+          el(sheet ? "span.kuji-catalog-name" : "b.kuji-catalog-name", { text: p.name }),
           contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
           el("div.kuji-catalog-meta", [
             kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
@@ -276,21 +277,17 @@ function prizeRows(g, box, rest) {
 /** くじを置いている店の呼び名（バナーの上の小さな札） */
 const SHOP_LABEL = { home: "本店", widehanga: "柚ヶ谷店", tokyo: "東京店", dubai: "ドバイ店" };
 
-/**
- * ガチャ画面のバナー（GCH18）。見出し（PICK UP・くじの名前・1回の値段・「?」）、S賞の景品の絵、S賞の帯、玉の残りのゲージ。
- * S賞はソシャゲの当たりのように目立たせる（GCH24・2026-12-04 オーナー「一等を目立たせたい ソシャゲのあたりみたいに」）:
- * 縦画面では宮殿の夜景とランタンの前に台を置き、「大当たり」の帯からも明細を開ける。
- * 色は店の抽選器の見た目（data/kuji.json の machine）に合わせる（kuji-look-walnut など。縦画面の写しにも効くようクラスで持つ）。
- * help は最初のくじの「?」（見出しの横に小さく置く・#2958）。
- */
+// 縦のポスターはくじのロゴと抽選器。帯も含めて押すとS賞の現物と残数を確認できる。
 function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, help }) {
   const rest = leftOf(box);
   const tops = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === "S");
   const many = tops.length > 1;
-  const sheet = portraitMotion() && portraitOnly();
-  // S賞の絵。限定台くじ（KJ05）は3種を並べ、それぞれの下に名前を小さく出す。当たって無くなった景品は薄くする
-  const art = el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
-    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132, sheet), many ? el("small.kuji-pickup-name", nameParts(p.name, el)) : null])));
+  const poster = portraitMotion();
+  const art = poster ? el("div.kuji-poster", [
+    el("img.kuji-logo", { src: imgFileUrl("ui/kuji/lottery-logo.svg"), alt: "シーシャくじ" }),
+    el("img.kuji-drum", { src: imgFileUrl("ui/kuji/lottery-drum.svg"), alt: "" }),
+  ]) : el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", nameParts(p.name, el)) : null])));
   const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
   const ribbon = el(`div.kuji-top-prize${sLeft ? "" : ".is-out"}`, [
     el("span.kuji-top-tag", { text: "大当たり" }),
@@ -309,19 +306,18 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
     el("span.kuji-box-count", { text: empty ? "売り切れ" : `${left}/${size}` }),
   ]);
   const head = el("div.kuji-banner-head", [
-    el("span.kuji-pickup", { text: "PICK UP" }),
-    el("b.kuji-name", { text: name }),
+    !poster ? el("span.kuji-pickup", { text: "PICK UP" }) : null,
+    el("b.kuji-name", { text: poster && name === "シーシャくじ" ? SHOP_LABEL[shop] || name : name }),
     el("span.kuji-price", { text: `1回 ${yen2(price)}` }),
     help,
   ].filter(Boolean));
   // ガラガラと同じ色の玉を、まだ箱に残っている賞だけ舞台に浮かべる。
-  const orbit = portraitMotion() && !many && !empty ? el("div.kuji-orbit", { "aria-hidden": "true" },
-    RANKS.filter(rank => box.prizes.some((p, i) => p.rank === rank && rest[i])).map(ballImg)) : null;
+  const orbit = poster && !empty ? el("div.kuji-orbit",
+    RANKS.filter(rank => box.prizes.some((p, i) => p.rank === rank && rest[i])).map(rank => el(`i.kuji-ball.rank-${rank}`))) : null;
   const hero = el("div.kuji-hero", [
     el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art, orbit,
   ].filter(Boolean));
-  // S賞の台と帯はひと続きのボタン。案内や残数ゲージには重ねない。
-  const display = portraitMotion() && tops.length ? [el("button.kuji-display", {
+  const display = poster && tops.length ? [el("button.kuji-display", {
     dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(box, "S"),
   }, [hero, ribbon])] : [hero, ribbon];
   return el(`div.kuji-banner${empty ? ".is-empty" : ""}`, [

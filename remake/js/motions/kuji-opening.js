@@ -125,7 +125,7 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   const shrink = final && !calm ? ease(clamp((t - .7) / .28)) : 0;
   const angle = calm ? 0 : whole / 1120, scale = canvas.width / 700;
   const flame = phase === "A" ? "#ff2543" : "#ffab26";
-  const color = rainbow ? "#349bff" : flame;
+  const color = rainbow ? "#42dfee" : flame;
   const grad = (g, ...colors) => {
     colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
     return g;
@@ -154,23 +154,25 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height * .444);
   const h = canvas.height / scale;
-  ctx.fillStyle = grad(ctx.createRadialGradient(0, 0, 40, 0, 0, 650), color, "#132957", "#090a30", "#020317");
+  ctx.fillStyle = grad(ctx.createRadialGradient(0, 0, 40, 0, 0, 650), color, "#4a3adb", "#282476", "#151641");
   ctx.fillRect(-350, -h * .444, 700, h);
   ctx.save();
   ctx.rotate(angle * .28);
   const haze = rainbow && opticalImage("optical-caustic");
   if (haze) {
     ctx.globalCompositeOperation = "screen";
+    ctx.globalAlpha = .46;
     ctx.drawImage(haze, -640, -640, 1280, 1280);
+    ctx.globalAlpha = 1;
   } else {
     ctx.globalAlpha = .42;
     const ring = grad(ctx.createRadialGradient(0, 0, 322, 0, 0, 565), flame + "00", flame + "68", flame + "2a", flame, flame + "00");
     arc(444, ring, 244);
     ctx.globalAlpha = 1;
   }
-  for (let i = 0; i < 270; i++) {
+  for (let i = 0; i < 94; i++) {
     const a = i * 2.4, r = (214 + (i * 373) % 678) * (1 - shrink);
-    star(Math.cos(a) * r, Math.sin(a) * r, (i % 6 + 1) * (1.3 + Math.sin(angle * 6 + i)), i % 3 ? "#fff7be" : "#b1ecff");
+    star(Math.cos(a) * r, Math.sin(a) * r, (i % 6 + 2) * (2.2 + Math.sin(angle * 6 + i)), i % 3 ? "#fff7be" : "#b1ecff");
   }
   ctx.restore();
   // 星雲と空を一緒に透かし、光学素材の四隅を残さずに抽選器へつなぐ。
@@ -181,28 +183,23 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     ctx.globalCompositeOperation = "source-over";
   }
 
-  // 金の目盛と透かし彫り。内側の輪は外周と逆に回る。
+  // 抽選器と同じ八方向に星を配置。内側の輪は外周と逆に回る。
   ctx.globalAlpha = 1;
   const zoom = (1 - shrink * .92) * (calm ? 1 : 1.1 - .13 * ease(clamp(whole / 640)));
   ctx.scale(zoom, zoom);
-  const metal = grad(ctx.createLinearGradient(-125, -212, 132, 224), "#ad6228", "#ffe485", "#fdfbd6", "#b56520", "#fff4b8", "#ffb03e", "#763625");
-  const leaf = new Path2D("M-33 -251Q0 -317 33 -251Q0 -280 -33 -251Z M-8 -294L0 -320L8 -294L0 -284Z");
+  const yellow = "#ffdc41", ink = "#151641";
   ctx.save();
   ctx.rotate(angle * .57);
-  ctx.fillStyle = "#11133dcc";
-  ctx.strokeStyle = metal;
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 24; i++) {
-    ctx.fill(leaf);
-    ctx.stroke(leaf);
-    ctx.rotate(TAU / 24);
+  for (let i = 0; i < 8; i++) {
+    const start = i * TAU / 8;
+    const x = 268 * Math.cos(start), y = 268 * Math.sin(start);
+    const accent = i % 2 ? "#42dfee" : yellow;
+    arc(268, accent, 6, start + .1, start + .56);
+    star(x, y, 34, ink);
+    star(x, y, 23, accent);
   }
-  arc(251, metal, 5);
-  arc(239, "#142248", 18);
-  ctx.setLineDash([2, 10.46]);
-  arc(238, metal, 11);
-  ctx.setLineDash([]);
-  arc(227, metal, 3);
+  arc(206, ink, 78);
+  arc(237, "#bffaff", 5);
   ctx.restore();
   const jewels = rainbow ? ["#ff5869", "#ffb331", "#fff26b", "#55ffb8", "#33d9ff", "#6467ff", "#e678ff"] : [flame];
   ctx.save();
@@ -216,18 +213,21 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     star(x, y, 20 + 18 * sweep, "#fffced");
   }
   ctx.restore();
-  arc(176, metal, 3);
-  arc(167, "#fffacaac", 2);
+  arc(169, "#bffaff", 5);
 
   // 三日月の内側から星が点火。最後の一玉だけは影が差し、銀の光冠に変わる。
   ctx.save();
   ctx.rotate(Math.sin(angle * 2) * .16);
   const moon = new Path2D("M47 -119A129 129 0 1 0 120 45A105 105 0 1 1 47 -119Z");
-  ctx.fillStyle = metal;
-  ctx.strokeStyle = "#fffbc7";
-  ctx.lineWidth = 3;
-  ctx.fill(moon);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 22;
   ctx.stroke(moon);
+  ctx.fillStyle = "#ff4576";
+  ctx.fill(moon);
+  ctx.translate(-4, -9);
+  ctx.fillStyle = yellow;
+  ctx.fill(moon);
   ctx.restore();
   halo(30, -18, 124, color);
   star(30, -18, 52 + 42 * sweep, "#ffda80");

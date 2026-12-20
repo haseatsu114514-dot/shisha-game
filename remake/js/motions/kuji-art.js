@@ -4,7 +4,6 @@
 // 絵を採用したら、下の KUJI_ART に「名前: { url }」を1行足す（置き場所と大きさは部品ごとに決まっていて、絵は枠に収めて表示する）。
 // 依頼文と部品ごとの決まりは asset_sources/ui/kuji-gacha-20261111/prompts.md と README.md。
 import { el } from "../core/util.js";
-import { warmKujiShisha } from "./kuji-shisha.js";
 import { warmKujiOptics } from "./kuji-optics.js";
 
 const img = (name) => new URL(`../../img/ui/kuji/${name}.webp`, import.meta.url).href;
@@ -81,11 +80,10 @@ export function gemPart(look) {
 /** 演出が始まる前に絵を読み込んでおく（初めて回すときに部品が欠けないように）。見た目ごとに一度だけ */
 const warmed = new Map();
 export function warmKujiArt(look = "walnut") {
-  warmKujiShisha();
   const key = lookOf(look);
   if (!warmed.has(key)) {
     const urls = [...Object.keys(KUJI_ART).map((name) => artOf(name, key).url), ...(KUJI_LOOKS[key].gem ? [img(`gem-${key}`)] : []),
-      ...["moon-stage", "card-s", "card-a", "card-b", "card-c", "card-last", "burst", "sparkle", "rail", "gift", "banner"].map(img)];
+      ...["card-s", "card-a", "card-b", "card-c", "card-last", "burst", "sparkle", "rail", "gift", "banner"].map(img)];
     warmed.set(key, Promise.all(urls.map((url) => new Promise((done) => { const pic = new Image(); pic.decoding = "async"; pic.onload = pic.onerror = done; pic.src = url; }))));
   }
   return Promise.all([warmed.get(key), warmKujiOptics()]);

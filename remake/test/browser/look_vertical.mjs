@@ -2800,9 +2800,11 @@ await suite(suiteName, async (runCheck) => {
     await draw.waitFor();
     const row = page.locator(".vt-sheet-pane .s-kuji-row");
     assert.match(await row.innerText(), /限定台くじ[\s\S]*1回 ¥20,000[\s\S]*大当たり[\s\S]*S賞[\s\S]*くじ限定の台 3種[\s\S]*残り 3\/3[\s\S]*玉の残り\s*30\/30/);
-    // S賞（大当たり）: 限定の台3種の絵と、その横に名前
-    assert.equal(await row.locator(".s-kuji-pickup-item img").count(), 3, "S賞の台3種の絵がバナーに並ぶ");
-    assert.deepEqual(await row.locator(".s-kuji-pickup-name").allInnerTexts(), ["MELTY PUFF柄の特注台", "橙須限定色の特注台", "名入れの特注台（逢縁）"]);
+    // 売り場はロゴと抽選器を掲示し、機材の絵は景品の明細で見せる。
+    const poster = row.locator(".s-kuji-hero img");
+    await page.waitForFunction(() => [...document.querySelectorAll(".s-kuji-hero img")].every(img => img.complete && img.naturalWidth));
+    assert.deepEqual(await poster.evaluateAll(images => images.map(img => img.src.split("/").pop())), ["lottery-logo.svg", "lottery-drum.svg"]);
+    assert.equal(await row.locator(".s-kuji-orbit .s-kuji-ball").count(), 4);
     // 当たる物: A・B・C賞とラストワン賞。ラストワン賞は括弧の説明なしの短い一行
     assert.deepEqual(await row.locator(".s-kuji-prize .s-kuji-prize-rank").allInnerTexts(), ["A賞", "B賞", "C賞", "ラストワン賞"]);
     assert.equal(await row.locator(".s-kuji-prize.s-rank-LAST .s-kuji-prize-names").innerText(), "最後の1玉を引いた人にもう1つ");
@@ -2828,7 +2830,7 @@ await suite(suiteName, async (runCheck) => {
     assert(at.scroll <= 1, `スクロールしないで一画面に収まる ${JSON.stringify(at)}`);
     assert(at.smallest >= 10.5, `くじタブの一番小さい字は10.5px以上 ${at.smallest}`);
     for (const part of ["head", "hero", "ribbon", "last", "count", "draws"]) assert(inside(at[part], at.view), `${part} は開いてすぐ見える ${JSON.stringify(at)}`);
-    // S賞の絵は帯の上に見える（帯は絵の下の余白に重ねるだけ）。当たる物の行の後ろに、回数と引くボタンが重ならない
+    // 抽選器の絵は帯の上に見える（帯は絵の下の余白に重ねるだけ）。当たる物の行の後ろに、回数と引くボタンが重ならない
     assert(at.hero.bottom - at.ribbon.top <= 15, `S賞の帯が絵に深く重ならない ${JSON.stringify(at)}`);
     assert(at.last.bottom <= at.count.top + 1, `ラストワン賞の行が回数の段に隠れない ${JSON.stringify(at)}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-844.png` });
@@ -2862,6 +2864,8 @@ await suite(suiteName, async (runCheck) => {
       await items.filter({ hasText: name }).waitFor();
       assert.equal(await items.filter({ hasText: bonus }).count(), 0, `${rank}賞は特典の対象外`);
     }
+    assert.equal(await items.locator(".s-kuji-lineup-art img").count(), 3, "S賞の台3種を明細に並べる");
+    assert.deepEqual(await items.locator(".s-kuji-catalog-name").allInnerTexts(), ["MELTY PUFF柄の特注台", "橙須限定色の特注台", "名入れの特注台（逢縁）"]);
     await page.locator(t("sheet-kuji-lineup-close")).tap();
     // 先頭3玉を紅蓮・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
     await page.evaluate(() => {

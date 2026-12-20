@@ -5,11 +5,10 @@ import { SE, createKujiAudio, warmKujiAudio, preloadBubbling, startBubbling } fr
 import { reducedMotion, calmFlash } from "../core/transition-kit.js";
 import { kujiBallUrl, lookOf, KUJI_LOOKS } from "./kuji-art.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
-import { opticalUrl, showPrizePearl, warmKujiOptics } from "./kuji-optics.js";
+import { showPrizePearl, warmKujiOptics } from "./kuji-optics.js";
 import { BALL, RANK_LIGHT } from "./garagara-stage.js";
 import { createGlass } from "./kuji-glass.js";
-import { warmKujiShisha, drawShisha } from "./kuji-shisha.js";
-import { glassPearl } from "./kuji-tumble.js";
+import { glassPearl, drawPrizeGold } from "./kuji-tumble.js";
 import { paintNight } from "./kuji-night.js";
 import { createFx } from "./kuji-fx.js";
 
@@ -48,9 +47,8 @@ function sequence(ranks) {
 }
 
 function heading(title) {
-  const key = ["S", "A", "B", "C"].map(r => el("span", [el("img", { src: kujiBallUrl(r), alt: "" }), r + "賞"]));
+  const key = ["S", "A", "B", "C"].map(r => el("span", [el("i", { style: { backgroundColor: BALL[r] } }), r + "賞"]));
   return el("div.kj-night-title", [
-    el("i.kj-crescent", { "aria-hidden": "true" }),
     el("div.kj-sign-title", { text: title || "シーシャくじ" }),
     el("div.kj-key", key),
   ]);
@@ -80,12 +78,12 @@ function light(g, h, y, angle, t, power, color, speed) {
   grad.addColorStop(1, color + "00");
   g.fillStyle = grad;
   g.rotate(t * 0.00009 + angle * 0.07);
-  for (let i = 0; i < 36; i++) {
-    g.rotate(TAU / 36);
-    g.globalAlpha = (0.06 + power * 0.32) * (i % 3 === 0 ? 1 : 0.55);
+  for (let i = 0; i < 24; i++) {
+    g.rotate(TAU / 24);
+    g.globalAlpha = (0.14 + power * 0.26) * (i % 3 === 0 ? 1 : 0.55);
     g.beginPath();
     g.moveTo(0, 0);
-    g.lineTo(-50, -h);
+    g.lineTo(-85, -h);
     g.lineTo(42 + 70 * Math.sin(i * 5), -h);
     g.fill();
   }
@@ -122,43 +120,75 @@ function pearl(g, img, rank, x, y, r) {
   }
 }
 
-// 鉢の両側から賞の色の煙が巻き上がる。細い芯の外へ何層かずらし、先を透かす。
+// 水音に合わせて鉢の両端に泡が立つ。小さい泡ほど手前で消える。
+function bubbles(g, t, power) {
+  g.save();
+  g.lineCap = "round";
+  for (let i = 0; i < 22; i++) {
+    const side = i % 2 ? -1 : 1;
+    const u = (t / 860 + i * .618) % 1;
+    const x = side * (74 + 224 * Math.sin(u * 1.45) + 29 * Math.sin(i + 8 * u));
+    const y = CUP + 12 - (275 + (i % 7) * 46) * u;
+    const r = (8 + (i % 5) * 3.6) * Math.sin(u * Math.PI) ** .5;
+    g.globalAlpha = power * Math.sin(u * Math.PI);
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.fillStyle = "#42dfeed9";
+    g.strokeStyle = "#d5ffff";
+    g.lineWidth = 2.4;
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.arc(x, y, r * .66, 3.55, 4.42);
+    g.strokeStyle = "#fff";
+    g.lineWidth = r * .21;
+    g.stroke();
+  }
+  g.restore();
+}
+
+// 出口が開く一拍前に、鉢から賞色の煙が湧く。巻き上がる輪郭と白い縁を別々に描く。
 function smoke(g, y, t, k, hue) {
   g.save();
   g.translate(350, y);
-  g.globalCompositeOperation = "lighter";
   const mist = g.createLinearGradient(0, 0, 0, -320);
   mist.addColorStop(0, hue + "00");
-  mist.addColorStop(0.16, hue);
+  mist.addColorStop(.23, hue);
+  mist.addColorStop(.73, hue + "d0");
   mist.addColorStop(1, hue + "00");
-  g.strokeStyle = mist;
   for (const side of [-1, 1]) {
     g.save();
     g.scale(side, 1);
-    for (let i = 0; i < 9; i++) {
-      const phase = t * 0.004 + i * 0.18 + side * 1.3;
-      const u = 35 * Math.sin(phase),
-        v = 46 * Math.cos(phase);
-      g.beginPath();
-      g.moveTo(12, 0);
-      g.bezierCurveTo(180, 2, 48 + u, -99, 170 + v, -137);
-      g.bezierCurveTo(290 + u, -160, 100, -241, 180 + v, -324);
-      g.lineWidth = 3 + i * i * 0.78;
-      g.globalAlpha = k * (i === 0 ? 0.48 : 0.115);
-      g.stroke();
-    }
+    const phase = t * .006 + side;
+    const x = 175 + 33 * Math.sin(phase), tip = 179 + 42 * Math.cos(phase);
+    g.beginPath();
+    g.moveTo(20, 5);
+    g.bezierCurveTo(145, -18, 70, -104, x, -149);
+    g.bezierCurveTo(x + 97, -196, tip - 102, -300, tip + 20, -348);
+    g.bezierCurveTo(tip - 53, -290, x + 153, -208, x + 28, -127);
+    g.bezierCurveTo(x - 58, -90, 174, 1, 20, 5);
+    g.globalAlpha = k * .88;
+    g.fillStyle = mist;
+    g.fill();
+    g.globalAlpha *= .78;
+    g.strokeStyle = "#fff";
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(79, -8);
+    g.bezierCurveTo(143, -39, 113, -81, x + 17, -136);
+    g.stroke();
     g.restore();
   }
   g.restore();
 }
 
-// 連続では、鉢で弾んだ玉が下の金の台座へ並ぶ。ラストワン込みで最大11玉。
+// 連続では、鉢で弾んだ玉が下の列へ並ぶ。ラストワン込みで最大11玉。
 function collection(g, drops, t, pics, y, shelf, scale) {
   const gap = Math.min(64, 604 / drops.length);
   for (const { i, rank, land } of drops) {
     const x = (i - (drops.length - 1) / 2) * gap;
     g.fillStyle = "#030a21cc";
-    g.strokeStyle = "#e3b468";
+    g.strokeStyle = "#c2f5ff";
     g.lineWidth = 2;
     g.beginPath();
     g.ellipse(350 + x, shelf + 6, 24, 19, 0, 0, TAU);
@@ -184,19 +214,17 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   const phases = still ? [] : openingFor(ranks);
   const sounds = createKujiAudio();
   warmKujiAudio();
-  const rigs = warmKujiShisha();
   if (!still) preloadBubbling();
   let stopWater;
   if (!calm && ranks.some(top)) void warmKujiOptics();
   const pics = Object.fromEntries([...new Set(ranks)].map(r => [r, glassPearl(r) || el("img", { src: kujiBallUrl(r) })]));
   const machine = createGlass(look);
-  const court = el("img", { src: opticalUrl("moon-stage"), alt: "", decoding: "async" });
   const night = el("canvas.kj-night"),
     rays = el("canvas.kj-light"),
     glass = el("canvas.kj-glass");
   const ctx = glass.getContext("2d"),
     beams = rays.getContext("2d");
-  const axle = el("img.kj-axle-inlay", { src: opticalUrl("axle"), alt: "" });
+  const axle = el("i.kj-axle-inlay", { "aria-hidden": "true" });
   const sign = heading(title);
   const tally = multi ? el("div.kj-tally", { text: "0 / " + drops.length }) : null;
   const screen = el("div.kj-night-stage", [night, rays, glass, axle, sign, tally]);
@@ -233,26 +261,13 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   host.append(node);
   const fx = still ? null : createFx(node, { view });
   const stopped = () => skipped || !node.isConnected;
-  let rigReady = false,
-    h = 0,
+  let h = 0,
     oldTime = 0,
     count = 0,
     best = -1,
     lastTick = -1,
     change = -1,
     shot = false;
-  // 天板の奥行きの中央を抽選器の接地位置に合わせる。読込中・失敗時は従来の夜景。
-  function backdrop() {
-    if (!h || stopped()) return;
-    const g = night.getContext("2d");
-    if (!court.complete || !court.naturalWidth) return paintNight(g, h);
-    const feet = h * .444 + 425 * Math.min(1, h / 1170);
-    g.fillStyle = "#050b24";
-    g.fillRect(0, 0, 700, h);
-    g.drawImage(court, 0, 0, 700, feet / .65);
-  }
-  court.onload = backdrop;
-
   const fit = () => {
     if (h === Math.round(view.h)) return;
     h = Math.round(view.h);
@@ -260,7 +275,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       c.width = 700;
       c.height = h;
     }
-    backdrop();
+    paintNight(night.getContext("2d"), h);
     node.style.setProperty("--kj-scale", Math.min(1, h / 1170));
   };
   const at = y => [view.x + 350, view.y + y];
@@ -335,7 +350,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     const zoom = scale * (1 + 0.065 * power + close * (multi ? 0.13 : 0.52));
     const offset = -close * (multi ? 86 : 301) * scale;
     const y = h * 0.444 + offset;
-    // 寄りの間も足と天板の位置をそろえる。
+    // 寄りの間も足と影の位置をそろえる。
     night.style.transform = `translateY(${offset}px) scale(${zoom / scale})`;
     const cy = y + CUP * zoom;
     const idx = Math.min(steps.length - 1, Math.floor((t - start) / beat));
@@ -369,9 +384,13 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     ctx.save();
     ctx.translate(350, y);
     ctx.scale(zoom, zoom);
+    // 景品の札に移るときは、本体といっしょに足元の影も消す。
+    ctx.fillStyle = "#151641";
+    ctx.beginPath();
+    ctx.ellipse(0, 419, 314, 48, 0, 0, TAU);
+    ctx.fill();
     machine(ctx, angle, dt, gate);
-    rigReady ||= rigs.every(image => image.complete);
-    if (rigReady) drawShisha(ctx, rigs, t, Math.max(power, focus), color, calm || still);
+    if (!calm && power) bubbles(ctx, t, power);
     ctx.restore();
     sign.style.opacity = String(1 - close);
     axle.style.transform = `translate(-50%,-50%) translateY(${y}px) scale(${zoom}) rotate(${angle}rad)`;
@@ -397,7 +416,9 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       pearl(ctx, pics[rank], rank, 350, py, r);
       if (!shot && top(rank) && bounce >= 240 && !calm) {
         shot = true;
-        showPrizePearl(node, rank, at(py), view, calm);
+        const gold = rank === "S" ? el("canvas.kj-pearl-product") : null;
+        if (gold) drawPrizeGold(gold);
+        showPrizePearl(node, rank, at(py), view, calm, gold);
         SE.kujiRare();
       }
     }
@@ -440,7 +461,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
             }
             const t = started ? now - started : -1;
             // 待っている間は、静止した金具や玉の衝突を計算し直さない。
-            if (started || h !== Math.round(view.h) || (!rigReady && rigs.every(image => image.complete))) draw(t, now - prev);
+            if (started || h !== Math.round(view.h)) draw(t, now - prev);
             prev = now;
             if (t >= last.land + hold) handoff();
             if (t >= last.land + hold + 235) resolve();
@@ -457,7 +478,6 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     stopWater?.({ tail: false });
     sounds.stop();
     fx?.destroy();
-    court.onload = null;
     node.remove();
     // S→ラストワンの連続時に、前の抽選器の全面3枚を次の回まで保持しない。
     for (const canvas of [glass, night, rays]) canvas.width = 0;

@@ -64,28 +64,6 @@ const loadMotion = () => Promise.all([import("../motions/garagara.js"), import("
   .then(([g, f, s, night]) => ({ garagara: g.garagara, createFx: f.createFx, light: s.RANK_LIGHT,
     shopBackdrop: s.shopBackdrop, paintNight: night.paintNight }));
 
-/** 縦の賞札の窓。重ねた花弁と宝石を一度だけ描き、景品の後ろで紋様だけを回す。 */
-function rosette(rank) {
-  const node = el("canvas.kj-rosette", { width: 500, height: 500 });
-  const ctx = node.getContext("2d");
-  if (!ctx) return node;
-  ctx.translate(250, 250);
-  ctx.strokeStyle = rank === "LAST" ? "#d4eaff" : "#ffe098";
-  ctx.fillStyle = rank === "LAST" ? "#aa8bff" : "#fff8ca";
-  const petal = new Path2D("M-59 -138Q-44 -198 0 -235Q44 -198 59 -138M-36 -155L0 -224L36 -155");
-  const jewel = new Path2D("M0 -222L7 -204L0 -186L-7 -204Z");
-  for (const r of [147, 154, 180, 236]) {
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
-  }
-  for (let i = 0; i < 16; i++) {
-    ctx.lineWidth = i % 2 ? 1 : 2;
-    ctx.stroke(petal);
-    ctx.fill(jewel);
-    ctx.rotate(Math.PI / 8);
-  }
-  return node;
-}
-
 /** 売り場と結果の小さい札でも、分量・英語のブランド名・台名の末尾はひとまとまりで折り返す。 */
 export function nameParts(name, make = el) {
   return name.split(/(（[^）]*）|[A-Z]+(?: [A-Z]+)+|モデルの台|削り出しの台)/)
@@ -100,7 +78,7 @@ function prizeCard(prize, short = false) {
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
     el("div.kj-art", { "aria-hidden": "true" }, [
-      !short && portraitMotion() ? rosette(prize.rank) : null, prizeArt(prize, short ? 112 : 232),
+      prizeArt(prize, short ? 112 : 232),
     ]),
     el("div.kj-body", [
       el("div.kuji-rank", { text: rankWord(prize) }),
