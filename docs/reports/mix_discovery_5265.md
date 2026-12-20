@@ -2,7 +2,7 @@
 
 [#5265](https://github.com/haseatsu114514-dot/shisha-game/issues/5265) の調査・採用案。ゲームの定義は [recipes.json](../../data/recipes.json) に置く。
 
-[追加調査の配合集](mix_collection_5265.md) に、既存39件と材料の組が異なる候補と、公開資料の出典をまとめた。
+[追加調査の配合集](mix_collection_5265.md) に、ゲーム内の葉だけで作れる337組の比率と出典をまとめた。
 
 ## 遊ぶときの違い
 
