@@ -5,7 +5,6 @@ import { drawFeel } from "./draw-feel.js";
 import { state } from "../core/state.js";
 import { rokuroShape } from "../core/rokuro.js";
 import { DB } from "../core/data.js";
-import { floralLayers } from "../core/growth-effects.js";
 import { el, clamp } from "../core/util.js";
 import { forecastExpression, mixExpression } from "./flavor-profile.js";
 import { flavorKnowledge } from "./flavor-knowledge.js";
@@ -46,11 +45,9 @@ export function flavorTags(flavor, level) {
 /** 予想の区間と区別し、実際に提供した温度から読む一本の棒。品質点にはしない。 */
 export function actualExpressionCard(cs, temp) {
   const expression = mixExpression(cs, temp);
-  const layers=floralLayers(state,cs,DB.flavorById),round=Math.min(2,Math.max(0,cs.careRound||0));
   return el("section.flavor-actual", { dataset: { test: "actual-flavor", zone: expression.zone } }, [
     el("b", { text: `今回の仕上がり · ${expression.label}` }),
     cs.waterResult?.drawFeel ? el("span.flavor-guide-caption", { text: `吸い感　${drawFeel(cs)}` }) : null,
-    layers.length?el("p.flavor-guide-caption",{dataset:{test:"floral-layer"},text:round===2?"重なった花の余韻が立つ":`${layers[round%layers.length].name}の層が立つ`}):null,
     flavorAxes([["sweetness", "甘い印象"], ["cooling", "清涼感"], ["body", "煙の量"]].map(([key, label]) =>
       ({ key, label, value: expression.values[key] }))),
     el("small.flavor-guide-caption", { text: "提供時の味の傾向。強さと品質は別です。" }),

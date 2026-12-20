@@ -9,6 +9,7 @@ import { DB, sceneBg } from "../core/data.js";
 import { modal, setBg, toast } from "../core/ui.js";
 import { play } from "../vn/engine.js";
 import { readDialogues } from "../core/chapter-data.js";
+import { shishaStamina } from "../core/growth-effects.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { setPhoneBadge } from "../daily/hud.js";
 import { deliverLimeMessage, registerLimeReplyAction, unreadCount } from "../daily/phone.js";
@@ -290,7 +291,7 @@ export function chapterFiveCateringSpot(value = state) {
   const entry = cateringJob(value) || cateringRequestById(booking?.id);
   if (!entry) return null;
   const spot = { id: CATERING_SPOT_ID, kind: "ch5_catering", label: "出張シーシャ", area: entry.place, ...CATERING_PIN,
-    theme: "baito", glyph: "出", preview: entry.bg, stamina: CATERING_STAMINA, catering: entry.id,
+    theme: "baito", glyph: "出", preview: entry.bg, stamina: shishaStamina(value, CATERING_STAMINA), catering: entry.id,
     mapSummary: `${entry.title}（${slotWord(entry)}の会）\n${payWord(entry)}`,
     desc: `${entry.title}（${entry.client}から・${slotWord(entry)}の会）。${payWord(entry)}。自分で行くか、つむぎに任せる。` };
   if (booking) return Object.freeze({ ...spot, stamina: 0, silentReveal: true,
@@ -348,7 +349,8 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
     return unused;
   }
   if (state !== owner) return unused;
-  if (staminaGuard && !(await staminaGuard(CATERING_STAMINA))) return unused;
+  const stamina = shishaStamina(owner, CATERING_STAMINA);
+  if (staminaGuard && !(await staminaGuard(stamina))) return unused;
   await showBg(entry.bg);
   if (state !== owner) return unused;
   const intro = await play(cateringSceneId(repeat ? "repeat" : entry.id, "intro"));
@@ -365,7 +367,7 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
   if (state !== owner || !result || result.cancelled) return unused;
   const settled = settleCatering(state, index, n => grantKujiTickets(n, "delivery"), payCatering);
   if (!settled) return unused;
-  addStamina(CATERING_STAMINA);
+  addStamina(stamina);
   earnStat("insight", 4);
   save();
   toast(`出張の手取り ${yen(settled.paid)}`, { kind: "good", receipt: { stamp: true } });

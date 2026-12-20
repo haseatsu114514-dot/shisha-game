@@ -10,7 +10,6 @@ import vm from "node:vm";
 
 globalThis.document = { addEventListener() {} };
 globalThis.window = {};
-const naru = await import("../js/core/naru-finish.js");
 const { COAL_BOX_PIECES, SUPPLIED_COAL } = await import("../js/core/rules.js");
 const attackBand = await import("../js/craft/attack-band.js");
 const { craftContext } = await import("../js/craft/context.js");
@@ -72,7 +71,7 @@ class Node {
 }
 
 const FRAME_MS = 16;
-async function harness({ learned = false, noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
+async function harness({ noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
   const context = vm.createContext({
@@ -83,7 +82,6 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
     cancelAnimationFrame(id) { frames.delete(id); },
   });
   const imports = {
-    "../core/naru-finish.js": naru,
     "../core/util.js": { el: (...args) => new Node(...args), sleep: async () => {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), rand: (a, b) => (a + b) / 2 },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     "../core/dom-write.js": { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
@@ -127,7 +125,7 @@ async function harness({ learned = false, noWobble = false, lessons = [], auto =
         return { supplied: 0 };
       } },
     "../core/growth-effects.js": { growthPerks: () => null, growthFeature: () => false, useGrowthInsurance: () => false,
-      growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id) || learned && id === "M-W3", growthCritical: () => false,
+      growthSkill: () => false, growthLesson: (_s, id) => lessons.includes(id), growthCritical: () => false,
       settleGrowthPhase: (s, cs, key, result) => result?.score, LESSON_TUNING, SKILL_TUNING: {} },
   };
   const source = fs.readFileSync(new URL("../js/craft/pull.js", import.meta.url), "utf8");
@@ -269,6 +267,7 @@ console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four
   Object.assign(cs, { mode: "tournament", chapter: 1, tastingVersion: 1,
     holes: { skipped: true, outerEven: 1 }, mixInfo: { score: 90, total: 12, intensity: 5 } });
   await h.run(cs, 0, [.5, .5]);
+  assert.equal(cs.pull.manualJusts, 2);
   const served = JSON.parse(JSON.stringify(cs.pull.tasting));
   assert(Number.isFinite(served.craftQuality) && Number.isFinite(served.duration));
   assert(Number.isFinite(cs.pull.thermal));
@@ -311,6 +310,7 @@ for (const chapter of [1, 2, 3, 4, 5]) {
   await h.run(cs, 2, [.5], 1);
   assert.equal(JSON.stringify(cs.careHistory[0]), first);
   assert.deepEqual(Array.from(cs.careHistory, c => c.pulls), [0, 1]);
+  assert.deepEqual(Array.from(cs.careHistory, c => c.manualJusts), [0, 1]);
   assert.equal(h.metrics.coalsUsed, 2, "交換にだけ在庫を使う");
   assert.equal(cs.careCoalsUsed, 2);
 }
@@ -385,23 +385,19 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
 }
 console.log("PASS: real pull/care safe-history negative controls and later-overpull temperature-history regression");
 
-// Naru's lesson goes through the real initial pull and provide handler, never a helper-only award.
-for (const id of ["orange", "mint"]) for (const learned of [false, true]) {
-  const h = await harness({ learned }), cs = fresh(480); cs.mix = { [id]: 12 };
-  const target = naru.naruFinishRange(model.temperatureBands(cs));
-  cs.steam.temp = (target.low + target.high) / 2;
-  await h.run(cs, 0, [.5, .5]);
-  assert.equal(naru.naruFinishBonus(cs), learned ? .6 : 0, `${id}, learned=${learned}`);
-  assert.equal(cs.naruFinish.learned, learned);
-  if (learned) {
-    assert.equal(cs.naruFinish.temp, cs.pull.temp);
-    const record = JSON.stringify(cs.naruFinish);
+// 配合の勘（M-W3）は提供の温度・加点・記録を変えない。実際の提供と調整を比較。
+for (const id of ["orange", "mint"]) {
+  const results = [];
+  for (const lessons of [[], ["M-W3"]]) {
+    const h = await harness({ lessons }), cs = fresh(480); cs.mix = { [id]: 12 };
+    cs.steam.temp = model.temperatureBands(cs).center;
+    await h.run(cs, 0, [.5, .5]);
     await h.run(cs, 1, [.5]);
-    assert.equal(JSON.stringify(cs.naruFinish), record, "care must not re-evaluate first service");
-    assert.equal(naru.naruFinishBonus(JSON.parse(JSON.stringify(cs))), .6);
+    assert(!Object.hasOwn(cs, "naruFinish"));
+    results.push([cs.pull.temp, cs.pull.score, cs.care.temp, cs.care.score]);
   }
+  assert.deepEqual(results[0], results[1]);
 }
-console.log("PASS Naru lesson: real provide for focused/expressive leaves, learned gating, care and serialized record");
 
 // E06: 補正後の合計上げ幅を制限する。安全回数（Dobajの+1を含む）は変えない。
 const { skippedFoilResult } = await import("../js/craft/holes_logic.js");

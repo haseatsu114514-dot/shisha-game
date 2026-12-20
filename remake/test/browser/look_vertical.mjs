@@ -3095,8 +3095,9 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().selected), moved, "the game's board selects the same square");
     // 盤の札を替える（本編の盤の札も替わる）
     await page.locator(t("vt-board-tab-sense")).tap();
-    assert.equal(await page.locator(".roads path").count(), 49, "all of the sense-board connections still render");
-    assert.equal(await page.locator(".eb-nodes .node").count(), 47);
+    assert.equal(await page.locator(".roads path").count(), 48, "all of the sense-board connections still render");
+    assert.equal(await page.locator(".eb-nodes .node").count(), 46);
+    assert.equal(await page.locator(".eb-nodes .node.lesson").count(), 7);
     assert(await page.locator(".eb-nodes .node.lesson.unknown .clasp").count(), "unseen portraits have silver locks");
     await page.waitForFunction(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().board === "sense");
     await page.locator(t("vt-board-tab-body")).tap();

@@ -145,7 +145,7 @@ synthetic("tonari-floor-view.js", {
 synthetic("scene-motions.js", { shiftClose: async () => {} });
 synthetic("hiyori.js", { meetHiyoriAtTonari: async () => {} });
 synthetic("attack-lesson.js", { canStudyAttack: () => false, studyAttack: async () => {} });
-synthetic("coal-lesson.js", { canStudyCubeCoals: () => false, studyCubeCoals: async () => {} });
+synthetic("coal-lesson.js", { availableSumiTraining: () => [], studySumiTraining: async () => {}, COAL_LESSON: "ch1_sumi_cube_coals" });
 synthetic("growth.js", { readyLessons: () => [], consultLessons: async () => [] });
 synthetic("growth-effects.js", { growthFloorPerks: () => null, callingSalesBonus: () => 0 }); // 盤の店番のスキル（売り上手など）は無しで検査する
 synthetic("tsumugi-schedule.js", { tsumugiAtTonari: () => false });

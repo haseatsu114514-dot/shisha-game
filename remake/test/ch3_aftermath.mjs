@@ -744,8 +744,18 @@ console.log("PASS: Chapter 3 victory aftermath saves seven scenes once, crosses 
   completeChapterThreeAftermathScene(s, ids[0]); completeChapterThreeAftermathScene(s, ids[1]);
   s.growth = { nodes: ["M-S5"], learned: ["M-S5"] };
   s.met = { mashiro: true, ayatori: true, volk: true, minto: true };
+  assert.equal(party.chapterThreePartyUnlocked(s), false, "the new timer cannot unlock an invitation");
+  s.growth = { nodes: [], learned: [], legacyPizzaNight: true };
+  assert.equal(party.chapterThreePartyUnlocked(s), true, "keep the old invitation right");
+  delete s.growth.legacyPizzaNight;
+  s.flags._ch3_read_ch3_steve_two_timers = true;
+  assert.equal(party.chapterThreePartyUnlocked(s), false, "no invitation before meeting Steve");
+  s.met.steve = true;
+  assert.equal(party.chapterThreePartyUnlocked(s), true, "the pizza scene unlocks the night without the timer");
   assert.equal(party.chapterThreePartyWindow(s), false, "Naru must be read first");
   s.flags._ch3_naru_party_ready = true;
+  delete s.flags._ch3_read_ch3_steve_two_timers;
+  assert.equal(party.chapterThreePartyWindow(s), true, "honor an existing invitation without rechecking the scene");
   assert.deepEqual(party.chapterThreePartyGuests(s), ["mashiro", "ayatori", "volk"], "home guests cannot teleport");
   const withHost = structuredClone(s); withHost.met.mukai_master = true;
   assert.deepEqual(party.chapterThreePartyGuests(withHost), ["mashiro", "ayatori", "volk", "mukai_master"]);
@@ -781,9 +791,9 @@ console.log("PASS: Chapter 3 victory aftermath saves seven scenes once, crosses 
   assert(party.chapterThreePartyGuests(visitor).includes("minto"));
   visitor.tokyoVisits.plans[0].returnDay = 43;
   assert(!party.chapterThreePartyGuests(visitor).includes("minto"));
-  visitor.growth.learned = [];
-  assert.equal(party.chapterThreePartyWindow(visitor), true, "a lit person square is learned at once (SBD163)");
-  visitor.growth.nodes = [];
-  assert.equal(party.chapterThreePartyWindow(visitor), false, "Steve's square not lit: no party night");
+  visitor.growth.nodes = ["M-S5"];
+  assert.equal(party.chapterThreePartyWindow(visitor), true, "the new timer does not cancel a scheduled evening");
+  delete visitor.flags._ch3_naru_party_ready;
+  assert.equal(party.chapterThreePartyWindow(visitor), false, "a lit timer does not schedule another invitation");
 }
 console.log("PASS: post-tournament party preserves dates, reservations and old checkpoints; guests, award and reload are guarded");

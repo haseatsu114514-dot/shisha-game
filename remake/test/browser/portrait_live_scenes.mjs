@@ -312,6 +312,48 @@ await suite("portrait_live_scenes", async check => {
     await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
 
+  await check("floor-delicious-lie", async page => {
+    await start(page, { chapter: 3 });
+    const floor = button(page, "vt-floor");
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { growthFloorPerks } = await import("./js/core/growth-effects.js");
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      state.growth = { ...state.growth, nodes: ["M-B1", "M-B3", "M-B7"] };
+      void runTonariFloor({ seed: 7, chapter: 3, level: 2, floorPerks: growthFloorPerks(state) });
+    });
+    await floorOpen(page);
+    assert.deepEqual(await floor.locator(".fl-perks li span").allTextContents(), ["呼び込み上手", "おいしい嘘", "入りやすい店"]);
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    await page.evaluate(async () => {
+      const { verticalFloorTest } = await import("./js/looks/vertical/floor.js");
+      const scene = window.floorScene = verticalFloorTest.scene;
+      scene.speed = 0;
+      scene.s.hand = ["sakuratea", "jasminepeach", "lemonmint", "mint"];
+      for (const guest of Object.values(scene.s.guests)) guest.order.wish = "fruit";
+      scene.advance(12);
+    });
+    const table = floor.locator('.fl-table[data-need="order"]').first();
+    const lie = floor.getByRole("button", { name: "おいしい嘘" });
+    await table.tap();
+    await lie.tap();
+    assert.equal(await lie.getAttribute("aria-pressed"), "true");
+    await floorAct(page, "fl-back");
+    await table.tap();
+    assert.equal(await lie.getAttribute("aria-pressed"), "false");
+    await lie.tap();
+    await floorAct(page, "fl-pick", 1); // ○、技は温存
+    await table.tap();
+    await lie.tap();
+    await floorAct(page, "fl-pick", 0); // ×を○に
+    assert.match(await floor.locator(".fl-notice").innerText(), /おいしい嘘/);
+    assert.equal(await page.evaluate(() => floorScene.repGain), 2);
+    await table.tap();
+    assert.ok(await lie.isHidden(), "同じシフトの次の注文には使えない");
+    await floorAct(page, "fl-back");
+  }, { ...options, viewport: { width: 320, height: 568 } });
+
   await check("floor-board-mix-slots-through-shuffle", async page => {
     await start(page, { chapter: 1 });
     const floor = button(page, "vt-floor");

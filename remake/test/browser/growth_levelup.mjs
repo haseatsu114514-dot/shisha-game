@@ -264,7 +264,8 @@ await suite("growth-levelup", async (runCheck) => {
     await page.evaluate(async()=>{
       window.partyCore=await import("./js/core/state.js");
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
-      Object.assign(growth.ensureGrowth(),{nodes:["M-S5"],learned:["M-S5"]});
+      Object.assign(growth.ensureGrowth(),{nodes:["M-S5"],learned:["M-S5"],boardVersion:16});
+      growth.ensureGrowth(); // 旧盤の習得記録を本編の読み込みと同じように移す。
       const s=partyCore.state;Object.assign(s,{chapter:3,phase:"aftermath",day:43,slot:1});
       Object.assign(s.flags,{_ch3_intro:{startDay:29,stage:18,titleSeen:true},_ch3_tournament_won:true,
         _ch3_tournament:{stage:"complete",result:{rank:1,win:true}},_ch3_aftermath:{version:3,stage:2,winDay:42}});
@@ -364,48 +365,47 @@ await suite("growth-levelup", async (runCheck) => {
     });
     await page.waitForFunction(()=>{const n=document.querySelector('[data-test="pull-omen"]');if(!n?.textContent)return false;const at=performance.now();Object.defineProperty(performance,"now",{configurable:true,value:()=>at});return true;});assert.match(await page.locator(t("pull-omen")).innerText(),/熱|焦げ/);
     await assertFits(page,'[data-test="pull-stop"],[data-test="pull-deep"],[data-test="pull-serve"],[data-test="pull-omen"]');
-    // 洞吹の煙幕（M-B3・AYS01）はボタンを持たない。灯していても吸い出しの操作は増えない。
+    // 綾取の「おいしい嘘」はバイト中だけ。灯していても吸い出しの操作は増えない。
     assert.equal(await page.locator(t("pull-blind")).count(),0);
   },{viewport:{width:591,height:1280}});
 
-  await check("floral-layers-through-real-care",async(page)=>{
+  await check("manual-only-precision-through-real-care",async(page)=>{
     await setupDaily(page);
     const report=await page.evaluate(async()=>{
-      const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);Object.assign(growth.ensureGrowth(),{nodes:["M-B2"],learned:["M-B2"]});
-      const session=await import("./js/craft/session.js"),pull=await import("./js/craft/pull.js"),score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");session.craftTest.auto="good";
+      const growth=await import("./js/core/growth.js"),score=await import("./js/craft/score.js"),life=await import("./js/craft/flavor-life.js");
+      growth.setGrowthPreview(true); growth.ensureGrowth().nodes=["M-B2","M-B4"];
+      const session=await import("./js/craft/session.js"),pull=await import("./js/craft/pull.js");
+      session.craftTest.auto="good";
       const cs=session.newSession("tournament");cs.chapter=2;cs.mix={rose:6,lavender:6};cs.steam={score:100,temp:.5};session.openBench(cs);
-      // 「葉を守った」（赤い葉の加点・flavor-life.js）は別の加点なので除き、花の層の分だけを比べる
+      await (await import("./js/craft/heat.js")).runHeat(cs);
       const own=()=>score.bonusOf(cs).bonus-life.leafKeepBonus(cs).bonus;
       await pull.runPull(cs);const before=own();
-      const first=document.querySelector('[data-test="floral-layer"]')?.textContent;
-      await pull.runCare(cs,{round:1});const one=own(),second=document.querySelector('[data-test="floral-layer"]')?.textContent;
-      await pull.runCare(cs,{round:2});const two=own(),third=document.querySelector('[data-test="floral-layer"]')?.textContent;
-      return {before,one,two,first,second,third,care:cs.careHistory.length,failed:cs.failed||null};
+      await pull.runCare(cs,{round:1});const one=own();
+      await pull.runCare(cs,{round:2});const two=own();
+      return {before,one,two,just:cs.heat.just,manual:[cs.heat,cs.pull,...cs.careHistory].map(step=>step.manualJusts),
+        floral:!!document.querySelector('[data-test="floral-layer"]'),failed:cs.failed||null};
     });
-    assert(Math.abs(report.before)<1e-10);assert(Math.abs(report.one-2)<1e-10);assert(Math.abs(report.two-4)<1e-10);assert.equal(report.care,2);assert.equal(report.failed,null);
-    assert.match(report.first,/ラベンダー|ローズ/);assert.match(report.second,/ラベンダー|ローズ/);assert.notEqual(report.first,report.second);assert.match(report.third,/重なった花の余韻/);
-  });
+    assert(report.just>0);assert.deepEqual(report.manual,[0,0,0,0]);
+    assert.deepEqual([report.before,report.one,report.two],[0,0,0],"自動操作や花2種の調整に加点しない");
+    assert.equal(report.floral,false);assert.equal(report.failed,null);
+  },{viewport:{width:390,height:844}});
 
-  await check("smoke-screen-lifts-the-lowest-step",async(page)=>{
+  await check("ayatori-leaves-tournament-scoring-unchanged",async(page)=>{
     await setupDaily(page);
     const result=await page.evaluate(async()=>{
-      const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);Object.assign(growth.ensureGrowth(),{nodes:["M-B3"],learned:["M-B3"]});
-      const session=await import("./js/craft/session.js"),score=await import("./js/craft/score.js"),effects=await import("./js/core/growth-effects.js"),{state}=await import("./js/core/state.js");session.craftTest.auto="good";
+      const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["M-B3"];
+      const session=await import("./js/craft/session.js"),score=await import("./js/craft/score.js");session.craftTest.auto="good";
       const cs=session.newSession("tournament");cs.chapter=2;cs.steam={score:100,temp:(await import("./js/craft/temperature-model.js")).temperatureBands(cs).center};
       session.openBench(cs);await (await import("./js/craft/pull.js")).runPull(cs);
-      // 調整1回目だけを大きく外した一台。煙幕を灯した時と外した時で、同じ一台を仕上げ直して比べる。
-      // 工程の点は決め打ちにする（完成品の点も固定）。段階ごとのランク表示は組めないので、ランクは完成品ランクの読み方にする（総合点の比較には関係しない）。
       Object.assign(cs,{holes:{score:90},heat:{score:80},careHistory:[{score:30},{score:80}],stats:{craftQuality:75}});delete cs.rankSteps;
       const copy=JSON.parse(JSON.stringify(cs));
-      score.finalize(cs);const smoke=effects.smokeScreenBonus(state,cs,cs.parts,score.scoreWeights(cs));
-      growth.ensureGrowth().nodes=[];score.finalize(copy);
-      return {part:smoke?.part,bonus:smoke?.bonus,diff:cs.total-copy.total,grade:[cs.gradeScore,copy.gradeScore],notes:cs.bonusNotes,plain:copy.bonusNotes};
+      score.finalize(cs);growth.ensureGrowth().nodes=[];score.finalize(copy);
+      return {diff:cs.total-copy.total,grade:[cs.gradeScore,copy.gradeScore],notes:cs.bonusNotes,plain:copy.bonusNotes};
     });
-    assert.equal(result.part,"care1");assert(result.bonus>0&&result.bonus<=4);
-    assert(Math.abs(result.diff-result.bonus)<=.1+1e-9,`煙幕の分だけ総合が上がる: ${JSON.stringify(result)}`);
-    assert.equal(result.grade[0],result.grade[1],"ランク判定の点には混ぜない");
-    assert(result.notes.some(n=>n.startsWith("煙幕（調整1回目）")));assert(!result.plain.some(n=>n.startsWith("煙幕")));
-  },{viewport:{width:591,height:1280}});
+    assert.equal(result.diff,0,"綾取のバイト技で大会の低い工程は補わない");
+    assert.equal(result.grade[0],result.grade[1]);
+    assert.deepEqual(result.notes,result.plain);assert(!result.notes.some(n=>n.startsWith("煙幕")));
+  },{viewport:{width:390,height:844}});
 
   await check("K20-stat-replacement-keeps-save-and-fire",async(page)=>{
     await setupDaily(page);
@@ -464,7 +464,7 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     await page.evaluate(async()=>{
       const core=await import("./js/core/state.js"),growth=await import("./js/core/growth.js");
-      growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K15","K16","K10"];core.markMet("dr_charcoal");
+      growth.setGrowthPreview(true);growth.ensureGrowth().nodes=["K15","K16","K10","M-B2","M-B4"];core.markMet("dr_charcoal");
       window.phaseSession=await import("./js/craft/session.js");window.phaseHeat=await import("./js/craft/heat.js");
       phaseSession.craftTest.auto=null;Math.random=()=>.5;
       window.phaseClock=1000;Object.defineProperty(performance,"now",{configurable:true,value:()=>phaseClock});
@@ -482,6 +482,9 @@ await suite("growth-levelup", async (runCheck) => {
     await page.locator(t("step-next")).waitFor();
     const result=await page.evaluate(()=>({score:phaseCs.heat.score,base:phaseCs.heat.growthBaseScore,criticals:phaseCs.heat.criticals,accuracy:phaseCs.heat.timingAccuracy,bonus:phaseCs.heat.growthPhaseBonus}));
     assert.deepEqual(result,{score:88.5,base:86.5,criticals:1,accuracy:85,bonus:2});
+    assert.deepEqual(await page.evaluate(async()=>(await import("./js/craft/score.js")).bonusOf(phaseCs).notes),
+      ["キルショット +0.1","紅蓮 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
+    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅蓮 \+0\.4/);
     await assertFits(page,t("judge-reception"));await page.locator(t("judge-reception")).click();
     await page.locator("#modal.show").waitFor();assert.match(await page.locator(".modal-body").innerText(),/炭焼き.*博士|炭焼き.*ケムリ/);
     await page.locator(".modal-actions button").click();await page.locator(t("step-next")).click();await page.evaluate(async()=>await phaseRun);
@@ -493,7 +496,8 @@ await suite("growth-levelup", async (runCheck) => {
       // 晴れの日の上昇量を測る。雨の熱の入り方を抽選で混ぜない。
       (await import("./js/core/state.js")).state.weatherSeed=3;
       const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);
-      Object.assign(growth.ensureGrowth(),{nodes:["M-W4","M-S4","M-W5"],learned:["M-W4","M-S4","M-W5"]});
+      Object.assign(growth.ensureGrowth(),{nodes:["M-W4","M-S4","M-W5"],learned:["M-W4","M-S4","M-W5"],boardVersion:16});
+      growth.ensureGrowth(); // 旧盤の習得記録を本編の読み込みと同じように移す。
       window.lessonSession=await import("./js/craft/session.js");lessonSession.craftTest.auto=null;
       window.lessonCs=lessonSession.newSession("rehearsal");lessonCs.practiceKind="midcheck";lessonSession.openBench(lessonCs);
       window.lessonTimer=(await import("./js/craft/timer.js")).runSteamTimer(lessonCs);
@@ -533,24 +537,54 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(rings.justs,3);assert(Math.abs(rings.bonus-.5)<1e-10,"煙の輪が3回出ても一台に一度だけ0.5点");
   });
 
-  await check("lesson-ms7-dragon-calm",async(page)=>{
+  await check("lesson-ms7-dragon-smoke", async page => {
     await setupDaily(page);
-    const run=async(nodes,learned)=>page.evaluate(async({nodes,learned})=>{
-      const growth=await import("./js/core/growth.js");growth.setGrowthPreview(true);const g=growth.ensureGrowth();g.nodes=nodes;g.learned=learned;
-      const session=await import("./js/craft/session.js");session.craftTest.auto="good";
-      const cs=session.newSession("tournament");session.openBench(cs);
-      await (await import("./js/craft/steam.js")).runSteamDodge(cs);
-      const calm=cs.dragonCalm===true;
-      cs.steam.temp=(await import("./js/craft/temperature-model.js")).temperatureBands(cs).center;
-      await (await import("./js/craft/pull.js")).runPull(cs);
-      return {calm,streak:cs.dragonStreak,justs:cs.pull.justs};
-    },{nodes,learned});
-    const on=await run(["K15","K21","M-S7"],["M-S7"]);
-    assert.equal(on.calm,true);assert.ok(on.streak>=3);
-    assert.equal((await run(["K15","K21","M-S7"],[])).calm,true,"灯したその場で効く（相談は要らない。SBD163）");
-    assert.equal((await run(["K15","K21"],[])).calm,false,"人のマスを灯していなければ発動しない");
-    assert.equal((await run(["K15","M-S7"],["M-S7"])).calm,false,"スモークリング(K21)が要る");
-  });
+    for (const [nodes, pulls, active] of [[["M-S7"], 2, true], [["M-S7", "K21"], 3, false], [[], 2, false]]) {
+      await page.evaluate(async nodes => {
+        const growth = await import("./js/core/growth.js");
+        growth.setGrowthPreview(true);
+        Object.assign(growth.ensureGrowth(), { nodes, learned: [] });
+        const session = await import("./js/craft/session.js");
+        session.craftTest.auto = null;
+        const cs = window.dragonCs = session.newSession("tournament");
+        cs.mix = { double_apple: 9, mint: 3 };
+        cs.steam = { score: 100, temp: (await import("./js/craft/temperature-model.js")).temperatureBands(cs).center };
+        await session.openBench(cs).ready;
+        window.dragonRun = (await import("./js/craft/pull.js")).runPull(cs);
+      }, nodes);
+      const serve = page.locator(t("vt-pull-serve"));
+      for (let i = 0; i < pulls; i++) {
+        await page.waitForFunction(() => {
+          const stop = document.querySelector('[data-test="vt-pull-stop"]');
+          return stop && !stop.disabled && Math.abs(Number(document.querySelector(".pg-needle")?.dataset.pos) - 50) < 5;
+        });
+        if (i < 2) assert(await serve.isDisabled(), "提供の下限は2口のまま");
+        await page.locator(t("vt-pull-stop")).tap();
+        await page.waitForFunction(n => document.querySelector(".pull-count-num")?.textContent.startsWith(n + "/"), i + 1);
+      }
+      assert.equal(await page.locator(t("pull-dragon-smoke")).count(), 0, "未提供では発動しない");
+      await serve.tap();
+      await page.locator(t("vt-craft-serve")).waitFor();
+      const smoke = page.locator(t("pull-dragon-smoke") + " canvas");
+      if (active) await smoke.waitFor();
+      assert.equal(await smoke.count(), Number(active));
+      assert.equal((await page.locator(".vtc-result-lines").innerText()).includes("龍の煙"), active);
+      await page.locator(t("vt-craft-result-next")).tap();
+      const result = await page.evaluate(async () => {
+        await dragonRun;
+        const { bonusOf } = await import("./js/craft/score.js");
+        const cs = dragonCs, baseline = bonusOf({ ...cs, pull: { ...cs.pull, dragonSmoke: false } });
+        const gain = bonusOf(cs).bonus - baseline.bonus;
+        const session = await import("./js/craft/session.js");
+        session.craftTest.auto = "good";
+        await (await import("./js/craft/pull.js")).runCare(cs, { round: 1 });
+        return { count: cs.pull.pulls, gain: Math.round(gain * 10) / 10,
+          care: !!cs.care.dragonSmoke, notes: bonusOf(cs).notes.filter(n => n.includes("龍の煙")) };
+      });
+      assert.deepEqual(result, { count: pulls, gain: active ? .6 : 0, care: false, notes: active ? ["龍の煙 +0.6"] : [] });
+    }
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    pageEntry: `${baseURL}?look=vertical&growth=1`, pageReadySelector: t("vt-title-new") });
 
   await check("dense-pack-new-and-legacy",async(page)=>{
     await setupDaily(page);
@@ -1124,7 +1158,7 @@ await suite("growth-levelup", async (runCheck) => {
   }, { viewport: { width: 1331, height: 760 } });
 
   // 人のマス（SBD163）: 盤で灯したその場で身につき、機能が開く。好感度0のスミさんでも同じ。相談の会話は出さず、時間・体力は動かさない
-  for (const id of ["M-S1", "M-W1"]) {
+  for (const id of ["M-S1"]) {
     await check(`sumi-${id}-lit-learns-at-once`, async (page) => {
       await setupDaily(page);
       const result = await page.evaluate(async (id) => {
@@ -1581,7 +1615,7 @@ await suite("growth-levelup", async (runCheck) => {
       const core = await import("./js/core/state.js"), growth = await import("./js/core/growth.js");
       const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true;
       const lines = []; vn.hooks.onLine = id => lines.push(id);
-      growth.ensureGrowth().nodes = ["M-W1"];
+      growth.ensureGrowth().nodes = ["M-S1"];
       core.save();
       const old = core.state;
       const pending = growth.consultLessons("sumi");
@@ -1599,10 +1633,13 @@ await suite("growth-levelup", async (runCheck) => {
     await setupDaily(page);
     const lit = await page.evaluate(async () => {
       window.shiftCore = await import("./js/core/state.js");
+      (await import("./js/vn/engine.js")).vnTest.turbo = true;
+      const intro = await import("./js/vn/intro.js");
+      for (const id of Object.keys((await import("./js/core/data.js")).DB.characters)) intro.markIntroSeen(id);
       const growth = await import("./js/core/growth.js"), board = await import("./js/core/growth-board.js");
       const g = growth.ensureGrowth(); g.hidane.any = 8;
-      const path = board.pathTo("M-W1", new Set()).path;
-      if (!board.commitPending(path).some(n => n.id === "M-W1")) throw new Error("legal lesson path");
+      const path = board.pathTo("M-S1", new Set()).path;
+      if (!board.commitPending(path).some(n => n.id === "M-S1")) throw new Error("legal lesson path");
       shiftCore.state.flags._ev_ageha_cameo = true;
       shiftCore.state.slot = 0; // シフト（店番）は昼から入る（TFL62）
       window.shiftRun = (async () => {
@@ -1610,12 +1647,15 @@ await suite("growth-levelup", async (runCheck) => {
         if (await tonari.tonariMenu() !== "baito") throw new Error("shift selection");
         return tonari.doBaito();
       })();
-      return { learned: growth.lessonLearned("M-W1"), cube: shiftCore.state.flags._coal_cube_learned };
+      return { learned: growth.lessonLearned("M-S1"), attack: shiftCore.state.flags._sumi_attack_learned };
     });
-    assert.deepEqual(lit, { learned: true, cube: true }, "灯したその場でキューブ炭が開く");
+    assert.deepEqual(lit, { learned: true, attack: true }, "灯したその場で蒸らしアタックが開く");
     await page.locator(t("tonari-baito")).click();
-    await page.waitForTimeout(800);
+    await page.locator(t("after-cube-coals")).waitFor();
     assert.equal(await page.locator('[data-test^="after-lesson-"]').count(), 0, "相談の選択肢は出ない");
+    await page.locator(t("after-cube-coals")).click();
+    assert(await page.evaluate(() => shiftRun));
+    assert(await page.evaluate(() => shiftCore.state.flags._coal_cube_learned));
   });
   await check("FESTA-revisits-stay-free-without-action-XP", async page => {
     await setupDaily(page);
@@ -1664,8 +1704,9 @@ await suite("growth-levelup", async (runCheck) => {
         window.respecCore = await import("./js/core/state.js");
         const growth = await import("./js/core/growth.js"), board = await import("./js/core/growth-board.js");
         const g = growth.ensureGrowth(); g.hidane.any = 20; g.earned = 20;
-        for (const id of ["B1", "M-W1", "M-S1"]) board.commitPending(board.pathTo(id, new Set(g.nodes)).path);
-        g.learned = ["M-W1"];
+        respecCore.state.affinity.naru = 66;
+        for (const id of ["B1", "M-W3", "M-S1"]) board.commitPending(board.pathTo(id, new Set(g.nodes)).path);
+        g.learned = ["M-W3"];
         respecCore.state.chapter = 2; respecCore.state.phase = "opening"; growth.ensureGrowth();
         respecCore.state.phase = "daily"; growth.ensureGrowth(); respecCore.save();
         window.respecBefore = JSON.stringify({ nodes: g.nodes, paid: g.paid, fire: g.hidane });
@@ -1702,12 +1743,12 @@ await suite("growth-levelup", async (runCheck) => {
         const beforeClose = (await import("./js/core/growth-respec.js")).canRespec(g, s);
         await (await import("./js/core/stats.js")).paidAction(() => true, { consumed: () => true });
         return { same, nodes: g.nodes, fire: g.hidane.any, paid: g.paid, learned: g.learned,
-          effective: (await import("./js/core/growth-effects.js")).growthLesson(s, "M-W1"), beforeClose,
+          effective: (await import("./js/core/growth-effects.js")).growthLesson(s, "M-W3"), beforeClose,
           afterClose: (await import("./js/core/growth-respec.js")).canRespec(g, s) };
       });
       // 人のマスは火種1で、組み直しでも外さない（覚えたスキルは忘れない）。灯した人のマスは身についている（SBD163）
-      assert.deepEqual(result, { same: true, nodes: ["M-W1", "M-S1", "B1"], fire: 17,
-        paid: { "M-W1": { any: 1 }, "M-S1": { any: 1 }, B1: { any: 1 } }, learned: ["M-W1", "M-S1"], effective: true, beforeClose: true, afterClose: false });
+      assert.deepEqual(result, { same: true, nodes: ["M-W3", "M-S1", "B1"], fire: 17,
+        paid: { "M-W3": { any: 1 }, "M-S1": { any: 1 }, B1: { any: 1 } }, learned: ["M-W3", "M-S1"], effective: true, beforeClose: true, afterClose: false });
     }, { viewport, ...(label === "touch" ? { isMobile: true, hasTouch: true } : {}) });
   }
   const total=cases.length;

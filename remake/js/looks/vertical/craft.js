@@ -431,7 +431,7 @@ export function createCraftScene(frame) {
     }
     const report = card.querySelector(".rc-report");
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
-    const lines = report ? [report.dataset.note].filter(Boolean)
+    const lines = report ? [report.dataset.note, report.dataset.precision].filter(Boolean)
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
@@ -476,7 +476,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
     if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el("p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el(text === report?.dataset.precision ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
   }

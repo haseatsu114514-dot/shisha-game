@@ -85,7 +85,7 @@ export async function runVenueFloorShift({
     const progress = floorVenueProgress(owner, v);
     const floorPerks = growthFloorPerks(owner);
     const rainy = v.nightPool?.rain ? isRainy() : false; // 雨の営業がある店（tonari・mukai）の雨の日
-    const visitor = floorVenueVisitor(owner, v, seed, progress.nights, floorPerks?.floorRare || 0, {
+    const visitor = floorVenueVisitor(owner, v, seed, progress.nights, (floorPerks?.floorRare || 0) + (floorPerks?.calling || 0), {
       affinityLevel,
       extraVisitorIds,
       seenGuests: readGalleryProgress().floorGuests,

@@ -59,3 +59,38 @@ export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlu
   if (last && quality === "best") breaths.push(...ringBreath({ ...SMOKE_RING, x: x + .035, y: y - .012, colors: [smokeTint(color, .08)], delay: 1.9 }));
   return { quality, nice, heat, strength, breaths };
 }
+
+// 王煙楼「龍の煙」。口元からの一筋をたどって煙の房を置き、角・髭の先まで同じ風でほどく。
+// 縦画面の通常の煙と同じ320×180。曲線の座標は左上からの升目、太さは房の半径。
+export function dragonBreath() {
+  const pearl = [[.95, .94, 1]], gold = [[1, .75, .33]];
+  const strand = (delay, dur, from, to, [x0, y0, x1, y1, x2, y2, x3, y3], colors = pearl) => ({
+    delay, dur, colors, rate: 60, flat: true, lean: true, even: true, jitter: .1,
+    width: 0, speed: 0, buoy: .016, turb: .012, swell: .14, hold: .58, life: 2.4 - delay / 2,
+    move(b, t) {
+      const a = 1 - t;
+      b.x = (a ** 3 * x0 + 3 * a * a * t * x1 + 3 * a * t * t * x2 + t ** 3 * x3) / 320;
+      b.y = (a ** 3 * y0 + 3 * a * a * t * y1 + 3 * a * t * t * y2 + t ** 3 * y3) / 180;
+      b.size = lerp(from, to, t) / 180;
+    },
+  });
+  return [
+    // 尾から上向きに巻く胴、首
+    strand(0, .43, 3, 9, [51, 113, 133, 121, 120, 171, 213, 150]),
+    strand(.42, .21, 9, 11, [213, 150, 257, 127, 202, 115, 165, 111]),
+    strand(.62, .38, 11, 12, [165, 111, 70, 103, 137, 44, 208, 54]),
+    // 額から鼻先と下顎。目と開いた口は房のすき間に残す
+    strand(.98, .25, 8, 5, [205, 49, 228, 30, 230, 58, 267, 41]),
+    strand(1, .23, 9, 5, [206, 62, 237, 77, 236, 50, 272, 49]),
+    strand(1, .26, 8, 3, [203, 63, 220, 90, 250, 90, 266, 73]),
+    strand(1.12, .06, 3, 1, [220, 53, 222, 55, 224, 55, 225, 55], gold),
+    // 枝角、たてがみ、長い髭
+    strand(.97, .32, 4, 1, [213, 43, 202, 21, 168, 34, 149, 12], gold),
+    strand(1.08, .18, 3, 1, [193, 30, 180, 23, 196, 21, 173, 9], gold),
+    strand(.95, .31, 6, 1, [199, 54, 166, 32, 130, 62, 114, 23]),
+    strand(1, .26, 5, 1, [199, 59, 190, 81, 166, 59, 152, 88]),
+    strand(1, .23, 5, 1, [201, 60, 190, 88, 187, 79, 179, 94]),
+    strand(1.17, .48, 3, 1, [255, 45, 311, 60, 280, 127, 252, 104], gold),
+    strand(1.17, .38, 3, 1, [259, 45, 288, 53, 278, 22, 298, 35], gold),
+  ];
+}

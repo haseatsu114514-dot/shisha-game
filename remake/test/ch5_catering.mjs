@@ -248,7 +248,8 @@ assert.equal(M.cateringServedTotal(save({ flags: { [M.CATERING_FLAG]: { served: 
 {
   const code = file => readText(file).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
   for (const file of ["remake/js/chapters/ch5-catering.js", "remake/js/chapters/ch5-catering-model.js"]) {
-    const src = code(file);
+    // 「肩の力を抜いて」は自分で作った時の消費だけを軽くする。報酬には引き続き触れない。
+    const src = code(file).replace('import { shishaStamina } from "../core/growth-effects.js";', "");
     assert.doesNotMatch(src, /growth|hidane|火種|giveColored|PLAY_REWARDS|claimPlayRewards|award\w*Exp|earnSceneCompletion/,
       `${file}: 火種・特別な経験値を付けない（経験値は日常ループの普通の行動と同じ）`);
     assert.doesNotMatch(src, /gainAffinity|affinity\[|lovers|romance/, `${file}: 好感度・恋愛を動かさない`);
