@@ -1,3 +1,5 @@
+> **[最新の修正版はこちら](revision-2/README.md)**　下記は比較履歴です。チェキの店内と、つむぎの髪・口元・仕草を見直し、旧案は選定対象から外しました。
+
 # 棘つむぎの登場カットインと、みんとの半分こハート
 
 [つむぎの人物比較](tsumugi-compare.png) ・ [背景と倍率](tsumugi-background.png) ・ [チェキと帽子の比較](half-heart-compare.png)
