@@ -129,7 +129,7 @@ const data = [
   {
     "num": "07",
     "name": "円頓寺 凛想",
-    "title": "問屋街の魔女",
+    "title": "商店街の魔女",
     "fact": "実家は商店街のおにぎり屋。具は端までぎっしり。",
     "updated": true,
     "art": [
