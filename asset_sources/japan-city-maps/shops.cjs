@@ -571,27 +571,31 @@ function building(c, x, y, w, d, floors, kind = '') {
     }
     line([[x - 26, half, 24.5], [x - 26, half - 12, 24.5], [x, half - 12, 24.5]], ink, 1.5);
 
-    // 同じ階の隣のドアと、踊り場に面した侠煙堂の暖簾。
+    // 外廊下の隣室と、侠煙堂の重い鉄扉。表札は扉脇に小さく付ける。
     box(stairX, F, 27, w + 13, 14, 2.5, '#858682', '#bcb9af');
     front(x, F, 29, w, 25, '#c0a888');
     front(L - 23, F, 29, 16, 21, '#707885');
     dot(L - 20, F, 37, 1.1, paper);
-    const door = x + 21;
-    front(door - 2, F, 29, 40, 24, '#543122');
-    front(door, F, 30, 36, 20, '#241e23');
-    front(door + 2, F, 31, 6, 17, glassC);
-    for (let i = 0; i < 4; i++) {
-      front(door + i * 9, F + 1, 35, 8.6, 15, '#201f34', ink, 0.45);
-      front(door + i * 9, F + 1, 36, 8.6, 0.7, gold, 'none');
-    }
-    label(door + 18, F + 1, 37.8, '侠', 12, gold);
-    box(x + 8, F, 34, 5, 3, 11, paper, '#805d49');
-    pot(door + 42, F + 4, 28);
+    const door = x + 34;
+    const steel = col('#17191d', '#090e18'), chrome = col('#c4c5c3', '#a9bfdc');
+    front(door - 2, F, 29.5, 24, 22.5, steel);
+    front(door, F, 30, 20, 20, grad(col('#363a40', '#1a2332'), steel), '#080a0e', 0.7);
+    front(door, F, 30, 5, 20, steel, '#080a0e', 0.7);
+    front(door + 7, F, 38, 4, 1.2, chrome, steel, 0.4);
+    dot(door + 12, F, 44, 0.7, chrome);
+    front(door - 21, F, 32, 8, 15, steel, gold, 0.65);
+    for (const [i, ch] of [...'侠煙堂'].entries()) label(door - 17, F, 42.3 - i * 4.4, ch, 4.5, gold);
+    // 表札の右に通話器、上に外階段の方を向いた防犯カメラ。
+    front(door - 10, F, 36, 4.5, 7, '#777e86');
+    front(door - 9, F, 40, 2.5, 2, steel, 'none');
+    dot(door - 7.75, F, 37.8, 0.85, chrome);
+    box(door - 11, F, 49, 2, 5, 3, '#595d63');
+    box(door - 18, F + 4, 52, 7, 3, 3, '#949aa3', chrome);
+    dot(door - 18, F + 6, 53.5, 1.25, steel);
+    if (night) glow(door - 6, F, 53, 20, '#dceaff', 0.24);
+    pot(x + 63, F + 4, 28);
     for (let a = stairX; a <= L; a += 8) front(a, F + 14, 29, 1, 8, '#5a6266', ink, 0.3);
     line([[stairX, F, 39], [stairX, F + 14, 37], [L, F + 14, 37], [L, F, 37]], ink, 1.6);
-    box(x, F + 14, 28, 24, 2, 10, '#191d31', '#998261');
-    label(x + 12, F + 16, 30, '2F 侠', 7, gold);
-    if (night) glow(x + 11, F + 4, 40, 33, '#ffba50', 0.62);
   } else if (kind === 'mukai') {
     box(x - 1, F, 22, w + 2, 6, 2, '#484853', '#728193');
     front(x + 5, F, 23, 31, 7, paper);
