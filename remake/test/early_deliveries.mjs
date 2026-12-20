@@ -443,7 +443,6 @@ assert.deepEqual(entryFailures,[],'calendar entry regressions');
   maybeRecruitTrpgMember:async()=>false,trpgSpot:()=>null,samechanSpot:()=>null,cinemaSpot:()=>null,
   growthEnabled:()=>false,hidaneTotal:()=>0,cinemaDiscovered:()=>false,cinemaIntroductionDue:()=>false,
   axeBarDiscovered:()=>false,AXE_BAR:{id:'axe_bar',kind:'axe'},
-  cafeIdeaDue:()=>false,pickCafeIdea:()=>null,ideaDialogue:()=>null,markCafeIdea:()=>'',
   syncMintoKnowledge:noop,
  };
  const loadSpotModule=async(src,id,linked={})=>{
