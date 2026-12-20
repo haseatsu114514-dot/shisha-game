@@ -26,7 +26,7 @@ def open_bottle(name, folder):
     _, h, alloy, enamel, tint, style = rig.DESIGNS[name]
     metal, dark, accent = rig.finishes(alloy, enamel, style)
     from trays import brushed
-    brushed(metal, h)
+    brushed(metal, h, polished=style == "lotus")
     rig.bottle(style, h, tint, metal, dark, accent, open_mouth=True)
 
     # Keep the centre transparent enough to read the waterline through coloured glass.
@@ -65,6 +65,9 @@ def open_bottle(name, folder):
         if ob.type == "LIGHT":
             ob.data.energy *= .66 if style == "classic" else .84
     rig.studio_glints(scene)
+    if style == "lotus":
+        from tabletop import window_light
+        window_light(scene)
     scene.render.filepath = str(folder / (name + ".png"))
     bpy.ops.render.render(write_still=True)
 

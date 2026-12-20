@@ -80,8 +80,9 @@ def brushed(mat, z, *, polished=False):
 
 def wear(z, name, metal, dark, accent):
     rng = Random(name)
-    brushed(metal, z)
-    if rig.DESIGNS[name][-1] == "lotus":
+    plain = rig.DESIGNS[name][-1] == "lotus"
+    brushed(metal, z, polished=plain)
+    if plain:
         return
     # A handful of tiny flecks, one per sector, with clean metal between them.
     ash = rig.finish("Flecks", "615d5a", .01, .91)
