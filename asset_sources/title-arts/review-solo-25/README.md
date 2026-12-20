@@ -1,25 +1,20 @@
 # 水煙前線　個人タイトル画の選定
 
-**採用は [01 鉄仮面さん](png/salaryman.png) と [B5 あげは](png/ageha.png)。** [前回の原画](https://github.com/haseatsu114514-dot/shisha-game/tree/f48a11b53e8868ea96b504523bfa22c807e5c77b/asset_sources/title-arts/review-solo-25/png) をそのまま使用。TRPGの常連A・Bは候補と比較ページから除外した。番号は前回のまま。採用の記録と候補の保管のみで、本編の抽選や配信画像は未変更。
+**今回の修正は [B4 サメちゃん](png/samechan.png)、[23 てつこ](png/tetsuko.png)、[03 斧崎マキ](png/maki.png) の3枚。** [前回](https://github.com/haseatsu114514-dot/shisha-game/tree/21fb7ac1a415623fe68b2a88060177dbd05be494/asset_sources/title-arts/review-solo-25) の残り25枚の原画は維持した。鉄仮面さんとあげはに加えて、前回の8枚のうち修正のなかったひより・ファーリス・ハリール・スミさん・なるは採用として記録。TRPGの常連A・Bは対象外。保管ブランチでの選定で、本編の抽選や配信画像は未変更。
 
-[今回の8枚](illustrations.png)　／　[390×844](titles.png)　／　[320×568](small.png)　／　[採用2枚の画面](approved.png)　／　[全28枚の一覧](all.png)　／　[比較ページのZIP](compare.zip)
+[今回の3枚](illustrations.png)　／　[前回との比較](changes.png)　／　[390×844](titles.png)　／　[320×568](small.png)　／　[採用7枚の画面](approved.png)　／　[全28枚の一覧](all.png)　／　[比較ページのZIP](compare.zip)
 
-ZIPを展開し、compare.html をブラウザで開く。人物一覧や左右キーで切り替え、画像を押すと拡大できる。今回は比較用の立ち絵を全て通常表情のファイル名で取り直した。比較ページは軽量版。原寸のPNGは下表から開ける。
+ZIPを展開し、compare.html をブラウザで開く。人物一覧や左右キーで切り替え、画像を押すと拡大できる。比較ページは軽量版。原寸のPNGは下表から開ける。
 
-![今回の8枚](illustrations.png)
+![今回の3枚](illustrations.png)
 
-## 今回の7枚とひよりの表示案
+## 今回の3枚
 
 | 原画 | 場面 | 通常立ち絵 | 背景・参照先 |
 | --- | --- | --- | --- |
-| [B4 サメちゃん](png/samechan.png) | SHISHARKの店先で、コロちゃんと頬を寄せて笑う | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [bg_shishark](../../../remake/img/backgrounds/bg_shishark.webp) |
-| [B2 ひより](png/hiyori.png) | 雨上がりに傘を閉じて歩く第4稿。上中央を基準に390幅で110%、320幅で125%に拡大 | [hiyori](../../../remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_normal.webp) | [第4稿 03](../review-r4/png/hiyori03.png) |
-| [23 てつこ](png/tetsuko.png) | mukaiの裏口で寝転び、片目を開けてイチョウの葉に前足を伸ばす | [tetsuko](../../../remake/img/sprites/character_variants/new/handdrawn/tetsuko/chr_tetsuko_normal.webp) | [bg_mukai_backdoor_day](../../../remake/img/backgrounds/bg_mukai_backdoor_day.webp) |
-| [21 ファーリス](png/faris.png) | 夜のドバイの水辺で、星を指してこちらを振り返る | [faris](../../../remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_normal.webp) | [bg_dubai_street_night](../../../remake/img/backgrounds/bg_dubai_street_night.webp) |
-| [22 ハリール](png/khalil.png) | 車を降り、朝のコースでハビーバの首をなでる | [khalil](../../../remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_normal.webp) | [bg_dubai_camel_track_morning](../../../remake/img/backgrounds/bg_dubai_camel_track_morning.webp) |
-| [B1 スミさん](png/sumi.png) | 開店前のtonariの窓際で、青いハガルを磨く | [sumi](../../../remake/img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp) | [bg_tonari_inside_day](../../../remake/img/backgrounds/bg_tonari_inside_day.webp) |
-| [03 斧崎マキ](png/maki.png) | 親指を立てた笑顔を残し、的を本編の LANE 02 に合わせた | [maki](../../../remake/img/sprites/character_variants/new/handdrawn/maki/chr_maki_normal.webp) | [axe-rush/aim.webp](../../../remake/axe-rush/aim.webp) |
-| [B3 なる](png/naru.png) | カフェで椅子に腰を下ろし、シュークリームをひと口 | [naru](../../../remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp) | [bg_cafe_day](../../../remake/img/backgrounds/bg_cafe_day.webp) |
+| [B4 サメちゃん](png/samechan.png) | SHISHARKの店先でコロちゃんと頬を寄せ、青い目を細めてギザ歯をのぞかせる | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [bg_shishark](../../../remake/img/backgrounds/bg_shishark.webp) |
+| [23 てつこ](png/tetsuko.png) | mukaiの裏口で前足をそろえ、首をかしげてこちらを見上げる | [tetsuko](../../../remake/img/sprites/character_variants/new/handdrawn/tetsuko/chr_tetsuko_normal.webp) | [bg_mukai_backdoor_day](../../../remake/img/backgrounds/bg_mukai_backdoor_day.webp) |
+| [03 斧崎マキ](png/maki.png) | 大きな的の前で、中心に刺さった斧を背に親指を立てる | [maki](../../../remake/img/sprites/character_variants/new/handdrawn/maki/chr_maki_normal.webp) | [axe-rush/aim.webp](../../../remake/axe-rush/aim.webp) |
 
 ## 採用済み
 
@@ -27,8 +22,13 @@ ZIPを展開し、compare.html をブラウザで開く。人物一覧や左右�
 | --- | --- | --- | --- |
 | [01 鉄仮面さん](png/salaryman.png) | 大須観音の軒下で雨脚を確かめる | [salaryman](../../../remake/img/sprites/character_variants/new/handdrawn/salaryman/chr_salaryman_normal.webp) | [bg_kannon_rain_night](../../../remake/img/backgrounds/bg_kannon_rain_night.webp) |
 | [B5 あげは](png/ageha.png) | ウインクとギャルピを残して、頬を丸く、顎を短く調整 | [ageha](../../../remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp) | [プリクラ（第4稿）](../review-r4/png/ageha01.png) |
+| [B2 ひより](png/hiyori.png) | 雨上がりに傘を閉じて歩く第4稿。上中央を基準に390幅で110%、320幅で125%に拡大 | [hiyori](../../../remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_normal.webp) | [第4稿 03](../review-r4/png/hiyori03.png) |
+| [21 ファーリス](png/faris.png) | 夜のドバイの水辺で、星を指してこちらを振り返る | [faris](../../../remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_normal.webp) | [bg_dubai_street_night](../../../remake/img/backgrounds/bg_dubai_street_night.webp) |
+| [22 ハリール](png/khalil.png) | 車を降り、朝のコースでハビーバの首をなでる | [khalil](../../../remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_normal.webp) | [bg_dubai_camel_track_morning](../../../remake/img/backgrounds/bg_dubai_camel_track_morning.webp) |
+| [B1 スミさん](png/sumi.png) | 開店前のtonariの窓際で、青いハガルを磨く | [sumi](../../../remake/img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp) | [bg_tonari_inside_day](../../../remake/img/backgrounds/bg_tonari_inside_day.webp) |
+| [B3 なる](png/naru.png) | カフェで椅子に腰を下ろし、シュークリームをひと口 | [naru](../../../remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp) | [bg_cafe_day](../../../remake/img/backgrounds/bg_cafe_day.webp) |
 
-## 継続して選定する18枚
+## その他の確認済み18枚
 
 | 原画 | 場面 | 通常立ち絵 | 背景・参照先 |
 | --- | --- | --- | --- |
@@ -55,12 +55,14 @@ ZIPを展開し、compare.html をブラウザで開く。人物一覧や左右�
 
 [390×844の比較](hiyori-large.png)　／　[320×568の比較](hiyori-compact.png)
 
-B2は[第4稿の雨上がり](../review-r4/png/hiyori03.png)の原画を使用した。元絵には手を入れず、表示時に上中央を基点に拡大。390×844では傘と鞄の持ち手を残す110%、320×568では顔を大きく見せる125%を今回の案にした。比較用に第4稿は100・125・145%、[第6稿の軒下](../review-r6/png/hiyori.png)は100・115・130%を掲載した。
+B2は[第4稿の雨上がり](../review-r4/png/hiyori03.png)の原画を使用した。元絵には手を入れず、表示時に上中央を基点に拡大。390×844では傘と鞄の持ち手を残す110%、320×568では顔を大きく見せる125%を採用した。比較用に第4稿は100・125・145%、[第6稿の軒下](../review-r6/png/hiyori.png)は100・115・130%を掲載した。
 
 ## 作画と表示確認
 
-- マキは[本編の的の描画](../../../remake/js/axe-rush/board.js)と LANE 02 を参照。黒い輪、上下の点数、白縁の赤い印と斜め四隅の青い印を合わせた。中心と下の4点は斧に隠れる。
+- サメちゃんはコロちゃんと頬を寄せる構図を保ち、目を開いて視線をこちらに向け、口角を上げた。
+- てつこは提供された写真を参考に、黒目の大きな瞳、少し傾けた首、丸い頬、そろえた白い前足を描いた。mukaiの裏口のベンチに黄色いクッションを置き、通常立ち絵の垂れ耳と茶白の模様を反映。資料写真は収録していない。
+- マキの的は[本編の寸法](../../../remake/js/minigames/axe-model.js)の板幅46.25インチ、外周直径36インチと [LANE 02](../../../remake/axe-rush/aim.webp) を参照。的の外周の直径を画面幅の約28%から約74%に広げ、中央の斧も大きくした。右端は画面の外、左下の青い印はマキの腕の後ろにある。
 - スミさんは開店前のtonariで道具を手入れする。[青い80beatハガル](../../../remake/img/ui/served/detail_hagal_80beat.webp)と手に持った機材の実写を参照。日中の窓際で細い脚を握り、口の縁に乾いた布を当てる。口の幅は掌より少し小さい。台、HMD、炭、ホース、吸い口は描いていない。写真は収録していない。
 - ファーリスとハリールは[第4章のラクダレース](../../../data/dialogue/ch4_camel_race.json)を参照した。ファーリスを背後から見た構図ではポロシャツの金のワンポイントが袖にある。
-- [本編 ff600d23](https://github.com/haseatsu114514-dot/shisha-game/commit/ff600d23b39849dc754031c5da2dc7934b33b798) の /remake/?look=vertical を Chromium 156 で開き、検品時だけ候補PNGに差し替えた。390×844はセーブなしの5項目、320×568は「あそびば」を含む6項目。28枚×2サイズで画像の読み込みと各ボタンが画面内に高さ44px以上で縦1列に並ぶことを確認した。小型画面ではひよりの傘やなるのカップはメニューの下に隠れる。実機と本編の抽選経由での確認は未実施。
+- [本編 ff600d23](https://github.com/haseatsu114514-dot/shisha-game/commit/ff600d23b39849dc754031c5da2dc7934b33b798) の /remake/?look=vertical を Chromium 156 で開き、検品時だけ候補PNGに差し替えた。390×844はセーブなしの5項目、320×568は「あそびば」を含む6項目。今回の3枚を両サイズで再撮影し、顔と仕草が見え、各ボタンが画面内に高さ44px以上で縦1列に並ぶことを確認した。他の25枚の画面は同じ本編で撮影した前回のものを使用した。小型画面ではひよりの傘やなるのカップはメニューの下に隠れる。実機と本編の抽選経由での確認は未実施。
 - [制作メモ #5867](https://github.com/haseatsu114514-dot/shisha-game/issues/5867) に対応する保管ブランチ。本編に反映するときは採用済みの原画だけを取り出す。
