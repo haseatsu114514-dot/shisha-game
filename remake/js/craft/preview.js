@@ -147,7 +147,7 @@ export async function boot() {
     document.documentElement.dataset.look = "vertical";
     await vertical.setActive(true);
     const iceTrial = query.get("iceTrial");
-    if ((iceTrial === "1" || iceTrial === "cast") && bench.rankCue) {
+    if (["1", "cast", "blend"].includes(iceTrial) && bench.rankCue) {
       const { installRankVoiceTrial } = await import("./rank-voice-trial.js");
       installRankVoiceTrial(bench, iceTrial);
     }

@@ -43,16 +43,21 @@ D・Aは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」�
 
 ### 女性の話者を切り替える試遊（#5738）
 
-`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=cast` で一台を作りながら試聴できます。水入れ画面上部の「声 ③」を開き、話者またはC〜SSSを押すとその場で聴けます。選んだ声はその後初めて到達するランクにも使われます。初期値は③です。試聴では採点や到達ランクは変わらず、話者はセーブされません。初期Dと昇降専用の効果音は現行のままです。
+`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=blend` で一台を作りながら「現行・①明るめ・中間・②クール」を試せます。初期値は「中間」です。水入れ画面上部の「声 中間」を開き、話者またはC〜SSSを押すとその場で聴けます。末尾を `iceTrial=cast` にすると従来の「現行・①明るめ・②クール・③力強め」に戻り、初期値は③です。
+
+選んだ声はその後初めて到達するランクにも使われます。試聴では採点や到達ランクは変わらず、話者はセーブされません。初期Dと昇降専用の効果音は現行のままです。
 
 | ボタン | 話者 | `assets/audio/se/craft_rank/` 内のフォルダー |
 |---|---|---|
 | 現行 | ICE（Cosette） | `ice/` |
 | ①明るめ | Alice（`bf_alice`） | `ice-cast-1/` |
+| 中間 | AliceとEmmaの話者ベクトルを等分して合成 | `ice-blend/` |
 | ②クール | Emma（`bf_emma`） | `ice-cast-2/` |
 | ③力強め | Sarah（`af_sarah`） | `ice-cast-3/` |
 
 3人とも [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) の英語プリセット。[ONNX版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) でランク絵の英語名をローカル合成し、発声の長さと位置を打音に合わせ、③は上位ランクの抑揚も調整しました。声のクローンは使っていません。
+
+「中間」は各コールの音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを1対1で平均し、速度1.16で1人の発声として合成しました。打音・氷の響き・反響は①と②と同じ処理です。
 
 ICEは声と効果音が同じファイルに入っているため、[UVR-MDX-NET-Inst_HQ_3](https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models) と帯域・時間の絞り込みで各ランクの打音や氷の響きを取り出しました。新しい声に約229ミリ秒間隔で左右に減衰する反響を付け直しています。声と重なる箇所では元の効果音と一部差があります。各MP3は48 kHzステレオ、192 kbps。長さとラウドネスは同じランクのICEに合わせています。
 

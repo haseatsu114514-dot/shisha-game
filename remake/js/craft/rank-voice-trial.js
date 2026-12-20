@@ -1,4 +1,4 @@
-// 縦画面の試遊だけ。?iceTrial=1 は強さ、?iceTrial=cast は話者をこの一台で切り替える。
+// 縦画面の試遊だけ。iceTrial=1 は強さ、cast は話者、blend は①と②の中間を比較する。
 import { el } from "../core/util.js";
 import { loadSeBuffer, recordedVoice, unlockAudio } from "../core/audio.js";
 import { CRAFT_GRADES } from "./rank-hud.js";
@@ -6,15 +6,19 @@ import { CRAFT_GRADES } from "./rank-hud.js";
 export function installRankVoiceTrial(bench, mode) {
   const shell = document.querySelector(".vt-shell");
   if (!shell) return;
-  const cast = mode === "cast";
+  const cast = mode === "cast" || mode === "blend";
   const current = { label: "現行", folder: "ice" };
-  const choices = cast ? [
-    current,
-    { label: "①明るめ", short: "①", folder: "ice-cast-1" },
-    { label: "②クール", short: "②", folder: "ice-cast-2" },
-    { label: "③力強め", short: "③", folder: "ice-cast-3" },
-  ] : [current, ...[30, 60, 100].map(n => ({ label: n + "%", folder: "ice-" + n }))];
-  let selected = choices[cast ? 3 : 1], grade = "A", sequence = 0, voice;
+  const bright = { label: "①明るめ", short: "①", folder: "ice-cast-1" };
+  const cool = { label: "②クール", short: "②", folder: "ice-cast-2" };
+  const strong = { label: "③力強め", short: "③", folder: "ice-cast-3" };
+  const blend = { label: "中間", folder: "ice-blend" };
+  const levels = [30, 60, 100].map(n => ({ label: n + "%", folder: "ice-" + n }));
+  const { choices, initial } = {
+    "1": { choices: [current, ...levels], initial: levels[0] },
+    cast: { choices: [current, bright, cool, strong], initial: strong },
+    blend: { choices: [current, bright, blend, cool], initial: blend },
+  }[mode];
+  let selected = initial, grade = "A", sequence = 0, voice;
   const file = rank => `craft_rank/${rank === "D" ? current.folder : selected.folder}/${rank}.mp3`;
   function stop() {
     sequence++;
