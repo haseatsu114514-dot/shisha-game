@@ -73,7 +73,7 @@
           { "type": "condition", "condition_type": "lover", "char_id": "tsumugi", "next_true": "tsumugi", "next_false": "met_rio" }
         ],
         "tsumugi": [
-          { "speaker": "", "face": "", "text": "今日のつむぎは、エプロンをしていなかった。いつもの紫のパーカーだ。" },
+          { "speaker": "", "face": "", "text": "今日のつむぎは、エプロンをしていなかった。いつものプラム色のカーディガンだ。" },
           { "speaker": "tsumugi", "face": "normal", "text": "……お疲れさまです、店長" },
           { "speaker": "hajime", "face": "surprise", "text": "今日は、店長も休み" },
           { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、はじめさん。隣、どうぞ" },
@@ -253,7 +253,7 @@
       "dialogue_id": "ch5_party_trigger_tsumugi",
       "comment": "修羅場の引き金。恋人のつむぎの隣。第4章ラストの面接の後、tonariで働いている（#2637）。今日は休みで客の側。",
       "lines": [
-        { "speaker": "", "face": "", "text": "今日のつむぎは、エプロンをしていなかった。いつもの紫のパーカーだ。" },
+        { "speaker": "", "face": "", "text": "今日のつむぎは、エプロンをしていなかった。いつものプラム色のカーディガンだ。" },
         { "speaker": "tsumugi", "face": "smile", "text": "……はじめさん。隣、どうぞ" },
         { "speaker": "", "face": "", "text": "カウンターの下で、つむぎの指が俺の指をつまんだ。" },
         { "speaker": "tsumugi", "face": "smile", "text": "私は、今日のはじめさんの隣がいいです。特等席なので" },
