@@ -141,6 +141,7 @@ await suite("cinema", async check => {
       await page.locator('.map-unlock-notice').filter({ hasText: "サメちゃん" }).waitFor();
       await settled(page);
       await hit(page, t("pin-rojiura_cinema"));
+      assert.equal(await page.locator(t("map-freshness")).textContent(), "初訪問 +50EXP・行動EXP 100%");
       await assertFits(page, t("map-go"));
       const art = await page.locator(t("pin-rojiura_cinema") + " img").evaluate(img => ({
         complete: img.complete, width: img.naturalWidth, src: img.src,
