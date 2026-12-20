@@ -296,7 +296,7 @@ console.log("PASS board overlap note: K13 and ✦mental (same OR condition) say 
 // The board's eye coordinates come from the same per-style face measurements as the face icons (manifest faceFrames, 2026-11-06).
 // The lesson cards and the right panel follow the VN portrait setting; people without new artwork keep the classic art and coordinates.
 const data = await import("../js/core/data.js");
-data.DB.manifest = JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url)));
+data.useManifest(JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url))));
 data.DB.characters = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/characters.json", import.meta.url))).map(c => [c.id, c]));
 const panelStart = source.indexOf("  function panelPortrait(");
 const panelEnd = source.indexOf("  /** スキルの見せ方", panelStart);
@@ -344,7 +344,7 @@ assert.equal(data.portraitInfo("rio", "normal").style, "new", "Rio has new artwo
 assert.equal(panelContext.boardFaceUrl("rio"), "img/ui/growth_board/faces/new/rio.webp", "new artwork: new card face");
 panelGrowth.known = true;
 const rioPanel = panelContext.panelPortrait({ kind: "lesson", id: "M-W1", who: "rio" }, "open");
-assert.match(rioPanel.attrs.src, /sprites\/character_variants\/new\/handdrawn\/rio\//);
+assert.equal(rioPanel.attrs.src, "img/sprites/character_variants/new/rio/chr_rio_normal.webp");
 assert.equal(rioPanel.style.top, `${Math.round(64 - frames.new.rio.eye[1] * 82 / (frames.new.rio.unit * panelContext.perUnit))}px`);
 assert.equal(panelContext.boardFaceUrl("pakki"), null, "people without a card face use the face icon");
 core.config.portraitStyle = previousStyle;
