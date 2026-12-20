@@ -346,6 +346,44 @@ await suite("title_extra", async (check) => {
     assert.equal(await page.locator(t("vt-title-load")).count(), 0);
   }, portrait);
 
+  await check("short-screen-fits-each-game", async page => {
+    await page.evaluate(([key, games]) => localStorage.setItem(key, JSON.stringify(games)), [KEY, GAMES]);
+    await page.reload(); await ready(page);
+    await openExtra(page);
+    await page.evaluate(() => document.fonts.ready);
+    for (const game of GAMES) {
+      await page.locator(t(`extra-${game}`)).tap();
+      await waitForSlide(page, game);
+      const layout = await page.locator(t(`extra-slide-${game}`)).evaluate(slide => {
+        const play = slide.querySelector(".xs-play").getBoundingClientRect();
+        const pager = document.querySelector(".xs-pager").getBoundingClientRect();
+        const text = [...slide.querySelectorAll(".xs-chip b, .xs-note, .xs-line, .xs-tier")];
+        return {
+          visible: play.bottom <= pager.top && play.height >= 44,
+          fits: [...slide.querySelectorAll(".xs-chip")].every(n => n.scrollWidth <= n.clientWidth + 1),
+          readable: text.every(n => parseFloat(getComputedStyle(n).fontSize) >= 12),
+        };
+      });
+      assert.deepEqual(layout, { visible: true, fits: true, readable: true }, game);
+    }
+    // 安全領域に加え、ブラウザの操作バーで高さが減っても写真と「あそぶ」を一緒に表示する。
+    const device = await page.context().newCDPSession(page);
+    for (const [width, height, top] of [[393, 852, 59], [390, 740, 47]]) {
+      await page.setViewportSize({ width, height });
+      await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, bottom: 34 } });
+      await page.locator(t("extra-dj")).tap();
+      await waitForSlide(page, "dj");
+      const slide = await page.locator(t("extra-slide-dj")).boundingBox();
+      const frame = await page.locator(t("extra-frame-dj")).boundingBox();
+      const play = await page.locator(t("extra-play-dj")).boundingBox();
+      const pager = await page.locator(t("extra-pager")).boundingBox();
+      assert(frame.y >= slide.y && frame.height >= 56);
+      assert(play.y + play.height <= Math.min(slide.y + slide.height, pager.y), `${width}×${height}`);
+    }
+    await page.locator(t("extra-close")).tap();
+    await page.locator(t("extra-screen")).waitFor({ state: "detached" });
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+
   await check("portrait-vertical-look", async (page) => {
     const extra = page.locator(t("vt-title-extra"));
     assert.equal(await extra.count(), 0);

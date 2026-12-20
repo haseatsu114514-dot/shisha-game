@@ -19,11 +19,11 @@ import { extraSaves, loadExtraProgress } from "./extra-progress.js";
 
 /** 英字の見出し（題字のロゴが無い遊びの題）と一言（2行まで・VPL29）。 */
 const INFO = {
-  axe: { kicker: "AXE THROWING", line: "的の真ん中を狙って、斧を投げる。" },
-  trpg: { kicker: "BOARD GAME CAFE", line: "部員と卓を囲んで、物語を遊ぶ。" },
+  axe: { kicker: "AXE THROWING", line: "斧で真ん中を狙え！" },
+  trpg: { kicker: "BOARD GAME CAFE", line: "卓を囲んで物語を遊ぶ。" },
   dj: { kicker: "DJ MIX", line: "曲をつないで、フロアを沸かせる。" },
-  camel: { kicker: "CAMEL RACE", line: "ロボット騎手のラクダで、大会に挑む。" },
-  desert: { kicker: "SANDBOARD", line: "夕日の砂丘を、ボードで滑り降りる。" },
+  camel: { kicker: "CAMEL RACE", line: "ロボット騎手と大会へ！" },
+  desert: { kicker: "SANDBOARD", line: "夕日の砂丘を滑り降りる。" },
 };
 /**
  * 枠で見せる実際の画面（3枚ずつ）。斧投げは AXE RUSH の縦画面、ほかは EXTRA のために撮ったもの
@@ -60,7 +60,7 @@ function chipsFor(id, progress) {
     note: set.best ? `ベスト ${set.best}` : set.note,
     open: set.open, cleared: p.tiers.find((t) => t.tier === set.tier)?.cleared }));
   if (id === "camel") {
-    const names = { practice: "練習レース", rookie: "入門大会", standard: "標準大会", expert: "上級大会" };
+    const names = { practice: "練習", rookie: "入門", standard: "標準", expert: "上級" };
     return Object.entries(names).map(([cup, label]) => ({ label, open: p.cups.includes(cup),
       cleared: cup !== "practice" && !!p.record?.cups?.[cup]?.qualified }));
   }
@@ -70,9 +70,9 @@ function chipsFor(id, progress) {
   ];
   // ボドゲカフェは、セーブの本棚のまま開く。部を作っていないセーブは「部を作ったばかり」の始め方（店の常連と遊ぶ本から）
   if (id === "trpg") return p.club ? [
-    { label: `本 ${p.books}冊`, note: "持っている本", open: true },
-    { label: `物語 ${p.cleared}`, note: "遊び終えた", open: true },
-  ] : [{ label: "部を作ったばかり", note: "店の常連と遊ぶ本から", open: true }];
+    { label: `本 ${p.books}冊`, note: "本棚", open: true },
+    { label: `物語 ${p.cleared}`, note: "クリア", open: true },
+  ] : [{ label: "結成したて。店の常連と遊ぶ", open: true }];
   return [];
 }
 /** 開いている中でいちばん上の段。DJ の初級は従来どおり MIRROR BALL から。 */
@@ -185,7 +185,7 @@ function extraScreen(played, progress) {
       : el("b.xs-title-text.is-locked", { text: "LOCKED" });
     const chipRow = el("div.xs-chips", { dataset: { test: `extra-chips-${game.id}` } });
     const flyers = game.id === "dj" && open && !!progress?.dj;
-    const line = el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと、ここでいつでも遊べるようになります。" });
+    const line = el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと開きます。" });
     if (flyers) {
       chipRow.setAttribute("role", "group");
       chipRow.setAttribute("aria-label", "パーティを選ぶ");
@@ -202,7 +202,7 @@ function extraScreen(played, progress) {
         flyers ? el("span.xs-party-prompt", { text: "パーティを選ぶ" }) : null,
         line,
         chipRow,
-        el("div.xs-info-foot", [el("p.xs-note", { text: open ? "遊んだ結果はセーブに残りません。" : "" }), play]),
+        el("div.xs-info-foot", [el("p.xs-note", { text: open ? "結果はセーブされません" : "" }), play]),
       ]),
     ]);
     shotAt[game.id] = 0;
@@ -259,7 +259,7 @@ function extraScreen(played, progress) {
     el("div.xs-amb", { "aria-hidden": "true" }, [amb]), el("div.xs-veil", { "aria-hidden": "true" }),
     el("header.xs-head", [
       el("div.xs-brand", [el("img.xs-wordmark", { src: PART("wordmark"), alt: "EXTRA", draggable: "false" }), el("span", { text: "あそびば" })]),
-      el("p.xs-count", { dataset: { test: "extra-count" } }, [el("span", { text: "遊んだミニゲーム" }), el("b", { text: String(count) }), el("span", { text: `/ ${EXTRA_GAMES.length}` })]),
+      el("p.xs-count", { dataset: { test: "extra-count" } }, [el("span", { text: "遊んだ数" }), el("b", { text: String(count) }), el("span", { text: `/ ${EXTRA_GAMES.length}` })]),
       close,
     ]),
     el("div.xs-body", [prev, track, next]),

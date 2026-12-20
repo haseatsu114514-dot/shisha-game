@@ -34,28 +34,28 @@ export const HELP_TITLE = "あそびかた";
 
 export const HELP = Object.freeze([
   Object.freeze({ title: "手元の道具", rows: Object.freeze([
-    Object.freeze({ icon: "hand", name: "なでる", text: "てつこをなでる。お気に入りの場所は日替わり。" }),
-    Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押すか、指で振る。近くで止めると捕まえる。" }),
-    Object.freeze({ icon: "brush", name: "ブラシ", text: "てつこをなぞる。ムカイさんに教わると使える。" }),
-    Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回、カリカリかささみを選ぶ。好みは気分次第。" }),
-    Object.freeze({ icon: "dots", name: "ほか", text: "撮影やもようがえ、手帳、猫図鑑、眺めるを選べる。" }),
+    Object.freeze({ icon: "hand", name: "なでる", text: "喜ぶ場所は日替わり。" }),
+    Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押すか振って、そばで止める。" }),
+    Object.freeze({ icon: "brush", name: "ブラシ", text: "ムカイさんに教わったら背中をなぞる。" }),
+    Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回、カリカリかささみ。" }),
+    Object.freeze({ icon: "dots", name: "ほか", text: "撮影や手帳などを開く。" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
-    Object.freeze({ icon: "heart", name: "ごきげん", text: "嫌がることを続けると減る。いっぱいで、とっておき。" }),
-    Object.freeze({ icon: "paw", name: "なかよし", text: "帰る時のハートが多いほど伸びる。ハートの枠も増える。" }),
-    Object.freeze({ icon: "wish", name: "吹き出し", text: "おねだりの合図。応えるとごきげんが上がる。" }),
-    Object.freeze({ icon: "turns", name: "残りの回数", text: "左上の「ふれあい」が、今日あと何回遊べるかを表す。" }),
-    Object.freeze({ icon: "watch", name: "見守る", text: "何もしないでいると、隣で見守ったことになる。" }),
+    Object.freeze({ icon: "heart", name: "ごきげん", text: "しつこくすると減る。満タンでとっておき。" }),
+    Object.freeze({ icon: "paw", name: "なかよし", text: "帰る時のハートで育ち、ハートの枠も増える。" }),
+    Object.freeze({ icon: "wish", name: "吹き出し", text: "おねだりに応えるとごきげんに。" }),
+    Object.freeze({ icon: "turns", name: "残りの回数", text: "左上の「ふれあい」で確認。" }),
+    Object.freeze({ icon: "watch", name: "見守る", text: "手を止めて、そばで待つ。" }),
   ]) }),
   Object.freeze({ title: "ほかの道具", rows: Object.freeze([
     Object.freeze({ icon: "photo", name: "撮影", text: "ハート3つで撮影。黒猫は直接タップ。" }),
     Object.freeze({ icon: "save", name: "写真の保存", text: "白い丸で撮って「画像を保存」で端末へ。" }),
-    Object.freeze({ icon: "decor", name: "もようがえ", text: "物を置く。置いた物は、タップでてつこを誘える。" }),
-    Object.freeze({ icon: "book", name: "てつこ手帳", text: "しぐさと写真が残る。探すしぐさも選べる。" }),
-    Object.freeze({ icon: "catalog", name: "猫図鑑", text: "遊びに来た猫の記録。金の星はレア猫のしるし。" }),
-    Object.freeze({ icon: "tap", name: "眺める", text: "猫と景色だけを眺める。画面のどこをタップしても戻る。" }),
-    Object.freeze({ icon: "back", name: "帰る", text: "いつでも日常に戻れる。買い物の精算もこの時に。" }),
+    Object.freeze({ icon: "decor", name: "もようがえ", text: "置いた物をタップして誘う。" }),
+    Object.freeze({ icon: "book", name: "てつこ手帳", text: "写真を見たり、しぐさを探したり。" }),
+    Object.freeze({ icon: "catalog", name: "猫図鑑", text: "来た猫を記録。金の星はレア猫。" }),
+    Object.freeze({ icon: "tap", name: "眺める", text: "道具を隠す。タップで戻る。" }),
+    Object.freeze({ icon: "back", name: "帰る", text: "いつでも帰れる。精算は帰る時。" }),
   ]) }),
 ]);
 
@@ -63,7 +63,7 @@ export const HELP_NOTE = "なかよしは次の日に引き継がれる。節目
 
 const FOOD_HELP = Object.freeze([
   Object.freeze({ id: "food", icon: "treat", name: "置きごはん", text: "買っておくと、次に地元の知り合いに似た猫が来る。" }),
-  Object.freeze({ id: "stock", icon: "watch", name: "買い置き", text: "何日空いても、裏口をのぞいた日に一食ずつ。" }),
+  Object.freeze({ id: "stock", icon: "watch", name: "買い置き", text: "裏口をのぞいた日に一食ずつ。" }),
 ]);
 export const VISITOR_HELP = Object.freeze({
   open: Object.freeze({ title: "裏口の猫", rows: Object.freeze([
