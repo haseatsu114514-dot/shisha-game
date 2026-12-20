@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { giveRamune, RAMUNE } from "../js/core/ramune.js";
+import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const kuji = read("../../data/kuji.json");
@@ -41,7 +43,7 @@ for (const [id, [price, chapter, shop]] of Object.entries(TIERS)) {
 for (const section of ["grades", "legacyGrades"]) {
   for (const [id, g] of Object.entries(kuji[section])) {
     const chapter = g.chapterMin || 1;
-    const all = [...g.prizes, ...(g.lastOne ? [g.lastOne] : [])];
+    const all = [...g.prizes, ...(g.extraB || []), ...(g.lastOne ? [g.lastOne] : [])];
     const gearIds = [];
     for (const p of all) {
       const where = `${section}.${id}「${p.name}」`;
@@ -144,7 +146,7 @@ function setup(owned = []) {
   const ctx = {
     DB: { equipById: equipment },
     state: { owned: [...owned], goods: [], flavorStock: {}, coalStock: {}, money: 0 },
-    FLAVOR_BOX_GRAMS: 50,
+    FLAVOR_BOX_GRAMS: 50, giveRamune,
     // 炭の在庫（core/coal-stock.js）の代わり: 箱の数×1箱の個数を足す
     isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id),
     addCoalBoxes(id, boxes) { ctx.state.coalStock[id] = (ctx.state.coalStock[id] || 0) + boxes * COAL_BOX_PIECES[id]; },
@@ -156,9 +158,9 @@ function setup(owned = []) {
 }
 // 各店のA賞のハガルとHMDは、制作に使える機材として受け取れる。重複時は店の買い取り額だけ戻る。
 const tools = {
-  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid"],
-  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst"],
-  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
+  g1000: ["hagal_80beat", "amber_amaburst", "tanukish_lid", "amaburst_hms"],
+  g3000: ["frost_silicone", "flare_amaburst", "kumogama_phunnel", "winkwink_hagal", "amber_amaburst", "tanukish_lid"],
+  g5000: ["moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst", "frost_silicone", "amber_amaburst"],
   g10000: ["obsidian_straight", "aurora_lotos", "moon_phunnel", "flare_amaburst"],
   g20000: ["celestial_phunnel", "aurora_lotos", "obsidian_straight", "moon_phunnel", "crown_lid", "lotos_plus", "flare_amaburst"],
 };
@@ -173,6 +175,7 @@ for (const [grade, ids] of Object.entries(tools)) {
     assert.equal(ctx.grant(p), e.sell_price, `${e.id}: 重複時は店の買い取り額`);
     assert.deepEqual(ctx.state.owned, [e.id]);
     assert.equal(ctx.state.money, e.sell_price);
+    if (e.id === "celestial_phunnel") assert.equal(ctx.state.money, 7000, "天穹ファンネルの重複補償は従来どおり");
     assert(e.sell_price < e.buy_price, `${e.id}: 売買でお金を増やせない`);
   }
 }
@@ -186,22 +189,102 @@ assert.deepEqual(t.state.owned, ["stand_custom"], "同じ台を二つ持たな�
 assert.equal(t.state.money, 150000);
 assert.deepEqual(t.withDupe(custom, 150000).dupCash, 150000, "結果のカードに額を渡す");
 assert.equal(t.withDupe(custom, null), custom, "替えていない景品はそのまま");
+const pro = kuji.grades.g1000.prizes.find(p => p.rank === "S");
+assert.equal(pro.equipId, "home_rig_pro");
 t = setup(["home_rig_pro", "nightside_premier_hagal"]);
-assert.equal(t.grant(kuji.grades.g5000.lastOne), 1500, "売れない大会公式モデルの台は景品評価の半額（従来の補償）");
-assert.equal(t.grant(kuji.grades.g3000.lastOne), 3000, "ナイトサイドは中古買い取り額");
+assert.equal(t.grant(pro), 1500, "売れない大会公式モデルの台は景品評価の半額（従来の補償）");
+assert.equal(t.grant(kuji.grades.g1000.lastOne), 3000, "ナイトサイドは中古買い取り額");
 assert.equal(t.state.money, 4500);
+// 各店の限定色は元の機材と別に所有できる。重複時は限定色自身の買い取り額を渡す。
+const lastPrizes = {
+  g1000: ["nightside_premier_hagal", 3000],
+  g3000: ["yuzuba_amaburst", 3000, "flare_amaburst"],
+  g5000: ["indigo_lid", 5200, "crown_lid"],
+  g10000: ["desert_phunnel", 7000, "celestial_phunnel"],
+  g20000: ["ruby_straight", 15000, "obsidian_straight"],
+};
+for (const [grade, [id, cash, base]] of Object.entries(lastPrizes)) {
+  const prize = kuji.grades[grade].lastOne, e = equipment[id];
+  assert.deepEqual([prize.rank, prize.type, prize.equipId, prize.secret, prize.sell], ["LAST", "equip", id, true, cash], grade);
+  assert(e.not_for_sale && !e.unsellable, `${id}: 非売品だが買い取り可`);
+  assert(!Object.values(kuji.grades).some(g => g.prizes.some(p => p.equipId === id)), `${id}: ラストワン賞限定`);
+  if (base) {
+    assert.equal(e.base, base);
+    for (const k of ["type", "family", "capacity"]) assert.equal(e[k], equipment[base][k], `${id}: 元の機材と同じ${k}`);
+    assert(equipmentFinish(e) && equipmentFinish(e) !== equipmentFinish(equipment[base]), `${id}: 元の機材と違う色`);
+    assert.deepEqual(mountedEquipmentArt(e), { art: base, filter: equipmentFinish(e) }, `${id}: 提供時にも色を反映`);
+  }
+  const owned = base ? [base] : [], ctx = setup(owned);
+  assert.equal(ctx.grant(prize), null);
+  assert.deepEqual(ctx.state.owned, [...owned, id]);
+  assert.equal(ctx.grant(prize), cash);
+  assert.equal(ctx.state.money, cash);
+  assert.deepEqual(ctx.state.owned, [...owned, id]);
+}
+// B賞は初回分も補充候補もすべて異なる。単品とセットのどちらも表示どおりの量を渡す。
+const bPrizes = {
+  // 初回の口数・補充候補数・1口の種類数・1種類あたりの量
+  g1000: [5, 3, 1, 20], g3000: [3, 2, 3, 15], g5000: [3, 2, 3, 40],
+  g10000: [6, 3, 4, 40], g20000: [3, 2, 5, 60],
+};
+for (const [id, [initial, extra, kinds, grams]] of Object.entries(bPrizes)) {
+  const g = kuji.grades[id], first = g.prizes.filter(p => p.rank === "B");
+  assert.deepEqual([first.length, g.extraB.length], [initial, extra], `${id}: B賞の種類数`);
+  const seen = new Set();
+  for (const p of [...first, ...g.extraB]) {
+    assert.deepEqual([p.rank, p.type, p.count], ["B", "flavor", 1], p.name);
+    const ids = kinds === 1 ? [p.flavorId] : p.flavors.map(f => f.id).sort();
+    const key = ids.join("+");
+    assert.equal(new Set(ids).size, kinds, p.name);
+    assert.equal(ids.length, kinds, p.name);
+    assert(!seen.has(key), `${id}: B賞の組み合わせが重複 ${key}`);
+    seen.add(key);
+    const ctx = setup();
+    assert.equal(ctx.grant(p), null);
+    const expected = Object.fromEntries(ids.map(leaf => [leaf, grams]));
+    assert.deepEqual(ctx.state.flavorStock, expected, p.name);
+    assert.deepEqual(ctx.state.goods, [], "葉を小物にしない");
+  }
+}
 t = setup();
-const dubaiLast = kuji.grades.g10000.lastOne;
-assert.equal(dubaiLast.equipId, "celestial_phunnel");
-assert.equal(t.grant(dubaiLast), null);
-assert.deepEqual(t.state.owned, ["celestial_phunnel"]);
-assert.equal(t.grant(dubaiLast), 7000);
-t = setup();
-const set = kuji.grades.g10000.prizes.find(p => p.flavors);
-assert.equal(t.grant(set), null);
-assert.deepEqual({ ...t.state.flavorStock }, { lychee: 45, cardamom: 45, honey: 45, rose: 45 }, "詰め合わせは全部の葉が加わる（GCH28: ドバイ店のB賞は4種各45g。KJC01 でドバイ店の棚の葉に）");
-assert.deepEqual(t.state.goods, [], "葉を小物にしない");
+assert.equal(t.grant(kuji.grades.g10000.prizes.find(p => p.flavors)), null);
+assert.deepEqual(t.state.flavorStock, { lychee: 40, cardamom: 40, honey: 40, rose: 40 }, "ドバイのバザールセットは4種各40g");
+
+// C賞の指定の葉だけ、同じ味を引くたびにラムネが1個ずつ増える。
+const withRamune = {
+  g5000: ["lime", "pistachio"], g10000: ["nightside_earlgrey_release", "white_gummy_bear"],
+  g20000: ["vanilla", "banana"],
+};
+for (const [id, g] of Object.entries(kuji.grades)) {
+  const items = [...g.prizes, ...g.extraB, g.lastOne].filter(p => p.ramuneId);
+  assert.deepEqual(items.map(p => p.flavorId), withRamune[id] || [], `${id}: ラムネ付きの葉`);
+  const ordinary = setup();
+  ordinary.grant(g.prizes.find(p => p.rank === "C" && !p.ramuneId));
+  assert.deepEqual(ordinary.state.ramuneStock || {}, {}, `${id}: 通常のC賞にはラムネが付かない`);
+  for (const p of items) {
+    const candy = g.limited ? "totemo_sugoi_ramune" : "sugoi_ramune";
+    assert.deepEqual([p.rank, p.type, p.ramuneId], ["C", "flavor", RAMUNE[candy].id], p.name);
+    const ctx = setup();
+    for (const n of [1, 2]) {
+      assert.equal(ctx.grant(p), null);
+      assert.deepEqual(ctx.state.flavorStock, { [p.flavorId]: p.grams * n });
+      assert.deepEqual(ctx.state.ramuneStock, { [candy]: n });
+    }
+    assert.deepEqual(ctx.state.goods, []);
+    assert.equal(ctx.state.money, 0);
+  }
+}
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
+const coalBoxes = {
+  g1000: { flat_charcoal: 1 }, g3000: { cube_charcoal: 2 }, g5000: { dense_flat_charcoal: 2 },
+  g10000: { dense_flat_charcoal: 3, dense_cube_charcoal: 3 }, g20000: { dense_flat_charcoal: 3, dense_cube_charcoal: 3 },
+};
+for (const [id, boxes] of Object.entries(coalBoxes)) {
+  const coal = kuji.grades[id].prizes.filter(p => equipment[p.equipId]?.type === "charcoal");
+  assert.equal(coal.length, Object.keys(boxes).length, `${id}: 炭の口数`);
+  assert(coal.every(p => p.rank === "A" && p.count === 1), `${id}: 炭は各種A賞1口`);
+  assert.deepEqual(Object.fromEntries(coal.map(p => [p.equipId, p.boxes])), boxes, `${id}: 炭の箱数`);
+}
 t = setup(["dense_flat_charcoal"]);
 const proCoal = kuji.grades.g10000.prizes.find(p => p.equipId === "dense_flat_charcoal");
 assert.equal(t.grant(proCoal), null);
@@ -214,7 +297,7 @@ assert.equal(t.grant({ type: "stand", name: "旧景品の台", sell: 3000 }), nu
 assert.deepEqual(JSON.parse(JSON.stringify(t.state.goods)), [{ name: "旧景品の台", sell: 3000 }]);
 
 // ドバイの葉（アフサール／ドバジのダブルアップル・ミント）は取りやめた（DBS03）ので、くじにも入れない。
-for (const [gradeId, g] of Object.entries(kuji.grades)) for (const prize of [...g.prizes, g.lastOne].filter(Boolean)) {
+for (const [gradeId, g] of Object.entries(kuji.grades)) for (const prize of [...g.prizes, ...(g.extraB || []), g.lastOne].filter(Boolean)) {
   for (const id of [prize.flavorId, ...(prize.flavors || []).map(f => f.id)].filter(Boolean))
     assert(!['absal_double_apple', 'absal_mint', 'dobaj_double_apple', 'dobaj_mint'].includes(id), `${gradeId} の ${prize.name} にドバイの葉を入れない`);
 }

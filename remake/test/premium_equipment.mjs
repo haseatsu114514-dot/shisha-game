@@ -19,7 +19,7 @@ DB.equipById = Object.fromEntries(DB.equipment.map(e => [e.id, e]));
 DB.recipes = read("recipes").recipes;
 DB.dialogues = {};
 
-const { forSale, equipmentArtwork, equipmentProductArt } = await import("../js/daily/shop.js");
+const { forSale, equipmentArtwork, equipmentProductArt, sellEquipment } = await import("../js/daily/shop.js");
 const { prizeArt } = await import("../js/daily/kuji-prize-art.js");
 const { SHOP_EQUIPMENT_ART } = await import("../js/daily/shop-equipment-art.js");
 const rig = await import("../js/daily/home-rig.js");
@@ -31,7 +31,7 @@ const { computeShisha, finalize, giftBowlEffect } = await import("../js/craft/sc
 const { bowlAromaBonus } = await import("../js/craft/temperature-records.js");
 const { careStartTemp } = await import("../js/craft/pull.js");
 const { outcomeOf } = await import("../js/craft/result.js");
-const { evaluateMix, isSuyakiBowl } = await import("../js/craft/steps.js");
+const { evaluateMix, isSuyakiBowl, equipmentChoices } = await import("../js/craft/steps.js");
 const { pullResult, heatDelta, temperatureAfterSteam, careCoolingRate } = await import("../js/craft/conditions.js");
 const { HEAT_GRADES } = await import("../js/craft/heat_logic.js");
 const { equipmentUse, equipmentGuide } = await import("../js/craft/flavor-guide.js");
@@ -61,6 +61,32 @@ const gearSample = (bowl, hms, mode = "tournament") => ({
 const warm = gearSample("hagal_80beat", "tanukish_lid");
 const strong = gearSample("suyaki_hagal", "amaburst_hms");
 const steady = gearSample("silicone_bowl", "lotos_hagal");
+// ラストワン賞の限定色。機材本体がなくても単独で使え、仕上げだけが異なる。
+const colors = [
+  ["yuzuba_amaburst", "flare_amaburst", 3000],
+  ["indigo_lid", "crown_lid", 5200],
+  ["desert_phunnel", "celestial_phunnel", 7000],
+  ["ruby_straight", "obsidian_straight", 15000],
+];
+for (const [id, model, sell] of colors) {
+  const item = DB.equipById[id], base = DB.equipById[model];
+  assert(item.not_for_sale && !forSale(item, 5) && !item.kuji_only && !item.unsellable);
+  assert.equal(item.sell_price, sell);
+  assert.equal(item.base, model);
+  assert(item.chapter_min >= base.chapter_min);
+  assert.deepEqual([item.type, item.family, item.capacity], [base.type, base.family, base.capacity]);
+  assert.deepEqual(equipSpecOf(id), { ...equipSpecOf(model), id });
+  assert.deepEqual(equipmentUse(item), equipmentUse(base));
+  assert(equipmentFinish(item) && equipmentFinish(item) !== equipmentFinish(base));
+  const sample = value => item.type === "bowl" ? gearSample(value, "indigo_lid") : gearSample("desert_phunnel", value);
+  assert.deepEqual(temperatureBands(sample(id)), temperatureBands(sample(model)));
+  for (const key of ["steamRate", "pullRate", "coolingRate", "wobbleRate", "exchangeTime"])
+    assert.equal(handlingFactor(sample(id), key), handlingFactor(sample(model), key), id);
+  for (const hms of [DB.equipById.indigo_lid, DB.equipById.yuzuba_amaburst]) {
+    const { art } = mountedEquipmentArt(base, hms);
+    assert.deepEqual(mountedEquipmentArt(item, hms), { art, filter: equipmentFinish(item) });
+  }
+}
 assert.deepEqual([warm, strong, steady].map(mountedBowlArtFile),
   ["tanukish_lid_set.png", "amaburst_hms_set.png", "lotos_hagal_set.png"], "each fitted basic assembly has its own render/preload path");
 assert.equal(mountedBowlArtFile({ ...steady, foilOptIn: true }), null, "the foil-free assembly is not used when foil is fitted");
@@ -337,6 +363,11 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     }
     for (const { id } of workshopBowls) {
       assert.equal(equipmentProductArt(id).style.filter, undefined, "workshop glazes retain their own rendered colors");
+    }
+    for (const [id] of colors) {
+      const item = DB.equipById[id], prize = prizeArt({ equipId: id }, 100);
+      assert.equal(imageOf(prize).src, imageOf(equipmentProductArt(item.base)).src);
+      assert.equal(prize.style.filter, equipmentFinish(item));
     }
     for (const [id, finish, previous] of [["amber_amaburst", "amber", "flare_amaburst"], ["celestial_phunnel", "celadon", "moon_phunnel"]]) {
       const item = DB.equipById[id], art = equipmentProductArt(id);
@@ -726,5 +757,30 @@ for (const [id, xp] of [[rig.SUMI_RIG, 6], [rig.PRO_RIG, 7.5]]) {
   }
 }
 
+// 限定色も通常の機材同様に装備・保存・次周引き継ぎ・売却ができる。
+{
+  const { buildCarryPackage } = await import("../js/core/carry.js");
+  let player = core.newGame();
+  player.owned.push(...colors.map(([id]) => id));
+  for (const [id] of colors) {
+    const type = DB.equipById[id].type;
+    const choice = equipmentChoices(player, type).options.find(o => o.value === id);
+    assert(choice && !choice.disabled, id);
+    player.equip[type] = id;
+    assert.equal(sellEquipment(id), false);
+  }
+  core.save({ force: true, quiet: true });
+  player = core.load();
+  const carried = buildCarryPackage(player);
+  assert.equal(carried.equip.bowl, "ruby_straight");
+  assert.equal(carried.equip.hms, "indigo_lid");
+  for (const [id, , sell] of colors) {
+    assert(carried.owned.includes(id));
+    delete player.equip[DB.equipById[id].type];
+    const money = player.money;
+    assert.equal(sellEquipment(id), true);
+    assert.equal(player.money, money + sell);
+  }
+}
 console.log(JSON.stringify({ sameOperationTotals: report }, null, 2));
 console.log("PASS premium equipment: shop tiers, honest specs, small craft differences, home stands' mastery XP, save/load");

@@ -791,6 +791,9 @@
   background: repeating-conic-gradient(#ffffff26 0deg 10deg, transparent 10deg 20deg), var(--kr-color);
 }
 .vt-sheet-pane .s-kuji-catalog-item .s-kuji-lineup-art > * { height: min(var(--kh), .96 * var(--kh) / var(--crop-ar, 1)); }
+.vt-sheet-pane .s-kuji-catalog-item:not(:only-child) .s-kuji-lineup-art > .s-kj-art-fan {
+  height: calc(.8 * var(--kh));
+}
 .vt-sheet-pane .s-kuji-catalog-item:only-child {
   --kh: min(25vh, 23 * var(--u));
   grid-template-columns: 1fr;
@@ -841,6 +844,14 @@
   background: #4b3663;
   color: #f8e7ff;
 }
+.vt-sheet-pane .s-kuji-catalog-owned.s-kuji-ramune {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  background: #134557;
+  color: #acfff3;
+}
+.vt-sheet-pane .s-kuji-ramune .s-kuji-ramune-art { width: 1.8em; height: 1.8em; object-fit: contain; }
 .vt-sheet-pane .s-kuji-catalog-item.s-is-out { filter: grayscale(1); opacity: .7; }
 .vt-sheet-pane .s-kuji-detail { line-height: 1.65; }
 .vt-sheet-pane .s-kuji-detail-prizes { color: #ffe4ad; }

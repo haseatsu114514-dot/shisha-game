@@ -10,6 +10,7 @@ import { shopEl as el, shopDialog } from "./shop-elements.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
+import { RAMUNE, giveRamune } from "../core/ramune.js";
 import { addMoney } from "../core/stats.js";
 import { settleGrowth } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -24,7 +25,7 @@ import { prizeArt } from "./kuji-prize-art.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { kujiBallUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
-import { luckyOrder } from "./kuji-luck.js";
+import { luckyOrder, rotateB } from "./kuji-luck.js";
 
 // 全等級で購入を共有ロック。表示・セーブには保存しない。
 let purchaseLock = null, currentRows = null;
@@ -40,12 +41,13 @@ export const hasKuji = (shop = "home") => grades(shop).length > 0;
 /** その店のくじの抽選器の見た目（演出の絵を先に読み込むのに使う） */
 export const kujiLooks = (shop = "home") => grades(shop).map((g) => g.machine || "walnut");
 
-function newBox(g) {
+function newBox(grade, rotation) {
+  const g = rotateB(grade, rotation);
   const order = [];
   g.prizes.forEach((p, i) => { for (let k = 0; k < p.count; k++) order.push(i); });
   // 箱は、作った時の景品と1回の値段を持つ（price）。あとで値段や中身を変えても、引き途中の箱はそのまま引き切れる
   return { order: luckyOrder(shuffle(order), g.prizes, growthSkill(state, "K26"), SKILL_TUNING.kujiLuck), drawn: 0, emptyDay: null, price: g.price,
-    version: DB.kuji.meta.version, prizes: structuredClone(g.prizes), lastOne: structuredClone(g.lastOne) };
+    version: DB.kuji.meta.version, rotation, prizes: structuredClone(g.prizes), lastOne: structuredClone(g.lastOne) };
 }
 
 /** 箱の状態。引き切ってから refillDays 経ったら新しい箱に入れ替わる */
@@ -53,7 +55,13 @@ function boxOf(g) {
   let b = state.kuji[g.id];
   const refill = DB.kuji.meta?.refillDays || 3;
   // 既存セーブの20/12枚箱は順番も景品もそのまま。引き切った次の補充から現行の枚数へ。
-  if (b && b.drawn >= b.order.length && b.emptyDay != null && state.day - b.emptyDay >= refill) b = null;
+  let rotation = 0;
+  if (b && b.drawn >= b.order.length && b.emptyDay != null && state.day - b.emptyDay >= refill) {
+    // v10の本店は最初の5種と同じなので、次の顔ぶれから。単品がミントだけの旧箱は初回分から。
+    if (Number.isSafeInteger(b.rotation) && b.rotation >= 0) rotation = b.rotation + 1;
+    else if (b.version === 10 && g.id === "g1000") rotation = 1;
+    b = null;
+  }
   // 値段と中身を変える前（KJ17・2026-11-11 より前）に作った箱は price を持たない。まだ1枚も引いていなければ今の箱に入れ替え、
   // 引き途中なら、その箱の景品と当時の値段（priceWas）のまま引き切る（安くなった値段で前の中身を引いて、お金が増えないように）。
   // もっと古い箱（景品の控えを持たない12枚・20枚の箱）は今までどおりそのまま残し、値段だけ当時のものにする
@@ -61,7 +69,7 @@ function boxOf(g) {
   // 未開封の旧版を入れ替える。v9で値段が戻った限定台くじは1万円の旧箱も対象。
   // （引き途中なら、その箱の景品のまま引き切る）。景品の控えを後から付けた古い箱（version 1）はそのまま
   if (b && (b.price === g.price || g.limited) && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) b = null;
-  if (!b) { b = state.kuji[g.id] = newBox(g); save(); }
+  if (!b) { b = state.kuji[g.id] = newBox(g, rotation); save(); }
   if (b.price == null) { b.price = g.priceWas || g.price; save(); }
   if (!b.prizes) {
     const original = DB.kuji.legacyGrades?.[g.id] || g;
@@ -95,6 +103,7 @@ function grant(prize, price = 0) {
   }
   if (prize.type === "flavor" && prize.flavorId) {
     addFlavorStock(prize.flavorId, prize.grams ?? FLAVOR_BOX_GRAMS);
+    if (prize.ramuneId) giveRamune(state, prize.ramuneId);
     return null;
   }
   if (prize.type === "flavor" && prize.flavors) {
@@ -142,8 +151,12 @@ function nameList(names, out) {
 
 /** 当たる物の一覧に書く、短い名前のまとまり（GCH26・2026-12-04 オーナー「賞のやつは各種お試しフレーバーとか簡略化する　全部書くと長いから」）。
  * 同じ賞にお試しの葉（10g以下の1種）が2つ以上あれば「お試しの葉 5g」、台以外の機材（ハガル・HMD・炭）が2つ以上あれば「各種機材」に
- * まとめる。台・セットの葉・小物は名前のまま。全部の名前は「?」の案内に載せる。戻り値は [{ name, out }]（out＝まとめた物が全部もう出た） */
+ * まとめる。セットが複数あれば種類数と量にまとめ、台・小物は名前のまま。全部の名前は「?」の案内に載せる。戻り値は [{ name, out }]（out＝まとめた物が全部もう出た） */
 function shortPrizes(list, rest) {
+  if (list.length > 1 && list.every(({ p }) => p.flavors?.length)) {
+    const set = list[0].p.flavors;
+    return [{ key: "sets", name: `${set.length}種セット 各${set[0].grams}g`, out: list.every(({ i }) => !rest[i]) }];
+  }
   // 同じ量の葉（1種ずつ）は「お試しの葉 5g」（10g以下）か「各種フレーバー 50g」のように量で1つにまとめる（GCH28: 高いくじほど量が多い）
   const kind = ({ p }) => p.type === "flavor" && p.flavorId ? `leaf:${p.grams ?? 50}` : p.type === "equip" ? "equip" : "";
   const label = (k) => k === "equip" ? "各種機材" : Number(k.slice(5)) <= 10 ? `お試しの葉 ${k.slice(5)}g` : `各種フレーバー ${k.slice(5)}g`;
@@ -197,8 +210,13 @@ function showLineup(box, initial) {
       const coal = isCoal(p.equipId);
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
+      const each = p.flavors?.length && p.flavors.every(f => f.grams === p.flavors[0].grams) && p.name.includes(`各${p.flavors[0].grams}g`);
       const contents = gear ? equipmentUse(gear).use
-        : p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
+        : p.flavors?.map(({ id, grams }) => {
+          const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
+          return each ? name : `${name} ${grams}g`;
+        }).join("・");
+      const ramune = RAMUNE[p.ramuneId];
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
       return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
@@ -211,6 +229,11 @@ function showLineup(box, initial) {
             price ? el("span.kuji-catalog-price", { text: price }) : null,
             el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
           ]),
+          ramune ? el("span.kuji-catalog-owned.kuji-ramune", [
+            el("img.kuji-ramune-art", { src: ramune.image, alt: "" }),
+            `${ramune.name}付き`,
+          ]) : null,
+          ramune ? el("small.kuji-catalog-contents", { text: `体力が赤いときに使える。${ramune.effect}。` }) : null,
           p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
           owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
@@ -229,12 +252,16 @@ function lineupCard(g, box, rank, list, rest, names, header) {
   const available = list.filter(({ i }) => rest[i]);
   const pool = available.length ? available : list;
   const gear = pool.filter(item => item.kind);
-  const samples = gear.length ? gear.slice(0, 2) : pool.slice(0, 3);
+  const set = pool[0].p.flavors;
+  const samples = gear.length ? gear.slice(0, 2) : pool.slice(0, set ? 1 : 3);
   const groups = available.length ? names.filter(n => !n.out) : names;
   const first = groups[0].name;
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
   const grams = groups.length === 1 && groups[0].key.startsWith("leaf:") ? pool[0].p.grams ?? 50 : 0;
-  const label = grams ? `${pool.length > 1 ? pool.length + "種から1つ" : "残り1種"}\n${grams <= 10 ? "お試し" : ""}${grams}g`
+  const treats = available.filter(({ p }) => p.ramuneId).length;
+  const label = groups[0].key === "sets" ? `${set.length}種セット\n各${set[0].grams}g・${pool.length}通り`
+    : grams && treats ? `${pool.length}種・${grams}g\n${treats < available.length ? "一部" : ""}ラムネ付`
+    : grams ? `${pool.length > 1 ? pool.length + "種から1つ" : "残り1種"}\n${grams <= 10 ? "お試し" : ""}${grams}g`
     : gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
     : groups.length === 1 ? first
     .replace(/セット（(各.+)）$/, "\n$1")
@@ -391,10 +418,12 @@ function openKujiGuide({ g, box }) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
     lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
   }
+  if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)
-      .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name);
+      .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）`
+        : p.ramuneId ? `${p.name}（${RAMUNE[p.ramuneId].name}付き）` : p.name);
     if (names.length) lines.push(paragraph(`${rank}賞: ${names.join("・")}`, "kuji-detail-prizes"));
   }
   if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));

@@ -51,7 +51,7 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 // 東京の上級機材くじ。景品が増減しても、同じ台・機材・葉を指定する。
 const S = "stand_walnut", A = "lotos_plus", B = "B", C = "lime";
 const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
-const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅蓮
+const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は3口。6枚目はA賞の紅蓮
 
 await suite("kuji-gacha", async check => {
   const portrait = {
@@ -93,7 +93,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await box.evaluate(node => node.childElementCount), 0, "景品の明細を裏に作らない");
     assert.match(await catalog.innerText(), /紅蓮アマバースト/);
     await tap(page, "sheet-kuji-catalog-B");
-    await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "本店の葉" }).waitFor();
+    await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "南国リゾート" }).waitFor();
     assert.equal(await box.evaluate(node => node.childElementCount), 0);
     await tap(page, "sheet-kuji-lineup-close");
     await count.waitFor();
@@ -143,7 +143,7 @@ await suite("kuji-gacha", async check => {
         assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
       }
       for (const { name, count: total, flavorId } of expected) {
-        const item = items.filter({ hasText: name });
+        const item = items.filter({ has: page.getByText(name, { exact: true }) });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
         const art = item.locator(".s-kuji-lineup-art");
         await art.locator(flavorId ? "img" : ":is(img, .s-kj-gift)").first().waitFor();
@@ -183,9 +183,16 @@ await suite("kuji-gacha", async check => {
     assert.match(await lid.innerText(), /熱安定\+6/);
     assert.match(await lid.innerText(), /定価 ¥26,000/);
     await tap(page, "sheet-kuji-catalog-B");
-    const bundle = item("東京の葉 3種セット");
-    assert.match(await bundle.innerText(), /合計120g・¥4,040相当/);
-    assert.match(await bundle.innerText(), /残り\s*2\/2/);
+    const bundle = item("ピスタチオ菓子 3種セット");
+    assert.match(await bundle.innerText(), /合計120g・¥4,120相当/);
+    assert.match(await bundle.innerText(), /残り\s*1\/1/);
+    assert.match(await bundle.innerText(), /ピスタチオ・ドバジ チョコレート・ドバジ ビスケット/);
+    assert.equal(await item("3種セット").count(), 3);
+    await tap(page, "sheet-kuji-catalog-C");
+    const lime = item("AH ライム");
+    assert.match(await lime.innerText(), /すごいラムネ付き.*最大体力の半分ぶん回復/s);
+    await lime.locator(".s-kuji-ramune-art").waitFor();
+    assert.equal(await item("すごいラムネ付き").count(), 2);
     await tap(page, "sheet-kuji-lineup-close");
     await stack(page, "g5000", ["moon_phunnel"]);
     await tap(page, "sheet-kuji-g5000");
@@ -452,11 +459,11 @@ await suite("kuji-gacha", async check => {
     await page.locator('.mo-garagara[data-mode="single"]').waitFor();
     await tap(page, "kuji-skip");
     await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
-    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*大会公式モデルの台/);
+    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*宵藍リッド/);
     assert.equal(await page.locator(".kuji-card").count(), 1, "前の札は片付いている");
     await tap(page, "kuji-reveal");
     await gone(page, "kuji-reveal");
-    assert((await saved(page)).owned.includes("home_rig_pro"));
+    assert((await saved(page)).owned.includes("indigo_lid"));
   });
   // GCH16: 抽選器は店のくじごとに素材が変わる（上の店ほど豪華）。開発用のプレビュー（景品は渡さない）で5種類を順に見る
   await check("machine-look-per-kuji", async page => {

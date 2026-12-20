@@ -2854,23 +2854,28 @@ await suite(suiteName, async (runCheck) => {
     for (const part of ["count", "draws"]) assert(inside(low[part], low.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(low)}`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
     await page.setViewportSize(TALL.viewport);
-    // A賞のうち4種とB賞だけ、景品ラインナップの明細にくじ券20枚の特典を載せる。
+    // A賞のHMD2種とB賞にはくじ券20枚、A賞の炭には30枚が付く。
     await page.locator(t("sheet-kuji-g20000-lineup-A")).tap();
     const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
     const items = catalog.locator(".s-kuji-catalog-item");
     const bonus = "くじ券20枚付き";
     await items.filter({ hasText: "天穹ファンネル" }).waitFor();
-    assert.equal(await items.filter({ hasText: bonus }).count(), 4);
-    for (const name of ["ロートスプラスHMD", "紅蓮アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
+    assert.equal(await items.filter({ hasText: bonus }).count(), 2);
+    assert.equal(await items.filter({ hasText: "くじ券30枚付き" }).count(), 2);
+    for (const name of ["ロートスプラスHMD", "紅蓮アマバースト"]) {
       assert((await items.filter({ hasText: name }).innerText()).includes(bonus), `${name}に${bonus}`);
     }
+    for (const name of ["フラット炭PRO（3箱）", "キューブ炭PRO（3箱）"]) {
+      assert.match(await items.filter({ hasText: name }).innerText(), /くじ券30枚付き/);
+    }
     await page.locator(t("sheet-kuji-catalog-B")).tap();
-    const bundle = items.filter({ hasText: "本店の葉 5種セット（各60g）" });
+    const bundle = items.filter({ hasText: "南国リゾート 5種セット（各60g）" });
+    assert.equal(await items.filter({ hasText: bonus }).count(), 3);
     assert((await bundle.innerText()).includes(bonus), "B賞のセットにもくじ券20枚付き");
     for (const [rank, name] of [["C", "AH バニラ"], ["S", "MELTY PUFF柄の特注台"]]) {
       await page.locator(t(`sheet-kuji-catalog-${rank}`)).tap();
       await items.filter({ hasText: name }).waitFor();
-      assert.equal(await items.filter({ hasText: bonus }).count(), 0, `${rank}賞は特典の対象外`);
+      assert.equal(await items.filter({ hasText: /くじ券\d+枚付き/ }).count(), 0, `${rank}賞にくじ券は付かない`);
     }
     assert.equal(await items.locator(".s-kuji-lineup-art img").count(), 3, "S賞の台3種を明細に並べる");
     assert.deepEqual(await items.locator(".s-kuji-lineup-art img").evaluateAll(images => images.map(img => img.src)), productImages);
@@ -2879,12 +2884,14 @@ await suite(suiteName, async (runCheck) => {
     // 先頭3玉を紅蓮・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
     await page.evaluate(() => {
       const box = window.__remake.state.kuji.g20000;
-      const priority = box.prizes.map(p => p.equipId === "flare_amaburst" ? 0 : p.rank === "B" ? 1 : p.rank === "C" ? 2 : 3);
+      const firstB = box.prizes.find(p => p.rank === "B");
+      const priority = box.prizes.map(p => p.equipId === "flare_amaburst" ? 0 : p === firstB ? 1 : p.flavorId === "vanilla" ? 2 : 3);
       box.order.sort((a, b) => priority[a] - priority[b]);
     });
     await ticket.tap();
     await page.waitForFunction(() => window.__remake.state.kuji.g20000.drawn === 3);
     assert.equal(await page.evaluate(() => window.__remake.state.kujiTickets), 40);
+    assert.equal(await page.evaluate(() => window.__remake.state.ramuneStock.totemo_sugoi_ramune), 1);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 

@@ -159,7 +159,7 @@ export function equipmentUse(item) {
   if (item?.type === "homeware" && Number.isFinite(item.home_xp)) {
     return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}`, caution: rigPerformance(item.id).hint };
   }
-  const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.id] || (String(item?.id || "").startsWith("suyaki_")
+  const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.base || item?.id] || (String(item?.id || "").startsWith("suyaki_")
     ? ["大容量。使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
     : [item?.description || "", ""]);
   return { use, caution };
