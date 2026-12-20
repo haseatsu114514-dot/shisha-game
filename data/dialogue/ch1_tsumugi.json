@@ -1594,11 +1594,6 @@
           "text": "バイトの合間、常連のつむぎがタブレットを抱えて、カウンターの端に来た。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "つむぎちゃん、どうしたの？"
-        },
-        {
           "type": "set_flag",
           "flag": "_met_tsumugi"
         },
@@ -1612,19 +1607,9 @@
           "text": "あ、……お店を、描いてもいいですか？ ……少し、描きました"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "もう描いたの？ いつもの猫の絵？"
-        },
-        {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……大学の、課題です。前の講評で、教授に、言われて"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……私の絵、光が、足りないって"
+          "text": "……大学の講評で、私の絵は光が足りないって"
         },
         {
           "speaker": "tsumugi",
@@ -1635,16 +1620,6 @@
           "speaker": "",
           "face": "",
           "text": "ひびの入った画面に、描きかけのカウンターが開いていた。灯りのところだけ、線がない。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "光か。ここなら照明も炭の火もあるし、足りないどころか、光だらけだね"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "hollow_smile",
-          "text": "……はい。光、だらけです"
         },
         {
           "speaker": "hajime",
@@ -1664,11 +1639,6 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……ここが、いいので"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
           "text": "……ドアのベル、他のお店より、半音低いです"
         },
         {
@@ -1684,11 +1654,6 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "そっか。じゃあ、いい絵にしてもらわないとな"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
           "text": "俺は大会で、つむぎちゃんは課題か。二人とも、本番前だね"
         },
         {
@@ -1697,34 +1662,9 @@
           "text": "……はい。締め切り、大会の、少し前です"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "ペンを持つ指が、少しだけ強く曲がった。"
-        },
-        {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "あ、……作ってるところも、見てて、いいですか"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "煙になる前を、まだ、知らないので"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "いいよ。炭を置くとこなんて、地味だけど"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……地味なところが、たぶん、大事なので"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……火が入った炭の匂い、あったかい色なので"
+          "text": "……煙になる前を、まだ、知らないので。作るところも、見たいです"
         },
         {
           "type": "condition",
@@ -1735,18 +1675,8 @@
         },
         {
           "speaker": "hajime",
-          "face": "normal",
-          "text": "俺も、試作する日を送るよ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……じゃあ、途中の下描きも、送ります"
-        },
-        {
-          "speaker": "hajime",
           "face": "smile",
-          "text": "もちろん。途中のを、見せ合おう"
+          "text": "俺も試作を送るよ。途中のを、見せ合おう"
         },
         {
           "speaker": "tsumugi",
@@ -1778,21 +1708,6 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "連絡先？ 俺のでよければ"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "うちの店の宣伝になるなら、交換しとけ"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "はじめ、勤務中は接客が先だぞ"
-          },
-          {
-            "speaker": "tsumugi",
-            "face": "normal",
-            "text": "……はい。お仕事の、邪魔は、しません"
           },
           {
             "speaker": "",

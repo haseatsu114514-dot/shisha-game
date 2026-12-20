@@ -13,24 +13,9 @@
           "text": "……いや、仕込みは後でいい。はじめ、あのお姉さんの注文で、手順をおさらいするぞ"
         },
         {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "今ですか？ お客さんの注文なのに"
-        },
-        {
-          "speaker": "sumi",
-          "face": "serious",
-          "text": "だからだ。大会に出るなら、人に出す一台で頭から復習しとけ"
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
           "text": "3ヶ月もやれば手癖がつく。自分じゃ、なかなか見えないもんだ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "俺が横で見てる。配合から提供まで、一つずつ確かめよう"
         },
         {
           "type": "set_flag",
@@ -897,22 +882,12 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "手順はいつもどおりだ。水から始めて、吸い出しまでやるぞ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
           "text": "水を張って、葉を配合して詰める。アルミに穴を開けたら、炭だ"
         },
         {
           "speaker": "sumi",
           "face": "normal",
           "text": "炭を置いて焼き、蒸らして、吸い出せば一台だ"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "一工程ずつ見せる。見たら同じことをお前の手でやれ"
         },
         {
           "speaker": "sumi",

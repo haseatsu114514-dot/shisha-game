@@ -470,11 +470,18 @@ async function day1Errands() {
   await afterAction({ exerted: true });
 }
 
+function registrationOpen() {
+  const venue = spotById("c_station");
+  return venue && isUnlocked(venue) && !isClosed(venue) && !state.flags._c_station_registered;
+}
+
 async function registerTournament() {
   const venue = spotById("c_station");
   // 偵察を見送った旧保存などでは、未解放/休業の受付へ案内して進行を止めない。
-  if (!venue || !isUnlocked(venue) || isClosed(venue) || state.flags._c_station_registered) return;
-  await chooseSpot({ guide: { pin: "c_station", text: "C.STATIONで大会に登録する。", free: "参加登録（代金なし）" } });
+  if (!registrationOpen()) return;
+  const ready = state.flags._delivery_batch_started && DELIVERIES.every(d => state.flags[`_delivery_${d.charId}_done`]);
+  const text = ready ? "C.STATIONで参加登録 → 報告後に自由行動" : "C.STATIONで大会に登録する。";
+  await chooseSpot({ guide: { pin: "c_station", text, free: "参加登録（代金なし）" } });
   const owner = state;
   await visitSpot({ ...venue, cost: 0, stamina: 0 });
   if (state !== owner) return;
@@ -603,6 +610,10 @@ async function deliver({ charId, scene, text }, { guide = true, errand = false }
     save();
   }
   if (guide) {
+    if (errand && f._delivery_schedule_v2 && registrationOpen()) {
+      const next = 1 + DELIVERIES.filter(d => f[`_delivery_${d.charId}_done`]).length;
+      text = `配達 ${next}/${DELIVERIES.length}　${text}次は${next === 1 ? "EDEN" : "参加登録"}へ。`;
+    }
     const destination = await chooseSpot({ guide: { pin: charId, text, free: errand ? "配達（朝の届け物・代金なし）" : "配達（帰り道・代金なし）" } });
     if (state !== owner || destination !== charId) return false;
   }

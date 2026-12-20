@@ -27,11 +27,6 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ゴボゴボ、ゴボボ……。水タバコの呼吸音が、店内の空気に溶け込む。"
-        },
-        {
-          "speaker": "",
-          "face": "",
           "text": "シーシャラウンジtonari。この街でシーシャを吸う人間なら、たいてい名前を知っている店。",
           "shot": "room"
         },
@@ -41,13 +36,6 @@
           "text": "（バイト歴3ヶ月。常連さんの好みも、ちょっとずつ頭に入ってきた）",
           "portrait": "hajime",
           "portrait_face": "normal"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（……うん、悪くないんじゃないかな、俺）",
-          "portrait": "hajime",
-          "portrait_face": "smile"
         },
         {
           "type": "hide_portrait",
@@ -72,7 +60,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "奥まった席に、常連がいる。表情ひとつ変えない、スーツ姿の男の人。",
+          "text": "奥のいつもの席に、表情ひとつ変えないスーツ姿の常連さん。",
           "shot": "customer",
           "portrait": "salaryman"
         },
@@ -115,13 +103,6 @@
         },
         {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "（……また来てくれるといいな）",
-          "portrait": "hajime",
-          "portrait_face": "smile"
-        },
-        {
-          "speaker": "hajime",
           "face": "normal",
           "text": "（いつか俺にも、自分の店があったら。……まだ実感もないし、口に出すのは照れるけど）",
           "portrait": "hajime",
@@ -141,25 +122,15 @@
           "text": "（カウンターの高さとか、閉店前に流す曲とか。気づくと、そんなことを考えてる）"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "客の引いた時間。片付けたテーブルが、少し広く見える。"
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
-          "text": "おう、はじめ。今日もご苦労さん。……聞いたか、今の",
+          "text": "おう、はじめ。今日もご苦労さん",
           "shot": "room"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……スミさんにも、聞こえてました？"
         },
         {
           "speaker": "sumi",
           "face": "smile",
-          "text": "ああ。お前、まだ笑ってるぞ"
+          "text": "お前、まだ笑ってるぞ"
         },
         {
           "speaker": "hajime",
@@ -178,33 +149,8 @@
         },
         {
           "speaker": "hajime",
-          "face": "normal",
-          "text": "……まだ、あの人の名前も聞けてないんですけどね"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "名前なんざ、吸い終わってから聞け"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（……毎回、吸い終わってるんだけどな）"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "あの人、吸ってる間はずっとあの顔でしょう"
-        },
-        {
-          "speaker": "hajime",
           "face": "smile",
           "text": "……あれ聞くと、もう一台作りたくなるんです"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんが俺の手元を見て、カウンターを拭く手を止めた。"
         },
         {
           "type": "fx",
@@ -236,29 +182,14 @@
           "text": "うわ、急ですね……。でも、ちょっと面白いかも。tonariの名前で出るわけですよね"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "なんか、負けられないなあ"
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
           "text": "……店の名前は関係ない。出るのはお前だ"
         },
         {
           "speaker": "hajime",
-          "face": "smile",
-          "text": "それはそうですけど。（とは言っても、看板に泥は塗れないでしょ、普通）"
-        },
-        {
-          "speaker": "hajime",
           "face": "normal",
           "text": "（……そういえば、なんで俺なんだろう。この店には、スミさんがいるのに）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "スミさんは何か言いかけて、やめた。布巾を畳む音だけが、静かに響いた。"
         },
         {
           "type": "choice",
@@ -289,11 +220,6 @@
             "text": "スミさんがカウンターの下から、使い込まれたトングとボウルを出した。"
           },
           {
-            "speaker": "",
-            "face": "",
-            "text": "いつもの仕事道具が、今日は少し違って見えた。"
-          },
-          {
             "speaker": "sumi",
             "face": "normal",
             "text": "店の道具で、基礎をおさらいするぞ。葉も店のものを使え"
@@ -301,32 +227,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "基礎ですか？ 俺、いちおう3ヶ月になりますけど……"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "3ヶ月やった奴の基礎が見たいんだよ。手順を一つずつ確かめろ"
-          },
-          {
-            "speaker": "hajime",
-            "face": "sad",
-            "text": "……はい。じゃあ、いつもの手順を見てもらいます"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "カウンターに戻ると、窓の外が少し暗くなっていた。"
-          },
-          {
-            "speaker": "hajime",
-            "face": "normal",
             "text": "（大会か。……優勝、しちゃったりして）"
-          },
-          {
-            "speaker": "hajime",
-            "face": "smile",
-            "text": "（なんてね。でも、ちょっとだけ想像しちゃうんだよな）"
           },
           {
             "type": "choice",
@@ -349,11 +250,6 @@
             "speaker": "sumi",
             "face": "normal",
             "text": "地元の店のエースが揃う。KEMURIYAのなる、EDENのアダム、PEPPERMINTのみんと"
-          },
-          {
-            "speaker": "sumi",
-            "face": "normal",
-            "text": "全員、お前より場数を踏んでる"
           },
           {
             "speaker": "hajime",
@@ -386,24 +282,9 @@
             "text": "（もう出ること前提じゃないか、これ……）"
           },
           {
-            "speaker": "",
-            "face": "",
-            "text": "カウンターの灯りの下で、使い込まれた道具を見つめる。"
-          },
-          {
             "speaker": "hajime",
             "face": "smile",
             "text": "（……ま、出るからには、いいとこ見せたいよね。tonariの名前もあるわけだし）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "客席の視線を思い浮かべる。悪くない気分だった。"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "その底に、ほんの少しだけ不安が沈んでいる。大会まであと{daysLeft}日。"
           }
         ],
         "of_shop": [
@@ -413,19 +294,9 @@
             "text": "スミさん、大会に出たら、常連さんに出す一台も良くなりますかね"
           },
           {
-            "speaker": "",
-            "face": "",
-            "text": "スミさんが、少しだけ目を細めた。"
-          },
-          {
             "speaker": "sumi",
             "face": "normal",
             "text": "……それなら、まず一台作れ。話はそれからだ"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "短い返事。でも、いつもより声が柔らかかった気がした。"
           },
           {
             "speaker": "",
@@ -1342,12 +1213,6 @@
         {
           "speaker": "",
           "face": "",
-          "text": "「世界の皆さま、お待たせしましたーッ！　今、リードの選手にスポットが当たっていますッ！」",
-          "shot": "play"
-        },
-        {
-          "speaker": "",
-          "face": "",
           "text": "カメラは、調整する手元を拾う。",
           "shot": "hand"
         },
@@ -1378,19 +1243,13 @@
         {
           "speaker": "???",
           "face": "",
-          "text": "…炭の寄せ方に、何かあるのでしょうか",
+          "text": "…炭の寄せ方か。少し、戻しましょう",
           "shot": "rewind"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "男は映像を少し巻き戻し、もう一度再生した。",
-          "shot": "rewind"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "止まる少し前から、手がもう一度動き出す。",
+          "text": "巻き戻した映像の中で、手がもう一度動き出す。",
           "shot": "replay"
         },
         {
@@ -1398,12 +1257,6 @@
           "face": "",
           "text": "手がまた同じ所で止まり、客席のざわめきが歓声に変わった。",
           "shot": "loud"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "映像が、吸い出しの横顔のアップに切り替わる。",
-          "shot": "face"
         },
         {
           "speaker": "???",
@@ -1514,7 +1367,7 @@
         },
         {
           "speaker": "",
-          "text": "ドアが開き、落ち着いた雰囲気のお姉さんが店に入ってきた。",
+          "text": "ドアが開いた。いつも一人で静かに吸っていく、常連のお姉さんだ。",
           "portrait": "oneesan",
           "portrait_face": "ura_normal"
         },
@@ -1536,16 +1389,6 @@
           "speaker": "oneesan",
           "face": "ura_normal",
           "text": "こんばんは。……あ、今日はきみが作ってくれるんだ。じゃあ……"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "たまに見かける常連のお姉さんだ。いつも一人でふらっと来て、静かに吸って、静かに帰っていく。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "名前は知らない。"
         },
         {
           "speaker": "hajime",
