@@ -108,8 +108,8 @@ export function heatEffects({ up, hero, stove, judges }) {
     ], { duration: 310 });
   }
 
-  function take({ live, button }) {
-    const { phase, stamp, flashText, streak, automatic } = live.dataset;
+  function take({ live, button }, panel) {
+    const { phase, stamp, flashText, streak, automatic } = live.result;
     const just = phase === "just";
     const dropped = automatic === "true", combo = Number(streak);
     const kind = just ? "excellent" : phase === "pre" || phase === "hot" ? "good" : "miss";
@@ -133,7 +133,7 @@ export function heatEffects({ up, hero, stove, judges }) {
     stove.append(sparks);
     // 取り頃のフラッシュとは別に、自分で取ったジャストだけを祝う。
     if (just && !dropped) {
-      lights ??= lightLayer(stove, live);
+      lights ??= lightLayer(stove, panel);
       if (!lights.show(sparks, 94, 690, coalLight(combo))) burst(sparks, 9 + combo * 4, false);
     } else burst(sparks, 6, kind === "miss");
     if (!dropped) sparks.append(el("b", { text: flashText }));

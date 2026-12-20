@@ -492,7 +492,7 @@ export function preparationGauge(cs) {
 }
 
 /** 工程の見出しを切り替え、パネルを空にして返す */
-export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, presentationStep = id, lessonStep = presentationStep } = {}) {
+export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id] || hintText, presentationStep = id, lessonStep = presentationStep, directDraw = false } = {}) {
   const b = bench;
   if (b.rankLive) setBenchRankProgress(b.cs, null);
   clearComments();
@@ -526,17 +526,23 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
     attachBenchAppearance(b, b.cs);
   }
   b.worker?.footer.append(b.leaf.root);
+  // 同じ台のやり直しでも前の工程の操作を持ち越さない。
+  delete b.panel.craftStep;
+  b.panel.directCraft = portraitOnly();
+  // 初回の説明中（操作の札がまだ無い時）から吸い感だけは見せる。
+  b.panel.drawGauge = b.panel.directCraft && directDraw ? { current: drawResistance(b.cs), forecast: null } : null;
   b.panel.replaceChildren();
   b.panel.dataset.step = id;
   b.root.dataset.step = id;
   // 採点する工程に入ったら、ランクのゲージをその工程の帯（空から）に切り替える（#4567）。
   if (b.rankHud && !b.rankLive && rankGaugeStep(b)) updateBenchRank();
-  if (craftStageEnabled() && ["setup", "mix", "pack", "holes", "place", "heat"].includes(id)) {
+  const showPreheat = id === "setup" || (!b.panel.directCraft && ["mix", "pack", "holes", "place", "heat"].includes(id));
+  if (craftStageEnabled() && showPreheat) {
     const gauge = preparationGauge(b.cs);
     gauge.updateBands();
     b.panel.before(gauge.root);
   } else b.preheat?.root.remove();
-  if (["pack", "holes"].includes(presentationStep)) {
+  if (!b.panel.drawGauge && ["pack", "holes"].includes(presentationStep)) {
     b.drawGauge ??= createDrawGauge();
     b.panel.before(b.drawGauge);
     b.drawGauge.hidden = false;

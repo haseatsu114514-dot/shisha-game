@@ -193,13 +193,15 @@ await suite("portrait_live_scenes", async check => {
     const stove = page.locator(".vtc-stove");
     assert.equal(await button(page, "vt-coal-cube_charcoal").count(), 0);
     await button(page, "vt-coal-four").tap();
+    assert.equal(await page.locator("#screen .bench-panel > *").count(), 0, "no hidden stove or option grid");
     assert.equal(await stove.locator("img.vtc-c-cold[src*='heat_cube_cold']").count(), 4);
     await button(page, "vt-coal-triangle").tap();
     assert.equal(await stove.locator("img.vtc-c-cold").count(), 3);
     await button(page, "vt-coal-four").tap();
     await button(page, "vt-coal-confirm").tap();
     assert.deepEqual(await page.evaluate(() => window.craftChoices), ["closed", "four", Array(4).fill("cube_charcoal")]);
-  }, { ...options, reducedMotion: "no-preference" });
+  }, { ...options, reducedMotion: "no-preference",
+    pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 
   // 店番は、縦画面の試作と同じ画面（2026-12-02 #4639・looks/vertical/floor.js）。画面は Shadow DOM の中（Playwright の locator はそのまま届く）
   const floorOpen = (page) => page.waitForSelector('[data-test="vt-floor"]');
