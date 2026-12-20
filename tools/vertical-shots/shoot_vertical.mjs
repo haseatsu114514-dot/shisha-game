@@ -263,6 +263,33 @@ const SCENES = [
     await settle(page);
     await shoot("title-config", "タイトルの「設定」");
   } },
+  { id: "03-save-transfer", title: "引き継ぎとバックアップ・読み込みの確認", short: true, run: async (page, shoot) => {
+    // 撮影用の保存にだけ固定の日時を入れ、確認画面の日時を揃える。
+    const code = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const save = { ...core.newGame(), day: 7, phase: "daily", savedAt: Date.UTC(2026, 11, 11) };
+      localStorage.setItem(core.SAVE_KEY, JSON.stringify(save));
+      return (await import("./js/scenes/save-transfer.js")).exportSaveText();
+    });
+    const control = id => page.locator(t("sheet-" + id));
+    await page.locator(t("vt-title-save-transfer")).tap();
+    await control("save-transfer-summary").waitFor();
+    await settle(page);
+    await shoot("hub", "引き継ぎ＆バックアップ");
+    await control("save-import").tap();
+    await control("import-pick").waitFor();
+    await settle(page);
+    await shoot("import", "ファイルの読み込み");
+    await control("import-text").fill(code);
+    await control("import-go").tap();
+    await control("import-confirm").waitFor();
+    await settle(page);
+    await shoot("confirm", "読み込み前の確認");
+    await control("import-abort").tap();
+    await control("save-transfer-summary").waitFor();
+    await settle(page);
+    await shoot("cancel", "読み込みをやめて戻る");
+  } },
   { id: "04-title-gallery", title: "タイトル→ギャラリー", run: async (page, shoot) => {
     await page.locator(t("vt-title-gallery")).tap();
     await settle(page, 2000);
