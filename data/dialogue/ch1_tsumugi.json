@@ -91,7 +91,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ふと目に入ったタブレットの画面。葉の耳と煙の尾を持つ猫が、窓辺で眠っている。"
+          "text": "タブレットに小さな猫の絵が並んだ。つむぎが指で送っても、送っても、猫だ。"
         },
         {
           "type": "condition",
@@ -103,12 +103,13 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……猫です。葉っぱと煙が、ついてるだけで"
+          "spotlight": true,
+          "text": "……何枚描いても、この子は一匹です"
         },
         {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "生まれた時から、この子です"
+          "speaker": "",
+          "face": "",
+          "text": "つむぎが一枚を開いた。葉っぱの耳と煙の尾を持つ猫が、窓辺で眠っている。"
         },
         {
           "speaker": "tsumugi",
@@ -232,14 +233,14 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "取材の日にもいた子だ。……この子、猫なの？ 煙なの？"
+            "text": "取材の日の猫だ。……全部で何匹いるの？"
           }
         ],
         "cat_research_new": [
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "いつも描いてる子だ。……この子、猫なの？ 煙なの？"
+            "text": "いつもの猫だ。……全部で何匹いるの？"
           }
         ],
         "cat_before": [
@@ -1584,12 +1585,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "あ、……お店を、描いても、いいですか"
+          "text": "あ、……お店を、描いてもいいですか？ ……少し、描きました"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "絵？ いつも描いてるのとは、別の？"
+          "text": "もう描いたの？ いつもの猫の絵？"
         },
         {
           "speaker": "tsumugi",
@@ -1996,17 +1997,18 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "この隅の手かな。トング持ってるの、……これ、俺？"
+            "text": "この隅でトング持ってる手、……俺？"
           },
           {
             "speaker": "tsumugi",
-            "face": "normal",
-            "text": "……はい。全部の、隅に、います"
+            "face": "smile",
+            "spotlight": true,
+            "text": "……はじめさんの手、五十三枚ぜんぶに、います"
           },
           {
             "speaker": "",
             "face": "",
-            "text": "めくると、本当に全部の隅に、俺の手があった。少しずつ、形が違った。"
+            "text": "ぱらぱらめくると、紙の隅で俺の手が、トングを開いたり閉じたりした。"
           }
         ]
       },

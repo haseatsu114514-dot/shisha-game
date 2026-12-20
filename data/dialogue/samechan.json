@@ -186,7 +186,19 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "……今のはコロちゃんが驚いただけじゃ。王の側近たるわしは、むろん平気じゃぞ。……改めて聞く"
+          "text": "驚いたのはコロちゃんじゃ。わしは平気じゃぞ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "余は怖くない。中の手が震えているだけだ",
+          "voice": "korochan",
+          "spotlight": true
+        },
+        {
+          "speaker": "samechan",
+          "face": "surprise",
+          "text": "我が王！ 中の手などないのじゃ！"
         },
         {
           "speaker": "samechan",
@@ -263,36 +275,36 @@
           {
             "speaker": "samechan",
             "face": "excited",
-            "text": "おお、同志か！ わしはスピルバーグを心から敬っておる。見えそうで見えん、あの間がのう……"
+            "text": "おお、同志か！ スピルバーグの話を、ちょっとだけよいか？"
           },
           {
             "speaker": "samechan",
             "face": "ventriloquism",
-            "text": "側近よ、話が長い。開店前に夜が明けるぞ",
+            "text": "側近の『ちょっと』は、映画本編より長い",
             "voice": "korochan"
           },
           {
             "speaker": "samechan",
-            "face": "normal",
-            "text": "……コロちゃん。わしはまだ、そこまでは話しておらんぞ"
+            "face": "serious",
+            "text": "エンドロールを入れれば、わしのほうが短いぞ！"
           }
         ],
         "shark_scary": [
           {
             "speaker": "samechan",
             "face": "surprise",
-            "text": "怖ければ、そっと目をそらせばよいのじゃ。わしは、ほれ、画面の外の演出をたまに確かめておるだけでな"
+            "text": "サメ映画は怖いかの？ わしはもう平気じゃぞ"
           },
           {
             "speaker": "samechan",
             "face": "ventriloquism",
-            "text": "側近よ、怖い場面で顔を伏せたのは誰だ？",
+            "text": "サメが出るたび、余で目を隠すのは誰だ？",
             "voice": "korochan"
           },
           {
             "speaker": "samechan",
             "face": "surprise",
-            "text": "……コロちゃん。王が、そう人聞きの悪いことを言うでない"
+            "text": "我が王にも、最前列で見せたくての……"
           }
         ]
       }
@@ -353,23 +365,27 @@
           {
             "speaker": "samechan",
             "face": "ventriloquism",
-            "text": "勇者はじめよ、席は確保してある",
+            "text": "開店前夜、余は三十七回入店した",
             "voice": "korochan"
           },
           {
             "speaker": "samechan",
             "face": "smile",
-            "text": "こら、コロちゃん。王たる者、客を急かしてはならん"
+            "text": "『いらっしゃいませ』の練習に、ずっと付き合ってくれたのじゃ"
           },
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "じゃあ、今日はゆっくりさせてもらいます"
+            "text": "俺も、もう一回入っていいですか？"
+          },
+          {
+            "speaker": "",
+            "text": "サメちゃんがうなずいた。俺は一歩外に出て、もう一度扉を開けた。"
           },
           {
             "speaker": "samechan",
-            "face": "smile",
-            "text": "うむ、入るがよい。どんな一台を所望か、玉座に着いてから聞かせておくれ"
+            "face": "excited",
+            "text": "いらっしゃいませ、じゃ！"
           },
           {
             "speaker": "hajime",
@@ -379,7 +395,7 @@
           {
             "speaker": "samechan",
             "face": "smile",
-            "text": "うむ。炭が育つまで、ちと待っておくれ。急かすのはコロちゃんだけで十分じゃ"
+            "text": "うむ。玉座でゆるりと待っておくれ"
           },
           {
             "speaker": "",
@@ -425,23 +441,27 @@
           {
             "speaker": "samechan",
             "face": "ventriloquism",
-            "text": "勇者はじめよ、席は確保してある",
+            "text": "開店前夜、余は三十七回入店した",
             "voice": "korochan"
           },
           {
             "speaker": "samechan",
             "face": "smile",
-            "text": "こら、コロちゃん。王たる者、客を急かしてはならん"
+            "text": "『いらっしゃいませ』の練習に、ずっと付き合ってくれたのじゃ"
           },
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "じゃあ、今日はゆっくりさせてもらいます"
+            "text": "俺も、もう一回入っていいですか？"
+          },
+          {
+            "speaker": "",
+            "text": "サメちゃんがうなずいた。俺は一歩外に出て、もう一度扉を開けた。"
           },
           {
             "speaker": "samechan",
-            "face": "smile",
-            "text": "うむ、入るがよい。どんな一台を所望か、玉座に着いてから聞かせておくれ"
+            "face": "excited",
+            "text": "いらっしゃいませ、じゃ！"
           },
           {
             "speaker": "hajime",
@@ -451,7 +471,7 @@
           {
             "speaker": "samechan",
             "face": "smile",
-            "text": "うむ。炭が育つまで、ちと待っておくれ。急かすのはコロちゃんだけで十分じゃ"
+            "text": "うむ。玉座でゆるりと待っておくれ"
           },
           {
             "speaker": "",

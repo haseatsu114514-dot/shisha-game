@@ -109,22 +109,35 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "じゃあ、甘いのが吸いたいです"
-        },
-        {
-          "speaker": "adam",
-          "face": "normal",
-          "text": "ダブルアップルだ"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
           "text": "さっぱりしたいときは？"
         },
         {
           "speaker": "adam",
           "face": "smile",
-          "text": "ダブルアップルだ"
+          "text": "ダブルアップルだ。で、お前は何がいい？"
+        },
+        {
+          "type": "choice",
+          "id": "adam_first_order",
+          "prompt": "最初の一台について聞かれている",
+          "choices": [
+            {
+              "text": "甘いのが吸いたいです",
+              "next": "order_sweet"
+            },
+            {
+              "text": "さっぱりしたいです",
+              "next": "order_light"
+            },
+            {
+              "text": "変わり種、ありますか？",
+              "next": "order_strange"
+            },
+            {
+              "text": "じゃあ、ダブルアップルで",
+              "next": "order_apple"
+            }
+          ]
         },
         {
           "speaker": "",
@@ -152,19 +165,11 @@
           "text": "蒸らしの間、アダムは一言も喋らなかった。壁のメニューを二度読み終えた頃、ようやく一台が来た。"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "出されたシーシャを吸う。重い。だが、嫌な重さじゃない。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "喉の奥にずっしり響く、濃厚な甘みとアニスの香り。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "（……美味しい。濃いのに熱が刺さらないのは、あの炭の置き方か）"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_eden_first_light",
+          "next_true": "sip_light",
+          "next_false": "sip_rich"
         },
         {
           "speaker": "adam",
@@ -455,6 +460,104 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "今日は届け物です。スミさんから、これを……"
+          }
+        ],
+        "order_sweet": [
+          {
+            "speaker": "adam",
+            "face": "serious",
+            "text": "ダブルアップルだ",
+            "spotlight": true
+          },
+          {
+            "speaker": "adam",
+            "face": "smile",
+            "text": "甘さが先に来る方だ。最初のひと口を覚えておけ"
+          }
+        ],
+        "order_light": [
+          {
+            "type": "set_flag",
+            "flag": "_eden_first_light"
+          },
+          {
+            "speaker": "adam",
+            "face": "serious",
+            "text": "ダブルアップルだ",
+            "spotlight": true
+          },
+          {
+            "speaker": "adam",
+            "face": "smile",
+            "text": "ならば、後に甘さを残さぬ方だ。お前にはこちらがいい"
+          }
+        ],
+        "order_strange": [
+          {
+            "type": "set_flag",
+            "flag": "_eden_first_strange"
+          },
+          {
+            "speaker": "adam",
+            "face": "serious",
+            "text": "ダブルアップルだ",
+            "spotlight": true
+          },
+          {
+            "speaker": "adam",
+            "face": "smile",
+            "text": "最初に甘い。次に、菓子か薬かで意見が割れる"
+          }
+        ],
+        "order_apple": [
+          {
+            "type": "set_flag",
+            "flag": "_eden_first_apple"
+          },
+          {
+            "speaker": "adam",
+            "face": "serious",
+            "text": "……絞れ。ダブルアップルだけでは広すぎる",
+            "spotlight": true
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……じゃあ、銘柄はお任せします"
+          },
+          {
+            "speaker": "adam",
+            "face": "smile",
+            "text": "よかろう。俺の最初の一台と同じものを出す"
+          }
+        ],
+        "sip_light": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "出されたシーシャを吸う。ふっと甘くて、もう口の中がさっぱりしている。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（……ちゃんと注文、聞いてくれてたんだ）"
+          }
+        ],
+        "sip_rich": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "出されたシーシャを吸う。重い。だが、嫌な重さじゃない。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "喉の奥にずっしり響く、濃厚な甘みとアニスの香り。"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "（……美味しい。濃いのに熱が刺さらないのは、あの炭の置き方か）"
           }
         ]
       }
@@ -748,9 +851,11 @@
           "text": "（いつのまにか同志扱いになってる……）"
         },
         {
-          "speaker": "adam",
-          "face": "normal",
-          "text": "……お前、初めて来た日は『甘いのが吸いたい』と言ったな"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_eden_first_light",
+          "next_true": "recall_light",
+          "next_false": "recall_other"
         },
         {
           "speaker": "adam",
@@ -911,6 +1016,54 @@
         "flavor_lesson": {
           "double_apple": 1
         }
+      },
+      "branches": {
+        "recall_sweet": [
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "……お前、初めて来た日は『甘いのが吸いたい』と言ったな"
+          }
+        ],
+        "recall_light": [
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "……初めて来た日は『さっぱりしたい』だったな。今日は逆からいくぞ"
+          }
+        ],
+        "recall_strange": [
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "……初日から変わり種を探していたな。今日は薬草の方を前に出す"
+          }
+        ],
+        "recall_apple": [
+          {
+            "speaker": "adam",
+            "face": "normal",
+            "text": "……お前は初日から俺に銘柄を任せたな。今日は、熱の話だ"
+          }
+        ],
+        "recall_other": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_eden_first_strange",
+            "next_true": "recall_strange",
+            "next_false": "recall_classic"
+          }
+        ],
+        "recall_classic": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_eden_first_apple",
+            "next_true": "recall_apple",
+            "next_false": "recall_sweet"
+          }
+        ]
       }
     },
     {

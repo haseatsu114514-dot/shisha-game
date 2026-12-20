@@ -3255,12 +3255,13 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "勝負、ってことですか"
+          "text": "勝負、ってことですか？"
         },
         {
           "speaker": "naru",
           "face": "smile",
-          "text": "そう硬くなるな。まあ、俺は負ける気ねえけどな"
+          "text": "おう。困ったら俺に聞けよ。俺に勝つ方法でも",
+          "spotlight": true
         },
         {
           "speaker": "hajime",
