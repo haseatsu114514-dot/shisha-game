@@ -134,6 +134,13 @@ async function floorBoundary(mode) {
   assert.deepEqual([trained[0].floorPerks.floorMatch, trained[0].floorPerks.floorTop], [4, 4], "盤の強化が本番の店番へ渡る");
   assert.ok(trained.every(c => !c.visitor || c.visitor === "tsumugi" || c.visitor === "minto"), "来店強化でも面識・好感度・章の条件を守る");
   assert.ok(trained.filter(c => c.visitor).length > rate, "同じ60日に盤の来店強化を加えると、来る日が増える");
+  account.growth.nodes.push("M-B1", "M-B3", "M-B7");
+  for (let day = 1; day <= 60; day++) { account.day = day; await module.namespace.serveFloor(account, signal); }
+  const invited = calls.slice(-60);
+  const { calling, welcoming, deliciousLie } = invited[0].floorPerks;
+  assert.deepEqual([calling, welcoming, deliciousLie], [5, true, true]);
+  assert.ok(invited.filter(c => c.visitor).length > trained.filter(c => c.visitor).length, "みんとは通常マスに重ねて顔なじみを招く");
+  assert.ok(invited.every((c, i) => trained[i].visitor ? c.visitor === trained[i].visitor : !c.visitor || ["tsumugi", "minto"].includes(c.visitor)));
   // 第2章ではなるは来ない（店を休んで修行に出ている）。面識と好感度がそろえば、アダムは来る
   Object.assign(account, { chapter: 2, met: { tsumugi: true, naru: true, adam: true }, affinity: { tsumugi: 9, naru: 20, adam: 30 } });
   const newcomers = ["ageha", "kumicho", "kuraudo", "samechan"];

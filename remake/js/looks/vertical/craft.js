@@ -115,7 +115,7 @@ function viewFor(bench) {
 
 /**
  * 外枠のボタンを長押しのボタンにする（試作の「注ぐ」「こぼす」「刺す」）。押している間 .pressing を付け、本編の要素へ
- * pointerdown を送り、離した（指が外れた・キーを離した）時に pointerup を送る。live() は押した時の本編の要素（押せなければ null）。
+ * pointerdown を送り、離した時に pointerup を送る。live() は本編の要素か、直接操作した場合は離す関数を返す（押せなければ null）。
  */
 function holdButton(button, live, keyClick) {
   let release = null, pointer = null;
@@ -124,7 +124,7 @@ function holdButton(button, live, keyClick) {
     const target = live();
     if (!target) return;
     pointer = who;
-    release = relayPress(target);
+    release = typeof target === "function" ? target : relayPress(target);
     button.classList.add("pressing");
   };
   const end = () => {
@@ -250,7 +250,7 @@ export function createCraftScene(frame) {
   let servingArt;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
-  const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
+  const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG, sync };
 
   const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
   const armIntroTimeout = () => { clearTimeout(introTimer); introTimer = setTimeout(hideIntro, INTRO_MS * 2); };
@@ -431,7 +431,7 @@ export function createCraftScene(frame) {
     }
     const report = card.querySelector(".rc-report");
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
-    const lines = report ? [report.dataset.note].filter(Boolean)
+    const lines = report ? [report.dataset.note, report.dataset.precision].filter(Boolean)
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
@@ -476,7 +476,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
     if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el("p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el(text === report?.dataset.precision ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
   }

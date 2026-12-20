@@ -28,7 +28,7 @@ import { showHud } from "../daily/hud.js";
 import { addMoney, addStamina, applyStats, earnStat, gainAffinity, affinityLevel, visitAffinity } from "../core/stats.js";
 import { FLOOR_VENUES, floorVenuePayText } from "../daily/floor-venues.js";
 import { runVenueFloorShift } from "../daily/floor-shift.js";
-import { growthFloorPerks } from "../core/growth-effects.js";
+import { growthFloorPerks, shishaStamina } from "../core/growth-effects.js";
 import { openShop } from "../daily/shop.js";
 import { canReflect, reflectAt } from "../daily/reflection.js";
 import { consultLessons } from "../core/growth.js";
@@ -759,13 +759,14 @@ async function visitInn(io, owner, staminaGuard) {
       const bg = timeOfDay() === "night" ? "bg_dubai_inn_night" : "bg_dubai_inn_day";
       return { done: await spendCompanionTime({ read: id => readPlain(id, bg, owner) }), trial: false, companion: true };
     }
-    if (!(await staminaGuard(-16)) || state !== owner) return { done: false, trial: false };
+    const stamina = shishaStamina(owner, -16);
+    if (!(await staminaGuard(stamina)) || state !== owner) return { done: false, trial: false };
     if (!await readPlain("ch4_inn_trial_intro", "bg_dubai_inn_night", owner)) return { done: false, trial: false };
     const cs = await runFullPractice({ kind: "ch4_inn_trial", adjustments: false, note: "宿での試作", isCurrent: () => state === owner });
     if (state !== owner || !cs || cs.cancelled || !cs.pullDone && !cs.failed) return { done: false, trial: false };
     const result = innTrialResult(cs, cs.failed ? null : computeShisha(cs).craftQuality);
     owner.flags[INN_TRIAL_FLAG] = { result, feedbackRead: false, day: dubaiDay() };
-    addStamina(-16);
+    addStamina(stamina);
     save(); // 講評中のLOADでも完成した一台を作り直させない
   }
   const result = owner.flags[INN_TRIAL_FLAG].result;
@@ -787,12 +788,13 @@ async function visitRehearsal(owner, staminaGuard) {
       ] });
     if (state !== owner || !choice || choice === "cancel") return { done: false, trial: false };
     if (choice === "rest") return { done: await readInnRest(bg, owner), trial: false };
-    if (!(await staminaGuard(-16)) || state !== owner) return { done: false, trial: false };
+    const stamina = shishaStamina(owner, -16);
+    if (!(await staminaGuard(stamina)) || state !== owner) return { done: false, trial: false };
     if (!await readPlain("ch4_rehearsal_intro", bg, owner)) return { done: false, trial: false };
     const cs = await runFullPractice({ kind: "rehearsal", isCurrent: () => state === owner });
     if (state !== owner || !cs || cs.cancelled || !cs.pullDone && !cs.failed) return { done: false, trial: false };
     owner.flags[REHEARSAL_FLAG] = { result: rehearsalResult(cs, computeShisha), feedbackRead: false };
-    addStamina(-16);
+    addStamina(stamina);
     save();
   }
   const progress = owner.flags[REHEARSAL_FLAG];

@@ -2,6 +2,7 @@
 // プリクラ・フレーバーカードなど、Canvas 描画した画像を PNG で保存／共有する機能から共通で使う。
 // 外部ライブラリは使わず、ブラウザ標準 API（Canvas / Blob / File / Web Share API）だけで完結させる。
 
+export const IMAGE_DOWNLOAD_STARTED = "画像のダウンロードを開始しました";
 export const SHARE_GAME_URL = "https://haseatsu114514-dot.github.io/shisha-game/remake/";
 export const SHARE_HASHTAG = "#水煙前線";
 const X_INTENT_BASE = "https://twitter.com/intent/tweet";

@@ -337,7 +337,7 @@ assert.equal(active.cs.holes.score, 95);
 
 // リズム: 3連続→+4%、OKでコンボだけリセット（獲得済みは残る）。再開後の3連続→累積+8%、6連続→累積+12%。
 // 中周は 5.04/1.12 秒で回る。
-active = await start(null, "outer12-middle12");
+active = await start(null, "outer12-middle12", "rehearsal", {});
 for (let j = 0; j < 3; j++) await punchAt(idealAt(5.76, 12, j));
 assert(stamps.some((stamp) => stamp.text === "3 COMBO / NEXT SPEED +4%"));
 assert.equal(find("hole-feedback").dataset.combo, "3");
@@ -354,7 +354,16 @@ for (let j = 0; j < 12; j++) {
 }
 await advance(); await active.running;
 assert.equal(active.cs.holes.judges.excellent, 23);
+assert.equal(active.cs.holes.manualJusts, 23);
 assert.equal(active.cs.holes.judges.ok, 1);
+assert.equal(active.cs.holes.score, 99);
+
+// 配置を再利用しても今回のキルショットには数えない。
+const preciseFoil = active.cs.preparation.foil;
+active = await start(null, "outer12-middle12", "rehearsal", { previous: { foil: preciseFoil } }, false);
+fire("hole-reuse"); fire("hole-start"); await active.running;
+assert.equal(active.cs.holes.judges.excellent, 23);
+assert.equal(active.cs.holes.manualJusts, 0);
 assert.equal(active.cs.holes.score, 99);
 
 // 目安時間を過ぎても、未解決の目印は MISS として数え、結果へ進める。時間評価は0。
@@ -387,6 +396,7 @@ for (const template of templates.HOLE_TEMPLATES) {
   const scores = [];
   for (const level of ["good", "bad"]) {
     active = await start(level, template.id); await active.running; assert(active.cs.holes.minimumComplete);
+    assert.equal(active.cs.holes.manualJusts, 0);
     assert.equal(active.cs.holes.outer, template.counts.outer); assert.equal(active.cs.holes.middle, template.counts.middle); assert.equal(active.cs.holes.inner, template.counts.inner || 0);
     scores.push(active.cs.holes.score);
   }

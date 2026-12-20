@@ -8,6 +8,7 @@
 // tonari で夜の本編がある日（DAY4・5・10・13）は calendar が tonari を塞ぐので、実際に選べるのはその前後の日。
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
+import { shishaStamina } from "../core/growth-effects.js";
 import { addStamina } from "../core/stats.js";
 import { modal } from "../core/ui.js";
 import { play } from "../vn/engine.js";
@@ -63,7 +64,8 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
     drill = await chooseDrill({ title: "最後の部分練習", lead: "本番の前に、気になる工程だけ確かめる。能力値は増えません。", allowBack: true });
     if (state !== owner || !drill) return { used: false, exerted: false };
   }
-  if (!(await staminaGuard(-16)) || state !== owner) return { used: false, exerted: false };
+  const stamina = drill ? -16 : shishaStamina(owner, -16);
+  if (!(await staminaGuard(stamina)) || state !== owner) return { used: false, exerted: false };
   const read = async id => {
     const result = await play(id, { bg });
     return state === owner && !!result && !result.cancelled;
@@ -72,7 +74,7 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
   let result;
   if (drill) {
     // 体力は作業の前に引く（作業中の疲れの表情に出す・まかない練習と同じ）。中断なら保存せず行動にもしない。
-    addStamina(-16);
+    addStamina(stamina);
     const { runDrill } = await import("../craft/session.js");
     const tier = await runDrill(drill);
     if (state !== owner) return { used: false, exerted: false };
@@ -80,7 +82,7 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
     result = "drill";
   } else {
     if (!await read(prep.intro)) return { used: false, exerted: false };
-    addStamina(-16);
+    addStamina(stamina);
     const { runFullPractice } = await import("../craft/practice.js");
     // 基礎の確認・中間の確認は店の葉（まかない）。中間は第1章 DAY7 と同じく調整2回まで通す。
     const basics = prep.id === "basics", mid = prep.id === "midcheck";

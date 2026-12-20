@@ -73,7 +73,7 @@
       "part": "PLAYER",
       "role": "{pc:kuraudo}／黒衣の吟遊詩人",
       "color": "#b0102a",
-      "ability": "黒薔薇のフィナーレ",
+      "ability": "黒羽のフィナーレ",
       "abilityText": "魔王の前でポーズを決めるとき、判定に一度だけ＋7",
       "abilityType": "serve",
       "sheet": {
@@ -85,8 +85,8 @@
           "talk": 2,
           "nerve": 4
         },
-        "trait": "薔薇を一輪携えた、夜の歌い手。人前だと声が小さい",
-        "likes": "薔薇の香り。夜に開く花の歌"
+        "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
+        "likes": "カシスの香り。夜に開く花の歌"
       },
       "alternatives": {
         "regularb": {
@@ -239,8 +239,8 @@
           "actor": "kuraudo",
           "sheet": "kuraudo",
           "stat": "hand",
-          "label": "薔薇の花びらで、目をくらます",
-          "detail": "{pc:kuraudo}が外套を翻し、薔薇の花びらを門の前に舞わせる",
+          "label": "黒い羽を舞わせて、目をくらます",
+          "detail": "{pc:kuraudo}が外套を翻し、黒い羽を門の前に舞わせる",
           "declare": "trpg_purikura_hero_declare_twist_petal"
         }
       ]
@@ -745,7 +745,7 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "薔薇を一輪、持ってる。歌は……夜にしか歌わない"
+          "text": "黒い羽を一枚、持ってる。歌は……夜にしか歌わない"
         },
         {
           "speaker": "sai",
@@ -1148,10 +1148,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……{pc:kuraudo}が外套を翻す。薔薇の花びらで、門番の目をそらす",
+          "text": "……{pc:kuraudo}が外套を翻す。舞う黒い羽で、門番の目をそらす",
           "variants": {
             "regularb": {
-              "text": "{pc:kuraudo}が花びらを散らして、門番の気を引きます",
+              "text": "{pc:kuraudo}が黒い羽を散らして、門番の気を引きます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3648,8 +3648,8 @@
           "id": "nocturne",
           "name": "ノクターン",
           "title": "黒衣の吟遊詩人",
-          "trait": "薔薇を一輪携えた、夜の歌い手。人前だと声が小さい",
-          "likes": "薔薇の香り。夜に開く花の歌",
+          "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
+          "likes": "カシスの香り。夜に開く花の歌",
           "stats": {
             "eye": 3,
             "hand": 2,
@@ -3678,8 +3678,8 @@
           "id": "nocturne",
           "name": "ノクターン",
           "title": "黒衣の吟遊詩人",
-          "trait": "薔薇を一輪携えた、夜の歌い手。人前だと声が小さい",
-          "likes": "薔薇の香り。夜に開く花の歌",
+          "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
+          "likes": "カシスの香り。夜に開く花の歌",
           "stats": {
             "eye": 3,
             "hand": 2,

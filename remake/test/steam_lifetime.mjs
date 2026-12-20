@@ -21,7 +21,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   const nodes = new Map();
   class Node extends EventTarget {
     constructor() {
-      super(); this.style = { setProperty() {} }; this.dataset = {}; this.attrs = {}; this.inert = false;
+      super(); this.style = { setProperty(name, value) { if (name === "--reach") metrics.reach = parseFloat(value); } }; this.dataset = {}; this.attrs = {}; this.inert = false;
       const classes = new Set();
       this.classList = { contains: key => classes.has(key), add: key => classes.add(key),
         remove: (...keys) => keys.forEach(key => classes.delete(key)),
@@ -299,6 +299,76 @@ test('damage protection lasts for active play time and the board extension costs
   assert(Math.abs(progress[0] - progress[1]) < 1e-6);
 });
 
+test('Kumicho adds a full refresh, K06 stays last, Festa is once and recharge still takes eight seconds', async () => {
+  for (const skills of [[], ['K06']]) {
+    const h = await harness({ manual: true, paused: false, craft: { mode: 'tournament', chapter: 3, steamSeconds: 300 },
+      lessons: ['M-W4', 'M-S5', 'M-B6'], skills });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    const refresh = [...h.nodes.values()].find(n => n.dataset.test === 'dodge-refresh');
+    const stock = String(2 + skills.length);
+    assert.equal(refresh.dataset.remaining, stock);
+    for (let i = 0; i < 30; i++) h.advanceFrame(50);
+    h.hitNextBullet(); h.advanceFrame(50);
+    assert.equal(h.cs.steamLive.hits, 1);
+    assert.equal(refresh.dataset.remaining, stock, 'hits must not spend a charge');
+    h.key('x');
+    assert.equal(h.cs.festaRefreshUsed, true);
+    assert.equal(h.metrics.reach, Math.hypot(784, 414));
+    assert.equal(refresh.disabled, false);
+    assert.equal(refresh.dataset.cooldown, '0.0');
+    assert.doesNotMatch(refresh.attrs['aria-label'], /半分/);
+    h.key('x');
+    assert.equal(h.metrics.reach, 90, 'Kumicho adds a normal, full-radius refresh');
+    if (skills.length) {
+      assert.match(refresh.attrs['aria-label'], /最後の1回は半分/);
+      h.key('x');
+      assert.equal(h.metrics.reach, 45);
+    }
+    h.key('x');
+    assert.equal(refresh.dataset.remaining, '0');
+    assert.equal(refresh.dataset.cooldown, '8.0');
+    for (let i = 0; i < 159; i++) h.advanceFrame(50);
+    assert.equal(refresh.disabled, true);
+    h.advanceFrame(50); h.advanceFrame(50);
+    assert.equal(refresh.dataset.remaining, stock);
+    assert.equal(refresh.disabled, false);
+    h.key('x');
+    assert.equal(h.metrics.reach, 90, 'the recharged stock does not repeat Festa');
+    while (h.frames.size) h.advanceFrame(50);
+    await flush();
+    assert.equal(h.cs.steam.refreshesUsed, Number(stock) + 1);
+    h.sleeps[0].resolve(); await h.run;
+  }
+});
+
+test('Steve shortens dodge only, keeping the same opening, shot speed and selected steam time', async () => {
+  const results = [];
+  for (const lessons of [[], ['M-S5']]) {
+    const positions = [];
+    const craft = { mode: 'tournament', chapter: 3, steamSeconds: 300 };
+    const h = await harness({ manual: true, paused: false, craft, lessons,
+      onDraw(time, bullets) {
+        if (bullets?.length && time < 4) positions.push([time, bullets[0].x, bullets[0].y]);
+      } });
+    await h.startCountdown(); h.countdown.resolve(); await flush();
+    let frames = 0;
+    while (h.frames.size && frames < 260) { h.advanceFrame(50); frames++; }
+    await flush();
+    assert(positions.length > 10);
+    assert.equal(h.cs.steam.seconds, 300);
+    assert.equal(h.cs.steam.score, 100);
+    results.push({ positions, duration: frames * .05 });
+    h.sleeps[0].resolve(); await h.run;
+  }
+  assert.deepEqual(results[1].positions, results[0].positions);
+  assert(Math.abs(results[0].duration - 12) < .051);
+  assert(Math.abs(results[1].duration - 10.8) < .051);
+  assert.equal(steamTime.steamDodgeSeconds({ mode: 'tournament', steamShorten: true }, 480, true), 9);
+  assert.equal(steamTime.steamDodgeSeconds({ mode: 'practice', steamShorten: true }, 480, true), 7.2);
+  assert.equal(steamTime.steamDodgeSeconds({ mode: 'tutorial' }, 300, true),
+    steamTime.steamDodgeSeconds({ mode: 'tutorial' }, 300));
+});
+
 test('grazes and refreshes that clear bullets contribute as they happen', async () => {
   const h = await harness({ manual: true, paused: false, refreshRadius: Infinity });
   await h.startCountdown(); h.countdown.resolve(); await flush();
@@ -359,16 +429,16 @@ test('mouse and Shift precision share the per-frame speed limit', async () => {
   assertCancelled(h);
 });
 
-test('M-S7 and K21 grant calm before the dodge runs', async () => {
-  for (const [mode, lessons, skills, calm] of [
-    ['tournament', ['M-S7'], ['K21'], true],
-    ['tournament', [], ['K21'], false],
-    ['tournament', ['M-S7'], [], false],
-    ['tutorial', ['M-S7'], ['K21'], false],
+test('M-S7 has no effect during dodge, even with K21', async () => {
+  for (const [mode, lessons, skills] of [
+    ['tournament', ['M-S7'], ['K21']],
+    ['tournament', [], ['K21']],
+    ['tournament', ['M-S7'], []],
+    ['tutorial', ['M-S7'], ['K21']],
   ]) {
     const h = await harness({ craft: { mode }, lessons, skills });
     await h.startCountdown();
-    assert.equal(h.cs.dragonCalm, calm);
+    assert.equal(h.cs.dragonCalm, undefined);
     h.replaceState(); h.countdown.resolve(); await h.run;
     assertCancelled(h);
   }

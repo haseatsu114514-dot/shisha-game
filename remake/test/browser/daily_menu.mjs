@@ -2,11 +2,11 @@
 // 読むだけで保存データを変えないこと・キー操作・レシピ／チェキの戻り方・盤への入口・オートセーブ・
 // 1280×720／横持ちタッチ（844×390・568×320）で紙が舞台に収まりタブに届くことと、
 // スマホの縦持ち（390×844・320×568）は回転ガードが HUD・MENU への入力を止め、横へ戻すと同じ状態から続くこと（#2789）を確かめる。
-// DS風（2画面）は廃止した（横画面一本化）。
+// 縦専用の起動時は、縦のタブや装備の操作だけで進み、裏に横の紙面や操作を作らない（#5702）。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 import { rotateThroughGuard } from "./rotate_guard.mjs";
 
 const out = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
@@ -118,6 +118,48 @@ async function visitTabs(page, label, press) {
 }
 
 await suite("daily-menu", async (check) => {
+  await check("portrait-menu-without-hidden-tabs", async page => {
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { phase: "daily", day: 5 });
+      s.owned.push("suyaki_minto");
+      document.body.dataset.screen = "daily";
+      void (await import("./js/daily/menu.js")).openMenu({ canSave: () => false });
+    });
+    const menu = id => page.locator(t("sheet-menu-" + id));
+    const marker = page.locator("#modal > .dmenu");
+    const checkPage = async (tab, id) => {
+      await menu(id).waitFor();
+      assert.equal(await marker.getAttribute("data-tab"), tab);
+      assert.equal(await marker.evaluate(node => node.childElementCount), 0, `${id} の裏に横の紙面を作らない`);
+      assert.equal(await page.locator(t("vt-chip-tab-" + tab)).getAttribute("aria-pressed"), "true");
+    };
+    await checkPage("agenda", "agenda");
+    assert.equal(await page.locator("#stage").evaluate(node => node.getClientRects().length), 0);
+    await page.locator(t("vt-chip-tab-people")).tap();
+    await checkPage("people", "people");
+    await menu("person-sumi").tap();
+    await menu("person-detail-sumi").waitFor();
+    await page.keyboard.press("4");
+    await checkPage("status", "perks");
+    await page.keyboard.press("q");
+    await checkPage("items", "slot-bowl");
+    await menu("slot-bowl").tap();
+    await page.locator(t("sheet-opt-suyaki_minto")).tap();
+    await checkPage("items", "gear-back");
+    await page.locator(t("sheet-setup-compare")).tap();
+    await checkPage("items", "compare-details");
+    await page.keyboard.press("Escape");
+    await page.locator(t("vt-loadout-ok")).waitFor();
+    assert.equal(await page.locator(t("sheet-opt-suyaki_minto")).getAttribute("aria-pressed"), "true");
+    await page.keyboard.press("Escape");
+    await checkPage("items", "slot-bowl");
+    assert.match(await menu("slot-bowl").innerText(), /シリコンボウル/);
+    await page.keyboard.press("Escape");
+    await marker.waitFor({ state: "detached" });
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("pc-tabs-keys-readonly", async (page) => {
     await setup(page);
     assert.equal(await page.locator(t("hud-status")).count(), 0, "the pentagon status button is retired (DUI05)");

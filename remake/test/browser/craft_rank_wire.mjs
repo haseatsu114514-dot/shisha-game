@@ -252,7 +252,7 @@ await suite('craft-rank-wire', async check => {
       await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
       window.liveRank = { session, cs, water: stepWater(cs) };
     });
-    await page.locator('[data-test="water-pour"]').waitFor({ state: 'attached' });
+    await page.locator('[data-test="water-step"]').waitFor({ state: 'attached' });
     for (let i = 0; i < 5; i++) await page.evaluate(() => new Promise(requestAnimationFrame));
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable', 'no rank before the first pour');
     assert.equal(await page.locator('.vtc-rank-meter').count(), 0, '#5350: 縦画面に横ゲージは無い（染め上げが代わり）');

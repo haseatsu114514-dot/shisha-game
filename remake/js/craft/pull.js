@@ -1,4 +1,3 @@
-import { startNaruFinish, recordNaruFinish } from "../core/naru-finish.js";
 import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
 import { audienceFor } from "./audience.js";
@@ -34,7 +33,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap } from "./flavor-life.js";
+import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { captureImpression, mixFinishLine } from "./mix-impression.js";
@@ -198,7 +197,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const label = z.id === "keep" ? at === .5 ? "キープ・維持" : at < .5 ? "キープ左・微減" : "キープ右・微増" : z.label;
     return { at, z, label, delta: pullDelta(z, at) };
   });
-  if (mode.store === "pull" && !cs.pullDone) startNaruFinish(cs, growthLesson(state, "M-W3"));
   const context=craftContext(cs);
   // 吸い出しを終える操作は、練習・チュートリアルでも「提供する」（2026-11-12 オーナー）。
   // 吸い切りの案内文も必ずこの実ラベルを指すよう、ボタンと同じ値から文言を作る。
@@ -294,7 +292,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const wobble = () => wobbleSize * Math.sin(elapsed * 1.7 + wobblePhase);
 
   // ---- 画面
-  const thermometer = buildThermometer({ cs, finishGuide: mode.store === "pull", attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
+  const thermometer = buildThermometer({ cs, attackGuide: attacking, coldLimit: mode.drift ? COLD_OUT : null, height: 360, width: 64 });
   // SVGの縦横比を保ち、針・リングを同じ中心で回す。
   const id = ++dials;
   const rainbowId = `pull-rainbow-${id}`;
@@ -559,7 +557,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const fail = (kind) => {
     if (failed) return true;
     if (useGrowthInsurance(state,cs,kind)) {
-      if (kind === "leaf") { Object.assign(cs.leaf,{hp:1,burn:0,dmg:10,steps:10}); bands=temperatureBands(cs);ideal=bands.ideal;setBenchLeaf(cs); }
+      if (kind === "leaf") {
+        restoreLeafForInsurance(cs.leaf);
+        bands = temperatureBands(cs); ideal = bands.ideal;
+        setBenchLeaf(cs);
+      }
       else { coreTemp = T = kind === "burnt" ? DANGER_TEMP-.02 : COLD_OUT+.06;setBenchTemperature(cs,T); }
       drawStatus.textContent = "一度だけ、取り返しのつくところで手を止めた";
       reactAudience(cs,"good",{force:true});render();return false;
@@ -841,14 +843,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return { ...result, attackBand, attack, score };
   };
   let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
-  const publishDrawRank = (progress, { pulse = true, miss = false, previewScore = null } = {}) => {
+  const publishDrawRank = (progress, { pulse = true, miss = false, rankMiss = miss, previewScore = null } = {}) => {
     if (mode.drift && !cs.careRound) return;
     const score = previewScore ?? evaluatePull().score;
     if (previewScore === null) { rankProgress = progress; rankScore = score; }
     rankAt = gameClock.now();
     const live = mode.drift ? { step: `care${cs.careRound}`, score, progress }
       : { step: "shisha", pull: { score, temp: T, pulls, rankBonus }, progress };
-    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss, drawing: previewScore !== null });
+    setBenchRankProgress(cs, live, { pulse: pulse && !miss, miss, rankMiss, drawing: previewScore !== null });
   };
   // 熱管理は吸っていない間も温度が動く。最後の一口の評価のまま止めると、整え終えた瞬間に
   // ランクが跳ねるので、温度の評価が変わったら追いかける（#4567）。
@@ -984,23 +986,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS,
       } }));
       if (isJust) justs++;
-      // 授業 M-S7「龍の煙」: 吸い出しのジャスト3連続で龍の煙を見せる。
-      if (mode.store === "pull" && !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21") && (cs.dragonStreak || 0) < LESSON_TUNING.dragonStreak) {
-        cs.dragonStreak = isJust ? (cs.dragonStreak || 0) + 1 : 0;
-        if (cs.dragonStreak >= LESSON_TUNING.dragonStreak) {
-          drawStatus.textContent = "龍が昇る。場が静まった";
-          reactAudience(cs, "good", { text: "煙の輪が龍になって昇る。見ている人が静まった", force: true });
-          // 画面を覆う motions の dragonSmoke は操作を止めるので使わず、吸い出し欄の上で金縁の大きな輪を昇らせる。
-          const dragon = el("i", { "aria-hidden": "true", dataset: { test: "pull-dragon-smoke" }, style: {
-            position: "absolute", left: "40%", top: "35%", width: "120px", height: "120px", border: "4px solid #f6dcaf", borderRadius: "50%", pointerEvents: "none", filter: "blur(1px)",
-          } });
-          play.append(dragon);
-          // 金色がかった大きな煙の輪を、はじめの口元から吹く。煙で描けたら、線の輪は見せない（検査の目印として残す）
-          if (smokeRing(dragon, { color: "#f6dcaf", big: true })) dragon.style.visibility = "hidden";
-          const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-          dragon.animate(calm ? [{opacity:.9},{opacity:0}] : [{opacity:.9,transform:"scale(.5)"},{opacity:0,transform:"translateY(-120px) scale(1.8)"}], {duration:calm?400:1600}).finished.then(()=>dragon.remove(),()=>dragon.remove());
-        }
-      }
       if (critical) { criticals++; drawStatus.textContent = "会心の一服"; }
       if (runawayLanding) {
         if (cs.leaf.hp <= 0) { fail("leaf"); return; }
@@ -1039,7 +1024,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         advice = atIdeal ? `いい温度だ。「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ。温度を見て「${serveBtnLabel}」か、もう一口だ`;
         play.dataset.lessonAdvice = advice;
       }
-      reactAudience(cs, runawayLanding ? "bad" : atIdeal ? "good" : Math.abs(T - center) > Math.abs(before - center) ? "bad" : "good",
+      const missedTarget = runawayLanding || (!atIdeal && Math.abs(T - center) > Math.abs(before - center));
+      reactAudience(cs, missedTarget ? "bad" : "good",
         { text: runawayLanding ? "暴走マスで温度が乱れ、葉が傷んだ" : advice, force: runawayLanding || !!advice });
       thermometer.pop(runawayLanding ? "!" : z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
@@ -1048,7 +1034,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
-      publishDrawRank(nextProgress, { miss: overdone });
+      // 口数の減点や温度を外した一口も、ランクが実際に下がるときだけヌールの対象。
+      publishDrawRank(nextProgress, { miss: overdone, rankMiss: overdone || missedTarget || (!mode.drift && pulls > 2) });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -1348,7 +1335,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.failed = failed;
     scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, 0);
     if (failed === "burnt") cs.burnt = true;
-    if (mode.store === "pull") { cs.pullDone = true; recordNaruFinish(cs, bands, { automatic: !!autoSkill() }); refreshBench(); }
+    if (mode.store === "pull") { cs.pullDone = true; refreshBench(); }
     tickerSay(text.ticker);
     const summary = [review?.()].filter(Boolean);
     await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`], holdUntilExit: holdFailedResult });
@@ -1358,6 +1345,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let { inZone, optimal, attackBand, attack, score, thermal } = evaluatePull();
   const tasteCard = actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
+  cs[mode.store].manualJusts = auto ? 0 : justs;
   if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {
     cs.pull.rankBonus = rankBonus;
@@ -1376,9 +1364,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   score = settleGrowthPhase(state, cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, cs[mode.store], justs > 0);
   scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, score, mode.title);
   if (mode.store === "pull") {
+    // 失敗・中断はここに来ない。初回の提供を確定したときだけ記録し、後の調整や再採点では判定し直さない。
+    if (!cs.pullDone && !cs.failed && !tutorial && cs.mode !== "drill" && !auto
+        && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7")) cs.pull.dragonSmoke = true;
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
-    const naruFinished = recordNaruFinish(cs, bands, { automatic: !!autoSkill() });
     refreshBench();
     tickerSay(attack ? "パッキー「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "パッキー「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "パッキー「おっと、ちょっと温度が怪しいか〜！？」");
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
@@ -1392,9 +1382,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     await resultCard(panel, {
       title: context.title,
       // 攻めの帯の上積み（桜井式）は、畳まれた「詳しく見る」ではなくカードの表に出す（#095 ほめてやれ）。
-      summary: [context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
+      summary: [cs.pull.dragonSmoke && `龍の煙・総合評価 +${LESSON_TUNING.dragonFinish}`,
+        context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
-        ...(naruFinished ? ["焼き際を見極めた。仕上げの評価に小さな手応え"] : []),
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         `${pulls}回吸った`,

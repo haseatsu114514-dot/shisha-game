@@ -18,6 +18,7 @@ const noop = () => {};
 const reset = () => { current = fresh(); stateModule.setExport('state', current); choices = []; playing = []; messages.length = 0;
   notices.length = 0; modals.length = 0; saved = 0; scenes = []; onModal = onPlay = null; };
 const values = {
+  shishaStamina: (await import('../js/core/growth-effects.js')).shishaStamina,
   DB, save: () => saved++, timeOfDay: () => current.slot ? 'night' : 'day', sceneBg: ref => ({ url: ref }),
   modal: async data => { modals.push(data); onModal?.(); return choices.shift(); }, setBg: async () => {},
   toast: text => notices.push(text), play: async id => { scenes.push(id); onPlay?.(); return playing.length ? playing.shift() : {}; },
@@ -181,6 +182,18 @@ assert.equal(done.used, true); assert.equal(current.money, 1000 + entry.payout);
 assert.equal(current.kujiTickets, 10); assert.equal(current.stamina, 86);
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000 + entry.payout);
+
+// 肩の力を抜いて。地図・注意・確定は同じ値。つむぎに任せる場合はこれまでどおり体力を使わない。
+reset(); ({ entry } = reserve()); current.day++;
+current.growth = { nodes: ['M-B5'] };
+const ownJob = C.chapterFiveCateringSpot();
+assert.equal(ownJob.stamina, M.CATERING_STAMINA * .85);
+choices = ['go', entry.options.findIndex(o => o.fit === 'best')];
+const receipt = await C.performCateringSpot(ownJob, { staminaGuard: async cost => { assert.equal(cost, ownJob.stamina); return true; } });
+assert(receipt.used);
+assert.equal(current.stamina, 100 + ownJob.stamina);
+assert.equal(current.money, 1000 + entry.payout);
+assert.equal(current.kujiTickets, 10);
 
 reset(); reserve(); current.day++;
 const abandoned = current;

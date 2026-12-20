@@ -16,13 +16,22 @@ const introductions = new WeakSet();
 const stamp = game => `${game.chapter}:${game.day}:${game.slot}`;
 export const cinemaSpot = () => cinemaChapterOpen(state) ? CINEMA : null;
 
+/** 紹介の前に、来店の記録を書き始めてもよいか確かめる。 */
+export async function prepareCinemaIntroduction(signal) {
+  const owner = state, before = stamp(owner);
+  const loaded = await withScenePreparation(loadCinemaDialogue().then(() => true, () => false));
+  if (state !== owner || stamp(state) !== before || signal?.aborted || isPlaying()) return false;
+  if (loaded && DB.dialogues[CINEMA_INTRO]?.lines?.length) return true;
+  toast("映画館の話を読み込めませんでした。もう一度お試しください。");
+  return false;
+}
+
 /** 読了結果だけを返す。解放flag・料金・行動の確定は自主訪問callerに一緒に任せる。 */
 export async function readCinemaIntroduction({ signal = null } = {}) {
   if (!cinemaIntroductionDue(state) || signal?.aborted || isPlaying() || introductions.has(state)) return false;
   const owner = state;
-  await loadCinemaDialogue();
-  if (state !== owner || !cinemaIntroductionDue(state) || signal?.aborted || isPlaying() || introductions.has(state)
-    || !DB.dialogues[CINEMA_INTRO]?.lines?.length) return false;
+  if (!await prepareCinemaIntroduction(signal) || state !== owner || !cinemaIntroductionDue(state)
+    || signal?.aborted || isPlaying() || introductions.has(state)) return false;
   const before = stamp(owner);
   introductions.add(owner);
   try {
@@ -48,24 +57,22 @@ export async function visitCinema({ signal = null } = {}) {
     && state.phase === "daily" && !signal?.aborted;
   if (state.flags._cinema_visit === visitStamp || state.visitedDay.rojiura_cinema === state.day
     || spendableMoney(state) < CINEMA.cost) return false;
-  await loadCinemaDialogue();
-  if (!current() || isPlaying() || active.has(state)
-    || state.flags._cinema_visit === visitStamp || state.visitedDay.rojiura_cinema === state.day
-    || spendableMoney(state) < CINEMA.cost) return false;
-  const lineup = cinemaLineup(state);
-  if (!lineup.length || lineup.some(item => !DB.dialogues[item.scene]?.lines?.length)) return false;
-  DB.dialogues[CINEMA_SELECT] = buildCinemaSelectDialogue(state);
-  // 客席は1枚（スクリーンを切り抜いたドット絵）。選ぶ間は暗いスクリーン、上映は台本の screen 行で場面を映す。
+  // 選ぶ間に必要なのは客席だけ。作品の絵は選択後、台本の screen 行で読む。
   const lobby = sceneBg(CINEMA.bg, "day").url;
   if (!lobby) return false;
   active.add(owner);
   try {
-    // 未登録・読込失敗でも課金しない。候補原画を自動採用して回避しない。
-    if (!await withScenePreparation(imageReady(lobby, 4000))) {
-      if (current()) toast("上映を始められませんでした。街へ戻ります");
+    const ready = await withScenePreparation(Promise.all([
+      loadCinemaDialogue(), imageReady(lobby, 4000),
+    ]).then(([, imageLoaded]) => imageLoaded, () => false));
+    if (!current() || isPlaying() || !cinemaDiscovered(state) || state.flags._cinema_visit === visitStamp
+      || state.visitedDay.rojiura_cinema === state.day || spendableMoney(state) < CINEMA.cost) return false;
+    const lineup = cinemaLineup(state);
+    if (!ready || !lineup.length || lineup.some(item => !DB.dialogues[item.scene]?.lines?.length)) {
+      toast("上映を始められませんでした。街へ戻ります");
       return false;
     }
-    if (!current()) return false;
+    DB.dialogues[CINEMA_SELECT] = buildCinemaSelectDialogue(state);
     refreshPlaceCue("rojiura_cinema");
     const result = await play(CINEMA_SELECT, { bg: CINEMA.bg, signal, growthScene: true });
     if (!current() || !result || result.cancelled || !cinemaDiscovered(state)

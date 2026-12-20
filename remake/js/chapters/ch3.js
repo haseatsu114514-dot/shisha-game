@@ -852,7 +852,8 @@ async function visitClub(owner) {
   if (!current(owner)) return false;
   hud(owner);
   const controller = owner.controller = new AbortController();
-  try { return await club.visitDjClub({ signal: controller.signal, isCurrent: () => current(owner) }); }
+  // 旧行程の自由時間カードでは、何セット遊んでも同じカードに戻る。
+  try { return await club.visitDjClub({ usesAction: false, signal: controller.signal, isCurrent: () => current(owner) }); }
   finally { if (owner.controller === controller) owner.controller = null; }
 }
 
