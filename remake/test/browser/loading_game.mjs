@@ -324,15 +324,23 @@ await check("flavor-advances-ten-seconds-after-ready", async page => {
   assert.equal(await page.evaluate(() => window.run), "prepared");
   assert.deepEqual(await flavorHistory(page), [id]);
 }, { mode: "always", viewport: { width: 320, height: 568 }, touch: true, entry: preview });
+// 縦専用では短い通知も縦の幕に出る。旧舞台の通知や全面のゲートは重ねない。
+const noticeLine = page => page.locator('[data-test="vt-cover-text"] .vt-cover-line');
+async function checkNoticeClosed(page) {
+  assert(await page.evaluate(async () => (await import("./js/core/portrait-cover.js")).portraitCover()?.kind !== "loading"));
+  await noticeLine(page).waitFor({ state: "hidden" });
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+}
 await check("scene-waits-stay-compact", async page => {
   await openTitle(page);
   const wait = await page.evaluate(async () => {
     const [{ loadingNotice }, { withLoadingNotice }] = await Promise.all([import("./js/core/ui.js"), import("./js/core/module-loading.js")]);
-    const seen = { small: 0, full: 0 };
+    const seen = { small: 0, full: 0, legacy: 0 };
     const observer = new MutationObserver(records => {
       for (const { addedNodes } of records) for (const node of addedNodes) {
         if (node.matches?.(".loading-gate")) seen.full++;
-        if (node.matches?.(".vn-loading")) seen.small++;
+        if (node.matches?.(".vn-loading")) seen.legacy++;
+        if (node.matches?.(".vt-cover-line") && node.textContent === "場面を準備しています…") seen.small++;
       }
     });
     observer.observe(document.body, { subtree: true, childList: true });
@@ -342,7 +350,10 @@ await check("scene-waits-stay-compact", async page => {
     observer.disconnect();
     return { quick, seen, result, gone: !document.querySelector(".vn-loading") };
   });
-  assert.deepEqual(wait, { quick: { small: 0, full: 0 }, seen: { small: 1, full: 0 }, result: "prepared", gone: true });
+  assert.deepEqual(wait, {
+    quick: { small: 0, full: 0, legacy: 0 }, seen: { small: 1, full: 0, legacy: 0 }, result: "prepared", gone: true,
+  });
+  await checkNoticeClosed(page);
   // A failed wait closes the screen without holding the reader, and the failure reaches the caller.
   const failure = await page.evaluate(async () => {
     const [{ loadingNotice }, { withLoadingNotice }] = await Promise.all([import("./js/core/ui.js"), import("./js/core/module-loading.js")]);
@@ -356,16 +367,19 @@ await check("scene-waits-stay-compact", async page => {
     return { message, ready, closed: !document.querySelector(".loading-gate, .vn-loading") };
   });
   assert.deepEqual(failure, { message: "offline", ready: false, closed: true });
+  await checkNoticeClosed(page);
   // The gallery's picture wait (not a change of scene) keeps the small inline notice.
-  const inline = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     const { loadingNotice } = await import("./js/core/ui.js");
     const notice = loadingNotice("画像を読み込んでいます…", { inline: true });
     notice.onShow();
-    const small = !!document.querySelector(".vn-loading[data-test='module-loading']") && !document.querySelector(".loading-gate");
-    notice.onHide();
-    return small && !document.querySelector(".vn-loading");
+    window.hidePictureNotice = () => notice.onHide();
   });
-  assert.equal(inline, true);
+  await noticeLine(page).waitFor();
+  assert.equal(await noticeLine(page).innerText(), "画像を読み込んでいます…");
+  assert.equal(await page.locator(".loading-gate, .vn-loading").count(), 0);
+  await page.evaluate(() => window.hidePictureNotice());
+  await checkNoticeClosed(page);
 }, { mode: "always" });
 await check("scene-assets-use-only-a-compact-notice", async page => {
   const quickNotices = await page.evaluate(async () => {
@@ -478,12 +492,14 @@ await check("automated-boot-stays-plain", async page => {
   assert.equal(await flavorHistory(page), null, "No flavor presentation recorded for automated browsers");
   await page.locator("#boot").waitFor({ state: "detached" });
   assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_loading_comics_read")), null, "No comic was shown or recorded");
-  // The old small notice and the old chapter wait stay for the existing checks.
+  // 自動起動でも短い待ちの案内だけは縦画面に出る。
   const old = await page.evaluate(async () => {
     const [{ loadingNotice, withChapterLoading }, { withLoadingNotice }] = await Promise.all([import("./js/core/ui.js"), import("./js/core/module-loading.js")]);
     const wait = withLoadingNotice(new Promise(resolve => setTimeout(resolve, 800)), loadingNotice("場面を準備しています…"));
     await new Promise(resolve => setTimeout(resolve, 600));
-    const small = !!document.querySelector(".vn-loading[data-test='module-loading']") && !document.querySelector(".loading-gate");
+    const line = document.querySelector('[data-test="vt-cover-text"] .vt-cover-line');
+    const small = line?.textContent === "場面を準備しています…" && line.getClientRects().length > 0
+      && !document.querySelector(".loading-gate, .vn-loading");
     await wait;
     let gate = false;
     const observer = new MutationObserver(() => { if (document.querySelector(".loading-gate")) gate = true; });
@@ -493,6 +509,7 @@ await check("automated-boot-stays-plain", async page => {
     return { small, gone: !document.querySelector(".vn-loading"), value, gate };
   });
   assert.deepEqual(old, { small: true, gone: true, value: 5, gate: false });
+  await checkNoticeClosed(page);
 });
 await check("config-has-no-loading-comic-preference", async page => {
   // #4821: 設定「ロード画面の漫画」は廃止。フレーバー版でも復活させない。
