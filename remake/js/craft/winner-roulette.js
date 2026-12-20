@@ -39,7 +39,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel }, ev
   const screen = el("div.count-screen.ts-count.is-counting.rf", {
     dataset: { test: "result-count", reveal: "ready", kind: duel ? "duel" : runoff ? "runoff" : "tournament", slots, players: count },
   }, [
-    el("header.rf-head", [el("small", { text: eventName }), el("h1", { text: duel ? "勝者発表" : runoff ? "決選ルーレット" : "優勝発表" })]),
+    el("header.rf-head", [el("small", { text: eventName }), el("h1", { text: runoff ? "決選ルーレット" : duel ? "勝者発表" : "優勝発表" })]),
     el("div.rf-rim", { "aria-hidden": "true" }, [disc, hub, el("i.rf-pointer")]),
     banner, skip,
   ]);

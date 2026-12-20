@@ -835,21 +835,29 @@ await suite("ch1-tournament", async check => {
     isMobile: true, hasTouch: true, reducedMotion: mode === "still" ? "reduce" : "no-preference",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
-  // なるとの本編勝負と地図の通常戦は確定した勝者だけを発表する。失敗・引き分けなら勝者を作らない。
+  // 本編のなる戦の引き分け・旧記録・失敗は発表しない。地図の常連投票は同数も決選で決める。
   for (const small of [true, false]) await check(`duel-wheel-${small ? "touch" : "still"}`, async page => {
     const saved = await page.evaluate(async small => {
       const core = await import("./js/core/state.js"), map = await import("./js/daily/rival-battle.js");
       const { playDuelResult } = await import("./js/chapters/battle-versus.js");
+      const { judgeNaruMatch, NARU_MATCH_BASELINE } = await import("./js/chapters/naru-match.js");
       core.newGame();
       const before = JSON.stringify(core.state), current = () => true;
       const craft = score => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
+      for (const diff of [-3, 0, 3]) {
+        const story = judgeNaruMatch(craft(NARU_MATCH_BASELINE.total + diff));
+        if (story.result !== "draw") throw Error("本編のなる戦の引き分け判定が変化");
+        await playDuelResult("naru", story, current);
+      }
       for (const who of Object.keys(map.RIVAL_BATTLE_BASE)) {
         for (const diff of [-3, 0, 3]) {
           const score = map.rivalBaseline(who) + diff;
           const m = map.judgeRivalBattle(craft(score), { craftQuality: score }, who);
-          if (m.result !== "draw") throw Error("引き分けの判定が変化");
-          await playDuelResult(who, m, current);
+          const { hajime, rival, abstain } = m.counts;
+          if (abstain < 2 || m.runoff !== (hajime === rival) || !["win", "lose"].includes(m.result)
+            || (!m.runoff && (m.result === "win") !== (hajime > rival))) throw Error(`常連投票の決着が不正: ${who}`);
         }
+        await playDuelResult(who, { result: "draw" }, current);
         await playDuelResult(who, map.judgeRivalBattle({ failed: true }, null, who), current);
         await playDuelResult(who, { result: "win" }, () => false);
         if (document.querySelector(".rf")) throw Error("勝者のない試合で発表画面を表示");
@@ -866,6 +874,7 @@ await suite("ch1-tournament", async check => {
     }
     await page.locator('.rf[data-reveal="winner"]').waitFor();
     assert.equal(await wheel.locator(".rf-hit").getAttribute("data-id"), saved.winner);
+    assert.equal(await wheel.locator("h1").innerText(), "勝者発表");
     assert.equal(await wheel.locator(".rf-banner span").innerText(), "勝者");
     for (const id of [saved.who, "hajime"]) assert.equal(await wheel.locator(`.rf-seat[data-id="${id}"]`).count(), 4);
     await wheel.locator("img").evaluateAll(images => Promise.all(images.map(i => i.decode())));
@@ -873,6 +882,26 @@ await suite("ch1-tournament", async check => {
     await page.touchscreen.tap(140, 215);
     await page.evaluate(() => window.duelResult);
     assert.equal(await wheel.count(), 0);
+
+    const tied = await page.evaluate(async small => {
+      const { judgeRivalBattle } = await import("./js/daily/rival-battle.js");
+      const { playDuelResult } = await import("./js/chapters/battle-versus.js");
+      const state = { chapter: 1, day: 8, growth: { level: 5 }, weatherSeed: 1234 };
+      const cs = { holes: { score: 80 }, heat: { score: 80 }, careHistory: [{ score: 80 }, { score: 80 }],
+        pull: { impression: { sweetness: small ? 1 : 4.5 } } };
+      const m = judgeRivalBattle(cs, { craftQuality: 80, drawFeel: small ? "軽い" : "普通" }, "naru", state);
+      window.duelResult = playDuelResult("naru", m, () => true).then(() => m);
+      return m;
+    }, small);
+    assert.equal(tied.runoff, true);
+    assert.deepEqual(tied.counts, small ? { hajime: 1, rival: 1, abstain: 1 } : { hajime: 0, rival: 0, abstain: 3 });
+    if (small) await wheel.locator(".rf-skip").tap();
+    await page.locator('.rf[data-reveal="winner"]').waitFor();
+    assert.equal(await wheel.locator("h1").innerText(), "決選ルーレット");
+    assert.equal(await wheel.locator(".rf-hit").getAttribute("data-id"), tied.result === "win" ? "hajime" : "naru");
+    await capture(page, `duel-runoff-${small ? "touch" : "still"}`);
+    await wheel.tap();
+    assert.deepEqual(await page.evaluate(() => window.duelResult), tied);
     assert.equal(await page.evaluate(async () => JSON.stringify((await import("./js/core/state.js")).state)), saved.before);
   }, { viewport: small ? { width: 320, height: 568 } : { width: 390, height: 844 },
     isMobile: true, hasTouch: true, reducedMotion: small ? "no-preference" : "reduce",
