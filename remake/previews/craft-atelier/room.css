@@ -23,6 +23,12 @@
   cursor: pointer;
 }
 #chapters::after { content:""; display: inline-block; margin: 0 0 .22em .68em; width: .42em; height: .42em; border: solid #e8bb7d; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* 完成演出では「次へ」で工程一覧に戻る。上の題字と右上のランクを隠さない。 */
+body:has(.vtc-result:not([hidden]) .vtc-serve) #chapters { display: none; }
+@media (max-width: 360px), (max-height: 660px) {
+  #chapters { padding-inline: 6px; }
+  #chapters::after { margin-left: .35em; }
+}
 #room {
   margin: auto; padding: 15px 22px 20px; width: min(92vw, 400px); max-height: 92dvh;
   overflow-y: auto; box-sizing: border-box; border-radius: 5px;
