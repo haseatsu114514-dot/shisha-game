@@ -1604,7 +1604,20 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       shortcut, name: shortcut.label, preview: shortcut.sub || "", tag: shortcut.tag, test: `lime-shortcut-${shortcut.id}`,
       run: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
     });
-    if (!senders.length) ui.tip("まだトークはない");
+    if (!senders.length) {
+      // トークが0件でも交換済みの人数は出す（#5878）。数え方は交換演出（motions/lime.js の earlierFriends）と同じ:
+      // 連絡先＋交換フラグの重複なし、私用のみんとは別アカウントで1人分。
+      const friends = new Set(state.contacts || []);
+      for (const [flag, on] of Object.entries(state.flags || {})) {
+        const m = on && /^_lime_contact_(.+)$/.exec(flag);
+        if (m) friends.add(m[1]);
+      }
+      const count = friends.size + (state.flags?._lime_exchange_shown_minto_private ? 1 : 0);
+      if (count) {
+        ui.tip(`友だち${count}人｜まだトークはありません`, "lime-empty-friends");
+        ui.tip("友だちはMENU → 人間関係で確認できます", "lime-empty-guide");
+      } else ui.tip("まだトークはない");
+    }
     for (const sender of senders) {
       const items = thread(sender);
       const last = items.at(-1);

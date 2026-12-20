@@ -453,7 +453,7 @@ async function day1Errands() {
     save();
   }
   if (!f._errand_naru_visited) {
-    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に。", free: "偵察（一服の代金は店持ち）" } }) !== "naru") {
+    while (await chooseSpot({ guide: { pin: "naru", text: "KEMURIYAへ偵察に（一服は店持ち）", free: "偵察（一服の代金は店持ち）" } }) !== "naru") {
       if (state !== owner) return;
     }
     if (state !== owner) return;
