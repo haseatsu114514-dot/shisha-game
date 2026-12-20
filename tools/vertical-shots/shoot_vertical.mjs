@@ -92,7 +92,8 @@ const typed = (page) => page.waitForFunction(() => document.querySelector(
 async function settle(page, ms = 800) {
   await page.evaluate(async () => {
     await document.fonts?.ready;
-    const pending = [...document.images].filter((img) => !img.complete);
+    // 仮想時計を止めている間はページ内の setTimeout も止まる。画面外の遅延読み込みは待たない。
+    const pending = [...document.images].filter(img => !img.complete && (img.loading !== "lazy" || img.getClientRects().length));
     await Promise.all(pending.map((img) => new Promise((resolve) => {
       img.addEventListener("load", resolve, { once: true });
       img.addEventListener("error", resolve, { once: true });
@@ -204,11 +205,23 @@ async function finishSpots(page, fixed = false) {
   if (fixed) {
     await pauseClock(page);
     await page.locator(t("vt-craft-tut-go")).evaluate(node => node.click());
-    await runUntil(page, () => !!document.querySelector(".countdown"));
-    await runUntil(page, () => !document.querySelector(".countdown"));
+    await runUntil(page, () => !!(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+    await runUntil(page, () => !(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
     await page.clock.runFor(400);
   } else await page.locator(t("vt-craft-tut-go")).tap();
   await tut.waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
+}
+// 自動操作は結果を120msで閉じるため、両方の描画方式で「次へ」を同じ状態にして撮る。
+async function holdCraftResult(page) {
+  await page.evaluate(() => {
+    const wait = setInterval(() => {
+      const result = document.querySelector(".bench-panel")?.craftResult || document.querySelector(".result-card .rc-next");
+      if (result) {
+        result.disabled = true;
+        clearInterval(wait);
+      }
+    }, 10);
+  });
 }
 const craftError = (page) => page.evaluate(() => window.vtCraftError || "");
 
@@ -833,12 +846,19 @@ const SCENES = [
     { id: "28-craft-pull", step: "pull", label: "吸い出し", module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } }, short: true },
     { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
   ].map((c) => ({ id: c.id, title: `シーシャ作り：${c.label}`, short: !!c.short, run: async (page, shoot) => {
+    // 炭の数は導入時の拡縮を止め、説明後に3個を選び直して数字の描画をそろえる。
+    if (FIXED && c.step === "coal-count") await page.emulateMedia({ reducedMotion: "reduce" });
     await runCraftStep(page, c);
     await waitScene(page, "craft", 40000);
     if (await spotShown(page)) {
       await settle(page, 900);
       await shoot(`${c.step}-guide`, `${c.label}：初回の説明（スミさんのスポットライト1段目）`);
       await finishSpots(page, FIXED && timedScenes.has(c.id));
+    }
+    if (FIXED && c.step === "coal-count") {
+      const choice = page.locator(t("vt-coal-triangle"));
+      await choice.tap();
+      await page.locator(t("vt-coal-triangle") + '[aria-pressed="true"]').waitFor();
     }
     await settle(page, 1200);
     if (c.step === "heat") {
@@ -861,18 +881,12 @@ const SCENES = [
     await settle(page);
     await shoot("redo", "前回の穴を使い、外周の1穴だけ開け直す");
   } },
-  { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", run: async (page, shoot) => {
-    // 結果の札は自動運転だと120msで自動で閉じてしまうので、「次へ」ボタンを無効化して表示を保つ（中身は本物）
-    await page.evaluate(() => {
-      window.__holdCard = setInterval(() => {
-        const btn = document.querySelector(".result-card .rc-next");
-        if (btn) btn.disabled = true;
-      }, 10);
-    });
+  { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", short: true, run: async (page, shoot) => {
+    await holdCraftResult(page);
     if (FIXED && SEED) await page.evaluate(seedScript, 20261211);
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", auto: "good", setup: { foilOptIn: true } });
     if (FIXED) {
-      await page.locator(".countdown").waitFor({ state: "attached" });
+      await page.waitForFunction(() => document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown);
       await pauseClock(page);
       await runUntil(page, () => !!document.querySelector('[data-test="vt-craft-result"]:not([hidden])'));
       await page.clock.runFor(1500);
@@ -881,11 +895,10 @@ const SCENES = [
     await settle(page, 1500);
     await shoot("result-holes", "穴あけを終えた結果の札");
   } },
-  { id: "31-craft-result-pull", title: "シーシャ作り：吸い出しの結果とランク（自動で成功）", run: async (page, shoot) => {
-    // 自動の「次へ」が結果の描画より先に届く端末でも、押す前の札を撮る。
-    await page.evaluate(() => document.addEventListener("click", event => {
-      if (!event.isTrusted && event.target.matches(".result-card .rc-next")) event.stopImmediatePropagation();
-    }, true));
+  { id: "31-craft-result-pull", title: "シーシャ作り：吸い出しの結果とランク（自動で成功）", short: true, run: async (page, shoot) => {
+    // 出来上がりの金のアーチが拡大する間の輪郭の揺れを避ける。
+    if (FIXED) await page.emulateMedia({ reducedMotion: "reduce" });
+    await holdCraftResult(page);
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal", auto: "good",
       setup: { mix: { mint: 3, double_apple: 9 }, place: "triangle", heat: { heatPower: 10, just: 1 }, steamMin: 5 } });
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor({ timeout: 90000 });

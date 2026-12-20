@@ -36,7 +36,8 @@ const docStub = {
   activeElement: null,
   guideOpen: false,
   querySelector(sel) {
-    return sel === ".bench-guide[open]" && this.guideOpen ? {} : null;
+    const selector = this.guideOpen === "portrait" ? ".bench[data-help-paused=true]" : ".bench-guide[open]";
+    return this.guideOpen && sel.split(",").some(s => s.trim() === selector) ? {} : null;
   },
 };
 
@@ -121,6 +122,7 @@ const contexts = [
   { id: "closed-target-condition", guideOpen: false, target: condition, active: body },
   { id: "closed-target-body-focus-condition", guideOpen: false, target: body, active: condition },
   { id: "open-guide-target-body", guideOpen: true, target: body, active: body },
+  { id: "portrait-guide-target-body", guideOpen: "portrait", target: body, active: body },
   { id: "closed-target-action", guideOpen: false, target: makeEl(["dodge-action"]), active: body },
   { id: "closed-target-timer", guideOpen: false, target: makeEl(["timer-button"]), active: body },
 ];

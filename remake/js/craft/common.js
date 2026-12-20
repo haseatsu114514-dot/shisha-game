@@ -38,52 +38,65 @@ export function resultCard(panel, { title, lines = [], summary = [], advice = ""
   const { evaluation, hasAudience, precision } = presentBenchResult(panel, title, advice);
   if (precision) summary = [...summary, precision];
   // 結果を読むとき、直前の判定文字を重ねない。
-  panel.querySelectorAll(".stamp").forEach((stamp) => stamp.remove());
-  return new Promise((resolve) => {
-    const btn = el("button.btn.primary.rc-next", {
-      dataset: { test: "step-next" },
-      onclick: () => {
-        if (btn.disabled) return;
-        btn.disabled = true;
+  if (!panel.directCraft) panel.querySelectorAll(".stamp").forEach(stamp => stamp.remove());
+  return new Promise(resolve => {
+    let card, btn;
+    const result = panel.craftResult = {
+      title, button, precision, report, lines, summary, mark: hasAudience ? null : evaluation, disabled: false,
+      confirm() {
+        if (result.disabled || btn?.disabled || panel.craftResult !== result) return;
+        result.disabled = true;
+        if (btn) btn.disabled = true;
         SE.select();
         // 遷移先を待つ大会の敗北では、カードを消して元の操作を見せ直さない。
-        if (holdUntilExit) card.inert = true;
-        else {
-          card.classList.remove("show");
-          card.classList.add("done");
-          setTimeout(() => card.remove(), 300);
+        if (holdUntilExit) {
+          if (card) card.inert = true;
+        } else {
+          delete panel.craftResult;
+          if (card) {
+            card.classList.remove("show");
+            card.classList.add("done");
+            setTimeout(() => card.remove(), 300);
+          }
         }
+        panel.onCraftResult?.();
         resolve();
       },
-    }, [el("span.btn-label", { text: button })]);
-    const card = el(`div.result-card.compact${summary.length ? ".with-summary" : ""}`, [
-      summary.length ? el("div.rc-summary", { dataset: { test: "step-summary" } }, summary.map((text) => el("p", { text }))) : null,
-      !hasAudience ? el(`b.rc-evaluation.${evaluation.tone}`, { text: evaluation.mark, "aria-label": evaluation.label }) : null,
-      el("div.rc-title", { text: title }),
-      report && el("dl.rc-report", { hidden: true, dataset: { score: report.score, note: report.note || "", status: report.status || "", precision: precision || "" } },
-        report.items.map(([label, value, note]) => el("div", [el("dt", { text: label }), el("dd", { text: value }),
-          note ? el("small", { text: note }) : null]))),
-      el("details.rc-details", [el("summary", { text: "詳しく見る", dataset: { test: "step-details" } }), el("ul.rc-lines", lines.filter(Boolean).map((t) => el("li", typeof t === "string" ? { text: t } : [t])))]),
-      btn,
-    ]);
-    panel.append(card);
-    requestAnimationFrame(() => card.classList.add("show"));
+    };
+    panel.onCraftResult?.();
+    if (!panel.directCraft) {
+      btn = el("button.btn.primary.rc-next", {
+        dataset: { test: "step-next" }, onclick: result.confirm,
+      }, [el("span.btn-label", { text: button })]);
+      card = el(`div.result-card.compact${summary.length ? ".with-summary" : ""}`, [
+        summary.length ? el("div.rc-summary", { dataset: { test: "step-summary" } }, summary.map((text) => el("p", { text }))) : null,
+        !hasAudience ? el(`b.rc-evaluation.${evaluation.tone}`, { text: evaluation.mark, "aria-label": evaluation.label }) : null,
+        el("div.rc-title", { text: title }),
+        report && el("dl.rc-report", { hidden: true, dataset: { score: report.score, note: report.note || "", status: report.status || "", precision: precision || "" } },
+          report.items.map(([label, value, note]) => el("div", [el("dt", { text: label }), el("dd", { text: value }),
+            note ? el("small", { text: note }) : null]))),
+        el("details.rc-details", [el("summary", { text: "詳しく見る", dataset: { test: "step-details" } }), el("ul.rc-lines", lines.filter(Boolean).map((t) => el("li", typeof t === "string" ? { text: t } : [t])))]),
+        btn,
+      ]);
+      panel.append(card);
+      requestAnimationFrame(() => card.classList.add("show"));
+    }
     SE.stamp();
-    if (autoSkill()) sleep(120).then(() => btn.click());
+    if (autoSkill()) sleep(120).then(() => btn ? btn.click() : result.confirm());
   });
 }
 
 /** キー入力（Space / Enter など）をミニゲームの間だけ拾う */
 export function keys(map, { actionSpace = false } = {}) {
   const h = (e) => {
-    if (globalThis.document?.querySelector(".bench-guide[open]")) return;
+    if (globalThis.document?.querySelector(".bench-guide[open], .bench[data-help-paused=true]")) return;
     // 説明・体調を開く操作を、ミニゲームのSpace/Enterに流さない。
     if (e.target?.closest?.(".bench-condition")) return;
     if ((e.key === " " || e.key === "Enter") && e.target?.closest?.(".bench-guide, .timer-button, .craft-warmup-start")) return;
     // 蒸らしはSpaceをリフレッシュに予約する。Enterはフォーカス中のボタンを操作する。
     if ((e.key === "Enter" || (e.key === " " && !actionSpace)) && e.target?.closest?.(".dodge-action")) return;
     // 操作ボタンにフォーカスがある間は、ブラウザのボタン起動に任せる。
-    if ((e.key === "Enter" || e.key === " ") && e.target?.closest?.(".pull-btns button, .hr-row button, .care-coals button, .vtc-care-controls button")) return;
+    if ((e.key === "Enter" || e.key === " ") && e.target?.closest?.(".pull-btns button, .vtc-pull-actions button, .hr-row button, .care-coals button, .vtc-care-controls button")) return;
     const fn = map[e.key] || map[e.code];
     if (fn) { e.preventDefault(); fn(e); }
   };
@@ -101,6 +114,7 @@ export function timingLabel(kind, fallback = "") {
 
 /** 画面内の座標で判定スタンプを出す（パネル基準） */
 export function popStamp(host, text, kind = "", x = "50%", y = "40%", { timing = true } = {}) {
+  if (host.directCraft) return;
   const s = el(`div.stamp${kind ? "." + kind : ""}`, { text: timing ? timingLabel(kind, text) : text, style: { left: x, top: y } });
   host.append(s);
   setTimeout(() => s.remove(), 1100);

@@ -1,7 +1,7 @@
 // 制作の時計。説明と非表示タブ、縦持ちの回転ガード（#2941・core/rotate-guard.js）の時間を、判定・温度・入力から除く。
 export function createCraftClock(panel, doc = globalThis.document) {
   const bench = panel.closest?.(".bench");
-  const guide = bench?.querySelector(".bench-guide");
+  const guide = bench?.craftGuide ?? bench?.querySelector(".bench-guide");
   let last = performance.now(), elapsed = 0;
   const isPaused = () => !!guide?.open || bench?.dataset.demoPaused === "true" || !!doc?.hidden
     || doc?.documentElement?.dataset?.rotateGuard === "true";

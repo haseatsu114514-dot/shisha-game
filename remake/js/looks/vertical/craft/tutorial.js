@@ -50,8 +50,17 @@ const plain = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
 
 /** 本編の説明の箱（.bench-guide-tip）から、段にする文を読む。お手本の入口・一台の記録・注記と閉じるボタンは読まない。 */
 export function readGuide(tip, mode = "") {
-  const text = speech(plain(tip?.querySelector(":scope > p")));
   const extras = [];
+  if (tip?.extras) {
+    const text = speech(tip.text);
+    for (const entry of tip.extras) {
+      if (typeof entry === "string") {
+        for (const say of sayLines(speech(entry))) extras.push({ say });
+      } else if (entry?.text) extras.push({ label: entry.label, say: speech(entry.text).replace(/。$/, "") });
+    }
+    return { text, lines: sayLines(text), extras, mode };
+  }
+  const text = speech(plain(tip?.querySelector(":scope > p")));
   for (const box of tip?.querySelectorAll(":scope > .bench-guide-extra") || []) {
     if (box.hidden) continue;
     for (const node of box.querySelectorAll("li, p")) {

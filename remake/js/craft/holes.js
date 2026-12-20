@@ -274,18 +274,21 @@ export async function runHoles(cs) {
   const limit = (tutorial ? HOLES_TUNING.lessonTimeLimit : HOLES_TUNING.timeLimit + (growthSkill(gameState, "K01") ? SKILL_TUNING.holesSeconds : 0))
     * assistEffect(cs).slow;
   // 操作の詳しい説明・凡例・採点は「?」へ。基本画面には置かない（ミニゲームUI共通の方針）。
-  root?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", { dataset: { test: "hole-guide" } }, [
-    el("ul", [
-      ["狙う", "針はリング上を時計回りに回り続ける。目印に重なった瞬間に押す（タイミング判定は押した瞬間に決まる）"],
-      ["押し加減", "押し始めて70ms以上で標準の穴になる。同じ長さで押し続けると大きさが揃う。浅すぎると空気が通りにくい"],
-      ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
-      ["採点", "各目印の理想タイミングとの差（EXCELLENT ±55ms／GOOD ±105ms／OK ±150ms）が70点、押し時間の揃いが30点。GOOD以上を続けるほど次のリングが速くなる"],
-      ...rings.map(ring => [ring.label, ring.role]),
-      // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
-      ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
-      ...(effectVisible("sense") ? [["感", "センスで成功の幅が広がる", "bench-guide-phone"]] : []),
-    ].map(([label, text, only]) => el(only ? `li.${only}` : "li", [el("b", { text: label }), el("span", { text })]))),
-    el("p", { text: "時間が過ぎても、選んだ配置を最後まで開けられる" }),
+  const guide = [
+    ["狙う", "針はリング上を時計回りに回り続ける。目印に重なった瞬間に押す（タイミング判定は押した瞬間に決まる）"],
+    ["押し加減", "押し始めて70ms以上で標準の穴になる。同じ長さで押し続けると大きさが揃う。浅すぎると空気が通りにくい"],
+    ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い「軽くする」ほど軽く、少ない「重くする」ほど重くなる。大きい穴も軽くなる。穴が少ないと熱がこもる。白い点は現在、点線の輪は完成予想"],
+    ["採点", "各目印の理想タイミングとの差（EXCELLENT ±55ms／GOOD ±105ms／OK ±150ms）が70点、押し時間の揃いが30点。GOOD以上を続けるほど次のリングが速くなる"],
+    ...rings.map(ring => [ring.label, ring.role]),
+    // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
+    ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
+    ...(effectVisible("sense") ? [["感", "センスで成功の幅が広がる", "bench-guide-phone"]] : []),
+  ];
+  const timeHint = "時間が過ぎても、選んだ配置を最後まで開けられる";
+  if (panel.directCraft) panel.addGuideExtra?.([...guide.map(([label, text]) => ({ label, text })), timeHint]);
+  else root?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", { dataset: { test: "hole-guide" } }, [
+    el("ul", guide.map(([label, text, only]) => el(only ? `li.${only}` : "li", [el("b", { text: label }), el("span", { text })]))),
+    el("p", { text: timeHint }),
   ]));
 
   // ---- 画面

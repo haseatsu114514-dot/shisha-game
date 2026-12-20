@@ -135,12 +135,12 @@ export const dodgeView = {
       coach: () => "ハートを動かして、雑念をよけよう",
       thermo: () => null,
       sync(panel, bench) {
-        const report = panel.querySelector(":scope > .result-card:not(.done) .rc-report");
-        const text = report?.dataset.status || "";
+        const report = panel.craftResult?.report;
+        const text = report?.status || "";
         if (outcome.textContent !== text) {
           outcome.textContent = text;
           outcome.hidden = !text;
-          outcome.dataset.calm = String(report?.dataset.score === "100");
+          outcome.dataset.calm = String(Number(report?.score) === 100);
         }
         const steam = panel.querySelector(":scope > .steam");
         if (steam && source !== steam) {

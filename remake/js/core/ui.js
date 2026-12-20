@@ -1046,8 +1046,20 @@ export async function countdown(host = layers.fx, { short } = {}) {
   if (bench) bench.dataset.countdowns = String(seen + 1);
   const renewal = bench?.dataset.craftVersion !== "sakurai";
   const quick = short ?? (renewal && !!bench && bench.dataset.mode !== "tutorial" && seen > 0);
-  const c = el("div.countdown");
-  host.append(c);
+  const direct = bench?.querySelector?.(".bench-panel")?.directCraft;
+  const c = direct ? null : el("div.countdown");
+  if (c) host.append(c);
+  const showCount = text => {
+    if (bench) {
+      bench.craftCountdown = text;
+      bench.onCraftCount?.();
+    }
+    if (!c) return;
+    c.textContent = text;
+    c.classList.remove("pop");
+    void c.offsetWidth;
+    c.classList.add("pop");
+  };
   let skip;
   const skipped = new Promise((resolve) => { skip = resolve; });
   const onSkip = () => skip();
@@ -1061,10 +1073,7 @@ export async function countdown(host = layers.fx, { short } = {}) {
   try {
     for (const n of quick ? [] : ["3", "2", "1"]) {
       if (cut) break;
-      c.textContent = n;
-      c.classList.remove("pop");
-      void c.offsetWidth;
-      c.classList.add("pop");
+      showCount(n);
       SE.tick();
       await Promise.race([sleep(560), skipped]);
     }
@@ -1072,13 +1081,15 @@ export async function countdown(host = layers.fx, { short } = {}) {
     globalThis.window?.removeEventListener?.("pointerdown", onSkip, opts);
     globalThis.window?.removeEventListener?.("keydown", onSkip, opts);
   }
-  c.textContent = "GO!";
-  c.classList.remove("pop");
-  void c.offsetWidth;
-  c.classList.add("pop", "go");
+  showCount("GO!");
+  c?.classList.add("go");
   SE.select();
   await sleep(quick || cut ? 300 : 380);
-  c.remove();
+  if (bench) {
+    bench.craftCountdown = "";
+    bench.onCraftCount?.();
+  }
+  c?.remove();
 }
 
 /**

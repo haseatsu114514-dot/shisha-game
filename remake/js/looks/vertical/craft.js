@@ -6,7 +6,7 @@
 // 本編の「操作の説明」（工程の初回と「？」）は、説明の箱ではなくスミさんの説明のスポットライトで見せる（craft/tutorial.js・VPN32）:
 //   画面を暗くし、スミさんの一言と、その一言が指す所だけを明るく抜く。段は工程の画面の定義の tutorial（無ければ本編の文を「。」で区切る）。
 // 工程の値と操作は本編の作業台（craft/session.js）の panel.craftStep から受け取る。
-//   未移行の工程、工程の並び、ランク、説明は本編の DOM を読み、操作を中継する。
+//   工程の並び・ランク・説明・結果も、作業台の値から直接描く。
 //   規則・数値・採点・チュートリアル・自動の検査（craftTest）は本編のまま。試作の写しの計算は持ち込まない。
 //   どの工程にも共通の、始まりの 3・2・1・GO!（core/ui.js の countdown）と工程の結果の札（craft/common.js の resultCard）もここで写す。
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
@@ -64,7 +64,7 @@ const IMG = imgFileUrl("");
 const SUMI_FACE = `${IMG}ui/face_icons/new/face_sumi.webp`;
 const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"]; // 本編の制作ランク（craft/rank-hud.js の CRAFT_GRADES）。絵は img/ui/craft-rank/
 // 演出の層に出ていると、作る場面を写さない物（自分で操作する画面・ボタンのある覆い。結果の札など）。
-// 工程の結果の札（common.js の resultCard。パネルの中の .result-card）は作る場面の上に写す
+// 工程の結果の札（common.js の resultCard）は作る場面の上に写す
 const FX_BLOCKERS = ".gboard, .reel-intro, .lime-coach, .kuji-overlay";
 const CONTROLS = "button, input, select, textarea, a[href]";
 // 導入「SHISHA MAKE START」は制作の一台につき一度（#4841）。作業台を描き直しても繰り返さない。
@@ -111,7 +111,7 @@ function viewFor(bench) {
   const shown = mine.find((view) => view.match(panel));
   if (shown) return shown;
   // 工程の初回の「操作の説明」（craft/session.js の explainStepOnce）は、工程の部品を出す前に開く。読む間も作る場面に写す
-  const intro = !panel.firstElementChild && bench.querySelector(".bench-guide")?.open;
+  const intro = !panel.firstElementChild && bench.craftGuide?.open;
   return intro ? mine.find((view) => view.intro === true || (typeof view.intro === "function" && view.intro(bench))) || null : null;
 }
 
@@ -198,19 +198,19 @@ export function createCraftScene(frame) {
   const body = el("div.vtc-body", [el("div.vtc-telop", [coach, help]), ctrl]);
   // 本編の「?」の説明（工程の初回の「操作の説明」も同じ）を、スミさんの説明のスポットライトで見せる。最後の段の「やってみる」は本編の
   // 「説明を閉じて進む」へ中継する
-  const liveGuide = () => bench?.querySelector(".bench-guide");
+  const liveGuide = () => bench?.craftGuide;
   const spotlight = createSpotlight({
     face: SUMI_FACE,
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
       : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
       const live = liveGuide();
-      const button = live?.querySelector('[data-test="bench-guide-close"]');
+      const button = live?.querySelector?.('[data-test="bench-guide-close"]');
       if (button) relayTap(button);
       else if (live) live.open = false;
     },
   });
-  // 工程の結果の札（本編の .result-card）: 下の段の代わりに出し、「確認して次の工程へ」は本編のボタンへ中継する
+  // 工程の結果は下の段の代わりに出し、「次へ」で確定する
   const resultMark = el("b.vtc-result-mark"), resultTitle = el("b.vtc-result-title"), resultLines = el("div.vtc-result-lines");
   const resultIcon = el("span.vtc-result-icon", { hidden: true });
   const resultScore = el("strong.vtc-result-score-value");
@@ -272,8 +272,8 @@ export function createCraftScene(frame) {
   });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) hideIntro(); });
   help.addEventListener("click", () => {
-    const summary = liveGuide()?.querySelector(":scope > summary");
-    if (summary) relayTap(summary);
+    const guide = liveGuide();
+    if (guide && !guide.hidden) guide.open = true;
   });
   function foldCoach(quiet) {
     coach.classList.toggle("quiet", quiet);
@@ -283,8 +283,7 @@ export function createCraftScene(frame) {
   // 選択を始めたらすぐ通常の助言に戻す。炭の交換で葉が傷む警告などを隠さない。
   ctrl.addEventListener("click", () => { asideUntil = 0; }, true);
   resultNext.addEventListener("click", () => {
-    const button = panel?.querySelector(":scope > .result-card:not(.done) .rc-next");
-    if (button && !button.disabled) relayTap(button);
+    panel?.craftResult?.confirm();
   });
 
   /** 工程の画面を差し替える（工程が替わった・本編の部品が作り直された時）。 */
@@ -301,15 +300,14 @@ export function createCraftScene(frame) {
     ctrl.replaceChildren(...(view ? [view.ctrl] : []));
   }
 
-  /** 工程の並び（本編の .bench-phase。今の工程は .now、終えた工程は .seen）。 */
+  /** 工程の並び。水入れを独立させるのは縦画面だけ。 */
   function syncSteps() {
-    const progress = bench.querySelector(".bench-progress");
+    const progress = bench.craftProgress;
     if (!progress) return;
-    const phases = [...progress.querySelectorAll(".bench-phase")].map(source => ({
-      source, id: source.dataset.step,
-      state: source.classList.contains("now") ? "now" : source.classList.contains("seen") ? "done" : "",
+    const phases = progress.phases.map(({ id, label, icon }, i) => ({
+      id, label, icon, state: i === progress.active ? "now" : i < progress.active ? "done" : "",
     }));
-    if (progress.dataset.water === "true") {
+    if (progress.water) {
       const packing = phases.find(phase => phase.id === "pack");
       const waterNow = viewDef?.id === "water";
       const waterDone = packing?.state === "done" || packing?.state === "now" && panel.dataset.step !== "setup";
@@ -318,19 +316,19 @@ export function createCraftScene(frame) {
     }
     // パッキングには配合・詰め・穴あけが含まれる。工程の番号を進めずに手元の作業名を出す。
     const at = phases.findIndex(phase => phase.state === "now");
-    const detail = textOf(phases[at]?.source?.querySelector(".bench-phase-step"));
+    const detail = phases[at]?.id === "water" ? "" : progress.detail;
     const sig = phases.map(({ id, state }) => `${id}:${state}`).join(",") + "|" + detail;
     if (sig === stepSig) return;
     stepSig = sig;
     const first = Math.max(0, Math.min(at - 1, phases.length - 3));
     steps.style.setProperty("--phases", phases.length);
     steps.style.setProperty("--reached", Math.max(0, at + 1));
-    steps.replaceChildren(...phases.map(({ source, id, state }, i) => {
+    steps.replaceChildren(...phases.map(({ label, icon: paths, id, state }, i) => {
       const current = state === "now";
-      const name = current && detail || (source ? textOf(source.querySelector(".bench-phase-copy b")) || id : "水入れ");
+      const name = current && detail || label || "水入れ";
       const icon = current && STEP_ICONS[panel.dataset.step] ? panel.dataset.step : id;
       const item = el("li", { dataset: { step: id }, "aria-label": name,
-        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(source?.querySelector("svg")?.innerHTML || "", "0 0 36 36"),
+        html: STEP_ICONS[icon] ? craftIcon(STEP_ICONS[icon]) : craftIcon(paths || "", "0 0 36 36"),
       });
       item.className = state;
       if (current) {
@@ -343,27 +341,20 @@ export function createCraftScene(frame) {
   }
 
   let rankFillPrev = null;
-  /**
-   * 染め上げの量（#5350）: 本編の横ゲージ（.craft-rank-meter）の量をそのまま割合に写す。
-   * ゲージが半分なら字も半分染まる。横ゲージ自体は縦画面には出さない（染め上げが代わり）。
-   * ゲージ側の gain／loss／hit の合図もここで受け、染まりの光と札の被ダメージに写す
-   * （旧 mirrorCraftRankMeter の縦画面ぶんの役割）。
-   */
+  /** ランクの字を本編の帯と同じだけ染め、増減・被弾に応じて光らせる。 */
   function syncRankFill(grade) {
-    const meter = bench?.querySelector(".craft-rank-meter");
-    const width = meter && !meter.hidden ? meter.firstElementChild?.style.width : "";
-    const pct = width ? parseFloat(width) : NaN;
-    const fill = Number.isFinite(pct) ? Math.min(1, Math.max(0, pct / 100)) : 0;
+    const meter = bench.craftRank;
+    const fill = meter?.fill ?? 0;
     const value = grade === "SSS" ? "1" : String(fill);
     if (rankBox.style.getPropertyValue("--rank-fill") !== value) rankBox.style.setProperty("--rank-fill", value);
     if (rankBox.dataset.fill !== value) rankBox.dataset.fill = value;
-    const debt = parseFloat(meter?.style.getPropertyValue("--rank-debt")) / 100 || 0;
+    const debt = meter?.debt || 0;
     const signed = fill - debt;
-    const { step, gain, loss, hit, drawing, drawDelta } = meter?.dataset || {};
+    const { step, gain, loss, hit, drawing, drawDelta } = meter || {};
     const previous = rankFillPrev;
-    rankFillPrev = width ? { meter, step, grade, signed, gain, loss, hit, drawDelta } : null;
+    rankFillPrev = meter?.fill != null ? { meter, step, grade, signed, gain, loss, hit, drawDelta } : null;
     // 工程の切り替えによるリセットと、吸っている途中の小刻みな更新には反応しない。
-    if (!width || !grade || !previous || previous.meter !== meter || previous.step !== step) return false;
+    if (!rankFillPrev || !grade || !previous || previous.meter !== meter || previous.step !== step) return false;
     if (drawing || !rankMotionAllowed()) return false;
     // 吸い終わった瞬間だけ、一口ぶんの変化をまとめて見せる。
     const ended = drawDelta !== undefined && previous.drawDelta !== drawDelta;
@@ -378,11 +369,11 @@ export function createCraftScene(frame) {
     if (hit !== previous.hit) hitCraftRank(rank, [rankBox]);
   }
 
-  /** 制作ランク（本編の .craft-rank）。ランク対象の一台で未計測なら空けておく。 */
+  /** 制作ランク。ランク対象の一台で未計測なら空けておく。 */
   function syncRank() {
-    const live = bench.querySelector(".craft-rank");
+    const live = bench.craftRank;
     const visible = !!live && !live.hidden;
-    const grade = GRADES.includes(live?.dataset.grade) ? live.dataset.grade : "";
+    const grade = GRADES.includes(live?.grade) ? live.grade : "";
     const largeGain = syncRankFill(grade);
     const sig = `${visible}|${grade}`;
     if (sig === rankSig) return;
@@ -403,7 +394,7 @@ export function createCraftScene(frame) {
       rankGrade = grade;
     }
     if (!live) return;
-    const label = live.getAttribute("aria-label");
+    const label = live.title;
     setAttr(rank, "aria-label", label);
   }
 
@@ -415,7 +406,7 @@ export function createCraftScene(frame) {
     const live = liveGuide();
     setFlag(help, "hidden", !live || live.hidden);
     if (!live?.open || live.hidden || !viewDef) { spotlight.hide(); return; }
-    const guide = readGuide(live.querySelector(".bench-guide-tip"), bench.dataset.mode || "");
+    const guide = readGuide(live.querySelector?.(".bench-guide-tip") ?? live, bench.dataset.mode || "");
     const previous = shownGuide?.guide;
     if (spotlight.showing && shownGuide?.id === viewDef.id && guide.text === previous.text && guide.extras.length === previous.extras.length
       && guide.extras.every(({ label, say }, i) => label === previous.extras[i].label && say === previous.extras[i].say)) {
@@ -428,9 +419,8 @@ export function createCraftScene(frame) {
 
   /** 工程の結果の札。題・評価の印・まとめ（無ければ詳しい行の先頭）と、次へ進むボタン。 */
   function syncResult() {
-    const card = panel?.querySelector(":scope > .result-card:not(.done)");
-    const button = card?.querySelector(".rc-next");
-    if (!card || !button) {
+    const card = panel?.craftResult;
+    if (!card) {
       if (!result.hidden) {
         result.hidden = true;
         shownResult = null;
@@ -439,16 +429,14 @@ export function createCraftScene(frame) {
       }
       return;
     }
-    const report = card.querySelector(".rc-report");
-    const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
-    const lines = report ? [report.dataset.note, report.dataset.precision].filter(Boolean)
-      : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
+    const { report, summary, title, mark, button: next, disabled, precision } = card;
+    const lines = report ? [report.note, precision].filter(Boolean)
+      : summary.length ? summary.filter(Boolean) : card.lines.map(line => typeof line === "string" ? line : textOf(line)).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
       if (aroma >= .05) lines.push(`${equipSpecOf(cs.equip.bowl)?.aroma === "delicate" ? "低めで葉の香りが開いた" : "最初の調整まで香りが残った"} · 香り +${Number(aroma.toFixed(1))}`);
     }
-    const mark = card.querySelector(".rc-evaluation");
-    const title = textOf(card.querySelector(".rc-title")), evaluation = textOf(mark), next = textOf(button), disabled = button.disabled;
+    const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
     setData(root, "result", "on");
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
@@ -467,15 +455,10 @@ export function createCraftScene(frame) {
     if (scored) {
       result.dataset.report = panel.dataset.step;
       resultIcon.innerHTML = craftIcon(STEP_ICONS[panel.dataset.step]);
-      resultScore.textContent = report.dataset.score;
-      resultStats.replaceChildren(...Array.from(report.children, row => {
-        const note = textOf(row.querySelector("small"));
-        return el("div", [
-          el("dt", { text: textOf(row.querySelector("dt")) }),
-          el("dd", { text: textOf(row.querySelector("dd")) }),
-          note ? el("small", { text: note }) : null,
-        ]);
-      }));
+      resultScore.textContent = report.score;
+      resultStats.replaceChildren(...report.items.map(([label, value, note]) => el("div", [
+        el("dt", { text: label }), el("dd", { text: value }), note ? el("small", { text: note }) : null,
+      ])));
     } else {
       delete result.dataset.report;
       resultStats.replaceChildren();
@@ -484,17 +467,16 @@ export function createCraftScene(frame) {
     resultTitle.textContent = title;
     resultMark.textContent = evaluation;
     resultMark.hidden = scored || !mark;
-    resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
-    if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el(text === report?.dataset.precision ? "p.vtc-precision" : "p", { text })));
+    resultMark.dataset.tone = mark?.tone || "";
+    if (mark) resultMark.setAttribute("aria-label", mark.label || ""); else resultMark.removeAttribute("aria-label");
+    resultLines.replaceChildren(...lines.map((text) => el(report && text === precision ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
   }
 
-  /** 始まりの数え（本編の .countdown。穴あけは演出の層、炭焼きは炭壺の欄に出る）。 */
+  /** 始まりの数え。時間とスキップの判定は本編の countdown を使う。 */
   function syncCount() {
-    const live = document.querySelector("#fx > .countdown") || bench?.querySelector(".countdown");
-    const text = textOf(live);
+    const text = bench.craftCountdown || "";
     if (text === countSig) return;
     countSig = text;
     count.hidden = !text;
@@ -578,7 +560,7 @@ export function createCraftScene(frame) {
     // 一台勝負の確定直後だけ。素材待ちや初回説明の時間は、一言を読む時間に含めない。
     if (aside && aside.step === viewDef.id && intro.hidden && spotlight.root.hidden && result.hidden && !bench.inert
         && (viewDef === packView || (viewDef === careView && cs.careRound === 1
-          && panel.querySelector('[data-test="care-coal-0"][aria-pressed="true"]:enabled')))) {
+          && view.fresh?.()))) {
       const now = performance.now();
       if (shownAside !== aside) {
         shownAside = aside;
@@ -592,7 +574,7 @@ export function createCraftScene(frame) {
     const quiet = !speaker && cs?.mode !== "tutorial" && (
       (viewDef === mixView && !/交換|不足|足りな/.test(say)) ||
       ((viewDef === packView || viewDef === holesView) && !cs?.orderDraw) ||
-      (viewDef === timerView && !cs?.environment?.rainy && !bench.querySelector("[data-steve]")?.dataset.steve)
+      (viewDef === timerView && !cs?.environment?.rainy && !panel.craftStep?.steveHint)
     );
     foldCoach(quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
@@ -600,9 +582,16 @@ export function createCraftScene(frame) {
     coachText = say;
     fitCoach();
   }
+  // カウントの終了・結果・ランクは、次の定期描画を待つと最初の入力が先に届く。
+  function disconnectBench() {
+    if (bench?.onCraftCount === syncCount) delete bench.onCraftCount;
+    if (bench?.onCraftRank === syncRank) delete bench.onCraftRank;
+    if (panel?.onCraftResult === syncResult) delete panel.onCraftResult;
+  }
   function sync() {
     const nextBench = liveBench();
     if (bench !== nextBench) {
+      disconnectBench();
       rankGrade = rankSig = "";
       rankFillPrev = null;
       badge.stop();
@@ -618,6 +607,9 @@ export function createCraftScene(frame) {
     syncComments();
     content = nextContent;
     if (!bench || !view) return;
+    bench.onCraftCount = syncCount;
+    bench.onCraftRank = syncRank;
+    panel.onCraftResult = syncResult;
     syncSteps();
     syncRank();
     view.sync(panel, bench);
@@ -664,7 +656,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { disconnectBench(); hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() { backgroundDirty = true; fitCoach(); spotlight.relayout(); },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},

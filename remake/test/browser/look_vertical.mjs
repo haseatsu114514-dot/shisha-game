@@ -63,7 +63,7 @@ async function expectSpot(page, { index, count, target, say, live = "", last = f
       dots: dots.length, on: dots.findIndex((dot) => dot.classList.contains("on")) + 1,
       go: !document.querySelector('[data-test="vt-craft-tut-go"]').hidden, next: !document.querySelector('[data-test="vt-craft-tut-next"]').hidden,
       face: document.querySelector('[data-test="vt-craft-tut-coach"] img').getAttribute("src"), telop: getComputedStyle(document.querySelector(".vtc-telop")).visibility,
-      paused: document.querySelector("#screen .bench .bench-guide").open,
+      paused: document.querySelector("#screen .bench").craftGuide.open,
     };
   });
   assert.equal(spot.say, say, label);
@@ -92,7 +92,7 @@ async function finishSpots(page, beforeGo) {
   }
   if (beforeGo) await beforeGo();
   await page.locator(t("vt-craft-tut-go")).tap();
-  await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+  await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
 }
 
 /** 外枠が画面に収まり、横に送れないこと。 */
@@ -3699,7 +3699,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(shell, { layout: "full", hint: "none", guard: "", hud: 0 }, "the craft scene fills the shell, without the rotate hint or the date and money");
     // 初回の「操作の説明」: 器の絵→吸い感→3枚の札を順に明るく抜く（決定を指す段は、閉じた後の一言と同じなので省いた・TRIM11）（本編は札を出す前なので、外枠は決める前の札を見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
-    const live = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
+    const live = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const packSpots = [
       { target: ".vtc-pack-vessel", say: "ハガルは葉を入れる器、ボウルとも呼ぶ", live },
       { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感に、詰め方が加わる", live },
@@ -3712,9 +3712,9 @@ await suite(suiteName, async (runCheck) => {
     // 最後の段は「やってみる」で閉じる（ほかを押しても段のまま。本編の説明も開いたまま）
     await nextSpot(page);
     await page.waitForTimeout(150);
-    assert.deepEqual(await page.evaluate(() => [document.querySelector('[data-test="vt-craft-tut"]').dataset.index, document.querySelector("#screen .bench .bench-guide").open]), ["3", true]);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('[data-test="vt-craft-tut"]').dataset.index, document.querySelector("#screen .bench").craftGuide.open]), ["3", true]);
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     // 説明中の札から、操作できる札に切り替わるまで待つ。
     await page.waitForFunction(() => document.querySelector("#screen .bench-panel").craftStep?.selected.value === "normal" && document.querySelector('[data-test="vt-pack-card-normal"]')
       && window.__verticalLook?.scene?.() === "craft" && document.querySelector('[data-test="vt-pack-info"] span')?.textContent);
@@ -3724,7 +3724,7 @@ await suite(suiteName, async (runCheck) => {
     // 工程の並び（本編の工程。今の工程が光る）・器の絵・3枚の札
     const view = await page.evaluate(() => ({
       now: document.querySelector('[data-test="vt-craft-steps"] li.now')?.dataset.step,
-      steps: document.querySelectorAll('[data-test="vt-craft-steps"] li').length, live: document.querySelectorAll("#screen .bench .bench-progress .bench-phase").length,
+      steps: document.querySelectorAll('[data-test="vt-craft-steps"] li').length, live: document.querySelector("#screen .bench").craftProgress.phases.length,
       cards: [...document.querySelectorAll(".vtc-card")].map((card) => card.dataset.value),
       bowl: new URL(document.querySelector(".vtc-pack-vessel .art").style.backgroundImage.slice(5, -2), document.baseURI).pathname,
       pack: document.querySelector(".vtc-pack-vessel .pack-vessel-art").dataset.pack,
@@ -3771,7 +3771,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await draw.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
     // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる
     await page.locator(t("vt-craft-help")).tap();
-    await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0] });
     await page.setViewportSize(SHORT.viewport);
     await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0] });
@@ -3781,7 +3781,7 @@ await suite(suiteName, async (runCheck) => {
       await expectSpot(page, { index: i + 1, count: packSpots.length, ...packSpots[i] });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     // 決定で本編の詰め方が決まり、工程が終わる
     await page.locator(t("vt-pack-ok")).tap();
@@ -3795,7 +3795,7 @@ await suite(suiteName, async (runCheck) => {
     });
     // 初回の説明: タイマーの絵と液晶→早見→温度計を順に明るく抜く（分・秒とスタートの段は省いた・TRIM10）
     await page.locator(t("vt-craft-tut")).waitFor();
-    const timerLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
+    const timerLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const timerSpots = (thermo) => [
       { target: ".vtc-ktimer", say: "葉全体に熱をなじませる工程だ", live: timerLive },
       { target: ".vtc-presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" },
@@ -3806,7 +3806,7 @@ await suite(suiteName, async (runCheck) => {
       await expectSpot(page, { index: i + 1, count: 3, ...spot });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open && document.querySelector("#screen .bench-panel").craftStep?.id === "timer");
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open && document.querySelector("#screen .bench-panel").craftStep?.id === "timer");
     await page.locator(t("vt-timer-start")).waitFor();
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     await assertStageParked(page);
@@ -3840,13 +3840,13 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(thermo, { mode: "forecast", shown: true, range: true });
     // 「？」: 温度計が出た後は、温度計の目安の段で温度計を明るく抜く。「やってみる」で本編の説明を閉じ、決めた時間はそのまま
     await page.locator(t("vt-craft-help")).tap();
-    await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: 3, ...spot });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     assert.deepEqual(await clock(), { live: 190, shell: "蒸らし時間 3分10秒", start: false, liveStart: false });
     await page.locator(t("vt-timer-start")).tap();
@@ -4722,11 +4722,11 @@ await suite(suiteName, async (runCheck) => {
       assert(colorsStayInDial, "the rainbow fills the selected cell without spilling into either neighbor");
       assert.equal(await pullSpokes(page).getAttribute("d"), regularSpokes, "the colored timing window keeps the regular spokes");
 
-      await page.locator(".bench-guide").evaluate(guide => { guide.open = true; });
+      await page.locator("#screen .bench").evaluate(bench => { bench.craftGuide.open = true; });
       await aim.waitFor({ state: "detached" });
       assert.equal(await target.count(), 0, "the target hides during instructions");
       assert.equal(await platinum.count(), 0, "the platinum guide hides during instructions");
-      await page.locator(".bench-guide").evaluate(guide => { guide.open = false; });
+      await page.locator("#screen .bench").evaluate(bench => { bench.craftGuide.open = false; });
       assert.deepEqual(await windowOf(), [from, to]);
       const expectedSide = side === "up" ? "low" : "high";
       await platinum.first().waitFor();
@@ -5158,7 +5158,7 @@ await suite(suiteName, async (runCheck) => {
     // 本編の説明の文を段に分け、ボトル→目安の線→注ぐ・こぼす→決定を順に明るく抜く（本編は部品を出す前なので、外枠はボタンを押せる形で見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "water");
-    const waterLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
+    const waterLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
       { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が上の目盛りだ。左から軽い・普通・重いの順だ",
@@ -5174,7 +5174,7 @@ await suite(suiteName, async (runCheck) => {
     }
     assert.deepEqual(await waterButtons(), [false, false, false], "the buttons the lines point at look pressable during the explanation");
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     // 説明を閉じると本編が水入れの部品を出し、外枠のボタンが押せるようになる
     if (await page.locator("html[data-vt-only]").count()) {
       await page.locator(`#screen ${t("water-step")}`).waitFor({ state: "attached" });
@@ -5185,7 +5185,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     // 「？」も同じ段（本編は作業台を止めている。外枠のボタンは押せる形のまま）。「やってみる」で閉じると、本編のボタンが生きる
     await page.locator(t("vt-craft-help")).tap();
-    await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     await expectSpot(page, { index: 1, count: waterSpots.length, ...waterSpots[0] });
     assert.deepEqual(await waterButtons(), [false, false, false]);
     await finishSpots(page);
@@ -5384,7 +5384,7 @@ await suite(suiteName, async (runCheck) => {
     // 配置・押す位置・押す長さ・穴数・吸い感の6段。配置の札がまだ無い初回と穴あけ中は、配置の説明もアルミを指す。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "holes");
-    const holesLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
+    const holesLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const holesSpots = [
       { target: t("vt-holes-foil"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
       { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて、配置を選べ", live: holesLive },
@@ -5403,7 +5403,7 @@ await suite(suiteName, async (runCheck) => {
       poke: document.querySelector('[data-test="vt-holes-poke"]').disabled }));
     assert.deepEqual(preview, { ring: 0, count: "0/24", label: "開けた穴 0/24", poke: false }, "before the game's foil, the count of the default layout and a pressable 刺す are shown");
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     // 配置選びは本編の選択状態から直接描き、決定後も同じ針と配置で遊ぶ。
     await page.locator(`${t("vt-holes-start")}:not([disabled])`).waitFor();
@@ -5464,7 +5464,7 @@ await suite(suiteName, async (runCheck) => {
     }
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
-    await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0] });
     await nextSpot(page);
     await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1], target: ".vtc-ht-cards" });
@@ -5485,7 +5485,7 @@ await suite(suiteName, async (runCheck) => {
     await pause();
     await finishCountdown(page);
     await page.clock.runFor(32);
-    await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
+    await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");
     assert.equal(await draw.locator(".vtc-draw-bands").count(), 0, "the punching gauge is compact again");
@@ -5499,7 +5499,7 @@ await suite(suiteName, async (runCheck) => {
     assert(clearOfPunch, "the forecast stays above the count, clear of the foil and punch");
     // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
-    await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     await page.clock.resume();
     await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0] });
     await nextSpot(page);
@@ -5593,7 +5593,7 @@ await suite(suiteName, async (runCheck) => {
     // 結果の札: 本編の結果の札を写し、「確認して次の工程へ」で本編の工程が終わる。開けた穴は絵に残る
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
     const result = await page.evaluate(() => ({
-      title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .result-card .rc-title").textContent,
+      title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .bench-panel").craftResult.title,
       next: document.querySelector('[data-test="vt-craft-result-next"]').textContent, drawn: document.querySelectorAll(".vtc-foil-marks .vtc-hole").length,
       count: document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label"),
     }));
@@ -5666,7 +5666,8 @@ await suite(suiteName, async (runCheck) => {
     // はじめの絵に続き、初回の説明用の炭をひとつだけ光らせる。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "heat");
-    const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
+    assert.equal(await page.locator("#stage .bench-guide, #stage .bench-progress, #stage .craft-rank, #stage .leaf-icon").count(), 0, "no hidden guide, progress, rank or leaves");
+    const heatLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
       { target: t("vt-heat-coal-0"), say: "白く光った瞬間に、その炭を取るぞ", live: heatLive, last: true },
@@ -5702,7 +5703,7 @@ await suite(suiteName, async (runCheck) => {
       Object.defineProperty(performance, "now", { configurable: true, value: () => window.heatNow });
     });
     await page.locator(t("vt-craft-tut-go")).tap();
-    await page.waitForFunction(() => !document.querySelector("#screen .bench .bench-guide").open);
+    await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     const countdown = page.locator(t("vt-craft-count"));
     await countdown.waitFor();
@@ -5816,9 +5817,10 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(() => { delete performance.now; });
     // 取った炭はコンロから消え、判定と秒差は人物の左へ。結果の札を写し、外枠で閉じると本編の工程が終わる
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor();
+    assert.equal(await page.locator("#stage .result-card").count(), 0, "no hidden result controls");
     const result = await page.evaluate(() => ({
       judges: document.querySelectorAll(".vtc-coal-judges .vtc-jtag").length,
-      title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .result-card .rc-title").textContent,
+      title: document.querySelector(".vtc-result-title").textContent, live: document.querySelector("#screen .bench-panel").craftResult.title,
       lines: document.querySelectorAll(".vtc-result-lines p").length,
     }));
     assert.equal(result.judges, first.live, JSON.stringify(result));
