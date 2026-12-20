@@ -59,8 +59,8 @@ export const HELP_PAGES = Object.freeze([
   { id: "flow", title: "ながれ", build: () => part("ol.gh-flow", [
     part("li", [step(1), part("div", [part("b", { text: "経験値をためる" }), part("span", { text: "人と会う・出かける・作る・大会" })])]),
     part("li", [step(2), part("div", [part("b", { text: "たまると、その場でレベルアップ" }), part("span.gh-inline", [n("any", HIDANE_PER_LEVEL), part("span", { text: "火種が手持ちに入る" })])])]),
-    part("li", [step(3), part("div", [part("b", { text: "観音堂などで振り返る" }), part("span", { text: "手持ちの火種を盤に灯す（時間は進まない）" })])]),
-    part("li", [step(4), part("div", [part("b", { text: "灯したマスの分だけ、力が伸びる" }), part("span", { text: "観音堂で内省した後は、地図のメニューからも灯せる。" })])]),
+    part("li", [step(3), part("div", [part("b", { text: "心得の盤を開く" }), part("span", { text: "観音堂での初回案内後は、地図のメニューの「心得の盤」からも開ける。" })])]),
+    part("li", [step(4), part("div", [part("b", { text: "火種でマスを灯す" }), part("span", { text: "灯した分だけ力が伸びる。時間も体力も使わない。" })])]),
   ]) },
   { id: "fire", title: "火種", build: () => part("div", [
     part("ul.gh-list", [

@@ -151,7 +151,7 @@ export function createBoardScene(frame) {
   }
 
   function renderTop() {
-    const backLabel = peek.place === "menu" ? "育成へ" : "戻る";
+    const backLabel = peek.place !== "menu" ? "戻る" : peek.initialBoard ? "育成へ" : "手帳へ";
     const back = q('[data-act="leave"]');
     back.setAttribute("aria-label", backLabel);
     back.querySelector("span").textContent = backLabel;

@@ -3229,6 +3229,48 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
   }, { ...TALL, pageEntry: entry });
 
+  await check("menu-board-shortcut", async page => {
+    await setupDaily(page);
+    const shortcut = page.locator(t("sheet-menu-board"));
+    await page.locator(t("vt-chip-menu")).tap();
+    await page.locator(t("sheet-menu-cover")).waitFor();
+    assert.equal(await shortcut.count(), 0, "観音堂の初回案内を飛ばさない");
+    await pressA(page);
+    await waitScene(page, "map");
+    const before = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const growth = await import("./js/core/growth.js");
+      state.flags._kannon_growth_intro_done = true;
+      growth.giveColored(growth.ensureGrowth(state), "any", 1);
+      return [state.day, state.slot, state.stamina];
+    });
+    await page.locator(t("vt-chip-menu")).tap();
+    await shortcut.waitFor();
+    assert.match(await shortcut.textContent(), /心得の盤\s*火種合計\s*1/);
+    const box = await shortcut.boundingBox(), menu = await page.locator(".vt-sheet-host").boundingBox();
+    assert(box.height >= 44 && box.y >= menu.y && box.y + box.height <= menu.y + menu.height, "手帳の最初の画面から盤を開ける");
+    await shortcut.tap();
+    const back = page.locator(t("vt-board-close"));
+    await page.locator(t("vt-board-primary")).tap();
+    await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
+    const saved = await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).peekSave();
+      return { time: [s.day, s.slot, s.stamina], nodes: s.growth.nodes, fire: s.growth.hidane.any };
+    });
+    assert.deepEqual(saved, { time: before, nodes: ["B1"], fire: 0 }, "時間と体力を使わず火種1つで灯し、すぐ保存する");
+    await page.locator(t("vt-board-tab-sense")).tap();
+    assert.equal(await back.getAttribute("aria-label"), "手帳へ");
+    await back.tap();
+    await shortcut.waitFor();
+    assert.match(await shortcut.textContent(), /火種合計\s*0/, "手帳に戻ると残数が更新される");
+    await shortcut.tap();
+    await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
+    await back.tap();
+    await shortcut.waitFor();
+    await pressA(page);
+    await waitScene(page, "map");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("menu-relationship-and-board-return", async page => {
     await setupDaily(page);
     await page.evaluate(async () => {

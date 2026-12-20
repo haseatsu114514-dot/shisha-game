@@ -1157,7 +1157,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
   // 章が進んで結界が解けた知らせ（SBD42）は、盤が章で閉じなくなったので出さない（SBD159）
   const control = {
     boardFaceUrl, tutorial: () => tutorial?.view(),
-    peek: () => ({ board, selected, armed, pending: [...pending], lit: litHere.map((n) => n.id), canLight, place, rebuilding: !!rebuilding,
+    peek: () => ({ board, initialBoard, selected, armed, pending: [...pending], lit: litHere.map((n) => n.id), canLight, place, rebuilding: !!rebuilding,
       finishing, g, view: renderedView || view() }),
     statusOf: (id) => NODE_BY_ID[id] ? status(NODE_BY_ID[id], renderedView || view()) : null,
     stateText: (id) => { const n = NODE_BY_ID[id], v = renderedView || view(); return n ? stateText(n, status(n, v), v) : ""; },
