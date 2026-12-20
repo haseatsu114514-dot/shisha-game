@@ -45,17 +45,17 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 .s1 .start { position: absolute; right: 250px; top: 300px; font-family: "SE", serif; font-style: italic; font-size: 34px; color: var(--gold-hi); letter-spacing: .06em;
   text-shadow: 0 2px 10px rgba(255, 170, 70, .8); transform: rotate(-6deg); }
 
-.s1 .flow { position: absolute; left: 40px; right: 40px; top: 364px; display: grid; gap: 8px; }
-.s1 .row { position: relative; display: grid; grid-template-columns: 82px 1fr; align-items: center; height: 74px; padding: 0 16px 0 12px;
+.s1 .flow { position: absolute; left: 40px; right: 40px; top: 366px; display: grid; gap: 14px; }
+.s1 .row { position: relative; display: grid; grid-template-columns: 90px 1fr; align-items: center; height: 82px; padding: 0 16px 0 14px;
   border-radius: 20px; background: linear-gradient(90deg, rgba(40, 30, 55, .92), rgba(24, 18, 34, .88)); border: 2px solid rgba(242, 207, 138, .28);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
-.s1 .row + .row::before { content: ""; position: absolute; left: 50px; top: -10px; width: 4px; height: 12px; background: var(--gold); border-radius: 2px; opacity: .8; }
-.s1 .num { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-family: "ST", "SG", sans-serif; font-size: 30px; font-weight: 800;
+.s1 .row + .row::before { content: ""; position: absolute; left: 45px; top: -14px; width: 4px; height: 14px; background: var(--gold); border-radius: 2px; opacity: .8; }
+.s1 .num { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-family: "ST", "SG", sans-serif; font-size: 32px; font-weight: 800;
   color: #2a1a08; background: radial-gradient(circle at 35% 30%, #fff3cf, #f2cf8a 55%, #b9823f); box-shadow: 0 0 0 4px rgba(242, 207, 138, .25); }
 .s1 .txt { min-width: 0; }
 .s1 .name { display: flex; align-items: baseline; gap: 22px; white-space: nowrap; }
-.s1 .name b { font-size: 39px; font-weight: 800; letter-spacing: .02em; }
-.s1 .name small { font-size: 28px; font-weight: 700; color: var(--gold-hi); }
+.s1 .name b { font-size: 42px; font-weight: 800; letter-spacing: .02em; }
+.s1 .name small { font-size: 29px; font-weight: 700; color: var(--gold-hi); }
 .s1 .row.daily { background: linear-gradient(90deg, rgba(28, 44, 58, .94), rgba(18, 26, 36, .9)); border-color: rgba(140, 210, 240, .38); }
 .s1 .row.daily .num { background: radial-gradient(circle at 35% 30%, #e9fbff, #9fdcf2 55%, #4f97b4); }
 .s1 .row .zone { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); padding: 3px 14px 5px; border-radius: 10px; font-size: 22px; font-weight: 800; }
@@ -74,16 +74,16 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 
 
 /* 1枚目：下の帯（サメちゃん・目指せSSS） */
-.s1 .note { position: absolute; left: 60px; top: 1030px; font-size: 26px; font-weight: 700; color: var(--sub); }
+.s1 .note { position: absolute; left: 60px; top: 1036px; font-size: 26px; font-weight: 700; color: var(--sub); }
 .s1 .note b { color: var(--gold); }
 .s1 .same { position: absolute; left: 24px; bottom: 0; width: 270px; height: 270px; overflow: hidden; }
 .s1 .same img { position: absolute; width: 470px; left: -100px; top: -24px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .6)); }
 .s1 .bubble { position: absolute; background: #fbf4e6; color: #2a1d10; border-radius: 22px; padding: 12px 24px 14px; font-weight: 800; font-size: 31px; line-height: 1.4;
   box-shadow: 0 6px 16px rgba(0, 0, 0, .5); white-space: nowrap; }
 .s1 .bubble small { display: block; font-size: 22px; color: #3c6fae; font-weight: 800; }
-.s1 .b-same { left: 292px; top: 1112px; }
+.s1 .b-same { left: 292px; top: 1122px; }
 .s1 .b-same::before { content: ""; position: absolute; left: -16px; top: 52px; border: 10px solid transparent; border-right: 16px solid #fbf4e6; border-left: 0; }
-.s1 .aim { position: absolute; right: 24px; top: 1066px; width: 360px; height: 270px; }
+.s1 .aim { position: absolute; right: 24px; top: 1074px; width: 360px; height: 270px; }
 .s1 .aim .burst { position: absolute; left: 50%; top: 56%; width: 420px; height: 420px; transform: translate(-50%, -50%); pointer-events: none;
   background: repeating-conic-gradient(from 0deg, rgba(255, 230, 160, .5) 0 4deg, transparent 4deg 16deg);
   -webkit-mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 66%); mask: radial-gradient(circle, transparent 18%, #000 30%, transparent 66%); }
@@ -119,8 +119,8 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 .therms .guide { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed rgba(255, 255, 255, .55); z-index: 0; }
 
 /* ---------- 2枚目以降：工程ごと ---------- */
-.rail { position: absolute; left: 36px; right: 36px; top: 36px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
-.rail span { position: relative; text-align: center; font-size: 22px; font-weight: 800; color: rgba(255, 255, 255, .42); padding-bottom: 14px; letter-spacing: .02em; white-space: nowrap; }
+.rail { position: absolute; left: 36px; right: 36px; top: 36px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.rail span { position: relative; text-align: center; font-size: 24px; font-weight: 800; color: rgba(255, 255, 255, .42); padding-bottom: 14px; letter-spacing: .02em; white-space: nowrap; }
 .rail span::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .16); }
 .rail span.done { color: rgba(242, 207, 138, .7); }
 .rail span.done::after { background: rgba(242, 207, 138, .55); }
@@ -182,6 +182,23 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
   border-left: 44px solid var(--gold); filter: drop-shadow(0 0 12px rgba(255, 190, 90, .8)); }
 .point .vs .heavy { color: #ffc9a0; border-color: rgba(255, 170, 110, .6); background: rgba(255, 130, 70, .12); }
 .point .vs .light { color: #b8e6ff; border-color: rgba(140, 210, 255, .6); background: rgba(90, 170, 255, .12); }
+
+/* 1枚目：準備は番号なし（始まりの印） */
+.s1 .row.daily .num { background: none; box-shadow: none; border: 5px solid #9fdcf2; }
+.s1 .row.daily .num::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: #9fdcf2; box-shadow: 0 0 12px rgba(160, 220, 245, .9); }
+/* 1枚目：シーシャバトルの帯 */
+.s1 .battle { position: absolute; left: 40px; right: 40px; top: 958px; height: 62px; display: flex; align-items: center; gap: 18px; padding: 0 22px 0 10px;
+  border-radius: 18px; background: linear-gradient(90deg, rgba(120, 30, 40, .9), rgba(50, 18, 30, .85)); border: 2px solid rgba(255, 130, 120, .55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); font-size: 30px; font-weight: 800; white-space: nowrap; }
+.s1 .battle .vsb { font-family: "ST", "SG", sans-serif; font-size: 32px; font-weight: 900; font-style: italic; color: #fff; padding: 2px 14px 4px; border-radius: 12px;
+  background: linear-gradient(180deg, #ff7b6b, #c2273a); box-shadow: 0 0 14px rgba(255, 90, 80, .8); }
+.s1 .battle b { color: #ffd2a8; }
+/* 2枚目以降：番号のない見出し */
+.st-head.nonum { left: 56px; }
+/* 3画面の吹き出し文は長めでも入るように */
+.cap p.tight { font-size: 27px; letter-spacing: -.02em; }
+/* 拡大の帯（細長） */
+.shot .zoom.band { height: 74px; }
 </style>
 </head>
 <body>
@@ -195,44 +212,37 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
     <img class="logo" src="../../promo/img/logo.webp" alt="水煙前線 -EN:CODE-">
     <div class="kicker">シーシャ制作パート</div>
     <h1>一台ができるまで</h1>
-    <div class="lead">準備から提供まで、<b>8つの工程</b></div>
+    <div class="lead">準備をして、<b>5つの工程</b>で仕上げる</div>
   </div>
   <div class="start">Shisha Make Start!</div>
 
   <div class="flow">
     <div class="row daily">
-      <div class="num">01</div>
+      <div class="num"></div>
       <div class="txt"><div class="name"><b>準備</b><small>葉と情報をそろえる</small></div></div><span class="zone">日常パート</span>
     </div>
     <div class="row ">
+      <div class="num">01</div>
+      <div class="txt"><div class="name"><b>水入れ・配合</b><small>水の量と、葉を決める</small></div></div><span class="zone craft">制作パート</span>
+    </div>
+    <div class="row ">
       <div class="num">02</div>
-      <div class="txt"><div class="name"><b>水入れ</b><small>水の量で、吸い感</small></div></div><span class="zone craft">制作パート</span>
-    </div>
-    <div class="row ">
-      <div class="num">03</div>
-      <div class="txt"><div class="name"><b>配合</b><small>審査員の好みに合わせる</small></div></div>
-    </div>
-    <div class="row ">
-      <div class="num">04</div>
       <div class="txt"><div class="name"><b>パッキング</b><small>葉を詰めて、穴をあける</small></div></div>
     </div>
     <div class="row ">
-      <div class="num">05</div>
+      <div class="num">03</div>
       <div class="txt"><div class="name"><b>炭焼き</b><small>光った瞬間に取る</small></div></div>
     </div>
     <div class="row ">
-      <div class="num">06</div>
+      <div class="num">04</div>
       <div class="txt"><div class="name"><b>蒸らし</b><small>心を整えて待つ</small></div></div>
     </div>
     <div class="row ">
-      <div class="num">07</div>
-      <div class="txt"><div class="name"><b>吸い出し</b><small>温度を「虹」へ</small></div></div>
-    </div>
-    <div class="row ">
-      <div class="num">08</div>
-      <div class="txt"><div class="name"><b>提供</b><small>審査員のテーブルへ</small></div></div>
+      <div class="num">05</div>
+      <div class="txt"><div class="name"><b>吸い出し・提供</b><small>温度を「虹」にして出す</small></div></div>
     </div>
   </div>
+  <div class="battle"><span class="vsb">VS</span><span>シーシャバトルは<b>大会</b>か、街中で<b>ライバルと1対1</b></span></div>
   <div class="note">＋ 提供のあとの<b>「調整」</b>は、ゲームで。</div>
 
   <div class="same"><img src="../../remake/img/sprites/character_variants/new/samechan/chr_samechan_excited.webp" alt=""></div>
@@ -244,9 +254,8 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 <section class="slide st" id="s2">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="now">準備</span><span class="">水入れ</span><span class="">配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
-  <div class="st-head">
-    <div class="st-num">01</div>
+  <div class="rail"><span class="now">準備</span><span class="">水入れ・配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し・提供</span></div>
+  <div class="st-head nonum">
     <div class="st-title"><h2>準備<small>日常パート</small></h2><p>大会までに、葉と腕と情報をそろえる</p></div>
   </div>
   <div class="phones four"><div class="ph"><div class="cap"><b><i>①</i>買う</b><p>葉を買って、<br>使える味を増やす</p></div>
@@ -260,9 +269,9 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 <section class="slide st" id="s3">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="now">水入れ</span><span class="">配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="now">水入れ・配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">02</div>
+    <div class="st-num">01</div>
     <div class="st-title"><h2>制作開始</h2><p>まずは、水の量を決める</p></div>
   </div>
   <div class="phones duo"><div class="ph"><div class="cap"><b><i>①</i>スタート</b><p>ここから制作パート</p></div>
@@ -274,53 +283,38 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
 <section class="slide st" id="s4">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="now">配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="now">水入れ・配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">03</div>
-    <div class="st-title"><h2>配合</h2><p>審査員の好みに合わせて、葉を選ぶ</p></div>
+    <div class="st-num">01</div>
+    <div class="st-title"><h2>配合</h2><p>審査員は複数。好みを読んで、オリジナルミックスを</p></div>
   </div>
-  <div class="phones duo"><div class="ph"><div class="cap"><b><i>①</i>サメちゃん</b><p>リラックスが大好き</p></div>
-      <div class="shot" style="aspect-ratio:724 / 1000;margin-top:125px"><img src="shots/d-judge-tab.webp" alt=""><i class="ring " style="left:8.6%;top:86.6%;width:82.8%;height:7.6%"></i></div></div><i class="arrow"></i><div class="ph"><div class="cap"><b><i>②</i>配合</b><p>リラックスの葉を多めに</p></div>
-      <div class="shot"><img src="shots/mix-relax.webp" alt=""><i class="ring " style="left:1.54%;top:66.82%;width:96.92%;height:17.77%"></i></div></div></div>
-  <div class="point"><div class="big">味は4種類。<b>審査員の好み</b>に合わせよう</div><div class="taste"><span class="f">フルーティ</span><span class="sw">スイート</span><span class="sp">刺激系</span><span class="rl">リラックス</span></div></div>
+  <div class="phones duo"><div class="ph"><div class="cap"><b><i>①</i>審査員</b><p>好みは人それぞれ</p></div>
+      <div class="shot" style="aspect-ratio:724 / 1000;margin-top:125px"><img src="shots/judges-list.webp" alt=""><i class="ring " style="left:7.6%;top:41.0%;width:84.8%;height:10.6%"></i><i class="ring " style="left:7.6%;top:67.4%;width:84.8%;height:10.6%"></i></div></div><i class="arrow"></i><div class="ph"><div class="cap"><b><i>②</i>配合</b><p>課題の葉＋好みの葉</p></div>
+      <div class="shot"><img src="shots/mix-orig.webp" alt=""><i class="ring " style="left:2.05%;top:41.47%;width:78.46%;height:10.43%"></i></div></div></div>
+  <div class="point"><div class="big">好みに刺さると、<b>より高評価！</b></div><div class="taste"><span class="f">フルーティ</span><span class="sw">スイート</span><span class="sp">刺激系</span><span class="rl">リラックス</span></div><div class="sm">大会には<b>課題フレーバー</b>も。第2章はストロベリー4g以上</div></div>
 </section>
 
-<section class="slide st s3" id="s5">
+<section class="slide st" id="s5">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="now">配合</span><span class="">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="done">水入れ・配合</span><span class="now">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">03</div>
-    <div class="st-title"><h2>配合<small>葉と適温</small></h2><p>同じ12gで、温度計を比べると</p></div>
+    <div class="st-num">02</div>
+    <div class="st-title"><h2>パッキング</h2><p>葉を詰めて、アルミに穴をあける</p></div>
   </div>
-  <div class="therms"><i class="guide" style="top:543px"></i><div class="th"><img class="pk" src="shots/pack-double_apple.webp" alt=""><b>ダブルアップル<em>低め</em></b>
-      <div class="tube"><img src="shots/therm-double_apple.webp" alt=""><span class="kin" style="top:312px">金</span><span class="kin" style="top:384px">金</span><span class="rb" style="top:348px">虹</span></div></div><div class="th"><img class="pk" src="shots/pack-lemon.webp" alt=""><b>レモン<em>まん中</em></b>
-      <div class="tube"><img src="shots/therm-lemon.webp" alt=""><span class="kin" style="top:266px">金</span><span class="kin" style="top:338px">金</span><span class="rb" style="top:302px">虹</span></div></div><div class="th"><img class="pk" src="shots/pack-mint.webp" alt=""><b>ミント<em>高め</em></b>
-      <div class="tube"><img src="shots/therm-mint.webp" alt=""><span class="kin" style="top:222px">金</span><span class="kin" style="top:294px">金</span><span class="rb" style="top:258px">虹</span></div></div></div>
-  <div class="point"><div class="big">葉ごとに、<b>適温（虹・金）</b>の高さがちがう</div><div class="sm">配合を変えると、狙う温度も動く</div></div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>詰める</b><p>詰め方を選ぶ</p></div>
+      <div class="shot"><img src="shots/pack.webp" alt=""><i class="ring " style="left:2.05%;top:64.69%;width:95.90%;height:18.60%"></i></div></div><div class="ph"><div class="cap"><b><i>②</i>刺す</b><p>深く押すと大きな穴</p></div>
+      <div class="shot"><img src="shots/holes-mid.webp" alt=""><i class="ring round" style="left:24.62%;top:71.68%;width:50.77%;height:23.46%"></i></div></div><div class="ph"><div class="cap"><b><i>③</i>成功</b><p>リズムが合えば100点</p></div>
+      <div class="shot"><img src="shots/holes-success.webp" alt=""><i class="ring " style="left:3.59%;top:71.09%;width:92.82%;height:19.91%"></i></div></div></div>
+  <div class="point"><div class="eq"><span>水の量</span>×<span>詰め方</span>×<span>穴</span>＝<span class="res">吸い感</span></div><div class="sm">穴あけは、針が<b>◆</b>に重なった瞬間に押すリズム勝負</div></div>
 </section>
 
 <section class="slide st" id="s6">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="done">配合</span><span class="now">パッキング</span><span class="">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="done">水入れ・配合</span><span class="done">パッキング</span><span class="now">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">04</div>
-    <div class="st-title"><h2>パッキング</h2><p>葉を詰めて、アルミに穴をあける</p></div>
-  </div>
-  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>詰める</b><p>詰め方を選ぶ</p></div>
-      <div class="shot"><img src="shots/pack.webp" alt=""><i class="ring " style="left:2.05%;top:64.69%;width:95.90%;height:18.60%"></i></div></div><div class="ph"><div class="cap"><b><i>②</i>穴の数</b><p>多いほど軽い</p></div>
-      <div class="shot"><img src="shots/holes-choose.webp" alt=""><i class="ring " style="left:2.05%;top:64.69%;width:96.15%;height:18.60%"></i></div></div><div class="ph"><div class="cap"><b><i>③</i>刺す</b><p>深く押すと大きな穴</p></div>
-      <div class="shot"><img src="shots/holes-mid.webp" alt=""><i class="ring round" style="left:24.62%;top:71.68%;width:50.77%;height:23.46%"></i></div></div></div>
-  <div class="point"><div class="eq"><span>水の量</span>×<span>詰め方</span>×<span>穴</span>＝<span class="res">吸い感</span></div><div class="sm">穴あけは、針が<b>◆</b>に重なった瞬間に押すリズム勝負</div></div>
-</section>
-
-<section class="slide st" id="s7">
-  <div class="bg"></div>
-  <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="done">配合</span><span class="done">パッキング</span><span class="now">炭焼き</span><span class="">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
-  <div class="st-head">
-    <div class="st-num">05</div>
+    <div class="st-num">03</div>
     <div class="st-title"><h2>炭焼き</h2><p>炭の数を決めて、光った瞬間にタッチ</p></div>
   </div>
   <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>炭の数</b><p>3個か、4個か</p></div>
@@ -330,34 +324,34 @@ body { margin: 0; background: #222; font-family: "SG", "IPAGothic", sans-serif; 
   <div class="point"><div class="big">取るタイミングで、<b>火の強さ</b>が決まる</div><div class="vs"><span class="cold">早すぎ → 火が弱い</span><span class="hot">待ちすぎ → 焼けすぎ</span></div><div class="sm">技を覚えると4個も焼ける。火力は出やすいが、リスキー</div></div>
 </section>
 
-<section class="slide st" id="s8">
+<section class="slide st" id="s7">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="done">配合</span><span class="done">パッキング</span><span class="done">炭焼き</span><span class="now">蒸らし</span><span class="">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="done">水入れ・配合</span><span class="done">パッキング</span><span class="done">炭焼き</span><span class="now">蒸らし</span><span class="">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">06</div>
+    <div class="st-num">04</div>
     <div class="st-title"><h2>蒸らし</h2><p>吸い出しに向けて、心を整える</p></div>
   </div>
   <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>時間</b><p>長いほど熱く始まる</p></div>
       <div class="shot"><img src="shots/steam-timer.webp" alt=""></div></div><div class="ph"><div class="cap"><b><i>②</i>雑念</b><p>全力でよける</p></div>
-      <div class="shot"><img src="shots/dodge.webp" alt=""><i class="ring " style="left:74.36%;top:12.09%;width:17.18%;height:6.75%"></i></div></div><div class="ph"><div class="cap"><b><i>③</i>結果</b><p>当たらなければ「無心」</p></div>
-      <div class="shot"><img src="shots/dodge-result.webp" alt=""><i class="ring " style="left:34.36%;top:79.15%;width:30.26%;height:7.94%"></i></div></div></div>
-  <div class="point"><div class="big">当たった数だけ、吸い出しに<b>「暴走マス」</b></div><div class="sm">吸い出しがしづらくなるので、全力でよける</div></div>
+      <div class="shot"><img src="shots/dodge.webp" alt=""><i class="ring " style="left:74.36%;top:12.09%;width:17.18%;height:6.75%"></i></div></div><div class="ph"><div class="cap"><b><i>③</i>当たると…</b><p class="tight">吸い出しに暴走マス！？</p></div>
+      <div class="shot"><img src="shots/pull-run4.webp" alt=""><i class="ring red" style="left:8.72%;top:50.47%;width:56.92%;height:4.98%"></i><i class="ring red" style="left:63.08%;top:60.90%;width:23.59%;height:11.14%"></i><div class="zoom red band" style="background-image:url('shots/pull-run4.webp');background-size:175.7% auto;background-position:20.2% 53.1%"></div></div></div></div>
+  <div class="point"><div class="big">当たると、次の吸い出しに<b>ペナルティ！？</b></div><div class="sm">当たった数だけ、吸い出しの盤に<b>「暴走マス」</b>が出る</div></div>
 </section>
 
-<section class="slide st" id="s9">
+<section class="slide st" id="s8">
   <div class="bg"></div>
   <div class="bg-photo" style="background-image:url('../../remake/img/backgrounds/bg_tonari_inside_night.webp'); opacity:.13"></div>
-  <div class="rail"><span class="done">準備</span><span class="done">水入れ</span><span class="done">配合</span><span class="done">パッキング</span><span class="done">炭焼き</span><span class="done">蒸らし</span><span class="now">吸い出し</span><span class="">提供</span></div>
+  <div class="rail"><span class="done">準備</span><span class="done">水入れ・配合</span><span class="done">パッキング</span><span class="done">炭焼き</span><span class="done">蒸らし</span><span class="now">吸い出し・提供</span></div>
   <div class="st-head">
-    <div class="st-num">07</div>
-    <div class="st-title"><h2>吸い出し</h2><p>2〜5口で、温度を「虹」へ</p></div>
+    <div class="st-num">05</div>
+    <div class="st-title"><h2>吸い出し・提供</h2><p>2〜5口で、温度を「虹」へ</p></div>
   </div>
-  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>被弾 0回</b><p>虹のマスを狙う</p></div>
-      <div class="shot"><img src="shots/pull-rainbow.webp" alt=""><i class="ring " style="left:193px;top:439px;width:78px;height:73px"></i><div class="zoom" style="background-image:url('shots/pull-rainbow.webp');background-size:650px auto;background-position:-320px -853px"><b>拡大</b></div></div></div><div class="ph"><div class="cap"><b><i>②</i>被弾 1回</b><p>暴走マス 1個</p></div>
-      <div class="shot"><img src="shots/pull-run1.webp" alt=""><i class="ring red" style="left:209px;top:430px;width:63px;height:66px"></i><div class="zoom red" style="background-image:url('shots/pull-run1.webp');background-size:650px auto;background-position:-327px -833px"><b>拡大</b></div></div></div><div class="ph"><div class="cap"><b><i>③</i>被弾 4回</b><p>暴走マス 4個</p></div>
-      <div class="shot"><img src="shots/pull-run4.webp" alt=""><i class="ring red" style="left:198px;top:417px;width:86px;height:95px"></i><div class="zoom red" style="background-image:url('shots/pull-run4.webp');background-size:650px auto;background-position:-303px -847px"><b>拡大</b></div></div></div></div>
-  <div class="point"><div class="big">暴走マスで止めると、<b>温度が乱れて葉が傷む</b></div><div class="sm">虹に入ったら2口で提供が一番。3口目から評価が少し下がる</div></div>
+  <div class="phones"><div class="ph"><div class="cap"><b><i>①</i>狙う</b><p>虹のマスで止める</p></div>
+      <div class="shot"><img src="shots/pull-rainbow.webp" alt=""><i class="ring " style="left:193px;top:439px;width:78px;height:73px"></i><div class="zoom" style="background-image:url('shots/pull-rainbow.webp');background-size:650px auto;background-position:-320px -853px"><b>拡大</b></div></div></div><div class="ph"><div class="cap"><b><i>②</i>暴走マス</b><p>止めると温度が乱れる</p></div>
+      <div class="shot"><img src="shots/pull-run1.webp" alt=""><i class="ring red" style="left:209px;top:430px;width:63px;height:66px"></i><div class="zoom red" style="background-image:url('shots/pull-run1.webp');background-size:650px auto;background-position:-327px -833px"><b>拡大</b></div></div></div><div class="ph"><div class="cap"><b><i>③</i>提供</b><p>虹に届いたら提供</p></div>
+      <div class="shot"><img src="shots/pull-serve.webp" alt=""><i class="ring " style="left:2.05%;top:82.70%;width:95.90%;height:15.40%"></i></div></div></div>
+  <div class="point"><div class="big">虹に入ったら、<b>2口で提供</b>が一番</div><div class="sm">3口目から評価が少し下がる。暴走マスで止めると葉が傷む</div></div>
 </section>
 
 </body>
