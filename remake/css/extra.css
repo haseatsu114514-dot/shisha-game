@@ -164,7 +164,7 @@
   .xs-count { align-items: center; margin-inline: auto; }
   .xs-count b { font: italic 900 calc(5.6 * var(--u))/1 var(--font); }
   .xs-close { min-height: 44px; padding: 0 3%; border-width: 6px; border-image-width: 6px; }
-  .xs-body { grid-template-columns: minmax(0, 1fr); }
+  .xs-body { container: extra-pages / size; grid-template-columns: minmax(0, 1fr); }
   .xs-nav { position: absolute; z-index: 2; top: calc(26 * var(--u)); width: max(44px, 10%); height: max(44px, calc(10 * var(--u))); translate: 0 -50%; }
   .xs-prev { left: 0; }
   .xs-next { right: 0; }
@@ -307,6 +307,9 @@ body.reduce-shake .extra-screen { animation: none; }
 @container game-window (orientation: portrait) and (min-aspect-ratio: 1/2) {
   .extra-screen, .xs-slide, .xs-stage { gap: calc(1.5 * var(--u)); }
   .xs-info { row-gap: calc(1.8 * var(--u)); padding-block: 1%; }
+}
+/* DJ はフライヤーが2段。ノッチやホームバー、見出しを除いた実際の高さで写真枠を選ぶ。 */
+@container extra-pages (min-aspect-ratio: 7/12) {
   .extra-screen[data-game="dj"] .xs-nav { top: calc(19 * var(--u)); }
   .xs-slide:has(.xs-dj-info) .xs-frame { width: calc(56 * var(--u)); justify-self: center; }
   .xs-dj-info .xs-logo { width: calc(15 * var(--u)); }

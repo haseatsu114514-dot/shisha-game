@@ -366,6 +366,15 @@ await suite("title_extra", async (check) => {
       });
       assert.deepEqual(layout, { visible: true, fits: true, readable: true }, game);
     }
+    // 縦長の端末でも上下の安全領域でDJの「あそぶ」が隠れない。
+    await page.setViewportSize({ width: 393, height: 852 });
+    const device = await page.context().newCDPSession(page);
+    await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 59, bottom: 34 } });
+    await page.locator(t("extra-dj")).tap();
+    await waitForSlide(page, "dj");
+    const play = await page.locator(t("extra-play-dj")).boundingBox();
+    const pager = await page.locator(t("extra-pager")).boundingBox();
+    assert(play.y + play.height <= pager.y);
     await page.locator(t("extra-close")).tap();
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
   }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
