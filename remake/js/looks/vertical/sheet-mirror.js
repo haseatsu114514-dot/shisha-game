@@ -11,6 +11,7 @@ import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
+import { createLimeSheet } from "./lime.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
 import { dialogueLog } from "../../vn/engine.js";
@@ -433,6 +434,7 @@ export function createSheetMirror(shell) {
   const pane = el("div.vt-sheet-pane", { hidden: true, dataset: { test: "vt-sheet-pane" } }, [head, body, foot]);
   let live = null, kind = "", identity = null, version = 0, drawn = -1, pressing = false, pressAt = 0;
   const affinitySlots = new WeakMap();
+  const limeSheet = createLimeSheet(clean, affinitySlots);
   const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   // 比較を閉じたときは、見ていた候補・仕上げ・棚の位置に戻す。
   const loadouts = new WeakMap();
@@ -754,6 +756,7 @@ export function createSheetMirror(shell) {
       };
     }
     if (sheet.kind === "lime") {
+      if (root.limeSheet) return limeSheet(root.limeSheet);
       const back = node(".lime-header .lime-back"), close = node('[data-test="phone-close"]');
       return {
         tall: true,
