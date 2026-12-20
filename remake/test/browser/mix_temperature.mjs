@@ -172,8 +172,9 @@ await suite("mix-temperature", async check => {
 
       // The real timer, forecast and steam path retain exactly the selected preview.
       await page.evaluate(() => {
-        // 10分の蒸らしでミントの虹に近づくよう、暖かい日とふんわり詰めで検証する。
-        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1 },
+        // AH の高温寄り補正込みで、キープ2回で最適帯に残る熱の通りやすい一台を使う。
+        // 実際の蒸らしの揺らぎ（0.92〜1.08）の範囲内で固定する。
+        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1.08 },
           environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "fluffy",
           equip: { ...QA.cs.equip, charcoal: "cube_charcoal" },
           coalTypes: Array(4).fill("cube_charcoal"),
@@ -197,6 +198,7 @@ await suite("mix-temperature", async check => {
       const steam = await page.evaluate(() => ({ actual: QA.cs.steam.temp,
         expected: QA.conditions.temperatureAfterSteam(QA.cs, QA.cs.steamSeconds, QA.cs.steamVariation) }));
       near(steam.actual, steam.expected); assert(steam.actual > .59 && steam.actual < .708);
+      assert(await page.evaluate(() => QA.conditions.isOptimalTemperature(QA.cs.steam.temp, QA.conditions.temperatureBands(QA.cs))));
       await page.evaluate(() => { QA.session.craftTest.auto = null; QA.run = QA.pull.runPull(QA.cs); });
       await page.locator('[data-test="pull-stop"]:enabled').waitFor(); await expectBands(page, preview.t);
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
