@@ -1010,6 +1010,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-dest-type .vt-ic { width: max(13px, calc(1.45 * var(--u))); height: max(13px, calc(1.45 * var(--u))); }
 .vt-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--u); min-width: 0; font-size: max(15px, calc(2 * var(--u))); font-weight: 700; line-height: 1.3; color: #f6f1fb; }
 .vt-person-name { container-type: inline-size; min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
+.vt-visit-first {
+  display: block; margin-top: .2em; color: #ffe2a6;
+  font: 700 max(12px, calc(1.35 * var(--u))) / 1.45 var(--gothic); font-variant-numeric: tabular-nums;
+}
 .vt-visit-exp {
   display: flex; align-items: center; gap: .4em; min-height: 34px; padding: 0; border: none;
   color: #e5d6fa; background: transparent; font: 700 max(12px, calc(1.35 * var(--u))) / 1.25 var(--gothic);
@@ -3073,6 +3077,7 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 .vt-work-pay strong { font: 900 1.72em/1.4 var(--gothic); }
 .vt-work-bonus, .vt-work-forecast { color: #67553f; text-align: right; font-size: .88em; }
 .vt-work-forecast { text-align: left; margin-top: .85em; color: var(--slip-green); }
+.vt-work-exp { margin-top: .65em; color: #932f27; font-size: .88em; white-space: pre-line; }
 .vt-shell[data-card="work"] .vt-choices {
   position: relative; margin: -1px 0 0; padding: 0 var(--slip-pad) 1.25em;
   rotate: -1.5deg; transform-origin: center top; background: var(--slip);

@@ -82,9 +82,19 @@ async function go(page, id, touch = false) {
   }
   if(touch) await button.tap(); else await button.click();
 }
-async function act(page,id,{touch=false}={}) {
+async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
   const before = await value(page);
   await go(page,id,touch);
+  if (confirmReducedExp) {
+    const proceed = page.locator(t('visit-exp-go'));
+    await proceed.waitFor();
+    assert(await page.locator(t('visit-exp-cancel')).isVisible());
+    const notice = await page.locator('#modal').innerText();
+    assert.match(notice, /基本EXP\s*(?:−20|80)%/);
+    assert.match(notice, /3回目/);
+    assert.match(notice, /3日/); // DAY16・17に訪問。DAY18に見送ればDAY21で満額に戻る。
+    await proceed.click();
+  }
   if (id === 'ch2_ageha' && before.flags._ageha_first_purikura) {
     await page.locator(t('purikura-skip')).click();
   }
@@ -279,7 +289,7 @@ await suite('ch2-daily',async check=>{
       };
     });
     await travelToCity(page,'home');await act(page,'rest');
-    await wide(page);await act(page,'ch2_ageha');v=await value(page);
+    await wide(page);await act(page,'ch2_ageha',{confirmReducedExp:board});v=await value(page);
     assert.equal(v.money,27000-stationFares(page));assert.equal(v.flags._ch2_talks.ageha,3);
     // 続編のあとは、あげはの店に通う回を順に読む（#626）。初対面+16・続編+8で♥2に届くので、3回目は最初の回（台帳 AFB01）。
     // いつもの会話の巡回とあいさつ（VOL13）は、店に通う回を読み終えた後に出る

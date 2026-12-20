@@ -5,7 +5,7 @@ import { bgUrl } from "../core/data.js";
 import { growthFloorPerks } from "../core/growth-effects.js";
 import { FLOOR_VENUES, floorVenueBasePay, floorVenueCommissionPercent } from "./floor-venues.js";
 
-export function workTicket({ venue, slots, fresh }, forecast = "") {
+export function workTicket({ venue, slots, fresh }, forecast = "", warning = null) {
   const shop = FLOOR_VENUES[venue];
   const time = timeOfDay();
   const room = bgUrl(shop.bg[time], time);
@@ -14,6 +14,8 @@ export function workTicket({ venue, slots, fresh }, forecast = "") {
   const rate = floorVenueCommissionPercent(venue, growthFloorPerks(state)?.commission);
   const bonus = `＋ 売上の${rate}% ＋ 手当`;
   const note = [fresh && "新しい話", forecast].filter(Boolean).join("　");
+  const notice = warning ? `直近5日で${warning.count}回目。基本EXPは${warning.percent}%
+${warning.when}まで空けると100%に戻ります` : "";
   const verticalCard = el("div.vt-work-ticket", { dataset: { card: "work", venue } }, [
     el("div.vt-work-room", { "aria-hidden": "true",
       style: room ? { "--room": `url("${new URL(room, document.baseURI).href}")` } : {} }),
@@ -25,7 +27,8 @@ export function workTicket({ venue, slots, fresh }, forecast = "") {
       el("div.vt-work-pay", ["基本給", el("strong", base)]),
       el("div.vt-work-bonus", bonus),
       note ? el("div.vt-work-forecast", note) : null,
+      notice ? el("div.vt-work-exp", notice) : null,
     ]),
   ]);
-  return { title: `${shop.name}で店番`, body: `${hours}・基本給${base}${bonus}　${note}`, verticalCard };
+  return { title: `${shop.name}で店番`, body: `${hours}・基本給${base}${bonus}　${note} ${notice}`, verticalCard };
 }

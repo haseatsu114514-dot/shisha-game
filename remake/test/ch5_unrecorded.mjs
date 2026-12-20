@@ -65,6 +65,14 @@ assert.match(def.undatedNote, /まずは tonari へ。博士への連絡は、�
 assert.equal(progress.chapterFiveCallOpen(fresh), false);
 assert.equal(tonari(home()).hasNew?.(), true, "Mashiro's visit is available on the first day");
 assert.equal(tonari(chapterFiveHomeSpots()).hasNew, undefined, "The shared spot isn't mutated");
+assert.equal(tonari(home()).visitTarget, null);
+const eden = () => home().find(spot => spot.id === "adam");
+assert.deepEqual([eden().cost, eden().stamina, eden().visitTarget], [0, 0, null], "EDEN の本編は行動だけを使う");
+const edenRead = structuredClone(fresh);
+assert(progress.completeChapterFiveScene(edenRead, "ch5_free_eden_adam"));
+core.setState(edenRead);
+assert(eden().cost > 0 && eden().stamina < 0 && eden().visitTarget === undefined, "読了後は通常のアダムとの交流に戻る");
+core.setState(fresh);
 assert.equal(home().find(spot => spot.id === "ch5_call"), undefined, "The doctor can't be called on the first day");
 assert.equal(def.mapOptions().regions.length, 4, "Other places remain accessible");
 assert.equal(lab()?.destinationType, "lab");

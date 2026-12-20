@@ -118,6 +118,7 @@ export const HELP_PAGES = Object.freeze([
     row(part("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => part("ul.gh-list.gh-plain", [
+    row(part("span.gh-key", { text: "初" }), "初回ボーナス", "初めての交流や訪問で、基本EXPに地図の表示分が加わります。相手・場所ごとに1周につき1回です。"),
     row(part("span.gh-key", { text: "学" }), "同じ人や場所に通うと？", [
       FRESHNESS_HELP.intro, "基本EXPは" + FRESHNESS_HELP.steps.map(s => `${s.label}で${s.percent}%`).join("、") + "。",
       FRESHNESS_HELP.reset, FRESHNESS_HELP.other, FRESHNESS_HELP.slot,

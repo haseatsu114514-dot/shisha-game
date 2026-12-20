@@ -42,6 +42,10 @@ const courtyard = dubai.DUBAI_SPOTS.find(spot => spot.id === "ch5_dubai_taiyo");
 const residence = dubai.DUBAI_SPOTS.find(spot => spot.id === "ch5_dubai_sheikh");
 const alley = dubai.DUBAI_SPOTS.find(spot => spot.id === "ch5_dubai_alley");
 assert(courtyard && residence && alley);
+for (const id of ["ch5_dubai_souq", "ch5_dubai_alley"]) {
+  const pin = dubai.dubaiMapSpot(dubai.DUBAI_SPOTS.find(spot => spot.id === id));
+  assert.deepEqual(pin.visitTarget, { key: id, place: id });
+}
 
 // 種を走査して「その人が路地裏のカフェへ出ている（地図に出る回）」時間帯を探す
 function findAway(who) {
@@ -63,6 +67,7 @@ for (const [who, home] of [["da_silva", courtyard], ["sheikh", residence]]) {
   assert(spotPeople(alley).some(person => person.id === who), `${who}: 外出先の在店に出る`);
   // 行き先側: 外出中と判定され、タップしても会話は進まず行動も使わない
   assert.equal(dubai.dubaiHostAway(home), true, `${who}: dubaiHostAway が外出中を返す`);
+  assert.equal(dubai.dubaiMapSpot(home).visitTarget, null, "外出中は交流の予告を出さない");
   assert.equal(dubai.dubaiBondHasNew(home), false, `${who}: 外出中は「！」を出さない`);
   const talksBefore = JSON.stringify(state.flags._ch5_dubai_talks || {});
   const result = await dubai.performDubaiSpot(home, {});
@@ -70,7 +75,24 @@ for (const [who, home] of [["da_silva", courtyard], ["sheikh", residence]]) {
   assert.equal(JSON.stringify(state.flags._ch5_dubai_talks || {}), talksBefore, `${who}: 小会話の巡回が進まない`);
   // その日に外出先で会った後は、本人の行き先へ戻れる（外出はその時間帯だけ）
   state.flags[ROAM_DAY_FLAG] = { [who]: `${state.chapter}:${state.day}` };
+  assert.equal(dubai.dubaiMapSpot(home).visitTarget, undefined, "戻ったら通常の人物判定を使う");
   assert.equal(dubai.dubaiHostAway(home), false, `${who}: 会った後は外出扱いにしない`);
+}
+
+// ♥5の締めくくりは行動だけを使う。未読の間は体力と通常の交流EXPを予告しない。
+const { DB } = await import("../js/core/data.js");
+const { DUBAI_BOND_STORIES } = await import("../js/core/affinity-stages.js");
+const { DUBAI_BOND_FINALES, recordDubaiBondRead } = await import("../js/chapters/dubai-bonds.js");
+for (const home of [courtyard, residence]) {
+  const who = home.charId;
+  state.affinity[who] = 100;
+  DB.dialogues[DUBAI_BOND_FINALES[who]] = { lines: [{}] };
+  for (const { scene } of DUBAI_BOND_STORIES[who]) recordDubaiBondRead(state, scene);
+  const pin = dubai.dubaiMapSpot(home);
+  assert.deepEqual([pin.hasNew(), pin.stamina, pin.visitTarget], [true, 0, null]);
+  state.finales[who] = { route: "friend" };
+  assert.equal(dubai.dubaiMapSpot(home).stamina, home.stamina);
+  assert.equal(dubai.dubaiMapSpot(home).visitTarget, undefined);
 }
 
 console.log("ch5_dubai_roamer_away: ok");

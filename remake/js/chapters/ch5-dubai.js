@@ -330,6 +330,19 @@ export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(s
   && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id)
     || bondAfterNext(state, BOND_PLACE[spot.id].who)?.kind === "story");
 
+/** 体力を使う通常の市場・路地裏は場所で精算。屋敷では不在時と体力を使わない締めくくりを除き、人物で精算する。 */
+export function dubaiMapSpot(spot) {
+  const bond = BOND_PLACE[spot.id];
+  if (bond) {
+    const skip = dubaiHostAway(spot) || finaleAtVisit(bond.who);
+    return Object.freeze({ ...spot, hasNew: () => dubaiBondHasNew(spot), ...(skip ? { stamina: 0, visitTarget: null } : {}) });
+  }
+  if (spot.charId || !(spot.stamina < 0)) return spot;
+  // 路地裏の閉店後の段も体力は使う。地図では一台分の所持金を求めない。
+  const free = spot.cost && chainStageAt(state, spot.id)?.stage.free;
+  return Object.freeze({ ...spot, ...(free ? { cost: 0 } : {}), visitTarget: { key: spot.id, place: spot.id } });
+}
+
 /** 段階の会話を一本読む。読み終えた時だけ既読・体力・好感度（段階の値）・能力を確定する。 */
 async function readDubaiBondStory(spot, who, scene, staminaGuard, owner) {
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return unused;

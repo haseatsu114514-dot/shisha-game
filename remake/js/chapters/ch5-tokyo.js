@@ -241,7 +241,7 @@ async function read(id, bg, owner, tod = timeOfDay(), options) {
 const TOKYO_TEACHERS = Object.freeze({ ch5_tokyo_volk: "volk" });
 
 /** 東京の行き先と「東京へ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
-export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
+export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp } = {}) {
   if (spot.id !== TO_TOKYO_SPOT.id && spot.region !== TOKYO) return null;
   if (work === true && !spot.shift) return { used: false, exerted: false };
   const owner = state;
@@ -333,6 +333,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         if (state === owner && tetsukoPlayedToday(owner)) save();
         return { used: false, exerted: false };
       }
+      // 体力を使う交流だけが精算対象。通常の小会話や客席、てつこには出さない。
+      const bondVisit = pick === "talk" && mashiroBondDue();
+      if ((pick === "friend" || pick === "lover" || bondVisit) && confirmVisitExp && !await confirmVisitExp(spot.id)) {
+        return { used: false, exerted: false };
+      }
       if (pick === "friend") {
         try { await loadBondAfterScenes(DB); } catch {
           toast("会話を読み込めませんでした。行動は使っていません");
@@ -354,7 +359,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         addStamina(MASHIRO_TIME_STAMINA);
         return { used: true, exerted: true };
       }
-      if (pick === "talk" && mashiroBondDue()) {
+      if (bondVisit) {
         if (staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA)) || state !== owner) return { used: false, exerted: false };
         if (!await readMashiroBond(spot, owner)) return { used: false, exerted: false };
         addStamina(MASHIRO_TIME_STAMINA);

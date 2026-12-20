@@ -557,10 +557,12 @@ export function createMapScene(frame) {
     markUnder();
   }
 
-  // 2回目から、実行前に基本EXPと数え方を確認できる。ヘルプを読んでも行動は進めない。
+  // 初回加算の有無は周回単位。直近5日の回数がゼロに戻っても再表示しない。
   function expPreview(pin) {
     const visit = pin.growth;
-    if (!visit?.count || pin.guide || pin.activity) return null;
+    if (!visit || pin.guide || pin.activity) return null;
+    if (!visit.count) return visit.first && !pin.off && !pin.closed
+      ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
     const count = visit.count + 1;
     const percent = Math.round(visit.rate * 100);
     return el("button.vt-visit-exp", {

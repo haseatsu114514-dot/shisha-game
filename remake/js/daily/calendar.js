@@ -46,7 +46,7 @@ import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } 
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
 import { shishaStamina } from "../core/growth-effects.js";
-import { EXP, gainExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { EXP, gainExp, growthEnabled, nextFreshness, daysUntilFullExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
 const SLEEP_RECOVERY = 14;
@@ -638,6 +638,32 @@ async function confirmRespecClose() {
   return false;
 }
 
+function visitWarning(key) {
+  if (!growthEnabled()) return null;
+  const visit = nextFreshness(key);
+  if (visit.rate >= 1) return null;
+  const days = daysUntilFullExp(key);
+  return { count: visit.count + 1, percent: Math.round(visit.rate * 100), when: days === 1 ? "明日" : `${days}日後` };
+}
+
+// 同じ行き先に通った時だけ、行動を確定する前に一度確認する。
+// 買い物などもできる店は、店内で交流を選んだ時点で判定する。
+async function confirmVisitExp(key) {
+  const warning = visitWarning(key);
+  if (!warning) return true;
+  const owner = state;
+  const { count, percent, when } = warning;
+  const go = await modal({
+    title: `基本EXP −${100 - percent}%`,
+    body: `直近5日で${count}回目のため、基本EXPは通常の${percent}%です。ここに寄らずに${when}まで待つと100%に戻ります。好感度や回復量は変わりません。`,
+    options: [
+      { label: "このまま行く", value: true, primary: true, test: "visit-exp-go" },
+      { label: "行き先を変える", value: false, test: "visit-exp-cancel" },
+    ],
+  });
+  return go && state === owner;
+}
+
 async function takeAction() {
   syncNightQueue(chapterDef.nightEvents);
   expireInvitations({ fixedNight });
@@ -693,12 +719,14 @@ async function takeAction() {
       else limeCoach(phoneButton);
     }, // 通知を先にタップした場合は、マップが開いたところで目的のトークへ
     workShift: spot => spot.kind === "tonari" ? tonariWorkShift() : spot.workShift,
-    onBeforeGo: async (destination, shift) => {
+    onBeforeGo: async (destination, shift, visitKey) => {
       const owner = state;
       if (shift) {
         const [{ workTicket }, forecast] = await Promise.all([import("./work-ticket.js"), shift.forecast?.()]);
         if (state !== owner || !isChoosingDestination()) return false;
-        const start = await modal({ ...workTicket(shift, forecast),
+        // 店番はすでに確認画面があるので、勤務票にまとめて表示する。
+        const key = destination.kind === "tonari" ? TONARI_EXP.baito.key : shift.expKey || destination.id;
+        const start = await modal({ ...workTicket(shift, forecast, visitWarning(key)),
           options: [{ label: "シフトに入る", value: true, primary: true, test: "work-start" },
             { label: "戻る", value: false, test: "work-cancel" }] });
         if (!start || state !== owner) return false;
@@ -706,6 +734,8 @@ async function takeAction() {
       if (destination.boardOnly) return true; // 行動枠も約束も進めない
       const spendsAction = !["shop", "rest"].includes(destination.kind)
         && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
+      // 地図を閉じる前に尋ねる。「戻る」では移動・支払い・組み直し期限の確定も行わない。
+      if (spendsAction && visitKey && (!await confirmVisitExp(visitKey) || !isChoosingDestination())) return false;
       // カフェの入店・買い物は枠を使わない。LIME の確認はこれまでどおり行う。
       if (destination.kind !== "trpg" && spendsAction && !await confirmRespecClose()) return false;
       return confirmLimeReminder(destination, { spendsAction, slotsUsed: shift?.slots });
@@ -808,7 +838,7 @@ async function performSpotAction(spot, saveGate, work) {
     return { used: completed, exerted: completed };
   }
   if (chapterDef.performSpot) {
-    const result = await chapterDef.performSpot(spot, { staminaGuard, work,
+    const result = await chapterDef.performSpot(spot, { staminaGuard, work, confirmVisitExp,
       // 居合わせた人と、来店の途中で先に話す（あげはの店ではプリクラの前。その人とも撮れる）。読んだら true。保存は来店の精算に任せる
       roamer: scheduledRoamer,
       meetRoamerNow: () => meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), deferSave: true }),
@@ -862,6 +892,7 @@ async function performSpotAction(spot, saveGate, work) {
       toast(makanai ? "今日はもうまかないで練習した" : sub === "baito" ? "今日のシフトはもう終わった" : "今日はもう客席で一服した");
       return { used: false, exerted };
     }
+    if (sub === "customer" && !await confirmVisitExp(exp.key)) return { used: false, exerted };
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
     if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
@@ -906,7 +937,7 @@ async function performSpotAction(spot, saveGate, work) {
     exerted = used;
   } else if (spot.kind === "shop") {
     const r = await openShop();
-    if (r !== "rio") used = false;
+    if (r !== "rio" || state !== actionOwner || !await confirmVisitExp(spotExpTarget(spot).key)) used = false;
     else if (!(await confirmLimeReminder(spot))) used = false;
     else if (await staminaGuard(-14) && await confirmRespecClose()) { used = await visitRio(); exerted = used; if (used) await consultLessons("rio"); }
     else used = false;

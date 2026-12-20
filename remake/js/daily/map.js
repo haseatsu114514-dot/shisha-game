@@ -10,7 +10,7 @@ import { trainRide } from "../core/scene-motions.js";
 import { TRAIN_ICON_SVG } from "../core/train-icon.js";
 import { renderSceneArt, sceneArtUrls } from "../core/scene-art.js";
 import { state, save, timeOfDay } from "../core/state.js";
-import { growthEnabled, hidaneTotal, readyLessons, nextFreshness } from "../core/growth.js";
+import { growthEnabled, hidaneTotal, readyLessons, nextFreshness, firstVisitExp } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { allSpots, SPOT_PREVIEW, isUnlocked, hasNewEvent, spotDetailLabel, hasChapterTwoVisitContinuation } from "./spots.js";
 import { updateHud } from "./hud.js";
@@ -108,18 +108,37 @@ function timeTag(s) {
   if (s.id === "shop" && s.kind === "shop") return "1階は時間消費なし";
   return s.noTime || s.reflect || s.kind === "shop" ? "時間消費なし" : "";
 }
-function actionPreview(s) {
-  if (!growthEnabled() || s.boardOnly || s.noTime || s.reflect) return null;
-  const person = ["rival", "samechan", "ch5_tokyo", "ch5_dubai"].includes(s.kind) && s.charId;
-  const place = ["spot", "axe", "outing"].includes(s.kind) || s.walk || s.gym;
-  const key = s.freshnessKey || s.talkWith || person || (s.kind === "samechan" ? "samechan" : place ? s.id : null);
-  return key ? nextFreshness(key) : null;
+// 地図で行動を特定できる来店だけを予告。配達・下見や、入店後に遊び方を選ぶ店は別。
+function visitTarget(s) {
+  if (s.boardOnly || s.noTime || s.reflect || s.preparing || s.id === "ch5_tokyo_club") return null;
+  if (s.visitTarget !== undefined) return s.visitTarget;
+  if (s.gym) {
+    const key = s.freshnessKey || s.id;
+    return { key, place: key };
+  }
+  const person = s.talkWith || s.freshnessKey ||
+    (["rival", "samechan", "ch5_tokyo", "ch5_dubai"].includes(s.kind) && s.charId) ||
+    (s.kind === "samechan" && "samechan");
+  if (person) return { key: person, person };
+  if (s.kind === "spot" || s.kind === "outing" || s.walk) return { key: s.id, place: s.id };
+  return null;
 }
+
+function actionPreview(s) {
+  if (!growthEnabled()) return null;
+  const target = visitTarget(s);
+  if (!target) return null;
+  const visit = nextFreshness(target.key);
+  const first = firstVisitExp(target);
+  const label = target.person ? "初交流" : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  return { ...visit, first: first ? `${label} +${first}EXP` : "" };
+}
+
 function freshnessTag(s) {
   const preview = actionPreview(s);
   if (!preview) return null;
-  const { chapterCount, rate } = preview;
-  const stage = !chapterCount ? "はじめて" : rate === 1 ? "通常" : "なじみ";
+  const { first, rate } = preview;
+  const stage = first || (rate === 1 ? "通常" : "なじみ");
   return ["mi-freshness", `${stage}・行動EXP ${Math.round(rate * 100)}%`, "map-freshness"];
 }
 /** ピン地図・街歩きに共通する、未決定の行き先選択状態。 */
@@ -170,7 +189,7 @@ function backgroundOf(region, time) {
  *                      free（表示する一言）があれば、その行き先は代金がかからない
  * @param opts.onShown  マップと解禁の余韻を出し終えたとき（LIME の初回案内など）
  * @param opts.onStationDeparture 運賃の確定後、出発時に読む章固有の場面
- * @param opts.onBeforeGo (spot, shift) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
+ * @param opts.onBeforeGo (spot, shift, visitKey) => boolean | Promise<boolean>。false ならマップを開いたまま移動を中止する。
  * @param opts.workShift 店番できる店の勤務条件を返す。
  * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
  */
@@ -635,7 +654,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       moving = true;
       try {
         // 移動演出・行動消費より前に、当該スポット固有の確認を行う。
-        if (onBeforeGo && !(await onBeforeGo(s, shift))) return;
+        const visitKey = guide || shift || freeGuide(s) ? null : visitTarget(s)?.key;
+        if (onBeforeGo && !(await onBeforeGo(s, shift, visitKey))) return;
         if (state !== owner || root.classList.contains("done")) return;
         if (!availability(s).ok) { renderInfo(s); return; }
         SE.uiDecide?.();
