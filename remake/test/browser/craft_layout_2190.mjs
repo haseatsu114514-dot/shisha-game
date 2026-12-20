@@ -70,14 +70,11 @@ await suite("craft-layout-2190", async check => {
   // HSN10（2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）: 大会で割合の目安に近い配合を作ったら、その一台が
   // レシピ帳に載る（家シーシャと同じ ±10ポイントの幅）。練習（UXC04）・遠い割合・味覚不調の間は載らない。
   await check("tournament-ratio-discovery", async page => {
-    const make = (setup) => page.evaluate(async ({ mode, grams, chapter, distant, fixture }) => {
-      const core = await import("./js/core/state.js"), { DB } = await import("./js/core/data.js");
+    const make = (setup) => page.evaluate(async ({ mode, grams, chapter, distant }) => {
+      const core = await import("./js/core/state.js");
       const session = await import("./js/craft/session.js"), steps = await import("./js/craft/steps.js");
       const s = core.newGame(); Object.assign(s, { day: 6, chapter });
       if (distant) s.flags._ch2_taste_distant = true;
-      // 第2章の課題（ストロベリー4g以上）に合う組み合わせのレシピは今は無いので、味覚不調の確認だけ fixture を足す
-      window.realRecipes ||= DB.recipes;
-      DB.recipes = fixture ? [...window.realRecipes, { id: "test_berry_lemon", name: "検査用の一台", flavors: ["strawberry", "lemon"], ratio: { strawberry: 1, lemon: 1 } }] : window.realRecipes;
       s.flavorStock = Object.fromEntries(Object.keys(grams).map((id) => [id, 50]));
       s.flavors = Object.keys(grams);
       session.craftTest.auto = null;
@@ -99,13 +96,13 @@ await suite("craft-layout-2190", async check => {
       { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
     assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 6, mint: 6 } }), {}, "a distant ratio is not a find");
     assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, fixture: true, grams: { strawberry: 6, lemon: 6 } }), {},
+    // 第2章の課題を満たす「いちごの酸っぱい顔」（1：1）で味覚不調による制限を確かめる。
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, grams: { strawberry: 6, lemon: 6 } }), {},
       "no find while the taste is distant");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, fixture: true, grams: { strawberry: 6, lemon: 6 } }),
-      { test_berry_lemon: { day: 6, tournament: true } });
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, grams: { strawberry: 6, lemon: 6 } }),
+      { mix_008: { day: 6, tournament: true } });
     // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
     await page.evaluate(async () => {
-      const { DB } = await import("./js/core/data.js"); DB.recipes = window.realRecipes;
       const core = await import("./js/core/state.js"), s = core.newGame();
       s.recipes = { peach_sorbet: { day: 6, tournament: true } };
       void (await import("./js/daily/status.js")).openStatus();
