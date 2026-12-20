@@ -23,81 +23,107 @@ export async function runSteamTimer(cs) {
   const minimumSeconds = cs.mode === "tutorial" ? 180 : canZero ? 0 : 10;
   // B08: 制作と提供を一度終えた既習プレイヤーだけ、繰り返す雑念回避を任意で短くできる。初回・チュートリアルは従来どおり。
   const canShorten = cs.mode !== "tutorial" && basicsExperienced();
-  const clock = buildDigitalClock("timer-display", { live: true, test: "timer-display" });
-  const thermometer = buildSteamTemperature(cs);
+  const thermometer = panel.directCraft ? null : buildSteamTemperature(cs);
   const forecast = buildSteamForecast(cs, thermometer, { canZero });
-  const durationHint = el("p", { role: "status", "aria-live": "polite", dataset: { test: "steam-duration-hint" } });
-  const shorten = canShorten ? el("button.btn.steam-shorten", {
-    type: "button",
-    dataset: { test: "steam-shorten" },
-    "aria-pressed": String(!!cs.steamShorten),
-    style: { marginTop: "0.4em" },
-    onclick: () => { SE.click(); cs.steamShorten = !cs.steamShorten; render(); },
-  }) : null;
-  let start;
-  const render = () => {
-    clock.update(seconds);
-    forecast.update(seconds);
+  const presets = steamPresets(cs);
+  let run, render;
+  const started = new Promise(resolve => { run = resolve; });
+  const step = panel.craftStep = {
+    id: "timer", presets, canShorten,
+    press(key) {
+      if (step.disabled[key] || step.started) return;
+      if (key === "start") {
+        step.started = true;
+        SE.select();
+        if (canZero && seconds === 0) cs.zeroSteam = true;
+        else delete cs.zeroSteam;
+        cs.steamSeconds = seconds;
+        cs.steamMin = seconds / 60;
+        run();
+        return;
+      }
+      if (key === "min") seconds = normalizeSteamSeconds(seconds + 60);
+      else if (key === "sec") seconds = normalizeSteamSeconds(seconds + 10);
+      else if (key === "reset") seconds = 0;
+      else if (key === "shorten" && canShorten) cs.steamShorten = !cs.steamShorten;
+      else if (key.startsWith("p") && presets.includes(Number(key.slice(1)))) seconds = Number(key.slice(1)) * 60;
+      else return;
+      SE.click();
+      update();
+    },
+  };
+  function update() {
     const shortened = canShorten && cs.steamShorten;
     const effective = steamDodgeSeconds({ ...cs, steamShorten: shortened }, seconds, steveTimer);
     const steveHint = steveTimer && seconds > 0
       ? `スティーブのタイマーで雑念回避は約${Math.round(effective * 10) / 10}秒` : "";
-    durationHint.dataset.steve = steveHint;
     // 要点（約○秒）と補足を分けておく。スマホは要点だけを画面に出し、補足は「?」で読む（PHN・css/craft-phone.css）。文は今までと同じ。
     const [main, more] = seconds < minimumSeconds
       ? ["時間を設定すると、雑念回避の長さが分かります。", ""]
       : steveHint || shortened
         ? [steveHint ? steveHint + "。" : `雑念回避は約${Math.ceil(effective)}秒に短縮。`, "蒸らし時間・温度・採点はそのままです。"]
         : [`雑念回避は約${Math.ceil(effective)}秒。`, "選んだ蒸らし時間をこの長さに縮めて遊びます。"];
-    durationHint.textContent = `${main}${more}`;
-    durationHint.dataset.empty = String(seconds < minimumSeconds); // 時間を決める前の案内（スマホは画面に出さない・css/craft-phone.css）
-    durationHint.replaceChildren?.(el("span.steam-duration-main", { text: main }), ...(more ? [el("span.steam-duration-more", { text: more })] : []));
-    if (shorten) {
-      shorten.setAttribute("aria-pressed", String(!!cs.steamShorten));
-      shorten.textContent = cs.steamShorten ? "雑念回避：短め（押すと元に戻す）" : "慣れたので雑念回避を短めにする";
-    }
-    start.disabled = seconds < minimumSeconds;
-    panel.querySelectorAll("[data-test='timer-minute-up'], [data-test='timer-second-up']").forEach((b) => { b.disabled = seconds >= MAX_STEAM_SECONDS; });
-  };
-  const started = new Promise((resolve) => {
-    const addMinute = () => { SE.click(); seconds = normalizeSteamSeconds(seconds + 60); render(); };
-    const addSecond = () => { SE.click(); seconds = normalizeSteamSeconds(seconds + 10); render(); };
-    const button = (label, test, column, action) => el("button.timer-button", {
-      text: label, dataset: { test }, style: { left: `${[15, 34, 60, 85][column - 1]}%` }, onclick: action,
-    });
-    start = button("", "timer-start", 3, () => {
-      if (seconds < minimumSeconds) return;
-      SE.select(); if(canZero&&seconds===0)cs.zeroSteam=true;else delete cs.zeroSteam; cs.steamSeconds = seconds; cs.steamMin = seconds / 60;
-      resolve();
-    });
-    start.classList.add("timer-start");
-    start.setAttribute("aria-label", "スタート＆ストップ");
-    start.append(el("span", { text: "スタート" }), el("span", { text: "＆ストップ" }));
-    panel.append(el("div.steam-timer", [
-      el("div.steam-clock", { dataset: { test: "kitchen-timer" } }, [
-        artImg("kitchen_timer.png", 520, "steam-clock-skin", { h: 348 }), clock.root,
-        button("分", "timer-minute-up", 1, addMinute),
-        button("秒", "timer-second-up", 2, addSecond), start,
-        button("リセット", "timer-reset", 4, () => { SE.click(); seconds = 0; render(); }),
-      ]),
-      el("div.steam-timer-actions", [
-        el("div.steam-presets", steamPresets(cs).map(minutes => el("button.btn.small", {
-          type: "button", text: `${minutes}分`, dataset: { test: `timer-preset-${minutes}` },
-          onclick: () => { SE.click(); seconds = minutes * 60; render(); },
-        }))),
-        durationHint, shorten,
-      ]),
-      forecast.root, thermometer.root,
-    ]));
-    render();
-  });
+    const full = seconds >= MAX_STEAM_SECONDS;
+    Object.assign(step, { seconds, shortened, steveHint, main, more, forecast: forecast.update(seconds),
+      disabled: { min: full, sec: full, start: seconds < minimumSeconds, reset: false } });
+    render?.();
+  }
+  if (!panel.directCraft) render = mountTimer(panel, step, thermometer, forecast);
+  update();
   if (!await explainStepOnce(cs, "timer", "steam")) return;
   const auto = autoSkill();
   if (auto) {
     // 焦がすテストは、炭の出来にばらつきがあっても温度が上がるよう最長まで蒸らす。
     seconds = auto === "burn" ? MAX_STEAM_SECONDS : 300;
-    render();
-    setTimeout(() => start.click(), 40);
+    update();
+    setTimeout(() => step.press("start"), 40);
   }
   return started;
+}
+
+function mountTimer(panel, step, thermometer, forecast) {
+  const clock = buildDigitalClock("timer-display", { live: true, test: "timer-display" });
+  const durationHint = el("p", { role: "status", "aria-live": "polite", dataset: { test: "steam-duration-hint" } });
+  const shorten = step.canShorten ? el("button.btn.steam-shorten", {
+    type: "button", dataset: { test: "steam-shorten" },
+    style: { marginTop: "0.4em" },
+    onclick: () => step.press("shorten"),
+  }) : null;
+  const button = (label, test, column, key) => el("button.timer-button", {
+    text: label, dataset: { test }, style: { left: `${[15, 34, 60, 85][column - 1]}%` }, onclick: () => step.press(key),
+  });
+  const start = button("", "timer-start", 3, "start");
+  start.classList.add("timer-start");
+  start.setAttribute("aria-label", "スタート＆ストップ");
+  start.append(el("span", { text: "スタート" }), el("span", { text: "＆ストップ" }));
+  panel.append(el("div.steam-timer", [
+    el("div.steam-clock", { dataset: { test: "kitchen-timer" } }, [
+      artImg("kitchen_timer.png", 520, "steam-clock-skin", { h: 348 }), clock.root,
+      button("分", "timer-minute-up", 1, "min"),
+      button("秒", "timer-second-up", 2, "sec"), start,
+      button("リセット", "timer-reset", 4, "reset"),
+    ]),
+    el("div.steam-timer-actions", [
+      el("div.steam-presets", step.presets.map(minutes => el("button.btn.small", {
+        type: "button", text: `${minutes}分`, dataset: { test: `timer-preset-${minutes}` },
+        onclick: () => step.press("p" + minutes),
+      }))),
+      durationHint, shorten,
+    ]),
+    forecast.root, thermometer.root,
+  ]));
+  return () => {
+    const { seconds, main, more, disabled, shortened } = step;
+    clock.update(seconds);
+    durationHint.dataset.steve = step.steveHint;
+    durationHint.textContent = `${main}${more}`;
+    durationHint.dataset.empty = String(disabled.start);
+    durationHint.replaceChildren?.(el("span.steam-duration-main", { text: main }), ...(more ? [el("span.steam-duration-more", { text: more })] : []));
+    if (shorten) {
+      shorten.setAttribute("aria-pressed", String(!!shortened));
+      shorten.textContent = shortened ? "雑念回避：短め（押すと元に戻す）" : "慣れたので雑念回避を短めにする";
+    }
+    start.disabled = disabled.start;
+    panel.querySelectorAll("[data-test='timer-minute-up'], [data-test='timer-second-up']").forEach((b) => { b.disabled = disabled.min; });
+  };
 }

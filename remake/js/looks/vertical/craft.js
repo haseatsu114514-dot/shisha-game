@@ -5,8 +5,8 @@
 //   画面いっぱいに組む（layout "full"。下画面の操作は工程ごとに形が違うため）。
 // 本編の「操作の説明」（工程の初回と「？」）は、説明の箱ではなくスミさんの説明のスポットライトで見せる（craft/tutorial.js・VPN32）:
 //   画面を暗くし、スミさんの一言と、その一言が指す所だけを明るく抜く。段は工程の画面の定義の tutorial（無ければ本編の文を「。」で区切る）。
-// 作り: 本編の作業台（craft/session.js の openBench・stepPanel と各工程の関数）は裏でそのまま動かし、その DOM（工程の並び・ランク・温度計・
-//   「?」の説明・工程の部品）を読んで描き、押した操作は本編の要素へ中継する（タップは frame.js の relayTap、長押しは relayPress）。
+// 工程の値と操作は本編の作業台（craft/session.js）の panel.craftStep から受け取る。
+//   未移行の工程、工程の並び、ランク、説明は本編の DOM を読み、操作を中継する。
 //   規則・数値・採点・チュートリアル・自動の検査（craftTest）は本編のまま。試作の写しの計算は持ち込まない。
 //   どの工程にも共通の、始まりの 3・2・1・GO!（core/ui.js の countdown）と工程の結果の札（craft/common.js の resultCard）もここで写す。
 // 工程ごとの画面は looks/vertical/craft/<工程>.js に分け、下の登録表（VIEWS）から呼ぶ。登録の無い工程（まだ縦にしていない工程）では
@@ -107,6 +107,7 @@ function viewFor(bench) {
   const panel = bench?.querySelector(".bench-panel");
   if (!panel) return null;
   const mine = VIEWS.filter((view) => view.step === panel.dataset.step);
+  if (panel.craftStep) return mine.find(view => view.id === panel.craftStep.id);
   const shown = mine.find((view) => view.match(panel));
   if (shown) return shown;
   // 工程の初回の「操作の説明」（craft/session.js の explainStepOnce）は、工程の部品を出す前に開く。読む間も作る場面に写す
@@ -610,7 +611,7 @@ export function createCraftScene(frame) {
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
-    const nextContent = nextPanel?.firstElementChild || null;
+    const nextContent = nextPanel?.craftStep || nextPanel?.firstElementChild || null;
     if (nextDef !== viewDef) backgroundDirty = true; // 工程ごとに背景の切り抜きの寸法が変わる
     if (nextDef !== viewDef || nextPanel !== panel || (nextContent !== content && !nextDef?.persist)) mount(nextDef, nextPanel);
     if (nextDef) syncBackground();
@@ -623,10 +624,12 @@ export function createCraftScene(frame) {
     const showBands = viewDef === packView || (viewDef === holesView && view.ctrl.dataset.phase === "choose");
     syncDrawBands(drawGauge, showBands, sessionAtBench(bench)?.orderDraw);
     thermo.sync(view.thermo?.(bench) || null);
-    const source = bench.querySelector(".draw-feel-gauge");
-    const hideDraw = viewDef === waterView || !source || source.hidden;
+    const draw = panel.drawGauge;
+    const source = draw ? null : bench.querySelector(".draw-feel-gauge");
+    const hideDraw = !draw && (viewDef === waterView || !source || source.hidden);
     if (drawGauge.hidden !== hideDraw) drawGauge.hidden = hideDraw;
-    if (!hideDraw) {
+    if (draw) updateDrawGauge(drawGauge, draw.current, draw.forecast);
+    else if (!hideDraw) {
       const { current, forecast } = source.dataset;
       updateDrawGauge(drawGauge, current ? Number(current) : null, forecast ? Number(forecast) : null);
     }

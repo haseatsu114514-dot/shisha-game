@@ -25,6 +25,8 @@ const SCALE_COLORS = [[0, "#fff4d2"], [.13, "#ffedb0"], [.26, "#ffe270"], [.37, 
   [IDEAL[1], "#79d9a9"], [IDEAL[1], "#efa15d"], [.71, "#ffb247"], [.76, "#ff8a2a"],
   [.83, "#ff3f17"], [.89, "#eb210d"], [.94, "#b0140a"], [1, "#650609"]];
 
+export const thermoGradient = bands => `linear-gradient(0deg, ${SCALE_COLORS.map(([at, color]) => `${color} ${pct(visualTemperature(at, bands))}`).join(", ")})`;
+
 export const THERMO_RAINBOW_FILL = "linear-gradient(90deg, #ff6c85, #ffb554, #ffef72, #71ffc6, #69dfff, #a59bff, #e89bf4)";
 export function thermoPlatinumMark(side) {
   const direction = side === "low" ? "to top" : "to bottom";
@@ -128,7 +130,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
       node.style.bottom = pct(low); node.style.height = pct(high - low);
     }
     heat.style.bottom = pct(bands.ideal[1]);
-    root.style.setProperty("--thermo-gradient", `linear-gradient(0deg, ${SCALE_COLORS.map(([at, color]) => `${color} ${pct(visualTemperature(at, bands))}`).join(", ")})`);
+    root.style.setProperty("--thermo-gradient", thermoGradient(bands));
     Object.assign(root.dataset, { tolerance: bands.t, idealLow: bands.ideal[0], idealHigh: bands.ideal[1], optimalLow: bands.optimal[0], optimalHigh: bands.optimal[1], rainbowLow: bands.rainbow[0], rainbowHigh: bands.rainbow[1], expressionMode: expressive ? "broad" : "focused" });
     Object.assign(root.dataset, { platinumLow: bands.nearRainbow[0], platinumHigh: bands.nearRainbow[1] });
     if (bandPreview) root.setAttribute("aria-label", bandDescription(bands));
@@ -190,6 +192,9 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
 }
 
 
+export const mixBandLabel = bands => bands.selected ? bandDescription(bands) + "。加熱前"
+  : "加熱前。フレーバー未選択。葉を加えると合成温度帯を表示";
+
 /** 配合中は現在温度を持たない。左プレビューは共通の縦管、既存の横ゲージも維持する。 */
 export function buildMixTemperatureGauge(cs, { vertical = false } = {}) {
   if (vertical) {
@@ -200,9 +205,7 @@ export function buildMixTemperatureGauge(cs, { vertical = false } = {}) {
       meter.root.dataset.selected = String(bands.selected);
       for (const node of meter.root.querySelectorAll(".thermo-zone, .thermo-danger, .thermo-heat")) node.hidden = !bands.selected;
       meter.root.querySelector(".thermo-optimal").hidden = !bands.selected;
-      meter.root.setAttribute("aria-label", bands.selected
-        ? bandDescription(bands) + "。加熱前"
-        : "加熱前。フレーバー未選択。葉を加えると合成温度帯を表示");
+      meter.root.setAttribute("aria-label", mixBandLabel(bands));
       return bands;
     } };
   }
