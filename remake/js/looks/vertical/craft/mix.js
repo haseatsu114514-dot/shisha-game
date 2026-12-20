@@ -2,7 +2,7 @@
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
-import { flavorColor, mixColor, showMixAmount } from "../../../craft/art.js";
+import { flavorColor, showMixAmount } from "../../../craft/art.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -266,11 +266,9 @@ export const mixView = {
           setText(baseButton, baseSource.textContent);
           setAttr(baseButton, "aria-pressed", String(swapping));
         }
-        let changed = false;
         for (const item of rows) {
           const amount = item.liveAmount.textContent;
           if (item.shownAmount !== amount) {
-            changed = true;
             item.shownAmount = amount;
             const weight = parseFloat(amount);
             setText(item.amount, amount);
@@ -287,7 +285,6 @@ export const mixView = {
           setFlag(item.plus, "disabled", full);
           if (full) holds.get(item.plus).end();
         }
-        if (changed) vessel.style.setProperty("--mix-color", mixColor(cs.mix));
         for (const { source, button } of extras) {
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));

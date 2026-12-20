@@ -140,10 +140,11 @@ function createDial() {
     const total = order.length;
     count.textContent = String(total);
     root.dataset.full = String(total === GRAMS);
-    showMixAmount(bowls, state, total, GRAMS, 120);
+    const mix = Object.fromEntries(entries);
+    showMixAmount(bowls, { equip: state.equip, mix }, total, GRAMS, 120);
     bowls.dataset.grams = String(total);
     bowls.setAttribute("aria-label", `${DB.equipById[bowl]?.name || "ハガル"}　葉${total}g`);
-    const percents = mixPercents(Object.fromEntries(entries));
+    const percents = mixPercents(mix);
     legend.replaceChildren(...entries.map(([id]) => el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [
       el("i"), el("span", { text: leafName(id) }), el("b", { text: `${percents[id]}%` }),
     ])));
