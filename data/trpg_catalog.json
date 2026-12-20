@@ -148,9 +148,9 @@
           "theme": "thorn",
           "number": "R2",
           "genre": "おとぎ話ファンタジー",
-          "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
-          "location": "茨の城 / 夕暮れの城下",
-          "tagline": "サイと常連が、茨の城で眠る姫に目覚めの香りを届ける。",
+          "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+          "location": "いばらの城 / 夕暮れの城下",
+          "tagline": "サイと常連が、いばらの城で眠る姫に目覚めの香りを届ける。",
           "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)"
         },
         "cast": [
@@ -488,9 +488,9 @@
           "theme": "thorn",
           "number": "03",
           "genre": "おとぎ話ファンタジー",
-          "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
-          "location": "茨の城 / 夕暮れの城下",
-          "tagline": "茨の城で眠る姫に、目覚めの香りを届ける。",
+          "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+          "location": "いばらの城 / 夕暮れの城下",
+          "tagline": "いばらの城で眠る姫に、目覚めの香りを届ける。",
           "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)"
         },
         "cast": [
