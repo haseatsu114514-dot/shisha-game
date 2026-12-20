@@ -16,9 +16,9 @@ import { craftStageEnabled } from "./stage-layout.js";
 import { packingMark, coalStoveMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
-import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
+import { mixLeafCount } from "./flavor-life.js";
 import { autoSkill } from "./common.js";
-import { mixBowlPreview, packingBowlPreview } from "./art.js";
+import { artImg, mixBowlPreview, packingBowlPreview } from "./art.js";
 import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
@@ -369,7 +369,7 @@ export async function stepMix(cs) {
   const idealLine = el("span.mix-ideal"), optimalLine = el("span.mix-optimal");
   const temperatureHint = el("small", { text: "上が高温" });
   // #1081 E02: 蒸らし・吸い出しで初めて出る「フレーバーの持ち」を、葉を決めるこの工程でも左の窓で先に見せる。
-  // 既存の共有ゲージ（bench.leaf）と flavorMixLife をそのまま表示するだけで、新しい計算はしない。
+  // 既存の共有ゲージ（bench.leaf）の表示に、配合で決まる開始枚数（mixLeafCount）の一言を添える。
   const lifeHost = el("span.mix-life-leaves");
   const lifeNote = el("small.mix-life-note", { "aria-live": "polite" });
   const lifePreview = cs.mode === "tutorial" ? null : el("div.mix-life-preview", { dataset: { test: "mix-life-preview" } }, [
@@ -429,7 +429,14 @@ export async function stepMix(cs) {
     temperatureHint.textContent = expressive ? "上が高温／味が変わる" : "上が高温／線は中心";
     const m = info.maker;
     const synergyText = m.makerCount <= 1 ? "単一メーカー" : `${m.makerCount}社ミックス`;
-    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
+    // 帯の補正は温度モデルで計算した値をそのまま案内する（メーカーの寄りと虹・白金の広さ）。
+    const tuning = m.bandTuning;
+    const tuningText = tuning ? [
+      Math.abs(tuning.centerShift) >= .0005 ? `適温の中心：${tuning.centerShift > 0 ? "高温" : "低温"}寄り ${Math.abs(tuning.centerShift * 100).toFixed(1)}%` : "",
+      Math.abs(tuning.rainbowFactor - 1) > 1e-9 ? `虹の広さ ×${tuning.rainbowFactor.toFixed(2)}` : "",
+      Math.abs(tuning.platinumFactor - 1) > 1e-9 ? `白金の広さ ×${tuning.platinumFactor.toFixed(2)}` : "",
+    ].filter(Boolean).join("。") : "";
+    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}。` : ""}`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
     // 縦画面にも、決定の判定と同じ容量・課題の系統合計・単体条件を渡す。
@@ -440,13 +447,15 @@ export async function stepMix(cs) {
     recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
     okBtn.disabled = !(weightOk && info.regOk && singleOk);
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
-    // フレーバーの持ち（#1081 E02）: 配合で決まる傷みにくさ（flavorMixLife）を一言で。基準1.0との比較だけで、新しい閾値は作らない。
+    // フレーバーの持ち（#1081 E02）: 配合で決まる開始時の葉の枚数を一言で（詰める画面の葉プレビューと同じ物差し）。
     if (lifePreview) {
-      const life = flavorMixLife(cs);
+      const count = mixLeafCount(cs);
       lifeNote.textContent = total <= 0 ? "葉を選ぶと表示"
-        : life > LEAF_DAMAGE.mixLifeDefault ? "この配合は少し長持ち"
-        : life < LEAF_DAMAGE.mixLifeDefault ? "この配合は少し早く傷みやすい"
-        : "持ちは標準";
+        : count <= 3 ? "この配合は傷みやすい"
+        : count <= 3.5 ? "この配合は少し傷みやすい"
+        : count >= 5 ? "この配合はかなり長持ち"
+        : count >= 4.5 ? "この配合は少し長持ち"
+        : "この配合は標準的な持ち";
     }
     // 比率（#638）: グラムだけでなく、今の割合も見せる（表示のみ・判定には使わない）
     const pct = mixPercents(cs.mix);
@@ -632,6 +641,26 @@ export async function stepMix(cs) {
 
 // ---------------------------------------------------------------- 詰め・配置・蒸らし時間
 
+// 葉の持ちのプレビュー（パッキング画面・#5747）。開始枚数は配合の耐久度だけで決まる純計算で、
+// 葉の状態は触らない。表示を外すときはこの部品と stepPack での呼び出しを消すだけ。
+function packingLeafPreview(cs) {
+  const count = mixLeafCount(cs);
+  const slots = Array.from({ length: 5 }, (_, i) => {
+    const rest = count - i;
+    const stage = rest >= 1 ? "red" : rest >= .5 ? "half-red" : "gone";
+    return el("span.flavor-leaf", { "aria-hidden": "true", dataset: { stage } }, [
+      artImg("ui_mockup_flavor_leaf.png", 34, "leaf-skin", { h: 34 }),
+    ]);
+  });
+  const label = count <= 3 ? "傷みやすい" : count <= 3.5 ? "少し傷みやすい"
+    : count >= 5 ? "かなり長持ち" : count >= 4.5 ? "少し長持ち" : "ふつう";
+  return el("div.pack-life-preview", { dataset: { test: "pack-life-preview" } }, [
+    el("b", { text: "葉の持ち" }),
+    el("span.pack-life-leaves", slots),
+    el("small", { text: `${count.toFixed(1)} / 5 ${label}` }),
+  ]);
+}
+
 export async function stepPack(cs) {
   const owner = state;
   await waitBenchReady(cs, "pack");
@@ -717,6 +746,7 @@ export async function stepPack(cs) {
     el("div.pack-choices", { role: "group", "aria-label": "詰め方を見比べる" }, choices),
     el("div.pack-footer", [lesson || el("small", { text: "葉の量はそのまま。詰め方を見比べよう" }), confirm]),
     temperaturePreview,
+    cs.mode === "tutorial" ? null : packingLeafPreview(cs),
   ]));
   draw();
   cs.pack = await new Promise(resolve => {

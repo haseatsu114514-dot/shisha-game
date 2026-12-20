@@ -52,6 +52,12 @@ export const PURIKURA_PHOTOS = Object.freeze([
 /** ギャラリーの人物の札（core/gallery-catalog.js の CHAR_LABELS にある人だけ。ほかは「その他」） */
 export const PURIKURA_CHAR = Object.freeze({ minto: "minto", ageha: "ageha", tsumugi: "tsumugi", rio: "rio" });
 
+// 背景抜きの領域ではなく、原画の実際のコマ間で切る必要があるもの。
+const PURIKURA_FRAME_SPLITS = Object.freeze({
+  cg_purikura_ageha_gyarupi: 551, // 上の絵の末端は549px、白い仕切りの中で切る。
+  cg_purikura_ageha_half_heart: 561, // 540px付近にも透過があり、下の絵の開始と誤検出される。
+});
+
 /**
  * プリ機のグリーンバックで抜いた写真（VPO22・VPO24。asset_sources/purikura-greenback-20261128/。2026-11-28 オーナー
  * 「文字が入ってない版のそのプリにする／再生成してもいい／背景選んだりプリクラらしさも入れたい」）。落書きを消してコマの背景を抜いた絵と、
@@ -59,4 +65,5 @@ export const PURIKURA_CHAR = Object.freeze({ minto: "minto", ageha: "ageha", tsu
  * 選んだ背景の上にこの絵を重ね、その上に文字・スタンプ・ペンで描く（daily/purikura-studio.js）。この絵が無い場合は core/purikura-photo.js で立ち絵から落書き前のコマを組む。
  */
 export const purikuraKey = (cg) => (cg && Object.hasOwn(PURIKURA_KEY_PANELS, cg)
-  ? { url: `img/cgs/purikura-key/${cg}.webp`, panels: PURIKURA_KEY_PANELS[cg] } : null);
+  ? { url: `img/cgs/purikura-key/${cg}.webp`, panels: PURIKURA_KEY_PANELS[cg],
+    splitY: PURIKURA_FRAME_SPLITS[cg] ?? PURIKURA_KEY_PANELS[cg][1]?.[1] } : null);

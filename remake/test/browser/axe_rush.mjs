@@ -179,6 +179,42 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
 }
 
 await suite('axe-rush', async check => {
+  for (const [file, options, retry] of [
+    ['axe-rush/hiyori-back.webp', { mode: 'versus', opponent: 'hiyori', difficulty: 'normal' }, true],
+    ['dialogue/axe_tutorial.json', { tutorial: true, opponent: null, lessonContext: 'first' }, false],
+  ]) {
+    await check(retry ? 'stalled-rival-retry' : 'stalled-lesson-return', async page => {
+      await page.clock.install();
+      const gate = Promise.withResolvers();
+      await page.route('**/' + file, async route => {
+        await gate.promise;
+        await route.continue();
+      }, { times: 1 });
+      try {
+        await Promise.all([page.waitForRequest('**/' + file), page.evaluate(async options => {
+          const { runAxeThrow } = await import('./js/minigames/axe.js');
+          const { showScreen } = await import('./js/core/ui.js');
+          showScreen('none', null);
+          window.axeTest = runAxeThrow({ host: document.getElementById('stage'), ...options });
+        }, options)]);
+        await page.clock.fastForward(30001);
+        const prompt = page.locator('.axe-rush dialog[open]');
+        await prompt.waitFor();
+        if (retry) {
+          await prompt.locator('[data-action="start"]').tap();
+          await phase(page, 'choice');
+          assert.equal(await root(page).count(), 1);
+        } else {
+          await prompt.locator('[data-action="load-back"]').tap();
+          const result = await page.evaluate(() => window.axeTest);
+          assert(result.cancelled && result.loadFailed && !result.completed);
+          assert.equal(result.throws.length, 0);
+          assert.equal(await page.locator('.axe-rush').count(), 0);
+        }
+      } finally { gate.resolve(); }
+    }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  }
+
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     await check(`portrait-${viewport.width}-maki-guide`, async page => {
       await page.evaluate(async () => {

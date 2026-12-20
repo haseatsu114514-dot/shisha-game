@@ -401,10 +401,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const pullLabel = el("span.btn-label", pullIdle());
   const pullBtn = el("button.btn.primary", { dataset: { test: "pull-stop" }, disabled: true }, [inhale, pullLabel]);
   const deepBtn = mode.store === "pull" && !tutorial && growthLesson(state,"M-S4") ? el("button.btn", { text:"ズボー", title:"一気に深く吸って熱を大きく上げる", "aria-label":"ズボー（一気に深く）", disabled:true, dataset:{test:"pull-deep"} }) : null;
-  const blindBtn = mode.store==="pull"&&cs.mode==="tournament"&&growthLesson(state,"M-B3")?el("button.btn.ghost.small",{
-    text:"味の名前を伏せる",title:"白紙の味カード。審査員の受け止めの振れ幅が大きくなる",dataset:{test:"pull-blind"},"aria-pressed":String(!!cs.blindService),
-    onclick:()=>{if(state!==owner||drawing||finished)return;cs.blindService=!cs.blindService;blindBtn.setAttribute("aria-pressed",String(cs.blindService));},
-  }):null;
   const serveStatus = el("span.pull-serve-status", { role: "status", dataset: { test: "pull-serve-status" } });
   const serveIcon = el("span.pull-serve-icon", { "aria-hidden": "true", html: '<svg viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="23" width="8" height="14" rx="1.5"/><path d="m11 26 7-6c1-1 3-1 4-1h6c2 0 3 1 3 3s-1 3-3 3h-7M11 34h16c2 0 4-1 6-2l10-7c2-1 3-4 1-6s-3-1-5 0l-8 6"/></svg>' });
   const serveBtn = el("button.btn", { dataset: { test: "pull-serve", minPulls: mode.min }, disabled: true }, [
@@ -422,7 +418,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   ]);
   if (craftStageEnabled()) dialRow.append(tags);
   if(omen)dialRow.append(omen);
-  const actionButtons=[pullBtn,deepBtn,blindBtn,serveBtn].filter(Boolean);
+  const actionButtons=[pullBtn,deepBtn,serveBtn].filter(Boolean);
   const controls=el(`div.pull-btns${actionButtons.length>2?".with-options":""}`,{style:actionButtons.length>2?{gridTemplateColumns:`minmax(0,1.75fr) repeat(${actionButtons.length-1},minmax(0,1fr))`}:{}},actionButtons);
   // 暴走マスの知らせは、マスが決まった時（狙いの帯を出す時）に数秒だけ出す（ずっとは出さない。2026-12-09 オーナー指示）
   const runawayAlert = steamHits ? el("div.pull-runaway-alert", { role: "status", hidden: true, dataset: { test: "pull-runaway-alert" } }) : null;
@@ -1265,7 +1261,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let serve;
   const served = new Promise((r) => { serve = r; });
   const finish = () => { if (state===owner && !serveBtn.disabled && !gameClock.paused) {
-    if(blindBtn&&cs.blindService&&!Number.isFinite(cs.blindVariance))cs.blindVariance=rand(-LESSON_TUNING.blindSwing,LESSON_TUNING.blindSwing);
     finished = true; serve();
   } };
   serveBtn.addEventListener("click", finish);
@@ -1361,7 +1356,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }
 
   let { inZone, optimal, attackBand, attack, score, thermal } = evaluatePull();
-  const tasteCard = blindBtn&&cs.blindService?"白紙の味カードで提供した。味の名前は伏せ、尋ねられたら答える":actualExpressionCard(cs, T);
+  const tasteCard = actualExpressionCard(cs, T);
   cs[mode.store] = { score, grade: gradeOf(score), temp: T, startTemp: initialTemp, pulls, extraPulls: Math.max(0, pulls - safeLimit), justs, criticals, smokeRings, coals, inZone, optimal, over: T > ideal[1], under: T < ideal[0], ...(attackBand ? { attack } : {}) };
   if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {

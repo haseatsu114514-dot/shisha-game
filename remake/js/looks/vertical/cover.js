@@ -175,14 +175,14 @@ export function createCoverScene(frame, own) {
       el("div.vt-cv-window", [
         card.bg ? el("img.vt-cv-bg", { src: card.bg, alt: "", draggable: "false" }) : null,
         el("i.vt-cv-veil"),
-        crest && el("img.vt-cv-crest", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
         card.art ? el("div.vt-cv-figure", [el("img.vt-cv-art", { src: card.art, alt: "", draggable: "false" })]) : null,
         el("i.vt-cv-screen"),
       ].filter(Boolean)),
       el("div.vt-cv-lines", { "aria-hidden": "true" }, Array.from({ length: 6 }, (_, i) => el("i", { style: { "--i": i } }))),
-      el("div.vt-cv-band", [card.subName
-        ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })])
-        : nameHtml(card.name)]),
+      el("div.vt-cv-band", [
+        crest && el("div.vt-cv-crest", { "aria-hidden": "true", style: { "--cv-crest": `url("${new URL(crest, document.baseURI).href}")` } }),
+        card.subName ? el("div.vt-cv-name-stack", [nameHtml(card.name), el("small", { text: card.subName })]) : nameHtml(card.name),
+      ].filter(Boolean)),
       card.title ? el("div.vt-cv-tag", { text: card.title }) : null,
       el("div.vt-cv-say", [
         quote,

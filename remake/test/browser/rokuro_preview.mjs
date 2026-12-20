@@ -238,7 +238,7 @@ try {
     assert(await page.locator('#tier-picker').isVisible());
     assert(await page.locator('[data-test="rokuro-tier-normal"]').isEnabled(), '初級をクリアすると中級が開く');
     assert(await page.locator('[data-test="rokuro-tier-hard"]').isDisabled(), '上級は中級をクリアするまで閉じたまま');
-    assert.equal(await page.locator('[data-test="rokuro-tier-hard"] small').innerText(), '中級クリアで開く');
+    assert.equal(await page.locator('[data-test="rokuro-tier-hard"] small').innerText(), '', '閉じた段に開き方は書かない（2026-12-19 オーナー）');
     const fit = await page.locator('#intro').evaluate(el => {
       const card = el.getBoundingClientRect(), talk = document.querySelector('.talk').getBoundingClientRect();
       return { bottom: card.bottom, talk: talk.top };

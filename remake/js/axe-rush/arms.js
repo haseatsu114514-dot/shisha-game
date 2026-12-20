@@ -169,7 +169,7 @@ export function loadRival(id = "hiyori") {
     art.image = new Image();
     art.image.src = new URL("../../axe-rush/" + id + "-back.webp", import.meta.url);
   }
-  return art.image.decode();
+  return art.image;
 }
 
 const stage = 900, release = { x: 658, y: 140 };

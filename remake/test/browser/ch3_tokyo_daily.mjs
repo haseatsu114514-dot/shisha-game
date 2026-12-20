@@ -420,7 +420,7 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(state.money, 6500, "One visit to Ayatori's shop in Tokyo is 3,500 yen");
   });
 
-  // IR22: 綾取の締めくくり（♥5・LIME交換の寄り道と「答えを返しに行く」の後）を、日常ループの煙幕の来店から読める。
+  // IR22: 洞吹の締めくくり（♥5・LIME交換の寄り道と「答えを返しに行く」の後）を、日常ループの煙幕の来店から読める。
   // 閉店後に呼ばれるので代金は払わず、行動を一つ使う。専用ハガルは一度だけ。
   await check("ayatori-heart5-finale-is-reached-from-enmaku-on-the-daily-loop", async page => {
     await seed(page);
@@ -441,7 +441,7 @@ await suite("ch3-tokyo-daily", async check => {
     await go(page, "ch3_tokyo_enmaku");
     const finale = page.locator(dt("tokyo-enmaku-0"));
     await finale.waitFor();
-    assert.equal((await finale.innerText()).trim(), "綾取に呼ばれる", "the finale comes first at Enmaku");
+    assert.equal((await finale.innerText()).trim(), "洞吹に呼ばれる", "the finale comes first at Enmaku");
     await finale.click();
     await page.waitForFunction(() => !!window.__remake?.state?.finales?.ayatori, null, { timeout: 60000 });
     const state = await get(page);
@@ -456,7 +456,7 @@ await suite("ch3-tokyo-daily", async check => {
   });
 
   // #2028: スティーブの締めくくり（♥5・LIME交換の寄り道と予備のタイマーを借りる外出の後）も、日常ループの
-  // Smoke & Glory の来店から読める。綾取と同じく代金は払わず、行動を一つ使う。専用ハガルは一度だけ。
+  // Smoke & Glory の来店から読める。洞吹と同じく代金は払わず、行動を一つ使う。専用ハガルは一度だけ。
   await check("steve-heart5-finale-is-reached-from-smoke-and-glory-on-the-daily-loop", async page => {
     await seed(page);
     await page.evaluate(async () => {

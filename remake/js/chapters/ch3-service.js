@@ -12,7 +12,7 @@ export async function adjustChapterThreeService({ isCurrent = () => true } = {})
   const live = () => state === owner && isCurrent();
   if (!live()) return null;
   const cs = newSession("tutorial");
-  cs.serviceRecipient = "綾取さん";
+  cs.serviceRecipient = "洞吹さん";
   cs.venueBg = "bg_mukai_shop";
   cs.venueLabel = "MUKAI";
   cs.audienceIds = [];

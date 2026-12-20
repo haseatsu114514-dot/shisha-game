@@ -55,7 +55,7 @@ async function setup(page, { load = false } = {}) {
       // 地図の行き先（daily/calendar.js）と同じく、施設の経験値の鍵も渡す
       return E.stats.paidAction(() => E.spots.visitSpot(spot), {
         ...E.spots.facilityGrowth(spot),
-        consumed: () => true,
+        consumed: result => result !== false,
         exp: { key: spot.id, place: spot.id },
       });
     };
@@ -172,17 +172,37 @@ await suite("spot-encounters", async check => {
     await setup(page);
     const r = await page.evaluate(async () => {
       const s = E.core.state; s.flags._gym_member = false; s.flags._minto_identity_revealed = true;
+      // 旧セーブに入会を断った回数が残っていても、次の入会確認は本当の運動として数えない。
       s.spotVisits = { choizap: 4 }; E.vn.vnTest.choose = () => 1;
-      const before = E.relationship(); await E.facility("choizap");
-      const declined = { trace: E.trace, money: s.money, member: s.flags._gym_member, seen: !!s.flags._spot_seen_choizap_minto };
-      E.clear(); E.vn.vnTest.choose = () => 0; await E.facility("choizap");
-      const registered = { trace: E.trace, money: s.money, member: s.flags._gym_member, seen: !!s.flags._spot_seen_choizap_minto };
+      const before = E.relationship(), readVisit = () => ({
+        money: s.money, member: s.flags._gym_member, seen: !!s.flags._spot_seen_choizap_minto,
+        stamina: s.stamina, visits: s.spotVisits.choizap, growth: structuredClone(s.growth),
+        stats: { ...s.stats },
+      });
+      const initial = readVisit();
+      const declined = await E.facility("choizap");
+      const declinedTrace = E.trace, afterDecline = readVisit();
+      E.clear(); E.vn.vnTest.choose = () => 0;
+      const registered = await E.facility("choizap");
+      const afterRegister = readVisit(), registeredTrace = E.trace;
       E.clear(); await E.facility("choizap");
-      return { declined, registered, next: E.trace, unchanged: before === E.relationship() };
+      return { initial, declined, declinedTrace, afterDecline, registered, registeredTrace, afterRegister,
+        next: E.trace, nextVisit: readVisit(), unchanged: before === E.relationship() };
     });
-    assert.deepEqual(r.declined, { trace: ["ch1_choizap_first"], money: 30000, member: false, seen: false });
-    assert.deepEqual(r.registered, { trace: ["ch1_choizap_first"], money: 30000 - 4000, member: true, seen: false });
+    assert.deepEqual(r.declinedTrace, ["ch1_choizap_first"]);
+    assert.deepEqual(r.declined, { value: false, spent: 0, xp: 0 });
+    assert.deepEqual(r.afterDecline, r.initial);
+    assert.deepEqual(r.registeredTrace, ["ch1_choizap_first"]);
+    assert.equal(r.afterRegister.member, true);
+    assert.equal(r.afterRegister.money, r.initial.money, "入会は半年無料で、お金は引き落とさない（#5577）");
+    assert.equal(r.afterRegister.stamina, r.initial.stamina - 8);
+    assert.equal(r.afterRegister.visits, r.initial.visits + 1);
+    assert.equal(r.afterRegister.seen, false);
+    assert(r.registered.xp > 0);
     assert.deepEqual(r.next, ["choizap_minto"]); assert(r.unchanged);
+    assert.equal(r.nextVisit.stamina, r.afterRegister.stamina - 8);
+    assert.equal(r.nextVisit.visits, r.afterRegister.visits + 1);
+    assert.equal(r.nextVisit.money, r.afterRegister.money);
   });
 
   // SPV02: 静かな回は、束（昼・夜・雨）ごとに一本ずつ順番に読む。昼・夜・雨を混ぜて通っても、一巡するまで同じ文に戻らない。

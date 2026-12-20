@@ -234,7 +234,7 @@ export class FloorScene {
     this.shiftId = main ? (main.tutorial ? "tutorial" : "main") : FLOOR_SHIFTS[shift] ? shift : "usual";
     this.useVenue(main ? main.venue : FLOOR_SHIFTS[this.shiftId].opts.venue);
     this.art = (name) => `${kit.REMAKE_IMG}ui/tonari-floor/${name}.webp`;
-    // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、あやとりは旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
+    // 顔アイコンのファイル名が charId と違う3人（#4974）: クラウドは旧名 rei、洞吹（ayatori）は旧名 saku のアイコンを使う。ヌールは new 版が無いので現行版を使う。
     const FACE_FILE = { kuraudo: "new/face_rei", ayatori: "new/face_saku", noor: "face_noor" };
     this.face = (id) => `${kit.REMAKE_IMG}ui/face_icons/${FACE_FILE[id] || `new/face_${id}`}.webp`;
     // 客として来る本編の人物は、店番の丸窓の標準（顔高=幅の74%・目線=上端から53%）に切り直した専用の1枚を使う（#4989）。
@@ -1027,7 +1027,7 @@ export class FloorScene {
       const adam = !!this.adam?.saved;
       sub = adam ? "アダムの前では、ダブルアップル一択" : live
         ? this.noMatch ? "合うものがない時はリロード" : `${table.id}卓に出す　◎ ぴったり　○ 合う　△ 代替`
-        : order ? "「聞く」で注文を確認" : browse ? "" : "卓をタップして注文を聞こう";
+        : ""; // 「聞く」で注文を確認・卓をタップして注文を聞こう、は卓の「聞く」で分かるので出さない（TRIM15）
       key = `${kind}/${adam}/${s.hand.join(",")}/${order?.wish || ""}/${table.id}/${this.coach?.index ?? ""}/${browse}`;
       html = () => list.map((mix, i) => {
         const ok = !live || !this.coach || this.coachExpects({ type: "order", tableId: table.id, mix: mix.id }); // チュートリアル: 今の段でやる一つだけを押せる
@@ -1588,7 +1588,7 @@ export class FloorScene {
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}
       <p class="fl-wishes" aria-label="客の気分は、${WISHES.map((w) => w.label).join("・")}の4つ">${WISHES.map((w) => this.wishKey(w)).join("")}</p>
       ${this.tutorial ? "" : `<div class="fl-brief"><b>${icon("clock")} ${seconds(this.s.length)}秒の店番</b>
-        <p>卓を押して、気分に合うミックスを選ぼう。<br>仕込みを待つ間は、ほかの卓へ。<br>出したミックスは、リロードするまで戻らない。</p></div>`}
+        <p>卓を押して、気分に合うミックスを選ぼう。</p></div>`}
       ${this.tutorial ? "" : this.rainNoteHtml()}
       ${this.tutorial ? "" : this.repNoteHtml()}
       ${this.perksHtml()}
@@ -1707,7 +1707,7 @@ export class FloorScene {
 
   /** 精算。1枚め＝評価と店の売上、2枚め＝好評だったミックス・数の内訳・スミさんの一言・日当（丸ボタンで送る）。 */
   resultHtml() {
-    const s = this.s, { icon, esc } = this.kit, result = floorResult(s, 0), pay = result.pay;
+    const s = this.s, { icon, esc } = this.kit, result = floorResult(s, this.phone.getAllowances?.() ?? 0), pay = result.pay;
     const drinks = result.groups.reduce((sum, row) => sum + Math.round((row.drink || 0) / PRICE.drink), 0);
     const head = `<header class="fl-receipt-head">${venueMark(this.venue.id)}<b>${esc(this.venue.name)}</b>
       <span>${this.resultPage === 0 ? "本日の精算" : "営業記録"}</span><small>${this.resultPage + 1} / 2</small></header>`;
@@ -1746,7 +1746,7 @@ export class FloorScene {
         <em aria-label="${floorStage(m.avg).label}・${m.n}台"><img src="${this.art(MOOD_ART[floorStage(m.avg).id])}" alt="">${m.n}台</em></li>`).join("") : `<li class="none">提供できた一台がありませんでした</li>`}</ul>
       <dl class="fl-counts" aria-label="営業の記録">${counts.map(([name, label, value, unit]) => `<div><dt>${label}</dt><dd>${icon(name)}<b>${value}<small>${unit}</small></b></dd></div>`).join("")}</dl>
       <div class="coach fl-boss">${this.view.boss ? `<img src="${this.face(this.view.boss)}" alt="${esc(this.venue.boss.name)}">` : ""}<span class="say"><span class="say-text">${esc(result.comment)}</span></span></div>
-      <p class="fl-pay"><span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span><span style="--reward-order:1">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span><strong style="--reward-order:2">支給額 <b>${yen(pay.total)}</b></strong></p>
+      <p class="fl-pay"><span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span><span style="--reward-order:1">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>${pay.allowances ? `<span style="--reward-order:2">手当 <b>${yen(pay.allowances)}</b></span>` : ""}<strong style="--reward-order:${pay.allowances ? 3 : 2}">支給額 <b>${yen(pay.total)}</b></strong></p>
     </section>`;
   }
 

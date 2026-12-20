@@ -97,7 +97,7 @@ export function mixImpressionComment(judge, round, cs) {
     if (!index) return "一口目の熱加減、私にはちょうどいいですね";
     return null;
   }
-  if (!["uezono", "samechan", "emil"].includes(judge) || cs.blindService) return null;
+  if (!["uezono", "samechan", "emil"].includes(judge)) return null;
 
   const image = cs.mixInfo?.recipe?.impression;
   const note = prominentNote(now);

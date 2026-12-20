@@ -22,36 +22,15 @@ import {
   paymentFor,
   replay,
 } from "../../js/core/growth-board.js";
-import { byID as NODE_BY_ID, maps } from "./constellations.js";
-import { camera } from "./camera.js";
+import { byID as NODE_BY_ID, maps, emberEdgePath } from "../../js/ui/ember-board-layout.js";
+import { camera } from "../../js/ui/ember-board-camera.js";
+import { emberIcon as svg, emberAccent as accents, emberClasp as clasp, emberMount as mount, emberDust } from "../../js/ui/ember-board-art.js";
 
 const $ = (s) => document.querySelector(s);
-const icons = {
-  summary: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
-  sound: "M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6M19 6q6 6 0 12",
-  mute: "M3 9h4l5-4v14l-5-4H3z M16 10l5 5m-5 0 5-5",
-  next: "M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 1-.01 0M12 10l2 2-2 2-2-2z",
-  overview: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
-  in: "M5 12h14M12 5v14",
-  out: "M5 12h14",
-  close: "M6 6l12 12M6 18 18 6",
-  more: "M9 5l7 7-7 7",
-  check: "M4 12l5 5 11-11",
-  lock: "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
-  body: "M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6zM19 2v4m-2-2h4",
-  sense: "M2 12Q12-2 22 12 12 26 2 12zM12 8a4 4 0 1 1-.01 0",
-  wisdom: "M12 8Q9 3 3 3v13q5 0 9 5 4-5 9-5V3q-6 0-9 5v13M6 8l3 2m6 0 3-2",
-  flame: "M13 2C14 9 4 10 6 17Q7 21 11 22Q8 17 14 13Q14 16 16 17Q17 20 14 22C24 19 18 6 13 2Z",
-};
-const svg = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 const pic = (src, cls = "") => `<img class="${cls}" alt="" draggable="false" src="${src}">`;
 const art = (key) => "../../img/ui/growth_board/" + key + ".webp";
 const fire = (k) => pic(art("hidane_" + k), "fire");
 const people = { minto: "みんと", hiyori: "ひより", tsumugi: "つむぎ", sumi: "スミさん", adam: "アダム", naru: "なる" };
-const accents = {
-  minto: "#77efd2", hiyori: "#ffab98", tsumugi: "#e4a5ff",
-  sumi: "#92b5f3", adam: "#f89073", naru: "#ffd077",
-};
 const plane = $("#plane"),
   dialog = $("dialog");
 let g,
@@ -62,7 +41,11 @@ let g,
   practice,
   sound = true,
   audio;
-const cam = camera($("#map"), () => selected);
+const cam = camera($("#map"), () => selected, { onChange: ({ fit, canShrink, canGrow }) => {
+  $("#overview span").textContent = fit ? "寄る" : "全体";
+  $("#out").disabled = !canShrink;
+  $("#in").disabled = !canGrow;
+} });
 const nodes = () => maps[board];
 const status = (n) => nodeStatus(n, g, view);
 const available = () => nodes().filter((n) => status(n) === "available");
@@ -77,16 +60,6 @@ const desc = (n) => {
   return perkOf(n)?.short || n.short;
 };
 const portrait = (n) => pic("../../img/ui/face_icons/new/face_" + n.who + ".webp", "face");
-const clasp = `<svg class="clasp" viewBox="0 0 32 32" aria-hidden="true">
-  <path d="M9 14V10a7 7 0 0 1 14 0v4" stroke-width="3"/>
-  <path fill="currentColor" fill-rule="evenodd" stroke="none"
-    d="M6 12h20q2 0 2 2v10q0 2-2 2l-10 4-10-4q-2 0-2-2V14q0-2 2-2ZM16 16a2.6 2.6 0 0 0-1.35 4.8l-.8 3.3h4.3l-.8-3.3A2.6 2.6 0 0 0 16 16Z"/>
-</svg>`;
-const mount = `<svg class="mount" viewBox="-50 -50 100 100" aria-hidden="true">
-  <circle r="39" stroke-width="2.7"/>
-  <path d="M-40-14Q-34-34-13-40 M13-40Q34-34 40-14 M40 14Q34 34 13 40 M-13 40Q-34 34-40 14"/>
-  <path fill="currentColor" stroke="none" d="M0-50 5-43 0-36-5-43ZM0 50 5 43 0 36-5 43ZM-50 0-43-4-38 0-43 4ZM50 0 43-4 38 0 43 4Z"/>
-</svg>`;
 const picture = (n) => {
   if (hidden(n)) return clasp;
   if (known(n)) return `<span class="cameo" style="--accent:${accents[n.who]}">${portrait(n)}${mount}</span>`;
@@ -195,13 +168,7 @@ function renderMap() {
       const path =
         (lit(id) && route[0] === n.id) || (lit(n.id) && route[0] === id) || (route.includes(id) && route.includes(n.id));
       const cls = lit(id) && lit(n.id) ? "lit" : path ? "route" : lit(id) || lit(n.id) ? "near" : "";
-      const x = n.gx * 100,
-        y = n.gy * 100,
-        a = other.gx * 100,
-        b = other.gy * 100;
-      // 道を少したわませ、両端を隣の紋の下に隠す。
-      const bend = board === "sense" ? Math.sign(x*b-y*a) * (Math.hypot(a-x,b-y)<180 ? .09 : .12) : (x+a>0 ? .1 : -.1);
-      const d = `M${x} ${y} Q${(x + a) / 2 + (b - y) * bend} ${(y + b) / 2 + (x - a) * bend} ${a} ${b}`;
+      const d = emberEdgePath(board, n, other);
       // 連結順に関係なく、点線は灯した側から選んだマスへ流す。
       const reverse = path && route.indexOf(n.id) < route.indexOf(id);
       lines.push(`<path class="${cls}${reverse ? " reverse" : ""}" d="${d}"/>`);
@@ -667,8 +634,5 @@ $("#sound").onclick = () => {
   chime();
 };
 setSound(true);
-$("#dust").innerHTML = Array.from(
-  { length: 16 },
-  () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:-${Math.random() * 9}s"></i>`
-).join("");
+emberDust($("#dust"));
 start();

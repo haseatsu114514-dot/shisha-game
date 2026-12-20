@@ -14,7 +14,7 @@
 //   scheduled  : 予約済みなら「会場へ行く」を確認。未予約で期限を迎えた朝は電話を読んで試合へ
 //   match      : 会場入り → 一杯目 → 二杯目の前 → 二本目の制作（recordChapterFiveSecondCup）
 //                → 観客の挙手の合計で勝敗 →（勝ち）余韻／（負け・同数）そのまま後日談へ
-//   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千須への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
+//   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千翠への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
 //   finale     : ending の場面（開始 → 賄い →（恋人が一人ならその人の後日談）→ 日常 → 鉄仮面さんの名乗り）→ cleared
 //   cleared    : スタッフロール（#517）を最後まで流したら _ch5_staff_roll_done → 周回を解放。勝利時は話し直しの後で十年後（tenYears）→ リザルトで次の周回かタイトルへ
 //     post-ending: 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32。postEnding）
@@ -91,7 +91,7 @@ export const CH5_SCENE_BG = Object.freeze({
   ch5_doctor_after_match_loss: TOURNAMENT_VENUE_BG[5],        // 勝負のあと・前半（負け。挙手に合わせて2通り）
   ch5_doctor_after_match_loss_close: TOURNAMENT_VENUE_BG[5],
   ch5_doctor_after_match_tie: TOURNAMENT_VENUE_BG[5],         // 勝負のあと・前半（同数）
-  ch5_sensu_after_match: TOURNAMENT_VENUE_BG[5],                // 前半の末尾に続く千須への返事（表示は親場面の bg）
+  ch5_sensu_after_match: TOURNAMENT_VENUE_BG[5],                // 前半の末尾に続く千翠への返事（表示は親場面の bg）
   ch5_doctor_cocreation: TOURNAMENT_VENUE_BG[5],              // 勝負のあと・後半（検品札→一緒に作る一台。勝敗共通）
   ch5_return_to_tonari: "bg_tonari_inside_night",    // 仮置き bg
   ch5_prep_answer_heat_adjusted: "bg_tonari_inside_night", // 帰店後の末尾に続く（表示は親場面の bg）
@@ -210,7 +210,7 @@ export const CH5_MASHIRO_LOVER_ECHO = Object.freeze({
 // 直すか、そのまま手に覚えさせるかを選ぶ。選んだ内容は二杯目の前と帰店後の会話に返る。
 // Q11 仮判断（2026-11-24）: 試作を記録するときに体力だけを一度使う。再調整もこの試作に含める。
 export const CH5_PREP_TRIAL_STAMINA = 10;
-export const CH5_PREP_TRIAL_STAMINA_NOTE = `体力が足りないため、試作できない（体力${CH5_PREP_TRIAL_STAMINA}が必要）。`;
+export const CH5_PREP_TRIAL_STAMINA_NOTE = "体力が足りないため、試作できない。";
 const PREP_PRACTICE = "ch5_free_tonari_practice";
 export const CH5_PREP_TRIALS = Object.freeze([
   { id: "heat", label: "炭を一つ減らして、温度を抑える", point: "柔らかいが、最初の三口が薄い。", adjust: "蒸らしを足して、もう一台" },
@@ -255,7 +255,7 @@ export const CH5_AFTER_MATCH_OPENINGS = Object.freeze({
   lossClose: "ch5_doctor_after_match_loss_close",
   tie: "ch5_doctor_after_match_tie",
 });
-// 前半の末尾に、勝敗共通で続ける千須への返事（STK05。読了の確定は親場面と一緒）。
+// 前半の末尾に、勝敗共通で続ける千翠への返事（STK05。読了の確定は親場面と一緒）。
 export const CH5_AFTER_MATCH_TAIL = "ch5_sensu_after_match";
 
 // フィナーレで再生しうる ending の全場面。ending_relationship_pending は

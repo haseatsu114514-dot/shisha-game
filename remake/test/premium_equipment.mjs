@@ -9,7 +9,7 @@ const store = new Map();
 globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 
 const { DB, img, makingUrl } = await import("../js/core/data.js");
-const { makingArtUrl } = await import("../js/core/making-art.js");
+const { makingArtUrl, makingArtwork, glazeImage } = await import("../js/core/making-art.js");
 const core = await import("../js/core/state.js");
 const read = name => JSON.parse(fs.readFileSync(new URL(`../../data/${name}.json`, import.meta.url), "utf8"));
 DB.flavors = read("flavors").flavors;
@@ -139,7 +139,7 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
     DB.manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
     // 限定色でも葉には器のフィルターをかけず、ろくろでは釉薬と中央穴を残す。
     const scale = new ArtNode("div");
-    const atlasUrl = id => new URL(`../img/ui/rokuro/blender-hagal-${id.slice("rokuro_".length)}.webp`, import.meta.url).href;
+    const atlasUrl = id => new URL(`../img/ui/rokuro/still/blender-hagal-${id.slice("rokuro_".length)}.webp`, import.meta.url).href;
     for (const item of craftGear.filter(e => e.type === "bowl")) {
       const cs = gearSample(item.id), files = bowlArtFiles(cs);
       const handmade = workshopBowls.includes(item);
@@ -155,13 +155,22 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
         assert(body.style.backgroundImage.includes(source), item.id);
         const [x, y] = body.style.backgroundPosition.split(" ").map(parseFloat);
         const [width, height] = body.style.backgroundSize.split(" ").map(parseFloat);
-        assert(Math.abs((-x + parseFloat(body.style.width) / 2) / width - 1.5 / 4) < 1e-6, item.id);
-        assert(Math.abs((-y + parseFloat(body.style.height) / 2) / height - .5 / 6) < 1e-6, item.id);
+        assert(Math.abs((-x + parseFloat(body.style.width) / 2) / width - .5) < 1e-6, item.id);
+        assert(Math.abs((-y + parseFloat(body.style.height) / 2) / height - .5 / 2) < 1e-6, item.id);
         const leaf = body.children[0];
         const size = key => parseFloat(leaf.style[key]) / 100 * parseFloat(body.style[key]);
         assert(Math.abs(size("height") / size("width") - 107 / 221) < .005, `${item.id} はミントと同じ俯角`);
       };
       if (handmade) {
+        const cool = files[0], hot = cool.replace(".png", "_hot.png");
+        const coldBox = makingArtwork(cool).box;
+        assert.deepEqual(makingArtwork(cool).size, [320, 640]);
+        assert.deepEqual(makingArtwork(hot).box, [coldBox[0], coldBox[1] + 320, ...coldBox.slice(2)]);
+        for (const [file, top] of [[cool, "0%"], [hot, "-100%"]]) {
+          const { src, style } = glazeImage(file);
+          assert.equal(src, source, item.id);
+          assert.deepEqual([style.width, style.height, style.left, style.top], ["100%", "200%", "0%", top]);
+        }
         for (const view of [low, mid, full]) checkView(view.children[0]);
       }
       // 左右に分けるマスクは使わず、底から全周を重ねる。減量時は同じ層を逆にたどる。

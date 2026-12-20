@@ -431,6 +431,18 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(phone().hasNew(), false);
   assert((await performChapterFiveTonariTalk(phone().id)).used);
   assert.equal(played.at(-1), "ch5_tonari_master_hookah");
+  // RDP04: lime_wang_09（店で言わなかった理由）が届いた後の電話で、師としての礼を聞く通いの続き。電話の回数は進めない
+  assert.equal(await chainVisitDue("ch5_tonari_master_hookah"), null, "lime_wang_09 の前は普段の電話");
+  state.inbox.push({ originId: "lime_wang_09" });
+  assert((await performChapterFiveTonariTalk(phone().id)).used);
+  assert.equal(played.at(-1), "ch5_chain_wang_pupil_1");
+  assert.equal(state.flags._ch5_shop_talks.ch5_tonari_master_hookah, 1, "電話の回数は進めない");
+  assert((await performChapterFiveTonariTalk(phone().id)).used);
+  assert.equal(played.at(-1), "ch5_tonari_master_hookah_b", "同じ日は普段の電話");
+  state.day += 1;
+  assert((await performChapterFiveTonariTalk(phone().id)).used);
+  assert.equal(played.at(-1), "ch5_chain_wang_pupil_2");
+  assert(chains.chainFinished(state, "ch5_wang_pupil"));
   for (const [place, base, chainId, visit] of [
     ["naru", "ch5_naru_shop", "ch5_naru_towel", () => performChapterFiveShop(chapterFiveShopById("naru"))],
     ["ch5_tonari_sumi", "ch5_tonari_sumi", "ch5_sumi_seat", () => performChapterFiveTonariTalk("ch5_tonari_sumi")],
@@ -659,6 +671,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.deepEqual(gained.filter(([id]) => id !== "sheikh" && id !== "da_silva"), [], "店の続きでは好感度を動かさない");
   const { dubaiBondHasNew } = dubai.ns;
   const taiyo = DUBAI_SPOTS.find(entry => entry.id === "ch5_dubai_taiyo");
+  assert.deepEqual([taiyo.label, taiyo.peopleLabel, taiyo.charId], ["屋敷の中庭", "会える人", "da_silva"]);
   const meet = () => performDubaiSpot(taiyo, { staminaGuard: async () => true });
   for (const id of ["ch5_dubai_taiyo", "ch5_dubai_taiyo_b", "ch5_dubai_taiyo_c"]) {
     assert.equal(dubaiBondHasNew(taiyo), false);
@@ -743,7 +756,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     quietTurn: (id, pool) => ({ id: pool[0], key: `_spot_turn_${id}`, count: 0 }),
     companionTimeOpen: () => false, // 同行した恋人と過ごせる日（BLC08・companion-time.js）。この試験では開かない
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
-    // 龍龍水煙館（王煙楼の店。#4010 の通いの続き）は本物の決まりで動かす
+    // 龍々水煙館（王煙楼の店。#4010 の通いの続き）は本物の決まりで動かす
     LONGLONG_CHAR: longlongRules.LONGLONG_CHAR, LONGLONG_BG: longlongRules.LONGLONG_BG, nextLonglongVisit: longlongRules.nextLonglongVisit,
     longlongHasNew: longlongRules.longlongHasNew, recordLonglongVisit: longlongRules.recordLonglongVisit, ...bondAfter,
   });
@@ -797,12 +810,26 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   await perform(cafe);
   assert.deepEqual(played.slice(-2), ["ch4_cafe_talk_c", "taste_mint"], "終わった後は再訪の会話の続き");
 
-  // 龍龍水煙館（#4010）: 段階を読み終え、小会話を3本読んだ後の小会話の番に、通いの続きを読む（代金はいつもの来店・巡回は進めない）
+  // 龍々水煙館（#4010）: 段階を読み終え、小会話を3本読んだ後の小会話の番に、通いの続きを読む（代金はいつもの来店・巡回は進めない）
   const longlong = CH4_DUBAI_SPOTS.find(entry => entry.place === "longlong");
   for (const id of longlongRules.LONGLONG_IDS) DB.dialogues[id] = DB.dialogues[id] || stub(id);
   state.flags._ch4_longlong = { read: Object.fromEntries(longlongRules.LONGLONG_IDS.slice(0, 5).map(id => [id, true])), talks: 2 };
+  // RDP03: 段階の4本目の後は、小会話の番に台並べの連なりを先に読む（茶の連なりより先。代金はいつもの来店・巡回は進めない）
+  chooser = () => 1; // 良かったところから言う
+  let paid = state.money;
   await perform(longlong);
-  assert.equal(played.at(-1), longlongRules.LONGLONG_TALKS[2], "小会話2本の後は、まだ小会話");
+  assert.equal(played.at(-1), "ch4_chain_master_1");
+  assert.equal(paid - state.money, longlong.cost, "代金はいつもの来店と同じ");
+  assert.equal(state.flags._ch4_longlong.talks, 2, "巡回は進めない");
+  await perform(longlong);
+  assert.equal(played.at(-1), longlongRules.LONGLONG_TALKS[2], "同じ日は小会話（小会話2本の後なので茶の連なりはまだ）");
+  state.day += 1;
+  shown = [];
+  await perform(longlong);
+  assert.equal(played.at(-1), "ch4_chain_master_2");
+  assert(shown.some(t => t.includes("一口目は、勝った")), "1段目の伝え方が絵はがきの裏に返る");
+  assert(chains.chainFinished(state, "ch4_longlong_master"));
+  assert.equal(state.flags._ch4_longlong.talks, 3, "小会話は3本読んだところ");
   assert.equal(longlong.hasNew?.() ?? true, true);
   chooser = () => 1; // ドバイの甘い茶にする
   const before = state.money;
@@ -819,7 +846,8 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert(shown.some(t => t.includes("甘すぎる")), "1段目の答えが返る");
   assert(chains.chainFinished(state, "ch4_longlong_tea"));
   setState({ chapter: 4, day: 50, slot: 0, money: 100000, stamina: 100, phase: "daily",
-    flags: { _ch4: { startDay: 48, part: "free", read: {} }, _ch4_longlong: { read: state.flags._ch4_longlong.read, talks: 0 } },
+    flags: { _ch4: { startDay: 48, part: "free", read: {} }, _ch4_longlong: { read: state.flags._ch4_longlong.read, talks: 0 },
+      _visit_chains: { ch4_longlong_master: { done: 2, day: 49 } } }, // 台並べの連なりは読み終えた保存
     owned: ["suyaki_master_hookah"], finales: { master_hookah: { route: "friend" } } });
   assert(longlong.hasNew());
   assert((await perform(longlong)).used);

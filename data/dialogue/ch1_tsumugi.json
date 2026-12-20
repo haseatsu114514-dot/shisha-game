@@ -449,7 +449,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……こういう煙も、応募の絵に入ってます"
+            "text": "……こういう煙も、課題の絵に、入れたいです"
           },
           {
             "speaker": "hajime",
@@ -1136,7 +1136,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……見てます。……いつも通り"
         },
         {
@@ -1168,7 +1168,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "応募の夜に見せてもらった絵が、タブレットに開かれていた。"
+            "text": "前にも見せてもらった絵が、タブレットに開かれていた。"
           },
           {
             "speaker": "hajime",
@@ -1369,7 +1369,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……好きな色なので。濁らせちゃ、だめですよ"
         },
         {
@@ -1419,7 +1419,7 @@
         "promise_before": [
           {
             "speaker": "tsumugi",
-            "face": "evil",
+            "face": "hollow_smile",
             "text": "……はじめさん。大会の日の煙が何色になるか、私が一番に見ます"
           }
         ],
@@ -1434,14 +1434,14 @@
           {
             "speaker": "",
             "face": "",
-            "text": "スミさんに断って、つむぎの一台を作った。預かりの素焼きに、いつものラベンダー。"
+            "text": "スミさんに断って、つむぎの一台を作った。預かりの素焼きに、いつものローズ。"
           }
         ],
         "break_after": [
           {
             "speaker": "",
             "face": "",
-            "text": "つむぎが休憩に入る時間に合わせて、一台作った。預かりの素焼きに、いつものラベンダー。"
+            "text": "つむぎが休憩に入る時間に合わせて、一台作った。預かりの素焼きに、いつものローズ。"
           }
         ]
       }
@@ -1465,12 +1465,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "ありがとう。つむぎちゃんは、もう応募できたんだよね"
+          "text": "ありがとう。つむぎちゃんは、もう課題、出せたんだよね"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はい。私の方は、もう結果待ちです"
+          "text": "……はい。私の方は、もう、講評待ちです"
         },
         {
           "speaker": "tsumugi",
@@ -1485,12 +1485,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "私も、送る時は、ずっと緊張してたので"
+          "text": "……私も、出す時は、ずっと緊張してたので"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "明日は、客席にいます。……いつもの席じゃないけど"
+          "text": "……明日は、客席にいます。……いつもの席じゃ、ないけど"
         },
         {
           "speaker": "hajime",
@@ -1524,7 +1524,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……はい。ちゃんと、見てます"
         },
         {
@@ -1540,7 +1540,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……私も、結果が出たら、すぐ知らせます"
+          "text": "……私も、講評が出たら、言います"
         },
         {
           "type": "sfx",
@@ -1566,7 +1566,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "バイトの合間、常連のつむぎがタブレットを抱えてカウンターに来た。"
+          "text": "バイトの合間、常連のつむぎがタブレットを抱えて、カウンターの端に来た。"
         },
         {
           "speaker": "hajime",
@@ -1584,7 +1584,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……あの。お店を、絵に描いてもいいですか"
+          "text": "あ、……お店を、描いても、いいですか"
         },
         {
           "speaker": "hajime",
@@ -1594,17 +1594,37 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "イラストのコンテストに出したくて。ここで過ごす時間を、一枚にしたいんです"
+          "text": "……大学の、課題です。前の講評で、教授に、言われて"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……私の絵、光が、足りないって"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……それで、私だけ、テーマが「{tsumugiContestTheme}」です"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ひびの入った画面の窓辺で、葉の耳と煙の尾の猫が眠っていた。"
+          "text": "ひびの入った画面に、描きかけのカウンターが開いていた。灯りのところだけ、線がない。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "光か。ここなら照明も炭の火もあるし、足りないどころか、光だらけだね"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "hollow_smile",
+          "text": "……はい。光、だらけです"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "この店を選んでくれたんだ。スミさん、いいですよね？"
+          "text": "スミさん、いいですよね？"
         },
         {
           "speaker": "sumi",
@@ -1614,17 +1634,17 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はい。顔は描かずに、手元や座ってるところだけ"
+          "text": "……はい。顔は、描きません。手元と、座ってるところだけ"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……ここがいいんです。ここが、好きなので"
+          "text": "……ここが、いいので"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……ここのドアのベル、他のお店より半音低いんです"
+          "text": "……ドアのベル、他のお店より、半音低いです"
         },
         {
           "speaker": "hajime",
@@ -1634,7 +1654,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……鳴るたびに顔が上がっちゃうので、気づきました"
+          "text": "……鳴るたびに、顔が上がるので。……誰が、出ていったか"
         },
         {
           "speaker": "hajime",
@@ -1644,12 +1664,12 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "俺は煙で、つむぎちゃんは絵か。二人とも大会だね"
+          "text": "俺は大会で、つむぎちゃんは課題か。二人とも、本番前だね"
         },
         {
           "speaker": "tsumugi",
           "face": "serious",
-          "text": "……はい。出すなら、賞も取りたいです"
+          "text": "……はい。締め切り、大会の、少し前です"
         },
         {
           "speaker": "",
@@ -1659,12 +1679,12 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……あの。作ってるところも、見てていいですか"
+          "text": "あ、……作ってるところも、見てて、いいですか"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "煙になる前を、まだ知らないので"
+          "text": "煙になる前を、まだ、知らないので"
         },
         {
           "speaker": "hajime",
@@ -1674,7 +1694,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……地味なところが、たぶん大事なので"
+          "text": "……地味なところが、たぶん、大事なので"
         },
         {
           "speaker": "tsumugi",
@@ -1696,7 +1716,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……じゃあ、途中の下描きも送ります"
+          "text": "……じゃあ、途中の下描きも、送ります"
         },
         {
           "speaker": "hajime",
@@ -1706,7 +1726,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……途中なら、まだ直せるので"
+          "text": "……途中なら、まだ、直せるので"
         },
         {
           "speaker": "",
@@ -1727,7 +1747,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "取材の日とか、下描きの確認とか……LIMEでも、いいですか"
+            "text": "……取材の日とか、下描きとか。LIMEでも、いいですか"
           },
           {
             "speaker": "hajime",
@@ -1747,12 +1767,12 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……はい。お仕事の邪魔は、しません"
+            "text": "……はい。お仕事の、邪魔は、しません"
           },
           {
             "speaker": "",
             "face": "",
-            "text": "つむぎがQRコードを出す。読み取ると、煙の尾の猫が現れた。"
+            "text": "つむぎがQRコードを出す。読み取ると、眠っている猫のアイコンが出た。"
           },
           {
             "speaker": "hajime",
@@ -1773,7 +1793,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "取材の日とか、下描きとか。LIMEに送っても、いいですか"
+            "text": "……取材の日とか、下描きとか。LIMEに送っても、いいですか"
           },
           {
             "speaker": "sumi",
@@ -1786,7 +1806,8 @@
             "text": "うん。せっかく交換したんだし、使おう"
           }
         ]
-      }
+      },
+      "comment": "TSG25・TSG36（2026-12-18〜19 オーナー）: 公募コンテストはやめ、大学の授業の課題にする。テーマは「光」。前の講評で教授に「光が足りない」と言われ、つむぎだけこのテーマを出された（TSG56）。火事の夜から火を描きたくないので、灯りのところだけ線がない（理由は第3章の帰郷の夜まで明かさない・TSG54）。はじめは場所の話だと思い、「足りないどころか、光だらけ」と悪気なく受け取る（TSG16）。"
     },
     {
       "dialogue_id": "ch1_tsumugi_work_in_progress",
@@ -1802,86 +1823,52 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……下描き、少し進みました"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_ch1_tsumugi_sketch_wip"
+          "text": "……下描き、です"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "開いたのは、水彩のスケッチブック。ラベンダーの煙が、葉の耳の猫へほどけていく。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "今日は紙なんだ。……アイコンの猫が、煙の中にいる"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……色は、紙で先に試してます。この子から、始めます"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "煙の色が、見えた気がして"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "煙に色……そっか。言われてみると、ラベンダーっぽいな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "公募のテーマは「{tsumugiContestTheme}」なんです"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "選ばれた絵は、会場に飾ってもらえるんです"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "画面越しじゃなく、歩いてる人に見てほしくて"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……この子を絵のどこに置くかは、まだ決めてないんです"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "これだけでも、じゅうぶんきれいだけどな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……これだけだと、まだどこの絵でもないので"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……スミさんも、はじめさんも、お客さんも。全部そろって、tonariなので"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "そう言ってもらえると、明日も頑張れるな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……はい。明日も、います"
+          "text": "カウンターに、紙の束が置かれた。輪ゴムで留めた、何十枚もの束だ。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "紙の右半分は、まだ鉛筆の線と、小さな色見本だけ。"
+          "text": "めくっても、めくっても、同じ角度のカウンターだった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "これ、全部ここ？"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……五十三枚、です。昨日までで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一枚一枚は、細い線の可愛い絵だった。なのに、並べると、少しだけ背中が冷えた。"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……どれも、まだ、光が入ってないので"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "言われて気づいた。どの絵も、窓とランプだけ白く抜けている。炭も、描かれていない。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そっか、光は最後に入れるんだ"
+        },
+        {
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……はい、最後に"
         },
         {
           "speaker": "tsumugi",
@@ -1890,21 +1877,18 @@
         },
         {
           "type": "choice",
-          "prompt": "下絵の好みについて聞かれている",
+          "prompt": "下描きの好きな所について聞かれている",
           "id": "tsumugi_contest_draft",
           "choices": [
             {
-              "text": "ほどけていく煙と猫",
+              "text": "白く抜けた、窓の灯り",
               "next": "draft_window"
             },
             {
-              "text": "まだ色のない右側",
+              "text": "隅に小さくある、手元",
               "next": "draft_hands"
             }
           ]
-        },
-        {
-          "type": "hide_cg"
         },
         {
           "speaker": "hajime",
@@ -1959,12 +1943,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "さっきまで止まっていた鉛筆が、紙の上をまた走り出す。"
+          "text": "五十四枚目のカウンターが、紙の上に増え始めた。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "大会の日は、ちゃんと手を止めて見てます"
+          "text": "……大会の日は、ちゃんと、手を止めて見てます"
         },
         {
           "speaker": "hajime",
@@ -1974,7 +1958,7 @@
         {
           "speaker": "tsumugi",
           "face": "smile",
-          "text": "……はじめさんも、完成した絵の感想を"
+          "text": "……はじめさんも、出す絵の、感想を"
         },
         {
           "speaker": "",
@@ -1994,40 +1978,39 @@
         "draft_window": [
           {
             "speaker": "hajime",
-            "face": "smile",
-            "text": "この煙と猫の、ゆらぎ。……ずっと見ていられる"
+            "face": "normal",
+            "text": "この白い窓かな。灯りが入ったら、どうなるのか見てみたい"
           },
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……私も、ここは残したいです"
+            "text": "……入ったら、……はい"
           },
           {
             "speaker": "",
             "face": "",
-            "fx": "cg_focus_sketch_cat",
-            "text": "つむぎは細い筆の先で、猫の瞳に小さな光を置いた。"
+            "text": "つむぎは鉛筆を取って、窓の枠だけを、もう一度なぞった。中は、白いままだった。"
           }
         ],
         "draft_hands": [
           {
             "speaker": "hajime",
-            "face": "normal",
-            "text": "この、まだ何もない右側。何でも入りそうで、好きだな"
+            "face": "smile",
+            "text": "この隅の手かな。トング持ってるの、……これ、俺？"
           },
           {
             "speaker": "tsumugi",
-            "face": "smile",
-            "text": "……よかった。ここに、tonariを描き込むつもりで"
+            "face": "normal",
+            "text": "……はい。全部の、隅に、います"
           },
           {
             "speaker": "",
             "face": "",
-            "fx": "cg_focus_sketch_blank",
-            "text": "つむぎは鉛筆を取り、右の余白に細い線を一本、引き足した。"
+            "text": "めくると、本当に全部の隅に、俺の手があった。少しずつ、形が違った。"
           }
         ]
-      }
+      },
+      "comment": "TSG53（2026-12-19 オーナー・克服の軸「消える煙」）: 同じカウンターを何十枚も描いた束で、量の怖さを本編で出す。どの絵も灯りと炭の火だけが描かれていない（TSG36）。隅には毎回はじめの手がある。旧い一枚絵 cg_ch1_tsumugi_sketch_wip（葉っぱ耳の猫・ラベンダー）は、新しい絵（#5690）が届くまで出さない。選択の答えは _tsumugi_contest_draft_window／_hands に残り、DAY11 と大会後の会話で受ける。"
     },
     {
       "dialogue_id": "ch1_tsumugi_one_ear",
@@ -2273,7 +2256,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……がんばってください。見てます"
         },
         {
@@ -2571,7 +2554,7 @@
         },
         {
           "speaker": "tsumugi",
-          "face": "evil",
+          "face": "hollow_smile",
           "text": "……おそろい、ですね"
         },
         {
@@ -2962,7 +2945,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。ラベンダーの紫に、桃のピンク。混ざって、きれい"
+          "text": "……はい。ローズの赤に、桃のピンク。混ざって、きれい"
         },
         {
           "speaker": "tsumugi",
@@ -3004,14 +2987,14 @@
           {
             "speaker": "",
             "face": "",
-            "text": "スミさんに断って、つむぎの一台を作った。今日はラベンダーに、桃を少しだけ足してみた。"
+            "text": "スミさんに断って、つむぎの一台を作った。今日はローズに、桃を少しだけ足してみた。"
           }
         ],
         "break_after": [
           {
             "speaker": "",
             "face": "",
-            "text": "休憩に入るつむぎに、一台作った。今日はラベンダーに、桃を少しだけ足してみた。"
+            "text": "休憩に入るつむぎに、一台作った。今日はローズに、桃を少しだけ足してみた。"
           }
         ]
       }

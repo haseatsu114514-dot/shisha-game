@@ -6,9 +6,9 @@ export const RULESET = "watl-2026-lounge";
 export const MODES = { practice: { throws: 3, max: 22, half: 0 }, league: { throws: 10, max: 64, half: 5 } };
 /** Divisions change only what closes after a hit. Scores, calls and drops are shared. */
 export const DIVISIONS = {
-  rec: { name: "レク", short: "REC", note: "何も閉じない。全部の赤と5が毎投開いている" },
-  am: { name: "アマ", short: "AM", note: "当てた赤・5はその半分（5投）のあいだ閉じる。閉じた赤は5点、閉じた5は外側のリング点" },
-  pro: { name: "プロ", short: "PRO", note: "当てた5の円は丸ごと閉じる。同じ半分で2度目は0点。5つの赤を順に回る" },
+  rec: { name: "初級", short: "REC", note: "どこを何度狙ってもいい" },
+  am: { name: "中級", short: "AM", note: "一度当てた的は、5投のあいだ点が下がる" },
+  pro: { name: "上級", short: "PRO", note: "一度当てた的に、5投のうちにもう一度当てると0点" },
 };
 // Normalized board units: 1 = radius of the 1 ring (18 in). Sizes are the official inches.
 export const INCH = 1 / 18;

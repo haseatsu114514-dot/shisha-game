@@ -1,9 +1,11 @@
 // node --test tools/ci/test_ci.mjs
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 import {
   BASE_SPARSE, PR_BROWSER_MAX_WEIGHT, ROOT, browserSuites, estimatedMinutes, globToRegExp,
   loadManifest, matchesAny, selectSuites, shard, suitesById,
@@ -180,4 +182,85 @@ test("browser retries keep passes only for independent commands and require ever
     "slow", "tail", "slow",
     "before", "fail", "after", "fail",
   ]);
+});
+
+test("LFS checkout verifies cache hits, batch downloads and fallback before replacing pointers", (t) => {
+  const cwd = mkdtempSync(join(ROOT, ".ci-lfs-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const options = { cwd, encoding: "utf8", env: {
+    PATH: process.env.PATH, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_LFS_SKIP_SMUDGE: "1",
+  } };
+  execFileSync("git", ["init", "--quiet"], options);
+  // Local file:// responses only. A failed batch cannot hit the network, and
+  // a smudge returning the original pointer must never be considered a pass.
+  const endpoint = join(cwd, "fixture");
+  execFileSync("git", ["config", "lfs.url", pathToFileURL(endpoint).href], options);
+  mkdirSync(join(endpoint, "objects"), { recursive: true });
+  const batch = join(endpoint, "objects", "batch");
+  const body = Buffer.from("asset contents");
+  const oid = createHash("sha256").update(body).digest("hex");
+  const pointer = `version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize ${body.length}\n`;
+  for (const dir of ["assets", "remake/img", "tools/ci"]) mkdirSync(join(cwd, dir), { recursive: true });
+  for (const f of ["lfs_images.sh", "lfs_batch_fetch.py"]) copyFileSync(join(ROOT, "tools/ci", f), join(cwd, "tools/ci", f));
+  const image = "remake/img/画像 sample\ncontinued.webp";
+  const pinned = "assets/pinned.png";
+  const cache = join(cwd, ".git", "lfs", "objects", oid.slice(0, 2), oid.slice(2, 4), oid);
+  const run = (mode = "fetch") => spawnSync("bash", ["tools/ci/lfs_images.sh", mode], options);
+  writeFileSync(join(cwd, ".gitattributes"), "*.webp filter=lfs\n*.png -filter\n");
+  for (const file of [image, pinned]) writeFileSync(join(cwd, file), pointer);
+  const invalid = run();
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /pinned as a normal Git file/);
+  assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
+
+  writeFileSync(join(cwd, pinned), body);
+  assert.equal(run("hash").stdout.trim(), createHash("sha256").update(pointer).digest("hex").slice(0, 32));
+  writeFileSync(batch, "{}");
+  const missing = run();
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /falling back to per-file download/);
+  assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
+  const asset = join(endpoint, "body");
+  writeFileSync(asset, body);
+  writeFileSync(batch, JSON.stringify({ objects: [
+    { oid, size: body.length, actions: { download: { href: pathToFileURL(asset).href } } },
+  ] }));
+  const first = run();
+  assert.equal(first.status, 0, first.stderr);
+  assert.deepEqual(readFileSync(join(cwd, image)), body);
+  writeFileSync(join(cwd, image), pointer);
+  assert.deepEqual(readFileSync(cache), body, "checkout must not hard-link the cache");
+  writeFileSync(batch, "{}");
+  const hit = run();
+  assert.equal(hit.status, 0, hit.stderr);
+  assert.match(hit.stdout, /0 object\(s\) to download/);
+  assert.deepEqual(readFileSync(join(cwd, image)), body);
+
+  // Exercise a list larger than Linux's usual ARG_MAX without creating
+  // thousands of assets. The repeated, newline-bearing path stays intact.
+  writeFileSync(join(cwd, image), pointer);
+  const fileList = join(cwd, "paths");
+  writeFileSync(fileList, (image + "\0").repeat(Math.ceil(3 * 1024 * 1024 / Buffer.byteLength(image))));
+  const fromList = () => spawnSync("python3", ["tools/ci/lfs_batch_fetch.py", "--checkout-from", fileList], options);
+  const large = fromList();
+  assert.equal(large.status, 0, large.stderr);
+  assert.deepEqual(readFileSync(join(cwd, image)), body);
+  writeFileSync(fileList, image);
+  assert.match(fromList().stderr, /Truncated Git LFS path list/);
+
+  writeFileSync(join(cwd, image), pointer);
+  writeFileSync(cache, Buffer.alloc(body.length));
+  const corrupt = run();
+  assert.notEqual(corrupt.status, 0);
+  assert.match(corrupt.stderr, /content does not match pointer/);
+  assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
+
+  writeFileSync(join(cwd, image), body);
+  assert.equal(run("hash").stdout.trim(), "none");
+  assert.equal(run().status, 0);
+  execFileSync("git", ["add", pinned], options);
+  rmSync(join(cwd, pinned));
+  const absent = run();
+  assert.notEqual(absent.status, 0);
+  assert.match(absent.stderr, /Missing tracked assets/);
 });

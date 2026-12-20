@@ -25,7 +25,7 @@
   will-change: transform;
   transform: translateY(720px);
 }
-.staff-roll section { margin: 0; max-width: 1040px; }
+.staff-roll section { margin: 0; max-width: min(100%, 1040px); overflow-wrap: anywhere; }
 .staff-roll p { margin: 0; }
 .staff-roll-title h1 {
   margin: 0 0 40px;
@@ -47,6 +47,17 @@
   letter-spacing: 0.02em;
 }
 .staff-roll-music { display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.staff-roll-music > * { max-width: 100%; }
+.staff-roll-notes, .staff-roll-edit, .staff-roll-url {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-dim);
+  text-wrap: balance;
+}
+.staff-roll .staff-roll-heading { color: var(--gold-hi); font-size: 28px; }
+.staff-roll-notes p + p, .staff-roll-licenses p + p, .staff-roll-sound-main p + p { margin-top: 12px; }
+.staff-roll-song :is(.staff-roll-source, .staff-roll-edit, .staff-roll-url) { margin-top: 6px; }
 .staff-roll .staff-roll-source { font-size: 24px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-dim); }
 .staff-roll-song-title { font-size: 32px; font-weight: 700; letter-spacing: 0.02em; }
 .staff-roll .staff-roll-song-credit { margin-top: 6px; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-dim); }
@@ -94,6 +105,9 @@
   opacity: 0;
   transition: opacity 0.6s ease;
 }
+/* 再視聴時は SKIP ボタン（縦画面で64px＋下余白24px）を除いた中央に置く。 */
+.staff-roll[data-mode="pages"][data-skippable="yes"] .staff-roll-track { bottom: 88px; }
+.staff-roll[data-mode="pages"] .staff-roll-music { gap: 16px; }
 .staff-roll[data-mode="pages"] section.on { opacity: 1; }
 .staff-roll[data-mode="pages"] .staff-roll-title h1 { margin: 0; }
 @media (prefers-reduced-motion: reduce) {

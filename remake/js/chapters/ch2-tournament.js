@@ -12,7 +12,7 @@ import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { el, yen } from "../core/util.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
-import { chapterRecoveryActions } from "../core/chapter-recovery.js";
+import { chapterRecoveryActions, chapterRetryAction } from "../core/chapter-recovery.js";
 import { ChapterSaveError } from "../core/chapter-save.js";
 import { state, save, markMet } from "../core/state.js";
 import { difficultyForRun } from "../core/ngplus-difficulty.js";
@@ -123,6 +123,16 @@ async function message(owner, suffix, lines, others = () => []) {
   return !pending();
 }
 function checkpoint(stage) { progress().stage = stage; save(); }
+// 東京への連絡カードの案内文。次に開くのが未読の祝福なら、スミさんのトークが先に開くように見せない（#5656）。
+function tokyoMessageGuide() {
+  const key = "ch2_tournament_sumi_tokyo";
+  const notice = state.inbox.find(item => item.id === key);
+  if (!notice) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";
+  const required = [...(notice.requiredMessageIds || []), key];
+  const next = required.find(id => !state.inbox.find(item => item.id === id)?.done);
+  if (!next || next === key) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";
+  return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";
+}
 
 async function commentary(owner, event) {
   hud(owner, true);
@@ -352,7 +362,7 @@ function renderComplete(owner) {
 function renderError(owner, error) {
   broadcast.clearComments();
   card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認して、もう一度お試しください。確定した工程から再開できます。", [
-    button(owner, "もう一度読み込む", "reload", () => runChapterTwoTournament(), true),
+    button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => runChapterTwoTournament()), true),
     ...chapterRecoveryActions(error, owner, button),
   ]);
 }
@@ -450,7 +460,7 @@ async function drive(owner) {
       owner.revealNow = null;
       if (reveal) {
         hud(owner);
-        await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS,
+        await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS, progress: p,
           event: "HAZE: OPEN CLOUD", sub: p.finalOnly ? "審査員3人、持ち点の行方。" : "審査員3人、最後の持ち点の行方。", nameOf: who => displayName(who, state) });
         if (!live(owner)) return;
       }
@@ -470,7 +480,7 @@ async function drive(owner) {
     } else if (p.stage === "tokyo") {
       // 第1章と同じく、実際の制作から一つだけ認める（票・順位には触れない）。
       const recognition = craftRecognition(p.craft)?.comment;
-      if (!await message(owner, "tokyo", [...(recognition ? [recognition] : []), "東京に行ったら、mukaiのムカイさんを頼れ", "──それと、飯はちゃんと食え"], chapterTwoCongratulations)) { if (live(owner)) card(owner, "tokyo", "東京への連絡", "スミさんからのLIMEを読んで、次の行き先を確かめよう。", [button(owner, "LIMEを開く", "tokyo-message", () => drive(owner), true)]); return; }
+      if (!await message(owner, "tokyo", [...(recognition ? [recognition] : []), "東京に行ったら、mukaiのムカイさんを頼れ", "──それと、飯はちゃんと食え"], chapterTwoCongratulations)) { if (live(owner)) card(owner, "tokyo", "東京への連絡", tokyoMessageGuide(), [button(owner, "LIMEを開く", "tokyo-message", () => drive(owner), true)]); return; }
       state.flags._ch2_cleared = true; state.flags._ch2_tokyo_invitation = true;
       awardChapterClearExp();
       state.phase = "cleared"; checkpoint("complete");

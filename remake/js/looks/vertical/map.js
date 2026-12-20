@@ -2,21 +2,24 @@
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
+import { renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
 import { useHudAction } from "../../daily/hud.js";
 import { mapDestinations, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { FIT_DAYS } from "../../core/illness.js";
+import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
-import { tallMapUrl } from "../../daily/map-art.js";
+import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
+import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
-import { regionPinPosition, squarePinPosition, regionSpots } from "./map-places.js";
+import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { awardTutorial } from "./award-tutorial.js";
@@ -62,9 +65,10 @@ const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.q
 function facilitySummary(category) {
   switch (category) {
     case "gym":
+      // 入会から半年無料。会員の運動で体力の上限が上がる（合わせて+5まで・core/stats.js・#5577）
       return state?.flags?._gym_member
-        ? `運動で魅力が伸びる。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
-        : "初回は会員登録。\n運動で魅力が伸びる。";
+        ? `${gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で経験値と体力がつく。" : "運動で経験値を獲得。"}\n${FIT_DAYS}日間、風邪をひきにくくなる。`
+        : "入会から半年無料。\n運動で経験値と体力がつく。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
     case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
@@ -109,10 +113,11 @@ function pinPosition(pin, region, id, category) {
 }
 
 /** ピンを置く位置（表示する絵の割合）。正方形の絵ならその座標、16:9 なら地域ごとの配置（map-places.js）か従来の位置。 */
-function spotPosition(pin, region, square) {
+function spotPosition(pin, region, square, stationLayout) {
   const id = pin.activate ? pin.id : pin.dataset.spot;
   const category = pin.activate ? pin.category : pin.dataset.destinationType;
-  const position = square ? squarePinPosition(region, id, category) : regionPinPosition(region, id);
+  const position = (stationLayout && osuStationPinPosition(id))
+    || (square ? squarePinPosition(region, id, category) : regionPinPosition(region, id));
   return position ? { x: position[0], y: position[1] } : pinPosition(pin, region, id, category);
 }
 
@@ -130,10 +135,10 @@ function readArt(pin) {
   };
 }
 
-function readPins(source, square, region) {
+function readPins(source, square, region, stationLayout) {
   return source.map((pin) => {
     if (pin.activate) return {
-      ...pin, art: readArt(pin), area: spotDef(pin.id)?.area || "", ...spotPosition(pin, region, square),
+      ...pin, art: readArt(pin), area: spotDef(pin.id)?.area || "", ...spotPosition(pin, region, square, stationLayout),
     };
     const name = textOf(pin.querySelector(".sub-label"));
     const def = spotDef(pin.dataset.spot);
@@ -172,7 +177,7 @@ function readPins(source, square, region) {
       storeSign: pin.dataset.storeSign === "true",
       objective: pin.dataset.objective || "",
       objectiveOrder: Number(pin.dataset.objectiveOrder ?? Infinity),
-      ...spotPosition(pin, region, square),
+      ...spotPosition(pin, region, square, stationLayout),
       speech: peopleRow ? speech.replace(peopleRow.getAttribute("aria-label"), `在店：${people.map(person => person.name).join("、")}`) : speech,
     };
   });
@@ -207,19 +212,20 @@ export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
   const pins = el("div.vt-map-pins");
-  pan.append(mapImg, pins);
-  const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan, el("i.vt-rain", { "aria-hidden": "true" })]);
+  const rain = el("div.vt-weather", { "aria-hidden": "true", hidden: true });
+  pan.append(mapImg, rain, pins);
+  const view = el("div.vt-map", { dataset: { test: "vt-map" } }, [pan]);
   const guide = el("div.vt-guide", { hidden: true, dataset: { test: "vt-map-guide" } });
   const unlock = el("div.vt-guide.vt-map-unlock", { hidden: true, role: "status", dataset: { test: "vt-map-unlock" } });
   const name = el("div.vt-name.place.vt-map-place", { dataset: { test: "vt-map-name" } });
   const card = el("div.vt-glass.vt-dest", { dataset: { test: "vt-dest" } });
   // VS と同じく、店を選んだ時だけ出す。決定・看板の再タップは客としての入店。
-  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事する", chooseWork);
+  const { button: workButton, tag: workTag } = mapActionButton("vt-work", "￥", "仕事", chooseWork);
   function renderWork(pin) {
     const { workShift, shopAction } = pin;
     const blocked = !shopAction && workShift.blocked;
     const fresh = workShift.fresh || shopAction?.fresh;
-    const description = shopAction ? `店番・${shopAction.label}` : `${pin.name}で店番`;
+    const description = shopAction ? `店に立つ・${shopAction.label}` : `${pin.name}で店番`;
     workButton.disabled = !!blocked;
     workButton.setAttribute("aria-label", `仕事・${blocked || description}`);
     const tag = blocked ? (workShift.slots > 1 && state.slot === 1 ? "昼から" : "受付終了") : fresh ? "!" : "";
@@ -239,10 +245,10 @@ export function createMapScene(frame) {
     event.stopPropagation();
     void import("../../scenes/rule-sheet.js").then((m) => m.openRuleSheet());
   } });
-  // ライバルの店の札の「バトルを挑む」（Issue #5161・#5239。daily/battle-trial.js）。
+  // ライバルの店の札の「VS 勝負」（Issue #5161・#5239。daily/battle-trial.js）。
   // 決定（行く）はふつうに店へ入るまま。バトルはこのボタンを押した時だけで、店を選ぶたびに聞かない（2026-12-12 オーナー）。
   // 見た目だけ上下させて指の当たる場所は動かさない。店の札を払う操作の範囲からも外す。
-  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "挑む", challenge);
+  const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "勝負", challenge);
   battleButton.hidden = true;
   battleNew.textContent = "NEW";
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
@@ -258,7 +264,7 @@ export function createMapScene(frame) {
   let freshSpotId = null, revealSeen = [], revealTouched = false;
   const cursorGauges = new WeakMap(); // 看板ごとの、矢印の上端の高さと上の表示の下端（markCursorRoom）
   let photo = null, photoUrl = "", photoPin = null, photoCatalog = null, photoTime = null;
-  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null;
+  let regionKey = null, getRegionSpots = null, regionDefinitions = null, band = null, stationLayout = false;
   let revealSpot = null, revealPosition = null, poppingPin = null;
   let actSel = 0; // 案内の箱のボタンのうち、十字キーの上下で選んでいるもの（決定で押す）
 
@@ -275,7 +281,7 @@ export function createMapScene(frame) {
       return;
     }
     const choice = await modal({ title: `${pin.name}の仕事`, options: [
-      { label: "店番", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
+      { label: "店に立つ", sub: workShift.blocked || "", value: "shift", disabled: !!workShift.blocked,
         primary: !workShift.blocked, test: "work-shift" },
       { label: shopAction.label, sub: shopAction.sub, value: "dispatch", primary: !!workShift.blocked, test: "work-dispatch" },
       { label: "戻る", value: null, test: "work-back" },
@@ -555,7 +561,9 @@ export function createMapScene(frame) {
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
     if (pin.workShift) buttons.push(renderWork(pin));
-    const title = el("b", { text: pin.name });
+    // 長い店名だけ詰める。追加ボタンの幅や右側の文字を縮めない。
+    const nameEms = [...pin.name].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
+    const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameEms)) } });
     name.replaceChildren(
       ...(buttons.length ? [el("span.vt-map-action-row", [title, type, ...buttons])] : [title, type]),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
@@ -590,8 +598,8 @@ export function createMapScene(frame) {
     battleButton.disabled = !entry.enabled;
     battleButton.dataset.rival = entry.charId;
     battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "挑む" : entry.reason;
-    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}にバトルを挑む` : `VS　バトルを挑む（${entry.reason}）`);
+    battleSub.textContent = entry.enabled ? "勝負" : entry.reason;
+    battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}と勝負` : `VS　勝負（${entry.reason}）`);
   }
 
   // 確定した相手とだけ対戦する。本体は daily/rival-battle.js（VS演出→実制作→勝敗）。
@@ -789,7 +797,9 @@ export function createMapScene(frame) {
     const allPins = destinations ? [...destinations.values()] : Array.from(map.querySelector(".map-pins")?.children || []);
     // 橙須はピンの準備中も正方形。未登録のピンだけ spotPosition の既定位置に任せる。
     const tall = region === "home" || squareCovers(allPins, region) ? tallMap(art) : "";
-    if ((tall ? TALL_BAND : null) !== band) {
+    const station = isOsuStationMapUrl(tall);
+    if ((tall ? TALL_BAND : null) !== band || station !== stationLayout) {
+      stationLayout = station;
       band = tall ? TALL_BAND : null;
       sourcePins = [];
     }
@@ -799,7 +809,7 @@ export function createMapScene(frame) {
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
     if (source.length !== sourcePins.length || source.some((pin, index) => pin !== sourcePins[index])) {
       sourcePins = source;
-      list = readPins(source, !!band, region);
+      list = readPins(source, !!band, region, stationLayout);
       ordered = [...list].sort((a, b) => a.x - b.x || a.y - b.y);
       if (getRegionSpots) regionDefinitions = getRegionSpots();
     }
@@ -819,12 +829,18 @@ export function createMapScene(frame) {
       const touched = revealTouched;
       revealTouched = false;
       if (!touched && view.isConnected && list.some((pin) => pin.id === last)) {
-        freshSpotId = last;
-        select(last);
+        // 強制目的地（配達・案内のピン）がある時は、演出が終わったら案内先へ戻す（#5645）。
+        // 案内先そのものが最後の解放スポットの時だけ、従来どおり NEW SPOT の見せ方にする。
+        const guided = list.find((pin) => pin.guide);
+        if (guided && guided.id !== last) select(guided.id);
+        else {
+          freshSpotId = last;
+          select(last);
+        }
       }
     }
     // 出てくるピンへ寄る位置は、そのピンを描く位置と同じ（地域ごとの配置・正方形の座標）
-    revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band) : null;
+    revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band, stationLayout) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
     const unlockText = textOf(map.querySelector(".map-unlock-notice"));
@@ -839,7 +855,13 @@ export function createMapScene(frame) {
       if (sel) selectLive(sel);
       cam = null;
     }
-    view.classList.toggle("rain", map.dataset.rain === "true");
+    // 天気は地図側で確定済み。看板と操作の下に置き、行き先を選び直しても雨を再始動しない。
+    const rainy = map.dataset.rain === "true" && region !== "dubai";
+    const sky = rainy ? weatherSkyTone(art, map.dataset.night === "true" ? "night" : "") : "none";
+    if (rain.dataset.sky !== sky) {
+      view.classList.toggle("rain", rainy);
+      renderWeatherLayer(rain, rainy ? { mode: "outdoor" } : null, { sky, view: "map", el });
+    }
     // 案内（チュートリアルの一言）
     const guideText = textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
     guide.hidden = !guideText;
@@ -860,7 +882,7 @@ export function createMapScene(frame) {
     // 上の表示: 章・日付・レベル・体力・お金（VPL16）
     const gauge = growthEnabled() && state ? gaugeInfo(growthView()) : null;
     frame.setHud("map", {
-      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `DAY ${hud.day}${hud.night ? "・夜" : ""}` : "",
+      place: `第${state?.chapter || 1}章`, sub: hud?.day ? `${chapterDayTitle(state)}${hud.night ? "・夜" : ""}` : "",
       level: gauge?.level || 0, xp: gauge?.now ?? 0,
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",

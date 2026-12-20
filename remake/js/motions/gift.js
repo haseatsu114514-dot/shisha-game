@@ -343,7 +343,7 @@ function giftBowlFile(gear) {
   const file = bowlFile(gear);
   return file && file !== BOWL ? file : null;
 }
-/** 「つむぎが育てたラベンダー専用ハガル」→ 前置き「つむぎが育てた」と品名「ラベンダー専用ハガル」。分けられない名前は1行 */
+/** 「つむぎが育てたローズ専用ハガル」→ 前置き「つむぎが育てた」と品名「ローズ専用ハガル」。分けられない名前は1行 */
 function splitGiftName(name = "") {
   const at = name.indexOf("が育てた");
   return at > 0 ? [name.slice(0, at + 4), name.slice(at + 4)] : ["", name];

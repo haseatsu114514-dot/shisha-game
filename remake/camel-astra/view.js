@@ -66,7 +66,7 @@ export const view = `
       <button class="leave home round" aria-label="戻る" hidden>${icon("back")}</button>
     </header>
     <button class="faris">
-      <img alt="">
+      <span class="faris-stage" aria-hidden="true"><img alt=""></span>
       <span class="talk">
         <strong>ファーリス</strong>
         <span class="lines" aria-live="polite" aria-atomic="true"></span>
@@ -108,6 +108,7 @@ export const view = `
       <div class="meters">
         <div class="breath">スタミナ <b></b></div>
         <div class="bar"><i></i></div>
+        <div class="recover-fx" aria-hidden="true"></div>
       </div>
       <div class="controls">
         <button class="voice" data-test="camel-voice">${trim}<svg class="signal" viewBox="0 0 64 52" aria-hidden="true"><path d="M11 18h10l24-12v35L21 30H11Q5 25 11 18Z" fill="#f0e6d2"/><path d="M17 31l4 13h7l-4-12" fill="#d3b599"/><path d="M21 19v10m19-17v23" stroke="#355658" stroke-width="2.5"/><path d="M50 17q5 6 0 13m6-18q8 10 0 23" stroke="#a3dcd3" stroke-width="3" fill="none" stroke-linecap="round"/></svg><i></i><strong>声掛け</strong><span>輪が重なったら</span></button>

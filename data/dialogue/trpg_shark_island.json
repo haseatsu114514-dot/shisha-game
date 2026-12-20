@@ -664,7 +664,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……大丈夫、まだ読めるわ。私の目が霞む前に、急ぎましょう"
+          "text": "大丈夫、まだ読めるわ。私の目が霞む前に、急ぎましょう"
         }
       ]
     },
@@ -815,7 +815,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……完璧。あとは、王さまに会うだけね"
+          "text": "完璧。あとは、王さまに会うだけね"
         }
       ]
     },
@@ -1017,7 +1017,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……積み荷の一覧なら、ここに。全部、頭に入ってるわ"
+          "text": "積み荷の一覧なら、ここに。全部、頭に入ってるわ"
         },
         {
           "speaker": "adam",
@@ -1095,7 +1095,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……海の冒険、楽しかった。帰りにラーメン、食べに行かない？"
+          "text": "海の冒険、楽しかった。帰りにラーメン、食べに行かない？"
         },
         {
           "speaker": "adam",
@@ -1194,7 +1194,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:hiyori}は地図を裏返すわ。にじんだ字があるの"
+          "text": "{pc:hiyori}は地図を裏返すわ。にじんだ字があるの"
         },
         {
           "speaker": "samechan",
@@ -1478,7 +1478,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……私はネリネ。風が吹いたら飛ばされそうな、見張り番よ"
+          "text": "私はネリネ。風が吹いたら飛ばされそうな、見張り番よ"
         },
         {
           "speaker": "hiyori",
@@ -2421,7 +2421,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ここなら安心。雨に溶けずに済みそう"
+          "text": "ここなら安心。雨に溶けずに済みそう"
         }
       ]
     },
@@ -2641,7 +2641,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……ぐっすり。起こさなくて、よかった"
+          "text": "ぐっすり。起こさなくて、よかった"
         },
         {
           "speaker": "samechan",

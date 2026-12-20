@@ -70,12 +70,13 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
   const nine=steamDamageMult({steamSeconds:540});
   assert(nine>1&&nine<LEAF_DAMAGE.longSteamMult,'9min steam sits between 8 and 10 min');
 }
-// 1回のダメージ量は体力と蒸らしの合成。既定＋通常蒸らしは基準値のまま。
+// 1回のダメージ量は蒸らし等で決まる。耐久度はダメージ量ではなく開始枚数（容量）で効く（#5747・二重定義の回避）。
 {
   const catalog={soft:{heat_tolerance:1,mix_life:0.8},plain:{heat_tolerance:1}};
   assert.equal(leafDamagePerPull({mix:{plain:10},steamSeconds:300},catalog),LEAF_DAMAGE.perOverPull,'default flavor + normal steam = base damage');
   const hot=leafDamagePerPull({mix:{soft:10},steamSeconds:600},catalog);
-  assert(Math.abs(hot-LEAF_DAMAGE.perOverPull/0.8*LEAF_DAMAGE.longSteamMult)<1e-9,'fragile flavor + long steam stacks');
+  assert(Math.abs(hot-LEAF_DAMAGE.perOverPull*LEAF_DAMAGE.longSteamMult)<1e-9,'long steam stacks; mix_life no longer divides damage');
+  assert.equal(leafDamagePerPull({mix:{soft:10},steamSeconds:300},catalog),LEAF_DAMAGE.perOverPull,'fragile flavor takes the same per-pull damage (its weakness is fewer leaves)');
 }
 // 停止ズレ：ダメージ0ならズレ0、roll符号に追従、満身創痍でも上限内。
 {
@@ -101,6 +102,7 @@ import {temperatureBands} from '../js/craft/temperature-model.js';
 console.log('PASS: #1106 accumulation, gram-ratio life, long-steam multiplier, band narrowing, and stop drift');
 
 // #5193 試遊では、長く蒸らした負担を含めても一台の量が増えるほど焦げにくい。
+// 基準ダメージ（perOverPull）は #5747 で 13/16 倍に較正し直したため、期待値は基準値から導く。
 import {leafProperties} from '../js/astra/leaf-properties.js';
 import {leafSteamTarget} from '../js/astra/leaf-heat.js';
 assert.deepEqual([12, 16, 20].map(leafSteamTarget), [300, 450, 600]);
@@ -111,9 +113,106 @@ for (let grams = 12; grams <= 20; grams++) {
   leaves.durability = leafProperties.lifeScale(grams);
   applyLeafDamage(leaves, leafDamagePerPull(batch, {}));
   assert(leaves.dmg < previous);
-  assert.equal(leaves.hp, grams === 12 ? 4 : 5);
+  assert.equal(leaves.hp, 5, 'one standard pull stays below one full stage at the #5747 base damage');
   previous = leaves.dmg;
   applyLeafDamage(ensureFlavorLife(batch), 1);
   assert(Math.abs(leaves.dmg - previous - 1 / leaves.durability) < 1e-10);
 }
-assert(Math.abs(previous - 1 / 1.4) < 1e-10);
+assert(Math.abs(previous - LEAF_DAMAGE.perOverPull * LEAF_DAMAGE.longSteamMult / leafProperties.lifeScale(20)) < 1e-10);
+
+// ---- #5747: 耐久度 → 開始枚数（0.5刻み）・容量・半葉・分布 ----
+import fs from 'node:fs';
+import {DB} from '../js/core/data.js';
+import {leafCountFromLife,leafSizesForCount,leafCapacityForSizes,mixLeafCount,applyLeafCapacity,leafKeepBonus,LEAF_MAX} from '../js/craft/flavor-life.js';
+const realFlavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url))).flavors;
+DB.flavorById = Object.fromEntries(realFlavors.map(f => [f.id, f]));
+
+// 換算表: 弱い≈3〜3.5、中間≈4、強い≈4.5〜5（オーナー目安）。
+for (const [life, count] of [[0.80, 3], [0.85, 3.5], [0.90, 3.5], [0.95, 4], [1.00, 4], [1.05, 4.5], [1.10, 4.5], [1.15, 5], [1.20, 5]]) {
+  assert.equal(leafCountFromLife(life), count, `life ${life} -> ${count} leaves`);
+}
+assert.equal(leafCountFromLife(undefined), 4, 'unset life defaults to the standard 4 leaves');
+assert.equal(leafCountFromLife(0.5), 3, 'count is clamped at 3');
+assert.equal(leafCountFromLife(1.5), 5, 'count is clamped at 5');
+// 容量 = 3N-2。半葉は最初に傷む側、最後の葉は必ず通常葉。
+for (const [count, capacity] of [[3, 7], [3.5, 8.5], [4, 10], [4.5, 11.5], [5, 13]]) {
+  assert.equal(leafCapacityForSizes(leafSizesForCount(count)), capacity, `capacity for ${count} leaves`);
+}
+assert.deepEqual(leafSizesForCount(3.5), [0.5, 1, 1, 1]);
+assert.deepEqual(leafSizesForCount(4.5), [0.5, 1, 1, 1, 1]);
+assert.deepEqual(leafSizesForCount(5), [1, 1, 1, 1, 1]);
+// 実データの分布: 全84件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
+{
+  const dist = {};
+  for (const f of realFlavors) {
+    assert(Number.isFinite(f.mix_life) && f.mix_life > 0, `${f.id} has an explicit mix_life`);
+    const n = mixLeafCount({ mix: { [f.id]: 12 } });
+    dist[n] = (dist[n] || 0) + 1;
+  }
+  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 39, '4.5': 20, '5': 8 }, 'leaf-count distribution across all flavors');
+}
+// 配合への適用: 最弱級（0.80）は3枚・容量7で、過吸い9回で尽きる。最強級（1.20）は5枚・容量13で16回。
+{
+  const weak = { mix: { absal_earlgrey: 12 } };
+  const wl = ensureFlavorLife(weak);
+  assert.equal(wl.startCount, 3); assert.equal(wl.capacity, 7); assert.equal(wl.hp, 3);
+  for (let i = 0; i < 8; i++) applyLeafDamage(wl, LEAF_DAMAGE.perOverPull);
+  assert(wl.hp > 0, 'weakest mix survives 8 over-pulls');
+  applyLeafDamage(wl, LEAF_DAMAGE.perOverPull);
+  assert.equal(wl.hp, 0, 'weakest mix fails on the 9th over-pull');
+  const strong = { mix: { dobaj_mint: 12 } };
+  const sl = ensureFlavorLife(strong);
+  assert.equal(sl.startCount, 5); assert.equal(sl.capacity, 13);
+  for (let i = 0; i < 15; i++) applyLeafDamage(sl, LEAF_DAMAGE.perOverPull);
+  assert(sl.hp > 0, 'strongest mix survives 15 over-pulls');
+  applyLeafDamage(sl, LEAF_DAMAGE.perOverPull);
+  assert.equal(sl.hp, 0, 'strongest mix fails on the 16th over-pull');
+  // 標準4枚は13回で尽きる（従来のペース）。
+  const mid = { mix: { vanilla: 12 } };
+  const ml = ensureFlavorLife(mid);
+  assert.equal(ml.startCount, 3.5, 'vanilla (0.94) starts at 3.5 leaves');
+  const standard = { mix: { cola: 12 } };
+  const cl = ensureFlavorLife(standard);
+  assert.equal(cl.startCount, 4); assert.equal(cl.capacity, 10);
+  for (let i = 0; i < 12; i++) applyLeafDamage(cl, LEAF_DAMAGE.perOverPull);
+  assert(cl.hp > 0); applyLeafDamage(cl, LEAF_DAMAGE.perOverPull);
+  assert.equal(cl.hp, 0, 'standard 4-leaf mix fails on the 13th over-pull, like the legacy 5-leaf pace');
+}
+// 半葉の進み方: 0.5のダメージで半葉だけが茶になる。赤の量は 3.5→3.0。
+{
+  const cs = { mix: { vanilla: 12 } };
+  const l = ensureFlavorLife(cs);
+  assert.deepEqual(flavorLeafStages(l), ['half-red', 'red', 'red', 'red', 'gone']);
+  applyLeafDamage(l, 0.5);
+  assert.deepEqual(flavorLeafStages(l), ['half-brown', 'red', 'red', 'red', 'gone']);
+  assert.equal(l.hp, 3, 'hp counts whole red leaves');
+  cs.pullDone = true;
+  const kept = leafKeepBonus(cs);
+  assert.equal(kept.red, 3, 'a browned half leaf no longer counts as red');
+  assert(Math.abs(kept.bonus - 1.5 * 3 / 3.5) < 1e-9, 'keep bonus scales with the start count');
+  const fresh = { mix: { vanilla: 12 }, pullDone: true };
+  ensureFlavorLife(fresh);
+  assert.deepEqual(leafKeepBonus(fresh), { red: 3.5, bonus: 1.5 }, 'an untouched mix earns the full keep bonus at any start count');
+}
+// 適用ガード: チュートリアル・大会の葉量耐久・傷んだ葉には容量を付けない。
+{
+  const tutorial = { mode: 'tutorial', mix: { absal_earlgrey: 12 } };
+  const tl = ensureFlavorLife(tutorial);
+  assert.equal(tl.startCount, 5, 'tutorial keeps the legacy 5 leaves');
+  const cup = { mix: { absal_earlgrey: 12 } };
+  const cl = ensureFlavorLife(cup);
+  cl.durability = 14;
+  applyLeafCapacity(cup);
+  assert.equal(cl.startCount, 3, 'capacity was applied before durability existed');
+  const cup2 = { mix: { vanilla: 12 }, leaf: { hp: 5, max: 5, burn: 0, dmg: 0, steps: 0, durability: 14 } };
+  ensureFlavorLife(cup2);
+  assert.equal(cup2.leaf.startCount, 5, 'a leaf with gram durability keeps 5 leaves');
+  const hurt = { mix: { absal_earlgrey: 12 } };
+  const hl = ensureFlavorLife(hurt);
+  applyLeafDamage(hl, 1);
+  hurt.mix = { dobaj_mint: 12 };
+  applyLeafCapacity(hurt);
+  assert.equal(hl.startCount, 3, 'a damaged leaf never changes capacity mid-session');
+  assert.equal(LEAF_MAX, 5);
+}
+console.log('PASS: #5747 durability -> leaf counts (0.5 steps), capacities, half-leaf damage, distribution, and apply guards');

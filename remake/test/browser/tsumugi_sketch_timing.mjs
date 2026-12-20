@@ -14,7 +14,10 @@ async function setup(page) {
     // このスイートは未読の場面もSKIPで進める前提。SKIP既定が既読のみ（#4214 U-08）になったため、検査では「全部」に設定する。
     core.config.textSpeed = 4; core.config.skipSeenOnly = false; vn.vnTest.turbo = false;
     ui.clearScreen(); chapter.setupHooks();
-    window.T = { core, vn, chapter, story, done: false, cgs: [], motionStarts: [] };
+    const { DB } = await import("./js/core/data.js");
+    // 完成画（一枚絵）がある時だけ描く演出が入る。旧い完成画は新しい絵（#5690）が届くまで出さない（2026-12-19 オーナー）。
+    const still = DB.dialogues.ch1_tsumugi_sketch.lines.some(line => line.type === "show_cg");
+    window.T = { core, vn, chapter, story, still, done: false, cgs: [], motionStarts: [] };
     const onCg = vn.hooks.onCg;
     vn.hooks.onCg = id => { T.cgs.push(id); onCg?.(id); };
     new MutationObserver(() => {
@@ -40,6 +43,7 @@ await suite("tsumugi-sketch-timing", async check => {
         // #1846: ボタンにフォーカスしたままEnterを押すとAUTOを操作する。
         await auto.evaluate(button => button.blur());
       }
+      const still = await page.evaluate(() => T.still);
       for (let i = 0; i < 180; i++) {
         if (await page.evaluate(() => T.done)) break;
         if (await page.locator(".mo-sketch").count()) {
@@ -57,7 +61,8 @@ await suite("tsumugi-sketch-timing", async check => {
             assert.equal(await auto.getAttribute("aria-pressed"), "false");
             await auto.evaluate(button => button.blur());
           }
-        } else if (!["skip", "auto"].includes(mode) || await page.evaluate(() => T.motionStarts.length > 0)) {
+        } else if (!["skip", "auto"].includes(mode) || (mode === "auto" && !still)
+          || await page.evaluate(() => T.motionStarts.length > 0)) {
           await page.keyboard.press("Enter");
         }
         await page.waitForTimeout(100);
@@ -67,11 +72,17 @@ await suite("tsumugi-sketch-timing", async check => {
         submitted: !!T.core.state.flags._tsumugi_contest_submitted,
         lines: T.vn.backlog().map(l => l.text) }));
       assert.equal(await page.locator("[data-sketch-still], .mo-sketch").count(), 0);
+      if (!await page.evaluate(() => T.still)) {
+        // 一枚絵がない間は、描く演出も一枚絵もなく、提出まで一度で読む（途中で読み込む隙もない）。
+        assert.deepEqual([result.cgs.length, result.starts.length, result.submitted], [0, 0, true]);
+        assert.equal(result.lines.filter(t => t === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
+        return;
+      }
       assert.equal(result.submitted, mode !== "load");
       assert.equal(result.cgs.length, mode === "load" ? 0 : 1);
       assert.equal(result.starts.length, mode === "reduced" ? 0 : 1);
-      if (result.starts.length) assert(result.starts[0].includes("……できました。応募する絵"));
-      if (mode !== "load") assert.equal(result.lines.filter(t => t === "「応募完了」。短い文字を、二人で確かめた。").length, 1);
+      if (result.starts.length) assert(result.starts[0].includes("……できました。出す、絵"));
+      if (mode !== "load") assert.equal(result.lines.filter(t => t === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
     }, { reducedMotion: mode === "reduced" ? "reduce" : "no-preference" });
   }
 });

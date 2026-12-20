@@ -125,9 +125,56 @@ const watchArrival = page => page.evaluateHandle(async () => {
   };
   return lines;
 });
-const isSendoff = text => !!text?.includes("私、明日もここで作ります");
+const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
+  for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
+    await check(`cold-booked-date-${action}`, async page => {
+      await seedChapterFive(page);
+      await page.evaluate(async () => {
+        const { state, save } = await import("./js/core/state.js");
+        const { manualDateInvite } = await import("./js/daily/romance.js");
+        Object.assign(state, { day: 55, lovers: ["minto"], loveLevel: { minto: 1 }, contacts: ["sumi", "minto"] });
+        Object.assign(state.flags, { _morning_55: true, _intro_ch5_catering_business: true,
+          _minto_name_known: true, _minto_identity_revealed: true, _intro_minto: true });
+        state.met.minto = true;
+        state.lovePts.minto = 10;
+        state.loverSince.minto = 52;
+        state.limeRead.push("_lover_private_account_minto");
+        const msg = manualDateInvite("minto");
+        state.inbox.push({ id: msg.id, day: 55, originId: msg.id, msg, read: true, done: true, result: "accepted", log: [] });
+        state.limeRead.push(msg.id);
+        state.pendingInvite = { event: msg.accept_event, sender: "minto", originId: msg.id, slot: 0, day: 55 };
+        save();
+      });
+      await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+      let requests = 0;
+      await page.route("**/lover_events.json*", route => ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue());
+      await loadSlot(page);
+      const choice = page.locator(dt(`vt-date-script-${action}`));
+      await choice.waitFor();
+      const pending = await get(page);
+      assert.equal(pending.pendingInvite.event, "date_first_minto");
+      assert.deepEqual([pending.day, pending.slot, pending.money, pending.stamina], [55, 0, 50000, 100]);
+      assert.equal(requests, 1, "No automatic retry");
+      await choice.tap();
+      await page.waitForFunction(() => !window.__remake.state.pendingInvite);
+      const after = await get(page);
+      if (action === "retry") {
+        assert.equal(requests, 2);
+        assert.deepEqual(after.loverEventsSeen, ["lover_minto_lv1"]);
+        assert.deepEqual([after.lastDate.minto, after.slot], [55, 1]);
+      } else {
+        assert.equal(requests, 1);
+        assert.deepEqual([after.day, after.slot, after.money, after.stamina], [55, 0, 50000, 100]);
+        assert.equal(after.inbox.find(item => item.id === pending.pendingInvite.originId).needsResend, true);
+        assert.equal(after.loverEventsSeen.includes("lover_minto_lv1"), false);
+      }
+    }, { viewport: { width, height }, isMobile: true, hasTouch: true,
+      pageEntry: baseURL + "?look=vertical", pageReadySelector: dt("vt-title-continue"),
+      ignoreFailedResource: failure => failure.startsWith("503 ") && failure.includes("/lover_events.json") });
+  }
+
   await check("r10-scene-comments-stay-out-of-vn-and-log", async page => {
     const cases = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -359,7 +406,7 @@ await suite("ch5-full-flow", async check => {
 
     // 9. 後日談（勝負のあと・前半→後半→tonariへ戻る）→フィナーレ（開始→賄い→日常。鉄仮面さんの名乗りは日常に続けて読む）。
     await page.locator(dt("ch5-continue")).click();
-    // 前半の末尾に千須への返事（ch5_sensu_after_match）を続けて読み、後半は別の場面として読む。
+    // 前半の末尾に千翠への返事（ch5_sensu_after_match）を続けて読み、後半は別の場面として読む。
     await page.locator(scene("ch5_doctor_cocreation")).waitFor();
     state = await get(page);
     assert.equal(state.flags._ch5.read.ch5_doctor_after_match, true);
@@ -839,6 +886,34 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5_dubai_flights, 1);
     assert.equal(state.flags._ch5_dubai_ticket, false, "The ticket funds one round trip");
   });
+
+  await check("cold-party-retry", async page => {
+    await seedChapterFive(page);
+    await page.evaluate(async () => {
+      const { state, save } = await import("./js/core/state.js");
+      delete state.flags._ch5_after_party;
+      state.met.minto = true;
+      state.contacts.push("minto");
+      state.lovers = ["minto"];
+      state.loveLevel.minto = 1;
+      save();
+    });
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    let requests = 0;
+    await page.route("**/story_routes.json*", route => ++requests === 1 ? route.fulfill({ status: 503 }) : route.continue());
+    await loadSlot(page);
+    const retry = page.locator(dt("vt-party-retry"));
+    await retry.waitFor();
+    assert.equal(requests, 1);
+    assert.ok(!(await get(page)).flags._ch5_after_party);
+    await retry.tap();
+    await page.locator(dt("vt-pin-tonari")).waitFor();
+    const after = await get(page);
+    assert.equal(requests, 2);
+    assert.deepEqual([after.flags._ch5_after_party, after.flags._ch5_party_seat, after.day, after.slot], [true, "minto", 51, 0]);
+  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
+    pageEntry: baseURL + "?look=vertical", pageReadySelector: dt("vt-title-continue"),
+    ignoreFailedResource: failure => failure.startsWith("503 ") && failure.includes("/story_routes.json") });
 
   // 帰国後の tonari の打ち上げ（オーナー指定 2026-11-02）: 自由行動の始めに一度だけ、誰の隣に座るかを選ぶ。
   // その場にいる恋人が2人以上なら、どの席でも浮気がばれて修羅場（恋人ごとの反応→謝罪＝未解決の印）。
@@ -1699,7 +1774,7 @@ await suite("ch5-full-flow", async check => {
     await readLines(); // 敗北の場面（ch5_second_cup_defeat）の行は数えない
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_doctor_cocreation")).waitFor();
-    // 前半: 博士の一言は挙手に合う。折れる台詞（正解の味）は出ない。末尾に、千須への返事が同じ場面として続く（STK05）。
+    // 前半: 博士の一言は挙手に合う。折れる台詞（正解の味）は出ない。末尾に、千翠への返事が同じ場面として続く（STK05）。
     const first = await readLines();
     assert(first.every(([id]) => id === opening), JSON.stringify(first.map(([id]) => id)));
     const said = first.map(([, , text]) => text);
@@ -1707,7 +1782,7 @@ await suite("ch5-full-flow", async check => {
       : "合計は、9000です。……なのに、二台目も票が割れました");
     assert(said.includes("記録にない項目です。次回から、先に尋ねます"));
     assert(!said.some(text => /正解の味/.test(text)), "The winning doctor does not concede");
-    // 答えを客席のつむぎが聞き、千須は宿題を一つ残す（2026-11-24 添削 N3・N8。勝敗共通）
+    // 答えを客席のつむぎが聞き、千翠は宿題を一つ残す（2026-11-24 添削 N3・N8。勝敗共通）
     assert.deepEqual(first.slice(-6).map(([, speaker, text]) => [speaker, text]).slice(0, 5), [
       ["sensu", "一つだけ聞く。君が作れない夜に来た客は、どうする"],
       ["hajime", "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"],

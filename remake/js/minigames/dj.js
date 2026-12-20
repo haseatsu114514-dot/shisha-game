@@ -1,3 +1,4 @@
+import { watchFrameEntry } from "./frame-entry.js";
 import { recordPlayMastery, syncPlayMastery } from "../core/play-mastery.js";
 import { recordTierClear, tierOpen } from "../core/play-tiers.js";
 // DJ ミニゲームを本編から開く部品（2026-11-01 DJS10・クラブSEAM DJS12）。遊びの本体は remake/previews/dj/ をそのまま同じ画面に重ねて使う。
@@ -177,6 +178,7 @@ export function runDjSet({ host, set = 1, party = null, opening = null, signal =
     const finish = () => {
       if (done) return;
       done = true;
+      stopWatching();
       window.removeEventListener("message", listen);
       signal?.removeEventListener("abort", finish);
       frame.remove(); // 中の音声は pagehide で片付く
@@ -199,7 +201,7 @@ export function runDjSet({ host, set = 1, party = null, opening = null, signal =
     };
     window.addEventListener("message", listen);
     signal?.addEventListener("abort", finish, { once: true });
-    frame.addEventListener("load", () => { try { frame.contentWindow?.focus(); } catch { /* same origin only */ } }, { once: true });
+    const stopWatching = watchFrameEntry(frame, "DJ", finish);
     frame.src = djUrl(set, { party, opening, muted, volume, phones, best });
     host.append(frame);
   });

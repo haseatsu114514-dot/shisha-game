@@ -76,7 +76,8 @@ export function mountTrpgLibrary(host, { scenarios, characters, manifest, audio,
       el("div.trpg-library-art", [sceneArt(el, s),
         el("span.trpg-library-number", { text: p.number }), el("span.trpg-library-genre", { text: p.genre })]),
       el("div.trpg-library-copy", [
-        el("div.trpg-library-byline", { text: s.collection + " / 作 · " + s.author }),
+        // 作者名の無い本（荊姫・TSG38）は、叢書名だけを出す
+        el("div.trpg-library-byline", { text: s.collection + (s.author ? " / 作 · " + s.author : "") }),
         el("h2", { text: s.title }), el("p", { text: p.tagline }),
         el("div.trpg-library-details", [
           el("span.trpg-library-time", { title: s.duration }, [icon("clock"), /^約/.test(s.duration) ? el("span.sr-only", { text: "約" }) : null,

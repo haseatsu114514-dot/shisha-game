@@ -243,6 +243,32 @@ await suite("portrait_live_scenes", async check => {
     assert.equal(result.host, false, "the floor screen is removed after the shift");
   }, options);
 
+  // 精算2枚め（営業記録）の日当は、入金と同じ確定済みの手当を含めて出す（#5647）
+  await check("floor-result-shows-allowances-in-pay", async page => {
+    await start(page);
+    await page.evaluate(async () => {
+      const { runTonariFloor } = await import("./js/daily/tonari-floor-view.js");
+      window.shiftResult = runTonariFloor({ venue: "tonari", seed: 4, chapter: 4, getAllowances: () => 6000 });
+    });
+    await floorOpen(page);
+    await floorAct(page, "fl-start");
+    await floorLive(page);
+    await floorAct(page, "fl-pause");
+    await floorAct(page, "fl-pause-pick", 2); // 早じまいにする
+    await floorAct(page, "fl-pause-pick", 1); // 店を閉める
+    await page.locator('[data-test="vt-floor"] [data-act="fl-result-next"]').waitFor({ timeout: 15000 });
+    await floorAct(page, "fl-result-next"); // 2枚め（営業記録）へ
+    const payText = (await page.locator('[data-test="vt-floor"] .fl-pay').innerText()).replace(/\s+/g, " ");
+    await floorAct(page, "fl-result-next");
+    const pay = await page.evaluate(async () => { const r = await window.shiftResult; return r?.pay; });
+    const yen = (n) => `${n.toLocaleString("ja-JP")}円`;
+    assert.equal(pay.allowances, 6000);
+    assert.equal(pay.total, pay.base + pay.commission + 6000);
+    assert.ok(payText.includes(`基本給 ${yen(pay.base)}`), payText);
+    assert.ok(payText.includes(`手当 ${yen(6000)}`), payText);
+    assert.ok(payText.includes(`支給額 ${yen(pay.total)}`), payText);
+  }, options);
+
   await check("floor-five-tables-and-the-lower-screen", async page => {
     await start(page);
     await page.evaluate(async () => {

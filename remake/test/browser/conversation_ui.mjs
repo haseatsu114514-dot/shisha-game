@@ -351,7 +351,7 @@ await suite("conversation-ui", async check => {
   for (const [label, viewport] of [["desktop", { width: 1280, height: 768 }], ["landscape", { width: 844, height: 438 }]]) {
     await check(label, async page => {
       await page.evaluate(async () => { (await import("./js/core/state.js")).config.skipSeenOnly = false; });
-      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……また見つかっちゃった");
+      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "また見つかっちゃった");
       await page.locator(".vn-next.show").waitFor();
       const saved = await storageSnapshot(page);
       const geometry = await page.evaluate(() => {
@@ -377,7 +377,7 @@ await suite("conversation-ui", async check => {
       await page.locator(".vn-log.show").waitFor();
       await page.locator(".vn-log button").click();
       await page.selectOption("#preview-scene", "choices");
-      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……今日はどうしようか");
+      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "今日はどうしようか");
       await page.locator('[data-test="vn-skip"]').click();
       await page.locator('[data-test="choice-0"]').waitFor();
       const modes = () => page.evaluate(() => ({
@@ -429,7 +429,7 @@ await suite("conversation-ui", async check => {
       assert.deepEqual(await frameStyle(), narration, "Inner monologue must use the same nameless frame");
       assert.deepEqual(await storageSnapshot(page), saved, "Preview must not change saved games/config");
       await page.selectOption("#preview-scene", "hiyori");
-      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "……また見つかっちゃった");
+      await page.waitForFunction(() => document.querySelector(".vn-text")?.textContent === "また見つかっちゃった");
       await page.locator(".vn-next.show").waitFor();
       const dialogue = await frameStyle();
       assert.equal(dialogue.frame,narration.frame,"speaker visibility does not replace or resize the panel");

@@ -36,10 +36,10 @@ export function installVerticalKeyboard(frame, handlers, active) {
     if (typing(event.target) || !active()) return;
     // 下画面のパッドを出さない場面（タイトルなど layout "full"）は、画面の行をキーで直接選ぶ（場面の dir・a がそのまま受ける）
     const padless = frame.root.dataset.layout === "full";
-    const dir = DIRS[event.key];
+    const dir = DIRS[event.key], board = frame.root.dataset.scene === "board";
     if (padless && blocked(frame.picture)) return;
     if (dir && padless) {
-      if (dir !== "up" && dir !== "down") return;
+      if (!board && dir !== "up" && dir !== "down") return;
       after(event, () => handlers.dir(dir));
       return;
     }
@@ -53,6 +53,7 @@ export function installVerticalKeyboard(frame, handlers, active) {
       return;
     }
     const press = PRESS.has(event.key);
+    if (board && padless && event.key === "Escape") { after(event, () => handlers.back?.()); return; }
     const back = event.key === "Escape" && frame.buttonA.dataset.face === "close";
     if ((!press && !back) || event.repeat) return;
     // フォーカス中のボタン（補助ボタンの段・小窓の中・丸ボタン自身など）は、そのボタン自身を押す（ブラウザの既定）

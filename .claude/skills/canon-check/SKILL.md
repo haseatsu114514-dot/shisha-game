@@ -7,10 +7,12 @@ description: ストーリー矛盾・設定齟齬・旧名/旧設定の残存・
 
 ## 原則: 読む範囲を先に決める（偽の矛盾とトークン浪費の防止）
 
-必ず `docs/review_scope.md` の範囲に従う。要点:
+範囲の上限は `docs/review_scope.md`。ふだんは次の要点だけ読む:
 
-- **読む**: `data/dialogue/**`・`data/*.json`・`brand/story_and_structure.md`・
-  `brand/character_profiles.md`・（必要時のみ）`remake/js/`・`docs/master_spec.md`
+- **読む**: 点検する場面の台本（`data/dialogue/**`）と `data/*.json` の該当項目、`brand/story_and_structure.md` の該当章、
+  `brand/character_profiles.md` の該当人物の節。`remake/js/` は再生の条件を確かめるときだけ。
+  `docs/master_spec.md`・`docs/owner_requests.md` は [開く条件](../../../docs/current_documentation_guide.md#同じ事実を何か所でも確かめない) に当てはまるときだけ、題材で検索した節を読む
+- 章・作品全体の通し点検を頼まれたときだけ、`docs/review_scope.md` のティアで範囲を広げる
 - **読まない**: `remake/data/manifest.json`（生成物）・外部ライブラリ・`assets/**`
 - 作業前のref確認と場面ごとの正本の選び方は [現行設定の確認手順](../../../docs/current_documentation_guide.md#現行設定の確認) に従う。
 
@@ -31,8 +33,8 @@ python3 tools/check_char_consistency.py 2>/dev/null; python3 tools/check_speaker
 
 1. 疑わしい記述を見つけたら、まずその事実の正本を表で特定する。
 2. 正本と一致していれば矛盾ではない（二次資料側が古いだけ→二次資料を直すか「→参照」化）。
-3. 正本同士が食い違う場合のみ本物の矛盾。**docs/gameplay_agent_reference.md > characters.json/dialogue >
-   brand/docs** の優先順で扱い、判断が設定変更を伴うならオーナーに確認する。
+3. 正本同士が食い違う場合のみ本物の矛盾。どちらを優先するか（より新しい日付のオーナー決定）と、台帳を検索する条件は
+   [現行資料ガイド](../../../docs/current_documentation_guide.md#同じ事実を何か所でも確かめない) に従い、判断が設定変更を伴うならオーナーに確認する。
 
 ## 目視チェックの頻出観点
 

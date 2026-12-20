@@ -477,7 +477,6 @@
 .tt-cat[data-press="1"] .tt-cat-body { scale: 1.018 .982; }
 /* 本編の立ち絵と同じ間隔で、足元を支点に体がふくらむ。立ち絵としぐさ絵は体の層ごと動かす。 */
 .tetsuko-time { --tt-breath-scale: 1.008 1.016; }
-:root.vt-breath-calm .tetsuko-time { --tt-breath-scale: 1.004 1.008; }
 .tt-cat:where([data-pose="sit"], [data-pose="curl"], [data-pose="hug"], [data-pose="melt"],
   [data-pose="lap"], [data-pose="box"], [data-pose="peek"], [data-pose="odd"]):not([data-walk], [data-press="1"], [data-scene="lap"]) .tt-cat-body,
 .tt-guest-cat > img {

@@ -1,7 +1,7 @@
 import { face, rivalName } from "./art.js";
 import { toKmh } from "./race.js";
 import { icon } from "./icons.js";
-import { TIER_LABEL, TIERS, tierLockNote } from "../../js/core/play-tiers.js";
+import { TIER_LABEL, TIERS } from "../../js/core/play-tiers.js";
 
 export const levels = [...TIERS, "naru"];
 export const label = level => TIER_LABEL[level] || "なる";
@@ -81,7 +81,7 @@ export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
     <div class="levels" role="group" aria-label="難易度">${levels.filter(id => id !== "naru" || naruSlot).map(id => {
       const extra = id === "naru";
       const locked = extra ? !naru : !tiers.includes(id);
-      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${extra && locked ? "extra" : id}" ${extra && locked ? "aria-label='隠しレースの解放条件'" : locked ? `aria-label="${label(id)} ${tierLockNote(id)}"` : ""}>
+      return `<button data-do="${locked ? extra ? "locked" : "tier-lock" : id}" data-level="${extra && locked ? "extra" : id}" ${extra && locked ? "aria-label='隠しレース'" : locked ? `aria-label="${label(id)}（まだ選べません）"` : ""}>
         ${locked ? icon("lock") + (extra ? "???" : label(id)) : extra ? "EX" : label(id) + (cleared.includes(id) ? " ✓" : "")}
       </button>`;
     }).join("")}</div>
@@ -100,8 +100,9 @@ export function pause({ muted, reduced, embedded }) {
 }
 export function guide(locked, state) {
   const hint = locked ? "誰が来るか、気になる？<br>私に勝ったら紹介するね！"
-    : "私より先にゴールしてね！<br>" + (state.embedded ? "初級で勝てば中級、次は上級だよ。" : "中級か上級で勝てば次の相手だよ。");
-  const condition = state.embedded ? "上級でヌールに勝つと隠しレースが開きます。" : "中級か上級でヌールに勝つと隠しレースが開きます。";
+    : "私より先にゴールしてね！" + (state.embedded ? "" : "<br>中級か上級で勝てば次の相手だよ。");
+  // 本編（embedded）では段と隠しレースの開き方を書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
+  const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます。";
   const lessons = `
     <p><b>左右で岩をよける　← →</b>急な坂ほど速いよ。カーブは内側へ。岩すれすれで得点アップ！</p>
     <p><b>跳んで、回って、着地　Space</b>水色の台でジャンプ！　空中で左右を押して回転したら、早めに離してね。輪が重なったら「着地」を押すよ。</p>
@@ -111,7 +112,7 @@ export function guide(locked, state) {
   return panel(locked ? "隠しレース" : "遊び方", locked ? "ヌールの秘密" : "ヌールのレッスン", `
     <div class="guide">
     <div><img src="${face("noor")}" alt="ヌール"><b>${hint}</b></div>
-    ${locked ? `<p>${condition}</p>` : lessons}
+    ${locked ? (condition ? `<p>${condition}</p>` : "") : lessons}
     ${state.tierNotes?.hard ? "<p>上級の初クリアで火種がもらえます。</p>" : ""}
     ${state.legacyBest ? `<p>旧コースの記録 ${number(state.legacyBest.score)}点 ／ ${state.legacyBest.rank}</p>` : ""}
     </div>${btn("home", "戻る", "primary")}`);

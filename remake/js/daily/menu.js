@@ -458,7 +458,7 @@ function summary() {
     } });
   const day = chapterDay(state);
   return el("div.dm-summary", { dataset: { test: "menu-summary" } }, [
-    el("div.dm-cover", { dataset: { test: "menu-cover" } }, [
+    el(`div.dm-cover.h-${now.health}`, { dataset: { test: "menu-cover" } }, [
       el("span.dm-chapter", { text: `第${state.chapter}章` }),
       item("DAY", el("b.dm-date", [String(day), finalDay === null ? null : el("small.dm-limit", { text: `/${finalDay}` })]), day >= 10 ? ".dm-day.dm-double" : ".dm-day"),
       el(rain ? "span.dm-sum.dm-slot.dm-rain" : "span.dm-sum.dm-slot", { text: slot }),
@@ -557,7 +557,7 @@ function statusTab(choose, saveOk, seen) {
   return [
     ...tabHeading(openBoard ? "育てる能力を選ぶ" : "能力の効果を見る", growthEnabled()
       ? ["レベルが上がると火種が増えます。", openBoard ? "火種でマスを灯すと、その能力が伸びます。" : "能力を選ぶと、どんな効果があるか読めます。"]
-      : ["↑はこの章のはじめから伸びた能力。", "項目をタップすると、何に効くかが分かる。"], "status"),
+      : ["↑はこの章のはじめから伸びた能力。"], "status"),
     ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
   ];

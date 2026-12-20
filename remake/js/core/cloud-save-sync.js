@@ -26,9 +26,9 @@ export function createCloudSaveSync({ remote, readLocal, storage, projectId }) {
     }
   };
 
-  async function upload(uid, snapshot, revision) {
+  async function upload(uid, snapshot, revision, protect) {
     if (snapshot.payload.length > CLOUD_SAVE_MAX_LENGTH) throw new Error(CLOUD_SAVE_TOO_LARGE);
-    const next = await remote.write(uid, revision, { payload: snapshot.payload, digest: snapshot.digest });
+    const next = await remote.write(uid, revision, { payload: snapshot.payload, digest: snapshot.digest }, { protect: !!protect });
     remember(uid, next, snapshot.digest);
   }
 
@@ -39,11 +39,12 @@ export function createCloudSaveSync({ remote, readLocal, storage, projectId }) {
     return { local, stored };
   }
 
-  async function autoUpload(uid) {
+  async function autoUpload(uid, protect = false) {
     const base = readBase(uid);
-    if (!base) return;
+    if (!base) return false;
     const local = await readLocal();
-    if (local && local.digest !== base.localDigest) await upload(uid, local, base.revision);
+    if (local && local.digest !== base.localDigest) await upload(uid, local, base.revision, protect);
+    return !!local;
   }
 
   return {
@@ -51,7 +52,7 @@ export function createCloudSaveSync({ remote, readLocal, storage, projectId }) {
     async upload(uid, local, stored) {
       const current = await readLocal();
       if (current?.digest !== local.digest) throw new Error(CLOUD_SAVE_CONFLICT);
-      await upload(uid, current, stored?.revision ?? 0);
+      await upload(uid, current, stored?.revision ?? 0, !!stored);
     },
     autoUpload,
     restored(uid, stored) { remember(uid, stored.revision, stored.digest); },

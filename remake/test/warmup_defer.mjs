@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import vm from "node:vm";
+import { inlineText } from "../js/core/util.js";
 
 const STORE_URLS = ["assets/ui/store_logos/tonari.png", "assets/ui/store_logos/kemurikusa.png"];
 const FACE_URLS = ["img/faces/face_sumi.webp", "img/faces/face_naru.webp"];
@@ -74,11 +75,12 @@ async function loadUi({ loadImage = image => image.onload?.(), imageSize = 0, no
   const module = new vm.SourceTextModule(
     await fs.readFile(new URL("../js/core/ui.js", import.meta.url), "utf8"), { context });
   const stubs = {
-    "portrait-mode.js": { portraitOnly: () => false },
-    "util.js": { $: () => null, el: () => ({}), sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
+    "portrait-mode.js": { portraitOnly: () => false, RICH_DIALOG_BODY: "" },
+    "util.js": { $: () => null, el: () => ({}), inlineText, sleep: (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame: () => Promise.resolve() },
     "bus.js": { on: () => {}, emit: () => {} },
     "audio.js": { SE: {}, setRainAmbience: () => {}, stopBgm: () => {} },
     "state.js": { state: {}, STAT_KEYS: [], config: {} },
+    "backup-status.js": await import("../js/core/backup-status.js"),
     "transition-kit.js": { reducedMotion: () => false },
     "data.js": { DB: {}, displayName: () => "", faceIconUrl: () => "", allFaceIconUrls: () => FACE_URLS, assetUrl: (u) => u },
     "stats.js": { AFFINITY_RANK_PTS: [], step: () => 1 },

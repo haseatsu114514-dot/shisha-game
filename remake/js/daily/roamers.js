@@ -5,6 +5,7 @@ import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
 // - 時間帯ごとに、保存の種で「今いる人（一人まで）と店」を決める。LOAD・地図の描き直しで変わらない
 // - 地図の店に顔を出す（spot-people.js）。会ったことのない人は「見知らぬ客」、台詞の名前は？？？
 // - その店を訪ねて一服を終えた時だけ、短い会話を読む。代金・体力・能力は店の来店のまま（この会話では増やさない）
+//   （第3章の話だけの外出・mukai の店番の後も会う。書き出しの「一服を終えると」だけ合わせる。#5659）
 // - 読み終えた時だけ回数・好感度・その日の印を残す（中断・LOADでは残さない）
 // - 出るのは時間帯の4回に1回ほど。よその店で誰かと話した日は（ひより・隣町からの客も含め）、その日はもう出ない
 // - ひより・隣町からの客・つむぎ（tonari）・組長（MELTY PUFF）がいる店、今日もう行った店、閉まっている店には出ない
@@ -91,7 +92,7 @@ export const ROAMERS = Object.freeze([
   { id: "kuraudo", chapters: [2], shop: "ch2_rei", at: greetedAgeha("kuraudo", "_kuraudo_melty_greeting"), ready: metStory("kuraudo"), bond: true },
   { id: "rio", chapters: [1, 2], at: shishaShop, ready: metStory("rio"), bond: true },
   { id: "tsumugi", chapters: [1, 2], at: spot => shishaShop(spot) || spot.id === "cafe", ready: metStory("tsumugi"), bond: true },
-  // 第3章の東京。店を持つライバル（ヴォルク・綾取・スティーブ）は、自分の店の定休日か早じまいの夜だけ、東京のよその店に出る。
+  // 第3章の東京。店を持つライバル（ヴォルク・洞吹・スティーブ）は、自分の店の定休日か早じまいの夜だけ、東京のよその店に出る。
   // ましろちゃんは休日（働いている mukai には出ない）、エミルは全国大会で名前を知るまで伏せる（台詞は met で分岐）
   { id: "volk", chapters: [3], shop: "ch3_tokyo_volk", at: spot => tokyoShop(spot) && spot.place !== "volk", ready: metStory("volk"), bond: true },
   { id: "ayatori", chapters: [3], shop: "ch3_tokyo_enmaku", at: spot => tokyoShop(spot) && spot.place !== "enmaku", ready: metStory("ayatori"), bond: true },
@@ -140,6 +141,9 @@ function roll(value, key) {
   return seeded(value.seed, salt % 1000003);
 }
 const metToday = (value, id) => value.flags?.[ROAM_DAY_FLAG]?.[id] === dayStamp(value);
+// 第3章の外出で今日もう会った人（書き手は chapters/ch3-outing-progress.js の OUTING_MET_DAY_FLAG・#5659）。
+// 接客した直後に、同じ人が「こんな所で会うとは」と通常の在店客で重ねて出ないようにする。本人だけを外し、他の人はその日も出る。
+const outingMetToday = (value, id) => value.flags?.["_ch3_outing_met_day"]?.[id] === dayStamp(value);
 /** その日、よその店でもう誰かと話したか（居合わせる人・ひより・隣町からの客）。一日に一度までにする。 */
 const guestMetToday = value => Object.values(value.flags?.[ROAM_DAY_FLAG] || {}).includes(dayStamp(value))
   || value.flags?._hiyori_encounter_day === dayStamp(value) || value.flags?._city_guest_day === dayStamp(value);
@@ -197,7 +201,7 @@ export function roamerPlan(value = state) {
   planning = true;
   try {
     const people = ROAMERS.filter(entry => entry.chapters.includes(value.chapter) && entry.ready(value)
-      && !metToday(value, entry.id) && !bookedToday(value, entry.id));
+      && !metToday(value, entry.id) && !outingMetToday(value, entry.id) && !bookedToday(value, entry.id));
     if (!people.length) return null;
     const busy = busySpots(value);
     const spots = chapterSpots();
@@ -248,6 +252,23 @@ export function roamerScene(id, value = state) {
 export const ROAMER_SCENES = Object.freeze([...new Set(ROAMERS.flatMap(({ id, series = id }) =>
   ["first", ...repeatKeys(id)].map(key => `roam_${series}_${key}`)))]);
 
+// 一服をしない行動（話だけ・店番）の後に会う時の言い回し（#5659）。台本は「店で一服を終えた後」に会う前提で書いてあるので、
+// 行の頭の決まった言い回しだけを差し替える（来客・台詞の中身・回数は変えない）。lead は来店の結果の roamLead
+// （第3章の外出の定義 ch3-outing-progress.js の roamLead と、mukai のシフト）。
+const LEAD_WORDS = Object.freeze({ talk: "話", work: "店番" });
+const LEAD_HEADS = Object.freeze(["一服を終えて顔を上げると、", "一服を終えると、", "一服の終わりごろ、"]);
+const LEAD_LINES = Object.freeze({ "俺がホースを置くと、": "俺が顔を上げると、" });
+const LEAD_WHOLE = Object.freeze({ "スティーブさんも、ここで一服ですか": "スティーブさんは、ここで一服ですか" });
+export function roamerLeadText(text, lead) {
+  const word = LEAD_WORDS[lead];
+  if (!word || typeof text !== "string") return text;
+  if (Object.hasOwn(LEAD_WHOLE, text)) return LEAD_WHOLE[text];
+  const head = LEAD_HEADS.find(prefix => text.startsWith(prefix));
+  if (head) return head.replace("一服", word) + text.slice(head.length);
+  const line = Object.keys(LEAD_LINES).find(prefix => text.startsWith(prefix));
+  return line ? LEAD_LINES[line] + text.slice(line.length) : text;
+}
+
 let loading = null, active = false;
 async function loadScenes() {
   if (ROAMER_SCENES.every(id => DB.dialogues[id]?.lines?.length)) return;
@@ -259,8 +280,9 @@ async function loadScenes() {
 /**
  * 店の一服を終えた後に、居合わせた人と話す。scheduled は来店の前に roamerAt で取った答え
  * （来店で「今日行った店」が変わっても、入る前に地図で見た人と会う）。読み終えたら true。
+ * lead: 一服をしない行動の後（"talk"＝話だけ／"work"＝店番）。書き出しの言い回しだけを合わせる（roamerLeadText）。
  */
-export async function meetRoamer(spot, scheduled, { bg, deferSave = false } = {}) {
+export async function meetRoamer(spot, scheduled, { bg, deferSave = false, lead = null } = {}) {
   if (!spot || !scheduled || scheduled.spotId !== spot.id || active || isPlaying()) return false;
   const owner = state;
   const entry = chapterEntry(scheduled.id, owner);
@@ -280,12 +302,18 @@ export async function meetRoamer(spot, scheduled, { bg, deferSave = false } = {}
     const previousCondition = hooks.evalCondition;
     const reasonHook = line => line?.condition_type === "roam_reason"
       ? (scheduled.reason || "free") === (line.reason || "early") : previousCondition?.(line);
+    const previousInterpolate = hooks.interpolate;
+    const leadHook = LEAD_WORDS[lead] ? text => roamerLeadText(previousInterpolate ? previousInterpolate(text) : text, lead) : null;
     const read = async id => {
       hooks.evalCondition = reasonHook;
+      if (leadHook) hooks.interpolate = leadHook;
       try {
         const result = await play(id, { ...(bg ? { bg } : {}), signal: controller.signal });
         return state === owner && !controller.signal.aborted && !!result && !result.cancelled;
-      } finally { if (hooks.evalCondition === reasonHook) hooks.evalCondition = previousCondition; }
+      } finally {
+        if (hooks.evalCondition === reasonHook) hooks.evalCondition = previousCondition;
+        if (leadHook && hooks.interpolate === leadHook) hooks.interpolate = previousInterpolate;
+      }
     };
     if (!await (chain ? playChainStage(chain, read) : read(scene))) return false;
     await shareCatSouvenir(entry.id, { bg, signal: controller.signal });

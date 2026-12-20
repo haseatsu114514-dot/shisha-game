@@ -430,7 +430,7 @@ for (const pts of [0, 1, 2]) {
 reset({ lovers: ["minto"] }); state.inbox.push(item({ id: "loverchat", sender: "minto", type: "chat", messages: ["おはよう"], replies: [{ text: "おはよう", affinity: 1 }] }));
 session = phone.openLime({ sender: "minto" }); await click("reply-0"); await closeThread(session); assert.equal(gains[0].pts, 3);
 
-// 五つの噂も返信可能（千須は連絡先を交換しないため噂LIMEなし・#2026）。全選択肢が自然な文面/反応/小さい点数を持ち、洞察報酬は読む時に一度だけ。
+// 五つの噂も返信可能（千翠は連絡先を交換しないため噂LIMEなし・#2026）。全選択肢が自然な文面/反応/小さい点数を持ち、洞察報酬は読む時に一度だけ。
 const rumors = allMessages.filter((m) => m.type === "rumor"); assert.equal(rumors.length, 5);
 for (const rumor of rumors) {
   assert(rumor.replies.length >= 2); assert(rumor.replies.some((r) => r.affinity === 0));
@@ -452,6 +452,10 @@ const firstTemplate = db.lime.find((m) => m.id === "lime_minto_first_holiday");
 assert.equal(firstTemplate.time_slot, "night");
 assert(!JSON.stringify(firstTemplate).includes("{private"));
 const firstTemporary = phone.morningMessages({ fixedNight: () => true }).find((m) => m.id === "lime_minto_first_holiday"); assert.equal(firstTemporary.time_slot, "noon"); assert(firstTemporary.temporary_closed);
+assert.equal(firstTemporary.messages.length, firstTemplate.messages.length);
+assert.match(firstTemporary.messages[0].text, /おはよう。.*臨時.*午後、外で少し会わない？/);
+assert.deepEqual(clone(firstTemporary.messages[1]), firstTemplate.messages[1]);
+assert.deepEqual(clone(firstWorkday.messages), firstTemplate.messages);
 state.day = 6; const firstHoliday = phone.morningMessages().find((m) => m.sender === "minto"); assert.equal(firstHoliday.id, "lime_minto_first_holiday"); assert.equal(firstHoliday.time_slot, "noon"); assert.equal(firstHoliday.accept_event, "ch1_minto_fifth");
 state.lovers.push("minto"); assert.equal(phone.morningMessages().find((m) => m.sender === "minto").id, "lime_minto_first_holiday");
 state.flags._minto_fifth_done = true; assert(!phone.morningMessages().some((m) => m.id === "lime_minto_first_holiday"));
@@ -521,7 +525,7 @@ reset({ slot: 2, flags: { _confession_due: "minto", _minto_identity_revealed: tr
 assert.equal(await romance.maybeConfession(async () => {}), true); assert.equal(plays.length, 1); assert(!state.flags._minto_name_known); assert.equal(state.flags._confession_due, "minto");
 
 // 外出後の話は後日読んでも時間が食い違わない。私的LIMEに店の呼び込み口調を持ち込まない。
-const afterOutings = allMessages.filter((m) => m.id.startsWith("lime_after_outing_")); assert.equal(afterOutings.length, 13); // 神崎・クラウドの2通（#3097 PR-A）と、綾取・スティーブ・ヴォルクの3通（PR-H）を含む
+const afterOutings = allMessages.filter((m) => m.id.startsWith("lime_after_outing_")); assert.equal(afterOutings.length, 13); // 神崎・クラウドの2通（#3097 PR-A）と、洞吹・スティーブ・ヴォルクの3通（PR-H）を含む
 for (const message of afterOutings) { const text = JSON.stringify(message); assert(!/昨日|昨夜/.test(text)); assert(text.includes("この前")); }
 const privateMinto = allMessages.filter((m) => m.sender === "minto" && m.id !== "lime_minto_day4");
 for (const message of privateMinto) assert(!/♡|生きてる〜|おはよっ|チェキ/.test(JSON.stringify(message)), message.id);
@@ -584,7 +588,7 @@ for (const id of ["kumicho", "kuraudo"]) {
   reset({ ...base, flags: { ...rivalOutingReady[id], [`_invited_lime_outing_${id}_1`]: true, [`_outing_done_${id}`]: true } });
   assert(!rivalOuting(id)); assert(phone.morningMessages().some((m) => m.id === `lime_after_outing_${id}`), `${id}: 外出の後日談も『この前』で届く`);
 }
-// 綾取・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の日常ループ（版3）の昼の空きにだけ、この周回で LIME を交換した後
+// 洞吹・スティーブ・ヴォルクの♥3の外出（#3097 PR-H）。東京の日常ループ（版3）の昼の空きにだけ、この周回で LIME を交換した後
 // （交換の場面の既読）・♥5の締めくくりの前に届く。地元で会う誘いと違い、東京にいる間に届く（region: "tokyo"）。日を改めて届け直さない。
 for (const id of ["ayatori", "steve", "volk"]) {
   const invite = invitationById[`lime_outing_${id}_1`];
@@ -638,6 +642,117 @@ reset({ chapter: 1, day: 6, contacts: ["hiyori"], flags: { _lime_contact_hiyori:
 assert(hiyoriDream(), "再会の続きのあと、夢の話が届く");
 reset({ day: 3, contacts: ["naru"] }); const naruDayOff = phone.morningMessages().find((m) => m.id === "lime_outing_naru_1"); assert(naruDayOff); assert(naruDayOff.messages.some((line) => /休み/.test(typeof line === "string" ? line : line.text)));
 state.day = 4; const naruTemporary = phone.morningMessages().find((m) => m.id === "lime_outing_naru_1"); assert.equal(naruTemporary.time_slot, "noon"); assert(naruTemporary.temporary_closed);
+// #5583: 臨時休業の前置きで誘いを重ねない。受信済みの旧トークや返事は書き換えない。
+for (const [sender, id, offDay, question] of [
+  ["naru", "lime_outing_naru_1", 10, /お前も来る？/g],
+  ["minto", "lime_outing_minto_1", 6, /(?:買い物、付き合ってくれる|一緒に選んでくれる)？/g],
+]) {
+  const template = invitationById[id], original = clone(template);
+  reset({ day: offDay, contacts: [sender], flags: { _minto_identity_revealed: true } });
+  db.lime = [template];
+  const regular = phone.morningMessages().find((m) => m.id === id);
+  assert.equal(regular.time_slot, "noon"); assert.equal(regular.closed_on, template.closed_on);
+  assert.deepEqual(clone(regular.messages), original.messages, "定休日の本文はそのまま");
+  state.day = 9;
+  const temporary = phone.morningMessages().find((m) => m.id === id);
+  assert.equal(temporary.time_slot, "noon"); assert(temporary.temporary_closed);
+  assert.equal(temporary.messages.length, 2, "本題の吹き出しを残し、臨時休業を別に足さない");
+  assert.match(temporary.messages[0].text, /臨時/);
+  assert.deepEqual(clone(temporary.messages[1]), original.messages[1]);
+
+  const old = item({ ...temporary, messages: [db.limeTemplates.temporary_closure_preface[sender], ...original.messages] },
+    { day: 7, read: true, done: true, result: "expired", replyState: "expired", log: [{ note: "旧履歴" }] });
+  const snapshot = clone(old);
+  state.inbox.push(clone(old)); state.limeRead.push(id);
+  assert.equal(phone.deliverMorning(), 1);
+  let received = state.inbox.at(-1);
+  assert.equal(received.id, `${id}_retry_c1_d9`); assert.equal(received.originId, id);
+  const text = received.msg.messages.map((line) => line.text || line).join("\n");
+  assert.equal(received.msg.messages.length, 2); assert.equal([...text.matchAll(/臨時/g)].length, 1);
+  assert.equal([...text.matchAll(question)].length, 1); assert(!text.includes("{private"));
+  assert.deepEqual(clone(received.msg.messages[1]), original.messages[1]);
+  let reopen = phone.openLime({ sender }); await click("reply-2"); await click("phone-close"); await reopen;
+  assert(received.read && !received.done && received.replyState === "waiting");
+  // シリアライズ済みの受信箱を再現し、同じ朝の再配信で重ならないこと・返事が一度だけなことを確認。
+  state.inbox = clone(state.inbox); received = state.inbox.at(-1);
+  assert.equal(phone.deliverMorning(), 0);
+  reopen = phone.openLime({ sender }); await click(sender === "naru" ? "reply-0" : "reply-1"); await closeThread(reopen);
+  assert.equal(received.result, sender === "naru" ? "accepted" : "declined");
+  if (sender === "naru") assert.deepEqual([state.pendingInvite.slot, state.pendingInvite.temporaryClosed], [0, true]);
+  else assert(!state.pendingInvite);
+  assert.equal(received.log.filter((entry) => entry.me).length, 1);
+  assert.equal(state.limeRead.filter((readId) => readId === received.id).length, 1);
+  assert.deepEqual(state.inbox[0], snapshot, "旧トークそのものを書き換えない");
+  assert.deepEqual(clone(template), original, "テンプレートそのものを書き換えない");
+}
+// #5606/#5607: 翌日の再案内は専用の本文だけ。保留と明示的な辞退は別に扱う。
+for (const [id, chapter, day, flags] of [
+  ["lime_outing_kumicho_1", 2, 21, { _ch2_day1: { startDay: 18 }, _kumicho_sento_introduced: true }],
+  ["lime_wang_tonari_visit", 5, 66, { _ch5: { startDay: 61 }, _ch2_region: "home" }],
+]) {
+  const template = invitationById[id], { sender } = template;
+  reset({ chapter, day, contacts: [sender], flags });
+  db.lime = [template];
+  assert.equal(phone.deliverMorning(), 1);
+  assert.deepEqual(clone(state.inbox[0].msg.messages), template.messages, "初回の本文はそのまま");
+  let reopen = phone.openLime({ sender }); await click("reply-2"); await click("phone-close"); await reopen;
+  assert.equal(state.inbox[0].replyState, "waiting"); assert(!state.pendingInvite);
+  state.day++;
+  assert.equal(phone.deliverMorning(), 1);
+  assert.equal(state.inbox[0].result, "expired");
+  assert.deepEqual(clone(state.inbox[0].msg.messages), template.messages, "旧トークに上書きしない");
+  let reply = state.inbox[1];
+  assert.equal(reply.originId, id);
+  assert.equal(reply.msg.time_slot, "noon");
+  const text = reply.msg.messages.map(line => line.text || line);
+  if (sender === "kumicho") {
+    assert(reply.msg.temporary_closed);
+    assert.equal(state.flags._temporary_closed_kumicho, "2:22");
+    assert.deepEqual(clone(text), [db.limeTemplates.temporary_closure_preface.kumicho, ...template.reminder_messages]);
+  } else {
+    assert.deepEqual(clone(text), template.reminder_messages);
+    assert.match(text[0], /^まだ日本にいる/);
+    assert(!text.some(line => line.includes("日本に着いた")));
+  }
+  state.inbox = clone(state.inbox);
+  assert.equal(phone.deliverMorning(), 0, "同じ日のロードで重複配信しない");
+  reply = state.inbox[1];
+  const legacyResponse = { sender, text: "分かった。日本には、もう少しいる。また聞くよ" };
+  // 更新前に受信して、返事だけ決めずにセーブした場合。
+  if (sender === "master_hookah") reply.msg.decline_response = legacyResponse;
+  reopen = phone.openLime({ sender }); await click(sender === "kumicho" ? "reply-0" : "reply-1"); await closeThread(reopen);
+  if (sender === "kumicho") {
+    assert.equal(reply.result, "accepted");
+    assert.equal(state.pendingInvite.slot, 0);
+    assert(state.pendingInvite.temporaryClosed);
+  } else {
+    assert.equal(reply.result, "declined");
+    assert(reply.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+    assert(!reply.log.some(entry => entry.text === legacyResponse.text));
+    assert.equal(reply.msg.decline_response, legacyResponse, "保存済みの受信内容は書き換えない");
+    assert(!reply.needsResend && !state.pendingInvite);
+    for (let i = 0; i < 6; i++) { state.day++; assert.equal(phone.deliverMorning(), 0); }
+  }
+}
+// 別の約束への承諾で自動辞退するときも、古い返事を新しくログに書かない。競合時の再案内は維持。
+{
+  reset({ chapter: 5, day: 66, contacts: ["master_hookah", "rio"], flags: { _ch5: { startDay: 61 }, _ch2_region: "home" } });
+  const wang = invitationById.lime_wang_tonari_visit;
+  const rival = invitation("other-noon", "rio", { time_slot: "noon" });
+  db.lime = [wang, rival];
+  const oldResponse = { sender: "master_hookah", text: "分かった。日本には、もう少しいる。また聞くよ" };
+  const saved = item({ ...wang, decline_response: oldResponse });
+  const history = item({ ...wang, decline_response: oldResponse }, { id: "past", originId: "past", day: 65, read: true, done: true,
+    result: "declined", replyState: "replied", log: [{ me: false, text: oldResponse.text }] });
+  state.inbox.push(history, saved, item(rival));
+  const reopen = phone.openLime({ sender: "rio" }); await click("reply-0"); await closeThread(reopen);
+  assert.equal(saved.result, "conflict_declined");
+  assert(saved.needsResend);
+  assert(saved.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+  assert(!saved.log.some(entry => entry.text === oldResponse.text));
+  assert.equal(saved.msg.decline_response, oldResponse);
+  assert.equal(history.log[0].text, oldResponse.text, "送信済みの履歴は書き換えない");
+}
 // 次の私服の約束を定休日だけに縛らない。配信した時点で本文と予約時刻を一緒に確定。
 for (const day of [6, 11]) {
   reset({ day, lastBaitoDay: day, flags: { _minto_identity_revealed: true, _minto_fifth_done: true }, contacts: ["minto"] }); db.lime = [invitationById.lime_outing_minto_2];
@@ -1236,8 +1351,8 @@ function legacyHiyoriInvite({ tournamentDay = false, fixedNight = () => false } 
   const spot = open[Math.floor(state.day / 4) % open.length];
   return { id: `_hiyori_shop_c${state.chapter}_d${state.day}`, sender: "hiyori", type: "invitation",
     time_slot: "night", accept_event: "__hiyori_shop__", visit_spot: spot.id,
-    messages: [`……今夜、${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に`], accept_text: "今夜、行きます",
-    decline_response: { text: "……うん。また都合のいい日に" } };
+    messages: [`今夜、${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に……`], accept_text: "今夜、行きます",
+    decline_response: { text: "うん。また都合のいい日に" } };
 }
 const templateBefore = JSON.stringify(db.limeTemplates);
 const plain = v => v == null ? v : clone(v);

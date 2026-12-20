@@ -73,9 +73,9 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
   background:linear-gradient(#251340,#814279 38%,#281338 73%,#130d21);
 }
 [data-screen=title] .cover::before {
-  background-position:center 18cqh;
+  background-position:center 5cqh;
   transform:scaleX(-1);
-  mask-image:linear-gradient(transparent 18%,black 36% 60%,transparent 82%);
+  mask-image:linear-gradient(transparent 10%,black 23% 64%,transparent 82%);
 }
 [data-screen=title] .title {
   --gold:#ffd79a;
@@ -99,15 +99,22 @@ button svg, .tip svg { width:5.6cqw; height:5.6cqw; }
 }
 .logo img { display:block; width:100%; height:auto; filter:drop-shadow(0 .9cqw .55cqw #210d3d88); }
 .faris {
-  isolation:isolate; width:100%; height:auto; align-items:flex-end; text-align:left;
-  padding:0 4cqw;
+  isolation:isolate; display:grid; width:100%; height:auto; min-height:0;
+  grid-template:minmax(0,1fr) auto / minmax(0,1fr); gap:0; align-items:stretch; text-align:left;
+  padding:max(13cqh,calc(var(--top) + 10cqh)) 4cqw 0;
 }
 .faris:active { translate:none; filter:none; }
 .faris:focus-visible { outline-offset:-.9cqw; }
-.faris img {
-  position:absolute; left:66%; top:max(8.5cqh,calc(var(--top) + 5cqh));
-  height:128cqh; translate:-44% 0; z-index:-1; transform-origin:45% 26%;
-  mask-image:linear-gradient(black 40%,transparent 50%);
+/* サンドボードの案内役と同じ寄り。下端は会話枠の上でなじませる。 */
+.faris-stage {
+  --faris-near-height:min(calc(195cqh - 119cqw),310cqw);
+  position:relative; min-height:0; margin-inline:-4cqw; overflow:clip;
+  mask-image:linear-gradient(#000 calc(100% - 3.4cqw),transparent);
+}
+.faris-stage img {
+  position:absolute; left:calc(39cqw + .06375 * var(--faris-near-height)); top:-9cqw;
+  height:var(--faris-near-height); width:auto; translate:-50% 0;
+  transform-origin:45% 20%; filter:drop-shadow(0 .5cqh .7cqh #1b10228f);
 }
 .talk {
   position:relative; width:100%; padding:5.8cqw 4.2cqw 7.4cqw;
@@ -369,6 +376,28 @@ button:active { filter:brightness(1.1); }
 .bar i { display:block; height:100%; background:linear-gradient(135deg,#ce895a 2%,#eab58f 42%,#ffe3b2); }
 .low .bar i { background:#fd715f; }
 .low .breath b { color:#ff8c77; }
+/* スタミナ回復の見せ方（#5558）: 自然回復中は淡い緑、瞬間回復はバーの光と「+量」の浮き出し。 */
+.meters { position:relative; }
+.bar { transition:box-shadow .3s; }
+.bar i { transition:filter .25s; }
+.bar.flash { box-shadow:inset 0 0 0 .35cqw #130f1a, 0 0 2.4cqw #7dff96; }
+.bar.flash i { filter:brightness(1.35); }
+.dashboard:not(.low) .bar.recovering i { background:linear-gradient(135deg,#7fae6a 2%,#a9cf8d 42%,#dcf0b4); }
+.recover-fx {
+  position:absolute; right:2cqw; top:-.4cqh; z-index:3;
+  font-family:Arial,sans-serif; font-weight:bold; font-style:italic; font-size:4.6cqw;
+  color:#8dff9e; text-shadow:0 .3cqw 1cqw #0d2413, 0 0 1.6cqw #2f7a3d;
+  opacity:0; pointer-events:none;
+}
+.recover-fx.duel { color:#ffe477; text-shadow:0 .3cqw 1cqw #2a1e05, 0 0 1.6cqw #8a6d1f; }
+@media (prefers-reduced-motion:no-preference) {
+  .recover-fx.show { animation:recover-float .95s ease-out forwards; }
+  @keyframes recover-float {
+    0% { opacity:0; transform:translateY(55%); }
+    18% { opacity:1; }
+    100% { opacity:0; transform:translateY(-95%); }
+  }
+}
 .controls {
   display:grid; flex:1; grid-template-columns:1fr 24cqw 1fr; column-gap:2.8cqw;
   align-items:center; min-height:0; position:relative;

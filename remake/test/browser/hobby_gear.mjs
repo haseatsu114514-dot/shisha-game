@@ -32,15 +32,28 @@ async function openAxeBar(page) {
   await page.locator(t("axe-bar-menu")).waitFor();
   await openGear(page);
 }
+async function axeMenuControlsFit(page) {
+  // The current Maki welcome panel intentionally puts some landscape controls below
+  // the fold. Each still has to scroll fully into the stage without clipping its text.
+  const menu = page.locator(t("axe-bar-menu"));
+  const initial = await menu.evaluate(node => node.scrollTop);
+  const buttons = menu.locator("button");
+  assert(await buttons.count() > 0);
+  for (let i = 0, count = await buttons.count(); i < count; i++) {
+    await buttons.nth(i).scrollIntoViewIfNeeded();
+    await assertFits(page, `${t("axe-bar-menu")} button >> nth=${i}`);
+  }
+  await menu.evaluate((node, top) => { node.scrollTop = top; }, initial);
+}
 async function openGear(page) {
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
   await page.locator(t("axe-bar-gear-open")).click();
   await page.locator(t("axe-bar-gear")).waitFor();
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
 }
 async function closeGear(page) {
   await page.locator(t("axe-bar-gear-back")).click();
-  await assertFits(page, ".axe-bar-menu button");
+  await axeMenuControlsFit(page);
 }
 async function axeThrow(page) {
   await axePhase(page, "choice");
@@ -96,6 +109,8 @@ await suite("hobby-gear", async check => {
     assert.equal(await page.locator(t('axe-game')).getAttribute('data-gear-id'), 'gear_hatchet_precision');
     for (let i = 0; i < 3; i++) await axeThrow(page);
     await axePhase(page, 'summary'); await page.locator(t('axe-action') + ':not([disabled])').click();
+    // 投げ終えると店のメニューへ戻る（その夜は何度でも・MGX04）。帰ると、行動を使ったと返す
+    await page.locator('.axe-bar-menu:not([hidden]) [data-test="axe-bar-back"]').click();
     assert.equal(await page.evaluate(() => G.flow), true);
     const finished = await page.evaluate(() => ({money:G.core.state.money,owned:G.core.state.owned,
       records:G.core.state.flags._axe_bar_records}));
@@ -151,7 +166,7 @@ await suite("hobby-gear", async check => {
       for (const id of ["gear_hatchet", "gear_hatchet_balanced", "gear_hatchet_precision"]) {
         const buy = page.locator(t(`gear-buy-${id}`));
         if (device === "touch") await buy.tap(); else await buy.click();
-        await assertFits(page, ".axe-bar-menu button");
+        await axeMenuControlsFit(page);
         assert.equal(await page.locator(t(`axe-select-${id}`)).getAttribute("aria-pressed"), "true");
       }
       assert.equal((await saved(page)).money, 71000);
@@ -161,10 +176,10 @@ await suite("hobby-gear", async check => {
       })));
       assert(metrics.every(m => m.size >= 24 && m.height >= 82), `shop keeps readable type and touch controls: ${JSON.stringify(metrics)}`);
       await page.keyboard.press("Escape");
-      await assertFits(page, ".axe-bar-menu button");
+      await axeMenuControlsFit(page);
       assert.equal(await page.locator(t('axe-bar-gear-open')).evaluate(node => node === document.activeElement), true);
       if (device === "touch") await page.locator(t('axe-bar-gear-open')).tap(); else await page.locator(t('axe-bar-gear-open')).click();
-      await assertFits(page, ".axe-bar-menu button");
+      await axeMenuControlsFit(page);
       assert.equal((await saved(page)).money, 71000, 'reopening never buys anything');
       await closeGear(page); await page.locator(t('axe-bar-back')).click();
       assert.equal(await page.evaluate(() => G.flow), false);
@@ -233,8 +248,9 @@ await suite("hobby-gear", async check => {
       const { openStatus } = await import("./js/daily/status.js");
       G.status = openStatus();
     });
-    await page.getByText('持ち物', { exact: true }).filter({ visible: true }).click();
-    assert.match(await page.locator(t("status-hobby-gear")).innerText(), /マイダイス.*盛り上がりが3から始まる/s);
+    const sheetStatus = page.locator(t("vt-sheet-pane-body"));
+    await sheetStatus.getByRole("button", { name: "持ち物", exact: true }).tap();
+    assert.match(await sheetStatus.locator(t("sheet-status-hobby-gear")).innerText(), /マイダイス.*盛り上がりが3から始まる/s);
   }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
     pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]' });
 });

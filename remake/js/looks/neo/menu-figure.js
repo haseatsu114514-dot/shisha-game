@@ -56,9 +56,16 @@ function sync() {
     picture.alt = "";
     picture.draggable = false;
     picture.decoding = "async";
-    picture.addEventListener("load", () => picture.classList.add("in"));
+    // MENU を閉じたり様式を戻した後に届いた通知で、次の立ち絵を変えない。
+    picture.addEventListener("load", event => {
+      if (event.currentTarget === picture) picture.classList.add("in");
+    });
     // 絵が読めない時は、枠ごと出さない（面は全幅に戻る）。
-    picture.addEventListener("error", () => { figure?.classList.remove("show"); shown = ""; });
+    picture.addEventListener("error", event => {
+      if (event.currentTarget !== picture) return;
+      figure.classList.remove("show");
+      shown = "";
+    });
     // 絵は下と左右を面に溶かす枠（-art）の中、名前はその外（溶かさない）。
     const art = document.createElement("div");
     art.className = `${FIGURE}-art`;

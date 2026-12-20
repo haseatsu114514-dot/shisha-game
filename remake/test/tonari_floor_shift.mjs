@@ -131,7 +131,7 @@ async function floorBoundary(mode) {
   account.growth = { nodes: ["B8", "B22", "W7", "S9"] };
   for (let day = 1; day <= 60; day++) { account.day = day; await module.namespace.serveFloor(account, signal); }
   const trained = calls.slice(-60);
-  assert.deepEqual([trained[0].floorPerks.floorMatch, trained[0].floorPerks.floorTop], [8, 4], "盤の強化が本番の店番へ渡る");
+  assert.deepEqual([trained[0].floorPerks.floorMatch, trained[0].floorPerks.floorTop], [4, 4], "盤の強化が本番の店番へ渡る");
   assert.ok(trained.every(c => !c.visitor || c.visitor === "tsumugi" || c.visitor === "minto"), "来店強化でも面識・好感度・章の条件を守る");
   assert.ok(trained.filter(c => c.visitor).length > rate, "同じ60日に盤の来店強化を加えると、来る日が増える");
   // 第2章ではなるは来ない（店を休んで修行に出ている）。面識と好感度がそろえば、アダムは来る

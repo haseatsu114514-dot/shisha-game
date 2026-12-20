@@ -27,7 +27,7 @@
 .cutin.art-intro .ci-name { all:unset; display:inline-block; flex-shrink:0; white-space:nowrap; font-weight:700; line-height:1.03; letter-spacing:-.015em; color:#090e15; transform:skewX(-10deg) scaleX(.86); transform-origin:left center; }
 .cutin.art-intro .ci-portrait { height:auto; translate:none; transform:none; opacity:1; transition:none; z-index:4; pointer-events:none; }
 /* 一言とフレーバーは下端を基準に積む。1行／2行・フレーバー有無で上へ伸びる（2026-10-31） */
-/* 苗字と名前のあいだの小さな空き（綾取 陣・神崎 竜二など） */
+/* 苗字と名前のあいだの小さな空き（洞吹 陣・神崎 竜二など） */
 .art-intro .ci-name-gap { display:inline-block; width:.22em; }
 /* 2行目の小さい名前（sub_name。本名をちょろっと添える時）: 主の名前と違い、斜めにも太くもせず普通に置く。
    色は主の名前とそろえ、主の名前の幅の中で中央に置く（ci-name-stack が主の名前の幅で縮む） */

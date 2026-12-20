@@ -1,14 +1,13 @@
 import { el } from "../core/util.js";
-import { CLOUD_SAVE_SESSION_KEY, layers, modal } from "../core/ui.js";
+import { CLOUD_SAVE_SESSION_KEY, layers, modal, toast } from "../core/ui.js";
+import { backupStatus, cardSession, CARD_KEY, finishBackup, clearBackupStatus, pendingBackup } from "../core/backup-status.js";
+import { cardApi, uploadCard } from "../core/recovery-client.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { anySlotSaved } from "../core/state.js";
 import { applySlots, exportSaveText, parseSaveText } from "./save-transfer.js";
 import { CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE, createCloudSaveSync, saveDigest } from "../core/cloud-save-sync.js";
 
-// クラウド保存（#5064）は「使う人だけ・セーブしたときだけ送る」（2026-12-12 オーナー指示・CLS01〜03）。
-// - Firebase を読み込むのは、タイトルの「オンラインのセーブを確認」を開いたときと、Google でログインした端末がセーブしたときだけ。
-//   起動時には読み込まない。名前のないゲスト（匿名ログイン）を作って裏で送ることもしない。
-// - 送るのはセーブの直後だけ。1分ごと・画面に戻るたびの確認はしない。続けてセーブしたときは、落ち着いてから1回にまとめて送る。
+// Google 連携または復旧カードを選んだ人の実保存だけを送る。起動時・画面復帰時には送信しない。
 const UPLOAD_DELAY = 3000;
 const GAME_ROOT = new URL("../../", import.meta.url);
 const close = { label: "閉じる", value: null };
@@ -16,7 +15,6 @@ let configuration;
 let connection;
 let opening = false;
 let uploading = false;
-let paused = false;
 let backgroundError = null;
 let uploadAgain = false;
 let uploadTimer = 0;
@@ -31,14 +29,23 @@ function available() {
 }
 
 function readConfiguration() {
-  configuration ??= fetch(new URL("cloud-save-config.json", GAME_ROOT), { cache: "no-store" })
-    .then(response => response.ok ? response.json() : null)
+  if (configuration) return configuration;
+  // DATA は先に端末の操作を開く。一方で設定の通信が止まると、その後の再確認も
+  // バックアップも同じ未完了の Promise を待ち続けるので、本文の受信まで時間を区切る。
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  configuration = fetch(new URL("cloud-save-config.json", GAME_ROOT), { cache: "no-store", signal: controller.signal })
+    .then(response => {
+      if (!response.ok) throw new Error("config");
+      return response.json();
+    })
     .then(config => ["apiKey", "authDomain", "projectId", "appId"].every(key =>
       typeof config?.[key] === "string" && config[key].trim()) ? config : null)
     .catch(() => {
       configuration = null;
-      return null;
-    });
+      return undefined;
+    })
+    .finally(() => clearTimeout(timer));
   return configuration;
 }
 
@@ -65,27 +72,60 @@ function retryWhenOnline() {
   }, { once: true });
 }
 
+function failureLabel(error) {
+  if (error.message === CLOUD_SAVE_CONFLICT) return "進行の確認が必要です";
+  if (error.message === CLOUD_SAVE_TOO_LARGE) return "容量超過・ファイルに書き出してください";
+  if (error.message === "recovery-invalid") return "新しい復旧カードが必要です";
+  if (error.message === "login") return "Google の接続を確認してください";
+  return "未送信・次の保存で再試行します";
+}
+
 async function uploadNow() {
-  if (!available() || !signedIn()) return;
+  if (!available()) return;
+  if (opening || uploading) { uploadAgain = true; return; }
+  const { token, protect } = backupStatus();
+  if (!token) return;
+  const card = cardSession();
+  if (!card && !signedIn()) return;
   if (!navigator.onLine) {
+    if (finishBackup(token, "未送信・通信が戻ったら再送します")) toast("このブラウザに保存しました。通信が戻ったら再送します。");
     retryWhenOnline();
     return;
   }
-  const config = await readConfiguration();
-  if (!config) return;
+  uploading = true;
   try {
-    const { autoUpload } = await connect(config);
-    await autoUpload();
-  } catch {
+    const config = await readConfiguration();
+    if (!config) throw new Error("config");
+    if (token !== backupStatus().token) return;
+    if (card) {
+      await uploadCard(config, card, await readLocal(), protect);
+    } else {
+      const { firebase, sync } = await connect(config);
+      const user = firebase.currentUser();
+      if (token !== backupStatus().token || cardSession()) return;
+      if (!user || user.isAnonymous || !await sync.autoUpload(user.uid, protect)) throw new Error("login");
+    }
+    if (finishBackup(token)) toast("バックアップ済み", { ms: 1600 });
+  } catch (error) {
+    backgroundError = error;
+    if (finishBackup(token, failureLabel(error))) toast(failureLabel(error), { kind: "warn" });
     if (!navigator.onLine) retryWhenOnline();
+  } finally {
+    uploading = false;
+    flushWaiting();
   }
 }
 
-/** 端末にセーブできたとき（core/ui.js の save-persisted）。続けてセーブしたときは最後の1回だけ送る。 */
-export function afterLocalSave() {
-  if (!available() || !signedIn()) return;
+function flushWaiting() {
+  if (!uploadAgain) return;
+  uploadAgain = false;
+  afterLocalSave();
+}
+
+export function afterLocalSave(pending = backupStatus(), immediate = false) {
+  if (!available() || !pending.token || pending.token !== backupStatus().token) return;
   clearTimeout(uploadTimer);
-  uploadTimer = setTimeout(() => { void uploadNow(); }, UPLOAD_DELAY);
+  uploadTimer = setTimeout(() => { void uploadNow(); }, immediate ? 0 : UPLOAD_DELAY);
 }
 
 async function readLocal() {
@@ -100,40 +140,11 @@ function connect(config) {
   connection ??= import("../core/cloud-save-firebase.js").then(async ({ connectCloudSave }) => {
     const firebase = await connectCloudSave(config);
     const sync = createCloudSaveSync({ remote: firebase, readLocal, storage: localStorage, projectId: config.projectId });
-    // 送るのは Google でログインした人だけ。以前のゲスト（匿名）のセーブはクラウドに残し、Google を連携すると同じ所から読める。
-    const autoUpload = async () => {
-      if (paused || opening || !available()) return;
-      if (uploading) {
-        uploadAgain = true;
-        return;
-      }
-      const user = firebase.currentUser();
-      if (!user || user.isAnonymous) return;
-      if (!navigator.onLine) {
-        retryWhenOnline();
-        return;
-      }
-      uploading = true;
-      try {
-        await sync.autoUpload(user.uid);
-      } catch (error) {
-        paused = [CLOUD_SAVE_CONFLICT, CLOUD_SAVE_TOO_LARGE].includes(error.message);
-        if (paused) backgroundError = error;
-        else if (!navigator.onLine) retryWhenOnline();
-      } finally {
-        uploading = false;
-        if (uploadAgain) {
-          uploadAgain = false;
-          void autoUpload();
-        }
-      }
-    };
     firebase.onUser(user => {
       rememberLogin(user);
-      paused = false;
       backgroundError = null;
     });
-    return { firebase, sync, autoUpload };
+    return { firebase, sync };
   }).catch(error => {
     connection = null;
     throw error;
@@ -142,6 +153,10 @@ function connect(config) {
 }
 
 function errorMessage(error) {
+  if (error.message === "card-unconfirmed") return "カードの発行を確認できませんでした。端末のセーブは残っています。もう一度カードを作ってください。";
+  if (error.message === "card-rotate-unconfirmed") return "切り替えを確認できませんでした。新旧のカードを両方残し、新しいカードから順に試してください。";
+  if (error.message === "recovery-invalid") return "カードが見つかりません。最新の復旧カードを確認してください。";
+  if (error.message === "recovery-limit") return "操作が続いています。しばらく待ってお試しください。";
   if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています。タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」から、残すデータを選んでください。";
   if (error.message === CLOUD_SAVE_TOO_LARGE) return "セーブがクラウドの容量上限を超えています。端末のセーブは引き継ぎ画面から書き出せます。";
   if (error.message === "cloud-save-invalid-remote") return "クラウドにあるセーブを読み込めませんでした。";
@@ -159,7 +174,7 @@ function summary(label, slots) {
   return `${label}　第${save.chapter || 1}章 DAY ${chapterDay(save)}${time ? `　${time}` : ""}`;
 }
 
-async function showCloudSave(config, button) {
+async function showCloudSave(config, button, action) {
   if (opening) return;
   opening = true;
   button.disabled = true;
@@ -173,6 +188,32 @@ async function showCloudSave(config, button) {
       await notify("クラウド保存を確認中です。少し待ってから開いてください。");
       return;
     }
+    if (action) {
+      const { runRecovery } = await import("./recovery-flow.js");
+      await runRecovery({ action, config, readLocal, current: onTitle, notify });
+      return;
+    }
+    const active = cardSession();
+    const token = backupStatus().token;
+    // カードの保存先と Google への二重送信を避ける。移行は一致を確認したあと本人が選ぶ。
+    const saved = async () => {
+      if (!active) { finishBackup(token); return; }
+      if (!cardApi(config) || !onTitle() || active.device !== cardSession()?.device) return;
+      if (!await modal({ title: "Google にも保存できました", body: "復旧カードを無効にし、今後は Google に自動保存しますか？ 古いカードの記録も削除されます。",
+        options: [
+          { label: "カードを使い続ける", value: false, primary: true, test: "keep-card" },
+          { label: "Google に切り替える", value: true, dismiss: false },
+        ] })) return;
+      if (!onTitle() || firebase.currentUser()?.uid !== user.uid || cardSession()?.device !== active.device ||
+          token !== backupStatus().token || (await readLocal())?.digest !== local.digest ||
+          (await firebase.read(user.uid))?.digest !== local.digest) throw new Error(CLOUD_SAVE_CONFLICT);
+      const { id, device, revision } = active;
+      await cardApi(config)("disable", { id, device, revision });
+      if (cardSession()?.device === device) {
+        localStorage.removeItem(CARD_KEY);
+        finishBackup(token);
+      }
+    };
     const { firebase, sync } = await connect(config);
     if (!onTitle()) return;
     let user = firebase.currentUser();
@@ -201,29 +242,32 @@ async function showCloudSave(config, button) {
       if (!user || user.isAnonymous || !onTitle()) return;
     }
     const { local, stored } = await sync.inspect(user.uid);
-    const remoteSlots = stored ? parseSaveText(stored.payload) ?? undefined : null;
+    let remoteSlots = stored ? parseSaveText(stored.payload) ?? undefined : null;
     const same = local && local.digest === stored?.digest;
     if (!onTitle() || firebase.currentUser()?.uid !== user.uid) return;
     if (quickBackup && local && (!stored || same)) {
       if (!same) await sync.upload(user.uid, local, null);
-      paused = false;
       backgroundError = null;
+      await saved();
       await notify(same ? "このセーブはバックアップ済みです。" : "クラウドに保存しました。");
       return;
     }
+    if (same) await saved();
+    if (!onTitle()) return;
     const choice = await modal({
       title: "クラウド保存",
       body: el("div.cfg", [
         el("p", { text: user.email || "Google アカウントでログイン中" }),
         el("p", { text: summary("この端末", local?.slots ?? null) }),
         el("p", { text: summary("クラウド", remoteSlots) }),
-        el("p", { text: same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
+        el("p", { text: cardSession() ? "自動保存先は復旧カードです。Google に切り替えるには同じ進行を Google に保存してください。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
           : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、これからはゲームでセーブしたときに送ります。" }),
         ...(!same && backgroundError ? [el("p", { text: errorMessage(backgroundError) })] : []),
       ]),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
-        ...(remoteSlots && !same ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
+        ...(remoteSlots && !same && !active ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
+        ...(stored?.hasHistory && !active ? [{ label: "前の記録に戻す", value: "history", test: "cloud-save-history" }] : []),
         { label: "ログアウト", value: "logout", test: "cloud-save-logout" },
         { ...close, primary: true },
       ],
@@ -231,30 +275,41 @@ async function showCloudSave(config, button) {
     if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
     if (choice === "logout") {
       sync.disconnect(user.uid);
+      if (!active) clearBackupStatus();
       await firebase.signOut();
     }
     if (choice === "upload") {
       if (stored && !(await modal({
         title: "クラウドのセーブを上書き",
         body: "今の端末の進行で、クラウドにあるセーブを上書きします。",
-        options: [{ label: "上書きする", value: true, test: "cloud-save-confirm-upload" }, { ...close, primary: true }],
+        options: [{ label: "上書きする", value: true, dismiss: false, test: "cloud-save-confirm-upload" }, { ...close, primary: true }],
       }))) return;
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
       await sync.upload(user.uid, local, stored);
-      paused = false;
       backgroundError = null;
+      await saved();
       await notify("クラウドに保存しました。");
     }
-    if (choice === "restore") {
-      if (await saveDigest(remoteSlots) !== stored.digest) throw new Error("cloud-save-invalid-remote");
+    if (choice === "history") {
+      const full = await firebase.read(user.uid, { history: true });
+      if (full?.revision !== stored.revision) throw new Error(CLOUD_SAVE_CONFLICT);
+      const { chooseVersion } = await import("./recovery-flow.js");
+      if (!onTitle()) return;
+      const old = await chooseVersion(full, false);
+      if (!old) return;
+      remoteSlots = old.slots;
+    }
+    if (choice === "restore" || choice === "history") {
+      if (choice === "restore" && await saveDigest(remoteSlots) !== stored.digest) throw new Error("cloud-save-invalid-remote");
       if (!onTitle()) return;
       const confirmed = await modal({
         title: "クラウドから読み込む",
-        body: local ? "この端末の進行をクラウドのセーブで置き換えます。残しておきたい場合は、先に引き継ぎ画面から書き出してください。"
+        body: local ? "この端末の進行を退避し、選んだセーブで置き換えます。"
           : "クラウドのセーブをこの端末に読み込みます。",
-        options: [{ label: "読み込む", value: true, test: "cloud-save-confirm-restore" }, { ...close, primary: true }],
+        options: [{ label: "読み込む", value: true, dismiss: false, test: "cloud-save-confirm-restore" }, { ...close, primary: true }],
       });
       if (!confirmed) return;
+      if (await firebase.revision(user.uid) !== stored.revision) throw new Error(CLOUD_SAVE_CONFLICT);
       const current = await readLocal();
       if (current?.digest !== local?.digest) throw new Error(CLOUD_SAVE_CONFLICT);
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
@@ -262,18 +317,46 @@ async function showCloudSave(config, button) {
         await notify("この端末にセーブを書き込めませんでした。");
         return;
       }
-      try { sync.restored(user.uid, stored); } finally { location.reload(); }
+      try {
+        sync.restored(user.uid, stored);
+        const pending = pendingBackup(true);
+        if ((await readLocal())?.digest === stored.digest) finishBackup(pending.token);
+        else if (await sync.autoUpload(user.uid, true)) finishBackup(pending.token);
+      } finally { location.reload(); }
     }
   } catch (error) {
     if (error.code !== "auth/popup-closed-by-user") await notify(errorMessage(error));
   } finally {
     opening = false;
     button.disabled = false;
+    flushWaiting();
   }
+}
+
+// X のブラウザではタイトルに戻る前に閉じられることがある。自動登録はせず、一度だけ案内する。
+export async function offerInAppBackup() {
+  if (!available() || opening || signedIn() || cardSession()) return;
+  const config = await readConfiguration();
+  if (!cardApi(config)) {
+    toast("X での進行はタイトルの引き継ぎからコピーできます。", { ms: 5000 });
+    return;
+  }
+  const current = () => !document.hidden && !layers.modal.classList.contains("show") && !signedIn() && !cardSession();
+  if (!current() || opening) return;
+  opening = true;
+  const notify = message => toast(message, { ms: 6500 });
+  try {
+    const { runRecovery } = await import("./recovery-flow.js");
+    if (current()) await runRecovery({ action: "offer", config, readLocal, current, notify });
+  } catch (error) { notify(errorMessage(error)); }
+  finally { opening = false; flushWaiting(); }
 }
 
 export async function titleCloudSaveAction() {
   if (!available()) return null;
   const config = await readConfiguration();
-  return config ? button => showCloudSave(config, button) : null;
+  if (!config) return config;
+  const open = (button, action) => showCloudSave(config, button, action);
+  open.cards = !!cardApi(config);
+  return open;
 }

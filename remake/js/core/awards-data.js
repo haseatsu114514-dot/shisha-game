@@ -77,7 +77,7 @@ const REWARDS = Object.freeze({
 });
 /** 人ごとの絆の報酬にする推しフレーバー（data/characters.json の favorite_flavor をゲームのフレーバーIDにしたもの。test/awards.mjs が照合する）。 */
 export const FAVORITE_FLAVORS = Object.freeze({
-  sumi: "cardamom", tsumugi: "lavender", naru: "vanilla", adam: "double_apple", minto: "mint", rio: "blueberry", hiyori: "peach",
+  sumi: "cardamom", tsumugi: "rose", naru: "vanilla", adam: "double_apple", minto: "mint", rio: "blueberry", hiyori: "peach",
   samechan: "spring_water", ageha: "white_gummy_bear", kumicho: "dragonfruit", kuraudo: "cassis", mashiro: "black_tea",
   ayatori: "absal_earlgrey", steve: "mountain_mist", volk: "nightside_blast_mint", da_silva: "passion_fruit", master_hookah: "lychee",
   sheikh: "grape", noor: "guava",
@@ -95,7 +95,7 @@ const award = (id, tier, kind, name, condition, extra = {}) => Object.freeze({ i
 export const AWARD_CHARACTERS = Object.freeze([
   ["sumi", "スミさん"], ["tsumugi", "つむぎ", true], ["naru", "なる"], ["adam", "アダム"], ["minto", "みんと", true],
   ["rio", "凛想", true], ["hiyori", "ひより", true], ["samechan", "サメちゃん", true], ["ageha", "あげは", true],
-  ["kumicho", "神崎竜二"], ["kuraudo", "†黒羅雨℃†"], ["mashiro", "ましろ", true, true], ["ayatori", "綾取陣", false, true], ["steve", "スティーブ", false, true],
+  ["kumicho", "神崎竜二"], ["kuraudo", "†黒羅雨℃†"], ["mashiro", "ましろ", true, true], ["ayatori", "洞吹陣", false, true], ["steve", "スティーブ", false, true],
   ["volk", "ヴォルク", false, true], ["da_silva", "ダ・シルヴァ太陽", false, true], ["master_hookah", "王煙楼", false, true], ["sheikh", "シェイク", false, true], ["noor", "ヌール", true, true],
 ].map(([id, label, lover = false, late = false]) => Object.freeze({ id, label, lover, late })));
 export const AWARD_FRAMES = Object.freeze({ bond: "img/ui/awards/frame-bond.webp" });

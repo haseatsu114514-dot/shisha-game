@@ -39,7 +39,11 @@ export const STAFF_MUSIC = Object.freeze([
   { title: "民族08 ピラミッド アレンジ版", composer: "魔王魂", source: "魔王魂" },
   { title: "民族05", composer: "魔王魂", source: "魔王魂" },
   { title: "月明かりの灯台", composer: "甘茶", source: "甘茶の音楽工房" },
-  { title: "Firebrand", composer: "Kevin MacLeod", source: "incompetech.com・CC BY 4.0" },
+  { title: "Firebrand", composer: "Kevin MacLeod", source: "incompetech.com・CC BY 4.0",
+    license: "音楽：Kevin MacLeod（incompetech.com）– Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
+    edit: "原曲の一部を抜粋し、ループと音量を調整",
+    url: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100830" },
+  { title: "EMGコール", source: "BGMer – https://bgmer.net/" },
   // TRPGのシナリオ別BGM（OpenGameArt・CC0。オーナー「クレジットは載せる」2026-11-10。出典は asset_sources/music/trpg-audio/）
   { title: "Chest of Adventure", composer: "Eldritch Grim", source: "OpenGameArt・CC0" },
   { title: "musicbox2_cute_tune", composer: "Aureolus_Omicron", source: "OpenGameArt・CC0" },
@@ -93,12 +97,65 @@ export const STAFF_SOUND_DESERT = Object.freeze([
   "効果音（サンドボード）：Joseph Sardin（BigSoundBank / La Sonothèque）（CC0） – https://bigsoundbank.com/",
 ]);
 
-// 書体と日本語の改行処理（#3726 B-9）。ライセンス文は配布物に同梱している:
-// remake/fonts/OFL-NotoSansJP.txt・OFL-ZenOldMincho.txt・ZenOldMincho-Name-OFL.txt、
-// assets/fonts/OFL-DotGothic16.txt、remake/js/vn/LICENSE-BudouX.txt。書体を足したらここにも1行足す。
+// 曲名は DJ ブースの TRACK CREDITS と共通。原題・出典・編集内容は remake/previews/dj/README.md。
+const DJ_CREDITS = [
+  ["DJブース SEAM ／ OpenGameArt（CC0）",
+    "Of Far Different Nature「Funky House」",
+    "Section 31 - Tech「Sewer Nightclub」",
+    "W4CK (madworldgames)「Magpie」",
+    "MintoDog「Trance City」「Sky Trance」"],
+  ["DJブース SEAM ／ OpenGameArt（CC0）",
+    "Fupi「Espelhar」「Synthwave House」「Technomania 101」「Disco Boogie」",
+    "G_P「Electro Swing」",
+    "Centurion_of_war「Dawn of Hope」"],
+  ["DJブース SEAM ／ FreePD（CC0）",
+    "Alexander Nakarada「Chronos」",
+    "Kevin MacLeod「Goodnightmare」「Shenzhen Nightlife」",
+    "Bryan Teoh「Keep On Movin'」"],
+  ["DJブース SEAM ／ Free Music Archive（CC0）",
+    "Bauchamp「Housecopter」「Straight & Ruff」"],
+];
+
+// asset_sources/music/{shisha-se,faucet,pakki-slot,versus-score} の採用音源。CC0も掲載。
+const CRAFT_SOUNDS = [
+  "吸引・注水：oresamp ／ Mullnet（Freesound）",
+  "炭・機材・穴あけ：DJ_SoMaR ／ RutgerMuller ／ AmberdeMeillon（Freesound）",
+  "入店ベル：3bagbrew（Freesound）",
+  "LIME：Joseph SARDIN（BigSoundBank）",
+  "操作音：Kenney – UI Audio",
+  "パッキースロット：Fupi「Win Jingle」／ Kenney「Music Jingles」",
+];
+const VS_SAMPLES = [
+  "VSCO 2 Community Edition",
+  "Versilian Studios ／ Sam Gossner ／ Simon Dalzell ／ Elan Hickler (Soundemote)",
+  "Virtuosity Drums",
+  "Versilian Studios ／ Karoryfer Samples ／ 演奏 Austin McMahon",
+];
+// asset_sources/ui/craft-rank/README.md。モデル・プリセット元の表示で、完成音声へのライセンス表明ではない。
+const RANK_VOICE = [
+  "Kyutai「Pocket TTS」／ ONNX版：KevinAHM",
+  "モデル：CC BY 4.0",
+  "https://creativecommons.org/licenses/by/4.0/",
+  "合成音声を抜粋し、速度や反響・打音を調整",
+];
+const RANK_PRESETS = [
+  "Cosette：Expresso（Tu Anh Nguyen ほか）",
+  "Jean：EARS（Julius Richter ほか）",
+  "上記2種の元録音：CC BY-NC 4.0",
+  "https://creativecommons.org/licenses/by-nc/4.0/",
+  "Javert：Kyutai Voice Donations（CC0）",
+  "https://huggingface.co/kyutai/tts-voices",
+];
+
+// 書体、改行処理、復旧用QRコードのライセンス文は配布物に同梱している。
+// remake/fonts/OFL-*.txt・ZenOldMincho-Name-OFL.txt、assets/fonts/OFL-DotGothic16.txt、
+// remake/js/vn/LICENSE-BudouX.txt、remake/vendor/qr/LICENSE.txt。
 export const STAFF_LICENSES = Object.freeze([
   "フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
+  "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
   "日本語の改行：BudouX（Google LLC） – Apache License 2.0",
+  "復旧カードのQRコード生成：uqr（Project Nayuki・Anthony Fu） – MIT License",
+  "復旧カードのQRコード読取：jsQR – Apache License 2.0",
 ]);
 
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -106,31 +163,65 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 /** 今このスタッフロールを飛ばせるか（一度最後まで見た端末だけ） */
 export const staffRollSkippable = () => config.staffRollSeen === true;
 
-function sections() {
+function creditBlock(kind, heading, lines) {
+  return el(`section.staff-roll-notes.staff-roll-${kind}`, [
+    el("p.staff-roll-heading", { text: heading }),
+    ...lines.map(text => el("p", { text })),
+  ]);
+}
+
+function sections(reduced) {
+  // 動き軽減時は曲名と作者を一緒に区切る。長い一覧を1枚にすると上下が見切れる。
+  function pages(spec, children, count) {
+    if (!reduced) return [el(spec, children)];
+    const groups = [];
+    let page = [];
+    for (const entry of children) {
+      // ライセンス表記・編集内容・配布元URLを含む曲は単独のページにする。
+      const full = entry.querySelector(".staff-roll-url");
+      if (page.length && (full || page.length === count)) {
+        groups.push(el(spec, page));
+        page = [];
+      }
+      if (full) groups.push(el(spec, [entry]));
+      else page.push(entry);
+    }
+    if (page.length) groups.push(el(spec, page));
+    return groups;
+  }
   return [
     el("section.staff-roll-title", [el("h1", { text: STAFF_ROLL_TITLE })]),
     ...STAFF_CREDITS.map(({ role, name }) => el("section.staff-roll-credit", [
       el("p.staff-roll-role", { text: role }),
       el("p.staff-roll-name", { text: name }),
     ])),
-    STAFF_MUSIC.length ? el("section.staff-roll-music", [
+    ...pages("section.staff-roll-music", [
       el("p.staff-roll-role", { text: "使用楽曲" }),
       el("p.staff-roll-source", { text: "音楽：魔王魂" }),
       el("p.staff-roll-source", { text: "音楽：甘茶の音楽工房" }),
       el("p.staff-roll-source", { text: "音楽：OpenGameArt.org（CC0）" }),
-      el("p.staff-roll-source", { text: "音楽：Kevin MacLeod（incompetech.com）– Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/" }),
-      ...STAFF_MUSIC.map(({ title, composer, source }) => el("div.staff-roll-song", [
+      ...STAFF_MUSIC.map(({ title, composer, source, license, edit, url }) => el("div.staff-roll-song", [
         el("p.staff-roll-song-title", { text: `「${title}」` }),
-        el("p.staff-roll-song-credit", { text: `作曲 ${composer}（${source}）` }),
+        el("p.staff-roll-song-credit", { text: composer ? `作曲 ${composer}（${source}）` : `音楽：${source}` }),
+        license && el("p.staff-roll-source", { text: license }),
+        edit && el("p.staff-roll-edit", { text: edit }),
+        url && el("p.staff-roll-url", { text: url }),
       ])),
-    ]) : null,
+    ], 4),
+    ...DJ_CREDITS.map(([heading, ...songs]) => creditBlock("dj", heading, songs)),
+    creditBlock("samples", "VS開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
+    creditBlock("voice", "制作ランクの音声合成", RANK_VOICE),
+    creditBlock("presets", "制作ランクの音声プリセット", RANK_PRESETS),
     el("section.staff-roll-sound-trpg", STAFF_SOUND_TRPG.map(text => el("p", { text }))),
     el("section.staff-roll-sound", [el("p", { text: STAFF_SOUND_CREDIT })]),
-    el("section.staff-roll-sound-main", STAFF_SOUND_MAIN.map(text => el("p", { text }))),
+    ...pages("section.staff-roll-sound-main", STAFF_SOUND_MAIN.map(text => el("p", { text })), 2),
+    creditBlock("sound-craft", "制作・日常の効果音（CC0）", CRAFT_SOUNDS),
     el("section.staff-roll-sound-camel", STAFF_SOUND_CAMEL.map(text => el("p", { text }))),
     el("section.staff-roll-sound-desert", STAFF_SOUND_DESERT.map(text => el("p", { text }))),
     el("section.staff-roll-sound-axe", STAFF_SOUND_AXE.map(text => el("p", { text }))),
-    el("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text }))),
+    // 第1〜4章の縦マップ（#4888・#4890・#4917）。https://x.ai/legal/brand-guidelines
+    creditBlock("images", "街の地図など一部の画像", ["Created with Grok"]),
+    ...pages("section.staff-roll-licenses", STAFF_LICENSES.map(text => el("p", { text })), 2),
     el("section.staff-roll-closing", [el("p", { text: STAFF_ROLL_CLOSING })]),
   ].filter(Boolean);
 }
@@ -143,7 +234,7 @@ function sections() {
  */
 export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = staffRollSkippable() } = {}) {
   const reduced = reducedMotion();
-  const parts = sections();
+  const parts = sections(reduced);
   const track = el("div.staff-roll-track", parts);
   let skip = null;
   const skipped = new Promise(resolve => { skip = resolve; });

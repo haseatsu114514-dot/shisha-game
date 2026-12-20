@@ -88,7 +88,7 @@ export const SPOTS = [
     first: "ch1_choizap_first", bg: "bg_choizap",
     pool: ["choizap_lesson", "choizap_scenery", "choizap_mirror", "choizap_dumbbell", "choizap_stretch", "choizap_posture", "choizap_oldman", "choizap_minto"],
     nightPool: ["venue_choizap_night", "venue_choizap_night_c", "venue_choizap_night_b", "venue_choizap_night_d"],
-    desc: "昼夜使える無人ジム。入会はアプリから。" },
+    desc: "昼夜使えるジム。アプリでセルフ受付。" },
   { id: "c_station", kind: "spot", label: "C.STATION", area: "大会運営", x: 54, y: 66, theme: "stadium", glyph: "C", cost: 2500, requiresMet: "naru", stat: "insight", stamina: -16,
     first: "ch1_c_station_visit", pool: ["cs_staff_greeting", "cs_customer_rumor", "cs_stage_setup", "cs_regular_chat", "cs_sensu_glimpse", "cs_kemuri_solo", "cs_uezono_taste", "cs_pakki_rehearsal", "cs_prep_line"], bg: "bg_c_station",
     desc: "大会を運営するチェーン店。噂も集まる。" },
@@ -315,6 +315,9 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 4, scene: "ch4_prep_rio", prep: true },
   ]),
   adam: Object.freeze([
+    // DAL01: 黒板の設計図。十年後に建つダブルアップルランドを、夢として先に見せる（造る話・お金は十年後だけ）
+    // DAL04: ポップコーンはアダムが語るだけ（試食はしない）
+    { chapter: 2, scene: "ch2_adam_dream_blueprint" },
     // #3097 第1弾: 柚ヶ谷の林檎を買いに行くため、券売機の押し方を習う（はじめは吸った感想を言わない）
     { chapter: 2, scene: "ch2_adam_ticket_machine" },
     // #3097 PR-C: 券売機の回の続き（柚ヶ谷で迷って買った七つの林檎）と、初めての客への「在庫切れ」
@@ -322,7 +325,7 @@ export const CHAPTER_TALKS = Object.freeze({
     { chapter: 2, scene: "ch2_adam_out_of_stock" },
     // #3097 第2弾（VOL20）: 皮が途切れた日は遠出しない決まりで、柚ヶ谷の林檎を一つだけ頼まれる
     { chapter: 2, scene: "ch2_adam_apple_errand" },
-    // #3097 第3弾: 皮の長さの手帳。はじめが運んだ林檎は途切れなかった
+    // #3097 第3弾: 皮の長さの手帳。頼んだ日の赤と、アダムが柚ヶ谷で買った林檎の黒丸
     { chapter: 2, scene: "ch2_adam_peel_record" },
     { chapter: 3, scene: "ch3_prep_adam", prep: true },
     { chapter: 4, scene: "ch4_prep_adam", prep: true },
@@ -343,7 +346,7 @@ export const CHAPTER_TALKS = Object.freeze({
   // #3097 PR-I: 窓際の席のつむぎ（tonariの客席）。同行・応援の話はしない（第4章はドバイへ必ず応援に来る・SPC17）
   tsumugi: Object.freeze([
     // #3097 第5弾: 第2章、客としてtonariへ来た日の窓際の席（木炭と食パン・電車に乗せる猫・客席から聞く炭の音）。
-    // 大会・味の感想・コンテストの結果・煙の色に触れない
+    // 大会・味の感想・課題の講評・煙の色に触れない
     { chapter: 2, scene: "ch2_tsumugi_charcoal_bread" },
     { chapter: 2, scene: "ch2_tsumugi_train_cat" },
     { chapter: 2, scene: "ch2_tsumugi_customer_seat" },
@@ -559,7 +562,7 @@ export function spotDetailLabel(spot) {
 }
 
 export function hasContact(id, { remember = true } = {}) {
-  if (id === "uezono" || id === "sensu") return false; // 上園・千須会長とは大会などで会い、LIME は交換しない。
+  if (id === "uezono" || id === "sensu") return false; // 上園・千翠会長とは大会などで会い、LIME は交換しない。
   if (state.contacts.includes(id)) return true;
   if (state.flags[`_lime_contact_${id}`] || storyCount(id) >= (LIME_EXCHANGE[id] || 99)) {
     if (remember) state.contacts.push(id);
@@ -844,6 +847,8 @@ export async function visitSpot(spot) {
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
   const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
+  // 入会を見送った時はトレーニングしていない。体力・訪問記録・行動枠・経験値を精算せず地図へ戻る。
+  if (spot.id === "choizap" && !owner.flags._gym_member) return false;
   if (spot.cost) addMoney(-spot.cost, { shishaShop: spot.id === "c_station" });
   addStamina(spot.stamina || 0);
   (state.spotVisits ||= {})[spot.id] = n;

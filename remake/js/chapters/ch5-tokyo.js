@@ -3,10 +3,10 @@
 // 交通（FIN13・オーナー「東京は配送便で」）: 問屋街から東京店へ葉を運ぶ車に乗せてもらうので運賃はかからない。
 // 便は昼に出て夜に着く（その日の昼と夜の2行動）。帰りも同じ。決まりは chapters/ch5-travel.js。
 // 最初に乗る日は、Dr.fookah の裏口で店員に乗せてもらう話になる（ch5_tokyo_van_first）。
-// 行き先: mukai（手伝い）・Smoke & Glory（スティーブ）・鉄の煙（ヴォルク）・煙幕（綾取）・公園・裏口のてつこ・東京の店・屋根裏・地元へ帰る。
+// 行き先: mukai（手伝い）・Smoke & Glory（スティーブ）・鉄の煙（ヴォルク）・煙幕（洞吹）・公園・裏口のてつこ・東京の店・屋根裏・地元へ帰る。
 // 第3章の東京と同じく、サクッとジム（会員の時だけ）とクラブSEAM（夜だけ・時間は使わない）にも寄れる（#2033）。
 // mukai では、ましろとの小会話と関係別の時間をシフトと別に選べる。
-// 綾取の煙幕は、期間限定の間借りが好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。
+// 洞吹の煙幕は、期間限定の間借りが好評につき全国大会のあとも延長営業している（#3676・2026-11-15 オーナー指示）。
 // 第3章の帰郷の朝（ch3_enmaku_cleanup）で延長が決まる。福岡の店はバイトが回している。
 // 台詞は data/dialogue/ch5_tokyo.json（てつこと夜の公園は第3章の場面を使う）。現在地は flags._ch2_region = "tokyo"。
 import { ROKURO_PLACE, workshopOpen } from "../core/rokuro.js";
@@ -55,7 +55,7 @@ const spot = fields => Object.freeze({ region: TOKYO, kind: "ch5_tokyo", ...fiel
 const TOKYO_FINALES = Object.freeze(["ayatori", "steve", "volk"]);
 /** この来店が♥5の締めくくりになるか（performTokyoSpot の分岐と、地図の利用料 cost の両方がこれを見る）。 */
 const finaleVisit = entry => TOKYO_FINALES.includes(entry.charId) && finaleAtVisit(entry.charId);
-// 綾取・スティーブ・ヴォルクの店。第5章の締めくくりの来店はいつも代金を取らないので、その間は地図の利用料も0にして、4,000円に
+// 洞吹・スティーブ・ヴォルクの店。第5章の締めくくりの来店はいつも代金を取らないので、その間は地図の利用料も0にして、4,000円に
 // 足りない日でも入れる（第3章の ch3-tokyo-daily.js の cost と同じ考え方。第3章は払える日に一台も選べるので、足りない日だけ0）。
 // ふだんの来店は TOKYO_VISIT_COST。
 const rivalSpot = fields => Object.freeze(Object.defineProperty({ region: TOKYO, kind: "ch5_tokyo", ...fields }, "cost", {
@@ -70,10 +70,10 @@ export const TOKYO_SPOTS = Object.freeze([
   rivalSpot({ id: "ch5_tokyo_volk", charId: "volk", label: "鉄の煙", area: "ヴォルクの店", x: 55.9, y: 40.4, theme: "rival", glyph: "煙", face: "volk",
     preview: "bg_volk_shop", stamina: -16, stat: "insight",
     talks: chapterFiveTalkIds("ch5_tokyo_volk"), desc: "温度計の立つ店。測ってから、客に聞く。" }),
-  // 綾取の煙幕（延長営業・#3676）。第3章の東京の地図の位置（45.3, 49.7）は、第5章だけにある帰りの配送便の札・屋根裏と重なるので、
+  // 洞吹の煙幕（延長営業・#3676）。第3章の東京の地図の位置（45.3, 49.7）は、第5章だけにある帰りの配送便の札・屋根裏と重なるので、
   // 鉄の煙と公園のあいだの空いた所に置く（PC・スマホ横の両方で、ほかのピンや札と重ならないことを確かめた）。
   // 間借りを延長した後の締めくくりは、第3章を逃した人だけ。会っている保存だけ地図に出る（charId）。
-  rivalSpot({ id: "ch5_tokyo_saku", charId: "ayatori", label: "煙幕", area: "綾取の店", x: 58, y: 62, theme: "rival", glyph: "煙", face: "ayatori",
+  rivalSpot({ id: "ch5_tokyo_saku", charId: "ayatori", label: "煙幕", area: "洞吹の店", x: 58, y: 62, theme: "rival", glyph: "煙", face: "ayatori",
     preview: "bg_yohaku_shop", stamina: -16, stat: "insight",
     talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店。お茶と、ノートの続き。" }),
   spot({ id: "ch5_tokyo_kumogama", ...ROKURO_PLACE, kind: "shop", noTime: true, desc: "工房に預けたハガルを受け取る。" }),
@@ -88,10 +88,10 @@ export const TOKYO_SPOTS = Object.freeze([
   // 経験値の鍵は、第5章のほかの行き先と同じくこの行き先の id（第3章の東京の店とは分ける）。
   spot({ id: "ch5_tokyo_gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体", preview: "bg_choizap",
     stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
-  // クラブSEAM（DJ・時間は使わない）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
+  // クラブSEAM（DJ・セットを回し終えて帰ると1行動・MGX04）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch5_tokyo_club", charId: "yoru", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪", night: true,
-    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる（時間は使わない）。",
-    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ（時間は使わない）。" }),
+    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
+    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
   // 心得の盤の内省（SPEC 2.8）: 第3章と同じ池の弁天堂（IR26）。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
   spot({ id: "ch5_tokyo_shrine", reflect: "tokyo_shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
     preview: "bg_tokyo_benten", desc: "池に浮かぶ小さなお堂。学んだことを火にして、心得の盤に灯す（時間は使わない）。" }),
@@ -286,10 +286,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used: false, exerted: false };
   }
   if (spot.id === "ch5_tokyo_club") {
-    // DJ はミニゲームなので時間・お金・体力を使わない（daily/dj-club.js）。クラブの場面が HUD を外すので、戻ったら日常の HUD を戻す。
+    // DJ は一度でもセットを回し終えて帰ると1行動（MGX04）。お金・体力は使わない（daily/dj-club.js）。
+    // クラブの場面が HUD を外すので、戻ったら日常の HUD を戻す。
     const { visitDjClub } = await import("../daily/dj-club.js");
-    await keepDailyHud(() => visitDjClub({ isCurrent: () => state === owner }));
-    return { used: false, exerted: false };
+    const used = await keepDailyHud(() => visitDjClub({ isCurrent: () => state === owner }));
+    return { used, exerted: false };
   }
   if (spot.gym) {
     // 第3章の東京の サクッとジム と同じ手順（体力・魅力・初めて読んだ場面）。昼と夜で場面が違う。
@@ -383,7 +384,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     await offerTetsuko(owner);
     return { used: true, exerted: true };
   }
-  // 綾取・スティーブ・ヴォルク: 小会話を巡回して読む。代金は地図の利用料と同じ決まり（締めくくりの来店は0円・rivalSpot の cost）。
+  // 洞吹・スティーブ・ヴォルク: 小会話を巡回して読む。代金は地図の利用料と同じ決まり（締めくくりの来店は0円・rivalSpot の cost）。
   const finale = finaleVisit(spot);
   const fee = spot.cost || 0;
   if (fee > spendableMoney(state)) {
@@ -391,7 +392,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used: false, exerted: false };
   }
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
-  // 綾取・スティーブ・ヴォルクの♥5の締めくくり（#2705・2026-11-07）: 第3章で見ていない人は、店に通って♥5になった次の来店で一度だけ。
+  // 洞吹・スティーブ・ヴォルクの♥5の締めくくり（#2705・2026-11-07）: 第3章で見ていない人は、店に通って♥5になった次の来店で一度だけ。
   // 小会話の巡回は進めず、好感度は足さず、代金も取らない（締めくくりは bonds.js の playFinale が記録・専用ハガルを渡す）。
   // ヴォルクの授業の相談（TOKYO_TEACHERS）はこの来店では出さず、次の来店で（締めくくりと授業を一度に重ねない）。
   if (finale) {

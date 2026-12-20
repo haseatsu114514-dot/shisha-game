@@ -1306,7 +1306,7 @@
         {
           "speaker": "hiyori",
           "face": "normal",
-          "text": "……はじめくん、私、傘を一本届けに来たの"
+          "text": "はじめくん、私、傘を一本届けに来たの"
         },
         {
           "speaker": "hajime",
@@ -1356,7 +1356,7 @@
         {
           "speaker": "hiyori",
           "face": "normal",
-          "text": "……こうして持ち主の元に帰るんだね。傘には居場所があっていいね"
+          "text": "こうして持ち主の元に帰るんだね。傘には居場所があっていいね"
         },
         {
           "speaker": "hajime",
@@ -1933,6 +1933,121 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "そりゃそうか。俺の方だけ、もうちょっと見てるね"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "ch3_home_call_adam_park",
+      "comment": "DAL02（2026-12-19 オーナー「ダブルアップルランドをアダムの夢として本編中でも語る」）。アダムからの電話（昼でも夜でも読める）。第2章の券売機（ch2_adam_ticket_machine）の「切符は、連れが買った」の行き先が、子どもの頃に一度だけ行った遊園地だったと分かる。閉園して観覧車だけが止まったまま立っている。十年後に「閉園した遊園地を買い取って、丸ごと造り替えた」（ending_ten_years）へつながる夢の理由。連れの名前は出さない。黒板の設計図（ch2_adam_dream_blueprint）を読んでいなくても通じる（電話の台本は分岐を持たない）。造る話・お金・借金はしない（十年後だけ）。東京へ来る約束はしない。電話の台本の決まりで「ダブルアップル」の語と味の話は出さない。",
+      "lines": [
+        {
+          "type": "sfx",
+          "id": "phone"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の部屋で荷物を片づけていると、スマホが鳴った。画面に、また林檎の絵文字が二つ。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "はい、はじめです"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "俺だ。今、古い駅のホームにいる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "また迷ったんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "迷ってはいない。わざと、いつもと違う電車に乗った"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "子どもの頃、一度だけ来た駅だ。切符は、連れが買った"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何があるんですか、そこ"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "遊園地があった。……門には、鎖が巻いてあった"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "電話の向こうで、風が鳴った。"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "閉まって、もう何年もたつらしい。観覧車だけが、止まったまま立っている"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……そうだったんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "あの日、あれのてっぺんで林檎飴を食った"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "いつか、ここを林檎の遊園地にする"
+        },
+        {
+          "speaker": "adam",
+          "face": "intense",
+          "text": "観覧車も、もう一度回す"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "林檎の、遊園地"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "ゴンドラは、赤と緑だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "回ったら、乗りに行きます"
+        },
+        {
+          "speaker": "adam",
+          "face": "smile",
+          "text": "一番に乗るのは俺だ。お前は、二番目に乗せてやる"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "……電車が来た。切る"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "通話が切れた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "目を閉じると、赤と緑のゴンドラが回っていた。"
         }
       ]
     }

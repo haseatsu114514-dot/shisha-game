@@ -80,7 +80,7 @@ const SCRIPT = {
   dialogue_id: "__look_neo",
   lines: [
     { speaker: "minto", face: "normal", text: LONG },
-    { speaker: "hiyori", portrait: false, text: "……また見つかっちゃった", inner: "よし、今のはかなり儚い。決まった" },
+    { speaker: "hiyori", portrait: false, text: "また見つかっちゃった", inner: "よし、今のはかなり儚い。決まった" },
     { speaker: "", text: "店の奥で、炭のはぜる小さな音がした。" },
     { speaker: "tsumugi", face: "normal", text: "……これ、応募してもいいですか。" },
     { speaker: "minto", face: "smile", text: "みんとのチャームポイント、教えてあげよっか？" },
@@ -270,7 +270,7 @@ async function conversation(page, { phone }) {
   assert.equal(m.breathe, "neo-breathe", "立ち絵がゆっくり呼吸する");
 
   // 2行目: ひよりの本心（本文1行＋本心1行）。立ち絵を出さない行なので、色は名前から引く。
-  await advance(page, "……また見つかっちゃった");
+  await advance(page, "また見つかっちゃった");
   await settle(page);
   m = await measure(page);
   assertLayout(m, "本心つき", { lines: 1, phone });
@@ -813,6 +813,14 @@ async function dailyMenu(page, { phone }) {
   common(m, "ステータス");
   withFigure(m, "ステータス", "hajime", "はじめ");
   assert.equal(m.scrollY <= 1, true, "ステータスは1画面に収まる");
+  const boards = await page.locator(".dmenu .dm-board-row").evaluateAll(rows => rows.map(row => {
+    const name = row.querySelector(".dm-board-name").getBoundingClientRect();
+    const bar = row.querySelector(".dm-board-bar").getBoundingClientRect();
+    const count = row.querySelector(".dm-count").getBoundingClientRect();
+    return name.right <= bar.left && bar.width > 0 && bar.right <= count.left &&
+      count.top < name.bottom && count.bottom > name.top && count.right <= row.getBoundingClientRect().right + 1;
+  }));
+  assert.deepEqual(boards, [true, true, true], "3盤の名前・ゲージ・マス数が同じ行に収まる");
   assert.notEqual(m.figure.transition, "0s", "絵の出入りは短い動き");
   // 「揺れ・閃光を減らす」と端末の「動きを減らす」では、絵の出入りを動かさない。
   await page.evaluate(() => document.body.classList.add("reduce-shake"));
@@ -2030,7 +2038,10 @@ await suite("look-neo", async (check) => {
     await page.locator('[data-test="menu-tab-people"]').click();
     await page.waitForFunction(() => document.querySelector(".dmenu")?.dataset.tab === "people");
     // 現行へ戻すと絵文字に戻り、タブの高さも変わらない。
-    await page.evaluate(async () => (await import("./js/core/look.js")).setLook("classic"));
+    const portrait = await page.locator(".dmenu .neo-figure img").elementHandle();
+    await setLook(page, "classic");
+    // 読み込みが切り替えに間に合わなかった時の順序を固定して再現する。
+    await portrait.evaluate(img => img.dispatchEvent(new Event("load")));
     const classic = await icons();
     for (const [index, icon] of classic.entries()) {
       assert.equal(icon.mask, "none", `${icon.tab}: 現行は絵文字のまま`);

@@ -1,6 +1,6 @@
 // スタッフロールの検証（#517）。第5章の完了カード（章末レーダー）→スタッフロール→タイトル、
 // 初回は飛ばせない・一度見た端末では2回目から飛ばせる、動きを減らす設定でも最後まで進む、
-// PC・スマホ横で文字が画面の外へはみ出さない、を実UIと実saveで確かめる。
+// PC・スマホ縦横で文字が画面の外へはみ出さない、を実UIと実saveで確かめる。
 // 初回を流し終えたら「つづきから」に「クリア後のデータ」が増える（#1228）。勝敗は問わず、流す前は開かない。
 // 恋人が2人以上なら、スタッフロールの後に修羅場→一人ずつの話し直しを読んでからタイトルへ（IR32）。途中のLOAD・旧保存も確かめる。
 // 締め（初回のスタッフロールの直後か、話し直しを全部読んだ後）と見直しの後にはリザルト（#2902）を一度出す。
@@ -364,6 +364,34 @@ await suite("staff-roll", async check => {
   }, { pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: dt("vt-title-new"),
     viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
 
+  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 780, height: 781 }]) {
+    await check(`portrait-credit-pages-fit-${viewport.width}`, async page => {
+      await seed(page, { seen: true });
+      await page.evaluate(async () => {
+        const { playStaffRoll } = await import("./js/scenes/staff-roll.js");
+        void playStaffRoll();
+      });
+      const pages = page.locator('#stage[data-portrait-scene="ending"] .staff-roll[data-mode="pages"]');
+      const result = await pages.evaluate(async host => {
+        await new Promise(requestAnimationFrame);
+        await document.fonts.ready;
+        const frame = host.getBoundingClientRect();
+        const skip = host.querySelector(".staff-roll-skip").getBoundingClientRect();
+        return {
+          pages: host.querySelectorAll(".staff-roll-music").length,
+          outside: [...host.querySelectorAll("section, p, h1")].filter(node => {
+            const r = node.getBoundingClientRect();
+            return r.left < frame.left - 1 || r.right > frame.right + 1 || r.top < frame.top - 1
+              || r.bottom > skip.top + 1 || node.scrollWidth > node.clientWidth + 1;
+          }).map(node => node.textContent.slice(0, 48)),
+        };
+      });
+      assert(result.pages > 1, "Long credits use multiple pages when motion is reduced");
+      assert.deepEqual(result.outside, []);
+    }, { pageEntry: `${baseURL}?look=vertical&verticalOnly=1`, pageReadySelector: dt("vt-title-new"),
+      viewport, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  }
+
   await check("first-roll-ignores-keys-and-clicks-until-it-ends", async page => {
     await seed(page);
     const started = await page.evaluate(async () => {
@@ -384,7 +412,7 @@ await suite("staff-roll", async check => {
     assert.deepEqual(await page.locator(".staff-roll-song-credit").allTextContents(),
       ["作曲 秋山裕和（H/MIX GALLERY）", "作曲 shimtone（OpenTracks）", "作曲 オオヒラセイジ（OpenTracks）", "作曲 Napi（M-ART）",
         "作曲 魔王魂（魔王魂）", "作曲 魔王魂（魔王魂）", "作曲 魔王魂（魔王魂）", "作曲 甘茶（甘茶の音楽工房）",
-        "作曲 Kevin MacLeod（incompetech.com・CC BY 4.0）",
+        "作曲 Kevin MacLeod（incompetech.com・CC BY 4.0）", "音楽：BGMer – https://bgmer.net/",
         ...["Eldritch Grim", "Aureolus_Omicron", "congusbongus", "TAD", "controllerhead", "yd", "Kistol", "northivanastan", "Bobjt", "Aureolus_Omicron",
             "omfgdude", "Umplix", "Kistol", "MintoDog", "yd", "Spring Spring", "Centurion_of_war", "tebruno99", "Pro Sensory"]
           .map(name => `作曲 ${name}（OpenGameArt・CC0）`)]);
@@ -405,10 +433,24 @@ await suite("staff-roll", async check => {
     assert(!text.includes("Shared Discovery") && !text.includes("Aiming groove"), "Owner-made Suno tracks stay off the third-party list until the owner decides");
     assert.deepEqual(await page.locator(".staff-roll-sound-trpg p").allTextContents(),
       ["効果音（TRPG）：Kenney – Casino Audio / RPG Audio / Music Jingles（CC0） – https://kenney.nl/"]);
-    // #3726 B-9: 同梱している書体と BudouX のライセンス（ライセンス文は配布物に同梱）。
+    const firebrand = page.locator(".staff-roll-song").filter({ hasText: "Firebrand" });
+    assert.match(await firebrand.textContent(), /Kevin MacLeod.*creativecommons\.org\/licenses\/by\/4\.0\/.*抜粋.*ループ.*音量.*USUAN1100830/);
+    assert(text.includes("EMGコール"));
+    for (const name of ["oresamp", "Mullnet", "DJ_SoMaR", "RutgerMuller", "AmberdeMeillon", "3bagbrew",
+      "Joseph SARDIN", "Kenney – UI Audio", "Fupi「Win Jingle」", "VSCO 2 Community Edition", "Virtuosity Drums",
+      "Kyutai", "KevinAHM", "Cosette：Expresso", "Jean：EARS", "Javert", "CC BY-NC 4.0", "Created with Grok"])
+      assert(text.includes(name), name + " is credited");
+    const dj = (await page.locator(".staff-roll-dj").allTextContents()).join("");
+    for (const title of ["Funky House", "Sewer Nightclub", "Magpie", "Trance City", "Chronos", "Goodnightmare",
+      "Shenzhen Nightlife", "Espelhar", "Synthwave House", "Housecopter", "Straight & Ruff", "Technomania 101",
+      "Disco Boogie", "Electro Swing", "Dawn of Hope", "Sky Trance", "Keep On Movin'"]) assert(dj.includes(`「${title}」`), title);
+    // #3726 B-9: 同梱している書体・BudouX・QRコードのライセンス。
     assert.deepEqual(await page.locator(".staff-roll-licenses p").allTextContents(),
       ["フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
-        "日本語の改行：BudouX（Google LLC） – Apache License 2.0"]);
+        "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
+        "日本語の改行：BudouX（Google LLC） – Apache License 2.0",
+        "復旧カードのQRコード生成：uqr（Project Nayuki・Anthony Fu） – MIT License",
+        "復旧カードのQRコード読取：jsQR – Apache License 2.0"]);
     for (const key of ["Escape", "Enter", " "]) await page.keyboard.press(key);
     await page.locator(dt("staff-roll")).click({ position: { x: 640, y: 360 } });
     await page.waitForTimeout(1500);

@@ -75,7 +75,7 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
   // RLS10⑥（VOL21 第3弾）: 窓際の常連の誕生日に、ラテにろうそく一本。
   ch3_mukai_birthday: { file: "ch3_mukai", label: "ろうそく一本", location: "mukai", bg: "bg_mukai_shop",
     after: ["ch3_mukai_intro"] },
-  // RLS10⑥（VOL21 第3弾）: 綾取が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。
+  // RLS10⑥（VOL21 第3弾）: 洞吹が煙幕の吸わない連れのために豆を買いに来て、ムカイさんに名前を伏せて選ばされる。
   ch3_mukai_ayatori_beans: { file: "ch3_mukai", label: "名前を伏せた豆", location: "mukai", bg: "bg_mukai_shop",
     after: ["ch3_ayatori_mukai_visit"] },
   // RLS10⑥（VOL21 第4便）: 入口の黒板のシーシャの欄。味が言えなくても、店のこと（炭と座る時間）なら書ける。味が戻る前だけ。
@@ -127,7 +127,7 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
   // mukaiの二日目の後。台本は大会に触れないので、大会後は ch3-aftermath-progress.js の寄り道から同じ既読で読む。好感度は動かさない。
   ch3_mukai_yoru_playlist: { file: "ch3_mukai", label: "昼の曲順", location: "mukai", bg: "bg_mukai_shop",
     met: ["yoru"], after: ["ch3_mukai_intro"], host: "yoru" },
-  // RLS10: はじめと綾取の友情。煙幕の初訪問の後、東京育ちでも今は福岡の人の綾取と、東京のお客さん同士になる。
+  // RLS10: はじめと洞吹の友情。煙幕の初訪問の後、東京育ちでも今は福岡の人の洞吹と、東京のお客さん同士になる。
   ch3_ayatori_bakery: { file: "ch3_rivals", label: "パン屋の紙袋", location: "煙幕", bg: "bg_yohaku_shop",
     after: ["ch3_ayatori_first"] },
   // RLS10⑥（VOL21 第2弾）: 福岡の店のバイトの子から初めての配合が届く。パン屋の紙袋の後、大会前に一度。
@@ -136,10 +136,10 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
   // RLS10⑥（VOL21 第3弾）: 間借りの店を貸した人の父（昔の乾物屋）が見回りに来る。白紙の札に「昼の乾物屋」。
   ch3_ayatori_owner_visit: { file: "ch3_rivals", label: "乾物屋の昼", location: "煙幕", bg: "bg_yohaku_shop",
     after: ["ch3_ayatori_first"] },
-  // RLS10⑥（VOL21 第3弾）: 声のかすれた綾取の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。
+  // RLS10⑥（VOL21 第3弾）: 声のかすれた洞吹の代わりに、はじめが注文を聞く。大げさな噂は自信がない日に書く。
   ch3_ayatori_hoarse: { file: "ch3_rivals", label: "かすれ声の夜", location: "煙幕", bg: "bg_yohaku_shop",
     after: ["ch3_ayatori_first"] },
-  // 綾取とましろの過去。ましろ側はレモンケーキの客を見た煙幕の初訪問後、綾取側はmukaiへ客として来た後。
+  // 洞吹とましろの過去。ましろ側はレモンケーキの客を見た煙幕の初訪問後、洞吹側はmukaiへ客として来た後。
   ch3_ayatori_mashiro_tea_tin: { file: "ch3_saku_mashiro", label: "茶缶の半分", location: "mukai", bg: "bg_mukai_shop",
     after: ["ch3_ayatori_first"] },
   ch3_ayatori_mashiro_soon_back: { file: "ch3_saku_mashiro", label: "すぐ戻るの嘘", location: "煙幕", bg: "bg_yohaku_shop",
@@ -151,7 +151,7 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
     after: ["ch3_mukai_intro"] },
   ch3_mashiro_mukai_shelf_tags: { file: "ch3_mashiro", label: "棚の札", location: "mukai", bg: "bg_mukai_shop",
     after: ["ch3_mashiro_mukai_syrup_shelf"] },
-  // 綾取とLIMEを交換する（#2028）。助言の後、煙幕への再訪で♥1になってから。後日談の片づけで返事の欄を回収する。
+  // 洞吹とLIMEを交換する（#2028）。助言の後、煙幕への再訪で♥1になってから。後日談の片づけで返事の欄を回収する。
   ch3_ayatori_lime: { file: "ch3_rivals", label: "返事の欄", location: "煙幕", bg: "bg_yohaku_shop",
     after: ["ch3_ayatori_advice"], heart: { ayatori: 1 } },
   // スティーブとLIMEを交換する（#2028）。客として来るmukaiで、♥2になってから（mukaiの店番の通い1回で♥1なので一段上）。
@@ -177,6 +177,10 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
   // 版3の日常ループでは大会までに読む枠が無いので、実際は大会後の寄り道（ch3-aftermath-progress.js）から読む。
   ch3_volk_lime: { file: "ch3_volk", label: "持ってきたメモ", location: "鉄の煙", bg: "bg_volk_shop",
     met: ["volk"], heart: { volk: 2 } },
+  // RDP01（2026-12-19）: ナイトサイドを作った理由。初来店の「長い話だ。また今度にする」の続き。LIME交換の後（♥3）。
+  // 台本は大会に触れないので、大会後は ch3-aftermath-progress.js の寄り道から同じ既読で読む。締めくくりの条件には入れない。
+  ch3_volk_nightside: { file: "ch3_volk", label: "昼の写真", location: "鉄の煙", bg: "bg_volk_shop",
+    met: ["volk"], heart: { volk: 3 }, after: ["ch3_volk_lime"] },
   // 好感度補充（A02–A04）。LIME交換のあと、煙幕への再訪で♥2〜4を順に読む。締めくくりの条件。
   ch3_ayatori_missed: { file: "ch3_rivals", label: "外れた予想", location: "煙幕",
     after: ["ch3_ayatori_lime"], heart: { ayatori: 2 } },
@@ -192,6 +196,10 @@ export const CH3_OPTIONAL_SCENES = Object.freeze({
     met: ["steve"], heart: { steve: 1 }, after: ["ch3_steve_low_heat"], host: "steve" },
   ch3_steve_empty_seat: { file: "ch3_rivals", label: "空の席の秒数", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["steve"], heart: { steve: 3 }, after: ["ch3_steve_two_timers"], host: "steve" },
+  // RDP02（2026-12-19）: 低温の原点とアメリカの家。父の小包と「蓋を開けるな」。本編の低温の話の「実家は、テキサスの
+  // バーベキュー屋だ」の続き。空の席の後（♥3）。締めくくり（daily/bonds.js）の条件には入れない。
+  ch3_steve_smokehouse: { file: "ch3_rivals", label: "蓋を開けるな", location: "Smoke & Glory", bg: "bg_steve_shop",
+    met: ["steve"], heart: { steve: 3 }, after: ["ch3_steve_empty_seat"], host: "steve" },
   ch3_steve_tongs: { file: "ch3_rivals", label: "トングの手前", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["steve"], heart: { steve: 4 }, after: ["ch3_steve_empty_seat"], host: "steve" },
   // 好感度補充（A32）。トングの手前のあと、タイマーを伏せて顔を見る練習（♥4）。
@@ -218,9 +226,9 @@ export const CH3_STORY_DIALOGUE_FILES = Object.freeze({
   ch3_mukai: ["ch3_cigarman_rumor", "ch3_cigarman_shadow", "ch3_mukai_latte_cat", "ch3_mukai_no_hat", "ch3_cigarman_trace", "ch3_mukai_yoru_playlist",
     "ch3_mukai_scale_coffee", "ch3_mukai_tetsuko",
     "ch3_mukai_sign_bulb", "ch3_mukai_breaker", "ch3_mukai_wrong_beans", "ch3_mukai_birthday", "ch3_mukai_ayatori_beans", "ch3_mukai_chalkboard"],
-  // 綾取・スティーブの締めくくり（#2028）は寄り道ではなく、煙幕・Smoke & Glory を訪ねた時の「〜に呼ばれる」から
+  // 洞吹・スティーブの締めくくり（#2028）は寄り道ではなく、煙幕・Smoke & Glory を訪ねた時の「〜に呼ばれる」から
   // （daily/bonds.js の条件。版3は ch3-tokyo-daily.js、優勝の翌日は ch3-aftermath.js、旧行程は ch3.js の場面カード）。
-  ch3_rivals: ["ch3_emil_workshop", "ch3_ayatori_bakery", "ch3_ayatori_parcel", "ch3_ayatori_owner_visit", "ch3_ayatori_hoarse", "ch3_ayatori_lime", "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply", "ch3_ayatori_bond_finale", "ch3_steve_lime", "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_tongs", "ch3_steve_watch", "ch3_steve_bond_finale"],
+  ch3_rivals: ["ch3_emil_workshop", "ch3_ayatori_bakery", "ch3_ayatori_parcel", "ch3_ayatori_owner_visit", "ch3_ayatori_hoarse", "ch3_ayatori_lime", "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply", "ch3_ayatori_bond_finale", "ch3_steve_lime", "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_smokehouse", "ch3_steve_tongs", "ch3_steve_watch", "ch3_steve_bond_finale"],
   // ♥3の質問と締めくくりは寄り道ではなく、場面カードの「ましろちゃんと話す」から（daily/bonds.js の条件）。
   ch3_mashiro: ["ch3_mashiro_play_1", "ch3_mashiro_play_2", "ch3_mashiro_play_3", "ch3_mashiro_practice",
     "ch3_mashiro_black_tea", "ch3_mashiro_timer_side", "ch3_mashiro_cup_warm", "ch3_mashiro_glass_cloth",
@@ -236,8 +244,8 @@ export const CH3_STORY_DIALOGUE_FILES = Object.freeze({
   ch3_saku_mashiro: ["ch3_ayatori_mashiro_tea_tin", "ch3_ayatori_mashiro_soon_back"],
   hiyori: ["hiyori_tokyo_contact"],
   ch3_tsumugi: ["ch3_tsumugi_slump"],
-  // ヴォルクの締めくくり（#2028）も寄り道ではなく、鉄の煙を訪ねた時の「ヴォルクに呼ばれる」から（綾取・スティーブと同じ）。
-  ch3_volk: ["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth", "ch3_volk_lime", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_volk_bond_finale",
+  // ヴォルクの締めくくり（#2028）も寄り道ではなく、鉄の煙を訪ねた時の「ヴォルクに呼ばれる」から（洞吹・スティーブと同じ）。
+  ch3_volk: ["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth", "ch3_volk_lime", "ch3_volk_nightside", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_volk_bond_finale",
     "ch3_rival_volk_steve_greeting", "ch3_rival_volk_steve_seat"],
   // 返事の場面は告白の選択肢の next_id で入る（ch3_read_confession_mashiro は返事まで読んだ時だけ立つ）。
   confession: ["confession_mashiro", "confession_mashiro_accept", "confession_mashiro_reject"],

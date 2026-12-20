@@ -276,9 +276,9 @@ const inkOn = (page, selector) => page.locator(selector).first().evaluate((node)
     inside: r.left >= stage.left - 1 && r.right <= stage.right + 1 };
 });
 /** 暗い面の上の明るい文字（または金の札の上の濃い文字）で、紙の絵を使っていない。 */
-function assertReadable(part, label, { gold = false } = {}) {
-  assert(!/ui\/paper/.test(part.art), `${label}: 紙の絵を使わない`);
-  if (gold) assert(lum(part.face) > .55 && lum(part.ink) < .3, `${label}: 金の札に濃い文字 ${JSON.stringify(part)}`);
+function assertReadable(part, label, { gold = false, pale = false } = {}) {
+  assert(!/ui\/paper/.test(part.art), `${label}: 旧い紙の絵を使わない`);
+  if (gold || pale) assert(lum(part.face) > .55 && lum(part.ink) < .3, `${label}: 明るい面に濃い文字 ${JSON.stringify(part)}`);
   else assert(lum(part.face) < .32 && lum(part.ink) > .58, `${label}: 暗い面に明るい文字 ${JSON.stringify(part)}`);
 }
 
@@ -302,12 +302,14 @@ async function readUntil(page, selector) {
   await page.locator(selector).waitFor();
   await page.waitForTimeout(500);
 }
+const AXE_GUIDE = `.axe-bar-menu ${t("venue-host-maki")}`;
+const AXE_LINE = `${AXE_GUIDE} ${t("venue-host-line")}`;
 const openAxeBar = async (page) => {
   await seedDaily(page);
   // 10投の難しさ（#3779）: 初級をクリア済みにして、押せる段（初級・中級）と閉じた段（上級）を並べる
   await page.evaluate(() => { const s = window.lookMore.core.state; s.growth = { ...(s.growth || {}), playTiers: { axe: { cleared: ["easy"] } } }; });
   await page.evaluate(async () => { window.lookMore.left = false; void (await import("./js/daily/axe-bar.js")).visitAxeBar().then(() => { window.lookMore.left = true; }); });
-  await readUntil(page, t("axe-bar-menu"));
+  await readUntil(page, AXE_GUIDE);
 };
 const openDjClub = async (page) => {
   await seedDaily(page, { chapter: 3 });
@@ -360,21 +362,30 @@ async function leftovers(page) {
   assert.equal(await page.evaluate(() => window.lookMore.menuPressed), true, "大会の MENU を押せる");
   await page.evaluate(() => { const hud = document.getElementById("hud"); hud.replaceChildren(); hud.classList.remove("show"); });
 
-  // 斧投げBar: 店の人の一言は夜紫の札。選んでいる部門は金の札。
+  // #5506 で斧投げBarは従来の汎用案内札からマキの専用タイトルへ。
+  // マキの吹き出しは明るい色、名札と案内ボタンは夜紫。タイトルから部門操作まで同じ実来店で測る。
   await openAxeBar(page);
-  assertReadable(await inkOn(page, ".axe-bar-menu .venue-host-copy p"), "斧投げBarの店の人の一言");
-  assertReadable(await inkOn(page, ".axe-bar-menu .venue-host-copy strong"), "斧投げBarの店の人の名前");
+  const axeLine = page.locator(AXE_LINE);
+  const welcome = await axeLine.innerText();
+  assert(welcome.trim(), "マキの最初の案内がある");
+  assertReadable(await inkOn(page, AXE_LINE), "斧投げBarのマキの一言", { pale: true });
+  assertReadable(await inkOn(page, `${AXE_GUIDE} strong`), "斧投げBarのマキの名前");
+  assertReadable(await inkOn(page, `${AXE_GUIDE} .ar-next`), "マキに聞く札");
+  await press(page, page.locator(AXE_GUIDE));
+  await axeLine.filter({ hasText: /レッスンは無料/ }).waitFor();
+  assert.notEqual(await axeLine.innerText(), welcome, "マキを押すと案内の一言が変わる");
   assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-division-label"), "部門の見出し");
   assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-division-note"), "部門の説明");
   assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-lesson"), "教わるの札");
   assertReadable(await inkOn(page, '.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"]'), "選んでいる部門", { gold: true });
   assertReadable(await inkOn(page, '.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="false"]:not(:disabled)'), "選んでいない部門");
-  assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled .axe-bar-tier-lock"), "閉じた段の開き方");
-  assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-tier-line"), "段の記録の一行");
   const other = page.locator('.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="false"]:not(:disabled)').first();
   const label = await other.textContent();
   await press(page, other);
   assert.equal(await page.locator('.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"]').textContent(), label, "部門を選び直せる");
+  await press(page, page.locator(".axe-bar-menu .axe-bar-history summary"));
+  await page.locator(t("axe-bar-tier-line")).waitFor();
+  assertReadable(await inkOn(page, ".axe-bar-menu .axe-bar-tier-line"), "開いた段の記録の一行");
   await press(page, page.locator(t("axe-bar-back")));
   await page.waitForFunction(() => window.lookMore.left, null, { timeout: 15000 });
 
@@ -412,14 +423,14 @@ async function leftovers(page) {
   assertReadable(await inkOn(page, "#modal .keepsake-card span"), "思い出の品の札");
 }
 
-const AXE_PARTS = [[".axe-bar-menu .venue-host", [""]], [".axe-bar-menu .venue-host-copy small", [""]], [".axe-bar-menu .venue-host-copy strong", [""]], [".axe-bar-menu .venue-host-copy p", [""]],
+const AXE_PARTS = [[AXE_GUIDE, [""]], [`${AXE_GUIDE} .ar-speech`, [""]], [`${AXE_GUIDE} strong`, [""]], [AXE_LINE, [""]], [`${AXE_GUIDE} .ar-next`, [""]],
   [".axe-bar-menu .axe-bar-lesson", [""]], [".axe-bar-menu .axe-bar-division-label", [""]], [".axe-bar-menu .axe-bar-division-note", [""]],
   ['.axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"]', [""]], [".axe-bar-menu .axe-bar-divisions .axe-bar-tier:disabled", [""]],
-  [".axe-bar-menu .axe-bar-tier-lock", [""]], [".axe-bar-menu .axe-bar-tier-line", [""]], [".axe-bar-menu .axe-bar-records", [""]]];
+  [".axe-bar-menu .axe-bar-tier-line", [""]], [".axe-bar-menu .axe-bar-records", [""]]];
 const CLEAR_PARTS = [["#screen .end-screen.clear .end-actions .btn.primary", [""]], ['#screen .end-screen.clear [data-test="end-title"]', [""]]];
 const RESULT_PARTS = [[".result-panel", ALL], [".result-title", [""]], [".result-label", [""]], [".result-hero-value", [""]], [".result-value", [""]], [".result-grid", [""]], [".result-next", [""]]];
 const STATUS_PARTS = [["#modal .st-tab.on", [""]], ["#modal .st-tab:not(.on)", [""]]];
-const LEFTOVERS = [[openTournamentMenu, [["#hud .ch2-tournament-vn-menu .btn", [""]]], "#hud .ch2-tournament-vn-menu .btn"], [openAxeBar, AXE_PARTS, ".axe-bar-menu .venue-host"], [openClear, CLEAR_PARTS, '#screen .end-screen.clear [data-test="end-title"]'],
+const LEFTOVERS = [[openTournamentMenu, [["#hud .ch2-tournament-vn-menu .btn", [""]]], "#hud .ch2-tournament-vn-menu .btn"], [openAxeBar, AXE_PARTS, ".axe-bar-menu .axe-bar-division-label"], [openClear, CLEAR_PARTS, '#screen .end-screen.clear [data-test="end-title"]'],
   [openResult, RESULT_PARTS, ".result-panel"], [openStatus, STATUS_PARTS, "#modal .st-tab:not(.on)"]];
 
 await suite("look-neo-more", async (check) => {

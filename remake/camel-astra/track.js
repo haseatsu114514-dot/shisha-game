@@ -7,7 +7,7 @@ const W = 390;
 const PHOTO_LINE = 278;
 export const HOME_STRETCH = 60;
 // プレイヤーの時計・採点とは別に、ゴールカメラの再生時間だけを進める。
-export const PHOTO = { threshold: 2.5, shutter: 1.72, reveal: 2.06, end: 3.54 };
+export const PHOTO = { threshold: 2.5, replayThreshold: 5, skipDuration: 1.2, shutter: 1.72, reveal: 2.06, end: 3.54 };
 const tau = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const mod = (x, n) => ((x % n) + n) % n;
@@ -188,6 +188,18 @@ export function duelLanes(s, pairIndex, focus) {
 export function finishLanes(s) {
   const [winner, second] = s.order;
   return s.photo.lanes.filter((r) => r.id === winner || (r.id === second && s.length - r.distance < PHOTO.threshold));
+}
+
+// 写真判定リプレイを流すのは、自分の着順を決めた相手との着差が接戦の範囲の時だけ（#5470）。
+// 着差はゴール速度（約21〜24m/s）で約0.21〜0.24秒差にあたる 5m。大差の時は通常の画面のまま結果へ進む。
+export function closeFinish(s) {
+  return Number.isFinite(s?.margin) && Math.abs(s.margin) <= PHOTO.replayThreshold;
+}
+
+// リプレイを流す条件は接戦に限らない: 自分が1着なら独走でも、最後のひと伸びをスローで見せる（#5558）。
+// 写真判定そのものの対象（closeFinish）は変えず、見せ方だけを広げる。
+export function slowFinish(s) {
+  return closeFinish(s) || !!s?.won;
 }
 
 // 接戦の最後の数十cmを引き延ばす。先頭が線に触れる瞬間だけが計時の基準。
@@ -381,7 +393,9 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   // 半透明になる2頭には1枚の小さな描画面を使い回す。
   const layer = document.createElement("canvas");
   const shade = layer.getContext("2d");
-  const car = createCar(assets);
+  const suv = new Image();
+  suv.src = assets("suv.webp");
+  const car = createCar(suv);
   const convoy = createConvoy();
   const markers = ["#ff5448", "#37e6cd", "#669eff", "#d488ff"].map(createMarker);
   const trees = tile(900, 110, palms),
@@ -396,7 +410,9 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     asphalt,
     track,
     vignette;
+  let introFrame = null;
   function resize() {
+    introFrame = null;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
     const scale = Math.min(2, (devicePixelRatio * rect.width) / W);
@@ -417,6 +433,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     asphalt = c.createLinearGradient(0, 0, 0, h * 0.18);
     ["#964333", "#633140", "#412035", "#201c32"].forEach((v, i) => asphalt.addColorStop(i / 3, v));
   }
+  canvas.addEventListener("contextrestored", resize);
   resize();
   function photoFinish(s, elapsed, reduced) {
     const { lanes, scale, t, line, crossed } = finishView(s, h * 0.68, elapsed, reduced);
@@ -490,7 +507,12 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
   }
   function draw(s, dt, voice, reduced, finishTime, intro) {
     if (!h) return;
-    if (s.done) return photoFinish(s, finishTime, reduced);
+    // カットイン中は数える数字だけが DOM 上で変わる。停止中の走路を毎フレーム塗り直さず、
+    // 遅れて届く空・車とリサイズは反映する。ラクダが現れるフレームからは通常どおり描く。
+    const still = intro && !s.t;
+    if (still && introFrame?.race === s && introFrame.reduced === reduced) return;
+    introFrame = null;
+    if (s.done && slowFinish(s)) return photoFinish(s, finishTime, reduced);
     const d = s.distance;
     if (!s.t) {
       zoom = 0;
@@ -719,6 +741,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
         c.fillRect(x, h * (0.22 + mod(i * 0.618, 0.5)), 66, (i % 3) + 1);
       }
     }
+    if (still && sky.complete && suv.complete) introFrame = { race: s, reduced };
   }
   return {
     resize,

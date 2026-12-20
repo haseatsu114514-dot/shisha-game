@@ -452,9 +452,11 @@ try {
     assert.match(gmCard.art, /costumes\/ordinary-cup\/hiyori_oru\.webp$/);
     assert.equal(incarnation.cards[0].front, "はじめ"); assert.equal(incarnation.cards[0].back, pc.name); assert.equal(incarnation.cards[0].title, pc.title);
     assert.match(incarnation.cards[0].art, /costumes\/ordinary-cup\/hajime_/, "The role side wears the costume art");
-    // この配役のリーフはフードで毛先が覆われており、髪のすき間に台紙がない。
-    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, false, false],
-      "Clip the apprentice and Pippin, leaving Leaf's hood intact");
+    // この配役のつむぎはネル（2026-12-19 TSG39 でリーフ→ミモザ、TSG43 で傘の預かり番ネルに替えた）。衣装の絵はまだ無く（#5690）、切り抜きのない「衣装未収録」の札になる。
+    assert.deepEqual(incarnation.cards.map(card => card.clip?.startsWith("polygon(evenodd,")), [true, true, undefined, false],
+      "Clip the apprentice and Pippin; Nel has no costume art yet");
+    assert.deepEqual([incarnation.cards[2].front, incarnation.cards[2].back, incarnation.cards[2].art], ["つむぎ", "ネル", ""],
+      "Tsumugi's Nel card shows the missing-costume placeholder");
     assert.equal(incarnation.hidden, "true"); assert.equal(incarnation.pointer, "none", "The staging never blocks the table");
     assert.equal(incarnation.place, "ゲームマスター ひより", "The story is told by the game master");
     // 物語の中: 語りは立ち絵も印もなく「ゲームマスター」、座席の帯は隠れる。
@@ -853,8 +855,9 @@ try {
   await run("library-picture-book-reread", {}, {}, async page => {
     const overlay = page.locator('[data-test="trpg-picturebook"]');
     const number = page.locator('[data-test="trpg-picturebook-number"]');
+    // 荊姫の本（thorn-princess）とその汎用版（regular-mail）の絵本は、絵が届いてから足す（TSG38・#5690）
     const books = [
-      "regular-harbor", "regular-mail", "ordinary-cup", "shark-last-order", "leaf-mail",
+      "regular-harbor", "ordinary-cup", "shark-last-order",
       "apple-thief", "moonflower-encore", "purikura-hero", "mist-kingdom",
     ];
     const shelfUrl = page.url();

@@ -3,6 +3,7 @@
 import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { el, yen } from "../core/util.js";
 import { bgUrl, sceneBg, faceIconUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { showScreen, setBg, retire, uiArtReady, storeLogosReady, imageReady, toast, withSceneLoading } from "../core/ui.js";
 import { cueTransition } from "../core/transitions.js";
 import { trainRide } from "../core/scene-motions.js";
@@ -14,7 +15,7 @@ import { SE } from "../core/audio.js";
 import { allSpots, SPOT_PREVIEW, isUnlocked, hasNewEvent, spotDetailLabel, hasChapterTwoVisitContinuation } from "./spots.js";
 import { updateHud } from "./hud.js";
 import { mountReel } from "./reel.js";
-import { isRainy, tomorrowForecast } from "./weather.js";
+import { isRainy, tomorrowForecast, weatherOf } from "./weather.js";
 // 行き先の人物の立ち絵を、地図を見ている間に読んでおく（入店直後の「場面を準備しています…」を減らす・LD05）
 import { portraitInfo } from "../core/data.js";
 import { spotVisible, spotAvailability, freeGuide as isFreeGuide } from "./spot-access.js";
@@ -23,7 +24,7 @@ import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { newlyRevealedSpots, startSpotReveal, spotRevealNotice } from "./map-reveals.js";
 import { createMapFacilityIcon, hasFacilityIcon, FACILITY_SHEET } from "./facility-icons.js";
 import { STATION_FARE, WALK_HOME_STAMINA, stationDestinations, prepareStationTrip, stationArrival } from "./station-travel.js";
-import { tallMapUrl, otherTimeMapUrl } from "./map-art.js";
+import { tallMapUrl, otherTimeMapUrl, osuStationMapFile } from "./map-art.js";
 
 const DESTINATION_TYPES = {
   rest: "home", kannon: "temple", c_station: "shisha", ch2_c_station: "shisha", shishark: "shisha",
@@ -53,9 +54,9 @@ function destinationType(spot, locked, known) {
 }
 
 /** 未面識の相手は共通の人影。画像URL・名前・DOM属性にも正体を出さない。 */
-function peopleRow(people) {
+function peopleRow(people, label) {
   if (!people.length) return null;
-  return el("span.pin-people", { "aria-label": `在店：${people.map(p => p.name).join("、")}` }, people.map(person => {
+  return el("span.pin-people", { "aria-label": label }, people.map(person => {
     const face = person.known && faceIconUrl(person.id);
     return face ? el("img.pin-person", { src: face, alt: person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" } })
       : el("span.pin-person.pin-unknown", { role: "img", "aria-label": person.name, title: person.name, dataset: { personRole: person.role, personId: person.known ? person.id : "" }, html:
@@ -154,7 +155,12 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
-  const url = backgroundOf(regionOf(opts)) || bgUrl(`bg_osu_map_${timeOfDay()}`);
+  const region = regionOf(opts);
+  const time = timeOfDay();
+  const originalUrl = backgroundOf(region) || bgUrl(`bg_osu_map_${time}`);
+  const stationMap = portraitOnly() && state.chapter === 1 && (!region || region.id === "home")
+    ? osuStationMapFile(originalUrl, time, weatherOf()) : "";
+  const url = stationMap ? imgFileUrl(stationMap) : originalUrl;
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
@@ -657,7 +663,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       const guideCls = guide ? (guide.pin === s.id ? ".guide" : ".guided-off") : "";
       // 縦画面の店カードも、配達・店持ちを反映した同じ料金を読む。
       const cost = s.cost && !freeGuide(s) ? s.cost : 0;
-      const speech = `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${people.length ? `・在店：${people.map(p => p.name).join("、")}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
+      const peopleLabel = (list) => `${s.peopleLabel || "在店"}：${list.map(p => p.name).join("、")}`;
+      const pinLabel = (present) => `${pinSpeech(s, locked, caption)}${s.playCost ? `・プレイ ${yen(s.playCost)}・記録閲覧無料` : cost ? `・利用料 ${yen(cost)}` : ""}${status ? `（${status}）` : ""}${objective ? `・${objective.label}` : ""}${hidane > 0 ? `・火種 ${hidane}・内省で灯せる` : badge ? "・新しいイベント" : ""}${present.length ? `・${peopleLabel(present)}` : ""}${lessons.length ? `・授業「${lessons.map((l) => l.name).join("」「")}」を相談できる` : ""}`;
       const challenge = allowBattle && !guide && !locked ? charId => {
         if (moving || revealing || state !== owner || root.classList.contains("done")) return;
         interruptMap({ battle: charId, background: s.preview || s.bg });
@@ -675,7 +682,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
           badge: badge?.textContent || "", hidane: !!badge?.classList.contains("hidane-badge"),
           lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
-          speech: people.length ? speech.replace(`在店：${people.map(p => p.name).join("、")}`, `在店：${residents.map(p => p.name).join("、")}`) : speech,
+          speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
           hidden: reveals.includes(s.id), challenge,
           activate: () => selected === s && av.ok ? go(s) : select(s),
@@ -714,7 +721,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
-        "aria-label": speech,
+        "aria-label": pinLabel(people),
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
         el("div.pin-visual", [
@@ -724,7 +731,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
             el("div.ico", [facility || logo || (locked || !known && s.unknownLabel
               ? el("span", { text: "？" }) : pinSymbol(s))]),
           ]),
-          peopleRow(people),
+          peopleRow(people, peopleLabel(people)),
         ]),
         el("div.sub-label", { text: caption }),
         // 料金はピンに出さない（右下のプレビューの「料金」で確かめる・MAP05。読み上げの aria-label には残す）。

@@ -49,7 +49,7 @@ const noPromises = { ...save({ promised: [] }), visits: { naru: 8, adam: 1 }, af
 assert.equal(entry(noPromises, pin("naru")), null, "本編の対戦だけでは店の約束にならない");
 assert.equal(entry(noPromises, pin("adam")), null, "訪問数・♥だけでは解放しない");
 assert.equal(entry(save({ chapter: 2, promised: ["ageha"] }), pin("ch2_rei")), null);
-for (const id of ["ayatori", "steve", "volk", "sheikh", "master_hookah", "da_silva", "dr_charcoal"]) {
+for (const id of ["ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal"]) {
   const rival = pin("encounter", { people: [{ role: "guest", id, name: id }] });
   const s = save({ chapter: 5 });
   assert.equal(entry(s, rival), null);
@@ -57,6 +57,17 @@ for (const id of ["ayatori", "steve", "volk", "sheikh", "master_hookah", "da_sil
   assert.equal(entry(s, rival).charId, id);
   assert.equal(entry(s, rival).enabled, true);
   assert.equal(entry(s, { ...rival, people: [] }), null);
+}
+// 太陽は FESTA・中庭とも話し相手。過去に対戦した保存でも VS を出さない。
+for (const [chapter, spot] of [[4, "ch4_dubai_festa"], [5, "ch5_dubai_taiyo"]]) {
+  const s = save({ chapter, promised: ["da_silva"] });
+  const taiyo = { role: "guest", id: "da_silva", name: "太陽" };
+  s.met = { da_silva: true, sheikh: true };
+  s.flags._battle_chapter_wins = { da_silva: 4 };
+  assert.equal(entry(s, pin(spot, { people: [taiyo] })), null);
+  assert.equal(M.battleUnlocked(s, "da_silva"), false);
+  assert.equal(M.battleBeatenThisChapter(s, "da_silva"), false);
+  assert.equal(entry(s, pin(spot, { people: [taiyo, { id: "sheikh" }] })).charId, "sheikh");
 }
 const adam = entry(save({ promised: ["adam"] }), pin("adam"));
 assert.deepEqual({ charId: adam.charId, name: adam.name, enabled: adam.enabled, fresh: adam.fresh }, { charId: "adam", name: "アダム", enabled: true, fresh: true });

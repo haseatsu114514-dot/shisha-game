@@ -122,6 +122,8 @@ export async function runVerticalFloor({
       },
       loadRep: (id) => (discard ? 0 : floorRep(owner, id)),
       saveRep: (id, rep) => { if (!discard) pendingRep = { id, rep }; },
+      // 精算の表示（営業記録）にも、入金と同じ確定済みの手当を使う（#5647）
+      getAllowances,
       seenGuests: discard ? undefined : readGalleryProgress().floorGuests,
       // 登場カットインの名簿は、カットイン本体と同じキャラ定義（data/characters.json）。
       isKnownCutInGuest: (id) => !discard && !!DB.characters[id]?.intro_cutin && hasMetCharacter(owner, id),

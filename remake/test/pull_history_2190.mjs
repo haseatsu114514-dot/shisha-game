@@ -355,7 +355,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   assert.equal(h.metrics.results, 3);
   assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
   if (extra) {
-    assert.equal(restored.leaf.dmg, 1, "Only the real third care pull adds leaf damage");
+    assert.equal(restored.leaf.dmg, 13 / 16, "Only the real third care pull adds leaf damage");
     assert(restored.leaf.hp > 0);
     assert(model.isIdealTemperature(restored.pull.temp, before));
     assert(!model.isIdealTemperature(restored.pull.temp, after), "Later real leaf damage narrows the historical serving band");
@@ -428,7 +428,7 @@ for (const positions of [Array(5).fill(.82), [.82, .82, .17, .82, .82]]) {
   cs.holes = skippedFoilResult(); cs.pull = { temp: .60 };
   await h.run(cs, 1, positions, 0);
   assert.equal(cs.care.pulls, 5, "The existing five-pull limit is unchanged");
-  assert.equal(cs.leaf.dmg, 2, "Only pulls beyond Dobaj's safe three damage the leaf");
+  assert.equal(cs.leaf.dmg, 2 * 13 / 16, "Only pulls beyond Dobaj's safe three damage the leaf");
   assert(cs.care.temp - cs.care.startTemp <= .05, "Over-pulling or lowering first cannot increase the positive heat budget");
   const previous = cs.care.temp;
   await h.run(cs, 2, [.82], 0);

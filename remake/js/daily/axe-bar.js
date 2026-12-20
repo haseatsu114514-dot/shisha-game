@@ -8,6 +8,7 @@ import { el, yen } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
+import { guardCompletionCardInput } from "../chapters/completion-card-input.js";
 import { makiTitle } from "../axe-rush/title.js";
 import { addMoney, addStamina, earnStat } from "../core/stats.js";
 import { showHud } from "./hud.js";
@@ -17,15 +18,15 @@ import { DIVISIONS } from "../minigames/axe-model.js";
 import { axeBarDiscovered, axeBarSightingDue } from "../core/axe-bar-discovery.js";
 import { playAxeBarSighting } from "./axe-bar-discovery.js";
 import { playBgm, currentBgm } from "../core/audio.js";
-import { TIERS, TIER_LABEL, TIER_GAMES, TIER_RULE_LINE, PLAY_RULES, tierOpen, tierCleared, defaultTier, rememberTier, recordTierClear, tierLine, tierUnlockNote, syncPlayTiers } from "../core/play-tiers.js";
-import { AXE_TIER_DIVISION, axeTierClear, axeTierLock, axeTierBests } from "./axe-bar-tiers.js";
+import { TIERS, TIER_LABEL, tierOpen, tierCleared, defaultTier, rememberTier, recordTierClear, tierLine, tierUnlockNote, syncPlayTiers } from "../core/play-tiers.js";
+import { AXE_TIER_DIVISION, axeTierClear, axeTierBests } from "./axe-bar-tiers.js";
 import { gearOffer } from "../core/hobby-gear.js";
 import { arrivalsOff, arrivalGreeted, markArrival, leaveArrivalNote, readyArrivals, playArrival, playVenueTurn } from "./venue-arrivals.js";
 
 import { HOUSE_AXE, PERSONAL_AXES, bestOwnedAxe, ownsAxe, axeEffect } from "../minigames/axe-equipment.js";
 import { grantAward } from "../core/awards.js";
 
-const modes = { practice: "3投練習", league: "10投ゲーム（WATL式）" };
+const modes = { practice: "3投練習", league: "10投ゲーム" };
 let active = false;
 /** 通算の成績。投数・得点・ブル・キル・落下だけを足す（ランクの判定は best を読む growth.js と無関係）。 */
 function addCareer(records, result) {
@@ -36,9 +37,10 @@ function addCareer(records, result) {
 export const careerLine = career => !career?.throws ? "" : `通算 ${career.games}ゲーム · 平均 ${(career.points / career.throws).toFixed(2)}点/投 · ブル率 ${Math.round(career.bulls / career.throws * 100)}% · キル ${career.kills}/${career.calls} · 落下 ${career.drops}`;
 
 /**
- * 入店・記録閲覧・中断は無料。完走時だけ消費し、行動と保存はcalendarが確定する。
+ * 入店・記録閲覧・中断は無料。最初の完走で料金1回分と行動1つを使い、その夜は何度でも投げられる（MGX04・MGX05）。
+ * 行動と保存はcalendarが確定する。
  * メニューの前に、店主マキとのやり取りを読む（VAR01。daily/venue-arrivals.js）: 初めての来店は名乗るまで → 登場カットイン →
- * 決まりと案内、二度目からは来店のたびに一本（同じ夜に入り直した時は読まない）。投げ終えた後は、結果に合った締めの会話。
+ * 決まりと案内、二度目からは来店のたびに一本（同じ夜に入り直した時は読まない）。投げてから帰る時は、その夜の結果に合った締めの会話。
  */
 export function visitAxeBar(options = {}) {
   return withMinigameStyles("axe", options.signal, () => openAxeBar(options));
@@ -63,7 +65,10 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
   const observer = new MutationObserver(() => { if (!host.isConnected) cancel(); });
   observer.observe(layers.screen, { childList: true });
   const canPay = () => spendableMoney(owner) >= AXE_BAR.playCost;
-  const available = () => current() && owner.visitedDay.axe_bar !== day && canPay() && owner.stamina > 0;
+  // 1回の来店で行動1つと料金1回分（2026-12-19 オーナー「入る時に1行動・中は何度でも」「店の料金は残す・1回分だけ」）。
+  // 最初の完走で精算し、あとはお金や体力が減っていても、その夜は何度でも投げられる
+  let paid = false;
+  const available = () => current() && (paid || owner.visitedDay.axe_bar !== day && canPay() && owner.stamina > 0);
   try {
     refreshPlaceCue("axe_bar");
     await setBg(bgUrl(AXE_BAR.preview), { fast: true });
@@ -98,7 +103,12 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     // 段を知らない旧保存の実績を取り込んでから札を作る（core/play-tiers.js。何も無ければ書かない）
     syncPlayTiers(owner);
     let tier = defaultTier(owner, "axe");
-    const mode = await new Promise(resolve => {
+    // 会話・結果の確定を送った指の click が有料プレイに届かないよう、章クリア時と同じくメニュー上で押したボタンだけを受け付ける。
+    guardCompletionCardInput(host);
+    // 店のメニュー。投げ終えた後・中止した後も、ここへ戻ってくる（戻った時は「来たね」と迎え直さない）
+    let menuShown = false;
+    const chooseMode = () => new Promise(resolve => {
+      host.replaceChildren(); host.scrollTop = 0;
       host.hidden = false;
       let lessonOpen = false, gearOpen = false, picked = false;
       const pick = value => { if (!lessonOpen && !gearOpen && !picked) { picked = true; resolve(value); } };
@@ -107,11 +117,13 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // さっき話したばかりの夜は、挨拶を繰り返さずにメニューを渡す一言にする
       const played = Object.keys(records).length > 0;
       const menuLine = played ? "venue_maki_menu" : "venue_maki_menu_first";
-      const welcome = arrivalGreeted("axe_bar", owner) && DB.dialogues[menuLine] ? menuLine : played ? "venue_maki_return" : "venue_maki_greet";
-      const statusText = () => owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
+      const welcome = (menuShown || arrivalGreeted("axe_bar", owner)) && DB.dialogues[menuLine] ? menuLine : played ? "venue_maki_return" : "venue_maki_greet";
+      menuShown = true;
+      const statusText = () => paid ? "今夜は何度でも投げられる"
+        : owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
         : !canPay() ? `プレイには${yen(AXE_BAR.playCost)}必要。記録を見るだけなら無料。`
         : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。"
-        : `完走時のみ ${yen(AXE_BAR.playCost)}・体力${AXE_BAR.stamina}・1行動`;
+        : `${yen(AXE_BAR.playCost)}・1行動で、今夜は何度でも`;
       const status = el("p.sub-lead", { text: statusText() });
       const lesson = el("button.btn.ghost.axe-bar-lesson", { type: "button", text: "マキに教わる・無料1投", dataset: { test: "axe-bar-lesson" }, onclick: async () => {
         if (lessonOpen || gearOpen || picked || !current()) return;
@@ -128,7 +140,8 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           if (current() && host.isConnected) { host.hidden = false; host.inert = false; lesson.focus(); }
         }
       } });
-      // #3779 10投の難しさ: 段は部門そのもの（初級 レク・中級 アマ・上級 プロ。axe-bar-tiers.js）。閉じた段は押せず、開き方を札に出す。
+      // #3779 10投の難しさ: 段は部門そのもの（初級 レク・中級 アマ・上級 プロ。axe-bar-tiers.js）。閉じた段は押せない。
+      // 開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）。部門の名前（レク・アマ・プロ）も画面に出さない。
       // 既定は前に選んだ段（無ければ開いている中でいちばん上）。選び直しは覚えるだけで、保存は来店の確定（calendar）に任せる。
       const divisionNote = el("span.axe-bar-division-note", { dataset: { test: "axe-bar-division-note" } });
       // 10投の自己ベストは段ごと（#4195 M-35）。選んでいる段の記録を10投の札に出す。
@@ -142,13 +155,12 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           : plays ? `${TIER_LABEL[tier]}はまだ記録なし · ${plays}回プレイ` : "まだ記録なし";
       };
       const tierButtons = TIERS.map(id => {
-        const open = tierOpen(owner, "axe", id), d = DIVISIONS[AXE_TIER_DIVISION[id]], lock = open ? "" : axeTierLock(id);
-        return el("button.btn.ghost.small.axe-bar-tier", { type: "button", disabled: !open, title: lock || d.note,
+        const open = tierOpen(owner, "axe", id);
+        return el("button.btn.ghost.small.axe-bar-tier", { type: "button", disabled: !open, ...(open ? { title: DIVISIONS[AXE_TIER_DIVISION[id]].note } : {}),
           dataset: { test: "axe-bar-tier-" + id, tier: id, division: AXE_TIER_DIVISION[id], cleared: String(tierCleared(owner, "axe", id)) }, onclick: () => {
             if (picked || lessonOpen || gearOpen || !tierOpen(owner, "axe", id)) return;
             tier = id; rememberTier(owner, "axe", id); showTier();
-          } }, [el("span.axe-bar-tier-name", [el("b", { text: TIER_LABEL[id] }), " ", el("span", { text: d.name })]),
-          lock ? el("small.axe-bar-tier-lock", { text: lock, dataset: { test: "axe-bar-tier-lock-" + id } }) : null]);
+          } }, [el("span.axe-bar-tier-name", [el("b", { text: TIER_LABEL[id] })])]);
       });
       showTier();
       // Equipment has its own bounded view: keep the main venue's playable controls on screen.
@@ -198,16 +210,15 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const playButtons = Object.entries(modes).map(([id, label]) => el("button.big-choice", {
         disabled: !available(), dataset: { test: "axe-bar-" + id }, onclick: () => { if (available()) pick(id); },
       }, [el("b", { text: label }), id === "league" ? leagueBest
-        : el("small", { text: records[id] ? `練習の自己ベスト ${records[id].best.total}点 · ${records[id].plays}回プレイ` : `段の外の練習 · まだ記録なし` })]));
+        : el("small", { text: records[id] ? `練習の自己ベスト ${records[id].best.total}点 · ${records[id].plays}回プレイ` : "まだ記録なし" })]));
       playButtons.unshift(el("button.big-choice.axe-bar-versus", {
         disabled: !available(), dataset: { test: "axe-bar-versus" }, onclick: () => { if (available()) pick("versus"); },
-      }, [el("b", { text: "マキと対戦" }), el("small", { text: "10投勝負 · レク" })]));
-      const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ（部門の閉じ方）" },
+      }, [el("b", { text: "マキと対戦" }), el("small", { text: "10投勝負" })]));
+      const divisions = el("div.axe-bar-divisions", { role: "group", "aria-label": "10投ゲームの難しさ" },
         [el("span.axe-bar-division-label", { text: "10投の難しさ" }), ...tierButtons, divisionNote]);
       const history = el("details.axe-bar-history", [
-        el("summary", { text: "ひとりプレイの記録・段の条件" }),
-        el("p.axe-bar-tier-line", { text: `${tierLine(owner, "axe")} · クリア：${TIER_GAMES.axe.clear}`, dataset: { test: "axe-bar-tier-line" } }),
-        el("p.axe-bar-tier-rule", { text: `${TIER_RULE_LINE}。${PLAY_RULES.practice}`, dataset: { test: "axe-bar-tier-rule" } }),
+        el("summary", { text: "ひとりプレイの記録" }),
+        el("p.axe-bar-tier-line", { text: tierLine(owner, "axe"), dataset: { test: "axe-bar-tier-line" } }),
         el("p", { text: masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
         el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた、はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
           const last = records[id]?.last;
@@ -222,69 +233,83 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         el("button.btn.ghost.small.sub-back", { text: "← マップに戻る", dataset: { test: "axe-bar-back" }, onclick: () => pick(null) }));
       menuNodes = [...host.childNodes];
     });
-    if (!mode || !available() || !await staminaGuard(AXE_BAR.stamina) || !available()) return false;
-    host.hidden = true;
-    void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
-    // The first paid throw at the bar starts with the owner's free one-throw lesson. Skipping it leads straight on.
-    if (!owner.flags._axe_lesson_done) {
-      await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
-      if (!current()) return false;
-      owner.flags._axe_lesson_done = true;
-      if (!available()) return false;
-    }
-    // 3投練習は段の外（レクの決まり）。10投は選んだ段の部門。メニューの後に段が閉じることは無いが、念のため開いている段に戻す
-    if (!tierOpen(owner, "axe", tier)) tier = defaultTier(owner, "axe");
-    const result = await runAxeThrow({ host: document.getElementById("stage"), mode, opponent: mode === "versus" ? "maki" : null,
-      difficulty: "normal", bestOf: 1, allowRetry: false, signal: abort.signal, division: mode === "league" ? AXE_TIER_DIVISION[tier] : "rec",
-      gearId: ownsAxe(owner, gearId) ? gearId : "house" });
-    if (!result.completed || !available()) return false;
     const settleVisit = () => {
-      addMoney(-AXE_BAR.playCost); addStamina(AXE_BAR.stamina); earnStat("guts", 1);
+      if (paid) return;
+      paid = true; addMoney(-AXE_BAR.playCost); addStamina(AXE_BAR.stamina); earnStat("guts", 1);
     };
-    // マキ戦は対戦の結果画面で完結し、ソロの記録・段・達人には含めない。
-    if (mode === "versus") { settleVisit(); return true; }
-    syncPlayMastery(owner);
-    const records = owner.flags._axe_bar_records ||= {};
-    const entry = { chapter, day, total: result.total, maximum: result.maximum, ruleset: result.ruleset, division: result.division, throws: result.throws,
-      inputVersion: result.inputVersion, equipment: result.equipment ? { ...result.equipment } : undefined };
-    addCareer(records, result);
-    const previous = records[mode];
-    const newBest = !previous?.best || result.total > previous.best.total;
-    // 10投は段（部門）ごとの自己ベストも残す（#4195 M-35）。best は部門を問わない最高のまま（旧保存・ご褒美の互換）
-    const tierBests = mode === "league" ? axeTierBests(previous) : null;
-    const tierBestKey = mode === "league" ? TIERS.find(t => AXE_TIER_DIVISION[t] === result.division) : null;
-    const priorTierBest = tierBestKey ? tierBests[tierBestKey] : null;
-    if (tierBestKey && (!priorTierBest || result.total > priorTierBest.total)) tierBests[tierBestKey] = entry;
-    // マキの「自己ベスト」の締めは、前の記録を越えた時だけ（その段の初めての10投は数えない）
-    const tierRecordBeaten = !!priorTierBest && result.total > priorTierBest.total;
-    records[mode] = { plays: (previous?.plays || 0) + 1, last: entry,
-      best: newBest ? entry : previous.best,
-      ...(tierBests && Object.keys(tierBests).length ? { bests: Object.fromEntries(Object.entries(tierBests).map(([t, e]) => [AXE_TIER_DIVISION[t], e])) } : {}) };
-    // #3779 段のクリア: その部門の10投で、初級は B・中級と上級は A 以上だけ。初めての段なら一言（上級なら growth.js が火種を精算して知らせる）。
-    // 達人の記録（精算を呼ぶ）より先に確定する
-    const clearedTier = axeTierClear(result);
-    // アワード「十投の腕前」（#4619）: 上級の10投（段のクリアと同じ正式な10投）で S。クリアの線の A より上
-    if (clearedTier === "hard" && result.rank === "S") grantAward("axe_ace");
-    const unlock = tierUnlockNote("axe", clearedTier ? recordTierClear(owner, "axe", clearedTier) : []);
-    recordPlayMastery(owner, "axe", result, `${owner.cycle || 1}:${chapter}:${day}:${mode}:${records[mode].plays}`);
-    settleVisit();
-    const outcome = result.total === 0 ? "miss" : previous && (newBest || tierRecordBeaten) ? "record" : "finish";
-    const goals = (result.challenges || []).filter(goal => goal.state === "done").length;
-    const summary = result.rank ? `RANK ${result.rank}・平均 ${result.stats.average.toFixed(2)}・チャレンジ ${goals}/${result.challenges.length}` : "";
-    // 締めの会話（VAR01）。記録と精算は済んでいるので、読み切れなくても行動は使ったまま。
-    const closing = { miss: "axe_finish_miss", record: "axe_finish_record" }[outcome];
-    if (!arrivalsOff() && DB.dialogues.axe_finish_a?.lines?.length) {
+    // この夜の締め: 自己ベスト ＞ いつもの完走 ＞ 一本も刺さらなかった（ソロの完走だけ。マキ戦は対戦の結果画面で完結する）
+    const OUTCOME_ORDER = { miss: 0, finish: 1, record: 2 };
+    let nightOutcome = null;
+    for (;;) {
+      const mode = await chooseMode();
+      if (!mode || !current()) break;
+      if (!available() || !paid && (!await staminaGuard(AXE_BAR.stamina) || !available())) {
+        if (!current()) break;
+        continue;
+      }
+      host.hidden = true;
+      void import("../core/extra-games.js").then((m) => m.recordExtraPlay("axe")).catch(() => {}); // タイトルの EXTRA の解禁（EXT01）
+      // The first paid throw at the bar starts with the owner's free one-throw lesson. Skipping it leads straight on.
+      if (!owner.flags._axe_lesson_done) {
+        const lesson = await runAxeThrow({ host: document.getElementById("stage"), tutorial: true, opponent: null, lessonContext: "first", allowRetry: false, signal: abort.signal });
+        if (!current() || lesson.loadFailed) break;
+        owner.flags._axe_lesson_done = true;
+        if (!available()) continue;
+      }
+      // 3投練習は段の外（レクの決まり）。10投は選んだ段の部門。メニューの後に段が閉じることは無いが、念のため開いている段に戻す
+      if (!tierOpen(owner, "axe", tier)) tier = defaultTier(owner, "axe");
+      const result = await runAxeThrow({ host: document.getElementById("stage"), mode, opponent: mode === "versus" ? "maki" : null,
+        difficulty: "normal", bestOf: 1, allowRetry: false, signal: abort.signal, division: mode === "league" ? AXE_TIER_DIVISION[tier] : "rec",
+        gearId: ownsAxe(owner, gearId) ? gearId : "house" });
+      if (!current()) break;
+      // 中止したゲームは何も記録せず、店のメニューへ戻る
+      if (!result.completed || !available()) continue;
+      // マキ戦は対戦の結果画面で完結し、ソロの記録・段・達人には含めない。
+      if (mode === "versus") { settleVisit(); continue; }
+      syncPlayMastery(owner);
+      const records = owner.flags._axe_bar_records ||= {};
+      const entry = { chapter, day, total: result.total, maximum: result.maximum, ruleset: result.ruleset, division: result.division, throws: result.throws,
+        inputVersion: result.inputVersion, equipment: result.equipment ? { ...result.equipment } : undefined };
+      addCareer(records, result);
+      const previous = records[mode];
+      const newBest = !previous?.best || result.total > previous.best.total;
+      // 10投は段（部門）ごとの自己ベストも残す（#4195 M-35）。best は部門を問わない最高のまま（旧保存・ご褒美の互換）
+      const tierBests = mode === "league" ? axeTierBests(previous) : null;
+      const tierBestKey = mode === "league" ? TIERS.find(t => AXE_TIER_DIVISION[t] === result.division) : null;
+      const priorTierBest = tierBestKey ? tierBests[tierBestKey] : null;
+      if (tierBestKey && (!priorTierBest || result.total > priorTierBest.total)) tierBests[tierBestKey] = entry;
+      // マキの「自己ベスト」の締めは、前の記録を越えた時だけ（その段の初めての10投は数えない）
+      const tierRecordBeaten = !!priorTierBest && result.total > priorTierBest.total;
+      records[mode] = { plays: (previous?.plays || 0) + 1, last: entry,
+        best: newBest ? entry : previous.best,
+        ...(tierBests && Object.keys(tierBests).length ? { bests: Object.fromEntries(Object.entries(tierBests).map(([t, e]) => [AXE_TIER_DIVISION[t], e])) } : {}) };
+      // #3779 段のクリア: その部門の10投で、初級は B・中級と上級は A 以上だけ。初めての段なら一言（上級なら growth.js が火種を精算して知らせる）。
+      // 達人の記録（精算を呼ぶ）より先に確定する
+      const clearedTier = axeTierClear(result);
+      // アワード「十投の腕前」（#4619）: 上級の10投（段のクリアと同じ正式な10投）で S。クリアの線の A より上
+      if (clearedTier === "hard" && result.rank === "S") grantAward("axe_ace");
+      const unlock = tierUnlockNote("axe", clearedTier ? recordTierClear(owner, "axe", clearedTier) : []);
+      recordPlayMastery(owner, "axe", result, `${owner.cycle || 1}:${chapter}:${day}:${mode}:${records[mode].plays}`);
+      settleVisit();
+      const outcome = result.total === 0 ? "miss" : previous && (newBest || tierRecordBeaten) ? "record" : "finish";
+      if (!nightOutcome || OUTCOME_ORDER[outcome] > OUTCOME_ORDER[nightOutcome]) nightOutcome = outcome;
+      // 次の来店で、マキがこの夜の結果に触れる（自己ベスト・一本も刺さらなかった夜だけ）
+      if (!arrivalsOff()) leaveArrivalNote("axe_bar", nightOutcome === "finish" ? null : nightOutcome, owner);
+      const goals = (result.challenges || []).filter(goal => goal.state === "done").length;
+      const summary = result.rank ? `RANK ${result.rank}・平均 ${result.stats.average.toFixed(2)}・チャレンジ ${goals}/${result.challenges.length}` : "";
       if (summary) toast(summary, { kind: "good" });
       if (unlock) toast(unlock, { kind: "good" });
-      // 次の来店で、マキがこの日の結果に触れる（自己ベスト・一本も刺さらなかった日だけ）
-      leaveArrivalNote("axe_bar", outcome === "finish" ? null : outcome, owner);
-      if (closing && DB.dialogues[closing]?.lines?.length) await read(closing);
-      else await playVenueTurn("axe_bar_finish", { read, save: owner });
-      return state === owner;
     }
-    toast(`斧崎マキ「${DB.dialogues[`venue_maki_${outcome}`]?.lines?.[0]?.text || ""}」` + (summary ? ` ${summary}` : ""), { kind: "good" });
-    if (unlock) toast(unlock, { kind: "good" });
-    return true;
+    // 締めの会話（VAR01）。記録と精算は済んでいるので、読み切れなくても行動は使ったまま。
+    if (nightOutcome && current()) {
+      if (!arrivalsOff() && DB.dialogues.axe_finish_a?.lines?.length) {
+        host.hidden = true;
+        const closing = { miss: "axe_finish_miss", record: "axe_finish_record" }[nightOutcome];
+        if (closing && DB.dialogues[closing]?.lines?.length) await read(closing);
+        else await playVenueTurn("axe_bar_finish", { read, save: owner });
+      } else toast(`斧崎マキ「${DB.dialogues[`venue_maki_${nightOutcome}`]?.lines?.[0]?.text || ""}」`, { kind: "good" });
+    }
+    return paid && state === owner;
   } finally {
     observer.disconnect(); unsubscribe(); window.removeEventListener("pagehide", cancel);
     signal?.removeEventListener("abort", cancel); abort.abort(); active = false;

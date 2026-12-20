@@ -19,7 +19,7 @@ export const EFFECTS = [
       { speaker: "hajime", face: "normal", text: "今日、ずっと言おうと思ってたことがある。" },
       { speaker: "hiyori", face: "smile", text: "なあに？ 急に改まって。" },
       { speaker: "hajime", face: "normal", beat: 800, text: "……この店で、一緒に働いてほしい。" },
-      { speaker: "hiyori", face: "surprise", beat: 500, text: "……うん。喜んで。" },
+      { speaker: "hiyori", face: "surprise", beat: 500, text: "うん……喜んで。" },
     ],
   },
   {
@@ -70,7 +70,7 @@ export const EFFECTS = [
     lines: [
       { speaker: "hiyori", face: "normal", text: "お店、どうなるんだろうね。" },
       { speaker: "hajime", face: "normal", duck: true, text: "……なくならないさ。\n俺がここにいる限りは。" },
-      { speaker: "hiyori", face: "smile", duck: true, text: "……うん。" },
+      { speaker: "hiyori", face: "smile", duck: true, text: "うん……" },
       { speaker: "hiyori", face: "smile", text: "じゃあ、炭を足そうか。" },
     ],
   },
@@ -145,7 +145,7 @@ export const EFFECTS = [
     bgm: false,
     lines: [
       { speaker: "hiyori", face: "normal", text: "今日はお客さん、多かったね。" },
-      { speaker: "hiyori", face: "smile", focus: true, text: "……ねえ、ハジメくん。\n二人だけで話してもいい？" },
+      { speaker: "hiyori", face: "smile", focus: true, text: "ねえ、ハジメくん。\n二人だけで話してもいい？" },
       { speaker: "hajime", face: "normal", focus: true, text: "ああ。聞かせてくれ。" },
       { speaker: "hiyori", face: "smile", text: "ありがとう。じゃあ、片付けながらね。" },
     ],

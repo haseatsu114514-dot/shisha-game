@@ -2276,48 +2276,37 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……できました。応募する絵"
-        },
-        {
-          "type": "show_cg",
-          "cg_id": "cg_ch1_tsumugi_heart_art"
+          "text": "……できました。出す、絵"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "tonariの照明。棚のボトル。煙の向こうで、客席を向く俺の後ろ姿。"
+          "text": "画面の中のtonariは、灯りが全部、落ちていた。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "窓辺には、あの猫がいる。店の中のいくつもの手元が、一枚に収まっていた。"
-        },
-        {
-          "type": "condition",
-          "condition_type": "flag",
-          "flag": "_tsumugi_contest_art_seen",
-          "next_true": "submission_known",
-          "next_false": "submission_new"
+          "text": "閉店の後の店。椅子は上げられて、棚のボトルが暗がりに並んでいる。炭は、どこにもない。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "この猫も、一緒に応募するんだ"
+          "text": "……真っ暗だ"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……はい。葉っぱを描かない日もあるけど、いつも、この子です"
+          "text": "……閉店の、後なので"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "この店にも、すっかり馴染んでるね"
+          "text": "テーマ、光だったよね。……そっか、暗いから、逆に光が分かるってこと？"
         },
         {
           "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……今日は、ここにいてほしかったので"
+          "face": "hollow_smile",
+          "text": "……はい。逆に、です"
         },
         {
           "type": "condition",
@@ -2327,59 +2316,39 @@
           "next_false": "submission_draft_other"
         },
         {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "知らない人にも、ここで座ってる感じが伝わればいいなって"
+          "speaker": "sumi",
+          "face": "thinking",
+          "text": "……火の気が、一つもないな"
         },
         {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "うん。見た人、きっとこの店に来たくなるよ"
+          "speaker": "tsumugi",
+          "face": "normal",
+          "text": "……閉店の、後なので"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "店の名前も入ってるな。いい宣伝だ"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "……はい。でも、賞もちゃんと狙ってます"
+          "text": "そうか"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺、後ろ姿なんだ。……どうせなら、顔も見たかったな"
+          "text": "下描き、あんなにあったのに。出すのは一枚なんだね"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……顔は、描きません"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "serious",
-          "text": "お客さんのほうを向いてる時のはじめさんが、いちばん、はじめさんなので"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "……そう言われたら、何も言えないな"
-        },
-        {
-          "speaker": "tsumugi",
-          "face": "normal",
-          "text": "……描かなくても、顔は、覚えてるので"
+          "text": "……はい。残りは、……持って帰ります。全部"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "つむぎは絵を閉じ、応募フォームを開いた。"
+          "text": "つむぎは絵を閉じ、課題の提出画面を開いた。"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "送るところまで、ここでやってもいいですか"
+          "text": "……出すところ、ここで、いいですか"
         },
         {
           "speaker": "hajime",
@@ -2394,20 +2363,16 @@
         {
           "speaker": "",
           "face": "",
-          "text": "「応募完了」。短い文字を、二人で確かめた。"
+          "text": "「提出完了」。短い文字を、二人で確かめた。"
         },
         {
           "type": "set_flag",
           "flag": "_tsumugi_contest_submitted"
         },
         {
-          "type": "set_flag",
-          "flag": "_tsumugi_contest_art_seen"
-        },
-        {
           "speaker": "",
           "face": "",
-          "text": "つむぎは画面を一度閉じて、また開いた。「応募完了」は、まだそこにあった。"
+          "text": "つむぎは画面を一度閉じて、また開いた。「提出完了」は、まだそこにあった。"
         },
         {
           "speaker": "tsumugi",
@@ -2417,12 +2382,12 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "出せたね。おめでとう"
+          "text": "出せたね。お疲れさま"
         },
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "結果は、まだ先です。……その前に、はじめさんの大会"
+          "text": "……講評は、まだ先です。その前に、はじめさんの大会"
         },
         {
           "speaker": "hajime",
@@ -2432,7 +2397,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "はい。……今度は、私が見てます"
+          "text": "……はい。……今度は、私が、見てます"
         },
         {
           "speaker": "sumi",
@@ -2445,12 +2410,9 @@
           "text": "つむぎはタブレットを抱えたまま、カウンターの椅子に座り直した。"
         },
         {
-          "type": "hide_cg"
-        },
-        {
           "speaker": "",
           "face": "",
-          "text": "つむぎは応募完了の画面を、LIMEにも送ってきた。"
+          "text": "つむぎは提出完了の画面を、LIMEにも送ってきた。"
         },
         {
           "type": "remember",
@@ -2460,16 +2422,14 @@
       "branches": {
         "submission_draft_window": [
           {
-            "speaker": "tsumugi",
-            "face": "normal",
-            "fx": "cg_focus_window",
-            "text": "……ほどけていく煙と猫、残しました。私も、残したかったので"
-          },
-          {
             "speaker": "hajime",
             "face": "normal",
-            "fx": "cg_focus_reset",
-            "text": "あの日のままだ。やっぱり、居心地よさそうだ"
+            "text": "白かった窓も、暗いままにしたんだ"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……はい、夜なので"
           }
         ],
         "submission_draft_other": [
@@ -2483,43 +2443,30 @@
         ],
         "submission_draft_hands": [
           {
-            "speaker": "tsumugi",
-            "face": "normal",
-            "text": "……色のなかった右側、描き込みました。空けてあったとおりに"
-          },
-          {
             "speaker": "hajime",
             "face": "normal",
-            "text": "何でも入りそうだった所だ。俺の手も、ここの景色になってるね"
+            "text": "隅の手も、ちゃんといる。トングを持ってる"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "normal",
+            "text": "……はい。炭は、描いてないですけど"
           }
         ],
         "submission_draft_neutral": [
           {
             "speaker": "",
             "face": "",
-            "text": "つむぎの指が、窓辺の猫のそばで止まった。"
+            "text": "つむぎの指が、暗い窓のそばで止まった。"
           },
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "うん。ここ、居心地よさそうだ"
-          }
-        ],
-        "submission_known": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "お守りに送ってくれた絵だ。いよいよ、応募するんだね"
-          }
-        ],
-        "submission_new": [
-          {
-            "speaker": "hajime",
-            "face": "normal",
-            "text": "あの下描きが、こうなったんだ。……俺もいる"
+            "text": "静かな絵だね。閉店後のここ、俺しか知らないと思ってた"
           }
         ]
-      }
+      },
+      "comment": "TSG26・TSG36（2026-12-18〜19 オーナー）: 課題の「光」に向き合えず、灯りを全部落とした閉店後のtonariを出す。はじめは「暗いから、逆に光が分かる」と悪気なく受け取り（TSG16）、スミさんだけが「火の気がない」と気づく。旧い一枚絵 cg_ch1_tsumugi_heart_art（♥5で渡す絵と同じもの）は、新しい絵（#5690）が届くまで出さない。♥5の絵とは別の一枚なので、_tsumugi_contest_art_seen は付けない。"
     },
     {
       "dialogue_id": "ch1_tsumugi_departure",

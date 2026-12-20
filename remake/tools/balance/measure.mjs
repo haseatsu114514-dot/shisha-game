@@ -12,6 +12,8 @@
  * `--assist 1|2` plays every run with that retry-assist level (WIN13: 1 = イージー after the first loss, 2 = ベリーイージー after six), through the
  * same skill.slow / skill.window the bench uses; the steam dodge easing is not modelled (hits use the same input).
  * Chapters 1–4 include water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
+ * `--board --specialists` adds three legal 14 white + 2 colored builds focused on stage, heat or gauge.
+ * It also brackets K21 with an identical mixed build, never triggering it (ringOff) or always triggering it (ringOn).
  * `--profile C2` selects a single development profile for repeated comparisons.
  * Chapters 2–4 play the current final-only votes (FVO: every judge ranks the four cups once at the end);
  * `--mid-votes` replays the older per-round votes that saves started before 2026-12-12 keep.
@@ -129,6 +131,33 @@ if (boardMode) {
     boardBuilds[id]=structuredClone(g);profiles[id]=[1,1,1,1,1];
   }
 }
+// 章による制限のない現行の盤で、同額を一つの盤に寄せたときも検査する。
+// 3盤の比較は能力と色のマスだけ。別に華とK21を重ねる例を置き、発動の有無を同じ配分で比べる。
+if (boardMode && process.argv.includes('--specialists')) {
+  const ring = "B1 B4 B7 B18 B19 BG4 S1 S4 S7 K21 S11 S2 S5 S8 SG2";
+  const routes = {
+    ringOff: ring, ringOn: ring,
+    stage: "B1 B4 B7 B11 B14 B12 B15 B18 B19 BG4 B3 B6 B9 BG1 B16 B17",
+    heat: "S1 S4 S7 S11 S13 S15 S20 SG3 S22 S23 S2 S5 S8 SG2 S14 S3",
+    gauge: "W1 W4 W2 W5 W8 WG1 W12 W15 W3 W6 WG2 W13 W16 W7 W11 W14",
+  };
+  for (const [id, route] of Object.entries(routes)) {
+    const ids = route.split(" ");
+    const g = structuredClone(boardBuilds.D0);
+    g.hidane.any = 14;
+    const gates = ids.map(key => board.NODE_BY_ID[key]).filter(node => node.kind === "gate");
+    assert.equal(gates.length, 2);
+    for (const {board: color} of gates) {
+      g.hidane[color]++;
+      g.colorIssued[color]++;
+    }
+    assert(ids.every(key => key === "K21" || ["stat","gate"].includes(board.NODE_BY_ID[key].kind)));
+    assert.equal(board.lightNodes(ids, {chapter:1, growth:g, flags:{}}).length, ids.length);
+    assert.equal(growth.hidaneTotal(g), 0);
+    boardBuilds[id] = g;
+    profiles[id] = profiles.D0;
+  }
+}
 const sha = x => crypto.createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex');
 function fnv(s) { let h=2166136261; for(const c of s) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; }
 function mulberry32(a) { return () => { let t=a+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
@@ -217,6 +246,8 @@ export function runOne(id, operation, seed, config = plan, skillLookup = hasSkil
       ...(rankBalance ? {extraPulls:Math.max(0,pulls-safe)} : {}),...conditions.pullResult(temp,pulls,0,bands,safe)};
     // pull.js と同じ: 桜井式の大会では、攻めの帯の中で終えた一口は温度を満点として扱い、審査に上積みする。
     if(range){result.attack=attackBand.inAttackRange(temp,range);if(result.attack)result.score=Math.max(result.score,attackBand.attackScore(pulls,safe));}
+    // ジャストの頻度はこのモデルでは推定しない。ringOn の提供時だけ煙の輪を1回記録する。
+    if (id === "ringOn" && round === 0) result.smokeRings = 1;
     const impression=mixImpression.captureImpression(cs,result);
     if(impression) result.impression=impression;
     return result;

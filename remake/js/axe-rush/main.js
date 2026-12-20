@@ -1,3 +1,4 @@
+import { setResourceTimeout } from "../core/module-loading.js";
 import { loadArms, loadRival } from "./arms.js";
 import { loadVenue } from "./board.js";
 import { createSound } from "./sound.js";
@@ -121,7 +122,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     game.querySelector(".menu").prepend(makiTitle());
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
-      league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
+      league.querySelector("small").textContent = DIVISIONS[preset.division].name;
       if (preset.mode === "practice") {
         const first = game.querySelector("[data-mode=practice]");
         league.before(first);
@@ -203,7 +204,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       ${tuning ? `<div class="settings">
         ${vs && opponent !== "adam" ? group("強さ", "difficulty", levels) : ""}
         ${vs ? group("本数", "bestOf", lengths) : ""}
-        ${mode === "practice" ? "" : group("部門", "division", divisions) + `<p>${DIVISIONS[division].note}</p>`}
+        ${mode === "practice" ? "" : group("難しさ", "division", divisions) + `<p>${DIVISIONS[division].note}</p>`}
         <label class="setting"><b>斧</b><select aria-label="斧を選ぶ">${Object.values(AXE_EQUIPMENT)
           .filter(g => !extra || preset.axes.includes(g.id))
           .map(g => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`).join("")}</select></label>
@@ -221,16 +222,40 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     game.querySelector(".gear-effect").textContent = axeEffect(AXE_EQUIPMENT[options.gearId]);
   });
 
-  async function dialogue({ mode, tutorial, opponent }) {
+  async function dialogue({ mode, tutorial, opponent }, signal) {
     if (!tutorial && mode !== "versus") return null;
     const file = tutorial ? "axe_tutorial" : "axe_versus";
-    const data = await (
-      await fetch(new URL(`../../../data/dialogue/${file}.json`, import.meta.url), { signal: lifetime.signal })
-    ).json();
+    const response = await fetch(new URL(`../../../data/dialogue/${file}.json`, import.meta.url), { signal });
+    if (!response.ok) throw new Error(`Failed to load ${file}: ${response.status}`);
+    const data = await response.json();
     const lines = tutorial
       ? data.dialogues.flatMap((d) => d.lines)
       : (opponent === "hiyori" ? data.axe_versus : data.axe_versus[opponent]).lines;
     return Object.fromEntries(lines.map((l) => [l.id, l.text]));
+  }
+  // The whole field is inert until these resources arrive. One stalled sheet or
+  // script must not permanently lock a visit. A retry owns a fresh timeout.
+  async function prepare() {
+    const request = new AbortController();
+    const pictures = [loadArms(), loadVenue()];
+    if (options.mode === "versus") pictures.push(loadRival(options.opponent));
+    const pending = new Set(pictures);
+    const stop = () => request.abort();
+    const timeout = setResourceTimeout(stop, 25000);
+    lifetime.signal.addEventListener("abort", stop, { once: true });
+    try {
+      const [lines] = await Promise.race([
+        Promise.all([dialogue(options, request.signal), ...pictures.map(image => image.decode().then(() => pending.delete(image)))]),
+        // decode() need not settle while the browser waits for image bytes.
+        new Promise((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason), { once: true })),
+      ]);
+      return lines;
+    } finally {
+      clearTimeout(timeout);
+      lifetime.signal.removeEventListener("abort", stop);
+      stop();
+      for (const image of pending) image.removeAttribute("src");
+    }
   }
   async function start() {
     busy = true;
@@ -239,11 +264,10 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     modal.close();
     modal.replaceChildren();
     game.inert = true;
+    let loaded = false;
     try {
-      const [lines] = await Promise.all([
-        dialogue(options), loadArms().decode(), loadVenue(),
-        options.mode === "versus" && loadRival(options.opponent),
-      ]);
+      const lines = await prepare();
+      loaded = true;
       if (lifetime.signal.aborted) return;
       game.inert = false;
       sound.play("start");
@@ -262,6 +286,11 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       } else if (document.hidden) pause();
     } catch (error) {
       if (lifetime.signal.aborted) return;
+      if (!loaded) {
+        sheet("読み込めませんでした", "<p>接続を確かめて、もう一度お試しください。</p>",
+          '<button class="playbtn" data-action="load-back">戻る</button><button class="playbtn primary" data-action="start">再読み込み</button>', false);
+        return;
+      }
       if (locked) return exit(null, error);
       console.error(error);
       home();
@@ -422,6 +451,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
           setup();
           break;
         case "menu":
+          home();
+          break;
+        case "load-back":
+          // A lesson that could not start is not a deliberate tutorial skip.
+          if (locked) return exit({ ...new Session(preset).result(true), loadFailed: true });
+          close();
           home();
           break;
         case "start":

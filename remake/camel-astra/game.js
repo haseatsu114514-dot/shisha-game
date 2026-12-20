@@ -1,6 +1,6 @@
 import { createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
 import { raceBib } from "./camel.js";
-import { createTrack, finishLanes, PHOTO, HOME_STRETCH } from "./track.js";
+import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./track.js";
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
 
@@ -60,9 +60,11 @@ export function mountRace(host, options = {}) {
   const style = document.createElement("link");
   // Shadow DOM 内の CSS が届くまで、各画面が同時に表示されるのを防ぐ。
   node.style.visibility = "hidden";
-  style.onload = style.onerror = () => node.style.removeProperty("visibility");
   style.rel = "stylesheet";
   style.href = stylesheet ?? assets("style.css");
+  const reveal = () => node.style.removeProperty("visibility");
+  if (options.watchStyle) options.watchStyle(style, reveal);
+  else style.onload = style.onerror = reveal;
   const resultStyle = style.cloneNode();
   resultStyle.href = assets("result.css") + new URL(style.href).search;
   root.innerHTML = view;
@@ -92,8 +94,10 @@ export function mountRace(host, options = {}) {
     ".chrono",
     ".gap",
     ".progress i",
+    ".bar",
     ".bar i",
     ".breath b",
+    ".recover-fx",
     ".speed b",
     ".speed i",
     ".cutin",
@@ -321,7 +325,7 @@ export function mountRace(host, options = {}) {
   }
 
   function showPhoto() {
-    const decided = motion.matches || finishTime >= PHOTO.reveal;
+    const decided = !slowFinish(s) || motion.matches || finishTime >= PHOTO.reveal;
     const left = PHOTO.shutter - finishTime;
     let phase = "slow";
     if (decided) phase = "decided";
@@ -340,7 +344,32 @@ export function mountRace(host, options = {}) {
     audio.play(s.won ? "victory" : "result");
   }
 
+  let barFlashTimer = 0;
+  function flashBar() {
+    const bar = hud[".bar"];
+    bar.classList.add("flash");
+    clearTimeout(barFlashTimer);
+    barFlashTimer = setTimeout(() => bar.classList.remove("flash"), 550);
+  }
+  function popNumber(scale = "1.3") {
+    if (motion.matches) return;
+    hud[".breath b"].animate([{ scale }, { scale: "1" }], { duration: 220 });
+  }
+  // 瞬間回復の見せ方（#5558）: バーの上に実際の回復量を浮かせ、バーを光らせて数値を跳ねさせる。
+  function showRecoverFx({ amount, source }) {
+    const el = hud[".recover-fx"];
+    el.textContent = "+" + Math.round(amount);
+    el.classList.toggle("duel", source === "duel");
+    el.classList.remove("show");
+    void el.offsetWidth;
+    el.classList.add("show");
+    flashBar();
+    popNumber(source === "duel" ? "1.45" : "1.3");
+  }
+
   function feedback() {
+    for (const fx of s.fx) if (fx.type === "recover") showRecoverFx(fx);
+    s.fx.length = 0;
     for (const event of s.events) {
       if (event !== "finish") audio.play(event);
       if (["perfect", "good", "miss"].includes(event)) {
@@ -363,10 +392,15 @@ export function mountRace(host, options = {}) {
         gradeUntil = s.t + 1.04;
         track.burst(s.t);
       }
+      if (event === "ready") {
+        // 息切れ解除はテキストでなくバーの光と数値の跳ねで知らせる（#5558）。
+        flashBar();
+        popNumber("1.2");
+      }
       if (event === "win" || event === "lose" || event === "final") {
         message =
           event === "win"
-            ? "競り勝ち！"
+            ? "競り勝ち！ 息が戻った！"
             : event === "lose"
               ? s.rivals.find((r) => r.id === s.lastDuelId).name + "が前へ"
               : "ラストスパート！";
@@ -377,8 +411,8 @@ export function mountRace(host, options = {}) {
         run = scoreRace(scoreState(s));
         delete photo.dataset.phase;
         photo.classList.toggle("win", s.won);
-        // 独走なら最後のひと伸びから映す。
-        if (!motion.matches) {
+        // 接戦か1着の時だけリプレイを映す。1頭だけなら最後のひと伸びから映す（#5470、#5558）。
+        if (!motion.matches && slowFinish(s)) {
           if (finishLanes(s).length === 1) finishTime = PHOTO.shutter - 0.8;
           else audio.play("duel");
         }
@@ -421,6 +455,8 @@ export function mountRace(host, options = {}) {
     set(hud[".speed b"], Math.round(s.speed * 3.6));
     set(hud[".breath b"], Math.ceil(s.stamina));
     hud[".bar i"].style.width = s.stamina + "%";
+    // 自然回復中はバーを淡く緑に染める。警告色（low）が優先されるよう CSS 側で低優先にする（#5558）。
+    hud[".bar"].classList.toggle("recovering", !s.boosting && s.stamina < 100);
     hud[".dashboard"].classList.toggle("low", s.stamina < 20 || s.exhausted);
     boost.classList.toggle("active", s.boosting);
     boost.classList.toggle("locked", s.exhausted);
@@ -505,7 +541,9 @@ export function mountRace(host, options = {}) {
     }
     if (screen === "finish") {
       finishTime += dt;
-      if (finishTime >= (motion.matches ? PHOTO.end - PHOTO.reveal : PHOTO.end)) return results();
+      // リプレイ対象（接戦か1着）でなければ尺は使わず、短く結果へ進む（#5470、#5558）。
+      const limit = slowFinish(s) ? (motion.matches ? PHOTO.end - PHOTO.reveal : PHOTO.end) : PHOTO.skipDuration;
+      if (finishTime >= limit) return results();
     } else if (screen === "count") {
       const count = Math.ceil(countdown);
       countdown -= dt;

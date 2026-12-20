@@ -39,6 +39,24 @@ const mapAt = (page, day, slot) => page.waitForFunction(([day, slot]) => window.
   && window.__remake.state.slot === slot && document.querySelector('.vt-shell[data-scene="map"] [data-test="vt-pin-ch3_tokyo_park"]')
   && !document.querySelector("#modal.show"), [day, slot], { timeout: 30000 });
 
+async function enterWorkshop(page) {
+  await page.evaluate(async () => {
+    const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");
+    const s = core.newGame();
+    Object.assign(s, { chapter: 3, phase: "daily", day: 34, slot: 0, money: 15000 });
+    Object.assign(s.flags, { _elapsed_calendar: true, _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch1_cleared: true, _ch2_cleared: true, _lime_tut: 1,
+      _ch3_opening_read: true, _ch3_rules_read: true, _ch3_registration_read: true, _ch2_region: "tokyo",
+      _ch3_intro: { routeVersion: 3, startDay: 29, titleSeen: true, prologueStep: 4,
+        stage: progress.chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_naru_contact_before_tournament") } });
+    Object.assign(core.config, { mute: true, textSpeed: 4 });
+    core.saveConfig(); core.save();
+  });
+  await loadSlot(page);
+  await mapAt(page, 34, 0);
+  await visit(page);
+  await page.locator('.vt-cv[data-char="meguru"]').waitFor();
+}
+
 await suite("rokuro-workshop", async check => {
   await check("縦持ちでメグルの案内が終わってからろくろを始める", async page => {
     const device = await page.context().newCDPSession(page);
@@ -102,22 +120,25 @@ await suite("rokuro-workshop", async check => {
     await guide.waitFor({ state: "detached" });
   }, phone);
 
-  await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch3-progress.js");
-      const s = core.newGame();
-      Object.assign(s, { chapter: 3, phase: "daily", day: 34, slot: 0, money: 15000 });
-      Object.assign(s.flags, { _elapsed_calendar: true, _vertical_map_tutorial_done: true, _award_tutorial: 4, _ch1_cleared: true, _ch2_cleared: true, _lime_tut: 1,
-        _ch3_opening_read: true, _ch3_rules_read: true, _ch3_registration_read: true, _ch2_region: "tokyo",
-        _ch3_intro: { routeVersion: 3, startDay: 29, titleSeen: true, prologueStep: 4,
-          stage: progress.chapterThreeScenes(s).findIndex(scene => scene.id === "ch3_naru_contact_before_tournament") } });
-      Object.assign(core.config, { mute: true, textSpeed: 4 });
-      core.saveConfig(); core.save();
-    });
-    await loadSlot(page);
+  await check("cold-rokuro-module-retry", async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    await enterWorkshop(page);
+    await page.route("**/previews/rokuro/app.mjs", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.locator(dt("vt-rokuro-play")).tap();
+    await page.locator(".vt-notice", { hasText: "ろくろを読み込めませんでした" }).waitFor();
     await mapAt(page, 34, 0);
+    assert.equal(await page.locator(dt("rokuro-frame")).count(), 0);
+    const after = await stateOf(page);
+    assert.equal(after.money, 15000);
+    assert.equal(after.flags._rokuro_pending, undefined);
     await visit(page);
-    await page.locator('.vt-cv[data-char="meguru"]').waitFor();
+    await playRokuro(page);
+    await page.frameLocator(dt("rokuro-frame")).locator("#exit").tap();
+    await mapAt(page, 34, 0);
+  }, { ...shortPhone, ignoreFailedResource: failure => /^503 .*\/previews\/rokuro\/app\.mjs$/.test(failure) });
+
+  await check("東京の地図から窯入れ、翌日の受け取りと装備", async page => {
+    await enterWorkshop(page);
     await playRokuro(page);
     const frame = page.frameLocator(dt("rokuro-frame"));
     await frame.locator("#exit").click();
@@ -208,8 +229,9 @@ await suite("rokuro-workshop", async check => {
     assert.equal(gear.art.id, "rokuro_hira");
     assert.equal(gear.art.src, gear.expectedArt[0], "装備した器と焼き上がり見本の形・釉薬が一致する");
     assert.deepEqual(gear.glaze, gear.expectedArt, "温度計にもその器の藍と朱を重ねる");
-    assert.deepEqual(gear.offsets, [["-100%", "0%"], ["-100%", "-300%"]], "示温釉は同じ向きの2コマを重ねる");
-    assert.deepEqual([gear.art.width, gear.art.height], [1280, 1920], "320角の4列×6段");
+    assert.deepEqual(gear.offsets, [["0%", "0%"], ["0%", "-100%"]], "示温釉は同じ向きの2コマを重ねる");
+    assert.deepEqual([gear.art.width, gear.art.height], [320, 640], "静止表示は同じ解像度の藍・朱2コマだけ");
+    assert.match(gear.art.src, /\/rokuro\/still\/blender-hagal-hira\.webp$/);
     assert.equal(gear.art.finish, "", "焼き上がりの色はフィルターで変えない");
     assert(gear.vessels.every(({ src }) => src.includes("blender-hagal-hira.webp")), "配合・詰め方でも同じ平ハガル");
     assert.equal(gear.vessels[0].leaves, "");

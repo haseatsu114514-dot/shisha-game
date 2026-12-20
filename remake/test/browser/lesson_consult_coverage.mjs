@@ -21,7 +21,7 @@ async function openAftermath(page, { stage, lit, extra = "" }) {
     p.beginChapterThreeAftermath(s);
     for (const scene of p.CH3_AFTERMATH_SCENES.slice(0, stage)) if (!p.completeChapterThreeAftermathScene(s, scene.id)) throw new Error(scene.id);
     if (extra === "all-detours-read") for (const scene of p.CH3_AFTERMATH_DETOURS) s.flags[`_ch3_read_${scene.id}`] = true;
-    // 綾取の締めくくりの前提（LIME交換の寄り道・答えを返しに行く外出）を大会前に済ませた保存（IR22）
+    // 洞吹の締めくくりの前提（LIME交換の寄り道・答えを返しに行く外出）を大会前に済ませた保存（IR22）
     if (extra === "ayatori-finale") Object.assign(s.flags, { _lime_contact_ayatori: true, _ch3_read_ch3_ayatori_lime: true, _ch3_read_ch3_ayatori_missed: true, _ch3_read_ch3_ayatori_cleanup: true, _ch3_read_ch3_ayatori_liar: true, _ch3_read_ch3_ayatori_first_reply: true, _ch3_outings: { enmaku_answer: 1 } });
     if (extra === "volk-low") s.affinity.volk = 0;
     // ヴォルクの締めくくりの前提（鉄の煙の再訪三つとLIME交換の寄り道）と、大会後に初めて鉄の煙へ寄る場面を済ませた保存（#2028）
@@ -228,13 +228,13 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.doesNotMatch(result.text, /なるって、少し高めの温度で止めるよね|ちょっと相談いい？ 吸い出しのことで/, "the old consult scenes do not play");
   });
 
-  // (d) IR22: 大会前の来店で読めなかった綾取の締めくくり（♥5）を、大会後の寄り道から一度だけ。日時・stage・お金は進めない
+  // (d) IR22: 大会前の来店で読めなかった洞吹の締めくくり（♥5）を、大会後の寄り道から一度だけ。日時・stage・お金は進めない
   await check("ch3-aftermath-ayatori-heart5-finale-once-before-the-cleanup", async (page) => {
     await openAftermath(page, { stage: 1, lit: [], extra: "ayatori-finale" });
     const before = await unchanged(page);
     await page.locator(t("ch3-aftermath-detour-open")).click();
     await page.locator(t("ch3-aftermath-detour")).waitFor();
-    assert.match(await page.locator(t("ch3-aftermath-finale-ayatori")).innerText(), /綾取に呼ばれる（煙幕）/);
+    assert.match(await page.locator(t("ch3-aftermath-finale-ayatori")).innerText(), /洞吹に呼ばれる（煙幕）/);
     await page.locator(t("ch3-aftermath-finale-ayatori")).click();
     await page.waitForFunction(() => !!window.__remake.state.finales?.ayatori, null, { timeout: 30000 });
     await page.locator(t("ch3-aftermath-scene")).waitFor({ timeout: 30000 });
@@ -250,7 +250,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.equal(await page.locator(t("ch3-aftermath-finale-ayatori")).count(), 0, "the finale is read once");
   }, { viewport: { width: 1331, height: 760 } });
 
-  // (d2) #2028: ヴォルクの締めくくり（♥5）は、鉄の煙の寄り道と同じく煙幕の片づけの朝まで（綾取・スティーブの窓は閉じた後）
+  // (d2) #2028: ヴォルクの締めくくり（♥5）は、鉄の煙の寄り道と同じく煙幕の片づけの朝まで（洞吹・スティーブの窓は閉じた後）
   await check("ch3-aftermath-volk-heart5-finale-on-the-cleanup-morning", async (page) => {
     await openAftermath(page, { stage: 3, lit: [], extra: "volk-finale" });
     const before = await unchanged(page);
@@ -288,7 +288,7 @@ await suite("lesson-consult-coverage", async (check) => {
   }, { viewport: { width: 1331, height: 760 } });
 
   // (f) IR23: 第5章のドバイの屋敷で会うたびにシェイク・太陽の好感度が上がり（1回目は段階会話、2回目から小会話の値）、
-  // ♥5に届く。ただし二人の人のマスはライバルのマスなので、錠は♥5では開かず1対1の勝利が要る（2026-12-13 の改修）。灯したその場で身につく（SBD163）
+  // ♥5に届く。太陽の錠は♥5で開き、シェイクだけは1対1での勝利が要る。灯したその場で身につく（SBD163）
   await check("ch5-dubai-visits-raise-sheikh-and-taiyo-to-heart5", async (page) => {
     // 太陽は第4章の FESTA に5回（+8ずつ）通った分を持って来る
     await chapterFive(page, { region: "dubai", met: { sheikh: true, da_silva: true }, affinity: { da_silva: 34 }, lit: [] });
@@ -296,7 +296,10 @@ await suite("lesson-consult-coverage", async (check) => {
       const dubai = await import("./js/chapters/ch5-dubai.js"), stats = await import("./js/core/stats.js");
       const board = await import("./js/core/growth-board.js"), growth = await import("./js/core/growth.js"), s = window.__remake.state;
       const spot = (id) => dubai.DUBAI_SPOTS.find((entry) => entry.id === id);
-      const locked = (id) => !!board.lessonLock(board.NODE_BY_ID[id], new Set(), s)?.battle;
+      const locked = (id) => {
+        const lock = board.lessonLock(board.NODE_BY_ID[id], new Set(), s);
+        return lock?.battle ? "battle" : lock?.heart ? "heart" : null;
+      };
       const out = { gains: {}, visits: {}, lockedBefore: [locked("M-W8"), locked("M-B6")] };
       for (const [id, who] of [["ch5_dubai_sheikh", "sheikh"], ["ch5_dubai_taiyo", "da_silva"]]) {
         out.gains[who] = [];
@@ -315,7 +318,7 @@ await suite("lesson-consult-coverage", async (check) => {
       out.learned = ["M-W8", "M-B6"].map((id) => growth.lessonLearned(id));
       return out;
     });
-    assert.deepEqual(result.lockedBefore, [true, true], "both rival lessons are battle-locked before the visits");
+    assert.deepEqual(result.lockedBefore, ["battle", "heart"], "only the Sheikh needs a battle; Taiyo needs affection");
     // 最初の来店と屋敷の段階の会話（RVE03・chapters/dubai-bonds.js）は段階の値、小会話はそれより小さい値（端数の繰り越しで±1揺れる）
     {
       const gains = result.gains.sheikh;
@@ -326,7 +329,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert(result.gains.da_silva.every(gain => gain >= 8), `Taiyo: every visit is a stage talk (${result.gains.da_silva})`);
     assert(result.visits.sheikh <= 15, `the Sheikh reaches ♥5 from zero in ${result.visits.sheikh} visits`);
     assert(result.visits.da_silva <= 7, `Taiyo reaches ♥5 in ${result.visits.da_silva} visits after chapter 4`);
-    assert.deepEqual(result.lockedAfter, [true, true], "♥5 does not open rival lessons (a 1-on-1 battle win does)");
+    assert.deepEqual(result.lockedAfter, ["battle", null], "♥5 opens Festa; the Sheikh still requires a battle win");
     assert.deepEqual(result.learned, [true, true], "both are learned once lit");
   });
 });

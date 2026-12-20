@@ -41,7 +41,7 @@
       "dialogue_id": "petit_notice_tsumugi",
       "comment": "気づきかけ・つむぎ（色）。共感覚はその時の彼女の感じ方で、嘘発見器ではない。濁りを体の疲れとして気遣う（brand/story_and_structure.md）。濁りの理由に気づいているのは、はじめだけ。",
       "lines": [
-        { "speaker": "", "face": "", "text": "帰り際、つむぎがペンを止めて、俺の顔を見上げた。" },
+        { "speaker": "", "face": "", "text": "帰り際、つむぎが、俺の顔をじっと見上げた。" },
         { "speaker": "tsumugi", "face": "normal", "text": "……はじめさん。今日は少し、色が混ざってます", "beat": 400 },
         { "speaker": "hajime", "face": "surprise", "text": "色？" },
         { "speaker": "tsumugi", "face": "sad", "text": "いつもは、あたたかい色なのに。今日は、縁が濁ってて" },
@@ -65,12 +65,12 @@
           { "speaker": "tsumugi", "face": "smile", "text": "……じゃあ、今日は早く帰ってください。約束です" }
         ],
         "dodge": [
-          { "speaker": "hajime", "face": "normal", "text": "つむぎちゃんの絵の色のほうが、気になるな" },
-          { "speaker": "tsumugi", "face": "surprise", "text": "……ごまかすの、下手です、……でも、見せます" }
+          { "speaker": "hajime", "face": "normal", "text": "つむぎちゃんの煙のほうが、気になるな" },
+          { "speaker": "tsumugi", "face": "surprise", "text": "……ごまかすの、下手です。……でも、ごまかされて、あげます" }
         ],
         "silent": [
           { "speaker": "", "face": "", "text": "うまい言葉が、出てこなかった。" },
-          { "speaker": "tsumugi", "face": "evil", "text": "……言いたくなったら、でいいです。待つのは、慣れてるので" }
+          { "speaker": "tsumugi", "face": "hollow_smile", "text": "……言いたくなったら、でいいです。待つのは、慣れてるので" }
         ]
       }
     },
@@ -151,7 +151,7 @@
       "comment": "気づきかけ・ひより（総務の目）。最後の反応の一行「伏せたスマホの日は、先に言っちゃったの。大丈夫って」（shuraba_hiyori の petit_noticed）の前振り（ここでは先に言ってしまう）。inner は、はじめには聞こえない本心。",
       "lines": [
         { "speaker": "", "face": "", "text": "別れ際、ポケットのスマホが震えた。画面を見て、すぐに伏せた。" },
-        { "speaker": "hiyori", "face": "normal", "text": "……今の、伏せ方", "inner": "総務三年目の目は、その伏せ方を知っている", "beat": 400 },
+        { "speaker": "hiyori", "face": "normal", "text": "今の、伏せ方", "inner": "総務三年目の目は、その伏せ方を知っている", "beat": 400 },
         { "speaker": "hiyori", "face": "sad", "text": "ううん、大丈夫。私、通知ひとつより軽い女だから", "inner": "大丈夫って、先に言っちゃった。誰から。誰からなの" },
         {
           "type": "choice",
@@ -172,11 +172,11 @@
         ],
         "dodge": [
           { "speaker": "hajime", "face": "normal", "text": "ひよりさん、終電、大丈夫ですか" },
-          { "speaker": "hiyori", "face": "normal", "text": "……儚い女に、終電の心配をするのね", "inner": "そらした。今、きれいにそらした" }
+          { "speaker": "hiyori", "face": "normal", "text": "儚い女に、終電の心配をするのね", "inner": "そらした。今、きれいにそらした" }
         ],
         "silent": [
           { "speaker": "", "face": "", "text": "言い訳が、ひとつも出てこなかった。" },
-          { "speaker": "hiyori", "face": "normal", "text": "……いいの。聞かないでおいてあげる", "inner": "聞きたい。聞けない。全然、大丈夫じゃない" }
+          { "speaker": "hiyori", "face": "normal", "text": "いいの。聞かないでおいてあげる", "inner": "聞きたい。聞けない。全然、大丈夫じゃない" }
         ]
       }
     },
@@ -357,7 +357,7 @@
     {
       "dialogue_id": "petit_date_call_hiyori",
       "lines": [
-        { "speaker": "hiyori", "face": "normal", "text": "……鳴ってるよ。大事な電話じゃ、ないの？", "inner": "画面、見えた。名前までは見えなかった。見えなくてよかった" },
+        { "speaker": "hiyori", "face": "normal", "text": "鳴ってるよ。大事な電話じゃ、ないの？", "inner": "画面、見えた。名前までは見えなかった。見えなくてよかった" },
         { "speaker": "hiyori", "face": "sad", "text": "ううん、いいの。私は、待つのが似合う女だから", "inner": "待たない。次に鳴ったら、名前を見る" }
       ]
     },
@@ -461,7 +461,7 @@
     {
       "dialogue_id": "petit_cross_guest_hiyori",
       "lines": [
-        { "speaker": "hiyori", "face": "surprise", "text": "……はじめくん。煙に誘われたら、あなたまでいた", "inner": "なんでいるの。しかも、店の人と距離が近い" }
+        { "speaker": "hiyori", "face": "surprise", "text": "はじめくん。煙に誘われたら、あなたまでいた", "inner": "なんでいるの。しかも、店の人と距離が近い" }
       ]
     },
     {

@@ -44,7 +44,7 @@ const HOME_PINS = {
 // 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
 // ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
 const SQUARE_PINS = {
-  // 第1章（橙須）。昼 v3-5・夜はその照明違い
+  // 橙須の従来版。第2章以降と新しい高架駅の絵を使わない画面で使う。
   home: {
     station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [67, 22],
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
@@ -72,6 +72,14 @@ const SQUARE_PINS = {
     ch4_dubai_dunes: [9, 92],
   },
 };
+// 第1章の高架駅案01（#5515）。各看板の足を承認画像の店舗・施設の屋根に合わせる。
+const OSU_STATION_PINS = {
+  shop: [14, 15], minto: [46, 15], cafe: [36, 32], choizap: [87, 33], axe_bar: [61.5, 40],
+  tonari: [14.5, 64], kannon: [29.5, 62], naru: [79, 66], adam: [34, 80], c_station: [57, 87], rest: [84, 86],
+  station: [24, 46],
+};
+export const osuStationPinPosition = (id) => OSU_STATION_PINS[id];
+
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
 const SQUARE_CAMEL = { game: [19, 90], meeting: [66, 87] };
 

@@ -89,7 +89,8 @@ await suite("mix-temperature", async check => {
       QA.run = QA.steps.pickEquipment(stepPanel("setup", "機材 ハガル"), QA.cs, "bowl").then(() => QA.steps.stepMix(QA.cs));
     });
     const selector = id => page.locator(`[data-test="vt-${id}"]`);
-    const add = id => selector(`mix-select-${id}`);
+    const tile = id => selector("mix-select-" + id);
+    const plus = id => selector("mix-plus-" + id);
     const comparison = selector("gear-compare");
     await comparison.locator("summary").waitFor();
     assert.equal(await page.locator('[data-test="opt-rokuro_wan"] .equipment-family').innerText(), "ストレート");
@@ -106,15 +107,18 @@ await suite("mix-temperature", async check => {
     await page.locator('[data-test="opt-silicone_bowl"]').click();
     const picker = selector("mix-maker");
     await picker.selectOption("fuwari");
-    await add("white_gummy_bear").click();
-    assert.equal(await add("death_by_ice").isVisible(), false);
+    await tile("white_gummy_bear").click();
+    assert.equal(await tile("death_by_ice").isVisible(), false);
+    await plus("white_gummy_bear").click();
     await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
     await picker.selectOption("forcefect");
-    await add("death_by_ice").click();
-    assert.equal(await add("white_gummy_bear").isVisible(), false);
+    await tile("death_by_ice").click();
+    assert.equal(await tile("white_gummy_bear").isVisible(), false);
+    await plus("death_by_ice").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
     await picker.selectOption("fuwari");
-    for (let i = 0; i < 10; i++) await add("white_gummy_bear").click();
+    await tile("white_gummy_bear").click();
+    for (let i = 0; i < 10; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();
     assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 11, death_by_ice: 1 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
@@ -528,7 +532,7 @@ await suite("mix-temperature", async check => {
       assert.equal(row.highlighted, "true"); assert.equal(row.bonusBefore, 0);
       assert.match(row.text, /焼き際/); assert.equal(row.rainbowHidden, false); // 虹はどの配合にも出る（2026-11-10）
       near(row.damaged.low, row.damaged.expected.low); near(row.damaged.high, row.damaged.expected.high);
-      assert(row.hiddenAfter); assert.equal(row.savedBonus, .5);
+      assert(row.hiddenAfter); assert.equal(row.savedBonus, .6); // 12/14 配点再調整後の「焼き際の見極め」
     }
     assert(result.offHidden);
     assert(result.hidden.every(Boolean), "no guide in care/default, compact, preview, drill or unlearned cup");

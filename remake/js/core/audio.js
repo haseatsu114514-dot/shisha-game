@@ -2297,7 +2297,7 @@ export function duckBgm(level = 1, ms = 150) {
   }
 }
 
-export function stopBgm(fadeSec = 0.8) {
+export function stopBgm(fadeSec = 0.8, { cancelDownload = false } = {}) {
   versusScore?.stop();
   const key = currentKey;
   currentKey = null;
@@ -2310,6 +2310,11 @@ export function stopBgm(fadeSec = 0.8) {
       if (!finished) return;
       a.pause();
       releasePacked(a.src);
+      // pause() alone can keep downloading a multi-MB track during the next scene.
+      if (cancelDownload && a.networkState === a.NETWORK_LOADING && a.src && !a.src.startsWith("blob:")) {
+        a.removeAttribute("src");
+        a.load();
+      }
       retiringBgm.delete(a);
     });
   }

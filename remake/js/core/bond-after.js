@@ -74,7 +74,7 @@ export const BOND_AFTER = Object.freeze({
   }),
   // あげは（柚ヶ谷の店 chapters/ch2-preparation.js・第5章の街の店。後日の三本 agehaLaterScene が先）・
   // ましろ（東京の mukai に足した「ましろちゃんと話す」。第3章 chapters/ch3-tokyo-daily.js・第5章 chapters/ch5-tokyo.js）・
-  // 綾取（煙幕の通い。第3章は外出の小会話、第5章は東京の店の小会話の代わり）
+  // 洞吹（煙幕の通い。第3章は外出の小会話、第5章は東京の店の小会話の代わり）
   ageha: entry("ageha", {
     scenes: [{ id: "bond_after_ageha_1", requires: "suyaki_ageha" }, "bond_after_ageha_2", "bond_after_ageha_3",
       "bond_after_ageha_4", "bond_after_ageha_5"],
@@ -91,7 +91,7 @@ export const BOND_AFTER = Object.freeze({
     shorts: ["bond_after_ayatori_short_a", "bond_after_ayatori_short_b", "bond_after_ayatori_short_c", "bond_after_ayatori_short_d"],
   }),
   // スティーブ・ヴォルク（東京の店の通い。第3章は外出の小会話、第5章は東京の店の小会話の代わり）・
-  // 王煙楼（第4章ドバイの龍龍水煙館の小会話の代わり。chapters/ch4-dubai-daily.js）
+  // 王煙楼（第4章ドバイの龍々水煙館の小会話の代わり。chapters/ch4-dubai-daily.js）
   steve: entry("steve", {
     scenes: [{ id: "bond_after_steve_1", requires: "suyaki_steve" }, "bond_after_steve_2", "bond_after_steve_3",
       "bond_after_steve_4", "bond_after_steve_5"],

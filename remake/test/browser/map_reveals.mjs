@@ -117,8 +117,22 @@ try {
       // 選択状態の置き場はモードで違う（行き先モードは dataset.selectedSpot、ピンモードは .sel）ので、
       // 本編の縦マップと look_vertical が読むのと同じ式で見る（CI の fixture サーバではピンモードになる）。
       assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot), 'choizap');
-      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使える無人ジム'), 'the new spot card shows its desc');
-      results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true });
+      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使えるジム。アプリでセルフ受付。'), 'the new spot card shows its desc');
+      // #5645: 強制目的地（案内のピン）がある時は、解放演出が終わったら選択を案内先へ戻す。
+      // 最後の解放スポット（ここでは斧バー等）が選ばれたままにならず、NEW SPOT の札も出ない。
+      await page.evaluate(async () => {
+        R.core.state.chapter = 2; R.core.state.flags._axe_bar_rumor_done = true;
+        return reopen({ guide: { pin: 'rest', text: '自宅で休もう' } });
+      });
+      await page.locator('.map:not(.done)').waitFor();
+      await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
+      await page.waitForFunction(() => {
+        const m = document.querySelector('.map:not(.done)');
+        return (m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot) === 'rest';
+      });
+      assert.equal(await page.locator('[data-test="vt-map-unlock-new"]').count(), 0, 'guided destination must not wear the NEW SPOT badge');
+      assert.deepEqual(errors, []);
+      results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true, guidedSelectionRestored: true });
       console.log(`PASS unlock: ${name}`);
       await context.close();
       continue;

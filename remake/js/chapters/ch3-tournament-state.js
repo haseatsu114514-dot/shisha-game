@@ -31,7 +31,7 @@ export const RIVAL_QUALITY = Object.freeze({ ayatori: 84.5, steve: 83.5, volk: 8
 // 最終投票で相手全員の出来に足す点。水位・試喫を含む第3章の初戦は約4割を目安にする。
 // 試喫の記録がない旧試合には最終投票の導入時の値を残す。
 export const CH3_FINAL_RIVAL_SHIFT = 3.65;
-const TASTING_RIVAL_SHIFT = 7.5; // 2026-12-14 再調整（再設計後の採点配分で measure 実測: 通常 .39／イージー .65）
+const TASTING_RIVAL_SHIFT = 7.4; // #5747 フレーバー調整後の measure 実測（各1,000回） 通常 .410／イージー .664
 
 const rulesVersion = p => p.rulesVersion === undefined ? 1 : p.rulesVersion;
 export const judgesFor = p => !p || rulesVersion(p) >= 4 ? JUDGES : LEGACY_JUDGES;
@@ -42,7 +42,7 @@ function rivalQuality(p) {
   return version === 1 ? LEGACY_RIVAL_QUALITY : version === 2 ? V2_RIVAL_QUALITY : RIVAL_QUALITY;
 }
 
-// 柑橘への好みと、直後の一口との比較は別。千須は台本どおり水を飲む。
+// 柑橘への好みと、直後の一口との比較は別。千翠は台本どおり水を飲む。
 export const JUDGE_PROFILES = Object.freeze({
   emil: Object.freeze({ prefWeight: 0.20, citrus: -1, contrast: -2, waterChance: 0.25 }),
   dr_charcoal: Object.freeze({ prefWeight: 0.15, citrus: 2, contrast: 2, waterChance: 0.50 }),
@@ -66,7 +66,7 @@ function rngFrom(seed) {
   };
 }
 
-/** 挑戦ごとに一度だけ決めて保存する試喫順。綾取は先を狙うが確定はしない。 */
+/** 挑戦ごとに一度だけ決めて保存する試喫順。洞吹は先を狙うが確定はしない。 */
 export function buildTastingPlan(seed, judges = JUDGES) {
   const random = rngFrom(seed);
   // 上園の試喫順は独立に引き、同じseedなら先の三席の順番も給水も保つ。
@@ -155,7 +155,7 @@ export function finishStep(value, craft) {
   return finishTournamentStep(p, craft);
 }
 
-/** 綾取の直後の一口だけが、無給水なら比較される。相手と符号は審査員ごとに違う。 */
+/** 洞吹の直後の一口だけが、無給水なら比較される。相手と符号は審査員ごとに違う。 */
 export function tastingEffect(plan, judge) {
   const order = plan?.order;
   const profile = JUDGE_PROFILES[judge];

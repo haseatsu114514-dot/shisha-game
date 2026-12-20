@@ -26,6 +26,10 @@ try {
     const tonari = await import("./js/daily/tonari.js"), shop = await import("./js/daily/shop.js");
     const hours = await import("./js/daily/spot-hours.js");
     const reel = await import("./js/daily/reel.js"), craft = await import("./js/craft/session.js");
+    // ジムの選択を本編と同じ入会・支払い処理へ通す。会員フラグはテストから立てない。
+    (await import("./js/chapters/ch1.js")).setupHooks();
+    let declineGym = false;
+    vn.vnTest.choose = id => id === "ch1_choizap_first" && declineGym ? 1 : 0;
     vn.vnTest.turbo = true; craft.craftTest.auto = "good";
     function reset() { core.newGame(); core.state.phase = "daily"; core.state.day = 8;
       core.state.reel.installed = true; core.state.reel.introDone = true; core.state.slot = 1; core.state.weatherSeed = 4; }
@@ -39,7 +43,8 @@ try {
     reel.onAction();
     forced.sameReel = forced.before === JSON.stringify(core.state.reel); delete forced.before;
     const cases = [];
-    let rioRefusal = null;
+    let gymRefusal = null, rioRefusal = null;
+    const gymVisits = [];
     for (const [name, run] of [
       ["naru", () => spots.visitRival(spots.spotById("naru"))],
       ["adam", () => spots.visitRival(spots.spotById("adam"))],
@@ -55,8 +60,18 @@ try {
       if (name === "cafe") core.state.slot = 0; // 喫茶こはくの営業時間内で回復を検証。
       // つむぎは固定回(day1/3)の読了後、day8の昼枠(slot 0)で在店する（tsumugi-schedule.js の tsumugiAtTonari）。
       if (name === "tsumugi") { core.state.slot = 0; core.state.flags._tsumugi_contest_research = true; core.state.flags._tsumugi_contest_progress = true; }
-      const previous = { ...core.state.stats };
+      if (name === "choizap") {
+        const snapshot = JSON.stringify(core.state), before = xp(), count = core.state.reel.count;
+        declineGym = true;
+        const declined = await stats.paidAction(run);
+        declineGym = false; // 次の訪問では実際に登録を選ぶ
+        reel.onAction({ spent: declined.spent });
+        gymRefusal = { used: declined.value !== false, spent: declined.spent, earned: xp() - before,
+          unchanged: snapshot === JSON.stringify(core.state), spins: core.state.reel.count - count };
+      }
+      const previous = { ...core.state.stats }, beforeMoney = core.state.money;
       const { spent } = await stats.paidAction(run);
+      if (name === "choizap") gymVisits.push({ member: core.state.flags._gym_member, price: beforeMoney - core.state.money, spent });
       const perStat = Object.fromEntries(core.STAT_KEYS.map(k => [k, core.state.stats[k] - previous[k]]));
       const earned = xp(); reel.onAction({ spent });
       cases.push({ name, spent, earned, perStat, spins: core.state.reel.count });
@@ -71,8 +86,9 @@ try {
           if (hours.rioUnavailable(core.state)) throw new Error("No available Rio night in the next week");
         }
         const before = xp();
-        const previous = { ...core.state.stats };
+        const previous = { ...core.state.stats }, beforeMoney = core.state.money;
         const repeat = await stats.paidAction(run);
+        if (name === "choizap") gymVisits.push({ member: core.state.flags._gym_member, price: beforeMoney - core.state.money, spent: repeat.spent });
         const perStat = Object.fromEntries(core.STAT_KEYS.map(k => [k, core.state.stats[k] - previous[k]]));
         const repeatEarned = xp() - before, count = core.state.reel.count;
         reel.onAction({ spent: repeat.spent });
@@ -117,11 +133,17 @@ try {
       text: vn.backlog().slice(-2).map(l => l.text).join(" ") };
     // 既存セーブの残高を初期金額で置き換えない。
     reset(); core.state.money = 12345; core.save(); core.newGame(); core.load();
-    return { money, forced, cases, rioRefusal, carrySaved, invitationSpent: invitation.spent, invitationXp, zeroXp, zeroSpins, smallXp, mixed,
+    return { money, forced, cases, gymRefusal, gymVisits, rioRefusal, carrySaved,
+      invitationSpent: invitation.spent, invitationXp, zeroXp, zeroSpins, smallXp, mixed,
       restoredMoney: core.state.money };
   });
   assert.equal(report.money, 30000); assert.equal(report.restoredMoney, 12345);
   assert.deepEqual(report.forced, { xp: 0, sameReel: true });
+  assert.deepEqual(report.gymRefusal, { used: false, spent: 0, earned: 0, unchanged: true, spins: 0 });
+  assert.deepEqual(report.gymVisits, [
+    // 入会は半年無料（#5577）。入会の回も、その後の回もお金はかからない
+    { member: true, price: 0, spent: 8 }, { member: true, price: 0, spent: 8 },
+  ]);
   assert.deepEqual(report.rioRefusal, { spent: 0, unchanged: true, spins: 0 });
   for (const entry of report.cases) {
     const recovery = entry.name === "rest";

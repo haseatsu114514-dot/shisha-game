@@ -4,7 +4,7 @@
 // 交通（FIN14・オーナー「ドバイの交通費はシェイクの手紙で」）: シェイクの手紙に毎回、往復の切符が同封されている（運賃はかからない）。
 // 招待は手紙で届く（シェイクはLIMEの相手ではない）。最初の手紙は「ドバイへ」を選んだ時に読み、2通目からは
 // 帰ってから DUBAI_LETTER_DAYS 日後の朝に届く（届いた手紙も「ドバイへ」を選んだ時に読む）。決まりは chapters/ch5-travel.js。
-// 行き先: シェイクの屋敷（話す）・中庭の太陽・客間（休む）・スーク・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
+// 行き先: シェイクの屋敷（話す）・屋敷の中庭・客間（休む）・スーク・路地裏のカフェ・クリーク沿い・Dr.fookah ドバイ店・空港（帰る）。
 // 地図と座標は第4章の日常ループ（ch4-dubai-daily.js）と同じ。FESTAは大会の出張ブースだったので出さず、太陽は休暇で
 // シェイクの屋敷に遊びに来ている（2026-11-02 オーナー「任せる」）。心得の盤の授業（シェイク・太陽）は、ここで会った時に相談する（SBD52）。
 // 台詞は data/dialogue/ch5_dubai.json（クリーク沿いは第4章の場面を使う）。現在地は flags._ch2_region = "dubai"。
@@ -38,6 +38,7 @@ import { chainStageAt } from "./visit-chains.js";
 import { chainVisitDue, playChainStage } from "./visit-chain-play.js";
 import { CREEK_SCENES, CREEK_SPOT_IDS, CREEK_TURN, creekSpotScenes } from "./ch4-dubai-local.js";
 import { quietTurn } from "../daily/spots.js";
+import { roamerPlan } from "../daily/roamers.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 export const DUBAI = "dubai";
@@ -54,7 +55,7 @@ export const DUBAI_SPOTS = Object.freeze([
   spot({ id: "ch5_dubai_sheikh", charId: "sheikh", label: "シェイクの屋敷", area: "中庭と低い卓の部屋", x: 19, y: 39, theme: "rival", glyph: "邸",
     face: "sheikh", preview: RESIDENCE_BG, stamina: -10, stat: "insight", talks: chapterFiveTalkIds("ch5_dubai_sheikh"),
     teacher: "sheikh", desc: "シェイクと話す。屋敷では、王族ではなく友人として。" }),
-  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "中庭の太陽", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "rival", glyph: "陽",
+  spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "屋敷の中庭", peopleLabel: "会える人", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "park", glyph: "陽",
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
     desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),
@@ -82,7 +83,9 @@ export const DUBAI_SPOTS = Object.freeze([
 /** 東京の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
 export const TO_DUBAI_SPOT = Object.freeze({
   id: "ch5_to_dubai", kind: "ch5_dubai", region: "tokyo", label: "ドバイへ（飛行機）", area: "東京・空港行きのバス", x: 62, y: 81, theme: "stadium", glyph: "空",
-  face: "sheikh", preview: "bg_tokyo_station",
+  // face は付けない: spot-people.js が face を「その場に居る人」として地図に出し、VS勝負の入口まで付く（#5666）。
+  // シェイクは切符の送り主で、東京の移動ピンには居ない。到着先の屋敷の札（DUBAI_SPOTS）には face が付いている。
+  preview: "bg_tokyo_station",
   desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動。東京に戻ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
 });
 
@@ -112,7 +115,7 @@ const DUNES_AGAIN = Object.freeze({ scene: "ch5_dubai_dunes_again", flag: "_ch5_
 const metNoorAgain = value => !!(value.flags?.[DUNES_AGAIN.flag] || value.flags?.[noorLoverReadFlag("welcome")]);
 // 再会の場面を読む間だけ立てる印: 第4章の締めくくりのあと砂丘へ行けずに帰国し、ヌールが告白を待っている（台本の promise の分岐）
 const NOOR_PROMISE_FLAG = "_noor_ch5_promise";
-// 店先の場面を読む間だけ立てる印: 第4章のラクダレースの段階（0 会っていない・1 知り合った／誘われた・2 本番を見た。台本の分岐）
+// 店先の場面を読む間だけ立てる印: 第4章の進み具合（0 初対面・1 顔見知り・2 招待を聞いた・3 本番を見た）。
 const CH5_CAMEL_KNOWN = "_ch5_camel_known";
 // 第4章でカフェ・オアシスに通っていた（締めくくりはまだ）人の、第5章で最初の来店（再会だけを今日の来店にする）。
 const NOOR_CAFE_AGAIN = "ch5_noor_cafe_again";
@@ -193,12 +196,29 @@ async function read(id, bg, owner) {
 const unused = { used: false, exerted: false };
 const LOAD_FAILED = "会話を読み込めませんでした。代金と行動は使っていません。地図からもう一度選べます";
 
+/**
+ * その行き先の本人が、この時間帯によその店へ居合わせに出ているか（#5578）。
+ * 地図の在店表示（daily/spot-people.js）は外出中の人を本人の行き先から既に外しているので、
+ * 行き先をタップした時の会話も表示に合わせる。外出先で会えば通常どおり進む。
+ */
+export const dubaiHostAway = (spot, value = state) => {
+  if (!spot?.charId) return false;
+  const out = roamerPlan(value);
+  return !!out && out.id === spot.charId && out.spotId !== spot.id;
+};
+
 /** ドバイの行き先と「ドバイへ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
 export async function performDubaiSpot(spot, { staminaGuard, holdSaveUntilActionEnds } = {}) {
   if (spot.id !== TO_DUBAI_SPOT.id && spot.region !== DUBAI) return null;
   const owner = state;
   if (spot.id === TO_DUBAI_SPOT.id && owner.flags._ch2_region !== "tokyo") return unused;
   if (spot.id === "ch5_dubai_home" && !inDubai(owner)) return unused;
+  // 外出中の本人には本人の行き先では会えない。会話・段階・締めくくり・好感度は進めず、行動も使わない（#5578）
+  if (dubaiHostAway(spot, owner)) {
+    const out = roamerPlan(owner);
+    toast(out?.hidden ? "今日はここにいないようだ" : "路地裏のカフェへ出かけているようだ");
+    return unused;
+  }
   try { await loadDubaiScenes(); } catch {
     toast(LOAD_FAILED);
     return unused;
@@ -306,7 +326,7 @@ function bondStoryDue(spot, bond) {
   return nextDubaiBondStory(state, bond.who, bond.where, affinityLevel(bond.who));
 }
 /** 屋敷の行き先に、新しい段階の会話・締めくくり・通いの続きがあるか（地図の「！」）。 */
-export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id]
+export const dubaiBondHasNew = spot => !!BOND_PLACE[spot.id] && !dubaiHostAway(spot)
   && (finaleAtVisit(BOND_PLACE[spot.id].who) || !!bondStoryDue(spot, BOND_PLACE[spot.id]) || !!chainStageAt(state, spot.id)
     || bondAfterNext(state, BOND_PLACE[spot.id].who)?.kind === "story");
 
@@ -443,16 +463,16 @@ async function visitCamelTrack(owner) {
   return result.used && state === owner ? { used: true, exerted: false, slotsUsed: 0 } : unused;
 }
 
-/** 第5章の店先の場面（2026-11-07 オーナー決定）。第4章の段階で出会い・知り合いの再会・本番を見た人の再会を出し分け、誘われた段階へ進める。 */
+/** 第5章の店先。第4章で会ったか、招待を聞いたか、本番を見たかで会話を分け、誘われた段階に進める。 */
 async function meetFarisAtShop(owner) {
   const camel = camelRaceRecord(owner);
-  owner.flags[CH5_CAMEL_KNOWN] = camel.stage === CAMEL_STAGES.unknown ? 0 : camel.watched ? 2 : 1;
+  owner.flags[CH5_CAMEL_KNOWN] = camel.stage === CAMEL_STAGES.unknown ? 0 : camel.watched ? 3 : camel.stage;
   let done = false;
   try { done = await read(CH5_CAMEL_MEET.scene, camelSceneBg(CAMEL_SCENES.meet), owner); } finally { delete owner.flags[CH5_CAMEL_KNOWN]; }
   if (!done || !advanceChapterFiveCamelMeet(owner)) return unused;
   owner.flags[CAMEL_AGAIN.flag] = true; // 店先で会い直したので、レース場で再会を繰り返さない
   save();
-  toast("明日の昼から、ラクダレース場へ行ける", { kind: "good" });
+  toast("レースは明日の朝。「昼の行動」で参加しよう", { kind: "good" });
   return unused;
 }
 
@@ -577,6 +597,7 @@ async function visitNoorChain(owner, fee) {
 
 /** 夜: ドバイにいれば屋敷の客間で寝る（帰らない）。 */
 export async function dubaiNight() {
+  state.flags._home_tonight = true; // 地元の帰り道の一言・自宅の場面はドバイでは出さない（#5667。東京の tokyoNight と同じ）
   // 恋人のヌールが屋敷の門まで会いに来る夜（#4010。出迎えの後に一度だけ）
   const owner = state, scene = noorLoverSceneDue(state, "night");
   if (scene) {

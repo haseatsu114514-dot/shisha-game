@@ -62,7 +62,7 @@ for (const flavor of flavors) {
   assert.equal(at[4].life, null);
 
   // ★5: 葉の持ち。もう次は無い
-  assert.match(at[5].life, /^(ふつう|傷みにくい|傷みやすい)/);
+  assert.match(at[5].life, /^(ふつう|長持ち|傷みやすい)/);
   assert.equal(at[5].next, null);
 
   // 分かることは★とともに増え、減らない

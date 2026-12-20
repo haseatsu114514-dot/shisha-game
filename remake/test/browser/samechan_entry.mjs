@@ -186,10 +186,16 @@ await suite("samechan-entry", async check => {
         s.flags._samechan_visit = { stamp: `${s.chapter}:${s.day}:${s.slot}`,
           dialogue: receiptDialogue, complete: false };
         K.core.save(); K.core.load();
-        K.vn.vnTest.choose = () => { throw Error("A saved answer must not be asked again"); };
+        // 片付けの休憩で過ごし方を選ぶのは別の質問。再開時に絆の返事をもう一度聞いてはいけない。
+        // turbo のコールバック内で例外を投げると選択画面で止まるので、選択履歴を読了後に検査する。
+        const prompts = [];
+        K.vn.vnTest.choose = (id, labels) => { prompts.push({ id, labels }); return 0; };
         await K.samechan.visitSamechan(K.samechan.samechanSpot());
-        return { state: K.snapshot(), log: K.vn.backlog().map(x => x.text).join(" ") };
+        return { prompts, state: K.snapshot(), log: K.vn.backlog().map(x => x.text).join(" ") };
       }, receiptDialogue);
+      assert.deepEqual(r.prompts, receiptDialogue === "samechan_shop_closing_check"
+        ? [{ id: receiptDialogue, labels: ["映画の話を聞く", "今日は静かに座る"] }] : [],
+        "A saved answer must not be asked again");
       assert.equal(r.state.romanceChoices.bond_q1_samechan.value, 0);
       assert.equal(r.state.romance.samechan || 0, 0); assert(r.log.includes("友として"));
       assert(r.state.flags._samechan_bond_question_done);

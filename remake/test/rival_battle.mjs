@@ -18,6 +18,8 @@ assert.equal(M.rivalBaseline("naru", atLevel(20)), 92);
 assert.equal(M.rivalBaseline("dr_charcoal", atLevel(5)), 87);
 assert.equal(M.rivalBaseline("shisha_9000", atLevel(5)), null, "シーシャ9000は対象外");
 assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
+assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
+assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
 
 // 勝敗判定: 基準点±4が引き分け（なる戦と同じ幅）
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
@@ -35,6 +37,9 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.equal(s.flags._battle_chapter_wins.volk, 3);
   assert.equal(M.recordBattleWin(null, "volk"), false);
   assert.equal(M.recordBattleWin(s, ""), false);
+  const before = structuredClone(s);
+  assert.equal(M.recordBattleWin(s, "da_silva"), false);
+  assert.deepEqual(s, before, "太陽の勝利記録を新たに作らず、他の相手の記録も変えない");
 }
 
 // 結果の場面: 店主6人には相手の声があり、その他は地の文だけ
@@ -46,6 +51,16 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.equal(volk[0].speaker, undefined);
   assert.ok(M.rivalBattleResultLines("naru", "lose").length >= 1);
   assert.ok(M.rivalBattleResultLines("naru", "draw").length >= 1);
+}
+
+// あげはの呼称（#5591）: 交際中かつ初デート lover_ageha_lv1 読了時のみ呼び捨て、それ以外は「あげはさん」
+{
+  const innerOf = (s) => M.rivalBattleResultLines("ageha", "win", s).find((l) => l.speaker === "hajime").text;
+  assert.ok(innerOf({ lovers: ["ageha"], loverEventsSeen: ["lover_ageha_lv1"] }).includes("あげはに勝てた"));
+  assert.ok(innerOf({ lovers: ["ageha"], loverEventsSeen: [] }).includes("あげはさんに勝てた"), "初デート前は維持");
+  assert.ok(innerOf({ lovers: [], loverEventsSeen: ["lover_ageha_lv1"] }).includes("あげはさんに勝てた"), "交際中でなければ維持");
+  assert.ok(innerOf({}).includes("あげはさんに勝てた"));
+  assert.ok(innerOf(null).includes("あげはさんに勝てた"));
 }
 
 console.log("rival battle: PASS (level-scaled baselines, win/draw/lose judging, _battle_wins + chapter win recording, result lines)");

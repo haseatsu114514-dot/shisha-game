@@ -13,7 +13,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [], failed = [], records = [];
 function assertLatestPortrait(src, speaker, face) {
   const expectedFace = speaker === 'ageha' && face === 'excited' ? 'smile' : face;
-  const expected = `/img/sprites/character_variants/new/handdrawn/${speaker}/chr_${speaker}_${expectedFace}.webp`;
+  const folder = speaker === "rio" ? "new" : "new/handdrawn";
+  const expected = `/img/sprites/character_variants/${folder}/${speaker}/chr_${speaker}_${expectedFace}.webp`;
   assert.ok(new URL(src).pathname.endsWith(expected), `${speaker} ${face} should load ${expected}, got ${src}`);
 }
 page.on('pageerror', e => errors.push(e.message));

@@ -91,7 +91,7 @@ const kept = value => Object.fromEntries(keptKeys.map(key => [key, structuredClo
   value.flags._ch3_cleared = false;
   assert.deepEqual(overseasSupportVisitors(value), ["tsumugi"]);
 }
-// ♥5の男の友人（SPC21・SPC22）: 締めくくりを済ませたアダム・神崎・クラウド・綾取・スティーブ・ヴォルクが、ヒロインの応援とは別に guests で来る。
+// ♥5の男の友人（SPC21・SPC22）: 締めくくりを済ませたアダム・神崎・クラウド・洞吹・スティーブ・ヴォルクが、ヒロインの応援とは別に guests で来る。
 // スミさん（tonariの留守番）は締めくくりを済ませていても来ない。好感度の数値だけでは来ない。出発後の保存には足さない。
 {
   const characters = JSON.parse(readFileSync(new URL("../../data/characters.json", import.meta.url)));

@@ -139,7 +139,7 @@ export const SQUARE_PERKS = {
       stamina: { glyph: "体", name: "体力", value: 6, text: "体力の上限が増える", short: "体力の上限が増える" },
       sleep: { glyph: "眠", name: "眠り", value: 3, text: "眠ったときの体力の戻りが増える", short: "眠ると体力の戻りが増える" },
       charm: { glyph: "人", name: "人柄", value: 2, text: "好感度が上がりやすくなる", short: "好感度が上がりやすい" },
-      stage: { glyph: "華", name: "華", value: 0.4, text: "大会で、審査員の第一印象が良くなる", short: "大会の第一印象が良くなる" },
+      stage: { glyph: "華", name: "華", value: 0.4, text: "大会で、審査員の第一印象が良くなる。華を重ねると伸びは緩やかになる", short: "大会の第一印象が良くなる" },
       floorRare: { glyph: "客", name: "常連の顔つなぎ", value: 1, text: "店番で、レアな客が来やすくなる", short: "店番でレアな客が来やすい" },
     },
   },
@@ -150,7 +150,7 @@ export const SQUARE_PERKS = {
       pull: { glyph: "吸", name: "吸い", value: 4, text: "吸い出しで、ちょうどいい強さに当てやすくなる", short: "ちょうどいい強さに当てやすい" },
       dodge: { glyph: "避", name: "かわし", value: 2, text: "蒸らしで、雑念に当たりにくくなる", short: "蒸らしで雑念に当たりにくい" },
       breath: { glyph: "息", name: "呼吸", value: 8, text: "リフレッシュで消せる範囲が広がる", short: "リフレッシュの範囲が広がる" },
-      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える", short: "スロットの経験値が増える" },
+      luck: { glyph: "勘", name: "勘", value: 14, text: "パッキースロットで揃った時の経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "スロットの経験値が増える" },
       floorTop: { glyph: "替", name: "替えどき", value: 2, text: "店番で、トップ替えを頼まれやすくなる", short: "店番でトップ替えを頼まれやすい" },
     },
   },
@@ -161,8 +161,8 @@ export const SQUARE_PERKS = {
       leaf: { glyph: "葉", name: "葉", value: 2, text: "吸いすぎても、葉が傷みにくくなる", short: "吸いすぎても葉が傷みにくい" },
       tongue: { glyph: "舌", name: "舌", value: 2, text: "フレーバーの熟練度が伸びやすくなる", short: "熟練度が伸びやすい" },
       coal: { glyph: "炭", name: "炭の持ち", value: 2, text: "炭の熱が長く持つ", short: "炭の熱が長持ちする" },
-      exp: { glyph: "学", name: "学び", value: 4, text: "もらえる経験値が増える", short: "もらえる経験値が増える" },
-      floorMatch: { glyph: "注", name: "注文の読み", value: 4, text: "店番で、注文に合う一台を引き寄せやすくなる", short: "店番で注文に合う一台を引き寄せやすい" },
+      exp: { glyph: "学", name: "学び", value: 4, text: "もらえる経験値が増える。近くのマスの効果を超えた分は半分だけ加算", short: "もらえる経験値が増える" },
+      floorMatch: { glyph: "注", name: "注文の読み", value: 2, text: "店番で、注文に合う一台を引き寄せやすくなる", short: "店番で注文に合う一台を引き寄せやすい" },
     },
   },
 };
@@ -257,7 +257,7 @@ export const LESSONS = [
     short: "葉1種だけの「単体で勝負」を選べる", text: "葉1種だけで作る「単体で勝負」を選べる。その葉の熟練度の高さが深みとして評価される", scene: "lesson_adam_single" },
   { id: "M-S3", cell: "-2,-1", board: "sense", who: "tsumugi", need: 5, sig: true, reward: "special", name: "安心できる色",
     hint: "つむぎと仲良くなると、落ち着ける色を教えてもらえそう",
-    short: "夜のラベンダーで気持ちが落ち着く", text: "夜、家シーシャにラベンダーを入れると、気持ちが落ち着いて一日をやわらかく締めくくれる", scene: "lesson_tsumugi_lavender" },
+    short: "夜の花の葉で翌朝の体力回復UP", text: "夜の家シーシャで花の葉（ローズなど）を混ぜると、翌朝の体力回復が少し増える。", scene: "lesson_tsumugi_lavender" }, // 場面IDは旧セーブのため維持（TSG40）
   { id: "M-W1", cell: "-1,-2", board: "wisdom", who: "sumi", need: 0, reward: "skill", name: "キューブ炭",
     hint: "盤の道が届いたら、スミさんが炭の技を教えてくれる",
     short: "キューブ炭を選べる", text: "キューブ炭を選べる", scene: "ch1_sumi_cube_coals", unlocks: ["_coal_cube_learned"] },
@@ -282,9 +282,11 @@ export const LESSONS = [
   { id: "M-W4", cell: "-5,-1", board: "wisdom", who: "kumicho", need: 0, rival: true, ring: 2, sig: true, reward: "skill", name: "0分立ち上げ",
     hint: "組長と1対1で勝つと、蒸らさない立ち上げ方を教えてもらえそう",
     short: "蒸らしを00:00で始められる", text: "蒸らしを 00:00 で始められる。低温から吸いながら熱を立ち上げる", scene: "lesson_kumicho_zero" },
-  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "白紙の味カード",
-    hint: "綾取と1対1で勝つと、出し方の勝負どころを教えてもらえそう",
-    short: "味の名前を伏せて提供できる", text: "提供の時に味の名前を伏せられる。配合と提供の出来がよいほど審査で有利になる", scene: "lesson_ayatori_blank" },
+  { id: "M-B3", cell: "6,-1", board: "body", who: "ayatori", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "煙幕",
+    hint: "洞吹と1対1で勝つと、店の名前の由来を教えてもらえそう",
+    // 2026-12-18 オーナー「ホラ吹きはBで入れよう」（AYS01）。前の「白紙の味カード」（味の名前を伏せるボタン）から替えた。
+    // 授業の台本の id は保存・既読の互換のため lesson_ayatori_blank のまま。
+    short: "大会でいちばん低い工程が目立たなくなる", text: "大会の一台で、いちばん点の低かった工程が目立たなくなる。その工程の点を、ほかの工程の平均へ半分だけ近づけて総合を出す（最大+4）", scene: "lesson_ayatori_blank" },
   { id: "M-S5", cell: "6,-3", board: "sense", who: "steve", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "ピザとシーシャの夜",
     hint: "スティーブと1対1で勝つと、みんなで集まる夜に誘ってもらえそう",
     short: "仲間を誘う夜で好感度がまとめて上がる", text: "仲間を誘って「ピザとシーシャの夜」を開ける。誘った人の好感度がまとめて上がる（同じ人は続けて呼べない）", scene: "lesson_steve_pizza" },
@@ -308,11 +310,11 @@ export const LESSONS = [
   { id: "M-W8", cell: "4,-7", board: "wisdom", who: "sheikh", need: 0, rival: true, ring: 4, sig: true, reward: "special", name: "グレープの王道", revealFlag: "_ch4_sheikh_revealed",
     hint: "あの人と1対1で勝つと、王道の一台の作り方を教えてもらえそう",
     short: "グレープ主体の一台の評価が一段良くなる", text: "グレープ系統が単独で最多の一台は、最後の総合評価の受け止めが一段良くなる", scene: "lesson_sheikh_grape" },
-  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 0, rival: true, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
-    hint: "太陽と1対1で勝つと、場をひっくり返す煙の出し方を教えてもらえそう",
+  { id: "M-B6", cell: "3,-6", board: "body", who: "da_silva", need: 5, ring: 4, sig: true, reward: "skill", name: "フェスタの煙",
+    hint: "太陽と仲良くなると、場をひっくり返す煙の出し方を教えてもらえそう",
     short: "リフレッシュが画面全体の雑念を消す", text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
   // 第4章以降の人（2026-11-02 オーナーが推奨案を採用。SBD91）。♥の条件はなく、会っていて章が来れば分かる。
-  // 王煙楼は前夜祭（またはドバイの日常の龍龍水煙館の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
+  // 王煙楼は前夜祭（またはドバイの日常の龍々水煙館の店。DBS05）で会い、大会の結果発表の後に会場で相談する（授業の台詞が
   // 大会後の会場の場面なので、店では相談しない）。博士は第5章で分かり、勝負のあとの会場で相談する。SHISHA-9000 は授業なし（ボスのまま）
   { id: "M-S7", cell: "3,-7", board: "sense", who: "master_hookah", need: 0, rival: true, ring: 4, reward: "skill", name: "龍の煙",
     hint: "王煙楼と1対1で勝つと、龍の煙の出し方を教えてもらえそう",
@@ -328,7 +330,7 @@ export const CHAR_TYPE = {
   minto: "body", adam: "sense", naru: "wisdom",
   tsumugi: "sense", sumi: "wisdom", noor: "wisdom",
   rio: "sense", hiyori: "body", samechan: "wisdom", mashiro: "body", sheikh: "wisdom", da_silva: "body",
-  master_hookah: "sense", // 龍龍水煙館のドバイの店で♥5（DBS05）。授業 M-S7 と同じ感覚盤
+  master_hookah: "sense", // 龍々水煙館のドバイの店で♥5（DBS05）。授業 M-S7 と同じ感覚盤
   kuraudo: "body", ageha: "sense", kumicho: "wisdom",
   ayatori: "body", steve: "sense", volk: "wisdom",
 };

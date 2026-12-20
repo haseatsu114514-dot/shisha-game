@@ -172,6 +172,25 @@ function overture(cast, title) {
 
 export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
 
+// 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
+export async function playDuelResult(rival, match, current) {
+  if (match?.failed || !["win", "lose"].includes(match?.result) || !current()
+      || showMode() === "off" || !document.documentElement.hasAttribute("data-vt")) return;
+  try {
+    const { showWinnerRoulette } = await import("../craft/winner-roulette.js");
+    if (!current()) return;
+    const styles = tournamentStylesReady();
+    if (styles) await styles;
+    if (!current()) return;
+    const winner = match.result === "win" ? "hajime" : rival;
+    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true },
+      "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
+  } catch (error) {
+    // 発表の読み込みに失敗しても、記録済みの勝負をやり直さずに会話を続ける。
+    console.warn("一台勝負の発表を省略しました", error);
+  }
+}
+
 export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;

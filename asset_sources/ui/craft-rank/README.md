@@ -33,6 +33,8 @@
 
 [Kyutai Pocket TTS の英語プリセット](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、4ステップ。短い文章の末尾からコールだけを切り出した。参考録音の音声や声のクローンは使っていない。
 
+[プリセットの対応表](https://github.com/kyutai-labs/pocket-tts/blob/046e5cbb9fe36424d36922533b6f93a05ea68aaf/pocket_tts/utils/utils.py#L20-L24) と [Kyutaiの音源台帳](https://huggingface.co/kyutai/tts-voices) によると、Cosette の出典は [Expresso](https://speechbot.github.io/expresso/)、Jean は [EARS](https://sp-uhh.github.io/ears_dataset/)（いずれも元の録音は [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)）、Javert は Voice Donations（[CC0](https://creativecommons.org/publicdomain/zero/1.0/)）。スタッフロールのライセンス名はモデルと元の録音についての情報。ゲームに同梱する合成・加工済みコール自体の利用条件と同一とは限らず、商用利用時は別途確認する。
+
 ### ICEのテイクと効果音
 
 D・Aは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」（0.84、881）、Cは「And now...」（0.85、2399）、Sは「Ultra...」（0.93、3216）に続けたテイク。ICEのSSは「Bring it on!」（0.96、639）に続く「Smooth Smokin'!」、SSSは「Ready!」（0.96、638）に続く「Super Smooth Smokin'!」を使用。絵の中の英字名を最後まで読み、SSは速度、SSSは抑揚と速度を調整した。声を中央に置き、歯擦音と音量を整えて約229ミリ秒間隔で減衰する反響を左右に加えた。

@@ -18,7 +18,7 @@ import { modal, toast } from "../core/ui.js";
 import { addStamina } from "../core/stats.js";
 import { rescheduleInvitation } from "../daily/phone.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
-import { runDaily } from "../daily/calendar.js";
+import { runDaily, prepareHiyoriRoute } from "../daily/calendar.js";
 import { updateHud } from "../daily/hud.js";
 import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
@@ -45,7 +45,7 @@ import { noorRestCall } from "./ch5-noor-calls.js";
 import {
   chapterFiveProgress, chapterFiveFreeRemaining, chapterFiveRead, chapterFiveTimeoutPending,
   chapterFivePreparation, chapterFivePrepPending, recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
-  canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
+  canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   chapterFivePrepScene, CH5_PREP_TRIALS, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   chapterFiveDeadlineDay, chapterFiveDeadlineReached, recordChapterFiveScheduleDecision,
 } from "./ch5-progress.js";
@@ -213,7 +213,7 @@ export async function runChapterFiveDaily(io) {
   // 東京にいる保存の再開・LOAD: 最初の地図から、スティーブ・ヴォルクの締めくくりの「!」と MENU の案内を出せるよう台詞を先に読む。
   // ヌールに会っていれば（地元でもドバイでも）、MENU の締めくくり・告白の案内のためにカフェ・オアシスの台詞も先に読む
   const owner = state;
-  await Promise.all([preloadTokyoScenes(), preloadNoorScenes()]);
+  await Promise.all([preloadTokyoScenes(), preloadNoorScenes(), owner.met?.hiyori && prepareHiyoriRoute(owner)]);
   if (state !== owner) return;
   // 帰郷後の新事業は最初の依頼より先に相談する。旧海外セーブは帰国後のtonariで補完。
   if (!await introduceCateringBusiness() || state !== owner) return;
@@ -422,7 +422,7 @@ async function offerSumiTrial(io, options = {}) {
     if (!sumiTrialOffered(state)) return null;
     const choice = await modal({
       title: "閉店後の作業台",
-      body: `ダブルアップル12グラムで、提供まで一台作れる。<br>できた一台は、スミさんが吸って返してくれる。1行動・体力${SUMI_TRIAL_STAMINA}。`,
+      body: "ダブルアップル12グラムで、提供まで一台作れる（1行動）。<br>できた一台は、スミさんが吸って返してくれる。",
       options: [
         { label: "一台作る", value: "craft", test: "ch5-sumi-trial", primary: true },
         { label: "いつものtonariへ", value: "usual", test: "ch5-sumi-trial-usual" },
@@ -459,7 +459,7 @@ async function runPrep(io) {
       return;
     }
     const trialId = await modal({
-      title: "閉店後の試作", body: `ダブルアップル12グラム。今夜は、何を試す？<br>できた一台は、スミさんが吸って返してくれる。体力${CH5_PREP_TRIAL_STAMINA}。`,
+      title: "閉店後の試作", body: "ダブルアップル12グラム。今夜は、何を試す？<br>できた一台は、スミさんが吸って返してくれる。",
       options: CH5_PREP_TRIALS.map(trial => ({ label: trial.label, value: trial.id, test: `ch5-prep-${trial.id}` })),
     });
     if (state !== owner || !trialId || !await io.readScene(chapterFivePrepScene("trial", trialId)) || state !== owner) return;

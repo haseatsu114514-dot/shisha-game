@@ -334,13 +334,13 @@ try {
     const finaleText = vn.backlog().map((l) => l.text).join("|");
     const record = { ...state.finales.tsumugi };
     const owned = state.owned.includes("suyaki_tsumugi");
-    const lavender = state.flavorStock.lavender;
+    const rose = state.flavorStock.rose;
     state.slot = 2;
     const confessed = await romance.maybeConfession(async () => {});
     const again = (await spots.visitChar("tsumugi"), state.owned.filter((x) => x === "suyaki_tsumugi").length);
-    const lavenderAfter = state.flavorStock.lavender;
+    const roseAfter = state.flavorStock.rose;
     core.save();
-    return { afterFourth, reread, storiesFirst, beforeSubmission, noonBadge, noon, nightBadge, finaleText, record, owned, lavender, confessed, again, lavenderAfter,
+    return { afterFourth, reread, storiesFirst, beforeSubmission, noonBadge, noon, nightBadge, finaleText, record, owned, rose, confessed, again, roseAfter,
       due: state.flags._confession_due ?? null, after: bonds.finaleAtVisit("tsumugi") };
   });
   assert.equal(friend.afterFourth.story, 4); assert.equal(friend.afterFourth.answer.value, 0); assert.equal(friend.afterFourth.romance, 0);
@@ -351,9 +351,9 @@ try {
   assert(friend.finaleText.includes("描き終わった絵、いちばん最初に見てほしくて"));
   assert(friend.finaleText.includes("この子の続きも、ここで描きます"), "friendship landing missing");
   assert(!friend.finaleText.includes("今度は二人で"), "romance question shown after a friendly answer");
-  assert.equal(friend.record.route, "friend"); assert(friend.owned); assert.equal(friend.lavender, 50);
+  assert.equal(friend.record.route, "friend"); assert(friend.owned); assert.equal(friend.rose, 50);
   assert.equal(friend.confessed, false); assert.equal(friend.due, null);
-  assert.equal(friend.again, 1); assert.equal(friend.lavenderAfter, 50); assert.equal(friend.after, false);
+  assert.equal(friend.again, 1); assert.equal(friend.roseAfter, 50); assert.equal(friend.after, false);
   log("HF04/05 tsumugi friendship: question once, no re-read gain, stories before MAX finale, night only, gift once, no confession");
 
   // つむぎ: 恋愛寄りに答え続けた → 締めくくりの最後の質問 → 恋愛ルート → 夜の帰り道で告白 → 恋人
@@ -520,6 +520,7 @@ try {
     const nextDay = phone.morningMessages({ fixedNight: () => false }).some((m) => m.accept_event === "ch1_minto_bond_finale");
     state.day = 10;
     const retry = phone.morningMessages({ fixedNight: () => false }).find((m) => m.accept_event === "ch1_minto_bond_finale");
+    const temporaryRetry = phone.morningMessages({ fixedNight: () => true }).find((m) => m.accept_event === "ch1_minto_bond_finale");
     // 会う: 私的な場面（栞・ura_*）・恋愛に進める相手は最後の質問 → 友情寄りを選ぶ
     pick("友達でいる");
     vn.backlog().length = 0;
@@ -531,7 +532,8 @@ try {
     const noName = bonds.finaleDue("minto");
     return { atShop, holiday: holiday && { slot: holiday.time_slot, closed: holiday.closed_on, text: JSON.stringify(holiday.messages) },
       workday: workday && { slot: workday.time_slot, after: workday.after_close, text: JSON.stringify(workday.messages) },
-      fixedNight, nextDay, retry: retry && { id: retry.id, origin: retry.origin_id, first: JSON.stringify(retry.messages[0]) },
+      fixedNight, nextDay, retry: retry && { id: retry.id, origin: retry.origin_id, first: JSON.stringify(retry.messages[0]), messages: retry.messages },
+      temporaryRetry,
       scene: [...new Set(scene)], afterSeen, noName };
   });
   assert.equal(minto.atShop, false, "Minto's finale is a private meeting, not a store visit");
@@ -542,6 +544,10 @@ try {
   assert(minto.fixedNight.temporary_closed); assert(minto.fixedNight.messages.some((m) => m.text.includes("臨時")));
   assert.equal(minto.nextDay, false);
   assert(minto.retry && minto.retry.origin === "lime_minto_bond_finale" && minto.retry.id.endsWith("_d10")); assert(minto.retry.first.includes("この前は都合が合わなかった"));
+  assert.equal(minto.retry.messages.length, 2); assert.match(minto.retry.messages[0], /仕事を終えたあと、少し会えない？/);
+  assert.equal(minto.temporaryRetry.time_slot, "noon"); assert(minto.temporaryRetry.temporary_closed);
+  assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから、午後、少し会えない？/);
+  assert.equal(minto.temporaryRetry.messages[1].text, minto.retry.messages[1].text);
   assert.deepEqual(minto.scene, ["栞"]); assert.equal(minto.afterSeen, false); assert.equal(minto.noName, false);
   log("HF04/05 minto: private invitation (holiday noon / after close / temporary holiday on fixed nights), re-offered after decline, private 栞 scene");
 
@@ -641,7 +647,7 @@ try {
     const { fresh } = window.T;
     const state = fresh({ met: { tsumugi: true } });
     state.owned.push("suyaki_tsumugi", "suyaki_samechan");
-    state.flavorStock.lavender = 50;
+    state.flavorStock.rose = 50;
     const session = await import("./js/craft/session.js");
     const steps = await import("./js/craft/steps.js");
     const cs = session.newSession("rehearsal");
@@ -668,10 +674,10 @@ try {
     return { offered, equipped, note, plainNote, flavors };
   });
   assert(ui.offered); assert.equal(ui.equipped, "suyaki_tsumugi");
-  assert(ui.note.includes("つむぎから") && ui.note.includes("ラベンダー") && ui.note.includes("売却不可"), ui.note);
-  assert(ui.flavors.includes("ラベンダー"), ui.flavors);
+  assert(ui.note.includes("つむぎから") && ui.note.includes("ローズ") && !ui.note.includes("ラベンダー") && ui.note.includes("売却不可"), ui.note);
+  assert(ui.flavors.includes("ローズ"), ui.flavors);
   // 香りを持たない素焼き（サメちゃん）は undefined を出さず、素焼きであることを伝える。香りを持つ札は従来どおり
-  assert(/染み付いた香り：.*ラベンダー（3g以上で香りが開く）/.test(ui.note) && !ui.note.includes("undefined"), ui.note);
+  assert(/染み付いた香り：.*ローズ（3g以上で香りが開く）/.test(ui.note) && !ui.note.includes("undefined"), ui.note);
   assert(ui.plainNote.includes("から（一緒に店の居心地を確かめたお礼）") && ui.plainNote.includes("まだ香りの染みていない素焼き") && ui.plainNote.includes("売却不可"), ui.plainNote);
   assert(!/undefined|NaN|null/.test(ui.plainNote) && !ui.plainNote.includes("染み付いた香り") && !ui.plainNote.includes("g以上"), ui.plainNote);
   log("HF06 UI: gift selectable at setup, inventory shows giver / infused scent / unsellable, gifted leaf listed");

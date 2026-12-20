@@ -249,7 +249,8 @@ assert.equal(spots.chapterTalkDue("adam"), null);
 // #3097 PR-C: アダム・みんとに2本ずつ。第1弾の回の後に、並びの順で一来店に一本
 // #3097 第2弾（VOL20）: アダム・みんとに1本ずつ（林檎のお使い・あだ名の手帳）
 // #3097 第3弾: もう1本ずつ（皮の長さの手帳・傘の人が傘を忘れた日）
-for (const [id, scenes] of [["adam", ["ch2_adam_ticket_machine", "ch2_adam_yuzugaya_apples", "ch2_adam_out_of_stock", "ch2_adam_apple_errand", "ch2_adam_peel_record"]],
+// DAL01: アダムの先頭に黒板の設計図（ダブルアップルランドの夢）
+for (const [id, scenes] of [["adam", ["ch2_adam_dream_blueprint", "ch2_adam_ticket_machine", "ch2_adam_yuzugaya_apples", "ch2_adam_out_of_stock", "ch2_adam_apple_errand", "ch2_adam_peel_record"]],
   ["minto", ["ch2_minto_commute_frame", "ch2_minto_lost_pass", "ch2_minto_mint_scale", "ch2_minto_nickname_notes", "ch2_minto_umbrella_day"]]]) {
   const seen = {};
   for (const scene of scenes) {
@@ -524,6 +525,30 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
   assert.match(engineSource, /growthKey: typeof opts\.growthKey === "string" && opts\.growthKey \? opts\.growthKey : null,/);
   assert.match(engineSource, /if \(!cancelled && r\.growthScene\) earnSceneCompletion\(r\.growthKey \|\| r\.id, r\.owner\);/);
   DB.dialogues = saved;
+}
+// DAL01〜03（2026-12-19 オーナー）: ダブルアップルランドは本編では夢まで。黒板の設計図（第2章）と閉園した遊園地の電話（第3章）は
+// 造った話・お金・借金に触れない。借金の額（1105億円＝いい・りんご）は十年後（ending_ten_years）だけで言う
+{
+  const { CH2_HOME_IDS } = await import(new URL("remake/js/chapters/ch2-city-data.js", root));
+  const call = JSON.parse(read("data/dialogue/ch3_home_calls.json")).dialogues.find(d => d.dialogue_id === "ch3_home_call_adam_park");
+  const ending = JSON.parse(read("data/dialogue/ending.json")).dialogues.find(d => d.dialogue_id === "ending_ten_years");
+  const textOf = scene => scene.lines.map(line => line.text || "").join("\n");
+  const blueprint = all.ch2_adam_dream_blueprint;
+  assert(CH2_HOME_IDS.includes(blueprint.dialogue_id), "the blueprint is loaded with the chapter 2 home talks");
+  assert(blueprint.lines.every(line => !line.type), "the visit handles reading and affinity");
+  assert(/ダブルアップルランド/.test(textOf(blueprint)) && /観覧車/.test(textOf(blueprint)) && /ポップコーン/.test(textOf(blueprint)));
+  assert(/アニス/.test(textOf(blueprint)) && /リコリス/.test(textOf(blueprint)), "the popcorn is anise and liquorice");
+  assert(!blueprint.lines.some(line => line.speaker === "hajime" && /味|甘い|苦い|香り|おいし|うまい/.test(line.text)), "hajime does not judge the taste");
+  // DAL04（2026-12-19 オーナー「ダブルアップルポップコーンを試食ではなく語るだけでいいや」）: アダムが顔を語るだけで、はじめは食べない
+  assert(blueprint.lines.some(line => line.speaker === "adam" && /後から薬草の顔/.test(line.text)), "Adam tells the popcorn's second face");
+  assert(!blueprint.branches && !blueprint.lines.some(line => !line.speaker && /口に入れ|一粒/.test(line.text)), "hajime does not taste it");
+  assert(/切符は、連れが買った/.test(textOf(call)) && /観覧車/.test(textOf(call)));
+  for (const scene of [blueprint, call]) {
+    assert(!/大会|本番|優勝|借金|借り|銀行|億|円|お金|買い取|造った|が(少し|かなり|大きく)?上がった/.test(textOf(scene)),
+      `${scene.dialogue_id}: a dream only, nothing about money or building it`);
+    assert(!/左|右/.test(textOf(scene)), `${scene.dialogue_id}: no left or right for the apple colours`);
+  }
+  assert(/1105億円/.test(textOf(ending)) && /いい、りんご/.test(textOf(ending)) && !/38億/.test(textOf(ending)), "ten years later: 1105 = good apple");
 }
 console.log("PASS ch2 home talks: chapter 2 facility encounters, chapter 2 rainy-day swaps (#3097 PR-B), Rio's two talks, Ageha's nine small talks with greetings, tournament-safe scripts, aquarium revisits");
 

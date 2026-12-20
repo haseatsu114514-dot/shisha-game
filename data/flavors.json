@@ -25,7 +25,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "fuwari"
+      "maker": "fuwari",
+      "mix_life": 1.04
     },
     {
       "id": "red_gummy_bear",
@@ -52,7 +53,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "fuwari"
+      "maker": "fuwari",
+      "mix_life": 0.9
     },
     {
       "id": "cola",
@@ -79,7 +81,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "raspberry",
@@ -106,7 +109,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.06
     },
     {
       "id": "cassis",
@@ -133,7 +137,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "pistachio",
@@ -160,7 +165,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "gum_cinnamon",
@@ -187,7 +193,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "bombshell",
@@ -214,7 +221,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "white_musk",
@@ -241,7 +249,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.06
     },
     {
       "id": "dark_earlgrey",
@@ -269,7 +278,8 @@
         "nicotine": 8
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "siga",
@@ -277,7 +287,7 @@
       "short_name": "AH シーガ",
       "category": "spice",
       "price": 1650,
-      "description": "千須が好む葉巻系の重いダークリーフ。主人公は制作しない。",
+      "description": "千翠が好む葉巻系の重いダークリーフ。主人公は制作しない。",
       "heat_tolerance": 1.15,
       "chapter_min": 3,
       "not_for_sale": true,
@@ -299,7 +309,8 @@
         "nicotine": 8
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.06
     },
     {
       "id": "nightside_blast_mint",
@@ -327,7 +338,8 @@
       },
       "ng_flavors": [],
       "maker": "nightside",
-      "family": "mint"
+      "family": "mint",
+      "mix_life": 0.82
     },
     {
       "id": "mint",
@@ -342,9 +354,24 @@
         "low_label": "やわらかな甘い香り",
         "middle_label": "甘い香りと清涼感",
         "high_label": "清涼感くっきり",
-        "low": { "sweetness": 4.2, "cooling": 6, "body": 2.8, "spiciness": 2.4 },
-        "middle": { "sweetness": 4, "cooling": 7.5, "body": 3.4, "spiciness": 3 },
-        "high": { "sweetness": 3.5, "cooling": 9, "body": 4, "spiciness": 3.6 }
+        "low": {
+          "sweetness": 4.2,
+          "cooling": 6,
+          "body": 2.8,
+          "spiciness": 2.4
+        },
+        "middle": {
+          "sweetness": 4,
+          "cooling": 7.5,
+          "body": 3.4,
+          "spiciness": 3
+        },
+        "high": {
+          "sweetness": 3.5,
+          "cooling": 9,
+          "body": 4,
+          "spiciness": 3.6
+        }
       },
       "leaf": "blond",
       "stats": {
@@ -363,7 +390,8 @@
       },
       "ng_flavors": [],
       "maker": "af",
-      "family": "mint"
+      "family": "mint",
+      "mix_life": 1.06
     },
     {
       "id": "double_apple",
@@ -378,9 +406,21 @@
         "low_label": "甘い余韻が丸い",
         "middle_label": "甘い余韻とアニス",
         "high_label": "アニスの輪郭",
-        "low": { "sweetness": 7, "body": 6, "spiciness": 5 },
-        "middle": { "sweetness": 6.3, "body": 7, "spiciness": 6.5 },
-        "high": { "sweetness": 5.2, "body": 7.8, "spiciness": 8 }
+        "low": {
+          "sweetness": 7,
+          "body": 6,
+          "spiciness": 5
+        },
+        "middle": {
+          "sweetness": 6.3,
+          "body": 7,
+          "spiciness": 6.5
+        },
+        "high": {
+          "sweetness": 5.2,
+          "body": 7.8,
+          "spiciness": 8
+        }
       },
       "leaf": "blond",
       "stats": {
@@ -399,7 +439,8 @@
       },
       "ng_flavors": [],
       "maker": "af",
-      "family": "double_apple"
+      "family": "double_apple",
+      "mix_life": 1.03
     },
     {
       "id": "blueberry",
@@ -425,7 +466,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.94
     },
     {
       "id": "strawberry",
@@ -453,7 +495,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "vanilla",
@@ -463,7 +506,7 @@
       "price": 1750,
       "description": "アルファーヘブンのバニラ。甘みの厚みを乗せやすく、全体を丸くまとめる。",
       "heat_tolerance": 0.8,
-      "mix_life": 0.9,
+      "mix_life": 0.94,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -506,7 +549,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "coconut",
@@ -532,7 +576,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "mango",
@@ -558,7 +603,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "nightside_earlgrey",
@@ -589,7 +635,8 @@
       },
       "ng_flavors": [],
       "maker": "nightside",
-      "family": "earlgrey"
+      "family": "earlgrey",
+      "mix_life": 0.93
     },
     {
       "id": "nightside_earlgrey_release",
@@ -617,7 +664,8 @@
       },
       "ng_flavors": [],
       "maker": "nightside",
-      "family": "earlgrey"
+      "family": "earlgrey",
+      "mix_life": 0.99
     },
     {
       "id": "grape",
@@ -646,7 +694,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "rose",
@@ -675,7 +724,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 0.9
     },
     {
       "id": "peach",
@@ -685,7 +735,7 @@
       "price": 1750,
       "description": "ドバジのピーチ。やわらかな桃の甘みが広がり、ミックスに丸みを足してくれる。",
       "heat_tolerance": 0.9,
-      "mix_life": 0.9,
+      "mix_life": 1.0,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -728,7 +778,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "lemon",
@@ -743,9 +794,24 @@
         "low_label": "丸い柑橘の香り",
         "middle_label": "柑橘と酸味の均衡",
         "high_label": "酸味すっきり",
-        "low": { "sweetness": 4.5, "cooling": 2, "body": 2.5, "sourness": 5.5 },
-        "middle": { "sweetness": 4.2, "cooling": 2.5, "body": 3, "sourness": 7 },
-        "high": { "sweetness": 3.8, "cooling": 3, "body": 3.6, "sourness": 9 }
+        "low": {
+          "sweetness": 4.5,
+          "cooling": 2,
+          "body": 2.5,
+          "sourness": 5.5
+        },
+        "middle": {
+          "sweetness": 4.2,
+          "cooling": 2.5,
+          "body": 3,
+          "sourness": 7
+        },
+        "high": {
+          "sweetness": 3.8,
+          "cooling": 3,
+          "body": 3.6,
+          "sourness": 9
+        }
       },
       "leaf": "blond",
       "stats": {
@@ -763,7 +829,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "watermelon",
@@ -773,7 +840,7 @@
       "price": 1550,
       "description": "アルファーヘブンのスイカ。みずみずしい果汁感が涼しげで、夏のミックスに欠かせない。",
       "heat_tolerance": 0.85,
-      "mix_life": 0.9,
+      "mix_life": 0.94,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -819,7 +886,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "dragonfruit",
@@ -848,7 +916,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "kiwi",
@@ -874,7 +943,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "melon",
@@ -884,7 +954,7 @@
       "price": 1750,
       "description": "ドバジのメロン。濃厚な甘みが煙にしっかり乗り、甘系ミックスの芯になれる。",
       "heat_tolerance": 0.85,
-      "mix_life": 0.9,
+      "mix_life": 1.0,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -911,7 +981,7 @@
       "price": 1750,
       "description": "ドバジのバナナ。クリーミーな甘さと重めの煙で、甘系の土台として優秀。",
       "heat_tolerance": 0.8,
-      "mix_life": 0.9,
+      "mix_life": 1.0,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -957,7 +1027,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 0.9
     },
     {
       "id": "cool_mint",
@@ -984,7 +1055,8 @@
       },
       "ng_flavors": [],
       "maker": "af",
-      "family": "mint"
+      "family": "mint",
+      "mix_life": 1.06
     },
     {
       "id": "peppermint_shake",
@@ -1013,7 +1085,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "forcefect"
+      "maker": "forcefect",
+      "mix_life": 0.95
     },
     {
       "id": "ice_grape",
@@ -1042,7 +1115,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "ice_lemon",
@@ -1072,7 +1146,8 @@
       },
       "ng_flavors": [],
       "maker": "af",
-      "family": "lemon"
+      "family": "lemon",
+      "mix_life": 1.03
     },
     {
       "id": "death_by_ice",
@@ -1082,7 +1157,7 @@
       "price": 1550,
       "description": "Dr.fookah入荷の最強冷涼枠。限界を超えた冷涼感で口腔を凍てつかせる——扱いを誤るとミックスごと壊す劇薬。",
       "heat_tolerance": 1.3,
-      "mix_life": 1.15,
+      "mix_life": 1.09,
       "requires_flag": "_flavor_death_by_ice",
       "unlockable": true,
       "chapter_min": 2,
@@ -1128,7 +1203,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "frozen_citrus",
@@ -1154,7 +1230,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.03
     },
     {
       "id": "cardamom",
@@ -1183,7 +1260,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.1
     },
     {
       "id": "cinnamon",
@@ -1209,7 +1287,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "clove",
@@ -1235,7 +1314,8 @@
         "nicotine": 6
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.1
     },
     {
       "id": "basil",
@@ -1264,7 +1344,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.0
     },
     {
       "id": "anise",
@@ -1293,7 +1374,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.0
     },
     {
       "id": "licorice",
@@ -1322,7 +1404,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.0
     },
     {
       "id": "nutmeg",
@@ -1348,7 +1431,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.0
     },
     {
       "id": "black_pepper",
@@ -1358,7 +1442,7 @@
       "price": 1750,
       "description": "Dr.fookah入荷の刺激スパイス枠。ピリッとした辛みが他の香りを際立たせるアクセント要員。",
       "heat_tolerance": 1.15,
-      "mix_life": 1.15,
+      "mix_life": 1.2,
       "requires_flag": "_flavor_black_pepper",
       "unlockable": true,
       "chapter_min": 2,
@@ -1437,7 +1521,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "jasmine",
@@ -1466,7 +1551,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 0.9
     },
     {
       "id": "chamomile",
@@ -1492,7 +1578,8 @@
         "nicotine": 2
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.94
     },
     {
       "id": "sakura",
@@ -1502,7 +1589,7 @@
       "price": 1550,
       "description": "Dr.fookah入荷の和フローラル枠。桜餅を思わせる甘く儚い香りが、日本らしい一台を作り出す。",
       "heat_tolerance": 0.85,
-      "mix_life": 0.9,
+      "mix_life": 0.94,
       "requires_flag": "_flavor_sakura",
       "unlockable": true,
       "chapter_min": 2,
@@ -1548,7 +1635,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "white_rose",
@@ -1577,7 +1665,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "violet_rose",
@@ -1606,7 +1695,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "gardenia",
@@ -1635,7 +1725,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.05
     },
     {
       "id": "chocolate",
@@ -1661,7 +1752,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "dark_chocolate",
@@ -1691,7 +1783,8 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "family": "chocolate"
+      "family": "chocolate",
+      "mix_life": 1.15
     },
     {
       "id": "caramel",
@@ -1717,7 +1810,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.05
     },
     {
       "id": "cotton_candy",
@@ -1743,7 +1837,8 @@
         "nicotine": 2
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.94
     },
     {
       "id": "mountain_mist",
@@ -1770,7 +1865,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "forcefect"
+      "maker": "forcefect",
+      "mix_life": 0.81
     },
     {
       "id": "popcorn",
@@ -1799,7 +1895,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "hazelnut",
@@ -1825,7 +1922,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "cappuccino",
@@ -1854,7 +1952,8 @@
         "nicotine": 6
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.15
     },
     {
       "id": "coffee",
@@ -1883,7 +1982,8 @@
         "nicotine": 7
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.15
     },
     {
       "id": "espresso",
@@ -1893,7 +1993,7 @@
       "price": 1750,
       "description": "Dr.fookah入荷の濃厚カフェ枠。凝縮された苦みと香りが煙に強烈な個性を与える上級素材。",
       "heat_tolerance": 1.05,
-      "mix_life": 1.1,
+      "mix_life": 1.2,
       "requires_flag": "_flavor_espresso",
       "unlockable": true,
       "chapter_min": 2,
@@ -1939,7 +2039,8 @@
         "nicotine": 5
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 1.0
     },
     {
       "id": "absal_earlgrey",
@@ -1966,7 +2067,8 @@
       },
       "ng_flavors": [],
       "maker": "afsahr",
-      "family": "earlgrey"
+      "family": "earlgrey",
+      "mix_life": 0.8
     },
     {
       "id": "lemon_tea",
@@ -1992,7 +2094,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "dobaj_double_apple",
@@ -2019,7 +2122,8 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "family": "double_apple"
+      "family": "double_apple",
+      "mix_life": 1.15
     },
     {
       "id": "absal_double_apple",
@@ -2046,7 +2150,8 @@
       },
       "ng_flavors": [],
       "maker": "afsahr",
-      "family": "double_apple"
+      "family": "double_apple",
+      "mix_life": 1.1
     },
     {
       "id": "dobaj_mint",
@@ -2061,9 +2166,24 @@
         "low_label": "軽いミントの香り",
         "middle_label": "丸い甘さと清涼感",
         "high_label": "甘い余韻がふくらむ",
-        "low": { "sweetness": 3.8, "cooling": 5, "body": 3.2, "spiciness": 1.6 },
-        "middle": { "sweetness": 5.2, "cooling": 6.5, "body": 4.2, "spiciness": 2 },
-        "high": { "sweetness": 5.8, "cooling": 8, "body": 5, "spiciness": 2.4 }
+        "low": {
+          "sweetness": 3.8,
+          "cooling": 5,
+          "body": 3.2,
+          "spiciness": 1.6
+        },
+        "middle": {
+          "sweetness": 5.2,
+          "cooling": 6.5,
+          "body": 4.2,
+          "spiciness": 2
+        },
+        "high": {
+          "sweetness": 5.8,
+          "cooling": 8,
+          "body": 5,
+          "spiciness": 2.4
+        }
       },
       "leaf": "blond",
       "stats": {
@@ -2082,7 +2202,8 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "family": "mint"
+      "family": "mint",
+      "mix_life": 1.2
     },
     {
       "id": "absal_mint",
@@ -2092,7 +2213,7 @@
       "price": 1750,
       "description": "アフサールのミント。スペアミントベースで、スパイシーなキックが残る。清涼感の奥にハーブの苦味が立つ、上級者好みの一品。",
       "heat_tolerance": 1.3,
-      "mix_life": 1.1,
+      "mix_life": 1.2,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 6,
@@ -2139,7 +2260,8 @@
       },
       "ng_flavors": [],
       "maker": "afsahr",
-      "family": "strawberry"
+      "family": "strawberry",
+      "mix_life": 0.8
     },
     {
       "id": "spring_water",
@@ -2167,7 +2289,8 @@
       },
       "ng_flavors": [],
       "maker": "afsahr",
-      "family": "spring_water"
+      "family": "spring_water",
+      "mix_life": 1.0
     },
     {
       "id": "grapefruit",
@@ -2194,7 +2317,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 0.97
     },
     {
       "id": "honey",
@@ -2221,7 +2345,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 0.8
     },
     {
       "id": "milk",
@@ -2248,7 +2373,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.05
     },
     {
       "id": "cherry",
@@ -2275,7 +2401,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "afsahr"
+      "maker": "afsahr",
+      "mix_life": 0.9
     },
     {
       "id": "passion_fruit",
@@ -2302,7 +2429,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.1
     },
     {
       "id": "lime",
@@ -2329,7 +2457,8 @@
         "nicotine": 3
       },
       "ng_flavors": [],
-      "maker": "af"
+      "maker": "af",
+      "mix_life": 1.0
     },
     {
       "id": "biscuit",
@@ -2356,7 +2485,8 @@
         "nicotine": 4
       },
       "ng_flavors": [],
-      "maker": "dobaj"
+      "maker": "dobaj",
+      "mix_life": 1.05
     }
   ]
 }

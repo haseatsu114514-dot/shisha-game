@@ -8,7 +8,7 @@
 |---|---|---|
 | Git安全 | `tools/check_git_safety.sh` / `tools/enable_git_hooks.sh` / `.githooks/pre-push` | checkout開始時・commit/push前に実行。WARNは助言、ERRORだけ止める |
 | 文書・入口 | `tools/check_agent_docs.py` | `AGENTS.md` / `CLAUDE.md` / 主要ガイドのリンクと入口の形、予約手順の残存、workflow構成を検査（CIの `docs` スイート） |
-| 台詞・設定 | `tools/check_story_canon.py` / `check_char_consistency.py` / `check_speakers.py` / `check_dialogue_links.py` / `check_dialogue_text_only.py` / `check_mashiro_address.py` / `check_confession_flags.py` / `check_legacy_terms.py` / `check_glossary_coverage.py` / `check_active_json.py` / `check_face_icons_fresh.py`、`tools/lint_dialogue.py` | CIの `dialogue-lint` ほか quick スイート群 |
+| 台詞・設定 | `tools/check_story_canon.py` / `check_char_consistency.py` / `check_speakers.py` / `check_dialogue_links.py` / `check_dialogue_text_only.py` / `check_hesitation_fragments.py` / `check_mashiro_address.py` / `check_confession_flags.py` / `check_legacy_terms.py` / `check_glossary_coverage.py` / `check_active_json.py` / `check_face_icons_fresh.py`、`tools/lint_dialogue.py` | CIの `dialogue-lint` ほか quick スイート群 |
 | テストスイート | `tools/ci/suites.json`（quick / browser の区分が正本） | PRで待つチェックは `CI / result` の1つだけ |
 | LFS属性の生成 | `tools/gen_lfs_legacy_attributes.sh` | `.gitattributes` 末尾の生成ブロックを作る。手で消さない |
 

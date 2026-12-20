@@ -43,7 +43,6 @@ const LOGO = { axe: "axe-rush/logo.svg", trpg: "img/ui/trpg/logo.webp", dj: "img
 /** 画面の部品（EXT07。煙の大理石と金の縁。原画は asset_sources/ui/extra-ui-20261128/）。CSS（css/extra.css）でも同じ絵を使う。 */
 const PART = (name) => `img/ui/extra/parts/${name}.webp`;
 const SHOT_MS = 2800;
-const DIVISION_NAME = { easy: "レク", normal: "アマ", hard: "プロ" };
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
 /**
@@ -55,19 +54,19 @@ function chipsFor(id, progress) {
   if (!p) return [];
   if (id === "axe") return [
     { pick: "practice", label: "練習", note: "3投", open: true },
-    ...p.tiers.map((t) => ({ pick: t.tier, label: t.label, note: `10投・${DIVISION_NAME[t.tier]}`, open: t.open, cleared: t.cleared, lock: t.lock })),
+    ...p.tiers.map((t) => ({ pick: t.tier, label: t.label, note: "10投", open: t.open, cleared: t.cleared })),
   ];
   if (id === "dj") return p.courses.map((set) => ({ pick: set.pick, label: set.name, flyer: set.flyer, party: set.party, tier: TIER_LABEL[set.tier],
     note: set.best ? `ベスト ${set.best}` : set.note,
-    open: set.open, cleared: p.tiers.find((t) => t.tier === set.tier)?.cleared, lock: set.lock }));
+    open: set.open, cleared: p.tiers.find((t) => t.tier === set.tier)?.cleared }));
   if (id === "camel") {
     const names = { practice: "練習レース", rookie: "入門大会", standard: "標準大会", expert: "上級大会" };
     return Object.entries(names).map(([cup, label]) => ({ label, open: p.cups.includes(cup),
-      cleared: cup !== "practice" && !!p.record?.cups?.[cup]?.qualified, lock: cup === "standard" ? "入門で3位以内" : cup === "expert" ? "標準で3位以内" : "" }));
+      cleared: cup !== "practice" && !!p.record?.cups?.[cup]?.qualified }));
   }
   if (id === "desert") return [
-    ...p.tiers.map((t) => ({ label: t.label, open: t.open, cleared: t.cleared, lock: t.lock })),
-    { label: "なると勝負", open: p.rivals.includes("naru"), lock: "上級クリアで来る" },
+    ...p.tiers.map((t) => ({ label: t.label, open: t.open, cleared: t.cleared })),
+    { label: "なると勝負", open: p.rivals.includes("naru") },
   ];
   // ボドゲカフェは、セーブの本棚のまま開く。部を作っていないセーブは「部を作ったばかり」の始め方（店の常連と遊ぶ本から）
   if (id === "trpg") return p.club ? [
@@ -93,12 +92,15 @@ const START = {
   // ボドゲカフェは、いちばん進んだセーブの本棚・部員のまま、使い捨ての写しで開く（trpg/trial.js の from）
   trpg: async (host, signal, _pick, progress) => {
     const [{ mountTrpgTrial }] = await withSceneLoading(Promise.all([
-      import("../trpg/trial.js"), withMinigameStyles("trpg", signal),
+      import("../trpg/trial.js"), withMinigameStyles("trpg", signal, undefined, 15000),
     ]), "場面を準備しています…", { signal });
     if (signal.aborted) return;
     playBgm("bgm_trpg");
     const owner = progress?.trpg?.owner;
-    return mountTrpgTrial(host, { from: owner ? copy(owner) : null, preset: "fresh", signal, exitLabel: "EXTRAへ戻る" }).finished;
+    const trial = mountTrpgTrial(host, { from: owner ? copy(owner) : null, preset: "fresh", signal, exitLabel: "EXTRAへ戻る" });
+    // 本棚の読込失敗時は閉じるボタンがない。finished を待たず、通常の失敗処理で EXTRA へ戻す。
+    await trial.ready;
+    return trial.finished;
   },
   dj: async (host, signal, pick, progress) => {
     const { runDjSet } = await import("../minigames/dj.js");
@@ -222,7 +224,7 @@ function extraScreen(played, progress) {
         chip.flyer ? el("img.xs-flyer", { src: chip.flyer, alt: `${chip.party.name} ${chip.party.genres.join(" / ")}`, draggable: "false" }) : null,
         el("b", { text: chip.label }),
         chip.tier ? el("span.xs-tier", { text: chip.tier }) : null,
-        chip.open ? (chip.note ? el("small", { text: chip.note }) : null) : el("small", { text: chip.lock || "まだ" }),
+        chip.open ? (chip.note ? el("small", { text: chip.note }) : null) : el("small", { text: "まだ" }), // 閉じた札に開き方は書かない（2026-12-19 オーナー）
       ]);
     }));
     row.hidden = !chips.length;
