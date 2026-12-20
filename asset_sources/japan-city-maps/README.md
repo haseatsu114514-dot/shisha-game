@@ -4,7 +4,7 @@
 
 ## 場所の根拠
 
-- 柚ヶ谷の駅前にはガラスの塔2棟、大型ビジョン、交差点と歩道橋がある。侠煙堂は大通りから一本入った路地。煙草の陳列窓、金の「侠」の暖簾と入口の鉢植えを描いた。階数の指定がないため、軒先が見える平屋にした（`data/dialogue/ch2_city.json`、`ch2_kumicho.json`）。
+- 柚ヶ谷の駅前にはガラスの塔2棟、大型ビジョン、交差点と歩道橋がある。侠煙堂は大通りから一本入った路地の雑居ビル2階。1階の別店舗の脇から共用の外階段を上がると、金の「侠」の看板と紺の暖簾、入口の鉢植えが見える（`data/dialogue/ch2_city.json`、`ch2_kumicho.json`）。
 - 県大会ホールとC.STATIONは同じビルの別階。建物の右と左に看板を分けた。銭湯とTRPGバーは駅裏側（`ch2_deliveries.json`、`ch2_tournament.json`）。
 - 東京のmukaiと屋根裏は高架沿いの同じ木造店。雲窯は公園へ抜ける路地。空港行きのバスは駅前、帰りの配送車は東京店の裏（`ch3_mashiro.json`、`ch5_tokyo.json`、`ch5_dubai.json`、`remake/js/core/rokuro.js`）。
 

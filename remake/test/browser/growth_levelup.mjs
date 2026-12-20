@@ -873,7 +873,7 @@ await suite("growth-levelup", async (runCheck) => {
         core.config.textSpeed = 4;
         Object.assign(core.state, { day: 6, slot: 0 });
         window.entryMenu = 0;
-        // ステータスはMENUで確認し、盤は観音堂から開く。
+        // 観音堂の初回案内前は育成の確認だけ。案内後は手帳からも同じ盤を開ける。
         const { openMenu } = await import("./js/daily/menu.js");
         (await import("./js/daily/hud.js")).initHud({ menu: () => { window.entryMenu++; return openMenu(); } });
         (await import("./js/daily/hud.js")).showHud(true);
@@ -960,7 +960,11 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(saved.reel, await page.evaluate(() => window.entryReel));
       assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina()), maximum);
       await tap(t("hud-menu"));
-      assert.equal(await page.locator(t("menu-board")).count(), 0);
+      await tap(t("menu-board"));
+      await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor();
+      assert.deepEqual(await page.evaluate(() => __remake.state.growth.nodes), JSON.parse(saved.after).nodes, "the menu shows the squares lit at Kannon");
+      await tap(t("board-decide"));
+      await page.locator(t("menu-board")).waitFor();
       await tap(t("menu-close"));
       await page.locator(".dmenu").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => window.entryMenu), 2);

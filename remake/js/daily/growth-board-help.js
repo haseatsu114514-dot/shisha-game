@@ -23,7 +23,7 @@ function part(spec, attrs = {}, children = []) {
   const classes = names.map(name => `.s-${name}`).join("");
   const { dataset, text, ...rest } = attrs;
   return el(`${kind === "btn" || kind === "img" ? tag : "div"}.rs-${kind}${style}${classes}`, {
-    ...rest, text: text?.replaceAll("✦", ""), dataset: { kind, ...(dataset?.test ? { test: `sheet-${dataset.test}` } : {}) },
+    ...rest, text, dataset: { kind, ...(dataset?.test ? { test: `sheet-${dataset.test}` } : {}) },
   }, children);
 }
 
@@ -59,12 +59,12 @@ export const HELP_PAGES = Object.freeze([
   { id: "flow", title: "ながれ", build: () => part("ol.gh-flow", [
     part("li", [step(1), part("div", [part("b", { text: "経験値をためる" }), part("span", { text: "人と会う・出かける・作る・大会" })])]),
     part("li", [step(2), part("div", [part("b", { text: "たまると、その場でレベルアップ" }), part("span.gh-inline", [n("any", HIDANE_PER_LEVEL), part("span", { text: "火種が手持ちに入る" })])])]),
-    part("li", [step(3), part("div", [part("b", { text: "観音堂などで振り返る" }), part("span", { text: "手持ちの火種を盤に灯す（時間は進まない）" })])]),
-    part("li", [step(4), part("div", [part("b", { text: "灯したマスの分だけ、力が伸びる" }), part("span", { text: "観音堂で内省した後は、地図のメニューからも灯せる。" })])]),
+    part("li", [step(3), part("div", [part("b", { text: "観音堂などで振り返る" }), part("span", { text: "初回の案内後は、地図のメニューからも「心得の盤」を開ける。" })])]),
+    part("li", [step(4), part("div", [part("b", { text: "火種でマスを灯す" }), part("span", { text: "灯した分だけ力が伸びる。時間も体力も使わない。" })])]),
   ]) },
   { id: "fire", title: "火種", build: () => part("div", [
     part("ul.gh-list", [
-      row(fire("any"), HIDANE_NAME.any, "白いマス（能力・スキル・人のマス）に使える。色のマスには使えない"),
+      row(fire("any"), HIDANE_NAME.any, "ふつうのマス（能力・スキル・人のマス）に使える。色のマスには使えない"),
       row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」だけに使う。どの色でも灯せる"),
     ]),
     // 火種はふつうのマス、色の火は色のマスだけ（2026-12-11 SBD169）。色の火が使い道なく余らないよう、持てる数を決めてある（core/growth-color.js）
@@ -83,19 +83,19 @@ export const HELP_PAGES = Object.freeze([
   ]) },
   { id: "kinds", title: "マスの種類", build: () => part("ul.gh-list", [
     row(sample("stat", "", pic("icons/perk_stamina.webp")), "能力のマス", "火種1。灯すたびに少し伸びる"),
-    row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の輪。同じ火種1で、伸びが2倍"),
+    row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の★が目印。同じ火種1で、伸びが2倍"),
     row(sample("stat", "feature", pic("icons/perk_heat.webp")), "✦のマス", "灯すと、できることが1つ増える"),
-    row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角。火種2〜7。新しい技や便利"),
+    row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角の枠。火種2〜7で新しい技を覚える"),
     row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。条件を満たすと火種1で灯せて、すぐ身につく（ライバルは1対1で勝つと）"),
-    row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形。色の火1つで灯す。先の道が開き、このマスの力も入る"),
+    row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形の枠に角炭。色の火1つで灯す。先の道が開き、このマスの力も入る"),
   ]) },
   // 人のマス（旧 授業。SBD140→SBD163）: 灯すまでの順番と札の下の印。盤の右のパネルの図と同じ順番
   { id: "lesson", title: "人のマス", build: () => part("ul.gh-list.gh-plain.gh-lesson", [
-    row(part("span.gh-key", { text: "1" }), "出会う", "会うまでは「?」の影絵。誰のマスかは伏せてある"),
+    row(part("span.gh-key", { text: "1" }), "出会う", "会うまでは錠の印。誰のマスかは伏せてある"),
     row(part("span.gh-key", { text: "2" }), "♥5まで仲良くなる", "スミさんなど、仲の良さを問わない人もいる"),
     row(part("span.gh-key", { text: "3" }), "盤で灯す", "道をつなげて火種1で灯す。灯したらすぐ身につく"),
     row(part("span.gh-key", { text: "VS" }), "ライバルは勝負", "ライバルのマスは、1対1のバトルで勝つと灯せる。好感度は関係ない"),
-    row(part("span.gh-key", { text: "札" }), "条件の見方", "何が要るかは、札と右のパネルに文章で出る"),
+    row(part("span.gh-key", { text: "札" }), "条件の見方", "何が要るかは、マスを選ぶと表示される"),
     row(part("span.gh-tag.gb-lesson-tag.t-now", { text: "今" }), "今灯せる", "内省の時に、札を選んで「灯す」"),
   ]) },
   { id: "perks", title: "能力", build: () => part("div.gh-perks", Object.keys(BOARD_JA).map((k) => part(`section.gh-perk-col.b-${k}`, [
@@ -106,16 +106,16 @@ export const HELP_PAGES = Object.freeze([
     ]))),
   ]))) },
   { id: "states", title: "マスの状態", build: () => part("ul.gh-list", [
-    row(sample("stat", "lit"), "灯した", "盤の色に光る"),
-    row(sample("stat", "pending"), "組み直しで灯した", "組み直しの「決定」で確定する"),
-    row(sample("stat", "ready"), "今灯せる", "明滅して、上に小さな火"),
+    row(sample("stat", "lit"), "灯した", "マスに✓がつき、道が太く光る"),
+    row(sample("stat", "pending"), "組み直しで灯した", "＋と点線は仮置き。「決定」で確定する"),
+    row(sample("stat", "ready"), "今灯せる", "暗いマスに金の輪がつく"),
     row(sample("stat", "far"), "道がまだ", "線でつながった隣を先に灯す。どの道から進んでもいい"),
-    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・影絵", "まだ会っていない／条件がまだ"),
+    row(sample("lesson", "sealed", pic("silhouette_unknown.webp")), "まだ灯せない・錠", "まだ会っていない／条件がまだ"),
   ]) },
   { id: "how", title: "操作", build: () => part("ul.gh-list.gh-plain", [
-    row(part("span.gh-key", { text: "1" }), "マスを押す", "右に、灯すと何が変わるかが出る"),
+    row(part("span.gh-key", { text: "1" }), "マスを押す", "灯すと何が変わるかが出る"),
     row(part("span.gh-key", { text: "2" }), "「灯す」", "その場で灯って身につく。選んだマスをもう一度押しても灯る"),
-    row(part("span.gh-key", { text: "→" }), "近くのスキル", "何も選んでいない時、右に近いスキルが3つ。押すと道が浮かぶ"),
+    row(part("span.gh-key", { text: "→" }), "近くのスキル", "育成のまとめから、近くのスキルを選ぶと移動できる"),
     row(part("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => part("ul.gh-list.gh-plain", [

@@ -12,10 +12,11 @@ import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { boardControl } from "../../daily/growth-board-session.js";
 import { escapeHtml as esc } from "./frame.js";
-import { byID as points, maps, emberEdgePath } from "../../ui/ember-board-layout.js";
+import { byID as points, maps, emberRoad } from "../../ui/ember-board-layout.js";
 import { demoKind, effectDemo } from "../../ui/ember-board-samples.js";
+import { createEmberIgnition } from "../../ui/ember-board-ignite.js";
 import { camera } from "../../ui/ember-board-camera.js";
-import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberDust } from "../../ui/ember-board-art.js";
+import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberHub, emberDust, emberMotif } from "../../ui/ember-board-art.js";
 
 // 公開バンドルではモジュールの場所が変わるので、ゲームのページを基準にする。
 const art = (name) => `img/ui/growth_board/${name}.webp`;
@@ -25,7 +26,7 @@ const image = (src, glyph = "", cls = "") =>
 const COLOR = { any: "#ffe9b8", body: "#ff8a5c", sense: "#6fc3ff", wisdom: "#6fe0a0" };
 const HEADING = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 /** その盤で、はじめにカーソルを置くマス: 紋のすぐ上（無ければ紋の隣）。 */
-const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => n.gx === 0 && n.gy === -1) || sides[0])?.id || null; };
+const startNode = (board) => { const sides = boardNodes(board).filter((n) => n.links.includes(HUB)); return (sides.find((n) => points[n.id].gx === 0 && points[n.id].gy < 0) || sides[0])?.id || null; };
 /** 十字キーの行き先: その向きの斜め45度までの中で、いちばん近いマス（真っ直ぐと、線でつながった隣を先に）。 */
 function stepFrom(from, dir) {
   if (!from) return null;
@@ -40,8 +41,6 @@ function stepFrom(from, dir) {
   return to;
 }
 const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, state));
-// 灯したマスに火が入る動きの長さ（共通の意匠の .fresh と揃える）。
-const FRESH_MS = 600;
 const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
 /** 本編の盤が開いているか。 */
@@ -66,9 +65,8 @@ export function createBoardScene(frame) {
     <nav class="eb-tabs" role="tablist" aria-label="盤を切り替える" data-slot="tabs"></nav>
     <div class="eb-map" data-slot="view" role="region" aria-label="マスの配置">
       <div class="eb-dust" aria-hidden="true"></div>
-      <div class="eb-painting" aria-hidden="true"><div class="motif"></div></div>
       <div class="eb-plane">
-        <svg class="roads" viewBox="-650 -700 1300 1300" aria-hidden="true"></svg>
+        <svg class="roads" viewBox="-750 -800 1500 1500" aria-hidden="true"></svg>
         <div class="eb-nodes"></div>
         <div class="vb-pops" aria-hidden="true"></div>
       </div>
@@ -106,7 +104,7 @@ export function createBoardScene(frame) {
   let ctl = null, peek = null, v = null, board = "body", cursor = null, sheet = false, sig = "", lastBoard = null;
   let shownNodes = null, guide = [], sheetReturn = null, lastCard = "";
   let choicePage = 0;
-  const fresh = new Map();
+  const ignition = createEmberIgnition(root);
   const u = () => frame.root.getBoundingClientRect().width / 39;
   const statusOf = (n) => n && ctl ? ctl.statusOf(n.id) : null;
   const hiddenSkill = (n) => n.kind === "skill" && ctl?.revealOf(n.id) === "hidden";
@@ -137,6 +135,8 @@ export function createBoardScene(frame) {
     return node.peak ? "極" : perkOf(node)?.glyph || "";
   }
 
+  const perkMark = (p) => emberMotif({ kind: "stat", perk: p.key }) || image(art(`icons/${perkIcon(p.key)}`), p.glyph);
+
   /* ── 描画 ── */
   function render() {
     const focusId = root.contains(document.activeElement) ? document.activeElement.dataset.test : "";
@@ -151,7 +151,7 @@ export function createBoardScene(frame) {
   }
 
   function renderTop() {
-    const backLabel = peek.place === "menu" ? "育成へ" : "戻る";
+    const backLabel = peek.place !== "menu" ? "戻る" : peek.initialBoard ? "育成へ" : "手帳へ";
     const back = q('[data-act="leave"]');
     back.setAttribute("aria-label", backLabel);
     back.querySelector("span").textContent = backLabel;
@@ -175,7 +175,7 @@ export function createBoardScene(frame) {
       const color = emberAccent[node.who] || "#e4bbff";
       return `<span class="cameo" style="--accent:${color}">${image(nodeIcon(node), nodeGlyph(node), "face vb-ico")}${emberMount}</span>`;
     }
-    return image(nodeIcon(node), nodeGlyph(node), node.kind === "gate" ? "fire vb-ico" : "vb-ico");
+    return emberMotif(node) || image(nodeIcon(node), nodeGlyph(node), "vb-ico");
   }
 
   function renderBoard() {
@@ -188,28 +188,31 @@ export function createBoardScene(frame) {
         const other = id === HUB ? { gx: 0, gy: 0 } : points[id];
         if (!other || (id !== HUB && other.board !== board)) continue;
         const path = (guide.includes(n.id) && (guide.includes(id) || lit(id))) || (guide.includes(id) && lit(n.id));
-        const cls = lit(n.id) && lit(id) ? "lit" : path ? "route" : lit(n.id) || lit(id) ? "near" : "";
-        edges.push(`<path class="${cls}" d="${emberEdgePath(board, n, other)}"/>`);
+        // 仮置きも次のマスに進めるが、確定した道とは描き分ける。
+        const pending = peek.pending.includes(n.id) || peek.pending.includes(id);
+        const cls = lit(n.id) && lit(id) ? (pending ? "pending" : "lit")
+          : path ? "route" : lit(n.id) || lit(id) ? "near" : "";
+        edges.push(emberRoad(board, n, id, other, cls));
       }
     }
     refs.lines.innerHTML = edges.join("");
-    const hub = `<span class="hub" aria-hidden="true">${image(art(`hub_${board}`))}${image(art(`hidane_${board}`), "", "fire")}</span>`;
-    refs.nodes.innerHTML = hub + nodes.map((n) => {
+    refs.nodes.innerHTML = emberHub + nodes.map((n) => {
       const st = statusOf(n), current = cursor === n.id, unknown = n.kind === "lesson" && !lessonKnown(n, peek.g);
       const secret = hiddenSkill(n);
-      const age = fresh.has(n.id) ? Date.now() - fresh.get(n.id) : Infinity, glow = age < FRESH_MS;
       const kind = n.peak ? "peak" : n.kind;
       const icon = st === "unlocked" ? mark("check") : st === "pending" ? "＋" : st === "sealed" && !unknown ? mark("lock")
         : !secret && (n.kind === "skill" || n.cost > 1) ? image(art("hidane_any"), "", "fire") + n.cost : "";
       const name = unknown ? "まだ見ぬ人" : (ctl.nodeTitle(n.id) || n.id);
-      return `<button type="button" class="node vb-node k-${kind} ${kind} s-${st}${unknown ? " unknown" : ""}${n.notable ? " notable" : ""}${guide.includes(n.id) ? " trail" : ""}${glow ? " fresh" : ""}"
+      const statusLabel = st === "available" && !peek.canLight ? "観音堂などで振り返ると灯せる" : STATUS_WORD[st] || "";
+      return `<button type="button" class="node vb-node k-${kind} ${kind} s-${st}${unknown ? " unknown" : ""}${n.notable ? " notable" : ""}${guide.includes(n.id) ? " trail" : ""}"
         data-act="node" data-id="${n.id}" data-status="${st}" aria-pressed="${current}" tabindex="${current ? 0 : -1}"
-        style="left:calc(var(--cell) * ${n.gx});top:calc(var(--cell) * ${n.gy})${glow ? `;animation-delay:${-age}ms` : ""}"
-        aria-label="${esc(name)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${n.id}">
-        <i class="gem">${stone(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
+        style="left:calc(var(--cell) * ${n.gx});top:calc(var(--cell) * ${n.gy})"
+        aria-label="${esc(name)}（${statusLabel}）" data-test="vt-board-node-${n.id}">
+        <i class="gem">${stone(n)}</i>${n.feature || n.notable ? `<i class="star" aria-hidden="true">${n.notable ? "★" : "✦"}</i>` : ""}
         ${icon ? `<em aria-hidden="true">${icon}</em>` : ""}${current ? '<i class="cursor" aria-hidden="true"></i>' : ""}
       </button>`;
     }).join("");
+    ignition.render();
   }
 
   /** アクションは本編が提示した状態でだけ有効。道順は表示だけで点灯・保存しない。 */
@@ -425,7 +428,7 @@ export function createBoardScene(frame) {
     }
     const totals = perkTotals(board, v.unlocked), base = perkTotals(board, new Set(peek.g.nodes));
     const perks = totals.map((p, i) => `<span class="vb-perk${p.sum > base[i].sum ? " up" : ""}" aria-label="${esc(p.name)}：${esc(p.text)}">
-      ${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<small>${esc(p.name)}</small><i><i style="width:${p.max ? Math.round(p.sum / p.max * 100) : 0}%"></i></i></span>`).join("");
+      ${perkMark(p)}<small>${esc(p.name)}</small><i><i style="width:${p.max ? Math.round(p.sum / p.max * 100) : 0}%"></i></i></span>`).join("");
     const route = boardRoutes(board, v.unlocked), goals = [];
     for (const n of boardNodes(board)) {
       if (v.unlocked.has(n.id) || n.peak || !(n.kind === "skill" || n.kind === "lesson" || n.kind === "gate" || n.feature || n.notable)) continue;
@@ -437,7 +440,7 @@ export function createBoardScene(frame) {
     const rows = goals.slice(0, 3).map(({ n, st, cost }) => {
       const name = n.kind === "gate" ? perkOf(n)?.name || "" : n.feature ? FEATURES[n.feature].name : n.notable ? NOTABLES[n.notable].name : n.name;
       const side = st === "available" ? `<em class="now">今</em>` : "";
-      return `<button type="button" class="vb-goal k-${n.kind}" data-act="goal" data-id="${n.id}" aria-label="${esc(name)}"><span class="vb-goal-ico">${image(nodeIcon(n), nodeGlyph(n))}</span><b>${esc(name)}</b>${side}</button>`;
+      return `<button type="button" class="vb-goal k-${n.kind}" data-act="goal" data-id="${n.id}" aria-label="${esc(name)}"><span class="vb-goal-ico">${emberMotif(n) || image(nodeIcon(n), nodeGlyph(n))}</span><b>${esc(name)}</b>${side}</button>`;
     }).join("");
     refs.sheet.innerHTML = `<div class="vb-sheet-card" style="--bc:${COLOR[board]}"><div class="vb-sum-head"><b>${BOARD_JA[board]}盤</b><span>${statCount(board, v.unlocked)}/${statTotal(board)}</span></div>
       <div class="vb-perks">${perks}</div><small class="vb-sum-label">近くのスキル（押すと、そのマスへ）</small><div class="vb-goals">${rows}</div>
@@ -453,7 +456,7 @@ export function createBoardScene(frame) {
       for (const p of now) {
         const prev = was.find((x) => x.key === p.key);
         const delta = p.sum - (prev?.sum || 0);
-        if (delta > 0.001) rows.push({ p, was: prev?.sum || 0, now: p.sum });
+        if (delta > 0.001) rows.push({ boardKey: b, p, was: prev?.sum || 0, now: p.sum });
       }
     }
     return rows.sort((a, b) => (b.now - b.was) / (b.p.max || 1) - (a.now - a.was) / (a.p.max || 1));
@@ -468,9 +471,9 @@ export function createBoardScene(frame) {
       <span class="vb-new-skill-icon">${image(nodeIcon(n), nodeGlyph(n))}</span>
       <span class="vb-new-skill-text"><small>スキルを覚えた</small><b>${esc(n.name)}</b></span>
       <em aria-hidden="true">NEW</em></li>`).join("");
-    const rows = gainRows(lit, before, after).map(({ p, was, now }) => {
+    const rows = gainRows(lit, before, after).map(({ boardKey, p, was, now }) => {
       const pct = (v) => p.max ? Math.max(0, Math.min(100, Math.round(v / p.max * 100))) : 0;
-      return `<li>${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<span>${esc(p.name)}</span><span class="vb-gbar"><i class="was" style="width:${pct(was)}%"></i><i class="add" style="left:${pct(was)}%;width:${pct(now) - pct(was)}%"></i></span></li>`;
+      return `<li data-tab="${boardKey}">${perkMark(p)}<span>${esc(p.name)}</span><span class="vb-gbar"><i class="was" style="width:${pct(was)}%"></i><i class="add" style="left:${pct(was)}%;width:${pct(now) - pct(was)}%"></i></span></li>`;
     });
     refs.result.innerHTML = `<div class="vb-result-card" style="--bc:${COLOR[lit[0].board]}">${image(art("burst_rays"), "", "vb-rays")}
       <small>LIGHT UP</small><strong>火を<b>${lit.length}</b>つ灯した</strong>${skillCards ? `<ul class="vb-new-skills">${skillCards}</ul>` : ""}${rows.length ? `<ul class="vb-gains">${rows.join("")}</ul>` : ""}</div>`;
@@ -503,9 +506,7 @@ export function createBoardScene(frame) {
     const lit = peek.g.nodes.filter((id) => !before.has(id)).map((id) => NODE_BY_ID[id]).filter(Boolean);
     if (!lit.length) return;
     guide = guide.filter((id) => !peek.g.nodes.includes(id));
-    const now = Date.now();
-    for (const n of lit) fresh.set(n.id, now);
-    setTimeout(() => { for (const n of lit) if (fresh.get(n.id) === now) fresh.delete(n.id); }, FRESH_MS);
+    ignition.start(lit.map(n => n.id));
     refs.pops.replaceChildren();
     lit.forEach((n, i) => {
       if (n.kind !== "skill" && n.kind !== "lesson") return;
@@ -707,7 +708,7 @@ export function createBoardScene(frame) {
       root.focus({ preventScroll: true });
       shownTutorial = null; refs.tut.hidden = true;
     },
-    leave() { if (modalOn) { modal.leave(); modalOn = false; } cam.reset(); ctl = null; peek = null; },
+    leave() { ignition.clear(); if (modalOn) { modal.leave(); modalOn = false; } cam.reset(); ctl = null; peek = null; },
     sync,
     relayout() { if (peek && shownNodes !== board) placeCamera({ overview: true }); },
     dir(dir) {
