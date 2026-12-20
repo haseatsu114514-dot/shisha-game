@@ -108,7 +108,9 @@ function createAwardTutorial(frame) {
         useHudAction("menu");
       } else if (was === "menu") {
         advance(3);
-        document.querySelector('#modal .dmenu .dm-awards')?.click();
+        const menu = document.querySelector("#modal .dmenu");
+        if (menu?.verticalMenu) menu.verticalMenu.keys.find(key => key.id === "tab-awards")?.run();
+        else menu?.querySelector(".dm-awards")?.click();
       }
     },
     skip: () => {

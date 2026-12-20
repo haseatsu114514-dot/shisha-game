@@ -247,6 +247,7 @@ export function createBoardScene(frame) {
   function stateChips(node, st) {
     if (st === "unlocked") return { word: node.kind === "lesson" ? "身についた" : "灯した", tone: "lit" };
     if (st === "pending") return { word: "組み直し中", tone: "pending", hint: "「決定」で確定" };
+    if (node.clearReward && !lessonKnown(node, peek.g)) return { word: "第5章クリア", tone: "lock" };
     if (node.kind === "lesson" && !lessonKnown(node, peek.g)) return { word: hasMet(node.who) ? "物語の先" : "未対面", tone: "lock" };
     if (hiddenSkill(node)) return { word: "まだ現れていない", tone: "lock" };
     if (st === "available") {
@@ -271,6 +272,7 @@ export function createBoardScene(frame) {
     if (node.kind === "stat") return { kind: perk?.notable ? "金のマス" : node.feature ? "✦のマス" : "", name: perk?.notable ? perk.notable.name : perk?.name };
     if (node.kind === "gate") return { kind: "色のマス", name: perk?.name || "色のマス" };
     if (node.kind === "skill") return { kind: "スキル", name: hidden ? "？？？" : node.name };
+    if (!known && node.clearReward) return { kind: "人のマス", name: "クリア報酬" };
     if (!known) return { kind: "人のマス", name: hasMet(node.who) ? "まだ秘めた力" : "まだ見ぬ縁" };
     return { kind: `${whoName(node.who)}のスキル`, name: node.name };
   }
@@ -284,6 +286,7 @@ export function createBoardScene(frame) {
     const status = stateChips(node, st), action = primary();
     const effect = node.kind === "stat" || node.kind === "gate" ? perk?.short
       : hidden ? "物語が進むと盤に現れる"
+        : unknown && node.clearReward ? "第5章をクリアすると開く"
         : unknown ? (hasMet(node.who) ? "物語が進むとスキルが見える" : "出会うと顔とスキルが分かる") : node.short;
     const note = node.feature ? `✦ ${FEATURES[node.feature].short}` : "";
     const side = st === "pending" ? '<button type="button" class="eb-undo" data-act="undo" data-test="vt-board-undo">やめる</button>' : "";
@@ -325,14 +328,18 @@ export function createBoardScene(frame) {
     } else if (node.kind === "skill") {
       paras.push([node.text, "eff"], [`効く場面：${node.scene}　火種${node.cost}`, "dim"]);
     } else {
-      paras.push([node.text, "eff"], [isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる　火種${node.cost}` : lessonHeartNeed(node) ? `${whoName(node.who)}と仲良くなると灯せる　火種${node.cost}` : `道が届けば灯せる　火種${node.cost}`, "dim"]);
+      const hearts = lessonHeartNeed(node);
+      const requirement = node.clearReward ? "第5章クリアで解放"
+        : isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる`
+        : hearts ? `${whoName(node.who)}の好感度♥${hearts}で解放` : "道が届けば灯せる";
+      paras.push([node.text, "eff"], [`${requirement}　火種${node.cost}`, "dim"]);
     }
     refs.sheet.innerHTML = `<div class="vb-sheet-card vb-detail" style="--bc:${COLOR[node.board]}" data-test="vt-board-detail-sheet">
       <div class="vb-card-head k-${node.kind}" data-tab="${node.board}"><i class="seal">${stone(node)}</i>
         <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
         <div class="vb-state s-${st}">${chipsHtml(stateChips(node, st))}</div></div>
       ${effectDemo(node)}
-      ${paras.filter(([text]) => text).map(([text, cls]) => `<p class="vb-para${cls ? ` ${cls}` : ""}" data-fit data-max="2">${esc(text)}</p>`).join("")}
+      ${paras.filter(([text]) => text).map(([text, cls]) => `<p class="vb-para${cls ? ` ${cls}` : ""}" data-fit data-max="${node.kind === "lesson" && cls === "eff" ? 4 : 2}">${esc(text)}</p>`).join("")}
       <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button></div>`;
     fitTexts(refs.sheet, Infinity);
   }

@@ -8,13 +8,18 @@ export const gripPose = { x: 155, y: 216, angle: -.26, size: 360 };
 
 // Side view at the point where the fingers cross the handle. The same
 // vertex indices, colours and size ratios are used in all three views.
-export function inHand([x, y, z]) {
+function gripSpace([x, y, z]) {
   const cos = Math.cos(side), sin = Math.sin(side);
-  const depth = (z + 38) * cos - x * sin;
+  return [x * cos + (z + 38) * sin, y - 66, (z + 38) * cos - x * sin];
+}
+function closeUp(x, y, depth) {
   // Look slightly down onto the top plane. Perspective broadens the head
   // in the foreground without changing its silhouette on the target.
-  const zoom = 2.28 / (1 + (depth + (y - 66) * .57) / 310);
-  return { x: zoom * (x * cos + (z + 38) * sin), y: zoom * ((y - 66) * .98 - depth * .21), z: depth + y * .21 };
+  const zoom = 2.28 / (1 + (depth + y * .57) / 310);
+  return { x: zoom * x, y: zoom * (y * .98 - depth * .21), z: depth + y * .21, zoom };
+}
+export function inHand(vertex) {
+  return closeUp(...gripSpace(vertex));
 }
 
 // Map the hand's local origin and rotation onto the flight canvas just once
@@ -23,7 +28,7 @@ export function handCamera(hand, board) {
   const box = hand.getBoundingClientRect(), target = board.getBoundingClientRect();
   const units = 390 / target.width;
   const { a, b } = new DOMMatrix(getComputedStyle(hand).transform);
-  const scale = box.width * units / (gripPose.size * (Math.abs(a) + Math.abs(b)));
+  const scale = box.width * units * Math.hypot(a, b) / (gripPose.size * (Math.abs(a) + Math.abs(b)));
   return new DOMMatrix()
     .translate((box.x + box.width / 2 - target.x) * units - 195, (box.y + box.height / 2 - target.y) * units - 195)
     .scale(scale).rotate(Math.atan2(b, a) / rad)
@@ -31,7 +36,15 @@ export function handCamera(hand, board) {
     .rotate(gripPose.angle / rad);
 }
 
-export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false, camera) {
+function rotation(pitch, yaw) {
+  const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return ([vx, vy, vz]) => {
+    const z = vy * sp + vz * cp;
+    return [vx * cy + z * sy, vy * cp - vz * sp, z * cy - vx * sy];
+  };
+}
+
+export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
   const x = shot.landing.x * radius,
     y = shot.landing.y * radius;
   const u = 1 - travel;
@@ -40,27 +53,38 @@ export function viewOf(shot, radius, travel, ms = 0, lift = 0, opponent = false,
   const residual = (360 - shot.rotation) * rad;
   const rest = shot.stuck ? -0.065 + residual * 0.31 : residual;
   const pitch = rest + (shot.rotation * rad + residual - rest) * u + recoil * 0.085 - fall * 1.85;
-  const yaw = side * u + (Math.atan(x / lens) - .41) * travel + recoil * .055;
-  const cp = Math.cos(pitch),
-    sp = Math.sin(pitch),
-    cy = Math.cos(yaw),
-    sy = Math.sin(yaw);
-  function rotate([vx, vy, vz]) {
-    const z = vy * sp + vz * cp;
-    return [vx * cy + z * sy, vy * cp - vz * sp, z * cy - vx * sy];
-  }
+  const finalYaw = Math.atan(x / lens) - .41;
+  const rotate = rotation(pitch, side * u + finalYaw * travel + recoil * .055);
 
   // Tumble around the centre of mass in flight. At impact the pivot becomes
   // the strike itself, even for glancing hits and during the final oscillation.
   const pivot = rotate(hub);
+  if (camera && !opponent) {
+    // Move the spinning head from the actual grip to its resting position.
+    // Interpolate in depth before dividing by perspective so the axe recedes
+    // continuously, including on a short screen or in the smaller lesson view.
+    const start = gripSpace(hub), end = rotation(rest, finalYaw)(hub);
+    const scale = Math.hypot(camera.a, camera.b);
+    return vertex => {
+      const [a, b, c] = rotate(vertex);
+      const dx = a - pivot[0], dy = b - pivot[1], dz = c - pivot[2];
+      const p = closeUp(start[0] + dx, start[1] + dy, start[2] + dz);
+      const near = u / (scale * p.zoom);
+      const depth = near + travel * (1 + (end[2] + dz) / lens);
+      return {
+        x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * travel) / depth,
+        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy - 12 * u) * travel) / depth,
+        z: p.z * u + c * travel,
+      };
+    };
+  }
   const reach = Math.min(1, u * 3.5 + fall);
   const drift = (shot.landing.x - shot.aim.x) * radius;
-  // Match the two illustrated release poses without moving the contact point.
-  const dx = x * travel + (opponent ? 18 : -25 + 23 * lift) * u - drift * travel * u + (10 - pivot[0]) * reach;
-  const dy = y * travel + (opponent ? 115 : 145 - 33 * lift) * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
+  const dx = x * travel + 18 * u - drift * travel * u + (10 - pivot[0]) * reach;
+  const dy = y * travel + 115 * u - 196 * travel * u + (12 - pivot[1]) * reach + 430 * fall * fall;
   // The rival releases farther from the camera. Match that depth so the
   // mesh recedes out of the hand instead of growing towards the viewer.
-  const dz = -(opponent ? 100 : 206) * u - 90 * fall - (pivot[2] + 30) * reach;
+  const dz = -100 * u - 90 * fall - (pivot[2] + 30) * reach;
   const near = camera ? Math.max(0, 1 - travel * 4) ** 2 : 0;
   return (vertex) => {
     const [a, b, c] = rotate(vertex);

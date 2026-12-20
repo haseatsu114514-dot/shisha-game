@@ -144,7 +144,17 @@ export function interruptMap(value) {
 }
 
 const regionOf = (opts) => opts.regions?.find(region => region.id === opts.regionId) || opts.regions?.[0];
-const backgroundOf = (region) => typeof region?.background === "function" ? region.background() : region?.background;
+
+// 地図を開く時も、駅から橙須に戻る時も、同じ天気・時間帯の高架駅を出す。
+function backgroundOf(region, time) {
+  const background = typeof region?.background === "function" ? region.background() : region?.background;
+  const url = background || bgUrl(`bg_osu_map_${time}`);
+  if (portraitOnly() && (state.chapter === 1 || state.chapter === 2) && (!region || region.id === "home")) {
+    const file = osuStationMapFile(url, time, weatherOf());
+    if (file) return imgFileUrl(file);
+  }
+  return url;
+}
 
 /**
  * @param opts.notice   上部に出す一言（「今夜は約束がある」など）
@@ -161,12 +171,7 @@ const backgroundOf = (region) => typeof region?.background === "function" ? regi
  */
 export async function chooseSpot(opts = {}) {
   // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
-  const region = regionOf(opts);
-  const time = timeOfDay();
-  const originalUrl = backgroundOf(region) || bgUrl(`bg_osu_map_${time}`);
-  const stationMap = portraitOnly() && state.chapter === 1 && (!region || region.id === "home")
-    ? osuStationMapFile(originalUrl, time, weatherOf()) : "";
-  const url = stationMap ? imgFileUrl(stationMap) : originalUrl;
+  const url = backgroundOf(regionOf(opts), timeOfDay());
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(url, { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([uiArtReady(), storeLogosReady(), imageReady(FACILITY_SHEET, 2000, { keep: true }), backdrop.assetsReady]);
@@ -316,7 +321,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     const setMapBackground = async () => {
       ++backdropRevision;
       mapStatus.hidden = true;
-      const url = backgroundOf(region) || bgUrl(`bg_osu_map_${tod}`);
+      const url = backgroundOf(region, tod);
       lastBackdrop = root.dataset.backdrop = url;
       const task = setBg(url, { fast: true, mapBackdrop: true });
       await task;

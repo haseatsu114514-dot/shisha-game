@@ -87,6 +87,16 @@ await suite("kuji-gacha", async check => {
     assert.match(await tickets.innerText(), /このくじは1回40枚/);
     await tap(page, "sheet-kuji-help-close");
     await count.waitFor();
+    await tap(page, "sheet-kuji-g20000-lineup-A");
+    const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
+    await catalog.waitFor();
+    assert.equal(await box.evaluate(node => node.childElementCount), 0, "景品の明細を裏に作らない");
+    assert.match(await catalog.innerText(), /紅蓮アマバースト/);
+    await tap(page, "sheet-kuji-catalog-B");
+    await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "本店の葉" }).waitFor();
+    assert.equal(await box.evaluate(node => node.childElementCount), 0);
+    await tap(page, "sheet-kuji-lineup-close");
+    await count.waitFor();
     assert.deepEqual(await page.evaluate(() => {
       const { money, kujiTickets, kuji } = window.__remake.state;
       return [money, kujiTickets, kuji.g20000.drawn];

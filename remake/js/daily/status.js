@@ -247,7 +247,7 @@ function peopleTab() {
 }
 
 /** 贈られた機材の札（贈り主・染み付いた香り・効き・売却不可）。1行に収める */
-function giftNote(e) {
+function giftNote(e, create = el) {
   const from = `${displayName(e.gift.from, state)}から（${e.gift.reason}）`;
   // 香りの無い素焼き（サメちゃんの素焼きなど）は、まだ何も染みていないことを伝える
   let scent = "まだ香りの染みていない素焼き";
@@ -256,22 +256,22 @@ function giftNote(e) {
     const leaf = flavor?.short_name || flavor?.name || e.gift.flavor;
     scent = `染み付いた香り：${leaf}（${e.gift.min_grams}g以上で香りが開く）`;
   }
-  return el("div.gift-note", { dataset: { test: `gift-${e.id}` } }, [
-    el("b", { text: e.name }),
-    el("small", { text: `${from}・${scent}・売却不可` }),
+  return create("div.gift-note", { dataset: { test: `gift-${e.id}` } }, [
+    create("b", { text: e.name }),
+    create("small", { text: `${from}・${scent}・売却不可` }),
   ]);
 }
 
-function craftMemoRows(id) {
+function craftMemoRows(id, create = el) {
   const memo = growthCraftMemo(state, id);
   if (!memo) return [];
   const mix = Object.entries(memo.mix).map(([id,g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`).join(" ／ ");
   const diff = Number.isFinite(memo.previousTotal) ? memo.total - memo.previousTotal : null;
-  return [el("p", { text: `作った配合：${mix}` }),
-    el("p", { text: `直近の一台：${memo.total.toFixed(1)}点${diff == null ? "" : `（前回比 ${diff >= 0 ? "+" : ""}${diff.toFixed(1)}）`}` })];
+  return [create("p", { text: `作った配合：${mix}` }),
+    create("p", { text: `直近の一台：${memo.total.toFixed(1)}点${diff == null ? "" : `（前回比 ${diff >= 0 ? "+" : ""}${diff.toFixed(1)}）`}` })];
 }
 
-function recipeDetails(recipe) {
+function recipeDetails(recipe, create = el) {
   const name = (id) => {
     const flavor = DB.flavorById[id] || DB.flavors.find(f => f.family === id);
     return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
@@ -279,24 +279,24 @@ function recipeDetails(recipe) {
   const entry = state.recipes[recipe.id], day = entry?.day;
   const ratioText = (table) => recipe.flavors.map((id) => `${name(id)} ${table[id]}`).join("：");
   const after = recipeMemoAfter(state, recipe);
-  return el("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
-    el("h4", { text: recipe.name }),
-    el("div.recipe-detail-text", [
-      el("p", { text: `材料：${recipe.flavors.map(name).join(" ／ ")}` }),
+  return create("div.recipe-detail", { dataset: { test: "recipe-detail" } }, [
+    create("h4", { text: recipe.name }),
+    create("div.recipe-detail-text", [
+      create("p", { text: `材料：${recipe.flavors.map(name).join(" ／ ")}` }),
       // 割合の目安（HSN05）。黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
-      recipe.ratio ? el("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
-      recipe.golden ? el("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
-      el("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
+      recipe.ratio ? create("p", { text: `割合の目安：${ratioText(recipe.ratio)}`, dataset: { test: "recipe-ratio" } }) : null,
+      recipe.golden ? create("p", { text: `黄金比：${ratioText(recipe.golden)}（割合）` }) : null,
+      create("p.st-note", { text: growthCraftMemo(state,recipe.id) ? "同じ系統の銘柄でも作れる。作った配合と点をメモしている。"
         : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
           : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
             : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
-      ...craftMemoRows(recipe.id),
-      el("p", { text: `${entry?.social || entry?.memory ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
+      ...craftMemoRows(recipe.id, create),
+      create("p", { text: `${entry?.social || entry?.memory ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
-      recipe.memo && recipeMemoKnown(state, recipe) ? el("p", { text: recipe.memo })
-        : entry?.home ? el("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
-          : entry?.tournament ? el("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
-      after ? el("p", { text: after }) : null,
+      recipe.memo && recipeMemoKnown(state, recipe) ? create("p", { text: recipe.memo })
+        : entry?.home ? create("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
+          : entry?.tournament ? create("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,
+      after ? create("p", { text: after }) : null,
     ]),
   ]);
 }
@@ -320,7 +320,7 @@ function itemsTab(showRecipe) {
     }) : [el("span.chip.dim", { text: "まだ持っていない" })]),
     el("h4", { text: "機材" }),
     el("div.chips", eq.map((e) => el(`span.chip${inUse.has(e.id) ? ".on" : ""}${e.gift ? ".gift" : ""}`, { text: coalChipText(e) }))),
-    gifts.length ? el("div.gift-notes", gifts.map(giftNote)) : null,
+    gifts.length ? el("div.gift-notes", gifts.map(item => giftNote(item))) : null,
     ...(() => {
       // 遊びの道具（VOL07）。持っていれば各ミニゲームで自動的に使う。
       const gear = [...new Set(state.owned)].map((id) => HOBBY_GEAR[id]).filter(Boolean);

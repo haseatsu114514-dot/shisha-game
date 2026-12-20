@@ -2,10 +2,12 @@ import { spendableMoney } from "../core/travel-budget.js";
 // シーシャくじ（master_spec #25）。正本データは data/kuji.json（旧版と共通）。
 // ボックス制・上位集約。リセマラ防止: 箱の並びは作った時点で確定して保存し、引くたびに先頭から出す。
 // 引いた直後に保存するので、結果を見てからのロードでは変わらない。
-import { el, yen, shuffle } from "../core/util.js";
+import { yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
 import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { layers, modal, toast } from "../core/ui.js";
+import { shopEl as el, shopDialog } from "./shop-elements.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
@@ -178,6 +180,7 @@ function flavorValueText(prize) {
 
 /** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
 function showLineup(box, initial) {
+  const sheet = portraitOnly();
   const rest = leftOf(box);
   const ranks = RANKS.filter(rank => box.prizes.some(p => p.rank === rank));
   const catalog = el("div.kuji-catalog");
@@ -187,7 +190,7 @@ function showLineup(box, initial) {
   function select(rank) {
     SE.select();
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(ranks[i] === rank)));
-    catalog.className = `kuji-catalog rank-${rank}`;
+    catalog.className = sheet ? `rs-blk rs-col s-kuji-catalog s-rank-${rank}` : `kuji-catalog rank-${rank}`;
     const list = rankItems(box, rank).sort((a, b) => Number(!!b.kind) - Number(!!a.kind));
     const items = list.map(({ p, i, gear, kind }) => {
       const coal = isCoal(p.equipId);
@@ -198,9 +201,9 @@ function showLineup(box, initial) {
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
       return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
-        el("span.kuji-lineup-art", [prizeArt(p, 96)]),
+        el("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
         el("div.kuji-catalog-copy", [
-          el("b", { text: p.name }),
+          el(sheet ? "span.kuji-catalog-name" : "b", { text: p.name }),
           contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
           el("div.kuji-catalog-meta", [
             kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
@@ -215,7 +218,7 @@ function showLineup(box, initial) {
     catalog.replaceChildren(...items);
   }
   select(initial);
-  modal({ title: "景品ラインナップ", className: "shop-dialog",
+  shopDialog({ title: "景品ラインナップ",
     body: el("div.kuji-catalog-page", [el("div.kuji-catalog-tabs", tabs), catalog]),
     options: [{ label: "閉じる", value: null, primary: true, test: "kuji-lineup-close" }] });
 }
@@ -241,7 +244,7 @@ function lineupCard(g, box, rank, list, rest, names, header) {
     onclick: () => showLineup(box, rank),
   }, [
     ...header,
-    el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72))),
+    el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72, portraitMotion() && portraitOnly()))),
     el("span.kuji-prize-names", { text: label }),
   ]);
 }
@@ -259,11 +262,12 @@ function prizeRows(g, box, rest) {
   });
   // ラストワン賞は中身を伏せたまま、もらえる条件だけ短く（2026-12-03 オーナー「()での説明周りくどい」）
   if (box.lastOne) {
+    const sheet = portraitMotion() && portraitOnly();
     const left = box.drawn < box.order.length ? 1 : 0;
     rows.push(el(`li.kuji-prize.rank-LAST${left ? "" : ".is-out"}`, { dataset: { rank: "LAST" } }, [
-      ballImg("LAST"), el("b.kuji-prize-rank", { text: "ラストワン賞" }),
-      el("span.kuji-prize-left", { text: `${left}/1` }),
-      el("span.kuji-prize-names", { text: "最後の1玉を引いた人にもう1つ" }),
+      ballImg("LAST"), el(sheet ? "div.kuji-prize-rank" : "b.kuji-prize-rank", { text: "ラストワン賞" }),
+      el(sheet ? "div.kuji-prize-left" : "span.kuji-prize-left", { text: `${left}/1` }),
+      el(sheet ? "div.kuji-prize-names" : "span.kuji-prize-names", { text: "最後の1玉を引いた人にもう1つ" }),
     ]));
   }
   return el("ul.kuji-prizes", { dataset: { test: `kuji-prizes-${g.id}` }, "aria-label": "当たる物" }, rows);
@@ -283,9 +287,10 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
   const rest = leftOf(box);
   const tops = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === "S");
   const many = tops.length > 1;
+  const sheet = portraitMotion() && portraitOnly();
   // S賞の絵。限定台くじ（KJ05）は3種を並べ、それぞれの下に名前を小さく出す。当たって無くなった景品は薄くする
   const art = el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
-    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", nameParts(p.name)) : null])));
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132, sheet), many ? el("small.kuji-pickup-name", nameParts(p.name, el)) : null])));
   const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
   const ribbon = el(`div.kuji-top-prize${sLeft ? "" : ".is-out"}`, [
     el("span.kuji-top-tag", { text: "大当たり" }),
@@ -588,7 +593,7 @@ export function previewReveal(spec = "S") {
 }
 
 /** 売れる小物（くじの景品など）の買い取り行 */
-export function goodsSellRows(rerender, confirmSale) {
+export function goodsSellRows(rerender, confirmSale, active = button => button.isConnected) {
   const session = state, goods = state.goods;
   return (goods || []).map((g) => {
     const button = el("button.btn.small", {
@@ -596,7 +601,7 @@ export function goodsSellRows(rerender, confirmSale) {
       onclick: async () => {
         if (state !== session || state.goods !== goods || !button.isConnected || !goods.includes(g)) return;
         if (!await confirmSale(g.name, g.sell)) return;
-        if (state !== session || state.goods !== goods || !button.isConnected) return;
+        if (state !== session || state.goods !== goods || !active(button)) return;
         const idx = goods.indexOf(g);
         if (idx < 0) return;
         goods.splice(idx, 1); addMoney(g.sell); SE.money(); rerender();

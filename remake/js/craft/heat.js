@@ -267,6 +267,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     score, grade: gradeOf(score), picks, timings, criticals,
     timingAccuracy: timingSummary.accuracy, meanAbsoluteError: timingSummary.meanAbsoluteError,
     just: picks.filter((g) => g === "just").length,
+    manualJusts: auto ? 0 : timings.filter(t => t.phase === "just" && !t.automatic).length,
     early: picks.filter((g) => g === "raw" || g === "early").length,
     over: picks.filter((g) => g === "over").length,
     heatPower: heatPowerFromPicks(picks),

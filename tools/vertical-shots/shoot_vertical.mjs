@@ -84,8 +84,8 @@ const manual = (page) => page.evaluate(async () => {
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
 });
 /** 会話の1ページが打ち終わる（次へ印か選択肢が出る）まで待つ。 */
-const typed = (page) => page.waitForFunction(() =>
-  document.querySelector("#vn .vn-next")?.classList.contains("show") || document.querySelector("#vn .vn-choices.show"), null, { timeout: 15000 });
+const typed = (page) => page.waitForFunction(() => document.querySelector(
+  ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'), null, { timeout: 15000 });
 
 /** 書体と、画面に入っている画像の読み込みを待ってから、動きが落ち着くまで少し待つ。 */
 async function settle(page, ms = 800) {
@@ -310,7 +310,7 @@ const SCENES = [
     await settle(page);
     await shoot("talk-log", "会話の LOG（履歴）");
   } },
-  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", run: async (page, shoot) => {
+  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", short: true, run: async (page, shoot) => {
     // 縦の会話は話者だけを中央に出す。はじめ（主人公）が話す間は直前の相手が少し暗く残る。
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -508,6 +508,26 @@ const SCENES = [
       }, chapter);
       await page.locator(t("sheet-shop-tab-kuji")).tap();
       const help = page.locator(t("sheet-kuji-help"));
+      const grade = chapter === 5 ? "g20000" : "g1000";
+      // 台が上下する途中や商品絵を読み込んでいる途中を撮らない。
+      await page.locator(".vt-sheet-pane .s-kuji-row").evaluate(async row => {
+        await Promise.all([...row.querySelectorAll("img")].map(img => img.decode()));
+        for (const anim of row.getAnimations({ subtree: true })) {
+          anim.pause();
+          anim.currentTime = 0;
+        }
+      });
+      await settle(page);
+      await shoot("counter", "くじ売り場");
+      await page.locator(t(`sheet-kuji-${grade}-lineup-A`)).tap();
+      const back = page.locator(t("sheet-kuji-lineup-close"));
+      await back.waitFor();
+      await settle(page);
+      await shoot("a-prizes", "A賞の明細");
+      await page.locator(t("sheet-kuji-catalog-B")).tap();
+      await settle(page);
+      await shoot("b-prizes", "B賞に切り替えた明細");
+      await back.tap();
       await help.tap();
       const close = page.locator(t("sheet-kuji-help-close"));
       await close.waitFor();
@@ -522,6 +542,45 @@ const SCENES = [
       await help.waitFor();
     },
   })),
+
+  { id: "18-shop", title: "Dr.fookah の入口・売り場・商品説明・かご", short: true, run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop, addFlavorStock } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 30000 });
+      s.owned.push("hagal_80beat");
+      addFlavorStock("mint", 50);
+      void openShop();
+    });
+    const tap = (id) => page.locator(t("sheet-" + id)).tap();
+    const capture = async (name, note) => { await settle(page); await shoot(name, note); };
+    await page.locator(t("sheet-shop-enter")).waitFor();
+    await capture("entry", "入口で階を選ぶ");
+    await tap("shop-enter");
+    await page.locator(t("sheet-buy-mint")).waitFor();
+    await capture("flavors", "フレーバーの売り場");
+    await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
+    await tap("buy-mint");
+    await capture("cart", "種類を絞ってミントを1箱選ぶ");
+    await tap("detail-mint");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("flavor", "フレーバーの特徴を開く");
+    await tap("shop-detail-close");
+    await tap("shop-summary");
+    await page.locator(t("vt-shop-clear")).waitFor();
+    await capture("order", "選択した商品と合計");
+    await page.locator(t("vt-shop-clear")).tap();
+    await tap("shop-tab-equip");
+    await tap("detail-hagal_80beat");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("equipment", "装備中の機材と比べる");
+    await tap("shop-detail-close");
+    await tap("shop-tab-sell");
+    await capture("sell", "機材の売却");
+    await tap("shop-leave");
+    await page.locator(t("sheet-shop-leave")).waitFor({ state: "detached" });
+  } },
 
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
   // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。

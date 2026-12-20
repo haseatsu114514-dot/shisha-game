@@ -200,8 +200,8 @@
     "stage": [
       {
         "id": "petals",
-        "label": "薔薇の花びら",
-        "description": "終演の舞台から、客席へ花びらを降らせる。",
+        "label": "黒い羽",
+        "description": "終演の舞台から、客席へ黒い羽を降らせる。",
         "response": "trpg_moonflower_encore_choice_stage_petals"
       },
       {
@@ -226,8 +226,8 @@
       },
       {
         "id": "rosetea",
-        "label": "薔薇と紅茶",
-        "description": "薔薇の華やかさに、紅茶の渋みを重ねた香り。",
+        "label": "カシスと紅茶",
+        "description": "カシスの甘酸っぱさに、紅茶の渋みを重ねた香り。",
         "response": "trpg_moonflower_encore_choice_scent_rosetea"
       },
       {
@@ -312,24 +312,24 @@
         },
         "garden": {
           "title": "二つのティーカップ",
-          "text": "月光花のそばのベンチに、薔薇模様のカップが二つ。片方に『また聴かせて』と刻んである。",
+          "text": "月光花のそばのベンチに、カシスの実の模様のカップが二つ。片方に『また聴かせて』と刻んである。",
           "lines": "trpg_moonflower_encore_clue_promise_garden"
         },
         "portrait": {
           "title": "最初のファンへ",
-          "text": "伯爵の肖像の隣に、薔薇の髪飾りの婦人。額の裏に『最初のファンへ』と書いてある。",
+          "text": "伯爵の肖像の隣に、黒いリボンの髪飾りの婦人。額の裏に『最初のファンへ』と書いてある。",
           "lines": "trpg_moonflower_encore_clue_promise_portrait"
         },
         "keys": {
-          "title": "薔薇の飾りの鍵",
-          "text": "薔薇の飾りが付いた、楽屋の引き出しの鍵。中には百年前にしまったままの譜面があるという。",
+          "title": "月光花の飾りの鍵",
+          "text": "月光花の飾りが付いた、楽屋の引き出しの鍵。中には百年前にしまったままの譜面があるという。",
           "lines": "trpg_moonflower_encore_clue_promise_keys"
         }
       },
       "answers": {
         "band": {
           "title": "たった一人の客",
-          "text": "百年前、ノクターンの最初の公演の客は、薔薇の髪飾りの婦人ただ一人だった。",
+          "text": "百年前、ノクターンの最初の公演の客は、黒いリボンの髪飾りの婦人ただ一人だった。",
           "lines": "trpg_moonflower_encore_ask_promise_band"
         },
         "count": {
@@ -366,8 +366,8 @@
       "ending": "name-encore",
       "evidence": {
         "stage": {
-          "title": "花びらの跡",
-          "text": "舞台の床に、色あせた薔薇の花びら。昔は終演のたび、客席へ花びらをまいていたらしい。",
+          "title": "羽の跡",
+          "text": "舞台の床に、色あせた黒い羽。昔は終演のたび、客席へ黒い羽をまいていたらしい。",
           "lines": "trpg_moonflower_encore_clue_names_stage"
         },
         "nameplates": {
@@ -1387,7 +1387,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "月光花のそばのベンチに、薔薇模様のカップが二つ。片方に『また聴かせて』"
+          "text": "月光花のそばのベンチに、カシスの実の模様のカップが二つ。片方に『また聴かせて』"
         },
         {
           "speaker": "ageha",
@@ -1417,7 +1417,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵の肖像の隣に、薔薇の髪飾りの婦人。額の裏に『最初のファンへ』"
+          "text": "伯爵の肖像の隣に、黒いリボンの髪飾りの婦人。額の裏に『最初のファンへ』"
         },
         {
           "speaker": "adam",
@@ -1447,7 +1447,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鍵束に一本だけ、薔薇の飾りの鍵がある"
+          "text": "鍵束に一本だけ、月光花の飾りの鍵がある"
         },
         {
           "speaker": "kuraudo",
@@ -1470,7 +1470,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台の床に、色あせた薔薇の花びら。昔は終演のたびにまいていたらしい"
+          "text": "舞台の床に、色あせた黒い羽。昔は終演のたびにまいていたらしい"
         },
         {
           "speaker": "adam",
@@ -1489,7 +1489,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今も、花びらを待ってる人がいるかもしれないな"
+          "text": "今も、黒い羽を待ってる人がいるかもしれないな"
         }
       ]
     },
@@ -1816,10 +1816,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "花びら降らせるの、ライブの特効っぽくて好き！",
+          "text": "黒い羽を降らせるの、ライブの特効っぽくて好き！",
           "variants": {
             "regulara": {
-              "text": "前の列まで花びらが届いたら、客席からもよく見えそうですね",
+              "text": "前の列まで黒い羽が届いたら、客席からもよく見えそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1888,10 +1888,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "薔薇と紅茶か。演奏会より、誰かを茶に招くときの香りだな",
+          "text": "カシスと紅茶か。演奏会より、誰かを茶に招くときの香りだな",
           "variants": {
             "regularb": {
-              "text": "薔薇だけより、紅茶もあると誰かの家に来たみたいですね",
+              "text": "カシスだけより、紅茶もあると誰かの家に来たみたいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1969,7 +1969,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "薔薇の髪飾りの幽霊が、両手で口元をおさえる"
+          "text": "黒いリボンの髪飾りの幽霊が、両手で口元をおさえる"
         },
         {
           "speaker": "kuraudo",
@@ -2710,7 +2710,7 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "最初の公演のお客様は、薔薇の髪飾りのご婦人お一人でした"
+          "text": "最初の公演のお客様は、黒いリボンの髪飾りのご婦人お一人でした"
         },
         {
           "speaker": "ageha",

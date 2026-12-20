@@ -40,18 +40,22 @@ async function start(page, id, { textSpeed = 4, lead = 6 } = {}) {
       }
     }
     window.cutinQA = { core, vn, cue, events: [], controller: new AbortController(), openedAt: performance.now() };
-    const layer = () => document.querySelector(".vn-cutin-layer");
+    const direct = document.documentElement.dataset.vtOnly === "on";
+    const layer = () => document.querySelector(direct ? ".vt-shell" : ".vn-cutin-layer");
     vn.play(cue.dialogue, { fromLine: from, toLine: at + 2, signal: cutinQA.controller.signal });
-    await new Promise((r) => requestAnimationFrame(r));
+    if (!direct) await new Promise((r) => requestAnimationFrame(r));
     new MutationObserver((records) => {
       for (const rec of records) {
         // 出た瞬間の位置と絵を記録する（軽い型・決意は自分から消えるので、後から測ると消えていることがある）
-        for (const n of rec.addedNodes) {
-          if (!n.classList?.contains("vn-cutin")) continue;
+        for (const added of rec.addedNodes) {
+          // 縦専用は縮尺を合わせる親ごと外枠に入る。横版は帯そのものが会話の層に入る。
+          const n = direct ? added.matches?.(".vt-cutin-band") && added.querySelector(".vn-cutin") : added;
+          if (!n?.classList?.contains("vn-cutin")) continue;
           const img = n.querySelector("img");
           cutinQA.events.push({
             t: performance.now(), type: "add", cue: n.dataset.cue, frame: n.dataset.frame, art: n.dataset.art, src: img?.src,
-            text: document.querySelector(".vn-text").textContent, next: !!document.querySelector(".vn-next.show"),
+            text: document.querySelector(direct ? ".vt-text" : ".vn-text").textContent,
+            next: !!document.querySelector(direct ? ".vt-next:not([hidden])" : ".vn-next.show"),
             left: n.offsetLeft, right: n.offsetLeft + n.offsetWidth, bottom: n.offsetTop + n.offsetHeight,
           });
         }
@@ -121,6 +125,8 @@ await suite("conversation-cutin-2990", async (check) => {
       await start(page, dialogue, { lead: 0 });
       const band = page.locator(".vt-cutin-band");
       await band.waitFor();
+      assert.equal(await page.locator("#vn .vn-cutin-layer").count(), 0);
+      assert.equal(await page.evaluate(() => cutinQA.events.filter(e => e.type === "add").length), 1);
       const result = await band.evaluate((node, mark) => {
         const box = node.getBoundingClientRect();
         const name = document.querySelector(".vt-name").getBoundingClientRect();

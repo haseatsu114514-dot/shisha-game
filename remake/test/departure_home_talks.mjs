@@ -321,7 +321,7 @@ const sharkModule = await loadWithStubs("remake/js/daily/samechan.js", {
   // 開店は第2章の試煙会の次の日（#5293）。この検査は第3・4章の準備期間（開店済み）を見る
   "../core/affinity-stages.js": { SAMECHAN_HEART_EVENTS: [], samechanHeartEventDone: () => true, questionDoneKey: id => `_question_done_${id}`,
     shisharkOpen: value => (value?.chapter || 1) >= 3 || !!value?.flags?._shishark_opened },
-  "./cinema.js": { readCinemaIntroduction: async () => true },
+  "./cinema.js": { prepareCinemaIntroduction: async () => true, readCinemaIntroduction: async () => true },
 });
 const samechan = sharkModule.ns;
 function sharkSave(chapter, patch = {}) {

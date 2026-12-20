@@ -24,8 +24,8 @@ for (const [id, [b, name]] of Object.entries(unique)) {
   assert.deepEqual([n.kind, n.board, n.name, n.cost, n.ring], ["skill", b, name, 2, 2], `${id} のデータ`);
   assert.equal(board.pathTo(id, new Set()).cost, 4, `${id}: 紋から 能力のマス2つ＋火種2`);
 }
-assert.equal(growth.BOARD_TOTAL, 223, "盤の全部（＝受け取りの上限）は 198 → 204 → 223（SBD162 で極み3を外し、SBD163 で人のマス22に火種1）");
-assert.equal(growth.BOARD_VERSION, 16, "v16（SBD157）で店番のスキルを足した");
+assert.equal(growth.BOARD_TOTAL, 222, "各盤の火種は通常67と人物7で74");
+assert.equal(growth.BOARD_VERSION, 17, "v17で人物マスを各7人に整理");
 
 // ---- 聞き上手: 通いの小会話の好感度に＋2（段階の会話は変えない）
 const s = core.newGame();
@@ -135,4 +135,4 @@ assert.doesNotMatch(tonari, /quickPay|baitoPay/, "日当の手当に足さない
   globalThis.localStorage.removeItem("suien_growth_preview");
 }
 
-console.log("[growth unique skills] PASS: K25 listen +2 on small talks only, K26 kuji luck keeps the box and moves high prizes forward, K27 now speeds up the floor shuffle and K28-K30 hand commission / fever / floor reading to the floor shift (SBD157), board 204 / v16");
+console.log("[growth unique skills] PASS: K25 listen +2 on small talks only, K26 kuji luck keeps the box and moves high prizes forward, K27 now speeds up the floor shuffle and K28-K30 hand commission / fever / floor reading to the floor shift (SBD157), board 222 / v17");

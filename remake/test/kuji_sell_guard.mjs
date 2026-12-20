@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const source = readFileSync(new URL("../js/daily/kuji.js", import.meta.url), "utf8");
-const match = source.match(/^export function goodsSellRows\(rerender, confirmSale\) \{[\s\S]*?^\}/m);
+const match = source.match(/^export function goodsSellRows\(rerender, confirmSale, active = button => button.isConnected\) \{[\s\S]*?^\}/m);
 assert(match, "goodsSellRows source was not found");
 const functionSource = match[0].replace(/^export /, "");
 
