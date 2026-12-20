@@ -202,5 +202,5 @@ export function addActivityTutorial(root, {
   if (signal?.aborted) destroy();
   else signal?.addEventListener("abort", destroy, { once: true });
   if (auto) requestAnimationFrame(() => open({ once: true }));
-  return { open, destroy, get showing() { return !!active; } };
+  return { open, destroy, get showing() { return !!active; }, get seen() { return hasSeen(); } };
 }
