@@ -11,7 +11,8 @@ import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
 import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
-import { relayTap, textOf } from "./frame.js";
+import { lightHomeRig } from "./home-light.js";
+import { icon, relayTap, textOf } from "./frame.js";
 
 const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
 const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
@@ -179,9 +180,9 @@ export function createHomeScene(frame) {
     const cx = x.baseVal.value + width.baseVal.value / 2;
     const cy = y.baseVal.value + height.baseVal.value / 2;
     // ノートが絵の下端に重なる分だけ中心を上げる。小さい画面でも手前の吸い口を隠さない。
-    const fraction = zoomed ? .82 : rig.dataset.homeRig === "home_rig_set" ? .45 : .56;
+    const fraction = zoomed ? .825 : .565;
     const h = height.baseVal.value / fraction;
-    rig.ownerSVGElement.setAttribute("viewBox", `${cx - 400} ${cy - (zoomed ? .43 : .46) * h} 800 ${h}`);
+    rig.ownerSVGElement.setAttribute("viewBox", `${cx - 400} ${cy - (zoomed ? .45 : .42) * h} 800 ${h}`);
   }
 
   function paintRoom() {
@@ -190,6 +191,8 @@ export function createHomeScene(frame) {
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
+    const rig = room.querySelector("svg[data-home-rig]");
+    if (rig) lightHomeRig(rig, false);
     frameRig(false);
   }
 
@@ -204,7 +207,12 @@ export function createHomeScene(frame) {
     const rainLive = live.querySelector(".home-shisha-rain");
     const rain = rainLive ? el("p.vth-note.vth-rain", { text: textOf(rainLive), dataset: { test: "vt-home-rain" } }) : null;
     const actions = actionButtons(box);
-    for (const a of actions) if (a.live.dataset.test === "home-shisha-skip") a.button.classList.add("vth-quiet");
+    const marks = { "home-shisha-craft": "shisha", "home-shisha-recipe": "book", "home-shisha-skip": "bed" };
+    for (const { live, button } of actions) {
+      const key = live.dataset.test;
+      if (key === "home-shisha-skip") button.classList.add("vth-quiet");
+      if (marks[key]) button.insertAdjacentHTML("afterbegin", icon(marks[key]));
+    }
     panel.replaceChildren(el("div.vth-page", { dataset: { test: "vt-home-page" } }, [note, rain, notebookSection()].filter(Boolean)),
       el("div.vth-actions", actions.map((a) => a.button)));
     return { sync() { for (const a of actions) a.button.disabled = !usable(a.live); } };

@@ -5,6 +5,7 @@
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
+import { frameHeldRig, lightHomeRig } from "./home-light.js";
 import { installPressFeel } from "./press-feel.js";
 
 // 文字の代わりに使う絵記号（24×24・線画。試作の ICONS と同じ形）
@@ -373,18 +374,11 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     copy.setAttribute("preserveAspectRatio", wideStage ? "xMidYMid meet" : "xMidYMid slice");
     // 手に持った吸い口が卓上にも残らないよう、会話に写す台だけを手持ち版にする。
     const body = holdingHose && copy.querySelector("image[data-held]");
-    if (body) body.setAttribute("href", body.dataset.held);
-    if (body && host.clientHeight && host.clientWidth) {
+    if (body) {
+      body.setAttribute("href", body.dataset.held);
       const rig = body.ownerSVGElement;
-      // 床置きは少し引き、窓辺の卓上は同じ倍率。人物の右に台を収める。
-      const height = Math.min(720, art.viewBox.baseVal.height * 1.12);
-      const width = height * host.clientWidth / host.clientHeight;
-      const half = rig.width.baseVal.value / 2;
-      // 卓上のホースは床置きより高く、手首が細い位置へ出る。短い画面でも左端を袖の内側に隠す。
-      const hand = rig.dataset.homeRig === "home_rig_set" ? width * .25 + height * .17 : Infinity;
-      const axis = Math.min(width * .75, width - half, hand + half);
-      const left = rig.x.baseVal.value + half - axis;
-      copy.setAttribute("viewBox", `${left} ${720 - height} ${width} ${height}`);
+      lightHomeRig(rig, true);
+      if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host);
     } else if (!wideStage && focusX !== 50) {
       // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();
