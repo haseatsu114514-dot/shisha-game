@@ -84,8 +84,8 @@ const manual = (page) => page.evaluate(async () => {
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
 });
 /** 会話の1ページが打ち終わる（次へ印か選択肢が出る）まで待つ。 */
-const typed = (page) => page.waitForFunction(() =>
-  document.querySelector("#vn .vn-next")?.classList.contains("show") || document.querySelector("#vn .vn-choices.show"), null, { timeout: 15000 });
+const typed = (page) => page.waitForFunction(() => document.querySelector(
+  ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'), null, { timeout: 15000 });
 
 /** 書体と、画面に入っている画像の読み込みを待ってから、動きが落ち着くまで少し待つ。 */
 async function settle(page, ms = 800) {
@@ -310,7 +310,7 @@ const SCENES = [
     await settle(page);
     await shoot("talk-log", "会話の LOG（履歴）");
   } },
-  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", run: async (page, shoot) => {
+  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", short: true, run: async (page, shoot) => {
     // 縦の会話は話者だけを中央に出す。はじめ（主人公）が話す間は直前の相手が少し暗く残る。
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

@@ -142,7 +142,7 @@ function start() {
     interlude: { native: true }, chapterClear: { native: true },
     // 章の読み込み失敗画面と、お手本動画シート表示中の作業台は、元の構図全体をそのまま見せる。
     chapterError: { native: true }, benchDemo: { native: true },
-    title: createTitleScene(frame), vn: createTalkScene(frame), map: createMapScene(frame), menu: createMenuScene(frame),
+    title: createTitleScene(frame), vn: createTalkScene(frame, () => { dirty = true; wake(); }), map: createMapScene(frame), menu: createMenuScene(frame),
     sheet: createSheetScene(frame), cover: createCoverScene(frame, own), board: createBoardScene(frame), craft: createCraftScene(frame),
     home: createHomeScene(frame),
   };

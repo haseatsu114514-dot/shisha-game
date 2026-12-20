@@ -2,9 +2,58 @@
 // (1) 各時点の DOM が従来の innerHTML = sliceHtml(html, n) と同じであること（実際の台本の全行・装飾・心の声の枠つき）、
 // (2) 速度1〜3の「1秒あたりの文字数」が従来の間隔（46／26／12ms ごとに step 文字）どおりであること、を確かめる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 await suite("vn-typed-html", async (check) => {
+  // 縦専用は台詞・心の声・立ち絵・送り・選択肢を #vn に一度も作らずに進める（#5702）。
+  await check("portrait-dialogue-without-hidden-components", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const { play, vnTest } = await import("./js/vn/engine.js");
+      const { markIntroSeen } = await import("./js/vn/intro.js");
+      core.newGame();
+      markIntroSeen("hiyori");
+      Object.assign(core.config, { textSpeed: 2, voiceBlip: false, bgmVolume: 0, seVolume: 0 });
+      vnTest.turbo = false;
+      const host = document.getElementById("vn");
+      window.hiddenParts = [...host.children].map(node => node.className);
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) window.hiddenParts.push(node.className);
+      }).observe(host, { childList: true });
+      window.sceneRun = play({ dialogue_id: "__portrait_typed", lines: [
+        { speaker: "hiyori", text: "[imp]秘密[/imp]のお話です。", inner: "聞こえてないよね" },
+        { speaker: "hajime", text: "（なんだろう）" },
+        { type: "choice", prompt: "返事を選ぶ", choices: [{ text: "聞いてみる" }, { text: "待つ" }] },
+        { type: "hide_portrait", char_id: "hiyori" },
+        { text: "待つことにした。" },
+      ] });
+    });
+    const ready = page.locator('.vt-shell[data-scene="vn"] .vt-next:not([hidden])');
+    await ready.waitFor();
+    assert.equal(await page.locator(".vt-name b").textContent(), "？？？");
+    assert.equal(await page.locator(".vt-text").textContent(), "秘密のお話です。");
+    assert.equal(await page.locator(".vt-text .tx-imp").textContent(), "秘密");
+    assert.equal(await page.locator(".vt-inner:visible").textContent(), "（聞こえてないよね）");
+    await page.locator('.vt-actor.active[data-id="hiyori"]').waitFor();
+    await page.locator(".vt-text").tap();
+    await page.locator(".vt-name.thought").waitFor();
+    await ready.waitFor();
+    assert.equal(await page.locator(".vt-text .tx-voice").textContent(), "（なんだろう）");
+    assert.equal(await page.locator(".vt-inner").isHidden(), true);
+    await page.locator('.vt-actor.hush[data-id="hiyori"]').waitFor();
+    await page.locator('[data-test="vt-a"]').tap();
+    await page.locator('.vt-choices[aria-label="返事を選ぶ"]').waitFor();
+    await page.locator('[data-test="vt-choice-1"]').tap();
+    await page.locator(".vt-glass[data-kind=narration]").waitFor();
+    await ready.waitFor();
+    assert.equal(await page.locator(".vt-text").textContent(), "待つことにした。");
+    assert.equal(await page.locator(".vt-actor:not(.leave)").count(), 0);
+    await page.locator('[data-test="vt-a"]').tap();
+    await page.evaluate(() => window.sceneRun);
+    assert.deepEqual(await page.evaluate(() => window.hiddenParts), []);
+  }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+    pageReadySelector: '[data-test="vt-title-new"]', pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href });
+
   await check("same-dom-as-slicehtml", async (page) => {
     const result = await page.evaluate(async () => {
       const { createTypedHtml } = await import("./js/vn/typed-html.js");
