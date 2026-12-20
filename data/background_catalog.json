@@ -1919,6 +1919,17 @@
    "luma": 40,
    "blob": "e0eea992024a559b3494f1e497f9ec0ff9ddb5a5",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
+  },
+  "trpg_thorn-princess_room.png": {
+   "place": "trpg_thorn-princess_room",
+   "time": "",
+   "weather": "",
+   "size": [
+    1280,
+    720
+   ],
+   "luma": 98,
+   "blob": "4194ab4eb1d1988e80360db3522e284695ada4fc"
   }
  }
 }

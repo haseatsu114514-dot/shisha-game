@@ -75,7 +75,7 @@
       "id": "tsumugi",
       "part": "PLAYER",
       "role": "{pc:tsumugi}／窓辺の絵描き",
-      "color": "#b8a3cc",
+      "color": "#d48391",
       "ability": "席の気配",
       "abilityText": "提供するとき、判定に一度だけ＋7",
       "abilityType": "serve",

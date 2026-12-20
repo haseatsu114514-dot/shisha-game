@@ -17,7 +17,7 @@
       "id": "tsumugi",
       "part": "GM",
       "role": "案内と、侍女ロゼ",
-      "color": "#b8a3cc",
+      "color": "#d48391",
       "costumeRole": "maid",
       "costumeSpeaker": "侍女ロゼ",
       "extraCostumes": {
@@ -101,6 +101,34 @@
       }
     }
   ],
+  "pictureBook": {
+    "pages": [
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/01.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/01-portrait.webp",
+        "alt": "茨の向こうに広がる夕暮れの城下町と、丘の上の城",
+        "text": "茨の城に夕日が差した。窓辺に立つ人は、ひとりもいない。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/02-portrait.webp",
+        "alt": "香りの小瓶が並ぶ店先で、煙屋が鞄に草花をしまっている",
+        "text": "旅の煙屋が店先で荷物をまとめていると、石畳を打つ足音がした。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/03.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/03-portrait.webp",
+        "alt": "黒い服に茨の葉をつけた侍女ロゼが、城のほうから駆けてくる",
+        "text": "侍女ロゼが駆けてくる。黒い服に、茨の葉を何枚もつけたまま。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
+        "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
+        "text": "姫の寝息に合わせて、枕もとの薔薇の花びらが一枚、かすかに揺れた。"
+      }
+    ]
+  },
   "intro": "trpg_thorn_princess_intro",
   "listen": "trpg_thorn_princess_listen",
   "checks": {
@@ -257,42 +285,42 @@
       "label": "茨の門",
       "short": "門",
       "x": 14,
-      "y": 72
+      "y": 66
     },
     {
       "id": "hall",
       "label": "宴の広間",
       "short": "広間",
-      "x": 40,
+      "x": 42,
       "y": 56
     },
     {
       "id": "tower",
       "label": "塔の糸車",
       "short": "糸車",
-      "x": 24,
-      "y": 18
+      "x": 23,
+      "y": 24
     },
     {
       "id": "garden",
       "label": "薔薇の庭",
       "short": "庭",
-      "x": 82,
-      "y": 74
+      "x": 75,
+      "y": 76
     },
     {
       "id": "kitchen",
       "label": "城の厨房",
       "short": "厨房",
-      "x": 62,
-      "y": 44
+      "x": 68,
+      "y": 51
     },
     {
       "id": "bedroom",
       "label": "姫の寝室",
       "short": "寝室",
-      "x": 72,
-      "y": 20
+      "x": 86,
+      "y": 22
     }
   ],
   "consult": {
@@ -3352,16 +3380,16 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "姫、起きてくれてよかったな。城の人たちの、その後も気になる"
+          "text": "もう一晩、あの城に泊まっていきたくなったよ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ところで、GMと姫は同じ名前だな。どちらも、いばら",
+          "text": "ところで、棘つむぎに荊姫。どちらも、いばらだな",
           "variants": {
             "regularb": {
-              "text": "茨の城、絵本みたいできれいだったな",
+              "text": "そうか。棘さんと荊姫、どっちも『いばら』だ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3370,8 +3398,8 @@
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
-          "face": "evil",
-          "text": "……字、字が、違います"
+          "face": "surprise",
+          "text": "……字が……字が、違います"
         },
         {
           "speaker": "hiyori",
@@ -3390,19 +3418,43 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "（つむぎちゃんのGMメモ、余白まで薔薇の模様でびっしりだ）"
+          "text": "（つむぎちゃんのメモ、余白まで薔薇でびっしりだ。隅のほうに……）"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "また別の理由で眠ってる回があったら、遊んでみたいな"
+          "text": "（これ、今の俺たちだ。卓の上のサイコロ、出た目まで描いてある）"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
-          "face": "bow",
-          "text": "……姫の気持ち、少しだけ、わかる気が。…いえ、なんでもないです"
+          "face": "sad",
+          "text": "……姫の気持ち、少し、わかります"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "俺も、まだ帰りたくないな。また、みんなで集まろうよ"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "normal",
+          "text": "……はい。……あの、はじめさん。手、そのままで"
+        },
+        {
+          "speaker": "hajime",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "サイコロ、持ったまま？"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "GM／卓の会話",
+          "face": "smile",
+          "text": "……あと、小指だけ。そこまで描いたら、しまいます"
         }
       ],
       "metadata": {
@@ -3448,7 +3500,18 @@
     "number": "03",
     "genre": "おとぎ話ファンタジー",
     "tagline": "茨の城で眠る姫に、目覚めの香りを届ける。",
-    "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)",
+    "image": "../../img/backgrounds/trpg_thorn-princess_room.webp",
+    "choiceArt": {
+      "src": "../../img/ui/trpg/choices-thorn-princess.webp",
+      "rowCount": 5,
+      "rows": {
+        "aroma": 0,
+        "place": 1,
+        "call": 2,
+        "tactic": 3,
+        "hypotheses": 4
+      }
+    },
     "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
     "location": "茨の城 / 夕暮れの城下",
     "atmosphere": "夕暮れの城。茨のすき間から、薔薇の香り。",
