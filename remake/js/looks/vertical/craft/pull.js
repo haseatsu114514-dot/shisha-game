@@ -301,7 +301,7 @@ export const pullView = {
         if (step?.emit === emit) step.emit = null;
       },
       coach(bench) {
-        return step?.lessonAdvice || advice || step?.rainbowTip || bench.querySelector(".bench-hint")?.textContent || "";
+        return step?.lessonAdvice || advice || step?.rainbowTip || bench.craftHint || "";
       },
       thermo: () => step?.thermometer,
       sync(next) {
