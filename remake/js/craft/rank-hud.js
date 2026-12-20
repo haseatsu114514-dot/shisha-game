@@ -57,6 +57,49 @@ function readSnapshot(input) {
     step: stepFill === null ? "" : value.step ?? "", stepFill, debt, marks, reset: value.reset === true, label, wide: url("wide"), compact: url("compact") };
 }
 
+// 縦の札と横の帯で同じ増減を使う。描画の間に複数回加点しても演出の回数を失わない。
+function rankState() {
+  let displayed = 0, drawStart = null;
+  const state = { grade: null, title: "", hidden: false, gain: 0, loss: 0, hit: 0, fill: null };
+  const update = (next, { drawing = false, pulse = false, miss = false } = {}) => {
+    state.grade = next.grade;
+    state.title = next.grade ? `制作ランク ${next.grade}${next.label ? `：${next.label}` : ""}` : "制作ランクは未計測";
+    state.step = next.step;
+    state.drawing = drawing;
+    state.drawDelta = undefined;
+    state.debt = next.debt;
+    if (next.reset || next.progress === null) drawStart = null;
+    if (next.progress === null) {
+      state.fill = null;
+      displayed = 0;
+      return;
+    }
+    const index = CRAFT_GRADES.indexOf(next.grade);
+    const stepped = next.stepFill !== null;
+    // 工程中はその工程の帯を満たす。帯の無い表示では、ランクをまたいでも同じ方向へ動く。
+    state.fill = stepped ? next.stepFill
+      : next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+    // 幅の変化は「借り」も含める。吸っている間は幅だけ追従し、吸い終わりに一口分を反映する。
+    const width = state.fill * 100, signed = width - next.debt * 100;
+    const delta = signed - displayed;
+    if (drawing) drawStart ??= displayed;
+    const change = drawing ? 0 : signed - (drawStart ?? displayed);
+    if (!drawing && drawStart !== null) {
+      state.drawDelta = Math.round(change * 100) / 100;
+      drawStart = null;
+    }
+    displayed = signed;
+    const gain = pulse && change > 0;
+    const loss = stepped && !next.reset && (miss ? change < 0 : change <= -5);
+    const hit = stepped && !next.reset && (miss || loss);
+    if (gain) state.gain++;
+    if (loss) state.loss++;
+    if (hit) state.hit++;
+    return { index, stepped, width, signed, delta, change, gain, loss, hit };
+  };
+  return { state, update };
+}
+
 const motionAllowed = () => !document.hidden && !document.body.classList.contains("reduce-shake")
   && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -247,8 +290,8 @@ export function buildCraftRank(initial = null) {
   const root = el("div.craft-rank", { role: "group", "aria-label": "制作ランク", dataset: { test: "craft-rank" } }, [
     el("span.craft-rank-caption", { text: "RANK", "aria-hidden": "true" }), full, compact, meter, status,
   ]);
-  let current = null, displayedWidth = 0, disposed = false, timer = null, generation = 0, gains = 0, losses = 0, hits = 0;
-  let drawStart = null;
+  const rank = rankState();
+  let current = null, disposed = false, timer = null, generation = 0;
   const stopMotion = () => { clearTimeout(timer); timer = null; delete root.dataset.change; };
   const motion = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const reduced = () => motion?.matches ?? false;
@@ -280,16 +323,17 @@ export function buildCraftRank(initial = null) {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
-    // 縦の蒸らし・吸い出しは別の札がカウンターを受け取って演出する。
+    // 蒸らしの弾幕を縦の画面で動かしている場合、別の札が演出を担当する。
     const bench = root.closest?.(".bench")?.dataset;
-    const mirrored = bench?.portraitDodge !== undefined || bench?.portraitPull !== undefined;
+    const mirrored = bench?.portraitDodge !== undefined;
     const rankChanged = before?.grade !== next.grade;
     const pictureChanged = !before || ["grade", "label", "wide", "compact"].some(key => before[key] !== next[key]);
     current = next;
     root.dataset.grade = next.grade ?? "unavailable";
     root.dataset.emphasis = next.grade?.startsWith("S") ? next.grade.toLowerCase() : "base";
     root.dataset.maxed = String(next.grade === "SSS");
-    root.title = next.grade ? `制作ランク ${next.grade}${next.label ? `：${next.label}` : ""}` : "制作ランクは未計測";
+    const changeInfo = rank.update(next, { drawing, pulse, miss });
+    root.title = rank.state.title;
     if (root.getAttribute("aria-label") !== root.title) root.setAttribute("aria-label", root.title);
     if (pictureChanged) {
       const token = ++generation;
@@ -302,19 +346,15 @@ export function buildCraftRank(initial = null) {
     if (drawing) meter.dataset.drawing = "1";
     else if (meter.dataset.drawing) delete meter.dataset.drawing;
     if (meter.dataset.drawDelta !== undefined) delete meter.dataset.drawDelta;
-    if (next.reset || next.progress === null) drawStart = null;
-    if (next.progress === null) {
+    if (rank.state.drawDelta !== undefined) meter.dataset.drawDelta = String(rank.state.drawDelta);
+    if (!changeInfo) {
       meter.removeAttribute("aria-valuenow");
       meter.removeAttribute("aria-valuetext");
       meter.firstElementChild.style.width = "0%";
       drawRankMarks(meter);
-      displayedWidth = 0;
     } else {
-      const index = CRAFT_GRADES.indexOf(next.grade);
-      const stepped = next.stepFill !== null;
-      // 工程中はその工程の帯を満たす（#4567）。帯の無い表示では、ランクをまたいでも帯が同じ方向へ動くようにする。
-      const fraction = stepped ? next.stepFill
-        : next.trackAcrossGrades ? Math.min(1, (index + next.progress) / (CRAFT_GRADES.length - 1)) : next.progress;
+      const { index, stepped, width, signed, delta, change, gain, loss, hit } = changeInfo;
+      const fraction = rank.state.fill;
       const value = Math.round((fraction - next.debt) * 100);
       meter.setAttribute("aria-valuenow", String(value));
       const nextGrade = CRAFT_GRADES[index + 1];
@@ -322,19 +362,6 @@ export function buildCraftRank(initial = null) {
       meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : stepped ? `${position}、最高ランク` : "最高ランク");
       drawRankMarks(meter, next.marks, next.debt);
       const fill = meter.firstElementChild;
-      const width = fraction * 100;
-      // 増減は「借り」も含めた位置で見る（左端を割った後のミスも減りとして光らせる）。
-      const signed = width - next.debt * 100;
-      const delta = signed - displayedWidth;
-      // 吸っている間は幅だけ追従。小刻みな減少を連打せず、一口ぶんの増減に一度だけ反応する。
-      if (drawing) drawStart ??= displayedWidth;
-      const change = drawing ? 0 : signed - (drawStart ?? displayedWidth);
-      if (!drawing && drawStart !== null) {
-        // 縦画面でも最後のフレームの差ではなく、吸い始めからの増減（帯に対する%）を使う。
-        meter.dataset.drawDelta = String(Math.round(change * 100) / 100);
-        drawStart = null;
-      }
-      let lossFlash = false;
       if (delta || change) {
         // 小さな加点は刻み、炭一個ぶんなどの大きな加点は勢いを付けて弾むように伸びる。減る時は一気に落ちる。
         // 次の工程へ移った時は縮む動きを見せずに戻す。
@@ -345,15 +372,13 @@ export function buildCraftRank(initial = null) {
         else meter.style.removeProperty("--rank-move-ease");
         const shownFill = Math.max(0, signed - change);
         fill.style.width = `${width}%`;
-        displayedWidth = signed;
-        if (pulse && change > 0) {
-          meter.dataset.gain = String(++gains);
+        if (gain) {
+          meter.dataset.gain = String(rank.state.gain);
           if (!mirrored) pulseRankMeter(meter);
         }
         // ミスで減った時と、帯の5%以上まとめて減った時は赤く光らせ、減った分を残像で見せる。手際の秒のような小さな減りは光らせない。
-        lossFlash = stepped && !next.reset && (miss ? change < 0 : change <= -5);
-        if (lossFlash) {
-          meter.dataset.loss = String(++losses);
+        if (loss) {
+          meter.dataset.loss = String(rank.state.loss);
           if (!mirrored) {
             pulseRankMeter(meter, "loss");
             trailRankMeter(meter, shownFill, width);
@@ -361,8 +386,8 @@ export function buildCraftRank(initial = null) {
         }
       }
       // ミス（差し引きでゲージが伸びた時も）と大きな減りでは、ランクの札がダメージを受ける（CRN24）。
-      if (stepped && !next.reset && (miss || lossFlash)) {
-        meter.dataset.hit = String(++hits);
+      if (hit) {
+        meter.dataset.hit = String(rank.state.hit);
         if (!mirrored) hitCraftRank(root, [full, compact]);
       }
     }
@@ -383,14 +408,25 @@ export function buildCraftRank(initial = null) {
     return true;
   };
   update(initial, { animate: false });
-  return { root, update, dispose() {
+  return { root, state: rank.state, update, dispose() {
     if (disposed) return;
     disposed = true; generation++; stopMotion(); motion?.removeEventListener?.("change", motionChanged); root.remove();
   } };
 }
 
 /** モード名の位置へ取付け。preserveMode は案内を残す本編用の併設。 */
-export function mountCraftRank(top, initial = null, { preserveMode = false } = {}) {
+export function mountCraftRank(top, initial = null, { preserveMode = false, direct = false } = {}) {
+  if (direct) {
+    const rank = rankState();
+    let disposed = false;
+    const update = (input, options) => {
+      if (disposed) return false;
+      rank.update(readSnapshot(input), options);
+      return true;
+    };
+    update(initial);
+    return { state: rank.state, update, dispose() { disposed = true; } };
+  }
   if (!top?.classList?.contains("bench-top")) throw new TypeError("A bench-top element is required");
   if (top.querySelector(".craft-rank")) throw new Error("Craft rank is already mounted");
   const rank = buildCraftRank(initial);
@@ -400,7 +436,7 @@ export function mountCraftRank(top, initial = null, { preserveMode = false } = {
   else if (mode) mode.replaceWith(rank.root);
   else top.prepend(rank.root);
   let disposed = false;
-  return { root: rank.root, update: rank.update, dispose() {
+  return { root: rank.root, state: rank.state, update: rank.update, dispose() {
     if (disposed) return;
     disposed = true;
     if (!preserveMode && mode && rank.root.parentNode === top) rank.root.replaceWith(mode);

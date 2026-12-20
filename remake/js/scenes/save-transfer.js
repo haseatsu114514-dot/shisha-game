@@ -75,7 +75,7 @@ function modal({ title, body, sheet = null, inputs = [], options, className = ""
         onclick: () => choose(o),
       }))),
     ]);
-    if (direct) box.verticalSheet = { title, tree: sheet(), actionClass: "xfer-action",
+    if (direct) box.verticalSheet = { title, tree: sheet(), actionClass: "xfer-action", focusTest,
       actions: options.map((o) => ({ label: o.label, test: o.test, primary: !!o.primary, disabled: o.disabled, run: () => choose(o) })) };
     const backdrop = el("div.modal-backdrop");
     const layer = layers.modal.classList.contains("show") ? el("div.xfer-layer", [backdrop, box]) : null;

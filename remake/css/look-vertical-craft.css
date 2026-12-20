@@ -1498,9 +1498,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc[data-step="pull"] .vtc-pull-legend span:nth-child(2) { display: none; }
 
 .vtc-pull-dial { position: absolute; left: 50%; top: 0; bottom: auto; height: var(--pull-dial, calc(20.7 * var(--u))); width: auto; aspect-ratio: 202 / 114; transform: translateX(-50%); font-family: var(--font); font-weight: 700; }
-/* 外枠が吸い出し・穴あけを表示中も本編で採点・入力を扱う。裏の盤・針・作業風景・温度計の描画だけを休む。 */
-.bench[data-portrait-pull] :is(.pull-play, .pull > .thermo, .bench-worker) { content-visibility: hidden; }
-.bench[data-portrait-holes] :is(.holes, .bench-worker),
+/* 雑念よけの実物を縦へ移している間は、元の作業風景の描画を休む。 */
 .bench[data-portrait-dodge] :is(.steam, .bench-worker) { content-visibility: hidden; }
 .vtc-pull-dial :is(.vtc-pull-face, .vtc-pull-glass), .vtc-pull-bands, .vtc-pull-pointer { position: absolute; inset: 0; pointer-events: none; }
 /* 半円の中心 (100,100) は viewBox (-1,-2,202,114) のこの位置。帯の上で針の層だけを回す。 */

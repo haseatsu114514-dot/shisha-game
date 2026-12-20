@@ -141,11 +141,11 @@ export function burstFlash(host, { x = "50%", y = "50%", color = HOT, size = 120
  * それ以外（ミス等）は何もしない。zoomNode は寄せる対象（省略時は host）。
  * at に要素を渡すと、その要素の中心（host 基準）から出す。
  */
-export function impact(host, kind, { x = "50%", y = "50%", color, zoomNode = host, at = null } = {}) {
+export function impact(host, kind, { x = "50%", y = "50%", color, zoomNode = host, at = null, pauseOnly = false } = {}) {
   const spec = IMPACT[kind === "just" ? "perfect" : kind];
   if (!spec || !host) return;
   // 縦の吸い出し中は裏の作業台を描かず、判定の停止時間だけを共有する。
-  if (benchOf(host)?.dataset?.portraitPull !== undefined) {
+  if (pauseOnly) {
     if (spec.ms) hitStop(zoomNode, spec.ms, { zoom: 0 });
     return;
   }

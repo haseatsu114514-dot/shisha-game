@@ -10,7 +10,8 @@ import { HIDANE_KEYS, gaugeInfo } from "../../core/growth.js";
 import { displayName, faceIconUrl } from "../../core/data.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
-import { escapeHtml as esc, textOf } from "./frame.js";
+import { boardControl } from "../../daily/growth-board-session.js";
+import { escapeHtml as esc } from "./frame.js";
 import { byID as points, maps, emberEdgePath } from "../../ui/ember-board-layout.js";
 import { demoKind, effectDemo } from "../../ui/ember-board-samples.js";
 import { camera } from "../../ui/ember-board-camera.js";
@@ -43,12 +44,8 @@ const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, sta
 const FRESH_MS = 600;
 const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
 
-let screenModule = null;
-const loadScreen = () => screenModule ? Promise.resolve(screenModule)
-  : import("../../daily/growth-board-screen.js").then((module) => { screenModule = module; return module; });
-
 /** 本編の盤が開いているか。 */
-export const boardOpen = () => !!document.querySelector("#fx > .gboard");
+export const boardOpen = () => !!boardControl();
 
 export function createBoardScene(frame) {
   const root = el("section.vb.eb-board.eb-main", { "aria-label": "心得の盤", role: "dialog", "aria-modal": "true", tabIndex: -1, dataset: { test: "vt-board" } });
@@ -97,7 +94,7 @@ export function createBoardScene(frame) {
     sheet: q('[data-slot="sheet"]'), result: q('[data-slot="result"]'), next: q(".eb-next"), out: q(".eb-out"),
     grow: q(".eb-in"), overview: q(".eb-overview"),
   };
-  // 盤の上の小窓（確かめ・見方）の写し
+  // 盤の上の小窓（確かめ・見方）
   const modalHost = el("div.vt-sheet-host.vt-board-modal", { hidden: true, dataset: { paint: "hd", scene: "sheet" } });
   const modalTop = el("div.vt-sheet-top"), modalBottom = el("div.vt-sheet-bottom");
   modalHost.append(modalTop, modalBottom);
@@ -125,7 +122,7 @@ export function createBoardScene(frame) {
 
   function nodeIcon(node) {
     if (node.kind === "lesson") return lessonKnown(node, peek?.g)
-      ? screenModule.boardFaceUrl(node.who) || faceIconUrl(node.who, state) || art("silhouette_unknown")
+      ? ctl.boardFaceUrl(node.who) || faceIconUrl(node.who, state) || art("silhouette_unknown")
       : art("silhouette_unknown");
     if (node.kind === "gate") return art(`hidane_${node.board}`);
     if (hiddenSkill(node)) return art("badge_unknown");
@@ -462,7 +459,7 @@ export function createBoardScene(frame) {
     return rows.sort((a, b) => (b.now - b.was) / (b.p.max || 1) - (a.now - a.was) / (a.p.max || 1));
   }
 
-  /** 灯した数と増えた能力の札（盤が閉じるまでの間に出す。本編の盤のまとめの札は見えない層に出ている） */
+  /** 灯した数と増えた能力の札（盤が閉じるまでの間に出す） */
   function showResult(lit, before) {
     if (!lit.length) return;
     const after = new Set([...before, ...lit.map((n) => n.id)]);
@@ -538,6 +535,7 @@ export function createBoardScene(frame) {
     lastBoard = board;
     placeCamera({ overview: fit, id });
     if (fromNode) refs.nodes.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    renderTutorial();
   }
 
   function toggleSheet(kind) {
@@ -568,8 +566,8 @@ export function createBoardScene(frame) {
       return;
     }
     if (sheet || modalOn || !refs.result.hidden) return;
-    if (act === "tutorial-done") { tutorialButton(true)?.click(); return; }
-    if (act === "tutorial-skip") { tutorialButton(false)?.click(); return; }
+    if (act === "tutorial-done") { nextTutorial(); return; }
+    if (act === "tutorial-skip") { skipTutorial(); return; }
     if (act === "help") { ctl.help(); return; }
     if (act === "sum") { toggleSheet("sum"); return; }
     if (act === "zoom") { cam.overview(); return; }
@@ -624,7 +622,7 @@ export function createBoardScene(frame) {
 
   /** 本編の盤の今の状態を読む。 */
   function pull() {
-    ctl = screenModule?.boardControl?.() || null;
+    ctl = boardControl();
     if (!ctl) return false;
     peek = ctl.peek();
     v = peek.view;
@@ -643,26 +641,35 @@ export function createBoardScene(frame) {
     renderTutorial();
   }
 
-  /* はじめての盤の案内（本編の growth-board-tutorial.js の吹き出し）を、盤の上の吹き出しとして写す */
-  const tutorial = () => document.querySelector("#fx > .gboard .gb-tutorial-bubble");
-  const tutorialButton = (primaryButton) => [...(tutorial()?.querySelectorAll("button") || [])].find((button) => button.classList.contains("primary") === primaryButton);
+  // はじめての案内の文と操作を本編から直接受け取る。
+  const tutorial = () => ctl?.tutorial() || null;
+  function nextTutorial() { tutorial()?.primary?.run(); renderTutorial(); }
+  function skipTutorial() { tutorial()?.skip(); renderTutorial(); }
+  let shownTutorial = null;
   function renderTutorial() {
-    const bubble = tutorial();
-    refs.tut.hidden = !bubble;
-    if (!bubble) { refs.tut.dataset.sig = ""; return; }
-    const title = textOf(bubble.querySelector("h3")), lines = [...bubble.querySelectorAll("p")].map(textOf).filter(Boolean);
-    const count = textOf(bubble.querySelector(".gb-tutorial-count")), wait = textOf(bubble.querySelector(".gb-tutorial-wait"));
-    const primary = tutorialButton(true), skip = tutorialButton(false);
-    const next = JSON.stringify([title, lines, count, wait, textOf(primary), textOf(skip)]);
-    if (refs.tut.dataset.sig === next) return;
-    refs.tut.dataset.sig = next;
+    const guide = tutorial();
+    if (shownTutorial === guide) return;
+    const advancing = !!shownTutorial;
+    shownTutorial = guide;
+    refs.tut.hidden = !guide;
+    if (!guide) {
+      refs.tut.replaceChildren();
+      if (!peek.finishing) refs.tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const { title, lines, count, wait, primary } = guide;
     refs.tut.innerHTML = `<b>${esc(title)}</b>${lines.map((line) => `<p>${esc(line)}</p>`).join("")}<small>${esc([count, wait].filter(Boolean).join("　"))}</small>
-      <div class="eb-tutorial-actions">${skip ? '<button type="button" data-act="tutorial-skip" data-test="vt-chip-tutorial-skip">説明を閉じる</button>' : ""}
-      ${primary ? `<button type="button" data-act="tutorial-done">${esc(textOf(primary))}</button>` : ""}</div>`;
+      <div class="eb-tutorial-actions"><button type="button" data-act="tutorial-skip" data-test="vt-chip-tutorial-skip">説明を閉じる</button>
+      ${primary ? `<button type="button" data-act="tutorial-done" data-test="vt-board-tutorial-${guide.id === "help" ? "done" : "next"}">${esc(primary.label)}</button>` : ""}</div>`;
+    // Enter を続けて使えるよう、進めた後は次の手順の操作先に焦点を返す。
+    if (advancing) {
+      const target = primary ? refs.tut.querySelector('[data-act="tutorial-done"]')
+        : guide.id === "pick" ? refs.nodes.querySelector('.s-available[aria-pressed="true"], .s-available') : refs.card.querySelector('[data-act="primary"]');
+      target?.focus({ preventScroll: true });
+    }
   }
 
   function sync(stateInfo) {
-    if (!screenModule) { loadScreen().then(() => { if (frame.root.dataset.scene === "board") sync(stateInfo); }); return; }
     const dialog = document.querySelector("#modal.show");
     if (!!dialog !== modalOn) {
       modalOn = !!dialog;
@@ -698,7 +705,7 @@ export function createBoardScene(frame) {
       refs.result.hidden = true; refs.sheet.hidden = true;
       frame.setAmbient(""); frame.setChips([]); frame.setPad({});
       root.focus({ preventScroll: true });
-      loadScreen();
+      shownTutorial = null; refs.tut.hidden = true;
     },
     leave() { if (modalOn) { modal.leave(); modalOn = false; } cam.reset(); ctl = null; peek = null; },
     sync,
@@ -709,14 +716,13 @@ export function createBoardScene(frame) {
         if (dir === "up" || dir === "down") body?.scrollBy({ top: (dir === "up" ? -1 : 1) * body.clientHeight * 0.6, behavior: "smooth" });
         return;
       }
-      if (!peek || sheet || !refs.result.hidden || tutorialButton(true)) return;
+      if (!peek || sheet || !refs.result.hidden || tutorial()?.primary) return;
       const to = stepFrom(NODE_BY_ID[cursor], dir);
       if (to) select(to.id);
     },
     a() {
       if (modalOn) { modalKeys.find((key) => key.id === "close")?.run?.(); return; }
-      const next = tutorialButton(true);
-      if (next) { next.click(); return; }
+      if (tutorial()?.primary) { nextTutorial(); return; }
       if (!peek || !refs.result.hidden) return;
       if (sheet) { toggleSheet(false); return; }
       const action = primary();
@@ -730,7 +736,7 @@ export function createBoardScene(frame) {
       }
       if (!peek || !refs.result.hidden) return;
       if (sheet) toggleSheet(false);
-      else if (tutorialButton(true)) tutorialButton(false)?.click();
+      else if (tutorial()?.primary) skipTutorial();
       else closeBoard();
     },
     tap() {},

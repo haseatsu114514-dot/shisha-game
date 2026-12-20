@@ -37,6 +37,21 @@ export function thermoPlatinumMark(side) {
       background: `linear-gradient(${direction}, transparent, #c9aa72d9 32%, #f4e0b7 70%, #f4e0b7)` } }, [spectrum]);
 }
 
+export function buildGlaze(bowl) {
+  const shape = rokuroShape(bowl), family = rokuroFamily(bowl);
+  const art = rokuroArt(shape, family);
+  return art ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape, family }, style: { display: "block", overflow: "hidden" } }, [
+    el("img", { ...glazeImage(art.cool), alt: "示温釉の器" }),
+    el("img", { ...glazeImage(art.hot), alt: "" }),
+  ]) : null;
+}
+
+export function thermometerWord(temp, bands, near = nearRainbowSide(temp, bands)) {
+  return temp >= DANGER_TEMP ? "焦げる寸前" : temp > bands.ideal[1] ? "熱い"
+      : isRainbowTemperature(temp, bands) ? "最適温" : near ? `虹に近い（${near === "low" ? "低め" : "高め"}）`
+        : isIdealTemperature(temp, bands) ? "適温" : "ぬるい";
+}
+
 export function buildThermometer({ cs, compact = false, bandPreview = false, unsteady = false, attackGuide = false, coldLimit = null, height = 440, width = 76 } = {}) {
   let bands;
   const mark = el("i.thermo-mark"), dim = el("i.thermo-dim");
@@ -91,13 +106,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     rangeNote,
     attackNote,
   ]);
-  const bowl = cs?.equip?.bowl;
-  const shape = rokuroShape(bowl), family = rokuroFamily(bowl);
-  const art = !bandPreview && rokuroArt(shape, family);
-  const glaze = art ? el("span.rokuro-glaze", { title: "示温釉", dataset: { shape, family }, style: { display: "block", overflow: "hidden" } }, [
-    el("img", { ...glazeImage(art.cool), alt: "示温釉の器" }),
-    el("img", { ...glazeImage(art.hot), alt: "" }),
-  ]) : null;
+  const glaze = !bandPreview && buildGlaze(cs?.equip?.bowl);
   if (glaze) root.append(glaze);
   const zone = tube.querySelector(".thermo-zone"), optimal = tube.querySelector(".thermo-optimal"), heat = tube.querySelector(".thermo-heat");
   // 加熱前は針を管の下端に駐める。計測・予測を開始したことにはしない。
@@ -158,9 +167,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     const near = nearRainbowSide(temp, bands);
     setData(root, "platinum", near);
     setAttr(root, "aria-valuenow", String(temp));
-    setAttr(root, "aria-valuetext", temp >= DANGER_TEMP ? "焦げる寸前" : temp > bands.ideal[1] ? "熱い"
-      : isRainbowTemperature(temp, bands) ? "最適温" : near ? `虹に近い（${near === "low" ? "低め" : "高め"}）`
-        : isIdealTemperature(temp, bands) ? "適温" : "ぬるい");
+    setAttr(root, "aria-valuetext", thermometerWord(temp, bands, near));
   },
   /** 吸った直後、今の温度の横に ▲／＝／▼ の印を浮かべる（判定の文字の代わり TH36）。 */
   pop(text, dir = "keep") {

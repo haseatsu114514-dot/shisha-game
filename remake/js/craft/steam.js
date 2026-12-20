@@ -103,10 +103,10 @@ export async function runSteamDodge(cs) {
   const { W, H } = portrait ? portraitDodgeSize() : { W: 784, H: 414 };
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate3d(${W / 2 - 14}px, ${H / 2 - 14}px, 0)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
-  const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true });
+  const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true, textOnly: panel.directCraft });
   const knob = el("i.dodge-knob");
-  // 縦画面の操作部品はCSSとSVGで描く。非表示の横用原画は表示されるまで取得しない。
-  const controlArt = name => el("img", {
+  // 縦画面の操作部品はCSSとSVGで描く。横用の原画や非表示の温度計は組み立てない。
+  const controlArt = name => panel.directCraft ? null : el("img", {
     loading: portrait ? "lazy" : "eager", src: makingUrl(name), alt: "", draggable: false, "aria-hidden": "true",
   });
   const pad = el("div.dodge-pad", { tabindex: 0, role: "group", "aria-label": "移動スティック。ドラッグまたは矢印キーで移動", dataset: { test: "dodge-pad" } }, [el("span", { "aria-hidden": "true" }, [controlArt("steam_stick_simple_base.png")]), knob]);
@@ -117,7 +117,7 @@ export async function runSteamDodge(cs) {
   refreshBtn.append(el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_refresh_simple.png"), refreshRing, refreshCharge]),
     refreshCopy);
   const slashRing = el("i.recharge-ring");
-  const slashArt = el("span", { html: SLASH_ART });
+  const slashArt = panel.directCraft ? null : el("span", { html: SLASH_ART });
   const slashCharge = el("span.action-recharge");
   const slashCount = el("span.slash-count", { text: "×0" });
   const slashGrowth = el("span.slash-growth", [slashCount]);
@@ -133,7 +133,7 @@ export async function runSteamDodge(cs) {
     el("span.refresh-emblem", { "aria-hidden": "true" }, [controlArt("steam_precision_simple.png")]),
     el("span.precision-copy", [el("span.refresh-copy", { text: "精密" }), precisionState]),
   ]);
-  const thermometer = buildSteamTemperature(cs, seconds);
+  const thermometer = panel.directCraft ? null : buildSteamTemperature(cs, seconds);
   const heatJitter = cs.steamVariation ?? rollSteamVariation();
   // 心の重圧は舞台の格・直前の炭・救済から。演出だけに使い、採点と温度へは渡さない。
   const stagePressure = cs.mode === "tournament" || stage === cs.stage ? STEAM_STAGES[stage].pressure : 0;
@@ -143,16 +143,16 @@ export async function runSteamDodge(cs) {
   setPlayerMental(cs, initialMind);
   const world = buildSteamWorld(W, H, initialMind, stage);
   const vignette = el("i.dodge-vignette", { "aria-hidden": "true" });
-  const renderTemperature = (temp) => { thermometer.update(temp); setBenchTemperature(cs, temp); };
+  const renderTemperature = (temp) => { thermometer?.update(temp); setBenchTemperature(cs, temp); };
   renderTemperature(temperatureAfterSteam(cs, 0, heatJitter));
   mental.root.style.contain = "layout style";
   box.append(world.root, vignette, mental.root, heart);
-  const steamRoot = el("div.steam", [
-    el("div.steam-play", [clock.root, box]),
-    el("div.dodge-controls", [refreshBtn, slashControl, precisionBtn, pad]),
-    thermometer.root,
-  ]);
-  panel.append(steamRoot);
+  const controls = el("div.dodge-controls", [refreshBtn, slashControl, precisionBtn, pad]);
+  // 弾・時計・操作パッドはゲームの更新対象そのものを使う。説明から戻っても同じ盤を再び置ける。
+  if (panel.directCraft) panel.craftStep = { id: "dodge", board: box, clock: clock.root, controls };
+  else panel.append(el("div.steam", [
+    el("div.steam-play", [clock.root, box]), controls, thermometer.root,
+  ]));
 
   const steveTimer = !tutorial && growthLesson(state, "M-S5");
   const patternDuration = steamDodgeSeconds(cs, seconds);
@@ -562,9 +562,9 @@ export async function runSteamDodge(cs) {
     }
     if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
     if (!portrait) {
-      slashArt.getAnimations?.().forEach(animation => animation.cancel());
+      slashArt?.getAnimations?.().forEach(animation => animation.cancel());
       if (!reduceMotion)
-        slashArt.animate?.([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
+        slashArt?.animate?.([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
     }
     SE.steamSlash(hit, after.tier);
     slashLabel();
@@ -979,7 +979,7 @@ export async function runSteamDodge(cs) {
     heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro", "dodge-active");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
-      root.querySelector(".bench-guide").open = false;
+      root.craftGuide.open = false;
       panel.inert = false; root.dataset.helpPaused = "false";
     }
   }

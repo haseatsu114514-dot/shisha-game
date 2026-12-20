@@ -14,9 +14,9 @@ import { basicsExperienced } from "./practice-history.js";
 export async function runSteamTimer(cs) {
   const panel = stepPanel("steam", "蒸らし", "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する", { brief: "", lessonStep: "timer" });
   // スマホで画面から外した補足の2文は「?」で読む（PHN）
-  panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [
-    el("p", { text: "雑念回避は、選んだ蒸らし時間をその長さに縮めて遊びます。蒸らし後の温度は、気温や炭の状態で目安から前後します。" }),
-  ]));
+  const note = "雑念回避は、選んだ蒸らし時間をその長さに縮めて遊びます。蒸らし後の温度は、気温や炭の状態で目安から前後します。";
+  if (panel.directCraft) panel.addGuideExtra([note]);
+  else panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [el("p", { text: note })]));
   let seconds = normalizeSteamSeconds(cs.steamSeconds ?? 0);
   const canZero = cs.mode !== "tutorial" && state.growth?.legacyZeroSteam === true;
   const steveTimer = cs.mode !== "tutorial" && growthLesson(state, "M-S5");

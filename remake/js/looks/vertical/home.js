@@ -323,7 +323,9 @@ export function createHomeScene(frame) {
     panel.replaceChildren(
       el("div.vth-page", [
         el("div.vth-head", [el("b", { text: name }), el("p", `炭 ${coalStock(homeCharcoal())} → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個`)]),
-        el("ul.vth-uses", stock.map(({ id, g, before }) => el("li", { style: { "--leaf": flavorColor(id) } }, [
+        el("ul.vth-uses", stock.map(({ id, g, before, label }) => el("li", {
+          "aria-label": label, dataset: { flavor: id }, style: { "--leaf": flavorColor(id) },
+        }, [
           packageArt(id, 5.2), el("span", leafName(id)), el("b", g + "g"), el("small", `残り${before - g}g`),
         ]))),
         el("p.vth-note", { text: conditionText.replace(/^体力を使う。/, "") })]),

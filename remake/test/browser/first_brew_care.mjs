@@ -39,8 +39,11 @@ async function closeLesson(page) {
   return said.join("\n");
 }
 async function exchange(page, count) {
-  const gauge = page.locator(t("pull-temperature"));
-  const current = await gauge.getAttribute("aria-valuenow");
+  const gauge = page.locator(t("vt-craft-thermo"));
+  const source = page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care");
+  assert.equal(await source.count(), 0);
+  const current = await gauge.getAttribute("data-temp");
+  assert.ok(Number(current) > 0, "縦の温度計は現在の温度を示す");
   const choices = page.locator(".vtc-care-rail button");
   assert.equal(await choices.count(), 5);
   for (const choice of await choices.all()) {
@@ -50,7 +53,7 @@ async function exchange(page, count) {
   await page.locator(t(`vt-care-coal-${count}`)).tap();
   await page.locator(`${t(`vt-care-coal-${count}`)}[aria-pressed="true"]`).waitFor();
   assert.equal(await choices.nth(4).getAttribute("aria-pressed"), "false");
-  assert.equal(await gauge.getAttribute("aria-valuenow"), current);
+  assert.equal(await gauge.getAttribute("data-temp"), current);
   // 行き先（金の針・矢印・「替えたらここ」・VCA11）は替える時だけ。0個（今のまま）は出さず、温度は今のまま
   const projected = count ? await page.locator(".vtc-th-projected:visible").evaluate(n => parseFloat(n.style.bottom) / 100) : Number(current);
   if (count) assert.match(await page.locator(".vtc-th-projected:visible").innerText(), /替えたらここ\s*\S+/);
@@ -58,6 +61,7 @@ async function exchange(page, count) {
   assert.equal((await page.locator(t("vt-care-confirm")).innerText()).trim(), count ? `${count}個交換する` : "交換せずに進む");
   await page.locator(t("vt-care-confirm")).tap();
   await page.locator(t("vt-care-return")).waitFor();
+  assert.equal(await source.count(), 0);
   // 縦の外枠は本編の #stage の外にある。実際の画面内で文字・ボタンの収まりと到達性を測る。
   const boxes = await page.locator(`${t("vt-care-return")}, ${t("vt-care-pull")}, .vtc-care-pic p`).evaluateAll(nodes => nodes.map(node => {
     const b = node.getBoundingClientRect(), hit = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
@@ -67,10 +71,10 @@ async function exchange(page, count) {
   }));
   assert.equal(boxes.length, 4);
   assert(boxes.every(box => box.fits && box.reachable), JSON.stringify(boxes));
-  const temp = await page.locator(t("pull-temperature")).getAttribute("aria-valuenow");
+  const temp = await gauge.getAttribute("data-temp");
   assert(Math.abs(Number(temp) - projected) <= .0026, "交換後の温度は温度計の予想線（0.5%刻み）に一致する");
   await page.waitForTimeout(800);
-  assert.equal(await page.locator(t("pull-temperature")).getAttribute("aria-valuenow"), temp);
+  assert.equal(await gauge.getAttribute("data-temp"), temp);
 }
 await suite("first-brew-care", async check => {
   for (const draw of [false, true]) await check(draw ? "first-customer-draw" : "first-customer-no-draw", async page => {
@@ -149,4 +153,4 @@ await suite("first-brew-care", async check => {
     assert.equal(result.used, 1);
     assert(result.history.every(c => Number.isFinite(c.score) && !c.failed));
   }, portrait);
-}, { entry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`, readySelector: t("vt-title-new") });
+}, { entry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`, readySelector: t("vt-title-new") });

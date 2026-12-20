@@ -1,9 +1,9 @@
 // Existing production save APIs and save/load UI; no gameplay source changes.
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
+import { suite, baseURL, storageSnapshot } from "./support.mjs";
 
 const PORTRAIT = {
-  pageEntry: new URL("?look=vertical", baseURL).href,
+  pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href,
   pageReadySelector: '[data-test="vt-title-new"]',
   viewport: { width: 390, height: 844 },
   hasTouch: true,
@@ -16,7 +16,7 @@ async function prepare(page) {
     window.QA = { core, saves: await import("./js/scenes/saves.js") };
     const s = core.newGame();
     Object.assign(s, { phase: "daily", day: 6, slot: 1, money: 45678, stamina: 73, seed: 1234, weatherSeed: 4 });
-    Object.assign(s.flags, { _morning_6: true, _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
+    Object.assign(s.flags, { _morning_6: true, _vertical_map_tutorial_done: true, _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
       _ev_first_practice: true, _errand_scout_done: true, _delivery_adam_done: true,
       _delivery_minto_done: true, _lime_tut: 1, _qa_preserved: "keep" });
     s.stats.insight = 27; s.statXp.insight = 0.25;
@@ -119,8 +119,7 @@ await suite("save-load", async check => {
       const { day, slot, money } = window.__remake.state;
       return { day, slot, money };
     }), { day: 4, slot: 1, money: 21345 });
-  }, { pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
-    serviceWorkers: "block", viewport: { width: 390, height: 844 },
+  }, { ...PORTRAIT, serviceWorkers: "block", hasTouch: false, isMobile: false,
     ignoreFailedResource: failure => /^404 .*\/js-aaaaaaa\/bundle\/chunk-removed\.js$/.test(failure) });
 
   // #5660: 東京DAY9夜の「客席の洞吹」。章側で catch するため unhandledrejection の案内には届かない。
@@ -183,7 +182,7 @@ await suite("save-load", async check => {
       return [window.SUIEN_BUILD, core.peekResumeOnBoot(), localStorage.getItem(core.SAVE_KEY) === expected,
         chapter, day, slot, money, stamina, core.config.bgmVolume, core.config.seVolume];
     }, checkpoint), ["bbbbbbb", false, true, 3, 40, 2, 145050, 114, 0, 0]);
-  }, { ...PORTRAIT, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, serviceWorkers: "block",
+  }, { ...PORTRAIT, serviceWorkers: "block",
     ignoreFailedResource: failure => /^(503 .*\/data\/dialogue\/ch3_prologue\.json|404 .*\/js\/chapters\/ch3-service\.js)$/.test(failure) });
 
   await check("title-sees-autosave-from-another-tab", async page => {
@@ -247,7 +246,7 @@ await suite("save-load", async check => {
   await check("continue-prefers-auto-and-keeps-the-same-save-log", async page => {
     await prepare(page);
     const button = id => page.locator(`[data-test="${id}"]`);
-    const map = page.locator("#screen .map:not(.done)");
+    const map = page.locator('.vt-shell[data-scene="map"]');
     const text = "同じセーブの会話ログの検査行";
     const olderMoney = 12345;
     await page.evaluate(async olderMoney => {
@@ -263,8 +262,9 @@ await suite("save-load", async check => {
       }
       (await import("./js/scenes/title.js")).showTitle();
     }, olderMoney);
-    const resume = button("title-continue");
-    assert.match(await resume.locator(".ti-note").innerText(), /DAY 6/);
+    const resume = page.locator('[data-test="vt-title-continue"]:enabled');
+    await page.locator(".vt-tt-ready").waitFor();
+    assert.match(await resume.locator(".vt-tt-note").innerText(), /DAY 6/);
     await resume.click();
     await map.waitFor({ timeout: 30000 });
     assert.equal(await page.locator(".saveload-modal").count(), 0);
@@ -282,9 +282,9 @@ await suite("save-load", async check => {
     assert(await hasLogLine());
 
     const returnToTitle = async () => {
-      await button("hud-menu").click();
-      await Promise.all([page.waitForEvent("load"), button("menu-title").click()]);
-      await button("title-new").waitFor({ timeout: 30000 });
+      await button("vt-chip-menu").click();
+      await Promise.all([page.waitForEvent("load"), button("sheet-menu-title").click()]);
+      await button("vt-title-new").waitFor({ timeout: 30000 });
       await page.locator("#boot").waitFor({ state: "detached" });
     };
     await returnToTitle();
@@ -300,7 +300,7 @@ await suite("save-load", async check => {
     assert(await hasLogLine(), "the same autosave keeps the existing conversation log");
     assert.equal(await loadMoney(2), olderMoney);
     assert.equal(await hasLogLine(), false, "a different snapshot from the same cycle clears the conversation log");
-  });
+  }, PORTRAIT);
 
   await check("all-slots-round-trip", async page => {
     await prepare(page);
@@ -405,46 +405,41 @@ await suite("save-load", async check => {
       (await import("./js/scenes/title.js")).showTitle();
     });
     const before = await storageSnapshot(page);
-    await page.locator('[data-test="title-continue"]').click();
+    await page.locator('[data-test="vt-title-continue"]').click();
     await page.getByText(/新しいバージョンのゲームで作られました/).waitFor();
-    await page.locator('[data-test="resume-load-error-close"]').click();
+    await page.locator('[data-test="vt-resume-load-error-close"]').click();
     assert.deepEqual(await storageSnapshot(page), before);
-    assert.equal(await page.locator('[data-test="title-load"], .save-slot').count(), 0);
-  });
+    assert.equal(await page.locator('[data-test="vt-title-load"], [data-test="title-load"], .save-slot, .s-save-slot').count(), 0);
+  }, PORTRAIT);
 
   // #782: a valid DAY11 free-time checkpoint. Earlier fixed stories are read;
   // today's submission/done flags are deliberately absent. Only the normal daily
   // runner may complete them. All storage belongs to check()'s isolated context.
   for (const [device, options] of [
-    ["pc", { viewport: { width: 1280, height: 720 } }],
-    ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
+    ["pc", { ...PORTRAIT, hasTouch: false, isMobile: false }],
+    ["touch", { ...PORTRAIT, viewport: { width: 320, height: 568 } }],
   ]) await check(`tonari-fixed-day11-${device}`, async page => {
     const press = async selector => {
       const target = page.locator(selector);
       if (device === "touch") await target.tap(); else await target.click();
     };
-    // Same hit-testing as facility_map.mjs: no forced click through another pin.
+    const map = page.locator('.vt-shell[data-scene="map"]');
+    const action = map.locator('[data-test="vt-a"]');
+    // 全体表示の看板を実際に押す。選択中の看板の再タップはそのまま入店してしまう。
     const pin = async id => {
-      // LOAD can show the map before its smoke wipe clears; a reveal also owns input.
-      await page.waitForFunction(() => !document.querySelector("#wipe.cover, #wipe.black, #screen .map[data-revealing='true']"));
-      const target = page.locator(`[data-test="pin-${id}"]`);
-      await target.scrollIntoViewIfNeeded();
-      // The map toggles an already-selected pin closed. Selecting a destination is idempotent here.
-      if (await target.evaluate(node => node.classList.contains("sel"))) return;
-      const point = await target.evaluate(node => {
-        for (const part of [node, node.querySelector(".ico")].filter(Boolean)) {
-          const r = part.getBoundingClientRect();
-          for (const dy of [0.5, 0.2, 0.8]) for (const dx of [0.5, 0.2, 0.8]) {
-            const x = r.left + r.width * dx, y = r.top + r.height * dy;
-            if (document.elementFromPoint(x, y)?.closest(".spot-pin") === node) return { x, y };
-          }
-        }
-        return null;
-      });
-      assert(point, `${id}: no unobscured pin hit target`);
-      if (device === "touch") await page.touchscreen.tap(point.x, point.y);
-      else await page.mouse.click(point.x, point.y);
+      const target = map.locator(`.vt-pin[data-spot="${id}"]`);
+      await target.locator(".vt-pin-hit").waitFor();
+      if (await target.getAttribute("aria-current") === "true") return;
+      await press('[data-test="vt-chip-wide"]');
+      await map.locator(".vt-map.overview").waitFor();
+      await press(`[data-test="vt-pin-${id}"]`);
+      await map.locator(`.vt-pin[data-spot="${id}"][aria-current="true"] .vt-pin-hit`).waitFor();
     };
+    const blockReason = () => page.evaluate(async () => {
+      const { fixedNightVisitBlock } = await import("./js/daily/night-events.js");
+      const { NIGHT_EVENTS } = await import("./js/chapters/ch1.js");
+      return fixedNightVisitBlock(NIGHT_EVENTS, { id: "tonari" })?.why ?? "";
+    });
     const progress = () => page.evaluate(async () => {
       const { state: s } = await import("./js/core/state.js");
       return JSON.parse(JSON.stringify({ day: s.day, slot: s.slot, money: s.money, stamina: s.stamina,
@@ -456,7 +451,7 @@ await suite("save-load", async check => {
       Object.assign(s, { chapter: 1, phase: "daily", day: 11, slot: 0,
         money: 20000, stamina: 100, seed: 1234, weatherSeed: 4 });
       Object.assign(s.met, { sumi: true, tsumugi: true });
-      Object.assign(s.flags, { _morning_11: true, _errand_scout_done: true,
+      Object.assign(s.flags, { _morning_11: true, _vertical_map_tutorial_done: true, _errand_scout_done: true,
         _delivery_adam_done: true, _delivery_minto_done: true, _delivery_report_done: true,
         _c_station_registered: true, _lime_tut: 1,
         _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
@@ -468,39 +463,41 @@ await suite("save-load", async check => {
       core.save();
       (await import("./js/scenes/title.js")).showTitle();
     });
-    await press('[data-test="title-continue"]');
-    await page.locator("#screen .map:not(.done)").waitFor();
+    await press('[data-test="vt-title-continue"]');
+    await map.waitFor();
     let before = await progress();
     const assertBlocked = async () => {
-      const shop = page.locator('[data-test="pin-tonari"]');
+      const shop = map.locator('[data-test="vt-pin-tonari"]');
+      await shop.waitFor();
       assert(await shop.isVisible(), "mandatory event must retain the store pin");
-      assert.equal(await shop.locator(".pin-person").count(), 0, "all people are hidden");
+      assert.equal(await map.locator('.vt-pin[data-spot="tonari"] .vt-pin-faces').count(), 0, "all people are hidden");
       assert.doesNotMatch(await shop.getAttribute("aria-label"), /在店：/);
       await pin("tonari");
-      assert.match(await page.locator(".map-info").getAttribute("aria-label"), /この後もtonari.*別のところ/);
-      assert.equal(await page.locator('[data-test="map-go"]').count(), 0, "no earlier paid visit can start");
+      assert.match(await blockReason(), /この後もtonari.*別のところ/);
+      assert.match(await action.getAttribute("aria-label"), /この後、必須の予定あり/);
+      assert(await action.isDisabled(), "no earlier paid visit can start");
       assert.deepEqual(await progress(), before, "blocked selection must not charge or consume time/visits");
+      // 320×568 では tonari の「仕事」が全体表示の家に重なる。観音堂を選んでから家の看板を押す。
+      await pin("kannon");
       await pin("rest");
-      assert(await page.locator('[data-test="map-go"]').isEnabled(), "another destination remains selectable");
+      assert(await action.isEnabled(), "another destination remains selectable");
       assert.deepEqual(await progress(), before, "choosing another pin is also free");
     };
     await assertBlocked();
-    await press('[data-test="hud-menu"]');
-    assert.equal(await page.locator('[data-test="menu-save"], [data-test="menu-load"]').count(), 0);
-    await Promise.all([page.waitForEvent("load"), press('[data-test="menu-title"]')]);
+    await press('[data-test="vt-chip-menu"]');
+    await page.locator('[data-test="sheet-menu-title"]').waitFor();
+    assert.equal(await page.locator('[data-test="sheet-menu-save"], [data-test="sheet-menu-load"], [data-test="menu-save"], [data-test="menu-load"]').count(), 0);
+    await Promise.all([page.waitForEvent("load"), press('[data-test="sheet-menu-title"]')]);
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
-    await press('[data-test="title-continue"]');
-    await page.locator("#screen .map:not(.done)").waitFor();
+    await press('[data-test="vt-title-continue"]');
+    await map.waitFor();
     await assertBlocked();
     // Actually spend both free actions at home through the map. The fixed night
     // scene must still run; no runNightPlan call or completion flag is injected.
     for (const slot of [0, 1]) {
-      await pin("rest"); await press('[data-test="map-go"]');
+      await pin("rest"); await press('[data-test="vt-a"]');
       if (slot === 0) {
-        await page.waitForFunction(() => {
-          const map = document.querySelector("#screen .map:not(.done)");
-          return map && map.dataset.night === "true";
-        });
+        await map.locator('[data-test="vt-hud"]').filter({ hasText: "夜" }).waitFor();
         before = await progress();
         assert.equal(before.slot, 1);
         await assertBlocked();
@@ -520,7 +517,7 @@ await suite("save-load", async check => {
     if (hasStill) await page.locator('.mo[data-motion="sketch"]').waitFor();
     else await page.waitForFunction(() => window.__vnEngine.backlog()
       .some(entry => String(entry?.text ?? "").includes("カウンターの前でタブレットを開いた")));
-    const sceneText = page.locator("#vn.active .vn-text");
+    const sceneText = page.locator('.vt-shell[data-scene="vn"] [data-test="vt-text"]');
     const submitted = state => state.flags._ev_tsumugi_sketch && state.flags._tsumugi_contest_submitted;
     for (let i = 0; i < 120 && !await stateHandle.evaluate(submitted); i++) {
       if (await sceneText.isVisible()) await page.keyboard.press("Enter");
@@ -528,7 +525,7 @@ await suite("save-load", async check => {
     }
     await page.waitForFunction(submitted, stateHandle);
     await page.waitForFunction(state => state.day === 12 && state.slot === 0
-      && !!document.querySelector("#screen .map:not(.done)"), stateHandle);
+      && !!document.querySelector('.vt-shell[data-scene="map"]'), stateHandle);
     await stateHandle.dispose();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem("suien_remake_save"))?.day === 12);
     const finished = await page.evaluate(async () => {
@@ -537,16 +534,30 @@ await suite("save-load", async check => {
     });
     assert(finished.sketch && finished.submitted, "DAY11 fixed submission must actually finish");
     await pin("tonari");
-    assert.equal(await page.locator(".map-info[aria-label*='この後もtonari']").count(), 0, "completed event must not permanently suppress visits");
-    assert(await page.locator('[data-test="map-go"]').isEnabled());
+    assert.equal(await blockReason(), "", "completed event must not permanently suppress visits");
+    assert.doesNotMatch(await action.getAttribute("aria-label"), /この後、必須の予定あり/);
+    assert(await action.isEnabled());
   }, options);
 
   await check("touch-portrait-rotation", async page => {
-    assert(await page.locator("#rotate-hint").isVisible());
+    const hint = page.locator("#rotate-hint");
+    await page.locator(".vt-tt-ready").waitFor();
+    assert.equal(await hint.isVisible(), false);
     const before = await storageSnapshot(page);
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
-    await assertFits(page, ".title-item");
+    await hint.waitFor();
+    await page.setViewportSize(PORTRAIT.viewport);
+    await hint.waitFor({ state: "hidden" });
+    await page.locator(".vt-tt-ready").waitFor();
+    const rows = await page.locator(".vt-tt-item").evaluateAll(items => items.map(node => {
+      const r = node.getBoundingClientRect();
+      const shell = node.closest(".vt-shell").getBoundingClientRect();
+      return r.width > 0 && r.height > 0 &&
+        r.top >= Math.max(0, shell.top) - 1 && r.bottom <= Math.min(innerHeight, shell.bottom) + 1 &&
+        r.left >= Math.max(0, shell.left) - 1 && r.right <= Math.min(innerWidth, shell.right) + 1 &&
+        node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1;
+    }));
+    assert(rows.length && rows.every(Boolean), "all title rows fit after rotation");
     assert.deepEqual(await storageSnapshot(page), before);
-  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  }, PORTRAIT);
 });

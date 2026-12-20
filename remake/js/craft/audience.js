@@ -123,9 +123,7 @@ export function audienceAssetUrls(cs) {
       portraitInfo(id, faceFor(id, mood, kind))?.src))).filter(Boolean))];
 }
 
-export function buildAudience(cs) {
-  const ids = cs.audienceIds || audienceFor(cs.mode, cs.chapter ?? state.chapter);
-  if (!ids.length) return null;
+function audienceView(cs, ids, recordReception) {
   const image = el("img", { alt: "", draggable: false, decoding: "async" });
   const fallbackName = el("span.audience-face-label", { hidden: true });
   const name = el("figcaption");
@@ -133,7 +131,7 @@ export function buildAudience(cs) {
   const person = el("figure.audience-person", { role: "img" }, [el("div.audience-face", [image, fallbackName]), name]);
   const mark = el("b.audience-rating", { hidden: true, dataset: { test: "craft-rating" } });
   const caption = el("span.audience-caption", { text: ids[0] === "hajime" ? "心の声" : "" });
-  const reception = cs.mode === "tournament" && growthSkill(state,"K10") ? el("button.btn.ghost.small", { text:"手応え", title:"ここまでの審査員の受け止め", style:{fontSize:"10px",padding:"1px 4px",minHeight:"0",minWidth:"0",flexShrink:"0"}, disabled:true, dataset:{test:"judge-reception"}, onclick: () => {
+  const reception = recordReception ? el("button.btn.ghost.small", { text:"手応え", title:"ここまでの審査員の受け止め", style:{fontSize:"10px",padding:"1px 4px",minHeight:"0",minWidth:"0",flexShrink:"0"}, disabled:true, dataset:{test:"judge-reception"}, onclick: () => {
     const names = {mix:"配合",holes:"穴あけ",heat:"炭焼き",steam:"蒸らし",pull:"吸い出し",care:"熱管理",care1:"調整1",care2:"調整2"};
     const rows = Object.entries(cs.judgeReception || {}).map(([key,r]) => el("p", {text:`${names[key]||key}：${displayName(r.judge,state)} ${evaluationOf(r.score).mark}　${r.text}`}));
     modal({title:"ここまでの審査員の手応え",body:el("div",rows)});
@@ -145,9 +143,7 @@ export function buildAudience(cs) {
   const root = el("aside.bench-audience.audience-single", { "aria-label": cs.mode === "drill" ? "はじめの心の声" : cs.mode === "tournament" ? "審査員と大会実況" : "見守る人", dataset: { test: "craft-audience" } }, [
     el("div.audience-people", [person]), el("div.audience-speech", { "aria-live": "polite" }, [el("div.audience-heading", [mark, speaker, caption, reception]), note]),
   ]);
-  let primary = ids[0], active = primary, step = "", current = "", changedAt = -Infinity;
-  const showPerson = (id, mood, kind = "") => {
-    active = id; current = mood; changedAt = performance.now();
+  const showPerson = (id, mood, kind) => {
     const label = displayName(id, state), portrait = portraitInfo(id, faceFor(id, mood, kind));
     name.textContent = speaker.textContent = label; person.dataset.person = id; person.dataset.mood = mood; root.dataset.speaker = id;
     root.dataset.voice = id === "hajime" ? "inner" : id === "pakki" ? "mc" : "audience";
@@ -178,9 +174,23 @@ export function buildAudience(cs) {
     }
   };
   audienceAssetUrls(cs).forEach(url => imageReady(url, 15000, { keep: true, pin: true }));
+  return { root, showPerson, mark, caption, reception, setNote };
+}
+
+// 縦の作業台では見守る人の札・立ち絵を出さない。いま誰が見ているかと、審査員の手応えは同じように記録する。
+export function buildAudience(cs, { direct = false } = {}) {
+  const ids = cs.audienceIds || audienceFor(cs.mode, cs.chapter ?? state.chapter);
+  if (!ids.length) return null;
+  const recordReception = cs.mode === "tournament" && growthSkill(state, "K10");
+  const view = direct ? null : audienceView(cs, ids, recordReception);
+  let primary = ids[0], active = primary, step = "", current = "", changedAt = -Infinity;
+  const showPerson = (id, mood, kind = "") => {
+    active = id; current = mood; changedAt = performance.now();
+    view?.showPerson(id, mood, kind);
+  };
   showPerson(active, "watch");
   return {
-    root,
+    root: view?.root,
     setStep(hint, id) {
       step = id;
       let judge = cs.chapter === 4 ? STEP_JUDGE_CH4[id] : cs.chapter === 3 ? STEP_JUDGE_CH3[id] : STEP_JUDGE[id];
@@ -189,6 +199,8 @@ export function buildAudience(cs) {
       const speakerId = judge === "uezono" && ids.includes("samechan") ? "samechan" : judge;
       primary = ids.includes(speakerId) ? speakerId : ids[0];
       showPerson(primary, "watch");
+      if (!view) return;
+      const { root, mark, caption, setNote } = view;
       mark.hidden = true; caption.textContent = active === "hajime" ? "心の声" : ""; delete root.dataset.tone;
       setNote(active === "hajime" ? innerVoiceLine(step, "watch") : cs.mode === "tutorial" && active === "sumi"
         ? (hint.startsWith("スミ「") ? hint.slice(3, -1) : tutorialGuide(step) || watchLine("sumi", step))
@@ -197,6 +209,8 @@ export function buildAudience(cs) {
     say(text) {
       if (cs.mode !== "tournament") return;
       showPerson("pakki", "nod", "good");
+      if (!view) return;
+      const { root, mark, caption, setNote } = view;
       mark.hidden = true; caption.textContent = "実況"; delete root.dataset.tone;
       setNote(text.replace(/^パッキー「([\s\S]*)」$/, "$1"));
     },
@@ -207,6 +221,14 @@ export function buildAudience(cs) {
       const mood = id === "sensu" ? positive ? "think" : "watch" : positive ? "nod" : negative ? "concern" : "watch";
       if (!force && id === active && (mood === current || performance.now() - changedAt < 350)) return;
       showPerson(id, mood, kind);
+      if (final && recordReception && Number.isFinite(score)) {
+        const key = step === "care" && cs.careRound ? `care${cs.careRound}` : step;
+        cs.judgeReception ??= {};
+        cs.judgeReception[key] = { judge: id, score, text: text || feedbackLine(id, step, evaluationOf(score)) };
+        if (view) view.reception.disabled = false;
+      }
+      if (!view) return;
+      const { root, mark, caption, setNote } = view;
       if (!final) {
         mark.hidden = true; caption.textContent = id === "hajime" ? "心の声" : ""; delete root.dataset.tone;
         setNote(text || (kind === "watch" ? id === "hajime" ? innerVoiceLine(step, "watch") : watchLine(id, step) : commentaryLine(id, step, positive, { tutorial: cs.mode === "tutorial" })));
@@ -219,12 +241,6 @@ export function buildAudience(cs) {
         const shallowLesson = cs.mode === "tutorial" && id === "sumi" && step === "holes"
           && text && cs.holes?.holeSizes?.shallow > 0;
         setNote(shallowLesson ? "穴が浅いな。少し長く押せ" : text || feedbackLine(id, step, evaluation));
-        if (reception && Number.isFinite(score)) {
-          const key = step === "care" && cs.careRound ? `care${cs.careRound}` : step;
-          cs.judgeReception ??= {};
-          cs.judgeReception[key] = { judge:id, score, text:text || feedbackLine(id,step,evaluation) };
-          reception.disabled = false;
-        }
       }
     },
   };

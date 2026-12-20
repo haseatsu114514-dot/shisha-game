@@ -2,15 +2,12 @@
 // まだ開けていない目印の点（真鍮色に白い縁。アルミの銀にも開けた穴の黒にも紛れない・CRN20）・次の目印（大きめのひし形と、ちょうどいい穴の大きさの
 // 点線の丸）・開けた穴・針（象牙色の道具と、刺す位置を囲む輪）。押している間は針先で穴が育つ。
 // 下＝真ん中に大きな「刺す」（押すと色が下から満ち、満ちたら金＝離す時、深すぎると赤）、左下に開けた数。「刺す」のまわりの点の輪はやめた（CRN21）。
-// 本編の runHoles（craft/holes.js）の画面を読んで描く: 目印・穴・針の位置（本編の .foil-target-plane の中の %）、押している長さ（針の --press と
-// data-depth）、穴の判定（.foil-hole の種類と深さ）、押した瞬間と離した瞬間の判定（.hr-feedback）。「刺す」は本編の「穴を開ける」（data-test hole-punch）へ長押しのまま
-// 中継する（押し始めと離す。押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）。
-// 配置選びと前回の穴の開け直しは runHoles の選択状態から直接描く。桜井版の「次のリングへ」「結果へ」は本編へ中継する。
+// 配置選び・開け直しから針・押し加減・判定まで runHoles の状態を直接描く。針は判定と同じフレームで SVG に反映する。
+// 長押しの開始と終了、次のリングへ進む操作は runHoles に渡す。時間窓や穴の径・採点は本編だけで決める。
 // チュートリアルの初回の説明（本編は配置の札の前に開く）の間は、穴あけの形（「刺す」と、既定の配置の数の点）を見せる。説明の間は「刺す」・
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { textOf } from "../frame.js";
 import { PRESS } from "../../../craft/holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
@@ -25,17 +22,11 @@ const HOLE_R = { shallow: 1.6, small: 4.2, wide: 6.4, large: 8.6 };
 const TODO_R = 2.4, TARGET = 15;
 // 針先のまわりの押し具合の環（押している長さ 0〜満了を連続で見せる）の半径と一周の長さ
 const PRESS_R = 12, PRESS_LEN = 2 * Math.PI * PRESS_R;
-const DEPTHS = Object.keys(HOLE_R);
 // 「刺す」の白い図形（試作の TOOL_SVG.needle）: 穴あけの道具を少し斜めに。押し具合（--level）で先の方へ突き出る
 const NEEDLE_SHAPE = `<path d="M39.5 22C39.5 13.5 44 8 50 8S60.5 13.5 60.5 22V35C60.5 39.5 58 42 55.5 43H44.5C42 42 39.5 39.5 39.5 35Z"/><rect x="43" y="45.5" width="14" height="6" rx="1.5"/><path d="M46.8 53.5H53.2L52.3 82 50 92 47.7 82Z"/>`;
 const NEEDLE_SVG = `<svg class="vtc-tool vtc-tool-needle" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(32 50 50)"><g class="vtc-gl-needle">${NEEDLE_SHAPE}</g></g></svg>`;
 const HOLES_ICON = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.3" r="1.1" class="f"/><circle cx="16.3" cy="10.5" r="1.1" class="f"/><circle cx="14.7" cy="15.7" r="1.1" class="f"/><circle cx="9.3" cy="15.7" r="1.1" class="f"/><circle cx="7.7" cy="10.5" r="1.1" class="f"/>';
-// 本編の盤（.foil-target-plane）の中の % → 絵の SVG（-100〜100）
-const at = (node) => [(parseFloat(node.style.left) - 50) * 2, (parseFloat(node.style.top) - 50) * 2];
 const fixed = (v) => (Number.isFinite(v) ? v : 0).toFixed(1);
-const depthOf = (node) => DEPTHS.find((depth) => node.classList.contains(depth)) || "small";
-const goodHole = (node) => (node.classList.contains("perfect") || node.classList.contains("good")) && !node.classList.contains("shallow");
-const live = (node) => node && !node.disabled && !node.closest("[inert]") ? node : null;
 /** 押している長さ（本編の深さ）→ 「刺す」の色（浅い＝白・ちょうどいい＝金・深すぎ＝赤） */
 const ZONES = { shallow: "under", small: "good", wide: "over", large: "over" };
 // 本編が配置を出す前（初回の説明の間）に見せる点の数（本編の既定の配置 DEFAULT_HOLE_TEMPLATE の穴の数）
@@ -64,10 +55,9 @@ function patternSvg(id) {
 export const holesView = {
   id: "holes",
   step: "holes",
-  // 蓋の通気（stepVent。同じ holes の工程）とは、穴あけの部品（配置の札・アルミ）があるかで見分ける。結果の札だけの時も穴あけ（通気は結果を出さない）
-  match: (panel) => !!panel.querySelector('[data-test="hole-punch"], [data-test="foil"]')
-    || !!panel.querySelector(":scope > .result-card"),
-  intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "アルミ穴あけ", // チュートリアルの初回の説明
+  // 蓋の通気（stepVent）も同じ工程。配置と穴あけには craftStep があり、結果も穴あけ専用。
+  match: (panel) => !!panel.craftResult,
+  intro: (bench) => bench.craftTitle === "アルミ穴あけ", // チュートリアルの初回の説明
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
@@ -83,7 +73,7 @@ export const holesView = {
       ? extras.filter(line => ["狙う", "押し加減"].includes(line.label))
       : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
-  create({ hold, relay, icon, sync }) {
+  create({ hold, icon, sync }) {
     // 目印と穴は動かない層、針（道具・輪・育つ穴）は毎フレーム書き替える軽い層に分ける
     const marks = el("div.vtc-foil-plane", {
       html: '<svg class="vtc-foil-marks" viewBox="-100 -100 200 200" aria-hidden="true"><g></g><g></g></svg>'
@@ -127,9 +117,9 @@ export const holesView = {
     const punch = el("div.vtc-hp", [judges, poke, count, combo, next]);
     const ctrl = el("div.vtc-holes-ctrl", [choose, punch]);
 
-    let panel = null, sourceBench = null, phase = "", countSig = "", cardOptions = null, ctrlSig = "", holeCount = -1;
-    let foilSig = "", holeParts = [], markerHtml = "", previewDots = null;
-    let hasPressed = false, pressedAt = 0, raf = 0, reactRaf = 0, sentDone = false, cursor = null, foilDirty = true;
+    let panel = null, active = null, phase = "", countSig = "", cardOptions = null, ctrlSig = "", holeCount = -1;
+    let drawnMarkers = null, drawnHoles = 0, previewDots = null, target = null;
+    let hasPressed = false, pressedAt = 0, reactRaf = 0, sentDone = false;
     const shown = new WeakMap();
     const attr = (node, name, value) => {
       let values = shown.get(node);
@@ -137,26 +127,16 @@ export const holesView = {
       if (values.get(name) === value) return;
       values.set(name, value); node.setAttribute(name, value);
     };
-    const wake = () => { if (!raf && phase === "punch" && panel) raf = requestAnimationFrame(frame); };
-    const one = (selector) => panel?.querySelector(selector) || null;
-    const plane = () => one('[data-test="foil"] .foil-target-plane');
-    const isFxNoise = (node) => node?.nodeType === 1 && (node.classList.contains("fx-layer") || !!node.closest?.(".fx-layer"));
-    const cursorKey = (node) => node
-      ? `${node.style.left}|${node.style.top}|${node.className}|${node.hidden}|${node.dataset.depth}|${node.style.getPropertyValue("--press")}`
-      : "";
-    let cursorSignature = "";
-    let lastNeedleState = null, target = null;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)");
 
-    function renderCursor(now, snapshot = null) {
+    function renderCursor(snapshot) {
       if (!panel || phase !== "punch" || !pic.isConnected) return;
-      const hidden = snapshot ? !!snapshot.hidden : !cursor || cursor.hidden;
-      const showTip = !hidden && !!cursor;
+      const now = performance.now();
+      const showTip = !snapshot.hidden;
       const display = showTip ? "" : "none";
       if (needle.style.display !== display) needle.style.display = display;
       if (showTip) {
-        // 針（道具・輪・育つ穴）はまとめて本編の判定の座標（針の left/top）へ動かす。本編が針を動かしたその場で写す（#4819）
-        const [x, y] = at(cursor);
+        const { x, y } = snapshot;
         attr(needle, "transform", `translate(${fixed(x)} ${fixed(y)})`);
         // 針が近い時だけひし形を一回り大きくする。針と判定の座標は動かさない。
         if (target) {
@@ -164,10 +144,10 @@ export const holesView = {
           const scale = still?.matches || document.body.classList.contains("reduce-shake") ? 1 : .8 + .35 * near;
           attr(target.node, "transform", `translate(${fixed(target.x)} ${fixed(target.y)}) scale(${scale.toFixed(2)})`);
         }
-        const resting = snapshot && typeof snapshot.resting === "boolean" ? snapshot.resting : cursor.classList.contains("resting");
+        const resting = snapshot.resting;
         if (needle.classList.contains("resting") !== resting) needle.classList.toggle("resting", resting);
       }
-      const pressing = showTip && (snapshot && typeof snapshot.pressing === "boolean" ? snapshot.pressing : cursor.classList.contains("pressing"));
+      const pressing = showTip && snapshot.pressing;
       if (needle.classList.contains("pressing") !== pressing) needle.classList.toggle("pressing", pressing);
       if (pressing && !pressedAt) {
         pressedAt = now;
@@ -175,12 +155,12 @@ export const holesView = {
         attr(judges, "aria-busy", "true");
       }
       if (!pressing) pressedAt = 0;
-      const depth = pressing ? ((snapshot && snapshot.depth !== undefined ? snapshot.depth : cursor.dataset.depth) || "shallow") : "";
+      const depth = pressing ? snapshot.depth || "shallow" : "";
       const zone = ZONES[depth] || "";
       // 色が満ちるまでの間は本編の「浅い」の長さ（PRESS.shallow）。満ちたら金＝離す時
       const t = pressing ? (depth === "shallow" ? Math.min(1, (now - pressedAt) / (PRESS.shallow * 1000)) : 1) : 0;
       const level = pressing ? 1 - (1 - t) ** 2 : 0;
-      const fill = pressing ? Math.max(0, Math.min(1, snapshot && Number.isFinite(snapshot.pressed) ? snapshot.pressed : parseFloat(cursor.style.getPropertyValue("--press")) || 0)) : 0;
+      const fill = pressing ? snapshot.pressed : 0;
       const levelValue = level.toFixed(3), fillValue = fill.toFixed(3);
       if (poke.style.getPropertyValue("--level") !== levelValue) poke.style.setProperty("--level", levelValue);
       if (poke.style.getPropertyValue("--fill") !== fillValue) poke.style.setProperty("--fill", fillValue);
@@ -200,66 +180,37 @@ export const holesView = {
       attr(pressArc, "opacity", pressing ? "1" : "0");
     }
 
-    function bindCursor(nextCursor) {
-      if (cursor === nextCursor) return;
-      if (cursor && cursor._onNeedle === onNeedle) cursor._onNeedle = null;
-      cursor = nextCursor;
-      if (cursor) cursor._onNeedle = onNeedle;
-    }
-
-    function onNeedle(snapshot) {
-      lastNeedleState = snapshot;
-      cursorSignature = cursorKey(cursor);
-      renderCursor(performance.now(), snapshot);
-    }
-
-    const sourceObserver = new MutationObserver((changes) => {
-      let sawCursor = false;
-      for (const change of changes) {
-        if (change.type === "childList") {
-          if (change.target.closest?.(".fx-layer")) continue;
-          const allNoise = [...change.addedNodes, ...change.removedNodes].every(isFxNoise);
-          if (!allNoise) {
-            foilDirty = true;
-            bindCursor(plane()?.querySelector(".foil-cursor") || null);
-            sawCursor = true;
-          }
-          continue;
-        }
-        if (change.target === cursor) {
-          sawCursor = true;
-        } else if (!change.target.closest?.(".hr-time-bar, .fx-layer")) {
-          foilDirty = true;
-        }
+    function bindPunch(step) {
+      if (active === step) return;
+      if (active) {
+        active.onNeedle = null;
+        active.sync = null;
       }
-      if (!sawCursor) return;
-      const signature = cursorKey(cursor);
-      if (signature === cursorSignature) return;
-      cursorSignature = signature;
-      lastNeedleState = null;
-      renderCursor(performance.now()); // 本編が針を DOM だけで動かした時も、次のフレームを待たずに写す（#4819）
-      wake();
-    });
+      active = step;
+      if (!active) return;
+      active.onNeedle = renderCursor;
+      active.sync = sync;
+      dots.replaceChildren();
+      previewDots = drawnMarkers = null;
+      holeLayer.replaceChildren();
+      drawnHoles = 0;
+    }
 
-    hold(poke, () => live(one('[data-test="hole-punch"]')));
-    const chooser = () => panel?.craftStep?.id === "holes" && !panel.closest("[inert]") ? panel.craftStep : null;
+    const chooser = () => panel?.craftStep?.phase === "choose" && !panel.closest("[inert]") ? panel.craftStep : null;
     start.addEventListener("click", () => chooser()?.confirm());
+    hold(poke, () => active && !active.disabled && !panel.closest("[inert]") ? active.press() : null);
     next.addEventListener("click", () => {
-      const target = live(one('[data-test="hole-next"]')) || live(one('[data-test="hole-done"]'));
-      if (!target) return;
-      // 「結果へ」は本編が結果の札を出すまで少し間がある（その間も本編のボタンは押せる形のまま）。二度押さないよう、押したら隠す
-      if (target.dataset.test === "hole-done") { sentDone = true; next.hidden = true; }
-      relay(target);
+      if (!active?.next || panel.closest("[inert]")) return;
+      if (active.next === "done") { sentDone = true; next.hidden = true; }
+      active.advance();
     });
 
     function drawTemplate(step, explaining) {
       if (previewDots !== step.dots) {
         previewDots = step.dots;
         holeLayer.replaceChildren();
-        holeParts = [];
         target = null;
-        foilSig = "";
-        markerHtml = step.selected.reuse ? "" : step.dots.map(({ a, ring }) =>
+        const markerHtml = step.selected.reuse ? "" : step.dots.map(({ a, ring }) =>
           `<circle class="vtc-todo" cx="${fixed(Math.cos(a) * ring.r * 100)}" cy="${fixed(Math.sin(a) * ring.r * 100)}" r="${TODO_R}"/>`).join("");
         markerLayer.innerHTML = markerHtml;
         dots.replaceChildren(...(step.selected.reuse ? step.dots.map(dot => el("button.vtc-redo", {
@@ -295,54 +246,23 @@ export const holesView = {
       ctrlSig = "choose|";
     }
 
-    /** 絵: 穴あけ中の目印・穴・針先（本編の盤から）。 */
-    function drawFoil() {
-      foilDirty = false;
-      const host = plane();
-      if (!host) return; // 結果の札だけの間などは、最後に描いた箔を残す
-      const markers = [...host.querySelectorAll(".foil-marker")];
-      const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
-      if (previewDots) {
-        previewDots = null;
-        dots.replaceChildren();
+    /** 穴は確定した順に追加し、目印は狙いが変わった時だけ更新する。 */
+    function drawFoil({ markers, holes }) {
+      if (drawnHoles < holes.length) {
+        holeLayer.insertAdjacentHTML("beforeend", holes.slice(drawnHoles).map(({ x, y, depth, good }) =>
+          `<circle class="vtc-hole${good ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depth]}"/>`).join(""));
+        drawnHoles = holes.length;
       }
-      const nextFoil = JSON.stringify([holes, markers].map(group => group.map(node => [node.style.left, node.style.top, node.className])));
-      if (foilSig === nextFoil) return;
-      foilSig = nextFoil;
-      const parts = holes.map((hole) => {
-        const [x, y] = at(hole);
-        return `<circle class="vtc-hole${goodHole(hole) ? " good" : ""}" cx="${fixed(x)}" cy="${fixed(y)}" r="${HOLE_R[depthOf(hole)]}"/>`;
-      });
-      if (parts.length < holeParts.length || holeParts.some((part, i) => part !== parts[i])) {
-        holeLayer.innerHTML = parts.join("");
-      } else if (parts.length > holeParts.length) {
-        holeLayer.insertAdjacentHTML("beforeend", parts.slice(holeParts.length).join(""));
-      }
-      holeParts = parts;
-      const nextMarkers = markers.map((marker) => {
-        const [x, y] = at(marker);
-        if (marker.classList.contains("next")) {
+      if (drawnMarkers === markers) return;
+      drawnMarkers = markers;
+      markerLayer.innerHTML = markers.map(({ x, y, next, current }) => {
+        if (next) {
           return `<g class="vtc-target" transform="translate(${fixed(x)} ${fixed(y)})"><rect x="${-TARGET / 2}" y="${-TARGET / 2}" width="${TARGET}" height="${TARGET}" transform="rotate(45)"/><circle class="vtc-ideal" r="${HOLE_R.small}"/></g>`;
         }
-        return `<circle class="vtc-todo${marker.classList.contains("cur") || marker.classList.contains("planned") ? "" : " later"}" cx="${fixed(x)}" cy="${fixed(y)}" r="${TODO_R}"/>`;
+        return `<circle class="vtc-todo${current ? "" : " later"}" cx="${fixed(x)}" cy="${fixed(y)}" r="${TODO_R}"/>`;
       }).join("");
-      if (markerHtml !== nextMarkers) {
-        markerHtml = nextMarkers;
-        markerLayer.innerHTML = markerHtml;
-        const node = markerLayer.querySelector(".vtc-target");
-        const [x, y] = node ? at(markers.find(marker => marker.classList.contains("next"))) : [];
-        target = node ? { node, x, y } : null;
-      }
-    }
-
-    /** 毎フレーム: 針先・押している長さ（外部から DOM が書き替わった時の予備経路）。 */
-    function frame(now) {
-      raf = 0;
-      if (!panel || phase !== "punch" || !pic.isConnected) return;
-      renderCursor(now, lastNeedleState);
-      if (cursor && !cursor.hidden && cursor.classList.contains("pressing") && cursor._onNeedle !== onNeedle) {
-        raf = requestAnimationFrame(frame);
-      }
+      const aim = markers.find(marker => marker.next);
+      target = aim ? { ...aim, node: markerLayer.querySelector(".vtc-target") } : null;
     }
 
     /** 左下の開けた数。 */
@@ -359,7 +279,7 @@ export const holesView = {
     function react(holes) {
       if (holeCount >= 0 && holes.length > holeCount) {
         const hole = holes.at(-1);
-        const good = goodHole(hole) && depthOf(hole) === "small";
+        const good = hole.good && hole.depth === "small";
         poke.classList.remove("res-good", "res-off");
         cancelAnimationFrame(reactRaf);
         reactRaf = requestAnimationFrame(() => {
@@ -395,34 +315,18 @@ export const holesView = {
       })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "針は時計回りだ。輪をひし形に合わせろ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
-        const panelChanged = panel !== livePanel;
-        const previousPhase = phase, previousCursorSignature = cursorSignature;
-        if (sourceBench !== bench) {
-          sourceBench?.removeAttribute("data-portrait-holes");
-          sourceBench = bench || null;
-          sourceBench?.setAttribute("data-portrait-holes", "");
-        }
-        if (panelChanged) {
-          foilDirty = true;
-          sourceObserver.disconnect();
-          if (livePanel) sourceObserver.observe(livePanel, { subtree: true, childList: true, attributes: true,
-            attributeFilter: ["style", "class", "hidden", "data-depth", "aria-pressed"] });
-        }
         panel = livePanel;
-        // 説明の間は、説明が指す「刺す」「決定」を押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
-        const explaining = !!bench?.querySelector(".bench-guide")?.open;
-        const choosing = panel?.craftStep?.id === "holes";
-        if (choosing) sentDone = false; // 同じ工程のやり直し
-        const punching = !!one('[data-test="hole-punch"]');
-        phase = choosing ? "choose" : punching ? "punch" : phase || "idle";
-        if (phase !== previousPhase) foilDirty = true;
+        const explaining = bench?.craftGuide?.open;
+        const step = panel?.craftStep;
+        phase = step?.phase || "idle";
+        bindPunch(phase === "punch" ? step : null);
         if (phase !== "punch") {
           if (hasPressed) {
             hasPressed = false;
             drawFeedback({});
             attr(judges, "aria-busy", "false");
           }
-          cancelAnimationFrame(raf); raf = 0; pressedAt = 0;
+          pressedAt = 0; sentDone = false;
           needle.style.display = "none";
           attr(grow, "r", "0");
           attr(halo, "r", "0");
@@ -431,54 +335,40 @@ export const holesView = {
         ctrl.dataset.phase = pic.dataset.phase = phase;
         choose.hidden = phase !== "choose";
         punch.hidden = phase === "choose";
-        if (!choosing && foilDirty) drawFoil();
-        bindCursor(plane()?.querySelector(".foil-cursor") || null);
-        cursorSignature = cursorKey(cursor);
-        if (phase === "punch" && (panelChanged || phase !== previousPhase || cursorSignature !== previousCursorSignature)) {
-          lastNeedleState = null;
-          renderCursor(performance.now());
-        }
         if (phase === "choose") {
-          if (choosing) drawTemplate(panel.craftStep, explaining);
+          drawTemplate(step, explaining);
           return;
         }
-        const host = plane();
-        if (host) {
-          const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
-          const feedback = one('[data-test="hole-feedback"]')?.dataset;
-          const total = Number(feedback?.planned) || holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
-          // 初めて押すまでは、目印を通過しても操作の案内を残す。
-          // 押す位置と長さは一緒に読み上げる。最後の穴は深さの確定時に針の更新が止まる。
-          if (feedback && hasPressed && (feedback.depth || !cursor?.classList.contains("pressing"))) {
-            drawFeedback(feedback);
-            attr(judges, "aria-busy", "false");
-          }
-          drawCount(holes, total);
-          react(holes);
-          // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。
-          const ring = live(one('[data-test="hole-next"]')), done = live(one('[data-test="hole-done"]'));
-          const which = ring ? "next" : done ? "done" : "";
-          const label = ring ? textOf(ring) : done && !sentDone ? "結果へ" : "";
-          ctrlSig = `${which}|${label}`;
-          next.hidden = !label;
-          if (next.textContent !== label) next.textContent = label;
-          next.dataset.kind = which;
-          // 押している間は止めない（押しすぎで本編が先に刺し抜けても、指を離すまでボタンを生かす）
-          poke.disabled = !explaining && !live(one('[data-test="hole-punch"]')) && !poke.classList.contains("pressing");
-        } else {
-          // 本編の盤が無い間（チュートリアルの初回の説明は配置の札の前）は、既定の配置の数の点を、まだ開けていない形で見せる
-          if (phase === "idle") drawCount([], PREVIEW_HOLES);
-          poke.disabled = !explaining && !poke.classList.contains("pressing");
+        if (!active) {
+          // 初回の説明では、配置を選ぶ前も既定の穴数と「刺す」を見せる。
+          drawCount([], PREVIEW_HOLES);
+          poke.disabled = !explaining;
+          return;
         }
+        drawFoil(active);
+        renderCursor(active.cursor);
+        const { holes, feedback } = active;
+        // 初めて押すまでは説明を残す。タイミングと穴の大きさは一緒に読み上げる。
+        if (hasPressed && (feedback.depth || !active.cursor.pressing)) {
+          drawFeedback(feedback);
+          attr(judges, "aria-busy", "false");
+        }
+        drawCount(holes, active.planned);
+        react(holes);
+        const paused = !!panel.closest("[inert]");
+        const which = paused ? "" : active.next;
+        const label = which === "next" ? "次のリングへ" : which === "done" && !sentDone ? "結果へ" : "";
+        ctrlSig = `${which}|${label}`;
+        next.hidden = !label;
+        if (next.textContent !== label) next.textContent = label;
+        next.dataset.kind = which;
+        // 押し続けて自動確定になった場合も、離すまで押下状態は残す。
+        poke.disabled = !explaining && (paused || active.disabled) && !poke.classList.contains("pressing");
       },
       leave() {
-        cancelAnimationFrame(raf); raf = 0;
         cancelAnimationFrame(reactRaf); reactRaf = 0;
-        bindCursor(null);
-        sourceBench?.removeAttribute("data-portrait-holes");
-        sourceBench = null;
+        bindPunch(null);
         panel = null;
-        sourceObserver.disconnect();
       },
     };
   },

@@ -41,6 +41,7 @@ const dependencies = {
   "../core/growth.js": { growthEnabled: undefined, growthView: undefined, gaugeInfo: undefined, hidaneTotal: undefined },
   "../core/awards.js": { unclaimedAwardCount: undefined },
   "../core/growth-board.js": { NODE_BY_ID: {}, pathTo: undefined },
+  "./growth-board-session.js": { boardControl: () => null },
   "../core/growth-effects.js": { boardPerks: () => ({ stamina: 0 }), LESSON_TUNING: { stamina: 0 } },
 };
 const hud = new vm.SourceTextModule(await read("../js/daily/hud.js"), { context });

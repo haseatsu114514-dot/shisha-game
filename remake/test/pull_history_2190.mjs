@@ -71,7 +71,7 @@ class Node {
 }
 
 const FRAME_MS = 16;
-async function harness({ noWobble = false, lessons = [], auto = null, tournament = false } = {}) {
+async function harness({ noWobble = false, lessons = [], auto = null, tournament = false, direct = false } = {}) {
   let now = 1000, frameId = 0, panel;
   const frames = new Map(), metrics = { results: 0, temperature: null, pullHeat: [], coalsUsed: 0 };
   const context = vm.createContext({
@@ -82,13 +82,13 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     cancelAnimationFrame(id) { frames.delete(id); },
   });
   const imports = {
-    "../core/util.js": { el: (...args) => new Node(...args), sleep: async () => {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), rand: (a, b) => (a + b) / 2 },
+    "../core/util.js": { el: (...args) => { assert(!direct, `縦画面に旧パネルを作らない: ${args[0]}`); return new Node(...args); }, sleep: async () => {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), rand: (a, b) => (a + b) / 2 },
     // 変化時だけ書く部品（#3500）。偽の要素では、書く側の挙動をそのまま写す。
     "../core/dom-write.js": { setText: (node, text) => { node.textContent = text; }, setAttr: (node, name, value) => node.setAttribute(name, value),
       setData: (node, key, value) => { node.dataset[key] = String(value); }, setFlag: (node, key, value) => { node[key] = value; } },
     "../core/ui.js": { countdown: async () => {}, shake: noop },
     "../core/audio.js": { SE: new Proxy({}, { get: () => noop }), startBubbling: () => noop },
-    "./session.js": { stepPanel: () => (panel = new Node()), refreshBench: noop, tickerSay: noop, reactAudience: noop,
+    "./session.js": { stepPanel: () => (panel = Object.assign(new Node(), { directCraft: direct })), refreshBench: noop, tickerSay: noop, reactAudience: noop,
       setBenchRankProgress: (_cs, snapshot, options) => (options?.drawing ? metrics.drawing : metrics.rank).push(snapshot),
       setBenchTemperature: (_cs, temp) => { metrics.temperature = temp; }, setBenchDraw: noop, failBench: async () => {}, setBenchLeaf: noop, dockBenchLeaf: noop,
       strainBench: () => false, scoreStep: noop, waitBenchReady: async () => {}, explainTutorialStep: async () => true, craftTest: { auto, aim: null } },
@@ -100,7 +100,10 @@ async function harness({ noWobble = false, lessons = [], auto = null, tournament
     "./score.js": await import("../js/craft/score.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
     "./art.js": art,
-    "./thermometer.js": { buildThermometer: () => ({ root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop }) },
+    "./thermometer.js": { buildThermometer: () => {
+      assert(!direct, "縦画面に旧温度計を作らない");
+      return { root: new Node(), update: noop, preview: value => { metrics.preview = value; }, pop: noop };
+    } },
     // 桜井式の攻めの帯（SKR04）。この一台は練習なので帯は出ないが、読み込みは本物を使う。
     "./attack-band.js": attackBand,
     // シーシャ作りの版（CRN16）は本物を使う。この一台は版を持たないのでリニューアル
@@ -213,6 +216,18 @@ const fresh = steamSeconds => {
   cs.steam = { score: 100, temp: model.temperatureBands(cs).ideal[0] + .0001 };
   return cs;
 };
+
+// 縦画面には操作盤も温度計も作らず、同じ自動入力で吸い出しと調整の記録が一致する。
+{
+  const simulate = async direct => {
+    const h = await harness({ direct, auto: "good" }), cs = fresh(480);
+    await h.runAuto(cs);
+    await h.runAuto(cs, 1);
+    assert.equal(h.metrics.results, 2);
+    return JSON.parse(JSON.stringify([cs.pull, cs.careHistory, cs.leaf]));
+  };
+  assert.deepEqual(await simulate(true), await simulate(false));
+}
 
 // 台の説明どおり、開始から同じ8コマ後の針を比較する。調整の針には効かない。
 async function needleAt(rig, round = 0) {

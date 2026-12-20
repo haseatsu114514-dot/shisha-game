@@ -179,7 +179,7 @@ export const mixView = {
           return chosen?.id === baseSource.id ? "ほかの葉と1gずつ交換できるぞ" : "＋で1g交換　−で戻す";
         }
         const plan = mixHeatPlan(sessionAtBench(bench));
-        return plan || bench.querySelector(".bench-hint")?.textContent || "";
+        return plan || bench.craftHint || "";
       },
       thermo() {
         const bands = panel?.craftStep?.bands;

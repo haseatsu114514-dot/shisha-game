@@ -10,11 +10,11 @@ const SEGMENTS = {
   g: "M6 33h28l4 4-4 4H6l-4-4Z",
 };
 
-export function buildDigitalClock(cls, { live = false, label = "蒸らし時間", test = "", countdown = false } = {}) {
+export function buildDigitalClock(cls, { live = false, label = "蒸らし時間", test = "", countdown = false, textOnly = false } = {}) {
   const accessible = el("span.clock-value");
-  const art = el("span.clock-art", { "aria-hidden": "true", html: `<svg viewBox="0 0 215 76" focusable="false">${[2, 52, 122, 172].map((x) => `<g transform="translate(${x} 0)">${Object.entries(SEGMENTS).map(([id, d]) => `<path class="segment" data-segment="${id}" d="${d}"/>`).join("")}</g>`).join("")}<circle class="colon" cx="108" cy="25" r="3"/><circle class="colon" cx="108" cy="50" r="3"/></svg>` });
+  const art = textOnly ? null : el("span.clock-art", { "aria-hidden": "true", html: `<svg viewBox="0 0 215 76" focusable="false">${[2, 52, 122, 172].map((x) => `<g transform="translate(${x} 0)">${Object.entries(SEGMENTS).map(([id, d]) => `<path class="segment" data-segment="${id}" d="${d}"/>`).join("")}</g>`).join("")}<circle class="colon" cx="108" cy="25" r="3"/><circle class="colon" cx="108" cy="50" r="3"/></svg>` });
   const root = el(`output.digital-clock.${cls}`, { "aria-label": label, "aria-live": live ? "polite" : "off", dataset: { test } }, [accessible, art]);
-  const positions = [...art.querySelectorAll("g")];
+  const positions = art ? [...art.querySelectorAll("g")] : [];
   const segments = positions.map(position => [...position.querySelectorAll("path")]);
   let value = "";
   return { root, update(seconds) {
@@ -25,6 +25,7 @@ export function buildDigitalClock(cls, { live = false, label = "蒸らし時間"
     if (accessible.firstChild) accessible.firstChild.data = value;
     else accessible.textContent = value;
     root.setAttribute("aria-label", `${label}：${Math.floor(seconds / 60)}分${seconds % 60}秒`);
+    if (textOnly) return;
     for (let i = 0; i < value.length; i++) {
       if (i === 2 || value[i] === previous[i]) continue;
       for (const path of segments[i < 2 ? i : i - 1]) {

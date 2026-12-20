@@ -32,7 +32,7 @@ const ONLY = (opt("--only", "") || "").split(",").map((s) => s.trim()).filter(Bo
 const WITH_SHORT = !flag("--no-short");
 const SEED = !flag("--no-seed");
 const FIXED = flag("--fixed-time");
-const timedScenes = new Set(["25-craft-heat", "27-craft-dodge", "30-craft-result-holes", "40-floor", "50-tournament-interval", "51-tournament-vote"]);
+const timedScenes = new Set(["24-craft-holes-punch", "25-craft-heat", "27-craft-dodge", "28-craft-pull", "30-craft-result-holes", "40-floor", "50-tournament-interval", "51-tournament-vote"]);
 
 // 動く場面だけ、操作を始める前に Playwright の時計を止め、同じ時間だけ進める。
 // 読み込みの速さで比較するコマがずれるのを防ぐ。画像や判定値は変えない。
@@ -92,7 +92,8 @@ const typed = (page) => page.waitForFunction(() => document.querySelector(
 async function settle(page, ms = 800) {
   await page.evaluate(async () => {
     await document.fonts?.ready;
-    const pending = [...document.images].filter((img) => !img.complete);
+    // 仮想時計を止めている間はページ内の setTimeout も止まる。画面外の遅延読み込みは待たない。
+    const pending = [...document.images].filter(img => !img.complete && (img.loading !== "lazy" || img.getClientRects().length));
     await Promise.all(pending.map((img) => new Promise((resolve) => {
       img.addEventListener("load", resolve, { once: true });
       img.addEventListener("error", resolve, { once: true });
@@ -100,6 +101,17 @@ async function settle(page, ms = 800) {
     })));
   }).catch(() => {});
   await sleep(ms);
+}
+
+// 盤の縮小アニメーション中にアイコンが届くと、同じ盤でも小画面の輪郭に差が出る。
+// --fixed-time の時は端末の「動きを減らす」を使い、カメラが静止した盤を撮る。
+async function setupBoard(page) {
+  await setupDaily(page);
+  if (FIXED) await page.emulateMedia({ reducedMotion: "reduce" });
+}
+async function settleBoard(page) {
+  await settle(page);
+  await page.waitForFunction(() => !document.querySelector("#toasts > .toast, .vt-notices .vt-notice"));
 }
 
 // ---------------------------------------------------------------- 地図・日常の準備（look_vertical.mjs の setupDaily と同じ）
@@ -193,11 +205,23 @@ async function finishSpots(page, fixed = false) {
   if (fixed) {
     await pauseClock(page);
     await page.locator(t("vt-craft-tut-go")).evaluate(node => node.click());
-    await runUntil(page, () => !!document.querySelector(".countdown"));
-    await runUntil(page, () => !document.querySelector(".countdown"));
+    await runUntil(page, () => !!(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+    await runUntil(page, () => !(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
     await page.clock.runFor(400);
   } else await page.locator(t("vt-craft-tut-go")).tap();
   await tut.waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
+}
+// 自動操作は結果を120msで閉じるため、両方の描画方式で「次へ」を同じ状態にして撮る。
+async function holdCraftResult(page) {
+  await page.evaluate(() => {
+    const wait = setInterval(() => {
+      const result = document.querySelector(".bench-panel")?.craftResult || document.querySelector(".result-card .rc-next");
+      if (result) {
+        result.disabled = true;
+        clearInterval(wait);
+      }
+    }, 10);
+  });
 }
 const craftError = (page) => page.evaluate(() => window.vtCraftError || "");
 
@@ -251,6 +275,33 @@ const SCENES = [
     await waitScene(page, "sheet");
     await settle(page);
     await shoot("title-config", "タイトルの「設定」");
+  } },
+  { id: "03-save-transfer", title: "引き継ぎとバックアップ・読み込みの確認", short: true, run: async (page, shoot) => {
+    // 撮影用の保存にだけ固定の日時を入れ、確認画面の日時を揃える。
+    const code = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const save = { ...core.newGame(), day: 7, phase: "daily", savedAt: Date.UTC(2026, 11, 11) };
+      localStorage.setItem(core.SAVE_KEY, JSON.stringify(save));
+      return (await import("./js/scenes/save-transfer.js")).exportSaveText();
+    });
+    const control = id => page.locator(t("sheet-" + id));
+    await page.locator(t("vt-title-save-transfer")).tap();
+    await control("save-transfer-summary").waitFor();
+    await settle(page);
+    await shoot("hub", "引き継ぎ＆バックアップ");
+    await control("save-import").tap();
+    await control("import-pick").waitFor();
+    await settle(page);
+    await shoot("import", "ファイルの読み込み");
+    await control("import-text").fill(code);
+    await control("import-go").tap();
+    await control("import-confirm").waitFor();
+    await settle(page);
+    await shoot("confirm", "読み込み前の確認");
+    await control("import-abort").tap();
+    await control("save-transfer-summary").waitFor();
+    await settle(page);
+    await shoot("cancel", "読み込みをやめて戻る");
   } },
   { id: "04-title-gallery", title: "タイトル→ギャラリー", run: async (page, shoot) => {
     await page.locator(t("vt-title-gallery")).tap();
@@ -582,7 +633,7 @@ const SCENES = [
 
   // ===== 心得の盤 =====
   { id: "16-growth-board", title: "心得の盤（能力の盤を灯す）", short: true, run: async (page, shoot) => {
-    await setupDaily(page);
+    await setupBoard(page);
     await page.evaluate(async () => {
       const growth = await import("./js/core/growth.js");
       const { state } = await import("./js/core/state.js");
@@ -593,17 +644,49 @@ const SCENES = [
     });
     await waitScene(page, "board");
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
-    await settle(page, 1200);
+    await settleBoard(page);
     await shoot("board-open", "観音堂で開いた心得の盤（白い火種3つ）");
-    await page.waitForFunction(() => /灯す|はめる|教わる/.test(document.querySelector('[data-test="vt-a"]')?.textContent || ""), null, { timeout: 10000 });
-    await pressA(page);
-    await settle(page);
-    await shoot("board-lit", "丸ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）");
+    await page.locator(t("vt-board-primary")).tap();
+    await settleBoard(page);
+    await shoot("board-lit", "盤の操作ボタンで1マス灯した所（今の仕様はその場で灯って保存される。仮置き・決定は無い）");
     for (const tab of ["sense", "body"]) {
       await page.locator(t(`vt-board-tab-${tab}`)).tap();
-      await settle(page);
+      await settleBoard(page);
+      // 切り替え先の絵が読み込まれてから一度寄り、同じ全体表示に戻ったところを撮る。
+      await page.locator(".eb-map.overview").waitFor();
+      await page.locator(t("vt-chip-zoom")).tap();
+      await page.locator(".eb-map:not(.overview)").waitFor();
+      await settle(page, 450);
+      await page.locator(t("vt-chip-zoom")).tap();
+      await page.locator(".eb-map.overview").waitFor();
+      await settleBoard(page);
       await shoot(`board-tab-${tab}`, `盤の札「${tab}」`);
     }
+  } },
+  { id: "16-board-help", title: "心得の盤（初回の案内と育成の見方）", short: true, run: async (page, shoot) => {
+    await setupBoard(page);
+    await page.evaluate(async () => {
+      localStorage.removeItem("suien_board_tutorial");
+      const growth = await import("./js/core/growth.js");
+      window.boardRun = growth.openGrowthBoard({ place: "kannon" });
+    });
+    await waitScene(page, "board");
+    await page.locator(".vb-tut").waitFor();
+    await settleBoard(page);
+    await shoot("tutorial", "初回の案内");
+    await page.locator(t("vt-chip-tutorial-skip")).tap();
+    await page.locator(t("vt-chip-help")).tap();
+    const help = page.locator(".vt-board-modal");
+    for (const [index, title] of ["ながれ", "火種", "マスの種類", "人のマス", "能力", "マスの状態", "操作", "決まり"].entries()) {
+      if (index) await help.locator(t("sheet-board-help-next")).tap();
+      await help.locator(".s-gh-title").filter({ hasText: title }).waitFor();
+      await settleBoard(page);
+      await shoot(`help-${index + 1}`, `育成の見方「${title}」`);
+    }
+    await help.locator(t("sheet-board-help-close")).tap();
+    await help.waitFor({ state: "hidden" });
+    await page.locator(t("vt-board-close")).tap();
+    await waitScene(page, "map");
   } },
 
   // ===== Dr.fookah 本店（第5章は限定台くじに替わる） =====
@@ -759,16 +842,23 @@ const SCENES = [
     { id: "25-craft-coal", step: "coal-count", label: "炭の置き方", module: "./js/craft/steps.js", fn: "stepPlace", mode: "home", short: true },
     { id: "25-craft-heat", step: "heat", label: "炭焼き", module: "./js/craft/heat.js", fn: "runHeat", short: true },
     { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer", short: true },
-    { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 } },
+    { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 }, short: true },
     { id: "28-craft-pull", step: "pull", label: "吸い出し", module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } }, short: true },
-    { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
+    { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true, short: true },
   ].map((c) => ({ id: c.id, title: `シーシャ作り：${c.label}`, short: !!c.short, run: async (page, shoot) => {
+    // 炭の数は導入時の拡縮を止め、説明後に3個を選び直して数字の描画をそろえる。
+    if (FIXED && c.step === "coal-count") await page.emulateMedia({ reducedMotion: "reduce" });
     await runCraftStep(page, c);
     await waitScene(page, "craft", 40000);
     if (await spotShown(page)) {
       await settle(page, 900);
       await shoot(`${c.step}-guide`, `${c.label}：初回の説明（スミさんのスポットライト1段目）`);
       await finishSpots(page, FIXED && timedScenes.has(c.id));
+    }
+    if (FIXED && c.step === "coal-count") {
+      const choice = page.locator(t("vt-coal-triangle"));
+      await choice.tap();
+      await page.locator(t("vt-coal-triangle") + '[aria-pressed="true"]').waitFor();
     }
     await settle(page, 1200);
     if (c.step === "heat") {
@@ -779,7 +869,46 @@ const SCENES = [
     const err = await craftError(page);
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
+    if (c.step === "care") {
+      await page.locator(t("vt-care-coal-4")).tap();
+      await page.locator('.vtc-care-rail button[aria-pressed="true"][data-key="care-coal-4"]').waitFor();
+      await settle(page);
+      await shoot("care-preview", "4個に替える前の温度予測");
+      await page.locator(t("vt-care-confirm")).tap();
+      await page.locator(t("vt-care-return")).waitFor();
+      await settle(page);
+      await shoot("care-choice", "炭を替えた後の葉と、吸って調整するかの選択");
+    }
   } })),
+  { id: "24-craft-holes-punch", title: "シーシャ作り：穴あけの針と判定", short: true, run: async (page, shoot) => {
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", setup: { foilOptIn: true } });
+    const start = page.locator(t("vt-holes-start"));
+    await start.waitFor();
+    if (FIXED) {
+      await pauseClock(page);
+      // 針は毎フレーム動くため、開始を16ms境界に、撮影をフレームの中間にそろえる。
+      await page.clock.runFor(await page.evaluate(() => 16 - performance.now() % 16));
+    }
+    await start.evaluate(button => button.click());
+    if (FIXED) {
+      await runUntil(page, () => !!(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+      await runUntil(page, () => !(document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown));
+      await page.clock.runFor(184);
+    } else {
+      await page.locator(t("vt-craft-count")).waitFor();
+      await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
+      await page.waitForTimeout(184);
+    }
+    const poke = page.locator(t("vt-holes-poke"));
+    await poke.dispatchEvent("pointerdown", { pointerId: 1, button: 0 });
+    if (FIXED) await page.clock.runFor(128);
+    else await page.waitForTimeout(128);
+    await shoot("press", "最初の目印で刺している間の針と押し加減");
+    await poke.dispatchEvent("pointerup", { pointerId: 1, button: 0 });
+    if (FIXED) await page.clock.runFor(128);
+    else await page.waitForTimeout(128);
+    await shoot("judge", "1穴目を開けた直後の判定と次の目印");
+  } },
   { id: "24-craft-holes-reuse", title: "シーシャ作り：前回の穴を開け直す", short: true, run: async (page, shoot) => {
     const holes = Array.from({ length: 12 }, (_, k) => ({ k, a: k * Math.PI / 6, d: 0, size: k ? 1 : 1.7, kind: "perfect" }));
     const foil = { templateId: "outer12", elapsed: 10, rings: [{ phase: 0, holes }] };
@@ -791,18 +920,12 @@ const SCENES = [
     await settle(page);
     await shoot("redo", "前回の穴を使い、外周の1穴だけ開け直す");
   } },
-  { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", run: async (page, shoot) => {
-    // 結果の札は自動運転だと120msで自動で閉じてしまうので、「次へ」ボタンを無効化して表示を保つ（中身は本物）
-    await page.evaluate(() => {
-      window.__holdCard = setInterval(() => {
-        const btn = document.querySelector(".result-card .rc-next");
-        if (btn) btn.disabled = true;
-      }, 10);
-    });
+  { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", short: true, run: async (page, shoot) => {
+    await holdCraftResult(page);
     if (FIXED && SEED) await page.evaluate(seedScript, 20261211);
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", auto: "good", setup: { foilOptIn: true } });
     if (FIXED) {
-      await page.locator(".countdown").waitFor({ state: "attached" });
+      await page.waitForFunction(() => document.querySelector(".countdown") || document.querySelector(".bench")?.craftCountdown);
       await pauseClock(page);
       await runUntil(page, () => !!document.querySelector('[data-test="vt-craft-result"]:not([hidden])'));
       await page.clock.runFor(1500);
@@ -811,11 +934,10 @@ const SCENES = [
     await settle(page, 1500);
     await shoot("result-holes", "穴あけを終えた結果の札");
   } },
-  { id: "31-craft-result-pull", title: "シーシャ作り：吸い出しの結果とランク（自動で成功）", run: async (page, shoot) => {
-    // 自動の「次へ」が結果の描画より先に届く端末でも、押す前の札を撮る。
-    await page.evaluate(() => document.addEventListener("click", event => {
-      if (!event.isTrusted && event.target.matches(".result-card .rc-next")) event.stopImmediatePropagation();
-    }, true));
+  { id: "31-craft-result-pull", title: "シーシャ作り：吸い出しの結果とランク（自動で成功）", short: true, run: async (page, shoot) => {
+    // 出来上がりの金のアーチが拡大する間の輪郭の揺れを避ける。
+    if (FIXED) await page.emulateMedia({ reducedMotion: "reduce" });
+    await holdCraftResult(page);
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "rehearsal", auto: "good",
       setup: { mix: { mint: 3, double_apple: 9 }, place: "triangle", heat: { heatPower: 10, just: 1 }, steamMin: 5 } });
     await page.locator(`${t("vt-craft-result")}:not([hidden])`).waitFor({ timeout: 90000 });

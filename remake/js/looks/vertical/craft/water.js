@@ -65,7 +65,7 @@ export const waterView = {
   step: "setup", // 本編は機材と水入れを同じ setup の工程で出す（水入れの部品があるかで見分ける）
   match: (panel) => !!panel.querySelector('[data-test="water-step"]'),
   // チュートリアルは、水入れの部品を出す前に初回の説明を開く（機材の初回の説明とは作業台の見出しで見分ける）
-  intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "水入れ",
+  intro: (bench) => bench.craftTitle === "水入れ",
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
     if (text === speech(TUTORIAL_STEP_HELP.lightWater.detail)) {
@@ -379,7 +379,7 @@ export const waterView = {
         syncDrawBands(scale, true, sessionAtBench(bench)?.orderDraw);
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
-        const explaining = !!bench?.querySelector(".bench-guide")?.open;
+        const explaining = !!bench?.craftGuide?.open;
         const state = Object.keys(LIVE).map((key) => !explaining && !usable(key));
         const next = JSON.stringify(state);
         if (next === sig) return;

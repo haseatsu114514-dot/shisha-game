@@ -19,6 +19,7 @@ import { isRainy } from "./weather.js";
 import { chapterDay, chapterDaysLeft, chapterFinalDay, chapterGoalLabel, departurePrep } from "../core/chapter-clock.js";
 import { growthEnabled, growthView, gaugeInfo, hidaneTotal } from "../core/growth.js";
 import { unclaimedAwardCount } from "../core/awards.js";
+import { boardControl } from "./growth-board-session.js";
 import { NODE_BY_ID } from "../core/growth-board.js";
 import { boardPerks } from "../core/growth-effects.js";
 
@@ -106,7 +107,7 @@ function installMenuKey() {
     const map = document.querySelector("#screen .map:not(.done)");
     if (!layers.hud.classList.contains("show") || body.dataset.screen !== "map" || !map) return;
     if (layers.modal.classList.contains("show") || body.classList.contains("vn-open") || body.classList.contains("in-vn")
-      || document.querySelector(".phone-overlay") || layers.fx.querySelector(".gboard")) return;
+      || document.querySelector(".phone-overlay") || boardControl()) return;
     const menu = mapPanel(map)?.hud?.menu ?? portraitHud()?.menu;
     const button = layers.hud.querySelector(".hud-menu");
     if (!menu && !button) return;
