@@ -5330,7 +5330,7 @@ await suite(suiteName, async (runCheck) => {
     assert(Math.abs(evaluation.actual.spilled - (poured - drained) / 100) < .001, "only the water removed counts");
     assert(evaluation.actual.score < evaluation.clean.score, "spillage lowers the score at the same level and time");
     assert.equal(await page.locator(".toast.water-level").count(), 0, "there is no water commentary after confirmation");
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("craft-holes-reuse-in-the-shell", async page => {
     await waitScene(page, "title");
