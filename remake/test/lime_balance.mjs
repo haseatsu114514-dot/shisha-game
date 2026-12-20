@@ -2,6 +2,7 @@
 // 何日も朝を進めて、通知と返事の要る連絡が積み上がらないことを確かめる。
 // node --experimental-vm-modules remake/test/lime_balance.mjs
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import { clamp } from "../js/core/util.js";
@@ -65,18 +66,25 @@ const values = {
   "gallery-progress.js": { recordRouteLover: noop, recordRouteEvent: noop }, // コレクションのルート記録（恋人成立・閲覧した段階）は remake/test/gallery_route_records.mjs
 };
 const coreFiles = { "stat-step-tables.js": "stat-step-tables.js", "production-stats.js": "stats.js", "condition.js": "condition.js", "affinity-stages.js": "affinity-stages.js", "travel-budget.js": "travel-budget.js", "cinema-discovery.js": "cinema-discovery.js", "romance-hesitation.js": "romance-hesitation.js" };
-async function load(name) {
+// 同じ依存を複数の経路から要求しても同じモジュールを返し、再帰的なリンクはVMに任せる。
+function load(specifier) {
+  const name = specifier.split("/").at(-1);
   if (mods.has(name)) return mods.get(name);
   let mod;
   if (values[name]) mod = new vm.SyntheticModule(Object.keys(values[name]), function () { for (const [key, value] of Object.entries(values[name])) this.setExport(key, value); }, { context, identifier: name });
-  else mod = new vm.SourceTextModule(await fs.readFile(new URL(coreFiles[name] ? `js/core/${coreFiles[name]}` : `js/daily/${name}`, root), "utf8"), { context, identifier: name });
-  mods.set(name, mod); await mod.link((specifier) => load(specifier.split("/").at(-1))); return mod;
+  else mod = new vm.SourceTextModule(readFileSync(new URL(coreFiles[name] ? `js/core/${coreFiles[name]}` : `js/daily/${name}`, root), "utf8"), { context, identifier: name });
+  mods.set(name, mod);
+  return mod;
 }
-const statsModule = await load("production-stats.js"); await statsModule.evaluate();
+const statsModule = load("production-stats.js");
+await statsModule.link(load);
+await statsModule.evaluate();
 Object.assign(values["stats.js"], { bond: statsModule.namespace.bond, prepareLoveAffinity: statsModule.namespace.prepareLoveAffinity,
   privateBondScope: statsModule.namespace.privateBondScope, releaseLoveAffinity: statsModule.namespace.releaseLoveAffinity });
-const phoneModule = await load("phone.js"); await phoneModule.evaluate();
-const phone = phoneModule.namespace, romance = (await load("romance.js")).namespace;
+const phoneModule = load("phone.js");
+await phoneModule.link(load);
+await phoneModule.evaluate();
+const phone = phoneModule.namespace, romance = load("romance.js").namespace;
 
 function reset(overrides = {}) {
   for (const key of Object.keys(state)) delete state[key];
@@ -429,7 +437,7 @@ console.log("[lime balance] PASS");
 
 // ムカイさんは通常好感度がない。面識と連絡先取得で1通だけ、登場章のみ。
 {
-  const casual = (await load("casual-lime.js")).namespace;
+  const casual = load("casual-lime.js").namespace;
   for (const chapter of [3, 5]) {
     reset({ chapter, day: 20, contacts: ["mukai_master"], met: { mukai_master: true } });
     const messages = casual.casualMessages({ sceneChapter: true });
