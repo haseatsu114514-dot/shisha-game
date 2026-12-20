@@ -4,11 +4,11 @@
 // 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字・連続数・自動落下（炭ごとの dataset）、
 // 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
 // チュートリアルの初回の説明（本編は炭を出す前に開く）の間は、説明が指すコンロの上に、一部に火が入った炭を見せる（押しても何も起きない）。
-// 説明のスポットライト（craft/tutorial.js・VPN32）は、はじめの絵→コンロの炭（ひとつ）→コンロの炭（全部）の順に明るく抜く。
+// 初回の説明では、はじめの絵に続いてコンロ上の炭をひとつだけ光らせる。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { relayTap, cssUrl } from "../frame.js";
-import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
+import { HEAT_PICK_CUE, TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
 import { HEAT_TUNING } from "../../../craft/heat_logic.js";
@@ -52,12 +52,10 @@ export const heatView = {
   step: "heat",
   match: (panel) => !panel.firstElementChild || !!panel.querySelector(".heat .stove .coal"),
   intro: true, // チュートリアルは炭を出す前に初回の説明を開く
-  // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、はじめの絵・コンロの炭ひとつ・コンロの炭全部を順に指す
-  // （コンロの絵は画面の幅より広いので、抜くのは炭）。ほかの文（チュートリアル以外の「？」の炭の取り方など）は、コンロの炭を指す
+  // 実演は開始前の仮の炭だけ。本番中に「？」を開いたら、その時の焼け具合を保つ。
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", image: TUTORIAL_STEP_HELP.heat.image },
-    // 「炭がフラッシュしたらタッチしろ。三つとも焼くぞ」は、閉じた直後の一言と同じなので省いた（TRIM11）
+    { target: "coal", say: HEAT_PICK_CUE },
   ] : lines.map((say) => ({ target: "coals", say })),
   create() {
     const { up, hero, judges, pic, stove, ctrl } = heatScene();
@@ -148,7 +146,7 @@ export const heatView = {
         }
         for (const coal of coals) if (!coal.taken && coal.live) coal.button.disabled = !coal.live.isConnected || coal.live.disabled || !!coal.live.closest("[inert]");
       },
-      leave() { cancelAnimationFrame(raf); raf = 0; panel = null; sourceObserver.disconnect(); },
+      leave() { effects.dispose(); cancelAnimationFrame(raf); raf = 0; panel = null; sourceObserver.disconnect(); },
     };
   },
 };

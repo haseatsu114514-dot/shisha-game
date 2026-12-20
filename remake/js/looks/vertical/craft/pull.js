@@ -11,6 +11,7 @@ import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
 import { meterHtml, portraitTools } from "./art.js";
 import { dragonLight } from "./dragon-light.js";
+import { lightLayer, dialLight, meterLight } from "./hit-lights.js";
 
 // 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
@@ -161,9 +162,20 @@ export const pullView = {
       layer?.destroy();
       layer = null;
       delete smoke.dataset.fullPlume;
+      delete smoke.dataset.rainbow;
       smoke.style.removeProperty("--plume-strength");
     }
-    function inhale() {
+    let lights;
+    function showHit(anchor, width, duration, paint, originY) {
+      lights ??= lightLayer(ctrl.closest(".vtc"), panel);
+      lights.show(anchor, width, duration, paint, originY);
+    }
+    function inhale({ detail }) {
+      if (detail?.tone) {
+        const rainbow = detail.tone === "optimal";
+        // DIAL_BOX の回転中心 (100,100) は左上から (101,102)。
+        showHit(gauge, 202, rainbow ? 940 : 700, dialLight(detail.at, rainbow), 102);
+      }
       if (layer?.canvas.classList.contains("dragon")) clearPlume();
       else endPose();
     }
@@ -176,6 +188,10 @@ export const pullView = {
       if (document.hidden) return;
       // 一つの工程の中で同じ帯の音を繰り返さず、より良い帯に入ると鳴らす。
       const cue = FINISH_CUES[detail.tone];
+      if (cue) {
+        const now = ctrl.closest(".vtc")?.querySelector(".vtc-thermo:not([hidden]) .vtc-th-now:not([hidden])");
+        showHit(now, 34, 680, meterLight(detail.tone === "optimal"));
+      }
       if (cue && cue.rank > bestCue) {
         bestCue = cue.rank;
         cue.sound();
@@ -196,6 +212,7 @@ export const pullView = {
         }
         // 煙の量と寿命を変えず、虹は吐き始めから順に色を送る。
         if (detail.tone === "optimal") {
+          smoke.dataset.rainbow = "";
           const colors = [[[1,.34,.51], [1,.69,.25]], [[1,.9,.42], [.3,1,.78]], [[.29,.86,1], [.7,.48,1]]];
           if (dragon) {
             // 曲線を分割すると吐き始めに戻るので、尾・胴・頭の順に色を渡す。
@@ -220,6 +237,7 @@ export const pullView = {
     return {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
+        lights?.dispose();
         clearAlertTimers();
         alertKey = "";
         advice = "";
@@ -386,7 +404,9 @@ export const pullView = {
         setText(countNum, `${completed} / ${limit}`);
         setText(statusWord, readoutEl?.textContent || "");
         setData(statusWord, "tone", tone);
-        setText(statusTarget, remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
+        const ready = !care && serveSource && !serveSource.disabled && (tone === "platinum" || tone === "optimal");
+        setClass(statusTarget, "ready", !!ready);
+        setText(statusTarget, ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
         const drawState = play.dataset.draw || "";
         if (ctrl.dataset.draw !== drawState) {
           setData(ctrl, "draw", drawState);
