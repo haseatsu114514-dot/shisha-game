@@ -6292,10 +6292,11 @@ await suite(suiteName, async (runCheck) => {
         const image = new Image();
         image.src = motif.style.backgroundImage.match(/url\("([^"]+)"\)/)[1];
         await image.decode();
-        return { charId, path: new URL(image.src).pathname, square: image.naturalWidth === image.naturalHeight };
+        return { charId, latin: verticalCard.querySelector(".vt-duel-type").textContent, path: new URL(image.src).pathname, square: image.naturalWidth === image.naturalHeight };
       }));
     });
     assert.equal(new Set(posters.map(p => p.path)).size, posters.length, "全員が固有の背景を持つ");
+    assert.equal(posters.find(p => p.charId === "ayatori").latin, "HORABUKI", "洞吹の英字表記");
     for (const { charId, path, square } of posters) {
       if (["naru", "kuraudo"].includes(charId)) assert.match(path, /character_intros\/graphic\/bg_/);
       else assert(square && path.endsWith(`/duel-cards/${charId}.webp`), charId);

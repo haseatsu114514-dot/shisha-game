@@ -171,7 +171,7 @@ assert.equal(all.DB.baito, undefined, "旧バイトの接客台本（いつも�
 assert(Array.isArray(all.DB.gallery.items), "the approved gallery catalog is loaded from real data");
 assert.equal(all.DB.characters.hiyori.name, "泡沫ひより");
 assert.equal(all.DB.characters.hiyori.reading, "うたかた ひより");
-assert.equal(all.DB.characters.ayatori.name, "洞吹 陣（ほらふき じん）");
+assert.equal(all.DB.characters.ayatori.name, "洞吹 陣（ほらぶき じん）");
 assert.equal(all.DB.characters.kuraudo.reading, "くらうど");
 assert.equal(all.realName("ayatori"), "洞吹陣");
 assert.equal(all.realName("kuraudo"), "†黒羅雨℃†");

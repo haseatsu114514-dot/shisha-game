@@ -365,7 +365,7 @@ await suite("growth-levelup", async (runCheck) => {
     });
     await page.waitForFunction(()=>{const n=document.querySelector('[data-test="pull-omen"]');if(!n?.textContent)return false;const at=performance.now();Object.defineProperty(performance,"now",{configurable:true,value:()=>at});return true;});assert.match(await page.locator(t("pull-omen")).innerText(),/熱|焦げ/);
     await assertFits(page,'[data-test="pull-stop"],[data-test="pull-deep"],[data-test="pull-serve"],[data-test="pull-omen"]');
-    // 綾取の「おいしい嘘」はバイト中だけ。灯していても吸い出しの操作は増えない。
+    // 洞吹の「おいしい嘘」はバイト中だけ。灯していても吸い出しの操作は増えない。
     assert.equal(await page.locator(t("pull-blind")).count(),0);
   },{viewport:{width:591,height:1280}});
 
@@ -402,7 +402,7 @@ await suite("growth-levelup", async (runCheck) => {
       score.finalize(cs);growth.ensureGrowth().nodes=[];score.finalize(copy);
       return {diff:cs.total-copy.total,grade:[cs.gradeScore,copy.gradeScore],notes:cs.bonusNotes,plain:copy.bonusNotes};
     });
-    assert.equal(result.diff,0,"綾取のバイト技で大会の低い工程は補わない");
+    assert.equal(result.diff,0,"洞吹のバイト技で大会の低い工程は補わない");
     assert.equal(result.grade[0],result.grade[1]);
     assert.deepEqual(result.notes,result.plain);assert(!result.notes.some(n=>n.startsWith("煙幕")));
   },{viewport:{width:390,height:844}});
