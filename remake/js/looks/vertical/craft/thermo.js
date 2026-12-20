@@ -7,6 +7,9 @@
 import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
+import { IDEAL } from "../../../craft/temperature-model.js";
+
+const COLD_SCALE = .4;
 
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
@@ -16,15 +19,17 @@ export function createThermo(icon) {
   const danger = el("i.vtc-th-danger", { html: icon(FLAME) });
   const platinum = ["low", "high"].map(thermoPlatinumMark);
   const dim = el("i.vtc-th-dim"), now = el("i.vtc-th-now"), range = el("i.vtc-th-range", { hidden: true });
-  const bar = el("span.vtc-th-bar", [zone, ...platinum, best, danger, dim, now, range]);
+  const scale = el("span.vtc-th-scale", [zone, ...platinum, best, danger, dim, now, range]);
+  const bar = el("span.vtc-th-bar", [scale]);
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
   const word = el("span.vtc-th-word");
   const projected = el("span.vtc-th-projected", { hidden: true, dataset: { test: "vt-thermo-projected" } }, [el("small", [el("b", { text: "替えたらここ" }), word])]);
   const rise = el("i.vtc-th-rise", { hidden: true }), stem = el("i.vtc-th-stem", { hidden: true }), ghost = el("i.vtc-th-ghost", { hidden: true });
-  bar.insertBefore(rise, danger);
+  scale.insertBefore(rise, danger);
+  const indicators = el("span.vtc-th-scale", [stem, pointer, ghost, projected]);
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
-    el("span.vtc-th-tube", [bar, stem, pointer, ghost, projected]), note,
+    el("span.vtc-th-tube", [bar, indicators]), note,
   ]);
   let sig = "", glazeSource = null, glaze = null;
 
@@ -69,7 +74,14 @@ export function createThermo(icon) {
     if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
-    bar.style.background = live.style.getPropertyValue("--thermo-gradient") || "";
+    // 適温以上は元の位置と幅を保つ。下端側だけを詰め、冷えた針も枠の中で動かす。
+    const cold = Math.min(IDEAL[0], Number(d.idealLow));
+    const cut = cold * (1 - COLD_SCALE);
+    const position = t => t < cold ? cut + t * COLD_SCALE : t;
+    root.style.setProperty("--th-span", 1 - cut);
+    bar.style.setProperty("--th-cold", cold);
+    bar.style.setProperty("--th-cold-scale", COLD_SCALE);
+    bar.style.backgroundImage = live.style.getPropertyValue("--thermo-gradient") || "";
     const place = (node, from) => {
       node.hidden = !from || from.hidden;
       if (!node.hidden) { node.style.bottom = from.style.bottom; node.style.height = from.style.height; }
@@ -79,15 +91,22 @@ export function createThermo(icon) {
     platinum.forEach((node, i) => place(node, platinumLive[i]));
     danger.hidden = !dangerLive || dangerLive.hidden;
     if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
-    place(range, showRange ? rangeLive : null);
-    root.style.setProperty("--t", shown ? temp.toFixed(4) : "0");
+    range.hidden = !showRange;
+    if (showRange) {
+      const low = position(Number(rangeLive.dataset.low)), high = position(Number(rangeLive.dataset.high));
+      range.style.bottom = low * 100 + "%";
+      range.style.height = (high - low) * 100 + "%";
+    }
+    const current = position(shown ? temp : 0);
+    root.style.setProperty("--t", current.toFixed(4));
     projected.hidden = rise.hidden = stem.hidden = ghost.hidden = !target;
     if (target) {
-      projected.style.bottom = target;
-      root.style.setProperty("--p", (parseFloat(target) / 100).toFixed(4));
+      const destination = position(parseFloat(target) / 100);
+      projected.style.bottom = destination * 100 + "%";
+      root.style.setProperty("--p", destination.toFixed(4));
       word.textContent = goal;
       // 上がる幅が針2つ分に満たないときは、矢印を出さない（金の針と白い針が並ぶだけで足りる）
-      const tall = (parseFloat(target) / 100 - temp) * bar.clientHeight;
+      const tall = (destination - current) * scale.clientHeight;
       if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
       else delete stem.dataset.short;
     }

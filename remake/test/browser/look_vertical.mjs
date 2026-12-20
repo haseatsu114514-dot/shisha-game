@@ -3902,7 +3902,7 @@ await suite(suiteName, async (runCheck) => {
     const readLayout = () => leaves.evaluate(list => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const bowl = rect(".vtc-scale-vessel"), summary = rect(".vtc-mix-summary");
-      const packet = rect(".vtc-scale-pack .vtc-packet"), digits = rect(".vtc-scale-digits");
+      const digits = rect(".vtc-scale-digits"), thermometer = rect(".vtc-th-bar");
       const bench = rect(".vtc[data-step=mix]"), controls = rect(".vtc-ctrl");
       const footer = rect(".vtc-mix-footer");
       const shelf = list.getBoundingClientRect();
@@ -3915,14 +3915,16 @@ await suite(suiteName, async (runCheck) => {
       });
       return { scrollLeft: list.scrollLeft, shelfRight: shelf.right, shelfBottom: shelf.bottom, footerTop: footer.top, rows,
         bowlWidth: bowl.width / bench.width, controlHeight: controls.height / bench.height,
+        gaugeClear: thermometer.height > 0 && thermometer.bottom <= digits.bottom + 1.5 * digits.height,
         bowlClear: bowl.top >= rect(".vtc-steps").bottom && (bowl.bottom <= summary.top || bowl.right <= summary.left),
-        packetClear: packet.width > 0 && packet.left >= digits.right && (packet.bottom <= summary.top || packet.right <= summary.left) };
+        digitsClear: digits.width > 0 && (digits.bottom <= summary.top || digits.right <= summary.left) };
     });
     for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const layout = await readLayout();
       assert(layout.controlHeight < .37 && layout.bowlWidth > .3, `the bowl keeps room above the controls ${JSON.stringify(layout)}`);
-      assert(layout.bowlClear && layout.packetClear, `the bowl, packet, grams and mix are visible ${JSON.stringify(layout)}`);
+      assert(layout.bowlClear && layout.digitsClear, `the bowl, grams and mix are visible ${JSON.stringify(layout)}`);
+      assert(layout.gaugeClear, `the temperature gauge ends near the scale ${JSON.stringify(layout)}`);
       assert.equal(layout.scrollLeft, 0, "the leaf list starts at the left");
       assert.deepEqual(layout.rows.map(row => row.id), ["lemon", "orange", "mint"]);
       for (const row of layout.rows) {
@@ -3940,7 +3942,8 @@ await suite(suiteName, async (runCheck) => {
     const mint = page.locator(t("vt-mix-select-mint"));
     const plus = page.locator(t("vt-mix-plus-mint"));
     await mint.tap();
-    assert.equal(await page.locator(".vtc-scale-pack img").getAttribute("src"), await mint.locator(".vtc-packet img").getAttribute("src"));
+    assert.equal(await page.locator(".vtc-scale .vtc-packet").count(), 0, "the package stays on the shelf");
+    assert(await mint.locator(".vtc-packet img").isVisible());
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint || 0), 0, "choosing a leaf does not weigh it");
     assert.equal(await rank.isHidden(), true);
     await plus.tap();
@@ -3995,6 +3998,8 @@ await suite(suiteName, async (runCheck) => {
       type, touchPoints: type === "touchEnd" ? [] : [{ x, y: box.y + box.height / 2 }],
     });
     const startX = box.x + box.width * .84;
+    // タッチを離しても慣性とスナップが続く。末尾の検査用スクロールは止まってから行う。
+    await leaves.evaluate(list => list.addEventListener("scrollend", () => { list.dataset.swipeEnded = ""; }, { once: true }));
     await sendTouch("touchStart", startX);
     for (let i = 1; i <= 8; i++) await sendTouch("touchMove", startX - box.width * .075 * i);
     await sendTouch("touchEnd");
@@ -4003,6 +4008,7 @@ await suite(suiteName, async (runCheck) => {
     // A swipe at full bowl could mask an accidental tap, so check selection stayed on the original item as well.
     assert.equal(await page.locator(t("vt-mix-select-" + before.rows[0].id)).getAttribute("aria-pressed"), "true");
     await client.detach();
+    await page.locator(".vtc-leaves[data-swipe-ended]").waitFor();
     await leaves.evaluate(list => { list.scrollLeft = list.scrollWidth; });
     const after = await readLayout();
     const last = after.rows.at(-1);
@@ -4124,6 +4130,8 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
     await button("base").tap();
     assert.deepEqual(await mix(), { lemon: 12 });
+    assert.equal(await page.locator(".vtc-scale-vessel").getAttribute("data-leaf-tone"), "red");
+    assert.equal(await page.locator(".vtc-scale .mix-tint").count(), 0, "the lemon swatch does not tint the cut leaves");
     for (const [id, flavors] of Object.entries(tastes)) {
       await genre(id).tap();
       await expectGenre(id);
