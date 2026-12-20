@@ -381,7 +381,13 @@ await suite('craft-rank-wire', async check => {
       const { CRAFT_STEPS } = await import('./js/craft/practice.js');
       const cs = session.newSession('rehearsal');
       cs.foilOptIn = true;
-      await session.openBench(cs, { steps: CRAFT_STEPS }).ready;
+      const bench = session.openBench(cs, { steps: CRAFT_STEPS });
+      await bench.ready;
+      // 縦の札は作業台の状態を直接読む。被弾を伴わずに段と染め具合だけを変える。
+      window.setDyeRank = (grade, value, step = 'holes') => {
+        Object.assign(bench.root.craftRank, { grade, title: '制作ランク ' + grade, step, fill: value / 100 });
+        bench.root.onCraftRank();
+      };
       const { runHoles } = await import('./js/craft/holes.js');
       void runHoles(cs);
     });
@@ -389,16 +395,10 @@ await suite('craft-rank-wire', async check => {
     await page.evaluate(() => document.querySelector('.vtc-intro-skip')?.click());
     const silhouettes = new Set();
     for (const grade of ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']) {
-      await page.evaluate(value => {
-        const source = document.querySelector('.craft-rank');
-        source.dataset.grade = value;
-        source.title = '制作ランク ' + value;
-        const meter = source.querySelector('.craft-rank-meter');
-        meter.hidden = false;
-        meter.firstElementChild.style.width = '50%';
-      }, grade);
+      await page.evaluate(value => window.setDyeRank(value, 50), grade);
       const box = page.locator('.vtc-rank-box[data-grade="' + grade + '"]');
       await box.locator('.vtc-rank-picture').waitFor();
+      assert.equal(await page.locator('.vtc-rank').getAttribute('aria-label'), '制作ランク ' + grade);
       assert.equal(await box.getAttribute('data-fill'), grade === 'SSS' ? '1' : '0.5');
       const lighting = page.locator('.vtc-rank-light');
       assert.equal(await lighting.getAttribute('data-grade'), grade);
@@ -436,7 +436,6 @@ await suite('craft-rank-wire', async check => {
     // 同じ作業台のまま降格→回復→飛び級。見た目の寿命はアニメーションの終了に合わせる。
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     const states = await page.evaluate(async () => {
-      const source = document.querySelector('.craft-rank'), meter = source.querySelector('.craft-rank-meter');
       const box = document.querySelector('.vtc-rank-box'), rank = box.parentElement;
       const change = async (grade, value, step = 'holes') => {
         const updated = new Promise(resolve => {
@@ -447,10 +446,7 @@ await suite('craft-rank-wire', async check => {
           });
           observer.observe(box, { attributes: true });
         });
-        source.dataset.grade = grade;
-        source.title = '制作ランク ' + grade;
-        meter.dataset.step = step;
-        meter.firstElementChild.style.width = value + '%';
+        window.setDyeRank(grade, value, step);
         await updated;
         return {
           previous: rank.querySelectorAll('.vtc-rank-previous').length,
@@ -511,7 +507,8 @@ await suite('craft-rank-wire', async check => {
     assert.deepEqual(states.shifted, [], "昇格・大幅加点でもランクの絵は定位置");
     assert.deepEqual(states.partial, [], "SS・SSSの昇格時は先頭のSだけを見せない");
     await page.locator('.vtc-rank-previous, .vtc-rank-ray, .vtc-rank-lost').first().waitFor({ state: 'detached' });
-  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: new URL('?look=vertical', baseURL).href });
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 
   // 大会の水入れ（機材を選ぶ工程）でも「外観を選ぶ」が「?」の手前に全文見える（#3516）
   for (const [name, options] of [

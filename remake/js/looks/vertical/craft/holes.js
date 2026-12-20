@@ -66,7 +66,7 @@ export const holesView = {
   step: "holes",
   // 蓋の通気（stepVent。同じ holes の工程）とは、穴あけの部品（配置の札・アルミ）があるかで見分ける。結果の札だけの時も穴あけ（通気は結果を出さない）
   match: (panel) => !!panel.querySelector('[data-test="hole-punch"], [data-test="foil"]')
-    || !!panel.querySelector(":scope > .result-card"),
+    || !!panel.craftResult,
   intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "アルミ穴あけ", // チュートリアルの初回の説明
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
@@ -410,7 +410,7 @@ export const holesView = {
         }
         panel = livePanel;
         // 説明の間は、説明が指す「刺す」「決定」を押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
-        const explaining = !!bench?.querySelector(".bench-guide")?.open;
+        const explaining = bench?.craftGuide?.open;
         const choosing = panel?.craftStep?.id === "holes";
         if (choosing) sentDone = false; // 同じ工程のやり直し
         const punching = !!one('[data-test="hole-punch"]');

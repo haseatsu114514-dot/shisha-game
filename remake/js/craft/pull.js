@@ -258,7 +258,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     : "中央のキープは左寄りで微減、右寄りで微増。右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる。雨の日は上げ吸いを増やそう。吸い終わってから次の針を止める"
     : attackNote + mode.hint);
   // スマホは「技」の札だけを出す。文はここで読む（PHN18・css/craft-phone.css。PC は今までどおり画面に出る）
-  if (effectVisible("technique")) panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [
+  if (panel.directCraft && effectVisible("technique")) panel.addGuideExtra?.([{ label: "技", text: "技術でゲージがゆっくり" }]);
+  if (!panel.directCraft && effectVisible("technique")) panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [
     el("ul", [el("li", [el("b", { text: "技" }), el("span", { text: "技術でゲージがゆっくり" })])]),
   ]));
   const concentration = mode.focus(cs);
@@ -1083,8 +1084,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         : el("i.care-speaker-icon.guest", { role: "img", "aria-label": who })) : null,
       el("span", { text: words }),
     ]);
-    const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
-    if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
+    if (panel.directCraft) panel.addGuideExtra?.([calm]);
+    else {
+      const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
+      if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
+    }
     const options = [0, 1, 2, 3, 4];
     // 焼いた記録がない台は標準の焼き炭。火の番はチュートリアル以外で焼け具合を1段よくする。
     const fireKeeper = !!cs.heat?.picks?.length && !tutorial && growthSkill(state, "K11");

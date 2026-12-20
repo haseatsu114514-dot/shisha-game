@@ -979,7 +979,7 @@ export async function runSteamDodge(cs) {
     heart.classList.remove("shield", "shield-dim"); box.classList.remove("dodge-intro", "dodge-active");
     setPlayerMental(cs, "steady");
     if (!isCurrent() && panel.dataset.step === "steam") {
-      root.querySelector(".bench-guide").open = false;
+      root.craftGuide.open = false;
       panel.inert = false; root.dataset.helpPaused = "false";
     }
   }

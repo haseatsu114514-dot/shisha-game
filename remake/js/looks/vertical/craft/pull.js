@@ -88,7 +88,7 @@ function decorateMeter(meter, dialWrap, gauge) {
 
 export const pullView = {
   id: "pull", step: "pull", intro: true,
-  match: panel => !!panel.querySelector(".pull, :scope > .result-card"),
+  match: panel => !!panel.querySelector(".pull") || !!panel.craftResult,
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "gauge", say })),
     ...extras.map(line => ({ target: "gauge", ...line })),
@@ -275,7 +275,7 @@ export const pullView = {
         if (!play) return;
         const care = panel.dataset.step === "care";
         // 提供の札に切り替えた後、隠れた口元で前の吐息を描き続けない。
-        if (layer && !care && panel.lastElementChild?.classList.contains("result-card")) clearPlume();
+        if (layer && !care && panel.craftResult) clearPlume();
         setData(ctrl, "care", String(care));
         const dial = sourceDial?.isConnected && play.contains(sourceDial) ? sourceDial : play.querySelector(".pull-dial > svg");
         if (!dial) return;
@@ -344,7 +344,7 @@ export const pullView = {
           });
           actions.replaceChildren(...buttons.map(item => item.button));
         }
-        const unpulled = care && pullCountWrap?.dataset.pulls === "0" && !!panel.querySelector(":scope > .result-card");
+        const unpulled = care && pullCountWrap?.dataset.pulls === "0" && !!panel.craftResult;
         setClass(pic, "unpulled", unpulled);
         const dialWrap = dial.parentElement;
         let justSig = "";

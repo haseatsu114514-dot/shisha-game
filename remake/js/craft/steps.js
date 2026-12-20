@@ -761,10 +761,12 @@ export async function stepPack(cs) {
   ];
   const selected = lighten && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
-  benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
+  const notes = ["葉の量はそのまま。詰め方を見比べよう"];
+  if (growthSkill(state, "K18")) notes.push("デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう");
+  if (panel.directCraft) panel.addGuideExtra([...options.map(o => ({ label: o.label, text: o.surface })), ...notes]);
+  else benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
     el("ul", options.map(o => el("li", [el("b", { text: o.label }), el("span", { text: o.surface })]))),
-    el("p", { text: "葉の量はそのまま。詰め方を見比べよう" }),
-    growthSkill(state, "K18") ? el("p", { text: "デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう" }) : null,
+    ...notes.map(text => el("p", { text })),
   ]));
   const gauge = panel.drawGauge ? null : benchRoot(cs)?.querySelector(".draw-feel-gauge");
   const showDraw = (current, forecast = null) => {

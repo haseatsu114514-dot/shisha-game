@@ -196,9 +196,29 @@ test("one draw updates the width continuously and signals its net change only on
   assert.equal(meter.dataset.hit, "1");
 });
 
-test("portrait pull forwards rank gains without animating the source meter", async () => {
+test("portrait pull shares grade, gauge changes and hits without creating the source meter", async () => {
+  const h = await harness();
+  const rank = h.api.mountCraftRank(h.top, null, { direct: true });
+  const step = stepFill => ({ grade: "C", progress: .1, step: "pull", stepFill });
+  rank.update(step(.2));
+  rank.update(step(.4), { drawing: true });
+  rank.update(step(.5), { pulse: true });
+  assert.equal(rank.state.title, "制作ランク C");
+  assert.equal(rank.state.fill, .5);
+  assert.equal(rank.state.drawDelta, 30);
+  assert.equal(rank.state.gain, 1);
+  rank.update(step(.4), { miss: true });
+  assert.equal(rank.state.hit, 1);
+  assert.equal(rank.state.loss, 1);
+  assert.equal(h.top.querySelector(".craft-rank"), null);
+  assert.equal(h.top.querySelector(".craft-rank-meter"), null);
+  rank.dispose();
+  assert.equal(rank.update(step(.3)), false);
+});
+
+test("portrait dodge forwards rank gains without animating the source meter", async () => {
   const h = await harness(), rank = h.api.buildCraftRank();
-  const bench = { dataset: { portraitPull: "" } };
+  const bench = { dataset: { portraitDodge: "" } };
   rank.root.closest = selector => selector === ".bench" ? bench : null;
   const meter = rank.root.querySelector(".craft-rank-meter");
   let pulses = 0;
@@ -207,7 +227,7 @@ test("portrait pull forwards rank gains without animating the source meter", asy
   rank.update({ grade: "C", progress: .3 }, { pulse: true });
   assert.equal(meter.dataset.gain, "1");
   assert.equal(pulses, 0);
-  delete bench.dataset.portraitPull;
+  delete bench.dataset.portraitDodge;
   rank.update({ grade: "C", progress: .5 }, { pulse: true });
   assert.equal(meter.dataset.gain, "2");
   assert.equal(pulses, 2);

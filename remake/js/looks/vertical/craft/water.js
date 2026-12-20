@@ -379,7 +379,7 @@ export const waterView = {
         syncDrawBands(scale, true, sessionAtBench(bench)?.orderDraw);
         if (sourceChanged || lastFlow === null) wake();
         // 説明の間は、説明が指すボタンを押せる形で見せる（本編のボタンが無い・止まっているので、押しても何も起きない）
-        const explaining = !!bench?.querySelector(".bench-guide")?.open;
+        const explaining = !!bench?.craftGuide?.open;
         const state = Object.keys(LIVE).map((key) => !explaining && !usable(key));
         const next = JSON.stringify(state);
         if (next === sig) return;

@@ -353,7 +353,8 @@ export async function stepWater(cs) {
   } });
   // 置いたまま考えている間も手際の減点が進むので、確定の瞬間に下がって見えないよう追いかける。
   const clock = setInterval(() => preview(), 500);
-  benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [el("p", { text: WATER_HELP })]));
+  if (panel.directCraft) panel.addGuideExtra([WATER_HELP]);
+  else benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [el("p", { text: WATER_HELP })]));
   if (craftTest.auto) queueMicrotask(view.confirm);
   try {
     cs.water = await view.result;
