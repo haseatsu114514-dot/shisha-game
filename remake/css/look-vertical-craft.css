@@ -1021,9 +1021,6 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-mix-list button.vtc-base::before { display:none; }
 .vtc-mix-list button.vtc-base[aria-pressed=true] { color:#ffe7bd; background:#372743; border-color:#b19279; }
 .vtc-mix-list .vtc-base[aria-pressed=false] { flex:1 0 auto; }
-@supports (mask: none) {
-  .vtc-scale-vessel .mix-tint { position:absolute; inset:0; background:var(--mix-color); opacity:.38; }
-}
 @media (prefers-reduced-motion:no-preference) {
   .vtc-mix-bar i { transition:width .16s ease-out; }
 }
