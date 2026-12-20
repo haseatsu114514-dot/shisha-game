@@ -88,6 +88,12 @@ function syncLeaf(leaf) {
   return leaf;
 }
 
+/** 大会の保険で最後の赤い葉を戻す。標準の吸いすぎ1回分だけ失敗点から戻す。 */
+export function restoreLeafForInsurance(leaf) {
+  leaf.dmg = leafCapacityOf(leaf) - LEAF_DAMAGE.perOverPull;
+  return syncLeaf(leaf);
+}
+
 /** 配合の耐久度から葉の枚数を決める配合テキスト（グラム加重の mix_life → 枚数）。 */
 export function mixLeafCount(cs, flavorById = DB.flavorById) {
   return leafCountFromLife(flavorMixLife(cs, flavorById));

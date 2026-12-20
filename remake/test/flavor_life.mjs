@@ -123,7 +123,7 @@ assert(Math.abs(previous - LEAF_DAMAGE.perOverPull * LEAF_DAMAGE.longSteamMult /
 // ---- #5747: 耐久度 → 開始枚数（0.5刻み）・容量・半葉・分布 ----
 import fs from 'node:fs';
 import {DB} from '../js/core/data.js';
-import {leafCountFromLife,leafSizesForCount,leafCapacityForSizes,mixLeafCount,applyLeafCapacity,leafKeepBonus,LEAF_MAX} from '../js/craft/flavor-life.js';
+import {leafCountFromLife,leafSizesForCount,leafCapacityForSizes,mixLeafCount,applyLeafCapacity,leafKeepBonus,LEAF_MAX,restoreLeafForInsurance} from '../js/craft/flavor-life.js';
 const realFlavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(realFlavors.map(f => [f.id, f]));
 
@@ -141,6 +141,21 @@ for (const [count, capacity] of [[3, 7], [3.5, 8.5], [4, 10], [4.5, 11.5], [5, 1
 assert.deepEqual(leafSizesForCount(3.5), [0.5, 1, 1, 1]);
 assert.deepEqual(leafSizesForCount(4.5), [0.5, 1, 1, 1, 1]);
 assert.deepEqual(leafSizesForCount(5), [1, 1, 1, 1, 1]);
+// 大会の保険は配合の容量を変えずに、最後の赤い葉だけを戻す。
+for (const count of [3, 3.5, 4, 4.5, 5]) {
+  const sizes = leafSizesForCount(count);
+  const capacity = leafCapacityForSizes(sizes);
+  const l = { sizes, capacity, startCount: count };
+  applyLeafDamage(l, capacity + 0.25);
+  assert.equal(l.hp, 0);
+  restoreLeafForInsurance(l);
+  assert.deepEqual([l.hp, l.burn, l.steps], [1, 0, (sizes.length - 1) * 3]);
+  assert.deepEqual(flavorLeafStages(l).filter(stage => stage !== 'gone'), ['red']);
+  assert.equal(l.capacity, capacity);
+  assert.equal(l.dmg, capacity - LEAF_DAMAGE.perOverPull);
+  applyLeafDamage(l, LEAF_DAMAGE.perOverPull);
+  assert.equal(l.hp, 0, `next standard over-pull exhausts the restored leaf for ${count} leaves`);
+}
 // 実データの分布: 全84件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
 {
   const dist = {};
