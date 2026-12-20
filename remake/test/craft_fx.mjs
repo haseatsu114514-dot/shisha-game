@@ -114,6 +114,19 @@ const layer = host => host.children.find(c => c.cls === "fx-layer");
   assert.equal(layer(g.host).children.length, g.fx.IMPACT.good.sparks);
 }
 
+// 縦の吸い出しでは、裏の作業台に火の粉やズームを作らず、停止時間だけ共有する。
+{
+  const h = await load();
+  h.bench.dataset.portraitPull = "";
+  h.fx.impact(h.host, "perfect", { zoomNode: h.zoom });
+  assert.equal(h.fx.fxHolding(h.host), true);
+  assert.equal(h.zoom.anims, 0);
+  assert.equal(layer(h.host), undefined);
+  delete h.bench.dataset.portraitPull;
+  h.fx.impact(h.host, "good");
+  assert.equal(layer(h.host).children.length, h.fx.IMPACT.good.sparks);
+}
+
 // 設定「揺れ・閃光を減らす」: 止めと火の粉だけ（寄り・輪・閃光なし）
 {
   const h = await load({ calm: true });
