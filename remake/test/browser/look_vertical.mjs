@@ -3869,14 +3869,14 @@ await suite(suiteName, async (runCheck) => {
   };
   // 縦専用では操作盤を作らない。どちらの経路も、表示用に丸める前の実水量を確かめる。
   const waitForWater = async page => {
-    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
-    await page.evaluate(() => {
-      const step = document.querySelector('#screen [data-test="water-step"]');
+    // 説明中にも注水ボタンは有効に見える。ガイドを閉じた後に本編が置く水入れの要素を待つ。
+    await page.locator(`#screen ${t("water-step")}`).evaluate(step => {
       window.testWaterReading = () => step.verticalWater?.reading ?? {
         level: Number(step.querySelector('[data-test="water-meter"]').getAttribute("aria-valuenow")) / 100,
         flow: step.dataset.flow, zone: step.dataset.zone, tilt: Number(step.dataset.tilt) / 100,
       };
     });
+    await page.locator(`${t("vt-water-pour")}:not([disabled])`).waitFor();
   };
   const waterPercent = page => page.evaluate(() => window.testWaterReading().level * 100);
   await check("vertical-water-without-worker-scene", async page => {
