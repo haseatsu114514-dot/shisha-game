@@ -207,7 +207,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel: four ? null : ids });
+  const duel = ids.length === 2 ? ids : null;
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
     // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
@@ -266,14 +267,27 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       };
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
-      later(resolve, duration);
-      if (intro) later(() => intro.remove(), lead);
-      if (still) return;
+      // 端末の初回描画が遅くても、二人分の帯と名札が入りきるまで待つ。
+      const lineup = duel && !still ? intro.getAnimations({ subtree: true })
+        .filter(a => a.animationName === "vs-arrive" || a.animationName === "vs-sign") : [];
+      async function announce() {
+        await Promise.allSettled(lineup.map(a => a.finished));
+        if (intro.isConnected) audio.announce();
+      }
+      function start() {
+        if (!node.isConnected || events.signal.aborted) return resolve();
+        later(resolve, duration);
+        if (intro) later(() => intro.remove(), lead);
+        if (still) return;
 
-      // 紋章では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
-      audio.start();
-      if (!four) later(() => audio.announce(), reveal);
-      later(() => audio.entrance(1), gate);
+        // 二人の顔と名札が出揃う次の拍からコール。四人の顔合わせは曲と風音だけ。
+        audio.start();
+        if (duel) later(announce, reveal + 400);
+        later(() => audio.entrance(1), gate);
+      }
+      // 顔のアニメーションと曲の起点を揃える。
+      if (lineup.length) lineup[0].ready.then(start, resolve);
+      else start();
     });
   } finally {
     resize?.disconnect();

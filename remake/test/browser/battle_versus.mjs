@@ -33,7 +33,13 @@ async function trackCalls(page) {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.apply(this, args);
-      if (names.has(this.buffer)) window.calls.push(names.get(this.buffer));
+      if (!names.has(this.buffer)) return;
+      if (!window.calls.length) {
+        window.visibleNamesAtCall = [...document.querySelectorAll(".battle-vs .vs-id b")]
+          .filter(b => Number(getComputedStyle(b).opacity) > .95)
+          .map(b => b.textContent);
+      }
+      window.calls.push(names.get(this.buffer));
     };
   });
 }
@@ -215,6 +221,8 @@ async function checkCaptions(page) {
 await suite("battle-versus", async check => {
   await check("naru-before-bench", async page => {
     await trackCalls(page);
+    // 二人目の名札だけがコール予定の1.2秒に間に合わない場合も、声が先行しない。
+    await page.addStyleTag({ content: ".battle-vs .vs-strip:nth-child(2) .vs-id b { animation-delay: 1.2s !important; }" });
     await page.evaluate(async () => {
       const s = (await import("./js/core/state.js")).newGame();
       Object.assign(s, { day: 7, phase: "daily", slot: 2 });
@@ -230,6 +238,8 @@ await suite("battle-versus", async check => {
     await page.locator(".bench").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
     assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru"]);
+    assert.deepEqual(await page.evaluate(() => window.visibleNamesAtCall), ["はじめ", "なる"],
+      "二人の名札が見えてから最初のコールが入る");
   }, short);
 
   await check("four-after-entrance", async page => {

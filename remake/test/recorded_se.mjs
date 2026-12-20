@@ -353,7 +353,7 @@ console.log("PASS craft rank: all calls, prefetch, replacement, stop, mute, visi
   vs.start();
   vs.announce();
   assert.deepEqual(sources.map(s => [s.buffer.file, s.startedAt]), [
-    ["hajime.mp3", 0], ["versus.mp3", 1], ["shisha_9000.mp3", 1.8],
+    ["hajime.mp3", 0], ["versus.mp3", .8], ["shisha_9000.mp3", 1.6],
   ]);
   vs.stop();
   assert(sources.every(s => s.stops.length), "skip stops both playing and scheduled calls");

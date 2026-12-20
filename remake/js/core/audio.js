@@ -1771,11 +1771,12 @@ export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {
     },
     announce() {
       if (!active() || !calls?.every(file => seBuffers.has(file))) return;
-      // 顔の寄りから2拍半でVS、さらに2拍で相手。時計は専用曲と同じAudioContext。
-      score?.duck(1.8 + seBuffers.get(calls[2]).duration - .2);
+      // 150 BPMの2拍ごとに呼び、長い名前も紋章への切り替えまでに収める。
+      const interval = .8;
+      score?.duck(2 * interval + seBuffers.get(calls[2]).duration - .2);
       play(calls[0], 1);
-      play(calls[1], .84, 1, seBus, 1);
-      play(calls[2], 1, 1, seBus, 1.8);
+      play(calls[1], .84, 1, seBus, interval);
+      play(calls[2], 1, 1, seBus, 2 * interval);
     },
     crest() {
       if (!active() || !chapter) return;
