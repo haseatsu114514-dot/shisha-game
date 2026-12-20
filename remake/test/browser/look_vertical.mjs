@@ -5939,7 +5939,7 @@ await suite(suiteName, async (runCheck) => {
   }
 
   await check("home-shisha-bedtime-in-the-shell", async (page) => {
-    // HSN01: 寝る前の家シーシャは縦の専用の場面（上＝窓辺の卓の絵、下＝今の段の操作）。葉の箱を押すと本編の＋へ中継して1g詰まり、
+    // HSN01: 寝る前の家シーシャは縦の専用の場面（上＝窓辺の卓の絵、下＝今の段の操作）。葉の箱を押すと1g詰まり、
     // 12gの目盛りと割合が埋まり、吸うと会話の背景が窓辺の卓の寄りになり、その夜の台が天板に置かれる。
     await waitScene(page, "title");
     await watchHint(page);
@@ -5962,6 +5962,11 @@ await suite(suiteName, async (runCheck) => {
     });
     await waitScene(page, "home");
     await page.locator(t("vt-home-shisha-mix")).waitFor();
+    const checkHome = async mode => {
+      assert.equal(await page.locator(t("vt-home")).getAttribute("data-mode"), mode);
+      assert.equal(await page.locator("#modal.show > .home-shisha-dialog:empty").count(), 1, `${mode}: no hidden dialog contents`);
+    };
+    await checkHome("setup");
     assert.equal(await page.locator(".vth-coal select").count(), 0);
     assert.equal(await page.locator(t("vt-shell")).getAttribute("data-layout"), "full");
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
@@ -5984,22 +5989,26 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
     assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
 
-    // レシピ帳 → レシピの確認 → 戻る（本編の戻るへ中継）
+    // レシピ帳 → レシピの確認 → 戻る
     await page.locator(t("vt-home-shisha-recipe")).tap();
     await page.locator(t("vt-home-recipes")).waitFor();
+    await checkHome("recipes");
     assert.equal(await page.locator(`${t("vt-home-recipes")} button`).count(), 2);
     await page.locator(`${t("vt-home-recipes")} button`).first().tap();
     await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
-    assert.equal(await page.locator('#modal.show [data-test="home-recipe-confirm"]').count(), 1);
+    await checkHome("confirm");
+    assert.equal(await page.locator(".vth-uses li").count(), 2);
+    assert.match(await page.locator(".vth-note").textContent(), /体調：.+ → .+/);
     assert.equal(await page.locator(`${t("vt-home-dial")}[data-full="true"]`).count(), 1, "the recipe fills all 12 cells");
     await page.locator(t("vt-home-recipe-confirm-back")).tap();
     await page.locator(t("vt-home-shisha-mix")).waitFor();
 
     assert.equal(await page.evaluate(() => window.__remake.state.equip.charcoal), "cube_charcoal");
 
-    // 葉を詰める: 箱を押すたびに本編の＋で1g。12gで吸うボタンが灯る
+    // 葉を詰める: 箱を押すたびに1g。12gで吸うボタンが灯る
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(t("vt-home-shelf")).waitFor();
+    await checkHome("mix");
     const ok = page.locator(t("vt-home-mix-ok"));
     assert.equal(await page.locator(".vth-ring .vth-tick").count(), 12, "the scale has a tick for each gram");
     await page.locator('.vth-scale > img[src$="/ui-scale.webp"]').evaluate(img => img.decode());
@@ -6007,19 +6016,18 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await ok.isDisabled(), true, "cannot smoke an empty bowl");
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
       for (let i = 0; i < grams; i++) await page.locator(t(`vt-home-leaf-${id}`)).tap();
-      assert.equal((await page.locator(`#modal.show .home-mix-row[data-flavor="${id}"] .home-mix-g`).textContent()).trim(), `${grams}g`, `${id}: each tap relays one gram`);
+      assert.equal(await page.locator(`${t(`vt-home-leaf-${id}`)} .vth-leaf-g`).textContent(), `${grams}g`, `${id}: each tap adds one gram`);
       // ダブルアップル＋ミントはレシピ帳の組み合わせ。レモンを足すと、どのレシピでもない組み合わせに戻る
       if (id === "double_apple") await page.waitForFunction(() => document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind === "book");
       if (id === "lemon") await page.waitForFunction(() => !document.querySelector('[data-test="vt-home-memo"]')?.dataset.kind);
     }
-    // 外枠は本編の書き換えを見て描き直すので、埋まるのを待ってから読む
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match((await page.locator(t("vt-home-total")).textContent()).replace(/\s+/g, ""), /^12／12g$/);
     assert.equal(await page.locator(".vth-scale-digits").textContent(), "12.0g");
     assert.match((await page.locator(t("vt-home-legend")).textContent()).replace(/\s+/g, ""), /ミント50%/);
     await page.locator(t("vt-home-minus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="false"]`).waitFor(); // −で選んだ葉（レモン）を1g戻す
-    assert.equal((await page.locator('#modal.show .home-mix-row[data-flavor="lemon"] .home-mix-g').textContent()).trim(), "1g");
+    assert.equal(await page.locator(`${t("vt-home-leaf-lemon")} .vth-leaf-g`).textContent(), "1g");
     await page.locator(t("vt-home-plus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     // 背の低い画面でも、選んだ葉の段と吸うボタンが画面に収まり、目盛りと割合が重ならない

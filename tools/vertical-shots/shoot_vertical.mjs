@@ -616,6 +616,39 @@ const SCENES = [
     await page.locator(t("sheet-shop-leave")).waitFor({ state: "detached" });
   } },
 
+  { id: "19-home", title: "寝る前の家シーシャ", short: true, run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, stamina: 100, weatherSeed: 1234,
+        flavorStock: { double_apple: 30, mint: 20, lemon: 18, lime: 12 },
+        coalStock: { flat_charcoal: 6 }, recipes: { sumi_basic: { day: 2 }, lime_second_puff: { day: 3 } } });
+      s.owned.push("home_rig_set");
+      (await import("./js/core/ui.js")).clearScreen();
+      void (await import("./js/daily/home-shisha.js")).runHomeShisha();
+    });
+    await waitScene(page, "home");
+    await settle(page);
+    await shoot("home-setup", "家シーシャの誘いと台");
+    await page.locator(t("vt-home-shisha-recipe")).tap();
+    await page.locator(t("vt-home-recipes")).waitFor();
+    await settle(page);
+    await shoot("home-recipes", "作れるレシピの一覧");
+    await page.locator(t("vt-home-recipe-sumi_basic")).tap();
+    await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
+    await settle(page);
+    await shoot("home-confirm", "使う葉・残量と体調の確認");
+    await page.locator(t("vt-home-recipe-confirm-back")).tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    for (const id of ["double_apple", "double_apple", "mint"]) await page.locator(t("vt-home-leaf-" + id)).tap();
+    await page.locator(".vth-scale-digits", { hasText: "3.0g" }).waitFor();
+    await settle(page);
+    await shoot("home-mix", "2種類の葉と分量・割合");
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    await page.locator(t("vt-home-shisha-skip")).tap();
+  } },
+
+
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
   // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。
   { id: "20-craft-setup", title: "シーシャ作り：装備の選択と比較", run: async (page, shoot) => {
