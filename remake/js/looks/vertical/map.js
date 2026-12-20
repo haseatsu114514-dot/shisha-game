@@ -22,6 +22,7 @@ import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
+import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
 import { modal, toast } from "../../core/ui.js";
@@ -168,6 +169,7 @@ function readPins(source, square, region, stationLayout) {
       off: pin.classList.contains("off") || pin.classList.contains("guided-off"),
       closed: pin.classList.contains("closed"),
       locked: pin.classList.contains("pin-locked"),
+      activity: pin.dataset.activity, newActivity: pin.dataset.newActivity === "true",
       guide: pin.classList.contains("guide"),
       people,
       area: def?.area || "",
@@ -529,7 +531,7 @@ export function createMapScene(frame) {
         : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null;
       const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } });
-      return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art || pin.storeSign ? ".has-art" : ""}`, {
+      return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art || pin.storeSign ? ".has-art" : ""}${pin.newActivity ? ".new-activity" : ""}`, {
         style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
       }, [
         el("i.vt-pin-ring"),
@@ -580,13 +582,14 @@ export function createMapScene(frame) {
       ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
-      el("div.vt-who", [
-        avatars(pin),
+      el(`div.vt-who${pin.activity ? ".with-preview" : ""}`, [
+        primary || !pin.activity ? avatars(pin) : null,
         el("span.vt-person-name", [
           !summary || primary ? el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } }) : null,
           summary ? el("span.vt-dest-summary", { text: summary }) : null,
         ]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
+        pin.activity ? playPreview(pin.activity) : null,
       ]),
       ...(price ? [price] : []),
       rulesButton, inviteButton,
@@ -659,6 +662,8 @@ export function createMapScene(frame) {
 
   const priority = pin => pin.off || pin.closed ? Infinity : pin.objectiveOrder;
   const byObjective = (a, b) => Math.sign(priority(a) - priority(b)) || 0;
+  const guidedDestination = () => list.find(pin => pin.guide)
+    || list.filter(pin => pin.objective && !pin.off && !pin.closed).sort(byObjective)[0];
 
   function renderSheet() {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
@@ -857,7 +862,7 @@ export function createMapScene(frame) {
       if (!touched && view.isConnected && list.some((pin) => pin.id === last)) {
         // 強制目的地（配達・案内のピン）がある時は、演出が終わったら案内先へ戻す（#5645）。
         // 案内先そのものが最後の解放スポットの時だけ、従来どおり NEW SPOT の見せ方にする。
-        const guided = list.find((pin) => pin.guide);
+        const guided = guidedDestination();
         if (guided && guided.id !== last) select(guided.id);
         else {
           freshSpotId = last;
@@ -877,7 +882,11 @@ export function createMapScene(frame) {
     if (liveSel && liveSel !== lastLiveSel) { sel = liveSel; cam = null; }
     lastLiveSel = liveSel;
     if (!revealSpot && !list.some((pin) => pin.id === sel)) {
-      sel = liveSel || list.find((pin) => pin.guide)?.id || list.find((pin) => pin.badge && !pin.off)?.id || ordered.find((pin) => !pin.off)?.id || list[0]?.id || null;
+      // 寄り道の看板は選びに行った時だけ寄る。案内先・本筋・話せる人の順に地図を開く。
+      const open = list.filter(pin => !pin.off && !pin.activity);
+      sel = liveSel || guidedDestination()?.id
+        || open.find(pin => pin.badge && !pin.hidane)?.id || open.find(pin => pin.people.length)?.id
+        || open.find(pin => pin.badge)?.id || ordered.find(pin => !pin.off && !pin.activity)?.id || list[0]?.id || null;
       if (sel) selectLive(sel);
       cam = null;
     }

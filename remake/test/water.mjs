@@ -489,7 +489,7 @@ await check("real practice orchestration puts confirmed water between SETUP and 
     },
   });
   stub("js/craft/advice.js", { improvementOf: cs => cs.careHistory.map(care => care.score).join(",") });
-  stub("js/core/mastery-notice.js", { notifyMastery: () => {} });
+  stub("js/core/mastery-notice.js", { notifyMastery: () => {}, notifyPracticeLemon: () => {} });
   stub("js/craft/score.js", { finalize: () => { throw Error("legacy water practice must not record growth memo"); } });
   stub("js/craft/conditions.js", { temperatureAfterSteam: () => 0 });
   stub("js/craft/flavor-life.js", { ensureFlavorLife: () => {} });

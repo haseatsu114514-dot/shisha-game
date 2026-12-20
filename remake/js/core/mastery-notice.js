@@ -4,6 +4,14 @@ import { flavorFamily, MASTERY_THRESHOLDS } from "./flavor-mastery.js";
 import { gainCard } from "./ui.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
+// 配合を確定して私物を消費した直後だけ。まかない分や元から空の缶では知らせない。
+export function notifyPracticeLemon(s, own) {
+  if (s.chapter !== 1 || s.phase !== "daily" || s.flags._legacy_mint_tournament) return;
+  if (own?.lemon > 0 && s.flavorStock.lemon === 0) {
+    emit("notice", { text: "練習用のレモンが切れた。大会では支給される。" });
+  }
+}
+
 // 獲得処理の戻り値だけを通知。描画・LOADから経験値や通知を再生成しない。
 export function notifyMastery(gains, mix = {}) {
   for (const gain of gains) {

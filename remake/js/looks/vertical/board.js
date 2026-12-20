@@ -12,6 +12,7 @@ import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { escapeHtml as esc, textOf } from "./frame.js";
 import { byID as points, maps, emberEdgePath } from "../../ui/ember-board-layout.js";
+import { demoKind, effectDemo } from "../../ui/ember-board-samples.js";
 import { camera } from "../../ui/ember-board-camera.js";
 import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberDust } from "../../ui/ember-board-art.js";
 
@@ -107,6 +108,7 @@ export function createBoardScene(frame) {
 
   let ctl = null, peek = null, v = null, board = "body", cursor = null, sheet = false, sig = "", lastBoard = null;
   let shownNodes = null, guide = [], sheetReturn = null, lastCard = "";
+  let choicePage = 0;
   const fresh = new Map();
   const u = () => frame.root.getBoundingClientRect().width / 39;
   const statusOf = (n) => n && ctl ? ctl.statusOf(n.id) : null;
@@ -288,13 +290,13 @@ export function createBoardScene(frame) {
         : unknown ? (hasMet(node.who) ? "物語が進むとスキルが見える" : "出会うと顔とスキルが分かる") : node.short;
     const note = node.feature ? `✦ ${FEATURES[node.feature].short}` : "";
     const side = st === "pending" ? '<button type="button" class="eb-undo" data-act="undo" data-test="vt-board-undo">やめる</button>' : "";
-    const more = unknown || hidden ? "" : `<button type="button" data-act="detail" data-test="vt-board-detail">詳しく${mark("more")}</button>`;
+    const more = unknown || hidden ? "" : `<button type="button" data-act="detail" data-test="vt-board-detail">${demoKind(node) ? "効果を見る" : "詳しく"}${mark("more")}</button>`;
     const pay = st === "available" ? paymentFor(node, v.hidane, v.ctx) : null;
     const payment = (pay && peek.canLight ? emberPrice(pay) : status.price) || (!unknown && !hidden && st === "available" ? ownPrice(node) : "");
     const hint = status.hint ? `<span class="eb-hint">${esc(status.hint)}</span>` : "";
     const html = `<div class="eb-state" data-test="vt-board-state">
       <div class="copy"><div class="seal"><i class="vb-art">${stone(node)}</i></div>
-        <div class="text"><div class="meta">${esc(kind || "能力")}<span class="vb-chip">${esc(status.word)}</span></div>
+        <div class="text"><div class="meta">${esc(node.kind === "lesson" && known ? whoName(node.who) : kind || "能力")}<span class="vb-chip">${esc(status.word)}</span></div>
           <h2>${esc(name || "")}</h2><p class="vb-effect">${esc(effect || "")}${note ? `<span class="feature">${esc(note)}</span>` : ""}</p></div>
         ${more}
       </div>
@@ -333,9 +335,10 @@ export function createBoardScene(frame) {
       paras.push([node.text, "eff"], [`${requirement}　火種${node.cost}`, "dim"]);
     }
     refs.sheet.innerHTML = `<div class="vb-sheet-card vb-detail" style="--bc:${COLOR[node.board]}" data-test="vt-board-detail-sheet">
-      <div class="vb-card-head k-${node.kind}"><span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}</span>
+      <div class="vb-card-head k-${node.kind}" data-tab="${node.board}"><i class="seal">${stone(node)}</i>
         <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
         <div class="vb-state s-${st}">${chipsHtml(stateChips(node, st))}</div></div>
+      ${effectDemo(node)}
       ${paras.filter(([text]) => text).map(([text, cls]) => `<p class="vb-para${cls ? ` ${cls}` : ""}" data-fit data-max="${node.kind === "lesson" && cls === "eff" ? 4 : 2}">${esc(text)}</p>`).join("")}
       <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button></div>`;
     fitTexts(refs.sheet, Infinity);
@@ -382,9 +385,47 @@ export function createBoardScene(frame) {
     refs.pend.innerHTML = peek.rebuilding ? `<button type="button" class="vb-pill" data-act="reset" data-test="vt-board-reset">取り消す</button><button type="button" class="vb-pill gold" data-act="decide" data-test="vt-board-decide">決定（${n}）</button>` : "";
   }
 
+  // まず各盤から一つ。人物の技や、効果を見比べられるマスを先に並べ、残りも3件ずつ選べる。
+  function availableChoices() {
+    if (!peek.canLight) return [];
+    const priority = n => n.kind === "lesson" ? 0 : demoKind(n) ? 1 : 2;
+    const pools = [board, ...BOARD_KEYS.filter(k => k !== board)].map(k =>
+      boardNodes(k).filter(n => statusOf(n) === "available" && !hiddenSkill(n)
+        && (n.kind !== "lesson" || lessonKnown(n, peek.g))).sort((a, b) => priority(a) - priority(b)));
+    const choices = [];
+    while (pools.some(pool => pool.length)) {
+      for (const pool of pools) if (pool.length) choices.push(pool.shift());
+    }
+    return choices;
+  }
+
+  function renderChoices(choices) {
+    const pages = Math.ceil(choices.length / 3);
+    choicePage %= pages;
+    const rows = choices.slice(choicePage * 3, choicePage * 3 + 3).map(n => {
+      const name = n.kind === "lesson" ? whoName(n.who) : titleOf(n).name;
+      return `<button type="button" class="eb-choice" data-act="goal" data-tab="${n.board}" data-id="${n.id}" data-test="vt-board-choice-${n.id}">
+        <i class="seal">${stone(n)}</i><span class="eb-caption">
+          <b><small>${BOARD_JA[n.board]}</small>${esc(name)}</b>
+          ${esc(perkOf(n)?.short || n.short || n.name)}</span>${mark("more")}</button>`;
+    }).join("");
+    refs.sheet.innerHTML = `<div class="vb-sheet-card eb-choices" data-test="vt-board-choices">
+      <h2>${emberEmblem}今灯せるマス</h2>
+      <span class="eb-sr">選ぶだけなら火種は減りません。</span>${rows}
+      <div class="eb-choice-actions">
+        ${pages > 1 ? `<button type="button" class="vb-btn" data-act="choices-more" data-test="vt-board-more">ほかの候補 <span>${choicePage + 1}/${pages}</span>${mark("more")}</button>` : ""}
+        <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button>
+      </div></div>`;
+  }
+
   /** 盤のまとめの札: その盤の恩恵の合計（組み直しで灯した分を含む）と、近い目的地（押すとそのマスへ）。 */
   function renderSheet() {
     if (sheet === "detail") { renderDetail(); return; }
+    if (sheet === "choices") {
+      const choices = availableChoices();
+      if (choices.length) { renderChoices(choices); return; }
+      sheet = "sum";
+    }
     const totals = perkTotals(board, v.unlocked), base = perkTotals(board, new Set(peek.g.nodes));
     const perks = totals.map((p, i) => `<span class="vb-perk${p.sum > base[i].sum ? " up" : ""}" aria-label="${esc(p.name)}：${esc(p.text)}">
       ${image(art(`icons/${perkIcon(p.key)}`), p.glyph)}<small>${esc(p.name)}</small><i><i style="width:${p.max ? Math.round(p.sum / p.max * 100) : 0}%"></i></i></span>`).join("");
@@ -494,6 +535,7 @@ export function createBoardScene(frame) {
     pull();
     sig = "";
     render();
+    lastBoard = board;
     placeCamera({ overview: fit, id });
     if (fromNode) refs.nodes.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
   }
@@ -516,7 +558,15 @@ export function createBoardScene(frame) {
     const act = hit.dataset.act, id = cursor;
     if (act === "sheet-close") { toggleSheet(false); return; }
     if (act === "more" && sheet) { hit.dataset.page = String((Number(hit.dataset.page) + 1) % Number(hit.dataset.pages)); fitTexts(refs.sheet, Infinity); return; }
-    if (act === "goal") { toggleSheet(false); select(hit.dataset.id); return; }
+    if (act === "choices-more" && sheet === "choices") {
+      choicePage++; renderSheet(); refs.sheet.querySelector("button")?.focus({ preventScroll: true }); return;
+    }
+    if (act === "goal") {
+      toggleSheet(false);
+      select(hit.dataset.id);
+      refs.nodes.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      return;
+    }
     if (sheet || modalOn || !refs.result.hidden) return;
     if (act === "tutorial-done") { tutorialButton(true)?.click(); return; }
     if (act === "tutorial-skip") { tutorialButton(false)?.click(); return; }
@@ -526,9 +576,8 @@ export function createBoardScene(frame) {
     if (act === "out" || act === "in") { cam.zoom(act === "out" ? .81 : 1.23); return; }
     if (act === "next") {
       if (guide.length) { guide = []; render(); return; }
-      const list = boardNodes(board).filter((n) => peek.canLight && statusOf(n) === "available");
-      if (list.length) select(list[(list.findIndex((n) => n.id === cursor) + 1) % list.length].id);
-      else toggleSheet("sum");
+      choicePage = 0;
+      toggleSheet("choices");
       return;
     }
     if (act === "primary") { primary().run?.(); refresh(); return; }

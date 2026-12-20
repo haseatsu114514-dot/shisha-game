@@ -2,10 +2,10 @@
 import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
-import { flavorColor, showMixAmount } from "../../../craft/art.js";
+import { flavorColor, mixColor, showMixAmount } from "../../../craft/art.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
-import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
+import { heatPreference, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
 import { masteryLevel } from "../../../core/flavor-mastery.js";
@@ -65,7 +65,8 @@ export const mixView = {
   create({ relay, hold }) {
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
     const vessel = el("div.vtc-scale-vessel");
-    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
+    const packet = el("div.vtc-scale-pack", { "aria-hidden": "true" });
+    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams, packet]);
     const goal = el("b"), totalLabel = el("b");
     const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
     const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" });
@@ -73,7 +74,8 @@ export const mixView = {
     const summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
       el("div.vtc-mix-target", [goal, totalLabel]), bar, list,
     ]);
-    const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" }), genres = el("div.vtc-genres");
+    const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" });
+    const genres = el("div.vtc-genres", { role: "group", "aria-label": "味で絞り込む" });
     // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
     let pointer = null, moved = false;
     shelf.addEventListener("pointerdown", event => {
@@ -93,7 +95,6 @@ export const mixView = {
     shelf.addEventListener("pointerup", event => {
       if (event.pointerId === pointer?.id) pointer = null;
     });
-    const shelfHead = el("div", [genres]);
     const arrow = (direction, label) => el("button.vtc-mix-arrow", {
       type: "button", "aria-label": label, text: direction < 0 ? "‹" : "›",
       onclick: () => shelf.scrollBy({ left: direction * shelf.clientWidth * .8, behavior: "smooth" }),
@@ -110,8 +111,9 @@ export const mixView = {
     const selected = el("div.vtc-mix-selected");
     const ok = el("button.vtc-mix-ok", { type: "button", text: "決定", disabled: true, dataset: { test: "vt-mix-ok" } });
     const tools = el("div.vtc-mix-tools", { hidden: true });
-    const ctrl = el("div.vtc-mix-controls", [summary, shelfHead, shelfRow, el("div.vtc-mix-footer", [tools, selected, ok])]);
-    let panel, selection, rows = [], chosen, picker;
+    const ctrl = el("div.vtc-mix-controls", [summary, genres, shelfRow, el("div.vtc-mix-footer", [tools, selected, ok])]);
+    let panel, selection, rows = [], chosen, baseSource, baseButton;
+    let swapping = false;
     const extras = [], holds = new Map();
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
@@ -138,21 +140,19 @@ export const mixView = {
         selection.flavor = item.id;
         for (const button of [item.tile, item.entry]) setAttr(button, "aria-pressed", "true");
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
+        // 手前の箱は選択中の銘柄。器の葉と重さは実際に量った時だけ変える。
+        const art = item.tile.querySelector(".vtc-packet");
+        packet.replaceChildren(...(art ? [art.cloneNode(true)] : []));
       }
       reveal(item.tile);
       reveal(item.entry);
     }
     function filter(genre, focus = chosen) {
-      const maker = picker?.value || "";
-      const available = rows.filter(item => !maker || item.maker === maker);
+      selection.genre = genre;
       for (const chip of genres.children) {
-        const key = chip.dataset.genre;
-        chip.disabled = !!key && !available.some(item => item.families.includes(key));
-        if (chip.disabled && genre === key) genre = "";
+        chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
       }
-      Object.assign(selection, { genre, maker });
-      for (const chip of genres.children) chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
-      for (const item of rows) item.tile.hidden = (!!maker && item.maker !== maker) || (!!genre && !item.families.includes(genre));
+      for (const item of rows) item.tile.hidden = !!genre && !item.families.includes(genre);
       const visible = rows.filter(item => !item.tile.hidden);
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
@@ -161,10 +161,10 @@ export const mixView = {
       if (visible.length) select(visible.includes(focus) ? focus : visible[0]);
       edges();
     }
-    for (const id of ["", ...Object.keys(GENRES)]) {
-      const chip = id ? genre(id, true) : el("button.vtc-genre", { type: "button", text: "すべて", style: { "--g": "var(--acc)" } });
+    // 未選択なら全件。選んだ印をもう一度押すと元の棚に戻す。
+    for (const id of Object.keys(GENRES)) {
+      const chip = genre(id, true);
       chip.dataset.genre = id;
-      chip.setAttribute("aria-pressed", "false");
       chip.onclick = () => filter(selection.genre === id ? "" : id);
       genres.append(chip);
     }
@@ -172,6 +172,10 @@ export const mixView = {
     return { pic, ctrl, spots: { shelf, selected, ok, summary },
       leave() { resize.disconnect(); holds.forEach(h => h.end()); },
       coach(bench) {
+        if (swapping) {
+          if (rows.length === 1 || sessionAtBench(bench).singleStyle) return "このまま決められるぞ";
+          return chosen?.id === baseSource.dataset.base ? "ほかの葉と1gずつ交換できるぞ" : "＋で1g交換　−で戻す";
+        }
         const plan = mixHeatPlan(sessionAtBench(bench));
         return plan || bench.querySelector(".bench-hint")?.textContent || "";
       },
@@ -182,6 +186,11 @@ export const mixView = {
         if (!live) return;
         if (!rows.length) {
           const craft = usesCraftEquipment(sessionAtBench(bench));
+          baseSource = live.querySelector(".mix-base");
+          if (baseSource) {
+            baseButton = proxy(baseSource);
+            baseButton.classList.add("vtc-base");
+          }
           const option = source => {
             const button = proxy(source);
             extras.push({ source, button });
@@ -212,7 +221,7 @@ export const mixView = {
             // 「酸味」などの札の特徴は棚のアイコンへ。残量・支給・熱の向きは残す。
             const note = row.querySelector(".fr-stock-staff") || row.querySelector(".fr-reg, .fr-stock");
             const stockText = note?.textContent.split(" · ")[0];
-            const leaf = DB.flavorById[id], maker = makerOfFlavor(id);
+            const leaf = DB.flavorById[id];
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
             const level = masteryLevel(state, id, DB.flavorById);
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
@@ -226,12 +235,11 @@ export const mixView = {
             const count = el("b");
             const entry = el("button", { type: "button", hidden: true, "aria-pressed": "false",
               dataset: { test: "vt-mix-entry-" + id }, style: { "--leaf": color } }, [el("span", { text: name }), count]);
-            const item = { id, maker, families, tile, info, minus, plus, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g"),
+            const item = { id, families, tile, info, minus, plus, plusSource, badge, amount: el("b"), liveAmount: row.querySelector(".fr-g"),
               entry, count, segment, limit: Number(row.dataset.limit) };
             entry.onclick = () => {
               if (!tile.hidden) return select(item);
-              if (picker && picker.value !== maker) picker.value = "";
-              filter(item.families.includes(selection.genre) ? selection.genre : "", item);
+              filter("", item);
             };
             tile.onclick = event => {
               if (event.detail && moved) return;
@@ -241,30 +249,28 @@ export const mixView = {
           });
           shelf.replaceChildren(...rows.map(r => r.tile));
           bar.replaceChildren(...rows.map(r => r.segment));
-          list.replaceChildren(empty, ...rows.map(r => r.entry));
+          list.replaceChildren(baseButton || empty, ...rows.map(r => r.entry));
           selection = shelfState.get(live) || {};
           shelfState.set(live, selection);
-          const makers = [...new Set(rows.map(item => item.maker))];
-          if (craft && makers.length > 1) {
-            picker = el("select", { "aria-label": "フレーバーメーカー", dataset: { test: "vt-mix-maker" } }, [
-              el("option", { value: "", text: "すべてのメーカー" }),
-              ...makers.map(id => {
-                const heat = rows.filter(item => item.maker === id).map(item => DB.flavorById[item.id].heat_tolerance);
-                const low = heatPreference(Math.min(...heat)), high = heatPreference(Math.max(...heat));
-                return el("option", { value: id, text: `${MAKER_SPECS[id].label} · ${low === high ? low + "向き" : low + "〜" + high}` });
-              }),
-            ]);
-            picker.value = makers.includes(selection.maker) ? selection.maker : "";
-            picker.onchange = () => filter(selection.genre);
-            shelfHead.prepend(el("label.vtc-maker-picker", [el("b", { text: "メーカー" }), picker]));
+          for (const chip of genres.children) {
+            chip.disabled = !rows.some(item => item.families.includes(chip.dataset.genre));
           }
           filter(selection.genre || "", rows.find(item => item.id === selection.flavor));
         }
         const rule = live.querySelector(".reg-line").dataset;
         const total = Number(rule.total), cap = Number(rule.cap);
+        const cs = sessionAtBench(bench);
+        swapping = baseSource?.getAttribute("aria-pressed") === "true";
+        if (baseButton) {
+          setFlag(baseButton, "hidden", baseSource.hidden);
+          setText(baseButton, baseSource.textContent);
+          setAttr(baseButton, "aria-pressed", String(swapping));
+        }
+        let changed = false;
         for (const item of rows) {
           const amount = item.liveAmount.textContent;
           if (item.shownAmount !== amount) {
+            changed = true;
             item.shownAmount = amount;
             const weight = parseFloat(amount);
             setText(item.amount, amount);
@@ -276,10 +282,12 @@ export const mixView = {
             item.minus.disabled = !weight;
             if (!weight) holds.get(item.minus).end();
           }
-          const full = total + 1 > cap || parseFloat(amount) + 1 > item.limit;
+          const exchange = swapping && item.id !== baseSource.dataset.base;
+          const full = exchange ? item.plusSource.disabled : total + 1 > cap || parseFloat(amount) + 1 > item.limit;
           setFlag(item.plus, "disabled", full);
           if (full) holds.get(item.plus).end();
         }
+        if (changed) vessel.style.setProperty("--mix-color", mixColor(cs.mix));
         for (const { source, button } of extras) {
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
@@ -287,7 +295,7 @@ export const mixView = {
         setFlag(empty, "hidden", total > 0);
         setText(goal, mixTarget(rule));
         setText(totalLabel, rule.minimum === rule.cap ? `合計 ${total} / ${cap}g` : `合計 ${total}g　上限${cap}g`);
-        showMixAmount(vessel, sessionAtBench(bench), total, cap, 145);
+        showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');
         setFlag(ok, "disabled", source.disabled);
