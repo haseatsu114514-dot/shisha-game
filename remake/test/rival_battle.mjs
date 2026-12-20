@@ -21,9 +21,11 @@ assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
 assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
 
-// 香味のない工程記録でも、基準点から4点未満の差は引き分け。
+// 工程の記録だけでも、好みを判定できる常連の一票で決まる。
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
-assert.equal(M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5)).result, "draw");
+const close = M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5));
+assert.deepEqual(close.counts, { hajime: 0, rival: 1, abstain: 2 });
+assert.equal(close.result, "lose");
 assert.equal(M.judgeRivalBattle(craft(60), { craftQuality: 60 }, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5)).result, "lose", "崩れた一台は負け");
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5)).result, "lose");
@@ -44,7 +46,33 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.deepEqual(win.counts, { hajime: 2, rival: 0, abstain: 1 });
   assert.equal(win.result, "win");
   assert.equal(run(1, "重い").result, "lose");
-  assert.equal(run(1, "軽い").result, "draw");
+  // 1対0なら抽選なし。1対1と全員見送りは一度だけ決選し、個々の票と票数を変えない。
+  const random = Math.random;
+  try {
+    for (const [roll, expected] of [[.4999, "win"], [.5, "lose"]]) {
+      let draws = 0;
+      Math.random = () => { draws++; return roll; };
+      for (const [sweet, hajime, rival, result] of [[6, 1, 0, "win"], [1, 0, 1, "lose"]]) {
+        const lead = run(sweet, "普通");
+        assert.deepEqual(lead.counts, { hajime, rival, abstain: 2 });
+        assert.equal(lead.runoff, false);
+        assert.equal(lead.result, result);
+      }
+      assert.equal(draws, 0);
+      const tied = run(1, "軽い");
+      assert.deepEqual(tied.ballots.map(b => b.winner), ["naru", "hajime", null]);
+      assert.deepEqual(tied.counts, { hajime: 1, rival: 1, abstain: 1 });
+      assert.equal(tied.runoff, true);
+      assert.equal(tied.result, expected);
+      assert.equal(draws, 1);
+      const abstained = run(4.5, "普通");
+      assert.deepEqual(abstained.ballots.map(b => b.winner), [null, null, null]);
+      assert.deepEqual(abstained.counts, { hajime: 0, rival: 0, abstain: 3 });
+      assert.equal(abstained.runoff, true);
+      assert.equal(abstained.result, expected);
+      assert.equal(draws, 2);
+    }
+  } finally { Math.random = random; }
   assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", s).ballots, undefined);
   assert.equal(rivalPanel("da_silva", s), null);
   assert.equal(Object.keys(M.RIVAL_BATTLE_BASE).length, 12);
@@ -94,4 +122,4 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.ok(innerOf(null).includes("あげはさんに勝てた"));
 }
 
-console.log("rival battle: PASS (level-scaled baselines, win/draw/lose judging, _battle_wins + chapter win recording, result lines)");
+console.log("rival battle: PASS (level-scaled baselines, votes + runoff, _battle_wins + chapter win recording, result lines)");

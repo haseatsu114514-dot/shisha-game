@@ -183,7 +183,7 @@ export async function playDuelResult(rival, match, current) {
     if (styles) await styles;
     if (!current()) return;
     const winner = match.result === "win" ? "hajime" : rival;
-    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true },
+    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff },
       "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
   } catch (error) {
     // 発表の読み込みに失敗しても、記録済みの勝負をやり直さずに会話を続ける。

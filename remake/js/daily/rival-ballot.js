@@ -1,6 +1,6 @@
 // 地図の一台勝負。申込みから投票まで同じ3人。大会の得票や勝敗、物語のなる戦には触らない。
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
-import { seeded } from "../core/util.js";
+import { pick, seeded } from "../core/util.js";
 import { mixExpression } from "../craft/flavor-profile.js";
 
 // #5449 の相手別の得意分野。顔と呼び名は今の各地域の店番から取る。
@@ -70,6 +70,8 @@ export function castRivalBallots({ who, cs, shisha, score, baseline, margin, sta
   });
   const hajime = ballots.filter(v => v.winner === "hajime").length;
   const rival = ballots.filter(v => v.winner === who).length;
-  return { ballots, counts: { hajime, rival, abstain: ballots.length - hajime - rival },
-    result: hajime >= 2 ? "win" : rival >= 2 ? "lose" : "draw" };
+  // 1対0でも得票の多い側が勝つ。1対1・0対0は実票を変えず、記録前に一度だけ決選する。
+  const runoff = hajime === rival;
+  const result = runoff ? pick(["win", "lose"]) : hajime > rival ? "win" : "lose";
+  return { ballots, counts: { hajime, rival, abstain: ballots.length - hajime - rival }, runoff, result };
 }

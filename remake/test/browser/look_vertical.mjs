@@ -1340,7 +1340,8 @@ await suite(suiteName, async (runCheck) => {
     await poster.waitFor();
     assert.equal(await poster.locator("h2").innerText(), "なる");
     assert.match(await poster.innerText(), /KEMURIYA/);
-    assert.match(await poster.innerText(), /常連3人のうち、2票で勝ち/);
+    assert.match(await poster.innerText(), /常連3人　甘い香り・軽さ・熱調整/);
+    assert.match(await poster.innerText(), /票が多い方の勝ち。同票は決選。/);
     assert.doesNotMatch(await poster.innerText(), /勝利ライン|[0-9]点/);
     assert.match(await poster.innerText(), /次の章/);
     await poster.locator("img").evaluate(image => image.decode());
@@ -1404,10 +1405,12 @@ await suite(suiteName, async (runCheck) => {
       await waitScene(page, "map", 90000);
       assert.deepEqual(await progress(), before);
       const outcome = await page.evaluate(async () => {
-        const { state } = await import("./js/core/state.js");
-        return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
+        const { state, peekInterruptedSaveEntry, peekSave } = await import("./js/core/state.js");
+        const saved = peekInterruptedSaveEntry()?.data ?? peekSave();
+        return [state, saved].map(s => [s.flags._battle_wins?.naru, s.flags._battle_chapter_wins?.naru]);
       });
-      assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
+      const expected = skill === "good" ? [true, 1] : [undefined, undefined];
+      assert.deepEqual(outcome, [expected, expected], "戦績と章内の勝利を画面とセーブの両方で確認");
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 

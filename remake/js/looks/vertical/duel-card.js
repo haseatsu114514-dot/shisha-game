@@ -39,7 +39,7 @@ export function duelCard(entry, chapter) {
   const line = entry.invitation || shopLines[id];
   const title = chapter >= 5 ? "一台勝負" : "練習試合";
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
-  const rule = [tastes, "常連3人のうち、2票で勝ち。"];
+  const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
   const rematch = chapter >= 5 ? "何度でも再戦できる。" : "勝った相手との再戦は、次の章から。";
   const note = "大会の出場条件・順位には影響しません。";
   const art = portraitInfo(id, "normal");

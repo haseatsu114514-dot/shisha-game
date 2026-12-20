@@ -3,7 +3,7 @@
 // 勝敗の扱いはオーナー決定（#5239）:
 // - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
 //   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
-// - 負け・引分は記録も消費もなし。軽いノリで、また挑める。
+// - 同票は決選で決着。負けは記録も消費もなく、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
@@ -156,6 +156,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (match.counts) {
     const { hajime, rival, abstain } = match.counts;
     lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });
+    if (match.runoff) lines.push({ text: `決選ルーレットで、${match.result === "win" ? "はじめ" : realName(who)}の勝ち。` });
   }
   if (earned > 0) lines.push({ text: `経験値＋${earned}` });
   if (lines.length && current()) {
