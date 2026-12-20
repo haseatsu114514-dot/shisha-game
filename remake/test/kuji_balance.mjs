@@ -53,7 +53,7 @@ const cashBackOf = p => {
   return !e.unsellable && e.sell_price > 0 ? e.sell_price : Math.round((p.sell || 0) * 0.5);
 };
 // v8で葉を減らし、v9は第5章限定台の価格と券、v10は単品の葉の種類と配分を調整。比較元のv7もLASTを含めない。
-// v11のtotalsは初回からB賞が一巡するまでの各箱の定価換算。初回だけの育成特典は含めない。
+// v11のtotalsは初回からB賞が一巡するまでの各箱の定価換算。初回だけのラムネ・道具の色・育成特典は含めない。
 const EXPECTED = {
   g1000: { cKinds: 12, box: 40, a: 5, b: 5, v7: 31190, oldGrams: 490, grams: 245, bundle: 0,
     totals: [24095, 24255, 24215, 24135, 24255, 24175, 24175, 24255], cash: 9250, price: 500, was: 1000 },
@@ -73,6 +73,7 @@ for (const [id, grade] of Object.entries(data.grades)) {
   const groups = new Set();
   for (const [rotation, total] of want.totals.entries()) {
     const box = rotateB(grade, rotation);
+    assert.equal(box.firstASkin, grade.firstASkin, `${id}: 補充で初A賞の色は変わらない`);
     groups.add(box.prizes.filter(p => p.rank === 'B').map(p => p.name).sort().join('/'));
     checkBox(id, box, want, total, rotation);
   }

@@ -331,6 +331,62 @@ await suite("kuji-gacha", async check => {
     assert.deepEqual([state.money, state.kuji.g5000.drawn, state.equip.bowl], [47000, 1, "moon_phunnel"]);
   }, portrait);
 
+  await check("kuji-first-a-reward", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js") };
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", chapter: 3, day: 5, slot: 0, money: 50000 });
+      state.flags._kuji_seen = true;
+      document.body.dataset.screen = "daily";
+      G.done = openShop({ direct: true, branch: "tokyo" });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    const skinOffer = page.locator(".s-kuji-skin-offer");
+    assert.equal(await skinOffer.innerText(), "初回スキン");
+    await tap(page, "sheet-kuji-g5000-lineup-A");
+    const skin = page.locator(".vt-sheet-pane .s-kuji-first-a");
+    await skin.locator("svg").waitFor();
+    assert.match(await skin.innerText(), /限定色「宵藍」.*ホースとトング/s);
+    await tap(page, "sheet-kuji-lineup-close");
+    await stack(page, "g5000", ["moon_phunnel"]);
+    await tap(page, "sheet-kuji-g5000");
+    await tap(page, "kuji-skip");
+    const win = page.locator(".kuji-card.reveal.rank-A");
+    await win.locator(".kj-art-img img").waitFor();
+    assert.match(await win.innerText(), /月白ファンネル/);
+    assert.match(await win.locator(".kuji-first-a").innerText(), /宵藍.*持ち物/s);
+    await tap(page, "kuji-close");
+    await tap(page, "sheet-kuji-g5000-lineup-A");
+    assert.match(await skin.innerText(), /受け取り済み/);
+    await tap(page, "sheet-kuji-lineup-close");
+    assert.equal(await skinOffer.count(), 0);
+    await tap(page, "sheet-shop-leave");
+    await page.evaluate(async () => {
+      await G.done;
+      void (await import("./js/daily/menu.js")).openMenu({ tab: "items", canSave: () => true });
+    });
+
+    const group = page.locator('[data-test="sheet-menu-group-shisha"]');
+    if (await group.getAttribute("aria-expanded") !== "true") await group.tap();
+    const pressed = test => page.locator(`[data-test="${test}"]`).getAttribute("aria-pressed");
+    assert.equal(await pressed("skin-hose-default"), "true");
+    assert.equal(await pressed("skin-tongs-default"), "true");
+    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 4, "標準と所持色だけを並べる");
+    await tap(page, "skin-hose-azure");
+    assert.equal(await pressed("skin-hose-azure"), "true");
+    assert.equal(await pressed("skin-tongs-default"), "true");
+    await tap(page, "skin-tongs-azure");
+    await tap(page, "skin-hose-default");
+    assert.equal(await pressed("skin-hose-default"), "true");
+    assert.equal(await pressed("skin-tongs-azure"), "true");
+    await page.evaluate(() => G.core.flushPendingSave());
+    const state = await saved(page);
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true }, hose: null, tongs: "azure" });
+    assert.deepEqual([state.money, state.kuji.g5000.drawn], [47000, 1]);
+  }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
+
   await check("kuji-first-s-reward", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     await page.evaluate(async () => {

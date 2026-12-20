@@ -1,11 +1,14 @@
-// 吸い出しに入ったところで、この一台に必要な三枚だけ先に読み込む。
+// 吸い出しに入ったところで、この一台に必要な絵だけ先に読み込む。
 import { el } from "../../../core/util.js";
 import { imgFileUrl } from "../../../core/img-file.js";
+import { state } from "../../../core/state.js";
+import { equippedSkin } from "../../../core/tool-skins.js";
 import { servingGear, ZOOM_LENS } from "./serve-gear.js";
 import { servedArt, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
+import { colorHose } from "./hose.js";
 
 export function prepareServing(cs) {
   if (!cs || cs.mode === "drill") return null;
@@ -20,6 +23,7 @@ export function prepareServing(cs) {
     "--aspect": width / 1000, "--head-center": center / 10 + "%", "--head-size": size / 10 + "%",
     "--zoom": height / 23,
   } }, [body, bowl, hms]);
+  if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = equipment.label;
   const details = el("span.vtc-serve-equipment", gear);

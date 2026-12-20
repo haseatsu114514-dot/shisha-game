@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { TOOL_SKINS, ownsSkin, equippedSkin } from "../js/core/tool-skins.js";
 
 const read = file => readFile(new URL(file, import.meta.url), "utf8");
 // The fixture shares one classic script scope. Keep the declarations and omit module-only export lists.
@@ -30,6 +31,15 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/growth.js"), read("../js/core/ramune.js"),
 ]);
 const { meta, grades } = JSON.parse(data);
+// 同じまとめ引きにA賞が複数あっても、初回特典の色名は最初のA賞だけに出す。
+function checkFirstSkin(grade, state, cards, at) {
+  const id = grades[grade].firstASkin, skin = TOOL_SKINS[id];
+  assert.deepEqual(cards.map(text => text.includes(skin.name)), cards.map((_, i) => i === at), grade);
+  assert.match(cards[at], /A賞/);
+  assert(ownsSkin(state, id), `${grade}: 初A賞の色を入手`);
+  assert.equal(equippedSkin(state, "hose"), null);
+  assert.equal(equippedSkin(state, "tongs"), null);
+}
 const growthFn = name => {
   const fn = strip(growth).match(new RegExp("^function " + name + "\\([\\s\\S]*?^\\}", "m"))?.[0];
   assert(fn, name);
@@ -88,6 +98,8 @@ function addFlavorStock(id, grams) {
 }
 ${strip(coalStock)}
 ${strip(ramune)}
+${strip(await read("../js/core/tool-skins.js"))}
+${strip(await read("../js/looks/vertical/hose-preview.js"))}
 // 初回特典は実際の受取判定を使う。上限・レベルアップと周回の検査は growth_levelup.mjs。
 const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true;
 const ensureGrowth = () => state.growth ||= { level:1, xp:0, earned:0, hidane:{any:0}, rewards:{} };
@@ -567,6 +579,7 @@ try {
     assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
     const cards = await run("K.batchResults()");
     assert.equal(cards.length, count);
+    checkFirstSkin("g1000", bought.state, cards, 1);
     assert.equal(cards.filter(t => t.includes("火種 +1") && t.includes("経験値 +20")).length, count === 10 ? 1 : 0);
     if (count === 10) {
       assert.equal(bought.state.growth.hidane.any, 1, "B賞4つでも火種は1つ");
@@ -612,8 +625,9 @@ try {
     assert.equal(dupe.money, 90000);
     assert.equal(dupe.kujiTickets, 20, "旧箱のS賞重複は当時の1回分");
     assert.equal(await run("K.ticketText()"), "20枚・くじ券で1回20枚使う");
-    await run("K.ticket().click(); K.finish()");
+    const firstA = await run("K.ticket().click(); K.finish()");
     const used = (await run("K.load()")).state;
+    checkFirstSkin("g20000", used, [firstA], 0);
     assert.equal(used.money, dupe.money);
     assert.equal(used.kujiTickets, 0, "旧箱のA賞に追加券は付かない");
     assert(used.owned.includes("lotos_plus"));
@@ -632,6 +646,7 @@ try {
     assert(after.state.owned.includes("flare_amaburst"));
     assert.deepEqual(after.state.kuji.g20000, { ...before.state.kuji.g20000, drawn: before.state.kuji.g20000.drawn + 3 });
     const cards = await run("K.batchResults()");
+    checkFirstSkin("g20000", after.state, cards, 0);
     assert.match(cards[0], /くじ券 \+20枚/);
     assert.match(cards[1], /くじ券 \+1枚/);
     assert.match(cards[2], /くじ券は上限/);
@@ -716,6 +731,7 @@ try {
     assert.equal(used.state.kujiTickets, 0, "6枚使った");
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g3000.drawn, 3);
+    checkFirstSkin("g3000", used.state, await run("K.batchResults()"), 1);
     await run("K.finishBatch()");
     assert.equal(await run("K.ticket('g3000')"), null, "使い切ったら、ほかのくじには券の段を出さない");
     // 1回500円のくじは1枚で1回（前の検査で選んだ回数は忘れさせる）
@@ -752,26 +768,33 @@ try {
     assert.doesNotMatch(await run("K.finish()"), /ラムネ|経験値|火種/);
     const after = (await run("K.load()")).state;
     assert.deepEqual(after.ramuneStock, before.state.ramuneStock);
+    assert.equal(ownsSkin(after, grades[grade].firstASkin), false, "C賞では色は手に入らない");
     assert.equal(after.flavorStock[id], (before.state.flavorStock[id] || 0) + grams);
     assert.equal(after.money, before.state.money - grades[grade].price);
   }
   console.log("PASS Tokyo and Dubai C: flavor granted once without ramune or growth bonuses");
-  // 通常の上位2店の初S賞は、再読込と補充を挟んでも受け取り済み。
+  // 通常の上位2店の初S賞・初A賞は、再読込と補充を挟んでも受け取り済み。
   for (const grade of ["g5000", "g10000"]) {
     await run(`K.prepare({grade:'${grade}',money:150000}); K.batch('${grade}',2)`);
-    assert.match((await run("K.batchResults()"))[0], /すごいラムネ/);
+    const cards = await run("K.batchResults()");
+    assert.match(cards[0], /すごいラムネ/);
     const first = (await run("K.finishBatch(); K.load()")).state;
+    checkFirstSkin(grade, first, cards, 1);
     assert.deepEqual(first.ramuneStock, { sugoi_ramune: 1 });
     assert.equal(first.flags._kuji_s_ramune[grade], true);
     await run(`K.finishBox('${grade}')`);
     await run(`K.refill(); state.kuji.${grade}.order.sort((a,b)=>a-b); K.batch('${grade}',2)`);
     const results = await run("K.batchResults()");
     assert.match(results[0], /S賞/);
+    assert.match(results[1], /A賞/);
+    assert(!results.join(" ").includes(TOOL_SKINS[grades[grade].firstASkin].name), "補充後に色を再配布しない");
     assert.doesNotMatch(results.join(" "), /ラムネ/);
     const again = (await run("K.finishBatch(); K.load()")).state;
     assert.equal(again.kuji[grade].rotation, 1);
     assert.deepEqual(again.ramuneStock, first.ramuneStock);
+    assert.deepEqual(again.flags._kuji_tool_skins, first.flags._kuji_tool_skins);
   }
+  console.log("PASS first A: all five colors, ticket, duplicate, batch, reload and refill");
   console.log("PASS first S: limited three-in-one, normal high tiers, ticket, duplicate, reload and refill");
   // 各店で残り2玉を買い切り、2日後は同じ空箱、3日後に次の箱。入れ替えを2回繰り返す。
   const bPrizes = box => box.prizes.filter(p => p.rank === "B");

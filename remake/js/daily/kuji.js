@@ -12,6 +12,8 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
+import { TOOL_SKINS, claimSkin, ownsSkin } from "../core/tool-skins.js";
+import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
@@ -243,6 +245,17 @@ function showLineup(g, box, initial) {
         ]),
       ]));
     }
+    const skin = rank === "A" && TOOL_SKINS[g.firstASkin];
+    if (skin) {
+      const received = ownsSkin(state, skin.id);
+      items.unshift(el(`div.kuji-first-a${received ? ".is-claimed" : ""}`, [
+        el("span.kuji-skin-art", { html: hosePreview(skin) }),
+        el("div.kuji-skin-copy", [
+          el("b", { text: `A賞初回　限定色「${skin.name}」` }),
+          el("small", { text: received ? "受け取り済み・持ち物で着せ替え" : "ホースとトングのスキン" }),
+        ]),
+      ]));
+    }
     const bonus = rank === "B" && firstBOffer(g);
     if (bonus) {
       const status = bonus.received ? "受け取り済み" : [
@@ -280,13 +293,17 @@ function lineupCard(g, box, rank, list, rest, names, header) {
     .replace(/（(\d+g)）$/, "\n$1")
     : samples[0].p.type === "stand" ? "シーシャ台・機材"
     : `${first.replace(/（.*$/, "")} ほか`;
+  const skin = rank === "A" && available.length && !ownsSkin(state, g.firstASkin) && TOOL_SKINS[g.firstASkin];
   return el("button.kuji-lineup", {
     dataset: { test: `kuji-${g.id}-lineup-${rank}` },
     onclick: () => showLineup(g, box, rank),
   }, [
     ...header,
     el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72, portraitMotion() && portraitOnly()))),
-    el("span.kuji-prize-names", { text: label }),
+    skin ? el("span.kuji-prize-names", [
+      "機材ほか",
+      el("span.kuji-skin-offer", { text: "初回スキン", style: { "--tone": skin.base } }),
+    ]) : el("span.kuji-prize-names", { text: label }),
   ]);
 }
 
@@ -436,6 +453,8 @@ function openKujiGuide({ g, box }) {
     const target = g.limited ? "限定台3種のうち、最初の1台" : "この店で初めて引いたS賞";
     lines.push(paragraph(`${target}に「${ramune.name}」が1個付く。箱が補充されても、周回しても一度だけ。`));
   }
+  const skin = TOOL_SKINS[g.firstASkin];
+  if (skin) lines.push(paragraph(`このくじの初回A賞には限定色「${skin.name}」が付く。持ち物の「シーシャ用品」でホースとトングを別々に着せ替えられる。性能は変わらない。`));
   if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
@@ -601,6 +620,8 @@ function takeTicket(g, box, pay = "money") {
     (state.flags._kuji_s_ramune ??= {})[g.id] = true;
     shown = { ...shown, firstSRamune: ramune.id };
   }
+  const skin = prize.rank === "A" && claimSkin(state, g.firstASkin);
+  if (skin) shown = { ...shown, firstASkin: skin.id };
   const extras = (last && box.lastOne ? [box.lastOne] : []).map((ex) => withDupe(ex, grant(ex, price)));
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);

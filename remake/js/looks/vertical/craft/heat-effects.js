@@ -1,6 +1,6 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
 import { el } from "../../../core/util.js";
-import { grabCoal } from "./heat-tongs.js";
+import { grabCoal, heldTongFinish } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,7 +14,7 @@ export function coalHero() {
     </feComponentTransfer></filter></defs></svg>` });
   const image = el("img", { src: portrait, alt: "", draggable: "false" });
   return el("div.vtc-coal-hero", { style: { "--portrait": `url("${portrait}")` } }, [
-    defs, image, el("i.vtc-coal-light"), el("i.vtc-coal-glint"),
+    defs, image, heldTongFinish(), el("i.vtc-coal-light"), el("i.vtc-coal-glint"),
   ]);
 }
 

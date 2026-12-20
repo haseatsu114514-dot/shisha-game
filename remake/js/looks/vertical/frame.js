@@ -3,6 +3,8 @@
 // 見た目は css/look-vertical.css（下画面の高さは --ctrl-h。試作の会話画面と同じ・VPN16）。寸法は試作（remake/previews/portrait-stage/）と同じ比で、スマホの幅 39 を 1 単位（--u）として組む。
 // 中身（どの絵・どの文・どのボタン）は場面ごとの部品（looks/vertical/*.js）が入れる。ここは置き場所と押した時の振り分けだけ。
 import { RESOURCE_ICONS } from "../../core/resource-icons.js";
+import { state } from "../../core/state.js";
+import { equippedSkin } from "../../core/tool-skins.js";
 import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
@@ -358,7 +360,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";
-  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
+  const hose = holdingHose && equippedSkin(state, "hose");
+  const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}:${hose?.id || ""}` : "";
   // 縦専用では #viewport ごと非表示なので、背景と一緒に雨も写す。暗転・旧背景・台の寄りには重ねない。
   const weather = !black && !plain && !holdingHose && node?.matches("#bg > .bg-img:last-child")
     ? document.getElementById("weather") : null;
@@ -388,8 +391,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     if (body) {
       body.setAttribute("href", body.dataset.held);
       const rig = body.ownerSVGElement;
-      lightHomeRig(rig, true);
-      if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host);
+      lightHomeRig(rig, true, hose);
+      if (host.clientHeight && host.clientWidth) frameHeldRig(rig, host, hose);
     } else if (!wideStage && focusX !== 50) {
       // 背景の絵と同じ所を切り抜く（CSS の background-position と同じ計算を viewBox で行う）
       const box = host.getBoundingClientRect();

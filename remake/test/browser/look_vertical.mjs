@@ -3931,10 +3931,15 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: entry });
 
   /** 作業台を開いて、本編の工程の関数を走らせる（自動の craftTest は使わない）。終わると window.vtStepDone、失敗は window.vtCraftError。 */
-  const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null }) => page.evaluate(async ({ module, fn, mode, setup }) => {
+  const runCraftStep = (page, { module, fn, mode = "tutorial", setup = null, tongs }) => page.evaluate(async ({ module, fn, mode, setup, tongs }) => {
     try { localStorage.removeItem("suien_step_intro"); } catch {}
     const core = await import("./js/core/state.js");
     const s = core.newGame(); Object.assign(s, { phase: "daily", chapter: 1, day: 2, slot: 0 });
+    if (tongs) {
+      const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
+      claimSkin(s, tongs);
+      equipSkin(s, "tongs", tongs);
+    }
     (await import("./js/core/ui.js")).clearScreen();
     const { newSession, openBench } = await import("./js/craft/session.js");
     const cs = newSession(mode); window.vtCraft = cs;
@@ -3943,7 +3948,7 @@ await suite(suiteName, async (runCheck) => {
     await openBench(cs, {}).ready;
     window.vtStepDone = false;
     (await import(module))[fn](cs).then(() => { window.vtStepDone = true; }, (error) => { window.vtCraftError = String(error.stack || error); });
-  }, { module, fn, mode, setup });
+  }, { module, fn, mode, setup, tongs });
   const assertNoWorkerScene = async page => {
     assert.equal(await page.locator("#screen .bench-worker, #screen .thermal-backdrop, #screen .panel-smoke").count(), 0);
     await assertStageParked(page);
@@ -4559,7 +4564,10 @@ await suite(suiteName, async (runCheck) => {
       const { newSession } = await import("./js/craft/session.js");
       const { prepareServing, servingScene } = await import("./js/looks/vertical/craft/serve.js");
       const { craftContext } = await import("./js/craft/context.js");
+      const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
       const s = newGame();
+      claimSkin(s, "ruby");
+      equipSkin(s, "hose", "ruby");
       s.owned.push("stand_custom_melty", "stand_stainless", "moon_phunnel", "crown_lid");
       Object.assign(s.equip, { rig: "stand_stainless", bowl: "moon_phunnel", hms: "crown_lid" });
       const cs = newSession("tournament");
@@ -4567,6 +4575,8 @@ await suite(suiteName, async (runCheck) => {
       s.equip.rig = "stand_custom_melty";
       const gear = prepareServing(cs);
       await Promise.all([...gear.querySelectorAll("img")].map(i => i.decode()));
+      const shop = prepareServing({ ...cs, mode: "tutorial" });
+      const limited = prepareServing({ ...cs, equip: { ...cs.equip, rig: "stand_custom_melty" } });
       const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
       const fourLid = four.querySelector(".vtc-serve-hms");
       await fourLid.decode();
@@ -4583,6 +4593,8 @@ await suite(suiteName, async (runCheck) => {
       }
       return {
         rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
+        stockHose: !!shop.querySelector("[data-hose-skin]"),
+        limitedHose: limited.querySelector('[data-hose-skin="ruby"] image')?.href.baseVal.split("/").pop(),
         parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, i.src.split("/").pop(), i.style.filter]),
         cup: result({}), duel: result({ mode: "rehearsal", previewDuel: true }),
         naru: result({ mode: "rehearsal", practiceOrder: "naru_match" }),
@@ -4590,6 +4602,9 @@ await suite(suiteName, async (runCheck) => {
       };
     });
     assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
+    assert.equal(summary.stockHose, false, "店の見本台には選んだ色を重ねない");
+    assert.equal(summary.limitedHose, "hose_served_stand_custom.webp", "限定台も特注台のホースと同じ形");
+    await checkHose(page.locator(".vtc-serve-model"), "ruby", "served_stand_stainless");
     assert.equal(summary.fourLid, "crown_lid-cube4.webp", "the open sleeve shows the actual four-cube arrangement");
     assert.deepEqual(summary.parts, [["moon_phunnel", "moon_phunnel-deep.webp", ""], ["crown_lid", "crown_lid.webp", ""]]);
     const detail = page.locator(".vtc-serve-detail");
@@ -5699,7 +5714,7 @@ await suite(suiteName, async (runCheck) => {
     // 炭焼き（VPN31）: 縦の作る場面の寄りのコンロと炭、上に大きくはじめ。炭の焼け具合（本編の炭の --red）と取り頃の光（.pikan）を写し、
     // 外枠の炭を押すと本編のその炭を取る（焼ける速さ・取り頃・採点は本編のまま）。取った炭はコンロから消え、結果の札まで外枠で進める
     await waitScene(page, "title");
-    await runCraftStep(page, { module: "./js/craft/heat.js", fn: "runHeat" });
+    await runCraftStep(page, { module: "./js/craft/heat.js", fn: "runHeat", tongs: "azure" });
     await waitScene(page, "craft");
     await assertCraftShell(page, "heat intro");
     // チュートリアルの初回の説明（炭の前）も、炭焼きの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
@@ -5763,6 +5778,7 @@ await suite(suiteName, async (runCheck) => {
     assert(first.shell > 0 && first.shell === first.live, `one coal per coal of the game ${JSON.stringify(first)}`);
     assert(first.stove.endsWith("img/ui/vertical-craft/ui-stove-zoom.webp") && first.hero.endsWith("previews/portrait-stage/img/craft-coal-hajime.webp"), JSON.stringify(first));
     assert.equal(first.now, "heat");
+    assert.equal(await page.locator(".vtc-coal-finish").getAttribute("data-skin"), "azure");
     assert.equal(first.coach, "炭がフラッシュしたらタッチしろ");
     assert.equal(await page.locator(".vtc-coal-up.on .vtc-rising-sparks i").first().evaluate(n => getComputedStyle(n).animationName), "vtc-float-ember");
     // 炭が焼けていく（外枠の炭の焼け具合は本編の炭と同じ）
@@ -5832,6 +5848,7 @@ await suite(suiteName, async (runCheck) => {
       await page.waitForFunction((i) => !!document.querySelector("#screen .bench-panel").craftStep.coals[i].picked, i);
       await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
       assert.equal(await coal.locator(".vtc-coal-tong").count(), 1);
+      assert.equal(await coal.locator(".vtc-coal-tong").getAttribute("data-skin"), "azure");
       assert.equal(await page.locator(".vtc-stove > .vtc-hit-light").evaluate(el => getComputedStyle(el).pointerEvents), "none");
       assert.equal(await coal.locator(".vtc-tong-jaw").count(), 2);
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
@@ -6007,13 +6024,29 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, viewport: { width: 320, height: 568 }, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   const homeScreens = [TALL.viewport, { width: 320, height: 568 }];
+  async function checkHose(rig, skin, stem) {
+    const layer = rig.locator("[data-hose-skin]");
+    assert.equal(await layer.count(), skin ? 1 : 0);
+    if (!skin) return;
+    assert.equal(await layer.getAttribute("data-hose-skin"), skin);
+    const image = layer.locator("image");
+    const [file, height] = await image.evaluate(async node => {
+      const art = new Image();
+      art.src = node.href.baseVal;
+      await art.decode();
+      return [art.src.split("/").pop(), art.naturalHeight];
+    });
+    assert.deepEqual([file, height], [`hose_${stem}.webp`, 1000], "本体と同じ原寸のホースを読み込める");
+  }
   const homeShot = async (page, name, width) => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/home-${name}-${width}.png`, scale: "css" });
   };
-  async function inspectHomeRig(page, model) {
+  async function inspectHomeRig(page, model, skin) {
     const rig = page.locator(`${t("vt-home-room")} [data-home-rig]`);
     const inspect = page.locator(t("vt-home-inspect"));
-    const art = () => rig.locator("image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
+    await checkHose(rig, skin, `served_${model}`);
+    assert.equal(await rig.locator("image").count(), skin ? 4 : 3);
+    const art = () => rig.locator(":scope > image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
     const parts = await art();
     assert.equal(parts[0], `served_${model}.webp`);
     assert.equal(parts.length, 3);
@@ -6041,7 +6074,7 @@ await suite(suiteName, async (runCheck) => {
     }
     return parts;
   }
-  async function checkHeldRig(page, model, parts) {
+  async function checkHeldRig(page, model, parts, skin) {
     const view = page.locator(t("vt-home-breath"));
     await view.waitFor();
     const foreground = await view.locator("img").evaluateAll(async images => {
@@ -6053,8 +6086,9 @@ await suite(suiteName, async (runCheck) => {
     const held = `held_${model}.webp`;
     const rig = page.locator(".vt-pic [data-home-rig]");
     await rig.locator(`image[href$="/${held}"]`).waitFor({ state: "attached" });
+    await checkHose(rig, skin, `held_${model}`);
     const actual = await rig.locator("image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
-    assert.deepEqual(actual, [held, ...parts.slice(1)], "手持ちでは吸い口を卓に残さず、装備を保つ");
+    assert.deepEqual(actual, [held, ...(skin ? [`hose_${held}`] : []), ...parts.slice(1)], "手持ちでは吸い口を卓に残さず、装備を保つ");
     if (await view.evaluate(node => !node.classList.contains("still"))) {
       await page.waitForFunction(() => {
         const bubbles = document.querySelector(".vt-pic .vth-bubbles");
@@ -6223,6 +6257,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(t("vt-home-rig")).textContent(), name);
     const room = page.locator(t("vt-home-room"));
     assert.match(await room.locator("image").first().getAttribute("href"), /bg_home_night\.webp/, "floor rather than tabletop backdrop");
+    assert.equal(await room.locator("[data-hose-skin]").count(), 0);
     for (const viewport of [TALL.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const visible = await room.locator(rig).evaluate(el => {
@@ -6235,9 +6270,12 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-skip")).tap();
     assert.equal(await page.evaluate(() => window.homeNight), false);
 
-    // 床置き台は卓上とは別の部屋。会話に切り替わっても、画面右側に台と黒いホースが収まる。
+    // 床置き台は卓上とは別の部屋。会話でも選んだ色を手元までつなぐ。
     await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");
+      const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
+      claimSkin(state, "mint");
+      equipSkin(state, "hose", "mint");
       state.owned.push("hagal_80beat", "tanukish_lid");
       Object.assign(state.equip, { bowl: "hagal_80beat", hms: "tanukish_lid" });
       window.homeNight = (await import("./js/daily/home-shisha.js")).runHomeShisha();
@@ -6250,12 +6288,14 @@ await suite(suiteName, async (runCheck) => {
     assert(Math.abs(lid.x + lid.side / 2 - bowl.x - bowl.side / 2) < .01, "リッドは台の軸上");
     const projected = (part, z) => part.y + part.side * (.5 - (z - 7) * Math.cos(Math.PI / 18) / 20);
     assert(Math.abs(projected(bowl, 10.445) - projected(lid, 9.145)) < .01, "高い口縁とリッドが同じ位置に重なる");
-    const parts = await inspectHomeRig(page, "stand_stainless");
+    const parts = await inspectHomeRig(page, "stand_stainless", "mint");
     assert.deepEqual(parts.slice(1), ["hagal_80beat-deep.webp", "tanukish_lid.webp"]);
     await page.locator(t("vt-home-shisha-mix")).tap();
     for (let i = 0; i < 12; i++) await page.locator(t("vt-home-leaf-mint")).tap();
     await page.locator(t("vt-home-mix-ok")).tap();
-    await checkHeldRig(page, "stand_stainless", parts);
+    await checkHeldRig(page, "stand_stainless", parts, "mint");
+    const colors = await page.locator(".vt-pic #vth-hose stop").evaluateAll(stops => stops.map(s => s.getAttribute("stop-color")));
+    assert.deepEqual([colors[0], colors.at(-1)], ["#2ed7a3", "#056652"], "画面手前までホースを柚葉の色で延ばす");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("chapter-two-delivery-stop", async page => {

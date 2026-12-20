@@ -4,6 +4,7 @@ import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
+import { equippedSkin } from "../../core/tool-skins.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
 import { flavorColor, showMixAmount } from "../../craft/art.js";
@@ -158,13 +159,14 @@ export function createHomeScene(frame) {
 
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
-    const sig = [url, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const hose = equippedSkin(state, "hose");
+    const sig = [url, hose?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
     const rig = room.querySelector("svg[data-home-rig]");
     if (rig) {
-      lightHomeRig(rig, false);
+      lightHomeRig(rig, false, hose);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;

@@ -444,13 +444,14 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj .kuji-card.reveal .kj-art > span { scale: 1.58; filter: drop-shadow(0 7px 0 #14154555); }
 .vt-kj .kuji-card.reveal .kj-art > .kj-art-fan { scale: 1.42; }
-.kuji-card :is(.kuji-first-s, .kuji-first-b) { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .65em; }
+.kuji-card :is(.kuji-first-s, .kuji-first-a, .kuji-first-b) { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .65em; }
 .kuji-card .kuji-first-b > * { white-space: nowrap; }
-.vt-kj .kuji-card:not(.kuji-short) .kuji-hidane:is(.kuji-first-s, .kuji-first-b) {
+.vt-kj .kuji-card:not(.kuji-short) .kuji-hidane:is(.kuji-first-s, .kuji-first-a, .kuji-first-b) {
   justify-content: center; color: #ffe19c; border: 2px solid #dca95d; background: #392139;
   padding: .35em .7em; border-radius: .5em; font-weight: 900;
 }
-.vt-kj :is(.kuji-first-s, .kuji-first-b) b { color: #fff3d9; }
+.vt-kj :is(.kuji-first-s, .kuji-first-a, .kuji-first-b) b { color: #fff3d9; }
+.kuji-card .kuji-first-a svg { display: block; width: 6.5em; }
 .kuji-card .kuji-first-s img { width: 2.2em; height: 1.8em; object-fit: contain; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-first-s { column-gap: .4em; }
 .vt-kj .kuji-short .kuji-first-s { text-wrap: balance; line-height: 1.15; }
@@ -516,7 +517,9 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-multi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
 .vt-kj .kuji-multi-cards > .kuji-card.kuji-short:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* ラストワン込みの6段目は横長の1枚。品名の長い景品と重複が並んでも、下の操作を押せるようにする。 */
-.vt-kj .kuji-multi-cards[data-n="11"] { row-gap: 8px; }
+.kuji-overlay.vt-kj.kuji-multi:has(.kuji-multi-cards[data-n="11"]) { padding-block: 14px; }
+.vt-kj .kuji-multi-cards[data-n="11"] { row-gap: 8px; margin-bottom: 12px; }
+.vt-kj .kuji-multi-cards[data-n="11"] .kuji-short .kj-body { gap: 2px; padding-block: 4px; }
 .vt-kj .kuji-multi-cards[data-n="11"] > .kuji-short:last-child { min-height: 124px; }
 .vt-kj .kuji-card.kuji-short {
   min-height: 152px; display: grid; grid-template-columns: 98px minmax(0, 1fr); align-items: center; text-align: left;

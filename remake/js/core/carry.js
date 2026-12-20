@@ -574,6 +574,7 @@ export const FLAG_EXACT_RULES = [
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
+  ["_kuji_tool_skins", "unlock"], // A賞で入手した色とホース・トングの着せ替え。
   ["_kumicho_sento_introduced", "person"],
   ["_kumicho_zero_steam", "person"],
   ["_last_night", "progression"],

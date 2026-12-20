@@ -1,4 +1,6 @@
 // 寝る前の台だけに、窓・ランプの映り込みと一口の反応を重ねる。
+import { colorHose } from "./craft/hose.js";
+
 // Blender の正面図（高さ1000）の水面の中心、管先、水面の半径、左端のホースの高さと太さ。
 const GLASS = {
   home_rig_set: [767, 803, 118, 923, 34],
@@ -34,10 +36,12 @@ function layMat(rig, id) {
     </g>`);
 }
 
-export function lightHomeRig(rig, held) {
+export function lightHomeRig(rig, held, hose) {
   const head = rig.querySelector('image[data-slot="hms"]');
   if (!head) return;
   const model = rig.dataset.homeRig;
+  const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[model] || model;
+  colorHose(rig.querySelector("image[data-held]"), stem, hose, held);
   const [surface, tip, radius] = GLASS[model] || GLASS.stand_custom;
   const center = rig.viewBox.baseVal.width / 2;
   // 縦の画面と会話の背景は切替時に共存する。塗りの参照先を分ける。
@@ -94,7 +98,7 @@ export function lightHomeRig(rig, held) {
 }
 
 // 手持ち版の画像の左端から手前へ。ホースの太さを1として、机から垂れる曲線を描く。
-function extendHose(rig, tabletop) {
+function extendHose(rig, tabletop, hose) {
   const [, , , center, diameter] = GLASS[rig.dataset.homeRig] || GLASS.stand_custom;
   const box = rig.viewBox.baseVal;
   const unit = rig.width.baseVal.value / box.width;
@@ -104,19 +108,20 @@ function extendHose(rig, tabletop) {
     <g transform="translate(${x} ${y}) scale(${unit * diameter})" fill="none">
       <defs>
         <linearGradient id="vth-hose" x1="1" x2="0">
-          <stop stop-color="${tabletop ? "#534941" : "#323342"}"/>
-          <stop offset=".45" stop-color="#27222d"/><stop offset="1" stop-color="#121325"/>
+          <stop stop-color="${hose?.base || (tabletop ? "#534941" : "#323342")}"/>
+          <stop offset=".45" stop-color="${hose?.base || "#27222d"}"/>
+          <stop offset="1" stop-color="${hose?.dark || "#121325"}"/>
         </linearGradient>
       </defs>
       <path d="${path}" transform="translate(0 .26)" stroke="#130b2080" stroke-width="1.22"/>
       <path d="${path}" stroke="url(#vth-hose)" stroke-width="1.04"/>
-      <path d="${path}" transform="translate(-.08 -.32)" stroke="#ffdbad35" stroke-width=".1"/>
+      <path d="${path}" transform="translate(-.08 -.32)" stroke="${hose?.light || "#ffdbad35"}" stroke-width=".1"/>
       <path d="${path}" transform="translate(.08 .32)" stroke="#080c183a" stroke-width=".2"/>
     </g>`);
 }
 
 // 台を右、煙が抜ける窓を正面に収める。
-export function frameHeldRig(rig, host) {
+export function frameHeldRig(rig, host, hose) {
   const art = rig.ownerSVGElement;
   const tabletop = rig.dataset.homeRig === "home_rig_set";
   const height = tabletop ? 478 : art.viewBox.baseVal.height * 1.12;
@@ -126,5 +131,5 @@ export function frameHeldRig(rig, host) {
   const left = rig.x.baseVal.value + half - axis;
   const bottom = rig.y.baseVal.value + rig.height.baseVal.value;
   art.setAttribute("viewBox", `${left} ${bottom - height * (tabletop ? .725 : .765)} ${width} ${height}`);
-  extendHose(rig, tabletop);
+  extendHose(rig, tabletop, hose);
 }

@@ -2081,6 +2081,46 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-system > .rs-btn.s-primary { color: #fff; border-color: var(--r-lilac); background: var(--r-lilac); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-system > .rs-btn[disabled] { color: var(--r-dim); border-color: var(--r-line); background: var(--r-deep); box-shadow: none; }
+/* 道具の色見本。右に実際の仕上げ、下に所持色を並べる。 */
+.vt-shell[data-sheet="menu"] .vt-skins {
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--r-line);
+  font: 700 max(14px, 1.55 * var(--u))/1.35 var(--gothic);
+  color: var(--menu-ink);
+}
+.vt-skins-head, .vt-skin-sample { display: flex; align-items: center; gap: 8px; }
+.vt-skins-head { justify-content: space-between; font-size: 13px; }
+.vt-skins-head b {
+  background: var(--menu-ink); color: #fff; clip-path: var(--menu-cut);
+  padding: .12em 1.25em .14em .85em; font-size: 16px;
+}
+.vt-skin-row { margin-top: 8px; }
+.vt-skin-sample {
+  background: var(--menu-mark), linear-gradient(113deg, #fffefa 46%, var(--wash) 46.3%);
+  padding: 3px 4%; border-block: 1px solid var(--r-line);
+}
+.vt-skin-sample span { color: var(--violet); }
+.vt-skin-art { width: 48%; max-width: 150px; margin-left: auto; }
+.vt-skin-art svg { display: block; width: 100%; filter: drop-shadow(0 2px white) drop-shadow(0 2px #3218593b); }
+.vt-skin-options { display: flex; gap: 3px; margin-top: 5px; }
+.vt-skin-options .vt-skin-option {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 3px;
+  flex: 0 1 52px; min-width: 0; min-height: 51px; padding: 2px 0;
+  color: inherit; background: transparent; border: 2px solid transparent; border-radius: 5px;
+  font: inherit; font-size: 12px;
+}
+.vt-skin-option i {
+  width: 24px; height: 22px; border-radius: 50%;
+  background: radial-gradient(ellipse at 33% 25%, white 5%, var(--light) 8%, var(--base) 34%, var(--dark) 73%, var(--light) 92%);
+  box-shadow: inset 0 0 0 1px #21184044, 0 2px 2px #29105025;
+}
+.vt-skin-options .vt-skin-option:focus-visible { outline: 2px solid var(--violet); }
+.vt-skin-options .vt-skin-option[aria-pressed="true"] { border-color: var(--menu-ink); background: var(--highlight); }
+.vt-skin-options .vt-skin-option[aria-pressed="true"]::after {
+  content: ""; position: absolute; top: 1px; right: 1px; width: 8px; height: 4px;
+  border: solid var(--menu-ink); border-width: 0 0 3px 3px; transform: rotate(-45deg);
+}
 /* 本文でも見出しの斜めの紙と、操作の目印の黄を繰り返す。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host {
   & .s-dm-card-head .s-dm-strong, & .s-dm-heading .rs-h {
