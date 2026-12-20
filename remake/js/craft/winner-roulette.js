@@ -1,17 +1,31 @@
 // パッキーが勝者を発表する演出だけ。得票・順位・乱数の種・試合の進行には触れない。
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { SE } from "../core/audio.js";
 import { showScreen } from "../core/ui.js";
 import { showMode, showConfetti, crestSvg } from "./tournament-show.js";
 
 const INKS = ["#8026b4", "#136690", "#ad3658", "#226447"];
+// ルーレット専用の絵は出場者IDで引く。パッキーは従来の顔のまま。
+const PIXEL_FACES = new Set([
+  "hajime", "naru", "adam", "minto", "ageha", "kumicho", "kuraudo",
+  "ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal",
+]);
 
 function face(id, name) {
-  const src = faceIconUrl(id);
+  const fallback = faceIconUrl(id);
+  const pixel = PIXEL_FACES.has(id);
+  const src = pixel ? imgFileUrl(`ui/winner-roulette/${id}.png`) : fallback;
   const icon = el("span.rf-face", [el("b", { text: Array.from(name)[0] })]);
-  if (src) icon.append(el("img", { src, alt: "", draggable: "false",
-    onerror: e => { e.currentTarget.hidden = true; } }));
+  if (src) icon.append(el(pixel ? "img.rf-pixel" : "img", { src, alt: "", draggable: "false",
+    onerror: e => {
+      const image = e.currentTarget;
+      if (fallback && image.classList.contains("rf-pixel")) {
+        image.classList.remove("rf-pixel");
+        image.src = fallback;
+      } else image.hidden = true;
+    } }));
   return icon;
 }
 
