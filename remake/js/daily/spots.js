@@ -16,8 +16,7 @@ import { cinemaDiscovered, cinemaIntroductionDue } from "../core/cinema-discover
 import { afterStory, questionVisitDue, playQuestionVisit, finaleAtVisit, playFinale } from "./bonds.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 import { installReel } from "./reel.js";
-import { gainCard, toast } from "../core/ui.js";
-import { cafeIdeaDue, pickCafeIdea, ideaDialogue, markCafeIdea } from "./cafe-ideas.js";
+import { gainCard } from "../core/ui.js";
 import { syncMintoKnowledge } from "../core/story-knowledge.js";
 import { meetHiyoriAtTonari, hiyoriShopEncounterDue, hiyoriAtTonari, hiyoriMintoRestSeatDue } from "./hiyori.js";
 import { tsumugiAtTonari } from "./tsumugi-schedule.js";
@@ -74,16 +73,17 @@ export const SPOTS = [
     desc: "SNSで人気の、コンカフェ風の店。", stamina: -16 },
   { id: "shop", kind: "shop", label: "Dr.fookah", area: "ショップ", x: 36, y: 30, theme: "shop", glyph: "卸",
     desc: "1階で買い物。夜は2階で相談できる。" },
-  { id: "cafe", kind: "spot", label: "喫茶こはく", area: "繁華街", x: 72, y: 45, theme: "cafe", glyph: "珈", cost: 800, requiresMet: "naru", stat: "sense", stamina: -4,
+  { id: "cafe", kind: "spot", label: "喫茶こはく", area: "繁華街", x: 72, y: 45, theme: "cafe", glyph: "珈", cost: 800, requiresMet: "naru", stat: "sense", stamina: 30,
     first: "ch1_cafe_visit", bg: "bg_cafe",
     pool: ["cafe_herb_tea", "cafe_baked", "cafe_counter_watch", "cafe_terrace", "cafe_record", "cafe_crowd", "cafe_cold_brew", "cafe_naru_break", "cafe_master_quiz"],
-    openSlots: [0], desc: "なる行きつけの喫茶。昼だけ開く。" },
-  { id: "kannon", kind: "spot", label: "観音堂", area: "古町", x: 18, y: 57, theme: "park", glyph: "観", requiresMet: "adam", stat: "guts", stamina: -4,
-    get boardOnly() { return growthEnabled(); }, // 盤モードでは入ってから盤か通常訪問かを選ぶ
+    openSlots: [0], desc: "なる行きつけの喫茶。昼に一息ついて体力を30回復する。" },
+  { id: "kannon", kind: "spot", label: "観音堂", area: "古町", x: 18, y: 57, theme: "park", glyph: "観", requiresMet: "adam", stat: "guts",
+    get boardOnly() { return growthEnabled(); }, // 盤と境内の小話はどちらも時間を使わない
+    get stamina() { return this.boardOnly ? 0 : -4; },
     first: "ch1_kannon_visit", bg: "bg_kannon_day",
     pool: ["kannon_cat", "kannon_pigeons", "kannon_sweep", "kannon_incense", "kannon_steps", "kannon_banners", "kannon_adam", "kannon_oldman"],
     nightPool: ["venue_kannon_night", "venue_kannon_night_c", "venue_kannon_night_b", "venue_kannon_night_d"],
-    desc: "心得の盤を開くか、境内で過ごせる。" },
+    desc: "心得の盤に火種を灯せる。境内では小話も読める。" },
   { id: "choizap", kind: "spot", label: "サクッとジム", area: "ジム", x: 20, y: 24, theme: "gym", glyph: "筋", requiresMet: "minto", stat: "charm", stamina: -8,
     first: "ch1_choizap_first", bg: "bg_choizap",
     pool: ["choizap_lesson", "choizap_scenery", "choizap_mirror", "choizap_dumbbell", "choizap_stretch", "choizap_posture", "choizap_oldman", "choizap_minto"],
@@ -845,7 +845,7 @@ export async function visitSpot(spot) {
   // 第2章の雨の日は、引いた回をその章の雨の台本に差し替えて一度だけ読む（#3097 PR-B）。夜の束の施設は昼だけ。
   // 巡回は引いた回を読んだものとして進め、経験値も引いた回の鍵で数える（差し替えた台本の ID では増やさない）。
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
-  const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
+  const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: !spot.boardOnly, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
   // 入会を見送った時はトレーニングしていない。体力・訪問記録・行動枠・経験値を精算せず地図へ戻る。
   if (spot.id === "choizap" && !owner.flags._gym_member) return false;
@@ -860,20 +860,7 @@ export async function visitSpot(spot) {
     state.flags._c_station_registered = true;
     await installReel();
   }
-  // キャラとの会話があった来店には重ねない（くつろいだ静かな来店だけ）
-  if (spot.id === "cafe" && !encounter) await maybeCafeIdea(spot, n);
-  earnStat(spot.stat, 4);
-}
-
-/** 喫茶こはくのおまけ: くつろいでいると、たまに配合を思いつく（ライバルの話の想起／自分のひらめき） */
-async function maybeCafeIdea(spot, visit) {
-  const pick = pickCafeIdea(state, DB.recipes || [], { rainy: isRainy() });
-  if (!pick || !cafeIdeaDue(state, visit)) return;
-  const owner = state;
-  await play(ideaDialogue(pick), { bg: bgRef(spot.bg), growthScene: true });
-  if (state !== owner) return;
-  const combo = markCafeIdea(state, pick, DB.flavors || []);
-  toast(`📝 試したい配合をメモした ──「${combo}」（配合の画面でひらめきに出る）`, { kind: "good", se: "page" });
+  if (!spot.boardOnly) earnStat(spot.stat, 4);
 }
 
 /** 家で休む小品（SPV03）。順番に読み、雨の日は雨の回。体調を崩した日の「残りを全部休む」は別の一本（remake_rest_day）。 */

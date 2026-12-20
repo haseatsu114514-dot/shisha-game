@@ -1,8 +1,6 @@
 // ライバルとの1対1のシーシャバトルの本体（Issue #5239）。地図のVSの入口（daily/battle-trial.js）から呼ばれる。
 // 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 常連3人による投票。第1章の本編勝負の採点は変えない。
-// 勝敗の扱いはオーナー決定（#5239）:
-// - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
-//   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
+// - 勝つと経験値をもらい、心得の盤のライバルマスを解放する。勝った相手との再戦は次の周回から。
 // - 同票は決選で決着。負けは記録も消費もなく、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
@@ -12,6 +10,7 @@ import { clamp } from "../core/util.js";
 import { gainExp } from "../core/growth.js";
 import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
+import { battleBeatenThisCycle } from "./battle-trial.js";
 import { craftTest } from "../craft/test-controls.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
@@ -57,9 +56,9 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   return { ...vote, score, baseline, failed: false };
 }
 
-/** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
+/** 相手ごとに初勝利とその章を記録する。次の周回では両方ともリセットする。 */
 export function recordBattleWin(s, who) {
-  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who)) return false;
+  if (!s || !Object.hasOwn(RIVAL_BATTLE_BASE, who) || battleBeatenThisCycle(s, who)) return false;
   s.flags ||= {};
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
@@ -176,7 +175,7 @@ export function rivalBattleResultLines(who, result, s = state) {
  */
 export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) {
   const owner = state;
-  if (!owner || rivalBaseline(who, owner) == null) return null;
+  if (!owner || rivalBaseline(who, owner) == null || battleBeatenThisCycle(owner, who)) return null;
   const chapter = owner.chapter, day = owner.day, slot = owner.slot;
   const current = () => state === owner && owner.chapter === chapter && owner.day === day && owner.slot === slot && (!isCurrent || isCurrent());
   const { playDuel, playDuelResult } = await import("../chapters/battle-versus.js");
@@ -204,8 +203,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
       failed: match.failed, runoff: !!match.runoff, health: cs.condition.health });
   }
   let earned = 0;
-  if (match.result === "win") {
-    recordBattleWin(owner, who);
+  if (match.result === "win" && recordBattleWin(owner, who)) {
     earned = gainExp(RIVAL_BATTLE_EXP, { key: "rival_battle", tag: "バトル勝利" });
   }
   save();

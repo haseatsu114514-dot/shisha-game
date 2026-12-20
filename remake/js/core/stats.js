@@ -538,7 +538,7 @@ export function trainAtGym(value = state) {
   return after - before;
 }
 
-/** 運動の後の知らせ（体が整った知らせとは別の札）。上がらなかった時は空。上限に届いた回は「ジムではここまで」と添える。 */
+/** 運動の後の知らせ。上がらなかった時は空。上限に届いた回は「ジムではここまで」と添える。 */
 export const gymLiftText = (gained, value = state) => gained > 0
   ? `体力の上限+${gained}${gymStaminaBonus(value) >= GYM_STAMINA_MAX ? "（ジムではここまで）" : ""}` : "";
 

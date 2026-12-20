@@ -24,7 +24,7 @@ import { craftPrepDue, offerCraftPrep } from "./ch2-craft-prep.js";
 import { agehaStoryScene, agehaLaterScene, AGEHA_BADDAY, AGEHA_LATER_SCENES, chapterTwoDaySceneDue, strawberryTrialReady, syncAgehaVibes } from "./ch2-story-data.js";
 import { CH2_VISIT_STORIES, ch2VisitDone, ch2VisitReady } from "../core/affinity-stages.js";
 import { BOND_QUESTIONS, BOND_FINALES, playQuestionVisit, questionVisitDue, finaleAtVisit, playFinale } from "../daily/bonds.js";
-import { consultLessons, gainExp } from "../core/growth.js";
+import { consultLessons } from "../core/growth.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { kuraudoStickerDue, ryujiShopClosedForMelty, RYUJI_CLOSED_WEEKDAY } from "../core/ryuji-visit.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
@@ -225,7 +225,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const outing = knownCityOutings(state).find(item => item.id === spot.id && item.kind === "outing");
   if (outing) {
     if (spendableMoney(state) < outing.cost) return { used: false, exerted: false };
-    const playOuting = id => play(id, { bg: DB.dialogues[id]?.metadata?.bg || outing.previewUrl || MAP[timeOfDay()], growthScene: !outing.exp });
+    const playOuting = id => play(id, { bg: DB.dialogues[id]?.metadata?.bg || outing.previewUrl || MAP[timeOfDay()], growthScene: true });
     // 通いの続き（chapters/visit-chains.js・#3097）の段があれば、再訪の会話の代わりに読む（巡回は進めない）。代金・体力・能力はいつもの来店と同じ
     const chain = await chainVisitDue(outing.id);
     if (state !== owner) return { used: false, exerted: false };
@@ -239,7 +239,6 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
     }
     addMoney(-outing.cost, { shishaShop: outing.id === "ch2_c_station" }); addStamina(outing.stamina);
     if (outing.stat) earnStat(outing.stat, 2);
-    if (outing.exp) gainExp(outing.exp, { key: outing.id, tag: "入浴" });
     if (!chain) recordOutingVisit(state.flags, outing);
     return { used: true, exerted: outing.stamina < 0 };
   }

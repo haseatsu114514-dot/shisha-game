@@ -172,7 +172,8 @@ for (const path of ["remake/js/craft/steps.js", "remake/js/daily/home-shisha.js"
   await toastSe(path, "黄金比！", "twinkle");
 }
 assert.match(await read("remake/js/craft/steps.js"), /cs\.mode === "tournament" && !tasteDistant\(state\) \? discoverRecipe\(/, "steps.js: レシピ帳に載せるのは大会の制作だけ");
-await toastSe("remake/js/daily/spots.js", "試したい配合をメモした", "page");
+// こはくでの配合のひらめきは廃止。会話で取ったメモの音は引き続き下で確認する。
+assert.doesNotMatch(await read("remake/js/daily/spots.js"), /試したい配合をメモした|maybeCafeIdea/, "施設では配合の通知を出さない");
 await toastSe("remake/js/vn/engine.js", "メモした", "page");
 await toastSe("remake/js/daily/shop.js", "限定フレーバー", "get");
 await toastSe("remake/js/chapters/ch5-catering.js", "くじ券を", "get");

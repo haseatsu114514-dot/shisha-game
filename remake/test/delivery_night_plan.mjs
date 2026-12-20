@@ -55,7 +55,7 @@ const overrides = {
   spendableMoney: () => state.money,
   addMoney: n => state.money += n, addStamina: n => state.stamina = Math.max(0, Math.min(100, state.stamina + n)),
   staminaAfter: n => Math.max(0, state.stamina + n), coldRisk: ratio => ratio <= .25,
-  catchesCold: () => { coldDraws++; return false; }, fitActive: () => false,
+  catchesCold: () => { coldDraws++; return false; },
   modal: async options => { calls.push({ type: 'stamina-warning', options: options.options }); return options.options[0].value; },
   rescheduleInvitation: (inv, note) => { calls.push({ type: 'rescheduled', note }); state.pendingInvite = null; },
   conditionForRatio: () => ({ health: 'green' }),

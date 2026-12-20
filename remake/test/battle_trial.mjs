@@ -66,7 +66,7 @@ for (const [chapter, spot] of [[4, "ch4_dubai_festa"], [5, "ch5_dubai_taiyo"]]) 
   s.flags._battle_chapter_wins = { da_silva: 4 };
   assert.equal(entry(s, pin(spot, { people: [taiyo] })), null);
   assert.equal(M.battleUnlocked(s, "da_silva"), false);
-  assert.equal(M.battleBeatenThisChapter(s, "da_silva"), false);
+  assert.equal(M.battleBeatenThisCycle(s, "da_silva"), false);
   assert.equal(entry(s, pin(spot, { people: [taiyo, { id: "sheikh" }] })).charId, "sheikh");
 }
 const adam = entry(save({ promised: ["adam"] }), pin("adam"));
@@ -110,17 +110,53 @@ for (const routeVersion of [1, 3]) {
   assert.equal(shut.reason, "本日臨時休業");
 }
 
-// 勝つと、その章ではその相手に再挑戦できない（第5章は消費しない）
+// 勝利の印と勝った章のどちらだけが残っていても、同じ周回では再戦できない。
 {
-  const beaten = save({ flags: { ...introduced, _battle_chapter_wins: { naru: 1 } } });
-  const locked = entry(beaten, pin("naru"));
-  assert.deepEqual({ enabled: locked.enabled, reason: locked.reason }, { enabled: false, reason: "この章では勝負済み" });
-  assert.equal(M.battleBeatenThisChapter(beaten, "naru"), true);
-  assert.equal(M.battleBeatenThisChapter({ ...beaten, chapter: 2 }, "naru"), false, "次の章ではまた挑める");
+  const { battleWon } = await import("../js/core/growth-board.js");
+  for (const wins of [{ _battle_chapter_wins: { naru: 1 } }, { _battle_wins: { naru: true } }]) {
+    for (const chapter of [1, 2, 3, 4, 5]) {
+      const beaten = save({ chapter, flags: { ...introduced, ...wins } });
+      const locked = entry(beaten, pin("naru"));
+      assert.deepEqual({ enabled: locked.enabled, reason: locked.reason }, { enabled: false, reason: "勝利済み" });
+      assert.equal(M.battleBeatenThisCycle(beaten, "naru"), true);
+      assert.equal(battleWon("naru", beaten), true, "再戦できない相手の盤の錠も開いている");
+    }
+  }
+  for (const bad of [false, true, 0, -1, 2.5, 6, "1"]) {
+    assert.equal(M.battleBeatenThisCycle(save({ flags: { _battle_chapter_wins: { naru: bad } } }), "naru"), false);
+  }
   const ch5 = save({ chapter: 5, flags: { ...introduced, _battle_chapter_wins: { naru: 5 } } });
-  assert.equal(M.battleBeatenThisChapter(ch5, "naru"), false, "第5章は勝っても消費しない");
-  assert.equal(entry(ch5, pin("naru")).enabled, true);
+  assert.equal(M.battleBeatenThisCycle(ch5, "naru"), true, "第5章で初めて勝った相手も同じ");
+  assert.equal(entry(ch5, pin("naru")).enabled, false);
   assert.equal(entry(save({ flags: { ...introduced, _battle_chapter_wins: { adam: 1 } }, promised: ["naru", "adam"] }), pin("naru")).enabled, true, "ほかの相手の勝利は響かない");
+}
+
+// 居合わせた人に勝っていても、同じ場所の別の相手には申し込める。
+{
+  const s = save({ chapter: 5, flags: { _battle_wins: { steve: true } } });
+  s.met = { steve: true, volk: true };
+  const steve = { role: "guest", id: "steve" }, volk = { role: "guest", id: "volk" };
+  assert.equal(entry(s, pin("encounter", { people: [steve] })).enabled, false);
+  assert.equal(entry(s, pin("encounter", { people: [steve, volk] })).charId, "volk");
+  assert.equal(entry(s, pin("naru", { people: [steve, ...pin("naru").people] })).charId, "naru");
+}
+
+// 保存・再開でも勝利は残り、面識や約束を結び直す次の周回でのみリセット。
+{
+  const { buildCarryPackage } = await import("../js/core/carry.js");
+  const { startNextCycle } = await import("../js/core/cycle-start.js");
+  const previous = core.newGame();
+  previous.chapter = 5;
+  Object.assign(previous.flags, { _battle_wins: { naru: true }, _battle_chapter_wins: { naru: 1 }, _battle_promises: { naru: true } });
+  core.save();
+  const loaded = core.load();
+  assert.equal(entry(loaded, pin("naru")).enabled, false);
+  const next = startNextCycle(buildCarryPackage(loaded));
+  assert.equal(next.flags._battle_wins, undefined);
+  assert.equal(next.flags._battle_chapter_wins, undefined);
+  assert.equal(entry(next, pin("naru")), null);
+  Object.assign(next.flags, introduced, { _battle_promises: { naru: true } });
+  assert.equal(entry(next, pin("naru")).enabled, true);
 }
 
 // NEW の印は、一度押したら消える（保存は変えない）

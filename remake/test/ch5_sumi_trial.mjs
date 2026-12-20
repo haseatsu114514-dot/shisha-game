@@ -168,7 +168,11 @@ assert.equal(sumiTrialResult({ ...cup({ heat: 85, steam: 90, pull: 88 }), holes:
 // 5. 画面と制作の接続（ch5-daily.js）: 試作の会話の続きを先に、作業台はその後、いつもの tonari の場面より前
 {
   const daily = read("../js/chapters/ch5-daily.js");
-  const tonari = daily.slice(daily.indexOf('if (spot.id === "tonari")'));
+  // 地図の予告も dueTonariScene() を呼ぶため、実際の入店処理の中だけで順序を見る。
+  const perform = daily.match(/^async function performChapterFiveSpot\([\s\S]*?^\}/m)?.[0];
+  assert(perform, "第5章の訪問処理が見つからない");
+  const tonari = perform.match(/^  if \(spot\.id === "tonari"\) \{[\s\S]*?^  \}/m)?.[0];
+  assert(tonari, "第5章の tonari 入店処理が見つからない");
   const order = ["chapterFivePrepPending(state)", "offerSumiTrial(io, options)", "dueTonariScene()"].map(text => tonari.indexOf(text));
   assert(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `tonari order ${order}`);
   const offer = daily.slice(daily.indexOf("async function offerSumiTrial"), daily.indexOf("async function runPrep"));
