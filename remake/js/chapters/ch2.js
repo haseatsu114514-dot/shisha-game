@@ -245,18 +245,21 @@ async function visit(stop) {
   const owner = session;
   const delivering = deliveryPending(state, stop.id);
   const deliveryRoom = delivering ? ROOMS[stop.id] : undefined;
+  const greeting = `ch2_city_${stop.id}`;
+  // 侠煙堂は雑居ビルの踊り場で挨拶を交わし、暖簾をくぐってから応接室に入る。
+  const entrance = bgUrl(DB.dialogues[greeting]?.metadata?.bg);
   if (delivering) {
-    const ready = await withScenePreparation(imageReady(deliveryRoom, 15000));
+    const images = entrance ? [entrance, deliveryRoom] : [deliveryRoom];
+    const ready = await withScenePreparation(Promise.all(images.map(url => imageReady(url, 15000))));
     if (!current(owner)) return;
-    if (!ready) { renderStop(stop, true); return; }
+    if (!ready.every(Boolean)) { renderStop(stop, true); return; }
   }
   const tracked = DELIVERY_STOPS.includes(stop.id);
   // 顔合わせ挨拶。初対面なら台詞中で名乗り（set_flag _met_）、面識済みなら短い再会。
   // 完読まで面識を確定しない（SKIP/LOAD/中断で面識だけ先に付くのを防ぐ）。
   const restore = tracked ? snapshotDeliveryIdentity(state, stop.id) : null;
-  const greeting = `ch2_city_${stop.id}`;
   // 配達では、地図から店の入口へ移ってから最初の挨拶を読む（第1章の配達と同じ流れ）。
-  if (!await scene(greeting, deliveryRoom, delivering ? greetingWithoutFarewell(greeting) : greeting, delivering ? stop : null)) { restore?.(); return; }
+  if (!await scene(greeting, entrance || deliveryRoom, delivering ? greetingWithoutFarewell(greeting) : greeting, delivering ? stop : null)) { restore?.(); return; }
   // 完読したので面識と名前表示を確定する（台詞の set_flag が失われても整合させる保険・idempotent）。
   if (tracked) confirmDeliveryIdentity(state, stop.id);
   recordCityVisit(state, stop.id); save();
@@ -265,7 +268,7 @@ async function visit(stop) {
     if (!current(owner)) return;
     state.flags._ch2_rules_read = true; save();
   }
-  // 挨拶から受け渡し、店内の会話まで同じ背景で続ける。
+  // 受け渡しから店内の会話までは同じ室内の背景で続ける。
   // 街の遊び場の紹介（ボドゲカフェ・水族館・銭湯）は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（VOL13・ch2-preparation.js）。
   if (delivering) {
     if (!await scene(`remake_ch2_delivery_${stop.id}`, deliveryRoom)) return;
@@ -286,7 +289,7 @@ function renderStop(stop, failed = false) {
   session.scene = "stop";
   showHud(false);
   const title = stop.sceneLabel || stop.name;
-  const lead = failed ? "室内を読み込めませんでした。再読み込みするか、地図へ戻れます。" : "少し中を見せてもらうか、次の場所へ向かおう。";
+  const lead = failed ? "店の背景を読み込めませんでした。再読み込みするか、地図へ戻れます。" : "少し中を見せてもらうか、次の場所へ向かおう。";
   const inside = async () => {
     if (delivering) return visit(stop);
     const owner = session;
@@ -299,7 +302,7 @@ function renderStop(stop, failed = false) {
     if (await mapBackground()) renderMap();
   };
   const back = async () => { if (await mapBackground()) renderMap(); };
-  const label = failed ? "室内を再読み込み" : "店内をのぞく";
+  const label = failed ? "背景を再読み込み" : "店内をのぞく";
   const dataset = { test: test("stop"), stop: stop.id };
   if (portraitOnly()) {
     const owner = session;

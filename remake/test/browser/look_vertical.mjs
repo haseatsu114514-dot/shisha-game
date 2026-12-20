@@ -3249,6 +3249,48 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => !document.querySelector("#vn .vn-choices.show"));
   }, { ...TALL, pageEntry: entry });
 
+  await check("menu-board-shortcut", async page => {
+    await setupDaily(page);
+    const shortcut = page.locator(t("sheet-menu-board"));
+    await page.locator(t("vt-chip-menu")).tap();
+    await page.locator(t("sheet-menu-cover")).waitFor();
+    assert.equal(await shortcut.count(), 0, "観音堂の初回案内を飛ばさない");
+    await pressA(page);
+    await waitScene(page, "map");
+    const before = await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const growth = await import("./js/core/growth.js");
+      state.flags._kannon_growth_intro_done = true;
+      growth.giveColored(growth.ensureGrowth(state), "any", 1);
+      return [state.day, state.slot, state.stamina];
+    });
+    await page.locator(t("vt-chip-menu")).tap();
+    await shortcut.waitFor();
+    assert.match(await shortcut.textContent(), /心得の盤\s*火種合計\s*1/);
+    const box = await shortcut.boundingBox(), menu = await page.locator(".vt-sheet-host").boundingBox();
+    assert(box.height >= 44 && box.y >= menu.y && box.y + box.height <= menu.y + menu.height, "手帳の最初の画面から盤を開ける");
+    await shortcut.tap();
+    const back = page.locator(t("vt-board-close"));
+    await page.locator(t("vt-board-primary")).tap();
+    await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
+    const saved = await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).peekSave();
+      return { time: [s.day, s.slot, s.stamina], nodes: s.growth.nodes, fire: s.growth.hidane.any };
+    });
+    assert.deepEqual(saved, { time: before, nodes: ["B1"], fire: 0 }, "時間と体力を使わず火種1つで灯し、すぐ保存する");
+    await page.locator(t("vt-board-tab-sense")).tap();
+    assert.equal(await back.getAttribute("aria-label"), "手帳へ");
+    await back.tap();
+    await shortcut.waitFor();
+    assert.match(await shortcut.textContent(), /火種合計\s*0/, "手帳に戻ると残数が更新される");
+    await shortcut.tap();
+    await page.locator('.vb-node[data-id="B1"][data-status="unlocked"]').waitFor();
+    await back.tap();
+    await shortcut.waitFor();
+    await pressA(page);
+    await waitScene(page, "map");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("menu-relationship-and-board-return", async page => {
     await setupDaily(page);
     await page.evaluate(async () => {
@@ -3292,13 +3334,18 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#fx > .gboard").count(), direct ? 0 : 1);
     assert(await page.evaluate(() => !!window.boardControl()));
     assert.equal(await page.locator(".eb-tabs [role=tab]").count(), 3);
-    for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
+    for (const selector of [".vb-fire img", ".vb-node.skill .vb-ico"]) {
       const icons = page.locator(selector);
       assert(await icons.count(), selector);
       for (const icon of await icons.all()) {
         await icon.waitFor({ state: "visible" });
         assert(await icon.evaluate(img => img.naturalWidth > 0), selector);
       }
+    }
+    for (const selector of [".hub svg", ".vb-node[data-id=B1] .vb-motif", ".vb-art .vb-motif", ".vb-node.gate .vb-motif"]) {
+      const icon = page.locator(selector).first();
+      await icon.waitFor({ state: "visible" });
+      assert(await icon.evaluate(svg => svg.getBBox().width > 0 && svg.getBBox().height > 0), selector);
     }
     await assertFits(page, "board");
     assert.equal(await page.locator(".vt-shell").getAttribute("data-layout"), "full");
@@ -3358,6 +3405,7 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(pops, [], "no number floats up from a lit square");
     assert.equal(await page.locator(`.vb-node[data-id="${first}"] .vb-tag`).count(), 0, "a lit square has no number under it");
     assert.equal(await page.locator(`.vb-node[data-id="${first}"].fresh`).count(), 1, "the lit square catches fire");
+    assert.equal(await page.locator(".roads .eb-haze").count(), 1, "only the newly lit connection retains smoke");
     assert.equal(await page.locator(t("vt-board-decide")).count(), 0, "no decide button outside respec");
     // 十字キーで隣のマスへ（カーソルが動き、本編の盤でも同じマスを選ぶ）
     for (const dir of ["up", "left", "right", "down"]) {
@@ -3377,6 +3425,10 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.boardControl()?.peek().board === "sense");
     await page.locator(t("vt-board-tab-body")).tap();
     await page.waitForFunction(() => window.boardControl()?.peek().board === "body");
+    // 盤に戻って全体を見た時も、確定した道とマスの印が残る。
+    await page.locator(`.eb-map.overview .vb-node[data-id="${first}"][data-status=unlocked] em svg`).waitFor({ state: "visible" });
+    const roadWidth = (selector) => page.locator(`.roads path${selector}`).first().evaluate((el) => parseFloat(getComputedStyle(el).strokeWidth));
+    assert(await roadWidth(".lit") >= 2 * await roadWidth(":not(.lit)"), "lit roads stand out from unlit roads");
     // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
     await page.locator(t("vt-board-close")).tap();
     assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);

@@ -115,8 +115,9 @@ await suite("portrait-style", async check => {
       assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).config.portraitStyle), "new");
       const manifest = await page.evaluate(async () => (await import("./js/core/data.js")).DB.manifest.portraitVariants?.new || {});
       assert.deepEqual(manifest.tsumugi.faces, [
-        'baito_bow','baito_evil','baito_normal','baito_sad','baito_serious','baito_smile','baito_surprise','baito_yandere',
-        'bow','evil','normal','sad','serious','smile','surprise','swim_normal','swim_smile','yandere',
+        'baito_bow','baito_evil','baito_mouthsmile','baito_normal','baito_sad','baito_serious','baito_smile','baito_surprise','baito_yandere',
+        'bottom','bow','dark','evil','fake_smile','mouthsmile','normal','sad','serious','smile','surprise',
+        'swim_normal','swim_smile','vacant','vacant_smile','yandere',
       ]);
       await startScene(page);
       await page.evaluate(async () => { (await import("./js/core/state.js")).config.portraitStyle = "classic"; (await import("./js/vn/engine.js")).refreshPortraits(); });
@@ -131,7 +132,7 @@ await suite("portrait-style", async check => {
         const actual = await page.locator(portraits).evaluateAll(images => images.map(image => image.src));
         if(value === "classic") assert.deepEqual(actual, srcs);
         else if(value === "new") {
-          assert.match(actual[0], /character_variants\/new\/handdrawn\/tsumugi\/chr_tsumugi_smile/);
+          assert.match(new URL(actual[0]).pathname, /\/character_variants\/new\/tsumugi\/chr_tsumugi_smile\.webp$/);
           assert.match(actual[1], /character_variants\/new\/handdrawn\/minto\/chr_minto_normal/, "Missing new Minto serious retains the same-style normal");
         }
         assert.equal(await page.evaluate(async () => (await import("./js/core/data.js")).portraitInfo('tsumugi','smile').scale), value === 'new' ? .9 : .88);

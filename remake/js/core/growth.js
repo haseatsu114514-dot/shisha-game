@@ -864,7 +864,7 @@ export async function reflectAtSpot(spotId, options) {
 
 /**
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
- * 内省の場所から開いた時だけ灯せる。
+ * 内省の場所と地図のメニューから灯せる。場所の指定がない時は閲覧のみ。
  */
 export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
   if (!growthEnabled() || !state || state.phase === "tournament") return null;

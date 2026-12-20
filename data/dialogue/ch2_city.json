@@ -98,7 +98,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ピンクの入口。古い暖簾。黒い羽のポスター。駅ビルの青緑の看板。"
+          "text": "ピンクの入口。二階の手すりに金の「侠」。黒い羽のポスター。駅ビルの青緑の看板。"
         },
         {
           "speaker": "hajime",
@@ -428,6 +428,9 @@
     },
     {
       "dialogue_id": "ch2_city_kumicho",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_ch2_kumicho_landing.png"
+      },
       "lines": [
         {
           "type": "condition",
@@ -442,12 +445,17 @@
           {
             "speaker": "",
             "face": "",
-            "text": "駅前の大通りから、一本入った路地。「侠煙堂」の暖簾が揺れる。"
+            "text": "駅前の大通りを一本入る。雑居ビルの二階に、金の「侠」。"
           },
           {
             "speaker": "",
             "face": "",
-            "text": "入口で、色付き眼鏡の男が鉢植えを少しずつ動かしていた。"
+            "text": "外階段を上がると、「侠煙堂」の紺の暖簾が揺れた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "色付き眼鏡の男が、入口の鉢植えを少しずつ壁に寄せていた。"
           },
           {
             "speaker": "kumicho",
@@ -548,7 +556,7 @@
           {
             "speaker": "kumicho",
             "face": "normal",
-            "text": "おう、あんちゃん。ケース持った客が増えてきやしたな"
+            "text": "おう、あんちゃん。階段を上がってくる足音でわかりやしたよ"
           },
           {
             "speaker": "hajime",

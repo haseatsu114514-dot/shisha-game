@@ -92,12 +92,12 @@ function repeatScene(id) {
 }
 const descriptions = {
   ageha: "平成ギャルの店。あげはと香りの話を。",
-  kumicho: "黒革の応接室で、神崎と仕事の話をする。",
+  kumicho: "雑居ビルの2階で、神崎と仕事の話をする。",
   kuraudo: "CDとギターの店。クラウドと曲の話をする。",
 };
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
-  kumicho: "看板は煙草店。事務所のようにも見える。",
+  kumicho: "雑居ビルの2階。外階段の先に紺の暖簾が揺れる。",
   kuraudo: "V系好きが集う、CDとギターのシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
