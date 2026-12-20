@@ -5424,6 +5424,41 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: entry });
 
+  await check("ch2-elevated-map-round-trip", async (page) => {
+    await seedChapterTwoDaily(page); // DAY2・雨の昼
+    await waitScene(page, "menu", 40000);
+    await pressA(page);
+    await waitScene(page, "map", 30000);
+    const checkMap = file => page.locator(`.vt-map-img[src*="/${file}"]`).evaluate(img => img.decode());
+    const checkHome = async () => {
+      await checkMap("bg_osu_map_tall_station_rain_day.webp");
+      const position = id => page.locator(`.vt-pin[data-spot="${id}"]`).evaluate(pin => [pin.style.left, pin.style.top]);
+      assert.deepEqual(await position("station"), ["23%", "39%"], "ホームの屋根");
+      assert.deepEqual(await position("shishark"), ["48.5%", "62.5%"], "アーケード脇の店");
+    };
+    const ride = async (to, label) => {
+      await openMapList(page);
+      await page.locator(t("vt-row-station")).tap();
+      const choice = page.locator('.vt-map-actions:not([hidden]) .vt-choice[aria-current="true"]');
+      await choice.filter({ hasText: label }).waitFor();
+      await pressA(page);
+      await choice.filter({ hasText: "移動する" }).waitFor();
+      await pressA(page);
+      await page.locator(`#screen > .map:not(.done)[data-station-arrived="${to}"]`).waitFor({ state: "attached", timeout: 30000 });
+      await waitScene(page, "map", 30000);
+    };
+    await checkHome();
+    await ride("widehanga", "柚ヶ谷");
+    await checkMap("bg_widehanga_map_tall_day.webp");
+    await ride("home", "橙須");
+    await checkHome();
+    await page.locator(t("vt-chip-wide")).tap();
+    await page.locator(".vt-map.overview").waitFor();
+    await page.locator(t("vt-pin-shishark")).tap();
+    assert.equal(await page.locator("#screen > .map:not(.done)").getAttribute("data-selected-spot"), "shishark");
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 35600);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, reducedMotion: "reduce", pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   const homeScreens = [TALL.viewport, { width: 320, height: 568 }];
   const homeShot = async (page, name, width) => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/home-${name}-${width}.png`, scale: "css" });
