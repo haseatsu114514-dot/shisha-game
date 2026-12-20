@@ -164,7 +164,7 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
     const n = mixLeafCount({ mix: { [f.id]: 12 } });
     dist[n] = (dist[n] || 0) + 1;
   }
-  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 38, '4.5': 19, '5': 5 }, 'leaf-count distribution across all flavors');
+  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 37, '4.5': 17, '5': 8 }, 'leaf-count distribution across all flavors');
 }
 // 配合への適用: 最弱級（0.80）は3枚・容量7で、過吸い9回で尽きる。最強級（1.20）は5枚・容量13で16回。
 {

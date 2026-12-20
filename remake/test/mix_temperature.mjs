@@ -362,4 +362,37 @@ const mixedExpression = temperatureBands({ mix: { mint: 3, vanilla: 9 } });
 near(mixedExpression.expressionWeight, .25);
 near(temperatureFitness(mixedExpression.ideal[0], mixedExpression), 73.75);
 assert.equal(thermalBand(mixedExpression.center, mixedExpression).id, "optimal");
+
+// #5774 フレーバー選別。市販品の同用途で、全項目が同等以上かつ一項目で勝る相手を検出する。
+{
+  const { audit, applyDecisions, exportDecisions, readDecisions, market } =
+    await import("../../tools/browser/flavor-heat/model.mjs");
+  const { pairs, rows } = audit(flavors);
+  assert.deepEqual(pairs.map(p => [p.weaker.id, p.better.id, p.advantages]), [], "同じ用途の下位候補");
+  assert.equal(rows.length, 75);
+  assert(rows.find(r => r.f.id === "cool_mint").leaves > rows.find(r => r.f.id === "mint").leaves);
+  const sources = JSON.parse(fs.readFileSync(new URL("../../tools/browser/flavor-heat/sources.json", import.meta.url)));
+  for (const [id, article] of Object.entries(sources)) {
+    assert(market(DB.flavorById[id]), id);
+    assert.equal(new URL(article.url).protocol, "https:");
+    assert(article.observation && article.reason && article.source);
+    assert(["低め", "中間", "高め", "保留"].includes(article.proposal));
+  }
+  const decisions = {
+    double_apple: { choice: "高め", note: "焦げ際を残す" },
+    grapefruit: { choice: "中間", note: "" },
+    mint: { choice: "保留", note: "" },
+    vanilla: { choice: "現状維持", note: "" },
+    honey: { choice: "低め", note: "" },
+  };
+  const saved = exportDecisions(flavors, decisions);
+  assert.deepEqual(readDecisions(saved, flavors), decisions);
+  const adjusted = applyDecisions(flavors, decisions);
+  assert.deepEqual(adjusted, flavors.map(f => f.id === "grapefruit" ? { ...f, heat_tolerance: 1.05 } : f));
+  assert(audit(adjusted).pairs.some(p => p.weaker.id === "grapefruit" && p.better.id === "lemon"));
+  assert.throws(() => readDecisions(saved, adjusted), /合わない/);
+  for (const invalid of [{ id: "absal_mint" }, { choice: "任意" }, { note: 123 }]) {
+    assert.throws(() => readDecisions({ version: 1, decisions: [{ ...saved.decisions[0], ...invalid }] }, flavors));
+  }
+}
 console.log("[mix temperature] PASS: position/width independence, continuous classic/expressive curves, fixed outside slope 360 and shared visual anchors");

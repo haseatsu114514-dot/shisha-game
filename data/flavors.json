@@ -35,7 +35,7 @@
       "category": "sweet",
       "price": 1650,
       "description": "赤いくまグミのベリー系の甘酸っぱさ。",
-      "heat_tolerance": 0.95,
+      "heat_tolerance": 1.0,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -555,7 +555,7 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "mix_life": 1.1
+      "mix_life": 1.15
     },
     {
       "id": "mango",
@@ -949,8 +949,8 @@
       "category": "fruit",
       "price": 1750,
       "description": "ドバジのメロン。濃厚な甘みが煙にしっかり乗り、甘系ミックスの芯になれる。",
-      "heat_tolerance": 0.85,
-      "mix_life": 1.0,
+      "heat_tolerance": 0.8,
+      "mix_life": 1.1,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 3,
@@ -1050,7 +1050,7 @@
       "short_name": "AH クールミント",
       "category": "cooling",
       "price": 1550,
-      "description": "通常ミントよりさらに冷涼感を追求した上位ロット。清涼の刃でミックスを一気に引き締める。",
+      "description": "甘みの出るミントに対し、こちらは鋭い清涼感が持ち味。葉が長持ちし、高めの熱でミックスを引き締める。",
       "heat_tolerance": 1.25,
       "leaf": "blond",
       "stats": {
@@ -1070,7 +1070,7 @@
       "ng_flavors": [],
       "maker": "af",
       "family": "mint",
-      "mix_life": 1.06,
+      "mix_life": 1.15,
       "thermal_expression": {
         "quality": "focused",
         "low_label": "穏やかな清涼感",
@@ -1958,7 +1958,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのヘーゼルナッツ。ナッツの香ばしさとほのかな甘みが、ミックスに落ち着きを足す。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 1.05,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -2102,7 +2102,7 @@
       "category": "floral",
       "price": 1750,
       "description": "アフサールのアールグレイ。ベルガモットの柑橘香と紅茶の渋みが調和した、落ち着きのある一台。ナイトサイドの試作品とは別のアプローチで、伝統的な茶葉感を前面に出している。",
-      "heat_tolerance": 1.05,
+      "heat_tolerance": 0.95,
       "leaf": "blond",
       "stats": {
         "heat_resistance": 4,
@@ -2216,7 +2216,7 @@
       "category": "fruit",
       "price": 1550,
       "description": "アルファーヘブンのグレープフルーツ。皮のほろ苦さと酸味で、甘い葉の後味を軽くする。",
-      "heat_tolerance": 1.05,
+      "heat_tolerance": 1.2,
       "chapter_min": 1,
       "leaf": "blond",
       "stats": {
@@ -2291,7 +2291,7 @@
       },
       "ng_flavors": [],
       "maker": "dobaj",
-      "mix_life": 1.05
+      "mix_life": 1.15
     },
     {
       "id": "cherry",
@@ -2384,7 +2384,7 @@
       "category": "sweet",
       "price": 1750,
       "description": "ドバジのビスケット。焼いた小麦の香ばしさとバターの甘さで、チョコや紅茶の土台になる。",
-      "heat_tolerance": 0.85,
+      "heat_tolerance": 1.1,
       "chapter_min": 3,
       "leaf": "blond",
       "stats": {
