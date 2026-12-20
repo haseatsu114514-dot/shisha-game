@@ -60,9 +60,14 @@ def hose_and_handle(h, *, classic, held=False):
     origin = end.co - .18 * axis
     end.handle_left_type = "FREE"
     end.handle_left = end.co - 1.8 * axis
-    black = satin("黒アルマイト", "242127", .40, .38)
+    handle(origin, axis)
+
+
+def handle(origin, axis, *, detail=False):
+    """One rigid assembly from the hose adapter to the lip, along a unit axis."""
+    black = satin("黒アルマイト", "242127", .32 if detail else .40, .38)
     grain(black, 9, .13, .014)
-    silver = satin("ヘアライン仕上げ", "d8d4d5", .34, .89)
+    silver = satin("ヘアライン仕上げ", "d8d4d5", .22 if detail else .34, .89)
     grain(silver, 4, .14, .021, stretch=(1, 1, 6))
 
     def turn(label, profile, material):

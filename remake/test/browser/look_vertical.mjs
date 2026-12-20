@@ -5460,7 +5460,14 @@ await suite(suiteName, async (runCheck) => {
     return parts;
   }
   async function checkHeldRig(page, model, parts) {
-    await page.locator(t("vt-home-breath")).waitFor();
+    const view = page.locator(t("vt-home-breath"));
+    await view.waitFor();
+    const foreground = await view.locator("img").evaluateAll(async images => {
+      await Promise.all(images.map(img => img.decode()));
+      return images.map(img => new URL(img.src).pathname.split("/").pop());
+    });
+    assert.deepEqual(foreground, ["home_mouthpiece.webp"], "一人称の手前には吸い口だけが見える");
+    assert.equal(await page.locator(".vt-pic .vt-actors img").count(), 0, "家シーシャの一服に立ち絵を出さない");
     const held = `held_${model}.webp`;
     const rig = page.locator(".vt-pic [data-home-rig]");
     await rig.locator(`image[href$="/${held}"]`).waitFor({ state: "attached" });

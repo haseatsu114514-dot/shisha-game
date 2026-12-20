@@ -268,18 +268,18 @@
 .vth-night > image:first-child { filter: brightness(.74) saturate(1.1) blur(1.5px); }
 .vth-ember { opacity: .45; }
 .vth-bubbles, .vth-ripple { opacity: 0; }
-.vt-pic:has(.vth-hajime) .vth-night > image:first-child { filter: brightness(.76) saturate(1.13) blur(1.15px); }
-.vt-pic:has(.vth-hajime) .vt-bg::after {
+.vt-pic:has(.vth-pov) .vth-night > image:first-child { filter: brightness(.76) saturate(1.13) blur(1.15px); }
+.vt-pic:has(.vth-pov) .vt-bg::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 56% 37% at 27% 47%, #ffb65a42, transparent),
+  background: radial-gradient(ellipse 56% 37% at 11% 46%, #ffb65a42, transparent),
     radial-gradient(ellipse 73% 53% at 52% 27%, #498bff26, transparent),
     linear-gradient(172deg, #0815354a, transparent 54%, #07142c88 88%);
 }
-.vt-pic:has(.vth-hajime[data-phase="inhale"]:not(.still)) .vth-ember { animation: vth-draw 1.58s ease-in-out; }
-.vt-pic:has(.vth-hajime[data-phase="inhale"]:not(.still)) .vth-bubbles { opacity: 1; }
-.vt-pic:has(.vth-hajime[data-phase="inhale"]:not(.still)) .vth-bubbles circle { animation: vth-bubble .59s ease-in infinite; }
-.vt-pic:has(.vth-hajime[data-phase="inhale"]:not(.still)) .vth-ripple { animation: vth-surface .72s ease-out infinite; }
-.vt-pic:has(.vth-hajime[data-paused]) .vth-night :is(.vth-ember, .vth-bubbles circle, .vth-ripple) { animation-play-state: paused; }
+.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-ember { animation: vth-draw 1.58s ease-in-out; }
+.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-bubbles { opacity: 1; }
+.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-bubbles circle { animation: vth-bubble .59s ease-in infinite; }
+.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-ripple { animation: vth-surface .72s ease-out infinite; }
+.vt-pic:has(.vth-pov[data-paused]) .vth-night :is(.vth-ember, .vth-bubbles circle, .vth-ripple) { animation-play-state: paused; }
 @keyframes vth-draw { 35%, 62% { opacity: 1; } }
 @keyframes vth-bubble {
   0% { opacity: 0; translate: 0 6px; }
@@ -292,40 +292,32 @@
 }
 
 /* セリフ欄は通常の会話と共通。ガラスの足元まで見せてから名前の帯の手前で暗くする。 */
-.vt-shell[data-scene="vn"]:has(.vth-hajime) .vt-veil {
+.vt-shell[data-scene="vn"]:has(.vth-pov) .vt-veil {
   top: calc(var(--top-h) * .65);
 }
-/* 左のはじめ。袖でホースの端を隠し、金具の前に指が出る奥行きにする。 */
-.vth-hajime {
-  position: absolute; pointer-events: none; left: 24%; top: 18%;
-  height: min(94%, calc(68 * var(--u))); aspect-ratio: 798 / 1200; transform: translateX(-50%);
+/* 視点の手前で吸い口を引き寄せ、吐き始める前に左下へ下ろす。 */
+.vth-pov, .vth-breath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vth-mouthpiece {
+  position: absolute; height: 61%; width: auto; left: 50%; top: 51%;
+  transform-origin: top center; transform: translate(calc(-50% - 14 * var(--u)), 9%) rotate(36deg) scale(.85);
+  filter: drop-shadow(-3px 5px 8px #0a0d2385);
 }
-.vth-pose, .vth-pose img, .vth-pose::after { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vth-pose { isolation: isolate; filter: drop-shadow(1px -1px 1px #95caff9c) drop-shadow(.35em .85em 1.2em #060b2585); }
-.vth-pose img { filter: brightness(.91) contrast(1.08); }
-.vth-pose::after {
-  content: ""; mask: var(--pose) center/contain no-repeat; mix-blend-mode: screen;
-  background: radial-gradient(ellipse 35% 36% at 76% 38%, #ff9d4847, transparent),
-    linear-gradient(155deg, #699cea8a 3%, #427ed529 24%, transparent 36%, #3463b02b 60%, #0e182e30);
+.vth-breath { mask-image: linear-gradient(transparent, black 12% 69%, transparent 82%); }
+.vth-pov:not(.still)[data-phase="inhale"] .vth-mouthpiece { animation: vth-inhale 1.58s ease-in-out both; }
+.vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation: vth-lower 1.06s ease-out both; }
+.vth-pov[data-paused] .vth-mouthpiece { animation-play-state: paused !important; }
+.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 4.8s ease-in-out; }
+.vt-pic:has(.vth-pov[data-paused]) .vt-bg { animation-play-state: paused; }
+@keyframes vth-look {
+  33% { transform: translateY(-1.2%); }
 }
-.vth-hajime[data-phase="inhale"] .vth-pose:nth-child(2),
-.vth-hajime[data-phase="exhale"] .vth-pose:first-child { visibility: hidden; }
-/* 吐く絵の唇は原画の (435,351) / 798×1200。顔を横切らず、右上へ抜ける余白を取る。 */
-.vth-breath { position: absolute; left: 54.5%; top: 29.25%; width: 181%; aspect-ratio: 16 / 9; transform: translate(-22%, -66%); }
-.vth-breath canvas { filter: blur(calc(.16 * var(--u))) drop-shadow(0 -2px 5px #b6d2ff4a);
-  mask-image: radial-gradient(ellipse 43% 67% at 22% 66%, black 33%, transparent 95%); }
-.vth-hajime:not(.still) { animation: vth-inhale 1.58s ease-in-out both; }
-.vth-hajime:not(.still)[data-phase="exhale"] { animation: vth-exhale 2.85s ease-out both; }
-.vth-hajime[data-paused] { animation-play-state: paused !important; }
 @keyframes vth-inhale {
-  from { opacity: 0; translate: -1.4% .8%; }
-  23% { opacity: 1; }
-  to { translate: 0 -1.6%; }
+  32% { transform: translate(calc(-50% - 8 * var(--u)), -3%) rotate(32deg); }
+  85%, 100% { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
 }
-@keyframes vth-exhale {
-  from { translate: 0 -1.6%; }
-  36% { translate: -1.1% -.2%; }
-  to { translate: -.6% 1.25%; }
+@keyframes vth-lower {
+  from { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
+  42% { transform: translate(calc(-50% - 9 * var(--u)), 5%) rotate(40deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -334,6 +326,6 @@
 @keyframes vth-inspect { from { opacity: .3; transform: translate(-50%, -50%) scale(.94); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .vth-leaf-g, .vth-hajime:not(.still) { animation: none; }
+  .vth-leaf-g { animation: none; }
   .vth-pic, .vth-room, .vth-cell, .vth-bowls .mix-vessel-art, .vth-leaf { transition: none; }
 }
