@@ -10,6 +10,7 @@ import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
 import { meterHtml, portraitTools } from "./art.js";
+import { dragonLight } from "./dragon-light.js";
 
 // 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
@@ -156,23 +157,20 @@ export const pullView = {
       pic.classList.remove("exhaling");
     }
     function clearPlume() {
+      endPose();
       layer?.destroy();
       layer = null;
       delete smoke.dataset.fullPlume;
       smoke.style.removeProperty("--plume-strength");
     }
     function inhale() {
-      endPose();
       if (layer?.canvas.classList.contains("dragon")) clearPlume();
+      else endPose();
     }
     function leaveHiddenPull() {
-      if (document.hidden && panel?.dataset.step === "pull") {
-        endPose();
-        clearPlume();
-      }
+      if (document.hidden && panel?.dataset.step === "pull") clearPlume();
     }
     function exhale({ detail }) {
-      endPose();
       clearPlume();
       const fullPlume = panel?.dataset.step === "pull";
       if (document.hidden) return;
@@ -188,8 +186,10 @@ export const pullView = {
         ? { breaths: dragonBreath(detail.color) }
         : portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
-      poseTimer = setTimeout(endPose, duration * 1000 + 1100);
-      if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) {
+      const animate = smokeAllowed() && !document.body.classList.contains("reduce-shake");
+      // 龍の目が光る前にホースをくわえ直さないよう、低速端末でも煙の時計に合わせる。
+      if (!dragon || !animate) poseTimer = setTimeout(endPose, duration * 1000 + 1100);
+      if (animate) {
         if (strength) {
           smoke.dataset.fullPlume = "";
           smoke.style.setProperty("--plume-strength", strength);
@@ -206,15 +206,20 @@ export const pullView = {
               dur: plume.dur / 3, delay: i * plume.dur / 3 })));
           }
         }
-        layer = smokeLayer(smoke, { zIndex: 1, className: dragon ? "pull-smoke dragon" : "pull-smoke", gridScale: .5 });
+        layer = smokeLayer(smoke, {
+          zIndex: 1, className: dragon ? "pull-smoke dragon" : "pull-smoke", gridScale: .5,
+          afterPaint: dragon ? dragonLight(breaths, { chime: SE.boardCommit, endPose }) : undefined,
+        });
         if (dragon) layer.canvas.dataset.test = "pull-dragon-smoke";
-        layer.breathe(breaths);
+        const active = layer;
+        active.breathe(breaths).then(ok => {
+          if (!ok && layer === active) clearPlume();
+        });
       }
     }
     return {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
-        endPose();
         clearAlertTimers();
         alertKey = "";
         advice = "";

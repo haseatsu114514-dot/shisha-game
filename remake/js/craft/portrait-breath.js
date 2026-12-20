@@ -75,7 +75,7 @@ export function dragonBreath(color) {
       b.size = lerp(from, to, t) / 180;
     },
   });
-  const body = { rate: 48, life: 2.7, turb: .032, jitter: .32, alpha: .9 };
+  const body = { spine: true, rate: 48, life: 2.7, turb: .032, jitter: .32, alpha: .9 };
   const mane = { angle: -2.6, speed: .026, turb: .032, alpha: .68, rate: 24 };
   const horn = { colors: warm, angle: -1.9, turb: .011, rate: 32 };
   const wisp = { rate: 48, speed: .008, swell: .08, life: 1.5 };
