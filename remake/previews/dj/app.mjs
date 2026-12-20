@@ -76,7 +76,7 @@ function create() {
   $('set-name').textContent = SETS[setIndex].name;
   const perfect = SETS[setIndex].perfect;
   const bonus = setIndex === 0 ? `${1 + PHONES_ALLOWANCE / perfect}倍` : `±${(perfect + PHONES_ALLOWANCE).toFixed(2)}拍`;
-  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が¼拍広い（PERFECT ${bonus}）` : '';
+  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が1/4拍広い（PERFECT ${bonus}）` : '';
   $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
   $('voices').replaceChildren(); $('heat-delta').className = 'heat-delta'; $('crossfader').value = '0';
   view = { mode: 'idle' }; pickIndex = null; shownPlay = null; judgeUntil = 0; toastUntil = 0; moodShown = null; missStreak = 0; awaySince = 0; awaySaid = false; clashSince = 0; clashSaid = false; comboSaid = 0; particles = []; flash = 0;
@@ -1169,7 +1169,7 @@ function render() {
       [...$('pick-cards').children].forEach((card, i) => {
         const playing = ear === m.select.options[i];
         card.classList.toggle('listening', playing);
-        card.querySelector('.pick-ear').textContent = playing ? '♫ 試聴中' : '▶';
+        card.querySelector('.pick-ear').textContent = playing ? '♪ 試聴中' : '▶';
       });
       if (!ear && pickIndex != null) put('pick-hint', '選択中　' + TRACKS[m.select.options[pickIndex]].title); }
   }

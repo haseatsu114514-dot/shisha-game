@@ -350,13 +350,13 @@ try {
       assert.equal(await look.count(), 0, "One look per table");
       const strip = page.locator('[data-test="trpg-search-result"]');
       assert.equal(await strip.getAttribute("data-grade"), "success");
-      assert.equal(await strip.textContent(), "1413＋3 ＝ 30成功！✕ 2つ");
+      assert.equal(await strip.textContent(), "1413＋3 ＝ 30成功！× 2つ");
       assert.match(await strip.getAttribute("aria-label"), /合計 30。成功！。違いそうな見立てが2つ分かった/);
       for (const id of found.ruled) {
         const card = page.locator('[data-test="trpg-hypothesis-' + id + '"]');
         assert.equal(await card.getAttribute("data-ruled"), "true");
         assert.match(await card.getAttribute("aria-label"), /じっくり調べた結果：違いそう/);
-        assert.equal(await card.locator(".trpg-hint-mark").textContent(), "✕ 違いそう");
+        assert.equal(await card.locator(".trpg-hint-mark").textContent(), "× 違いそう");
       }
       assert.equal(await page.locator('[data-test="trpg-hypothesis-quiet"]').getAttribute("data-ruled"), "false", "The truth is what is left");
       // 出目が止まり、付箋が出そろってから、卓に収まっていることを見る。

@@ -13,7 +13,7 @@ function levelArt({ from, to, milestone, fires, capped }) {
     el("div.vt-level-copy", [
       title,
       el("div.vt-level-count", [
-        el("small", { text: `Lv.${from}` }), el("span", { text: "➜" }),
+        el("small", { text: `Lv.${from}` }), el("span", { text: "→" }),
         el("b.vt-new-level", { text: `Lv.${to}` }),
       ]),
     ]),

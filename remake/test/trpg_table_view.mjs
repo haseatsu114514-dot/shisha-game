@@ -325,7 +325,7 @@ for (const scenario of scenarios) {
     const strip = q('trpg-search-result');
     assert.equal(strip.dataset.grade, found.grade); assert.equal(strip.dataset.fresh, 'true');
     assert(strip.textContent.startsWith(found.dice.join('') + '＋' + eye + ' ＝ ' + found.total), strip.textContent);
-    assert(strip.textContent.endsWith(found.ruled.length ? '✕ ' + found.ruled.length + 'つ' : '決め手なし'), strip.textContent);
+    assert(strip.textContent.endsWith(found.ruled.length ? '× ' + found.ruled.length + 'つ' : '決め手なし'), strip.textContent);
     assert.equal(root.querySelectorAll('.trpg-hint-mark').length, found.ruled.length);
     for (const h of scenario.hypotheses) assert.equal(q('trpg-hypothesis-' + h.id).dataset.ruled, String(found.ruled.includes(h.id)));
     assert(marks.at(-1).actions.some(([key]) => key === 'search'), 'the bookmark keeps the look');

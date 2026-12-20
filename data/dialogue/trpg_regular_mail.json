@@ -6,9 +6,9 @@
   "author": "",
   "collection": "船灯文庫・小さな卓の冒険 03",
   "duration": "約10分",
-  "premise": "茨に閉ざされた城で、姫も城の人も眠り続けている。従者ローランに頼まれた旅の煙屋たちは、姫を起こす香りを探す。けれど、姫は自分で眠ることを選んだらしい。",
+  "premise": "いばらに閉ざされた城で、姫も城の人も眠り続けている。従者ローランに頼まれた旅の煙屋たちは、姫を起こす香りを探す。けれど、姫は自分で眠ることを選んだらしい。",
   "fiction": {
-    "town": "茨の城",
+    "town": "いばらの城",
     "shop": "城下の煙屋",
     "traveler": "従者ローラン"
   },
@@ -94,7 +94,7 @@
         "image": "../../img/ui/trpg/picturebook/regular-mail/fountain.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/fountain-portrait.webp",
         "alt": "夕暮れの広場。噴水の向こうに、丘の上の城が見える",
-        "text": "茨の城に夕闇が降りる。広場には、噴水の音だけが響いていた。"
+        "text": "いばらの城に夕闇が降りる。広場には、噴水の音だけが響いていた。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
@@ -105,8 +105,8 @@
       {
         "image": "../../img/ui/trpg/picturebook/regular-mail/attendant.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/attendant-portrait.webp",
-        "alt": "黒い服に茨の葉をつけた従者ローランが、城のほうから駆けてくる",
-        "text": "従者ローランが駆けてくる。黒い服に、茨の葉を何枚もつけたまま。"
+        "alt": "黒い服にいばらの葉をつけた従者ローランが、城のほうから駆けてくる",
+        "text": "従者ローランが駆けてくる。黒い服に、いばらの葉を何枚もつけたまま。"
       },
       {
         "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
@@ -141,7 +141,7 @@
           "sheet": "regulara",
           "stat": "eye",
           "label": "ローランの手もとを見る",
-          "detail": "{pc:regulara}が、ローランの手もとと服についた茨をよく見る",
+          "detail": "{pc:regulara}が、ローランの手もとと服に絡むいばらをよく見る",
           "declare": "trpg_regular_mail_declare_listen_look"
         },
         {
@@ -187,7 +187,7 @@
           "sheet": "regularb",
           "stat": "nerve",
           "label": "寝室の様子を、先に見てくる",
-          "detail": "{pc:regularb}が茨の廊下をひと足先に確かめる",
+          "detail": "{pc:regularb}が、いばらの廊下をひと足先に確かめる",
           "declare": "trpg_regular_mail_declare_prepare_scout"
         }
       ]
@@ -230,7 +230,7 @@
       ]
     },
     "twist": {
-      "title": "扉をふさぐ茨を抜ける",
+      "title": "いばらを抜けて扉へ",
       "hint": "宣言した煙屋の能力で判定。どの出目でも物語は続きます。",
       "success": "trpg_regular_mail_twist_success",
       "mixed": "trpg_regular_mail_twist_mixed",
@@ -241,8 +241,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "先頭で、茨の前に踏みだす",
-          "detail": "{pc}が茨の前に立ち、扉への道を探す",
+          "label": "先頭で、いばらの前に踏みだす",
+          "detail": "{pc}が、いばらの前に立ち、扉への道を探す",
           "declare": "trpg_regular_mail_declare_twist_dash"
         },
         {
@@ -250,8 +250,8 @@
           "actor": "regulara",
           "sheet": "regulara",
           "stat": "hand",
-          "label": "手早く茨をほどく",
-          "detail": "{pc:regulara}が絡んだ茨を一本ずつほどく",
+          "label": "いばらを手早くほどく",
+          "detail": "{pc:regulara}が絡んだいばらを一本ずつほどく",
           "declare": "trpg_regular_mail_declare_twist_tools"
         },
         {
@@ -259,8 +259,8 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "talk",
-          "label": "茨に向かって、口上を述べる",
-          "detail": "{pc:regularb}が通してほしいと茨に語りかける",
+          "label": "いばらに向かって、口上を述べる",
+          "detail": "{pc:regularb}がいばらに、通してほしいと語りかける",
           "declare": "trpg_regular_mail_declare_twist_speech"
         }
       ]
@@ -269,7 +269,7 @@
   "spots": [
     {
       "id": "gate",
-      "label": "茨の門",
+      "label": "いばらの門",
       "short": "門",
       "x": 14,
       "y": 66
@@ -401,19 +401,19 @@
       {
         "id": "smoke",
         "label": "煙を通す",
-        "description": "水煙管の煙を、茨のすき間に流す。",
+        "description": "水煙管の煙を、いばらのすき間に流す。",
         "response": "trpg_regular_mail_choice_tactic_smoke"
       },
       {
         "id": "gardener",
         "label": "庭師に頼む",
-        "description": "茨の扱いを知る、庭師のおじいさんを呼ぶ。",
+        "description": "いばらの扱いを知る、庭師のおじいさんを呼ぶ。",
         "response": "trpg_regular_mail_choice_tactic_gardener"
       },
       {
         "id": "ask",
-        "label": "茨にお願いする",
-        "description": "通してほしいと、茨に向かって声をかける。",
+        "label": "いばらにお願いする",
+        "description": "通してほしいと、いばらに向かって声をかける。",
         "response": "trpg_regular_mail_choice_tactic_ask"
       }
     ]
@@ -436,8 +436,8 @@
       },
       "evidence": {
         "gate": {
-          "title": "内側へ伸びた茨",
-          "text": "門の茨は、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
+          "title": "いばらは城の内側へ",
+          "text": "門のいばらは、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
           "lines": "trpg_regular_mail_stay_gate"
         },
         "hall": {
@@ -478,13 +478,13 @@
           "lines": "trpg_regular_mail_ask_stay_princess"
         },
         "thorns": {
-          "title": "内側へ伸びた茨",
-          "text": "茨は、城の外ではなく内側へ伸びた。",
+          "title": "いばらは城の内側へ",
+          "text": "いばらは、城の外ではなく内側へ伸びた。",
           "lines": "trpg_regular_mail_ask_stay_thorns"
         },
         "rose": {
-          "title": "厩にいた従者",
-          "text": "ローランは騎士団長の馬の支度で、城の外の厩にいた。",
+          "title": "馬小屋にいた従者",
+          "text": "ローランは騎士団長の馬の支度で、城の外の馬小屋にいた。",
           "lines": "trpg_regular_mail_ask_stay_rose"
         }
       }
@@ -507,7 +507,7 @@
       "evidence": {
         "gate": {
           "title": "夜明け色の薔薇",
-          "text": "門の茨に、季節外れの薔薇が満開。昼の庭では見ない、淡い夜明けの色だ。",
+          "text": "門のいばらに、季節外れの薔薇が満開。昼の庭では見ない、淡い夜明けの色だ。",
           "lines": "trpg_regular_mail_dream_gate"
         },
         "hall": {
@@ -549,7 +549,7 @@
         },
         "thorns": {
           "title": "見たことのない花",
-          "text": "茨には、見たことのない色の薔薇が咲いた。",
+          "text": "いばらには、見たことのない色の薔薇が咲いた。",
           "lines": "trpg_regular_mail_ask_dream_thorns"
         },
         "rose": {
@@ -577,7 +577,7 @@
       "evidence": {
         "gate": {
           "title": "名前のない札",
-          "text": "門の札には『荊姫の城』とだけ。姫の本当の名前は、どこにもない。",
+          "text": "門の札には『いばら姫の城』とだけ。姫の本当の名前は、どこにもない。",
           "lines": "trpg_regular_mail_name_gate"
         },
         "hall": {
@@ -618,8 +618,8 @@
           "lines": "trpg_regular_mail_ask_name_princess"
         },
         "thorns": {
-          "title": "深くなる茨",
-          "text": "『姫様』と呼ぶと、茨はかえって深くなる。",
+          "title": "深くなるいばら",
+          "text": "『姫様』と呼ぶと、いばらはかえって深くなる。",
           "lines": "trpg_regular_mail_ask_name_thorns"
         },
         "rose": {
@@ -643,7 +643,7 @@
     },
     "name": {
       "title": "名前を呼ばれた姫",
-      "line": "名前を呼ばれて、姫は目を開けた。茨は、薔薇の垣根になった。",
+      "line": "名前を呼ばれて、姫は目を開けた。いばらは、薔薇の生けがきになった。",
       "dialogue": "trpg_regular_mail_ending_name"
     },
     "together": {
@@ -653,7 +653,7 @@
     }
   },
   "epilogue": "trpg_regular_mail_epilogue",
-  "_comment": "汎用の本（サイがGM・常連A・BがPL）。荊姫の本の汎用版（TSG38）。IDは旧セーブのため regular-mail のまま。サイが演じる人物は男性にし、姫の言葉は地の文で伝える。猫は出さない。姫は香りを吸わない。",
+  "_comment": "汎用の本（サイがGM・常連A・BがPL）。いばら姫の本の汎用版（TSG38）。IDは旧セーブのため regular-mail のまま。サイが演じる人物は男性にし、姫の言葉は地の文で伝える。猫は出さない。姫は香りを吸わない。",
   "flow": {
     "prepare": [
       "aroma",
@@ -690,7 +690,7 @@
     "theme": "thorn",
     "number": "R2",
     "genre": "おとぎ話ファンタジー",
-    "tagline": "サイと常連が、茨の城で眠る姫に目覚めの香りを届ける。",
+    "tagline": "サイと常連が、いばらの城で眠る姫に目覚めの香りを届ける。",
     "image": "../../img/backgrounds/trpg_thorn-princess_room.webp",
     "choiceArt": {
       "src": "../../img/ui/trpg/choices-thorn-princess.webp",
@@ -703,9 +703,9 @@
         "hypotheses": 4
       }
     },
-    "sceneAlt": "茨に囲まれた夕暮れの城。茨の門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
-    "location": "茨の城 / 夕暮れの城下",
-    "atmosphere": "夕暮れの城。茨のすき間から、薔薇の香り。",
+    "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
+    "location": "いばらの城 / 夕暮れの城下",
+    "atmosphere": "夕暮れの城。いばらのすき間から、薔薇の香り。",
     "coverHeading": "眠り続ける姫が、ひとり。",
     "coverRule": "城を調べ、眠る理由を見立て、目覚めの香りを届ける。",
     "titleLines": [
@@ -716,7 +716,7 @@
       "aroma": "目覚めの香り",
       "place": "水煙管を置く場所",
       "call": "声のかけ方",
-      "tactic": "茨を抜ける手"
+      "tactic": "いばらを抜ける手"
     },
     "prepareTitle": "どの香りを、どこで焚く？",
     "prepareDescription": "香りを一つ、置き場所を一つ。手がかりを組み合わせて決めよう。",
@@ -732,7 +732,7 @@
     "phases": {
       "listen": {
         "kicker": "01 / 話を聞く",
-        "title": "茨の城の従者",
+        "title": "いばらの城の従者",
         "description": "眠り続ける城から、従者が駆けてきた。まずは話を聞こう。",
         "button": "ローランの話を聞く"
       },
@@ -749,9 +749,9 @@
         "button": "見立てを話す"
       },
       "twist": {
-        "kicker": "04 / 伸びる茨",
-        "title": "茨が、扉をふさいだ",
-        "description": "寝室の前で、茨が伸びた。扉への道を開こう。",
+        "kicker": "04 / 伸びるいばら",
+        "title": "いばらが、扉をふさいだ",
+        "description": "寝室の前で、いばらが伸びた。扉への道を開こう。",
         "button": "この手で道を開く"
       },
       "prepare": {
@@ -769,10 +769,10 @@
       "ending": {
         "kicker": "卓を囲んで",
         "title": "おつかれさまでした",
-        "description": "煙屋たちと眠る姫の、茨の城の一夜。"
+        "description": "煙屋たちと眠る姫の、いばらの城の一夜。"
       }
     },
-    "help": "ローランに二つ質問できます。最初の判定に成功すると三つに増えます。城で三つの手がかりを見つけ、姫が眠る理由を見立てます。途中で茨を抜ける手を、支度では香り・置き場所・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
+    "help": "ローランに二つ質問できます。最初の判定に成功すると三つに増えます。城で三つの手がかりを見つけ、姫が眠る理由を見立てます。途中でいばらを抜ける手を、支度では香り・置き場所・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。もう一度遊ぶと、姫は別の理由で眠っているかもしれません。",
     "endingKicker": "この夜の結末",
     "stats": {
@@ -785,9 +785,9 @@
     "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "茨が扉をふさいだ。どうする？",
+    "twistTitle": "いばらが扉をふさいだ。どうする？",
     "interviewIdle": "ローランに聞けるのは、二つまでです",
-    "twistIdle": "茨が伸びていきます。手を選んで、だれが動くか決めてください",
+    "twistIdle": "いばらが伸びていきます。手を選んで、だれが動くか決めてください",
     "planTitle": "みんなの目覚めプラン"
   },
   "debrief": {
@@ -797,7 +797,7 @@
   "campaign": {
     "aftermath": {
       "true": "次の春、城から煙屋に手紙が届いた。宛名には、姫の名前が書いてあった。",
-      "bad": "夜が明けた。茨は少しだけゆるんだが、姫はまだ眠っている。"
+      "bad": "夜が明けた。いばらは少しだけゆるんだが、姫はまだ眠っている。"
     },
     "seats": [
       {
@@ -856,7 +856,7 @@
         "id": "gardener",
         "name": "ケイル",
         "title": "元・庭師見習い",
-        "trait": "茨の扱いなら慣れている。繊細な香りは、まだ少し苦手",
+        "trait": "いばらの扱いなら慣れている。繊細な香りは、まだ少し苦手",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -881,7 +881,7 @@
       "eye": "よく見て、気づく力。調べる・様子を見るときに使う",
       "hand": "手先の器用さ。道具を使う・香りを支度するときに使う",
       "talk": "話す・聞く力。人と向き合うときに使う",
-      "nerve": "怖がらない力。茨の前や、勇気が要るときに使う"
+      "nerve": "怖がらない力。いばらの前や、勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -905,7 +905,7 @@
           "id": "dahlia",
           "name": "ダリア",
           "title": "木こりの娘",
-          "trait": "森で育った。茨も枝も、扱いは慣れたもの",
+          "trait": "森で育った。いばらも枝も、扱いは慣れたもの",
           "likes": "薪の香り",
           "stats": {
             "eye": 2,
@@ -971,8 +971,8 @@
       },
       {
         "id": "thorns",
-        "label": "茨が伸びたときのこと",
-        "description": "茨の伸び方を聞く"
+        "label": "いばらが伸びたときのこと",
+        "description": "いばらの伸び方を聞く"
       },
       {
         "id": "rose",
@@ -997,7 +997,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "茨の城へ、目覚めの香りを届けに行く煙屋の話です。どんな役にしますか？"
+          "text": "いばらの城へ、目覚めの香りを届けに行く煙屋の話です。どんな役にしますか？"
         }
       ],
       "metadata": {
@@ -1063,7 +1063,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "茨の城の城下町。夕暮れの石畳に、薔薇の香りが流れてくる"
+          "text": "いばらの城の城下町。夕暮れの石畳に、薔薇の香りが流れてくる"
         },
         {
           "speaker": "sai",
@@ -1099,7 +1099,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "服に、茨の葉がたくさんついてるな"
+          "text": "服に、いばらの葉がたくさんついてるな"
         },
         {
           "speaker": "sai",
@@ -1125,7 +1125,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "従者ローランが、茨の向こうの城を指さした。城は、夕日の中で静まりかえっている"
+          "text": "従者ローランが、いばらの向こうの城を指さした。城は、夕日の中で静まりかえっている"
         },
         {
           "speaker": "regularb",
@@ -1249,7 +1249,7 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regulara}が、ローランの手もとと服の茨を確かめます"
+          "text": "{pc:regulara}が、ローランの手もとと服のいばらを確かめます"
         },
         {
           "speaker": "sai",
@@ -1289,13 +1289,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "寝室へ向かう廊下。扉の前で、足もとの茨がざわりと動いた"
+          "text": "寝室へ向かう廊下。扉の前で、足もとのいばらがざわりと動いた"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "茨は見る間に伸びて、寝室の扉をすっかりふさいでしまう"
+          "text": "いばらは見る間に伸びて、寝室の扉をすっかりふさいでしまう"
         },
         {
           "speaker": "sai",
@@ -1307,13 +1307,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "うわ、茨が伸びた！ 扉が見えなくなるぞ"
+          "text": "うわ、いばらが伸びた！ 扉が見えなくなるぞ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "姫に近づくと、茨が深くなる……？"
+          "text": "姫に近づくと、いばらが深くなる……？"
         },
         {
           "speaker": "sai",
@@ -1333,7 +1333,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "茨がするするとほどけ、扉の取っ手が見えた。寝室への道が開く"
+          "text": "いばらがするりとほどけ、扉の取っ手が見えた。寝室への道が開く"
         },
         {
           "speaker": "sai",
@@ -1353,7 +1353,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "扉は開いた。けれど、茨に袖を引っかけてしまった"
+          "text": "扉は開いた。けれど、いばらに袖を引っかけてしまった"
         },
         {
           "speaker": "sai",
@@ -1379,7 +1379,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "茨は一度ほどけかけて、また扉を覆った。廊下の灯りがひとつ消える"
+          "text": "いばらは一度ほどけかけて、また扉を覆った。廊下の灯りがひとつ消える"
         },
         {
           "speaker": "hajime",
@@ -1391,7 +1391,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ローランが灯りをともし直すと、茨はしぶしぶ扉の端を空けた"
+          "text": "ローランが灯りをともし直すと、いばらは渋々、扉の端を空けた"
         }
       ],
       "metadata": {
@@ -1405,7 +1405,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}が先頭に立って、茨の前に踏みだす"
+          "text": "{pc}が先頭に立って、いばらの前に踏みだす"
         },
         {
           "speaker": "sai",
@@ -1425,7 +1425,7 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regulara}が、茨を一本ずつほどきます"
+          "text": "{pc:regulara}が、いばらを一本ずつほどきます"
         },
         {
           "speaker": "sai",
@@ -1445,7 +1445,7 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regularb}が茨に、通してほしいと声をかけます"
+          "text": "{pc:regularb}がいばらに、通してほしいと声をかけます"
         },
         {
           "speaker": "sai",
@@ -1465,13 +1465,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}が水煙管に火を入れる。白い煙が、茨のすき間へ流れていく"
+          "text": "{pc}が水煙管に火を入れる。白い煙が、いばらのすき間へ流れていく"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "香りで、茨の機嫌がよくなるといいんだけど"
+          "text": "香りで、いばらの機嫌がよくなるといいんだけど"
         }
       ],
       "metadata": {
@@ -1485,13 +1485,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "庭の小屋から、庭師のおじいさんが剪定ばさみを持って来てくれた"
+          "text": "庭の小屋から、庭師のおじいさんが枝切りばさみを持って来てくれた"
         },
         {
           "speaker": "sai",
           "role": "庭師のおじいさん／物語",
           "face": "smile",
-          "text": "この茨はね、切るより、ほどくほうが早いよ"
+          "text": "このいばらはね、切るより、ほどくほうが早いよ"
         }
       ],
       "metadata": {
@@ -1505,7 +1505,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "煙屋たちは扉の前に並び、茨に向かって声をかけることにした"
+          "text": "煙屋たちは扉の前に並び、いばらに向かって声をかけることにした"
         },
         {
           "speaker": "regulara",
@@ -1809,19 +1809,19 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨がどっちに伸びてるかも、見ておきたいな"
+          "text": "いばらがどっちに伸びてるかも、見ておきたいな"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨が深いところに、何かありそうだ"
+          "text": "いばらが深いところに、何かありそうだ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨が守ってるもの……。そこから考えるのか"
+          "text": "いばらが守ってるもの……。そこから考えるのか"
         }
       ],
       "metadata": {
@@ -1925,7 +1925,7 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨に負けない香りにしよう。支度なら手伝うよ"
+          "text": "いばらに負けない香りにしよう。支度なら手伝うよ"
         }
       ],
       "metadata": {
@@ -1939,7 +1939,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "寝室の茨は、もう静かだ。天蓋の下で、姫が眠っている"
+          "text": "寝室のいばらは、もう静かだ。天蓋の下で、姫が眠っている"
         },
         {
           "speaker": "hajime",
@@ -2173,7 +2173,7 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "normal",
-          "text": "茨は、城の外ではなく、内側へ伸びたのです"
+          "text": "いばらは、城の外ではなく、内側へ伸びたのです"
         },
         {
           "speaker": "regularb",
@@ -2193,7 +2193,7 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "normal",
-          "text": "私は、騎士団長さまの馬の支度で、厩におりました"
+          "text": "私は、騎士団長さまの馬の支度で、馬小屋におりました"
         },
         {
           "speaker": "sai",
@@ -2253,7 +2253,7 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "normal",
-          "text": "茨には、見たことのない色の薔薇が咲きました"
+          "text": "いばらには、見たことのない色の薔薇が咲きました"
         },
         {
           "speaker": "regularb",
@@ -2333,7 +2333,7 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "normal",
-          "text": "『姫様』とお呼びすると、茨はかえって深くなるのです"
+          "text": "『姫様』とお呼びすると、いばらはかえって深くなるのです"
         },
         {
           "speaker": "regularb",
@@ -2373,7 +2373,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の茨をよく見ると、枝はみな城の内側へ伸びている"
+          "text": "門のいばらをよく見ると、枝はみな城の内側へ伸びている"
         },
         {
           "speaker": "sai",
@@ -2451,7 +2451,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "庭の小屋から、庭師のおじいさんが顔を出した。茨の外で、ひとり起きていたらしい"
+          "text": "庭の小屋から、庭師のおじいさんが顔を出した。いばらの外で、ひとり起きていたらしい"
         },
         {
           "speaker": "sai",
@@ -2529,7 +2529,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の茨に、季節外れの薔薇が満開に咲いている"
+          "text": "門のいばらに、季節外れの薔薇が満開に咲いている"
         },
         {
           "speaker": "sai",
@@ -2685,7 +2685,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の札には、『荊姫の城』とだけ彫られている"
+          "text": "門の札には、『いばら姫の城』とだけ彫られている"
         },
         {
           "speaker": "sai",
@@ -2697,7 +2697,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "荊姫って、あだ名なのか……？"
+          "text": "いばら姫って、あだ名なのか……？"
         }
       ],
       "metadata": {
@@ -2763,7 +2763,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "庭師のおじいさんが、剪定ばさみを置いた"
+          "text": "庭師のおじいさんが、枝切りばさみを置いた"
         },
         {
           "speaker": "sai",
@@ -2909,7 +2909,7 @@
           "speaker": "sai",
           "role": "庭師のおじいさん／物語",
           "face": "smile",
-          "text": "古株の根っこからね、新しい芽が出てたんですよ"
+          "text": "古株の根っこからね、若葉が出てたんですよ"
         },
         {
           "speaker": "sai",
@@ -2947,7 +2947,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "寝室の茨が、ふっとゆるむ。姫のまぶたが震えた"
+          "text": "寝室のいばらが、ふっとゆるむ。姫のまぶたが震えた"
         },
         {
           "speaker": "sai",
@@ -2971,7 +2971,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "茨はほどけて、城を囲む薔薇の垣根になった"
+          "text": "いばらはほどけて、城を囲む薔薇の生けがきになった"
         },
         {
           "speaker": "sai",
@@ -2991,7 +2991,7 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "serious",
-          "text": "……まだ、起きたくないようです。茨も、そのままです"
+          "text": "……まだ、起きたくないようです。いばらも、そのままです"
         },
         {
           "speaker": "sai",
@@ -3021,7 +3021,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜が明けるころ、寝室の茨に、小さなつぼみがひとつついていた"
+          "text": "夜が明けるころ、寝室のいばらに、小さなつぼみがひとつついていた"
         }
       ],
       "metadata": {
@@ -3055,13 +3055,13 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "扉の茨は、なかなか手ごわかったですね"
+          "text": "扉のいばらは、なかなか手ごわかったですね"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あの茨、天井まで伸びるかと思ったよ"
+          "text": "あのいばら、天井まで伸びるかと思ったよ"
         }
       ],
       "metadata": {
@@ -3093,7 +3093,7 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨の城、もう一回来てみたいな"
+          "text": "いばらの城、もう一回来てみたいな"
         },
         {
           "speaker": "regularb",
@@ -3164,7 +3164,7 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茨が出るなら任せてくれ。森で慣れてる"
+          "text": "いばらが出るなら任せてくれ。森で慣れてる"
         },
         {
           "speaker": "sai",

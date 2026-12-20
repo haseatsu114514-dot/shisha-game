@@ -226,7 +226,7 @@ export function createCraftScene(frame) {
   const mirroredComments = new Map();
   // 開幕ポスターの前面だけがスキップを受ける。下の説明や作業台にタップを渡さない。
   const skip = el("button.vtc-intro-skip", { type: "button", "aria-label": "シーシャメイク スタートをスキップ",
-    dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  ❯❯" })]);
+    dataset: { test: "vt-craft-intro-skip" } }, [el("span", { text: "SKIP  »" })]);
   const intro = el("div.vtc-intro", { hidden: true, role: "group", "aria-label": "シーシャメイク スタート",
     dataset: { test: "vt-craft-intro" }, style: { "--duration": INTRO_MS + "ms" } }, [
     el("div.vtc-intro-title", { "aria-hidden": "true" }, [

@@ -2849,9 +2849,9 @@ await suite(suiteName, async (runCheck) => {
     const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
     const items = catalog.locator(".s-kuji-catalog-item");
     const bonus = "くじ券20枚付き";
-    await items.filter({ hasText: "天穹ファンネル" }).waitFor();
+    await items.filter({ hasText: "天空ファンネル" }).waitFor();
     assert.equal(await items.filter({ hasText: bonus }).count(), 4);
-    for (const name of ["ロートスプラスHMD", "紅蓮アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
+    for (const name of ["ロートスプラスHMD", "紅炎アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
       assert((await items.filter({ hasText: name }).innerText()).includes(bonus), `${name}に${bonus}`);
     }
     await page.locator(t("sheet-kuji-catalog-B")).tap();
@@ -2863,7 +2863,7 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await items.filter({ hasText: bonus }).count(), 0, `${rank}賞は特典の対象外`);
     }
     await page.locator(t("sheet-kuji-lineup-close")).tap();
-    // 先頭3玉を紅蓮・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
+    // 先頭3玉を紅炎・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
     await page.evaluate(() => {
       const box = window.__remake.state.kuji.g20000;
       const priority = box.prizes.map(p => p.equipId === "flare_amaburst" ? 0 : p.rank === "B" ? 1 : p.rank === "C" ? 2 : 3);
@@ -3042,19 +3042,29 @@ await suite(suiteName, async (runCheck) => {
       const { openLime } = await import("./js/daily/phone.js");
       const s = newGame();
       Object.assign(s, { chapter: 2, day: 20, slot: 0, phase: "daily", _lime_tut: 1, _lime_opened: true });
-      s.met.samechan = true;
       s.flags._samechan_nickname_known = true;
-      s.contacts.push("samechan");
-      const msg = structuredClone(DB.lime.find(m => m.sender === "samechan"));
-      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
-        read: false, done: false, replyState: "waiting", log: [] }];
+      for (const sender of ["samechan", "adam"]) {
+        s.met[sender] = true;
+        s.contacts.push(sender);
+        const msg = structuredClone(DB.lime.find(m => sender === "samechan" ? m.id === "lime_outing_samechan_1" : m.sender === sender));
+        s.inbox.push({ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+          read: false, done: false, replyState: "waiting", log: [] });
+      }
       showScreen("map");
-      void openLime({ sender: "samechan" });
+      void openLime();
     });
-    // 絵文字だけのアカウント名（サメちゃんの「🦈」）は正式な表示名なので、縦シートの名前欄でも消さずに出す（#5662）
+    // アカウント名（#5662）と、サメだけで届く映画の誘いの最後の一言を、一覧・トークの両方で保つ。
+    const row = page.locator(t("sheet-lime-chat-samechan"));
+    assert.equal(await row.locator(".s-lcr-name").textContent(), "🦈");
+    assert.equal(await row.locator(".s-lcr-preview").textContent(), "🦈🦈🦈🦈🦈");
+    assert.equal(await page.locator(t("sheet-lime-chat-adam")).locator(".s-lcr-name").textContent(), "アダム🍏🍎");
+    await row.tap();
     const name = page.locator(".vt-sheet-host .s-lime-name").filter({ hasText: "🦈" }).first();
     await name.waitFor();
     assert.equal((await name.innerText()).trim(), "🦈");
+    const sharks = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "🦈" });
+    await sharks.waitFor();
+    assert.equal(await sharks.textContent(), "🦈🦈🦈🦈🦈");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   for (const chapter of [1, 2]) await check(`tonari-work-on-map-ch${chapter}`, async page => {

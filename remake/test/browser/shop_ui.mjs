@@ -807,7 +807,7 @@ await suite("shop-ui", async check => {
       const top = page.locator('.kuji-row').filter({ has: page.locator('[data-test="kuji-g10000"]') });
       assert.match(await top.innerText(), /S賞[\s\S]*職人仕立ての特注台[\s\S]*玉の残り\s*45\/45/);
       assert.match(await page.locator('[data-test="kuji-prizes-g10000"]').innerText(), /A賞.*7\/7.*B賞.*2\/2.*アフサール 4種セット（各45g）.*C賞.*各種フレーバー 30g/s);
-      assert.doesNotMatch(await top.innerText(), /天穹ファンネル/, "ドバイのラストワン賞は伏せる");
+      assert.doesNotMatch(await top.innerText(), /天空ファンネル/, "ドバイのラストワン賞は伏せる");
       assert.equal(await page.evaluate(() => S.core.state.kuji.g3000.order.length), 40, "柚ヶ谷店の箱は、ほかの街へ行っても残る");
       assert.equal(await page.locator('.kuji-row').evaluateAll(rows => rows.filter(r => r.scrollWidth > r.clientWidth + 1).length), 0, "行が横にはみ出さない");
       // 箱の先頭を S賞・A賞（極光ロートスHMD）に並べ替え、極光ロートスHMDは持っておく（持っている機材は中古買い取りの額になる）。
@@ -887,7 +887,7 @@ await suite("shop-ui", async check => {
       await tap(page, 'kuji-help');
       const detail = await page.locator('.modal-box.shop-dialog').innerText();
       assert.match(detail, /MELTY PUFF柄の特注台・橙須限定色の特注台・名入れの特注台（逢縁）/);
-      assert.match(detail, /A賞.*天穹ファンネル.*紅蓮アマバースト（くじ券20枚付き）/s);
+      assert.match(detail, /A賞.*天空ファンネル.*紅炎アマバースト（くじ券20枚付き）/s);
       assert.match(detail, /B賞.*本店の葉 5種セット（各60g）（くじ券20枚付き）/s);
       assert.match(detail, /このくじ1回分のくじ券（40枚）に替わる/);
       assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回40枚）/);

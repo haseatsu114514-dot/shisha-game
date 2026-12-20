@@ -425,7 +425,7 @@ try {
     console.log("PASS v7 home box: untouched → v9, in progress → original B and C grams after save/load");
   }
   {
-    // 柚ヶ谷の先頭3枚はステンレスの台、所持済みの氷晶シリコンボウル、未所持の紅蓮アマバースト。
+    // 柚ヶ谷の先頭3枚はステンレスの台、所持済みの氷晶シリコンボウル、未所持の紅炎アマバースト。
     await run("K.prepare({grade:'g3000',money:5000,owned:['frost_silicone']}); K.batch('g3000', 3)");
     await run("K.finishBatch()");
     const { state } = await run("K.load()");

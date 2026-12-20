@@ -819,7 +819,7 @@ test("role costumes: 165 outfits are keyed, and a built sheet resolves to that c
   assert.equal(table.sheets.salaryman, undefined);
   const sai = mail.cast.find(c => c.id === "sai");
   assert.equal(sai?.part, "GM");
-  // 荊姫の汎用版ではサイが従者ローランを演じる。
+  // いばら姫の汎用版ではサイが従者ローランを演じる。
   assert.equal(sai?.costumeRole, "attendant");
 });
 

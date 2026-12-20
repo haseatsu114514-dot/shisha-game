@@ -41,7 +41,7 @@ export function createLimeSheet(clean, affinitySlots) {
   function header(h) {
     if (!h) return [];
     if (h.listTitle != null) return [block("s-lime-logo", "LIME"), block("s-lime-title", clean(h.listTitle))];
-    // 名前欄だけは絵文字も正式な名前（#5662）。
+    // アカウント名・プレビュー・本文では絵文字もメッセージの一部。装飾用の clean を通さない（#5662）。
     const name = block("s-lime-name", h.name);
     if (h.back) {
       const back = button(h.contact ? "s-lime-back s-lime-contact-back" : "s-lime-back", "lime-back", h.back, "‹");
@@ -57,7 +57,7 @@ export function createLimeSheet(clean, affinitySlots) {
   function contact(item) {
     return button(`s-lime-chat-row${item.shortcut ? " s-lime-shortcut" : item.unread ? " s-unread" : ""}`, item.test, item.run, [
       block("s-lcr-face", null, [face(item.face), item.dot ? block("s-lcr-dot") : null]),
-      block("s-lcr-main", null, [block("s-lcr-name", clean(item.name)), block("s-lcr-preview", clean(item.preview))]),
+      block("s-lcr-main", null, [block("s-lcr-name", item.name), block("s-lcr-preview", item.preview)]),
       item.day || item.shortcut ? block("s-lcr-side", null, [
         item.day ? block("", clean(item.day)) : null,
         item.tag ? block("s-lcr-tag", clean(item.tag), [], item.xp ? "lime-chat-exp" : null) : null,
@@ -90,7 +90,7 @@ export function createLimeSheet(clean, affinitySlots) {
     } else {
       content = block("s-lime-bubble");
       // formatHtml がエスケープした本文にある文節の区切り・改行・強調を残す。
-      content.innerHTML = clean(item.html);
+      content.innerHTML = item.html;
       for (const node of content.querySelectorAll("span, wbr, br")) {
         const kind = node.localName === "span" ? "inl" : node.localName;
         node.dataset.kind = kind;
