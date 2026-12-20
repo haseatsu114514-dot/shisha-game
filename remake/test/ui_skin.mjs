@@ -69,6 +69,8 @@ try {
       for (const sample of [
         { day: 1, chapter: 1, flags: {} },
         { day: 16, chapter: 3, flags: { _ch3_prep: { startDay: 15, days: 3 } } },
+        // 開始日がない保存だけ期限なし。勝負の日を決めるまでは第5章の90日が期限（#5525）。
+        { day: 12, chapter: 5, flags: { _ch5: {} } },
         { day: 43, chapter: 5, flags: { _ch5: { startDay: 32 } } },
         { day: 43, chapter: 5, flags: { _ch5: { startDay: 32, matchDay: 67 } } },
       ]) {
@@ -97,8 +99,10 @@ try {
       assert(dayCard.shopClear, "the day card must not cover the Day 1 Dr.fookah pin or caption");
       assert(dayCard.dates.every(date => date.fits), "dates with or without a chapter deadline fit the card");
     }
-    assert.deepEqual(dayCard.dates.map(day => day.text), ["1/14", "2/3", "12", "12/36"]);
+    assert.deepEqual(dayCard.dates.map(day => day.text), ["1/14", "2/3", "12", "12/90", "12/36"]);
     assert.equal(dayCard.dates[0].description, "14日間のうち 1日目");
+    assert.equal(dayCard.dates[2].description, "12日目");
+    assert.equal(dayCard.dates[3].description, "90日間のうち 12日目");
     const geometry = await page.evaluate(() => {
       document.querySelector(".hud-bar").style.transition = "none";
       const snapshot = () => [".hud-card", ".hud-stamina", ".hud-lime", ".hud-menu"].map((selector) => {
