@@ -325,14 +325,18 @@ async function chooseRecipe(current) {
     toast("葉の残量が変わった。もう一度選ぼう");
     return null;
   }
-  const stock = Object.entries(mix).map(([id, g]) => ({ id, g, before: flavorStock(id) }));
+  const stock = Object.entries(mix).map(([id, g]) => {
+    const before = flavorStock(id);
+    const label = `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`;
+    return { id, g, before, label };
+  });
   const before = state.stamina, after = staminaAfter(shishaStamina(state, HOME_STAMINA)), maximum = maxStamina({ forCondition: true });
   const condition = (n) => conditionForRatio(n / maximum).label;
   const conditionText = `${growthLesson(state, "M-B5") ? "肩の力を抜いて、体力を節約。" : "体力を使う。"}体調：${condition(before)} → ${condition(after)}`;
   const body = () => el("div", { dataset: { test: "home-recipe-confirm" } }, [
     el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。炭は${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal())}個 → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個）。`, dataset: { test: "home-recipe-coals" } }),
-    el("ul", stock.map(({ id, g, before }) => el("li", {
-      text: `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`,
+    el("ul", stock.map(({ id, g, label }) => el("li", {
+      text: label,
       dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
     }))),
     el("p", { text: conditionText, dataset: { test: "home-recipe-condition" } }),
