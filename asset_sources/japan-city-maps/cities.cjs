@@ -393,10 +393,10 @@ function city(tokyo, night) {
                 row(a, z, 173, 122, 3, 4);
                 break;
               case '325,235':
-                // Standalone small tobacco shop on the lane just off the main street.
+                // 侠煙堂は駅前の大通りを一本入った雑居ビルの2階。
                 alley(383, 419, 407, 49);
-                lot(421, 320, 94, 87, 1, 'kyou');
-                pin('ch2_kumicho', 459, 407, 91);
+                lot(421, 320, 94, 87, 4, 'kyou');
+                pin('ch2_kumicho', 459, 407, 141);
                 lot(395, 483, 70, 48, 1, 'wood');
                 row(545, z, 402, 104, 2, 3);
                 row(539, z, 534, 72, 2, 2);

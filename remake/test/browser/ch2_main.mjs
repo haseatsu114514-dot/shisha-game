@@ -260,8 +260,10 @@ await suite('ch2-main', async check => {
     const scenes = await page.evaluate(() => window.__ch2SceneMusic);
     for (const [id, asset] of Object.entries({ ageha: 'ageha', kuraudo: 'rei', kumicho: 'kumicho' })) {
       const bg = `bg_ch2_${asset}_entry.png`;
-      assert.equal(scenes.find(row => row.id === `ch2_city_${id}`)?.bg, bg, 'The first greeting line starts at the store');
+      const entrance = id === 'kumicho' ? 'bg_ch2_kumicho_landing.png' : bg;
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}`)?.bg, entrance, 'The first greeting line starts at the store entrance');
       assert.equal(scenes.find(row => row.id === `remake_ch2_delivery_${id}`)?.bg, bg, 'The handoff continues at the same store');
+      assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.bg, bg, 'The talk after delivery stays inside');
       assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.key, 'bgm_yuzugaya');
     }
     // VOL13: 街の遊び場の紹介は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（ch2_daily で確認）
