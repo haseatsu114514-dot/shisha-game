@@ -3,7 +3,7 @@
 // - キャラの台詞ではなく、盤の画面の部品を一つずつ光らせて短い文で説明する。
 // - はじめて盤で灯せる時に、最初の火種（STARTER_HIDANE）を渡し、実際に1マス選んで「灯す」まで手を動かしてもらう。
 // - 「説明を閉じる」でいつでも飛ばせる。済んだら二度と出さない（くわしい決まりは「？」の見方）。
-// 盤の画面（growth-board-screen.js）は data-test と部品のクラスで見るだけで、中の処理には触れない。
+// 縦では案内の文・操作と待っている手順を渡す。従来の舞台では部品の位置も見る。
 
 import { giveColored } from "../core/growth.js";
 import { STARTER_HIDANE, STARTER_FLAG } from "../core/growth-starter.js";
@@ -92,9 +92,40 @@ function ensureStyle(doc) {
 
 /**
  * 盤の画面（root）に案内を重ねる。onDone は完了・飛ばした時に一度だけ呼ばれる（済んだ印を立てる）。
- * capped＝火種の受け取りが上限に届いている（火種も台座にはまる）。戻り値＝止める関数（盤を閉じた時に呼ぶ）。
+ * 縦専用時は root を渡さず、view で文と操作を受け取る。stop は盤を閉じた時に呼ぶ。
  */
 export function startBoardTutorial(root, { onDone = () => {}, starterAmount = STARTER_HIDANE, canPractice = starterAmount !== 0, capped = false } = {}) {
+  let index = 0, finished = false;
+  // 旧セーブや再開などで今灯せるマスがなければ、操作を待たず説明だけにする。
+  const steps = !canPractice
+    ? TUTORIAL_STEPS.filter((s) => !["pick", "light", "more"].includes(s.id))
+    : TUTORIAL_STEPS;
+  const step = () => steps[index];
+  let model = null;
+  const guide = {
+    view: () => finished ? null : model,
+    advance: action => { if (!finished && step().wait === action) next(); },
+    stop: () => { if (!finished) { finished = true; detach(); } },
+  };
+  function update() {
+    const s = step();
+    // null＝渡すものが無い（前に受け取った・もう手元に足りている）、0＝上限で渡せなかった
+    const starterText = starterAmount === null ? "火種の残りはここで確認できる。"
+      : starterAmount === 0 ? "火種の獲得は上限に届いている。"
+        : `はじめての今回は、火種を${starterAmount}つ渡しておく。`;
+    const lines = s.id === "wallet" ? [s.text[0], starterText, capped ? CAPPED_WHITE_LINE : s.text[2], s.text[3]] : s.text;
+    const last = index === steps.length - 1;
+    model = {
+      id: s.id, title: s.title, lines, count: `${index + 1} / ${steps.length}`,
+      wait: s.wait === "selected" ? "光っているマスを押す" : s.wait === "lit" ? "「灯す」を押す" : "",
+      primary: s.wait ? null : { label: last ? "灯しはじめる" : "次へ", run: next },
+      skip: finish,
+    };
+  }
+  let detach = () => {};
+  update();
+  if (!root) return guide;
+
   const doc = root.ownerDocument;
   ensureStyle(doc);
   const layer = doc.createElement("div");
@@ -108,12 +139,6 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   layer.append(spot, bubble);
   root.append(layer);
 
-  let index = 0, finished = false;
-  // 旧セーブや再開などで今灯せるマスがなければ、操作を待たず説明だけにする。
-  const steps = !canPractice
-    ? TUTORIAL_STEPS.filter((s) => !["pick", "light", "more"].includes(s.id))
-    : TUTORIAL_STEPS;
-  const step = () => steps[index];
   const targetOf = (s) => root.querySelector(s.target) || root.querySelector('[data-test="board-viewport"]');
   // 灯した数は盤の画面が data-lit に書く（この盤を開いてから灯した数）
   const satisfied = (s) => s.wait === "selected" ? root.dataset.status === "available" || !!root.querySelector(".gb-light")
@@ -154,28 +179,23 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
     layer.dataset.step = s.id;
     bubble.replaceChildren();
     const title = doc.createElement("h3");
-    title.textContent = s.title;
-    // null＝渡すものが無い（前に受け取った・もう手元に足りている）、0＝上限で渡せなかった
-    const starterText = starterAmount === null ? "火種の残りはここで確認できる。"
-      : starterAmount === 0 ? "火種の獲得は上限に届いている。"
-        : `はじめての今回は、火種を${starterAmount}つ渡しておく。`;
-    const lines = s.id === "wallet" ? [s.text[0], starterText, capped ? CAPPED_WHITE_LINE : s.text[2], s.text[3]] : s.text;
-    bubble.append(title, ...lines.map((line) => { const p = doc.createElement("p"); p.textContent = line; return p; }));
+    title.textContent = model.title;
+    bubble.append(title, ...model.lines.map((line) => { const p = doc.createElement("p"); p.textContent = line; return p; }));
     const row = doc.createElement("div");
     row.className = "gb-tutorial-row";
     const count = doc.createElement("span");
     count.className = "gb-tutorial-count";
-    count.textContent = `${index + 1} / ${steps.length}`;
+    count.textContent = model.count;
     row.append(count);
     const skip = button("説明を閉じる", "board-tutorial-skip", () => finish());
     if (s.wait) {
       const hint = doc.createElement("span");
       hint.className = "gb-tutorial-wait";
-      hint.textContent = s.wait === "selected" ? "光っているマスを押す" : "「灯す」を押す";
+      hint.textContent = model.wait;
       row.append(skip, hint);
     } else {
       const last = index === steps.length - 1;
-      row.append(skip, button(last ? "灯しはじめる" : "次へ", last ? "board-tutorial-done" : "board-tutorial-next", () => next(), true));
+      row.append(skip, button(model.primary.label, last ? "board-tutorial-done" : "board-tutorial-next", () => next(), true));
     }
     bubble.append(row);
     place();
@@ -192,14 +212,12 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   function next() {
     if (index >= steps.length - 1) return finish();
     index += 1;
-    draw();
+    update();
+    if (root) draw();
   }
   function finish() {
     if (finished) return;
-    finished = true;
-    observer.disconnect();
-    window.removeEventListener("resize", place);
-    layer.remove();
+    guide.stop();
     onDone();
   }
   // 盤の画面は操作のたびに描き直すので、部品の位置と「待つ操作」を見張る
@@ -212,5 +230,6 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-status", "data-lit", "style"] });
   window.addEventListener("resize", place);
   draw();
-  return () => { if (!finished) { finished = true; observer.disconnect(); window.removeEventListener("resize", place); layer.remove(); } };
+  detach = () => { observer.disconnect(); window.removeEventListener("resize", place); layer.remove(); };
+  return guide;
 }

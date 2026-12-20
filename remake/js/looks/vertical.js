@@ -96,7 +96,7 @@ function portraitScene(own, frontMotion) {
   }
   // 作業台に重なった大会中継・投票は、前面の大会用レイアウトで操作する。
   const tournament = found.name === "tournament" || found.name === "tournamentResult";
-  const live = !interlude && !tournament && livePortraitScene();
+  const live = !interlude && !tournament && !boardOpen() && livePortraitScene();
   if (live) return { kind: "live", name: live };
   if (found.variant === "end" && document.querySelector('#screen > .gameover[data-layout="manga"]:not(.done)')) {
     found = { kind: "scene", name: "continue" };
@@ -168,6 +168,7 @@ function start() {
     wake();
   }
   const offHud = on("vertical-hud", invalidateScene);
+  const offBoard = on("vertical-board", invalidateScene);
   const offCover = on("portraitCover", invalidateScene);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
@@ -400,6 +401,7 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offHud();
+      offBoard();
       offCover();
       offAffinity();
       offReward();

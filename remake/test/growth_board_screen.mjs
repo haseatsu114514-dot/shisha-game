@@ -52,10 +52,12 @@ const sounds = [], releases = [];
 let routeLookups = 0;
 let musicStarts = 0, ownerChanged = () => {}, stateModule, saves = 0;
 const resolver = await import("../js/core/portrait-resolver.js");
+let direct = false;
 const modules = {
+  "./growth-board-session.js": await import("../js/daily/growth-board-session.js"),
   "../core/img-file.js": await import("../js/core/img-file.js"),
   "../core/portrait-resolver.js": resolver,
-  "../core/portrait-mode.js": { portraitOnly: () => false },
+  "../core/portrait-mode.js": { portraitOnly: () => direct },
   "../core/util.js": { ...util, sleep: async () => {} },
   "../core/ui.js": { layers: { fx }, modal: async () => null, gainCard() {} },
   "../core/audio.js": { SE: { boardLight: () => sounds.push("light"), boardCommit: () => sounds.push("commit") },
@@ -350,4 +352,23 @@ assert.equal(panelContext.boardFaceUrl("pakki"), null, "people without a card fa
 core.config.portraitStyle = previousStyle;
 console.log("PASS board portraits: lesson cards and the panel use the selected style's art + that style's measured eye coordinates (classic for people without new art)");
 
-
+// 縦専用の盤は画面に追加しない部品も含め、横の SVG・ボタンなどを一つも組まない。
+direct = true;
+document.createElement = document.createElementNS = () => assert.fail("Unexpected source board element");
+Object.assign(g, { nodes: [], paid: {}, hidane: { any: 3, body: 0, sense: 0, wisdom: 0 }, earned: 3 });
+const portraitDone = screen.namespace.openBoard({ place: "kannon" });
+const control = screen.namespace.boardControl();
+assert.equal(fx.children.length, 0);
+assert.equal(control.statusOf("B1"), "available");
+control.tap("B1");
+assert.equal(control.peek().selected, "B1");
+const saved = saves;
+control.light("B1");
+assert.equal(saves, saved + 1);
+assert.equal(control.statusOf("B1"), "unlocked");
+control.setBoard("sense");
+assert.equal(control.peek().board, "sense");
+await control.close();
+assert.deepEqual(Array.from(await portraitDone, n => n.id), ["B1"]);
+assert.equal(screen.namespace.boardControl(), null);
+console.log("PASS portrait board: selection, saving, switching and closing without source DOM");

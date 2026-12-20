@@ -955,8 +955,8 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     const plain = typeof body === "string" && !richBody(body);
     const renderLead = typeof verticalLead === "function" ? verticalLead : null;
     const direct = portraitOnly() && !verticalSheet && (plain || renderLead || typeof verticalLead === "string")
-      && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
-    const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
+      && options.length > 0 && options.length <= 6;
+    const sheet = portraitOnly() && verticalSheet ? verticalSheet : null;
     const confirm = o => {
       if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
     };

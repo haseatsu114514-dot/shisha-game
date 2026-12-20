@@ -3264,9 +3264,11 @@ await suite(suiteName, async (runCheck) => {
       window.boardRun = growth.openGrowthBoard({ place: "kannon" });
     });
     await waitScene(page, "board");
-    // 試作と同じ縦の盤（VPN14）: 上の題・3枚の盤の札・盤・選んでいるマスの札。本編の盤は演出の層に見えないまま開いていて、状態はそこから読む
+    // 試作と同じ縦の盤（VPN14）。縦専用のときは盤の状態と操作だけを渡す。
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
-    assert.equal(await page.locator("#fx > .gboard").count(), 1, "the game's board stays open behind the shell");
+    const direct = await page.locator('html[data-vt-only="on"]').count();
+    assert.equal(await page.locator("#fx > .gboard").count(), direct ? 0 : 1);
+    assert(await page.evaluate(async () => !!(await import("./js/daily/growth-board-screen.js")).boardControl()));
     assert.equal(await page.locator(".eb-tabs [role=tab]").count(), 3);
     for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
       const icons = page.locator(selector);
@@ -3304,7 +3306,7 @@ await suite(suiteName, async (runCheck) => {
       assert((await para.locator("br").count()) <= 1, "each paragraph of the detail is two lines at most");
     }
     await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
-    await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "detached" }).catch(() => {});
+    await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "hidden" });
     assert(await page.locator(".vb-sheet").evaluate((node) => node.hidden), "the detail closes back to the board");
     // 違う盤の候補にも寄れる。選び直し・効果の確認で点灯や消費は起きない。
     await page.locator(t("vt-board-next")).tap();
@@ -3356,7 +3358,8 @@ await suite(suiteName, async (runCheck) => {
     // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
     await page.locator(t("vt-board-close")).tap();
     assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);
-    await page.waitForFunction(() => !document.querySelector(".gboard"), null, { timeout: 15000 });
+    await page.waitForFunction(async () => !(await import("./js/daily/growth-board-screen.js")).boardControl(), null, { timeout: 15000 });
+    assert.equal(await page.locator("#fx > .gboard").count(), 0);
     await waitScene(page, "map");
     await assertPadHome(page, "map", home);
     const litAfter = await nodes();
