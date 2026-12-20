@@ -2074,6 +2074,36 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "text": "お昼、どうします？"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "私は実家。商店街のおにぎり屋に寄る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……凛想さんの、ご実家ですか"
+        },
+        {
+          "speaker": "rio",
+          "face": "normal",
+          "text": "うん。大きいのが売りでね。具も端まで、ぎっしり入ってる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "じゃあ、俺もそっちにします"
+        },
+        {
+          "speaker": "rio",
+          "face": "smile",
+          "text": "いいよ。……じゃあ、くじの続き"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
           "text": "もう一つは？"
         },
         {

@@ -202,7 +202,7 @@ for (const key of [arrivalAtKey("axe_bar"), arrivalTurnKey("trpg_night"), arriva
   const axe = source("daily/axe-bar.js"), cafe = source("daily/trpg.js"), club = source("daily/dj-club.js"), camel = source("chapters/ch4-camel-race.js");
   assert.match(axe, /playArrival\("axe_bar", \{ read, save: owner, ctx: \{ idle: !available\(\) \} \}\)/);
   assert.match(axe, /playVenueTurn\("axe_bar_finish"/);
-  assert.match(axe, /leaveArrivalNote\("axe_bar", outcome === "finish" \? null : outcome, owner\)/);
+  assert.match(axe, /leaveArrivalNote\("axe_bar", nightOutcome === "finish" \? null : nightOutcome, owner\)/);
   assert.match(cafe, /playArrival\(venue, \{ read, save: owner, ctx: \{ idle \} \}\)/);
   assert.match(cafe, /tablePlayableTonight\(owner, library\.catalog, library\.scenarios, \{ nightBusy: nightBusy\(\) \}\)/);
   assert.match(club, /playArrival\("club_seam", \{ read, save: owner \}\)/);

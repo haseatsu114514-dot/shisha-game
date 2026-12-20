@@ -129,6 +129,11 @@ async function assertMenuFits(page, part = "button") {
   await menu.evaluate((node, y) => { node.scrollTop = y; }, top);
 }
 async function phase(page, phase) { await page.waitForFunction(p => document.querySelector('[data-test="axe-game"]')?.dataset.phase === p, phase); }
+// 斧投げBarは、投げ終えても中止しても店のメニューへ戻る（2026-12-19 オーナー「中は何度でも」MGX04）。帰るのはメニューの「マップに戻る」
+async function barMenu(page) {
+  await page.locator('.axe-bar-menu:not([hidden]) [data-test="axe-bar-practice"]').waitFor();
+  assert.equal(await page.locator('[data-test="axe-game"]').count(), 0, "The game closes before the bar menu returns");
+}
 // Drive the new default with real board taps and a real mouse/touch drag; never inject scores.
 async function aimAxe(page, touch = false, aim = .5) {
   assert.equal(await page.locator('[data-test="axe-game"]').getAttribute('data-input-mode'), 'tap-pull');
@@ -257,7 +262,16 @@ await suite("play-spots", async runCheck => {
       new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.classList?.contains("toast")) window.axeToasts.push(n.textContent); })
         .observe(document.getElementById("toasts"), { childList: true });
     });
-    await hit(page, "axe-action"); await page.locator(".vt-map").waitFor();
+    await hit(page, "axe-action"); await barMenu(page);
+    // 一度払えば、その夜は何度でも投げられる。もう一回始めて中止しても、料金も行動も増えない
+    const paid = await value(page);
+    assert.equal(paid.money, before.money - 3000); assert.equal(paid.slot, before.slot, "The action is used when leaving the bar");
+    assert.equal(await page.locator(".axe-bar-menu .sub-lead").textContent(), "今夜は何度でも投げられる");
+    assert(!await page.locator(t("axe-bar-" + mode)).isDisabled());
+    await hit(page, "axe-bar-" + mode); await phase(page, "choice");
+    await hit(page, "axe-cancel"); await barMenu(page);
+    assert.deepEqual(await value(page), paid, "A cancelled replay changes nothing");
+    await hit(page, "axe-bar-back"); await page.locator(".vt-map").waitFor();
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.stamina, before.stamina - 10 + 14, "Night play is followed by one sleep recovery");
     assert.equal(after.day, 6); assert.equal(after.slot, 0); assert.equal(after.axeVisited, 5); assert.equal(after.stats.guts, before.stats.guts + 2, "#784: the axe bar grows guts by 2P like other facilities");
@@ -313,7 +327,8 @@ await suite("play-spots", async runCheck => {
     const chosen = await value(page);
     await hit(page, "axe-bar-league"); await phase(page, "choice");
     assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "am", "The chosen open tier starts its division");
-    await hit(page, "axe-cancel"); await page.locator(".vt-map").waitFor();
+    await hit(page, "axe-cancel"); await barMenu(page);
+    await hit(page, "axe-bar-back"); await page.locator(".vt-map").waitFor();
     assert.deepEqual(await value(page), chosen, "A cancelled game records no clear");
     assert.deepEqual(chosen.tiers, { cleared: ["easy"], last: "normal" }, "Only the last chosen tier is remembered");
   }, trpgCafeOptions(baseURL, label.startsWith("touch") ? "touch" : "pc"));
@@ -341,7 +356,8 @@ await suite("play-spots", async runCheck => {
       assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "どこを何度狙ってもいい");
       await hit(page, "axe-bar-league"); await phase(page, "choice");
       assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "rec");
-      await hit(page, "axe-cancel"); await page.locator(".vt-map").waitFor();
+      await hit(page, "axe-cancel"); await barMenu(page);
+      await hit(page, "axe-bar-back"); await page.locator(".vt-map").waitFor();
       assert.deepEqual(await value(page), before, "Looking at the tiers and cancelling record nothing");
     }, trpgCafeOptions(baseURL, label));
   }
@@ -358,7 +374,8 @@ await suite("play-spots", async runCheck => {
     await hit(page, "axe-coach-skip");
     await page.locator('[data-test="axe-game"][data-tutorial="false"][data-phase="choice"]').waitFor();
     assert.equal(await page.evaluate(() => spotCore.state.flags._axe_lesson_done), true, "Skipping still counts as having been offered the lesson");
-    await finishAxe(page, 3); await page.locator(map).waitFor();
+    await finishAxe(page, 3); await barMenu(page);
+    await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
     const after = await value(page);
     assert.equal(after.money, before.money - 3000); assert.equal(after.records.practice.plays, 1);
     // 昼の地図はバーが閉じている。家で1枠休んで夜の地図から再入店する。
@@ -373,7 +390,8 @@ await suite("play-spots", async runCheck => {
     await go(page, "axe_bar"); await hit(page, "axe-bar-practice");
     await page.locator('[data-test="axe-game"][data-tutorial="false"][data-phase="choice"]').waitFor();
     assert.equal(await page.locator('[data-test="axe-coach"]').count(), 0, "The owner's lesson runs only once");
-    await hit(page, "axe-cancel"); await page.locator(map).waitFor();
+    await hit(page, "axe-cancel"); await barMenu(page);
+    await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
   });
 
   await check("cancel-poor-and-zero-stamina", async page => {
@@ -382,11 +400,14 @@ await suite("play-spots", async runCheck => {
     await go(page, "axe_bar"); await hit(page, "axe-bar-back"); await currentMap.waitFor();
     assert.deepEqual(await value(page), before);
     await go(page, "axe_bar"); await hit(page, "axe-bar-practice"); await phase(page, "choice");
-    await hit(page, "axe-action"); await hit(page, "axe-cancel"); await hit(page, "axe-quit-confirm"); await currentMap.waitFor();
+    await hit(page, "axe-action"); await hit(page, "axe-cancel"); await hit(page, "axe-quit-confirm"); await barMenu(page);
     assert.deepEqual(await value(page), before);
+    await hit(page, "axe-bar-back"); await currentMap.waitFor();
+    assert.deepEqual(await value(page), before, "Leaving without finishing a game uses no action");
     await go(page, "axe_bar"); await hit(page, "axe-bar-versus"); await phase(page, "choice");
     assert.match(await page.locator(".axe-rush .rival").textContent(), /マキ/);
-    await hit(page, "axe-cancel"); await currentMap.waitFor();
+    await hit(page, "axe-cancel"); await barMenu(page);
+    await hit(page, "axe-bar-back"); await currentMap.waitFor();
     assert.deepEqual(await value(page), before, "A cancelled Maki match costs nothing and leaves solo progress alone");
     await page.evaluate(() => { spotCore.state.money = 2999; });
     await go(page, "axe_bar"); assert(await page.locator(t("axe-bar-practice")).isDisabled());
@@ -408,7 +429,8 @@ await suite("play-spots", async runCheck => {
       await hit(page, "axe-bar-practice");
       await finishAxe(page, 3, false);
       assert.deepEqual(await value(page), before, "Scored throws are not a committed venue result before confirmation");
-      await hit(page, "axe-cancel"); await page.locator(map).waitFor();
+      await hit(page, "axe-cancel"); await barMenu(page);
+      await hit(page, "axe-bar-back"); await page.locator(map).waitFor();
       assert.deepEqual(await value(page), before);
     }, options);
   }
