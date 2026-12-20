@@ -6,9 +6,10 @@ const start = document.getElementById("start");
 const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
 // 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
+const PEDAL_STEP = { target: ".pedal-track", text: "左で回転を調節。白い針を金の帯へ" };
 const PEDAL_STEPS = [
   { target: "#lamps", text: "金色が今の工程だよ" },
-  { target: ".pedal-track", text: "左で回転を調節。白い針を金の帯へ" },
+  PEDAL_STEP,
   { target: "#pad", text: "このボタンで土を動かすよ。上の合図で押す、離す" },
   { target: '#lamps [data-step="open"]', text: "くぼみは長押し。金の帯で離してね" },
   { target: '#lamps [data-step="pull"]', text: "金の輪に合わせて、ボタンを上になぞる。三回ね" },
@@ -26,21 +27,23 @@ const EASY_STEPS = [
   { target: '#lamps [data-step="cut"]', text: "最後はタップで糸切り" },
   PEDAL_STEPS[7],
 ];
-const steps = [];
-/** 選んでいる難しさに合わせて、メグルの説明を入れ替える。 */
-function useTier() {
-  steps.splice(0, steps.length, ...(board.dataset.tier === "easy" ? EASY_STEPS : PEDAL_STEPS));
-}
-useTier();
-const tutorial = addActivityTutorial(board, {
-  id: "rokuro", speaker: "meguru", name: "瀬戸メグル", face: document.getElementById("face").src, auto: false,
+const meguru = {
+  speaker: "meguru", name: "瀬戸メグル", face: document.getElementById("face").src, auto: false,
   holdOnRotate: parent.document.documentElement.dataset.look === "vertical",
-  steps,
-});
+};
+// 旧版の既読には段の区別がない。初級では引き継ぎ、手動の初回だけ中級・上級で共通に記録する。
+const easy = addActivityTutorial(board, { ...meguru, id: "rokuro", steps: EASY_STEPS });
+const manualSteps = [];
+const manual = addActivityTutorial(board, { ...meguru, id: "rokuro_pedal", steps: manualSteps });
 
 function explain({ once = false, begin = null } = {}) {
   const atIntro = board.dataset.phase === "intro";
-  useTier();
+  const tutorial = board.dataset.tier === "easy" ? easy : manual;
+  if (tutorial === manual) {
+    // 初級の後は新しい操作だけ。初見で手動を選ぶ時と手びきからの再読は全工程を見せる。
+    const pages = once && easy.seen ? [PEDAL_STEP] : PEDAL_STEPS;
+    manualSteps.splice(0, manualSteps.length, ...pages);
+  }
   const done = () => {
     if (atIntro) {
       intro.hidden = false;
@@ -76,5 +79,6 @@ howto.append(replay);
 
 addEventListener("pagehide", () => {
   portrait.removeEventListener("change", toggleReplay);
-  tutorial.destroy();
+  easy.destroy();
+  manual.destroy();
 }, { once: true });
