@@ -2157,7 +2157,22 @@ export function preloadBgm(key) {
   return entry.ready;
 }
 
+// 作業台の間だけ、通常の曲と同じミュート・音量・会話からの復帰を使う。
+const CRAFT_MIX = "craft_seam";
+let craftScore = null;
+export function mountCraftMusic(score) {
+  const previous = requestedBgm();
+  craftScore = score;
+  playBgm(CRAFT_MIX);
+  return () => {
+    if (craftScore !== score) return;
+    craftScore = null;
+    if (requestedBgm() === CRAFT_MIX) playBgm(previous);
+  };
+}
+
 export function playBgm(key, { resumeFading = false } = {}) {
+  if (key === CRAFT_MIX && (!craftScore || currentKey === key)) return;
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
   // ミュート解除・音声解禁で同じ予約を再開する場合、待機中の演出音量を保つ。
@@ -2171,6 +2186,13 @@ export function playBgm(key, { resumeFading = false } = {}) {
   const c = ensureCtx();
   // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
+  if (key === CRAFT_MIX) {
+    const stop = craftScore.start(c, bgmBus, BGM_GAIN.bgm_tournament_craft, () => {
+      if (synthStop === stop) playBgm("bgm_tournament_craft");
+    });
+    synthStop = stop;
+    return;
+  }
   // 短い会話を SKIP して元の曲に戻るときは、消えかけの曲を同じ位置と音量から戻す。
   const previous = resumeFading && fadingBgm(key);
   if (previous) {
