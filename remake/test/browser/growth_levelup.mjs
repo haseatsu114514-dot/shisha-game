@@ -560,11 +560,11 @@ await suite("growth-levelup", async (runCheck) => {
       for (let i = 0; i < pulls; i++) {
         await page.waitForFunction(() => {
           const stop = document.querySelector('[data-test="vt-pull-stop"]');
-          return stop && !stop.disabled && Math.abs(Number(document.querySelector(".pg-needle")?.dataset.pos) - 50) < 5;
+          return stop && !stop.disabled && Math.abs(Number(document.querySelector(".vtc-pull-pointer")?.dataset.pos) - 50) < 5;
         });
         if (i < 2) assert(await serve.isDisabled(), "提供の下限は2口のまま");
         await page.locator(t("vt-pull-stop")).tap();
-        await page.waitForFunction(n => document.querySelector(".pull-count-num")?.textContent.startsWith(n + "/"), i + 1);
+        await page.waitForFunction(n => document.querySelector(".vtc-pull-count b")?.textContent.startsWith(n + " /"), i + 1);
         const dragon = page.locator(".vtc-pull-smoke canvas" + t("pull-dragon-smoke"));
         const second = i === 1 && nodes.includes("M-S7");
         if (second) await dragon.waitFor();
@@ -590,7 +590,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.deepEqual(result, { count: pulls, gain: active ? .6 : 0, care: false, notes: active ? ["龍の煙 +0.6"] : [] });
     }
   }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true,
-    pageEntry: `${baseURL}?look=vertical&growth=1`, pageReadySelector: t("vt-title-new") });
+    pageEntry: `${baseURL}?look=vertical&verticalOnly=1&growth=1`, pageReadySelector: t("vt-title-new") });
 
   await check("dense-pack-new-and-legacy",async(page)=>{
     await setupDaily(page);

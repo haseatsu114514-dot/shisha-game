@@ -117,12 +117,10 @@ const layer = host => host.children.find(c => c.cls === "fx-layer");
 // 縦の吸い出しでは、裏の作業台に火の粉やズームを作らず、停止時間だけ共有する。
 {
   const h = await load();
-  h.bench.dataset.portraitPull = "";
-  h.fx.impact(h.host, "perfect", { zoomNode: h.zoom });
+  h.fx.impact(h.host, "perfect", { zoomNode: h.zoom, pauseOnly: true });
   assert.equal(h.fx.fxHolding(h.host), true);
   assert.equal(h.zoom.anims, 0);
   assert.equal(layer(h.host), undefined);
-  delete h.bench.dataset.portraitPull;
   h.fx.impact(h.host, "good");
   assert.equal(layer(h.host).children.length, h.fx.IMPACT.good.sparks);
 }

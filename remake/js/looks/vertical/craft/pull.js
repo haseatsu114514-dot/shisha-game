@@ -2,7 +2,7 @@
 import { clamp, el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
-import { imgFileUrl } from "../../../core/img-file.js";
+import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
@@ -62,17 +62,17 @@ const DIAL_GLASS = `<svg viewBox="${DIAL_BOX}" class="vtc-pull-glass" aria-hidde
 </svg>`;
 
 // 本編が目盛りを差し替えた時だけ、虹の中心に印を追加。位置や幅の再判定は行わない。
-function decorateMeter(meter, dialWrap, gauge) {
-  if (!meter || !dialWrap) return;
+function decorateMeter(meter, step, gauge) {
   meter.setAttribute("viewBox", DIAL_BOX);
-  const just = Array.from(dialWrap.querySelectorAll(".pg-just"), node => {
-    const { from, to } = node.dataset;
+  const just = step.bounds.flatMap((from, i, bounds) => {
+    if (i % 2) return [];
+    const to = bounds[i + 1];
     return `M${dialXY(from, 58.5)}A58.5 58.5 0 0 1 ${dialXY(to, 58.5)}`;
   });
   gauge.querySelector(".vtc-pull-just")?.setAttribute("d", just.join(""));
   const aim = gauge.querySelector(".vtc-pull-aim");
   if (!aim) return;
-  const [stop] = JSON.parse(dialWrap.dataset.rainbowStops || "[]");
+  const [stop] = step.rainbowStops;
   if (!stop) { aim.replaceChildren(); return; }
   const at = (stop[0] + stop[1]) / 2;
   // 細い一マスでも全色が見えるよう、外周から内周へ虹を渡す。
@@ -88,7 +88,7 @@ function decorateMeter(meter, dialWrap, gauge) {
 
 export const pullView = {
   id: "pull", step: "pull", intro: true,
-  match: panel => !!panel.querySelector(".pull") || !!panel.craftResult,
+  match: panel => panel.craftStep?.id === "pull",
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "gauge", say })),
     ...extras.map(line => ({ target: "gauge", ...line })),
@@ -120,11 +120,8 @@ export const pullView = {
     const status = el("div.vtc-pull-status", [el("span", "温度"), statusWord, statusTarget]);
     const countNum = el("b");
     const countBox = el("div.vtc-pull-count", ["吸った回数", countNum]);
-    let leafSignature = "", bandSignature = "", decoratedMeter = null, sourceNeedle = null, shownCount;
+    let shownBounds, shownStops, shownCount;
     let alertKey = "", alertTimers = [], advice = "";
-    let lastRunawayRaw = "", lastRunawayCount = 0;
-    let sourceThermo = null, justNodes = [], pullCountWrap = null, countEl = null, pips = [];
-    let serveSource = null, serveLabelNode = null, readoutEl = null, drawStatusEl = null, leafIcon = null;
     const setClass = (node, name, on) => {
       if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
     };
@@ -145,12 +142,13 @@ export const pullView = {
     const actions = el("div.vtc-pull-actions");
     const rig = el("span.vtc-pull-rig", { hidden: true });
     const ctrl = el("div.vtc-pull-controls", [rig, legend, runawayAlert, gauge, life, status, countBox, actions]);
-    let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
+    let panel, step, buttons = [], layer, poseTimer;
     let lastDeg = "", bestCue = 0;
     const rotatePointer = (at) => {
       const deg = (at * 180 - 90).toFixed(2);
       if (deg === lastDeg) return;
       lastDeg = deg;
+      setData(pointer, "pos", (at * 100).toFixed(2));
       pointer.style.transform = `rotate(${deg}deg) translateZ(0)`;
     };
     function endPose() {
@@ -170,7 +168,7 @@ export const pullView = {
       lights ??= lightLayer(ctrl.closest(".vtc"), panel);
       lights.show(anchor, width, duration, paint, originY);
     }
-    function inhale({ detail }) {
+    function inhale(detail) {
       if (detail?.tone) {
         const rainbow = detail.tone === "optimal";
         // DIAL_BOX の回転中心 (100,100) は左上から (101,102)。
@@ -182,7 +180,7 @@ export const pullView = {
     function leaveHiddenPull() {
       if (document.hidden && panel?.dataset.step === "pull") clearPlume();
     }
-    function exhale({ detail }) {
+    function exhale(detail) {
       clearPlume();
       const fullPlume = panel?.dataset.step === "pull";
       if (document.hidden) return;
@@ -234,211 +232,121 @@ export const pullView = {
         });
       }
     }
+    function emit(name, detail) {
+      if (name === "pull-inhale") {
+        setData(ctrl, "draw", step.draw);
+        ctrl.style.setProperty("--draw-duration", `${step.duration}ms`);
+        inhale(detail);
+      } else exhale(detail);
+      ctrl.dispatchEvent(new CustomEvent(name, { detail }));
+    }
+    function action(kind, run, slots, tool) {
+      const timed = kind !== "serve";
+      const activate = () => {
+        if (button.isConnected && !button.disabled && !button.closest("[inert]") && panel.craftStep === step) run();
+      };
+      const button = el("button.vtc-bench-button", { type: "button", dataset: { test: "vt-pull-" + kind },
+        onclick: event => { if (!timed || event.detail === 0) activate(); } });
+      // 判定はタップを離す前、指を置いた瞬間。キーボードと支援技術は click で同じ操作を行う。
+      if (timed) button.addEventListener("pointerdown", event => {
+        if (event.button === 0) { event.preventDefault(); activate(); }
+      });
+      if (tool) button.append(el("span.vtc-pull-icon", { html: portraitTools[tool] }));
+      const label = el("span"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
+      for (let i = 0; i < slots; i++) dots.append(el("i"));
+      button.append(label, dots);
+      return { button, kind, label, dots };
+    }
+    function bind(next) {
+      step = next;
+      setData(ctrl, "care", String(step.care));
+      if (!step.care) document.addEventListener("visibilitychange", leaveHiddenPull);
+      rig.hidden = !step.rigBonus;
+      if (step.rigBonus) rig.replaceChildren(
+        el("span", { text: DB.equipById?.[cs?.equip?.rig]?.name || "台の効果" }),
+        el("b", { text: `針の往復時間＋${step.rigBonus}%` }),
+      );
+      buttons = [action("stop", step.pull, step.limit, "mouthpiece")];
+      if (step.canDeep) buttons.push(action("deep", step.deep, 0));
+      buttons.push(action("serve", step.serve, step.min, "serve"));
+      actions.replaceChildren(...buttons.map(item => item.button));
+      Object.assign(gauge.dataset, { downEnd: step.edges[0], keepEnd: step.edges[1], cellCount: step.cellCount });
+      // 針だけは本編の時計で毎フレーム直接動かす。
+      step.move = rotatePointer;
+      step.emit = emit;
+      rotatePointer(step.pos);
+    }
+    function showDial() {
+      const { bounds, edges, rainbowStops, platinumStops, runawayCells, design, cellCount } = step;
+      if (shownBounds === bounds && shownStops === rainbowStops) return;
+      shownBounds = bounds;
+      shownStops = rainbowStops;
+      showRunawayAlert(step.steamHits, runawayCells.length);
+      if (runawayCells.length) setData(gauge, "runawayDesign", design);
+      setData(gauge, "rainbowStops", rainbowStops.length ? JSON.stringify(rainbowStops) : "");
+      setData(gauge, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
+      bands.innerHTML = meterHtml(bounds, false, edges, {
+        cellCount, rainbowStops, platinumStops, runawayCells, runawayDesign: design,
+      });
+      decorateMeter(bands.firstElementChild, step, gauge);
+    }
     return {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
         lights?.dispose();
         clearAlertTimers();
-        alertKey = "";
-        advice = "";
-        decoratedMeter = null;
-        delete ctrl.dataset.care;
-        delete ctrl.dataset.draw;
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);
-        if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
-        sourceNeedle = null;
-        sourceDial = null;
-        sourceThermo = null;
-        justNodes = [];
-        pullCountWrap = countEl = serveSource = serveLabelNode = readoutEl = drawStatusEl = leafIcon = null;
-        pips = [];
-        lastRunawayRaw = "";
-        lastRunawayCount = 0;
-        lastDeg = "";
-        sourceBench?.removeAttribute("data-portrait-pull");
-        sourcePlay?.removeEventListener("pull-exhale", exhale);
-        sourcePlay?.removeEventListener("pull-inhale", inhale);
-        sourcePlay = null;
+        if (step?.move === rotatePointer) step.move = null;
+        if (step?.emit === emit) step.emit = null;
       },
       coach(bench) {
-        const lesson = sourcePlay?.dataset.lessonAdvice;
-        if (lesson) return lesson;
-        if (advice) return advice;
-        const tip = sourceDial?.parentElement?.dataset.rainbowTip;
-        return tip || bench.querySelector(".bench-hint")?.textContent || "";
+        return step?.lessonAdvice || advice || step?.rainbowTip || bench.querySelector(".bench-hint")?.textContent || "";
       },
-      thermo: () => ({ node: sourceThermo?.isConnected ? sourceThermo : (sourceThermo = panel?.querySelector(".pull .thermo") || null), mode: "live" }),
+      thermo: () => step?.thermometer,
       sync(next) {
         panel = next;
-        const play = sourcePlay?.isConnected && panel.contains(sourcePlay) ? sourcePlay : panel.querySelector(".pull-play");
-        if (!play) return;
-        const care = panel.dataset.step === "care";
-        // 提供の札に切り替えた後、隠れた口元で前の吐息を描き続けない。
+        if (!panel.craftStep) return;
+        if (step !== panel.craftStep) bind(panel.craftStep);
+        const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
+        const remaining = min - completed;
         if (layer && !care && panel.craftResult) clearPlume();
-        setData(ctrl, "care", String(care));
-        const dial = sourceDial?.isConnected && play.contains(sourceDial) ? sourceDial : play.querySelector(".pull-dial > svg");
-        if (!dial) return;
-        if (sourceDial !== dial) {
-          sourcePlay?.removeEventListener("pull-exhale", exhale);
-          sourcePlay?.removeEventListener("pull-inhale", inhale);
-          sourceBench = play.closest(".bench");
-          sourceBench.setAttribute("data-portrait-pull", "");
-          sourcePlay = play;
-          bestCue = 0;
-          const bonus = play.dataset.rigBonus;
-          rig.hidden = !bonus;
-          if (bonus) rig.replaceChildren(
-            el("span", { text: DB.equipById?.[cs?.equip?.rig]?.name || "台の効果" }),
-            el("b", { text: `針の往復時間＋${bonus}%` }),
-          );
-          play.addEventListener("pull-inhale", inhale);
-          play.addEventListener("pull-exhale", exhale);
-          if (!care) document.addEventListener("visibilitychange", leaveHiddenPull);
-          sourceDial = dial;
-          sourceThermo = panel.querySelector(".pull .thermo");
-          justNodes = [...dial.querySelectorAll(".pg-just")];
-          pullCountWrap = play.querySelector(".pull-count");
-          countEl = play.querySelector(".pull-count-num");
-          pips = [...play.querySelectorAll(".pull-pip")];
-          serveSource = play.querySelector('[data-test="pull-serve"]');
-          serveLabelNode = serveSource?.querySelector(".btn-label") || null;
-          readoutEl = panel.querySelector(".pull-read");
-          drawStatusEl = play.querySelector(".pull-draw-status");
-          leafIcon = play.querySelector(".leaf-icon");
-          bandSignature = "";
-          leafSignature = "";
-          decoratedMeter = null;
-          shownCount = undefined;
-          lastRunawayRaw = "";
-          lastRunawayCount = 0;
-          if (sourceNeedle && sourceNeedle._onMove === rotatePointer) sourceNeedle._onMove = null;
-          const needle = dial.querySelector(".pg-needle");
-          sourceNeedle = needle;
-          lastDeg = "";
-          // pull.js の moveNeedle が毎フレーム _onMove を直接呼ぶ。二重に MutationObserver を張らない。
-          if (needle) {
-            needle._onMove = rotatePointer;
-            rotatePointer(Number(needle.dataset.pos) / 100 || 0);
-          }
-          buttons = [...play.querySelectorAll(".pull-btns button")].map(source => {
-            const timed = source.dataset.test === "pull-stop" || source.dataset.test === "pull-deep";
-            const available = () => source.isConnected && !source.disabled && !source.closest("[inert]");
-            const button = el("button.vtc-bench-button", { type: "button", dataset: { test: "vt-" + source.dataset.test },
-              onclick: event => {
-                if ((!timed || event.detail === 0) && available()) source.click();
-              } });
-            // 全ボタンに本編の click 入口がある。座標を読まず、指を置いた瞬間に同じ判定を呼ぶ。
-            if (timed) button.addEventListener("pointerdown", event => {
-              if (event.button === 0 && available()) { event.preventDefault(); source.click(); }
-            });
-            const kind = source.dataset.test;
-            const tool = kind === "pull-stop" ? "mouthpiece" : kind === "pull-serve" ? "serve" : null;
-            if (tool) button.append(el("span.vtc-pull-icon", { html: portraitTools[tool] }));
-            const label = el("span"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
-            const slots = kind === "pull-stop" ? pips.length
-              : kind === "pull-serve" ? Number(source.dataset.minPulls) : 0;
-            for (let i = 0; i < slots; i++) dots.append(el("i"));
-            button.append(label, dots);
-            return { source, sourceLabel: source.querySelector(".btn-label"), button, label, dots, kind };
-          });
-          actions.replaceChildren(...buttons.map(item => item.button));
-        }
-        const unpulled = care && pullCountWrap?.dataset.pulls === "0" && !!panel.craftResult;
-        setClass(pic, "unpulled", unpulled);
-        const dialWrap = dial.parentElement;
-        let justSig = "";
-        for (let i = 0; i < justNodes.length; i++) {
-          const { from, to } = justNodes[i].dataset;
-          justSig += (i ? "," : "") + from + "," + to;
-        }
-        const { downEnd, keepEnd, rainbowStops, platinumStops, runawayCells, runawayDesign, cellCount } = dialWrap.dataset;
-        const runawayRaw = runawayCells || "";
-        if (runawayRaw !== lastRunawayRaw) {
-          lastRunawayRaw = runawayRaw;
-          lastRunawayCount = runawayRaw ? JSON.parse(runawayRaw).length : 0;
-        }
-        const hits = Number(play.dataset.runawayHits || 0);
-        showRunawayAlert(hits, lastRunawayCount);
-        if (runawayDesign) setData(gauge, "runawayDesign", runawayDesign);
-        else if ("runawayDesign" in gauge.dataset) delete gauge.dataset.runawayDesign;
-        const nextBands = `${downEnd},${keepEnd},${justSig},${rainbowStops || ""},${platinumStops || ""},${runawayRaw},${cellCount || ""}`;
-        if (nextBands !== bandSignature) {
-          bandSignature = nextBands;
-          const bounds = justNodes.flatMap(z => [Number(z.dataset.from), Number(z.dataset.to)]);
-          const edges = [Number(downEnd), Number(keepEnd)];
-          bands.innerHTML = meterHtml(bounds, false, edges, {
-            cellCount: Number(cellCount),
-            rainbowStops: rainbowStops ? JSON.parse(rainbowStops) : [],
-            platinumStops: platinumStops ? JSON.parse(platinumStops) : [],
-            runawayCells: runawayRaw ? JSON.parse(runawayRaw) : [],
-            runawayDesign: runawayDesign || "a",
-          });
-          decoratedMeter = null;
-        }
-        if (decoratedMeter !== bands.firstElementChild) {
-          decoratedMeter = bands.firstElementChild;
-          decorateMeter(decoratedMeter, dialWrap, gauge);
-        }
-        if (!leafIcon?.isConnected) leafIcon = play.querySelector(".leaf-icon");
-        if (leafIcon) {
-          let stages = "";
-          for (let i = 0; i < leafIcon.children.length; i++) stages += (i ? "," : "") + leafIcon.children[i].dataset.stage;
-          if (stages !== leafSignature) {
-            leafSignature = stages;
-            life.replaceChildren(...Array.from(leafIcon.children, node =>
-              el("span.flavor-leaf", { "aria-hidden": "true", dataset: { stage: node.dataset.stage } }, [
-                el("img.leaf-skin", { src: imgFileUrl("ui/making/ui_mockup_flavor_leaf.webp"), alt: "" }),
-              ])));
-            setAttr(life, "aria-label", leafIcon.getAttribute("aria-label") || "葉の持ち " + leafIcon.dataset.hp);
-          }
-        }
-        let count = 0;
-        for (let i = 0; i < pips.length; i++) if (pips[i].classList.contains("on")) count++;
-        const completed = countEl ? (parseInt(countEl.textContent, 10) || 0) : count;
-        const limit = pips.length || 5;
-        const minimum = Number(serveSource?.dataset.minPulls) || (care ? 1 : 2);
-        const remaining = minimum - completed;
-        const serveLabel = serveLabelNode?.firstChild?.textContent || (care ? "整え終える" : "提供する");
-        const tone = readoutEl?.dataset.tone || "";
+        setClass(pic, "unpulled", care && !completed && !!panel.craftResult);
+        showDial();
+        if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);
-        setText(statusWord, readoutEl?.textContent || "");
+        setText(statusWord, step.word);
         setData(statusWord, "tone", tone);
-        const ready = !care && serveSource && !serveSource.disabled && (tone === "platinum" || tone === "optimal");
-        setClass(statusTarget, "ready", !!ready);
+        const ready = !care && canServe && (tone === "platinum" || tone === "optimal");
+        setClass(statusTarget, "ready", ready);
         setText(statusTarget, ready ? "提供できます" : remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
-        const drawState = play.dataset.draw || "";
-        if (ctrl.dataset.draw !== drawState) {
-          setData(ctrl, "draw", drawState);
-          ctrl.style.setProperty("--draw-duration", play.style.getPropertyValue("--draw-duration"));
-        }
-        if (play.dataset.lessonAdvice) advice = "";
-        else if (drawStatusEl?.textContent) advice = drawStatusEl.textContent;
+        setData(ctrl, "draw", draw);
+        if (step.lessonAdvice) advice = "";
+        else if (step.drawStatus) advice = step.drawStatus;
         else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
         else if (completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
         else if (tone === "attack") advice = "";
-        else if (dialWrap.dataset.rainbowStops) advice = "虹の星に針が来たら「吸う」を押そう";
+        else if (step.rainbowStops.length) advice = "虹の星に針が来たら「吸う」を押そう";
         else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
         else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
         else advice = "";
-        for (const { source, sourceLabel, button, label, dots, kind } of buttons) {
-          const text = sourceLabel?.firstChild?.textContent || source.textContent;
-          setText(label, kind === "pull-stop" ? "吸う" : text);
-          setClass(button, "lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
-          // 熱管理は吸い終わった後も冷えるので、ボタンは常に今の帯に合わせる。
-          if (kind === "pull-serve") {
-            setClass(button, "gold-finish", !source.disabled && tone === "platinum");
-            setClass(button, "rainbow-finish", !source.disabled && tone === "optimal");
+        for (const { button, kind, label, dots } of buttons) {
+          const serve = kind === "serve";
+          const text = serve ? serveLabel : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
+          setText(label, kind === "stop" ? "吸う" : text);
+          if (serve) {
+            setClass(button, "lesson-serve-cue", step.cue);
+            setClass(button, "gold-finish", canServe && tone === "platinum");
+            setClass(button, "rainbow-finish", canServe && tone === "optimal");
           }
-          setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
-          if (shownCount !== count) {
-            for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < count);
+          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : ""));
+          if (shownCount !== completed) {
+            for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);
           }
-          setFlag(button, "disabled", source.disabled);
-          if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
+          setFlag(button, "disabled", serve ? !canServe : !canPull);
         }
-        shownCount = count;
+        shownCount = completed;
       },
     };
   },
