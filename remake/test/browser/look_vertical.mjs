@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { aimFoil, finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
-import { arm, seedChapterTwoDaily, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
+import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const entry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`;
@@ -717,9 +717,9 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "title");
     await assertStageParked(page);
     assert.equal(await page.locator("#screen .title-menu").count(), 0);
-    await setupDaily(page);
+    await setupDaily(page, { registered: true });
     await assertStageParked(page);
-    assert.equal(await page.locator("#screen .spot-pin, #hud button.hud-menu").count(), 0);
+    assert.equal(await page.locator("#screen .spot-pin, #screen .map-info, #screen .reel-widget, #hud button.hud-menu").count(), 0);
     await page.locator(t("vt-chip-menu")).tap();
     await waitScene(page, "sheet");
     await assertStageParked(page);
@@ -6111,23 +6111,37 @@ await suite(suiteName, async (runCheck) => {
     await checkHeldRig(page, "stand_stainless", parts);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  await check("chapter-two-delivery-stop", async page => {
+    await seedChapterTwoDelivery(page, "kumicho");
+    await waitScene(page, "map", 40000);
+    await openMapList(page);
+    await page.locator(t("vt-row-ch2_kumicho")).tap();
+    await pressA(page);
+    await page.locator(t("vt-ch2-main-inside")).waitFor();
+    await assertStageParked(page);
+    assert.equal(await page.locator("#screen .ch2-stop-card, #screen button").count(), 0);
+    assert.deepEqual(await page.locator(".vt-choice b").allTextContents(), ["店内をのぞく", "地図へ戻る"]);
+    await page.locator(t("vt-ch2-main-back-map")).tap();
+    await waitScene(page, "map");
+    assert.equal(await page.locator("#screen .spot-pin, #screen .map-info").count(), 0);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("chapter-three-card-and-tokyo-dialog", async (page) => {
     await waitScene(page, "title");
     await seedChapterThree(page, { cards: true });
     await page.reload();
     // 場面カード（ボタンだけの画面）は、背景の上の問いと返事の札
     await waitScene(page, "menu", 40000);
-    const card = await page.evaluate(() => ({
-      parked: document.documentElement.dataset.vtOnly === "on" && !document.getElementById("stage").getClientRects().length,
-      classic: [...document.querySelectorAll("#screen .ch3-wayfinding .ch3-wayfinding-map, #screen main.ch2-contest > .ch2-contest-actions button")]
-        .filter(n => document.documentElement.dataset.vtOnly === "on"
-          ? !n.closest("[hidden]") && getComputedStyle(n).display !== "none" : n.getClientRects().length)
-        .map(n => n.textContent.trim().replace(/\s+/g, "")),
-      vertical: [...document.querySelectorAll(".vt-choice b")].map((n) => n.textContent.trim().replace(/\s+/g, "")),
-    }));
-    if (await page.locator("html[data-vt-only]").count()) assert(card.parked, "東京の選択肢の背後で舞台を描画しない");
-    assert(card.classic.length >= 2, JSON.stringify(card));
-    assert.deepEqual(card.vertical, card.classic);
+    const labels = await page.locator(".vt-choice b").allTextContents();
+    assert.deepEqual(labels, ["東京の地図", "続きを読む", "東京の店で葉を買う", "LIME・地元との連絡"]);
+    if (await page.locator("html[data-vt-only]").count()) {
+      await assertStageParked(page);
+      assert.equal(await page.locator("#screen .ch3-wayfinding, #screen .ch2-contest, #screen button").count(), 0);
+      assert.deepEqual(labels, await page.evaluate(() =>
+        document.querySelector('#screen > [data-vertical-actions="card"]').verticalActions.choices.map(item => item.label)));
+    } else {
+      assert.deepEqual(labels, await page.locator("#screen .ch3-wayfinding-map, #screen main.ch2-contest > .ch2-contest-actions button").allTextContents());
+    }
     await assertPadHome(page, "chapter 3 card");
     // 東京の地図（最前面の <dialog>）は自分の作りで縦に並ぶ。外枠を引っ込め、回転案内は出さない
     await watchHint(page);

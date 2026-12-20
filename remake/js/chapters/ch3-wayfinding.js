@@ -21,7 +21,7 @@ export function chapterThreeWayfinding(value, scenes) {
 }
 
 /** 表示中のscene IDに一致するときだけ添える。地図は閲覧だけで行程を進めない。 */
-export function createChapterThreeWayfinding(value, scenes, sceneId) {
+export function createChapterThreeWayfinding(value, scenes, sceneId, root = null) {
   const model = chapterThreeWayfinding(value, scenes);
   if (!model || model.target.id !== sceneId) return null;
   const node = (title, scene, next = false) => el(`div.ch3-wayfinding-stop${next ? ".next" : ""}`, [
@@ -29,20 +29,23 @@ export function createChapterThreeWayfinding(value, scenes, sceneId) {
     el("strong", { text: scene.location }),
     el("span", { text: `DAY ${scene.day}・${scene.slot ? "夜" : "昼"} ／ ${scene.label}` }),
   ]);
-  const mapButton = el("button.btn.ch3-wayfinding-map", {
-    type: "button", text: "東京の地図", dataset: { test: "ch3-map-open" },
-    onclick: async () => {
-      if (mapButton.disabled) return;
-      mapButton.disabled = true;
-      try {
-        const { openChapterThreeMap } = await import("./ch3-map.js");
-        if (mapButton.isConnected) await openChapterThreeMap(value, scenes, { sceneId, allowGym: false });
-      } finally {
-        mapButton.disabled = false;
-        if (mapButton.isConnected) mapButton.focus({ preventScroll: true });
-      }
-    },
+  const label = "東京の地図", test = "ch3-map-open";
+  const run = async () => {
+    if (mapButton.disabled) return;
+    mapButton.disabled = true;
+    const host = root || mapButton;
+    try {
+      const { openChapterThreeMap } = await import("./ch3-map.js");
+      if (host.isConnected) await openChapterThreeMap(value, scenes, { sceneId, allowGym: false });
+    } finally {
+      mapButton.disabled = false;
+      if (!root && host.isConnected) host.focus({ preventScroll: true });
+    }
+  };
+  const mapButton = root ? { label, test, run } : el("button.btn.ch3-wayfinding-map", {
+    type: "button", text: label, dataset: { test }, onclick: run,
   });
+  if (root) return mapButton;
   return el("aside.ch3-wayfinding", { "aria-label": "東京の行程", dataset: { test: "ch3-wayfinding" } }, [
     el("div.ch3-wayfinding-heading", [el("p.ch3-wayfinding-title", { text: "東京の行程" }), mapButton]),
     el("div.ch3-wayfinding-stops", [

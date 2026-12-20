@@ -296,7 +296,10 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     const recoverBackdrop = (url, task) => {
       const revision = ++backdropRevision;
       if (mapStatus) mapStatus.hidden = true;
-      if (task.isShown?.() !== false) return;
+      // 外枠のぼかしには、読み込みを終えた絵だけを使う。地図本体は data-backdrop で先に読み始められる。
+      const loaded = task.isShown?.() !== false;
+      if (panel) panel.ambient = loaded ? url : "";
+      if (loaded) return;
       const active = () => revision === backdropRevision && state === owner && root.isConnected && !root.classList.contains("done");
       const failed = () => {
         if (!mapStatus) return;
@@ -314,7 +317,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         await draw;
         if (!active()) return;
         if (!draw.isShown()) failed();
-        else if (mapStatus) mapStatus.hidden = true;
+        else if (panel) panel.ambient = url;
+        else mapStatus.hidden = true;
       };
       if (mapStatus) {
         mapStatus.hidden = false;
@@ -347,7 +351,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     const showPrompts = () => {
       if (!mapShown || promptsShown || revealing || state !== owner || root.classList.contains("done")) return;
       promptsShown = true;
-      mountReel(root); // 中断・旧保存に残った演出も解禁後に提示する。
+      // 縦の地図には筐体を置かない。中断・旧保存に残った演出は従来通り解禁後に精算する。
+      mountReel(root, { pendingOnly: !!destinations });
       onShown?.();
     };
 

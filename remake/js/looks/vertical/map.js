@@ -61,7 +61,10 @@ const DESTINATION_LABELS = {
 };
 
 const liveMap = () => document.querySelector("#screen > .map:not(.done)");
-const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
+function livePin(id, map = liveMap()) {
+  const pins = mapDestinations(map);
+  return pins ? pins.get(id) : map?.querySelector(`.map-pins > .spot-pin[data-spot="${CSS.escape(id)}"]`);
+}
 
 function facilitySummary(category) {
   switch (category) {
@@ -821,8 +824,8 @@ export function createMapScene(frame) {
     // 地図の絵（昼夜・地域で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える。
     // 絵の名前は本編の地図が出すはずの絵（data-backdrop）から読む。本編の背景の層は、遅い回線で絵が間に合わないと
     // 空のまま地図が開くので、それを待たずにこちらで読み込む（VMC03）
-    const bg = liveBackground();
-    const url = bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
+    const bg = panel ? null : liveBackground();
+    const url = panel ? panel.ambient : bg ? cssUrl(getComputedStyle(bg).backgroundImage) : "";
     const art = map.dataset.backdrop || url;
     const destinations = mapDestinations(map);
     const allPins = destinations ? [...destinations.values()] : Array.from(map.querySelector(".map-pins")?.children || []);
@@ -878,7 +881,7 @@ export function createMapScene(frame) {
     unlock.hidden = !unlockText;
     if (unlock.textContent !== unlockText) unlock.textContent = unlockText;
     // 本編で選ばれているピン（本編側で選び直された時も追いかける）
-    const liveSel = map.dataset.selectedSpot || map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot || null;
+    const liveSel = (destinations ? map.dataset.selectedSpot : map.querySelector(".map-pins > .spot-pin.sel")?.dataset.spot) || null;
     if (liveSel && liveSel !== lastLiveSel) { sel = liveSel; cam = null; }
     lastLiveSel = liveSel;
     if (!revealSpot && !list.some((pin) => pin.id === sel)) {
