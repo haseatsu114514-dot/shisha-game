@@ -344,6 +344,26 @@ function layoutNode(selector,attrs={},children=[]) {
 }
 const executable=source=>source.replace(/^import .*;\n/gm,'').replace(/^export /gm,'');
 const audienceSource=await read('js/craft/audience.js');
+// 縦の作業台では審査員の顔や台詞欄を作らず、技能K10の講評だけは同じように残す。
+{
+  const unexpected = () => assert.fail("縦専用の講評で裏の顔や観客席を作らない");
+  const ctx = vm.createContext({
+    state: { chapter: 4 }, performance, el: unexpected, portraitInfo: unexpected, imageReady: unexpected,
+    growthSkill: (_, id) => id === "K10", evaluationOf: score => ({ score }),
+    feedbackLine: (judge, step, evaluation) => [judge, step, evaluation.score].join("/"),
+  });
+  vm.runInContext(executable(audienceSource) + ";this.api = { buildAudience };", ctx);
+  const cs = { chapter: 4, mode: "tournament", audienceIds: ["da_silva", "dr_charcoal", "sensu", "emil"], careRound: 2 };
+  const audience = ctx.api.buildAudience(cs, { direct: true });
+  assert.equal(audience.root, undefined);
+  audience.setStep("", "care");
+  audience.react("good", { score: 78, force: true, final: true });
+  assert.deepEqual({ ...cs.judgeReception.care2 }, { score: 78, judge: "dr_charcoal", text: "dr_charcoal/care/78" });
+  audience.setStep("", "mix");
+  audience.say("パッキー「一言」");
+  audience.react("bad", { score: 19, force: true, final: true, text: "指定" });
+  assert.deepEqual({ ...cs.judgeReception.mix }, { score: 19, judge: "emil", text: "指定" });
+}
 for(const choice of ['new','classic']) {
  state.config.portraitStyle=choice;
  const calls=[],loaded=[],nodes=[];

@@ -177,6 +177,22 @@ function waitForBenchAssets(b, task, assets = task, notice = true) {
   return Object.assign(complete, { assetsReady });
 }
 
+// 縦の作業台では工程名と助言を直接読む。通気など本編の作業台をそのまま見せる時だけ見出しを組む。
+function benchHeading(cs) {
+  const title = el("div.bench-title"), hint = el("div.bench-hint");
+  const mode = el("span.bench-mode", [craftMode(cs, MODE_LABEL), el(cs.retryAssist ? "small.retry-assist" : "small", {
+    text: cs.retryAssist ? assistBenchNote(cs) : craftModeNote(cs, MODE_NOTE),
+  })]);
+  return { title, hint, mode, heading: el("div.bench-heading", [title, hint]) };
+}
+
+function setHeading(b, title, hint) {
+  b.root.craftTitle = title;
+  b.root.craftHint = hint;
+  if (b.title) b.title.textContent = title;
+  if (b.hint) b.hint.textContent = hint;
+}
+
 /**
  * 作業台画面を開く（すでに開いていれば再利用）。
  * 戻り値の panel に各工程が中身を描き、左側は作業風景の静止モックアップ。
@@ -201,9 +217,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   // 実物を縦に配置する工程（通気と0分蒸らし）に入った時だけ準備する。
   const direct = portraitOnly() && !cs.preview;
   const worker = direct ? null : buildWorkerScene(cs);
-  const audience = buildAudience(cs);
-  const title = el("div.bench-title");
-  const hint = el("div.bench-hint");
+  const audience = buildAudience(cs, { direct });
+  const labels = direct ? null : benchHeading(cs);
   const iconRail = craftStageEnabled() && !renewalCraft(cs);
   const phaseProgress = buildCraftProgress(steps, { iconRail, direct });
   const progress = phaseProgress.root, progressCount = phaseProgress.count;
@@ -214,12 +229,12 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   worker?.footer.append(leaf.root);
   // 版（リニューアル／桜井版・CRN16）は CSS とカウントダウン（core/ui.js）が見る
   const root = el("div.bench", { dataset: { mode: cs.mode, chapter: cs.chapter, ...(cs.practiceKind ? { practiceKind: cs.practiceKind } : {}), craftVersion: renewalCraft(cs) ? "renewal" : "sakurai" } }, [
-    el("div.bench-top", [el("span.bench-mode", [craftMode(cs, MODE_LABEL), el(cs.retryAssist ? "small.retry-assist" : "small", { text: cs.retryAssist ? assistBenchNote(cs) : craftModeNote(cs, MODE_NOTE) })]), progress]),
+    el("div.bench-top", [labels?.mode, progress]),
     el("div.bench-left", [
       worker?.root,
       audience?.root,
     ]),
-    el("div.bench-right", [el("div.bench-head", [el("div.bench-heading", [title, hint]), guide?.root]), panel]),
+    el("div.bench-right", [el("div.bench-head", [labels?.heading, guide?.root]), panel]),
   ]);
   const panelSmoke = direct ? null : buildPanelSmoke(root);
   if (panelSmoke) root.querySelector(".bench-right").prepend(panelSmoke.root);
@@ -229,7 +244,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   root.craftProgress = phaseProgress.state;
   root.craftGuide = guide?.root ?? portraitGuide(root, panel);
   panel.addGuideExtra = entries => root.craftGuide.extras?.unshift(...entries);
-  bench = { cs, owner:state, direct, steps, iconRail, root, worker, audience, panel, title, hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
+  bench = { cs, owner:state, direct, steps, iconRail, root, worker, audience, panel, labels, title: labels?.title, hint: labels?.hint, guide, progress, progressCount, phaseProgress, thermal, leaf, panelSmoke,
     sequence: steps.map(([id]) => id), prefetchSteps: new Set() };
   const b = bench;
   let mounted = root.isConnected;
@@ -406,16 +421,27 @@ function portraitGuide(root, panel) {
 
 // 通気と0分蒸らしだけは作業台そのものが画面になる。切り替え時に限り見出し・札を付け替える。
 function setBenchLayout(b, direct) {
-  if (b.direct === direct) return;
+  if (b.direct === direct) return false;
   b.direct = direct;
   const top = b.root.querySelector(".bench-top");
   b.root.craftGuide.open = false;
+  b.labels?.mode.remove();
+  b.labels?.heading.remove();
+  b.labels = direct ? null : benchHeading(b.cs);
+  b.title = b.labels?.title;
+  b.hint = b.labels?.hint;
+  if (b.labels) {
+    top.prepend(b.labels.mode);
+    b.root.querySelector(".bench-head").prepend(b.labels.heading);
+  }
   b.guide?.root.remove();
   b.guide = direct ? null : buildGuide();
   if (b.guide) b.root.querySelector(".bench-head").append(b.guide.root);
   b.root.craftGuide = b.guide?.root ?? portraitGuide(b.root, b.panel);
   b.progress?.remove();
   b.phaseProgress = buildCraftProgress(b.steps, { iconRail: b.iconRail, direct });
+  // 水入れを済ませたことは、通気の画面を挟んでも同じ一台の工程表に残す。
+  if (b.root.craftProgress?.water) b.phaseProgress.state.water = true;
   b.progress = b.phaseProgress.root;
   b.progressCount = b.phaseProgress.count;
   b.root.craftProgress = b.phaseProgress.state;
@@ -426,11 +452,13 @@ function setBenchLayout(b, direct) {
     b.root.craftRank = b.rankHud.state;
   }
   if (direct) {
+    top.querySelector(".bench-appearance-button")?.remove();
     b.worker?.dispose?.();
     b.worker?.root.remove();
     b.worker = null;
     b.leaf = null;
   } else b.leaf = buildLeafIcon();
+  return true;
 }
 
 /** ガイドを開いて説明文を先に読み、閉じられるまで操作を止めて待つ。閉じたら true、画面が差し替わったら false。 */
@@ -553,12 +581,11 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   clearComments();
   const lesson = b.cs.mode === "tutorial" ? b.cs.lessonHelp?.[lessonStep] || TUTORIAL_STEP_HELP[lessonStep] : null;
   const native = presentationStep === "vent" || (id === "steam" && titleText === "0分蒸らし");
-  setBenchLayout(b, portraitOnly() && !b.cs.preview && !native);
+  const layoutChanged = setBenchLayout(b, portraitOnly() && !b.cs.preview && !native);
   const guide = b.root.craftGuide;
   guide.open = false;
   guide.hidden = !hintText && !lesson;
-  b.title.textContent = titleText;
-  b.hint.textContent = lesson?.brief || brief;
+  setHeading(b, titleText, lesson?.brief || brief);
   if (b.direct) {
     guide.text = lesson?.detail || hintText;
     guide.extras = [];
@@ -599,8 +626,8 @@ export function stepPanel(id, titleText, hintText = "", { brief = STEP_BRIEFS[id
   b.panel.dataset.step = id;
   b.root.dataset.step = id;
   // 採点する工程に入ったら、ランクのゲージをその工程の帯（空から）に切り替える（#4567）。
-  if (b.rankHud && !b.rankLive && rankGaugeStep(b)) updateBenchRank();
-  const showPreheat = id === "setup" || (!b.panel.directCraft && ["mix", "pack", "holes", "place", "heat"].includes(id));
+  if (b.rankHud && !b.rankLive && (layoutChanged || rankGaugeStep(b))) updateBenchRank();
+  const showPreheat = !b.panel.directCraft && ["setup", "mix", "pack", "holes", "place", "heat"].includes(id);
   if (craftStageEnabled() && showPreheat) {
     const gauge = preparationGauge(b.cs);
     gauge.updateBands();
@@ -932,8 +959,7 @@ export function refreshBench() {
   if (bench.panel.dataset.step === "pull" && bench.cs.pullDone && bench.cs.pull && !bench.cs.pull.failed) {
     const context=craftContext(bench.cs);
     bench.phaseProgress.update("serve", context.title);
-    bench.title.textContent = context.title;
-    bench.hint.textContent = context.summary;
+    setHeading(bench, context.title, context.summary);
     bench.root.craftGuide.open = false;
     bench.root.craftGuide.hidden = true;
     bench.root.dataset.step = "serve";

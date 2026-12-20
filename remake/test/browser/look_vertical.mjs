@@ -5683,6 +5683,7 @@ await suite(suiteName, async (runCheck) => {
     // はじめの絵に続き、初回の説明用の炭をひとつだけ光らせる。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "heat");
+    assert.equal(await page.locator("#stage .bench-mode, #stage .bench-heading, #stage .bench-audience").count(), 0, "no hidden heading or audience");
     assert.equal(await page.locator("#stage .bench-guide, #stage .bench-progress, #stage .craft-rank, #stage .leaf-icon").count(), 0, "no hidden guide, progress, rank or leaves");
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const heatSpots = [

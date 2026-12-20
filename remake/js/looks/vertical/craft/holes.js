@@ -57,7 +57,7 @@ export const holesView = {
   step: "holes",
   // 蓋の通気（stepVent）も同じ工程。配置と穴あけには craftStep があり、結果も穴あけ専用。
   match: (panel) => !!panel.craftResult,
-  intro: (bench) => bench.querySelector(".bench-title")?.textContent.trim() === "アルミ穴あけ", // チュートリアルの初回の説明
+  intro: (bench) => bench.craftTitle === "アルミ穴あけ", // チュートリアルの初回の説明
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
