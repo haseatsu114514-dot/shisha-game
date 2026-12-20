@@ -4612,6 +4612,27 @@ await suite(suiteName, async (runCheck) => {
     await presentation.waitFor({ state: "hidden" });
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 最適温の表示は虹色でも、煙自体は白く見えること。薄い縁の丸め誤差を除き、塗られた画素で確かめる。
+  const assertNaturalPlume = async page => {
+    const sample = await page.waitForFunction(() => {
+      const canvas = document.querySelector(".vtc-pull-art.exhaling canvas.pull-smoke");
+      if (!canvas) return false;
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let count = 0, spread = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 80) continue;
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        spread = Math.max(spread, Math.max(r, g, b) - Math.min(r, g, b));
+        count++;
+      }
+      return count >= 100 && { spread, glow: getComputedStyle(canvas.parentElement, "::before").backgroundImage };
+    });
+    const { spread, glow } = await sample.jsonValue();
+    await sample.dispose();
+    assert(spread < 70, `最適温の煙に鮮やかな色が混じった（RGBの最大差 ${spread}）`);
+    assert.equal(glow, "none", "煙の下に虹色の光を重ねない");
+  };
+
   await check("dragon-smoke-on-first-service", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "tournament",
@@ -4889,6 +4910,7 @@ await suite(suiteName, async (runCheck) => {
       await settled();
       await ready.waitFor();
       assert(await isActuallyRainbow(), "the marked shot puts the actual temperature in rainbow");
+      await assertNaturalPlume(page);
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹に届いた！「提供する」で仕上げよう");

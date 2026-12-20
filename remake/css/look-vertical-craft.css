@@ -2587,24 +2587,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   }
 }
 
-/* 本編が虹の煙を描いているときだけ、光が淡く残る。 */
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc[data-step="pull"]:not([data-result])
-  .vtc-pull-art.exhaling .vtc-pull-smoke[data-rainbow]:has(canvas)::before {
-    content: "";
-    position: absolute;
-    inset: 27% 42% 28% 34%;
-    background: radial-gradient(ellipse at 58% 52%, #adfcff69, transparent 52%),
-      radial-gradient(ellipse at 38% 60%, #ffb9dd5e, transparent 53%);
-    animation: vtc-prism 2.3s ease-out both;
-  }
-}
-@keyframes vtc-prism {
-  from { opacity: 0; }
-  36% { opacity: 1; }
-  to { opacity: 0; translate: 6% -14%; }
-}
-
 /* 穴あけ。押す前はひし形、押している間は針先の輪、離すと二つの判定。 */
 .vtc-holes-pic[data-phase="punch"] .vtc-target rect {
   fill: #ffcf67;

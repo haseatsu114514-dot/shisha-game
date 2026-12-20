@@ -411,11 +411,11 @@ async function renderScene(owner, scene, dayLabel, following = []) {
 // 走査の見出し（#2688 A6）
 const SCAN_SCENES = Object.freeze({ ch5_opening: { from: "???", to: "挑戦状" }, [CH5_MATCH_SCENES.arrival]: { from: "???", to: "SHISHA-9000" } });
 
-/** これまでに会った人の登場カットインの色（スタッフロール前の煙・#2688 A8）。主な人から最大8色 */
-function metColors() {
+/** スタッフロール前の煙の本数（#2688 A8）。登場カットインのある人のうち出会った人数を使う */
+function metPlumeCount() {
   const art = DB.manifest?.introArt || {};
   const order = ["sumi", "naru", "tsumugi", "minto", "adam", "ageha", "mashiro", "ayatori", "hiyori", "samechan", "noor", "sheikh", "dr_charcoal"];
-  return order.filter(id => state.met?.[id] && art[id]?.color).map(id => art[id].color).slice(0, 8);
+  return order.filter(id => state.met?.[id] && art[id]?.color).length;
 }
 
 /** 章内日90日目の朝（#5525）。博士の期限が来たので、勝負の日を確定するまで自由行動には戻さない。 */
@@ -776,8 +776,8 @@ async function showResult(owner, { toTitle = true } = {}) {
 async function renderStaffRoll(owner) {
   const first = chapterFiveCreditsPending(state);
   hud();
-  // 出会った人の色の煙が絡んで一本になり、スタッフロールへ（#2688 A8）。初めて流すときだけ
-  if (first) { await sceneMoment("mixedSmoke", metColors()); if (!current(owner)) return; }
+  // 出会った人数に応じて白い煙が一本にまとまり、スタッフロールへ（#2688 A8）。初めて流すときだけ
+  if (first) { await sceneMoment("mixedSmoke", metPlumeCount()); if (!current(owner)) return; }
   await playStaffRoll({ ...(first ? {} : { skippable: true }), ...(vnTest.turbo ? { durationMs: 1500 } : {}) });
   if (!current(owner)) return;
   if (!first) return showResult(owner, { toTitle: false });

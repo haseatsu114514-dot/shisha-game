@@ -1259,10 +1259,6 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .co-hand-close { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; mask-image: radial-gradient(ellipse 78% 74% at 54% 56%, #000 46%, transparent 92%); }
 .co-hand-close img { position: absolute; max-width: none; width: 1325px; left: -580px; top: -455px; filter: saturate(.7) brightness(.72); }
 .co-ember { position: absolute; left: 540px; top: 260px; width: 200px; height: 130px; background: radial-gradient(ellipse, #e0985033, transparent 70%); opacity: 0; transition: opacity .9s ease; }
-/* 虹色: 第1章の大会の噂（本当に美味い一台の時だけ実況が黙り、煙が虹色に見える）。言葉では言わず、煙にうっすら乗せるだけ */
-.co-iris { position: absolute; inset: 0; opacity: 0; mix-blend-mode: soft-light; transition: opacity 2.4s ease;
-  background: linear-gradient(115deg, #ff8a8a, #ffd27a, #9df0a6, #8fc7ff, #c9a2ff, #ff8a8a) 0 0 / 300% 100%;
-  mask-image: radial-gradient(ellipse 60% 70% at 52% 30%, #000 20%, transparent 75%); animation: co-iris 9s linear infinite; }
 /* 覚えさせている間、画面を上から下へなぞる細い光 */
 .co-learn { position: absolute; left: 0; right: 0; top: 0; height: 2px; opacity: 0; background: linear-gradient(90deg, transparent, #a9d8ff99 30%, #a9d8ff99 70%, transparent);
   box-shadow: 0 0 14px 2px #a9d8ff44; animation: co-learn 2.8s linear infinite; transition: opacity .5s ease; }
@@ -1334,8 +1330,6 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 .cold-open[data-shot="rewind"] .co-track { opacity: 1; background: repeating-linear-gradient(0deg, transparent 0 30px, #ffffff38 30px 34px, transparent 34px 55px), linear-gradient(180deg, transparent 62%, #ffffff30 64%, #ffffff10 70%, transparent 72%) 0 0 / 100% 200%; }
 .cold-open[data-shot="rewind"] .co-state { color: #ffd48a; }
 .cold-open[data-shot="rewind"] .co-feed { filter: contrast(1.1) saturate(.4) brightness(.9); }
-/* 実況が黙った後: 煙だけが昇り、うっすら色づく */
-.cold-open[data-shot="silent"] .co-iris { opacity: .28; }
 @keyframes co-reach { to { translate: 34px 18px; } }
 @keyframes co-reach-again { to { translate: 34px 18px; } }
 @keyframes co-rewind { from { translate: 34px 18px; } to { translate: 0 0; } }
@@ -1348,12 +1342,11 @@ button.lime-push:focus-visible { outline: 3px solid var(--lime); outline-offset:
 @keyframes co-plume { from { transform: scale(1.08); filter: brightness(.8); } to { transform: none; filter: none; } }
 @keyframes co-learn { to { top: 100%; } }
 @keyframes co-track { to { background-position: 0 61px; } }
-@keyframes co-iris { to { background-position: 300% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .co-learn, .co-track, .co-iris, .co-cut-back img { animation: none !important; }
+  .co-learn, .co-track, .co-cut-back img { animation: none !important; }
   .cold-open .co-hand-close img, .cold-open .co-cut-tongs img, .cold-open .co-time::after { animation-duration: .01s !important; animation-delay: 0s !important; }
   .cold-open .co-cut-tongs { animation: none !important; }
-  .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-iris, .co-cut, .co-still, .co-monitor { transition: none; }
+  .co-hand-close, .co-ember, .co-feed, .co-room, .co-hud, .co-cut, .co-still, .co-monitor { transition: none; }
 }
 
 .end-screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(6, 4, 10, 0.72); }
