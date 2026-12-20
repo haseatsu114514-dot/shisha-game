@@ -105,7 +105,7 @@ assert.deepEqual(scenes,[]); assert.deepEqual(opened,[]);
 console.log("[kannon growth] PASS: DAY3 direct and manual board-only, day/night backgrounds, first completion, reload, zero fire, no resource/reel changes, missing/cancelled scene, owner changes at modal/intro, back and flag off");
 
 // 人のマスは灯したその場で身につく（SBD163）。相談の会話は出さず、時間・体力・火種も動かさない。
-for (const [who, id] of [["sumi","M-W1"],["hiyori","M-B4"]]) {
+for (const [who, id] of [["sumi","M-S1"],["hiyori","M-B4"]]) {
   s=setup(); s.growth.nodes=[id]; if (who === "hiyori") { s.cycle=2; s.affinity.hiyori=66; }
   const before=resources(s);
   growth.ensureGrowth();

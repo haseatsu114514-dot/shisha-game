@@ -30,7 +30,7 @@ const ports = {
   shiftClose: async () => trace.push(['close']), meetHiyoriAtTonari: async () => {},
   shareCatSouvenir: async () => false, // 猫の土産話（#4935）はこの検査の対象外
   hasNewStory: () => false, spotFollowupDue: () => null,
-  axeThrowExposed: () => true, canStudyAttack: () => false, canStudyCubeCoals: () => false,
+  axeThrowExposed: () => true, canStudyAttack: () => false, availableSumiTraining: () => [],
   readyLessons: () => [],
   on: () => () => {},
   callingSalesBonus: () => 0, growthFloorPerks: () => null, // 盤の店番のスキル（売り上手など）は無しで検査する

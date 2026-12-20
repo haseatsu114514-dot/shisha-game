@@ -319,8 +319,8 @@ const previousStyle = core.config.portraitStyle;
 for (const preference of ["classic", "new"]) {
   core.config.portraitStyle = preference;
   assert.equal(data.portraitInfo("tsumugi", "normal").style, preference);
-  for (const [node, known] of [[{ kind: "lesson", id: "M-W1", who: "tsumugi" }, false],
-    [{ kind: "lesson", id: "M-W1", who: "tsumugi" }, true], [{ kind: "skill", id: "K01" }, true]]) {
+  for (const [node, known] of [[{ kind: "lesson", id: "M-S3", who: "tsumugi" }, false],
+    [{ kind: "lesson", id: "M-S3", who: "tsumugi" }, true], [{ kind: "skill", id: "K01" }, true]]) {
     panelGrowth.known = known;
     const image = panelContext.panelPortrait(node, "open"), { args, p } = cropCalls.at(-1);
     assert.equal(args[2], node.kind === "skill" ? preference : undefined, `${node.kind}/${known}: the board follows the VN setting`);
@@ -343,8 +343,8 @@ core.config.portraitStyle = "new";
 assert.equal(data.portraitInfo("rio", "normal").style, "new", "Rio has new artwork");
 assert.equal(panelContext.boardFaceUrl("rio"), "img/ui/growth_board/faces/new/rio.webp", "new artwork: new card face");
 panelGrowth.known = true;
-const rioPanel = panelContext.panelPortrait({ kind: "lesson", id: "M-W1", who: "rio" }, "open");
-assert.equal(rioPanel.attrs.src, "img/sprites/character_variants/new/rio/chr_rio_normal.webp");
+const rioPanel = panelContext.panelPortrait({ kind: "lesson", id: "M-S6", who: "rio" }, "open");
+assert.equal(rioPanel.attrs.src, "img/sprites/character_variants/new/rio/chr_rio_smile.webp");
 assert.equal(rioPanel.style.top, `${Math.round(64 - frames.new.rio.eye[1] * 82 / (frames.new.rio.unit * panelContext.perUnit))}px`);
 assert.equal(panelContext.boardFaceUrl("pakki"), null, "people without a card face use the face icon");
 core.config.portraitStyle = previousStyle;

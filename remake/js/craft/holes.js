@@ -295,7 +295,7 @@ export async function runHoles(cs) {
   const pressMeter = renewal ? null : el("span.hr-press-meter", { "aria-hidden": "true", dataset: { test: "hole-press-meter" } }, [el("i.hr-press-fill")]);
   const punchLabel = el("span.btn-label", { text: "穴を開ける" });
   const punchBtn = el("button.btn.primary.hr-punch", { dataset: { test: "hole-punch" } }, [punchLabel, pressMeter]);
-  let firstHole = tutorial;
+  let firstHole = tutorial, manualJusts = 0;
   const nextBtn = renewal ? null : el("button.btn.small", { text: "次のリングへ", dataset: { test: "hole-next" } });
   // 文は「穴あけを終えて結果へ」のまま。前半を分けておく（スマホの狭い列では「結果へ」だけを出す・css/craft-phone.css）
   const doneBtn = renewal ? null : el("button.btn.small.ghost", { dataset: { test: "hole-done" } }, [el("span.hole-done-lead", { text: "穴あけを終えて" }), "結果へ"]);
@@ -349,7 +349,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss, preview: !!press?.judged });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -651,6 +651,8 @@ export async function runHoles(cs) {
     ring.taken[k] = true;
     const hole = { a, d: Math.abs(pending.errMs), size, kind, k, judge: pending.judge, errMs: pending.errMs, dur: held, depth };
     ring.holes.push(hole);
+    // 前回の配置から引き継いだ穴は数えず、今回自分で刺した穴だけ。
+    if (pending.source !== "auto" && pending.judge === "EXCELLENT") manualJusts++;
     countHole(ring, hole);
     const clean = depth !== "shallow" && (pending.judge === "EXCELLENT" || pending.judge === "GOOD");
     publishRank(clean, t, !clean);
@@ -800,6 +802,7 @@ export async function runHoles(cs) {
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
   const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin);
+  res.manualJusts = manualJusts;
   res.templateId = template.id;
   res.templateLabel = template.label;
   res.plannedCounts = { ...template.counts };

@@ -1,6 +1,6 @@
 // 心得の盤の人のマス（旧 授業）は、灯したその場で身につく（SBD163。前は会える所で相談した: SPEC 2.6・SBD61）。
 // 第3章の大会後・第5章の東京・通い店・ドバイで、相談の入口を出さず、来店・締めくくり・寄り道は今までどおり動くことを実DOMで確かめる。
-// スティーブの人のマス（M-S5）を灯していれば、大会の翌夜のピザの夜につながる。
+// 「待たせたピザ」を読めば、スティーブのタイマーとは別に大会の翌夜のピザの夜につながる。
 import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
@@ -24,6 +24,7 @@ async function openAftermath(page, { stage, lit, extra = "" }) {
     // 洞吹の締めくくりの前提（LIME交換の寄り道・答えを返しに行く外出）を大会前に済ませた保存（IR22）
     if (extra === "ayatori-finale") Object.assign(s.flags, { _lime_contact_ayatori: true, _ch3_read_ch3_ayatori_lime: true, _ch3_read_ch3_ayatori_missed: true, _ch3_read_ch3_ayatori_cleanup: true, _ch3_read_ch3_ayatori_liar: true, _ch3_read_ch3_ayatori_first_reply: true, _ch3_outings: { enmaku_answer: 1 } });
     if (extra === "volk-low") s.affinity.volk = 0;
+    if (extra === "pizza") s.flags._ch3_read_ch3_steve_two_timers = true;
     // ヴォルクの締めくくりの前提（鉄の煙の再訪三つとLIME交換の寄り道）と、大会後に初めて鉄の煙へ寄る場面を済ませた保存（#2028）
     if (extra === "volk-finale") for (const id of ["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth", "ch3_volk_lime", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_volk_after_ch3"]) {
       s.flags[`_ch3_read_${id}`] = true; s.flags._lime_contact_volk = true;
@@ -67,9 +68,9 @@ async function chapterFive(page, { region = "home", met = {}, affinity = {}, lit
 }
 
 await suite("lesson-consult-coverage", async (check) => {
-  // (a) 大会の翌日: スティーブの人のマスを灯していれば、相談なしで、なるへの報告のあとその夜にピザの夜を開ける
-  await check("ch3-aftermath-steve-lit-lesson-opens-the-party-night", async (page) => {
-    await openAftermath(page, { stage: 1, lit: ["M-S5"] });
+  // (a) 大会の翌日: 「待たせたピザ」を読めば、盤を灯していなくてもなるへの報告のあとピザの夜を開ける
+  await check("ch3-aftermath-steve-pizza-scene-opens-the-party-night", async (page) => {
+    await openAftermath(page, { stage: 1, lit: [], extra: "pizza" });
     assert.equal(await page.evaluate(async () => {
       const p = await import("./js/chapters/ch3-aftermath-progress.js"), g = await import("./js/core/growth.js");
       return p.availableAftermathLessons(window.__remake.state, g.readyLessons).length;
@@ -80,7 +81,7 @@ await suite("lesson-consult-coverage", async (check) => {
     await page.locator(t("ch3-aftermath-continue")).click();
     await page.locator(t("ch3-aftermath-party-night")).waitFor({ timeout: 30000 });
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch3_naru_party_ready), true);
-  }, { viewport: { width: 1331, height: 760 } });
+  }, { viewport: { width: 390, height: 844 } });
 
   // 寄り道を全部読んだ後は、灯した人のマスがあっても寄り道の入口は出ない（相談は無い）
   await check("ch3-aftermath-cleanup-morning-has-no-consult", async (page) => {

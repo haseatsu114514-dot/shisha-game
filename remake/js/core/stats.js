@@ -547,8 +547,7 @@ export function maxStamina({ forCondition = false } = {}) {
   const baseBonus = Math.max(GUTS_STAMINA_BONUS[step("guts") - 1],
     expHooks?.bodyStamina?.(state)?.base || 0);
   // ジムで上がった分（最大+5）は体調の基準にも入れる。体力の枠の長さ（盤の分＝最大と体調の基準の差・daily/hud.js）は変えない。
-  return 100 + baseBonus + gymStaminaBonus(state) + (forCondition ? 0 : (growthPerks(state)?.stamina || 0)
-    + (expHooks?.enabled?.() ? expHooks.capacityBonus?.(state) || 0 : 0));
+  return 100 + baseBonus + gymStaminaBonus(state) + (forCondition ? 0 : growthPerks(state)?.stamina || 0);
 }
 
 export function addStamina(n, { sleep = false } = {}) {

@@ -2,6 +2,7 @@
 // 旧版と localStorage を共有しないよう、キーはリメイク専用。
 // 状態の形を変えたら SCHEMA を上げ、migrate() に1段足す（互換コードはここだけに置く）。
 
+import { migratePersonLessons } from "./growth-lessons.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
@@ -539,9 +540,7 @@ function migrate(s) {
     const midDone = s.flags._ev_midcheck || s.flags._ch1_mid?.feedbackRead || Number(s.chapter) >= 2;
     if (midDone && !s.flags._sumi_rig_returned && !s.owned.includes(SUMI_RIG)) s.owned.push(SUMI_RIG);
   }
-  // 博士の試作HMD（授業 M-W9）: 機材の接続より前に習得していたセーブにも、習得の記録があれば試作HMDを渡す（未習得には渡さない）
-  if (Array.isArray(s.owned) && Array.isArray(s.growth?.learned) && s.growth.learned.includes("M-W9")
-    && !s.owned.includes("dr_kemuri_proto_hmd")) s.owned.push("dr_kemuri_proto_hmd");
+  migratePersonLessons(s);
   // equip.rig は自分で選んだときだけ保存。未指定と、所持しなくなった台は自動選択。
   if (s.equip?.rig !== undefined && !isOwnedRig(s, s.equip.rig)) delete s.equip.rig;
   // 以前のDAY15大会セーブも、進行状況を保って正しい大会日に揃える。

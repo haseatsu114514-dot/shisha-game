@@ -268,15 +268,11 @@ export function evaluateMix(cs) {
   const candidate = recipeForMix(mix);
   const recipe = recipeUnlocked(state, candidate) && ratioFit(candidate, mix)?.level === "found" ? candidate : null;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
-  if (growthLesson(state, "M-W6") && cardamom > 0 && cardamom / total <= .2) {
+  if (state.flags?._sumi_cardamom_learned === true && cardamom > 0 && cardamom / total <= .2) {
     score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");
   }
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
     score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
-  }
-  const tea = flavorFamilyGrams(mix, "black_tea") / total;
-  if (total > 0 && growthLesson(state, "M-B5") && tea >= .1 && tea <= .2) {
-    score += LESSON_TUNING.mix; notes.push("ブラックティーを一割。全体の1〜2割で合わせた");
   }
   if (ids.length === 1 && cs.singleStyle === true && growthLesson(state,"M-S2")) {
     const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : state,mix,DB.flavorById);
@@ -640,7 +636,7 @@ export async function stepMix(cs) {
   // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
   // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
   const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
-  if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
+  if (tournamentFind) toast(`📖 ${r ? "レシピ帳に書き加えた" : "配合の勘で発見"}「${tournamentFind.name}」`, { kind: "good", se: "page" });
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }

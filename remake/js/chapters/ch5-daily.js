@@ -13,6 +13,7 @@ import { addRoamerSpots } from "../daily/roamers.js";
 import { state, save, timeOfDay } from "../core/state.js";
 import { bgUrl, displayName } from "../core/data.js";
 import { modal, toast } from "../core/ui.js";
+import { shishaStamina } from "../core/growth-effects.js";
 import { addStamina } from "../core/stats.js";
 import { rescheduleInvitation } from "../daily/phone.js";
 import { CH2_CITY_NAME, HOME_CITY_NAME } from "../core/city-locations.js";
@@ -367,7 +368,8 @@ async function offerSumiTrial(io, options = {}) {
     if (state !== owner || !choice || choice === "cancel") return unused;
     if (choice === "usual") { declineSumiTrialTonight(state); return null; }
     const staminaGuard = options.staminaGuard || (async () => true);
-    if (!(await staminaGuard(-SUMI_TRIAL_STAMINA)) || state !== owner) return unused;
+    const stamina = shishaStamina(owner, -SUMI_TRIAL_STAMINA);
+    if (!(await staminaGuard(stamina)) || state !== owner) return unused;
     if (!await io.readScene(SUMI_TRIAL_INTRO) || state !== owner) return unused;
     const { runFullPractice } = await import("../craft/practice.js");
     if (state !== owner) return unused;
@@ -375,7 +377,7 @@ async function offerSumiTrial(io, options = {}) {
       isCurrent: () => state === owner });
     if (state !== owner || !cs || cs.cancelled || !cs.pullDone && !cs.failed) return unused;
     if (!recordSumiTrial(owner, sumiTrialResult(cs))) return unused;
-    addStamina(-SUMI_TRIAL_STAMINA);
+    addStamina(stamina);
     save(); // 講評中の LOAD でも、作り終えた一台を作り直させない
     crafted = true;
   }

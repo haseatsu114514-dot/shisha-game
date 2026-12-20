@@ -767,6 +767,7 @@ export const FLAG_EXACT_RULES = [
   ["_stk_title_customer_met", "progression"],
   ["_story_shuraba_unresolved", "pending"],
   ["_sumi_attack_learned", "unlock"], // 蒸らし中に雑念を斬るアタックの授業（M-S1）
+  ["_sumi_cardamom_learned", "unlock"], // tonariの仕事後に教わった隠し味（旧M-W6）
   ["_sumi_double_apple_received", "person"],
   ["_sumi_rig_home_seen", "progression"],
   ["_sumi_rig_received_day", "progression"],
