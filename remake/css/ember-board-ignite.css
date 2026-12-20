@@ -1,17 +1,7 @@
-/* 水が泡立ち、灯した道を通ってマスに光が届く。 */
-.eb-board .hub-bubbles { opacity: 0; }
-.eb-board .eb-draw .hub-bubbles {
-  transform-box: fill-box;
-  animation: eb-effervesce .39s ease-out var(--draw-delay) both;
-}
-.eb-board .eb-draw .hub-coal { animation: eb-simmer .47s ease-out var(--draw-delay) both; }
-@keyframes eb-effervesce {
-  from { opacity: 0; transform: translateY(48%); }
-  30%,65% { opacity: 1; }
-  to { opacity: 0; transform: translateY(-42%); }
-}
+/* 起点の火が強まり、道を通ってマスに光が届く。 */
+.eb-board .eb-draw .emblem { animation: eb-simmer .47s ease-out var(--draw-delay) both; }
 @keyframes eb-simmer {
-  25% { filter: brightness(2.4) drop-shadow(0 0 5px #ff6320) drop-shadow(0 0 8px #ff3300); }
+  25% { transform:scale(1.22); filter:brightness(1.7) drop-shadow(0 0 5px var(--tint)); }
 }
 .eb-board .eb-mist {
   position: absolute;

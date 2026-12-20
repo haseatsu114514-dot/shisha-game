@@ -110,6 +110,9 @@ fill="currentColor"
 <path d="M24 48Q15 40 26 32Q33 40 24 48" fill="#fff5ce" />
 </svg>`;
 
+// 中央は全ての道の起点。取得するマスとは異なる火の紋を置く。
+export const emberHub = `<span class="hub" aria-hidden="true">${emberEmblem}</span>`;
+
 // 盤の外で数字を作らない、描画専用の粒。大きな柄や配色はどちらの入口も同じ。
 export function emberDust(root) {
   for (let i = 0; i < 16; i++) {

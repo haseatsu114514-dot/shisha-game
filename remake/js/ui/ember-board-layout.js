@@ -58,9 +58,7 @@ export const maps = {};
 for (const board of BOARD_KEYS) {
   maps[board] = boardNodes(board).map(n => {
     const [gx,gy] = points[board][n.id];
-    // 内周に台の置き場を作り、外周は画面幅に収まるように少しずつ間隔を戻す。
-    const scale = .9 + 1.06 / Math.hypot(gx, gy);
-    return byID[n.id] = {...n, gx:gx * scale, gy:gy * scale};
+    return byID[n.id] = {...n, gx, gy};
   });
 }
 

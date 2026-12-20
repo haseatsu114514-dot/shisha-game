@@ -3363,6 +3363,10 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => window.boardControl()?.peek().board === "sense");
     await page.locator(t("vt-board-tab-body")).tap();
     await page.waitForFunction(() => window.boardControl()?.peek().board === "body");
+    // 盤に戻って全体を見た時も、確定した道とマスの印が残る。
+    await page.locator(`.eb-map.overview .vb-node[data-id="${first}"][data-status=unlocked] em svg`).waitFor({ state: "visible" });
+    const roadWidth = (selector) => page.locator(`.roads path${selector}`).first().evaluate((el) => parseFloat(getComputedStyle(el).strokeWidth));
+    assert(await roadWidth(".lit") >= 2 * await roadWidth(":not(.lit)"), "lit roads stand out from unlit roads");
     // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
     await page.locator(t("vt-board-close")).tap();
     assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);

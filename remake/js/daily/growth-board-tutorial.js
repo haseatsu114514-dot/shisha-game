@@ -49,12 +49,12 @@ export const TUTORIAL_STEPS = Object.freeze([
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
     text: ["丸の中の絵が伸びる力を表す。六角の枠はスキル。", "顔の札は、その人から教わるスキル。条件は札を選ぶと出る。", "ひし形の枠に角炭があるのが色のマス。色の火で灯すと先が開く。"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
-    text: ["光っているマスから灯せる。", "まずは中央のシーシャ台の隣を選ぼう。"] },
+    text: ["金の輪がついたマスは今灯せる。", "まずは中央の火の隣を選ぼう。"] },
   // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
   { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
     text: ["このマスで伸びる力は、効果に表示される。", "「灯す」を押そう。"] },
   { id: "more", title: "続けて灯す", target: '[data-test="board-viewport"]',
-    text: ["これで、ひとつ心得が身についた。", "ほかのマスも、続けて灯せる。"] },
+    text: ["これで、ひとつ心得が身についた。", "太い光の道と✓が灯した印だ。", "ほかのマスも、続けて灯せる。"] },
   { id: "side", title: "効果のパネル", target: '[data-test="board-preview"]',
     text: ["マスを選ぶと、効果が表示される。", "選ぶだけなら、火種は減らない。"] },
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
@@ -117,7 +117,7 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
     const last = index === steps.length - 1;
     model = {
       id: s.id, title: s.title, lines, count: `${index + 1} / ${steps.length}`,
-      wait: s.wait === "selected" ? "光っているマスを押す" : s.wait === "lit" ? "「灯す」を押す" : "",
+      wait: s.wait === "selected" ? "金の輪が光っているマスを押す" : s.wait === "lit" ? "「灯す」を押す" : "",
       primary: s.wait ? null : { label: last ? "灯しはじめる" : "次へ", run: next },
       skip: finish,
     };

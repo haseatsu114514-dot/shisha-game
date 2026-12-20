@@ -14,10 +14,9 @@ import { boardControl } from "../../daily/growth-board-session.js";
 import { escapeHtml as esc } from "./frame.js";
 import { byID as points, maps, emberRoad } from "../../ui/ember-board-layout.js";
 import { demoKind, effectDemo } from "../../ui/ember-board-samples.js";
-import { emberHub } from "../../ui/ember-board-hub.js";
 import { createEmberIgnition } from "../../ui/ember-board-ignite.js";
 import { camera } from "../../ui/ember-board-camera.js";
-import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberDust, emberMotif } from "../../ui/ember-board-art.js";
+import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberHub, emberDust, emberMotif } from "../../ui/ember-board-art.js";
 
 // 公開バンドルではモジュールの場所が変わるので、ゲームのページを基準にする。
 const art = (name) => `img/ui/growth_board/${name}.webp`;
@@ -66,7 +65,6 @@ export function createBoardScene(frame) {
     <nav class="eb-tabs" role="tablist" aria-label="盤を切り替える" data-slot="tabs"></nav>
     <div class="eb-map" data-slot="view" role="region" aria-label="マスの配置">
       <div class="eb-dust" aria-hidden="true"></div>
-      <div class="eb-painting" aria-hidden="true"><div class="motif"></div></div>
       <div class="eb-plane">
         <svg class="roads" viewBox="-750 -800 1500 1500" aria-hidden="true"></svg>
         <div class="eb-nodes"></div>
@@ -190,7 +188,10 @@ export function createBoardScene(frame) {
         const other = id === HUB ? { gx: 0, gy: 0 } : points[id];
         if (!other || (id !== HUB && other.board !== board)) continue;
         const path = (guide.includes(n.id) && (guide.includes(id) || lit(id))) || (guide.includes(id) && lit(n.id));
-        const cls = lit(n.id) && lit(id) ? "lit" : path ? "route" : lit(n.id) || lit(id) ? "near" : "";
+        // 仮置きも次のマスに進めるが、確定した道とは描き分ける。
+        const pending = peek.pending.includes(n.id) || peek.pending.includes(id);
+        const cls = lit(n.id) && lit(id) ? (pending ? "pending" : "lit")
+          : path ? "route" : lit(n.id) || lit(id) ? "near" : "";
         edges.push(emberRoad(board, n, id, other, cls));
       }
     }
@@ -202,11 +203,12 @@ export function createBoardScene(frame) {
       const icon = st === "unlocked" ? mark("check") : st === "pending" ? "＋" : st === "sealed" && !unknown ? mark("lock")
         : !secret && (n.kind === "skill" || n.cost > 1) ? image(art("hidane_any"), "", "fire") + n.cost : "";
       const name = unknown ? "まだ見ぬ人" : (ctl.nodeTitle(n.id) || n.id);
+      const statusLabel = st === "available" && !peek.canLight ? "観音堂などで振り返ると灯せる" : STATUS_WORD[st] || "";
       return `<button type="button" class="node vb-node k-${kind} ${kind} s-${st}${unknown ? " unknown" : ""}${n.notable ? " notable" : ""}${guide.includes(n.id) ? " trail" : ""}"
         data-act="node" data-id="${n.id}" data-status="${st}" aria-pressed="${current}" tabindex="${current ? 0 : -1}"
         style="left:calc(var(--cell) * ${n.gx});top:calc(var(--cell) * ${n.gy})"
-        aria-label="${esc(name)}（${STATUS_WORD[st] || ""}）" data-test="vt-board-node-${n.id}">
-        <i class="gem">${stone(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
+        aria-label="${esc(name)}（${statusLabel}）" data-test="vt-board-node-${n.id}">
+        <i class="gem">${stone(n)}</i>${n.feature || n.notable ? `<i class="star" aria-hidden="true">${n.notable ? "★" : "✦"}</i>` : ""}
         ${icon ? `<em aria-hidden="true">${icon}</em>` : ""}${current ? '<i class="cursor" aria-hidden="true"></i>' : ""}
       </button>`;
     }).join("");

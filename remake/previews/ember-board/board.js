@@ -23,10 +23,9 @@ import {
   replay,
 } from "../../js/core/growth-board.js";
 import { byID as NODE_BY_ID, maps, emberRoad } from "../../js/ui/ember-board-layout.js";
-import { emberHub } from "../../js/ui/ember-board-hub.js";
 import { createEmberIgnition } from "../../js/ui/ember-board-ignite.js";
 import { camera } from "../../js/ui/ember-board-camera.js";
-import { emberIcon as svg, emberAccent as accents, emberClasp as clasp, emberMount as mount, emberDust, emberMotif } from "../../js/ui/ember-board-art.js";
+import { emberIcon as svg, emberAccent as accents, emberClasp as clasp, emberMount as mount, emberHub, emberDust, emberMotif } from "../../js/ui/ember-board-art.js";
 
 const $ = (s) => document.querySelector(s);
 const pic = (src, cls = "") => `<img class="${cls}" alt="" draggable="false" src="${src}">`;
@@ -193,7 +192,7 @@ function renderMap() {
       return `<button data-id="${n.id}" class="node ${n.kind}${hidden(n) ? " unknown" : ""}${n.notable ? " notable" : ""}${route.includes(n.id) ? " trail" : ""}"
       data-status="${st}" aria-pressed="${current}" aria-label="${known(n) ? people[n.who] + "の" : ""}${title(n)}　${reason(n)}" tabindex="${current ? 0 : -1}"
       style="left:calc(var(--cell)*${n.gx});top:calc(var(--cell)*${n.gy})">
-      <i class="gem">${picture(n)}</i>${n.feature || n.notable ? '<i class="star">✦</i>' : ""}
+      <i class="gem">${picture(n)}</i>${n.feature || n.notable ? `<i class="star" aria-hidden="true">${n.notable ? "★" : "✦"}</i>` : ""}
       ${mark ? `<em>${mark}</em>` : ""}${current ? '<i class="cursor"></i>' : ""}
     </button>`;
     })
@@ -430,9 +429,9 @@ function summary() {
 function help() {
   sheet(
     "盤の見方",
-    `<h3>光るマスから、道を伸ばす</h3>
-    <p>マスを選ぶと効果と費用がわかります。「灯す」を押すと火を使い、隣へ進めます。✓ は灯した印です。</p>
-    <p class="legend">${fire("any")} 火種</p><p>丸の中に六角の枠があるとスキル。金のマスは効果が大きめです。</p>
+    `<h3>金の輪のマスから、道を伸ばす</h3>
+    <p>マスを選ぶと効果と費用がわかります。「灯す」を押すと火を使い、隣へ進めます。太く光る道と✓が灯した印です。</p>
+    <p class="legend">${fire("any")} 火種</p><p>丸の中に六角の枠があるとスキル。金の★がついたマスは伸びが2倍です。</p>
     <p class="legend">${svg("lock")} 人のマス</p><p>出会うと錠が顔に変わります。顔に小さな錠が残っていたら、「詳しく」で好感度や勝負の条件を確認できます。</p>
     <p class="legend">${BOARD_KEYS.map(fire).join("")} 色の火</p><p>ひし形の枠に角炭があるマス専用です。まず盤と同じ色から使います。</p>
     <h3>遠くのマスまで進むには</h3>
