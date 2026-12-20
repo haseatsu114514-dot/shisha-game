@@ -449,11 +449,11 @@ export function createSheetMirror(shell) {
       onclick: (event) => { event.stopPropagation(); model.close(); version++; pressing = false; } });
     close.dataset.kind = "btn";
     const nodes = {
-      head: [part("div", "blk", "rs-blk rs-col", "LOG"), close],
+      head: [part("div", "blk", "rs-blk rs-col", "会話ログ"), close],
       rows: model.rows.map((row) => {
         const node = part("div", "blk", "rs-blk rs-col s-log-row");
         node.append(...[
-          row.name ? part("div", "blk", "rs-blk rs-col", row.name) : null,
+          row.name ? part("div", "blk", "rs-blk rs-col s-log-speaker", row.name) : null,
           part("span", "inl", "rs-inl", row.text),
           row.inner ? part("div", "blk", "rs-blk rs-col s-log-inner", row.inner) : null,
         ].filter(Boolean));
@@ -769,7 +769,7 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "log" && sheet.model) {
       const { head: top, rows } = logNodes(sheet.model);
       return {
-        tall: true, status: ["LOG", ""],
+        tall: true, status: ["", ""],
         head: [{ built: top }], body: [{ built: rows }], foot: [],
         identity: root, stick: true,
         keys: [{ id: "close", label: "閉じる", run: () => sheet.model.close() }],

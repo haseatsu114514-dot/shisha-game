@@ -559,7 +559,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-notice-mark { flex: none; color: var(--notice-accent); font-weight: 900; }
 .vt-notice-text { min-width: 0; overflow-wrap: anywhere; }
 .vt-notice-text > :is(strong, small) { display: block; }
-.vt-notice-text > small { font-weight: 500; }
+.vt-notice-text > small { font-size: max(12px, .9em); font-weight: 700; letter-spacing: .01em; }
 
 .vt-autosave {
   position: fixed;

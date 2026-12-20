@@ -108,7 +108,7 @@ export function createFrame(handlers) {
   });
 
   let ambSrc = "", chipSigs = null, padSig = "", hudSig = "";
-  const receipts = new WeakMap();
+  const toastRows = new WeakMap();
   let previousNotices = [];
 
   /** 外枠全体の背景（ぼかした場の絵）。 */
@@ -214,15 +214,25 @@ export function createFrame(handlers) {
     const list = lines.filter(Boolean).slice(-3);
     const rows = list.map(item => {
       if (typeof item === "string") return item;
-      let row = receipts.get(item);
+      let row = toastRows.get(item);
       if (row) return row;
-      const { art, icon: mark, name, stamp } = item.receipt;
-      row = el("div.vt-notice.vt-receipt", [
-        art || mark ? el("i.vt-receipt-art", [art ? art() : el("span", { html: icon(mark) })]) : null,
-        el("div", [name ? el("b", { text: name }) : null, el("span", { text: item.textContent })]),
-        stamp ? el("strong.vt-done", { text: "達成" }) : null,
-      ]);
-      receipts.set(item, row);
+      if (item.receipt) {
+        const { art, icon: mark, name, stamp } = item.receipt;
+        row = el("div.vt-notice.vt-receipt", [
+          art || mark ? el("i.vt-receipt-art", [art ? art() : el("span", { html: icon(mark) })]) : null,
+          el("div", [name ? el("b", { text: name }) : null, el("span", { text: item.textContent })]),
+          stamp ? el("strong.vt-done", { text: "達成" }) : null,
+        ]);
+      } else {
+        const kind = item.classList.contains("good") ? "good" : item.classList.contains("warn") ? "warn" : "";
+        const content = item.classList.contains("toast-summary")
+          ? [...item.children].map(node => node.cloneNode(true)) : item.textContent.trim();
+        row = el("div.vt-notice", { dataset: kind ? { kind } : {} }, [
+          kind ? el("span.vt-notice-mark", { text: kind === "good" ? "✓" : "！", "aria-hidden": "true" }) : null,
+          el("span.vt-notice-text", content),
+        ]);
+      }
+      toastRows.set(item, row);
       return row;
     });
     if (rows.length === previousNotices.length && rows.every((row, i) => row === previousNotices[i])) return;

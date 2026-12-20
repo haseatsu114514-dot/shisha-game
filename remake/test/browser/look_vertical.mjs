@@ -1040,6 +1040,8 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "sheet");
     assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "log");
     assert.equal(await page.locator("#vn .vn-log").count(), 0, "no hidden landscape LOG in portrait-only mode");
+    assert.equal(await page.locator(t("vt-sheet-pane-head")).getByText("会話ログ", { exact: true }).count(), 1);
+    assert.deepEqual(await page.locator(".vt-sheet-pane .s-log-speaker").allTextContents(), ["？？？", "▶", "はじめ"]);
     const rows = await page.locator(".vt-sheet-pane .s-log-row").evaluateAll((nodes) => nodes.map((node) => node.innerText.replace(/\s+/g, " ").trim()));
     assert.deepEqual(rows, ["地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
     // 中の「閉じる」で閉じ、もう一度開いて丸ボタンで閉じる。閉じても会話は進まない
@@ -1054,6 +1056,27 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     await page.waitForFunction(() => document.querySelector('[data-test="vt-text"]')?.textContent.includes("もう一行"));
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  await check("portrait-notice-kind-and-shift-pay", async (page) => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { toast } = await import("./js/core/ui.js");
+      const { floorShiftPay, shiftPayBreakdown } = await import("./js/core/shift-pay.js");
+      toast("案内");
+      toast("お金が足りない", { kind: "warn" });
+      toast("tonariの日当合計 +10,000円", { kind: "good", detail: shiftPayBreakdown(floorShiftPay(1, 15000, 500)) });
+    });
+    const rows = page.locator(".vt-notice");
+    await rows.filter({ hasText: "日当合計" }).waitFor();
+    assert.equal(await rows.first().innerText(), "案内");
+    assert.equal(await page.locator('.vt-notice[data-kind="warn"] .vt-notice-mark').textContent(), "！");
+    const pay = page.locator('.vt-notice[data-kind="good"]');
+    assert.equal(await pay.locator(".vt-notice-mark").textContent(), "✓");
+    assert.equal(await pay.locator("strong").textContent(), "tonariの日当合計 +10,000円");
+    assert.equal(await pay.locator("small").textContent(), "基本給 8,000円・歩合 1,500円・手当 500円");
+    assert(await pay.evaluate(node => node.querySelector("small").getBoundingClientRect().top >=
+      node.querySelector("strong").getBoundingClientRect().bottom && node.scrollWidth <= node.clientWidth));
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   // 縦だけの時の確かめの小窓（#5702 段取り3）: 改行・太字の入った文や名前つきの小窓も、横の部品を作らず縦の選択肢へ直接渡す。
   // 写す文は本文の文字だけ（改行の印は今までどおり詰める）。十字キーで移した札を決定し、答えは1回だけ返る。読み物の本文は今までどおりシート。
