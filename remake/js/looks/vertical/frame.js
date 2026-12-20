@@ -334,7 +334,7 @@ const RAIN_WINDOW_FOCUS = {
 };
 
 /** 背景の層を、縦の絵の場所へ写す（絵を覆う大きさに置き直す。店の台を重ねた SVG もそのまま写す）。
- * focusX を渡さない時は、ドット絵・雨天の外窓の切り抜き位置、無ければ中央。 */
+ * focusX を渡さない時は、ドット絵・雨天の外窓・背景固有の位置の順に使い、無ければ中央。 */
 export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dialogueId = "", wideTournamentStage = false } = {}, node = liveBackground()) {
   // 冒頭の2場面は背景画像ではなく、手元・煙・店内を重ねた舞台。
   if (node?.matches(".cold-open, .tonari-opening")) {
@@ -372,7 +372,9 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
   const windowFocus = showRain && weather.dataset.mode === "indoor"
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? windowFocus ?? 50;
+  // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
+  const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? windowFocus ?? sceneFocus;
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const boxSig = art && (holdingHose || focusX !== 50) ? `${host.clientWidth}x${host.clientHeight}` : "";
   const rainSig = showRain ? weather.dataset.view + weather.dataset.sky : "";

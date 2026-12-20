@@ -97,7 +97,7 @@ const descriptions = {
 };
 const unknownDescriptions = {
   ageha: "クマとギャル小物が並ぶシーシャ店。",
-  kumicho: "雑居ビルの2階。外階段の先に紺の暖簾が揺れる。",
+  kumicho: "雑居ビルの2階。黒い鉄扉の上に防犯カメラ。",
   kuraudo: "V系好きが集う、CDとギターのシーシャ屋。",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({

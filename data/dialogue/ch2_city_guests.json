@@ -17,7 +17,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "あげはさんも、PEPPERMINTに？"
+          "text": "あげはさんも、ぺぱーみんとに？"
         },
         {
           "speaker": "ageha",
@@ -35,14 +35,19 @@
           "text": "あ、これ好き。冷たくて、あとから甘いの来る"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "いつもの店とは、逆の席ですね"
+          "speaker": "ageha",
+          "face": "serious",
+          "text": "うちの常連には内緒ね。取られんのやだもん"
+        },
+        {
+          "speaker": "minto",
+          "face": "wink",
+          "text": "じゃあ、店長さんだけ通ってね♡"
         },
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "そ。今日はうちが作ってもらう番！"
+          "text": "……みんとちゃん、来週もこの席いい？"
         }
       ]
     },
@@ -148,6 +153,16 @@
           "speaker": "kumicho",
           "face": "normal",
           "text": "おう。今日は炭を触らねえと決めてきた。座んなせえ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムが黙ってトングを遠ざけた。"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "serious",
+          "text": "……総督。そこじゃ、まだ届きやすぜ"
         }
       ]
     },
@@ -347,17 +362,17 @@
         {
           "speaker": "",
           "face": "",
-          "text": "クラウドは台を待ちながら、スマホで何曲か聴き比べていた。"
-        },
-        {
-          "speaker": "",
-          "face": "",
           "text": "台が届くと、クラウドは吸うたびに、泡の音に合わせて指で小さく拍を取った。"
         },
         {
           "speaker": "kuraudo",
           "face": "normal",
           "text": "……ここ、泡の音までよく聞こえる。いい店だな"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スミさんが、音もなく奥の席の炭を替えた。"
         },
         {
           "speaker": "hajime",
@@ -367,7 +382,17 @@
         {
           "speaker": "kuraudo",
           "face": "smile",
-          "text": "……ああ。ひとりだと、ちょっと間が持たなかった"
+          "text": "……ああ。どうぞ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "そこ、はじめ専用だってよ。こいつのご指名でな"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "serious",
+          "text": "……スミさん、静かなのは炭を替える時だけだな"
         }
       ]
     },
