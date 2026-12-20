@@ -331,6 +331,8 @@ assert.deepEqual([feedback.timing, feedback.depth, feedback.combo], ["GOOD", "sm
 for (let j = 2; j < 24; j++) await punchAt(idealAt(5.76, 24, j));
 assert.equal(panel.drawGauge.forecast, null, "the last hit closes the forecast even after a miss");
 assert.equal(panel.drawGauge.current, 1 / 8);
+assert.deepEqual(stamps.at(-1), { text: "DONE", kind: "" }, "a missed ring ends with a neutral marker");
+assert(!seCalls.includes("perfect"), "a partial ring has no closing fanfare");
 await advance(); await active.running;
 assert.equal(active.cs.holes.judges.miss, 1);
 assert.equal(active.cs.holes.judges.good, 1);
@@ -375,6 +377,7 @@ active = await start(null, "outer12-middle12");
 panel.drawGauge = {};
 await frame(35000);
 assert.equal(panel.drawGauge.forecast, 12 / 8, "only the inner 12 markers are left");
+assert.deepEqual(stamps.at(-1), { text: "DONE", kind: "" });
 assert(!seCalls.includes("perfect"), "no celebration for an empty ring");
 assert(find("hole-plan").textContent.includes("次のリングへ"));
 assert(find("hole-punch").disabled);

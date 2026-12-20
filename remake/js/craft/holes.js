@@ -338,7 +338,7 @@ export async function runHoles(cs) {
     panel.directCraft ? {} : mountFoil(panel, { D, rings, template, basePerfWin, renewal });
   let firstHole = tutorial, manualJusts = 0;
   const report = (text, kind, options) => {
-    reactAudience(cs, kind);
+    if (kind) reactAudience(cs, kind);
     if (!feedback) return;
     feedback.replaceChildren();
     popStamp(feedback, text, kind, "50%", "50%", options);
@@ -615,11 +615,13 @@ export async function runHoles(cs) {
     else finish();
   };
 
-  const celebrateRing = (ring) => {
-    const clean = ring.extra === 0
+  const reportRing = (ring) => {
+    const full = ring.holes.length === ring.targets;
+    const clean = full && ring.extra === 0
       && ring.holes.every((hole) => hole.judge === "EXCELLENT" && hole.size === HOLE_SIZES.small);
-    // 周の完成演出は一刺しの精度判定ではない。EXCELLENT へ置き換えない。
-    report(clean ? "CLEAN" : "DONE", "just", { timing: false });
+    // DONE は周の終了を示す。見送りがあれば一刺しの判定は変えず、成功音や歓声は出さない。
+    report(clean ? "CLEAN" : "DONE", full ? "just" : "", { timing: false });
+    if (!full) return;
     // リング全体が鳴る: 中心から大きな輪と、リングの円周に沿った火の粉（盤は止めない）
     const size = Math.round(ring.r * D * 1.05), gold = clean ? "#ffc21a" : undefined;
     if (plane && renewal) {
@@ -638,8 +640,7 @@ export async function runHoles(cs) {
     const ring = state[ri];
     if (!ring.taken.every(Boolean) || ring.announced) return;
     ring.announced = true;
-    // 見送った目印も進行上は解決済み。成功音と歓声は全部刺せた周だけにする。
-    if (ring.holes.length === ring.targets) celebrateRing(ring);
+    reportRing(ring);
     // 完成の演出を見せてから、次のリング（最後なら結果）へ自動で進む（CRN02）。完成したリングは入力を止める。
     // 自動操作（テスト）は simulate が自分で進める。
     const at = ri;
