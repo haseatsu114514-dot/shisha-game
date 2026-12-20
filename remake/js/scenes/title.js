@@ -473,8 +473,10 @@ export function showTitle(preparedArt = null) {
     };
     refreshTitleSaves = () => {
       updateContinue();
-      displayArt(renderArt, pickTitleArt(currentArt));
-      model.revision++;
+      // 面識が変わったら行と絵のURLを同時に更新する。直後に開く確認画面にも同じ絵を渡す。
+      currentArt = pickTitleArt(currentArt);
+      if (!currentArt.ready) renderArt(currentArt);
+      displayArt(renderArt, currentArt);
     };
     verticalTitles.set(owner, model);
     showScreen("title", owner);
