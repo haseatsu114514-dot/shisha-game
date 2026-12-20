@@ -1,8 +1,8 @@
 // 作業台の絵作り。assets/ui/making の素材を「中身の範囲（bbox）」基準で置くので、
 // 素材ごとのキャンバス余白の差を気にせずレイアウトできる。煙・水・泡・熾きはコードで描く。
 import { clamp, el, lerp, rand } from "../core/util.js";
-import { DB, makingUrl } from "../core/data.js";
-import { makingArtwork } from "../core/making-art.js";
+import { DB } from "../core/data.js";
+import { makingArtwork, makingArtUrl } from "../core/making-art.js";
 import { rokuroArt, rokuroFamily, rokuroShape } from "../core/rokuro.js";
 import { usesFoil } from "./holes_logic.js";
 import { coalShape, coalTypes } from "./coals.js";
@@ -133,11 +133,10 @@ const ROKURO_RIMS = { tsutsu: [67.61, 86.35, 42.02], wan: [65.29, 81.30, 39.56],
 const ROKURO_SPOUTS = { tsutsu: [69.30, 28.86, 99.05, 41.79], wan: [67.00, 29.22, 94.98, 42.30], hira: [77.39, 30.51, 99.92, 44.17] };
 const LEAF_FILL = .98;
 
-// 赤い刻み葉の陰影と蜜の照りを残し、葉の面だけを色替えする。
+// ブロンドは照りと葉の折り目を別々に描いた琥珀色の粗刻み。黒は赤い葉の陰影を使う。
 const LEAF_TONES = {
   red: { color: "#861f13", filter: "" },
-  // 薄い葉を蜂蜜色に明るくし、重なりの陰影を残す。後段の明度で蜜の反射を抑える。
-  blond: { color: "#cd8c35", filter: "sepia(.5) hue-rotate(21deg) brightness(2.5) contrast(.8) brightness(.74) sepia(.28) saturate(1.6)" },
+  blond: { color: "#b36423", filter: "" },
   dark: { color: "#281d19", filter: "grayscale(.92) sepia(.14) brightness(.82) contrast(1.05)" },
 };
 
@@ -164,7 +163,7 @@ function leafBlend(mix) {
   return { key, layers };
 }
 
-// 同じ刻み葉の画像を重ね、別々の模様で束ごとに色を替える。1g足しても元の模様は動かさない。
+// 同じ画枠の刻み葉を重ね、束ごとに色を替える。1g足しても元の模様は動かさない。
 function leafMask(tone, share) {
   // 3オクターブのノイズの分布をロジスティック分布で近似し、面積が配合比に沿うようにする。
   const threshold = .5 + .07 * Math.log((1 - share) / share);
@@ -178,10 +177,19 @@ function leafMask(tone, share) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-function colorLeaves(surface, spec, texture) {
+function leafTexture(file, tone) {
+  return tone === "blond" ? `blond/${file.replace(".png", ".webp")}` : file;
+}
+
+function colorLeaves(surface, spec, file, texture) {
   const { layers } = spec.blend;
+  const leafStyle = tone => ({
+    ...texture,
+    backgroundImage: `url("${makingArtUrl(leafTexture(file, tone))}")`,
+    filter: LEAF_TONES[tone].filter,
+  });
   if (layers.length === 1) {
-    Object.assign(surface.style, texture, { filter: LEAF_TONES[layers[0].tone].filter });
+    Object.assign(surface.style, leafStyle(layers[0].tone));
     return surface;
   }
   // 器の中央穴・縁の切り抜きは親に残し、配合した色だけを独立した層に描く。
@@ -189,7 +197,7 @@ function colorLeaves(surface, spec, texture) {
   for (const { tone, share } of layers) {
     const mask = share === 1 ? "none" : leafMask(tone, share);
     surface.append(el("i", { style: {
-      position: "absolute", inset: "0", ...texture, filter: LEAF_TONES[tone].filter,
+      position: "absolute", inset: "0", ...leafStyle(tone),
       maskImage: mask, webkitMaskImage: mask, maskSize: size, webkitMaskSize: size,
     } }));
   }
@@ -244,14 +252,13 @@ function bowlLayers(spec, pack, width, cls) {
   picture.style.imageRendering = "auto";
   const leaf = leafFile(spec, pack);
   if (!leaf) return [picture];
-  const url = makingUrl(leaf);
   if (!spec.mouth) {
     // 器の仕上げ（銀・藍など）で蜜まで変色しないよう、同じ画枠の葉をフィルターの外に置く。
     const { height, backgroundSize, backgroundPosition } = picture.style;
     return [picture, colorLeaves(el("i.bowl-leaves", { "aria-hidden": "true", style: {
       position: "absolute", pointerEvents: "none", left: "50%", bottom: "0", transform: "translateX(-50%)",
       width: picture.style.width, height,
-    } }), spec, { backgroundImage: `url("${url}")`, backgroundSize, backgroundPosition, backgroundRepeat: "no-repeat" })];
+    } }), spec, leaf, { backgroundSize, backgroundPosition, backgroundRepeat: "no-repeat" })];
   }
   // 葉面を詰め方ごとに沈め、器の手前の縁で隠す。内縁のわずかな歪みを残すため、口の98%を使う。
   const depth = { low: 30, mid: 17, airy: 0, normal: 4, firm: 6 }[pack];
@@ -265,7 +272,7 @@ function bowlLayers(spec, pack, width, cls) {
     width: `${spec.mouth.width * 100}%`, height: `${spec.mouth.height * 100}%`,
     maskImage: mask, webkitMaskImage: mask,
     boxShadow: `inset 0 ${width * .025}px ${width * .06}px #290d0866`,
-  } }), spec, { background: `url("${url}") center / 100% 100% no-repeat` }));
+  } }), spec, leaf, { backgroundPosition: "center", backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" }));
   return [picture];
 }
 
@@ -274,14 +281,16 @@ const MIX_LAYERS = ["low", "mid", "normal"];
 
 /** 今選んでいる器と詰め方だけを先読みする。 */
 export function bowlArtFiles(cs, step = "pack") {
-  // 計量中は配合が変わるので、赤い葉を詰めた器と色替え用の葉の両方を読む。
+  // 計量中は配合が変わる。詰め方の選択中は決まった配合の葉だけを読む。
   const spec = bowlArtSpec(cs?.equip?.bowl, leafBlend(step === "mix" ? null : cs?.mix));
   const packs = step === "mix" ? MIX_LAYERS : Object.values(PACK_ART);
   const files = new Set([spec.empty]);
   for (const pack of packs) {
     files.add(bowlFile(spec, pack));
     const leaf = leafFile(spec, pack, step === "mix");
-    if (leaf) files.add(leaf);
+    if (!leaf) continue;
+    for (const { tone } of spec.blend.layers) files.add(leafTexture(leaf, tone));
+    if (step === "mix") files.add(leafTexture(leaf, "blond"));
   }
   return [...files];
 }
