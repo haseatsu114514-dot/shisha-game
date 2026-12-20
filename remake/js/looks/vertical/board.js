@@ -326,13 +326,17 @@ export function createBoardScene(frame) {
     } else if (node.kind === "skill") {
       paras.push([node.text, "eff"], [`効く場面：${node.scene}　火種${node.cost}`, "dim"]);
     } else {
-      paras.push([node.text, "eff"], [node.clearReward ? `第5章クリアで解放　火種${node.cost}` : isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる　火種${node.cost}` : lessonHeartNeed(node) ? `${whoName(node.who)}と仲良くなると灯せる　火種${node.cost}` : `道が届けば灯せる　火種${node.cost}`, "dim"]);
+      const hearts = lessonHeartNeed(node);
+      const requirement = node.clearReward ? "第5章クリアで解放"
+        : isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる`
+        : hearts ? `${whoName(node.who)}の好感度♥${hearts}で解放` : "道が届けば灯せる";
+      paras.push([node.text, "eff"], [`${requirement}　火種${node.cost}`, "dim"]);
     }
     refs.sheet.innerHTML = `<div class="vb-sheet-card vb-detail" style="--bc:${COLOR[node.board]}" data-test="vt-board-detail-sheet">
       <div class="vb-card-head k-${node.kind}"><span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}</span>
         <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
         <div class="vb-state s-${st}">${chipsHtml(stateChips(node, st))}</div></div>
-      ${paras.filter(([text]) => text).map(([text, cls]) => `<p class="vb-para${cls ? ` ${cls}` : ""}" data-fit data-max="2">${esc(text)}</p>`).join("")}
+      ${paras.filter(([text]) => text).map(([text, cls]) => `<p class="vb-para${cls ? ` ${cls}` : ""}" data-fit data-max="${node.kind === "lesson" && cls === "eff" ? 4 : 2}">${esc(text)}</p>`).join("")}
       <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button></div>`;
     fitTexts(refs.sheet, Infinity);
   }
