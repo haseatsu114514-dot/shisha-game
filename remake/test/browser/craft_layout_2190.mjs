@@ -87,6 +87,7 @@ await suite("craft-layout-2190", async check => {
       await session.waitBenchReady(cs);
       window.discoveryMix = steps.stepMix(cs);
     }, setup).then(async () => {
+      if (setup.chapter === 2) assert.equal(await page.locator(".reg-line").getAttribute("data-flavor"), "ストロベリー");
       for (const [id, g] of Object.entries(setup.grams)) for (let n = 0; n < g; n++) await page.locator(`[data-test="mix-plus-${id}"]`).click();
       await page.locator('[data-test="mix-ok"]').click();
       return page.evaluate(async () => { await window.discoveryMix; return structuredClone(window.__remake.state.recipes); });
@@ -99,9 +100,9 @@ await suite("craft-layout-2190", async check => {
       { peach_sorbet: { day: 6, tournament: true } }, "1g off is still close enough");
     assert.deepEqual(await make({ mode: "tournament", chapter: 4, grams: { peach: 6, mint: 6 } }), {}, "a distant ratio is not a find");
     assert.deepEqual(await make({ mode: "rehearsal", chapter: 4, grams: { peach: 9, mint: 3 } }), {}, "store practice stays UXC04");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, fixture: true, grams: { strawberry: 6, lemon: 6 } }), {},
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, distant: true, fixture: true, grams: { afsahr_strawberry: 6, lemon: 6 } }), {},
       "no find while the taste is distant");
-    assert.deepEqual(await make({ mode: "tournament", chapter: 2, fixture: true, grams: { strawberry: 6, lemon: 6 } }),
+    assert.deepEqual(await make({ mode: "tournament", chapter: 2, fixture: true, grams: { afsahr_strawberry: 6, lemon: 6 } }),
       { test_berry_lemon: { day: 6, tournament: true } });
     // レシピ帳: 大会で見つけた一台は、まだ話を聞いていないので「PEPPERMINT仕込み」のメモを出さない（交流の時系列）
     await page.evaluate(async () => {

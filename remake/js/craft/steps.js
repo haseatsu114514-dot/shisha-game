@@ -42,7 +42,7 @@ import { waterComfort } from "./water.js";
 // 私物在庫は減らさず持ち越しもしない。熟練度は事前の練習でのみ上がるので、買って練習した方が有利。
 export const REGULATION = {
   1: { flavor: "lemon", supply: "lemon", min: 2, label: "課題フレーバー「レモン」を2g以上（大会支給）" },
-  // 判定は同系統（同じ苺系統の持ち込みも可）。支給する葉は第2章DAY9の試煙会で試したアフサールの新作。
+  // 課題の判定は系統キー。苺の表示と支給には試煙会のアフサールの新作を使う。
   2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上" },
   // オーナー決定 10/28：ドバジ・4g以上・大会支給。チョコは通常（chocolate）。
   3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「ドバジ チョコレート」を4g以上（大会支給）" },
@@ -373,7 +373,7 @@ export async function stepMix(cs) {
   const taste = el("div.mix-taste", { "aria-live": "polite", dataset: { test: "mix-taste" } });
   const regLine = el("div.reg-line", { dataset: { cap, minimum } });
   if (reg?.min) Object.assign(regLine.dataset, {
-    flavor: leafName(reg.flavor), required: reg.min, exact: reg.exact ?? "",
+    flavor: leafName(supplyId || reg.flavor), required: reg.min, exact: reg.exact ?? "",
   });
   const recipeLine = el("div.recipe-line");
   const thermometer = preparationGauge(cs);

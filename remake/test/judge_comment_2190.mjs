@@ -170,8 +170,8 @@ for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_s
 }
 
 for (const [challenge, mix, expected] of [
-  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
-  ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
+  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
+  ["mint", { mint: 8, cool_mint: 4 }, "課題と同系統の葉どうしで67対33"],
   ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
   ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
   [null, { peach: 12 }, /果実系(?:一本|だけ)/],

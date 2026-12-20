@@ -6,7 +6,7 @@ import { migratePersonLessons } from "./growth-lessons.js";
 import { parseCastSave } from "./legacy-cast-save.js";
 import { setPortraitStyleSource } from "./portrait-style.js";
 import { MAX_MONEY, TOURNAMENT_DAY, KUJI_TICKET_HARD_MAX, COAL_BOX_PIECES, COAL_STOCK_MAX } from "./rules.js";
-import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, learnFlavorStory } from "./flavor-mastery.js";
+import { MASTERY_THRESHOLDS, RENAMED_MASTERY_KEYS, RETIRED_FLAVOR_IDS, learnFlavorStory } from "./flavor-mastery.js";
 import { emit } from "./bus.js";
 import { recordGalleryProgress } from "./gallery-progress.js";
 import { scanAwards } from "./awards.js";
@@ -16,7 +16,7 @@ import { SUMI_RIG, closeSumiRigLoan, isOwnedRig } from "./home-rig-pick.js";
 // data.js は home-rig-pick 経由で先に読み込まれる前提で、import の並びはこの順を保つ
 // （VM 検査のモジュールリンクが data.js の二重解決で失敗するため、先頭へ戻さない）。
 import { DB } from "./data.js";
-import { restoreSocialRecipes } from "./recipe-book.js";
+import { RESEARCH_FLAG, restoreSocialRecipes } from "./recipe-book.js";
 
 export const SAVE_KEY = "suien_remake_save";
 // 復旧用の控えは通常のセーブ枠に混ぜない。自動送信・書き出しはこれまでどおり確定した進行だけ。
@@ -277,7 +277,65 @@ export function legacyFreeTickets(free) {
 }
 
 // くじの景品とLIMEの本文は、受け取った時点の商品名をセーブに持つ。
-const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH");
+const currentFlavorText = text => text.replace(/\bAF(?= )/g, "AH")
+  .replace(/(?:AH|アルファーヘブン) ストロベリー/g, "アフサール ストロベリー")
+  .replace(/(?:ドバジ|アフサール) (ミント|ダブルアップル)/g, "AH $1");
+
+const currentLeaf = id => typeof id === "string" && Object.hasOwn(RETIRED_FLAVOR_IDS, id) ? RETIRED_FLAVOR_IDS[id] : id;
+// 手持ちと配合のグラム数は足す。熟練度は同じ系統で共有していたので高い方だけ残す。
+function mergeLeafAmounts(table, mastery = false) {
+  if (!table || typeof table !== "object" || Array.isArray(table)) return;
+  const amount = key => Number.isFinite(table[key]) && table[key] >= 0 ? table[key] : 0;
+  for (const [from, to] of Object.entries(mastery ? RENAMED_MASTERY_KEYS : RETIRED_FLAVOR_IDS)) {
+    if (!Object.hasOwn(table, from)) continue;
+    table[to] = mastery ? Math.min(MASTERY_THRESHOLDS.at(-1), Math.max(amount(to), amount(from))) : amount(to) + amount(from);
+    delete table[from];
+  }
+}
+
+// 通常の読込と、以前の周回から引き継いだ所持品・記憶に同じ処理を使う。
+// 系統で記録したレシピの材料や課題名は変えず、実際の葉を指す箇所だけ付け替える。
+export function migrateFlavorIds(s) {
+  if (Array.isArray(s.flavors)) s.flavors = [...new Set(s.flavors.map(currentLeaf))];
+  mergeLeafAmounts(s.flavorStock);
+  mergeLeafAmounts(s.flavorMastery, true);
+  mergeLeafAmounts(s.staffPractice?.used);
+  // 引きかけの旧箱は、景品の順とグラム数を保ったまま受け取る葉を変更する。
+  for (const box of Object.values(s.kuji || {})) {
+    if (!Array.isArray(box?.prizes)) continue;
+    for (const prize of [...box.prizes, box.lastOne]) {
+      if (prize?.type !== "flavor") continue;
+      if (prize.flavorId) prize.flavorId = currentLeaf(prize.flavorId);
+      if (Array.isArray(prize.flavors)) for (const leaf of prize.flavors) {
+        if (leaf?.id) leaf.id = currentLeaf(leaf.id);
+      }
+      if (typeof prize.name === "string") prize.name = currentFlavorText(prize.name);
+      if (typeof prize.desc === "string") prize.desc = currentFlavorText(prize.desc);
+    }
+  }
+  const f = s.flags || {}, memory = s.growth?.memory, first = f._ch1_opening?.firstBrew;
+  if (f._prep_flavor) f._prep_flavor = currentLeaf(f._prep_flavor);
+  mergeLeafAmounts(memory?.lastMix);
+  for (const records of [memory?.crafts, f._craft_practice_runs, f._craft_last_preparation, f[RESEARCH_FLAG]]) {
+    for (const row of Object.values(records || {})) mergeLeafAmounts(row?.mix);
+  }
+  for (const note of Object.values(f[RESEARCH_FLAG] || {})) {
+    if (note?.short) note.short = currentLeaf(note.short);
+    if (note?.long) note.long = currentLeaf(note.long);
+  }
+  // 再挑戦・工程の巻き戻しで旧銘柄を復活させない。消費前の在庫は現在の残量と別に統合する。
+  const t = s.tournament;
+  for (const amounts of [t?.stockSnap, t?.entryResources?.flavorStock, t?.victory?.voteMix,
+    t?.winningMix, first?.mix, f._ch5?.secondCup?.mix]) mergeLeafAmounts(amounts);
+  for (const attempt of [f._ch2_tournament, f._ch3_tournament, f._ch4?.match]) {
+    mergeLeafAmounts(attempt?.entry?.flavorStock);
+    mergeLeafAmounts(attempt?.rollback?.flavorStock);
+    mergeLeafAmounts(attempt?.craft?.mix);
+    mergeLeafAmounts(attempt?.craft?.masteryAtStart, true);
+  }
+  mergeLeafAmounts(first?.careSession?.mix);
+  mergeLeafAmounts(first?.careSession?.masteryAtStart, true);
+}
 
 /** 旧スキーマのセーブを現行の形にそろえる（互換処理はここに集約） */
 function migrate(s) {
@@ -562,13 +620,7 @@ function migrate(s) {
   s.flavorMastery = Object.fromEntries(Object.entries(record(s.flavorMastery))
     .filter(([id, xp]) => /^[a-z0-9_]+$/.test(id) && Number.isFinite(xp) && xp >= 0)
     .map(([id, xp]) => [id, Math.min(MASTERY_THRESHOLDS.at(-1), xp)]));
-  // あとから同じ系統にまとめた味（RENAMED_MASTERY_KEYS）の旧キーは、今の系統のキーへ移す。
-  // 両方に経験値があれば大きい方を残す（足すと、別々に積んだ分が二重に数えられる）。
-  for (const [from, to] of Object.entries(RENAMED_MASTERY_KEYS)) {
-    if (!(from in s.flavorMastery)) continue;
-    s.flavorMastery[to] = Math.max(s.flavorMastery[to] || 0, s.flavorMastery[from]);
-    delete s.flavorMastery[from];
-  }
+  migrateFlavorIds(s);
   s.flavorLessons = Array.isArray(s.flavorLessons) ? [...new Set(s.flavorLessons.filter(x => typeof x === "string"))] : [];
   // アダムのダブルアップルの話は第3回から第4回へ移した（#1466）。第3回で受け取った旧セーブに第4回で二重付与しない。
   if (s.flavorLessons.includes("ch1_adam_third") && !s.flavorLessons.includes("ch1_adam_fourth")) s.flavorLessons.push("ch1_adam_fourth");
@@ -610,14 +662,6 @@ function migrate(s) {
     s.cycleStartStats = Object.fromEntries(STAT_KEYS.map((k) => [k, 10]));
   }
   if (s.carryOptions !== null && (typeof s.carryOptions !== "object" || Array.isArray(s.carryOptions))) s.carryOptions = null;
-  for (const box of Object.values(s.kuji || {})) {
-    if (!Array.isArray(box?.prizes)) continue;
-    for (const prize of box.prizes) {
-      if (prize?.type !== "flavor") continue;
-      if (typeof prize.name === "string") prize.name = currentFlavorText(prize.name);
-      if (typeof prize.desc === "string") prize.desc = currentFlavorText(prize.desc);
-    }
-  }
   // くじ券（GCH25）。無い・壊れた・負の値は0。旧券の換算分（#4775）は新規獲得の上限では切り捨てず、保存上の上限より多い分だけ捨てる。
   s.kujiTickets = Number.isInteger(s.kujiTickets) && s.kujiTickets > 0 ? Math.min(KUJI_TICKET_HARD_MAX, s.kujiTickets) : 0;
   // プレイ時間（#2902）。数え始める前の保存は 0 から数え、最初からの時間ではないことを残す。

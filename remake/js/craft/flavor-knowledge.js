@@ -2,7 +2,7 @@
 // オーナー「熟練度が上がるとそのフレーバーの特徴や温度帯とかいろんな情報が解禁と点数アップとかにしたいかも」
 // 「買ったばかりのやつは研究進んでなくてざっくりしかわからずとか」。
 // 味そのもの・採点は変えない。見えるのは、その時の熟練度で分かっている分だけ。
-// 熟練度は系統ごと（flavor-mastery.js）なので、同じ味のメーカー違いを使い込んでいれば、新しい缶でもよく分かる。
+// 熟練度は系統ごと（flavor-mastery.js）なので、ミントを使い込んでいれば、初めてのクールミントでもよく分かる。
 import { flavorFeatures } from "./flavor-profile.js";
 import { flavorThermalGuide, flavorBandHint } from "./temperature-model.js";
 import { leafCountFromLife } from "./flavor-life.js";

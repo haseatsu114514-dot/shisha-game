@@ -368,10 +368,10 @@ await suite('ch2-daily',async check=>{
     await page.locator('.map[data-region="widehanga"]').waitFor();
     assert((await page.evaluate(() => window.__dailyTrace)).includes('ch2_commute_morning_regulars'));
     let v = await value(page); assert.equal(v.money, 1750); assert.equal(v.slot, 0);
-    await go(page, 'ch2_shop'); await page.locator(t('buy-strawberry')).click();
+    await go(page, 'ch2_shop'); await page.locator(t('buy-kiwi')).click();
     await page.locator(t('shop-checkout')).click();
     assert.equal((await value(page)).money, 200);
-    await page.locator(t('buy-strawberry')).click();
+    await page.locator(t('buy-kiwi')).click();
     assert(await page.locator(t('shop-checkout')).isDisabled(), 'The reserved return fare cannot be spent');
     await page.locator(t('shop-leave')).click(); await page.locator(t('shop-discard-leave')).click(); await page.locator(map).waitFor();
     await settled(page); await page.locator(t('pin-ch2_sento')).click();

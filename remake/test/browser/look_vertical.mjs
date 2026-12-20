@@ -465,7 +465,7 @@ await suite(suiteName, async (runCheck) => {
       s.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete" }, _ch2_eve_done: true, _ch2_preview_seen: true };
       for (const who of ["ageha", "kumicho", "kuraudo", "pakki", "samechan", "dr_charcoal", "sensu", "hajime", "sumi"]) { s.flags[`_intro_${who}`] = true; s.met[who] = true; }
       const model = await import("./js/chapters/ch2-tournament-state.js");
-      const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { strawberry: 8, mint: 4 },
+      const p = model.startAttempt(s, { holes: { score: 88 }, heat: { score: 90 }, pack: "normal", mix: { afsahr_strawberry: 8, mint: 4 },
         careHistory: [{ score: 90 }, { score: 92 }], total: 90, parts: { holes: 88, heat: 90, shisha: 86, care1: 90, care2: 92 } });
       // 途中の板は、最終評価だけにする前（FVO01）に始めた試合の保存だけに残る。
       delete p.finalOnly; p.comparisonBallot = true;
@@ -3917,7 +3917,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const { addFlavorStock } = await import("./js/daily/shop.js");
       const { newSession, openBench } = await import("./js/craft/session.js");
-      for (const id of ["orange", "blueberry", "strawberry", "grape", "watermelon", "pineapple", "cinnamon", "peach"]) addFlavorStock(id, 50);
+      for (const id of ["orange", "blueberry", "raspberry", "grape", "watermelon", "pineapple", "cinnamon", "peach"]) addFlavorStock(id, 50);
       const cs = newSession("rehearsal");
       cs.preparation = { previous: { mix: { mint: 9, lemon: 3 } } };
       openBench(cs, { steps: [["mix", "配合"]] });
@@ -3974,7 +3974,7 @@ await suite(suiteName, async (runCheck) => {
       (await import("./js/core/audio.js")).SE.introImpact = () => window.craftStarts++;
     });
     await runCraftStep(page, { module: "./js/craft/steps.js", fn: "stepMix", mode: "practice",
-      setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "strawberry"] } });
+      setup: { orderFlavorIds: ["lemon", "mint", "double_apple", "orange", "blueberry", "raspberry"] } });
     const intro = page.locator(t("vt-craft-intro"));
     await intro.waitFor();
     assert.equal(await intro.evaluate(node => getComputedStyle(node).pointerEvents), "none", "the artwork passes taps to the skip button");
@@ -3998,7 +3998,7 @@ await suite(suiteName, async (runCheck) => {
     await intro.waitFor({ state: "hidden" });
     assert.equal(await page.evaluate(() => window.craftStarts), 1);
     await finishSpots(page);
-    await page.locator(t("vt-mix-select-strawberry")).waitFor();
+    await page.locator(t("vt-mix-select-raspberry")).waitFor();
     const shelf = await page.locator(".vtc-leaves").evaluate(list => [...list.querySelectorAll(".vtc-leaf")].map(tile => {
       const a = tile.getBoundingClientRect(), b = tile.querySelector(".vtc-packet").getBoundingClientRect();
       return { id: tile.dataset.test, inside: [b.top - a.top, a.bottom - b.bottom, b.left - a.left, a.right - b.right].map(v => Math.round(v)),

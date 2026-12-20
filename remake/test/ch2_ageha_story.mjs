@@ -209,7 +209,8 @@ assert.equal(flavors.afsahr_strawberry.maker, "afsahr");
 assert.equal(flavors.afsahr_strawberry.family, "strawberry");
 assert.equal(flavors.afsahr_strawberry.name, "アフサール ストロベリー");
 assert(flavors.afsahr_strawberry.heat_tolerance < 1, "熱に弱い（試煙会の神崎の助言と一致）");
-assert.equal(flavors.strawberry.maker, "af", "既存のAFストロベリーは上書きしない");
+assert.deepEqual(Object.values(flavors).filter(f => (f.family || f.id) === "strawberry").map(f => f.id), ["afsahr_strawberry"]);
+assert.equal(flavors.afsahr_strawberry.not_for_sale, true, "試煙会と大会で支給する非売品");
 
 // 朝のLIME: 第2章の章内日で届く（4日目は感覚ある日、7日目はダメな日）。返信は19字まで
 const lime = read("data/lime_messages.json").messages;

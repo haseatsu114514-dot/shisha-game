@@ -19,7 +19,7 @@ const ends = id => {
 };
 
 const expressive = flavors.filter(flavor => flavor.thermal_expression?.quality === "range");
-assert.deepEqual(expressive.map(flavor => flavor.id).sort(), ["dobaj_mint", "double_apple", "lemon", "mint"]);
+assert.deepEqual(expressive.map(flavor => flavor.id).sort(), ["double_apple", "lemon", "mint"]);
 for (const flavor of expressive) {
   const profile = flavor.thermal_expression;
   assert.equal(profile.quality, "range");
@@ -51,9 +51,9 @@ for (const fraction of [0, .000001, .01, .1, .5, .9, 1]) {
   if (fraction > 0 && fraction < 1) assert(edge > 65 && edge < 100, "a trace of mint must not flatten the entire mix");
   lastEdge = edge;
 }
-console.log("[flavor expression] PASS: four defined products share equal-quality low/high bands; legacy and partial blends retain weighted precision");
+console.log("[flavor expression] PASS: three defined products share equal-quality low/high bands; legacy and partial blends retain weighted precision");
 
-const mint = ends("mint"), dobaj = ends("dobaj_mint"), apple = ends("double_apple"), lemon = ends("lemon");
+const mint = ends("mint"), apple = ends("double_apple"), lemon = ends("lemon");
 assert(mint.high.values.cooling > mint.low.values.cooling);
 assert(mint.high.values.sweetness < mint.low.values.sweetness);
 // AH ミントは高温の適温帯でも上端の手前が甘い。上げ切ったときは甘みより刺激が勝つ。
@@ -70,10 +70,10 @@ assert.match(flavorFeatures(catalog.mint).thermalNote, /甘み.*刺激/);
 assert(apple.bands.ideal[1] > mint.bands.ideal[1]);
 assert.match(apple.high.label, /香ばし.*アニス/);
 assert(apple.high.values.body > apple.low.values.body);
-assert(dobaj.high.values.sweetness > dobaj.low.values.sweetness);
+assert(apple.low.values.sweetness > apple.high.values.sweetness);
 assert(apple.high.values.spiciness > apple.low.values.spiciness);
 assert(lemon.high.values.sourness > lemon.low.values.sourness);
-for (const sample of [mint, dobaj, apple, lemon]) {
+for (const sample of [mint, apple, lemon]) {
   assert.equal(sample.low.zone, "low"); assert.equal(sample.high.zone, "high");
   assert.notEqual(sample.low.label, sample.high.label);
   assert.equal(sample.low.values.naturalAroma, sample.high.values.naturalAroma);
@@ -88,7 +88,7 @@ for (const sample of [mint, dobaj, apple, lemon]) {
 // 味だけが変わる葉に、適温全域での満点や虹の拡大を付けない。
 const focused = flavors.filter(f => f.thermal_expression?.quality === "focused");
 assert.deepEqual(focused.map(f => f.id).sort(),
-  ["absal_double_apple", "absal_mint", "cool_mint", "death_by_ice", "dobaj_double_apple", "lychee", "peach"]);
+  ["cool_mint", "death_by_ice", "lychee", "peach"]);
 for (const { id } of focused) {
   const { bands, low, high } = ends(id);
   assert(low.expressive && high.expressive);
@@ -104,11 +104,11 @@ for (const id of ["peach", "lychee"]) {
 }
 const ice = ends("death_by_ice");
 assert(ice.high.values.cooling < ice.low.values.cooling);
-assert(ends("absal_double_apple").high.values.spiciness > apple.high.values.spiciness);
-assert(at(ends("dobaj_double_apple"), .5).values.sweetness > at(apple, .5).values.sweetness);
+assert(ends("cool_mint").high.values.cooling > ends("cool_mint").low.values.cooling);
+assert(at(ends("peach"), .5).values.sweetness > at(apple, .5).values.sweetness);
 
 // 同系統・アクセント・多種配合でも各葉の変化はグラム比で効く。
-for (const mix of [{ mint: 9, dobaj_mint: 3 }, { peach: 11, mint: 1 }, { lychee: 4, mint: 3, double_apple: 3, lemon: 2 }]) {
+for (const mix of [{ mint: 9, cool_mint: 3 }, { peach: 11, mint: 1 }, { lychee: 4, mint: 3, double_apple: 3, lemon: 2 }]) {
   const cs = { mix }, bands = temperatureBands(cs);
   const blend = at({ cs, bands }, .75);
   for (const key of ["sweetness", "cooling", "body"]) {
@@ -129,11 +129,12 @@ const contrast = mixExpression(csFor("contrast"), .54, { catalog: maskedCatalog 
 assert.equal(plain.values.naturalAroma, contrast.values.naturalAroma);
 assert.equal(plain.values.confection, contrast.values.confection);
 assert(plain.values.sweetness > contrast.values.sweetness, "other strong sensations can change the prominence of the same sweet aroma");
-const strawberryBands = temperatureBands(csFor("strawberry"));
-const strawberry = mixExpression(csFor("strawberry"), strawberryBands.center);
-assert(strawberry.values.naturalAroma >= 6 && strawberry.values.confection >= 5);
-assert(strawberry.values.sweetness < 3, "this strawberry's strong aroma signature must not imply a sweet finish contrary to its product description");
-assert.equal(strawberryBands.expressionWeight, 0, "a sweetness estimate does not grant a flat heat-quality band");
+// 甘みを直接設定した場合の検証には、香りの強いテスト用の葉を使う。
+const aromatic = { ...maskedCatalog.sweet, perceived_sweetness: 2 };
+const mild = mixExpression(csFor("mild"), .54, { catalog: { mild: aromatic } });
+assert(mild.values.naturalAroma >= 6 && mild.values.confection >= 5);
+near(mild.values.sweetness, 2, "a strong aroma signature must not override the sweetness setting");
+assert.equal(temperatureBands(csFor("mild"), { mild: aromatic }).expressionWeight, 0);
 console.log("[flavor expression] PASS: heat changes character by product; sweetness, natural aroma and confection remain separate; excess heat is not sweeter");
 
 for (const flavor of flavors) {

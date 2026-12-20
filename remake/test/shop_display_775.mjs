@@ -8,7 +8,7 @@ const catalog = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', im
 const before = JSON.stringify(catalog);
 const ids = Array.from(vm.runInNewContext(source.match(/export const SHOP_FLAVORS = (\[[\s\S]*?\]);/)[1]));
 const rows = ids.map(id => catalog.flavors.find(f => f.id === id));
-assert.equal(rows.length, 27);
+assert.equal(rows.length, 26);
 assert(rows.every(Boolean), 'every listed id exists in flavors.json');
 assert(ids.includes('cardamom') && ids.includes('lavender'));
 const results = [];
@@ -44,7 +44,7 @@ assert.equal(shopText('アルファーヘブン'), 'アルファーヘブン');
 assert.equal(shopProductName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
 assert.equal(shopListName({name:'AF ミント'}), 'AH ミント');
 assert.equal(shopListName({name:'アルファーヘブン ミント'}), 'AH ミント');
-assert.equal(shopListName({name:'アフサール ミント'}), 'AS ミント');
+assert.equal(shopListName({name:'アフサール ライチ'}), 'AS ライチ');
 assert.equal(shopListName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
 assert.equal(JSON.stringify(catalog), before, 'all ID/maker/price/performance fields unchanged');
 console.log(JSON.stringify({status:'PASS', checks:['all/fruit/sweet grouping','maker and product stability','original references','display labels','catalog unchanged','production syntax'], results}, null, 2));

@@ -404,14 +404,15 @@ await suite('ch2-main', async check => {
     assert.equal(await page.evaluate(async () => (await import('./js/daily/trpg.js')).trpgSpot()), null);
     assert.equal(await page.evaluate(async () => (await (await import('./js/daily/trpg.js')).openTrpgBar()).completed), false);
     await page.locator(test('pin-ch2_shop')).click(); await page.locator(test('go')).click();
-    await page.locator('[data-test="buy-strawberry"]').waitFor();
+    await page.locator('[data-test="buy-kiwi"]').waitFor();
+    assert.equal(await page.locator('[data-test="buy-strawberry"], [data-test="buy-afsahr_strawberry"]').count(), 0);
     assert.match(await page.locator('.shop-head').textContent(), /Dr.fookah 柚ヶ谷店/);
     assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0, 'Rio is not teleported to the branch');
-    await page.locator('[data-test="buy-strawberry"]').click();
+    await page.locator('[data-test="buy-kiwi"]').click();
     assert.equal(await page.evaluate(() => __remake.state.money), initial.money, 'Selecting is not purchasing');
     await page.locator('[data-test="shop-checkout"]').click();
     const after = await page.evaluate(() => structuredClone(__remake.state));
-    assert.equal(after.money, initial.money - 1550); assert.equal(after.flavorStock.strawberry, 50);
+    assert.equal(after.money, initial.money - 1550); assert.equal(after.flavorStock.kiwi, 50);
     assert.equal(after.day, initial.day); assert.equal(after.slot, initial.slot);
     await page.locator('[data-test="shop-leave"]').click(); await page.locator(test('map')).waitFor();
     await page.locator(test('pin-ch2_c_station')).click(); await page.locator(test('go')).click();
@@ -426,7 +427,7 @@ await suite('ch2-main', async check => {
     await page.reload(); await page.locator('[data-test="title-continue"]').click();
     await page.locator(test('map')).waitFor();
     assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'Reload does not invent the discovery');
-    assert.equal(await page.evaluate(() => __remake.state.flavorStock.strawberry), 50);
+    assert.equal(await page.evaluate(() => __remake.state.flavorStock.kiwi), 50);
   });
 
   await check('purikura-actual-known-guest-solo-and-skip', async page => {

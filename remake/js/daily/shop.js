@@ -42,7 +42,7 @@ export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
-  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "pineapple", "coconut", "mango",
+  "mint", "double_apple", "blueberry", "vanilla", "pineapple", "coconut", "mango",
   "lemon", "peach", "orange", "grape", "melon", "watermelon", "banana", "cinnamon", "rose", "lychee",
   "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "white_musk",
   // みんとの新作「ミント×グレープフルーツ、仕上げに蜂蜜」を自分でも組める
@@ -50,8 +50,11 @@ export const SHOP_FLAVORS = [
 ];
 /** 第4章ドバイ店: 地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
 export const DUBAI_FLAVORS = [...new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
-/** 発売章（chapter_min）を過ぎた葉だけ店頭に並べる。持ち越しの在庫・もらった葉はそのまま使える */
-export const releasedFlavor = (id, chapter = state?.chapter) => !!DB.flavorById[id] && (DB.flavorById[id].chapter_min || 1) <= (chapter || 1);
+/** 店頭には発売済みの販売品だけを並べる。持ち越しの在庫や支給品はそのまま使える。 */
+export function releasedFlavor(id, chapter = state?.chapter) {
+  const flavor = DB.flavorById[id];
+  return !!flavor && !flavor.not_for_sale && (flavor.chapter_min || 1) <= (chapter || 1);
+}
 // 属性は4属性が正（#5331・#5048）。flavors.json の category 5値は内部データのまま残し、
 // 表示と絞り込みは本編の系統（looks/vertical/craft/mix.js の categoryFamily と同じ対応）へ束ねる。
 const CAT_FAMILY = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
@@ -119,12 +122,15 @@ export function sellEquipment(id) {
 
 const priceText = (n) => `¥${Math.round(n).toLocaleString("ja-JP")}`;
 const FLAVOR_ART = new URL("../../img/shop/flavors.webp", import.meta.url).href;
-// 生成原画1774×887の各イラストの窓。隣の葉を出さず、縦長の果実も切らない。
-const FLAVOR_BOXES = [
-  [24, 76, 270, 241], [322, 78, 277, 242], [609, 89, 280, 229], [891, 75, 286, 244], [1180, 83, 304, 246], [1487, 28, 270, 296],
-  [10, 335, 285, 265], [311, 335, 296, 271], [607, 334, 283, 272], [893, 336, 291, 266], [1185, 337, 301, 268], [1490, 329, 275, 276],
-  [19, 608, 280, 252], [310, 607, 288, 251], [607, 600, 281, 259], [889, 609, 288, 247], [1183, 606, 309, 255], [1485, 602, 281, 260],
-];
+// 原画1774×887の切り出し範囲。品揃えが変わっても代替画像がずれないように商品IDで引く。
+const FLAVOR_BOXES = {
+  mint: [24, 76, 270, 241], double_apple: [322, 78, 277, 242], blueberry: [609, 89, 280, 229],
+  vanilla: [1180, 83, 304, 246], pineapple: [1487, 28, 270, 296],
+  coconut: [10, 335, 285, 265], mango: [311, 335, 296, 271], lemon: [607, 334, 283, 272],
+  peach: [893, 336, 291, 266], orange: [1185, 337, 301, 268], grape: [1490, 329, 275, 276],
+  melon: [19, 608, 280, 252], watermelon: [310, 607, 288, 251], banana: [607, 600, 281, 259],
+  cinnamon: [889, 609, 288, 247], rose: [1183, 606, 309, 255], lychee: [1485, 602, 281, 260],
+};
 const BOWL_ART = {
   silicone_bowl: "bowl_empty_silicone.png", hagal_80beat: "bowl_empty_phunnel.png", suyaki_hagal: "bowl_empty_clay.png",
 };
@@ -142,11 +148,11 @@ export function equipmentArtwork(item) {
   return makingArtwork(file);
 }
 function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavorArt(item.id) : equipmentArtwork(item), vertical = false) {
+  const box = flavor ? FLAVOR_BOXES[item.id] : null;
   const finish = flavor || rokuroShape(item.id) ? null : equipmentFinish(item);
   if (vertical) {
     const missing = () => document.createDocumentFragment();
     const botanical = () => {
-      const box = FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)];
       return box ? shopCrop("span.shop-product-art.botanical", { url: FLAVOR_ART, box, size: [1774, 887] }, size,
         { fallback: missing }) : missing();
     };
@@ -156,7 +162,7 @@ function productArt(item, flavor, size = 66, generated = flavor ? generatedFlavo
   const textArt = () => dom("span.shop-product-art", { "aria-hidden": "true", dataset: { productArt: item.id } }, [
     dom("span.shop-type-mark", { style: flavor ? { fontSize: "11px", letterSpacing: "0", whiteSpace: "nowrap" } : {}, text: flavor ? "フレーバー" : item.type === "hms" ? "HMD" : item.type === "homeware" ? "台" : TYPE_LABEL[item.type] || "機材" }),
   ]);
-  const botanical = () => FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)] ? windowArt(item, FLAVOR_ART, FLAVOR_BOXES[SHOP_FLAVORS.indexOf(item.id)],
+  const botanical = () => box ? windowArt(item, FLAVOR_ART, box,
     [1774, 887], size, "botanical", textArt) : textArt();
   const node = generated ? windowArt(item, generated.url, generated.box, generated.size, size, "generated", flavor ? botanical : textArt)
     : flavor ? botanical() : textArt();

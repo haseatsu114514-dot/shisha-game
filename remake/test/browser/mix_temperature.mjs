@@ -76,6 +76,43 @@ const keep = async page => {
 };
 
 await suite("mix-temperature", async check => {
+  await check("retired-leaves-portrait", async page => {
+    const saved = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const session = await import("./js/craft/session.js");
+      const steps = await import("./js/craft/steps.js");
+      const s = core.newGame();
+      s.chapter = 2;
+      s.flavorStock = { double_apple: 4, dobaj_double_apple: 4, absal_double_apple: 4,
+        mint: 2, dobaj_mint: 1, absal_mint: 1, strawberry: 6, afsahr_strawberry: 2 };
+      s.flavors = Object.keys(s.flavorStock);
+      core.save();
+      const owner = core.load();
+      const cs = session.newSession("tournament");
+      await session.openBench(cs, { steps: [["mix", "配合"]] }).ready;
+      window.berry = { owner, cs, done: steps.stepMix(cs) };
+      return owner.flavorStock;
+    });
+    assert.deepEqual(saved, { double_apple: 12, mint: 4, afsahr_strawberry: 8 });
+    const button = id => page.locator(`[data-test="vt-mix-${id}"]`);
+    const shelf = page.locator('[data-test^="vt-mix-select-"]');
+    await button("select-afsahr_strawberry").waitFor();
+    assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
+      ["afsahr_strawberry", "double_apple", "mint"]);
+    assert.equal(await button("ok").innerText(), "ストロベリーをあと4g");
+    for (const [id, grams] of [["afsahr_strawberry", 4], ["double_apple", 8]]) {
+      await button("select-" + id).tap();
+      for (let i = 0; i < grams; i++) await button("plus-" + id).tap();
+    }
+    await button("ok").tap();
+    const result = await page.evaluate(async () => {
+      await berry.done;
+      return { mix: berry.cs.mix, stock: berry.owner.flavorStock, legal: berry.cs.mixInfo.regOk };
+    });
+    assert.deepEqual(result, { mix: { afsahr_strawberry: 4, double_apple: 8 },
+      stock: { afsahr_strawberry: 8, double_apple: 4, mint: 4 }, legal: true }, "支給品は私物を減らさない");
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
+
   await check("equipment-maker-portrait", async page => {
     await prepare(page, "rehearsal");
     await page.evaluate(async () => {
@@ -245,12 +282,12 @@ await suite("mix-temperature", async check => {
     await check(`recipe-and-width-comparison-${name}`, async page => {
       await prepare(page, "drill");
       await page.evaluate(() => {
-        QA.core.state.flavors.push("mint", "nightside_earlgrey", "dobaj_double_apple");
-        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, dobaj_double_apple: 24 });
+        QA.core.state.flavors.push("mint", "nightside_earlgrey", "peach");
+        Object.assign(QA.core.state.flavorStock, { mint: 24, nightside_earlgrey: 24, peach: 24 });
       });
       const rows = [];
       for (const [id, mix] of [["basic", { double_apple: 9, mint: 3 }], ["peaky", { nightside_earlgrey: 12 }],
-        ["peaky-dobaj", { nightside_earlgrey: 9, dobaj_double_apple: 3 }]]) {
+        ["peaky-dobaj", { nightside_earlgrey: 9, peach: 3 }]]) {
         await page.evaluate(async () => {
           QA.cs = QA.session.newSession("drill"); QA.cs.staffPractice = true;
           await QA.session.openBench(QA.cs).ready;
@@ -297,13 +334,13 @@ await suite("mix-temperature", async check => {
         const gauge = QA.thermometer.buildMixTemperatureGauge(QA.cs);
         QA.session.stepPanel("pull", "幅変更の確認").append(meter.root, gauge.root);
         const read = () => { meter.update(.54); const b = gauge.updateBands(); return { ...b, meter: { ...meter.root.dataset }, gauge: { ...gauge.root.dataset } }; };
-        const a = read(); QA.cs.mix = { dobaj_double_apple: 12 }; const b = read();
+        const a = read(); QA.cs.mix = { peach: 12 }; const b = read();
         QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
         return [a, b, c];
       });
       near(changed[0].center, .767);
-      near(changed[1].center, .595);
-      near(changed[2].center, .595);
+      near(changed[1].center, .541);
+      near(changed[2].center, .541);
       for (const row of changed) {
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }

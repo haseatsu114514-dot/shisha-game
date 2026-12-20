@@ -73,9 +73,9 @@ export const CATERING_REQUESTS = Object.freeze([
     lime: ["友だちの部屋で、誕生日の家飲みをやるそうだ。夜の会な", "主役はストロベリーが好きだと。ケーキのあとに吸うらしい"],
     conditions: ["主役はストロベリーが好き", "ケーキを食べたあとに吸う", "部屋に香りが残りすぎないもの"],
     options: [
-      option("ストロベリー＋バニラ", { strawberry: 8, vanilla: 4 }, "ok"),
+      option("ストロベリー＋バニラ", { afsahr_strawberry: 8, vanilla: 4 }, "ok"),
       option("シナモン＋クローブ", { cinnamon: 8, clove: 4 }, "off"),
-      option("ストロベリー＋レモン", { strawberry: 9, lemon: 3 }, "best"),
+      option("ストロベリー＋レモン", { afsahr_strawberry: 9, lemon: 3 }, "best"),
     ] }),
   request({ id: "housewarming", payout: 15000, title: "引っ越し祝い", client: "新居に越した夫婦", place: "新しい部屋のベランダ", slot: 0, bg: "bg_home",
     report: ["ベランダの会、片付けまで終わりました", "風があったので、置く場所を先に相談しました", "マンゴーの香り、お父さんにも分かったみたいです"],

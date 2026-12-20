@@ -21,7 +21,7 @@ async function open(page, opts = {}) {
   if (!opts.errand) await page.locator('[data-test="shop-enter"]').click();
   await page.locator('.shop-tabs').waitFor();
 }
-const HEAVEN = ['mint', 'double_apple', 'blueberry', 'strawberry', 'pineapple', 'lemon', 'orange', 'grape', 'watermelon', 'cinnamon'];
+const HEAVEN = ['mint', 'double_apple', 'blueberry', 'pineapple', 'lemon', 'orange', 'grape', 'watermelon', 'cinnamon'];
 const REMAINING = ['vanilla', 'coconut', 'mango', 'peach', 'melon', 'banana', 'rose', 'lychee'];
 const ADOPTED = [...HEAVEN, ...REMAINING];
 const CHARACTER_CARTONS = ['cola', 'raspberry', 'gum_cinnamon', 'bombshell', 'white_musk'];
@@ -61,6 +61,8 @@ await suite("shop-ui", async check => {
     await page.locator('[data-test="sheet-shop-enter"]').waitFor();
     await noCopy(shop);
     await press("shop-enter");
+    await page.locator('[data-test="sheet-buy-mint"]').waitFor();
+    assert.equal(await page.locator('[data-test="sheet-buy-strawberry"], [data-test="sheet-buy-afsahr_strawberry"]').count(), 0);
     await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
     await press("detail-mint");
     await page.locator(".s-flavor-guide-more button").tap();
@@ -248,11 +250,11 @@ await suite("shop-ui", async check => {
         }
         return rows;
       };
-      const flavors = await decodeRows(27); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）
+      const flavors = await decodeRows(26); // 24種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）
       const generatedIds = new Set(flavors.filter(row => row.kind === 'generated').map(row => row.id));
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
-      assert.equal(new Set(flavors.filter(row => ADOPTED.includes(row.id)).map(row => row.url)).size, 18, 'Adopted flavor cartons remain distinct');
+      assert.equal(new Set(flavors.filter(row => ADOPTED.includes(row.id)).map(row => row.url)).size, 17, 'Adopted flavor cartons remain distinct');
       assert.deepEqual([...generatedIds].sort(), Object.keys(cartonPaths).sort());
       for (const row of flavors) {
         assert(row.url.endsWith(cartonPaths[row.id]), row.url);
@@ -453,7 +455,7 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-batch`, async page => {
       await setup(page); await open(page);
-      assert.equal(await page.locator('.shop-row.product').count(), 27);
+      assert.equal(await page.locator('.shop-row.product').count(), 26);
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
       assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥4,650']);
@@ -499,7 +501,7 @@ await suite("shop-ui", async check => {
     const allState = () => page.evaluate(() => JSON.stringify(S.core.state));
     await open(page, { errand: 'mint', expense: true });
     await page.evaluate(() => S.ui.setBg(S.data.bgUrl('bg_shop'), { fast: true }));
-    assert.equal(await page.locator('.shop-row.product').count(), 27, '他の商品を一覧から消さない');
+    assert.equal(await page.locator('.shop-row.product').count(), 26, '他の商品を一覧から消さない');
     assert.equal(await page.locator('.shop-errand').getAttribute('data-guide-step'), 'select');
     assert.equal(await page.locator('[data-test="buy-mint"]').getAttribute('data-errand-target'), 'true');
     await assertFits(page, '.shop-errand, [data-test="buy-mint"], .shop-foot');

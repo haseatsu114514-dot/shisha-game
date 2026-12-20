@@ -28,7 +28,7 @@ assert.deepEqual(s.flavorMastery,{lemon:3,mint:3},'6g + 6g splits experience equ
 s.flavorMastery={};
 gainFlavorExperience(s,{lemon:9,mint:3},6,DB.flavorById);
 assert.deepEqual(s.flavorMastery,{lemon:4.5,mint:1.5});
-gainFlavorExperience(s,{dobaj_mint:12},6,DB.flavorById);assert.equal(masteryLevel(s,'mint'),2);
+gainFlavorExperience(s,{cool_mint:12},6,DB.flavorById);assert.equal(masteryLevel(s,'mint'),2);
 for(let i=0;i<30;i++)gainFlavorExperience(s,{lemon:12},6,DB.flavorById);
 assert.equal(s.flavorMastery.lemon,60);assert.equal(masteryBonus(s,{lemon:12}),8);
 assert(Math.abs(masteryBonus(s,{lemon:1,orange:11})-8/12)<1e-12,'tiny amount cannot confer full bonus');
@@ -299,9 +299,12 @@ for (const bowl of equipment.filter(e=>e.type==='bowl')) {
   assert.equal(evaluateMix(cup).regOk,grams===12,`${bowl.id}: ${grams}g`);
  }
 }
-for (const mix of [{double_apple:11,mint:1},{double_apple:12,mint:1},{mint:12},{double_apple:6,absal_double_apple:6}]) {
+// 同系統でも2銘柄なら単品とは扱わない。実在しない葉での失格と区別して検証。
+DB.flavorById.apple_spice = { ...DB.flavorById.double_apple, id: 'apple_spice' };
+for (const mix of [{double_apple:11,mint:1},{double_apple:12,mint:1},{mint:12},{double_apple:6,apple_spice:6}]) {
  assert.equal(evaluateMix({mode:'tournament',equip:{bowl:'suyaki_hagal'},mix}).regOk,false,'12g must be a single leaf');
 }
+delete DB.flavorById.apple_spice;
 assert.equal(evaluateMix({mode:'tournament',mix:{double_apple:12,mint:0}}).regOk,true);
 for (const [chapter,required,min] of [[1,'lemon',2],[2,'afsahr_strawberry',4],[3,'chocolate',4]]) {
  s.chapter=chapter;

@@ -156,7 +156,7 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
   applyLeafDamage(l, LEAF_DAMAGE.perOverPull);
   assert.equal(l.hp, 0, `next standard over-pull exhausts the restored leaf for ${count} leaves`);
 }
-// 実データの分布: 全84件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
+// 実データの分布: 全79件に mix_life が付き、枚数が目で分かるほど散らばる（最頻は4）。
 {
   const dist = {};
   for (const f of realFlavors) {
@@ -164,18 +164,18 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
     const n = mixLeafCount({ mix: { [f.id]: 12 } });
     dist[n] = (dist[n] || 0) + 1;
   }
-  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 39, '4.5': 20, '5': 8 }, 'leaf-count distribution across all flavors');
+  assert.deepEqual(dist, { '3': 5, '3.5': 12, '4': 38, '4.5': 19, '5': 5 }, 'leaf-count distribution across all flavors');
 }
 // 配合への適用: 最弱級（0.80）は3枚・容量7で、過吸い9回で尽きる。最強級（1.20）は5枚・容量13で16回。
 {
-  const weak = { mix: { absal_earlgrey: 12 } };
+  const weak = { mix: { honey: 12 } };
   const wl = ensureFlavorLife(weak);
   assert.equal(wl.startCount, 3); assert.equal(wl.capacity, 7); assert.equal(wl.hp, 3);
   for (let i = 0; i < 8; i++) applyLeafDamage(wl, LEAF_DAMAGE.perOverPull);
   assert(wl.hp > 0, 'weakest mix survives 8 over-pulls');
   applyLeafDamage(wl, LEAF_DAMAGE.perOverPull);
   assert.equal(wl.hp, 0, 'weakest mix fails on the 9th over-pull');
-  const strong = { mix: { dobaj_mint: 12 } };
+  const strong = { mix: { espresso: 12 } };
   const sl = ensureFlavorLife(strong);
   assert.equal(sl.startCount, 5); assert.equal(sl.capacity, 13);
   for (let i = 0; i < 15; i++) applyLeafDamage(sl, LEAF_DAMAGE.perOverPull);
@@ -211,10 +211,10 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
 }
 // 適用ガード: チュートリアル・大会の葉量耐久・傷んだ葉には容量を付けない。
 {
-  const tutorial = { mode: 'tutorial', mix: { absal_earlgrey: 12 } };
+  const tutorial = { mode: 'tutorial', mix: { honey: 12 } };
   const tl = ensureFlavorLife(tutorial);
   assert.equal(tl.startCount, 5, 'tutorial keeps the legacy 5 leaves');
-  const cup = { mix: { absal_earlgrey: 12 } };
+  const cup = { mix: { honey: 12 } };
   const cl = ensureFlavorLife(cup);
   cl.durability = 14;
   applyLeafCapacity(cup);
@@ -222,10 +222,10 @@ for (const count of [3, 3.5, 4, 4.5, 5]) {
   const cup2 = { mix: { vanilla: 12 }, leaf: { hp: 5, max: 5, burn: 0, dmg: 0, steps: 0, durability: 14 } };
   ensureFlavorLife(cup2);
   assert.equal(cup2.leaf.startCount, 5, 'a leaf with gram durability keeps 5 leaves');
-  const hurt = { mix: { absal_earlgrey: 12 } };
+  const hurt = { mix: { honey: 12 } };
   const hl = ensureFlavorLife(hurt);
   applyLeafDamage(hl, 1);
-  hurt.mix = { dobaj_mint: 12 };
+  hurt.mix = { espresso: 12 };
   applyLeafCapacity(hurt);
   assert.equal(hl.startCount, 3, 'a damaged leaf never changes capacity mid-session');
   assert.equal(LEAF_MAX, 5);
