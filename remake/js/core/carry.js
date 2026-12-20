@@ -117,6 +117,10 @@ export const FLAG_CATEGORY_VERDICT = {
 /** 正確名の flag 分類: [名前, カテゴリ] */
 export const FLAG_EXACT_RULES = [
   ["_adam_arcade_done", "person"],
+  // EDENで最初に頼んだ一台。甘い注文と旧セーブは記録なし。
+  ["_eden_first_light", "person"],
+  ["_eden_first_strange", "person"],
+  ["_eden_first_apple", "person"],
   ["_adam_fifth_light", "person"], // アダムの5回目の「今の軽い後味」。締めくくりで返す（RVE07）
   ["_adam_fifth_strong", "person"], // アダムの5回目の「さっきの濃い感じ」。締めくくりで返す（RVE07）
   ["_ageha_aquarium_introduced", "person"],
