@@ -84,7 +84,7 @@ function portraitScene(own, frontMotion) {
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
     && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)") && !limeCoachView()
-    && document.querySelector("#screen > .bench:is([data-portrait-holes], [data-portrait-pull], [data-portrait-dodge]):not(.done)")
+    && document.querySelector("#screen > .bench:is([data-portrait-pull], [data-portrait-dodge]):not(.done)")
     && craftOpen()) {
     return { kind: "scene", name: "craft" };
   }
@@ -347,14 +347,6 @@ function start() {
       // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
         if (record.attributeName === "disabled") { dirty = true; wake(); }
-        continue;
-      }
-      // 穴あけ内部の針位置・時間バー・押しゲージ・火の粉の更新では場面全体を再検出しない。
-      if (sceneName === "craft" && target.closest(".bench[data-portrait-holes] .holes")) {
-        if (target.closest(".fx-layer")) continue;
-        if (record.type === "attributes" && (target.classList.contains("foil-cursor") || target.closest(".hr-time-bar") || record.attributeName === "style")) continue;
-        dirty = true;
-        wake();
         continue;
       }
       // 縦のメーターは本編の針位置を直接購読する。吸引中の温度や進捗の描画でシーン全体を再検出しない。

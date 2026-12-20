@@ -9,7 +9,7 @@
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { aimFoil, finishCountdown } from "./foil_input.mjs";
+import { finishCountdown } from "./foil_input.mjs";
 import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
@@ -5372,7 +5372,7 @@ await suite(suiteName, async (runCheck) => {
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("craft-holes-in-the-shell", async (page) => {
-    // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編の「穴を開ける」へ押し始めと離すを中継。
+    // 穴あけ（VPN31）: 縦の作る場面のアルミと「刺す」。配置の札と決定、「刺す」の長押し（本編へ押し始めと離すを渡す。
     // 押す長さの判定・穴の位置・テンプレート・制限時間は本編のまま）、桜井版の「次のリングへ」「結果へ」、結果の札まで外枠で進める
     await waitScene(page, "title");
     // ガイドを閉じた直後の toggle と縦画面の更新の間で時計を差し替えない。
@@ -5477,8 +5477,8 @@ await suite(suiteName, async (runCheck) => {
     const pause = async () => page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
     await page.locator(t("vt-holes-start")).tap();
     // 始まりの 3・2・1 も外枠の絵の上に出る。数え終わるまで「刺す」は本編が受けない
-    // 縦の穴あけ中は裏の .holes に content-visibility: hidden が付くため、DOM 接続で確認する（pull-stop・drill-hole-help と同じ）
-    await page.locator(`#screen ${t("hole-punch")}`).waitFor({ state: "attached" });
+    await page.waitForFunction(() => document.querySelector("#screen .bench-panel").craftStep?.phase === "punch");
+    assert.equal(await page.locator("#screen .bench-panel > *, #screen .draw-feel-gauge, #screen .draw-weight-preview").count(), 0, "no hidden punch board or gauge");
     await page.locator(`${t("vt-craft-count")}:not([hidden])`).waitFor();
     assert.equal(await page.locator(t("hole-warmup-start")).count(), 0);
     // 最初の目印が過ぎる前に説明を開く。説明中は本編の時計が止まる。
@@ -5517,12 +5517,11 @@ await suite(suiteName, async (runCheck) => {
     const positions = new Set();
     for (let frame = 0; frame < 60 && positions.size < 6; frame++) {
       await page.clock.runFor(16);
-      const alignment = await page.locator('#screen [data-test="hole-needle"]').evaluate(source => {
+      const alignment = await page.locator("#screen .bench-panel").evaluate(panel => {
         const needle = document.querySelector(".vtc-needle");
         if (!needle?.querySelector(".vtc-needle-tool") || getComputedStyle(needle).display === "none") return null;
-        const x = ((parseFloat(source.style.left) - 50) * 2).toFixed(1);
-        const y = ((parseFloat(source.style.top) - 50) * 2).toFixed(1);
-        return { actual: needle.getAttribute("transform"), expected: `translate(${x} ${y})` };
+        const { x, y } = panel.craftStep.cursor;
+        return { actual: needle.getAttribute("transform"), expected: `translate(${x.toFixed(1)} ${y.toFixed(1)})` };
       });
       assert(alignment && alignment.actual === alignment.expected, "the visible needle follows the scoring cursor on every moving frame");
       positions.add(alignment.actual);
@@ -5534,7 +5533,7 @@ await suite(suiteName, async (runCheck) => {
       const view = await page.evaluate(() => {
         const pill = document.querySelector('[data-test="vt-holes-next"]');
         return { result: !document.querySelector('[data-test="vt-craft-result"]').hidden, pill: pill.hidden ? "" : pill.textContent,
-          live: document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length };
+          live: document.querySelector("#screen .bench-panel").craftStep.holes.length };
       });
       if (view.result) break;
       if (view.pill) {
@@ -5547,17 +5546,27 @@ await suite(suiteName, async (runCheck) => {
       }
       // 針が次の目印に重なる手前まで待ってから「刺す」を長押しする（連続回転・時間窓判定・FB §3）。
       await page.mouse.move(pokeBox.x + pokeBox.width / 2, pokeBox.y + pokeBox.height / 2);
-      await aimFoil(page);
+      // 縦の SVG（幅200）の針先とひし形の距離が箔の幅の0.5%以下になった所で押す。
+      for (let frame = 0; frame < 100; frame++) {
+        const aimed = await page.evaluate(() => {
+          const marker = document.querySelector(".vtc-target")?.transform.baseVal.getItem(0).matrix;
+          const needle = document.querySelector(".vtc-needle").transform.baseVal.getItem(0).matrix;
+          return marker && Math.hypot(needle.e - marker.e, needle.f - marker.f) <= 1;
+        });
+        if (aimed) break;
+        assert(frame < 99, "the visible needle crosses the target");
+        await page.clock.runFor(16);
+      }
       await page.mouse.down();
       try {
         if (!pressed || !ring) {
           pressed ??= await page.evaluate(() => {
-            const cursor = document.querySelector('#screen [data-test="hole-needle"]');
-            return { live: cursor.classList.contains("pressing"), shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
+            const cursor = document.querySelector("#screen .bench-panel").craftStep.cursor;
+            return { live: cursor.pressing, shell: document.querySelector('[data-test="vt-holes-poke"]').classList.contains("pressing") };
           });
           // #4874: 押している長さに比例して、針先のまわりの環が満ちていく（連続）。押した直後は空で、押し進むほど満ちる
           await page.clock.runFor(64);
-          await page.waitForFunction(() => parseFloat(document.querySelector('#screen [data-test="hole-needle"]').style.getPropertyValue("--press")) > 0.1);
+          await page.waitForFunction(() => document.querySelector("#screen .bench-panel").craftStep.cursor.pressed > 0.1);
           ring ??= await page.evaluate(() => {
             const arc = document.querySelector(".vtc-press-arc");
             return { opacity: arc.getAttribute("opacity"), filled: 1 - parseFloat(arc.getAttribute("stroke-dashoffset")) / (2 * Math.PI * 12) };
@@ -5566,16 +5575,15 @@ await suite(suiteName, async (runCheck) => {
         await page.clock.runFor(120);
       } finally { await page.mouse.up(); }
       await page.clock.runFor(64);
-      // 穴が増えたら、外枠が本編に追いつくまで待つ（外枠の写しは本編が変わった次のフレーム。「刺す」の離しはフレームの中で本編へ送るので、
-      // 本編の穴の数だけを見て次へ進むと、まだ出ていない「次のリングへ」「結果へ」を見落として、刺せない「刺す」を押してしまう）
+      // 穴が増えた時に左下の表示と一致することを確認する。
       await page.waitForFunction((before) => {
-        const made = document.querySelectorAll('#screen [data-test="foil"] .foil-holes > .foil-hole').length;
+        const made = document.querySelector("#screen .bench-panel").craftStep.holes.length;
         return made > before && document.querySelector('[data-test="vt-holes-count"]').getAttribute("aria-label")?.startsWith(`開けた穴 ${made}/`);
       }, view.live);
       if (!view.live) {
         const first = await page.evaluate(() => {
           const judges = document.querySelector('[data-test="vt-holes-judge"]');
-          const feedback = document.querySelector('[data-test="hole-feedback"]').dataset;
+          const feedback = document.querySelector("#screen .bench-panel").craftStep.feedback;
           return {
             values: [...judges.querySelectorAll("b")].map(node => node.textContent),
             combo: document.querySelector('[data-test="vt-holes-combo"] b').textContent, timing: feedback.timing,
