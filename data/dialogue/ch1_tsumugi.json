@@ -1609,7 +1609,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……大学の講評で、私の絵は光が足りないって"
+          "text": "……大学の、課題です。私の絵は光が足りないって"
         },
         {
           "speaker": "tsumugi",
@@ -1708,6 +1708,11 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "連絡先？ 俺のでよければ"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "うちの店の宣伝になるなら、交換しとけ"
           },
           {
             "speaker": "",

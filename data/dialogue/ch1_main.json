@@ -38,6 +38,13 @@
           "portrait_face": "normal"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……うん、悪くないんじゃないかな、俺）",
+          "portrait": "hajime",
+          "portrait_face": "smile"
+        },
+        {
           "type": "hide_portrait",
           "char_id": "hajime"
         },
@@ -100,6 +107,13 @@
           "face": "",
           "text": "ドアが閉まる。外の空気が一瞬だけ入り込んで、フレーバーの残り香をかき乱す。",
           "shot": "empty"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……また来てくれるといいな）",
+          "portrait": "hajime",
+          "portrait_face": "smile"
         },
         {
           "speaker": "hajime",
