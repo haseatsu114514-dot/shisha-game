@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 480" preserveAspectRatio="none">
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <circle r="3.5" cx="4" cy="4" fill="white"/>
+    </pattern>
+    <path id="spark" d="M0 -28Q4 -4 23 0Q4 4 0 28Q-4 4 -23 0Q-4 -4 0 -28"/>
+    <path id="fog" d="M-10 220Q44 216 66 262C36 262 29 306 56 317C30 300 60 259 87 284Q105 300 96 326C146 316 158 354 149 380C180 367 201 383 219 409Q251 381 304 409C285 367 334 349 356 377Q372 354 399 371C375 363 349 326 394 294C372 332 409 338 442 311C434 280 467 265 492 273C535 217 610 269 604 306C599 269 538 266 536 306Q529 343 574 348C548 351 532 334 533 319Q509 328 514 351Q565 405 617 341C663 351 679 326 674 292Q708 310 711 278C693 218 732 199 770 198V500H-10Z"/>
+  </defs>
+  <path d="M0 0H760V480H0Z" fill="#3423aa"/>
+  <path d="M0 0H760V243L0 465Z" fill="#5050ef"/>
+  <path d="M0 44 458 0H760V118L0 387Z" fill="#207eee"/>
+  <path d="M0 0H760V150L0 416Z" fill="url(#dots)" opacity=".18"/>
+  <path d="M-10 46 500 222 -10 118M78 -10 500 222 201 -10M385 -10 500 222 450 -10M581 -10 500 222 694 -10M770 42 500 222 770 115M760 230 500 222 760 303M0 357 500 222 0 395" fill="#92edff" opacity=".22"/>
+  <path d="M-8 175 117 127 -8 190M-8 351 171 289 -8 372M388 43 549 0H620M560 295 760 210V242" fill="#79efff"/>
+  <use xlink:href="#fog" fill="#63dcff" transform="translate(0 25)"/>
+  <path d="M0 268Q65 274 68 359C99 347 153 383 129 443C160 421 195 449 236 440C242 420 289 419 320 446Q355 397 401 422Q426 385 486 424Q534 374 578 413Q603 374 638 391C626 349 680 336 703 360C675 350 663 385 689 388Q728 385 725 343Q713 283 760 264V490H0Z" fill="#d9faff"/>
+  <path d="M0 377C57 351 93 397 72 421C73 396 40 397 42 414C40 443 79 467 139 448Q139 482 227 455C311 443 350 483 379 457Q441 435 470 456Q528 408 606 454C598 423 669 397 699 414Q762 379 760 351V490H0Z" fill="#fff"/>
+  <g fill="#fff">
+    <use xlink:href="#spark" x="64" y="122"/>
+    <use xlink:href="#spark" x="381" y="106"/>
+    <use xlink:href="#spark" x="691" y="303"/>
+    <path d="M71 299C225 460 603 409 790 138C692 357 247 513 71 299" fill="#c0f9ff"/>
+  </g>
+  <g fill="#ffeb48"><use xlink:href="#spark" x="154" y="65"/><use xlink:href="#spark" x="709" y="80"/><use xlink:href="#spark" x="354" y="371"/></g>
+</svg>

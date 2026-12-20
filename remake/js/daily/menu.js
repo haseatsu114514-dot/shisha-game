@@ -8,6 +8,8 @@ import { portraitOnly } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
+import { toolColors } from "../looks/vertical/tool-colors.js";
+import { equipSkin } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -400,13 +402,19 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       }));
     };
 
+    const changeColor = (tool, id) => {
+      if (state !== owner || !root.isConnected || !equipSkin(owner, tool, id)) return false;
+      SE.select();
+      if (saveOk) save();
+      return true;
+    };
     const openBoard = saveOk && menuBoardAvailable() ? choose : null;
     const render = (id) => {
       if (id === "people") return peopleTab(choose, seen);
       if (id === "status") return statusTab(openBoard, seen);
       if (id === "items") {
         const recipe = seen.recipe && state.recipes?.[seen.recipe] && DB.recipes.find(r => r.id === seen.recipe);
-        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen);
+        return recipe ? [recipePage(recipe)] : itemsTab(openRecipe, openGear, seen, changeColor);
       }
       return [openBoard ? boardShortcut(openBoard) : null, agenda(seen), loadout(seen, () => {
         SE.uiDecide?.();
@@ -911,7 +919,7 @@ function equipmentContents(openGear, seen) {
 }
 
 // チェキ・プリは持ち物に出さず、ギャラリーで見る（#4871 オーナー決定 2026-12-06）。取得記録（state.keepsakes）はそのまま
-function itemsTab(openRecipe, openGear, seen) {
+function itemsTab(openRecipe, openGear, seen, changeColor) {
   // 在庫のあるフレーバーを先に。0g（使い切った・熟練度だけ残っている）は下の「在庫なし」にまとめる（#4871）
   const known = [...new Set([...ownedFlavorIds(), ...Object.keys(state.flavorMastery || {})])].map((id) => DB.flavorById[id]).filter(Boolean);
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
@@ -939,6 +947,7 @@ function itemsTab(openRecipe, openGear, seen) {
     el("div.dm-col.dm-items", [
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
         card("装備", equipmentContents(openGear, seen), "menu-equipment"),
+        portraitOnly() ? toolColors(state, changeColor) : null,
         card("フレーバー", [
           el("div.dm-flavors", flavors.length ? flavors.map(flavorRow) : [el("p.dm-empty", { text: emptyFlavors.length ? "在庫がない" : "まだ持っていない" })]),
           emptyFlavors.length ? menuDetails("details", el("summary.dm-btn", { text: "在庫なしの熟練度" }),

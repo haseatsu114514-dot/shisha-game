@@ -229,12 +229,12 @@ function computeBands(cs, entries, damage, flavorById) {
     : { makerCount: 0, makerWidth: 1, centerShift: 0, rainbowFactor: 1, platinumFactor: 1 };
   const makerWidth = makerBand.makerWidth;
   const equippedCraft = usesCraftEquipment(cs);
-  const bowl = cs?.equip?.bowl;
+  const bowl = thermalModel(cs?.equip?.bowl);
   const vessel = equippedCraft ? bowlSpec(bowl) : null;
   const bowlWidth = equippedCraft ? vessel?.widthFactor : EQUIP_WIDTH_FACTORS.bowl[bowl];
   // 教材は表示用の装備を切り替える。持ち込み制作でだけ、実際に置いた混合炭の幅を使う。
   const coalWidth = equippedCraft ? coalWarmth(cs).widthFactor : EQUIP_WIDTH_FACTORS.charcoal[cs?.equip?.charcoal];
-  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[cs?.equip?.hms] || 1) * (coalWidth ?? 1.04);
+  const equipWidth = (bowlWidth ?? 1) * (EQUIP_WIDTH_FACTORS.hms[thermalModel(cs?.equip?.hms)] || 1) * (coalWidth ?? 1.04);
   const delicateShare = vessel?.aroma === "delicate"
     ? entries.reduce((sum, [id, w]) => sum + (isDelicateAmericanLeaf(id, flavorById) ? w : 0), 0) : 0;
   const totalWidthScale = makerWidth * equipWidth * (1 + .12 * delicateShare);
@@ -607,6 +607,11 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   }),
 });
 
+// 限定色の所持・装備は固有IDのまま。熱特性と適温幅だけ元の機材から引く。
+function thermalModel(id) {
+  return DB.equipById?.[id]?.base ?? id;
+}
+
 function bowlSpec(id) {
   const spec = EQUIP_THERMAL_SPECS[id];
   return spec?.type === "bowl" ? spec : id?.startsWith?.("suyaki_") ? EQUIP_THERMAL_SPECS.suyaki_hagal : null;
@@ -617,7 +622,9 @@ export function handlingFactor(cs, key) {
   if (!usesCraftEquipment(cs)) return 1;
   const equip = cs.equip;
   const style = matchingEquipmentStyle(DB.equipById[equip?.bowl], DB.equipById[equip?.hms]);
-  return (bowlSpec(equip?.bowl)?.[key] ?? 1) * (EQUIP_THERMAL_SPECS[equip?.hms]?.[key] ?? 1) * (style?.heat[key] ?? 1);
+  const bowl = bowlSpec(thermalModel(equip?.bowl));
+  const hms = EQUIP_THERMAL_SPECS[thermalModel(equip?.hms)];
+  return (bowl?.[key] ?? 1) * (hms?.[key] ?? 1) * (style?.heat[key] ?? 1);
 }
 
 export function equipSpecOf(id, pieces) {
@@ -628,7 +635,8 @@ export function equipSpecOf(id, pieces) {
     const spec = piece && hagalSpec({ family, shape, grade: piece.grade, tier: piece.tier, warped: piece.warped });
     if (spec) return { ...EQUIP_THERMAL_SPECS[id], ...spec };
   }
-  if (EQUIP_THERMAL_SPECS[id]) return EQUIP_THERMAL_SPECS[id];
+  const spec = EQUIP_THERMAL_SPECS[thermalModel(id)];
+  if (spec) return spec.id === id ? spec : { ...spec, id };
   if (String(id || "").startsWith("suyaki_")) {
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,

@@ -741,9 +741,31 @@ function playRewardMet(reward, s) {
   return false;
 }
 
+// 通常くじは各店のB賞で一度だけ。ラストワン賞の記録（kuji:）とは別に、周回をまたいで保持する。
+export function firstBOffer(grade) {
+  if (!grade?.id || grade.limited || !state || !growthEnabled()) return null;
+  const key = `kujiB:${grade.id}`;
+  const g = state.growth;
+  const xp = (g?.level ?? 1) < MAX_LEVEL ? 20 : 0;
+  const fire = (g?.earned ?? 0) < BOARD_TOTAL ? 1 : 0;
+  return { key, received: !!g?.rewards?.[key], xp, fire };
+}
+
+/** 抽選の札で実際の獲得量をまとめて知らせる。箱の進行と同じタイミングで保存する。 */
+export function claimFirstB(grade) {
+  const offer = firstBOffer(grade);
+  if (!offer || offer.received || (!offer.xp && !offer.fire)) return null;
+  const g = ensureGrowth();
+  g.rewards[offer.key] = true;
+  const fire = giveColored(g, "any", offer.fire).n;
+  const xp = gainExp(offer.xp, { key: "kuji_b", chapterScaled: true, silent: true });
+  if (!xp && fire) emit("hud");
+  return xp || fire ? { xp, fire } : null;
+}
+
 /**
  * 遊びのご褒美（SBD39）と、くじのラストワン賞の火種（SBD40）を受け取る。寝る前の精算から呼ぶ。
- * 戻り値: [{ label, parts: [{ kind, n }] }]
+ * 戻り値: [{ label, grade（くじのみ）, parts: [{ kind, n }] }]
  */
 export function claimPlayRewards(g, s = state) {
   syncPlayMastery(s);
@@ -763,7 +785,7 @@ export function claimPlayRewards(g, s = state) {
     const low = BOARD_KEYS.reduce((best, k) => g.colorIssued[k] < g.colorIssued[best] ? k : best, BOARD_KEYS[0]);
     const parts = giveFlexibleColor(g, low, KUJI_LAST_ONE_GIFT);
     g.rewards[`kuji:${grade}:${s.chapter}:${box.emptyDay}`] = true;
-    out.push({ label: "くじのラストワン賞", parts });
+    out.push({ label: "くじのラストワン賞", grade, parts });
     break;
   }
   return out;

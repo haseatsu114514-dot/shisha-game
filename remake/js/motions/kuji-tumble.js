@@ -1,46 +1,41 @@
 // 抽選器のガラス越しに見える飾り玉。抽選結果・残り個数とは独立で、ゲームの乱数は使わない。
 const R = 22, WALL = 205 - R, HZ = 210;
 const GLASS = [
-  ["#ffffff", "#f1f3ff", "#adbcdc", "#34406a", "#ffe6c2"], // 真珠
-  ["#b8fcff", "#53b9ff", "#1052e5", "#090846", "#5ed9ff"], // 青
-  ["#ffcc9a", "#ff5262", "#e2093e", "#52042f", "#ff9c4b"], // 紅
-  ["#fffca2", "#ffda44", "#ef840a", "#7b2302", "#fff98a"], // 金
-  ["#ffd9ff", "#e481ff", "#8330db", "#26054f", "#ff95ff"], // 紫
-  ["#e8ffdc", "#69ffeb", "#009faf", "#002344", "#96ffbf"], // 翡翠
+  ["#f2fcff", "#8fa4e0", "#dfefff"], // 真珠
+  ["#3aa4ff", "#264dd3", "#65edff"], // 青
+  ["#ff4576", "#b81362", "#ffbb88"], // 紅
+  ["#ffdc41", "#f98027", "#fff7aa"], // 金
+  ["#ca74ff", "#7135cf", "#ffabfd"], // 紫
+  ["#42f3df", "#0085b4", "#99ffed"], // 翡翠
 ];
 
-// 面光源の映り込みと、玉の反対側に集まった光。色ごとに初回だけ描いて共用する。
-function pearl([white, light, color, shade, rim]) {
-  const image = document.createElement("canvas");
-  image.width = image.height = 112;
+// 影と照り返しを明快に塗り分け、転がっても光源は画面左上に固定する。
+function paintPearl(image, [color, shadow, rim], scale) {
+  image.width = image.height = 112 * scale;
   const c = image.getContext("2d");
+  c.save();
+  c.scale(scale, scale);
   c.translate(56, 56);
-  c.scale(44, 44);
   function oval(x, y, w, h, tilt, fill) {
     c.beginPath();
     c.ellipse(x, y, w, h, tilt, 0, 2 * Math.PI);
     c.fillStyle = fill;
     c.fill();
   }
-  const shadow = c.createRadialGradient(.04, .1, .8, .04, .1, 1.16);
-  shadow.addColorStop(0, "#030522cc");
-  shadow.addColorStop(1, "#03052200");
-  oval(.04, .1, 1.16, 1.16, 0, shadow);
-  const g = c.createRadialGradient(-.36, -.5, .04, 0, 0, 1);
-  for (const [k, ink] of [[0, white], [.26, light], [.54, color], [.83, shade], [.92, color], [.975, rim], [1, shade]]) g.addColorStop(k, ink);
-  oval(0, 0, 1, 1, 0, g);
+  oval(0, 0, 44, 44, 0, "#151641");
+  oval(0, 0, 40, 40, 0, shadow);
   c.clip();
-  const glow = c.createRadialGradient(.32, .71, 0, .32, .71, .68);
-  glow.addColorStop(0, rim);
-  glow.addColorStop(1, rim + "00");
-  oval(0, 0, 1, 1, 0, glow);
-  oval(-.1, -.47, .74, .41, -.24, "#ffffff24");
-  oval(-.39, -.55, .33, .135, -.6, "#fff");
-  oval(.02, -.73, .078, .065, 0, "#fff");
-  oval(.64, -.42, .065, .215, -.58, "#fff9");
-  oval(.36, .71, .21, .046, -.48, "#fffd");
+  oval(-7, -10, 40, 35, -.6, color);
+  oval(-9, -17, 32, 18, -.45, "#ffffff30");
+  oval(-19, -21, 13, 7, -.64, "#fff");
+  oval(1, -29, 4, 4, 0, "#fff");
+  oval(20, 25, 13, 3, -.75, rim);
+  c.restore();
   return image;
 }
+const pearl = colors => paintPearl(document.createElement("canvas"), colors, 1);
+// 当選カットの大玉は小さい画像を拡大せず、同じ絵を5倍で描き直す。
+export const drawPrizeGold = canvas => paintPearl(canvas, GLASS[3], 5);
 let art;
 // 胴の中と外で同じ反射を使う。黒地に銀輪のラストワンだけは専用の絵。
 export function glassPearl(rank) {

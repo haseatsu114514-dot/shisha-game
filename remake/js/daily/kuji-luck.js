@@ -23,3 +23,11 @@ export function luckyOrder(order, prizes, lucky, rate = 0.2, random = Math.rando
   }
   return out;
 }
+
+// 補充ごとにB賞の候補を順送りする。玉数・賞の位置を保ち、店を開き直しても選び直さない。
+export function rotateB(g, rotation) {
+  if (!rotation || !g.extraB?.length) return g;
+  const pool = g.prizes.filter(p => p.rank === "B").concat(g.extraB);
+  let offset = rotation * g.extraB.length;
+  return { ...g, prizes: g.prizes.map(p => p.rank === "B" ? pool[offset++ % pool.length] : p) };
+}

@@ -164,8 +164,15 @@ await suite("first-brew-care", async check => {
 
   for (const chapter of [1, 2, 3, 4, 5]) await check(`chapter-${chapter}-two-rounds`, async page => {
     await init(page);
-    await page.evaluate(chapter => {
+    await page.evaluate(async chapter => {
       T.core.state.chapter = chapter;
+      if (chapter === 1) {
+        const { claimSkin, equipSkin } = await import("./js/core/tool-skins.js");
+        claimSkin(T.core.state, "lilac");
+        claimSkin(T.core.state, "peach");
+        equipSkin(T.core.state, "hose", "lilac");
+        equipSkin(T.core.state, "tongs", "peach");
+      }
       window.cs = make("tournament");
       T.session.openBench(cs, { steps: [["care1", "調整 1回目"], ["care2", "調整 2回目"]] });
       window.running = (async () => { for (const round of [1, 2]) await T.pull.runCare(cs, { round }); })();
@@ -182,6 +189,10 @@ await suite("first-brew-care", async check => {
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
       await page.locator(t("vt-care-return")).tap();
       await page.locator(t("vt-craft-result-next")).waitFor();
+      const art = page.locator(".vtc-pull-art.unpulled");
+      await art.locator(".stand").waitFor();
+      assert.equal(await art.locator("[data-hose-skin]:visible").count(), 0);
+      assert.equal(await art.locator('.stand [data-skin="peach"]:visible').count(), chapter === 1 ? 1 : 0);
       if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
       await page.locator(t("vt-craft-result-next")).tap();
     }

@@ -20,12 +20,13 @@ async function setup(page, values = {}) {
   await page.locator('[data-tab="kuji"]').click();
   await page.locator('[data-test="kuji-g5000"]').waitFor();
 }
-// 箱の先頭に、指定の景品（機材ID・葉のID・詰め合わせの賞）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
+// 箱の先頭に、指定の景品（機材ID・葉のID・B賞）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
 const stack = (page, grade, front, drawn = 0) => page.evaluate(([grade, front, drawn]) => {
   const box = G.core.state.kuji[grade], pool = box.order.slice(drawn), head = [];
   for (const key of front) {
     const at = pool.findIndex(i => {
       const p = box.prizes[i];
+      if (key === "B") return p.rank === "B"; // 本店のB賞は単品で、C賞と同じ葉もある
       return (p.equipId || p.flavorId || p.rank) === key;
     });
     if (at < 0) throw new Error(`prize ${key} is not left in ${grade}`);
@@ -51,7 +52,37 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 // 東京の上級機材くじ。景品が増減しても、同じ台・機材・葉を指定する。
 const S = "stand_walnut", A = "lotos_plus", B = "B", C = "lime";
 const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
-const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅炎
+const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は3口。6枚目はA賞の紅炎
+
+// S賞の初回特典。通常の本店・柚ヶ谷は案内なし。限定台は3種で1つの特典を共有する。
+const half = { id: "sugoi_ramune", name: "すごいラムネ", effect: "最大体力の半分ぶん回復" };
+const full = { id: "totemo_sugoi_ramune", name: "とてもすごいラムネ", effect: "体力を全回復" };
+async function checkRamune(reward, item) {
+  const note = await reward.innerText();
+  assert(note.includes(item.name), note);
+  assert.match(note, /×\s*1\b/);
+  const art = reward.locator("img");
+  await art.waitFor();
+  assert(await art.evaluate(async (img, id) => {
+    await img.decode();
+    return img.naturalWidth > 0 && img.src.endsWith(`/items/${id}.webp`);
+  }, item.id), `${item.name}の絵`);
+}
+async function checkFirstS(page, grade, item, claimed = false) {
+  await tap(page, `sheet-kuji-${grade}-lineup-S`);
+  const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog.s-rank-S");
+  await catalog.waitFor();
+  const offer = catalog.locator(".s-kuji-first-s");
+  if (!item) assert.equal(await offer.count(), 0, grade);
+  else if (claimed) assert.match(await offer.innerText(), /受け取り済み/);
+  else {
+    const note = await offer.innerText();
+    for (const word of ["S賞初回", item.effect]) assert(note.includes(word), `${grade}: ${note}`);
+    assert.doesNotMatch(note, /受け取り済み/);
+    await checkRamune(offer, item);
+  }
+  await tap(page, "sheet-kuji-lineup-close");
+}
 
 await suite("kuji-gacha", async check => {
   const portrait = {
@@ -93,7 +124,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await box.evaluate(node => node.childElementCount), 0, "景品の明細を裏に作らない");
     assert.match(await catalog.innerText(), /紅炎アマバースト/);
     await tap(page, "sheet-kuji-catalog-B");
-    await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "本店の葉" }).waitFor();
+    await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "南国リゾート" }).waitFor();
     assert.equal(await box.evaluate(node => node.childElementCount), 0);
     await tap(page, "sheet-kuji-lineup-close");
     await count.waitFor();
@@ -126,6 +157,10 @@ await suite("kuji-gacha", async check => {
     for (const rank of ["S", "A", "B", "C"]) {
       const card = row.locator(`[data-test="sheet-kuji-g1000-lineup-${rank}"]`);
       if (rank !== "S") await card.locator(".s-kuji-lineup-art img").first().waitFor();
+      if (rank === "B" || rank === "C") {
+        const label = card.locator(".s-kuji-prize-names");
+        assert.equal(await label.textContent(), rank === "B" ? "5種から1つ\n20g" : "12種から1つ\nお試し5g");
+      }
       await card.tap();
       const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
       await catalog.waitFor();
@@ -138,10 +173,11 @@ await suite("kuji-gacha", async check => {
         await amber.locator(".s-kuji-lineup-art img").waitFor();
         assert.doesNotMatch(await catalog.innerText(), /詰め合わせ/);
       }
-      for (const { name, count: total } of expected) {
-        const item = items.filter({ hasText: name });
+      for (const { name, count: total, flavorId } of expected) {
+        const item = items.filter({ has: page.getByText(name, { exact: true }) });
         assert.match(await item.innerText(), new RegExp(`残り\\s*${total}/${total}`));
-        await item.locator(".s-kuji-lineup-art :is(img, .s-kj-gift)").first().waitFor();
+        const art = item.locator(".s-kuji-lineup-art");
+        await art.locator(flavorId ? "img" : ":is(img, .s-kj-gift)").first().waitFor();
       }
       assert(!(await catalog.innerText()).includes(secret));
       const next = rank === "S" ? "C" : "S";
@@ -155,6 +191,81 @@ await suite("kuji-gacha", async check => {
       const { money, kujiTickets, kuji } = window.__remake.state;
       return [money, kujiTickets, kuji.g1000.drawn];
     }), [50000, 3, 0], "景品を見ただけではお金・くじ券・玉は減らない");
+  }, portrait);
+
+  await check("kuji-first-b-reward", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js"), shop: await import("./js/daily/shop.js") };
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", day: 5, slot: 0, money: 100000, ramuneStock: { sugoi_ramune: 2, totemo_sugoi_ramune: 1 } });
+      state.met.rio = state.flags._intro_rio = true; // 入店時の初対面とB賞の経験値を分ける
+      state.flags._kuji_seen = true;
+      (await import("./js/core/growth.js")).ensureGrowth(state);
+      document.body.dataset.screen = "daily";
+    });
+    const status = () => page.evaluate(() => {
+      const { growth, ramuneStock } = G.core.state;
+      return [growth.xp, growth.hidane.any, ramuneStock];
+    });
+    // 同じ周回のまま4店を巡る。第5章の本店に置き換わる限定台くじは対象外。
+    for (const [chapter, branch, grade] of [[1, "home", "g1000"], [2, "widehanga", "g3000"], [3, "tokyo", "g5000"],
+      [4, "dubai", "g10000"], [5, "home", "g20000"]]) {
+      await page.evaluate(([chapter, branch]) => {
+        G.core.state.chapter = chapter;
+        G.done = G.shop.openShop({ direct: true, branch });
+      }, [chapter, branch]);
+      await tap(page, "sheet-shop-tab-kuji");
+      const draw = `sheet-kuji-${grade}`, limited = grade === "g20000", multi = grade === "g5000";
+      const [xp, hidane, ramune] = await status();
+      const catalog = page.locator(".vt-sheet-pane .s-kuji-first-b");
+      await tap(page, draw + "-lineup-B");
+      await page.locator(".s-kuji-catalog.s-rank-B").waitFor();
+      if (limited) assert.equal(await catalog.count(), 0);
+      else {
+        const note = await catalog.innerText();
+        for (const word of ["初回", "火種", "経験値"]) assert(note.includes(word), `${grade}: ${note}`);
+        assert.doesNotMatch(note, /受け取り済み/);
+      }
+      await tap(page, "sheet-kuji-lineup-close");
+      assert.deepEqual(await status(), [xp, hidane, ramune], `${grade}: 詳細を開いただけでは受け取らない`);
+
+      // 東京はB・ライム・Bの3連。ほかの通常店は1回ずつ2度引き、どちらも初回の1枚だけに付く。
+      await stack(page, grade, multi ? [B, C, B] : [B, B]);
+      if (multi) {
+        await tap(page, draw + "-more");
+        await tap(page, draw + "-more");
+        await page.locator(`[data-test="${draw}-count"]`).filter({ hasText: "3連" }).waitFor();
+      }
+      for (let i = 0; i < (multi || limited ? 1 : 2); i++) {
+        await tap(page, draw);
+        await tap(page, "kuji-skip");
+        await page.locator(multi ? ".kuji-multi-panel.kj-complete" : ".kuji-card.reveal.rank-B").waitFor();
+        const cards = page.locator(".kuji-card.rank-B");
+        assert.equal(await cards.count(), multi ? 2 : 1);
+        const first = !limited && i === 0;
+        assert.equal(await page.locator(".kuji-card .kuji-first-b").count(), first ? 1 : 0, grade);
+        if (first) {
+          const reward = await cards.first().locator(".kuji-first-b").innerText();
+          assert.match(reward, /経験値\s*\+20/);
+          assert.match(reward, /火種\s*\+1/);
+        }
+        if (multi) {
+          const lime = page.locator(".kuji-card.rank-C");
+          assert.match(await lime.innerText(), /ライム.*20g/s);
+          assert.doesNotMatch(await lime.innerText(), /ラムネ/);
+          await page.locator(".kj-done").tap();
+        } else await tap(page, "kuji-close");
+        assert.deepEqual(await status(), [xp + (limited ? 0 : 20), hidane + (limited ? 0 : 1), ramune], grade);
+        if (first) {
+          await tap(page, draw + "-lineup-B");
+          assert.match(await catalog.innerText(), /受け取り済み/);
+          await tap(page, "sheet-kuji-lineup-close");
+        }
+      }
+      await tap(page, "sheet-shop-leave");
+      await page.evaluate(() => G.done);
+    }
   }, portrait);
 
   await check("kuji-craft-equipment", async page => {
@@ -178,9 +289,17 @@ await suite("kuji-gacha", async check => {
     assert.match(await lid.innerText(), /熱安定\+6/);
     assert.match(await lid.innerText(), /定価 ¥26,000/);
     await tap(page, "sheet-kuji-catalog-B");
-    const bundle = item("東京の葉 3種セット");
-    assert.match(await bundle.innerText(), /合計120g・¥4,040相当/);
-    assert.match(await bundle.innerText(), /残り\s*2\/2/);
+    const bundle = item("ピスタチオ菓子 3種セット");
+    assert.match(await bundle.innerText(), /合計120g・¥4,120相当/);
+    assert.match(await bundle.innerText(), /残り\s*1\/1/);
+    assert.match(await bundle.innerText(), /ピスタチオ・ドバジ チョコレート・ドバジ ビスケット/);
+    assert.equal(await item("3種セット").count(), 3);
+    await tap(page, "sheet-kuji-catalog-C");
+    const lime = item("AH ライム");
+    assert.match(await lime.innerText(), /AH ライム（20g）/);
+    await lime.locator(".s-kuji-lineup-art img").waitFor();
+    assert.equal(await item("ラムネ").count(), 0);
+    assert.equal(await page.locator(".s-kuji-catalog .s-kuji-ramune-art").count(), 0);
     await tap(page, "sheet-kuji-lineup-close");
     await stack(page, "g5000", ["moon_phunnel"]);
     await tap(page, "sheet-kuji-g5000");
@@ -212,6 +331,118 @@ await suite("kuji-gacha", async check => {
     assert.deepEqual([state.money, state.kuji.g5000.drawn, state.equip.bowl], [47000, 1, "moon_phunnel"]);
   }, portrait);
 
+  await check("kuji-first-a-reward", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js") };
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", chapter: 3, day: 5, slot: 0, money: 50000 });
+      state.flags._kuji_seen = true;
+      document.body.dataset.screen = "daily";
+      G.done = openShop({ direct: true, branch: "tokyo" });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    const skinOffer = page.locator(".s-kuji-skin-offer");
+    const skins = page.locator(".vt-sheet-pane .s-kuji-skins");
+    async function openSkins() {
+      await tap(page, "sheet-kuji-g5000-lineup-A");
+      await skins.locator("svg").first().waitFor();
+    }
+    await stack(page, "g5000", ["moon_phunnel", "crown_lid"]);
+    for (const [i, color] of ["宵藍", "若草"].entries()) {
+      assert.equal(await skinOffer.innerText(), "スキン付き");
+      await openSkins();
+      assert.match(await skins.innerText(), /ホースとトング.*宵藍.*若草/s);
+      assert.equal(await skins.locator("svg").count(), 2);
+      assert.equal(await skins.locator(".s-is-claimed").count(), i);
+      assert.match(await skins.locator(".s-is-next").innerText(), new RegExp(color + ".*次のA賞", "s"));
+      await tap(page, "sheet-kuji-lineup-close");
+      await tap(page, "sheet-kuji-g5000");
+      await tap(page, "kuji-skip");
+      const win = page.locator(".kuji-card.reveal.rank-A");
+      await win.locator(".kj-art-img img").waitFor();
+      assert.match(await win.innerText(), i ? /金環リッド/ : /月白ファンネル/);
+      assert.match(await win.locator(".kuji-skin-reward").innerText(), new RegExp(color + ".*持ち物", "s"));
+      await tap(page, "kuji-close");
+    }
+    await openSkins();
+    assert.equal(await skins.locator(".s-is-claimed").count(), 2);
+    assert.equal(await skins.locator(".s-is-next").count(), 0);
+    await tap(page, "sheet-kuji-lineup-close");
+    assert.equal(await skinOffer.count(), 0);
+    await tap(page, "sheet-shop-leave");
+    await page.evaluate(async () => {
+      await G.done;
+      void (await import("./js/daily/menu.js")).openMenu({ tab: "items", canSave: () => true });
+    });
+
+    const group = page.locator('[data-test="sheet-menu-group-shisha"]');
+    if (await group.getAttribute("aria-expanded") !== "true") await group.tap();
+    const pressed = test => page.locator(`[data-test="${test}"]`).getAttribute("aria-pressed");
+    assert.equal(await pressed("skin-hose-default"), "true");
+    assert.equal(await pressed("skin-tongs-default"), "true");
+    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 6, "標準と所持色だけを並べる");
+    await tap(page, "skin-hose-azure");
+    assert.equal(await pressed("skin-hose-azure"), "true");
+    assert.equal(await pressed("skin-tongs-default"), "true");
+    await tap(page, "skin-tongs-lime");
+    assert.equal(await pressed("skin-hose-azure"), "true");
+    await tap(page, "skin-hose-default");
+    assert.equal(await pressed("skin-hose-default"), "true");
+    assert.equal(await pressed("skin-tongs-lime"), "true");
+    await page.evaluate(() => G.core.flushPendingSave());
+    const state = await saved(page);
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, lime: true }, hose: null, tongs: "lime" });
+    assert.deepEqual([state.money, state.kuji.g5000.drawn], [44000, 2]);
+  }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
+
+  await check("kuji-first-s-reward", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js"), shop: await import("./js/daily/shop.js") };
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", day: 5, slot: 0, money: 100000 });
+      state.met.rio = state.flags._intro_rio = state.flags._kuji_seen = true;
+      document.body.dataset.screen = "daily";
+    });
+    const stock = {};
+    for (const [chapter, branch, grade, stands, bonus] of [
+      [1, "home", "g1000", ["home_rig_pro"], null],
+      [2, "widehanga", "g3000", ["stand_stainless"], null],
+      [3, "tokyo", "g5000", [S], half],
+      [4, "dubai", "g10000", ["stand_custom"], half],
+      [5, "home", "g20000", ["stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"], full],
+    ]) {
+      await page.evaluate(([chapter, branch]) => {
+        G.core.state.chapter = chapter;
+        G.done = G.shop.openShop({ direct: true, branch });
+      }, [chapter, branch]);
+      await tap(page, "sheet-shop-tab-kuji");
+      await checkFirstS(page, grade, bonus);
+      assert.deepEqual(await page.evaluate(() => G.core.state.ramuneStock), stock, "詳細を見るだけでは受け取らない");
+      await stack(page, grade, stands);
+      for (const [i, id] of stands.entries()) {
+        await tap(page, `sheet-kuji-${grade}`);
+        await tap(page, "kuji-skip");
+        const card = page.locator(".kuji-card.reveal.rank-S");
+        await card.waitFor();
+        const reward = card.locator(".kuji-first-s");
+        if (bonus && i === 0) {
+          await checkRamune(reward, bonus);
+          stock[bonus.id] = (stock[bonus.id] || 0) + 1;
+        } else assert.equal(await reward.count(), 0, id);
+        const state = await saved(page);
+        assert(state.owned.includes(id), id);
+        assert.deepEqual(state.ramuneStock, stock, `${id}: 初回のみ1個を当選と同時に保存`);
+        await tap(page, "kuji-close");
+        if (bonus && i === 0) await checkFirstS(page, grade, bonus, true);
+      }
+      await tap(page, "sheet-shop-leave");
+      await page.evaluate(() => G.done);
+    }
+  }, portrait);
+
   await check("kuji-top-prize-render-recovery", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     await page.evaluate(async () => {
@@ -226,6 +457,7 @@ await suite("kuji-gacha", async check => {
     });
     await tap(page, "sheet-shop-tab-kuji");
     await page.locator('[data-test="sheet-kuji-g5000"]').waitFor();
+    await checkFirstS(page, "g5000", half);
     await stack(page, "g5000", [S, C]);
     const { size, lastId } = await page.evaluate(async () => {
       // 残り2玉を金→白にし、必ず月食予告とS・ラストワンの両方の大札を通る。
@@ -255,6 +487,9 @@ await suite("kuji-gacha", async check => {
     for (const rank of ["S", "LAST"]) {
       const win = page.locator(`.kj-showcase[data-rank="${rank}"] .kuji-card.rank-${rank}`);
       await win.waitFor({ timeout: 16000 });
+      const reward = win.locator(".kuji-first-s");
+      if (rank === "S") await checkRamune(reward, half);
+      else assert.equal(await reward.count(), 0);
       await win.locator(".kuji-close").tap();
     }
     await page.locator(".kuji-multi-panel.kj-complete .kj-done").tap();
@@ -262,6 +497,7 @@ await suite("kuji-gacha", async check => {
     assert.deepEqual(await page.evaluate(() => [G.lensFailed, G.noFx]), [true, true]);
     const state = await saved(page);
     assert.deepEqual([state.kuji.g5000.drawn, state.money], [size, 44000]);
+    assert.deepEqual(state.ramuneStock, { sugoi_ramune: 1 }, "S賞とC賞の2連で初回特典は1個");
     for (const id of [S, lastId]) assert.equal(state.owned.filter(item => item === id).length, 1);
     await tap(page, "sheet-shop-leave");
     await page.evaluate(() => G.done);
@@ -447,11 +683,11 @@ await suite("kuji-gacha", async check => {
     await page.locator('.mo-garagara[data-mode="single"]').waitFor();
     await tap(page, "kuji-skip");
     await page.locator(".kuji-card.reveal.rank-LAST").waitFor();
-    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*大会公式モデルの台/);
+    assert.match(await page.locator(".kuji-card.reveal.rank-LAST").innerText(), /ラストワン賞[\s\S]*宵藍リッド/);
     assert.equal(await page.locator(".kuji-card").count(), 1, "前の札は片付いている");
     await tap(page, "kuji-reveal");
     await gone(page, "kuji-reveal");
-    assert((await saved(page)).owned.includes("home_rig_pro"));
+    assert((await saved(page)).owned.includes("indigo_lid"));
   });
   // GCH16: 抽選器は店のくじごとに素材が変わる（上の店ほど豪華）。開発用のプレビュー（景品は渡さない）で5種類を順に見る
   await check("machine-look-per-kuji", async page => {

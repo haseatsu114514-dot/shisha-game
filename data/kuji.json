@@ -1,8 +1,8 @@
 {
-  "_comment": "シーシャくじ。くじは店ごとに1種類（KJ11・2026-11-11 オーナー「くじはそれぞれの店に1種類。章を進めると新しい街で上位のくじ」）。1回の値段は 2026-11-11 に1ランクずつ下げた（KJ15）。中身も値段に合わせ（KJ17・オーナー「お金が増えるの変なので中身もその分ハズレのやつとかを安くしたりで調整」）、箱の枚数を40枚前後にそろえた（KJ18・オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。地元の本店＝シーシャくじ（500円・40枚。第1〜4章）、柚ヶ谷店＝機材くじ（1,000円・40枚。第2章から）、東京店＝上級機材くじ（3,000円・40枚。第3章から）、ドバイ店＝特注台くじ（5,000円・45枚。第4章から）、第5章の本店＝限定台くじ（20,000円・30枚・limited。本店のくじが入れ替わる）。S賞の台は値下げ前と同じ。B賞・C賞の葉は、高いくじほど量を増やす（GCH28・2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」。1口の合計はB賞が20g→60g→120g→180g→300g、C賞が5g→10g→20g→30g→50g）。meta.version 4 で中身を変えた。炭は消耗品なので、A賞に炭の箱を入れた（COAL06・2026-12-04 オーナー「炭とかも当たるようにしていいかも」。景品の boxes は箱の数。当たるたびに在庫へ加わり、お金にはならない）。PRO（フラット炭PRO・キューブ炭PRO）は第3章の東京店のくじから（「くじでもそこから登場」）。葉は、そのくじを置く店の棚にある葉だけ（KJC01・2026-12-04 オーナー「くじのフレーバーはその店で売っている葉だけ」）。ハズレのC賞は1回の値段の7割まで、S・A・B賞はどれも1回の値段より価値が高い（KJC02「C賞はマイナスでいいから、その分上位の賞で元が取れるように」）。meta.version 5 で炭と葉を調整し、6 で各店のA賞に制作で使えるハガルとHMDを加えた。7 で詰め合わせの口数と量を減らし、定価換算の期待値をほぼ保って上級機材に振り替えた。8 で景品の葉を減らし、全店で定価換算の期待値を下げた。S・A賞とラストワン賞、値段、箱の枚数は7のまま。9 で第5章の限定台くじのみ1回20,000円に戻した。bonusTickets は景品に付くくじ券の枚数。定価換算には1枚500円を算入し、重複時も付ける。まだ1枚も引いていない前の版の箱は、今の中身の箱に入れ替える（daily/kuji.js の boxOf）。くじのID（g1000 など）は箱を作った時の値段の名残で、セーブの箱の名前なので変えない（今の値段とは一致しない）。priceWas は値下げ前の1回の値段で、値下げ前に作って引き途中の箱はその値段のまま引き切る（まだ引いていない箱は今の箱に入れ替える。daily/kuji.js の boxOf）。各等級の shop が置いてある店（home・widehanga・tokyo・dubai）、chapterMin〜chapterMax が並ぶ章。持っている限定の台が当たったら、そのくじ1回分のくじ券（新箱は40枚）に替える（KJ05・GCH25: くじ券は1枚500円分でどのくじにも使える）。旧500円の箱は廃止した（セーブに残った箱は表示しない）。釣り合いの決まり（remake/test/kuji_balance.mjs）: (1) お金は増えない＝箱を買い切って、売れる台・機材を全部売り、持っている物が当たったときのお金も全部受け取っても、箱の総額の8割に届かない。(2) ハズレ（C賞）は1回の値段の7割以下の葉（くじが葉を安く買う手段にならない・KJC02）。上位の賞（S・A・B）はどれも1回の値段より価値が高い（KJC02）。(3) 定価換算（葉は店頭価格×g/50、店で売る機材は店頭価格、非売品は既存中古評価額）は箱の総額以上（ラストワン賞を除く。重複した品は実際には中古買取額や券で受け取る）。値下げの前にあった「定価換算は115%まで」「S賞の台は店で買う方が安い」は KJ18 でやめた（台は店で買うと確実、くじは運がよければ安い）。旧箱はlegacyGradesの景品・残り順を引き切る。 machine はそのくじの抽選器（ガラガラ）の見た目（GCH16・オーナー「くじのランクによってガラガラの見た目を変えたり豪華に」。walnut＝くるみ材と黒い鉄／steel＝オーク材とステンレス／brass＝マホガニーと真鍮／marble＝白い大理石調と金／lacquer＝黒い漆と金。上の店ほど豪華。絵と演出は remake/js/motions/kuji-art.js）。",
+  "_comment": "シーシャくじ。くじは店ごとに1種類（KJ11・2026-11-11 オーナー「くじはそれぞれの店に1種類。章を進めると新しい街で上位のくじ」）。1回の値段は 2026-11-11 に1ランクずつ下げた（KJ15）。中身も値段に合わせ（KJ17・オーナー「お金が増えるの変なので中身もその分ハズレのやつとかを安くしたりで調整」）、箱の枚数を40枚前後にそろえた（KJ18・オーナー「くじ自体が多すぎる気がしないでもない」→ 推奨で決定）。地元の本店＝シーシャくじ（500円・40枚。第1〜4章）、柚ヶ谷店＝機材くじ（1,000円・40枚。第2章から）、東京店＝上級機材くじ（3,000円・40枚。第3章から）、ドバイ店＝特注台くじ（5,000円・45枚。第4章から）、第5章の本店＝限定台くじ（20,000円・30枚・limited。本店のくじが入れ替わる）。S賞の台は値下げ前と同じ。B賞・C賞の葉は、高いくじほど量を増やす（GCH28・2026-12-04 オーナー「くじが高くなるほどB賞以下も豪華にしたい」。1口の合計はB賞が20g→45g→120g→160g→300g、C賞が5g→10g→20g→30g→50g）。meta.version 4 で中身を変えた。炭は消耗品なので、A賞に炭の箱を入れた（COAL06・2026-12-04 オーナー「炭とかも当たるようにしていいかも」。景品の boxes は箱の数。当たるたびに在庫へ加わり、お金にはならない）。PRO（フラット炭PRO・キューブ炭PRO）は第3章の東京店のくじから（「くじでもそこから登場」）。葉は、そのくじを置く店の棚にある葉だけ（KJC01・2026-12-04 オーナー「くじのフレーバーはその店で売っている葉だけ」）。ハズレのC賞は1回の値段の7割まで、S・A・B賞はどれも1回の値段より価値が高い（KJC02「C賞はマイナスでいいから、その分上位の賞で元が取れるように」）。meta.version 5 で炭と葉を調整し、6 で各店のA賞に制作で使えるハガルとHMDを加えた。7 で詰め合わせの口数と量を減らし、定価換算の期待値をほぼ保って上級機材に振り替えた。8 で景品の葉を減らし、全店で定価換算の期待値を下げた。S・A賞とラストワン賞、値段、箱の枚数は7のまま。9 で第5章の限定台くじのみ1回20,000円に戻した。10 で単品の葉を本店のB賞は5種、各店のC賞は9〜12種に増やし、味ごとの玉数を均等に近づけた。各賞の口数、葉の量、定価換算は9と同じ。11 で補充時にB賞の一部をextraBと順に入れ替えるようにし、炭を減らして店ごとのラストワン賞を設定。firstSRamune のあるくじは、S賞の初当選に指定のラムネを1個渡す。限定台は3種で1回。通常のくじは、各店のB賞の初当選で火種1つと基本経験値20を一度だけ渡す。補充・周回ではリセットしない。bonusTickets は景品に付くくじ券の枚数。定価換算には1枚500円を算入し、重複時も付ける。まだ1枚も引いていない前の版の箱は、今の中身の箱に入れ替える（daily/kuji.js の boxOf）。くじのID（g1000 など）は箱を作った時の値段の名残で、セーブの箱の名前なので変えない（今の値段とは一致しない）。priceWas は値下げ前の1回の値段で、値下げ前に作って引き途中の箱はその値段のまま引き切る（まだ引いていない箱は今の箱に入れ替える。daily/kuji.js の boxOf）。各等級の shop が置いてある店（home・widehanga・tokyo・dubai）、chapterMin〜chapterMax が並ぶ章。持っている限定の台が当たったら、そのくじ1回分のくじ券（新箱は40枚）に替える（KJ05・GCH25: くじ券は1枚500円分でどのくじにも使える）。旧500円の箱は廃止した（セーブに残った箱は表示しない）。釣り合いの決まり（remake/test/kuji_balance.mjs）: (1) お金は増えない＝箱を買い切って、売れる台・機材を全部売り、持っている物が当たったときのお金も全部受け取っても、箱の総額の8割に届かない。(2) ハズレ（C賞）は1回の値段の7割以下の葉（くじが葉を安く買う手段にならない・KJC02）。上位の賞（S・A・B）はどれも1回の値段より価値が高い（KJC02）。(3) 定価換算（葉は店頭価格×g/50、店で売る機材は店頭価格、非売品は既存中古評価額）は箱の総額以上（ラストワン賞を除く。重複した品は実際には中古買取額や券で受け取る）。値下げの前にあった「定価換算は115%まで」「S賞の台は店で買う方が安い」は KJ18 でやめた（台は店で買うと確実、くじは運がよければ安い）。旧箱はlegacyGradesの景品・残り順を引き切る。 machine はそのくじの抽選器（ガラガラ）の見た目（GCH16・オーナー「くじのランクによってガラガラの見た目を変えたり豪華に」。walnut＝くるみ材と黒い鉄／steel＝オーク材とステンレス／brass＝マホガニーと真鍮／marble＝白い大理石調と金／lacquer＝黒い漆と金。上の店ほど豪華。絵と演出は remake/js/motions/kuji-art.js）。",
   "meta": {
     "refillDays": 3,
-    "version": 9
+    "version": 11
   },
   "grades": {
     "g1000": {
@@ -12,8 +12,9 @@
       "chapterMax": 4,
       "shop": "home",
       "machine": "walnut",
+      "aSkins": ["lilac", "peach"],
       "label": "シーシャくじ（1回500円）",
-      "ev_comment": "地元の本店のくじ（第1〜4章。第5章は限定台くじに入れ替わる・KJ11）。40枚20,000円（1回500円）。S1/40。A賞の詰め合わせを琥珀アマバーストに変更。定価換算23,595円（118.0%）。ラストワン賞と重複補償を含む換金上限8,500円（42.5%）。",
+      "ev_comment": "本店（第1〜4章）。40玉20,000円。B賞は単品5種で各1玉。B賞とC賞を合わせて同じ味は3玉まで。",
       "prizes": [
         {
           "rank": "S",
@@ -53,12 +54,21 @@
         },
         {
           "rank": "A",
+          "name": "アマバースト",
+          "type": "equip",
+          "equipId": "amaburst_hms",
+          "sell": 750,
+          "count": 1,
+          "desc": "ストレートと相性がよい直熱系。熱が入りやすく、高火力で仕上げやすい。"
+        },
+        {
+          "rank": "A",
           "name": "フラット炭（1箱）",
           "type": "equip",
           "equipId": "flat_charcoal",
           "boxes": 1,
           "sell": 0,
-          "count": 2,
+          "count": 1,
           "desc": "家シーシャや大会で使う炭。フラット炭を1箱（54個）。手持ちの炭に加わる。"
         },
         {
@@ -68,8 +78,78 @@
           "flavorId": "mint",
           "grams": 20,
           "sell": 0,
-          "count": 5,
+          "count": 1,
           "desc": "家シーシャやミックスで使えるミント20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "AH ダブルアップル（20g）",
+          "type": "flavor",
+          "flavorId": "double_apple",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "アニスが香るダブルアップル20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "AH ブルーベリー（20g）",
+          "type": "flavor",
+          "flavorId": "blueberry",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "甘酸っぱいブルーベリー20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "AH パイナップル（20g）",
+          "type": "flavor",
+          "flavorId": "pineapple",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "南国の香りのパイナップル20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "AH グレープ（20g）",
+          "type": "flavor",
+          "flavorId": "grape",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "みずみずしいグレープ20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH ストロベリー（お試し5g）",
+          "type": "flavor",
+          "flavorId": "strawberry",
+          "grams": 5,
+          "sell": 0,
+          "count": 3,
+          "desc": "甘酸っぱいストロベリー5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH レモン（お試し5g）",
+          "type": "flavor",
+          "flavorId": "lemon",
+          "grams": 5,
+          "sell": 0,
+          "count": 3,
+          "desc": "すっきりした酸味のレモン5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH スイカ（お試し5g）",
+          "type": "flavor",
+          "flavorId": "watermelon",
+          "grams": 5,
+          "sell": 0,
+          "count": 3,
+          "desc": "みずみずしいスイカ5g。手持ちの葉に加わる。"
         },
         {
           "rank": "C",
@@ -78,7 +158,7 @@
           "flavorId": "mint",
           "grams": 5,
           "sell": 0,
-          "count": 14,
+          "count": 2,
           "desc": "ミックスに使えるミント5g。手持ちの葉に加わる。"
         },
         {
@@ -88,8 +168,78 @@
           "flavorId": "blueberry",
           "grams": 5,
           "sell": 0,
-          "count": 15,
+          "count": 2,
           "desc": "ミックスに使えるブルーベリー5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH オレンジ（お試し5g）",
+          "type": "flavor",
+          "flavorId": "orange",
+          "grams": 5,
+          "sell": 0,
+          "count": 3,
+          "desc": "爽やかなオレンジ5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH グレープフルーツ（お試し5g）",
+          "type": "flavor",
+          "flavorId": "grapefruit",
+          "grams": 5,
+          "sell": 0,
+          "count": 3,
+          "desc": "ほろ苦いグレープフルーツ5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH グレープ（お試し5g）",
+          "type": "flavor",
+          "flavorId": "grape",
+          "grams": 5,
+          "sell": 0,
+          "count": 2,
+          "desc": "みずみずしいグレープ5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH パイナップル（お試し5g）",
+          "type": "flavor",
+          "flavorId": "pineapple",
+          "grams": 5,
+          "sell": 0,
+          "count": 2,
+          "desc": "南国の香りのパイナップル5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH ダブルアップル（お試し5g）",
+          "type": "flavor",
+          "flavorId": "double_apple",
+          "grams": 5,
+          "sell": 0,
+          "count": 2,
+          "desc": "アニスが香るダブルアップル5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH シナモン（お試し5g）",
+          "type": "flavor",
+          "flavorId": "cinnamon",
+          "grams": 5,
+          "sell": 0,
+          "count": 2,
+          "desc": "スパイスの効いたシナモン5g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH ラベンダー（お試し5g）",
+          "type": "flavor",
+          "flavorId": "lavender",
+          "grams": 5,
+          "sell": 0,
+          "count": 2,
+          "desc": "花の香りのラベンダー5g。手持ちの葉に加わる。"
         }
       ],
       "lastOne": {
@@ -102,7 +252,39 @@
         "desc": "箱を引き切った人だけがもらえる、NIGHTSIDEのプレミアムなハガル。",
         "secret": true
       },
-      "priceWas": 1000
+      "priceWas": 1000,
+      "extraB": [
+        {
+          "rank": "B",
+          "name": "AH ラズベリー（20g）",
+          "type": "flavor",
+          "flavorId": "raspberry",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "家シーシャやミックスで使えるラズベリー20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "AH コーラ（20g）",
+          "type": "flavor",
+          "flavorId": "cola",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "家シーシャやミックスで使えるコーラ20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "B",
+          "name": "ドバジ マンゴー（20g）",
+          "type": "flavor",
+          "flavorId": "mango",
+          "grams": 20,
+          "sell": 0,
+          "count": 1,
+          "desc": "家シーシャやミックスで使えるマンゴー20g。手持ちの葉に加わる。"
+        }
+      ]
     },
     "g3000": {
       "price": 1000,
@@ -110,8 +292,9 @@
       "chapterMin": 2,
       "shop": "widehanga",
       "machine": "steel",
+      "aSkins": ["mint", "orange"],
       "label": "機材くじ（1回1,000円）",
-      "ev_comment": "柚ヶ谷店のくじ。第2章から（KJ02・KJ11）。40枚40,000円（1回1,000円）。S1/40。A賞に琥珀アマバーストを追加。B賞の詰め合わせは2口。定価換算95,150円（237.9%）。ラストワン賞と重複補償を含む換金上限30,800円（77.0%）。S賞の台は店で30,000円。S賞を引くまでの平均は20,500円。",
+      "ev_comment": "柚ヶ谷店（第2章から）。40玉40,000円。B賞は3種各15gのセットが3口。",
       "prizes": [
         {
           "rank": "S",
@@ -169,13 +352,12 @@
         },
         {
           "rank": "A",
-          "name": "フラット炭（2箱）",
+          "name": "タヌキッシュリッド",
           "type": "equip",
-          "equipId": "flat_charcoal",
-          "boxes": 2,
-          "sell": 0,
+          "equipId": "tanukish_lid",
+          "sell": 1000,
           "count": 1,
-          "desc": "家シーシャや大会で使う炭。フラット炭を2箱（108個）。手持ちの炭に加わる。"
+          "desc": "ファンネルと相性がよい保温系。20gのストレートハガルには装着できない。"
         },
         {
           "rank": "A",
@@ -184,30 +366,104 @@
           "equipId": "cube_charcoal",
           "boxes": 2,
           "sell": 0,
-          "count": 2,
+          "count": 1,
           "desc": "家シーシャや大会で使う炭。キューブ炭を2箱（72個）。手持ちの炭に加わる。"
         },
         {
           "rank": "B",
-          "name": "新入荷の葉 3種セット（各20g）",
+          "name": "苺ミルク 3種セット（各15g）",
           "type": "flavor",
           "sell": 0,
-          "count": 2,
-          "desc": "ドバジ ミルク・アフサール レッドチェリー・ドバジ パッションフルーツを各20g。手持ちの葉に加わる。",
+          "count": 1,
+          "desc": "AH ストロベリー・ドバジ ミルク・アフサール レッドチェリーを各15g。手持ちの葉に加わる。",
           "flavors": [
             {
+              "id": "strawberry",
+              "grams": 15
+            },
+            {
               "id": "milk",
-              "grams": 20
+              "grams": 15
             },
             {
               "id": "cherry",
-              "grams": 20
+              "grams": 15
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "花茶 3種セット（各15g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "アフサール ジャスミン・アフサール ローズ・アフサール ブラックティーを各15g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "jasmine",
+              "grams": 15
+            },
+            {
+              "id": "rose",
+              "grams": 15
+            },
+            {
+              "id": "black_tea",
+              "grams": 15
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "南国果実 3種セット（各15g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "AH ドラゴンフルーツ・AH キウイ・ドバジ パッションフルーツを各15g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "dragonfruit",
+              "grams": 15
+            },
+            {
+              "id": "kiwi",
+              "grams": 15
             },
             {
               "id": "passion_fruit",
-              "grams": 20
+              "grams": 15
             }
           ]
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ブラックティー（10g）",
+          "type": "flavor",
+          "flavorId": "black_tea",
+          "grams": 10,
+          "sell": 0,
+          "count": 4,
+          "desc": "紅茶の香りのブラックティー10g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ キャラメル（10g）",
+          "type": "flavor",
+          "flavorId": "caramel",
+          "grams": 10,
+          "sell": 0,
+          "count": 3,
+          "desc": "香ばしく甘いキャラメル10g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ カプチーノ（10g）",
+          "type": "flavor",
+          "flavorId": "cappuccino",
+          "grams": 10,
+          "sell": 0,
+          "count": 4,
+          "desc": "コーヒーの香りのカプチーノ10g。手持ちの葉に加わる。"
         },
         {
           "rank": "C",
@@ -216,7 +472,7 @@
           "flavorId": "milk",
           "grams": 10,
           "sell": 0,
-          "count": 10,
+          "count": 3,
           "desc": "いちごミルクにも使えるミルク10g。手持ちの葉に加わる。"
         },
         {
@@ -226,7 +482,7 @@
           "flavorId": "cherry",
           "grams": 10,
           "sell": 0,
-          "count": 9,
+          "count": 3,
           "desc": "甘酸っぱいチェリー10g。手持ちの葉に加わる。"
         },
         {
@@ -236,21 +492,97 @@
           "flavorId": "passion_fruit",
           "grams": 10,
           "sell": 0,
-          "count": 10,
+          "count": 3,
           "desc": "南国らしいパッションフルーツ10g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ジャスミン（10g）",
+          "type": "flavor",
+          "flavorId": "jasmine",
+          "grams": 10,
+          "sell": 0,
+          "count": 3,
+          "desc": "華やかなジャスミン10g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ローズ（10g）",
+          "type": "flavor",
+          "flavorId": "rose",
+          "grams": 10,
+          "sell": 0,
+          "count": 3,
+          "desc": "華やかなローズ10g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール スプリングウォーター（10g）",
+          "type": "flavor",
+          "flavorId": "spring_water",
+          "grams": 10,
+          "sell": 0,
+          "count": 3,
+          "desc": "すっきりしたスプリングウォーター10g。手持ちの葉に加わる。"
         }
       ],
       "lastOne": {
         "rank": "LAST",
-        "name": "ラストワン賞・ナイトサイド プレミアハガル",
-        "equipId": "nightside_premier_hagal",
+        "name": "ラストワン賞・柚葉アマバースト",
+        "equipId": "yuzuba_amaburst",
         "type": "equip",
         "sell": 3000,
         "count": 1,
-        "desc": "箱を引き切った人だけがもらえる、NIGHTSIDEのプレミアムなハガル。",
+        "desc": "柚ヶ谷店限定。青磁色に仕上げた紅炎アマバースト。",
         "secret": true
       },
-      "priceWas": 3000
+      "priceWas": 3000,
+      "extraB": [
+        {
+          "rank": "B",
+          "name": "キャラメルラテ 3種セット（各15g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ドバジ キャラメル・ドバジ カプチーノ・ドバジ ミルクを各15g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "caramel",
+              "grams": 15
+            },
+            {
+              "id": "cappuccino",
+              "grams": 15
+            },
+            {
+              "id": "milk",
+              "grams": 15
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "ベリーソーダ 3種セット（各15g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "AH ブルーベリーミント・AH カシス・アフサール スプリングウォーターを各15g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "blueberry_mint",
+              "grams": 15
+            },
+            {
+              "id": "cassis",
+              "grams": 15
+            },
+            {
+              "id": "spring_water",
+              "grams": 15
+            }
+          ]
+        }
+      ]
     },
     "g5000": {
       "price": 3000,
@@ -258,8 +590,10 @@
       "chapterMin": 3,
       "shop": "tokyo",
       "machine": "brass",
+      "aSkins": ["azure", "lime"],
       "label": "上級機材くじ（1回3,000円）",
-      "ev_comment": "東京店のくじ。第3章から（KJ02・KJ11）。40枚120,000円（1回3,000円）。S1/40。A賞に紅炎アマバーストを追加。B賞の詰め合わせは2口。定価換算242,880円（202.4%）。ラストワン賞と重複補償を含む換金上限86,100円（71.8%）。S賞の台は店で100,000円。S賞を引くまでの平均は61,500円。",
+      "firstSRamune": "sugoi_ramune",
+      "ev_comment": "東京店（第3章から）。40玉120,000円。B賞は3種各40gのセットが3口。",
       "prizes": [
         {
           "rank": "S",
@@ -317,6 +651,24 @@
         },
         {
           "rank": "A",
+          "name": "氷晶シリコンボウル",
+          "type": "equip",
+          "equipId": "frost_silicone",
+          "sell": 2400,
+          "count": 1,
+          "desc": "容量14g。フォースフェクタとフワリの低温向きの葉は適温の幅が広がり、少し低めで提供すると香りが立つ。"
+        },
+        {
+          "rank": "A",
+          "name": "琥珀アマバースト",
+          "type": "equip",
+          "equipId": "amber_amaburst",
+          "sell": 1000,
+          "count": 1,
+          "desc": "アマバーストの高火力はそのままに、適温の幅を標準まで広げた直熱系。熱安定に2を加える。"
+        },
+        {
+          "rank": "A",
           "name": "〈残照〉フラット炭PRO（2箱）",
           "type": "equip",
           "equipId": "dense_flat_charcoal",
@@ -326,33 +678,67 @@
           "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈残照〉フラット炭PROを2箱（108個）。手持ちの炭に加わる。"
         },
         {
-          "rank": "A",
-          "name": "〈熾火〉キューブ炭PRO（2箱）",
-          "type": "equip",
-          "equipId": "dense_cube_charcoal",
-          "boxes": 2,
-          "sell": 0,
-          "count": 1,
-          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈熾火〉キューブ炭PROを2箱（72個）。手持ちの炭に加わる。"
-        },
-        {
           "rank": "B",
-          "name": "東京の葉 3種セット（各40g）",
+          "name": "ピスタチオ菓子 3種セット（各40g）",
           "type": "flavor",
           "sell": 0,
-          "count": 2,
-          "desc": "AH ピスタチオ・フォースフェクタ マウンテンミスト・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
+          "count": 1,
+          "desc": "AH ピスタチオ・ドバジ チョコレート・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "pistachio",
               "grams": 40
             },
             {
-              "id": "mountain_mist",
+              "id": "chocolate",
               "grams": 40
             },
             {
               "id": "biscuit",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "レモンライム 3種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "AH ライム・AH レモン・AH フローズンシトラスを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "lime",
+              "grams": 40
+            },
+            {
+              "id": "lemon",
+              "grams": 40
+            },
+            {
+              "id": "frozen_citrus",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "果実の紅茶 3種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "アフサール ブラックティー・AH グレープ・AH ダブルアップルを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "black_tea",
+              "grams": 40
+            },
+            {
+              "id": "grape",
+              "grams": 40
+            },
+            {
+              "id": "double_apple",
               "grams": 40
             }
           ]
@@ -364,8 +750,28 @@
           "flavorId": "lime",
           "grams": 20,
           "sell": 0,
-          "count": 7,
+          "count": 2,
           "desc": "レモンライムにも使えるライム20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ チョコレート（20g）",
+          "type": "flavor",
+          "flavorId": "chocolate",
+          "grams": 20,
+          "sell": 0,
+          "count": 3,
+          "desc": "濃厚な甘さのチョコレート20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH グレープ（20g）",
+          "type": "flavor",
+          "flavorId": "grape",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "みずみずしいグレープ20g。手持ちの葉に加わる。"
         },
         {
           "rank": "C",
@@ -374,7 +780,7 @@
           "flavorId": "biscuit",
           "grams": 20,
           "sell": 0,
-          "count": 7,
+          "count": 3,
           "desc": "焼き菓子の香りのビスケット20g。手持ちの葉に加わる。"
         },
         {
@@ -384,7 +790,7 @@
           "flavorId": "pistachio",
           "grams": 20,
           "sell": 0,
-          "count": 8,
+          "count": 2,
           "desc": "香ばしいピスタチオ20g。手持ちの葉に加わる。"
         },
         {
@@ -394,21 +800,127 @@
           "flavorId": "mountain_mist",
           "grams": 20,
           "sell": 0,
-          "count": 8,
+          "count": 3,
           "desc": "レモンとライムが重なるマウンテンミスト20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH レモン（20g）",
+          "type": "flavor",
+          "flavorId": "lemon",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "すっきりした酸味のレモン20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ブラックティー（20g）",
+          "type": "flavor",
+          "flavorId": "black_tea",
+          "grams": 20,
+          "sell": 0,
+          "count": 3,
+          "desc": "紅茶の香りのブラックティー20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール スプリングウォーター（20g）",
+          "type": "flavor",
+          "flavorId": "spring_water",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "すっきりしたスプリングウォーター20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH ダブルアップル（20g）",
+          "type": "flavor",
+          "flavorId": "double_apple",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "アニスが香るダブルアップル20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH クールミント（20g）",
+          "type": "flavor",
+          "flavorId": "cool_mint",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "清涼感の強いクールミント20g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "AH フローズンシトラス（20g）",
+          "type": "flavor",
+          "flavorId": "frozen_citrus",
+          "grams": 20,
+          "sell": 0,
+          "count": 2,
+          "desc": "ひんやりとしたフローズンシトラス20g。手持ちの葉に加わる。"
         }
       ],
       "lastOne": {
         "rank": "LAST",
-        "name": "ラストワン賞・大会公式モデルの台",
-        "equipId": "home_rig_pro",
-        "type": "stand",
-        "sell": 3000,
+        "name": "ラストワン賞・宵藍リッド",
+        "equipId": "indigo_lid",
+        "type": "equip",
+        "sell": 5200,
         "count": 1,
-        "desc": "箱を引き切った人だけがもらえる、大会の本番と同じ台。",
+        "desc": "東京店限定。夜空のような藍色に仕上げた金環リッド。",
         "secret": true
       },
-      "priceWas": 5000
+      "priceWas": 5000,
+      "extraB": [
+        {
+          "rank": "B",
+          "name": "山の清涼 3種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "フォースフェクタ マウンテンミスト・アフサール スプリングウォーター・AH クールミントを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "mountain_mist",
+              "grams": 40
+            },
+            {
+              "id": "spring_water",
+              "grams": 40
+            },
+            {
+              "id": "cool_mint",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "ミントチョコ 3種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ドバジ チョコレート・AH クールミント・ドバジ ビスケットを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "chocolate",
+              "grams": 40
+            },
+            {
+              "id": "cool_mint",
+              "grams": 40
+            },
+            {
+              "id": "biscuit",
+              "grams": 40
+            }
+          ]
+        }
+      ]
     },
     "g10000": {
       "price": 5000,
@@ -416,8 +928,10 @@
       "chapterMin": 4,
       "shop": "dubai",
       "machine": "marble",
+      "aSkins": ["gold", "cyan"],
       "label": "特注台くじ（1回5,000円）",
-      "ev_comment": "ドバイ店のくじ。第4章から（KJ02・KJ11）。45枚225,000円（1回5,000円）。S1/45。A賞に月白と紅炎を追加。ラストワン賞は天空ファンネル。B賞の詰め合わせは2口。定価換算478,080円（212.5%）。ラストワン賞と重複補償を含む換金上限179,200円（79.6%）。S賞の台は店で300,000円。S賞を引くまでの平均は115,000円。",
+      "firstSRamune": "sugoi_ramune",
+      "ev_comment": "ドバイ店（第4章から）。45玉225,000円。B賞は4種各40gのセットが6口。",
       "prizes": [
         {
           "rank": "S",
@@ -471,7 +985,7 @@
           "equipId": "dense_flat_charcoal",
           "boxes": 3,
           "sell": 0,
-          "count": 2,
+          "count": 1,
           "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈残照〉フラット炭PROを3箱（162個）。手持ちの炭に加わる。"
         },
         {
@@ -486,27 +1000,157 @@
         },
         {
           "rank": "B",
-          "name": "アフサール 4種セット（各45g）",
+          "name": "バザール 4種セット（各40g）",
           "type": "flavor",
           "sell": 0,
-          "count": 2,
-          "desc": "アフサール ライチ・アフサール カルダモン・アフサール ハニー・アフサール ローズを各45g。手持ちの葉に加わる。",
+          "count": 1,
+          "desc": "アフサール ライチ・アフサール カルダモン・アフサール ハニー・アフサール ローズを各40g。手持ちの葉に加わる。",
           "flavors": [
             {
               "id": "lychee",
-              "grams": 45
+              "grams": 40
             },
             {
               "id": "cardamom",
-              "grams": 45
+              "grams": 40
             },
             {
               "id": "honey",
-              "grams": 45
+              "grams": 40
             },
             {
               "id": "rose",
-              "grams": 45
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "夜の紅茶 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ナイトサイド アールグレイ・アフサール ブラックティー・ドバジ ピーチ・AH レモンを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "nightside_earlgrey_release",
+              "grams": 40
+            },
+            {
+              "id": "black_tea",
+              "grams": 40
+            },
+            {
+              "id": "peach",
+              "grams": 40
+            },
+            {
+              "id": "lemon",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "トロピカル 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ドバジ マンゴー・ドバジ パッションフルーツ・ドバジ ココナッツ・AH パイナップルを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "mango",
+              "grams": 40
+            },
+            {
+              "id": "passion_fruit",
+              "grams": 40
+            },
+            {
+              "id": "coconut",
+              "grams": 40
+            },
+            {
+              "id": "pineapple",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "焼き菓子 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ドバジ キャラメル・ドバジ ビスケット・ドバジ チョコレート・AH バニラを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "caramel",
+              "grams": 40
+            },
+            {
+              "id": "biscuit",
+              "grams": 40
+            },
+            {
+              "id": "chocolate",
+              "grams": 40
+            },
+            {
+              "id": "vanilla",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "氷の果実 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ナイトサイド ブラストミント・AH フローズンシトラス・AH スイカ・ドバジ メロンを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "nightside_blast_mint",
+              "grams": 40
+            },
+            {
+              "id": "frozen_citrus",
+              "grams": 40
+            },
+            {
+              "id": "watermelon",
+              "grams": 40
+            },
+            {
+              "id": "melon",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "夕暮れの花 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "アフサール ジャスミン・AH 桜・アフサール ローズ・AH ホワイトムスクを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "jasmine",
+              "grams": 40
+            },
+            {
+              "id": "sakura",
+              "grams": 40
+            },
+            {
+              "id": "rose",
+              "grams": 40
+            },
+            {
+              "id": "white_musk",
+              "grams": 40
             }
           ]
         },
@@ -517,7 +1161,7 @@
           "flavorId": "nightside_blast_mint",
           "grams": 30,
           "sell": 0,
-          "count": 8,
+          "count": 3,
           "desc": "強い清涼感のブラストミント30g。手持ちの葉に加わる。"
         },
         {
@@ -527,8 +1171,18 @@
           "flavorId": "nightside_earlgrey_release",
           "grams": 30,
           "sell": 0,
-          "count": 9,
+          "count": 3,
           "desc": "紅茶の香りのアールグレイ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "フワリ しろくまグミ（30g）",
+          "type": "flavor",
+          "flavorId": "white_gummy_bear",
+          "grams": 30,
+          "sell": 0,
+          "count": 3,
+          "desc": "パイナップルが香るしろくまグミ30g。手持ちの葉に加わる。"
         },
         {
           "rank": "C",
@@ -537,7 +1191,7 @@
           "flavorId": "rose",
           "grams": 30,
           "sell": 0,
-          "count": 9,
+          "count": 2,
           "desc": "華やかなローズ30g。手持ちの葉に加わる。"
         },
         {
@@ -547,21 +1201,171 @@
           "flavorId": "vanilla",
           "grams": 30,
           "sell": 0,
-          "count": 9,
+          "count": 3,
           "desc": "甘いバニラ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ マンゴー（30g）",
+          "type": "flavor",
+          "flavorId": "mango",
+          "grams": 30,
+          "sell": 0,
+          "count": 3,
+          "desc": "濃厚な甘みのマンゴー30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ライチ（30g）",
+          "type": "flavor",
+          "flavorId": "lychee",
+          "grams": 30,
+          "sell": 0,
+          "count": 2,
+          "desc": "みずみずしいライチ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ カプチーノ（30g）",
+          "type": "flavor",
+          "flavorId": "cappuccino",
+          "grams": 30,
+          "sell": 0,
+          "count": 3,
+          "desc": "コーヒーの香りのカプチーノ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ ココナッツ（30g）",
+          "type": "flavor",
+          "flavorId": "coconut",
+          "grams": 30,
+          "sell": 0,
+          "count": 3,
+          "desc": "まろやかな甘みのココナッツ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ チョコレート（30g）",
+          "type": "flavor",
+          "flavorId": "chocolate",
+          "grams": 30,
+          "sell": 0,
+          "count": 2,
+          "desc": "濃厚な甘さのチョコレート30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ ピーチ（30g）",
+          "type": "flavor",
+          "flavorId": "peach",
+          "grams": 30,
+          "sell": 0,
+          "count": 3,
+          "desc": "やさしい甘みのピーチ30g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール カルダモン（30g）",
+          "type": "flavor",
+          "flavorId": "cardamom",
+          "grams": 30,
+          "sell": 0,
+          "count": 2,
+          "desc": "爽やかな香りのカルダモン30g。手持ちの葉に加わる。"
         }
       ],
       "lastOne": {
         "rank": "LAST",
-        "name": "ラストワン賞・天空ファンネル",
+        "name": "ラストワン賞・砂金ファンネル",
+        "equipId": "desert_phunnel",
         "type": "equip",
-        "equipId": "celestial_phunnel",
         "sell": 7000,
         "count": 1,
-        "desc": "容量19g。適温の幅が基準より18%広く、月白よりも冷めにくい。最初の調整で提供時の適温に寄せると香りが残る。",
+        "desc": "ドバイ店限定。砂漠の夕日に輝く金色の天空ファンネル。",
         "secret": true
       },
-      "priceWas": 10000
+      "priceWas": 10000,
+      "extraB": [
+        {
+          "rank": "B",
+          "name": "コーヒータイム 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "ドバジ カプチーノ・アフサール カルダモン・ドバジ ミルク・AH シナモンを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "cappuccino",
+              "grams": 40
+            },
+            {
+              "id": "cardamom",
+              "grams": 40
+            },
+            {
+              "id": "milk",
+              "grams": 40
+            },
+            {
+              "id": "cinnamon",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "グミパーティー 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "フワリ しろくまグミ・フワリ あかくまグミ・AH ラズベリー・アフサール レッドチェリーを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "white_gummy_bear",
+              "grams": 40
+            },
+            {
+              "id": "red_gummy_bear",
+              "grams": 40
+            },
+            {
+              "id": "raspberry",
+              "grams": 40
+            },
+            {
+              "id": "cherry",
+              "grams": 40
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "シトラスハニー 4種セット（各40g）",
+          "type": "flavor",
+          "sell": 0,
+          "count": 1,
+          "desc": "AH グレープフルーツ・アフサール ハニー・AH オレンジ・AH ライムを各40g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "grapefruit",
+              "grams": 40
+            },
+            {
+              "id": "honey",
+              "grams": 40
+            },
+            {
+              "id": "orange",
+              "grams": 40
+            },
+            {
+              "id": "lime",
+              "grams": 40
+            }
+          ]
+        }
+      ]
     },
     "g20000": {
       "price": 20000,
@@ -569,9 +1373,11 @@
       "chapterMin": 5,
       "shop": "home",
       "machine": "lacquer",
+      "aSkins": ["ruby", "aurora"],
       "limited": true,
       "label": "限定台くじ（1回20,000円）",
-      "ev_comment": "第5章の本店限定。30枚600,000円（1回20,000円またはくじ券40枚）。S賞はくじ限定の台3種、各150,000円相当。重複すると1回分のくじ券。2万円に届かないA賞6口とB賞1口には各20枚のくじ券が付く。定価換算は券140枚分を含む889,000円（148.2%）。ラストワン賞と重複補償を含めた現金の上限106,400円（17.7%）。v8までの引きかけの箱は保存時の値段と景品のまま。",
+      "firstSRamune": "totemo_sugoi_ramune",
+      "ev_comment": "第5章の本店限定。30玉600,000円。重複した限定台は1回分のくじ券に替わる。炭2口には各30枚、HMD2口とB賞3口には各20枚が付く。",
       "prizes": [
         {
           "rank": "S",
@@ -676,29 +1482,29 @@
         },
         {
           "rank": "A",
-          "name": "〈残照〉フラット炭PRO（6箱）",
+          "name": "〈残照〉フラット炭PRO（3箱）",
           "type": "equip",
           "equipId": "dense_flat_charcoal",
-          "boxes": 6,
+          "boxes": 3,
           "sell": 0,
-          "bonusTickets": 20,
-          "count": 2,
-          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈残照〉フラット炭PROを6箱（324個）。手持ちの炭に加わる。"
+          "bonusTickets": 30,
+          "count": 1,
+          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈残照〉フラット炭PROを3箱（162個）。手持ちの炭に加わる。"
         },
         {
           "rank": "A",
-          "name": "〈熾火〉キューブ炭PRO（6箱）",
+          "name": "〈熾火〉キューブ炭PRO（3箱）",
           "type": "equip",
           "equipId": "dense_cube_charcoal",
-          "boxes": 6,
+          "boxes": 3,
           "sell": 0,
-          "bonusTickets": 20,
-          "count": 2,
-          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈熾火〉キューブ炭PROを6箱（216個）。手持ちの炭に加わる。"
+          "bonusTickets": 30,
+          "count": 1,
+          "desc": "熱の持ちがよく、短い蒸らしでも温まる上位の炭。〈熾火〉キューブ炭PROを3箱（108個）。手持ちの炭に加わる。"
         },
         {
           "rank": "B",
-          "name": "本店の葉 5種セット（各60g）",
+          "name": "南国リゾート 5種セット（各60g）",
           "type": "flavor",
           "sell": 0,
           "bonusTickets": 20,
@@ -728,13 +1534,75 @@
           ]
         },
         {
+          "rank": "B",
+          "name": "フルーツパフェ 5種セット（各60g）",
+          "type": "flavor",
+          "sell": 0,
+          "bonusTickets": 20,
+          "count": 1,
+          "desc": "AH バニラ・ドバジ バナナ・ドバジ メロン・AH ストロベリー・AH ブルーベリーを各60g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "vanilla",
+              "grams": 60
+            },
+            {
+              "id": "banana",
+              "grams": 60
+            },
+            {
+              "id": "melon",
+              "grams": 60
+            },
+            {
+              "id": "strawberry",
+              "grams": 60
+            },
+            {
+              "id": "blueberry",
+              "grams": 60
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "薔薇の果樹園 5種セット（各60g）",
+          "type": "flavor",
+          "sell": 0,
+          "bonusTickets": 20,
+          "count": 1,
+          "desc": "アフサール ローズ・AH ラズベリー・AH グレープ・ドバジ ピーチ・アフサール ライチを各60g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "rose",
+              "grams": 60
+            },
+            {
+              "id": "raspberry",
+              "grams": 60
+            },
+            {
+              "id": "grape",
+              "grams": 60
+            },
+            {
+              "id": "peach",
+              "grams": 60
+            },
+            {
+              "id": "lychee",
+              "grams": 60
+            }
+          ]
+        },
+        {
           "rank": "C",
           "name": "AH バニラ（50g）",
           "type": "flavor",
           "flavorId": "vanilla",
           "grams": 50,
           "sell": 0,
-          "count": 6,
+          "count": 2,
           "desc": "甘いバニラ50g。手持ちの葉に加わる。"
         },
         {
@@ -744,7 +1612,7 @@
           "flavorId": "melon",
           "grams": 50,
           "sell": 0,
-          "count": 4,
+          "count": 2,
           "desc": "濃厚な甘みのメロン50g。手持ちの葉に加わる。"
         },
         {
@@ -754,21 +1622,155 @@
           "flavorId": "rose",
           "grams": 50,
           "sell": 0,
-          "count": 4,
+          "count": 2,
           "desc": "華やかなローズ50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ バナナ（50g）",
+          "type": "flavor",
+          "flavorId": "banana",
+          "grams": 50,
+          "sell": 0,
+          "count": 2,
+          "desc": "甘く熟したバナナ50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ライチ（50g）",
+          "type": "flavor",
+          "flavorId": "lychee",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "みずみずしいライチ50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ ココナッツ（50g）",
+          "type": "flavor",
+          "flavorId": "coconut",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "まろやかな甘みのココナッツ50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ マンゴー（50g）",
+          "type": "flavor",
+          "flavorId": "mango",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "濃厚な甘みのマンゴー50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "ドバジ ピーチ（50g）",
+          "type": "flavor",
+          "flavorId": "peach",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "やさしい甘みのピーチ50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール カルダモン（50g）",
+          "type": "flavor",
+          "flavorId": "cardamom",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "爽やかな香りのカルダモン50g。手持ちの葉に加わる。"
+        },
+        {
+          "rank": "C",
+          "name": "アフサール ハニー（50g）",
+          "type": "flavor",
+          "flavorId": "honey",
+          "grams": 50,
+          "sell": 0,
+          "count": 1,
+          "desc": "まろやかな甘みのハニー50g。手持ちの葉に加わる。"
         }
       ],
       "lastOne": {
         "rank": "LAST",
-        "name": "ラストワン賞・ステンレス削り出しの台",
-        "equipId": "stand_stainless",
-        "type": "stand",
+        "name": "ラストワン賞・紅玉ストレート",
+        "equipId": "ruby_straight",
+        "type": "equip",
         "sell": 15000,
         "count": 1,
-        "desc": "箱を引き切った人だけがもらえる、引きの軽いステンレスの台。",
+        "desc": "第5章の本店限定。ルビーのような深紅に仕上げた黒曜ストレート。",
         "secret": true
       },
-      "priceWas": 20000
+      "priceWas": 20000,
+      "extraB": [
+        {
+          "rank": "B",
+          "name": "スパイスコーラ 5種セット（各60g）",
+          "type": "flavor",
+          "sell": 0,
+          "bonusTickets": 20,
+          "count": 1,
+          "desc": "AH コーラ・AH レモン・AH バニラ・アフサール カルダモン・アフサール ハニーを各60g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "cola",
+              "grams": 60
+            },
+            {
+              "id": "lemon",
+              "grams": 60
+            },
+            {
+              "id": "vanilla",
+              "grams": 60
+            },
+            {
+              "id": "cardamom",
+              "grams": 60
+            },
+            {
+              "id": "honey",
+              "grams": 60
+            }
+          ]
+        },
+        {
+          "rank": "B",
+          "name": "花と白桃 5種セット（各60g）",
+          "type": "flavor",
+          "sell": 0,
+          "bonusTickets": 20,
+          "count": 1,
+          "desc": "AH ラベンダー・AH ホワイトムスク・ドバジ ピーチ・アフサール ローズ・アフサール ライチを各60g。手持ちの葉に加わる。",
+          "flavors": [
+            {
+              "id": "lavender",
+              "grams": 60
+            },
+            {
+              "id": "white_musk",
+              "grams": 60
+            },
+            {
+              "id": "peach",
+              "grams": 60
+            },
+            {
+              "id": "rose",
+              "grams": 60
+            },
+            {
+              "id": "lychee",
+              "grams": 60
+            }
+          ]
+        }
+      ]
     }
   },
   "legacyGrades": {
