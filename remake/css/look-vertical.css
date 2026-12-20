@@ -1506,6 +1506,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
 .vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
+/* つむぎは髪の左に薔薇、右に線画と花びらを残す。赤い袖と重なる紙面は青灰色に。 */
+.vt-cv[data-char="tsumugi"] .vt-cv-window { background: #b9cad1; }
+.vt-cv[data-char="tsumugi"] .vt-cv-bg {
+  object-position: 44% 22%; filter: grayscale(.2) contrast(1.1); opacity: .91;
+}
+.vt-cv[data-char="tsumugi"] .vt-cv-veil { opacity: .24; }
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));
@@ -1696,9 +1702,12 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"]:has(.s-dm-cover) {
   --cover-height: min(calc(.295 * var(--shell-h)), calc(26 * var(--u)));
 }
+.vt-shell[data-sheet="menu"]:has(.s-dm-board-link) {
+  --cover-height: min(calc(.27 * var(--shell-h)), calc(24 * var(--u)));
+}
 @media (max-height: 675px) {
   .vt-shell[data-sheet="menu"]:has(.s-dm-cover) { --cover-height: calc(.26 * var(--shell-h)); }
-  .vt-shell[data-sheet="menu"]:has(.s-dm-cover):has(.s-dm-leave .s-dm-note) { --cover-height: calc(.23 * var(--shell-h)); }
+  .vt-shell[data-sheet="menu"]:has(.s-dm-cover):has(.s-dm-board-link, .s-dm-leave .s-dm-note) { --cover-height: calc(.23 * var(--shell-h)); }
   .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-leave .s-dm-note { padding: 4px 10px; line-height: 1.4; }
 }
 .vt-shell[data-sheet="menu"] :is(.vt-pic, .vt-amb, .vt-veil, .vt-telop, .vt-dpad) { display: none; }
@@ -1955,6 +1964,25 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   font: bold 14px/1 serif; color: var(--violet); background: var(--wash);
 }
 .vt-shell[data-sheet="menu"] .s-dm-reading-key > :not(.rs-btn) { padding-inline: 12px; }
+/* 手帳から盤へ。開閉する予定・装備とは色と矢印を分ける。 */
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn.s-dm-board-link {
+  width: 100%; min-height: max(46px, calc(.067 * var(--shell-h)));
+  flex-flow: row nowrap; justify-content: flex-start; align-items: center; gap: calc(1.2 * var(--u));
+  padding: 0 .95em 0 .8em; border: 0; border-radius: 0; box-shadow: none;
+  clip-path: polygon(0 6%, 100% 0, 98% 94%, 1% 100%);
+  background: linear-gradient(112deg, #ffec9f, var(--highlight) 56%, transparent 56% 62%, var(--highlight) 62% 63%, transparent 63%),
+    var(--menu-mark), #ffbe39;
+  color: var(--plum); font: 800 max(16px, calc(1.8 * var(--u)))/1.2 var(--gothic);
+}
+.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-board-stock {
+  flex-flow: row nowrap; align-items: center; gap: .55em; margin-left: auto; padding: .25em .65em;
+  color: var(--highlight); background: var(--plum); font-size: .86em; white-space: nowrap;
+}
+.vt-shell[data-sheet="menu"] .s-dm-board-stock > :last-child { font: italic 900 1.3em/1.1 var(--display); }
+.vt-shell[data-sheet="menu"] .s-dm-board-link::after {
+  content: ""; width: 8px; height: 8px; margin-right: 4px; transform: rotate(-45deg);
+  border: solid currentColor; border-width: 0 3px 3px 0;
+}
 .vt-shell[data-sheet="menu"] .vt-sheet-host :is(.s-dm-agenda,.s-dm-loadout) { gap: 0; padding: 0; border: 0; background: none; border-radius: 0; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-loadout { border-block: 1px solid var(--hairline); }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {

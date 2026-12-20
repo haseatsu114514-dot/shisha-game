@@ -353,6 +353,24 @@ await check('scores: thresholds, ビート = share of beats in time, fader = sha
  for(const [s,a,b] of [[30,60,120],[25,50,100]]){assert.equal(scoreFromErr(s,s,a,b),100);assert.equal(scoreFromErr(s+.001,s,a,b),85);assert.equal(scoreFromErr(b+.001,s,a,b),30);}
  for(const [v,r] of [[90,'S'],[89,'A'],[75,'A'],[74,'B'],[55,'B'],[54,'C']])assert.equal(rankFromScore(v),r);
 });
+await check('FLOOR: the shown percent never crosses a mood or bonus threshold before the actual heat',()=>{
+ const m=createSet(S1);
+ m.transitions=[{from:'funkyHouse',to:'sewerNightclub',total:80}];
+ for(const [floor,shown,bonus] of [
+  [0,0,-5],[.1999,19,-5],[.2,20,-5],[.2999,29,-5],[.3,30,0],
+  [.3999,39,0],[.4,40,0],[.518,52,0],[.5999,59,0],[.6,60,0],
+  [.7999,79,0],[.8,80,5],[1,100,5],
+ ]){
+  const result=scoreSet({...m,floor});
+  assert.equal(result.floor,shown,`heat ${floor}`);
+  assert.equal(result.bonus,bonus);
+  assert.equal(moodOf(result.floor/100),moodOf(floor));
+ }
+ // The last track can keep playing over the result without changing the live meter.
+ m.phase='done';m.running=true;m.floor=.7999;m.lastUpdate=0;
+ updateSet(m,5);
+ assert.equal(m.floor,.7999);
+});
 function checkOffer(m,{options,request,floorIndex}){
  const from=m.decks[m.master].track;
  const available=courseTracks(m.party).filter(key=>!m.played.includes(key));

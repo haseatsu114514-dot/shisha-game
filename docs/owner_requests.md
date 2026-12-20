@@ -9,11 +9,23 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-21 はじめの姓の読み（NM12）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| NM12 | ✅ 本PR | 主人公の姓「逢縁」の読みを「あぶち」にする。名前の表記「逢縁 はじめ」と内部ID `hajime` は維持。人物データ、登場カットインのふりがな、紹介サイト、企画資料と設定資料の読みをそろえる。 |
+
 ## 2026-12-20 つむぎの目と第5章のバイト（TSG59）
 
 | ID | 状態 | オーナー要望・対応 |
 |---|---|---|
 | TSG59 | ✅ 本PR | つむぎの新設定を[人物資料](../brand/character_profiles.md#つむぎの目と表情)と[章別の流れ](../brand/story_and_structure.md#つむぎの過去と作品)に整理。TSG17・36・53・57 の「目の光が戻る」は第4章の世界大会で笑う一瞬に限る。友人・恋人とも、まばたきで消える。第5章もハイライトは戻らず、以前より少し前向きになって自分からtonariでバイトをする。TSG58 の「光が、あるね」は課題の絵への講評。 |
+
+## 2026-12-20 つむぎの登場カットイン（TSG60）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| TSG60 | ✅ 本PR | [A2の人物と縦画面](../asset_sources/character-intros/graphic-20261031/replacements/2026-12-20-tsumugi/)を採用。前髪で目を覆い、ほんの少し開いた口元は笑わせない。タブレットの傷を立ち絵 v7 に寄せ、暗い髪と赤い服が埋もれないよう背景を青灰色に。薔薇、茨、煙、線画を重ね、足跡は描かない。TSG47 のうちグラフィック版の登場背景を更新。残件は #5697 を参照。 |
 
 ## 2026-12-19 すぐ近くに別のスチルがある絵と、台本に未接続の百合スチルを外す（SCT01）
 

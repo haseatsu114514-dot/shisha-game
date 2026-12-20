@@ -124,6 +124,44 @@ await suite("first-brew-care", async check => {
     assert.doesNotMatch(result.trace.map(l => l.text).join("\n"), /みんと|栞/);
   }, portrait);
 
+  // 吸い出しは4口目、調整は3口目から。今吸える一口だけに葉の印が付く。
+  for (const care of [false, true]) await check(care ? "care-leaf-risk" : "pull-leaf-risk", async page => {
+    await init(page);
+    await page.evaluate(async care => {
+      const cs = make("rehearsal");
+      cs.steam = { temp: .54, score: 100 };
+      cs.pullDone = care;
+      await T.session.openBench(cs, {}).ready;
+      window.running = care ? T.pull.runCare(cs, { round: 1 }) : T.pull.runPull(cs);
+    }, care);
+    if (care) {
+      await page.locator(t("vt-care-coal-1")).waitFor();
+      await exchange(page, 1);
+      await page.locator(t("vt-care-pull")).tap();
+    }
+    const stop = page.locator(t("vt-pull-stop") + ":enabled");
+    const serve = page.locator(t("vt-pull-serve"));
+    const safe = care ? 2 : 3;
+    for (let i = 0; i < safe; i++) {
+      await stop.waitFor();
+      assert.equal(await page.locator(".vtc-pull-actions .leaf-risk").count(), 0);
+      await page.waitForFunction(() => {
+        const pos = Number(document.querySelector(".vtc-pull-pointer").dataset.pos);
+        if (!(pos >= 45 && pos <= 55)) return false;
+        document.querySelector('[data-test="vt-pull-stop"]').click();
+        return true;
+      });
+      await page.locator(t("vt-pull-stop") + ":disabled").waitFor();
+    }
+    await stop.waitFor();
+    assert.match(await stop.getAttribute("aria-label"), /次の一口で葉が傷みます/);
+    assert(await stop.evaluate(node => node.classList.contains("leaf-risk")));
+    assert(!await serve.evaluate(node => node.classList.contains("leaf-risk")));
+    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/${care ? "care" : "pull"}-leaf-risk.png` });
+    await serve.tap();
+    await page.locator(t("vt-craft-result-next")).tap();
+  }, portrait);
+
   for (const chapter of [1, 2, 3, 4, 5]) await check(`chapter-${chapter}-two-rounds`, async page => {
     await init(page);
     await page.evaluate(chapter => {

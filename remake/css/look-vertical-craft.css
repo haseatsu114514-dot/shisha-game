@@ -1570,6 +1570,16 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   background: linear-gradient(110deg, transparent 18%, #fff6 33%, transparent 52%), linear-gradient(#ffe5ac, #efb25f);
   box-shadow: inset 0 0 0 2px #fbd492, inset 0 0 0 3px #935a27, 0 2px #8d5428, 0 4px 24px #ef905527;
 }
+/* 過吸いの手前だけ、飾りの代わりに「−」と実際の葉を添える。 */
+.vtc-pull-actions .leaf-risk[data-test="vt-pull-stop"]::before,
+.vtc-pull-actions .leaf-risk[data-test="vt-pull-stop"]::after { content: none; }
+.vtc-pull-actions .leaf-risk .vtc-pull-label {
+  display: inline-flex; align-items: center; gap: .35em;
+}
+.vtc-pull-actions .leaf-risk .vtc-pull-label::after {
+  content: "−"; color: #701325; border: 1px solid #862332; background: #fff3d5 url("../img/ui/making/ui_mockup_flavor_leaf.webp") right .22em center / 1em 1em no-repeat;
+  padding: .12em 1.35em .12em .24em; border-radius: 1em; font: 700 max(12px, 1.62 * var(--u))/1.1 var(--font); letter-spacing: 0;
+}
 .vtc-pull-actions [data-test="vt-pull-stop"]:disabled { opacity: .55; }
 .vtc-pull-actions [data-test="vt-pull-stop"]::before,
 .vtc-pull-actions [data-test="vt-pull-stop"]::after {

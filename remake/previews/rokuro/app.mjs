@@ -11,7 +11,7 @@
 //       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは初級
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
-import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, autoPedal,
+import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, shapeMovedEnough, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
 import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
 import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART, prepareRenderArt } from './render.mjs';
@@ -505,7 +505,11 @@ function updateUI() {
     else if (input.press) word = centerRelease ? '離す' : '押したまま';
     else word = s.pressure > cue.press ? '待つ' : '押す';
   }
-  if (shape) word = easy ? `形を選ぶ　${shape.label} ${shape.capacity}g` : `${shape.label} ${shape.capacity}g・離して決定`;
+  if (shape) {
+    const piece = `${shape.label} ${shape.capacity}g`;
+    const action = s.shapeGrab && shapeMovedEnough(s) ? '離して決定' : '左右に動かす';
+    word = easy ? `形を選ぶ　${piece}` : `${piece}・${action}`;
+  }
   if (s.step === 'cut' && s.speed > SPEED_BANDS.cut[1] + 0.02) word = '止めてから';
   if (easy && !(s.needRelease && input.press)) {
     if (s.step === 'center') word = input.press ? 'そのまま' : '押さえる';
@@ -749,9 +753,13 @@ function liftHand(event) {
   if (event.pointerId !== hand?.id) return;
   if (event.type !== 'pointerup') return releaseControls();
   positionHand(event);
-  if (canTouch() && s.step === 'cut' && hand.stage === 'cut' && (!hand.direct || hand.cut < 0.04 || input.press)) {
-    input.press = true;
-    handle(step(s, 0, input));
+  if (canTouch() && s.step === 'cut' && hand.stage === 'cut' && !s.cutQueued) {
+    if (!hand.direct || hand.cut < 0.04 || input.press) {
+      input.press = true;
+      handle(step(s, 0, input));
+    } else {
+      pop('もう少し長く横に引こう', true);
+    }
   }
   input.squeeze = input.dig = null;
   hand = null;
