@@ -523,12 +523,12 @@
       "dialogue_id": "bond_after_tsumugi_1",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。一本目は締めくくりで受け取った素焼き（いつも彼女に出していた一台・suyaki_tsumugi）を持ってきて、はじめの配合で彼女に出す。持っている時だけ。色は彼女の受け取り方（character_profiles）。",
       "lines": [
-        {"speaker": "", "face": "", "text": "いつもの席で、つむぎがラベンダーを頼んだ。"},
+        {"speaker": "", "face": "", "text": "いつもの席で、つむぎがローズを頼んだ。"},
         {"speaker": "hajime", "face": "normal", "text": "今日は、あの素焼きを持ってきたんだ。それで作ってもいいかな"},
         {"speaker": "tsumugi", "face": "surprise", "text": "……私が、渡した"},
-        {"speaker": "hajime", "face": "smile", "text": "うん。家では、ラベンダーに柑橘を少し足してる。その一台"},
+        {"speaker": "hajime", "face": "smile", "text": "うん。家では、ローズに柑橘を少し足してる。その一台"},
         {"speaker": "", "face": "", "text": "スミさんにカウンターを借りて、飴色の素焼きに葉を詰める。"},
-        {"speaker": "", "face": "", "text": "炭を置くと、ラベンダーの奥から、柑橘が小さく顔を出した。"},
+        {"speaker": "", "face": "", "text": "炭を置くと、ローズの奥から、柑橘が小さく顔を出した。"},
         {"speaker": "tsumugi", "face": "normal", "text": "……同じ素焼きなのに、知らない色がします"},
         {"speaker": "tsumugi", "face": "smile", "text": "……はじめさんの家の色、ですね。少し、明るい"},
         {"speaker": "hajime", "face": "surprise", "text": "家の色、あるんだ"},
@@ -537,15 +537,15 @@
     },
     {
       "dialogue_id": "bond_after_tsumugi_2",
-      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。葉の耳と煙の尾の猫の新しい一匹に、はじめが名前を付ける。",
+      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。tonari の客として。何枚も描いた同じ猫。はじめが寝方の違いに気づく。",
       "lines": [
-        {"speaker": "", "face": "", "text": "つむぎのタブレットに、葉の耳と煙の尾の猫が、また一匹増えていた。"},
-        {"speaker": "tsumugi", "face": "normal", "text": "……この子、まだ名前がないんです。はじめさんが、付けてくれませんか"},
-        {"speaker": "hajime", "face": "normal", "text": "俺が？ ……じゃあ、「けむり」"},
-        {"speaker": "tsumugi", "face": "surprise", "text": "……そのまま、ですね"},
-        {"speaker": "hajime", "face": "smile", "text": "そのままが、いちばん呼びやすいかなって"},
-        {"speaker": "", "face": "", "text": "つむぎは少し考えてから、絵の隅に小さく「けむり」と書き足した。"},
-        {"speaker": "tsumugi", "face": "smile", "text": "……呼んだら、振り向きそうです"}
+        {"speaker": "", "face": "", "text": "つむぎのタブレットに、窓辺で眠る猫の絵がずらりと並んでいた。"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……前足が両方出てる絵、探してみてください"},
+        {"speaker": "hajime", "face": "normal", "text": "これかな。伸びをしてるやつ"},
+        {"speaker": "tsumugi", "face": "surprise", "text": "……一回で、当たった"},
+        {"speaker": "hajime", "face": "smile", "text": "いつも片方、顔の下にしまってるもんね"},
+        {"speaker": "", "face": "", "text": "つむぎが画面を引き寄せた。口元が、少し緩んだ。"},
+        {"speaker": "tsumugi", "face": "smile", "text": "……もう一枚、あります。探しますか？"}
       ]
     },
     {
