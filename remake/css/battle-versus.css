@@ -220,7 +220,7 @@
   0%, 91% { background-color: color-mix(in srgb, var(--tint) 22%, #0b0b16); }
 }
 @keyframes vs-insignia {
-  0%, 93% { opacity: 1; }
+  0%, 97% { opacity: 1; }
 }
 @keyframes vs-impress {
   from { scale: 1.24; }
@@ -327,12 +327,12 @@
 .vs-type img { width: 100%; display: block; }
 .battle-vs[data-count="4"] .vs-type { width: min(54cqw, 27cqh); }
 
-/* 煙の切れ目で紋章が開き、最後の和音で顔と文字が揃う。 */
-.battle-vs:not([data-mode="still"]) .vs-plane::after { animation: vs-show .16s calc(var(--impact) - .16s) backwards; }
-.battle-vs:not([data-mode="still"]) .vs-head { animation: vs-show .15s calc(var(--impact) - .15s) ease-out backwards; }
-.battle-vs[data-mode="full"] .vs-head { animation: vs-resolve .3s calc(var(--impact) - .16s) ease-out backwards; }
+/* 最後の一打で顔とVSが浮き出るよう、フェードの中ほどを打点に合わせる。 */
+.battle-vs:not([data-mode="still"]) .vs-plane::after { animation: vs-show .16s calc(var(--impact) - .05s) backwards; }
+.battle-vs:not([data-mode="still"]) .vs-head { animation: vs-show .15s calc(var(--impact) - .05s) ease-out backwards; }
+.battle-vs[data-mode="full"] .vs-head { animation: vs-resolve .25s calc(var(--impact) - .05s) ease-out backwards; }
 .battle-vs:not([data-mode="still"]) .vs-caption { animation: vs-show .22s calc(var(--impact) - .05s) ease-out backwards; }
-.battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .25s calc(var(--impact) - .19s) ease-out backwards; }
+.battle-vs:not([data-mode="still"]) .vs-type { animation: vs-show .25s calc(var(--impact) - .08s) ease-out backwards; }
 .battle-vs:not([data-mode="still"])::after {
   content: ""; position: absolute; inset: 0; z-index: 8; background: #000;
   animation: vs-show .4s var(--exit) ease-out backwards;
@@ -342,7 +342,7 @@
 /* 個人紋の揃っていない組み合わせでは背景を幕で覆って中央の共通紋を見せる。 */
 .battle-vs[data-emblems="common"]:not([data-mode="still"])::before {
   content: ""; position: absolute; inset: 0; z-index: 1; background: #100f16;
-  animation: vs-snap .24s calc(var(--impact) - .24s) forwards;
+  animation: vs-snap .24s calc(var(--impact) - .12s) forwards;
 }
 .battle-vs[data-emblems="common"] .vs-call { top: 77%; }
 .battle-vs[data-emblems="common"] .vs-emblem { --seat: 1.84; --seat-opacity: 1; }
@@ -388,7 +388,7 @@
   inset: 0; z-index: 6; opacity: 0;
   clip-path: polygon(0 58%, 60% 46%, 47% 50%, 100% 42%, 40% 54%, 51% 50%);
   background: #fff;
-  animation: vs-flux .36s calc(var(--gate) - .08s), vs-flux .32s calc(var(--impact) - .17s);
+  animation: vs-flux .36s calc(var(--gate) - .08s), vs-flux .32s calc(var(--impact) - .06s);
 }
 @keyframes vs-turn { from { rotate: -64deg; } to { rotate: 0deg; } }
 @keyframes vs-seat {

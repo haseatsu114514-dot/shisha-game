@@ -226,6 +226,20 @@
    "blob": "00efbbc1604a7e3d45b3f6a678ddad4d4e160fe4",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
+  "bg_ch2_kumicho_landing.png": {
+   "place": "ch2_kumicho_landing",
+   "time": "",
+   "weather": "",
+   "size": [
+    1672,
+    941
+   ],
+   "luma": 108,
+   "blob": "3eda90dcb8cf082e912aa002d6146f5beb5073c9",
+   "accepted": "侠煙堂の店先。生成原寸1672×941で採用。",
+   "prompt": "画像生成。柚ヶ谷の路地に面した雑居ビル2階の共用廊下。左に手すりと外階段、向かいのビルの窓。右に金の縁取りの紺の暖簾、木の扉、鉢植えと隣室のドア。午後の外光。人物・文字なし。",
+   "note": "ch2_city_kumicho の挨拶で表示。暖簾の内側の配達と店内の会話には bg_ch2_kumicho_entry.webp を使う。"
+  },
   "bg_ch2_rei_entry.webp": {
    "place": "ch2_rei_entry",
    "time": "",
@@ -1574,10 +1588,10 @@
     1800
    ],
    "luma": 143,
-   "blob": "f926f03300ac2576c12c1dc318c4fdbffbeac659",
+   "blob": "95005dd335b45d149450a07c2d2756ad7cd1f82b",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した昼景。3200×3200から縮小し、ゲーム用はWebP品質89。",
-   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は大通りを一本入った路地の煙草屋。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、紺の暖簾が掛かる外廊下へ上がる。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_map_tall_night.webp": {
    "place": "widehanga_map_tall",
@@ -1588,10 +1602,10 @@
     1800
    ],
    "luma": 65,
-   "blob": "30dec0a6f21f8ed11a14c54a64215e83dc3b79d2",
+   "blob": "db64a96fb5ec0e3963047c99742c0c97d400b26c",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。縦画面用の正方形地図（1800×1800）。",
    "prompt": "asset_sources/japan-city-maps/ の描画原稿。直線の道路、横断歩道、建物を共通の座標から投影した夜景。3200×3200から縮小し、ゲーム用はWebP品質95。",
-   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は大通りを一本入った路地の煙草屋。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "駅裏に銭湯とTRPGバー。駅前の歩道橋の先に県大会ホールとC.STATIONが入るビル。侠煙堂は路地の雑居ビル2階。1階の別店舗脇の外階段から、紺の暖簾が掛かる外廊下へ上がる。昼夜で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",

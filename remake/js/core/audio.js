@@ -226,7 +226,7 @@ function warmSe() {
   }).finally(() => { seWarm = null; });
 }
 
-export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, destination = seBus } = {}) {
+export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 0, at, destination = seBus } = {}) {
   if (!seEnabled() || (uiSilences && isUiSe(file)) || !seBuffers.has(file)) return null;
   const source = ctx.createBufferSource(), output = ctx.createGain();
   const level = RECORDED_SE_GAIN[file] ?? 1;
@@ -245,7 +245,7 @@ export function recordedVoice(file, { gain = 1, rate = 1, loop = false, delay = 
   } };
   seVoices.add(voice);
   source.onended = () => { seVoices.delete(voice); source.disconnect(); output.disconnect(); };
-  source.start(delay > 0 ? ctx.currentTime + delay : 0);
+  source.start(at ?? (delay > 0 ? ctx.currentTime + delay : 0));
   return voice;
 }
 
@@ -1795,14 +1795,14 @@ function playVersusScore(file) {
   // メディア要素の volume を変えられない端末でも元の曲を重ねない。
   let release;
   const timer = setTimeout(() => { release = silenceBgm(); }, 85);
-  source.start();
+  const startedAt = ctx.currentTime;
+  source.start(startedAt);
   const score = {
-    output,
+    output, startedAt,
     // コール中だけ専用曲を絞る。設定音量やスキップのフェードとは別に扱う。
-    duck(seconds) {
-      const now = ctx.currentTime;
-      music.gain.setTargetAtTime(.46, now, .025);
-      music.gain.setTargetAtTime(1, now + seconds, .10);
+    duck(at, seconds, level) {
+      music.gain.setTargetAtTime(level, at, .025);
+      music.gain.setTargetAtTime(1, at + seconds, .09);
     },
     stop() {
       if (versusScore !== score) return;
@@ -1862,67 +1862,99 @@ export function createEntryCalls(ids) {
   };
 }
 
-// 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
-export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
-  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
-  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
+const BATTLE_START = ["battle", "start"].map(callFile);
+
+// 四人の名前は個別入場で呼び終えているので、冒頭では大会名を読む。
+function versusIntro(chapter, { duel, rushOnly }) {
+  if (duel) return [duel[0], "versus", duel[1]].map(callFile);
+  return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
+}
+
+// 選手の名乗りの間に、その試合で使う一曲と効果音・コールだけを先読み。
+export function preloadVersusAudio(chapter, options = {}) {
+  const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = [];
+  if (seEnabled() && !rotateHeld) {
+    const intro = versusIntro(chapter, options);
+    files.push(...cues.map(versusFile));
+    if (intro.length) files.push(...intro, ...BATTLE_START);
+  }
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {}) {
+export function createVersusAudio(chapter, options = {}) {
   const voices = [], winds = [];
-  let closed = false, arcIndex = 0, score;
+  let closed = false, announced = false, arcIndex = 0, score, startedAt;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  const calls = duel && [duel[0], "versus", duel[1]].map(callFile);
-  const ready = versusReady(Promise.all([
-    preloadVersusAudio(chapter, { rushOnly }),
-    ...(calls && active() ? calls.map(loadSeBuffer) : []),
-  ]), 600);
+  const intro = versusIntro(chapter, options);
+  const ready = versusReady(preloadVersusAudio(chapter, options), 600);
 
-  function pan(from, to, seconds) {
+  function pan(from, to, seconds, at = ctx.currentTime) {
     const panner = ctx.createStereoPanner?.();
     if (!panner) return seBus;
-    panner.pan.setValueAtTime(from, ctx.currentTime);
-    panner.pan.linearRampToValueAtTime(to, ctx.currentTime + seconds);
+    panner.pan.setValueAtTime(from, at);
+    panner.pan.linearRampToValueAtTime(to, at + seconds);
     panner.connect(seBus);
     return panner;
   }
-  function play(path, gain, rate = 1, destination = seBus, delay = 0) {
+  function play(path, gain, rate = 1, destination = seBus, at) {
     if (score && score === versusScore) gain *= versusHeadroom();
-    const voice = recordedVoice(path, { gain, rate, destination, delay });
+    const voice = recordedVoice(path, { gain, rate, destination, at });
     if (voice) voices.push(voice);
     return voice;
   }
   return {
     ready,
     start() {
-      if (closed || score) return;
+      if (closed || startedAt != null) return;
       score = playVersusScore(versusMusic(chapter));
-      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
+      startedAt = score?.startedAt ?? ctx?.currentTime ?? 0;
+      if (!options.rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
-    announce() {
-      if (!active() || !calls?.every(file => seBuffers.has(file))) return;
-      // 顔の寄りから2拍半でVS、さらに2拍で相手。時計は専用曲と同じAudioContext。
-      score?.duck(1.8 + seBuffers.get(calls[2]).duration - .2);
-      play(calls[0], 1);
-      play(calls[1], .84, 1, seBus, 1);
-      play(calls[2], 1, 1, seBus, 1.8);
+    announce(impact = 5.8) {
+      if (announced || startedAt == null || !active() || !intro.length) return false;
+      if (!intro.every(file => seBuffers.has(file))) return false;
+      // 1秒の主旋律から、顔のアップで二人を2拍ごとに呼ぶ。
+      const first = Math.max(ctx.currentTime, startedAt + 1);
+      const interval = .8;
+      const tail = options.duel ? .2 : .42;
+      const seconds = (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail;
+      const battle = startedAt + impact - 1.36;
+      // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
+      const fits = first + seconds <= battle;
+      if (fits || !options.duel) {
+        score?.duck(first, seconds, options.duel ? .68 : .6);
+        intro.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + interval * i));
+        announced = true;
+      }
+
+      // Battle の強勢を4.6秒、Start の母音を立ち絵が現れる最後の一打に合わせる。
+      if ((fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
+        const times = [battle, startedAt + impact - .2];
+        BATTLE_START.forEach((file, i) => {
+          score?.duck(times[i], seBuffers.get(file).duration - .42, .6);
+          play(file, 1, 1, seBus, times[i]);
+        });
+        announced = true;
+      }
+      return announced;
     },
     crest() {
       if (!active() || !chapter) return;
       if (!play(versusFile("crest"), .56)) play(INTRO_DRUM, .68, 1.1);
     },
-    entrance(index) {
+    entrance(index, offset = 0) {
       if (!active()) return;
       const side = index % 2 ? 1 : -1, rate = .95 + index * .09;
-      const destination = pan(side * .78, 0, .2 / rate);
-      if (play(versusFile("rush"), .32, rate, destination)) return;
-      play(INTRO_AIR, .37, rate, destination);
-      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination }));
+      const at = Math.max(ctx.currentTime, (startedAt ?? 0) + offset);
+      const destination = pan(side * .78, 0, .2 / rate, at);
+      if (play(versusFile("rush"), .32, rate, destination, at)) return;
+      play(INTRO_AIR, .37, rate, destination, at);
+      winds.push(noise({ filter: 950 * rate, sweepTo: 240, dur: .26 / rate, vol: .30, destination, delay: at - ctx.currentTime }));
     },
     clash() {
       if (!active() || play(versusFile("impact"), .72)) return;
