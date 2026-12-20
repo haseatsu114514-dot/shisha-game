@@ -783,3 +783,30 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
     .rf-banner::before { inset: 30% 0 0; }
   }
 }
+
+/* 店先の一票。店番の丸い客札は、審査員の全身画を使う舞台とは別の構図で見せる。 */
+.judge-ballot[data-test="rival-ballots"] {
+  width: min(100vw, 62dvh, 560px);
+  --venue: linear-gradient(135deg, #351e42, #140c24);
+}
+[data-test="rival-ballots"] .ballot-hero .ballot-bust {
+  display: grid; place-items: center; padding-bottom: min(60px, 16%); box-sizing: border-box;
+}
+[data-test="rival-ballots"] .ballot-bust img {
+  position: static; width: min(60%, 56cqh); aspect-ratio: 1; height: auto; object-fit: cover; border-radius: 50%;
+  border: 2px solid var(--ink-accent); background: #191025;
+  box-shadow: 0 0 calc(3 * var(--u)) #130d21, 0 0 var(--u) var(--ink-accent);
+}
+[data-test="rival-ballots"] .ballot-hero::after { background: linear-gradient(0deg, #120c1d, transparent 30%); }
+[data-test="rival-ballots"] .ballot-crown { display: none; }
+[data-test="rival-ballots"] .ballot-contestant-name {
+  grid-column: 2; grid-row: 1; min-width: 0; align-self: start; padding-right: 2.2em;
+  line-height: 1.35; font-size: max(12px, calc(1.38 * var(--u))); font-weight: 700;
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+[data-test="rival-ballots"] .ballot-score::after {
+  content: "票"; margin-left: .12em; font-size: .52em; font-family: var(--font); font-style: normal;
+}
+[data-test="rival-ballots"] .ballot-name small { font-size: max(11px, calc(1.4 * var(--u))); }
+[data-test="rival-ballots"] .ballot-glass p { font-size: max(15px, calc(1.8 * var(--u))); }
+[data-test="rival-ballots"] .ballot-next { font-size: max(15px, calc(1.85 * var(--u))); }

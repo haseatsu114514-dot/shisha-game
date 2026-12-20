@@ -1340,6 +1340,9 @@ await suite(suiteName, async (runCheck) => {
     await poster.waitFor();
     assert.equal(await poster.locator("h2").innerText(), "なる");
     assert.match(await poster.innerText(), /KEMURIYA/);
+    assert.match(await poster.innerText(), /常連3人　甘い香り・軽さ・熱調整/);
+    assert.match(await poster.innerText(), /票が多い方の勝ち。同票は決選。/);
+    assert.doesNotMatch(await poster.innerText(), /勝利ライン|[0-9]点/);
     assert.match(await poster.innerText(), /次の章/);
     await poster.locator("img").evaluate(image => image.decode());
     const motif = await poster.locator(".vt-duel-motif").evaluate(async node => {
@@ -1376,16 +1379,38 @@ await suite(suiteName, async (runCheck) => {
       await page.evaluate(async skill => {
         (await import("./js/craft/session.js")).craftTest.auto = skill;
         (await import("./js/vn/engine.js")).vnTest.turbo = true;
+        // 制作の自動入力はそのまま、勝者発表と投票は実際の画面を操作する。
+        if (skill === "good") Object.assign(window.__remake, { craftTest: {}, vnTest: {} });
       }, skill);
       await duel.tap();
       await waitScene(page, "craft");
+      if (skill === "good") {
+        const wheel = page.locator('.rf[data-kind="duel"][data-reveal="winner"]');
+        await wheel.waitFor({ timeout: 90000 });
+        assert.equal(await wheel.getAttribute("data-winner"), "hajime");
+        await wheel.tap();
+        const votes = page.locator(t("rival-ballots"));
+        await votes.waitFor();
+        assert.equal(await votes.locator(".ballot-progress li").count(), 3);
+        for (let i = 0; i < 3; i++) {
+          const next = votes.locator(".ballot-next");
+          await page.waitForFunction(() => document.querySelector('[data-test="rival-ballots"] .ballot-next')?.dataset.kind !== "vote");
+          await votes.locator(".ballot-hero img").evaluate(img => img.decode());
+          assert.equal(await votes.getAttribute("data-judge"), await votes.locator(".ballot-progress li").nth(i).getAttribute("data-judge"));
+          if (i === 2) assert(Number(await votes.locator(".ballot-lane.me .ballot-score").textContent()) >= 2);
+          await next.tap();
+        }
+        await votes.waitFor({ state: "detached" });
+      }
       await waitScene(page, "map", 90000);
       assert.deepEqual(await progress(), before);
       const outcome = await page.evaluate(async () => {
-        const { state } = await import("./js/core/state.js");
-        return [state.flags._battle_wins?.naru, state.flags._battle_chapter_wins?.naru];
+        const { state, peekInterruptedSaveEntry, peekSave } = await import("./js/core/state.js");
+        const saved = peekInterruptedSaveEntry()?.data ?? peekSave();
+        return [state, saved].map(s => [s.flags._battle_wins?.naru, s.flags._battle_chapter_wins?.naru]);
       });
-      assert.deepEqual(outcome, skill === "good" ? [true, 1] : [undefined, undefined]);
+      const expected = skill === "good" ? [true, 1] : [undefined, undefined];
+      assert.deepEqual(outcome, [expected, expected], "戦績と章内の勝利を画面とセーブの両方で確認");
     }
   }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&battle=1&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
