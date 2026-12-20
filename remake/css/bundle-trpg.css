@@ -3249,10 +3249,10 @@ html:root .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-di
 /* スマホ軽量化（data-density="phone" の時だけ。PC の見た目は変えない）:
    iPhone では演出の山場で描画が限界を超えてページごと落ちることがあるため、一番重い描画だけを軽い形に置き換える。
    ・ファンブルの全面 backdrop-filter（画面全体の再描画）を外す。地の色づけは残る。
-   ・回る光の筋（1900px 四方の層＋合成モード）は層を小さくし、通常合成にする。
+   ・後光は小さな層で通常合成にする。判定時の拡大とフェードは残し、マスク付きの層の連続回転を止める。
    ・ダイスの光の影は、ぼかしの重ねがけを1本にまとめる。回転中の立体ダイスは影フィルターを外す（床の楕円が影）。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show[data-tone="fumble"] .trpg-rs-tint { backdrop-filter: none; -webkit-backdrop-filter: none; }
-html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 920px; height: 920px; margin: -460px 0 0 -460px; mix-blend-mode: normal; }
+html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 920px; height: 920px; margin: -460px 0 0 -460px; mix-blend-mode: normal; animation-name: none; }
 /* 回転中の Canvas に drop-shadow を掛けると、毎フレーム影のぼかしを作り直して止まる。
    床の楕円（.trpg-rs-shadow）が影を担う。止まったあとの1枚だけ、従来の影を残す。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-die[data-render="3d"]:not([data-state="rest"]) .trpg-rs-d3 { filter: none; }
