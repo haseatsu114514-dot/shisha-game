@@ -671,6 +671,20 @@ export function createSheetMirror(shell) {
   body.addEventListener("click", event => {
     if (kind === "menu") reveal = event.target.closest('.rs-btn:is(.s-dm-btn, .s-dm-person, .s-dm-row)[aria-expanded="false"]');
   }, true);
+  // 縦の手帳では押した欄がその場で開く。同期を待たず、同じタップで説明まで見せる。
+  body.addEventListener("click", () => { if (live?.verticalMenu) revealDetail(); });
+  function revealDetail() {
+    if (reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
+      const area = body.getBoundingClientRect();
+      const { top } = reveal.getBoundingClientRect();
+      // 能力の説明だけは同じ一覧の次の行に出る。
+      const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
+      const { bottom } = detail.getBoundingClientRect();
+      if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
+      else if (top < area.top) body.scrollTop += top - area.top;
+    }
+    reveal = null;
+  }
 
   /** 縦長のシートは上画面の上端から下画面の下端まで。MENU は下画面だけ。 */
   function place(tall) {
@@ -728,6 +742,7 @@ export function createSheetMirror(shell) {
     const node = (selector) => root.querySelector(selector);
     const src = (n, whole = false) => (n ? [{ node: n, whole }] : []);
     if (sheet.kind === "menu") {
+      if (root.verticalMenu) return root.verticalMenu;
       const tabs = [...root.querySelectorAll(".dm-tab")];
       const panel = node(".dm-panel");
       const picker = panel?.querySelector(".dm-loadout-picker");
@@ -881,22 +896,17 @@ export function createSheetMirror(shell) {
     if (due && (!pressing || performance.now() - pressAt > 1200)) {
       drawn = version;
       render(parts, { fresh, stick: !!parts.stick });
-      if (fresh && kind === "menu") {
+      if (fresh && sheet.root.verticalMenu) {
+        body.scrollTop = parts.scroll || 0;
+        parts.restoreFocus?.(body);
+      } else if (fresh && kind === "menu") {
         const panel = sheet.root.querySelector(".dm-panel");
         body.scrollTop = Number(panel?.dataset.portraitScroll) || 0;
         const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
         if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
       }
-      if (!fresh && reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
-        const area = body.getBoundingClientRect();
-        const { top } = reveal.getBoundingClientRect();
-        // 能力の説明だけは同じ一覧の次の行に出る。
-        const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
-        const { bottom } = detail.getBoundingClientRect();
-        if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
-        else if (top < area.top) body.scrollTop += top - area.top;
-      }
-      reveal = null;
+      if (fresh) reveal = null;
+      else revealDetail();
       live = sheet.root;
       identity = parts.identity;
     }
