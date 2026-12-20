@@ -921,8 +921,6 @@ export function trapModalTab(event, box) {
   }
 }
 
-// 縦の外枠が専用の縦の画面で写す小窓（寝る前の家シーシャ・looks/vertical/home.js）。本編の部品を作って渡す。
-const OWN_VERTICAL_DIALOGS = ["home-shisha-dialog"];
 /** 本文の文字列に、選択肢の画面へ縮めない部品（読み物・入力欄・絵）があるか。絵を読み込まないよう template で調べる。 */
 function richBody(html) {
   if (!html.includes("<")) return false;
@@ -948,7 +946,6 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     const plain = typeof body === "string" && !richBody(body);
     const renderLead = typeof verticalLead === "function" ? verticalLead : null;
     const direct = portraitOnly() && !verticalSheet && (plain || renderLead || typeof verticalLead === "string")
-      && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
     const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
     const confirm = o => {
@@ -996,9 +993,10 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, verticalIcon: o.verticalIcon, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
-    if (sheet) {
+    // 家シーシャの専用画面は、検査用に本編のボタンを残す時も同じデータで描く。
+    if (sheet || verticalSheet?.home) {
       box.dataset.verticalSheet = "modal";
-      box.verticalSheet = { ...sheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
+      box.verticalSheet = { ...verticalSheet, title, actions: options.map(o => ({ label: o.label, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })) };
     }
     const buttons = [...box.querySelectorAll(".modal-actions button")];
     const primary = options.find(o => !o.disabled && o.primary) || options.find(o => !o.disabled) || options[0];
