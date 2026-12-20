@@ -13,7 +13,7 @@ const strip = source => source
   .replace(/^import .*;\s*$/gm, "")
   .replace(/^export\s*\{[^}]*\};\s*$/gm, "")
   .replace(/^export /gm, "");
-const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, growthLessons, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock, growth] = await Promise.all([
+const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets, equipment, kujiReveal, flavorMastery, growthStarter, growthLessons, legacyCastSave, chapterSave, mintoCheki, motionFrame, rules, rigPick, coalStock, growth, ramune] = await Promise.all([
   read("../js/daily/kuji.js"), read("../js/core/state.js"), read("../js/core/util.js"),
   read("../js/core/stats.js"), read("../../data/kuji.json"), read("../js/core/travel-budget.js"),
   read("../js/core/gallery-progress.js"), read("../js/daily/kuji-tickets.js"), read("../../data/equipment.json"),
@@ -27,7 +27,7 @@ const [kuji, core, util, stats, data, travelBudget, galleryProgress, kujiTickets
   read("../js/core/rules.js"), // くじ券の決まり（GCH25: どのくじにも1枚500円分・上限）は本物を使う
   read("../js/core/home-rig-pick.js"),
   read("../js/core/coal-stock.js"), // 炭の在庫（COAL01）: くじの炭の箱は在庫に加わる。始めの在庫は state.js が作る
-  read("../js/core/growth.js"),
+  read("../js/core/growth.js"), read("../js/core/ramune.js"),
 ]);
 const { meta, grades } = JSON.parse(data);
 const growthFn = name => {
@@ -87,6 +87,7 @@ function addFlavorStock(id, grams) {
   if (!state.flavors.includes(id)) state.flavors.push(id);
 }
 ${strip(coalStock)}
+${strip(ramune)}
 // 初回特典は実際の受取判定を使う。上限・レベルアップと周回の検査は growth_levelup.mjs。
 const MAX_LEVEL = 99, BOARD_TOTAL = 222, growthEnabled = () => true;
 const ensureGrowth = () => state.growth ||= { level:1, xp:0, earned:0, hidane:{any:0}, rewards:{} };
@@ -324,6 +325,7 @@ try {
     await run("K.reenter(); K.click(); K.burst();");
     const bought = await run("K.snapshot()");
     assert.equal(bought.state.money, before.state.money - grades[grade].price, `${grade}: one debit`);
+    assert.deepEqual(bought.state.ramuneStock, {}, "本店500円と柚ヶ谷のS賞にラムネは付かない");
     assert.equal(bought.state.shishaShopSpend, before.state.shishaShopSpend, `${grade}: くじの代金はシーシャ店の支出に含めない`);
     assert.equal(bought.state.kuji[grade].drawn,1,`${grade}: one ticket`);
     assert.equal(bought.saves,1); assert.equal(bought.moneyEvents,1); assert.equal(bought.overlays,1);
@@ -653,6 +655,8 @@ try {
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g20000.drawn, 1, "1回だけ引いた");
     assert(used.state.owned.includes("stand_custom_melty"), "S賞の限定の台が持ち物に入る");
+    assert.deepEqual(used.state.ramuneStock, { totemo_sugoi_ramune: 1 }, "初回はくじ券で引いても1個");
+    assert.equal(used.state.flags._kuji_s_ramune.g20000, true);
     assert.equal(used.saves, 1); assert.equal(used.moneyEvents, 0); assert.equal(used.overlays, 1);
     await run("K.finish()");
     const done = await run("K.snapshot()");
@@ -669,6 +673,7 @@ try {
     const dupe = await run("K.snapshot()");
     assert.equal(dupe.state.money, before.state.money - 20000, "1回20,000円だけ払い、買い取りのお金は無い");
     assert.equal(dupe.state.kujiTickets, 40);
+    assert.deepEqual(dupe.state.ramuneStock, { totemo_sugoi_ramune: 1 }, "初めてのS賞が重複なら補償と初回特典の両方");
     assert.equal(dupe.state.owned.filter(id => id === "stand_custom_melty").length, 1);
     assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので、くじ券を40枚受け取った/, "結果のカードにくじ券と出す");
     await run("K.finish()");
@@ -679,7 +684,8 @@ try {
     assert.equal(second.state.money, dupe.state.money);
     assert.equal(second.state.kuji.g20000.drawn, 2);
     assert(second.state.owned.includes("stand_custom_tosu"));
-    await run("K.finish()");
+    assert.deepEqual(second.state.ramuneStock, dupe.state.ramuneStock);
+    assert.doesNotMatch(await run("K.finish()"), /ラムネ/);
     assert.deepEqual((await run("K.load()")).state, second.state, "くじ券と箱の状態は SAVE/LOAD で残る");
   }
   {
@@ -692,7 +698,10 @@ try {
     assert.equal(used.state.money, before.state.money, "お金は使わない");
     assert.equal(used.state.kuji.g20000.drawn, 3);
     assert.equal(used.saves, 1, "くじ券とすべての景品を、演出の前にまとめて1回保存（#4767）");
-    assert.equal((await run("K.batchResults()")).length, 3);
+    const firstThree = await run("K.batchResults()");
+    assert.equal(firstThree.length, 3);
+    assert.deepEqual(firstThree.map(t => t.includes("とてもすごいラムネ")), [true, false, false]);
+    assert.deepEqual(used.state.ramuneStock, { totemo_sugoi_ramune: 1 }, "限定台3種が同時に出ても1個だけ");
     await run("K.finishBatch()");
     assert.equal(await run("K.ticketText()"), "5枚・くじ券で1回40枚使う", "1回分に足りなければ回数は1回に戻る");
     assert.equal(await run("K.ticketDisabled()"), true, "1回分に足りなければ押せない");
@@ -747,6 +756,23 @@ try {
     assert.equal(after.money, before.state.money - grades[grade].price);
   }
   console.log("PASS Tokyo and Dubai C: flavor granted once without ramune or growth bonuses");
+  // 通常の上位2店の初S賞は、再読込と補充を挟んでも受け取り済み。
+  for (const grade of ["g5000", "g10000"]) {
+    await run(`K.prepare({grade:'${grade}',money:150000}); K.batch('${grade}',2)`);
+    assert.match((await run("K.batchResults()"))[0], /すごいラムネ/);
+    const first = (await run("K.finishBatch(); K.load()")).state;
+    assert.deepEqual(first.ramuneStock, { sugoi_ramune: 1 });
+    assert.equal(first.flags._kuji_s_ramune[grade], true);
+    await run(`K.finishBox('${grade}')`);
+    await run(`K.refill(); state.kuji.${grade}.order.sort((a,b)=>a-b); K.batch('${grade}',2)`);
+    const results = await run("K.batchResults()");
+    assert.match(results[0], /S賞/);
+    assert.doesNotMatch(results.join(" "), /ラムネ/);
+    const again = (await run("K.finishBatch(); K.load()")).state;
+    assert.equal(again.kuji[grade].rotation, 1);
+    assert.deepEqual(again.ramuneStock, first.ramuneStock);
+  }
+  console.log("PASS first S: limited three-in-one, normal high tiers, ticket, duplicate, reload and refill");
   // 各店で残り2玉を買い切り、2日後は同じ空箱、3日後に次の箱。入れ替えを2回繰り返す。
   const bPrizes = box => box.prizes.filter(p => p.rank === "B");
   for (const [id, grade] of Object.entries(grades)) {

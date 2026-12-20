@@ -11,6 +11,7 @@ import { portraitOnly } from "../core/portrait-mode.js";
 import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
+import { RAMUNE, giveRamune } from "../core/ramune.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
@@ -216,7 +217,7 @@ function showLineup(g, box, initial) {
         }).join("・");
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
-      return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
+      return el(`div.kuji-catalog-item${list.length === 1 ? ".is-single" : ""}${rest[i] ? "" : ".is-out"}`, [
         el("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
         el("div.kuji-catalog-copy", [
           el(sheet ? "span.kuji-catalog-name" : "b.kuji-catalog-name", { text: p.name }),
@@ -231,6 +232,17 @@ function showLineup(g, box, initial) {
         ]),
       ]);
     });
+    const ramune = rank === "S" && RAMUNE[g.firstSRamune];
+    if (ramune) {
+      const received = state.flags._kuji_s_ramune?.[g.id];
+      items.unshift(el(`div.kuji-first-s${received ? ".is-claimed" : ""}`, [
+        el("img.kuji-ramune-art", { src: ramune.image, alt: "" }),
+        el("div.kuji-ramune-copy", [
+          el("b", { text: `S賞初回　${ramune.name} ×1` }),
+          el("small", { text: received ? "受け取り済み" : `体力が赤いときに使える。${ramune.effect}。` }),
+        ]),
+      ]));
+    }
     const bonus = rank === "B" && firstBOffer(g);
     if (bonus) {
       const status = bonus.received ? "受け取り済み" : [
@@ -419,6 +431,11 @@ function openKujiGuide({ g, box }) {
     lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
   }
   if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
+  const ramune = RAMUNE[g.firstSRamune];
+  if (ramune) {
+    const target = g.limited ? "限定台3種のうち、最初の1台" : "この店で初めて引いたS賞";
+    lines.push(paragraph(`${target}に「${ramune.name}」が1個付く。箱が補充されても、周回しても一度だけ。`));
+  }
   if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
@@ -574,9 +591,16 @@ function takeTicket(g, box, pay = "money") {
   }
   // 箱の控えには触らず、実際に受け取れた券の枚数だけ結果の札にも渡す。
   const item = withDupe(prize, grant(prize, price));
-  const shown = prize.bonusTickets
+  let shown = prize.bonusTickets
     ? { ...item, bonusReceived: grantKujiTickets(prize.bonusTickets, "kuji_bonus") }
     : item;
+  // 初回特典は台の所持とは別に記録する。限定台は3種類のうち最初の1台だけ。
+  const ramune = prize.rank === "S" && RAMUNE[g.firstSRamune];
+  if (ramune && !state.flags._kuji_s_ramune?.[g.id]) {
+    giveRamune(state, ramune.id);
+    (state.flags._kuji_s_ramune ??= {})[g.id] = true;
+    shown = { ...shown, firstSRamune: ramune.id };
+  }
   const extras = (last && box.lastOne ? [box.lastOne] : []).map((ex) => withDupe(ex, grant(ex, price)));
   if (last) {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);

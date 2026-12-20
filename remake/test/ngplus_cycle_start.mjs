@@ -380,6 +380,8 @@ growth.setGrowthPreview(false);
   const { KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } = await import("../js/core/rules.js");
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
+  cur.flags._kuji_s_ramune = { g10000: true, g20000: true };
+  cur.ramuneStock = { sugoi_ramune: 1 }; // 全回復のラムネは使用済み
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
   cur.equip.rig = "stand_custom";
   cur.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
@@ -387,6 +389,8 @@ growth.setGrowthPreview(false);
   const kujiPkg = buildCarryPackage(cur);
   const kujiNext = startNextCycle(kujiPkg, { fromCycle: 1 });
   assert.equal(kujiNext.kujiTickets, 6, "くじ券は持ち越す");
+  assert.deepEqual(kujiNext.flags._kuji_s_ramune, cur.flags._kuji_s_ramune, "限定台の箱をリセットしても初回特典は復活しない");
+  assert.deepEqual(kujiNext.ramuneStock, { sugoi_ramune: 1 }, "使い残したラムネだけを持ち越す");
   assert.equal(kujiNext.flags._sumi_rig_returned, true, "自分の台を引き継ぐと卓上台を借りない");
   assert.ok(kujiNext.owned.includes("stand_custom"), "店で買える特注台は従来どおり持ち越す");
   assert.equal(kujiNext.equip.rig, "stand_custom", "持ち越す台の装備は保つ");
@@ -405,7 +409,10 @@ growth.setGrowthPreview(false);
   assert.equal(saved.kujiTickets, 9);
   assert.ok(!saved.owned.some(id => KUJI_ONLY_EQUIPMENT.includes(id)) && !("g20000" in saved.kuji), "保存にも残らない");
   // 持ち物を持ち越さない選択なら、くじ券も0枚から
-  assert.equal(startNextCycle(kujiPkg, { fromCycle: 1, groups: { items: false } }).kujiTickets, 0);
+  const emptyBag = startNextCycle(kujiPkg, { fromCycle: 1, groups: { items: false } });
+  assert.equal(emptyBag.kujiTickets, 0);
+  assert.deepEqual(emptyBag.ramuneStock, {});
+  assert.deepEqual(emptyBag.flags._kuji_s_ramune, cur.flags._kuji_s_ramune, "持ち物を引き継がなくても初回特典は復活しない");
   // 壊れた枚数は0、上限より多い分は数えない
   for (const [raw, want] of [[-3, 0], [2.5, 0], ["4", 0], [1200, 1200], [5000, 5000], [KUJI_TICKET_HARD_MAX + 5000, KUJI_TICKET_HARD_MAX]]) {
     assert.equal(startNextCycle({ ...kujiPkg, kujiTickets: raw }, { fromCycle: 1 }).kujiTickets, want, `パッケージの枚数 ${raw}`);

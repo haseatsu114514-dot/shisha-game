@@ -249,10 +249,13 @@ t = setup();
 assert.equal(t.grant(kuji.grades.g10000.prizes.find(p => p.flavors)), null);
 assert.deepEqual(t.state.flavorStock, { lychee: 40, cardamom: 40, honey: 40, rose: 40 }, "ドバイのバザールセットは4種各40g");
 
-// 回復用のラムネは配達とアワードの報酬。補充できるくじには入れない。
+// ラムネは対象のくじごとに初めてS賞を引いたときの特典。補充される景品自体には付けない。
+const firstSRamune = { g5000: "sugoi_ramune", g10000: "sugoi_ramune", g20000: "totemo_sugoi_ramune" };
 for (const [id, g] of Object.entries(kuji.grades)) {
+  assert.equal(g.firstSRamune, firstSRamune[id], `${id}: 初回S賞のラムネ`);
   for (const p of [...g.prizes, ...g.extraB, g.lastOne]) {
-    assert.equal(p.ramuneId, undefined, `${id}: ${p.name} にラムネが付かない`);
+    assert.equal(p.ramuneId, undefined, `${id}: ${p.name} にラムネを固定しない`);
+    assert.equal(p.firstSRamune, undefined, `${id}: ${p.name} の定義に初回特典を入れない`);
     if (p.rank !== "C") continue;
     const ctx = setup();
     for (let n = 1; n <= p.count; n++) {

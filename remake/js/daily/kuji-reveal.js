@@ -6,6 +6,7 @@
 import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
+import { RAMUNE } from "../core/ramune.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -75,6 +76,7 @@ function prizeCard(prize, short = false) {
   const bonus = prize.bonusReceived;
   const tickets = bonus == null ? "" : bonus > 0 ? `くじ券 +${bonus}枚` : "くじ券は上限";
   const first = prize.firstB;
+  const ramune = RAMUNE[prize.firstSRamune];
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
@@ -86,6 +88,11 @@ function prizeCard(prize, short = false) {
       el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
+      ramune ? el("div.kuji-hidane.kuji-first-s", [
+        short ? null : el("img", { src: ramune.image, alt: "" }),
+        short ? null : el("b", { text: "初回特典" }),
+        `${ramune.name} ×1`,
+      ]) : null,
       first ? el("div.kuji-hidane.kuji-first-b", [
         short ? null : el("b", { text: "初回特典" }),
         first.fire ? el("span", { text: `火種 +${first.fire}` }) : null,
