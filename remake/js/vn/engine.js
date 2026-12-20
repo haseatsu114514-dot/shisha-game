@@ -27,6 +27,7 @@ import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
 import { createTypedHtml } from "./typed-html.js";
 import { rememberRelationship, relationshipReflectionLines } from "../core/relationships.js";
+import { recordRelationshipDigests } from "../core/relationship-digests.js";
 import { needsIntro, playIntro, prefetchIntro, markIntroSeen, introSeenKey } from "./intro.js";
 import { buyKeepsake } from "../core/keepsakes.js";
 import { chekiShot, limeExchange, purikuraShot, sceneMoment, gazeCutin } from "../core/scene-motions.js";
@@ -168,6 +169,7 @@ function queuedLines(id, lines, branch = "main") {
   });
 }
 function insertBranch(r, key) {
+  r.noteTaken?.(key);
   r.queue.unshift(...queuedLines(r.currentId, r.branches[key], key));
 }
 
@@ -466,6 +468,15 @@ export function play(idOrDlg, opts = {}) {
       speaker: "",
       openLockUntil: performance.now() + 320,
       visited: [dlg.dialogue_id || ""],
+      // その台本で通った枝（branches のキー・条件や選択で飛んだ先の台本ID）。読んだ枝に合うダイジェストを選ぶ（#5332）。
+      // 関数を切り出して試す検査の仮の running には無いので、呼ぶ側は noteTaken?.() で呼ぶ。
+      taken: new Map(),
+      noteTaken(key) {
+        if (!this.currentId || !key) return;
+        if (!this.taken.has(this.currentId)) this.taken.set(this.currentId, new Set());
+        this.taken.get(this.currentId).add(key);
+      },
+      toEnd: opts.toLine == null, // 台本の最後まで読む再生か（途中で区切る再生はダイジェストを残さない）
       ready: false, // 背景・立ち絵の読み込み待ちの間は送らない
       context: sceneContext(dlg), // 公私の文脈（名前欄・ログの呼び名）。jump 先の metadata で切り替わる
       bgmBefore: requestedBgm(), // metadata.bgm で曲を替えた会話は、終わったらこの曲へ戻す
@@ -707,6 +718,8 @@ function finish(cancelled = false) {
     }
   }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
+  // 好感度イベントを最後まで読んだら、読んだ枝のダイジェストを残す（#5332）。中断・LOAD後の古い会話では残さない。
+  if (!cancelled && r.toEnd && r.owner === state) recordRelationshipDigests(state, r.visited, r.taken);
   if (!cancelled && r.growthScene) earnSceneCompletion(r.growthKey || r.id, r.owner);
   layers.vn.classList.remove("active");
   hideLog();
@@ -965,8 +978,10 @@ function handleCondition(line) {
   }
   const key = String((ok ? line.next_true : line.next_false) || "");
   // 単独で条件関数を使うデータ検証では currentId が無い。実再生時だけ既読キーを付ける。
-  if (key && running.branches[key]) running.queue.unshift(...(running.currentId ? queuedLines(running.currentId, running.branches[key], key) : running.branches[key]));
-  else if (key && DB.dialogues[key]) return jumpTo(key);
+  if (key && running.branches[key]) {
+    running.noteTaken?.(key);
+    running.queue.unshift(...(running.currentId ? queuedLines(running.currentId, running.branches[key], key) : running.branches[key]));
+  } else if (key && DB.dialogues[key]) { running.noteTaken?.(key); return jumpTo(key); }
   else if (key) warnVn("branch-unresolved", key);
 }
 
@@ -1841,7 +1856,7 @@ function applyChoice(line, c) {
   const key = String(c.next || "");
   let waitForScene = false;
   if (key && r.branches[key]) insertBranch(r, key);
-  else if (c.next_id) waitForScene = jumpTo(String(c.next_id));
+  else if (c.next_id) { r.noteTaken?.(String(c.next_id)); waitForScene = jumpTo(String(c.next_id)); }
   else if (key) warnVn("branch-unresolved", key);
   log.push({ name: "▶", text: stripTags(c.text || "") });
   if (hooks.onChoice) hooks.onChoice(r.currentId || r.id, String(line.id || ""), key, String(c.next_id || ""), c, line);

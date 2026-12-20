@@ -28,6 +28,7 @@ export const DB = {
   confessionDialogueLoaded: false,
   loverEventsLoaded: false, // 節目なしと、台本の取得前を区別する
   relationshipMemories: {}, // 実際に読んだ交流の記憶（id -> 記録）
+  relationshipDigests: { digests: [] }, // 好感度イベントのダイジェスト（data/relationship_digests.json の原稿。索引は core/relationship-digests.js）
   lime: [],
   limeTemplates: {}, // 配信条件と動的IDを持たない、実行時の文面雛形
 
@@ -139,6 +140,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
     ["manifest", "data/manifest.json"], // タイトル絵の取得を、初回のデータ取得から並行して進める。
     ["characters", `${ROOT}data/characters.json`],
     ["relationshipMemories", `${ROOT}data/relationship_memories.json`],
+    ["relationshipDigests", `${ROOT}data/relationship_digests.json`],
     ["flavors", `${ROOT}data/flavors.json`],
     ["equipment", `${ROOT}data/equipment.json`],
     ["lime", `${ROOT}data/lime_messages.json`],
@@ -184,6 +186,7 @@ export async function loadAll(onProgress = () => {}, onManifest = () => {}) {
   DB.samechan = raw["dlg:samechan"] || {};
   DB.hiyori = raw["dlg:hiyori"] || {};
   DB.relationshipMemories = Object.fromEntries(raw.relationshipMemories.memories.map((m) => [m.id, m]));
+  DB.relationshipDigests = { digests: Array.isArray(raw.relationshipDigests?.digests) ? raw.relationshipDigests.digests : [] };
   DB.flavors = raw.flavors.flavors.filter((f) => (f.leaf || "blond") === "blond"); // はじめはブロンドのみ（正史）
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;

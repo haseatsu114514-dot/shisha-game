@@ -1,0 +1,81 @@
+{
+  "_comment": "好感度イベントのダイジェスト（#5332）。読み終えた交流を、MENUの「交流の記録」で読んだ順に見返す。原稿はこの短縮版が正本で、台本から自動で要約しない（2026-12-19 オーナー決定）。1本の交流に1件。大会の前後など台本の分岐で中身が変わる交流は、branches に読んだ枝のキー（branches のキー名か、条件で飛ぶ先の台本ID）を書いて枝ごとに1件ずつ置く。tournament_finished の分岐がある台本は、両方の枝をどれかの branches に必ず入れる（同じ文でよい枝はまとめて書く）。title は一覧の見出し（全角12字まで）。talk=こんな話をしていた・parting=どう解散したか・impression=はじめの感想（心の声なので（）で閉じる）。各文は縦画面で2行に収まる全角34字まで。検査は remake/test/relationship_digests.mjs。",
+  "digests": [
+    {
+      "id": "ch1_sumi_secret_before",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_secret",
+      "branches": ["ask_before_tournament"],
+      "title": "閉店後の一台",
+      "talk": "閉店後、スミさんの隣で一台。煙を吐きながら笑う昔の誰かの話を聞いた。",
+      "parting": "相手がいる話だと、答えはもらえなかった。残りの一台は俺が吸った。",
+      "impression": "（煙を吐きながら笑う人。その話なら、いつか聞ける気がする）"
+    },
+    {
+      "id": "ch1_sumi_secret_after",
+      "char_id": "sumi",
+      "dialogue_id": "ch1_sumi_secret",
+      "branches": ["ask_after_tournament"],
+      "title": "閉店後の一台",
+      "talk": "閉店後にスミさんと一台。会長の「懐かしい店の味」の意味を尋ねた。",
+      "parting": "相手がいる話だと、答えはもらえなかった。残りの一台は俺が吸った。",
+      "impression": "（煙を吐きながら笑う人。その話なら、いつか聞ける気がする）"
+    },
+    {
+      "id": "ch1_adam_first",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_first",
+      "title": "EDENの真理",
+      "talk": "何を頼んでもダブルアップル。甘い一台の奥に、薬草の香りを見つけた。",
+      "parting": "アダムさんの「存分に味わうがいい」に送られて、一服を終えた。",
+      "impression": "（甘いだけじゃない。この店が続いてる理由が、少し分かった）"
+    },
+    {
+      "id": "ch1_adam_second",
+      "char_id": "adam",
+      "dialogue_id": "ch1_adam_second",
+      "title": "十の顔",
+      "talk": "同じダブルアップルにも十の顔がある。メーカー違いの葉を吸い比べた。",
+      "parting": "客には出さない、シナモンをひとつまみ足す一服を教わって帰った。",
+      "impression": "（答えは結局ダブルアップル。でも、前と違う一台だった）"
+    },
+    {
+      "id": "ch1_tsumugi_first_before",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_first",
+      "branches": ["seat_before", "cat_before"],
+      "title": "窓辺の猫",
+      "talk": "常連のつむぎちゃんにローズを運んで、タブレットの猫の絵を見た。",
+      "parting": "つむぎちゃんはまた絵の中へ。猫の寝方を少し覚えて、席を離れた。",
+      "impression": "（何枚描いても猫は一匹。片方の前足だけ、顔の下にある）"
+    },
+    {
+      "id": "ch1_tsumugi_first_after",
+      "char_id": "tsumugi",
+      "dialogue_id": "ch1_tsumugi_first",
+      "branches": ["seat_after", "cat_after"],
+      "title": "窓辺の猫",
+      "talk": "休憩中のつむぎちゃんにローズを運んで、タブレットの猫の絵を見た。",
+      "parting": "休憩を終えたつむぎちゃんは、エプロンを結び直して仕事へ戻った。",
+      "impression": "（何枚描いても猫は一匹。片方の前足だけ、顔の下にある）"
+    },
+    {
+      "id": "ch1_rio_first",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_first",
+      "title": "モルモットの契約",
+      "talk": "凛想さんに誘われて、未発売の香りの試香モニターを引き受けた。",
+      "parting": "同意書に自分で名前を書いた。最初のサンプルは、次の便を待つことに。",
+      "impression": "（俺が吸った感想が、凛想さんの仕事に戻っていく。悪くない）"
+    },
+    {
+      "id": "ch1_rio_second",
+      "char_id": "rio",
+      "dialogue_id": "ch1_rio_second",
+      "title": "ロットB-7",
+      "talk": "届いたばかりのサンプルを吸い、甘さの後ろの冷たい香りを言い当てた。",
+      "parting": "ローズ×ライチの組み合わせを教わり、LIMEを交換して階段を下りた。",
+      "impression": "（盛らずに言った感想が、そのまま本国へ届くらしい）"
+    }
+  ]
+}
