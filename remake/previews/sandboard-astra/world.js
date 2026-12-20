@@ -48,8 +48,11 @@ function roadside(atlas) {
   };
 }
 
-// Tile of wind ripples. The texture is made once and sampled in perspective bands.
-function dunes() {
+// The same seeded tile is sampled in perspective bands on every course.
+// Build it in short batches while the sheets load, and reuse it across retries.
+let duneTexture;
+export async function prepareDunes(signal) {
+  if (duneTexture) return duneTexture;
   const c = layer(768, 384), random = rng(807);
   for (let i = 0; i < 105; i++) {
     const y = random() * 384, x = random() * 768, w = random() * 93 + 12;
@@ -61,15 +64,20 @@ function dunes() {
     c.fill();
   }
   for (let i = 0; i < 16000; i++) {
+    if (i % 2000 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (signal.aborted) return;
+    }
     c.fillStyle = i % 3 ? "#902a1329" : "#fffccd73";
     c.fillRect(random() * 768, random() * 384, 1 + random() * 1.9, 1 + random());
   }
-  return c.canvas;
+  duneTexture = c.canvas;
+  return duneTexture;
 }
 
-export function createWorld(canvas, art) {
+export function createWorld(canvas, art, texture) {
   const c = canvas.getContext("2d", { alpha: false });
-  const texture = dunes(), props = roadside(art.props);
+  const props = roadside(art.props);
   const vistas = [art.dunes, art.oasis, art.sunset];
   let daylight, dusk;
   const random = rng(25);

@@ -411,11 +411,32 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     track,
     vignette;
   let introFrame = null;
+  // 高密度画面でコマ落ちが続く時だけ、走路の描画倍率を下げる。操作盤には影響しない。
+  // ゲームの倍速に左右されない実時間で判定し、走行中は倍率を行き来させない。
+  const reducedScale = 1.5;
+  let maxScale = 2,
+    samples = 0,
+    late = 0;
+  function sampleFrame(ms) {
+    if (canvas.width <= W * reducedScale) return;
+    if (ms > 25) late++;
+    if (++samples < 45) return;
+    if (late >= 10) {
+      maxScale = reducedScale;
+      resize();
+    }
+    samples = late = 0;
+  }
+  function start() {
+    maxScale = 2;
+    samples = late = 0;
+    resize();
+  }
   function resize() {
     introFrame = null;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width) return;
-    const scale = Math.min(2, (devicePixelRatio * rect.width) / W);
+    const scale = Math.min(maxScale, (devicePixelRatio * rect.width) / W);
     h = (W * rect.height) / rect.width;
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(h * scale);
@@ -558,7 +579,7 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     const roadScroll = d * 47;
     // 景色は奥から順に異なる速度で動く。画面は縦の実寸から毎回構成する。
     c.fillStyle = "#e9824d";
-    c.fillRect(0, 0, W, h);
+    c.fillRect(0, 0, W, horizon + 2);
     const skyH = Math.max(234, h * 0.28) * mix(1, 1.12);
     if (sky.naturalWidth)
       c.drawImage(sky, 195 - skyH - (d / s.length - 0.5) * 64, horizon - skyH, skyH * 2, skyH + 2);
@@ -693,6 +714,13 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     }
     c.save();
     c.translate(0, road);
+    // 走行中は不透明な操作盤（.dashboard、高さ24%）の下に車道を描かない。
+    // ゴールで操作盤を隠したら、接戦リプレイを省く場合も下端まで描く。
+    if (!s.done) {
+      c.beginPath();
+      c.rect(0, 0, W, h * 0.76 - road + 2);
+      c.clip();
+    }
     c.fillStyle = asphalt;
     c.fillRect(0, 0, W, h - road);
     c.fillStyle = "#ffd384";
@@ -744,6 +772,8 @@ export function createTrack(canvas, assets = (name) => new URL(name, import.meta
     if (still && sky.complete && suv.complete) introFrame = { race: s, reduced };
   }
   return {
+    start,
+    sampleFrame,
     resize,
     draw,
     burst(t) {
