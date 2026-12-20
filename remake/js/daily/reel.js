@@ -38,17 +38,9 @@ function rngFor(seed, count) {
   return mulberry32((seed ^ Math.imul(count + 1, 2654435761)) >>> 0);
 }
 
-// 役テーブル（weight 合計 1000）。準備期間は13日×2行動。役と確率は旧版の仕様を維持する
-const ROLES = [
-  { id: "miss", weight: 666 },
-  { id: "replay", weight: 137 },
-  { id: "cherry", weight: 110 },
-  { id: "bell", weight: 28 },
-  { id: "rare", weight: 5 },   // 中段チェリー/パッキー3つ揃い → BIG確定（プレミア告知）
-  { id: "reg", weight: 24 },
-  { id: "big", weight: 26 },
-  { id: "freeze", weight: 4 }, // 名目値。実際は FREEZE_CONTROL が管理する
-];
+// 抽選の重み。リプレイ、チェリーとプレミアは設定共通。
+const TOTAL_WEIGHT = 1000;
+const REPLAY_WEIGHT = 137, CHERRY_WEIGHT = 110, PREMIUM_WEIGHT = 5;
 const PEKA = ["reg", "big", "freeze", "rare"];
 const CHERRY_OVERLAP = { chance: 0.0625, bigShare: 0.45 };
 // 出目で期待度を分ける。角チェリー全体では従来の重複率、単独の形では約半分。
@@ -64,15 +56,15 @@ function freezeGuaranteeSpin(seed) {
   return guaranteeFrom + Math.floor(rng() * (guaranteeTo - guaranteeFrom + 1));
 }
 // 設定1〜6（#621）。週替わり・章替わりの抽選回数とシードで決まる＝ロードしても変わらない。
-// weight=引き直しの出やすさ（低設定が多めのホール配分）。reg/big=ボーナスの出やすさの倍率、bell=ベルのweight。
-// 配分の平均で今までの出方とほぼ同じになるようにしてある（裏確変・天井はそのまま効く）。
+// weight は設定の基本配分。big/reg はスロノートに数える全BB/RBの通常時の重み（#5584）。
+// マイジャグラーⅤの比率を保ち、1行動1回転のペースに合わせて各当選数を0.14倍して千分率に換算。
 const SETTINGS = {
-  1: { weight: 30, reg: 0.85, big: 0.92, bell: 24 },
-  2: { weight: 25, reg: 0.92, big: 0.96, bell: 26 },
-  3: { weight: 20, reg: 1.0, big: 1.0, bell: 28 },
-  4: { weight: 12, reg: 1.12, big: 1.05, bell: 30 },
-  5: { weight: 8, reg: 1.25, big: 1.1, bell: 32 },
-  6: { weight: 5, reg: 1.45, big: 1.18, bell: 36 },
+  1: { weight: 30, big: 33.6,  reg: 22.4,  bell: 24 },
+  2: { weight: 25, big: 33.88, reg: 23.8,  bell: 26 },
+  3: { weight: 20, big: 34.44, reg: 27.3,  bell: 28 },
+  4: { weight: 12, big: 36.12, reg: 31.64, bell: 30 },
+  5: { weight: 8,  big: 38.22, reg: 34.16, bell: 32 },
+  6: { weight: 5,  big: 40.04, reg: 40.04, bell: 36 },
 };
 // 大会の敗北やハマり1回につき設定4〜6へ7ptずつ移す。5回で頭打ち。
 const SETTING_RELIEF_WEIGHTS = [-3, -2, -2, 3, 2, 2];
@@ -200,54 +192,41 @@ function pickWeighted(rng, entries) {
   return entries[entries.length - 1].id;
 }
 
-function effectiveTable(st) {
-  const t = ROLES.map((r) => ({ ...r }));
-  const get = (id) => t.find((r) => r.id === id);
-  // 設定: ベル・REG・BIGの出やすさを変え、増減はハズレで受ける
+function effectiveTable(st, zoneRetry = false) {
   const cfg = SETTINGS[st.setting] || SETTINGS[3];
-  const shifted = ["bell", "reg", "big"].reduce((s, id) => s - get(id).weight, 0);
-  get("bell").weight = cfg.bell;
-  get("reg").weight = Math.round(get("reg").weight * cfg.reg);
-  get("big").weight = Math.round(get("big").weight * cfg.big);
-  get("miss").weight -= shifted + ["bell", "reg", "big"].reduce((s, id) => s + get(id).weight, 0);
-  let fz = FREEZE_CONTROL.baseWeight;
-  if ((st.freezeCount || 0) >= FREEZE_CONTROL.maxPerSave) fz = 0;
-  else if (st.count < FREEZE_CONTROL.warmupSpins) fz = 0;
-  else if (st.count >= FREEZE_CONTROL.pityAt) fz = FREEZE_CONTROL.pityWeight;
-  // ベース分まではBIGに折り込み（外から見た合算は一定）、昇格の上乗せぶんだけハズレから移す
-  get("big").weight += FREEZE_CONTROL.baseWeight - Math.min(fz, FREEZE_CONTROL.baseWeight);
-  get("miss").weight -= Math.max(0, fz - FREEZE_CONTROL.baseWeight);
-  get("freeze").weight = fz;
-  // 生涯の裏確変と最近の不調の補いは、大きい方の倍率だけを使う（掛け合わせない）
-  const helpMult = Math.max(rescueActive(st) ? RESCUE.mult : 1, slumpMult(st));
-  if (helpMult > 1) {
-    let added = 0;
-    for (const id of ["reg", "big"]) {
-      const inc = Math.round(get(id).weight * (helpMult - 1));
-      get(id).weight += inc; added += inc;
-    }
-    get("miss").weight = Math.max(1, get("miss").weight - added);
-  }
-  if (st.zoneLeft > 0) {
-    let added = 0;
-    for (const id of ["reg", "big"]) {
-      const inc = Math.round(get(id).weight * (JUG_REN.mult - 1));
-      get(id).weight += inc; added += inc;
-    }
-    get("miss").weight = Math.max(1, get("miss").weight - added);
-  }
-  return t;
+  // 生涯と直近の不調は大きい方だけを採用。ジャグ連は従来どおり別に効く。
+  const help = Math.max(rescueActive(st) ? RESCUE.mult : 1, slumpMult(st));
+  const mult = help * (st.zoneLeft > 0 ? JUG_REN.mult : 1);
+  const f = FREEZE_CONTROL;
+  const freeze = zoneRetry || st.freezeCount >= f.maxPerSave || st.count < f.warmupSpins
+    ? 0 : st.count >= f.pityAt ? f.pityWeight : f.baseWeight;
+  // プレミアとチェリー重複の分を単独当選から差し引く。フリーズは独立した別枠。
+  const rare = zoneRetry ? 0 : PREMIUM_WEIGHT;
+  const overlap = CHERRY_WEIGHT * CHERRY_OVERLAP.chance;
+  const reg = cfg.reg * mult - overlap * (1 - CHERRY_OVERLAP.bigShare);
+  const big = cfg.big * mult - overlap * CHERRY_OVERLAP.bigShare - rare;
+  const miss = TOTAL_WEIGHT - REPLAY_WEIGHT - CHERRY_WEIGHT - cfg.bell - rare - reg - big - freeze;
+  return [
+    { id: "miss", weight: zoneRetry ? 0 : miss },
+    { id: "replay", weight: REPLAY_WEIGHT },
+    { id: "cherry", weight: CHERRY_WEIGHT },
+    { id: "bell", weight: cfg.bell },
+    { id: "rare", weight: rare },
+    { id: "reg", weight: reg },
+    { id: "big", weight: big },
+    { id: "freeze", weight: freeze },
+  ];
 }
 
 function rollRole(rng, st) {
-  if (st.bonusGap >= CEILING.mainRun) return pickWeighted(rng, ROLES.filter((r) => r.id === "reg" || r.id === "big"));
+  if (st.bonusGap >= CEILING.mainRun) {
+    const cfg = SETTINGS[st.setting] || SETTINGS[3];
+    return pickWeighted(rng, [{ id: "reg", weight: cfg.reg }, { id: "big", weight: cfg.big }]);
+  }
   if (st.freezeCount < FREEZE_CONTROL.maxPerSave && st.count + 1 >= FREEZE_CONTROL.guaranteeFrom
     && st.count + 1 >= freezeGuaranteeSpin(st.seed)) return "freeze";
-  let role = pickWeighted(rng, effectiveTable(st));
-  if (role === "miss" && st.missRun >= CEILING.zoneRun) {
-    role = pickWeighted(rng, ROLES.filter((r) => !["miss", "freeze", "rare"].includes(r.id)));
-  }
-  return role;
+  const role = pickWeighted(rng, effectiveTable(st));
+  return role === "miss" && st.missRun >= CEILING.zoneRun ? pickWeighted(rng, effectiveTable(st, true)) : role;
 }
 
 // 通常告知のタイミング（オーナー指定・2026-09-28: ジャグラーと同じく先告知・後告知を半々）
@@ -487,7 +466,7 @@ export function simulate(n, seed = 1, setting = null) {
   return { spins, exp, pekaRate: spins / pekas, maxGap, dist, cues, setting: reel.setting };
 }
 
-export const core = { mulberry32, rngFor, ROLES, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, bigPremiumFor, lampPatternFor, announcesBeforeStop, bonusLine };
+export const core = { mulberry32, rngFor, ROLES: effectiveTable({ count: 0 }), CHERRY_OVERLAP, EFFECTS, PEKA, CEILING, STRIPS, SETTINGS, FREEZE_CONTROL, CUE_ORDER, RESCUE, SLUMP, spinSeries, stopsFor, effectiveTable, slumpMult, simulate, settingDraw, cueFor, bigPremiumFor, lampPatternFor, announcesBeforeStop, bonusLine };
 
 // ================================================================ 行動時のコミット
 
@@ -676,6 +655,36 @@ const bonusKind = (r) => r.role === "freeze" ? "FREEZE" : r.role === "rare" ? "P
   : r.role === "big" || r.overlap === "big" ? "BIG" : r.role === "reg" || r.overlap === "reg" ? "REG" : "";
 const HISTORY_MAX = 10;
 
+function addHistory(stats, kind, games, ren) {
+  (stats.history ||= []).unshift({ kind, games, ren, ...today() });
+  stats.history.length = Math.min(stats.history.length, HISTORY_MAX);
+}
+
+// ガックンだけのロードでは区切らない。同じ設定を引き直しても抽選番号は変わる。
+function recordPeriod(reel, r, kind) {
+  const periods = reel.note.periods ||= {};
+  const period = Number.isInteger(reel.settingDraws) ? reel.settingDraws : 0;
+  const stats = periods[period] ||= {
+    since: reel.settingSince, spins: 0, big: 0, reg: 0, bell: 0, cherry: 0, replay: 0,
+    freeze: 0, current: 0, maxGap: 0, history: [],
+  };
+  // 旧期間は回転・BIG・REG・ベルだけ。追加項目をゼロとみなして過去の記録を作らない。
+  if (!stats.history) {
+    stats.partial = true;
+    stats.since = reel.settingSince;
+    stats.history = [];
+  }
+  stats.spins += 1;
+  if (kind === "BIG" || kind === "PREMIUM") stats.big += 1;
+  if (kind === "REG") stats.reg += 1;
+  if (["bell", "cherry", "replay", "freeze"].includes(r.role)) stats[r.role] = (stats[r.role] || 0) + 1;
+  // 天井や救済の内部カウントは持ち越す。台の初当たりだけはリセット後の回転数で表示。
+  const games = Math.min(stats.spins, r.games);
+  stats.current = kind ? 0 : games;
+  stats.maxGap = Math.max(stats.maxGap || 0, games);
+  if (kind) addHistory(stats, kind, games, stats.history.length > 0 && r.ren);
+}
+
 /** パッキースロットノートの記録（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り） */
 function recordNote(reel, r) {
   const note = reel.note || (reel.note = {});
@@ -687,17 +696,8 @@ function recordNote(reel, r) {
   }
   note.maxGap = Math.max(note.maxGap || 0, r.games); // 最大ハマり（当たった回転も含めた回転数）
   const kind = bonusKind(r);
-  const period = Number.isInteger(reel.settingDraws) ? reel.settingDraws : 0;
-  const periods = note.periods || (note.periods = {});
-  const stats = periods[period] || (periods[period] = { spins: 0, big: 0, reg: 0, bell: 0 });
-  stats.spins += 1;
-  if (kind === "BIG" || kind === "PREMIUM") stats.big += 1;
-  if (kind === "REG") stats.reg += 1;
-  if (r.role === "bell") stats.bell += 1;
-  if (kind) {
-    (note.history ||= []).unshift({ kind, games: r.games, ren: !!r.ren, ...today() });
-    note.history.length = Math.min(note.history.length, HISTORY_MAX);
-  }
+  recordPeriod(reel, r, kind);
+  if (kind) addHistory(note, kind, r.games, !!r.ren);
   if (r.role === "freeze") (note.freezeLog ||= []).push({ ...today(), spin: r.n + 1 });
 }
 
@@ -1651,35 +1651,38 @@ function announce(r) {
 
 // ================================================================ パッキースロットノート
 
+const rateText = (spins, hits) => hits > 0 && spins > 0 ? `1/${(spins / hits).toFixed(1)}` : "—";
+
+function counterSummary(stats) {
+  const { spins = 0, big = 0, reg = 0, bell = 0, cherry = 0, replay = 0, freeze = 0, history = [] } = stats;
+  const partial = !!stats.partial || (stats.period != null && !stats.history);
+  const current = stats.current ?? (partial ? null : 0);
+  const maxGap = partial ? null : stats.maxGap || 0;
+  const rows = [
+    ["BIG", big], ["REG", reg],
+    [partial ? "BB＋RB" : "ボーナス合算", big + reg + (partial ? 0 : freeze)],
+    ["チェリー", partial ? null : cherry], ["ベル", bell], ["リプレイ", partial ? null : replay],
+  ].map(([label, count]) => [label, count, rateText(spins, count)]);
+  return { spins, big, reg, freeze, rows, current, maxGap, history, partial };
+}
+
 /** ノートの数字（表示用・純粋関数）。BIGはプレミアとチェリー重複BIGを含む */
 export function noteSummary(reel) {
   const n = reel?.note || {};
-  const spins = reel?.count || 0;
-  const big = reelBigCount(n);
-  const reg = (n.reg || 0) + (n.overlapReg || 0);
-  const freeze = n.freeze || 0;
-  const rate = (k) => (k > 0 && spins > 0 ? `1/${(spins / k).toFixed(1)}` : "—");
   const period = Number.isInteger(reel?.settingDraws) ? reel.settingDraws : 0;
   const periods = Object.entries(n.periods || {}).map(([key, stats]) => ({
-    period: Number(key), spins: stats.spins, big: stats.big, reg: stats.reg, bell: stats.bell,
+    ...stats, period: Number(key),
   })).sort((a, b) => b.period - a.period);
   return {
-    spins, big, reg, freeze,
-    rows: [
-      ["BIG", big, rate(big)],
-      ["REG", reg, rate(reg)],
-      ["ボーナス合算", big + reg + freeze, rate(big + reg + freeze)],
-      ["チェリー", n.cherry || 0, rate(n.cherry || 0)],
-      ["ベル", n.bell || 0, rate(n.bell || 0)],
-      ["リプレイ", n.replay || 0, rate(n.replay || 0)],
-    ],
-    current: reel?.bonusGap || 0,
-    maxGap: n.maxGap || 0,
-    history: n.history || [],
+    ...counterSummary({
+      ...n, spins: reel?.count || 0, big: reelBigCount(n), reg: (n.reg || 0) + (n.overlapReg || 0),
+      current: reel?.bonusGap || 0,
+    }),
     freezeLog: n.freezeLog || [],
+    period,
     periodStats: {
       current: periods.find((stats) => stats.period === period) || null,
-      past: periods.filter((stats) => stats.period !== period).slice(0, 3),
+      past: periods.filter((stats) => stats.period !== period),
     },
     settingChanges: n.settingChanges || 0,
     lastHint: n.lastHint || "",
@@ -1741,7 +1744,52 @@ function noteDigits(count) {
     html: `<svg viewBox="0 0 ${value.length * 36 - 8} 50" stroke="currentColor" stroke-width="5" focusable="false">${art}</svg>` });
 }
 
-function noteRecords(s) {
+const periodDate = since => since ? `第${since.chapter}章 DAY${displayDay(since)}から` : "";
+
+function noteRecords(summary) {
+  const { current, past } = summary.periodStats;
+  const controls = el("div.rn-controls", { onclick: e => e.stopPropagation() });
+  const records = el("div.rn-records");
+  // 期間集計のない旧セーブでも、最初に残っている記録を見せる。
+  let scope = !current && !past.length && summary.spins ? "total" : "current";
+  let index = 0;
+  const tabs = el("div.rn-scope", { role: "group", "aria-label": "台データの期間" },
+    Object.entries({ current: "今回", past: "過去", total: "累計" }).map(([key, text]) =>
+      el("button", { type: "button", text, dataset: { scope: key }, onclick: () => {
+        scope = key;
+        render();
+      } })));
+  const period = el("div.rn-period", { "aria-live": "polite" });
+  const older = el("button", { type: "button", text: "‹ 古い", onclick: () => { index++; render(); } });
+  const newer = el("button", { type: "button", text: "新しい ›", onclick: () => { index--; render(); } });
+  const label = el("span");
+  const render = () => {
+    for (const tab of tabs.children) tab.setAttribute("aria-pressed", String(tab.dataset.scope === scope));
+    const previous = scope === "past";
+    const stats = previous ? past[index] : current;
+    if (previous && !stats) {
+      period.textContent = "リセットすると、ここに前の台データが残るよ。";
+      records.replaceChildren();
+      return;
+    }
+    if (previous) {
+      older.disabled = index === past.length - 1;
+      newer.disabled = index === 0;
+      label.textContent = `${summary.period - stats.period}回前　${periodDate(stats.since)}`;
+      if (!period.contains(label)) period.replaceChildren(older, label, newer);
+    } else {
+      period.textContent = scope === "total" ? "リセット前も含む全期間"
+        : periodDate(summary.settingSince) || "最初の回転から";
+    }
+    const data = scope === "total" ? summary : counterSummary(stats || {});
+    records.replaceChildren(noteCounter(data, previous));
+  };
+  controls.append(tabs, period);
+  render();
+  return el("div", [controls, records]);
+}
+
+function noteCounter(s, previous) {
   // 棒の高さは当たるまでの回転数。新しい順の履歴と同じ並びで、未記録は補わない。
   const peak = Math.max(CEILING.mainRun + 1, ...s.history.map(h => h.games));
   const chart = s.history.length ? el("div.rn-chart", { "aria-hidden": "true" }, s.history.map(h =>
@@ -1758,37 +1806,54 @@ function noteRecords(s) {
       el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
       el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
     ])))
-    : el("p.rn-empty", { text: "まだ当たりはないよ。光るのを待とう！" });
+    : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ。光るのを待とう！" });
   return el("div.rn-cols", [
     el("section.rn-counter", [
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
         el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
-      el("div.rn-games", [["総回転", s.spins], ["現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
-        el("span", [label, el("b", { text: `${count}G` })]))),
+      el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
+        el("span", [label, el("b", { text: count == null ? "—" : `${count}G` })]))),
       chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
       chart,
+      s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」。履歴は更新後の分のみ。" }) : null,
+      !s.partial && s.freeze ? el("p.rn-caption", { text: `合算にはフリーズ${s.freeze}回を含む` }) : null,
     ]),
     el("section", [el("h3", { text: "小役・リプレイ" }),
       el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
-        el("tr", [el("th", { text: label }), el("td", { text: `${count}回` }), el("td", { text: rate })])))]),
+        el("tr", [el("th", { text: label }), el("td", { text: count == null ? "—" : `${count}回` }), el("td", { text: rate })])))]),
     el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
   ]);
 }
 
+// 通常時の理論値。実績と同じくプレミアはBB、チェリー重複は当選した側で数える。
+function settingTable(current) {
+  const row = (label, spins, { big, reg, bell }) => el("tr", [
+    el("th", { text: label, scope: "row" }),
+    ...[big, reg, big + reg, bell].map(weight => el("td", { text: rateText(spins, weight) })),
+  ]);
+  return el("table.rn-odds", { "aria-label": "設定別の基本確率" }, [
+    el("thead", [el("tr", ["設定", "BB", "RB", "BB＋RB", "ベル"].map(text => el("th", { text, scope: "col" })))]),
+    el("tbody", Object.entries(SETTINGS).map(([setting, cfg]) => row(setting, TOTAL_WEIGHT, cfg))),
+    current ? el("tfoot", [row("今回", current.spins, current)]) : null,
+  ]);
+}
+
 function noteHints(s) {
-  const periodLine = (label, stats) => `${label}　${stats.spins}回転・BIG ${stats.big}・REG ${stats.reg}・ベル ${stats.bell}`;
   const hints = list => el("ul.rn-hints", list.map(h => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` })));
   return el("section.rn-setting-box", [
-    el("h3.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（第${s.settingSince.chapter}章 DAY${displayDay(s.settingSince)}から）` : "今の設定のヒント" }),
+    el("h3.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（${periodDate(s.settingSince)}）` : "今の設定のヒント" }),
     s.currentHints.length ? hints(s.currentHints)
       : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
-    s.periodStats.current ? el("p.rn-setting", { text: periodLine("今回", s.periodStats.current) }) : null,
-    s.pastHints.length || s.periodStats.past.length ? el("h3", { text: "過去の記録" }) : null,
+    el("h3", { text: "設定別の基本確率" }),
+    el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき、設定6で同率。少ない回転では偏るよ。" }),
+    settingTable(s.periodStats.current),
+    s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ。` }) : null,
+    el("p.rn-setting", { text: "チェリー重複を含み、プレミアはBBに数えるよ。天井や連チャン中などは確率が変わるよ。" }),
+    s.pastHints.length ? el("h3", { text: "過去のヒント" }) : null,
     s.pastHints.length ? hints(s.pastHints) : null,
-    s.periodStats.past.length ? el("p.rn-setting", [el("small", { text: periodLine("前回", s.periodStats.past[0]) })]) : null,
     el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
     el("h3", { text: "設定のしくみ" }),
-    el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から7日たつか、章が変わると選び直すよ。` }),
+    el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から${SETTING_DAYS}日たつか、章が変わると選び直すよ。同じ設定でも台データはリセット。「記録」で過去と累計を見られるよ。` }),
     el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
     el("p.rn-setting", { text: `フリーズは1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
   ]);
