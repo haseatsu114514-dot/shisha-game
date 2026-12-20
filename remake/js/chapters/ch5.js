@@ -47,7 +47,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
-  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached,
+  chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached, returnForChapterFiveDeadline,
   beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, recordChapterFiveSecondCup,
   chapterFiveEndingContext, beginChapterFiveFinale, completeChapterFiveScene, CH5_LIME_MILESTONES, chapterFiveLimeDue,
   chapterFiveCreditsPending, recordChapterFiveCredits, chapterFiveTrueEndReached, chapterFiveFreeRemaining,
@@ -353,13 +353,14 @@ async function renderStage(owner) {
   if (!current(owner)) return;
   if (!await chapterGrowthNight(owner, () => current(owner))) return;
   const progress = chapterFiveProgress(state);
+  const returnedFrom = returnForChapterFiveDeadline(state);
   if (progress.part === "prologue") {
     const [scene, ...following] = chapterFivePrologueBatch(progress);
     return renderScene(owner, scene, "", following);
   }
   if (progress.part === "free") {
     if (chapterFiveDeadlineDue(state)) {
-      if (!progress.read.ch5_deadline) return renderDeadlineCard(owner);
+      if (!progress.read.ch5_deadline) return renderDeadlineCard(owner, returnedFrom);
       // 旧版で期限の電話を読んだ後に日程を取り消した保存。電話を繰り返さず、当日の勝負へ進む。
       completeChapterFiveScene(state, "ch5_deadline");
       save();
@@ -419,10 +420,13 @@ function metPlumeCount() {
 }
 
 /** 章内日90日目の朝（#5525）。博士の期限が来たので、勝負の日を確定するまで自由行動には戻さない。 */
-async function renderDeadlineCard(owner) {
+async function renderDeadlineCard(owner, returnedFrom) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_deadline));
   if (!current(owner)) return;
-  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝。博士の研究所から店に電話がかかってきた。`, [
+  const lead = returnedFrom === "dubai" ? "ドバイから東京を経て、店に戻った。"
+    : returnedFrom === "tokyo" ? "東京から戻り、荷物を抱えたまま店の鍵を開けた。"
+    : "博士の研究所から店に電話がかかってきた。";
+  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝。${lead}`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, "ch5_deadline")) return;
       await renderStage(owner);
