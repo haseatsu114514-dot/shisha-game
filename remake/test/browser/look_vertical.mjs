@@ -5448,8 +5448,13 @@ await suite(suiteName, async (runCheck) => {
       const notes = await page.locator(t("vt-home-page")).boundingBox();
       assert(zoom.y + zoom.height < notes.y, "ノートの上にホース全体が収まる");
       assert.deepEqual(await art(), parts, "拡大後も台・ハガル・ヒーマネが同じ組み合わせ");
+      const detail = inspect.locator(".vtc-serve-detail");
+      await detail.waitFor();
+      const closeUp = await detail.locator("img").evaluateAll(images => images.map(img => img.naturalWidth && img.src.split("/").pop()));
+      assert.deepEqual(closeUp, [`tray_${model}.webp`, ...parts.slice(1).map(file => "detail_" + file)], "提供と同じ俯瞰の皿と装備を表示");
       await homeShot(page, model + "-zoom", viewport.width);
       await inspect.tap();
+      assert.equal(await detail.isVisible(), false);
       assert.deepEqual(await rig.boundingBox(), before);
     }
     return parts;
@@ -5505,11 +5510,17 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
     const parts = await inspectHomeRig(page, "tabletop");
     await page.setViewportSize(TALL.viewport);
-    // 紺の家UIでも研究ノートの気づき、見つけたレシピ数、未発見名の非表示を保つ。
+    // 必要なときだけノートを開く。気づきと発見数を見せ、未発見の名前は伏せる。
+    const notebook = page.locator(t("vt-home-notebook"));
+    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
+    await notebook.tap();
+    await page.locator(t("vt-home-research")).waitFor();
     const research = (await page.locator(t("vt-home-research")).textContent()).replace(/\s+/g, "");
     assert.match(research, /見つけたレシピ2/);
     assert.match(await page.locator(t("vt-home-note-peach_sorbet")).textContent(), /ピーチ 7g・ミント 5g.*ピーチをもう少し足したら/);
     assert.doesNotMatch(research, /白桃ソルベ/, "an undiscovered recipe stays unnamed");
+    await notebook.tap();
+    assert.equal(await page.locator(t("vt-home-research")).isVisible(), false);
     assert.match(await page.locator(t("vt-home")).evaluate((node) => getComputedStyle(node).backgroundImage), /linear-gradient/);
     assert.equal(await page.locator(t("vt-home-shisha-craft")).count(), 1, "the visual refresh retains the craft route");
     assert.match(await page.locator(t("vt-home-page")).textContent(), /キューブ炭3個/);
@@ -5531,7 +5542,8 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-home-shisha-mix")).tap();
     await page.locator(t("vt-home-shelf")).waitFor();
     const ok = page.locator(t("vt-home-mix-ok"));
-    assert.equal(await page.locator(".vth-ring .vth-tick").count(), 12, "the navy ring has a tick for each gram");
+    assert.equal(await page.locator(".vth-ring .vth-tick").count(), 12, "the scale has a tick for each gram");
+    await page.locator('.vth-scale > img[src$="/ui-scale.webp"]').evaluate(img => img.decode());
     assert.equal(await page.locator(".vth-leaf .shop-product-art").count(), 4, "every card has its current leaf box art");
     assert.equal(await ok.isDisabled(), true, "cannot smoke an empty bowl");
     for (const [id, grams] of [["mint", 6], ["double_apple", 4], ["lemon", 2]]) {
@@ -5544,6 +5556,7 @@ await suite(suiteName, async (runCheck) => {
     // 外枠は本編の書き換えを見て描き直すので、埋まるのを待ってから読む
     await page.locator(`${t("vt-home-dial")}[data-full="true"]`).waitFor();
     assert.match((await page.locator(t("vt-home-total")).textContent()).replace(/\s+/g, ""), /^12／12g$/);
+    assert.equal(await page.locator(".vth-scale-digits").textContent(), "12.0g");
     assert.match((await page.locator(t("vt-home-legend")).textContent()).replace(/\s+/g, ""), /ミント50%/);
     await page.locator(t("vt-home-minus")).tap();
     await page.locator(`${t("vt-home-dial")}[data-full="false"]`).waitFor(); // −で選んだ葉（レモン）を1g戻す
