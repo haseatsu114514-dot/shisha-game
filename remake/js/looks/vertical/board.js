@@ -12,6 +12,7 @@ import { paginateForBox } from "../../vn/layout.js";
 import { createSheetMirror } from "./sheet-mirror.js";
 import { escapeHtml as esc, textOf } from "./frame.js";
 import { byID as points, maps, emberEdgePath } from "../../ui/ember-board-layout.js";
+import { demoKind, effectDemo } from "../../ui/ember-board-samples.js";
 import { camera } from "../../ui/ember-board-camera.js";
 import { emberIcon as mark, emberAccent, emberClasp, emberMount, emberEmblem, emberDust } from "../../ui/ember-board-art.js";
 
@@ -41,22 +42,6 @@ const whoName = (who) => (who === "sumi" ? "スミさん" : displayName(who, sta
 // 灯したマスに火が入る動きの長さ（共通の意匠の .fresh と揃える）。
 const FRESH_MS = 600;
 const STATUS_WORD = { unlocked: "灯してある", pending: "組み直しで灯した", sealed: "まだ灯せない", far: "道がまだ", short: "火種が足りない", available: "今灯せる" };
-
-// 効き方を見せる図。量・速度は説明用で、採点やプレイ中のゲージには触れない。
-function demoKind(node) {
-  if (node.id === "K21") return "ring";
-  if (node.perk === "pull") return "heat";
-  return ["stamina", "heat", "gauge", "breath"].includes(node.perk) ? node.perk : "";
-}
-
-function effectDemo(node) {
-  const kind = demoKind(node);
-  if (!kind) return "";
-  const picture = (on) => `<span class="eb-sample${on ? " on" : ""}"><b>${on ? "点灯後" : "点灯前"}</b>
-    <i class="eb-example"><i></i></i></span>`;
-  return `<div class="eb-demo" data-demo="${kind}" aria-hidden="true"><b>効果のイメージ</b>
-    ${picture(false)}${mark("more")}${picture(true)}</div>`;
-}
 
 let screenModule = null;
 const loadScreen = () => screenModule ? Promise.resolve(screenModule)
@@ -343,7 +328,7 @@ export function createBoardScene(frame) {
       paras.push([node.text, "eff"], [isRivalLesson(node) ? `${whoName(node.who)}と1対1のバトルで勝つと灯せる　火種${node.cost}` : lessonHeartNeed(node) ? `${whoName(node.who)}と仲良くなると灯せる　火種${node.cost}` : `道が届けば灯せる　火種${node.cost}`, "dim"]);
     }
     refs.sheet.innerHTML = `<div class="vb-sheet-card vb-detail" style="--bc:${COLOR[node.board]}" data-test="vt-board-detail-sheet">
-      <div class="vb-card-head k-${node.kind}"><span class="vb-art">${image(nodeIcon(node), nodeGlyph(node))}</span>
+      <div class="vb-card-head k-${node.kind}" data-tab="${node.board}"><i class="seal">${stone(node)}</i>
         <div class="vb-name">${kind ? `<small>${esc(kind)}</small>` : ""}<b>${esc(name || "")}</b></div>
         <div class="vb-state s-${st}">${chipsHtml(stateChips(node, st))}</div></div>
       ${effectDemo(node)}
@@ -413,13 +398,15 @@ export function createBoardScene(frame) {
     const rows = choices.slice(choicePage * 3, choicePage * 3 + 3).map(n => {
       const name = n.kind === "lesson" ? whoName(n.who) : titleOf(n).name;
       return `<button type="button" class="eb-choice" data-act="goal" data-tab="${n.board}" data-id="${n.id}" data-test="vt-board-choice-${n.id}">
-        <i class="seal">${stone(n)}</i><span><b>${BOARD_JA[n.board]}・${esc(name)}</b>
-        ${esc(perkOf(n)?.short || n.short || n.name)}</span>${mark("more")}</button>`;
+        <i class="seal">${stone(n)}</i><span class="eb-caption">
+          <b><small>${BOARD_JA[n.board]}</small>${esc(name)}</b>
+          ${esc(perkOf(n)?.short || n.short || n.name)}</span>${mark("more")}</button>`;
     }).join("");
     refs.sheet.innerHTML = `<div class="vb-sheet-card eb-choices" data-test="vt-board-choices">
-      <h2>今灯せるマス</h2><p>選ぶだけなら火種は減りません。</p>${rows}
+      <h2>${emberEmblem}今灯せるマス</h2>
+      <span class="eb-sr">選ぶだけなら火種は減りません。</span>${rows}
       <div class="eb-choice-actions">
-        ${pages > 1 ? `<button type="button" class="vb-btn" data-act="choices-more" data-test="vt-board-more">ほかの候補　${choicePage + 1}/${pages}</button>` : ""}
+        ${pages > 1 ? `<button type="button" class="vb-btn" data-act="choices-more" data-test="vt-board-more">ほかの候補 <span>${choicePage + 1}/${pages}</span>${mark("more")}</button>` : ""}
         <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button>
       </div></div>`;
   }

@@ -3,9 +3,6 @@ import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { flavorColor, mixColor, showMixAmount } from "../../../craft/art.js";
-import { mixAccents } from "../../../craft/mix-base.js";
-import { mixTaste } from "../../../craft/mix-taste.js";
-import { mixLeafCount } from "../../../craft/flavor-life.js";
 import { FLAVORS } from "../../../daily/tonari-floor-data.js";
 import { GENRES } from "./art.js";
 import { heatPreference, makerOfFlavor, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -115,7 +112,7 @@ export const mixView = {
     const tools = el("div.vtc-mix-tools", { hidden: true });
     const ctrl = el("div.vtc-mix-controls", [summary, shelfHead, shelfRow, el("div.vtc-mix-footer", [tools, selected, ok])]);
     let panel, selection, rows = [], chosen, picker, baseSource, baseButton;
-    let swapping = false, flavorNote = "";
+    let swapping = false;
     const extras = [], holds = new Map();
     const available = source => source?.isConnected && !source.disabled && !source.closest("[inert]");
     function proxy(source, repeat = false) {
@@ -177,9 +174,8 @@ export const mixView = {
       leave() { resize.disconnect(); holds.forEach(h => h.end()); },
       coach(bench) {
         if (swapping) {
-          const help = sessionAtBench(bench).singleStyle ? "単体で勝負" : rows.length === 1 ? "このまま決定できる"
-            : chosen?.id === baseSource.dataset.base ? "量を変えると自由配合" : "＋で1g交換　−で戻す";
-          return `${help}\n${flavorNote}`;
+          if (rows.length === 1 || sessionAtBench(bench).singleStyle) return "このまま決められるぞ";
+          return chosen?.id === baseSource.dataset.base ? "ほかの葉と1gずつ交換できるぞ" : "＋で1g交換　−で戻す";
         }
         const plan = mixHeatPlan(sessionAtBench(bench));
         return plan || bench.querySelector(".bench-hint")?.textContent || "";
@@ -191,17 +187,10 @@ export const mixView = {
         if (!live) return;
         if (!rows.length) {
           const craft = usesCraftEquipment(sessionAtBench(bench));
-          const sources = [...live.querySelectorAll(".flavor-row")];
           baseSource = live.querySelector(".mix-base");
-          const base = baseSource?.dataset.base;
-          const accents = base ? mixAccents(sources.filter(r => Number(r.dataset.limit) >= 1)
-            .map(r => r.dataset.flavor), base, DB.flavorById) : new Map();
-          if (base) {
+          if (baseSource) {
             baseButton = proxy(baseSource);
             baseButton.classList.add("vtc-base");
-            const order = [...accents.keys(), base];
-            const rank = row => order.includes(row.dataset.flavor) ? order.indexOf(row.dataset.flavor) : order.length;
-            sources.sort((a, b) => rank(a) - rank(b));
           }
           const option = source => {
             const button = proxy(source);
@@ -218,7 +207,7 @@ export const mixView = {
             ]));
           }
           tools.hidden = !tools.childElementCount;
-          rows = sources.map(row => {
+          rows = [...live.querySelectorAll(".flavor-row")].map(row => {
             const id = row.dataset.flavor, f = FLAVORS[id];
             const family = categoryFamily[DB.flavorById[id]?.category];
             const families = [...new Set([...(f ? [f.family, ...f.also] : family ? [family] : []), ...(id === "double_apple" ? ["fruit"] : [])])];
@@ -228,7 +217,6 @@ export const mixView = {
             const tile = el("button.vtc-leaf", { type: "button", "aria-label": [`${name}を選ぶ`, ...families.map(key => GENRES[key].name)].join("、"), "aria-pressed": "false",
               dataset: { test: "vt-mix-select-" + id } }, [pack, el("span.vtc-leaf-name", { text: name }), el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const sourceInfo = row.querySelector(".fr-feature");
-            if (accents.has(id)) tile.append(el("span.vtc-accent", { text: accents.get(id) }));
             const info = proxy(sourceInfo);
             info.replaceChildren(el("strong", { text: sourceInfo.textContent.trim() }));
             // 「酸味」などの札の特徴は棚のアイコンへ。残量・支給・熱の向きは残す。
@@ -300,6 +288,7 @@ export const mixView = {
             const weight = parseFloat(amount);
             setText(item.amount, amount);
             setText(item.badge, weight ? String(weight) : "");
+            item.segment.style.width = (weight * 100 / cap) + "%";
             item.entry.hidden = !weight;
             setText(item.count, amount);
             if (chosen === item && weight) reveal(item.entry);
@@ -311,21 +300,14 @@ export const mixView = {
           setFlag(item.plus, "disabled", full);
           if (full) holds.get(item.plus).end();
         }
-        if (changed) {
-          for (const item of rows) item.segment.style.width = (parseFloat(item.shownAmount) * 100 / (swapping ? total : cap)) + "%";
-          if (swapping) {
-            const taste = cs.mode === "tournament" && cs.chapter === 2 ? "" : mixTaste(cs.mix).tags.at(-1);
-            flavorNote = [taste, `葉の持ち ${mixLeafCount(cs)}`].filter(Boolean).join("　");
-          }
-          vessel.style.setProperty("--mix-color", mixColor(cs.mix));
-        }
+        if (changed) vessel.style.setProperty("--mix-color", mixColor(cs.mix));
         for (const { source, button } of extras) {
           setFlag(button, "disabled", source.disabled);
           if (source.hasAttribute("aria-pressed")) setAttr(button, "aria-pressed", source.getAttribute("aria-pressed"));
         }
         setFlag(empty, "hidden", total > 0);
         setText(goal, mixTarget(rule));
-        setText(totalLabel, swapping ? `1g交換　${total}g` : rule.minimum === rule.cap ? `合計 ${total} / ${cap}g` : `合計 ${total}g　上限${cap}g`);
+        setText(totalLabel, rule.minimum === rule.cap ? `合計 ${total} / ${cap}g` : `合計 ${total}g　上限${cap}g`);
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');

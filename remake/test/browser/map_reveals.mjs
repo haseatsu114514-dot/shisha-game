@@ -133,6 +133,14 @@ try {
       const demo = page.locator('.vt-dest .vt-play-preview[data-activity="axe"]');
       await demo.waitFor();
       assert.equal(await demo.locator('.map-axe').evaluate(el => getComputedStyle(el).animationName), 'vt-throw');
+      const motion = await demo.evaluate(el => ({
+        passive: getComputedStyle(el).pointerEvents === 'none' && el.getAttribute('aria-hidden') === 'true',
+        afterHit: getComputedStyle(el.querySelector('.map-grip')).animationName,
+        endTimes: el.getAnimations({ subtree: true }).map(a => a.effect.getComputedTiming().endTime),
+      }));
+      assert(motion.passive, 'a preview never takes input from the map');
+      assert.equal(motion.afterHit, 'vt-stick', 'the axe settles around the blade after contact');
+      assert(motion.endTimes.every(end => end <= 2500), 'the demo ends on its own');
       assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), playSave, 'the preview has no gameplay cost');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       assert.equal(await demo.evaluate(el => el.getAnimations({ subtree: true }).length), 0);

@@ -7,11 +7,10 @@
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
-import { DB, realName } from "../core/data.js";
+import { DB, faceIconUrl, realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
 import { floralLayers, growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
 import { naruFinishBonus } from "../core/naru-finish.js";
-import { toast } from "../core/ui.js";
 import { castRivalBallots } from "./rival-ballot.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
@@ -92,13 +91,21 @@ export function rivalBattleAside(who, step, cs, s = state) {
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
   // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
   if (who === "naru" && naruFinishBonus(cs)) return "その焼き際だ！ 見極めたな";
-  if (who === "kumicho" && cs.steam?.zeroSteam) return "あんちゃん、蒸らしなしで立てたねえ";
+  if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
   if (who === "master_hookah" && cs.dragonStreak >= LESSON_TUNING.dragonStreak) return "おお、君の煙にも龍が出たね";
   // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
   const bands = temperatureBands(cs);
   if (isRainbowTemperature(cs.pull.temp, bands)) return voice.pull("虹");
   if (nearRainbowSide(cs.pull.temp, bands)) return voice.pull("金");
   return "";
+}
+
+// 確定後の一言は、次の選択画面でスミさんと同じ欄に出す。対戦中の一台だけに渡す。
+export function rivalBattleCoach(who, step, cs, s = state) {
+  const text = rivalBattleAside(who, step, cs, s);
+  if (!text) return null;
+  const face = faceIconUrl(who, s, { style: "new" });
+  return face ? { step: step === "mix" ? "pack" : "care", face, name: realName(who), text } : null;
 }
 
 // 勝敗のあとの短い場面。声は約束の場面（data/dialogue/ch1_bonds.json の battle_promise_*）に合わせる。
@@ -172,10 +179,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   try {
     cs = await runFullPractice({ kind: "rival_battle", orderId: `rival_${who}`,
       note: chapter >= 5 ? `${realName(who)}との一台勝負` : `${realName(who)}との一台勝負（練習試合）`,
-      onStep: (step, craft) => {
-        const aside = rivalBattleAside(who, step, craft, owner);
-        if (aside) toast(`${realName(who)}「${aside}」`, { ms: 3200 });
-      },
+      onStep: (step, craft) => { craft.rivalAside = rivalBattleCoach(who, step, craft, owner); },
       isCurrent: () => { if (!current()) throw new DOMException("Rival battle interrupted", "AbortError"); return true; } });
   } catch (error) {
     if (error?.name === "AbortError") return null;

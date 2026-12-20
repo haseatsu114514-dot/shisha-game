@@ -96,7 +96,7 @@ export function createThermo(icon) {
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;
     root.dataset.state = modeState;
     root.setAttribute("aria-label", value ? `${label}。${value}` : label);
-    note.textContent = spec.note || (spec.mode === "live" && modeState === "platinum" ? "金" : "");
+    note.textContent = spec.note || (spec.mode === "live" && modeState === "platinum" ? "虹に近い" : "");
   }
 
   return { root, sync };

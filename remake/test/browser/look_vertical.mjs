@@ -4018,13 +4018,16 @@ await suite(suiteName, async (runCheck) => {
     await button("base").waitFor();
     assert.deepEqual(await mix(), {});
     assert.equal(await button("base").innerText(), "レモンで12g");
-    assert.deepEqual(await page.locator(".vtc-accent").allTextContents(), ["爽やかに", "甘く", "華やかに"]);
+    const shelf = () => page.locator(".vtc-leaf").evaluateAll(rows => rows.map(row => row.dataset.test.slice("vt-mix-select-".length)));
+    const sourceOrder = await page.locator(".mix .flavor-row").evaluateAll(rows => rows.map(row => row.dataset.flavor));
+    assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
     await button("base").tap();
     assert.deepEqual(await mix(), { lemon: 12 });
     await button("select-mint").tap();
     await button("plus-mint").tap();
     await button("plus-mint").tap();
     assert.deepEqual(await mix(), { lemon: 10, mint: 2 });
+    assert.deepEqual(await shelf(), sourceOrder, "the shelf stays put during an exchange");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-mix-plus-mint"]').disabled);
     await button("minus-mint").tap();
     assert.deepEqual(await mix(), { lemon: 11, mint: 1 });
@@ -4452,7 +4455,7 @@ await suite(suiteName, async (runCheck) => {
     await settled();
     await ready.waitFor();
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
-    assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！「提供する」でいこう");
+    assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！　これでいこう");
     assert.equal(await page.locator(t("vt-pull-serve") + ".gold-finish:enabled:not(.rainbow-finish)").count(), 1);
 
     const vanillaHeight = await barHeight();

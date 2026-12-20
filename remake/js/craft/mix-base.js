@@ -19,19 +19,3 @@ export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
   }
   return { id, grams, canExchange, exchange };
 }
-
-// 手持ちの中から、違う香りを少しずつ。並びは固定し、触っている最中に札を動かさない。
-export function mixAccents(ids, baseId, catalog) {
-  const candidates = ids.filter(id => id !== baseId);
-  const picked = new Map();
-  const groups = [
-    ["cooling", "mint", "爽やかに"], ["sweet", "honey", "甘く"], ["floral", "rose", "華やかに"],
-    ["fruit", "", "果実感"], ["spice", "", "アクセント"],
-  ];
-  for (const [category, favorite, label] of groups) {
-    const id = candidates.includes(favorite) ? favorite : candidates.find(key => catalog[key]?.category === category);
-    if (id) picked.set(id, label);
-    if (picked.size === 3) break;
-  }
-  return picked;
-}

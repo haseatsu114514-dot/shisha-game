@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mixAccents, mixBase } from '../js/craft/mix-base.js';
+import { mixBase } from '../js/craft/mix-base.js';
 import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.window = {};
@@ -314,8 +314,6 @@ console.log('PASS #1279 tournament candidates and injected mixes reject trial an
  assert.equal(base(1, ids, 10), null);
  assert.equal(base(1, ids, 12, () => 11), null);
  assert.equal(base(5, ['double_apple','mint']), null);
- assert.deepEqual([...mixAccents(ids, 'lemon', DB.flavorById).keys()], ['mint','honey','rose']);
- assert.deepEqual([...mixAccents(['lemon','peach'], 'lemon', DB.flavorById).keys()], ['peach']);
  const { exchange } = base(1, ids, 20);
  const original = {lemon:12};
  assert.equal(exchange(original, 'honey', -1), null);

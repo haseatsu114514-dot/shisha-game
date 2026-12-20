@@ -15,9 +15,8 @@ import { meterHtml, portraitTools } from "./art.js";
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
 const RUNAWAY_ALERT_FADE_MS = 500;
 const FINISH_CUES = {
-  ok: { rank: 1, sound: () => SE.good() },
-  platinum: { rank: 2, sound: () => SE.perfect() },
-  optimal: { rank: 3, sound: () => SE.just() },
+  platinum: { rank: 1, sound: () => SE.perfect() },
+  optimal: { rank: 2, sound: () => SE.just() },
 };
 
 // art.js の meterHtml と中心 (100,100)、半径 60〜92 を共有。
@@ -155,7 +154,6 @@ export const pullView = {
     function endPose() {
       clearTimeout(poseTimer);
       pic.classList.remove("exhaling");
-      delete pic.dataset.finish;
     }
     function clearPlume() {
       layer?.destroy();
@@ -180,7 +178,6 @@ export const pullView = {
         bestCue = cue.rank;
         cue.sound();
       }
-      if (detail.tone === "optimal" || detail.tone === "platinum") pic.dataset.finish = detail.tone;
       pic.classList.add("exhaling");
       const { breaths, strength } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
@@ -196,7 +193,7 @@ export const pullView = {
           const colors = [[[1,.34,.51], [1,.69,.25]], [[1,.9,.42], [.3,1,.78]], [[.29,.86,1], [.7,.48,1]]];
           breaths.unshift(...colors.map((pair, i) => ({ ...plume, vivid: true, colors: pair,
             dur: plume.dur / 3, delay: i * plume.dur / 3 })));
-        } else if (detail.tone === "platinum") breaths[0].colors = [[1,.78,.32], ...breaths[0].colors];
+        }
         layer = smokeLayer(smoke, { zIndex: 1, className: "pull-smoke", gridScale: .5 });
         layer.breathe(breaths);
       }
@@ -367,8 +364,7 @@ export const pullView = {
         const serveLabel = serveLabelNode?.firstChild?.textContent || (care ? "整え終える" : "提供する");
         const tone = readoutEl?.dataset.tone || "";
         setText(countNum, `${completed} / ${limit}`);
-        const word = readoutEl?.textContent || "";
-        setText(statusWord, tone === "platinum" ? word.replace("虹に近い", "金") : word);
+        setText(statusWord, readoutEl?.textContent || "");
         setData(statusWord, "tone", tone);
         setText(statusTarget, remaining > 0 ? `あと${remaining}口で${care ? "完了" : "提供"}` : `残り ${Math.max(0, limit - completed)} 口`);
         const drawState = play.dataset.draw || "";
@@ -379,9 +375,8 @@ export const pullView = {
         if (play.dataset.lessonAdvice) advice = "";
         else if (drawStatusEl?.textContent) advice = drawStatusEl.textContent;
         else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
-        else if (completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いいところに入ったぞ" : `いい煙だ！「${serveLabel}」でいこう`;
+        else if (completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
-        else if (remaining <= 0 && tone === "ok") advice = "適温だ。ここで仕上げてもいいぞ";
         else if (tone === "attack") advice = "";
         else if (dialWrap.dataset.rainbowStops) advice = "虹の星に針が来たら「吸う」を押そう";
         else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";

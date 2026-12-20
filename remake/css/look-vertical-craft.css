@@ -295,7 +295,7 @@
 .vtc-th-pointer { position: absolute; z-index: 7; left: calc(-1.5 * var(--u)); bottom: calc(var(--t) * 100%); width: 0; height: 0; margin-bottom: calc(-1.05 * var(--u)); border: calc(1.05 * var(--u)) solid transparent; border-left: calc(1.6 * var(--u)) solid #fff; border-right: 0;
   filter: drop-shadow(0 0 calc(0.1 * var(--u)) #120a10) drop-shadow(0 calc(0.2 * var(--u)) calc(0.4 * var(--u)) #000a); transition: bottom 0.6s var(--ease-out); }
 .vtc-th-note { align-self: start; margin: calc(0.2 * var(--u)) calc(-2 * var(--u)) 0; font-size: calc(1.2 * var(--u)); font-weight: 700; color: #ffe2a6; white-space: nowrap; text-shadow: 0 calc(0.1 * var(--u)) calc(0.4 * var(--u)) #000; }
-.vtc-thermo[data-state="platinum"] .vtc-th-note { color: #ffdf8a; font-size: max(12px, 1.2 * var(--u)); }
+.vtc-thermo[data-state="platinum"] .vtc-th-note { color: #f5e6c9; }
 .vtc-thermo[data-mode="bands"][data-selected="false"] .vtc-th-bar { filter: grayscale(1) brightness(0.55); }
 /* 出方（#4841）: 温度計は右から静かに現れ、配合では葉を入れると灰色の管にゆっくり色がつき、帯と印もふわっと出て、量に合わせて滑らかに動く。
    色と帯の位置は本編の温度計のまま（見せ方の時間だけ）。動きを減らす設定では上の一括の指定で止まる */
@@ -1008,8 +1008,6 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-mix-list button.vtc-base::before { display:none; }
 .vtc-mix-list button.vtc-base[aria-pressed=true] { color:#ffe7bd; background:#372743; border-color:#b19279; }
 .vtc-mix-list .vtc-base[aria-pressed=false] { flex:1 0 auto; }
-.vtc-accent { color:#ffe3a9; font-size:max(12px,calc(1.14 * var(--u))); font-weight:700; }
-.vtc-leaf:has(.vtc-accent) .vtc-leaf-tags { position:absolute; top:.3em; left:.3em; flex-direction:column; }
 @supports (mask: none) {
   .vtc-scale-vessel .mix-tint { position:absolute; inset:0; background:var(--mix-color); opacity:.38; }
 }
@@ -1350,7 +1348,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc[data-step="pull"] .vtc-help { bottom: calc(.25 * var(--u)); }
 .vtc[data-step="pull"] .vtc-say {
   padding: 0; margin: 0; border: 0; box-shadow: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-  text-align: center; color: #fff4df; font-size: max(12px, 1.41 * var(--u)); letter-spacing: 0; line-height: 1.25;
+  text-align: center; color: #fff4df; font-size: calc(1.41 * var(--u)); letter-spacing: 0; line-height: 1.25;
 }
 
 .vtc-pull-count {
@@ -1383,31 +1381,15 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   background: linear-gradient(#333249, #1c1b2e); font-size: calc(1.53 * var(--u)); letter-spacing: .04em;
 }
 .vtc-pull-actions [data-test="vt-pull-serve"]:disabled { color: #ffe8c8; border-color: #edc78857; opacity: .45; }
+.vtc-pull-actions .gold-finish:not(:disabled):not(:focus-visible),
 .vtc-pull-actions .lesson-serve-cue:not(:focus-visible) { outline: 2px solid #e3ab54; outline-offset: 2px; }
-/* 一口の余韻は背景の輪だけに。針と温度計は隠さない。 */
-.vtc-pull-art[data-finish="platinum"] .vtc-pull-sky {
-  background: repeating-conic-gradient(#fff3b0 0deg 1deg, #f4a73588 1deg 6deg);
-}
-.vtc-pull-art[data-finish="optimal"] .vtc-pull-sky {
-  background: conic-gradient(#ff8684,#ffd586,#8eeeb9,#8be9ff,#ad9aff,#ff94d9,#ff8684);
-}
-/* 金で仕上げられることを、通常の「吸う」と区別できる光る縁で示す。 */
-.vtc-pull-actions .gold-finish:not(:disabled) {
-  outline: 2px solid #ffe296; outline-offset: 2px; color: #fff6cf;
-  background: linear-gradient(#995822, #572e16); box-shadow: inset 0 0 0 1px #eaaa4e, 0 0 calc(.9 * var(--u)) #ffbd4777;
-}
-.vtc-pull-actions .rainbow-finish:not(:disabled) {
-  border: 3px solid transparent; color: #fff;
-  background: linear-gradient(#443554,#291f3e) padding-box,
-    linear-gradient(110deg,#ff86aa,#ffe68d,#8bffd2,#94caff,#dfa4ff) border-box;
-  box-shadow: 0 0 calc(.9 * var(--u)) #bcadff88;
-}
+/* 虹に入って提供できる間、提供を金で縁取ってゆっくり明滅する（#5010）。動きを減らす設定では縁だけ残す */
+.vtc-pull-actions .rainbow-finish:not(:disabled) { outline: 2px solid #e3ab54; outline-offset: 2px; box-shadow: 0 0 calc(.7 * var(--u)) #e3ab5455; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vtc-pull-art[data-finish] .vtc-pull-sky { animation: vtc-pull-glint .7s ease-out; }
-  body:not(.reduce-shake) .vtc-pull-actions .rainbow-finish:not(:disabled) { animation: vtc-serve-ready 1.6s ease-in-out infinite; }
+  .vtc-pull-actions .rainbow-finish:not(:disabled) { animation: vtc-serve-ready 1.6s ease-in-out infinite; }
 }
-@keyframes vtc-pull-glint { from { transform: scale(.94); opacity: .4; } 45% { opacity: 1; } }
-@keyframes vtc-serve-ready { 50% { box-shadow: 0 0 calc(1.2 * var(--u)) #b2edffb0; } }
+@keyframes vtc-serve-ready { 50% { outline-color: #fff6d8; box-shadow: 0 0 calc(1.05 * var(--u)) #ffe2a877; } }
+body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-pull-icon svg { fill: currentColor; }
 .vtc-pull-actions [data-test="vt-pull-deep"] {
   bottom: calc(100% + var(--u)); padding: .4em; border: 1px solid #a98b72; border-radius: 1em;
