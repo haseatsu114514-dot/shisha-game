@@ -32,6 +32,7 @@ import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
 import { mixPercents } from "./mix-ratio.js";
+import { mixBase } from "./mix-base.js";
 import { makerMixProfile } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
 import { equipmentPreview } from "./equipment-preview.js";
@@ -368,6 +369,18 @@ export async function stepMix(cs) {
   // DAY7は買い出しで案内したミントを合わせる。前日リハーサルでは課題の葉を確保する。
   const sideFlavor = cs.practiceKind === "midcheck" || practiceFlavor === "lemon" ? "mint" : "lemon";
   cs.mix = practiceFlavor && ids.includes(practiceFlavor) ? { [practiceFlavor]: 10, [sideFlavor]: 2 } : {};
+  const base = !cs.orderFlavorIds && mixBase(reg, ids, cap, minimum, limit, familyKeyOf);
+  let swapping = false;
+  const baseButton = base ? el("button.mix-base", {
+    type: "button", dataset: { test: "mix-base", base: base.id },
+    onclick: () => {
+      if (!swapping && totalOf() !== 0) return;
+      swapping = !swapping;
+      cs.mix = swapping ? { [base.id]: base.grams } : {};
+      SE.select();
+      redraw();
+    },
+  }) : null;
   const lcd = el("div.lcd");
   const vessel = el("div.mix-vessel", { dataset: { test: "mix-vessel" } });
   const taste = el("div.mix-taste", { "aria-live": "polite", dataset: { test: "mix-taste" } });
@@ -416,6 +429,11 @@ export async function stepMix(cs) {
 
   const redraw = () => {
     const total = totalOf();
+    if (baseButton) {
+      baseButton.hidden = !swapping && total > 0;
+      baseButton.textContent = swapping ? "空に戻す" : `${leafName(base.id)}で${base.grams}g`;
+      baseButton.setAttribute("aria-pressed", String(swapping));
+    }
     lcd.textContent = `${total.toFixed(1)} g / ${cap} g`;
     const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
     lcd.classList.toggle("ok", weightOk);
@@ -471,6 +489,10 @@ export async function stepMix(cs) {
     // 比率（#638）: グラムだけでなく、今の割合も見せる（表示のみ・判定には使わない）
     const pct = mixPercents(cs.mix);
     rows.forEach((r) => {
+      if (base) {
+        r.plus.disabled = swapping && r.id !== base.id
+          && (cs.singleStyle || !base.canExchange(cs.mix, r.id, 1));
+      }
       r.g.textContent = `${cs.mix[r.id] || 0}g`;
       // 「比率」の2字は分けておく（スマホはグラムの下に％だけを出す・css/craft-phone.css）。読み上げ・textContent は今までどおり「比率 25%」
       r.ratio.replaceChildren(...(cs.mix[r.id] ? [el("span.fr-ratio-label", { text: "比率 " }), `${pct[r.id]}%`] : []));
@@ -485,10 +507,20 @@ export async function stepMix(cs) {
     const g = el("span.fr-g", { text: "0g" });
     const ratio = el("small.fr-ratio", { dataset: { test: `mix-ratio-${id}` } });
     const change = (d) => {
+      if (swapping && id !== base.id) {
+        const mix = base.exchange(cs.mix, id, d);
+        if (!mix || (cs.singleStyle && d > 0)) return;
+        cs.mix = mix;
+        if (d > 0) SE.mixGram(mix[id] / base.grams);
+        else SE.click();
+        redraw();
+        return;
+      }
       const cur = cs.mix[id] || 0;
       const next = clamp(cur + d, 0, cap);
       if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
+      if (next !== cur) swapping = false; // ベース自体を量り直したら、その量から自由配合。
       cs.mix[id] = next;
       // 足す時はボウルが満ちるほど少し高くなる控えめな音（#4841）、減らす時は短いクリック。
       if (d > 0) SE.mixGram(totalOf() / cap);
@@ -516,7 +548,7 @@ export async function stepMix(cs) {
       g,
       holdRepeat(el("button.fr-btn", { text: "＋", "aria-label": `${f?.short_name || f?.name || id}を1g足す`, dataset: { test: `mix-plus-${id}` }, onclick: () => change(1) }), () => change(1)),
     ]);
-    return { id, g, ratio, row };
+    return { id, g, ratio, row, plus: row.lastElementChild };
   });
 
   // 洞察の段: 相性のいい組み合わせのヒント（レシピ帳・聞いた話から）。喫茶こはくで思いついた配合は洞察に関係なく出す
@@ -537,6 +569,7 @@ export async function stepMix(cs) {
   const reuse = canReuseMix ? el("button.btn.ghost.small.mix-reuse", {
     type: "button", text: reuseFoil ? "前回の配合と穴を呼び出す" : "前回の配合を呼び出す",
     dataset: { test: "mix-reuse" }, onclick: () => {
+      swapping = false;
       cs.mix = { ...previous.mix };
       if (previousGrams.length > 1 && cs.singleStyle) cs.singleStyle = false;
       cs.preparation.reuseFoil = reuseFoil;
@@ -558,6 +591,7 @@ export async function stepMix(cs) {
       recall.length ? el("details.mix-recall", [el("summary", { text: "香りの記憶" }),
         el("div.chips", recall.map(option => el("button.btn.ghost.small", {
           text: option.name, dataset: { test: `mix-recall-${option.id}` }, onclick: () => {
+            swapping = false;
             cs.mix = fitMixToStock(option.mix, ids, limit, cap);
             redraw();
           },
@@ -570,7 +604,7 @@ export async function stepMix(cs) {
       ]) : null,
     ]), ...rows.map((r) => r.row)]),
     temperaturePreview,
-    el("div.mix-footer", [el("div.mix-amount", [lcd, regLine]), okBtn]),
+    el("div.mix-footer", [el("div.mix-amount", [lcd, regLine, baseButton]), okBtn]),
   ]));
   redraw();
   // 共有の葉ゲージを左の窓へ移し、配合中だけ見えるようにする（蒸らし以降は既存どおり元の位置へ戻る）。

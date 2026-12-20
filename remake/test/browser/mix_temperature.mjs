@@ -143,13 +143,13 @@ await suite("mix-temperature", async check => {
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();
-    const picker = selector("mix-maker");
-    await picker.selectOption("fuwari");
+    const genre = id => page.locator(`.vtc-genres button[data-genre="${id}"]`);
+    await genre("sweet").tap();
     await tile("white_gummy_bear").click();
     assert.equal(await tile("death_by_ice").isVisible(), false);
     await plus("white_gummy_bear").click();
     await selector("craft-coach").filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
-    await picker.selectOption("forcefect");
+    await genre("fresh").tap();
     await tile("death_by_ice").click();
     assert.equal(await tile("white_gummy_bear").isVisible(), false);
     await plus("death_by_ice").click();
@@ -158,7 +158,7 @@ await suite("mix-temperature", async check => {
     await tile("peppermint_shake").click();
     await plus("peppermint_shake").click();
     assert.equal(await page.evaluate(() => QA.conditions.temperatureBands(QA.cs).delicateShare), .5);
-    await picker.selectOption("fuwari");
+    await genre("sweet").tap();
     await tile("white_gummy_bear").click();
     for (let i = 0; i < 10; i++) await plus("white_gummy_bear").click();
     await selector("mix-ok").click();

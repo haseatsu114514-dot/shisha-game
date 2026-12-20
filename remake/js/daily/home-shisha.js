@@ -1,4 +1,4 @@
-import { notifyMastery } from "../core/mastery-notice.js";
+import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
 import { gainFlavorExperience, masteryLabel } from "../core/flavor-mastery.js";
 // 寝る前の一服（家シーシャ・#638 オーナー依頼）。昼と夜に行動したうえでの“ちょい足し”で、行動の枠は使わない。
 // 一日の終わり（帰宅のあと・就寝の前）に聞く。自分の葉を12g決めたら、あとは短い場面が進む。
@@ -406,6 +406,7 @@ export async function runHomeShisha({ eve = false } = {}) {
   // 消費・実施済み印・成長を、会話や再読み込みを挟む前に一括で保存する。
   if (!result) return false;
   save();
+  notifyPracticeLemon(owner, result.mix);
   if (makeCraft) {
     const crafted = await craftHomeShisha(mix, result.coals, owner);
     if (crafted && state === owner) {

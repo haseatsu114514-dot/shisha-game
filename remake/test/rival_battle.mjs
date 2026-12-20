@@ -1,12 +1,15 @@
 // ライバルとの1対1バトルの本体（Issue #5239）: 基準点・勝敗判定・勝利の記録。
 // 実制作とVS演出はブラウザ側の話なので、ここでは判定と記録の純粋な部分だけを見る。
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 globalThis.localStorage ||= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 globalThis.window ||= globalThis;
 globalThis.document ||= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {}, remove() {} } }) };
 
 const M = await import("../js/daily/rival-battle.js");
+const { DB, useManifest } = await import("../js/core/data.js");
+const { temperatureBands } = await import("../js/craft/temperature-model.js");
 
 const atLevel = (level, chapter = 1) => ({ growth: { level }, chapter, flags: {} });
 const craft = (score) => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
@@ -101,6 +104,67 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.deepEqual(s, before, "太陽の勝利記録を新たに作らず、他の相手の記録も変えない");
 }
 
+// 今回の配合と提供時の実温度だけを参照。調整や中断には出さず、制作・保存を変更しない。
+{
+  useManifest(JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8")));
+  const faceStems = { kuraudo: "rei", ayatori: "saku", dr_charcoal: "dr_kemuri" };
+  DB.flavorById = {
+    mint: { short_name: "AH ミント" }, lemon: { short_name: "AH レモン" },
+    rose: { name: "ローズ", category: "floral" }, jasmine: { name: "ジャスミン", category: "floral" },
+  };
+  const s = atLevel(5);
+  const cs = { mode: "rehearsal", mix: { mint: 3, lemon: 9, rose: 0 }, pullDone: true };
+  const before = structuredClone({ cs, s });
+  const bands = temperatureBands(cs);
+  const pull = temp => ({ ...cs, pull: { temp } });
+  for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
+    assert.match(M.rivalBattleAside(who, "mix", cs, s), /レモン/);
+    const mix = M.rivalBattleCoach(who, "mix", cs, s);
+    const serve = M.rivalBattleCoach(who, "pull", pull(bands.center), s);
+    assert.equal(mix.step, "pack");
+    assert.equal(serve.step, "care");
+    assert.equal(mix.face.split("?")[0], `img/ui/face_icons/new/face_${faceStems[who] || who}.webp`);
+    assert.equal(serve.face, mix.face);
+    assert.doesNotMatch(mix.text + serve.text, /[「」]/, "名前と括弧は添えない");
+    assert.ok(serve.text.length <= 14, "炭の個数を聞く文に重ならない一行の長さ");
+    assert.equal(M.rivalBattleCoach(who, "heat", cs, s), null);
+    assert.equal(M.rivalBattleCoach(who, "pull", pull(.1), s), null);
+    assert.equal(M.rivalBattleAside(who, "heat", cs, s), "");
+    assert.equal(M.rivalBattleAside(who, "care1", pull(bands.center), s), "");
+    for (const edge of bands.rainbow) assert.match(M.rivalBattleAside(who, "pull", pull(edge), s), /虹/);
+    for (const edge of bands.nearRainbow) assert.match(M.rivalBattleAside(who, "pull", pull(edge), s), /金/);
+    assert.equal(M.rivalBattleAside(who, "pull", pull(.1), s), "");
+    assert.equal(M.rivalBattleAside(who, "pull", { ...pull(bands.center), failed: "burnt" }, s), "");
+  }
+  assert.deepEqual({ cs, s }, before);
+  assert.equal(M.rivalBattleAside("naru", "mix", { ...cs, cancelled: true }, s), "");
+  assert.equal(M.rivalBattleAside("naru", "mix", { mix: { missing: 12 } }, s), "");
+  assert.equal(M.rivalBattleAside("naru", "pull", { ...pull(bands.center), pullDone: false }, s), "");
+
+  // 技は覚えただけでは反応しない。実際にその一台で発動したときのみ。
+  s.growth.nodes = ["M-S2", "M-B2", "M-W3", "M-W4", "M-S7"];
+  const single = { mix: { mint: 0, lemon: 12 } };
+  assert.doesNotMatch(M.rivalBattleAside("adam", "mix", single, s), /単体の美学/);
+  assert.match(M.rivalBattleAside("adam", "mix", { ...single, singleStyle: true }, s), /単体の美学/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね|紅蓮/);
+  const heated = { ...pull(bands.center), heat: { timings: [{}, {}, {}], manualJusts: 1 } };
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", heated, atLevel(5)), /紅蓮/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", pull(bands.center), s), /紅蓮/);
+  assert.match(M.rivalBattleAside("kuraudo", "pull", heated, s), /紅蓮/);
+  assert.match(M.rivalBattleAside("kumicho", "pull", { ...pull(bands.center), steam: { zeroSteam: true } }, s), /蒸らしなし/);
+  const dragon = pull(bands.center);
+  dragon.dragonStreak = 3;
+  assert.doesNotMatch(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  dragon.pull.dragonSmoke = true;
+  assert.match(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  assert.equal(M.rivalBattleAside("master_hookah", "care1", dragon, s), "");
+  const legacy = { version: 1, learned: true, recorded: true, hit: true, bonus: .6, temp: bands.center };
+  const finish = { ...pull(bands.center), naruFinish: legacy };
+  assert.doesNotMatch(M.rivalBattleAside("naru", "pull", finish, s), /焼き際/);
+  assert.match(M.rivalBattleAside("naru", "pull", finish, s), /虹/);
+  assert.match(M.rivalBattleAside("naru", "pull", pull(bands.nearRainbow[0]), s), /金/);
+}
+
 // 結果の場面: 店主6人には相手の声があり、その他は地の文だけ
 {
   const naru = M.rivalBattleResultLines("naru", "win");
@@ -122,4 +186,4 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.ok(innerOf(null).includes("あげはさんに勝てた"));
 }
 
-console.log("rival battle: PASS (level-scaled baselines, votes + runoff, _battle_wins + chapter win recording, result lines)");
+console.log("rival battle: PASS (level-scaled baselines, votes + runoff, win recording, rival faces & lines, results)");
