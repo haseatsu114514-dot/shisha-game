@@ -883,23 +883,39 @@ export function startFaucet() {
   };
 }
 
-/** 一口の間だけ録音ループ。止め際は最後の一泡。非表示/消音中は止め、同じ一口だけ再開。 */
-export function startBubbling({ strength = 1 } = {}) {
-  let stopped = false, voice = null, timer = null;
+/** 全効果音の先読みがまだでも、吸い口を運ぶ間に水音を用意する。 */
+export function preloadBubbling() {
+  if (!seAllowed()) return;
+  void loadSeBuffer(WATER_LOOP);
+  void loadSeBuffer(WATER_END);
+}
+
+/** 一口の間だけ録音ループ。止め際は最後の一泡（中断時は tail: false）。非表示/消音中は止め、同じ一口だけ再開。 */
+export function startBubbling({ strength = 1, gain = 1, duck = 1 } = {}) {
+  let stopped = false, voice = null, timer = null, musicBefore = null;
   const force = Math.max(.3, Math.min(1, Number(strength) || 1));
+  const level = force * gain;
+  const restoreMusic = () => {
+    if (musicBefore != null && bgmDuck === musicBefore * duck) duckBgm(musicBefore, 900);
+    musicBefore = null;
+  };
   const bubble = () => {
     if (stopped || !seEnabled()) return;
     const freq = 95 + Math.random() * 95;
-    tone({ freq, to: Math.max(35, freq * .42), dur: .075 + Math.random() * .045, vol: .09 * force });
-    noise({ dur: .055, filter: 350 + Math.random() * 300, q: 1.4, vol: .025 * force });
+    tone({ freq, to: Math.max(35, freq * .42), dur: .075 + Math.random() * .045, vol: .09 * level });
+    noise({ dur: .055, filter: 350 + Math.random() * 300, q: 1.4, vol: .025 * level });
   };
   const silenceFallback = () => { if (timer !== null) clearInterval(timer); timer = null; };
   const pull = { sync() {
     if (stopped) return;
-    if (!seEnabled()) { voice?.stop(); voice = null; silenceFallback(); return; }
+    if (!seEnabled()) { voice?.stop(); voice = null; silenceFallback(); restoreMusic(); return; }
     if (voice || timer !== null) return;
+    if (duck < 1 && musicBefore == null) {
+      musicBefore = bgmDuck;
+      duckBgm(musicBefore * duck, 450);
+    }
     if (seBuffers.has(WATER_LOOP)) {
-      voice = recordedVoice(WATER_LOOP, { loop: true, gain: force, rate: .88 + .12 * force });
+      voice = recordedVoice(WATER_LOOP, { loop: true, gain: level, rate: .88 + .12 * force });
     } else {
       bubble(); timer = setInterval(bubble, 85);
       loadSeBuffer(WATER_LOOP).then(buffer => {
@@ -910,12 +926,13 @@ export function startBubbling({ strength = 1 } = {}) {
   } };
   activePulls.add(pull);
   pull.sync();
-  return () => {
+  return ({ tail = true } = {}) => {
     if (stopped) return;
     stopped = true; activePulls.delete(pull); silenceFallback();
+    restoreMusic();
     if (voice) {
       voice.stop(seEnabled() ? .06 : 0);
-      if (seEnabled()) recordedVoice(WATER_END, { gain: force * .65 });
+      if (tail && seEnabled()) recordedVoice(WATER_END, { gain: level * .65 });
       voice = null;
     }
   };
