@@ -1,4 +1,4 @@
-import { viewOf, hatchet, drawHatchet, handCamera } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera, gripPose } from "./hatchet.js";
 import { drawHands, rivalCamera } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
@@ -8,6 +8,8 @@ const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
 export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
+const DRAW_MS = 96;
+export const SWING_MS = DRAW_MS + 112;
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -231,6 +233,8 @@ export class Board {
     const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
     this.hand = root.querySelector(".hand");
+    this.hand.style.transformOrigin = `${100 * gripPose.x / gripPose.size}% ${100 * gripPose.y / gripPose.size}%`;
+    this.openHand = this.hand.querySelector(".release");
     this.rival = root.querySelector(".cut canvas");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
@@ -267,8 +271,9 @@ export class Board {
     this.opponent = game.actor === "opponent";
     this.frame(this.opponent || game.tutorial);
     this.camera = null;
-    this.lift = 0;
-    this.hand.style.removeProperty("--lift");
+    this.drawn = 0;
+    delete this.hand.dataset.released;
+    this.hand.style.removeProperty("transform");
     if (this.gear !== game.gearId) {
       this.gear = game.gearId;
       this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
@@ -338,21 +343,43 @@ export class Board {
   // The foreground moves with the finger. The locked aim never moves.
   hold(shot, progress) {
     this.frame(true);
-    this.lift = Math.min(1, progress * 3);
-    this.hand.style.setProperty("--lift", this.lift);
+    this.drawn = Math.min(.72, progress * 2.2);
+    this.pose(this.drawn, 0);
     if (!progress) this.aim("power", shot.aim, shot.aim);
   }
 
-  flight(shot, t) {
+  // Rotate about the fingers. Pull the head back over the shoulder, then
+  // drive the fist towards the target, shrinking it as the arm straightens.
+  pose(draw, reach) {
+    const x = 17 * draw - 4 * reach, y = -11 * draw - 44 * reach;
+    const tilt = 32 * draw - 7 * reach;
+    this.hand.style.transform = `translate(${x}%, ${y}%) rotate(${tilt}deg) scale(${1 + .10 * draw - .16 * reach})`;
+  }
+
+  swing(ms) {
+    // Even a very short flick or Space completes the same backswing.
+    const draw = 1 - (1 - this.drawn) * Math.max(0, 1 - ms / DRAW_MS) ** 2;
+    const reach = Math.min(1, Math.max(0, (ms - DRAW_MS) / (SWING_MS - DRAW_MS))) ** 2;
+    this.pose(draw * (1 - reach), reach);
+  }
+
+  flight(shot, t, ms) {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    // A quick swipe may finish during the pull-back. Follow the live board
-    // until the hand projection fades, keeping the first frame at the grip.
-    if (!this.camera || (!this.opponent && progress < .25)) {
+    if (!this.camera) {
       this.camera = this.opponent ? rivalCamera(this.rival, this.surface) : handCamera(this.hand, this.surface);
+      if (!this.opponent) this.hand.dataset.released = "true";
     }
-    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
+    if (!this.opponent) {
+      // Continue through release, then let the empty arm drop. Use the same
+      // clock as the axe so pausing doesn't separate the hand and handle.
+      const follow = Math.min(1, ms / 290);
+      const extend = 1 - (1 - Math.min(1, ms / 95)) ** 2;
+      this.openHand.style.transform = `translate(${-7 * extend}%, ${-12 * extend + 43 * follow ** 2}%) rotate(${-10 * follow}deg)`;
+      this.openHand.style.opacity = Math.min(1, 2 * (1 - follow));
+    }
+    const at = (p) => viewOf(shot, R, p, 0, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
     if (progress < .9) {
