@@ -6,7 +6,7 @@ function building(c, x, y, w, d, floors, kind = '') {
     H = 28 * floors,
     L = x + w,
     M = x + w / 2;
-  const old = ['kyou', 'mukai', 'kiln', 'wood', 'baker'].includes(kind);
+  const old = ['mukai', 'kiln', 'wood', 'baker'].includes(kind);
   const style = Math.abs(Math.round(x * 31 + y * 7)) % 10;
   const glass = kind === 'tower' || kind === 'lab' || (!kind && style === 1),
     nightShop = ['rei', 'club', 'volk', 'enmaku'].includes(kind);
@@ -44,7 +44,7 @@ function building(c, x, y, w, d, floors, kind = '') {
   const roof = pick(['#afb8bf', '#dadbd3', '#bab4ab', '#c3c5ca', '#c3bfb6']);
   const paint =
     {
-      kyou: '#262436',
+      kyou: '#3e7884',
       ageha: '#f990b4',
       rei: '#292637',
       cinema: '#972f36',
@@ -211,7 +211,7 @@ function building(c, x, y, w, d, floors, kind = '') {
       '#cad2d8',
       1.2,
     );
-    if (!old || kind === 'mukai') {
+    if ((!old && kind !== 'kyou') || kind === 'mukai') {
       box(x - 4, F - 19, 3, 4, 11, 8, '#c1bcb4', '#e0ded2', '#b0b7ba');
       side(x - 4, F - 17, 4, 7, 6, '#4c5767', ink, 0.5);
       for (let i = 0; i < 3; i++) side(x - 4, F - 17, 5 + 1.5 * i, 7, 0.6, '#a5a9af', 'none');
@@ -219,7 +219,7 @@ function building(c, x, y, w, d, floors, kind = '') {
   }
   // Tile roofs or flat roofs with parapets, access huts and services.
   if (old) {
-    const rr = kind === 'kyou' ? '#4c5364' : pick(['#536179', '#445878', '#63535b', '#4e5663', '#736863', '#4d6381']);
+    const rr = pick(['#536179', '#445878', '#63535b', '#4e5663', '#736863', '#4d6381']);
     const h = Math.min(21, d * 0.23),
       v = y + d * 0.45,
       l = x - 3,
@@ -540,42 +540,58 @@ function building(c, x, y, w, d, floors, kind = '') {
     box(xx, F + 2, 20, 4, 8, 26, paint, paint, paint);
     for (let k = 0; k < 4; k++) side(xx, F + 3, 23 + k * 5, 6, 3.4, paper, ink, 0.32);
   }
-  function pot(a, b) {
-    box(a - 2.5, b - 2, 1.6, 5, 5, 4, '#a85733', '#87553c');
-    for (let k = 0; k < 5; k++) dot(a + Math.sin(k * 4) * 2, b, 7 + k * 0.86, 2.6, k % 2 ? '#758a44' : '#476a44', ink, 0.42);
+  function pot(a, b, z = 0) {
+    box(a - 2.5, b - 2, z + 1.6, 5, 5, 4, '#a85733', '#87553c');
+    for (let k = 0; k < 5; k++) dot(a + Math.sin(k * 4) * 2, b, z + 7 + k * 0.86, 2.6, k % 2 ? '#758a44' : '#476a44', ink, 0.42);
   }
 
   if (!kind && w > 52 && rand() < 0.76)
     require('./extras.cjs').extras(c, x, F, w, pick(['vending', 'bikes', 'sign', 'boxes', 'ramen']));
   if (kind === 'kyou') {
-    front(x, F, 1, w, 28, '#644131');
-    for (let a = x + 1; a < L; a += 3.7) front(a, F, 1, 1.1, 27, '#392931', 'none');
-    const b = M - 1;
-    front(x + 6, F, 7, b - x - 10, 14, glassC);
-    for (let a = x + 7; a < b - 4; a += 7) front(a, F, 7, 1.4, 14, ink, 'none');
-    for (let z = 8; z < 15; z += 3.5) {
-      for (let a = x + 8; a < b - 7; a += 4) front(a, F, z, 2.7, 3, pick(['#9f4138', cream, '#34668b']), 'none');
-      front(x + 6, F, z - 0.5, b - x - 10, 0.6, ink, 'none');
+    // 雑居ビル。路地に面した1階の別店舗と、2階の外廊下に上がる共用階段。
+    valance(x + 3, L - 6, paint, true);
+    front(x + 3, F, 21, w - 6, 6, '#e1cfb0');
+    for (const [i, tone] of ['#a85240', '#6d899a', '#d4a65e'].entries())
+      box(L - 10, F + 1, 57 + i * 13, 10, 5, 11, tone, shade(tone, 1.15));
+
+    // 折り返す外階段。奥で2つの階段をつなぎ、上段は手前の外廊下につながる。
+    const stairX = x - 13;
+    const half = F - 26;
+    box(x - 26, half - 12, 14, 26, 12, 1.5, '#7b8289', '#cec5b9');
+    for (let i = 0; i < 8; i++) {
+      box(stairX, half + 3.25 * i, 15.5 + 1.75 * i, 13, 3.25, 1.75, '#868687', '#d2cabb', '#82858c', ink, 0.5);
+      box(x - 26, half + 3.25 * i, 13.75 - 1.75 * i, 13, 3.25, 1.75, '#686a74', '#dbd1c3', '#7e838a', ink, 0.5);
     }
-    box(x + 4, F, 5, b - x - 7, 4, 2, '#875039', '#ddb979');
-    front(b, F, 2, L - b - 5, 20, '#201b23');
-    const nw = L - b - 5;
-    for (let k = 0; k < 4; k++) front(b + (k * nw) / 4, F + 2, 5 + (k % 2) * 0.7, nw / 4 - 0.65, 16, '#201f34', '#121b31', 0.5);
-    label(b + nw * 0.5, F + 2, 7, '侠', 12, gold);
-    for (let k = 0; k < 4; k++) front(b + (k * nw) / 4, F + 2, 6, nw / 4 - 0.8, 0.65, gold, 'none');
-    box(x - 2, F + 1, 23, w + 4, 4, 3, '#423441', '#656679');
-    line(
-      [
-        [x - 2, F + 5, 23],
-        [L + 2, F + 5, 23],
-      ],
-      '#b69359',
-      0.9,
-    );
-    box(x + 2, F + 2, 20, 17, 2, 11, paper, '#e5c68e');
-    label(x + 10.5, F + 4, 23, 'たばこ', 5, '#a63231');
-    if (night) glow(b + nw * 0.5, F + 5, 10, 34, '#ffba50', 0.36);
-    pot(L - 5, F + 8);
+    for (const [a, h] of [[stairX, 14], [x - 26, -14]]) {
+      for (let k = 0; k <= 4; k++) {
+        const u = half + 6.5 * k, z = 15.5 + h * k / 4;
+        line([[a, u, z], [a, u, z + 9]], ink, 1);
+      }
+      line([[a, half, 24.5], [a, F, 24.5 + h]], ink, 1.8);
+    }
+    line([[x - 26, half, 24.5], [x - 26, half - 12, 24.5], [x, half - 12, 24.5]], ink, 1.5);
+
+    // 同じ階の隣のドアと、踊り場に面した侠煙堂の暖簾。
+    box(stairX, F, 27, w + 13, 14, 2.5, '#858682', '#bcb9af');
+    front(x, F, 29, w, 25, '#c0a888');
+    front(L - 23, F, 29, 16, 21, '#707885');
+    dot(L - 20, F, 37, 1.1, paper);
+    const door = x + 21;
+    front(door - 2, F, 29, 40, 24, '#543122');
+    front(door, F, 30, 36, 20, '#241e23');
+    front(door + 2, F, 31, 6, 17, glassC);
+    for (let i = 0; i < 4; i++) {
+      front(door + i * 9, F + 1, 35, 8.6, 15, '#201f34', ink, 0.45);
+      front(door + i * 9, F + 1, 36, 8.6, 0.7, gold, 'none');
+    }
+    label(door + 18, F + 1, 37.8, '侠', 12, gold);
+    box(x + 8, F, 34, 5, 3, 11, paper, '#805d49');
+    pot(door + 42, F + 4, 28);
+    for (let a = stairX; a <= L; a += 8) front(a, F + 14, 29, 1, 8, '#5a6266', ink, 0.3);
+    line([[stairX, F, 39], [stairX, F + 14, 37], [L, F + 14, 37], [L, F, 37]], ink, 1.6);
+    box(x, F + 14, 28, 24, 2, 10, '#191d31', '#998261');
+    label(x + 12, F + 16, 30, '2F 侠', 7, gold);
+    if (night) glow(x + 11, F + 4, 40, 33, '#ffba50', 0.62);
   } else if (kind === 'mukai') {
     box(x - 1, F, 22, w + 2, 6, 2, '#484853', '#728193');
     front(x + 5, F, 23, 31, 7, paper);

@@ -138,7 +138,7 @@ await suite('tournament-story',async check=>{
       });
       await page.reload();
       await page.locator('#boot').waitFor({ state: 'detached' });
-      const start = page.locator('[data-test="vt-title-continue"]:enabled .vt-tt-en');
+      const start = page.locator('[data-test="vt-title-continue"]:enabled');
       await start.waitFor();
       assert.equal(requests, 0, '大会に入るまで台本は不要');
       await start.tap();
@@ -191,9 +191,9 @@ await suite('tournament-story',async check=>{
         }
       };
     });
-    await page.locator('[data-test="vt-title-continue"]:enabled .vt-tt-en').tap();
+    await page.locator('[data-test="vt-title-continue"]:enabled').tap();
     try {
-      await page.locator('.vn-loading', { hasText: '開会式を準備しています' }).waitFor({ state: 'attached' });
+      await page.locator('[data-test="vt-cover-text"] .vt-cover-line', { hasText: '開会式を準備しています' }).waitFor({ state: 'attached' });
     } finally { release(); }
     const retry = page.locator('[data-test="vt-tournament-retry"]');
     await retry.waitFor();
