@@ -10,7 +10,7 @@ const entrance = { x:0, y:1.36, z:.85, yaw:0, pitch:.15, zoom:1 };
 const player = { ...entrance };
 const keys = new Set();
 const pad = { x:0, z:0 };
-let game, shop, scene, pipe, speaker, line, target, drag, transition, last;
+let game, shop, scene, pipe, photo, speaker, line, target, drag, transition, last;
 let dirty = true, tapped = false;
 
 async function image(path) {
@@ -22,7 +22,7 @@ async function image(path) {
 
 async function start() {
   game = renderer(canvas);
-  pipe = await image('ui/scene_props/shisha_home_tabletop');
+  [pipe,photo] = await Promise.all([image('ui/scene_props/shisha_home_tabletop'),image('backgrounds/photo/bg_tonari_inside_night')]);
   await Promise.all(shops.map(async place => {
     place.art = await image('backgrounds/' + place.background);
     await Promise.all(place.people.map(async actor => {
@@ -47,7 +47,7 @@ function enter(place) {
   stop();
   shop = place;
   scene = shopInterior(shop,pipe);
-  game.load(scene,shop.id === 'peppermint');
+  game.load(scene,shop.id,photo);
   document.body.style.setProperty('--painting','url("' + shop.art.src + '")');
   $('#name').textContent = shop.name;
   [...$('nav').children].forEach((button,i) => {
@@ -297,7 +297,7 @@ addEventListener('blur',stop);
 addEventListener('resize',() => { dirty=true; });
 canvas.addEventListener('webglcontextrestored',() => {
   game=renderer(canvas);
-  game.load(scene,shop.id==='peppermint');
+  game.load(scene,shop.id,photo);
   dirty=true;
 });
 canvas.addEventListener('webglcontextlost',e => e.preventDefault());

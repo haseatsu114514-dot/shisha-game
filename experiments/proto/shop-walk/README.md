@@ -4,6 +4,8 @@
 
 リポジトリのルートで `python3 remake/tools/serve_preview.py --port 8123` を起動し、[店内さんぽ](http://127.0.0.1:8123/experiments/proto/shop-walk/?look=vertical) を WebGL 対応ブラウザで開きます。外部ライブラリやビルドは不要です。
 
+素材には背景絵と立ち絵のほか、木目・夜景・ランプのガラス用に既存の写真 `remake/img/backgrounds/photo/bg_tonari_inside_night.webp` を使います。写真が Git LFS のポインタのままの場合は、起動前に `git lfs pull --include="remake/img/backgrounds/photo/bg_tonari_inside_night.webp"` で取得してください。
+
 - 左下のスティックか WASD で移動。店内をドラッグすると見回せます。矢印キーの左右で回転、上下で前後に移動します。
 - 人物か吹き出しをタップ。近くなら「話す」か E キーでも会話できます。タップか Enter で進め、Esc で途中で戻れます。
 - 左上の店名から移動先を選べます。右上の「？」から操作方法を確認し、今いる店の入口に戻れます。
@@ -12,4 +14,6 @@
 
 縦 390×844 と 320×568 で、家具を回り込んだときの立ち絵の見え方、話し相手の切り替え、会話後の視点の復帰を確認します。各店の選択画面に元の背景絵を並べています。
 
-部屋と人物の配置は `shops.js`、家具は `furniture.js`、描画は `scene.js`、操作と会話は `walk.js` にあります。背景の一部を窓や照明に使い、立ち絵の余白を除いて表示するため、画像を差し替えたときは `shops.js` の座標も確認してください。
+tonari では窓側の青い光とランプの暖色、PEPPERMINT では明るい布や石、KEMURIYA では革張りと金属の反射を見比べられます。棚や窓の外などには背景素材の一部を使っています。深度テクスチャに対応しない端末では壁際や家具の隙間に入る影を省略します。
+
+部屋と人物は `shops.js`、家具は `furniture.js`、吊り照明は `pendants.js`、絨毯の柄は `rug.js` にあります。立体の組み立てと描画は `surfaces.js` と `scene.js`、光と材質は `shading.js`、操作と会話は `walk.js` で調整できます。絵や写真を差し替える場合は窓・照明・立ち絵などの切り出し位置も確認してください。
