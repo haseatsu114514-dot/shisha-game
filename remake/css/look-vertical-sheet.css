@@ -390,9 +390,9 @@
   gap: 8px;
   min-height: clamp(44px, 6.6vh, 60px);
   padding: 5px 8px;
-  border: 1px solid #a98aba96;
+  border: 1px solid var(--r-line);
   border-radius: 10px;
-  background: linear-gradient(160deg, #4a3559, #30243d);
+  background: linear-gradient(160deg, #422c34, #251b29);
   font-size: clamp(14px, 1.6 * var(--u), 18px);
   font-weight: 700;
   text-align: center;

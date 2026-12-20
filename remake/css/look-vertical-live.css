@@ -35,11 +35,11 @@
 
 /* タイトルから開くアルバム。日常メニューのアワードと来店帳には適用しない。 */
 #stage[data-portrait-scene] .gal-album {
-  --album-ink: #fff5e7;
+  --album-ink: #fff6ed;
   --album-dim: #c9bdd5;
-  --album-gold: #ffda93;
-  --album-line: #ecc88b52;
-  --album-night: #110d1c;
+  --album-gold: var(--title-gold);
+  --album-line: var(--title-line);
+  --album-night: var(--title-night);
   --album-light: linear-gradient(110deg, #ffedbf, #f3bd7b);
   color: var(--album-ink);
   background: var(--album-night);
@@ -49,6 +49,7 @@
   .gal {
     border: none; border-radius: 0; padding: max(12px, env(safe-area-inset-top)) 24px 0;
     background:
+      radial-gradient(ellipse 92% 300px at 12% 0, #a457343b, transparent),
       linear-gradient(180deg, #100b1b1a 0, #100b1b59 100px, #160f21 290px, transparent 100%),
       var(--common-pattern) center -42px / auto no-repeat,
       radial-gradient(ellipse at 85% 88%, #38213899, transparent 55%), var(--album-night);
@@ -64,10 +65,10 @@
     display: flex; align-items: center; gap: 14px; margin-top: 6px;
     font: 700 22px/1.35 var(--font); letter-spacing: .22em; color: var(--album-gold);
   }
-  .gal-head h2 small::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--album-line), transparent); }
+  .gal-head h2 small::after { content: ""; flex: 1; height: 18px; background: var(--title-filigree); }
   .gal-close, .gal-characters, .gal-reset, .gal-viewer :is(.btn, button) {
     display: inline-flex; gap: 8px; align-items: center; justify-content: center;
-    min-height: 76px; padding: 10px 20px; border-radius: 10px;
+    min-height: 88px; padding: 10px 20px; border-radius: 8px;
     border: 1px solid var(--album-line); background: #191426cf;
     color: var(--album-ink); font: 700 24px/1.4 var(--font); cursor: pointer;
   }
@@ -75,16 +76,15 @@
   .gal-close .gal-icon, .gal-characters .gal-icon, .gal-viewer-nav .gal-icon { color: var(--album-gold); }
   .gal-switch {
     flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-    border-bottom: 1px solid var(--album-line); margin: 0;
+    margin: 0;
   }
   .gal-switch button {
-    display: flex; align-items: center; justify-content: center; gap: 12px;
-    min-height: 82px; padding: 0; border: none; border-radius: 0; color: var(--album-dim);
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 88px; padding: 0; border: none; border-radius: 0; color: var(--album-dim);
     background: none; font-size: 25px; font-weight: 700;
   }
   .gal-switch button[aria-pressed="true"] {
-    color: var(--album-gold); background: linear-gradient(0deg, #e6a0552b, transparent 92%);
-    box-shadow: inset 0 -4px var(--album-gold);
+    color: #ffe7ae; background: var(--title-selection); text-shadow: 0 1px 4px #060312;
   }
   .gal-collection {
     flex: none; align-items: center; justify-content: space-between;
@@ -106,14 +106,14 @@
   .gal-characters.filtered { border-color: var(--album-gold); color: var(--album-gold); }
   .gal-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 0 0 18px; overflow: visible; }
   .gal-tab {
-    border-radius: 10px; border-color: #bba1c54f; padding: 8px 0;
+    border-radius: 8px; border-color: var(--album-line); padding: 8px 0;
     min-height: 96px; font-size: 24px; font-weight: 700; line-height: 1.4;
-    color: var(--album-ink); background: #281e36;
+    color: var(--album-ink); background: #211829;
   }
   .gal-tab small { display: block; color: var(--album-dim); }
   .gal-tab[aria-selected="true"] {
-    border-color: #fff0c6; background: var(--album-light); color: #342132;
-    box-shadow: 0 3px 20px #f7a35138;
+    border-color: var(--album-gold); background: var(--title-bronze); color: #fff0c6;
+    box-shadow: inset 0 0 15px #eaa25633;
   }
   .gal-tab[aria-selected="true"] small { color: inherit; }
   .gal-grid, .gal-awards {
@@ -122,6 +122,14 @@
     overscroll-behavior: contain; scrollbar-width: none;
   }
   .gal-awards { padding-top: 20px; }
+  .gal-award-summary, .gal-award-section {
+    background: linear-gradient(105deg, #45302c, #211829 70%); border: 1px solid var(--album-line);
+  }
+  .gal-award-summary strong, .gal-award-section { color: var(--album-gold); }
+  .gal-award { background: linear-gradient(110deg, #362130, #191323); }
+  .gal-award.locked { background: #17111fee; border-color: #f6ce8c38; }
+  .gal-award.locked :is(.gal-award-tier, .gal-award-cond) { color: var(--album-dim); }
+  .gal-award-tiers span, .gal-award-tier, .gal-award-cond, .gal-award-reward, .gal-award-claim-note { font-size: 24px; }
   .gal-grid { align-items: start; }
   .gal-cell {
     display: flex; flex-direction: column; height: auto; aspect-ratio: auto;
@@ -161,14 +169,14 @@
   }
   .gal-reset { grid-column: 1 / -1; justify-self: center; }
   .gal-lock-group, .gal-route-records {
-    grid-column: 1 / -1; --tint: #efc186; color: var(--album-ink);
-    background: linear-gradient(105deg, color-mix(in srgb, var(--tint) 12%, #201729), #21192e 64%);
-    border: 1px solid color-mix(in srgb, var(--tint) 34%, transparent); border-radius: 14px;
-    box-shadow: inset 0 1px #ffffff0a, 0 5px 20px #05020945;
+    grid-column: 1 / -1; color: var(--album-ink);
+    background: linear-gradient(105deg, #31222c, #1b1424 68%);
+    border-block: 1px solid var(--album-line);
   }
-  .gal-lock-group[data-kind="cheki"] { --tint: #9de1d0; }
-  .gal-lock-group[data-kind="purikura"] { --tint: #ffb6c9; }
-  .gal-lock-group[data-kind="comic"] { --tint: #cbbdff; }
+  .gal-lock-group[open], .gal-route-records[open] {
+    background: linear-gradient(110deg, #402831, #1b1424 68%);
+    border-color: var(--album-gold);
+  }
   :is(.gal-route-records, .gal-lock-group) summary {
     display: flex; align-items: center; gap: 20px; min-height: clamp(128px, calc(var(--stage-h) * .119), 164px);
     padding: 14px 24px; cursor: pointer; list-style: none; font-size: 26px;
@@ -176,7 +184,7 @@
   summary::-webkit-details-marker { display: none; }
   .gal-grid details[open] > summary::after { transform: translateY(6px) rotate(225deg); }
   .gal-lock-art {
-    display: grid; place-items: center; width: 84px; height: 84px; color: var(--tint);
+    display: grid; place-items: center; width: 84px; height: 84px; color: var(--album-gold);
     background: radial-gradient(closest-side, color-mix(in srgb, currentColor 15%, transparent), transparent);
   }
   .gal-lock-art .gal-icon { width: 66px; height: 66px; stroke-width: 1.4; filter: drop-shadow(0 2px 3px #0c0418); }
@@ -184,14 +192,14 @@
   .gal-lock-label { display: grid; gap: 5px; }
   .gal-lock-label strong { font-size: 28px; letter-spacing: .055em; }
   .gal-lock-label small, .gal-lock-count { font-size: 23px; color: var(--album-dim); }
-  .gal-lock-count { color: var(--tint); margin-left: auto; }
+  .gal-lock-count { color: var(--album-gold); margin-left: auto; }
   .gal-lock-group ul { list-style: none; margin: 0 24px 14px; padding: 0; border-top: 1px solid #ffffff24; }
   .gal-lock-group li, .gal-route-record {
     display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
     padding: 14px 8px; font-size: 23px;
   }
   .gal-lock-group li + li, .gal-route-record { border-top: 1px solid #ffffff17; }
-  .gal-lock-group li b { color: var(--tint); }
+  .gal-lock-group li b { color: var(--album-gold); }
   .gal-route-records summary { min-height: 80px; justify-content: space-between; }
   .gal-route-record { flex-wrap: wrap; margin-inline: 22px; }
   .gal-route-record p { margin: 0; color: var(--album-dim); }

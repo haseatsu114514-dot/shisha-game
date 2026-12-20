@@ -8,6 +8,12 @@
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
 :root[data-vt="on"] {
+  --title-gold: #ffdc93;
+  --title-line: #edc98c59;
+  --title-night: #100c1c;
+  --title-bronze: linear-gradient(115deg, #754124, #432634);
+  --title-selection: center / 100% 100% no-repeat url("../img/ui/title/selection.svg");
+  --title-filigree: center / contain no-repeat url("../img/ui/title/filigree.svg");
   --vt-halftone: radial-gradient(#11071f77 1.45px, transparent 1.7px) 0 0 / 5px 5px;
   --vt-smoke-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E");
   --vt-dialogue-weight: 600; --vt-width: min(100vw, calc(100dvh * 39 / 66));
@@ -124,8 +130,12 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bgimg.map-fallback { background: var(--ink); }
 /* タイトルの上の確かめの小窓（はじめから等・#4555）: タイトルと同じく、キービジュアルを画面いっぱいに写して下を暗く溶かし、
    十字キー・決定は出さない（タイトル画面にも無い。返事は札を直接押す）。小窓は画面の下、タイトルのメニューがあった所に置く。 */
-.vt-bgimg.vt-title-dialog-art { background-position: 50% 0; }
-.vt-shell[data-title-dialog] .vt-pic { height: 100%; -webkit-mask-image: none; mask-image: none; }
+/* 確認中もタイトルと同じ横幅に収め、両端の顔を切らない。 */
+.vt-bgimg.vt-title-dialog-art {
+  background-position: 50% 30%; height: min(132cqw, 100%);
+  mask-image: linear-gradient(#000 64%, transparent);
+}
+.vt-shell[data-title-dialog] .vt-pic { background: var(--title-night); height: 100%; -webkit-mask-image: none; mask-image: none; }
 .vt-shell[data-title-dialog] .vt-veil { top: 30%; background: linear-gradient(180deg, transparent 0%, #0b081259 24%, #0b0812c7 48%, #0b0812eb 100%); }
 .vt-shell[data-title-dialog] .vt-body { grid-template-rows: 1fr 0; }
 .vt-shell[data-title-dialog] .vt-ctrl { visibility: hidden; overflow: hidden; }
@@ -1055,99 +1065,173 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell.vt-leaving::after { content: ""; position: absolute; z-index: 40; inset: 0; background: radial-gradient(circle at 50% 34%, #ffffff, #e6dcff 55%, #b9a5ff); opacity: 0; animation: vt-flash 0.62s ease-in forwards; pointer-events: none; }
 @keyframes vt-flash { 0% { opacity: 0; } 60% { opacity: 0; } 100% { opacity: 0.85; } }
 
-/* ───────── タイトル。夕暮れの一場面とメニュー。十字キーと丸ボタンは置かない（VPM07） ───────── */
+/* ───────── タイトル。登場人物の一場面と夜のメニュー。十字キーと丸ボタンは置かない（VPM07） ───────── */
 /* 英字分だけ。remake/fonts/ で pyftsubset ZenOldMincho-Name-Bold.woff2 --unicodes=U+0020,U+0041-005A --flavor=woff2 --output-file=ZenOldMincho-Title.woff2 */
 @font-face { font-family: "Suien Title Mincho"; src: url("../fonts/ZenOldMincho-Title.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 .vt-shell[data-layout="full"] :is(.vt-pic, .vt-veil, .vt-body) { display: none; }
 .vt-shell[data-layout="full"] .vt-over { inset: 0; }
 .vt-tt {
-  --acc: #ffbea1;
+  --acc: var(--title-gold);
   --row: clamp(44px, 6.45cqh, calc(5.65 * var(--u)));
-  --pad-b: max(3.6cqh, 24px + var(--safe-b));
+  --pad-b: max(3cqh, var(--safe-b));
   --tt-rows: 5;
   --tt-low: calc(var(--row) * var(--tt-rows) + var(--pad-b));
   position: absolute; inset: 0; overflow: hidden;
-  background: #171722;
+  background: var(--title-night);
 }
-/* 4:5の原画。両端の顔と下寄りの手元を残し、下端だけをメニューになじませる。 */
+/* 集合絵は左右の人物と手元を残し、下端だけを夜色の帯に重ねる。 */
 .vt-tt-pic {
   position: absolute; inset: 0 0 auto; width: 100%; height: min(132cqw, 100% - var(--tt-low)); overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent 98%);
-  mask-image: linear-gradient(#000 70%, transparent 98%);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent 100%);
+  mask-image: linear-gradient(#000 70%, transparent 100%);
 }
 .vt-tt-pic:disabled { cursor: default; opacity: 1; }
-.vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .vt-tt-pic:focus-visible, .vt-tt-item:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
+.vt-tt-art { object-position: 50% 30%; }
+.vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vt-tt-bg { object-position: 46% 50%; }
+.vt-tt-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(#0b06193b, transparent 12%, transparent 100%),
+    radial-gradient(ellipse at 50% 36%, transparent 49%, #100a1b61 83%, #090617bf);
+}
 .vt-tt-ver {
-  position: absolute; z-index: 5; right: 7%; bottom: var(--safe-b);
-  height: calc(var(--pad-b) - var(--safe-b)); display: grid; align-items: center;
-  padding: 0 8px; margin: 0 -8px; font-size: max(12px, calc(1.15 * var(--u))); color: #9593a2;
+  position: absolute; z-index: 5; right: calc(1.5 * var(--u)); top: max(calc(1.3 * var(--u)), env(safe-area-inset-top, 0px));
+  padding: 12px; margin: -12px; font-size: max(12px, calc(1.15 * var(--u))); font-weight: 700; letter-spacing: .02em;
+  color: #fff7e4cb; text-shadow: 0 1px 3px #160d23, 0 0 6px #080511;
   cursor: default; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .vt-tt-body {
-  position: absolute; inset: auto 0 0; padding: 0 7% var(--pad-b); pointer-events: none;
+  position: absolute; inset: auto 0 0; padding: 0 calc(1.4 * var(--u)) var(--pad-b); isolation: isolate; pointer-events: none;
 }
-.vt-tt-brand { display: grid; justify-items: center; margin-bottom: 1.85cqh; }
-.vt-tt-logo { width: min(70%, 28cqh); height: auto; filter: brightness(0) invert(98%) drop-shadow(0 1px 3px #11111c99); }
+.vt-tt-body::before {
+  content: ""; position: absolute; z-index: -1; inset: -12% 0 0; pointer-events: none;
+  background-color: var(--ink);
+  background-image: linear-gradient(90deg, #150b2466, #140d22bb 37%, #110c1fb8 78%, #10092269),
+    var(--common-pattern);
+  background-position: 0 0, 50% 50%;
+  background-size: auto, auto;
+  background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 48%);
+  mask-image: linear-gradient(transparent, #000 48%);
+}
+.vt-tt-brand {
+  position: relative; display: grid; justify-items: center; margin: 0 0 2.3cqh; pointer-events: none;
+}
+.vt-tt-logo {
+  position: relative; z-index: 1; width: min(93%, 42cqh); height: auto;
+  filter: drop-shadow(0 2px 2px #0f071a) drop-shadow(0 0 calc(1.2 * var(--u)) #0b0414);
+}
 .vt-tt-logo[hidden] { display: none; }
+/* 炭の火の粉。小さな点のまとまりだけをゆっくり上げる。 */
+.vt-tt-embers { position: absolute; inset: 0; }
+.vt-tt-embers i {
+  position: absolute; left: 2%; top: 25%; width: 2px; height: 2px; border-radius: 50%; opacity: .45;
+  background: #ffe49d; color: #ffc477; filter: drop-shadow(0 0 3px #ff843c);
+  box-shadow: 5cqw -4cqh, 15cqw 6cqh 1px, 21cqw -8cqh .5px .4px, 66cqw -4cqh, 82cqw -2cqh 1px .5px, 87cqw 7cqh;
+}
+.vt-tt-embers i:nth-child(2) { top: 53%; left: 6%; width: 3px; height: 3px; color: #ffa554; }
+.vt-tt-embers i:nth-child(3) { top: 80%; left: 4%; }
+@keyframes vt-tt-drift {
+  from { opacity: 0; transform: translate(0, 3cqh); }
+  35% { opacity: .95; }
+  to { opacity: 0; transform: translate(-2cqw, -13cqh); }
+}
 
-.vt-tt-menu { display: grid; margin: 0; font-family: "Suien Title", var(--gothic); pointer-events: auto; }
+/* 同じ幅の行を並べ、選択中の一行だけを金縁で囲む。 */
+.vt-tt-menu { position: relative; display: grid; margin: 0; pointer-events: auto; font-family: "Suien Title", var(--gothic); }
+.vt-tt-menu::after {
+  content: ""; position: absolute; top: 100%; left: 28%; width: 44%; height: 2.4cqh; pointer-events: none;
+  background: var(--title-filigree);
+}
 .vt-tt-item {
-  position: relative; display: grid; grid-template-columns: 1fr auto;
-  align-items: center; align-content: center; min-width: 0; height: var(--row);
-  padding: 0 6.5%; gap: 2px 6px; line-height: 1.2; text-align: left; white-space: nowrap;
-  color: #faf6f1;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: auto auto 1fr; align-items: center;
+  align-content: center; min-width: 0; height: var(--row); line-height: 1.15; white-space: nowrap;
+  padding: 0 calc(2.6 * var(--u)); gap: calc(.25 * var(--u)) calc(1.35 * var(--u)); text-align: left;
+  color: #fff6ed; text-shadow: 0 1px 4px #060312;
 }
-.vt-tt-item + .vt-tt-item { border-top: 1px solid #f1ebff17; }
-.vt-tt-ja { font-size: max(15px, calc(1.74 * var(--u))); }
-.vt-tt-en, .vt-tt-note { color: #b9b7c6; font-size: max(12px, calc(1.3 * var(--u))); letter-spacing: .02em; }
-.vt-tt-rate { font-size: inherit; }
-.vt-tt-note { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; }
-.vt-tt-item[aria-current="true"] :is(.vt-tt-ja, .vt-tt-en) { color: var(--acc); }
-.vt-tt-item[aria-current="true"]::before {
-  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-  border-block: .38em solid transparent; border-left: .55em solid var(--acc);
+.vt-tt-item + .vt-tt-item::after {
+  content: ""; position: absolute; inset: 0 2% auto; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #edcdaa55 19%, #edcdaa38 78%, transparent);
 }
-.vt-tt-item[disabled] { opacity: .52; cursor: default; }
-.vt-tt-item:active:not(:disabled) { background: #ffffff0c; }
-
-/* 絵の下寄りの手元も残す。背の低い端末では5〜6項目を3段にまとめる。 */
+.vt-tt-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--title-selection);
+  filter: drop-shadow(0 0 calc(.7 * var(--u)) #ffad433b); opacity: 0;
+}
+.vt-tt-icon {
+  width: calc(2.5 * var(--u)); height: calc(2.5 * var(--u));
+  stroke: #e9c698; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+}
+.vt-tt-en {
+  font: 700 calc(2.14 * var(--u))/1 "Suien Title Mincho", Georgia, serif; letter-spacing: .08em;
+}
+.vt-tt-ja { justify-self: end; font-size: max(12px, calc(1.42 * var(--u))); color: #ede2ef; letter-spacing: .02em; }
+.vt-tt-rate, .vt-tt-note { font: 700 max(12px, calc(1.28 * var(--u)))/1.1 "Suien Title", var(--gothic); color: var(--acc); letter-spacing: .02em; }
+/* 周回数・章・日付は英字の下に一行ぶん確保する。 */
+.vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-icon { grid-row: span 2; }
+.vt-tt-note { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; }
+.vt-tt-item[aria-current="true"] { color: #ffe7ae; }
+.vt-tt-item[aria-current="true"]::before { opacity: 1; }
+.vt-tt-item[aria-current="true"]::after, .vt-tt-item[aria-current="true"] + .vt-tt-item::after { display: none; }
+.vt-tt-item[aria-current="true"] .vt-tt-icon { stroke: var(--acc); filter: drop-shadow(0 0 4px #ffa438aa); }
+.vt-tt-item[aria-current="true"] .vt-tt-ja { color: #fff3d4; }
+.vt-tt-item[disabled] { opacity: .5; cursor: default; }
+.vt-tt-item:active:not(:disabled) { color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-tt-embers i { animation: vt-tt-drift 8s ease-in-out infinite; }
+  body:not(.reduce-shake) .vt-tt-embers i:nth-child(2) { animation-duration: 11s; animation-delay: -5s; }
+  body:not(.reduce-shake) .vt-tt-embers i:nth-child(3) { animation-duration: 9s; animation-delay: -3s; }
+  body:not(.reduce-shake) .vt-tt-item::before { transition: opacity .14s; }
+  body:not(.reduce-shake) .vt-tt-item:active:not(:disabled) { transform: scale(.98); }
+}
+/* 背の低い端末でも絵の手元を残す。英字とアイコンを上段にまとめる。 */
 .vt-tt:where(:has(.vt-tt-item:nth-child(6))) { --row: clamp(44px, 5.9cqh, calc(5.65 * var(--u))); }
 @container vtshell (min-aspect-ratio: 1 / 2) {
   .vt-tt {
-    --row: max(48px, 8.5cqh);
+    --row: max(52px, 9cqh);
     --tt-low: calc(var(--row) * 3 + var(--pad-b));
   }
-  .vt-tt-body { padding-inline: 3%; }
+  .vt-tt-body { padding-inline: 2%; }
   .vt-tt-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vt-tt-item { padding: 0; justify-items: center; grid-template-columns: 100%; }
-  .vt-tt-item:nth-child(2) { border-top: 0; }
+  .vt-tt-item {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; padding: 0;
+  }
+  .vt-tt-item:nth-child(2)::after { display: none; }
   .vt-tt-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .vt-tt-ja { font-size: max(14px, calc(1.65 * var(--u))); }
-  .vt-tt-item[data-test="vt-title-save-transfer"] .vt-tt-ja { font-size: min(4.1cqw, calc(1.65 * var(--u))); }
-  .vt-tt-en, .vt-tt-note { font-size: max(11px, calc(1.2 * var(--u))); max-width: 100%; }
-  .vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-en { display: none; }
-  .vt-tt-item[aria-current="true"]::before {
-    inset: auto 32% 0; height: 2px; border: none; transform: none; background: var(--acc);
+  .vt-tt-icon { width: 17px; height: 17px; }
+  .vt-tt-en { font-size: max(13px, 3.8cqw); letter-spacing: .04em; }
+  .vt-tt-ja, .vt-tt-note { flex-basis: 100%; text-align: center; }
+  .vt-tt-ja { font-size: max(12px, 3.85cqw); }
+  .vt-tt-item:has(.vt-tt-note:not([hidden])) {
+    .vt-tt-en { display: none; }
+    .vt-tt-ja { flex-basis: auto; }
+    .vt-tt-note { max-width: 40cqw; }
   }
 }
 
-/* 入場のみ短くフェードする。タップで即時完了。 */
-.vt-tt-enter:not(.vt-tt-ready) .vt-tt-body { animation: vt-tt-in .45s var(--ease-out) both; }
+/* 起動の幕と重ね、背景→ロゴ→メニューを約1.1秒で出す。タップ時は即時完了。 */
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-pic { animation: vt-tt-layer-in 0.42s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-art { animation: vt-tt-layer-in 0.5s 0.06s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand { animation: vt-tt-layer-in 0.44s 0.33s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-menu { animation: vt-tt-layer-in 0.34s 0.6s var(--ease-out) both; }
+.vt-tt-enter:not(.vt-tt-ready) .vt-tt-brand::after { content: ""; position: absolute; inset: -20% 6%; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse, #f1d79a66, transparent 68%); opacity: 0; animation: title-logo-glow 0.65s 0.5s ease-out both; }
 .vt-tt-enter:not(.vt-tt-ready)::after { content: ""; position: absolute; inset: 0; z-index: 6; cursor: pointer; }
-@keyframes vt-tt-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vt-tt-layer-in { from { opacity: 0; translate: 0 calc(0.8 * var(--u)); } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .vt-tt-enter:not(.vt-tt-ready) .vt-tt-body { animation: none; }
+  .vt-tt-enter:not(.vt-tt-ready) :is(.vt-tt-pic, .vt-tt-art, .vt-tt-brand, .vt-tt-menu) { animation: none; }
+  .vt-tt-enter .vt-tt-brand::after { animation: none; display: none; }
   .vt-tt-enter::after { display: none; }
 }
 
-/* 専用のカードやタイトルのデータ選択も現在位置は紫で示す。 */
+/* 本編の確認画面。タイトルの確認画面には下で専用色を適用。 */
 .vt-shell[data-menu="dialog"] .vt-telop { --acc: var(--ui); }
 .vt-shell[data-menu="dialog"] .vt-glass.ask {
   background: linear-gradient(180deg, #281941d9, #150e24e6);
   border-color: #c3b0ff59;
 }
-.vt-shell[data-menu="dialog"]:where(:not([data-prompt])) .vt-choice:not([aria-disabled="true"])[aria-current="true"] {
+.vt-shell[data-menu="dialog"]:where(:not([data-prompt], [data-title-dialog])) .vt-choice:not([aria-disabled="true"])[aria-current="true"] {
   border-color: var(--ui); color: var(--vt-paper);
   background: linear-gradient(105deg, var(--vt-violet), var(--vt-plum));
 }
@@ -1322,7 +1406,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 
 /* タイトルから開くデータ選択と上書き確認。再開する場所と引き継ぎ元の周回を、それぞれの札に添える。 */
 .vt-shell[data-title-dialog] .vt-telop {
+  --acc: var(--title-gold);
   margin-inline: calc(2 * var(--u));
+}
+.vt-shell[data-title-dialog] .vt-glass.ask {
+  background: linear-gradient(120deg, #2b1b28ed, #161022ed);
+  border-color: var(--title-line);
 }
 .vt-shell[data-title-dialog] .vt-choices {
   margin-top: calc(1.6 * var(--u)); gap: max(8px, var(--u)); max-height: none;
@@ -1330,7 +1419,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-title-dialog] .vt-choice {
   gap: calc(1.8 * var(--u)); min-height: max(48px, calc(5.6 * var(--u)));
   padding: 6px calc(2 * var(--u)); border-radius: calc(1.2 * var(--u));
-  background: linear-gradient(110deg, #30223af2, #130e20de); border: 1px solid #c3b0ff75;
+  background: linear-gradient(110deg, #30223af2, #130e20de); border: 1px solid var(--title-line);
   font-size: max(15px, calc(1.8 * var(--u))); box-shadow: inset 0 1px #fff1;
 }
 .vt-shell[data-title-dialog] .vt-choice > i {
@@ -1340,11 +1429,14 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-title-dialog] .vt-choice small { font-size: max(12px, calc(1.4 * var(--u))); color: #e6dce9; }
 .vt-shell[data-title-dialog] .vt-choice:has(small) { min-height: max(62px, calc(7.6 * var(--u))); }
 .vt-shell[data-title-dialog] .vt-choice[data-test="vt-continue-cancel"] {
-  min-height: max(44px, calc(4.8 * var(--u))); background: #140f20a8; border-color: #c3b0ff3d;
+  min-height: max(44px, calc(4.8 * var(--u))); background: #140f20a8; border-color: var(--title-line);
   font-size: max(14px, calc(1.5 * var(--u)));
 }
+.vt-shell[data-title-dialog] .vt-choices .vt-choice[aria-current="true"] {
+  background: var(--title-selection); border-color: transparent; color: #fff3d4; box-shadow: none;
+}
 .vt-shell[data-title-dialog] .vt-choice[aria-current="true"] > i {
-  background: var(--ui); box-shadow: 0 0 10px var(--ui);
+  background: var(--acc); box-shadow: 0 0 10px var(--acc);
 }
 .vt-shell[data-title-dialog] .vt-choice[aria-current="true"] small { color: var(--vt-paper); }
 
@@ -2206,6 +2298,52 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell .vt-sheet-host .vt-sheet-pane .rs-btn[data-test="sheet-cfg-close"] {
   background: var(--vt-paper); border-color: var(--vt-paper); color: var(--vt-plum);
 }
+/* タイトルから開く設定・周回選択・DATAだけに、見出しと金の飾りを共用する。 */
+body[data-screen="title"] .vt-shell[data-sheet="modal"] .vt-sheet-host {
+  --r-gold: var(--title-gold);
+  --r-lilac: var(--title-gold);
+  --r-line: var(--title-line);
+  --r-deep: #160f21b3;
+  --r-panel: #291e2e;
+  --r-text: #fff6ed;
+  border-color: var(--r-line);
+  background: linear-gradient(#2315259e, #1b1026ed 36%, #100c1cfc 80%),
+    var(--common-pattern) 50% 0 / auto no-repeat, var(--title-night);
+
+  .vt-sheet-pane .rs-head {
+    position: relative; justify-content: center; min-height: clamp(52px, 8vh, 80px);
+    background: linear-gradient(90deg, transparent, #80432726, transparent);
+    border-bottom: 1px solid var(--r-line);
+  }
+  .rs-head::after {
+    content: ""; position: absolute; left: 30%; width: 40%; bottom: -7px; height: 14px;
+    background: var(--title-filigree); pointer-events: none;
+  }
+  .rs-head .rs-h { color: var(--r-gold); font: 700 clamp(19px, 2.3 * var(--u), 26px)/1.4 var(--mincho); letter-spacing: .06em; }
+  .vt-sheet-pane .rs-foot { padding: max(8px, var(--u)) calc(1.6 * var(--u)); }
+  .rs-foot .rs-btn { min-height: 44px; }
+  .rs-foot .rs-btn.s-primary, .rs-foot .rs-btn[data-test="sheet-transfer-code-close"] {
+    background: var(--title-selection); border-color: transparent; color: #fff3d4; box-shadow: none;
+  }
+  .vt-sheet-pane .s-cfg:not(.s-cycle-options) {
+    padding: 6px; gap: max(10px, calc(1.3 * var(--u))); font-size: max(14px, calc(1.5 * var(--u)));
+    .s-cfg-heading {
+      display: flex; align-items: center; gap: 10px; padding: 3px 0; border: none;
+      background: none; color: var(--r-gold); font-family: var(--mincho);
+    }
+    .s-cfg-heading::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, var(--r-line), transparent); }
+    .s-cfg-row:has(> :is(.s-cfg-mute, .rs-check, .s-xfer-btn)) {
+      display: grid; grid-template-columns: 1fr auto; align-items: center;
+    }
+    .s-cfg-seg .rs-btn, .s-cfg-row > button { align-items: center; text-align: center; }
+    .s-cfg-row > button { min-width: max(68px, calc(8 * var(--u))); }
+    :is(.rs-btn, .rs-check):is([aria-checked="true"], [aria-pressed="true"]) {
+      color: #fff0c6; border-color: var(--r-gold); background: var(--title-bronze);
+      box-shadow: inset 0 0 12px #eaa25633;
+    }
+  }
+}
+
 /* 設定（#4696 オーナー「細かったり見づらい」）: 見出しは左に印を付けた帯、項目名は 1.5→1.7u の太字、
    押す所（段・ON/OFF・ミュート・セーブの引っ越し）は高さ 4.4→5.2u・字 1.7u、スライダーは高さ 5.2u・つまみ 2.8u（標準の小さなつまみをやめる） */
 .vt-sheet-host .vt-sheet-pane .s-cfg > .rs-h.s-cfg-heading {
@@ -2738,6 +2876,10 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   position: fixed; inset: 0; z-index: 991; overflow: clip; contain: strict;
   pointer-events: none; user-select: none; --cue-ink: #784e8e; --cue-halo: #fff7ff;
 }
+body[data-screen="title"] .vt-scroll-cues {
+  --cue-ink: var(--title-gold); --cue-halo: var(--title-night);
+}
+body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-shadow: none; }
 /* プリクラの道具など、縦の演出の舞台に置かれた操作欄に重ねる。 */
 .vt-scroll-cues.over-motion { z-index: 1001; }
 .vt-scroll-cue { position: absolute; overflow: clip; pointer-events: none; }
