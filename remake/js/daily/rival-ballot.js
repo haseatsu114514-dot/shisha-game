@@ -1,6 +1,6 @@
 // 地図の一台勝負。申込みから投票まで同じ3人。大会の得票や勝敗、物語のなる戦には触らない。
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
-import { pick, seeded } from "../core/util.js";
+import { clamp, pick, seeded } from "../core/util.js";
 import { mixExpression } from "../craft/flavor-profile.js";
 
 // #5449 の相手別の得意分野。顔と呼び名は今の各地域の店番から取る。
@@ -55,12 +55,15 @@ export function castRivalBallots({ who, cs, shisha, score, baseline, margin, sta
   const panel = rivalPanel(who, state);
   const [specialty, second] = strengths[who];
   const cup = tasting(cs, shisha);
+  // 好みだけで票が固定されないようにする。出来の差が1点以内なら好みで逆転でき、
+  // 1点を超えてリードすれば苦手な味でも見送りに持ち込める（第5章は単体12g指定）。
+  const limit = 2 * margin + 1;
   const ballots = panel.map(guest => {
     // 出来と好みを半々で比較。好みの記録がない場合だけ、両者とも出来だけで比べる。
     const kind = guest.kind;
     const target = kind === specialty ? 96 : kind === second ? 90 : 82;
     const workGap = score - baseline;
-    const tasteGap = cup[kind] - target;
+    const tasteGap = clamp(cup[kind] - target, -limit, limit);
     const diff = Number.isFinite(tasteGap) ? (workGap + tasteGap) / 2 : workGap;
     // 従来の僅差の幅は一人ごと。点が並んでも挑戦者に加票しない。
     const winner = diff >= margin ? "hajime" : diff <= -margin ? who : null;
