@@ -1727,16 +1727,23 @@ export function createEntryCalls(ids) {
   };
 }
 
-// 四人の名前は入場時に呼び終えているので、大会名から開始の掛け声につなぐ。
-function versusCalls(chapter, { duel, rushOnly }) {
+const BATTLE_START = ["battle", "start"].map(callFile);
+
+// 四人の名前は個別入場で呼び終えているので、冒頭では大会名を読む。
+function versusIntro(chapter, { duel, rushOnly }) {
   if (duel) return [duel[0], "versus", duel[1]].map(callFile);
-  return rushOnly && chapter ? [`cup-${chapter}`, "battle", "start"].map(callFile) : [];
+  return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
 }
 
 // 選手の名乗りの間に、その試合で使う一曲と効果音・コールだけを先読み。
 export function preloadVersusAudio(chapter, options = {}) {
   const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
-  const files = seEnabled() && !rotateHeld ? [...cues.map(versusFile), ...versusCalls(chapter, options)] : [];
+  const files = [];
+  if (seEnabled() && !rotateHeld) {
+    const intro = versusIntro(chapter, options);
+    files.push(...cues.map(versusFile));
+    if (intro.length) files.push(...intro, ...BATTLE_START);
+  }
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
@@ -1746,7 +1753,7 @@ export function createVersusAudio(chapter, options = {}) {
   const voices = [], winds = [];
   let closed = false, announced = false, arcIndex = 0, score, startedAt;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  const calls = versusCalls(chapter, options);
+  const intro = versusIntro(chapter, options);
   const ready = versusReady(preloadVersusAudio(chapter, options), 600);
 
   function pan(from, to, seconds, at = ctx.currentTime) {
@@ -1774,33 +1781,32 @@ export function createVersusAudio(chapter, options = {}) {
       }
     },
     announce(impact = 5.8) {
-      if (announced || startedAt == null || !active() || !calls.length) return false;
-      const complete = calls.every(file => seBuffers.has(file));
-      if (!complete && (options.duel || !seBuffers.has(calls[0]))) return false;
-      announced = true;
-      // 画面のタイマーと曲がずれても、コールの間隔は曲の再生時計に合わせる。
-      if (options.duel) {
-        const first = Math.max(ctx.currentTime, startedAt + impact + .2);
-        score?.duck(first, 1.6 + seBuffers.get(calls[2]).duration - .2, .68);
-        calls.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + .8 * i));
-      } else {
-        // 1秒の主旋律で大会名。Battle の強勢を4.6秒、Start の母音を最後の一打に合わせる。
-        const title = Math.max(ctx.currentTime, startedAt + 1);
-        const battle = startedAt + impact - 1.36;
-        const call = (file, at) => {
-          const seconds = seBuffers.get(file).duration - .42; // 残響の間に曲を戻す。
-          score?.duck(at, seconds, .6);
-          play(file, 1, 1, seBus, at);
-          return at + seconds;
-        };
-        const titleEnd = call(calls[0], title);
-        // 幕が大幅に遅れたときや掛け声が片方しか届かないときは、大会名だけにする。
-        if (complete && titleEnd <= battle) {
-          call(calls[1], battle);
-          call(calls[2], startedAt + impact - .2);
-        }
+      if (announced || startedAt == null || !active() || !intro.length) return false;
+      if (!intro.every(file => seBuffers.has(file))) return false;
+      // 1秒の主旋律から、顔のアップで二人を2拍ごとに呼ぶ。
+      const first = Math.max(ctx.currentTime, startedAt + 1);
+      const interval = .8;
+      const tail = options.duel ? .2 : .42;
+      const seconds = (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail;
+      const battle = startedAt + impact - 1.36;
+      // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
+      const fits = first + seconds <= battle;
+      if (fits || !options.duel) {
+        score?.duck(first, seconds, options.duel ? .68 : .6);
+        intro.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + interval * i));
+        announced = true;
       }
-      return true;
+
+      // Battle の強勢を4.6秒、Start の母音を立ち絵が現れる最後の一打に合わせる。
+      if ((fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
+        const times = [battle, startedAt + impact - .2];
+        BATTLE_START.forEach((file, i) => {
+          score?.duck(times[i], seBuffers.get(file).duration - .42, .6);
+          play(file, 1, 1, seBus, times[i]);
+        });
+        announced = true;
+      }
+      return announced;
     },
     crest() {
       if (!active() || !chapter) return;

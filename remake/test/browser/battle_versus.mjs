@@ -42,18 +42,10 @@ async function trackCalls(page) {
         return;
       }
       if (scoreStart != null) window.callTimes.push(Math.round((args[0] - scoreStart) * 1000));
-      if (!window.calls.length && document.querySelector('.battle-vs[data-count="2"]')) {
-        // 最初の寄りの帯と、終盤の立ち絵・名札を区別する。
-        window.duelAtCall = {
-          overture: !!document.querySelector(".vs-overture"),
-          visible: [...document.querySelectorAll(".battle-vs .vs-fighter")].filter(player =>
-            player.querySelector(".vs-art")?.naturalWidth &&
-            [".vs-head", ".vs-caption"].every(selector => {
-              const node = player.querySelector(selector);
-              return node.offsetWidth > 0 && Number(getComputedStyle(node).opacity) === 1;
-            })
-          ).map(player => player.querySelector(".vs-name").textContent),
-        };
+      const duel = document.querySelector('.battle-vs[data-count="2"] .vs-overture');
+      if (duel && Number(getComputedStyle(duel.querySelector(".vs-shutter")).opacity) === 0) {
+        window.duelAtCall = [...duel.querySelectorAll(".vs-strip .vs-id b")].map(b => b.textContent);
+        window.duelQueued = (window.duelQueued || 0) + 1;
       }
       if (call.startsWith("cup-")) {
         const shutter = document.querySelector(".battle-vs .vs-shutter");
@@ -248,8 +240,6 @@ async function checkCaptions(page) {
 await suite("battle-versus", async check => {
   await check("naru-before-bench", async page => {
     await trackCalls(page);
-    // 二人目の最後の名札だけがコール予定の6秒に間に合わない場合も、声が先行しない。
-    await page.addStyleTag({ content: ".battle-vs .vs-fighter:nth-child(2) .vs-caption { animation-delay: 6.5s !important; }" });
     await page.evaluate(async () => {
       const s = (await import("./js/core/state.js")).newGame();
       Object.assign(s, { day: 7, phase: "daily", slot: 2 });
@@ -259,20 +249,17 @@ await suite("battle-versus", async check => {
     await closeups(page, 2);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.locator(".vs-overture").waitFor({ state: "detached" });
-    assert.deepEqual(await page.evaluate(() => window.calls), [], "最初の寄りでは二人を呼ばない");
-    await lineup(page, ["hajime", "naru"]);
-    await page.waitForFunction(() => window.calls.length >= 3);
-    assert.deepEqual(await page.evaluate(() => window.duelAtCall), {
-      overture: false, visible: ["はじめ", "なる"],
-    }, "終盤に二人の立ち絵と名札が揃ってからコールを予約する");
+    assert.deepEqual(await page.evaluate(() => window.duelAtCall), ["はじめ", "なる"], "白い幕が開いた冒頭の帯で二人を呼ぶ");
+    assert.equal(await page.evaluate(() => window.duelQueued), 5, "冒頭で名前から Battle、Start まで予約する");
     const times = await page.evaluate(() => window.callTimes);
-    assert(times[0] >= 6000, "先頭のコールは専用曲の6秒以降");
-    assert.deepEqual(times, [times[0], times[0] + 800, times[0] + 1600], "名札が遅れても声の間隔を保つ");
+    assert(times[0] >= 1000 && times[0] + 1600 < 3900, "曲の1秒以降、冒頭の寄りの間に二人を呼ぶ");
+    assert.deepEqual(times, [times[0], times[0] + 800, times[0] + 1600, 4440, 5600], "終盤の二声は大会と同じ拍に合わせる");
+    await lineup(page, ["hajime", "naru"]);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
     await page.locator(".bench").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
-    assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru"]);
+    assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru", "battle", "start"]);
   }, short);
 
   await check("four-after-entrance", async page => {

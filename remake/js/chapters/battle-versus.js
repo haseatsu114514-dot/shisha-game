@@ -200,9 +200,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const title = chapter && tournamentTitle(chapter);
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
-  // 一対一は最後の名札が出た次の拍から。長い相手の名前と余韻まで待って暗転する。
-  const callAt = duel ? impact + 200 : reveal;
-  const duration = still ? lead + 1800 : duel ? callAt + 3600 : 8000;
+  const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
   const cast = ids.map((id, i) => fighter(id, colors[i]));
   const intro = still ? title?.card : overture(cast, title);
@@ -259,7 +257,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       resize.observe(node);
     }
     await new Promise(resolve => {
-      // LOADなどで舞台が消えたら、音声時計に予約済みの相手の名前もすぐ止める。
+      // LOADなどで舞台が消えたら、予約済みの名前と開始の掛け声もすぐ止める。
       removal = new MutationObserver(() => { if (!node.isConnected) resolve(); });
       removal.observe(node.parentNode, { childList: true });
       const later = (fn, ms) => timers.push(setTimeout(() => node.isConnected ? fn() : resolve(), ms));
@@ -271,36 +269,26 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       };
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
-      // 二人の立ち絵と名札、または大会名を覆う白い幕のアニメーションだけを待つ。
-      const lineup = () => [...node.querySelectorAll(duel ? ".vs-head, .vs-caption" : ".vs-shutter")]
-        .flatMap(el => el.getAnimations());
+      // 冒頭の白い幕が開いたら、二人の名前または大会名から開始の掛け声までを予約する。
+      const shutter = intro?.querySelector(".vs-shutter");
       function start() {
         if (!node.isConnected || events.signal.aborted) return resolve();
         const started = performance.now();
-        const end = setTimeout(resolve, duration);
-        timers.push(end);
+        later(resolve, duration);
         if (intro) later(() => intro.remove(), lead);
         if (still) return;
 
         audio.start();
         if (duel || title) later(async () => {
-          await Promise.allSettled(lineup().map(a => a.finished));
-          if (events.signal.aborted || !node.isConnected || !canStart()) return;
-          const elapsed = performance.now() - started;
-          if (elapsed >= (duel ? duration - 400 : gate)) return;
-          if (!duel && !title.card.isConnected) return;
-          const announced = audio.announce(impact / 1000);
-          if (!announced || !duel || elapsed <= callAt + 100) return;
-          // 描画が遅れた分だけ最後の表示を延ばす。曲はそのまま自然に終わる。
-          clearTimeout(end);
-          const hold = duration - callAt;
-          node.style.setProperty("--exit", `${elapsed + hold - 400}ms`);
-          later(resolve, hold);
-        }, callAt);
+          await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
+          if (events.signal.aborted || !intro.isConnected || !canStart()) return;
+          if (performance.now() - started >= gate || (title && !title.card.isConnected)) return;
+          audio.announce(impact / 1000);
+        }, reveal);
         later(() => audio.entrance(1, gate / 1000), gate - 200);
       }
       // 顔のアニメーションと曲の起点を揃える。
-      const first = !still && lineup()[0];
+      const first = shutter?.getAnimations()[0];
       if (first) first.ready.then(start, resolve);
       else start();
     });
