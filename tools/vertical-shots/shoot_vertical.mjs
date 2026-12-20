@@ -842,7 +842,7 @@ const SCENES = [
     { id: "25-craft-coal", step: "coal-count", label: "炭の置き方", module: "./js/craft/steps.js", fn: "stepPlace", mode: "home", short: true },
     { id: "25-craft-heat", step: "heat", label: "炭焼き", module: "./js/craft/heat.js", fn: "runHeat", short: true },
     { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer", short: true },
-    { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 } },
+    { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 }, short: true },
     { id: "28-craft-pull", step: "pull", label: "吸い出し", module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } }, short: true },
     { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
   ].map((c) => ({ id: c.id, title: `シーシャ作り：${c.label}`, short: !!c.short, run: async (page, shoot) => {
