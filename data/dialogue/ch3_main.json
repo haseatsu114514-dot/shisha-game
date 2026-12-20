@@ -2968,7 +2968,6 @@
           "face": "",
           "text": "洞吹がノートを開くと、黄ばんだ紙がもう一枚。並べると、ケーキが一つになった。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch3_half_cake"},
         {
           "speaker": "mashiro",
           "face": "smile",
@@ -3014,7 +3013,6 @@
           "face": "normal",
           "text": "……うん。合わせるのは、会った時でいい"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "",
           "face": "",

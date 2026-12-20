@@ -409,7 +409,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   // #4782: lover_events で show_cg される縦スチルは全て PORTRAIT_STILLS に登録されていること（登録漏れで縦画面に出なかった再発防止）
   for (const cg of [...Object.values(wired), "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder"])
     assert.ok(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
-  const allCgs = Object.keys(wired).map(k => wired[k]).concat(["cg_mashiro_lover_summer", "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_rio_lover_wet", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
+  const allCgs = Object.keys(wired).map(k => wired[k]).concat(["cg_mashiro_lover_summer", "cg_hiyori_lover_stool", "cg_noor_lover_tumble", "cg_hiyori_lover_shoulder", "cg_ageha_shaky_hand"]);
   assert.equal(new Set(allCgs).size, allCgs.length, "each still is its own picture");
   const dates = JSON.parse(readFileSync(new URL("../../data/dialogue/tournament_dates.json", import.meta.url), "utf8")).dialogues;
   const ageha = dates.find(entry => entry.dialogue_id === "tournament_date_ageha");
@@ -428,7 +428,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.deepEqual(beach.chapterFourBeachCostume("rio", "ch4_beach_rio_lover"), { speaker: "rio", key: "swim" });
   const beachFile = JSON.parse(readFileSync(new URL("../../data/dialogue/ch4_beach.json", import.meta.url), "utf8")).dialogues;
   const rio = beachFile.find(entry => entry.dialogue_id === "ch4_beach_rio_lover");
-  assert.ok(rio.lines.every(line => !line.type || ["show_cg", "hide_cg"].includes(line.type)) && rio.lines.some(line => line.cg_id === "cg_rio_lover_wet"));
+  assert.ok(rio.lines.every(line => !line.type || ["show_cg", "hide_cg"].includes(line.type)) && rio.lines.some(line => line.cg_id === "cg_ch4_beach_lover_rio"));
+  // 濡れたタオルの絵（cg_rio_lover_wet）は同じ場面に2枚目が続くので外した（2026-12-19 オーナー・SCT01）。
+  assert.ok(!rio.lines.some(line => line.cg_id === "cg_rio_lover_wet"), "Rio: one still in the beach scene");
   assert.ok(rio.lines.every(line => ["", "rio", "hajime"].includes(line.speaker || "")) || rio.lines.every(line => line.type || ["", "rio", "hajime"].includes(line.speaker)));
   for (const id of [...allCgs]) {
     assert.ok(assetExists(`remake/img/cgs/portrait/${id}.webp`), `${id}: portrait still exists`);

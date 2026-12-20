@@ -1504,10 +1504,6 @@
           "text": "ベージュのケーブルニットに、落ち着いたロングスカート。薄いメイクで、角も羽の飾りもない。"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch1_minto_casual_reveal"
-        },
-        {
           "speaker": "hajime",
           "face": "surprise",
           "text": "……外で会うと、なんか緊張するな。その服、似合ってる"
@@ -1531,9 +1527,6 @@
           "speaker": "",
           "face": "",
           "text": "照れたように目を伏せて、彼女が隣に並ぶ。歩く速さも、今日はゆっくりだった。"
-        },
-        {
-          "type": "hide_cg"
         },
         {
           "type": "condition",

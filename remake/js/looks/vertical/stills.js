@@ -2,32 +2,29 @@
 // 本編が会話で一枚絵（show_cg）を出したとき、ここに id がある絵は、横長の絵の代わりに縦の絵（2:3）を出す（talk.js の syncCg）。
 // 絵は remake/img/cgs/portrait/<id>.webp。原画・依頼文・検品は asset_sources/stills-portrait-20261128/。
 // 本編の横画面と旧版の見た目は、今までどおり横長の絵（remake/img/cgs/<id>.webp）を使う。
+// 2026-12-19 オーナー「はっきり削れるやつは消して」（台帳 SCT01）: すぐ近くに別のスチルがある14枚と、台本に未接続の百合6枚は、台本・ここ・画像から外した。
 import { imgFileUrl } from "../../core/img-file.js";
 
 export const PORTRAIT_STILLS = new Set([
   // 第1章
   "cg_oneesan_first_smoke", "cg_ch1_sumi_training", "cg_tsumugi_smoke_color", "cg_ch1_tsumugi_heart_art", "cg_minto_cheki",
-  "cg_minto_casual", "cg_ch1_minto_casual_reveal", "cg_ch1_tournament_battle", "cg_ch1_sui_smile", "cg_ch1_dr_kemuri_hook",
+  "cg_minto_casual", "cg_ch1_tournament_battle", "cg_ch1_sui_smile",
   // 第2章
-  "cg_ch2_kanzaki_id_check", "cg_ch2_sofa_wet_cloth", "cg_ch2_ageha_lesson", "cg_ch2_naru_score_sheet", "cg_naru_after_hours",
+  "cg_ch2_kanzaki_id_check", "cg_ch2_sofa_wet_cloth", "cg_ch2_ageha_lesson", "cg_naru_after_hours",
   "cg_ch2_rest_notebook", "cg_ch2_rei_earphone", "cg_ch2_ageha_white_bear",
   // 第3章
-  "cg_ch3_childhood_offered_hand", "cg_saku_mashiro_childhood", "cg_mashiro_double_apple", "cg_ch3_mashiro_no_craft_day",
-  "cg_ch3_mukai_latte_cat", "cg_naru_next_entry", "cg_ch3_liars_night", "cg_ch3_national_ask_customer", "cg_naru_last_chance", "cg_ch3_half_cake",
+  "cg_ch3_childhood_offered_hand", "cg_mashiro_double_apple",
+  "cg_ch3_mukai_latte_cat", "cg_naru_next_entry", "cg_ch3_liars_night", "cg_ch3_national_ask_customer", "cg_naru_last_chance",
   // 第4章
   "cg_ch4_dubai_arrival", "cg_ch4_traveler_chair", "cg_ch4_festa_welcome", "cg_ch4_creek_dhow", "cg_ch4_noor_pencil_x",
-  "cg_ch4_traveler_tongs", "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water",
+  "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water",
   // 第5章
-  "cg_ch5_sumi_pulls_chair", "cg_ch5_doctor_yunomi", "cg_ch5_tsumugi_serves_hajime", "cg_ch5_adam_two_bowls", "cg_ch5_shisha_9000",
-  "cg_ch5_regular_hose_lap", "cg_ch5_cocreation_notes", "cg_ch5_party_toast",
-  // つむぎが店先の黒板を描く朝（ch5_tsumugi_full_house。縦だけの絵・portrait_only。2026-12-03 オーナー採用の黒板B、#4656 の原画 asset_sources/main-stills-4647/tsumugi-approved/chalk-b.png、#4647）。
-  "cg_ch5_tsumugi_chalkboard",
+  "cg_ch5_tsumugi_serves_hajime", "cg_ch5_adam_two_bowls", "cg_ch5_shisha_9000",
+  "cg_ch5_regular_hose_lap", "cg_ch5_cocreation_notes",
   // 告白・結末
   "cg_minto_confession", "cg_tsumugi_confession", "cg_ageha_confession", "cg_mashiro_confession", "cg_rio_confession",
   "cg_hiyori_confession", "cg_samechan_confession", "cg_ending_tonari_night",
   // 正本照合済みの回想・絆の締めくくり（横の元絵が無いもの）。
-  "cg_ch4_cigar_bar_friend",
-  "cg_ch4_sensu_first_shisha",
   "cg_ch4_master_keys",
   "cg_ch3_volk_jam",
   "cg_ch4_longlong_pipe",
@@ -48,9 +45,6 @@ export const PORTRAIT_STILLS = new Set([
   "cg_bond_hiyori", "cg_bond_mashiro", "cg_bond_noor",
   // 同じく保留だった残りの2枚 アダム・太陽（2026-12-11 オーナー「今の絵をそのままつなぐ」、#4622）。これで締めくくりのある19人全員に1枚ずつ。
   "cg_bond_adam", "cg_bond_taiyo",
-  // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
-  // 凛想の濡れたタオルの絵（#4468）もここに無いと縦で出なかったので、一緒に足す。原画は asset_sources/beach-lover-stills-20261202/。
-  "cg_rio_lover_wet",
   // #4601 作り直し採用（2026-12-03・オーナー t544u: rio H / hiyori H / samechan A。縦だけの絵・portrait_only）
   "cg_rio_lover_desk", "cg_samechan_lover_pool", "cg_hiyori_lover_sento",
   // #4592 つむぎの恋人の追加場面（縦だけの絵・portrait_only。2026-12-04 オーナー「推奨で」: 空いていた lv1_b・lv5_b の2本だけ採用）
@@ -60,6 +54,7 @@ export const PORTRAIT_STILLS = new Set([
   "cg_tsumugi_lover_rain", "cg_minto_lover_wall", "cg_minto_lover_balcony", "cg_ageha_lover_aan", "cg_ageha_lover_backhug",
   "cg_mashiro_lover_lap", "cg_hiyori_lover_shoulder", "cg_samechan_lover_cinema", "cg_noor_lover_hose", "cg_hiyori_lover_stool",
   "cg_noor_lover_tumble",
+  // 第4章の水着回・解散後の二人の時間（縦だけの絵・portrait_only。2026-12-02 オーナー t508u 採用、Issue #4481）。
   "cg_ch4_beach_lover_tsumugi", "cg_ch4_beach_lover_minto", "cg_ch4_beach_lover_rio", "cg_ch4_beach_lover_ageha",
   "cg_ch4_beach_lover_mashiro", "cg_ch4_beach_lover_samechan", "cg_ch4_beach_lover_hiyori", "cg_ch4_beach_lover_noor",
   // 第5章の修羅場の反応（縦だけの絵・portrait_only。1枚1人、はじめの視点。2026-12-03 オーナー決定、Issue #4690）。
@@ -69,10 +64,6 @@ export const PORTRAIT_STILLS = new Set([
   "cg_ch5_shuraba_sumi",
   // ヒロイン同士の百合スチル（縦だけの絵・portrait_only。9:16。2026-12-07 オーナー承認、Issue #4691 ペア2 ひより×みんと）。
   "cg_hiyori_minto_seat",
-  // 百合スチルの採用分5枚（Grok 生成・720×1280。2026-12-08 オーナー採用、Issue #4691。台本は下案段階で、配線は台本の実装時）。
-  "cg_yuri_ageha_samechan", "cg_yuri_ageha_minto", "cg_yuri_noor_hiyori_beach", "cg_yuri_rio_noor", "cg_yuri_mashiro_hiyori",
-  // 百合スチル つむぎ×ひより（昼の tonari・手のモデル。Grok 生成・720×1280。2026-12-09 オーナーが作り直し候補 B を採用、Issue #4691。つむぎはピアスなし。配線は台本の実装時）。
-  "cg_yuri_tsumugi_hiyori",
   // 横長しか無かったヒロイン関連スチル9枚の縦版（Grok 生成・720×1280。Issue #5076。台本は触らず、横の元絵はそのまま残す。ブランチ grok/5076-vertical-heroine-stills から無加工で取り込み、2026-12-13 オーナー承認で本登録）。
   "cg_ch2_rio_water", "cg_hiyori_after_work", "cg_ageha_sofa_epilogue", "cg_mashiro_tea_epilogue", "cg_ch5_noor_dawn",
   "cg_ch5_samechan_credits", "cg_ch3_mashiro_star_cups", "cg_ch5_tsumugi_water", "cg_ch1_shiori_roaster",

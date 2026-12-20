@@ -1092,8 +1092,8 @@ for (const scenes of [
   const one = houseText.indexOf("（……一枚で、足りてる）");
   assert(one > 0 && one < houseText.indexOf("……はじめさん。相談が、あります"), "One drawing before the blackboard talk");
   assert(houseText.includes("描いたのは、夜のカウンター。灯りが一つと、煙の上がる台。"));
-  // #4647 の黒板Bの縦スチルは葉っぱ耳の猫なので、新しい絵（#5690）が届くまで出さない（2026-12-19 オーナー「旧い絵は隠す」）
-  assert(!house.lines.some(line => line.cg_id === "cg_ch5_tsumugi_chalkboard"), "The old leaf-eared chalkboard still stays hidden");
+  // #4647 の黒板Bの縦スチル（葉っぱ耳の猫）は、すぐ近くに別のスチルがあるので画像ごと外した（2026-12-19 オーナー「はっきり削れるやつは消して」・SCT01）。黒板の文は残す。
+  assert(!house.lines.some(line => line.type === "show_cg" || line.type === "hide_cg"), "No still on the chalkboard morning");
   // 三人目の冒頭（つむぎ目線）: 前の日の黒板を消せた朝と、講評展示の一行。「足りない」（第1章）→「ない」（第3章）→「ある」
   const thirdText = third.map(line => line.text);
   const shown = thirdText.indexOf("「光が、あるね」");

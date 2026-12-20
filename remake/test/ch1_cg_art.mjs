@@ -7,8 +7,6 @@ import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
 const cases = [
   ["cg_ch1_sumi_training", "ch1_day5_sumi_story"],
   ["cg_ch1_tsumugi_heart_art", "ch1_tsumugi_fifth"],
-  ["cg_ch1_minto_casual_reveal", "ch1_minto_fifth"],
-  ["cg_ch1_dr_kemuri_hook", "ch1_tournament_after"],
   ["cg_ch1_tournament_battle", "ch1_tournament_match"],
   ["cg_ch1_sui_smile", "ch1_tournament_reveal"],
   ["cg_oneesan_first_smoke", "ch1_tutorial_oneesan"],

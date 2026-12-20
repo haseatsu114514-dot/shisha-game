@@ -1049,7 +1049,6 @@
           "face": "",
           "text": "トングを差し出すと、男は受け取って柄を一度拭いた。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch4_traveler_tongs"},
         {
           "speaker": "traveler",
           "face": "normal",
@@ -1060,7 +1059,6 @@
           "face": "",
           "text": "空いた手を握って、開く。ドバイへ来てから、一番軽かった。"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "hajime",
           "face": "normal",
@@ -2399,11 +2397,6 @@
           "text": "砂漠では、旅人を三日もてなしてから、名と用件を聞く。祖父から、そう教わった"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch4_cigar_bar_friend",
-          "portrait_only": true
-        },
-        {
           "speaker": "sheikh",
           "face": "normal",
           "text": "若い頃、君の国の古い友の店へ、台を持ち込んでは、その話をした。葉巻の店だ"
@@ -2422,10 +2415,6 @@
           "speaker": "",
           "face": "",
           "text": "シェイクの手が、杯の上で止まった。"
-        },
-        {
-          "type": "hide_cg",
-          "portrait_only": true
         },
         {
           "speaker": "sheikh",
@@ -3612,11 +3601,6 @@
           "text": "勝ちたかったよ。それとは別に、帰れる店を増やしたかった"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch4_sensu_first_shisha",
-          "portrait_only": true
-        },
-        {
           "speaker": "sensu",
           "face": "normal",
           "text": "前に話した、終電の晩の店だ。……客のはずのあいつが、カウンターで炭を見ていた"
@@ -3635,10 +3619,6 @@
           "speaker": "sensu",
           "face": "normal",
           "text": "あの席に、助けられた"
-        },
-        {
-          "type": "hide_cg",
-          "portrait_only": true
         },
         {
           "speaker": "sensu",
