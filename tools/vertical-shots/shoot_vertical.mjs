@@ -383,6 +383,7 @@ const SCENES = [
   } },
   { id: "10-map-night", title: "地図（夜）", run: async (page, shoot) => {
     await setupDaily(page, { slot: 1 });
+    await page.locator(".vt-dest-photo.ready").waitFor();
     await settle(page, 1200);
     await shoot("map-night", "第1章 DAY5 夜の地図");
   } },
@@ -400,7 +401,7 @@ const SCENES = [
     await settle(page);
     await shoot("tonari-actions", "tonari に入った所の行動選び");
   } },
-  { id: "13-map-ch2", title: "第2章の朝の小窓と地図", run: async (page, shoot) => {
+  { id: "13-map-ch2", title: "第2章の朝の小窓・地図・駅", short: true, run: async (page, shoot) => {
     await arm(page);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -419,12 +420,45 @@ const SCENES = [
       void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
     });
     await waitScene(page, "menu", 40000);
+    await page.locator(".vt-autosave:not(:empty)").waitFor({ state: "hidden" });
     await settle(page);
     await shoot("ch2-morning-dialog", "第2章 DAY2 朝の行き先の小窓");
     await pressA(page);
     await waitScene(page, "map", 30000);
+    await page.locator(".vt-dest-photo.ready").waitFor();
+    await page.locator(".lime-push").first().waitFor({ state: "hidden" });
     await settle(page, 1200);
     await shoot("ch2-map", "第2章の地元の地図");
+    await selectRow(page, "station");
+    const choices = page.locator(".vt-map-actions:not([hidden]) .vt-choice");
+    await choices.filter({ hasText: "柚ヶ谷" }).waitFor();
+    await settle(page);
+    await shoot("station", "駅の行き先を選ぶ");
+    await pressA(page);
+    await choices.filter({ hasText: "移動する" }).waitFor();
+    await settle(page);
+    await shoot("fare", "運賃を確認する");
+    await choices.filter({ hasText: "キャンセル" }).tap();
+    await choices.first().waitFor({ state: "hidden" });
+  } },
+  { id: "13-map-delivery", title: "第2章初日の配達の地図", short: true, run: async (page, shoot) => {
+    await arm(page);
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 0, money: 36000, weatherSeed: 7 });
+      Object.assign(s.flags, { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "map", titleSeen: true },
+        _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+      (await import("./js/chapters/ch2-deliveries.js")).acceptChapterTwoDeliveries(s);
+      (await import("./js/chapters/ch1.js")).setupHooks();
+      void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
+    });
+    await waitScene(page, "map", 40000);
+    await page.locator(".vt-dest-photo.ready").waitFor();
+    await settle(page, 1200);
+    await shoot("delivery", "配達先を選ぶ");
+    await selectRow(page, "station");
+    await settle(page);
+    await shoot("return", "配達が残っている間の駅");
   } },
 
   // ===== LIME・MENU =====

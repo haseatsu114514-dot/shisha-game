@@ -1,10 +1,10 @@
-// 縦画面「煙の舞台」: 日常の地図。本編の地図（daily/map.js の .map と .spot-pin）を読み、縦の絵に街を大きく映して、
+// 縦画面「煙の舞台」: 日常の地図。本編のピンと案内を受け取り、縦の絵に街を大きく映して、
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
 import { renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
 import { useHudAction } from "../../daily/hud.js";
-import { mapDestinations, sourceSize } from "../../core/portrait-mode.js";
+import { mapDestinations, mapPanel, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { FIT_DAYS } from "../../core/illness.js";
@@ -128,7 +128,7 @@ function readArt(pin) {
   const node = pin.activate ? pin.artwork : pin.querySelector(".ico > .store-logo, .ico > .facility-icon");
   if (!node) return null;
   return {
-    node, kind: node.classList.contains("store-logo") ? "logo" : "facility",
+    node, direct: !!pin.activate, kind: node.classList.contains("store-logo") ? "logo" : "facility",
     dark: node.classList.contains("on-dark"),
     ...(pin.activate ? { w: Math.round(parseFloat(node.style.width)), h: Math.round(parseFloat(node.style.height)) } : sourceSize(node)), // 選択時の拡大アニメーションを含まない原寸
   };
@@ -463,7 +463,7 @@ export function createMapScene(frame) {
   }
 
   function facilityArt(art, scale, frameWidth, frameHeight) {
-    const copy = art.node.cloneNode(true);
+    const copy = art.direct ? art.node : art.node.cloneNode(true);
     let { w, h } = art;
     if (frameWidth) {
       const { width, height } = copy.querySelector(".facility-icon-crop").style;
@@ -483,9 +483,14 @@ export function createMapScene(frame) {
       const width = 116 * mapK, height = 76 * mapK;
       const inset = 4 * mapK;
       const artWidth = width - 2 * inset, artHeight = height - 2 * inset;
-      const art = pin.art?.kind === "logo"
-        ? el("span.vt-pin-art", [storeLogo(pin.art.node.dataset.storeLogo, { width: artWidth, height: artHeight, mapPin: true })])
-        : pin.art ? facilityArt(pin.art, mapK, artWidth, artHeight) : el("span.vt-pin-art", { html: icon(DESTINATION_LABELS[pin.category][0]) });
+      let art;
+      if (pin.art?.kind === "logo") {
+        const { node, direct } = pin.art;
+        if (direct) node.fitMapLogo(artWidth, artHeight);
+        art = el("span.vt-pin-art", [direct ? node : storeLogo(node.dataset.storeLogo, { width: artWidth, height: artHeight, mapPin: true })]);
+      } else {
+        art = pin.art ? facilityArt(pin.art, mapK, artWidth, artHeight) : el("span.vt-pin-art", { html: icon(DESTINATION_LABELS[pin.category][0]) });
+      }
       return el(`span.vt-pin-sign.logo${pin.art?.dark ? ".dark" : ""}`, {
         "aria-hidden": "true", style: { width: `${width}px`, height: `${height}px` },
       }, [art]);
@@ -679,41 +684,52 @@ export function createMapScene(frame) {
       sheet.querySelector('.vt-row[aria-current="true"]')?.scrollIntoView?.({ block: "nearest" });
   }
 
-  /** 地図の案内の箱に出たボタン（駅の行き先・配達メモなど）。選んだ店へ「行く」1つだけのボタンは決定に任せる。 */
-  const infoButtons = () => [...(liveMap()?.querySelectorAll(".map-info button") || [])].filter(shown);
-  const goButton = (buttons = infoButtons()) => {
-    return buttons.length === 1 && buttons[0].matches(".mi-go") && liveMap()?.querySelector(".map-pins > .spot-pin.sel") ? buttons[0] : null;
-  };
-  function renderActions(buttons) {
-    const sig = buttons.map((button) => `${textOf(button)}|${button.disabled}`).join("\n");
+  /** 駅の行き先・運賃の確認・配達メモ。検査用の元の地図だけは、案内のボタンから読む。 */
+  function mapActions() {
+    const map = liveMap(), panel = mapPanel(map);
+    if (panel) return { choices: panel.actions };
+    const buttons = [...(map?.querySelectorAll(".map-info button") || [])].filter(shown);
+    const single = buttons.length === 1 && buttons[0].matches(".mi-go") && map?.querySelector(".map-pins > .spot-pin.sel");
+    return single ? { choices: [], go: buttons[0] } : {
+      choices: buttons.map(button => ({ label: textOf(button), disabled: button.disabled, run: () => button.click() })),
+    };
+  }
+  function renderActions(choices) {
+    const sig = choices.map((choice) => `${choice.label}|${!!choice.disabled}`).join("\n");
     if (sig === actionSig) return;
     actionSig = sig;
-    actions.hidden = !buttons.length;
-    actSel = Math.max(0, buttons.findIndex((button) => !button.disabled)); // 新しく出たら、押せるいちばん上を選んでおく（決定を押すだけで進める）
-    actions.replaceChildren(...buttons.map((button, index) => el("button.vt-choice", {
-      type: "button", disabled: button.disabled, style: { "--i": String(index) }, dataset: { test: `vt-map-action-${index}` },
-      onclick: (event) => { event.stopPropagation(); actSel = index; markActions(); pressAction(index); },
-    }, [el("i"), el("span", [el("b", { text: textOf(button) })])])));
+    actions.hidden = !choices.length;
+    actSel = Math.max(0, choices.findIndex((choice) => !choice.disabled)); // 新しく出たら、押せるいちばん上を選んでおく（決定を押すだけで進める）
+    actions.replaceChildren(...choices.map((choice, index) => el("button.vt-choice", {
+      type: "button", disabled: choice.disabled, style: { "--i": String(index) }, dataset: { test: `vt-map-action-${index}` },
+      onclick: (event) => {
+        event.stopPropagation();
+        if (!event.currentTarget.isConnected) return;
+        actSel = index; markActions(); pressAction(index);
+      },
+    }, [el("i"), el("span", [el("b", { text: choice.label })])])));
     markActions();
   }
-  const actionButtons = () => infoButtons().filter((button) => button !== goButton());
   const actionsOpen = () => !actions.hidden && actions.childElementCount > 0;
   function markActions() {
     [...actions.children].forEach((node, index) => node.setAttribute("aria-current", String(index === actSel)));
   }
-  function pressAction(index) { actionButtons()[index]?.click(); }
+  function pressAction(index) {
+    const choice = mapActions().choices[index];
+    if (!choice || choice.disabled) return;
+    choice.run();
+    if (mapPanel(liveMap())) renderSelection();
+  }
 
-  function canGo(single = goButton()) {
+  function canGo(single) {
     const pin = current();
-    if (!pin || pin.off || pin.locked) return false;
-    const info = liveMap()?.querySelector(".map-info");
-    return info?.dataset.test === "map-go" || (single ? !single.disabled : true);
+    return !!pin && !pin.off && !pin.locked && !single?.disabled;
   }
 
   function go() {
     const pin = current();
-    if (revealSpot || !pin || !canGo()) return;
-    const single = goButton();
+    const single = mapActions().go;
+    if (revealSpot || !pin || !canGo(single)) return;
     const live = livePin(pin.id);
     if (!live) return;
     selectLive(pin.id);
@@ -724,12 +740,17 @@ export function createMapScene(frame) {
     }
     frame.root.classList.add("vt-leaving");
     setTimeout(() => frame.root.classList.remove("vt-leaving"), 900);
-    if (single) single.click(); else if (live.activate) live.activate(); else live.click();
+    if (single) single.click();
+    else if (live.activate) {
+      live.activate();
+      if (pin.id === "station") renderSelection();
+    } else live.click();
   }
 
   let hud = null;
   function renderChips() {
-    const lime = shown(document.querySelector("#hud .hud-lime")), menu = shown(document.querySelector("#hud .hud-menu"));
+    const lime = hud?.lime || shown(document.querySelector("#hud .hud-lime"));
+    const menu = hud?.menu || shown(document.querySelector("#hud .hud-menu"));
     frame.setChips([
       lime ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "", name: hud?.unread ? `LIME（未読${hud.unread}件）` : "LIME" } : null,
       menu ? menuChip(hud) : null,
@@ -744,9 +765,8 @@ export function createMapScene(frame) {
     renderPhoto();
     renderSheet();
     renderChips();
-    const buttons = infoButtons();
-    const single = goButton(buttons);
-    renderActions(buttons.filter((button) => button !== single));
+    const { choices, go: single } = mapActions();
+    renderActions(choices);
     if (revealSpot) { frame.setPad(); return; }
     const choosing = actionsOpen() && !overview;
     const pin = current();
@@ -785,7 +805,13 @@ export function createMapScene(frame) {
         renderPhoto();
       }).catch(() => {});
     }
-    if (map !== lastMap) { lastMap = map; sel = lastLiveSel = null; freshSpotId = null; revealSeen = []; revealTouched = false; }
+    const panel = mapPanel(map);
+    if (map !== lastMap) {
+      const previous = mapPanel(lastMap);
+      if (previous) previous.refresh = null;
+      if (panel) panel.refresh = sync;
+      lastMap = map; sel = lastLiveSel = null; freshSpotId = null; revealSeen = []; revealTouched = false;
+    }
     // 地図の絵（昼夜・地域で替わる）。縦画面用の正方形の絵があり、出るピンがすべてその座標を持てば替える。
     // 絵の名前は本編の地図が出すはずの絵（data-backdrop）から読む。本編の背景の層は、遅い回線で絵が間に合わないと
     // 空のまま地図が開くので、それを待たずにこちらで読み込む（VMC03）
@@ -842,7 +868,7 @@ export function createMapScene(frame) {
     revealPosition = liveReveal ? spotPosition(liveReveal, region, !!band, stationLayout) : null;
     view.classList.toggle("revealing", !!revealSpot);
     frame.telop.classList.toggle("map-revealing", !!revealSpot);
-    const unlockText = textOf(map.querySelector(".map-unlock-notice"));
+    const unlockText = panel ? panel.unlock : textOf(map.querySelector(".map-unlock-notice"));
     unlock.hidden = !unlockText;
     if (unlock.textContent !== unlockText) unlock.textContent = unlockText;
     // 本編で選ばれているピン（本編側で選び直された時も追いかける）
@@ -862,10 +888,10 @@ export function createMapScene(frame) {
       renderWeatherLayer(rain, rainy ? { mode: "outdoor" } : null, { sky, view: "map", el });
     }
     // 案内（チュートリアルの一言）
-    const guideText = textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
+    const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
     guide.hidden = !guideText;
     if (guide.textContent !== guideText) guide.textContent = guideText;
-    hud = readHud();
+    hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);
     else if (viewBox.w !== view.clientWidth || viewBox.h !== view.clientHeight) camera(false);
     else camera(true);
@@ -941,6 +967,8 @@ export function createMapScene(frame) {
       viewBox = null; cam = null; overview = false; listOpen = false; lastLiveSel = null; sel = null;
     },
     leave() {
+      const panel = mapPanel(lastMap);
+      if (panel) panel.refresh = null;
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
       tutorial.hide();
       awardTutorial(frame).hide("map");
@@ -987,7 +1015,10 @@ export function createMapScene(frame) {
     },
     chip(id) {
       if (revealSpot) return;
-      if (id === "lime" || id === "menu") useHudAction(id);
+      if (id === "lime" || id === "menu") {
+        if (hud?.[id]) hud[id]();
+        else useHudAction(id);
+      }
       else if (id === "save") { listOpen = false; renderSelection(); void openMapSave(); }
       else if (id === "wide") { overview = !overview; listOpen = false; cam = null; renderSelection(); camera(true); }
 

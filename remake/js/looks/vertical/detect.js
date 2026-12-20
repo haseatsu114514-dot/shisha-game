@@ -239,7 +239,8 @@ export function detectState(own = [], vertical = document.documentElement.datase
     if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
     // 縦だけの時の「続きを読み込めませんでした」は、元の部品が無いので中身（verticalEnd）から縦のシートに描く（#5702）
     if (vertical && live?.matches(".end-screen") && live.verticalEnd) return { kind: "scene", name: "sheet", variant: "end" };
-    if (!live || !live.childElementCount && !live.textContent.trim()) return GAP; // 前の画面を片付けて、次が出るまでの間
+    // 縦の地図はピンも案内もデータで受け取る。空の枠だけでも表示できる。
+    if (!live || !live.childElementCount && !live.textContent.trim() && !live.hasAttribute("data-vertical-map")) return GAP;
     if (body.dataset.screen === "map" && live.matches(".map")) {
       // 案内の箱のボタン（駅の行き先・第2章の配達メモなど）は、一覧に写す（vertical/map.js）
       if (live.dataset.revealing === "true" || reelBusy(live, performance.now())) return NONE;

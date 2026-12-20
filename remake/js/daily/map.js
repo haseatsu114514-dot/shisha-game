@@ -274,47 +274,53 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     let region = regionOf({ regions, regionId });
     const mapSpots = () => region ? typeof region.spots === "function" ? region.spots() : region.spots : allSpots();
     updateHud();
-    const info = el("div.map-info");
-    // 行き先の判定・移動は共通。縦では看板の値と操作だけを渡す。
+    // 行き先の判定・移動は共通。縦では看板と案内の値・操作だけを渡す。
     const destinations = portraitOnly() ? new Map() : null;
+    const panel = destinations ? { actions: [], guide: (guide?.text || visitReminder || "").replace(/\s+/g, " ").trim(), unlock: "" } : null;
+    const info = destinations ? null : el("div.map-info");
     const pins = destinations ? null : el("div.map-pins");
     let selected = null;
     const owner = state;
     // Own the pending image by the mounted map and region, not by the shared background layer.
     // A late image after entering a shop, changing region, or loading another save has no authority to draw.
     let backdropRevision = 0;
-    const message = el("span", { role: "status" });
-    const retry = el("button", { type: "button", text: "地図を再読み込み", dataset: { test: "map-backdrop-retry" } });
-    const mapStatus = el("div.map-backdrop-note", { hidden: true, dataset: { test: "map-backdrop-status" } }, [message, retry]);
+    const message = destinations ? null : el("span", { role: "status" });
+    const retry = destinations ? null : el("button", { type: "button", text: "地図を再読み込み", dataset: { test: "map-backdrop-retry" } });
+    const mapStatus = destinations ? null : el("div.map-backdrop-note", { hidden: true, dataset: { test: "map-backdrop-status" } }, [message, retry]);
     const recoverBackdrop = (url, task) => {
       const revision = ++backdropRevision;
-      mapStatus.hidden = true;
+      if (mapStatus) mapStatus.hidden = true;
       if (task.isShown?.() !== false) return;
       const active = () => revision === backdropRevision && state === owner && root.isConnected && !root.classList.contains("done");
       const failed = () => {
+        if (!mapStatus) return;
         message.textContent = "地図の背景を表示できません。";
         retry.hidden = !url;
       };
       const watch = async (transfer) => {
-        message.textContent = "地図を読み込み中…";
-        retry.hidden = true;
+        if (mapStatus) {
+          message.textContent = "地図を読み込み中…";
+          retry.hidden = true;
+        }
         if (!transfer || !await transfer) { if (active()) failed(); return; }
         if (!active()) return;
         const draw = setBg(url, { instant: true, mapBackdrop: true });
         await draw;
         if (!active()) return;
-        if (draw.isShown()) mapStatus.hidden = true;
-        else failed();
+        if (!draw.isShown()) failed();
+        else if (mapStatus) mapStatus.hidden = true;
       };
-      mapStatus.hidden = false;
-      retry.onclick = () => { if (active() && !retry.hidden) void watch(imageReady(url, null)); };
+      if (mapStatus) {
+        mapStatus.hidden = false;
+        retry.onclick = () => { if (active() && !retry.hidden) void watch(imageReady(url, null)); };
+      }
       const pending = imageReady.pending(url);
       if (pending) void watch(pending);
       else failed();
     };
     const setMapBackground = async () => {
       ++backdropRevision;
-      mapStatus.hidden = true;
+      if (mapStatus) mapStatus.hidden = true;
       const url = backgroundOf(region, tod);
       lastBackdrop = root.dataset.backdrop = url;
       const task = setBg(url, { fast: true, mapBackdrop: true });
@@ -324,8 +330,13 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     let stationTrip = null;
     let revealing = false;
     let stopReveal = () => {};
-    const revealNotice = el("div.map-notice.map-unlock-notice", { role: "status" });
-    const mapNotice = el("div.map-notice", { role: "status" });
+    const revealNotice = destinations ? null : el("div.map-notice.map-unlock-notice", { role: "status" });
+    const mapNotice = destinations ? null : el("div.map-notice", { role: "status" });
+    const announceReveal = (text) => {
+      if (!panel) { revealNotice.textContent = text; return; }
+      panel.unlock = text;
+      panel.refresh?.();
+    };
     let mapShown = false, promptsShown = false;
     const showPrompts = () => {
       if (!mapShown || promptsShown || revealing || state !== owner || root.classList.contains("done")) return;
@@ -391,6 +402,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     // 残りの行動回数は HUD の札（☀残り2）へ移した。ここには明日の天気だけを添える（#2853）。
     const forecastFoot = () => tomorrowForecast() ? el("div.mi-foot", { text: `明日は${tomorrowForecast()}` }) : null;
     const clearSpotInfo = () => {
+      if (panel) { panel.actions = []; return; }
       info.classList.remove("spot-selected");
       info.removeAttribute("role");
       info.removeAttribute("tabindex");
@@ -401,7 +413,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     };
     const idleInfo = () => {
       clearSpotInfo();
-      if (guide || destinations) {
+      if (panel) return;
+      if (guide) {
         // GUIDE 中は右下の案内箱を出さない。天気予報は GUIDE 側に表示する。
         info.replaceChildren();
         return;
@@ -418,12 +431,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     const portraitMap = () => document.documentElement?.dataset.vt === "on";
     let detailsWerePortrait = false;
     const renderInfo = (s) => {
-      if (destinations) {
-        info.replaceChildren();
-        if (availability(s).ok) info.dataset.test = "map-go";
-        else delete info.dataset.test;
-        return;
-      }
+      if (panel) { panel.actions = []; return; }
       detailsWerePortrait = portraitMap();
       const av = availability(s);
       const known = knowsOwner(s);
@@ -531,22 +539,29 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     let moving = false;
     const stationActive = () => state === owner && root.isConnected && !root.classList.contains("done") && !document.hidden;
     const openStation = () => {
-      if (moving || revealing || !stationActive() || !stationDestinations(state, regions || [], region?.id).length) return;
+      if (moving || revealing || !stationActive()) return;
+      const cities = stationDestinations(state, regions || [], region?.id);
+      if (!cities.length) return;
       SE.uiCursor?.();
       clearSpotInfo();
       stationTrip?.cancel(); stationTrip = null; selected = null;
       delete root.dataset.selectedSpot;
       pins?.querySelectorAll(".spot-pin").forEach(p => p.classList.remove("sel"));
       const cancel = () => { stationTrip?.cancel(); stationTrip = null; idleInfo(); };
-      const destinations = stationDestinations(state, regions || [], region?.id);
+      const stationAction = (label, test, run, disabled = false) => panel
+        ? { label, run, disabled }
+        : el(test === "station-cancel" ? "button.mi-go.mi-go-alt" : "button.mi-go",
+          { type: "button", text: label, dataset: { test }, disabled, onclick: run });
+      const back = () => stationAction("キャンセル", "station-cancel", cancel);
       const choose = (item) => {
         if (moving || !stationActive()) return;
         stationTrip?.cancel();
         const trip = stationTrip = prepareStationTrip(state, regions, item.id);
         if (!trip) return;
         const depart = (walk) => async () => {
-            if (moving || !stationActive()) return;
-            moving = true; confirm.disabled = true; if (walkHome) walkHome.disabled = true;
+            if (moving || stationTrip !== trip || !stationActive()) return;
+            moving = true;
+            ticket.disabled = true;
             try {
               if (!trip.commit(state, { active: stationActive(), persist: save, walk })) {
                 openStationAfterFailure(); return;
@@ -572,10 +587,11 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
             } finally { moving = false; }
           };
         const shortOnFare = state.money < trip.required;
-        const confirm = el("button.mi-go", { type: "button", text: `${yen(trip.fare)}で移動する`,
-          dataset: { test: "station-confirm" }, disabled: shortOnFare, onclick: depart(false) });
-        const walkHome = trip.walkable() ? el("button.mi-go", { type: "button", text: "歩いて帰る（かなり疲れる）",
-          dataset: { test: "station-walk" }, onclick: depart(true) }) : null;
+        const walkHome = trip.walkable();
+        const ticket = walkHome
+          ? stationAction("歩いて帰る（かなり疲れる）", "station-walk", depart(true))
+          : stationAction(`${yen(trip.fare)}で移動する`, "station-confirm", depart(false), shortOnFare);
+        if (panel) { panel.actions = [ticket, back()]; return; }
         const fareNote = trip.required > trip.fare
           ? ` ／ 帰りも${yen(trip.required - trip.fare)}必要${shortOnFare ? "（往復分が不足）" : ""}`
           : "";
@@ -583,22 +599,19 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           el("p.mi-desc", { text: `${region.label} → ${item.label} ／ 片道 ${yen(trip.fare)}` }),
           el("p", { text: `所持金 ${yen(state.money)}${fareNote}` }),
           walkHome ? el("p.mi-desc", { text: "電車に乗れないので、歩いて帰れる。お金は使わず、かなり疲れる。時間は進まない。" }) : null,
-          walkHome || confirm, el("button.mi-go.mi-go-alt", { type: "button", text: "キャンセル", dataset: { test: "station-cancel" }, onclick: cancel })].filter(Boolean));
+          ticket, back()].filter(Boolean));
       };
       const openStationAfterFailure = () => {
+        if (panel) { panel.actions = [{ label: "戻る", run: cancel }]; return; }
         info.replaceChildren(el("p.mi-desc", { text: "移動できませんでした。運賃は使っていません。駅から選び直してください。" }),
           el("button.mi-go", { text: "戻る", onclick: cancel }));
       };
-      if (!destinations.length) {
-        info.replaceChildren(el("div.mi-banner", { text: "駅" }),
-          el("p.mi-desc", { text: "今日はこの街で過ごそう。街へ出かける用事ができたら、ここから電車に乗れる。" }));
-        return;
-      }
+      const choices = cities.map(item => stationAction(`${item.label} ／ ${yen(STATION_FARE)}`, `station-destination-${item.id}`, () => choose(item)));
+      choices.push(back());
+      if (panel) { panel.actions = choices; return; }
       info.replaceChildren(el("div.mi-banner", { text: "駅・行き先を選ぶ" }),
         el("p.mi-desc", { text: `現在地 ${region?.label || ""} ／ どこへでも一律 片道${yen(STATION_FARE)} ／ 時間・行動消費なし` }),
-        ...destinations.map(item => el("button.mi-go", { type: "button", text: `${item.label} ／ ${yen(STATION_FARE)}`,
-          dataset: { test: `station-destination-${item.id}` }, onclick: () => choose(item) })),
-        el("button.mi-go.mi-go-alt", { type: "button", text: "キャンセル", dataset: { test: "station-cancel" }, onclick: cancel }));
+        ...choices);
     };
     const go = async (s, shift = null) => {
       if (moving || revealing || state !== owner || shift?.blocked || root.classList.contains("done")) return;
@@ -616,7 +629,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         wakeWarm();
         stopReveal();
         retire(root);
-        info.classList.add("leaving");
+        info?.classList.add("leaving");
         interrupt = null;
         const mode = shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
         resolve(mode ? `${s.id}:${mode}` : s.id);
@@ -631,7 +644,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       destinations?.clear();
       const freshPins = [];
       const spots = mapSpots().filter(spotVisible);
-      mapNotice.textContent = notice || "";
+      if (mapNotice) mapNotice.textContent = notice || "";
       const reveals = newlyRevealedSpots(state, region?.id || "osu", spots.map(s => ({
         id: s.id, revealed: !s.silentReveal && isUnlocked(s) && !(!knowsOwner(s) && s.unknownLabel),
       })));
@@ -646,22 +659,21 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       const people = locked ? [] : spotPeople(s, { visitBlock });
       const preferLogo = s.id === "trpg_bar" || activitySign && portraitMap();
       const logoId = s.storeLogo || s.id;
-      const logo = artVisible && (preferLogo || !hasFacility) && hasStoreLogo(logoId) ? storeLogo(logoId, { width: 82, height: 46 }) : null;
+      const logo = artVisible && (preferLogo || !hasFacility) && hasStoreLogo(logoId) ? storeLogo(logoId, { width: 82, height: 46, mapPin: !!destinations }) : null;
       const facility = artVisible && hasFacility && !logo ? createMapFacilityIcon(s.id, s.facilityIcon) : null;
       const hidane = s.boardOnly && growthEnabled() ? hidaneTotal() : 0;
       // 灯した授業を相談できる店（SBD141）: 看板の左に「相談」の吹き出し。右上の「!」・火種の数、上の顔とは別の場所に置く
       const lessons = locked ? [] : spotLessons(s);
-      const lessonMark = lessons.length ? el("i.lesson-badge", { text: "相談", dataset: { test: `map-lesson-${s.id}` } }) : null;
       const eventLabel = !locked && eventPin === s.id ? eventPinLabel : "";
       const timing = locked ? "" : timeTag(s);
       const status = [eventLabel, av.tag || timing].filter(Boolean).join("・");
       const objective = !locked ? s.mapObjective : null;
       const badge = locked ? null
-        : objective && av.ok ? el("i.evt-badge", { text: "!", "aria-label": objective.label })
+        : objective && av.ok ? { text: "!", label: objective.label }
         : eventLabel ? null
-        : hidane > 0 ? el("i.evt-badge.hidane-badge", { text: String(Math.min(99, hidane)), "aria-label": `火種 ${hidane}・内省で灯せる`, dataset: { test: "kannon-hidane" } })
-        : eventPin === s.id || guide?.pin === s.id ? el("i.evt-badge", { text: "!" })
-        : known && av.ok && hasNewEvent(s) ? el("i.evt-badge.story", { text: "!", "aria-label": "新しいイベント" })
+        : hidane > 0 ? { text: String(Math.min(99, hidane)), label: `火種 ${hidane}・内省で灯せる`, hidane: true }
+        : eventPin === s.id || guide?.pin === s.id ? { text: "!" }
+        : known && av.ok && hasNewEvent(s) ? { text: "!", label: "新しいイベント", story: true }
         : null;
       const caption = pinCaption(s, locked);
       const closed = CLOSED_TAGS.has(av.tag);
@@ -685,8 +697,8 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           objective: objective?.label || "", objectiveOrder: objective?.order ?? Infinity,
           off: !av.ok && !av.guided || !!guide && guide.pin !== s.id,
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
-          badge: badge?.textContent || "", hidane: !!badge?.classList.contains("hidane-badge"),
-          lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
+          badge: badge?.text || "", hidane: !!badge?.hidane,
+          lesson: lessons.length ? "相談" : "", people: residents, summary: locked ? "" : s.mapSummary || "",
           speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
           hidden: reveals.includes(s.id), challenge,
@@ -731,8 +743,10 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       }, [
         el("div.pin-visual", [
           el("div.shield", [
-            badge,
-            lessonMark,
+            badge ? el(`i.evt-badge${badge.hidane ? ".hidane-badge" : badge.story ? ".story" : ""}`, {
+              text: badge.text, "aria-label": badge.label, dataset: badge.hidane ? { test: "kannon-hidane" } : null,
+            }) : null,
+            lessons.length ? el("i.lesson-badge", { text: "相談", dataset: { test: `map-lesson-${s.id}` } }) : null,
             el("div.ico", [facility || logo || (locked || !known && s.unknownLabel
               ? el("span", { text: "？" }) : pinSymbol(s))]),
           ]),
@@ -785,7 +799,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
             btn.classList.remove("newly-revealed");
             btn.querySelectorAll(".pin-reveal-ring, .pin-reveal-label").forEach(node => node.remove());
           }
-          revealNotice.textContent = "";
+          announceReveal("");
         };
         const reveal = (at) => {
           const group = groups[at];
@@ -804,7 +818,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
                 btn.querySelector(".shield").append(el("span.pin-reveal-ring", { "aria-hidden": "true" }),
                   el("span.pin-reveal-label", { text: "NEW", "aria-hidden": "true" }));
               }
-              revealNotice.textContent = group.map(({ spot }) => spotRevealNotice(spot)).join("。 ");
+              announceReveal(group.map(({ spot }) => spotRevealNotice(spot)).join("。 "));
             },
             settle: () => {
               clearReveal(group);
@@ -828,7 +842,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
 
     idleInfo();
     const rainy = isRainy();
-    const root = el("div.map", { dataset: { night: String(night), rain: String(rainy), destinationSelection: "true" } }, [
+    const root = el("div.map", { dataset: { night: String(night), rain: String(rainy), destinationSelection: "true" } }, destinations ? [] : [
       rainy ? el("div.map-weather") : null, // 雨の日のオーバーレイ（ピンより下・操作を邪魔しない）
       pins,
       mapNotice,
@@ -844,7 +858,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
     // 出すはずの地図の絵。背景の層が読み込みの時間切れで空のままでも、縦画面の地図はこれを読んで自分で出す（VMC03）
     if (initialUrl) root.dataset.backdrop = initialUrl;
     if (region) root.dataset.region = region.id;
-    if (destinations) bindDestinations(root, destinations);
+    if (destinations) bindDestinations(root, destinations, panel);
     renderPins();
     showScreen("map", root);
     recoverBackdrop(initialUrl, initialBackdrop);
