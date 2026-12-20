@@ -47,7 +47,7 @@ import {
   chapterFivePreparation, chapterFivePrepPending, recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA, CH5_PREP_TRIAL_STAMINA_NOTE,
   chapterFivePrepScene, CH5_PREP_TRIALS, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
-  chapterFiveDeadlineDay, recordChapterFiveScheduleDecision,
+  chapterFiveDeadlineDay, chapterFiveDeadlineReached, recordChapterFiveScheduleDecision,
 } from "./ch5-progress.js";
 import { SUMI_TRIAL_FLAG, SUMI_TRIAL_INTRO, SUMI_TRIAL_STAMINA, sumiTrialOffered, sumiTrialFeedbackPending,
   sumiTrialResult, recordSumiTrial, finishSumiTrialFeedback, declineSumiTrialTonight, sumiTrialScene } from "./ch5-sumi-trial.js";
@@ -81,18 +81,18 @@ export const CH5_CALL_SPOT = Object.freeze({
  * desc は出す時に残り日数つきで組み立てる（doctorLabDescription）。
  */
 export const CH5_LAB_SPOT = Object.freeze({
-  id: "ch5_lab", kind: "ch5_lab", label: "博士の研究所", area: "柚ヶ谷のはずれ", x: 60, y: 20,
+  id: "ch5_lab", kind: "ch5_lab", label: "博士の研究所", area: "柚ヶ谷のはずれ", x: 12, y: 88,
   theme: "shop", destinationType: "lab", glyph: "研", preview: "bg_doctor_lab", mapObjective: { label: "本編のつづき", order: 0 },
-  desc: "シーシャ9000が眠る研究所。",
+  desc: "シーシャ9000を調整する研究所。",
 });
 
 /** 研究所の説明文。博士の期限（章内日90日目）までの残り日数を明示する（#5525）。 */
 function doctorLabDescription() {
   const base = chapterFiveCallOpen(state)
-    ? "博士の研究所に挑む。勝負の日は明日になる。"
-    : "シーシャ9000が眠る研究所。挑戦は、閉店後の練習と試作を終えてから。";
+    ? "明日の勝負を申し込める。"
+    : "挑戦は閉店後の練習と試作のあと。";
   const left = chapterDaysLeft(state);
-  return left === null ? base : `${base}期限（90日目）まで、あと${left}日。`;
+  return left === null ? base : `${base}\n期限の90日目まであと${left}日。`;
 }
 
 // 第1章の店そのものは地図に出さない行き先。第1・2章の物語の続きが流れるため。
@@ -249,12 +249,9 @@ const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店。仕
 /** 第5章の柚ヶ谷の行き先。紹介済みのボドゲカフェ・路地裏シネマもここに出す。博士の研究所は自由行動の間だけ（#5525）。 */
 export function chapterFiveCitySpots() {
   const spots = [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot(), ...allSpots("widehanga")].filter(Boolean).map(spot => withChainNotice(spot));
-  try {
-    if (chapterFiveProgress(state).part === "free") {
-      spots.push({ ...CH5_LAB_SPOT, desc: doctorLabDescription() });
-    }
-  } catch {
-    // 進行を読めない保存でも、通常の地図は止めない。
+  if (state?.chapter === 5 && state.flags?._ch5?.part === "free" && !chapterFiveDeadlineReached(state)) {
+    const desc = doctorLabDescription();
+    spots.push({ ...CH5_LAB_SPOT, desc, mapSummary: desc });
   }
   return spots;
 }
@@ -353,13 +350,8 @@ async function performChapterFiveSpot(spot, io, options = {}) {
   return null;
 }
 
-/**
- * 博士に連絡する（Q12: 「記録に残らない一日」が未読なら先に読む）。
- * 日を決めたら、その日の残りを使い切って夜へ。翌朝が勝負の日（untilDay）なのでループが終わる。
- * 先送りなら ch5_timeout を続けて読み、自由行動に戻る。
- */
-/** 日程が決まった日の締め（電話・研究所で共通）。その日の残りは勝負の準備にあて、今夜の約束は別の日へ改める。 */
-function finishDoctorScheduling() {
+/** 予約時も期限当日も、残る仕事を引き継ぎ、今夜の約束を改める。予約した日は残りの行動枠を準備に使う。 */
+export function finishDoctorScheduling() {
   finishCateringSeason();
   const invite = todaysDate();
   if (invite) {
@@ -377,12 +369,15 @@ function finishDoctorScheduling() {
  */
 async function performDoctorLab(io) {
   const unused = { used: false, exerted: false };
+  const owner = state;
   const progress = chapterFiveProgress(state);
-  if (progress.part !== "free") return unused;
-  if (!progress.read.ch5_lab_intro) {
-    return { used: await io.readAndCommit("ch5_lab_intro"), exerted: false };
-  }
+  if (progress.part !== "free" || chapterFiveDeadlineReached(state)) return unused;
+  // 準備済みなら、89日目の夜の初訪問でもその場で挑める。紹介だけ読んで戻るときは初回の1枠だけ使う。
+  const firstVisit = !progress.read.ch5_lab_intro;
+  if (firstVisit && !await io.readAndCommit("ch5_lab_intro")) return unused;
+  const visit = { used: firstVisit, exerted: false };
   if (!chapterFiveCallOpen(state)) {
+    if (firstVisit) return visit;
     await modal({ title: "博士の研究所", body: doctorLabDescription(), options: [
       { label: "戻る", value: null, test: "ch5-lab-back", primary: true },
     ] });
@@ -392,7 +387,8 @@ async function performDoctorLab(io) {
     { label: "博士の研究所に挑む", value: "go", test: "ch5-lab-challenge", primary: true },
     { label: "まだ挑まない", value: null, test: "ch5-lab-wait" },
   ] });
-  if (choice !== "go") return unused;
+  if (state !== owner) return unused;
+  if (choice !== "go") return visit;
   // 電話と同じく、「記録に残らない一日」が未読なら先に読む（Q12）。
   if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return unused;
   if (!recordChapterFiveScheduleDecision(state, "decide")) return unused;
@@ -402,6 +398,7 @@ async function performDoctorLab(io) {
   return { used: true, exerted: false };
 }
 
+/** 電話で日程を決める。先送りなら ch5_timeout を続けて読み、自由行動に戻る。 */
 async function contactDoctor(io) {
   if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return { used: false, exerted: false };
   if (!await io.readAndCommit("ch5_schedule_contact")) return { used: false, exerted: false };

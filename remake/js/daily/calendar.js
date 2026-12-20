@@ -58,7 +58,7 @@ const fixedNight = (day) => nightOccupied(chapterDef.nightEvents, day);
  * 日常パート。章側は実装済みの最終日、街の選択と固有行動だけを差し替えられる。
  * @param def.nightEvents { [day]: { pin, beat, run: async () => {} } }
  * @param def.onQuit タイトルへ戻る処理
- * @param def.untilDay 最終日の通算日（大会・勝負の日）。getter でもよい（第5章は日程が決まるまで Infinity）
+ * @param def.untilDay 最終日の通算日（大会・勝負の日）。第5章では勝負日が決まるまで期限日を返す getter
  * @param def.undatedNote 最終日が決まっていないときの朝・夜明けのカードの一言
  * @param def.dateInvitations false で恋人のデートの誘いを出さない
  * @param def.withLovers () => 恋人ID[]。今いっしょにいて、朝のLIMEを送ってこない恋人（第4章のドバイの同行者）
@@ -187,7 +187,7 @@ export async function runDaily(def) {
   }
 }
 
-/** 章の最終日（大会・勝負の日）の通算日。章定義の untilDay（第5章は日程が決まるまで Infinity の getter）。 */
+/** 章の最終日（大会・勝負の日）の通算日。日程が変わるため、章定義の untilDay をその都度読む。 */
 const finalDayAbs = () => chapterDef?.untilDay ?? TOURNAMENT_DAY;
 /** 今夜が最終日の前夜か（寝ると最終日の朝）。 */
 const finalEve = () => state.day + 1 >= finalDayAbs();

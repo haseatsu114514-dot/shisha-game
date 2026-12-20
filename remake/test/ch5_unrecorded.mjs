@@ -57,6 +57,7 @@ for (const { id } of progress.CH5_PROLOGUE) assert(progress.completeChapterFiveS
 core.setState(fresh);
 const def = chapterFiveDailyDefinition({});
 const home = () => def.mapOptions().regions.find(region => region.id === "home").spots();
+const lab = () => def.mapOptions().regions.find(region => region.id === "widehanga").spots().find(spot => spot.id === "ch5_lab");
 const tonari = spots => spots.find(spot => spot.id === "tonari");
 const before = structuredClone(fresh);
 assert.equal(def.untilDay, 150, "The daily loop ends at the doctor's deadline (chapter day 90 = day 150)");
@@ -66,6 +67,9 @@ assert.equal(tonari(home()).hasNew?.(), true, "Mashiro's visit is available on t
 assert.equal(tonari(chapterFiveHomeSpots()).hasNew, undefined, "The shared spot isn't mutated");
 assert.equal(home().find(spot => spot.id === "ch5_call"), undefined, "The doctor can't be called on the first day");
 assert.equal(def.mapOptions().regions.length, 4, "Other places remain accessible");
+assert.equal(lab()?.destinationType, "lab");
+assert.match(lab().desc, /90日目.*あと89日/);
+assert.equal(lab().mapSummary, lab().desc, "The vertical map card shows the deadline and preparation hint");
 assert.deepEqual(fresh, before, "Showing the map must not consume time or create a visit");
 fresh.slot = 1;
 assert.equal(tonari(home()).hasNew, undefined, "Mashiro's scene waits until daytime");
@@ -93,10 +97,45 @@ assert.match(def.undatedNote, /準備ができたらいつでも。急がなく�
 assert.equal(def.untilDay, 150, "The doctor's deadline stands after the call opens");
 fresh.day += 30;
 assert.equal(home().find(spot => spot.id === "ch5_call")?.kind, "ch5_call", "Still open after a long preparation");
+// 電話で早めに決めた予定は期限より優先。期限前なら取り消しもできる。
+const early = structuredClone(fresh);
+assert(progress.completeChapterFiveScene(early, "ch5_unrecorded_day"));
+assert(progress.recordChapterFiveScheduleDecision(early, "decide"));
+assert(progress.completeChapterFiveScene(early, "ch5_schedule_contact"));
+assert.equal(progress.chapterFiveProgress(early).part, "scheduled");
+assert.equal(progress.chapterFiveCallOpen(early), false);
+core.setState(early);
+assert.equal(lab(), undefined);
+assert.equal(def.untilDay, early.day + 1);
+// 期限がなかった頃の保存に90日目より後の予約があっても、勝負日を書き換えない。
+const oldBooking = structuredClone(early);
+oldBooking.day = 150;
+oldBooking.flags._ch5.matchDay = 151;
+core.setState(oldBooking);
+assert.equal(def.untilDay, 151);
+assert.equal(progress.chapterFiveDeadlineDue(oldBooking), false);
+assert.equal(progress.completeChapterFiveScene(oldBooking, "ch5_deadline"), false);
+assert.equal(oldBooking.flags._ch5.matchDay, 151);
+core.setState(early);
+early.day++;
+assert.equal(progress.chapterFiveDeadlineDue(early), false);
+assert.equal(progress.completeChapterFiveScene(early, "ch5_deadline"), false);
+assert(progress.completeChapterFiveScene(early, "ch5_timeout"));
+assert.equal(def.untilDay, 150);
+core.setState(fresh);
+
 // 89日目に予約した場合は期限の電話を挟まず、90日目の勝負へ進む（#5525）。
 fresh.day = 149;
 assert.equal(progress.chapterFiveDeadlineDue(fresh), false);
 assert.equal(progress.chapterFiveCallOpen(fresh), true);
+assert.match(lab().mapSummary, /あと1日/);
+const labVisit = structuredClone(fresh);
+assert(progress.completeChapterFiveScene(labVisit, "ch5_lab_intro"));
+assert.equal(progress.completeChapterFiveScene(labVisit, "ch5_lab_intro"), false);
+assert(progress.completeChapterFiveScene(labVisit, "ch5_unrecorded_day"));
+assert(progress.recordChapterFiveScheduleDecision(labVisit, "decide"));
+assert(progress.completeChapterFiveScene(labVisit, "ch5_lab_challenge"));
+assert.equal(labVisit.flags._ch5.matchDay, 150);
 const scheduled = structuredClone(fresh);
 assert(progress.completeChapterFiveScene(scheduled, "ch5_unrecorded_day"));
 assert(progress.recordChapterFiveScheduleDecision(scheduled, "decide"));
@@ -123,9 +162,11 @@ assert.equal(pending.flags._ch5.scheduleDecision, null);
 assert.equal(pending.flags._ch5.matchDay, 150);
 
 // 期限当日と、既に期限を過ぎた旧セーブ。旧版で電話の後に取り消した状態からも復帰できる。
-for (const [day, alreadyRead] of [[150, false], [150, true], [261, false]]) {
-  const value = structuredClone(fresh);
+for (const [day, alreadyRead, unprepared] of [[150, false], [150, true], [261, false], [150, false, true]]) {
+  const value = structuredClone(unprepared ? before : fresh);
   value.day = day;
+  core.setState(value);
+  assert.equal(lab(), undefined);
   if (alreadyRead) Object.assign(value.flags._ch5.read, { ch5_deadline: true, ch5_timeout: true });
   assert.equal(progress.chapterFiveDeadlineDue(value), true, "The deadline forces the match day");
   assert.equal(progress.chapterFiveCallOpen(value), false);
@@ -139,8 +180,11 @@ for (const [day, alreadyRead] of [[150, false], [150, true], [261, false]]) {
   assert.deepEqual(saved, value, "A stale cancellation cannot undo the deadline");
   assert.equal(progress.beginChapterFiveMatch(saved), true);
   assert.equal(saved.flags._ch5.part, "match");
+  assert.equal(saved.phase, "tournament");
+  assert.equal(saved.flags._ch5.secondCup, null);
+  assert.equal(progress.chapterFiveMatchOutcome(saved), null);
 }
-for (const id of ["ch5_lab_intro", "ch5_deadline"]) {
+for (const id of ["ch5_opening", "ch5_lab_intro", "ch5_lab_challenge", "ch5_deadline"]) {
   assert.doesNotMatch(text(data.dialogues.find(scene => scene.dialogue_id === id)), /棄権/);
 }
 console.log("ch5 home map: local story timing, the doctor's call after the prep (90-day deadline) and free choice passed");

@@ -11,7 +11,7 @@
 //                （#2020 F・ch5-sumi-trial.js。進行は止めない。講評は二杯目の前の試作の返りの後に一行で返る）
 //     decide   : 日程が決まる → scheduled へ（自由行動の日は挟まない。Q15）
 //     defer    : ch5_timeout を読んで free に戻る（日程は未定のまま）
-//   scheduled  : 「会場へ行く」の確認でだけ試合へ。取り消しは ch5_timeout を読んで free へ戻る
+//   scheduled  : 予約済みなら「会場へ行く」を確認。未予約で期限を迎えた朝は電話を読んで試合へ
 //   match      : 会場入り → 一杯目 → 二杯目の前 → 二本目の制作（recordChapterFiveSecondCup）
 //                → 観客の挙手の合計で勝敗 →（勝ち）余韻／（負け・同数）そのまま後日談へ
 //   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千須への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
@@ -509,7 +509,7 @@ export function chapterFiveDeadlineDue(value) {
 }
 
 /** 博士に連絡できるようになった時の知らせ（試作を終えた時に一度）。 */
-export const CH5_CALL_OPEN_NOTE = "博士に連絡できるようになった。地図の「用事」か自宅の電話から勝負の日を決められる。";
+export const CH5_CALL_OPEN_NOTE = "柚ヶ谷の博士の研究所で挑戦できるようになった。地図の「用事」か自宅の電話でも勝負の日を決められる。";
 
 export const canAffordChapterFivePrepTrial = value => value.stamina >= CH5_PREP_TRIAL_STAMINA;
 
@@ -605,7 +605,7 @@ export function recordChapterFiveScheduleDecision(value, branch) {
   return true;
 }
 
-/** U1 の入場境界。会場入り確認で part=match に進める。二本目の制作開始とは別。 */
+/** U1 の入場境界。会場入りの確認または期限の朝の電話で part=match に進める。二本目の制作開始とは別。 */
 export function beginChapterFiveMatch(value) {
   const progress = chapterFiveProgress(value);
   if (progress.part !== "scheduled") return false;

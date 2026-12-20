@@ -375,11 +375,13 @@
    "time": "",
    "weather": "",
    "size": [
-    1920,
-    1080
+    1672,
+    941
    ],
-   "luma": 148,
-   "blob": "bf5a49a65c69aaf69bc4d2702d50e76abd99f2b6"
+   "luma": 156,
+   "blob": "ce09cb82db21c78e8d8d172a698f8d119dba0f26",
+   "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
+   "prompt": "tools/bg_prompts.txt LAB1"
   },
   "bg_dubai_airport_day.png": {
    "place": "dubai_airport",
@@ -1061,11 +1063,13 @@
    "time": "",
    "weather": "",
    "size": [
-    1920,
-    1080
+    1672,
+    941
    ],
-   "luma": 119,
-   "blob": "684157551de815a6d1acbe22cbb9243331a6b60c"
+   "luma": 134,
+   "blob": "aed18a9131414d9d1d391e7f196f64f9dccfb15a",
+   "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
+   "prompt": "tools/bg_prompts.txt LAB2"
   },
   "bg_shishark.png": {
    "place": "shishark",
