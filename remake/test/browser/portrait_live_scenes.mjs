@@ -264,9 +264,11 @@ await suite("portrait_live_scenes", async check => {
     const yen = (n) => `${n.toLocaleString("ja-JP")}円`;
     assert.equal(pay.allowances, 6000);
     assert.equal(pay.total, pay.base + pay.commission + 6000);
-    assert.ok(payText.includes(`基本給 ${yen(pay.base)}`), payText);
-    assert.ok(payText.includes(`手当 ${yen(6000)}`), payText);
-    assert.ok(payText.includes(`支給額 ${yen(pay.total)}`), payText);
+    // 縦の明細は入金額を先頭に、基本給・歩合・手当の順で内訳を出す。
+    assert.equal(payText, [
+      `日当合計 ${yen(pay.total)}`, `基本給 ${yen(pay.base)}`,
+      `歩合 ${yen(pay.commission)}`, `手当 ${yen(6000)}`,
+    ].join(" "));
   }, options);
 
   await check("floor-five-tables-and-the-lower-screen", async page => {

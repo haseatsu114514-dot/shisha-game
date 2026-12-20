@@ -59,6 +59,40 @@ await suite("kuji-gacha", async check => {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
     pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical",
   };
+  await check("kuji-help-without-hidden-dialog", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      const state = newGame();
+      Object.assign(state, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 50000, kujiTickets: 120 });
+      state.flags._kuji_seen = true;
+      void openShop({ direct: true });
+    });
+    await tap(page, "sheet-shop-tab-kuji");
+    await tap(page, "sheet-kuji-g20000-less");
+    const count = page.locator('[data-test="sheet-kuji-g20000-count"]').filter({ hasText: "2連" });
+    await count.waitFor();
+    await tap(page, "sheet-kuji-help");
+    const guide = page.locator(".vt-sheet-pane .s-kuji-detail");
+    await guide.waitFor();
+    const box = page.locator("#modal.show > .modal-box.shop-dialog");
+    assert.equal(await box.evaluate(node => node.childElementCount), 0, "横の案内を作らない");
+    assert.equal(await page.locator("#stage").evaluate(node => node.getClientRects().length), 0);
+    assert.match(await guide.innerText(), /S賞.*MELTY PUFF柄の特注台/);
+    const prizes = guide.locator(".s-kuji-detail-prizes");
+    assert.deepEqual(await prizes.evaluateAll(rows => rows.map(row => row.textContent.slice(0, 2))), ["A賞", "B賞", "C賞"]);
+    assert.match(await prizes.first().innerText(), /紅蓮アマバースト（くじ券20枚付き）/);
+    const tickets = guide.locator(":scope > :last-child");
+    await tickets.scrollIntoViewIfNeeded();
+    assert.match(await tickets.innerText(), /このくじは1回40枚/);
+    await tap(page, "sheet-kuji-help-close");
+    await count.waitFor();
+    assert.deepEqual(await page.evaluate(() => {
+      const { money, kujiTickets, kuji } = window.__remake.state;
+      return [money, kujiTickets, kuji.g20000.drawn];
+    }), [50000, 120, 0], "案内を閉じてもお金・くじ券・玉は減らない");
+  }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
+
   await check("kuji-shop-lineup", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     await page.evaluate(async () => {
