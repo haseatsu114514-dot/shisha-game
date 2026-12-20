@@ -122,10 +122,10 @@ export async function visitDjClub({ isCurrent = () => true, signal = null, usesA
           el("button.sub-back", { type: "button", text: "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
           el("span", { text: "クラブSEAM" }),
         ]), el("h2", { text: "パーティを選ぶ" }), bills,
+          participationTicket("ch3_club", playedTonight ? "今夜の追加プレイ" : "DJプレイ", { action: showActionCost ? "夜1回" : "なし" }),
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          participationTicket("ch3_club", playedTonight ? "今夜の追加プレイ" : "DJプレイ", { action: showActionCost ? "夜1回" : "なし" }),
           el("p.sub-lead", { text: showActionCost ? "パーティごとに選曲できます。1行動で、今夜は何度でも回せる" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
