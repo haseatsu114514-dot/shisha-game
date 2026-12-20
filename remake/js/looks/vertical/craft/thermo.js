@@ -9,7 +9,8 @@ import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
 import { IDEAL } from "../../../craft/temperature-model.js";
 
-const COLD_SCALE = .4;
+// 管の長さを変えず、基準の低温域の6割を詰める。適温より上は葉が変わっても同じ縮尺。
+const COLD_CUT = IDEAL[0] * .6;
 
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
@@ -92,13 +93,14 @@ export function createThermo(icon) {
     if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
-    // 適温以上は元の位置と幅を保つ。下端側だけを詰め、冷えた針も枠の中で動かす。
+    // 低温向きの葉で適温が下がっても詰める量を揃える。極端に広い帯でも冷えた針の移動域を残す。
     const cold = Math.min(IDEAL[0], Number(d.idealLow));
-    const cut = cold * (1 - COLD_SCALE);
-    const position = t => t < cold ? cut + t * COLD_SCALE : t;
+    const cut = Math.min(COLD_CUT, cold * .8);
+    const coldScale = cold > 0 ? 1 - cut / cold : 1;
+    const position = t => t < cold ? cut + t * coldScale : t;
     root.style.setProperty("--th-span", 1 - cut);
     bar.style.setProperty("--th-cold", cold);
-    bar.style.setProperty("--th-cold-scale", COLD_SCALE);
+    bar.style.setProperty("--th-cold-scale", coldScale);
     bar.style.backgroundImage = live.style.getPropertyValue("--thermo-gradient") || "";
     const place = (node, from) => {
       node.hidden = !from || from.hidden;
