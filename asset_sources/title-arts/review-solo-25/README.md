@@ -1,29 +1,40 @@
 # 水煙前線　個人タイトル画の選定
 
-**サメちゃんは3案、てつこは小さな箱に入った1案。** マキは的と斧を拡大した[前回の絵](png/maki.png)で採用。[前回](https://github.com/haseatsu114514-dot/shisha-game/tree/a0390376f835be3698d7c7f050188107e8b0f274/asset_sources/title-arts/review-solo-25)からマキを含む26人の原画は変更していない。TRPGの常連A・Bは対象外。選定用ブランチでの保管で、本編の抽選や配信画像は未変更。
+**今回の28人で絵の選定が残るのは [サメちゃん](png/samechan.png) のみ。** [てつこ](png/tetsuko.png) は小さな箱の絵を採用。[前回](https://github.com/haseatsu114514-dot/shisha-game/tree/445393b76588a316ee0defcd4bd197acfcc893da/asset_sources/title-arts/review-solo-25)からサメちゃん以外の27人の原画は維持した。本編の抽選と配信画像は未変更。
 
-[新しい4枚](illustrations.png)　／　[前回との比較](changes.png)　／　[390×844](titles.png)　／　[320×568](small.png)　／　[採用済み8枚](approved.png)　／　[全28人の一覧](all.png)　／　[比較ページのZIP](compare.zip)
+[スイカの場面の比較](changes.png)　／　[サメちゃん・てつこ・マキ](illustrations.png)　／　[390×844](titles.png)　／　[320×568](small.png)　／　[採用済み9枚](approved.png)　／　[全28人](all.png)　／　[比較ページのZIP](compare.zip)
 
-ZIPを展開し、compare.html をブラウザで開く。サメちゃんのA・B・Cボタンで候補を切り替えられる。人物一覧や左右キーで人物を切り替え、画像を押すと拡大できる。比較ページは軽量版。原寸のPNGは下表から開ける。
+![スイカの場面の比較](changes.png)
 
-![今回の4枚](illustrations.png)
+## 選定中のサメちゃん
 
-## 今回の候補
+柚ヶ谷の水族館でサメの水槽を眺めていた[本編のエピソード](../../../data/dialogue/samechan.json#L1192-L1207)と、漫画[「スイカの一口」](../../../remake/img/loading/samechan-watermelon-bite-2.webp)を組み合わせた。大水槽の前にテーブルを置いたのはタイトル画向けの演出。笑ったときの目と口の形は[雨上がりのタイトル画](../../../remake/img/ui/title_arts/title_art_samechan_05_rainy_splash.webp)、王冠のついたコロちゃんは[過去の候補](https://github.com/haseatsu114514-dot/shisha-game/blob/0b1a31418677eecf7486e43d815635a922970ddf/asset_sources/title-arts/issue1243-candidates-20261028/candidates/samechan/title_art_samechan_new03_shy_peek.png)を参照した。コロちゃんを右手にはめ、左手をスイカに添えている。以前の[海辺](variants/samechan-melon.png)・[ノート](variants/samechan-note.png)・[映画館](variants/samechan-cinema.png)は比較用。
 
-一覧ではサメちゃんのC案を仮置きした。A・B・Cはどれも選定前。
+## 28人とは別に残る判断
 
+[390×844で比較](pending.png)　／　[320×568で比較](pending-small.png)
+
+| 人物 | 判断すること | 絵 |
+| --- | --- | --- |
+| ましろ | 夕暮れの屋上で袖であくびを隠す絵をどちらにするか | [本編の現行版](../../../remake/img/ui/title_arts/title_art_mashiro_05_rooftop_dusk_yawn.webp) ／ [第4稿](../review-r4/png/mashiro05.png) |
+| はじめ | 主人公を抽選に加えるか。加える場合は帽子と首元を現行立ち絵と照合する | [初出勤](../../epilogue-cgs-20261111/title_art_hajime_01_first_shift.png) |
+| ヌール | 出会った後の抽選に加えるか | [夕方の砂丘](../../epilogue-cgs-20261111/title_art_noor_01_dune_sunset.png) |
+
+[本編の表示対象](https://github.com/haseatsu114514-dot/shisha-game/blob/fa441d6b5311bb01d6ac380bda0b1950b965f1ee/remake/js/core/title-art-unlock.js)は現在10人。今回の28人、上記の3人、継続使用のつむぎ・みんと・りお・アダムを合わせ、TRPG常連A・Bを除いた35枠に原画または候補がある。追加する範囲と順番は未決定。
+
+ZIPを展開して compare.html を開くと、上のボタンでサメちゃんと別枠の3人を呼び出せる。人物一覧や左右キーで切り替え、画像を押すと拡大できる。比較用に軽量化している。
+
+## 今回の28人
 
 | 原画 | 場面 | 通常立ち絵 | 背景・参照先 |
 | --- | --- | --- | --- |
-| [B4 サメちゃん A　スイカ](variants/samechan-melon.png) | スイカに歯形を残し、頬に種をつけて得意顔 | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [スイカの一口](../../../remake/img/loading/samechan-watermelon-bite-2.webp) |
-| [B4 サメちゃん B　ノート](variants/samechan-note.png) | はじめに休憩を促し、コロちゃんの口で配合ノートをくわえる | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [第2章の来店](../../../data/dialogue/ch2_home.json#L3110-L3168) |
-| [B4 サメちゃん C　映画館](png/samechan.png) | 路地裏シネマで隣の席を振り返り、口元に指を立ててにやりと笑う | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [bg_rojiura_cinema](../../../remake/img/backgrounds/bg_rojiura_cinema.webp) |
+| [B4 サメちゃん](png/samechan.png) | 水族館でスイカをひと口。サメの歯形を残してコロちゃんと笑う | [samechan](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp) | [柚ヶ谷水族館](../../../assets/backgrounds/bg_yuzugaya_aquarium.webp) |
+
+## 採用済み9枚
+
+| 原画 | 場面 | 通常立ち絵 | 背景・参照先 |
+| --- | --- | --- | --- |
 | [23 てつこ](png/tetsuko.png) | mukaiの裏口で小さな箱に収まりきらず、あごと前足を縁にのせて横目を送る | [tetsuko](../../../remake/img/sprites/character_variants/new/handdrawn/tetsuko/chr_tetsuko_normal.webp) | [bg_mukai_backdoor_day](../../../remake/img/backgrounds/bg_mukai_backdoor_day.webp) |
-
-## 採用済み
-
-| 原画 | 場面 | 通常立ち絵 | 背景・参照先 |
-| --- | --- | --- | --- |
 | [03 斧崎マキ](png/maki.png) | 大きな的の前で、中心に刺さった斧を背に親指を立てる | [maki](../../../remake/img/sprites/character_variants/new/handdrawn/maki/chr_maki_normal.webp) | [axe-rush/aim.webp](../../../remake/axe-rush/aim.webp) |
 | [01 鉄仮面さん](png/salaryman.png) | 大須観音の軒下で雨脚を確かめる | [salaryman](../../../remake/img/sprites/character_variants/new/handdrawn/salaryman/chr_salaryman_normal.webp) | [bg_kannon_rain_night](../../../remake/img/backgrounds/bg_kannon_rain_night.webp) |
 | [B5 あげは](png/ageha.png) | ウインクとギャルピを残して、頬を丸く、顎を短く調整 | [ageha](../../../remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp) | [プリクラ（第4稿）](../review-r4/png/ageha01.png) |
@@ -64,11 +75,10 @@ B2は[第4稿の雨上がり](../review-r4/png/hiyori03.png)の原画を使用�
 
 ## 作画と表示確認
 
-- サメちゃんは[通常の立ち絵](../../../remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp)・[別の絵柄](../../../remake/img/sprites/character_variants/nanami/samechan/chr_samechan_normal.webp)・[映画館のスチル](../../../remake/img/cgs/portrait/cg_ch5_samechan_credits.webp)などを参照。Aは漫画「スイカの一口」を一人絵に、Bはコロちゃんにノートを預ける会話を絵にした。Cは[「サメ待ちじゃ」](../../../data/dialogue/samechan.json#L2890-L2903)から着想し、隣の席を振り返って指を口元に当てる仕草を加えた。
-- てつこは[第3章の裏口](../../../data/dialogue/ch3_outings.json#L1610-L1662)で小さな箱からはみ出したまま動かない場面をもとにした。箱をベンチの上に移し、折れ耳と茶白の模様は[本編の漫画](../../../remake/img/loading/mashiro-tetsuko-seat-2.webp)と立ち絵を参照。写真は収録していない。
-- 縦画面の表示案では、画像の横位置は中央に固定し、縦位置（CSSのobject-position）はA 68%、B 74%、C 29%、てつこ38%を指定した。320×568でも歯形、コロちゃんがノートをくわえる口、口元の指、てつこの前足をロゴより上に出すための調整。小型画面のAとBはフードの上部が画面外になる。
+- サメちゃんの縦表示は CSS の object-position を 50% 48% に仮設定した。320×568ではフードの上端が画面外になるが、顔、コロちゃんとスイカの歯形がロゴより上に見える。
+- てつこは[第3章の裏口](../../../data/dialogue/ch3_outings.json#L1610-L1662)で小さな箱からはみ出したまま動かない場面。画面の縦位置は38%。前回の絵をそのまま採用。
 - マキの的は[本編の寸法](../../../remake/js/minigames/axe-model.js)の板幅46.25インチ、外周直径36インチと [LANE 02](../../../remake/axe-rush/aim.webp) を参照。的の外周の直径を画面幅の約28%から約74%に広げ、中央の斧も大きくした。右端は画面の外、左下の青い印はマキの腕の後ろにある。
 - スミさんは開店前のtonariで道具を手入れする。[青い80beatハガル](../../../remake/img/ui/served/detail_hagal_80beat.webp)と手に持った機材の実写を参照。日中の窓際で細い脚を握り、口の縁に乾いた布を当てる。口の幅は掌より少し小さい。台、HMD、炭、ホース、吸い口は描いていない。写真は収録していない。
 - ファーリスとハリールは[第4章のラクダレース](../../../data/dialogue/ch4_camel_race.json)を参照した。ファーリスを背後から見た構図ではポロシャツの金のワンポイントが袖にある。
-- [本編 ff600d23](https://github.com/haseatsu114514-dot/shisha-game/commit/ff600d23b39849dc754031c5da2dc7934b33b798) の /remake/?look=vertical を Chromium 156 で開き、検品時だけ候補PNGに差し替えた。390×844はセーブなしの5項目、320×568は「あそびば」を含む6項目。今回の4案を両サイズで撮影し、顔と仕草が見え、各ボタンが画面内に高さ44px以上で縦1列に並ぶことを確認した。他の26人の画面は同じ本編で撮影した前回のものを使用した。小型画面ではひよりの傘やなるのカップはメニューの下に隠れる。実機と本編の抽選経由での確認は未実施。
+- [本編 ff600d23](https://github.com/haseatsu114514-dot/shisha-game/commit/ff600d23b39849dc754031c5da2dc7934b33b798) の /remake/?look=vertical を Chromium 156 で開き、検品時だけ候補PNGに差し替えた。390×844はセーブなしの5項目、320×568は「あそびば」を含む6項目。今回のサメちゃん、ましろ2枚、はじめ、ヌールを両サイズで撮影し、各ボタンが画面内に高さ44px以上で縦1列に並ぶことを確認した。他の27人の画面は同じ本編で撮影した前回のものを使用した。小型画面ではひよりの傘やなるのカップはメニューの下に隠れる。実機と本編の抽選経由での確認は未実施。
 - [制作メモ #5867](https://github.com/haseatsu114514-dot/shisha-game/issues/5867) に対応する保管ブランチ。本編に反映するときは採用済みの原画だけを取り出す。
