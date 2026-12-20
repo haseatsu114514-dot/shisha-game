@@ -1,4 +1,4 @@
-// 縦タイトル。絵の中のやり取りを見せ、下端にロゴとメニューを置く。
+// 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";

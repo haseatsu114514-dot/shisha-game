@@ -1079,15 +1079,15 @@ body[data-screen="title"] .vt-autosave { display: none; }
   position: absolute; inset: 0; overflow: hidden;
   background: var(--title-night);
 }
-/* 集合絵は左右の人物と手元を残し、下端だけを夜色の帯に重ねる。 */
+/* 個人絵は4:5の幅を残し、下端だけを夜色の帯に重ねる。 */
 .vt-tt-pic {
-  position: absolute; inset: 0 0 auto; width: 100%; height: min(132cqw, 100% - var(--tt-low)); overflow: hidden;
+  position: absolute; inset: 0 0 auto; width: 100%; height: min(125cqw, 100% - var(--tt-low)); overflow: hidden;
   -webkit-mask-image: linear-gradient(#000 70%, transparent 100%);
   mask-image: linear-gradient(#000 70%, transparent 100%);
 }
 .vt-tt-pic:disabled { cursor: default; opacity: 1; }
 .vt-tt-pic:focus-visible, .vt-tt-item:focus-visible { outline: 2px solid var(--acc); outline-offset: -3px; }
-.vt-tt-art { object-position: 50% 30%; }
+.vt-tt-art { object-position: top; }
 .vt-tt-bg, .vt-tt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vt-tt-bg { object-position: 46% 50%; }
 .vt-tt-veil {

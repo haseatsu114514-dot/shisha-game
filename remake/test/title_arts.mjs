@@ -1,4 +1,4 @@
-// 縦タイトルの場面切替・再表示・通信失敗と、個人絵41枚の読込を実際の画面で確認。
+// 縦タイトルの個人絵10人分の切替・再表示・通信失敗と、登録済みの41枚の読込を実画面で確認。
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -6,8 +6,30 @@ import { suite, baseURL, storageSnapshot } from "./browser/support.mjs";
 
 const portrait = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const short = { ...portrait, viewport: { width: 320, height: 568 } };
+const fallback = "title_art_keyvisual_01.webp";
+const newPortraits = ["tsumugi", "ageha", "minto"];
 const output = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "title-variants");
 fs.mkdirSync(output, { recursive: true });
+
+async function portraitFiles(page) {
+  const { files, originals } = await page.evaluate(async () => {
+    const { TITLE_ART_CHARACTERS, TITLE_KEY_VISUALS, titleArtFile } = await import("./js/core/title-art-unlock.js");
+    return {
+      files: Object.fromEntries(TITLE_ART_CHARACTERS.map(id => [id, titleArtFile(id)])),
+      originals: TITLE_KEY_VISUALS,
+    };
+  });
+  assert.deepEqual(Object.keys(files).sort(), Object.keys(originals).sort());
+  assert.equal(new Set(Object.values(files)).size, 10);
+  for (const [id, file] of Object.entries(files)) {
+    assert.match(file, /^[^/]+\.webp$/);
+    assert(!file.startsWith("title_art_scene_") && file !== fallback, id);
+    const original = originals[id].replace(/\.png$/, ".webp");
+    if (newPortraits.includes(id)) assert.notEqual(file, original, id);
+    else assert.equal(file, original, id);
+  }
+  return files;
+}
 
 // 縦版は #stage を描画しない。モデル更新が実際の img に届き、表示できる状態まで待つ。
 async function displayedArt(page, previous = "") {
@@ -55,8 +77,8 @@ await suite("title-arts", async (check) => {
       await page.locator('.vt-tt-art[src$="slow-title-art-test.png"]').waitFor();
       assert(await page.locator('.vt-tt-ready [data-test="vt-title-new"]').isEnabled());
       failImage();
-      await page.locator('.vt-tt-art[src$="title_art_scene_opening.webp"]').waitFor();
-      assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
+      await page.locator(`.vt-tt-art[src$="${fallback}"]`).waitFor();
+      assert.equal(await displayedArt(page), fallback);
     } finally {
       failImage();
       await page.unroute(pattern);
@@ -70,46 +92,35 @@ await suite("title-arts", async (check) => {
     let previous = await displayedArt(page);
     const timing = await page.evaluate(() => {
       const resources = performance.getEntriesByType("resource");
-      return { count: resources.length, images: resources.filter(entry => /\/title_arts\/title_art_/.test(entry.name)).map(entry => entry.name) };
+      return { count: resources.length, images: resources.filter(entry => entry.name.includes("/title_arts/")).map(entry => entry.name) };
     });
     assert(timing.count < 2048, "Resource Timing buffer filled before title-image measurement");
     assert.equal(timing.images.length, 1, "Boot must load exactly one selected title image");
     const before = await storageSnapshot(page);
     assert(timing.images[0].endsWith(previous), "Boot should only fetch the displayed art");
-    const scenes = await page.evaluate(async () => (await import("./js/core/title-art-unlock.js")).TITLE_SCENES);
-    const files = scenes.map(scene => `title_art_scene_${scene.id}.webp`);
-    assert.equal(scenes.length, 13);
-    assert.equal(new Set(files).size, 13);
-    assert(scenes.every(scene => new Set(scene.cast).size >= 2), "Every scene needs at least two characters");
-    const cast = scenes.flatMap(scene => scene.cast).sort();
-    const intros = await page.evaluate(() => ({
-      characters: Object.values(__remake.DB.characters).filter(c => c.intro_cutin).map(c => c.id).sort(),
-      art: Object.keys(__remake.DB.manifest.introArt).sort(),
-    }));
-    assert.equal(cast.length, 33);
-    assert.equal(new Set(cast).size, 33);
-    assert.deepEqual(cast, intros.characters);
-    assert.deepEqual(cast, intros.art);
+    const portraits = await portraitFiles(page);
+    const files = Object.values(portraits);
+    assert(files.includes(previous), previous);
     const round = new Set([previous]);
-    // 起動時の1枚から2巡＋次の1枚まで（27枚）。周が替わる境でも同じ絵を連続で出さない。
+    // 起動時の1枚から2巡＋次の1枚まで。周が替わる境でも同じ絵を連続で出さない。
     for (let i = 0; i < files.length * 2; i++) {
-      const selected = await page.evaluate(async () => {
+      const { character, file } = await page.evaluate(async () => {
         const title = await import("./js/scenes/title.js");
         const loader = await import("./js/scenes/title-art.js");
         const art = loader.pickTitleArt();
         title.showTitle(await loader.prepareTitleArt(art));
-        return art.file;
+        return { character: art.character, file: art.file };
       });
-      assert.notEqual(selected, previous, "The same scene appeared on consecutive title visits");
-      assert(files.includes(selected), selected);
-      assert.equal(await displayedArt(page, previous), selected, "The selected scene failed to decode");
-      assert(!round.has(selected), `Repeated ${selected} before the end of the round`);
-      round.add(selected);
+      assert.notEqual(file, previous, "The same portrait appeared on consecutive title visits");
+      assert.equal(file, portraits[character], character);
+      assert.equal(await displayedArt(page, previous), file, "The selected portrait failed to decode");
+      assert(!round.has(file), `Repeated ${file} before the end of the round`);
+      round.add(file);
       if (round.size === files.length) {
         assert.deepEqual(round, new Set(files));
         round.clear();
       }
-      previous = selected;
+      previous = file;
     }
     // 再描画だけでは抽選し直さない。描画前のモデルと、外枠に反映された画像の両方で確認する。
     for (let i = 0; i < 3; i++) {
@@ -124,33 +135,57 @@ await suite("title-arts", async (check) => {
     assert.deepEqual(await storageSnapshot(page), before, "Title selection changed saved progress");
   }, portrait);
 
-  await check("single-scene-and-save-changes", async page => {
+  await check("portraits-and-save-changes", async page => {
+    const files = await portraitFiles(page);
+    const pic = page.locator("button.vt-tt-pic");
+    // 新規ゲームの初期面識はスミさんとつむぎ。セーブがないときの全員表示とは区別する。
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       localStorage.setItem(core.SAVE_KEY, JSON.stringify(core.newState()));
     });
     await page.reload();
     await page.locator(".vt-tt-ready").waitFor();
-    assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
-    const pic = page.locator("button.vt-tt-pic");
-    assert(await pic.isDisabled(), "No next scene is available yet");
-    const changeSave = (met, flags = {}) => page.evaluate(async ({ met, flags }) => {
+    const first = await displayedArt(page);
+    await pic.tap();
+    assert.deepEqual(new Set([first, await displayedArt(page, first)]), new Set([files.sumi, files.tsumugi]));
+
+    const changeSave = changes => page.evaluate(async changes => {
       const { SAVE_KEY, newState } = await import("./js/core/state.js");
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...newState(), met, flags }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...newState(), met: {}, ...changes }));
       window.dispatchEvent(new StorageEvent("storage", { key: SAVE_KEY }));
-    }, { met, flags });
-    await changeSave({ ageha: true, minto: true, kumicho: true });
-    await page.locator(".vt-tt-pic:enabled").waitFor();
-    assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
-    await pic.tap();
-    assert.equal(await displayedArt(page, "title_art_scene_opening.webp"), "title_art_scene_booth.webp");
-    await changeSave({ minto: true, kumicho: true }, { _intro_ageha_unknown: true });
+    }, changes);
+    // スミさんの連絡先だけがある旧保存。未名乗り・別人の登場・false の記録では増えない。
+    const flags = { _intro_ageha_unknown: true, _intro_oneesan: true, _intro_minto: false };
+    for (const id of newPortraits) {
+      await changeSave({ flags });
+      await page.locator(".vt-tt-pic:disabled").waitFor();
+      assert.equal(await displayedArt(page), files.sumi);
+
+      // 新たな面識が増えても表示中の絵は残し、次のタップでその人の絵を表示する。
+      await changeSave({ met: { [id]: true } });
+      await page.locator(".vt-tt-pic:enabled").waitFor();
+      assert.equal(await displayedArt(page), files.sumi);
+      const before = await storageSnapshot(page);
+      await pic.tap();
+      assert.equal(await displayedArt(page, files.sumi), files[id], id);
+      assert.deepEqual(await storageSnapshot(page), before);
+    }
+
+    // あげはが名乗る前と後。旧グループ絵の全員が揃っても、個人絵だけを切り替える。
+    const booth = { contacts: [], met: { minto: true, kumicho: true } };
+    await changeSave({ ...booth, flags: { _intro_ageha_unknown: true } });
     await page.locator(".vt-tt-pic:disabled").waitFor();
-    assert.equal(await displayedArt(page, "title_art_scene_booth.webp"), "title_art_scene_opening.webp");
-    await changeSave({ minto: true, salaryman: true }, { _intro_oneesan: true });
+    assert.equal(await displayedArt(page), files.minto);
+    await changeSave({ ...booth, flags: { _intro_ageha: true } });
     await page.locator(".vt-tt-pic:enabled").waitFor();
+    assert.equal(await displayedArt(page), files.minto);
     await pic.tap();
-    assert.equal(await displayedArt(page, "title_art_scene_opening.webp"), "title_art_scene_rain.webp");
+    assert.equal(await displayedArt(page, files.minto), files.ageha);
+
+    // 知り合いが名簿外の人物だけなら共通絵を表示。保存自体がない場合とは異なる。
+    await changeSave({ contacts: [], met: { salaryman: true }, flags });
+    await page.locator(".vt-tt-pic:disabled").waitFor();
+    assert.equal(await displayedArt(page, files.ageha), fallback);
   }, portrait);
 
   await check("compact-menu-navigation", async page => {
@@ -192,20 +227,16 @@ await suite("title-arts", async (check) => {
       const config = page.locator('[data-test="vt-title-config"]');
       await config.focus();
       assert.equal(await config.getAttribute("aria-current"), "true");
-      const files = await page.evaluate(async () => {
-        const { TITLE_SCENES } = await import("./js/core/title-art-unlock.js");
-        const { sceneArt } = await import("./js/scenes/title-art.js");
-        return TITLE_SCENES.map(scene => sceneArt(scene).file);
-      });
+      const files = Object.values(await portraitFiles(page));
       let file = await displayedArt(page);
       const seen = new Set();
-      assert.equal(files.length, 13);
+      assert.equal(files.length, 10);
       for (let i = 0; i < files.length; i++) {
         if (i) {
           await pic.tap();
           file = await displayedArt(page, file);
         }
-        assert(!seen.has(file), `Tap repeated scene ${file}`);
+        assert(!seen.has(file), `Tap repeated portrait ${file}`);
         seen.add(file);
         assert.equal(await config.getAttribute("aria-current"), "true");
         await assertMenuFits(page);
