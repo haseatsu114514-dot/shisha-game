@@ -1,0 +1,14 @@
+[
+  {
+    "id": "rei",
+    "kind": "bg",
+    "source": "02-bg-rei.png",
+    "applied": false
+  },
+  {
+    "id": "rei",
+    "kind": "bg",
+    "source": "02-bg-rei.png",
+    "applied": true
+  }
+]
