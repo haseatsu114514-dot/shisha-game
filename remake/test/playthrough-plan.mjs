@@ -4,10 +4,12 @@ export const PLAN = [
   // #3819・#4822: DAY2 の朝に PEPPERMINT→EDEN へ配達し、帰りに参加登録。報告の後は昼・夜とも自由行動（固定シフトなし）。
   // 最初の "baito:holes" が DAY2 の昼のシフトになり、常連さんの話はこのシフトで読む。
   "customer", "naru",
-  "cafe", "minto",
+  // 喫茶は体力を回復し、スロットが回らない。休養明けの昼は、なるの店で解放したC.STATIONへ。
+  "c_station", "minto",
   // 店番は昼夜を通して1回転。誘いのシフトの間には、体力を使う一コマの外出も入れる。
   "kannon", "choizap",
-  "cafe", "kannon",
+  // 観音堂の小話は時間を使わないため、ジムの次は既に夜。昼限定の喫茶には行かず休む。
+  "rest", "kannon",
   "c_station", "customer",
   "adam", "baito:sumi",
   "rio", "kannon",
