@@ -33,10 +33,27 @@ export function createThermo(icon) {
   ]);
   let sig = "", glazeSource = null, glaze = null;
 
-  /** spec: { node: 本編の .thermo, mode, label, note }。null なら隠す。 */
+  // 同じタイマーで時間を変えた時だけ、更新前の表示範囲を管の右に短く残す。
+  const trace = el("i.vtc-previous-range", { "aria-hidden": "true" });
+  let forecastSource = null, forecastSeconds = 0, traceEnd;
+  function rememberForecast(node, seconds = 0) {
+    if (node === forecastSource && seconds === forecastSeconds) return;
+    clearTimeout(traceEnd);
+    trace.remove();
+    if (node && node === forecastSource && forecastSeconds && seconds) {
+      trace.style.bottom = range.style.bottom;
+      trace.style.height = range.style.height;
+      indicators.append(trace);
+      traceEnd = setTimeout(() => trace.remove(), 1600);
+    }
+    forecastSource = node;
+    forecastSeconds = seconds;
+  }
+
+  /** spec: { node: 本編の .thermo, mode, label, note, seconds }。null なら隠す。 */
   function sync(spec) {
     const live = spec?.node;
-    if (!live) { setFlag(root, "hidden", true); sig = ""; return; }
+    if (!live) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
     const part = (selector) => live.querySelector(selector);
     const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
     if (source !== glazeSource) {
@@ -54,6 +71,7 @@ export function createThermo(icon) {
     const selected = live.dataset.selected !== "false";
     const showRange = (spec.mode === "forecast" || spec.showRange) && !!rangeLive && !rangeLive.hidden;
     const forecast = spec.mode === "forecast" && showRange;
+    if (forecast || forecastSource) rememberForecast(forecast ? live : null, spec.seconds);
     const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
       : spec.mode === "live" ? Number(live.getAttribute("aria-valuenow")) : NaN;
     const box = (node) => node && !node.hidden ? [node.style.bottom, node.style.height] : null;

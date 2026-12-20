@@ -3715,6 +3715,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await draw.getAttribute("data-forecast"), "-1");
     assert.equal(await draw.locator(".draw-gauge-value").textContent(), "普通→軽い");
     assert(await draw.locator(".draw-gauge-key").isVisible());
+    assert.deepEqual(await draw.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
     // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench .bench-guide").open);
@@ -3965,6 +3966,7 @@ await suite(suiteName, async (runCheck) => {
   };
   await check("first-brew-mix-shows-all-flavors", async page => {
     await waitScene(page, "title");
+    await page.clock.install();
     await page.evaluate(async () => {
       try { localStorage.removeItem("suien_step_intro"); } catch {}
       const core = await import("./js/core/state.js");
@@ -3986,11 +3988,17 @@ await suite(suiteName, async (runCheck) => {
     await page.getByRole("button", { name: "注水スタート" }).tap();
     await waitForWater(page);
     assert.equal(await rank.isHidden(), true);
-    await holdShell(page, "vt-water-pour", 0, async () => {
-      await rank.waitFor();
-      await page.waitForFunction(() => window.testWaterReading().level * 100 >= 46);
-      assert.equal(await page.locator(t("vt-water-ok")).isDisabled(), true, "the first order waits for the pour to stop");
-    });
+    // 46%付近で確実に指を離す。描画や通信が遅くても、検査中に次の帯まで注がない。
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 500));
+    try {
+      await holdShell(page, "vt-water-pour", 0, async () => {
+        await page.clock.fastForward(4600);
+        await page.clock.runFor(64);
+        await rank.waitFor();
+        assert(await waterPercent(page) >= 46);
+        assert.equal(await page.locator(t("vt-water-ok")).isDisabled(), true, "the first order waits for the pour to stop");
+      });
+    } finally { await page.clock.resume(); }
     await page.locator(`${t("vt-water-ok")}:not([disabled])`).waitFor();
     const firstWater = await waterPercent(page);
     assert(firstWater >= 44 && firstWater < 48, `the first order needs light water: ${firstWater}`);
@@ -4575,10 +4583,14 @@ await suite(suiteName, async (runCheck) => {
         if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
         // 押す前の虹の目盛り（押すと狙いが次の一口へ替わる）
         const stops = JSON.parse(document.querySelector(".pull-dial")?.dataset.rainbowStops || "[]");
+        const play = document.querySelector(".pull-play");
+        let hit;
+        play.addEventListener("pull-inhale", event => { hit = event.detail; }, { once: true });
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
-        return document.querySelector(".pull-play")?.dataset.draw && { before, stops };
+        const light = document.querySelector(".vtc > .vtc-hit-light");
+        return play.dataset.draw && { before, stops, hit, transparent: light && getComputedStyle(light).pointerEvents === "none" };
       }, { from, to });
-      const { before, stops } = await result.jsonValue();
+      const { before, stops, hit, transparent } = await result.jsonValue();
       await result.dispose();
       const cell = Math.min(30, Math.floor(before * 31));
       // #4560/#4578: 虹の目盛りで止めると、針は 220ms かけて虹全体の中心へ寄る。ほかは押した目盛りの中央に止まる
@@ -4590,7 +4602,9 @@ await suite(suiteName, async (runCheck) => {
       }, landing, { timeout: 2000 }).then(handle => handle.jsonValue()).catch(() => null);
       const after = settledAt?.at ?? Number(await page.locator(".pg-needle").getAttribute("data-pos")) / 100;
       assert(Math.abs(after - landing) < .0001, JSON.stringify({ before, after, cell, rainbow }));
-      return { before, after, cell };
+      assert(Math.abs(hit.at - landing) < .0001, "光の中心は吸着後の針先");
+      if (hit.tone) assert(transparent, "盤の光はタップを遮らない");
+      return { before, after, cell, tone: hit.tone };
     };
     const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
     const isActuallyRainbow = () => page.locator(t("pull-temperature")).evaluate(meter => {
@@ -4664,7 +4678,7 @@ await suite(suiteName, async (runCheck) => {
         "the gold cells flank the reachable rainbow");
       const platinumCell = platinumStops.find(([, , side]) => side === expectedSide);
       assert(platinumCell && Math.abs(platinumCell[1] - platinumCell[0] - 1 / 31) < 1e-9, JSON.stringify(platinumStops));
-      await pressBetween([platinumCell[0] + .002, platinumCell[1] - .002]);
+      assert.equal((await pressBetween([platinumCell[0] + .002, platinumCell[1] - .002])).tone, "platinum");
       await aim.waitFor({ state: "detached" });
       await ready.waitFor();
       assert.equal(await thermo.getAttribute("data-state"), "platinum", "the marked platinum cell matches the settled temperature");
@@ -4675,15 +4689,17 @@ await suite(suiteName, async (runCheck) => {
       assert.match(await page.locator(".vtc-say-text").textContent(), /^うまい！/);
       assert(await page.locator(t("vt-pull-serve")).isDisabled());
       assert.equal(await page.locator(".gold-finish").count(), 0);
+      assert.equal(await page.locator(".vtc-pull-target.ready").count(), 0);
 
       const [retryFrom, retryTo] = await windowOf();
-      await pressBetween([retryFrom + .002, retryTo - .002]);
+      assert.equal((await pressBetween([retryFrom + .002, retryTo - .002])).tone, "optimal");
       await settled();
       await ready.waitFor();
       assert(await isActuallyRainbow(), "the marked shot puts the actual temperature in rainbow");
       await windowOf();
       assert.equal(await thermo.getAttribute("data-state"), "best");
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹に届いた！「提供する」で仕上げよう");
+      assert.equal(await page.locator(".vtc-pull-target.ready").textContent(), "提供できます");
       const finishCue = await page.locator(".vtc-say-text").evaluate(node => {
         const box = node.getBoundingClientRect();
         const shell = document.querySelector(".vt-shell").getBoundingClientRect();
@@ -4716,6 +4732,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
     assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！　これでいこう");
     assert.equal(await page.locator(t("vt-pull-serve") + ".gold-finish:enabled:not(.rainbow-finish)").count(), 1);
+    assert.equal(await page.locator(".vtc-pull-target.ready").textContent(), "提供できます");
 
     const vanillaHeight = await barHeight();
     await start(.706, false, { mint: 12 }, { masteryAtStart: {} });
@@ -4892,13 +4909,13 @@ await suite(suiteName, async (runCheck) => {
     const level = () => waterPercent(page);
     assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
-    // 注文の黄枠は軽い帯の上下に一致し、白線だけが水量に従って動く。
+    // 注文の黄枠は軽い帯の左右に一致し、白い点だけが水量に従って動く。
     const targetBand = await page.evaluate(() => {
       const goal = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-goal').getBoundingClientRect();
       const light = document.querySelector('[data-test="vt-water-suction"] .vtc-suction-seg[data-band="low"]').getBoundingClientRect();
-      return { top: goal.top - light.top, bottom: goal.bottom - light.bottom };
+      return { left: goal.left - light.left, right: goal.right - light.right };
     });
-    assert(Math.abs(targetBand.top) < 1 && Math.abs(targetBand.bottom) < 1, JSON.stringify(targetBand));
+    assert(Math.abs(targetBand.left) < 1 && Math.abs(targetBand.right) < 1, JSON.stringify(targetBand));
     for (const viewport of [SHORT.viewport, TALL.viewport]) {
       await page.setViewportSize(viewport);
       // 再発した台詞を同じ吹き出しへ流す。折り返した後も「矢印」が同じ行に載る。
@@ -5087,7 +5104,8 @@ await suite(suiteName, async (runCheck) => {
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
-      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ", live: waterLive },
+      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が上の目盛りだ。左から軽い・普通・重いの順だ",
+        live: waterLive.replace("右のゲージだ。下から", "上の目盛りだ。左から") },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し。大会では手際も見られてる。一度で止めろ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ。こぼした分もあふれた分も減点だ", live: waterLive },
       { target: ".vtc-suction", say: "水で決めた吸い感は、詰め方と穴あけでも動くぞ", live: waterLive, last: true },
@@ -5128,16 +5146,17 @@ await suite(suiteName, async (runCheck) => {
     assert(first.sink.endsWith("img/ui/vertical-craft/ui-sink-faucet.webp") && first.glass.endsWith("img/ui/served/water_pro.webp"), JSON.stringify(first));
     assert.deepEqual(first.buttons, [true, true, true]);
     assert.equal(await level(), 0);
-    // #4916: ボトルの右の吸い感の目盛り。今の水量の線（白い破線）と今の段を、帯の位置・名前で示す（数値は出さない）
+    // 左上の吸い感の目盛り。水量を白い点と帯の色で左から右へ示す（数値は出さない）。
     const suction = () => page.evaluate(() => {
       const scale = document.querySelector('[data-test="vt-water-suction"]'), box = (node) => node.getBoundingClientRect();
       const now = box(scale.querySelector(".vtc-suction-now")), out = scale.querySelector(".vtc-suction-out");
       const segments = [...scale.querySelectorAll(".vtc-suction-seg")];
       const segs = Object.fromEntries(segments.map(seg => [seg.dataset.band, box(seg)]));
-      const fill = Object.fromEntries(segments.map(seg => [seg.dataset.band, new DOMMatrix(getComputedStyle(seg, "::after").transform).d]));
-      const nowY = now.top + now.height / 2;
-      return { fill, idealHeight: segs.ideal.height, idealDepth: segs.ideal.bottom - nowY, zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
-        at: Object.keys(segs).find((band) => nowY >= segs[band].top - 1.5 && nowY <= segs[band].bottom + 1.5) || "",
+      const fill = Object.fromEntries(segments.map(seg => [seg.dataset.band, new DOMMatrix(getComputedStyle(seg, "::after").transform).a]));
+      const nowX = now.left + now.width / 2;
+      return { fill, idealWidth: segs.ideal.width, idealDepth: nowX - segs.ideal.left, zone: scale.dataset.zone, out: out.hidden ? "" : out.textContent, pos: Number(scale.style.getPropertyValue("--suction-pos")),
+        // 48%と52%ちょうどは普通。丸めで境界に乗ったときは中央を先に調べる。
+        at: ["ideal", "low", "high"].find(band => nowX >= segs[band].left - .05 && nowX <= segs[band].right + .05) || "",
         names: [...scale.querySelectorAll(".vtc-suction-name")].map((name) => [name.textContent, Number(getComputedStyle(name).fontWeight)]),
         digits: /\d/.test(scale.textContent), right: box(scale).right, shell: box(document.querySelector('[data-test="vt-craft"]')).right };
     });
@@ -5148,7 +5167,7 @@ await suite(suiteName, async (runCheck) => {
     assert(Math.abs(fixed[0] - (630 - .56 * 393)) < .01 && Math.abs(fixed[1] - .12 * 393) < .01, "yellow lines mark the two draw limits");
     assert.equal(fixed[2], "rgb(255, 220, 114)");
     assert.deepEqual([empty.zone, empty.out, empty.pos, empty.at], ["short", "少ない", 0, "low"], `the empty bottle sits at the light end: ${JSON.stringify(empty)}`);
-    assert.deepEqual(empty.names.map(([name]) => name), ["重い", "普通", "軽い"]);
+    assert.deepEqual(empty.names.map(([name]) => name), ["軽い", "普通", "重い"]);
     assert.deepEqual(empty.fill, { high: 0, ideal: 0, low: 0 });
     assert(empty.names.every(([, weight]) => weight >= 700) && !empty.digits && empty.right <= empty.shell, JSON.stringify(empty));
     const iconReach = await page.locator(".vtc-water-ctrl .vtc-tool").evaluateAll(icons => icons.map(icon => {
@@ -5188,11 +5207,11 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await guideMarks(), fixed, "the bottle markings stay put as the water rises");
     await page.waitForFunction(() => document.querySelector('[data-test="vt-water-suction"]').dataset.zone === "ideal");
     const ordinary = await suction();
-    assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the line rides in the ordinary band: ${JSON.stringify(ordinary)}`);
+    assert.deepEqual([ordinary.out, ordinary.at], ["", "ideal"], `the dot rides in the ordinary band: ${JSON.stringify(ordinary)}`);
     assert.equal(ordinary.fill.low, 1);
     assert.equal(ordinary.fill.high, 0);
-    assert(Math.abs(ordinary.fill.ideal * ordinary.idealHeight - ordinary.idealDepth) < 1, "color ends at the waterline");
-    assert(Math.abs(ordinary.pos - ((poured / 100 - .44) / .12)) < .01, `the line follows the water: ${ordinary.pos} / ${poured}`);
+    assert(Math.abs(ordinary.fill.ideal * ordinary.idealWidth - ordinary.idealDepth) < 1, "color ends at the waterline");
+    assert(Math.abs(ordinary.pos - ((poured / 100 - .44) / .12)) < .01, `the dot follows the water: ${ordinary.pos} / ${poured}`);
     // 短押しは描画待ちの往復で長押しにならないよう、実際の入力間でゲームの時計を進める。
     // 離してからも演出の傾きが続くため、直立へ戻ったことを確かめてから次を押す。
     const angle = () => page.locator(".vtc-glass").evaluate(glass => parseFloat(glass.style.transform.slice(7)));
@@ -5217,9 +5236,9 @@ await suite(suiteName, async (runCheck) => {
         const spill = await page.locator(".vtc-w-spill").evaluate(path => {
           const matrix = path.transform.baseVal.consolidate()?.matrix;
           const width = path.getBBox().width;
-          const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction-bands");
+          const gauge = path.closest(".vtc-water-pic").querySelector(".vtc-suction");
           return { mouth: matrix?.e, right: matrix?.a * width, upright: path.ownerSVGElement.viewBox.baseVal.width / 2,
-            gap: gauge.getBoundingClientRect().left - path.getBoundingClientRect().right };
+            gap: path.getBoundingClientRect().top - gauge.getBoundingClientRect().bottom };
         });
         assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
         assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
@@ -5304,6 +5323,11 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(choose.now, "pack");
     assert.equal(choose.coach, "穴が多いほど軽く、少ないほど重くなるぞ。");
     const draw = page.locator(".vtc > .draw-feel-gauge");
+    assert.deepEqual(await draw.locator(".vtc-suction-name:visible").allTextContents(), ["軽い", "普通", "重い"]);
+    // 完成予想の輪が選択した位置へ移動し終わってから、現在の点と見比べる。
+    const waitForRing = () => draw.locator(".draw-gauge-preview").evaluate(async ring => {
+      await Promise.all(ring.getAnimations().map(animation => animation.finished));
+    });
     for (const [pattern, expected, label] of [
       ["outer12", "1.5", "普通→重い"], ["outer12-middle16-inner8", "-1.5", "普通→軽い"],
     ]) {
@@ -5311,11 +5335,13 @@ await suite(suiteName, async (runCheck) => {
       await page.locator(`.vtc > .draw-feel-gauge[data-forecast="${expected}"]`).waitFor();
       assert.equal(await draw.getAttribute("data-current"), "0");
       assert.equal(await draw.locator(".draw-gauge-value").textContent(), label);
+      await waitForRing();
       const markers = await draw.locator(".draw-gauge-track > i").evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left + node.offsetWidth / 2));
       assert(Math.sign(markers[1] - markers[0]) === Math.sign(Number(expected)), `the forecast is on the correct side of current: ${markers}`);
     }
     await page.locator('.vtc-ht-card[data-live="hole-template-outer12-middle12"]').tap();
     await page.locator('.vtc > .draw-feel-gauge[data-forecast="0"]').waitFor();
+    await waitForRing();
     // 同じ値でも、現在の白い点を完成予想の破線が囲む。配置選びと結果では工程～アルミの空きに収める。
     const gaugeClearOfFoil = () => draw.evaluate(gauge => {
       const box = gauge.getBoundingClientRect();
@@ -5360,6 +5386,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
     await page.locator(`${t("vt-holes-poke")}:not([disabled])`).waitFor();
     await assertCraftShell(page, "holes");
+    assert.equal(await draw.locator(".vtc-draw-bands").count(), 0, "the punching gauge is compact again");
     const clearOfPunch = await draw.evaluate(gauge => {
       const box = gauge.getBoundingClientRect(), key = gauge.querySelector(".draw-gauge-key");
       return box.top >= document.querySelector(".vtc-foil").getBoundingClientRect().bottom
@@ -5534,28 +5561,35 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "craft");
     await assertCraftShell(page, "heat intro");
     // チュートリアルの初回の説明（炭の前）も、炭焼きの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
-    // 本編の説明の文を段に分け、はじめの絵→コンロの炭ひとつ→炭全部を順に明るく抜く（本編は炭を出す前なので、外枠は一部に火が入った炭を見せる）
+    // はじめの絵に続き、初回の説明用の炭をひとつだけ光らせる。
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "heat");
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench .bench-guide-tip > p").textContent);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ", live: heatLive, last: true },
+      { target: t("vt-heat-coal-0"), say: "白く光った瞬間に、その炭を取るぞ", live: heatLive, last: true },
     ];
-    const example = page.locator(".vtc-tut-example img");
     for (const [i, spot] of heatSpots.entries()) {
       if (i) await nextSpot(page);
       await expectSpot(page, { index: i + 1, count: heatSpots.length, ...spot });
+      assert.equal(await page.locator(".vtc-tut-example img").count(), 0, "no separate photo in the speech bubble");
       if (i === 1) {
-        await example.waitFor();
-        assert(await example.evaluate(async (img) => {
+        await page.waitForFunction(() => {
+          const coals = [...document.querySelectorAll(".vtc-coal .vtc-c-hot")];
+          return coals.length === 3 && coals.every((img, index) => {
+            const style = getComputedStyle(img);
+            return index === 0 ? Number(style.opacity) >= .99 && style.filter.includes("brightness") : Number(style.opacity) < .5;
+          });
+        });
+        assert(await page.locator(`${spot.target} .vtc-c-hot`).evaluate(async (img) => {
           await img.decode();
           const { left, right, top, bottom } = img.getBoundingClientRect();
-          const shell = img.closest(".vtc-tut").getBoundingClientRect();
-          return img.currentSrc.endsWith("/heat_flat_lit.webp") &&
+          const shell = img.closest(".vtc").getBoundingClientRect();
+          return img.currentSrc.endsWith("/coal_flat_glowing.webp") &&
             left >= shell.left && right <= shell.right && top >= shell.top && bottom <= shell.bottom;
-        }), "the ash-covered flat charcoal loads and fits in the ash explanation");
-      } else assert.equal(await example.count(), 0, "the example is shown only with the ash explanation");
+        }), "the glowing charcoal loads and fits on the stove during the demonstration");
+      } else assert.equal(await page.locator(".vtc-coal .vtc-c-hot").evaluateAll(images =>
+        images.some(img => Number(getComputedStyle(img).opacity) >= .5)), false, "the demo waits for the coal step");
     }
     assert.equal(await page.evaluate(() => document.querySelectorAll(".vtc-coal").length), 3, "coals sit on the stove during the introduction");
     // 入力にかかる実時間と、取り頃の判定に使う時間を分ける。
@@ -5647,10 +5681,12 @@ await suite(suiteName, async (runCheck) => {
         return light.style.getPropertyValue("--source") === n.style.left
           && getComputedStyle(n.querySelector(".vtc-cue"), "::after").clipPath === "none";
       }), "the reflection follows the flashing coal without a star overlay");
+      if (!i) assert.equal(await page.locator(".vtc-stove > .vtc-hit-light").count(), 0, "取り頃の予告では火の粉を出さない");
       await coal.tap();
       await page.waitForFunction((i) => document.querySelector(`#screen [data-test="coal-${i}"]`).classList.contains("picked"), i);
       await page.waitForFunction(i => document.querySelector(`[data-test="vt-heat-coal-${i}"]`).classList.contains("taken"), i);
       assert.equal(await coal.locator(".vtc-coal-tong").count(), 1);
+      assert.equal(await page.locator(".vtc-stove > .vtc-hit-light").evaluate(el => getComputedStyle(el).pointerEvents), "none");
       assert.equal(await coal.locator(".vtc-tong-jaw").count(), 2);
       assert.equal(await page.locator(".vtc-coal.taken:not([hidden]) .vtc-tong-grip").count(), 1);
       assert(await coal.evaluate(n => {

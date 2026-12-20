@@ -668,6 +668,49 @@ body.reduce-shake #stage[data-portrait-scene="reel"] .rc-board.done .rc-machine 
 .vt-gear-compare ul { list-style: none; padding: 0; }
 .vt-gear-compare li { padding: .4em 0; border-top: 1px solid #705b70; }
 .vt-gear-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15em .55em; margin-top: .2em; font-size: 20px; font-variant-numeric: tabular-nums; }
+.vt-gear-compare .vt-gear-stats span { color: #d2c8d9; }
+.vt-gear-compare .vt-gear-stats span.changed { color: #ffd18b; font-weight: 800; }
+
+/* 機材の比較。縦画面共通の段組みだけは本編と同じレイヤーで上書きする。 */
+@layer portrait-bench {
+  #stage[data-portrait-scene="equipment"] .bench:has(.vt-gear-compare) {
+    grid-template-rows: 0 0 1fr !important;
+    & .bench-title { font-size: 32px !important; }
+    & .bench-right > .thermo { display: none !important; }
+    & .opt-grid { grid-template-columns: 1fr !important; }
+    & .opt-grid .opt {
+      display: grid !important;
+      grid-template-columns: 136px minmax(0, 1fr) auto !important;
+      min-height: 152px !important;
+      background: linear-gradient(90deg, #17121cb0, #17121cde) !important;
+      border: 0 !important;
+      border-bottom: 1px solid #ac815e91 !important;
+      border-radius: 0 !important;
+    }
+    & .opt-grid .opt:is(:hover,:focus-visible) { background: #493222 !important; }
+    & .opt-grid .opt > .opt-badge {
+      position: static !important;
+      max-width: 12em; white-space: normal;
+      grid-area: 2 / 3 !important;
+      color: #ffda93 !important;
+      background: transparent !important;
+      font-size: 22px !important;
+    }
+  }
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.vt-gear-compare) {
+  gap: 0;
+  & :is(.bench-top,.bench-left,.bench-hint) { display: none; }
+  & .bench-head { display: flex; align-items: center; justify-content: space-between; min-height: 74px; }
+  & .bench-guide { position: static; }
+  & .vt-gear-compare { font-size: 24px; }
+  & .vt-gear-compare summary { padding: 12px 0; }
+  & .vt-gear-compare :is(p, .vt-gear-stats) { font-size: 22px; }
+  & .opt-grid .opt > b { grid-area: 1 / 2 / 2 / -1; font-size: 26px; }
+  & .opt-grid .opt > .equipment-family { grid-area: 2 / 2; justify-self: start; font-size: 21px; }
+  & .opt-grid .opt > .opt-art { grid-column: 1; justify-self: center; transform: scale(1.25); }
+}
+
 .vtc .vtc-leaf[hidden] { display: none !important; }
 /* 横長の作業台は左側を観客に空ける。縦長では説明が操作欄の中央に収まる。 */
 html body #viewport #stage[data-portrait-scene] #screen .bench .bench-guide[open] .bench-guide-tip {

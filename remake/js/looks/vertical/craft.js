@@ -24,6 +24,7 @@ import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
 import { createDrawGauge, updateDrawGauge } from "../../craft/draw-gauge.js";
 import { createThermo } from "./craft/thermo.js";
+import { syncDrawBands } from "./craft/draw-bands.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { showSpeechLines, createSpotlight, readGuide, tutorialSteps } from "./craft/tutorial.js";
 import { dodgeView } from "./craft/dodge.js";
@@ -273,7 +274,11 @@ export function createCraftScene(frame) {
     const summary = liveGuide()?.querySelector(":scope > summary");
     if (summary) relayTap(summary);
   });
-  coach.addEventListener("click", () => coach.classList.toggle("quiet"));
+  function foldCoach(quiet) {
+    coach.classList.toggle("quiet", quiet);
+    setAttr(coach, "aria-expanded", String(!quiet));
+  }
+  coach.addEventListener("click", () => foldCoach(!coach.classList.contains("quiet")));
   // 選択を始めたらすぐ通常の助言に戻す。炭の交換で葉が傷む警告などを隠さない。
   ctrl.addEventListener("click", () => { asideUntil = 0; }, true);
   resultNext.addEventListener("click", () => {
@@ -289,7 +294,7 @@ export function createCraftScene(frame) {
     servingArt = nextDef === pullView ? prepareServing(sessionAtBench(bench)) : null;
     view = nextDef ? nextDef.create({ ...kit, cs: sessionAtBench(bench) }) : null;
     root.dataset.step = nextDef?.id || "";
-    coach.classList.remove("quiet");
+    foldCoach(false);
     coachText = null;
     if (view) pic.append(view.pic);
     ctrl.replaceChildren(...(view ? [view.ctrl] : []));
@@ -582,6 +587,13 @@ export function createCraftScene(frame) {
     }
     const say = speaker?.text ?? view.coach(bench);
     if (say === coachText) return;
+    // 同じ台詞の間は顔を押した時の開閉を維持。交換・不足、指定の吸い感、雨や相手の反応はその場で伝える。
+    const quiet = !speaker && cs?.mode !== "tutorial" && (
+      (viewDef === mixView && !/交換|不足|足りな/.test(say)) ||
+      ((viewDef === packView || viewDef === holesView) && !cs?.orderDraw) ||
+      (viewDef === timerView && !cs?.environment?.rainy && !bench.querySelector("[data-steve]")?.dataset.steve)
+    );
+    foldCoach(quiet);
     setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
     setAttr(coach, "aria-label", speaker ? `${speaker.name}の一言　${say}` : "スミさんの一言");
     coachText = say;
@@ -608,6 +620,8 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
+    const showBands = viewDef === packView || (viewDef === holesView && view.ctrl.dataset.phase === "choose");
+    syncDrawBands(drawGauge, showBands, sessionAtBench(bench)?.orderDraw);
     thermo.sync(view.thermo?.(bench) || null);
     const source = bench.querySelector(".draw-feel-gauge");
     const hideDraw = viewDef === waterView || !source || source.hidden;

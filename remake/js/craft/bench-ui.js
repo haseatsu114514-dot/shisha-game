@@ -15,6 +15,8 @@ export const STEP_BRIEFS = {
   care: "消耗した炭を交換して、吸って整える",
 };
 
+export const HEAT_PICK_CUE = "白く光った瞬間に、その炭を取るぞ";
+
 export const WATER_LESSON_LINES = Object.freeze([
   "煙は水をくぐって冷える",
   "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ",
@@ -37,7 +39,7 @@ export const TUTORIAL_STEP_HELP = Object.freeze({
   place: { brief: "焼く炭は3個", detail: "スミ「コンロで炭を三つ焼くぞ」" },
   heat: {
     brief: "取り頃の合図でフラッシュした炭をタッチして取り出す",
-    detail: "スミ「炭の全面に火を入れる工程だ。このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ。炭がフラッシュしたらタッチしろ。三つとも焼くぞ」",
+    detail: `スミ「炭の全面に火を入れる工程だ。このフラット炭みたいに白っぽい灰をかぶれば、火が通った証拠だ。${HEAT_PICK_CUE}。三つとも焼くぞ」`,
     image: {
       src: imgFileUrl("ui/making/heat_flat_lit.webp"),
       alt: "白っぽい灰をかぶり、全面に火が入った薄いフラット炭",

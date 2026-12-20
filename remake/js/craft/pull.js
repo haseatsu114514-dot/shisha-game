@@ -745,6 +745,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }
   // 調整中だけは炭が冷えるので、温度が動いた分だけ狙いの目盛りを引き直す。
   let aimKey = "", lastGuide = "", lastStopsKey = "", rainbowStop = null, guidanceBands = null, runawayCells = null;
+  let platinumStops = [];
   function updateRainbowAim(ready) {
     const key = ready ? (mode.drift ? coreTemp.toFixed(3) : "aim") : "";
     if (key === aimKey) return;
@@ -754,7 +755,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];
     rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
-    const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
+    platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     if (steamHits && nextBands && !runawayCells) {
       // 虹がまだ盤に無い時は、虹の温度へ向かう側（温めるなら右端、冷ますなら左端）に寄せる（2026-12-09 オーナー指摘）
@@ -929,7 +930,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const landing = evaluatePull(to).score * nextProgress;
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
-    play.dispatchEvent(new CustomEvent("pull-inhale"));
+    // 針を受け付けた時点の帯と、吸い終わりの温度は別。描画で針位置を読み直さない。
+    const stopTone = mode.drift || deep || runawayLanding ? ""
+      : rainbowLanding ? "optimal" : platinumStops.some(([lo, hi]) => stopped >= lo && stopped < hi) ? "platinum" : "";
+    play.dispatchEvent(new CustomEvent("pull-inhale", { detail: { at: landed, tone: stopTone } }));
     play.style.setProperty("--draw-duration", `${duration}ms`);
     pullLabel.textContent = "吸っている…";
     drawStatus.textContent = runawayLanding ? `暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`

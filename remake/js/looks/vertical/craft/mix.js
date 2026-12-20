@@ -66,12 +66,12 @@ export const mixView = {
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
     const vessel = el("div.vtc-scale-vessel");
     const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
-    const goal = el("b"), totalLabel = el("b");
+    const goal = el("b"), weightGoal = el("b");
     const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
     const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" });
     const empty = el("span", { text: "まだ葉が入っていません" });
     const summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
-      el("div.vtc-mix-target", [goal, totalLabel]), bar, list,
+      el("div.vtc-mix-target", [goal, weightGoal]), bar, list,
     ]);
     const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" });
     const genres = el("div.vtc-genres", { role: "group", "aria-label": "味で絞り込む" });
@@ -216,7 +216,7 @@ export const mixView = {
             info.replaceChildren(el("strong", { text: sourceInfo.textContent.trim() }));
             // 「酸味」などの札の特徴は棚のアイコンへ。残量・支給・熱の向きは残す。
             const note = row.querySelector(".fr-stock-staff") || row.querySelector(".fr-reg, .fr-stock");
-            const stockText = note?.textContent.split(" · ")[0];
+            const stockText = note?.textContent.split(" · ")[0].replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）
             const level = masteryLevel(state, id, DB.flavorById);
@@ -287,7 +287,8 @@ export const mixView = {
         }
         setFlag(empty, "hidden", total > 0);
         setText(goal, mixTarget(rule));
-        setText(totalLabel, rule.minimum === rule.cap ? `合計 ${total} / ${cap}g` : `合計 ${total}g　上限${cap}g`);
+        // 現在量は秤に、規定量は帯の横に。単体指定では左の課題名に量を含む。
+        setText(weightGoal, rule.exact ? "" : rule.minimum === rule.cap ? `規定 ${cap}g` : `${rule.minimum}〜${cap}g`);
         showMixAmount(vessel, cs, total, cap, 145);
         setText(grams, `${total.toFixed(1)}g`);
         const source = live.querySelector('[data-test="mix-ok"]');
