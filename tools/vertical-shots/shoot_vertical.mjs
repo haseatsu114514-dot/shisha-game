@@ -554,6 +554,32 @@ const SCENES = [
     }
   } },
 
+  { id: "15-portrait-overlays", title: "MENU から開く縦の画面", short: true, run: async (page, shoot) => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      Object.assign(state.reel, { installed: true, introDone: true, settingGuideDone: true });
+    });
+    const tap = id => page.locator(t(id)).tap();
+    await tap("vt-chip-menu");
+    await waitScene(page, "sheet");
+    for (const [open, close, scene, label] of [
+      ["vt-chip-tab-awards", "awards-close", "gallery", "アワード"],
+      ["vt-chip-tab-reel", "reel-note-close", "reel", "スロノート"],
+      ["sheet-menu-floor-guest-book", "floor-guest-close", "gallery", "常連図鑑"],
+    ]) {
+      if (close === "floor-guest-close") await tap("vt-chip-tab-people");
+      await tap(open);
+      await page.locator(`#stage[data-portrait-scene="${scene}"] ${t(close)}`).waitFor();
+      await settle(page);
+      await shoot(open, label);
+      await tap(close);
+      await waitScene(page, "sheet");
+    }
+    await pressA(page);
+    await waitScene(page, "map");
+  } },
+
   // ===== 心得の盤 =====
   { id: "16-growth-board", title: "心得の盤（能力の盤を灯す）", short: true, run: async (page, shoot) => {
     await setupDaily(page);

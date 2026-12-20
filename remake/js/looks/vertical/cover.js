@@ -327,7 +327,5 @@ export function createCoverScene(frame, own) {
     chip() {},
     tap: relay,
     overTap: relay,
-    hasContent: () => !lines.hidden || !art.hidden || !poster.hidden || !call.hidden,
-    activeAt: () => Math.max(changedAt, lastTap),
   };
 }
