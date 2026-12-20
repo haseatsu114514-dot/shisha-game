@@ -1500,6 +1500,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
 .vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
+/* つむぎは髪の左に薔薇、右に線画と花びらを残す。赤い袖と重なる紙面は青灰色に。 */
+.vt-cv[data-char="tsumugi"] .vt-cv-window { background: #b9cad1; }
+.vt-cv[data-char="tsumugi"] .vt-cv-bg {
+  object-position: 44% 22%; filter: grayscale(.2) contrast(1.1); opacity: .91;
+}
+.vt-cv[data-char="tsumugi"] .vt-cv-veil { opacity: .24; }
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));
