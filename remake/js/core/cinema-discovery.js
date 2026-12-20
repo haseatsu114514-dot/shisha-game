@@ -46,7 +46,7 @@ export const CINEMA_FILMS = Object.freeze({
   ch4_shark: film("ch4_shark", "砂漠のサンドシャーク", 4, "shark", "サメ映画", "sandshark", ["cinema_ch4_shark"], "poster_ch4_shark_C"),
   ch4_zombie: film("ch4_zombie", "自販機ゾンビ", 4, "zombie", "ゾンビ", "zombie", ["cinema_ch4_zombie"], "poster_ch4_zombie_A"),
   ch4_shisha: film("ch4_shisha", "逆流するホース", 4, "shisha", "シーシャ", "hose", ["cinema_ch4_shisha"], "poster_ch4_shisha_C"),
-  ch5_shark: film("ch5_shark", "温泉ザメ大騒動", 5, "shark", "サメ映画", "onsen", ["cinema_ch5_shark"], "poster_ch5_shark_B"),
+  ch5_shark: film("ch5_shark", "湯けむりザメ大騒動", 5, "shark", "サメ映画", "onsen", ["cinema_ch5_shark"], "poster_ch5_shark_B"),
   ch5_monster: film("ch5_monster", "巨大ナマズ対市役所", 5, "monster", "怪獣", "catfish", ["cinema_ch5_monster"], "poster_ch5_monster_A"),
   ch5_champ: film("ch5_champ", "煙のチャンピオン", 5, "character", "格闘", "champ", ["cinema_ch5_champ"], "poster_ch5_champ_C"),
 });

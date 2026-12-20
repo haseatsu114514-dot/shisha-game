@@ -855,7 +855,7 @@ try {
   await run("library-picture-book-reread", {}, {}, async page => {
     const overlay = page.locator('[data-test="trpg-picturebook"]');
     const number = page.locator('[data-test="trpg-picturebook-number"]');
-    // 荊姫の本（thorn-princess）とその汎用版（regular-mail）の絵本は、絵が届いてから足す（TSG38・#5690）
+    // いばら姫の本（thorn-princess）とその汎用版（regular-mail）の絵本は、絵が届いてから足す（TSG38・#5690）
     const books = [
       "regular-harbor", "ordinary-cup", "shark-last-order",
       "apple-thief", "moonflower-encore", "purikura-hero", "mist-kingdom",

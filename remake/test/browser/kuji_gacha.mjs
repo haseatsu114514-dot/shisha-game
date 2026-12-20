@@ -51,7 +51,7 @@ const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem(G.core
 // 東京の上級機材くじ。景品が増減しても、同じ台・機材・葉を指定する。
 const S = "stand_walnut", A = "lotos_plus", B = "B", C = "lime";
 const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
-const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅蓮
+const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は2口。6枚目はA賞の紅炎
 
 await suite("kuji-gacha", async check => {
   const portrait = {
@@ -81,7 +81,7 @@ await suite("kuji-gacha", async check => {
     assert.match(await guide.innerText(), /S賞.*MELTY PUFF柄の特注台/);
     const prizes = guide.locator(".s-kuji-detail-prizes");
     assert.deepEqual(await prizes.evaluateAll(rows => rows.map(row => row.textContent.slice(0, 2))), ["A賞", "B賞", "C賞"]);
-    assert.match(await prizes.first().innerText(), /紅蓮アマバースト（くじ券20枚付き）/);
+    assert.match(await prizes.first().innerText(), /紅炎アマバースト（くじ券20枚付き）/);
     const tickets = guide.locator(":scope > :last-child");
     await tickets.scrollIntoViewIfNeeded();
     assert.match(await tickets.innerText(), /このくじは1回40枚/);
@@ -91,7 +91,7 @@ await suite("kuji-gacha", async check => {
     const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
     await catalog.waitFor();
     assert.equal(await box.evaluate(node => node.childElementCount), 0, "景品の明細を裏に作らない");
-    assert.match(await catalog.innerText(), /紅蓮アマバースト/);
+    assert.match(await catalog.innerText(), /紅炎アマバースト/);
     await tap(page, "sheet-kuji-catalog-B");
     await catalog.locator(".s-kuji-catalog-item").filter({ hasText: "本店の葉" }).waitFor();
     assert.equal(await box.evaluate(node => node.childElementCount), 0);
@@ -549,7 +549,7 @@ await suite("kuji-gacha", async check => {
     await tap(page, "kuji-flip-all");
     await page.locator(".kuji-multi-panel.kj-complete").waitFor();
     assert.equal(await page.locator(".kuji-short.kuji-facedown").count(), 0);
-    assert.match(await page.locator(".kuji-short.rank-A .kuji-name").innerText(), /紅蓮アマバースト/);
+    assert.match(await page.locator(".kuji-short.rank-A .kuji-name").innerText(), /紅炎アマバースト/);
     assert.equal(await page.locator('[data-test="kuji-showcase"]').count(), 0, "すべてめくるはS賞の見せ場も飛ばす");
     await page.locator(".kuji-multi-panel .kj-done").click();
     await gone(page, "kuji-multi-reveal");

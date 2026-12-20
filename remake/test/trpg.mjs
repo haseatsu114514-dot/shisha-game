@@ -803,7 +803,7 @@ test("role costumes: 147 outfits are keyed, and a built sheet resolves to that c
   assert(hasCostume("mist-kingdom", "sai", "herald"));
   assert.match(costumeUrl("mist-kingdom", "sai", "herald"), /\/img\/ui\/trpg\/costumes\/mist-kingdom\/sai_herald\.webp$/);
   assert.match(costumeUrl("regular-harbor", "sai", "oru"), /\/img\/ui\/trpg\/costumes\/regular-harbor\/sai_oru\.webp$/);
-  // Regular tables restage ordinary-cup / thorn-princess, so those books' costumes resolve (荊姫の衣装は #5690 待ち).
+  // Regular tables restage ordinary-cup / thorn-princess, so those books' costumes resolve (いばら姫の衣装は #5690 待ち).
   assert(hasCostume("regular-harbor", "hajime", "sailor"));
   assert.match(costumeUrl("regular-harbor", "hajime", "sailor"), /\/img\/ui\/trpg\/costumes\/ordinary-cup\/hajime_sailor\.webp$/);
   // The two regulars wear their own versions of every role they can fill.
@@ -819,6 +819,6 @@ test("role costumes: 147 outfits are keyed, and a built sheet resolves to that c
   assert.equal(table.sheets.salaryman, undefined);
   const sai = mail.cast.find(c => c.id === "sai");
   assert.equal(sai?.part, "GM");
-  // 荊姫の汎用版（TSG38）: サイは従者ローランを演じる。衣装の絵は #5690 で用意する
+  // いばら姫の汎用版（TSG38）: サイは従者ローランを演じる。衣装の絵は #5690 で用意する
   assert.equal(sai?.costumeRole, "attendant");
 });

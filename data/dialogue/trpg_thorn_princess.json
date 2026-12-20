@@ -1,7 +1,7 @@
 {
   "id": "thorn-princess",
   "version": 2,
-  "title": "荊姫は、まだ起きたくない",
+  "title": "いばら姫は、まだ起きたくない",
   "subtitle": "いばらの城と、目覚めの香り",
   "author": "",
   "collection": "船灯文庫・小さな卓の冒険 03",
@@ -22,7 +22,7 @@
       "costumeSpeaker": "侍女ロゼ",
       "extraCostumes": {
         "庭師のおばあさん": "gardener",
-        "荊姫": "princess",
+        "いばら姫": "princess",
         "料理番のおかみ": "cook"
       }
     },
@@ -562,7 +562,7 @@
       "evidence": {
         "gate": {
           "title": "名前のない札",
-          "text": "門の札には『荊姫の城』とだけ。姫の本当の名前は、どこにもない。",
+          "text": "門の札には『いばら姫の城』とだけ。姫の本当の名前は、どこにもない。",
           "lines": "trpg_thorn_princess_name_gate"
         },
         "hall": {
@@ -2935,7 +2935,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の札には、『荊姫の城』とだけ彫られている"
+          "text": "門の札には、『いばら姫の城』とだけ彫られている"
         },
         {
           "speaker": "tsumugi",
@@ -2947,7 +2947,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "荊姫って、あだ名なのか……？"
+          "text": "いばら姫って、あだ名なのか……？"
         }
       ],
       "metadata": {
@@ -3115,7 +3115,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "surprise",
           "text": "……おはよう。みんな、いる……？"
         },
@@ -3133,7 +3133,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "normal",
           "text": "明日、行ってしまう人がいても……今日は、いるのね"
         },
@@ -3159,7 +3159,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "normal",
           "text": "……夢と、同じ香り"
         },
@@ -3177,7 +3177,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "surprise",
           "text": "起きても、なくならないのね"
         },
@@ -3215,7 +3215,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "surprise",
           "text": "……今、だれか、私を呼んだ？"
         },
@@ -3227,7 +3227,7 @@
         },
         {
           "speaker": "tsumugi",
-          "role": "荊姫／物語",
+          "role": "いばら姫／物語",
           "face": "smile",
           "text": "様は、いらないわ"
         },
@@ -3455,7 +3455,7 @@
     "coverHeading": "眠り続ける姫が、ひとり。",
     "coverRule": "城を調べ、眠る理由を見立て、目覚めの香りを届ける。",
     "titleLines": [
-      "荊姫は、",
+      "いばら姫は、",
       "まだ起きたくない"
     ],
     "fields": {

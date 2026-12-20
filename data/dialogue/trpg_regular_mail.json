@@ -549,7 +549,7 @@
       "evidence": {
         "gate": {
           "title": "名前のない札",
-          "text": "門の札には『荊姫の城』とだけ。姫の本当の名前は、どこにもない。",
+          "text": "門の札には『いばら姫の城』とだけ。姫の本当の名前は、どこにもない。",
           "lines": "trpg_regular_mail_name_gate"
         },
         "hall": {
@@ -625,7 +625,7 @@
     }
   },
   "epilogue": "trpg_regular_mail_epilogue",
-  "_comment": "汎用の本（サイがGM・常連A・BがPL）。荊姫の本の汎用版（TSG38）。IDは旧セーブのため regular-mail のまま。サイが演じる人物は男性にし、姫の言葉は地の文で伝える。猫は出さない。姫は香りを吸わない。",
+  "_comment": "汎用の本（サイがGM・常連A・BがPL）。いばら姫の本の汎用版（TSG38）。IDは旧セーブのため regular-mail のまま。サイが演じる人物は男性にし、姫の言葉は地の文で伝える。猫は出さない。姫は香りを吸わない。",
   "flow": {
     "prepare": [
       "aroma",
@@ -2646,7 +2646,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の札には、『荊姫の城』とだけ彫られている"
+          "text": "門の札には、『いばら姫の城』とだけ彫られている"
         },
         {
           "speaker": "sai",
@@ -2658,7 +2658,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "荊姫って、あだ名なのか……？"
+          "text": "いばら姫って、あだ名なのか……？"
         }
       ],
       "metadata": {

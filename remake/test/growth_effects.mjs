@@ -384,7 +384,7 @@ growth.setGrowthPreview(true); core.newGame();
  assert.equal(scored.total,base.total+2);
  assert.equal(scored.gradeScore,base.gradeScore);
  assert.deepEqual(scored.parts,base.parts);
- assert.deepEqual(scored.bonusNotes,["キルショット +0.8","紅蓮 +1.2"]);
+ assert.deepEqual(scored.bonusNotes,["キルショット +0.8","紅炎 +1.2"]);
  assert.equal(finalize(JSON.parse(JSON.stringify(scored))).total,scored.total);
  gr.nodes = board.NODES.filter(n => n.board === "body").map(n => n.id);
  assert.equal(bonusOf({mode:"tournament"}).bonus,2.2,"手動成功なしの第一印象は据え置き");
@@ -457,7 +457,7 @@ console.log("[growth effects] PASS: learned calling grants 1150/1000/500 at norm
   assert.equal(bonusOf(craft).bonus, 0);
 }
 
-// M-W8: 「一段」の初期補正は総合+2。キルショットと紅蓮の併用上限、前夜調整と同じ。
+// M-W8: 「一段」の初期補正は総合+2。キルショットと紅炎の併用上限、前夜調整と同じ。
 const {createCh3TournamentEvaluate}=await import("../js/core/ngplus-measurement.js");
 core.newGame();growth.setGrowthPreview(true);
 const grapeGrowth=growth.ensureGrowth();grapeGrowth.nodes=["M-W8"];grapeGrowth.learned=["M-W8"];
@@ -483,9 +483,9 @@ assert.equal(finalize(core.state.tournament.craft).total,87,"JSON SAVE/LOAD後�
 assert.equal(finalize(grapeCup(99.5)).total,100,"上限は100のまま");
 const stacked=growth.ensureGrowth();stacked.nodes=["M-W8","M-B2"];stacked.learned=["M-W8","M-B2"];
 const grapeHeat = grapeCup(85,{grape:6,rose:4,jasmine:2});
-assert.equal(finalize(grapeHeat).total,87,"花2種では紅蓮が出ない");
+assert.equal(finalize(grapeHeat).total,87,"花2種では紅炎が出ない");
 Object.assign(grapeHeat.heat,{manualJusts:3,timings:Array(3).fill({phase:"just"})});
-assert.equal(finalize(grapeHeat).total,88.2,"紅蓮とグレープの王道は一度ずつ重なる");
+assert.equal(finalize(grapeHeat).total,88.2,"紅炎とグレープの王道は一度ずつ重なる");
 stacked.nodes=["M-W8"];stacked.learned=["M-W8"];
 growth.setGrowthPreview(false);assert.equal(finalize(grapeCup()).total,85);growth.setGrowthPreview(true);
 assert.equal(effects.LESSON_TUNING.grapeReception,2);assert.equal(effects.LESSON_TUNING.grapeReception,effects.LESSON_TUNING.precisionCap);

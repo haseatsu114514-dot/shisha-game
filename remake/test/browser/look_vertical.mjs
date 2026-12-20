@@ -2849,9 +2849,9 @@ await suite(suiteName, async (runCheck) => {
     const catalog = page.locator(".vt-sheet-pane .s-kuji-catalog");
     const items = catalog.locator(".s-kuji-catalog-item");
     const bonus = "くじ券20枚付き";
-    await items.filter({ hasText: "天穹ファンネル" }).waitFor();
+    await items.filter({ hasText: "天空ファンネル" }).waitFor();
     assert.equal(await items.filter({ hasText: bonus }).count(), 4);
-    for (const name of ["ロートスプラスHMD", "紅蓮アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
+    for (const name of ["ロートスプラスHMD", "紅炎アマバースト", "フラット炭PRO（6箱）", "キューブ炭PRO（6箱）"]) {
       assert((await items.filter({ hasText: name }).innerText()).includes(bonus), `${name}に${bonus}`);
     }
     await page.locator(t("sheet-kuji-catalog-B")).tap();
@@ -2863,7 +2863,7 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await items.filter({ hasText: bonus }).count(), 0, `${rank}賞は特典の対象外`);
     }
     await page.locator(t("sheet-kuji-lineup-close")).tap();
-    // 先頭3玉を紅蓮・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
+    // 先頭3玉を紅炎・B賞・C賞に揃える。3連の支払いは120枚、特典は20枚が2口。
     await page.evaluate(() => {
       const box = window.__remake.state.kuji.g20000;
       const priority = box.prizes.map(p => p.equipId === "flare_amaburst" ? 0 : p.rank === "B" ? 1 : p.rank === "C" ? 2 : 3);

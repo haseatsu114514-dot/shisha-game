@@ -156,11 +156,11 @@ const stampOf = (id) => DOODLE_STAMPS.find((s) => s.id === id) || null;
 const T = (d, fill, extra = {}) => ({ d, fill, ...extra });
 const PHOTO_BACKGROUNDS = [
   ["flavor-double-apple", "ダブルアップルランド", "double-apple"],
-  ["flavor-mint-glacier", "ミント氷河鉄道", "mint-glacier"],
-  ["flavor-grape-aquarium", "巨峰クラゲ水族館", "grape-aquarium"],
+  ["flavor-mint-glacier", "ミント雪国鉄道", "mint-glacier"],
+  ["flavor-grape-aquarium", "ぶどうクラゲ水族館", "grape-aquarium"],
   ["flavor-chai-desert", "チャイの砂時計砂漠", "chai-desert"],
   ["flavor-lemon-launch", "レモンソーダ発射場", "lemon-launch"],
-  ["flavor-peach-onsen", "桃のお月見温泉", "peach-onsen"],
+  ["flavor-peach-onsen", "桃のお月見風呂", "peach-onsen"],
   ["nagoya-osu-kannon", "大須観音", "osu-kannon"],
   ["nagoya-osu-cat", "大須の招き猫広場", "osu-cat"],
   ["nagoya-meieki-towers", "名駅ツインタワーズ", "meieki-towers"],
