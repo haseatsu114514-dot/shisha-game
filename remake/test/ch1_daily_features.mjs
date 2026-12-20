@@ -152,7 +152,10 @@ for (const [ch, base] of Object.entries(baseByChapter)) for (const flags of [{},
   assert.equal(state.stamina, 60);
   assert.equal(state.baitoCount, 1);
   assert.equal(trace.filter(([kind]) => kind === 'money').length, 1, 'raise is part of one payment');
-  assert(trace.some(([kind, text]) => kind === 'toast' && text.includes(`基本給${base.toLocaleString('ja-JP')}円＋歩合0円`)), 'receipt matches base and commission');
+  const total = base + (called ? 5000 : 0);
+  const receipt = trace.find(([kind, text]) => kind === 'toast' && text === `日当合計 +${total.toLocaleString('ja-JP')}円`);
+  assert(receipt, 'receipt shows the total actually paid');
+  assert.equal(receipt[2].detail, `基本給 ${base.toLocaleString('ja-JP')}円・歩合 0円${called ? '・手当 5,000円' : ''}`, 'receipt itemizes the payment');
 }
 reset({ chapter: 5, flags: { _ch4_cleared: true } });
 const parallel = await Promise.all([tonari.doBaito(), tonari.doBaito()]);

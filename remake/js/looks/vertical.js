@@ -299,8 +299,7 @@ function start() {
 
   /** 本編のトースト・報酬の札を、上の知らせとして写す。 */
   function syncNotices() {
-    const lines = [];
-    for (const toast of document.querySelectorAll("#toasts > .toast")) lines.push(toast.receipt ? toast : toast.textContent.trim());
+    const lines = [...document.querySelectorAll("#toasts > .toast")];
     for (const card of document.querySelectorAll("#banners > .gain-card:not(.out, .affinity)")) {
       const part = (selector) => card.querySelector(selector)?.textContent.trim() || "";
       lines.push([part(".gc-main"), part(".gc-points"), part(".gc-sub")].filter(Boolean).join(" "));

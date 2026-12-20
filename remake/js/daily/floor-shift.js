@@ -1,6 +1,7 @@
 // 店番ゲーム（フロア営業）の本編シフト共通ランナー（mukai・ドバイのカフェ・ランタン共用。Issue #4254）。
 // 画面の呼び出し・手当計算・心得の盤（floorRare / floorTop / floorMatch と店番のスキル。SBD157）・進み具合の保存・日当支給・中断/LOAD時の巻き戻しを揃える。
 // tonari.js の既存境界テスト（remake/test/tonari_floor_shift.mjs）に影響させないため、別モジュールとして切り出している。
+import { shiftPayBreakdown } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
@@ -150,9 +151,6 @@ export async function runVenueFloorShift({
     const pay = floorVenueShiftPay(v, owner.chapter, result.sales || 0, detail.total, commissionBonus);
     addMoney(pay.total);
     if (detail.callingBonus) owner.flags._minto_calling_paid = shiftKey;
-    const allowanceNote = pay.allowances ? `＋手当${pay.allowances.toLocaleString("ja-JP")}円` : "";
-    const aedNote = v.currency === "aed" ? `（${dirhamText(pay.total)}）` : "";
-    toast(`${v.name}のシフト日当 +${pay.total.toLocaleString("ja-JP")}円${aedNote}（基本給${pay.base.toLocaleString("ja-JP")}円＋歩合${pay.commission.toLocaleString("ja-JP")}円${allowanceNote}）`, { kind: "good" });
     if (detail.callingBonus) toast(`呼び込みの手当 +${detail.callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
     if (detail.bonus) toast(`指名ボーナス（魅力）+${detail.bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
     if (detail.extra) toast(`急なシフトの上乗せ +${detail.extra.toLocaleString("ja-JP")}円`, { kind: "good" });
@@ -162,6 +160,8 @@ export async function runVenueFloorShift({
     if (condition.health === "red" && (detail.bonus > 0 || detail.callingBonus > 0)) {
       toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
     }
+    const aedNote = v.currency === "aed" ? `（${dirhamText(pay.total)}）` : "";
+    toast(`${v.name}の日当合計 +${pay.total.toLocaleString("ja-JP")}円${aedNote}`, { kind: "good", detail: shiftPayBreakdown(pay) });
     completed = true;
     return { result, pay, allowances: detail };
   } finally {
