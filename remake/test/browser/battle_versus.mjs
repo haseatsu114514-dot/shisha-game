@@ -83,11 +83,12 @@ async function closeups(page, count) {
   assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
   assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
   if (count === 4) {
+    // 先頭の帯は検査時に入場を終えていることもある。開始回数は別途イベントで確かめる。
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
-      const cut = n.getAnimations().find(a => a.animationName === "vs-arrive");
-      return { delay: cut.effect.getTiming().delay, clip: getComputedStyle(n).clipPath };
+      const css = getComputedStyle(n);
+      return { name: css.animationName, delay: parseFloat(css.animationDelay), clip: css.clipPath };
     }));
-    assert(bands.every((b, i) => b.clip.startsWith("polygon(") && (!i || b.delay > bands[i - 1].delay)),
+    assert(bands.every((b, i) => b.name === "vs-arrive" && b.clip.startsWith("polygon(") && (!i || b.delay > bands[i - 1].delay)),
       "四人の寄りは斜めの区画に時間差で入る");
     assert.equal(new Set(bands.map(b => b.clip)).size, 4);
   }
@@ -246,6 +247,12 @@ await suite("battle-versus", async check => {
     await trackCalls(page);
     await page.evaluate(async () => {
       (await import("./js/core/state.js")).newGame();
+      window.arrivals = [];
+      document.addEventListener("animationstart", e => {
+        if (e.animationName === "vs-arrive" && e.target.matches(".battle-vs .vs-strip")) {
+          window.arrivals.push([...e.target.parentElement.children].indexOf(e.target));
+        }
+      });
       window.entranceDone = (await import("./js/chapters/tournament-entrance.js")).playEntrance(1);
     });
     await page.locator(".ent-card.me.in").waitFor({ timeout: 20000 });
@@ -256,6 +263,7 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".ent-card").count(), 0);
     await page.evaluate(() => window.entranceDone);
     assert.equal(await page.locator(".entrance").count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.arrivals), [0, 1, 2, 3], "四人の帯が順に一度ずつ登場する");
     assert.deepEqual(await page.evaluate(() => window.calls), [
       "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime",
     ], "番号と選手名を順に読み、直後の四人VSでは繰り返さない");
