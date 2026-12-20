@@ -23,6 +23,8 @@ check("no save -> one distinct portrait per character", () => {
   assert.equal(titleArtFile("tsumugi"), "title_art_solo_tsumugi_drawing.webp");
   assert.equal(titleArtFile("ageha"), "title_art_solo_ageha_purikura.webp");
   assert.equal(titleArtFile("minto"), "title_art_solo_minto_cheki.webp");
+  assert.equal(titleArtFile("rio"), "title_art_solo_rio_rainy_neon.webp");
+  assert.equal(titleArtFile("adam"), "title_art_adam_01_sunset_proclamation.webp");
 });
 check("each character unlocks independently through meeting or named introduction", () => {
   for (const id of ROSTER) {

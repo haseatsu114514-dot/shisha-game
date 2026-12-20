@@ -50,11 +50,12 @@ export function hasMetCharacter(save, id) {
   return !!save && (!!save.met?.[id] || !!EXTRA_MET_SIGNALS[id]?.(save));
 }
 
-// #5867 の3枚は本編タイトル専用。公式サイトの対応表とミニゲーム用の目録は維持する。
+// #5867 の採用絵は本編タイトル専用。公式サイトの対応表とミニゲーム用の目録は維持する。
 const TITLE_PORTRAITS = {
   tsumugi: "title_art_solo_tsumugi_drawing.webp",
   minto: "title_art_solo_minto_cheki.webp",
   ageha: "title_art_solo_ageha_purikura.webp",
+  rio: "title_art_solo_rio_rainy_neon.webp",
 };
 
 export function titleArtFile(id) {

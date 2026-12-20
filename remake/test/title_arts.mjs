@@ -7,7 +7,7 @@ import { suite, baseURL, storageSnapshot } from "./browser/support.mjs";
 const portrait = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const short = { ...portrait, viewport: { width: 320, height: 568 } };
 const fallback = "title_art_keyvisual_01.webp";
-const newPortraits = ["tsumugi", "ageha", "minto"];
+const newPortraits = ["tsumugi", "ageha", "minto", "rio"];
 const output = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "title-variants");
 fs.mkdirSync(output, { recursive: true });
 
@@ -44,7 +44,8 @@ async function displayedArt(page, previous = "") {
 }
 
 async function assertMenuFits(page, expectedRows = 5) {
-  const clipped = await page.locator(".vt-tt-item").evaluateAll(rows => {
+  const items = page.locator(".vt-tt-item");
+  const clipped = await items.evaluateAll(rows => {
     const shell = document.querySelector(".vt-shell").getBoundingClientRect();
     return rows.filter(row => {
       const r = row.getBoundingClientRect();
@@ -53,8 +54,13 @@ async function assertMenuFits(page, expectedRows = 5) {
         || row.scrollWidth > row.clientWidth + 1 || row.scrollHeight > row.clientHeight + 1;
     }).map(row => row.dataset.test);
   });
-  assert.equal(await page.locator(".vt-tt-item").count(), expectedRows);
+  assert.equal(await items.count(), expectedRows);
   assert.deepEqual(clipped, [], "Clipped title controls");
+  assert(await items.evaluateAll(rows => {
+    const boxes = rows.map(row => row.getBoundingClientRect());
+    return boxes.every((box, i) => box.left === boxes[0].left && box.right === boxes[0].right
+      && (!i || box.top >= boxes[i - 1].bottom - 1));
+  }), "Title controls should form a single vertical column");
 }
 
 await suite("title-arts", async (check) => {
@@ -195,9 +201,11 @@ await suite("title-arts", async (check) => {
       await page.locator(`[data-test="vt-title-${name}"][aria-current="true"]`).waitFor();
       assert.equal(await cursor(), "vt-title-" + name);
     };
-    await move("ArrowRight", "new"); // つづきからは未解放
-    await move("ArrowDown", "gallery");
-    await move("ArrowRight", "save-transfer");
+    await assertMenuFits(page);
+    await move("ArrowRight", "new");
+    await move("ArrowDown", "gallery"); // つづきからは未解放
+    await move("ArrowRight", "gallery");
+    await move("ArrowDown", "save-transfer");
     await move("ArrowDown", "config");
     await move("ArrowDown", "new");
     await page.evaluate(async () => {
@@ -211,10 +219,14 @@ await suite("title-arts", async (check) => {
     await page.locator(".vt-tt-ready").waitFor();
     await assertMenuFits(page, 6);
     assert.equal(await cursor(), "vt-title-continue");
-    await move("ArrowDown", "gallery");
+    await move("ArrowDown", "extra");
     await move("ArrowLeft", "extra");
+    await move("ArrowDown", "gallery");
     await move("ArrowDown", "save-transfer");
-    await move("ArrowRight", "config");
+    await move("ArrowDown", "config");
+    await move("ArrowDown", "new");
+    await move("ArrowUp", "config");
+    await move("ArrowDown", "new");
     await move("ArrowDown", "continue");
   }, short);
 
