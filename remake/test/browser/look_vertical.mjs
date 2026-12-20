@@ -719,7 +719,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator("#screen .title-menu").count(), 0);
     await setupDaily(page, { registered: true });
     await assertStageParked(page);
-    assert.equal(await page.locator("#screen .spot-pin, #screen .map-info, #screen .reel-widget, #hud button.hud-menu").count(), 0);
+    assert.equal(await page.locator("#screen .spot-pin, #screen .map-info, #screen .reel-widget, #hud > *").count(), 0);
     await page.locator(t("vt-chip-menu")).tap();
     await waitScene(page, "sheet");
     await assertStageParked(page);
@@ -736,6 +736,30 @@ await suite(suiteName, async (runCheck) => {
     await assertStageParked(page);
     assert.equal(await page.evaluate(() => window.dailyError || ""), "");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
+  await check("portrait-hud-updates-without-hidden-children", async page => {
+    await setupDaily(page, { slot: 1 });
+    const money = page.locator(".vt-hud .vt-money");
+    assert.equal(await money.textContent(), "42,000");
+    assert.match(await page.locator(".vt-hud .vt-where").textContent(), /夜/);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      const { updateHud, setPhoneBadge } = await import("./js/daily/hud.js");
+      state.money = 12345;
+      state.stamina = 0;
+      updateHud();
+      setPhoneBadge(105);
+    });
+    await page.waitForFunction(() => document.querySelector(".vt-hud .vt-money")?.textContent === "12,345");
+    assert.equal(await page.locator(".vt-bar.st").getAttribute("aria-label"), "体力 0%");
+    assert.equal(await page.locator(t("vt-chip-lime")).getAttribute("aria-label"), "LIME（未読99件）");
+    await page.keyboard.press("m");
+    await waitScene(page, "sheet");
+    await page.keyboard.press("Escape");
+    await waitScene(page, "map");
+    await assertStageParked(page);
+    assert.equal(await page.locator("#hud > *").count(), 0);
+  }, { ...TALL, viewport: { width: 320, height: 568 }, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("vertical-title-without-source-menu", async page => {
     const ready = () => page.locator(".vt-tt-ready").waitFor();
