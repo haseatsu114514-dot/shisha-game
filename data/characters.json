@@ -235,7 +235,7 @@
     "id": "ayatori",
     "art_stem": "saku",
     "birthday": "02-01",
-    "name": "洞吹 陣（ほらふき じん）",
+    "name": "洞吹 陣（ほらぶき じん）",
     "role": "rival_ch3",
     "age": 23,
     "height_cm": 163,
@@ -258,7 +258,7 @@
     "spriteScale": 0.944,
     "intro_cutin": {
       "title": "噂を自分で流す店主",
-      "display_name": "洞吹《ほらふき》 陣《じん》",
+      "display_name": "洞吹《ほらぶき》 陣《じん》",
       "line": "噂を流したのも／僕だけどね。がっかりした？",
       "face": "normal",
       "color": "#8c7564",

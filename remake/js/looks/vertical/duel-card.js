@@ -13,7 +13,7 @@ const posters = {
   ageha: { latin: "AGEHA", tint: "#ff589f", shop: "ch2_ageha" },
   kumicho: { latin: "KANZAKI", tint: "#ed585d", shop: "ch2_kumicho" },
   kuraudo: { intro: true, latin: "KURAUDO", tint: "#ff3968", shop: "ch2_rei" },
-  ayatori: { latin: "AYATORI", tint: "#f9b599", shop: "ch3_enmaku" },
+  ayatori: { latin: "HORABUKI", tint: "#f9b599", shop: "ch3_enmaku" },
   steve: { latin: "STEVE", tint: "#e4eb45", shop: "ch3_steve" },
   volk: { latin: "VOLK", tint: "#8ccdfa", label: "鉄の煙" },
   master_hookah: { latin: "WANG", tint: "#36d8b4", shop: "ch4_dubai_longlong" },

@@ -1,48 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff" fill-rule="evenodd">
-  <title>洞吹 陣・果実と茶の二枚の味札に張る糸の眼</title>
-  <defs>
-    <g id="card">
-      <path d="M-82 125V-130H82V-36L77-48V-125H-77V120H-33L-26 125Z"/>
-      <path d="M63-52V-87Q39-87 39-111H-39Q-39-87-63-87V37M-63 69V84Q-39 84-39 106H-28" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M-70-117H-49Q-47-92-70-94L-65-99Q-55-99-55-111H-64V-102Z M70-117H49Q47-92 70-94L65-99Q55-99 55-111H64V-102Z M-70 111H-49Q-47 87-70 90L-65 95Q-55 95-55 105H-64V96Z"/>
-      <path d="M-69-84V12L-67-42ZM-44-117H43L0-114Z"/>
-      <path d="M-57 42L-50 57L-57 72Z"/>
-    </g>
-    <g id="string">
-      <path d="M33 194L193 98L38 199L197 287L199 291L28 201ZM47 270L187 130L53 267L133 254ZM86 248L132 256L130 259Z"/>
-      <path d="M26 132L140 208L22 135L57 251L52 266ZM32 126L91 129L60 132Z"/>
-      <g fill="none" stroke="#fff">
-        <circle cx="24" cy="131" r="11" stroke-width="2.5"/>
-        <circle cx="53" cy="268" r="8" stroke-width="3"/>
-        <circle cx="31" cy="198" r="9" stroke-width="2"/>
-        <path d="M38 137L94 146M49 274L162 350M62 267L198 359" stroke-width="1.7"/>
-      </g>
-      <circle cx="24" cy="131" r="4"/>
-      <circle cx="53" cy="268" r="3"/>
-      <circle cx="31" cy="198" r="4"/>
-    </g>
-    <path d="M0-6Q-3-5-8-19Q-6-23 8-19Q3-5 0-6" id="pulp"/>
-  </defs>
-  <use href="#card" transform="translate(157 191) rotate(-27)"/>
-  <use href="#card" transform="translate(243 191) scale(-1 1) rotate(-27)"/>
-  <!-- 柑橘の立ち上がりと茶葉の余韻 -->
-  <g transform="translate(120 119) rotate(-27) scale(.75)">
-    <circle r="29" fill="none" stroke="#fff" stroke-width="3.5"/>
-    <use href="#pulp"/>
-    <use href="#pulp" transform="rotate(60)"/>
-    <use href="#pulp" transform="rotate(120)"/>
-    <use href="#pulp" transform="rotate(180)"/>
-    <use href="#pulp" transform="rotate(240)"/>
-    <use href="#pulp" transform="rotate(300)"/>
+  <title>洞吹 陣・法螺貝から渦を巻く煙と白紙の味札、柑橘と茶葉</title>
+  <!-- 口から返る煙 -->
+  <path d="M328 142C386 64 179 132 164 64C157 30 204 5 244 28C195 17 180 55 211 65C260 81 318 45 355 92C373 119 354 136 328 142ZM221 81C270 89 328 58 352 112C320 72 278 103 221 81Z"/>
+  <path d="M300 138C268 82 127 155 101 88C86 50 139 33 154 61C165 84 133 95 130 76C139 86 149 70 138 65C119 56 111 91 149 97C196 105 289 75 300 138Z"/>
+  <path d="M215 50C262 61 280 12 329 55C278 37 253 81 215 50Z"/>
+  <!-- 殻の先から外唇まで -->
+  <g transform="rotate(-19 200 212)">
+    <path d="M13 209Q44 206 76 194L72 184L97 188Q111 202 108 234Q73 221 13 216ZM55 212L86 202L89 209Z"/>
+    <path d="M103 181L129 173L125 157L147 168Q176 195 164 252L139 250L119 238Q125 205 103 181ZM119 184L137 177L145 186ZM132 188Q148 212 141 241Q155 215 132 188Z"/>
+    <path d="M152 157L181 150L177 126L202 146L227 142L231 116L248 141Q282 149 302 185C244 145 222 243 298 259Q265 289 211 279L186 284L190 267L173 258Q193 202 152 157ZM174 160L212 153L221 159L203 161L211 176ZM182 166Q222 211 195 261Q238 219 182 166ZM215 168Q242 201 218 245Q255 204 215 168ZM230 233Q234 258 267 263Q247 273 230 255Z"/>
+    <path d="M262 143Q291 152 310 181Q316 190 330 192Q363 193 374 183Q366 209 373 230Q350 218 328 222C302 222 305 251 279 245C239 235 254 181 286 190C260 198 272 238 299 217Q320 201 291 200Q318 191 344 207L364 207Q318 200 309 195Q276 165 246 193Q251 173 267 166Z"/>
   </g>
-  <path transform="translate(69 34) scale(.74)" d="M262 141Q252 92 315 83Q319 130 262 141Z M267 136Q275 114 301 102Q281 116 272 135Q303 124 310 90Q268 98 267 136"/>
-  <use href="#string"/>
-  <use href="#string" transform="translate(400) scale(-1 1)"/>
-  <!-- 片方を選んだときに開くまなこ -->
-  <path d="M65 199Q205 82 335 199Q190 104 65 199Z M65 199Q182 317 335 199Q179 298 65 199Z"/>
-  <path d="M96 190Q199 134 304 190M115 213Q200 264 285 213M156 131L147 116M168 122L160 104M244 131L253 116M232 122L240 104" fill="none" stroke="#fff" stroke-width="3"/>
-  <path d="M166 174A43 43 0 1 0 234 174Q200 163 166 174ZM170 178A37 37 0 1 0 230 178Q200 167 170 178"/>
-  <path d="M200 173Q222 201 200 235Q178 201 200 173ZM200 183L195 202L200 223L205 202Z"/>
-  <path d="M133 192Q146 182 153 185L149 199ZM267 192Q254 182 247 185L251 199Z"/>
-  <path d="M184 302L200 355L216 302L200 315ZM191 316L200 342L209 316L200 321ZM145 343L200 370L255 343L200 376Z"/>
+  <!-- 味札、輪切り、茶葉 -->
+  <path d="M82 285L230 306L220 380L72 359ZM89 294L81 352L213 371L221 313ZM96 302L213 319L207 363L90 346Z"/>
+  <g transform="translate(294 311)">
+    <path d="M0-49A49 49 0 1 1 0 49A49 49 0 1 1 0-49ZM0-42A42 42 0 1 0 0 42A42 42 0 1 0 0-42Z"/>
+    <path id="slice" d="M-3-10L-11-32Q-12-37-7-37Q0-39 7-37Q12-37 11-32L3-10Q0-4-3-10ZM-7-31L-3-34L-3-19Z"/>
+    <use href="#slice" transform="rotate(45)"/>
+    <use href="#slice" transform="rotate(90)"/>
+    <use href="#slice" transform="rotate(135)"/>
+    <use href="#slice" transform="rotate(180)"/>
+    <use href="#slice" transform="rotate(225)"/>
+    <use href="#slice" transform="rotate(270)"/>
+    <use href="#slice" transform="rotate(315)"/>
+  </g>
+  <path d="M306 252Q316 207 382 202Q367 246 328 254L361 218Z M296 251Q281 233 310 214Q308 232 296 251Z"/>
 </svg>
