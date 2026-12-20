@@ -343,7 +343,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
+  // 研究所の朝は、机に置いた9000の肘からガラスの台までを一緒に見せる。
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (node?.dataset.sceneBg === "bg_shisha9000.png" ? 43 : 50);
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";

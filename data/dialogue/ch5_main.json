@@ -5031,7 +5031,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "ええ。決勝の日は、二回でした"
+          "text": "ええ。決勝の日は、二回でした",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5041,7 +5042,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "一回の日も、三回の日もありました。違いが分からなくてね"
+          "text": "一回の日も、三回の日もありました。違いが分からなくてね",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5056,7 +5058,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "なるほど。……君をここへ呼ぶと、私の方が有利になりますね"
+          "text": "なるほど。……君をここへ呼ぶと、私の方が有利になりますね",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5066,12 +5069,14 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "記録の君は、いつも決勝の日のままです。今の君には、日を選んでもらいたい"
+          "text": "記録の君は、いつも決勝の日のままです。今の君には、日を選んでもらいたい",
+          "portrait": false
         },
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "準備ができたら、ここへ。電話でも構いません。連絡がなければ、九十日目に勝負です"
+          "text": "準備ができたら、ここへ。電話でも構いません。連絡がなければ、九十日目に勝負です",
+          "portrait": false
         },
         {
           "speaker": "",
@@ -5092,7 +5097,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "……日取りが決まりましたか"
+          "text": "……日取りが決まりましたか",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5107,7 +5113,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "明日、SMOKE LABで。葉はダブルアップル十二グラム。機材も同じものを用意します"
+          "text": "明日、SMOKE LABで。葉はダブルアップル十二グラム。機材も同じものを用意します",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5117,7 +5124,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "ええ。二本あります。どちらを使うかは、君が先に選んでください"
+          "text": "ええ。二本あります。どちらを使うかは、君が先に選んでください",
+          "portrait": false
         },
         {
           "speaker": "",
@@ -5138,7 +5146,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "おはようございます。たった今、9000の調整が終わりました。今日は、君と勝負です"
+          "text": "おはようございます。たった今、9000の調整が終わりました。今日は、君と勝負です",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5148,7 +5157,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "ええ。今朝は何度も時計を見ました。私が電話していい時間になるまで"
+          "text": "ええ。今朝は何度も時計を見ました。私が電話していい時間になるまで",
+          "portrait": false
         },
         {
           "speaker": "hajime",
@@ -5163,7 +5173,8 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "それでは、SMOKE LABでお待ちしています"
+          "text": "それでは、SMOKE LABでお待ちしています",
+          "portrait": false
         },
         {
           "speaker": "hajime",
