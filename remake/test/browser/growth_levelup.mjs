@@ -543,10 +543,10 @@ await suite("growth-levelup", async (runCheck) => {
       const calm=cs.dragonCalm===true;
       cs.steam.temp=(await import("./js/craft/temperature-model.js")).temperatureBands(cs).center;
       await (await import("./js/craft/pull.js")).runPull(cs);
-      return {calm,streak:cs.dragonStreak,justs:cs.pull.justs};
+      return {calm,dragon:!!cs.pull.dragonSmoke,justs:cs.pull.justs};
     },{nodes,learned});
     const on=await run(["K15","K21","M-S7"],["M-S7"]);
-    assert.equal(on.calm,true);assert.ok(on.streak>=3);
+    assert.equal(on.calm,true);assert.equal(on.justs,3);assert.equal(on.dragon,false,"ジャスト3回では龍は出ない");
     assert.equal((await run(["K15","K21","M-S7"],[])).calm,true,"灯したその場で効く（相談は要らない。SBD163）");
     assert.equal((await run(["K15","K21"],[])).calm,false,"人のマスを灯していなければ発動しない");
     assert.equal((await run(["K15","M-S7"],["M-S7"])).calm,false,"スモークリング(K21)が要る");

@@ -5,6 +5,7 @@ import { coalShape, coalTypes } from "../../../craft/coals.js";
 import { servedArt, servedPart, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
+import { dragonSmoke } from "./dragon-smoke.js";
 import { rigModelName } from "./rig-model.js";
 
 // 金属をフィルターで着色すると反射と炭の灯りまで変わるので、ヒーマネは銘ごとに描く。
@@ -105,6 +106,7 @@ export function servingScene(cs, image, serving) {
       el("div.vtc-serve-arch", { html: arch }),
       el("i.vtc-serve-plinth"),
       image,
+      serving && dragonSmoke(cs.pull),
       ...glints.map(([x, y], i) => el("i.vtc-serve-star", {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),

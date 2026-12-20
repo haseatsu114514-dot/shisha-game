@@ -403,6 +403,39 @@ for (const id of ["orange", "mint"]) for (const learned of [false, true]) {
 }
 console.log("PASS Naru lesson: real provide for focused/expressive leaves, learned gating, care and serialized record");
 
+// 王煙楼の龍は初回の提供で確定する。スモークリングは全例未習得。
+const { bonusOf, finalize } = await import("../js/craft/score.js");
+for (const [mode, learned, count, dragon] of [
+  ["tournament", true, 2, true], ["tournament", false, 2, false],
+  ["tournament", true, 3, false], ["rehearsal", true, 2, false],
+]) {
+  const h = await harness({ lessons: learned ? ["M-S7"] : [], tournament: mode === "tournament" });
+  const cs = { ...fresh(480), mode, chapter: 1 };
+  cs.holes.outerEven = .8;
+  const check = session => {
+    assert.equal(!!session.pull.dragonSmoke, dragon);
+    const base = { ...session, pull: { ...session.pull, dragonSmoke: false } };
+    const { bonus, notes } = bonusOf(session);
+    assert.equal(bonus, bonusOf(base).bonus + (dragon ? .5 : 0));
+    assert.deepEqual(notes.filter(note => note.includes("龍の煙")), dragon ? ["龍の煙 +0.5"] : []);
+  };
+  await h.run(cs, 0, Array(count).fill(.35));
+  assert.equal(cs.pull.pulls, count);
+  check(cs);
+  await h.run(cs, 1, [.5, .5]);
+  assert.equal(cs.care.dragonSmoke, undefined);
+  const restored = JSON.parse(JSON.stringify(cs));
+  check(restored);
+  const without = { ...restored, pull: { ...restored.pull, dragonSmoke: false } };
+  finalize(without);
+  finalize(restored);
+  assert.equal(restored.total, without.total + (dragon ? .5 : 0));
+  assert.equal(restored.rank, without.rank);
+  assert.equal(restored.gradeScore, without.gradeScore);
+  assert.ok(!bonusOf({ ...cs, failed: "leaf" }).notes.some(note => note.includes("龍の煙")));
+}
+console.log("PASS 龍の煙: 初回提供・習得・回数・試し吸い・調整後の再集計");
+
 // E06: 補正後の合計上げ幅を制限する。安全回数（Dobajの+1を含む）は変えない。
 const { skippedFoilResult } = await import("../js/craft/holes_logic.js");
 for (const flavor of ["lemon", "coconut"]) for (const foil of [false, true]) for (const rainy of [false, true]) {

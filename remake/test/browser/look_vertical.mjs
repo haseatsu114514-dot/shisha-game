@@ -4118,6 +4118,39 @@ await suite(suiteName, async (runCheck) => {
     await presentation.waitFor({ state: "hidden" });
   }, { ...TALL, pageEntry: entry });
 
+  await check("dragon-smoke-on-first-service", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "tournament",
+      setup: { mix: { mint: 3, double_apple: 9 }, steam: { hits: 0, score: 95, temp: .63 } } });
+    await page.evaluate(async () => { (await import("./js/core/growth.js")).ensureGrowth().nodes = ["M-S7"]; });
+    const stop = page.locator(t("vt-pull-stop")), serve = page.locator(t("vt-pull-serve"));
+    const dragon = page.locator(t("pull-dragon-smoke"));
+    await stop.tap();
+    assert(await serve.isDisabled());
+    await stop.tap();
+    await page.waitForFunction(() => !document.querySelector('[data-test="vt-pull-serve"]').disabled);
+    assert.equal(await dragon.count(), 0, "吸っただけでは龍は出ない");
+    // 描き始めと龍になった煙を同じ時計で比較する。結果のボタンは演出中も使える。
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 5000));
+    await serve.evaluate(btn => btn.click());
+    await page.clock.fastForward(32);
+    await page.clock.fastForward(32);
+    await page.locator(t("vt-craft-serve")).waitFor();
+    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙.*\+0\.5/);
+    await page.clock.fastForward(450);
+    const first = await dragon.evaluate(canvas => canvas.toDataURL());
+    await page.clock.fastForward(1200);
+    assert.notEqual(await dragon.evaluate(canvas => canvas.toDataURL()), first);
+    assert.equal(await dragon.evaluate(canvas => getComputedStyle(canvas).pointerEvents), "none");
+    assert.equal(await page.evaluate(() => window.vtCraft.pull.pulls), 2);
+    await assertStageParked(page);
+    await page.clock.resume();
+    await page.locator(t("vt-craft-result-next")).tap();
+    await page.waitForFunction(() => window.vtStepDone);
+    await dragon.waitFor({ state: "detached" });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("serve-shows-selected-rig-gear-and-flavor-card", async page => {
     await waitScene(page, "title");
     const summary = await page.evaluate(async () => {

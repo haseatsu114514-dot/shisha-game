@@ -220,6 +220,8 @@ export const pullView = {
         const play = sourcePlay?.isConnected && panel.contains(sourcePlay) ? sourcePlay : panel.querySelector(".pull-play");
         if (!play) return;
         const care = panel.dataset.step === "care";
+        // 提供の札に切り替えた後、隠れた口元で前の吐息を描き続けない。
+        if (layer && !care && panel.lastElementChild?.classList.contains("result-card")) clearPlume();
         setData(ctrl, "care", String(care));
         const dial = sourceDial?.isConnected && play.contains(sourceDial) ? sourceDial : play.querySelector(".pull-dial > svg");
         if (!dial) return;

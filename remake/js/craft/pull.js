@@ -984,23 +984,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS,
       } }));
       if (isJust) justs++;
-      // 授業 M-S7「龍の煙」: 吸い出しのジャスト3連続で龍の煙を見せる。
-      if (mode.store === "pull" && !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21") && (cs.dragonStreak || 0) < LESSON_TUNING.dragonStreak) {
-        cs.dragonStreak = isJust ? (cs.dragonStreak || 0) + 1 : 0;
-        if (cs.dragonStreak >= LESSON_TUNING.dragonStreak) {
-          drawStatus.textContent = "龍が昇る。場が静まった";
-          reactAudience(cs, "good", { text: "煙の輪が龍になって昇る。見ている人が静まった", force: true });
-          // 画面を覆う motions の dragonSmoke は操作を止めるので使わず、吸い出し欄の上で金縁の大きな輪を昇らせる。
-          const dragon = el("i", { "aria-hidden": "true", dataset: { test: "pull-dragon-smoke" }, style: {
-            position: "absolute", left: "40%", top: "35%", width: "120px", height: "120px", border: "4px solid #f6dcaf", borderRadius: "50%", pointerEvents: "none", filter: "blur(1px)",
-          } });
-          play.append(dragon);
-          // 金色がかった大きな煙の輪を、はじめの口元から吹く。煙で描けたら、線の輪は見せない（検査の目印として残す）
-          if (smokeRing(dragon, { color: "#f6dcaf", big: true })) dragon.style.visibility = "hidden";
-          const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-          dragon.animate(calm ? [{opacity:.9},{opacity:0}] : [{opacity:.9,transform:"scale(.5)"},{opacity:0,transform:"translateY(-120px) scale(1.8)"}], {duration:calm?400:1600}).finished.then(()=>dragon.remove(),()=>dragon.remove());
-        }
-      }
       if (critical) { criticals++; drawStatus.textContent = "会心の一服"; }
       if (runawayLanding) {
         if (cs.leaf.hp <= 0) { fail("leaf"); return; }
@@ -1261,7 +1244,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let serve;
   const served = new Promise((r) => { serve = r; });
   const finish = () => { if (state===owner && !serveBtn.disabled && !gameClock.paused) {
-    finished = true; serve();
+    finished = true; serve(true);
   } };
   serveBtn.addEventListener("click", finish);
   const unkey = keys({ " ": (e) => !e.repeat && doPull(), Space: (e) => !e.repeat && doPull(), Enter: (e) => !e.repeat && finish() });
@@ -1328,7 +1311,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       serve();
     })();
   }
-  await served;
+  const confirmed = await served;
   gameClock.dispose();
   running = false; finished = true;
   cancelAnimationFrame(raf);
@@ -1376,6 +1359,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   score = settleGrowthPhase(state, cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, cs[mode.store], justs > 0);
   scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, score, mode.title);
   if (mode.store === "pull") {
+    // 「提供」を押して確定した初回だけ。試し吸い・自動進行・提供後の調整では判定しない。
+    const dragon = confirmed && context.serving && !cs.pullDone && !cs.failed
+      && pulls >= mode.min && pulls <= LESSON_TUNING.dragonMaxPulls && growthLesson(state, "M-S7");
+    if (dragon) cs.pull.dragonSmoke = true;
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     const naruFinished = recordNaruFinish(cs, bands, { automatic: !!autoSkill() });
@@ -1392,7 +1379,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     await resultCard(panel, {
       title: context.title,
       // 攻めの帯の上積み（桜井式）は、畳まれた「詳しく見る」ではなくカードの表に出す（#095 ほめてやれ）。
-      summary: [context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
+      summary: [dragon && `龍の煙　総合評価 +${LESSON_TUNING.dragonBonus.toFixed(1)}`, context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
         ...(naruFinished ? ["焼き際を見極めた。仕上げの評価に小さな手応え"] : []),
         inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",

@@ -162,6 +162,11 @@ export function bonusOf(cs = null) {
     .every(v => Number.isFinite(v) && v >= 40);
   const naru = growthEnabled() ? naruFinishBonus(cs) : 0;
   if (naru) { b += naru; notes.push(`焼き際の見極め +${naru.toFixed(1)}`); }
+  // 提供したときの記録だけを使う。調整や再集計で吸い直した回数は数えない。
+  if (growthEnabled() && cs?.pullDone && !cs.failed && !cs.pull?.failed && cs.pull?.dragonSmoke === true) {
+    b += LESSON_TUNING.dragonBonus;
+    notes.push(`龍の煙 +${LESSON_TUNING.dragonBonus.toFixed(1)}`);
+  }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
   if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }

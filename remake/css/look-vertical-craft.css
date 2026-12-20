@@ -2230,3 +2230,15 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-serve-flavors span::after { content: "  ›"; }
 .vtc-serve-flavors:active { transform: scale(.985); }
 .vtc-serve-flavors:focus-visible { outline: 2px solid #ffca79; outline-offset: 3px; }
+
+/* 龍の煙。口元は、吐く絵の幅の55%、高さの29%。拡大の邪魔をせず、提供の札の内側だけに置く。 */
+.vtc-serve-dragon {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: min(50cqw, 81cqh); aspect-ratio: 216/264; overflow: hidden; pointer-events: none;
+}
+.vtc-serve-dragon img {
+  position: absolute; left: 0; top: 59%; width: 64%;
+  mask-image: linear-gradient(black 32%, transparent 52%);
+}
+.vtc-serve-dragon canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vtc-serve-inspect[aria-pressed="true"] ~ .vtc-serve-dragon { display: none; }

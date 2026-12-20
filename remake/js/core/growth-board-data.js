@@ -318,7 +318,7 @@ export const LESSONS = [
   // 大会後の会場の場面なので、店では相談しない）。博士は第5章で分かり、勝負のあとの会場で相談する。SHISHA-9000 は授業なし（ボスのまま）
   { id: "M-S7", cell: "3,-7", board: "sense", who: "master_hookah", need: 0, rival: true, ring: 4, reward: "skill", name: "龍の煙",
     hint: "王煙楼と1対1で勝つと、龍の煙の出し方を教えてもらえそう",
-    short: "雑念で心が乱れず、龍の煙が昇る", text: "蒸らしで雑念に当たっても心が乱れない。吸い出しをジャストで3回続けると龍の煙が昇る（スモークリングが要る）", scene: "lesson_master_hookah_dragon" },
+    short: "吸い出し2回以内で提供すると煙が龍になる", text: "吸い出しを2回以内に収めて提供すると、煙が龍になり、総合評価が少し上がる。スモークリングも習得していると、蒸らしで雑念に当たっても心が乱れない", scene: "lesson_master_hookah_dragon" },
   { id: "M-W9", cell: "3,-7", board: "wisdom", who: "dr_charcoal", need: 0, rival: true, ring: 5, reward: "skill", name: "博士の試作HMD",
     hint: "博士と1対1で勝つと、自慢の機材を見せてもらえそう",
     short: "「博士の試作HMD」を選べる", text: "HMDに「博士の試作HMD」を選べる。熱が均一に回り、熱管理のジャスト帯が広がって、炭を替えても熱がぶれにくい", scene: "lesson_dr_charcoal_hmd", grants: ["dr_kemuri_proto_hmd"] },
