@@ -73,7 +73,9 @@ export const mixView = {
     const summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
       el("div.vtc-mix-target", [goal, totalLabel]), bar, list,
     ]);
-    const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" }), genres = el("div.vtc-genres");
+    const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" });
+    const genres = el("div.vtc-genres", { role: "group", "aria-label": "味で絞り込む" });
+    const makerTitle = el("b", { "aria-hidden": "true" });
     // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
     let pointer = null, moved = false;
     shelf.addEventListener("pointerdown", event => {
@@ -93,7 +95,7 @@ export const mixView = {
     shelf.addEventListener("pointerup", event => {
       if (event.pointerId === pointer?.id) pointer = null;
     });
-    const shelfHead = el("div", [genres]);
+    const shelfHead = el("div.vtc-mix-filters", [genres]);
     const arrow = (direction, label) => el("button.vtc-mix-arrow", {
       type: "button", "aria-label": label, text: direction < 0 ? "‹" : "›",
       onclick: () => shelf.scrollBy({ left: direction * shelf.clientWidth * .8, behavior: "smooth" }),
@@ -145,14 +147,15 @@ export const mixView = {
     }
     function filter(genre, focus = chosen) {
       const maker = picker?.value || "";
+      if (picker) setText(makerTitle, maker ? MAKER_SPECS[maker].label : "メーカー");
       const available = rows.filter(item => !maker || item.maker === maker);
       for (const chip of genres.children) {
         const key = chip.dataset.genre;
-        chip.disabled = !!key && !available.some(item => item.families.includes(key));
+        chip.disabled = !available.some(item => item.families.includes(key));
         if (chip.disabled && genre === key) genre = "";
+        chip.setAttribute("aria-pressed", String(key === genre));
       }
       Object.assign(selection, { genre, maker });
-      for (const chip of genres.children) chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
       for (const item of rows) item.tile.hidden = (!!maker && item.maker !== maker) || (!!genre && !item.families.includes(genre));
       const visible = rows.filter(item => !item.tile.hidden);
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
@@ -162,10 +165,10 @@ export const mixView = {
       if (visible.length) select(visible.includes(focus) ? focus : visible[0]);
       edges();
     }
-    for (const id of ["", ...Object.keys(GENRES)]) {
-      const chip = id ? genre(id, true) : el("button.vtc-genre", { type: "button", text: "すべて", style: { "--g": "var(--acc)" } });
+    // 味は未選択なら全件。選んだ印をもう一度押すと、メーカーを保ったまま味だけ解除する。
+    for (const id of Object.keys(GENRES)) {
+      const chip = genre(id, true);
       chip.dataset.genre = id;
-      chip.setAttribute("aria-pressed", "false");
       chip.onclick = () => filter(selection.genre === id ? "" : id);
       genres.append(chip);
     }
@@ -257,7 +260,7 @@ export const mixView = {
           const makers = [...new Set(rows.map(item => item.maker))];
           if (craft && makers.length > 1) {
             picker = el("select", { "aria-label": "フレーバーメーカー", dataset: { test: "vt-mix-maker" } }, [
-              el("option", { value: "", text: "すべてのメーカー" }),
+              el("option", { value: "", text: "メーカー指定なし" }),
               ...makers.map(id => {
                 const heat = rows.filter(item => item.maker === id).map(item => DB.flavorById[item.id].heat_tolerance);
                 const low = heatPreference(Math.min(...heat)), high = heatPreference(Math.max(...heat));
@@ -266,7 +269,7 @@ export const mixView = {
             ]);
             picker.value = makers.includes(selection.maker) ? selection.maker : "";
             picker.onchange = () => filter(selection.genre);
-            shelfHead.prepend(el("label.vtc-maker-picker", [el("b", { text: "メーカー" }), picker]));
+            shelfHead.prepend(el("label.vtc-maker-picker", [makerTitle, picker]));
           }
           filter(selection.genre || "", rows.find(item => item.id === selection.flavor));
         }
