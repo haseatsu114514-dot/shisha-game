@@ -6,12 +6,14 @@ import { modal } from "../core/ui.js";
 
 const rows = new Set([
   "shop-head", "shop-money", "shop-floors", "shop-filters", "shop-quantity", "shop-row",
+  "flavor-axis", "flavor-guide-tags", "equipment-guide-rows",
   "shop-stock", "shop-tabs", "shop-product", "shop-summary",
   "kuji-banner-head", "kuji-box", "kuji-count", "kuji-hero", "kuji-pass", "kuji-pickup-art",
   "kuji-prize", "kuji-top-prize", "kj-art-fan",
 ]);
 const inline = new Set([
-  "shop-unit", "shop-detail-category", "kj-nowrap", "kuji-lineup-art", "kuji-catalog-contents",
+  "kuji-catalog-name", "equipment-family", "shop-unit", "shop-detail-category", "kj-nowrap", "kuji-lineup-art", "kuji-catalog-contents",
+  "kuji-prize-left", "kuji-prize-names", "kuji-prize-rank",
   "kuji-catalog-kind", "kuji-catalog-left", "kuji-catalog-owned", "kuji-catalog-price",
 ]);
 
@@ -39,7 +41,7 @@ export function shopEl(spec, attrs = {}, children = []) {
   if (/^h[1-6]$/.test(tag)) return make("div", "h", "rs-" + tag);
   if (attrs.role === "meter") return make("span", "meter", "", {}, children);
   if (name === "kuji-gauge-fill") return el("i.rs-fill", props);
-  if (inline.has(name) || (!name && tag === "b")) return make("span", "inl");
+  if (inline.has(name) && tag !== "div") return make("span", "inl");
   return make("div", "blk", "rs-" + row);
 }
 

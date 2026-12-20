@@ -136,9 +136,10 @@ await suite("debug-tools", async check => {
   await check("debug-kuji-plays-in-portrait-renderer", async page => {
     await openPanel(page);
     await page.locator(t("debug-minigame-kuji")).click();
-    // 縦画面では店シートの写し（data-test に sheet- 接頭辞）が実体。元の section は隠れた原稿側になる（#5471）。
+    // 試遊でも横の店を作らず、くじの札を縦のシートに直接載せる。
     const row = page.locator('[data-test="sheet-kuji-row-g1000"]');
     await row.waitFor({ timeout: 30000 });
+    assert.equal(await page.locator(t("debug-kuji-screen")).evaluate(node => node.childElementCount), 0);
     const ballsLeft = async () => {
       const text = await row.innerText();
       const m = text.match(/玉の残り\s*(\d+)\s*\/\s*(\d+)/);
@@ -153,13 +154,22 @@ await suite("debug-tools", async check => {
     await page.locator(".kuji-overlay .kj-done").first().waitFor({ timeout: 60000 });
     await page.locator(".kuji-overlay .kj-done").first().click();
     await page.locator(".kuji-overlay").waitFor({ state: "detached", timeout: 30000 });
-    // シートの写しへの反映は原稿の更新より少し遅れるため、減るまで待つ。
+    // 演出後に新しい札へ切り替わるのを待つ。
     await page.waitForFunction(([testId, was]) => {
       const el = document.querySelector(`[data-test="${testId}"]`);
       const m = el?.innerText.match(/玉の残り\s*(\d+)\s*\//);
       return m && Number(m[1]) < was;
     }, ["sheet-kuji-row-g1000", before], { timeout: 15000 });
     assert.ok(await ballsLeft() < before, "portrait debug kuji actually draws");
+    await page.locator(t("sheet-debug-kuji-tab-home-ch5")).click();
+    await page.locator(t("sheet-kuji-row-g20000")).waitFor();
+    await page.locator(t("sheet-kuji-help")).click();
+    await page.locator(t("sheet-kuji-help-close")).waitFor();
+    // 案内を開いたまま試遊を中断しても小窓が残らない。
+    await openPanel(page);
+    await page.locator(t("debug-minigame-close")).click();
+    await page.locator(t("vt-title-new")).waitFor();
+    assert.equal(await page.locator("#modal.show, .modal-box.shop-dialog").count(), 0);
   }, {
     pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}debug=1&look=vertical&verticalOnly=1`,
     pageReadySelector: t("vt-title-new"),

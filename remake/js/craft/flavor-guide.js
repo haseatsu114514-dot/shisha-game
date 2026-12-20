@@ -13,13 +13,15 @@ import { masteryLevel } from "../core/flavor-mastery.js";
 import { compareEquipment, equipSpecOf, flavorThermalGuide } from "./temperature-model.js";
 import { coalWarmth } from "./coals.js";
 
+// 店と持ち物の縦シートからは、表示先の部品を作る関数を渡せる。
+const defaultElement = el;
 const strength = value => value < 3 ? "控えめ" : value < 6 ? "中ほど" : "強め";
 const format = value => String(Math.round(clamp(value, 0, 10) * 10) / 10);
 /** 葉を、いまの熟練度で分かる分だけ読む。level を渡さなければ今のセーブの熟練度。 */
 const knowledgeOf = (flavor, level) => flavorKnowledge(flavor, level ?? masteryLevel(state, flavor?.id, DB.flavorById));
 
 /** 葉の特徴は一本、予想は区間。まだ使い慣れていない葉の特徴は「だいたい」の区間（rough）。数値と文字でも読めるため色に依存しない。 */
-export function flavorAxes(axes, { forecast = false, rough = false } = {}) {
+export function flavorAxes(axes, { forecast = false, rough = false, el = defaultElement } = {}) {
   const ranged = forecast || rough;
   return el(`div.flavor-axes${ranged ? ".is-forecast" : ""}${rough ? ".is-rough" : ""}`, axes.map(axis => {
     const low = clamp(ranged ? axis.low : axis.value, 0, 10);
@@ -61,7 +63,7 @@ export function actualExpressionCard(cs, temp) {
  * 葉の特徴の札。熟練度（level・★1〜5）で分かっている分だけ見せる（flavor-knowledge.js）。
  * ★1はざっくり（特徴1つ・強さは3つの幅・熱の合わせ方は分からない）。★が上がるごとに、熱の合わせ方→正確な強さと適温幅→得意な温度帯（耐熱・温度で変わる表情）→葉の持ち。
  */
-export function flavorFeatureCard(flavor, { description = "", makerLabel = "", level } = {}) {
+export function flavorFeatureCard(flavor, { description = "", makerLabel = "", level, el = defaultElement } = {}) {
   const know = knowledgeOf(flavor, level), thermal = flavorThermalGuide(flavor);
   const effect = know.level > 1
     ? `熟練の効き目（この葉だけで作った時）：香り +${know.effect.aroma.toFixed(1)}・大会点 +${know.effect.tournament.toFixed(1)}`
@@ -69,7 +71,7 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "", l
   return el("section.flavor-feature-card", { dataset: { test: "flavor-feature-card", level: String(know.level) } }, [
     el("p.flavor-guide-stage", { dataset: { test: "flavor-stage" }, text: know.stage }),
     know.tags.length ? el("div.flavor-guide-tags", know.tags.map(text => el("span", { text }))) : null,
-    flavorAxes(know.axes, { rough: know.rough }),
+    flavorAxes(know.axes, { rough: know.rough, el }),
     el("p.flavor-guide-note", { dataset: { test: "flavor-heat-note" }, text: know.heatNote || "熱の合わせ方は、まだ分からない。使って確かめよう" }),
     know.tempBand ? el("p.flavor-guide-note", { dataset: { test: "flavor-temp-band" }, text: know.tempBand }) : null,
     know.thermalNote ? el("p.flavor-guide-note", { dataset: { test: "flavor-thermal-note" }, text: know.thermalNote }) : null,
@@ -166,7 +168,7 @@ export function equipmentUse(item) {
   return { use, caution };
 }
 
-export function equipmentGuide(item, currentId, pieces) {
+export function equipmentGuide(item, currentId, pieces, el = defaultElement) {
   const guide = equipmentUse(item), comparison = compareEquipment(item.id, currentId, pieces);
   const target = equipSpecOf(item.id, pieces), current = equipSpecOf(currentId, pieces) || target;
   const rows = comparison ? [comparison.rows[0]] : [];

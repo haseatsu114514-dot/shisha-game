@@ -543,6 +543,45 @@ const SCENES = [
     },
   })),
 
+  { id: "18-shop", title: "Dr.fookah の入口・売り場・商品説明・かご", short: true, run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop, addFlavorStock } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 30000 });
+      s.owned.push("hagal_80beat");
+      addFlavorStock("mint", 50);
+      void openShop();
+    });
+    const tap = (id) => page.locator(t("sheet-" + id)).tap();
+    const capture = async (name, note) => { await settle(page); await shoot(name, note); };
+    await page.locator(t("sheet-shop-enter")).waitFor();
+    await capture("entry", "入口で階を選ぶ");
+    await tap("shop-enter");
+    await page.locator(t("sheet-buy-mint")).waitFor();
+    await capture("flavors", "フレーバーの売り場");
+    await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
+    await tap("buy-mint");
+    await capture("cart", "種類を絞ってミントを1箱選ぶ");
+    await tap("detail-mint");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("flavor", "フレーバーの特徴を開く");
+    await tap("shop-detail-close");
+    await tap("shop-summary");
+    await page.locator(t("vt-shop-clear")).waitFor();
+    await capture("order", "選択した商品と合計");
+    await page.locator(t("vt-shop-clear")).tap();
+    await tap("shop-tab-equip");
+    await tap("detail-hagal_80beat");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("equipment", "装備中の機材と比べる");
+    await tap("shop-detail-close");
+    await tap("shop-tab-sell");
+    await capture("sell", "機材の売却");
+    await tap("shop-leave");
+    await page.locator(t("sheet-shop-leave")).waitFor({ state: "detached" });
+  } },
+
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
   // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。
   { id: "20-craft-setup", title: "シーシャ作り：装備の選択と比較", run: async (page, shoot) => {

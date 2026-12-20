@@ -822,6 +822,7 @@ export function createSheetMirror(shell) {
       };
     }
     if (sheet.kind === "shop") {
+      if (root.verticalShop) return root.verticalShop;
       // 入口（1F・2F を選ぶ）と、1階の売り場
       const entry = root.matches(".shop-entry");
       const tabs = [...root.querySelectorAll(":scope > .shop-tabs > .shop-tab")];
