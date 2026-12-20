@@ -89,6 +89,15 @@ export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {})
     role: "img", "aria-label": `${art.name}のロゴ`, dataset: { storeLogo: id },
     style: { width: `${w * scale}px`, height: `${h * scale}px` },
   });
+  // 縦の地図では、画面を拡縮しても最初の看板をそのまま使う。
+  if (mapPin) node.fitMapLogo = (boxWidth, boxHeight) => {
+    width = boxWidth;
+    height = boxHeight;
+    const fit = Math.min(width / w, height / h);
+    const missing = node.classList.contains("missing");
+    node.style.width = `${missing ? width : w * fit}px`;
+    node.style.height = `${missing ? height : h * fit}px`;
+  };
   const img = el("img", {
     src: logoImageUrl(art), alt: "", decoding: "async", draggable: false,
     style: { width: `${art.sheet[0] / w * 100}%`, height: `${art.sheet[1] / h * 100}%`, left: `${-x / w * 100}%`, top: `${-y / h * 100}%` },
