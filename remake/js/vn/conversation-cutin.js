@@ -110,15 +110,21 @@ const clipPolygon = (points) => `polygon(${points.map(([x, y]) => `${x}px ${y}px
  * カットインの層。show で出し、次の行で leave、SKIP・LOG・終了では clear で即座に消す。
  * 相手の行の型は、台詞の文字送り中なら出すのを待ち、reveal（文字送りが終わった時）で出す。
  * sound は効果音の名前を受け取る関数（engine.js が SE へつなぐ）。
+ * present は縦専用で帯・暗幕の実物を受け取る。退場後は null が届く。
  */
-export function createConversationCutin(layer, { document = globalThis.document, schedule = globalThis.setTimeout, cancel = globalThis.clearTimeout, sound = () => {} } = {}) {
+export function createConversationCutin(layer, { document = globalThis.document, schedule = globalThis.setTimeout, cancel = globalThis.clearTimeout, sound = () => {}, present } = {}) {
   let node = null, timer = null, pending = null;
-  const drop = (n) => n?.remove();
+  // 縦では帯と暗幕を別の親に配置するので、生成した実物を退場まで持つ。
+  let mounted = [];
+  const drop = (parts) => {
+    for (const part of parts) part.remove();
+    if (mounted === parts && parts.length) { mounted = []; present?.(null); }
+  };
   const clear = () => {
     if (timer !== null) cancel(timer);
     timer = null;
     pending = null;
-    for (const n of [...layer.children]) drop(n);
+    drop(mounted);
     node = null;
   };
   const div = (cls) => { const n = document.createElement("div"); n.className = cls; return n; };
@@ -192,12 +198,11 @@ export function createConversationCutin(layer, { document = globalThis.document,
     if (f.inner) stroke(svg, "vn-cutin-inner", f.inner);
     if (!f.wide) bandDetails(svg, cue);
     n.append(svg);
-    if (kind.dim) {
-      const dim = div("vn-cutin-dim");
-      dim.dataset.still = String(!!still);
-      layer.append(dim);
-    }
-    layer.append(n);
+    const dim = kind.dim ? div("vn-cutin-dim") : null;
+    if (dim) dim.dataset.still = String(!!still);
+    mounted = dim ? [dim, n] : [n];
+    if (present) present({ band: n, dim });
+    else layer.append(...mounted);
     node = n;
     if (kind.se) sound(kind.se);
     if (kind.ms) timer = schedule(() => { timer = null; if (node === n) leave({ still }); }, kind.ms);
@@ -227,11 +232,11 @@ export function createConversationCutin(layer, { document = globalThis.document,
     if (!n) return;
     node = null;
     const kind = KINDS[n.dataset.kind];
-    const parts = [...layer.children];
-    if (still || !kind) { for (const p of parts) drop(p); return; }
+    const parts = mounted;
+    if (still || !kind) { drop(parts); return; }
     for (const p of parts) p.classList.add("leave");
     n.dataset.leave = kind.leave;
-    schedule(() => { for (const p of parts) drop(p); }, LEAVE_MS[kind.leave] || 0);
+    schedule(() => drop(parts), LEAVE_MS[kind.leave] || 0);
   };
   return { show, reveal, leave, clear };
 }

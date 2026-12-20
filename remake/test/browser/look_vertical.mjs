@@ -205,7 +205,8 @@ const manual = (page) => page.evaluate(async () => {
   const core = await import("./js/core/state.js");
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
 });
-const typed = (page) => page.waitForFunction(() => document.querySelector("#vn .vn-next")?.classList.contains("show") || document.querySelector("#vn .vn-choices.show"));
+const typed = (page) => page.waitForFunction(() => document.querySelector(
+  ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'));
 
 // CIは growth_levelup と同じく登録順で二分する。直接実行時は従来通り全件。
 const part = process.argv.find(arg => arg.startsWith("--part="))?.slice(7);
