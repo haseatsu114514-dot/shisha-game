@@ -1,13 +1,16 @@
-// タイトルアートの解放判定と専用キービジュアル対応表（#1243）。
-// セーブオブジェクトだけを見る純粋関数群と、差し替え可能な対応表をここに集約する。
+// 夕暮れの一場面。開店前の二人は物語の最初からの顔ぶれ。
+export const OPENING_SCENE = { id: "opening", cast: ["hajime", "sumi"] };
+export const TITLE_SCENES = [
+  OPENING_SCENE,
+  { id: "apples", cast: ["naru", "adam"] },
+  { id: "phone", cast: ["ageha", "minto"] },
+  { id: "coffee", cast: ["naru", "rio"] },
+  { id: "sketch", cast: ["tsumugi", "hiyori", "samechan"] },
+  { id: "tea", cast: ["hajime", "mashiro"] },
+  { id: "dunes", cast: ["hajime", "noor"] },
+];
 
-/**
- * 表示対象の母集合 = 好感度の仕組みがあるキャラ全員。ゲーム内の既存ロスターの union:
- * - core/stats.js の ROMANCEABLE: tsumugi, minto, rio, ageha, mashiro, hiyori, samechan
- * - daily/bonds.js の BOND_FINALES（好感度MAXの締めくくり）: sumi, naru, adam, tsumugi, minto, rio, samechan, hiyori
- * - data/story_routes.json の heroine_ids: tsumugi, minto, rio, ageha, mashiro, samechan, hiyori
- * 並びは manifest の titleArts のキャラ順に合わせる。
- */
+// 個人絵は公式サイトとミニゲーム用に従来の対応表・manifest.titleArts を維持。
 export const TITLE_ART_CHARACTERS = [
   "ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi",
   "sumi", "naru", "adam",
@@ -59,13 +62,10 @@ export function hasMetCharacter(save, id) {
   return !!save && (!!save.met?.[id] || !!EXTRA_MET_SIGNALS[id]?.(save));
 }
 
-/** 純粋関数。save が無ければ characterIds の全員、あればそのセーブで出会ったキャラだけ（0人なら空配列） */
-export function titleArtCharacters(save, characterIds) {
-  if (!save) return [...characterIds];
-  return characterIds.filter((id) => hasMetCharacter(save, id));
-}
-
-/** 純粋関数。解放済みのうち、専用キービジュアルが割り当てられているキャラだけ（実際に表示できる面々） */
-export function titleArtDisplayCharacters(save, characterIds = TITLE_ART_CHARACTERS, keyVisuals = TITLE_KEY_VISUALS) {
-  return titleArtCharacters(save, characterIds).filter((id) => !!keyVisuals[id]);
+// セーブがなければ全場面。あれば主人公以外の全員と出会った場面だけ（#1243）。
+export function titleArtScenes(save) {
+  if (!save) return TITLE_SCENES;
+  const scenes = TITLE_SCENES.filter(scene =>
+    scene.cast.every(id => id === "hajime" || hasMetCharacter(save, id)));
+  return scenes.length ? scenes : [OPENING_SCENE];
 }

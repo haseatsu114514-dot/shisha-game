@@ -67,8 +67,7 @@ function buildLabel() {
   const built = build === "dev" ? "" : meta.dataset.built;
   return built ? `ver. ${built} (${build})` : `ver. ${build}`;
 }
-// 直近に表示したキャラアート。メニューを閉じて再描画するだけのときは同じ絵を使い回し、
-// 読込待ちや無駄な抽選切替を起こさない。新しい絵はブート/タイトル復帰（reload）でだけ選ぶ。
+// 絵をタップした後も、メニューを閉じただけなら同じ一枚を残す。
 let currentArt = null;
 
 // ---------------------------------------------------------------- NG+ 周回開始（Issue #1228 U10）
@@ -438,13 +437,29 @@ export function showTitle(preparedArt = null) {
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   ];
   const art = preparedArt || currentArt || pickTitleArt();
+  let artRequest = 0;
   bindTitleStorage();
   if (direct) {
     // #screen には場面の寿命を表す印だけ置く。横タイトルのボタン・キー処理・登場演出は作らない。
     const owner = el("div", { hidden: true, dataset: { verticalTitle: "" } });
+    let changingArt = false;
+    const renderArt = loaded => {
+      model.artUrl = loaded.url;
+      model.canChangeArt = loaded.canChange;
+      model.revision++;
+    };
     const model = {
       items, revision: 0, version: buildLabel(), tapVersion: createDebugTap(),
       logo: imgFileUrl("ui/ui_title_logo_rich.webp"), artUrl: "",
+      async nextArt() {
+        if (!model.canChangeArt || changingArt || !current() || layers.modal.classList.contains("show")) return;
+        changingArt = true;
+        try {
+          await displayArt(renderArt, pickTitleArt());
+        } finally {
+          changingArt = false;
+        }
+      },
       choose(row) {
         if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
         SE.uiDecide?.();
@@ -458,11 +473,14 @@ export function showTitle(preparedArt = null) {
     };
     refreshTitleSaves = () => {
       updateContinue();
-      model.revision++;
+      // 面識が変わったら行と絵のURLを同時に更新する。直後に開く確認画面にも同じ絵を渡す。
+      currentArt = pickTitleArt(currentArt);
+      if (!currentArt.ready) renderArt(currentArt);
+      displayArt(renderArt, currentArt);
     };
     verticalTitles.set(owner, model);
     showScreen("title", owner);
-    displayArt(loaded => { model.artUrl = loaded.url; model.revision++; });
+    displayArt(renderArt);
     return;
   }
 
@@ -570,16 +588,17 @@ export function showTitle(preparedArt = null) {
     });
   });
 
-  function displayArt(render) {
+  async function displayArt(render, selected = art) {
+    const request = ++artRequest;
     const place = loaded => {
       // 幕の終了待ちで未接続の場合も準備し、後から開いたタイトルには適用しない。
-      if (revision !== titleRevision) return;
+      if (revision !== titleRevision || request !== artRequest) return;
       currentArt = loaded;
+      loaded.onDisplay?.();
       render(loaded);
       loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
     };
-    if (art.ready) place(art);
-    else prepareTitleArt(art).then(place);
+    place(selected.ready ? selected : await prepareTitleArt(selected));
   }
 }
 
