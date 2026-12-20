@@ -1285,9 +1285,10 @@ body:not(.reduce-shake) .kj-crank span { animation: kj-start 1.06s ease-in-out i
 .mo-scan-bar { position: absolute; left: 0; right: 0; height: 10%; background: linear-gradient(transparent, #9fd8ff55, transparent); }
 .mo-scan-label { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%); color: #fff; font-size: 40px; font-weight: 900; letter-spacing: .2em; text-shadow: 0 2px 0 #150f26; }
 .mo-mixed-dark { position: absolute; inset: 0; background: #0b0814; opacity: 0; }
-/* A8 混ざる煙（TMG60）: 煙の絵（smoke/haze）を人ごとの色で塗った煙。縦に立てて昇らせ、重なりは足し合わせて明るく混ざる */
-.mo-mixed-plume { position: absolute; left: 260px; top: 170px; width: 760px; height: 420px; opacity: 0; mix-blend-mode: screen;
+/* A8 混ざる煙（TMG60）: 煙の絵（smoke/haze）を白で塗る。縦に立てて昇らせ、重なりは足し合わせて明るく混ざる */
+.mo-mixed-plume { background-color: #dddde4; position: absolute; left: 260px; top: 170px; width: 760px; height: 420px; opacity: 0; mix-blend-mode: screen;
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; filter: blur(1.5px); }
+.mo-mixed-plume.one { background-color: #f7f6fa; }
 /* #3965 の3つは、横長の画面で左右の余白まで暗くする。層は舞台の大きさのまま、暗い面だけ余白へ広げる（絵は舞台の枠で切る） */
 .mo-moment:is(.mo-taste, .mo-hush, .mo-unveil) { overflow: visible; }
 :is(.mo-iris, .mo-taste-dim) { --g: 0px; position: absolute; inset: 0 calc(-1 * var(--g)); opacity: 0; }
