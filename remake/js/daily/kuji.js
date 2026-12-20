@@ -6,6 +6,8 @@ import { el, yen, shuffle } from "../core/util.js";
 import { DB, displayName } from "../core/data.js";
 import { closeSumiRigLoan, SUMI_RIG_RETURN_NOTICE } from "../core/home-rig-pick.js";
 import { layers, modal, toast } from "../core/ui.js";
+import { shopEl, shopDialog } from "./shop-elements.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
@@ -121,7 +123,7 @@ function leftOf(box) {
 export const KUJI_BATCH_MAX = 10;
 
 /** 賞の玉（演出と同じ玉の絵。A＝赤・B＝青・C＝白・ラストワン＝黒地に銀の輪） */
-const ballImg = (rank) => el(`img.kuji-ball.rank-${rank}`, { src: kujiBallUrl(rank), alt: "", draggable: "false", decoding: "async" });
+const ballImg = (rank, make = el) => make(`img.kuji-ball.rank-${rank}`, { src: kujiBallUrl(rank), alt: "", draggable: "false", decoding: "async" });
 
 /** 名前を「・」でつなぐ。どれも同じ書き添え（「（お試し10g）」など）で終わる時は、外して最後に「各お試し10g」と1回だけ書く。
  * out[i] が true の景品（もう出た物）は薄くする */
@@ -178,16 +180,17 @@ function flavorValueText(prize) {
 
 /** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
 function showLineup(box, initial) {
+  const sheet = portraitOnly();
   const rest = leftOf(box);
   const ranks = RANKS.filter(rank => box.prizes.some(p => p.rank === rank));
-  const catalog = el("div.kuji-catalog");
-  const tabs = ranks.map(rank => el("button.kuji-catalog-tab", {
+  const catalog = shopEl("div.kuji-catalog");
+  const tabs = ranks.map(rank => shopEl("button.kuji-catalog-tab", {
     dataset: { test: `kuji-catalog-${rank}` }, onclick: () => select(rank),
-  }, [ballImg(rank), `${rank}賞`]));
+  }, [ballImg(rank, shopEl), `${rank}賞`]));
   function select(rank) {
     SE.select();
     tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(ranks[i] === rank)));
-    catalog.className = `kuji-catalog rank-${rank}`;
+    catalog.className = sheet ? `rs-blk rs-col s-kuji-catalog s-rank-${rank}` : `kuji-catalog rank-${rank}`;
     const list = rankItems(box, rank).sort((a, b) => Number(!!b.kind) - Number(!!a.kind));
     const items = list.map(({ p, i, gear, kind }) => {
       const coal = isCoal(p.equipId);
@@ -197,26 +200,26 @@ function showLineup(box, initial) {
         : p.flavors?.map(({ id, grams }) => `${DB.flavorById[id]?.name || id} ${grams}g`).join("・");
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
-      return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
-        el("span.kuji-lineup-art", [prizeArt(p, 96)]),
-        el("div.kuji-catalog-copy", [
-          el("b", { text: p.name }),
-          contents ? el("small.kuji-catalog-contents", { text: contents }) : null,
-          el("div.kuji-catalog-meta", [
-            kind ? el("span.kuji-catalog-kind", { text: kind }) : null,
-            price ? el("span.kuji-catalog-price", { text: price }) : null,
-            el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
+      return shopEl(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
+        shopEl("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
+        shopEl("div.kuji-catalog-copy", [
+          shopEl("b", { text: p.name }),
+          contents ? shopEl("small.kuji-catalog-contents", { text: contents }) : null,
+          shopEl("div.kuji-catalog-meta", [
+            kind ? shopEl("span.kuji-catalog-kind", { text: kind }) : null,
+            price ? shopEl("span.kuji-catalog-price", { text: price }) : null,
+            shopEl("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
           ]),
-          p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
-          owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
+          p.bonusTickets ? shopEl("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
+          owned ? shopEl("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
     });
     catalog.replaceChildren(...items);
   }
   select(initial);
-  modal({ title: "景品ラインナップ", className: "shop-dialog",
-    body: el("div.kuji-catalog-page", [el("div.kuji-catalog-tabs", tabs), catalog]),
+  shopDialog({ title: "景品ラインナップ",
+    body: shopEl("div.kuji-catalog-page", [shopEl("div.kuji-catalog-tabs", tabs), catalog]),
     options: [{ label: "閉じる", value: null, primary: true, test: "kuji-lineup-close" }] });
 }
 
