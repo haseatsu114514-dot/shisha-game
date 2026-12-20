@@ -1,0 +1,1131 @@
+[
+  {
+    "num": "01",
+    "id": "hajime",
+    "name": "逢縁 はじめ",
+    "selected": "",
+    "nameHtml": "<ruby>逢縁<rt>あぶち</rt></ruby><i></i>はじめ",
+    "line": "いつか、自分の店を／持ちたいな",
+    "cx": 542,
+    "scale": 0.901,
+    "title": "tonariの見習い",
+    "bio": "「tonariのはじめくん」。\nそう呼ばれるのが、ひそかな自慢。",
+    "fact": "相手が照れて顔を赤くすると「火が強かったかな？」",
+    "flavor": "",
+    "ink": "#2f4f73",
+    "pos": 86,
+    "top": 141,
+    "h": 2700,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/01_hajime.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "シーシャのボトルを据える",
+        "fgSrc": "source/portraits/01_hajime_normal.webp",
+        "sketch": "source/sketches/01_hajime_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "笑顔で腕まくり",
+        "fgSrc": "source/portraits/01_hajime_normal.webp",
+        "sketch": "source/sketches/01_hajime_G.png"
+      }
+    ]
+  },
+  {
+    "num": "02",
+    "id": "sumi",
+    "name": "炭吉 丈一郎",
+    "selected": "",
+    "nameHtml": "<ruby>炭吉<rt>すみよし</rt></ruby><i></i><ruby>丈一郎<rt>じょういちろう</rt></ruby>",
+    "line": "客が満足したなら、／それでいい",
+    "cx": 605,
+    "scale": 0.908,
+    "title": "はじめの師匠",
+    "bio": "かつては名の知れた作り手。\n今は路地裏の小さな店を営む。",
+    "fact": "若い頃に通い詰めた葉巻バーを、今は自分の店に。",
+    "flavor": "カルダモン",
+    "ink": "#984426",
+    "pos": 90,
+    "top": 128,
+    "h": 2500,
+    "cap": 850,
+    "bgSrc": "source/backgrounds/02_sumi.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "首に手を当てて笑う",
+        "fgSrc": "source/portraits/02_sumi_thinking.webp",
+        "sketch": "source/sketches/02_sumi_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "両手でカップを差し出す",
+        "fgSrc": "source/portraits/02_sumi_thinking.webp",
+        "sketch": "source/sketches/02_sumi_D.png",
+        "scale": 0.936
+      }
+    ]
+  },
+  {
+    "num": "03",
+    "id": "naru",
+    "name": "鳴切 亮太（なる）",
+    "selected": "",
+    "nameHtml": "<ruby>鳴切<rt>なるぎれ</rt></ruby><i></i><ruby>亮太<rt>りょうた</rt></ruby>",
+    "line": "俺の台は／丸見えだ",
+    "cx": 587,
+    "scale": 0.858,
+    "title": "お菓子系の理論派店主",
+    "bio": "負けると全力で悔しがる。\nそのあと必ず、相手の一台を褒める。",
+    "fact": "商店街の洋菓子屋で育った。",
+    "flavor": "バニラ",
+    "ink": "#935813",
+    "pos": 80,
+    "top": 133,
+    "h": 2550,
+    "cap": 790,
+    "bgSrc": "source/backgrounds/03_naru.webp",
+    "variants": [
+      {
+        "pose": "D",
+        "label": "焼き菓子を皿に並べる",
+        "fgSrc": "source/portraits/03_naru_excited.webp",
+        "sketch": "source/sketches/03_naru_D.png"
+      },
+      {
+        "pose": "E",
+        "label": "悔しさに頭を抱える",
+        "fgSrc": "source/portraits/03_naru_excited.webp",
+        "sketch": "source/sketches/03_naru_E.png"
+      }
+    ]
+  },
+  {
+    "num": "04",
+    "id": "adam",
+    "name": "アダム",
+    "selected": "",
+    "nameHtml": "アダム",
+    "line": "煙は二種類。／ダブルアップルと、それ以外だ",
+    "cx": 581,
+    "scale": 0.884,
+    "title": "ダブルアップルの伝道師",
+    "bio": "常連はメニューを開かずに、\nメーカーと今日の重さだけを伝える。",
+    "fact": "実は、カップ麺の作り方がわからない。",
+    "flavor": "ダブルアップル",
+    "ink": "#a52425",
+    "pos": 50,
+    "top": 160,
+    "h": 2510,
+    "cap": 790,
+    "bgSrc": "source/backgrounds/04_adam.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "両手にリンゴをひとつずつ",
+        "fgSrc": "source/portraits/04_adam_intense.webp",
+        "sketch": "source/sketches/04_adam_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "リンゴをひとかじり",
+        "fgSrc": "source/portraits/04_adam_intense.webp",
+        "sketch": "source/sketches/04_adam_G.png"
+      }
+    ]
+  },
+  {
+    "num": "05",
+    "id": "minto",
+    "name": "みんと",
+    "selected": "",
+    "nameHtml": "みんと",
+    "line": "みんとでーす♪／全員まとめてライバルね？",
+    "cx": 598,
+    "scale": 0.86,
+    "title": "PEPPERMINT人気No.1キャスト",
+    "bio": "コンカフェ「ぺぱーみんと」の店主。\nちなみに、キャストは彼女ひとり。",
+    "fact": "実家の喫茶店で使っていた古いトングを今も愛用。",
+    "flavor": "ミント",
+    "ink": "#1d715b",
+    "pos": 84,
+    "top": 105,
+    "h": 2410,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/05_minto.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "グラスにミントを添える",
+        "fgSrc": "source/portraits/05_minto_wink.webp",
+        "sketch": "source/sketches/05_minto_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "ウインクして両手でハート",
+        "fgSrc": "source/portraits/05_minto_wink.webp",
+        "sketch": "source/sketches/05_minto_G.png"
+      }
+    ]
+  },
+  {
+    "num": "06",
+    "id": "tsumugi",
+    "name": "棘 つむぎ",
+    "selected": "",
+    "nameHtml": "<ruby>棘<rt>いばら</rt></ruby><i></i>つむぎ",
+    "line": "……消える前に、／煙を線にしたくて",
+    "cx": 578,
+    "scale": 0.853,
+    "title": "tonariの常連芸大生",
+    "bio": "ひびの入ったタブレットに、\nなくしたくないものを何度も描く。",
+    "fact": "長いメッセージを送っては消し、結局スタンプひとつ。",
+    "flavor": "ローズ",
+    "ink": "#9a2846",
+    "pos": 43,
+    "top": 132,
+    "h": 2530,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/06_tsumugi.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "薔薇を描く",
+        "fgSrc": "source/portraits/06_tsumugi_normal.webp",
+        "sketch": "source/sketches/06_tsumugi_B.png"
+      },
+      {
+        "pose": "D",
+        "label": "ペンを立てて構図を測る",
+        "fgSrc": "source/portraits/06_tsumugi_normal.webp",
+        "sketch": "source/sketches/06_tsumugi_D.png"
+      }
+    ]
+  },
+  {
+    "num": "07",
+    "id": "rio",
+    "name": "円頓寺 凛想",
+    "selected": "",
+    "nameHtml": "<ruby>円頓寺<rt>えんどうじ</rt></ruby><i></i><ruby>凛想<rt>りお</rt></ruby>",
+    "line": "ようこそ、夜の側へ",
+    "cx": 600,
+    "scale": 0.894,
+    "title": "問屋街の魔女",
+    "bio": "海外から届く未発売の味。\n人に勧める前に、必ず自分で試す。",
+    "fact": "実家は商店街のおにぎり屋。具は端までぎっしり。",
+    "flavor": "ブルーベリー",
+    "ink": "#434984",
+    "pos": 100,
+    "top": 125,
+    "h": 2640,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/07_rio.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "傘の下で振り返る",
+        "fgSrc": "source/portraits/07_rio_normal.webp",
+        "sketch": "source/sketches/07_rio_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "同意書とペンを差し出す",
+        "fgSrc": "source/portraits/07_rio_normal.webp",
+        "sketch": "source/sketches/07_rio_G.png"
+      },
+      {
+        "pose": "H",
+        "label": "実家の大きなおにぎりを両手に",
+        "fgSrc": "source/portraits/07_rio_normal.webp",
+        "sketch": "source/sketches/07_rio_H.png"
+      }
+    ]
+  },
+  {
+    "num": "08",
+    "id": "hiyori",
+    "name": "泡沫 ひより",
+    "selected": "",
+    "nameHtml": "<ruby>泡沫<rt>うたかた</rt></ruby><i></i>ひより",
+    "line": "煙みたいに、／もう遠い昔だけどね……",
+    "cx": 613,
+    "scale": 0.911,
+    "title": "儚げな元スタッフ",
+    "bio": "大学時代はtonariでアルバイト。\n今は総務で働く社会人三年目。",
+    "fact": "実は斧投げバーの常連。的に刺さると思わず大声が。",
+    "flavor": "マンゴーハバネロ",
+    "ink": "#985160",
+    "pos": 85,
+    "top": 111,
+    "h": 2480,
+    "cap": 848,
+    "bgSrc": "source/backgrounds/08_hiyori.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "帰り道に腕時計を確かめる",
+        "fgSrc": "source/portraits/08_hiyori_normal.webp",
+        "sketch": "source/sketches/08_hiyori_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "小さなマスコットを頬に寄せる",
+        "fgSrc": "source/portraits/08_hiyori_normal.webp",
+        "sketch": "source/sketches/08_hiyori_G.png"
+      }
+    ]
+  },
+  {
+    "num": "09",
+    "id": "samechan",
+    "name": "サメちゃん",
+    "selected": "",
+    "nameHtml": "サメちゃん",
+    "line": "お主、サメは好きか？",
+    "cx": 582,
+    "scale": 0.915,
+    "title": "サメの王の側近",
+    "bio": "右手のパペットは「コロちゃん」。\n腹話術で自分にツッコミを入れる。",
+    "fact": "サメ映画は大好き。怖い場面だけは目をそらす。",
+    "flavor": "スプリングウォーター",
+    "ink": "#155984",
+    "pos": 76,
+    "top": 131,
+    "h": 2160,
+    "cap": 790,
+    "bgSrc": "source/backgrounds/09_samechan.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "コロちゃんの王冠を直す",
+        "fgSrc": "source/portraits/09_samechan_smile.webp",
+        "sketch": "source/sketches/09_samechan_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "コロちゃんと敬礼",
+        "fgSrc": "source/portraits/09_samechan_smile.webp",
+        "sketch": "source/sketches/09_samechan_G.png"
+      }
+    ]
+  },
+  {
+    "num": "10",
+    "id": "ageha",
+    "name": "あげは",
+    "selected": "",
+    "nameHtml": "あげは",
+    "line": "うち超感覚派／なんだよね〜",
+    "cx": 609,
+    "scale": 0.746,
+    "title": "バイブスの天才",
+    "bio": "読者モデルで、シーシャ店の店長。\n雑誌で彼女を知ったファンも通う。",
+    "fact": "店にプリクラがあるのに、ひとりで撮ったことはない。",
+    "flavor": "しろくまグミ／あかくまグミ",
+    "ink": "#ad256a",
+    "pos": 87,
+    "top": 119,
+    "h": 2250,
+    "cap": 850,
+    "bgSrc": "source/backgrounds/10_ageha.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "グミをつまんでウインク",
+        "fgSrc": "source/portraits/10_ageha_smile.webp",
+        "sketch": "source/sketches/10_ageha_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "スマホで自撮り",
+        "fgSrc": "source/portraits/10_ageha_smile.webp",
+        "sketch": "source/sketches/10_ageha_G.png"
+      }
+    ]
+  },
+  {
+    "num": "11",
+    "id": "kumicho",
+    "name": "神崎 竜二",
+    "selected": "",
+    "nameHtml": "<ruby>神崎<rt>かんざき</rt></ruby><i></i><ruby>竜二<rt>りゅうじ</rt></ruby>",
+    "line": "火の前じゃ、／礼儀が先ですわ",
+    "cx": 616,
+    "scale": 0.953,
+    "title": "水煙の龍",
+    "bio": "物騒なたとえ話をするたびに、\n必ず「映画の話だ」と付け足す。",
+    "fact": "サウナの話になると、水風呂の温度まで熱く語る。",
+    "flavor": "ドラゴンフルーツ",
+    "ink": "#684a69",
+    "pos": 89,
+    "top": 146,
+    "h": 2490,
+    "cap": 864,
+    "bgSrc": "source/backgrounds/11_kumicho.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "小さな杯で一服",
+        "fgSrc": "source/portraits/11_kumicho_normal.webp",
+        "sketch": "source/sketches/11_kumicho_B.png"
+      },
+      {
+        "pose": "E",
+        "label": "眼鏡をずらして見つめる",
+        "fgSrc": "source/portraits/11_kumicho_normal.webp",
+        "sketch": "source/sketches/11_kumicho_E.png"
+      }
+    ]
+  },
+  {
+    "num": "12",
+    "id": "kuraudo",
+    "name": "†黒羅雨℃†",
+    "selected": "",
+    "nameHtml": "<ruby>†黒羅雨℃†<rt>くらうど</rt></ruby>",
+    "line": "少し煙ってても／いいぐらい",
+    "cx": 610,
+    "scale": 0.925,
+    "title": "爆煙の堕天使",
+    "bio": "シーシャを作るときは目を閉じて、\n曲に合わせて拍を取り、煙を待つ。",
+    "fact": "実家は農家。毎月、野菜が届く。",
+    "flavor": "カシス",
+    "ink": "#961f35",
+    "pos": 89,
+    "top": 135,
+    "h": 2500,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/12_kuraudo.webp",
+    "variants": [
+      {
+        "pose": "A",
+        "label": "音楽に耳を傾ける",
+        "fgSrc": "source/portraits/12_kuraudo_serious.webp",
+        "sketch": "source/sketches/12_kuraudo_A.png"
+      },
+      {
+        "pose": "D",
+        "label": "指先で静かに拍を取る",
+        "fgSrc": "source/portraits/12_kuraudo_serious.webp",
+        "sketch": "source/sketches/12_kuraudo_D.png"
+      }
+    ]
+  },
+  {
+    "num": "13",
+    "id": "oneesan",
+    "name": "お姉さん",
+    "selected": "",
+    "nameHtml": "お<ruby>姉<rt>ねえ</rt></ruby>さん",
+    "line": "……お任せで、一台",
+    "cx": 628,
+    "scale": 0.9,
+    "title": "静かな煙を楽しむ常連",
+    "bio": "なかなか煙が出ないときも、\n「急がなくていいよ、新人くん」",
+    "fact": "「身分証、お願いします」と言われて一瞬固まった。",
+    "flavor": "",
+    "ink": "#526043",
+    "pos": 90,
+    "top": 121,
+    "h": 2560,
+    "cap": 809,
+    "bgSrc": "source/backgrounds/13_oneesan.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "髪を耳にかけて振り向く",
+        "fgSrc": "source/portraits/13_oneesan_ura_smug.webp",
+        "sketch": "source/sketches/13_oneesan_C.png"
+      },
+      {
+        "pose": "E",
+        "label": "口元を隠してくすっと笑う",
+        "fgSrc": "source/portraits/13_oneesan_ura_smug.webp",
+        "sketch": "source/sketches/13_oneesan_E.png"
+      }
+    ]
+  },
+  {
+    "num": "14",
+    "id": "sensu",
+    "name": "千翠 豪",
+    "selected": "",
+    "nameHtml": "<ruby>千翠<rt>せんすい</rt></ruby><i></i><ruby>豪<rt>ごう</rt></ruby>",
+    "line": "吸えば分かる",
+    "cx": 603,
+    "scale": 0.872,
+    "title": "C.STATION会長・審査員長",
+    "bio": "審査でいちばん気にかけるのは、\nその一台を誰のために作ったか。",
+    "fact": "会長だと明かさず、自分の店に客として現れる。",
+    "flavor": "シガー",
+    "ink": "#3e526f",
+    "pos": 85,
+    "top": 136,
+    "h": 2530,
+    "cap": 844,
+    "bgSrc": "source/backgrounds/14_sensu.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "ネクタイを緩めて微笑む",
+        "fgSrc": "source/portraits/14_sensu_serious.webp",
+        "sketch": "source/sketches/14_sensu_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "片手を差し出して開幕を告げる",
+        "fgSrc": "source/portraits/14_sensu_serious.webp",
+        "sketch": "source/sketches/14_sensu_D.png"
+      }
+    ]
+  },
+  {
+    "num": "15",
+    "id": "uezono",
+    "name": "上園 文太郎",
+    "selected": "",
+    "nameHtml": "<ruby>上園<rt>うえぞの</rt></ruby><i></i><ruby>文太郎<rt>ぶんたろう</rt></ruby>",
+    "line": "シーシャは／おいしいねえ",
+    "cx": 614,
+    "scale": 0.796,
+    "title": "HOOKAH PRESS編集長",
+    "bio": "出場者がこぞって、自分の一台を\n「ブンさん」に吸ってほしがる。",
+    "fact": "ＳＮＳでは本業よりも、出張先のグルメ投稿が人気。",
+    "flavor": "レモン",
+    "ink": "#27636a",
+    "pos": 80,
+    "top": 126,
+    "h": 2420,
+    "cap": 831,
+    "bgSrc": "source/backgrounds/15_uezono.webp",
+    "variants": [
+      {
+        "pose": "D",
+        "label": "カメラを構えて狙いを定める",
+        "fgSrc": "source/portraits/15_uezono_excited.webp",
+        "sketch": "source/sketches/15_uezono_D.png"
+      },
+      {
+        "pose": "E",
+        "label": "満面の笑みで親指を立てる",
+        "fgSrc": "source/portraits/15_uezono_excited.webp",
+        "sketch": "source/sketches/15_uezono_E.png"
+      }
+    ]
+  },
+  {
+    "num": "16",
+    "id": "dr_charcoal",
+    "name": "チャコール博士",
+    "selected": "",
+    "nameHtml": "チャコール<ruby>博士<rt>はかせ</rt></ruby>",
+    "line": "それ作ったの、／俺だもん",
+    "cx": 638,
+    "scale": 0.912,
+    "title": "シーシャ機材発明家",
+    "bio": "普段は物腰の柔らかい紳士。\n自作の機材を語る目は、少年のよう。",
+    "fact": "発明品を自慢するときだけ「私」が「俺」になる。",
+    "flavor": "コーラ",
+    "ink": "#835b26",
+    "pos": 90,
+    "top": 133,
+    "h": 2420,
+    "cap": 789,
+    "bgSrc": "source/backgrounds/16_dr_charcoal.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "自慢の発明品を披露",
+        "fgSrc": "source/portraits/16_dr_charcoal_smile.webp",
+        "sketch": "source/sketches/16_dr_charcoal_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "鉛筆を片手に考え込む",
+        "fgSrc": "source/portraits/16_dr_charcoal_smile.webp",
+        "sketch": "source/sketches/16_dr_charcoal_D.png"
+      }
+    ]
+  },
+  {
+    "num": "17",
+    "id": "pakki",
+    "name": "パッキー",
+    "selected": "",
+    "nameHtml": "パッキー",
+    "line": "ぷぷぷっ！／会場は満席御礼ッ！",
+    "cx": 560,
+    "scale": 0.659,
+    "title": "大会名物MC兼マスコット",
+    "bio": "にぎやかな実況がふと止まると、\n煙が虹色になるという噂も。",
+    "fact": "笑い声は「ぷぷぷっ！」。年齢は謎のまま。",
+    "flavor": "ガムシナモン",
+    "ink": "#a44a18",
+    "pos": 83,
+    "top": 169,
+    "h": 969,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/17_pakki.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "マイクを持って実況",
+        "fgSrc": "source/portraits/17_pakki_excited.webp",
+        "sketch": "source/sketches/17_pakki_B.png"
+      },
+      {
+        "pose": "C",
+        "label": "両頬に手を添えて笑う",
+        "fgSrc": "source/portraits/17_pakki_excited.webp",
+        "sketch": "source/sketches/17_pakki_C.png"
+      }
+    ]
+  },
+  {
+    "num": "18",
+    "id": "mashiro",
+    "name": "黒葉 ましろ",
+    "selected": "",
+    "nameHtml": "<ruby>黒葉<rt>くろは</rt></ruby><i></i>ましろ",
+    "line": "僕も、ここで働いてるの。／よろしくねぇ",
+    "cx": 610,
+    "scale": 0.873,
+    "title": "mukaiの眠たげな店員",
+    "bio": "紅茶の缶は、十二星座ぶん。\n相手の星座を選んで淹れてくれる。",
+    "fact": "炭が「ぱちっ」と鳴ると、うたた寝から目を覚ます。",
+    "flavor": "ブラックティー",
+    "ink": "#486d57",
+    "pos": 85,
+    "top": 124,
+    "h": 2410,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/18_mashiro.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "腕を枕にうたた寝",
+        "fgSrc": "source/portraits/18_mashiro_yawn.webp",
+        "sketch": "source/sketches/18_mashiro_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "あくびをしながら伸びをする",
+        "fgSrc": "source/portraits/18_mashiro_yawn.webp",
+        "sketch": "source/sketches/18_mashiro_D.png"
+      }
+    ]
+  },
+  {
+    "num": "19",
+    "id": "volk",
+    "name": "ヴォルク・イヴァノフ",
+    "selected": "",
+    "nameHtml": "<div>ヴォルク・</div><div>イヴァノフ</div>",
+    "line": "少し待て。炭は／部屋の温度を見て決める",
+    "cx": 618,
+    "scale": 0.954,
+    "title": "熱と部屋を測る職人",
+    "bio": "紅茶には祖母の手作りジャム。\nその量だけは、決して測らない。",
+    "fact": "氷点下の開店初日。客３人が全員、手袋を忘れた。",
+    "flavor": "ブラストミント",
+    "ink": "#385479",
+    "pos": 77,
+    "top": 134,
+    "h": 2590,
+    "cap": 875,
+    "bgSrc": "source/backgrounds/19_volk.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "温度計の表示を読む",
+        "fgSrc": "source/portraits/19_volk_normal.webp",
+        "sketch": "source/sketches/19_volk_B.png"
+      },
+      {
+        "pose": "E",
+        "label": "ジャムをひとさじすくう",
+        "fgSrc": "source/portraits/19_volk_normal.webp",
+        "sketch": "source/sketches/19_volk_E.png"
+      }
+    ]
+  },
+  {
+    "num": "20",
+    "id": "ayatori",
+    "name": "洞吹 陣",
+    "selected": "",
+    "nameHtml": "<ruby>洞吹<rt>ほらぶき</rt></ruby><i></i><ruby>陣<rt>じん</rt></ruby>",
+    "line": "噂を流したのも僕だけどね。／がっかりした？",
+    "cx": 616,
+    "scale": 0.866,
+    "title": "噂を自分で流す店主",
+    "bio": "果物とお茶の香りを重ねて、\n入れていないお菓子の味を出す。",
+    "fact": "嘘をつくときは、先に笑ってしまう。",
+    "flavor": "アールグレイ",
+    "ink": "#713932",
+    "pos": 86,
+    "top": 114,
+    "h": 2400,
+    "cap": 790,
+    "bgSrc": "source/backgrounds/20_ayatori.webp",
+    "variants": [
+      {
+        "pose": "D",
+        "label": "唇に指を当てて笑う",
+        "fgSrc": "source/portraits/20_ayatori_smug.webp",
+        "sketch": "source/sketches/20_ayatori_D.png"
+      },
+      {
+        "pose": "E",
+        "label": "グラスを拭く",
+        "fgSrc": "source/portraits/20_ayatori_smug.webp",
+        "sketch": "source/sketches/20_ayatori_E.png"
+      }
+    ]
+  },
+  {
+    "num": "21",
+    "id": "steve",
+    "name": "スティーブ・A・アッシュ",
+    "selected": "",
+    "nameHtml": "<div>スティーブ・</div><div><b>A</b>・アッシュ</div>",
+    "line": "熱を急ぐと、／後のライムが消える",
+    "cx": 603,
+    "scale": 0.897,
+    "title": "柑橘の研究家",
+    "bio": "炭を動かすのは、ほんの数ミリ。\n大きな手で、繊細に火を操る。",
+    "fact": "実家はテキサスで祖父の代から続くバーベキュー屋。",
+    "flavor": "マウンテンミスト",
+    "ink": "#a13e18",
+    "pos": 78,
+    "top": 126,
+    "h": 2300,
+    "cap": 848,
+    "bgSrc": "source/backgrounds/21_steve.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "ピザを片手に笑う",
+        "fgSrc": "source/portraits/21_steve_serious.webp",
+        "sketch": "source/sketches/21_steve_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "笑顔でオーケーサイン",
+        "fgSrc": "source/portraits/21_steve_serious.webp",
+        "sketch": "source/sketches/21_steve_D.png"
+      }
+    ]
+  },
+  {
+    "num": "22",
+    "id": "maki",
+    "name": "斧崎 マキ",
+    "selected": "",
+    "nameHtml": "<ruby>斧崎<rt>おのざき</rt></ruby><i></i>マキ",
+    "line": "斧が刺さると、／あたしまで嬉しいんだ",
+    "cx": 565,
+    "scale": 0.813,
+    "title": "斧投げBarの店主",
+    "bio": "前に来たときの投げ方も覚えている。\n上達すると、本人より喜ぶ。",
+    "fact": "斧を力任せに投げると「斧に仕事をさせな」。",
+    "flavor": "",
+    "ink": "#98351e",
+    "pos": 88,
+    "top": 122,
+    "h": 2410,
+    "cap": 805,
+    "bgSrc": "source/backgrounds/22_maki.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "投げ斧を点検する",
+        "fgSrc": "source/portraits/22_maki_excited.webp",
+        "sketch": "source/sketches/22_maki_B.png"
+      },
+      {
+        "pose": "E",
+        "label": "口元に手を添えて声援を送る",
+        "fgSrc": "source/portraits/22_maki_excited.webp",
+        "sketch": "source/sketches/22_maki_E.png"
+      }
+    ]
+  },
+  {
+    "num": "23",
+    "id": "sai",
+    "name": "六角 サイ",
+    "selected": "",
+    "nameHtml": "<ruby>六角<rt>ろっかく</rt></ruby><i></i>サイ",
+    "line": "遊び方なら、／何度でもお教えします",
+    "cx": 549,
+    "scale": 0.94,
+    "title": "笑顔のボドゲカフェ店長",
+    "bio": "片手で音もなく山札を切る。\n前の仕事を聞くと、にっこり笑う。",
+    "fact": "昼は海外のボードゲームの説明書を訳している。",
+    "flavor": "",
+    "ink": "#4a662c",
+    "pos": 84,
+    "top": 129,
+    "h": 2590,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/23_sai.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "カードを一枚配る",
+        "fgSrc": "source/portraits/23_sai_normal.webp",
+        "sketch": "source/sketches/23_sai_B.png"
+      },
+      {
+        "pose": "E",
+        "label": "ルールブックを開く",
+        "fgSrc": "source/portraits/23_sai_normal.webp",
+        "sketch": "source/sketches/23_sai_E.png"
+      }
+    ]
+  },
+  {
+    "num": "24",
+    "id": "yoru",
+    "name": "針間 ヨル",
+    "selected": "",
+    "nameHtml": "<ruby>針間<rt>はりま</rt></ruby><i></i>ヨル",
+    "line": "曲のつなぎ目は、／フロアを見て決めるよ",
+    "cx": 595,
+    "scale": 0.933,
+    "title": "クラブSEAMのオーナーDJ",
+    "bio": "店を開ける前に、ムカイさんと\n甘いフルーツティーを飲む仲。",
+    "fact": "自分のクラブで、誰でもＤＪになれる夜を開く。",
+    "flavor": "フルーツティー",
+    "ink": "#6232a3",
+    "pos": 88,
+    "top": 122,
+    "h": 2580,
+    "cap": 835,
+    "bgSrc": "source/backgrounds/24_yoru.webp",
+    "variants": [
+      {
+        "pose": "D",
+        "label": "レコードを取り出す",
+        "fgSrc": "source/portraits/24_yoru_serious.webp",
+        "sketch": "source/sketches/24_yoru_D.png"
+      },
+      {
+        "pose": "E",
+        "label": "人差し指でリズムを取る",
+        "fgSrc": "source/portraits/24_yoru_serious.webp",
+        "sketch": "source/sketches/24_yoru_E.png"
+      }
+    ]
+  },
+  {
+    "num": "25",
+    "id": "master_hookah",
+    "name": "王煙楼",
+    "selected": "",
+    "nameHtml": "<ruby>王煙楼<rt>ワン・イェンロウ</rt></ruby>",
+    "line": "観客が息を止めると、／煙がよく見える",
+    "cx": 623,
+    "scale": 0.938,
+    "title": "マスターフーカー",
+    "bio": "若い頃は世界の老舗を訪ね歩き、\n行く先々で店主と台を並べた。",
+    "fact": "勝負を受けるときだけ、袖をひと折りする。",
+    "flavor": "ライチ",
+    "ink": "#02674d",
+    "pos": 88,
+    "top": 135,
+    "h": 2390,
+    "cap": 845,
+    "bgSrc": "source/backgrounds/25_master_hookah.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "ひげに触れて大笑い",
+        "fgSrc": "source/portraits/25_master_hookah_smile.webp",
+        "sketch": "source/sketches/25_master_hookah_C.png"
+      },
+      {
+        "pose": "E",
+        "label": "拳に手のひらを重ねて礼をする",
+        "fgSrc": "source/portraits/25_master_hookah_smile.webp",
+        "sketch": "source/sketches/25_master_hookah_E.png"
+      }
+    ]
+  },
+  {
+    "num": "26",
+    "id": "sheikh",
+    "name": "シェイク・ナジュム",
+    "selected": "",
+    "nameHtml": "<div>シェイク・</div><div>ナジュム</div>",
+    "line": "全部、受け止めよう",
+    "cx": 624,
+    "scale": 0.883,
+    "title": "砂漠の現王者",
+    "bio": "作り手を志したきっかけは、\nドバイの路地裏で出会った一台。",
+    "fact": "修業の最初の一年は、炭起こしと片づけだけ。",
+    "flavor": "グレープ",
+    "ink": "#835523",
+    "pos": 61,
+    "top": 141,
+    "h": 2500,
+    "cap": 823,
+    "bgSrc": "source/backgrounds/26_sheikh.webp",
+    "variants": [
+      {
+        "pose": "A",
+        "label": "胸に手を当てて微笑む",
+        "fgSrc": "source/portraits/26_sheikh_normal.webp",
+        "sketch": "source/sketches/26_sheikh_A.png"
+      },
+      {
+        "pose": "E",
+        "label": "頬杖をついて耳を傾ける",
+        "fgSrc": "source/portraits/26_sheikh_normal.webp",
+        "sketch": "source/sketches/26_sheikh_E.png"
+      }
+    ]
+  },
+  {
+    "num": "27",
+    "id": "shisha_9000",
+    "name": "SHISHA-9000",
+    "selected": "",
+    "nameHtml": "SHISHA-9000",
+    "line": "室温・湿度、取得完了／シーシャの火力を補正します",
+    "cx": 602,
+    "scale": 0.895,
+    "title": "王者の一手を再現する調煙AI",
+    "bio": "過去の大会記録から一台を作る。\n吸う人の小さな咳にも反応する。",
+    "fact": "「キューセン」と呼ぶのは、開発した博士だけ。",
+    "flavor": "ランダム",
+    "ink": "#4a5176",
+    "pos": 79,
+    "top": 136,
+    "h": 2490,
+    "cap": 862,
+    "bgSrc": "source/backgrounds/27_shisha_9000.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "首をかしげて手を振る",
+        "fgSrc": "source/portraits/27_shisha_9000_normal.webp",
+        "sketch": "source/sketches/27_shisha_9000_C.png"
+      },
+      {
+        "pose": "E",
+        "label": "耳元のセンサーに指を当てる",
+        "fgSrc": "source/portraits/27_shisha_9000_normal.webp",
+        "sketch": "source/sketches/27_shisha_9000_E.png"
+      }
+    ]
+  },
+  {
+    "num": "28",
+    "id": "da_silva",
+    "name": "ダ・シルヴァ・太陽",
+    "selected": "",
+    "nameHtml": "<div>ダ・シルヴァ・</div><div><ruby>太陽<rt>たいよう</rt></ruby></div>",
+    "line": "楽しくなけりゃ、／意味がねぇ！",
+    "cx": 573,
+    "scale": 0.777,
+    "title": "祭りの店主",
+    "bio": "日系ブラジル人のショーマン。\n「太陽」は、れっきとした日本名。",
+    "fact": "「カカッテコイ！」は彼なりの「いらっしゃい」。",
+    "flavor": "パッションフルーツ",
+    "ink": "#176745",
+    "pos": 85,
+    "top": 152,
+    "h": 2420,
+    "cap": 892,
+    "bgSrc": "source/backgrounds/28_da_silva.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "シェイカーを振る",
+        "fgSrc": "source/portraits/28_da_silva_smile.webp",
+        "sketch": "source/sketches/28_da_silva_B.png"
+      },
+      {
+        "pose": "D",
+        "label": "パッションフルーツを放り上げる",
+        "fgSrc": "source/portraits/28_da_silva_smile.webp",
+        "sketch": "source/sketches/28_da_silva_D.png"
+      }
+    ]
+  },
+  {
+    "num": "29",
+    "id": "emil",
+    "name": "エミル・ユルマズ",
+    "selected": "",
+    "nameHtml": "<div>エミル・</div><div>ユルマズ</div>",
+    "line": "昔の手順も、今日の工夫も／最後の香りまで確かめる",
+    "cx": 605,
+    "scale": 0.925,
+    "title": "トプハーネの元職人",
+    "bio": "ふだんは口数の少ない審査員。\n心が動くと、ぽつりとトルコ語が。",
+    "fact": "一度割れた吸い口を、金属の輪で直して愛用中。",
+    "flavor": "ピスタチオ",
+    "ink": "#215788",
+    "pos": 40,
+    "top": 125,
+    "h": 2570,
+    "cap": 818,
+    "bgSrc": "source/backgrounds/29_emil.webp",
+    "variants": [
+      {
+        "pose": "A",
+        "label": "数珠を手に見据える",
+        "fgSrc": "source/portraits/29_emil_thinking.webp",
+        "sketch": "source/sketches/29_emil_A.png"
+      },
+      {
+        "pose": "C",
+        "label": "腕を組み、目を閉じる",
+        "fgSrc": "source/portraits/29_emil_thinking.webp",
+        "sketch": "source/sketches/29_emil_C.png"
+      }
+    ]
+  },
+  {
+    "num": "30",
+    "id": "mukai_master",
+    "name": "向井 然",
+    "selected": "",
+    "nameHtml": "<ruby>向井<rt>むかい</rt></ruby><i></i><ruby>然<rt>しかり</rt></ruby>",
+    "line": "まあ、コーヒーでも／飲んでいけ",
+    "cx": 604,
+    "scale": 0.925,
+    "title": "mukaiの店長",
+    "bio": "目深にかぶった帽子と、渋い低音。\nこう見えて、葉巻はちょっと苦手。",
+    "fact": "店の棚には、自分専用のシロップがこっそり一本。",
+    "flavor": "コーヒー",
+    "ink": "#774c30",
+    "pos": 88,
+    "top": 118,
+    "h": 2560,
+    "cap": 829,
+    "bgSrc": "source/backgrounds/30_mukai_master.webp",
+    "variants": [
+      {
+        "pose": "A",
+        "label": "帽子のつばに手を添える",
+        "fgSrc": "source/portraits/30_mukai_master_normal.webp",
+        "sketch": "source/sketches/30_mukai_master_A.png"
+      },
+      {
+        "pose": "B",
+        "label": "コーヒーを注ぐ",
+        "fgSrc": "source/portraits/30_mukai_master_normal.webp",
+        "sketch": "source/sketches/30_mukai_master_B.png"
+      }
+    ]
+  },
+  {
+    "num": "31",
+    "id": "noor",
+    "name": "ヌール・ザイン・ムハンマド",
+    "selected": "",
+    "nameHtml": "<div>ヌール・ザイン・</div><div>ムハンマド</div>",
+    "line": "砂の上なら、／負けないよ？",
+    "cx": 608,
+    "scale": 0.956,
+    "title": "シーシャカフェと砂漠ガイド",
+    "bio": "髪についた砂まで払ってくれる。\n競走で負けると本気で悔しがる。",
+    "fact": "砂漠の地図の×印は、車が砂に埋まった場所。",
+    "flavor": "グアバ",
+    "ink": "#a74b16",
+    "pos": 84,
+    "top": 133,
+    "h": 2490,
+    "cap": 826,
+    "bgSrc": "source/backgrounds/31_noor.webp",
+    "variants": [
+      {
+        "pose": "C",
+        "label": "ボードにもたれて笑う",
+        "fgSrc": "source/portraits/31_noor_smile.webp",
+        "sketch": "source/sketches/31_noor_C.png"
+      },
+      {
+        "pose": "D",
+        "label": "親指で後ろを示して誘う",
+        "fgSrc": "source/portraits/31_noor_smile.webp",
+        "sketch": "source/sketches/31_noor_D.png"
+      }
+    ]
+  },
+  {
+    "num": "32",
+    "id": "salaryman",
+    "name": "鉄仮面さん",
+    "selected": "",
+    "nameHtml": "<ruby>鉄仮面<rt>てっかめん</rt></ruby>さん",
+    "line": "……仕事帰りに、／いつもの一台",
+    "cx": 588,
+    "scale": 0.925,
+    "title": "tonariの寡黙な常連",
+    "bio": "味の感想は、顔を見てもわからない。\nそれでも、心を動かす一台がある。",
+    "fact": "仕事帰りに見えて、たいていは仕事をサボっている。",
+    "flavor": "ダブルアップル＋少しのミント",
+    "ink": "#5b5262",
+    "pos": 86,
+    "top": 148,
+    "h": 2560,
+    "cap": 957,
+    "bgSrc": "source/backgrounds/32_salaryman.webp",
+    "variants": [
+      {
+        "pose": "F",
+        "label": "仕事鞄をそっと置く",
+        "fgSrc": "source/portraits/32_salaryman_normal.webp",
+        "sketch": "source/sketches/32_salaryman_F.png"
+      },
+      {
+        "pose": "G",
+        "label": "目を閉じてひと息つく",
+        "fgSrc": "source/portraits/32_salaryman_normal.webp",
+        "sketch": "source/sketches/32_salaryman_G.png"
+      }
+    ]
+  },
+  {
+    "num": "33",
+    "id": "meguru",
+    "name": "瀬戸 メグル",
+    "selected": "",
+    "nameHtml": "<ruby>瀬戸<rt>せと</rt></ruby><i></i>メグル",
+    "line": "きれいな器はね、／嘘をつくんだよ",
+    "cx": 600,
+    "scale": 0.925,
+    "title": "客を選ぶ陶芸家",
+    "bio": "ろくろの前で「逃げない逃げない」。\n話しかけているのは、土のほう。",
+    "fact": "きれいに焼けすぎた器は、自分で割ってしまう。",
+    "flavor": "",
+    "ink": "#ae4823",
+    "pos": 85,
+    "top": 114,
+    "h": 2560,
+    "cap": 799,
+    "bgSrc": "source/backgrounds/33_meguru.webp",
+    "variants": [
+      {
+        "pose": "B",
+        "label": "ろくろで土を挽く",
+        "fgSrc": "source/portraits/33_meguru_smile.webp",
+        "sketch": "source/sketches/33_meguru_B.png"
+      },
+      {
+        "pose": "C",
+        "label": "ゆがんだ器を眺める",
+        "fgSrc": "source/portraits/33_meguru_smile.webp",
+        "sketch": "source/sketches/33_meguru_C.png"
+      }
+    ]
+  }
+]

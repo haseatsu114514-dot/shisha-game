@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><title>水煙前線　こぼれ話付き紹介画像</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#222634;background:#f6f4ef;font:15px/1.6 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer;font-weight:600;background:transparent;border:1px solid #c4c5c6;border-radius:5px;min-height:40px;padding:6px 15px;transition:background .14s}button:hover,select:hover{background-color:#c9c2b938}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d78a50;outline-offset:2px}
+header{background:#152136;color:white}header>div,main{max-width:1830px;margin:auto;padding-inline:clamp(16px,4vw,82px)}header>div,.flex,nav,.caption,.top,.buttons,footer,.notes,.modalnav,aside{display:flex;align-items:center;gap:12px}header>div{height:72px}header img{width:117px;display:block}header .sub{font:600 16px serif;letter-spacing:.1em;border-left:1px solid #777e86;padding:3px 0 3px 19px;margin-left:7px}.counter{margin-left:auto;font-variant-numeric:tabular-nums;color:#eceae5;font-size:14px}header button{background:#f7efdc;color:#142239;border:0}header button:hover{background:#fffcf5}
+main{padding-block:clamp(20px,3.1vh,46px)}
+nav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:1px solid #d8d3c9;padding-bottom:18px}
+select{max-width:355px;background-color:#fffdf8;min-height:42px}.arrow{padding:0;width:42px;min-width:42px;display:grid;place-items:center}.arrow svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.buttons{gap:0;background:#e6e4de;border-radius:7px;padding:3px}.buttons button{border:0;padding:5px 16px;min-height:35px;font-size:14px;color:#54555b}.buttons button[aria-pressed=true]{background:#fffefa;color:#18243a;box-shadow:0 1px 4px #241b0722}
+.top{min-height:102px;flex-wrap:wrap;padding:17px 0}.number{font:italic 25px Georgia,serif;color:#a04230;padding-right:5px}h1{font:700 clamp(22px,2.3vw,34px) "Yu Mincho","Hiragino Mincho ProN",serif;margin:0;letter-spacing:.025em}.role{color:#68666b;font-size:14px;margin-left:10px}.help{margin-left:auto;color:#6e6c68;font-size:13px}
+#grid{display:grid;gap:clamp(8px,1.15vw,20px);grid-template-columns:repeat(5,minmax(0,1fr))}
+#grid.just{grid-template-columns:repeat(2,minmax(0,1fr));max-width:890px;margin:auto}
+.tile{min-width:0;position:relative}.pic{background:#faf3e9;display:block;border:1px solid #ddd5c6;position:relative;cursor:zoom-in;overflow:hidden;padding:0;width:100%;line-height:1}.pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}#grid.post .pic img{aspect-ratio:7/8}.pic:hover img{opacity:.9}.pic svg{width:29px;height:29px;background:#fffdf8ea;border-radius:100%;position:absolute;right:7px;top:7px;padding:6px;stroke:#292a31;stroke-width:1.8;fill:none}
+.caption{width:100%;text-align:left;align-items:center;padding:10px 6px;border:0;gap:8px;margin-top:5px;min-height:45px}
+.caption b{font:600 23px Georgia,serif}.caption em{font:600 11px sans-serif;background:#f6e1d7;color:#a03929;border-radius:2px;padding:4px 5px;white-space:nowrap}
+.caption i{margin-left:auto;width:23px;height:23px;border-radius:4px;border:1.6px solid #afa99e;background:#fffdf9;text-align:center;font:700 16px/22px sans-serif;flex-shrink:0}
+.caption[aria-pressed=true]{color:#fff;background:#194c4b}.caption[aria-pressed=true] i{color:#184947;border-color:#fff}.picked .pic{outline:3px solid #194c4b;outline-offset:-3px}.desc{font-size:14px;color:#54534f;padding:2px 4px}
+footer{border-top:1px solid #dbd6cc;margin-top:28px;padding-top:20px;align-items:flex-start;justify-content:space-between}.notes{flex:1}input{border:0;border-bottom:1px solid #bbb6af;background:transparent;padding:8px;max-width:570px;width:100%;border-radius:0}label{white-space:nowrap;font-weight:600}.primary{background:#172638;color:white;border-color:#172638}.primary:hover{background:#334759}.hint{font-size:13px;color:#686660;margin-top:22px}
+dialog{border:0;border-radius:9px;padding:24px;max-width:min(94vw,680px);background:#fcfaf5;color:#242a35}dialog::backdrop{background:#111723cd}
+#viewer{max-width:94vw;padding:12px}#enlarged{display:block;max-height:calc(90vh - 115px);max-width:calc(93vw - 24px);height:auto;object-fit:contain;margin:auto}.modalnav{margin-top:10px;justify-content:space-between}.modalnav .toggle{flex:1}#vtitle{text-align:center;font-size:14px;line-height:1.55;margin:0 0 9px}#export{width:560px}h2{font:700 23px serif;margin:0 0 13px}textarea{width:100%;height:48vh;padding:12px;font-size:14px;line-height:1.8;background:#fffefa;border:1px solid #d3c9ba}#msg{font-size:13px;min-height:1.6em;margin-top:10px}
+@media(max-width:950px){.help{margin-left:0;width:100%}.top{gap:8px}.flex{gap:6px}.desc{font-size:13px}.role{margin-left:2px}.notes{width:100%;flex-basis:100%}footer{flex-wrap:wrap}.caption{padding:5px;gap:4px}#grid:not(.just){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:20px}}
+@media(max-width:660px){header>div{height:60px;gap:8px}header img{width:87px}header button{min-height:36px;font-size:13px;padding:5px 10px}.counter{font-size:12px}header .sub{display:none}nav{display:block;padding-bottom:10px}.navrow{margin-bottom:12px}.navrow select{min-width:0;width:100%;font-size:14px;padding:5px}.flex.choices{justify-content:space-between;gap:4px}.buttons button{font-size:12px;padding:6px 8px}.top{min-height:0;padding:15px 0}.top h1{font-size:20px}.number{font-size:20px}.role{display:none}.help{font-size:12px}#grid,#grid:not(.just){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.caption{padding:5px 5px;gap:6px;min-height:37px}.desc{font-size:12px;line-height:1.5}.caption b{font-size:20px}.pic svg{right:5px;top:5px;width:26px;height:26px}footer{margin-top:19px;padding-top:14px}.notes{font-size:14px}.hint{font-size:12px}.modalnav{gap:5px}.modalnav button{padding:6px 9px;font-size:13px}#viewer{max-width:98vw}#export{padding:14px}#export .flex{gap:5px}#export button{padding:6px 9px;font-size:13px}}
+
+@media(min-width:951px){main{max-width:1350px;padding-block:15px}nav{padding-bottom:12px}.top{min-height:0;padding-block:12px}header>div{height:60px;max-width:1350px}#grid.just{max-width:clamp(630px,calc((100vh - 350px)*1.74),1130px)}.caption{min-height:34px;padding:5px 6px}.desc{font-size:13px}footer{margin-top:15px;padding-top:13px}.hint{margin-top:7px}}
+@media(max-width:390px){.buttons button{padding-inline:6px}.caption em{font-size:10px}.buttons{padding:2px}footer .flex button{font-size:13px;padding-inline:11px}}
+#grid.just.trio{grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,clamp(850px,calc((100vh - 385px)*2.63),1350px))}
+ .fact{font-size:15px;line-height:1.65;text-align:center;padding-top:16px;display:flex;align-items:baseline;justify-content:center;gap:13px}.fact b{color:#923e25;white-space:nowrap;font-family:serif}
+ @media(max-width:660px){#grid.just.trio{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}#grid.just.trio .tile:last-child{grid-column:1/-1;width:calc((100% - 10px)/2);margin:auto}.fact{font-size:13px;text-align:left;gap:10px}}
+ </style>
+<header><div><img src="source/logo.webp" alt="水煙前線"><span class="sub">紹介画像の選別</span><span class="counter" id="counter"></span><button id="show">選択結果</button></div></header>
+<main>
+<nav><div class="flex navrow"><button class="arrow" id="back" aria-label="前のキャラクター"><svg viewBox="0 0 22 22"><path d="M14 4L7 11L14 18"/></svg></button><select id="select" aria-label="キャラクター選択"></select><button class="arrow" id="forward" aria-label="次のキャラクター"><svg viewBox="0 0 22 22"><path d="M8 4L15 11L8 18"/></svg></button></div>
+<div class="flex choices"><div class="buttons"><button id="all">全33人</button><button id="fresh">描き直し8人</button></div><div class="buttons"><button id="rough">ラフのみ</button><button id="post">投稿画像</button></div></div></nav>
+<div class="top"><span id="num" class="number"></span><h1 id="name"></h1><span class="role" id="role"></span><div class="help">画像を押すと拡大します。下の記号で複数選べます。</div></div>
+<div id="grid"></div><div class="fact"><b>こぼれ話</b><span id="fact"></span></div>
+<footer><div class="notes"><label for="note">メモ</label><input type="text" placeholder="気になるところや修正したい点" id="note"></div>
+<div class="flex"><button id="remaining">次の未選択へ</button><button id="next" class="primary">次のキャラへ →</button></div></footer>
+<p class="hint" id="status">選択はこのブラウザに保存されます。「選択結果」からテキストで書き出せます。</p>
+</main>
+<dialog id="viewer"><div id="vtitle"></div><img id="enlarged"><div class="modalnav"><button class="arrow" id="vback" aria-label="前の案">←</button><button class="toggle" id="vpick"></button><button id="vnext" class="arrow" aria-label="次の案">→</button><button id="close">閉じる</button></div></dialog>
+<dialog id="export"><h2>選択結果</h2><textarea id="result" readonly aria-label="選んだ紹介画像とメモ"></textarea><div id="msg"></div><div class="flex"><button id="copy">コピー</button><button id="download" class="primary">テキスト保存</button><button id="return">戻る</button></div></dialog>
+<script src="gallery.js"></script>
+<script>
+const $=id=>document.getElementById(id),on=(id,f)=>$(id).onclick=f, txt=(id,v)=>$(id).textContent=v, mark=(id,v)=>$(id).setAttribute('aria-pressed',String(v))
+const storage='suien-intro-kobore-1';let i=6,post=true,fresh=false,picks={},memo={},v=0
+function unavailable(){txt('status','このブラウザでは自動保存が使えません。閉じる前に「選択結果」でテキスト保存してください。')}
+try{const saved=JSON.parse(localStorage.getItem(storage)||'{}');picks=saved.picks||{};memo=saved.memo||{};i=Number.isInteger(saved.i)&&data[saved.i]?saved.i:6}catch(e){unavailable()}
+function save(){try{localStorage.setItem(storage,JSON.stringify({picks,memo,i}))}catch(e){unavailable()}}
+const options=data.map(r=>{const o=document.createElement('option');$('select').append(o);return o})
+function selected(n){return picks[n]||''}
+function sync(){
+ const included=(n)=>!fresh||data[n].updated;const count=data.filter((r,n)=>included(n)&&selected(n).length).length
+ txt('counter',count+' / '+(fresh?8:data.length)+'人')
+ data.forEach((r,n)=>{options[n].hidden=!included(n);options[n].disabled=!included(n);options[n].textContent=r.num+'　'+r.name+(selected(n)?'　✓ '+selected(n):'')})
+ $('select').selectedIndex=i
+ document.querySelectorAll('.tile').forEach(item=>{
+ const a=item.dataset.k,ok=selected(i).includes(a)
+ item.classList.toggle('picked',ok)
+ item.querySelector('.caption').setAttribute('aria-pressed',String(ok))
+ item.querySelector('i').textContent=ok?'✓':''
+ })
+ $('remaining').disabled=count===(fresh?8:data.length)
+ if($('viewer').open)txt('vpick',selected(i).includes(data[i].art[v].pose)?'✓ '+ data[i].art[v].pose+' を外す':data[i].art[v].pose+' を選ぶ')
+}
+function toggle(a){picks[i]=selected(i).includes(a)?selected(i).replace(a,''):[...selected(i),a].sort().join('');sync();save()}
+const zoom='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22M6 10H14M10 6V14"/></svg>'
+function show(){
+ const r=data[i];txt('num',r.num);txt('name',r.name);txt('role',r.title);txt('fact',r.fact);$('note').value=memo[i]||''
+ mark('all',!fresh);mark('fresh',fresh);mark('rough',!post);mark('post',post)
+ let grid=$('grid');grid.className='just '+(post?'post ':'')+(r.art.length>2?'trio':'');grid.replaceChildren()
+ r.art.forEach((o,k)=>{
+
+ const a=o.pose,box=document.createElement('div');box.className='tile';box.dataset.k=a
+ box.innerHTML='<button class="pic" aria-label="'+a+'を拡大"><img>'+zoom+'</button><button class="caption" aria-label="'+a+'を選択"><b>'+a+'</b>'+(o.pose==='H'?'<em>新作</em>':'')+'<i></i></button><div class="desc"></div>'
+ let im=box.querySelector('img');im.alt=o.label;im.src=post?o.card:o.paper;box.querySelector('.desc').textContent=o.label
+ box.querySelector('.caption').onclick=()=>toggle(a)
+ box.querySelector('.pic').onclick=()=>{v=k;$('viewer').showModal();view(0)}
+ grid.append(box)
+ })
+ sync()
+}
+function jump(n){const step=n<i?-1:1;while(fresh&&!data[(n+data.length)%data.length].updated)n+=step;i=(n+data.length)%data.length;show();save();scrollTo(0,0)}
+function view(inc){const low=0,range=data[i].art.length;v=low+((v-low+inc+range)%range);let x=data[i].art[v];$('enlarged').src=post?x.card:x.paper;txt('vtitle',data[i].name+'　'+ data[i].art[v].pose+'　'+x.label);sync()}
+on('vpick',()=>toggle(data[i].art[v].pose));on('vnext',()=>view(1));on('vback',()=>view(-1));on('close',()=>$('viewer').close())
+on('back',()=>jump(i-1));on('forward',()=>jump(i+1));on('next',()=>jump(i+1))
+on('remaining',()=>{for(let n=1;n<=data.length;n++)if(!selected((i+n)%data.length)&&(!fresh||data[(i+n)%data.length].updated)){jump(i+n);break}})
+$('select').onchange=e=>jump(e.target.selectedIndex)
+$('note').oninput=e=>{memo[i]=e.target.value;save()}
+on('all',()=>{fresh=false;show()});on('fresh',()=>{fresh=true;jump(data[i].updated?i:i+1)});on('rough',()=>{post=false;show()});on('post',()=>{post=true;show()})
+function report(){return '水煙前線　紹介画像の選択\n\n'+data.map((r,n)=>r.num+'　'+r.name+'　'+(selected(n)?[...selected(n)].join('・'):'未選択')+(memo[n]?'　／　'+memo[n]:'')).join('\n')}
+on('show',()=>{$('result').value=report();txt('msg','');$('export').showModal()});on('return',()=>$('export').close())
+on('copy',async()=>{let ok=true;try{await navigator.clipboard.writeText(report())}catch(e){$('result').select();ok=document.execCommand('copy')}txt('msg',ok?'コピーしました。':'選択したテキストをコピーしてください。')})
+on('download',()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+report()],{type:'text/plain;charset=utf-8'}));link.download='suien-choice.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);txt('msg','テキストの保存を開始しました。')})
+document.onkeydown=e=>{if($('export').open||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;let dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(dir){e.preventDefault();if($('viewer').open)view(dir);else jump(i+dir)}else if(data[i].art.some(o=>o.pose===e.key.toUpperCase())&&!$('viewer').open)toggle(e.key.toUpperCase())}
+show()
+</script></html>

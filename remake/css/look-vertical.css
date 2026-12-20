@@ -1506,6 +1506,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
   object-position: 44% 22%; filter: grayscale(.2) contrast(1.1); opacity: .91;
 }
 .vt-cv[data-char="tsumugi"] .vt-cv-veil { opacity: .24; }
+/* 凛想の肩越しにアーケードの灯りと魔女帽の吊り看板を残す。 */
+.vt-cv[data-char="rio"] .vt-cv-bg {
+  object-position: 91% 22%; mix-blend-mode: normal; filter: saturate(.83); opacity: .84;
+}
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));
