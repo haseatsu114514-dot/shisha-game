@@ -362,7 +362,8 @@ export function buildRig() {
       const foiled = !!cs.holes && !cs.holes.skipped;
       // 詰める前は色の楕円。雲窯のファンネルは配合中も中央の突起を残す。
       const showLeaf = hasMix && !density && !foiled;
-      Object.assign(leaf.style, { width: `${rimW * 0.76}px`, height: `${rimW * 0.19}px`, bottom: `${rimMid - rimW * 0.12}px`, "--leaf": LEAF_TONES[tone].color });
+      Object.assign(leaf.style, { width: `${rimW * 0.76}px`, height: `${rimW * 0.19}px`, bottom: `${rimMid - rimW * 0.12}px` });
+      leaf.style.setProperty("--leaf", LEAF_TONES[tone].color);
       leaf.classList.toggle("show", showLeaf);
       // アルミ: 素材の斜め俯瞰がボウルより浅いので、口の楕円に合わせて縦を潰す
       foil.replaceChildren();
