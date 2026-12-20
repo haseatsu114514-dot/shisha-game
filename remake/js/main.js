@@ -31,7 +31,7 @@ import { createEventPreview } from "./core/dev-event-preview.js";
 import { createIsolatedEventPlayer } from "./core/dev-isolated-player.js";
 import { craftTest } from "./craft/test-controls.js";
 import { showTitle } from "./scenes/title.js";
-import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
+import { prepareTitleArt } from "./scenes/title-art.js";
 import { setGrowthPreview, growthEnabled, gainExp, ensureGrowth, openGrowthBoard } from "./core/growth.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
@@ -123,9 +123,9 @@ export async function boot() {
     await Promise.all([loadAll((p) => {
       // ゲージはデータ読込の実績（済んだ割合）にだけ追従させる。表示の進捗で起動を止めない。
       try { report(Math.round(p * 100), 100); } catch { /* 表示だけの進捗で起動を止めない */ }
-    }, (manifest) => {
+    }, () => {
       // 台本と並行して選んだ絵だけを読み始める。絵の通信が遅くてもタイトルを先に操作できる。
-      titleArtPromise = prepareTitleArt(pickTitleArt(manifest));
+      titleArtPromise = prepareTitleArt();
     }), fonts, lookReady]);
     // 抽選した1枚の先読みを短時間だけ待つ。全候補を起動時にダウンロードしない。
     [titleArt] = await Promise.all([titleArtPromise ?? prepareTitleArt(), Promise.all([
