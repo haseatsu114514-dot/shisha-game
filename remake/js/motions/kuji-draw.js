@@ -271,10 +271,16 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   const fit = () => {
     if (h === Math.round(view.h)) return;
     h = Math.round(view.h);
-    for (const c of [glass, night, rays]) {
-      c.width = 700;
-      c.height = h;
+    // 舞台の座標は幅700のまま。毎コマ塗る面だけ実際の表示画素数までに抑える。
+    // 細い輪郭のある抽選器と、背後で回る光の解像度を分ける。
+    const pixels = Math.round(screen.getBoundingClientRect().width * window.devicePixelRatio) || 700;
+    for (const [surface, width] of [[glass, Math.min(700, pixels)], [rays, Math.min(350, pixels)]]) {
+      surface.width = width;
+      surface.height = Math.ceil(h * width / 700);
+      surface.getContext("2d").setTransform(width / 700, 0, 0, surface.height / h, 0, 0);
     }
+    night.width = 700;
+    night.height = h;
     paintNight(night.getContext("2d"), h);
     node.style.setProperty("--kj-scale", Math.min(1, h / 1170));
   };

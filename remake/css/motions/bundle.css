@@ -602,7 +602,9 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 /* ---- 縦画面の縦の舞台（VPO17・VPO20・daily/kuji-reveal.js の openOverlay・machineHost）: 幅 720 の縦長の画面で、くじを引いて見る ----
    2026-11-28 オーナー「前の仕様を拡大してるだけに見えるのでちゃんと縦仕様にして　背景作り直すとか」「10連の結果がなんか配置がキリ悪い」。
    ガラガラの舞台（1280×720 の座標）は箱の外へもはみ出して描く。舞台の 1px は 390 幅の画面で約 0.56px */
-.kuji-overlay.vt-kj { inset: 0; padding: 0; background: #0e0a09; }
+/* 縦のくじは不透明。背面の売り場をぼかして合成する必要はない。 */
+.kuji-overlay.vt-kj { inset: 0; padding: 0; background: #0e0a09; backdrop-filter: none; }
+.vt-kj-stage .kj-night-draw .kj-skip { backdrop-filter: none; }
 .vt-kj-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; pointer-events: none; }
 .vt-kj-stage .mo-garagara { overflow: visible; background: transparent; }
 /* 映る範囲は機械と同じ座標系で渡す。光と粒子の描画領域もこの矩形に一致させる。 */
@@ -615,7 +617,8 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 
 .vt-kj .kj-backdrop { container-type: size; }
 .vt-kj .kj-rays {
-  width: max(1900px, 160cqh); height: auto; aspect-ratio: 1;
+  /* 回転する背景光の描画面を半分にし、広がりと中心はそのままにする。 */
+  width: max(950px, 80cqh); scale: 2; height: auto; aspect-ratio: 1;
   translate: -50% -50%; margin: 0;
 }
 /* SKIP は画面の右下（親指の届く所） */

@@ -548,6 +548,10 @@ await suite("kuji-gacha", async check => {
     const drum = await page.locator(".mo-garagara canvas.kj-glass").boundingBox();
     assert(Math.abs(drum.x) < 2 && Math.abs(drum.y) < 2 && Math.abs(drum.width - 320) < 2 && Math.abs(drum.height - 568) < 2,
       `縦の描画面が短い画面の四辺に合う ${JSON.stringify(drum)}`);
+    const [body, light] = await page.locator(".kj-night-stage").evaluate(stage =>
+      [".kj-glass", ".kj-light"].map(selector => stage.querySelector(selector).width));
+    assert(Math.abs(body - 320 * 2) <= 1, `抽選器は表示先の画素数に合わせる ${body}`);
+    assert(light > 0 && light <= 350, `背景の光は半分の解像度以内で描く ${light}`);
     const skip = page.locator('[data-test="kuji-skip"]');
     assert((await skip.boundingBox()).height >= 40);
     await page.waitForFunction(() => document.querySelector('.mo-garagara[data-hit="S"][data-count="10"]'), null, { timeout: 16000 });
