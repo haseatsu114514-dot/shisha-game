@@ -35,6 +35,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   }
   const guide = new Node(), root = new Node(), panel = new Node();
   root.querySelector = () => guide;
+  root.craftGuide = guide;
   panel.dataset.step = 'steam';
   let activeRoot = root, frameId = 0, stateModule, now = 0, keymap, nextBulletHits = false, nextBulletGrazes = false;
   const owner = { flags: {} }, cs = { mode: 'tutorial', steam: null, ...craft };

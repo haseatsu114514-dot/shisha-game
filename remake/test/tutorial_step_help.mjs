@@ -60,7 +60,7 @@ async function harness(mode = "tutorial", override = null) {
   const tip = { ...styled(), querySelector: selector => selector === "b" ? title : footer };
   const guide = new EventTarget(); guide.open = false;
   guide.querySelector = selector => selector === "summary" ? summary : tip;
-  const root = { isConnected: true, classList: { contains: () => false }, ownerDocument: doc, dataset: {}, querySelector: () => guide };
+  const root = { craftGuide: guide, isConnected: true, classList: { contains: () => false }, ownerDocument: doc, dataset: {}, querySelector: () => guide };
   const panel = { dataset: { step: "steam" }, inert: false, closest: () => root };
   guide.addEventListener("toggle", () => { panel.inert = guide.open; root.dataset.helpPaused = String(guide.open); });
   const cs = { mode, ...(override ? { lessonHelp: { steam: override } } : {}) };
