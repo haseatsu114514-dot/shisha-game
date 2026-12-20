@@ -10,18 +10,20 @@ const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: 
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
 
-// 先読みの順ではなく、実際に再生を始めたコールだけを記録する。
+// start() を呼ぶ時点の画面と、音声時計に予約した再生時刻を区別する。
 async function trackCalls(page) {
   await page.evaluate(async () => {
     const audio = await import("./js/core/audio.js");
     audio.unlockAudio({ warm: false });
     window.calls = [];
+    window.callTimes = [];
+    let scoreStart;
     const names = new WeakMap();
     const read = Response.prototype.arrayBuffer;
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this);
-      const match = this.url.match(/\/versus\/calls\/([^/]+)\.mp3$/);
-      if (match) names.set(bytes, match[1]);
+      const match = this.url.match(/\/versus\/(?:calls\/([^/]+)|(score-[^/]+))\.mp3$/);
+      if (match) names.set(bytes, match[1] || match[2]);
       return bytes;
     };
     const decode = AudioContext.prototype.decodeAudioData;
@@ -33,7 +35,25 @@ async function trackCalls(page) {
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.apply(this, args);
-      if (names.has(this.buffer)) window.calls.push(names.get(this.buffer));
+      if (!names.has(this.buffer)) return;
+      const call = names.get(this.buffer);
+      if (call.startsWith("score-")) {
+        scoreStart = args[0];
+        return;
+      }
+      if (scoreStart != null) window.callTimes.push(Math.round((args[0] - scoreStart) * 1000));
+      const duel = document.querySelector('.battle-vs[data-count="2"] .vs-overture');
+      if (duel && Number(getComputedStyle(duel.querySelector(".vs-shutter")).opacity) === 0) {
+        window.duelAtCall = [...duel.querySelectorAll(".vs-strip .vs-id b")].map(b => b.textContent);
+        window.duelQueued = (window.duelQueued || 0) + 1;
+      }
+      if (call.startsWith("cup-")) {
+        const shutter = document.querySelector(".battle-vs .vs-shutter");
+        if (shutter && Number(getComputedStyle(shutter).opacity) === 0) {
+          window.titleAtCall = document.querySelector(".vs-event .vs-lettering")?.getAttribute("aria-label");
+        }
+      }
+      window.calls.push(call);
     };
   });
 }
@@ -61,27 +81,32 @@ async function closeups(page, count) {
     "白い盤の外周が画面の幅を越える");
   assert.equal(await intro.locator(".vs-sigil").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
   assert.equal(await page.locator(".vs-call").textContent(), "対戦開始");
-  assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.every(n =>
-    n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
+  // 終了した動きも検査できるように、再生中の一覧ではなく適用されたCSSから時間を読む。
+  assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.length && nodes.every(n => {
+    const css = getComputedStyle(n);
+    return css.animationName === "vs-push" && parseFloat(css.animationDuration) >= 3;
+  })), "顔の寄りが3秒以上続く");
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
   // 白地の共通紋から選手の帯へ移り、各人の紋を見せてから立ち絵を合わせる。
   assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
   const marks = await page.locator(".vs-fighter").evaluateAll(players => players.map(p => {
     const crest = p.querySelector(".vs-personal");
-    const stamp = crest.getAnimations().find(a => a.animationName === "vs-insignia").effect.getTiming();
-    const face = p.querySelector(".vs-head").getAnimations()[0].effect.getTiming();
-    return { src: crest.src, id: p.dataset.id, solo: face.delay - stamp.delay };
+    const stamp = getComputedStyle(crest), face = getComputedStyle(p.querySelector(".vs-head"));
+    const solo = parseFloat(face.animationDelay) - parseFloat(stamp.animationDelay);
+    return { src: crest.src, id: p.dataset.id, solo, stamp: stamp.animationName, face: face.animationName };
   }));
   assert.equal(new Set(marks.map(m => m.src)).size, count);
-  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
+  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) &&
+    m.stamp.startsWith("vs-insignia") && m.face === "vs-resolve" && m.solo > 1), "顔が出る前に個人紋を1秒以上見せる");
   assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
   if (count === 4) {
+    // 先頭の帯は検査時に入場を終えていることもある。開始回数は別途イベントで確かめる。
     const bands = await intro.locator(".vs-strip").evaluateAll(nodes => nodes.map(n => {
-      const cut = n.getAnimations().find(a => a.animationName === "vs-arrive");
-      return { delay: cut.effect.getTiming().delay, clip: getComputedStyle(n).clipPath };
+      const css = getComputedStyle(n);
+      return { name: css.animationName, delay: parseFloat(css.animationDelay), clip: css.clipPath };
     }));
-    assert(bands.every((b, i) => b.clip.startsWith("polygon(") && (!i || b.delay > bands[i - 1].delay)),
+    assert(bands.every((b, i) => b.name === "vs-arrive" && b.clip.startsWith("polygon(") && (!i || b.delay > bands[i - 1].delay)),
       "四人の寄りは斜めの区画に時間差で入る");
     assert.equal(new Set(bands.map(b => b.clip)).size, 4);
   }
@@ -224,18 +249,29 @@ await suite("battle-versus", async check => {
     await closeups(page, 2);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.locator(".vs-overture").waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.duelAtCall), ["はじめ", "なる"], "白い幕が開いた冒頭の帯で二人を呼ぶ");
+    assert.equal(await page.evaluate(() => window.duelQueued), 5, "冒頭で名前から Battle、Start まで予約する");
+    const times = await page.evaluate(() => window.callTimes);
+    assert(times[0] >= 1000 && times[0] + 1600 < 3900, "曲の1秒以降、冒頭の寄りの間に二人を呼ぶ");
+    assert.deepEqual(times, [times[0], times[0] + 800, times[0] + 1600, 4440, 5600], "終盤の二声は大会と同じ拍に合わせる");
     await lineup(page, ["hajime", "naru"]);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
     await page.locator(".bench").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
-    assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru"]);
+    assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru", "battle", "start"]);
   }, short);
 
   await check("four-after-entrance", async page => {
     await trackCalls(page);
     await page.evaluate(async () => {
       (await import("./js/core/state.js")).newGame();
+      window.arrivals = [];
+      document.addEventListener("animationstart", e => {
+        if (e.animationName === "vs-arrive" && e.target.matches(".battle-vs .vs-strip")) {
+          window.arrivals.push([...e.target.parentElement.children].indexOf(e.target));
+        }
+      });
       window.entranceDone = (await import("./js/chapters/tournament-entrance.js")).playEntrance(1);
     });
     await page.locator(".ent-card.me.in").waitFor({ timeout: 20000 });
@@ -246,9 +282,14 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".ent-card").count(), 0);
     await page.evaluate(() => window.entranceDone);
     assert.equal(await page.locator(".entrance").count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.arrivals), [0, 1, 2, 3], "四人の帯が順に一度ずつ登場する");
     assert.deepEqual(await page.evaluate(() => window.calls), [
-      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime",
-    ], "番号と選手名を順に読み、直後の四人VSでは繰り返さない");
+      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime", "cup-1", "battle", "start",
+    ], "入場で番号と選手名を順に読み、直後の四人VSでは大会名から Battle、Start につなぐ");
+    assert.equal(await page.evaluate(() => window.titleAtCall), TOURNAMENT_PANELS[1].event, "白い幕が開いてから大会名を予約する");
+    const times = await page.evaluate(() => window.callTimes);
+    assert(times[0] >= 1000 && times[0] < 3900, "大会名は曲の1秒以降、タイトルが見える間に再生する");
+    assert.deepEqual(times.slice(1), [4440, 5600], "後の二声を専用曲の打音に合わせる");
   }, tall);
 
   await check("skip-title-before-lineup", async page => {

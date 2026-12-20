@@ -5,6 +5,8 @@ import { activatePortraitMinigameStyles } from "../../minigames/minigame-styles.
 import { mountPortraitTable } from "../../trpg/portrait-layout.js";
 import { mountPortraitEquipment } from "./craft/equipment.js";
 
+// 本棚が開く前の「再読み込み」「戻る」も縦の卓で操作する。
+const trpgScene = ".trpg-root, .trpg-club-dialog, .trpg-screen > .trpg-loading";
 const gameScenes = {
   ".axe-game": "axe",
   ".camel-game.astra": "camel-chase",
@@ -13,7 +15,7 @@ const gameScenes = {
   ".sandboard-frame": "sandboard",
   ".dj-frame": "dj",
   ".tonari-floor": "floor",
-  ".trpg-root, .trpg-club-dialog": "trpg",
+  [trpgScene]: "trpg",
   ".tetsuko-time": "tetsuko",
 };
 const selectors = Object.keys(gameScenes);
@@ -66,7 +68,7 @@ export function setLivePortraitScene(name) {
     // TRPG の縦配置は卓の本体と同じ CSS バンドルで読み込む。
     const teardown = name === "trpg" ? [] : [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
     if (name === "trpg") {
-      const host = stage.querySelector(".trpg-root, .trpg-club-dialog").parentElement;
+      const host = stage.querySelector(trpgScene).parentElement;
       document.documentElement.dataset.layout = "portrait";
       teardown.push(mountPortraitTable(stage, host));
     }
