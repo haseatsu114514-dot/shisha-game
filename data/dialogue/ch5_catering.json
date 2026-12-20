@@ -1560,6 +1560,10 @@
         {
           "speaker": "",
           "text": "波の音だけが、閉店後のテラスに残っていた。"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_south_breeze"
         }
       ]
     },

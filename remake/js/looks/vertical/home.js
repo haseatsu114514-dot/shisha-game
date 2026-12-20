@@ -10,7 +10,7 @@ import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
-import { HOME_GRAMS as GRAMS, recipeMix } from "../../daily/home-shisha.js";
+import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
 import { rigModelName } from "./craft/rig-model.js";
@@ -272,7 +272,7 @@ export function createHomeScene(frame) {
     for (const item of rows) item.tile.onclick = (event) => adjust(event, item, 1);
     minus.onclick = (event) => adjust(event, chosen, -1);
     plus.onclick = (event) => adjust(event, chosen, 1);
-    select(rows[0]);
+    select(rows.find(r => mix[r.id]) || rows[0]);
     return {
       dial: true,
       sync() {
@@ -301,11 +301,11 @@ export function createHomeScene(frame) {
     const actions = actionButtons(model);
     const back = actions.find((a) => a.test === "home-recipe-back");
     const cards = actions.filter((a) => a !== back).map(({ test, label, button }) => {
-      const recipe = (DB.recipes || []).find((r) => `home-recipe-${r.id}` === test);
+      const recipe = model.home.entries.find(r => `home-recipe-${r.id}` === test);
       button.classList.add("vth-recipe");
-      const mix = recipeMix(recipe);
+      const mix = recipe.mix;
       button.replaceChildren(...[el("b", { text: label }), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
-        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: leafName(id) }), el("b", `${grams}g`)]))),
+        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;
     });

@@ -243,6 +243,8 @@
   border: solid var(--gold); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .vth-uses .shop-product-art { flex: none; width: calc(6 * var(--u)); }
 .vth-golden { color: var(--gold); font-size: calc(1.25 * var(--u)); }
+.vth[data-mode="confirm"] .vth-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vth[data-mode="confirm"] .vth-action.primary { grid-column: 1 / -1; }
 .vth[data-mode="confirm"] .vth-note { color: var(--gold); font-size: calc(1.45 * var(--u)); }
 
 

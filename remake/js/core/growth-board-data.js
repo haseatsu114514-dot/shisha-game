@@ -199,7 +199,7 @@ export const SKILLS = [
   { id: "K14", cell: "5,-7", board: "sense", ring: 4, cost: 6, glyph: "炭", name: "炭の声", scene: "蒸らし", short: "蒸らし予測で読める揺らぎが増える", text: "蒸らし予測で読める揺らぎが増える" },
   // 理論（知識・熟練度・作りの選択肢）
   { id: "K01", cell: "3,1", board: "wisdom", ring: 1, cost: 4, glyph: "段", name: "段取り八分", scene: "穴あけ", short: "穴あけの制限時間が少し延びる", text: "穴あけの制限時間が少し延びる" },
-  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "前回やレシピ帳の配合を呼び出せる", text: "前回の配合やレシピ帳の配合を1回で呼び出せる（黄金比の答えは出ない）" },
+  { id: "K02", cell: "-4,1", board: "wisdom", ring: 2, cost: 5, glyph: "香", name: "香りの記憶", scene: "配合", short: "家の試作やレシピを呼び出せる", text: "前回の配合、家の試作、覚えたレシピを呼び出せる（黄金比の答えは出ない）" },
   { id: "K05", cell: "3,-1", board: "wisdom", ring: 3, cost: 5, glyph: "空", name: "空模様", scene: "日常", short: "明日の天気が分かる", text: "地図と朝の画面で明日の天気が分かる" },
   { id: "K17", cell: "-3,-4", board: "wisdom", ring: 3, cost: 6, glyph: "葉", name: "葉の持ち", scene: "吸い出し・調整", short: "吸いすぎで葉が傷みにくい", text: "吸いすぎでの葉の傷みが減る（葉の体力が伸びる）" },
   { id: "K09", cell: "2,-7", board: "wisdom", ring: 4, cost: 6, glyph: "舌", name: "熟練の舌", scene: "制作全般", short: "フレーバーの熟練度が早く育つ", text: "フレーバーの熟練度が早く育つ" },
