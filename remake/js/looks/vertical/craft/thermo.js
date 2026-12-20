@@ -1,13 +1,13 @@
 // 縦画面の作る場面: 右の温度計（試作 app.mjs の thermoHtml と同じ見た目・VPL61・VPL103）。
-// 本編の温度計（craft/thermometer.js の .thermo）が持つ帯・色・温度・蒸らし後の目安の幅を読んで描くだけ（温度の計算はしない）。
+// 本編の帯・色・温度・蒸らし後の目安の幅をそのまま描く。配合とタイマーは工程の値、実測中は本編の温度計から読む。
 // 色の意味は本編と同じ: 管の色＝本編の目盛りの色、白い刻みの帯＝適温の目安、虹＝理想の温度、上の炎＝焦げる。
-// 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（詰め方）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
+// 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（配合）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
 // 調整の炭替え（spec.projection）では、替えた後の行き先を「金の針」と、今の針から上へ流れる点線でつなぎ、
 // 上がる分の管を明るくして「替えたらここ」と行き先の温度の言葉を出す（2026-12-11 オーナー「漢字だけだと、そこまで行く予想と分かりづらい」VCA11）。
 import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
-import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
-import { IDEAL } from "../../../craft/temperature-model.js";
+import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient } from "../../../craft/thermometer.js";
+import { IDEAL, DANGER_TEMP } from "../../../craft/temperature-model.js";
 
 // 管の長さを変えず、基準の低温域の6割を詰める。適温より上は葉が変わっても同じ縮尺。
 const COLD_CUT = IDEAL[0] * .6;
@@ -51,11 +51,11 @@ export function createThermo(icon) {
     forecastSeconds = seconds;
   }
 
-  /** spec: { node: 本編の .thermo, mode, label, note, seconds }。null なら隠す。 */
+  /** タイマーは予測の幅と帯を直接受け取る。実測中は本編の温度計を参照する。 */
   function sync(spec) {
-    const live = spec?.node;
-    if (!live) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
-    const part = (selector) => live.querySelector(selector);
+    const live = spec?.node, bands = spec?.bands;
+    if (!live && !bands) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
+    const part = (selector) => live?.querySelector(selector);
     const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
     if (source !== glazeSource) {
       glaze?.remove();
@@ -63,30 +63,40 @@ export function createThermo(icon) {
       glaze = source?.cloneNode(true) || null;
       if (glaze) root.append(glaze);
     }
-    const zoneLive = part(".thermo-zone"), bestLive = part(".thermo-optimal"), dangerLive = part(".thermo-danger"), rangeLive = part(".thermo-range");
-    const platinumLive = [...live.querySelectorAll(".thermo-platinum")];
+    const box = node => node && !node.hidden ? [node.style.bottom, node.style.height] : null;
+    const unselected = spec.mode === "bands" && bands && !bands.selected;
+    const interval = ([low, high]) => unselected ? null : [low * 100 + "%", (high - low) * 100 + "%"];
+    const zoneBox = bands ? interval(bands.ideal) : box(part(".thermo-zone"));
+    const bestBox = bands ? interval(bands.rainbow) : box(part(".thermo-optimal"));
+    const platinumBoxes = bands ? [
+      interval([bands.nearRainbow[0], bands.rainbow[0]]), interval([bands.rainbow[1], bands.nearRainbow[1]]),
+    ] : [...live.querySelectorAll(".thermo-platinum")].map(box);
+    const gradient = bands ? thermoGradient(bands) : live.style.getPropertyValue("--thermo-gradient");
+    const dangerBottom = unselected ? null : bands ? DANGER_TEMP * 100 + "%" : box(part(".thermo-danger"))?.[0];
+    const rangeLive = part(".thermo-range");
+    const bounds = bands ? spec.bounds : rangeLive && !rangeLive.hidden ? rangeLive.dataset : null;
     const mark = spec.projection && part(".thermo-projected");
     // 行き先の言葉が無い（0個＝今のまま）ときは、行き先を出さない
     const goal = mark && !mark.hidden ? part(".thermo-projected-label")?.dataset.word || "" : "";
     const target = goal ? mark.style.bottom : "";
-    const selected = live.dataset.selected !== "false";
-    const showRange = (spec.mode === "forecast" || spec.showRange) && !!rangeLive && !rangeLive.hidden;
+    const selected = bands ? bands.selected : live.dataset.selected !== "false";
+    const showRange = (spec.mode === "forecast" || spec.showRange) && !!bounds;
     const forecast = spec.mode === "forecast" && showRange;
-    if (forecast || forecastSource) rememberForecast(forecast ? live : null, spec.seconds);
-    const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
+    if (forecast || forecastSource) rememberForecast(forecast ? spec.timer : null, spec.seconds);
+    const temp = forecast ? (Number(bounds.low) + Number(bounds.high)) / 2
       : spec.mode === "live" ? Number(live.getAttribute("aria-valuenow")) : NaN;
-    const box = (node) => node && !node.hidden ? [node.style.bottom, node.style.height] : null;
     const shown = Number.isFinite(temp);
-    const d = live.dataset, dangerAt = parseFloat(dangerLive?.style.bottom) / 100;
-    const within = (low, high) => temp >= Number(low) && temp <= Number(high);
-    const bestState = within(d.rainbowLow, d.rainbowHigh);
-    const near = !bestState && within(d.platinumLow, d.platinumHigh);
+    const d = live?.dataset, dangerAt = parseFloat(dangerBottom) / 100;
+    const within = ([low, high]) => temp >= Number(low) && temp <= Number(high);
+    const bestState = within(bands?.rainbow || [d.rainbowLow, d.rainbowHigh]);
+    const near = !bestState && within(bands?.nearRainbow || [d.platinumLow, d.platinumHigh]);
+    const ideal = bands?.ideal || [d.idealLow, d.idealHigh];
     const modeState = !shown ? "" : temp >= dangerAt ? "burn" : bestState ? "best"
-      : near ? "platinum" : within(d.idealLow, d.idealHigh) ? "ok" : "";
-    const label = spec.label || live.getAttribute("aria-label") || "温度計";
+      : near ? "platinum" : within(ideal) ? "ok" : "";
+    const label = spec.label || live?.getAttribute("aria-label") || "温度計";
     const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
-    const next = JSON.stringify([spec.mode, selected, target, goal, live.style.getPropertyValue("--thermo-gradient"), box(zoneLive), box(bestLive), dangerLive?.style.bottom,
-      platinumLive.map(box), modeState, showRange ? box(rangeLive) : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
+    const next = JSON.stringify([spec.mode, selected, target, goal, gradient, zoneBox, bestBox, dangerBottom,
+      platinumBoxes, modeState, showRange ? [bounds.low, bounds.high] : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
@@ -94,26 +104,26 @@ export function createThermo(icon) {
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
     // 低温向きの葉で適温が下がっても詰める量を揃える。極端に広い帯でも冷えた針の移動域を残す。
-    const cold = Math.min(IDEAL[0], Number(d.idealLow));
+    const cold = Math.min(IDEAL[0], Number(ideal[0]));
     const cut = Math.min(COLD_CUT, cold * .8);
     const coldScale = cold > 0 ? 1 - cut / cold : 1;
     const position = t => t < cold ? cut + t * coldScale : t;
     root.style.setProperty("--th-span", 1 - cut);
     bar.style.setProperty("--th-cold", cold);
     bar.style.setProperty("--th-cold-scale", coldScale);
-    bar.style.backgroundImage = live.style.getPropertyValue("--thermo-gradient") || "";
+    bar.style.backgroundImage = gradient || "";
     const place = (node, from) => {
-      node.hidden = !from || from.hidden;
-      if (!node.hidden) { node.style.bottom = from.style.bottom; node.style.height = from.style.height; }
+      node.hidden = !from;
+      if (from) [node.style.bottom, node.style.height] = from;
     };
-    place(zone, zoneLive);
-    place(best, bestLive);
-    platinum.forEach((node, i) => place(node, platinumLive[i]));
-    danger.hidden = !dangerLive || dangerLive.hidden;
-    if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
+    place(zone, zoneBox);
+    place(best, bestBox);
+    platinum.forEach((node, i) => place(node, platinumBoxes[i]));
+    danger.hidden = !dangerBottom;
+    if (dangerBottom) danger.style.bottom = dangerBottom;
     range.hidden = !showRange;
     if (showRange) {
-      const low = position(Number(rangeLive.dataset.low)), high = position(Number(rangeLive.dataset.high));
+      const low = position(Number(bounds.low)), high = position(Number(bounds.high));
       range.style.bottom = low * 100 + "%";
       range.style.height = (high - low) * 100 + "%";
     }

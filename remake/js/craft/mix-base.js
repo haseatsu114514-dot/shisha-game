@@ -19,3 +19,28 @@ export function mixBase(reg, ids, capacity, grams, limit, familyOf) {
   }
   return { id, grams, canExchange, exchange };
 }
+
+/**
+ * 押し続けると繰り返す（配合の ＋／−・CRN・P9）。0.4秒押したら0.12秒ごとに繰り返す。
+ * 1回押しは従来どおり click で1回。繰り返した後の click は数えない。
+ */
+export function repeatGrams(button, step) {
+  let wait = 0, every = 0, repeated = false;
+  const stop = () => { clearTimeout(wait); clearInterval(every); wait = every = 0; };
+  const begin = () => {
+    stop();
+    repeated = false;
+    wait = setTimeout(() => {
+      every = setInterval(() => {
+        if (button.disabled || !button.isConnected) return stop();
+        repeated = true;
+        step();
+      }, 120);
+    }, 400);
+    return stop;
+  };
+  button.addEventListener("click", (event) => {
+    if (repeated && event.detail > 0) { repeated = false; event.stopImmediatePropagation(); event.preventDefault(); }
+  }, { capture: true });
+  return { begin, stop };
+}

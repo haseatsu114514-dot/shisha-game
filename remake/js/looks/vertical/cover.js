@@ -1,10 +1,11 @@
 // 縦画面「煙の舞台」: 見るだけの覆い（場面転換・日付の札・章タイトル・巻頭の詩・登場カットイン・読み込みの一言など）。
 // 本編の覆い（#fx の中身・暗転の幕）に見えている文字と大きな絵を読み、縦の外枠の中に出す。パッドは消して、触れたら本編へ中継する。
 // 登場カットインは、「一閃」。斜めに絵を開き、人物と名前の帯を両側から入れて一言を出す。
-// 名前・二つ名・一言・好きなフレーバー・色・絵は、本編が出したカットイン（vn/intro-art.js の .cutin.art-intro）からそのまま読む。
+// 登場ポスターと章題は本編のデータを直接受け取り、旧舞台の検査中だけ本編の DOM から読む。
 // 章タイトル（タイトルコール）は VPN27 の形: 上にゲームタイトル（本編のタイトルのロゴ）、真ん中に章タイトルの絵、下の空きに章の情報。
-// どの章かは本編の章タイトル（core/ui.js chapterTitle の .chapter-card）から読み、章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
+// 章名・英題は core/chapter-title-art.js の登録から（「〇〇編」は出さない・VPN23）。
 // 風で章番号、打音で絵、鈴で章題（cue/chapter_call.wav に合わせた時刻は css/look-vertical.css の .vt-ct）。
+import { portraitCover } from "../../core/portrait-cover.js";
 import { stageParked } from "../../core/portrait-mode.js";
 import { MOTIONS } from "../../vn/intro-art.js";
 import { characterCrest, graphicIntro } from "../../vn/intro-graphic.js";
@@ -58,7 +59,9 @@ function readCutin(host) {
     color: cs.getPropertyValue("--accent").trim() || cs.getPropertyValue("--ci").trim() || "#c3b0ff",
     art: host.querySelector("img.ci-portrait")?.currentSrc || host.querySelector("img.ci-portrait")?.src || "",
     bg: host.querySelector("img.ci-art-background")?.currentSrc || host.querySelector("img.ci-art-background")?.src || "",
-    name,
+    name: Array.from(name?.childNodes || [], part => ({
+      text: part.textContent, ruby: part.dataset?.ruby, gap: part.classList?.contains("ci-name-gap"),
+    })),
     subName: textOf(host.querySelector(".ci-name-sub")),
     plainName: name?.getAttribute("aria-label") || textOf(name),
     title: textOf(host.querySelector(".ci-title")),
@@ -79,47 +82,43 @@ const TITLE_LOGO = imgFileUrl("ui/ui_title_logo_rich.webp");
  */
 const TITLE_LIGHT = new Set();
 
-/** 覆いの中の章タイトル（本編の .chapter-title-shield の .chapter-card、第1章は専用の演出 .ch1-title-motion）。無ければ null。 */
+function titleCall(entry, art, out) {
+  return entry && {
+    chapter: entry.chapter, no: entry.no, name: entry.name,
+    english: String(entry.read || "").split("──").pop().trim(),
+    art, square: !!entry.square && art === entry.square, out,
+  };
+}
+
+/** 旧舞台の検査用。 */
 function readChapterTitle(roots) {
-  // 第1章は専用の演出（chapters/ch1-title-motion.js）。縦画面では、他の章と同じ形に組む
   const first = roots.find((node) => node.matches(".ch1-title-motion"));
   if (first) {
     if (first.dataset.phase !== "playing") return null;
     const entry = CHAPTER_TITLE_ART.find((item) => item.chapter === 1);
-    return entry && { chapter: 1, no: entry.no, name: entry.name, english: String(entry.read || "").split("──").pop().trim(),
-      art: entry.square || entry.url, square: !!entry.square, out: first.dataset.leaving === "true" };
+    return titleCall(entry, entry.square || entry.url, first.dataset.leaving === "true");
   }
   const shield = roots.find((node) => node.matches(".chapter-title-shield"));
   const card = shield?.querySelector(".chapter-card");
   if (!card) return null;
   const entry = CHAPTER_TITLE_ART.find((item) => item.no === card.dataset.chapter);
-  if (!entry) return null;
   const img = card.querySelector("img.cc-art");
-  return {
-    chapter: entry.chapter, no: entry.no, name: entry.name,
-    english: String(entry.read || "").split("──").pop().trim(),
-    art: img?.currentSrc || img?.src || "",
-    square: !!entry.square && img?.src === entry.square,
-    out: card.classList.contains("out"),
-  };
+  return titleCall(entry, img?.currentSrc || img?.src || "", card.classList.contains("out"));
 }
 
 /**
- * 名前（ふりがな付き）。本編の span.ci-ruby[data-ruby] を、漢字の箱の真上に置くふりがなへ組み直す（#4716）。
+ * 名前（ふりがな付き）。読みを漢字の箱の真上に置く（#4716）。
  * ブラウザの ruby 要素は Safari と Chrome で置き方（寄せ・高さ）が違い、iPhone で「じょういちろう」が右へ寄って浮き、
  * 「すみよし」が帯の縁にかかったので使わない。ふりがなは漢字の箱の中央に絶対配置し、帯の中に収まる高さを名前の上に取る（css/look-vertical.css .vt-cv-rb）。
  */
-function nameHtml(node) {
+function nameHtml(parts) {
   const out = el("div.vt-cv-name");
-  for (const part of node?.childNodes || []) {
-    if (part.nodeType !== Node.ELEMENT_NODE) { out.append(part.textContent); continue; }
-    if (part.classList.contains("ci-name-gap")) { out.append(el("i.vt-cv-gap")); continue; }
-    if (part.dataset.ruby) {
+  for (const { text, ruby, gap } of parts) {
+    if (gap) out.append(el("i.vt-cv-gap"));
+    else if (ruby) {
       out.classList.add("has-ruby");
-      out.append(el("span.vt-cv-rb", [part.textContent, el("span.vt-cv-rt", { "aria-hidden": "true", text: part.dataset.ruby })]));
-      continue;
-    }
-    out.append(part.textContent);
+      out.append(el("span.vt-cv-rb", [text, el("span.vt-cv-rt", { "aria-hidden": "true", text: ruby })]));
+    } else out.append(text);
   }
   return out;
 }
@@ -136,7 +135,7 @@ export function createCoverScene(frame, own) {
 
   /** 本編のステージ中央の一番上の要素へ、タップを中継する（詩の送りなど、覆いがタップを待っている時に詰まらないように）。 */
   function relay() {
-    if (holding) return;
+    if (holding || portraitCover()) return;
     if (stageParked()) {
       const front = document.getElementById("fx")?.lastElementChild;
       if (front) { lastTap = performance.now(); relayTap(front); }
@@ -247,14 +246,16 @@ export function createCoverScene(frame, own) {
     holding = !!state.hold;
     gap = !!state.gap;
     // 店のロゴは採用範囲を切り抜いた看板ごと専用の演出の舞台で表示する。
-    const roots = state.preparation ? [] : [...(document.getElementById("fx")?.children || [])]
+    const direct = !state.preparation && portraitCover();
+    const roots = state.preparation || direct ? [] : [...(document.getElementById("fx")?.children || [])]
       .filter((node) => !node.matches(HARMLESS) && !node.matches(".store-arrival"));
-    const cutin = roots.find((node) => node.matches(".cutin.art-intro"));
-    const title = cutin ? null : readChapterTitle(roots);
+    const cutin = direct?.kind === "cutin" ? direct : roots.find((node) => node.matches(".cutin.art-intro"));
+    const title = direct?.kind === "title" ? titleCall(direct.entry, direct.art, direct.out)
+      : cutin ? null : readChapterTitle(roots);
     // タイトルコールの読み込み中（第1章は phase=loading の間、共通章題はカードがシールドに出る前）は
     // 通常の覆いにせず「タイトル」扱いにする。通常の覆いの待ち表示や行が一瞬出てしまうため（#5006）。
     const titlePending = !cutin && !title
-      && roots.some((node) => node.matches(".chapter-title-shield, .ch1-title-motion"));
+      && (direct?.kind === "title" || roots.some((node) => node.matches(".chapter-title-shield, .ch1-title-motion")));
     const titleLoading = document.body.dataset.screen === "title" && !!state.preparation;
     frame.root.dataset.cover = cutin ? "cutin" : title || titlePending ? "title" : gap ? "gap"
       : titleLoading ? "title-loading" : roots.some((node) => node.matches(".chapter-poem.has-panel")) ? "poem" : "cover";
@@ -269,11 +270,11 @@ export function createCoverScene(frame, own) {
     }
     if (cutin) {
       if (cutin !== posterHost) {
-        poster.toggleAttribute("data-brief", cutin.hasAttribute("data-brief"));
-        renderPoster(readCutin(cutin));
+        poster.toggleAttribute("data-brief", direct ? direct.brief : cutin.hasAttribute("data-brief"));
+        renderPoster(direct || readCutin(cutin));
         posterHost = cutin;
       }
-      poster.classList.toggle("out", cutin.classList.contains("ci-leaving"));
+      poster.classList.toggle("out", direct ? !!direct.out : cutin.classList.contains("ci-leaving"));
       poster.hidden = false;
     } else {
       poster.hidden = true;
@@ -286,7 +287,7 @@ export function createCoverScene(frame, own) {
     const mapWait = !!state.preparation?.map;
     bg.hidden = mapWait;
     frame.setAmbient(mapWait ? "" : url);
-    const label = state.preparation?.label;
+    const label = state.preparation?.label || direct?.label;
     const read = label ? [{ text: label, size: 0 }] : cutin || title || titlePending || gap ? [] : readLines(roots.filter((node) => !node.matches(".cutin")));
     const pics = cutin || title || titlePending || gap ? [] : readArt(roots);
     const next = JSON.stringify([read, pics.map((p) => p.url)]);
@@ -326,7 +327,5 @@ export function createCoverScene(frame, own) {
     chip() {},
     tap: relay,
     overTap: relay,
-    hasContent: () => !lines.hidden || !art.hidden || !poster.hidden || !call.hidden,
-    activeAt: () => Math.max(changedAt, lastTap),
   };
 }

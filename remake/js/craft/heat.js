@@ -6,12 +6,12 @@ import { countdown } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, setBenchRankProgress, tickerSay, reactAudience, scoreStep, waitBenchReady, explainTutorialStep } from "./session.js";
 import { gradeOf, autoSkill, skill, resultCard, timingLabel } from "./common.js";
-import { buildHeatView, coalSpots } from "./heat_view.js";
+import { buildHeatView, coalSpots, stoveLayout } from "./heat_view.js";
 import { HEAT_GRADES, HEAT_TUNING, heatPowerFromPicks, phaseOf, evaluateCoalTiming, formatFlashTime, formatTimingError, summarizeCoalTimings } from "./heat_logic.js";
 export { HEAT_GRADES } from "./heat_logic.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { createCraftClock } from "./clock.js";
-import { impact, fxHolding } from "./fx.js";
+import { impact, fxHolding, hitStop, IMPACT } from "./fx.js";
 import { state } from "../core/state.js";
 import { growthCritical, settleGrowthPhase, SKILL_TUNING } from "../core/growth-effects.js";
 import { coalJustSeconds, spaceReadyTimes } from "./heat_logic.js";
@@ -56,8 +56,8 @@ export async function runHeat(cs) {
     ...(res.heatStability >= 70 ? ["HEAT STABLE"] : []),
     ...(res.aromaRetention >= 68 ? ["AROMA KEEP"] : []),
   ];
-  feedback.replaceChildren(...bonuses.map((label) => el("span.heat-bonus", { text: label })));
-  info.classList.add("heat-finished");
+  feedback?.replaceChildren(...bonuses.map((label) => el("span.heat-bonus", { text: label })));
+  info?.classList.add("heat-finished");
   // 早取りと遅取りで相殺せず、自動落下は反応時間に含めない。
   const manual = timings.filter(t => t.flashSeconds != null);
   const total = manual.reduce((sum, t) => sum + Math.abs(t.flashSeconds), 0);
@@ -110,15 +110,18 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   const clarity = skill.clarity(cs);
 
   await waitBenchReady(cs, "heat", { count });
-  const view = buildHeatView(types, { count, compact });
-  const { info, feedback } = view;
-  if (effectVisible("sense")) info.prepend(senseBand(plainBase, 90, justSec - baseJustSec));
-  const ready = spaceReadyTimes(view.coals.map(() => rand(...HEAT_TUNING.readyRange) * (tutorial ? 1.25 : 1)), HEAT_TUNING.readyGap);
-  const coals = view.coals.map((c, i) => ({ ...c,
+  const layout = stoveLayout(count);
+  const view = panel.directCraft ? null : buildHeatView(types, { count, compact, layout });
+  const { info, feedback } = view || {};
+  if (view && effectVisible("sense")) info.prepend(senseBand(plainBase, 90, justSec - baseJustSec));
+  const ready = spaceReadyTimes(layout.map(() => rand(...HEAT_TUNING.readyRange) * (tutorial ? 1.25 : 1)), HEAT_TUNING.readyGap);
+  const coals = layout.map(({ label }, i) => ({
+    label, node: view?.coals[i].node, colors: {}, phase: "", pikan: false,
     tj: ready[i],
     picked: null, timing: null, p: 0, nextEmber: .24 + i * .045,
   }));
-  panel.append(view.root);
+  if (view) panel.append(view.root);
+  const step = panel.craftStep = { id: "heat", coals, burning: false };
 
   const gameClock = createCraftClock(panel);
   let t0 = null;
@@ -140,25 +143,30 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
     const G = HEAT_GRADES[g];
     // 入力時刻で先に判定し、同じ素材・その時の焼け具合を炭壺へ残す。
     paint(c, c.p, justSec / c.tj);
-    view.recordPick(index, { ...c.timing, errorText: formatTimingError(timing.errorSeconds) });
+    view?.recordPick(index, { ...c.timing, errorText: formatTimingError(timing.errorSeconds) });
     reactAudience(cs, G.kind);
-    c.node.classList.add("picked", `g-${g}`);
-    c.node.classList.remove("pikan", "soon");
-    c.node.disabled = true;
-    c.node.dataset.phase = g;
+    c.phase = g;
+    c.pikan = false;
     // 連続数は取り出した順で数える。同じフレームに複数個取っても縦の演出と音を揃える。
     streak = g === "just" ? streak + 1 : 0;
-    Object.assign(c.node.dataset, {
+    c.result = { phase: g,
       pickOrder: String(++taken), streak: String(streak), automatic: String(automatic),
       flashText: formatFlashTime(timing.flashSeconds),
       stamp: timingLabel(c.timing.rating.toLowerCase(), c.timing.rating),
-    });
+    };
+    if (c.node) {
+      c.node.classList.add("picked", `g-${g}`);
+      c.node.classList.remove("pikan", "soon");
+      c.node.disabled = true;
+      Object.assign(c.node.dataset, c.result);
+    }
     if (g === "just") { SE.coalJust(streak, streak === count); tickerSay("パッキー「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」"); }
     else if (g === "pre" || g === "hot") SE.good();
     else SE.miss();
     if (g === "just" || g === "pre" || g === "hot") {
-      impact(view.root, g === "just" ? (c.timing.critical ? "big" : "perfect") : "good",
-        { at: c.node, zoomNode: view.root.querySelector(".stove") || view.root });
+      const kind = g === "just" ? (c.timing.critical ? "big" : "perfect") : "good";
+      if (view) impact(view.root, kind, { at: c.node, zoomNode: view.stove });
+      else hitStop(panel, IMPACT[kind].ms, { zoom: 0 });
     }
     if (!automatic) SE.coalSnip();
     onPick?.(c.timing, index, coals.length);
@@ -167,7 +175,11 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
 
   const paint = (c, progress, jw = justSec / c.tj) => {
     // 縦画面は初期の着火色にこの進行分を重ねる。オレンジの発光が広がってジャスト開始（p=1）でピークに達する。
-    const put = (name, value) => { if (c.node.style.getPropertyValue?.(name) !== value) c.node.style.setProperty(name, value); };
+    const put = (name, value) => {
+      if (c.colors[name] === value) return;
+      c.colors[name] = value;
+      c.node?.style.setProperty(name, value);
+    };
     const justEnd = 1 + jw;
     const after = progress - justEnd;
     put("--red", clamp((progress - .08) / .52, 0, 1).toFixed(3));
@@ -202,18 +214,21 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
         c.nextEmber = c.p + .30 - .14 * c.p;
       }
       // ヒットストップ中は焼け色の絵だけ止める（焼け具合と判定の時間は進む）
-      if (!fxHolding(view.root)) paint(c, c.p, jw);
+      if (!fxHolding(panel)) paint(c, c.p, jw);
       // 値が変わった時だけ書く（同じ値でも毎フレーム書くと、ページ全体の見た目の再計算が走って重い・CRN）
-      if (n.dataset.phase !== ph) n.dataset.phase = ph;
-      // 洞察★: ジャスト直前に「察」の札を表示する
-      const soon = clarity > 0 && ph === "pre" && c.p > 1 - 0.1 * clarity;
-      if (n.classList.contains?.("soon") !== soon) n.classList.toggle("soon", soon);
-      if (effectVisible("insight") && n.classList.contains("soon") && !n.querySelector(".effect-badge")) n.append(effectBadge("insight", "察"));
+      c.phase = ph;
+      if (n) {
+        if (n.dataset.phase !== ph) n.dataset.phase = ph;
+        // 洞察★: ジャスト直前に「察」の札を表示する
+        const soon = clarity > 0 && ph === "pre" && c.p > 1 - 0.1 * clarity;
+        if (n.classList.contains?.("soon") !== soon) n.classList.toggle("soon", soon);
+        if (effectVisible("insight") && soon && !n.querySelector(".effect-badge")) n.append(effectBadge("insight", "察"));
+      }
       // 取り出し判定と同じ phaseOf のジャスト帯でだけ合図を出す。
-      const showCue = ph === "just";
-      if (n.classList.contains("pikan") !== showCue) {
-        n.classList.toggle("pikan", showCue);
-        if (showCue) SE.tick();
+      if (c.pikan !== (ph === "just")) {
+        c.pikan = ph === "just";
+        n?.classList.toggle("pikan", c.pikan);
+        if (c.pikan) SE.tick();
       }
       if (c.p > HEAT_TUNING.autoDrop) pick(c, t, true); // 放っておくと灰になって勝手に落ちる
     }
@@ -234,14 +249,16 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
   };
 
   coals.forEach((c) => {
-    c.node.addEventListener("pointerdown", e => { e.preventDefault(); pick(c); });
-    c.node.addEventListener("click", e => { if (e.detail === 0) pick(c); });
+    c.take = () => pick(c);
+    c.node?.addEventListener("pointerdown", e => { e.preventDefault(); pick(c); });
+    c.node?.addEventListener("click", e => { if (e.detail === 0) pick(c); });
   });
 
-  await countdown(craftStageEnabled() ? view.info : undefined);
+  await countdown(craftStageEnabled() ? info : undefined);
   SE.crackle();
   t0 = gameClock.now();
-  view.root.setAttribute("aria-busy", "false");
+  step.burning = true;
+  view?.root.setAttribute("aria-busy", "false");
   if (!gameClock.onPauseChange || !gameClock.paused) raf = requestAnimationFrame(loop);
 
   const auto = autoSkill();

@@ -10,6 +10,34 @@ const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: 
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
 
+// 先読みの順ではなく、実際に再生を始めたコールだけを記録する。
+async function trackCalls(page) {
+  await page.evaluate(async () => {
+    const audio = await import("./js/core/audio.js");
+    audio.unlockAudio({ warm: false });
+    window.calls = [];
+    const names = new WeakMap();
+    const read = Response.prototype.arrayBuffer;
+    Response.prototype.arrayBuffer = async function () {
+      const bytes = await read.call(this);
+      const match = this.url.match(/\/versus\/calls\/([^/]+)\.mp3$/);
+      if (match) names.set(bytes, match[1]);
+      return bytes;
+    };
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (bytes, ...args) {
+      const buffer = await decode.call(this, bytes, ...args);
+      if (names.has(bytes)) names.set(buffer, names.get(bytes));
+      return buffer;
+    };
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      start.apply(this, args);
+      if (names.has(this.buffer)) window.calls.push(names.get(this.buffer));
+    };
+  });
+}
+
 async function eventTitle(page, chapter) {
   const event = page.locator(".battle-vs .vs-event");
   await event.waitFor({ timeout: 10000 });
@@ -186,6 +214,7 @@ async function checkCaptions(page) {
 
 await suite("battle-versus", async check => {
   await check("naru-before-bench", async page => {
+    await trackCalls(page);
     await page.evaluate(async () => {
       const s = (await import("./js/core/state.js")).newGame();
       Object.assign(s, { day: 7, phase: "daily", slot: 2 });
@@ -200,9 +229,11 @@ await suite("battle-versus", async check => {
     await page.touchscreen.tap(100, 250);
     await page.locator(".bench").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru"]);
   }, short);
 
   await check("four-after-entrance", async page => {
+    await trackCalls(page);
     await page.evaluate(async () => {
       (await import("./js/core/state.js")).newGame();
       window.entranceDone = (await import("./js/chapters/tournament-entrance.js")).playEntrance(1);
@@ -215,6 +246,9 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".ent-card").count(), 0);
     await page.evaluate(() => window.entranceDone);
     assert.equal(await page.locator(".entrance").count(), 0);
+    assert.deepEqual(await page.evaluate(() => window.calls), [
+      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime",
+    ], "番号と選手名を順に読み、直後の四人VSでは繰り返さない");
   }, tall);
 
   await check("skip-title-before-lineup", async page => {

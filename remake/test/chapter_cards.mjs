@@ -20,7 +20,7 @@ for (const chapter of [4, 5]) {
   const context = vm.createContext({ console, location: { reload: () => calls.push("title-reload") } });
   const source = readFileSync(new URL(`../js/chapters/ch${chapter}.js`, import.meta.url), "utf8");
   const runner = new vm.SourceTextModule(source + `
-    export { card, renderComplete };
+    export { card, renderComplete, button };
     export function openForTest() { return session = { state, active: true }; }
   `, { context });
   await runner.link(async spec => {
@@ -87,8 +87,32 @@ for (const chapter of [4, 5]) {
   assert.equal(calls.at(-1).root.selector, "main.ch2-contest.chapter-clear");
   assert.equal(calls.at(-1).root.props.dataset.test, `ch${chapter}-complete`);
 
+  // 選択だけのカードは文と操作を直接渡す。順位表や章クリアは従来通りボタン自体を表示する。
+  context.document = { documentElement: { dataset: { vtOnly: "on" } } };
+  const active = runner.namespace.openForTest();
+  const action = runner.namespace.button(active, "続きを読む", "continue", () => calls.push("continue"), true);
+  runner.namespace.card(active, "scene", "行き先", "次の話を読む。", [action]);
+  const card = calls.at(-1).root;
+  assert.equal(card.props.dataset.verticalActions, "card");
+  assert.equal(card.children.length, 0);
+  assert.equal(card.verticalActions.title, "行き先");
+  assert.equal(card.verticalActions.lead, "次の話を読む。");
+  assert.deepEqual(plain(card.verticalActions.choices), [
+    { label: "続きを読む", test: `ch${chapter}-continue`, primary: true, disabled: false },
+  ]);
+  await card.verticalActions.choices[0].run();
+  assert.equal(calls.at(-1), "continue");
+  runner.namespace.openForTest();
+  calls.length = 0;
+  await action.run();
+  assert.equal(calls.length, 0, "古い行程は再実行しない");
+  if (chapter === 5) {
+    runner.namespace.card(active, "second-cup", "二台目", "票", [action]);
+    assert.equal(calls.at(-1).root.children.at(-1).children[0].props.dataset.test, "ch5-continue");
+  }
   // 第5章は初回スタッフロールの前後を両方確認する。盤の入口は標準の操作の後ろに並ぶ。
-  for (const pending of chapter === 4 ? [false] : [true, false]) {
+  for (const direct of [false, true]) for (const pending of chapter === 4 ? [false] : [true, false]) {
+    context.document.documentElement.dataset.vtOnly = direct ? "on" : "";
     calls.length = 0;
     creditsPending = pending;
     runner.namespace.renderComplete(runner.namespace.openForTest());

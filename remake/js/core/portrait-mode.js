@@ -1,8 +1,8 @@
-// #5186。通常起動は縦専用。故障時は ?verticalOnly=0 で同じセーブのまま
-// 従来の描画経路に戻せる。旧舞台を検証する専用サーバーでは明示指定で試す。
+// 本編は古い URL から開いても縦専用。横の部品を使えるのは回帰テスト用のサーバーだけ。
+// テスト側でも verticalOnly=1 なら本編と同じ経路を通す。
 export function usePortraitRenderer() {
-  const flag = new URLSearchParams(location.search).get("verticalOnly");
-  return flag === null ? !document.documentElement.hasAttribute("data-source-stage-fixture") : flag === "1";
+  return !document.documentElement.hasAttribute("data-source-stage-fixture")
+    || new URLSearchParams(location.search).get("verticalOnly") === "1";
 }
 
 // 縦の外枠が描画を担当する間、ゲーム側の層は状態・操作の受け渡し専用。

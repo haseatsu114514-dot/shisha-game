@@ -82,7 +82,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   const available = () => Math.max(0, spendableMoney(state) - Math.max(0, Number(spot.cost) || 0));
   const canPay = () => available() >= REVISIT_FEE;
   const shortage = async () => {
-    await modal({ signal, title: "プリクラは400円", body: `撮影に使えるお金が足りません（${available()}円）。店の利用料と帰りの運賃は別に残します。今日は撮影しません。`, options: [
+    await modal({ signal, title: "プリクラは400円", body: `店代と帰りの運賃を残すと、撮影に使えるのは${available()}円です。`, options: [
       { label: "戻る", value: true, test: "purikura-insufficient" },
     ] });
     return live();
@@ -93,8 +93,8 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
   // あげはとの2ショット・一人でも選べる（PFC19 オーナー「400円払うとあげはから居合わせた人で撮るよう…マッチしてくれる」）。
   // お金は写真を受け取った時に払う（途中でやめたら払わない）。
   const shoot = await modal({ signal, title: "プリクラ、撮っていく？",
-    renderDetails: () => participationTicket("ch2_ageha", "撮影の追加分", { fee: REVISIT_FEE }),
-    body: "落書き込み。シールを受け取る時に支払います。", options: [
+    renderDetails: () => participationTicket("ch2_ageha", "追加撮影", { fee: REVISIT_FEE }),
+    body: "落書き込み。シールを受け取る時に精算。", options: [
     { label: `撮る（${REVISIT_FEE}円）`, value: true, test: "purikura-shoot", primary: true },
     { label: "今日は撮らない", value: null, test: "purikura-skip" },
   ] });
@@ -105,7 +105,7 @@ async function revisitPurikura(background, spot, { live, read, stamp, signal, ex
     const guests = purikuraGuests(spot, extra);
     if (!await read(guests.length ? "remake_ch2_purikura_match" : "remake_ch2_purikura_choose")) return false;
     // ソロは、あげはから勧めない。はじめが言い出して驚かれる（2回目からは「ソロプリハマっちゃったんだね」と笑われる・PFC23）。
-    const partner = await modal({ signal, title: "誰と撮る？", body: guests.length ? "あげはのおすすめは、居合わせた知り合いとの2ショット。あげはとも撮れます。" : "あげはは、2ショットのつもりでいる。", options: [
+    const partner = await modal({ signal, title: "誰と撮る？", body: guests.length ? "あげはのおすすめは、知り合いとの2ショット。" : "あげはは、2ショットのつもりでいる。", options: [
       ...guests.map((person, i) => ({ label: `${person.name}と撮る`, value: person.id, test: `purikura-with-${person.id}`, primary: i === 0 })),
       { label: "あげはと撮る", value: "pair", test: "purikura-pair", primary: !guests.length },
       { label: "一人で撮りたい", value: "solo", test: "purikura-solo" },

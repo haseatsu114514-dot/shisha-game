@@ -53,16 +53,16 @@ const SQUARE_PINS = {
   // 柚ヶ谷。駅前からデッキでホールへ。駅前の通りに面した店と、裏道側から見える建物を区別する。
   widehanga: {
     station: [23, 20], ch2_c_station: [49, 26], ch2_tournament_hall: [80, 18],
-    ch2_aquarium: [16, 41], ch2_shop: [49.5, 49], ch2_ageha: [80, 40],
-    ch2_sento: [18, 65], ch2_kumicho: [83, 61], ch2_rei: [56, 74],
-    rojiura_cinema: [32.5, 80], trpg_bar: [85, 79], ch5_lab: [12, 78],
+    ch2_aquarium: [16, 41], ch2_shop: [50, 46], ch2_ageha: [81.5, 41],
+    ch2_sento: [18, 65], ch2_kumicho: [83, 61], ch2_rei: [57, 74],
+    rojiura_cinema: [32.5, 80], trpg_bar: [86.5, 80], ch5_lab: [12, 78],
   },
-  // 東京。mukai と奥の部屋は高架の南。配送便は駅前、空港への移動は池と弁天堂を避けて東側へ。
+  // 東京。mukai と奥の部屋・屋根裏は高架沿いの木造店。ジムは鉄橋の右の高架下、空港バスは橋の南の通り。
   tokyo: {
-    home: [10.5, 35], shop: [32, 31], enmaku: [24, 50], saku: [24, 50],
-    mukai: [11.5, 58], room: [34, 63], attic: [34, 63], volk: [67, 51], steve: [47.5, 57],
-    club: [35.5, 82], gym: [22, 72], park: [64, 77], shrine: [84, 81], kumogama: [75, 18],
-    ch5_to_dubai: [89, 55],
+    home: [10.5, 35], shop: [29, 30], enmaku: [31, 48], saku: [31, 48],
+    mukai: [9.5, 60], room: [20.5, 57], attic: [20.5, 57], volk: [62, 51], steve: [44, 54],
+    club: [31, 85], gym: [87.5, 35], park: [65, 78], shrine: [86, 81], kumogama: [75, 18],
+    ch5_to_dubai: [82, 54],
   },
   // ドバイ。屋敷の中庭と客間は左上、空港は東岸。砂漠へ向かう道は左下の橋を挟んだ両岸。
   dubai: {

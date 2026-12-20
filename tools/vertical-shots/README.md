@@ -97,16 +97,16 @@ node shoot_vertical.mjs ./before
 
 ### 横画面の描画を止めた版の検証（#5186）
 
-通常起動が移植後です。URL に `?verticalOnly=0` を付けて再読み込みすると同じセーブで従来の描画に切り替わります。
+通常起動は縦専用です。過去の URL に `?verticalOnly=0` が含まれていても横の部品は作りません。
 旧画面を検査する専用サーバー（`--test-source-stage`）は従来の描画が既定です。その場合は `?verticalOnly=1` で移植後を確認できます。
 
-移植前のコードを別ポートで起動する場合は下の before の URL をそのサーバーに変更します。撮影スクリプトは両方とも同じ版を使います。
+移植前のコードをポート 8123、移植後のコードをポート 8124 で起動します。撮影スクリプトは両方とも同じ版を使います。
 別途制作中のミニゲーム（41〜46）を除き、シーシャ作りと店番を含めて撮る例です。20 は持ち物の装備欄とハガル選びです。
 
 ```bash
 scenes=01,02,03,04,05,06,07,08,09,10,11,12,13,14,15,16,20,21,22,23,24,25,26,27,28,29,30,31,40,50,51,52
-node shoot_vertical.mjs ./before/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8123/remake/?verticalOnly=0'
-node shoot_vertical.mjs ./after/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8123/remake/'
+node shoot_vertical.mjs ./before/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8123/remake/'
+node shoot_vertical.mjs ./after/game --fixed-time --only "$scenes" --base 'http://127.0.0.1:8124/remake/'
 node compare_shots.mjs ./before/game ./after/game --out ./diff/game --exact
 ```
 

@@ -27,19 +27,24 @@ export const STOVE_ZOOM_SPOTS = {
 };
 const CARRIER_SPOTS = [[.52, .80], [.39, .73], [.64, .73], [.50, .64]];
 
-export function buildHeatView(types, { count = 3, compact = false } = {}) {
+// 位置と角度の抽選は取り頃の抽選より先。縦でも乱数の順序は変えない。
+export function stoveLayout(count) {
+  return coalSpots(count).map(([x, y, label]) => ({
+    left: x + (Math.random() - .5) * .036, top: y + (Math.random() - .5) * .024,
+    angle: (Math.random() - .5) * 5, label,
+  }));
+}
+
+export function buildHeatView(types, { count = 3, compact = false, layout = stoveLayout(count) } = {}) {
   const width = compact ? 420 : 600, coalWidth = compact ? 68 : 86;
   const stove = el("div.stove", { style: { width: width + "px" } }, [
     artImg("heat_stove.png", width, "stove-img"),
   ]);
-  const coals = coalSpots(count).map(([x, y, label], i) => {
-    // 開始時だけ小さく変化させる。基本の並び・名前・炭同士の操作間隔を保つ。
-    const left = x + (Math.random() - .5) * .036;
-    const top = y + (Math.random() - .5) * .024;
+  const coals = layout.map(({ left, top, angle, label }, i) => {
     const files = coalSpriteFiles(types[i]);
     const visual = el("div.coal-sprite", { style: {
       width: coalWidth + "px", height: artHeight(files.lit, coalWidth) + "px",
-      "--coal-angle": (Math.random() - .5) * 5 + "deg",
+      "--coal-angle": angle + "deg",
     } }, [
       artImg(files.cold, coalWidth, "c-cold"),
       artImg(files.lit, coalWidth, "c-red"),

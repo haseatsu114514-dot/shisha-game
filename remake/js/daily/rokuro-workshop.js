@@ -65,11 +65,11 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       const keepBest = keepsOlderPiece(owner, pending);
       const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}・評価${held.grade}` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
-        renderDetails: () => participationTicket("kumogama", "器の受け取り"),
-        body: `${TIER_LABEL[spec.tier]}で挽いた${spec.family === "phunnel" ? "ファンネル（保温系と好相性）" : "ストレート（直熱系と好相性）"}。焼き上がりは評価${pending.grade}。${pending.warped ? "口縁に少し歪みがある。" : ""}くせは「${spec.quirk}」。`
-          + (keepBest ? `手元の同じ形・系統の器（${heldLabel}）を残す。` : "今日からシーシャ作りに使える。"),
+        renderDetails: () => participationTicket("kumogama", "受け取り"),
+        body: `${TIER_LABEL[spec.tier]}・評価${pending.grade}。${spec.family === "phunnel" ? "保温系と好相性" : "直熱系向きのストレート"}。${pending.warped ? "縁に少し歪みあり。" : ""}特徴は「${spec.quirk}」。`
+          + (keepBest ? `手元の器（${heldLabel}）を残す。` : "今日から使える。"),
         options: [{ label: "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
-          { label: "受け取ってしまう", value: "store", test: "rokuro-store" },
+          { label: "受け取って保管", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });
       if (pick && current() && kilnPiece(owner) === pending && collectRokuro(owner, pick === "equip")) save();
       return false;
@@ -78,8 +78,8 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     const affordable = () => spendableMoney(owner) >= ROKURO_FEE;
     const playNow = await modal({ title: ROKURO_PLACE.label, signal: controller.signal,
       renderDetails: () => participationTicket("kumogama", "ろくろ体験", { fee: ROKURO_FEE, action: "昼1回" }),
-      body: "窯に入れる時に精算。途中でやめると消費なし。受け取りは翌日から無料。" + (affordable() ? "" : " 体験料が足りない。"),
-      options: [{ label: "ろくろでハガルを挽く", sub: "ファンネルかストレートを選ぶ", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
+      body: affordable() ? "窯入れで精算。中断は消費なし。翌日から無料で受け取れます。" : "体験料が足りません。",
+      options: [{ label: "ハガルを挽く", sub: "ファンネル／ストレート", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
         { label: "地図に戻る", value: false, test: "rokuro-back" }] });
     if (!playNow || !current() || !affordable()) return false;
     const before = currentBgm();

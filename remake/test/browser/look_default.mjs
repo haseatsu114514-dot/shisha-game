@@ -47,7 +47,7 @@ await suite("look-default", async (check) => {
   await check("automation-uses-portrait-even-with-legacy-urls", async (page) => {
     await asPlayer(page, { look: "classic", lookVersion: 3, bgmVolume: 0.2 });
     assert.equal(await page.evaluate(() => navigator.webdriver), true);
-    for (const query of ["?look=classic", "?look=neo"]) {
+    for (const query of ["?look=classic", "?look=neo", "?verticalOnly=0", "?look=neo&verticalOnly=false"]) {
       await page.goto(new URL(query, page.url()).href);
       await titleReady(page);
       const state = await look(page);

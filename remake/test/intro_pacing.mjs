@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { openPortraitCover, portraitCover } from "../js/core/portrait-cover.js";
 
 // Node の EventTarget にブラウザと同じ boolean の capture を渡せるようにする。
 class DomTarget extends EventTarget {
@@ -32,11 +33,14 @@ const state = { cycleId: "first", flags: {} };
 const context = vm.createContext({
   document: { createElement: () => new Node(), fonts: { load: async () => [] } },
   window,
+  matchMedia: () => ({ matches: false }),
   getComputedStyle: () => ({ backgroundColor: "#101820" }),
   ResizeObserver: class { observe() {} disconnect() {} },
 });
-let vertical = false;
+let vertical = false, direct = false;
 const sources = {
+  "../core/portrait-mode.js": { portraitOnly: () => direct },
+  "../core/portrait-cover.js": { openPortraitCover },
   "../core/portrait-resolver.js": { verticalPortraits: () => vertical },
   "../core/util.js": {
     el: () => new Node(),
@@ -69,10 +73,10 @@ const sources = {
     layoutIntro: () => true,
     animateIntro: () => { effects.push("animate"); return []; },
     exitIntro: () => { effects.push("exit"); return 400; },
-    flavorTag() {}, plainLine() {}, nameNode() {},
+    flavorTag() {}, plainLine() {}, nameNode() {}, nameParts() {},
     plainName: (name) => name,
     motionOf: () => "soft",
-    MOTIONS: { soft: { hold: 4000 } },
+    MOTIONS: { soft: { hold: 4000, out: 400 } },
   },
   "./intro-flavors.js": { introFlavor() {} },
   "./intro-graphic.js": { graphicIntro: () => ({ portrait: "graphic.webp" }) },
@@ -147,4 +151,23 @@ await check("sumi", {}, true, [600], ["none"]);
 vertical = true;
 state.cycleId = "vertical";
 await check("sumi", {}, false, [30, 4400, 400], ["none", "exit"]);
+// 縦専用の表示時間は、非描画の横の札で改行を検出しなかった時と同じ。
+direct = true;
+state.cycleId = "direct";
+for (const brief of [false, true]) {
+  waits.length = mounts.length = effects.length = 0;
+  inspectInput = () => {
+    const poster = portraitCover();
+    assert.equal(poster.id, "sumi");
+    assert.equal(poster.brief, brief);
+    assert.equal(!!poster.out, waits.at(-1) === 400);
+    assert.equal(keyDown("Enter"), !brief);
+  };
+  await playIntro("sumi");
+  assert.deepEqual(waits, brief ? [600] : [30, 4000, 400]);
+  assert.deepEqual(mounts, [], "横の札を作らない");
+  assert.deepEqual(effects, []);
+  assert.equal(portraitCover(), undefined);
+  assert.equal(keyDown("Enter"), false);
+}
 console.log("intro_pacing: OK");

@@ -1,13 +1,11 @@
 // 縦画面の作る場面: 炭焼き（試作の coal・VPL54・VPL55・VPL57・VPL65・VPL104）。上の絵＝トングを持つはじめ（コンロが点くと下から熱の明かり。
 // 取った炭はコンロから消え、判定の札が左上に出る）。下＝寄りで写したコンロ（ui-stove-zoom.webp）の上の炭。炭がフラッシュしたらタッチして取る。
-// 本編の runHeat（craft/heat.js。画面は heat_view.js の buildHeatView）の画面を読んで描く: 炭の数と焼け具合（本編の炭の各段階の透過度）、
-// 取り頃の光（.pikan）、取った炭（.picked と data-phase）、判定の文字・連続数・自動落下（炭ごとの dataset）、
-// 始まったか（.heat の aria-busy）。炭を押すと本編のその炭へ中継する（本編と同じく押した瞬間に取る）。焼ける速さ・取り頃・採点は本編のまま。
+// runHeat から炭の数・焼け具合・取り頃・取り出し操作を受け取る。判定と採点は本編に任せる。
 // チュートリアルの初回の説明（本編は炭を出す前に開く）の間は、説明が指すコンロの上に、一部に火が入った炭を見せる（押しても何も起きない）。
 // 初回の説明では、はじめの絵に続いてコンロ上の炭をひとつだけ光らせる。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { relayTap, cssUrl } from "../frame.js";
+import { makingArtwork } from "../../../core/making-art.js";
 import { HEAT_PICK_CUE, TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
@@ -27,8 +25,7 @@ export function coalLayers(type, live) {
   const layers = [el("i.vtc-c-seat")];
   for (const [target, file] of Object.entries(files)) {
     if (!live && !["cold", "lit", "hot"].includes(target)) continue;
-    const source = target === "lit" ? "red" : target;
-    const src = cssUrl(live?.querySelector(`.c-${source}`)?.style.backgroundImage) || MAKING + file.replace(/\.png$/, ".webp");
+    const src = (live && makingArtwork(file)?.url) || MAKING + file.replace(/\.png$/, ".webp");
     layers.push(el(`img.vtc-c-${target}`, { src, alt: "", draggable: "false" }));
   }
   return layers;
@@ -50,7 +47,7 @@ export function heatScene() {
 export const heatView = {
   id: "heat",
   step: "heat",
-  match: (panel) => !panel.firstElementChild || !!panel.querySelector(".heat .stove .coal"),
+  match: panel => !panel.firstElementChild,
   intro: true, // チュートリアルは炭を出す前に初回の説明を開く
   // 実演は開始前の仮の炭だけ。本番中に「？」を開いたら、その時の焼け具合を保つ。
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
@@ -61,15 +58,8 @@ export const heatView = {
     const { up, hero, judges, pic, stove, ctrl } = heatScene();
     up.append(risingSparks());
     const effects = heatEffects({ up, hero, stove, judges });
-    let panel = null, coals = [], raf = 0, liveList = [], sourceHeat = null, stoveOn = null;
+    let panel = null, coals = [], raf = 0, step = null, stoveOn = null;
     let session;
-    const refreshSources = () => {
-      liveList = [...(panel?.querySelectorAll(".heat .stove .coal") || [])];
-      sourceHeat = panel?.querySelector(".heat") || null;
-    };
-    const sourceObserver = new MutationObserver(changes => {
-      if (changes.some(({ target }) => target === panel || target.closest?.(".heat .stove"))) refreshSources();
-    });
     /**
      * 本編の炭の数に合わせて、コンロの上の炭を作る（炭の絵は本編の炭と同じ種類）。list の null は、本編が炭を出す前に見せる
      * 選んだ種類の一部に火が入った炭（押しても何も起きない）。
@@ -79,7 +69,7 @@ export const heatView = {
       const types = coalTypes(session || {}, list.length);
       coals = list.map((live, i) => {
         const [x, y] = spots[i] || spots.at(-1);
-        const button = el("button.vtc-coal", { type: "button", "aria-label": live?.getAttribute("aria-label") || `炭 ${i + 1}`,
+        const button = el("button.vtc-coal", { type: "button", "aria-label": live ? live.label + "の炭を取り出す" : `炭 ${i + 1}`,
           style: { left: `${x * 100}%`, top: `${y * 100}%` }, dataset: { i: String(i), shape: coalShape(types[i]), test: `vt-heat-coal-${i}` } }, [
           ...coalLayers(types[i], live), fireLayers(i),
         ]);
@@ -92,42 +82,42 @@ export const heatView = {
     }
     function pick(i) {
       const coal = coals[i];
-      if (!coal?.live || coal.taken || coal.live.disabled || !coal.live.isConnected || coal.live.closest("[inert]")) return;
-      relayTap(coal.live);
+      if (!coal?.live || coal.taken || !panel.isConnected || panel.craftStep !== step || panel.closest("[inert]")) return;
+      coal.live.take();
     }
     /** 毎フレーム: 本編の炭の焼け具合・光・取った炭を写す。 */
     function frame() {
       raf = requestAnimationFrame(frame);
-      const list = liveList;
-      if (!list.length) {
+      const list = step?.coals;
+      if (!list) {
         if (!coals.length) build(coalTypes(session || {}).map(() => null)); // 本編が炭を出す前（初回の説明の間）
         return;
       }
       if (list.length !== coals.length || list.some((live, i) => coals[i].live !== live)) build(list);
-      const on = sourceHeat?.getAttribute("aria-busy") === "false";
+      const on = step.burning;
       if (on !== stoveOn) { stove.classList.toggle("on", on); up.classList.toggle("on", on); stoveOn = on; }
       const picks = [];
       coals.forEach(coal => {
         const { live, button } = coal;
         if (coal.taken) return;
         for (const name of ["--red", "--hot", "--dust", "--ash", "--white"]) {
-          const opacity = live.style.getPropertyValue(name);
+          const opacity = live.colors[name] || "";
           if (button.style.getPropertyValue(name) !== opacity) button.style.setProperty(name, opacity);
         }
-        if (coal.phase !== live.dataset.phase) { coal.phase = live.dataset.phase; button.dataset.phase = coal.phase; }
-        const pikan = live.classList.contains("pikan");
+        if (coal.phase !== live.phase) { coal.phase = live.phase; button.dataset.phase = coal.phase; }
+        const pikan = live.pikan;
         if (coal.pikan !== pikan) {
           coal.pikan = pikan;
           button.classList.toggle("pikan", pikan);
           if (pikan) effects.flash(button);
         }
-        if (live.classList.contains("picked")) {
+        if (live.result) {
           coal.taken = true;
           picks.push(coal);
         }
       });
-      if (picks.length > 1) picks.sort((a, b) => Number(a.live.dataset.pickOrder) - Number(b.live.dataset.pickOrder));
-      for (const coal of picks) effects.take(coal);
+      if (picks.length > 1) picks.sort((a, b) => Number(a.live.result.pickOrder) - Number(b.live.result.pickOrder));
+      for (const coal of picks) effects.take(coal, panel);
     }
     raf = requestAnimationFrame(frame);
 
@@ -138,15 +128,11 @@ export const heatView = {
       thermo: () => null, // 試作の炭焼きは温度計を出さない（コンロとはじめを大きく）
       sync(livePanel, bench) {
         session = sessionAtBench(bench);
-        if (panel !== livePanel) {
-          sourceObserver.disconnect();
-          panel = livePanel;
-          if (panel) sourceObserver.observe(panel, { subtree: true, childList: true });
-          refreshSources();
-        }
-        for (const coal of coals) if (!coal.taken && coal.live) coal.button.disabled = !coal.live.isConnected || coal.live.disabled || !!coal.live.closest("[inert]");
+        panel = livePanel;
+        step = panel.craftStep;
+        for (const coal of coals) if (!coal.taken && coal.live) coal.button.disabled = !!panel.closest("[inert]");
       },
-      leave() { effects.dispose(); cancelAnimationFrame(raf); raf = 0; panel = null; sourceObserver.disconnect(); },
+      leave() { effects.dispose(); cancelAnimationFrame(raf); panel = null; step = null; },
     };
   },
 };

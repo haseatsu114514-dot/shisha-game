@@ -30,7 +30,7 @@ const test = name => `ch3-aftermath-${name}`;
 let session = null;
 const live = owner => session === owner && owner.active && owner.state === state;
 
-const { button, perform } = createChapterActions({ current: live, test, logName: "[ch3 aftermath]", renderError,
+const { button, perform } = createChapterActions({ card: true, current: live, test, logName: "[ch3 aftermath]", renderError,
   returnCurrent: true });
 
 const openMenu = createChapterMenu({

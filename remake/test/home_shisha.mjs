@@ -468,7 +468,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     homeShishaDialogue: home.homeShishaDialogue, tasteDistant: home.tasteDistant,
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
-    modal: opts => new Promise(resolve => pending.push({ ...opts, resolve })),
+    modal: opts => new Promise(resolve => pending.push({ ...opts, body: typeof opts.body === "function" ? opts.body() : opts.body, resolve })),
     save: () => { saves++; saveGame(); }, toast() {}, notifyMastery() {}, notifyPracticeLemon, goldenLabel, play: async () => ({}),
   });
   const text = node => typeof node === "string" ? node : [node?.text || "", ...(node?.children || []).map(text)].join(" ");

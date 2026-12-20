@@ -1,3 +1,4 @@
+import { portraitCover } from "../../core/portrait-cover.js";
 import { stageParked, RICH_DIALOG_BODY } from "../../core/portrait-mode.js";
 import { dialogueLog } from "../../vn/engine.js";
 import { limeCoachView } from "../../daily/phone.js";
@@ -7,7 +8,7 @@ import { limeCoachView } from "../../daily/phone.js";
 //   "cover" … 見るだけの覆い（場面転換・日付の札・章タイトル・詩・登場カットイン）。外枠のまま暗くして、
 //             見えている文字と絵だけを写す（vertical/cover.js）。pressable は、覆いがステージ中央でタップを受ける状態かどうか。
 //   "gap"   … 場面と場面のあいだの、何も出ていない短い間。外枠のまま少し待つ。
-//   "none"  … 未対応（シーシャ作り・大会・ミニゲームなど）。現行の画面をそのまま見せる（新版の縦持ちは回転案内）。
+//   "none"  … 専用画面・最前面の dialog などの追加判定を呼び出し側で行う。
 // MENU・LIME・小窓（設定・セーブ／ロード・セーブの引っ越し・規則の紙・確認）・会話の LOG・店・
 // LIME の初回の案内・章のクリアの画面は "scene"（name: "sheet"）として
 // 下画面や縦長のシート（vertical/sheet.js）へ写す。
@@ -57,6 +58,8 @@ export const isLoading = () => !!document.querySelector("#boot:not(.done), .load
 
 /** 場面内の素材待ち。表示の遅延中も作業台や舞台の aria-busy を見て判定する。 */
 export function scenePreparation() {
+  const preparation = portraitCover();
+  if (preparation?.kind === "loading") return preparation;
   const notice = document.querySelector("#fx > .vn-loading, #stage > .vn-loading, #screen > .bench:not(.done) > .craft-loading");
   if (notice || document.querySelector('#stage[aria-busy="true"], #screen > .bench:not(.done)[aria-busy="true"]')) {
     // map: 地図を開く前の待ち（daily/map.js の chooseSpot）。覆いは前の背景を出さない（VMC03）
@@ -146,15 +149,6 @@ function sheetKind(modal) {
   return box.querySelector(SHEET_BLOCKERS) ? "" : "modal";
 }
 
-/** 覆いの下の画面が、外枠に写せる種類か（会話・地図・タイトル・ボタンの画面・何も無い間）。 */
-function knownBase() {
-  const body = document.body;
-  if (body.classList.contains("in-vn") || body.classList.contains("vn-open")) return true;
-  const live = byId("screen")?.querySelector(":scope > :not(.done)");
-  if (!live || !live.childElementCount && !live.textContent.trim()) return true;
-  return live.matches(".map, .title, .sub-menu, section.shop-paper, .end-screen") || simpleCard(live);
-}
-
 /**
  * いまの状態。own は自分の外枠の要素（重なりの確認から除く）。
  * 第2〜5章の地図の案内の箱のボタン、場面カード、確かめの小窓も写せる場面として扱う（新版の縦持ち。LK13）。
@@ -193,6 +187,8 @@ export function detectState(own = [], vertical = document.documentElement.datase
   }
 
   // 覆い: 演出の層に何か出ている・煙や暗転で覆っている
+  const cover = vertical && portraitCover();
+  if (cover) return { kind: "cover", pressable: cover.kind === "beat" };
   const overlays = [...(byId("fx")?.children || [])].filter((node) => !node.matches(FX_HARMLESS));
   if (vertical) {
     const screen = byId("screen");
@@ -212,8 +208,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
   const wipe = byId("wipe");
   if (overlays.length || (wipe && !own.includes(wipe) && (wipe.classList.contains("black") || wipe.classList.contains("cover")))) {
     const layer = topLayer(stage, rect, 0.5, 0.5, own);
-    // base: 覆いの下が写せる場面（会話・地図・タイトル・ボタンの画面・空き）か。新版の縦持ちは、回転案内から外枠へ戻すかをこれで決める
-    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown", base: knownBase() };
+    return { kind: "cover", pressable: !rect ? overlays.length > 0 : layer === "fx" || layer === "wipe" || layer === "unknown" };
   }
 
   const vn = byId("vn"), screen = byId("screen");
@@ -236,7 +231,7 @@ export function detectState(own = [], vertical = document.documentElement.datase
       return { kind: "scene", name: "title" };
     }
     if (vertical && live?.verticalShop) return { kind: "scene", name: "sheet", variant: "shop" };
-    if (vertical && live?.dataset.verticalActions === "sub") return { kind: "scene", name: "menu" };
+    if (vertical && live?.verticalActions) return { kind: "scene", name: "menu", variant: live.dataset.verticalActions === "sub" ? "" : live.dataset.verticalActions };
     // 縦だけの時の「続きを読み込めませんでした」は、元の部品が無いので中身（verticalEnd）から縦のシートに描く（#5702）
     if (vertical && live?.matches(".end-screen") && live.verticalEnd) return { kind: "scene", name: "sheet", variant: "end" };
     // 縦の地図はピンも案内もデータで受け取る。空の枠だけでも表示できる。

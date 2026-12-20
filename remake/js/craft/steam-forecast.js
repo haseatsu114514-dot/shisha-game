@@ -44,6 +44,15 @@ const temperatureName = (temp, bands) => isIdealTemperature(temp, bands)
   : temp > bands.ideal[1] ? "熱い" : temp < .2 * bands.t ? "低温" : "ぬるい";
 
 export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
+  // 縦のタイマーは予測の幅と文だけを受け取る。目盛り・時計は縦画面側で組む。
+  const read = seconds => {
+    const selected = { ...cs, steamSeconds: seconds, zeroSteam: canZero && seconds === 0 };
+    const bounds = steamTemperatureRange(selected, seconds);
+    const bands = temperatureBands(cs);
+    const low = bounds && temperatureName(bounds.low, bands), high = bounds && temperatureName(bounds.high, bands);
+    return { selected, bounds, bands, text: !bounds ? "—" : low === high ? `${low}のあたり` : `${low}〜${high}` };
+  };
+  if (!thermometer) return { update: read };
   const rangeText = el("b.steam-forecast-value", { dataset: { test: "steam-forecast-text" } });
   const note = el("span.steam-forecast-note");
   const warning = el("span.steam-startup-warning", { role: "status", dataset: { test: "steam-startup-warning" } });
@@ -52,8 +61,9 @@ export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
     buildSteamWeather(cs), note, warning,
   ]);
   return { root, update(seconds) {
-    const selected = { ...cs, steamSeconds: seconds, zeroSteam: canZero && seconds === 0 };
-    const bounds = steamTemperatureRange(selected, seconds);
+    const reading = read(seconds);
+    const { selected, bounds } = reading;
+    rangeText.textContent = reading.text;
     thermometer.update(temperatureAfterSteam(selected, 0, cs.steamVariation ?? 0));
     const checkStartup = !!bounds || selected.zeroSteam;
     const start = checkStartup ? temperatureAfterSteam(selected, seconds, cs.steamPrediction ?? 0) : null;
@@ -63,16 +73,13 @@ export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
     thermometer.range(bounds);
     if (!bounds) {
       delete root.dataset.low; delete root.dataset.high;
-      rangeText.textContent = "—";
       note.textContent = "";
-      return;
+      return reading;
     }
-    const bands = temperatureBands(cs);
-    const low = temperatureName(bounds.low, bands), high = temperatureName(bounds.high, bands);
-    rangeText.textContent = low === high ? `${low}のあたり` : `${low}〜${high}`;
     root.dataset.low = String(bounds.low); root.dataset.high = String(bounds.high);
     note.textContent = steamClimate(cs.environment).rainy
       ? "雨で熱が入りにくい日。目安から前後する"
       : "気温や炭の状態で、目安から前後する";
+    return reading;
   } };
 }

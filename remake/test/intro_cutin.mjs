@@ -93,11 +93,11 @@ try {
   // 1a) 名前の書き方: 「漢字《よみ》」でふりがな、「｜」で範囲を明示、半角空白は苗字と名前のあいだの小さな空き
   const split = await page.evaluate(async () => {
     const { nameParts, plainName } = await import("./js/vn/intro-art.js");
-    const cases = ["洞吹《ほらふき》 陣《じん》", "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
+    const cases = [T.DB.characters.ayatori.intro_cutin.display_name, "神崎《かんざき》 竜二《りゅうじ》（組長《くみちょう》）", "｜†黒羅雨℃†《くらうど》", "茶《ちゃ》の店", "あげは"];
     return cases.map((text) => ({ parts: nameParts(text), plain: plainName(text) }));
   });
   assert.deepEqual(split, [
-    { parts: [{ text: "洞吹", ruby: "ほらふき" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "洞吹陣" },
+    { parts: [{ text: "洞吹", ruby: "ほらぶき" }, { gap: true }, { text: "陣", ruby: "じん" }], plain: "洞吹陣" },
     { parts: [{ text: "神崎", ruby: "かんざき" }, { gap: true }, { text: "竜二", ruby: "りゅうじ" }, { text: "（" }, { text: "組長", ruby: "くみちょう" }, { text: "）" }], plain: "神崎竜二（組長）" },
     { parts: [{ text: "†黒羅雨℃†", ruby: "くらうど" }], plain: "†黒羅雨℃†" },
     // ふりがなの無い漢字（店）は、かなと分けた別の部分になる（全ての漢字にふりがなが付いているかの確認に使う）

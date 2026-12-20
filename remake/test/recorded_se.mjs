@@ -322,6 +322,45 @@ for (const stale of ["stop", "late", "newer"]) {
 }
 console.log("PASS craft rank: all calls, prefetch, replacement, stop, mute, visibility and late loads");
 
+{
+  const { audio, config, sources, timers, requests } = await boot();
+  audio.unlockAudio({ warm: false });
+  config.seVolume = 0;
+  assert.equal(audio.createEntryCalls(["hajime"]), null);
+  assert.equal(requests.length, 0);
+  config.seVolume = .7;
+  const calls = audio.createEntryCalls(["ayatori"]);
+  await Promise.all([calls.ready, audio.loadSeBuffer("versus/calls/ayatori.mp3")]);
+  assert.equal(timers.size, 0, "both network timeouts cleared before testing the card timers");
+  calls.play(0, { isConnected: true });
+  timers.values().next().value();
+  assert.equal(sources[0].buffer.file, "entry-1.mp3");
+  calls.stop();
+  assert.equal(timers.size, 0, "skip cancels the pending name");
+  assert.equal(sources[0].stops.length, 1, "skip stops the number");
+  calls.play(0, { isConnected: false });
+  for (const fn of timers.values()) fn();
+  assert.equal(sources.length, 1, "no audio after leaving the card");
+  calls.stop();
+}
+
+{
+  const { audio, sources, config } = await boot();
+  audio.unlockAudio({ warm: false });
+  config.bgmVolume = 0;
+  const vs = audio.createVersusAudio(null, { rushOnly: true, duel: ["hajime", "shisha_9000"] });
+  await vs.ready;
+  vs.start();
+  vs.announce();
+  assert.deepEqual(sources.map(s => [s.buffer.file, s.startedAt]), [
+    ["hajime.mp3", 0], ["versus.mp3", 1], ["shisha_9000.mp3", 1.8],
+  ]);
+  vs.stop();
+  assert(sources.every(s => s.stops.length), "skip stops both playing and scheduled calls");
+  vs.announce();
+  assert.equal(sources.length, 3);
+}
+
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
 loaded.audio.preloadBubbling();

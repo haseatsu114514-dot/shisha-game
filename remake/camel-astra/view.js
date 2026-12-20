@@ -141,9 +141,9 @@ export const view = `
     <div class="card">${arch}
       <div class="kicker">HABIBA RACING CLUB</div>
       <h2>遊び方</h2>
-      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>ハビーバの背中の輪が重なる瞬間に１回タップ。加速してスタミナも回復！</div></div>
+      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪を見て１回タップ。加速してスタミナも回復！</div></div>
       <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速。スタミナが20を切る前に離そう。終盤は効果アップ！</div></div>
-      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>ムチで加速中に声掛けでPERFECTを出すと、さらに加速！ 競り勝つほど終盤に伸びる。</div></div>
+      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>ムチを押しながら声掛けでPERFECTなら超加速！ 競り勝つほど終盤に伸びる。</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>

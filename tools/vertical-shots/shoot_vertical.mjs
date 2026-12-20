@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { seedChapterTwoDelivery, seedChapterThree } from "../../remake/test/browser/look_chapter_seeds.mjs";
 
 // ---------------------------------------------------------------- 引数
 const args = process.argv.slice(2);
@@ -268,6 +269,44 @@ const SCENES = [
     await settle(page, 1800);
     await shoot("chapter1-title-call", "第1章の章題（煙がつなぐ街）");
   } },
+  { id: "05-chapter-two-title", title: "第2章の章題コール", run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.newGame(), { phase: "daily", chapter: 2, day: 15 });
+      const ui = await import("./js/core/ui.js");
+      document.body.dataset.screen = "none";
+      ui.clearScreen();
+      window.titleRun = ui.chapterTitle((await import("./js/core/chapter-title-art.js")).chapterTitleEntry(2));
+    });
+    await page.locator('.vt-ct:not([hidden])[data-chapter="2"] img.vt-ct-art').waitFor({ timeout: 20000 });
+    await settle(page, 1800);
+    await shoot("chapter2-title-call", "第2章の章題（才能の壁）");
+  } },
+  { id: "05-scene-cover", title: "地図を待つ一言と第2章の夜のつなぎ", run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const state = newGame();
+      Object.assign(state, { phase: "daily", chapter: 2, day: 17, slot: 1 });
+      state.flags._morning_17 = true;
+      const ui = await import("./js/core/ui.js");
+      document.body.dataset.screen = "none";
+      ui.clearScreen();
+      window.notice = ui.loadingNotice("マップを準備しています…", { test: "map-loading" });
+      window.notice.onShow();
+    });
+    await page.locator(".vt-cover-line", { hasText: "マップを準備しています" }).waitFor();
+    await settle(page);
+    await shoot("loading", "地図を準備中の表示");
+    await page.evaluate(async () => {
+      const { runDaily } = await import("./js/daily/calendar.js");
+      const { CH2_NIGHTS } = await import("./js/chapters/ch2-story-data.js");
+      window.notice.onHide();
+      const beat = CH2_NIGHTS.find(event => event.day === 3).beat;
+      window.dailyRun = runDaily({ untilDay: 28, nightEvents: {}, slotEvent: () => ({ beat, run: () => new Promise(() => {}) }) });
+    });
+    await page.locator(".vt-cover-line", { hasText: "KEMURIYA" }).waitFor();
+    await shoot("beat", "第2章の夜、なるの店へ向かう一行");
+  } },
   { id: "06-talk-and-cutin", title: "会話（地の文→登場カットイン→話者1人）・LOG", short: true, run: async (page, shoot) => {
     await manual(page);
     await page.evaluate(async () => {
@@ -442,16 +481,7 @@ const SCENES = [
     await choices.first().waitFor({ state: "hidden" });
   } },
   { id: "13-map-delivery", title: "第2章初日の配達の地図", short: true, run: async (page, shoot) => {
-    await arm(page);
-    await page.evaluate(async () => {
-      const s = (await import("./js/core/state.js")).newGame();
-      Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 0, money: 36000, weatherSeed: 7 });
-      Object.assign(s.flags, { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "map", titleSeen: true },
-        _vertical_map_tutorial_done: true, _award_tutorial: 4 });
-      (await import("./js/chapters/ch2-deliveries.js")).acceptChapterTwoDeliveries(s);
-      (await import("./js/chapters/ch1.js")).setupHooks();
-      void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
-    });
+    await seedChapterTwoDelivery(page);
     await waitScene(page, "map", 40000);
     await page.locator(".vt-dest-photo.ready").waitFor();
     await settle(page, 1200);
@@ -459,6 +489,29 @@ const SCENES = [
     await selectRow(page, "station");
     await settle(page);
     await shoot("return", "配達が残っている間の駅");
+  } },
+
+  { id: "13-map-stop", title: "第2章・配達済みの店頭", short: true, run: async (page, shoot) => {
+    await seedChapterTwoDelivery(page, "kumicho");
+    await waitScene(page, "map", 40000);
+    await selectRow(page, "ch2_kumicho");
+    await pressA(page);
+    await page.locator(t("vt-ch2-main-back-map")).waitFor();
+    await settle(page);
+    await shoot("stop", "店内をのぞく・地図へ戻る");
+    await page.locator(t("vt-ch2-main-back-map")).tap();
+    await waitScene(page, "map");
+  } },
+  { id: "13-chapter-card", title: "第3章・東京の行程", short: true, run: async (page, shoot) => {
+    await seedChapterThree(page, { cards: true });
+    await page.reload();
+    await page.locator(t("vt-ch3-map-open")).waitFor({ timeout: 40000 });
+    await settle(page);
+    await shoot("card", "東京の地図と行動を選ぶ");
+    await pressA(page);
+    await page.locator("dialog[open]").waitFor();
+    await page.keyboard.press("Escape");
+    await waitScene(page, "menu");
   } },
 
   // ===== LIME・MENU =====
@@ -499,6 +552,32 @@ const SCENES = [
       await settle(page);
       await shoot("menu-guest-book", "MENU → 常連図鑑");
     }
+  } },
+
+  { id: "15-portrait-overlays", title: "MENU から開く縦の画面", short: true, run: async (page, shoot) => {
+    await setupDaily(page);
+    await page.evaluate(async () => {
+      const { state } = await import("./js/core/state.js");
+      Object.assign(state.reel, { installed: true, introDone: true, settingGuideDone: true });
+    });
+    const tap = id => page.locator(t(id)).tap();
+    await tap("vt-chip-menu");
+    await waitScene(page, "sheet");
+    for (const [open, close, scene, label] of [
+      ["vt-chip-tab-awards", "awards-close", "gallery", "アワード"],
+      ["vt-chip-tab-reel", "reel-note-close", "reel", "スロノート"],
+      ["sheet-menu-floor-guest-book", "floor-guest-close", "gallery", "常連図鑑"],
+    ]) {
+      if (close === "floor-guest-close") await tap("vt-chip-tab-people");
+      await tap(open);
+      await page.locator(`#stage[data-portrait-scene="${scene}"] ${t(close)}`).waitFor();
+      await settle(page);
+      await shoot(open, label);
+      await tap(close);
+      await waitScene(page, "sheet");
+    }
+    await pressA(page);
+    await waitScene(page, "map");
   } },
 
   // ===== 心得の盤 =====
@@ -616,6 +695,39 @@ const SCENES = [
     await page.locator(t("sheet-shop-leave")).waitFor({ state: "detached" });
   } },
 
+  { id: "19-home", title: "寝る前の家シーシャ", short: true, run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, stamina: 100, weatherSeed: 1234,
+        flavorStock: { double_apple: 30, mint: 20, lemon: 18, lime: 12 },
+        coalStock: { flat_charcoal: 6 }, recipes: { sumi_basic: { day: 2 }, lime_second_puff: { day: 3 } } });
+      s.owned.push("home_rig_set");
+      (await import("./js/core/ui.js")).clearScreen();
+      void (await import("./js/daily/home-shisha.js")).runHomeShisha();
+    });
+    await waitScene(page, "home");
+    await settle(page);
+    await shoot("home-setup", "家シーシャの誘いと台");
+    await page.locator(t("vt-home-shisha-recipe")).tap();
+    await page.locator(t("vt-home-recipes")).waitFor();
+    await settle(page);
+    await shoot("home-recipes", "作れるレシピの一覧");
+    await page.locator(t("vt-home-recipe-sumi_basic")).tap();
+    await page.locator(t("vt-home-recipe-confirm-back")).waitFor();
+    await settle(page);
+    await shoot("home-confirm", "使う葉・残量と体調の確認");
+    await page.locator(t("vt-home-recipe-confirm-back")).tap();
+    await page.locator(t("vt-home-shisha-mix")).tap();
+    for (const id of ["double_apple", "double_apple", "mint"]) await page.locator(t("vt-home-leaf-" + id)).tap();
+    await page.locator(".vth-scale-digits", { hasText: "3.0g" }).waitFor();
+    await settle(page);
+    await shoot("home-mix", "2種類の葉と分量・割合");
+    await page.locator(t("vt-home-mix-cancel")).tap();
+    await page.locator(t("vt-home-shisha-skip")).tap();
+  } },
+
+
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
   // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。
   { id: "20-craft-setup", title: "シーシャ作り：装備の選択と比較", run: async (page, shoot) => {
@@ -642,10 +754,11 @@ const SCENES = [
   ...[
     { id: "21-craft-water", step: "water", label: "水入れ", module: "./js/craft/water-view.js", fn: "stepWater" },
     { id: "22-craft-mix", step: "mix", label: "配合", module: "./js/craft/steps.js", fn: "stepMix", short: true },
-    { id: "23-craft-pack", step: "pack", label: "詰め方", module: "./js/craft/steps.js", fn: "stepPack" },
-    { id: "24-craft-holes", step: "holes", label: "穴あけ", module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true } },
-    { id: "25-craft-heat", step: "heat", label: "炭焼き", module: "./js/craft/heat.js", fn: "runHeat" },
-    { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer" },
+    { id: "23-craft-pack", step: "pack", label: "詰め方", module: "./js/craft/steps.js", fn: "stepPack", short: true },
+    { id: "24-craft-holes", step: "holes", label: "穴あけ", module: "./js/craft/holes.js", fn: "runHoles", setup: { onboarding: true }, short: true },
+    { id: "25-craft-coal", step: "coal-count", label: "炭の置き方", module: "./js/craft/steps.js", fn: "stepPlace", mode: "home", short: true },
+    { id: "25-craft-heat", step: "heat", label: "炭焼き", module: "./js/craft/heat.js", fn: "runHeat", short: true },
+    { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer", short: true },
     { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 } },
     { id: "28-craft-pull", step: "pull", label: "吸い出し", module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } }, short: true },
     { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
@@ -667,6 +780,17 @@ const SCENES = [
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
   } })),
+  { id: "24-craft-holes-reuse", title: "シーシャ作り：前回の穴を開け直す", short: true, run: async (page, shoot) => {
+    const holes = Array.from({ length: 12 }, (_, k) => ({ k, a: k * Math.PI / 6, d: 0, size: k ? 1 : 1.7, kind: "perfect" }));
+    const foil = { templateId: "outer12", elapsed: 10, rings: [{ phase: 0, holes }] };
+    await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal",
+      setup: { foilOptIn: true, preparation: { previous: { foil } } } });
+    await page.locator(t("vt-hole-reuse")).tap();
+    await page.locator('.vtc-redo[data-live="hole-reuse-outer-0"]').tap();
+    await page.locator('.vtc-redo[aria-pressed="true"]').waitFor();
+    await settle(page);
+    await shoot("redo", "前回の穴を使い、外周の1穴だけ開け直す");
+  } },
   { id: "30-craft-result-holes", title: "シーシャ作り：工程の結果の札（穴あけ・自動で成功）", run: async (page, shoot) => {
     // 結果の札は自動運転だと120msで自動で閉じてしまうので、「次へ」ボタンを無効化して表示を保つ（中身は本物）
     await page.evaluate(() => {

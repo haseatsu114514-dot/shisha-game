@@ -6,24 +6,25 @@ import { rivalName, scenery } from "./art.js";
 import { icon } from "./icons.js";
 
 function hint(g) {
-  if (canRecover(g)) return "今だよ！ ブーストで立て直して！";
-  if (g.stats.recoveries && g.z < 950) return "立て直せたね！ そのまま滑ろう！";
+  if (canRecover(g)) return "今だよ！「復帰」を押して！";
+  if (g.stats.recoveries && g.z < 950) return "立て直せたね！ その調子！";
   if (g.airKind === "big") {
-    if (g.spinHold && g.air < .75) return "左右を離して着地の準備！";
+    if (g.spinHold && g.air < .75) return "指を離して着地の準備！";
     if (g.air < .55) return "輪が重なったら着地！";
-    return g.z < lesson.trick ? "右の輪が縮んだら着地だよ！" : "左右どちらかを押して回ってみて！";
+    if (g.z >= lesson.trick && !g.spinArmed && g.steer) return "いったん離してから\n左か右を長押し！";
+    return g.z < lesson.trick ? "右の輪が縮んだら着地だよ！" : "左か右を長押ししてみて！";
   }
   if (canJumpBig(g)) return "ここでジャンプ！";
-  if (g.z < lesson.rock) return "左右を長押しして、行きたい方へ体を傾けてみて！";
-  if (g.z < lesson.bump) return "右に岩があるよ。左によけるか、跳び越えて！";
-  if (g.z < lesson.firstBump) return "水色の台に近づくとボタンが光るよ。そこでジャンプ！";
-  if (g.z < lesson.trick) return "空中で「着地」を押すとすぐ降りるよ。輪が重なる瞬間を狙って！";
-  if (g.z < lesson.trickBump) return "台で跳んだら、左右を長押しで回転！ 着地の少し前に離してね。";
-  if (g.z < lesson.boost) return "着地や回転が決まるとゲージがたまるよ。";
-  if (g.z < lesson.recover) return "25%でブーストが使えるよ。岩を砕いてみて！";
-  if (g.z < 950) return "岩で転んでも、すぐブーストで立て直せるよ。25%未満でも0%じゃなければ全部使って復帰できるよ！";
-  if (g.z < 1230) return "左カーブ！ 左を少しずつ押すと、ゲージもたまるよ。";
-  if (g.z < 1380) return "稲妻でゲージが25%たまるよ。ブースト中は時間が延びるよ！";
+  if (g.z < lesson.rock) return "行きたい方を長押ししてみて！";
+  if (g.z < lesson.bump) return "右に岩！ 左によけるか跳んで！";
+  if (g.z < lesson.firstBump) return "水色の台でボタンが光るよ。\nそこでジャンプ！";
+  if (g.z < lesson.trick) return "「着地」ですぐ降りるよ。\n輪が重なる瞬間を狙って！";
+  if (g.z < lesson.trickBump) return "台で跳んで左か右を長押し！\n回ったら離してね。";
+  if (g.z < lesson.boost) return "着地や回転でゲージがたまるよ！";
+  if (g.z < lesson.recover) return "25%からブースト！\n岩を砕いてみて！";
+  if (g.z < 950) return "岩で転んだら即ブースト！\n25%未満でも残りがあれば復帰！";
+  if (g.z < 1230) return "左カーブ！ 左をこまめに押して\nゲージをためよう！";
+  if (g.z < 1380) return "稲妻で25%補給！\nブースト中なら時間が延びるよ！";
   return "ゴールまであと少し！";
 }
 

@@ -110,9 +110,9 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       <h1 class="logo"><img src="${art}logo.svg" alt="AXE RUSH"><span>斧投げ</span></h1>
     </div>
     <div class="menu">
-      <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ<small>SCORE ATTACK</small></span>${icon("arrow")}</button>
-      <button class="playbtn" data-mode="practice"><i></i><span>3投練習<small>PRACTICE</small></span>${icon("arrow")}</button>
-      <button class="playbtn" data-mode="versus"><i></i><span>対戦<small>VERSUS</small></span>${icon("arrow")}</button>
+      <button class="playbtn primary" data-mode="league"><i></i><span>10投チャレンジ${extra ? `<small>${DIVISIONS[preset.division].name}</small>` : ""}</span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="practice"><i></i><span>3投練習</span>${icon("arrow")}</button>
+      <button class="playbtn" data-mode="versus"><i></i><span>対戦</span>${icon("arrow")}</button>
       <button class="lesson" data-mode="lesson"><img src="${portrait("maki")}" alt="">マキの1投レッスン${icon("practice")}</button>
     </div>
   </section>`;
@@ -120,15 +120,12 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     // The cover keeps the whole upper screen; Maki guides the menu from a
     // slim band at its head instead of replacing the cover.
     game.querySelector(".menu").prepend(makiTitle());
-    if (extra) {
+    if (extra && preset.mode === "practice") {
       const league = game.querySelector("[data-mode=league]");
-      league.querySelector("small").textContent = DIVISIONS[preset.division].name;
-      if (preset.mode === "practice") {
-        const first = game.querySelector("[data-mode=practice]");
-        league.before(first);
-        league.classList.remove("primary");
-        first.classList.add("primary");
-      }
+      const first = game.querySelector("[data-mode=practice]");
+      league.before(first);
+      league.classList.remove("primary");
+      first.classList.add("primary");
     }
   }
   const memory = new Map();
@@ -340,7 +337,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       "青い的をタップ",
       `<div class="choices">${targets.join("")}</div>
       <p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b><br>
-      宣言した青以外は0点。${state.mustRow ? "追加分は反対の高さ限定。" : "当てた高さは両側とも閉鎖。"}</p>`,
+      ほかは0点。${state.mustRow ? "追加分は反対の高さだけ。" : "当てた段は左右とも閉鎖。"}</p>`,
       '<button class="action" data-kill="">宣言しない</button>'
     );
   }

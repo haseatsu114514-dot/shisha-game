@@ -9,6 +9,7 @@
   --dock-h: calc(64 * var(--u)); --tools-h: calc(52 * var(--u)); --q-hit: var(--tools-h); --q-font: calc(18 * var(--u));
   --shelf: calc(var(--pad) + var(--dock-h) + 5 * var(--u));
   --cream: #fff7e8f5; --shade: 0 4px 14px #1d100d40;
+  --tt-grain: radial-gradient(#71340c52 .06em, transparent .08em) 0 0 / .27em .27em;
   --tk-wash: #f1eafb; --tk-plum: #49315e; --tk-lilac: #d9c9f8;
   background: #362521; }
 #stage .tetsuko-time .tt-yard { inset: 0 0 var(--shelf); overflow: clip; touch-action: none; }
@@ -65,18 +66,31 @@
 .tt-title-btn { display: flex; align-items: center; justify-content: center; gap: calc(5 * var(--u)); box-sizing: border-box;
   min-height: min(8.2cqh, 50 * var(--u)); padding: 0; border-radius: calc(16 * var(--u)); border: 2px solid #ffefd17a;
   color: #502e1a; background: var(--cream); box-shadow: 0 5px #6a3e24, var(--shade); font: inherit; font-size: var(--fs); white-space: nowrap; cursor: pointer; }
-.tt-title-menu .tt-title-btn:first-child { position: relative; grid-column: 1 / -1; min-height: min(10cqh, 66 * var(--u)); font-size: calc(20 * var(--u)); letter-spacing: .06em;
-  background: linear-gradient(#ffe09a, #ffb34d); box-shadow: 0 7px #a44b1c, var(--shade); border-color: #ffefbe; }
-.tt-title-menu .tt-title-btn:first-child::before { content: ""; position: absolute; inset: calc(4 * var(--u));
-  border: 2px dashed #a85e27b8; border-radius: calc(12 * var(--u)); }
-.tt-title-menu .tt-title-btn:first-child::after { content: ""; position: absolute; right: 8%; width: .34em; height: .34em;
+/* 紙の札だけ傾ける。猫の足元と、押せる範囲は動かさない。 */
+.tt-title-menu .tt-title-btn, #stage .tt-pantry-actions button, #stage dialog[data-test="tetsuko-pause"] .btn {
+  position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; color: var(--tk-ink);
+}
+.tt-title-menu .tt-title-btn::before, #stage .tt-pantry-actions button::before, #stage dialog[data-test="tetsuko-pause"] .btn::before {
+  content: ""; position: absolute; inset: 0 .26em; z-index: -1; pointer-events: none; transform: skewX(-7deg);
+  border-radius: .7em .25em .7em .25em; border: .14em solid var(--tk-ink);
+  box-shadow: 0 .18em var(--tk-ink), inset 0 0 0 .11em var(--tk-cream), var(--shade);
+  background: var(--tag, var(--tk-cream-2));
+}
+.tt-title-menu .tt-title-btn:first-child, #stage .tt-pantry-actions button + button, #stage dialog[data-test="tetsuko-pause"] .btn.primary {
+  --tag: linear-gradient(111deg, transparent 6%, #ffdf90 6%, #ffc05a 81%, #ffac39 81% 83%, #ffd674 83% 85%, transparent 85%),
+    var(--tt-grain), var(--tk-tabby);
+}
+.tt-title-menu .tt-title-btn:first-child {
+  grid-column: 1 / -1; min-height: min(10cqh, 66 * var(--u)); font-size: calc(20 * var(--u)); letter-spacing: .06em;
+}
+.tt-title-menu .tt-title-btn:first-child::after { content: ""; position: absolute; right: 7%; width: .34em; height: .34em;
   border: solid currentColor; border-width: .13em .13em 0 0; rotate: 45deg; }
-.tt-title-menu .tt-title-btn:not(:first-child) { background: #fff3d9; border-color: #f6ce93; }
+.tt-title-btn:focus-visible { outline: .16em solid var(--tk-cream); outline-offset: .15em; }
 .tt-title-btn span { display: inline-flex; }
 .tt-title-btn:has(.tt-title-visitor) { display: grid; grid-template-columns: auto auto; align-content: center; row-gap: 0; }
 .tt-title-visitor { grid-column: 1 / -1; font-size: var(--fs); line-height: 1.25; font-weight: 700; letter-spacing: .02em; color: #71340c; }
 .tt-title-btn :is(.tt-ico, .tt-ico-art) { width: 1.38em; height: 1.38em; }
-.tt-title > .tt-title-btn { position: absolute; z-index: 3; top: calc(16 * var(--u)); right: calc(16 * var(--u)); min-height: calc(42 * var(--u)); padding-inline: calc(11 * var(--u));
+.tt-title > .tt-title-btn { position: absolute; z-index: 3; top: calc(16 * var(--u)); right: calc(16 * var(--u)); min-height: calc(44 * var(--u)); padding-inline: calc(11 * var(--u));
   font-size: var(--fs-sub); background: #2d1b18bf; color: #fff5e8; box-shadow: var(--shade); }
 .tt-title-btn:active { translate: 0 3px; }
 
@@ -484,12 +498,20 @@
 #stage .tetsuko-time .tt-help { display: flex; align-items: center; justify-content: center; left: var(--pad); right: var(--pad); top: var(--pad); bottom: var(--pad); }
 #stage .tetsuko-time .tt-help[hidden] { display: none; }
 #stage :where(.tetsuko-time) .tt-help-card { display: flex; flex-direction: column; max-height: 100%; box-sizing: border-box; }
-#stage :where(.tetsuko-time) .tt-help-head { flex-wrap: wrap; gap: calc(4 * var(--u)) calc(12 * var(--u)); margin-bottom: calc(8 * var(--u)); }
+#stage :where(.tetsuko-time) .tt-help-head {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  gap: calc(4 * var(--u)); margin-bottom: calc(10 * var(--u));
+}
 #stage :where(.tetsuko-time) .tt-help-head h3 { font-size: calc(17 * var(--u)); }
-#stage :where(.tetsuko-time) .tt-help-mood { font-size: var(--fs-sub); }
+#stage .tt-help-head h3, #stage dialog[data-test="tetsuko-pause"] h2 {
+  width: fit-content; padding: .22em .9em .25em; border: 0; color: var(--tk-cream); rotate: -2deg;
+  background: linear-gradient(109deg, var(--tk-tabby) 8%, var(--tk-ink) 8% 88%, transparent 88%), var(--tt-grain), var(--tk-tabby);
+  clip-path: polygon(5% 0, 100% 4%, 94% 100%, 0 95%);
+}
+#stage :where(.tetsuko-time) .tt-help-mood { grid-column: 1 / -1; font-size: var(--fs-sub); }
 /* 各行で道具の名前と使い方を一緒に読む。 */
 #stage :where(.tetsuko-time) .tt-help-group h4, #stage :where(.tetsuko-time) .tt-help-note { display: none; }
-#stage :where(.tetsuko-time) .tt-help-groups { grid-template-columns: minmax(0, 1fr); min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; gap: calc(14 * var(--u)); }
+#stage :where(.tetsuko-time) .tt-help-groups { grid-template-columns: minmax(0, 1fr); min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; gap: calc(14 * var(--u)); padding-inline-end: var(--pad); }
 #stage :where(.tetsuko-time) .tt-help-group:nth-child(2) { grid-row: auto; }
 #stage :where(.tetsuko-time) .tt-help-rows { gap: var(--pad); }
 #stage :where(.tetsuko-time) .tt-help-row { grid-template-columns: calc(34 * var(--u)) minmax(0, 1fr); column-gap: calc(8 * var(--u)); }
@@ -502,11 +524,11 @@
 /* ───────── 「帰る？」の札（共通の一時停止の札）: てつこの紙と茶トラの色に。画面の最前面に出るので、寸法は画面の px ───────── */
 #stage dialog[data-test="tetsuko-pause"] { min-width: min(280px, calc(var(--game-width) - 48px)); padding: 22px 22px 20px; border: 3px solid #3b2416; border-radius: 22px; background: #fff5e4; color: #3b2416; box-shadow: 0 6px 0 #3b2416, 0 16px 30px rgba(0, 0, 0, .45); }
 #stage dialog[data-test="tetsuko-pause"]::backdrop { background: rgba(28, 14, 6, .62); }
-#stage dialog[data-test="tetsuko-pause"] h2 { margin: 0 0 16px; font-size: 22px; font-weight: 900; letter-spacing: .08em; }
+#stage dialog[data-test="tetsuko-pause"] h2 { margin: 0 auto 16px; font-size: 22px; font-weight: 900; letter-spacing: .08em; }
 #stage dialog[data-test="tetsuko-pause"] .minigame-pause-actions { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
-#stage dialog[data-test="tetsuko-pause"] .btn { min-height: 56px; padding: 0 18px; border: 3px solid #3b2416; border-radius: 16px; background: #fff5e4; color: #3b2416; font-size: 18px; font-weight: 800; box-shadow: 0 4px 0 #3b2416; justify-content: center; }
-#stage dialog[data-test="tetsuko-pause"] .btn.primary { background: linear-gradient(180deg, #ffc57a, #f09a3e); color: #3b2416; }
-#stage dialog[data-test="tetsuko-pause"] .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #3b2416; }
+#stage dialog[data-test="tetsuko-pause"] .btn { min-height: 56px; padding: 0 18px; font-size: 18px; font-weight: 800; justify-content: center; }
+#stage dialog[data-test="tetsuko-pause"] .btn:active { transform: translateY(3px); }
+#stage dialog[data-test="tetsuko-pause"] .btn:focus-visible { outline: 3px solid var(--tk-door); outline-offset: 2px; }
 
 /* ───────── ごきげんとなかよし（2026-11-27・本編の §12）: 縦の寸法 ─────────
    上の札: ハートの隣に、なかよしの段（肉球と数字）。その下に、付き合ってくれる残りの回数（丸）。
@@ -567,6 +589,14 @@
   display: inline-flex; justify-content: center; align-items: center; box-sizing: border-box; min-height: calc(44 * var(--u));
   max-width: 100%; padding: calc(6 * var(--u)) calc(12 * var(--u)); line-height: 1.35; text-align: center;
   border: calc(1.5 * var(--u)) solid #856a9e; border-radius: calc(9 * var(--u)); background: var(--tk-wash); color: var(--tk-plum); box-shadow: none; }
+#stage .tetsuko-time .tt-help-head .btn.tt-help-replay {
+  grid-area: 1 / 2; display: inline-flex; flex-direction: row; gap: .25em; min-width: 0; white-space: nowrap;
+  padding-inline: .65em; font-size: var(--fs);
+}
+#stage .tetsuko-time .tt-help-card .btn.small {
+  border-color: var(--tk-ink-2); color: var(--tk-ink); background: var(--tk-cream-2); box-shadow: var(--tk-drop);
+}
+#stage .tetsuko-time .tt-help-card .btn.small:active { box-shadow: var(--tk-drop-low); }
 /* 「裏口の猫」が増えても見出しと肉球5個の間に押せる幅を確保する。 */
 #stage .tetsuko-time .tt-book-head:has(.tt-visitor-tab) { gap: calc(4 * var(--u)); padding-right: 4%; }
 /* 縦の手帳の左上はテープ、右上は肉球。ページ送りや「しぐさへ」がない時も同じ行を使う。 */

@@ -14,7 +14,7 @@ function liveMenu() {
   if (dialog) return { kind: "dialog", root: dialog, model: dialog.verticalActions };
   const live = document.querySelector("#screen > :not(.done)");
   if (!live) return null;
-  if (live.verticalActions) return { kind: "sub", root: live, model: live.verticalActions };
+  if (live.verticalActions) return { kind: live.dataset.verticalActions, root: live, model: live.verticalActions };
   if (live.matches(".sub-menu")) return { kind: "sub", root: live };
   if (live.matches("main.ch2-contest")) return { kind: "card", root: live };
   if (live.matches("main.ch2-stop")) return { kind: "stop", root: live };
@@ -113,16 +113,18 @@ export function createMenuScene(frame) {
       }
       sig = next;
       pick = Math.max(0, list.findIndex(usable));
-      // 本文のある通常の問いだけ。地図の仕事選び・専用カード・参加券・タイトル画面はそれぞれの組版を保つ。
+      // 参加票は本文と一緒に収める。地図の仕事選び・専用カード・タイトルはそれぞれの組版を保つ。
+      const detail = details?.();
+      const ticket = detail?.classList.contains("participation-ticket");
       const prompt = menu.kind === "dialog" && (words.lead || renderLead)
-        && !card && !details && document.body.dataset.screen !== "title";
-      if (prompt) frame.root.dataset.prompt = list.length === 2 ? "confirm" : "choice";
+        && !card && (!details || ticket) && document.body.dataset.screen !== "title";
+      if (prompt) frame.root.dataset.prompt = ticket ? "ticket" : list.length === 2 ? "confirm" : "choice";
       else delete frame.root.dataset.prompt;
       name.replaceChildren(el("b", { text: words.title }));
       name.hidden = !words.title;
       lead.replaceChildren(renderLead ? renderLead() : words.lead);
       if (prompt) lead.scrollTop = 0;
-      glass.replaceChildren(...(details ? [details(), lead] : [lead]));
+      glass.replaceChildren(...(detail ? [detail, lead] : [lead]));
       glass.hidden = !words.lead && !details && !renderLead;
       choices.replaceChildren(...list.map((button, index) => {
         const label = button.run ? button.label : textOf(button.querySelector("b")) || textOf(button);
@@ -153,8 +155,8 @@ export function createMenuScene(frame) {
     const hud = readHud();
     frame.setChips([
       back ? { id: "back", icon: "back", label: "もどる", name: back.label || textOf(back) } : null,
-      menu.kind === "sub" && shown(document.querySelector("#hud .hud-lime")) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
-      menu.kind === "sub" && shown(document.querySelector("#hud .hud-menu")) ? menuChip(hud) : null,
+      menu.kind === "sub" && (hud?.lime || shown(document.querySelector("#hud .hud-lime"))) ? { id: "lime", icon: "chat", label: "LIME", badge: hud?.unread || "" } : null,
+      menu.kind === "sub" && (hud?.menu || shown(document.querySelector("#hud .hud-menu"))) ? menuChip(hud) : null,
     ].filter(Boolean));
     const dirs = card ? ["left", "right", "up", "down"] : ["up", "down"];
     frame.setPad({ dirs: list.length > 1 ? dirs : [], a: { face: "ok", disabled: !usable(list[pick]) } });

@@ -10,7 +10,8 @@ export async function startFoil(page) {
 }
 
 export async function finishCountdown(page) {
-  const countdown = page.locator(".countdown");
+  const portrait = page.locator('[data-test="vt-craft-count"]:not([hidden])');
+  const countdown = await portrait.count() ? portrait : page.locator(".countdown");
   await countdown.waitFor();
   for (let i = 0; i < 30 && await countdown.textContent() !== "GO!"; i++) await page.clock.runFor(100);
   assert.equal(await countdown.textContent(), "GO!");

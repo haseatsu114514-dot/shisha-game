@@ -251,43 +251,57 @@ export function researchLines(research, mix = {}) {
   return [say(`（${names}。この組み合わせには、まだ先がありそうだ）`)];
 }
 
+/** 本編の舞台を使う検査用。縦だけの時はこの表を組まない。 */
+function mixTable(ids, mix, change) {
+  const totalLine = el("p.home-mix-total", { dataset: { test: "home-mix-total" } });
+  const rows = ids.map((id) => {
+    const g = el("b.home-mix-g", { text: "0g" });
+    const ratio = el("span.home-mix-ratio", { dataset: { test: `home-ratio-${id}` } });
+    const row = el("div.home-mix-row", { dataset: { flavor: id } }, [
+      el("span.home-mix-name", { text: `${leafName(id)}（残り${flavorStock(id)}g） ${masteryLabel(state, id, DB.flavorById)}` }),
+      el("button.fr-btn", { text: "−", "aria-label": `${leafName(id)}を1g減らす`, dataset: { test: `home-minus-${id}` }, onclick: () => change(id, -1) }),
+      g,
+      el("button.fr-btn", { text: "＋", "aria-label": `${leafName(id)}を1g足す`, dataset: { test: `home-plus-${id}` }, onclick: () => change(id, 1) }),
+      ratio,
+    ]);
+    return { id, g, ratio, row };
+  });
+  const body = el("div.home-mix", [el("p", { text: "自分の葉を1gずつ。合計12gで一服する。" }), ...rows.map((r) => r.row), totalLine]);
+  function redraw(total) {
+    const pct = mixPercents(mix);
+    for (const r of rows) { r.g.textContent = `${mix[r.id] || 0}g`; r.ratio.textContent = mix[r.id] ? `${pct[r.id]}%` : ""; }
+    totalLine.textContent = `合計 ${total}g ／ ${HOME_GRAMS}g`;
+    const ok = body.closest(".modal-box")?.querySelector('[data-test="home-mix-ok"]');
+    if (ok) ok.disabled = total !== HOME_GRAMS;
+  }
+  return { body, redraw };
+}
+
 /** 自分で配合する（合計12gちょうど）。決めたら mix、やめたら null */
 async function chooseMix() {
   const ids = ownedFlavorIds().filter((id) => flavorStock(id) > 0);
   const mix = {};
   const total = () => Object.values(mix).reduce((a, b) => a + b, 0);
-  const totalLine = el("p.home-mix-total", { dataset: { test: "home-mix-total" } });
-  const rows = ids.map((id) => {
-    const g = el("b.home-mix-g", { text: "0g" });
-    const ratio = el("span.home-mix-ratio", { dataset: { test: `home-ratio-${id}` } });
-    const change = (d) => {
-      const next = (mix[id] || 0) + d;
-      if (next < 0 || next > flavorStock(id) || (d > 0 && total() >= HOME_GRAMS)) return;
-      if (next) mix[id] = next; else delete mix[id];
-      redraw();
-    };
-    const row = el("div.home-mix-row", { dataset: { flavor: id } }, [
-      el("span.home-mix-name", { text: `${leafName(id)}（残り${flavorStock(id)}g） ${masteryLabel(state, id, DB.flavorById)}` }),
-      el("button.fr-btn", { text: "−", "aria-label": `${leafName(id)}を1g減らす`, dataset: { test: `home-minus-${id}` }, onclick: () => change(-1) }),
-      g,
-      el("button.fr-btn", { text: "＋", "aria-label": `${leafName(id)}を1g足す`, dataset: { test: `home-plus-${id}` }, onclick: () => change(1) }),
-      ratio,
-    ]);
-    return { id, g, ratio, row };
-  });
-  const redraw = () => {
-    const pct = mixPercents(mix); // 比率（#638）: グラムだけでなく今の割合も見せる
-    for (const r of rows) { r.g.textContent = `${mix[r.id] || 0}g`; r.ratio.textContent = mix[r.id] ? `${pct[r.id]}%` : ""; }
-    totalLine.textContent = `合計 ${total()}g ／ ${HOME_GRAMS}g`;
-    const ok = document.querySelector('[data-test="home-mix-ok"]');
-    if (ok) ok.disabled = total() !== HOME_GRAMS;
-  };
-  const body = el("div.home-mix", [el("p", { text: "自分の葉を1gずつ。合計12gで一服する。" }), ...rows.map((r) => r.row), totalLine]);
-  const picked = modal({ title: "家シーシャ", className: "home-shisha-dialog", body, options: [
-    { label: "これで吸う", value: true, primary: true, test: "home-mix-ok" },
-    { label: "やめる", value: false, test: "home-mix-cancel" },
-  ] });
-  redraw();
+  const ok = { label: "これで吸う", value: true, primary: true, test: "home-mix-ok" };
+  let table;
+  function refresh() {
+    ok.disabled = total() !== HOME_GRAMS;
+    table?.redraw(total());
+  }
+  function change(id, delta) {
+    const next = (mix[id] || 0) + delta;
+    if (next < 0 || next > flavorStock(id) || (delta > 0 && total() >= HOME_GRAMS)) return;
+    if (next) mix[id] = next; else delete mix[id];
+    refresh();
+  }
+  const picked = modal({ title: "家シーシャ", className: "home-shisha-dialog",
+    verticalSheet: { home: { mode: "mix", ids, mix, change } },
+    body: () => {
+      table = mixTable(ids, mix, change);
+      return table.body;
+    },
+    options: [ok, { label: "やめる", value: false, test: "home-mix-cancel" }] });
+  refresh();
   return (await picked) && total() === HOME_GRAMS ? { ...mix } : null;
 }
 
@@ -297,6 +311,7 @@ async function chooseRecipe(current) {
     .map((r) => ({ label: r.name, value: r.id, test: `home-recipe-${r.id}` }));
   if (!options.length) return null;
   const id = await modal({ title: "家シーシャ：レシピ帳から作る", className: "home-shisha-dialog", body: "自分の葉で作れるレシピ。使う葉と量はレシピどおり。",
+    verticalSheet: { home: { mode: "recipes" } },
     options: [...options, { label: "戻る", value: null, test: "home-recipe-back" }] });
   if (!id || !current()) return null;
   const recipe = DB.recipes.find((r) => r.id === id);
@@ -308,15 +323,17 @@ async function chooseRecipe(current) {
   const stock = Object.entries(mix).map(([id, g]) => ({ id, g, before: flavorStock(id) }));
   const before = state.stamina, after = staminaAfter(shishaStamina(state, HOME_STAMINA)), maximum = maxStamina({ forCondition: true });
   const condition = (n) => conditionForRatio(n / maximum).label;
-  const body = el("div", { dataset: { test: "home-recipe-confirm" } }, [
+  const conditionText = `${growthLesson(state, "M-B5") ? "肩の力を抜いて、体力を節約。" : "体力を使う。"}体調：${condition(before)} → ${condition(after)}`;
+  const body = () => el("div", { dataset: { test: "home-recipe-confirm" } }, [
     el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。炭は${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal())}個 → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個）。`, dataset: { test: "home-recipe-coals" } }),
     el("ul", stock.map(({ id, g, before }) => el("li", {
       text: `${DB.flavorById[id].short_name || DB.flavorById[id].name}：${g}g使用 → 残り${before - g}g`,
       dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
     }))),
-    el("p", { text: `${growthLesson(state, "M-B5") ? "肩の力を抜いて、体力を節約。" : "体力を使う。"}体調：${condition(before)} → ${condition(after)}`, dataset: { test: "home-recipe-condition" } }),
+    el("p", { text: conditionText, dataset: { test: "home-recipe-condition" } }),
   ]);
   const confirmed = await modal({ title: `家シーシャ：${recipe.name}`, className: "home-shisha-dialog", body,
+    verticalSheet: { home: { mode: "confirm", name: recipe.name, stock, conditionText } },
     options: [
       { label: "この葉で吸う", value: true, primary: true, test: "home-recipe-confirm-ok" },
       { label: "戻る", value: false, test: "home-recipe-confirm-back" },
@@ -381,17 +398,19 @@ export async function runHomeShisha({ eve = false } = {}) {
   while (!mix) {
     if (!current()) return false;
     const canRecipe = (DB.recipes || []).some((r) => state.recipes?.[r.id] && recipeMix(r));
-    const rigArt = homeRigFile(rig.id);
+    const cost = `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）${growthLesson(owner, "M-B5") ? "。肩の力を抜いて、体力を節約。" : "と体力を使う。"}`;
+    const rain = rainy ? "雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。" : "";
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
-      body: el("div.home-shisha-setup", [
-        rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
-        el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
-          el("small", { dataset: { test: "home-shisha-cost" },
-            text: `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）${growthLesson(owner, "M-B5") ? "。肩の力を抜いて、体力を節約。" : "と体力を使う。"}` }),
-          // 雨の夜（RNY02）: 湿気で熱が入りにくいが、作りパートで適温に仕上げれば熟練度が多めに育つ
-          rainy ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" },
-            text: "雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。" }) : null]),
-      ]),
+      verticalSheet: { home: { mode: "setup", name: rig.name, cost, rain } },
+      body: () => {
+        const rigArt = homeRigFile(rig.id);
+        return el("div.home-shisha-setup", [
+          rigArt ? el("img", { src: img("ui/scene_props/" + rigArt), alt: "" }) : null,
+          el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+            el("small", { dataset: { test: "home-shisha-cost" }, text: cost }),
+            rain ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" }, text: rain }) : null]),
+        ]);
+      },
       options: [
         { label: "葉を選んで作る（配合だけ）", value: "mix", primary: true, test: "home-shisha-mix" },
         { label: "葉を選んで作る（作りパートまで）", value: "craft", test: "home-shisha-craft" },

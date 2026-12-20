@@ -1,4 +1,4 @@
-import { portraitOnly } from "../core/portrait-mode.js";
+import { portraitOnly, mapPanel } from "../core/portrait-mode.js";
 import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 // 日常パートの常時表示（日付・時間帯・所持金・体力・スマホ・MENU）。
 // 「次の大会まで あと◯日」は左上カードに出さない（#3033・オーナー指示 2026-11-09。ラベルが印に
@@ -9,7 +9,7 @@ import { HOME_CITY_EN, currentCity } from "../core/city-locations.js";
 // 五角形のステータスボタンは廃止した（DUI05）。未使用の火種の印は MENU の右上に出す。
 import { el, yen, sleep } from "../core/util.js";
 import { layers, gainCard } from "../core/ui.js";
-import { on } from "../core/bus.js";
+import { on, emit } from "../core/bus.js";
 import { mountMotion } from "../core/motion-frame.js";
 import { SE } from "../core/audio.js";
 import { state } from "../core/state.js";
@@ -38,6 +38,13 @@ function staminaTrackWidth() {
 export const daysLeft = () => chapterDaysLeft(state);
 
 let dom = null;
+let portrait = null;
+const badgeNumber = n => n > 99 ? "99" : String(n || "");
+
+// 地図・行動選びが必要とする値と操作だけを渡す。配達初日の地図は専用の HUD を持つ。
+export function portraitHud() {
+  return portrait && layers.hud.classList.contains("show") ? portrait : null;
+}
 let handlers = { phone: null, menu: null };
 let recoveryTimer = null;
 let pendingRecovery = null;
@@ -96,13 +103,15 @@ function installMenuKey() {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key !== "m" && e.key !== "M")) return;
     if (e.target?.closest?.("input, select, textarea, [contenteditable]")) return;
     const body = document.body;
-    if (!dom || !layers.hud.classList.contains("show") || body.dataset.screen !== "map" || !document.querySelector("#screen .map:not(.done)")) return;
+    const map = document.querySelector("#screen .map:not(.done)");
+    if (!layers.hud.classList.contains("show") || body.dataset.screen !== "map" || !map) return;
     if (layers.modal.classList.contains("show") || body.classList.contains("vn-open") || body.classList.contains("in-vn")
       || document.querySelector(".phone-overlay") || layers.fx.querySelector(".gboard")) return;
+    const menu = mapPanel(map)?.hud?.menu ?? portraitHud()?.menu;
     const button = layers.hud.querySelector(".hud-menu");
-    if (!button) return;
+    if (!menu && !button) return;
     e.preventDefault();
-    if (portraitOnly()) useHudAction("menu"); else button.click();
+    if (menu) menu(); else button.click();
   });
 }
 
@@ -116,6 +125,31 @@ export function initHud(h) {
   pendingRecovery = null;
   handlers = { ...handlers, ...h };
   const direct = portraitOnly();
+  dom = null;
+  portrait = null;
+  recoveryObserver?.disconnect();
+  if (direct) {
+    layers.hud.replaceChildren();
+    portrait = { menu: () => useHudAction("menu"), lime: () => useHudAction("lime"), unread: "" };
+  } else mountHud();
+  busOffs.push(on("hud", updateHud));
+  busOffs.push(on("money", ({ delta }) => {
+    if (!delta) return;
+    // 所持金が動いたらコインの音（バイト代・手当・賞金・買い物・運賃など全部ここを通る）。
+    // 続けて動く時や、店の売り買いが自分でも SE.money を呼ぶ時は、音の側（audio.js の minGap）が1回にまとめる。
+    SE.money();
+    if (!dom) return;
+    const pop = el(`div.money-pop${delta < 0 ? ".minus" : ""}`, { text: `${delta > 0 ? "+" : "−"}${yen(Math.abs(delta))}` });
+    dom.moneyRow.append(pop);
+    setTimeout(() => pop.remove(), 1400);
+  }));
+  busOffs.push(on("level-up", (info) => announceGrowth("level", info)));
+  busOffs.push(on("hidane-gift", (gift) => announceGrowth("gift", gift)));
+  busOffs.push(on("awards-changed", () => { if (portrait || dom) updateAwardBadge(); }));
+  installMenuKey();
+}
+
+function mountHud() {
   dom = {
     area: el("div.dc-area", { text: HOME_CITY_EN }),
     dayLabel: el("span.dc-day-label", { text: "日付" }),
@@ -126,7 +160,7 @@ export function initHud(h) {
     // 所持金・大会まで・体力のラベルは文字を残し（読み上げ・説明用）、画面では ¥・🏆・♥ の印に置き換える（CSS・#2853）
     leftLabel: el("span.dc-label", { text: "次の大会まで" }),
     stamina: el("div.hud-stamina", [el("span.dc-label", { text: "体力" }), el("div.hud-stamina-meter", { style: { flex: `0 0 ${HUD_GAUGE_WIDTH}px` } }, [el("i.hud-bar", [el("span.gauge-track", [el("b")])])])]),
-    phone: el(direct ? "span.hud-lime" : "button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: direct ? null : () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
+    phone: el("button.hud-lime", { title: "LIME", "aria-label": "LIME", dataset: { test: "hud-phone" }, onclick: () => handlers.phone?.() }, [el("span", { text: "LIME" }), el("em.badge")]),
     // 経験値と次のレベルまで（SPEC 6.1a）。置き場所は情報カードの体力の下（REPORT P4・R5）
     exp: el("div.hud-exp", { hidden: true, dataset: { test: "hud-exp" } }, [
       el("span.hx-lv"), el("i.hud-bar.hx-bar", [el("b.hx-settled"), el("b.hx-today")]), el("small.hx-left"),
@@ -135,7 +169,7 @@ export function initHud(h) {
     hidane: el("em.hidane-badge", { hidden: true, dataset: { test: "hud-hidane" } }),
     // まだ受け取っていないアワードのご褒美の数。LIME の未読と同じ赤丸に数字（2026-12-04 オーナー「メニューに達成した数がlimeとかみたいに1とか2とか」）
     award: el("em.award-badge", { hidden: true, dataset: { test: "hud-award" } }),
-    menu: el(direct ? "span.hud-menu" : "button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: direct ? null : () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
+    menu: el("button.hud-menu", { title: "MENU（M）", "aria-label": "MENU", dataset: { test: "hud-menu" }, onclick: () => handlers.menu?.() }, [el("i"), el("span", { text: "MENU" })]),
   };
   dom.menu.append(dom.hidane, dom.award);
   const moneyRow = el("div.dc-row.money", { title: "所持金" }, [el("span.dc-label", { text: "所持金" }), dom.money]);
@@ -148,24 +182,8 @@ export function initHud(h) {
   ]);
   dom.moneyRow = moneyRow;
   layers.hud.replaceChildren(root);
-  recoveryObserver?.disconnect();
   recoveryObserver = new MutationObserver(scheduleRecovery);
   recoveryObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-screen"] });
-  busOffs.push(on("hud", updateHud));
-  busOffs.push(on("money", ({ delta }) => {
-    if (!delta) return;
-    // 所持金が動いたらコインの音（バイト代・手当・賞金・買い物・運賃など全部ここを通る）。
-    // 続けて動く時や、店の売り買いが自分でも SE.money を呼ぶ時は、音の側（audio.js の minGap）が1回にまとめる。
-    SE.money();
-    if (!dom || direct) return;
-    const pop = el(`div.money-pop${delta < 0 ? ".minus" : ""}`, { text: `${delta > 0 ? "+" : "−"}${yen(Math.abs(delta))}` });
-    dom.moneyRow.append(pop);
-    setTimeout(() => pop.remove(), 1400);
-  }));
-  busOffs.push(on("level-up", (info) => announceGrowth("level", info)));
-  busOffs.push(on("hidane-gift", (gift) => announceGrowth("gift", gift)));
-  busOffs.push(on("awards-changed", () => { if (dom) updateAwardBadge(); }));
-  installMenuKey();
 }
 
 /**
@@ -195,7 +213,7 @@ function updateGrowth() {
   const view = on ? growthView() : null; // HUD は見るだけ。成長データが無くても作らない
   const total = view ? hidaneTotal(view) : 0;
   dom.hidane.hidden = !(total > 0);
-  dom.hidane.textContent = total > 99 ? "99" : String(total || "");
+  dom.hidane.textContent = badgeNumber(total);
   dom.hidaneCount = total;
   updateAwardBadge();
   if (!on) return;
@@ -233,7 +251,21 @@ export async function keepDailyHud(task) {
 }
 
 export function updateHud() {
-  if (!dom || !state) return;
+  if (!state) return;
+  if (portrait) {
+    const view = growthEnabled() ? growthView() : null;
+    Object.assign(portrait, {
+      day: String(chapterDay(state)), night: state.slot >= 1,
+      money: Math.round(state.money).toLocaleString("ja-JP"),
+      hasStamina: true, stamina: Math.round(staminaRatio() * 100),
+      track: Math.round(staminaTrackWidth() / HUD_GAUGE_WIDTH * 1000) / 1000,
+      health: conditionForRatio(staminaRatio({ forCondition: true })).health,
+      hidane: badgeNumber(view ? hidaneTotal(view) : 0),
+    });
+    updateAwardBadge();
+    return;
+  }
+  if (!dom) return;
   // 今いる街（第2章・第5章は flags._ch2_region。第5章は東京にも泊まれる・#2033。第3章の東京も同じ印・VOL03）
   const { id: areaId, en: areaEn, name: areaName } = currentCity(state);
   dom.area.dataset.region = areaId;
@@ -292,8 +324,13 @@ export function updateHud() {
 /** MENU の赤丸（受け取っていないアワードのご褒美の数）と、MENU の名前（火種の数と合わせて読み上げる）。 */
 function updateAwardBadge() {
   const awards = unclaimedAwardCount();
+  if (portrait) {
+    portrait.awards = badgeNumber(awards);
+    emit("vertical-hud");
+    return;
+  }
   dom.award.hidden = !(awards > 0);
-  dom.award.textContent = awards > 99 ? "99" : String(awards || "");
+  dom.award.textContent = badgeNumber(awards);
   const extras = [awards > 0 ? `受け取れるアワード ${awards}` : "", dom.hidaneCount > 0 ? `未使用の火種 ${dom.hidaneCount}` : ""].filter(Boolean);
   dom.menu.title = ["MENU（M）", ...extras].join("・");
   dom.menu.setAttribute("aria-label", extras.length ? `MENU（${extras.join("・")}）` : "MENU");
@@ -303,13 +340,18 @@ let recoveryObserver = null;
 
 /** 未読件数を表示。従来の真偽値呼び出しにも互換対応する。 */
 export function setPhoneBadge(unread) {
-  if (!dom) return;
   const count = typeof unread === "number" ? unread : unread ? 1 : 0;
+  if (portrait) {
+    portrait.unread = badgeNumber(count);
+    emit("vertical-hud");
+    return;
+  }
+  if (!dom) return;
   const name = count ? `LIME（未読${count}件）` : "LIME";
   dom.phone.classList.toggle("has", count > 0);
   const badge = dom.phone.querySelector(".badge");
   badge.classList.toggle("single", count > 0 && count < 10);
-  badge.replaceChildren(el("b.badge-number", { text: count > 99 ? "99" : String(count || "") }));
+  badge.replaceChildren(el("b.badge-number", { text: badgeNumber(count) }));
   if (count > 99) badge.append(el("small.badge-plus", { text: "+" }));
   dom.phone.title = name;
   dom.phone.setAttribute("aria-label", name);
