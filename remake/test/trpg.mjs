@@ -762,10 +762,10 @@ test("a full session talks to the story's character, survives a twist and reads 
   }
 });
 
-test("role costumes: 147 outfits are keyed, and a built sheet resolves to that character's art", async () => {
+test("role costumes: 165 outfits are keyed, and a built sheet resolves to that character's art", async () => {
   const { COSTUME_KEYS, hasCostume, costumeUrl, costumeKey } = await import("../js/trpg/costumes.js");
   const retired = ["リラ", "りら", "かこ", "ナンディ", "チャド", "焚口ショウ", "mystery_girl", "カフカ", "lira", "kako", "nandi", "chad", "takiguchi", "kafka"];
-  assert.equal(COSTUME_KEYS.size, 147);
+  assert.equal(COSTUME_KEYS.size, 165);
   for (const key of COSTUME_KEYS) {
     const [scenarioId, characterId, roleId] = key.split("/");
     assert(scenarioId && characterId && roleId, key);
@@ -803,7 +803,7 @@ test("role costumes: 147 outfits are keyed, and a built sheet resolves to that c
   assert(hasCostume("mist-kingdom", "sai", "herald"));
   assert.match(costumeUrl("mist-kingdom", "sai", "herald"), /\/img\/ui\/trpg\/costumes\/mist-kingdom\/sai_herald\.webp$/);
   assert.match(costumeUrl("regular-harbor", "sai", "oru"), /\/img\/ui\/trpg\/costumes\/regular-harbor\/sai_oru\.webp$/);
-  // Regular tables restage ordinary-cup / thorn-princess, so those books' costumes resolve (荊姫の衣装は #5690 待ち).
+  // Regular tables restage ordinary-cup / thorn-princess, so those books' costumes resolve.
   assert(hasCostume("regular-harbor", "hajime", "sailor"));
   assert.match(costumeUrl("regular-harbor", "hajime", "sailor"), /\/img\/ui\/trpg\/costumes\/ordinary-cup\/hajime_sailor\.webp$/);
   // The two regulars wear their own versions of every role they can fill.
@@ -819,6 +819,31 @@ test("role costumes: 147 outfits are keyed, and a built sheet resolves to that c
   assert.equal(table.sheets.salaryman, undefined);
   const sai = mail.cast.find(c => c.id === "sai");
   assert.equal(sai?.part, "GM");
-  // 荊姫の汎用版（TSG38）: サイは従者ローランを演じる。衣装の絵は #5690 で用意する
+  // 荊姫の汎用版ではサイが従者ローランを演じる。
   assert.equal(sai?.costumeRole, "attendant");
+});
+
+test("Tsumugi and the sleeping castle cast have costumes for every role, including substitutes", async () => {
+  const { hasCostume } = await import("../js/trpg/costumes.js");
+  const { gmCostumeRole } = await import("../js/trpg/presentation.js");
+  for (const file of ["thorn_princess", "regular_mail", "ordinary", "shark", "apple_thief", "smoke_robot"]) {
+    const book = JSON.parse(await readFile(new URL("../../data/dialogue/trpg_" + file + ".json", import.meta.url), "utf8"));
+    const check = (id, role) => assert(hasCostume(book.id, id, role), [book.id, id, role].join("/"));
+    for (const seat of Object.values(book.companionBuilds)) {
+      for (const [player, options] of Object.entries(seat)) {
+        for (const role of options) check(player, role.id);
+      }
+    }
+    if (book.id !== "thorn-princess" && book.id !== "regular-mail") continue;
+    for (const pc of book.builder.archetypes) check("hajime", pc.id);
+    const gm = book.cast.find(actor => actor.part === "GM");
+    for (const name of [gm.costumeSpeaker, ...Object.keys(gm.extraCostumes)]) {
+      const line = book.dialogues.flatMap(d => d.lines).find(l => l.role === name + "／物語");
+      assert(line, name);
+      check(gm.id, gmCostumeRole(line, gm));
+    }
+    assert(!book.dialogues.some(d => d.lines.some(l => l.speaker === "tsumugi" && l.face === "bow")));
+  }
+  assert(!hasCostume("ordinary-cup", "tsumugi", "leaf"));
+  assert(!hasCostume("smoke-robot", "tsumugi", "konoha"));
 });
