@@ -167,8 +167,9 @@ await suite("mix-temperature", async check => {
 
       // The real timer, forecast and steam path retain exactly the selected preview.
       await page.evaluate(() => {
-        // 10分の蒸らしでミントの虹に近づくよう、暖かい日とふんわり詰めで検証する。
-        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1 },
+        // AH の高温寄り補正込みで、キープ2回で最適帯に残る熱の通りやすい一台を使う。
+        // 実際の蒸らしの揺らぎ（0.92〜1.08）の範囲内で固定する。
+        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1.08 },
           environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "fluffy",
           equip: { ...QA.cs.equip, charcoal: "cube_charcoal" },
           coalTypes: Array(4).fill("cube_charcoal"),
@@ -192,6 +193,7 @@ await suite("mix-temperature", async check => {
       const steam = await page.evaluate(() => ({ actual: QA.cs.steam.temp,
         expected: QA.conditions.temperatureAfterSteam(QA.cs, QA.cs.steamSeconds, QA.cs.steamVariation) }));
       near(steam.actual, steam.expected); assert(steam.actual > .59 && steam.actual < .708);
+      assert(await page.evaluate(() => QA.conditions.isOptimalTemperature(QA.cs.steam.temp, QA.conditions.temperatureBands(QA.cs))));
       await page.evaluate(() => { QA.session.craftTest.auto = null; QA.run = QA.pull.runPull(QA.cs); });
       await page.locator('[data-test="pull-stop"]:enabled').waitFor(); await expectBands(page, preview.t);
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
@@ -283,7 +285,7 @@ await suite("mix-temperature", async check => {
       fs.writeFileSync(path.join(shots, `thermal-comparison-${name}.json`), JSON.stringify({
         initialTemperature: .64, totalGrams: 12, steamSeconds: 300, pulls: 2, rows,
       }, null, 2) + "\n");
-      // Reuse live meters. Same-t maker and equipment edits must move the endpoints without moving center.
+      // 銘柄を替えると中心も変わる。炭だけの変更では端だけが動く。
       const changed = await page.evaluate(() => {
         QA.cs.mix = { double_apple: 12 };
         const meter = QA.thermometer.buildThermometer({ cs: QA.cs });
@@ -294,8 +296,10 @@ await suite("mix-temperature", async check => {
         QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
         return [a, b, c];
       });
+      near(changed[0].center, .605);
+      near(changed[1].center, .595);
+      near(changed[2].center, .595);
       for (const row of changed) {
-        near(row.center, .595);
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
       assert.notEqual(changed[0].meter.idealLow, changed[1].meter.idealLow);
@@ -398,18 +402,24 @@ await suite("mix-temperature", async check => {
       const switchedGauge = thermometer.buildMixTemperatureGauge(switched);
       session.stepPanel("pull", "味の作り分け").append(switchedMeter.root, switchedGauge.root);
       const modes = [];
-      for (const id of ["orange", "double_apple", "orange"]) {
-        switched.mix = { [id]: 12 };
-        const bands = conditions.temperatureBands(switched);
-        switchedMeter.update(bands.center); switchedGauge.updateBands();
-        modes.push({ id, center: bands.center, width: bands.totalWidthScale,
-          mode: switchedMeter.root.dataset.expressionMode,
-          centerHidden: switchedMeter.root.querySelector(".thermo-optimal").hidden,
-          horizontalCenterHidden: switchedGauge.root.querySelector(".mix-thermal-optimal").hidden,
-          optimal: switchedMeter.root.classList.contains("optimal"),
-          text: switchedMeter.root.getAttribute("aria-valuetext"),
-          lowScore: conditions.pullResult(bands.ideal[0], 2, 0, bands).score,
-          highScore: conditions.pullResult(bands.ideal[1], 2, 0, bands).score });
+      const original = DB.flavorById.orange;
+      try {
+        // 銘柄によって幅が違うため、温度と幅を揃えて表情だけを切り替える。
+        for (const expression of [undefined, DB.flavorById.double_apple.thermal_expression, undefined]) {
+          DB.flavorById.orange = { ...original, thermal_expression: expression };
+          const bands = conditions.temperatureBands(switched);
+          switchedMeter.update(bands.center); switchedGauge.updateBands();
+          modes.push({ center: bands.center, width: bands.totalWidthScale,
+            mode: switchedMeter.root.dataset.expressionMode,
+            centerHidden: switchedMeter.root.querySelector(".thermo-optimal").hidden,
+            horizontalCenterHidden: switchedGauge.root.querySelector(".mix-thermal-optimal").hidden,
+            optimal: switchedMeter.root.classList.contains("optimal"),
+            text: switchedMeter.root.getAttribute("aria-valuetext"),
+            lowScore: conditions.pullResult(bands.ideal[0], 2, 0, bands).score,
+            highScore: conditions.pullResult(bands.ideal[1], 2, 0, bands).score });
+        }
+      } finally {
+        DB.flavorById.orange = original;
       }
       const a = session.newSession("drill"), b = session.newSession("drill");
       a.mix = { mint: 12 }; b.mix = { vanilla: 12 };
@@ -442,7 +452,7 @@ await suite("mix-temperature", async check => {
     }
     assert(results.rows.length >= 1152); assert(results.isolated);
     assert.deepEqual(results.modes.map(m => m.mode), ["focused", "broad", "focused"]);
-    // 作り分ける葉の配合（double_apple）でも虹は出る。中央に立つ温度は虹の中。
+    // 作り分ける葉の配合でも虹は出る。中央に立つ温度は虹の中。
     assert.deepEqual(results.modes.map(m => m.centerHidden), [false, false, false]);
     assert.deepEqual(results.modes.map(m => m.horizontalCenterHidden), [false, false, false]);
     assert.deepEqual(results.modes.map(m => m.optimal), [true, true, true]);

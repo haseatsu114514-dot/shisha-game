@@ -433,7 +433,11 @@ await suite("growth-levelup", async (runCheck) => {
         const core=await import("./js/core/state.js"),growth=await import("./js/core/growth.js"),{NODES}=await import("./js/core/growth-board-layout.js");
         core.newGame();growth.setGrowthPreview(true);growth.ensureGrowth().nodes=enabled?NODES.filter(n=>["insurance","omen"].includes(n.feature)).map(n=>n.id):[];
         const session=await import("./js/craft/session.js");session.craftTest.auto="bad";Math.random=()=>.5;
-        window.insuranceCs=session.newSession("tournament");insuranceCs.steam={score:80,temp:.5};insuranceCs.leaf={hp:1,max:5,burn:0,dmg:10,steps:10};session.openBench(insuranceCs);
+        const {applyLeafDamage}=await import("./js/craft/flavor-life.js");
+        window.insuranceCs=session.newSession("tournament");insuranceCs.steam={score:80,temp:.5};
+        // 4口目の吸いすぎで最後の赤い葉がなくなるところから始める。
+        applyLeafDamage(insuranceCs.leaf,insuranceCs.leaf.capacity-.5);
+        session.openBench(insuranceCs);
         window.insuranceRun=(await import("./js/craft/pull.js")).runPull(insuranceCs);
       },enabled);
       await page.locator(t("pull-stop")).waitFor();assert.equal(await page.locator(t("pull-omen")).count(),enabled?1:0);
