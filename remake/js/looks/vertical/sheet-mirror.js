@@ -567,6 +567,8 @@ export function createSheetMirror(shell) {
         refresh.push(() => { const now = value(); if (now !== last) { last = now; apply(now); } });
       };
       const treeNode = (item) => {
+        // 売り場の明細は、タブの操作も持つ縦の部品をそのまま置く。
+        if (item instanceof Node) return item;
         if (typeof item === "string") return document.createTextNode(clean(item));
         const cls = String(item.cls || "").split(/[ .]/).filter(Boolean).map((name) => ` s-${name}`).join("");
         const attrs = { ...sheetTest(item.test), ...(item.role ? { role: item.role } : {}) };

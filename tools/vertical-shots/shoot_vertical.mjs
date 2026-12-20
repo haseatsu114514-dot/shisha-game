@@ -508,6 +508,26 @@ const SCENES = [
       }, chapter);
       await page.locator(t("sheet-shop-tab-kuji")).tap();
       const help = page.locator(t("sheet-kuji-help"));
+      const grade = chapter === 5 ? "g20000" : "g1000";
+      // 台が上下する途中や商品絵を読み込んでいる途中を撮らない。
+      await page.locator(".vt-sheet-pane .s-kuji-row").evaluate(async row => {
+        await Promise.all([...row.querySelectorAll("img")].map(img => img.decode()));
+        for (const anim of row.getAnimations({ subtree: true })) {
+          anim.pause();
+          anim.currentTime = 0;
+        }
+      });
+      await settle(page);
+      await shoot("counter", "くじ売り場");
+      await page.locator(t(`sheet-kuji-${grade}-lineup-A`)).tap();
+      const back = page.locator(t("sheet-kuji-lineup-close"));
+      await back.waitFor();
+      await settle(page);
+      await shoot("a-prizes", "A賞の明細");
+      await page.locator(t("sheet-kuji-catalog-B")).tap();
+      await settle(page);
+      await shoot("b-prizes", "B賞に切り替えた明細");
+      await back.tap();
       await help.tap();
       const close = page.locator(t("sheet-kuji-help-close"));
       await close.waitFor();
