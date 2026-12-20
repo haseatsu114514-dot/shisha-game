@@ -1,7 +1,7 @@
 """リメイク版の本文フォント（Noto Sans JP）を、ゲームで使う文字に絞って woff2 にする。
 
 使い方:
-    pip install fonttools brotli
+    pip install fonttools brotli uharfbuzz
     python3 remake/tools/build_font.py <元フォントのあるフォルダ>
       （フォルダに NotoSansJP[wght].ttf（可変フォント）と、補完用の
         ZenKakuGothicNew-Bold.ttf を置く。
@@ -96,8 +96,7 @@ def main():
         if shipped.exists():
             base_unicodes |= set(TTFont(str(shipped)).getBestCmap())
             break
-    if (OUT / "supplement-ranges.txt").exists():
-        (OUT / "supplement-ranges.txt").unlink()
+    ranges = []
     tmp = OUT / ".build_font_tmp"
     tmp.mkdir(exist_ok=True)
     try:
@@ -125,13 +124,12 @@ def main():
                 supp_dst = OUT / f"NotoSansJP-Supp-{name}.woff2"
                 subset_font(donor_path, missing, supp_dst)
                 rng = ",".join(f"U+{c:04X}" for c in missing)
-                (OUT / "supplement-ranges.txt").write_text(
-                    (OUT / "supplement-ranges.txt").read_text(encoding="utf-8") if (OUT / "supplement-ranges.txt").exists() else ""
-                    + f"{name}: {rng}\n", encoding="utf-8")
+                ranges.append(f"{name}: {rng}\n")
             nowhere = [c for c in sorted(base_unicodes) if c not in cmap and c not in donor_cmap]
             print(f"{dst.relative_to(ROOT)}: {dst.stat().st_size // 1024} KB"
                   f"（補完 {len(missing)} 字 / どちらにも無い {len(nowhere)} 字"
                   + (": " + ",".join(f"U+{c:04X}" for c in nowhere[:20]) if nowhere else "") + "）")
+        (OUT / "supplement-ranges.txt").write_text("".join(ranges), encoding="utf-8")
     finally:
         for p in tmp.iterdir():
             p.unlink()

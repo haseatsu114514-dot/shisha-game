@@ -4124,11 +4124,11 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 /* 招待中の一人を大きく見せ、最後に選ぶ二つの操作を同じ高さに並べる。 */
 #stage .trpg-club-dialog { grid-template-columns: minmax(0, 1fr); padding: 24px; }
 #stage .trpg-club-dialog-card { width: 100%; max-height: 100%; overflow-y: auto; padding: 30px; border-radius: 22px; }
-#stage .trpg-club-dialog :is(.trpg-kicker, small) { font-size: var(--cafe-copy); }
+#stage .trpg-club-dialog :is(.trpg-kicker, small) { font-size: var(--cafe-copy); font-weight: 700; letter-spacing: .02em; }
 #stage .trpg-club-dialog h2 { font-size: 36px; }
 #stage .trpg-club-conversation { flex-direction: column; gap: 16px; }
 #stage .trpg-club-conversation > div:last-child { width: 100%; }
-#stage .trpg-club-conversation p { font-size: 30px; line-height: 1.55; min-height: 3.1em; text-wrap: balance; }
+#stage .trpg-club-conversation p { font-size: 30px; font-weight: 700; line-height: 1.55; min-height: 3.1em; text-wrap: balance; }
 #stage .trpg-club-portrait {
   width: min(100%, 460px);
   height: clamp(260px, calc(var(--stage-h) * .36), 490px);
@@ -5158,8 +5158,8 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   color: #fff0d2;
   text-shadow: 0 2px 8px #071719;
 }
-.trpg-picturebook-title { font-size: 22px; font-weight: 600; letter-spacing: .06em; }
-.trpg-picturebook-number { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.trpg-picturebook-title { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.trpg-picturebook-number { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .trpg-picturebook-tools, .trpg-picturebook-nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .trpg-picturebook-caption {
   position: absolute;
@@ -5178,8 +5178,8 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   color: #263331;
 }
 .trpg-picturebook:not([data-page]) .trpg-picturebook-caption { visibility: hidden; }
-.trpg-picturebook-text { margin: 0; font-size: 26px; line-height: 1.65; letter-spacing: .03em; overflow-wrap: anywhere; }
-.trpg-picturebook .trpg-button { min-height: 50px; padding: 8px 17px; font-size: 18px; white-space: nowrap; }
+.trpg-picturebook-text { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.65; letter-spacing: .02em; overflow-wrap: anywhere; }
+.trpg-picturebook .trpg-button { min-height: 50px; padding: 8px 17px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .trpg-picturebook .trpg-picturebook-close { width: 50px; padding: 0; font-size: 25px; }
 @keyframes trpg-picturebook-appear { from { opacity: .65; } }
 @media (prefers-reduced-motion: no-preference) {

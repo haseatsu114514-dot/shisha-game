@@ -863,6 +863,11 @@ try {
       buttons.map(button => button.dataset.test)), books.map(id => "trpg-picturebook-" + id));
     assert.deepEqual(await page.evaluate(() => performance.getEntriesByType("resource")
       .filter(entry => new URL(entry.name).pathname.includes("/picturebook/")).map(entry => entry.name)), []);
+    // CSS の太さが同じでも、未収録の「茨」「荊」だけ端末の細字になった。実際に描いた書体を見る。
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument", { depth: 1 });
     for (const id of books) {
       const opener = "trpg-picturebook-" + id;
       await hit(page, `[data-test="${opener}"]`);
@@ -870,6 +875,12 @@ try {
       assert.equal(await number.textContent(), "1/4", id);
       assert(await overlay.locator(`.trpg-picturebook-image[src*="/picturebook/${id}/"]`).isVisible(), id);
       assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "picturebook", id);
+      await page.evaluate(() => document.fonts.ready);
+      for (const selector of [".trpg-picturebook-title", ".trpg-picturebook-text"]) {
+        const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+        const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+        assert(fonts.length && fonts.every(f => f.isCustomFont), id + " " + selector + " " + JSON.stringify(fonts));
+      }
       await hit(page, '[data-test="trpg-picturebook-next"]');
       await page.locator('[data-test="trpg-picturebook"][data-page="2"]').waitFor();
       assert.equal(await number.textContent(), "2/4", id);
@@ -885,6 +896,7 @@ try {
       assert.equal((await page.evaluate(() => __trpg.snapshot())).phase, "library", id);
       assert.equal(page.url(), shelfUrl, id);
     }
+    await cdp.detach();
   });
   const movies = [
     { label: "shark-scent-pc", profile: "scent", choices: { tool: "citrus", route: "pier", finale: "lure" }, ending: "海へ贈るラストオーダー", seed: 9, options: {} },
