@@ -277,7 +277,7 @@ function prizeRows(g, box, rest) {
 /** くじを置いている店の呼び名（バナーの上の小さな札） */
 const SHOP_LABEL = { home: "本店", widehanga: "柚ヶ谷店", tokyo: "東京店", dubai: "ドバイ店" };
 
-// 縦のポスターはくじのロゴと抽選器。帯も含めて押すとS賞の現物と残数を確認できる。
+// 売り場ではポスターの横に箱のS賞を展示する。絵も帯も押すと明細を開く。
 function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, help }) {
   const rest = leftOf(box);
   const tops = box.prizes.map((p, i) => ({ p, i })).filter(({ p }) => p.rank === "S");
@@ -286,8 +286,13 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
   const art = poster ? el("div.kuji-poster", [
     el("img.kuji-logo", { src: imgFileUrl("ui/kuji/lottery-logo.svg"), alt: "シーシャくじ" }),
     el("img.kuji-drum", { src: imgFileUrl("ui/kuji/lottery-drum.svg"), alt: "" }),
-  ]) : el(`div.kuji-pickup-art${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
-    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [prizeArt(p, many ? 88 : 132), many ? el("small.kuji-pickup-name", nameParts(p.name, el)) : null])));
+  ]) : null;
+  const displayClass = poster ? "kuji-showpiece" : "kuji-pickup-art";
+  const prizes = tops.length ? el(`div.${displayClass}${many ? ".many" : ""}`, tops.slice(0, 3).map(({ p, i }) =>
+    el(`span.kuji-pickup-item${rest[i] ? "" : ".is-out"}`, [
+      prizeArt(p, many ? 88 : 132, poster && portraitOnly()),
+      !poster && many ? el("small.kuji-pickup-name", nameParts(p.name, el)) : null,
+    ]))) : null;
   const sLeft = tops.reduce((n, { i }) => n + rest[i], 0), sTotal = tops.reduce((n, { p }) => n + p.count, 0);
   const ribbon = el(`div.kuji-top-prize${sLeft ? "" : ".is-out"}`, [
     el("span.kuji-top-tag", { text: "大当たり" }),
@@ -315,7 +320,7 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
   const orbit = poster && !empty ? el("div.kuji-orbit",
     RANKS.filter(rank => box.prizes.some((p, i) => p.rank === rank && rest[i])).map(rank => el(`i.kuji-ball.rank-${rank}`))) : null;
   const hero = el("div.kuji-hero", [
-    el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art, orbit,
+    el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art, orbit, prizes,
   ].filter(Boolean));
   const display = poster && tops.length ? [el("button.kuji-display", {
     dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(box, "S"),
