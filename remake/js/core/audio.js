@@ -1651,11 +1651,11 @@ const canScore = () => !versusScore && audioUnlocked && ctx?.state === "running"
 function playVersusScore(file) {
   if (!canScore() || !seBuffers.has(file)) return;
   const previousDuck = bgmDuck;
-  const source = ctx.createBufferSource(), output = ctx.createGain();
+  const source = ctx.createBufferSource(), music = ctx.createGain(), output = ctx.createGain();
   source.buffer = seBuffers.get(file);
   output.gain.value = config.bgmVolume * versusHeadroom();
-  source.connect(output).connect(master);
-  source.onended = () => { source.disconnect(); output.disconnect(); };
+  source.connect(output).connect(music).connect(master);
+  source.onended = () => { source.disconnect(); music.disconnect(); output.disconnect(); };
   duckBgm(0, 80);
   // メディア要素の volume を変えられない端末でも元の曲を重ねない。
   let release;
@@ -1663,6 +1663,12 @@ function playVersusScore(file) {
   source.start();
   const score = {
     output,
+    // コール中だけ専用曲を絞る。設定音量やスキップのフェードとは別に扱う。
+    duck(seconds) {
+      const now = ctx.currentTime;
+      music.gain.setTargetAtTime(.46, now, .025);
+      music.gain.setTargetAtTime(1, now + seconds, .10);
+    },
     stop() {
       if (versusScore !== score) return;
       versusScore = null;
@@ -1680,6 +1686,46 @@ function playVersusScore(file) {
 
 const versusFile = id => `versus/${id}.mp3`;
 const versusMusic = chapter => versusFile(`score-${chapter || "duel"}`);
+const callFile = id => versusFile(`calls/${id}`);
+
+function versusReady(load, ms) {
+  let timeout;
+  return Promise.race([
+    load,
+    new Promise(resolve => { timeout = setTimeout(resolve, ms); }),
+  ]).finally(() => clearTimeout(timeout));
+}
+
+// 2.8秒の名乗りに「Entry number ...」と名前を収める。読込待ちでカードを止めず、
+// 間に合わなかった音は後追いしない。早送りでは予約と再生中の声を両方止める。
+export function createEntryCalls(ids) {
+  if (!seEnabled() || rotateHeld) return null;
+  const entries = ids.map((id, i) => [callFile(`entry-${i + 1}`), callFile(id)]);
+  const [first] = entries.flat().map(loadSeBuffer);
+  const timers = [], voices = [];
+  function stop() {
+    for (const timer of timers) clearTimeout(timer);
+    for (const voice of voices) voice.stop(.015);
+    timers.length = voices.length = 0;
+  }
+  return {
+    // 先頭の番号だけ、最初の立ち絵の準備と並行して短く待つ。
+    ready: versusReady(first, 350),
+    play(index, card) {
+      const [number, name] = entries[index];
+      function cue(file, ms, gain) {
+        timers.push(setTimeout(() => {
+          if (!card.isConnected || rotateHeld) return;
+          const voice = recordedVoice(file, { gain });
+          if (voice) voices.push(voice);
+        }, ms));
+      }
+      cue(number, 150, .78);
+      cue(name, 1440, 1);
+    },
+    stop,
+  };
+}
 
 // 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
 export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
@@ -1690,15 +1736,15 @@ export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter, { rushOnly = false } = {}) {
+export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {}) {
   const voices = [], winds = [];
   let closed = false, arcIndex = 0, score;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  let timeout;
-  const ready = Promise.race([
+  const calls = duel && [duel[0], "versus", duel[1]].map(callFile);
+  const ready = versusReady(Promise.all([
     preloadVersusAudio(chapter, { rushOnly }),
-    new Promise(resolve => { timeout = setTimeout(resolve, 600); }),
-  ]).finally(() => clearTimeout(timeout));
+    ...(calls && active() ? calls.map(loadSeBuffer) : []),
+  ]), 600);
 
   function pan(from, to, seconds) {
     const panner = ctx.createStereoPanner?.();
@@ -1708,9 +1754,9 @@ export function createVersusAudio(chapter, { rushOnly = false } = {}) {
     panner.connect(seBus);
     return panner;
   }
-  function play(path, gain, rate = 1, destination = seBus) {
+  function play(path, gain, rate = 1, destination = seBus, delay = 0) {
     if (score && score === versusScore) gain *= versusHeadroom();
-    const voice = recordedVoice(path, { gain, rate, destination });
+    const voice = recordedVoice(path, { gain, rate, destination, delay });
     if (voice) voices.push(voice);
     return voice;
   }
@@ -1722,6 +1768,14 @@ export function createVersusAudio(chapter, { rushOnly = false } = {}) {
       if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
+    },
+    announce() {
+      if (!active() || !calls?.every(file => seBuffers.has(file))) return;
+      // 顔の寄りから2拍半でVS、さらに2拍で相手。時計は専用曲と同じAudioContext。
+      score?.duck(1.8 + seBuffers.get(calls[2]).duration - .2);
+      play(calls[0], 1);
+      play(calls[1], .84, 1, seBus, 1);
+      play(calls[2], 1, 1, seBus, 1.8);
     },
     crest() {
       if (!active() || !chapter) return;

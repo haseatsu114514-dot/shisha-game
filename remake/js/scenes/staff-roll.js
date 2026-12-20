@@ -210,7 +210,7 @@ function sections(reduced) {
     ], 4),
     ...DJ_CREDITS.map(([heading, ...songs]) => creditBlock("dj", heading, songs)),
     creditBlock("samples", "VS開幕曲「針が落ちる」の楽器音源（CC0）", VS_SAMPLES),
-    creditBlock("promotion", "制作ランクの昇格ボイス", [
+    creditBlock("promotion", "制作ランクの昇格ボイス・対戦と大会のコール", [
       "hexgrad「Kokoro-82M」 v1.0（Apache License 2.0）",
       "ONNX版　thewh1teagle",
       "Alice と Emma の声の特徴を半分ずつ使って合成",

@@ -207,7 +207,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true });
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel: four ? null : ids });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
     // 個人紋が揃わない対戦は、これまで通り中央に共通紋を一つだけ出す。
@@ -272,6 +272,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
 
       // 紋章では曲の弱起をそのまま聴かせ、煙が広がる時だけ風を足す。
       audio.start();
+      if (!four) later(() => audio.announce(), reveal);
       later(() => audio.entrance(1), gate);
     });
   } finally {
