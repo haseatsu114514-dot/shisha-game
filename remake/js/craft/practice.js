@@ -1,4 +1,4 @@
-import { notifyMastery } from "../core/mastery-notice.js";
+import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
 import { gainFlavorExperience, masteryDay } from "../core/flavor-mastery.js";
 import { DB } from "../core/data.js";
 // 日常で一台を通して作り、提供後の調整も実際に練習する。
@@ -58,6 +58,7 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
     retireScreen();
     return null;
   }
+  if (cs.practiceSpent) notifyPracticeLemon(owner, cs.practiceSpent.own);
   onStep?.("mix", cs);
   await stepPack(cs);
   checkCurrent();

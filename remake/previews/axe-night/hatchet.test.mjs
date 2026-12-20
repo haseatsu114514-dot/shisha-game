@@ -2,12 +2,38 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { BLADE, KILLS, resolveThrow } from "../../js/minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../../js/minigames/axe-equipment.js";
-import { hatchet, viewOf } from "../../js/axe-rush/hatchet.js";
+import { hatchet, inHand, viewOf } from "../../js/axe-rush/hatchet.js";
 
 const radius = 134;
 const center = { x: 0, y: 0 };
 const grip = [0, 104, -42];
 const head = [0, 0, -32];
+
+test("the spinning axe starts in the tilted hand and ends exactly in the impact pose", () => {
+  const camera = { a: 1.2, b: -.5, c: .5, d: 1.2, e: 30, f: 400 };
+  for (const target of [center, ...KILLS]) {
+    const shot = resolveThrow({ ...target, called: target.id });
+    const flight = t => viewOf(shot, radius, t, 0, false, camera);
+    const start = flight(0), end = flight(1), impact = viewOf(shot, radius, 1);
+    for (const vertex of [grip, head, [0, 0, 0]]) {
+      const { x, y } = inHand(vertex);
+      assert.ok(Math.abs(start(vertex).x - (camera.a * x + camera.c * y + camera.e)) < 1e-8);
+      assert.ok(Math.abs(start(vertex).y - (camera.b * x + camera.d * y + camera.f)) < 1e-8);
+      assert.ok(Math.abs(end(vertex).x - impact(vertex).x) < 1e-8);
+      assert.ok(Math.abs(end(vertex).y - impact(vertex).y) < 1e-8);
+    }
+    const halfway = flight(.5);
+    assert.ok(halfway(grip).y < halfway(head).y);
+  }
+});
+
+test("the weight of the head travels down from an overhead release without a second rise", () => {
+  const camera = { a: 1.1, b: -.4, c: .4, d: 1.1, e: 94, f: 55 };
+  const shot = resolveThrow(center);
+  const hub = [0, 16, -30];
+  const height = t => viewOf(shot, radius, t, 0, false, camera)(hub).y;
+  for (let i = 1; i <= 24; i++) assert.ok(height(i / 24) > height((i - 1) / 24));
+});
 
 test("the edge stays on the scored point throughout recoil at the center and all four blue marks", () => {
   for (const { x, y, id } of [center, ...KILLS]) {

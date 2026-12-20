@@ -1,7 +1,7 @@
 // 遊び場の来店のやり取り（VAR・daily/venue-arrivals.js）を、実際の入店経路で確かめる。
 // 既定のブラウザテストは来店のやり取りを止めている（suien_roamers=off）ので、ここだけ "suien_venue_arrivals"="on" で外す。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const t = id => `[data-test="${id}"]`;
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
@@ -43,6 +43,44 @@ async function readScene(page, mode = "normal") {
 const hostLine = page => page.locator(t("venue-host-line")).first().innerText();
 
 await suite("venue-arrivals", async check => {
+  for (const [venue, width, height] of [["axe_bar", 320, 568], ["trpg_day", 320, 568], ["trpg_day", 390, 844]]) {
+    await check(`save-data-${venue}-reentry-${width}`, async page => {
+      const axe = venue === "axe_bar";
+      await setup(page, axe ? {} : { chapter: 2, day: 18, slot: 0 });
+      let requests = 0;
+      await page.route("**/dialogue/venue_arrivals.json", route => ++requests === 1
+        ? route.fulfill({ status: 503, body: "temporary failure" }) : route.continue());
+      await page.evaluate(async axe => {
+        const s = V.core.state;
+        if (axe) {
+          s.met.maki = true;
+          Object.assign(s.flags, { _axe_bar_rumor_done: true, _axe_bar_sighting_done: true, _intro_maki: true, _axe_lesson_done: true });
+          V.open = (await import("./js/daily/axe-bar.js")).visitAxeBar;
+        } else {
+          s.met.sai = true;
+          Object.assign(s.flags, { _kuraudo_trpg_introduced: true, _intro_sai: true });
+          s.trpg.club = { founded: { chapter: 2, day: 16 }, members: {} };
+          V.open = (await import("./js/daily/trpg.js")).openTrpgBar;
+        }
+        V.vn.vnTest.turbo = true;
+        V.before = V.resources();
+        V.flow = V.open();
+      }, axe);
+      const greeting = axe ? "axe_arrival_whetstone" : "trpg_day_shelf";
+      for (const attempt of [1, 2]) {
+        if (attempt === 2) await page.evaluate(() => { V.flow = V.open(); });
+        await page.locator(t(axe ? "axe-bar-practice" : "trpg-day-trial")).waitFor();
+        assert.equal(requests, attempt, "任意会話の再試行は次の入店時だけ");
+        assert.deepEqual(await page.evaluate(() => V.ids()), attempt === 1 ? [] : [greeting]);
+        assert.equal(await page.evaluate(key => V.flags()[key], `_venue_arrival_turn_${venue}`), attempt === 1 ? undefined : 1);
+        await page.locator(t(axe ? "axe-bar-back" : "trpg-campaign-close")).tap();
+        await page.evaluate(() => V.flow);
+        assert.deepEqual(await page.evaluate(() => V.resources()), await page.evaluate(() => V.before));
+      }
+    }, { ...touch, viewport: { width, height }, pageEntry: new URL("?look=vertical&saveData=1", baseURL).href,
+      pageReadySelector: t("vt-title-new"), ignoreFailedResource: failure => /^503 .*\/dialogue\/venue_arrivals\.json$/.test(failure) });
+  }
+
   // ---- 斧投げBar: 来店のたびに一本 → メニュー。同じ夜の入り直しでは読まない。次の夜は次の一本 ----
   for (const [device, options, mode] of [["pc", {}, "normal"], ["touch", touch, "skip"]]) {
     await check(`${device}-axe-bar-talks-before-menu`, async page => {
@@ -273,4 +311,7 @@ await suite("venue-arrivals", async check => {
     assert.deepEqual(result.flags, { _venue_arrival_at_camel_track: "4:60:0", _venue_arrival_turn_camel_track: 1 });
     assert.deepEqual([result.visit.used, result.raced, result.slot], [false, false, 0], "会話だけでは昼の枠を使わない");
   });
-}, { initScript: () => { try { localStorage.setItem("suien_venue_arrivals", "on"); } catch {} } });
+}, { initScript: () => {
+  if (new URLSearchParams(location.search).has("saveData")) Object.defineProperty(navigator.connection, "saveData", { value: true });
+  try { localStorage.setItem("suien_venue_arrivals", "on"); } catch {}
+} });

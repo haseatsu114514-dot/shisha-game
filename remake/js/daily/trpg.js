@@ -104,10 +104,12 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
     };
     const venue = owner.slot === 0 ? "trpg_day" : "trpg_night";
     let library = null;
-    await arrivals.readyArrivals();
     if (!alive()) return { completed: false };
     const introduced = !!owner.flags._intro_sai;
     if (!introduced) {
+      // 再訪は playArrival が必要なときだけ読む。失敗直後に同じ台本を二度待たない。
+      await arrivals.readyArrivals();
+      if (!alive()) return { completed: false };
       const { playIntro } = await import("../vn/intro.js");
       if (!alive()) return { completed: false };
       const scene = id => DB.dialogues[id]?.lines?.length ? DB.dialogues[id] : null;

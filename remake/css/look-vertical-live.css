@@ -668,8 +668,6 @@ body.reduce-shake #stage[data-portrait-scene="reel"] .rc-board.done .rc-machine 
 .vt-gear-compare ul { list-style: none; padding: 0; }
 .vt-gear-compare li { padding: .4em 0; border-top: 1px solid #705b70; }
 .vt-gear-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15em .55em; margin-top: .2em; font-size: 20px; font-variant-numeric: tabular-nums; }
-.vtc-maker-picker { display: flex; align-items: center; gap: .55em; margin-bottom: .25em; color: var(--gold); font-size: calc(1.45 * var(--u)); }
-.vtc-maker-picker select { flex: 1; min-width: 0; min-height: 2.4em; padding: .2em .55em; border: 1px solid var(--panel-edge); border-radius: .5em; background: var(--ink-2); color: var(--text); font: inherit; }
 .vtc .vtc-leaf[hidden] { display: none !important; }
 /* 横長の作業台は左側を観客に空ける。縦長では説明が操作欄の中央に収まる。 */
 html body #viewport #stage[data-portrait-scene] #screen .bench .bench-guide[open] .bench-guide-tip {

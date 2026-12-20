@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { suite } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
-const CAP = 223; // 盤の火種の合計＝受け取りの上限（SBD163。growth.BOARD_TOTAL）
+const CAP = 222; // 盤の火種の合計＝受け取りの上限（SBD163。growth.BOARD_TOTAL）
 
 async function openKannon(page, earned = 0) {
   await page.evaluate(async (priorEarned) => {

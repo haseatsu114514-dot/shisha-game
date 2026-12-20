@@ -8,6 +8,28 @@ const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 82, 88.9, 95.5, 98]);
 export const cumulativeRankFloors = cs => cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
 const WEIGHTS = { water: 8, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13 };
 
+// ヌール「もう一回！」。点は戻さず、守った段の下限と使った工程だけを一台に覚える。
+// 実点で取り返せば保護は終わり。取り返す前でも次のミスでは普通に下がる。
+export function guardRankDrop(cs, step, previous, score, miss) {
+  const guard = cs.rankGuard;
+  if (guard && score >= guard.floor) guard.floor = 0;
+  if (!miss || !WEIGHTS[step] || !Number.isFinite(previous) || score >= previous) return false;
+  const before = Math.max(previous, guard?.floor || 0);
+  const floor = cumulativeRankFloors(cs).findLast(value => value <= before);
+  if (score >= floor) return false;
+  if (guard?.used.includes(step)) {
+    guard.floor = 0;
+    return false;
+  }
+  cs.rankGuard ??= { used: [] };
+  cs.rankGuard.used.push(step);
+  cs.rankGuard.floor = floor;
+  return true;
+}
+
+/** 制作ランクの段だけに適用。ゲージの伸び・各工程の点・総合点は実点のまま。 */
+export const guardedRankValue = (cs, score) => Math.max(score, cs.failed ? 0 : cs.rankGuard?.floor || 0);
+
 // 3個焼きでの減点。炭の数に応じて換算し、既存の工程点に含まれるその炭の加点を相殺する。
 const COAL_MISS = { raw: 2.5, early: 1.75, over: 1 };
 function coalRankLoss(heat) {

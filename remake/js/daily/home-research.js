@@ -3,18 +3,21 @@
 // これをもう少しこうしたら〜とかで開拓することがある」→「今あるレシピを家で発見可に」）。DOM を持たない。
 //
 // 今夜の配合を、レシピ（data/recipes.json）の flavors（系統の組）と ratio（割合の目安）に照らす:
-//   - found: 系統の組が同じで、どの系統も割合の差が ±RATIO_FOUND ポイント以内 → レシピ帳に載る（{ day, home: true }）
+//   - found: 系統の組が同じで、どの系統も割合の差が許容範囲内 → レシピ帳に載る（{ day, home: true }）
 //   - near:  組が同じで ±RATIO_NEAR ポイント以内 → 「もう少し○○を足したら」（いちばん足りない系統）
 //   - pair:  組が同じで、それより遠い → 「この組み合わせには、まだ先がありそう」
 // 店の練習・まかない等の制作では発見しない（UXC04）。家シーシャと、大会（found だけ・HSN10）で見つかる。
 // レシピを足すときは flavors と ratio を書けば見つかる。
 // 気づき（near・pair）は研究ノート（flags._home_research）に残し、見つけたら消す。周回では持ち越さない（core/carry.js）。
 import { DB } from "../core/data.js";
+import { growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
 import { recipeUnlocked, sceneRecipeRead, recordRecipe, RESEARCH_FLAG } from "../core/recipe-book.js";
 import { flavorFamilyGrams } from "../craft/score.js";
 
 /** 制作・家・大会とも、目安からの差を各系統の割合（ポイント）で判定する。 */
 export const RATIO_FOUND = 10;
+/** なる「配合の勘」は発見だけ。12gで目安から2gずれた配合（約16.7ポイント差）まで拾う。 */
+const discoveryTolerance = save => growthLesson(save, "M-W3") ? LESSON_TUNING.discoveryTolerance : RATIO_FOUND;
 /** これ以内なら「もう少し○○を」と分かる（目安から2g強まで） */
 export const RATIO_NEAR = 20;
 export { RESEARCH_FLAG };
@@ -37,7 +40,7 @@ export function recipeForMix(mix, recipes = DB.recipes, flavorById = DB.flavorBy
  * 割合の目安への近さ。{ level: "found" | "near" | "pair", short, long, worst } か null（目安が無い・組が違う）。
  * short はいちばん足りない系統、long はいちばん多すぎる系統（どちらも差が1ポイント未満なら null）。
  */
-export function ratioFit(recipe, mix, flavorById = DB.flavorById) {
+export function ratioFit(recipe, mix, flavorById = DB.flavorById, tolerance = RATIO_FOUND) {
   const ratio = recipe?.ratio;
   if (!ratio || typeof ratio !== "object") return null;
   const keys = Object.keys(ratio);
@@ -56,7 +59,7 @@ export function ratioFit(recipe, mix, flavorById = DB.flavorById) {
   });
   // 同じ銘柄の小数gを合算しても、境界ちょうどなら含める。表示用の整数％には丸めない。
   const within = limit => worst <= limit + 1e-9;
-  const level = within(RATIO_FOUND) ? "found" : within(RATIO_NEAR) ? "near" : "pair";
+  const level = within(tolerance) ? "found" : within(RATIO_NEAR) ? "near" : "pair";
   return { level, short: level === "found" ? null : short, long: level === "found" ? null : long, worst };
 }
 
@@ -83,7 +86,7 @@ export function researchNotes(save) {
 export function discoverRecipe(save, mix, { day = save?.day, via = "home", recipes = DB.recipes, flavorById = DB.flavorById } = {}) {
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
-  if (!recipeUnlocked(save, recipe) || ratioFit(recipe, mix, flavorById)?.level !== "found") return null;
+  if (!recipeUnlocked(save, recipe) || ratioFit(recipe, mix, flavorById, discoveryTolerance(save))?.level !== "found") return null;
   return recordRecipe(save, recipe, { day, via });
 }
 
@@ -95,7 +98,7 @@ export function settleResearch(save, mix, { day = save?.day, recipes = DB.recipe
   if (!save) return null;
   const recipe = recipeForMix(mix, recipes, flavorById);
   if (!recipeUnlocked(save, recipe) || save.recipes?.[recipe.id]) return null;
-  const fit = ratioFit(recipe, mix, flavorById);
+  const fit = ratioFit(recipe, mix, flavorById, discoveryTolerance(save));
   if (!fit) return null;
   if (fit.level === "found") {
     recordRecipe(save, recipe, { day });

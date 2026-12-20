@@ -129,8 +129,13 @@ await suite('tournament-story',async check=>{
     await check(`chapter1-${phase}-cold-dialogue-retry`, async page => {
       await seedColdTournament(page, phase);
       let requests = 0;
-      await page.route('**/dialogue/tournament_craft.json', route => ++requests === 1
-        ? route.fulfill({ status: 503, body: 'Temporary failure' }) : route.continue());
+      let resume;
+      const delayed = new Promise(resolve => { resume = resolve; });
+      await page.route('**/dialogue/tournament_craft.json', async route => {
+        if (++requests === 1) return route.fulfill({ status: 503, body: 'Temporary failure' });
+        await delayed;
+        await route.continue();
+      });
       await page.reload();
       await page.locator('#boot').waitFor({ state: 'detached' });
       const start = page.locator('[data-test="vt-title-continue"]:enabled .vt-tt-en');
@@ -145,7 +150,12 @@ await suite('tournament-story',async check=>{
       });
       const [origin, ...before] = await snapshot();
       assert.deepEqual(before, [phase, 0, 93, 30]);
-      await retry.tap();
+      const retryRequest = page.waitForRequest('**/dialogue/tournament_craft.json');
+      try {
+        await retry.tap();
+        await retryRequest;
+        assert.deepEqual(await snapshot(), [origin, ...before], '再取得が完了する前に大会を始めない');
+      } finally { resume(); }
       await page.waitForFunction(() => document.body.innerText.includes('大会当日。'));
       assert.deepEqual(await snapshot(), [origin, 'tournament', 1, 93, 30]);
       assert.equal(requests, 2, '初回と選択した再試行の2回だけ');

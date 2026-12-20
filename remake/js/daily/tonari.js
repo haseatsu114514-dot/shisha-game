@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftPay, floorCommissionPercent } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent, shiftPayBreakdown } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -25,8 +25,8 @@ import { meetHiyoriAtTonari } from "./hiyori.js";
 import { hiyoriAxeReady, hiyoriAxeAffordable, hiyoriAxePrereqsMet, axeThrowExposed } from "./hiyori-axe.js";
 import { spotFollowupDue } from "./spot-encounters.js";
 import { canStudyAttack, studyAttack } from "./attack-lesson.js";
-import { readyLessons, consultLessons } from "../core/growth.js";
-import { canStudyCubeCoals, studyCubeCoals } from "./coal-lesson.js";
+import { consultLessons } from "../core/growth.js";
+import { availableSumiTraining, studySumiTraining, COAL_LESSON } from "./coal-lesson.js";
 import { tsumugiAtTonari } from "./tsumugi-schedule.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
@@ -286,8 +286,6 @@ async function baitoShift({ called, story, owner, signal }) {
   if (!current() || !await read(closing, { bg: TONARI_BG })) return false;
   if (called && !await read("remake_sumi_call_thanks", { bg: TONARI_BG })) return false;
   addMoney(pay.total);
-  const allowanceNote = pay.allowances ? `＋手当${pay.allowances.toLocaleString("ja-JP")}円` : "";
-  toast(`シフトの日当 +${pay.total.toLocaleString("ja-JP")}円（基本給${pay.base.toLocaleString("ja-JP")}円＋歩合${pay.commission.toLocaleString("ja-JP")}円${allowanceNote}）`, { kind: "good" });
   if (callingBonus) owner.flags._minto_calling_paid = shiftKey; // 同じ行動枠の再開・再入力で上乗せを重ねない。
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
@@ -298,6 +296,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (condition.health === "red" && (bonus > 0 || callingBonus > 0)) {
     toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
   }
+  toast(`日当合計 +${pay.total.toLocaleString("ja-JP")}円`, { kind: "good", detail: shiftPayBreakdown(pay) });
   // 基礎成長は訪問と同じ4。接客・片付けの両方を経験する。
   applyStats({ technique: 2, charm: 2 });
   if (!await afterShiftErrand(owner, signal) || !current()) return false;
@@ -338,9 +337,8 @@ function afterShiftMenu(owner, signal) {
       run: () => { if (!settled && current()) { SE.select(); finish(value); } } });
     const choices = [
       canStudyAttack() ? opt("蒸らしアタックの授業を受ける", "スミさんと蒸らしアタックを練習する", "attack", "after-attack") : null,
-      canStudyCubeCoals() ? opt("キューブ炭の授業を受ける", "スミさんと火の違いを確かめる", "cube_coals", "after-cube-coals") : null,
-      // 心得の盤で灯した授業: スミさんに相談して話を聞く（SBD50）
-      ...readyLessons("sumi").map((l) => opt(`スミさんに相談する（${l.name}）`, "授業。話を聞いて習得する", `lesson:${l.id}`, `after-lesson-${l.id}`)),
+      ...availableSumiTraining().map(l => opt(`${l.name}を教わる`, l.text, `lesson:${l.scene}`,
+        l.scene === COAL_LESSON ? "after-cube-coals" : `after-${l.scene}`)),
       makanaiOpen() ? opt("まかないで練習", `空いた台で一台作る。今日の葉：${staffFlavors(state).map(id => `${DB.flavorById?.[id]?.short_name || id} ${staffStock(state, id)}g`).join("、")}。私物も使える`, "makanai", "after-makanai") : null,
     ].filter(Boolean);
     if (!choices.length) { resolve("none"); return; }
@@ -397,8 +395,7 @@ async function afterShift(owner, signal) {
   let result;
   if (pickAfter === "makanai") result = await makanaiPractice(owner, signal);
   else if (pickAfter === "attack") result = await studyAttack({ signal });
-  else if (pickAfter === "cube_coals") result = await studyCubeCoals({ signal });
-  else if (pickAfter.startsWith("lesson:")) result = await consultLessons("sumi", { only: pickAfter.slice(7), bg: TONARI_BG, signal });
+  else if (pickAfter.startsWith("lesson:")) result = await studySumiTraining(pickAfter.slice(7), { signal });
   return current() && result !== false;
 }
 
@@ -543,7 +540,7 @@ async function serveFloor(owner, signal, getAllowances) {
   }
   if (!current()) return null;
   const floorPerks = growthFloorPerks(owner);
-  const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, floorPerks?.floorRare || 0, {
+  const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, (floorPerks?.floorRare || 0) + (floorPerks?.calling || 0), {
     affinityLevel, seenGuests: readGalleryProgress().floorGuests, rainy: isRainy(), // 雨の営業は、なじみの顔が寄りやすい（RNY01）
   });
   // 第5章は、つむぎがスタッフとして店にいる日（出張の日は除く）。雑談の一部がつむぎの話になる（TFL69）

@@ -18,13 +18,13 @@ import { reaction, matchReaction } from "../minigames/axe-companions.js";
 import { announce, celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
-import { Board } from "./board.js";
+import { Board, DRIVE_MS, SWING_MS, FLIGHT_MS } from "./board.js";
 import { CAST, playScreen, icon, portrait, setPose } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
 const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
-const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "上へスワイプ", flight: "投げています" };
+const actions = { ready: "構える", x: "横を止める", y: "縦を止める", power: "ここから上へスワイプ", flight: "投げています" };
 const actionIcons = { ready: "focus", x: "across", y: "along", power: "up" };
 
 export const tiles = (shots, count, active = false) =>
@@ -172,7 +172,11 @@ export class Play {
       delta = now - this.stamp;
     this.stamp = now;
     this.elapsed += delta;
-    if (moving(this.phase)) this.aim[this.phase] = axisAt(gaugeAt(this.elapsed * this.session.steady, 3600));
+    if (moving(this.phase)) {
+      // Let the camera finish moving in before the first sweep starts.
+      const lead = this.phase === "x" ? AXE_FEEL.tempo.guard : 0;
+      this.aim[this.phase] = axisAt(gaugeAt((this.elapsed - lead) * this.session.steady, 3600));
+    }
   }
   setPhase(phase) {
     this.clearCall();
@@ -270,8 +274,25 @@ export class Play {
   }
   launch() {
     this.root.focus({ preventScroll: true });
-    this.sound.play("throw");
+    this.releaseAt = this.actor === "player" && !this.board.reduced ? SWING_MS : 0;
+    this.throwSoundPlayed = false;
     this.setPhase("flight");
+    this.throwFrame();
+  }
+  throwFrame() {
+    const airTime = this.elapsed - this.releaseAt;
+    // The wind sound swells for about 120 ms. Start it with the downward
+    // stroke so it peaks as the handle leaves the fingers.
+    if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
+      this.throwSoundPlayed = true;
+      this.sound.play("throw");
+    }
+    if (airTime < 0) return this.board.swing(this.elapsed);
+    const flight = this.board.reduced ? 160
+      : this.actor === "opponent" ? (this.called ? 820 : 570)
+      : this.called ? 385 : FLIGHT_MS;
+    if (airTime >= flight) this.land();
+    else this.board.flight(this.pending, airTime / flight, airTime);
   }
   land() {
     this.pending = this.session.commit(this.input);
@@ -316,11 +337,7 @@ export class Play {
     this.clock();
     if (moving(this.phase)) this.guide();
     if (this.phase === "cpu" && this.elapsed >= AXE_FEEL.tempo.opponentReady) this.launch();
-    if (this.phase === "flight") {
-      const duration = this.board.reduced ? 160 : this.called ? 820 : 570;
-      if (this.elapsed >= duration) this.land();
-      else this.board.flight(this.pending, this.elapsed / duration);
-    }
+    else if (this.phase === "flight") this.throwFrame();
     if (this.phase === "result") {
       if (!this.settled) {
         this.board.impact(this.pending, Math.max(0, this.elapsed - this.contact));

@@ -1,4 +1,4 @@
-import { viewOf, hatchet, drawHatchet, handCamera } from "./hatchet.js";
+import { viewOf, hatchet, drawHatchet, handCamera, gripPose } from "./hatchet.js";
 import { drawHands, rivalCamera } from "./arms.js";
 import { RINGS, LINE, BLADE, BOARD, KILLS, CLUSTERS, closuresOf, canCall } from "../minigames/axe-model.js";
 import { AXE_EQUIPMENT } from "../minigames/axe-equipment.js";
@@ -8,6 +8,10 @@ const R = 134,
   ink = "#241820",
   cyan = "#47f7ff";
 export const houseMesh = hatchet(AXE_EQUIPMENT.house, R * BLADE.halfLength);
+const DRAW_MS = 148, LOAD_MS = 36;
+export const DRIVE_MS = 104;
+export const SWING_MS = DRAW_MS + LOAD_MS + DRIVE_MS;
+export const FLIGHT_MS = 216;
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -231,6 +235,8 @@ export class Board {
     const canvas = root.querySelector(".board canvas");
     this.surface = canvas;
     this.hand = root.querySelector(".hand");
+    this.hand.style.transformOrigin = `${100 * gripPose.x / gripPose.size}% ${100 * gripPose.y / gripPose.size}%`;
+    this.openHand = this.hand.querySelector(".release");
     this.rival = root.querySelector(".cut canvas");
     this.base = canvas.getContext("2d");
     this.fx = canvas.nextElementSibling.getContext("2d");
@@ -251,7 +257,8 @@ export class Board {
     this.wide = wide;
     // Leave room for the rotating handle at the corners. In the wide shot
     // cover the whole lane so a miss can continue past the edge of the board.
-    const margin = .06;
+    // The head clears the top of the board during an overhand release.
+    const margin = wide ? .45 : .06;
     const span = wide ? 2 : 1 + 2 * margin;
     const scale = this.fx.canvas.width / (390 * span);
     Object.assign(this.fx.canvas.style, { width: span * 100 + "%", top: -margin * 100 + "%" });
@@ -267,8 +274,9 @@ export class Board {
     this.opponent = game.actor === "opponent";
     this.frame(this.opponent || game.tutorial);
     this.camera = null;
-    this.lift = 0;
-    this.hand.style.removeProperty("--lift");
+    this.drawn = 0;
+    delete this.hand.dataset.released;
+    this.hand.style.removeProperty("transform");
     if (this.gear !== game.gearId) {
       this.gear = game.gearId;
       this.equipped = this.gear === "house" ? houseMesh : hatchet(AXE_EQUIPMENT[this.gear], R * BLADE.halfLength);
@@ -338,21 +346,60 @@ export class Board {
   // The foreground moves with the finger. The locked aim never moves.
   hold(shot, progress) {
     this.frame(true);
-    this.lift = Math.min(1, progress * 3);
-    this.hand.style.setProperty("--lift", this.lift);
-    if (!progress) this.aim("power", shot.aim, shot.aim);
+    if (!progress) {
+      // The resting fist sits lower in the full lane than in the lesson.
+      // Locate it once in playfield coordinates, before any arm transforms.
+      const hand = this.hand;
+      this.rest = {
+        x: hand.offsetLeft + hand.offsetWidth * gripPose.x / gripPose.size,
+        y: hand.offsetTop + hand.offsetHeight * gripPose.y / gripPose.size,
+        width: hand.parentElement.clientWidth,
+      };
+      this.aim("power", shot.aim, shot.aim);
+    }
+    this.drawn = Math.min(this.reduced ? .12 : .62, progress * 1.65);
+    this.pose({ draw: this.drawn });
   }
 
-  flight(shot, t) {
+  // Lift past the right shoulder, then drive down from above the target.
+  // The elbow leads the downswing and the heavy head turns over last.
+  pose({ draw, hinge = 0, drive = 0, follow = 0 }) {
+    const { x, y, width } = this.rest;
+    const arc = Math.sin(Math.PI * draw);
+    const dx = (.8 * width - x) * draw + width * (.08 * arc - .10 * drive - .14 * follow);
+    const dy = (.38 * width - y) * draw + width * (.25 * drive ** 2 + .58 * follow);
+    const tilt = 23 * draw + 9 * arc + 9 * hinge - 38 * drive ** 2.5;
+    const scale = 1 + .16 * draw - .26 * drive ** 2;
+    this.hand.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`;
+  }
+
+  swing(ms) {
+    // Settle briefly at the top, including on a short flick or Space.
+    const draw = this.drawn + (1 - this.drawn) * Math.sin(Math.min(1, ms / DRAW_MS) * Math.PI / 2);
+    const hinge = Math.min(1, Math.max(0, (ms - DRAW_MS) / LOAD_MS));
+    const drive = Math.min(1, Math.max(0, (ms - DRAW_MS - LOAD_MS) / DRIVE_MS));
+    this.pose({ draw, hinge, drive });
+  }
+
+  flight(shot, t, ms) {
     this.clear();
     if (this.reduced) return;
     const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
-    // A quick swipe may finish during the pull-back. Follow the live board
-    // until the hand projection fades, keeping the first frame at the grip.
-    if (!this.camera || (!this.opponent && progress < .25)) {
+    if (!this.camera) {
+      // Sample the exact release pose even if a frame skipped past it.
+      if (!this.opponent) this.swing(SWING_MS);
       this.camera = this.opponent ? rivalCamera(this.rival, this.surface) : handCamera(this.hand, this.surface);
+      if (!this.opponent) this.hand.dataset.released = "true";
     }
-    const at = (p) => viewOf(shot, R, p, 0, this.lift, this.opponent, this.camera);
+    if (!this.opponent) {
+      // Carry the wrist through release at the same downward speed.
+      const drop = Math.min(1, ms / FLIGHT_MS);
+      const follow = 1 - (1 - drop) ** 2;
+      this.pose({ draw: 1, hinge: 1, drive: 1, follow });
+      this.openHand.style.transform = `rotate(${-36 * follow}deg)`;
+      this.openHand.style.opacity = Math.min(1, 1.8 * (1 - drop));
+    }
+    const at = (p) => viewOf(shot, R, p, 0, this.opponent, this.camera);
     const project = at(progress);
     // Trace the moving highlights in perspective, fading before impact.
     if (progress < .9) {

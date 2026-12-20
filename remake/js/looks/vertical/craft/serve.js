@@ -4,6 +4,8 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { coalShape, coalTypes } from "../../../craft/coals.js";
 import { servedArt, servedPart, rigProjection } from "../../../craft/served-art.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
+import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
+import { dragonBreath } from "../../../craft/portrait-breath.js";
 import { servingFlavors } from "./serve-flavors.js";
 import { rigModelName } from "./rig-model.js";
 
@@ -93,6 +95,19 @@ const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-
   <path d="M8 139l6 15-6 15-6-15zM292 139l6 15-6 15-6-15z" fill="currentColor"/>
 </svg>`;
 
+// 吸い出しの絵は提供で隠れるので、同じ吐き姿を台の横に置く。煙は口元からだけ出す。
+function dragonSmoke() {
+  if (!smokeAllowed() || document.body.classList.contains("reduce-shake")) return null;
+  const src = new URL("previews/portrait-stage/img/craft-pull-hajime-exhale.webp", document.baseURI).href;
+  const worker = el("img", { src, alt: "" });
+  const plume = el("div.vtc-serve-dragon", { "aria-hidden": "true", dataset: { test: "pull-dragon-smoke" } }, [worker]);
+  worker.decode().then(() => {
+    if (!plume.isConnected || document.hidden) return plume.remove();
+    smokeLayer(plume, { gridScale: .5 }).breathe(dragonBreath()).then(() => plume.remove());
+  }, () => plume.remove());
+  return plume;
+}
+
 export function servingScene(cs, image, serving) {
   const blend = servedMixWords(cs);
   const glints = [[18, 25], [79, 17], [25, 65], [68, 44], [87, 75], [34, 8], [12, 50], [73, 86]];
@@ -105,6 +120,7 @@ export function servingScene(cs, image, serving) {
       el("div.vtc-serve-arch", { html: arch }),
       el("i.vtc-serve-plinth"),
       image,
+      cs.pull?.dragonSmoke && dragonSmoke(),
       ...glints.map(([x, y], i) => el("i.vtc-serve-star", {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),

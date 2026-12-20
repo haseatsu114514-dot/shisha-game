@@ -1,7 +1,8 @@
 import { el } from "../core/util.js";
 import { buildVersioned } from "../core/asset-version.js";
 import { lightDrawLesson } from "./draw-feel.js";
-import { judgeGuideButton } from "./judge-guide.js";
+import { portraitOnly } from "../core/portrait-mode.js";
+import { waterJudgeGuide } from "./judge-guide.js";
 import { state } from "../core/state.js";
 import { SE, startFaucet } from "../core/audio.js";
 import { stepPanel, benchRoot, craftTest, setBenchWater, explainTutorialStep, refreshBench } from "./session.js";
@@ -27,22 +28,10 @@ function lessonPourTime(quantity, seconds) {
   return seconds - inBand * (1 - bandSpeed);
 }
 
-// 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
-// 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
-export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, lightLesson = false, guide = null } = {}) {
-  let q = waterQuantity(quantity), direction = null, input = null, last = null;
-  let held = 0, spilled = 0;
-  let elapsed = 0, clockStart = null;
-  let raf = 0, done = false, wave = 0, velocity = 0, nextWaterSound = 0;
-  let closeFaucet = null;
-  let resolve, reject;
-  const result = new Promise((yes, no) => { resolve = yes; reject = no; });
-  const listeners = [];
-  const listen = (target, type, fn, options) => {
-    const settings = typeof options === "boolean" ? { capture: options } : options;
-    target.addEventListener(type, fn, settings);
-    listeners.push(() => target.removeEventListener(type, fn, settings));
-  };
+const FIRST_COACH = "「注ぐ」を長押しだ。好みの吸い感で離してみろ";
+
+// 旧経路・横画面の操作盤。
+function waterPanel(coached, lightLesson, guide) {
   const fill = el("div.craft-water-fill");
   const level = el("div.craft-water-level", { "aria-hidden": "true" });
   const tip = el("div.craft-water-tip", { text: "ステムの先", dataset: { test: "water-tip" } });
@@ -68,12 +57,48 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   const drain = el("button.btn", { type: "button", text: "こぼす（長押し）", dataset: { test: "water-drain" } });
   const confirm = el("button.btn.primary", { type: "button", text: "この水量で進む", dataset: { test: "water-confirm" } });
   const coach = coached ? el("div.water-coach", { role: "status", dataset: { test: "water-coach" },
-    text: "「注ぐ」を長押しだ。好みの吸い感で離してみろ" }) : null;
+    text: FIRST_COACH }) : null;
   const root = el("section.craft-water", { dataset: { test: "water-step", lightLesson: lightLesson ? "true" : null } }, [
     el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "黄色い点線の間で、下から軽い・普通・重い" })])]),
-    guide, el("p.craft-water-help", { text: WATER_HELP }),
+    guide && el("button.btn.water-judges", { type: "button", dataset: { test: "water-judges" }, text: guide.text, onclick: guide.open }),
+    el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
+  return { root, fill, level, meter, status, spill, pour, drain, confirm, coach };
+}
+
+// 入力と波はこの画面だけの寿命。確定時に返すのは実qだけ。
+// 開始時は空（0）。途中再開はcs.waterの実量をそのまま渡すので保たれる。
+export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal, onLevel, coached = false, lightLesson = false, guide = null, direct = portraitOnly() } = {}) {
+  let q = waterQuantity(quantity), direction = null, input = null, last = null;
+  let held = 0, spilled = 0;
+  let elapsed = 0, clockStart = null;
+  let raf = 0, done = false, wave = 0, velocity = 0, nextWaterSound = 0;
+  let closeFaucet = null;
+  let resolve, reject;
+  const result = new Promise((yes, no) => { resolve = yes; reject = no; });
+  const listeners = [];
+  const listen = (target, type, fn, options) => {
+    const settings = typeof options === "boolean" ? { capture: options } : options;
+    target.addEventListener(type, fn, settings);
+    listeners.push(() => target.removeEventListener(type, fn, settings));
+  };
+  // 空の目印で工程の交代・中断を検出する。縦画面は水量と操作を直接受け取る（#5702）。
+  const controls = direct ? null : waterPanel(coached, lightLesson, guide);
+  const root = controls?.root ?? el("section", { dataset: { test: "water-step" } });
+  let coachLine = coached ? FIRST_COACH : "";
+  let reading = null;
+  if (direct) {
+    root.verticalWater = {
+      guide, confirm: finish,
+      get reading() { return reading; },
+      hold(flow) {
+        const token = {};
+        start(flow, token);
+        return input === token ? () => { if (input === token) stop(); } : null;
+      },
+    };
+  }
   panel.append(root);
   const available = () => !done && root.isConnected && isCurrent() && !document.hidden
     && !panel.closest('[inert], .done') && !document.querySelector('#modal.show, .bench-guide[open], .bench-condition[open], .water-judge-guide[open]');
@@ -86,57 +111,63 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
       clockStart = null;
     }
   }
-  let drawnQuantity = null, drawnWave = null, drawnZone = null, drawnFlow = null, drawnTilt = null, drawnSpilled = null;
+  let drawnWave = null;
   function render() {
-    const quantityChanged = drawnQuantity !== q;
-    const initialized = drawnQuantity !== null;
+    const previous = reading;
+    const percent = Math.max(0, Math.ceil(spilled * 100 - 1e-8));
+    const flow = direction || "stopped";
+    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : 0;
+    const zone = waterBand(q);
+    const ready = lightWaterReady(q);
+    const disabled = done || (lightLesson && (!ready || !!direction));
+    if (lightLesson && coached) {
+      coachLine = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
+        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ"
+        : "少しこぼせ。「軽い」で離すと決定だ";
+    }
+    reading = { level: q, flow, tilt: tilt / 100, zone, spilled: percent, coach: coachLine, disabled };
+    const quantityChanged = previous?.level !== q;
+    const amountChanged = quantityChanged || previous?.spilled !== percent;
+    if (previous && amountChanged) onLevel?.(q, spilled);
+    if (direct) {
+      // 本編の流量計算を先に予約し、同じフレームの水位を縦の水面へ渡す。
+      if (previous && (amountChanged || previous.flow !== flow || previous.tilt !== reading.tilt ||
+          previous.coach !== coachLine || previous.disabled !== disabled)) {
+        queueMicrotask(() => root.verticalWater.onChange?.(previous));
+      }
+      return;
+    }
+    const { fill, level, meter, spill, status, confirm, coach } = controls;
     if (quantityChanged) {
       fill.style.height = `${q * 100}%`;
       level.style.bottom = `${q * 100}%`;
       level.hidden = q === 0;
       meter.setAttribute("aria-valuenow", String(q * 100));
-      drawnQuantity = q;
     }
-    const percent = Math.ceil(spilled * 100 - 1e-8);
-    if (initialized && (quantityChanged || drawnSpilled !== percent)) onLevel?.(q, spilled);
     const overflowing = direction === "pour" && q >= 1;
-    if (drawnSpilled !== percent || root.dataset.overflow !== String(overflowing)) {
+    if (previous?.spilled !== percent || root.dataset.overflow !== String(overflowing)) {
       root.dataset.overflow = String(overflowing);
       root.dataset.spilled = String(percent);
       spill.hidden = !percent && !overflowing;
       spill.textContent = overflowing ? `あふれています　${percent}%` : percent ? `こぼした量 ${percent}%` : "";
-      drawnSpilled = percent;
     }
     const visibleWave = Math.round(wave * 100) / 100;
     if (drawnWave !== visibleWave) {
       fill.style.setProperty("--water-wave", `${visibleWave}px`);
       drawnWave = visibleWave;
     }
-    const zone = waterBand(q);
-    if (drawnZone !== zone) {
+    if (previous?.zone !== zone) {
       status.dataset.band = zone;
-      const feel = waterDrawFeel(q);
-      status.textContent = `吸い感　${feel}`;
+      status.textContent = `吸い感　${waterDrawFeel(q)}`;
       root.dataset.zone = zone;
       meter.setAttribute("aria-valuetext", status.textContent);
-      drawnZone = zone;
     }
-    if (lightLesson) {
-      const ready = lightWaterReady(q);
-      const disabled = !ready || !!direction;
-      if (confirm.disabled !== disabled) confirm.disabled = disabled;
-      const line = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
-        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ"
-        : "少しこぼせ。「軽い」で離すと決定だ";
-      if (coach && coach.textContent !== line) coach.textContent = line;
-    }
-    const flow = direction || "stopped";
-    if (drawnFlow !== flow) { root.dataset.flow = flow; drawnFlow = flow; }
-    const tilt = direction === "drain" && q > 0 ? Math.round(waterDrainStrength(held) * 100) : 0;
-    if (drawnTilt !== tilt) {
+    if (confirm.disabled !== disabled) confirm.disabled = disabled;
+    if (coach && previous?.coach !== coachLine && coach.textContent !== coachLine) coach.textContent = coachLine;
+    if (previous?.flow !== flow) root.dataset.flow = flow;
+    if (previous?.tilt !== reading.tilt) {
       root.dataset.tilt = String(tilt);
       meter.style.setProperty("--water-tilt", `${-.48 * tilt}deg`);
-      drawnTilt = tilt;
     }
   }
   function advance(now) {
@@ -155,24 +186,25 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   function stop() {
     if (direction) {
       advance(performance.now());
-      velocity += direction === "pour" ? 12 : -9;
-      if (coach && !lightLesson) coach.textContent = `吸い感は「${waterDrawFeel(q)}」だ。この水量で決めるか？`;
+      if (!direct) velocity += direction === "pour" ? 12 : -9;
+      if (coached && !lightLesson) coachLine = `吸い感は「${waterDrawFeel(q)}」だ。この水量で決めるか？`;
     }
     closeFaucet?.(); closeFaucet = null;
     direction = null; input = null; last = null; held = 0;
     render();
-    if (Math.abs(wave) >= 0.01 || Math.abs(velocity) >= 0.01) wake();
+    if (direct) { cancelAnimationFrame(raf); raf = 0; }
+    else if (Math.abs(wave) >= 0.01 || Math.abs(velocity) >= 0.01) wake();
   }
   function start(flow, token) {
     if (!available() || input) return;
     direction = flow; input = token; last = performance.now();
     if (flow === "pour") closeFaucet = startFaucet();
     else if (q > 0) { SE.pour(); nextWaterSound = last + 260; }
-    velocity += flow === "pour" ? 15 : -12;
+    if (!direct) velocity += flow === "pour" ? 15 : -12;
     render();
     wake();
   }
-  for (const [button, flow] of [[pour, "pour"], [drain, "drain"]]) {
+  for (const [button, flow] of controls ? [[controls.pour, "pour"], [controls.drain, "drain"]] : []) {
     listen(button, "pointerdown", event => {
       if (event.button !== 0 || event.isPrimary === false) return;
       event.preventDefault();
@@ -204,10 +236,13 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     listen(button, "blur", stop);
     listen(button, "contextmenu", event => { event.preventDefault(); stop(); });
   }
-  for (const type of ["pointerup", "pointercancel"]) listen(window, type, event => {
-    if (input === `pointer:${event.pointerId}`) stop();
-  }, true);
-  listen(window, "keyup", event => { if (input === `key:${event.key}`) stop(); }, true);
+  if (controls) {
+    for (const type of ["pointerup", "pointercancel"]) listen(window, type, event => {
+      if (input === `pointer:${event.pointerId}`) stop();
+    }, true);
+    listen(window, "keyup", event => { if (input === `key:${event.key}`) stop(); }, true);
+    listen(controls.confirm, "click", finish);
+  }
   listen(window, "blur", stop);
   listen(window, "pagehide", () => cancel());
   listen(document, "visibilitychange", () => { syncClock(); if (document.hidden) stop(); });
@@ -223,7 +258,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   function finish() {
     if (!available()) return;
     if (lightLesson && (!lightWaterReady(q) || direction)) return;
-    stop(); done = true; syncClock(); cleanup(); confirm.disabled = true;
+    stop(); done = true; syncClock(); cleanup(); render();
     resolve(q);
   }
   function cancel() {
@@ -231,7 +266,6 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     stop(); done = true; cleanup();
     reject(new DOMException("Water step interrupted", "AbortError"));
   }
-  listen(confirm, "click", finish);
   if (signal) listen(signal, "abort", cancel);
   const observer = new MutationObserver(() => {
     syncClock();
@@ -253,6 +287,12 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (direction === "drain" && q > 0 && now >= nextWaterSound) {
       SE.pour(); nextWaterSound = now + 260;
     }
+    // 縦の水面の揺れは looks/vertical/craft/water.js が描く。ここでは操作中の流量だけを進める。
+    if (direct) {
+      render();
+      if (direction) raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(.05, Math.max(0, now - previous) / 1000); previous = now;
     // 波だけ安定化用にdtを制限する。実qには制限せず実経過秒を使う。
     velocity += (-wave * 24 - velocity * 7 + (direction === "pour" ? Math.sin(now / 90) * 12 : 0)) * dt;
@@ -273,7 +313,8 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
 }
 
 export async function stepWater(cs) {
-  ensureStyle();
+  const direct = portraitOnly();
+  if (!direct) ensureStyle();
   const ownerState = state;
   // 水はSETUP内の準備。既存の番号付き工程と進捗表示を保つ。
   // 説明文は water 専用（常設 brief と初回レッスン）を使い、setup の文は流用しない。
@@ -306,7 +347,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = { ...reading, progress };
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, lightLesson, guide: judgeGuideButton(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+  view = mountWater(panel, { quantity, coached, lightLesson, direct, guide: waterJudgeGuide(cs, state), isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });
