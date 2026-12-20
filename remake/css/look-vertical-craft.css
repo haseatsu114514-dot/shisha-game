@@ -1112,7 +1112,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   .vtc-scale-digits { font-size:calc(1.46 * var(--u)); }
   .vtc-mix-summary { left:51%; right:calc(7.2 * var(--u)); bottom:calc(100% + 11.7 * var(--u)); max-height:calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 18 * var(--u)); grid-template-rows:auto auto minmax(0,1fr); font-size:calc(1.35 * var(--u)); }
   .vtc-mix-target { flex-direction:column-reverse; line-height:1.36; text-align:center; }
-  .vtc-mix-target b { word-break:keep-all; overflow-wrap:anywhere; }
+  .vtc-mix-target b { overflow-wrap:anywhere; }
   .vtc-mix-list { flex-direction:column; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; text-align:center; }
   .vtc-mix-list button { min-height:calc(3.5 * var(--u)); padding:.32em .4em; gap:.25em; font-size:calc(1.27 * var(--u)); }
   .vtc-mix-list button b { margin-left:auto; }

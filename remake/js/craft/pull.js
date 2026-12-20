@@ -34,7 +34,7 @@ import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap } from "./flavor-life.js";
+import { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { captureImpression, mixFinishLine } from "./mix-impression.js";
@@ -556,7 +556,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const fail = (kind) => {
     if (failed) return true;
     if (useGrowthInsurance(state,cs,kind)) {
-      if (kind === "leaf") { Object.assign(cs.leaf,{hp:1,burn:0,dmg:10,steps:10}); bands=temperatureBands(cs);ideal=bands.ideal;setBenchLeaf(cs); }
+      if (kind === "leaf") {
+        restoreLeafForInsurance(cs.leaf);
+        bands = temperatureBands(cs); ideal = bands.ideal;
+        setBenchLeaf(cs);
+      }
       else { coreTemp = T = kind === "burnt" ? DANGER_TEMP-.02 : COLD_OUT+.06;setBenchTemperature(cs,T); }
       drawStatus.textContent = "一度だけ、取り返しのつくところで手を止めた";
       reactAudience(cs,"good",{force:true});render();return false;
