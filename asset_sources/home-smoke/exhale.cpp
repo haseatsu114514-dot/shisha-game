@@ -214,11 +214,18 @@ void render(float t) {
             float light = clamp(l / max(.001f, a), .0f, 1.f), warm = clamp(.46f - sx, 0.f, 1.f);
             float detail = dust[j][i];
             light = clamp(light + .245f * (1 - expf(-3 * detail)) - .13f * detail - .07f * a, 0.f, 1.f);
-            a = 1 - (1 - a) * expf(-detail * 1.07f);
+            // 吐き始めは口元ほど濃い。吸い込んだ煙を吐き切ると、周りの空気に混ざって薄まる。
+            const float near = clamp(float(j) / height, 0.f, 1.f);
+            const float draw = clamp((3.65f - t) / 1.25f, 0.f, 1.f);
+            const float density = 1.f + draw * (.76f + 1.12f * near);
+            const float transmission = (1 - a) * expf(-detail * 1.07f);
+            a = 1 - powf(clamp(transmission, 0.f, 1.f), density);
+            // 厚いところは多重散乱で乳白色に。薄い縁には窓とランプの色を残す。
+            float milk = clamp(a * (.66f + .18f * draw), 0.f, 1.f);
             auto p = image[j][i];
-            p[0] = min(255.f, 107.f + light * 123 + warm * 20);
-            p[1] = min(255.f, 125.f + light * 114 + warm * 8);
-            p[2] = min(255.f, 154.f + light * 100 - warm * 18);
+            p[0] = min(255.f, lerp(107.f + light * 123 + warm * 20, 193.f + light * 61 + warm * 7, milk));
+            p[1] = min(255.f, lerp(125.f + light * 114 + warm * 8, 200.f + light * 56, milk));
+            p[2] = min(255.f, lerp(154.f + light * 100 - warm * 18, 214.f + light * 48 - warm * 9, milk));
             p[3] = 255.f * clamp(a, 0.f, 1.f) * clamp((6.f - t) * .6f, 0.f, 1.f);
         }
     if (fwrite(image, sizeof(image), 1, stdout) != 1)

@@ -45,7 +45,8 @@ export function lightHomeRig(rig, held) {
   const size = head.width.baseVal.value;
   const vents = head.y.baseVal.value + size * .32;
   const bubbles = held ? [-26, 15, -9, 32, 4, -17, 21, -31].map((x, i) =>
-    `<circle cx="${x}" cy="${tip - surface}" r="${5 + i % 4}" style="animation-delay:-${i * 97}ms"/>`).join("") : "";
+    `<circle cx="${x}" cy="${tip - surface}" r="${6 + i % 5}"
+      style="--drift:${x * .62}px;--rise:${surface - tip}px;animation-delay:-${i * 97}ms;animation-duration:${430 + (i * 67) % 180}ms"/>`).join("") : "";
 
   const art = rig.ownerSVGElement;
   art.classList.add("vth-night");

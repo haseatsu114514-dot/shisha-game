@@ -1,16 +1,22 @@
 // 寝る前の一服。会話を送る操作とは独立して、最初の一口を一度だけ描く。
 // 時間を進めるのは絵が見えている間だけ。葉や熟練度は動かさない。
+import { playSe, preloadBubbling, startBubbling } from "../../core/audio.js";
 import { smokeAllowed } from "../../core/smoke.js";
 import { el } from "../../core/util.js";
 import { servedArt } from "../../craft/served-art.js";
 import { forwardBreath, loadBreath } from "./home-smoke.js";
 
+const LIFT_MS = 1000, DRAW_MS = 3800;
+
 export function createHomeBreath(picture) {
   const tip = el("img.vth-mouthpiece", { alt: "", draggable: "false" });
   const view = el("div.vth-pov", { dataset: { test: "vt-home-breath" }, "aria-hidden": "true" }, [tip]);
-  let ready, plume, last = null, elapsed = 0;
+  view.style.setProperty("--vth-lift", `${LIFT_MS}ms`);
+  view.style.setProperty("--vth-pull", `${DRAW_MS}ms`);
+  let ready, plume, stopWater, last = null, elapsed = 0;
 
   function preload() {
+    preloadBubbling();
     if (!tip.src) tip.src = servedArt("home_mouthpiece");
     if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) ready ??= loadBreath();
     else ready = null;
@@ -19,15 +25,18 @@ export function createHomeBreath(picture) {
   function pause() {
     last = null;
     view.toggleAttribute("data-paused", true);
+    stopWater?.({ tail: false });
+    stopWater = null;
     plume?.pause();
   }
 
   function clear() {
+    pause();
     plume?.destroy();
     ready = plume = null;
     view.remove();
+    view.removeAttribute("data-drawing");
     delete view.dataset.phase;
-    last = null;
     elapsed = 0;
   }
 
@@ -37,6 +46,7 @@ export function createHomeBreath(picture) {
       preload();
       view.classList.toggle("still", !ready);
       view.dataset.phase = "inhale";
+      playSe("coalPlace");
     }
     if (!view.isConnected) picture.querySelector(".vt-actors")?.after(view);
     if (last == null) {
@@ -44,12 +54,20 @@ export function createHomeBreath(picture) {
       plume?.resume();
     } else if (view.isConnected) elapsed += Math.max(0, now - last);
     last = now;
-    const still = view.classList.contains("still");
-    if (view.dataset.phase === "inhale" && elapsed >= (still ? 600 : 1580)) {
-      view.dataset.phase = "exhale";
-      if (!still) plume = forwardBreath(view, ready);
-      ready = null;
+    if (view.dataset.phase !== "inhale" || elapsed < LIFT_MS) return;
+    // 口元に届いたら水を引く。動きを減らす設定でも水音は効果音の設定に従う。
+    if (elapsed < LIFT_MS + DRAW_MS) {
+      view.toggleAttribute("data-drawing", true);
+      // 顔のそばで水を引く一口。曲を少しずつ引いて、吐くときに戻す。
+      stopWater ??= startBubbling({ gain: 2.5, duck: .3 });
+      return;
     }
+    stopWater?.();
+    stopWater = null;
+    view.removeAttribute("data-drawing");
+    view.dataset.phase = "exhale";
+    if (ready) plume = forwardBreath(view, ready);
+    ready = null;
   }
 
   return { preload, sync, pause, clear, get active() { return !!view.dataset.phase; } };

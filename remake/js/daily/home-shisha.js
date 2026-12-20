@@ -220,9 +220,10 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
   const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
     : Object.entries(result.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0)
       .map(([id]) => `（${leafName(id)}。${FLAVOR_IMPRESSIONS[id] || "どんな味か、またゆっくり確かめたい"}）`);
+  // 縦画面の一服は吸い口の動きに合わせて炭と水を鳴らす。文字送りでは重ねない。
+  const timed = globalThis.document?.documentElement?.dataset?.vt === "on";
   const lines = [{ speaker: "", face: "", text: intros[Math.floor(random() * intros.length)] },
-    { type: "sfx", id: "coalPlace" },
-    { type: "sfx", id: "bubbling" },
+    ...(timed ? [] : [{ type: "sfx", id: "coalPlace" }, { type: "sfx", id: "bubbling" }]),
     ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
   const image = result.info?.recipe?.impression;
   if (!distant && image) lines.push({ speaker: "hajime", face: "normal", text: `（……なんだろう。今、${image}を思い出した）` });

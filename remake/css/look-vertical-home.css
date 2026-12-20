@@ -275,16 +275,18 @@
     radial-gradient(ellipse 73% 53% at 52% 27%, #498bff26, transparent),
     linear-gradient(172deg, #0815354a, transparent 54%, #07142c88 88%);
 }
-.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-ember { animation: vth-draw 1.58s ease-in-out; }
-.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-bubbles { opacity: 1; }
-.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-bubbles circle { animation: vth-bubble .59s ease-in infinite; }
-.vt-pic:has(.vth-pov[data-phase="inhale"]:not(.still)) .vth-ripple { animation: vth-surface .72s ease-out infinite; }
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-ember { animation: vth-draw .93s ease-in-out infinite alternate; }
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-bubbles { opacity: 1; }
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-bubbles circle {
+  transform-box: fill-box; transform-origin: center; animation: vth-bubble .52s ease-in infinite;
+}
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-ripple { animation: vth-surface .48s ease-out infinite; }
 .vt-pic:has(.vth-pov[data-paused]) .vth-night :is(.vth-ember, .vth-bubbles circle, .vth-ripple) { animation-play-state: paused; }
-@keyframes vth-draw { 35%, 62% { opacity: 1; } }
+@keyframes vth-draw { from { opacity: .68; } to { opacity: 1; } }
 @keyframes vth-bubble {
-  0% { opacity: 0; translate: 0 6px; }
-  25%, 60% { opacity: 1; }
-  100% { opacity: 0; translate: 0 -31px; }
+  0% { opacity: 0; transform: translateY(5px) scale(.48); }
+  28%, 72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), var(--rise)) scale(1.3, .86); }
 }
 @keyframes vth-surface {
   from { opacity: 1; scale: .22; }
@@ -304,17 +306,22 @@
 }
 /* 視点に近い煙は会話欄の奥までつなげる。 */
 .vth-breath { height: 83%; mask-image: linear-gradient(transparent, black 5% 93%, transparent); }
-.vth-pov:not(.still)[data-phase="inhale"] .vth-mouthpiece { animation: vth-inhale 1.58s ease-in-out both; }
+.vth-pov:not(.still)[data-phase="inhale"] .vth-mouthpiece { animation: vth-lift var(--vth-lift) ease-in-out both; }
+.vth-pov:not(.still)[data-drawing] .vth-mouthpiece { animation: vth-inhale var(--vth-pull) ease-in-out both; }
 .vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation: vth-lower 1.06s ease-out both; }
 .vth-pov[data-paused] .vth-mouthpiece { animation-play-state: paused !important; }
-.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 4.8s ease-in-out; }
+.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 8s ease-in-out; }
 .vt-pic:has(.vth-pov[data-paused]) .vt-bg { animation-play-state: paused; }
 @keyframes vth-look {
-  33% { transform: translateY(-1.2%); }
+  60% { transform: translateY(-1.2%); }
+}
+@keyframes vth-lift {
+  40% { transform: translate(calc(-50% - 8 * var(--u)), -3%) rotate(32deg); }
+  to { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
 }
 @keyframes vth-inhale {
-  32% { transform: translate(calc(-50% - 8 * var(--u)), -3%) rotate(32deg); }
-  85%, 100% { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
+  from, to { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
+  55% { transform: translate(-56%, 39%) rotate(47deg) scale(1.4); }
 }
 @keyframes vth-lower {
   from { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }

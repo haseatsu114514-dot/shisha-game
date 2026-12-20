@@ -5473,8 +5473,14 @@ await suite(suiteName, async (runCheck) => {
     await rig.locator(`image[href$="/${held}"]`).waitFor({ state: "attached" });
     const actual = await rig.locator("image").evaluateAll(nodes => nodes.map(n => n.getAttribute("href").split("/").pop()));
     assert.deepEqual(actual, [held, ...parts.slice(1)], "手持ちでは吸い口を卓に残さず、装備を保つ");
-    // 手前の口元から正面まで煙がつながる。連番が読めず空の canvas だけ出る場合も検出する。
     if (await view.evaluate(node => !node.classList.contains("still"))) {
+      await page.waitForFunction(() => {
+        const bubbles = document.querySelector(".vt-pic .vth-bubbles");
+        return document.querySelector(".vth-pov[data-drawing]") && bubbles && getComputedStyle(bubbles).opacity === "1";
+      });
+      const pull = await view.locator(".vth-mouthpiece").evaluate(tip => tip.getAnimations()[0]?.effect.getTiming().duration);
+      assert(pull >= 3000, "吸い口を口元に留めて水を引く時間が3秒以上ある");
+      // 手前の口元から正面まで煙がつながる。連番が読めず空の canvas だけ出る場合も検出する。
       await page.waitForFunction(() => {
         const canvas = document.querySelector(".vth-pov canvas.vth-breath");
         if (!canvas) return false;
@@ -5482,6 +5488,7 @@ await suite(suiteName, async (runCheck) => {
         const alpha = y => ctx.getImageData(canvas.width / 2, canvas.height * y, 1, 1).data[3];
         return alpha(.86) > 64 && alpha(.48) > 64;
       });
+      assert.equal(await view.getAttribute("data-drawing"), null, "煙を吐くときには泡が止まる");
     }
     for (const viewport of homeScreens) {
       await page.setViewportSize(viewport);
