@@ -3823,7 +3823,11 @@ await suite(suiteName, async (runCheck) => {
 
     const leaves = page.locator(".vtc-leaves");
     const readLayout = () => leaves.evaluate(list => {
-      const footer = document.querySelector(".vtc-mix-footer").getBoundingClientRect();
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const bowl = rect(".vtc-scale-vessel"), summary = rect(".vtc-mix-summary");
+      const packet = rect(".vtc-scale-pack .vtc-packet"), digits = rect(".vtc-scale-digits");
+      const bench = rect(".vtc[data-step=mix]"), controls = rect(".vtc-ctrl");
+      const footer = rect(".vtc-mix-footer");
       const shelf = list.getBoundingClientRect();
       const rows = [...list.querySelectorAll(".vtc-leaf")].map(row => {
         const box = row.getBoundingClientRect();
@@ -3832,11 +3836,16 @@ await suite(suiteName, async (runCheck) => {
           hit: row.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 2)),
         };
       });
-      return { scrollLeft: list.scrollLeft, shelfRight: shelf.right, shelfBottom: shelf.bottom, footerTop: footer.top, rows };
+      return { scrollLeft: list.scrollLeft, shelfRight: shelf.right, shelfBottom: shelf.bottom, footerTop: footer.top, rows,
+        bowlWidth: bowl.width / bench.width, controlHeight: controls.height / bench.height,
+        bowlClear: bowl.top >= rect(".vtc-steps").bottom && (bowl.bottom <= summary.top || bowl.right <= summary.left),
+        packetClear: packet.width > 0 && packet.left >= digits.right && (packet.bottom <= summary.top || packet.right <= summary.left) };
     });
     for (const viewport of [TALL.viewport, SHORT.viewport, { width: 320, height: 568 }]) {
       await page.setViewportSize(viewport);
       const layout = await readLayout();
+      assert(layout.controlHeight < .37 && layout.bowlWidth > .3, `the bowl keeps room above the controls ${JSON.stringify(layout)}`);
+      assert(layout.bowlClear && layout.packetClear, `the bowl, packet, grams and mix are visible ${JSON.stringify(layout)}`);
       assert.equal(layout.scrollLeft, 0, "the leaf list starts at the left");
       assert.deepEqual(layout.rows.map(row => row.id), ["lemon", "orange", "mint"]);
       for (const row of layout.rows) {
@@ -3854,6 +3863,7 @@ await suite(suiteName, async (runCheck) => {
     const mint = page.locator(t("vt-mix-select-mint"));
     const plus = page.locator(t("vt-mix-plus-mint"));
     await mint.tap();
+    assert.equal(await page.locator(".vtc-scale-pack img").getAttribute("src"), await mint.locator(".vtc-packet img").getAttribute("src"));
     assert.equal(await page.evaluate(() => window.firstMixSession.mix.mint || 0), 0, "choosing a leaf does not weigh it");
     assert.equal(await rank.isHidden(), true);
     await plus.tap();
@@ -4022,7 +4032,12 @@ await suite(suiteName, async (runCheck) => {
     const sourceOrder = await page.locator(".mix .flavor-row").evaluateAll(rows => rows.map(row => row.dataset.flavor));
     const genres = page.locator(".vtc-genres button[data-genre]");
     const genre = id => page.locator(`.vtc-genres button[data-genre="${id}"]`);
-    const ids = ["fruit", "sweet", "fresh", "deep"];
+    assert.equal(await button("maker").count(), 0);
+    assert.equal(await page.locator(".vtc-maker-picker").count(), 0);
+    // アルファーヘブンとアフサールが混在する棚を味だけで絞り込む。
+    assert.deepEqual([...sourceOrder].sort(), ["honey", "lemon", "mint", "rose"]);
+    const tastes = { fruit: ["lemon"], sweet: ["honey"], fresh: ["lemon", "mint"], deep: ["rose"] };
+    const ids = Object.keys(tastes);
     assert.deepEqual(await genres.evaluateAll(nodes => nodes.map(node => node.dataset.genre)), ids);
     for (const id of ids) assert(await genre(id).locator("svg").isVisible(), id);
     const expectGenre = async selected => assert.deepEqual(
@@ -4032,25 +4047,15 @@ await suite(suiteName, async (runCheck) => {
     assert.deepEqual(await shelf(), sourceOrder, "the tournament shelf keeps the usual flavor order");
     await button("base").tap();
     assert.deepEqual(await mix(), { lemon: 12 });
-    await genre("sweet").tap();
-    await expectGenre("sweet");
-    assert.deepEqual(await shelf(), ["honey"]);
-    await genre("fresh").tap();
-    await expectGenre("fresh");
-    assert.deepEqual(await shelf(), sourceOrder.filter(id => id === "lemon" || id === "mint"));
-    await genre("fresh").tap();
+    for (const [id, flavors] of Object.entries(tastes)) {
+      await genre(id).tap();
+      await expectGenre(id);
+      assert.deepEqual(await shelf(), sourceOrder.filter(flavor => flavors.includes(flavor)));
+      assert.deepEqual(await mix(), { lemon: 12 }, `filtering by ${id} keeps the mix`);
+    }
+    await genre("deep").tap();
     await expectGenre(null);
     assert.deepEqual(await shelf(), sourceOrder, "tapping the same taste restores all leaves in order");
-    await button("maker").selectOption("afsahr");
-    assert(await genre("fresh").isDisabled());
-    await genre("deep").tap();
-    assert.deepEqual(await shelf(), ["rose"]);
-    await genre("deep").tap();
-    await expectGenre(null);
-    assert.equal(await button("maker").inputValue(), "afsahr", "clearing the taste keeps the maker");
-    assert.deepEqual(await shelf(), sourceOrder.filter(id => id === "rose" || id === "honey"));
-    await button("maker").selectOption("");
-    assert.deepEqual(await shelf(), sourceOrder);
     assert.deepEqual(await mix(), { lemon: 12 });
     await button("select-mint").tap();
     await button("plus-mint").tap();

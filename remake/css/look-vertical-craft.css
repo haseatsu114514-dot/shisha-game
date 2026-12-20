@@ -981,17 +981,30 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 }
 
 /* 配合のはかり・葉の棚、吸い出しの人物・本編のダイヤル */
-.vtc[data-step="mix"] { --cp: calc(var(--cp-std) + 1.6 * var(--u)); --cp-mix: var(--cp); }
-.vtc-scale { position:absolute; left:40%; transform:translateX(-50%); bottom:calc(14.3 * var(--u)); width:min(63%, 29cqh); aspect-ratio:720/525; }
+.vtc[data-step="mix"] {
+  --cp:calc(24 * var(--u)); --cp-mix:var(--cp);
+  /* 工程名と内訳の間に、秤の手前と最も背の高い器を一緒に収める。 */
+  --mix-top:max(var(--u), env(safe-area-inset-top, 0px));
+  --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 22.5 * var(--u));
+}
+.vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(26.8 * var(--u)); }
+.vtc[data-step="mix"] .vtc-weather { top:calc(var(--mix-top) + 3.7 * var(--u)); padding-block:calc(.2 * var(--u)); line-height:1.2; }
+.vtc[data-step="mix"] .vtc-say { font-size:calc(1.45 * var(--u)); line-height:1.36; padding:calc(.55 * var(--u)) var(--u); }
+.vtc-scale {
+  position:absolute; left:41%; transform:translateX(-50%); bottom:calc(13.5 * var(--u));
+  width:min(76%,calc(.8 * var(--mix-room))); aspect-ratio:720/525;
+}
 .vtc-scale-base { width:100%; height:100%; }
 .vtc-scale-vessel { position: absolute; bottom: 44%; left: 50%; transform: translateX(-50%); }
-.vtc-scale-vessel > .mix-vessel-art { position: relative; zoom: calc(var(--u) / 12px); }
+.vtc-scale-vessel > .mix-vessel-art { position:relative; zoom:min(calc(var(--u) / 7.25px),calc(var(--mix-room) / 290px)); }
 .vtc-scale-vessel > .mix-vessel-art + .mix-vessel-art { position: absolute; }
+.vtc-scale-pack { position:absolute; bottom:-1%; right:0; width:32%; pointer-events:none; filter:drop-shadow(3px 4px 4px #000b); }
+.vtc-scale-pack .vtc-packet { width:100%; height:auto; }
 .vtc-scale-digits { position:absolute; left:30.5%; top:82.5%; width:32.5%; height:13.5%; display:grid; place-items:center; color:#95ffc2; font:700 calc(1.9 * var(--u)) monospace; }
 /* 試作 VPL78・111。ジャンル、横送りの棚、選んだ葉の計量。 */
 .vtc-mix-controls { display:grid; grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); gap:calc(.55 * var(--u)); padding:0 var(--u) var(--low); color:#fff; }
-.vtc-mix-summary { position:absolute; left:var(--u); right:calc(7.8 * var(--u)); bottom:calc(100% + 8.7 * var(--u)); padding:calc(.7 * var(--u)); border-radius:calc(1.3 * var(--u)); background:#160f20ec;
-  display:grid; gap:calc(.6 * var(--u)); font-size:calc(1.36 * var(--u)); font-variant-numeric:tabular-nums; color:#ffebc8; }
+.vtc-mix-summary { position:absolute; left:var(--u); right:calc(7.8 * var(--u)); bottom:calc(100% + 8.7 * var(--u)); padding:calc(.55 * var(--u)); border-radius:calc(1.3 * var(--u)); background:#160f20ec;
+  display:grid; gap:calc(.4 * var(--u)); font-size:calc(1.36 * var(--u)); font-variant-numeric:tabular-nums; color:#ffebc8; }
 .vtc-mix-target { display:flex; justify-content:space-between; align-items:center; gap:.15em; }
 .vtc-mix-bar { display:flex; height:calc(.68 * var(--u)); background:#625574; border-radius:1em; overflow:hidden; }
 .vtc-mix-bar > i:not(:last-child) { box-shadow:inset -1px 0 #160f20; }
@@ -1014,31 +1027,21 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 @media (prefers-reduced-motion:no-preference) {
   .vtc-mix-bar i { transition:width .16s ease-out; }
 }
-/* メーカーと味を棚の上の一段に。開いた時だけ、メーカーごとの熱の向きも見せる。 */
-.vtc-mix-filters {
-  display:flex; align-items:stretch; min-height:max(46px,calc(5.2 * var(--u)));
+/* 味の印と名前を横に並べ、棚の高さとタップ領域を維持する。 */
+.vtc-genres {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); min-height:max(40px,calc(4.2 * var(--u)));
   background:linear-gradient(#292033,#160f20); border-block:1px solid #ad896458;
 }
-.vtc-maker-picker {
-  position:relative; flex:0 0 32%; display:flex; align-items:center; justify-content:center;
-  gap:.5em; color:#ffda9f; font-size:calc(1.42 * var(--u)); border-right:1px solid #c9a37170;
-  background:linear-gradient(108deg,#4b3027,#271b26);
-}
-.vtc-maker-picker::after { content:""; border:.36em solid transparent; border-top-color:currentColor; border-bottom:0; }
-.vtc-maker-picker:has(option:checked:not([value=""])) { color:#fff0c3; font-size:calc(1.24 * var(--u)); letter-spacing:-.04em; box-shadow:inset 0 -2px var(--acc); }
-.vtc-maker-picker select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-.vtc-genres { flex:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
 .vtc-genre { display:flex; align-items:center; justify-content:center; color:var(--g); }
 .vtc-genres button {
-  position:relative; flex-direction:column; padding:0; gap:1px; font-size:calc(1.19 * var(--u));
+  position:relative; padding:0; gap:1px; font-size:calc(1.23 * var(--u));
   line-height:1.24; background:transparent; border:0; border-radius:0;
 }
-.vtc-genres:only-child button { font-size:calc(1.32 * var(--u)); }
 .vtc-genres button + button::before {
   content:""; position:absolute; left:0; top:12%; height:76%; width:1px;
   background:linear-gradient(transparent,#fce5ff36,transparent);
 }
-.vtc-genres svg { width:calc(2.9 * var(--u)); height:calc(2.9 * var(--u)); }
+.vtc-genres svg { width:calc(2.5 * var(--u)); height:calc(2.5 * var(--u)); }
 .vtc-genres b { font-weight:700; color:#fff3e7; white-space:nowrap; letter-spacing:-.03em; }
 .vtc-genres button:disabled { opacity:.49; }
 .vtc-genres [aria-pressed=true] {
@@ -1049,12 +1052,12 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   content:""; position:absolute; bottom:-4px; width:7px; height:7px; transform:rotate(45deg);
   background:var(--g); box-shadow:0 0 6px var(--g);
 }
-.vtc-maker-picker:has(:focus-visible), .vtc-genres button:focus-visible { outline:2px solid #fff1b2; outline-offset:-2px; }
+.vtc-genres button:focus-visible { outline:2px solid #fff1b2; outline-offset:-2px; }
 .vtc-mix-shelf { display:flex; min-height:0; }
 .vtc-mix-arrow { width:calc(3 * var(--u)); color:var(--acc); font:calc(3.8 * var(--u))/1 sans-serif; }
 .vtc-mix-arrow:disabled { opacity:.4; }
 .vtc-leaves {
-  --shelf-gap:calc(.7 * var(--u)); --leaf-type:1.48; --package-height:69%;
+  --shelf-gap:calc(.7 * var(--u)); --leaf-type:1.42; --package-height:78%;
   display:grid; flex:1; min-width:0; grid-auto-flow:column; grid-template-rows:minmax(0,1fr);
   grid-auto-columns:calc((100% - (var(--shelf-columns, 3) - 1) * var(--shelf-gap)) / var(--shelf-columns, 3));
   gap:var(--shelf-gap); padding:calc(.4 * var(--u)) 0;
@@ -1062,7 +1065,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 }
 .vtc-leaves[data-overflow] {
   /* 次のカードが少し見えるので、横に送れることが分かる。 */
-  --package-height:63%;
+  --package-height:74%;
   grid-auto-columns:calc((100% - 3 * var(--shelf-gap) - var(--u)) / 3);
   scroll-snap-type:x proximity;
   scrollbar-width:thin;
@@ -1085,18 +1088,18 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-leaf-tags svg { width:80%; height:80%; }
 .vtc-leaf-grams { position:absolute; right:calc(.25 * var(--u)); top:calc(.25 * var(--u)); min-width:1.35em; padding:.08em .28em; border-radius:1em; background:#ffdc95; color:#241509; line-height:1.16; text-align:center; font-variant-numeric:tabular-nums; }
 .vtc-leaf-grams:empty { display:none; }
-.vtc-mix-footer { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:calc(.7 * var(--u)); }
-.vtc-mix-selected { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:calc(.9 * var(--u)); align-items:center; padding:0 calc(.6 * var(--u)); }
-.vtc-mix-selected button { background:transparent; color:#ffde93; font-size:calc(1.55 * var(--u)); }
+.vtc-mix-footer { display:grid; grid-template-columns:minmax(0,1fr) calc(10 * var(--u)); align-items:center; gap:calc(.65 * var(--u)); }
+.vtc-mix-selected { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:calc(.4 * var(--u)); align-items:center; }
+.vtc-mix-selected button { background:transparent; color:#ffde93; font-size:calc(1.36 * var(--u)); }
 .vtc-mix-selected button:first-child { min-width:0; text-align:left; line-height:1.18; overflow-wrap:anywhere; }
-.vtc-mix-selected strong { font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.vtc-mix-selected strong { font-weight:700; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .vtc-mix-selected small { display:block; margin-top:.2em; color:#dbc9b3; font-size:.78em; }
 .vtc-mix-selected button:not(:first-child) { width:calc(5 * var(--u)); height:calc(5 * var(--u)); color:white; padding:0; border:1px solid #d7ba90; border-radius:50%; background:radial-gradient(at 50% 30%,#523f62,#241a31); font-size:calc(2.3 * var(--u)); touch-action:none; }
 .vtc-mix-selected button.pressing { border-color:var(--acc); box-shadow:inset 0 .12em .3em #10091a; }
 .vtc-mix-selected button:disabled { opacity:.45; }
 .vtc-mix-selected button:first-child { min-height:calc(4.5 * var(--u)); }
 .vtc-mix-selected > b { min-width:2em; text-align:center; font-size:calc(1.8 * var(--u)); }
-.vtc-mix-ok { position:relative; height:calc(5.1 * var(--u)); border:1px solid #ffe7af; border-radius:calc(1.2 * var(--u)); background:linear-gradient(#ffde9b,#eeae5b); color:#2d1622; font-size:calc(1.6 * var(--u)); font-weight:700; }
+.vtc-mix-ok { position:relative; min-height:calc(5.1 * var(--u)); border:1px solid #ffe7af; border-radius:calc(1.2 * var(--u)); background:linear-gradient(#ffde9b,#eeae5b); color:#2d1622; font-size:calc(1.3 * var(--u)); line-height:1.26; text-wrap:balance; font-weight:700; }
 .vtc-mix-ok::before { display:none; }
 .vtc-mix-ok:disabled { background:#2e2935; color:#e2dbe8; border-color:#675b70; }
 .vtc-mix-tools { position:relative; grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:calc(.4 * var(--u)); font-size:calc(1.15 * var(--u)); }
@@ -1106,26 +1109,18 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   display:grid; gap:.25em; padding:.4em; max-height:calc(16 * var(--u)); overflow:auto; border:1px solid #b59d7355; border-radius:1em; background:#17101e; }
 .vtc-scale-digits { text-shadow:0 0 .4em #3dff8f; }
 /* 背の低い端末では、はかりの隣の内訳を縦に送って選び直す。 */
-@container vtshell (min-aspect-ratio: 39 / 80) {
-  .vtc[data-step="mix"] { --cp:calc(30 * var(--u)); }
-  .vtc-scale { left:20%; bottom:calc(10.5 * var(--u)); width:36%; }
-  .vtc-scale-vessel > .mix-vessel-art { zoom:calc(var(--u) / 20px); }
-  .vtc-scale-digits { font-size:calc(1.25 * var(--u)); }
-  .vtc-mix-summary { left:40%; right:calc(7.2 * var(--u)); height:min(calc(100cqh - var(--cp) - 17 * var(--u)), calc(19.5 * var(--u))); grid-template-rows:auto auto minmax(0,1fr); font-size:calc(1.35 * var(--u)); }
-  .vtc-mix-target { flex-direction:column-reverse; line-height:1.36; }
+@container vtshell (min-aspect-ratio: 39 / 76) {
+  .vtc-scale { left:25%; bottom:calc(7.5 * var(--u)); width:48%; }
+  .vtc-scale-vessel > .mix-vessel-art { zoom:min(calc(var(--u) / 10px),calc((var(--mix-room) + 6 * var(--u)) / 290px)); }
+  .vtc-scale-digits { font-size:calc(1.46 * var(--u)); }
+  .vtc-mix-summary { left:51%; right:calc(7.2 * var(--u)); bottom:calc(100% + 11.7 * var(--u)); max-height:calc(100cqh - var(--cp) - var(--safe-b) - var(--mix-top) - 18 * var(--u)); grid-template-rows:auto auto minmax(0,1fr); font-size:calc(1.35 * var(--u)); }
+  .vtc-mix-target { flex-direction:column-reverse; line-height:1.36; text-align:center; }
+  .vtc-mix-target b { word-break:keep-all; overflow-wrap:anywhere; }
   .vtc-mix-list { flex-direction:column; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; text-align:center; }
   .vtc-mix-list button { min-height:calc(3.5 * var(--u)); padding:.32em .4em; gap:.25em; font-size:calc(1.27 * var(--u)); }
   .vtc-mix-list button b { margin-left:auto; }
   .vtc-mix-list button span { overflow-wrap:anywhere; }
-  .vtc-mix-ok { height:calc(4.8 * var(--u)); }
   .vtc-mix-controls { gap:calc(.3 * var(--u)); }
-}
-/* 機材を使う場面や配合の呼び出しがあるときも、棚と計量ボタンの高さを確保する。 */
-.vtc-mix-controls:has(.vtc-maker-picker):has(.vtc-mix-tools:not([hidden])) {
-  .vtc-mix-footer { grid-template-columns:minmax(0,1fr) calc(10 * var(--u)); }
-  .vtc-mix-ok { height:auto; min-height:calc(5.1 * var(--u)); font-size:calc(1.26 * var(--u)); line-height:1.26; text-wrap:balance; }
-  .vtc-mix-selected { gap:calc(.4 * var(--u)); padding:0; }
-  .vtc-mix-selected button:first-child { font-size:calc(1.35 * var(--u)); }
 }
 .vtc-pull-rig { position:absolute; left:var(--edge); bottom:calc(100% + 9.5 * var(--u)); max-width:75%; padding:.25em .65em; border-inline-start:2px solid var(--acc);
   display:flex; flex-wrap:wrap; column-gap:.6em; color:#fff5e8; font-size:max(11px,calc(1.3 * var(--u))); font-weight:700; line-height:1.4;
