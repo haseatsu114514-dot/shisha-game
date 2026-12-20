@@ -10,7 +10,7 @@ Issue #514 / PR #524 / 2026-10-13 JST。4地点の挨拶の後で「店内をの
 | --- | --- | --- |
 | MELTY PUFF（メルティパフ） | ピンクと豹柄、プリクラ機、ビーズとハート、デコケータイ、コンパクト、ファッション小物。ソファと棚に白・ピンクの柔らかなクマのぬいぐるみを複数配置。暖色の実用照明も残す | [原画](ageha/source.png) / [最終編集指示](ageha/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_ageha_entry.webp) |
 | 神崎煙草店 | オーナー参考に沿った明らかなヤクザ事務所風。濃い木壁、黒革ソファ、執務机と大きな椅子、白い大理石床、中央の神棚、匿名の肖像画、金屏風、四角い蛍光灯。旧畳案は履歴へ保存 | [原画](kumicho/source.png) / [指示](kumicho/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_kumicho_entry.webp) |
-| 貴方ノ為ノ此ノ煙。 | 黒とワインレッド、薔薇の格子、閉じた小舞台、ベルベット。CDのケース・ジャケットと銀のディスク、黒と赤のエレキギター2本、レース・銀アクセサリー・鋲・ピックの飾りを追加 | [原画](rei/source.png) / [当時の生成指示](rei/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_rei_entry.webp) |
+| 貴方ノ為ノ此ノ煙。 | 黒とワインレッド、羽と煙の意匠の鉄格子、閉じた小舞台、ベルベット。CDのケース・ジャケットと銀のディスク、黒と赤のエレキギター2本、レース・銀アクセサリー・鋲・ピックの飾りを追加 | [原画](rei/source.png) / [当時の生成指示](rei/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_rei_entry.webp) |
 | 鉄の煙・技術展示 | コンクリート、ステンレスの作業台と計器、運搬ケース、仮設展示台。旧容器棚を不透明な扉付き収納へ改め、民間の精度と一時展示の性格を保持 | [原画](volk/source.png) / [指示](volk/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_volk_entry.webp) |
 
 ## 原画と編集履歴
