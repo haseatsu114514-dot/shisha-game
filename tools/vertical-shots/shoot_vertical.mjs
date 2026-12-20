@@ -32,7 +32,7 @@ const ONLY = (opt("--only", "") || "").split(",").map((s) => s.trim()).filter(Bo
 const WITH_SHORT = !flag("--no-short");
 const SEED = !flag("--no-seed");
 const FIXED = flag("--fixed-time");
-const timedScenes = new Set(["24-craft-holes-punch", "25-craft-heat", "27-craft-dodge", "30-craft-result-holes", "40-floor", "50-tournament-interval", "51-tournament-vote"]);
+const timedScenes = new Set(["24-craft-holes-punch", "25-craft-heat", "27-craft-dodge", "28-craft-pull", "30-craft-result-holes", "40-floor", "50-tournament-interval", "51-tournament-vote"]);
 
 // 動く場面だけ、操作を始める前に Playwright の時計を止め、同じ時間だけ進める。
 // 読み込みの速さで比較するコマがずれるのを防ぐ。画像や判定値は変えない。
@@ -844,7 +844,7 @@ const SCENES = [
     { id: "26-craft-timer", step: "timer", label: "蒸らし時間（タイマー）", module: "./js/craft/timer.js", fn: "runSteamTimer", short: true },
     { id: "27-craft-dodge", step: "dodge", label: "蒸らし（雑念よけ）", module: "./js/craft/steam.js", fn: "runSteamDodge", setup: { steamSeconds: 300 }, short: true },
     { id: "28-craft-pull", step: "pull", label: "吸い出し", module: "./js/craft/pull.js", fn: "runPull", setup: { mix: { mint: 3, double_apple: 9 } }, short: true },
-    { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true },
+    { id: "29-craft-care", step: "care", label: "調整（熱管理）", module: "./js/craft/pull.js", fn: "runCare", mode: "rehearsal", care: true, short: true },
   ].map((c) => ({ id: c.id, title: `シーシャ作り：${c.label}`, short: !!c.short, run: async (page, shoot) => {
     // 炭の数は導入時の拡縮を止め、説明後に3個を選び直して数字の描画をそろえる。
     if (FIXED && c.step === "coal-count") await page.emulateMedia({ reducedMotion: "reduce" });
@@ -869,6 +869,16 @@ const SCENES = [
     const err = await craftError(page);
     if (err) throw new Error(err);
     await shoot(`${c.step}-play`, `${c.label}：操作する画面（説明を閉じた直後）`);
+    if (c.step === "care") {
+      await page.locator(t("vt-care-coal-4")).tap();
+      await page.locator('.vtc-care-rail button[aria-pressed="true"][data-key="care-coal-4"]').waitFor();
+      await settle(page);
+      await shoot("care-preview", "4個に替える前の温度予測");
+      await page.locator(t("vt-care-confirm")).tap();
+      await page.locator(t("vt-care-return")).waitFor();
+      await settle(page);
+      await shoot("care-choice", "炭を替えた後の葉と、吸って調整するかの選択");
+    }
   } })),
   { id: "24-craft-holes-punch", title: "シーシャ作り：穴あけの針と判定", short: true, run: async (page, shoot) => {
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "rehearsal", setup: { foilOptIn: true } });

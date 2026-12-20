@@ -84,7 +84,7 @@ function portraitScene(own, frontMotion) {
     && !document.body.classList.contains("in-vn") && !document.body.classList.contains("vn-open")
     && !document.querySelector("#modal.show, #stage dialog.judge-ballot[open]")
     && !document.querySelector("#fx > :is(.ts-splash, .ts-eyecatch, .round-cut, .entrance, .standings.tournament-board, .sui-cut.ts-final, .lime-coach)") && !limeCoachView()
-    && document.querySelector("#screen > .bench:is([data-portrait-pull], [data-portrait-dodge]):not(.done)")
+    && document.querySelector("#screen > .bench[data-portrait-dodge]:not(.done)")
     && craftOpen()) {
     return { kind: "scene", name: "craft" };
   }
@@ -343,12 +343,6 @@ function start() {
       // 盤・操作は縦の画面へ移した実物。元の蒸らし温度計の更新でシーンを測り直さない。
       // 結果カード・ガイド・工程の切り替わりは .steam の外にあり、通常どおり検出する。
       if (sceneName === "craft" && target.closest(".bench[data-portrait-dodge] .steam")) continue;
-      // 吸い出し内部の数値・表示文の更新では場面は切り替わらない。針は専用の購読、
-      // 温度と文は通常の sync、吸う・提供の可否は次のフレームで反映する。
-      if (sceneName === "craft" && target.closest(".bench[data-portrait-pull] .pull")) {
-        if (record.attributeName === "disabled") { dirty = true; wake(); }
-        continue;
-      }
       // 縦のメーターは本編の針位置を直接購読する。吸引中の温度や進捗の描画でシーン全体を再検出しない。
       if (sceneName === "craft" && record.attributeName === "style" && target.closest(".pull-play, .pull .thermo")) continue;
       if (scene?.syncText && target.closest?.("#vn .vn-text, #vn .vn-inner")) typed = true;

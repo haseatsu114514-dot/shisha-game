@@ -17,8 +17,8 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await installLoadingComicReader(page);
-    await page.goto(`${process.env.BASE_URL || "http://127.0.0.1:8149/remake/"}?look=vertical&runawayDesign=${design}`);
-    await page.locator('[data-test="title-new"]').waitFor();
+    await page.goto(`${process.env.BASE_URL || "http://127.0.0.1:8149/remake/"}?look=vertical&verticalOnly=1&runawayDesign=${design}`);
+    await page.locator('[data-test="vt-title-new"]').waitFor();
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const session = await import("./js/craft/session.js");
@@ -36,9 +36,9 @@ try {
       window.runawayShotSession = cs;
       window.runawayShotRun = pull.runPull(cs);
     });
-    await page.locator('[data-test="pull-stop"]:not([disabled])').waitFor();
+    await page.locator('[data-test="vt-pull-stop"]:not([disabled])').waitFor();
     await page.waitForFunction(() => document.querySelectorAll(".vtc-pull-dial .pull-runaway-cell").length === 3);
-    await page.waitForFunction(() => [...document.querySelectorAll(".bench img[src]")]
+    await page.waitForFunction(() => [...document.querySelectorAll(".vtc img[src]")]
       .filter(image => image.getClientRects().length).every(image => image.complete && image.naturalWidth));
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator(".vtc-pull-dial .pull-runaway-cell").count(), 3);

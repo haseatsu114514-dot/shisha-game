@@ -3617,6 +3617,7 @@ await suite(suiteName, async (runCheck) => {
     for (const round of [1, 2]) {
       await page.locator(t("vt-care-coal-1")).tap();
       assert(await page.locator(t("vt-craft-intro")).isHidden());
+      assert.equal(await page.locator("#stage .care-coals, #stage .pull-play, #stage .pull-care").count(), 0);
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-pull")).tap();
       if (round === 1) {
@@ -3630,7 +3631,7 @@ await suite(suiteName, async (runCheck) => {
       }
       await page.locator(".vtc-pull-dial .vtc-pull-pointer").waitFor();
       const { PULL_DIAL_CELLS } = await page.evaluate(() => import("./js/craft/art.js").then(({ PULL_DIAL_CELLS }) => ({ PULL_DIAL_CELLS })));
-      assert.equal(await page.locator(".pull-dial").getAttribute("data-cell-count"), String(PULL_DIAL_CELLS));
+      assert.equal(await page.locator(".vtc-pull-dial").getAttribute("data-cell-count"), String(PULL_DIAL_CELLS));
       assert.equal(await page.locator(".vtc-runaway-alert").innerText(), "");
       assert(await page.locator(t("vt-craft-intro")).isHidden());
       assert.match(await page.locator(t("vt-pull-serve")).innerText(), /整え終える/);
@@ -3642,7 +3643,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.careStarts), 0);
     const history = await page.evaluate(() => window.careRun);
     assert.deepEqual(history.map(({ count, place }) => [count, place]), [[1, "std"], [1, "std"]]);
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("portrait-transitions-keep-the-rotate-hint-hidden", async (page) => {
     await waitScene(page, "title");
@@ -4419,7 +4420,7 @@ await suite(suiteName, async (runCheck) => {
     const tutorialSpokes = await assertEvenPullSpokes(page, 31);
     assert.deepEqual(await page.locator(".vtc-pull-legend span").allTextContents(), ["◀ 冷ます", "キープ", "温める ▶"]);
     const regions = await page.locator(".vtc-pull-bands .meter").evaluate(svg => {
-      const { downEnd, keepEnd } = document.querySelector(".pull-dial").dataset;
+      const { downEnd, keepEnd } = document.querySelector(".vtc-pull-dial").dataset;
       const points = [.1, +downEnd - .015, +downEnd + .015, .5, +keepEnd - .015, +keepEnd + .015, .92];
       const painted = points.map(pos => {
         const angle = Math.PI * (1 - pos), x = 100 + Math.cos(angle) * 76, y = 100 - Math.sin(angle) * 76;
@@ -4447,11 +4448,12 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(t("vt-craft-rank")).textContent(), "");
     assert(await serve.isDisabled());
     await rotateBench(page);
-    assert.equal(await page.locator(".bench[data-portrait-pull]").count(), 1);
+    assert.equal(await page.locator("#screen .pull, #screen .pg-needle, #screen .leaf-icon, #screen [data-test=pull-stop]").count(), 0);
+    assert.equal(await page.locator(".vtc-pull-dial").count(), 1);
     await page.waitForFunction(() => {
       const pointer = document.querySelector(".vtc-pull-pointer");
-      if (!pointer || getComputedStyle(document.querySelector(".pull-play")).contentVisibility !== "hidden") return false;
-      const pos = Number(document.querySelector("#screen .pg-needle").dataset.pos);
+      if (!pointer) return false;
+      const pos = document.querySelector("#screen .bench-panel").craftStep.pos * 100;
       // 縦の針は描画を分けても本編の採点位置（半円の-90°〜90°）と一致する。
       const rot = new DOMMatrixReadOnly(getComputedStyle(pointer).transform);
       return Math.abs(Math.atan2(rot.b, rot.a) * 180 / Math.PI - (pos * 1.8 - 90)) < .1;
@@ -4459,7 +4461,7 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await pullSpokes(page).getAttribute("d"), tutorialSpokes, "rotation keeps the same tutorial spokes");
     for (let i = 0; i < 2; i++) {
       await page.waitForFunction(() => {
-        const pos = Number(document.querySelector("#screen .pg-needle")?.dataset.pos);
+        const pos = Number(document.querySelector(".vtc-pull-pointer")?.dataset.pos);
         return pos > 45 && pos < 55 && !document.querySelector('[data-test="vt-pull-stop"]').disabled;
       });
       if (i === 1) assert(await serve.isDisabled(), "one settled draw cannot be served");
@@ -4491,7 +4493,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-craft-result-next")).tap();
     await page.waitForFunction(() => window.vtStepDone);
     await presentation.waitFor({ state: "hidden" });
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("dragon-smoke-on-first-service", async page => {
     await waitScene(page, "title");
@@ -4589,7 +4591,8 @@ await suite(suiteName, async (runCheck) => {
         // 既存の目盛りの境界は、元の帯幅を使う★5で検査する。
         setup: { mix, steam: { temp, score: 100 }, environment: { rainy }, masteryAtStart: { vanilla: 60, mint: 60 }, ...setup },
       });
-      await page.locator(t("pull-stop") + ":enabled").waitFor({ state: "attached" });
+      await page.locator(t("vt-pull-stop") + ":enabled").waitFor();
+      assert.equal(await page.locator("#screen .pull, #screen .thermo, #screen .pg-needle, #screen .leaf-icon").count(), 0);
     };
     const stop = page.locator(t("vt-pull-stop"));
     const ready = page.locator(t("vt-pull-stop") + ":enabled");
@@ -4622,8 +4625,10 @@ await suite(suiteName, async (runCheck) => {
       const stars = target.locator(".pull-target-star");
       assert.deepEqual(await stars.evaluateAll(paths => paths.map(path => getComputedStyle(path).fill)),
         Array(units).fill("rgb(255, 255, 255)"), "every marker has a solid white star");
-      assert.equal(await page.locator(".pull-dial .pull-target-star").count(), units, "both meters mark the same cells");
-      const stops = await page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops));
+
+      const stops = await page.locator(".vtc-pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops));
+      assert.deepEqual(stops, await page.locator("#screen .bench-panel").evaluate(panel => panel.craftStep.rainbowStops),
+        "the marked cells are the ones used for scoring");
       assert.equal(stops.length, 1);
       const [[from, to]] = stops;
       const cell = Math.round(from * 31);
@@ -4637,14 +4642,14 @@ await suite(suiteName, async (runCheck) => {
     const pressBetween = async ([from, to]) => {
       const result = await page.waitForFunction(({ from, to }) => {
         const button = document.querySelector('[data-test="vt-pull-stop"]');
-        const needle = document.querySelector(".pg-needle");
+        const needle = document.querySelector(".vtc-pull-pointer");
         const before = Number(needle?.dataset.pos) / 100;
         if (button?.disabled !== false || before < from || before > to) return false;
         // The reported position is rounded, so a sample exactly at a division may straddle the true boundary.
         if (before > 0 && before < 1 && Math.abs(before * 31 - Math.round(before * 31)) < .001) return false;
         // 押す前の虹の目盛り（押すと狙いが次の一口へ替わる）
-        const stops = JSON.parse(document.querySelector(".pull-dial")?.dataset.rainbowStops || "[]");
-        const play = document.querySelector(".pull-play");
+        const stops = JSON.parse(document.querySelector(".vtc-pull-dial")?.dataset.rainbowStops || "[]");
+        const play = document.querySelector(".vtc-pull-controls");
         let hit;
         play.addEventListener("pull-inhale", event => { hit = event.detail; }, { once: true });
         button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "touch" }));
@@ -4658,32 +4663,32 @@ await suite(suiteName, async (runCheck) => {
       const rainbow = stops.find(([low, high]) => before >= low && before < high);
       const landing = rainbow ? (rainbow[0] + rainbow[1]) / 2 : (cell + .5) / 31;
       const settledAt = await page.waitForFunction(landing => {
-        const at = Number(document.querySelector(".pg-needle")?.dataset.pos) / 100;
+        const at = Number(document.querySelector(".vtc-pull-pointer")?.dataset.pos) / 100;
         return Math.abs(at - landing) < .0001 && { at };
       }, landing, { timeout: 2000 }).then(handle => handle.jsonValue()).catch(() => null);
-      const after = settledAt?.at ?? Number(await page.locator(".pg-needle").getAttribute("data-pos")) / 100;
+      const after = settledAt?.at ?? Number(await page.locator(".vtc-pull-pointer").getAttribute("data-pos")) / 100;
       assert(Math.abs(after - landing) < .0001, JSON.stringify({ before, after, cell, rainbow }));
       assert(Math.abs(hit.at - landing) < .0001, "光の中心は吸着後の針先");
       if (hit.tone) assert(transparent, "盤の光はタップを遮らない");
       return { before, after, cell, tone: hit.tone };
     };
-    const settled = () => page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
-    const isActuallyRainbow = () => page.locator(t("pull-temperature")).evaluate(meter => {
-      const temp = Number(meter.getAttribute("aria-valuenow"));
+    const settled = () => page.waitForFunction(() => !document.querySelector(".vtc-pull-controls")?.dataset.draw);
+    const isActuallyRainbow = () => thermo.evaluate(meter => {
+      const temp = Number(meter.dataset.temp);
       return temp >= Number(meter.dataset.rainbowLow) && temp <= Number(meter.dataset.rainbowHigh);
     });
     await start(.12);
     await ready.waitFor();
     const regularSpokes = await assertEvenPullSpokes(page, 31);
     const paint = await thermo.evaluate(node => {
-      const live = document.querySelector('[data-test="pull-temperature"]'), d = live.dataset;
+      const { ideal, rainbow } = document.querySelector("#screen .bench-panel").craftStep.thermometer.bands;
       const scale = node.querySelector(".vtc-th-bar").style.backgroundImage;
       const stops = [...scale.matchAll(/rgb\([^)]+\) ([\d.]+)%/g)].map(match => Number(match[1]) / 100);
       const markings = [...node.querySelectorAll(".thermo-platinum")].map(strip => [
         parseFloat(strip.style.bottom) / 100, parseFloat(strip.style.height) / 100,
       ]);
-      return { edges: [d.idealLow, d.idealHigh].map(edge => stops.filter(stop => Math.abs(stop - Number(edge)) < .000003).length),
-        joins: [Math.abs(markings[0][0] + markings[0][1] - Number(d.rainbowLow)), Math.abs(markings[1][0] - Number(d.rainbowHigh))] };
+      return { edges: ideal.map(edge => stops.filter(stop => Math.abs(stop - Number(edge)) < .000003).length),
+        joins: [Math.abs(markings[0][0] + markings[0][1] - rainbow[0]), Math.abs(markings[1][0] - rainbow[1])] };
     });
     assert.deepEqual(paint.edges, [2, 2], "green ends at the actual ideal boundaries on the portrait scale");
     assert(paint.joins.every(gap => gap < .000003), "platinum touches both ends of the rainbow");
@@ -4709,7 +4714,7 @@ await suite(suiteName, async (runCheck) => {
       await ready.waitFor();
       const [from, to] = await windowOf();
       assert.equal(await page.locator(".vtc-say-text").textContent(), "虹の星に針が来たら「吸う」を押そう");
-      const dial = page.locator(".pull-dial");
+      const dial = page.locator(".vtc-pull-dial");
       const [downEnd, keepEnd] = await dial.evaluate(dial => [+dial.dataset.downEnd, +dial.dataset.keepEnd]);
       assert.deepEqual([downEnd, keepEnd], [8 / 31, 23 / 31], "regular direction colors end at cell divisions");
       assert(side === "up" ? from >= keepEnd : to <= downEnd, JSON.stringify({ from, to, side }));
@@ -4743,7 +4748,7 @@ await suite(suiteName, async (runCheck) => {
       await aim.waitFor({ state: "detached" });
       await ready.waitFor();
       assert.equal(await thermo.getAttribute("data-state"), "platinum", "the marked platinum cell matches the settled temperature");
-      assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), expectedSide);
+      assert.equal(await thermo.getAttribute("data-platinum"), expectedSide);
       assert.equal(await isActuallyRainbow(), false, "the unmarked shoulder cannot settle in rainbow");
 
       // 1口目の金でも褒める。最低口数に届くまでは提供を光らせない。
@@ -4779,7 +4784,7 @@ await suite(suiteName, async (runCheck) => {
 
     await start(.493);
     const [bestFrom, bestTo] = await windowOf();
-    const both = await page.locator(".pull-dial").evaluate(node => JSON.parse(node.dataset.platinumStops));
+    const both = await page.locator(".vtc-pull-dial").evaluate(node => JSON.parse(node.dataset.platinumStops));
     assert.deepEqual(both, [[14 / 31, bestFrom, "low"], [bestTo, 17 / 31, "high"]]);
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
 
@@ -4814,7 +4819,7 @@ await suite(suiteName, async (runCheck) => {
     await windowOf(); // This blend has a narrower visible bar even when adjacent landing cells could reach it.
     await start(.545, false, { mint: 12 });
     // #5747 のミントでは .545 からシリコンの一口で虹に届かない。届く温度でも最強の一目盛りだけ。
-    assert.equal(await page.locator(".pull-dial").getAttribute("data-rainbow-stops"), "");
+    assert.equal(await page.locator(".vtc-pull-dial").getAttribute("data-rainbow-stops"), "");
     assert.equal(await aim.count(), 0);
     await start(.557, false, { mint: 12 });
     assert.deepEqual(await windowOf(), [30 / 31, 1]);
@@ -4853,7 +4858,7 @@ await suite(suiteName, async (runCheck) => {
       await start(.706, false, { mint: 12 });
       assert.deepEqual(await windowOf(2), keepCell);
     }
-    const doubleFlanks = () => page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.platinumStops));
+    const doubleFlanks = () => page.locator(".vtc-pull-dial").evaluate(dial => JSON.parse(dial.dataset.platinumStops));
     const flanks = await doubleFlanks();
     assert.equal(flanks.length, 2, "platinum flanks both sides of the rainbow");
     for (const [from, to] of flanks) assert(Math.abs((to - from) * 31 - 2) < 1e-9, "each flank fills two whole cells");
@@ -4862,7 +4867,7 @@ await suite(suiteName, async (runCheck) => {
     const lowOuter = await pressBetween([lowFrom + .004, lowTo - 1 / 31 - .004]);
     assert.equal(lowOuter.cell, Math.round(lowFrom * 31));
     await settled();
-    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low",
+    assert.equal(await thermo.getAttribute("data-platinum"), "low",
       "the outer cold cell settles on the lower platinum band");
     await start(.706, false, { mint: 12 });
     await windowOf(2);
@@ -4871,7 +4876,7 @@ await suite(suiteName, async (runCheck) => {
     await settled();
     await ready.waitFor();
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
-    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "high",
+    assert.equal(await thermo.getAttribute("data-platinum"), "high",
       "the outer warm cell settles on the upper platinum band");
     assert.equal(await isActuallyRainbow(), false, "an off-target keep leaves rainbow even if it started there");
     for (let i = 0; i < 3; i++) {
@@ -4879,7 +4884,7 @@ await suite(suiteName, async (runCheck) => {
       await settled();
       await ready.waitFor();
     }
-    const fifthTarget = await page.locator(".pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops)[0]);
+    const fifthTarget = await page.locator(".vtc-pull-dial").evaluate(dial => JSON.parse(dial.dataset.rainbowStops)[0]);
     await pressBetween([fifthTarget[0] + .002, fifthTarget[1] - .002]);
     await settled();
     assert(await isActuallyRainbow(), "the fifth draw can still reach rainbow");
@@ -4890,9 +4895,9 @@ await suite(suiteName, async (runCheck) => {
 
     // 白金の外側では、最大のキープでも届かず、最小の上げ吸いでは通り過ぎる。
     await start(.645, false, { mint: 12 }, { equip: { charcoal: "flat_charcoal" }, rankSteps: ["pull"] });
-    assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), "low");
+    assert.equal(await thermo.getAttribute("data-platinum"), "low");
     const [from, to] = await windowOf();
-    const rankWidth = () => page.locator(".craft-rank-meter i").evaluate(node => parseFloat(node.style.width));
+    const rankWidth = () => page.locator(".vtc-rank-box").evaluate(node => Number(node.dataset.fill));
     const empty = await rankWidth();
     await pressBetween([from + .002, to - .002]);
     await settled();
@@ -4907,15 +4912,15 @@ await suite(suiteName, async (runCheck) => {
     await serve.tap();
     await page.waitForFunction(() => window.vtCraft.pullDone);
     assert.equal(await rankWidth(), secondDraw, "serving at the required two draws keeps the displayed rank");
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("drill-hole-help", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/holes.js", fn: "runHoles", mode: "drill" });
     await page.locator(t("vt-holes-start")).tap();
-    await page.locator(t("hole-punch")).waitFor({ state: "attached" });
+    await page.waitForFunction(() => document.querySelector("#screen .bench-panel").craftStep?.phase === "punch");
     await page.locator(t("vt-holes-poke") + ":not([disabled])").waitFor();
-    await page.waitForFunction(() => !document.querySelector("#fx > .countdown"));
+    await page.locator(t("vt-craft-count")).waitFor({ state: "hidden" });
     await page.locator(t("vt-craft-help")).tap();
     const guide = page.locator(t("vt-craft-tut"));
     await guide.waitFor();
@@ -4923,7 +4928,7 @@ await suite(suiteName, async (runCheck) => {
     assert(count >= 4 && count <= 5, String(count));
     await rotateBench(page);
     await finishSpots(page);
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   /** 外枠のボタンを長押しする（pointerdown → 待つ → pointerup）。during は押している間に確かめる関数。 */
   async function holdShell(page, id, ms, during = null) {

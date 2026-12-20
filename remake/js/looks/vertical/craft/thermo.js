@@ -1,13 +1,13 @@
 // 縦画面の作る場面: 右の温度計（試作 app.mjs の thermoHtml と同じ見た目・VPL61・VPL103）。
-// 本編の帯・色・温度・蒸らし後の目安の幅をそのまま描く。配合とタイマーは工程の値、実測中は本編の温度計から読む。
+// 本編の帯・色・温度・蒸らし後の目安の幅をそのまま描く。配合・タイマー・吸い出し・熱管理が工程の値を渡す。
 // 色の意味は本編と同じ: 管の色＝本編の目盛りの色、白い刻みの帯＝適温の目安、虹＝理想の温度、上の炎＝焦げる。
 // 見せ方（view.thermo の mode）: "bands"＝加熱前の帯だけ（配合）、"forecast"＝蒸らし後の目安の幅と針（蒸らし時間）、"live"＝今の温度の線と針。
-// 調整の炭替え（spec.projection）では、替えた後の行き先を「金の針」と、今の針から上へ流れる点線でつなぎ、
+// 調整の炭替え（spec.target）では、替えた後の行き先を「金の針」と、今の針から上へ流れる点線でつなぎ、
 // 上がる分の管を明るくして「替えたらここ」と行き先の温度の言葉を出す（2026-12-11 オーナー「漢字だけだと、そこまで行く予想と分かりづらい」VCA11）。
 import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
-import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient } from "../../../craft/thermometer.js";
-import { IDEAL, DANGER_TEMP } from "../../../craft/temperature-model.js";
+import { THERMO_RAINBOW_FILL, thermoPlatinumMark, thermoGradient, buildGlaze, thermometerWord } from "../../../craft/thermometer.js";
+import { IDEAL, DANGER_TEMP, nearRainbowSide } from "../../../craft/temperature-model.js";
 
 // 管の長さを変えず、基準の低温域の6割を詰める。適温より上は葉が変わっても同じ縮尺。
 const COLD_CUT = IDEAL[0] * .6;
@@ -51,56 +51,56 @@ export function createThermo(icon) {
     forecastSeconds = seconds;
   }
 
-  /** タイマーは予測の幅と帯を直接受け取る。実測中は本編の温度計を参照する。 */
   function sync(spec) {
-    const live = spec?.node, bands = spec?.bands;
-    if (!live && !bands) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
-    const part = (selector) => live?.querySelector(selector);
-    const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
-    if (source !== glazeSource) {
+    const bands = spec?.bands;
+    if (!bands) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
+    const live = spec.mode === "live";
+    const bowl = live ? spec.bowl : null;
+    if (bowl !== glazeSource) {
       glaze?.remove();
-      glazeSource = source;
-      glaze = source?.cloneNode(true) || null;
+      glazeSource = bowl;
+      glaze = bowl && buildGlaze(bowl);
       if (glaze) root.append(glaze);
+      sig = "";
     }
-    const box = node => node && !node.hidden ? [node.style.bottom, node.style.height] : null;
-    const unselected = spec.mode === "bands" && bands && !bands.selected;
+    const unselected = spec.mode === "bands" && !bands.selected;
     const interval = ([low, high]) => unselected ? null : [low * 100 + "%", (high - low) * 100 + "%"];
-    const zoneBox = bands ? interval(bands.ideal) : box(part(".thermo-zone"));
-    const bestBox = bands ? interval(bands.rainbow) : box(part(".thermo-optimal"));
-    const platinumBoxes = bands ? [
+    const zoneBox = interval(bands.ideal);
+    const bestBox = interval(bands.rainbow);
+    const platinumBoxes = [
       interval([bands.nearRainbow[0], bands.rainbow[0]]), interval([bands.rainbow[1], bands.nearRainbow[1]]),
-    ] : [...live.querySelectorAll(".thermo-platinum")].map(box);
-    const gradient = bands ? thermoGradient(bands) : live.style.getPropertyValue("--thermo-gradient");
-    const dangerBottom = unselected ? null : bands ? DANGER_TEMP * 100 + "%" : box(part(".thermo-danger"))?.[0];
-    const rangeLive = part(".thermo-range");
-    const bounds = bands ? spec.bounds : rangeLive && !rangeLive.hidden ? rangeLive.dataset : null;
-    const mark = spec.projection && part(".thermo-projected");
-    // 行き先の言葉が無い（0個＝今のまま）ときは、行き先を出さない
-    const goal = mark && !mark.hidden ? part(".thermo-projected-label")?.dataset.word || "" : "";
-    const target = goal ? mark.style.bottom : "";
-    const selected = bands ? bands.selected : live.dataset.selected !== "false";
+    ];
+    const gradient = thermoGradient(bands);
+    const dangerBottom = unselected ? null : DANGER_TEMP * 100 + "%";
+    const { bounds } = spec;
+    // 交換なしなら行き先を出さない。金の針の位置は本編と同じ 0.5% 刻み。
+    const goal = spec.goal || "";
+    const target = goal ? Math.round(spec.target * 200) / 200 : null;
+    const selected = live || bands.selected;
     const showRange = (spec.mode === "forecast" || spec.showRange) && !!bounds;
     const forecast = spec.mode === "forecast" && showRange;
     if (forecast || forecastSource) rememberForecast(forecast ? spec.timer : null, spec.seconds);
     const temp = forecast ? (Number(bounds.low) + Number(bounds.high)) / 2
-      : spec.mode === "live" ? Number(live.getAttribute("aria-valuenow")) : NaN;
+      : live ? spec.temp : NaN;
     const shown = Number.isFinite(temp);
-    const d = live?.dataset, dangerAt = parseFloat(dangerBottom) / 100;
     const within = ([low, high]) => temp >= Number(low) && temp <= Number(high);
-    const bestState = within(bands?.rainbow || [d.rainbowLow, d.rainbowHigh]);
-    const near = !bestState && within(bands?.nearRainbow || [d.platinumLow, d.platinumHigh]);
-    const ideal = bands?.ideal || [d.idealLow, d.idealHigh];
-    const modeState = !shown ? "" : temp >= dangerAt ? "burn" : bestState ? "best"
+    const bestState = within(bands.rainbow);
+    const near = !bestState && within(bands.nearRainbow);
+    const ideal = bands.ideal;
+    const modeState = !shown ? "" : temp >= DANGER_TEMP ? "burn" : bestState ? "best"
       : near ? "platinum" : within(ideal) ? "ok" : "";
-    const label = spec.label || live?.getAttribute("aria-label") || "温度計";
-    const value = spec.mode === "live" ? live.getAttribute("aria-valuetext") : "";
+    const label = spec.label || (live ? "煙の温度" : "温度計");
+    const value = live ? thermometerWord(temp, bands) : "";
     const next = JSON.stringify([spec.mode, selected, target, goal, gradient, zoneBox, bestBox, dangerBottom,
       platinumBoxes, modeState, showRange ? [bounds.low, bounds.high] : null, shown ? temp.toFixed(4) : "", label, value, spec.note || ""]);
     setFlag(root, "hidden", false);
     if (next === sig) return;
     sig = next;
-    if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
+    if (glaze) glaze.style.setProperty("--glaze-heat", Math.max(0, Math.min(1, (temp - .25) / .55)).toFixed(2));
+    if (live) Object.assign(root.dataset, {
+      temp, platinum: nearRainbowSide(temp, bands), idealLow: ideal[0], idealHigh: ideal[1],
+      rainbowLow: bands.rainbow[0], rainbowHigh: bands.rainbow[1],
+    });
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
     // 低温向きの葉で適温が下がっても詰める量を揃える。極端に広い帯でも冷えた針の移動域を残す。
@@ -129,9 +129,9 @@ export function createThermo(icon) {
     }
     const current = position(shown ? temp : 0);
     root.style.setProperty("--t", current.toFixed(4));
-    projected.hidden = rise.hidden = stem.hidden = ghost.hidden = !target;
-    if (target) {
-      const destination = position(parseFloat(target) / 100);
+    projected.hidden = rise.hidden = stem.hidden = ghost.hidden = target === null;
+    if (target !== null) {
+      const destination = position(target);
       projected.style.bottom = destination * 100 + "%";
       root.style.setProperty("--p", destination.toFixed(4));
       word.textContent = goal;
@@ -140,7 +140,7 @@ export function createThermo(icon) {
       if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
       else delete stem.dataset.short;
     }
-    root.dataset.goal = !target ? "" : parseFloat(target) / 100 >= dangerAt ? "burn" : "rise";
+    root.dataset.goal = target === null ? "" : target >= DANGER_TEMP ? "burn" : "rise";
     pointer.hidden = !shown;
     now.hidden = dim.hidden = spec.mode !== "live" || !shown;
     root.dataset.state = modeState;
