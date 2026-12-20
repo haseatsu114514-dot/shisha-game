@@ -802,6 +802,10 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("sheet-cycle-start")).waitFor();
     await assertStageParked(page);
     assert.equal(await page.locator(".s-cycle-options [role=switch]").count(), 4);
+    // 縦だけの時は横の小窓の中身を作らず、中身の木から描く。引き継ぎの色（data-tone）は今までどおり（#5702）
+    assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the box keeps its class");
+    assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cycle options");
+    assert.equal(await page.locator(t("vt-sheet-host")).getAttribute("data-tone"), "transfer");
     assert(await page.locator(".vt-sheet-pane .rs-body").evaluate(n => n.scrollHeight <= n.clientHeight + 1));
     await tap("sheet-cycle-start");
     await tap("vt-cycle-overwrite-cancel");
