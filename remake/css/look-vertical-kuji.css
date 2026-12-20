@@ -844,14 +844,22 @@
   background: #4b3663;
   color: #f8e7ff;
 }
-.vt-sheet-pane .s-kuji-catalog-owned.s-kuji-ramune {
-  display: inline-flex;
+.vt-sheet-pane .s-kuji-first-b {
+  display: grid;
+  grid-template-columns: 2.1em max-content 1fr;
   align-items: center;
-  gap: .3em;
-  background: #134557;
-  color: #acfff3;
+  gap: .45em;
+  padding: .38em .75em;
+  border: 1px solid #e9b252;
+  border-radius: var(--u);
+  font-size: max(12px, 1.42 * var(--u));
+  font-weight: 900;
+  color: #ffdf94;
+  background: linear-gradient(105deg, #703526, #362449 45%, #26214a);
 }
-.vt-sheet-pane .s-kuji-ramune .s-kuji-ramune-art { width: 1.8em; height: 1.8em; object-fit: contain; }
+.vt-sheet-pane .s-kuji-first-b > :last-child { justify-self: end; color: #fff7df; }
+.vt-sheet-pane .s-kuji-first-b.s-is-claimed { background: #242747; color: #cdd4ee; border-color: #737da0; }
+.vt-sheet-pane .s-kuji-first-b .s-kuji-fire { width: 2.1em; height: 2.1em; object-fit: contain; }
 .vt-sheet-pane .s-kuji-catalog-item.s-is-out { filter: grayscale(1); opacity: .7; }
 .vt-sheet-pane .s-kuji-detail { line-height: 1.65; }
 .vt-sheet-pane .s-kuji-detail-prizes { color: #ffe4ad; }

@@ -20,12 +20,13 @@ async function setup(page, values = {}) {
   await page.locator('[data-tab="kuji"]').click();
   await page.locator('[data-test="kuji-g5000"]').waitFor();
 }
-// 箱の先頭に、指定の景品（機材ID・葉のID・詰め合わせの賞）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
+// 箱の先頭に、指定の景品（機材ID・葉のID・B賞）を順に並べる。配列は同じものを使う（買うボタンは箱と並びが同じかを見ている）
 const stack = (page, grade, front, drawn = 0) => page.evaluate(([grade, front, drawn]) => {
   const box = G.core.state.kuji[grade], pool = box.order.slice(drawn), head = [];
   for (const key of front) {
     const at = pool.findIndex(i => {
       const p = box.prizes[i];
+      if (key === "B") return p.rank === "B"; // 本店のB賞は単品で、C賞と同じ葉もある
       return (p.equipId || p.flavorId || p.rank) === key;
     });
     if (at < 0) throw new Error(`prize ${key} is not left in ${grade}`);
@@ -162,6 +163,81 @@ await suite("kuji-gacha", async check => {
     }), [50000, 3, 0], "景品を見ただけではお金・くじ券・玉は減らない");
   }, portrait);
 
+  await check("kuji-first-b-reward", async page => {
+    await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
+    await page.evaluate(async () => {
+      window.G = { core: await import("./js/core/state.js"), shop: await import("./js/daily/shop.js") };
+      const state = G.core.newGame();
+      Object.assign(state, { phase: "daily", day: 5, slot: 0, money: 100000, ramuneStock: { sugoi_ramune: 2, totemo_sugoi_ramune: 1 } });
+      state.met.rio = state.flags._intro_rio = true; // 入店時の初対面とB賞の経験値を分ける
+      state.flags._kuji_seen = true;
+      (await import("./js/core/growth.js")).ensureGrowth(state);
+      document.body.dataset.screen = "daily";
+    });
+    const status = () => page.evaluate(() => {
+      const { growth, ramuneStock } = G.core.state;
+      return [growth.xp, growth.hidane.any, ramuneStock];
+    });
+    // 同じ周回のまま4店を巡る。第5章の本店に置き換わる限定台くじは対象外。
+    for (const [chapter, branch, grade] of [[1, "home", "g1000"], [2, "widehanga", "g3000"], [3, "tokyo", "g5000"],
+      [4, "dubai", "g10000"], [5, "home", "g20000"]]) {
+      await page.evaluate(([chapter, branch]) => {
+        G.core.state.chapter = chapter;
+        G.done = G.shop.openShop({ direct: true, branch });
+      }, [chapter, branch]);
+      await tap(page, "sheet-shop-tab-kuji");
+      const draw = `sheet-kuji-${grade}`, limited = grade === "g20000", multi = grade === "g5000";
+      const [xp, hidane, ramune] = await status();
+      const catalog = page.locator(".vt-sheet-pane .s-kuji-first-b");
+      await tap(page, draw + "-lineup-B");
+      await page.locator(".s-kuji-catalog.s-rank-B").waitFor();
+      if (limited) assert.equal(await catalog.count(), 0);
+      else {
+        const note = await catalog.innerText();
+        for (const word of ["初回", "火種", "経験値"]) assert(note.includes(word), `${grade}: ${note}`);
+        assert.doesNotMatch(note, /受け取り済み/);
+      }
+      await tap(page, "sheet-kuji-lineup-close");
+      assert.deepEqual(await status(), [xp, hidane, ramune], `${grade}: 詳細を開いただけでは受け取らない`);
+
+      // 東京はB・ライム・Bの3連。ほかの通常店は1回ずつ2度引き、どちらも初回の1枚だけに付く。
+      await stack(page, grade, multi ? [B, C, B] : [B, B]);
+      if (multi) {
+        await tap(page, draw + "-more");
+        await tap(page, draw + "-more");
+        await page.locator(`[data-test="${draw}-count"]`).filter({ hasText: "3連" }).waitFor();
+      }
+      for (let i = 0; i < (multi || limited ? 1 : 2); i++) {
+        await tap(page, draw);
+        await tap(page, "kuji-skip");
+        await page.locator(multi ? ".kuji-multi-panel.kj-complete" : ".kuji-card.reveal.rank-B").waitFor();
+        const cards = page.locator(".kuji-card.rank-B");
+        assert.equal(await cards.count(), multi ? 2 : 1);
+        const first = !limited && i === 0;
+        assert.equal(await page.locator(".kuji-card .kuji-first-b").count(), first ? 1 : 0, grade);
+        if (first) {
+          const reward = await cards.first().locator(".kuji-first-b").innerText();
+          assert.match(reward, /経験値\s*\+20/);
+          assert.match(reward, /火種\s*\+1/);
+        }
+        if (multi) {
+          const lime = page.locator(".kuji-card.rank-C");
+          assert.match(await lime.innerText(), /ライム.*20g/s);
+          assert.doesNotMatch(await lime.innerText(), /ラムネ/);
+          await page.locator(".kj-done").tap();
+        } else await tap(page, "kuji-close");
+        assert.deepEqual(await status(), [xp + (limited ? 0 : 20), hidane + (limited ? 0 : 1), ramune], grade);
+        if (first) {
+          await tap(page, draw + "-lineup-B");
+          assert.match(await catalog.innerText(), /受け取り済み/);
+          await tap(page, "sheet-kuji-lineup-close");
+        }
+      }
+      await tap(page, "sheet-shop-leave");
+      await page.evaluate(() => G.done);
+    }
+  }, portrait);
+
   await check("kuji-craft-equipment", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     await page.evaluate(async () => {
@@ -190,9 +266,10 @@ await suite("kuji-gacha", async check => {
     assert.equal(await item("3種セット").count(), 3);
     await tap(page, "sheet-kuji-catalog-C");
     const lime = item("AH ライム");
-    assert.match(await lime.innerText(), /すごいラムネ付き.*最大体力の半分ぶん回復/s);
-    await lime.locator(".s-kuji-ramune-art").waitFor();
-    assert.equal(await item("すごいラムネ付き").count(), 2);
+    assert.match(await lime.innerText(), /AH ライム（20g）/);
+    await lime.locator(".s-kuji-lineup-art img").waitFor();
+    assert.equal(await item("ラムネ").count(), 0);
+    assert.equal(await page.locator(".s-kuji-catalog .s-kuji-ramune-art").count(), 0);
     await tap(page, "sheet-kuji-lineup-close");
     await stack(page, "g5000", ["moon_phunnel"]);
     await tap(page, "sheet-kuji-g5000");

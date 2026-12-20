@@ -6,7 +6,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { giveRamune } from "../js/core/ramune.js";
 
 globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
 globalThis.window ||= {};
@@ -170,7 +169,7 @@ const ticketSource = readText("remake/js/daily/kuji-tickets.js").replace(/^impor
 function setup({ owned = [], money = 0, tickets = 0 } = {}) {
   const ctx = {
     DB: { equipById: equipment }, KUJI_TICKET_MAX, KUJI_TICKET_HARD_MAX, kujiTicketsPerDraw, FLAVOR_BOX_GRAMS: 50, saves: 0,
-    closeSumiRigLoan, giveRamune,
+    closeSumiRigLoan, claimFirstB: growth.claimFirstB,
     state: { flags: {}, owned: [...owned], goods: [], flavorStock: {}, money, kujiTickets: tickets, day: 7 },
     addMoney(n) { ctx.state.money += n; },
     addFlavorStock(id, grams) { ctx.state.flavorStock[id] = (ctx.state.flavorStock[id] || 0) + grams; },
@@ -229,7 +228,7 @@ assert.equal(t.takeTicket(g, box, "ticket"), undefined, "40枚に足りなけれ
 assert.equal(box.drawn, 1);
 assert.equal(t.state.kujiTickets, 1, "足りない時は減らさない");
 assert.equal(t.state.money, 50000);
-const other = kuji.grades.g3000, otherBox = boxOf(other);
+const other = { id: "g3000", ...kuji.grades.g3000 }, otherBox = boxOf(other, other.prizes.find(p => p.rank === "B"));
 assert.equal(other.price, 1000);
 got = t.takeTicket(other, otherBox, "ticket");
 assert.equal(got, undefined, "1,000円のくじは2枚。1枚では引けない");
@@ -237,6 +236,7 @@ t.state.kujiTickets = 3;
 got = t.takeTicket(other, otherBox, "ticket");
 assert(got, "くじ券はほかのくじにも使える");
 assert.equal(otherBox.drawn, 1);
+assert.deepEqual(got.prize.firstB, { fire: 1, xp: 20 }, "通常くじの初B賞は券でも特典を受け取れる");
 assert.equal(t.state.kujiTickets, 1, "1,000円のくじは2枚使う");
 assert.equal(t.state.money, 50000, "ほかのくじでもお金は使わない");
 // 画面で1回引く（draw）: 引いたら、結果の演出より先に1回保存する（結果を見てからのロードでは変わらない）
@@ -252,7 +252,10 @@ assert.equal(d.saves, 1, "くじ券が足りず引けなければ保存しない
 assert.deepEqual([...d.reveals], [1], "引けなければ演出も無い");
 // 引き途中の旧箱は、その箱の値段で数える
 const oldBox = { ...boxOf(other), price: 500 };
-assert(t.takeTicket(other, oldBox, "ticket"), "1回500円の旧箱は1枚");
+const oldB = t.takeTicket(other, oldBox, "ticket");
+assert(oldB, "1回500円の旧箱は1枚");
+assert.equal(oldB.prize.rank, "B");
+assert.equal(oldB.prize.firstB, undefined, "同じ店のB賞特典は箱が変わっても受け取り済み");
 assert.equal(t.state.kujiTickets, 0);
 t.state.kujiTickets = 1;
 got = t.takeTicket(g, box);

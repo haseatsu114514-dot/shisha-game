@@ -77,7 +77,8 @@ export const HELP_PAGES = Object.freeze([
       gain("♥5になった人から", [n("sense", KEY_GIFT.color), n("any", KEY_GIFT.any)]),
       gain("大会で一台を仕上げる", [n("wisdom", COLORED_GIFT)]),
       gain("大会で優勝", [n("any", WIN_HIDANE)]),
-      gain("遊びのご褒美・くじ", [n("body", 1)]),
+      gain("通常くじのB賞（各店で初回）", [n("any", 1)]),
+      gain("遊びのご褒美・ラストワン賞", [n("body", 1)]),
     ]),
   ]) },
   { id: "kinds", title: "マスの種類", build: () => part("ul.gh-list", [

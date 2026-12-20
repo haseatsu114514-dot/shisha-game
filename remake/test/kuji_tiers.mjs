@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { giveRamune, RAMUNE } from "../js/core/ramune.js";
 import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
@@ -146,7 +145,7 @@ function setup(owned = []) {
   const ctx = {
     DB: { equipById: equipment },
     state: { owned: [...owned], goods: [], flavorStock: {}, coalStock: {}, money: 0 },
-    FLAVOR_BOX_GRAMS: 50, giveRamune,
+    FLAVOR_BOX_GRAMS: 50,
     // 炭の在庫（core/coal-stock.js）の代わり: 箱の数×1箱の個数を足す
     isCoal: (id) => Object.hasOwn(COAL_BOX_PIECES, id),
     addCoalBoxes(id, boxes) { ctx.state.coalStock[id] = (ctx.state.coalStock[id] || 0) + boxes * COAL_BOX_PIECES[id]; },
@@ -250,25 +249,16 @@ t = setup();
 assert.equal(t.grant(kuji.grades.g10000.prizes.find(p => p.flavors)), null);
 assert.deepEqual(t.state.flavorStock, { lychee: 40, cardamom: 40, honey: 40, rose: 40 }, "ドバイのバザールセットは4種各40g");
 
-// C賞の指定の葉だけ、同じ味を引くたびにラムネが1個ずつ増える。
-const withRamune = {
-  g5000: ["lime", "pistachio"], g10000: ["nightside_earlgrey_release", "white_gummy_bear"],
-  g20000: ["vanilla", "banana"],
-};
+// 回復用のラムネは配達とアワードの報酬。補充できるくじには入れない。
 for (const [id, g] of Object.entries(kuji.grades)) {
-  const items = [...g.prizes, ...g.extraB, g.lastOne].filter(p => p.ramuneId);
-  assert.deepEqual(items.map(p => p.flavorId), withRamune[id] || [], `${id}: ラムネ付きの葉`);
-  const ordinary = setup();
-  ordinary.grant(g.prizes.find(p => p.rank === "C" && !p.ramuneId));
-  assert.deepEqual(ordinary.state.ramuneStock || {}, {}, `${id}: 通常のC賞にはラムネが付かない`);
-  for (const p of items) {
-    const candy = g.limited ? "totemo_sugoi_ramune" : "sugoi_ramune";
-    assert.deepEqual([p.rank, p.type, p.ramuneId], ["C", "flavor", RAMUNE[candy].id], p.name);
+  for (const p of [...g.prizes, ...g.extraB, g.lastOne]) {
+    assert.equal(p.ramuneId, undefined, `${id}: ${p.name} にラムネが付かない`);
+    if (p.rank !== "C") continue;
     const ctx = setup();
-    for (const n of [1, 2]) {
+    for (let n = 1; n <= p.count; n++) {
       assert.equal(ctx.grant(p), null);
       assert.deepEqual(ctx.state.flavorStock, { [p.flavorId]: p.grams * n });
-      assert.deepEqual(ctx.state.ramuneStock, { [candy]: n });
+      assert.deepEqual(ctx.state.ramuneStock || {}, {});
     }
     assert.deepEqual(ctx.state.goods, []);
     assert.equal(ctx.state.money, 0);

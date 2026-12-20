@@ -6,7 +6,6 @@
 import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
-import { RAMUNE } from "../core/ramune.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
 import { prizeArt } from "./kuji-prize-art.js";
@@ -75,7 +74,7 @@ export function nameParts(name, make = el) {
 function prizeCard(prize, short = false) {
   const bonus = prize.bonusReceived;
   const tickets = bonus == null ? "" : bonus > 0 ? `くじ券 +${bonus}枚` : "くじ券は上限";
-  const ramune = RAMUNE[prize.ramuneId];
+  const first = prize.firstB;
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
@@ -87,8 +86,10 @@ function prizeCard(prize, short = false) {
       el("div.kuji-name", nameParts(prizeName(prize))),
       ...(short ? [] : [el("div.kuji-desc", { text: prize.desc || "" })]),
       prize.hidane ? el("div.kuji-hidane", { text: hidaneText(prize) }) : null,
-      ramune ? el("div.kuji-hidane.kuji-bonus.kuji-ramune", [
-        short ? null : el("img", { src: ramune.image, alt: "" }), `＋${ramune.name}`,
+      first ? el("div.kuji-hidane.kuji-first-b", [
+        short ? null : el("b", { text: "初回特典" }),
+        first.fire ? el("span", { text: `火種 +${first.fire}` }) : null,
+        first.xp ? el("span", { text: `経験値 +${first.xp}` }) : null,
       ]) : null,
       tickets ? el("div.kuji-hidane.kuji-bonus", { text: tickets }) : null,
       // 小さい札の重複は「同」バッジと買い取り額（限定の台はくじ券）だけにして、文字を詰めない（#2835）

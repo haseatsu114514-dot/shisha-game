@@ -2891,7 +2891,7 @@ await suite(suiteName, async (runCheck) => {
     await ticket.tap();
     await page.waitForFunction(() => window.__remake.state.kuji.g20000.drawn === 3);
     assert.equal(await page.evaluate(() => window.__remake.state.kujiTickets), 40);
-    assert.equal(await page.evaluate(() => window.__remake.state.ramuneStock.totemo_sugoi_ramune), 1);
+    assert.deepEqual(await page.evaluate(() => window.__remake.state.ramuneStock), {}, "限定台くじのバニラにラムネを付けない");
     assert.equal(await page.evaluate(() => window.__remake.state.money), 300000);
   }, { ...TALL, pageEntry: entry, reducedMotion: "reduce" });
 

@@ -10,9 +10,8 @@ import { shopEl as el, shopDialog } from "./shop-elements.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
-import { RAMUNE, giveRamune } from "../core/ramune.js";
 import { addMoney } from "../core/stats.js";
-import { settleGrowth } from "../core/growth.js";
+import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
 import { portraitMotion } from "../core/motion-frame.js";
 import { addFlavorStock, FLAVOR_BOX_GRAMS, forSale } from "./shop.js";
@@ -103,7 +102,6 @@ function grant(prize, price = 0) {
   }
   if (prize.type === "flavor" && prize.flavorId) {
     addFlavorStock(prize.flavorId, prize.grams ?? FLAVOR_BOX_GRAMS);
-    if (prize.ramuneId) giveRamune(state, prize.ramuneId);
     return null;
   }
   if (prize.type === "flavor" && prize.flavors) {
@@ -193,7 +191,7 @@ function flavorValueText(prize) {
 }
 
 /** 賞ごとの明細。陳列中の箱だけを読み、引き途中の旧箱でも景品と残りの数を一致させる。 */
-function showLineup(box, initial) {
+function showLineup(g, box, initial) {
   const sheet = portraitOnly();
   const rest = leftOf(box);
   const ranks = RANKS.filter(rank => box.prizes.some(p => p.rank === rank));
@@ -216,7 +214,6 @@ function showLineup(box, initial) {
           const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
           return each ? name : `${name} ${grams}g`;
         }).join("・");
-      const ramune = RAMUNE[p.ramuneId];
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
       return el(`div.kuji-catalog-item${rest[i] ? "" : ".is-out"}`, [
@@ -229,16 +226,21 @@ function showLineup(box, initial) {
             price ? el("span.kuji-catalog-price", { text: price }) : null,
             el("span.kuji-catalog-left", { text: `残り ${rest[i]}/${p.count}` }),
           ]),
-          ramune ? el("span.kuji-catalog-owned.kuji-ramune", [
-            el("img.kuji-ramune-art", { src: ramune.image, alt: "" }),
-            `${ramune.name}付き`,
-          ]) : null,
-          ramune ? el("small.kuji-catalog-contents", { text: `体力が赤いときに使える。${ramune.effect}。` }) : null,
           p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
           owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
     });
+    const bonus = rank === "B" && firstBOffer(g);
+    if (bonus) {
+      const status = bonus.received ? "受け取り済み" : [
+        bonus.fire && `火種 ×${bonus.fire}`, bonus.xp && `基本経験値 ${bonus.xp}`,
+      ].filter(Boolean).join("　") || "育成上限に到達";
+      items.unshift(el(`div.kuji-first-b${bonus.received ? ".is-claimed" : ""}`, [
+        el("img.kuji-fire", { src: "img/ui/growth_board/hidane_any.webp", alt: "" }),
+        el("b", { text: "初回特典" }), el("span", { text: status }),
+      ]));
+    }
     catalog.replaceChildren(...items);
   }
   select(initial);
@@ -258,9 +260,7 @@ function lineupCard(g, box, rank, list, rest, names, header) {
   const first = groups[0].name;
   // 表紙は2行。詰め合わせの内訳、機材の正式名などは明細で読む。
   const grams = groups.length === 1 && groups[0].key.startsWith("leaf:") ? pool[0].p.grams ?? 50 : 0;
-  const treats = available.filter(({ p }) => p.ramuneId).length;
   const label = groups[0].key === "sets" ? `${set.length}種セット\n各${set[0].grams}g・${pool.length}通り`
-    : grams && treats ? `${pool.length}種・${grams}g\n${treats < available.length ? "一部" : ""}ラムネ付`
     : grams ? `${pool.length > 1 ? pool.length + "種から1つ" : "残り1種"}\n${grams <= 10 ? "お試し" : ""}${grams}g`
     : gear.length && pool.length > 1 ? [...new Set(gear.map(item => item.kind))].join("・") + (gear.length < pool.length ? "\nほか" : "")
     : groups.length === 1 ? first
@@ -270,7 +270,7 @@ function lineupCard(g, box, rank, list, rest, names, header) {
     : `${first.replace(/（.*$/, "")} ほか`;
   return el("button.kuji-lineup", {
     dataset: { test: `kuji-${g.id}-lineup-${rank}` },
-    onclick: () => showLineup(box, rank),
+    onclick: () => showLineup(g, box, rank),
   }, [
     ...header,
     el("span.kuji-lineup-art", samples.map(({ p }) => prizeArt(p, 72, portraitMotion() && portraitOnly()))),
@@ -351,7 +351,7 @@ function banner(g, box, { name, price, left, size, empty, refillIn, old, shop, h
     el("span.kuji-shop", { text: `Dr.fookah ${SHOP_LABEL[shop] || ""}`.trim() }), lastOne, art, orbit, prizes,
   ].filter(Boolean));
   const display = poster && tops.length ? [el("button.kuji-display", {
-    dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(box, "S"),
+    dataset: { test: `kuji-${g.id}-lineup-S` }, onclick: () => showLineup(g, box, "S"),
   }, [hero, ribbon])] : [hero, ribbon];
   return el(`div.kuji-banner${empty ? ".is-empty" : ""}`, [
     head,
@@ -419,11 +419,11 @@ function openKujiGuide({ g, box }) {
     lines.push(paragraph(`S賞（くじ限定の台。店では売っていない）: ${stands.join("・")}`));
   }
   if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
+  if (firstBOffer(g)) lines.push(paragraph("この店で初めてB賞を引くと、火種1つと基本経験値20がもらえる。補充や周回をまたいでも、各店で一度だけ。"));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)
-      .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）`
-        : p.ramuneId ? `${p.name}（${RAMUNE[p.ramuneId].name}付き）` : p.name);
+      .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name);
     if (names.length) lines.push(paragraph(`${rank}賞: ${names.join("・")}`, "kuji-detail-prizes"));
   }
   if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));
@@ -582,7 +582,9 @@ function takeTicket(g, box, pay = "money") {
     const gift = settleGrowth()?.claimed.find(({ grade }) => grade === g.id);
     if (gift && extras.length) extras[0] = { ...extras[0], hidane: gift.parts };
   }
-  return { prize: shown, extras };
+  // 経験値の精算でもラストワン賞を拾うため、最後の玉なら先にそちらを確定する。
+  const firstB = prize.rank === "B" && !g.limited && claimFirstB(g);
+  return { prize: firstB ? { ...shown, firstB } : shown, extras };
 }
 
 /** そのくじの抽選器（見た目と、黒板に書く名前）。演出へ渡す */
