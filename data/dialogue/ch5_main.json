@@ -1557,11 +1557,6 @@
           "text": "翌朝。開店前に、黒板の前でチョークを握った。"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch5_tsumugi_chalkboard",
-          "portrait_only": true
-        },
-        {
           "speaker": "",
           "face": "",
           "text": "窓辺で眠る、葉っぱの耳の猫。その尻尾の煙を、今日のおすすめの三行に巻きつけた。"
@@ -1570,10 +1565,6 @@
           "speaker": "",
           "face": "",
           "text": "隅に、小さく書き足す。『はじめての方も、どうぞ』。"
-        },
-        {
-          "type": "hide_cg",
-          "portrait_only": true
         },
         {
           "speaker": "",
@@ -2729,16 +2720,9 @@
           "text": "戻ると、博士は湯のみを両手で包んでいた。大会の映像は止まったままだ。"
         },
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch5_doctor_yunomi"
-        },
-        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "……さて。勝負の日の話を、しましょうか"
-        },
-        {
-          "type": "hide_cg"
         },
         {
           "speaker": "",
@@ -3756,7 +3740,6 @@
           "face": "",
           "text": "tonariへ帰ると、先に戻っていたスミさんが、カウンターの椅子を引いた。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch5_sumi_pulls_chair"},
         {
           "speaker": "sumi",
           "face": "smile",
@@ -3772,7 +3755,6 @@
           "face": "normal",
           "text": "（混ざったままで、俺だった）"
         },
-        {"type": "hide_cg"},
         {
           "speaker": "sumi",
           "face": "normal",

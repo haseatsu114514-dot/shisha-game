@@ -55,14 +55,9 @@ async function play(id) {
         }
         return { cancelled: true };
       }
-    } else if (line.type === "show_cg") {
-      assert.equal(id, "ch2_naru_confrontation");
-      assert.equal(line.cg_id, "cg_ch2_naru_score_sheet");
-      assert.equal(visibleCg, null);
-      visibleCg = line.cg_id;
-    } else if (line.type === "hide_cg") {
-      assert.equal(visibleCg, "cg_ch2_naru_score_sheet");
-      visibleCg = null;
+    } else if (line.type === "show_cg" || line.type === "hide_cg") {
+      // 対決の採点表のスチルは、1場面先の窓辺のスチルと近いので外した（2026-12-19 オーナー・SCT01）。この必須場面にスチルは無い。
+      assert.fail(`${id}: unexpected ${line.type} ${line.cg_id || ""}`);
     } else {
       const recipeNote = line.type === "note" && (
         (id === "ch2_naru_warm" && line.note_id === "recipe_scene_last_draw")

@@ -9,6 +9,14 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-19 すぐ近くに別のスチルがある絵と、台本に未接続の百合スチルを外す（SCT01）
+
+オーナー「一旦見た目はのぞいて削っても良いやつ、すぐ近くに他スチルがあるとか　を教えて」→「はっきり削れるやつは消して」。画風の統一（Grok調にそろえる・つむぎ／凛想は新しい立ち絵が決まってから）は別の話として残す。
+
+| ID | 状態 | 内容 |
+|---|---|---|
+| SCT01 | ✅ 本PR | **はっきり削れるスチル20枚を外した** → 同じ場面・隣の場面に別のスチルがある14枚: 第1章大会後の博士（cg_ch1_dr_kemuri_hook）・みんとの私服（cg_ch1_minto_casual_reveal）・第2章なるの採点表（cg_ch2_naru_score_sheet）・第3章帰郷の幼いましろ（cg_saku_mashiro_childhood）・何も作らない日（cg_ch3_mashiro_no_craft_day）・半分のケーキ（cg_ch3_half_cake）・第4章旅人のトング（cg_ch4_traveler_tongs）・千翠の初めての一台（cg_ch4_sensu_first_shisha）・シガーバーの友人（cg_ch4_cigar_bar_friend）・凛想の濡れたタオル（cg_rio_lover_wet）・第5章つむぎの黒板（cg_ch5_tsumugi_chalkboard）・博士の湯のみ（cg_ch5_doctor_yunomi）・スミさんが椅子を引く（cg_ch5_sumi_pulls_chair）・打ち上げの乾杯（cg_ch5_party_toast）。台本に一度もつながっていない百合6枚（cg_yuri_ageha_samechan・cg_yuri_ageha_minto・cg_yuri_noor_hiyori_beach・cg_yuri_rio_noor・cg_yuri_mashiro_hiyori・cg_yuri_tsumugi_hiyori）。台本の絵を出す・閉じる行、縦スチル登録、ギャラリーの一覧と説明、画像（縦・横・サムネ・元PNG）を消し、台詞はそのまま残した。どちらか一方の夜（味が遠のく夜／ソファ）・千翠会長の笑顔・つむぎの絵の再表示は「はっきり」ではないので残した。 |
+
 ## 2026-12-19 第1章の公募を課題「光」に、第3章の帰郷の夜で講評と過去を話す（TSG55・TSG56）
 
 TSG25・TSG36（課題「光」）・TSG53（克服の軸「消える煙」）・TSG54（過去を本編で話す）の台詞を書いた（#5697 の①）。旧い一枚絵の扱いはオーナーに確認し、「文章を先に直し、旧い絵は隠す」を選んだ（2026-12-19）。
