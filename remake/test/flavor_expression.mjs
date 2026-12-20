@@ -18,7 +18,7 @@ const ends = id => {
   return { cs, bands, low: mixExpression(cs, bands.ideal[0]), high: mixExpression(cs, bands.ideal[1]) };
 };
 
-const expressive = flavors.filter(flavor => flavor.thermal_expression);
+const expressive = flavors.filter(flavor => flavor.thermal_expression?.quality === "range");
 assert.deepEqual(expressive.map(flavor => flavor.id).sort(), ["dobaj_mint", "double_apple", "lemon", "mint"]);
 for (const flavor of expressive) {
   const profile = flavor.thermal_expression;
@@ -56,6 +56,20 @@ console.log("[flavor expression] PASS: four defined products share equal-quality
 const mint = ends("mint"), dobaj = ends("dobaj_mint"), apple = ends("double_apple"), lemon = ends("lemon");
 assert(mint.high.values.cooling > mint.low.values.cooling);
 assert(mint.high.values.sweetness < mint.low.values.sweetness);
+// AH ミントは高温の適温帯でも上端の手前が甘い。上げ切ったときは甘みより刺激が勝つ。
+const at = (sample, position) => {
+  const [low, high] = sample.bands.ideal;
+  return mixExpression(sample.cs, low + (high - low) * position);
+};
+const sweetMint = at(mint, .75);
+assert(sweetMint.values.sweetness > Math.max(mint.low.values.sweetness, at(mint, .5).values.sweetness, mint.high.values.sweetness));
+assert(sweetMint.values.sweetness >= 4.5 && sweetMint.values.spiciness < mint.high.values.spiciness);
+assert.match(sweetMint.label, /甘み/);
+assert.match(mint.high.label, /刺激/);
+assert.match(flavorFeatures(catalog.mint).thermalNote, /甘み.*刺激/);
+assert(apple.bands.ideal[1] > mint.bands.ideal[1]);
+assert.match(apple.high.label, /香ばし.*アニス/);
+assert(apple.high.values.body > apple.low.values.body);
 assert(dobaj.high.values.sweetness > dobaj.low.values.sweetness);
 assert(apple.high.values.spiciness > apple.low.values.spiciness);
 assert(lemon.high.values.sourness > lemon.low.values.sourness);
@@ -71,6 +85,41 @@ for (const sample of [mint, dobaj, apple, lemon]) {
   assert(cold.values.assertiveness < sample.low.values.assertiveness);
   assert(hot.values.sweetness < sample.high.values.sweetness, "heating beyond the band must not extrapolate an ever-sweeter result");
 }
+// 味だけが変わる葉に、適温全域での満点や虹の拡大を付けない。
+const focused = flavors.filter(f => f.thermal_expression?.quality === "focused");
+assert.deepEqual(focused.map(f => f.id).sort(),
+  ["absal_double_apple", "absal_mint", "cool_mint", "death_by_ice", "dobaj_double_apple", "lychee", "peach"]);
+for (const { id } of focused) {
+  const { bands, low, high } = ends(id);
+  assert(low.expressive && high.expressive);
+  assert.notEqual(low.label, high.label);
+  near(bands.expressionWeight, 0);
+  near(temperatureFitness(bands.center, bands), 100);
+  near(temperatureFitness(bands.ideal[1], bands), 65);
+}
+for (const id of ["peach", "lychee"]) {
+  const fruit = ends(id);
+  assert(fruit.low.values.sweetness > fruit.high.values.sweetness);
+  assert.match(fruit.high.label, /渋み/);
+}
+const ice = ends("death_by_ice");
+assert(ice.high.values.cooling < ice.low.values.cooling);
+assert(ends("absal_double_apple").high.values.spiciness > apple.high.values.spiciness);
+assert(at(ends("dobaj_double_apple"), .5).values.sweetness > at(apple, .5).values.sweetness);
+
+// 同系統・アクセント・多種配合でも各葉の変化はグラム比で効く。
+for (const mix of [{ mint: 9, dobaj_mint: 3 }, { peach: 11, mint: 1 }, { lychee: 4, mint: 3, double_apple: 3, lemon: 2 }]) {
+  const cs = { mix }, bands = temperatureBands(cs);
+  const blend = at({ cs, bands }, .75);
+  for (const key of ["sweetness", "cooling", "body"]) {
+    const expected = Object.entries(mix).reduce((sum, [id, g]) => sum + g * at(ends(id), .75).values[key] / 12, 0);
+    near(blend.values[key], expected, key);
+  }
+  if (mix.mint < 6) assert.notEqual(blend.label, sweetMint.label);
+}
+near(temperatureBands({ mix: { mint: 1, peach: 11 } }).expressionWeight, 1 / 12);
+assert.deepEqual(forecastExpression({ mix: { mint: 6, peach: 6 } }), forecastExpression({ mix: { peach: 6, mint: 6 } }));
+
 const maskedCatalog = {
   sweet: { stats: { sweet_natural: 8, sweet_confection: 6, cooling: 0, sourness: 0, spiciness: 0 } },
   contrast: { stats: { sweet_natural: 8, sweet_confection: 6, cooling: 8, sourness: 8, spiciness: 8 } },

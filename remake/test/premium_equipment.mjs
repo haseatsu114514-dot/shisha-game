@@ -502,10 +502,11 @@ assert(heatDelta(silicone, .15) < heatDelta(standard, .15) * .8);
 assert(Math.abs(heatDelta(silicone, -.15)) < Math.abs(heatDelta(standard, -.15)));
 const width = cs => temperatureBands(cs).ideal[1] - temperatureBands(cs).ideal[0];
 assert(width(silicone) > width(standard), "得意な低温の葉ではシリコンが80beatより広い");
-assert(width(make("silicone_bowl", { death_by_ice: 12 })) < width(make("hagal_80beat", { death_by_ice: 12 })));
+assert(width(make("silicone_bowl", { death_by_ice: 12 })) > width(make("hagal_80beat", { death_by_ice: 12 })));
+assert(width(make("silicone_bowl", { peppermint_shake: 12 })) < width(make("hagal_80beat", { peppermint_shake: 12 })));
 for (const id of ["silicone_bowl", "frost_silicone"]) {
   for (const grams of [0, 1, 3, 6, 12]) {
-    const cup = make(id, { red_gummy_bear: grams, death_by_ice: 12 - grams });
+    const cup = make(id, { red_gummy_bear: grams, peppermint_shake: 12 - grams });
     const bands = temperatureBands(cup);
     assert(Math.abs(bands.delicateShare - grams / 12) < 1e-9);
     assert.equal(bowlAromaBonus(cup), 0, "選ぶだけでは加点しない");

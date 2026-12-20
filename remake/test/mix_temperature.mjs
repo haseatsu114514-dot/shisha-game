@@ -34,7 +34,7 @@ for (const flavor of flavors) {
   checkModel({ mix: { [flavor.id]: 12 } }, flavor.heat_tolerance, undefined, 1.04 * effWidth, spec.centerShift);
 }
 const vanilla = checkModel({ mix: { vanilla: 12 } }, .8, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("vanilla", DB.flavorById)), .010);
-const apple = checkModel({ mix: { double_apple: 12 } }, 1, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("double_apple", DB.flavorById)), .010);
+const apple = checkModel({ mix: { double_apple: 12 } }, 1.3, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("double_apple", DB.flavorById)), .010);
 const mint = checkModel({ mix: { mint: 12 } }, 1.2, undefined, 1.04 * (1 + .02 * flavorVarianceDelta("mint", DB.flavorById)), .010);
 assert.equal(BAND_TIGHTNESS, .7, "本番の適温帯の基準幅は0.7倍");
 // バニラ（t=0.8・AF）: 中心は .54×.8+.055+.010（AF の高温寄り）。幅は δ 込みの totalWidthScale から導く。
@@ -42,6 +42,14 @@ near(vanilla.center, .497);
 near(vanilla.optimal[0], vanilla.center - .05 * .7 * vanilla.totalWidthScale * .84);
 near(vanilla.optimal[1], vanilla.center + .05 * .7 * vanilla.totalWidthScale * .84);
 near(mint.center, .713);
+near(apple.center, .767);
+assert(apple.center > mint.center && apple.ideal[1] > .85 && apple.ideal[1] < DANGER_TEMP);
+assert(temperatureBands({ mix: { absal_double_apple: 12 } }).center > temperatureBands({ mix: { absal_mint: 12 } }).center);
+assert(temperatureBands({ mix: { dobaj_double_apple: 12 } }).center < mint.center);
+assert(temperatureBands({ mix: { death_by_ice: 12 } }).ideal[1] < mint.ideal[0]);
+for (const [id, t] of [["mango", .85], ["guava", .85], ["rose", 1], ["lychee", 1], ["afsahr_strawberry", .85]]) {
+  near(temperatureBands({ mix: { [id]: 12 } }).t, t, id);
+}
 near(mint.optimal[0], mint.center - .05 * .7 * mint.totalWidthScale * .84);
 near(mint.optimal[1], mint.center + .05 * .7 * mint.totalWidthScale * .84);
 // レッスンは本番の幅補正を外し、道具と熟練度の補正を掛ける。
@@ -53,7 +61,19 @@ console.log("[mix temperature] PASS: every real flavor, including vanilla / AF a
 
 checkModel({ mix: { vanilla: 9, mint: 3 } }, .9, undefined, 1.04 * (1 + .02 * (.75 * flavorVarianceDelta("vanilla", DB.flavorById) + .25 * flavorVarianceDelta("mint", DB.flavorById))), .010);
 checkModel({ mix: { vanilla: 3, mint: 9 } }, 1.1, undefined, 1.04 * (1 + .02 * (.25 * flavorVarianceDelta("vanilla", DB.flavorById) + .75 * flavorVarianceDelta("mint", DB.flavorById))), .010);
-checkModel({ mix: { double_apple: 10, mint: 2 } }, 1 + .2 / 6, undefined, 1.04 * (1 + .02 * ((10 * flavorVarianceDelta("double_apple", DB.flavorById) + 2 * flavorVarianceDelta("mint", DB.flavorById)) / 12)), .010); // supplied mint regulation
+checkModel({ mix: { double_apple: 10, mint: 2 } }, (10 * 1.3 + 2 * 1.2) / 12, undefined, 1.04 * (1 + .02 * ((10 * flavorVarianceDelta("double_apple", DB.flavorById) + 2 * flavorVarianceDelta("mint", DB.flavorById)) / 12)), .010); // supplied mint regulation
+// 同じ総量・炭・時間でフワリの割合だけを変える。白と赤を混ぜても同じメーカーの係数。
+const steamCup = mix => ({ mix, steamSeconds: 480, pack: "normal" });
+const plain = steamCup({ death_by_ice: 12 });
+const half = steamCup({ white_gummy_bear: 6, death_by_ice: 6 });
+const syrup = steamCup({ white_gummy_bear: 6, red_gummy_bear: 6 });
+near(temperatureBands(plain).steamRate, 1);
+near(temperatureBands(half).steamRate, .97);
+near(temperatureBands(syrup).steamRate, .94);
+for (const seconds of [180, 300, 480]) {
+  assert(temperatureAfterSteam(plain, seconds) > temperatureAfterSteam(half, seconds));
+  assert(temperatureAfterSteam(half, seconds) > temperatureAfterSteam(syrup, seconds));
+}
 const small = { mix: { vanilla: 9, mint: 3 }, steamSeconds: 480, pack: "normal" };
 const large = { ...small, mix: { vanilla: 18, mint: 6 } };
 assert.deepEqual(temperatureBands(small), temperatureBands(large));

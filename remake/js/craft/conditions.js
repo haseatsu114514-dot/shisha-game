@@ -29,7 +29,7 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   const chosen = steamSecondsOf(cs), elapsed = clamp(seconds ?? chosen, 0, chosen);
   const { warmup } = foilHeatProfile(cs.holes);
   const coal = coalWarmth(cs);
-  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate");
+  const power = coal.power * coal.steamFactor * handlingFactor(cs, "steamRate") * temperatureBands(cs).steamRate;
   const heatPower = cs.heat?.heatPower ?? heatPowerFromPicks(cs.heat?.picks);
   const burn = clamp(.7 + heatPower / 100 * .6, .65, 1.3);
   const pack = cs.pack === "firm" ? .85 : cs.pack === "fluffy" ? 1.08 : 1;

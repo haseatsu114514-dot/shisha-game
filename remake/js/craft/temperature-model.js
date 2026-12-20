@@ -171,9 +171,10 @@ export function makerBandProfile(entries, flavorById) {
     leaves.push({ id, w, maker, spec: MAKER_SPECS[maker] });
   }
   if (!leaves.length) {
-    return { makerCount: 0, makerWidth: 1, centerShift: 0, rainbowFactor: 1, platinumFactor: 1 };
+    return { makerCount: 0, makerWidth: 1, centerShift: 0, rainbowFactor: 1, platinumFactor: 1, steamRate: 1 };
   }
   let makerWidth = 0, centerShift = 0, rainbowFactor = 0, platinumFactor = 0;
+  let steamRate = 1;
   const makers = new Set();
   for (const leaf of leaves) {
     makers.add(leaf.maker);
@@ -183,9 +184,10 @@ export function makerBandProfile(entries, flavorById) {
     rainbowFactor += leaf.w * (spec.rainbowFactor - a);
     platinumFactor += leaf.w * (spec.platinumFactor - .5 * a);
     centerShift += leaf.w * spec.centerShift;
+    steamRate += leaf.w * ((spec.steamRate ?? 1) - 1);
   }
   return {
-    makerCount: makers.size,
+    makerCount: makers.size, steamRate,
     makerWidth: clampBand(makerWidth, BAND_WIDTH_MIN, BAND_WIDTH_MAX),
     centerShift: clampBand(centerShift, -BAND_SHIFT_LIMIT, BAND_SHIFT_LIMIT),
     rainbowFactor: clampBand(rainbowFactor, RAINBOW_FACTOR_MIN, RAINBOW_FACTOR_MAX),
@@ -225,8 +227,7 @@ function computeBands(cs, entries, damage, flavorById) {
   const validBand = (base) => Number.isFinite(base[1] * t) && base[0] * t > 0 && base[1] * t > base[0] * t;
   if (!Number.isFinite(t) || t <= 0 || !validBand(IDEAL) || !validBand(OPTIMAL)) t = 1;
   // メーカー個性は配合比で加重合成する（中心の寄り・帯幅・虹・白金）。
-  const makerBand = entries.length ? makerBandProfile(entries, flavorById)
-    : { makerCount: 0, makerWidth: 1, centerShift: 0, rainbowFactor: 1, platinumFactor: 1 };
+  const makerBand = makerBandProfile(entries, flavorById);
   const makerWidth = makerBand.makerWidth;
   const equippedCraft = usesCraftEquipment(cs);
   const bowl = cs?.equip?.bowl;
@@ -284,7 +285,7 @@ function computeBands(cs, entries, damage, flavorById) {
     baseHalfRainbow,
   });
   return Object.freeze({
-    t, center, selected: entries.length > 0, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale, delicateShare,
+    t, center, selected: entries.length > 0, steamRate: makerBand.steamRate, makerWidth, equipWidth, totalWidthScale, expressionWeight, damageScale, delicateShare,
     centerShift: makerBand.centerShift, rainbowFactor: makerBand.rainbowFactor, platinumFactor: makerBand.platinumFactor,
     baseHalfRainbow, bandTuning,
     ideal: Object.freeze([center - halfIdeal, center + halfIdeal]),
@@ -356,7 +357,9 @@ export const MAKER_SPECS = Object.freeze({
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
   // フワリ（実在 Fumari のパロディ）。性質は同じアメリカ系のフォースフェクタに準じる（オーナー決定 2026-10-28）。
+  // シロップが多い葉の立ち上がりの遅さは蒸らしだけに反映。耐熱や葉の持ちとは別に扱う。
   fuwari: Object.freeze({
+    steamRate: .94,
     id: "fuwari", label: "フワリ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.20, platinumFactor: 1.14, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
@@ -719,11 +722,12 @@ export function flavorThermalGuide(flavor) {
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const maker = MAKER_SPECS[makerKey] || MAKER_SPECS.af;
   const t = Number(flavor.heat_tolerance) || 1.0;
-  const tempBandLabel = t >= 1.15
-    ? `高温向き（耐熱 ${t.toFixed(2)}）：熱に強く、しっかり温めると本領を発揮する`
-    : t <= 0.88
-      ? `低温・繊細（耐熱 ${t.toFixed(2)}）：熱が入りすぎると焦げやすいため、フラット炭や優しい火力が向く`
-      : `標準温度帯（耐熱 ${t.toFixed(2)}）：クセが少なく、他の葉とも温度帯を合わせやすい`;
+  const preference = heatPreference(t);
+  const tempBandLabel = preference === "高温"
+    ? `高温向き（${t.toFixed(2)}倍）：しっかり熱を入れると香りが立つ`
+    : preference === "低温"
+      ? `低温向き（${t.toFixed(2)}倍）：穏やかな熱で香りを引き出す`
+      : `中温向き（${t.toFixed(2)}倍）：まずは中ほどの熱を目安にする`;
   const widthLabel = maker.widthFactor >= 1.20
     ? `非常に広め（×${maker.widthFactor.toFixed(2)}・初心者向け・適温に収めやすい）`
     : maker.widthFactor >= 1.10
@@ -747,8 +751,8 @@ const MAKER_TRAIT_LINES = Object.freeze({
   af: "やや高温寄りで、扱いやすさと虹の広さのバランスが良い",
   afsahr: "AHに近い万能型だが、葉によって扱いやすさや虹の広さが変わる",
   dobaj: "虹は狭いが、適温が広く焦げにくい",
-  forcefect: "高温寄りで適温は狭いが、虹と白金が広い上級者向け",
-  fuwari: "低温寄りで繊細な熱管理が必要だが、虹と白金が広い",
+  forcefect: "葉によって狙う熱が大きく違う。適温は狭いが、虹と白金は広い",
+  fuwari: "じっくり温まる低温向きの葉。適温は狭いが、虹と白金は広い",
   nightside: "高温寄りのテクニカル型。適温は狭いが、虹と白金を狙いやすい",
 });
 
@@ -756,7 +760,7 @@ export function flavorBandHint(flavor) {
   if (!flavor) return "";
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const hint = [MAKER_TRAIT_LINES[makerKey] || MAKER_TRAIT_LINES.af];
-  if (flavor.thermal_expression?.quality === "range") hint.push("温度で表情を作り分けられる");
+  if (flavor.thermal_expression?.quality === "range") hint.push("適温の中なら、低めも高めも同じ評価で作り分けられる");
   return hint.join("。") + "。";
 }
 
