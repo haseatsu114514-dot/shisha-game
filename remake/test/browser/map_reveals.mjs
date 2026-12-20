@@ -143,6 +143,11 @@ try {
       assert(motion.endTimes.every(end => end <= 2500), 'the demo ends on its own');
       assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), playSave, 'the preview has no gameplay cost');
       await page.emulateMedia({ reducedMotion: 'reduce' });
+      // 設定を切り替えた次の描画で検査する。実演が自然に終わるのは待たない。
+      assert(await page.evaluate(() => new Promise(resolve => {
+        requestAnimationFrame(() => resolve(matchMedia('(prefers-reduced-motion: reduce)').matches));
+      })), 'the browser applied reduced motion');
+      assert.equal(await demo.locator('.map-axe').evaluate(el => getComputedStyle(el).animationName), 'none');
       assert.equal(await demo.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       // #5645: 強制目的地（案内のピン）がある時は、通常の解放演出が終わったら選択を案内先へ戻す。
