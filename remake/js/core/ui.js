@@ -13,7 +13,7 @@ import { AFFINITY_RANK_PTS } from "./stats.js";
 import { gainSeenKey, bannerHold } from "./gain-notice.js";
 import { nextStepProgress } from "./stat-progress.js";
 import { renderSceneArt, sceneArtUrls } from "./scene-art.js";
-import { rainScene, weatherOf, weatherSkyTone, weatherViewKind, renderWeatherLayer } from "../daily/weather.js";
+import { rainScene, weatherOf, weatherSkyTone, rainProfile, renderWeatherLayer } from "../daily/weather.js";
 import { syncShopHaze } from "./shop-haze.js";
 import { createSceneCurtain, nightToMorning, isCovering, takeSceneArrival, takeParkedCover, smokeArt, smokeIn, smokeOut, dateTypeReady, plainDateType } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
@@ -417,24 +417,36 @@ export function enterScene(url, { map = false, clear = true, ...opts } = {}) {
   return Object.assign(transition, { assetsReady: task.assetsReady });
 }
 
-/** 背景だけに雨を重ねる。窓は1280×720の背景座標に限定する。 */
+// 会話の開始・終了では音量だけを切り替える。天気の再判定や描画は不要。
+export function syncRainSound() {
+  // 家シーシャは夜の行動場所が背景に残ったまま、縦の専用画面で窓辺の部屋を描く。
+  if (layers.modal?.lastElementChild?.verticalSheet?.home) {
+    const rain = !document.hidden && weatherOf() === "rain";
+    setRainAmbience(rain ? "indoor" : null, "home");
+    return;
+  }
+  const weather = layers.weather?.dataset;
+  const quiet = document.body.classList.contains("in-vn") || document.body.dataset.screen === "bench";
+  setRainAmbience(weather?.mode, weather?.place, quiet);
+}
+
+/** 背景だけに雨を重ねる。窓は原画上のガラスに限定する。 */
 export function refreshWeather() {
   if (!layers.weather) return;
   // シーシャ屋の店内には、うっすら煙を漂わせる（KMR21）。背景・画面が替わるたびに、雨と同じ所で合わせる
   syncShopHaze(weatherBg, document.body.dataset.screen, weatherTint);
   const scene = document.hidden ? null : rainScene(weatherBg, document.body.dataset.screen);
   const sky = scene ? weatherSkyTone(weatherBg, weatherTint) : "none";
-  const view = scene ? weatherViewKind(weatherBg, scene) : "none";
+  const profile = rainProfile(weatherBg, scene);
   // 画面を出し入れするたびに呼ばれる。body の属性は、値が変わった時だけ書く（#3500 B-6）。
   setData(document.body, "weather", scene?.mode || "none");
   setData(document.body, "weatherSky", sky);
-  setRainAmbience(scene?.mode || null);
-  // 同じ「street」でもベンチや店先で水紋が浮かないよう、足元の舗装を確認した原画にだけ出す。
-  const pavement = view === "station" || (view === "street" && /(?:^|\/)bg_street_/.test(weatherBg));
-  const key = scene ? JSON.stringify({ scene, sky, view, pavement }) : "";
-  if (key === weatherKey) return;
-  weatherKey = key;
-  renderWeatherLayer(layers.weather, scene, { sky, view, pavement, el });
+  const key = scene ? JSON.stringify({ scene, sky, ...profile }) : "";
+  if (key !== weatherKey) {
+    weatherKey = key;
+    renderWeatherLayer(layers.weather, scene, { sky, ...profile, el });
+  }
+  syncRainSound();
 }
 
 // ---------------------------------------------------------------- 画面

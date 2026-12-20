@@ -6153,7 +6153,7 @@ await suite(suiteName, async (runCheck) => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const s = core.newGame();
-      Object.assign(s, { phase: "daily", chapter: 2, day: 20, slot: 2, money: 30000, stamina: 100 });
+      Object.assign(s, { phase: "daily", chapter: 2, day: 20, weatherSeed: 0, slot: 2, money: 30000, stamina: 100 });
       s.owned.push("home_rig_set");
       s.flavorStock = { double_apple: 30, mint: 20, lemon: 18, lime: 12 };
       s.coalStock = { flat_charcoal: 6, cube_charcoal: 4 };
@@ -6179,7 +6179,12 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await page.locator(t("vt-home-rig")).textContent(), /卓上台/);
     assert.equal(await page.locator(t("vt-home-room")).getAttribute("data-scene-bg"), "bg_home_shisha_night.png", "the room is the window-side table");
     assert.equal(await page.locator(`${t("vt-home-room")} [data-home-rig="home_rig_set"]`).count(), 1, "tonight's rig sits on the table");
+    // 雨の卓上台。窓の粒は背景と台の間に置き、拡大や会話の寄りでも原画と同じ viewBox を使う。
+    const windowRain = "svg.scene-art > image + foreignObject .vth-window-rain";
+    const tableRain = page.locator(`${t("vt-home-room")} ${windowRain}`);
+    assert.equal(await tableRain.locator(".weather-sheet.window").count(), 4);
     const parts = await inspectHomeRig(page, "tabletop");
+    assert.equal(await tableRain.locator(".weather-drop").count(), 20);
     await page.setViewportSize(TALL.viewport);
     // 必要なときだけノートを開く。気づきと発見数を見せ、未発見の名前は伏せる。
     const notebook = page.locator(t("vt-home-notebook"));
@@ -6253,6 +6258,7 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector("#bg > :last-child")?.dataset.sceneBg === "bg_home_shisha_night.png", null, { timeout: 20000 });
     await page.locator('#bg > :last-child [data-home-rig="home_rig_set"]').waitFor({ state: "attached" });
     await checkHeldRig(page, "tabletop", parts);
+    assert.equal(await page.locator(`.vt-shell[data-scene="vn"] .vt-bg ${windowRain} .weather-drop`).count(), 20);
     const stock = await page.evaluate(() => window.__remake.state.flavorStock);
     assert.deepEqual([stock.mint, stock.double_apple, stock.lemon], [14, 26, 16]);
     assert.deepEqual(await page.evaluate(() => window.__remake.state.coalStock), { flat_charcoal: 6, cube_charcoal: 1 });

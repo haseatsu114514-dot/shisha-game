@@ -4,6 +4,7 @@ import { sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
+import { syncRainSound } from "../../core/ui.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
 import { flavorColor, showMixAmount } from "../../craft/art.js";
@@ -14,7 +15,7 @@ import { HOME_GRAMS as GRAMS, recipeMix } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
 import { rigModelName } from "./craft/rig-model.js";
-import { lightHomeRig } from "./home-light.js";
+import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
 
 const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
@@ -165,6 +166,7 @@ export function createHomeScene(frame) {
     const rig = room.querySelector("svg[data-home-rig]");
     if (rig) {
       lightHomeRig(rig, false);
+      addHomeWindowRain(rig.ownerSVGElement);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;
@@ -366,8 +368,12 @@ export function createHomeScene(frame) {
       frame.setAccent("#ffc978");
       model = null; mode = ""; roomSig = "";
       sync();
+      syncRainSound();
     },
-    leave() { dial.leave(); model = null; mode = ""; view = null; panel.replaceChildren(); caption.replaceChildren(); delete root.dataset.shelf; },
+    leave() {
+      dial.leave(); model = null; mode = ""; view = null; panel.replaceChildren(); caption.replaceChildren(); delete root.dataset.shelf;
+      syncRainSound();
+    },
     sync,
     dir() {}, a() {}, chip() {}, tap() {},
   };
