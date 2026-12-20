@@ -22,12 +22,12 @@ const screens={pc:{width:432,height:880},touch:{width:390,height:844},reduced:{w
 const tutorial='[data-test="activity-tutorial"][data-activity="dj"]';
 // Time sensitive presses use the real audio clock in the page. A round trip
 // to the browser driver can take longer than a beat's tolerance on CI.
-async function pressBAt(page,beat,touch=false) {
+async function pressIncomingAt(page,beat,touch=false) {
  await page.evaluate(async()=>{window.__djSnapshot=(await import('./app.mjs')).snapshot;});
  await page.waitForFunction(({beat,touch})=>{
   const s=window.__djSnapshot();
-  if(s.phase!=='cue'||!s.running||s.beats[0]<beat)return false;
-  const play=document.querySelector('#play-b');
+  if(s.phase!=='cue'||!s.running||s.beats[s.cue.from]<beat)return false;
+  const play=document.querySelector(s.cue.to?'#play-b':'#play-a');
   if(touch)play.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:1}));
   else play.click();
   return true;
@@ -422,7 +422,7 @@ async function checkLayouts(){
   assert(await page.locator('#action').isHidden(),'countdown has priority over FX');
   assert.match(await page.locator('#coaching').textContent(),/カウント 0 で、右の ▶/);
   // Touch must start the track on contact without waiting for a click on release.
-  await pressBAt(page,15.96,kind==='touch');
+  await pressIncomingAt(page,15.96,kind==='touch');
   const entered=await until(page,'entry',s=>s.phase==='mix'&&s.sync,errors);
   checkEntryTiming(entered,16);
   assert.equal(entered.lastPlay.grade,'PERFECT');
@@ -622,7 +622,7 @@ async function checkPerformance(){
   await checkEntryWave(page,32);
   // Start more than two beats before the next line. B must already be
   // advancing, and its recording must have moved away from the shared flag.
-  await pressBAt(page,29.7);
+  await pressIncomingAt(page,29.7);
   const early=await until(page,'early entry',s=>s.phase==='mix'&&s.beats[1]>.45,errors);
   checkEntryTiming(early,32);
   assert(early.beats[0]<32&&early.sync.off&&early.sync.error>0);
@@ -645,7 +645,7 @@ async function checkPerformance(){
   assert.equal(await page.locator('#title-label').textContent(),'中級・判定は標準');
   await page.locator('#title-start').click();assert.equal(await page.locator('#set-name').textContent(),'SET 2');await page.locator('#play-a').click();
   const ride=s=>page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.progress>=.97?1:s.guide??0);
-  await pressBAt(page,16.22);
+  await pressIncomingAt(page,16.22);
   const slip=await until(page,'late entry',s=>s.phase==='mix'&&s.sync,errors);
   checkEntryTiming(slip,16);
   assert(slip.cue.pressed.beat>16&&slip.sync.off&&slip.sync.error<0);
@@ -696,13 +696,15 @@ async function checkPerformance(){
   await page.locator('#title-start').click();await page.locator('#play-a').click();
   await page.locator('#fx-flanger').click();
   assert.equal((await snap(page)).effect,'flanger');
-  let s;const deadline=Date.now()+110000;
+  let s,warned=false;const deadline=Date.now()+110000;
   for(;;){
    s=await snap(page);assert(Date.now()<deadline,`the set did not finish: ${JSON.stringify({phase:s.phase,transitions:s.transitions.length})}`);
    if(s.phase==='done')break;
    assert.equal(s.effect,'flanger','a latched effect persists until the end of the set');
-   if(s.phase==='cue'&&s.cue&&!s.cue.pressed&&s.remaining<=.05)await page.locator('#play-'+(s.cue.to?'b':'a')).click();
-   else if(s.phase==='mix'){const g=s.progress>=.97?1:s.guide??0;await page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.cue.to===1?g:1-g);}
+   // Both entries are PERFECT (±0.5 beat), but outside the SET 1 sync band (±0.14).
+   if(s.phase==='cue'&&s.cue&&!s.cue.pressed&&s.remaining<=1)await pressIncomingAt(page,s.cue.start+.24);
+   if(s.phase==='mix'&&s.sync?.off&&s.sub.includes('フロアの熱が下がる'))warned=true;
+   if(s.phase==='mix'){const g=s.progress>=.97?1:s.guide??0;await page.evaluate(v=>{const f=document.getElementById('crossfader');f.value=String(v);f.dispatchEvent(new Event('input',{bubbles:true}));},s.cue.to===1?g:1-g);}
    else if(s.phase==='scratch'){
     await page.locator('#platter-a').press('ArrowUp');
     await page.locator('#platter-a').press('ArrowDown');
@@ -722,6 +724,11 @@ async function checkPerformance(){
   // …and never holds the player: a click moves on (6 s of afterglow were asked for)
   await page.waitForTimeout(450);assert.equal(await page.locator('#result-card').count(),0);await page.locator('#floor').click();
   await page.locator('#result-card').waitFor({timeout:1500});assert(await page.locator('#again').isVisible(),'the buttons work from the start');
+  assert(warned,'continuing to play out of sync explains why the floor cools');
+  assert(s.result.transitions.every(t=>t.grade==='PERFECT'&&t.parts[0]<t.parts[2]));
+  assert(s.result.floor<50);
+  assert((await page.locator('.result-mood').innerText()).includes('フロアの熱 50 → '+s.result.floor));
+  assert.match(await page.locator('.advice').innerText(),/入りは満点。2曲の拍がズレて熱が下がった.*戻す.*進める.*長押し/s);
   assert.match(await page.locator('.scratch-earned').innerText(),/スクラッチ \+1点/);
   if(s.result.challengeBonus)assert.match(await page.locator('.challenge-earned').innerText(),/挑戦 \+2点/);
   await page.locator('#result-card.settled').waitFor({timeout:3000});const total=String(s.result.total);
