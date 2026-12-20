@@ -28,6 +28,10 @@ float length(Cell v) {
 template <class T> inline T lerp(T a, T b, float t) {
     return a + (b - a) * t;
 }
+float smooth(float t) {
+    t = clamp(t, 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
 template <class T> inline T sample(const T *a, float x, float y, float z) {
     int ix = int(x), iy = int(y), iz = int(z);
     const T *p = a + ix + W * iy + S * iz;
@@ -76,34 +80,34 @@ void step(float t) {
         w[3] = length(w);
         curl[i] = w;
     }
-    // 口元の楕円から約3秒。立ち上がりを早く、息の終わりはゆっくり細くする。
-    const float strength = min({1.f, t * 5.f, (2.87f - t) * 1.12f});
+    // 唇を軽く開いた一息。ゆっくり立ち上がり、吐き切る手前から流量を絞る。
+    const float strength = smooth(min(t / .42f, (2.78f - t) / 1.64f));
     CELLS {
         int i = x + W * y + S * z;
         Cell n = {curl[i + 1][3] - curl[i - 1][3], curl[i + W][3] - curl[i - W][3],
                   curl[i + S][3] - curl[i - S][3], 0};
         Cell w = curl[i];
         Cell cross = {n[1] * w[2] - n[2] * w[1], n[2] * w[0] - n[0] * w[2], n[0] * w[1] - n[1] * w[0], 0};
-        Cell v = flow[i] + cross * (.14f * dt * N / (.002f + length(n)));
-        v[1] += dt * (.47f * v[3] + .013f);
-        v[0] += dt * .003f;
-        v *= Cell{.979f, .989f, .991f, .996f};
+        Cell v = flow[i] + cross * (.11f * dt * N / (.002f + length(n)));
+        v[1] += dt * (.19f * v[3] + .006f);
+        v *= Cell{.975f, .981f, .973f, .984f};
         if (z < .046 * N && strength > 0) {
             float u = float(x) / N - .5f, h = float(y) / N - .4f;
-            float f = clamp((1.f - (u * u + 1.52f * h * h) / .00087f) * 2.f, 0.f, 1.f);
-            float speed = (1.62f + .12f * sinf(t * 11)) * strength;
-            Cell jet = {-.085f + .088f * sinf(8 * t) + .085f * cosf(19 * t + u * 90),
-                        .015f + .085f * cosf(t * 7) + .055f * sinf(17 * t + h * 75), 1.f, 0};
-            jet *= speed;
-            jet[3] = strength;
-            v = lerp(v, jet, f);
+            // 唇の縁で流速を落とし、息の中心は動かさずに細い渦だけを崩す。
+            float radius2 = (u * u + 2.3f * h * h) / .00137f;
+            float f = clamp((1.f - radius2) * 1.65f, 0.f, 1.f);
+            float speed = .69f * strength * (1.f - .42f * min(1.f, radius2));
+            Cell breath = {speed * u, speed * (-.065f + 1.4f * h + .036f * cosf(90 * u + 3 * t - 1.4f)),
+                           speed * (1.f + .065f * cosf(110 * h + 7 * t + u * 80)), strength};
+            v = lerp(v, breath, f);
         }
         flow[i] = v;
     }
-    // 圧力の勾配を引いて、局所的な膨張・収縮を抑える。
+    // 速度と圧力は同じ格子上。弱い息が片側に偏らないよう発散と圧力勾配を中心差分で取る。
     CELLS {
         int i = x + W * y + S * z;
-        rhs[i] = flow[i][0] - flow[i - 1][0] + flow[i][1] - flow[i - W][1] + flow[i][2] - flow[i - S][2];
+        rhs[i] = .5f * (flow[i + 1][0] - flow[i - 1][0] + flow[i + W][1] - flow[i - W][1] +
+                        flow[i + S][2] - flow[i - S][2]);
     }
     for (int k = 0; k < 14; k++) {
         CELLS {
@@ -116,32 +120,14 @@ void step(float t) {
     }
     CELLS {
         int i = x + W * y + S * z;
-        flow[i] -= Cell{pressure[i + 1] - pressure[i], pressure[i + W] - pressure[i],
-                        pressure[i + S] - pressure[i], 0};
-        // 手前では息の向きのわずかな変化を遅れて伝え、遠くでは部屋の流れに任せる。
-        const float distance = float(z) / N;
-        if (distance < .44f) {
-            float t0 = t - distance * .64f;
-            float sx = -.077f + .105f * sin(6 * t0) + .058f * cosf(18 * t0);
-            float sy = .019f + .084f * cosf(7 * t0) - .045f * sinf(21 * t0);
-            float u = float(x) / N - .5f - distance * sx, h = float(y) / N - .4f - distance * sy;
-            float r = .021f + .122f * distance;
-            float f = clamp((1.5f - (u * u + 1.3f * h * h) / (r * r)) * .68f, 0.f, 1.f);
-            float power = min({1.f, t0 * 5.f, (2.91f - t0) * 1.15f});
-            if (power > 0) {
-                float speed = power * (1.8f + .14f * sinf(t0 * 11)) / (1 + distance * 4);
-                Cell v = {sx + .066f * sinf(95 * h + 13 * t0), sy + .073f * cosf(100 * u + 8 * t0), 1, 0};
-                v = v * speed;
-                v[3] = flow[i][3];
-                flow[i] = lerp(flow[i], v, f * clamp((.44f - distance) * 2.3f, 0.f, 1.f));
-            }
-        }
+        flow[i] -= Cell{pressure[i + 1] - pressure[i - 1], pressure[i + W] - pressure[i - W],
+                        pressure[i + S] - pressure[i - S], 0} * .5f;
     }
     // 細い煙の筋を追う粒子。4番目の値には発生時刻を持たせる。
-    for (int i = 0; i < 11500 * strength; i++) {
-        float a = randomUnit() * 6.283185f, r = sqrtf(randomUnit()) * .046f;
-        tracers.push_back(Cell{(.5f + r * cosf(a)) * N, (.4f + .85f * r * sinf(a)) * N,
-                               (.043f + randomUnit() * .051f) * N, t});
+    for (int i = 0; i < 9200 * strength; i++) {
+        float a = randomUnit() * 6.283185f, r = randomUnit() * .04f;
+        tracers.push_back(Cell{(.5f + r * cosf(a)) * N, (.4f + .66f * r * sinf(a)) * N,
+                               (.043f + randomUnit() * .046f) * N, t});
     }
 #pragma omp parallel for
     for (int i = 0; i < int(tracers.size()); i++) {
@@ -154,8 +140,16 @@ void step(float t) {
     }
 }
 
+// 目と口の間のごく近い粒子は焦点の外。手前で画面いっぱいに引き伸ばさない。
+constexpr float closePlane = .075f;
+float nearFade(float z) {
+    return clamp((z / N - closePlane) / .095f, 0.f, 1.f);
+}
+
 void render(float t) {
     const float ext = 20.f / N;
+    const float draw = smooth((3.85f - t) / 1.7f);
+    const float remaining = smooth((6.f - t) / 3.75f);
     // 口より上の視点から粒子を透視投影し、画素間の寄与をならす。
     float dust[height][width]{};
     for (auto p : tracers) {
@@ -163,7 +157,7 @@ void render(float t) {
         float x = width * .5f + (p[0] - W * .5f) * k, y = width * .284f + (H * .537f - p[1]) * k;
         if (x < 0 || x >= width - 1 || y < 0 || y >= height - 1 || p[2] < 1)
             continue;
-        float amount = clamp(1.f - (t - p[3]) * .27f, 0.f, 1.f) * .008f * min(3.f, k);
+        float amount = clamp(1.f - (t - p[3]) * .36f, 0.f, 1.f) * .005f * min(3.f, k) * nearFade(p[2]);
         int i = int(x), j = int(y);
         x -= i;
         y -= j;
@@ -198,11 +192,11 @@ void render(float t) {
             float sx = (float(i) / width - .5f) / .91f;
             float sy = (.284f - float(j) / width) / .91f;
             float a = 0, l = 0;
-            for (int z = 2; z < D - 1 && a < .996f; z++) {
+            for (int z = int(closePlane * N); z < D - 1 && a < .996f; z++) {
                 float x = W * .5f + (z + 1) * sx, y = H * .537f + (z + 1) * sy;
                 if (x < 1 || x >= W - 1 || y < 1 || y >= H - 1)
                     break;
-                float d = sample(flow.data(), x, y, float(z))[3] * ext;
+                float d = sample(flow.data(), x, y, float(z))[3] * ext * nearFade(z);
                 if (d <= .0001f)
                     continue;
                 d *= min(1.f, 2.f * sqrtf(d / ext));
@@ -216,8 +210,7 @@ void render(float t) {
             light = clamp(light + .245f * (1 - expf(-3 * detail)) - .13f * detail - .07f * a, 0.f, 1.f);
             // 吐き始めは口元ほど濃い。吸い込んだ煙を吐き切ると、周りの空気に混ざって薄まる。
             const float near = clamp(float(j) / height, 0.f, 1.f);
-            const float draw = clamp((3.65f - t) / 1.25f, 0.f, 1.f);
-            const float density = 1.f + draw * (.76f + 1.12f * near);
+            const float density = .7f + draw * (.76f + 1.34f * near);
             const float transmission = (1 - a) * expf(-detail * 1.07f);
             a = 1 - powf(clamp(transmission, 0.f, 1.f), density);
             // 厚いところは多重散乱で乳白色に。薄い縁には窓とランプの色を残す。
@@ -226,16 +219,20 @@ void render(float t) {
             p[0] = min(255.f, lerp(107.f + light * 123 + warm * 20, 193.f + light * 61 + warm * 7, milk));
             p[1] = min(255.f, lerp(125.f + light * 114 + warm * 8, 200.f + light * 56, milk));
             p[2] = min(255.f, lerp(154.f + light * 100 - warm * 18, 214.f + light * 48 - warm * 9, milk));
-            p[3] = 255.f * clamp(a, 0.f, 1.f) * clamp((6.f - t) * .6f, 0.f, 1.f);
+            p[3] = 255.f * clamp(a, 0.f, 1.f) * remaining;
         }
     if (fwrite(image, sizeof(image), 1, stdout) != 1)
         std::exit(1);
 }
 
 int main() {
-    for (int i = 0; i < LEN; i++) {
+    // 煙が口元から視野に届くまでの0.3秒は先に計算し、空のコマを省く。
+    constexpr int lead = 6;
+    for (int i = 0; i < LEN + lead; i++) {
         step((2 * i + 1) * dt);
         step((2 * i + 2) * dt);
+        if (i < lead)
+            continue;
         render(float(i) / FPS);
         if (i % 10 == 0)
             fprintf(stderr, "frame %d\n", i);
