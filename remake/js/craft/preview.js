@@ -137,7 +137,8 @@ export async function boot() {
     : step === "steam" || step === "pull" ? CRAFT_STEPS.filter(([id]) => ["steam", "pull"].includes(id)) : [];
   // Only this preview supplies a simulated extra asset. The game never adds a delay.
   const entryStep = step === "full" && !firstOrder ? "setup" : step === "full" || step === "water-setup" ? "water" : step;
-  await openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null }).ready;
+  const bench = openBench(cs, { steps, entryStep, entryAssets: loadingPreview ? new Promise(resolve => setTimeout(resolve, 2200)) : null });
+  await bench.ready;
   document.getElementById("craft-preview-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, done: false }; // 確認用の読み取り口
   const vertical = query.get("look") === "vertical" && ["water-setup", "full", "pack", "holes", "heat", "steam", "pull", "care"].includes(step)
@@ -145,6 +146,11 @@ export async function boot() {
   if (vertical) {
     document.documentElement.dataset.look = "vertical";
     await vertical.setActive(true);
+    const iceTrial = query.get("iceTrial");
+    if (["1", "cast", "blend"].includes(iceTrial) && bench.rankCue) {
+      const { installRankVoiceTrial } = await import("./rank-voice-trial.js");
+      installRankVoiceTrial(bench, iceTrial);
+    }
   }
   async function play() {
     activeStep(step);
