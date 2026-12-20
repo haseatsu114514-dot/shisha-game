@@ -3,10 +3,21 @@ import { PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStar
 import { runawaySectors } from "../../../craft/runaway-cells.js";
 
 export const GENRES = {
-  fruit: { name: "フルーティ", color: "#ff8f6b", icon: '<path d="M12 8.2c-1.7-1.3-4.7-1.1-6.1 1.1-1.6 2.5-.6 6.8 1.7 9.3 1.3 1.5 2.9 1.6 4.4.7 1.5.9 3.1.8 4.4-.7 2.3-2.5 3.3-6.8 1.7-9.3-1.4-2.2-4.4-2.4-6.1-1.1z" fill="currentColor"/><path d="M12 8.2c0-2.2 1-3.9 3.2-4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
-  sweet: { name: "スイート", color: "#f7a8d8", icon: '<circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M7.6 12 3 8.2v7.6zM16.4 12 21 8.2v7.6z" fill="currentColor"/>' },
-  fresh: { name: "刺激", color: "#7fd8e8", icon: '<path d="M10.5 3H19l-5.6 7.1H18L4.7 21l4.4-8H4.6z" fill="currentColor"/>' },
-  deep: { name: "リラックス", color: "#b9a6ff", icon: '<path d="M19.6 14.9A8.2 8.2 0 1 1 9.1 4.4a6.6 6.6 0 0 0 10.5 10.5z" fill="currentColor"/>' },
+  fruit: { name: "フルーティ", color: "#ff8f6b", icon: `
+    <path fill="currentColor" d="M12 7.8C5 3 1 11.4 6.6 19.2Q9 22 12 20.4q3 1.6 5.4-1.2C23 11.4 19 3 12 7.8ZM12 6Q13 1 19 2Q17 7 12 6Z"/>
+    <path d="M12 8Q12 5 9 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M6.6 14Q6 9 10 9Q8 10 6.6 14" fill="#fff6d3"/>` },
+  sweet: { name: "スイート", color: "#f7a8d8", icon: `
+    <g transform="rotate(-15 12 12)" fill="currentColor">
+      <path d="M1 7 6 10v4l-5 3 1-5ZM23 7l-5 3v4l5 3-1-5Z"/><circle cx="12" cy="12" r="5.4"/>
+      <path fill="#fff1da" d="M7 11Q9 7 12 7Q9 10 11 17Q8 15 7 11M13 7Q16 9 17 13Q15 17 12 17Q15 14 13 7"/>
+    </g>` },
+  fresh: { name: "刺激", color: "#7fd8e8", icon: `
+    <path fill="currentColor" d="M10.5 3H19l-5.6 7.1H18L4.7 21l4.4-8H4.6z"/>
+    <path fill="#eaffff" d="M11 4h3l-7 8Z"/>` },
+  deep: { name: "リラックス", color: "#b9a6ff", icon: `
+    <path fill="currentColor" d="M20 14.9A8.7 8.7 0 1 1 9.1 4a7.1 7.1 0 0 0 10.9 10.9Z"/>
+    <path fill="#fff1c4" d="M16 3q0 4 4 5-4 1-4 5-1-4-4-5 3-1 4-5"/>` },
 };
 export const portraitTools = {
   mouthpiece: `<svg class="tool-svg tool-mouthpiece" viewBox="0 0 100 100" aria-hidden="true"><g class="gl-mp"><g transform="translate(0 -5) rotate(-45 50 50) translate(50 50) scale(0.74) translate(-50 -50)">

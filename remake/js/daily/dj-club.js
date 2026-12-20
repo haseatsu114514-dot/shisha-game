@@ -13,6 +13,7 @@ import { tierLine, TIER_LABEL } from "../core/play-tiers.js";
 // 二度目からは、メニューの前にヨルとのやり取りを一本読む（VAR03。daily/venue-arrivals.js。同じ夜に入り直した時は読まない）。
 // 店内のひとこま ch3_club_floor_edge・ch3_club_low_corner もその束に入る。
 import { state, save, config } from "../core/state.js";
+import { participationTicket } from "../core/participation.js";
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
@@ -59,7 +60,7 @@ const bestText = (s, id) => {
 };
 
 /** 入ってセットを選ぶ。一度でもセットを回し終えて帰ると true（1行動。何度回しても1回分）。回さずに帰れば false。 */
-export async function visitDjClub({ isCurrent = () => true, signal = null } = {}) {
+export async function visitDjClub({ isCurrent = () => true, signal = null, usesAction = true } = {}) {
   if (active || !state || ![3, 5].includes(state.chapter) || signal?.aborted || !isCurrent()) return false;
   active = true;
   const owner = state, controller = new AbortController();
@@ -101,6 +102,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
     }
     while (current()) {
       const records = djRecords(owner), played = Object.values(records.sets).some(item => item.plays > 0);
+      const showActionCost = usesAction && !playedTonight;
       const host = el("div.sub-menu.dj-club-menu", { dataset: { test: "dj-club-menu" } });
       const pick = await new Promise(resolve => {
         controller.signal.addEventListener("abort", () => resolve(null), { once: true });
@@ -120,10 +122,11 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           el("button.sub-back", { type: "button", text: "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
           el("span", { text: "クラブSEAM" }),
         ]), el("h2", { text: "パーティを選ぶ" }), bills,
+          participationTicket("ch3_club", playedTonight ? "今夜の追加プレイ" : "DJプレイ", { action: showActionCost ? "夜1回" : "なし" }),
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p", { text: playedTonight ? "パーティごとに選曲できます。今夜は何度でも回せる" : "パーティごとに選曲できます。1行動で、今夜は何度でも回せる" }),
+          el("p.sub-lead", { text: showActionCost ? "パーティごとに選曲できます。1行動で、今夜は何度でも回せる" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });

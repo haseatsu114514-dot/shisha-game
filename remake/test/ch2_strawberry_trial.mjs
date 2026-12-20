@@ -1,4 +1,5 @@
 import * as shiftPay from "../js/core/shift-pay.js";
+import { shishaStamina } from "../js/core/growth-effects.js";
 // 第2章の苺の試作（#1650）: 試煙会の帰りに試供品→tonariで熱だけを試す→スミさんの感想。
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -118,7 +119,7 @@ const calendarPorts = {
   state, DB: { flavorById: {} }, openingStatus: () => ({ ok: true }),
   hiyoriShopLocation: () => null, cityGuestAtShop: () => null,
   tonariMenu: async () => selection, coldRisk: () => false,
-  staminaAfter: cost => state.stamina + cost, maxStamina: () => 100,
+  shishaStamina, staminaAfter: cost => state.stamina + cost, maxStamina: () => 100,
   addStamina: cost => { state.stamina += cost; },
   toast: message => { notices.push(message); },
   visitHiyoriAtShop: async () => {}, visitCityGuestAtShop: async () => {},
@@ -145,7 +146,7 @@ const tonariPorts = {
   ...calendarPorts, el, DB: { dialogues: {}, flavorById: {} }, config: {},
   SE: { select() {}, cancel() {} }, CHARM_BONUS: [0], step: () => 1,
   currentCondition: () => ({ bonusRate: 1, shiftBonus: 0, health: "green" }),
-  play: async () => ({}), dialogueSequence: run => run(), readyLessons: () => [], modal: async () => 0,
+  play: async () => ({}), dialogueSequence: run => run(), availableSumiTraining: () => [], readyLessons: () => [], modal: async () => 0,
   on: () => () => {}, // シフト中のセーブの入れ替わりを見張る購読（解除の関数を返す。#2166）
   staffFlavors: () => [], staffStock: () => 0,
   showScreen: (_, node) => {
@@ -213,7 +214,9 @@ assert.deepEqual({ stock: stock.afsahr_strawberry, stamina: state.stamina, notic
 assert.equal(state.flags._ch2_strawberry_trial, undefined);
 assert.match(notices.at(-1), /今日はもうまかないで練習した/);
 state.day++;
+const staminaBefore = state.stamina;
 const strawberryVisit = await visit("strawberry", { afsahr_strawberry: 12 });
+assert.equal(state.stamina, staminaBefore - 16);
 assert.equal(strawberryVisit.used, true);
 assert.deepEqual({ ...strawberryVisit.exp }, { key: "tonari_practice", place: "tonari_practice" }, "苺はまかない練習として学ぶ");
 assert.equal(stock.afsahr_strawberry, 0);
@@ -222,7 +225,10 @@ assert.equal(state.flags._ch2_strawberry_trial, "gentle");
 assert.equal(learned(), 2);
 // 苺を試した日は、シフトには入れてもシフト上がりにまかないを出さない
 resetDay();
+state.growth = { nodes: ["M-B5"] };
 assert.equal((await visit("strawberry", { afsahr_strawberry: 12 })).used, true);
+assert.equal(state.stamina, 100 - 16 * .85, "肩の力を抜いて。苺を試作するときも消耗を抑える");
+delete state.growth;
 let runsBefore = practiceRuns;
 assert.equal((await visit("makanai", { grape: 6, mint: 6 })).used, true, "シフト自体は入れる");
 assert.equal(makanaiOffered(), false, "苺の日はまかないを出さない");

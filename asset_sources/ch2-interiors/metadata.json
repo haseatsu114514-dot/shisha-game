@@ -92,7 +92,7 @@
           940
         ],
         "mode": "RGB",
-        "sha256": "7ea0b7e0b2d71c93a1cf3ad412b93bb1be34bebddae02c0d9fae7588cc1190eb"
+        "sha256": "599d5afcb39fc30d6d0e480094ba5730a53c467ebd32c80b418c81934c169183"
       },
       "runtime": {
         "path": "assets/backgrounds/bg_ch2_rei_entry.webp",
@@ -101,7 +101,7 @@
           720
         ],
         "mode": "RGB",
-        "sha256": "176f8bf44a33f43bd1c18b6b9a00805269bef50910e51cac7be8141e9fca5aba"
+        "sha256": "fdf2d7c10658a2e860f0d4146504151e6b0ecf1bcaec165fa232ed7f78f728f8"
       },
       "tool": "image_gen.imagegen",
       "transparent_background": false,
@@ -116,7 +116,7 @@
           "asset_sources/ch2-interiors/archive/v1/rei/source.png"
         ]
       },
-      "visual_qa": "Reviewed generated image and settled desktop VN overlay after C2P06: distinct decor remains visible beside normal portrait; closed ingredient storage, no visible flavor tubs; walkable furniture and readable dialogue. Local browser suites: preview10 and main9 PASS."
+      "visual_qa": "2026-12-20 (#5730): roses removed per owner request - left painting is now a drooping black wing with crimson smoke, rose lattice replaced by feather/smoke-scroll iron lattice, CD jacket art uses wings/smoke/silver cross. Composition, furniture and lighting unchanged. Previous source archived at asset_sources/ch2-interiors/archive/v2-rose-20261219/rei/source.png."
     },
     {
       "character": "volk",

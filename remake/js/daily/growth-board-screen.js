@@ -80,8 +80,8 @@ export function boardFaceUrl(who, style = portraitStyle()) {
 const PANEL_FACE_W = 82, PANEL_EYE_Y = 64;
 /** 右のパネルの立ち絵の表情（SBD82）。授業は教える人、スキルははじめ。無い表情は portraitInfo が近いものに */
 const PANEL_FACE = {
-  "M-B1": "smile", "M-S1": "serious", "M-S2": "intense", "M-S3": "smile", "M-W1": "normal", "M-W2": "thinking", "M-W3": "excited",
-  "M-W6": "smile", "M-B2": "smile", "M-S4": "smile", "M-W4": "smug", "M-B3": "smug", "M-S5": "smile", "M-W5": "serious",
+  "M-B1": "smile", "M-S1": "serious", "M-S2": "intense", "M-S3": "smile", "M-B7": "normal", "M-W10": "smile", "M-W3": "excited",
+  "M-B2": "smile", "M-S4": "smile", "M-W4": "smug", "M-B3": "smug", "M-S5": "smile", "M-W5": "serious",
   "M-S6": "smile", "M-B4": "axe_throw", "M-W7": "excited", "M-B5": "smile", "M-W8": "smug", "M-B6": "excited", "M-S7": "smile", "M-W9": "smile",
   K03: "smile", K04: "smile", K07: "serious", K08: "excited", K12: "serious", K13: "excited", K15: "smug", K06: "serious",
   K10: "serious", K16: "smug", K11: "serious", K14: "surprise", K01: "serious", K02: "smile", K05: "surprise", K17: "normal",
@@ -511,7 +511,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     const known = lessonKnown(node, g), need = lessonHeartNeed(node);
     const heart = known && need ? Math.min(need, affinityLevel(node.who)) : 0;
     const lit = st === "unlocked" || st === "pending", learned = lessonLearned(node.id);
-    const steps = [{ key: "meet", label: "出会う", detail: "", done: known }];
+    const steps = [{ key: "meet", label: node.clearReward ? "第5章クリア" : "出会う", detail: "", done: known }];
     if (isRivalLesson(node)) {
       // ライバルは好感度でなく1対1の勝利で開く（2026-12-13 オーナー決定）。勝てば白の火種で灯せる
       const won = battleWon(node.who);
@@ -578,7 +578,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     // 盤の言葉は少なく（SBD163）: 台座→色のマス、要のマス→金のマス、授業→その人のスキル
     if (node.kind === "stat") return node.notable ? `金のマス「${perkOf(node)?.notable?.name}」・${perkOf(node)?.name || ""}` : `${BOARD_JA[node.board]}のマス・${perkOf(node)?.name || ""}`;
     if (node.kind === "gate") return `${BOARD_JA[node.board]}の色のマス「${perkOf(node)?.name || ""}」`;
-    if (node.kind === "lesson") return lessonKnown(node, g) ? `${whoName(node.who)}のスキル「${node.name}」` : "？？？（まだ会っていない人）";
+    if (node.kind === "lesson") return lessonKnown(node, g) ? `${whoName(node.who)}のスキル「${node.name}」` : node.clearReward ? "？？？（第5章クリアで解放）" : "？？？（まだ会っていない人）";
     return shown === "hidden" ? "？？？（物語が進むと盤に現れる）" : `スキル「${node.name}」`;
   }
   function whoName(who) { return who === "sumi" ? "スミさん" : displayName(who, state); }
@@ -650,7 +650,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
       else lines.push(el("p", { text: node.text }), el("p.gb-p-sub", { text: `効く場面：${node.scene}・火種${node.cost}${shown === "next" ? "・まだ開いていない" : ""}` }), overlapLine(node, v));
     } else {
       const met = lessonKnown(node, g);
-      if (!met) lines.push(el("p", { dataset: { test: "board-lesson-mystery" }, text: "まだ出会っていない誰かと仲良くなると、ここが灯せるらしい" }));
+      if (!met) lines.push(el("p", { dataset: { test: "board-lesson-mystery" }, text: node.clearReward ? "第5章をクリアすると開く" : "まだ出会っていない誰かと仲良くなると、ここが灯せるらしい" }));
       else {
         lines.push(el("p.gb-p-reward", { text: `${REWARD_JA[node.reward]}：${node.text}` }));
         if (st === "sealed") lines.push(el("p.gb-p-sub", { text: node.hint }));
@@ -772,7 +772,7 @@ export function openBoard({ place = null, board: initialBoard = null, onExit = n
     if (st === "pending") return "組み直しで灯した。「やめる」で外せる";
     // 人のマスは、ながれの図の「今」の手順を一文で言う（SBD139・SBD163）
     if (node.kind === "lesson") {
-      if (!lessonKnown(node, g)) return "物語が進んで出会うと、誰のマスかが分かる";
+      if (!lessonKnown(node, g)) return node.clearReward ? "第5章をクリアすると開く" : "物語が進んで出会うと、誰のマスかが分かる";
       const who = whoName(node.who);
       if (isRivalLesson(node) && st === "sealed") return `つぎ：${who}と1対1のバトルで勝つ${connected(node, v.unlocked) ? "。盤の道はもう届いている" : ""}`;
       if (st === "sealed") return `つぎ：${who}と仲良くなる${connected(node, v.unlocked) ? "。盤の道はもう届いている" : ""}`;

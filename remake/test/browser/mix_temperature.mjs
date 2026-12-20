@@ -167,8 +167,9 @@ await suite("mix-temperature", async check => {
 
       // The real timer, forecast and steam path retain exactly the selected preview.
       await page.evaluate(() => {
-        // 10分の蒸らしでミントの虹に近づくよう、暖かい日とふんわり詰めで検証する。
-        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1 },
+        // AH の高温寄り補正込みで、キープ2回で最適帯に残る熱の通りやすい一台を使う。
+        // 実際の蒸らしの揺らぎ（0.92〜1.08）の範囲内で固定する。
+        Object.assign(QA.cs, { water: 0.5, steamSeconds: 600, steamVariation: { offset: 0, transfer: 1.08 },
           environment: { rainy: false, ambientC: 33, humidityPercent: 52 }, place: "four", pack: "fluffy",
           equip: { ...QA.cs.equip, charcoal: "cube_charcoal" },
           coalTypes: Array(4).fill("cube_charcoal"),
@@ -192,6 +193,7 @@ await suite("mix-temperature", async check => {
       const steam = await page.evaluate(() => ({ actual: QA.cs.steam.temp,
         expected: QA.conditions.temperatureAfterSteam(QA.cs, QA.cs.steamSeconds, QA.cs.steamVariation) }));
       near(steam.actual, steam.expected); assert(steam.actual > .59 && steam.actual < .708);
+      assert(await page.evaluate(() => QA.conditions.isOptimalTemperature(QA.cs.steam.temp, QA.conditions.temperatureBands(QA.cs))));
       await page.evaluate(() => { QA.session.craftTest.auto = null; QA.run = QA.pull.runPull(QA.cs); });
       await page.locator('[data-test="pull-stop"]:enabled').waitFor(); await expectBands(page, preview.t);
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
@@ -283,7 +285,7 @@ await suite("mix-temperature", async check => {
       fs.writeFileSync(path.join(shots, `thermal-comparison-${name}.json`), JSON.stringify({
         initialTemperature: .64, totalGrams: 12, steamSeconds: 300, pulls: 2, rows,
       }, null, 2) + "\n");
-      // Reuse live meters. Same-t maker and equipment edits must move the endpoints without moving center.
+      // 銘柄を替えると中心も変わる。炭だけの変更では端だけが動く。
       const changed = await page.evaluate(() => {
         QA.cs.mix = { double_apple: 12 };
         const meter = QA.thermometer.buildThermometer({ cs: QA.cs });
@@ -294,8 +296,10 @@ await suite("mix-temperature", async check => {
         QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
         return [a, b, c];
       });
+      near(changed[0].center, .605);
+      near(changed[1].center, .595);
+      near(changed[2].center, .595);
       for (const row of changed) {
-        near(row.center, .595);
         for (const view of [row.meter, row.gauge]) { near(Number(view.idealLow), row.ideal[0]); near(Number(view.optimalHigh), row.optimal[1]); }
       }
       assert.notEqual(changed[0].meter.idealLow, changed[1].meter.idealLow);
@@ -398,18 +402,24 @@ await suite("mix-temperature", async check => {
       const switchedGauge = thermometer.buildMixTemperatureGauge(switched);
       session.stepPanel("pull", "味の作り分け").append(switchedMeter.root, switchedGauge.root);
       const modes = [];
-      for (const id of ["orange", "double_apple", "orange"]) {
-        switched.mix = { [id]: 12 };
-        const bands = conditions.temperatureBands(switched);
-        switchedMeter.update(bands.center); switchedGauge.updateBands();
-        modes.push({ id, center: bands.center, width: bands.totalWidthScale,
-          mode: switchedMeter.root.dataset.expressionMode,
-          centerHidden: switchedMeter.root.querySelector(".thermo-optimal").hidden,
-          horizontalCenterHidden: switchedGauge.root.querySelector(".mix-thermal-optimal").hidden,
-          optimal: switchedMeter.root.classList.contains("optimal"),
-          text: switchedMeter.root.getAttribute("aria-valuetext"),
-          lowScore: conditions.pullResult(bands.ideal[0], 2, 0, bands).score,
-          highScore: conditions.pullResult(bands.ideal[1], 2, 0, bands).score });
+      const original = DB.flavorById.orange;
+      try {
+        // 銘柄によって幅が違うため、温度と幅を揃えて表情だけを切り替える。
+        for (const expression of [undefined, DB.flavorById.double_apple.thermal_expression, undefined]) {
+          DB.flavorById.orange = { ...original, thermal_expression: expression };
+          const bands = conditions.temperatureBands(switched);
+          switchedMeter.update(bands.center); switchedGauge.updateBands();
+          modes.push({ center: bands.center, width: bands.totalWidthScale,
+            mode: switchedMeter.root.dataset.expressionMode,
+            centerHidden: switchedMeter.root.querySelector(".thermo-optimal").hidden,
+            horizontalCenterHidden: switchedGauge.root.querySelector(".mix-thermal-optimal").hidden,
+            optimal: switchedMeter.root.classList.contains("optimal"),
+            text: switchedMeter.root.getAttribute("aria-valuetext"),
+            lowScore: conditions.pullResult(bands.ideal[0], 2, 0, bands).score,
+            highScore: conditions.pullResult(bands.ideal[1], 2, 0, bands).score });
+        }
+      } finally {
+        DB.flavorById.orange = original;
       }
       const a = session.newSession("drill"), b = session.newSession("drill");
       a.mix = { mint: 12 }; b.mix = { vanilla: 12 };
@@ -442,7 +452,7 @@ await suite("mix-temperature", async check => {
     }
     assert(results.rows.length >= 1152); assert(results.isolated);
     assert.deepEqual(results.modes.map(m => m.mode), ["focused", "broad", "focused"]);
-    // 作り分ける葉の配合（double_apple）でも虹は出る。中央に立つ温度は虹の中。
+    // 作り分ける葉の配合でも虹は出る。中央に立つ温度は虹の中。
     assert.deepEqual(results.modes.map(m => m.centerHidden), [false, false, false]);
     assert.deepEqual(results.modes.map(m => m.horizontalCenterHidden), [false, false, false]);
     assert.deepEqual(results.modes.map(m => m.optimal), [true, true, true]);
@@ -455,88 +465,51 @@ await suite("mix-temperature", async check => {
     assert.equal(results.vanillaRisk - results.vanillaCenterRisk, 12);
   });
 
-  await check("naru-finish-real-provide", async page => {
+  await check("naru-discovery-real-provide", async page => {
     await prepare(page, "practice");
     for (const flavor of ["orange", "mint"]) {
       await page.evaluate(async flavor => {
         const growth = await import("./js/core/growth.js"); growth.setGrowthPreview(true);
         const g = growth.ensureGrowth(); g.nodes = ["M-W3"]; g.learned = ["M-W3"];
-        const naru = await import("./js/core/naru-finish.js");
         const cs = QA.session.newSession("practice"); cs.mix = { [flavor]: 12 };
-        const target = naru.naruFinishRange(QA.conditions.temperatureBands(cs));
-        cs.steam = { temp: (target.low + target.high) / 2, score: 100 };
+        cs.steam = { temp: QA.conditions.temperatureBands(cs).center, score: 100 };
         QA.cs = cs; await QA.session.openBench(cs).ready;
         QA.session.craftTest.auto = null; QA.run = QA.pull.runPull(cs);
       }, flavor);
       await page.locator('[data-test="pull-stop"]:enabled').waitFor();
-      assert(await page.locator('[data-test="naru-finish-range"]').isVisible());
+      assert.equal(await page.locator('[data-test="naru-finish-range"]').count(), 0);
       await keep(page); await keep(page); await page.locator('[data-test="pull-serve"]').click();
       await page.locator('[data-test="step-next"]:enabled').waitFor();
       const result = await page.evaluate(() => ({ record: QA.cs.naruFinish, notes: QA.score.bonusOf(QA.cs).notes, temp: QA.cs.pull.temp }));
-      assert.equal(result.record.hit, true, JSON.stringify(result));
-      assert.equal(result.record.temp, result.temp);
-      assert.equal(result.notes.filter(n => n.startsWith("焼き際の見極め")).length, 1);
+      assert(Number.isFinite(result.temp));
+      assert.equal(result.record, undefined);
+      assert.equal(result.notes.filter(n => /焼き際の見極め|配合の勘/.test(n)).length, 0);
       await finishResult(page);
     }
   });
 
-  await check("naru-finish-guide-and-persistence", async page => {
-    await prepare(page, "practice");
+  await check("naru-discovery-and-persistence", async page => {
+    await prepare(page, "tournament");
     const result = await page.evaluate(async () => {
-      const { DB } = await import("./js/core/data.js");
-      const naru = await import("./js/core/naru-finish.js");
-      const { core, session, thermometer, conditions } = QA;
-      const growth = await import("./js/core/growth.js"); growth.setGrowthPreview(true);
-      const rows = [];
-      // DB.flavors is the starting blond-only selection; flavorById retains the full catalog.
-      for (const flavor of Object.values(DB.flavorById)) {
-        const cs = { mode: "practice", mix: { [flavor.id]: 12 } };
-        naru.startNaruFinish(cs, true);
-        const bands = conditions.temperatureBands(cs), target = naru.naruFinishRange(bands);
-        const meter = thermometer.buildThermometer({ cs, finishGuide: true });
-        session.stepPanel("pull", "焼き際の目安").append(meter.root);
-        meter.update(target.low); meter.preview(target.high + .03);
-        const mark = meter.root.querySelector(".thermo-naru-finish"), tube = meter.root.querySelector(".thermo-tube");
-        const a = mark.getBoundingClientRect(), b = tube.getBoundingClientRect();
-        rows.push({ id: flavor.id, hidden: mark.hidden, width: a.width, height: a.height,
-          measured: [(b.bottom - a.bottom) / b.height, (b.bottom - a.top) / b.height],
-          target, highlighted: meter.root.dataset.naruFinish, bonusBefore: naru.naruFinishBonus(cs),
-          text: meter.root.getAttribute("aria-description"), rainbowHidden: meter.root.querySelector(".thermo-optimal").hidden,
-          expressive: bands.expressionWeight >= .999 });
-        cs.leaf = { dmg: 12 }; meter.update(target.low);
-        const damaged = naru.naruFinishRange(conditions.temperatureBands(cs));
-        rows.at(-1).damaged = { low: Number(mark.dataset.low), high: Number(mark.dataset.high), expected: damaged };
-        cs.pull = { temp: damaged.low, score: 95 }; cs.pullDone = true;
-        naru.recordNaruFinish(cs, conditions.temperatureBands(cs)); meter.update(damaged.low);
-        rows.at(-1).hiddenAfter = mark.hidden;
-        core.state.flags._naruFinishTest = cs; core.save(); core.load();
-        rows.at(-1).savedBonus = naru.naruFinishBonus(core.state.flags._naruFinishTest);
-      }
-      const hidden = [];
-      for (const options of [{}, { finishGuide: true, compact: true }, { finishGuide: true, bandPreview: true }, { finishGuide: true, mode: "drill" }, { finishGuide: true, learned: false }]) {
-        const cs = { mode: options.mode || "practice", mix: { mint: 12 } }; naru.startNaruFinish(cs, options.learned !== false);
-        const meter = thermometer.buildThermometer({ cs, ...options }); meter.update(.6);
-        hidden.push(meter.root.querySelector(".thermo-naru-finish").hidden);
-      }
-      const offCup = { mode: "practice", mix: { mint: 12 } }; naru.startNaruFinish(offCup, true);
-      const offMeter = thermometer.buildThermometer({ cs: offCup, finishGuide: true });
-      growth.setGrowthPreview(false); offMeter.update(.6);
-      const offHidden = offMeter.root.querySelector(".thermo-naru-finish").hidden;
-      growth.setGrowthPreview(true);
-      return { rows, hidden, offHidden };
+      const { core, steps, cs } = QA;
+      const { ensureGrowth } = await import("./js/core/growth.js");
+      const { discoverRecipe } = await import("./js/daily/home-research.js");
+      cs.mix = { double_apple: 6, mint: 6 };
+      const discover = () => discoverRecipe(core.state, cs.mix, { via: "tournament" });
+      const baseline = steps.evaluateMix(cs);
+      const before = discover();
+      ensureGrowth().nodes = ["M-W3"];
+      const found = discover();
+      const after = steps.evaluateMix(cs);
+      core.save(); core.load();
+      return { baseline, before, found, after, recipe: core.state.recipes.sumi_basic, duplicate: discover() };
     });
-    assert(result.rows.length >= 84);
-    for (const row of result.rows) {
-      assert(!row.hidden && row.width > 0 && row.height > 0, JSON.stringify(row));
-      near(row.measured[0], row.target.low); near(row.measured[1], row.target.high);
-      assert.equal(row.highlighted, "true"); assert.equal(row.bonusBefore, 0);
-      assert.match(row.text, /焼き際/); assert.equal(row.rainbowHidden, false); // 虹はどの配合にも出る（2026-11-10）
-      near(row.damaged.low, row.damaged.expected.low); near(row.damaged.high, row.damaged.expected.high);
-      assert(row.hiddenAfter); assert.equal(row.savedBonus, .6); // 12/14 配点再調整後の「焼き際の見極め」
-    }
-    assert(result.offHidden);
-    assert(result.hidden.every(Boolean), "no guide in care/default, compact, preview, drill or unlearned cup");
-  });
+    assert.equal(result.before, null);
+    assert.equal(result.found.id, "sumi_basic");
+    assert.deepEqual(result.after, result.baseline);
+    assert.equal(result.recipe.tournament, true);
+    assert.equal(result.duplicate, null);
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });
 
   await check("legacy-save-care-start-and-auto-targets", async page => {
     await prepare(page, "drill");

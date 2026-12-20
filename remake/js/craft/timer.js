@@ -18,7 +18,8 @@ export async function runSteamTimer(cs) {
     el("p", { text: "雑念回避は、選んだ蒸らし時間をその長さに縮めて遊びます。蒸らし後の温度は、気温や炭の状態で目安から前後します。" }),
   ]));
   let seconds = normalizeSteamSeconds(cs.steamSeconds ?? 0);
-  const canZero = cs.mode !== "tutorial" && growthLesson(state,"M-W4");
+  const canZero = cs.mode !== "tutorial" && state.growth?.legacyZeroSteam === true;
+  const steveTimer = cs.mode !== "tutorial" && growthLesson(state, "M-S5");
   const minimumSeconds = cs.mode === "tutorial" ? 180 : canZero ? 0 : 10;
   // B08: 制作と提供を一度終えた既習プレイヤーだけ、繰り返す雑念回避を任意で短くできる。初回・チュートリアルは従来どおり。
   const canShorten = cs.mode !== "tutorial" && basicsExperienced();
@@ -38,12 +39,15 @@ export async function runSteamTimer(cs) {
     clock.update(seconds);
     forecast.update(seconds);
     const shortened = canShorten && cs.steamShorten;
-    const effective = steamDodgeSeconds({ ...cs, steamShorten: shortened }, seconds);
+    const effective = steamDodgeSeconds({ ...cs, steamShorten: shortened }, seconds, steveTimer);
+    const steveHint = steveTimer && seconds > 0
+      ? `スティーブのタイマーで雑念回避は約${Math.round(effective * 10) / 10}秒` : "";
+    durationHint.dataset.steve = steveHint;
     // 要点（約○秒）と補足を分けておく。スマホは要点だけを画面に出し、補足は「?」で読む（PHN・css/craft-phone.css）。文は今までと同じ。
     const [main, more] = seconds < minimumSeconds
       ? ["時間を設定すると、雑念回避の長さが分かります。", ""]
-      : shortened
-        ? [`雑念回避は約${Math.ceil(effective)}秒に短縮。`, "蒸らし時間・温度・採点はそのままです。"]
+      : steveHint || shortened
+        ? [steveHint ? steveHint + "。" : `雑念回避は約${Math.ceil(effective)}秒に短縮。`, "蒸らし時間・温度・採点はそのままです。"]
         : [`雑念回避は約${Math.ceil(effective)}秒。`, "選んだ蒸らし時間をこの長さに縮めて遊びます。"];
     durationHint.textContent = `${main}${more}`;
     durationHint.dataset.empty = String(seconds < minimumSeconds); // 時間を決める前の案内（スマホは画面に出さない・css/craft-phone.css）

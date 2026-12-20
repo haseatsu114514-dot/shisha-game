@@ -16,9 +16,9 @@ import { craftStageEnabled } from "./stage-layout.js";
 import { packingMark, coalStoveMark } from "./choice-marks.js";
 import { SE } from "../core/audio.js";
 import { stepPanel, refreshBench, reactAudience, waitBenchReady, dockBenchLeaf, setBenchLeafVisible, benchRoot, explainStepOnce, preparationGauge } from "./session.js";
-import { flavorMixLife, LEAF_DAMAGE } from "./flavor-life.js";
+import { mixLeafCount } from "./flavor-life.js";
 import { autoSkill } from "./common.js";
-import { mixBowlPreview, packingBowlPreview } from "./art.js";
+import { artImg, mixBowlPreview, packingBowlPreview } from "./art.js";
 import { mixTaste } from "./mix-taste.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds, flavorPackageArt, equipmentProductArt, SHOP_FLAVORS } from "../daily/shop.js";
 import { runSteamTimer } from "./timer.js";
@@ -32,6 +32,7 @@ import { flavorFamilyGrams, configEffectLabel } from "./score.js";
 import { renewalCraft } from "../core/craft-version.js";
 import { usesFoil } from "./holes_logic.js";
 import { mixPercents } from "./mix-ratio.js";
+import { mixBase } from "./mix-base.js";
 import { makerMixProfile } from "./temperature-model.js";
 import { flavorFeatureCard, flavorTags, mixForecastCard, equipmentUse, equipmentGuide } from "./flavor-guide.js";
 import { equipmentPreview } from "./equipment-preview.js";
@@ -152,35 +153,50 @@ function compatiblePair(bowl, hms) {
   return !(isSuyakiBowl(bowl) && hms === "tanukish_lid");
 }
 
-/** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
-export function pickEquipment(panel, cs, type, showComparison = modal) {
+/** 装備の選択肢と比較の内容。縦の持ち物と横の機材選びは同じ所持品と対応判定を使う。 */
+export function equipmentChoices(cs, type) {
   cs = { ...cs, foilOptIn: true };
   const label = equipmentSlots[type], currentId = cs.equip[type];
   const owned = type === "charcoal" ? (hasCoalTraining(state.flags) ? coalChoices() : ["flat_charcoal"]).map(id => DB.equipById[id]).filter(Boolean)
     : state.owned.map(id => DB.equipById[id]).filter(e => e?.type === type);
   const compatible = e => type === "bowl" ? compatiblePair(e.id, cs.equip.hms)
     : type !== "hms" || compatiblePair(cs.equip.bowl, e.id);
-  const preview = el("div", [equipmentPreview(cs)]);
-  panel.append(preview);
-  panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
-    onclick: () => {
-      const list = el("div.equipment-compare-list", owned.map(item => el("section", [el("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces)])));
-      showComparison({ title: `${label}を見比べる`, className: "flavor-guide-dialog", body: el("div", [list, el("div.equipment-compare-set", [equipmentPreview(cs)])]),
-        options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
-    },
-  }));
-  return choose(panel, owned.map((e) => {
+  const options = owned.map((e) => {
     const disabled = !compatible(e);
     const guide = equipmentUse(e);
-    const art = equipmentProductArt(e.id, 96);
     const family = equipmentFamilyName(e);
     const pair = type === "hms" && !disabled && matchingEquipmentStyle(DB.equipById[cs.equip.bowl], e);
     return {
-      value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family, mark: art && el("i.opt-art", [art]),
+      value: e.id, label: e.name, family: pair ? `${family} · ${pair.name}` : family, familyId: e.family,
       desc: type === "charcoal" ? `${coalLeft(e.id)}・${guide.use}` : guide.use, note: guide.caution || "",
       disabled, badge: disabled ? (type === "bowl" ? "装備中のHMDに非対応" : "選択中のハガルに非対応") : e.id === currentId ? "装備中" : null,
       auto: !disabled && e.id === currentId,
     };
+  });
+  const details = ({ create = el, guide = el, showArt = true } = {}) => {
+    const list = create("div.equipment-compare-list", owned.map(item => create("section", [
+      create("b", { text: item.name }), equipmentGuide(item, currentId, cs.rokuroPieces, guide),
+    ])));
+    return create("div", [list, create("div.equipment-compare-set", [equipmentPreview(cs, { create, showArt })])]);
+  };
+  return { owned, options, title: `${label}を見比べる`, details };
+}
+
+/** アイテムの装備欄で開いた枠だけを変更する。制作中の一台には書き込まない。 */
+export function pickEquipment(panel, cs, type, showComparison = modal) {
+  cs = { ...cs, foilOptIn: true };
+  const { options, title, details } = equipmentChoices(cs, type);
+  const preview = el("div", [equipmentPreview(cs)]);
+  panel.append(preview);
+  panel.append(el("button.btn.small.equipment-compare", { type: "button", text: "性能を見比べる", dataset: { test: "setup-compare" },
+    onclick: () => {
+      showComparison({ title, className: "flavor-guide-dialog", body: details(),
+        options: [{ label: "選択に戻る", primary: true, test: "setup-compare-close" }] });
+    },
+  }));
+  return choose(panel, options.map(option => {
+    const art = equipmentProductArt(option.value, 96);
+    return { ...option, mark: art && el("i.opt-art", [art]) };
   }), { automatic: false, onPreview: id => preview.replaceChildren(equipmentPreview({ ...cs, equip: { ...cs.equip, [type]: id } }, { candidate: true })) });
 }
 
@@ -253,15 +269,11 @@ export function evaluateMix(cs) {
   const candidate = recipeForMix(mix);
   const recipe = recipeUnlocked(state, candidate) && ratioFit(candidate, mix)?.level === "found" ? candidate : null;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
-  if (growthLesson(state, "M-W6") && cardamom > 0 && cardamom / total <= .2) {
+  if (state.flags?._sumi_cardamom_learned === true && cardamom > 0 && cardamom / total <= .2) {
     score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");
   }
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
     score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
-  }
-  const tea = flavorFamilyGrams(mix, "black_tea") / total;
-  if (total > 0 && growthLesson(state, "M-B5") && tea >= .1 && tea <= .2) {
-    score += LESSON_TUNING.mix; notes.push("ブラックティーを一割。全体の1〜2割で合わせた");
   }
   if (ids.length === 1 && cs.singleStyle === true && growthLesson(state,"M-S2")) {
     const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : state,mix,DB.flavorById);
@@ -357,6 +369,18 @@ export async function stepMix(cs) {
   // DAY7は買い出しで案内したミントを合わせる。前日リハーサルでは課題の葉を確保する。
   const sideFlavor = cs.practiceKind === "midcheck" || practiceFlavor === "lemon" ? "mint" : "lemon";
   cs.mix = practiceFlavor && ids.includes(practiceFlavor) ? { [practiceFlavor]: 10, [sideFlavor]: 2 } : {};
+  const base = !cs.orderFlavorIds && mixBase(reg, ids, cap, minimum, limit, familyKeyOf);
+  let swapping = false;
+  const baseButton = base ? el("button.mix-base", {
+    type: "button", dataset: { test: "mix-base", base: base.id },
+    onclick: () => {
+      if (!swapping && totalOf() !== 0) return;
+      swapping = !swapping;
+      cs.mix = swapping ? { [base.id]: base.grams } : {};
+      SE.select();
+      redraw();
+    },
+  }) : null;
   const lcd = el("div.lcd");
   const vessel = el("div.mix-vessel", { dataset: { test: "mix-vessel" } });
   const taste = el("div.mix-taste", { "aria-live": "polite", dataset: { test: "mix-taste" } });
@@ -369,7 +393,7 @@ export async function stepMix(cs) {
   const idealLine = el("span.mix-ideal"), optimalLine = el("span.mix-optimal");
   const temperatureHint = el("small", { text: "上が高温" });
   // #1081 E02: 蒸らし・吸い出しで初めて出る「フレーバーの持ち」を、葉を決めるこの工程でも左の窓で先に見せる。
-  // 既存の共有ゲージ（bench.leaf）と flavorMixLife をそのまま表示するだけで、新しい計算はしない。
+  // 既存の共有ゲージ（bench.leaf）の表示に、配合で決まる開始枚数（mixLeafCount）の一言を添える。
   const lifeHost = el("span.mix-life-leaves");
   const lifeNote = el("small.mix-life-note", { "aria-live": "polite" });
   const lifePreview = cs.mode === "tutorial" ? null : el("div.mix-life-preview", { dataset: { test: "mix-life-preview" } }, [
@@ -405,6 +429,11 @@ export async function stepMix(cs) {
 
   const redraw = () => {
     const total = totalOf();
+    if (baseButton) {
+      baseButton.hidden = !swapping && total > 0;
+      baseButton.textContent = swapping ? "空に戻す" : `${leafName(base.id)}で${base.grams}g`;
+      baseButton.setAttribute("aria-pressed", String(swapping));
+    }
     lcd.textContent = `${total.toFixed(1)} g / ${cap} g`;
     const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
     lcd.classList.toggle("ok", weightOk);
@@ -429,7 +458,14 @@ export async function stepMix(cs) {
     temperatureHint.textContent = expressive ? "上が高温／味が変わる" : "上が高温／線は中心";
     const m = info.maker;
     const synergyText = m.makerCount <= 1 ? "単一メーカー" : `${m.makerCount}社ミックス`;
-    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）`;
+    // 帯の補正は温度モデルで計算した値をそのまま案内する（メーカーの寄りと虹・白金の広さ）。
+    const tuning = m.bandTuning;
+    const tuningText = tuning ? [
+      Math.abs(tuning.centerShift) >= .0005 ? `適温の中心：${tuning.centerShift > 0 ? "高温" : "低温"}寄り ${Math.abs(tuning.centerShift * 100).toFixed(1)}%` : "",
+      Math.abs(tuning.rainbowFactor - 1) > 1e-9 ? `虹の広さ ×${tuning.rainbowFactor.toFixed(2)}` : "",
+      Math.abs(tuning.platinumFactor - 1) > 1e-9 ? `白金の広さ ×${tuning.platinumFactor.toFixed(2)}` : "",
+    ].filter(Boolean).join("。") : "";
+    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}。` : ""}`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
     // 縦画面にも、決定の判定と同じ容量・課題の系統合計・単体条件を渡す。
@@ -440,17 +476,23 @@ export async function stepMix(cs) {
     recipeLine.textContent = info.recipe && state.recipes?.[info.recipe.id] ? `📖 ${info.recipe.name}` : "";
     okBtn.disabled = !(weightOk && info.regOk && singleOk);
     if(singleStyle)singleStyle.setAttribute("aria-pressed",String(!!cs.singleStyle));
-    // フレーバーの持ち（#1081 E02）: 配合で決まる傷みにくさ（flavorMixLife）を一言で。基準1.0との比較だけで、新しい閾値は作らない。
+    // フレーバーの持ち（#1081 E02）: 配合で決まる開始時の葉の枚数を一言で（詰める画面の葉プレビューと同じ物差し）。
     if (lifePreview) {
-      const life = flavorMixLife(cs);
+      const count = mixLeafCount(cs);
       lifeNote.textContent = total <= 0 ? "葉を選ぶと表示"
-        : life > LEAF_DAMAGE.mixLifeDefault ? "この配合は少し長持ち"
-        : life < LEAF_DAMAGE.mixLifeDefault ? "この配合は少し早く傷みやすい"
-        : "持ちは標準";
+        : count <= 3 ? "この配合は傷みやすい"
+        : count <= 3.5 ? "この配合は少し傷みやすい"
+        : count >= 5 ? "この配合はかなり長持ち"
+        : count >= 4.5 ? "この配合は少し長持ち"
+        : "この配合は標準的な持ち";
     }
     // 比率（#638）: グラムだけでなく、今の割合も見せる（表示のみ・判定には使わない）
     const pct = mixPercents(cs.mix);
     rows.forEach((r) => {
+      if (base) {
+        r.plus.disabled = swapping && r.id !== base.id
+          && (cs.singleStyle || !base.canExchange(cs.mix, r.id, 1));
+      }
       r.g.textContent = `${cs.mix[r.id] || 0}g`;
       // 「比率」の2字は分けておく（スマホはグラムの下に％だけを出す・css/craft-phone.css）。読み上げ・textContent は今までどおり「比率 25%」
       r.ratio.replaceChildren(...(cs.mix[r.id] ? [el("span.fr-ratio-label", { text: "比率 " }), `${pct[r.id]}%`] : []));
@@ -465,10 +507,20 @@ export async function stepMix(cs) {
     const g = el("span.fr-g", { text: "0g" });
     const ratio = el("small.fr-ratio", { dataset: { test: `mix-ratio-${id}` } });
     const change = (d) => {
+      if (swapping && id !== base.id) {
+        const mix = base.exchange(cs.mix, id, d);
+        if (!mix || (cs.singleStyle && d > 0)) return;
+        cs.mix = mix;
+        if (d > 0) SE.mixGram(mix[id] / base.grams);
+        else SE.click();
+        redraw();
+        return;
+      }
       const cur = cs.mix[id] || 0;
       const next = clamp(cur + d, 0, cap);
       if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
+      if (next !== cur) swapping = false; // ベース自体を量り直したら、その量から自由配合。
       cs.mix[id] = next;
       // 足す時はボウルが満ちるほど少し高くなる控えめな音（#4841）、減らす時は短いクリック。
       if (d > 0) SE.mixGram(totalOf() / cap);
@@ -496,7 +548,7 @@ export async function stepMix(cs) {
       g,
       holdRepeat(el("button.fr-btn", { text: "＋", "aria-label": `${f?.short_name || f?.name || id}を1g足す`, dataset: { test: `mix-plus-${id}` }, onclick: () => change(1) }), () => change(1)),
     ]);
-    return { id, g, ratio, row };
+    return { id, g, ratio, row, plus: row.lastElementChild };
   });
 
   // 洞察の段: 相性のいい組み合わせのヒント（レシピ帳・聞いた話から）。喫茶こはくで思いついた配合は洞察に関係なく出す
@@ -517,6 +569,7 @@ export async function stepMix(cs) {
   const reuse = canReuseMix ? el("button.btn.ghost.small.mix-reuse", {
     type: "button", text: reuseFoil ? "前回の配合と穴を呼び出す" : "前回の配合を呼び出す",
     dataset: { test: "mix-reuse" }, onclick: () => {
+      swapping = false;
       cs.mix = { ...previous.mix };
       if (previousGrams.length > 1 && cs.singleStyle) cs.singleStyle = false;
       cs.preparation.reuseFoil = reuseFoil;
@@ -538,6 +591,7 @@ export async function stepMix(cs) {
       recall.length ? el("details.mix-recall", [el("summary", { text: "香りの記憶" }),
         el("div.chips", recall.map(option => el("button.btn.ghost.small", {
           text: option.name, dataset: { test: `mix-recall-${option.id}` }, onclick: () => {
+            swapping = false;
             cs.mix = fitMixToStock(option.mix, ids, limit, cap);
             redraw();
           },
@@ -550,7 +604,7 @@ export async function stepMix(cs) {
       ]) : null,
     ]), ...rows.map((r) => r.row)]),
     temperaturePreview,
-    el("div.mix-footer", [el("div.mix-amount", [lcd, regLine]), okBtn]),
+    el("div.mix-footer", [el("div.mix-amount", [lcd, regLine, baseButton]), okBtn]),
   ]));
   redraw();
   // 共有の葉ゲージを左の窓へ移し、配合中だけ見えるようにする（蒸らし以降は既存どおり元の位置へ戻る）。
@@ -616,7 +670,7 @@ export async function stepMix(cs) {
   // 大会で割合の目安に近い配合を作ったら、その一台をレシピ帳に載せる（HSN10・2026-12-04 オーナー「大会でも近い比率で作ったら開放入れたい」）。
   // 練習・まかない等の店の制作は UXC04 のまま載せない。能力は付けない（大会の制作は能力報酬の対象外）。味覚不調の間は見つけない。
   const tournamentFind = cs.mode === "tournament" && !tasteDistant(state) ? discoverRecipe(state, cs.mix, { via: "tournament" }) : null;
-  if (tournamentFind) toast(`📖 レシピ帳に書き加えた「${tournamentFind.name}」`, { kind: "good", se: "page" });
+  if (tournamentFind) toast(`📖 ${r ? "レシピ帳に書き加えた" : "配合の勘で発見"}「${tournamentFind.name}」`, { kind: "good", se: "page" });
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
@@ -631,6 +685,26 @@ export async function stepMix(cs) {
 }
 
 // ---------------------------------------------------------------- 詰め・配置・蒸らし時間
+
+// 葉の持ちのプレビュー（パッキング画面・#5747）。開始枚数は配合の耐久度だけで決まる純計算で、
+// 葉の状態は触らない。表示を外すときはこの部品と stepPack での呼び出しを消すだけ。
+function packingLeafPreview(cs) {
+  const count = mixLeafCount(cs);
+  const slots = Array.from({ length: 5 }, (_, i) => {
+    const rest = count - i;
+    const stage = rest >= 1 ? "red" : rest >= .5 ? "half-red" : "gone";
+    return el("span.flavor-leaf", { "aria-hidden": "true", dataset: { stage } }, [
+      artImg("ui_mockup_flavor_leaf.png", 34, "leaf-skin", { h: 34 }),
+    ]);
+  });
+  const label = count <= 3 ? "傷みやすい" : count <= 3.5 ? "少し傷みやすい"
+    : count >= 5 ? "かなり長持ち" : count >= 4.5 ? "少し長持ち" : "ふつう";
+  return el("div.pack-life-preview", { dataset: { test: "pack-life-preview" } }, [
+    el("b", { text: "葉の持ち" }),
+    el("span.pack-life-leaves", slots),
+    el("small", { text: `${count.toFixed(1)} / 5 ${label}` }),
+  ]);
+}
 
 export async function stepPack(cs) {
   const owner = state;
@@ -717,6 +791,7 @@ export async function stepPack(cs) {
     el("div.pack-choices", { role: "group", "aria-label": "詰め方を見比べる" }, choices),
     el("div.pack-footer", [lesson || el("small", { text: "葉の量はそのまま。詰め方を見比べよう" }), confirm]),
     temperaturePreview,
+    cs.mode === "tutorial" ? null : packingLeafPreview(cs),
   ]));
   draw();
   cs.pack = await new Promise(resolve => {

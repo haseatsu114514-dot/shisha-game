@@ -58,7 +58,7 @@ const DIALOGUE_FILES = [
 ];
 // ひよりの参照先は DB.hiyori.route が無い間 disabled に倒れるため、タイトル後に読める。
 const DEFERRED_DIALOGUE_FILES = ["hiyori"];
-// 映画館と大会制作会話はタイトル後に先読みし、各入口でも完了を待つ。
+// 映画館と大会制作会話は、それぞれの入口で取得する。
 const CINEMA_DIALOGUE_FILE = "cinema";
 const TOURNAMENT_CRAFT_DIALOGUE_FILE = "tournament_craft";
 // 遊び場へ入った時の、店の人とのやり取り（daily/venue-arrivals.js）。タイトルでは先読みせず、店の入口で読む（小さい台本なので待ちは短い）。
@@ -463,6 +463,11 @@ const backgroundLoaded = new Set();
 const backgroundLoading = new Set();
 
 function pumpBackgroundPreload() {
+  // 通信中に省データに切り替えた場合も、残りの立ち絵・CGは表示する行で読む。
+  if (globalThis.navigator?.connection?.saveData === true) {
+    backgroundPending.length = 0;
+    return;
+  }
   while (backgroundLoading.size < BACKGROUND_PRELOAD.concurrency && backgroundPending.length) {
     const url = backgroundPending.shift();
     backgroundLoading.add(url);

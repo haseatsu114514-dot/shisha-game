@@ -4,6 +4,8 @@ import { el } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { equipmentFinish } from "../craft/equipment-style.js";
 import { equipmentArtwork, flavorPackageArt } from "./shop.js";
+import { shopEl, shopCrop } from "./shop-elements.js";
+import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
 
 /** 原画の box の範囲だけを、size の正方形に収めて見せる */
@@ -19,12 +21,18 @@ function windowImg(url, [x, y, w, h], [fullW, fullH], size) {
 }
 
 /** 景品の包み（絵の無い景品）。色は札の賞の色（CSS の --kj-main / --kj-acc）に従う */
-function giftBox() {
-  return el("span.kj-gift", [el("i.kj-gift-lid"), el("i.kj-gift-box"), el("i.kj-gift-bow")]);
+function giftBox(make = el) {
+  return make("span.kj-gift", [make("i.kj-gift-lid"), make("i.kj-gift-box"), make("i.kj-gift-bow")]);
 }
 
 /** 葉のパッケージ（絵が無ければ null）。読み込めなかったときは景品の包みに替える（ショップ用の文字の札は出さない） */
-function leaf(id, size) {
+function leaf(id, size, sheet) {
+  if (sheet) {
+    const data = generatedFlavorArt(id);
+    if (!data) return null;
+    return shopEl("span.kj-art-pack", [shopCrop("span.shop-product-art.generated.kj-art-leaf", data, size,
+      { margin: .88, fallback: () => giftBox(shopEl) })]);
+  }
   const art = flavorPackageArt(id, size);
   if (!art?.classList.contains("generated")) return null;
   art.classList.add("kj-art-leaf");
@@ -35,23 +43,25 @@ function leaf(id, size) {
 }
 
 /** 景品の絵。size は絵を収める正方形の一辺（px） */
-export function prizeArt(prize, size = 220) {
+export function prizeArt(prize, size = 220, sheet = false) {
+  const make = sheet ? shopEl : el;
   if (prize.equipId) {
     // 炭は箱で、それ以外は店と同じ基本形・仕上げで見せる。
     const item = DB.equipById?.[prize.equipId];
     const art = COAL_BOX_ART[prize.equipId] || equipmentArtwork(item);
-    if (!art) return giftBox();
-    const frame = windowImg(art.url, art.box, art.size, size);
+    if (!art) return giftBox(make);
     const finish = equipmentFinish(item);
+    if (sheet) return shopCrop("span.kj-art-img", art, size, { filter: finish, fallback: () => giftBox(make) });
+    const frame = windowImg(art.url, art.box, art.size, size);
     if (finish) frame.style.filter = finish;
     return frame;
   }
-  if (prize.type === "flavor" && prize.flavorId) return leaf(prize.flavorId, size) || giftBox();
+  if (prize.type === "flavor" && prize.flavorId) return leaf(prize.flavorId, size, sheet) || giftBox(make);
   if (prize.type === "flavor" && prize.flavors?.length) {
     // 詰め合わせは、中身のパッケージを扇のように重ねる
     const each = Math.round(size * 0.62);
-    const packs = prize.flavors.slice(0, 3).map((f) => leaf(f.id, each)).filter(Boolean);
-    if (packs.length) return el("span.kj-art-fan", { dataset: { n: String(packs.length) } }, packs);
+    const packs = prize.flavors.slice(0, 3).map((f) => leaf(f.id, each, sheet)).filter(Boolean);
+    if (packs.length) return make("span.kj-art-fan", { dataset: { n: String(packs.length) } }, packs);
   }
-  return giftBox();
+  return giftBox(make);
 }

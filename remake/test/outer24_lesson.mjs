@@ -11,23 +11,23 @@ globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v
 
 const core = await import("../js/core/state.js");
 const growth = await import("../js/core/growth.js");
-const { LESSONS } = await import("../js/core/growth-board-data.js");
+const { SUMI_TRAINING } = await import("../js/core/growth-lessons.js");
+const { availableSumiTraining, completeCoalLesson } = await import("../js/daily/coal-lesson.js");
 const { HOLE_TEMPLATES, availableHoleTemplates, DEFAULT_HOLE_TEMPLATE } = await import("../js/craft/holes_templates.js");
 const { classifyFlag, flagVerdict } = await import("../js/core/carry.js");
 
 const FLAG = "_hole_outer24_unlocked";
 const ids = flags => availableHoleTemplates(flags).map(template => template.id);
 
-// 1. 誰から何を学ぶか: 外周24穴を開くのはスミさんの M-W2 だけ（条件なし・第2章から・理論盤のスキル）
+// 1. 誰から何を学ぶか: 外周24穴を開くのは第2章以降、キューブ炭の習得後だけ
 const outer = HOLE_TEMPLATES.find(template => template.id === "outer24");
 assert.equal(outer?.unlockFlag, FLAG, "外周24穴は解放フラグ付きのテンプレート");
-const teachers = LESSONS.filter(lesson => (lesson.unlocks || []).includes(FLAG));
-assert.deepEqual(teachers.map(lesson => lesson.id), ["M-W2"], "外周24穴を開く授業は一つだけ");
+const teachers = SUMI_TRAINING.filter(lesson => (lesson.unlocks || []).includes(FLAG));
+assert.deepEqual(teachers.map(lesson => lesson.oldId), ["M-W2"], "外周24穴を開く授業は一つだけ");
 const lesson = teachers[0];
-assert.deepEqual([lesson.who, lesson.need, lesson.ring, lesson.board, lesson.reward, lesson.scene],
-  ["sumi", 0, 2, "wisdom", "skill", "lesson_sumi_four"]);
+assert.deepEqual([lesson.chapter, lesson.requiresCube, lesson.scene], [2, true, "lesson_sumi_four"]);
 assert.deepEqual(lesson.unlocks, ["_coal_four_unlocked", FLAG], "同じ炭の四つ置きと外周24穴を解放");
-assert.match(lesson.text, /「外周24穴」/, "盤とTRAININGのカードで、次の制作で選べるものが分かる");
+assert.match(lesson.text, /「外周24穴」/, "仕事後の案内で、次の制作で選べるものが分かる");
 
 // 2. 教わる場面: 最後に外周の配置を短く教わる（台詞の規範: 48字以内・改行なし・話者付きの末尾に「。」なし）
 const scenes = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/growth_lessons.json", import.meta.url), "utf8")).dialogues;
@@ -45,13 +45,28 @@ for (const line of added) {
   if (line.speaker) assert(!line.text.endsWith("。"), `台詞の末尾に「。」なし: ${line.text}`);
 }
 
-// 3. 灯す前は選べない → 盤で灯したその場で身につき、次の一台から選べる（SBD163。相談は無い）
+// 3. 第1章を逃しても、炭の習得と独立してカルダモンを教われる。
 core.newGame();
 growth.setGrowthPreview(true);
-assert.deepEqual(ids(core.state.flags), ["outer12-middle16-inner8", DEFAULT_HOLE_TEMPLATE, "outer12"], "新しいゲームでは初めから3種類を選べる");
-growth.ensureGrowth().nodes.push("M-W2");
-growth.ensureGrowth(); // 盤で灯した時（commitPending）と同じそろえ
-assert.deepEqual(growth.readyLessons("sumi"), [], "相談の会話は出ない");
+assert.deepEqual(ids(core.state.flags), ["outer12-middle16-inner8", DEFAULT_HOLE_TEMPLATE, "outer12"]);
+const choices = () => availableSumiTraining().map(l => l.scene);
+const read = (id, result = {}) => completeCoalLesson(core.state, { id, visited: [id], ...result }, id);
+const cube = "ch1_sumi_cube_coals", spice = "lesson_sumi_cardamom";
+assert.deepEqual(choices(), [cube]);
+assert(!read(spice) && !read(lesson.scene));
+core.state.chapter = 2;
+assert.deepEqual(choices(), [cube, spice]);
+assert(!read(lesson.scene));
+assert(!read(spice, { cancelled: true }) && !read(spice, { visited: [] }));
+assert(read(spice) && !read(spice));
+assert.equal(core.state.flags._sumi_cardamom_learned, true);
+assert.deepEqual(choices(), [cube]);
+core.state.chapter = 5;
+assert(read(cube));
+assert.deepEqual(choices(), [lesson.scene]);
+assert(read(lesson.scene) && !read(lesson.scene));
+assert.deepEqual(choices(), []);
+assert.deepEqual(growth.ensureGrowth().nodes, []);
 assert.equal(core.state.flags[FLAG], true);
 assert.equal(core.state.flags._coal_four_unlocked, true);
 // 並びは吸いの軽い順（軽くする→普通→普通・外周→重くする。2026-12-09 オーナー指示）
@@ -94,4 +109,4 @@ assert.equal(core.state.flags[FLAG], true, "LOAD後も外周24穴を選べる");
 assert.equal(classifyFlag(FLAG), "unlock");
 assert.equal(flagVerdict(FLAG), "carry");
 
-console.log("outer24 lesson: M-W2 teaches the outer 24-hole layout, unlock on lighting, save/load, legacy saves PASS");
+console.log("outer24 lesson: tonari after-work training, independent spice, cube prerequisite, save/load, legacy saves PASS");

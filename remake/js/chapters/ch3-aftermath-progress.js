@@ -140,7 +140,7 @@ export function availableAftermathDetours(value) {
  * 大会後の東京で、心得の盤で灯した授業を相談できる人と場所（SPEC 2.6・SBD61「灯したら、会える所で相談できる」）。
  * from〜to は CH3_AFTERMATH_SCENES の場面id（その場面を読む前の間だけ開く）。寄り道と同じく stage・日時は進めない。
  * 洞吹は煙幕の片づけ（店を畳む朝）の前まで、ましろは閉店後の mukai（翌日の夜）だけ。
- * スティーブの授業（ピザとシーシャの夜）はこの夜に開くので、なるへの報告を読んで開催の夜になったら出さない。
+ * なるへの報告を読んで「ピザとシーシャの夜」が開いたら、この夜のスティーブの寄り道は出さない。
  */
 export const CH3_AFTERMATH_LESSONS = Object.freeze([
   { who: "ayatori", place: "煙幕", bg: "bg_yohaku_shop", from: "ch3_mashiro_recovery", to: "ch3_naru_reconcile" },

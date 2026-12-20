@@ -222,3 +222,42 @@ await test("walk home on the map: saved with location, no train ride, no money",
   map.interruptMap("__lime__"); screen.replaceChildren();
 });
 console.log("[station] PASS: walking home when the fare is short");
+
+await test("portrait station: choices are data, no hidden pin, fare or confirmation controls", async () => {
+  document.documentElement = { dataset: { vtOnly: "on", vt: "on" } };
+  const { mapDestinations, mapPanel } = await load("core/portrait-mode.js");
+  const s = fresh(399);
+  const pending = map.chooseSpot({ regions, regionId: "home" });
+  await new Promise(r => setTimeout(r, 0));
+  const root = screen.children[0], panel = mapPanel(root);
+  const confirm = () => {
+    mapDestinations(root).get("station").activate();
+    assert.equal(root.children.length, 0);
+    panel.actions[0].run();
+    assert.equal(root.children.length, 0);
+    return panel.actions[0];
+  };
+  assert.equal(confirm().disabled, true, "往復に足りない時は押せない");
+  panel.actions[1].run();
+  assert.equal(panel.actions.length, 0);
+  s.money = 400;
+  const cancelled = confirm();
+  assert.match(cancelled.label, /200円/);
+  panel.actions[1].run();
+  await cancelled.run();
+  assert.equal(s.money, 400, "キャンセルした札で徴収しない");
+  const ticket = confirm();
+  await Promise.all([ticket.run(), ticket.run()]);
+  assert.equal(s.money, 200);
+  assert.equal(core.peekSave().flags._ch2_region, "widehanga");
+  assert.equal(panel.actions.length, 0);
+  s.money = 150;
+  const back = confirm();
+  assert.match(back.label, /歩いて/);
+  await back.run();
+  assert.equal(s.flags._ch2_region, "home");
+  assert.equal(s.money, 150);
+  assert.equal(panel.actions.length, 0);
+  map.interruptMap("done"); await pending; screen.replaceChildren();
+  delete document.documentElement;
+});

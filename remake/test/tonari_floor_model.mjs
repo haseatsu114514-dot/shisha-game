@@ -341,6 +341,64 @@ test("顔の濃いモブは、慣れた営業で一人だけ普通の客に交�
   assert.ok(Object.values(createFloorTutorial().guests).every((g) => !UNUSUAL_GUESTS[g.art]));
 });
 
+test("入りやすい店は短時間の一人客を足し、変わった客の上乗せは図鑑の空きだけ", () => {
+  const all = Object.fromEntries(Object.values(UNUSUAL_GUESTS).map(g => [g.catalogId, true]));
+  const seenGuests = { ...all };
+  delete seenGuests[UNUSUAL_GUESTS.plague_mask.catalogId];
+  const unusual = s => Object.values(s.guests).find(g => UNUSUAL_GUESTS[g.art])?.art;
+  for (const [venue, chapter] of [["tonari", 1], ["mukai", 3], ["dubai", 4]]) {
+    let bonus = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const opts = { venue, chapter, seed, night: "usual", level: 2, seenGuests };
+      const base = createFloorNight(opts);
+      const welcome = createFloorNight({ ...opts, floorPerks: { welcoming: true } });
+      assert.equal(welcome.upcoming.length, base.upcoming.length + 1);
+      assert.deepEqual(welcome.hand, base.hand);
+      assert.deepEqual(welcome.guests.g3, base.guests.g3);
+      if (unusual(base) === unusual(welcome)) continue;
+      assert.equal(unusual(base), undefined);
+      assert.equal(unusual(welcome), "plague_mask");
+      assert.equal(unusual(createFloorNight({ ...opts, seenGuests: all, floorPerks: { welcoming: true } })), undefined);
+      assert.equal(unusual(createFloorNight({ ...opts, level: 1, floorPerks: { welcoming: true } })), undefined);
+      bonus++;
+    }
+    assert.ok(bonus > 0 && bonus < 20, venue);
+  }
+});
+
+test("おいしい嘘は選んだ△・×だけを○に。1シフト1回、待たせた分や料金・手札はそのまま", () => {
+  function open(deliciousLie = true) {
+    const s = floorTick(createFloorNight({ level: 2, night: "usual", floorPerks: { deliciousLie } }), 18);
+    s.hand = ["lemonmint", "mint", "sakuratea", "jasminepeach"];
+    wishOf(s, 1).wish = "fruit";
+    wishOf(s, 2).wish = "fresh";
+    return s;
+  }
+  const order = (s, mix, deliciousLie = true, tableId = 1) => act(s, { type: "order", tableId, mix, deliciousLie });
+  const start = open();
+  assert.equal(floorAct(start, { type: "order", tableId: 1, mix: "missing", deliciousLie: true }), start);
+  for (const mix of ["lemonmint", "jasminepeach"]) {
+    assert.deepEqual(order(start, mix), order(start, mix, false), "◎・○は効果を消費しない");
+  }
+  for (const mix of ["mint", "sakuratea"]) {
+    const off = order(start, mix, false);
+    const used = order(open(), mix);
+    assert.equal(off.log[0].rating, mix === "mint" ? "fair" : "none");
+    assert.equal(order(open(false), mix).log[0].rating, off.log[0].rating);
+    assert.equal(used.log[0].rating, "good");
+    assert.equal(used.counts.fav, 0);
+    assert.deepEqual(used.hand, off.hand);
+    assert.equal(at(used, 1).make.total, at(off, 1).make.total);
+    const serve = s => until(s, x => at(x, 1).phase === "enjoy");
+    const sold = serve(used);
+    const { late, mood } = sold.log.find(e => e.type === "serve");
+    assert.ok(late > 0);
+    assert.equal(mood, evaluateMix("jasminepeach", { wish: "fruit" }).mood - late);
+    assert.deepEqual(floorBill(sold, 1), floorBill(serve(off), 1));
+    assert.equal(order(used, "jasminepeach", true, 2).log[0].rating, "none", "一台目の仕込み中でも二度は使えない");
+  }
+});
+
 test("来店と注文待ち: 客は自分で座る。注文を聞かないと、怒って帰ってファンが減る", () => {
   let s = createFloorNight({ seed: 7, level: 1 });
   assert.equal(floorTap(s, 1), "none");

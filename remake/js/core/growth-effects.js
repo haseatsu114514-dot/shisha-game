@@ -13,10 +13,19 @@ export const SKILL_TUNING = Object.freeze({ sleep: .1, first: .2, mastery: .2, l
   quickShuffle: .5, commission: 3, feverTables: 1 });
 const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
-export const LESSON_TUNING = Object.freeze({ stamina: 20, mix: 4, lavenderSleep: .2, single: 4, flowerLayer: 2, smokeScreen: .5, smokeScreenCap: 4, dragonStreak: 3, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5, callingSales: 1000, grapeReception: 2 });
+export const LESSON_TUNING = Object.freeze({
+  mix: 4, lavenderSleep: .2, single: 4, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5,
+  callingSales: 1000, callingChance: 5, grapeReception: 2, volkIdeal: .4, dragonFinish: .6,
+  precision: 1.2, crimson: 1.2, precisionCap: 2, stageOverlap: .36,
+  mashiroDiscount: .15, discoveryTolerance: 17,
+});
 /** 人のマス（旧 授業）は灯したその場で身につく（SBD163。前は対面で相談を終えた記録も要った） */
 export const growthLesson = (s, id) => growthEnabled() && lessonIds.has(id)
   && Array.isArray(s?.growth?.nodes) && s.growth.nodes.includes(id);
+
+/** ましろ「肩の力を抜いて」。自分で一台作る行動だけ。根性・才能盤の補正と丸めは通常どおり staminaAfter で行う。 */
+export const shishaStamina = (s, delta) => delta < 0 && growthLesson(s, "M-B5")
+  ? delta * (1 - LESSON_TUNING.mashiroDiscount) : delta;
 
 /** 葡萄の系統が単独で最多の一台。名称から系統を推測せず、同率最多には付けない。 */
 export function grapeReceptionBonus(s, cs, flavors) {
@@ -33,24 +42,6 @@ export function grapeReceptionBonus(s, cs, flavors) {
   const grape = grams.get("grape") || 0;
   return grape > 0 && [...grams].every(([family, amount]) => family === "grape" || grape > amount)
     ? LESSON_TUNING.grapeReception : 0;
-}
-/**
- * 煙幕（M-B3・洞吹）: 大会の一台で、いちばん点の低かった工程を、ほかの工程の平均へ半分だけ近づけた分を足す。
- * 総合点（finalize）と同じ重み・同じ点の読み方で数える。ボタンや選択はなく、灯せば大会でいつも効く。
- */
-export function smokeScreenBonus(s, cs, parts, weights) {
-  if (!growthLesson(s, "M-B3") || cs?.mode !== "tournament" || cs.failed) return null;
-  const keys = Object.keys(weights || {}).filter(k => weights[k] > 0);
-  if (keys.length < 2) return null;
-  const score = k => parts?.[k] ?? 0;
-  const part = keys.reduce((low, k) => score(k) < score(low) ? k : low);
-  const total = keys.reduce((sum, k) => sum + weights[k], 0);
-  const rest = keys.filter(k => k !== part);
-  const restWeight = rest.reduce((sum, k) => sum + weights[k], 0);
-  const gap = rest.reduce((sum, k) => sum + score(k) * weights[k], 0) / restWeight - score(part);
-  if (!(gap > 0)) return null;
-  const bonus = Math.min(LESSON_TUNING.smokeScreenCap, weights[part] / total * gap * LESSON_TUNING.smokeScreen);
-  return { part, bonus };
 }
 /** 店の追加注文分。基本給・呼び出し手当・既存の注文報酬は変更しない。 */
 export const callingSalesBonus = (s, condition) => growthLesson(s, "M-B1")
@@ -141,6 +132,9 @@ export function growthFloorPerks(s) {
     commission: growthSkill(s, "K28") ? SKILL_TUNING.commission : 0,
     feverTables: growthSkill(s, "K29") ? SKILL_TUNING.feverTables : 0,
     floorRead: growthSkill(s, "K30"),
+    ...(growthLesson(s, "M-B1") ? { calling: LESSON_TUNING.callingChance } : {}),
+    ...(growthLesson(s, "M-B7") ? { welcoming: true } : {}),
+    ...(growthLesson(s, "M-B3") ? { deliciousLie: true } : {}),
   };
 }
 
@@ -186,16 +180,26 @@ export function useGrowthInsurance(s, cs, kind) {
   return true;
 }
 
-/** 異なる花の系統を重ねる。銘柄違いの同じ花を二種とは数えない。 */
-export function floralLayers(s,cs,flavors) {
-  if(!growthLesson(s,"M-B2"))return [];
-  const flowers=new Map();
-  for(const [id,grams] of Object.entries(cs?.mix||{})){
-    const f=flavors?.[id];if(!Number.isFinite(grams)||grams<=0||f?.category!=="floral")continue;
-    const family=f.family||id,old=flowers.get(family);
-    if(!old||grams>old.grams)flowers.set(family,{id,family,grams,name:f.short_name||f.name||id});
-  }
-  return flowers.size>=2?[...flowers.values()].sort((a,b)=>b.grams-a.grams||a.id.localeCompare(b.id)):[];
+/**
+ * 手動のジャストだけを総合へ。穴数・炭数の多い配置でも満点を同じにする。
+ * キルショットを穴・炭・吸い方に等分し、吸い方は初回2口分、調整は各1口分まで。
+ * 紅蓮との合計は一台の上限を設け、工程点やジャスト帯には触れない。
+ */
+export function precisionBonuses(s, cs) {
+  const none = { precision: 0, crimson: 0 };
+  if (!cs || cs.failed || cs.mode === "tutorial" || cs.mode === "drill") return none;
+  const kill = growthLesson(s, "M-B4"), red = growthLesson(s, "M-B2");
+  if (!kill && !red) return none;
+  const hits = result => !result?.failed && result?.manualJusts > 0 ? result.manualJusts : 0;
+  const fraction = (result, count) => count > 0 ? Math.min(1, hits(result) / count) : 0;
+  const heat = fraction(cs.heat, cs.heat?.timings?.length);
+  const holes = cs.holes?.skipped ? 0 : fraction(cs.holes, cs.holes?.targets);
+  const draw = (Math.min(2, hits(cs.pull)) + Math.min(1, hits(cs.careHistory?.[0])) + Math.min(1, hits(cs.careHistory?.[1]))) / 4;
+  // 総合の表示単位（0.1点）で計算。最初の1回も結果に出す。
+  const unit = LESSON_TUNING.precision * 10 / 3;
+  const crimson = red ? Math.round(LESSON_TUNING.crimson * 10 * heat) : 0;
+  const earned = kill ? Math.ceil(unit * holes) + Math.round(unit * heat) + Math.round(unit * draw) : 0;
+  return { precision: Math.min(LESSON_TUNING.precisionCap * 10 - crimson, earned) / 10, crimson: crimson / 10 };
 }
 
 

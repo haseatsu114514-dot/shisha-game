@@ -289,6 +289,59 @@ try {
   console.log("[reel lifecycle] switching saves during the movie cancels the freeze: PASS");
   await page.close();
 
+  // 設定の引き直しごとに台データを切り替え、設定表の「今回」も同じ実績を表示する。
+  for (const touch of [false, true]) await checkInstallation(`note-periods-${touch ? "320" : "390"}`, async ({ page }) => {
+    const before = await page.evaluate(async () => {
+      const { core, reel } = installProbe;
+      const s = core.state;
+      Object.assign(s.reel, { installed: true, introDone: true, settingGuideDone: true });
+      s.day = 2;
+      for (const roles of [["big", "miss"], ["bell", "reg", "miss"], ["miss", "rare", "bell", "cherry"]]) {
+        for (const role of roles) {
+          s.reel.lock = { role, count: s.reel.count, overlap: role === "cherry" ? "reg" : null, cue: "" };
+          reel.onAction({ spent: 10 });
+        }
+        s.day += 7;
+      }
+      s.day -= 7;
+      void (await import("./js/daily/menu.js")).openMenu();
+      return structuredClone(s.reel);
+    });
+    const tap = async locator => touch ? locator.tap() : locator.click();
+    const menuTab = page.locator('[data-test="vt-chip-tab-reel"]');
+    await tap(menuTab);
+    const note = page.locator('[data-test="reel-note"]');
+    await note.locator(".rn-scores").waitFor();
+    const select = text => tap(note.getByRole("button", { name: text, exact: true }));
+    const counter = async (spins, big, reg, gap) => {
+      assert.deepEqual(await note.locator(".rn-digits").evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label"))),
+        [big, reg, big + reg].map(n => `${n}回`));
+      assert.deepEqual((await note.locator(".rn-games b").allTextContents()).slice(0, 2), [`${spins}G`, `${gap}G`]);
+      assert.equal(await note.locator(".rn-chart > div").count(), big + reg);
+      assert.equal(await note.locator(".rn-history li").count(), big + reg);
+      assert(await note.locator(".rn-panel").evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+    };
+    await counter(4, 1, 1, 0);
+    await select("過去");
+    await counter(3, 0, 1, 1);
+    await select("‹ 古い");
+    await counter(2, 1, 0, 1);
+    await select("新しい ›");
+    await counter(3, 0, 1, 1);
+    await select("累計");
+    await counter(9, 2, 2, 0);
+    await select("今回");
+    await select("設定・ヒント");
+    assert.equal(await note.locator(".rn-odds tbody tr").count(), 6);
+    assert.deepEqual(await note.locator(".rn-odds tbody tr:first-child td").allTextContents(), ["1/29.8", "1/44.6", "1/17.9", "1/41.7"]);
+    assert.deepEqual(await note.locator(".rn-odds tbody tr:last-child td").allTextContents(), ["1/25.0", "1/25.0", "1/12.5", "1/27.8"]);
+    assert.deepEqual(await note.locator(".rn-odds tfoot td").allTextContents(), ["1/4.0", "1/4.0", "1/2.0", "1/4.0"]);
+    assert(await note.locator(".rn-panel").evaluate(n => n.scrollWidth <= n.clientWidth + 1));
+    await tap(note.locator(".rn-close"));
+    await menuTab.waitFor();
+    assert.deepEqual(await page.evaluate(() => installProbe.core.state.reel), before, "閲覧では抽選・保存済み結果を変えない");
+  }, touch);
+
   for (const touch of [false, true]) for (const preview of [false, true]) await checkInstallation(`first-spin-${preview ? "exp" : "legacy"}-${touch ? "touch" : "pc"}`, async ({ page, readIntro, finish, assertGuide }) => {
     const expected = await page.evaluate(() => {
       const { core, reel, growth } = installProbe;

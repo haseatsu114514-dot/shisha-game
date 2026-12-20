@@ -58,11 +58,13 @@ newGame();
   assert(leaf.steps >= before, 'adjustment wear continues from the served state (no double-count reset)');
 }
 
-// 3) 旧セーブ（leaf の記録が無い）は、新品扱いのまま安全に読める。
+// 3) 旧セーブ（leaf の記録が無い）は、消耗なしの新品として安全に読める。
+//    開始枚数は #5747 以降、その配合の耐久度で決まる（double_apple は mix_life 1.03 → 4枚）。
 {
   const old = { mix: { double_apple: 12 } }; // E07 以前のセーブには leaf が無い
   const leaf = ensureFlavorLife(old);
-  assert.equal(leaf.hp, LEAF_MAX, 'a save without wear is treated as a full, new flavor');
+  assert.equal(leaf.hp, 4, 'a save without wear starts unworn at the mix leaf count');
+  assert.equal(leaf.startCount, 4, 'double_apple starts at 4 leaves under #5747');
   assert.equal(leaf.dmg, 0, 'no phantom wear is invented for old saves');
   assert.equal(leaf.steps, 0, 'old saves start from zero burn steps');
 }

@@ -216,6 +216,57 @@ await check("water sound follows hold and stops on release, cancel and bounds", 
     boundary.cancel(); await assert.rejects(boundary.result, { name: "AbortError" });
   }
 });
+await check("portrait water uses the same flow and clock without a hidden meter or settling frames", async () => {
+  const m = mounted({ direct: true, quantity: .3 });
+  const water = m.root.verticalWater;
+  assert.equal(m.root.children.length, 0);
+  const release = water.hold("pour");
+  tick(1000);
+  near(water.reading.level, .48);
+  assert.equal(water.reading.zone, "ideal");
+  release();
+  assert.equal(frames.size, 0, "only the visible bottle animates after release");
+  const stopDrain = water.hold("drain");
+  release(); // 前の指を離す通知が遅れて届いても、次の入力は止めない。
+  tick(200);
+  assert.equal(water.reading.flow, "drain");
+  near(water.reading.level, .461);
+  near(m.spilled, .019);
+  stopDrain();
+  assert.equal(frames.size, 0);
+  assert.deepEqual(m.root.dataset, { test: "water-step" });
+  water.confirm();
+  near(await m.result, .461);
+  near(m.seconds, 1.2);
+  m.panel.remove();
+});
+await check("portrait overflow keeps notifying after the level reaches the rim", async () => {
+  const m = mounted({ direct: true, quantity: .95 });
+  const water = m.root.verticalWater;
+  const lost = [];
+  water.onChange = () => lost.push(water.reading.spilled);
+  const release = water.hold("pour");
+  await Promise.resolve();
+  tick(1000); await Promise.resolve();
+  tick(1000); await Promise.resolve();
+  assert.deepEqual(lost, [0, 13, 31]);
+  release();
+  near(await finish(m), 1);
+  near(m.spilled, .31);
+});
+await check("portrait water cancels an active hold when its step is removed", async () => {
+  const m = mounted({ direct: true });
+  const water = m.root.verticalWater;
+  const release = water.hold("pour");
+  tick(300);
+  m.panel.remove();
+  tick(16);
+  await assert.rejects(m.result, { name: "AbortError" });
+  release();
+  assert.equal(water.hold("pour"), null);
+  assert.equal(frames.size, 0);
+  assert.equal(waterSounds.at(-1), "close");
+});
 await check("first order requires the light band inside the guide, after releasing the button", async () => {
   for (const [q, ready] of [[0,false],[.439,false],[.44,true],[.47,true],[.48,false],[.8,false]]) {
     const m = mounted({ quantity: q, coached: true, lightLesson: true });
@@ -438,7 +489,7 @@ await check("real practice orchestration puts confirmed water between SETUP and 
     },
   });
   stub("js/craft/advice.js", { improvementOf: cs => cs.careHistory.map(care => care.score).join(",") });
-  stub("js/core/mastery-notice.js", { notifyMastery: () => {} });
+  stub("js/core/mastery-notice.js", { notifyMastery: () => {}, notifyPracticeLemon: () => {} });
   stub("js/craft/score.js", { finalize: () => { throw Error("legacy water practice must not record growth memo"); } });
   stub("js/craft/conditions.js", { temperatureAfterSteam: () => 0 });
   stub("js/craft/flavor-life.js", { ensureFlavorLife: () => {} });

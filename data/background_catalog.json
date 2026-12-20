@@ -234,8 +234,8 @@
     1280,
     720
    ],
-   "luma": 46,
-   "blob": "657eccc0c3046088d2f042a1cf0e1f1b7a38fbea",
+   "luma": 45,
+   "blob": "23148d25cf8ec5c43596dc89dfce44d745e9a1a8",
    "accepted": "2026-11-02 規格制定前の既存絵（描き直すときに 1920x1080 へ）"
   },
   "bg_ch2_venue_bench_night.png": {
@@ -369,6 +369,19 @@
    "luma": 12,
    "blob": "0a3fe3964f6208d59a9ac0888ce98b70da913dfc",
    "accepted": "2026-11-02 規格制定前の既存絵。暗い赤の部屋は演出（2048x768）"
+  },
+  "bg_doctor_lab.png": {
+   "place": "doctor_lab",
+   "time": "",
+   "weather": "",
+   "size": [
+    1672,
+    941
+   ],
+   "luma": 156,
+   "blob": "ce09cb82db21c78e8d8d172a698f8d119dba0f26",
+   "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
+   "prompt": "tools/bg_prompts.txt LAB1"
   },
   "bg_dubai_airport_day.png": {
    "place": "dubai_airport",
@@ -1044,6 +1057,19 @@
    "luma": 87,
    "blob": "a154d2e89e15beebc1fb0fb87cb3012ab239d3a5",
    "accepted": "2026-11-11 オーナー全採用（#3285）。Codex の内蔵生成の上限 1672x941 の原寸で使う"
+  },
+  "bg_shisha9000.png": {
+   "place": "shisha9000",
+   "time": "",
+   "weather": "",
+   "size": [
+    1672,
+    941
+   ],
+   "luma": 134,
+   "blob": "aed18a9131414d9d1d391e7f196f64f9dccfb15a",
+   "accepted": "2026-12-20 #5525。背景の規格 §1 に従い、Codex 内蔵生成の原寸 1672×941 を拡大せず使用。",
+   "prompt": "tools/bg_prompts.txt LAB2"
   },
   "bg_shishark.png": {
    "place": "shishark",

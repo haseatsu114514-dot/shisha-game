@@ -1,5 +1,5 @@
 {
-  "comment": "第5章正史台本。自由行動の期限なし。章進行（対決・真エンディング含む全場面）は remake/js/chapters/ch5-progress.js ほかで接続済み。",
+  "comment": "第5章正史台本。日程を決めずに90日目を迎えたら、その日が勝負の日。章進行（対決・真エンディング含む全場面）は remake/js/chapters/ch5-progress.js ほかで接続済み。",
   "dialogues": [
     {
       "dialogue_id": "ch5_tsumugi_interview",
@@ -2397,8 +2397,28 @@
         },
         {
           "speaker": "dr_charcoal",
-          "face": "smile",
-          "text": "ええ。準備ができたら。私も、調整を続けます"
+          "face": "normal",
+          "text": "ええ。今日を一日目として、九十日目まで。日取りは君にお任せします"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "日が決まっていなければ、九十日目の朝に私から電話します。その日に勝負です"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そんなに待ってくれるんですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "最高にコンディションがいい状態の君と、勝負したいんです"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "私も、それまで調整を続けます"
         },
         {
           "speaker": "",
@@ -2682,7 +2702,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "棄権の記録はありませんが"
+          "text": "大会を欠場した記録はありませんが"
         },
         {
           "speaker": "hajime",
@@ -4988,7 +5008,181 @@
           }
         ]
       },
-      "comment": "出典: CH5-PRIORITY3-TEXT.md §5。接続済み（ch5-daily.js contactDoctor／ch5-progress.js）。自宅の電話の「博士に連絡する」から、ch5_unrecorded_day が未読なら先に読んで本場面へ。choice は decide（日を決める）と defer（まだ決めない）。decide で _ch5_match_scheduled が立ち、翌日が勝負の日（progress.matchDay）になる。当日の残りの枠は準備に使い、翌朝「会場へ行く／日程を取り消す」のカードへ。defer は ch5_timeout を続けて読み、日程を立てず自由行動へ戻る。取り消しも ch5_timeout を読んで日程を解除する。Q13・Q14は決定済みで、会場SMOKE LABと公募の試喫客の説明は ch5_match_day_arrival 本文にある。本場面には説明用の空欄を置かない。Q18の博士は第3章の審査員と同一人物。背景・通話音・電話中の見せ方などの演出想定は仮置きとして保持。"
+      "comment": "出典: CH5-PRIORITY3-TEXT.md §5。接続済み（ch5-daily.js contactDoctor／ch5-progress.js）。自宅の電話の「博士に連絡する」から、ch5_unrecorded_day が未読なら先に読んで本場面へ。choice は decide（日を決める）と defer（まだ決めない）。decide で _ch5_match_scheduled が立ち、翌日が勝負の日（progress.matchDay）になる。当日の残りの枠は準備に使い、翌朝「会場へ行く」のカードへ。90日目より前なら日程を取り消せる。defer は ch5_timeout を続けて読み、日程を立てず自由行動へ戻る。取り消しも ch5_timeout を読んで日程を解除する。Q13・Q14は決定済みで、会場SMOKE LABと公募の試喫客の説明は ch5_match_day_arrival 本文にある。本場面には説明用の空欄を置かない。Q18の博士は第3章の審査員と同一人物。背景・通話音・電話中の見せ方などの演出想定は仮置きとして保持。"
+    },
+    {
+      "dialogue_id": "ch5_lab_intro",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "柚ヶ谷のはずれ。博士の研究所は、思っていたよりずっと明るかった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ガラスの向こうで、白い指がトングを握っている。先が二度、かちかちと鳴った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……俺もやるんです、それ。炭をつかむ前に"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "ええ。決勝の日は、二回でした",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "そこまで覚えさせたんですか、9000に"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "一回の日も、三回の日もありました。違いが分からなくてね",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "トングが違うんです。どのくらい力を入れたら閉じるか、最初に試すんで"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士が自分のトングを二度鳴らした。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "なるほど。……君をここへ呼ぶと、私の方が有利になりますね",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "じゃあ、俺も一つ。どうして九十日も？"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "記録の君は、いつも決勝の日のままです。今の君には、日を選んでもらいたい",
+          "portrait": false
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "準備ができたら、ここへ。電話でも構いません。連絡がなければ、九十日目に勝負です",
+          "portrait": false
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "勝負の期限まで、あと{daysLeft}日。"
+        }
+      ],
+      "comment": "#5525 柚ヶ谷の研究所を初めて訪れた日。ガラス越しに9000の手元を見る。{daysLeft} は章内90日目までの残り日数。"
+    },
+    {
+      "dialogue_id": "ch5_lab_challenge",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺が声を掛けると、博士が作業台から顔を上げた。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……日取りが決まりましたか",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "明日、店を休みます。俺と勝負してください"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士は、手にしていたトングをそっと置いた。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "明日、SMOKE LABで。葉はダブルアップル十二グラム。機材も同じものを用意します",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "トングも、ですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "ええ。二本あります。どちらを使うかは、君が先に選んでください",
+          "portrait": false
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "勝負の日は、明日に決まった。"
+        }
+      ],
+      "comment": "#5525 研究所で挑むときの場面。接続済み（ch5-daily.js performDoctorLab／ch5-progress.js）。研究所の「博士の研究所に挑む」から、ch5_unrecorded_day が未読なら先に読んで本場面へ。runner が先に recordChapterFiveScheduleDecision(state, \"decide\") を保存し、読了で翌日が勝負の日（progress.matchDay）になる。電話の ch5_schedule_contact の decide と同じ確定経路。"
+    },
+    {
+      "dialogue_id": "ch5_deadline",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店の入口に休業の札を掛けたところで、電話が鳴った。博士だ。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "おはようございます。たった今、9000の調整が終わりました。今日は、君と勝負です",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "おはようございます。博士、もう研究所ですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "ええ。今朝は何度も時計を見ました。私が電話していい時間になるまで",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "俺もです。鳴る前から、ずっと電話を握ってました"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "向こうで博士が笑った。かち、かち。受話口のすぐそばで、トングが二度鳴った。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "それでは、SMOKE LABでお待ちしています",
+          "portrait": false
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "はい。今から行きます"
+        }
+      ],
+      "comment": "#5525 日取りを決めずに迎えた章内90日目の朝。博士からの電話を受け、当日の勝負に進む。前もって日程が決まっていればこの場面は挟まない。"
     },
     {
       "dialogue_id": "ch5_match_day_arrival",
@@ -5248,7 +5442,7 @@
           "text": "……はい"
         }
       ],
-      "comment": "出典: CH5-PRIORITY3-TEXT.md §6。接続済み（ch5-progress.js CH5_MATCH_SCENES.arrival）。日程決定後の「会場へ行く」で、確認「この先、勝負の終わりまで自由行動に戻れません。会場へ向かいますか」を出す（Q15の現行実装は ch5.js renderScheduled）。「向かう」で _ch5_match_started を立て、本場面→ch5_copy_first_cup へ進む。「まだ行かない」は日程を維持してカードに留まり、取り消しは別操作。会場SMOKE LAB（Q13）と公募の試喫客は本文に記載済み。Q18の博士は同一人物。9000の照合と博士の「誤差」は、記録と今日の違い・票の割れへの前振り（DXM01）。スミ・つむぎ・千翠は見学席から見守る。冒頭はtonari。SMOKE LAB到着で背景を切り替え、9000の姿を初めて見るところでスチルを出す。検品札と職人の話は doctor_after_match、上着の匂いは return_to_tonari で扱う。",
+      "comment": "出典: CH5-PRIORITY3-TEXT.md §6。接続済み（ch5-progress.js CH5_MATCH_SCENES.arrival）。日程決定後の「会場へ行く」で、確認「この先、勝負の終わりまで自由行動に戻れません。会場へ向かいますか」を出す（Q15の現行実装は ch5.js renderScheduled）。「向かう」で _ch5_match_started を立て、本場面→ch5_copy_first_cup へ進む。「まだ行かない」は日程を維持してカードに留まり、期限前の取り消しは別操作。日取りが未定のまま90日目の朝を迎えた場合だけ、ch5_deadline の読了で直接入場する。会場SMOKE LAB（Q13）と公募の試喫客は本文に記載済み。Q18の博士は同一人物。9000の照合と博士の「誤差」は、記録と今日の違い・票の割れへの前振り（DXM01）。スミ・つむぎ・千翠は見学席から見守る。冒頭はtonari。SMOKE LAB到着で背景を切り替え、9000と初めて向き合うところでスチルを出す。検品札と職人の話は doctor_after_match、上着の匂いは return_to_tonari で扱う。",
       "branches": {
         "legacy_sendoff": [
           {

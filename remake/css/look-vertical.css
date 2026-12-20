@@ -545,7 +545,21 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   .vt-shell > .lime-push { transition: none; }
 }
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
-.vt-notice { max-width: 100%; padding: calc(0.9 * var(--u)) calc(1.6 * var(--u)); border: calc(0.1 * var(--u)) solid #ffffff40; border-radius: calc(1.4 * var(--u)); font-size: calc(1.4 * var(--u)); font-weight: 700; line-height: 1.45; text-align: center; color: var(--vt-paper); background: var(--vt-plum); border-inline-start: calc(.32 * var(--u)) solid var(--vt-amber); box-shadow: 0 var(--u) calc(2.4 * var(--u)) #000b; animation: vt-option-in .36s var(--vt-arrive), vt-ink-fade .3s ease-out; }
+.vt-notice {
+  max-width: 100%; min-width: min(100%, calc(15 * var(--u))); text-align: center;
+  padding: max(9px, .75em) max(18px, 1.65em) max(6px, .5em);
+  font: 600 max(13px, calc(1.55 * var(--u)))/1.45 var(--gothic); color: var(--vt-paper);
+  background: url("../img/ui/vn-lounge/cut-paper-traced.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px #120c20b3);
+  animation: vt-option-in .36s var(--vt-arrive), vt-ink-fade .3s ease-out;
+}
+.vt-notice[data-kind] { display: flex; justify-content: center; align-items: baseline; gap: .5em; text-align: start; }
+.vt-notice[data-kind="good"] { --notice-accent: #c3b0ff; }
+.vt-notice[data-kind="warn"] { --notice-accent: var(--vt-amber); }
+.vt-notice-mark { flex: none; color: var(--notice-accent); font-weight: 900; }
+.vt-notice-text { min-width: 0; overflow-wrap: anywhere; }
+.vt-notice-text > :is(strong, small) { display: block; }
+.vt-notice-text > small { font-size: max(12px, .9em); font-weight: 700; letter-spacing: .01em; }
 
 .vt-autosave {
   position: fixed;
@@ -831,6 +845,82 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-dest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--u); min-height: calc(9.6 * var(--u)); padding-block: calc(1.2 * var(--u)); touch-action: pan-y; isolation: isolate; }
 .vt-dest-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: -1; pointer-events: none; filter: brightness(0.54); opacity: 0; transition: opacity 0.16s ease-out; }
 .vt-dest-photo.ready { opacity: 0.4; }
+/* 遊び場は地図を止めず、看板の光だけで知らせる。実演は選んだ札の写真の中で完結する。 */
+.vt-who.with-preview { grid-template-columns: minmax(0, 1fr) auto; }
+.vt-who.with-preview:has(.vt-avatars) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.vt-play-preview {
+  --rim: #ffd592;
+  pointer-events: none; position: relative; display: block; overflow: hidden;
+  width: calc(15.6 * var(--u)); border-radius: calc(.85 * var(--u)); background: #251a30;
+  box-shadow: 0 0 0 1px var(--rim), 0 0 0 3px #110e1f, 0 3px 9px #0009;
+}
+.vt-play-preview::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #fff6cd4a, inset 0 0 7px #220d2b88;
+}
+/* 有料の遊び場は左に説明と料金をまとめ、実演と並べる。 */
+.vt-dest:has(.vt-who.with-preview + .vt-perk.price) { row-gap: 2px; }
+.vt-dest:has(.vt-perk.price) .vt-who.with-preview:not(:has(.vt-avatars)) { display: contents; }
+.vt-dest:has(.vt-perk.price) .vt-who.with-preview:not(:has(.vt-avatars)) .vt-play-preview {
+  grid-column: 2; grid-row: 1 / 3; width: calc(14 * var(--u));
+}
+.vt-who.with-preview:not(:has(.vt-avatars)) + .vt-perk.price {
+  grid-column: 1; justify-self: start; padding: 0 calc(.6 * var(--u));
+}
+.vt-who:has(.vt-avatars) .vt-play-preview { width: calc(11.5 * var(--u)); }
+.vt-play-preview svg { display: block; width: 100%; }
+.vt-play-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vt-play-preview[data-activity="dj"] { --rim: #93e6f1; }
+.vt-play-preview :is(.map-chip, .map-hit, .map-streak, .map-shine) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .vt-pin.new-activity .vt-pin-sign { animation: vt-play-lit 2.2s ease-out; }
+  .vt-play-preview[data-still="false"] .map-axe { transform-origin: 71px 29px; animation: vt-throw .85s ease-in backwards; }
+  .vt-play-preview[data-still="false"] .map-grip { transform-origin: 98px 31px; animation: vt-stick .68s .85s ease-out; }
+  .vt-play-preview[data-still="false"] .map-streak { animation: vt-streak .36s .52s linear; }
+  .vt-play-preview[data-still="false"] svg:has(.map-axe) { animation: vt-thump .28s .85s linear; }
+  .vt-play-preview[data-still="false"] .map-hit { transform-origin: 98px 31px; animation: vt-hit .33s .85s ease-out; }
+  .vt-play-preview[data-still="false"] .map-chip { transform-origin: 98px 31px; animation: vt-splinter .55s .85s ease-out; }
+  .vt-play-preview[data-still="false"] .map-shine { animation: vt-glint .54s 1.34s; }
+  .vt-play-preview[data-still="false"] .map-record { animation: vt-scratch 1.22s ease-in-out 2; }
+  .vt-play-preview[data-still="false"] .map-needle { transform-origin: 67px 8px; animation: vt-needle 1.22s 2; }
+  .vt-play-preview[data-still="false"] .map-meter { transform-origin: 0 43px; animation: vt-beat 1.22s ease-out 2; }
+  .vt-play-preview[data-still="false"] .map-fader { animation: vt-fader 1.22s 2; }
+  .vt-play-preview[data-still="false"] .map-sunset { animation: vt-horizon 2.5s linear; }
+}
+@keyframes vt-play-lit { 30% { filter: brightness(1.2) drop-shadow(0 0 6px #ffd68e); } }
+/* 投げる間は重心、刺さってからは刃の接点を軸にする。 */
+@keyframes vt-throw {
+  0%, 16% { transform: translate(-56px, 12px) rotate(-395deg) scale(1.19); }
+  55% { transform: translate(-32px, -7px) rotate(-188deg); animation-timing-function: linear; }
+  to { transform: translate(0, 0) rotate(0); }
+}
+@keyframes vt-stick {
+  12% { transform: rotate(-12deg); } 31% { transform: rotate(7deg); }
+  52% { transform: rotate(-4deg); } 72% { transform: rotate(2deg); }
+}
+@keyframes vt-streak { from { transform: translateX(-39px); } 45%, 86% { opacity: .85; } }
+@keyframes vt-thump {
+  15% { transform: scale(1.12) translate(2%, 1%); } 38% { transform: scale(1.06) translate(-2%, -1%); }
+  65% { transform: scale(1.04) translate(1%, 0); }
+}
+@keyframes vt-hit { from { transform: scale(.25); } 20% { opacity: 1; } to { transform: scale(1.4); } }
+@keyframes vt-splinter {
+  5%, 62% { opacity: 1; }
+  63% { transform: translate(var(--x), var(--y)) rotate(130deg); }
+  to { transform: translate(calc(1.2 * var(--x)), calc(var(--y) + 14px)) rotate(240deg); }
+}
+@keyframes vt-glint { 40% { opacity: 1; } }
+@keyframes vt-scratch {
+  26% { transform: rotate(190deg); } 41% { transform: rotate(60deg); }
+  67% { transform: rotate(285deg); } 81% { transform: rotate(164deg); } to { transform: rotate(360deg); }
+}
+@keyframes vt-needle { 26%, 67% { transform: rotate(7deg); } 41%, 81% { transform: rotate(-3deg); } }
+@keyframes vt-fader { 26%, 67% { transform: translateX(-18px); } 41%, 81% { transform: translateX(19px); } }
+@keyframes vt-beat {
+  16%, 36%, 57%, 76%, 93% { transform: scaleY(var(--level)); }
+  26%, 67% { transform: scaleY(1.04); } 41%, 81% { transform: scaleY(calc(1.35 - var(--level))); }
+}
+@keyframes vt-horizon { from { transform: translateX(14px); } }
 /* ───────── スミさんの説明のスポットライト（チュートリアル・VPN32。js/looks/vertical/craft/tutorial.js）─────────
    本編の「操作の説明」（工程の初回と「？」）が開いている間、画面全体を暗くし、スミさんの顔と吹き出しと、一言が指す所だけを明るく抜く。
    抜く所（.vtc-tut-hole）は角丸の四角で、外側を大きな影で塗って暗くする。段が替わると抜く所が滑らかに動く。
@@ -1155,8 +1245,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-wait i { width: calc(0.8 * var(--u)); height: calc(0.8 * var(--u)); border-radius: 50%; background: var(--acc); opacity: 0.3; animation: vt-wait 1.2s ease-in-out infinite; }
 .vt-wait i:nth-child(2) { animation-delay: 0.2s; } .vt-wait i:nth-child(3) { animation-delay: 0.4s; }
 @keyframes vt-wait { 50% { opacity: 1; transform: translateY(calc(-0.4 * var(--u))); } }
-.vt-tip { position: absolute; left: 0; right: 0; bottom: calc(2.4 * var(--u)); text-align: center; font-size: calc(1.3 * var(--u)); font-weight: 700; letter-spacing: 0.2em; color: #ffffffb3; animation: vt-cv-next 1.6s ease-in-out infinite; pointer-events: none; }
+.vt-tip { position: absolute; left: 0; right: 0; bottom: calc(2.4 * var(--u)); text-align: center; font-size: calc(1.3 * var(--u)); font-weight: 700; letter-spacing: 0.2em; color: #ffffffb3; pointer-events: none; }
 .vt-tip[hidden] { display: none; }
+.vt-tip::after { content: "→"; display: inline-block; margin-left: .4em; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vt-tip::after { animation: loading-arrow-in .38s ease-out; }
+}
 /* 覆いの間も下画面はそのまま（指の位置を変えない）。補助ボタンは空で、十字キーは薄く、丸ボタンは「次へ」 */
 .vt-shell[data-scene="cover"] .vt-telop { visibility: hidden; }
 
@@ -1296,7 +1390,6 @@ body:not(.reduce-shake) .vt-cv:not([data-m="still"]) .vt-cv-art {
 @keyframes vt-cv-tag { from { transform: translateX(-90%); opacity: 0; } }
 @keyframes vt-cv-copy { from { transform: translateY(14%); opacity: 0; } }
 @keyframes vt-cv-out { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); opacity: 0; } }
-@keyframes vt-cv-next { 0%, 100% { opacity: .9; } 50% { opacity: .4; } }
 body.reduce-shake .vt-cv-lines { display: none; }
 body.reduce-shake .vt-cv :is(.vt-cv-window, .vt-cv-figure, .vt-cv-band, .vt-cv-tag, .vt-cv-bg) { animation: vt-cv-in 200ms ease-out both; }
 body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in both; }

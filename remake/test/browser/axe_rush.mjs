@@ -160,19 +160,55 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
   const act = action => page.locator(`[data-action="${action}"]`).tap();
   const press = () => page.keyboard.press('Space');
   async function throwAt(x, y) {
+    const field = root(page);
     await press();
-    assert.equal(await root(page).locator('.declaration').count(), 0);
-    await page.clock.runFor(x);
+    assert.equal(await field.locator('.declaration').count(), 0);
+    // The first sweep waits for the camera and ignores an accidental second tap.
+    await page.clock.runFor(200);
+    assert.equal(await field.getAttribute('data-timing'), '0');
+    await press();
+    assert.equal(await field.getAttribute('data-phase'), 'horizontal');
+    await page.clock.runFor(50 + x);
     await press();
     await page.clock.runFor(y);
     await press();
+    const hand = field.locator('.hand');
+    const grip = hand.locator('canvas.grip');
+    const release = hand.locator('canvas.release');
+    const throws = await field.getAttribute('data-player-throws');
+    const handCenter = () => hand.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    });
+    const { width } = await field.boundingBox();
+    const ready = await handCenter();
     await press();
     await page.clock.runFor(90);
-    const release = root(page).locator('.hand canvas.release');
+    await assertDrawn(grip);
+    assert(await release.isHidden());
+    const back = await handCenter();
+    assert(back.x > ready.x, 'the axe draws back over the right shoulder');
+    await page.clock.runFor(76);
+    assert(await grip.isVisible());
+    assert(await release.isHidden());
+    const top = await handCenter();
+    const board = await field.locator('.board').boundingBox();
+    assert(top.y < back.y && top.y < board.y + board.height / 2 - width * .1, 'the hand lifts above the target');
+    await page.clock.runFor(106);
+    assert(await grip.isVisible());
+    assert(await release.isHidden());
+    assert((await handCenter()).y > top.y + width * .08, 'the hand drives down while gripping the axe');
+    await page.clock.runFor(48);
     await assertDrawn(release);
-    assert(await root(page).locator('.hand .grip').isHidden());
-    await page.clock.runFor(1560);
-    assert.equal(await root(page).getAttribute('data-phase'), 'result');
+    assert(await grip.isHidden());
+    await assertDrawn(field.locator('.board canvas + canvas'));
+    const open = await handCenter();
+    await page.clock.runFor(64);
+    assert(await release.isVisible());
+    assert((await handCenter()).y > open.y + width * .1, 'the open hand follows through downwards');
+    assert.equal(await field.getAttribute('data-player-throws'), throws);
+    await page.clock.runFor(1266);
+    assert.equal(await field.getAttribute('data-phase'), 'result');
     assert(await release.isHidden());
   }
   return { act, press, throwAt };
@@ -293,11 +329,14 @@ await suite('axe-rush', async check => {
       const ready = await grip.boundingBox();
       assert(ready && ready.height > 0 && ready.y < viewport.height);
       const rest = await handle(page).boundingBox();
+      assert.match(await handle(page).innerText(), /ここから上へスワイプ/);
+      await assertFits(page, '[data-test="axe-pull-handle"]');
       assert.equal(await cue.innerText(), '照準固定');
       const cdp = await page.context().newCDPSession(page);
-      // Start on the illustrated knuckles as well as the action at the bottom.
+      // The canvas extends past the hand for the sleeve. Locate the knuckles in the hand frame.
+      const hand = await root(page).locator('.hand').boundingBox();
       const at = viewport.width === 390
-        ? { x: ready.x + ready.width * .4, y: ready.y + ready.height * .55, id: 1 }
+        ? { x: hand.x + hand.width * .4, y: hand.y + hand.height * .55, id: 1 }
         : { x: rest.x + rest.width / 2, y: rest.y + rest.height / 2, id: 1 };
       try {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });

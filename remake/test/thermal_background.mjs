@@ -232,8 +232,16 @@ try {
   assert.match(await page.locator('.result-card.show').textContent(), /消耗した炭を2個交換した/);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
-  // TH94・TH95: 左に赤い葉の持ち、右に吸った回数の5つの点。5回で吸えなくなる。3回目から吸いすぎ（葉が1枚ずつ焦げる・疲れ・減点）。
-  await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 2, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
+  // TH94・TH95: 5回で吸えなくなる。3回目から吸いすぎ。あと4回の過吸いで最後の赤が尽きる状態を作る。
+  // 赤の枚数は傷みから決まる。残り2枚から、茶→黒→消滅→最後の赤が茶になる順に確かめる。
+  await page.evaluate(async () => {
+    const { ensureFlavorLife, leafCapacityOf, leafDamagePerPull, applyLeafDamage } = await import('./js/craft/flavor-life.js');
+    cs.pull.temp = .54;
+    cs.leaf = null;
+    const leaf = ensureFlavorLife(cs);
+    applyLeafDamage(leaf, leafCapacityOf(leaf) - 4 * leafDamagePerPull(cs));
+    window.run = T.care.runCare(cs);
+  });
   await page.locator('[data-test="care-coal-0"]').click();
   await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
@@ -275,8 +283,8 @@ try {
   assert.deepEqual(await page.evaluate(() => [cs.care.pulls, cs.failed ?? null, cs.leaf.hp]), [5, null, 1]);
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
-  // 最後の赤が茶色になって赤0枚になると失敗する。
-  await page.evaluate(() => { cs.pull.temp = .54; cs.leaf = { hp: 1, max: 5, burn: 0 }; window.run = T.care.runCare(cs); });
+  // 直前の調整で残した最後の赤が、次の過吸いで茶色になると失敗する。
+  await page.evaluate(() => { cs.pull.temp = .54; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
   await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();
@@ -289,7 +297,7 @@ try {
   await page.locator('[data-test="step-next"]').click(); await page.evaluate(() => window.run);
 
   // 提供後に炭を替えずに放っておくと冷え切って、その一台はダメになる。
-  await page.evaluate(() => { cs.failed = null; cs.pull.temp = .2; Math.random = () => .99; window.run = T.care.runCare(cs); });
+  await page.evaluate(() => { cs.failed = null; cs.leaf = null; cs.pull.temp = .2; Math.random = () => .99; window.run = T.care.runCare(cs); });
   await page.locator('[data-test="care-coal-0"]').click();
   await page.locator('[data-test="care-confirm"]').click();
   await page.locator('[data-test="care-pull"]').click();

@@ -87,9 +87,9 @@ function rosette(rank) {
 }
 
 /** 売り場と結果の小さい札でも、分量・英語のブランド名・台名の末尾はひとまとまりで折り返す。 */
-export function nameParts(name) {
+export function nameParts(name, make = el) {
   return name.split(/(（[^）]*）|[A-Z]+(?: [A-Z]+)+|モデルの台|削り出しの台)/)
-    .map((part, i) => i % 2 ? el("span.kj-nowrap", { text: part }) : part).filter(Boolean);
+    .map((part, i) => i % 2 ? make("span.kj-nowrap", { text: part }) : part).filter(Boolean);
 }
 
 /** 賞の札。short は連続の結果に並べる小さい札（玉が載った伏せた札から開く） */

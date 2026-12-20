@@ -1,7 +1,6 @@
-// 縦画面「煙の舞台」: 会話と返事。本編の会話（#vn）を読み、上の絵に背景と立ち絵、下にテロップと返事の札を出す。
+// 縦画面「煙の舞台」: 会話と返事。縦専用は会話エンジンからページと絵を直接受け取る。横に戻せる版は #vn から写す。
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
-// 本文は本編の会話エンジンが、縦のテロップと同じ字数の幅で2行ずつにページを分ける（css/look-vertical.css が、縦画面の間だけ
-// 本編の .vn-text をテロップと同じ比の幅・字の大きさにする）。ここでは本編が今出しているページをそのまま写す。
+// 本文の折り返し・2行ごとの改ページ・文字送りのタイミングはどちらの版も本編の会話エンジンが決める。
 // 立ち位置: 今話している人だけを、体の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
 // 大きさははじめ172cmを基準に固定（本体 1.18 倍・足元 1.38 倍）。身長差は spriteScale のずれの約6割。話す人が替わると短い出入りで入れ替える。
 import { el } from "../../core/util.js";
@@ -10,7 +9,9 @@ import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { dialogueView, dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { createTypedHtml } from "../../vn/typed-html.js";
+import { showShishaDiagram } from "../../vn/shisha-diagram.js";
 import { phraseChunks } from "../../vn/text.js";
 import { SE } from "../../core/audio.js";
 
@@ -38,14 +39,13 @@ export function accentOf(id) {
 
 export const advanceVn = tapAdvance;
 
-const liveChoices = () => dialogueReplies() || [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
+const liveChoices = () => dialogueView() ? dialogueReplies() || [] : [...document.querySelectorAll("#vn .vn-choices.show > .vn-choice")];
 const choose = (reply) => reply.choose ? reply.choose() : reply.click();
 // 映画館のポスター棚（vn/poster-swipe.js）。縦画面の間は上の絵へ移し、送り・決定は本物の棚のまま使う。
-const liveShelf = () => document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
 const shelfArrow = (dir) => document.querySelector(`.vt-pic > .vn-poster-swipe .vn-poster-arrow.${dir}`);
 const usable = (button) => button && !button.disabled && (button.choose || button.getAttribute("aria-disabled") !== "true");
 
-export function createTalkScene(frame) {
+export function createTalkScene(frame, refresh) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
   // 香りの霞（本編の .vn-scent）。立ち絵の上・一枚絵の下という本編の重なり順のまま、絵の場所へ写す。
@@ -59,8 +59,8 @@ export function createTalkScene(frame) {
   const cutin = el("div.vt-cutin", { "aria-hidden": "true", dataset: { test: "vt-cutin" } });
   let cutinSource = null;
   const name = el("div.vt-name", { dataset: { test: "vt-name" } });
-  const text = el("p.vt-text", { dataset: { test: "vt-text" } });
-  const inner = el("p.vt-inner", { hidden: true });
+  const text = el("p.vt-text", { "aria-live": "polite", dataset: { test: "vt-text" } });
+  const inner = el("p.vt-inner", { hidden: true, "aria-live": "polite", "aria-label": "ひよりの本心（はじめには聞こえない）" });
   const next = el("i.vt-next", { hidden: true, "aria-hidden": "true" });
   // 選択肢の見出し行（#4562 / #4589）: 本編の .vn-choices[data-prompt]（「〇〇について聞かれている」の1行）。選んでいる間だけ、テロップの直前の台詞と名前に替えて出す。
   // 台詞の上に足すと返事の札の分だけ画面が上へ押し上がるため（オーナー 2026-12-01「上に圧迫されすぎる」。直前の台詞は LOG で読める）
@@ -88,12 +88,13 @@ export function createTalkScene(frame) {
   /** 立ち絵: 本編の立ち絵（同じ絵・同じ表情）を、縦の絵の場所の大きさで置き直す。今話している人だけを中央に出す。 */
   let lastKeepId = null;
   function layoutActors(force = false) {
-    const imgs = [...document.querySelectorAll("#vn .vn-portraits img.portrait")]
+    const view = dialogueView();
+    const imgs = view ? [] : [...document.querySelectorAll("#vn .vn-portraits img.portrait")]
       .filter((img) => img.complete && img.naturalWidth && (parseFloat(getComputedStyle(img).opacity) || 0) > 0.02)
       .sort((a, b) => Number(a.dataset.slot || 0) - Number(b.dataset.slot || 0));
     const w = actors.clientWidth, h = actors.clientHeight;
     const speaker = activeSpeaker();
-    const byId = new Map(imgs.map((img) => [img.dataset.speaker, img]));
+    const byId = view?.actors || new Map(imgs.map((img) => [img.dataset.speaker, img]));
     // 本編は主人公・地の文では立ち絵を出さず、直前の相手を残す。縦も同じ（一人称視点）。
     let showId = null;
     if (speaker && byId.has(speaker)) {
@@ -105,7 +106,7 @@ export function createTalkScene(frame) {
     const source = showId ? byId.get(showId) : null;
     const dialogue = activeDialogueId();
     const src = source ? (source.currentSrc || source.src) : "";
-    const face = source?.dataset.face || "normal";
+    const face = (view ? source?.face : source?.dataset.face) || "normal";
     const sig = JSON.stringify([w, h, dialogue, speaker, showId, src, face]);
     const liveId = (speaker && showId === speaker) ? speaker : null;
     if (!force && sig === castSig) return liveId;
@@ -119,11 +120,34 @@ export function createTalkScene(frame) {
     const feet = h * 1.38;
     const keep = new Set();
     if (source) {
-      const id = source.dataset.speaker;
+      const id = showId;
       keep.add(id);
+      let img = actors.querySelector(`img[data-id="${id}"]:not(.leave)`);
+      if (!img) {
+        img = el("img.vt-actor.enter", { alt: "", draggable: "false", dataset: { id } });
+        if (view) {
+          // 縦専用は表示する絵そのものから体の中心を測る。読込中に話者が替わったら古い絵を戻さない。
+          img.onload = () => {
+            if (img.parentNode === actors && !img.classList.contains("leave")) layoutActors(true);
+          };
+          img.onerror = () => {
+            const actor = view.actors.get(id);
+            if (img.parentNode === actors && !img.classList.contains("leave") && actor?.src === img.getAttribute("src")) actor.failed();
+          };
+        }
+        img.src = src;
+        actors.append(img);
+      } else if (img.getAttribute("src") !== src) {
+        img.src = src;
+        img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
+      }
+      if (img.classList.contains("enter") && (!view || img.naturalWidth)) {
+        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove("enter")));
+      }
       const info = portraitInfo(id, face) || {};
       const c = { h: info.h || 0.9, b: info.b ?? 0.05, ax: info.ax ?? 0.5, scale: info.scale || 1 };
-      const aspect = source.naturalWidth / source.naturalHeight || 896 / 1200;
+      const art = view ? img : source;
+      const aspect = art.naturalWidth / art.naturalHeight || 896 / 1200;
       const scale = 1 + (c.scale - 1) * 0.6;
       // 煙の頭が人より広く、顔が低い。開会と準備のアナウンスでは高さを抑え、目と口をテロップの上へ。
       const pakki = id === "pakki" && CH1_PAKKI_DIALOGUES.has(dialogue);
@@ -131,24 +155,15 @@ export function createTalkScene(frame) {
       const imgW = imgH * aspect;
       const head = pakki ? h * 0.16 : feet - body * scale;
       const top = head - (1 - c.b - c.h) * imgH;
-      const flipped = source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform);
-      const axis = bodyAxis(source, c.ax);
+      const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
+      const axis = bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
-      let img = actors.querySelector(`img[data-id="${id}"]:not(.leave)`);
-      const nextSrc = source.currentSrc || source.src;
-      if (!img) {
-        img = el("img.vt-actor.enter", { alt: "", draggable: "false", dataset: { id } });
-        img.src = nextSrc;
-        actors.append(img);
-        requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove("enter")));
-      } else if (img.getAttribute("src") !== nextSrc) {
-        img.src = nextSrc;
-        img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop");
-      }
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);
-      img.style.transformOrigin = `${ax * 100}% 32%`;
-      Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
+      if (art.naturalWidth) {
+        img.style.transformOrigin = `${ax * 100}% 32%`;
+        Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
+      }
       const live = !!speaker && id === speaker;
       img.classList.toggle("active", live);
       img.classList.remove("back");
@@ -165,24 +180,22 @@ export function createTalkScene(frame) {
     return liveId;
   }
 
-  /**
-   * 香りの霞（vn/engine.js の scent()）を絵の場所へ写す。霞は色の広がりだけの演出（乱数・座標を持たない）なので、
-   * 本編の要素の写しを同じ CSS で流せば、色・広がり・重なり順は本編と同一になる。生成・消滅は本編に同期する。
-   */
+  /** 香りの霞（vn/engine.js の scent()）。色と生成・消滅のタイミングを会話に合わせる。 */
   function syncScent() {
-    const src = document.querySelector("#vn > .vn-scent");
+    const view = dialogueView();
+    const src = view ? view.scent : document.querySelector("#vn > .vn-scent");
     if (!src) {
       if (scentSource) { scentSource = null; scent.replaceChildren(); scent.hidden = true; }
       return;
     }
     if (src === scentSource) return;
     scentSource = src;
-    scent.replaceChildren(src.cloneNode(true));
+    scent.replaceChildren(view ? el("div.vn-scent", { style: { "--c1": src.c1, "--c2": src.c2 } }) : src.cloneNode(true));
     scent.hidden = false;
   }
 
   /** 会話の一枚絵。縦に作り直した絵（stills.js）があればそれを幅いっぱいに（VPT12）、無ければ横長の絵を縦の絵の場所に収め、余白はぼかした同じ絵で埋める。 */
-  function syncCg(wideTournamentStage) {
+  function legacyCg() {
     const node = document.querySelector("#vn .vn-cg");
     const cs = node ? getComputedStyle(node) : null;
     const landscape = cs ? cssUrl(cs.backgroundImage) : "";
@@ -190,27 +203,45 @@ export function createTalkScene(frame) {
     const portrait = !node?.dataset.portraitCg && node?.dataset.wideFallback === id ? null : portraitStillUrl(id);
     const portraitOnly = !!(node?.dataset.portraitCg && portrait);
     const opacity = cs ? (portraitOnly ? 1 : parseFloat(cs.opacity)) * parseFloat(getComputedStyle(node.parentElement).opacity) : 0;
-    const on = !!(landscape || portraitOnly) && opacity > 0.05;
-    const url = portrait || landscape;
+    if ((landscape || portraitOnly) && opacity > 0.05) return { id, url: portrait || landscape, tall: !!portrait, opacity };
+  }
+  function syncCg(wideTournamentStage) {
+    const view = dialogueView();
+    const shot = view ? view.portraitCg || view.cg : legacyCg();
+    const on = !!shot;
+    const { id, url, tall, opacity = 1 } = shot || {};
     cg.hidden = !on;
     // 提供・調整の引き絵では、実況の名前と声を残し、台に重なる立ち絵を外す。
     actors.hidden = on || wideTournamentStage;
     if (on && (cg.dataset.url !== url || cg.dataset.cg !== id)) {
       cg.dataset.url = url;
       cg.dataset.cg = id;
-      cg.classList.toggle("tall", !!portrait); // "portrait" は本編の立ち絵のクラス名なので使わない
+      cg.classList.toggle("tall", tall); // "portrait" は本編の立ち絵のクラス名なので使わない
       cg.replaceChildren(el("i.vt-cg-fill", { style: { backgroundImage: `url("${url}")` } }), el("i.vt-cg-art", { style: { backgroundImage: `url("${url}")` } }));
     }
     if (on) cg.style.opacity = String(Math.min(1, opacity));
+    else if (view && cg.dataset.url) {
+      cg.replaceChildren();
+      delete cg.dataset.url;
+    }
   }
 
   /** 本編のシーシャ図解を、縦画面の立ち絵の手前へ写す（#4583）。 */
   function syncDiagram() {
-    const src = document.querySelector("#vn > .sd-diagram");
+    const view = dialogueView();
+    const src = view ? view.diagram : document.querySelector("#vn > .sd-diagram");
     const on = !!src;
     diagram.hidden = !on;
     if (!on) {
       if (diagramSig) { diagram.replaceChildren(); diagramSig = ""; }
+      return on;
+    }
+    if (view) {
+      if (diagramSig !== src || !diagram.firstElementChild) {
+        diagramSig = src;
+        showShishaDiagram(src.step, { host: diagram, still: src.still });
+        diagram.firstElementChild.classList.add("vt-sd");
+      }
       return on;
     }
     const sig = `${src.dataset.step || ""}|${src.classList.contains("sd-still") ? "still" : "motion"}|${src.querySelector(".sd-photo")?.getAttribute("src") || ""}`;
@@ -228,8 +259,9 @@ export function createTalkScene(frame) {
    * 寄りの帯はテロップの上辺を基準に置き、背景・立ち絵を暗くする幕の手前に出す。大会の目元の帯は幅いっぱいで、絵の場所の真ん中より少し上に。
    */
   function syncCutin(resize = false) {
-    const layer = document.querySelector("#vn .vn-cutin-layer");
-    const band = layer?.querySelector(".vn-cutin") || null;
+    const view = dialogueView();
+    const layer = view ? null : document.querySelector("#vn .vn-cutin-layer");
+    const band = view ? view.cutin?.band : layer?.querySelector(".vn-cutin");
     if (!band) {
       if (cutinSource) { cutin.replaceChildren(); cutin.hidden = true; cutinSource = null; }
       return;
@@ -237,7 +269,7 @@ export function createTalkScene(frame) {
     // 消え始めに作り直すと、顔がもう一度跳ねてしまう。同じ帯には退場の指定だけを写す。
     if (band === cutinSource) {
       const copy = cutin.querySelector(".vn-cutin");
-      if (band.dataset.leave && !copy.dataset.leave) {
+      if (!view && band.dataset.leave && !copy.dataset.leave) {
         copy.dataset.leave = band.dataset.leave;
         copy.classList.add("leave");
         cutin.querySelector(".vn-cutin-dim")?.classList.add("leave");
@@ -255,10 +287,10 @@ export function createTalkScene(frame) {
     const left = wide ? W / 2 - f.face[0] * s : 0;
     if (band !== cutinSource) {
       const holder = el("div.vt-cutin-band", { style: { width: `${f.w}px`, height: `${f.h}px` } });
-      holder.append(band.cloneNode(true));
-      const dim = layer.querySelector(".vn-cutin-dim");
+      holder.append(view ? band : band.cloneNode(true));
+      const dim = view ? view.cutin.dim : layer.querySelector(".vn-cutin-dim")?.cloneNode(true);
       (wide ? frame.picture : frame.telop).append(cutin);
-      cutin.replaceChildren(...(dim ? [dim.cloneNode(true)] : []), holder);
+      cutin.replaceChildren(...(dim ? [dim] : []), holder);
       cutin.dataset.frame = band.dataset.frame;
       cutin.hidden = false;
       cutinSource = band;
@@ -266,7 +298,21 @@ export function createTalkScene(frame) {
     cutin.querySelector(".vt-cutin-band").style.transform = `translate(${left}px, ${top}px) scale(${s})`;
   }
 
-  function syncText(box = document.querySelector("#vn .vn-box")) {
+  let drawnPage, writeText = createTypedHtml(text), writeInner = createTypedHtml(inner);
+  function syncText(box) {
+    const view = dialogueView();
+    if (view) {
+      const { page } = view;
+      if (page === drawnPage) return;
+      drawnPage = page;
+      // 送り中は増分だけを追加し、出切った時は本編の finalizeRender と同様に全文を描き直す。
+      if (page?.complete) { writeText = createTypedHtml(text); writeInner = createTypedHtml(inner); }
+      writeText(page?.text || "", page?.spoken || 0);
+      writeInner(page?.inner || "", page?.innerShown || 0);
+      inner.hidden = !page?.innerShown;
+      return;
+    }
+    box ||= document.querySelector("#vn .vn-box");
     if (!box) return;
     const source = box.querySelector(".vn-text"), voice = box.querySelector(".vn-inner");
     const visible = !!voice && !voice.hidden && !!voice.textContent;
@@ -282,8 +328,9 @@ export function createTalkScene(frame) {
   }
 
   function sync() {
-    const box = document.querySelector("#vn .vn-box");
-    if (!box) return;
+    const view = dialogueView();
+    const box = view ? null : document.querySelector("#vn .vn-box");
+    if (!view && !box) return;
     // 上の絵: 背景と立ち絵（一枚絵の間は一枚絵だけ）
     const background = dialogueBackgroundOptions();
     const url = mirrorBackground(bg, background);
@@ -295,9 +342,9 @@ export function createTalkScene(frame) {
     const speaking = layoutActors();
 
     // 名前と色
-    const srcName = box.querySelector(".vn-name");
-    const nameText = srcName?.classList.contains("show") ? textOf(srcName) : "";
-    const kind = box.classList.contains("reward") ? "reward" : box.classList.contains("thought") ? "thought" : box.classList.contains("narration") ? "narration" : "say";
+    const srcName = box?.querySelector(".vn-name");
+    const nameText = view ? view.name.replace(/\s+/g, " ").trim() : srcName?.classList.contains("show") ? textOf(srcName) : "";
+    const kind = view ? view.kind : box.classList.contains("reward") ? "reward" : box.classList.contains("thought") ? "thought" : box.classList.contains("narration") ? "narration" : "say";
     if (speaking) acc = accentOf(speaking);
     frame.setAccent(acc);
     const nextName = `${kind}|${nameText}`;
@@ -311,11 +358,11 @@ export function createTalkScene(frame) {
 
     syncText(box);
     glass.dataset.kind = kind;
-    next.hidden = !box.querySelector(".vn-next")?.classList.contains("show");
+    next.hidden = view ? !view.next : !box.querySelector(".vn-next")?.classList.contains("show");
 
     // ポスター棚は上の絵へ。決めた後は本編が外す（engine.js dropPosterShelf）。
-    const shelf = liveShelf();
-    if (shelf) frame.picture.append(shelf);
+    const shelf = view ? view.shelf : document.querySelector("#vn .vn-choices.posters.show > .vn-poster-swipe");
+    if (shelf && shelf.parentNode !== frame.picture) frame.picture.append(shelf);
     const posters = !!frame.picture.querySelector(":scope > .vn-poster-swipe");
     frame.root.dataset.posters = String(posters); // 選ぶ間はテロップと返事の札を隠す（css/vn/poster-swipe.css）
 
@@ -327,7 +374,7 @@ export function createTalkScene(frame) {
       firstChoice = first;
       confirmAfter = first && !posters ? performance.now() + CHOICE_KEY_GUARD_MS : 0;
     }
-    const ask = list.length ? document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "" : "";
+    const ask = list.length ? (view ? view.prompt : document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "") : "";
     const nextChoices = [ask, ...list.map((button) => button.choose ? JSON.stringify(button) : `${button.getAttribute("aria-disabled")}|${button.className}|${button.innerHTML}`)].join("\n");
     if (nextChoices !== choiceSig) {
       choiceSig = nextChoices;
@@ -359,7 +406,7 @@ export function createTalkScene(frame) {
 
     // 補助ボタン: 本編の操作（LOG・AUTO・SKIP・設定）。
     const commands = dialogueControls();
-    const control = (test) => commands ? commands[test] : document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
+    const control = (test) => view ? commands?.[test] : document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${test}"]`);
     const pressed = (test) => commands ? commands[test].on : control(test)?.getAttribute("aria-pressed") === "true";
     frame.setChips([
       { id: "vn-log", icon: "log", label: "LOG" },
@@ -372,7 +419,7 @@ export function createTalkScene(frame) {
       : { dirs: [], a: { face: "next" } });
 
     // 中継の光・帯は liveFrame の実物を使う。連続する会話での更新・撤去は本編が行う。
-    const vn = box.parentElement;
+    const vn = document.getElementById("vn");
     const back = vn.querySelector(":scope > .ts-live-back");
     const front = vn.querySelector(":scope > .ts-live-front");
     if (back) actors.before(back);
@@ -399,6 +446,8 @@ export function createTalkScene(frame) {
   return {
     name: "vn",
     enter() {
+      const view = dialogueView();
+      if (view) { view.changed = refresh; view.typed = syncText; }
       frame.picture.dataset.kind = "stage";
       frame.picture.append(bg, actors, scent, cg, diagram);
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
@@ -410,6 +459,8 @@ export function createTalkScene(frame) {
       bg.dataset.sig = "";
     },
     leave() {
+      const view = dialogueView();
+      if (view) { view.changed = view.typed = null; }
       const vn = document.getElementById("vn");
       const back = frame.picture.querySelector(".ts-live-back");
       const front = frame.picture.querySelector(".ts-live-front");
@@ -418,12 +469,12 @@ export function createTalkScene(frame) {
       frame.picture.classList.remove("vt-live-hidden");
       // 選んでいる途中で横画面へ戻ったら、棚を本編の選択欄へ返す。
       const shelf = frame.picture.querySelector(":scope > .vn-poster-swipe");
-      const home = document.querySelector("#vn .vn-choices.posters.show");
+      const home = view ? null : document.querySelector("#vn .vn-choices.posters.show");
       if (shelf) { if (home) home.prepend(shelf); else shelf.remove(); }
       firstChoice = null;
       actors.replaceChildren();
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
-      cg.hidden = true; delete cg.dataset.url;
+      cg.hidden = true; cg.replaceChildren(); delete cg.dataset.url;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       frame.root.dataset.choosing = "false";
@@ -446,7 +497,7 @@ export function createTalkScene(frame) {
     },
     chip(id) {
       const commands = dialogueControls();
-      if (commands) commands[id]?.run();
+      if (dialogueView()) commands?.[id]?.run();
       else document.querySelector(`#vn .vn-controls button.vn-ctl[data-test="${id}"]`)?.click();
     },
     tap() { if (!liveChoices().length) advanceVn(); },

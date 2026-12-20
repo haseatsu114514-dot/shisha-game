@@ -8,7 +8,7 @@ globalThis.window ||= {};
 
 const { DB } = await import("../js/core/data.js");
 const { state, newGame, setState } = await import("../js/core/state.js");
-const { MAKER_SPECS, makerOfFlavor, makerMixProfile, compareEquipment, flavorThermalGuide } = await import("../js/craft/temperature-model.js");
+const { MAKER_SPECS, makerOfFlavor, makerMixProfile, flavorVarianceDelta, compareEquipment, flavorThermalGuide } = await import("../js/craft/temperature-model.js");
 const { coalWarmth } = await import("../js/craft/coals.js");
 const { flavorFamilyGrams, giftBowlEffect, computeShisha, bonusOf, finalize } = await import("../js/craft/score.js");
 const { hasStartupShortfall } = await import("../js/craft/pull.js");
@@ -88,7 +88,9 @@ const candidateMakers = {
 for (const [fid, expected] of Object.entries(candidateMakers)) {
   assert.equal(DB.flavorById[fid].maker, expected, `Candidate ${fid} maker != ${expected}`);
   const prof = makerMixProfile({ mix: { [fid]: 12 }, equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" } });
-  assert.equal(prof.makerWidth, MAKER_SPECS[expected].widthFactor, `Candidate ${fid} makerWidth != ${MAKER_SPECS[expected].widthFactor}`);
+  const spec = MAKER_SPECS[expected];
+  const width = spec.widthFactor + spec.varianceGain * flavorVarianceDelta(fid);
+  assert.equal(prof.makerWidth, width, `Candidate ${fid} makerWidth != ${width}`);
 }
 
 for (const r of recipes) {
@@ -217,12 +219,12 @@ const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6,
 const mixDiff = Math.round((shishaResults.af.craftQualityRaw - shishaAfDobaj.craftQualityRaw) * 1000) / 1000;
 assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1.015`);
 
-// 2-C. ドバジ特有の強み（初心者安心設計・高耐久・適温帯1.25倍）の検証
-// ① MAKER_SPECS と ガイド表示（幅1.25倍、safePullsBonus: 1）
-assert.equal(MAKER_SPECS.dobaj.widthFactor, 1.25);
+// 2-C. ドバジ特有の強み（初心者安心設計・高耐久・適温帯1.18倍）の検証
+// ① MAKER_SPECS と ガイド表示（幅1.18倍、safePullsBonus: 1）
+assert.equal(MAKER_SPECS.dobaj.widthFactor, 1.18);
 assert.equal(MAKER_SPECS.dobaj.safePullsBonus, 1);
 const dobajGuide = flavorThermalGuide(DB.flavorById.dobaj_double_apple);
-assert.match(dobajGuide.widthLabel, /非常に広め/);
+assert.match(dobajGuide.widthLabel, /^広め（×1\.18・初心者でも適温に収めやすい）$/);
 assert.match(dobajGuide.traitLabel, /高耐久（吸引許容4回・焦げリスク半減）/);
 
 // ② 初心者プレイ（4回吸引 + 過熱発生時）の焦げ耐性・吸いすぎ耐性の比較

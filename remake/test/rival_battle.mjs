@@ -1,12 +1,15 @@
 // ライバルとの1対1バトルの本体（Issue #5239）: 基準点・勝敗判定・勝利の記録。
 // 実制作とVS演出はブラウザ側の話なので、ここでは判定と記録の純粋な部分だけを見る。
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 globalThis.localStorage ||= { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 globalThis.window ||= globalThis;
 globalThis.document ||= { addEventListener() {}, createElement: () => ({ style: {}, classList: { add() {}, remove() {} } }) };
 
 const M = await import("../js/daily/rival-battle.js");
+const { DB, useManifest } = await import("../js/core/data.js");
+const { temperatureBands } = await import("../js/craft/temperature-model.js");
 
 const atLevel = (level, chapter = 1) => ({ growth: { level }, chapter, flags: {} });
 const craft = (score) => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
@@ -21,13 +24,72 @@ assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
 assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
 
-// 勝敗判定: 基準点±4が引き分け（なる戦と同じ幅）
+// 工程の記録だけでも、好みを判定できる常連の一票で決まる。
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
-assert.equal(M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5)).result, "draw");
+const close = M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5));
+assert.deepEqual(close.counts, { hajime: 0, rival: 1, abstain: 2 });
+assert.equal(close.result, "lose");
 assert.equal(M.judgeRivalBattle(craft(60), { craftQuality: 60 }, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5)).result, "lose", "崩れた一台は負け");
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLevel(5)), null);
+
+// 出来が同じでも常連の好みで結論が変わる。毎回同じ3人で、第三者が見送っても加票しない。
+{
+  const { rivalPanel } = await import("../js/daily/rival-ballot.js");
+  const { craftContext } = await import("../js/craft/context.js");
+  assert.equal(craftContext({ practiceKind: "rival_battle" }).recipient, "常連の3人");
+  assert.equal(craftContext({ practiceOrder: "naru_match" }).recipient, "スミさん");
+  const s = { ...atLevel(5), day: 8, weatherSeed: 1234 };
+  const run = (sweetness, drawFeel) => M.judgeRivalBattle({
+    ...craft(80), pull: { impression: { sweetness } },
+  }, { craftQuality: 80, drawFeel }, "naru", s);
+  const win = run(6, "軽い");
+  assert.deepEqual(win.ballots.map(b => b.winner), ["hajime", "hajime", null]);
+  assert.deepEqual(win.counts, { hajime: 2, rival: 0, abstain: 1 });
+  assert.equal(win.result, "win");
+  assert.equal(run(1, "重い").result, "lose");
+  // 1対0なら抽選なし。1対1と全員見送りは一度だけ決選し、個々の票と票数を変えない。
+  const random = Math.random;
+  try {
+    for (const [roll, expected] of [[.4999, "win"], [.5, "lose"]]) {
+      let draws = 0;
+      Math.random = () => { draws++; return roll; };
+      for (const [sweet, hajime, rival, result] of [[6, 1, 0, "win"], [1, 0, 1, "lose"]]) {
+        const lead = run(sweet, "普通");
+        assert.deepEqual(lead.counts, { hajime, rival, abstain: 2 });
+        assert.equal(lead.runoff, false);
+        assert.equal(lead.result, result);
+      }
+      assert.equal(draws, 0);
+      const tied = run(1, "軽い");
+      assert.deepEqual(tied.ballots.map(b => b.winner), ["naru", "hajime", null]);
+      assert.deepEqual(tied.counts, { hajime: 1, rival: 1, abstain: 1 });
+      assert.equal(tied.runoff, true);
+      assert.equal(tied.result, expected);
+      assert.equal(draws, 1);
+      const abstained = run(4.5, "普通");
+      assert.deepEqual(abstained.ballots.map(b => b.winner), [null, null, null]);
+      assert.deepEqual(abstained.counts, { hajime: 0, rival: 0, abstain: 3 });
+      assert.equal(abstained.runoff, true);
+      assert.equal(abstained.result, expected);
+      assert.equal(draws, 2);
+    }
+  } finally { Math.random = random; }
+  assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", s).ballots, undefined);
+  assert.equal(rivalPanel("da_silva", s), null);
+  assert.equal(Object.keys(M.RIVAL_BATTLE_BASE).length, 12);
+  for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
+    for (const [region, venue] of [["home", "tonari"], ["tokyo", "mukai"], ["dubai", "dubai"]]) {
+      const here = { ...s, chapter: 5, flags: { _ch2_region: region } };
+      const panel = rivalPanel(who, here);
+      assert.equal(new Set(panel.map(b => b.id)).size, 3);
+      assert(panel.every(b => b.id.startsWith(venue + "-") && b.name && b.preference));
+      const { ballots } = M.judgeRivalBattle(craft(80), { craftQuality: 80 }, who, here);
+      assert.deepEqual(ballots.map(v => v.id), panel.map(v => v.id));
+    }
+  }
+}
 
 // 勝利の記録: 盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）
 {
@@ -40,6 +102,67 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   const before = structuredClone(s);
   assert.equal(M.recordBattleWin(s, "da_silva"), false);
   assert.deepEqual(s, before, "太陽の勝利記録を新たに作らず、他の相手の記録も変えない");
+}
+
+// 今回の配合と提供時の実温度だけを参照。調整や中断には出さず、制作・保存を変更しない。
+{
+  useManifest(JSON.parse(readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8")));
+  const faceStems = { kuraudo: "rei", ayatori: "saku", dr_charcoal: "dr_kemuri" };
+  DB.flavorById = {
+    mint: { short_name: "AH ミント" }, lemon: { short_name: "AH レモン" },
+    rose: { name: "ローズ", category: "floral" }, jasmine: { name: "ジャスミン", category: "floral" },
+  };
+  const s = atLevel(5);
+  const cs = { mode: "rehearsal", mix: { mint: 3, lemon: 9, rose: 0 }, pullDone: true };
+  const before = structuredClone({ cs, s });
+  const bands = temperatureBands(cs);
+  const pull = temp => ({ ...cs, pull: { temp } });
+  for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
+    assert.match(M.rivalBattleAside(who, "mix", cs, s), /レモン/);
+    const mix = M.rivalBattleCoach(who, "mix", cs, s);
+    const serve = M.rivalBattleCoach(who, "pull", pull(bands.center), s);
+    assert.equal(mix.step, "pack");
+    assert.equal(serve.step, "care");
+    assert.equal(mix.face.split("?")[0], `img/ui/face_icons/new/face_${faceStems[who] || who}.webp`);
+    assert.equal(serve.face, mix.face);
+    assert.doesNotMatch(mix.text + serve.text, /[「」]/, "名前と括弧は添えない");
+    assert.ok(serve.text.length <= 14, "炭の個数を聞く文に重ならない一行の長さ");
+    assert.equal(M.rivalBattleCoach(who, "heat", cs, s), null);
+    assert.equal(M.rivalBattleCoach(who, "pull", pull(.1), s), null);
+    assert.equal(M.rivalBattleAside(who, "heat", cs, s), "");
+    assert.equal(M.rivalBattleAside(who, "care1", pull(bands.center), s), "");
+    for (const edge of bands.rainbow) assert.match(M.rivalBattleAside(who, "pull", pull(edge), s), /虹/);
+    for (const edge of bands.nearRainbow) assert.match(M.rivalBattleAside(who, "pull", pull(edge), s), /金/);
+    assert.equal(M.rivalBattleAside(who, "pull", pull(.1), s), "");
+    assert.equal(M.rivalBattleAside(who, "pull", { ...pull(bands.center), failed: "burnt" }, s), "");
+  }
+  assert.deepEqual({ cs, s }, before);
+  assert.equal(M.rivalBattleAside("naru", "mix", { ...cs, cancelled: true }, s), "");
+  assert.equal(M.rivalBattleAside("naru", "mix", { mix: { missing: 12 } }, s), "");
+  assert.equal(M.rivalBattleAside("naru", "pull", { ...pull(bands.center), pullDone: false }, s), "");
+
+  // 技は覚えただけでは反応しない。実際にその一台で発動したときのみ。
+  s.growth.nodes = ["M-S2", "M-B2", "M-W3", "M-W4", "M-S7"];
+  const single = { mix: { mint: 0, lemon: 12 } };
+  assert.doesNotMatch(M.rivalBattleAside("adam", "mix", single, s), /単体の美学/);
+  assert.match(M.rivalBattleAside("adam", "mix", { ...single, singleStyle: true }, s), /単体の美学/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね|紅蓮/);
+  const heated = { ...pull(bands.center), heat: { timings: [{}, {}, {}], manualJusts: 1 } };
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", heated, atLevel(5)), /紅蓮/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", pull(bands.center), s), /紅蓮/);
+  assert.match(M.rivalBattleAside("kuraudo", "pull", heated, s), /紅蓮/);
+  assert.match(M.rivalBattleAside("kumicho", "pull", { ...pull(bands.center), steam: { zeroSteam: true } }, s), /蒸らしなし/);
+  const dragon = pull(bands.center);
+  dragon.dragonStreak = 3;
+  assert.doesNotMatch(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  dragon.pull.dragonSmoke = true;
+  assert.match(M.rivalBattleAside("master_hookah", "pull", dragon, s), /龍/);
+  assert.equal(M.rivalBattleAside("master_hookah", "care1", dragon, s), "");
+  const legacy = { version: 1, learned: true, recorded: true, hit: true, bonus: .6, temp: bands.center };
+  const finish = { ...pull(bands.center), naruFinish: legacy };
+  assert.doesNotMatch(M.rivalBattleAside("naru", "pull", finish, s), /焼き際/);
+  assert.match(M.rivalBattleAside("naru", "pull", finish, s), /虹/);
+  assert.match(M.rivalBattleAside("naru", "pull", pull(bands.nearRainbow[0]), s), /金/);
 }
 
 // 結果の場面: 店主6人には相手の声があり、その他は地の文だけ
@@ -63,4 +186,4 @@ assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLev
   assert.ok(innerOf(null).includes("あげはさんに勝てた"));
 }
 
-console.log("rival battle: PASS (level-scaled baselines, win/draw/lose judging, _battle_wins + chapter win recording, result lines)");
+console.log("rival battle: PASS (level-scaled baselines, votes + runoff, win recording, rival faces & lines, results)");

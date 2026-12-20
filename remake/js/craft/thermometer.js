@@ -1,5 +1,3 @@
-import { growthEnabled } from "../core/growth-mode.js";
-import { naruFinishGuide, naruFinishRange, inNaruFinishRange } from "../core/naru-finish.js";
 import { attackRange, inAttackRange } from "./attack-band.js";
 // 蒸らし・吸い出し・熱管理で同じ温度の目盛り・適温帯を使う。
 // 管は一本のグラデーション（クリーム→黄→適温のミント→橙→赤→深紅）。薄い横目盛りを重ね、現在地より上だけ少し暗くする。
@@ -37,7 +35,7 @@ export function thermoPlatinumMark(side) {
       background: `linear-gradient(${direction}, transparent, #c9aa72d9 32%, #f4e0b7 70%, #f4e0b7)` } }, [spectrum]);
 }
 
-export function buildThermometer({ cs, compact = false, bandPreview = false, unsteady = false, finishGuide = false, attackGuide = false, coldLimit = null, height = 440, width = 76 } = {}) {
+export function buildThermometer({ cs, compact = false, bandPreview = false, unsteady = false, attackGuide = false, coldLimit = null, height = 440, width = 76 } = {}) {
   let bands;
   const mark = el("i.thermo-mark"), dim = el("i.thermo-dim");
   const platinumLow = thermoPlatinumMark("low"), platinumHigh = thermoPlatinumMark("high");
@@ -46,9 +44,6 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
   const projected = el("i.thermo-projected", { hidden: true, "aria-hidden": "true" });
   const range = el("i.thermo-range", { hidden: true, "aria-hidden": "true", dataset: { test: "steam-forecast-range" } });
   const rangeNote = el("span.thermo-range-note", { hidden: true, text: "目安", "aria-hidden": "true" });
-  const finishMark = el("i.thermo-naru-finish", { hidden: true, "aria-hidden": "true", title: "焼き際の目安",
-    dataset: { test: "naru-finish-range" }, style: { position: "absolute", left: "0", right: "0", boxSizing: "border-box",
-      boxShadow: "inset 0 1px #8a4500, inset 0 -1px #8a4500", background: "#ffd16699", pointerEvents: "none", zIndex: "3" } });
   // 第1章桜井式の「攻めの帯」。
   const attackMark = attackGuide ? el("i.thermo-attack", { title: "攻めの帯：ここで終えると審査が伸びる。上を越えると味が崩れる",
     "aria-hidden": "true", dataset: { test: "attack-band" }, style: { position: "absolute", left: "0", right: "0", boxSizing: "border-box",
@@ -68,7 +63,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     platinumLow, platinumHigh,
     el("div.thermo-optimal", { title: "最適温", style: { background: THERMO_RAINBOW_FILL, maskImage: "none" },
       dataset: { test: bandPreview ? "mix-optimal" : compact ? "steam-optimal" : "pull-optimal" } }),
-    projected, range, finishMark, attackMark, mark,
+    projected, range, attackMark, mark,
   ]);
   const framed = !!makingUrl("ui_temperature_frame.png");
   const frameWidth = width;
@@ -110,23 +105,8 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     mark.style.bottom = "0%";
     dim.hidden = true;
   }
-  // 焼き際の目安は、目安が変わった時だけ書き直す（毎フレーム呼ばれるため）。
-  let finishKey = "";
   const updateBands = () => {
     const next = temperatureBands(cs);
-    const target = growthEnabled() && finishGuide && !compact && !bandPreview && naruFinishGuide(cs) ? naruFinishRange(next) : null;
-    const nextFinishKey = target ? JSON.stringify(target) : "";
-    if (nextFinishKey !== finishKey) {
-      finishKey = nextFinishKey;
-      finishMark.hidden = !target;
-      if (target) {
-        finishMark.style.bottom = pct(target.low); finishMark.style.height = pct(target.high - target.low);
-        Object.assign(finishMark.dataset, target);
-        root.setAttribute("aria-description", "琥珀色の細い帯は焼き際の目安。合わせて提供すると総合評価が少し上がる");
-      } else {
-        delete finishMark.dataset.low; delete finishMark.dataset.high; root.removeAttribute("aria-description");
-      }
-    }
     if (bands === next) return bands;
     bands = next;
     const attack = attackMark ? attackRange(bands) : null;
@@ -159,9 +139,9 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
   return { root, updateBands, update(temp) {
     updateBands();
     last = temp;
-    // 温度・帯・焼き際の目安が前回の表示と同じなら、書き直す物が無い（吸い出しの針が動く間など）。
-    if (shown && shown.temp === temp && shown.bands === bands && shown.finishKey === finishKey) return;
-    shown = { temp, bands, finishKey };
+    // 温度・帯が前回の表示と同じなら、書き直す物が無い（吸い出しの針が動く間など）。
+    if (shown && shown.temp === temp && shown.bands === bands) return;
+    shown = { temp, bands };
     if (glaze) glaze.style.setProperty("--glaze-heat", Math.max(0, Math.min(1, (temp - .25) / .55)).toFixed(2));
     mark.style.bottom = pct(temp);
     dim.style.bottom = pct(temp);
@@ -173,8 +153,6 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
     root.classList.toggle("hot", temp > bands.ideal[1] && temp < DANGER_TEMP);
     root.classList.toggle("cool", temp < bands.ideal[0]);
     root.classList.toggle("freezing", !!coldLimit && temp <= coldLimit + 0.06);
-    const finishTarget = !finishMark.hidden ? { low: Number(finishMark.dataset.low), high: Number(finishMark.dataset.high) } : null;
-    setData(root, "naruFinish", inNaruFinishRange(temp, finishTarget));
     const near = nearRainbowSide(temp, bands);
     setData(root, "platinum", near);
     setAttr(root, "aria-valuenow", String(temp));

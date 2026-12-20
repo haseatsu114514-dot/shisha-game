@@ -24,11 +24,12 @@ async function load(source, deps = {}) {
 const read = file => readFileSync(new URL(`../js/craft/${file}.js`, import.meta.url), 'utf8');
 const common = await load(read('common'));
 const rank = await load(read('rank-hud'));
-const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow } = await import('../js/craft/cumulative-rank.js');
+const { cumulativeRankScore, cumulativeRankMeasured, CUMULATIVE_FLOORS, cumulativeRankFloors, cumulativeRankWindow, guardRankDrop, guardedRankValue } = await import('../js/craft/cumulative-rank.js');
 const foil = await import('../js/craft/holes_logic.js');
-const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors'], function () {
+const cumulative = new vm.SyntheticModule(['cumulativeRankScore','cumulativeRankFloors','guardedRankValue'], function () {
   this.setExport('cumulativeRankScore', cumulativeRankScore);
   this.setExport('cumulativeRankFloors', cumulativeRankFloors);
+  this.setExport('guardedRankValue', guardedRankValue);
 }, { context });
 const score = (await load(read('score'), { './common.js': common, './rank-hud.js': rank, './cumulative-rank.js': cumulative })).namespace;
 // Independent reference of the redesigned final formula (FB §1): weights water .20 / holes .30 /
@@ -246,6 +247,44 @@ test('each step gauge spans that step on the rank scale, and good actions and mi
   const one = cumulativeRankWindow(poor, {}, 'holes', { step: 'holes', score: 95, progress: 1 / 24 });
   const two = cumulativeRankWindow(poor, {}, 'holes', { step: 'holes', score: 95, progress: 2 / 24 });
   assert(two.value > one.value && one.value < 0, 'the position keeps moving while the total is still below zero');
+});
+
+test('ヌール protects a real grade loss once per part without refunding points (#5593)', () => {
+  const cs = { chapter: 1, rankSteps: ['setup','mix','holes','heat','steam','pull','care1','care2'],
+    waterResult: { zone: 'ideal', score: 100 }, holes: { score: 42 }, stats: { craftQuality: 40 } };
+  const before = cumulativeRankScore(cs, {});
+  assert(before >= 12);
+  cs.steam = { score: 0, hits: 1 };
+  const after = cumulativeRankScore(cs, {});
+  assert(after < 12);
+  assert.equal(guardRankDrop(cs, 'steam', null, after, true), false);
+  assert.equal(guardRankDrop(cs, 'steam', before, 12, true), false, 'a miss within a grade costs nothing');
+  assert.equal(guardRankDrop(cs, 'steam', before, after, false), false, 'a mere redraw never spends the skill');
+  assert.equal(cs.rankGuard, undefined);
+  const plain = score.finalize(structuredClone(cs));
+  assert.equal(plain.rank, 'D');
+  assert.equal(guardRankDrop(cs, 'steam', before, after, true), true);
+  assert.equal(guardedRankValue(cs, after), 12, 'only the floor, no progress toward the next grade');
+  const held = score.finalize(structuredClone(cs));
+  assert.equal(held.rank, 'C');
+  for (const key of ['total', 'gradeScore', 'rankScore', 'parts']) assert.deepEqual(held[key], plain[key], key);
+  assert.equal(guardRankDrop(cs, 'steam', after, after, true), false, 'no double charge for one result');
+  assert.equal(guardedRankValue(cs, after), 12);
+  assert.equal(guardRankDrop(cs, 'steam', after, after - 1, true), false);
+  assert.equal(guardedRankValue(cs, after - 1), after - 1);
+  for (const step of ['pull','care1','care2']) {
+    assert.equal(guardRankDrop(cs, step, 82.1, 81.9, true), true, step);
+    assert.equal(guardedRankValue(cs, 81.9), 82, 'use the actual chapter threshold');
+    assert.equal(guardRankDrop(cs, step, 81.9, 84, false), false);
+    assert.equal(guardedRankValue(cs, 84), 84);
+    assert.equal(guardRankDrop(cs, step, 84, 81.9, true), false, 'recovery does not grant another use');
+    assert.equal(guardedRankValue(cs, 81.9), 81.9);
+  }
+  const next = { chapter: 2 };
+  assert.equal(guardRankDrop(next, 'steam', 68, 67.9, true), true);
+  assert.equal(guardedRankValue(next, 67.9), 68);
+  next.failed = 'burnt';
+  assert.equal(guardedRankValue(next, 0), 0, 'the skill cannot save a failed bowl');
 });
 
 test('misses can demote a cup mid-step and recovery is earned once', () => {

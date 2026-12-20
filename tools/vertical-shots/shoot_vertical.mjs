@@ -84,8 +84,8 @@ const manual = (page) => page.evaluate(async () => {
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
 });
 /** 会話の1ページが打ち終わる（次へ印か選択肢が出る）まで待つ。 */
-const typed = (page) => page.waitForFunction(() =>
-  document.querySelector("#vn .vn-next")?.classList.contains("show") || document.querySelector("#vn .vn-choices.show"), null, { timeout: 15000 });
+const typed = (page) => page.waitForFunction(() => document.querySelector(
+  ':root[data-vt-only="on"] .vt-shell[data-scene="vn"] :is(.vt-next:not([hidden]), .vt-choices:not([hidden]) > .vt-choice), #vn .vn-next.show, #vn .vn-choices.show'), null, { timeout: 15000 });
 
 /** 書体と、画面に入っている画像の読み込みを待ってから、動きが落ち着くまで少し待つ。 */
 async function settle(page, ms = 800) {
@@ -310,7 +310,7 @@ const SCENES = [
     await settle(page);
     await shoot("talk-log", "会話の LOG（履歴）");
   } },
-  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", run: async (page, shoot) => {
+  { id: "07-talk-two", title: "会話（2人：相手を残したまま、はじめが話す）", short: true, run: async (page, shoot) => {
     // 縦の会話は話者だけを中央に出す。はじめ（主人公）が話す間は直前の相手が少し暗く残る。
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -383,6 +383,7 @@ const SCENES = [
   } },
   { id: "10-map-night", title: "地図（夜）", run: async (page, shoot) => {
     await setupDaily(page, { slot: 1 });
+    await page.locator(".vt-dest-photo.ready").waitFor();
     await settle(page, 1200);
     await shoot("map-night", "第1章 DAY5 夜の地図");
   } },
@@ -400,7 +401,7 @@ const SCENES = [
     await settle(page);
     await shoot("tonari-actions", "tonari に入った所の行動選び");
   } },
-  { id: "13-map-ch2", title: "第2章の朝の小窓と地図", run: async (page, shoot) => {
+  { id: "13-map-ch2", title: "第2章の朝の小窓・地図・駅", short: true, run: async (page, shoot) => {
     await arm(page);
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -419,12 +420,45 @@ const SCENES = [
       void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
     });
     await waitScene(page, "menu", 40000);
+    await page.locator(".vt-autosave:not(:empty)").waitFor({ state: "hidden" });
     await settle(page);
     await shoot("ch2-morning-dialog", "第2章 DAY2 朝の行き先の小窓");
     await pressA(page);
     await waitScene(page, "map", 30000);
+    await page.locator(".vt-dest-photo.ready").waitFor();
+    await page.locator(".lime-push").first().waitFor({ state: "hidden" });
     await settle(page, 1200);
     await shoot("ch2-map", "第2章の地元の地図");
+    await selectRow(page, "station");
+    const choices = page.locator(".vt-map-actions:not([hidden]) .vt-choice");
+    await choices.filter({ hasText: "柚ヶ谷" }).waitFor();
+    await settle(page);
+    await shoot("station", "駅の行き先を選ぶ");
+    await pressA(page);
+    await choices.filter({ hasText: "移動する" }).waitFor();
+    await settle(page);
+    await shoot("fare", "運賃を確認する");
+    await choices.filter({ hasText: "キャンセル" }).tap();
+    await choices.first().waitFor({ state: "hidden" });
+  } },
+  { id: "13-map-delivery", title: "第2章初日の配達の地図", short: true, run: async (page, shoot) => {
+    await arm(page);
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 0, money: 36000, weatherSeed: 7 });
+      Object.assign(s.flags, { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "map", titleSeen: true },
+        _vertical_map_tutorial_done: true, _award_tutorial: 4 });
+      (await import("./js/chapters/ch2-deliveries.js")).acceptChapterTwoDeliveries(s);
+      (await import("./js/chapters/ch1.js")).setupHooks();
+      void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
+    });
+    await waitScene(page, "map", 40000);
+    await page.locator(".vt-dest-photo.ready").waitFor();
+    await settle(page, 1200);
+    await shoot("delivery", "配達先を選ぶ");
+    await selectRow(page, "station");
+    await settle(page);
+    await shoot("return", "配達が残っている間の駅");
   } },
 
   // ===== LIME・MENU =====
@@ -491,6 +525,95 @@ const SCENES = [
       await settle(page);
       await shoot(`board-tab-${tab}`, `盤の札「${tab}」`);
     }
+  } },
+
+  // ===== Dr.fookah 本店（第5章は限定台くじに替わる） =====
+  ...[1, 5].map(chapter => ({
+    id: `17-kuji-help-ch${chapter}`, title: `第${chapter}章のくじの案内`, short: true,
+    run: async (page, shoot) => {
+      await arm(page);
+      await page.evaluate(async chapter => {
+        const { newGame } = await import("./js/core/state.js");
+        const { openShop } = await import("./js/daily/shop.js");
+        const state = newGame();
+        Object.assign(state, { phase: "daily", chapter, day: 5, slot: 0 });
+        state.flags._kuji_seen = true;
+        void openShop({ direct: true });
+      }, chapter);
+      await page.locator(t("sheet-shop-tab-kuji")).tap();
+      const help = page.locator(t("sheet-kuji-help"));
+      const grade = chapter === 5 ? "g20000" : "g1000";
+      // 台が上下する途中や商品絵を読み込んでいる途中を撮らない。
+      await page.locator(".vt-sheet-pane .s-kuji-row").evaluate(async row => {
+        await Promise.all([...row.querySelectorAll("img")].map(img => img.decode()));
+        for (const anim of row.getAnimations({ subtree: true })) {
+          anim.pause();
+          anim.currentTime = 0;
+        }
+      });
+      await settle(page);
+      await shoot("counter", "くじ売り場");
+      await page.locator(t(`sheet-kuji-${grade}-lineup-A`)).tap();
+      const back = page.locator(t("sheet-kuji-lineup-close"));
+      await back.waitFor();
+      await settle(page);
+      await shoot("a-prizes", "A賞の明細");
+      await page.locator(t("sheet-kuji-catalog-B")).tap();
+      await settle(page);
+      await shoot("b-prizes", "B賞に切り替えた明細");
+      await back.tap();
+      await help.tap();
+      const close = page.locator(t("sheet-kuji-help-close"));
+      await close.waitFor();
+      await settle(page);
+      await shoot("guide", "くじの案内を開いた所");
+      if (chapter === 5) {
+        await page.locator(".vt-sheet-pane .rs-body").evaluate(node => { node.scrollTop = node.scrollHeight; });
+        await settle(page);
+        await shoot("tickets", "限定台くじの案内の末尾のくじ券の決まり");
+      }
+      await close.tap();
+      await help.waitFor();
+    },
+  })),
+
+  { id: "18-shop", title: "Dr.fookah の入口・売り場・商品説明・かご", short: true, run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop, addFlavorStock } = await import("./js/daily/shop.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 5, day: 5, slot: 0, money: 30000 });
+      s.owned.push("hagal_80beat");
+      addFlavorStock("mint", 50);
+      void openShop();
+    });
+    const tap = (id) => page.locator(t("sheet-" + id)).tap();
+    const capture = async (name, note) => { await settle(page); await shoot(name, note); };
+    await page.locator(t("sheet-shop-enter")).waitFor();
+    await capture("entry", "入口で階を選ぶ");
+    await tap("shop-enter");
+    await page.locator(t("sheet-buy-mint")).waitFor();
+    await capture("flavors", "フレーバーの売り場");
+    await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
+    await tap("buy-mint");
+    await capture("cart", "種類を絞ってミントを1箱選ぶ");
+    await tap("detail-mint");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("flavor", "フレーバーの特徴を開く");
+    await tap("shop-detail-close");
+    await tap("shop-summary");
+    await page.locator(t("vt-shop-clear")).waitFor();
+    await capture("order", "選択した商品と合計");
+    await page.locator(t("vt-shop-clear")).tap();
+    await tap("shop-tab-equip");
+    await tap("detail-hagal_80beat");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await capture("equipment", "装備中の機材と比べる");
+    await tap("shop-detail-close");
+    await tap("shop-tab-sell");
+    await capture("sell", "機材の売却");
+    await tap("shop-leave");
+    await page.locator(t("sheet-shop-leave")).waitFor({ state: "detached" });
   } },
 
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====

@@ -5,7 +5,7 @@ import { DB } from "../core/data.js";
 import { modal } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
-import { buildShareText, exportFilename, loadImage, saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
+import { IMAGE_DOWNLOAD_STARTED, buildShareText, exportFilename, loadImage, saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
 import { state } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { FLAVOR_CARD_TEMPLATES, buildFlavorCardData, flavorCardGameDay, formatFlavorCardGrams, formatFlavorRowLabel, renderFlavorCard } from "./flavor-card.js";
@@ -117,10 +117,10 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   };
   const filename = () => exportFilename("suien-flavor-card");
   const actions = [
-    { id: "save", label: "画像で保存", act: async () => { await saveCanvasImage(canvas, { filename: filename() }); return "端末に保存しました"; } },
+    { id: "save", label: "画像を保存", act: async () => { await saveCanvasImage(canvas, { filename: filename() }); return IMAGE_DOWNLOAD_STARTED; } },
     { id: "share", label: "Xで共有", act: async () => {
       const result = await shareCanvasImage(canvas, { filename: filename(), text: buildShareText({ lead: flavorCardShareLead({ event, milestone }) }) });
-      return result.method === "fallback" ? "画像を保存し、Xの投稿画面を開きました。画像を添えて投稿してください"
+      return result.method === "fallback" ? `${IMAGE_DOWNLOAD_STARTED}。Xの投稿画面で画像を添えてください`
         : result.method === "cancelled" ? "" : "共有しました";
     } },
   ];

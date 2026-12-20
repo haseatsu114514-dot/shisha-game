@@ -117,6 +117,7 @@ export function lessonKnown(node, g, s = state) {
   const lesson = node.kind === "lesson" ? node : node.trail ? NODE_BY_ID[node.trail] : null;
   if (!lesson) return true;
   if (g?.nodes?.includes(node.id) || g?.nodes?.includes(lesson.id)) return true;
+  if (lesson.clearReward) return chapterFiveCleared(s);
   if (lesson.revealFlag && !s?.flags?.[lesson.revealFlag]) return false;
   return hasMet(lesson.who, s) && lesson.ring <= ringsOpen(s);
 }
@@ -131,9 +132,13 @@ export const isRivalLesson = (node) => node?.kind === "lesson" && node.rival ===
 /** 旧版で太陽に勝って既に錠を開けた保存だけは、改めて♥5を求めない。記録・好感度は書き換えない。 */
 export const lessonHeartNeed = (node, s = state) => node.id === "M-B6" && battleWon(node.who, s) ? 0 : node.need;
 
+// 周回開始は真エンド到達後だけ。周回で面識・章の記録が消えてもクリア報酬は選べる。
+const chapterFiveCleared = s => s?.flags?._ch5_cleared === true || s?.growth?.cleared?.includes(5) || s?.cycle > 1;
+
 /** 授業の錠。開いていれば null、閉じていれば足りないものの内訳 */
 export function lessonLock(node, unlocked, s = state) {
   if (node.kind !== "lesson") return null;
+  if (node.clearReward) return chapterFiveCleared(s) ? null : { clearReward: true };
   if (isRivalLesson(node)) return battleWon(node.who, s) ? null : { battle: true, met: hasMet(node.who, s) };
   const need = lessonHeartNeed(node, s);
   const heart = need ? heartOf(node.who, s) : 0;

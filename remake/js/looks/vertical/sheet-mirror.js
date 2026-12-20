@@ -11,6 +11,7 @@ import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
+import { createLimeSheet } from "./lime.js";
 import { playAffinityCard } from "./affinity-notice.js";
 import { createLoadout, centerLoadoutChoice } from "./loadout.js";
 import { dialogueLog } from "../../vn/engine.js";
@@ -433,6 +434,7 @@ export function createSheetMirror(shell) {
   const pane = el("div.vt-sheet-pane", { hidden: true, dataset: { test: "vt-sheet-pane" } }, [head, body, foot]);
   let live = null, kind = "", identity = null, version = 0, drawn = -1, pressing = false, pressAt = 0;
   const affinitySlots = new WeakMap();
+  const limeSheet = createLimeSheet(clean, affinitySlots);
   const mirror = createMirror({ onRelay: () => { version++; pressing = false; }, affinitySlots });
   // 比較を閉じたときは、見ていた候補・仕上げ・棚の位置に戻す。
   const loadouts = new WeakMap();
@@ -449,11 +451,11 @@ export function createSheetMirror(shell) {
       onclick: (event) => { event.stopPropagation(); model.close(); version++; pressing = false; } });
     close.dataset.kind = "btn";
     const nodes = {
-      head: [part("div", "blk", "rs-blk rs-col", "LOG"), close],
+      head: [part("div", "blk", "rs-blk rs-col", "会話ログ"), close],
       rows: model.rows.map((row) => {
         const node = part("div", "blk", "rs-blk rs-col s-log-row");
         node.append(...[
-          row.name ? part("div", "blk", "rs-blk rs-col", row.name) : null,
+          row.name ? part("div", "blk", "rs-blk rs-col s-log-speaker", row.name) : null,
           part("span", "inl", "rs-inl", row.text),
           row.inner ? part("div", "blk", "rs-blk rs-col s-log-inner", row.inner) : null,
         ].filter(Boolean));
@@ -567,6 +569,8 @@ export function createSheetMirror(shell) {
         refresh.push(() => { const now = value(); if (now !== last) { last = now; apply(now); } });
       };
       const treeNode = (item) => {
+        // 売り場の明細は、タブの操作も持つ縦の部品をそのまま置く。
+        if (item instanceof Node) return item;
         if (typeof item === "string") return document.createTextNode(clean(item));
         const cls = String(item.cls || "").split(/[ .]/).filter(Boolean).map((name) => ` s-${name}`).join("");
         const attrs = { ...sheetTest(item.test), ...(item.role ? { role: item.role } : {}) };
@@ -675,6 +679,20 @@ export function createSheetMirror(shell) {
   body.addEventListener("click", event => {
     if (kind === "menu") reveal = event.target.closest('.rs-btn:is(.s-dm-btn, .s-dm-person, .s-dm-row)[aria-expanded="false"]');
   }, true);
+  // 縦の手帳では押した欄がその場で開く。同期を待たず、同じタップで説明まで見せる。
+  body.addEventListener("click", () => { if (live?.verticalMenu) revealDetail(); });
+  function revealDetail() {
+    if (reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
+      const area = body.getBoundingClientRect();
+      const { top } = reveal.getBoundingClientRect();
+      // 能力の説明だけは同じ一覧の次の行に出る。
+      const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
+      const { bottom } = detail.getBoundingClientRect();
+      if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
+      else if (top < area.top) body.scrollTop += top - area.top;
+    }
+    reveal = null;
+  }
 
   /** 縦長のシートは上画面の上端から下画面の下端まで。MENU は下画面だけ。 */
   function place(tall) {
@@ -732,6 +750,7 @@ export function createSheetMirror(shell) {
     const node = (selector) => root.querySelector(selector);
     const src = (n, whole = false) => (n ? [{ node: n, whole }] : []);
     if (sheet.kind === "menu") {
+      if (root.verticalMenu) return root.verticalMenu;
       const tabs = [...root.querySelectorAll(".dm-tab")];
       const panel = node(".dm-panel");
       const picker = panel?.querySelector(".dm-loadout-picker");
@@ -762,6 +781,7 @@ export function createSheetMirror(shell) {
       };
     }
     if (sheet.kind === "lime") {
+      if (root.limeSheet) return limeSheet(root.limeSheet);
       const back = node(".lime-header .lime-back"), close = node('[data-test="phone-close"]');
       return {
         tall: true,
@@ -777,7 +797,7 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "log" && sheet.model) {
       const { head: top, rows } = logNodes(sheet.model);
       return {
-        tall: true, status: ["LOG", ""],
+        tall: true, status: ["", ""],
         head: [{ built: top }], body: [{ built: rows }], foot: [],
         identity: root, stick: true,
         keys: [{ id: "close", label: "閉じる", run: () => sheet.model.close() }],
@@ -786,7 +806,7 @@ export function createSheetMirror(shell) {
     if (sheet.kind === "log") {
       const close = node(".log-head button");
       return {
-        tall: true, status: ["LOG", ""],
+        tall: true, status: ["", ""],
         head: src(node(".log-head")), body: src(node(".log-list")), foot: [],
         identity: root, stick: true,
         keys: close ? [{ id: "close", label: "閉じる", run: () => liveSheet()?.root.querySelector(".log-head button")?.click() }] : [],
@@ -828,6 +848,7 @@ export function createSheetMirror(shell) {
       };
     }
     if (sheet.kind === "shop") {
+      if (root.verticalShop) return root.verticalShop;
       // 入口（1F・2F を選ぶ）と、1階の売り場
       const entry = root.matches(".shop-entry");
       const tabs = [...root.querySelectorAll(":scope > .shop-tabs > .shop-tab")];
@@ -883,22 +904,17 @@ export function createSheetMirror(shell) {
     if (due && (!pressing || performance.now() - pressAt > 1200)) {
       drawn = version;
       render(parts, { fresh, stick: !!parts.stick });
-      if (fresh && kind === "menu") {
+      if (fresh && sheet.root.verticalMenu) {
+        body.scrollTop = parts.scroll || 0;
+        parts.restoreFocus?.(body);
+      } else if (fresh && kind === "menu") {
         const panel = sheet.root.querySelector(".dm-panel");
         body.scrollTop = Number(panel?.dataset.portraitScroll) || 0;
         const recipeControl = panel?.querySelector(':is([data-recipe], [data-test="recipe-back"]):focus');
         if (recipeControl) body.querySelector(`[data-test="sheet-${CSS.escape(recipeControl.dataset.test)}"]`)?.focus({ preventScroll: true });
       }
-      if (!fresh && reveal?.getAttribute("aria-expanded") === "true" && body.contains(reveal)) {
-        const area = body.getBoundingClientRect();
-        const { top } = reveal.getBoundingClientRect();
-        // 能力の説明だけは同じ一覧の次の行に出る。
-        const detail = reveal.matches(".s-dm-row") ? reveal.nextElementSibling : reveal.parentElement;
-        const { bottom } = detail.getBoundingClientRect();
-        if (bottom > area.bottom) body.scrollTop += Math.min(top - area.top, bottom - area.bottom + 8);
-        else if (top < area.top) body.scrollTop += top - area.top;
-      }
-      reveal = null;
+      if (fresh) reveal = null;
+      else revealDetail();
       live = sheet.root;
       identity = parts.identity;
     }

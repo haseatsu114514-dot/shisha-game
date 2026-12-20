@@ -16,10 +16,9 @@ import { AGEHA_CONFESSION_SCENES, agehaConfessionDue, beginAgehaConfessionDay, c
 import { chapterGrowthChart } from "../daily/status.js";
 import { shinkansenRide } from "../core/scene-motions.js";
 import { syncTokyoVisits } from "../core/tokyo-visits.js";
-import { growthLesson } from "../core/growth-effects.js";
 import { awardChapterClearExp, readyLessons, consultLessons } from "../core/growth.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
-import { chapterThreePartyGuests } from "./ch3-party-progress.js";
+import { chapterThreePartyGuests, chapterThreePartyUnlocked } from "./ch3-party-progress.js";
 import { finaleDue, playFinale } from "../daily/bonds.js";
 import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, CH3_AFTERMATH_FINALES, canRunChapterThreeAftermath, beginChapterThreeAftermath,
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
@@ -302,7 +301,7 @@ async function renderStage(owner) {
     if (!live(owner)) return;
     card(owner, "party-night", `DAY ${chapterDay(state)}・夜 ／ 帰郷の前に`,
       state.flags._ch3_pizza_party ? "仲間と過ごした夜の話を胸に、明日の帰り支度をする。"
-        : "なるへの報告は終わった。スティーブに教わった夜を、東京にいる仲間と開ける。",
+        : "なるへの報告は終わった。東京にいる仲間を、スティーブの店に誘える。",
       actions, "開催できるのは、この夜に予定が重ならない、前回と違う仲間が2人以上いる時です。");
     return;
   }
@@ -335,7 +334,7 @@ async function renderStage(owner) {
     `${scene.location}で、次の話を聞く。`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readScene(owner, scene)) return;
-      if (scene.id === "ch3_naru_reconcile" && growthLesson(state, "M-S5")) {
+      if (scene.id === "ch3_naru_reconcile" && chapterThreePartyUnlocked(state)) {
         state.flags._ch3_naru_party_ready = true;
         save(); await renderStage(owner); return;
       }

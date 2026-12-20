@@ -55,7 +55,7 @@ try {
     });
     page.setDefaultTimeout(20000);
     page.on("pageerror", e => errors.push(e.message));
-    // スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。心得の盤（通常プレイの既定）ではキューブ炭は盤の授業 M-W1 で習う（#2166）。
+    // スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。通常プレイではシフト後に好感度不問で習える。
     await page.goto(origin + "/remake/?growth=0");
     await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
     await page.evaluate(async () => {
@@ -102,13 +102,13 @@ try {
     // Real VN cancellation followed by rereading: no completion reward on abort.
     await page.evaluate(() => {
       delete Q.core.state.flags[Q.coals.COAL_UNLOCK.cube];
-      Q.abort = new AbortController(); Q.read = Q.lesson.studyCubeCoals({ signal: Q.abort.signal });
+      Q.abort = new AbortController(); Q.read = Q.lesson.studySumiTraining(Q.lesson.COAL_LESSON, { signal: Q.abort.signal });
     });
     await page.locator("#vn.active").waitFor();
     await page.evaluate(() => Q.abort.abort());
     assert.equal(await page.evaluate(() => Q.read), false);
     assert.equal(await page.evaluate(() => Q.coals.hasCoalTraining(Q.core.state.flags)), false);
-    await page.evaluate(() => { Q.read = Q.lesson.studyCubeCoals(); });
+    await page.evaluate(() => { Q.read = Q.lesson.studySumiTraining(Q.lesson.COAL_LESSON); });
     await page.locator("#vn.active").waitFor();
     await page.locator('[data-test="vn-auto"]').click();
     await page.evaluate(() => Q.read);
