@@ -570,7 +570,6 @@ export const FLAG_EXACT_RULES = [
   ["_intro_salaryman", "person"], // 鉄仮面さんの登場カットイン。第1章の講座の後の通り名の場面を流すか（chapters/ch1.js・#4716 OPF06）
   ["_kuji_seen", "ui"],
   ["_kumicho_sento_introduced", "person"],
-  ["_kumicho_zero_steam", "person"],
   ["_last_night", "progression"],
   ["_legacy_mint_tournament", "progression"],
   ["_lime_contact_adam", "person"],
