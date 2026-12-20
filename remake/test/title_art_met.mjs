@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 const storage = new Map();
 globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
-const { TITLE_ART_CHARACTERS, TITLE_KEY_VISUALS, hasMetCharacter, titleArtScenes } = await import("../js/core/title-art-unlock.js");
+const { TITLE_SCENES, TITLE_ART_CHARACTERS, TITLE_KEY_VISUALS, hasMetCharacter, titleArtScenes } = await import("../js/core/title-art-unlock.js");
 const { peekLatestSave, SAVE_KEY } = await import("../js/core/state.js");
 
+const manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
+const characters = JSON.parse(fs.readFileSync(new URL("../../data/characters.json", import.meta.url), "utf8"));
 const ROSTER = ["ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi", "sumi", "naru", "adam"];
 const sv = (extra = {}) => ({ day: 3, met: {}, flags: {}, contacts: [], story: {}, ...extra });
 const sorted = a => [...a].sort();
@@ -14,29 +16,64 @@ const ids = save => titleArtScenes(save).map(scene => scene.id);
 let count = 0;
 function check(label, run) { storage.clear(); run(); count++; console.log(`[title art met] PASS ${label}`); }
 
-check("roster is the affinity cast (10)", () => assert.deepEqual(TITLE_ART_CHARACTERS, ROSTER));
-check("no save -> every scene, including every member of the cast", () => {
+check("individual art retains its original roster (10)", () => assert.deepEqual(TITLE_ART_CHARACTERS, ROSTER));
+check("no save -> 13 scenes covering all 33 introduction slots exactly once", () => {
   const scenes = titleArtScenes(null);
-  assert.equal(new Set(ids(null)).size, 7);
-  assert.deepEqual(new Set(scenes.flatMap(scene => scene.cast)), new Set([...ROSTER, "hajime", "noor"]));
-  for (const { cast } of scenes) assert(new Set(cast).size >= 2);
+  assert.deepEqual(scenes, TITLE_SCENES);
+  assert.equal(scenes.length, 13);
+  assert.equal(new Set(ids(null)).size, 13);
+  const cast = scenes.flatMap(scene => scene.cast);
+  assert.equal(cast.length, 33);
+  assert.equal(new Set(cast).size, 33);
+  assert.deepEqual(sorted(cast), sorted(characters.filter(c => c.intro_cutin).map(c => c.id)));
+  assert.deepEqual(sorted(cast), sorted(Object.keys(manifest.introArt)));
+  assert.deepEqual(Object.fromEntries(scenes.map(scene => [scene.id, new Set(scene.cast)])), {
+    opening: new Set(["hajime", "sumi"]),
+    rain: new Set(["oneesan", "salaryman"]),
+    orchard: new Set(["naru", "adam", "rio"]),
+    booth: new Set(["ageha", "minto", "kumicho"]),
+    axe: new Set(["maki", "hiyori"]),
+    dice: new Set(["sai", "kuraudo", "samechan"]),
+    clay: new Set(["tsumugi", "meguru"]),
+    vinyl: new Set(["yoru", "mukai_master", "mashiro"]),
+    lab: new Set(["ayatori", "steve", "volk"]),
+    press: new Set(["pakki", "uezono", "sensu"]),
+    machine: new Set(["dr_charcoal", "emil", "shisha_9000"]),
+    masters: new Set(["master_hookah", "sheikh"]),
+    race: new Set(["noor", "da_silva"]),
+  });
 });
-check("each scene requires everyone except the protagonist", () => {
-  for (const { id, cast } of titleArtScenes(null)) {
+check("each scene requires everyone except the protagonist, via a meeting or an introduction", () => {
+  for (const { id, cast } of TITLE_SCENES) {
     const met = Object.fromEntries(cast.filter(c => c !== "hajime").map(c => [c, true]));
-    assert(ids(sv({ met })).includes(id), id);
+    const flags = Object.fromEntries(Object.keys(met).map(c => ["_intro_" + c, true]));
+    assert.deepEqual(ids(sv({ met })), [id], id);
+    assert.deepEqual(ids(sv({ flags })), [id], id + " via introductions");
     for (const missing of Object.keys(met)) {
       if (id === "opening") continue; // 開店前だけは記録のない旧セーブにも出す。
-      assert(!ids(sv({ met: { ...met, [missing]: false } })).includes(id), id + " without " + missing);
+      assert.deepEqual(ids(sv({ met: { ...met, [missing]: false } })), ["opening"], id + " without " + missing);
+      assert.deepEqual(ids(sv({ flags: { ...flags, ["_intro_" + missing]: false } })), ["opening"], id + " without intro " + missing);
     }
   }
 });
-check("only minto met -> phone scene still hidden", () => {
+check("unknown ageha does not unlock booth, all three need to be known", () => {
   const s = sv({ contacts: ["sumi"], met: { minto: true } });
   assert.deepEqual(metRoster(s), ["minto", "sumi"]);
   assert.deepEqual(ids(s), ["opening"]);
-  s.met.ageha = true;
-  assert.deepEqual(ids(s), ["opening", "phone"]);
+  s.met.kumicho = true;
+  s.flags._intro_ageha_unknown = true;
+  assert.deepEqual(ids(s), ["opening"]);
+  s.flags._intro_ageha = true;
+  assert.deepEqual(ids(s), ["opening", "booth"]);
+});
+check("oneesan and minto unlock separate scenes", () => {
+  const s = sv({ contacts: ["sumi"], met: { salaryman: true, ageha: true, kumicho: true } });
+  assert.deepEqual(ids({ ...s, flags: { _intro_oneesan: true } }), ["opening", "rain"]);
+  assert.deepEqual(ids({ ...s, flags: { _intro_minto: true } }), ["opening", "booth"]);
+  s.met.oneesan = true;
+  assert.deepEqual(ids(s), ["opening", "rain"]);
+  s.met.minto = true;
+  assert.deepEqual(ids(s), ["opening", "rain", "booth"]);
 });
 check("multiple met matches the set (non-roster and false are ignored)", () =>
   assert.deepEqual(sorted(metRoster(sv({ met: { rio: true, ageha: true, kumicho: true, mashiro: false } }))), ["ageha", "rio"]));
@@ -48,9 +85,13 @@ check("auxiliary signals unlock", () => {
   assert.deepEqual(metRoster(sv({ story: { tsumugi: 1 } })), ["tsumugi"]);
   assert.deepEqual(metRoster(sv({ contacts: ["sumi"] })), ["sumi"], "上司は開始時から知っている相手");
   assert.deepEqual(metRoster(sv({ contacts: ["tsumugi", "minto"] })), [], "補助シグナルは前例のあるキャラだけ");
-  assert.deepEqual(ids(sv({ flags: { _hiyori_meeting_done: true }, contacts: ["samechan", "sumi"], story: { tsumugi: 1 } })), ["opening", "sketch"]);
+  const s = sv({ flags: { _hiyori_meeting_done: true }, contacts: ["samechan", "sumi"], story: { tsumugi: 1 } });
+  assert.deepEqual(ids(s), ["opening"]);
+  s.met = { maki: true, sai: true, kuraudo: true, meguru: true };
+  assert.deepEqual(ids(s), ["opening", "axe", "dice", "clay"]);
 });
 check("save with nobody met -> opening", () => {
+  assert.deepEqual(ids(sv()), ["opening"]);
   const s = sv({ met: { kumicho: true } });
   assert.deepEqual(metRoster(s), []);
   localStorage.setItem(SAVE_KEY, JSON.stringify(s));
@@ -61,7 +102,6 @@ check("fresh save (only sumi known) -> opening", () => {
 });
 check("key visual table matches the roster and the real manifest", () => {
   assert.deepEqual(sorted(Object.keys(TITLE_KEY_VISUALS)), sorted(ROSTER));
-  const manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
   const byFile = new Map(manifest.titleArts.map(a => [a.file, a.character]));
   for (const [id, file] of Object.entries(TITLE_KEY_VISUALS)) {
     if (file === null) continue;

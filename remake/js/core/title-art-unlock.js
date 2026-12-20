@@ -1,13 +1,20 @@
-// 夕暮れの一場面。開店前の二人は物語の最初からの顔ぶれ。
+// 登場カットインの全員を、日常や大会のひとこまに振り分ける。
+// お姉さんとみんとは、それぞれの姿で登場したときの記録を使う。
 export const OPENING_SCENE = { id: "opening", cast: ["hajime", "sumi"] };
 export const TITLE_SCENES = [
   OPENING_SCENE,
-  { id: "apples", cast: ["naru", "adam"] },
-  { id: "phone", cast: ["ageha", "minto"] },
-  { id: "coffee", cast: ["naru", "rio"] },
-  { id: "sketch", cast: ["tsumugi", "hiyori", "samechan"] },
-  { id: "tea", cast: ["hajime", "mashiro"] },
-  { id: "dunes", cast: ["hajime", "noor"] },
+  { id: "rain", cast: ["oneesan", "salaryman"] },
+  { id: "orchard", cast: ["naru", "adam", "rio"] },
+  { id: "booth", cast: ["ageha", "minto", "kumicho"] },
+  { id: "axe", cast: ["maki", "hiyori"] },
+  { id: "dice", cast: ["sai", "kuraudo", "samechan"] },
+  { id: "clay", cast: ["tsumugi", "meguru"] },
+  { id: "vinyl", cast: ["yoru", "mukai_master", "mashiro"] },
+  { id: "lab", cast: ["ayatori", "steve", "volk"] },
+  { id: "press", cast: ["pakki", "uezono", "sensu"] },
+  { id: "machine", cast: ["dr_charcoal", "emil", "shisha_9000"] },
+  { id: "masters", cast: ["master_hookah", "sheikh"] },
+  { id: "race", cast: ["noor", "da_silva"] },
 ];
 
 // 個人絵は公式サイトとミニゲーム用に従来の対応表・manifest.titleArts を維持。
@@ -49,7 +56,7 @@ const EXTRA_MET_SIGNALS = {
   // 冒頭では奥の席の常連として名前を出さず、通り名とカットインはお姉さんへの一台の後に仕事帰りで戻った所（ch1_salaryman_nickname。#4716 OPF06）。
   // 通り名を聞いた記録（_ch1_opening.nicknameDone・カットインの _intro_salaryman）と、常連の話を読んだ記録（_ev_salaryman）を会った扱いにする。
   // 旧版の冒頭（名前とカットインつき）を読み終えた保存は、冒頭の記録（introDone。新しい冒頭は nameLater を付ける）で会った扱い。
-  // ロード漫画の鉄仮面さんの話の解放用。タイトルアートの名簿（TITLE_ART_CHARACTERS）には入っていない。
+  // ロード漫画と、タイトルの雨の場面で共用。
   salaryman: (s) => {
     const opening = s.flags?._ch1_opening;
     return !!(s.flags?._intro_salaryman || s.flags?._ev_salaryman || opening?.nicknameDone || (opening?.introDone && !opening.nameLater));
@@ -66,6 +73,6 @@ export function hasMetCharacter(save, id) {
 export function titleArtScenes(save) {
   if (!save) return TITLE_SCENES;
   const scenes = TITLE_SCENES.filter(scene =>
-    scene.cast.every(id => id === "hajime" || hasMetCharacter(save, id)));
+    scene.cast.every(id => id === "hajime" || hasMetCharacter(save, id) || save.flags?.[`_intro_${id}`]));
   return scenes.length ? scenes : [OPENING_SCENE];
 }

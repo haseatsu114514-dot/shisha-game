@@ -21,7 +21,7 @@ async function displayedArt(page, previous = "") {
   });
 }
 
-async function assertMenuFits(page) {
+async function assertMenuFits(page, expectedRows = 5) {
   const clipped = await page.locator(".vt-tt-item").evaluateAll(rows => {
     const shell = document.querySelector(".vt-shell").getBoundingClientRect();
     return rows.filter(row => {
@@ -31,7 +31,7 @@ async function assertMenuFits(page) {
         || row.scrollWidth > row.clientWidth + 1 || row.scrollHeight > row.clientHeight + 1;
     }).map(row => row.dataset.test);
   });
-  assert.equal(await page.locator(".vt-tt-item").count(), 5);
+  assert.equal(await page.locator(".vt-tt-item").count(), expectedRows);
   assert.deepEqual(clipped, [], "Clipped title controls");
 }
 
@@ -78,15 +78,21 @@ await suite("title-arts", async (check) => {
     assert(timing.images[0].endsWith(previous), "Boot should only fetch the displayed art");
     const scenes = await page.evaluate(async () => (await import("./js/core/title-art-unlock.js")).TITLE_SCENES);
     const files = scenes.map(scene => `title_art_scene_${scene.id}.webp`);
-    assert.equal(scenes.length, 7);
-    assert.equal(new Set(files).size, 7);
+    assert.equal(scenes.length, 13);
+    assert.equal(new Set(files).size, 13);
     assert(scenes.every(scene => new Set(scene.cast).size >= 2), "Every scene needs at least two characters");
-    assert.deepEqual(new Set(scenes.flatMap(scene => scene.cast)), new Set([
-      "ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi", "sumi", "naru", "adam", "hajime", "noor",
-    ]));
+    const cast = scenes.flatMap(scene => scene.cast).sort();
+    const intros = await page.evaluate(() => ({
+      characters: Object.values(__remake.DB.characters).filter(c => c.intro_cutin).map(c => c.id).sort(),
+      art: Object.keys(__remake.DB.manifest.introArt).sort(),
+    }));
+    assert.equal(cast.length, 33);
+    assert.equal(new Set(cast).size, 33);
+    assert.deepEqual(cast, intros.characters);
+    assert.deepEqual(cast, intros.art);
     const round = new Set([previous]);
-    // 先頭の1枚を含めて毎周全種類が出る。周が替わる境でも同じ絵を連続で出さない。
-    for (let i = 0; i < 24; i++) {
+    // 起動時の1枚から2巡＋次の1枚まで（27枚）。周が替わる境でも同じ絵を連続で出さない。
+    for (let i = 0; i < files.length * 2; i++) {
       const selected = await page.evaluate(async () => {
         const title = await import("./js/scenes/title.js");
         const loader = await import("./js/scenes/title-art.js");
@@ -128,20 +134,54 @@ await suite("title-arts", async (check) => {
     assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
     const pic = page.locator("button.vt-tt-pic");
     assert(await pic.isDisabled(), "No next scene is available yet");
-    const changeSave = met => page.evaluate(async met => {
+    const changeSave = (met, flags = {}) => page.evaluate(async ({ met, flags }) => {
       const { SAVE_KEY, newState } = await import("./js/core/state.js");
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...newState(), met }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...newState(), met, flags }));
       window.dispatchEvent(new StorageEvent("storage", { key: SAVE_KEY }));
-    }, met);
-    await changeSave({ ageha: true, minto: true });
+    }, { met, flags });
+    await changeSave({ ageha: true, minto: true, kumicho: true });
     await page.locator(".vt-tt-pic:enabled").waitFor();
     assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
     await pic.tap();
-    assert.equal(await displayedArt(page, "title_art_scene_opening.webp"), "title_art_scene_phone.webp");
-    await changeSave({ ageha: true });
+    assert.equal(await displayedArt(page, "title_art_scene_opening.webp"), "title_art_scene_booth.webp");
+    await changeSave({ minto: true, kumicho: true }, { _intro_ageha_unknown: true });
     await page.locator(".vt-tt-pic:disabled").waitFor();
-    assert.equal(await displayedArt(page), "title_art_scene_opening.webp");
+    assert.equal(await displayedArt(page, "title_art_scene_booth.webp"), "title_art_scene_opening.webp");
+    await changeSave({ minto: true, salaryman: true }, { _intro_oneesan: true });
+    await page.locator(".vt-tt-pic:enabled").waitFor();
+    await pic.tap();
+    assert.equal(await displayedArt(page, "title_art_scene_opening.webp"), "title_art_scene_rain.webp");
   }, portrait);
+
+  await check("compact-menu-navigation", async page => {
+    const cursor = () => page.locator('.vt-tt-item[aria-current="true"]').getAttribute("data-test");
+    const move = async (key, name) => {
+      await page.keyboard.press(key);
+      await page.locator(`[data-test="vt-title-${name}"][aria-current="true"]`).waitFor();
+      assert.equal(await cursor(), "vt-title-" + name);
+    };
+    await move("ArrowRight", "new"); // つづきからは未解放
+    await move("ArrowDown", "gallery");
+    await move("ArrowRight", "save-transfer");
+    await move("ArrowDown", "config");
+    await move("ArrowDown", "new");
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      const game = core.newGame();
+      Object.assign(game, { chapter: 1, phase: "daily", day: 7 });
+      game.flags._axe_lesson_done = true;
+      core.save();
+    });
+    await page.reload();
+    await page.locator(".vt-tt-ready").waitFor();
+    await assertMenuFits(page, 6);
+    assert.equal(await cursor(), "vt-title-continue");
+    await move("ArrowDown", "gallery");
+    await move("ArrowLeft", "extra");
+    await move("ArrowDown", "save-transfer");
+    await move("ArrowRight", "config");
+    await move("ArrowDown", "continue");
+  }, short);
 
   for (const [label, options] of [["portrait", portrait], ["short", short]]) {
     await check(`tap-${label}`, async page => {
@@ -159,7 +199,8 @@ await suite("title-arts", async (check) => {
       });
       let file = await displayedArt(page);
       const seen = new Set();
-      for (let i = 0; i < 7; i++) {
+      assert.equal(files.length, 13);
+      for (let i = 0; i < files.length; i++) {
         if (i) {
           await pic.tap();
           file = await displayedArt(page, file);
