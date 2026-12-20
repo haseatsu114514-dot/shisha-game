@@ -553,11 +553,11 @@
     1254,
     1254
    ],
-   "luma": 155,
-   "blob": "2b6fdb25cfb51fd17f178358436938828f1373d2",
+   "luma": 151,
+   "blob": "644f3e1b869425d7342c2eb268786895a3482fdb",
    "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来のドバイの地図を参照した昼景。原寸でWebP品質96に変換。",
-   "note": "クリークの両岸に旧市街と高層街。砂漠へ出る道は左下。第5章の屋敷と中庭、客間は左上。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来のドバイの地図を参照し、建物を道路や中庭に向けた昼景。原寸でWebP品質96に変換。",
+   "note": "クリークに沿った旧市街と高層街。屋敷は中庭向き。川を渡るとFESTAの裏手が見える。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_dubai_map_tall_dusk.webp": {
    "place": "dubai_map_tall",
@@ -567,11 +567,11 @@
     1254,
     1254
    ],
-   "luma": 134,
-   "blob": "7fd4e6049c663a15830adc97488693972d754499",
+   "luma": 122,
+   "blob": "9ec477e4acec8ff00a3b8209d7e42ab4500dbc3b",
    "accepted": "#5319 第4章と第5章のドバイ。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
    "prompt": "画像生成（#5319）。同じ街の昼景を基にした、夜の行動枠に使う夕景。原寸でWebP品質96に変換。",
-   "note": "クリークの両岸に旧市街と高層街。砂漠へ出る道は左下。第5章の屋敷と中庭、客間は左上。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "クリークに沿った旧市街と高層街。屋敷は中庭向き。川を渡るとFESTAの裏手が見える。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_dubai_sheikh_residence.png": {
    "place": "dubai_sheikh_residence",
@@ -1285,11 +1285,11 @@
     1254,
     1254
    ],
-   "luma": 145,
-   "blob": "1f57ce4a87697e2b5b2fb0f4fa2fcc43d7eaf53c",
+   "luma": 144,
+   "blob": "a5bf8b6ccd2593648a9b0931b8dc5de59bda9034",
    "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の東京の地図を参照した昼景。原寸でWebP品質96に変換。",
-   "note": "赤レンガ駅と緑の電車が通る高架。南東の池に弁天堂があり、第5章の飛行機は東側。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の東京の地図を参照し、建物を道路や中庭に向けた昼景。原寸でWebP品質96に変換。",
+   "note": "線路と赤レンガ駅を斜めに望む。高架下の飲食店と木造店が向かい合い、南東の池には弁天堂。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_map_tall_night.png": {
    "place": "tokyo_map_tall",
@@ -1299,11 +1299,11 @@
     1254,
     1254
    ],
-   "luma": 95,
-   "blob": "a7399632a2efd96dac77806663c3ffcbc9463712",
+   "luma": 75,
+   "blob": "55ccc25eaafb107ce75aed08766e4e66a9795643",
    "accepted": "#5319 第3章と第5章の東京。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
    "prompt": "画像生成（#5319）。同じ街の昼景を基にした、赤レンガ駅と高架下を照らした夜景。原寸でWebP品質96に変換。",
-   "note": "赤レンガ駅と緑の電車が通る高架。南東の池に弁天堂があり、第5章の飛行機は東側。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "note": "線路と赤レンガ駅を斜めに望む。高架下の飲食店と木造店が向かい合い、南東の池には弁天堂。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_tokyo_park_day.png": {
    "place": "tokyo_park",
@@ -1573,11 +1573,11 @@
     1254,
     1254
    ],
-   "luma": 149,
-   "blob": "6f32f67eafa1f231851d7c7e8064423a3b507518",
+   "luma": 142,
+   "blob": "c8bc7f87bee574377fe93838525def46bb54d146",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の柚ヶ谷の地図を参照した昼景。原寸でWebP品質96に変換。",
-   "note": "駅前デッキと大会ホール、水族館と銭湯を目印にする。第5章の博士の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "prompt": "画像生成（#5319）。橙須の高架駅案01と従来の柚ヶ谷の地図を参照し、建物を道路や中庭に向けた昼景。原寸でWebP品質95に変換。",
+   "note": "駅前から曲がる道に沿って水族館の側壁や銭湯の裏手を見せる。歩道橋はホール脇の入口に続き、第5章の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_map_tall_night.webp": {
    "place": "widehanga_map_tall",
@@ -1587,11 +1587,11 @@
     1254,
     1254
    ],
-   "luma": 90,
-   "blob": "8432f4259618fd6c84398dfb84eac4d1e5b8bc69",
+   "luma": 70,
+   "blob": "f24bbd061483ada1c7d25c40aae7e73ee9df5936",
    "accepted": "#5319 第2章と第5章の柚ヶ谷。高架駅案01に合わせて採用した縦画面用の正方形地図（1254×1254）。",
-   "prompt": "画像生成（#5319）。同じ街の昼景を基にした、水族館と商店街の灯りを残した夜景。原寸でWebP品質96に変換。",
-   "note": "駅前デッキと大会ホール、水族館と銭湯を目印にする。第5章の博士の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
+   "prompt": "画像生成（#5319）。同じ街の昼景を基にした、水族館と商店街の灯りを残した夜景。原寸でWebP品質95に変換。",
+   "note": "駅前から曲がる道に沿って水族館の側壁や銭湯の裏手を見せる。歩道橋はホール脇の入口に続き、第5章の研究所は左下。両時間帯で remake/js/looks/vertical/map-places.js の座標を共有。"
   },
   "bg_widehanga_station_day.webp": {
    "place": "widehanga_station",
