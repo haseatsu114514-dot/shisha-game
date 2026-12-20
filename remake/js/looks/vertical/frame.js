@@ -354,7 +354,8 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
   const url = plain ? "" : cssUrl(cs?.backgroundImage) || (wideStage ? art?.querySelector("image")?.getAttribute("href") || "" : "");
   // SVG で重ねた絵（台・映画館のスクリーン）は、いちばん下の背景の絵の URL で切り抜き位置を決める
   const baseUrl = url || art?.querySelector("image")?.getAttribute("href") || "";
-  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? 50;
+  // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
+  const focusX = askedX ?? dotVerticalFocus(baseUrl) ?? (node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50);
   const black = !node || node.classList.contains("black");
   // 切り抜き位置を SVG の viewBox で決める時は、絵の場所の大きさが変わったら置き直す
   const holdingHose = dialogueId === "home_shisha_night";

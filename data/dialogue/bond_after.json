@@ -24,11 +24,11 @@
       "dialogue_id": "bond_after_kumicho_2",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。店番を頼まれ、素性を匂わせる昔馴染みの客（character_profiles）がはじめを兄弟分と聞いて恐縮する。正体は断定しない。",
       "lines": [
-        {"speaker": "", "face": "", "text": "侠煙堂の暖簾をくぐると、神崎さんが上着を羽織っていた。"},
+        {"speaker": "", "face": "", "text": "侠煙堂の鉄扉を開けると、神崎さんが上着を羽織っていた。"},
         {"speaker": "kumicho", "face": "normal", "text": "ちょうどいい。兄弟、半刻ばかり店を見ててくんな"},
         {"speaker": "hajime", "face": "surprise", "text": "え、俺がですか"},
         {"speaker": "kumicho", "face": "normal", "text": "仕入れの話が長引きそうでね。客が来たら、茶だけ出しといてくれりゃいい"},
-        {"speaker": "", "face": "", "text": "神崎さんが出て行って、五分。入口の暖簾が揺れた。"},
+        {"speaker": "", "face": "", "text": "神崎さんが出て行って、五分。ノックが二度響いて、重い扉が開いた。"},
         {"speaker": "customer", "face": "normal", "text": "アニキ、いやすか……って、見ねえ顔だな。新入りかい"},
         {"speaker": "hajime", "face": "normal", "text": "いえ、留守番です。神崎さんの……兄弟分、です"},
         {"speaker": "", "face": "", "text": "客の背筋が、音がしそうなほど伸びた。"},
