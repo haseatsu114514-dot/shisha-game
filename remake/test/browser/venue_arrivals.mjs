@@ -43,30 +43,37 @@ async function readScene(page, mode = "normal") {
 const hostLine = page => page.locator(t("venue-host-line")).first().innerText();
 
 await suite("venue-arrivals", async check => {
-  for (const [width, height] of [[320, 568], [390, 844]]) {
-    await check(`save-data-cafe-reentry-${width}`, async page => {
-      await setup(page, { chapter: 2, day: 18, slot: 0 });
+  for (const [venue, width, height] of [["axe_bar", 320, 568], ["trpg_day", 320, 568], ["trpg_day", 390, 844]]) {
+    await check(`save-data-${venue}-reentry-${width}`, async page => {
+      const axe = venue === "axe_bar";
+      await setup(page, axe ? {} : { chapter: 2, day: 18, slot: 0 });
       let requests = 0;
       await page.route("**/dialogue/venue_arrivals.json", route => ++requests === 1
         ? route.fulfill({ status: 503, body: "temporary failure" }) : route.continue());
-      await page.evaluate(async () => {
-        const { openTrpgBar } = await import("./js/daily/trpg.js");
+      await page.evaluate(async axe => {
         const s = V.core.state;
-        s.met.sai = true;
-        Object.assign(s.flags, { _kuraudo_trpg_introduced: true, _intro_sai: true });
-        s.trpg.club = { founded: { chapter: 2, day: 16 }, members: {} };
+        if (axe) {
+          s.met.maki = true;
+          Object.assign(s.flags, { _axe_bar_rumor_done: true, _axe_bar_sighting_done: true, _intro_maki: true, _axe_lesson_done: true });
+          V.open = (await import("./js/daily/axe-bar.js")).visitAxeBar;
+        } else {
+          s.met.sai = true;
+          Object.assign(s.flags, { _kuraudo_trpg_introduced: true, _intro_sai: true });
+          s.trpg.club = { founded: { chapter: 2, day: 16 }, members: {} };
+          V.open = (await import("./js/daily/trpg.js")).openTrpgBar;
+        }
         V.vn.vnTest.turbo = true;
         V.before = V.resources();
-        V.open = openTrpgBar;
         V.flow = V.open();
-      });
+      }, axe);
+      const greeting = axe ? "axe_arrival_whetstone" : "trpg_day_shelf";
       for (const attempt of [1, 2]) {
         if (attempt === 2) await page.evaluate(() => { V.flow = V.open(); });
-        await page.locator(t("trpg-day-trial")).waitFor();
+        await page.locator(t(axe ? "axe-bar-practice" : "trpg-day-trial")).waitFor();
         assert.equal(requests, attempt, "任意会話の再試行は次の入店時だけ");
-        assert.deepEqual(await page.evaluate(() => V.ids()), attempt === 1 ? [] : ["trpg_day_shelf"]);
-        assert.equal(await page.evaluate(() => V.flags()._venue_arrival_turn_trpg_day), attempt === 1 ? undefined : 1);
-        await page.locator(t("trpg-campaign-close")).tap();
+        assert.deepEqual(await page.evaluate(() => V.ids()), attempt === 1 ? [] : [greeting]);
+        assert.equal(await page.evaluate(key => V.flags()[key], `_venue_arrival_turn_${venue}`), attempt === 1 ? undefined : 1);
+        await page.locator(t(axe ? "axe-bar-back" : "trpg-campaign-close")).tap();
         await page.evaluate(() => V.flow);
         assert.deepEqual(await page.evaluate(() => V.resources()), await page.evaluate(() => V.before));
       }
