@@ -1,5 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, sceneRecipeNote } from "../core/recipe-book.js";
+import { completeRecipeNote, recipeGiftNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -693,9 +693,12 @@ function finish(cancelled = false) {
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
   if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
+    const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
       toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+    } else if (addMemory) {
+      toast(`📖 「${recipe.name}」に思い出を書き添えた`, { kind: "good", se: "page" });
     }
   }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);

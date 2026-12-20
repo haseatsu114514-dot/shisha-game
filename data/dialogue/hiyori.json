@@ -1951,6 +1951,10 @@
           "speaker": "hiyori",
           "face": "smile",
           "text": "今日はピーチティーの気分。……ちゃんと、お客さんでいさせて"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_scene_peach_afternoon"
         }
       ]
     },

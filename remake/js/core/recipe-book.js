@@ -19,9 +19,9 @@ export const returnFlag = recipe => `_recipe_return_${recipe.id}`;
 export const sceneRecipeNote = recipe => recipe.scene_unlock ? `recipe_scene_${recipe.id}` : null;
 export const sceneRecipeRead = (save, recipe) => !!save?.flags?.[`_note_${sceneRecipeNote(recipe)}`];
 
-/** 解禁前も配合は自由。会話の記録がある時だけ、紐づいたレシピを見つけられる。 */
+/** free_discovery は先に家や大会でも見つかる。人物のメモは場面を読んだ後だけ。 */
 export function recipeUnlocked(save, recipe) {
-  return !!recipe && (!recipe.scene_unlock || sceneRecipeRead(save, recipe) || !!save?.recipes?.[recipe.id]);
+  return !!recipe && (!recipe.scene_unlock || recipe.free_discovery === true || sceneRecipeRead(save, recipe) || !!save?.recipes?.[recipe.id]);
 }
 
 /** 会話が終わった時点でメモを確定。隠しレシピは、解禁後に試作して初めて記帳する。 */

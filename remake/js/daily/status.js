@@ -290,6 +290,7 @@ function recipeDetails(recipe, create = el) {
         : entry?.social ? "交流で覚えた一台。同じ系統の銘柄でも作れる。"
           : entry?.memory ? "あの場面を思い出しながら書いた配合。同じ系統の銘柄でも作れる。"
             : "同じ系統の銘柄でも作れる。発見時のグラム数は記録していない。" }),
+      recipe.impression ? create("p", { text: `こんな香りかも。${recipe.impression}。` }) : null,
       ...craftMemoRows(recipe.id, create),
       create("p", { text: `${entry?.social || entry?.memory ? "記帳日" : "発見日"}：${Number.isInteger(day) && day > 0 ? `DAY ${day}` : "記録なし"}` }),
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない

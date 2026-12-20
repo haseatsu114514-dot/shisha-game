@@ -450,7 +450,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const { goldenLabel } = await import("../js/craft/steps.js");
   const { notifyPracticeLemon } = await import("../js/core/mastery-notice.js");
   const { growthLesson, shishaStamina } = await import("../js/core/growth-effects.js");
-  const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
+  const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("function homeOptions("))
     .replace(/^export /gm, "");
   let pending = [], saves = 0, rainyNight = false;
   const flow = vm.runInNewContext(`${source}\n({ runHomeShisha });`, {
@@ -459,6 +459,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     // 雨の夜（RNY02）: 天気は外から決める。作りパートの上乗せの判定と倍率は本物を使う
     isRainy: () => rainyNight, homeRainBonus: home.homeRainBonus, HOME_RAIN_MASTERY: home.HOME_RAIN_MASTERY,
     dayKey: s => `${s.chapter || 1}:${s.day}`, vnTest: { turbo: false },
+    homeTrials: (await import("../js/core/growth-memory.js")).homeTrials, ownedFlavorIds: shop.ownedFlavorIds,
     recipeMix: home.recipeMix, homeShishaOffer: home.homeShishaOffer, applyHomeShisha: home.applyHomeShisha,
     // 炭は消耗品（COAL01）: 家シーシャは3個。足りない夜の知らせと、確認に出す残りの個数は本物の在庫を読む
     homeShishaCoalShort: home.homeShishaCoalShort, HOME_SHISHA_COALS: coal.HOME_SHISHA_COALS,

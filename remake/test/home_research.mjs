@@ -10,11 +10,13 @@ const store = new Map();
 globalThis.localStorage ||= { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 
 const { DB } = await import("../js/core/data.js");
-const { newGame } = await import("../js/core/state.js");
+const { newGame, readSlotMigrated } = await import("../js/core/state.js");
 const research = await import("../js/daily/home-research.js");
 const home = await import("../js/daily/home-shisha.js");
 const rig = await import("../js/daily/home-rig.js");
 const { evaluateMix } = await import("../js/craft/steps.js");
+const { captureImpression, mixFinish } = await import("../js/craft/mix-impression.js");
+const { temperatureBands } = await import("../js/craft/temperature-model.js");
 
 const read = (path) => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"));
 const flavors = read("../../data/flavors.json").flavors;
@@ -77,6 +79,7 @@ assert.equal(evaluateMix({ mode: "home", mix: { peach: 9, mint: 3 }, equip: { bo
 for (const [mix, found] of [
   [{ peach: 13, mint: 7 }, true], [{ peach: 17, mint: 3 }, true],
   [{ peach: 7.8, mint: .1, dobaj_mint: 4.1 }, true], [{ peach: 10.2, mint: 1.8 }, true],
+  [{ peach: .85, mint: .05, cool_mint: .1 }, true], [{ peach: .851, mint: .049, cool_mint: .1 }, false],
   [{ peach: 12.99, mint: 7.01 }, false], [{ peach: 17.01, mint: 2.99 }, false],
   [{ peach: 9, mint: 3, lemon: .1 }, false], [{ peach: 9, mint: 3, lemon: 0 }, true],
 ]) {
@@ -92,6 +95,57 @@ assert.equal(research.ratioFit(peach, { peach: 9, mint: 3, lemon: .1 }), null);
 assert.equal(research.ratioFit(summer, { mango: 5, peach: 3, mint: 2 }).level, "found");
 assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).level, "near");
 
+// 4系統のうち、目安が10%未満の葉も必要。少量でも最大のずれを丸めずに判定する。
+{
+  const hidden = recipe("my_own_bowl");
+  const tiny = { cardamom: .01, dragonfruit: .62, vanilla: .37, black_tea: .2 };
+  assert.equal(research.ratioFit(hidden, tiny).level, "found"); // ドラゴンフルーツがちょうど+10ポイント
+  assert.equal(research.ratioFit(hidden, { ...tiny, dragonfruit: .621, vanilla: .369 }).level, "near");
+  assert.equal(research.ratioFit(hidden, { ...tiny, cardamom: 0, dragonfruit: .6, vanilla: .4 }), null);
+}
+
+// 第4章の自由課題。同じ出来なら、自作・発見前・記帳済みのいずれも同じ配合点で満点まで届く。
+{
+  const s = newGame();
+  s.chapter = 4;
+  const sorbet = { peach: 9, mint: 3 };
+  const original = { peach: 8, mint: 3, vanilla: 1 };
+  function checkFinish(mix, expectedRecipe) {
+    const cs = { mode: "tournament", mix, equip: {}, pullDone: true };
+    cs.mixInfo = evaluateMix(cs);
+    assert.equal(cs.mixInfo.regOk, true);
+    assert.equal(cs.mixInfo.recipe?.id, expectedRecipe);
+    assert.equal(cs.mixInfo.score, 90);
+    const { center } = temperatureBands(cs);
+    cs.pull = { score: 80, temp: center, inZone: true };
+    cs.pull.impression = captureImpression(cs, cs.pull);
+    assert.equal(mixFinish(cs).mixScore, 94);
+    cs.careHistory = [100, 100].map(score => ({ ...cs.pull, score }));
+    assert.equal(mixFinish(cs).mixScore, 100);
+  }
+  checkFinish(original, undefined);
+  checkFinish(sorbet, peach.id);
+  assert.deepEqual(s.recipes, {});
+  assert.equal(research.discoverRecipe(s, sorbet, { via: "tournament" }), peach);
+  checkFinish(sorbet, peach.id);
+  checkFinish(original, undefined);
+}
+
+// 仮レシピからの移行でも、すでに記帳したID・入手日・経路でレシピ帳を引ける。
+{
+  const entries = { south_breeze: { day: 3, home: true }, peach_afternoon: { day: 7, tournament: true }, moonlit_duet: { day: 9 } };
+  localStorage.setItem("old-recipes", JSON.stringify({ ...newGame(), schema: 33, recipes: entries }));
+  const migrated = readSlotMigrated("old-recipes");
+  assert.deepEqual(migrated.recipes, entries);
+  for (const id of Object.keys(entries)) {
+    const r = recipe(id);
+    const mix = home.recipeMix(r, { stockOf: () => 12, owned: r.flavors });
+    assert.equal(research.ratioFit(r, mix).level, "found");
+    assert.equal(research.settleResearch(migrated, mix), null);
+  }
+  assert.deepEqual(migrated.recipes, entries);
+}
+
 // 成長で呼び出す既知レシピを12gに換算しても、すべての目安が成立する。
 {
   const growth = await import("../js/core/growth.js");
@@ -105,6 +159,32 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
     assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
     assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
   }
+}
+
+// 名前の有無にかかわらず、試作は銘柄と量を保持。香りの記憶で使える葉だけが候補になる。
+{
+  const { homeTrials, rememberHomeTrial, growthRecallOptions } = await import("../js/core/growth-memory.js");
+  const { ensureGrowth } = await import("../js/core/growth.js");
+  const s = newGame(), flavors = DB.flavorById;
+  const trials = () => homeTrials(s, flavors);
+  const recall = allowed => growthRecallOptions(s, DB.recipes, flavors, allowed);
+  assert.deepEqual(trials(), []);
+  const original = { mint: 2, lemon: 10 };
+  for (const [i, mix] of [original, { peach: 9, mint: 3 }, { lemon: 10, absal_mint: 2 }, { lemon: 10, mint: 2 }, { lemon: 8, lime: 3, mint: 1 }].entries()) {
+    s.day = i + 1;
+    rememberHomeTrial(s, mix, flavors);
+  }
+  assert.deepEqual(trials().map(t => t.day), [5, 4, 3]);
+  assert.deepEqual(trials()[1].mix, original);
+  assert.deepEqual(recall(["mint", "lemon"]), []);
+  ensureGrowth(s).nodes = ["K02"];
+  assert.deepEqual(recall(["mint", "lemon"]).map(o => o.mix), [original]);
+  assert.deepEqual(recall(["absal_mint", "lemon"]).map(o => o.mix), [{ lemon: 10, absal_mint: 2 }]);
+  s.growth.memory.lastMix = original;
+  assert.deepEqual(recall(["mint", "lemon"]).map(o => o.id), ["last"]);
+  assert.deepEqual(s.recipes, {});
+  s.growth.memory.homeTrials = [{ day: 1, mix: { unknown: 12 } }, { day: 2, mix: { lemon: 13 } }, null];
+  assert.deepEqual(trials(), []);
 }
 
 // 研究ノート: 近い・組み合わせは研究ノートへ（実際に詰めた銘柄の名前で）。見つけたらレシピ帳に載り、ノートから消える。

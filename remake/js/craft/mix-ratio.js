@@ -1,6 +1,8 @@
 // 配合の比率（#638 オーナー依頼「今の比率も出したい。フレーバーのグラム数ではなく」）。
 // mixPercents は表示用。判定（黄金比など）には使わない。整数%に丸め、合計がちょうど100になるよう最大剰余法でそろえる。
 
+export const HOME_GRAMS = 12;
+
 /** { id: g } → { id: % }。0g の葉は 0。合計0gなら全部 0 */
 export function mixPercents(mix = {}) {
   const entries = Object.entries(mix).map(([id, g]) => [id, Number.isFinite(g) && g > 0 ? g : 0]);
