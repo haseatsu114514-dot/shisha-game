@@ -345,11 +345,14 @@ await suite("kuji-gacha", async check => {
     await tap(page, "sheet-shop-tab-kuji");
     const skinOffer = page.locator(".s-kuji-skin-offer");
     const skins = page.locator(".vt-sheet-pane .s-kuji-skins");
+    async function openSkins() {
+      await tap(page, "sheet-kuji-g5000-lineup-A");
+      await skins.locator("svg").first().waitFor();
+    }
     await stack(page, "g5000", ["moon_phunnel", "crown_lid"]);
     for (const [i, color] of ["宵藍", "若草"].entries()) {
       assert.equal(await skinOffer.innerText(), "スキン付き");
-      await tap(page, "sheet-kuji-g5000-lineup-A");
-      await skins.locator("svg").first().waitFor();
+      await openSkins();
       assert.match(await skins.innerText(), /ホースとトング.*宵藍.*若草/s);
       assert.equal(await skins.locator("svg").count(), 2);
       assert.equal(await skins.locator(".s-is-claimed").count(), i);
@@ -363,7 +366,7 @@ await suite("kuji-gacha", async check => {
       assert.match(await win.locator(".kuji-skin-reward").innerText(), new RegExp(color + ".*持ち物", "s"));
       await tap(page, "kuji-close");
     }
-    await tap(page, "sheet-kuji-g5000-lineup-A");
+    await openSkins();
     assert.equal(await skins.locator(".s-is-claimed").count(), 2);
     assert.equal(await skins.locator(".s-is-next").count(), 0);
     await tap(page, "sheet-kuji-lineup-close");
