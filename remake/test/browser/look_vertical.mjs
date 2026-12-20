@@ -1879,21 +1879,24 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(t("vt-chip-save")).tap();
     await waitScene(page, "menu");
     const lead = page.locator(".vt-shell .vt-glass.ask");
-    assert.equal((await lead.innerText()).replaceAll("\u2060", ""), "寝ると自動でセーブします。前のセーブ：第1章 DAY 5・昼");
-    // 「DAY 5」「前のセーブ：」の途中では折らない（2行で、2行目は「前のセーブ：」から）
+    const saveLines = ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"];
+    assert.equal((await lead.innerText()).replace(/[\u3000\u00a0]/g, " "), saveLines.join("\n"));
+    // 強調した日付を含め、実際の各行の文字を拾う。折り返しで DAY と番号が別の行に落ちないこと。
     const leadLines = await lead.locator(".vt-text").evaluate(node => {
       const range = document.createRange(), rows = new Map();
-      const text = node.firstChild;
-      for (let i = 0; i < text.length; i++) {
-        range.setStart(text, i); range.setEnd(text, i + 1);
-        const rect = range.getClientRects()[0];
-        if (!rect) continue;
-        const top = Math.round(rect.top);
-        rows.set(top, (rows.get(top) || "") + text.data[i]);
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        for (let i = 0; i < text.length; i++) {
+          range.setStart(text, i); range.setEnd(text, i + 1);
+          const rect = range.getClientRects()[0];
+          if (!rect) continue;
+          const top = Math.round(rect.top);
+          rows.set(top, (rows.get(top) || "") + text.data[i]);
+        }
       }
-      return [...rows.values()].map(row => row.replaceAll("\u2060", ""));
+      return [...rows.values()].map(row => row.replace(/[\u3000\u00a0]/g, " "));
     });
-    assert.deepEqual(leadLines, ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"]);
+    assert.deepEqual(leadLines, saveLines);
     assert.deepEqual(await page.locator(`${t("vt-menu-choices")} .vt-choice b`).allInnerTexts(), ["セーブする", "ロードする", "閉じる"]);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-sheet.png` });
     await page.locator(t("vt-map-save-now")).tap();
@@ -1909,7 +1912,12 @@ await suite(suiteName, async (runCheck) => {
     await waitScene(page, "menu");
     await page.locator(t("vt-map-save-load")).tap();
     await page.locator(t("vt-map-load-confirm")).waitFor();
-    assert.match((await page.locator(".vt-shell .vt-glass.ask").innerText()).replaceAll("\u2060", ""), /^前のセーブ（第1章 DAY 5・昼）から再開します。/);
+    assert.equal((await lead.innerText()).replace(/[\u3000\u00a0]/g, " "), "第1章 DAY 5・昼から再開します。\nセーブ後の進行は失われます。");
+    await page.locator(t("vt-map-load-cancel")).tap();
+    await page.locator(t("vt-map-save-now")).waitFor();
+    assert.equal(await saved(), 51234, "やめるで戻ってもセーブは書き換わらない");
+    await pad(page, "down");
+    await pressA(page);
     await page.locator(t("vt-map-load-confirm")).tap();
     // 読み直してタイトルを飛ばし、前のセーブの日から再開する（その日の流れは本編のまま）
     await page.waitForEvent("load");
@@ -1921,6 +1929,71 @@ await suite(suiteName, async (runCheck) => {
       return [state.money, state.day];
     }), [51234, 5], "loading resumes the last save");
   }, { ...TALL, pageEntry: entry });
+
+  await check("small-save-prompts-and-long-choices", async page => {
+    await setupDaily(page);
+    const shell = page.locator(".vt-shell");
+    const controls = () => shell.locator(".vt-dpad, .vt-a").evaluateAll(nodes => nodes.map(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x, y, width, height, getComputedStyle(node, "::before").backgroundImage];
+    }));
+    const mapPad = await controls();
+    const open = async () => {
+      await page.locator(t("vt-chip-save")).tap();
+      await page.locator(t("vt-map-save-now")).waitFor();
+      assert.deepEqual(await controls(), mapPad, "セーブの問いでも地図と同じ操作部を同じ位置に置く");
+      assert(await shell.locator(".vt-choice").evaluateAll(nodes => nodes.length === 3 &&
+        nodes.every(n => n.getBoundingClientRect().height >= 44 && n.scrollWidth <= n.clientWidth)));
+    };
+    const saved = await page.evaluate(async () => {
+      const { SAVE_KEY } = await import("./js/core/state.js");
+      const previous = localStorage.getItem(SAVE_KEY);
+      localStorage.removeItem(SAVE_KEY);
+      return previous;
+    });
+    await open();
+    const load = page.locator(t("vt-map-save-load"));
+    assert.equal(await load.getAttribute("aria-disabled"), "true");
+    const off = await load.boundingBox();
+    await page.touchscreen.tap(off.x + off.width / 2, off.y + off.height / 2);
+    assert.equal(await shell.getAttribute("data-prompt"), "choice");
+    assert.match(await shell.locator(".vt-text").innerText(), /まだセーブはありません/);
+    await page.locator(t("vt-map-save-close")).tap();
+    await waitScene(page, "map");
+    await page.evaluate(async saved => {
+      const { SAVE_KEY } = await import("./js/core/state.js");
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...JSON.parse(saved), cycle: 123, slot: 1 }));
+    }, saved);
+    await open();
+    await load.tap();
+    await page.locator(t("vt-map-load-cancel")).waitFor();
+    assert.equal(await shell.getAttribute("data-prompt"), "confirm");
+    assert.deepEqual(await controls(), mapPad);
+    assert.match(await shell.locator(".vt-save-point").textContent(), /123周目・第1章\sDAY\s5・夜/);
+    assert(await shell.locator(".vt-text").evaluate(n => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + 1));
+    await page.locator(t("vt-map-load-cancel")).tap();
+    await page.locator(t("vt-map-save-close")).tap();
+    await waitScene(page, "map");
+    assert.equal(await shell.getAttribute("data-prompt"), null);
+
+    // 6択で最下段へ回った時、下に隠れた札を見ずに決定してしまわない。
+    await page.evaluate(async () => {
+      const { modal } = await import("./js/core/ui.js");
+      void modal({ title: "ピザとシーシャの夜", body: "スティーブの店に、東京にいる仲間を2〜3人誘おう。",
+        options: ["サイ", "百合", "エミル", "つむぎ", "この仲間で開く", "戻る"].map(label => ({ label, value: label })) });
+    });
+    await waitScene(page, "menu");
+    await pad(page, "up");
+    const current = shell.locator('.vt-choice[aria-current="true"]');
+    assert.equal(await current.innerText(), "戻る");
+    assert(await current.evaluate(n => {
+      const box = n.getBoundingClientRect(), view = n.parentElement.getBoundingClientRect();
+      return box.top >= view.top - 1 && box.bottom <= view.bottom + 1;
+    }), "選択した札までスクロールする");
+    await pressA(page);
+    await waitScene(page, "map");
+  }, { ...TALL, viewport: { width: 320, height: 568 }, reducedMotion: "reduce",
+    pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("map-chapter-planner", async page => {
     await page.evaluate(async () => {

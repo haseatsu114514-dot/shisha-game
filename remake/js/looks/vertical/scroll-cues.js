@@ -3,7 +3,7 @@ import { topDialog } from "./detect.js";
 
 // 縦の外枠と、本編の操作部品をそのまま出す場面のスクロール欄。
 // 配合の棚は左右に「前の葉」「次の葉」のボタンがあるので、矢印を重ねない。
-const SHELL_PORTS = ".rs-body, .s-shop-filters, .vt-rows, .vt-choices, .vth-page, .vth-shelf, .vth-recipes, .vt-loadout-cards, .vtc-mix-recall > div";
+const SHELL_PORTS = ".rs-body, .s-shop-filters, .vt-rows, .vt-choices, [data-prompt] .vt-text, .vth-page, .vth-shelf, .vth-recipes, .vt-loadout-cards, .vtc-mix-recall > div";
 const NATIVE_PORTS = [
   "dialog[open], .shop-body, .shop-filters, .lime-chat, .log-list, .guide-body, .ss-list, .modal-box, .modal-body, .dm-panel, .sub-menu, .sub-panel, .vn-choices",
   ".gal-grid, .gal-tabs, .gal-characters, .gal-awards, .gal-viewer-content, .gal-comic-scroll, .recipe-detail-text, .gift-notes, .home-mix, .gh-page, .gb-board, .gb-side",

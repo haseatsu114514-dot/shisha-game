@@ -371,8 +371,8 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   /* 完了の合図は一度だけ。表示位置・タップ領域は動かさない。 */
   @media (prefers-reduced-motion: no-preference) {
     body:not(.reduce-shake) .loading-gate.is-ready .loading-status::before { animation: loading-check-in .28s ease-out; }
-    body:not(.reduce-shake) .loading-gate.is-ready .loading-proceed::before,
-    body:not(.reduce-shake) .loading-gate.is-ready .loading-proceed::after { animation: loading-arrow-in .38s ease-out; }
+    body:not(.reduce-shake) .loading-gate.is-ready:not(.has-flavor) .loading-proceed::before,
+    body:not(.reduce-shake) .loading-gate.is-ready:not(.has-flavor) .loading-proceed::after { animation: loading-arrow-in .38s ease-out; }
   }
   .loading-nudge { --nudge: var(--vt-ready); padding-bottom: 3px; }
   .loading-nudge-arrow { width: min(34px, 5.6cqh); height: min(34px, 5.6cqh); filter: none; }
@@ -540,6 +540,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 :is(.boot-gate, .loading-gate).has-flavor:not(.is-failed) {
   --footer-w: min(78cqw, 372px);
   --prompt-size: clamp(16px, 5cqw, 22px);
+  --prompt-w: calc(8.8 * var(--prompt-size));
   --bar-gap: 3.6cqh;
   display: grid; grid-template: 16% 65% 11% 5% / 100%;
   justify-items: center; align-items: center; align-content: center;
@@ -663,7 +664,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 .loading-gate.has-flavor.is-ready .loading-bar-fill::before,
 .loading-gate.has-flavor.is-ready .loading-bar-fill::after {
   content: ""; position: absolute; top: 50%; right: 0;
-  width: calc(50% - 4.1 * var(--prompt-size)); height: 16px; box-shadow: none;
+  width: calc(50% - var(--prompt-w) / 2 - .55 * var(--prompt-size)); height: 16px; box-shadow: none;
   transform: translateY(-50%) scaleX(-1);
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath fill='%23ffebc5' d='M6 0Q6.8 7.6 12 8Q6.8 8.4 6 16Q5.2 8.4 0 8Q5.2 7.6 6 0'/%3E%3C/svg%3E") right center / 10px 14px no-repeat,
@@ -674,16 +675,27 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   left: 0; right: auto; transform: translateY(-50%);
 }
 .has-flavor .loading-proceed, .loading-gate.has-flavor.is-ready .loading-proceed {
+  position: relative; isolation: isolate;
   grid-area: 3 / 1; width: var(--footer-w); height: clamp(48px, 7cqh, 66px);
   margin: var(--bar-gap) 0 0; padding: 0;
   font: 700 var(--prompt-size)/1.4 "Suien Title", sans-serif;
-  letter-spacing: .18em; text-indent: .18em; cursor: pointer;
-  color: #fff1d2; border: 0; border-radius: 0; box-shadow: none;
-  background: radial-gradient(ellipse closest-side, #9b6fc62b, transparent);
-  text-shadow: 0 0 16px #efb77e4d;
+  letter-spacing: .025em; text-indent: 0; cursor: pointer;
+  color: #fff; border: 0; border-radius: 0; box-shadow: none;
+  background: none; text-shadow: none; filter: drop-shadow(2px 3px #6330a9);
 }
 .has-flavor .loading-proceed:disabled { opacity: 0; pointer-events: none; }
-.has-flavor .loading-proceed::before, .has-flavor .loading-proceed::after { display: none; }
+/* タップ範囲と起動時の配置を保ち、星の間に収まる斜めの札だけを描く。 */
+.has-flavor .loading-proceed::before, .has-flavor .loading-proceed::after {
+  --rim: 0px;
+  content: ""; position: absolute; inset: 0; margin: auto; z-index: -2;
+  width: calc(var(--prompt-w) - 2 * var(--rim)); height: calc(2.25em - 2 * var(--rim));
+  border: 0; transform: none; background: #ddc6ff;
+  clip-path: polygon(8% 4%, 100% 0, 92% 96%, 0 100%);
+}
+.has-flavor .loading-proceed::after {
+  --rim: 2px; z-index: -1;
+  background: linear-gradient(114deg, #8050dd 14%, #351752 14% 83%, #7338cf 83%);
+}
 .loading-gate.flavor-scene { outline: none; }
 .has-flavor.is-ready { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
@@ -697,7 +709,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
 }
 @keyframes flavor-invite { from { opacity: .45; } }
 @keyframes flavor-open {
-  from { width: calc(50% - 3.6 * var(--prompt-size)); opacity: .5; }
+  from { width: calc(50% - var(--prompt-w) / 2); opacity: .5; }
 }
 @keyframes flavor-remaining {
   to { background-size: 10px 14px, 0 1px, calc(100% - 5px) 1px; }

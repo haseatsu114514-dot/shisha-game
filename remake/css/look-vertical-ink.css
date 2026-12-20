@@ -73,10 +73,27 @@
 }
 .vt-ink-title i { display: inline-block; animation: vt-ink-press .36s ease-out calc(170ms + 34ms * var(--i)) backwards; }
 .special .vt-ink-title { background: var(--gold); }
+
+/* レベルの帯だけ網点を右端に寄せる。熟練度・好感度の最高段階は金色のまま。 */
+.vt-reward[data-kind="level"] .vt-ink-band::before {
+  background: linear-gradient(108deg, #ffe171 23%, white 23% 49%, #bd8dff 49% 74%, white 74% 92%, #ffbd49 92%);
+}
+.vt-reward[data-kind="level"] .vt-ink-band::after {
+  --grain-end: 0 0, 20px -20px;
+  background: linear-gradient(116deg, #7f3aca 9%, #2d1150 26%, #1a0c32 73%, #321461 87%, #864bd76b 87%), var(--vt-halftone), #8758d4;
+}
+.vt-reward[data-kind="level"].special .vt-ink-band {
+  filter: drop-shadow(1px 4px #130529) drop-shadow(2px 4px #7f3bd8);
+}
+.vt-reward[data-kind="level"].special .vt-ink-band::before { background: white; }
+.vt-reward[data-kind="level"].special .vt-ink-band::after {
+  background: linear-gradient(112deg, #642dc3 24%, #08030f 31% 78%, #321656 78% 90%, #aa71ff66 90%), var(--vt-halftone), #8e4aea;
+}
+.vt-reward[data-kind="level"].special .vt-ink-title { background: #d9abff; transform: rotate(-4deg); }
 .vt-level-copy { position: relative; margin-left: 4%; padding-top: .15em; }
 .vt-level-count { display: flex; align-items: center; gap: .35em; padding-left: .45em; font: italic 900 calc(1.78 * var(--u))/1 var(--poster); }
 .vt-level-count span { color: var(--ember); }
-.vt-new-level { font-size: 1.68em; letter-spacing: -.08em; color: var(--gold); text-shadow: 2px 2px #863421; animation: vt-ink-land .5s ease-out .42s backwards; }
+.vt-new-level { font-size: 1.68em; letter-spacing: -.04em; color: var(--gold); text-shadow: 2px 2px #a72b12; animation: vt-ink-land .5s ease-out .42s backwards; }
 .vt-eye-cut {
   position: absolute; inset: -7% 72% 6% -1%; z-index: 0; transform: rotate(-6deg);
   background: url("../img/ui/conversation_cutin/hajime_resolve.webp") center 47% / 159% auto no-repeat,
@@ -84,19 +101,35 @@
   clip-path: polygon(0 13%,100% 0,86% 88%,7% 100%);
   animation: vt-eye .66s var(--vt-arrive) .1s backwards;
 }
-.vt-eye-cut + .vt-level-copy { margin-left: 26%; }
+/* 見出しの長さに関わらず、節目は顔・2桁のレベル・報酬の幅を固定する。 */
+.vt-eye-cut + .vt-level-copy { margin-left: 26%; flex: 0 0 42%; }
+.vt-eye-cut + .vt-level-copy .vt-level-count { gap: .16em; padding-left: .16em; }
+.vt-eye-cut ~ .vt-fire-reward { flex: 0 0 32%; min-width: 0; }
 .vt-fire-reward {
   position: relative; max-width: 42%; display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-  gap: .15em .52em; padding: .3em 4% 0 0; color: var(--gold);
+  gap: .15em .35em; padding: .3em 4% 0 0; color: var(--gold);
   animation: vt-fire-launch 1.16s;
 }
-.vt-fire-reward strong { width: 100%; text-align: center; font: italic 900 calc(1.18 * var(--u))/1.2 var(--poster); letter-spacing: -.04em; }
+.vt-fire-reward strong {
+  flex: none; grid-column: 1 / -1; min-width: 100%; margin-right: .5em; text-align: center; white-space: nowrap;
+  font: italic 900 max(12px, 1.2 * var(--u))/1.2 var(--poster); letter-spacing: -.04em;
+}
+.vt-fire-reward small { font-size: max(12px, 1.3 * var(--u)); text-align: center; text-wrap: balance; }
+@media (max-width: 360px), (max-height: 610px) {
+  .vt-fire-reward strong { font: italic 700 12px/1.15 var(--font); letter-spacing: -.03em; }
+}
 .vt-fire-count {
   display: flex; align-items: center; gap: .24em; font: italic 900 calc(2.1 * var(--u))/1 var(--poster);
   animation: vt-ink-press .4s ease-out calc(.57s + var(--i) * 100ms) backwards;
 }
 .vt-fire-count .hidane-icon { width: 1.1em; height: 1.1em; filter: drop-shadow(0 0 4px var(--hc)); }
-.vt-fire-reward:has(.vt-fire-count:nth-of-type(3)) .vt-fire-count { font-size: calc(1.56 * var(--u)); }
+/* 複数の節目を一度に越え、火種が3桁でも4色を2段に収める。 */
+.vt-fire-reward:has(.vt-fire-count:nth-of-type(3)) {
+  display: grid; grid-template-columns: auto auto; justify-items: center; column-gap: .2em;
+}
+.vt-fire-reward:has(.vt-fire-count:nth-of-type(3)) .vt-fire-count {
+  font-size: max(12px, 1.42 * var(--u)); gap: .13em; letter-spacing: -.03em;
+}
 .vt-fire-count:only-child { font-size: calc(2.85 * var(--u)); }
 .vt-fire-trail { position: absolute; inset: 0; }
 .vt-ink-icon {
@@ -167,7 +200,7 @@
 
 /* 見出しに差し込む写真・小箱・はじめのカット。本文の高さは変えない。 */
 .vt-shell[data-notebook] .vt-hud {
-  background: radial-gradient(#ffffff14 .6px, transparent 1px) 0 0 / 5px 5px, linear-gradient(112deg, #201036 36%, #532e8e 36.3%, #2d174b 66%, #201036 66.3%);
+  background: var(--vt-halftone), linear-gradient(113deg, #47227d, #1a092f 34% 55%, #9657fe 55.2% 56%, #4b1e91 56.2% 66%, #180932 66.2%);
 }
 .vt-shell[data-notebook] .vt-hud:has(.vt-index-art) .vt-where b {
   position: absolute; width: 1px; height: 1px; clip-path: inset(50%);
@@ -247,7 +280,7 @@
   100% { clip-path: circle(120% at 37% 80%); translate: 0 -110%; opacity: 0; visibility: hidden; }
 }
 @keyframes vt-poster-in { from { translate: 46% -2%; opacity: 0; } }
-@keyframes vt-paper-grain { to { background-position: 20px -20px, 0 0, 0 0; } }
+@keyframes vt-paper-grain { to { background-position: var(--grain-end, 20px -20px, 0 0, 0 0); } }
 @keyframes vt-eye-focus { from { background-size: 235% auto, auto; } to { background-size: 159% auto, auto; } }
 @keyframes vt-face-focus {
   from { transform: scale(1.66) translateY(4%); }
@@ -355,6 +388,22 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
   to { translate: 0; rotate: 0deg; scale: 1; }
 }
 
+/* 案内・成功・警告。文字の下は無地にし、印と縁に同じ色を使う。 */
+.vt-notice:not(.vt-receipt) {
+  position: relative; isolation: isolate; font-weight: 700;
+}
+.vt-notice:not(.vt-receipt)::before, .vt-notice:not(.vt-receipt)::after {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  clip-path: polygon(.65em 0, 100% 1%, calc(100% - .65em) 98%, 0 100%);
+  background: var(--notice-accent, #a373e8);
+}
+.vt-notice:not(.vt-receipt)::after {
+  inset: 2px; z-index: -1;
+  background:
+    linear-gradient(107deg, #6d35c3 .85em, #1b0c30 .9em calc(100% - 1.4em), #35186a calc(100% - 1.4em) calc(100% - .95em), transparent calc(100% - .95em)),
+    var(--vt-halftone), var(--notice-accent, #a373e8);
+}
+
 /* 仕入れ・記念品・依頼。常設のボタンを覆う間もタップを透過する。 */
 .vt-shell .vt-receipt {
   position: relative; isolation: isolate; display: flex; align-items: center; gap: .65em;
@@ -398,9 +447,9 @@ body.reduce-shake .vt-ink-card.special .vt-ink-stars { animation: none; }
 
 /* 保存。小さな切り抜きの帯が滑り込み、金の印にチェックを引く。 */
 body .vt-autosave:not(:empty) {
-  isolation: isolate; padding: 0 15px 0 0; gap: 4px; height: 35px;
+  isolation: isolate; padding: 0 20px 0 0; gap: 4px; height: 36px;
   background: none; border: 0; border-radius: 0; color: #fffdf2;
-  rotate: -4deg; font-weight: 900; letter-spacing: .02em;
+  rotate: -3deg; font-weight: 900; font-size: clamp(14px, var(--vt-width) / 26, 18px);
   filter: drop-shadow(0 2px #180c30) drop-shadow(0 2px 3px #11091c77);
 }
 body .vt-autosave:not(:empty)::before, body .vt-autosave:not(:empty)::after {
@@ -410,8 +459,7 @@ body .vt-autosave:not(:empty)::before, body .vt-autosave:not(:empty)::after {
 }
 body .vt-autosave:not(:empty)::after {
   inset: 2px; z-index: -1; background:
-    radial-gradient(#ffffff2b .7px, transparent 1px) right / 4px 4px,
-    linear-gradient(116deg, #6335ba 24%, #241437 24% 83%, #6537b7 83% 94%, #ffba36 94%);
+    linear-gradient(113deg, #6227cb 21%, #1d0e31 21% 80%, #2b1449 89%, #6529d471 89% 96%, #debcff 96%), var(--vt-halftone), #9960fd;
 }
 .vt-save-mark {
   position: relative; width: 40px; height: 40px; margin-left: -5px;
@@ -424,6 +472,10 @@ body .vt-autosave:not(:empty)::after {
 }
 .vt-save-mark::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(117deg, transparent 34%, #fff9da 46% 52%, transparent 64%) 120% 50% / 300% 100% no-repeat;
+}
+@media (max-width: 340px) {
+  body .vt-autosave:not(:empty) { height: 32px; rotate: -2deg; font-size: 13px; }
+  .vt-save-mark { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-autosave:not(:empty) { animation: vt-save-slip .43s cubic-bezier(.23,.65,.34,1) backwards; }
