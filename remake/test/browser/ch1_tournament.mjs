@@ -884,12 +884,13 @@ await suite("ch1-tournament", async check => {
     assert.equal(await wheel.count(), 0);
 
     const tied = await page.evaluate(async small => {
-      const { judgeRivalBattle } = await import("./js/daily/rival-battle.js");
+      const { judgeRivalBattle, rivalBaseline } = await import("./js/daily/rival-battle.js");
       const { playDuelResult } = await import("./js/chapters/battle-versus.js");
-      const state = { chapter: 1, day: 8, growth: { level: 5 }, weatherSeed: 1234 };
-      const cs = { holes: { score: 80 }, heat: { score: 80 }, careHistory: [{ score: 80 }, { score: 80 }],
-        pull: { impression: { sweetness: small ? 1 : 4.5 } } };
-      const m = judgeRivalBattle(cs, { craftQuality: 80, drawFeel: small ? "軽い" : "普通" }, "naru", state);
+      const state = { chapter: 1, day: 8, growth: { level: 5 }, weatherSeed: 1240 };
+      const score = rivalBaseline("naru", state);
+      const cs = { holes: { score }, heat: { score }, careHistory: [{ score }, { score }],
+        pull: { score: 82, impression: { sweetness: small ? 1 : 4.5 } } };
+      const m = judgeRivalBattle(cs, { craftQuality: score, drawFeel: small ? "軽い" : "普通" }, "naru", state);
       window.duelResult = playDuelResult("naru", m, () => true).then(() => m);
       return m;
     }, small);

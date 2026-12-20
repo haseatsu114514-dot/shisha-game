@@ -8,24 +8,25 @@
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
 import { DB, faceIconUrl, realName } from "../core/data.js";
+import { clamp } from "../core/util.js";
 import { gainExp } from "../core/growth.js";
 import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
 import { castRivalBallots } from "./rival-ballot.js";
+import { craftTest } from "../craft/test-controls.js";
 import { computeShisha } from "../craft/score.js";
 import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
-import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
+import { NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
-// 相手の基準点（レベル5の頃の目安）。なるは本編の一台勝負の基準点そのまま。
-// 後の章の相手ほど強く置く。レベルが上がると相手も少しずつ強くなる（#5239「はじめのレベルに合わせて強く・勝率五分五分が目安」）。
+// 地図の一台勝負だけの基準点。相手ごとの得意分野は常連の票にも反映される。
+// 第2・3章の課題の葉は温度を合わせにくく、同じ操作でも調整点が下がる。
+// 章ごとに相手も同じ条件に寄せる（remake/tools/balance/rival_battle.mjs）。
 export const RIVAL_BATTLE_BASE = Object.freeze({
-  naru: NARU_MATCH_BASELINE.total, adam: 75, minto: 72,
-  ageha: 74, kumicho: 77, kuraudo: 75,
-  ayatori: 79, steve: 78, volk: 81,
-  sheikh: 83, master_hookah: 85, dr_charcoal: 87,
+  naru: 93, adam: 92, minto: 92,
+  ageha: 92, kumicho: 92, kuraudo: 92,
+  ayatori: 92, steve: 92, volk: 92,
+  sheikh: 92, master_hookah: 92, dr_charcoal: 91,
 });
-const LEVEL_ANCHOR = 5; // このレベルの頃に基準点どおり
-const LEVEL_STEP = 1.2; // 1レベルごとの相手の伸び
-const BASE_MIN = 60, BASE_MAX = 93;
+const CHAPTER_HANDICAP = { 1: 0, 2: 5, 3: 4, 4: 1, 5: 0 };
 export const RIVAL_BATTLE_EXP = 50; // 勝利の経験値（#5239「そこそこ」）
 
 const avg = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
@@ -35,7 +36,12 @@ export function rivalBaseline(who, s = state) {
   const base = RIVAL_BATTLE_BASE[who];
   if (!Number.isFinite(base)) return null;
   const level = s?.growth?.level || 1;
-  return Math.round(Math.min(BASE_MAX, Math.max(BASE_MIN, base + (level - LEVEL_ANCHOR) * LEVEL_STEP)));
+  const chapter = s?.chapter || 1;
+  // 各章の標準レベルを中心に緩やかに上げる。周回でも基準点が満点近くに張り付かないようにする。
+  const growth = clamp((level - chapter * 10) / 20, -2, .6);
+  // 序盤は盤が育つ前でも、各工程をきれいに揃えれば好みによらず票を取りやすくする。
+  const noviceAllowance = Math.max(0, 9 - level) * .5;
+  return base - (CHAPTER_HANDICAP[chapter] || 0) + growth - noviceAllowance;
 }
 
 /** 実制作から勝敗を決める（なる戦と同じ点の取り方: 穴・熱・仕上がり・調整2回の平均）。崩れた一台は負け。 */
@@ -43,7 +49,8 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   const baseline = rivalBaseline(who, s);
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
-  const score = Math.round(avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score));
+  // 基準点と制作点を整数に丸めると、1レベル上がっただけで多くの票が一斉に動く。
+  const score = avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score);
   const vote = castRivalBallots({ who, cs, shisha, score, baseline, margin: NARU_MATCH_DRAW_MARGIN, state: s });
   return { ...vote, score, baseline, failed: false };
 }
@@ -187,6 +194,13 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   if (!current() || !cs || cs.cancelled) return null;
   const match = judgeRivalBattle(cs, cs.failed ? null : computeShisha(cs), who, owner);
   if (!match) return null;
+  // 試遊で明示的に開始した時だけ、経験値加算前の対戦をこのタブ内に残す。
+  // 自動操作と中断は含めない。セーブ、通信、次回の勝敗には使わない。
+  const trials = craftTest.rivalTrials;
+  if (Array.isArray(trials) && !craftTest.auto) {
+    trials.push({ chapter, day, who, level: owner.growth?.level || 1, result: match.result,
+      failed: match.failed, runoff: !!match.runoff, health: cs.condition.health });
+  }
   let earned = 0;
   if (match.result === "win") {
     recordBattleWin(owner, who);

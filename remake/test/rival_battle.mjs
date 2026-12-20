@@ -14,19 +14,32 @@ const { temperatureBands } = await import("../js/craft/temperature-model.js");
 const atLevel = (level, chapter = 1) => ({ growth: { level }, chapter, flags: {} });
 const craft = (score) => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
 
-// 基準点: なるは本編の一台勝負の74。レベルに合わせて少しずつ上がる。知らない相手は null。
-assert.equal(M.rivalBaseline("naru", atLevel(5)), 74);
-assert.equal(M.rivalBaseline("naru", atLevel(1)), 69);
-assert.equal(M.rivalBaseline("naru", atLevel(20)), 92);
-assert.equal(M.rivalBaseline("dr_charcoal", atLevel(5)), 87);
+// 地図の一台勝負は、章の課題を考慮してはじめのレベルに連動。本編のなる戦は従来どおり。
+const { NARU_MATCH_BASELINE } = await import("../js/chapters/naru-match.js");
+assert.equal(NARU_MATCH_BASELINE.total, 74);
+assert.equal(M.rivalBaseline("naru", atLevel(1)), 88.55);
+assert.equal(M.rivalBaseline("naru", atLevel(10)), 93);
+assert.equal(M.rivalBaseline("naru", atLevel(20)), 93.5);
+assert.equal(M.rivalBaseline("dr_charcoal", atLevel(20, 2)), 86);
+assert.equal(M.rivalBaseline("steve", atLevel(30, 3)), 88);
+assert.equal(M.rivalBaseline("master_hookah", atLevel(40, 4)), 91);
+assert.equal(M.rivalBaseline("sheikh", atLevel(50, 5)), 92);
+for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
+  for (let chapter = 1; chapter <= 5; chapter++) {
+    const points = Array.from({ length: 99 }, (_, i) => M.rivalBaseline(who, atLevel(i + 1, chapter)));
+    assert(points[0] < points.at(-1) && points.at(-1) <= 94);
+    assert(points.slice(1).every((p, i) => p >= points[i] && p <= points[i] + (i < 8 ? .55 : .05) + 1e-9));
+  }
+}
 assert.equal(M.rivalBaseline("shisha_9000", atLevel(5)), null, "シーシャ9000は対象外");
 assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
 assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
 
 // 工程の記録だけでも、好みを判定できる常連の一票で決まる。
-assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "naru", atLevel(5)).result, "win");
-const close = M.judgeRivalBattle(craft(72), { craftQuality: 72 }, "naru", atLevel(5));
+assert.equal(M.judgeRivalBattle(craft(98), { craftQuality: 98 }, "naru", atLevel(5)).result, "win");
+const close = M.judgeRivalBattle({ ...craft(100), careHistory: [{ score: 74 }, { score: 74 }] },
+  { craftQuality: 100 }, "naru", atLevel(5));
 assert.deepEqual(close.counts, { hajime: 0, rival: 1, abstain: 2 });
 assert.equal(close.result, "lose");
 assert.equal(M.judgeRivalBattle(craft(60), { craftQuality: 60 }, "naru", atLevel(5)).result, "lose");
@@ -34,29 +47,44 @@ assert.equal(M.judgeRivalBattle({ failed: true }, null, "naru", atLevel(5)).resu
 assert.equal(M.judgeRivalBattle(null, null, "naru", atLevel(5)).result, "lose");
 assert.equal(M.judgeRivalBattle(craft(90), { craftQuality: 90 }, "nobody", atLevel(5)), null);
 
+// 第1章・盤なしでも、満点の工程と標準的な仕上がりで好みが中立な常連の票を取れる。
+const early = M.judgeRivalBattle({ ...craft(100), pull: { impression: { sweetness: 5 } } },
+  { craftQuality: 84, drawFeel: "普通" }, "naru", { ...atLevel(1), day: 8, weatherSeed: 1234 });
+assert.equal(early.score, 96.8);
+assert.deepEqual(early.counts, { hajime: 3, rival: 0, abstain: 0 });
+
 // 出来が同じでも常連の好みで結論が変わる。毎回同じ3人で、第三者が見送っても加票しない。
 {
   const { rivalPanel } = await import("../js/daily/rival-ballot.js");
   const { craftContext } = await import("../js/craft/context.js");
   assert.equal(craftContext({ practiceKind: "rival_battle" }).recipient, "常連の3人");
   assert.equal(craftContext({ practiceOrder: "naru_match" }).recipient, "スミさん");
-  const s = { ...atLevel(5), day: 8, weatherSeed: 1234 };
-  const run = (sweetness, drawFeel) => M.judgeRivalBattle({
-    ...craft(80), pull: { impression: { sweetness } },
-  }, { craftQuality: 80, drawFeel }, "naru", s);
-  const win = run(6, "軽い");
+  // 判定が「甘い香り・軽さ・一口目」の日の一口目は中立に固定する。
+  const s = { ...atLevel(5), day: 8, weatherSeed: 1240 };
+  assert.deepEqual(rivalPanel("naru", s).map(g => g.kind), ["sweet", "light", "first"]);
+  const base = M.rivalBaseline("naru", s);
+  const run = (sweetness, drawFeel, gap = 0) => M.judgeRivalBattle({
+    ...craft(base + gap), pull: { score: 82, impression: { sweetness } },
+  }, { craftQuality: base + gap, drawFeel }, "naru", s);
+  const win = run(6, "軽い", 4);
   assert.deepEqual(win.ballots.map(b => b.winner), ["hajime", "hajime", null]);
   assert.deepEqual(win.counts, { hajime: 2, rival: 0, abstain: 1 });
   assert.equal(win.result, "win");
+  assert.equal(run(6, "軽い").result, "win");
   assert.equal(run(1, "重い").result, "lose");
+  // 好みが極端に違っても出来の2点差で相手の票を見送りにできる。逆側にも同じ境界を適用。
+  assert.equal(run(0, "普通", 1).ballots[0].winner, "naru");
+  assert.equal(run(0, "普通", 2).ballots[0].winner, null);
+  assert.equal(run(6, "軽い", -1).ballots[1].winner, "hajime");
+  assert.equal(run(6, "軽い", -2).ballots[1].winner, null);
   // 1対0なら抽選なし。1対1と全員見送りは一度だけ決選し、個々の票と票数を変えない。
   const random = Math.random;
   try {
     for (const [roll, expected] of [[.4999, "win"], [.5, "lose"]]) {
       let draws = 0;
       Math.random = () => { draws++; return roll; };
-      for (const [sweet, hajime, rival, result] of [[6, 1, 0, "win"], [1, 0, 1, "lose"]]) {
-        const lead = run(sweet, "普通");
+      for (const [sweet, gap, hajime, rival, result] of [[6, 4, 1, 0, "win"], [1, 0, 0, 1, "lose"]]) {
+        const lead = run(sweet, "普通", gap);
         assert.deepEqual(lead.counts, { hajime, rival, abstain: 2 });
         assert.equal(lead.runoff, false);
         assert.equal(lead.result, result);
