@@ -102,6 +102,8 @@ await suite("dj-club", async check => {
     assert.equal(value.flags._club_yoru_first_done, true); assert.equal(value.met.yoru, true);
     assert.equal(value.flags._intro_yoru, true);
     assert.match(await page.locator(t("dj-club-menu")).innerText(), /クラブSEAM/);
+    // 1回の来店で1行動、その夜は何度でも（2026-12-19 オーナー・MGX04）
+    assert.match(await page.locator(t("dj-club-menu")).innerText(), /1行動で、今夜は何度でも回せる/);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /最初はSET 1から/);
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
     // 閉じたセットに開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
@@ -168,6 +170,7 @@ await suite("dj-club", async check => {
     assert.ok(talk.includes("針間ヨル"), JSON.stringify(talk));
     assert.equal((await get(page)).flags._club_yoru_a_talk, true);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /おかえり/);
+    assert.match(await page.locator(t("dj-club-menu")).innerText(), /今夜は何度でも回せる/, "One set played: the rest of the night is free");
     assert(!(await page.locator(t("dj-set-2")).isDisabled()), "SET 2 opens after SET 1");
     assert.match(await page.locator(t("dj-set-1")).innerText(), /自己ベスト A・84点 · 1回/);
 
@@ -178,8 +181,9 @@ await suite("dj-club", async check => {
     await returnToFlyers(page, replay);
     assert.equal((await get(page)).dj.sets[1].plays, 1);
 
+    // 一度でもセットを回し終えて帰ると、来店は1行動を使ったと返す（MGX04。時間を進めるのは呼び出し側の地図）
     await page.locator(t("dj-club-back")).click();
-    await page.waitForFunction(() => window.__djVisitDone === false);
+    await page.waitForFunction(() => window.__djVisitDone === true);
     value = await get(page);
     for (const key of ["day", "slot", "money", "stamina", "chapter", "phase"]) assert.deepEqual(value[key], before[key], key);
     // ヨルは店主で好感度の対象外（DJS13・#2750 の名簿）。初めて会っても♥は付かず、クラブの来店・SETも好感度を足さない。
@@ -248,7 +252,7 @@ await suite("dj-club", async check => {
       await returnToFlyers(page, again);
     }
     await page.locator(t("dj-club-back")).tap();
-    assert.equal(await page.evaluate(() => window.__djVisit), false);
+    assert.equal(await page.evaluate(() => window.__djVisit), true, "Sets played tonight use one action (MGX04)");
   }, { ...phone, viewport: { width: 320, height: 568 } });
 
   // 本編の入口（DJS11）: 夜の自由時間のカード → 東京の地図 → 地下の店 → 出会い → メニュー → 戻ると同じ自由時間のカード。

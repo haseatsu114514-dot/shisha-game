@@ -120,8 +120,8 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
     preview: "bg_tokyo_benten", noTime: true, desc: "池に浮かぶ小さなお堂。学んだことを火にして、心得の盤に灯す（時間は使わない）。" }),
   // 店名は入口で知る（DJS12）。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch3_tokyo_club", place: "club", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪",
-    charId: "yoru", unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる（時間は使わない）。",
-    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ（時間は使わない）。" }),
+    charId: "yoru", unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
+    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
   spot({ id: "ch3_tokyo_room", place: "room", label: "mukaiの奥の部屋", area: "店の奥", x: 45, y: 63, theme: "rest", glyph: "休",
     preview: "bg_mukai_shop", stamina: 55, desc: "寝泊まりしている部屋で休む。体力が大きく戻る。" }),
 ].map(entry => Object.freeze(Object.defineProperties({ ...entry, hasNew: () => spotHasNew(entry) }, entry.fee ? {
@@ -484,9 +484,10 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     return { used, exerted: false };
   }
   if (entry.place === "club") {
+    // 一度でもセットを回し終えて帰ると1行動（MGX04）。お金・体力は使わない
     const club = await import("../daily/dj-club.js");
-    await keepDailyHud(() => club.visitDjClub({ isCurrent: () => state === owner }));
-    return unused;
+    const used = await keepDailyHud(() => club.visitDjClub({ isCurrent: () => state === owner }));
+    return { used, exerted: false };
   }
   if (entry.place === "room") {
     // 地元からの電話がある回は、休む場面の代わりに電話を読む（休む場面の巡回は進めない。#3097 第2弾）

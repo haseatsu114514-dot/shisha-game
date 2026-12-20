@@ -88,10 +88,10 @@ export const TOKYO_SPOTS = Object.freeze([
   // 経験値の鍵は、第5章のほかの行き先と同じくこの行き先の id（第3章の東京の店とは分ける）。
   spot({ id: "ch5_tokyo_gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体", preview: "bg_choizap",
     stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
-  // クラブSEAM（DJ・時間は使わない）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
+  // クラブSEAM（DJ・セットを回し終えて帰ると1行動・MGX04）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch5_tokyo_club", charId: "yoru", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪", night: true,
-    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる（時間は使わない）。",
-    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ（時間は使わない）。" }),
+    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
+    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
   // 心得の盤の内省（SPEC 2.8）: 第3章と同じ池の弁天堂（IR26）。灯せる火種がある時だけ地図に出す（ch5-daily.js）。時間は使わない。
   spot({ id: "ch5_tokyo_shrine", reflect: "tokyo_shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
     preview: "bg_tokyo_benten", desc: "池に浮かぶ小さなお堂。学んだことを火にして、心得の盤に灯す（時間は使わない）。" }),
@@ -286,10 +286,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used: false, exerted: false };
   }
   if (spot.id === "ch5_tokyo_club") {
-    // DJ はミニゲームなので時間・お金・体力を使わない（daily/dj-club.js）。クラブの場面が HUD を外すので、戻ったら日常の HUD を戻す。
+    // DJ は一度でもセットを回し終えて帰ると1行動（MGX04）。お金・体力は使わない（daily/dj-club.js）。
+    // クラブの場面が HUD を外すので、戻ったら日常の HUD を戻す。
     const { visitDjClub } = await import("../daily/dj-club.js");
-    await keepDailyHud(() => visitDjClub({ isCurrent: () => state === owner }));
-    return { used: false, exerted: false };
+    const used = await keepDailyHud(() => visitDjClub({ isCurrent: () => state === owner }));
+    return { used, exerted: false };
   }
   if (spot.gym) {
     // 第3章の東京の サクッとジム と同じ手順（体力・魅力・初めて読んだ場面）。昼と夜で場面が違う。
