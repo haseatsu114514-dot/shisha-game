@@ -16,6 +16,10 @@ execFileSync("python3", [path.join(remake, "test/deploy_history.py")], { stdio: 
 const site = fs.mkdtempSync(path.join(os.tmpdir(), "stamp-deploy-"));
 // ミニゲームなどの試遊ページ（2026-11-11 オーナー「試遊リンクだと過去の仕様になってしまう」）。本編と同じ名札を付ける
 const TRIAL_PAGES = ["desert-ride.html", "camel-race.html", "axe-throw.html", "ichidai.html", "trpg-preview.html", "trpg-campaign-preview.html"];
+const GAME_STYLES = [
+  "camel-astra/style.css", "previews/sandboard-astra/style.css",
+  "previews/dj/style.css", "previews/rokuro/style.css",
+];
 const out = path.join(site, "remake");
 // フォントの ?v= は版ではなく中身のハッシュ（16桁の16進）。remake/sw.js はこの形の woff2 を素通しにする（#4610）
 const fontVersion = file => createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 16);
@@ -29,6 +33,7 @@ try {
   fs.copyFileSync(path.join(remake, "conversation-preview.html"), path.join(out, "conversation-preview.html"));
   fs.cpSync(path.join(remake, "css"), path.join(out, "css"), { recursive: true });
   fs.cpSync(path.join(remake, "fonts"), path.join(out, "fonts"), { recursive: true });
+  for (const file of GAME_STYLES) fs.cpSync(path.join(remake, file), path.join(out, file));
   const sharedFonts = path.join(site, "assets/fonts");
   fs.mkdirSync(sharedFonts, { recursive: true });
   fs.writeFileSync(path.join(sharedFonts, "DotGothic16-Regular.woff2"), "");
@@ -106,6 +111,15 @@ try {
   for (const weight of ["Medium", "Bold"]) {
     const preload = html.match(new RegExp(`href="fonts/Title-${weight}\\.woff2\\?v=([0-9a-f]+)"`))[1];
     assert(baseCss.includes(`url("../fonts/Title-${weight}.woff2?v=${preload}")`), `先読みと CSS の ${weight} は同じ URL（二重に読まない）`);
+  }
+
+  // ミニゲームでも本編と同じフォント URL を使い、画像やレイアウトの指定には触れない。
+  for (const file of GAME_STYLES) {
+    const source = fs.readFileSync(path.join(remake, file), "utf8");
+    const expected = source.replace(/([\w-]+\.woff2)/g, name =>
+      `${name}?v=${fontVersion(path.join(out, "fonts", name))}`);
+    assert.notEqual(expected, source, file);
+    assert.equal(fs.readFileSync(path.join(out, file), "utf8"), expected, file);
   }
 
   // 試遊ページ: 版の meta・CSS と起動スクリプトの ?v=。本体は page-boot.js が js-<版>/ から読む
