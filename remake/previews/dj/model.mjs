@@ -164,6 +164,12 @@ export const FOLLOW_FLOOR = { hit: .003, miss: -.008 };
 /** The crowd's mood from the floor meter: 0 帰りそう / 1 しらけ気味 / 2 様子見 / 3 ノってきた / 4 最高潮 (4 is also the +5 bonus line). */
 export const MOODS = Object.freeze(['帰りそう', 'しらけ気味', '様子見', 'ノってきた', '最高潮']);
 export const moodOf = floor => floor >= .8 ? 4 : floor >= .6 ? 3 : floor >= .4 ? 2 : floor >= .2 ? 1 : 0;
+const floorBonus = floor => floor >= .8 ? 5 : floor < .3 ? -5 : 0;
+/** 熱の表示だけが先に客の反応や加減点の境目を越える時は、切り上げない。 */
+export function floorPercent(floor) {
+  const percent = Math.round(floor * 100), rounded = percent / 100;
+  return moodOf(rounded) === moodOf(floor) && floorBonus(rounded) === floorBonus(floor) ? percent : percent - 1;
+}
 /** The ▶ timing bands, in beats either side of the entry line (#2456 §4: PERFECT ±½ beat, GOOD ±2, OK ±4 — 120 BPM: ±0.25 / 1 / 2 s).
  *  Past OK the ▶ is not taken. The main game's headphones (allowance, beats) widen every band a little. */
 export const ENTRY_BANDS = Object.freeze({ PERFECT: .5, GOOD: 2, OK: 4 });
@@ -358,11 +364,11 @@ export function scoreSet(m) {
   const tech = Math.round(technique * m.set.techMax / 100);
   const base = tech + selection;
   const fxBonus = t.filter(x => x.fx === 'PERFECT').length;
-  const bonus = m.floor >= .8 ? 5 : m.floor < .3 ? -5 : 0, scratchBonus = m.scratchBonus || 0;
+  const bonus = floorBonus(m.floor), scratchBonus = m.scratchBonus || 0;
   // Count only completed transitions.
   const challengeBonus = t.filter(x => x.pick === 'challenge' && x.grade === 'PERFECT').length * PERFECT_BONUS;
   const total = clamp(base + bonus + scratchBonus + challengeBonus + fxBonus, 0, 100);
-  return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: Math.round(m.floor * 100), set: m.set.name,
+  return { total, base, tech, selection, genreHits, inKey: keyMisses === 0, keyMisses, fxBonus, bonus, scratchBonus, challengeBonus, rank: rankFromScore(total), floor: floorPercent(m.floor), set: m.set.name,
     transitions: t.map(x => ({ from: x.from, to: x.to, fx: x.fx, grade: x.grade, parts: x.parts, total: x.total, rank: x.rank, pick: x.pick, combo: x.combo, fixes: x.fixes })) };
 }
 function finishTransition(m, now, view) {
@@ -411,7 +417,8 @@ export function updateSet(m, now) {
       if (progress >= 1 && (crossed || (overtime && !view.stuck))) finishTransition(m, now, view);
     }
   }
-  floorStep(m, quality(m, now), dt);
+  // 最後の曲が流れ続けても、熱は採点した瞬間で止める。
+  if (m.phase !== 'done') floorStep(m, quality(m, now), dt);
   view.mode = m.phase;
   return view;
 }

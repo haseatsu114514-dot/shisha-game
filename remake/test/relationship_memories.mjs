@@ -142,6 +142,7 @@ try {
     await read("ch1_tsumugi_first");
     const third = await read("ch1_tsumugi_third");
     await read("ch1_tsumugi_fourth", [1, 1]);
+    const earlier = relationships.relationshipReflectionLines().map(l => l.text);
     await read("ch1_tsumugi_fifth");
     await read("ch1_minto_first");
     await read("ch1_naru_first");
@@ -152,13 +153,14 @@ try {
     const four = relationships.relationshipReflectionLines();
     const night = await read("ch1_day7_last_night", [1, 0]);
     core.saveToSlot("suien_remake_slot2");
-    return { third, three, four, night, noBonus, saved: core.state.relationshipMemories.slice() };
+    return { third, earlier, three, four, night, noBonus, saved: core.state.relationshipMemories.slice() };
   });
   assert(mixed.third.some((t) => /約[5５]万/.test(t)), "SNS count not interpolated");
   assert(!mixed.third.some((t) => t.includes("{tsumugiFollowers}")));
   assert.equal(mixed.three.length, 5);
-  assert(mixed.three.some((t) => t.includes("見てきたものが混ざって")));
-  assert(!mixed.three.some((t) => t.includes("葉っぱがない日の猫も")), "Older memory repeated");
+  assert(mixed.three.some((t) => t.includes("俺のいるtonariの窓辺で")));
+  assert(mixed.earlier.some(t => t.includes("俺の手が何度も出てきた")));
+  assert(!mixed.three.some(t => t.includes("俺の手が何度も出てきた")), "Older memory repeated");
   assert(mixed.noBonus, "Mixed reflection changed state");
   assert.equal(mixed.four.length, 5);
   assert(!mixed.four.some((l) => l.text.includes("つむぎ")), "Fourth person retained over the newest three");

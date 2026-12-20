@@ -141,11 +141,48 @@
     "tsumugi": [
       {
         "speaker": "tsumugi",
-        "text": "……はじめさんが、いるなら。やってみたい、です"
+        "face": "surprise",
+        "text": "……ぶかちゅ"
       },
       {
         "speaker": "tsumugi",
-        "text": "入ります。…課題のない夜なら、呼んでください"
+        "face": "sad",
+        "text": "……噛みました。部活"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "serious",
+        "text": "入ります。……入れて、ください"
+      }
+    ],
+    "exchange_tsumugi": [
+      {
+        "speaker": "hajime",
+        "text": "ほんとに？ 大学の制作、忙しいんじゃ……"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "serious",
+        "text": "制作は、朝やります。……夜は、部活"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "mouthsmile",
+        "text": "はじめさんがいるなら、行きます"
+      },
+      {
+        "speaker": "hajime",
+        "text": "そっか。俺が誘ったから、気を遣ってくれたんだね"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "surprise",
+        "text": "……違くて。私、はじめさんが、いるから、その……"
+      },
+      {
+        "speaker": "tsumugi",
+        "face": "normal",
+        "text": "……なんでもないです。部活、いつですか"
       }
     ],
     "adam": [

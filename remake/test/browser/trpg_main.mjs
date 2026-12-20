@@ -5,6 +5,8 @@ import { rollTrpgCheck, startTrpgStory, turnToTrpgBook, revealTrpgSpot } from ".
 
 const book = name => JSON.parse(fs.readFileSync(new URL("../../../data/dialogue/" + name + ".json", import.meta.url), "utf8"));
 const ordinary = book("trpg_ordinary"), shark = book("trpg_shark");
+const club = book("trpg_club").branches;
+const tsumugiRecruitment = [...club.tsumugi, ...club.exchange_tsumugi];
 
 // 本をめくって選ぶ（TRP11）: 開いた本の見開きに1冊だけ出す。画面そのものは下へ送らず、開いている本の絵・題・押す所が、本の中に全部見えている。
 // 絵と顔を読み込むのは、開いた見開きのぶんだけ（以前は9冊ぶんを一度に描いていた）。
@@ -407,7 +409,20 @@ await suite("trpg-main", async run => {
     assert.equal(await button(page, "trpg-demo-meet-samechan").count(), 0);
     for (const id of ["hiyori", "adam", "tsumugi"]) {
       await hit(page, "trpg-demo-meet-" + id); await hit(page, "trpg-recruit-invite");
-      await hit(page, "trpg-recruit-next"); await hit(page, "trpg-recruit-next");
+      for (const line of id === "tsumugi" ? tsumugiRecruitment : club[id]) {
+        assert.equal(await button(page, "trpg-recruit-line").textContent(), line.text);
+        if (id === "tsumugi") {
+          assert.equal(await page.locator(".trpg-club-conversation small").textContent(), line.speaker === "hajime" ? "はじめ" : "つむぎ");
+          if (line.face) {
+            const portrait = page.locator(".trpg-club-portrait img");
+            await portrait.evaluate(img => img.decode());
+            assert((await portrait.getAttribute("src")).endsWith("/chr_tsumugi_" + line.face + ".webp"));
+          }
+          assert(!await page.evaluate(() => __trpgCampaignPreview.snapshot().trpg.club.members.tsumugi));
+          await assertFits(page, ".trpg-club-dialog button");
+        }
+        await hit(page, "trpg-recruit-next");
+      }
     }
     const joined = await page.evaluate(() => __trpgCampaignPreview.snapshot());
     assert.equal(Object.keys(joined.trpg.club.members).length, 4); assert.equal(joined.slot, 1); assert.equal(joined.money, 3000);
@@ -510,7 +525,22 @@ await suite("trpg-main", async run => {
           visitChar(id).then(() => { window.__visit = true; });
         }
       }, id);
-      await hit(page, "trpg-recruit-invite"); await hit(page, "trpg-recruit-next"); await hit(page, "trpg-recruit-next");
+      if (id === "tsumugi") {
+        await button(page, "trpg-recruit-invite").waitFor();
+        await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = false; });
+        await hit(page, "trpg-recruit-invite");
+        for (const [index, line] of tsumugiRecruitment.entries()) {
+          await page.waitForFunction(text => document.querySelector('[data-test="vt-text"]')?.textContent.replace(/\s/g, "") === text,
+            line.text.replace(/\s/g, ""));
+          assert.equal(await page.locator(".vt-name b").textContent(), line.speaker === "hajime" ? "はじめ" : "つむぎ");
+          assert(!await page.evaluate(() => __remake.state.trpg.club.members.tsumugi), "入部するのは最後の返事を読んでから");
+          if (index === 0) await page.waitForTimeout(360); // VN開始直後の連打防止
+          await hit(page, "vt-a");
+        }
+        await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });
+      } else {
+        await hit(page, "trpg-recruit-invite"); await hit(page, "trpg-recruit-next"); await hit(page, "trpg-recruit-next");
+      }
       await page.waitForFunction(() => __visit);
     }
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.save(); core.load(); });
@@ -539,6 +569,21 @@ await suite("trpg-main", async run => {
     await page.waitForFunction(() => __recruit === false);
     assert.equal(await page.locator(".trpg-club-dialog").count(), 0); assert.deepEqual((await snapshot(page)).trpg.club.members, {});
   });
+  await check("tsumugi-recruitment-interrupted-during-vn", async page => {
+    await prepare(page);
+    await page.evaluate(async () => {
+      const { maybeRecruitTrpgMember } = await import("./js/daily/trpg.js");
+      delete __remake.state.trpg.club.members.tsumugi;
+      __remake.state.flags._intro_tsumugi = true;
+      window.__recruit = null; maybeRecruitTrpgMember("tsumugi").then(result => { window.__recruit = result; });
+    });
+    await hit(page, "trpg-recruit-invite");
+    await button(page, "vt-text").filter({ hasText: tsumugiRecruitment[0].text }).waitFor();
+    assert.equal(await page.locator(".trpg-club-dialog").count(), 0);
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    await page.waitForFunction(() => __recruit === false);
+    assert(!(await snapshot(page)).trpg.club.members.tsumugi);
+  }, compact);
   for (const [label, id, options] of [
     ["ordinary-pc", "ordinary-cup", desktop],
     ["shark-touch", "shark-last-order", phone],

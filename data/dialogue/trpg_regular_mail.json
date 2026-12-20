@@ -88,6 +88,34 @@
       }
     }
   ],
+  "pictureBook": {
+    "pages": [
+      {
+        "image": "../../img/ui/trpg/picturebook/regular-mail/fountain.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/fountain-portrait.webp",
+        "alt": "夕暮れの広場。噴水の向こうに、丘の上の城が見える",
+        "text": "いばらの城に夕闇が降りる。広場には、噴水の音だけが響いていた。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/02-portrait.webp",
+        "alt": "香りの小瓶が並ぶ店先で、煙屋が鞄に草花をしまっている",
+        "text": "旅の煙屋が店先で荷物をまとめていると、石畳を打つ足音がした。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/regular-mail/attendant.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/attendant-portrait.webp",
+        "alt": "黒い服にいばらの葉をつけた従者ローランが、城のほうから駆けてくる",
+        "text": "従者ローランが駆けてくる。黒い服に、いばらの葉を何枚もつけたまま。"
+      },
+      {
+        "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
+        "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
+        "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
+        "text": "姫の寝息に合わせて、枕もとの薔薇の花びらが一枚、かすかに揺れた。"
+      }
+    ]
+  },
   "intro": "trpg_regular_mail_intro",
   "listen": "trpg_regular_mail_listen",
   "checks": {
@@ -244,42 +272,42 @@
       "label": "いばらの門",
       "short": "門",
       "x": 14,
-      "y": 72
+      "y": 66
     },
     {
       "id": "hall",
       "label": "宴の広間",
       "short": "広間",
-      "x": 40,
+      "x": 42,
       "y": 56
     },
     {
       "id": "tower",
       "label": "塔の糸車",
       "short": "糸車",
-      "x": 24,
-      "y": 18
+      "x": 23,
+      "y": 24
     },
     {
       "id": "garden",
       "label": "薔薇の庭",
       "short": "庭",
-      "x": 82,
-      "y": 74
+      "x": 75,
+      "y": 76
     },
     {
       "id": "kitchen",
       "label": "城の厨房",
       "short": "厨房",
-      "x": 62,
-      "y": 44
+      "x": 68,
+      "y": 51
     },
     {
       "id": "bedroom",
       "label": "姫の寝室",
       "short": "寝室",
-      "x": 72,
-      "y": 20
+      "x": 86,
+      "y": 22
     }
   ],
   "consult": {
@@ -663,7 +691,18 @@
     "number": "R2",
     "genre": "おとぎ話ファンタジー",
     "tagline": "サイと常連が、いばらの城で眠る姫に目覚めの香りを届ける。",
-    "backdrop": "radial-gradient(circle at 70% 18%, rgba(242, 214, 222, .5), transparent 34%), linear-gradient(170deg, #3a2b3f 0%, #5d3f55 46%, #2c3a33 100%)",
+    "image": "../../img/backgrounds/trpg_thorn-princess_room.webp",
+    "choiceArt": {
+      "src": "../../img/ui/trpg/choices-thorn-princess.webp",
+      "rowCount": 5,
+      "rows": {
+        "aroma": 0,
+        "place": 1,
+        "call": 2,
+        "tactic": 3,
+        "hypotheses": 4
+      }
+    },
     "sceneAlt": "いばらに囲まれた夕暮れの城。いばらの門、宴の広間、塔の糸車、薔薇の庭、城の厨房、姫の寝室。",
     "location": "いばらの城 / 夕暮れの城下",
     "atmosphere": "夕暮れの城。いばらのすき間から、薔薇の香り。",
@@ -3042,7 +3081,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "姫、起きてくれてよかったです。城の人たちの、その後も気になりますね"
+          "text": "明日の朝、あの城の人たちは、どうしてるんでしょうね"
         },
         {
           "speaker": "sai",

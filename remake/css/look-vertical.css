@@ -16,7 +16,7 @@
   --title-filigree: center / contain no-repeat url("../img/ui/title/filigree.svg");
   --vt-halftone: radial-gradient(#11071f77 1.45px, transparent 1.7px) 0 0 / 5px 5px;
   --vt-smoke-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath fill='%23ffe477' stroke='none' d='M9 33C-3 13 27 17 16 2C35 15 3 18 9 33ZM16 29C11 19 29 17 24 9C36 21 14 19 16 29Z'/%3E%3C/svg%3E");
-  --vt-dialogue-weight: 600; --vt-width: min(100vw, calc(100dvh * 39 / 66));
+  --vt-dialogue-weight: 700; --vt-width: min(100vw, calc(100dvh * 39 / 66));
 }
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
@@ -298,6 +298,12 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-name { display: flex; align-items: baseline; gap: var(--u); min-height: calc(3 * var(--u)); margin: 0 calc(0.4 * var(--u)) calc(0.8 * var(--u)) calc(0.8 * var(--u)); text-shadow: 0 calc(0.2 * var(--u)) var(--u) #000, 0 0 calc(0.4 * var(--u)) #000; }
 .vt-name[hidden] { display: flex; visibility: hidden; }
 .vt-name b { font-family: var(--mincho); font-size: calc(2.6 * var(--u)); letter-spacing: 0.1em; line-height: 1.2; white-space: nowrap; }
+/* 会話の場所と話者は明朝のまま、明るい背景でも横線が途切れないようにする。 */
+.vt-shell[data-scene="vn"] :is(.vt-where, .vt-name) b {
+  font-family: "Suien Name", var(--gothic);
+  font-weight: 700;
+  -webkit-text-stroke: .02em currentColor;
+}
 .vt-name::after { content: ""; flex: 1; height: calc(0.1 * var(--u)); align-self: center; background: linear-gradient(90deg, var(--acc), transparent); opacity: 0.8; }
 .vt-name.thought b { font-size: calc(2.1 * var(--u)); color: #e3dbf5; }
 .vt-name.thought .vt-ic { align-self: center; color: #cfc3ea; }
@@ -1500,6 +1506,12 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-cv[data-char="hajime"] .vt-cv-window { background: #9d8251; }
 .vt-cv[data-char="naru"] .vt-cv-window { background: #ab790a; }
 .vt-cv[data-char="minto"] .vt-cv-window { background: #309574; }
+/* つむぎは髪の左に薔薇、右に線画と花びらを残す。赤い袖と重なる紙面は青灰色に。 */
+.vt-cv[data-char="tsumugi"] .vt-cv-window { background: #b9cad1; }
+.vt-cv[data-char="tsumugi"] .vt-cv-bg {
+  object-position: 44% 22%; filter: grayscale(.2) contrast(1.1); opacity: .91;
+}
+.vt-cv[data-char="tsumugi"] .vt-cv-veil { opacity: .24; }
 .vt-cv-screen {
   background: var(--ink);
   top: calc(var(--band-top) - 5.5 * var(--u));

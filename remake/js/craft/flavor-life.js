@@ -212,15 +212,27 @@ export function leafDamageForSwap(cs, rise, flavorById = DB.flavorById) {
   return (1 + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
 }
 
+// 読み上げと加点の両方で、半葉を0.5枚として数える。hp は残り枠数。
+function leafAmounts(leaf) {
+  const sizes = leafSizesOf(leaf);
+  const stages = leafStageIndexes(leaf);
+  const red = sizes.reduce((sum, size, i) => sum + (stages[i] === 0 ? size : 0), 0);
+  const startCount = Number.isFinite(leaf?.startCount) && leaf.startCount > 0
+    ? leaf.startCount : sizes.reduce((sum, s) => sum + s, 0);
+  return { red, startCount };
+}
+
+export function flavorLeafDescription(leaf) {
+  const { red, startCount } = leafAmounts(leaf);
+  const burn = leaf?.burn;
+  return `フレーバー：赤い葉が残り${red}/${startCount}枚${burn ? `、使用中の葉は${burn === 1 ? "茶色" : "黒い焦げ"}` : ""}`;
+}
+
 /** 残った赤い葉の数（半葉は0.5）と、葉を守った加点。開始枚数で割るので、5枚開始のとき従来値と一致する。
  * 吸い出しを終えていない・失敗した・チュートリアルの一台は 0。 */
 export function leafKeepBonus(cs) {
   if (!cs?.leaf || !cs.pullDone || cs.failed || cs.mode === "tutorial") return { red: 0, bonus: 0 };
-  const sizes = leafSizesOf(cs.leaf);
-  const stages = leafStageIndexes(cs.leaf);
-  const red = sizes.reduce((sum, size, i) => sum + (stages[i] === 0 ? size : 0), 0);
-  const startCount = Number.isFinite(cs.leaf.startCount) && cs.leaf.startCount > 0
-    ? cs.leaf.startCount : sizes.reduce((sum, s) => sum + s, 0);
+  const { red, startCount } = leafAmounts(cs.leaf);
   const bonus = startCount > 0 ? red * (LEAF_KEEP_BONUS.perRedLeaf * LEAF_MAX) / startCount : 0;
   return { red, bonus };
 }

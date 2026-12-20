@@ -3,7 +3,7 @@ import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
@@ -1233,7 +1233,8 @@ function render() {
     wave($('wave-' + key), id, grid, correcting);
   }
   put('mix-value', `A ${Math.round((1 - m.mix) * 100)} / B ${Math.round(m.mix * 100)}%`);
-  const heat = m.floor.toFixed(3); if (heat !== shown.heat) { shown.heat = heat; $('floor-fill').style.setProperty('--f', heat); put('floor-value', String(Math.round(m.floor * 100))); }
+  setVar($('floor-fill'), '--f', m.floor.toFixed(3));
+  put('floor-value', String(floorPercent(m.floor)));
   showMood(m);
   put('set-progress', `${m.phase === 'done' ? m.count : Math.min(m.count, m.transitions.length + 1 + (m.phase === 'mix' ? 1 : 0))} / ${m.count}`);
   put('set-next', cue ? `NEXT ▶ ${cue.to ? 'B' : 'A'}` : m.phase === 'select' ? '選曲' : m.phase === 'done' ? 'LAST TRACK' : '');

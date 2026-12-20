@@ -40,7 +40,7 @@ import { temperatureAfterSteam, rollSteamVariation } from "./conditions.js";
 import { steamEnvironment, steamForecastProfile } from "./steam-climate.js";
 import { screenBlast } from "./blast.js";
 import { artImg } from "./art.js";
-import { LEAF_MAX, flavorLeafStages, ensureFlavorLife } from "./flavor-life.js";
+import { LEAF_MAX, flavorLeafStages, flavorLeafDescription, ensureFlavorLife } from "./flavor-life.js";
 import { buildCraftProgress } from "./progress.js";
 import { warmCraftAssets } from "./readiness.js";
 import { prepareBenchEntry, craftStylesReady } from "./loading.js";
@@ -698,7 +698,7 @@ function buildLeafIcon() {
     root.dataset.hp = String(hp);
     root.dataset.burn = String(burn);
     flavorLeafStages(leaf).forEach((stage, i) => { leaves[i].dataset.stage = stage; });
-    const description = `フレーバー：赤い葉が残り${hp}/${LEAF_MAX}枚${burn ? `、使用中の葉は${burn === 1 ? "茶色" : "黒い焦げ"}` : ""}`;
+    const description = flavorLeafDescription(leaf);
     root.setAttribute("aria-label", description);
     root.title = description;
     if (hit) { root.classList.remove("hit"); void root.offsetWidth; root.classList.add("hit"); }
