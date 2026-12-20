@@ -353,8 +353,8 @@
         "quality": "range",
         "low_label": "青い葉の香り",
         "middle_label": "甘い香りと清涼感",
-        "warm_label": "すっと抜ける甘み",
-        "high_label": "鼻に抜ける鋭い刺激",
+        "warm_label": "澄んだ甘み",
+        "high_label": "鋭い刺激",
         "low": {
           "sweetness": 3.4,
           "cooling": 5,

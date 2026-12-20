@@ -156,6 +156,8 @@ for (const flavor of flavors) {
   }
 }
 const expertMint = forecastExpression(mint.cs, { precision: 1 });
+assert.equal(expertMint.highLabel, `${sweetMint.label}→${mint.high.label}`);
+assert.equal(forecastExpression({ mix: { peach: 11, mint: 1 } }).highLabel, ends("peach").high.label);
 const coolingForecast = expertMint.axes.find(axis => axis.key === "cooling");
 assert(coolingForecast.high - coolingForecast.low >= mint.high.values.cooling - mint.low.values.cooling,
   "mastery narrows uncertainty but must preserve real differences between low and high heat");

@@ -60,10 +60,13 @@ function strengthLabel(values) {
   return candidates[0][0] >= 4 ? candidates[0][1] : "穏やかな香り";
 }
 
+// 半々のときは先に入れた銘柄で決めず、配合全体の印象を返す。
+function dominantExpression(entries) {
+  return expressionOf(entries.find(entry => entry.weight > .5)?.flavor);
+}
+
 function profileLabel(entries, position, values) {
-  // 半々のときは先に入れた銘柄で決めず、配合全体の印象を返す。
-  const dominant = entries.find(entry => entry.weight > .5);
-  const expression = expressionOf(dominant?.flavor);
+  const expression = dominantExpression(entries);
   if (expression) {
     const label = position < .35 ? expression.low_label
       : position <= .65 ? expression.middle_label
@@ -134,10 +137,14 @@ export function mixExpression(cs, temp, { catalog = DB.flavorById } = {}) {
 
 /** 予測精度は見積もりの誤差を狭める。適温帯の低め〜高めで生まれる味の幅は残す。 */
 export function forecastExpression(cs, { precision = 0, catalog = DB.flavorById } = {}) {
-  const selected = entriesOf(cs, catalog).length > 0;
+  const entries = entriesOf(cs, catalog);
+  const selected = entries.length > 0;
   const bands = temperatureBands(cs, catalog);
   const samples = [0, .25, .5, .75, 1].map(position => mixExpression(cs,
     position === 1 ? bands.ideal[1] : bands.ideal[0] + (bands.ideal[1] - bands.ideal[0]) * position, { catalog }));
+  // 「高め」の予告には、上端までに味が切り替わる葉の両方の表情を載せる。
+  const highLabel = dominantExpression(entries)?.warm
+    ? `${samples.at(-2).label}→${samples.at(-1).label}` : samples.at(-1).label;
   const margin = .25 + 1.25 * (1 - clamp(precision, 0, 1));
   return {
     selected,
@@ -147,7 +154,7 @@ export function forecastExpression(cs, { precision = 0, catalog = DB.flavorById 
       high: selected ? Math.ceil(clamp(Math.max(...samples.map(s => s.values[axis.key])) + margin) * 10) / 10 : 0,
     })),
     lowLabel: selected ? samples[0].label : "",
-    highLabel: selected ? samples.at(-1).label : "",
+    highLabel: selected ? highLabel : "",
     note: selected ? "適温に仕上げた場合の目安" : "葉を選ぶと仕上がりの目安を表示",
     expressive: samples[0].expressive,
   };

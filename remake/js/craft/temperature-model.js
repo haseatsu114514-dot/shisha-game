@@ -724,10 +724,10 @@ export function flavorThermalGuide(flavor) {
   const t = Number(flavor.heat_tolerance) || 1.0;
   const preference = heatPreference(t);
   const tempBandLabel = preference === "高温"
-    ? `高温向き（${t.toFixed(2)}倍）：しっかり熱を入れると香りが立つ`
+    ? `高温向き（耐熱 ${t.toFixed(2)}）：しっかり熱を入れると香りが立つ`
     : preference === "低温"
-      ? `低温向き（${t.toFixed(2)}倍）：穏やかな熱で香りを引き出す`
-      : `中温向き（${t.toFixed(2)}倍）：まずは中ほどの熱を目安にする`;
+      ? `低温・繊細（耐熱 ${t.toFixed(2)}）：穏やかな熱で香りを引き出す`
+      : `標準温度帯（耐熱 ${t.toFixed(2)}）：まずは中ほどの熱を目安にする`;
   const widthLabel = maker.widthFactor >= 1.20
     ? `非常に広め（×${maker.widthFactor.toFixed(2)}・初心者向け・適温に収めやすい）`
     : maker.widthFactor >= 1.10
