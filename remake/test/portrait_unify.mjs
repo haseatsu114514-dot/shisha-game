@@ -22,9 +22,12 @@ const newFaces = character => manifest.portraitVariants?.new?.[character]?.faces
 const facesFor = (style, character) =>
   style === "classic" ? characters[character] : characters[character].filter(face => newFaces(character).includes(face));
 // 画風ごとの置き場所まで照合する（同じファイル名の別の画風を取り違えない）
-const artStem = character => ({ uezono: "maezono", sensu: "sui" })[character] || character;
-const expectedSrc = (style, character, face) =>
-  `/${style === "new" ? "character_variants/new/handdrawn" : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
+const artStem = character => ({ uezono: "maezono", sensu: "sui", kuraudo: "rei" })[character] || character;
+const expectedSrc = (style, character, face) => {
+  // つむぎは採用済みの新版 v7 を直接使う（build_manifest.py の handdrawn_portraits）。
+  const latest = character === "tsumugi" ? "character_variants/new" : "character_variants/new/handdrawn";
+  return `/${style === "new" ? latest : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
+};
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
