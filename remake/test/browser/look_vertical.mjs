@@ -5969,6 +5969,29 @@ await suite(suiteName, async (runCheck) => {
     await assertPadHome(page, "chapter 5 map");
   }, { ...TALL, pageEntry: entry });
 
+  // 本編の縦専用描画で再訪する。第5章の行き先に座標が欠けるとドバイ全体が横長の絵に戻ってしまう。
+  for (const [region, file, spots] of [
+    ["home", /\/bg_osu_map_tall_station_(?:overcast_|rain_)?day\.webp/, ["ch5_to_tokyo"]],
+    ["dubai", /\/bg_dubai_map_tall_day\.webp/, ["ch5_dubai_sheikh", "ch5_dubai_guest", "ch5_dubai_home"]],
+  ]) {
+    await check(`chapter-five-${region}-square-map`, async (page) => {
+      await seedChapterFive(page);
+      await arm(page);
+      await page.evaluate(async region => {
+        const { state } = await import("./js/core/state.js");
+        if (region === "dubai") Object.assign(state.flags, { _ch2_region: region, _ch5_dubai_flights: 1, _ch5_dubai_guest: true });
+        (await import("./js/chapters/ch1.js")).setupHooks();
+        void (await import("./js/chapters/ch5-daily.js")).runChapterFiveDaily({});
+      }, region);
+      await waitScene(page, "map");
+      const map = page.locator(`.vt-map[data-region="${region}"]`);
+      const image = map.locator(".vt-map-img");
+      await image.evaluate(img => img.decode());
+      assert.match(await image.getAttribute("src"), file);
+      for (const spot of spots) await map.locator(`.vt-pin[data-spot="${spot}"]`).waitFor({ state: "attached" });
+    }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+  }
+
   await check("standing-portrait-is-speaker-only-and-centered", async (page) => {
     // 縦の会話では、今話している人の立ち絵だけを中央に出す（2026-11-29 オーナー「話者だけ出して」「センタリングを」）。
     // 大きさは 1.18 倍基準＋spriteScale のずれの約6割。はじめ・地の文では本編と同じく直前の相手を残す。
