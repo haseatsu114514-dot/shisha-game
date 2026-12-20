@@ -7,7 +7,7 @@ import { el, sleep } from "../core/util.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
 import { RAMUNE } from "../core/ramune.js";
-import { TOOL_SKINS } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { HIDANE_NAME } from "../core/growth-board-data.js";
 import { vnTest } from "../vn/engine.js";
@@ -80,6 +80,7 @@ function prizeCard(prize, short = false) {
   const first = prize.firstB;
   const ramune = RAMUNE[prize.firstSRamune];
   const skin = TOOL_SKINS[prize.aSkin];
+  const tip = MOUTHPIECES[prize.bMouthpiece];
   const dupe = isDupe(prize);
   const card = el(`div.kuji-card.rank-${prize.rank}${short ? ".kuji-short" : ""}`, [
     ...(short ? [el("div.kj-ball", { "aria-hidden": "true" })] : prize.rank === "S" ? [el("div.kj-banner", { "aria-hidden": "true", text: "大当たり" })] : []),
@@ -100,6 +101,13 @@ function prizeCard(prize, short = false) {
         short ? null : el("span", { html: hosePreview(skin) }),
         short ? `限定色「${skin.name}」` : el("div", [
           el("b", { text: `限定色「${skin.name}」獲得` }),
+          el("div", { text: "持ち物で着せ替え" }),
+        ]),
+      ]) : null,
+      tip ? el("div.kuji-hidane.kuji-mouthpiece-reward", { "aria-label": `マウスピース「${tip.name}」` }, [
+        el("img", { src: tip.image, alt: "" }),
+        short ? el("div", [el("div.kuji-mouthpiece-label", { text: "マウスピース" }), tip.name]) : el("div", [
+          el("b", { text: `マウスピース「${tip.name}」` }),
           el("div", { text: "持ち物で着せ替え" }),
         ]),
       ]) : null,

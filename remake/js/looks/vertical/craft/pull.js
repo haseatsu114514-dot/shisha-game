@@ -5,6 +5,7 @@ import { DB } from "../../../core/data.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
 import { portraitHose } from "./hose.js";
+import { mountMouthpiece } from "./mouthpiece.js";
 import { heldTongFinish } from "./heat-tongs.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
@@ -112,6 +113,7 @@ export const pullView = {
       portrait("rest", "craft-pull-hajime-exhale"),
       portrait("stand", "craft-coal-hajime"),
     ]);
+    const unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"));
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
@@ -291,6 +293,7 @@ export const pullView = {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
         lights?.dispose();
+        unmountMouthpiece?.();
         clearAlertTimers();
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);

@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { TOOL_SKINS, ownsSkin, equippedSkin } from "../js/core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, ownsSkin, equippedSkin } from "../js/core/tool-skins.js";
 
 const read = file => readFile(new URL(file, import.meta.url), "utf8");
 // The fixture shares one classic script scope. Keep the declarations and omit module-only export lists.
@@ -582,6 +582,10 @@ try {
     const cards = await run("K.batchResults()");
     assert.equal(cards.length, count);
     checkSkins("g1000", bought.state, cards, [1, 2]);
+    for (const [i, id] of grades.g1000.bMouthpieces.entries()) {
+      assert.equal(ownsSkin(bought.state, id), 6 + i < count);
+      assert.deepEqual(cards.map(text => text.includes(MOUTHPIECES[id].name)), cards.map((_, at) => at === 6 + i));
+    }
     assert.equal(cards.filter(t => t.includes("火種 +1") && t.includes("経験値 +20")).length, count === 10 ? 1 : 0);
     if (count === 10) {
       assert.equal(bought.state.growth.hidane.any, 1, "B賞4つでも火種は1つ");

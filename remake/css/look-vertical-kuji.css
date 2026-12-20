@@ -623,6 +623,24 @@
 .vt-sheet-pane :is(.s-kuji-lineup-art, .s-kj-art-fan) > :last-child:not(:only-child) { transform: rotate(10deg) translateY(4%); }
 .vt-sheet-pane :is(.s-kuji-lineup-art, .s-kj-art-fan) > * + * { margin-left: calc(-.14 * var(--kh)); }
 .vt-sheet-pane :is(.s-kuji-lineup-art, .s-kj-art-fan) > :nth-child(2):not(:last-child) { z-index: 1; transform: translateY(-4%); }
+.vt-sheet-pane .s-kuji-lineup-art > .s-kuji-mouthpiece-offer:last-child {
+  display: flex;
+  flex-flow: row;
+  align-items: center;
+  height: 94%;
+  gap: .22em;
+  margin: 0 .65em 0 .1em;
+  color: #fff49b;
+  font-weight: 900;
+  transform: none;
+}
+.vt-sheet-pane .s-kuji-mouthpiece-art {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  transform: rotate(18deg);
+  filter: drop-shadow(0 0 2px #acf2ffb0);
+}
 
 /* 回数選択とお会計。短い画面や旧箱の注記があるときも下端から押せる。 */
 .vt-sheet-pane .s-kuji-actions {
@@ -859,7 +877,7 @@
   background: #4b3663;
   color: #f8e7ff;
 }
-.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skins, .s-kuji-first-b) {
+.vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skins, .s-kuji-mouthpieces, .s-kuji-first-b) {
   display: grid;
   grid-template-columns: 2.1em max-content 1fr;
   align-items: center;
@@ -880,6 +898,27 @@
 }
 .vt-sheet-pane .s-kuji-skins { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .5em; }
 .vt-sheet-pane .s-kuji-skins > :first-child { grid-column: 1 / -1; }
+.vt-sheet-pane .s-kuji-mouthpieces {
+  display: flex;
+  flex-flow: row wrap;
+  padding: .5em;
+  border-color: var(--kr-light);
+  background: linear-gradient(120deg, #192e70, #191835);
+}
+.vt-sheet-pane .s-kuji-mouthpieces > :first-child { flex-basis: 100%; }
+.vt-sheet-pane .s-kuji-mouthpieces .s-kuji-skin {
+  flex: 1 0 30%;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: .14em;
+  padding: .26em .08em;
+}
+.vt-sheet-pane .s-kuji-mouthpieces .s-kuji-mouthpiece-art { height: 3.85em; }
+.vt-sheet-pane .s-kuji-mouthpieces .s-kuji-skin-copy > :last-child {
+  font-weight: 700;
+  font-size: var(--kb-mini);
+}
 .vt-sheet-pane .s-kuji-skin {
   display: grid;
   grid-template-columns: 1fr max-content;

@@ -1,27 +1,3 @@
-// #5858 / comparison build. Same phone artwork coordinates as pull.js (798 × 1200).
-// Only invoked when the page is opened with ?mouthpiece=1 through 20.
-const skins = [
-  "01-lagoon.png",
-  "02-soda.png",
-  "03-citron.png",
-  "04-mirage.png",
-  "05-taffy.png",
-  "06-knurl.png",
-  "07-cryo.png",
-  "08-turbine.png",
-  "09-torque.png",
-  "10-spectrum.png",
-  "11-seigaiha.png",
-  "12-bamboo.png",
-  "13-maple.png",
-  "14-kintsugi.png",
-  "15-raden.png",
-  "16-peacock.png",
-  "17-snowbloom.png",
-  "18-regalia.png",
-  "19-papillon.png",
-  "20-eclipse.png"
-];
 // All anchors are measured on the original illustration (798 x 1200).
 const poses = {
   hold: { joint:[467.45,393.70], tip:[440.50,351.20], width:44.8, rise:0 },
@@ -144,93 +120,80 @@ function drawAccessory(g, color, geometry, hold) {
   g.restore();
 }
 
-// Combine the two layers at illustration coordinates. The browser then paints a
-// single surface per pose at the device scale, avoiding independent minification.
-function createPose(pic, name) {
+// Mount one illustration and its tip together at device resolution. The pose itself
+// switches visibility, including the hose above the canvas. No drawing in the timing loop.
+function preparePose(pic, name, tip, skin) {
   const hold = name === "hold";
   const geom = mountGeometry(poses[name]);
-  const {point, length} = geom;
-  const img = pic.querySelector("img."+name);
-  const plate = makeCanvas(1,1);
-  plate.className = "mouthpiece "+name;
-  plate.setAttribute("aria-hidden","true");
-  Object.assign(plate.style,{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"});
-  pic.append(plate);
+  const { point, length } = geom;
+  const img = pic.querySelector("." + name + " > img");
+  const plate = makeCanvas(1, 1);
+  plate.dataset.mouthpiece = skin.id;
+  plate.setAttribute("aria-hidden", "true");
   const mask = new Path2D();
-  mask.rect(0,0,798,1200);
+  mask.rect(0, 0, 798, 1200);
   const top = hold ? 10 : -7;
   const extent = hold ? 14 : 16;
-  mask.moveTo(...point(-extent,top));
-  mask.lineTo(...point(extent,top));
-  mask.lineTo(...point(extent,length+3));
-  mask.lineTo(...point(-extent,length+3));
+  mask.moveTo(...point(-extent, top));
+  mask.lineTo(...point(extent, top));
+  mask.lineTo(...point(extent, length + 3));
+  mask.lineTo(...point(-extent, length + 3));
   mask.closePath();
-  let overlay;
+
   const cx = poses[name].joint[0] - 72, cy = poses[name].joint[1] - 72;
-  // A separate high resolution detail can be sampled without scaling up the phone render.
-  plate.drawPose = g => {
-    g.save();
-    g.imageSmoothingQuality="high";
-    if (overlay) g.clip(mask,"evenodd");
-    g.drawImage(img,0,0);
-    g.restore();
-    if (overlay) g.drawImage(overlay,cx,cy,144,144);
-  };
-  function repaint() {
-    if (!overlay || !pic.isConnected) return;
-    const bounds = pic.getBoundingClientRect();
-    if (!bounds.width) return;
-    plate.width = Math.round(bounds.width*devicePixelRatio);
-    plate.height = Math.round(bounds.height*devicePixelRatio);
+  const overlay = makeCanvas(864, 864);
+  const ink = overlay.getContext("2d");
+  ink.scale(6, 6);
+  ink.translate(-cx, -cy);
+  ink.imageSmoothingQuality = "high";
+  drawAccessory(ink, coloredTip(tip, geom, hold), geom, hold);
+  return (width, height) => {
+    if (plate.width === width && plate.height === height) return;
+    plate.width = width;
+    plate.height = height;
     const g = plate.getContext("2d");
-    g.scale(plate.width/798,plate.height/1200);
-    g.imageSmoothingQuality="high";
-    plate.drawPose(g);
-    img.style.opacity = "0";
-  }
-  const observer = new ResizeObserver(repaint);
-  observer.observe(pic);
-  return async (tip, id) => {
-    await img.decode();
-    if (!tip) {
-      img.style.opacity = "";
-      plate.width = 1;
-      overlay = null;
-    } else {
-      overlay = makeCanvas(864,864);
-      const g = overlay.getContext("2d");
-      g.scale(6,6);
-      g.translate(-cx,-cy);
-      g.imageSmoothingQuality="high";
-      drawAccessory(g,coloredTip(tip,geom,hold),geom,hold);
-      repaint();
+    g.scale(width / 798, height / 1200);
+    g.imageSmoothingQuality = "high";
+    g.save();
+    g.clip(mask, "evenodd");
+    g.drawImage(img, 0, 0);
+    g.restore();
+    g.drawImage(overlay, cx, cy, 144, 144);
+    if (!plate.parentNode) {
+      img.after(plate);
+      img.style.opacity = "0";
     }
-    plate.dataset.skin = id;
   };
 }
 
-export function attachTip(pic) {
-  const id = Number(new URL(location.href).searchParams.get("mouthpiece"));
-  if (!Number.isInteger(id) || !skins[id - 1]) return;
-  const plates = Object.keys(poses).map(name=>createPose(pic,name));
-  const cache = new Map();
-  async function load(i, rest) {
-    const key=(rest ? "rest/" : "")+skins[i-1];
-    if (!cache.has(key)) {
-      const tip = new Image();
-      tip.src = new URL("previews/portrait-stage/tips/" + key, document.baseURI).href;
-      cache.set(key,tip.decode().then(()=>tip));
+export function mountMouthpiece(pic, skin) {
+  if (!skin) return;
+  let disposed = false, observer;
+  const ready = Object.keys(poses).map(async name => {
+    const tip = new Image();
+    tip.src = name === "hold" ? skin.side : skin.rest;
+    const img = pic.querySelector("." + name + " > img");
+    await Promise.all([img.decode(), tip.decode()]);
+    if (!disposed) return preparePose(pic, name, tip, skin);
+  });
+  Promise.all(ready).then(paintPoses => {
+    if (disposed) return;
+    function repaint() {
+      const bounds = pic.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const width = Math.round(bounds.width * devicePixelRatio);
+      const height = Math.round(bounds.height * devicePixelRatio);
+      for (const draw of paintPoses) draw(width, height);
     }
-    return cache.get(key);
-  }
-  let selected;
-  async function select(i) {
-    if (i!==0 && (!Number.isInteger(i) || !skins[i-1])) return;
-    selected=i;
-    const tips=i?await Promise.all([load(i,false),load(i,true)]):[null,null];
-    if (selected!==i) return;
-    await Promise.all(plates.map((draw,j)=>draw(tips[j],i)));
-  }
-  pic.selectMouthpiece=select;
-  select(id).catch(()=>select(0));
+    observer = new ResizeObserver(repaint);
+    observer.observe(pic);
+    repaint();
+  }).catch(() => {
+    // Keep the original portraits when a skin cannot be loaded.
+    observer?.disconnect();
+  });
+  return () => {
+    disposed = true;
+    observer?.disconnect();
+  };
 }

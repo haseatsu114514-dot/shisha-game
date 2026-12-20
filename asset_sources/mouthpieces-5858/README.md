@@ -1,10 +1,24 @@
-# マウスピース試着　｜　シーシャゲーム #5858
+# B賞のマウスピース　｜　シーシャゲーム #5858
 
-吸い口の形が異なる20案です。下部は全種共通の無地の黒いシリコンゴムです。銀色のハンドル先端にゴムをかぶせます。ゲーム用の見た目を比較するモデルで、実物での適合は検証していません。
+吸い口の形が異なる20種類です。下部は全種共通の無地の黒いシリコンゴムです。銀色のハンドル先端にゴムをかぶせます。ゲーム用の見た目を比較するモデルで、実物での適合は検証していません。
+
+## ゲームでの入手と装備
+
+B賞を引くと、従来の景品に加えて未入手のマウスピースを1種類ずつ獲得します。[くじの設定](../../data/kuji.json) の各 bMouthpieces が入手順です。残りの玉の順番・補充時の景品の入れ替えはそのままです。引き途中の箱にも適用し、補充や周回後も所持済みの分は配りません。
+
+| くじ | 一覧の番号 |
+| --- | --- |
+| 本店のシーシャくじ | 01〜05 |
+| 柚ヶ谷店の機材くじ | 06〜08 |
+| 東京店の上級機材くじ | 09〜11 |
+| ドバイ店の特注台くじ | 12〜17 |
+| 第5章の本店の限定台くじ | 18〜20 |
+
+「持ち物 → シーシャ用品 → 着せ替え」から選択できます。標準に戻しても所持品は残ります。ホースやトングの色は独立して選べます。吸い出し、提供、家シーシャの見た目だけが変わります。
 
 ## 見比べ方
 
-[全20案の一覧](Catalog.jpg) と [ハンドルに装着した一覧](Mounted.jpg) で形を確認できます。比較用のモジュールと組み込み方は [comparison](comparison/README.md) にあります。以下の Blender ファイルや透過素材は、このフォルダのスクリプトから生成できます。
+[全20案の一覧](Catalog.jpg) と [ハンドルに装着した一覧](Mounted.jpg) で形を確認できます。本編の[吸い出し表示](../../remake/js/looks/vertical/craft/mouthpiece.js)で試着時の合成処理を使用しています。以下の Blender ファイルや透過素材は、このフォルダのスクリプトから生成できます。
 
 - **Catalog.png** でマウスピース全体、**Mounted.png** で装着状態を確認できます。
 - **Mouthpieces.blend** には各案の上部、口金、ゴムを収録しています。
@@ -48,6 +62,11 @@ TARGET=polished bash source/polish.sh handles-raw.png
 node source/catalog.mjs
 node source/handle-sheet.mjs
 python source/validate.py
+bash source/web.sh
+blender -b Mounted.blend -t 4 --python-exit-code 1 -P source/home.py
+TARGET=home-clean bash source/polish.sh home-raw/*.png
+mkdir -p ../../remake/img/mouthpieces/home
+mogrify -path ../../remake/img/mouthpieces/home -format webp -quality 94 -define webp:method=6 home-clean/*.png
 ```
 
 後処理は ImageMagick の convert と Intel Open Image Denoise 2.x の oidnDenoise、図鑑の生成は Node.js、Inkscape、Noto Sans CJK JP、Noto Serif CJK JP、Noto Sans、Noto Serif Display を使います。画像の検査には Python と Pillow が必要です。
