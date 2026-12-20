@@ -1,130 +1,186 @@
 // 店ごとに木部・張り地・金物を替える。寸法はメートル。
 export function furniture(scene, shop) {
-  const { box, cylinder, quad, shadow } = scene;
-  const mint = shop === "peppermint", kilim = shop === "kemuriya";
-  const frame = mint ? "#8eab9f" : "#71351f";
-  const fabric = mint ? "#bad0bf" : kilim ? "#bb492e" : "#777146";
-  const seam = mint ? "#d2deca" : kilim ? "#efaf58" : "#938558";
-  const top = mint ? "#f5dcc4" : kilim ? "#c57438" : "#ac5a2e";
-  const metal = mint ? "#d79453" : "#513427";
+  const { box, rounded, cylinder, torus, quad, shadow, lights } = scene;
+  const mint = shop === 'peppermint', kilim = shop === 'kemuriya';
+  const wood = mint ? '#829d8d' : '#68381f', brass = mint ? '#c89963' : '#a57546';
+  const fabric = mint ? '#aec7b8' : kilim ? '#aa432d' : '#64603a';
+  const seam = mint ? '#e5dfc5' : kilim ? '#dca464' : '#928359';
+  const top = mint ? '#f7e6d4' : kilim ? '#b57440' : '#9e572d';
+  const trim = mint ? '#c59968' : kilim ? '#44322b' : wood;
+  const finish = mint || kilim ? 'metal' : 'wood';
+  const signs = [-1, 1];
 
-  function sofa(x, z, width, wall) {
-    // u は壁に平行、v は通路側が正。クッションや織柄も同じ座標で置く。
-    const side = wall === "left" ? 1 : wall === "right" ? -1 : 0;
-    const point = (u, y, v) => side ? [x + v * side, y, z + u * side] : [x + u, y, z - v];
-    const pad = (u, y, v, w, h, d, color) =>
-      box(...point(u, y, v), side ? d : w, h, side ? w : d, color);
-    const length = width + .35;
-    shadow(x, z, side ? 1.35 : length, side ? length : 1.35);
-    pad(0, .22, 0, width, .18, .82, frame);
-    pad(0, .56, -.36, width, .61, .12, frame);
-    for (const sign of [-1, 1]) {
-      const end = sign * (width / 2 - .055);
-      for (const v of [-.34, .34]) pad(end, .065, v, .07, .13, .07, metal);
-      pad(end, .46, 0, .11, .34, .84, frame);
-      pad(end, .635, 0, .11, .025, .84, mint ? seam : top);
-    }
-    const count = Math.max(1, Math.round(width / .78));
-    const w = (width - .22) / count;
-    for (let i = 0; i < count; ++i) {
-      const u = (i - (count - 1) / 2) * w;
-      pad(u, .39, .06, w - .01, .16, .71, fabric);
-      pad(u, .445, .417, w - .01, .009, .005, seam);
-      pad(u, .68, -.23, w - .01, .46, .19, fabric);
-      if (kilim) {
-        for (const [r, v, color] of [[.19, -.13, seam], [.16, -.128, "#813529"],
-          [.105, -.126, "#d77b37"], [.055, -.124, "#653634"]]) {
-          const p = (dx, dy) => point(u + dx, .69 + dy, v);
-          quad(p(-r, 0), p(0, r), p(r, 0), p(0, -r), color);
-        }
-        for (const sign of [-1, 1]) pad(u + sign * w * .38, .69, -.13, .025, .43, .012, seam);
-      } else {
-        for (const dx of [-.22, .22]) pad(u + dx * w, .72, -.132, .022, .022, .01, frame);
+  // ぺぱーみんとのハートは、中央からふくらむ表裏と外周のパイピングを一緒に作る。
+  function heart(point) {
+    const edge = (i, radius, depth) => {
+      const t = i * Math.PI / 16;
+      const u = .218 * radius * Math.sin(t) ** 3;
+      const y = .013 * radius * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t) + 2);
+      return point(u, .649 + y, .014 - y * .33 + depth);
+    };
+    const layers = [[.047,-.084], [.79,-.059], [1,-.009], [1,.009], [.84,.048], [.57,.083], [.047,.095]];
+    for (let i = 0; i < 32; i++) {
+      for (let j = 1; j < layers.length; j++) {
+        const a = layers[j - 1], b = layers[j];
+        quad(edge(i, ...a), edge(i, ...b), edge(i + 1, ...b), edge(i + 1, ...a),
+          j === 3 ? '#ffddbd' : '#e58981', 'cloth');
       }
     }
-    if (kilim) return;
-    // 斜めに立てかけたクッションの縫い目と中央のボタン。
-    for (const sign of width < 1.35 ? [-1] : [-1, 1]) {
-      const u = sign * (width / 2 - .36);
-      const color = mint ? "#f4ad9f" : sign < 0 ? "#d37e4e" : "#efb282";
-      const corner = (i, r, v) => {
-        const a = i % 4 < 2 ? -r : r, b = (i + 1) % 4 < 2 ? -r : r;
-        return point(u + a + b * sign * .16, .635 + b - a * sign * .16, v - b * .4);
-      };
-      const back = i => corner(i, .133, -.085), edge = i => corner(i, .171, .015), knot = i => corner(i, .014, .077);
-      for (let i = 0; i < 4; ++i) {
-        quad(edge(i), edge(i + 1), knot(i + 1), knot(i), color);
-        quad(edge(i + 1), edge(i), back(i), back(i + 1), color);
-      }
-      quad(knot(0), knot(1), knot(2), knot(3), seam);
-      quad(back(3), back(2), back(1), back(0), color);
+    for (const offset of [-.069,.108]) {
+      quad(point(-.013,.636,offset),point(.013,.636,offset),
+        point(.013,.662,offset),point(-.013,.662,offset),'#fcba9b','cloth');
     }
   }
 
-  function stool(x, z) {
-    shadow(x, z, .72, .72);
+  function sofa(x, z, width, wall) {
+    // u は壁に平行、v は通路側が正。背もたれの傾斜に織柄も合わせる。
+    const side = wall === 'left' ? 1 : wall === 'right' ? -1 : 0;
+    const yaw = -side * Math.PI / 2;
+    const point = (u,y,v) => side ? [x + v * side, y, z + u * side] : [x + u, y, z - v];
+    const pad = (u,y,v,w,h,d,r,c,m,tilt=0) => rounded(...point(u,y,v), w,h,d,r,c,m,tilt,yaw);
+    shadow(x, z, side ? 1.37 : width + .6, side ? width + .6 : 1.37);
+    pad(0,.225,0,width-.03,.18,.8,.018,wood,mint?'cloth':'wood');
+    pad(0,.48,-.361,width-.04,.49,.105,.028,wood,mint?'cloth':'wood');
+    for (const sign of signs) {
+      const end = sign * (width / 2 - .069);
+      for (const v of [-.335, .335]) {
+        cylinder(...point(end,.074,v), .031,.047,.148,trim,8,finish);
+        cylinder(...point(end,.017,v), .033,.035,.034,brass,8,'metal');
+      }
+      pad(end,.424,0,.138,.408,.84,mint ? .054 : .016,mint?fabric:wood,mint?'cloth':'wood');
+      if (!mint) pad(end,.631,0,.138,.039,.84,.014,top,'wood');
+    }
+    const count = Math.max(1, Math.round(width / .78)), w = (width - .268) / count;
+    for (let i = 0; i < count; ++i) {
+      const u = (i - (count - 1) / 2) * w;
+      pad(u,.39,.056,w-.004,.171,.722,.049,fabric,'cloth');
+      pad(u,.685,-.27,w-.003,.482,.229,.078,fabric,'cloth',.137);
+      // たるみを持たせた座面の縁と、背もたれの鋲・キリムの柄。
+      const p = (dx, dy, lift) => point(u + dx,.685 + dy,-.153 - dy * .138 + lift);
+      const seamAt = (s,dy) => point(u + s*(w-.098), .425 + .029*s*s + dy, .418);
+      for (let s = -.5; s < .5; s += .25)
+        quad(seamAt(s,0),seamAt(s+.25,0),seamAt(s+.25,.006),seamAt(s,.006),seam,'cloth');
+      if (kilim) {
+        for (const [r, lift, color] of [[.164,0,seam],[.14,.002,'#703025'],[.095,.004,'#be643b'],[.054,.006,seam]]) {
+          quad(p(-r,0,lift),p(0,r,lift),p(r,0,lift),p(0,-r,lift),color,'cloth');
+        }
+        for (const sign of signs) {
+          const dx = sign * (w/2 - .106);
+          quad(p(dx,-.158,0),p(dx,.158,0),p(dx+.016,.158,0),p(dx+.016,-.158,0),seam,'cloth');
+        }
+      } else {
+        for (const sign of signs) {
+          const dx = sign * w * .24;
+          quad(p(dx-.017,0,0),p(dx,.024,0),p(dx+.017,0,0),p(dx,-.024,0),mint?'#859f91':'#413d24','cloth');
+          quad(p(dx-.008,0,.002),p(dx,.009,.002),p(dx+.008,0,.002),p(dx,-.009,.002),seam,'cloth');
+        }
+      }
+    }
+    for (const sign of kilim ? [1] : signs) {
+      const u = sign * (width / 2 - .378);
+      const color = mint ? '#eda499' : kilim ? '#d08146' : sign < 0 ? '#b76849' : '#deae82';
+      rounded(...point(u,.637,-.006), .376,.365,.17,.078,color,'cloth',.37,yaw - sign*.17,side?0:sign*.14);
+    }
+    if (mint) heart(point);
+  }
+
+  function stool(x,z) {
+    shadow(x,z,.72,.72);
+    const disk = (y,r1,r2,h,c,m) => cylinder(x,y,z,r1,r2,h,c,18,m);
     if (mint) {
-      cylinder(x, .025, z, .18, .13, .05, metal);
-      cylinder(x, .325, z, .042, .029, .55, metal);
-      box(x, .239, z, .32, .016, .016, metal);
-      box(x, .239, z, .016, .016, .32, metal);
+      disk(.016,.188,.183,.032,brass,'metal');
+      disk(.054,.173,.044,.048,brass,'metal');
+      disk(.337,.038,.028,.54,brass,'metal');
+      box(x,.237,z,.32,.014,.014,brass,'metal');
+      box(x,.237,z,.014,.014,.32,brass,'metal');
     } else {
-      for (const dx of [-.12, .12]) for (const dz of [-.12, .12]) {
-        box(x + dx, .3, z + dz, .035, .6, .035, metal);
+      for (const dx of signs) for (const dz of signs) {
+        const leg = (y,r1,r2,h,c,m) => cylinder(x+dx*.122,y,z+dz*.122,r1,r2,h,c,8,m);
+        leg(.312,.016,.023,.59,trim,finish);
+        leg(.021,.019,.019,.042,brass,'metal');
       }
     }
     if (kilim) {
-      box(x, .615, z, .38, .03, .38, metal);
-      box(x, .675, z, .38, .09, .38, top);
-      box(x + .175, .895, z, .03, .35, .38, metal);
-      box(x + .15, .92, z, .04, .28, .34, top);
-      box(x - .12, .24, z, .035, .03, .25, metal);
+      rounded(x,.61,z,.39,.04,.39,.014,trim,'metal');
+      rounded(x,.67,z,.374,.104,.375,.035,'#9f532c','leather');
+      rounded(x+.163,.894,z,.031,.372,.387,.014,brass,'metal',0,0,-.113);
+      rounded(x+.14,.918,z,.048,.293,.343,.022,'#954f2a','leather',0,0,-.113);
+      for (const sign of signs) box(x+sign*.122,.24,z,.021,.023,.25,trim,'metal');
       return;
     }
-    const seat = mint ? "#ed9985" : fabric;
-    cylinder(x, .615, z, .18, .2, .04, mint ? metal : frame);
-    cylinder(x, .66, z, .2, .2, .05, seat);
-    cylinder(x, .702, z, .2, .17, .034, seat);
-    const ring = (i, y, r) => [x + Math.cos(i * Math.PI / 8) * r, y, z + Math.sin(i * Math.PI / 8) * r];
-    for (let i = 0; i < 16; ++i) {
-      quad(ring(i, .235, .168), ring(i + 1, .235, .168),
-        ring(i + 1, .255, .153), ring(i, .255, .153), mint ? metal : "#a97841");
+    torus(x,.236,z,.164,.0115,brass,'metal');
+    const seat = mint ? '#eb9f90' : fabric;
+    disk(.605,.174,.198,.052,mint?brass:wood,finish);
+    disk(.648,.198,.203,.04,seat,'leather');
+    disk(.68,.203,.194,.032,seat,'leather');
+    disk(.706,.194,.154,.022,seat,'leather');
+    disk(.718,.154,.078,.009,seat,'leather');
+    torus(x,.691,z,.197,.004,mint?'#ffe0c1':seam,'leather');
+  }
+
+  function plant(x,z,height,y=0) {
+    const large = height > .6, succulent = height < .3;
+    const r = height * (large ? .11 : .215), pot = height * (large ? .23 : .446);
+    const band = (t,a,b,h,c,m) => cylinder(x,y+t*pot,z,r*a,r*b,pot*h,c,12,m);
+    shadow(x,z,4*r,4*r,y + (y ? .002 : .008));
+    band(.047,.67,.7,.094,trim,finish);
+    band(.48,.7,1,.8,mint?'#ebd6bc':'#a5613a',mint?'marble':'metal');
+    band(.918,1.045,1.045,.132,brass,'metal');
+    band(.98,.94,.94,.029,'#36241b');
+    const stem = (height-pot)*.724;
+    if (!succulent) cylinder(x,y+pot+stem/2,z,.013*height,.006*height,stem,'#5d512f',7,'wood');
+    // 葉を少しずつ回し、主脈に沿って曲げる。卓上は背の低い多肉植物。
+    const count = large ? 33 : succulent ? 17 : 20;
+    for (let i = 0; i < count; i++) {
+      const t = i / (count-1), a = i*2.4 + x + z;
+      const length = (succulent ? .371 : .246) * (1 - t*.56) * (1 + .1*Math.sin(a*5));
+      const root = y + pot + (succulent ? 0 : (.17 + t * .55)*(height-pot));
+      const lift = y + height - root;
+      const leaf = (s,edge) => {
+        const arch = Math.sin(s*Math.PI);
+        const w = edge * (.002 + arch * (large ? .058 : .083));
+        const h = Math.min(y+height, root + lift*s*(.06 + t*.94) + height*(arch*.079 - Math.abs(w)*.43));
+        return [x + (s*length*Math.cos(a)-w*Math.sin(a))*height, h,
+          z + (s*length*Math.sin(a)+w*Math.cos(a))*height];
+      };
+      for (let k = 0; k < 3; k++) for (const e of signs) {
+        const l = k/3, b = (k+1)/3;
+        const color = e < 0 ? (i%2?'#37542d':'#516b36') : (i%2?'#728649':'#809846');
+        quad(leaf(l,0),leaf(l,e),leaf(b,e),leaf(b,0),color,'leaf');
+      }
     }
   }
 
-  function plant(x, z, height, y = 0) {
-    const pot = mint ? "#e7bd90" : "#aa5836";
-    const r = .12 * height;
-    shadow(x, z, 4 * r, 4 * r, y + (y ? .002 : .008));
-    const section = (at, a, b, h, color) => cylinder(x, y + at * height, z, r * a, r * b, h * height, color, 10);
-    section(.125, .72, 1, .25, pot);
-    section(.25, 1.08, 1.08, .04, pot);
-    section(.265, .97, .97, .012, "#543226");
-    section(.57, .11, .044, .61, "#585929");
-    for (let i = 0; i < 15; ++i) {
-      const a = i * 2.4, h = i / 14;
-      const p = (d, v, s) => [x + (d * Math.cos(a) - s * Math.sin(a)) * height,
-        y + (.31 + h * .55 + v) * height, z + (d * Math.sin(a) + s * Math.cos(a)) * height];
-      const root = p(0, 0, 0), tip = p(.29 - .17 * h, .16 * h - .02, 0), ridge = p(.14 - .08 * h, .12, 0);
-      quad(root, p(.12 - .05 * h, .06, -.065), tip, ridge, i % 2 ? "#537043" : "#3c5535");
-      quad(root, ridge, tip, p(.12 - .05 * h, .07, .065), i % 2 ? "#869949" : "#698448");
+  function candle(x,z) {
+    shadow(x,z,.224,.224,.482,.49);
+    const wax = (y,r1,r2,h,c,m) => cylinder(x,y,z,r1,r2,h,c,12,m);
+    wax(.486,.05,.049,.012,brass,'metal');
+    wax(.526,.046,.048,.07,'#ffbb5b','light');
+    wax(.561,.045,.045,.006,'#ffdfa2','light');
+    wax(.581,.009,.015,.033,'#fff3ae','light');
+    wax(.609,.015,.001,.026,'#ffe297','light');
+    torus(x,.595,z,.049,.0028,'#ffeece','metal');
+    for (let i = 0; i < 10; i++) {
+      const a = i*Math.PI/5;
+      box(x+.048*Math.sin(a),.542,z+.048*Math.cos(a),.003,.103,.003,'#ffdd99','metal');
     }
+    lights.push({x,y:.326,z,w:.54,h:.54});
   }
 
-  function table(x, z, width, depth) {
-    shadow(x, z, width + .45, depth + .45);
-    for (const dx of [-1, 1]) for (const dz of [-1, 1]) {
-      const leg = mint || kilim ? .037 : .073;
-      box(x + dx * (width / 2 - .08), .205, z + dz * (depth / 2 - .08), leg, .41, leg, mint ? metal : frame);
+  function table(x,z,width,depth) {
+    shadow(x,z,width+.45,depth+.45);
+    const leg = mint || kilim ? .034 : .064;
+    for (const dx of signs) for (const dz of signs) {
+      const lx = x + dx*(width/2-.069), lz = z + dz*(depth/2-.069);
+      box(lx,.215,lz,leg,.42,leg,trim,finish);
+      box(lx,.018,lz,leg+.003,.036,leg+.003,brass,'metal');
+      shadow(lx,lz,.2,.2,.009,.45);
     }
-    box(x, .41, z, width - .035, .04, depth - .035, mint ? metal : frame);
-    box(x, .455, z, width, .05, depth, top);
-    const cx = x - width * .22, cz = z + depth * .22;
-    plant(x - width * .22 + (width >= depth ? .19 : 0), cz - (depth > width ? .19 : 0), .21, .48);
-    shadow(cx, cz, .21, .21, .482, .4);
-    cylinder(cx, .53, cz, .049, .05, .1, "#ffa74a", 10);
-    cylinder(cx, .578, cz, .044, .044, .008, "#ffe99e", 10);
-    cylinder(cx, .601, cz, .016, .001, .042, "#ffface", 8);
+    rounded(x,.416,z,width-.094,.043,depth-.094,.009,trim,finish);
+    rounded(x,.454,z,width,.052,depth,.014,top,mint?'marble':'wood');
+    const cx = x-width*.22, cz = z+depth*.22;
+    plant(cx + (width >= depth ? .172 : 0),cz - (depth > width ? .172 : 0),.21,.48);
+    candle(cx,cz);
   }
 
   return { sofa, table, stool, plant };
