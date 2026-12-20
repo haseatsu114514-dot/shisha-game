@@ -515,6 +515,22 @@ export function createSheetMirror(shell) {
   // text・disabled・pressed・readOnly・value・src は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか・描き直したカード）。
   // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
   const forms = new WeakMap();
+  // 引き継ぎの上に小窓を重ねる前のボタン。戻ると同じ木が付け直される。
+  const transferFocus = new WeakMap();
+  function syncTransferDialog(model) {
+    if (model?.actionClass !== "xfer-action") {
+      pane.removeAttribute("role");
+      pane.removeAttribute("aria-modal");
+      pane.removeAttribute("aria-label");
+      return;
+    }
+    pane.setAttribute("role", "dialog");
+    pane.setAttribute("aria-modal", "true");
+    pane.setAttribute("aria-label", model.title);
+    const target = transferFocus.get(model) || (model.focusTest &&
+      pane.querySelector(`button[data-test="sheet-${CSS.escape(model.focusTest)}"]`));
+    target?.focus({ preventScroll: true });
+  }
   const INLINE_TAGS = new Set(["span", "small", "b"]);
   function formNodes(model) {
     let built = forms.get(model);
@@ -906,7 +922,11 @@ export function createSheetMirror(shell) {
     // 押している途中は書き直しを少し待つ（長く押したままなら書き直す）
     if (due && (!pressing || performance.now() - pressAt > 1200)) {
       drawn = version;
+      if (fresh && live?.verticalSheet?.actionClass === "xfer-action" && pane.contains(document.activeElement)) {
+        transferFocus.set(live.verticalSheet, document.activeElement);
+      }
       render(parts, { fresh, stick: !!parts.stick });
+      if (fresh) syncTransferDialog(sheet.model);
       if (fresh && sheet.root.verticalMenu) {
         body.scrollTop = parts.scroll || 0;
         parts.restoreFocus?.(body);
@@ -940,6 +960,7 @@ export function createSheetMirror(shell) {
       reveal = null;
       observer?.disconnect();
       observer = null;
+      syncTransferDialog(null);
       head.replaceChildren(); body.replaceChildren(); foot.replaceChildren();
       mirror.reset();
       if (pane.parentElement !== shell.bottom) shell.bottom.append(pane);
