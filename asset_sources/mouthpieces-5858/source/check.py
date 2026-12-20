@@ -21,8 +21,11 @@ for key, item in items.items():
     assert abs(max(z) - 3.44) < .0001 and abs(min(z)) < .0001
     assert min(math.hypot(v.co.x, v.co.y) for v in shell.data.vertices) > .3399
     socket = next(o for o in c.objects if ' Socket' in o.name)
-    assert abs(min(v.co.z for v in socket.data.vertices) + 2.56) < .0001
-    assert root['length_mm'] == 60
+    assert abs(min(v.co.z for v in socket.data.vertices) + 3.20) < .0001
+    assert abs(root['length_mm'] - 66.4) < .0001
+    assert abs(root['socket_depth_mm'] - 28) < .0001
+    assert abs(root['insertion_mm'] - 27.6) < .0001
+    assert abs(max(v.co.z for v in socket.data.vertices)) < .0001
     assert len(socket.data.materials) == 1
     assert socket.active_material.name == 'Matte black silicone'
     assert socket.active_material.metallic == 0
@@ -31,6 +34,10 @@ for key, item in items.items():
         assert len(handle.objects) == 4
         shaft = next(o for o in handle.objects if 'Silver shaft' in o.name)
         assert abs(max(v.co.z for v in shaft.data.vertices) + .44) < .0001
+        grip = next(o for o in handle.objects if 'Grip' in o.name)
+        base = min(v.co.z for v in socket.data.vertices)
+        assert abs(base - max(v.co.z for v in grip.data.vertices) - 1.44) < .0001
+        assert abs(max(v.co.z for v in shaft.data.vertices) - base - 2.76) < .0001
         assert shaft.parent == socket.parent and shaft.location == socket.location
     print(sc.name, len(c.all_objects), len(shell.data.vertices))
 print('PASS', path.name)

@@ -133,7 +133,7 @@ def light(name,pos,power,w,h,color):
 def camera():
     d=bpy.data.cameras.new('Portrait')
     d.type='ORTHO'
-    d.ortho_scale=6.85
+    d.ortho_scale=7.6
     cam=link(bpy.data.objects.new('Portrait',d))
     scene.camera=cam
     return cam

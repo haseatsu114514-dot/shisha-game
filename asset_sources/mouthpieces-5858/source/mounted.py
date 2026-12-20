@@ -62,24 +62,24 @@ def turn(name, material, profile):
                 for z, r in profile], material)
 
 
-# Connections, tapered dark grip and exposed silver shaft. The last 2.12 cm
+# Connections, tapered dark grip and exposed silver shaft. The last 2.76 cm
 # of the shaft fit inside the sleeve without blocking its central airway.
 turn("Silver shaft", silver, [
-    (-4.00,.695),(-3.965,.77),(-3.90,.819),(-3.84,.833),
-    (-2.77,.763),(-2.67,.752),(-2.56,.745),(-.495,.740),
+    (-4.740,.695),(-4.705,.77),(-4.640,.819),(-4.580,.833),
+    (-3.410,.763),(-3.310,.752),(-3.200,.745),(-.495,.740),
     (-.462,.727),(-.44,.690),(-.44,.403),(-.454,.368),
-    (-.477,.347),(-.51,.34),(-3.96,.34),(-4.00,.363)
+    (-.477,.347),(-.51,.34),(-4.700,.34),(-4.740,.363)
 ])
 turn("Grip", graphite, [
-    (-14.94,.835),(-14.86,.962),(-14.78,.993),(-14.68,1),
-    (-14.4,1),(-4.61,.882),(-4.09,.865),(-3.98,.844),
-    (-3.90,.778),(-3.90,.376),(-3.96,.34),(-14.88,.34),(-14.94,.386)
+    (-15.680,.835),(-15.600,.962),(-15.520,.993),(-15.420,1),
+    (-15.140,1),(-5.350,.882),(-4.830,.865),(-4.720,.844),
+    (-4.640,.778),(-4.640,.376),(-4.700,.34),(-15.620,.34),(-15.680,.386)
 ])
 turn("Hose adapter", silver, [
-    (-16.56,.821),(-16.56,.896),(-16.538,.936),(-16.474,.956),
-    (-16.402,.96),(-15.04,.96),(-14.92,.937),(-14.85,.891),
-    (-14.85,.483),(-14.934,.426),(-16.218,.426),
-    (-16.273,.492),(-16.273,.782),(-16.515,.799)
+    (-17.300,.821),(-17.300,.896),(-17.278,.936),(-17.214,.956),
+    (-17.142,.96),(-15.780,.96),(-15.660,.937),(-15.590,.891),
+    (-15.590,.483),(-15.674,.426),(-16.958,.426),
+    (-17.013,.492),(-17.013,.782),(-17.255,.799)
 ])
 
 
@@ -87,7 +87,7 @@ def hose_ring(t, radius):
     # A straight insertion goes gently into a circular arc of radius 7.1.
     R = 7.1
     u = max(t-.9, 0) / R
-    center = Vector((R*(cos(u)-1), 0, -16.31-min(t,.9)-R*sin(u)))
+    center = Vector((R*(cos(u)-1), 0, -17.05-min(t,.9)-R*sin(u)))
     right = Vector((cos(u), 0, -sin(u)))
     return [center + radius*(cos(i*tau/64)*right + Vector((0,sin(i*tau/64),0)))
             for i in range(64)]
@@ -102,10 +102,10 @@ sections += [(.25,.53),(0,.53)]
 tube("Flexible hose • cutaway", [hose_ring(t, r) for t, r in reversed(sections)], rubber)
 
 tilt = atan(.285)
-frame = 54.0
+frame = 56.0
 row_pitch = frame / (2*cos(tilt))
 column_pitch = frame * .78 / 10
-center_z = -9.28
+center_z = -9.65
 for i, instance in enumerate(models):
     model = instance.instance_collection
     root = next(o for o in model.objects if 'skin_id' in o)
@@ -139,13 +139,13 @@ def rig(camera, lights, target_z, size):
 studio = bpy.data.collections['Studio']
 portrait = next(o for o in studio.objects if o.type == 'CAMERA')
 keylights = [o for o in studio.objects if o.type == 'LIGHT']
-originals = [(o.location.copy()-Vector((0,0,.44)),
+originals = [(o.location.copy()-Vector((0,0,.12)),
               o.data.energy, o.data.size, o.data.size_y) for o in keylights]
 all_lights = [o for o in overview.objects if o.type == 'LIGHT']
 assert len(all_lights) == len(keylights)
 rig(overview.camera, all_lights, 0, 19.5)
 rig(portrait, keylights, center_z, 7.5)
-portrait.data.ortho_scale = 27.0
+portrait.data.ortho_scale = 28.0
 overview.camera.data.ortho_scale = frame
 overview.name = '00 • Mounted'
 for i, scene in enumerate(sorted(bpy.data.scenes, key=lambda s: s.name)):
@@ -180,7 +180,7 @@ guide.write("""マウスピース装着見本  /  #5858
 各番号のシーンでハンドル、ホースとスキンを確認できます。
 Handle + hose 内のメッシュは全案で共有しています。
 ホースは接続部から短く切り出した見本です。
-1 BU = 1 cm。銀の軸を Z −2.56 から −0.44 まで差し込んでいます。
+1 BU = 1 cm。銀の軸を Z −3.20 から −0.44 まで差し込んでいます。
 テンキー 0 でカメラ表示、F12 で透過 PNG のレンダリングができます。
 """)
 bpy.context.view_layer.update()

@@ -41,16 +41,18 @@ for(let row=0;row<4;row++){
 }
 s+=line(75,2740,2225)
 s+=type(76,2785,'BLENDER     /     20 DESIGNS',23,pale,'start',sans,4,700)
-s+=type(2225,2785,'全長  60 mm      ｜      内径  6.8 mm',25,'b8c2d7','end','Noto Sans CJK JP',2)
+s+=type(2225,2785,'全長  66.4 mm      ｜      内径  6.8 mm',25,'b8c2d7','end','Noto Sans CJK JP',2)
 render('Catalog',s)
 let b=open(880,490)+`<defs><linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#625c64"/><stop offset=".24" stop-color="#fffcf9"/><stop offset=".5" stop-color="#999aa1"/><stop offset=".78" stop-color="#4c4a50"/><stop offset="1" stop-color="#95959d"/></linearGradient></defs><rect width="880" height="490" fill="#1c2130"/>`
 b+=type(25,42,'装着イメージ',22,ivory,'start',ser,1,700)+type(850,42,'口側 46 px   /   側面',14,pale,'end')
 b+=line(25,62,852)
 for(const [i,p] of items.entries()){
  const x=25+i%5*168,y=105+Math.floor(i/5)*98
- b+=`<rect x="${x}" y="${y-12}" rx="3" width="45" height="24" fill="#0c0d12"/><path d="M ${x+44} ${y-11} l21 1 v20 l-21 1z" fill="url(#shaft)"/>`
- const width=46/(p.side.joint[1]-p.side.end[1])*256, height=width*680/256
- b+=picture(p.side.file,-width/2,-height*384/680,width,height,`transform="translate(${x+97} ${y}) rotate(90)"`)
+ b+=`<rect x="${x}" y="${y-12}" rx="3" width="35" height="24" fill="#0c0d12"/><path d="M ${x+34} ${y-11} l21 1 v20 l-21 1z" fill="url(#shaft)"/>`
+ const width=46/(p.side.joint[1]-p.side.end[1])*288, height=width*760/288
+ b+=picture(p.side.file,-width/2,-height*p.side.joint[1]/760,width,height,`transform="translate(${x+97} ${y}) rotate(90)"`)
  b+=type(x+71,y+38,name(p,i)+'   '+p.name,14,ivory,'middle')
 }
 render('Fit-46px',b)
+
+execFileSync('convert',['Catalog.png','-resize','1060x','-quality','91','compact.jpg'])

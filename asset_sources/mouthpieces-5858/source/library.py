@@ -30,14 +30,15 @@ for i,(c,slug,jp) in sorted(models.items()):
     root.empty_display_size=.35
     root['skin_id']=f'mouthpiece-{i:02d}-{slug}'
     root['bore_mm']=6.8
-    root['length_mm']=60.0
-    root['socket_depth_mm']=21.6
+    root['length_mm']=66.4
+    root['socket_depth_mm']=28.0
+    root['insertion_mm']=27.6
     for o in c.objects:
         if o!=root:
             o.parent=root
             o.name=f'{i:02d} '+o.name
     c.asset_mark()
-    c.asset_data.description=f'{jp} • {slug} • local +Z • 60 mm'
+    c.asset_data.description=f'{jp} • {slug} • local +Z • 66.4 mm'
     sc=bpy.data.scenes.new(c.name.replace('  /  ',' • '))
     params(sc)
     sc.collection.children.link(c)
@@ -52,11 +53,17 @@ for i,(c,slug,jp) in sorted(models.items()):
     inst.instance_type='COLLECTION'
     inst.instance_collection=c
     inst.empty_display_size=.18
-    inst.location=(((i-1)%5-2)*3.46,0,(1.5-(i-1)//5)*6.95-.44)
-    scale=1280/6.85/sqrt(1+.36**2)
-    metadata['items'][root['skin_id']]={'name':jp,'collection':c.name,'file':f'png/{i:02d}-{slug}.png','connection':[240,round(640+3*scale,2)],'joint':[240,round(640+.44*scale,2)],'end':[240,round(640-3*scale,2)],'side':{'file':f'side/{i:02d}-{slug}.png','connection':[128,640],'joint':[128,384],'end':[128,40]}}
-    rise=100/sqrt(1+.16**2)
-    metadata['items'][root['skin_id']]['rest']={'file':f'rest/{i:02d}-{slug}.png','connection':[128,round(340+3*rise,2)],'joint':[128,round(340+.44*rise,2)],'end':[128,round(340-3*rise,2)]}
+    inst.location=(((i-1)%5-2)*3.46,0,(1.5-(i-1)//5)*7.66-.12)
+    def anchors(w,h,tilt):
+        rate=h/7.6/sqrt(1+tilt**2)
+        return {key:[w//2,round(h/2+(.12-z)*rate,2)]
+                for key,z in [('connection',-3.20),('joint',0),('end',3.44)]}
+    file=f'{i:02d}-{slug}.png'
+    metadata['items'][root['skin_id']]={
+        'name':jp,'collection':c.name,'file':f'png/{file}',**anchors(480,1280,.36),
+        'side':{'file':f'side/{file}',**anchors(288,760,0)},
+        'rest':{'file':f'rest/{file}',**anchors(288,760,.16)}
+    }
 scene.collection.children.unlink(studio)
 params(scene)
 scene.render.resolution_x=1600
@@ -74,14 +81,14 @@ for o in studio.objects:
 overview_cam=camera()
 overview_cam.location=(0,-44,17.6)
 aim(overview_cam,(0,0,0))
-overview_cam.data.ortho_scale=27.5
+overview_cam.data.ortho_scale=30.7
 overview_cam.name='Lineup'
 # Frame the work in a clean, colored viewport; individual scenes are centered on their own camera via numpad 0.
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
         space=area.spaces.active
         space.overlay.show_overlays=False
-        space.region_3d.view_distance=38.7
+        space.region_3d.view_distance=43.6
         space.region_3d.view_location=(0,0,0)
         space.region_3d.view_perspective='ORTHO'
         space.region_3d.view_rotation=overview_cam.rotation_euler.to_quaternion()
@@ -99,7 +106,7 @@ guide.write("""シーシャゲーム    /    #5858    /    MOUTHPIECE COLLECTION
 画面上部のシーン選択から各番号を開くと本体と装飾を編集できます。
 テンキー 0 でカメラに合わせ、F12 でレンダリング。ソリッド表示は簡易色です。
 全体を動かすには各シーンの番号付きの親 Empty を操作してください。
-既存リグと同じ 1 BU = 1 cm。上下の継ぎ目が原点、口側は Z +3.44、ソケット下端は Z -2.56。ゲーム用の外観案です。
+既存リグと同じ 1 BU = 1 cm。上下の継ぎ目が原点、口側は Z +3.44、ソケット下端は Z -3.20。ゲーム用の外観案です。
 """)
 (out/'render-preview.json').write_text(json.dumps(metadata,indent=2,ensure_ascii=False))
 bpy.context.view_layer.update()
