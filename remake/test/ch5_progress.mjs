@@ -46,7 +46,7 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   const tenText = ten.lines.map(line => line.text || "").join("\n");
   assert.match(tenText, /スミさんから継いだtonari/);
   assert.match(tenText, /なるは、パティスリーで腕を振るってるらしい。/);
-  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*貝殻のふち/);
+  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*かいがらのふち/);
   assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
   assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
