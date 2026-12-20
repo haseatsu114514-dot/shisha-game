@@ -6,11 +6,13 @@
 //   第3章 mukai: 豆腐屋の常連さんの相談を聞く → 常連さんの台で一台を試す → 後日、家で作った報告を聞く
 //   第4章 カフェ・ランタン→宿→カフェ: ボウルだけ替える頼み方を知る → 宿で二つ目を試す → 店で感想を交わす
 //   第4章 スーク: スパイス屋の店主に鼻を貸す → 強すぎた香りの直し方 → カフェの主人の礼（#3097）
-//   第4章 龍龍水煙館: 毎日茶だけ飲む客に、明日の茶を選ぶ → その茶を淹れる（#4010）
+//   第4章 龍々水煙館: 毎日茶だけ飲む客に、明日の茶を選ぶ → その茶を淹れる（#4010）
+//   第4章 龍々水煙館: 名を聞いて来た若者の台並べを受ける → 後日、龍の描き足された看板の絵はがき（RDP03）
 //   第5章 Smoke & Glory: tonariで作った一台を覚えている客 → スティーブの台で作る → スティーブのカードの余白
 //   第5章 路地裏のカフェ: いつもの一台を出してくれる店員に、閉店後の一台を渡す
 //   第5章 屋敷の中庭の太陽: 庭番へ渡す旗に日本の一語を書く → 太陽の書いた同じ一語を受け取る → 太陽の旗を作る（#4010）
 //   第5章 シェイクの屋敷: 誰の台か伏せて二台を出す → 選んだ客役が手で答える（#4010）
+//   第5章 王煙楼の電話: シェイクの師として礼を言われる → 後日、弟子の屋敷の中庭から客として（RDP04）
 // 先の段で選んだ答え（choice の分岐名）を記録し、後の段の台本が条件 chain_pick で読む。実際の制作の結果など、その場で
 // 決まる事実は呼び出し側が facts で渡し、台本は条件 chain_fact で読む（chapters/visit-chain-play.js）。
 // 交流の記憶は後の段の台本の remember 行（data/relationship_memories.json）で残し、大会前夜の振り返りに出る。
@@ -24,6 +26,12 @@ const plain = value => !!value && typeof value === "object" && !Array.isArray(va
 const count = value => Math.max(0, Math.floor(Number(value) || 0));
 /** 行き先ごとの巡回の回数（各章の小会話の記録をそのまま読む）。 */
 const talksRead = (value, flag, key) => count(plain(value?.flags?.[flag]) ? value.flags[flag][key] : 0);
+/** 龍々水煙館の段階の会話を読んだか（ch4-longlong.js の記録をそのまま読む）。 */
+const longlongRead = (value, scene) => plain(value?.flags?._ch4_longlong) && plain(value.flags._ch4_longlong.read)
+  && value.flags._ch4_longlong.read[scene] === true;
+/** そのLIMEが届いているか（受信箱の元の id。ch5-shops.js の電話の条件と同じ読み方）。 */
+const limeArrived = (value, id) => Array.isArray(value?.inbox)
+  && value.inbox.some(item => (item?.originId || item?.msg?.origin_id || item?.id) === id);
 
 /**
  * id=台本、place=読む行き先（各章の行き先の place／id）、label=行き先の選択肢に出す言葉（選んで読む段だけ）。
@@ -107,7 +115,18 @@ export const VISIT_CHAINS = Object.freeze({
       stage({ id: "ch4_chain_spice_3", place: "souq" }),
     ]),
   }),
-  // 第4章のドバイ（#4010）。龍龍水煙館（王煙楼の店）の小会話3本、または♥5の締めくくりで開く（段階の会話・締めくくりが読める来店はそちらが先。
+  // 第4章のドバイ（RDP03・2026-12-19 オーナー「称号の重みと武人の誇り」）。龍々水煙館の段階の4本目（茶の順番とLIME交換）を
+  // 読んだ後の、小会話の番に読む（段階の会話・締めくくりが読める来店はそちらが先。ch4-dubai-daily.js）。名を聞いて来た若い作り手の
+  // 台並べを受ける（客ははじめ）→ 後日、置いていった龍の看板の絵はがきで、称号の由来を話す。茶の連なりより先に置く。
+  ch4_longlong_master: Object.freeze({
+    chapter: 4,
+    opens: value => longlongRead(value, "ch4_longlong_fourth"),
+    stages: Object.freeze([
+      stage({ id: "ch4_chain_master_1", place: "longlong", choice: "master_word", picks: ["honest", "good"] }),
+      stage({ id: "ch4_chain_master_2", place: "longlong" }),
+    ]),
+  }),
+  // 第4章のドバイ（#4010）。龍々水煙館（王煙楼の店）の小会話3本、または♥5の締めくくりで開く（段階の会話・締めくくりが読める来店はそちらが先。
   // ch4-dubai-daily.js）。毎日茶だけ飲む本店の街の客に、はじめが明日の茶を選ぶ → 後日、その茶を淹れる。
   ch4_longlong_tea: Object.freeze({
     chapter: 4,
@@ -176,6 +195,16 @@ export const VISIT_CHAINS = Object.freeze({
   ch5_hiyori_bag: chapterFiveChain("hiyori_bag", "ch5_roam_hiyori", "roam_hiyori_h"),
   ch5_mashiro_handle: chapterFiveChain("mashiro_handle", "ch5_tokyo_mashiro", "ch5_tokyo_mashiro_h"),
   ch5_noor_photo: chapterFiveChain("noor_photo", "ch5_dubai_noor_desk", "ch5_noor_cafe_chat_h"),
+  // 第5章の王煙楼の電話（RDP04・2026-12-19 オーナー「シェイクの師として」）。lime_wang_09（大会の日に先生と呼ばれた話）が届き、
+  // tonariから一度電話した後に開く（♥5後の電話の稿はそちらが先。ch5-shops.js）。師として礼を言われる → 後日、弟子の屋敷から。
+  ch5_wang_pupil: Object.freeze({
+    chapter: 5,
+    opens: value => talksRead(value, "_ch5_shop_talks", "ch5_tonari_master_hookah") >= 1 && limeArrived(value, "lime_wang_09"),
+    stages: Object.freeze([
+      stage({ id: "ch5_chain_wang_pupil_1", place: "ch5_tonari_master_hookah", choice: "pupil_reply", picks: ["own", "you"] }),
+      stage({ id: "ch5_chain_wang_pupil_2", place: "ch5_tonari_master_hookah" }),
+    ]),
+  }),
   ch5_wang_dish: chapterFiveChain("wang_dish", "ch5_tonari_master_hookah", "ch5_tonari_master_hookah_h"),
 });
 

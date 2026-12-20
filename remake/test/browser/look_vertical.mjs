@@ -1128,6 +1128,33 @@ await suite(suiteName, async (runCheck) => {
     await page.waitForFunction(() => document.querySelector(".vt-shell")?.dataset.sheet === "menu");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 縦だけの時、大会の規則は横の紙を作らず、中身の木から縦のシートに描く（#5702）。細則は見出しを押すと開き、もう一度で閉じる
+  await check("rule-sheet-without-hidden-paper", async (page) => {
+    await setupDaily(page);
+    await waitScene(page, "map");
+    await page.evaluate(async () => {
+      window.ruleClosed = false;
+      (await import("./js/scenes/rule-sheet.js")).openRuleSheet().then(() => { window.ruleClosed = true; });
+    });
+    await waitScene(page, "sheet");
+    const pane = page.locator(t("vt-sheet-pane"));
+    await page.locator(t("sheet-rule-sheet")).waitFor();
+    assert.equal(await page.locator("#modal .modal-box.rule-sheet-modal").count(), 1, "the box keeps its class");
+    assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape rule sheet");
+    assert.equal(await pane.locator(".rs-h3").first().textContent(), "大会の規則");
+    assert.deepEqual(await pane.locator(".s-rule-course > .s-rule-stop").allTextContents(), ["制作", "提供", "調整", "再調整"]);
+    const fine = pane.locator(".s-rule-fine-print");
+    assert.equal(await fine.locator(".rs-h3").count(), 0, "the fine print starts folded");
+    await fine.getByRole("button", { name: "投票の細則" }).tap();
+    assert.equal(await fine.locator(".rs-h3").textContent(), "第四条　審査");
+    assert((await fine.textContent()).includes("審査員3人"));
+    await fine.getByRole("button", { name: "投票の細則" }).tap();
+    assert.equal(await fine.locator(".rs-h3").count(), 0, "folds again");
+    await page.locator(t("sheet-rule-sheet-close")).tap();
+    await waitScene(page, "map");
+    assert.equal(await page.evaluate(() => window.ruleClosed), true);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   for (const skip of [false, true]) {
     await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
       await setupDaily(page, { mapTutorial: true });
@@ -2826,7 +2853,7 @@ await suite(suiteName, async (runCheck) => {
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
-    assert.match(await ticket.innerText(), /体力\s*−\d+/);
+    assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
     assert(await page.locator(".vt-shell[data-card=work] .vt-telop").evaluate(panel =>
       panel.scrollHeight <= panel.clientHeight && panel.scrollWidth <= panel.clientWidth), "勤務票の明細と選択肢が一画面に収まる");

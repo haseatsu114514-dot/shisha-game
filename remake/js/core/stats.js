@@ -517,11 +517,37 @@ export function gainAffinity(id, pts, opts = {}) {
 
 export const STAMINA_LOW = 25;
 
+// サクッとジムの会員の運動（#5577・2026-12-19 オーナー決定）。運動1回で体力の上限が1上がり、ジムで上がるのは合わせて5まで。
+// 経験値は今までどおり行き先の運動で付く。会員の資格も、ジムで上がった体力も周回には持ち越さない（core/carry.js の progression）。
+// 他の部品を読まずに済むよう、ここに置く（maxStamina が使う。テストの多くは stats.js の依存を差し替えて読む）。
+export const GYM_STAMINA_STEP = 1;
+export const GYM_STAMINA_MAX = 5;
+
+/** ジムで上がった体力の上限（0〜GYM_STAMINA_MAX）。壊れた値は範囲に収める。 */
+export function gymStaminaBonus(value = state) {
+  const raw = Math.floor(Number(value?.flags?._gym_stamina));
+  return Number.isFinite(raw) ? Math.min(GYM_STAMINA_MAX, Math.max(0, raw)) : 0;
+}
+
+/** 会員が運動を終えた時に一度だけ呼ぶ。体力の上限が上がった分（上限に届いていれば0）を返す。 */
+export function trainAtGym(value = state) {
+  if (!value?.flags) return 0;
+  const before = gymStaminaBonus(value);
+  const after = Math.min(GYM_STAMINA_MAX, before + GYM_STAMINA_STEP);
+  if (after > before) value.flags._gym_stamina = after;
+  return after - before;
+}
+
+/** 運動の後の知らせ（体が整った知らせとは別の札）。上がらなかった時は空。上限に届いた回は「ジムではここまで」と添える。 */
+export const gymLiftText = (gained, value = state) => gained > 0
+  ? `体力の上限+${gained}${gymStaminaBonus(value) >= GYM_STAMINA_MAX ? "（ジムではここまで）" : ""}` : "";
+
 export function maxStamina({ forCondition = false } = {}) {
   // 盤の容量増加だけで体調や発病リスクを悪化させない。ゲージの容量と体調の基準を分ける。
   const baseBonus = Math.max(GUTS_STAMINA_BONUS[step("guts") - 1],
     expHooks?.bodyStamina?.(state)?.base || 0);
-  return 100 + baseBonus + (forCondition ? 0 : (growthPerks(state)?.stamina || 0)
+  // ジムで上がった分（最大+5）は体調の基準にも入れる。体力の枠の長さ（盤の分＝最大と体調の基準の差・daily/hud.js）は変えない。
+  return 100 + baseBonus + gymStaminaBonus(state) + (forCondition ? 0 : (growthPerks(state)?.stamina || 0)
     + (expHooks?.enabled?.() ? expHooks.capacityBonus?.(state) || 0 : 0));
 }
 

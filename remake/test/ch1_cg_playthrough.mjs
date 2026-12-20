@@ -23,7 +23,8 @@ chromium.launch = async (...args) => {
   return browser;
 };
 await import("./playthrough.mjs");
-const expected = ["cg_oneesan_first_smoke", "cg_ch1_sumi_training", "cg_ch1_tsumugi_heart_art",
+// cg_ch1_tsumugi_heart_art は DAY11 の提出では出さなくなった（2026-12-19 オーナー・TSG36。♥5で渡す絵として残る）。
+const expected = ["cg_oneesan_first_smoke", "cg_ch1_sumi_training",
   "cg_ch1_tournament_battle", "cg_ch1_sui_smile", "cg_ch1_dr_kemuri_hook"];
 const missing = expected.filter(id => !seen.has(id));
 const output = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/ch1-cg-art");

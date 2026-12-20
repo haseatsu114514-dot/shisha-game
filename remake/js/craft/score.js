@@ -49,7 +49,7 @@ export function configEffectLabel(group, value) {
 
 // 6工程の重み（再設計 FB §1-1）。水入れは採点された一台だけ scoreWeights が有効化する。
 export const WEIGHTS = { water: .20, holes: .30, heat: .25, shisha: .15, care1: .05, care2: .05 };
-/** 千須が持ち点を動かす基準（これ未満なら千須票は入らず、普通に負ける） */
+/** 千翠が持ち点を動かす基準（これ未満なら千翠票は入らず、普通に負ける） */
 export const SENSU_BAR = 90.8; // MEASURE.md: 第1章・mid 初回突破率 74.2%（742/1000）。
 
 /** 同系統フレーバー（AF/ドバジ/アフサールのミント・ダブルアップル等）の合計グラム数 */

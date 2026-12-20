@@ -36,18 +36,18 @@ const hiyoriConfessionScript = pureFunction("daily/romance.js", "hiyoriConfessio
   assert.equal(hiyoriConfessionTiming("hiyori", { ...value, finales: { hiyori: { route: "romance" } } }), "unrecorded");
   assert.equal(hiyoriConfessionTiming("hiyori", { ...value, finales: {} }), "unrecorded");
   const confession = scene("confession", "confession_hiyori");
-  const current = ["tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。", "ひよりさん。さっきの話の続き、いいですか", "……うん。実は私も、まだ帰りたくなかった……"];
+  const current = ["tonariを出て、帰り道。ひよりさんが歩幅を少し緩めた。", "ひよりさん。さっきの話の続き、いいですか", "うん。実は私も、まだ帰りたくなかった……"];
   assert.deepEqual(texts(confession.lines.slice(0, 3)), current, "the script itself keeps the current opening (gallery reads it as is)");
   assert.deepEqual(confession.lines.slice(0, 3).map(line => line.id), ["hiyori_walk_open_1", "hiyori_walk_open_2", "hiyori_walk_open_3"]);
   assert(!confession.lines.some(line => line.type === "condition"), "no condition line the engine does not know");
   assert.equal(hiyoriConfessionScript(confession, "now"), null, "right after the finale: the script as is");
   const later = hiyoriConfessionScript(confession, "later");
   assert.deepEqual(texts(later.lines.slice(0, 4)), ["『少し歩けますか』と送ると、ひよりさんはいつもの通りで待っていてくれた。",
-    "スミさんには聞かれたくないって言ってた話、今、いいですか", "……うん。あの日ね、信号が全部、赤ならいいのにって思ってた",
+    "スミさんには聞かれたくないって言ってた話、今、いいですか", "うん。あの日ね、信号が全部、赤ならいいのにって思ってた",
     "街灯の下で、ひよりさんが立ち止まった。遠くの信号を見る、いつもの儚い角度だった。"]);
   assert.equal(later.lines.length, confession.lines.length);
   const unrecorded = hiyoriConfessionScript(confession, "unrecorded");
-  assert.deepEqual(texts(unrecorded.lines.slice(1, 3)), ["ひよりさん、今日は俺から話してもいいですか", "……うん。もう少し、歩こうか"]);
+  assert.deepEqual(texts(unrecorded.lines.slice(1, 3)), ["ひよりさん、今日は俺から話してもいいですか", "うん。もう少し、歩こうか"]);
   assert(!texts(unrecorded.lines.slice(0, 3)).some(text => text.includes("さっき") || text.includes("スミさん")), "no quoted promise");
   assert.deepEqual(texts(confession.lines.slice(0, 3)), current, "the loaded script is never modified");
   const romance = source("daily/romance.js");

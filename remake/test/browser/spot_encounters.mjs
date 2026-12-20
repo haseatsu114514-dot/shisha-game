@@ -194,7 +194,7 @@ await suite("spot-encounters", async check => {
     assert.deepEqual(r.afterDecline, r.initial);
     assert.deepEqual(r.registeredTrace, ["ch1_choizap_first"]);
     assert.equal(r.afterRegister.member, true);
-    assert.equal(r.afterRegister.money, r.initial.money - 4000);
+    assert.equal(r.afterRegister.money, r.initial.money, "入会は半年無料で、お金は引き落とさない（#5577）");
     assert.equal(r.afterRegister.stamina, r.initial.stamina - 8);
     assert.equal(r.afterRegister.visits, r.initial.visits + 1);
     assert.equal(r.afterRegister.seen, false);

@@ -8,6 +8,7 @@ import { mapDestinations, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { FIT_DAYS } from "../../core/illness.js";
+import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
@@ -63,9 +64,10 @@ const livePin = (id, map = liveMap()) => mapDestinations(map)?.get(id) || map?.q
 function facilitySummary(category) {
   switch (category) {
     case "gym":
+      // 入会から半年無料。会員の運動で体力の上限が上がる（合わせて+5まで・core/stats.js・#5577）
       return state?.flags?._gym_member
-        ? `運動で経験値を獲得。\n${FIT_DAYS}日間、風邪をひきにくくなる。`
-        : "入会時に4,000円。\n運動で経験値を獲得。";
+        ? `${gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で経験値と体力がつく。" : "運動で経験値を獲得。"}\n${FIT_DAYS}日間、風邪をひきにくくなる。`
+        : "入会から半年無料。\n運動で経験値と体力がつく。";
     case "aquarium": return "水槽を見て回る。\n体力は減らない。";
     case "bath": return "体力を少し回復。\n経験値も少し獲得。刺青OK。";
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";

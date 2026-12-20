@@ -51,8 +51,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     assert.deepEqual([...speakers].filter(speaker => !["", "hajime", id].includes(speaker)), [], `${id}: only the partner and Hajime speak`);
     const text = lines.map(line => line.text || "").join("");
     for (const other of otherNames(id)) assert(!text.includes(other), `${id}: no other heroine (${other}) on the walk`);
-    // 先取りしない: 旅装の男・渡し舟の乗り方（背中合わせ・人が満ちたら出る）・龍龍水煙館
-    assert(!/旅装|背中合わせ|満ちたら|龍龍|王煙楼/.test(text), `${id}: does not spoil later first visits`);
+    // 先取りしない: 旅装の男・渡し舟の乗り方（背中合わせ・人が満ちたら出る）・龍々水煙館
+    assert(!/旅装|背中合わせ|満ちたら|龍々|王煙楼/.test(text), `${id}: does not spoil later first visits`);
   }
   for (const id of OVERSEAS_HEROINES) {
     for (const scene of [CH4_TOUR_SCENES.ask[id], CH4_TOUR_SCENES.stay[id]]) {

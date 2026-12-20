@@ -121,7 +121,7 @@ for (const [id, file] of [
   assert.equal(arrival.children[0].attrs.src, storeLogoUrl(id), id);
   assert.equal(pin.children[0].attrs.src, storeLogoUrl(id), id);
 }
-assert.equal(storeLogo('ch4_dubai_longlong').attrs['aria-label'], '龍龍水煙館のロゴ');
+assert.equal(storeLogo('ch4_dubai_longlong').attrs['aria-label'], '龍々水煙館のロゴ');
 assert.equal(storeLogo('ch4_center_cafe').attrs['aria-label'], 'カフェ・ランタンのロゴ');
 
 for (const [id, file] of [

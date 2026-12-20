@@ -12,7 +12,7 @@ export const JUDGE_LOOK = {
   uezono: { short: "上園", color: "#ff8db4" },
   emil: { short: "エミル", color: "#8fb2ff" },
   dr_charcoal: { short: "博士", color: "#5fe2cf" },
-  sensu: { short: "千須", color: "#f6c95e" },
+  sensu: { short: "千翠", color: "#f6c95e" },
 };
 export const JUDGE_BUDGET = 10;
 export const VOTE_SCALE = 20; // 帯の全幅＝20点（2人分の満票）

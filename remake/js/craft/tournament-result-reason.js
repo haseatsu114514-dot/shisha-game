@@ -14,7 +14,7 @@ export function tournamentResultReason(rows, { rounds, quality, beforeLast } = {
   const beforeWinner = beforeLast?.[0]?.id;
   if (beforeWinner && beforeWinner !== winner.id && (won || beforeWinner === mine.id)) {
     const place = won ? "はじめが首位に立った" : "首位を奪われた";
-    return margin === 0 ? `千須の最後の1点で同点。判定で${place}。` : `千須の最後の1点で${place}。`;
+    return margin === 0 ? `千翠の最後の1点で同点。判定で${place}。` : `千翠の最後の1点で${place}。`;
   }
   if (margin === 0) {
     const result = won ? "首位に立った" : "首位に届かなかった";

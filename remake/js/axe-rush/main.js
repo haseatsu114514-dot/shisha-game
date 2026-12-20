@@ -122,7 +122,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     game.querySelector(".menu").prepend(makiTitle());
     if (extra) {
       const league = game.querySelector("[data-mode=league]");
-      league.querySelector("small").textContent = DIVISIONS[preset.division].name + " 部門";
+      league.querySelector("small").textContent = DIVISIONS[preset.division].name;
       if (preset.mode === "practice") {
         const first = game.querySelector("[data-mode=practice]");
         league.before(first);
@@ -204,7 +204,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       ${tuning ? `<div class="settings">
         ${vs && opponent !== "adam" ? group("強さ", "difficulty", levels) : ""}
         ${vs ? group("本数", "bestOf", lengths) : ""}
-        ${mode === "practice" ? "" : group("部門", "division", divisions) + `<p>${DIVISIONS[division].note}</p>`}
+        ${mode === "practice" ? "" : group("難しさ", "division", divisions) + `<p>${DIVISIONS[division].note}</p>`}
         <label class="setting"><b>斧</b><select aria-label="斧を選ぶ">${Object.values(AXE_EQUIPMENT)
           .filter(g => !extra || preset.axes.includes(g.id))
           .map(g => `<option value="${g.id}" ${gearId === g.id ? "selected" : ""}>${g.short || g.name}</option>`).join("")}</select></label>

@@ -306,7 +306,7 @@ await suite("roamers", async check => {
       value.flags._ch4.read.ch4_festa = true;
       value.met.master_hookah = true;
       const festa = sample().da_silva;
-      value.day = 33; // 龍龍水煙館の休み
+      value.day = 33; // 龍々水煙館の休み
       const wang = sample().master_hookah;
       const naruScene = roamerScene("naru");
       value.chapter = 5;
@@ -367,6 +367,31 @@ await suite("roamers", async check => {
       return { ok, named: lines.some(text => /エミル/.test(text)), murmur: lines.some(text => /Nefis/.test(text)) };
     });
     assert.deepEqual(result, { ok: true, named: false, murmur: true });
+  });
+
+  // #5659: 話だけ（開店前の煙幕）・店番（mukai）の行動の後に会う時は、書き出しの「一服を終えると」を合わせる。来客は消さない
+  await check("talk-or-shift-visit-swaps-the-smoke-opening-5659", async page => {
+    const result = await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), roamers = await import("./js/daily/roamers.js");
+      const engine = await import("./js/vn/engine.js"), tokyo = await import("./js/chapters/ch3-tokyo-daily.js");
+      roamers.addRoamerSpots(() => tokyo.CH3_TOKYO_SPOTS);
+      engine.vnTest.turbo = true;
+      const meet = async lead => {
+        const value = core.newGame();
+        Object.assign(value, { chapter: 3, phase: "daily", day: 4, slot: 0 });
+        let plan = null;
+        for (let seed = 1; seed < 20000 && !plan; seed++) { value.seed = seed; const found = roamers.roamerPlan(); if (found?.id === "emil") plan = found; }
+        const spot = tokyo.CH3_TOKYO_SPOTS.find(entry => entry.id === plan.spotId);
+        const before = engine.hooks.interpolate;
+        engine.backlog().length = 0;
+        const ok = await roamers.meetRoamer(spot, plan, lead ? { lead } : {});
+        return { ok, first: engine.backlog()[0]?.text || "", restored: engine.hooks.interpolate === before };
+      };
+      return { talk: await meet("talk"), work: await meet("work"), smoke: await meet(null) };
+    });
+    assert.deepEqual(result.talk, { ok: true, first: "話を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
+    assert.deepEqual(result.work, { ok: true, first: "店番を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
+    assert.deepEqual(result.smoke, { ok: true, first: "一服を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
   });
 
   await check("tetsuko-warms-up-and-is-seen-around-tokyo", async page => {

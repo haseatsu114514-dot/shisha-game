@@ -680,3 +680,35 @@ growth.setGrowthPreview(false);
   growth.setGrowthPreview(false);
   console.log("[new perks] PASS: 学び (+EXP%, not stacked on slot) and 勘 (+slot EXP%) wired through gainExp");
 }
+
+// サクッとジムの会員の運動（#5577・2026-12-19 オーナー決定）: 体力の上限が1回+1・ジムで合わせて+5まで。
+// 体調の基準にも同じだけ入り、盤の分（体力の枠の長さ＝最大 − 体調の基準）は変わらない（枠が伸びて飛び出さない）。
+{
+  const gym = stats;
+  core.newGame(); growth.setGrowthPreview(true);
+  growth.ensureGrowth();
+  core.state.growth.nodes = [];
+  const board0 = stats.maxStamina() - stats.maxStamina({ forCondition: true });
+  const base = stats.maxStamina(), condition = stats.maxStamina({ forCondition: true });
+  assert.equal(gym.trainAtGym({}), 0, "flags の無い値は触らない");
+  const gains = [];
+  for (let i = 0; i < 7; i++) gains.push(gym.trainAtGym(core.state));
+  assert.deepEqual(gains, [1, 1, 1, 1, 1, 0, 0], "1回+1、6回目からは上がらない");
+  assert.equal(core.state.flags._gym_stamina, gym.GYM_STAMINA_MAX);
+  assert.equal(stats.maxStamina(), base + 5);
+  assert.equal(stats.maxStamina({ forCondition: true }), condition + 5);
+  assert.equal(stats.maxStamina() - stats.maxStamina({ forCondition: true }), board0, "体力の枠の長さ（盤の分）は変えない");
+  assert.equal(gym.gymLiftText(1, core.state), "体力の上限+1（ジムではここまで）");
+  assert.equal(gym.gymLiftText(0, core.state), "");
+  core.save(); core.load();
+  assert.equal(stats.maxStamina(), base + 5, "LOAD のあとも同じ（積み増さない）");
+  for (const broken of [99, -3, "x", null, 2.7]) {
+    core.state.flags._gym_stamina = broken;
+    assert.ok(gym.gymStaminaBonus(core.state) >= 0 && gym.gymStaminaBonus(core.state) <= gym.GYM_STAMINA_MAX, `壊れた値 ${broken} を0〜5に収める`);
+  }
+  core.state.flags._gym_stamina = 2;
+  assert.equal(gym.gymLiftText(1, core.state), "体力の上限+1");
+  delete core.state.flags._gym_stamina;
+  assert.equal(stats.maxStamina(), base);
+  console.log("[gym stamina] PASS: +1 per member workout, capped at +5, condition base follows, board track unchanged");
+}

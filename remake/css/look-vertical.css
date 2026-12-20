@@ -186,9 +186,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 
 /* ───────── 立ち絵と一枚絵 ───────── */
 /* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
-   既定は「よく動く」（4.2s・-0.6%・1.011）。デバッグメニューで <html> に .vt-breath-calm を付けると「落ち着いた」（6.4s・-0.28%・1.005）へ切り替える。 */
+   動きは「よく動く」（4.2s・-0.6%・1.011）で確定（2026-12-19 オーナー。デバッグで比べた「落ち着いた」は削除）。 */
 :root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
-:root.vt-breath-calm { --vt-breath-name: vt-breathe-calm; --vt-breath-name-flip: vt-breathe-calm-flip; --vt-breath-dur: 6.4s; }
 .vt-actors { position: absolute; inset: 0; }
 .vt-actor { --vt-actor-breath: var(--vt-breath-name); position: absolute; max-width: none; transform-origin: 50% 32%; filter: drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transition: left 0.5s var(--ease-out), top 0.5s var(--ease-out), height 0.5s var(--ease-out), filter 0.3s, transform 0.35s var(--ease-out), opacity 0.4s; animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite; }
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
@@ -201,8 +200,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
 @keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
 @keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
-@keyframes vt-breathe-calm { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.28%; scale: 1.005; } }
-@keyframes vt-breathe-calm-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.28%; scale: -1.005 1.005; } }
 /* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
 .vt-scent { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }

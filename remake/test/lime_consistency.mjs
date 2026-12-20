@@ -430,7 +430,7 @@ for (const pts of [0, 1, 2]) {
 reset({ lovers: ["minto"] }); state.inbox.push(item({ id: "loverchat", sender: "minto", type: "chat", messages: ["おはよう"], replies: [{ text: "おはよう", affinity: 1 }] }));
 session = phone.openLime({ sender: "minto" }); await click("reply-0"); await closeThread(session); assert.equal(gains[0].pts, 3);
 
-// 五つの噂も返信可能（千須は連絡先を交換しないため噂LIMEなし・#2026）。全選択肢が自然な文面/反応/小さい点数を持ち、洞察報酬は読む時に一度だけ。
+// 五つの噂も返信可能（千翠は連絡先を交換しないため噂LIMEなし・#2026）。全選択肢が自然な文面/反応/小さい点数を持ち、洞察報酬は読む時に一度だけ。
 const rumors = allMessages.filter((m) => m.type === "rumor"); assert.equal(rumors.length, 5);
 for (const rumor of rumors) {
   assert(rumor.replies.length >= 2); assert(rumor.replies.some((r) => r.affinity === 0));
@@ -1351,8 +1351,8 @@ function legacyHiyoriInvite({ tournamentDay = false, fixedNight = () => false } 
   const spot = open[Math.floor(state.day / 4) % open.length];
   return { id: `_hiyori_shop_c${state.chapter}_d${state.day}`, sender: "hiyori", type: "invitation",
     time_slot: "night", accept_event: "__hiyori_shop__", visit_spot: spot.id,
-    messages: [`……今夜、${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に`], accept_text: "今夜、行きます",
-    decline_response: { text: "……うん。また都合のいい日に" } };
+    messages: [`今夜、${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に……`], accept_text: "今夜、行きます",
+    decline_response: { text: "うん。また都合のいい日に" } };
 }
 const templateBefore = JSON.stringify(db.limeTemplates);
 const plain = v => v == null ? v : clone(v);

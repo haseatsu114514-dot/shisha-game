@@ -43,7 +43,7 @@ const save = (extra = {}) => ({ chapter: 3, day: 40, slot: 0, phase: "daily", fl
   assert.equal(chainStageAt(taiyo, "ch5_dubai_taiyo")?.stage.id, "ch5_chain_flag_1");
   assert.equal(chainStageAt(taiyo, "ch5_dubai_sheikh"), null, "屋敷のシェイクには無い");
   assert.equal(chainStageAt({ ...taiyo, chapter: 4 }, "ch5_dubai_taiyo"), null, "第5章の外では開かない");
-  // 第4章の龍龍水煙館（#4010）: 小会話3本の後。第4章のドバイの間だけ。壊れた記録は0本として読む
+  // 第4章の龍々水煙館（#4010）: 小会話3本の後。第4章のドバイの間だけ。壊れた記録は0本として読む
   const wang = save({ chapter: 4, flags: { _ch4_longlong: { read: {}, talks: 2 } } });
   assert.equal(chainStageAt(wang, "longlong"), null, "小会話2本では開かない");
   const maxWang = { ...wang, flags: { _ch4_longlong: { talks: 0 } }, finales: { master_hookah: { route: "friend" } } };
@@ -232,6 +232,10 @@ const opened = {
   ch5_taiyo_flag: { chapter: 5, flags: { _ch5_dubai_talks: { ch5_dubai_taiyo: 3 } } },
   ch5_sheikh_pair: { chapter: 5, flags: { _ch5_dubai_talks: { ch5_dubai_sheikh: 3 } } },
   ch4_longlong_tea: { chapter: 4, flags: { _ch4_longlong: { read: {}, talks: 3 } } },
+  // RDP03・RDP04（2026-12-19）: 龍々水煙館の段階の4本目の後／lime_wang_09 が届き、王煙楼に一度電話した後
+  ch4_longlong_master: { chapter: 4, flags: { _ch4_longlong: { read: { ch4_longlong_fourth: true }, talks: 0 } } },
+  ch5_wang_pupil: { chapter: 5, flags: { _ch5: { part: "free", read: {} }, _ch5_shop_talks: { ch5_tonari_master_hookah: 1 } },
+    inbox: [{ originId: "lime_wang_09" }] },
 };
 const endings = {};
 for (const [chainId, chain] of Object.entries(VISIT_CHAINS)) {
@@ -300,6 +304,24 @@ for (const afterCup of [false, true]) {
 // 先の答えで、最後の段の言葉が変わる（全部の組み合わせが別の文になる）
 for (const [chainId, map] of Object.entries(endings)) {
   assert.equal(new Set(map.values()).size, map.size, `${chainId}: 答えの違いが最後の段に返っていない`);
+}
+
+// RDP03・RDP04（2026-12-19）: 王煙楼の二つの連なりの開く条件と、大会前に師弟を明かさないこと（lime_wang_09）
+{
+  const shop = save({ chapter: 4, day: 60, flags: { _ch4_longlong: { read: { ch4_longlong_third: true }, talks: 5 } } });
+  assert.equal(nextChainStage(shop, "ch4_longlong_master"), null, "段階の4本目の前は、台並べの連なりは開かない");
+  shop.flags._ch4_longlong.read.ch4_longlong_fourth = true;
+  assert.equal(nextChainStage(shop, "ch4_longlong_master")?.id, "ch4_chain_master_1");
+  for (const stage of VISIT_CHAINS.ch4_longlong_master.stages) {
+    assert(!JSON.stringify([scenes[stage.id].lines, scenes[stage.id].branches]).match(/シェイク|先生|弟子|大会|前夜祭|ライチ/), `${stage.id}: 大会前の店では師弟を明かさない`);
+  }
+  const phone = save({ chapter: 5, day: 60, flags: { _ch5: { part: "free", read: {} }, _ch5_shop_talks: { ch5_tonari_master_hookah: 3 } },
+    inbox: [{ originId: "lime_wang_08" }] });
+  assert.equal(nextChainStage(phone, "ch5_wang_pupil"), null, "lime_wang_09（店で言わなかった理由）が届く前は開かない");
+  phone.inbox.push({ originId: "lime_wang_09" });
+  assert.equal(nextChainStage(phone, "ch5_wang_pupil")?.id, "ch5_chain_wang_pupil_1");
+  phone.flags._ch5_shop_talks.ch5_tonari_master_hookah = 0;
+  assert.equal(nextChainStage(phone, "ch5_wang_pupil"), null, "電話を一度してから");
 }
 
 // ---- 交流の記憶: 最後の段の remember と対応し、前夜の振り返りに出る内心の形 ----------------------------------------

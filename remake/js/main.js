@@ -204,9 +204,10 @@ async function warmUp() {
   // must yield before each job, and stop if START/LOAD changes its owner.
   const jobs = [
     // 第1章のモジュールも先読みする（「はじめから」を押した時に読み込み待ちでタイトルが残らないように。#4804）
-    // 省データ（saveData）時はタイトルから先読みせず、各入口で読み込む（core/ui.js・chapters/ch3.js）。
-    () => import("./chapters/ch1.js"),
-    () => loadDeferredDialogues(),
+    // 小さいデータの2件は light: 省データ（saveData）でも先読みする（#5636・2026-12-19 オーナー再確認）。
+    // 画像の先読みは省データでは止める。先読みが落ちても、各入口が自分で読み込む（core/ui.js・chapters/ch3.js）。
+    { light: true, run: () => import("./chapters/ch1.js") },
+    { light: true, run: () => loadDeferredDialogues() },
     // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）

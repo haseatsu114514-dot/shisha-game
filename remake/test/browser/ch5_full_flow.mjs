@@ -125,7 +125,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
   };
   return lines;
 });
-const isSendoff = text => !!text?.includes("私、明日もここで作ります");
+const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
   for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
@@ -406,7 +406,7 @@ await suite("ch5-full-flow", async check => {
 
     // 9. 後日談（勝負のあと・前半→後半→tonariへ戻る）→フィナーレ（開始→賄い→日常。鉄仮面さんの名乗りは日常に続けて読む）。
     await page.locator(dt("ch5-continue")).click();
-    // 前半の末尾に千須への返事（ch5_sensu_after_match）を続けて読み、後半は別の場面として読む。
+    // 前半の末尾に千翠への返事（ch5_sensu_after_match）を続けて読み、後半は別の場面として読む。
     await page.locator(scene("ch5_doctor_cocreation")).waitFor();
     state = await get(page);
     assert.equal(state.flags._ch5.read.ch5_doctor_after_match, true);
@@ -1725,7 +1725,7 @@ await suite("ch5-full-flow", async check => {
     await readLines(); // 敗北の場面（ch5_second_cup_defeat）の行は数えない
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_doctor_cocreation")).waitFor();
-    // 前半: 博士の一言は挙手に合う。折れる台詞（正解の味）は出ない。末尾に、千須への返事が同じ場面として続く（STK05）。
+    // 前半: 博士の一言は挙手に合う。折れる台詞（正解の味）は出ない。末尾に、千翠への返事が同じ場面として続く（STK05）。
     const first = await readLines();
     assert(first.every(([id]) => id === opening), JSON.stringify(first.map(([id]) => id)));
     const said = first.map(([, , text]) => text);
@@ -1733,7 +1733,7 @@ await suite("ch5-full-flow", async check => {
       : "合計は、9000です。……なのに、二台目も票が割れました");
     assert(said.includes("記録にない項目です。次回から、先に尋ねます"));
     assert(!said.some(text => /正解の味/.test(text)), "The winning doctor does not concede");
-    // 答えを客席のつむぎが聞き、千須は宿題を一つ残す（2026-11-24 添削 N3・N8。勝敗共通）
+    // 答えを客席のつむぎが聞き、千翠は宿題を一つ残す（2026-11-24 添削 N3・N8。勝敗共通）
     assert.deepEqual(first.slice(-6).map(([, speaker, text]) => [speaker, text]).slice(0, 5), [
       ["sensu", "一つだけ聞く。君が作れない夜に来た客は、どうする"],
       ["hajime", "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"],
