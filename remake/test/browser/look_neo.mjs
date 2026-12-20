@@ -1216,7 +1216,7 @@ const CHAPTER_MAPS = {
     await mapSettled(page, "ch4_dubai_inn");
   } },
   // 第5章の地元（HUD に「勝負の日まで」）。
-  ch5: { expect: { day: "3", goal: "勝負の日まであと87日", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3", "勝負の日まであと87日", "所持金50,000円"] }, async open(page) {
+  ch5: { expect: { day: "3/90", goal: "勝負の日まであと87日", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3/90", "勝負の日まであと87日", "所持金50,000円"] }, async open(page) {
     await loadSeeded(page, async (common) => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();
