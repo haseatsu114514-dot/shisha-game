@@ -862,6 +862,29 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
   margin: 28px 0 10px; padding: 0 0 9px; border-bottom: 3px solid currentColor; font: 900 26px/1.32 var(--font);
 }
 .rn-panel h3::before { content: ""; display: inline-block; width: 15px; height: 1em; margin: 0 14px 0 4px; background: var(--rn-violet); transform: skew(-14deg); vertical-align: -.08em; }
+/* 期間切替は筐体側の操作。ノートの見出しとページ送りから分ける。 */
+.rn-controls { background: var(--rn-ink); color: white; padding: 16px 24px 0; font-weight: 700; }
+.rn-scope { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rn-scope button {
+  color: #efe4ff; background: #49336e; border-radius: 9px;
+  box-shadow: inset 0 3px 0 #ffffff26, inset 0 -5px 0 #0004;
+}
+.rn-scope button[aria-pressed="true"] {
+  color: var(--rn-reg); background: #110c20; box-shadow: inset 0 0 0 3px currentColor;
+}
+.rn-period { display: flex; justify-content: center; align-items: center; padding-top: 12px; text-align: center; }
+.rn-period span { flex: 1; }
+.rn-period button { background: transparent; color: var(--rn-gold); min-width: 120px; }
+.rn-period button:disabled { color: #b3a7cb; opacity: .65; cursor: default; }
+.rn-caption { margin: 12px 0 0; }
+.rn-odds { width: 100%; text-align: center; border-collapse: collapse; font-weight: 700; }
+.rn-odds thead { background: var(--rn-ink); color: white; }
+.rn-odds thead th:nth-child(2) { color: var(--rn-big); }
+.rn-odds thead th:nth-child(3) { color: var(--rn-reg); }
+.rn-odds th, .rn-odds td { padding: 9px 0; }
+.rn-odds tbody tr:nth-child(even) { background: #eee6fc; }
+.rn-odds tbody tr:last-child { background: #d5f4ec; }
+.rn-odds tfoot { color: var(--rn-ink); background: var(--rn-gold); border-top: 4px solid var(--rn-ink); }
 .rn-counter {
   color: white; margin-inline: -24px; padding: 18px 24px 24px; border-bottom: 7px solid var(--rn-violet);
   background: radial-gradient(#ffffff0b 1px, transparent 2px) 0 0 / 6px 6px, linear-gradient(var(--rn-ink), #422674);

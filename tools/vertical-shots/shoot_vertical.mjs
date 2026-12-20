@@ -493,6 +493,36 @@ const SCENES = [
     }
   } },
 
+  // ===== Dr.fookah 本店（第5章は限定台くじに替わる） =====
+  ...[1, 5].map(chapter => ({
+    id: `17-kuji-help-ch${chapter}`, title: `第${chapter}章のくじの案内`, short: true,
+    run: async (page, shoot) => {
+      await arm(page);
+      await page.evaluate(async chapter => {
+        const { newGame } = await import("./js/core/state.js");
+        const { openShop } = await import("./js/daily/shop.js");
+        const state = newGame();
+        Object.assign(state, { phase: "daily", chapter, day: 5, slot: 0 });
+        state.flags._kuji_seen = true;
+        void openShop({ direct: true });
+      }, chapter);
+      await page.locator(t("sheet-shop-tab-kuji")).tap();
+      const help = page.locator(t("sheet-kuji-help"));
+      await help.tap();
+      const close = page.locator(t("sheet-kuji-help-close"));
+      await close.waitFor();
+      await settle(page);
+      await shoot("guide", "くじの案内を開いた所");
+      if (chapter === 5) {
+        await page.locator(".vt-sheet-pane .rs-body").evaluate(node => { node.scrollTop = node.scrollHeight; });
+        await settle(page);
+        await shoot("tickets", "限定台くじの案内の末尾のくじ券の決まり");
+      }
+      await close.tap();
+      await help.waitFor();
+    },
+  })),
+
   // ===== シーシャ作り（各工程：初回の説明→操作画面） =====
   // 機材選びは持ち物の装備欄へ移動した。制作開始時の stepSetup は装備の検証だけを行う。
   { id: "20-craft-setup", title: "シーシャ作り：装備の選択と比較", run: async (page, shoot) => {
