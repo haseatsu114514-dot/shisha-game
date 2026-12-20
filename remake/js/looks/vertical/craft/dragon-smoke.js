@@ -1,98 +1,74 @@
-// 王煙楼「龍の煙」。提供画面の左半分で、口から出た煙の先が首、角、ひげに分かれる。
-// 216×264（通常の吐息の320×180以内の画素数）、毎秒12コマ。機材の拡大や次へは待たせない。
+// 王煙楼「龍の煙」。吸い出しと同じ煙の房を、ひと息の流れに沿ってふくらませる。
 import { el, clamp } from "../../../core/util.js";
-import { smokeAllowed } from "../../../core/smoke.js";
+import { createSmokeField, GRID_W, GRID_H, smokeAllowed, smokeTint, workerBreath } from "../../../core/smoke.js";
 
 const shown = new WeakSet();
 const ease = t => { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); };
-const pearl = "#fff9e9", mist = "#ddd6fa", gold = "#ffd485";
 
-// 口元 (76,216) から、いったん右に吐いてから昇る三つの曲線。最後の接線は頭と同じ向き。
-function spine(t) {
-  const wave = Math.sin(t * 4), lift = 9 * ease((t - 1) / 1.4);
-  const turns = [
-    [76,216, 99,224, 157,229, 155 + 6*wave,187],
-    [155 + 6*wave,187, 153,146, 43,174 - lift, 44 - 8*wave,115 - lift],
-    [44 - 8*wave,115 - lift, 45,81 - lift, 73,78 - lift, 109 + 6*wave,71 - lift],
-  ];
-  const points = [];
-  for (const [x0,y0,x1,y1,x2,y2,x3,y3] of turns) {
-    for (let i = points.length ? 1 : 0; i <= 24; i++) {
-      const u = i/24, v = 1-u;
-      const bezier = (a,b,c,d) => v*v*v*a + 3*v*v*u*b + 3*v*u*u*c + u*u*u*d;
-      points.push([bezier(x0,x1,x2,x3), bezier(y0,y1,y2,y3)]);
-    }
-  }
-  return points;
-}
+// 通常の吐息と同じ320×180のうち、左側を216:264の枠に切り出す。丸い房の縦横比を保つ。
+const W = GRID_W / 2, H = GRID_H / 2, width = Math.round(216 * H / 264);
+const xOf = x => x * H / (264 * W);
+const warm = [smokeTint("#ffce85", .3)];
 
-function draw(ctx, t) {
-  ctx.clearRect(0, 0, 216, 264);
-  const points = spine(t);
-  const tip = Math.floor(72 * ease(t / 1.05));
-  // 細い吐き始めでも、煙の房の間が途切れないようにする。
-  ctx.beginPath();
-  for (let i = 0; i <= tip; i++) ctx.lineTo(...points[i]);
-  ctx.globalAlpha = .68 * (1 - ease((t - 1.7) / .48));
-  ctx.strokeStyle = pearl;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  // 吐き終わると尾からほどける。房ごとに異なる速さで浮かせ、細い筋を残す。
-  for (let i = 0; i <= tip; i++) {
-    const u = i/72, drift = ease((t - 1.7 - u * .56) / .92);
-    const phase = 21*u - 5*t;
-    const [x,y] = points[i];
-    const r = (2 + 15*u) * (.9 + .1*Math.sin(phase)) * (.5 + .5*ease((tip - i)/10 + t - 1));
-    const puff = (dx,dy,radius,color,opacity) => {
-      ctx.fillStyle = color;
-      ctx.globalAlpha = opacity * (1 - drift);
-      ctx.beginPath();
-      ctx.arc(x + dx + drift*24*Math.sin(phase), y + dy - drift*42, radius, 0, 2*Math.PI);
-      ctx.fill();
-    };
-    puff(0,0,r*1.52, mist,.11);
-    puff(0,0,r, mist,.48);
-    puff(r*.6*Math.cos(phase),r*.6*Math.sin(phase),r*.67, pearl,.57);
-    puff(-r*.7*Math.cos(phase),-r*.7*Math.sin(phase),r*.38, gold,.42);
-    puff(r*1.3*Math.sin(phase),r*1.3*Math.cos(phase),r*.35, pearl,.19);
+function dragonBreath() {
+  const field = createSmokeField();
+  // 口元から右下へ。吐き終わりの弱い息は手前で渦になって消える。
+  field.breath({ ...workerBreath("good", { x: xOf(76), y: 216 / 264 })[0],
+    angle: .07, speed: .4, drag: 1.9, buoy: .06, spread: .13, size: .017, swell: .115,
+    rate: 26, flat: true, jitter: .3, dur: 1.5, life: 1.3, turb: .02, soft: true, lean: true });
+
+  // 制御点は [横, 縦, 房の半径]。先端が通った後の煙は、浮力と気流に任せる。
+  function stream(delay, dur, a, b, c, d, options) {
+    field.breath({
+      delay, dur, flat: true, even: true, lean: true, soft: true,
+      rate: 25, width: 0, jitter: .2, spread: .25, speed: .013, angle: -.65,
+      life: 1.72, hold: .6, swell: .14, buoy: .025, drag: 1.15, turb: .014,
+      ...options,
+      move(breath, u) {
+        const v = 1 - u;
+        const at = i => a[i] * v**3 + 3 * b[i] * u * v*v + 3 * c[i] * u*u * v + d[i] * u**3;
+        breath.x = xOf(at(0));
+        breath.y = at(1) / 264;
+        breath.size = at(2) / 264;
+      },
+    });
   }
 
-  const form = ease((t - .9)/.52), release = ease((t - 2.13)/.75);
-  if (!form || release === 1) return;
-  const [x,y] = points[tip];
-  ctx.save();
-  ctx.translate(x + release*13, y - release*20);
-  ctx.rotate(-.18 + .09*Math.sin(t * 4));
-  const size = form * (1 - release*.32);
-  ctx.scale(size, size);
-  const plume = (path, color = pearl, opacity = 1) => {
-    ctx.globalAlpha = opacity * (1-release);
-    ctx.fillStyle = color;
-    ctx.fill(new Path2D(path));
-  };
-  // 後ろへなびくたてがみ。煙の筋が順に枝分かれして角とひげになる。
-  const billow = Math.sin(6*t)*6 + release*18;
-  plume(`M12 -9 Q-4 -29 -53 ${-40-billow} Q-48 -30 -29 -24 Q-56 -22 -76 ${-34+billow} Q-68 -16 -39 -12 Q-62 -13 -83 2 Q-57 -5 -48 2 Q-29 11 9 8Z`, mist,.74);
-  plume("M10 -9 Q-23 -26 -55 -23 Q-26 -19 -18 -10 Q-42 -19 -65 -11 Q-48 -12 -27 -4 Q-12 2 10 -9", pearl,.88);
-  for (const offset of [0,19]) {
-    ctx.save();
-    ctx.translate(offset,-8);
-    ctx.scale(ease((t - 1.08 - offset*.006)/.48),1);
-    plume("M6 0 Q-9 -15 -9 -37 Q-13 -35 -15 -26 Q-33 -31 -43 -50 Q-41 -32 -31 -27 Q-42 -26 -55 -36 Q-48 -23 -23 -20 Q-12 -17 -7 4Z", gold);
-    plume("M2 0 Q-13 -15 -11 -31 Q-17 -14 -2 2Z");
-    ctx.restore();
-  }
-  // 眉・鼻先・上下のあごを首の流れに連ね、口を開く。
-  plume("M-20 6 Q-7 -25 16 -20 L31 -24 L28 -17 Q36 -16 40 -8 L54 -6 Q65 -13 71 -6 L67 4 Q57 8 46 4 L48 11 L42 5 Q30 2 21 6 Q4 22 -9 18 L-26 26 L-11 11Z");
-  plume("M-22 5 Q0 -11 16 1 L8 8 L21 6 Q8 17 -14 17 L-31 28 L-19 11Z", mist);
-  plume("M11 -11 Q29 -4 36 -10 Q28 6 11 -11 M58 -3 Q62 -8 66 -4 L62 -1Z", "#573857");
-  plume("M21 -7 L31 -7 Q28 -1 21 -7Z", gold);
-  const jaw = 16 + 5*Math.sin(6*t);
-  plume(`M8 11 Q29 5 57 ${jaw} L60 ${jaw-4} Q68 ${jaw+7} 48 ${jaw+5} Q30 14 24 29 L27 19 Q14 24 12 36 Q8 26 8 11`, pearl,.91);
-  ctx.scale(ease((t-1.08)/.58),1);
-  plume(`M62 3 C101 ${-5-billow} 86 -57 55 -38 C39 -27 61 -20 63 -31 C60 -23 43 -27 56 -36 C83 -50 94 ${-7-billow} 55 2Z`, gold);
-  plume(`M65 2 C43 -2 42 ${56+billow} -13 37 Q-54 22 -70 51 Q-47 26 -14 40 C46 ${62+billow} 45 3 65 5Z`, pearl,.9);
-  ctx.restore();
+  // 吐息が折り返して、胴から首にかけて太くなる。外側の薄い煙は気流に乗って先に散る。
+  const body = { life: 2.9, turb: .031, speed: .015, jitter: .35, swell: .14, alpha: .88 };
+  stream(0, .35, [74,216,3], [109,225,6], [162,224,8], [156,189,8], { ...body, rate: 60, swell: .08, jitter: .25 });
+  stream(.33, .46, [156,189,8], [146,144,10], [49,166,11], [45,119,11], { ...body, rate: 48, swell: .085 });
+  stream(.77, .36, [45,119,12], [41,89,14], [63,79,15], [102,82,12], body);
+  stream(.38, .68, [155,184,6], [118,151,11], [21,152,14], [52,95,6],
+    { rate: 17, life: 2, alpha: .39, turb: .063, angle: -2.6, speed: .05 });
+  stream(.26, .52, [136,214,3], [159,205,5], [173,162,5], [78,154,2],
+    { rate: 28, life: 2.2, alpha: .46, speed: .036, turb: .058 });
+
+  // 首の上から煙が分かれ、うしろへたなびくたてがみと二又の角になる。
+  const mane = { angle: -2.6, speed: .026, turb: .035, alpha: .68, rate: 22 };
+  stream(.94, .44, [77,87,10], [52,63,9], [41,95,5], [14,77,1], mane);
+  stream(1.04, .42, [99,80,10], [79,51,8], [50,83,6], [33,52,1], mane);
+  stream(1.12, .42, [95,88,10], [90,110,7], [62,93,5], [52,122,1], mane);
+  const horn = { colors: warm, angle: -1.9, turb: .011, rate: 32, life: 1.95 };
+  stream(1.07, .52, [98,76,6], [90,36,4], [54,62,4], [37,25,1], horn);
+  stream(1.24, .29, [80,52,4], [71,46,3], [61,40,2], [62,25,1], horn);
+  stream(1.18, .45, [109,68,5], [111,37,4], [85,45,3], [84,13,1], horn);
+  stream(1.36, .24, [101,44,3], [104,35,3], [111,30,2], [110,21,1], horn);
+
+  // 眉と頬の間、あごの上下に空気を残して横顔を作る。
+  stream(1.06, .39, [96,81,12], [106,44,10], [125,75,6], [146,52,2]);
+  stream(1.13, .35, [100,85,12], [115,90,7], [126,84,5], [145,72,5]);
+  stream(1.31, .23, [134,60,3], [140,63,4], [140,71,5], [146,74,5]);
+  stream(1.38, .32, [140,74,6], [154,81,7], [169,58,11], [174,75,4]);
+  stream(1.13, .5, [96,92,10], [121,93,7], [153,108,5], [166,88,2], { buoy: .012 });
+  stream(1.27, .38, [119,94,6], [129,109,5], [108,114,4], [111,130,1], mane);
+
+  // 鼻先から細い二筋が逆向きに巻き、ひげになる。
+  const wisp = { rate: 48, turb: .015, speed: .008, alpha: .88, swell: .08, life: 1.35 };
+  stream(1.55, .5, [164,73,3], [190,48,3], [151,18,2], [137,38,2], wisp);
+  stream(2.02, .2, [139,36,2], [132,45,2], [147,50,2], [151,42,1], wisp);
+  stream(1.56, .72, [172,73,4], [147,85,3], [176,145,3], [96,133,1], wisp);
+  return field;
 }
 
 export function dragonSmoke(pull) {
@@ -100,20 +76,26 @@ export function dragonSmoke(pull) {
   shown.add(pull);
   if (!smokeAllowed() || document.hidden || document.body.classList.contains("reduce-shake")) return null;
   const portrait = el("img", { src: "previews/portrait-stage/img/craft-pull-hajime-exhale.webp", alt: "" });
-  const canvas = el("canvas", { width: 216, height: 264, dataset: { test: "pull-dragon-smoke" } });
+  const canvas = el("canvas", { width, height: H, dataset: { test: "pull-dragon-smoke" } });
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const layer = el("div.vtc-serve-dragon", { "aria-hidden": "true" }, [portrait, canvas]);
   portrait.addEventListener("error", () => layer.remove(), { once: true });
-  let start, last = -Infinity;
+  const field = dragonBreath(), image = ctx.createImageData(W, H), pixels = new Uint32Array(image.data.buffer);
+  let start, step = 0, frame = -1;
   function tick(now) {
     start ??= now;
-    const t = (now - start)/1000;
-    if (!layer.isConnected || document.hidden || t >= 3.2) { layer.remove(); return; }
-    if (now - last >= 1000/12) {
-      last = now;
-      portrait.style.opacity = String(1 - ease((t - 1.65)/.6));
-      draw(ctx, t);
+    const t = (now - start) / 1000;
+    if (!layer.isConnected || document.hidden || t >= 3.8) { layer.remove(); return; }
+    // 吸い出しと同じ毎秒60回の計算と12コマの描画。描画の間も少しずつ気流を進める。
+    const nextStep = Math.floor(t * 60), nextFrame = Math.floor(t * 12);
+    while (step < nextStep) { field.step(); step++; }
+    if (frame !== nextFrame) {
+      frame = nextFrame;
+      field.paint(pixels, W, H);
+      ctx.putImageData(image, 0, 0);
+      portrait.style.opacity = String(1 - ease((t - 1.7) / .65));
+      canvas.style.opacity = String(1 - ease((t - 2.65) / 1.15));
     }
     requestAnimationFrame(tick);
   }
