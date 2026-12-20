@@ -54,6 +54,23 @@ await suite("debug-tools", async check => {
     }
   });
 
+  await check("portrait-debug-shop-walk", async page => {
+    const sentinel = '{"debugSentinel":true}';
+    await page.evaluate(value => localStorage.setItem("suien_remake_save", value), sentinel);
+    await openPanel(page);
+    await page.locator(t("debug-minigame-shop-walk")).tap();
+    const frame = page.frameLocator(t("shop-walk-frame"));
+    await frame.locator("#place").tap({ timeout: 30000 });
+    await frame.getByRole("button", { name: /PEPPERMINT/ }).tap();
+    await frame.getByRole("button", { name: "みんとと話す" }).tap();
+    await frame.locator("#conversation").waitFor();
+    await openPanel(page);
+    await page.locator(t("debug-minigame-close")).tap();
+    await page.locator(t("shop-walk-frame")).waitFor({ state: "detached" });
+    await page.locator(t("vt-title-new")).waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_save")), sentinel);
+  }, portraitDebug);
+
   await check("portrait-debug-fast-forward-keeps-sandboard-load-deadline", async page => {
     // 本物の iframe の通信だけを3秒遅らせる。ゲーム側の20秒が ×8 で実時間2.5秒に縮むと、
     // ready が届く前にタイトルへ戻ってしまう。等速→終了→倍速で同じ項目をもう一度開く。

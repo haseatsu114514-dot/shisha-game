@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Suien Gothic";
-  src: url("../../../remake/fonts/NotoSansJP-Bold.woff2") format("woff2");
+  src: url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -12,6 +12,8 @@
   --bottom: max(18px,env(safe-area-inset-bottom));
   --panel: #1c1421d9;
 }
+/* Keep the parent DBG exit button clear of the hints and dialogue. */
+:root.embedded { --bottom: max(44px,env(safe-area-inset-bottom)) }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
 [hidden] { display: none !important }
 body {
@@ -42,8 +44,8 @@ canvas { cursor: grab }
 canvas:active { cursor: grabbing }
 #shade {
   pointer-events: none;
-  background: linear-gradient(#110e1b94,transparent 18%,transparent 70%,#100b19a8),
-    radial-gradient(ellipse at 50% 45%,transparent 48%,#260c1b33);
+  background: linear-gradient(#3015215c,transparent 18%,transparent 70%,#1c0a1588),
+    radial-gradient(ellipse at 50% 45%,transparent 48%,#38101b26);
 }
 #status { display: grid; place-items: center; background: var(--ink); padding: 28px }
 header,.title { display: flex; align-items: center; justify-content: space-between }
@@ -148,3 +150,12 @@ nav span { font-size: 14px }
   header { inset: max(10px,env(safe-area-inset-top)) 10px auto }
 }
 @media (prefers-reduced-motion:reduce) { * { transition: none } }
+
+#panorama { width:44px; margin-left:auto; margin-right:9px }
+main:has(#returnHint:not([hidden])) #shade { opacity:0 }
+#returnHint {
+  position:absolute; bottom:var(--bottom); left:50%; transform:translateX(-50%); white-space:nowrap;
+  pointer-events:none; background:var(--panel); padding:7px 14px; font-size:13px; border-radius:20px;
+  animation:vanish 2.4s forwards;
+}
+@keyframes vanish { 70% { opacity:1 } 100% { opacity:0 } }

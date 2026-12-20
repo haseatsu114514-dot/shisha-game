@@ -39,7 +39,7 @@ const GAMES = [
       await runSandboard({ host, signal, tutorial: false, tiers: ["easy", "normal", "hard"], tier: "normal", rivals: ["noor", "naru"], naruSlot: true, onReady: hide });
     } finally { hide(); }
   } },
-  // DJ だけ iframe で開く。iPhone の Safari では、拡大縮小（transform）された #stage の中にある iframe が
+  // DJ は iframe で開く。iPhone の Safari では、拡大縮小（transform）された #stage の中にある iframe が
   // 真っ黒に描かれてしまうことがあるため、デバッグでは stage の外（body 直下・画面いっぱい）に出して開く。
   ...DJ_SETS.map(set => ({ id: `dj-${set.id}`, label: `DJ ${set.name}`, fixed: true, djSet: set.id, start: async (host, signal) => {
     const { runDjSet } = await import("../minigames/dj.js");
@@ -51,6 +51,17 @@ const GAMES = [
     const { runRokuro } = await import("../minigames/rokuro.js");
     if (signal.aborted) return;
     return runRokuro({ host, signal, muted: !!(config.mute || config.muted), volume: config.seVolume, tiers: ["easy", "normal", "hard"], tier: "normal" });
+  } },
+  // 店内さんぽにはクリア判定がないので、DBG で終了・切り替えするまで開いておく。
+  { id: "shop-walk", label: "店内さんぽ（3D）", fixed: true, start: (host, signal) => {
+    const frame = document.createElement("iframe");
+    frame.dataset.test = "shop-walk-frame";
+    frame.title = "店内さんぽ（3D）";
+    frame.src = new URL("../../previews/shop-walk/index.html", import.meta.url).href;
+    frame.style.cssText = "display:block;width:100%;height:100%;border:0";
+    host.append(frame);
+    frame.focus();
+    return new Promise(resolve => signal.addEventListener("abort", () => resolve(), { once: true }));
   } },
   // 縦画面の店番（looks/vertical/floor.js）。showScreen("vt-floor") で画面を差し替えるため replacesScreen 扱い。
   // discard: true で評判（flags._floor_rep）とギャラリー記録を一切書かず、結果は捨てる。
@@ -228,6 +239,7 @@ export function mountMiniGameDebug() {
         restoreAudio();
       };
       panel.prepend(close);
+      panel.scrollTop = 0; // 一覧を下までスクロールして遊んだ後も、再度開いたときに終了ボタンを見せる。
       if (toggle) toggle.textContent = "DBG・終了";
       panel.hidden = true;
       // DJ の iframe が読み込まれなかった場合の見張り: 真っ黒なまま放置せず、直接開くリンクを出す。

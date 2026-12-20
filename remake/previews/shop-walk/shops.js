@@ -3,20 +3,20 @@ import { room } from './scene.js';
 import { furniture } from './furniture.js';
 
 // Each cutout uses the visible part of the game's 896 x 1200 illustration.
-// [centre x, top, bottom] in the original, for normal and smiling poses.
+// [midpoint between soles, top, ground, raised heel in pixels] in the original, for normal and smiling poses.
 export const shops = [
   { id:'tonari', name:'tonari', background:'bg_tonari_inside_night', people:[
-    { id:'tsumugi', name:'つむぎ', x:-.45, z:3.42, h:1.54, crop:[[440,298,1176],[429,296,1176]],
+    { id:'tsumugi', name:'つむぎ', x:-.49, z:3.64, h:1.54, angle:-.16, stance:.047, crop:[[430.5,298,1174,0],[437.5,296,1173,0]],
       lines:['……はじめさん。ちょっと、そのままで。','窓に映ったランプが、肩に乗ってて。……今、描いてます。'] },
-    { id:'sumi', name:'スミさん', x:.88, z:5.1, h:1.82, crop:[[466,96,1177],[442,96,1177]],
+    { id:'sumi', name:'スミさん', x:.82, z:5.13, h:1.82, angle:.18, stance:.206, crop:[[455,96,1175,26],[458,96,1175,25]],
       lines:['はじめ、たまにはそっちのソファに座ってみろ。','な？　そこからだと、俺の手元までよく見えるだろ。'] }
   ] },
   { id:'peppermint', name:'PEPPERMINT', background:'peppermint', people:[
-    { id:'minto', name:'みんと', x:.21, z:3.31, h:1.56, crop:[[508,233,1175],[483,226,1175]],
+    { id:'minto', name:'みんと', x:.21, z:3.52, h:1.56, angle:.08, stance:.06, crop:[[516,233,1176,0],[516.5,226,1175,0]],
       lines:['はじめくんっ、ハートのクッション、ぎゅってしてみて♡','ふふっ。やっと肩の力、抜けたね♪'] }
   ] },
   { id:'kemuriya', name:'KEMURIYA', background:'kemurikusa', people:[
-    { id:'naru', name:'なる', x:-.28, z:3.72, h:1.76, crop:[[478,118,1177],[489,117,1177]],
+    { id:'naru', name:'なる', x:-.26, z:3.81, h:1.76, angle:-.09, stance:.188, crop:[[462.5,118,1171,31],[463,117,1171,31]],
       lines:['お、はじめ。奥の棚の本、気になるか？','菓子の本なら、バニラのとこだけ開き癖がついてるぜ。'] }
   ] }
 ];
@@ -27,22 +27,22 @@ export function shopInterior(shop, pipe) {
   const { sofa, table, stool, plant } = furniture(scene, shop.id);
   const night = shop.id === 'tonari', mint = shop.id === 'peppermint';
   const side = night ? 1 : -1; // which side the bar is on
-  const trim = mint ? '#86ae9d' : night ? '#503123' : '#512f22';
-  const panel = mint ? '#a2c6b4' : night ? '#734226' : '#834b2d';
-  const wall = '#946046';
+  const trim = mint ? '#86ae9d' : night ? '#6b3822' : '#512f22';
+  const panel = mint ? '#a2c6b4' : night ? '#a75729' : '#834b2d';
+  const wall = night?'#f1aa70':mint?'#f4d6b8':'#9d6843';
   const metal = mint ? '#cd8b50' : '#59301c';
-  const counter = mint ? '#fae8dc' : '#ac693c';
+  const counter = mint ? '#fae8dc' : '#c7783e';
 
-  // Tonari's exposed timber, plaster cornice in PEPPERMINT, concrete in KEMURIYA.
+  // Plaster, cornices and timber trim. KEMURIYA has patterned wallpaper.
   const wood = mint ? null : 'wood';
   const oak = mint ? null : 'woodX';
   const bronze = mint ? '#dcad6c' : '#956239';
-  const plaster = mint ? '#eedac4' : '#97694d';
-  box(0,3.35,4.25,5.82,.1,8.5,mint?'#e8dfce':night?'#4d2b1a':'#938578','plaster');
+  const plaster = night || mint ? 'plaster' : 'paper';
+  box(0,3.35,4.25,5.82,.1,8.5,mint?'#ffe6c9':night?'#dc945a':'#b78d6a','plaster');
   for(const n of [-1,1]) {
     const x=2.95*n, z=4.25+4.3*n;
-    box(x,1.65,4.25,.1,3.3,8.5,night?wall:plaster,night?'wood':'plaster');
-    box(0,1.65,z,5.8,3.3,.1,night?wall:plaster,night?'wood':'plaster');
+    box(x,1.65,4.25,.1,3.3,8.5,wall,plaster);
+    box(0,1.65,z,5.8,3.3,.1,wall,plaster);
     for(const [y,h] of [[.07,.14],[3.21,.18]]) {
       box(2.87*n,y,4.25,.08,h,8.5,trim,mint?null:'woodZ');
       box(0,y,4.25+4.22*n,5.8,h,.08,trim,oak);
@@ -61,20 +61,19 @@ export function shopInterior(shop, pipe) {
     for(const k of [-1,1]) box(n*2.81,1.65,4.25+k*4.09,.18,3.3,.22,trim,wood);
   }
   if(night) {
-    for(let i=0;i<24;i++) {
-      const c=['#694734','#68402b','#53341f','#61402e','#5a3827'][i%5];
-      box(-2.9+(i+.5)*5.8/24,3.3,4.25,5.8/24-.006,.035,8.5,c,'woodZ');
-    }
-    for(const x of [-2.28,-1.14,0,1.14,2.28]) rounded(x,3.23,4.25,.117,.134,8.5,.008,'#5a3521','woodZ');
-    for(const z of [1.58,4.24,6.96]) {
-      rounded(0,3.14,z,5.8,.204,.192,.012,'#70432a','woodX');
-      for(const n of [-1,1]) {
-        box(2.62*n,3.02,z,.64,.085,.205,trim,'woodX');
-        box(2.44*n,3.12,z,.075,.185,.208,'#4a342a','metal');
+    // The painting has a cream ceiling with a slim rail of spotlights
+    // over the windows. Keep the centre clear for the pendants.
+    for(const side of [-1,1]) {
+      box(side*2.15,3.245,4.25,.044,.07,8.4,'#4f3024','metal');
+      for(const z of [1.42,3.46,5.46,7.37]) {
+        cylinder(side*2.15,3.17,z,.043,.043,.11,'#432e21',10,'metal');
+        cylinder(side*2.15,3.108,z,.06,.06,.097,'#362220',16,'metal');
+        cylinder(side*2.15,3.058,z,.052,.052,.008,'#ffe4a3',16,'light');
+        lights.push({x:side*2.15,y:2.74,z,w:.61,h:.61});
       }
     }
   }
-  box(0,-.04,4.25,5.8,.072,8.5,mint?'#c8b199':'#362115');
+  box(0,-.04,4.25,5.8,.072,8.5,mint?'#cfaf8e':night?'#673118':'#a46c46');
   const boards = night ? 30 : 9;
   const width=5.8/boards;
   for(let i=0;i<boards;i++) {
@@ -82,21 +81,26 @@ export function shopInterior(shop, pipe) {
     for(let z=0; z<8.5;) {
       const length = z === 0 ? .75+(i*7%6)*.38 : 2.7;
       const end = Math.min(8.5, z+(night ? length : width));
-      const floor = night ? ['#966343','#825431','#89583a','#825139'][i%4] : mint?'#e5cdb7':'#a07a5f';
-      box(x+width/2,-.01,(z+end)/2,width-.003,.02,end-z-.003,floor,night?'woodZ':'tile');
+      const floor = night ? ['#bc6531','#be6329','#aa5c2c','#b95e2c'][i%4] : mint?'#e5cdb7':'#b57e56';
+      // Only the top is visible. Very thin side triangles can poke through
+      // the rug on mobile depth buffers when looking along a floorboard.
+      const l=x+.0009, r=x+width-.0009, a=z+.0009, b=end-.0009;
+      quad([l,0,a],[l,0,b],[r,0,b],[r,0,a],floor,night?'woodZ':'tile');
       z=end;
     }
   }
 
   // Paintings, window glass, books and shelving use details from the shop's own art.
-  function frame(axis,offset,y,w,h,patch,depth=.065,bright=1,photo=false) {
+  function frame(axis,offset,y,w,h,patch,depth=.065,bright=1,window=false) {
     const p = (dx,dy,d) => axis==='rear' ? [offset+dx,y+dy,8.5-d]
       : axis==='entry' ? [offset-dx,y+dy,d]
       : [axis*(2.9-d),y+dy,offset+axis*dx];
     const wide=typeof axis==='string';
     rounded(...p(0,0,depth/2),wide?w+.075:depth,h+.075,wide?depth:w+.075,.014,trim,wood);
     const edge=(i,j)=>p(i*w/2,j*h/2,depth+.002);
-    art(edge(-1,1),edge(1,1),edge(1,-1),edge(-1,-1),patch,bright,true,photo);
+    const corners=[edge(-1,1),edge(1,1),edge(1,-1),edge(-1,-1)];
+    if(window) quad(...corners,'#ffffff','city');
+    else art(...corners,patch,bright,true);
     if(h>1.1) box(...p(0,-h/2-.022,depth),wide?w+.15:.13,.06,wide?.13:w+.15,panel,wide?oak:wood);
   }
   const print=night?[710,245,64,99]:mint?[1728,277,94,124]:[1700,232,87,203];
@@ -113,16 +117,18 @@ export function shopInterior(shop, pipe) {
       const z=rear?8.34:offset, x=rear?offset:-2.74;
       const frameWood=(u,y,w,h,d) => rounded(x+(rear?u:0),y,z+(rear?0:u),
         rear?w:d,h,rear?d:w,.008,'#48312a',rear?'woodX':'woodZ');
-      frame(rear?'rear':-1,offset,1.85,2.05,1.86,[84,734,395,246],.128,1.18,true);
+      frame(rear?'rear':-1,offset,1.85,2.05,1.86,null,.128,1,true);
       for(const u of [-1,1]) frameWood(u,1.85,.071,1.92,.107);
       for(const y of [.92,2.78]) frameWood(0,y,2.1,.066,.123);
       frameWood(0,.858,2.22,.072,.282);
-      frameWood(0,2.34,2.04,.043,.074);
+      frameWood(0,1.85,.068,1.90,.096);
+      frameWood(0,1.33,2.05,.037,.068);
+      for(const u of [-.71,-.37,.37,.71]) frameWood(u,1.12,.018,.37,.048);
     }
     for (const z of [1.65,4.38,7.06]) windowBay(false,z);
     for (const z of [2.99,5.72]) frame(-1,z,1.83,.39,.63,print);
     windowBay(true,1.60);
-    frame('rear',-1.87,1.93,.74,1.06,print,.088,.77);
+    frame('rear',-1.87,1.93,.74,1.06,print,.088,.98);
     // Hand-thrown pots and a trailing vine on the back shelf.
     rounded(-.42,1.76,8.31,1.72,.094,.37,.014,panel,'woodX');
     box(-.42,1.709,8.32,1.52,.018,.064,'#ffd199','light');
@@ -135,7 +141,10 @@ export function shopInterior(shop, pipe) {
     }
     for(const x of [-1.02,.17,2.18]) {
       const high=x>1;
-      if(high) plant(x,7.22,.46,2.77);
+      if(high) {
+        cylinder(x,3.16,7.22,.009,.009,.26,metal);
+        plant(x,7.22,.46,2.77);
+      }
       for(let j=0;j<3;j++) for(let i=0;i<11+j*3;i++) {
         const y=(high?2.86:1.88)-.045*i;
         const a=i*2.75+j, dx=x+.096*(j-1)+Math.sin(a)*.048, z=(high?7.16:8.11)+.033*Math.cos(a);
@@ -165,6 +174,10 @@ export function shopInterior(shop, pipe) {
       }
     }
     for(let z=.5; z<8; z+=1.27) box(0,3.14,z,5.8,.05,.05,metal,'metal');
+    rounded(0,3.18,5.23,1.37,.18,1.18,.04,'#d0b69b','metal');
+    box(0,3.08,5.23,1.2,.03,1.04,trim);
+    for(let j=0;j<14;j++) box(0,3.059,4.77+j*.07,1.09,.022,.044,'#bfa993','metal');
+    for (const x of [-1.04,.80]) rounded(x,1.61,8.28,.19,3.22,.43,.014,'#9c704f','plaster');
   }
 
   // Counter, cabinets, and bar seats. Leave a gap at the end of the bar.
@@ -180,7 +193,7 @@ export function shopInterior(shop, pipe) {
     rounded(1.61*side,.54,1.43+i*.7,.046,.64,.62,.016,panel,wood);
     rounded(1.58*side,.54,1.43+i*.7,.025,.54,.525,.008,trim,wood);
   }
-  for(const z of [1.58,2.63,3.68,6.18]) {
+  for(const z of (night ? [1.58,2.43,3.28,6.26] : [1.58,2.43,3.28,4.13,5.58,6.43])) {
     stool(1.24*side,z);
     block(1.24*side,z,.42,.42);
   }
@@ -206,7 +219,11 @@ export function shopInterior(shop, pipe) {
         }
       }
     } else {
-      frame(side,z,1.93,1.78,1.89,mint?[366,89,235,428]:[76,13,346,474],.18);
+      const cabinet=mint?[[71,21,266,365],[367,89,233,428],[620,155,152,337]]
+        : [[74,3,277,477],[204,98,213,378],[470,166,224,308]];
+      frame(side,z,1.93,1.80,1.89,cabinet[i],.18,.98);
+      for(const dz of [-.92,.92]) rounded(side*2.68,1.95,z+dz,.23,2.01,.09,.014,trim,wood);
+      rounded(side*2.61,1.064,z,.46,.065,1.87,.014,counter,mint?'marble':'woodZ');
     }
   }
   plant(bx,1.3,.54,1.06);
@@ -238,14 +255,24 @@ export function shopInterior(shop, pipe) {
     block(x,z,.39,.39);
   }
   if(night || mint) {
-    quad([-1.22,.006,1.13],[1.22,.006,1.13],[1.22,.006,6.87],[-1.22,.006,6.87],'#ffffff','rug');
+    quad([-1.57,.006,2.47],[1.57,.006,2.47],[1.57,.006,6.52],[-1.57,.006,6.52],'#ffffff','rug');
   }
   pendants(scene,shop.id);
-  for(const {x,z} of shop.people) {
-    shadow(x,z,.93,.5,.011,.66);
-    shadow(x,z,.52,.17,.013,.64);
+  const shadowStart=scene.shadows.data.length/12;
+  for(const p of shop.people) {
+    const {x,z,angle,stance}=p;
+    p.floor=night || mint ? .006 : 0;
+    p.shadowStart=scene.shadows.data.length/12;
+    shadow(x+.04,z-.11,1.09,.78,p.floor+.002,.44);
+    shadow(x,z,.73,.35,p.floor+.003,.48);
+    for(const sign of [-1,1]) {
+      const offset=sign*stance;
+      shadow(x+offset*Math.cos(angle),z-offset*Math.sin(angle),.32,.22,p.floor+.004,.88);
+    }
   }
+  const actorShadowCount=scene.shadows.data.length/12-shadowStart;
   // Retain only packed geometry for context restoration, not the builder arrays.
-  return { data:new Float32Array(scene.data), shadows:{data:new Float32Array(scene.shadows.data)},
+  return { actorShadowCount, shadowsPerActor:actorShadowCount/shop.people.length,
+    data:new Float32Array(scene.data), shadows:{data:new Float32Array(scene.shadows.data)},
     lights:scene.lights, props:scene.props, walls:scene.walls };
 }

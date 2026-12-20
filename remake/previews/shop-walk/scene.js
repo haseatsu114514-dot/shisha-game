@@ -3,20 +3,25 @@ import { vertex, fragment, materials, grainPixels, contactShadows } from './shad
 import { rug } from './rug.js';
 
 // Metres, +Z into the shop. Use the same camera for 3D and the HTML talk targets.
+export const focalLength = (w,h) => Math.max(w*.97,h*.65);
+
 export function view(camera, w, h) {
   const { x, y, z, yaw, pitch, zoom } = camera;
   const c = Math.cos(yaw), s = Math.sin(yaw);
-  const u = Math.cos(pitch), v = Math.sin(pitch);
-  const f = Math.max(w * 0.93, h * 0.535) * zoom;
+  // Shift the lens for small up/down adjustments. Keeping the optical axis
+  // level here preserves verticals when looking across a row of tables.
+  const shift=Math.max(-.23,Math.min(.23,pitch));
+  const u = Math.cos(pitch-shift), v = Math.sin(pitch-shift);
+  const f = focalLength(w,h)*zoom;
   function project(px, py, pz) {
     const d = (px - x) * s + (pz - z) * c;
     const depth = d * u - (py - y) * v;
     return {
       x: w / 2 + f * ((px - x) * c - (pz - z) * s) / depth,
-      y: h / 2 - f * ((py - y) * u + d * v) / depth, depth
+      y: h / 2 - f * shift - f * ((py - y) * u + d * v) / depth, depth
     };
   }
-  return { eye: [x, y, z], rotation: [c, s, u, v], scale: [2*f/w, 2*f/h], project };
+  return { eye: [x, y, z], shift, rotation: [c, s, u, v], scale: [2*f/w, 2*f/h], project };
 }
 
 const unit = [[0,0],[1,0],[1,1],[0,1]];
@@ -70,37 +75,39 @@ export function room() {
       [opacity,0,0],3);
   }
   // UV coordinates refer directly to the original background painting in pixels.
-  function art(a,b,c,d,[x,y,w,h],brightness=1,lit=false,photo=false) {
+  function art(a,b,c,d,[x,y,w,h],brightness=1,lit=false) {
     const tint=Array.isArray(brightness) ? brightness : [brightness,brightness,brightness];
-    const mode=photo==='lantern' ? 23 : photo ? 22 : lit ? 2 : 1;
+    const mode=lit ? 2 : 1;
     quad(a,b,c,d,tint,mode,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
   }
-  return { data, shadows, lights, props, walls, block, box, quad, shadow, art, ...surfaces(face) };
+  return { data, shadows, lights, props, walls, block, box, quad, shadow, art, print:art, ...surfaces(face) };
+}
+
+export function compileProgram(gl,vs,fs) {
+  const program = gl.createProgram();
+  for (const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s,code);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);
+    gl.deleteShader(s);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  return program;
 }
 
 export function renderer(canvas) {
   const gl = canvas.getContext('webgl', { alpha:false, antialias:true });
   if (!gl) throw Error('WebGL を有効にして、もう一度開いてください。');
-  function compile(vs,fs) {
-    const program = gl.createProgram();
-    for (const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s,code);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-      gl.attachShader(program,s);
-      gl.deleteShader(s);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-    return program;
-  }
+  const compile=(vs,fs)=>compileProgram(gl,vs,fs);
   const program=compile(vertex,fragment);
   const occlusion=contactShadows(gl,compile);
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
   const uniforms = {};
-  for (const key of ['eye','rotation','scale','daylight','size','night','lamps']) uniforms[key] = gl.getUniformLocation(program,key);
+  for (const key of ['eye','rotation','scale','daylight','size','night','lamps','shift','heel']) uniforms[key] = gl.getUniformLocation(program,key);
   function texture(unit, key, source) {
     gl.activeTexture(gl.TEXTURE0+unit);
     gl.uniform1i(gl.getUniformLocation(program,key),unit);
@@ -111,16 +118,11 @@ export function renderer(canvas) {
     } else {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,512,0,gl.RGBA,gl.UNSIGNED_BYTE,grainPixels());
     }
-    if (unit===1) {
-      for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
-        gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-    } else gl.generateMipmap(gl.TEXTURE_2D);
+    gl.generateMipmap(gl.TEXTURE_2D);
     gl.activeTexture(gl.TEXTURE0);
     return tex;
   }
   texture(3,'grain');
-  let detail;
   const rugs = new Map();
   const textures = new Map();
   function bind(image) {
@@ -148,13 +150,17 @@ export function renderer(canvas) {
     }
   }
   let staticCount, shadowCount;
-  function load(scene, shop, photo) {
+  function load(scene, shop) {
     gl.useProgram(program);
-    const mint=shop==='peppermint';
-    detail ??= texture(1,'photo',photo);
-    if (!rugs.has(mint)) rugs.set(mint,texture(2,'textile',rug(mint)));
+    const mint=shop.id==='peppermint';
+    // Always bind a complete texture, including when restoring inside KEMURIYA.
+    if (!rugs.has(shop.id)) {
+      const cloth=shop.id==='kemuriya' ? document.createElement('canvas') : rug(mint,shop.art);
+      if (shop.id==='kemuriya') cloth.width=cloth.height=1;
+      rugs.set(shop.id,texture(2,'textile',cloth));
+    }
     gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D,rugs.get(mint));
+    gl.bindTexture(gl.TEXTURE_2D,rugs.get(shop.id));
     gl.activeTexture(gl.TEXTURE0);
     // Cluster pendants by bay so the fragment workload stays fixed across shops.
     const bulbs=scene.lights.filter(l => l.w>.9);
@@ -165,7 +171,7 @@ export function renderer(canvas) {
       centres.push(nearest.x,nearest.y+nearest.h/2,nearest.z);
     }
     gl.uniform3fv(uniforms.lamps,centres);
-    gl.uniform1f(uniforms.night,shop==='tonari' ? 1 : 0);
+    gl.uniform1f(uniforms.night,shop.id==='tonari' ? 1 : 0);
     for(const texture of textures.values()) gl.deleteTexture(texture);
     textures.clear();
     staticCount=scene.data.length/stride;
@@ -185,13 +191,18 @@ export function renderer(canvas) {
     gl.uniform3fv(uniforms.eye,camera.eye);
     gl.uniform4fv(uniforms.rotation,camera.rotation);
     gl.uniform2fv(uniforms.scale,camera.scale);
+    gl.uniform1f(uniforms.shift,camera.shift);
     bind(bg);
     select(scenery);
     gl.drawArrays(gl.TRIANGLES,0,staticCount);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    gl.drawArrays(gl.TRIANGLES,staticCount,shadowCount);
+    // Actor contact shadows have their own final range so an empty room
+    // or a conversation with a single character never leaves a ghost.
+    gl.drawArrays(gl.TRIANGLES,staticCount,shadowCount-scene.actorShadowCount);
+    for (const person of actors)
+      gl.drawArrays(gl.TRIANGLES,staticCount+person.shadowStart,scene.shadowsPerActor);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     select(dynamic);
@@ -199,7 +210,8 @@ export function renderer(canvas) {
     const sprites = [...scene.props, ...actors];
     for(const sheet of [...sprites,...scene.lights]) {
       const {x,y=0,z,h,w,center=.5,top=0,bottom=1,person,image} = sheet;
-      const angle = Math.atan2(x-camera.eye[0],z-camera.eye[2]);
+      // Only accents and light halos face the eye. People keep a fixed world heading.
+      const angle = sheet.angle ?? Math.atan2(x-camera.eye[0],z-camera.eye[2]);
       const lift=image ? 0 : h*.147;
       const at = (dx,dy) => [x+dx*Math.cos(angle)-lift*Math.sin(angle),y+dy,z-dx*Math.sin(angle)-lift*Math.cos(angle)];
       const left=-w*center, right=w*(1-center);
@@ -208,7 +220,8 @@ export function renderer(canvas) {
         !image ? [.93,.44,.16] : person ? '#fffaf2' : '#ffffff', !image ? 4 : person ? 6 : 5, uv);
     }
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sheets.data),gl.DYNAMIC_DRAW);
-    sprites.forEach(({image},i) => {
+    sprites.forEach(({image,heel=0},i) => {
+      gl.uniform1f(uniforms.heel,heel/1200);
       bind(image);
       gl.drawArrays(gl.TRIANGLES,i*6,6);
     });
