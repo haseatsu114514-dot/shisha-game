@@ -3042,19 +3042,29 @@ await suite(suiteName, async (runCheck) => {
       const { openLime } = await import("./js/daily/phone.js");
       const s = newGame();
       Object.assign(s, { chapter: 2, day: 20, slot: 0, phase: "daily", _lime_tut: 1, _lime_opened: true });
-      s.met.samechan = true;
       s.flags._samechan_nickname_known = true;
-      s.contacts.push("samechan");
-      const msg = structuredClone(DB.lime.find(m => m.sender === "samechan"));
-      s.inbox = [{ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
-        read: false, done: false, replyState: "waiting", log: [] }];
+      for (const sender of ["samechan", "adam"]) {
+        s.met[sender] = true;
+        s.contacts.push(sender);
+        const msg = structuredClone(DB.lime.find(m => sender === "samechan" ? m.id === "lime_outing_samechan_1" : m.sender === sender));
+        s.inbox.push({ id: msg.id, originId: msg.id, day: s.day, chapter: s.chapter, msg,
+          read: false, done: false, replyState: "waiting", log: [] });
+      }
       showScreen("map");
-      void openLime({ sender: "samechan" });
+      void openLime();
     });
-    // 絵文字だけのアカウント名（サメちゃんの「🦈」）は正式な表示名なので、縦シートの名前欄でも消さずに出す（#5662）
+    // アカウント名（#5662）と、サメだけで届く映画の誘いの最後の一言を、一覧・トークの両方で保つ。
+    const row = page.locator(t("sheet-lime-chat-samechan"));
+    assert.equal(await row.locator(".s-lcr-name").textContent(), "🦈");
+    assert.equal(await row.locator(".s-lcr-preview").textContent(), "🦈🦈🦈🦈🦈");
+    assert.equal(await page.locator(t("sheet-lime-chat-adam")).locator(".s-lcr-name").textContent(), "アダム🍏🍎");
+    await row.tap();
     const name = page.locator(".vt-sheet-host .s-lime-name").filter({ hasText: "🦈" }).first();
     await name.waitFor();
     assert.equal((await name.innerText()).trim(), "🦈");
+    const sharks = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "🦈" });
+    await sharks.waitFor();
+    assert.equal(await sharks.textContent(), "🦈🦈🦈🦈🦈");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   for (const chapter of [1, 2]) await check(`tonari-work-on-map-ch${chapter}`, async page => {

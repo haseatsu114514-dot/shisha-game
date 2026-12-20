@@ -1697,7 +1697,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     if (item || label) {
       const next = item && story.items[index + 1];
       ui.setReplies([{
-        label: label || (next ? "次のトーク ▸" : "スマホを閉じる"), ghost: true, wrap: !!label, test: "phone-next",
+        label: label || (next ? "次のトーク ▶" : "スマホを閉じる"), ghost: true, wrap: !!label, test: "phone-next",
         run: () => {
           if (!active() || !ui.live(g)) return;
           SE.click();
