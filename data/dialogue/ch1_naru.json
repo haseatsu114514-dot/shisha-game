@@ -21,27 +21,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんに言われた店に来てみた。"
+          "text": "スミさんに教わった道を、tonariから歩いて十五分。"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "「シーシャバー KEMURIYA」。tonariから歩いて十五分。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "商店街の外れにある、こぢんまりした店。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "ドアを開けると、焼き菓子のような甘い匂いがふわりと鼻をくすぐった。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "tonariとは違う香りだ。"
+          "text": "商店街の外れのKEMURIYA。扉を開けると、焼き菓子の匂い。"
         },
         {
           "type": "condition",
@@ -53,7 +38,7 @@
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "──で、最初の3分は控えめです。そこ越えたら一気に化けるんで"
+          "text": "今はバニラ。あと3分で、クッキーが焼けますよ"
         },
         {
           "speaker": "naru",
@@ -63,7 +48,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "客のカップルがうなずく。説明は的確で、押しつけがましさがない。……正直、うまい接客だ。"
+          "text": "二人が顔を見合わせて、そろって腕時計を見た。"
         },
         {
           "type": "condition",
@@ -105,52 +90,42 @@
         {
           "speaker": "naru",
           "face": "smile",
-          "text": "勉強熱心なのはいい心がけだ。──ほら、つっ立ってないで座れよ。ちょうど一台立ち上げるとこだ"
-        },
-        {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "俺の台は丸見えだ。詰めから炭の置き方まで、全部見てていい"
-        },
-        {
-          "speaker": "hajime",
-          "face": "surprise",
-          "text": "え、いいんですか？ ライバルですよ俺"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "隠すほどのレシピなら、最初から店に出すな"
-        },
-        {
-          "speaker": "naru",
-          "face": "normal",
-          "text": "目の前にやる気のある奴がいると、つい教えたくなるんだ"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "それに……tonariの新人がどんな煙を出すのか、ちょっと見てみたくてさ"
+          "text": "ちょうど一台作るとこだ。ほら、ここ座れよ"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "ふと、店に漂う甘い匂いが気になった。"
+          "text": "引いてくれた椅子からは、なるの指先までよく見える。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "え、俺、ライバルですよ？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "ライバルには特等席だ。俺の手元、よく見えるだろ？"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "配合はこっちのノートな。今度は俺が偵察に行くぞ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……あの、この焼き菓子みたいな匂いって、なんですか？"
+          "text": "さっきのクッキーって、煙ですか？ 本物ですか？"
         },
         {
           "speaker": "naru",
           "face": "smile",
-          "text": "ああ、それ。料理の専門学校に通ってたんだ。菓子も焼くんだよ"
+          "text": "両方。料理の専門学校で、菓子も習ったんだ"
         },
         {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "──今のミックスも、そこから考えてる"
+          "speaker": "",
+          "face": "",
+          "text": "なるが、焼き菓子の皿と、作りかけのボウルを並べて見せた。"
         },
         {
           "speaker": "naru",
@@ -161,11 +136,6 @@
           "speaker": "naru",
           "face": "normal",
           "text": "食べた時の感じを先に思い浮かべて、煙で組み立て直す。レシピを写すわけじゃない"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "なるが、焼き菓子の皿と、作りかけのボウルを並べて見せた。"
         },
         {
           "speaker": "naru",
@@ -282,7 +252,7 @@
           {
             "speaker": "naru",
             "face": "smile",
-            "text": "正直でよろしい"
+            "text": "そういう客、待ってたんだよ"
           },
           {
             "type": "set_flag",
@@ -298,7 +268,7 @@
           {
             "speaker": "naru",
             "face": "normal",
-            "text": "ふーん？ ……その前掛けの匂い、仕事帰りだろ。偵察の顔してるよ"
+            "text": "へえ。メニューより先に俺のトング見てたけど？"
           },
           {
             "speaker": "hajime",
@@ -338,7 +308,7 @@
           {
             "speaker": "naru",
             "face": "serious",
-            "text": "おう。中途半端な相手に勝っても、なんも残らねえからな"
+            "text": "おう。俺も遠慮しねえからな"
           },
           {
             "speaker": "",
@@ -354,7 +324,7 @@
           {
             "speaker": "naru",
             "face": "normal",
-            "text": "俺は鳴切。なるでいい。SMOKE CROWN CUP、俺も出る。……まず、俺の作り方、見ていくか"
+            "text": "俺は鳴切。なるでいい。SMOKE CROWN CUP、俺も出るんだ"
           }
         ],
         "name_after": [

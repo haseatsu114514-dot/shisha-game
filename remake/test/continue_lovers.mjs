@@ -69,9 +69,9 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
     assert(latest, `${id}: portrait for ${face}`);
     assert.equal(latest.face, id === "ageha" && face === "excited" ? "smile" : face);
     assert(manifest.continuePortraitVariants.new[id]?.[latest.face], `${id}: framing for ${latest.face}`);
-    if (id === "rio") {
-      // りおの通常衣装は new の PNG 名から配信用 WebP を引く。
-      assert.equal(latest.rel, `sprites/character_variants/new/rio/chr_rio_${latest.face}.png`);
+    if (id === "rio" || id === "tsumugi") {
+      // りおとつむぎの通常衣装は new の PNG 名から配信用 WebP を引く。
+      assert.equal(latest.rel, `sprites/character_variants/new/${id}/chr_${id}_${latest.face}.png`);
       assert(manifest.webp.includes(latest.rel));
       paths.add(`remake/img/${latest.rel.replace(/\.png$/, ".webp")}`);
     } else {
