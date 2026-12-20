@@ -548,9 +548,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     setFlag(serveBtn, "disabled", !running || drawing || finished || pulls < mode.min || !!failed);
     const cue = pullLesson && !serveBtn.disabled && pulls === mode.min && isIdealTemperature(T, bands);
     serveBtn.classList.toggle("lesson-serve-cue", cue);
-    // 虹の中で提供できる間だけ、ボタンを軽く光らせる（もう一度虹を狙わなくていい、と分かるように）。
-    const finishGlow = mode.store === "pull" && !serveBtn.disabled && isRainbowTemperature(T, bands);
-    serveBtn.classList.toggle("rainbow-finish", finishGlow);
     setFlag(pullBtn, "disabled", !canPull);
     if (deepBtn) setFlag(deepBtn, "disabled", pullBtn.disabled);
   };
@@ -980,9 +977,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         if (!failed && !finished) { abandoned = true; running = false; serve(); }
         return;
       }
-      play.dispatchEvent(new CustomEvent("pull-exhale", { detail: {
-        temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS,
-      } }));
       if (isJust) justs++;
       // 授業 M-S7「龍の煙」: 吸い出しのジャスト3連続で龍の煙を見せる。
       if (mode.store === "pull" && !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21") && (cs.dragonStreak || 0) < LESSON_TUNING.dragonStreak) {
@@ -1044,6 +1038,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       thermometer.pop(runawayLanding ? "!" : z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       if (overdone) { damageLeaf(); if (failed) return; }
+      // 通過した帯や次の針の予告ではなく、葉の傷みまで反映した一口だけを祝う。
+      const tone = runawayLanding ? "" : temperatureWord(T)[1];
+      play.dispatchEvent(new CustomEvent("pull-exhale", { detail: {
+        temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
+      } }));
       if (!mode.drift && !deep && !runawayLanding) {
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
       }

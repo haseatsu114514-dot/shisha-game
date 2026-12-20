@@ -168,20 +168,24 @@ function phunnelMask(shape, depth) {
 }
 
 // ろくろには俯瞰の葉面、限定色には基本形と同じ投影の葉だけを重ねる。
-function leafFile(spec, pack) {
-  if (!pack || !(spec.mouth || spec.finish || partialFill(pack))) return null;
+function leafFile(spec, pack, weighing = false) {
+  if (!pack || !(weighing || spec.mouth || spec.finish || partialFill(pack))) return null;
   // ろくろのストレートは葉自体に吸い穴がある。ファンネルは器の突起に合わせて抜く。
   const suffix = !spec.mouth ? "leaves" : spec.phunnelShape ? "top" : "straight_top";
   return spec.packed(pack).replace(".png", `_${suffix}.png`);
 }
 
-function bowlLayers(spec, pack, width, cls) {
+function bowlLayers(spec, pack, width, cls, weighing = false) {
   const picture = artImg(bowlFile(spec, pack), width, cls);
   if (spec.finish) picture.style.filter = spec.finish;
   picture.style.imageRendering = "auto";
-  const leaf = leafFile(spec, pack);
+  const leaf = leafFile(spec, pack, weighing);
   if (!leaf) return [picture];
   const url = makingUrl(leaf);
+  // 葉の透明部分には色を載せない。画像と同じ基準URL・切り抜き位置を使う。
+  const tint = (position, size) => weighing ? el("i.mix-tint", { style: {
+    mask: `url("${url}") ${position} / ${size} no-repeat`,
+  } }) : null;
   if (!spec.mouth) {
     // 器の仕上げ（銀・藍など）で蜜まで変色しないよう、同じ画枠の葉をフィルターの外に置く。
     const { height, backgroundSize, backgroundPosition } = picture.style;
@@ -189,7 +193,7 @@ function bowlLayers(spec, pack, width, cls) {
       position: "absolute", pointerEvents: "none", left: "50%", bottom: "0", transform: "translateX(-50%)",
       width: picture.style.width, height, backgroundImage: `url("${url}")`, backgroundSize, backgroundPosition,
       backgroundRepeat: "no-repeat",
-    } })];
+    } }, [tint(backgroundPosition, backgroundSize)])];
   }
   // 葉面を詰め方ごとに沈め、器の手前の縁で隠す。内縁のわずかな歪みを残すため、口の98%を使う。
   const depth = { low: 30, mid: 17, airy: 0, normal: 4, firm: 6 }[pack];
@@ -204,7 +208,7 @@ function bowlLayers(spec, pack, width, cls) {
     maskImage: mask, webkitMaskImage: mask,
     background: `url("${url}") center / 100% 100% no-repeat`,
     boxShadow: `inset 0 ${width * .025}px ${width * .06}px #290d0866`,
-  } }));
+  } }, [tint("center", "100% 100%")]));
   return [picture];
 }
 
@@ -218,7 +222,7 @@ export function bowlArtFiles(cs, step = "pack") {
   const files = new Set([spec.empty]);
   for (const pack of packs) {
     files.add(bowlFile(spec, pack));
-    const leaf = leafFile(spec, pack);
+    const leaf = leafFile(spec, pack, step === "mix");
     if (leaf) files.add(leaf);
   }
   return [...files];
@@ -235,7 +239,7 @@ export function packingBowlPreview(cs, pack, { maxHeight = 300, maxWidth = 380 }
 function mixLayer(spec, pack, width) {
   // 背の高い筒でも小さな端末の天気表示に口が重ならないよう、はかりの上に収める。
   if (spec.mouth) width = Math.min(width, width * 1.2 / artHeight(spec.empty, 1));
-  return el("div.mix-vessel-art", bowlLayers(spec, pack, width));
+  return el("div.mix-vessel-art", bowlLayers(spec, pack, width, "", true));
 }
 
 /** 配合を静止画で見せるときも、装備中のハガルを使う。 */

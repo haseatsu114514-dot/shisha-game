@@ -448,6 +448,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const coal = await import("../js/core/coal-stock.js");
   const { conditionForRatio } = await import("../js/core/condition.js");
   const { goldenLabel } = await import("../js/craft/steps.js");
+  const { notifyPracticeLemon } = await import("../js/core/mastery-notice.js");
   const source = src("../js/daily/home-shisha.js").slice(src("../js/daily/home-shisha.js").indexOf("async function chooseRecipe("))
     .replace(/^export /gm, "");
   let pending = [], saves = 0, rainyNight = false;
@@ -465,7 +466,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     flavorStock: shop.flavorStock, staminaAfter: stats.staminaAfter, maxStamina: stats.maxStamina, conditionForRatio,
     el: (tag, attrs = {}, children = []) => ({ tag, ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     modal: opts => new Promise(resolve => pending.push({ ...opts, resolve })),
-    save: () => { saves++; saveGame(); }, toast() {}, notifyMastery() {}, goldenLabel, play: async () => ({}),
+    save: () => { saves++; saveGame(); }, toast() {}, notifyMastery() {}, notifyPracticeLemon, goldenLabel, play: async () => ({}),
   });
   const text = node => typeof node === "string" ? node : [node?.text || "", ...(node?.children || []).map(text)].join(" ");
   const advance = async (test, value) => {
@@ -473,12 +474,12 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert(prompt?.options.some(option => option.test === test), `Expected ${test}`);
     prompt.resolve(value); await new Promise(setImmediate);
   };
-  const start = () => {
+  const start = (chapter = 1, lemon = 0) => {
     pending = []; saves = 0;
-    state = newGame(); Object.assign(state, { phase: "daily", day: 9, slot: 2, stamina: 63 });
+    state = newGame(); Object.assign(state, { chapter, phase: "daily", day: 9, slot: 2, stamina: 63 });
     state.stats.guts = 0; state.owned.push(rig.SUMI_RIG);
-    state.flavorStock = { double_apple: 20, mint: 10, absal_mint: 30 };
-    state.recipes.sumi_basic = { day: 1 };
+    state.flavorStock = lemon ? { lemon, lime: 3 } : { double_apple: 20, mint: 10, absal_mint: 30 };
+    state.recipes[lemon ? "lime_second_puff" : "sumi_basic"] = { day: 1 };
     return flow.runHomeShisha();
   };
   const confirm = async () => {
@@ -501,6 +502,24 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const cancelled = start(), beforeCancel = JSON.stringify(state);
   await confirm(); await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null);
   assert.equal(await cancelled, false); assert.equal(JSON.stringify(state), beforeCancel); assert.equal(saves, 0);
+
+  // #5751: 私物のレモンを本当に使い切った時だけ。取消・残量あり・別章・同じ夜の再開では出さない。
+  const notices = [];
+  const off = (await import("../js/core/bus.js")).on("notice", ({ text }) => notices.push(text));
+  for (const [chapter, grams, confirmMix] of [[1, 9, false], [1, 10, true], [2, 9, true], [1, 9, true]]) {
+    const night = start(chapter, grams);
+    await advance("home-shisha-recipe", "recipe");
+    await advance("home-recipe-lime_second_puff", "lime_second_puff");
+    assert.equal(notices.length, 0);
+    if (confirmMix) await advance("home-recipe-confirm-ok", true);
+    else { await advance("home-recipe-confirm-back", false); await advance("home-shisha-skip", null); }
+    assert.equal(await night, confirmMix);
+  }
+  loadGame();
+  assert.equal(await flow.runHomeShisha(), false);
+  assert.equal(notices.length, 1);
+  assert.match(notices[0], /練習用のレモン.*大会.*支給/);
+  off();
 
   const strong = start(); state.stats.guts = 100; state.stamina = 100;
   await advance("home-shisha-recipe", "recipe"); await advance("home-recipe-sumi_basic", "sumi_basic");

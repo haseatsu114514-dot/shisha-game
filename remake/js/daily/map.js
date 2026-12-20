@@ -40,6 +40,12 @@ const DESTINATION_THEMES = {
   park: "park", rest: "rest", stadium: "venue", station: "travel",
 };
 const ACTIVITY_SIGNS = new Set(["game", "gym", "cinema", "dj", "workshop"]);
+// 地図で遊びを見せるのは、店名や遊びを知った後だけ。同じ場所でも初対面の待ち合わせは通常の案内。
+function playPreviewId(id, category) {
+  if (category === "dj" || category === "sandboard") return category;
+  if (category !== "game") return "";
+  return { axe_bar: "axe", trpg_bar: "dice", ch4_dubai_camel: "camel" }[id] || "";
+}
 
 function destinationType(spot, locked, known) {
   if (locked) return "locked";
@@ -651,6 +657,10 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
       const timing = locked ? "" : timeTag(s);
       const status = [eventLabel, av.tag || timing].filter(Boolean).join("・");
       const objective = !locked ? s.mapObjective : null;
+      // 寄り道だけの解放は入力を止めず、看板を光らせる。案内・物語の目的地は従来通り。
+      const activity = portraitMap() && !objective && guide?.pin !== s.id && eventPin !== s.id
+        ? playPreviewId(s.id, category) : "";
+      const fresh = reveals.includes(s.id);
       const badge = locked ? null
         : objective && av.ok ? el("i.evt-badge", { text: "!", "aria-label": objective.label })
         : eventLabel ? null
@@ -684,7 +694,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
           lesson: lessonMark?.textContent || "", people: residents, summary: locked ? "" : s.mapSummary || "",
           speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
-          hidden: reveals.includes(s.id), challenge,
+          activity, newActivity: !!activity && fresh, hidden: !activity && fresh, challenge,
           activate: () => selected === s && av.ok ? go(s) : select(s),
         };
         // 店番には客席の料金が要らない。営業時間・訪問済み・今夜の予定は入店と同じ条件で見る。
@@ -721,6 +731,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category, storeSign: !!logo || activitySign },
+        ...(activity ? { "data-activity": activity, "data-new-activity": String(fresh) } : {}),
         "aria-label": pinLabel(people),
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),
       }, [
@@ -745,8 +756,7 @@ function openMap({ allowBattle = false, notice = "", reminder = "", visitReminde
         for (const axis of ['x', 'y']) btn.style.setProperty(`--facility-badge-${axis}`, facility.style.getPropertyValue(`--facility-badge-${axis}`));
       }
       btn.challenge = challenge;
-      const revealIndex = reveals.indexOf(s.id);
-      if (revealIndex >= 0) {
+      if (!activity && fresh) {
         btn.style.visibility = "hidden";
         freshPins.push({ btn, spot: s });
       }

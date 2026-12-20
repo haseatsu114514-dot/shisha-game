@@ -21,7 +21,7 @@ try {
     const portrait = name === 'portrait';
     if (portrait) entry.searchParams.set('look', 'vertical');
     await page.goto(entry.href);
-    await page.locator('[data-test="title-new"]').waitFor();
+    await page.locator(portrait ? '[data-test="vt-title-new"]' : '[data-test="title-new"]').waitFor();
     await page.locator('#boot').waitFor({ state: 'detached' });
     await page.evaluate(async () => {
       window.R = { core: await import('./js/core/state.js'), map: await import('./js/daily/map.js'), hud: await import('./js/daily/hud.js') };
@@ -118,10 +118,28 @@ try {
       // 本編の縦マップと look_vertical が読むのと同じ式で見る（CI の fixture サーバではピンモードになる）。
       assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot), 'choizap');
       assert((await page.locator('.vt-dest').innerText()).includes('昼夜使えるジム。アプリでセルフ受付。'), 'the new spot card shows its desc');
-      // #5645: 強制目的地（案内のピン）がある時は、解放演出が終わったら選択を案内先へ戻す。
-      // 最後の解放スポット（ここでは斧バー等）が選ばれたままにならず、NEW SPOT の札も出ない。
+      // #5751: 任意の遊び場だけが開いた日は、地図の操作を止めず看板だけを光らせる。
+      const playSave = await page.evaluate(() => {
+        R.core.state.slot = 1;
+        R.core.state.flags._axe_bar_rumor_done = true;
+        return reopen();
+      });
+      await page.locator('.vt-pin.new-activity[data-spot="axe_bar"]').waitFor({ state: 'attached' });
+      assert.equal(await currentMap.getAttribute('data-revealing'), null);
+      assert.equal(await page.locator('.vt-pin[data-spot="axe_bar"]').getAttribute('aria-current'), 'false');
+      assert.equal(await page.locator('.vt-play-preview').count(), 0);
+      await page.locator('[data-test="vt-chip-wide"]').tap();
+      await page.locator('[data-test="vt-pin-axe_bar"]').tap();
+      const demo = page.locator('.vt-dest .vt-play-preview[data-activity="axe"]');
+      await demo.waitFor();
+      assert.equal(await demo.locator('.map-axe').evaluate(el => getComputedStyle(el).animationName), 'vt-throw');
+      assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), playSave, 'the preview has no gameplay cost');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.equal(await demo.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      // #5645: 強制目的地（案内のピン）がある時は、通常の解放演出が終わったら選択を案内先へ戻す。
       await page.evaluate(async () => {
-        R.core.state.chapter = 2; R.core.state.flags._axe_bar_rumor_done = true;
+        R.core.state.chapter = 2; R.core.state.slot = 0;
         return reopen({ guide: { pin: 'rest', text: '自宅で休もう' } });
       });
       await page.locator('.map:not(.done)').waitFor();
@@ -131,6 +149,7 @@ try {
         return (m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot) === 'rest';
       });
       assert.equal(await page.locator('[data-test="vt-map-unlock-new"]').count(), 0, 'guided destination must not wear the NEW SPOT badge');
+      assert.equal(await page.locator('.vt-play-preview, .vt-pin.new-activity').count(), 0, 'no repeated highlight on returning');
       assert.deepEqual(errors, []);
       results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true, guidedSelectionRestored: true });
       console.log(`PASS unlock: ${name}`);

@@ -3063,12 +3063,27 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.locator(".vb-card .vb-effect br").count(), 0, "the effect is one line");
     await page.locator(t("vt-board-detail")).tap();
     await page.locator(t("vt-board-detail-sheet")).waitFor();
+    assert.equal(await page.locator(".eb-demo").getAttribute("data-demo"), "stamina");
     for (const para of await page.locator(`${t("vt-board-detail-sheet")} .vb-para`).all()) {
       assert((await para.locator("br").count()) <= 1, "each paragraph of the detail is two lines at most");
     }
     await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
     await page.locator(t("vt-board-detail-sheet")).waitFor({ state: "detached" }).catch(() => {});
     assert(await page.locator(".vb-sheet").evaluate((node) => node.hidden), "the detail closes back to the board");
+    // 違う盤の候補にも寄れる。選び直し・効果の確認で点灯や消費は起きない。
+    await page.locator(t("vt-board-next")).tap();
+    const choices = page.locator(".eb-choices .eb-choice");
+    assert.deepEqual(await choices.evaluateAll(rows => rows.map(row => row.dataset.tab)), ["body", "sense", "wisdom"]);
+    await page.locator(t("vt-board-choice-W2")).tap();
+    await page.locator(".eb-map:not(.overview) .vb-node[data-id=W2][aria-pressed=true]").waitFor();
+    await page.locator(t("vt-board-detail")).tap();
+    assert.equal(await page.locator(".eb-demo").getAttribute("data-demo"), "gauge");
+    await page.locator('.vb-sheet [data-act="sheet-close"]').tap();
+    await page.locator(t("vt-board-next")).tap();
+    await page.locator(t(`vt-board-choice-${first}`)).tap();
+    assert.equal(await cursor(), first);
+    assert.deepEqual(await nodes(), litBefore);
+    assert.deepEqual(await page.locator(".vb-fire b").allTextContents(), wallet);
     // 灯した時に浮かぶ札（.vb-pop は1秒ほどで消えるので、出た時に控える）。能力のマスには数字を浮かべない（SBD170）
     await page.evaluate(() => {
       window.__vbPops = [];
@@ -3960,6 +3975,44 @@ await suite(suiteName, async (runCheck) => {
     assert(heard[1][1] > heard[0][1], `the gram sound rises as the bowl fills ${JSON.stringify(heard)}`);
     assert.equal(await intro.isHidden(), true, "the intro plays once per bench");
   }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
+  await check("craft-supplied-leaf-exchange", async page => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const s = (await import("./js/core/state.js")).newGame();
+      Object.assign(s, { phase: "tournament", chapter: 1, day: 14, flavorStock: { mint: 2, honey: 4, rose: 1, lemon: 5 } });
+      (await import("./js/core/ui.js")).clearScreen();
+      const { newSession, openBench } = await import("./js/craft/session.js");
+      const cs = newSession("tournament");
+      window.vtCraft = cs;
+      await openBench(cs, { steps: [["mix", "配合"]], entryStep: "mix" }).ready;
+      window.vtMixDone = (await import("./js/craft/steps.js")).stepMix(cs);
+    });
+    const button = id => page.locator(t("vt-mix-" + id));
+    const mix = () => page.evaluate(() => window.vtCraft.mix);
+    const stock = () => page.evaluate(async () => (await import("./js/core/state.js")).state.flavorStock);
+    await button("base").waitFor();
+    assert.deepEqual(await mix(), {});
+    assert.equal(await button("base").innerText(), "レモンで12g");
+    assert.deepEqual(await page.locator(".vtc-accent").allTextContents(), ["爽やかに", "甘く", "華やかに"]);
+    await button("base").tap();
+    assert.deepEqual(await mix(), { lemon: 12 });
+    await button("select-mint").tap();
+    await button("plus-mint").tap();
+    await button("plus-mint").tap();
+    assert.deepEqual(await mix(), { lemon: 10, mint: 2 });
+    await page.waitForFunction(() => document.querySelector('[data-test="vt-mix-plus-mint"]').disabled);
+    await button("minus-mint").tap();
+    assert.deepEqual(await mix(), { lemon: 11, mint: 1 });
+    await button("base").tap();
+    assert.deepEqual(await mix(), {});
+    assert.equal((await stock()).mint, 2);
+    await button("base").tap();
+    await button("plus-mint").tap();
+    await button("ok").tap();
+    await page.evaluate(() => window.vtMixDone);
+    assert.deepEqual(await mix(), { lemon: 11, mint: 1 });
+    assert.deepEqual(await stock(), { mint: 1, honey: 4, rose: 1, lemon: 5 });
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   await check("craft-mix-and-pull-actions", async page => {
     await waitScene(page, "title");
     await runCraftStep(page, { module: "./js/craft/steps.js", fn: "stepMix" });
@@ -4331,6 +4384,11 @@ await suite(suiteName, async (runCheck) => {
       assert.equal(await page.locator(t("pull-temperature")).getAttribute("data-platinum"), expectedSide);
       assert.equal(await isActuallyRainbow(), false, "the unmarked shoulder cannot settle in rainbow");
 
+      // 1口目の金でも褒める。最低口数に届くまでは提供を光らせない。
+      assert.match(await page.locator(".vtc-say-text").textContent(), /^うまい！/);
+      assert(await page.locator(t("vt-pull-serve")).isDisabled());
+      assert.equal(await page.locator(".gold-finish").count(), 0);
+
       const [retryFrom, retryTo] = await windowOf();
       await pressBetween([retryFrom + .002, retryTo - .002]);
       await settled();
@@ -4360,6 +4418,17 @@ await suite(suiteName, async (runCheck) => {
     const both = await page.locator(".pull-dial").evaluate(node => JSON.parse(node.dataset.platinumStops));
     assert.deepEqual(both, [[14 / 31, bestFrom, "low"], [bestTo, 17 / 31, "high"]]);
     assert.equal(await platinum.count(), 2, "both platinum cells can meet the rainbow at the spokes");
+
+    // 低めの金を2口目でキープ。そのまま提供でき、虹を追う案内は出ない。
+    await pressBetween([both[0][0] + .002, both[0][1] - .002]);
+    await settled();
+    await ready.waitFor();
+    await pressBetween([15 / 31 + .002, 16 / 31 - .002]);
+    await settled();
+    await ready.waitFor();
+    assert.equal(await thermo.getAttribute("data-state"), "platinum");
+    assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！「提供する」でいこう");
+    assert.equal(await page.locator(t("vt-pull-serve") + ".gold-finish:enabled:not(.rainbow-finish)").count(), 1);
 
     const vanillaHeight = await barHeight();
     await start(.706, false, { mint: 12 }, { masteryAtStart: {} });

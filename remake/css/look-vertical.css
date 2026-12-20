@@ -831,6 +831,55 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-dest { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--u); min-height: calc(9.6 * var(--u)); padding-block: calc(1.2 * var(--u)); touch-action: pan-y; isolation: isolate; }
 .vt-dest-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: -1; pointer-events: none; filter: brightness(0.54); opacity: 0; transition: opacity 0.16s ease-out; }
 .vt-dest-photo.ready { opacity: 0.4; }
+/* 遊び場は地図を止めず、看板の光だけで知らせる。実演は選んだ札の写真の中で完結する。 */
+.vt-who.with-preview { grid-template-columns: minmax(0, 1fr) auto; }
+.vt-who.with-preview:has(.vt-avatars) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.vt-play-preview { pointer-events: none; display: block; width: calc(13 * var(--u)); overflow: hidden;
+  border-radius: var(--u); background: #321e32cc; box-shadow: 0 0 0 1px #ffdfa861, 0 2px 6px #0007; }
+.vt-dest:has(.vt-perk.price) .vt-play-preview { width: calc(9.6 * var(--u)); }
+.vt-play-preview svg { display: block; width: 100%; }
+.vt-play-preview[data-activity="dj"] { background: #201045; }
+@media (prefers-reduced-motion: no-preference) {
+  .vt-pin.new-activity .vt-pin-sign { animation: vt-play-lit 2.2s ease-out; }
+  .vt-play-preview .map-axe { transform-origin: 64px 28px; animation: vt-throw 1.6s both; }
+  .vt-play-preview .map-hit { animation: vt-hit .55s .9s both; }
+  .vt-play-preview .map-record { animation: vt-scratch 2.6s ease-in-out; }
+  .vt-play-preview .map-meter { transform-origin: 0 52px; animation: vt-beat .24s ease-in-out alternate 10; }
+  .vt-play-preview .map-die { transform-origin: 76px 32px; animation: vt-roll 1.9s both; }
+  .vt-play-preview .map-camel { animation: vt-race 2.25s linear; }
+  .vt-play-preview .map-stride { transform-origin: 57px 35px; animation: vt-stride .24s ease-in-out 9; }
+  .vt-play-preview .map-rider { transform-origin: 62px 27px; animation: vt-glide 2s ease-in-out both; }
+}
+@keyframes vt-play-lit { 30% { filter: brightness(1.2) drop-shadow(0 0 6px #ffd68e); } }
+@keyframes vt-throw {
+  0%, 16% { transform: translate(-55px, 13px) rotate(-400deg); }
+  38% { transform: translate(-33px, -4px) rotate(-192deg); animation-timing-function: linear; }
+  56% { transform: translateX(3px) rotate(5deg); }
+  66% { transform: rotate(-6deg); }
+  78% { transform: rotate(3deg); }
+}
+@keyframes vt-hit { from, to { opacity: 0; } 12% { opacity: 1; } }
+@keyframes vt-scratch { 24% { transform: rotate(210deg); } 40% { transform: rotate(75deg); } 57% { transform: rotate(245deg); } 72% { transform: rotate(150deg); } to { transform: rotate(360deg); } }
+@keyframes vt-beat { to { transform: scaleY(.32); } }
+@keyframes vt-roll {
+  from { transform: translate(-80px, -24px) rotate(-450deg); }
+  38% { transform: translate(-34px, 4px) rotate(-180deg); }
+  56% { transform: translate(-14px, -8px) rotate(-60deg); }
+  72% { transform: translate(0, 4px) rotate(12deg); }
+  to { transform: rotate(7deg); }
+}
+@keyframes vt-race {
+  from { transform: translateX(-48px); }
+  55% { transform: translateX(90px); }
+  55.1% { transform: translateX(-103px); }
+}
+@keyframes vt-stride { 50% { transform: scaleX(.35); } }
+@keyframes vt-glide {
+  from { transform: translate(-63px, -12px) rotate(49deg); }
+  38% { transform: translate(-12px, 13px); }
+  60% { transform: translate(11px, -2px) rotate(-19deg); }
+  to { transform: translate(39px, 11px) rotate(14deg); }
+}
 /* ───────── スミさんの説明のスポットライト（チュートリアル・VPN32。js/looks/vertical/craft/tutorial.js）─────────
    本編の「操作の説明」（工程の初回と「？」）が開いている間、画面全体を暗くし、スミさんの顔と吹き出しと、一言が指す所だけを明るく抜く。
    抜く所（.vtc-tut-hole）は角丸の四角で、外側を大きな影で塗って暗くする。段が替わると抜く所が滑らかに動く。

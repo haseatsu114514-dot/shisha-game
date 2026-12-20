@@ -7,9 +7,13 @@
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
-import { realName } from "../core/data.js";
+import { DB, realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
+import { floralLayers, growthLesson, LESSON_TUNING } from "../core/growth-effects.js";
+import { naruFinishBonus } from "../core/naru-finish.js";
+import { toast } from "../core/ui.js";
 import { computeShisha } from "../craft/score.js";
+import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
 import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
 // 相手の基準点（レベル5の頃の目安）。なるは本編の一台勝負の基準点そのまま。
@@ -53,6 +57,48 @@ export function recordBattleWin(s, who) {
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
   return true;
+}
+
+// 一台勝負だけの掛け声。配合の確定時と最初の提供時に一言ずつ。次の工程を止めず、記録にも残さない。
+const ASIDES = {
+  naru: { mix: name => `${name}か。どう出す？`, pull: band => `おっ、${band}で止めやがった！` },
+  adam: { mix: name => `${name}か。香りが楽しみだ`, pull: band => `ほう、${band}で出すか！` },
+  minto: { mix: name => `${name}だ！ 一口ちょうだい？`, pull: band => `えっ、もう${band}？ ずるーい！` },
+  ageha: { mix: name => `${name}、うちも気になる！`, pull: band => `わっ、${band}！ 今の見たよ！` },
+  kumicho: { mix: name => `${name}とは、粋だねえ`, pull: band => `お見事！ ${band}にぴたりだ` },
+  kuraudo: { mix: name => `……${name}。どんな音になる？`, pull: band => `……おっ。${band}で決めたな` },
+  ayatori: { mix: name => `${name}だね。書いておこう`, pull: band => `あっ、${band}だ。今の何口目？` },
+  steve: { mix: name => `ヘイ、${name}で来たか！`, pull: band => `ワオ！ ${band}で決めたな！` },
+  volk: { mix: name => `${name}か。何分蒸らす？`, pull: band => `……${band}か。正確だな` },
+  sheikh: { mix: name => `${name}か。隣まで香るよ`, pull: band => `おお、${band}だ。私にも一口` },
+  master_hookah: { mix: name => `${name}を選んだか。いいね`, pull: band => `ほう、${band}だ。腕がいいね` },
+  dr_charcoal: { mix: name => `${name}か。炭はどうする？`, pull: band => `おお、${band}だ！ 炭を見せてくれ` },
+};
+
+export function rivalBattleAside(who, step, cs, s = state) {
+  if (!Object.hasOwn(ASIDES, who) || !cs || cs.failed || cs.cancelled) return "";
+  const voice = ASIDES[who];
+  if (step === "mix") {
+    const leaves = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
+    if (!leaves.length) return "";
+    const [main] = leaves.sort((a, b) => b[1] - a[1])[0];
+    const leaf = DB.flavorById[main];
+    const name = (leaf?.short_name || leaf?.name)?.split(" ").pop();
+    if (!name) return "";
+    if (who === "adam" && leaves.length === 1 && cs.singleStyle && growthLesson(s, "M-S2")) return `${name}一つか。単体の美学だな`;
+    if (who === "kuraudo" && floralLayers(s, cs, DB.flavorById).length) return "……花を重ねたな。いい和音だ";
+    return voice.mix(name);
+  }
+  if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
+  // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
+  if (who === "naru" && naruFinishBonus(cs)) return "その焼き際だ！ 見極めたな";
+  if (who === "kumicho" && cs.steam?.zeroSteam) return "あんちゃん、蒸らしなしで立てたねえ";
+  if (who === "master_hookah" && cs.dragonStreak >= LESSON_TUNING.dragonStreak) return "おお、君の煙にも龍が出たね";
+  // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
+  const bands = temperatureBands(cs);
+  if (isRainbowTemperature(cs.pull.temp, bands)) return voice.pull("虹");
+  if (nearRainbowSide(cs.pull.temp, bands)) return voice.pull("金");
+  return "";
 }
 
 // 勝敗のあとの短い場面。声は約束の場面（data/dialogue/ch1_bonds.json の battle_promise_*）に合わせる。
@@ -126,6 +172,10 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   try {
     cs = await runFullPractice({ kind: "rival_battle", orderId: `rival_${who}`,
       note: chapter >= 5 ? `${realName(who)}との一台勝負` : `${realName(who)}との一台勝負（練習試合）`,
+      onStep: (step, craft) => {
+        const aside = rivalBattleAside(who, step, craft, owner);
+        if (aside) toast(`${realName(who)}「${aside}」`, { ms: 3200 });
+      },
       isCurrent: () => { if (!current()) throw new DOMException("Rival battle interrupted", "AbortError"); return true; } });
   } catch (error) {
     if (error?.name === "AbortError") return null;

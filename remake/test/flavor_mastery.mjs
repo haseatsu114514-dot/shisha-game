@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { mixAccents, mixBase } from '../js/craft/mix-base.js';
 import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.window = {};
@@ -186,6 +187,20 @@ assert.equal(s.flavorStock[a],17);assert.equal(staffStock(s,a),0);
 const snapshot=structuredClone(s);assert.equal(spendPracticeMix(s,{[a]:100}),null);assert.deepEqual(s,snapshot);
 core.save();s=core.load();assert.equal(staffStock(s,a),0);assert.deepEqual(s.flavorMastery,snapshot.flavorMastery);learnFlavorStory(s,d);assert.equal(s.flavorMastery.orange,12);
 s.day++;assert.equal(staffStock(s,staffFlavors(s)[0]),6);
+{
+ // #5751: まかないの6gでは知らせず、私物の最後の1gを使った時だけ知らせる。
+ const { notifyPracticeLemon } = await import('../js/core/mastery-notice.js');
+ const notices = [];
+ const off = (await import('../js/core/bus.js')).on('notice', ({ text }) => notices.push(text));
+ for (const [stock, grams, count] of [[0, 6, 0], [7, 12, 0], [6, 12, 1]]) {
+   const practice = { chapter: 1, phase: 'daily', day: 3, weatherSeed: 0, flags: {}, flavorStock: { lemon: stock } };
+   const spent = spendPracticeMix(practice, { lemon: grams, double_apple: 12 - grams });
+   assert.equal(spent.staff.lemon, 6);
+   notifyPracticeLemon(practice, spent.own);
+   assert.equal(notices.length, count);
+ }
+ off();
+}
 s=core.newGame();s.schema=20;s.flavorStock={mint:37};s.flavorMastery={lemon:Infinity,mint:-4};core.save();s=core.load();assert.deepEqual(s.flavorStock,{mint:37});assert.deepEqual(s.flavorMastery,{});
 assert.equal(regulationFor({mode:'tournament'}).flavor,'lemon');assert.equal(regulationFor({mode:'tournament'}).supply,'lemon');
 s.schema=20;s.phase='tournament';core.save();s=core.load();assert.equal(regulationFor({mode:'tournament'}).flavor,'mint');
@@ -289,6 +304,36 @@ for (const [chapter, reg] of Object.entries(REGULATION)) {
 }
 console.log('PASS #1279 tournament candidates and injected mixes reject trial and prerelease leaves, including NG+ carry; release in chapter 3; 課題支給葉のデータ矛盾なし');
 
+// 支給の葉を入れてから1gずつ交換。手持ちと課題を越えず、判断中は元の配合を壊さない。
+{
+ const ids = ['lemon','rose','mint','honey','peach'];
+ const family = id => DB.flavorById[id]?.family || id;
+ const base = (chapter, shelf = ids, cap = 12, limit = id => id === 'rose' ? 1 : Infinity) =>
+   mixBase(REGULATION[chapter], shelf, cap, 12, limit, family);
+ assert.equal(base(1, ['mint']), null);
+ assert.equal(base(1, ids, 10), null);
+ assert.equal(base(1, ids, 12, () => 11), null);
+ assert.equal(base(5, ['double_apple','mint']), null);
+ assert.deepEqual([...mixAccents(ids, 'lemon', DB.flavorById).keys()], ['mint','honey','rose']);
+ assert.deepEqual([...mixAccents(['lemon','peach'], 'lemon', DB.flavorById).keys()], ['peach']);
+ const { exchange } = base(1, ids, 20);
+ const original = {lemon:12};
+ assert.equal(exchange(original, 'honey', -1), null);
+ assert.equal(exchange(original, 'vanilla', 1), null);
+ const rose = exchange(original, 'rose', 1);
+ assert.deepEqual(rose, {lemon:11,rose:1});
+ assert.deepEqual(original, {lemon:12});
+ assert.equal(exchange(rose, 'rose', 1), null);
+ let mix = exchange(rose, 'rose', -1);
+ for (let i = 0; i < 10; i++) mix = exchange(mix, 'mint', 1);
+ assert.deepEqual(mix, {lemon:2,rose:0,mint:10});
+ assert.equal(exchange(mix, 'honey', 1), null);
+ const berry = base(2, ['afsahr_strawberry','strawberry','mint']);
+ const both = berry.exchange({afsahr_strawberry:4,mint:8}, 'strawberry', 1);
+ assert.deepEqual(both, {afsahr_strawberry:3,strawberry:1,mint:8});
+ assert.equal(berry.exchange(both, 'mint', 1), null);
+ assert.equal(berry.exchange(both, 'strawberry', -1).afsahr_strawberry, 4);
+}
 // #1924: Chapter 5 promises one leaf and exactly 12g, regardless of bowl capacity.
 const equipment = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json',import.meta.url))).equipment;
 DB.equipById = Object.fromEntries(equipment.map(e=>[e.id,e]));
