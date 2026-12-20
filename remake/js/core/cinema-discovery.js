@@ -109,5 +109,5 @@ export const CINEMA = Object.freeze({
   x: 30, y: 84, theme: "stadium", glyph: "映",
   cost: 1000, stamina: -8, stat: "insight",
   bg: "bg_rojiura_cinema", preview: "bg_rojiura_cinema",
-  desc: "サメ映画が定番の名画座。EXP多め。1,000円・体力消費・1行動。",
+  desc: "サメ映画が定番の名画座。映画を観るとEXPが多めに入る。1,000円・体力消費・1行動。",
 });

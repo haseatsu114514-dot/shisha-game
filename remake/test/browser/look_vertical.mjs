@@ -3107,7 +3107,7 @@ await suite(suiteName, async (runCheck) => {
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
-    if (chapter === 1) assert.match(await ticket.innerText(), /直近3日で3回目\s*基本EXP 80%.*明日まで待てば100%/s);
+    if (chapter === 1) assert.match(await ticket.innerText(), /直近3日で3回目の勤務なので、\s*基本EXPは通常の80%です。\s*明日まで待てば100%に戻ります。/);
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0);
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -6528,8 +6528,8 @@ await suite(suiteName, async (runCheck) => {
     const help = page.locator(".vt-visit-help");
     await help.getByText(/今日を含む3日間/).waitFor();
     assert.equal(await help.locator('[aria-current="true"] b').innerText(), "80%");
-    assert.match(await help.innerText(), /ほかに寄っても回数は残ります/);
-    assert.match(await help.innerText(), /好感度・回復量/);
+    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります。3日前の分は数えません/);
+    assert.match(await help.innerText(), /好感度や回復量、初めて読む話のボーナスは減りません/);
     await page.getByText("地図に戻る", { exact: true }).last().tap();
     await waitScene(page, "map");
     const progress = () => page.evaluate(() => {
@@ -6542,8 +6542,8 @@ await suite(suiteName, async (runCheck) => {
     const cancel = page.locator(t("vt-visit-exp-cancel"));
     await cancel.waitFor();
     const warning = page.locator(".vt-glass.ask .vt-text");
-    assert.equal(await warning.innerText(), "直近3日で3回目（80%）\n2日後まで待てば100%");
-    assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は2行以内");
+    assert.equal(await warning.innerText(), "直近3日で3回目の訪問なので、\n基本EXPは通常の80%です。\n2日後まで待てば100%に戻ります。");
+    assert(await warning.evaluate(el => el.scrollHeight <= 3 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は理由・今回の倍率・戻る日の3行");
     await cancel.tap();
     await waitScene(page, "map");
     assert.deepEqual(await progress(), before, "確認で戻ると、コマ・所持金・体力・経験値・履歴は変わらない");
@@ -6553,7 +6553,7 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();
-    assert.match(await page.locator(".vt-glass.ask .vt-text").innerText(), /明日/);
+    assert.match(await page.locator(".vt-glass.ask .vt-text").innerText(), /明日まで待てば100%に戻ります/);
     await go.tap();
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     const after = await progress();

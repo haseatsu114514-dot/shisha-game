@@ -9,11 +9,11 @@ export const CITY_OUTINGS = [
   { id: "ch2_aquarium", label: "都市型水族館", kind: "outing", introducedBy: "ageha", flag: "_ageha_aquarium_introduced",
     previewUrl: CITY_BACKGROUNDS.aquarium, introduction: "remake_ch2_ageha_aquarium", look: "remake_ch2_aquarium_look", first: "remake_ch2_aquarium_visit", repeat: ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", "remake_ch2_aquarium_repeat_c", "remake_ch2_aquarium_repeat_d", "remake_ch2_aquarium_repeat_e", "remake_ch2_aquarium_repeat_f", "remake_ch2_aquarium_repeat_g", "remake_ch2_aquarium_repeat_h"], x: 28, y: 47, glyph: "魚", cost: 1000, stamina: -8,
     dayOneDesc: "あげはが教えてくれた、駅前のビルにある水族館。今日は入口を確かめよう。",
-    desc: "ビルの中の水族館。EXP多め。" },
+    desc: "駅前の水族館で魚を眺めると、EXPが多めに入る。" },
   { id: "ch2_sento", label: CH2_SENTO_NAME, kind: "outing", introducedBy: "kumicho", flag: "_kumicho_sento_introduced",
     previewUrl: CITY_BACKGROUNDS.sento, introduction: "remake_ch2_kumicho_sento", look: "remake_ch2_sento_look", first: "remake_ch2_sento_visit", repeat: ["remake_ch2_sento_repeat", "remake_ch2_sento_repeat_b", "remake_ch2_sento_repeat_c", "remake_ch2_sento_repeat_d", "remake_ch2_sento_repeat_e", "remake_ch2_sento_repeat_f", "remake_ch2_sento_repeat_g", "remake_ch2_sento_repeat_h"], x: 19, y: 71, glyph: "湯", cost: 800, stamina: 40,
     dayOneDesc: "神崎が通う駅裏の和風スーパー銭湯。今日は場所を確かめよう。",
-    desc: "露天風呂あり。刺青OK。体力＋40。" },
+    desc: "刺青があっても露天風呂を楽しめる。入浴で体力が40回復する。" },
 ];
 export const CITY_SHOP = { id: "ch2_shop", kind: "shop", label: `Dr.fookah ${CH2_CITY_NAME}店`, name: `Dr.fookah ${CH2_CITY_NAME}店`, region: "widehanga", area: "駅前のシーシャ用品店", x: 61, y: 38,
   previewUrl: CITY_BACKGROUNDS.shop, theme: "shop", glyph: "卸", desc: "隣町の支店。県大会向けの仕入れに。", shop: true };

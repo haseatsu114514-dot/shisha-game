@@ -70,11 +70,11 @@ export const freshness = (count) => FRESHNESS[Math.min(FRESHNESS.length, Math.ma
 // 地図の倍率ボタンと心得の盤のヘルプを、同じ説明にする。
 export const FRESHNESS_HELP = {
   period: `直近${FRESHNESS_DAYS}日`,
-  intro: `同じ人や場所への訪問を、今日を含む${FRESHNESS_DAYS}日間で数えます。`,
+  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所を訪れると3回目から基本EXPが減ります。`,
   steps: ["1〜2回", "3回", "4回", "5回〜"].map((label, i) => ({ label, percent: Math.round(FRESHNESS[i + 1] * 100) })),
-  reset: "ほかに寄っても回数は残ります。",
-  other: "好感度・回復量・初読ボーナスはそのまま。",
-  slot: "体力を使うとスロットのチャンス。",
+  reset: `別の場所に寄っても回数は残ります。${FRESHNESS_DAYS}日前の分は数えません。`,
+  other: "好感度や回復量、初めて読む話のボーナスは減りません。",
+  slot: "体力を使うと、スロットでEXPが増えることもあります。",
 };
 
 // 旧セーブの章累計には日付が無い。通いの発見には残し、新鮮さは日付のある行動から数え始める。
