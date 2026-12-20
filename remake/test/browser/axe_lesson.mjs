@@ -144,6 +144,7 @@ async function completeTapPullLesson(page, first = false) {
       return a > 200 && r > 225 && g > 180 && b < 65;
     }, axis);
     assert(gold, "the gold triangle shows where to stop");
+    if (axis === "horizontal") await page.clock.runFor(250); // 構え直後は針が止まっている。
     await page.clock.runFor(800);
     await hit(page, ".axe-rush .board", first);
   }
