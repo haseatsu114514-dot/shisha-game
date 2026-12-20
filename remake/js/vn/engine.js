@@ -696,7 +696,12 @@ function finish(cancelled = false) {
     const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+      if (recipe.inspiration || recipe.occasion) {
+        const where = recipe.inspiration ? `${recipe.inspiration}でひらめいた` : recipe.occasion;
+        toast(`「${recipe.name}」をレシピ帳に追加`, {
+          kind: "good", se: "page", ms: 3800, detail: `${where}　／　${recipe.impression}`,
+        });
+      } else toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
     } else if (addMemory) {
       toast(`📖 「${recipe.name}」に思い出を書き添えた`, { kind: "good", se: "page" });
     }

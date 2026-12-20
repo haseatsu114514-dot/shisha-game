@@ -49,6 +49,46 @@ for (const r of DB.recipes) {
   assert.equal(research.recipeForMix(mix)?.id, r.id);
 }
 
+// 公開ミックスから採った組は、比率がいくつあっても一組一名。少量の葉も再現時に落とさない。
+const added = DB.recipes.filter(r => r.id.startsWith("mix_"));
+const { DUBAI_FLAVORS, releasedFlavor } = await import("../js/daily/shop.js");
+const onSale = DUBAI_FLAVORS.filter(id => releasedFlavor(id, 4));
+assert.equal(added.length, 326);
+assert.equal(new Set(DB.recipes.map(r => r.name)).size, DB.recipes.length);
+assert.equal(added.filter(r => r.inspiration).length, 18);
+assert.equal(added.filter(r => r.occasion).length, 4);
+assert.equal(added.flatMap(r => [r.ratio, ...(r.variations || [])]).length, 374);
+for (const r of added) {
+  assert.equal(r.flavors.every(id => flavors.some(f => (f.family || f.id) === id && f.leaf !== "dark")), true);
+  for (const [variation, ratio] of [r.ratio, ...(r.variations || [])].entries()) {
+    assert.deepEqual(Object.keys(ratio), r.flavors);
+    assert(Object.values(ratio).every(n => Number.isInteger(n) && n > 0));
+    const s = { day: 8, recipes: {}, flags: {} };
+    assert.equal(research.settleResearch(s, ratio).recipe, r);
+    const entry = s.recipes[r.id];
+    assert.equal(entry.variation ?? 0, variation);
+    const replay = home.recipeMix(r, { owned: onSale, stockOf: () => 99, entry });
+    assert(replay, `${r.id}: 店で買える葉で再現できる`);
+    assert.equal(Object.keys(replay).length, r.flavors.length);
+    assert.equal(Object.values(replay).reduce((n, g) => n + g), 12);
+    assert.equal(research.ratioFit({ ratio }, replay).level, "found", r.id);
+  }
+}
+
+// 寄り道と交流は、一場面を読み終えたときだけ対応する一台が加わる。
+const scenes = ["ch1_spots", "ch1_events", "ch2_city", "ch2_deliveries", "ch3_tokyo_daily", "ch4_dubai_daily"];
+const finalNotes = scenes.flatMap(file => read(`../../data/dialogue/${file}.json`).dialogues)
+  .map(scene => scene.lines.at(-1)).filter(line => line?.type === "note" && line.note_id.startsWith("recipe_scene_mix_"));
+const memories = added.filter(r => r.inspiration || r.occasion);
+assert.deepEqual(finalNotes.map(line => line.note_id).sort(), memories.map(sceneRecipeNote).sort());
+for (const r of memories) {
+  assert(r.free_discovery && r.memo);
+  const s = { flags: {}, recipes: {}, day: 5 };
+  assert.equal(completeRecipeNote(s, r, sceneRecipeNote(r)), r);
+  assert.equal(completeRecipeNote(s, r, sceneRecipeNote(r), 6), null);
+  assert.deepEqual(s.recipes[r.id], { day: 5, memory: true });
+}
+
 // 判定の境界: ピーチ3：ミント1（12g で 9:3）。1g ずれまでは見つかる、2g ずれは「もう少し」、それより遠いと組み合わせだけ。
 const peach = recipe("peach_sorbet");
 const level = (p, m) => research.ratioFit(peach, { peach: p, mint: m })?.level;
@@ -159,6 +199,23 @@ assert.equal(research.ratioFit(summer, { mango: 4.9, peach: 2.9, mint: 2.2 }).le
     assert.equal(Object.values(mix).reduce((a, b) => a + b, 0), 12);
     assert.equal(evaluateMix({ mode: "practice", mix, equip: {} }).recipe?.id, id, id);
   }
+}
+
+// 2対1で発見したら、等量の代表例より先に、その人の比でレシピ帳から復元する。
+{
+  const { growthRecallOptions } = await import("../js/core/growth-memory.js");
+  const s = newGame();
+  const mix = { double_apple: 8, lychee: 4 };
+  const named = research.discoverRecipe(s, mix, { via: "tournament", day: 4 });
+  assert.equal(named.id, "mix_001");
+  assert.equal(research.settleResearch(s, { double_apple: 6, lychee: 6 }), null);
+  localStorage.setItem("ratio-recipe", JSON.stringify(s));
+  const saved = readSlotMigrated("ratio-recipe");
+  const entry = saved.recipes[named.id];
+  assert.deepEqual(entry, { day: 4, tournament: true, variation: 1 });
+  assert.deepEqual(home.recipeMix(named, { entry, owned: named.flavors, stockOf: () => 10 }), mix);
+  (await import("../js/core/growth.js")).ensureGrowth(saved).nodes = ["K02"];
+  assert.deepEqual(growthRecallOptions(saved, DB.recipes, DB.flavorById, Object.keys(mix))[0].mix, mix);
 }
 
 // 名前の有無にかかわらず、試作は銘柄と量を保持。香りの記憶で使える葉だけが候補になる。

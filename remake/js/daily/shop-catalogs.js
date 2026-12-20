@@ -6,6 +6,8 @@ export const WIDEHANGA_FLAVORS = [
   "white_gummy_bear", "red_gummy_bear", "spring_water",
   // 第2章の新入荷（いちごミルク・クラウドの「イエス」・あげはの南国系）。ライム・ビスケットは発売章（第3章）を過ぎた第5章から並ぶ。
   "milk", "cherry", "cassis", "passion_fruit", "lime", "biscuit",
+  // 家でレシピ帳の配合を試せるように、ほかの国内店舗にはない葉も扱う（#5265）。
+  "guava", "peppermint_shake", "ginger", "coffee", "licorice", "cotton_candy", "hazelnut", "clove",
 ];
 export const WIDEHANGA_SHOP_NAME = `Dr.fookah ${CH2_CITY_NAME}店`;
 

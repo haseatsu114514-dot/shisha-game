@@ -597,7 +597,8 @@
         { "speaker": "", "face": "", "text": "渡し舟が、ゆっくり向こう岸へ離れていく。急いでいる人は、見当たらなかった。" },
         { "speaker": "", "face": "", "text": "木陰のベンチに座って、水を飲んだ。シャツの背中が、少しずつ乾いていく。" },
         { "speaker": "", "face": "", "text": "風はぬるいのに、日陰に入るだけでずいぶん楽だった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……背中、乾いた。もう少しだけ、座っていよう）" }
+        { "speaker": "hajime", "face": "normal", "text": "（……背中、乾いた。もう少しだけ、座っていよう）" },
+        { "type": "note", "note_id": "recipe_scene_mix_080" }
       ]
     },
     {
@@ -959,7 +960,8 @@
         { "speaker": "", "face": "", "text": "二杯目を空けて頭を下げると、三杯目が注がれた。" },
         { "speaker": "cafe_staff", "face": "", "text": "おかわりがご不要でしたら、器を小さく揺らしてください" },
         { "speaker": "", "face": "", "text": "三杯目を飲み終えて、言われたとおりに器を揺らす。店員は目だけで笑って、盆を引いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……三杯。デーツは、まだ一つも食べてない）" }
+        { "speaker": "hajime", "face": "normal", "text": "（……三杯。デーツは、まだ一つも食べてない）" },
+        { "type": "note", "note_id": "recipe_scene_mix_284" }
       ]
     },
     {

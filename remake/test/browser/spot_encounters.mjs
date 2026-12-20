@@ -79,6 +79,7 @@ await suite("spot-encounters", async check => {
         const grown = Object.entries(E.core.state.stats).filter(([key, value]) => value > stats[key])
           .map(([key, value]) => [key, value - stats[key]]);
         rows.push({ trace: E.trace, lines: E.lines(), cost: money - E.core.state.money, grown, xp: (E.core.state.growth?.xp || 0) - xp,
+          memories: Object.keys(E.core.state.recipes).filter(id => E.core.state.recipes[id].memory),
           firstAffinity: E.core.state.affinity.uezono || 0 });
       }
       return { rows, notes: Object.keys(E.core.state.flags).filter(key => /^_(note_idea|cafe_recall)_/.test(key)), board: (await import("./js/core/growth-mode.js")).growthEnabled(), unchanged: before === E.relationship(), met: E.core.state.met.uezono,
@@ -92,6 +93,9 @@ await suite("spot-encounters", async check => {
     assert.equal(r.rows[1].trace[0], "cafe_naru_break");
     assert.equal(r.rows[3].trace[0], "cafe_uezono_break");
     assert.equal(r.rows[5].trace[0], "cafe_master_quiz");
+    for (const [visit, id] of [[1, "mix_102"], [2, "mix_056"], [6, "mix_118"]]) {
+      assert.equal(r.rows.findIndex(row => row.memories.includes(id)) + 1, visit, id);
+    }
     assert(r.rows[3].lines.some(t => t.includes("シーシャ情報サイト『HOOKAH PRESS』の編集長")));
     for (const n of [2, 4, 6, 7]) assert(!/naru|uezono|master/.test(r.rows[n].trace[0]));
     assert(r.rows.every(row => row.cost === 800));

@@ -26,5 +26,16 @@ export function recipeGrams(families, ratio, grams) {
   const left = grams - parts.reduce((a, b) => a + b, 0);
   raw.map((v, i) => [v - parts[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
     .slice(0, left).forEach(([, i]) => { parts[i]++; });
+  // ごく少量の葉も配合の一部。丸めて消えた分は、目安を最も上回る葉から移す。
+  if (grams < weights.length) return null;
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i]) continue;
+    let from = -1;
+    for (let j = 0; j < parts.length; j++) {
+      if (parts[j] > 1 && (from < 0 || parts[j] - raw[j] > parts[from] - raw[from])) from = j;
+    }
+    parts[from]--;
+    parts[i]++;
+  }
   return parts;
 }
