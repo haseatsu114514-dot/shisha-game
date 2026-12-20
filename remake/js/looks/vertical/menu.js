@@ -3,7 +3,7 @@
 // 押したら本編のボタンへの click として中継する（判定・消費・進行は本編のまま）。
 import { useHudAction } from "../../daily/hud.js";
 import { el } from "../../core/util.js";
-import { mirrorBackground, textOf, shown, placeOf, cssUrl } from "./frame.js";
+import { mirrorBackground, textOf, shown, placeOf, cssUrl, icon } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { getVerticalTitle } from "../../scenes/title.js";
 import { SE } from "../../core/audio.js";
@@ -72,12 +72,15 @@ export function createMenuScene(frame) {
   const lead = el("p.vt-text");
   const glass = el("div.vt-glass.ask", [lead]);
   const choices = el("div.vt-choices", { dataset: { test: "vt-menu-choices" } });
-  let pick = 0, sig = "", lastDetails, card = null;
+  let pick = 0, sig = "", lastDetails, lastLead, card = null;
 
   const usable = (button) => !!button && !button.disabled && button.getAttribute?.("aria-disabled") !== "true";
   const choose = item => item.run ? item.run() : item.click();
   function renderPick() {
     for (const node of choices.children) node.setAttribute("aria-current", String(Number(node.dataset.index) === pick));
+    if (frame.root.dataset.prompt && choices.scrollHeight > choices.clientHeight) {
+      choices.children[pick]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
   choices.addEventListener("click", (event) => {
     const node = event.target.closest(".vt-choice");
@@ -94,9 +97,10 @@ export function createMenuScene(frame) {
     const list = choicesOf(menu);
     const words = wordsOf(menu);
     const next = `${menu.kind}\n${words.title}\n${words.lead}\n${list.map((b) => b.run ? JSON.stringify(b) : `${b.dataset.test}|${b.disabled}|${b.className}|${b.textContent}`).join("\n")}`;
-    const details = menu.root.renderDetails;
+    const { renderDetails: details, renderLead } = menu.root;
     const illustration = menu.model?.verticalCard || null;
-    if (next !== sig || details !== lastDetails || card !== illustration) {
+    if (next !== sig || details !== lastDetails || renderLead !== lastLead || card !== illustration) {
+      lastLead = renderLead;
       lastDetails = details;
       if (card !== illustration) {
         card?.remove();
@@ -109,27 +113,34 @@ export function createMenuScene(frame) {
       }
       sig = next;
       pick = Math.max(0, list.findIndex(usable));
-      name.innerHTML = "<b></b>";
-      name.querySelector("b").textContent = words.title;
+      // 本文のある通常の問いだけ。地図の仕事選び・専用カード・参加券・タイトル画面はそれぞれの組版を保つ。
+      const prompt = menu.kind === "dialog" && (words.lead || renderLead)
+        && !card && !details && document.body.dataset.screen !== "title";
+      if (prompt) frame.root.dataset.prompt = list.length === 2 ? "confirm" : "choice";
+      else delete frame.root.dataset.prompt;
+      name.replaceChildren(el("b", { text: words.title }));
       name.hidden = !words.title;
-      lead.textContent = words.lead;
+      lead.replaceChildren(renderLead ? renderLead() : words.lead);
+      if (prompt) lead.scrollTop = 0;
       glass.replaceChildren(...(details ? [details(), lead] : [lead]));
-      glass.hidden = !words.lead && !details;
+      glass.hidden = !words.lead && !details && !renderLead;
       choices.replaceChildren(...list.map((button, index) => {
         const label = button.run ? button.label : textOf(button.querySelector("b")) || textOf(button);
         // 説明の頭の「【新しい話】」は、題の横の小さな印にして説明から外す（2026-12-12 オーナー「2択にしては説明が長すぎる」）
         const said = (button.run ? button.sub : textOf(button.querySelector("small"))) || "", fresh = said.startsWith("【新しい話】");
         const sub = fresh ? said.slice("【新しい話】".length) : said;
         const test = button.run ? button.test : button.dataset.test;
+        const mark = button.run ? button.verticalIcon : button.dataset.verticalIcon;
         return el(`button.vt-choice${(button.primary || button.classList?.contains("primary")) ? ".primary" : ""}`, {
           type: "button", style: { "--i": String(index) }, "aria-disabled": usable(button) ? null : "true",
           dataset: { index: String(index), test: `vt-${test || `option-${index}`}`, ...(fresh ? { new: "story" } : {}) },
-        }, [el("i"), el("span", [
+        }, [mark ? el("i", { html: icon(mark) }) : el("i"), el("span", [
           el("b", { text: label }, fresh ? [el("em.vt-choice-new", { text: "新しい話" })] : []),
           button.badge ? el("strong.vt-choice-badge", { text: button.badge }) : null,
           sub ? el("small", { text: sub }) : null,
         ])]);
       }));
+      if (prompt) choices.scrollTop = 0;
       renderPick();
     }
     const titleArt = titleDialogArt(menu);
@@ -169,7 +180,7 @@ export function createMenuScene(frame) {
       frame.telop.append(name, glass, choices);
       sig = "\u0000"; bg.dataset.sig = "";
     },
-    leave() { card?.remove(); card = null; delete frame.root.dataset.card; delete frame.root.dataset.menu; delete frame.root.dataset.titleDialog; },
+    leave() { card?.remove(); card = null; delete frame.root.dataset.card; delete frame.root.dataset.menu; delete frame.root.dataset.prompt; delete frame.root.dataset.titleDialog; },
     sync,
     dir(dir) {
       if (dir === "up") move(-1);
