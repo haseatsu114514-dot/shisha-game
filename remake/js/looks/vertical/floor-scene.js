@@ -156,23 +156,23 @@ const FLOOR_COACH = {
     done: "これで一通りだ。急ぐ時ほど、卓の様子をよく見よう",
   } },
   dubai: { id: "cafe_staff", name: "店員", lines: {
-    hello: "まず段取りをご案内します。お客様は空いているお席に座られます",
+    hello: "まず段取りをご案内します。お客様は空席に座られます",
     arrive: "お客様がお見えです。お席の札をご覧ください",
     wish: "札の色と印がお好みです。りんごの印はフルーティです",
     open: "1卓を押して、ご注文をお聞きください",
-    pick: "大きい印がご注文と同じなら◎です。その一台をお出しください",
-    prep: "仕込みが済みましたら、自動でお席にお運びします",
-    shuffle: "2卓のお好みに合う一台がありません。リロードで引き直してください",
-    shuffling: "リロード中は提供できません。待たせると満足度が下がります",
-    quick: "下の一覧からお出しできます。◎の札を選んでください",
-    prep2: "お出しした一台は一覧から抜け、リロードで引き直すまで戻りません",
+    pick: "大きい印が合えば◎です。◎の一台をお出しください",
+    prep: "仕込みが済むと、自動でお席に届きます",
+    shuffle: "2卓に合う一台がありません。リロードで引き直してください",
+    shuffling: "リロード中は提供できません。待つほど満足度が下がります",
+    quick: "下の一覧から◎の札をお選びください",
+    prep2: "お出しした一台は、リロードまで一覧から消えます",
     care: "1卓のご様子が変わりました。まずお席を押してください",
     careAnswer: "むせていらっしゃいます。吸い方をご案内しましょう",
     tend: "2卓の炭が減っています。呼ばれる前にお席を押して整えましょう",
-    bill: "1卓がお会計です。お席を押せばお会計できます",
-    fever: "いい接客でフィーバーがたまります。光るボタンを押してください",
-    feverWait: "フィーバー中はお席の居心地がよくなります。灯りが減る間、効果が続きます",
-    done: "ご案内は以上です。お客様の身振りやご様子にも目を配ってください",
+    bill: "1卓がお会計です。お席を押してください",
+    fever: "良い接客で灯りがたまります。「フィーバー」を押してください",
+    feverWait: "フィーバーで居心地がよくなります。残り時間はボタンでご確認ください",
+    done: "ご案内は以上です。お客様のしぐさにもご注目ください",
     nudge: "光っている所をお試しください",
   } },
 };
@@ -1594,10 +1594,11 @@ export class FloorScene {
 
   introHtml() {
     const { esc, icon } = this.kit;
-    return `<section class="fl-intro" role="dialog" aria-label="${esc(this.plan.title)}">
+    const title = this.tutorial ? "店番の練習" : this.plan.title;
+    return `<section class="fl-intro${this.tutorial ? " fl-practice" : ""}" role="dialog" aria-label="${esc(title)}">
       <div class="fl-orn">${venueMark(this.venue.id)}</div>
       <p class="fl-eyebrow">${this.venue.subtitle}</p>
-      <h2 class="fl-title"><span>${esc(this.tutorial ? "段取りのおさらい" : this.plan.title)}</span></h2>
+      <h2 class="fl-title"><span>${esc(title)}</span></h2>
       ${this.tutorial ? `<p class="fl-forecast">${esc(this.instructor.name)}と、一通りやってみる</p>`
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
         : `<p class="fl-forecast fl-forecast-today" aria-label="今日の予報：${esc(this.plan.forecast)}" data-len="${[...this.plan.forecast].length >= 16 ? "l" : ""}">${icon("guest")}<span>${esc(this.plan.forecast)}</span></p>`}

@@ -150,6 +150,7 @@ header b{font:900 italic 3.2rem/.97 Arial}
 @keyframes punch{0%{scale:1.12;opacity:.82}56%{scale:.91}}
 #lesson{position:absolute;display:flex;align-items:center;min-height:6.3rem;top:calc(var(--top) + 9rem);left:5.6rem;right:2.5rem;padding:.95rem 1rem .95rem 4.8rem;isolation:isolate;--paint:var(--plum);font-size:1.54rem;line-height:1.42}
 #lesson:before{inset:-.6rem -1.5rem -.6rem -3.5rem}
+#lesson span{white-space:pre-line}
 #lesson img{left:-4.8rem;top:50%;translate:0 -50%;clip-path:polygon(13% 4%,100% 0,88% 93%,0 100%)}
 .pad{position:absolute;inset:auto 0 var(--btm);padding:0 1.6rem}
 .dash{margin:0 .4rem .9rem;gap:1rem;color:white;transform:skew(-6deg);text-shadow:.14rem .2rem var(--ink),0 0 .5rem var(--ink);font:bold italic 1.5rem Arial}

@@ -95,7 +95,7 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
   action(".again", train);
   action(".practice", () => start(0));
   $(".notice").textContent = story
-    ? "ここまでの練習は記録されません。練習レースを完走して戻ると、昼の１行動を使います。"
+    ? "操作練習は記録されません。練習レースを完走して戻ると昼の１行動を使います。"
     : "次は４頭で走る、1000 m の練習レース。";
   // 単体版ではタイトル上のコース切り替えを使う。本編の大会記録とは共有しない。
   if (!options.onExit) return { closeGuide };
@@ -130,10 +130,10 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
       const record = records.get(id);
       button.disabled = !open.has(id);
       const details = button.disabled
-        ? (i === 2 ? "入門" : "標準") + "大会で３位以内に入ると解放"
+        ? ""
         : record != null
           ? "自己ベスト  " + record + " 点"
-          : ["操作を練習する", "３位以内で標準大会へ", "３位以内で上級大会へ", "１位・Ｓ評価・連打なしで称号"][i];
+          : ["操作を練習する", "目標は３位以内", "目標は３位以内", "１位・Ｓ評価・連打なしで称号"][i];
       button.querySelector("span").textContent = details;
     });
     change("cups");
@@ -146,8 +146,8 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
   action(".start", choose);
   action(".choose", choose);
   $(".cost").textContent = story
-    ? "完走して戻ると昼の１行動を使います。再挑戦は同じ昼のうちに何度でもできます。"
-    : "ここでの成績は本編の記録には残りません。";
+    ? "完走して戻ると昼の１行動を使います。\n同じ昼なら何度でも再挑戦できます。"
+    : "本編の記録には残りません。";
   $(".paused .home").textContent = "レースをやめる";
   $(".result .home").textContent = "レースを終える";
   if (!allowRetry) {

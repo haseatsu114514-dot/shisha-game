@@ -186,11 +186,14 @@
 .phone[data-coach="true"] .fl-status-clock { visibility: hidden; }
 .fl-coach { margin: 0; align-items: center; }
 .fl-coach-id { flex: none; display: grid; justify-items: center; gap: 0.2rem; }
-.fl-coach-id b { font-size: 1.05rem; line-height: 1.2; color: var(--gold); }
+.fl-coach-id b { font-size: max(12px, 1.3rem); line-height: 1.2; color: var(--gold); }
 .fl-coach-id img, .fl-coach-id > .ic { width: 4.4rem; height: 4.4rem; }
 .fl-coach-id > .ic { border-radius: 50%; border: .15rem solid var(--trim); background: var(--night); }
-.fl-coach .say { position: relative; flex: 1 1 auto; min-width: 0; padding: 0.7rem 1.4rem 0.8rem; font-size: 1.7rem; line-height: 1.45; background: linear-gradient(180deg, #2a2040f2, #120c1df2); }
-.fl-coach .say-text.small, .fl-sheet-coach .say-text.small, .fl-boss .say-text.small { font-size: 0.86em; }
+.fl-coach .say { position: relative; flex: 1 1 auto; min-width: 0; padding: 0.7rem 1.4rem 0.8rem;
+  font: 700 max(14px, 1.7rem)/1.4 var(--font, var(--gothic)); letter-spacing: 0; }
+.fl-coach .say-text.small { font-size: max(13px, .88em); }
+.fl-coach .say-text.tiny { font-size: max(12px, .86em); }
+.fl-sheet-coach .say-text.small, .fl-boss .say-text.small { font-size: 0.86em; }
 .fl-coach-next { display: none; position: absolute; right: 1.2rem; bottom: 0.8rem; width: 0.9rem; height: 0.9rem; border: solid var(--fine); border-width: 0 0.22rem 0.22rem 0; transform: rotate(45deg); animation: bob 1.2s ease-in-out infinite; }
 .fl-coach[data-talk="true"] .fl-coach-next { display: block; }
 .fl-coach.fl-nudge .fl-coach-id { animation: fl-shake 0.4s linear; }
@@ -447,7 +450,7 @@
   .fl-main { gap: 0.5rem; } .fl-mixhead { height: 1.6rem; } .fl-mixhead b { font-size: 1.26rem; } .fl-mixhead small { font-size: 1.12rem; } .fl-busy { inset: 2.1rem 0 0; }
   .fl-opt { gap: 1rem; padding: 0 0.7rem 0 0.8rem; } .fl-attr, .fl-opt-icon { width: 3.2rem; height: 3.2rem; } .fl-opt-text small { font-size: 1.06rem; line-height: 1.24; }
 
-  .fl-coach img { width: 4.4rem; height: 4.4rem; } .fl-coach .say { font-size: 1.5rem; padding: 0.5rem 1.2rem 0.6rem; }
+  .fl-coach img { width: 4.4rem; height: 4.4rem; } .fl-coach .say { padding: 0.5rem 1.2rem 0.6rem; }
   .fl-act { font-size: 1.46rem; } .fl-act.primary { font-size: 2rem; } .fl-fever-name { font-size: 1.26rem; }
   .fl-intro { gap: 0.8rem; padding-bottom: 1.8rem; } .fl-title { font-size: 2.3rem; width: 28rem; } .fl-forecast { font-size: 1.46rem; }
 .fl-total b { font-size: 3.1rem; } .fl-items { padding: 0; gap: 0.3rem 1.4rem; } .fl-items div { font-size: 1.24rem; }
@@ -655,6 +658,8 @@
 .fl-deck[data-busy="true"] .fl-mixhead { visibility: hidden; }
 .fl-coach .say,.fl-boss .say { color: var(--ink); background: var(--panel); border: .12rem solid var(--trim); border-radius: var(--frame); }
 .fl-coach .say::before,.fl-boss .say::before { background: var(--panel); }
+.fl-coach .say { border-left: .5rem solid var(--fl-choice); box-shadow: inset 0 0 0 .18rem var(--sheet), .24rem .28rem var(--fl-choice-ink); }
+.phone[data-coach="true"] .fl-act.small { font-size: max(12px, 1.3rem); line-height: 1.2; letter-spacing: 0; }
 .fl-voice { color: var(--ink); background: var(--sheet); border-radius: var(--frame); }
 .fl-voice b,.fl-voice small { color: var(--fine); }
 .fl-voice[data-staff="true"] { flex-direction: row-reverse; }
@@ -814,6 +819,9 @@
 .phone[data-fever="on"] .fl-chip-fever:disabled { color: #fff7ae; border-color: #fff0a4; background: linear-gradient(115deg,#8e1703,#bc3900);
   box-shadow: 0 0 1.25rem #ffbb24,inset 0 0 0 .18rem #ffac32; }
 .phone[data-fever="on"] .fl-fever-name small { color: #fffbe2; font-size: 1.3rem; font-weight: 800; white-space: nowrap; }
+.phone[data-coach="true"] .fl-fever-main { gap: .3rem; }
+.phone[data-coach="true"] .fl-fever-name { font-size: max(12px, 1.3rem); line-height: 1.2; flex-wrap: wrap; row-gap: .15rem; justify-content: space-around; }
+.phone[data-coach="true"] .fl-fever-name small { font-size: inherit; }
 .phone[data-fever="on"] .fl-fever-gauge u { display: none; }
 .phone[data-fever="on"] .fl-fever-fill { background: linear-gradient(90deg,#ff9b14,#ffef5d,#fffac4); }
 .phone[data-fever="on"] .fl-lamp { animation: fl-burning 1.16s ease-in-out infinite alternate; }
@@ -861,6 +869,33 @@
 .fl-intro .fl-perks li,.fl-pause .choices .choice { background: var(--sheet); color: var(--ink); border: .1rem solid var(--rule); border-radius: var(--frame); }
 .fl-intro .fl-perks img { filter: brightness(.45) sepia(.6); }
 .fl-intro .fl-perks span { font-size: max(12px, 1.2rem); }
+/* 店番の練習。店の看板と好みの4色を残し、見出しだけ斜めの札にする。 */
+.phone .fl-practice {
+  gap: 1.6rem; padding-bottom: 2.8rem; font-family: var(--font, var(--gothic));
+  box-shadow: inset 0 0 0 .4rem var(--panel), inset 0 0 0 .54rem var(--rule),
+    0 0 0 .24rem var(--fl-choice-ink), .48rem .65rem var(--fl-choice), .54rem .8rem 0 .2rem var(--fl-choice-ink);
+}
+.fl-practice .fl-eyebrow { font-size: max(13px, 1.5rem); letter-spacing: .02em; }
+.fl-practice .fl-title {
+  position: relative; isolation: isolate; border: 0; color: var(--paper);
+  font-family: inherit; letter-spacing: .09em; font-size: 2.7rem; width: 100%; aspect-ratio: auto; min-height: 5.6rem;
+}
+.fl-practice .fl-title::before {
+  content: ""; position: absolute; inset: 0 .9rem; z-index: -1; transform: skewX(-12deg);
+  background: linear-gradient(90deg, var(--fl-choice) 1.1rem, transparent 1.1rem calc(100% - 1.1rem), var(--fl-choice) 0),
+    linear-gradient(110deg, var(--wood), var(--fl-choice-ink));
+  border: .2rem solid var(--fl-choice-ink); box-shadow: inset 0 0 0 .12rem #fffd, .33rem .33rem var(--trim);
+}
+.fl-practice .fl-forecast { font-size: max(14px, 1.7rem); font-weight: 700; letter-spacing: 0; }
+.fl-practice .fl-wishes { width: 100%; grid-template-columns: repeat(4, 1fr); }
+.fl-practice .fl-wishkey { gap: .8rem; }
+.fl-practice .fl-wishkey small { font-size: max(12px, 1.4rem); line-height: 1.4; }
+.phone:is([data-coach="true"], :has(.fl-practice)) .fl-acts { min-height: 44px; }
+.phone:is([data-coach="true"], :has(.fl-practice)) .fl-act.primary {
+  font-family: var(--font, var(--gothic)); letter-spacing: .05em; border-color: var(--fl-choice-ink);
+  background: linear-gradient(110deg, var(--fl-choice-ink) 1.4rem, transparent 1.4rem calc(100% - 1.4rem), var(--fl-choice-ink) 0), var(--fl-choice);
+  box-shadow: inset 0 0 0 .15rem #fffd, inset 0 -.5rem #301c5240, 0 .28rem var(--fl-choice-ink);
+}
 @container phone (max-height: 76rem) {
   .fl-intro:has(.fl-perks li:nth-child(7)) { gap: .45rem; padding-top: 1.2rem; }
   .fl-intro:has(.fl-perks li:nth-child(7)) .fl-orn { display: none; }
