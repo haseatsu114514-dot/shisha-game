@@ -33,7 +33,7 @@ import { cityRegularSpots, visitCityRegular } from "./ch2-preparation.js";
 import { TOKYO, TOKYO_SPOTS, TO_TOKYO_SPOT, performTokyoSpot, inTokyo, tokyoNight, tokyoWakeBackground, chapterFiveMukaiShift,
   chapterFiveTokyoPin, tokyoSpotsNow, preloadTokyoScenes, tokyoBreakfast } from "./ch5-tokyo.js";
 import { DUBAI, DUBAI_SPOTS, TO_DUBAI_SPOT, performDubaiSpot, inDubai, dubaiNight, dubaiWakeBackground, chapterFiveDubaiPin,
-  chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiBondHasNew, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
+  chapterFiveDubaiLeisureSpots, chapterFiveDubaiLeisureById, preloadNoorScenes, dubaiMapSpot, chapterFiveDubaiRoamerSpots } from "./ch5-dubai.js";
 import { chapterFiveShops, chapterFiveCityShops, chapterFiveShopById, chapterFiveShopHasNew, performChapterFiveShop, chapterFiveShowroom,
   chapterFiveTonariTalks, performChapterFiveTonariTalk } from "./ch5-shops.js";
 import { cateringDesk, CATERING_DESK_ID, chapterFiveCateringSpot, performCateringSpot, deliverCateringMorning, settleCateringWork, cateringBusyContacts, finishCateringSeason } from "./ch5-catering.js";
@@ -113,10 +113,13 @@ export function chapterFiveHomeSpots({ tonariDue = false } = {}) {
   // 指定の時間帯に読める章の会話だけ、既存の「！」で案内する。普通のtonariの新着表示はそのまま。
   const tonariNew = tonariDue || chapterFiveTonariTalks().some(talk => talk.hasNew?.(state) || chainStageAt(state, talk.id));
   const showroom = chapterFiveShowroom(state);
-  const local = homeMapShops()
-    .map(spot => spot.id === "tonari"
-      ? { ...withChainNotice(spot, tonariNew), shopAction: cateringDesk() }
-      : withChainNotice(spot, spot.kind === "shop" && showroom && chainStageAt(state, showroom.id)));
+  const local = homeMapShops().map(spot => {
+    if (spot.id === "tonari") return { ...withChainNotice(spot, tonariNew), shopAction: cateringDesk(),
+      ...(tonariDue ? { visitTarget: null } : {}) };
+    const pin = withChainNotice(spot, spot.kind === "shop" && showroom && chainStageAt(state, showroom.id));
+    // EDEN の本編の一回は一台を頼まず、行動だけを使う。
+    return spot.id === "adam" && state.flags._ch5?.read && edenStoryDue() ? { ...pin, cost: 0, stamina: 0, visitTarget: null } : pin;
+  });
   return [...local, chapterFiveCallOpen(state) ? CH5_CALL_SPOT : null, chapterFiveTokyoPin(),
     chapterFiveCateringSpot()].filter(Boolean);
 }
@@ -236,8 +239,7 @@ export const chapterFiveTokyoSpots = () => [
 ];
 /** ドバイの行き先（モスクは灯せる火種がある時だけ）。 */
 // シェイクの屋敷・中庭の太陽は、新しい段階の会話か締めくくりがある時に「！」（chapters/ch5-dubai.js の dubaiBondHasNew）。
-export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable)
-  .map(spot => spot.charId === "sheikh" || spot.charId === "da_silva" ? Object.freeze({ ...spot, hasNew: () => dubaiBondHasNew(spot) }) : spot),
+export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable).map(dubaiMapSpot),
   ...chapterFiveDubaiLeisureSpots()];
 // ドバイにラクダレース（第4章で走っていなければ店先から）・カフェ・オアシス（締めくくりまで）・「ヌールと砂丘へ」（誘われていれば）も出す
 // （chapters/ch5-dubai.js の chapterFiveDubaiLeisureSpots）。
@@ -327,8 +329,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     if (scene.id === MASHIRO_VISIT && !state.flags._story_shuraba_unresolved && (state.lovers || []).includes("mashiro")) await io.readLoverMilestone?.("mashiro");
     return { used: true, exerted: false };
   }
-  if (spot.id === "adam" && !chapterFiveRead(state, "ch5_free_eden_adam")
-    && chapterFiveFreeRemaining(state).some(scene => scene.id === "ch5_free_eden_adam")) {
+  if (spot.id === "adam" && edenStoryDue()) {
     return { used: await io.readAndCommit("ch5_free_eden_adam"), exerted: false };
   }
   if (spot.kind === "shop") {
@@ -341,7 +342,10 @@ async function performChapterFiveSpot(spot, io, options = {}) {
         { label: "2F ショールーム（凛想さん）", value: "showroom", test: "ch5-fookah-showroom" },
         { label: "やめておく", value: null, test: "ch5-fookah-cancel" }] });
       if (!floor) return { used: false, exerted: false };
-      if (floor === "showroom") return await performChapterFiveShop(showroom, options) || { used: false, exerted: false };
+      if (floor === "showroom") {
+        if (options.confirmVisitExp && !await options.confirmVisitExp(showroom.talkWith)) return { used: false, exerted: false };
+        return await performChapterFiveShop(showroom, options) || { used: false, exerted: false };
+      }
     }
     await openShop({ direct: true });
     return { used: false, exerted: false };
@@ -350,6 +354,8 @@ async function performChapterFiveSpot(spot, io, options = {}) {
   if (spot.id === CH5_CALL_SPOT.id) return chapterFiveCallOpen(state) ? contactDoctor(io) : { used: false, exerted: false };
   return null;
 }
+
+const edenStoryDue = () => chapterFiveFreeRemaining(state).some(scene => scene.id === "ch5_free_eden_adam");
 
 /** 予約時も期限当日も、残る仕事を引き継ぎ、今夜の約束を改める。予約した日は残りの行動枠を準備に使う。 */
 export function finishDoctorScheduling() {

@@ -62,6 +62,11 @@ await module.link(specifier => {
 await module.evaluate();
 const { CH4_DUBAI_SPOTS, chapterFourDubaiSpots, chapterFourDubaiDefinition } = module.namespace;
 const spot = place => CH4_DUBAI_SPOTS.find(entry => entry.place === place);
+for (const place of ["souq", "festa", "center_cafe", "alley_cafe", "longlong", "naru", "practice", "creek"]) {
+  const { id, visitTarget } = spot(place);
+  assert.deepEqual({ ...visitTarget }, { key: id, place: id }, place);
+}
+for (const place of ["shop", "mosque", "inn"]) assert.equal(spot(place).visitTarget, null, place);
 function reset() {
   state.flags = { _ch4: { startDay: 49, read: {} } };
   canReadSecond = false; cancelled = false; played.length = 0;

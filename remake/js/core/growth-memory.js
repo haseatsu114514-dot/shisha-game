@@ -1,5 +1,5 @@
 // 配合と完成した一台の記録。答えの黄金比は参照せず、プレイヤーが作った配合を保存する。
-import { recipeGrams } from "../craft/mix-ratio.js";
+import { HOME_GRAMS, recipeGrams } from "../craft/mix-ratio.js";
 import { growthEnabled, ensureGrowth } from "./growth.js";
 import { growthSkill } from "./growth-effects.js";
 
@@ -50,12 +50,32 @@ export function growthCraftMemo(s, id) {
   return Object.keys(mix).length ? { ...record, mix } : null;
 }
 
-/** 既知のレシピだけ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
+// 自分で量った家の試作。レシピの有無と独立に、銘柄・量が違う直近3件を残す。
+const sameMix = (a, b) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(id => a[id] === b[id]);
+
+export function homeTrials(s, flavors) {
+  const trials = s?.growth?.memory?.homeTrials;
+  if (!Array.isArray(trials)) return [];
+  return trials.slice(0, 3).filter(t => Number.isInteger(t?.day) && t.day > 0 && object(t.mix)
+    && Object.entries(t.mix).every(([id, g]) => Object.hasOwn(flavors, id) && Number.isInteger(g) && g > 0)
+    && Object.values(t.mix).reduce((sum, g) => sum + g, 0) === HOME_GRAMS);
+}
+
+export function rememberHomeTrial(s, mix, flavors) {
+  if (!growthEnabled()) return;
+  const previous = homeTrials(s, flavors).filter(t => !sameMix(t.mix, mix));
+  memory(s).homeTrials = [{ day: s.day, mix: { ...mix } }, ...previous].slice(0, 3);
+}
+
+/** 自分の試作と既知のレシピ。記録が無ければレシピ帳の目安（未設定時は2:1:1…）。goldenの値は読まない。 */
 export function growthRecallOptions(s, recipes, flavors, allowed) {
   if (!growthSkill(s, "K02")) return [];
   const available = mix => Object.keys(mix).length && Object.keys(mix).every(id => allowed.includes(id));
   const last = cleanRememberedMix(s.growth?.memory?.lastMix), options = [];
   if (available(last)) options.push({ id: "last", name: "前回の配合", mix: last });
+  for (const [index, { day, mix }] of homeTrials(s, flavors).entries()) {
+    if (available(mix) && !sameMix(mix, last)) options.push({ id: `home-${index}`, name: `家の試作 DAY ${day}`, mix });
+  }
   for (const recipe of recipes) {
     if (!s.recipes?.[recipe.id]) continue;
     const saved = object(s.growth?.memory?.crafts) && Object.hasOwn(s.growth.memory.crafts, recipe.id)
@@ -64,7 +84,7 @@ export function growthRecallOptions(s, recipes, flavors, allowed) {
     if (!available(mix)) {
       const ids = recipe.flavors.map(family => allowed.find(id => id === family || flavors[id]?.family === family));
       if (ids.some(id => !id) || !ids.length) continue;
-      const grams = recipeGrams(recipe.flavors, recipe.ratio, 12);
+      const grams = recipeGrams(recipe.flavors, recipe.ratio, HOME_GRAMS);
       if (!grams) continue;
       mix = Object.fromEntries(ids.map((id,i) => [id,grams[i]]));
     }

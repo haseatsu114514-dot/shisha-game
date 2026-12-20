@@ -675,6 +675,8 @@ await suite("ch5-full-flow", async check => {
     state = await get(page);
     assert.equal(state.money, 60000 - 3500, "A Tokyo shisha shop is 3,500 yen");
     assert.equal(state.flags._ch5_tokyo_talks?.ch5_tokyo_steve, 1);
+    assert(state.growth.firsts.people.includes("steve"));
+    assert(state.growth.read.includes("ch5_tokyo_steve"));
     // 夜は路地の地下のクラブも出る。店主の針間ヨルに会うまでは名前を伏せた「地下の店」。
     const club = page.locator(dt("pin-ch5_tokyo_club"));
     assert.equal(await club.count(), 1, "Club SEAM is on the night map");
@@ -697,7 +699,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5.part, "free", "The Tokyo stay does not move the Chapter 5 story");
   });
 
-  // #2033: 東京に泊まっている間も、第3章の東京と同じ サクッとジム（会員なら・3日間風邪をひきにくい）とクラブSEAM（夜・時間は使わない）。
+  // #2033: 東京に泊まっている間も、第3章の東京と同じ サクッとジム（会員なら体力の上限が上がる）とクラブSEAM（夜・時間は使わない）。
   await check("chapter-five-tokyo-choizap-and-club-seam", async page => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {
@@ -724,13 +726,14 @@ await suite("ch5-full-flow", async check => {
         && !document.querySelector("#modal.show");
     }, [day, slot], { timeout: 60000 });
     await tokyoMap(51, 0);
-    // 昼: 会員なので東京の サクッとジム に入れる（行動を一つ・体力を使う）。3日間は風邪をひきにくい。
+    // 昼: 会員なので東京の サクッとジム に入れる（行動を一つ・体力を使う）。
     const before = await get(page);
     await go(page, "ch5_tokyo_gym");
     await tokyoMap(51, 1);
     let state = await get(page);
     assert.ok(state.stamina < before.stamina, "The gym uses stamina");
-    assert.deepEqual(state.flags._fit_since, { chapter: 5, day: 51 }, "The Tokyo サクッとジム grants the FIT days in Chapter 5 too");
+    assert.equal(state.flags._fit_since, undefined);
+    assert.equal(state.flags._gym_stamina, (before.flags._gym_stamina || 0) + 1, "Chapter 5 Tokyo workouts also raise maximum stamina");
     assert.equal(state.visitedDay?.ch5_tokyo_gym, 51);
     assert.equal(state.money, before.money, "Members pay nothing more");
     if (await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled()))
@@ -1114,11 +1117,15 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5_shop_talks?.naru, 1);
     assert.equal(state.money, 30000 - 3000);
     assert(state.affinity.naru > 40, "A Chapter 5 talk with Naru raises affinity a little");
+    assert(state.growth.firsts.people.includes("naru"), "第5章でも同じ人との交流として記録する");
+    assert(!state.growth.firsts.places.includes("naru"));
     // 夜: C.STATION → 寝て翌朝。
     await go(page, "c_station");
     await mapReady(page, { day: 52, slot: 0 });
     state = await get(page);
     assert.equal(state.flags._ch5_shop_talks?.c_station, 1);
+    assert.deepEqual(state.flags._c_station_rumors, { shift: true }, "観客投票の第5章では攻略の噂を1件聞く");
+    assert.equal(state.growth.fresh.counts.c_station, 1);
     assert.equal(state.money, 30000 - 3000 - 2500);
     // 昼: PEPPERMINT（みんとに会っていれば。恋人でも友人でも同じ店での会話）。
     await go(page, "minto");
@@ -1183,6 +1190,8 @@ await suite("ch5-full-flow", async check => {
     state = await get(page);
     assert.equal(state.flags._ch2_region, "dubai", "The night is spent in the guest room");
     assert.equal(state.flags._ch5_dubai_talks?.ch5_dubai_sheikh, 1);
+    assert(state.growth.firsts.people.includes("sheikh"));
+    assert(state.growth.read.includes("ch5_dubai_sheikh"));
     assert((state.affinity?.sheikh || 0) > before, "Talking with the Sheikh raises affinity a little");
     assert.equal(state.money, 150000, "The guest room is free");
     // 旧版で東京を経由しなかった渡航でも、帰国できて東京に泊まれる。
@@ -1205,6 +1214,9 @@ await suite("ch5-full-flow", async check => {
       await go(page, pin);
       await tokyoReady(page, day, slot);
     }
+    const visits = (await get(page)).growth.fresh.counts;
+    assert.equal(visits.ch5_tokyo_park, 1, "公園は体力が減らなくても行動EXPが入る");
+    assert.equal(visits.ch5_tokyo_attic, undefined, "宿での休養には行動EXPを付けない");
     // 2日後の朝: 2通目の手紙（切符入り）が届いている → 読んで、また無料で飛ぶ → 客間の夜。
     assert.equal(await page.locator(`${dt("pin-ch5_to_dubai")} .evt-badge`).count(), 1, "The second letter has arrived");
     await go(page, "ch5_to_dubai");

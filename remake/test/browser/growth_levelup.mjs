@@ -487,8 +487,8 @@ await suite("growth-levelup", async (runCheck) => {
     const result=await page.evaluate(()=>({score:phaseCs.heat.score,base:phaseCs.heat.growthBaseScore,criticals:phaseCs.heat.criticals,accuracy:phaseCs.heat.timingAccuracy,bonus:phaseCs.heat.growthPhaseBonus}));
     assert.deepEqual(result,{score:88.5,base:86.5,criticals:1,accuracy:85,bonus:2});
     assert.deepEqual(await page.evaluate(async()=>(await import("./js/craft/score.js")).bonusOf(phaseCs).notes),
-      ["キルショット +0.1","紅蓮 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
-    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅蓮 \+0\.4/);
+      ["キルショット +0.1","紅炎 +0.4"],"手動の会心もEXCELLENT一個分。GOODには加点しない");
+    assert.match(await page.locator(t("step-summary")).innerText(),/総合　キルショット \+0\.1・紅炎 \+0\.4/);
     await assertFits(page,t("judge-reception"));await page.locator(t("judge-reception")).click();
     await page.locator("#modal.show").waitFor();assert.match(await page.locator(".modal-body").innerText(),/炭焼き.*博士|炭焼き.*ケムリ/);
     await page.locator(".modal-actions button").click();await page.locator(t("step-next")).click();await page.evaluate(async()=>await phaseRun);

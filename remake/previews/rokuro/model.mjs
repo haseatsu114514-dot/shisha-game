@@ -106,6 +106,11 @@ export function wallProgress(s) {
   return s.pulls.length + (s.pull?.progress ?? s.pull?.rise ?? 0);
 }
 
+/** 中級・上級の形決め。小さな指ぶれと意図的な操作を分け、合図と確定で同じ条件を見る。 */
+export function shapeMovedEnough(s) {
+  return s.shapeMoved >= 0.35 || (s.shapeMoved >= 0.15 && s.holdTime >= 0.3);
+}
+
 function finishStep(s, name, score, events) {
   s.scores[name] = Math.round(clamp(score, 0, 100));
   events.push({ type: 'stepDone', step: name, score: s.scores[name] });
@@ -309,7 +314,7 @@ export function step(s, dt, input = {}) {
         if (easy) {
           // 初級は何度でもコテを当て、口の広がりを見比べてから札で確定する。
           s.shapeX = SHAPES[nearestShape(s.shapeX)].x;
-        } else if (s.shapeMoved >= 0.35 || (s.shapeMoved >= 0.15 && s.holdTime >= 0.3)) {
+        } else if (shapeMovedEnough(s)) {
           s.shape = nearestShape(s.shapeX);
           const miss = Math.abs(s.shapeX - SHAPES[s.shape].x);
           finishStep(s, 'shape', 100 - miss * cfg.shapeMiss - offBandPenalty(s, 'shape', 5), events);

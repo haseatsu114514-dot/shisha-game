@@ -1,9 +1,10 @@
 {
-  "_comment": "配合レシピ帳。flavors は系統の組（順不同・他の系統が混ざると成立しない）。ratio は割合の目安（キーは flavors の系統ID、正の整数比、12gで作れる比）。家シーシャと大会で、各系統が目安の±10ポイント以内なら発見。店の練習などでは記帳しない。gift は交流で教わるレシピ。該当メモ（hint_note、なければ idea_<id>）を通って読了すると記帳。find のある一台は相手に返す会話の読了時に記帳。impression は講評で個人的に連想するもの。south_breeze・peach_afternoon・moonlit_duet は仮の名前と配合。scene_unlock（social／memory／research）は対応する note（recipe_scene_<id>）の読了で解禁。交流・思い出はその場で記帳し、research は解禁後に近い比率を試して発見する。legacy_read は過去セーブで読了を確認できるパス（真偽値 true または legacy_value）。memo_after は後の会話の note で追記する文。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
+  "_comment": "配合レシピ帳。flavors は系統の組（順不同・他の系統が混ざると成立しない）。ratio は割合の目安（キーは flavors の系統ID、正の整数比、12gで作れる比）。家シーシャと大会で、各系統が目安の±10ポイント以内なら発見。店の練習などでは記帳しない。gift は交流で教わるレシピ。該当メモ（hint_note、なければ idea_<id>）を通って読了すると記帳。find のある一台は相手に返す会話の読了時に記帳。impression は講評で個人的に連想するもの。free_discovery のある思い出は読了前も自力で発見でき、読了でメモが加わる。scene_unlock（social／memory／research）は対応する note（recipe_scene_<id>）の読了で解禁。交流・思い出はその場で記帳し、research は解禁後に近い比率を試して発見する。legacy_read は過去セーブで読了を確認できるパス（真偽値 true または legacy_value）。memo_after は後の会話の note で追記する文。hint_note は会話の type:\"note\" 行の note_id と対応し、未発見でも聞いた話としてヒント表示される。名前に「ミント」「ストロベリー」を含めない（テストドライバが .mix-total の文字列で課題フレーバーを判定するため）。golden は黄金比（#627・オーナー確定分だけ。2026-12-04 に氷レモネードを没にして、今は無い・HSN07）: キーは flavors と同じ系統ID、値は正の整数の比。割合の差が±5ポイント以内（境界を含む）で黄金比、±12ポイント以内で惜しい。配合点には足さない。find は第3章以降の「ヒントを聞く→自分で試す→名前のある発見→相手に返す」連鎖（#2020 G・daily/recipe-finds.js）: person＝ヒントをくれて一台を返す相手、chapters＝出る章、at＝返す店（地図の行き先ID）、hint_at＝ヒントを聞く店（省略時は at）、heart＝ヒントに要る好感度。台詞は data/dialogue/recipe_finds.json の recipe_find_<id>_hint / _return",
   "recipes": [
     {
       "id": "sumi_basic",
       "name": "スミさんの基本形",
+      "impression": "甘いハッカ飴",
       "flavors": ["double_apple", "mint"],
       "ratio": {"double_apple": 2, "mint": 1},
       "memo": "最初の稽古でスミさんが見せた型。迷ったら、ここへ帰ってくればいい。"
@@ -36,6 +37,7 @@
       "id": "perfume",
       "gift": true,
       "name": "香水の記憶",
+      "impression": "花束をほどいた朝",
       "flavors": ["rose", "lychee"],
       "ratio": {"rose": 1, "lychee": 1},
       "hint_note": "recipe_hint_perfume",
@@ -46,6 +48,7 @@
     {
       "id": "berry_milk",
       "name": "ベリーミルク",
+      "impression": "ベリーのアイス",
       "flavors": ["blueberry", "vanilla"],
       "ratio": {"blueberry": 2, "vanilla": 1},
       "memo": "ブルーベリーの果実にバニラの厚み。デザートみたいな一台。",
@@ -55,6 +58,7 @@
     {
       "id": "tropical_noon",
       "name": "南国の昼下がり",
+      "impression": "マンゴープリン",
       "flavors": ["mango", "coconut"],
       "ratio": {"mango": 2, "coconut": 1},
       "memo": "マンゴーとココナッツ。目を閉じると、行ったことのない島が見える。",
@@ -74,6 +78,7 @@
     {
       "id": "yudachi_suika",
       "name": "夕立ちスイカ",
+      "impression": "冷やしたスイカ",
       "flavors": ["watermelon", "mint"],
       "ratio": {"watermelon": 3, "mint": 1},
       "memo": "雨上がりの縁側の味。スイカの水気に、すっと通る涼しさ。",
@@ -82,11 +87,12 @@
     },
     {
       "id": "orangette",
-      "name": "オランジェット",
+      "name": "オレンジの焼き菓子",
+      "impression": "オレンジのケーキ",
       "flavors": ["orange", "cinnamon"],
       "ratio": {"orange": 3, "cinnamon": 1},
       "memo": "洋菓子屋の棚を思い出して、オレンジにシナモンを合わせた一台。",
-      "idea": {"lines": ["（焼き菓子のオランジェット。オレンジの皮にチョコか）", "（オレンジにシナモン。洋菓子みたいな一台になりそうだ）"]},
+      "idea": {"lines": ["（棚のパウンドケーキ、オレンジの皮が入ってる）", "（オレンジにシナモン。洋菓子みたいな一台になりそうだ）"]},
       "idea_hint": "こはくで思いついた「オレンジにシナモン」"
     },
     {
@@ -103,6 +109,7 @@
       "id": "melty_summer",
       "gift": true,
       "name": "メルティ・サマー",
+      "impression": "果物のかき氷",
       "flavors": ["mango", "peach", "mint"],
       "ratio": {"mango": 2, "peach": 2, "mint": 1},
       "memo": "あげはと作った夏の一台。マンゴーの厚みとピーチの香りに、ミントで出口を作る。",
@@ -111,6 +118,7 @@
     {
       "id": "kajitsushu_no_yume",
       "name": "果実酒の夢",
+      "impression": "サングリア",
       "flavors": ["grape", "orange", "cinnamon"],
       "ratio": {"grape": 3, "orange": 2, "cinnamon": 1},
       "memo": "ぶどうと柑橘にスパイスをひと振り。三種を揃える手間のぶん、贅沢。",
@@ -120,6 +128,7 @@
     {
       "id": "lime_second_puff",
       "name": "二口目のライム",
+      "impression": "ライムの炭酸水",
       "flavors": ["lemon", "lime"],
       "ratio": {"lemon": 3, "lime": 1},
       "hint_note": "recipe_hint_lime_second_puff",
@@ -131,6 +140,7 @@
     {
       "id": "weekend_citron",
       "name": "ウィークエンド・シトロン",
+      "impression": "レモンの焼き菓子",
       "flavors": ["frozen_citrus", "black_tea"],
       "ratio": {"frozen_citrus": 2, "black_tea": 1},
       "hint_note": "recipe_hint_weekend_citron",
@@ -142,6 +152,7 @@
     {
       "id": "lychee_jasmine_tea",
       "name": "ライチ茉莉花茶",
+      "impression": "花の香る冷茶",
       "flavors": ["lychee", "jasmine"],
       "ratio": {"lychee": 3, "jasmine": 1},
       "hint_note": "recipe_hint_lychee_jasmine_tea",
@@ -153,6 +164,7 @@
     {
       "id": "festa_punch",
       "name": "フェスタ・パンチ",
+      "impression": "フルーツポンチ",
       "flavors": ["pineapple", "passion_fruit"],
       "ratio": {"pineapple": 3, "passion_fruit": 1},
       "hint_note": "recipe_hint_festa_punch",
@@ -164,6 +176,7 @@
     {
       "id": "russian_tea",
       "name": "ロシアンティー",
+      "impression": "ジャム入りの紅茶",
       "flavors": ["black_tea", "raspberry"],
       "ratio": {"black_tea": 3, "raspberry": 1},
       "hint_note": "recipe_hint_russian_tea",
@@ -175,6 +188,7 @@
     {
       "id": "luqaimat",
       "name": "ルカイマット",
+      "impression": "蜜がけの揚げ菓子",
       "flavors": ["honey", "cardamom"],
       "ratio": {"honey": 5, "cardamom": 1},
       "hint_note": "recipe_hint_luqaimat",
@@ -185,30 +199,38 @@
     },
     {
       "id": "south_breeze",
-      "name": "白い南風",
+      "name": "休暇の味",
+      "scene_unlock": "memory",
+      "free_discovery": true,
       "impression": "南国のカクテル",
       "flavors": ["pineapple", "coconut"],
       "ratio": {"pineapple": 2, "coconut": 1},
-      "memo": "パイナップルとココナッツ。海辺の店で飲みたいカクテルを思い浮かべて。"
+      "memo": "海の家の閉店会。パイナップルを多めに、ココナッツを重ねた。「今日初めて、座ったまま空を見たよ」"
     },
     {
       "id": "peach_afternoon",
-      "name": "桃色の午後",
+      "name": "手帳を閉じて",
+      "scene_unlock": "memory",
+      "free_discovery": true,
       "impression": "ピーチティー",
       "flavors": ["peach", "black_tea"],
       "ratio": {"peach": 1, "black_tea": 1},
-      "memo": "桃をひと切れ浮かべた紅茶のつもりで、ピーチとブラックティーを半分ずつ。"
+      "memo": "ピーチと紅茶を半分ずつ。仕事帰りのひよりさんが手帳をしまって、「ちゃんと、お客さんでいさせて」って。"
     },
     {
       "id": "moonlit_duet",
-      "name": "月夜のふたり",
+      "name": "夜の底",
+      "impression": "黒いリコリスの飴",
+      "scene_unlock": "memory",
+      "free_discovery": true,
       "flavors": ["double_apple", "coconut"],
       "ratio": {"double_apple": 1, "coconut": 1},
-      "memo": "ダブルアップルとココナッツを同じだけ。今日はどちらが先に香るだろう。"
+      "memo": "黒いコートのお客さんに、ダブルアップルとココナッツを半分ずつ。三十分黙って吸ってから、「炎の歌が、よく聴こえる」って。"
     },
     {
       "id": "summer_noon",
       "name": "夏の昼専用",
+      "impression": "蜂蜜入りのソーダ",
       "scene_unlock": "social",
       "flavors": ["grapefruit", "mint", "honey"],
       "ratio": {"grapefruit": 8, "mint": 3, "honey": 1},
@@ -217,6 +239,7 @@
     {
       "id": "pink_cat_ear",
       "name": "耳だけピンク",
+      "impression": "桃とバラのゼリー",
       "scene_unlock": "memory",
       "flavors": ["rose", "peach"],
       "ratio": {"rose": 9, "peach": 3},
@@ -226,6 +249,7 @@
     {
       "id": "before_the_gate",
       "name": "改札の前",
+      "impression": "スパイスジャム",
       "scene_unlock": "social",
       "flavors": ["blueberry", "cardamom"],
       "ratio": {"blueberry": 10, "cardamom": 2},
@@ -234,6 +258,7 @@
     {
       "id": "let_me_say_it",
       "name": "先に言うの、禁止",
+      "impression": "開けたてのグミ",
       "scene_unlock": "social",
       "flavors": ["white_gummy_bear", "red_gummy_bear"],
       "ratio": {"white_gummy_bear": 10, "red_gummy_bear": 2},
@@ -242,6 +267,7 @@
     {
       "id": "kuraudo_yes",
       "name": "イエス",
+      "impression": "赤い果実の紅茶",
       "scene_unlock": "social",
       "flavors": ["cassis", "cherry", "black_tea"],
       "ratio": {"cassis": 6, "cherry": 4, "black_tea": 2},
@@ -260,6 +286,7 @@
     {
       "id": "last_draw",
       "name": "最後のひと吸い",
+      "impression": "チョコソフト",
       "scene_unlock": "memory",
       "flavors": ["vanilla", "chocolate"],
       "ratio": {"vanilla": 7, "chocolate": 5},
@@ -269,6 +296,7 @@
     {
       "id": "last_point",
       "name": "最後の1点",
+      "impression": "はちみつレモン",
       "scene_unlock": "memory",
       "flavors": ["lemon", "honey"],
       "ratio": {"lemon": 11, "honey": 1},
@@ -278,6 +306,7 @@
     {
       "id": "a_glass_of_water",
       "name": "コップ一つぶん",
+      "impression": "バラを浮かべた水",
       "scene_unlock": "memory",
       "flavors": ["spring_water", "rose"],
       "ratio": {"spring_water": 8, "rose": 4},
@@ -288,6 +317,7 @@
     {
       "id": "night_of_liars",
       "name": "嘘つきたちの夜",
+      "impression": "ぶどうシロップ",
       "scene_unlock": "memory",
       "flavors": ["grape", "double_apple"],
       "ratio": {"grape": 6, "double_apple": 6},
@@ -297,6 +327,7 @@
     {
       "id": "winner_makes_the_next",
       "name": "勝った方が作る",
+      "impression": "ホットレモネード",
       "scene_unlock": "memory",
       "flavors": ["lemon", "honey", "cardamom"],
       "ratio": {"lemon": 10, "honey": 1, "cardamom": 1},
@@ -306,6 +337,7 @@
     {
       "id": "third_bowl_at_the_shop",
       "name": "三本目は、店で",
+      "impression": "クラフトコーラ",
       "scene_unlock": "memory",
       "flavors": ["double_apple", "cola"],
       "ratio": {"double_apple": 9, "cola": 3},
@@ -335,6 +367,7 @@
     {
       "id": "half_each_on_monday",
       "name": "月曜の夜、半分こ",
+      "impression": "紅茶のクッキー",
       "scene_unlock": "memory",
       "flavors": ["biscuit", "black_tea", "earlgrey"],
       "ratio": {"biscuit": 6, "black_tea": 3, "earlgrey": 3},
@@ -343,6 +376,7 @@
     {
       "id": "until_the_song_ends",
       "name": "この曲が終わるまで",
+      "impression": "カフェモカ",
       "scene_unlock": "memory",
       "flavors": ["cappuccino", "chocolate"],
       "ratio": {"cappuccino": 9, "chocolate": 3},
@@ -351,6 +385,7 @@
     {
       "id": "third_violet",
       "name": "三人目の赤",
+      "impression": "バラの香るハッカ水",
       "scene_unlock": "social",
       "flavors": ["rose", "mint"],
       "ratio": {"rose": 10, "mint": 2},
@@ -360,6 +395,7 @@
     {
       "id": "my_own_bowl",
       "name": "俺の一台",
+      "impression": "紅茶プリン",
       "scene_unlock": "research",
       "flavors": ["cardamom", "dragonfruit", "vanilla", "black_tea"],
       "ratio": {"cardamom": 1, "dragonfruit": 5, "vanilla": 4, "black_tea": 2},

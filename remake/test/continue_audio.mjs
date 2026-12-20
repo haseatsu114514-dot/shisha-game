@@ -24,7 +24,10 @@ class AudioContext {
   state = "running"; sampleRate = 8000; destination = destination; currentTime = 0;
   createGain() { return new Node(); } createOscillator() { return new Node(); }
   createBufferSource() { return new Node(); } createBiquadFilter() { return new Node(); }
-  createBuffer(_channels, n) { return { getChannelData: () => new Float32Array(n) }; }
+  createBuffer(channels, n, rate) {
+    const data = Array.from({ length: channels }, () => new Float32Array(n));
+    return { numberOfChannels: channels, duration: n / rate, getChannelData: i => data[i] };
+  }
 }
 class Audio {
   constructor(url) { this.src = url; this.volume = 0; media.push(this); }
@@ -188,3 +191,56 @@ for (const [path, play] of [["daily", audio.SE.blip], ["continue", speaker => ta
 }
 talking.cleanup();
 console.log("PASS: hajime/sumi tuning, unchanged other speakers/generic blips, both voice paths and shared SE/master/mute routing");
+
+// 同じ SE バス上で雨を切り替える。地図を開き直したり、会話の間だけ下げてもループを増やさない。
+const rainStart = sources.length;
+audio.setRainAmbience("outdoor", "map");
+const beds = () => sources.slice(rainStart).filter(s => s.loop);
+assert.equal(beds().length, 2);
+assert(beds().every(s => s.buffer.numberOfChannels === 2));
+assert.notEqual(beds()[0].buffer.duration, beds()[1].buffer.duration);
+const filter = beds()[0].output.output;
+const normal = filter.output.gain.value;
+const outside = filter.frequency.value;
+assert(normal > 0);
+audio.setRainAmbience("indoor", "cafe", true);
+assert(filter.frequency.value < outside);
+assert.equal(filter.output.gain.value, normal / 2);
+const cafe = filter.frequency.value;
+audio.setRainAmbience("indoor", "home");
+assert(filter.frequency.value < cafe);
+assert.equal(filter.output.gain.value, normal);
+const beforeDrip = sources.length;
+audio.playRainDrip();
+assert.equal(sources.length, beforeDrip);
+audio.setRainAmbience("outdoor", "temple");
+audio.playRainDrip();
+assert.equal(sources.length, beforeDrip + 1);
+assert.equal(beds().length, 2);
+config.mute = true;
+audio.applyVolumes();
+assert(sources.slice(rainStart).every(s => s.stops.length === 1));
+config.mute = false;
+audio.applyVolumes();
+assert.equal(beds().length, 4);
+assert.equal(beds()[2].buffer, beds()[0].buffer);
+// 屋外の葉音・駅前の舗装・車窓・店内を移っても、共通の遠雨と路面を鳴らし直さない。
+const hear = (mode, place) => {
+  audio.setRainAmbience(mode, place);
+  sources.at(-1).onended();
+  const sample = sources.at(-1).buffer.getChannelData(0);
+  assert(sample.every(Number.isFinite) && sample.some(x => x !== 0), place);
+  assert.equal(beds().length, 4);
+  return beds()[2].output.output.frequency.value;
+};
+const station = hear("outdoor", "station");
+const paving = beds()[3].output.gain.value;
+const park = hear("outdoor", "park");
+assert(park > cafe && park < station && beds()[3].output.gain.value < paving);
+const shop = hear("indoor", "window");
+const train = hear("indoor", "train");
+const inside = hear("indoor", "indoor");
+assert(inside < train && train < shop && shop < cafe);
+audio.setRainAmbience(null);
+assert(beds().every(s => s.stops.length === 1));
+console.log("PASS: rain layers, map / cafe / home, dialogue gain, temple drip, mute and cache");

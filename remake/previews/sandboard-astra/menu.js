@@ -64,7 +64,7 @@ export function selectLevel(screen, state) {
 
 export function menu({ naru, muted, tiers, cleared, naruSlot, embedded }) {
   return `<h1 class="mark"><img src="previews/sandboard-astra/mark.svg" alt="DESERT RIDE"><small>サンドボード</small></h1>
-  <div class="menu-tools">${soundButton(muted)}${embedded ? '<button class="audio" data-do="exit" aria-label="砂丘を下りる">✕</button>' : ""}</div>
+  <div class="menu-tools">${soundButton(muted)}${embedded ? '<button class="audio" data-do="exit" aria-label="砂丘を下りる">×</button>' : ""}</div>
   <button class="conversation">
     <span class="dune-view"><span class="noor"><img alt=""></span></span>
     <span class="talk">

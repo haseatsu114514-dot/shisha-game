@@ -50,8 +50,11 @@ for (const money of [0, 5999, 6000]) {
   reset(money);
   const mapped = context.mapSpot(entry);
   assert.equal(mapped.cost, 0, "free finale is reachable through the map affordability gate");
+  assert.deepEqual({ ...mapped.visitTarget }, { key: "master_hookah", person: "master_hookah" });
   assert.equal(entry.cost, 6000, "catalog definition remains paid");
-  assert.equal((await run(entry)).used, true, "stale paid map entry is re-evaluated at execution");
+  const result = await run(entry);
+  assert.equal(result.used, true, "stale paid map entry is re-evaluated at execution");
+  assert.deepEqual(result.exp, mapped.visitTarget);
   assert.equal(context.state.money, money);
   assert.deepEqual(payments, []);
   assert.deepEqual(stamina, [-12]); assert.deepEqual(guards, [-12]);

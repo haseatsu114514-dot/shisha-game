@@ -102,6 +102,7 @@ export function mountRace(host, options = {}) {
     ".speed i",
     ".cutin",
     ".dashboard",
+    ".voice i",
     ".voice span",
     ".whip span",
     ".banner span",
@@ -184,7 +185,7 @@ export function mountRace(host, options = {}) {
     countdown = 3;
     audio.play("count");
     change("count");
-    track.resize();
+    track.start();
     render(0);
   }
   const coach = $(".training"),
@@ -200,7 +201,7 @@ export function mountRace(host, options = {}) {
     message = "";
     // リトライ時にもカメラの距離、演出、入力をリセットする。
     change("training");
-    track.resize();
+    track.start();
     render(0);
   }
   function coachStep() {
@@ -454,7 +455,7 @@ export function mountRace(host, options = {}) {
     fill(hud[".progress i"], s.distance / s.length);
     set(hud[".speed b"], Math.round(s.speed * 3.6));
     set(hud[".breath b"], Math.ceil(s.stamina));
-    hud[".bar i"].style.width = s.stamina + "%";
+    fill(hud[".bar i"], s.stamina / 100);
     // 自然回復中はバーを淡く緑に染める。警告色（low）が優先されるよう CSS 側で低優先にする（#5558）。
     hud[".bar"].classList.toggle("recovering", !s.boosting && s.stamina < 100);
     hud[".dashboard"].classList.toggle("low", s.stamina < 20 || s.exhausted);
@@ -465,8 +466,9 @@ export function mountRace(host, options = {}) {
       s.exhausted ? "離して息を整える" : s.boosting ? "加速中！" : s.final ? "加速力アップ" : "長押しで加速",
     );
     voice.classList.toggle("hit", hit);
-    voice.style.setProperty("--visible", visible ? 1 : 0);
-    if (visible) voice.style.setProperty("--ring", 1 + (delta / s.cue.lead) * 0.45);
+    // 輪だけが伸縮する。毎コマ変わる値をボタンの文字や装飾 SVG に継承させない。
+    hud[".voice i"].style.opacity = visible ? "1" : "0";
+    if (visible) hud[".voice i"].style.setProperty("--ring", 1 + (delta / s.cue.lead) * 0.45);
     set(hud[".voice span"], hit ? "今だ！" : "輪が重なったら");
     const big = countdown > 0 || s.t < 0.57;
     banner.classList.toggle("big", big);
@@ -513,6 +515,7 @@ export function mountRace(host, options = {}) {
   function tick(now) {
     // カウント終了やゴールで change が先に次のフレームを予約したら二重に回さない。
     frame = 0;
+    if (screen === "race") track.sampleFrame(now - last);
     const dt =
       Math.max(0, Math.min(0.1, (now - last) / 1000)) * (training ? 1 : Math.max(0.25, Math.min(12, timeScale)));
     last = now;

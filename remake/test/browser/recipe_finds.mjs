@@ -166,6 +166,44 @@ await suite("recipe-finds", async check => {
     assert.deepEqual(result.recipes, { apple_pie: gift, peach_sorbet: gift, perfume: gift, melty_summer: { day: 23, social: true } });
   }, portrait);
 
+  await check("find-before-or-after-a-memory", async page => {
+    await prepareDirect(page);
+    const rows = await page.evaluate(async () => {
+      const { core, engine, data } = R;
+      const { settleResearch, recipeMemoKnown } = await import("./js/daily/home-research.js");
+      const rows = [];
+      for (const [file, scene, id, chapter] of [
+        ["ch1_events", "ch1_kuraudo_cameo", "moonlit_duet", 1],
+        ["hiyori", "hiyori_tonari_afterwork", "peach_afternoon", 2],
+        ["ch5_catering", "ch5_catering_beach_house_closing_best", "south_breeze", 5],
+      ]) {
+        const { dialogues } = await (await fetch(`../data/dialogue/${file}.json`)).json();
+        const dialogue = dialogues.find(d => d.dialogue_id === scene);
+        const recipe = data.DB.recipes.find(r => r.id === id);
+        const s = core.newGame();
+        Object.assign(s, { day: 7, chapter, phase: "daily" });
+        const found = settleResearch(s, recipe.ratio)?.recipe.id;
+        const hidden = !recipeMemoKnown(s, recipe);
+        s.day++;
+        await engine.play(dialogue);
+        core.save();
+        const saved = core.load();
+        const first = saved.recipes[id], known = recipeMemoKnown(saved, recipe);
+        const other = core.newGame();
+        Object.assign(other, { day: 8, chapter, phase: "daily" });
+        await engine.play(dialogue);
+        rows.push({ id, found, hidden, first, known, second: other.recipes[id] });
+      }
+      return rows;
+    });
+    for (const { id, found, hidden, first, known, second } of rows) {
+      assert.equal(found, id);
+      assert(hidden && known, id);
+      assert.deepEqual(first, { day: 7, home: true });
+      assert.deepEqual(second, { day: 8, memory: true });
+    }
+  }, portrait);
+
   await check("scene-recipes-follow-the-read-branches", async page => {
     await prepareDirect(page);
     const result = await page.evaluate(async () => {

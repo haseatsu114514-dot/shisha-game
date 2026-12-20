@@ -22,6 +22,7 @@ import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
+import { homeTrials } from "../core/growth-memory.js";
 import { growthEnabled, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
@@ -928,7 +929,8 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
   const later = triedLater(state, DB.recipes);
   const ramune = ownedRamune(state);
   const toolsCount = gear.length + ramune.length;
-  const recipeCount = recipes.length + later.length;
+  const trials = homeTrials(state, DB.flavorById);
+  const recipeCount = recipes.length + later.length + trials.length;
   const card = (title, children, test) => el("section.dm-card", { dataset: test ? { test } : {} }, [
     el("div.dm-card-head", [el("span.dm-strong", { text: title })]), ...children]);
   const group = (id, title, count, cards) => menuDetails("details.dm-item-group",
@@ -961,6 +963,10 @@ function itemsTab(openRecipe, openGear, seen, changeColor) {
         ]) : null,
       ]) : null,
       recipeCount ? group("recipes", "レシピ", `${recipeCount}件`, () => [
+        trials.length ? card("家の試作（直近3件）", trials.map(({ day, mix }) => {
+          const leaves = Object.entries(mix).map(([id, g]) => `${DB.flavorById[id].short_name || DB.flavorById[id].name} ${g}g`);
+          return el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` });
+        }), "menu-home-trials") : null,
         recipes.length ? card("レシピ帳", [
           el("div.dm-chips", recipes.map((r) => el("button.dm-chip.recipe", {
             type: "button", text: r.name, dataset: { recipe: r.id, test: `recipe-${r.id}` }, onclick: () => { SE.click(); openRecipe(r.id); },

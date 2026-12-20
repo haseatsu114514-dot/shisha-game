@@ -5,17 +5,18 @@ import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { equippedSkin } from "../../core/tool-skins.js";
+import { syncRainSound } from "../../core/ui.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
 import { masteryLevel } from "../../core/flavor-mastery.js";
 import { flavorColor, showMixAmount } from "../../craft/art.js";
 import { mixPercents } from "../../craft/mix-ratio.js";
 import { flavorPackageArt, flavorStock } from "../../daily/shop.js";
 import { mixFamilies, recipeForMix, researchNotes } from "../../daily/home-research.js";
-import { HOME_GRAMS as GRAMS, recipeMix } from "../../daily/home-shisha.js";
+import { HOME_GRAMS as GRAMS } from "../../daily/home-shisha.js";
 import { homeCharcoal, coalStock, HOME_SHISHA_COALS } from "../../core/coal-stock.js";
 import { servingGear, ZOOM_LENS } from "./craft/serve-gear.js";
 import { rigModelName } from "./craft/rig-model.js";
-import { lightHomeRig } from "./home-light.js";
+import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
 
 const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
@@ -167,6 +168,7 @@ export function createHomeScene(frame) {
     const rig = room.querySelector("svg[data-home-rig]");
     if (rig) {
       lightHomeRig(rig, false, hose);
+      addHomeWindowRain(rig.ownerSVGElement);
       const name = rigModelName({ mode: "home", equip: { rig: rig.dataset.homeRig } });
       gear = servingGear(name, { equip: state.equip });
       gearName.textContent = gear.label;
@@ -274,7 +276,7 @@ export function createHomeScene(frame) {
     for (const item of rows) item.tile.onclick = (event) => adjust(event, item, 1);
     minus.onclick = (event) => adjust(event, chosen, -1);
     plus.onclick = (event) => adjust(event, chosen, 1);
-    select(rows[0]);
+    select(rows.find(r => mix[r.id]) || rows[0]);
     return {
       dial: true,
       sync() {
@@ -303,11 +305,11 @@ export function createHomeScene(frame) {
     const actions = actionButtons(model);
     const back = actions.find((a) => a.test === "home-recipe-back");
     const cards = actions.filter((a) => a !== back).map(({ test, label, button }) => {
-      const recipe = (DB.recipes || []).find((r) => `home-recipe-${r.id}` === test);
+      const recipe = model.home.entries.find(r => `home-recipe-${r.id}` === test);
       button.classList.add("vth-recipe");
-      const mix = recipeMix(recipe);
+      const mix = recipe.mix;
       button.replaceChildren(...[el("b", { text: label }), el("span.vth-recipe-leaves", Object.entries(mix || {}).map(([id, grams]) =>
-        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: leafName(id) }), el("b", `${grams}g`)]))),
+        el("span.vth-chip-leaf", { style: { "--leaf": flavorColor(id) } }, [el("i"), el("span", { text: recipe.trial ? DB.flavorById[id].short_name || DB.flavorById[id].name : leafName(id) }), el("b", `${grams}g`)]))),
       recipe?.golden ? el("small.vth-golden", { text: "黄金比" }) : null].filter(Boolean));
       return button;
     });
@@ -368,8 +370,12 @@ export function createHomeScene(frame) {
       frame.setAccent("#ffc978");
       model = null; mode = ""; roomSig = "";
       sync();
+      syncRainSound();
     },
-    leave() { dial.leave(); model = null; mode = ""; view = null; panel.replaceChildren(); caption.replaceChildren(); delete root.dataset.shelf; },
+    leave() {
+      dial.leave(); model = null; mode = ""; view = null; panel.replaceChildren(); caption.replaceChildren(); delete root.dataset.shelf;
+      syncRainSound();
+    },
     sync,
     dir() {}, a() {}, chip() {}, tap() {},
   };

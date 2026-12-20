@@ -316,7 +316,7 @@
         },
         {
           "rank": "A",
-          "name": "紅蓮アマバースト",
+          "name": "紅炎アマバースト",
           "type": "equip",
           "equipId": "flare_amaburst",
           "sell": 3000,
@@ -533,7 +533,7 @@
         "type": "equip",
         "sell": 3000,
         "count": 1,
-        "desc": "柚ヶ谷店限定。青磁色に仕上げた紅蓮アマバースト。",
+        "desc": "柚ヶ谷店限定。青磁色に仕上げた紅炎アマバースト。",
         "secret": true
       },
       "priceWas": 3000,
@@ -642,7 +642,7 @@
         },
         {
           "rank": "A",
-          "name": "紅蓮アマバースト",
+          "name": "紅炎アマバースト",
           "type": "equip",
           "equipId": "flare_amaburst",
           "sell": 3000,
@@ -971,7 +971,7 @@
         },
         {
           "rank": "A",
-          "name": "紅蓮アマバースト",
+          "name": "紅炎アマバースト",
           "type": "equip",
           "equipId": "flare_amaburst",
           "sell": 3000,
@@ -1282,7 +1282,7 @@
         "type": "equip",
         "sell": 7000,
         "count": 1,
-        "desc": "ドバイ店限定。砂漠の夕日に輝く金色の天穹ファンネル。",
+        "desc": "ドバイ店限定。砂漠の夕日に輝く金色の天空ファンネル。",
         "secret": true
       },
       "priceWas": 10000,
@@ -1417,7 +1417,7 @@
         },
         {
           "rank": "A",
-          "name": "天穹ファンネル",
+          "name": "天空ファンネル",
           "type": "equip",
           "equipId": "celestial_phunnel",
           "sell": 7000,
@@ -1472,7 +1472,7 @@
         },
         {
           "rank": "A",
-          "name": "紅蓮アマバースト",
+          "name": "紅炎アマバースト",
           "type": "equip",
           "equipId": "flare_amaburst",
           "sell": 3000,

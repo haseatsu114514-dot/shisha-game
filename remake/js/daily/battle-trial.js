@@ -3,6 +3,7 @@
 // 入口は通常表示され、?battle=0 で閉じられる（この端末に覚える）。?battle=1 で開き直せる。
 // DOM を持たない。保存（state）は読むだけで変えない。押したかどうかは、この端末の localStorage にだけ残す。
 import { tasteDistant } from "./taste-distant.js";
+import { hasRivalWin } from "../core/growth-lessons.js";
 
 const TRIAL_KEY = "suien_battle_trial";
 const SEEN_KEY = "suien_battle_trial_seen";
@@ -44,10 +45,9 @@ export function battleTrialOn(search = searchOf(), storage = storageOf()) {
   } catch { return asked !== "0"; }
 }
 
-/** その章でその相手にもう勝ったか（勝つと枠を消費する。第5章では消費しないので常に false）。 */
-export function battleBeatenThisChapter(s, charId) {
-  if (!s || !rivals.has(charId) || (s.chapter || 1) >= 5) return false;
-  return s.flags?._battle_chapter_wins?.[charId] === s.chapter;
+/** この周回で勝った相手には、第5章でも再挑戦できない。 */
+export function battleBeatenThisCycle(s, charId) {
+  return rivals.has(charId) && hasRivalWin(s, charId);
 }
 
 /** 中間準備はDAY12まで延期できる。なる戦の講評を待ち、旧版の中間準備を終えた保存も通す。 */
@@ -67,7 +67,7 @@ export function battleUnlocked(s, charId) {
 /** 入店時の♥と接客の読了で決める。配達・顔合わせや今回の好感度加算では誘わない。 */
 export function battlePromiseAtVisit(s, spotId, hearts, dialogues) {
   const charId = BATTLE_SHOPS[spotId];
-  if (!charId || !(hearts >= 2) || s.flags._battle_promises?.[charId]) return null;
+  if (!charId || !(hearts >= 2) || s.flags._battle_promises?.[charId] || battleBeatenThisCycle(s, charId)) return null;
   // 地元の固有会話、柚ヶ谷の通い、第5章の通い店は別々に回数を持つ。
   if (!(s.story?.[charId] > 0 || s.flags._ch2_talks?.[charId] > 0 || s.flags._ch5_shop_talks?.[spotId] > 0)) return null;
   const scene = dialogues[`battle_promise_${charId}`];
@@ -84,15 +84,21 @@ export function battlePromiseAtVisit(s, spotId, hearts, dialogues) {
  * 出す時は { charId, name, enabled, reason, fresh }。押せない時は reason に理由を一言。
  */
 export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf() } = {}) {
-  if (!on || !pin || pin.locked) return null;
-  const present = pin.people?.find(person => Object.hasOwn(invitations, person.id) && s?.met?.[person.id]);
-  const charId = present?.id || BATTLE_SHOPS[pin.id];
-  if (present ? !battleIntroduced(s) : !battleUnlocked(s, charId)) return null;
-  const owner = pin.people?.find((person) => person.role === "owner");
-  const name = present?.name || (owner?.name && owner.name !== "？？？" ? owner.name : "");
+  if (!on || !pin || pin.locked || !battleIntroduced(s)) return null;
+  // すでに勝った人が居合わせても、同じ場所の未勝利の相手を隠さない。
+  const candidates = pin.people?.filter(person => Object.hasOwn(invitations, person.id) && s?.met?.[person.id]) || [];
+  const shop = BATTLE_SHOPS[pin.id];
+  if (battleUnlocked(s, shop)) {
+    const owner = pin.people?.find(person => person.role === "owner");
+    candidates.push({ id: shop, name: owner?.name });
+  }
+  if (!candidates.length) return null;
+  const rival = candidates.find(person => !battleBeatenThisCycle(s, person.id)) || candidates[0];
+  const charId = rival.id;
+  const name = rival.name && rival.name !== "？？？" ? rival.name : "";
   const base = { charId, name, invitation: invitations[charId], fresh: !seenBattle(charId, storage) };
   if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ、勝負にならない" };
-  if (battleBeatenThisChapter(s, charId)) return { ...base, enabled: false, reason: "この章では勝負済み" };
+  if (battleBeatenThisCycle(s, charId)) return { ...base, enabled: false, reason: "勝利済み" };
   if (pin.off || pin.closed) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };
   return { ...base, enabled: true, reason: "" };
 }

@@ -26,6 +26,8 @@ export const COSTUME_PORTRAIT_BOUNDS = {
   "shark-island/hiyori/nerine": [421, 697],
   "stage-ghost/samechan/hiremaru": [277, 668],
   "stage-ghost/samechan/minamo": [246, 620],
+  "thorn-princess/hiyori/mira": [335, 650],
+  "thorn-princess/hiyori/dahlia": [335, 648],
 };
 
 /** Per-style standing-portrait crops used by TRPG seat / companion / cover circles. */
@@ -467,37 +469,37 @@ export const PORTRAIT_FRAMES = {
     },
     "tsumugi": {
       "box": [
-        335,
-        329,
-        543,
-        538
+        321,
+        348,
+        539,
+        565
       ],
       "box_exact": [
-        334.65,
-        329.35,
-        543.35,
-        538.04
+        321.3,
+        347.7,
+        538.7,
+        565.09
       ],
       "src": [
         896,
         1200
       ],
       "face": {
-        "cx": 439.0,
-        "eye_y": 417.0,
-        "w": 96,
+        "cx": 430,
+        "eye_y": 439,
+        "w": 100,
         "eye_l": [
-          410.0,
-          423.0
+          401,
+          445
         ],
         "eye_r": [
-          460.0,
-          411.0
+          459,
+          433
         ],
         "cheeks": [
-          391,
-          487,
-          432
+          380,
+          480,
+          454
         ]
       }
     },
@@ -1618,6 +1620,6 @@ export const PORTRAIT_FACE_SHIFTS = {
     "sai": { "serious": [-4, 0], "smile": [-3, 3], "thinking": [0, 2] },
     "samechan": { "serious": [3, 0], "surprise": [-8, 0], "ventriloquism": [11, 2] },
     "sumi": { "serious": [2, 1], "smile": [-4, -4], "thinking": [-7, 2] },
-    "tsumugi": { "bow": [-10, -2], "surprise": [3, 0] }
+    "tsumugi": { "bow": [-1, -24] }
   }
 };

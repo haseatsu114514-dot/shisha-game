@@ -1,4 +1,4 @@
-// 縦タイトル。絵の中のやり取りを見せ、下端にロゴとメニューを置く。
+// 縦タイトル。個人絵を見せ、下端にロゴとメニューを置く。
 import { getVerticalTitle } from "../../scenes/title.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { el } from "../../core/util.js";
@@ -207,22 +207,10 @@ export function createTitleScene(frame) {
     dir(dir) {
       if (skipEntry()) return;
       const list = liveItems();
-      if (!list.length || pick < 0) return;
-      // 短い端末の2列メニューも、表示中の段と列に沿って移動する。
-      const columns = rows[1] && rows[0].item.offsetTop === rows[1].item.offsetTop ? 2 : 1;
-      if (dir === "left" || dir === "right") {
-        const next = pick + (dir === "right" ? 1 : -1);
-        if (Math.floor(next / columns) !== Math.floor(pick / columns) || !usable(list[next])) return;
-        pick = next;
-      } else if (dir === "up" || dir === "down") {
-        const count = Math.ceil(list.length / columns);
-        let row = Math.floor(pick / columns);
-        for (let i = 0; i < count; i++) {
-          row = (row + (dir === "down" ? 1 : count - 1)) % count;
-          // 5項目のときだけ最後の「設定」が2列にまたがる。
-          const next = Math.min(row * columns + pick % columns, list.length - 1);
-          if (usable(list[next])) { pick = next; break; }
-        }
+      if (!list.length || pick < 0 || (dir !== "up" && dir !== "down")) return;
+      for (let i = 0; i < list.length; i++) {
+        pick = (pick + (dir === "down" ? 1 : list.length - 1)) % list.length;
+        if (usable(list[pick])) break;
       }
       renderPick();
       if (root.contains(document.activeElement)) rows[pick].item.focus({ preventScroll: true });

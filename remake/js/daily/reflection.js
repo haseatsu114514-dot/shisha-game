@@ -22,7 +22,7 @@ export const canReflect = (s = state) => !!s && growthEnabled() && hasUsableHida
 /** その場所で振り返れるか。観音堂だけは、最初の火種をまだ渡していなければ火種が0でも開ける（はじめての案内・growth-board-tutorial.js） */
 export const canReflectAt = (place, s = state) => canReflect(s) || (place === "kannon" && !!s && growthEnabled() && starterPending(s));
 
-/** 地図からは盤と境内での通常訪問を選べる。DAY3の本筋ではそのまま盤を開く。 */
+/** 地図からは盤と境内の小話を選べる。DAY3の本筋ではそのまま盤を開く。 */
 export async function visitKannondo({ direct = false, onExit = null, courtyard = null } = {}) {
   const owner = state;
   if (!owner || !growthEnabled()) return false;
@@ -43,9 +43,9 @@ export async function visitKannondo({ direct = false, onExit = null, courtyard =
   if (!direct) {
     const { modal } = await import("../core/ui.js");
     if (!current()) return false;
-    const go = await modal({ title: label, className: "kannondo-dialog", body: `盤を開くと、時間も体力も使わずに火種を灯せる。${courtyard?.why ? `<br>境内：${courtyard.why}。` : ""}`, options: [
+    const go = await modal({ title: label, className: "kannondo-dialog", body: `火種で心得の盤のマスを灯せる。時間も体力も使わない。${courtyard?.why ? `<br>${courtyard.why}。` : ""}`, options: [
       { label: "盤を開く", value: true, primary: true, test: "kannon-reflect" },
-      ...(courtyard && !courtyard.why ? [{ label: "境内で過ごす（1行動）", value: "courtyard", test: "kannon-visit" }] : []),
+      ...(courtyard && !courtyard.why ? [{ label: "境内の小話を読む", value: "courtyard", test: "kannon-visit" }] : []),
       { label: "戻る", value: false, test: "kannon-back" },
     ] });
     if (!go || !current()) return false;

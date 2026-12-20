@@ -6,11 +6,56 @@ import { readFileSync } from "node:fs";
 import { VISIT_CHAINS, VISIT_CHAINS_FLAG, VISIT_CHAINS_FILE, VISIT_CHAIN_DIALOGUE_IDS, chainRecord, chainFinished, nextChainStage,
   chainStageAt, recordChainStage, chainCondition, recordChapterFiveTalk } from "../js/chapters/visit-chains.js";
 import { classifyFlag, flagVerdict } from "../js/core/carry.js";
+import { stationRumorLabel, takeStationRumor } from "../js/daily/station-rumors.js";
 
 const readJson = rel => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
 const scenes = Object.fromEntries(readJson(`../../data/dialogue/${VISIT_CHAINS_FILE}.json`).dialogues.map(d => [d.dialogue_id, d]));
 const memories = readJson("../../data/relationship_memories.json").memories;
 const save = (extra = {}) => ({ chapter: 3, day: 40, slot: 0, phase: "daily", flags: {}, ...extra });
+
+// C.STATIONの店頭タブレットに出る審査員だけを話題にする。客席の噂の既読は両支店共通。
+{
+  const s = save({ chapter: 2, met: { samechan: true, naru: true } });
+  const before = structuredClone(s);
+  assert.equal(stationRumorLabel(s, "c_station"), "審査員情報");
+  assert.equal(stationRumorLabel(s, "ch2_c_station"), "審査員情報");
+  assert.equal(stationRumorLabel(s, "naru"), "");
+  assert.equal(takeStationRumor(s, "naru"), "");
+  assert.deepEqual(s, before, "地図を見るだけでは既読にならない");
+  assert.match(takeStationRumor(s, "c_station"), /千翠.*普通.*二十四穴/);
+  assert.deepEqual(s.flags._c_station_rumors, { ch2_sensu: true });
+  const loaded = structuredClone(s);
+  assert.match(takeStationRumor(loaded, "ch2_c_station"), /チャコール博士/);
+  assert.match(takeStationRumor(loaded, "c_station"), /手当/, "公開済みの二人の次は、攻略の噂");
+  const heard = new Set();
+  for (let i = 0; i < 25; i++) {
+    const text = takeStationRumor(loaded, "c_station");
+    if (!text) break;
+    assert.doesNotMatch(text, /千翠|チャコール博士|サメちゃん|なるさん|手当|シネマ/);
+    assert(!heard.has(text));
+    heard.add(text);
+  }
+  assert.equal(stationRumorLabel(loaded, "ch2_c_station"), "審査員情報", "客席の新着が尽きても店頭タブレットは残る");
+  assert.equal(takeStationRumor(loaded, "ch2_c_station"), "");
+  loaded.flags._samechan_cinema_introduced = true;
+  assert.match(takeStationRumor(loaded, "c_station"), /シネマ/);
+  assert.equal(flagVerdict("_c_station_rumors"), "reset");
+
+  for (const [chapter, judge] of [[1, /上園.*ふんわり.*普通/], [3, /エミル.*重い/], [4, /ダ・シルヴァ.*重い/]]) {
+    loaded.chapter = chapter;
+    assert.match(takeStationRumor(loaded, "c_station"), judge, "次の大会にはその大会の審査員情報がある");
+    for (const phase of ["aftermath", "cleared"]) {
+      assert.equal(takeStationRumor({ ...loaded, phase }, "c_station"), "", "終わった大会の噂を出さない");
+    }
+  }
+  loaded.chapter = 5;
+  assert.equal(stationRumorLabel(loaded, "c_station"), "新着なし");
+  assert.equal(takeStationRumor(loaded, "c_station"), "");
+  const late = save({ chapter: 5 });
+  assert.equal(stationRumorLabel(late, "c_station"), "攻略の噂");
+  assert.match(takeStationRumor(late, "c_station"), /手当/);
+  assert.deepEqual(late.flags._c_station_rumors, { shift: true });
+}
 
 // ---- 開く条件: その章の日常で、行き先の巡回を一通り読んだ（mukai は2回働いた）後だけ ---------------------------
 {

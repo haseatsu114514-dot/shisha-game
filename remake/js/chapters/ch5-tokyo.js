@@ -77,16 +77,16 @@ export const TOKYO_SPOTS = Object.freeze([
     preview: "bg_yohaku_shop", stamina: -16, stat: "insight",
     talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店。お茶と、ノートの続き。" }),
   spot({ id: "ch5_tokyo_kumogama", ...ROKURO_PLACE, kind: "shop", noTime: true, desc: "工房に預けたハガルを受け取る。" }),
-  spot({ id: "ch5_tokyo_park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園", preview: "bg_tokyo_park",
+  spot({ id: "ch5_tokyo_park", walk: true, label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園", preview: "bg_tokyo_park",
     stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
   // 裏口のてつこは地図の行き先にせず、mukai のシフトの帰りに会う（VOL11）。
   spot({ id: "ch5_tokyo_shop", kind: "shop", label: "Dr.fookah 東京店", area: "駅前の店", x: 15, y: 51, theme: "shop", glyph: "卸",
     preview: "bg_fookah_tokyo", desc: "東京の店。第3章と同じ品ぞろえ。" }),
   spot({ id: "ch5_tokyo_attic", label: "屋根裏", area: "mukaiの上", x: 45, y: 63, theme: "rest", glyph: "休", preview: ATTIC_BG,
     stamina: 55, desc: "ムカイさんの屋根裏で休む。体力が大きく戻る。" }),
-  // サクッとジム（無人のジム）: 会員の時だけ地図に出す（ch5-daily.js）。gym の印で、3日間の「風邪をひきにくい」が付く（daily/calendar.js）。
+  // サクッとジム（無人のジム）: 会員の時だけ地図に出す（ch5-daily.js）。gym の印で、地元と共通の体力上限を伸ばす（daily/calendar.js）。
   // 経験値の鍵は、第5章のほかの行き先と同じくこの行き先の id（第3章の東京の店とは分ける）。
-  spot({ id: "ch5_tokyo_gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体", preview: "bg_choizap",
+  spot({ id: "ch5_tokyo_gym", freshnessKey: "tokyo:gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体", preview: "bg_choizap",
     stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
   // クラブSEAM（DJ・セットを回し終えて帰ると1行動・MGX04）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch5_tokyo_club", charId: "yoru", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪", night: true,
@@ -227,10 +227,10 @@ export async function preloadTokyoScenes(value = state) {
 const showBg = (ref, tod) => { const { url, tint } = sceneBg(ref, tod); return setBg(url, { tint }); };
 
 /** 読み終えたら true。中断・LOADは false（代金・体力・既読を残さない）。tod は背景の時間帯（配送便で着く夜など）。 */
-async function read(id, bg, owner, tod = timeOfDay()) {
+async function read(id, bg, owner, tod = timeOfDay(), options) {
   if (bg) await showBg(bg, tod);
   if (state !== owner) return false;
-  const result = await play(id);
+  const result = await play(id, options);
   return state === owner && !!result && !result.cancelled;
 }
 
@@ -241,7 +241,7 @@ async function read(id, bg, owner, tod = timeOfDay()) {
 const TOKYO_TEACHERS = Object.freeze({ ch5_tokyo_volk: "volk" });
 
 /** 東京の行き先と「東京へ」の処理。対象外の行き先は null（日常ループの通常の処理へ）。 */
-export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work } = {}) {
+export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp } = {}) {
   if (spot.id !== TO_TOKYO_SPOT.id && spot.region !== TOKYO) return null;
   if (work === true && !spot.shift) return { used: false, exerted: false };
   const owner = state;
@@ -333,6 +333,11 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         if (state === owner && tetsukoPlayedToday(owner)) save();
         return { used: false, exerted: false };
       }
+      // 体力を使う交流だけが精算対象。通常の小会話や客席、てつこには出さない。
+      const bondVisit = pick === "talk" && mashiroBondDue();
+      if ((pick === "friend" || pick === "lover" || bondVisit) && confirmVisitExp && !await confirmVisitExp(spot.id)) {
+        return { used: false, exerted: false };
+      }
       if (pick === "friend") {
         try { await loadBondAfterScenes(DB); } catch {
           toast("会話を読み込めませんでした。行動は使っていません");
@@ -354,7 +359,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
         addStamina(MASHIRO_TIME_STAMINA);
         return { used: true, exerted: true };
       }
-      if (pick === "talk" && mashiroBondDue()) {
+      if (bondVisit) {
         if (staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA)) || state !== owner) return { used: false, exerted: false };
         if (!await readMashiroBond(spot, owner)) return { used: false, exerted: false };
         addStamina(MASHIRO_TIME_STAMINA);
@@ -417,7 +422,8 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     if (state !== owner) return { used: false, exerted: false };
   }
   const scene = after?.scene || spot.talks[visits % spot.talks.length];
-  if (!await (chain ? playChainStage(chain, id => read(id, spot.preview, owner)) : read(scene, spot.preview, owner))) return { used: false, exerted: false };
+  const readVisit = id => read(id, spot.preview, owner, timeOfDay(), { growthScene: !!spot.charId });
+  if (!await (chain ? playChainStage(chain, readVisit) : readVisit(scene))) return { used: false, exerted: false };
   markBondAfterRead(state, spot.charId, after);
   if (fee) addMoney(-fee, { shishaShop: true });
   if (spot.pay) addMoney(spot.pay);

@@ -182,7 +182,7 @@ export function bonusOf(cs = null) {
     if (kept.bonus > 0) { b += kept.bonus; notes.push(`葉を守った（赤い葉${kept.red}枚） +${kept.bonus.toFixed(1)}`); }
     const { precision, crimson } = precisionBonuses(state, cs);
     if (precision) { b += precision; notes.push(`キルショット +${precision.toFixed(1)}`); }
-    if (crimson) { b += crimson; notes.push(`紅蓮 +${crimson.toFixed(1)}`); }
+    if (crimson) { b += crimson; notes.push(`紅炎 +${crimson.toFixed(1)}`); }
     // 手動成功が重なるほど、第一印象の上積みを緩やかにする。単独ならそのまま、全取得時は2点＋0.6点。
     impression = Math.round(impression * (1 - (precision + crimson) * LESSON_TUNING.stageOverlap) * 10) / 10;
   }

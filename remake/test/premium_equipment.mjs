@@ -572,7 +572,7 @@ for (const [id, want] of Object.entries(UPGRADES)) {
   const makeCup = piece => craft(scenarios.careful, { ...STARTER, [want.type]: piece }, LEMON12);
   const base = makeCup(want.base), upgraded = makeCup(id);
   const before = temperatureBands(base), after = temperatureBands(upgraded);
-  // 月白→天穹の小さな幅の差でも整数点に表れるよう、広がった部分の高温側2/3を試す。
+  // 月白→天空の小さな幅の差でも整数点に表れるよう、広がった部分の高温側2/3を試す。
   const edge = (before.ideal[1] + 2 * after.ideal[1]) / 3;
   const oldPull = pullResult(edge, 3, 0, before), newPull = pullResult(edge, 3, 0, after);
   assert(!oldPull.inZone && newPull.inZone && newPull.score > oldPull.score, `${id} で同じ温度が適温に入る`);
@@ -606,7 +606,7 @@ for (const [id, want] of Object.entries(UPGRADES)) {
     assert(careCoolingRate(upgraded) < careCoolingRate(base), item.name);
   }
 }
-assert.equal(isSuyakiBowl("celestial_phunnel"), false, "19gの天穹はタヌキッシュリッドを装備できる");
+assert.equal(isSuyakiBowl("celestial_phunnel"), false, "19gの天空はタヌキッシュリッドを装備できる");
 assert.equal(isSuyakiBowl("obsidian_straight"), true, "20gの制限はそのまま");
 for (const [id, exchangeTime] of [["amber_amaburst", 1], ["flare_amaburst", .75]]) {
   const direct = gearSample("suyaki_hagal", id);

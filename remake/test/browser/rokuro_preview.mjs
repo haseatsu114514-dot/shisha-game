@@ -381,6 +381,11 @@ try {
     await page.screenshot({ path: `${out}/phone-night.png` });
     await page.locator('[data-easy-shape="tsutsu"]').tap();
     await until(page, '糸切り', s => s.step === 'cut');
+    await touch('touchStart', x, y);
+    await touch('touchMove', x + scene.width * .12, y);
+    await touch('touchEnd');
+    assert.equal((await snap(page)).done, false);
+    assert.equal(await page.locator('#pop.show').innerText(), 'もう少し長く横に引こう');
     await touch('touchStart', x - 70, y);
     await touch('touchMove', x + 70, y);
     await touch('touchEnd');

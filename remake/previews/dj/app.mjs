@@ -3,7 +3,7 @@ import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
@@ -76,7 +76,7 @@ function create() {
   $('set-name').textContent = SETS[setIndex].name;
   const perfect = SETS[setIndex].perfect;
   const bonus = setIndex === 0 ? `${1 + PHONES_ALLOWANCE / perfect}倍` : `±${(perfect + PHONES_ALLOWANCE).toFixed(2)}拍`;
-  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が¼拍広い（PERFECT ${bonus}）` : '';
+  $('set-gear').textContent = phones ? `ヘッドホン：▶の判定が1/4拍広い（PERFECT ${bonus}）` : '';
   $('score-result').innerHTML = ''; $('judge').textContent = ''; $('judge-sub').textContent = ''; $('toast').innerHTML = '';
   $('voices').replaceChildren(); $('heat-delta').className = 'heat-delta'; $('crossfader').value = '0';
   view = { mode: 'idle' }; pickIndex = null; shownPlay = null; judgeUntil = 0; toastUntil = 0; moodShown = null; missStreak = 0; awaySince = 0; awaySaid = false; clashSince = 0; clashSaid = false; comboSaid = 0; particles = []; flash = 0;
@@ -1169,7 +1169,7 @@ function render() {
       [...$('pick-cards').children].forEach((card, i) => {
         const playing = ear === m.select.options[i];
         card.classList.toggle('listening', playing);
-        card.querySelector('.pick-ear').textContent = playing ? '♫ 試聴中' : '▶';
+        card.querySelector('.pick-ear').textContent = playing ? '♪ 試聴中' : '▶';
       });
       if (!ear && pickIndex != null) put('pick-hint', '選択中　' + TRACKS[m.select.options[pickIndex]].title); }
   }
@@ -1233,7 +1233,8 @@ function render() {
     wave($('wave-' + key), id, grid, correcting);
   }
   put('mix-value', `A ${Math.round((1 - m.mix) * 100)} / B ${Math.round(m.mix * 100)}%`);
-  const heat = m.floor.toFixed(3); if (heat !== shown.heat) { shown.heat = heat; $('floor-fill').style.setProperty('--f', heat); put('floor-value', String(Math.round(m.floor * 100))); }
+  setVar($('floor-fill'), '--f', m.floor.toFixed(3));
+  put('floor-value', String(floorPercent(m.floor)));
   showMood(m);
   put('set-progress', `${m.phase === 'done' ? m.count : Math.min(m.count, m.transitions.length + 1 + (m.phase === 'mix' ? 1 : 0))} / ${m.count}`);
   put('set-next', cue ? `NEXT ▶ ${cue.to ? 'B' : 'A'}` : m.phase === 'select' ? '選曲' : m.phase === 'done' ? 'LAST TRACK' : '');

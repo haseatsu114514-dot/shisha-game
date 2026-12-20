@@ -149,6 +149,7 @@ export const FLAG_EXACT_RULES = [
   ["_ramune_offer_seen", "progression"],
   ["_bond_after", "person"], // ♥5の締めくくりの後の会話の既読と、短い汎用の巡回（core/bond-after.js・#3693）
   ["_c_station_registered", "unlock"],
+  ["_c_station_rumors", "progression"], // 全国のC.STATIONで共有する、今の周回で聞いた噂
   ["_cafe_idea_wait", "pending"],
   ["_tried_mix_notes", "progression"],
   ["_cafe_introduced", "progression"],
@@ -500,7 +501,7 @@ export const FLAG_EXACT_RULES = [
   ["_ev_salaryman_change", "progression"],
   ["_ev_tsumugi_sketch", "person"],
   ["_eve_slept", "progression"], // #2088 前夜の早寝（その夜の告白を後回し）
-  ["_fit_since", "progression"],
+  ["_fit_since", "progression"], // 旧セーブのジムの風邪予防。現在は参照せず、周回時に除く
   ["_flavor_anise", "unlock"],
   ["_flavor_basil", "unlock"],
   ["_flavor_black_pepper", "unlock"],

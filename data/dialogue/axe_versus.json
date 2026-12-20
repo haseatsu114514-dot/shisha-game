@@ -158,7 +158,7 @@
         {
           "id": "killshot",
           "speaker": "adam",
-          "text": "ふっ。青を穿つのは必然だ。次の一投も同じことよ"
+          "text": "ふっ。青を射抜くのは必然だ。次の一投も同じことよ"
         },
         {
           "id": "killshot-miss",
@@ -238,7 +238,7 @@
         {
           "id": "sudden-call",
           "speaker": "adam",
-          "text": "サドンデスの青……一撃に、すべてを懸けよう"
+          "text": "サドンデスの青……一撃に、すべてを賭けよう"
         },
         {
           "id": "sudden-hit",
@@ -278,7 +278,7 @@
         {
           "id": "player-killshot",
           "speaker": "adam",
-          "text": "青を穿ったか……見事だ。拍手を贈ろう"
+          "text": "青を射抜いたか……見事だ。拍手を贈ろう"
         },
         {
           "id": "player-killshot-miss",

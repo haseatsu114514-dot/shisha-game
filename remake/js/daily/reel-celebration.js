@@ -183,10 +183,13 @@ export function startCelebration(cut, bonus) {
   const canvas = document.createElement("canvas");
   canvas.className = "rc-celebration";
   canvas.setAttribute("aria-hidden", "true");
-  canvas.width = 640;
-  const h = canvas.height = Math.min(1600, cut.clientHeight || 1280);
+  // 花火などの座標は幅640のまま、描画面だけを表示先の実画素数に合わせる。
+  const h = Math.min(1600, cut.clientHeight || 1280);
+  canvas.width = Math.min(640, Math.ceil(cut.getBoundingClientRect().width * devicePixelRatio) || 640);
+  canvas.height = Math.round(h * canvas.width / 640);
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
+  ctx.scale(canvas.width / 640, canvas.height / h);
   cut.append(canvas);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const start = performance.now();

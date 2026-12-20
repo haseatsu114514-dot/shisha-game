@@ -221,9 +221,10 @@ learnFlavorStory(s,lesson,DB.flavorById);assert.equal(s.flavorMastery.spring_wat
 for(let i=0;i<7;i++)gainFlavorExperience(s,{spring_water:12},6,DB.flavorById);
 assert.equal(masteryLevel(s,'spring_water'),5);assert.equal(masteryBonus(s,{spring_water:12},DB.flavorById),8);
 
-// Daily budgets at initial guts: light day +6, shisha day -18, light day with home -18.
+// こはくで+30、観音堂は時間・体力とも消費なし。2コマ目に個人店、夜は通常回復+14。
 const cafe=SPOTS.find(x=>x.id==='cafe'),temple=SPOTS.find(x=>x.id==='kannon'),shop=SPOTS.find(x=>x.id==='naru');
-for(const [costs,delta] of [[[cafe.stamina,temple.stamina],6],[[shop.stamina,shop.stamina],-18],[[cafe.stamina,temple.stamina,-24],-18]]){
+assert.deepEqual([cafe.stamina, temple.stamina], [30, 0]);
+for(const [costs,delta] of [[[cafe.stamina,temple.stamina,shop.stamina],28],[[shop.stamina,shop.stamina],-18],[[cafe.stamina,temple.stamina,shop.stamina,-24],4]]){
  s=core.newGame();s.stamina=70;for(const cost of costs)addStamina(cost);addStamina(14);assert.equal(s.stamina,70+delta);
 }
 s=core.newGame();s.flavorStock={lemon:50};s.stamina=80;

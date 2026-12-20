@@ -331,6 +331,8 @@
 #stage[data-portrait-scene="reel"] .rc-machine {
   margin-inline: auto;
   scale: 1.24;
+  /* 枠とランプの影だけを使い、回転するリールを含む筐体全体の影の再計算を避ける。 */
+  filter: none;
 }
 #stage[data-portrait-scene="reel"] .rc-aim { display: none; }
 #stage[data-portrait-scene="reel"] .rc-label {

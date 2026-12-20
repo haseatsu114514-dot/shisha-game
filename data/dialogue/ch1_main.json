@@ -163,8 +163,23 @@
         },
         {
           "speaker": "hajime",
+          "face": "smile",
+          "text": "スミさんも、あの人に褒められたことあります？"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "……明日は俺が作る"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "だめです。俺、さっき約束したんで"
+        },
+        {
+          "speaker": "hajime",
           "face": "normal",
-          "text": "あの人の名前、まだ聞けてないんですよね"
+          "text": "……まだ、あの人の名前も聞けてないんですけどね"
         },
         {
           "speaker": "sumi",
@@ -1179,6 +1194,16 @@
             "speaker": "hajime",
             "face": "sad",
             "text": "……ですよね"
+          },
+          {
+            "speaker": "sumi",
+            "face": "smile",
+            "text": "勝ってほしいかって話なら、朝までできるぞ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……俺、そっちが聞きたかったんです"
           },
           {
             "type": "fx",

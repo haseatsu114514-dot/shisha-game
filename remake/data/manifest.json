@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-20 16:15 UTC",
+ "generated": "2026-12-20 17:43 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -637,7 +637,8 @@
   "trpg_purikura-hero_room.png",
   "trpg_shark-island_room.png",
   "trpg_smoke-robot_room.png",
-  "trpg_stage-ghost_room.png"
+  "trpg_stage-ghost_room.png",
+  "trpg_thorn-princess_room.png"
  ],
  "cgs": [
   "cg_ageha_confession.png",
@@ -3515,6 +3516,7 @@
   "backgrounds/trpg_shark_room.png",
   "backgrounds/trpg_smoke-robot_room.png",
   "backgrounds/trpg_stage-ghost_room.png",
+  "backgrounds/trpg_thorn-princess_room.png",
   "cgs/cg_ageha_confession.png",
   "cgs/cg_ageha_first_purikura.png",
   "cgs/cg_ageha_sofa_epilogue.png",
@@ -4643,7 +4645,7 @@
    "height": 320,
    "alt": "葉の耳と煙の尾の猫。はい",
    "preview": "［スタンプ］はい",
-   "allowed_accounts": null
+   "allowed_accounts": []
   },
   "st_kumicho_ack": {
    "kind": "stamp",

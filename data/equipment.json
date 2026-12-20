@@ -859,7 +859,7 @@
       "type": "hms",
       "family": "straight",
       "finish": "vermilion",
-      "name": "紅蓮アマバースト",
+      "name": "紅炎アマバースト",
       "chapter_min": 2,
       "buy_price": 15000,
       "sell_price": 3000,
@@ -913,7 +913,7 @@
       "type": "bowl",
       "family": "phunnel",
       "finish": "celadon",
-      "name": "天穹ファンネル",
+      "name": "天空ファンネル",
       "chapter_min": 4,
       "buy_price": 35000,
       "sell_price": 7000,
@@ -948,7 +948,7 @@
       "price": 0,
       "value": "yuzuba_amaburst",
       "not_for_sale": true,
-      "description": "柚ヶ谷店のラストワン賞。紅蓮アマバーストを柚子の葉のような青磁色に仕上げた。炭の交換時間を25%短縮し、熱安定に3を加える。"
+      "description": "柚ヶ谷店のラストワン賞。紅炎アマバーストを柚子の葉のような青磁色に仕上げた。炭の交換時間を25%短縮し、熱安定に3を加える。"
     },
     {
       "id": "indigo_lid",
@@ -979,7 +979,7 @@
       "value": "desert_phunnel",
       "not_for_sale": true,
       "capacity": 19,
-      "description": "ドバイ店のラストワン賞。天穹ファンネルを日差しに輝く砂丘の金色に仕上げた。容量19g。適温の幅が基準より18%広く、冷めにくい。"
+      "description": "ドバイ店のラストワン賞。天空ファンネルを日差しに輝く砂丘の金色に仕上げた。容量19g。適温の幅が基準より18%広く、冷めにくい。"
     },
     {
       "id": "ruby_straight",

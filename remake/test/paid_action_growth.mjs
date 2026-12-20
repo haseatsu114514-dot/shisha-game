@@ -70,11 +70,11 @@ try {
           unchanged: snapshot === JSON.stringify(core.state), spins: core.state.reel.count - count };
       }
       const previous = { ...core.state.stats }, beforeMoney = core.state.money;
-      const { spent } = await stats.paidAction(run);
+      const { spent } = await stats.paidAction(run, { consumed: result => name === "cafe" && result !== false });
       if (name === "choizap") gymVisits.push({ member: core.state.flags._gym_member, price: beforeMoney - core.state.money, spent });
       const perStat = Object.fromEntries(core.STAT_KEYS.map(k => [k, core.state.stats[k] - previous[k]]));
       const earned = xp(); reel.onAction({ spent });
-      cases.push({ name, spent, earned, perStat, spins: core.state.reel.count });
+      cases.push({ name, spent, earned, perStat, stamina: core.state.stamina, spins: core.state.reel.count });
       if (spent > 0) {
         if (name === "rio") {
           const snapshot = JSON.stringify(core.state), count = core.state.reel.count;
@@ -146,6 +146,10 @@ try {
   ]);
   assert.deepEqual(report.rioRefusal, { spent: 0, unchanged: true, spins: 0 });
   for (const entry of report.cases) {
+    if (entry.name === "cafe") {
+      assert.deepEqual([entry.stamina, entry.spent, entry.spins, entry.earned, entry.perStat.sense], [100, 0, 0, 1, 1]);
+      continue;
+    }
     const recovery = entry.name === "rest";
     assert.equal(entry.spins > 0, !recovery, JSON.stringify(entry));
     if (recovery) assert.equal(entry.earned, 0);

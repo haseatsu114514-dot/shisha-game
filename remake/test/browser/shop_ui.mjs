@@ -887,7 +887,7 @@ await suite("shop-ui", async check => {
       await tap(page, 'kuji-help');
       const detail = await page.locator('.modal-box.shop-dialog').innerText();
       assert.match(detail, /MELTY PUFF柄の特注台・橙須限定色の特注台・名入れの特注台（逢縁）/);
-      assert.match(detail, /A賞.*天穹ファンネル.*紅蓮アマバースト（くじ券20枚付き）/s);
+      assert.match(detail, /A賞.*天空ファンネル.*紅炎アマバースト（くじ券20枚付き）/s);
       assert.match(detail, /B賞.*南国リゾート 5種セット（各60g）（くじ券20枚付き）/s);
       assert.match(detail, /このくじ1回分のくじ券（40枚）に替わる/);
       assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回40枚）/);
