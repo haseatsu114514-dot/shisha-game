@@ -254,16 +254,20 @@ async function showCloudSave(config, button, action) {
     }
     if (same) await saved();
     if (!onTitle()) return;
+    const lines = [
+      user.email || "Google アカウントでログイン中",
+      summary("この端末", local?.slots ?? null),
+      summary("クラウド", remoteSlots),
+      cardSession() ? "自動保存先は復旧カードです。Google に切り替えるには同じ進行を Google に保存してください。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
+        : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、これからはゲームでセーブしたときに送ります。",
+      ...(!same && backgroundError ? [errorMessage(backgroundError)] : []),
+    ];
     const choice = await modal({
       title: "クラウド保存",
-      body: el("div.cfg", [
-        el("p", { text: user.email || "Google アカウントでログイン中" }),
-        el("p", { text: summary("この端末", local?.slots ?? null) }),
-        el("p", { text: summary("クラウド", remoteSlots) }),
-        el("p", { text: cardSession() ? "自動保存先は復旧カードです。Google に切り替えるには同じ進行を Google に保存してください。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
-          : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、これからはゲームでセーブしたときに送ります。" }),
-        ...(!same && backgroundError ? [el("p", { text: errorMessage(backgroundError) })] : []),
-      ]),
+      // 横の部品は横の画面の時だけ作る。縦だけの時は、今までの写しが選択肢の画面に出していた本文の文字
+      // （段落の文字をそのまま続けた物）を直接渡す（#5702）
+      body: () => el("div.cfg", lines.map(text => el("p", { text }))),
+      verticalLead: lines.join(""),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
         ...(remoteSlots && !same && !active ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
