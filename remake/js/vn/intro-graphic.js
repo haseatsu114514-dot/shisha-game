@@ -58,7 +58,7 @@ const FRAME_OVERRIDES = {
   steve: {width: 989, left: -273, top: -13, right: 92.3, vertical: {width: 86.07, left: -27.57, top: -0.01}},
   sui: {width: 836, left: -137, top: 0, right: 92.9, vertical: {width: 72.77, left: -15.75, top: 1.31}},
   sumi: {width: 808, left: -111, top: -16, right: 92.9, vertical: {width: 80.0, left: -19.56, top: -0.5}},
-  tsumugi: {width: 765, left: -114, top: 0, right: 98.7, vertical: {width: 66.56, left: -14.95, top: 1.22}},
+  tsumugi: {width: 691, left: -86, top: 0, fade: 14, vertical: {width: 53.2, left: -7.52, top: 2.41}},
   volk: {width: 937, left: -286, top: 0, right: 98.8, vertical: {width: 81.57, left: -27.18, top: 1.08}},
   yoru: {width: 799, left: -148, top: 3, right: 98.7, vertical: {width: 69.53, left: -16.76, top: 0.12}},
 };

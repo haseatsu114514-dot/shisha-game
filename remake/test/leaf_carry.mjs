@@ -16,7 +16,7 @@ globalThis.localStorage ??= { _m: new Map(), getItem(k) { return this._m.get(k) 
 
 const { newGame, state } = await import('../js/core/state.js');
 const { newSession } = await import('../js/craft/session.js');
-const { ensureFlavorLife, applyLeafDamage, leafDamagePerPull, leafDamageRatio, LEAF_MAX, LEAF_FAIL_STEPS } =
+const { ensureFlavorLife, flavorLeafDescription, applyLeafDamage, leafDamagePerPull, leafDamageRatio, LEAF_MAX, LEAF_FAIL_STEPS } =
   await import('../js/craft/flavor-life.js');
 
 const clone = (value) => JSON.parse(JSON.stringify(value)); // SAVE/LOAD と同じ（ch1/2/3 大会の clone）
@@ -30,6 +30,14 @@ newGame();
   assert.equal(cs.leaf.hp, LEAF_MAX, 'a fresh session starts with a full flavor');
   assert.equal(cs.leaf.dmg, 0, 'a fresh session has no accumulated wear');
   assert.equal(cs.leaf.steps, 0, 'a fresh session has not advanced any burn step');
+}
+
+// 半葉を使った一台では、残量も開始量も配合に合わせて読み上げる。
+{
+  const leaf = ensureFlavorLife({ mix: { vanilla: 12 } }, { vanilla: { mix_life: .9 } });
+  assert.match(flavorLeafDescription(leaf), /残り3\.5\/3\.5枚/);
+  applyLeafDamage(leaf, .5);
+  assert.match(flavorLeafDescription(clone(leaf)), /残り3\/3\.5枚、使用中の葉は茶色/);
 }
 
 // 2) 蒸らし→提供で傷んだ葉が、調整の場面（別画面＋途中SAVE/LOAD）へそのまま引き継がれる。

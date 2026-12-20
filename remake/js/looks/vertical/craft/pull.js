@@ -252,7 +252,7 @@ export const pullView = {
         if (event.button === 0) { event.preventDefault(); activate(); }
       });
       if (tool) button.append(el("span.vtc-pull-icon", { html: portraitTools[tool] }));
-      const label = el("span"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
+      const label = el("span.vtc-pull-label"), dots = el("span.vtc-pull-pips", { "aria-hidden": "true" });
       for (let i = 0; i < slots; i++) dots.append(el("i"));
       button.append(label, dots);
       return { button, kind, label, dots };
@@ -340,7 +340,10 @@ export const pullView = {
             setClass(button, "gold-finish", canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");
           }
-          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : ""));
+          // もう一口で葉を消耗するときだけ、吸う操作のそばに印を出す。提供の合図は残す。
+          const risk = !serve && canPull && completed + 1 > step.safeLimit;
+          setClass(button, "leaf-risk", risk);
+          setAttr(button, "aria-label", text + (dots.children.length ? " " + completed + "口" : "") + (risk ? "、次の一口で葉が傷みます" : ""));
           if (shownCount !== completed) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);
           }

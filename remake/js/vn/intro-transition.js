@@ -47,7 +47,7 @@ const GRAPHIC_FACE_X = {
   maki: 528, mashiro: 496, master_hookah: 500, minto: 512, mukai_master: 535,
   sensu: 448, naru: 464, noor: 470, oneesan: 480, pakki: 520, kuraudo: 496,
   rio: 512, sai: 512, samechan: 528, sheikh: 505, steve: 560, sumi: 480,
-  tsumugi: 512, volk: 544, yoru: 520, meguru: 482,
+  tsumugi: 525, volk: 544, yoru: 520, meguru: 482,
 };
 const targetFaceX = (id, frame) => frame.left + frame.width * (GRAPHIC_FACE_X[id] ?? 512) / 1024;
 const EASE = {
