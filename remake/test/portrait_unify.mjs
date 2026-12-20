@@ -1,6 +1,6 @@
-// 6人の立ち絵を実際の会話画面で切り替える。PC／スマホでWebPの読み込み、
+// 7人の立ち絵を実際の会話画面で切り替える。PC／スマホでWebPの読み込み、
 // 頭の見切れ、画像端の欠け、表情変更時の配置枠の移動を確認する。
-// 旧版（classic）は34表情すべて、新版（new・既定の画風）は新版の絵がある表情を見る。
+// 旧版（classic）は39表情すべて、新版（new・既定の画風）は新版の絵がある表情を見る。
 // 新版に無い表情は、data.js の portraitInfo が新版の通常の絵を出す（旧絵を混ぜない）ので、新版では数えない。
 // CHROME_BIN=/usr/bin/chromium SHOTS=/tmp/portrait-qa node remake/test/portrait_unify.mjs
 import { createRequire } from "node:module";
@@ -16,15 +16,23 @@ const characters = {
   sumi: ["normal", "smile", "serious", "surprise", "thinking"],
   mashiro: ["normal", "smile", "serious", "surprise", "sad", "sleep"],
   sensu: ["normal", "smile", "serious", "surprise", "thinking"],
+  kuraudo: ["normal", "smile", "surprise", "serious", "sad"],
 };
 const manifest = JSON.parse(fs.readFileSync(new URL("../data/manifest.json", import.meta.url), "utf8"));
 const newFaces = character => manifest.portraitVariants?.new?.[character]?.faces || [];
-const facesFor = (style, character) =>
-  style === "classic" ? characters[character] : characters[character].filter(face => newFaces(character).includes(face));
+const facesFor = (style, character) => {
+  if (style === "classic") return characters[character];
+  // クラウドの手描き版は水着も含む7枚。目録から消えても検査対象に残す。
+  if (character === "kuraudo") return [...characters.kuraudo, "swim_normal", "swim_smile"];
+  return characters[character].filter(face => newFaces(character).includes(face));
+};
 // 画風ごとの置き場所まで照合する（同じファイル名の別の画風を取り違えない）
-const artStem = character => ({ uezono: "maezono", sensu: "sui" })[character] || character;
-const expectedSrc = (style, character, face) =>
-  `/${style === "new" ? "character_variants/new/handdrawn" : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
+const artStem = character => ({ uezono: "maezono", sensu: "sui", kuraudo: "rei" })[character] || character;
+const expectedSrc = (style, character, face) => {
+  // つむぎは採用済みの新版 v7 を直接使う（build_manifest.py の handdrawn_portraits）。
+  const latest = character === "tsumugi" ? "character_variants/new" : "character_variants/new/handdrawn";
+  return `/${style === "new" ? latest : "characters"}/${artStem(character)}/chr_${artStem(character)}_${face}.webp`;
+};
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
@@ -102,7 +110,7 @@ try {
     }
   }
   if (errors.length) throw Error(JSON.stringify(errors));
-  if (checked.classic !== 34) throw Error("classic expressions checked: " + checked.classic + " (expected 34)");
+  if (checked.classic !== 39) throw Error("classic expressions checked: " + checked.classic + " (expected 39)");
   if (SHOTS) fs.writeFileSync(SHOTS + "/measurements.json", JSON.stringify(records, null, 2) + "\n");
   console.log(`portrait_unify: all green — classic ${checked.classic} / new ${checked.new} expressions × PC/phone, stable frames, no clipping or missing images`);
 } finally { await browser.close(); }

@@ -400,7 +400,7 @@ for (const id of ["remake_ch2_ageha_repeat_b", "remake_ch2_ageha_repeat_c", "rem
 // 凛想の味の回は、原因を決めつけず、吸って確かめ続けない（物語の正本「味の不調と受診」）
 const taste = all.ch2_rio_taste.lines.map(line => line.text || "").join("\n");
 assert(/煙の褒め方が嘘だね/.test(taste)); assert(!/心因|気のせい|ストレス/.test(taste)); assert(/確かめ続けるのはやめ/.test(taste));
-// 水族館の再訪（1,800円）は各4行以上
+// 水族館の再訪（1,000円）は各4行以上
 for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", "remake_ch2_aquarium_repeat_c"]) {
   assert(all[id].lines.length >= 4, `${id} has a few more lines`);
 }

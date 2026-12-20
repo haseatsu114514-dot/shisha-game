@@ -1,5 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, sceneRecipeNote } from "../core/recipe-book.js";
+import { completeRecipeNote, recipeGiftNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -20,8 +20,8 @@ import { loadVnFonts } from "../core/vn-fonts.js";
 import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
-import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
-import { SE, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
+import { setBg, syncRainSound, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
+import { SE, playRainDrip, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
@@ -536,6 +536,7 @@ export function play(idOrDlg, opts = {}) {
       me.ready = true;
       layers.vn.classList.add("active");
       document.body.classList.add("in-vn");
+      syncRainSound();
       next();
     });
   });
@@ -661,6 +662,22 @@ function completeDialogueAffinity(r) {
   }
 }
 
+// 軒下に入る行から、次の「一、二、三」まで。読んでいる人の操作を待たせない。
+async function templeDrips(r) {
+  const active = () => running === r && !skipMode && !vnTest.turbo && !document.hidden
+    && r.currentId === "kannon_rain_drops" && (isActiveDialogueLine(1) || isActiveDialogueLine(2))
+    && layers.weather?.dataset.place === "temple";
+  for (let i = 0; i < 3 && active(); i++) {
+    const ground = document.querySelector('.vt-shell[data-scene="vn"] .vt-bg .weather-ground[data-surface="steps"]');
+    const drop = ground && !reducedMotion() ? el("i.weather-eave") : null;
+    if (drop) ground.append(drop);
+    await sleep(330);
+    if (active()) playRainDrip();
+    await sleep(590);
+    drop?.remove();
+  }
+}
+
 function finish(cancelled = false) {
   const r = running;
   running = null;
@@ -676,9 +693,12 @@ function finish(cancelled = false) {
   if (!cancelled && r.dlg.growth_stats) applyStats(r.dlg.growth_stats);
   if (!cancelled && meta.flavor_lesson) notifyMastery(learnFlavorStory(state, r.dlg, DB.flavorById));
   if (!cancelled && r.owner === state) for (const { recipe, note } of r.recipeNotes || []) {
+    const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
       toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
+    } else if (addMemory) {
+      toast(`📖 「${recipe.name}」に思い出を書き添えた`, { kind: "good", se: "page" });
     }
   }
   if (!cancelled) awardLoverSceneExp(r.id, r.owner);
@@ -686,6 +706,7 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("active");
   hideLog();
   document.body.classList.remove("in-vn", "vn-open", "vn-lift-props");
+  syncRainSound();
   hidePortraitCg();
   if (dom.direct) Object.assign(dom.view, { cg: null, diagram: null, scent: null });
   else {
@@ -1203,6 +1224,7 @@ async function showLine(line) {
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
   r.activeSeenKey = line._seenKey;
+  if (r.currentId === "kannon_rain_drops" && isActiveDialogueLine(1)) void templeDrips(r);
   if (skipMode && config.skipSeenOnly && !readSeenLines().has(r.activeSeenKey)) setSkip(false);
   let inner = playerInner(line);
   if (inner && hooks.interpolate) inner = hooks.interpolate(inner);

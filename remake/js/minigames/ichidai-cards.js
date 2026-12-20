@@ -15,7 +15,7 @@ export const CARDS = catalog([
   staff("tsumugi", "つむぎ", "煙を描く人", sweet, 1, 4, 1),
   staff("hiyori", "ひより", "儚いピーチティー", fruit, 2, 4, -1),
   staff("samechan", "サメちゃん", "サメの王の側近", cool, 1, 3, 1),
-  staff("rio", "りお", "問屋街の魔女", fruit, 3, 5, 1),
+  staff("rio", "りお", "商店街の魔女", fruit, 3, 5, 1),
   staff("naru", "なる", "甘さの設計士", sweet, 3, 5, 1),
   staff("ageha", "あげは", "トロピカルギャル", fruit, 2, 5, 2),
   staff("mashiro", "ましろ", "夜更けの紅茶", sweet, 4, 7, -1),

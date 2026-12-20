@@ -33,6 +33,9 @@ const mocks = {
   "remake/js/core/audio.js": { preloadBgm: () => {}, silenceBgm: () => assert.fail("通常の来店ではBGMを消さない") },
   "remake/js/vn/engine.js": { play: async (id, opts) => {
     played.push([id, opts?.bg || null]);
+    if (/^(remake_ch2_(aquarium|sento)_(visit|repeat)|ch2_chain_bandai_)/.test(id)) {
+      assert.equal(opts?.growthScene, true, "遊び場の固有場面は通常の完読EXPの対象");
+    }
     if (mode === "cancel" && id === "ch2_naru_window") return { cancelled: true };
     if (mode === "cancel-intro" && /_(trpg|aquarium|sento)$/.test(id)) return { cancelled: true };
     if (mode === "cancel-chain" && /^ch2_chain_/.test(id)) return { cancelled: true };
@@ -199,7 +202,7 @@ assert(!played.some(([id]) => id === "remake_ch2_kuraudo_trpg"), "no city introd
   assert.equal((await go(SENTO)).used, true);
   assert.equal(played.at(-1)[0], "remake_ch2_sento_repeat_c", "no chain: the ordinary revisit");
   const usual = { money: state.money - before.money, stamina: state.stamina - before.stamina, growth: plain(state.growth) };
-  assert.deepEqual(usual, { money: -800, stamina: 25, growth: [[8, "ch2_sento", "入浴"]] });
+  assert.deepEqual(usual, { money: -800, stamina: 40, growth: [] });
   assert.equal(state.flags._ch2_outing_visits_ch2_sento, 4);
   chainDue = { id: "ch2_bandai", stage: { id: "ch2_chain_bandai_1", place: "ch2_sento" } };
   await setup({ flags: sentoFlags() });
@@ -223,8 +226,23 @@ assert(!played.some(([id]) => id === "remake_ch2_kuraudo_trpg"), "no city introd
   assert.deepEqual(plain(await go(SENTO)), { used: true, exerted: false });
   assert.deepEqual(played.map(([id]) => id), ["remake_ch2_sento_visit"]);
   assert.equal(state.money, 0);
-  assert.equal(state.stamina, short.stamina + 25);
-  assert.deepEqual(plain(state.growth), [[8, "ch2_sento", "入浴"]]);
+  assert.equal(state.stamina, short.stamina + 40);
+  assert.deepEqual(plain(state.growth), [], "入浴EXPを別に加算しない");
+}
+{
+  await setup({ flags: { _ch2_day1: { startDay: START }, _ageha_aquarium_introduced: true }, money: 999 });
+  const aquarium = state.def.spotById("ch2_aquarium");
+  const before = plain(state);
+  assert.equal((await go(aquarium)).used, false);
+  assert.deepEqual(plain(state), before);
+  state.money = 1000;
+  assert.equal((await go(aquarium, false)).used, false);
+  assert.equal(state.money, 1000);
+  assert.deepEqual(plain(await go(aquarium)), { used: true, exerted: true });
+  assert.deepEqual(played.map(([id]) => id), ["remake_ch2_aquarium_visit"]);
+  assert.equal(state.money, 0);
+  assert.equal(state.stamina, before.stamina - 8);
+  assert.deepEqual(plain(state.growth), []);
 }
 const intro = dialogues.remake_ch2_ageha_aquarium.lines.map(line => line.text).join("\n");
 assert(!/初めて|配達|会場はあっち|大会/.test(intro), "the aquarium introduction no longer assumes DAY1 or the tournament");

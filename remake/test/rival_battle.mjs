@@ -140,12 +140,23 @@ assert.deepEqual(early.counts, { hajime: 3, rival: 0, abstain: 0 });
   }
 }
 
-// 勝利の記録: 盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）
+// 勝利の記録。初勝利の章は保ち、同じ周回で勝利を二重に精算しない。
 {
   const s = atLevel(5, 3);
   assert.equal(M.recordBattleWin(s, "volk"), true);
   assert.equal(s.flags._battle_wins.volk, true);
   assert.equal(s.flags._battle_chapter_wins.volk, 3);
+  assert.equal(M.recordBattleWin(s, "volk"), false);
+  s.chapter = 5;
+  assert.equal(M.recordBattleWin(s, "volk"), false);
+  assert.equal(s.flags._battle_chapter_wins.volk, 3);
+  assert.equal(M.recordBattleWin(s, "steve"), true);
+  assert.equal(M.recordBattleWin(s, "steve"), false);
+  const core = await import("../js/core/state.js");
+  core.setState({ ...core.newState(), ...s });
+  const saved = structuredClone(core.state);
+  assert.equal(await M.runRivalBattle("volk"), null, "地図以外から呼んでも勝利済みなら開始しない");
+  assert.deepEqual(core.state, saved, "行動も報酬も変化しない");
   assert.equal(M.recordBattleWin(null, "volk"), false);
   assert.equal(M.recordBattleWin(s, ""), false);
   const before = structuredClone(s);
@@ -195,11 +206,11 @@ assert.deepEqual(early.counts, { hajime: 3, rival: 0, abstain: 0 });
   const single = { mix: { mint: 0, lemon: 12 } };
   assert.doesNotMatch(M.rivalBattleAside("adam", "mix", single, s), /単体の美学/);
   assert.match(M.rivalBattleAside("adam", "mix", { ...single, singleStyle: true }, s), /単体の美学/);
-  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね|紅蓮/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "mix", { mix: { rose: 6, jasmine: 6 } }, s), /花を重ね|紅炎/);
   const heated = { ...pull(bands.center), heat: { timings: [{}, {}, {}], manualJusts: 1 } };
-  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", heated, atLevel(5)), /紅蓮/);
-  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", pull(bands.center), s), /紅蓮/);
-  assert.match(M.rivalBattleAside("kuraudo", "pull", heated, s), /紅蓮/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", heated, atLevel(5)), /紅炎/);
+  assert.doesNotMatch(M.rivalBattleAside("kuraudo", "pull", pull(bands.center), s), /紅炎/);
+  assert.match(M.rivalBattleAside("kuraudo", "pull", heated, s), /紅炎/);
   assert.match(M.rivalBattleAside("kumicho", "pull", { ...pull(bands.center), steam: { zeroSteam: true } }, s), /蒸らしなし/);
   const dragon = pull(bands.center);
   dragon.dragonStreak = 3;

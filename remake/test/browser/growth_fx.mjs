@@ -200,7 +200,9 @@ await suite("growth-fx", async (check) => {
       await tap(t("board-help-next"));
       assert.equal(await help.locator(".gh-page").getAttribute("data-page"), "fire");
       assert.match(await help.innerText(), /2\/8[\s\S]*火種[\s\S]*色のマス[\s\S]*節目（Lv\.10ごと）[\s\S]*大会で優勝/);
-      assert.equal(await help.locator(".gh-gain").count(), 6, "もらえる時は6つ");
+      const gains = help.locator(".gh-gain-label");
+      assert.equal(await help.locator(".gh-gain").count(), 7, "火種と色の火をもらえる時は7つ");
+      assert.deepEqual((await gains.allInnerTexts()).slice(-2), ["通常くじのB賞（各店で初回）", "遊びのご褒美・ラストワン賞"]);
       await page.waitForFunction(() => { const imgs = [...document.querySelectorAll(".gh-page .gh-pic")]; return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0); }, null, { timeout: 10000 }); // 見本は盤と同じ絵が読めている
       await tap(t("board-help-next"));
       assert.equal(await help.locator(".gh-page").getAttribute("data-page"), "kinds");

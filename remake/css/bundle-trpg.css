@@ -3249,10 +3249,10 @@ html:root .trpg-root.trpg-cinematic .trpg-roll-stage[data-shown="true"] .trpg-di
 /* スマホ軽量化（data-density="phone" の時だけ。PC の見た目は変えない）:
    iPhone では演出の山場で描画が限界を超えてページごと落ちることがあるため、一番重い描画だけを軽い形に置き換える。
    ・ファンブルの全面 backdrop-filter（画面全体の再描画）を外す。地の色づけは残る。
-   ・回る光の筋（1900px 四方の層＋合成モード）は層を小さくし、通常合成にする。
+   ・後光は小さな層で通常合成にする。判定時の拡大とフェードは残し、マスク付きの層の連続回転を止める。
    ・ダイスの光の影は、ぼかしの重ねがけを1本にまとめる。回転中の立体ダイスは影フィルターを外す（床の楕円が影）。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show[data-tone="fumble"] .trpg-rs-tint { backdrop-filter: none; -webkit-backdrop-filter: none; }
-html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 920px; height: 920px; margin: -460px 0 0 -460px; mix-blend-mode: normal; }
+html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-rays { width: 920px; height: 920px; margin: -460px 0 0 -460px; mix-blend-mode: normal; animation-name: none; }
 /* 回転中の Canvas に drop-shadow を掛けると、毎フレーム影のぼかしを作り直して止まる。
    床の楕円（.trpg-rs-shadow）が影を担う。止まったあとの1枚だけ、従来の影を残す。 */
 html:root[data-density="phone"] .trpg-root .trpg-roll-show .trpg-rs-die[data-render="3d"]:not([data-state="rest"]) .trpg-rs-d3 { filter: none; }
@@ -4124,11 +4124,11 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 /* 招待中の一人を大きく見せ、最後に選ぶ二つの操作を同じ高さに並べる。 */
 #stage .trpg-club-dialog { grid-template-columns: minmax(0, 1fr); padding: 24px; }
 #stage .trpg-club-dialog-card { width: 100%; max-height: 100%; overflow-y: auto; padding: 30px; border-radius: 22px; }
-#stage .trpg-club-dialog :is(.trpg-kicker, small) { font-size: var(--cafe-copy); }
+#stage .trpg-club-dialog :is(.trpg-kicker, small) { font-size: var(--cafe-copy); font-weight: 700; letter-spacing: .02em; }
 #stage .trpg-club-dialog h2 { font-size: 36px; }
 #stage .trpg-club-conversation { flex-direction: column; gap: 16px; }
 #stage .trpg-club-conversation > div:last-child { width: 100%; }
-#stage .trpg-club-conversation p { font-size: 30px; line-height: 1.55; }
+#stage .trpg-club-conversation p { font-size: 30px; font-weight: 700; line-height: 1.55; min-height: 3.1em; text-wrap: balance; }
 #stage .trpg-club-portrait {
   width: min(100%, 460px);
   height: clamp(260px, calc(var(--stage-h) * .36), 490px);
@@ -5158,8 +5158,8 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   color: #fff0d2;
   text-shadow: 0 2px 8px #071719;
 }
-.trpg-picturebook-title { font-size: 22px; font-weight: 600; letter-spacing: .06em; }
-.trpg-picturebook-number { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.trpg-picturebook-title { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.trpg-picturebook-number { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .trpg-picturebook-tools, .trpg-picturebook-nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .trpg-picturebook-caption {
   position: absolute;
@@ -5178,8 +5178,8 @@ html[data-density="phone"] #stage .trpg-root .trpg-roll-show .trpg-rs-ring { box
   color: #263331;
 }
 .trpg-picturebook:not([data-page]) .trpg-picturebook-caption { visibility: hidden; }
-.trpg-picturebook-text { margin: 0; font-size: 26px; line-height: 1.65; letter-spacing: .03em; overflow-wrap: anywhere; }
-.trpg-picturebook .trpg-button { min-height: 50px; padding: 8px 17px; font-size: 18px; white-space: nowrap; }
+.trpg-picturebook-text { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.65; letter-spacing: .02em; overflow-wrap: anywhere; }
+.trpg-picturebook .trpg-button { min-height: 50px; padding: 8px 17px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .trpg-picturebook .trpg-picturebook-close { width: 50px; padding: 0; font-size: 25px; }
 @keyframes trpg-picturebook-appear { from { opacity: .65; } }
 @media (prefers-reduced-motion: no-preference) {

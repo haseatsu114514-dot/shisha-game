@@ -102,7 +102,7 @@ await suite("full-day-rest", async check => {
       await mapAt(page, 9, 1); await goHome(page, touch);
       await page.locator('[data-test="rest-full"]').waitFor();
       await page.getByText(/今は夜。残り1枠/).waitFor();
-      await page.getByText(/今日の予定：出場者説明会には参加/).waitFor();
+      await page.getByText(/出場者説明会には参加します。/).waitFor();
       await assertFits(page, ".rest-modal, .rest-modal .btn");
       await page.locator('[data-test="rest-full"]').click(); await mapAt(page, 10, 0);
       const result = await page.evaluate(() => ({ stamina: R.core.state.stamina, done: R.core.state.flags._ev_meet_rivals,
@@ -157,7 +157,7 @@ await suite("full-day-rest", async check => {
         R.run();
       });
       await mapAt(page, 4, 0); await goHome(page, touch);
-      await page.getByText(/スミさんとの今夜のLIMEの約束には参加/).waitFor();
+      await page.getByText(/夜はスミさんとの約束を優先します。/).waitFor();
       await page.locator('[data-test="rest-full"]').click();
       // 体力10のまま夜の約束（店番）へ向かうので、行動後の体力の確認が出る（休んだ日でも確認は出す。2026-11-27 オーナー判断）
       await page.getByText("行動後の体力に注意").waitFor(); await page.locator('[data-test="stamina-go"]').click();

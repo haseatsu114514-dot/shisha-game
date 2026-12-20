@@ -44,7 +44,6 @@ export function claimChapterThreeGym(value, windowId) {
   value.visitedDay.choizap = window.day;
   value.spotVisits ||= {};
   value.spotVisits.choizap = (value.spotVisits.choizap || 0) + 1;
-  value.flags._fit_since = { chapter: 3, day: window.day };
   return window;
 }
 

@@ -115,8 +115,8 @@ function prizeCard(prize, short = false) {
         el("span", { text: prize.dupShort }),
       ])] : [el("div.kuji-dupe", { text: prize.dupText })]),
     ]),
-    // 札全体のタップで閉じる。文の案内は置かず、右上の ✕ だけ見せる（#2835）
-    ...(short ? [] : [el("button.kuji-close", { type: "button", text: "✕", "aria-label": "閉じる", dataset: { test: "kuji-close" } })]),
+    // 札全体のタップで閉じる。文の案内は置かず、右上の × だけ見せる（#2835）
+    ...(short ? [] : [el("button.kuji-close", { type: "button", text: "×", "aria-label": "閉じる", dataset: { test: "kuji-close" } })]),
   ]);
   card.title = short ? prizeName(prize) : prize.desc || ""; // スマホでは説明を札に出さず、長押し・ポインタの title で読む（#2729）
   return card;

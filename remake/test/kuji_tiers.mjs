@@ -224,7 +224,7 @@ for (const [grade, ids] of Object.entries(tools)) {
     assert.equal(ctx.grant(p), e.sell_price, `${e.id}: 重複時は店の買い取り額`);
     assert.deepEqual(ctx.state.owned, [e.id]);
     assert.equal(ctx.state.money, e.sell_price);
-    if (e.id === "celestial_phunnel") assert.equal(ctx.state.money, 7000, "天穹ファンネルの重複補償は従来どおり");
+    if (e.id === "celestial_phunnel") assert.equal(ctx.state.money, 7000, "天空ファンネルの重複補償は従来どおり");
     assert(e.sell_price < e.buy_price, `${e.id}: 売買でお金を増やせない`);
   }
 }

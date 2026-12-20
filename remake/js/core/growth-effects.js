@@ -183,7 +183,7 @@ export function useGrowthInsurance(s, cs, kind) {
 /**
  * 手動のジャストだけを総合へ。穴数・炭数の多い配置でも満点を同じにする。
  * キルショットを穴・炭・吸い方に等分し、吸い方は初回2口分、調整は各1口分まで。
- * 紅蓮との合計は一台の上限を設け、工程点やジャスト帯には触れない。
+ * 紅炎との合計は一台の上限を設け、工程点やジャスト帯には触れない。
  */
 export function precisionBonuses(s, cs) {
   const none = { precision: 0, crimson: 0 };

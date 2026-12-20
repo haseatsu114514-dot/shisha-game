@@ -688,9 +688,9 @@ await suite("ch3-tokyo-daily", async check => {
     assert.equal(open.nextScene, "mashiro_time_train", "The next day reads the next short scene");
   });
 
-  // 日常ループの東京の サクッとジム も、旧行程（ch3-activity-progress.js）と同じく3日間「風邪をひきにくい」を付ける（spot.gym・daily/calendar.js）。
-  await check("the-tokyo-choizap-grants-the-fit-days", async page => {
-    await seed(page);
+  // 日常ループの東京の サクッとジム も、地元と同じ体力上限を伸ばす（spot.gym・daily/calendar.js）。
+  await check("the-tokyo-choizap-raises-the-stamina-cap", async page => {
+    await seed(page, { _vertical_map_tutorial_done: true, _award_tutorial: 4 });
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
       const progress = await import("./js/chapters/ch3-progress.js");
@@ -702,15 +702,24 @@ await suite("ch3-tokyo-daily", async check => {
       value.flags._gym_member = true;
       core.save();
     });
-    await loadSlot(page);
-    await tokyoMap(page, { day: 44, slot: 1 });
+    await page.reload();
+    await page.locator(dt("vt-title-continue")).tap();
+    await arm(page);
+    await page.locator(dt("vt-pin-ch3_tokyo_gym")).waitFor({ state: "attached", timeout: 60000 });
+    await pickMapPin(page, "ch3_tokyo_gym");
+    const summary = await page.locator(".vt-dest-summary").innerText();
+    assert.match(summary, /最大体力\+1/);
+    assert.doesNotMatch(summary, /風邪/);
     const before = await get(page);
     assert.equal(before.flags._fit_since, undefined);
-    await go(page, "ch3_tokyo_gym");
-    await page.waitForFunction(() => !!window.__remake?.state?.flags?._fit_since, null, { timeout: 60000 });
+    assert.deepEqual([before.day, before.slot], [44, 1]);
+    await page.locator(dt("vt-a")).tap();
+    await page.waitForFunction(() => window.__remake?.state?.visitedDay?.ch3_tokyo_gym === 44, null, { timeout: 60000 });
     const state = await get(page);
-    assert.deepEqual(state.flags._fit_since, { chapter: 3, day: 44 });
+    assert.equal(state.flags._fit_since, undefined);
+    assert.equal(state.flags._gym_stamina, (before.flags._gym_stamina || 0) + 1);
     assert.equal(state.visitedDay?.ch3_tokyo_gym, 44);
-  });
+  }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 });
 

@@ -315,7 +315,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   const step = {
     id: "pull", care: mode.drift, thermometer, rigBonus, steamHits, design, canDeep,
-    min: mode.min, limit: MAX_PULLS, serveLabel: serveBtnLabel, cellCount, edges: [zones[0].to, zones[1].to],
+    min: mode.min, limit: MAX_PULLS, safeLimit, serveLabel: serveBtnLabel, cellCount, edges: [zones[0].to, zones[1].to],
     pos: 0, completed: 0, canPull: false, canServe: false, cue: false, draw: "", drawStatus: "",
     word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [],
     pull: () => doPull(), deep: () => doPull(.83, true), serve: () => finish(),

@@ -71,6 +71,8 @@ for (const [shop, id] of Object.entries(BATTLE_SHOPS)) {
   assert.equal(entry(s, shop), null);
 
   const text = (value, hearts) => battlePromiseAtVisit(value, shop, hearts, dialogues).dialogue.lines.map(l => l.text).join("");
+  const won = { ...s, flags: { ...s.flags, _battle_wins: { [id]: true } } };
+  assert.equal(battlePromiseAtVisit(won, shop, 2, dialogues), null, "約束だけ欠けた旧セーブでも勝利済みなら誘わない");
   const normal = text(s, 2);
   assert.match(normal, motifs[id]);
   assert.equal(text(s, 5), normal);

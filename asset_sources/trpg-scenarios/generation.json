@@ -474,6 +474,53 @@
       },
       "visualQA": "6地点とも対象物がある。人形は小さな無生物として描写。",
       "hotspotQA": "小さな舞台を見出しと重ならない舞台の前縁へ、柱時計を文字盤へ移動。1280×720の実画面で輪と対象物・見出し文字の重なりを確認（2026-11-02）"
+    },
+    {
+      "scenario": "thorn-princess",
+      "sharedWith": [
+        "regular-mail"
+      ],
+      "date": "2026-12-21",
+      "source_sha256": "0195ac003d4cf0c965fc9acf924d0115351c5c033eb2565d121c0a51be239d20",
+      "source_size": [
+        1672,
+        941
+      ],
+      "processing": "ImageGen で夕暮れの城を一枚の断面図として描き、Lanczos で 1280×720 に縮小。配信は WebP。",
+      "png": "assets/backgrounds/trpg_thorn-princess_room.png",
+      "pngSizeBytes": 1998917,
+      "png_sha256": "d36eb3165b8def625abbeb2f551bdc7ae4687ff05ce7dd396439ce73f9b428bb",
+      "webp": "remake/img/backgrounds/trpg_thorn-princess_room.webp",
+      "webpSizeBytes": 406092,
+      "webp_sha256": "ac43f16d74dd50f2084b5bc53ae08903ca717644c7d17509bb21e7e622e04286",
+      "spots": {
+        "gate": {
+          "x": 14,
+          "y": 66
+        },
+        "hall": {
+          "x": 42,
+          "y": 56
+        },
+        "tower": {
+          "x": 23,
+          "y": 24
+        },
+        "garden": {
+          "x": 75,
+          "y": 76
+        },
+        "kitchen": {
+          "x": 68,
+          "y": 51
+        },
+        "bedroom": {
+          "x": 86,
+          "y": 22
+        }
+      },
+      "visualQA": "茨の門、宴の広間、塔の糸車、薔薇の庭、厨房、姫の寝室を確認。人影・動物・文字なし。",
+      "hotspotQA": "縦390×844で荊姫、320×568で常連版を試遊。左・中・右を切り替え、6か所の位置と札の重なりを確認。糸車は車輪が見えるよう軸の右を押す位置に調整。"
     }
   ],
   "choices": [
@@ -664,6 +711,31 @@
         1700
       ],
       "visualQA": "15マス原寸切り出し確認。各マス正方形、内側15%余白、マス越境・伸び・文字・人物の顔・シーシャ機材なし。背景は透過、色調は各物語の背景と照合。"
+    },
+    {
+      "scenario": "thorn-princess",
+      "sharedWith": [
+        "regular-mail"
+      ],
+      "date": "2026-12-21",
+      "source_sha256": "b1faca7b76dfd62d6c312b526b6692eee0348003170a900819824eab6c49db8e",
+      "source_size": [
+        971,
+        1619
+      ],
+      "sourcePrompt": "#5697 荊姫と常連版に共通する15個の小物。上から香り、置き場所、声のかけ方、茨を抜ける手、姫が眠る理由の順。庭師は麦わら帽子と剪定ばさみで表現。",
+      "png": "assets/ui/trpg/choices-thorn-princess.png",
+      "pngSizeBytes": 1478573,
+      "png_sha256": "d5d35ed6be2fd66b610d57ab7f85cbbbd31318103fd323b708922a81139d32f8",
+      "webp": "remake/img/ui/trpg/choices-thorn-princess.webp",
+      "webpSizeBytes": 1104426,
+      "webp_sha256": "6a34397ae39582a388eafc40d19925aabe2258ce2f06463e9232d8b9d20e0dd7",
+      "processing": "各絵を縦横比を保って最大238pxに縮小し、340px角の透明なマスに中央揃え。3列×5行。配信は可逆WebP。",
+      "size": [
+        1020,
+        1700
+      ],
+      "visualQA": "15枚の絵を暗い背景と試遊ページで確認。隣の絵との重なり、文字、人物の顔、機材はなし。"
     }
   ]
 }

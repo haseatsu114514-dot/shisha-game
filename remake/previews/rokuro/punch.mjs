@@ -26,7 +26,7 @@ function disk(ctx, x, y, radius, color) {
 
 // 内壁と縁では光の当たる側が逆になる。半径ごとに明るさ・傾き・挽き目を計算し、
 // 土と素地の粒を一枚に描いておく。指で抜く間は穴と抜き型だけを重ねて描き直す。
-function dryBowl(form, scale, chimney) {
+function* dryBowl(form, scale, chimney) {
   const inner = form.inner * scale, floor = form.floor * scale;
   const base = document.createElement('canvas');
   base.width = base.height = SIZE;
@@ -49,6 +49,8 @@ function dryBowl(form, scale, chimney) {
   });
   const maxR2 = (RADIUS + 0.5) * (RADIUS + 0.5);
   for (let y = -MID; y < MID; ++y) {
+    // 糸切り後の持ち上げ中に少しずつ計算し、通気穴に切り替える瞬間の負荷を抑える。
+    if (y !== -MID && y % 64 === 0) yield;
     const y2 = y * y;
     for (let x = -MID; x < MID; ++x) {
       const d2 = x * x + y2;
@@ -69,6 +71,7 @@ function dryBowl(form, scale, chimney) {
     }
   }
   ctx.putImageData(image, 0, 0);
+  yield;
   // 白い砂と鉄分。光に向いた側の小さなくぼみにも陰をつける。
   const grain = () => ((seed = Math.imul(seed, 1664525) + 1013904223 | 0) >>> 0) / 4294967296;
   for (let i = 0; i < 1350; i++) {
@@ -130,7 +133,7 @@ function punched(ctx, r, t, base, x, y) {
 export function createPunch(canvas, { onPunch, onDone }) {
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let base, holes, radius, count, frame, active;
+  let base, holes, radius, count, frame, active, preparation;
   function draw(now) {
     ctx.clearRect(0, 0, SIZE, SIZE);
     ctx.drawImage(base, 0, 0);
@@ -188,13 +191,25 @@ export function createPunch(canvas, { onPunch, onDone }) {
     cancelAnimationFrame(frame);
     active = false;
     base = null;
+    preparation = null;
+  }
+  function prepare(shape, family = 'straight') {
+    if (!preparation || preparation.shape !== shape || preparation.family !== family) {
+      const form = FORMS[shape];
+      preparation = { shape, family, job: dryBowl(form, RADIUS / form.outer, family === 'phunnel' ? PHUNNEL : null) };
+    }
+    if (!preparation.bowl) preparation.bowl = preparation.job.next().value;
+    return preparation.bowl;
   }
   function start(shape, family = 'straight') {
+    // 持ち上げ演出を短くした場合など、間に合わなかった分だけここで描き切る。
+    let bowl;
+    do { bowl = prepare(shape, family); } while (!bowl);
     stop();
     const form = FORMS[shape];
     const chimney = family === 'phunnel' ? PHUNNEL : null;
     const scale = RADIUS / form.outer;
-    base = dryBowl(form, scale, chimney);
+    base = bowl;
     radius = scale * (chimney?.hole ?? form.hole);
     const sites = chimney ? [[0, 0]] : SITES;
     holes = sites.map(([x, y]) => ({ x: MID + x * scale * form.offset, y: MID + y * scale * form.offset, at: null }));
@@ -202,5 +217,5 @@ export function createPunch(canvas, { onPunch, onDone }) {
     count = 0;
     draw(performance.now());
   }
-  return { start, stop, next: punchNext };
+  return { prepare, start, stop, next: punchNext };
 }

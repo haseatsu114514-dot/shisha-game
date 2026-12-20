@@ -146,7 +146,7 @@
    "remake/img/ui/character_intros/graphic/rio.webp"
   ],
   "chara/rio-stand.webp": [
-   "remake/img/sprites/character_variants/new/handdrawn/rio/chr_rio_normal.webp"
+   "remake/img/sprites/character_variants/new/rio/chr_rio_normal.webp"
   ],
   "chara/samechan-bg-m.webp": [
    "remake/img/ui/character_intros/graphic/bg_samechan.webp"
@@ -404,11 +404,11 @@
   "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_normal.webp": "90dd46df2ad20483b3f98caf1367a66389cfbbae",
   "remake/img/sprites/character_variants/new/handdrawn/pakki/chr_pakki_normal.webp": "806f290f1a8cb1f9d6025b745363030e2a0022b1",
   "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_normal.webp": "a8c253c28af63ef25f839f7117b5b02bd480c0b1",
-  "remake/img/sprites/character_variants/new/handdrawn/rio/chr_rio_normal.webp": "bfaef3feb32a26937be04458a7345fdac6341e41",
   "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp": "58d7bae6ef0db761ec7fe20afba05b8b9f1eb702",
   "remake/img/sprites/character_variants/new/handdrawn/sui/chr_sui_normal.webp": "5c90836ad16034b0dcbcaa2fb06d7e66885e1cbd",
   "remake/img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp": "0b05cf7f114d3c8a354d8d458f510e387d5f362e",
   "remake/img/sprites/character_variants/new/handdrawn/tsumugi/chr_tsumugi_normal.webp": "b235da1d2a6f0c337c8d6a06d130d3801fabed31",
+  "remake/img/sprites/character_variants/new/rio/chr_rio_normal.webp": "57d291f6d03c441302b68211382d6899f1c9e5a7",
   "remake/img/ui/chapters/ch1-title.webp": "6ccacc63163ac85f0848a05ec5424a96a5184806",
   "remake/img/ui/chapters/ch2-title.webp": "38759958684c971f5549db895bf6cb3fb84173ec",
   "remake/img/ui/character_intros/graphic/adam.webp": "19a23ef32322a9defdd36f4588cb3565cbbda747",
@@ -432,7 +432,7 @@
   "remake/img/ui/character_intros/graphic/minto.webp": "268441218f3d3a3d98e61f673ede3684a6a3d9d3",
   "remake/img/ui/character_intros/graphic/naru.webp": "d5a469bf08b44be8c6b043fa6545a6b4199fc5e8",
   "remake/img/ui/character_intros/graphic/rei.webp": "340a4beed7f4b48ef704de7aa317ea66b869696f",
-  "remake/img/ui/character_intros/graphic/rio.webp": "e5866fa741327f5e7fdcff3681bad6f03d68f766",
+  "remake/img/ui/character_intros/graphic/rio.webp": "1925611d51d254c12f22393c80c7f4d75e34da98",
   "remake/img/ui/character_intros/graphic/samechan.webp": "9a73dd1d26e8562b2d84e4ad8e23ade9189cf9dd",
   "remake/img/ui/character_intros/graphic/sumi.webp": "e9f82b00c426d5ea57b1061941a47fd1b1a9dec5",
   "remake/img/ui/character_intros/graphic/tsumugi.webp": "c6ba326facc6dd4c5347612abbda73beead731b1",

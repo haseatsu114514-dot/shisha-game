@@ -135,7 +135,9 @@ const innToolCareDue = () => dubaiDay() >= 2 && !read("ch4_inn_tool_care");
 export const dubaiEveDay = (value = state) => chapterFourProgress(value).startDay + CH4_DAILY_EVE_DAY - 1;
 
 // ---- 行き先 -----------------------------------------------------------------------------
-const spot = fields => Object.freeze({ region: DUBAI, kind: "ch4_dubai", ...fields });
+// 来店の精算は、店主の顔が出る店でも行き先の id。龍々の締めくくりだけ spotNow で人物に切り替える。
+const spot = fields => Object.freeze({ region: DUBAI, kind: "ch4_dubai", ...fields,
+  visitTarget: fields.stamina < 0 || fields.walk ? Object.freeze({ key: fields.id, place: fields.id }) : null });
 /** 初めて太陽に会う場面（ch4_festa）を読んだ後か。FESTA はその後から定休日を取る（第4章の記録が無い保存では休まない）。 */
 function festaMet(value) {
   try { return chapterFourProgress(value).read?.ch4_festa === true; } catch { return false; }
@@ -155,14 +157,14 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
     preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
   // 龍々水煙館（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
   spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍々水煙館", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
-    face: LONGLONG_CHAR, freshnessKey: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
+    face: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
     desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
   spot({ id: "ch4_dubai_naru", place: "naru", label: "なると会う", area: "宿のロビー", x: 20, y: 36, theme: "rival", glyph: "友",
     face: "naru", preview: CH4_PLACE_BG.inn, stamina: -8, stat: "guts", desc: "同じ街にいる日本の第二代表。少し話す。" }),
   spot({ ...DUBAI_MAP_PLACES.venue, id: "ch4_dubai_practice", place: "practice", label: "公式練習会場", area: "大会会場", theme: "stadium", glyph: "練",
     preview: CH4_PLACE_BG.venue, stamina: -14, stat: "technique", desc: "大会の会場で、本番と同じ台を試せる。空調と炭の減りを確かめる。" }),
-  spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
+  spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", walk: true, place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: CH4_PLACE_BG.shop, noTime: true, desc: "日本で出た葉が全部そろう（時間は使わない）。" }),
@@ -209,7 +211,7 @@ const spotNow = entry => {
   // 初回の一台の後に「仕事」を解禁。客の利用料と仕事の条件は別々に地図に渡す。
   if (current?.place === "center_cafe" && dubaiShiftUnlocked(state)) {
     const { slots, stamina } = FLOOR_VENUES.dubai.entry;
-    const workShift = { venue: "dubai", slots, stamina, blocked: dubaiShiftBlock(state) };
+    const workShift = { venue: "dubai", expKey: DUBAI_SHIFT_KEY, slots, stamina, blocked: dubaiShiftBlock(state) };
     if (portraitOnly()) return { ...current, workShift };
     // 旧舞台では入店後にシフトを選ぶため、一台分を持っていない日も入店できるようにする。
     const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
@@ -217,11 +219,11 @@ const spotNow = entry => {
       ? `昼はシフト（店番・2コマ・${pay}）にも入れる。`
       : "シフト（店番・2コマ）は昼から入れる。";
     const freeForShift = !workShift.blocked && spendableMoney(state) < (current.cost || 0);
-    return { ...current, workShift, ...(freeForShift ? { cost: 0 } : {}), desc: `${current.desc}${shiftNote}` };
+    return { ...current, workShift, ...(freeForShift ? { cost: 0, visitTarget: null } : {}), desc: `${current.desc}${shiftNote}` };
   }
   // 締めくくりは一台を頼む来店ではない。地図の所持金判定にも無料を伝える。
   return current?.place === "longlong" && finaleAtVisit(LONGLONG_CHAR)
-    ? { ...current, cost: 0, desc: "王煙楼との締めくくり。今回は一台を頼まないので無料。" } : current;
+    ? { ...current, cost: 0, visitTarget: { key: LONGLONG_CHAR, person: LONGLONG_CHAR }, desc: "王煙楼との締めくくり。今回は一台を頼まないので無料。" } : current;
 };
 
 /** 今の時間・物語の時点で地図に出す行き先。 */

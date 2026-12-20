@@ -1,7 +1,7 @@
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
 import { config } from "../../js/core/state.js";
 import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
-import { createWorld } from "./world.js";
+import { createWorld, prepareDunes } from "./world.js";
 import { createHud } from "./hud.js";
 import { prepare } from "./art.js";
 import { createSound } from "./sound.js";
@@ -83,11 +83,11 @@ async function start(practice, retry = false) {
   const request = preparing = new AbortController();
   try {
     sound.start(who);
-    const art = await prepare(who, request.signal);
+    const [art, texture] = await Promise.all([prepare(who, request.signal), prepareDunes(request.signal)]);
     if (generation !== token) return;
     const course = practice ? practiceCourse() : buildCourse({ id: pack.id, tier });
     const rival = practice ? null : rivalRun(course,{ who,tier });
-    world = createWorld(canvas,art);
+    world = createWorld(canvas,art,texture);
     g = createGame(course,{ rival,tier });
     coast = freeze = accumulator = 0;
     note = "";

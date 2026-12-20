@@ -1,0 +1,12 @@
+@font-face{font-family:Dela;src:url(fonts/Dela.ttf);font-weight:400}
+@font-face{font-family:Text;src:url(fonts/NotoSansJP-Bold.woff2);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#2c2b33;color:#fffaf0;font-family:Dela,sans-serif}
+section{position:relative;width:1080px;height:1350px;overflow:hidden;isolation:isolate;margin:0 auto 20px}
+div,img,h1{position:absolute;display:block}
+img{height:auto}
+h1{font-weight:400}
+.words{line-height:1;white-space:nowrap;transform-origin:0 0;text-align:center}
+.brand{filter:drop-shadow(0 2px 6px #12000bc9) drop-shadow(0 0 20px #0d050957)}
+.shadow{filter:drop-shadow(0px 4px 14px #08050ec4)}
+.clip{overflow:hidden}
