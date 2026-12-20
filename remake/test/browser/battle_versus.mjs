@@ -10,18 +10,20 @@ const tall = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: 
 const short = { ...tall, viewport: { width: 320, height: 568 } };
 const vs = ".battle-vs";
 
-// 先読みの順ではなく、実際に再生を始めたコールだけを記録する。
+// start() を呼ぶ時点の画面と、音声時計に予約した再生時刻を区別する。
 async function trackCalls(page) {
   await page.evaluate(async () => {
     const audio = await import("./js/core/audio.js");
     audio.unlockAudio({ warm: false });
     window.calls = [];
+    window.callTimes = [];
+    let scoreStart;
     const names = new WeakMap();
     const read = Response.prototype.arrayBuffer;
     Response.prototype.arrayBuffer = async function () {
       const bytes = await read.call(this);
-      const match = this.url.match(/\/versus\/calls\/([^/]+)\.mp3$/);
-      if (match) names.set(bytes, match[1]);
+      const match = this.url.match(/\/versus\/(?:calls\/([^/]+)|(score-[^/]+))\.mp3$/);
+      if (match) names.set(bytes, match[1] || match[2]);
       return bytes;
     };
     const decode = AudioContext.prototype.decodeAudioData;
@@ -35,10 +37,14 @@ async function trackCalls(page) {
       start.apply(this, args);
       if (!names.has(this.buffer)) return;
       const call = names.get(this.buffer);
+      if (call.startsWith("score-")) {
+        scoreStart = args[0];
+        return;
+      }
+      if (scoreStart != null) window.callTimes.push(Math.round((args[0] - scoreStart) * 1000));
       if (!window.calls.length && document.querySelector('.battle-vs[data-count="2"]')) {
-        // 先頭の声は即時再生。最初の寄りの帯と、終盤の立ち絵・名札を区別する。
+        // 最初の寄りの帯と、終盤の立ち絵・名札を区別する。
         window.duelAtCall = {
-          immediate: !args[0] || args[0] <= this.context.currentTime,
           overture: !!document.querySelector(".vs-overture"),
           visible: [...document.querySelectorAll(".battle-vs .vs-fighter")].filter(player =>
             player.querySelector(".vs-art")?.naturalWidth &&
@@ -257,8 +263,11 @@ await suite("battle-versus", async check => {
     await lineup(page, ["hajime", "naru"]);
     await page.waitForFunction(() => window.calls.length >= 3);
     assert.deepEqual(await page.evaluate(() => window.duelAtCall), {
-      immediate: true, overture: false, visible: ["はじめ", "なる"],
-    }, "終盤に二人の立ち絵と名札が揃ってから先頭のコールが入る");
+      overture: false, visible: ["はじめ", "なる"],
+    }, "終盤に二人の立ち絵と名札が揃ってからコールを予約する");
+    const times = await page.evaluate(() => window.callTimes);
+    assert(times[0] >= 6000, "先頭のコールは専用曲の6秒以降");
+    assert.deepEqual(times, [times[0], times[0] + 800, times[0] + 1600], "名札が遅れても声の間隔を保つ");
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
     await page.locator(".bench").waitFor({ state: "attached" });
@@ -288,9 +297,12 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".entrance").count(), 0);
     assert.deepEqual(await page.evaluate(() => window.arrivals), [0, 1, 2, 3], "四人の帯が順に一度ずつ登場する");
     assert.deepEqual(await page.evaluate(() => window.calls), [
-      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime", "cup-1",
-    ], "入場で番号と選手名を順に読み、直後の四人VSでは大会名だけを読む");
-    assert.equal(await page.evaluate(() => window.titleAtCall), TOURNAMENT_PANELS[1].event, "白い幕が開いたところで大会名を読む");
+      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime", "cup-1", "battle", "start",
+    ], "入場で番号と選手名を順に読み、直後の四人VSでは大会名から Battle、Start につなぐ");
+    assert.equal(await page.evaluate(() => window.titleAtCall), TOURNAMENT_PANELS[1].event, "白い幕が開いてから大会名を予約する");
+    const times = await page.evaluate(() => window.callTimes);
+    assert(times[0] >= 1000 && times[0] < 3900, "大会名は曲の1秒以降、タイトルが見える間に再生する");
+    assert.deepEqual(times.slice(1), [4440, 5600], "後の二声を専用曲の打音に合わせる");
   }, tall);
 
   await check("skip-title-before-lineup", async page => {

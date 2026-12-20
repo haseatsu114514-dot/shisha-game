@@ -1,6 +1,6 @@
 # 対戦前と大会入場のコール
 
-`assets/audio/se/versus/calls/` に23音。48 kHz、ステレオ、192 kbps MP3。音量はSEに連動する。
+`assets/audio/se/versus/calls/` に25音。48 kHz、ステレオ、192 kbps MP3。音量はSEに連動する。
 
 [本編の昇格コールの中間声](../../ui/craft-rank/README.md)と同じ [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro)（Apache-2.0、[thewh1teagle の ONNX 版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1)）を使用。本編の昇格時（C〜SSS、`ice-blend`）と同じく、音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを全体で1対1に平均し、速度1.16でローカル合成した。録音の取り込みや声のクローンは行っていない。
 
@@ -28,11 +28,14 @@
 | cup-2 | HAZE: OPEN CLOUD | hˈAz, ˌOpən klˈWd! |
 | cup-3 | HAZE: NATIONAL TOKYO | hˈAz, nˌæʃənəl tˈOkiO! |
 | cup-4 | HAZE: GRAND SMOKE | hˈAz, ɡɹˌænd smˈOk! |
+| battle | Battle | bˈætəl! |
+| start | Start! | stˈɑːt! |
 
 音節ごとのアクセントは音素列で指定し、音程、発声の長さ、声の強さはそのままモデルに任せた。ゲーム内でもすべて等速で再生する。
 
 語尾の余分な音を整え、強調したい音節に小さな音量差を付けた。声は中央に置き、昇格コールに合わせて229ミリ秒間隔で左右に減衰する反響を加えた。入場番号と Versus は次の名前に重ならないように反響を短く抑えた。風切り音と打音はノイズと正弦波から合成し、強勢に合わせて重ねた。
 
 - 一対一では冒頭の顔のアップでは呼ばず、紋章を見せた後、二人の立ち絵と名札がそろってから「はじめ」「Versus」「相手」を0.8秒間隔で呼ぶ。通常は開始から6.0秒、6.8秒、7.6秒。最後の声の余韻まで待ち、9.6秒で終了する。
-- 大会は2.8秒の個別入場カードごとに0.15秒で番号、1.44秒で名前を呼ぶ。四人が並ぶVSでは冒頭の幕が開く約0.8秒後に、[各章の大会名](../../../remake/js/core/judge-preferences.js)だけを一度読む。
+- 大会は2.8秒の個別入場カードごとに0.15秒で番号、1.44秒で名前を呼ぶ。四人が並ぶVSでは選手の名前は繰り返さない。幕が開いたあと、1秒の主旋律で[各章の大会名](../../../remake/js/core/judge-preferences.js)を読み、「対戦開始」で Battle、四人の立ち絵で Start! と続ける。
+- [VS開幕曲](../versus-score/README.md)の再生開始を基準に、Battle を4.44秒、Start を5.60秒に予約し、強く発音する母音を4.6秒と5.8秒の拍に合わせる。コール中は専用曲の音量を一対一では68%、大会では60%に絞る。
 - 端末の「動きを減らす」で短縮するVSでは従来どおりコールを省く。

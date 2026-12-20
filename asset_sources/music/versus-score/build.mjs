@@ -1,12 +1,10 @@
-// 対戦曲「針が落ちる」。150 BPM、十六分音符を1刻みとして80刻みで終わる。
+// 対戦曲「針が落ちる」。150 BPM、十六分音符を1刻みとする。
 import { readdirSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const SR = 44100;
 const TICK = SR / 10;
-const LENGTH = TICK * 80;
-const stereo = () => [new Float64Array(LENGTH), new Float64Array(LENGTH)];
 
 // 基準音（MIDI番号）と録音の先頭から発音までの秒数。
 const patches = {
@@ -107,24 +105,28 @@ function room(signal, side) {
 
 // 強い一打の直前から左右同じ比率で音量を抑え、弱音の輪郭は残す。
 function master(mix) {
-  const envelope = new Float64Array(LENGTH);
+  const length = mix[0].length;
+  const envelope = new Float64Array(length);
   const attack = Math.exp(-1 / (.008 * SR)), release = Math.exp(-1 / (.105 * SR));
   let peak = 0;
-  for (let i = LENGTH - 1; i >= 0; i--) {
+  for (let i = length - 1; i >= 0; i--) {
     peak = Math.max(Math.abs(mix[0][i]), Math.abs(mix[1][i]), peak * attack);
     envelope[i] = peak;
   }
   peak = 0;
-  for (let i = 0; i < LENGTH; i++) {
+  for (let i = 0; i < length; i++) {
     peak = Math.max(envelope[i], peak * release);
-    const gain = .74 / Math.max(1, peak) * Math.min(1, (LENGTH-1-i) / (.36*SR));
+    const gain = .74 / Math.max(1, peak) * Math.min(1, (length-1-i) / (.36*SR));
     for (const channel of mix) channel[i] *= gain;
   }
   return mix;
 }
 
 function render(which, notes) {
-  let seed = which === "duel" ? 591 : Number(which);
+  const duel = which === "duel";
+  const frames = TICK * (duel ? 96 : 80);
+  const stereo = () => [new Float64Array(frames), new Float64Array(frames)];
+  let seed = duel ? 591 : Number(which);
   function random(low, high) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return low + (high - low) * seed / 4294967296;
@@ -135,7 +137,7 @@ function render(which, notes) {
 
   function put(bus, wave, tick, level, pan, speed, seconds, release = .04) {
     const offset = Math.round(tick*TICK);
-    const n = Math.min(Math.floor(wave.length/speed), Math.round(seconds*SR), LENGTH - offset);
+    const n = Math.min(Math.floor(wave.length/speed), Math.round(seconds*SR), frames - offset);
     const left = level * Math.sqrt(1-pan), right = level * Math.sqrt(1+pan);
     for (let i = 0; i < n; i++) {
       const u = i*speed, j = Math.floor(u);
@@ -248,6 +250,15 @@ function render(which, notes) {
   const coda = [[46, sixth], [47, 84], [49, sixth], [52, 81], [53, sixth], [55, 81], [56, 79], [57, 76],
                 [58, 81], [59, 86], [60, 81], [62, 74], [66, 74], [67, 81], [68, 86]];
   for (const [tick, pitch] of coda) play(tick, "piano", pitch, tick < 60 ? .22 : .15, -.17);
+  if (duel) {
+    // 強打の一小節後に弦とピアノが応え、次の拍で相手の名乗りに低弦を添える。
+    play(74, "long", 62, .095, -.37, 1.9);
+    play(74, "long", 69, .06, .52, 1.74);
+    play(78, "bass", 38, .16, 0, 1.3);
+    play(78, "vc", 50, .095, .31, .42, .68);
+    const answer = [[74, 74, .115], [76, 69, .08], [78, 62, .132], [82, 69, .085], [86, 74, .06]];
+    for (const [tick, pitch, level] of answer) play(tick, "piano", pitch, level, -.17, .49, .68);
+  }
   return master([0, 1].map(side => {
     const d = drums[side], b = band[side], k = keys[side], g = guitars[side];
     const low = bass[side].map(v => .39 * Math.tanh(4*v));
@@ -271,8 +282,8 @@ for (const filename of readdirSync(source)) {
 mkdirSync(output, { recursive: true });
 for (const which of Object.keys(themes)) {
   const [left, right] = render(which, notes);
-  const pcm = Buffer.alloc(LENGTH * 4);
-  for (let i = 0; i < LENGTH; i++) {
+  const pcm = Buffer.alloc(left.length * 4);
+  for (let i = 0; i < left.length; i++) {
     pcm.writeInt16LE(Math.round(32767 * left[i]), i*4);
     pcm.writeInt16LE(Math.round(32767 * right[i]), i*4 + 2);
   }

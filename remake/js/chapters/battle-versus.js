@@ -289,7 +289,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
           const elapsed = performance.now() - started;
           if (elapsed >= (duel ? duration - 400 : gate)) return;
           if (!duel && !title.card.isConnected) return;
-          const announced = audio.announce();
+          const announced = audio.announce(impact / 1000);
           if (!announced || !duel || elapsed <= callAt + 100) return;
           // 描画が遅れた分だけ最後の表示を延ばす。曲はそのまま自然に終わる。
           clearTimeout(end);
@@ -297,7 +297,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
           node.style.setProperty("--exit", `${elapsed + hold - 400}ms`);
           later(resolve, hold);
         }, callAt);
-        later(() => audio.entrance(1), gate);
+        later(() => audio.entrance(1, gate / 1000), gate - 200);
       }
       // 顔のアニメーションと曲の起点を揃える。
       const first = !still && lineup()[0];
