@@ -15,11 +15,13 @@ import { state, markMet, config } from "../core/state.js";
 import { layers, imageReady } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 
+import { portraitOnly } from "../core/portrait-mode.js";
+import { openPortraitCover } from "../core/portrait-cover.js";
 import { verticalPortraits } from "../core/portrait-resolver.js";
 import { mountIntro } from "./intro-fit.js";
 
 import { motifs } from "./intro-motifs.js";
-import { illustratedIntro, layoutIntro, animateIntro, exitIntro, flavorTag, plainLine, motionOf, MOTIONS, nameNode, plainName } from "./intro-art.js";
+import { illustratedIntro, layoutIntro, animateIntro, exitIntro, flavorTag, plainLine, motionOf, MOTIONS, nameNode, nameParts, plainName } from "./intro-art.js";
 import { introFlavor } from "./intro-flavors.js";
 import { graphicIntro } from "./intro-graphic.js";
 import { createTransition, measureStanding } from "./intro-transition.js";
@@ -132,8 +134,6 @@ export async function playIntro(id, {
   if (art && p) {
     await waitAssets(introAssetsReady(intro, { p, background }, names));
     const brief = isSkipping() || shown.has(id);
-    const host = illustratedIntro(id, variant, intro, nameSource, p, art, background);
-    host.dataset.art = graphic ? "graphic" : "classic"; // ひより専用の明るい配色は旧絵柄（白い背景）だけ
     const motion = motionOf(intro);
     let revealed = false;
     const reveal = () => {
@@ -141,6 +141,29 @@ export async function playIntro(id, {
       revealed = true;
       SE.introImpact?.({ brief });
     };
+    if (portraitOnly()) {
+      const flavor = introFlavor(id, variant, nameSource === intro.display_name_after?.display_name);
+      const cover = openPortraitCover({
+        kind: "cutin", id, brief, motion, graphic: !!graphic, color: art.color,
+        art: p.src, bg: background, name: nameParts(nameSource), plainName: main, subName: names.subMain,
+        title: intro.title || "", line: intro.line, flavorLabel: "好きなフレーバー",
+        flavor: flavor ? flavor.main + (flavor.small || "") : "",
+      });
+      try {
+        appear();
+        // 縦のポスターは横の組版での折り返しを待たず、動きの型で表示時間を決める。
+        await holdIntro(null, { brief, motion, reveal, exit: async () => {
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          cover.update({ out: true });
+          await sleep(MOTIONS[motion].out);
+        } });
+      } finally {
+        cover.close();
+      }
+      return;
+    }
+    const host = illustratedIntro(id, variant, intro, nameSource, p, art, background);
+    host.dataset.art = graphic ? "graphic" : "classic"; // ひより専用の明るい配色は旧絵柄（白い背景）だけ
     // 立ち絵からの「変身」のつなぎ（グラフィック絵柄のときだけ。既定 none は今まで通り）
     const landscapeMotion = !brief && !verticalPortraits();
     const standingRect = landscapeMotion && graphic ? measureStanding(id, layers.fx) : null;
@@ -210,14 +233,14 @@ async function holdIntro(host, { brief = false, motion = "sharp", twoLines = fal
     return sleep(600);
   }
   await sleep(30);
-  host.classList.add("in");
+  host?.classList.add("in");
   reveal();
   const onTap = (e) => { e.preventDefault(); e.stopPropagation(); };
   const onKey = (e) => {
     if (!["Enter", " ", "Control"].includes(e.key)) return;
     e.preventDefault(); e.stopImmediatePropagation();
   };
-  host.addEventListener("pointerup", onTap);
+  host?.addEventListener("pointerup", onTap);
   window.addEventListener("keydown", onKey, true);
   try {
     await sleep(introHoldMs(motion, twoLines));
@@ -226,6 +249,6 @@ async function holdIntro(host, { brief = false, motion = "sharp", twoLines = fal
     else await sleep(exitIntro(host, motion));
   } finally {
     window.removeEventListener("keydown", onKey, true);
-    host.remove();
+    host?.remove();
   }
 }

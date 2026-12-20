@@ -172,6 +172,7 @@ function start() {
     wake();
   }
   const offHud = on("vertical-hud", invalidateScene);
+  const offCover = on("portraitCover", invalidateScene);
   const offAffinity = on("vertical-affinity", (notice) => affinity.enqueue(notice));
   const offReward = on("vertical-reward", notice => affinity.enqueueReward(notice));
   const offState = on("state-replaced", () => {
@@ -456,6 +457,7 @@ function start() {
       observer.disconnect();
       scrollCues.stop();
       offHud();
+      offCover();
       offAffinity();
       offReward();
       offState();

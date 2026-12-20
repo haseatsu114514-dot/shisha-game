@@ -3371,12 +3371,15 @@ await suite(suiteName, async (runCheck) => {
       await page.waitForTimeout(200);
     }
     await page.locator(".vt-cv:not([hidden]) .vt-cv-name").waitFor();
-    const poster = await page.evaluate(() => ({
+    const poster = await page.evaluate(async () => ({
+      source: (await import("./js/core/data.js")).DB.characters.naru.intro_cutin.line,
+      hidden: document.querySelectorAll("#fx .cutin, #fx .intro-fit-surface").length,
       name: document.querySelector(".vt-cv .vt-cv-name").textContent, tag: document.querySelector(".vt-cv .vt-cv-tag")?.textContent || "",
-      quote: document.querySelector(".vt-cv .vt-cv-quote")?.textContent || "", live: document.querySelector("#fx .cutin .ci-line")?.textContent || "",
+      quote: document.querySelector(".vt-cv .vt-cv-quote")?.textContent || "",
     }));
     assert.match(poster.name, /鳴切/);
-    assert.equal(poster.quote, poster.live, "the line is read from the engine's cut-in");
+    assert.equal(poster.hidden, 0, "the engine creates no second poster or fitting surface");
+    assert.equal(poster.quote, `「${poster.source.replaceAll("／", "")}」`, "the poster uses the character's introduction");
     assert(poster.tag.length > 0);
     const entrance = await page.locator(".vt-cv:not([hidden])").evaluate(root => {
       window.introExit = null;
@@ -3409,7 +3412,7 @@ await suite(suiteName, async (runCheck) => {
     for (const ruby of rubies) assert(Math.abs(ruby.dx) < 0.1 && ruby.above && ruby.inBand, `the reading sits right above its kanji inside the band ${JSON.stringify(ruby)}`);
     await waitScene(page, "vn", 15000);
     assert.equal(await page.evaluate(() => window.introExit), "vt-cv-out");
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("intro-cutin-poster-pulls-back-on-short-screens", async (page) => {
     // #4830（2026-12-05 オーナー「ブラウザだとドアップすぎる」）: アドレスバーのあるブラウザのような縦の短い画面（390×664）でも、
@@ -3466,7 +3469,7 @@ await suite(suiteName, async (runCheck) => {
       await page.setViewportSize(SHORT.viewport);
       await page.evaluate(() => window.introRun);
     }
-  }, { ...SHORT, pageEntry: entry });
+  }, { ...SHORT, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("chapter-title-call-square-art", async (page) => {
     // VPN27・VPN28: 章タイトル（タイトルコール）は画面いっぱいの3段。上にゲームタイトルのロゴ、縦の真ん中に縦画面用の文字の無い正方形の絵を幅いっぱいに、
@@ -3507,6 +3510,7 @@ await suite(suiteName, async (runCheck) => {
         ready: root.dataset.ready, chars: root.querySelectorAll(".vt-ct-name span").length,
         frame: !!root.querySelector(".vt-ct-frame .vt-ct-slash") && root.querySelectorAll(".vt-ct-frame .vt-ct-edge").length === 2 };
     });
+    assert.equal(await page.locator("#fx .chapter-title-shield, #fx .chapter-card").count(), 0);
     assert.equal(call.scene, "cover");
     assert.equal(call.cover, "title");
     assert.deepEqual([call.en, call.name, call.read, call.sub], ["CHAPTER 2", "才能の壁", "Hollow Crown", ""], "no 「〇〇編」 line (VPN23)");
@@ -3525,8 +3529,8 @@ await suite(suiteName, async (runCheck) => {
     assert(call.logoGap <= 40, `the logo sits right above the art (${call.logoGap}px)`);
     assert.deepEqual([call.ready, call.chars, call.frame], ["1", [..."才能の壁"].length, true], "the reveal ran: art decoded, one span per character, the light line and gold edges");
     await page.evaluate(() => window.titleRun);
-    await page.waitForFunction(() => document.querySelector(".vt-ct")?.hidden !== false || !document.querySelector(".chapter-title-shield"));
-  }, { ...TALL, pageEntry: entry });
+    await page.locator(".vt-ct").waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("chapter-one-title-call-square-art", async (page) => {
     // VPN28: 第1章の専用の演出（ch1-title-motion）の間も同じ3段。絵は縦画面用の文字の無い正方形の絵
@@ -3552,6 +3556,7 @@ await suite(suiteName, async (runCheck) => {
         centered: Math.abs((pic.top + pic.bottom) / 2 - (shell.top + shell.bottom) / 2) <= 2 };
     });
     assert.equal(call.cover, "title");
+    assert.equal(await page.locator("#fx .ch1-title-motion, #fx .ch1-title-picture").count(), 0);
     assert.deepEqual([call.en, call.name, call.read], ["CHAPTER 1", "煙がつなぐ街", "Smoke & Ties"]);
     assert.match(call.art, /ch1-title-square\.webp/, "the square art made for the vertical screen (VPN28)");
     assert.equal(call.text, "", "no stray text (such as \"null\") in the call");
@@ -3560,7 +3565,7 @@ await suite(suiteName, async (runCheck) => {
     assert(call.centered, `the art sits in the vertical middle like the other chapters ${JSON.stringify(call)}`);
     assert(call.logoGap >= 0 && call.logoGap <= 40, `the logo sits right above the art, not high up in the empty space ${JSON.stringify(call)}`);
     await page.evaluate(() => window.titleRun);
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("narus-adjustments-before-the-tournament", async (page) => {
     await waitScene(page, "title");

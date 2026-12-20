@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { openPortraitCover, portraitCover } from "../js/core/portrait-cover.js";
 import { withMinigameStyles } from '../js/minigames/minigame-styles.js';
 import { withLoadingNotice, singleFlight } from '../js/core/module-loading.js';
 
@@ -190,6 +191,7 @@ function recoveryHarness() {
   const el = (spec, attrs) => ({ spec, ...attrs, remove() { nodes.delete(this); } });
   // The automated default keeps the small notices.
   const context = vm.createContext({ withLoadingNotice, layers: { fx }, el, useSceneLoadingComics: () => false,
+    portraitOnly: () => false, openPortraitCover,
     running: { assetWait: new AbortController() }, setTimeout, clearTimeout });
   vm.runInContext(uiSource.slice(uiStart, uiEnd).replaceAll('export ', '')
     + '\n' + engineSource.slice(vnStart, vnEnd), context);
@@ -239,6 +241,20 @@ function recoveryHarness() {
   timed.resolve(false);
   assert.equal(await timeout, false);
   assert.equal(nodes.size, 0, 'False timeout result must remove the notice');
+
+  // 地図の準備が終わる直前に次の演出が始まっても、新しい表示を消さない。
+  context.portraitOnly = () => true;
+  const before = added.length;
+  const notice = context.loadingNotice("マップを準備しています…", { test: "map-loading" });
+  notice.onShow();
+  assert.deepEqual({ ...portraitCover() }, { kind: "loading", label: "マップを準備しています…", map: true });
+  assert.equal(added.length, before, '縦画面で #fx に待ち表示を作らない');
+  const title = openPortraitCover({ kind: "title" });
+  notice.onHide();
+  notice.onHide();
+  assert.equal(portraitCover().kind, "title");
+  title.close();
+  assert.equal(portraitCover(), undefined);
 }
 
 

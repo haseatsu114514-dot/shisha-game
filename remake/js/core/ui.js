@@ -1,5 +1,6 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
 import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
+import { openPortraitCover } from "./portrait-cover.js";
 import { $, el, inlineText, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
@@ -250,7 +251,8 @@ function deferStoreLogos() {
 /** UIの絵・顔アイコンと選択中の会話枠を読む（店ロゴは含まない。一度だけ） */
 function warmCoreArt() {
   if (!uiArt) {
-    const urls = [...LOUNGE_ART, ...PAPER_ART, ...SLOT_ART, chapterTitleArt("第一章"), ...allFaceIconUrls()];
+    const firstTitle = portraitOnly() && CHAPTER_TITLE_ART.find(entry => entry.chapter === 1)?.square;
+    const urls = [...LOUNGE_ART, ...PAPER_ART, ...SLOT_ART, firstTitle || chapterTitleArt("第一章"), ...allFaceIconUrls()];
     // Two workers instead of launching every icon/texture together. Foreground
     // imageReady calls bypass this list and share any request already in flight.
     let index = 0;
@@ -588,6 +590,13 @@ export function toast(text, { ms = 2600, kind = "", se = "", receipt = null, det
 
 /** ギャラリーの画像取得や自動操作で使う短い通知。 */
 export function loadingNotice(label = "読み込んでいます…", { test = "module-loading" } = {}) {
+  if (portraitOnly()) {
+    let cover;
+    return {
+      onShow() { cover ??= openPortraitCover({ kind: "loading", label, map: test === "map-loading" }); },
+      onHide() { cover?.close(); cover = null; },
+    };
+  }
   const notice = el("div.vn-loading", { role: "status", "aria-live": "polite", text: label, dataset: { test } });
   return { onShow: () => { layers.fx.append(notice); }, onHide: () => { notice.remove(); } };
 }
@@ -1114,15 +1123,35 @@ export async function chapterTitle({ no, name, read, sub }) {
   const blockAdvance = event => {
     if (["Enter", " ", "Control"].includes(event.key)) swallow(event);
   };
-  const shield = el("div.chapter-title-shield", {
+  const direct = portraitOnly() ? openPortraitCover({ kind: "title" }) : null;
+  const shield = direct ? null : el("div.chapter-title-shield", {
     onpointerdown: swallow, onpointerup: swallow, onclick: swallow, dataset: { motion: "chapter" },
   });
-  layers.fx.append(shield);
+  if (shield) layers.fx.append(shield);
   window.addEventListener("keydown", blockAdvance, true);
   // Controlのkeyupは既存SKIP解除へ通す。押しっぱなし状態を次の会話へ残さない。
   const blockRelease = event => { if (event.key !== "Control") blockAdvance(event); };
   window.addEventListener("keyup", blockRelease, true);
   try {
+    // 先に読み込むのは表示する絵だけ。失敗時も章名と英題で進める。
+    const entry = CHAPTER_TITLE_ART.find(item => item.no === no);
+    const square = document.documentElement.dataset.vt === "on" ? entry?.square : null;
+    const art = square || chapterTitleArt(no);
+    const ready = art && await imageReady(art, 15000);
+    const hold = reducedMotion() ? 3200 : !ready ? 3600 : no === "第一章" ? 5800 : 4400;
+    if (direct) {
+      direct.update({ entry, art: ready ? art : "" });
+      SE.chapterCall();
+      await nextFrame();
+      // 退場は表示時間の最後の700msに収める。
+      const leave = reducedMotion() ? 0 : 700;
+      await sleep(hold - leave);
+      if (leave) {
+        direct.update({ out: true });
+        await sleep(leave);
+      }
+      return;
+    }
     const copy = el("div.cc-copy", [
       el("div.cc-no", { text: no }),
       el("div.cc-name", { text: name }),
@@ -1130,22 +1159,13 @@ export async function chapterTitle({ no, name, read, sub }) {
       sub ? el("div.cc-sub", { text: sub }) : null,
     ]);
     const card = el("div.chapter-card.static-title", { dataset: { chapter: no, art: "text" } }, [copy]);
-    let hold = 3200;
-    // 表示する比率の絵だけ先に読み、絵が開く瞬間に効果音を鳴らす。失敗時は文字で章進行を続ける。
-    const square = document.documentElement.dataset.vt === "on" ? CHAPTER_TITLE_ART.find(entry => entry.no === no)?.square : null;
-    const art = square || chapterTitleArt(no);
-    if (art && await imageReady(art, 15000)) {
+    if (ready) {
       copy.hidden = true; // 章名は採用画像に含まれているため重ねて描かない。
       // 出現は共通の .ct-reveal（css/motions/chapter-title.css）。画像は動かさず、もやが晴れて現れる。
       card.classList.add("illustrated", "ct-reveal");
       card.dataset.art = "ready";
       const full = el("img.cc-art", { src: art, alt: [no, name, read, sub].filter(Boolean).join("　") });
       card.append(full);
-      // 採用画像1枚のみ。旧演出の表示時間は保ち、分割・寄り・光の追加画像は読まない。
-      if (!reducedMotion()) hold = no === "第一章" ? 5800 : 4400;
-    } else if (!reducedMotion()) {
-      // 採用画像のない章は、既存の文字フォールバックを静止表示する。
-      hold = 3600;
     }
     shield.append(card);
     // 単一rAFだけでは追加とshowが同じ初回描画にまとまり、画像が突然現れる。
@@ -1154,18 +1174,16 @@ export async function chapterTitle({ no, name, read, sub }) {
     SE.chapterCall();
     await nextFrame();
     card.classList.add("show");
-    // 縦専用では非描画のカードに transition が発生しない。表示枠の末尾を退場に使う。
-    const leave = portraitOnly() && !reducedMotion() ? 700 : 0;
-    await sleep(hold - leave);
+    await sleep(hold);
     card.classList.add("out");
-    if (leave) await sleep(leave);
     // タイマーだけで消すと最後の描画より先にremoveされる。動き軽減や背景タブでも待ち続けない。
     await Promise.race([
       Promise.all(card.getAnimations().map(animation => animation.finished.catch(() => {}))),
       sleep(1100),
     ]);
   } finally {
-    shield.remove();
+    direct?.close();
+    shield?.remove();
     window.removeEventListener("keydown", blockAdvance, true);
     window.removeEventListener("keyup", blockRelease, true);
   }

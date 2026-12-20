@@ -1,3 +1,5 @@
+import { portraitOnly } from "../core/portrait-mode.js";
+import { openPortraitCover } from "../core/portrait-cover.js";
 import { spendableMoney } from "../core/travel-budget.js";
 // 日常パートの1日の流れ: 朝（DAYカード・LIME）→ 昼の行動 → 夜の固定イベント → 帰宅 → 翌朝。
 import { el, sleep, yen } from "../core/util.js";
@@ -1193,14 +1195,22 @@ async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
 /** 場面のつなぎの一行（「夜、tonariに顔を出す──」など）。前の場面の絵はここで暗転させる */
 async function beat(text) {
   setBg(null);
-  const b = el("div.beat", { text });
-  layers.fx.append(b);
-  await sleep(20);
-  b.classList.add("show");
-  await sleep(1500);
-  b.classList.remove("show");
-  await sleep(400);
-  b.remove();
+  // 第1章の幕間は実物の札を縦に並べる。ほかの章は縦の覆いへ一行だけ渡す。
+  const cover = state.chapter !== 1 && portraitOnly() ? openPortraitCover({ kind: "beat" }) : null;
+  const b = cover ? null : el("div.beat", { text });
+  if (b) layers.fx.append(b);
+  try {
+    await sleep(20);
+    if (cover) cover.update({ label: text.replace(/\s+/g, " ").trim() });
+    else b.classList.add("show");
+    await sleep(1500);
+    if (cover) cover.update({ label: "" });
+    else b.classList.remove("show");
+    await sleep(400);
+  } finally {
+    cover?.close();
+    b?.remove();
+  }
 }
 
 async function endDay({ returnedToTonari = false } = {}) {

@@ -269,6 +269,44 @@ const SCENES = [
     await settle(page, 1800);
     await shoot("chapter1-title-call", "第1章の章題（煙がつなぐ街）");
   } },
+  { id: "05-chapter-two-title", title: "第2章の章題コール", run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js");
+      Object.assign(core.newGame(), { phase: "daily", chapter: 2, day: 15 });
+      const ui = await import("./js/core/ui.js");
+      document.body.dataset.screen = "none";
+      ui.clearScreen();
+      window.titleRun = ui.chapterTitle((await import("./js/core/chapter-title-art.js")).chapterTitleEntry(2));
+    });
+    await page.locator('.vt-ct:not([hidden])[data-chapter="2"] img.vt-ct-art').waitFor({ timeout: 20000 });
+    await settle(page, 1800);
+    await shoot("chapter2-title-call", "第2章の章題（才能の壁）");
+  } },
+  { id: "05-scene-cover", title: "地図を待つ一言と第2章の夜のつなぎ", run: async (page, shoot) => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const state = newGame();
+      Object.assign(state, { phase: "daily", chapter: 2, day: 17, slot: 1 });
+      state.flags._morning_17 = true;
+      const ui = await import("./js/core/ui.js");
+      document.body.dataset.screen = "none";
+      ui.clearScreen();
+      window.notice = ui.loadingNotice("マップを準備しています…", { test: "map-loading" });
+      window.notice.onShow();
+    });
+    await page.locator(".vt-cover-line", { hasText: "マップを準備しています" }).waitFor();
+    await settle(page);
+    await shoot("loading", "地図を準備中の表示");
+    await page.evaluate(async () => {
+      const { runDaily } = await import("./js/daily/calendar.js");
+      const { CH2_NIGHTS } = await import("./js/chapters/ch2-story-data.js");
+      window.notice.onHide();
+      const beat = CH2_NIGHTS.find(event => event.day === 3).beat;
+      window.dailyRun = runDaily({ untilDay: 28, nightEvents: {}, slotEvent: () => ({ beat, run: () => new Promise(() => {}) }) });
+    });
+    await page.locator(".vt-cover-line", { hasText: "KEMURIYA" }).waitFor();
+    await shoot("beat", "第2章の夜、なるの店へ向かう一行");
+  } },
   { id: "06-talk-and-cutin", title: "会話（地の文→登場カットイン→話者1人）・LOG", short: true, run: async (page, shoot) => {
     await manual(page);
     await page.evaluate(async () => {
