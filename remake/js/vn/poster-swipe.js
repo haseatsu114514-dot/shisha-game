@@ -11,9 +11,9 @@ export const POSTER_PICK_GUARD_MS = 400;
 
 /**
  * @param {{ choices: Array<{text:string, poster?:string, poster_id?:string, seen?:boolean}>,
- *   onPick: (choice: object) => void, onMove?: (index: number) => void, start?: number }} options
+ *   onPick: (choice: object) => void, onMove?: (index: number) => void, start?: number, direct?: boolean }} options
  */
-export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 0 }) {
+export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 0, direct = false }) {
   const list = choices || [];
   let index = Math.max(0, Math.min(list.length - 1, start | 0));
   const shownAt = performance.now();
@@ -39,7 +39,8 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
     onclick: (e) => { e.stopPropagation(); go(index + (dir === "prev" ? -1 : 1)); },
   });
   const prev = arrow("prev", "前の映画"), next = arrow("next", "次の映画");
-  const confirm = el("button.vn-choice.vn-poster-confirm", {
+  // 縦専用の決定ボタンは同じ pick を直接呼ぶ。連打防止の時間も棚のタップと共通。
+  const confirm = direct ? null : el("button.vn-choice.vn-poster-confirm", {
     type: "button", text: "決定", dataset: { test: "poster-confirm" },
     onclick: (e) => { e.stopPropagation(); pick(); },
   });
@@ -58,8 +59,10 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
     prev.disabled = index <= 0;
     next.disabled = index >= list.length - 1;
     const title = list[index]?.text || "";
-    confirm.setAttribute("aria-label", `${title}${list[index]?.seen ? "（視聴済み）" : ""}を見る`);
-    confirm.dataset.title = title;
+    if (confirm) {
+      confirm.setAttribute("aria-label", `${title}${list[index]?.seen ? "（視聴済み）" : ""}を見る`);
+      confirm.dataset.title = title;
+    }
     root.dataset.index = String(index);
   }
   function go(target) {
@@ -110,7 +113,7 @@ export function createPosterSwipe({ choices, onPick, onMove = () => {}, start = 
 
   render();
   return {
-    root, confirm, cards,
+    root, confirm, cards, pick,
     get index() { return index; },
     current: () => list[index],
     move: (delta) => go(index + delta),

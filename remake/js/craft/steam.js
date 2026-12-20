@@ -33,7 +33,7 @@ import { portraitDodgeSize } from "./dodge-field.js";
 const OBJECTS = ["coal", "orb", "orb", "smoke"];
 const GRAZE_CUE_INTERVAL = .16;
 
-// SF63: 一度に1回分を持ち、使用後8秒でリチャージ。根性は範囲と回復に効く。
+// SF63: ストックを使い切ったら8秒でリチャージ。根性は範囲と回復にも効く。
 export const REFRESH_RECHARGE_SECONDS = 8;
 /**
  * 雑念よけの手触りの調整値（CRN・P8）。試遊ページの ?tune=steam.hitPenalty:10 で差し替えて試せる。
@@ -43,11 +43,12 @@ export const STEAM_TUNING = { hitPenalty: 14, invulnerable: 1.2, speed: 290, pre
 // 無傷の経過点は従来通り、被弾ごとに0.9秒だけ加算を休む。無敵の強化で評価を下げない。
 const RANK_HIT_PAUSE = .9;
 // dodge枠は784×414px。根性1段の半径90pxから10段の画面全体まで広がる。
-// SB01: 基本1回。根性★4（内部値61〜・7段）と★5（81〜・9段）で1回ずつ増え、盤のK06の1回と合算する。
+// SB01: 基本1回、組長の「サウナでととのう」で基本2回。根性★4（内部値61〜・7段）と★5（81〜・9段）で1回ずつ増え、盤のK06の1回と合算する。
 // 第1章は根性の上限48なので★では増えない。回数が多すぎればバランス再測定で調整する（オーナー仮判断・合算案）。
 export function refreshStock() {
   const guts = step("guts"); // 7段＝★4（61〜）、9段＝★5（81〜）
-  return 1 + (guts >= 7 ? 1 : 0) + (guts >= 9 ? 1 : 0) + (growthSkill(state, "K06") ? 1 : 0);
+  const base = growthLesson(state, "M-W4") ? 2 : 1;
+  return base + (guts >= 7 ? 1 : 0) + (guts >= 9 ? 1 : 0) + (growthSkill(state, "K06") ? 1 : 0);
 }
 /** K06で増えた1回は範囲が半分。合算時は最後の1回がその分（根性★で増えた分は全範囲）。 */
 const halfLastRefresh = (stock) => stock > 1 && growthSkill(state, "K06");
@@ -77,9 +78,11 @@ export async function runSteamDodge(cs) {
   const eased = tutorial || cs.retryAssist;
   // 本番と自主練・リハーサルで章に応じた弾幕を使う。
   const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased);
+  // 旧「0分立ち上げ」の習得者だけ、待たずに吸い出しへ進める。
+  if (cs.zeroSteam && state.growth?.legacyZeroSteam !== true) delete cs.zeroSteam;
   const seconds = steamSecondsOf(cs), min = seconds / 60;
   const rainy = craftConditions(cs).rainy;
-  if (seconds === 0 && cs.zeroSteam === true && !tutorial && growthLesson(state,"M-W4")) {
+  if (seconds === 0) {
     const panel = stepPanel("steam", "0分蒸らし", "蒸らさず、低温から吸って立ち上げる");
     const temp = temperatureAfterSteam(cs,0,cs.steamVariation ?? 0);
     cs.steam = { min:0, seconds:0, temp, hits:0, score:100, refreshesUsed:0, slashesUsed:0, wordsCut:0, combo:0, maxCombo:0, zeroSteam:true };
@@ -89,7 +92,6 @@ export async function runSteamDodge(cs) {
     await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる。吸い出しで低温から熱を運ぼう"]});
     return;
   }
-  cs.dragonCalm = !tutorial && growthLesson(state, "M-S7") && growthSkill(state, "K21");
   const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
   const attackHelp = hasAttackTraining(state.flags)
     ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
@@ -152,7 +154,9 @@ export async function runSteamDodge(cs) {
   ]);
   panel.append(steamRoot);
 
-  const dur = steamDodgeSeconds(cs, seconds);
+  const steveTimer = !tutorial && growthLesson(state, "M-S5");
+  const patternDuration = steamDodgeSeconds(cs, seconds);
+  const dur = steveTimer ? steamDodgeSeconds(cs, seconds, true) : patternDuration;
   const random = () => rand(0, 1);
   const nextWaveKind = createWaveSequence(table, random);
   const chapterWaves = !tutorial && table.rank > 0;
@@ -808,7 +812,7 @@ export async function runSteamDodge(cs) {
         }
         moveInput(dt);
         if (time >= nextWave && time < dur - 2) {
-          const opening = nextWave === 0 && dur >= 2 * pace.waveEvery;
+          const opening = nextWave === 0 && patternDuration >= 2 * pace.waveEvery;
           const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
           const lead = chapterWaves && !opening ? firstSide * (phrase++ % 2 ? -1 : 1) : 0;
@@ -827,7 +831,7 @@ export async function runSteamDodge(cs) {
           spawn();
           if (bullets.length > previousCount && !warning) shotSound("shot");
           nextSpawn = chapterWaves ? nextSpawn + pairInterval
-            : time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / dur);
+            : time + spawnEvery * rand(0.8, 1.15) * (1 - 0.2 * time / patternDuration);
         }
         let inv = time - lastHit < recovery;
         unhitTime += Math.max(0, Math.min(dt, time - lastHit - RANK_HIT_PAUSE));
@@ -904,7 +908,7 @@ export async function runSteamDodge(cs) {
             wordsCut = 0;
             slashFeedback.textContent = "被弾。コンボが途切れた";
             slashLabel();
-            syncMental(cs.dragonCalm ? mental.update(time, hits) : mental.hit(time, hits)); // 龍の煙(M-S7)は蒸らし中の動揺を抑える
+            syncMental(mental.hit(time, hits));
             reactAudience(cs, "miss");
             SE.steamHit();
             recycleBullet(b); removeAt(bullets, i); continue;

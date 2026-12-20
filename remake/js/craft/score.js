@@ -1,6 +1,4 @@
 import { drawFeel } from "./draw-feel.js";
-import { growthEnabled } from "../core/growth-mode.js";
-import { naruFinishBonus } from "../core/naru-finish.js";
 import { mixMasteryProfile } from "../core/flavor-mastery.js";
 // 完成品の性能と総合評価。
 //   穴あけ・炭焼き・配合・蒸らし・吸い出し・熱管理 → 完成品ステータス（shishaStats）
@@ -8,10 +6,10 @@ import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
-import { growthPerks, growthSkill, growthLesson, floralLayers, grapeReceptionBonus, smokeScreenBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { growthPerks, growthSkill, growthLesson, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
-import { cumulativeRankScore, cumulativeRankFloors } from "./cumulative-rank.js";
+import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue } from "./cumulative-rank.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { gradeOf, craftRankThresholds } from "./common.js";
 import { grantAwards } from "../core/awards.js";
@@ -151,6 +149,13 @@ export function computeShisha(cs) {
   };
 }
 
+/** ヴォルク「Точность」。提供・調整を終えた時の記録で判定し、グレープの王道と重なる分は半分にする。 */
+export function volkStepBonus(cs, result, grape = grapeReceptionBonus(state, cs, DB.flavorById)) {
+  if (cs?.mode !== "tournament" || !cs.pullDone || cs.failed || cs.pull?.failed
+      || !growthLesson(state, "M-W5") || recordedTemperatureState(result) !== true) return 0;
+  return LESSON_TUNING.volkIdeal * (grape ? .5 : 1);
+}
+
 /** 章のボーナス（前日リハーサル・前夜の過ごし方・贈られたハガル） */
 export function bonusOf(cs = null) {
   let b = 0;
@@ -160,26 +165,27 @@ export function bonusOf(cs = null) {
   // という従来のバランス目標を保つため。調整2回とも記録があり、両方40以上の一台だけが対象。
   const careKept = !cs || [cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score]
     .every(v => Number.isFinite(v) && v >= 40);
-  const naru = growthEnabled() ? naruFinishBonus(cs) : 0;
-  if (naru) { b += naru; notes.push(`焼き際の見極め +${naru.toFixed(1)}`); }
-  // 提供したときの記録だけを使う。調整や再集計で吸い直した回数は数えない。
-  if (growthEnabled() && cs?.pullDone && !cs.failed && !cs.pull?.failed && cs.pull?.dragonSmoke === true) {
-    b += LESSON_TUNING.dragonBonus;
-    notes.push(`龍の煙 +${LESSON_TUNING.dragonBonus.toFixed(1)}`);
+  if (cs?.pullDone && cs.pull?.dragonSmoke && !cs.failed && !cs.pull.failed) {
+    b += LESSON_TUNING.dragonFinish;
+    notes.push(`龍の煙 +${LESSON_TUNING.dragonFinish}`);
   }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
+  const volk = [cs?.pull, cs?.careHistory?.[0], cs?.careHistory?.[1]]
+    .reduce((sum, result) => sum + volkStepBonus(cs, result, grape), 0);
+  if (volk) { b += Math.round(volk * 10) / 10; notes.push(`Точность +${volk.toFixed(1)}`); }
   if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }
-  if(cs&&cs.mode!=="tutorial"&&!cs.failed){
+  let impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
+  if (cs && cs.mode !== "tutorial" && !cs.failed) {
     // 葉を守った: 吸い出し・調整で葉を傷めすぎず、赤い葉が残っているほど総合に足す（2026-12-11 オーナー）
     const kept = leafKeepBonus(cs);
     if (kept.bonus > 0) { b += kept.bonus; notes.push(`葉を守った（赤い葉${kept.red}枚） +${kept.bonus.toFixed(1)}`); }
-    if(floralLayers(state,cs,DB.flavorById).length){
-      const layers=(cs.careHistory||[]).slice(0,2).filter(c=>!c.failed&&Number.isFinite(c.score)).length;
-      if(layers){b+=layers*LESSON_TUNING.flowerLayer;notes.push(`花を重ねる・調整で${layers}層の香りが立った`);}
-    }
+    const { precision, crimson } = precisionBonuses(state, cs);
+    if (precision) { b += precision; notes.push(`キルショット +${precision.toFixed(1)}`); }
+    if (crimson) { b += crimson; notes.push(`紅蓮 +${crimson.toFixed(1)}`); }
+    // 手動成功が重なるほど、第一印象の上積みを緩やかにする。単独ならそのまま、全取得時は2点＋0.6点。
+    impression = Math.round(impression * (1 - (precision + crimson) * LESSON_TUNING.stageOverlap) * 10) / 10;
   }
-  const impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (impression > 0) { b += impression; notes.push(`盤の第一印象 +${impression.toFixed(1)}`); }
   // この2記録は第1章の準備。後章の旧セーブに残っていても、その章の加点にはしない。
   if ((cs?.chapter ?? state?.chapter) === 1 && careKept) {
@@ -319,14 +325,11 @@ export function finalize(cs) {
   // 大会の進行や表示の互換を保つ。未確定工程は0点として扱い、重みの再正規化で飛ばさない。
   const gradeScore = clamp(Object.entries(weights).reduce((s, [k, w]) => s + (parts[k] ?? 0) * (w / wsum), 0), 0, 100);
   cs.gradeScore = Math.round(gradeScore * 10) / 10;
-  // 煙幕（M-B3）は工程ごとの点が出そろってから数える。ほかのボーナスと同じく総合にだけ足し、ランク判定の点には混ぜない。
-  const smoke = smokeScreenBonus(state, cs, parts, weights);
-  if (smoke) notes.push(`煙幕（${GRADE_STAGE_LABELS[smoke.part] || smoke.part}） +${smoke.bonus.toFixed(1)}`);
-  const total = clamp(gradeScore + bonus + (smoke?.bonus || 0), 0, 100);
+  const total = clamp(gradeScore + bonus, 0, 100);
   cs.total = Math.round(total * 10) / 10;
   if (cs.rankSteps?.length) {
     cs.rankScore = cumulativeRankScore(cs, DB.flavorById);
-    cs.rank = craftRankProgress(cs.rankScore, cumulativeRankFloors(cs)).grade;
+    cs.rank = craftRankProgress(guardedRankValue(cs, cs.rankScore), cumulativeRankFloors(cs)).grade;
     cs.gradeNote = "";
   } else {
     const graded = craftGrade(cs.gradeScore, parts);

@@ -72,7 +72,7 @@ export function createMenuScene(frame) {
   const lead = el("p.vt-text");
   const glass = el("div.vt-glass.ask", [lead]);
   const choices = el("div.vt-choices", { dataset: { test: "vt-menu-choices" } });
-  let pick = 0, sig = "", card = null;
+  let pick = 0, sig = "", lastDetails, card = null;
 
   const usable = (button) => !!button && !button.disabled && button.getAttribute?.("aria-disabled") !== "true";
   const choose = item => item.run ? item.run() : item.click();
@@ -94,22 +94,27 @@ export function createMenuScene(frame) {
     const list = choicesOf(menu);
     const words = wordsOf(menu);
     const next = `${menu.kind}\n${words.title}\n${words.lead}\n${list.map((b) => b.run ? JSON.stringify(b) : `${b.dataset.test}|${b.disabled}|${b.className}|${b.textContent}`).join("\n")}`;
+    const details = menu.root.renderDetails;
     const illustration = menu.model?.verticalCard || null;
-    if (next !== sig || card !== illustration) {
-      card?.remove();
-      card = illustration;
-      if (card) {
-        frame.root.dataset.card = card.dataset.card;
-        choices.before(card);
-        frame.telop.scrollTop = 0;
-      } else delete frame.root.dataset.card;
+    if (next !== sig || details !== lastDetails || card !== illustration) {
+      lastDetails = details;
+      if (card !== illustration) {
+        card?.remove();
+        card = illustration;
+        if (card) {
+          frame.root.dataset.card = card.dataset.card;
+          choices.before(card);
+          frame.telop.scrollTop = 0;
+        } else delete frame.root.dataset.card;
+      }
       sig = next;
       pick = Math.max(0, list.findIndex(usable));
       name.innerHTML = "<b></b>";
       name.querySelector("b").textContent = words.title;
       name.hidden = !words.title;
       lead.textContent = words.lead;
-      glass.hidden = !words.lead;
+      glass.replaceChildren(...(details ? [details(), lead] : [lead]));
+      glass.hidden = !words.lead && !details;
       choices.replaceChildren(...list.map((button, index) => {
         const label = button.run ? button.label : textOf(button.querySelector("b")) || textOf(button);
         // 説明の頭の「【新しい話】」は、題の横の小さな印にして説明から外す（2026-12-12 オーナー「2択にしては説明が長すぎる」）

@@ -28,3 +28,34 @@
 .craft-preview-nav .craft-preview-version { display: flex; align-items: center; gap: 2px; padding-left: 12px; border-left: 1px solid #8e745055; color: #b9aa9c; }
 
 :root[data-vt-shell="on"] .craft-preview-nav { display: none; }
+
+/* ?iceTrial=1 のみ。工程とランクの間から、同じ一台のまま声を試せる。 */
+.vtc-voice-trial {
+  position: absolute; top: max(var(--u), env(safe-area-inset-top, 0px)); left: calc(20.45 * var(--u));
+  z-index: 12; width: calc(6.3 * var(--u)); color: #fff9ef;
+  font: 700 clamp(12px, calc(1.35 * var(--u)), 16px)/1.35 var(--font); letter-spacing: 0;
+}
+.vtc-voice-trial summary, .vtc-voice-trial button {
+  display: grid; place-items: center; padding: 0; min-height: 44px;
+  cursor: pointer; border-radius: 9px; border: 1px solid #ffe4b665;
+  color: inherit; font: inherit; background: #2e233d;
+}
+.vtc-voice-trial summary {
+  min-height: max(34px, calc(3.4 * var(--u))); list-style: none; color: var(--acc); background: #1e182af7;
+}
+.vtc-voice-trial summary::-webkit-details-marker { display: none; }
+.vtc-voice-trial section {
+  position: absolute; right: calc(-11.2 * var(--u)); top: calc(100% + 6px);
+  box-sizing: border-box; width: calc(35 * var(--u)); padding: 12px;
+  border: 1px solid #ffdfac99; border-radius: 14px; background: #1a1328fa;
+  box-shadow: 0 6px 24px #10091ccd; font-size: 14px;
+}
+.vtc-voice-trial header { display: flex; align-items: center; justify-content: space-between; }
+.vtc-voice-trial header button { width: 64px; min-height: 38px; }
+.vtc-voice-trial strong { font-size: 16px; color: var(--acc); }
+.vtc-voice-trial p { margin: 10px 0 6px; }
+.vtc-voice-trial [role="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.vtc-voice-trial button[aria-pressed="true"] { background: var(--acc); color: #21142a; }
+.vtc-voice-trial [role="status"] { font-size: 13px; text-align: center; color: #e5cfef; margin-bottom: 0; }
+.vt-shell:not([data-scene="craft"]) .vtc-voice-trial,
+.vt-shell:has(.vtc-intro:not([hidden]), .vtc-count:not([hidden]), .vtc-tut:not([hidden])) .vtc-voice-trial { display: none; }

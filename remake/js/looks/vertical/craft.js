@@ -115,7 +115,7 @@ function viewFor(bench) {
 
 /**
  * 外枠のボタンを長押しのボタンにする（試作の「注ぐ」「こぼす」「刺す」）。押している間 .pressing を付け、本編の要素へ
- * pointerdown を送り、離した（指が外れた・キーを離した）時に pointerup を送る。live() は押した時の本編の要素（押せなければ null）。
+ * pointerdown を送り、離した時に pointerup を送る。live() は本編の要素か、直接操作した場合は離す関数を返す（押せなければ null）。
  */
 function holdButton(button, live, keyClick) {
   let release = null, pointer = null;
@@ -124,7 +124,7 @@ function holdButton(button, live, keyClick) {
     const target = live();
     if (!target) return;
     pointer = who;
-    release = relayPress(target);
+    release = typeof target === "function" ? target : relayPress(target);
     button.classList.add("pressing");
   };
   const end = () => {
@@ -187,8 +187,9 @@ export function createCraftScene(frame) {
   const thermo = createThermo(craftIcon);
   const drawGauge = createDrawGauge();
   const sayText = el("span.vtc-say-text");
+  const coachFace = el("img", { src: SUMI_FACE, alt: "", draggable: "false" });
   const coach = el("button.vtc-coach", { type: "button", "aria-label": "スミさんの一言", dataset: { test: "vt-craft-coach" } }, [
-    el("img", { src: SUMI_FACE, alt: "", draggable: "false" }), el("span.vtc-say", [sayText]),
+    coachFace, el("span.vtc-say", [sayText]),
   ]);
   const help = el("button.vtc-help", { type: "button", text: "?", "aria-label": "操作の説明", dataset: { test: "vt-craft-help" } });
   const ctrl = el("div.vtc-ctrl", { dataset: { test: "vt-craft-ctrl" } });
@@ -246,11 +247,12 @@ export function createCraftScene(frame) {
   let bench = null, view = null, viewDef = null, panel = null, content = null;
   let rankGrade = "", countMotion;
   let stepSig = "", rankSig = "", countSig = "", coachText = null;
+  let shownAside = null, asideUntil = 0;
   let shownResult, shownGuide;
   let servingArt;
   let backgroundLayer, backgroundObserver, backgroundDirty = true, ambientUrl;
 
-  const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG };
+  const kit = { relay: relayTap, hold: holdButton, icon: craftIcon, img: IMG, sync };
 
   const hideIntro = () => { cancelAnimationFrame(introFrame); clearTimeout(introTimer); intro.hidden = true; };
   const armIntroTimeout = () => { clearTimeout(introTimer); introTimer = setTimeout(hideIntro, INTRO_MS * 2); };
@@ -272,6 +274,8 @@ export function createCraftScene(frame) {
     if (summary) relayTap(summary);
   });
   coach.addEventListener("click", () => coach.classList.toggle("quiet"));
+  // 選択を始めたらすぐ通常の助言に戻す。炭の交換で葉が傷む警告などを隠さない。
+  ctrl.addEventListener("click", () => { asideUntil = 0; }, true);
   resultNext.addEventListener("click", () => {
     const button = panel?.querySelector(":scope > .result-card:not(.done) .rc-next");
     if (button && !button.disabled) relayTap(button);
@@ -431,7 +435,7 @@ export function createCraftScene(frame) {
     }
     const report = card.querySelector(".rc-report");
     const summary = [...card.querySelectorAll(".rc-summary p")].map(textOf).filter(Boolean);
-    const lines = report ? [report.dataset.note].filter(Boolean)
+    const lines = report ? [report.dataset.note, report.dataset.precision].filter(Boolean)
       : summary.length ? summary : [...card.querySelectorAll(".rc-lines li")].map(textOf).filter(Boolean).slice(0, 3);
     if (viewDef?.id === "pull" || viewDef?.id === "care") {
       const cs = sessionAtBench(bench), aroma = cs && bowlAromaBonus(cs);
@@ -476,7 +480,7 @@ export function createCraftScene(frame) {
     resultMark.hidden = scored || !mark;
     resultMark.dataset.tone = ["bright", "warm", "quiet"].find((tone) => mark?.classList.contains(tone)) || "";
     if (mark) resultMark.setAttribute("aria-label", mark.getAttribute("aria-label") || ""); else resultMark.removeAttribute("aria-label");
-    resultLines.replaceChildren(...lines.map((text) => el("p", { text })));
+    resultLines.replaceChildren(...lines.map((text) => el(text === report?.dataset.precision ? "p.vtc-precision" : "p", { text })));
     resultNext.textContent = next || "次へ";
     resultNext.disabled = disabled;
   }
@@ -557,7 +561,31 @@ export function createCraftScene(frame) {
 
   function fitCoach() {
     if (!coachText) sayText.replaceChildren();
+    // 炭の質問の下は一行分。短い反応には、画面の幅が変わる途中の改行を残さない。
+    else if (viewDef === careView && coachFace.getAttribute("src") !== SUMI_FACE) sayText.textContent = coachText;
     else if (sayText.clientWidth) showSpeechLines(sayText, paginateForBox(coachText, sayText), bench?.dataset.mode === "tutorial");
+  }
+  function syncCoach() {
+    const cs = sessionAtBench(bench);
+    const aside = cs?.practiceKind === "rival_battle" && cs.rivalAside;
+    let speaker = null;
+    // 一台勝負の確定直後だけ。素材待ちや初回説明の時間は、一言を読む時間に含めない。
+    if (aside && aside.step === viewDef.id && intro.hidden && spotlight.root.hidden && result.hidden && !bench.inert
+        && (viewDef === packView || (viewDef === careView && cs.careRound === 1
+          && panel.querySelector('[data-test="care-coal-0"][aria-pressed="true"]:enabled')))) {
+      const now = performance.now();
+      if (shownAside !== aside) {
+        shownAside = aside;
+        asideUntil = now + 3200;
+      }
+      if (now < asideUntil) speaker = aside;
+    }
+    const say = speaker?.text ?? view.coach(bench);
+    if (say === coachText) return;
+    setAttr(coachFace, "src", speaker?.face || SUMI_FACE);
+    setAttr(coach, "aria-label", speaker ? `${speaker.name}の一言　${say}` : "スミさんの一言");
+    coachText = say;
+    fitCoach();
   }
   function sync() {
     const nextBench = liveBench();
@@ -580,11 +608,6 @@ export function createCraftScene(frame) {
     syncSteps();
     syncRank();
     view.sync(panel, bench);
-    const say = view.coach(bench);
-    if (say !== coachText) {
-      coachText = say;
-      fitCoach();
-    }
     thermo.sync(view.thermo?.(bench) || null);
     const source = bench.querySelector(".draw-feel-gauge");
     const hideDraw = viewDef === waterView || !source || source.hidden;
@@ -597,6 +620,7 @@ export function createCraftScene(frame) {
     syncResult();
     syncGuide();
     syncIntro();
+    syncCoach();
     syncWeather();
   }
 

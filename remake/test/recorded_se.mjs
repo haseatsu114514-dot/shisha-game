@@ -263,7 +263,7 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   assert.equal(sources.length, 0);
   await cue.play("C");
   assert.equal(requests.length, 1, "reuse prefetched audio");
-  assert(requests[0].endsWith("craft_rank/ice/C.mp3"), "a new bench defaults to ICE");
+  assert(requests[0].endsWith("craft_rank/ice-blend/C.mp3"), "prefetch the selected blend for the first promotion");
   await cue.play("B");
   assert(sources[0].stops.length, "the next promotion fades the previous call");
   assert.deepEqual(sources.map(s => s.buffer.file), ["C.mp3", "B.mp3"]);
@@ -277,6 +277,10 @@ async function boot({ fail = false, deferred = false, now = () => 0 } = {}) {
   assert.equal(requests.length, 2, "mute and hidden tabs skip rank audio requests");
   for (const grade of ["D", "A", "S", "SS", "SSS"]) await cue.play(grade);
   cue.stop();
+  assert.deepEqual(requests.map(url => url.split("craft_rank/").at(-1)), [
+    "ice-blend/C.mp3", "ice-blend/B.mp3", "ice/D.mp3", "ice-blend/A.mp3",
+    "ice-blend/S.mp3", "ice-blend/SS.mp3", "ice-blend/SSS.mp3",
+  ], "only the opening D keeps the previous ICE voice");
   assert.equal(sources.length, 7);
   assert(sources.every(s => s.stops.length));
 }

@@ -34,13 +34,14 @@ export function sourceSize(node) {
   return { w: Math.round(parseFloat(style.width)) || 0, h: Math.round(parseFloat(style.height)) || 0 };
 }
 
-// 画面の所有者と一緒に破棄する。
+// 地図のピンと案内（駅の選択肢・配達メモ・解禁の一言）は、画面の所有者と一緒に破棄する。
 const destinations = new WeakMap();
-export function bindDestinations(owner, pins) {
-  destinations.set(owner, pins);
+export function bindDestinations(owner, pins, panel) {
+  destinations.set(owner, { pins, panel });
   owner.dataset.verticalMap = "";
 }
-export const mapDestinations = owner => destinations.get(owner);
+export const mapDestinations = owner => destinations.get(owner)?.pins;
+export const mapPanel = owner => destinations.get(owner)?.panel;
 
 // 確かめの小窓（core/ui.js の modal）の本文のうち、縦の選択肢の画面に縮めず、シート（looks/vertical/sheet.js）で出す部品。
 // 読み物（規則の紙・一覧・表・見出しのある文）・入力欄・ボタン・絵。これが無い小窓は、問いの文と返事の札だけで写す（looks/vertical/detect.js）。

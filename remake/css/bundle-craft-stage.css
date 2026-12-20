@@ -1134,8 +1134,21 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
   background: linear-gradient(90deg, #b58a35 0, #f3cf8a calc(var(--mix-fill, 0) * 100%), #0000 calc(var(--mix-fill, 0) * 100%)), #120a1e;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer .lcd.ok { color: #2a1a05 !important; text-shadow: 0 1px 0 #ffe9c299; }
+/* 支給の葉で始める時だけ、量と決定の間に同じ高さのボタンを置く。 */
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer:has(.mix-base:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) 230px 330px !important;
+}
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer:has(.mix-base:not([hidden])) .lcd {
+  padding-inline: 4px !important; letter-spacing: 0; white-space: nowrap;
+}
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer .mix-base {
+  grid-area: 2 / 2; min-width: 0; padding: 0 8px; height: var(--ph-tap);
+  font-size: var(--ph-sub); line-height: 1.2; font-weight: 700;
+  color: var(--ph-ink); background: #35284b; border: 2px solid var(--ph-gold); border-radius: 14px;
+}
+html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer .mix-base[aria-pressed="true"] { color: var(--ph-gold); }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer > .btn {
-  grid-area: 2 / 2 / 3 / 3 !important; height: var(--ph-tap) !important; min-height: 0 !important; margin: 0 !important; padding: 0 10px !important;
+  grid-area: 2 / -2 / 3 / -1 !important; height: var(--ph-tap) !important; min-height: 0 !important; margin: 0 !important; padding: 0 10px !important;
   font-size: clamp(25px, calc(13.4px / var(--k, 1)), 27.5px) !important; letter-spacing: 0 !important; white-space: nowrap !important;
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .mix-footer > .btn .btn-label { white-space: nowrap; font-size: inherit !important; line-height: 1.1 !important; }

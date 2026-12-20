@@ -461,7 +461,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const ch4 = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
   assert.match(ch4, /id === "ch4_result" \? chapterFourResultScript\(source, state, DB\.dialogues\)/);
 }
-// ---- 決勝で目の光が戻る（TSG17・TSG53・#5697②）: 決勝の一拍はつむぎがいる時だけ。結果の後は枠から外れても必ず降りてくる
+// ---- 決勝後の声かけで目の光が一瞬だけ戻る（TSG57）: 決勝の一拍はつむぎがいる時だけ。結果の後は枠から外れても必ず降りてくる
 {
   const dialogues = Object.fromEntries(readData("dialogue/ch4_morning").dialogues.map(row => [row.dialogue_id, row]));
   const final = readData("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_final");
@@ -503,7 +503,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     const all = lines.map(line => line.text).join("\n");
     assert.match(all, /一枚も、描いてません/);
     assert.match(all, /消えたのに、なくなってない/);
-    assert.match(all, /光が一つ、灯っていた/);
+    assert.match(all, /光が一つ、灯っていた。\n炭の火みたいな赤い光は、まばたきひとつで消えた。/);
     assert.doesNotMatch(all, /描けました|描かれていた/);
   }
 }

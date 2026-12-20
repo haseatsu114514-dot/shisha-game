@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createSmokeField, workerBreath, mouthBreath, ringBreath, hazeBreath, hazeLayer, parseColor, smokeTint, smokeAllowed, GRID_W, GRID_H, SMOKE_WHITE } from "../js/core/smoke.js";
-import { portraitBreath } from "../js/craft/portrait-breath.js";
+import { dragonBreath, portraitBreath } from "../js/craft/portrait-breath.js";
 import { hazeLevel } from "../js/core/shop-haze.js";
 
 // 同じ乱数列なら同じ煙になる（撮り直しても結果が変わらないようにする）
@@ -19,6 +19,26 @@ function run(specs, seconds, seed = 7) {
 }
 const px = new Uint32Array(GRID_W * GRID_H);
 const alphaOf = (v) => v >>> 24;
+
+// 龍の煙は口元から一筋で伸びる。胴・角・髭が結ばれてから、通常の房と同じくちぎれて消える。
+{
+  const { field } = run(dragonBreath(), .25);
+  const grid = new Uint32Array(320 * 180);
+  const hasSmoke = (left, top, right, bottom) => grid.some((v, i) =>
+    v && i % 320 >= left && i % 320 < right && i / 320 >= top && i / 320 < bottom);
+  field.paint(grid, 320, 180);
+  assert(hasSmoke(160, 60, 180, 76), "口元から右へ");
+  assert(!hasSmoke(0, 0, 155, 180), "まだ肩の上には届かない");
+  for (let i = 0; i < 106; i++) field.step();
+  field.paint(grid, 320, 180);
+  assert(hasSmoke(87, 121, 125, 148), "胸元で巻く胴");
+  assert(hasSmoke(58, 10, 85, 32), "角");
+  assert(hasSmoke(113, 23, 132, 42), "上向きのひげ");
+  assert(!hasSmoke(136, 20, 189, 50), "目元を隠さない");
+  for (let i = 0; i < 200; i++) field.step();
+  assert(!field.busy);
+  assert.equal(field.paint(grid, 320, 180), 0);
+}
 
 // ---- 色
 assert.deepEqual(parseColor("#fff"), [1, 1, 1]);

@@ -30,11 +30,13 @@ const BURN_POINTS = [[0, 0], [480, 0], [540, 1.5], [600, 9]];
 export const steamHeatFor = (seconds) => interpolate(seconds, HEAT_POINTS);
 export const steamPlaySeconds = (seconds) => interpolate(seconds, PLAY_POINTS);
 // B08: 短縮は遊ぶ尺だけに効く。大会では長い蒸らしの雑念回避を少し長く残す。
-export function steamDodgeSeconds(cs, seconds) {
+export function steamDodgeSeconds(cs, seconds, steveTimer = false) {
   if (seconds === 0) return 0;
   const normal = cs.dodgeDuration?.(seconds) ?? steamPlaySeconds(seconds);
   if (cs.mode === "tutorial") return normal * .7;
-  return cs.steamShorten ? Math.min(normal, cs.mode === "tournament" ? 10 : 8) : normal;
+  const duration = cs.steamShorten ? Math.min(normal, cs.mode === "tournament" ? 10 : 8) : normal;
+  // スティーブのタイマーは任意の短縮後に適用。蒸らしの設定や弾の速さは変えない。
+  return steveTimer ? duration * .9 : duration;
 }
 export const steamOpening = (seconds) => clamp((seconds - 300) / 240, 0, 1);
 export const steamBurnRisk = (seconds) => interpolate(seconds, BURN_POINTS);

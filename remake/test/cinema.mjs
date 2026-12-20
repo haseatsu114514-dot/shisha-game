@@ -20,12 +20,13 @@ const ch4Prep = () => ({ startDay: 40, days: 3 });
 let state = game(), result = { cancelled: false }, ready = true, playing = false, enter = async () => {};
 let seen = [], rewards = [], notices = [], backgrounds = [], completions = [];
 let pickScene = "cinema_first_screening";
+let script = DB, lobbyRequests = 0;
 const stateModule = new vm.SyntheticModule(["state"], function () { this.setExport("state", state); }, { context });
 function replace(value) { state = value; stateModule.setExport("state", value); }
 const ports = {
   "../core/state.js": stateModule,
-  "../core/data.js": { DB, sceneBg: () => ({ url: "cinema.webp" }), loadCinemaDialogue: async () => DB },
-  "../core/ui.js": { withScenePreparation: task => task, imageReady: async () => ready, toast: text => notices.push(text) },
+  "../core/data.js": { DB, sceneBg: () => ({ url: "cinema.webp" }), loadCinemaDialogue: async () => script },
+  "../core/ui.js": { withScenePreparation: task => task, imageReady: async () => { lobbyRequests++; return ready; }, toast: text => notices.push(text) },
   "../core/stats.js": {
     addMoney: n => state.money += n, addStamina: n => state.stamina += n,
     earnStat: (...args) => rewards.push(args),
@@ -167,6 +168,24 @@ assert.equal(await visitCinema(), false);
 for (const value of [null, undefined, { cancelled: true }]) {
   unlocked(); result = value; const before = structuredClone(state);
   assert.equal(await visitCinema(), false); assert.deepEqual(state, before);
+}
+{
+  const owner = unlocked();
+  const previousRequests = lobbyRequests, previousPlays = seen.length;
+  let release;
+  script = new Promise(resolve => { release = resolve; });
+  const opening = visitCinema();
+  assert.equal(lobbyRequests, previousRequests + 1, "台本を待つ間に客席を読み始める");
+  assert.equal(await visitCinema(), false, "準備中は二重に入れない");
+  assert.equal(lobbyRequests, previousRequests + 1);
+  assert.equal(seen.length, previousPlays, "台本が来るまで上映しない");
+  unlocked(); // 通信中に別のセーブへ
+  release(DB);
+  assert.equal(await opening, false);
+  assert.equal(seen.length, previousPlays);
+  assert.equal(owner.money, 5000);
+  assert.equal(state.money, 5000);
+  script = DB;
 }
 unlocked(); result = { cancelled: false }; ready = false;
 const beforeMissing = structuredClone(state);

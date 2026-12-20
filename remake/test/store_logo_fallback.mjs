@@ -103,8 +103,16 @@ for (const id of ['ch3_tokyo_volk', 'ch5_tokyo_volk']) {
   assert.match(mapArt.children[0].attrs.src, /ch3-iron-smoke\.webp$/);
   assert(logos.namespace.allStoreLogoUrls().includes(mapArt.children[0].attrs.src));
   assert.equal(mapArt.children[0].style.width, '100%');
-  mapArt.children[0].dispatchEvent(new Event('error'));
+  const image = mapArt.children[0];
+  mapArt.fitMapLogo(62, 36);
+  assert.equal(mapArt.children[0], image, '地図の拡縮で画像を作り直さない');
+  const resized = storeLogo(id, { width: 62, height: 36, mapPin: true });
+  assert.deepEqual([mapArt.style.width, mapArt.style.height], [resized.style.width, resized.style.height]);
+  image.dispatchEvent(new Event('error'));
   assert.equal(mapArt.textContent, '鉄の煙');
+  assert.deepEqual([mapArt.style.width, mapArt.style.height], ['62px', '36px']);
+  mapArt.fitMapLogo(74, 46);
+  assert.deepEqual([mapArt.style.width, mapArt.style.height], ['74px', '46px']);
   assert.equal(storeLogo(id).children[0].attrs.src, storeLogoUrl(id));
   assert.match(storeLogoUrl(id), /ch3-iron-smoke\.webp$/);
   assert.ok(storeLogo(id).classList.contains('on-light'), id);

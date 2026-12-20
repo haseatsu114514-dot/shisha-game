@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits } from "./support.mjs";
+import { suite, assertFits, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -43,6 +43,68 @@ const snapshot = page => page.evaluate(() => ({ money: S.core.state.money, stock
 await suite("shop-ui", async check => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (name, body, options = {}) => !selected || selected.includes(name) ? check(name, body, { reducedMotion: "reduce", ...options }) : Promise.resolve();
+  await run("portrait-shop-without-hidden-counter", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { openShop } = await import("./js/daily/shop.js");
+      Object.assign(newGame(), { phase: "daily", chapter: 5, day: 5, slot: 0, money: 30000,
+        flavorStock: { mint: 0 }, goods: [{ name: "くじの小物", sell: 6000 }] });
+      void openShop();
+    });
+    const press = id => page.locator(`[data-test="sheet-${id}"]`).tap();
+    const shop = page.locator("#screen > .shop-paper:not(.done)");
+    const box = page.locator("#modal.show > .modal-box.shop-dialog");
+    const noCopy = async marker => {
+      assert.equal(await marker.evaluate(node => node.childElementCount), 0);
+      assert.equal(await page.locator("#stage").evaluate(node => node.getClientRects().length), 0);
+    };
+    await page.locator('[data-test="sheet-shop-enter"]').waitFor();
+    await noCopy(shop);
+    await press("shop-enter");
+    await page.locator(".s-shop-filter").filter({ hasText: "刺激" }).tap();
+    await press("detail-mint");
+    await page.locator(".s-flavor-guide-more button").tap();
+    await page.locator('[data-test="sheet-shop-flavor-guide"]').waitFor();
+    await noCopy(box);
+    await press("shop-detail-close");
+    await press("buy-mint");
+    await page.locator('[data-test="sheet-quantity-mint"]').filter({ hasText: /^1$/ }).waitFor();
+    await press("shop-summary");
+    await page.locator('[data-test="vt-shop-clear"]').waitFor();
+    await noCopy(box);
+    assert.equal(await page.evaluate(() => window.__remake.state.money), 30000);
+    await page.locator(".vt-choice").filter({ hasText: "一覧に戻る" }).tap();
+    await press("shop-checkout");
+    assert.deepEqual(await page.evaluate(() => {
+      const { money, flavorStock } = window.__remake.state;
+      return [money, flavorStock.mint];
+    }), [28450, 50]);
+    await press("shop-tab-kuji");
+    const draw = page.locator('[data-test="sheet-kuji-g20000"]');
+    assert(await draw.isEnabled());
+    // タブを替えてから次の描画までの間に、まだ画面に残る旧売り場のボタンを押しても購入しない。
+    assert.deepEqual(await draw.evaluate(button => {
+      document.querySelector('[data-test="sheet-shop-tab-sell"]').click();
+      button.click();
+      const { money, kuji } = window.__remake.state;
+      return [money, kuji.g20000.drawn];
+    }), [28450, 0]);
+    await page.locator(".s-shop-row").filter({ hasText: "くじの小物" }).getByRole("button").tap();
+    await page.locator('[data-test="vt-shop-sell-confirm"]').tap();
+    await page.locator('[data-test="sheet-shop-leave"]').waitFor();
+    await noCopy(shop);
+    assert.deepEqual(await page.evaluate(() => {
+      const { money, goods } = window.__remake.state;
+      return [money, goods.length];
+    }), [34450, 0]);
+    await press("shop-leave");
+    await shop.waitFor({ state: "detached" });
+  }, {
+    pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical&verticalOnly=1",
+    pageReadySelector: '[data-test="vt-title-new"]',
+    viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+
   for (const [width, height] of [[1280, 720], [844, 390], [740, 320]]) {
     const touch = width < 1280;
     await run(`catalog-scroll-${width}x${height}`, async page => {

@@ -419,7 +419,145 @@ html:has(> body.eb-board){background:#0e0a19}
   .eb-board.eb-main .eb-primary { width:55%; height:50px; }
 }
 @media (max-width:365px), (max-height:660px) {
+  .eb-board.eb-main .eb-card.vb-card { padding:14px 17px; }
+  .eb-board.eb-main .eb-primary { width:52%; }
+  .eb-board.eb-main .eb-card .eb-payment { row-gap:2px; }
   .eb-board.eb-main .eb-card .meta { padding-right: 43px; }
   .eb-board.eb-main .eb-card .eb-payment .vb-price { font-size:12px; }
   .eb-board .eb-card .text .vb-effect { font-size:12px; font-weight:700; }
 }
+
+/* 本編の盤。出会った人は遠くのマスでも顔色を変えず、鍵は額の外側へ。 */
+.eb-board .vb-node.lesson:not(.unknown) { --size:.88em; }
+.eb-board .vb-node.lesson .gem .cameo .face { width:100%; height:100%; opacity:1; filter:none; }
+.eb-board .vb-node.lesson .gem .cameo .mount { width:118%; height:118%; }
+.eb-board .vb-node.lesson[data-status=sealed] em { right:-12%; bottom:-10%; }
+.eb-board.eb-main .eb-card .meta { padding-right:96px; }
+.eb-board.eb-main .eb-card.character .meta { padding-right:74px; }
+.eb-board .eb-card [data-act=detail] { min-height:34px; }
+.eb-board .vb-sheet-card { max-height:100%; overflow:auto; }
+.eb-board .vb-sheet-card .vb-btn { font:700 14px var(--font); min-height:42px; border:1px solid var(--edge); background:#ffffff0e; }
+
+/* 盤の紋と火の縁を、候補の列・詳細の見出しにも使う。 */
+.eb-board[data-board=body],.eb-board [data-tab=body] { --board-crest:url("../img/ui/growth_board/motifs/dawn.svg"); --seal-rim:url("../img/ui/growth_board/hub_body.webp"); }
+.eb-board[data-board=sense],.eb-board [data-tab=sense] { --board-crest:url("../img/ui/growth_board/motifs/dragon.svg"); --seal-rim:url("../img/ui/growth_board/hub_sense.webp"); }
+.eb-board[data-board=wisdom],.eb-board [data-tab=wisdom] { --board-crest:url("../img/ui/growth_board/motifs/tree.svg"); --seal-rim:url("../img/ui/growth_board/hub_wisdom.webp"); }
+.eb-board .vb-sheet-card:is(.eb-choices,.vb-detail) {
+  --rule:linear-gradient(90deg, transparent, #dca75985 15%, #ffda98 50%, #dca75985 85%, transparent);
+  padding:22px clamp(16px,5.2vw,26px); gap:0; border:1px solid #b7864d; border-radius:5px;
+  grid-template-columns:minmax(0,1fr);
+  background:linear-gradient(180deg,#231732d6,#170f25fa 64%,#1f142df5),url("../img/ui/growth_board/screen_backdrop.webp") center/cover;
+  box-shadow:0 15px 32px #080510cf,inset 0 0 22px #08030eb3,0 0 0 3px #231529;
+}
+/* 角飾りを引き伸ばさず、長いスキル名や説明にも合わせる。 */
+.eb-board.eb-main .eb-card.vb-card {
+  border-radius:5px;
+  background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--tone) 35%,transparent),transparent 60%),
+    linear-gradient(116deg,#251932,#140e22 56%,#2a1d36);
+}
+.eb-board .vb-sheet-card:is(.eb-choices,.vb-detail),.eb-board.eb-main .eb-card.vb-card {
+  border-image:url("../img/ui/growth_board/panel_frame.webp") 40 / 38px / 6px stretch;
+}
+.eb-board.eb-main .eb-card::before { border:none; border-radius:0;
+  background:var(--board-crest) right center/auto 115% no-repeat; opacity:.16; }
+.eb-board.eb-main .eb-card [data-act=detail] {
+  border-radius:0; color:var(--gold); border:0; padding-inline:6px;
+  background:linear-gradient(90deg,transparent,#e5b57480) bottom/100% 1px no-repeat;
+  box-shadow:none; text-shadow:0 1px 3px #090310;
+}
+.eb-board.eb-main .eb-card:not(.character,.unknown) .seal {
+  width:clamp(42px,13vw,66px); height:auto; aspect-ratio:1;
+}
+.eb-board .eb-choices h2 {
+  display:flex; align-items:center; justify-content:center; gap:7px; color:var(--cream);
+  letter-spacing:.1em; font-size:clamp(18px,5.3vw,23px); margin:0 0 16px;
+}
+.eb-board .eb-choices h2 .emblem { height:1.2em; width:1.08em; }
+.eb-board .eb-choices h2::before,.eb-board .eb-choices h2::after {
+  content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#e5b574);
+}
+.eb-board .eb-choices h2::after { transform:scaleX(-1); }
+.eb-board .eb-choice,.eb-board .vb-detail .vb-card-head {
+  display:grid; position:relative; isolation:isolate; overflow:hidden; align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(8px,3vw,14px); padding:13px 6px;
+  min-height:82px; text-align:left; white-space:normal;
+  background:var(--rule) top/100% 1px no-repeat,
+    radial-gradient(ellipse 68% 86% at 15% 48%,color-mix(in srgb,var(--tone) 43%,transparent),transparent),
+    linear-gradient(100deg,transparent,#0f0b1e99 54%,transparent);
+}
+.eb-board .eb-choice::before,.eb-board .vb-detail .vb-card-head::before {
+  content:""; position:absolute; inset:3px 0 3px 53%; z-index:-1;
+  background:var(--board-crest) right 5px center/auto 132% no-repeat; opacity:.36;
+  mask-image:linear-gradient(90deg,transparent,black 86%);
+}
+.eb-board .vb-sheet-card .seal { width:clamp(44px,13vw,62px); height:auto; aspect-ratio:1; font-size:32px; }
+.eb-board .vb-sheet-card .seal,.eb-board.eb-main .eb-card:not(.character,.unknown) .seal {
+  box-shadow:none; border:0;
+  background:var(--seal-rim) center/106% no-repeat, radial-gradient(circle at 50% 35%,var(--tone),#150e23 65%);
+  filter:drop-shadow(0 2px 5px #090312);
+}
+.eb-board .vb-sheet-card .seal:before { display:none; }
+.eb-board .vb-sheet-card .seal img.face { width:100%; height:100%; filter:none; }
+.eb-board .vb-sheet-card .seal .cameo { width:90%; height:90%; }
+.eb-board .eb-choice .vb-image-fallback { font-size:18px; }
+.eb-board .eb-caption { color:#f1e8f7; font:500 clamp(12px,3.45vw,15px)/1.45 var(--font); text-shadow:0 1px 3px #090510; }
+.eb-board .eb-caption b { display:flex; align-items:center; gap:.5em; margin-bottom:4px; color:var(--cream); font:700 clamp(17px,4.9vw,21px)/1.3 var(--serif); }
+.eb-board .eb-caption small { font:700 13px/1 var(--font); color:var(--tint); padding-right:.62em; border-right:1px solid var(--edge); flex:none; }
+.eb-board .eb-choice > svg { width:17px; color:var(--gold); }
+.eb-board .eb-choice:active { background-color:color-mix(in srgb,var(--tone) 30%,transparent); }
+.eb-board .eb-choice-actions { display:flex; align-items:center; gap:6px; padding-top:13px; background:var(--rule) top/100% 1px no-repeat; }
+.eb-board :is(.eb-choices,.vb-detail) .vb-btn {
+  width:auto; margin:0 auto; height:44px; padding-inline:10px; gap:5px; border:none;
+  color:var(--gold); border-radius:5px; background:none; font:700 15px var(--serif);
+}
+.eb-board .vb-sheet-card [data-act=choices-more] { padding:0 2px; white-space:nowrap; box-shadow:none; }
+.eb-board .vb-sheet-card [data-act=choices-more] span { font:italic 16px Georgia,serif; color:var(--cream); }
+.eb-board .vb-sheet-card [data-act=choices-more] svg { width:12px; }
+.eb-board :is(.eb-choices,.vb-detail) [data-act=sheet-close] {
+  min-width:40%; color:var(--cream); letter-spacing:.07em;
+  background:linear-gradient(#4c3459,#261936);
+  box-shadow:inset 0 0 0 1px #d9af70,inset 0 0 0 4px #32223c,inset 0 0 0 5px #b997656e;
+}
+.eb-board .vb-detail .vb-card-head {
+  grid-template-rows:auto auto; row-gap:5px; margin:0; padding:2px 6px 13px; min-height:70px;
+  background-position:bottom,center,center;
+}
+.eb-board .vb-detail .seal { grid-row:1/3; }
+.eb-board .vb-detail .vb-name { height:auto; grid-column:2/-1; align-self:end; flex-wrap:wrap; }
+.eb-board .vb-detail .vb-name b { font:700 clamp(17px,4.8vw,21px)/1.3 var(--serif); color:var(--cream); white-space:normal; flex:auto; }
+.eb-board .vb-detail :is(.vb-chip,.vb-name small,.vb-price,.vb-hint) {
+  font-size:12px; min-height:18px; font-weight:700; color:var(--tint); padding:0; background:none; box-shadow:none;
+}
+.eb-board .vb-detail .vb-state { height:auto; flex-wrap:wrap; align-self:start; gap:8px; }
+.eb-board .vb-detail .vb-price { color:var(--gold); }
+.eb-board .vb-detail .vb-para { margin-top:10px; font:500 clamp(13px,3.8vw,16px)/1.55 var(--font); }
+.eb-board .vb-detail .vb-para.eff { font-weight:700; color:var(--cream); }
+.eb-board .vb-detail [data-act=sheet-close] { width:65%; margin-top:18px; }
+
+/* 点灯前後を同じ縮尺で並べる。静止時にも針の位置や目盛りの差を残す。 */
+.eb-board .eb-demo {
+  display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; justify-items:center;
+  background:var(--rule) bottom/100% 1px no-repeat,radial-gradient(ellipse,#0b071bdd,transparent 80%);
+  color:var(--gold); font:700 13px var(--font); padding:12px 0 15px;
+}
+.eb-demo .eb-sample { display:grid; justify-items:center; gap:4px; width:100%; color:#c3b7d1; }
+.eb-demo .on { color:var(--gold); }
+.eb-board .eb-demo .eb-drawing { width:100%; max-width:150px; height:auto; stroke:none; stroke-width:1; }
+.eb-board .eb-demo:is([data-demo=gauge],[data-demo=heat]) .eb-drawing { stroke-linecap:butt; }
+.eb-demo .eb-needle { transform-origin:64px 65px; transform:rotate(33deg); }
+.eb-demo[data-demo=heat] .eb-needle { transform:rotate(24deg); }
+.eb-demo[data-demo=gauge] .on .eb-needle { transform:rotate(-6deg); }
+.eb-demo .eb-cleared { opacity:0; }
+.eb-demo .eb-smoke-ring { filter:drop-shadow(0 0 3px #a5d9ff); transform-origin:67px 37px; }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduce-shake) .eb-demo .eb-needle { animation:eb-sweep 1.25s ease-in-out alternate 4; }
+  body:not(.reduce-shake) .eb-demo[data-demo=gauge] .on .eb-needle { animation-duration:2.5s; animation-iteration-count:2; }
+  body:not(.reduce-shake) .eb-demo .eb-breathe { transform-origin:center; animation:eb-radius 1.9s ease-out 2; }
+  body:not(.reduce-shake) .eb-demo .eb-cleared { animation:eb-clear 1.9s ease-out 2; }
+  body:not(.reduce-shake) .eb-demo .eb-smoke-ring { animation:eb-ring-rise 2.2s ease-out 2; }
+  body:not(.reduce-shake) .eb-demo .eb-spark { transform-origin:center; transform-box:fill-box; animation:eb-radius 1.6s ease-out 2; }
+}
+@keyframes eb-sweep { from { transform:rotate(-64deg) } to { transform:rotate(64deg) } }
+@keyframes eb-radius { from { scale:.27; opacity:.45 } 62%,100% { scale:1; opacity:1 } }
+@keyframes eb-clear { 0%,24% { opacity:1 } 56%,100% { opacity:0 } }
+@keyframes eb-ring-rise { from { transform:translate(-14px,18px) scale(.35); opacity:.1 } 80%,100% { transform:none; opacity:1 } }

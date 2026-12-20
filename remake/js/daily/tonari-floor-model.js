@@ -83,6 +83,9 @@ export function rateMix(id, order) {
   if (!MIXES[id] || !order) return null;
   return mixRatings(id)[order.wish];
 }
+/** 洞吹の「おいしい嘘」は、普通には合わない一台だけ。推しの材料の判定は変えない。 */
+export const canIntroduceMix = (s, rating) => !!s.floorPerks?.deliciousLie && !s.deliciousLieUsed
+  && (rating === "fair" || rating === "none");
 /**
  * その一台に、本編の人物の推しフレーバーが入っているか（VISITOR_FAVORITES。フレーバーが材料にあるか、その一台そのもの）。
  * 客は名指ししないので、たまたま出せた時だけ当たる（#5048）。モブの客・推しの無い人は false。
@@ -118,8 +121,8 @@ const mixTime = (id, r = TONARI_RULES) => r.make[MIXES[id].flavors.length];
  * 一台を、客の気分に当てた時の評価。mood＝提供した時の満足（0〜100）、rating＝合い方（best ◎ / good ○ / fair △ / none ×）、
  * grade＝手応え（best / good / fair / off）。第3引数は "plain"/"keen" または客オブジェクト（wantRich 対応）。
  */
-export function evaluateMix(id, order, rankOrGuest = "plain", rules = null) {
-  const rating = rateMix(id, order);
+export function evaluateMix(id, order, rankOrGuest = "plain", rules = null, introduced = false) {
+  const rating = introduced ? "good" : rateMix(id, order);
   if (!rating) return null;
   const r = rules || TONARI_RULES;
   const rank = typeof rankOrGuest === "string" ? rankOrGuest : rankOrGuest?.rank || "plain";
@@ -161,18 +164,23 @@ function makeOrder(random, guest = null) {
   return { wish: wish.id, quote: UNUSUAL_GUESTS[guest?.art]?.wants[wish.id] ?? quote };
 }
 
-function inviteUnusualGuest(guests, seed, level, length, seen) {
+function inviteUnusualGuest(guests, seed, level, length, seen, welcoming) {
   if (level < 2) return;
   const random = rng((Number(seed) ^ 0x5dca52cb) >>> 0); // 店の客順やミックスの抽選には使わない。
   const cast = Object.entries(UNUSUAL_GUESTS);
   const unseen = (who) => seen && !Object.hasOwn(seen, who.catalogId);
-  if (random() >= (cast.some(([, who]) => unseen(who)) ? 0.35 : 0.25)) return;
+  const newcomers = cast.filter(([, who]) => unseen(who));
+  const ticket = random();
+  const chance = newcomers.length ? 0.35 : 0.25;
+  // 千翠会長の上乗せ分だけは未遭遇の「変わった客」から。通常の当選分・図鑑完成後は従来どおり。
+  const extra = welcoming && newcomers.length && ticket >= chance && ticket < chance + 0.08;
+  if (ticket >= chance && !extra) return;
   // ソロの普通客を置き換える。先頭客と、本編の人物が座る三人目は抽選から外す。
   const candidates = Object.values(guests).filter(
     (guest) => guest.id !== "g1" && guest.id !== "g3" && !guest.pair && guest.arrive < length * 0.6,
   );
   if (!candidates.length) return;
-  const [art, unusual] = weightedGuest(cast, random(), ([, who]) => who.weight * (unseen(who) ? 3 : 1));
+  const [art, unusual] = weightedGuest(extra ? newcomers : cast, random(), ([, who]) => who.weight * (unseen(who) ? 3 : 1));
   const guest = candidates[Math.floor(random() * candidates.length)];
   guest.art = art;
   guest.name = unusual.name;
@@ -207,21 +215,22 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
   // art＝その人の絵のID（一人で来る客は種類ID、二人連れは「種類ID-a」「種類ID-b」）、pair＝連れの客のID
   const guests = {};
   let n = 0;
-  def.cast.forEach((kindId, i) => {
+  function addGuests(kindId, arrive) {
     const kind = v.guests[kindId];
     const ids = Array.from({ length: kind.party }, () => `g${++n}`);
     ids.forEach((id, j) => {
       guests[id] = {
         id, kind: kindId, art: kind.party > 1 ? `${kindId}-${"ab"[j]}` : kindId, pair: kind.party > 1 ? ids[1 - j] : null,
-        name: byTime(kind.name, daytime && !(duskAt !== null && def.arrive[i] >= duskAt)), party: 1, stay: kind.stay, rank: kind.rank, trait: kind.trait,
-        drinksMax: kind.drinks + (def.id === "rain" ? FLOOR_RAIN.drinks : 0), look: [kind.look[j] || kind.look[0]], arrive: def.arrive[i], order: makeOrder(random, kind),
+        name: byTime(kind.name, daytime && !(duskAt !== null && arrive >= duskAt)), party: 1, stay: kind.stay, rank: kind.rank, trait: kind.trait,
+        drinksMax: kind.drinks + (def.id === "rain" ? FLOOR_RAIN.drinks : 0), look: [kind.look[j] || kind.look[0]], arrive, order: makeOrder(random, kind),
         ...(kind.wantRich ? { wantRich: true } : {}),
         ...(kind.callsPerStay ? { callsPerStay: kind.callsPerStay } : {}),
         ...(kind.fastThirsty ? { fastThirsty: true } : {}),
       };
     });
-  });
-  inviteUnusualGuest(guests, seed, level, def.length, seenGuests);
+  }
+  def.cast.forEach((kindId, i) => addGuests(kindId, def.arrive[i]));
+  inviteUnusualGuest(guests, seed, level, def.length, seenGuests, floorPerks?.welcoming);
   // たまに遊びに来る本編の人物。三人目の客と入れ替わる（二人連れの一人なら、連れは一人で来る）
   const who = resolveVenueVisitor(v, visitor);
   const visitorAllowed = !!who && (v.visitors?.[visitor] ? who.chapters.includes(chapter) : !!v.companionVisitors?.[visitor]);
@@ -234,6 +243,11 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     delete guests.g3.fastThirsty;
   }
   const deck = shuffled(mixIdsFor(chapter), random); // その章の店で出せるミックス
+  // 千翠会長「入りやすい店」。通常客・手札の抽選を変えず、混み合う後半の前に短時間の一人客を招く。
+  if (floorPerks?.welcoming) {
+    const solo = Object.values(v.guests).find(kind => kind.party === 1 && kind.stay === "short");
+    if (solo) addGuests(solo.id, Math.round(def.length * 0.4));
+  }
   const handSize = r.handSize || 5;
   return {
     venue: v.id,
@@ -245,7 +259,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     staff: staff && CHAT_STAFF[staff] ? staff : null,
     hint: level >= r.sightAt ? "sight" : "said",
     t: 0, length: def.length, done: false, closing: null, rolls: 0,
-    guests, upcoming: Object.keys(guests), came: 0,
+    guests, upcoming: Object.keys(guests).sort((a, b) => guests[a].arrive - guests[b].arrive), came: 0,
     tables: Array.from({ length: r.tableCount }, (_, i) => emptyTable(i + 1)),
     hand: deck.slice(0, handSize), deck: deck.slice(handSize), shuffleAt: 0, shuffles: 0,
     fever: 0, feverLeft: 0, feverResume: 0, feverSpan: 0, feverSpanResume: 0, fevers: 0, streak: 0, bestStreak: 0,
@@ -267,6 +281,7 @@ function floorPerksOf(perks) {
     commission: Math.max(0, Number(perks?.commission) || 0),
     feverTables: Math.max(0, Math.floor(Number(perks?.feverTables) || 0)),
     floorRead: perks?.floorRead === true,
+    deliciousLie: perks?.deliciousLie === true,
   };
 }
 /** シャッフルにかかる刻み（店舗の長さ × 仕事が早い。最低1刻み）。 */
@@ -506,7 +521,7 @@ function serve(s, table) {
   const v = venueOf(s);
   const r = rulesOf(s);
   const guest = guestAt(s, table);
-  const result = evaluateMix(table.mix, guest.order, guest, r);
+  const result = evaluateMix(table.mix, guest.order, guest, r, table.make.deliciousLie);
   const refill = table.refill;
   const stay = refill ? r.top : STAY[guest.stay];
   // 注文を待たせた分だけ、最初の満足が下がる
@@ -744,6 +759,12 @@ export function floorAct(state, action) {
       const refill = table.refill;
       Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
         refill ? {} : { bill: { charge: 0, shisha: 0, drink: 0, top: 0 }, drinks: guest.party });
+      const rating = rateMix(action.mix, guest.order);
+      const introduced = action.deliciousLie === true && canIntroduceMix(s, rating);
+      if (introduced) {
+        s.deliciousLieUsed = true;
+        table.make.deliciousLie = true; // 仕込み中の一台だけに効かせる。おかわりには持ち越さない。
+      }
       // 出したミックスの枠は消える。並べ直すのはリロード（shuffle）だけ（枠は handSize まで復活する）
       s.hand.splice(slot, 1);
       if (refill) earn(s, table, "top", v.price.top); // おかわりはトップ替えの料金だけ（チャージと初回のドリンクは済んでいる）
@@ -755,7 +776,8 @@ export function floorAct(state, action) {
       // 推しの一台（本編の人物の推しフレーバー入りで、×でない一台。たまたま出せた時だけ）は fav を付ける。縦画面は店の評判にボーナスを足す（#5048）
       const fav = floorFavorite(guest.charId, action.mix, guest.order);
       if (fav) s.counts.fav = (s.counts.fav || 0) + 1; // 営業の途中の保存（fav の数が無い）からでも数える
-      note(s, { type: "order", tableId: table.id, mix: action.mix, rating: rateMix(action.mix, guest.order), refill, ...(fav ? { fav: true } : {}) });
+      note(s, { type: "order", tableId: table.id, mix: action.mix, rating: introduced ? "good" : rating, refill,
+        ...(introduced ? { deliciousLie: true } : {}), ...(fav ? { fav: true } : {}) });
       break;
     }
     case "shuffle": {

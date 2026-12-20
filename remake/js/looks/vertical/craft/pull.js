@@ -1,8 +1,9 @@
 // 半円の帯と針は、本編の成功帯・虹に届く範囲・針位置を表示する。
 import { clamp, el } from "../../../core/util.js";
+import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
-import { portraitBreath } from "../../../craft/portrait-breath.js";
+import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
 import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
@@ -13,6 +14,10 @@ import { meterHtml, portraitTools } from "./art.js";
 // 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
 const RUNAWAY_ALERT_FADE_MS = 500;
+const FINISH_CUES = {
+  platinum: { rank: 1, sound: () => SE.perfect() },
+  optimal: { rank: 2, sound: () => SE.just() },
+};
 
 // art.js の meterHtml と中心 (100,100)、半径 60〜92 を共有。
 const DIAL_BOX = "-1 -2 202 114";
@@ -139,7 +144,7 @@ export const pullView = {
     const rig = el("span.vtc-pull-rig", { hidden: true });
     const ctrl = el("div.vtc-pull-controls", [rig, legend, runawayAlert, gauge, life, status, countBox, actions]);
     let panel, sourceBench, buttons = [], sourceDial, sourcePlay, layer, poseTimer;
-    let lastDeg = "";
+    let lastDeg = "", bestCue = 0;
     const rotatePointer = (at) => {
       const deg = (at * 180 - 90).toFixed(2);
       if (deg === lastDeg) return;
@@ -156,6 +161,10 @@ export const pullView = {
       delete smoke.dataset.fullPlume;
       smoke.style.removeProperty("--plume-strength");
     }
+    function inhale() {
+      endPose();
+      if (layer?.canvas.classList.contains("dragon")) clearPlume();
+    }
     function leaveHiddenPull() {
       if (document.hidden && panel?.dataset.step === "pull") {
         endPose();
@@ -166,9 +175,18 @@ export const pullView = {
       endPose();
       clearPlume();
       const fullPlume = panel?.dataset.step === "pull";
-      if (fullPlume && document.hidden) return;
+      if (document.hidden) return;
+      // 一つの工程の中で同じ帯の音を繰り返さず、より良い帯に入ると鳴らす。
+      const cue = FINISH_CUES[detail.tone];
+      if (cue && cue.rank > bestCue) {
+        bestCue = cue.rank;
+        cue.sound();
+      }
       pic.classList.add("exhaling");
-      const { breaths, strength } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
+      const dragon = fullPlume && detail.dragonSmoke;
+      const { breaths, strength } = dragon
+        ? { breaths: dragonBreath(detail.color) }
+        : portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
       poseTimer = setTimeout(endPose, duration * 1000 + 1100);
       if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) {
@@ -176,7 +194,20 @@ export const pullView = {
           smoke.dataset.fullPlume = "";
           smoke.style.setProperty("--plume-strength", strength);
         }
-        layer = smokeLayer(smoke, { zIndex: 1, className: "pull-smoke", gridScale: .5 });
+        // 煙の量と寿命を変えず、虹は吐き始めから順に色を送る。
+        if (detail.tone === "optimal") {
+          const colors = [[[1,.34,.51], [1,.69,.25]], [[1,.9,.42], [.3,1,.78]], [[.29,.86,1], [.7,.48,1]]];
+          if (dragon) {
+            // 曲線を分割すると吐き始めに戻るので、尾・胴・頭の順に色を渡す。
+            for (const b of breaths) b.colors = colors[b.delay < .4 ? 0 : b.delay < .9 ? 1 : 2];
+          } else {
+            const plume = breaths.shift();
+            breaths.unshift(...colors.map((pair, i) => ({ ...plume, vivid: true, colors: pair,
+              dur: plume.dur / 3, delay: i * plume.dur / 3 })));
+          }
+        }
+        layer = smokeLayer(smoke, { zIndex: 1, className: dragon ? "pull-smoke dragon" : "pull-smoke", gridScale: .5 });
+        if (dragon) layer.canvas.dataset.test = "pull-dragon-smoke";
         layer.breathe(breaths);
       }
     }
@@ -204,7 +235,7 @@ export const pullView = {
         lastDeg = "";
         sourceBench?.removeAttribute("data-portrait-pull");
         sourcePlay?.removeEventListener("pull-exhale", exhale);
-        sourcePlay?.removeEventListener("pull-inhale", endPose);
+        sourcePlay?.removeEventListener("pull-inhale", inhale);
         sourcePlay = null;
       },
       coach(bench) {
@@ -227,17 +258,18 @@ export const pullView = {
         if (!dial) return;
         if (sourceDial !== dial) {
           sourcePlay?.removeEventListener("pull-exhale", exhale);
-          sourcePlay?.removeEventListener("pull-inhale", endPose);
+          sourcePlay?.removeEventListener("pull-inhale", inhale);
           sourceBench = play.closest(".bench");
           sourceBench.setAttribute("data-portrait-pull", "");
           sourcePlay = play;
+          bestCue = 0;
           const bonus = play.dataset.rigBonus;
           rig.hidden = !bonus;
           if (bonus) rig.replaceChildren(
             el("span", { text: DB.equipById?.[cs?.equip?.rig]?.name || "台の効果" }),
             el("b", { text: `針の往復時間＋${bonus}%` }),
           );
-          play.addEventListener("pull-inhale", endPose);
+          play.addEventListener("pull-inhale", inhale);
           play.addEventListener("pull-exhale", exhale);
           if (!care) document.addEventListener("visibilitychange", leaveHiddenPull);
           sourceDial = dial;
@@ -357,8 +389,9 @@ export const pullView = {
         }
         if (play.dataset.lessonAdvice) advice = "";
         else if (drawStatusEl?.textContent) advice = drawStatusEl.textContent;
+        else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
+        else if (completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
-        else if (remaining <= 0 && tone === "optimal") advice = `虹に届いた！「${serveLabel}」で仕上げよう`;
         else if (tone === "attack") advice = "";
         else if (dialWrap.dataset.rainbowStops) advice = "虹の星に針が来たら「吸う」を押そう";
         else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
@@ -368,7 +401,11 @@ export const pullView = {
           const text = sourceLabel?.firstChild?.textContent || source.textContent;
           setText(label, kind === "pull-stop" ? "吸う" : text);
           setClass(button, "lesson-serve-cue", source.classList.contains("lesson-serve-cue"));
-          setClass(button, "rainbow-finish", source.classList.contains("rainbow-finish"));
+          // 熱管理は吸い終わった後も冷えるので、ボタンは常に今の帯に合わせる。
+          if (kind === "pull-serve") {
+            setClass(button, "gold-finish", !source.disabled && tone === "platinum");
+            setClass(button, "rainbow-finish", !source.disabled && tone === "optimal");
+          }
           setAttr(button, "aria-label", text + (dots.children.length ? " " + count + "口" : ""));
           if (shownCount !== count) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < count);

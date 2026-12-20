@@ -1,12 +1,15 @@
 // デバッグ用のシーシャくじ試遊（remake/js/daily/kuji.js ＋ kuji-reveal.js の受け皿）。
 // 本編と同じ kujiRows / 抽選 / reveal 系を、使い捨ての state 上で動かす。
 // セーブ・実績・ギャラリー進捗には一切触れず、閉じると状態を破棄して元の state へ戻す。
-import { el, yen } from "../core/util.js";
+import { el as dom, yen } from "../core/util.js";
 import { layers, showScreen, clearScreen } from "../core/ui.js";
 import { newState, enterEphemeralState } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { SE, warmKujiAudio } from "../core/audio.js";
 import { DB } from "../core/data.js";
+import { portraitOnly } from "../core/portrait-mode.js";
+import { shopEl as el } from "../daily/shop-elements.js";
+import { shopParts } from "../daily/shop.js";
 import { kujiRows, kujiLooks } from "../daily/kuji.js";
 import { kujiTickets, grantKujiTickets } from "../daily/kuji-tickets.js";
 
@@ -66,9 +69,9 @@ export function openDebugKuji(host, signal) {
       root.querySelectorAll(".kuji-overlay, .vt-kj").forEach(node => node.remove());
     }
     const shopDialog = layers.modal?.querySelector(".modal-box.shop-dialog");
-    if (shopDialog) {
-      shopDialog.querySelector(".modal-actions button")?.click();
-    }
+    // 試遊の中断でも modal の終了処理を通し、キー操作の購読を外す。
+    if (shopDialog?.verticalSheet) shopDialog.verticalSheet.actions[0]?.run();
+    else shopDialog?.querySelector(".modal-actions button")?.click();
     if (layers.modal?.querySelector(".kuji-overlay, .modal-box.shop-dialog")
       || (layers.modal?.classList.contains("show") && !layers.modal.querySelector(":scope > :not(.modal-backdrop)"))) {
       layers.modal.classList.remove("show");
@@ -94,21 +97,23 @@ export function openDebugKuji(host, signal) {
   };
   signal?.addEventListener("abort", cleanup, { once: true });
 
+  const vertical = portraitOnly();
   const moneyEl = el("div.shop-money.dbg-kuji-wallet", { dataset: { test: "debug-kuji-wallet" } });
   const tabsEl = el("div.shop-tabs.dbg-kuji-tabs", { "aria-label": "くじの種類" });
-  const bodyEl = el("div.shop-body", { tabindex: "0", "aria-label": "シーシャくじ" });
+  const bodyEl = vertical ? null : el("div.shop-body", { tabindex: "0", "aria-label": "シーシャくじ" });
 
+  const selectTab = entry => {
+    if (closed || overlayActive() || current === entry) return;
+    current = entry;
+    temp.chapter = entry.chapter;
+    prewarmShop(entry.shop);
+    SE.click?.();
+    if (bodyEl) bodyEl.scrollTop = 0;
+    render();
+  };
   const tabButtons = SHOPS.map(entry => el("button.shop-tab", {
     type: "button", text: entry.label, dataset: { tab: entry.id, shopTab: entry.id, test: `debug-kuji-tab-${entry.id}` },
-    onclick: () => {
-      if (closed || overlayActive() || current === entry) return;
-      current = entry;
-      temp.chapter = entry.chapter;
-      prewarmShop(entry.shop);
-      SE.click?.();
-      bodyEl.scrollTop = 0;
-      render();
-    },
+    onclick: () => selectTab(entry),
   }));
   tabsEl.append(...tabButtons);
 
@@ -122,11 +127,21 @@ export function openDebugKuji(host, signal) {
     );
     tabButtons.forEach((btn, i) => {
       const on = SHOPS[i] === current;
-      btn.classList.toggle("on", on);
+      btn.classList.toggle(vertical ? "s-on" : "on", on);
       btn.setAttribute("aria-pressed", String(on));
     });
+    const rows = kujiRows(render, current.shop);
+    if (vertical) {
+      // kujiRows は縦専用の時はシート用のボタンを返す。本編の売り場と同じくそのまま載せる。
+      const keys = SHOPS.map(entry => ({
+        id: "shop-" + entry.id, label: entry.label, pressed: entry === current, run: () => selectTab(entry),
+      }));
+      screen.verticalShop = shopParts([title, subtitle], [header, tabsEl], rows, foot, `counter|${current.id}|`, keys);
+      screen.dataset.tab = current.id;
+      return;
+    }
     const scroll = bodyEl.scrollTop;
-    bodyEl.replaceChildren(...kujiRows(() => { if (!closed) render(); }, current.shop));
+    bodyEl.replaceChildren(...rows);
     bodyEl.scrollTop = scroll;
   };
 
@@ -163,24 +178,14 @@ export function openDebugKuji(host, signal) {
     },
   });
 
-  screen = el("section.shop.shop-paper.dbg-kuji-paper", {
-    dataset: { test: "debug-kuji-screen" }, "aria-label": "シーシャくじ（デバッグ試遊）",
-  }, [
-    el("style", { text: STYLE }),
-    el("header.shop-head", [
-      el("h2", { text: "シーシャくじ" }),
-      el("span.shop-sub", { text: "デバッグ試遊（使い捨て状態・結果は保存しません）" }),
-      moneyEl,
-    ]),
-    tabsEl,
-    bodyEl,
-    el("footer.shop-foot", [
-      addMoneyBtn,
-      addTicketsBtn,
-      resetBoxBtn,
-      el("span.dbg-kuji-note", { text: "閉じると結果は破棄されます" }),
-    ]),
+  const title = "シーシャくじ", subtitle = "デバッグ試遊（使い捨て状態・結果は保存しません）";
+  const header = el("header.shop-head", [
+    el("h2", { text: title }), el("span.shop-sub", { text: subtitle }), moneyEl,
   ]);
+  const foot = [addMoneyBtn, addTicketsBtn, resetBoxBtn, el("span.dbg-kuji-note", { text: "閉じると結果は破棄されます" })];
+  screen = dom("section.shop.shop-paper.dbg-kuji-paper", {
+    dataset: { test: "debug-kuji-screen" }, "aria-label": "シーシャくじ（デバッグ試遊）",
+  }, vertical ? [] : [el("style", { text: STYLE }), header, tabsEl, bodyEl, el("footer.shop-foot", foot)]);
 
   if (layers.screen) {
     // 会話中・小窓の上から開いた場合も、縦の店シート（looks/vertical/detect.js）として写させる。
