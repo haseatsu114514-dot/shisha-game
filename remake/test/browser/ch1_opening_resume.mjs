@@ -161,7 +161,7 @@ await suite("ch1-opening-resume", async check => {
     await pour.hover();
     await page.mouse.down();
     try {
-      await page.waitForFunction(() => Number(document.querySelector('[data-test="water-meter"]')?.getAttribute("aria-valuenow")) > 0);
+      await page.waitForFunction(() => !!document.querySelector(".vtc-w-surf")?.getAttribute("d"));
     } finally { await page.mouse.up(); }
     const after = await page.evaluate(() => structuredClone(window.__remake.state));
     assert.deepEqual(resources(after), resources(before));

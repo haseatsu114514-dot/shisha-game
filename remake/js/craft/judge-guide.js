@@ -111,10 +111,9 @@ export function showJudgeIntroduction(state, id, signal) {
   return openJudgeGuide(chapter, seats, { signal, intro: { focus: seats.includes(id) ? id : null } });
 }
 
-export function judgeGuideButton(cs, state) {
+export function waterJudgeGuide(cs, state) {
   const chapter = cs.chapter ?? state?.chapter;
   if (cs.mode !== "tournament" || !TOURNAMENT_PANELS[chapter]) return null;
   const seats = tournamentSeats(chapter, state);
-  return el("button.btn.water-judges", { type: "button", dataset: { test: "water-judges" },
-    text: `審査員データ　${drawPreferenceSummary(seats)}　›`, onclick: () => openJudgeGuide(chapter, seats) });
+  return { text: `審査員データ　${drawPreferenceSummary(seats)}　›`, open: () => openJudgeGuide(chapter, seats) };
 }
