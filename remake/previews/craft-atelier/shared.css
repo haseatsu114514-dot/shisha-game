@@ -1,3 +1,11 @@
+/* 温度計は全工程で同じ位置・長さにする。低温側を詰める --th-span は目盛りの内側だけで使う。
+   小さい画面では下に吸い出しの操作部（16.5u）と半円盤（最大20.7u）の分を残す。 */
+.vt-shell .vtc[data-step] > .vtc-thermo {
+  --gauge-top: calc(max(1.3 * var(--u), env(safe-area-inset-top, 0px)) + 9.6 * var(--u));
+  top: var(--gauge-top);
+  height: min(30cqh + var(--th-note), 100cqh - var(--safe-b) - var(--gauge-top) - 37.2 * var(--u));
+}
+
 /* 物の選択は点と輪郭、進める操作は明るい面。枠は手元の道具にだけ残す。 */
 .vtc:not([data-step="pull"]) .vtc-say {
   border: 0;
