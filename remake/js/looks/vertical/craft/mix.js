@@ -65,8 +65,7 @@ export const mixView = {
   create({ relay, hold }) {
     const grams = el("b.vtc-scale-digits", { text: "0.0g" });
     const vessel = el("div.vtc-scale-vessel");
-    const packet = el("div.vtc-scale-pack", { "aria-hidden": "true" });
-    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams, packet]);
+    const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
     const goal = el("b"), totalLabel = el("b");
     const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
     const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" });
@@ -140,9 +139,6 @@ export const mixView = {
         selection.flavor = item.id;
         for (const button of [item.tile, item.entry]) setAttr(button, "aria-pressed", "true");
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
-        // 手前の箱は選択中の銘柄。器の葉と重さは実際に量った時だけ変える。
-        const art = item.tile.querySelector(".vtc-packet");
-        packet.replaceChildren(...(art ? [art.cloneNode(true)] : []));
       }
       reveal(item.tile);
       reveal(item.entry);
