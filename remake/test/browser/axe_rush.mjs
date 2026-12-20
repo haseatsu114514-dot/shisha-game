@@ -53,7 +53,7 @@ async function assertPose(field, character, pose, selector) {
 }
 
 // page.clock advances the game independently of the CSS camera transition.
-const settleCamera = field => field.locator('.play').evaluate(el =>
+const settleCamera = field => field.locator('.play .lane').evaluate(el =>
   Promise.allSettled(el.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished)));
 
 // 選択画面と会話は正面のまま。投げる二姿勢では、相手の背中越しに的が見える。
@@ -161,6 +161,8 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
   const press = () => page.keyboard.press('Space');
   async function throwAt(x, y) {
     const field = root(page);
+    const target = field.locator('.board');
+    const wide = await target.evaluate(el => el.offsetWidth);
     await press();
     assert.equal(await field.locator('.declaration').count(), 0);
     // The first sweep waits for the camera and ignores an accidental second tap.
@@ -168,6 +170,13 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
     assert.equal(await field.getAttribute('data-timing'), '0');
     await press();
     assert.equal(await field.getAttribute('data-phase'), 'horizontal');
+    // The camera enlarges the target and gauge without resizing the canvas layout.
+    await settleCamera(field);
+    assert.equal(await target.evaluate(el => el.offsetWidth), wide);
+    const zoomed = await target.boundingBox();
+    const rail = await target.locator('.rail').boundingBox();
+    assert(zoomed.width > (await field.boundingBox()).width * .85);
+    assert(Math.abs(rail.width / zoomed.width - .8246) < .01);
     await page.clock.runFor(50 + x);
     await press();
     await page.clock.runFor(y);
