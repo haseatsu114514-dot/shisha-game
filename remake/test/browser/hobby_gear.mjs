@@ -195,7 +195,7 @@ await suite("hobby-gear", async check => {
     });
     const buy = page.locator(t("gear-buy-gear_headphones"));
     await buy.waitFor();
-    assert.match(await buy.innerText(), /20,000[\s\S]*?▶の判定が前後¼拍広がり、初級のPERFECTの幅が1\.5倍に/); // DJK07: +10ms → ¼拍
+    assert.match(await buy.innerText(), /20,000[\s\S]*?▶の判定が前後1\/4拍広がり、初級のPERFECTの幅が1\.5倍に/); // DJK07: +10ms → ¼拍
     await buy.click();
     await page.locator(t("gear-owned-gear_headphones")).waitFor();
     assert.equal((await saved(page)).money, 10000);
@@ -206,7 +206,7 @@ await suite("hobby-gear", async check => {
     const inside = page.frameLocator(t("dj-frame"));
     await inside.locator("#title-start").click();
     await inside.locator("#set-gear").waitFor();
-    assert.equal(await inside.locator("#set-gear").innerText(), "ヘッドホン：▶の判定が¼拍広い（PERFECT 1.5倍）");
+    assert.equal(await inside.locator("#set-gear").innerText(), "ヘッドホン：▶の判定が1/4拍広い（PERFECT 1.5倍）");
     await page.evaluate(() => G.abort.abort());
     await page.evaluate(() => G.flow);
   });
