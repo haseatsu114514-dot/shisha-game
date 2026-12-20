@@ -2,7 +2,7 @@
 // 絵はどれも同じフォルダに並ぶので、ファイル名だけを置き換える（?v= などの続きは残す）。
 
 // 縦画面の地図は、章ごとに 1:1 で描き直した正方形の絵（#4888）を使う。橙須は共通背景から正方形（core/data.js の BG_ALIASES）。
-// #5515: 第1・2章の橙須の縦マップにだけ使う高架駅案01。帰郷などの場面背景は差し替えない。
+// #5515・#5319: 橙須を訪れる全章の縦マップに使う高架駅案01。帰郷などの場面背景は差し替えない。
 const OSU_MAP = /(?:^|\/)bg_osu_map_(?:tall_)?(?:day|night)\.(?:webp|png)(?=$|[?#])/;
 const STATION_MAP = /(bg_osu_map_tall_station_(?:(?:overcast|rain)_)?)(day|night)\.webp(?=$|[?#])/;
 export const isOsuStationMapUrl = (url) => STATION_MAP.test(url);

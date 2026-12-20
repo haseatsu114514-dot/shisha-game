@@ -44,44 +44,48 @@ const HOME_PINS = {
 // 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
 // ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
 const SQUARE_PINS = {
-  // 橙須の従来版。第3章以降と高架駅の絵を使わない画面で使う。
+  // 橙須の従来版。高架駅の絵を使わない画面用。
   home: {
     station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [67, 22],
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },
-  // 第2章（柚ヶ谷）。ボドゲカフェは駅前から右下の小さな商店へ（#4888 オーナー）
+  // 柚ヶ谷。駅前デッキの右にホール、左下に博士の研究所。水族館のジンベエザメは看板の下に見せる。
   widehanga: {
-    station: [22, 20], ch2_c_station: [84, 18], ch2_tournament_hall: [78, 28], ch2_aquarium: [20, 50], ch2_shop: [54, 52], ch2_ageha: [80, 46],
-    ch2_sento: [20, 68], ch2_kumicho: [79, 66], ch2_rei: [54, 78], rojiura_cinema: [36, 84], trpg_bar: [87, 80],
-    ch5_lab: [12, 88],
+    station: [24, 22], ch2_c_station: [86, 18.5], ch2_tournament_hall: [76, 29],
+    ch2_aquarium: [18.5, 47], ch2_shop: [54, 51], ch2_ageha: [80, 48],
+    ch2_sento: [19, 68], ch2_kumicho: [80.5, 67], ch2_rei: [55, 77],
+    rojiura_cinema: [35.5, 81], trpg_bar: [83.5, 81], ch5_lab: [12.5, 82],
   },
-  // 第3章（東京）。ch3_tokyo_／ch5_tokyo_ を外した名前で引く。奥の部屋は mukai の並びの小さな建物
+  // 東京。mukai と奥の部屋は高架の南。配送便は駅前、空港への移動は池と弁天堂を避けて東側へ。
   tokyo: {
-    home: [20, 15], shop: [29, 35], enmaku: [42, 45], saku: [42, 45], mukai: [15, 53], room: [30, 57], attic: [30, 57],
-    volk: [63, 56], steve: [50, 62], club: [42, 81], gym: [26, 73], park: [61, 79], shrine: [78, 86], kumogama: [72, 24],
-    ch5_to_dubai: [84, 92],
+    home: [12, 29], shop: [30, 35], enmaku: [41, 46], saku: [41, 46],
+    mukai: [14, 56], room: [30, 58], attic: [30, 58], volk: [64.5, 55], steve: [51, 58],
+    club: [36, 81], gym: [22, 68], park: [61, 78], shrine: [79, 81], kumogama: [75, 24],
+    ch5_to_dubai: [90, 61],
   },
-  // 第4章（ドバイ）。砂丘・ラクダレースは街に描かず、左下の砂漠へ出る道の端に置く
+  // ドバイ。第5章は左上の屋敷に中庭と客間、右端に空港。砂漠へは左下の道から出る。
   dubai: {
-    ch4_dubai_inn: [22, 28], ch4_dubai_naru: [31, 35], ch4_dubai_tour_desk: [18, 50],
-    ch4_dubai_souq: [30, 62], ch5_dubai_souq: [30, 62], ch4_dubai_mosque: [42, 52], ch5_dubai_mosque: [42, 52],
-    ch4_dubai_creek: [56, 48], ch5_dubai_creek: [56, 48], ch4_dubai_longlong: [50, 76],
-    ch4_dubai_alley: [32, 82], ch5_dubai_alley: [32, 82], ch4_dubai_festa: [24, 74],
-    ch4_dubai_shop: [58, 82], ch5_dubai_shop: [58, 82], ch4_dubai_cafe: [74, 72], ch4_dubai_practice: [88, 58],
-    ch4_dubai_dunes: [9, 92],
+    ch4_dubai_inn: [21, 23], ch4_dubai_naru: [32, 32], ch4_dubai_tour_desk: [16, 47],
+    ch4_dubai_souq: [28.5, 62], ch5_dubai_souq: [28.5, 62], ch4_dubai_mosque: [39, 49], ch5_dubai_mosque: [39, 49],
+    ch4_dubai_creek: [57, 44], ch5_dubai_creek: [57, 44], ch4_dubai_longlong: [49, 76],
+    ch4_dubai_alley: [36, 82], ch5_dubai_alley: [36, 82], ch4_dubai_festa: [22, 76],
+    ch4_dubai_shop: [62, 81], ch5_dubai_shop: [62, 81], ch4_dubai_cafe: [77, 76], ch4_dubai_practice: [85, 54],
+    ch4_dubai_dunes: [9.5, 65], ch5_dubai_home: [90, 39], ch5_dubai_noor_desk: [16, 47],
+    ch5_dubai_sheikh: [22, 22], ch5_dubai_taiyo: [33, 31], ch5_dubai_guest: [11, 32],
   },
 };
-// 第1・2章の高架駅案01（#5515）。第2章のSHISHARKはアーケード東脇の青いひさしの店。
+// 橙須の高架駅案01（#5515）。SHISHARKはアーケード東脇の青いひさしの店。配送車は問屋の裏手。
 const OSU_STATION_PINS = {
   shop: [14, 15], minto: [46, 15], cafe: [36, 32], choizap: [87, 33], axe_bar: [61.5, 40],
   tonari: [14.5, 64], kannon: [29.5, 62], naru: [79, 66], adam: [34, 80], c_station: [57, 87], rest: [84, 86],
   station: [23, 39], shishark: [48.5, 62.5],
+  ch5_to_tokyo: [27, 16], ch5_call: [92, 76], ch5_catering: [66, 73],
 };
 export const osuStationPinPosition = (id) => OSU_STATION_PINS[id];
 
 // ラクダの行き先は、レース（ミニゲーム）の時は砂漠へ出る道、Dr.fookah の店先で会う時はその店の前
-const SQUARE_CAMEL = { game: [19, 90], meeting: [66, 87] };
+const SQUARE_CAMEL = { game: [10, 82], meeting: [63, 69] };
 
 // 東京の再訪でも、同じ店や公園は同じ位置に置く。
 const TOKYO_PINS = {
