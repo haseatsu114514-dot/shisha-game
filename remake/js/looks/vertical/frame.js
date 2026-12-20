@@ -36,6 +36,7 @@ export const ICONS = {
   pin: '<path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.3"/>',
   shisha: '<path d="M8 3h8l-1.5 4h-5L8 3zM12 7v6M9.5 13h5l2 5v1a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-1l2-5zM15 14h2.5a3.5 3.5 0 0 0 0-7h-1"/>',
   shop: '<path d="M5 8h14l1 13H4L5 8zM9 9V6a3 3 0 0 1 6 0v3"/>',
+  flask: '<path d="M10 3h4M11 3v5.2L5.6 18a2 2 0 0 0 1.8 3h9.2a2 2 0 0 0 1.8-3L13 8.2V3"/><path d="M8.2 15h7.6"/>',
   home: '<path d="M3 11l9-8 9 8M5.5 9v12H18.5V9M10 21v-7h4v7"/>',
   bed: '<path d="M3 6v14m18-3v3M3 17h18v-3a2 2 0 0 0-2-2h-8v5M3 14h8"/><rect x="4.5" y="10" width="5" height="4" rx="1.5"/>',
   game: '<path d="M8 7h8a4 4 0 0 1 4 3.2l1 5a2.4 2.4 0 0 1-4 2.2L14.7 15H9.3L7 17.4a2.4 2.4 0 0 1-4-2.2l1-5A4 4 0 0 1 8 7zM8 9.5V14M5.8 11.8h4.4"/><circle cx="16" cy="10.3" r="1" class="f"/><circle cx="18" cy="12.8" r="1" class="f"/>',

@@ -31,9 +31,14 @@ export function chapterDay(value) {
   return Number.isInteger(start) && start > 0 ? Math.max(1, day - start + 1) : day;
 }
 
+/** 第5章の期限（博士のルール・#5525）。章内日90日目が勝負の最終日で、その朝に強制で勝負になる。 */
+export const CHAPTER_FIVE_DEADLINE_DAY = 90;
+
 /**
  * 章の最終日（大会・勝負の日）を章内日で返す。日常ループの「あと◯日」・最終日の前夜・当日の判定はここを読む。
- * 第1〜4章は DAY14 の大会。第5章は博士と日程を決めるまで決まっていない（null）。決まると `_ch5.matchDay`（通算日）。
+ * 第1〜4章は DAY14 の大会。第5章は博士と日程を決めれば `_ch5.matchDay`（通算日）が最終日。
+ * 決めるまでは博士の期限（章内日 CHAPTER_FIVE_DEADLINE_DAY 日目）が最終日になる（#5525）。
+ * 開始日が読めない壊れた保存だけ null（未定）。
  */
 export function chapterFinalDay(value) {
   // 準備期間は準備の日数（HUD の「1/3」）。出発の朝は準備の日数＋1日目なので、残り日数・到達の判定は下で分ける。
@@ -41,7 +46,9 @@ export function chapterFinalDay(value) {
   if (prep) return prep.days;
   if (value?.chapter !== 5) return TOURNAMENT_DAY;
   const { matchDay, startDay } = value.flags?._ch5 || {};
-  return Number.isInteger(matchDay) && Number.isInteger(startDay) ? Math.max(1, matchDay - startDay + 1) : null;
+  if (!Number.isInteger(startDay) || startDay <= 0) return null;
+  if (Number.isInteger(matchDay) && matchDay > 0) return Math.max(1, matchDay - startDay + 1);
+  return CHAPTER_FIVE_DEADLINE_DAY;
 }
 
 /** 最終日まであと何日か。最終日が決まっていなければ null。 */

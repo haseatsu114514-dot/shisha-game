@@ -4,13 +4,15 @@
 // 地域は地元・橙須と隣町・柚ヶ谷（駅で行き来。夜は地元へ帰る。第2章と同じ電車の仕組み）と東京（Dr.fookah の配送便。
 // 昼に出て夜に着く。ムカイさんの屋根裏に好きなだけ泊まれる。chapters/ch5-tokyo.js）とドバイ（シェイクの手紙に同封の
 // 往復の切符で飛行機。シェイクの屋敷の客間に泊まれる。chapters/ch5-dubai.js）。交通の決まりは chapters/ch5-travel.js。
-// 勝負の日は博士と決めるまで無い（untilDay = Infinity）。決めると翌日が勝負の日になり、その朝でループが終わる。
+// 勝負の日は博士と決めるまで未定。決めると翌日が勝負の日になり、その朝でループが終わる。
+// 決めないままなら博士の期限（章内日90日目・#5525）が untilDay になり、その朝に強制の勝負へ進む。
 // 恋人とは第1・2章と同じく、LIMEの誘い→デート（絆が深まる）→節目（lover_events）の順に進む（帰郷後なので開ける・IR16・IR17）。
 // デートは地元の店なので、東京・ドバイにいる間は誘いが届かない（daily/romance.js の hometownDateOpen）。
 // 出張シーシャの依頼（DLV）: 数日おきにスミさんのLIMEで届き、引き受けると地元の地図に「出張シーシャ」が出る（chapters/ch5-catering.js）。
 // 各地の店めぐり帳（MGR）: 帳面の店で来店を終えると判子が押され、地域・全部がそろうとくじ券。LIMEの「店めぐり帳」で見る（chapters/ch5-shop-stamps.js）。
 import { addRoamerSpots } from "../daily/roamers.js";
 import { state, save, timeOfDay } from "../core/state.js";
+import { chapterDaysLeft } from "../core/chapter-clock.js";
 import { bgUrl, displayName } from "../core/data.js";
 import { modal, toast } from "../core/ui.js";
 import { shishaStamina } from "../core/growth-effects.js";
@@ -46,6 +48,7 @@ import {
   chapterFivePreparation, chapterFivePrepPending, recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
   chapterFivePrepScene, CH5_PREP_TRIALS, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
+  chapterFiveDeadlineDay, chapterFiveDeadlineReached, recordChapterFiveScheduleDecision,
 } from "./ch5-progress.js";
 import { SUMI_TRIAL_FLAG, SUMI_TRIAL_INTRO, SUMI_TRIAL_STAMINA, sumiTrialOffered, sumiTrialFeedbackPending,
   sumiTrialResult, recordSumiTrial, finishSumiTrialFeedback, declineSumiTrialTonight, sumiTrialScene } from "./ch5-sumi-trial.js";
@@ -72,6 +75,26 @@ export const CH5_CALL_SPOT = Object.freeze({
   theme: "rest", glyph: "☎", preview: "bg_home", mapObjective: { label: "本編のつづき", order: 0 },
   desc: "勝負の日を決める。決めたら、その日の残りは準備にあてて、翌日が勝負になる。",
 });
+
+/**
+ * 博士の研究所（#5525）。柚ヶ谷のはずれ。第5章の自由行動の間だけ地図に出す。
+ * 解放は第5章（場所は第2章の街マップ上）。挑戦は閉店後の練習と試作を終えてから（chapterFiveCallOpen）。
+ * desc は出す時に残り日数つきで組み立てる（doctorLabDescription）。
+ */
+export const CH5_LAB_SPOT = Object.freeze({
+  id: "ch5_lab", kind: "ch5_lab", label: "博士の研究所", area: "柚ヶ谷のはずれ", x: 12, y: 88,
+  theme: "shop", destinationType: "lab", glyph: "研", preview: "bg_doctor_lab", mapObjective: { label: "本編のつづき", order: 0 },
+  desc: "シーシャ9000を調整する研究所。",
+});
+
+/** 研究所の説明文。博士の期限（章内日90日目）までの残り日数を明示する（#5525）。 */
+function doctorLabDescription() {
+  const base = chapterFiveCallOpen(state)
+    ? "明日の勝負を申し込める。"
+    : "挑戦は閉店後の練習と試作のあと。";
+  const left = chapterDaysLeft(state);
+  return left === null ? base : `${base}\n期限の90日目まであと${left}日。`;
+}
 
 // 第1章の店そのものは地図に出さない行き先。第1・2章の物語の続きが流れるため。
 //   naru（KEMURIYA）・c_station: 第5章の通いの小会話だけで出す（chapters/ch5-shops.js。#2033 F）
@@ -117,7 +140,8 @@ export function chapterFiveDailyDefinition(io) {
   return {
     get untilDay() {
       const match = state?.flags?._ch5?.matchDay;
-      return Number.isInteger(match) ? match : Infinity;
+      // 日を決めるまでは博士の期限（章内日90日目）の朝でループが終わり、強制の勝負へ進む（#5525）。
+      return Number.isInteger(match) ? match : (chapterFiveDeadlineDay(state) ?? Infinity);
     },
     nightEvents: {},
     tonariTalks: ({ customerOnly } = {}) => [!customerOnly && cateringDesk(), ...chapterFiveTonariTalks()].filter(Boolean),
@@ -168,7 +192,8 @@ export function chapterFiveDailyDefinition(io) {
     // 東京の屋根裏でも寝る前の家シーシャを選べる（台を持って行く・VOL12。FIN10 の「出さない」を更新）。
     wakeBackground: () => inTokyo() ? tokyoWakeBackground() : inDubai() ? dubaiWakeBackground() : null,
     spotById: id => [CH5_CALL_SPOT, CH5_CITY_SHOP, TO_TOKYO_SPOT, ...TOKYO_SPOTS, TO_DUBAI_SPOT, ...DUBAI_SPOTS, ...cityRegularSpots()].find(spot => spot.id === id) || chapterFiveShopById(id)
-      || chapterFiveDubaiLeisureById(id) || (id === CATERING_SPOT_ID ? chapterFiveCateringSpot() : null),
+      || chapterFiveDubaiLeisureById(id) || (id === CATERING_SPOT_ID ? chapterFiveCateringSpot() : null)
+      || (id === CH5_LAB_SPOT.id ? CH5_LAB_SPOT : null),
     performSpot: (spot, options) => performChapterFiveSpot(spot, io, options),
     // ムカイさんの LIME で呼ばれたシフト（VOL10）
     mukaiShift: ({ called = false } = {}) => chapterFiveMukaiShift(state, { called }),
@@ -222,9 +247,14 @@ const reflectable = spot => !spot.reflect || canReflect(state);
 /** 柚ヶ谷の支店（第2章の「県大会向け」の説明は使わない）。 */
 const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店。仕入れはここでも。" });
 
-/** 第5章の柚ヶ谷の行き先。紹介済みのボドゲカフェ・路地裏シネマもここに出す。 */
+/** 第5章の柚ヶ谷の行き先。紹介済みのボドゲカフェ・路地裏シネマもここに出す。博士の研究所は自由行動の間だけ（#5525）。 */
 export function chapterFiveCitySpots() {
-  return [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot(), ...allSpots("widehanga")].filter(Boolean).map(spot => withChainNotice(spot));
+  const spots = [...cityRegularSpots(), ...chapterFiveCityShops(), CH5_CITY_SHOP, trpgSpot(), ...allSpots("widehanga")].filter(Boolean).map(spot => withChainNotice(spot));
+  if (state?.chapter === 5 && state.flags?._ch5?.part === "free" && !chapterFiveDeadlineReached(state)) {
+    const desc = doctorLabDescription();
+    spots.push({ ...CH5_LAB_SPOT, desc, mapSummary: desc });
+  }
+  return spots;
 }
 
 /** 今日のデート・一服の約束。無ければ null。 */
@@ -266,6 +296,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
   if (dubai) return dubai;
   const regular = await performChapterFiveShop(spot, options);
   if (regular) return regular;
+  if (spot.id === CH5_LAB_SPOT.id) return performDoctorLab(io);
   if (spot.region === "widehanga") {
     if (spot.id === CH5_CITY_SHOP.id) {
       await openShop({ branch: "widehanga" }); // 時間は使わない
@@ -320,26 +351,60 @@ async function performChapterFiveSpot(spot, io, options = {}) {
   return null;
 }
 
+/** 予約時も期限当日も、残る仕事を引き継ぎ、今夜の約束を改める。予約した日は残りの行動枠を準備に使う。 */
+export function finishDoctorScheduling() {
+  finishCateringSeason();
+  const invite = todaysDate();
+  if (invite) {
+    rescheduleInvitation(invite, "博士との勝負の準備にあてるため、約束を別の日に改めることにした");
+    toast(`${displayName(invite.sender, state, { context: "private" })}との今夜の約束は、別の日に改めることにした`);
+    save();
+  }
+  return { used: true, exerted: false, slotsUsed: Math.max(1, 2 - state.slot) };
+}
+
 /**
- * 博士に連絡する（Q12: 「記録に残らない一日」が未読なら先に読む）。
- * 日を決めたら、その日の残りを使い切って夜へ。翌朝が勝負の日（untilDay）なのでループが終わる。
- * 先送りなら ch5_timeout を続けて読み、自由行動に戻る。
+ * 博士の研究所（#5525）。初回は研究所の紹介（ch5_lab_intro）。
+ * 準備が整っていれば、その場で「博士の研究所に挑む」を選べる（ライバルバトルの挑戦に近い形）。
+ * 挑めば電話で決めるときと同じく、勝負は翌日。その日の残りは準備にあてる。
  */
+async function performDoctorLab(io) {
+  const unused = { used: false, exerted: false };
+  const owner = state;
+  const progress = chapterFiveProgress(state);
+  if (progress.part !== "free" || chapterFiveDeadlineReached(state)) return unused;
+  // 準備済みなら、89日目の夜の初訪問でもその場で挑める。紹介だけ読んで戻るときは初回の1枠だけ使う。
+  const firstVisit = !progress.read.ch5_lab_intro;
+  if (firstVisit && !await io.readAndCommit("ch5_lab_intro")) return unused;
+  const visit = { used: firstVisit, exerted: false };
+  if (!chapterFiveCallOpen(state)) {
+    if (firstVisit) return visit;
+    await modal({ title: "博士の研究所", body: doctorLabDescription(), options: [
+      { label: "戻る", value: null, test: "ch5-lab-back", primary: true },
+    ] });
+    return unused;
+  }
+  const choice = await modal({ title: "博士の研究所に挑む", body: "挑めば、勝負の日は明日になる。その日の残りは準備にあてる。", options: [
+    { label: "博士の研究所に挑む", value: "go", test: "ch5-lab-challenge", primary: true },
+    { label: "まだ挑まない", value: null, test: "ch5-lab-wait" },
+  ] });
+  if (state !== owner) return unused;
+  if (choice !== "go") return visit;
+  // 電話と同じく、「記録に残らない一日」が未読なら先に読む（Q12）。
+  if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return unused;
+  if (!recordChapterFiveScheduleDecision(state, "decide")) return unused;
+  save();
+  if (!await io.readAndCommit("ch5_lab_challenge")) return unused;
+  if (chapterFiveProgress(state).part === "scheduled") return finishDoctorScheduling();
+  return { used: true, exerted: false };
+}
+
+/** 電話で日程を決める。先送りなら ch5_timeout を続けて読み、自由行動に戻る。 */
 async function contactDoctor(io) {
   if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return { used: false, exerted: false };
   if (!await io.readAndCommit("ch5_schedule_contact")) return { used: false, exerted: false };
   const progress = chapterFiveProgress(state);
-  if (progress.part === "scheduled") {
-    finishCateringSeason();
-    // 日を決めた日の残りは勝負の準備。今夜の恋人との約束は、別の日に改める。
-    const invite = todaysDate();
-    if (invite) {
-      rescheduleInvitation(invite, "博士との勝負の準備にあてるため、約束を別の日に改めることにした");
-      toast(`${displayName(invite.sender, state, { context: "private" })}との今夜の約束は、別の日に改めることにした`);
-      save();
-    }
-    return { used: true, exerted: false, slotsUsed: Math.max(1, 2 - state.slot) };
-  }
+  if (progress.part === "scheduled") return finishDoctorScheduling();
   if (chapterFiveTimeoutPending(state)) await io.readAndCommit("ch5_timeout");
   return { used: true, exerted: false };
 }
