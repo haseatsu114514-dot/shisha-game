@@ -557,7 +557,7 @@ export function createMapScene(frame) {
     markUnder();
   }
 
-  // 初回加算の有無は周回単位。直近5日の回数がゼロに戻っても再表示しない。
+  // 初回加算の有無は周回単位。直近の回数がゼロに戻っても再表示しない。
   function expPreview(pin) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
@@ -567,7 +567,7 @@ export function createMapScene(frame) {
     const percent = Math.round(visit.rate * 100);
     return el("button.vt-visit-exp", {
       type: "button", dataset: { test: "vt-visit-exp", reduced: visit.rate < 1 },
-      "aria-label": `直近5日で${count}回目、基本EXPは${percent}%。数え方を見る`,
+      "aria-label": `${FRESHNESS_HELP.period}で${count}回目、基本EXPは${percent}%。数え方を見る`,
       onclick: (event) => {
         event.stopPropagation();
         if (listOpen || revealSpot || current() !== pin) return;

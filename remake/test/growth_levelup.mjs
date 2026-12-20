@@ -387,31 +387,46 @@ assert.equal(growth.daysUntilFullExp("minto"), 0, "章替わりで新鮮さは�
 assert.equal(growth.firstVisitExp(regular), 0, "章替わりでも初対面には戻らない");
 assert.equal(await readAtShop(["fifth"]), 63, "章が変われば通いの回数はリセット");
 
-// 新鮮さは当日を含む5日間。章累計は「通いの発見」だけに使い、期間外の再訪でも初対面には戻さない。
+// 新鮮さは当日を含む3日間。章累計は「通いの発見」だけに使い、期間外の再訪でも初対面には戻さない。
 core.newGame(); core.state.phase = "daily";
-for (const [day, xp] of [[1, 70], [2, 30], [3, 24], [4, 18], [5, 12]]) {
+for (const [day, xp] of [[1, 70], [2, 30], [3, 24], [4, 24], [5, 24]]) {
   core.state.day = day;
   assert.equal(await readAtShop([]), xp, `DAY${day} の訪問`);
+  if (day === 2) {
+    assert.equal(growth.awardActionExp({ key: "cafe", place: "cafe" }), 70);
+    assert.equal(growth.nextFreshness("minto").rate, .8, "別の場所に寄っても同じ相手への訪問は残る");
+  }
+  if (day === 4) {
+    assert.deepEqual(core.state.growth.fresh.recent.filter(v => v.key === "minto").map(v => v.day), [2, 3, 4],
+      "3日前の訪問のみ集計から外し、2日前の訪問は残す");
+  }
 }
 core.save(); core.load();
 const recentBefore = structuredClone(core.state.growth.fresh);
-assert.equal(growth.daysUntilFullExp("minto"), 4, "当日まで5日連続なら、直近の1回だけ残る4日後に満額");
+assert.equal(growth.daysUntilFullExp("minto"), 2, "1日1回の訪問が続いたときは、直近の1回だけ残る2日後に満額");
 assert.equal(growth.daysUntilFullExp("naru"), 0, "別の相手は満額");
-for (const [day, count, rate] of [[6, 4, .4], [7, 3, .6], [8, 2, .8], [9, 1, 1], [10, 0, 1]]) {
+for (const [day, count, rate] of [[5, 3, .6], [6, 2, .8], [7, 1, 1], [8, 0, 1]]) {
   core.state.day = day;
   assert.deepEqual(growth.nextFreshness("minto"), { count, rate, chapterCount: 5, base: 30 });
-  assert.equal(growth.daysUntilFullExp("minto"), Math.max(0, 9 - day));
+  assert.equal(growth.daysUntilFullExp("minto"), Math.max(0, 7 - day));
   assert.equal(growth.firstVisitExp(regular), 0, "時間を空けても初対面には戻らない");
 }
 assert.deepEqual(core.state.growth.fresh, recentBefore, "地図の予告では履歴を変更しない");
 assert.equal(await readAtShop(["new_after_break"]), 60, "久々の再訪は基本30＋初読20＋通い10");
-assert.deepEqual(core.state.growth.fresh.recent, [{ key: "minto", day: 10 }], "確定時に古い訪問を捨てる");
+assert.deepEqual(core.state.growth.fresh.recent, [{ key: "minto", day: 8 }], "確定時に古い訪問を捨てる");
 assert.deepEqual(buildCarryPackage(core.state).growth.fresh, { chapter: 1, counts: {} }, "周回では日付付きの訪問も引き継がない");
 assert.equal(growth.awardActionExp({ ...regular, bond: true }, null, ["invited"]), 45, "絆の誘いは通いの回数にも報酬にも影響しない");
 assert.deepEqual(growth.nextFreshness("minto"), { count: 1, rate: 1, chapterCount: 6, base: 30 });
 await stats.paidAction(async () => { stats.addStamina(-1); core.state.day++; }, { exp: regular });
-core.state.day = 15;
+core.state.day = 11;
 assert.equal(growth.nextFreshness("minto").count, 0, "日をまたぐ行動は開始日で数える");
+
+// 以前の5日分の履歴を持つセーブでも、今日から2日前までの分だけを数える。
+core.state.day = 15;
+core.state.growth.fresh.recent = [11, 12, 13, 14, 15].map(day => ({ key: "minto", day }));
+core.save(); core.load();
+assert.equal(growth.nextFreshness("minto").count, 3);
+assert.equal(growth.daysUntilFullExp("minto"), 2);
 
 // 日付のなかった版を読み込む。古い累計で全期間の減衰を続けず、初対面・通いの記録は維持する。
 core.state.growth.fresh = { chapter: 1, counts: { minto: 7 } };
@@ -424,7 +439,9 @@ core.state.growth.fresh.recent.push(null, { key: "minto", day: 16 }, { key: "min
 assert.equal(growth.daysUntilFullExp("minto"), 0, "壊れた日付と未来の日付は予告に含めない");
 assert.equal(await readAtShop([]), 30, "壊れた日付・未来の訪問は数えない");
 assert.equal(core.state.growth.fresh.recent.length, 2);
-assert.equal(growth.daysUntilFullExp("minto"), 5, "当日に2回なら、当日の分が抜けるまで5日");
+assert.equal(growth.daysUntilFullExp("minto"), 3, "当日に2回なら、当日の分が抜けるまで3日");
+assert.equal(growth.nextFreshness("minto", core.state, 2).rate, .8);
+assert.equal(growth.nextFreshness("minto", core.state, 3).rate, 1);
 
 // 映画館と水族館だけ基本35。章倍率と新鮮さを基本分に掛け、初回ボーナスは従来の40のまま。
 core.newGame(); Object.assign(core.state, { chapter: 2, phase: "daily", day: 17 });

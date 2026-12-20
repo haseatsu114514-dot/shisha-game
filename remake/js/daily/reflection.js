@@ -43,7 +43,7 @@ export async function visitKannondo({ direct = false, onExit = null, courtyard =
   if (!direct) {
     const { modal } = await import("../core/ui.js");
     if (!current()) return false;
-    const go = await modal({ title: label, className: "kannondo-dialog", body: `心得の盤に火種を灯せる。ここでは時間も体力も使わない。${courtyard?.why ? `<br>境内：${courtyard.why}。` : ""}`, options: [
+    const go = await modal({ title: label, className: "kannondo-dialog", body: `火種で育成。時間・体力は不要。${courtyard?.why ? `<br>${courtyard.why}。` : ""}`, options: [
       { label: "盤を開く", value: true, primary: true, test: "kannon-reflect" },
       ...(courtyard && !courtyard.why ? [{ label: "境内の小話を読む", value: "courtyard", test: "kannon-visit" }] : []),
       { label: "戻る", value: false, test: "kannon-back" },

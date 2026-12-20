@@ -58,18 +58,18 @@ export const PERK_HELP = Object.freeze({
 export const HELP_PAGES = Object.freeze([
   { id: "flow", title: "ながれ", build: () => part("ol.gh-flow", [
     part("li", [step(1), part("div", [part("b", { text: "経験値をためる" }), part("span", { text: "人と会う・出かける・作る・大会" })])]),
-    part("li", [step(2), part("div", [part("b", { text: "たまると、その場でレベルアップ" }), part("span.gh-inline", [n("any", HIDANE_PER_LEVEL), part("span", { text: "火種が手持ちに入る" })])])]),
+    part("li", [step(2), part("div", [part("b", { text: "その場でレベルアップ" }), part("span.gh-inline", [n("any", HIDANE_PER_LEVEL), part("span", { text: "火種を獲得" })])])]),
     part("li", [step(3), part("div", [part("b", { text: "観音堂などで振り返る" }), part("span", { text: "手持ちの火種を盤に灯す（時間は進まない）" })])]),
-    part("li", [step(4), part("div", [part("b", { text: "灯したマスの分だけ、力が伸びる" }), part("span", { text: "観音堂で内省した後は、地図のメニューからも灯せる。" })])]),
+    part("li", [step(4), part("div", [part("b", { text: "マスを灯して成長" }), part("span", { text: "初回の内省後は地図のメニューからも。" })])]),
   ]) },
   { id: "fire", title: "火種", build: () => part("div", [
     part("ul.gh-list", [
-      row(fire("any"), HIDANE_NAME.any, "白いマス（能力・スキル・人のマス）に使える。色のマスには使えない"),
-      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」だけに使う。どの色でも灯せる"),
+      row(fire("any"), HIDANE_NAME.any, "白いマス用（能力・スキル・人）"),
+      row([fire("body"), fire("sense"), fire("wisdom")], `色の火（${HIDANE_NAME.body}・${HIDANE_NAME.sense}・${HIDANE_NAME.wisdom}）`, "ひし形の「色のマス」用。どの色でもOK"),
     ]),
     // 火種はふつうのマス、色の火は色のマスだけ（2026-12-11 SBD169）。色の火が使い道なく余らないよう、持てる数を決めてある（core/growth-color.js）
-    part("p.gh-note", { text: "色の火は、まだ灯していない色のマスの数まで持てる。超える分は火種でもらう。" }),
-    part("p.gh-note", { text: `色の火は各色${COLOR_LIMIT}個まで。それより後の報酬は火種になる。くじの色の火は、通常の箱のラストワン賞で一度だけ。` }),
+    part("p.gh-note", { text: "色の火は未点灯の色のマスの数まで。余りは火種に。" }),
+    part("p.gh-note", { text: `各色${COLOR_LIMIT}個が上限。くじでは通常の箱のラストワン賞で一度だけ。` }),
     part("h4.gh-sub", { text: "もらえる時" }),
     part("ul.gh-gains", [
       gain("レベルが1つ上がる", [n("any", HIDANE_PER_LEVEL)]),
@@ -85,7 +85,7 @@ export const HELP_PAGES = Object.freeze([
     row(sample("stat", "notable", pic("icons/perk_charm.webp")), "金のマス", "金の輪。同じ火種1で、伸びが2倍"),
     row(sample("stat", "feature", pic("icons/perk_heat.webp")), "✦のマス", "灯すと、できることが1つ増える"),
     row(sample("skill", "", pic("frame_skill.webp")), "スキル", "六角。火種2〜7。新しい技や便利"),
-    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "顔の札。条件を満たすと火種1で灯せて、すぐ身につく（ライバルは1対1で勝つと）"),
+    row(sample("lesson", "", pic("frame_lesson.webp")), "人のマス", "条件達成後、火種1で習得。ライバルは1対1で勝つ"),
     row(sample("gate", "", pic("hidane_body.webp")), "色のマス", "ひし形。色の火1つで灯す。先の道が開き、このマスの力も入る"),
   ]) },
   // 人のマス（旧 授業。SBD140→SBD163）: 灯すまでの順番と札の下の印。盤の右のパネルの図と同じ順番
@@ -114,19 +114,19 @@ export const HELP_PAGES = Object.freeze([
   { id: "how", title: "操作", build: () => part("ul.gh-list.gh-plain", [
     row(part("span.gh-key", { text: "1" }), "マスを押す", "右に、灯すと何が変わるかが出る"),
     row(part("span.gh-key", { text: "2" }), "「灯す」", "その場で灯って身につく。選んだマスをもう一度押しても灯る"),
-    row(part("span.gh-key", { text: "→" }), "近くのスキル", "何も選んでいない時、右に近いスキルが3つ。押すと道が浮かぶ"),
+    row(part("span.gh-key", { text: "→" }), "近くのスキル", "未選択時は右に3つ表示。押すと道が光る"),
     row(part("span.gh-key", { text: "＋" }), "拡大・移動", "全体／少しヒキの切り替えと、ドラッグ・スクロール"),
   ]) },
   { id: "rules", title: "決まり", build: () => part("ul.gh-list.gh-plain", [
-    row(part("span.gh-key", { text: "初" }), "初回ボーナス", "初めての交流や訪問で、基本EXPに地図の表示分が加わります。相手・場所ごとに1周につき1回です。"),
-    row(part("span.gh-key", { text: "学" }), "同じ人や場所に通うと？", [
-      FRESHNESS_HELP.intro, "基本EXPは" + FRESHNESS_HELP.steps.map(s => `${s.label}で${s.percent}%`).join("、") + "。",
-      FRESHNESS_HELP.reset, FRESHNESS_HELP.other, FRESHNESS_HELP.slot,
+    row(part("span.gh-key", { text: "初" }), "初回ボーナス", "相手・場所ごとに1周1回、EXP加算。"),
+    row(part("span.gh-key", { text: "学" }), `再訪の基本EXP（${FRESHNESS_HELP.period}）`, [
+      "同じ人・場所ごとに", FRESHNESS_HELP.steps.map(s => `${s.label} ${s.percent}%`).join("／") + "。",
+      FRESHNESS_HELP.reset, FRESHNESS_HELP.other,
     ].join("")),
     row(part("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),
     ...Object.keys(BOARD_JA).map((k) => row(part(`span.gh-key.b-${k}`, { text: BOARD_JA[k].slice(0, 1) }), `${BOARD_JA[k]}盤`, BOARD_WHERE[k])),
-    row(part("span.gh-key", { text: "才" }), "行動の疲れ", "才能盤の能力マスを灯すほど行動で疲れにくくなり、体調の基準となる基礎体力も増える。"),
-    row(part("span.gh-key", { text: "直" }), "組み直し", "章・周回のはじめ、最初の行動まで（メニューからも）。人のマスで覚えたスキルは忘れない"),
+    row(part("span.gh-key", { text: "才" }), "行動の疲れ", "才能盤の能力マスで基礎体力が増え、疲れにくくなる。"),
+    row(part("span.gh-key", { text: "直" }), "組み直し", "章・周回の最初の行動まで。人のマスのスキルは残る"),
     row(part("span.gh-key", { text: "数" }), `火種と色の火で全部で${BOARD_TOTAL}`, "盤の全部のぶん。受け取り終えた後は火種でも色のマスを灯せる"),
   ]) },
 ]);

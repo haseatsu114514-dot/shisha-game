@@ -14,8 +14,7 @@ export function workTicket({ venue, slots, fresh }, forecast = "", warning = nul
   const rate = floorVenueCommissionPercent(venue, growthFloorPerks(state)?.commission);
   const bonus = `＋ 売上の${rate}% ＋ 手当`;
   const note = [fresh && "新しい話", forecast].filter(Boolean).join("　");
-  const notice = warning ? `直近5日で${warning.count}回目。基本EXPは${warning.percent}%
-${warning.when}まで空けると100%に戻ります` : "";
+  const notice = warning ? `${warning.visits}　基本EXP ${warning.percent}%\n${warning.recovery}` : "";
   const verticalCard = el("div.vt-work-ticket", { dataset: { card: "work", venue } }, [
     el("div.vt-work-room", { "aria-hidden": "true",
       style: room ? { "--room": `url("${new URL(room, document.baseURI).href}")` } : {} }),

@@ -91,8 +91,8 @@ async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
     assert(await page.locator(t('visit-exp-cancel')).isVisible());
     const notice = await page.locator('#modal').innerText();
     assert.match(notice, /基本EXP\s*(?:−20|80)%/);
-    assert.match(notice, /3回目/);
-    assert.match(notice, /3日/); // DAY16・17に訪問。DAY18に見送ればDAY21で満額に戻る。
+    assert.match(notice, /直近3日で3回目/);
+    assert.match(notice, /明日まで待てば100%/); // DAY16・17に訪問。DAY18に見送ればDAY19で満額に戻る。
     await proceed.click();
   }
   if (id === 'ch2_ageha' && before.flags._ageha_first_purikura) {

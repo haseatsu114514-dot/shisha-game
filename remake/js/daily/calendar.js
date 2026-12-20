@@ -46,7 +46,7 @@ import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } 
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
 import { shishaStamina } from "../core/growth-effects.js";
-import { EXP, gainExp, growthEnabled, nextFreshness, daysUntilFullExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, daysUntilFullExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
 const SLEEP_RECOVERY = 14;
@@ -375,8 +375,8 @@ async function confirmLimeReminder(destination, { spendsAction = true, slotsUsed
   const choice = await modal({
     title: "LIMEのお誘い",
     body: kind === "venue"
-      ? `そういえば、${senderName}からLIMEが来てたな……`
-      : `このまま行くと、${senderName}からの今日のお誘いに返事しそびれそうだ……`,
+      ? `${senderName}からLIMEが来てたな……`
+      : `${senderName}からの今日のお誘い、返事は今のうちだ。`,
     options: [
       { label: "LIMEを確認する", value: "lime", primary: true, test: "venue-invite-check" },
       { label: "そのまま向かう", value: "go", test: "venue-invite-go" },
@@ -620,7 +620,7 @@ async function staminaGuard(cost, { mandatory = false } = {}) {
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
-    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと、休めずに大会本番だ。" : "この行動で体力が赤くなる。明日の朝、風邪で寝込むかも。")
+    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと休めずに大会本番だ。" : "体力が赤くなる。明日は風邪で寝込むかも。")
       + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]
       : [{ label: "やめておく", value: false }, { label: "それでも行く", value: true, test: "stamina-go" }],
@@ -631,11 +631,20 @@ async function staminaGuard(cost, { mandatory = false } = {}) {
 async function confirmRespecClose() {
   // 組み直しが開いている間の最初の行動は、確定する前に閉じることを一度だけ知らせる（SPEC 5.2）
   const closing = takeRespecCloseWarning(state);
-  if (!closing || await modal({ title: "心得の盤の組み直し", body: `${closing}。<br>このまま向かいますか？`,
+  if (!closing || await modal({ title: "心得の盤の組み直し", body: `${closing}。`,
     options: [{ label: "このまま向かう", value: "go", primary: true, test: "respec-close-go" },
       { label: "戻る", value: null, test: "respec-close-back" }] }) === "go") return true;
   save();
   return false;
+}
+
+// 縦画面の通常の本文は改行が空白になる。短い案内は意味の切れ目で改行する。
+function noticeLines(...messages) {
+  const lines = messages.filter(Boolean);
+  return {
+    body: lines.join("<br>"),
+    verticalLead: () => el("span", { text: lines.join("\n"), style: { whiteSpace: "pre-line" } }),
+  };
 }
 
 function visitWarning(key) {
@@ -643,7 +652,12 @@ function visitWarning(key) {
   const visit = nextFreshness(key);
   if (visit.rate >= 1) return null;
   const days = daysUntilFullExp(key);
-  return { count: visit.count + 1, percent: Math.round(visit.rate * 100), when: days === 1 ? "明日" : `${days}日後` };
+  const when = days === 1 ? "明日" : `${days}日後`;
+  return {
+    visits: `${FRESHNESS_HELP.period}で${visit.count + 1}回目`,
+    percent: Math.round(visit.rate * 100),
+    recovery: `${when}まで待てば100%`,
+  };
 }
 
 // 同じ行き先に通った時だけ、行動を確定する前に一度確認する。
@@ -652,10 +666,10 @@ async function confirmVisitExp(key) {
   const warning = visitWarning(key);
   if (!warning) return true;
   const owner = state;
-  const { count, percent, when } = warning;
+  const { visits, percent, recovery } = warning;
   const go = await modal({
     title: `基本EXP −${100 - percent}%`,
-    body: `直近5日で${count}回目のため、基本EXPは通常の${percent}%です。ここに寄らずに${when}まで待つと100%に戻ります。好感度や回復量は変わりません。`,
+    ...noticeLines(`${visits}（${percent}%）`, recovery),
     options: [
       { label: "このまま行く", value: true, primary: true, test: "visit-exp-go" },
       { label: "行き先を変える", value: false, test: "visit-exp-cancel" },
@@ -710,7 +724,7 @@ async function takeAction() {
     ...mapOptions,
     allowBattle: true,
     reminder: [mapOptions.reminder || respecMapNotice(state),
-      tournamentEve() ? "大会前夜。今夜発病すると、明朝は休養できず不調で本番に入る。" : ""].filter(Boolean).join(" ／ "),
+      tournamentEve() ? "大会前夜。風邪をひくと不調のまま本番へ。" : ""].filter(Boolean).join(" ／ "),
     visitBlock,
     eventPin: ev && !ev.done?.() ? ev.pin : null,
     onShown: () => {
@@ -952,7 +966,12 @@ async function performSpotAction(spot, saveGate, work) {
       const plan = nightPlan(chapterDef.nightEvents, { resting: true });
       const booked = state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1;
       const choice = await modal({ title: "家で休む", className: "rest-modal",
-        body: `今は${state.slot === 0 ? "昼" : "夜"}。残り${2 - state.slot}枠${booked ? "のうち夜は約束へ、それ以外" : ""}を休養に使えます。通常の夜の予定は後日へ。<br>${plan.length ? `今日の予定：${plan.map(ev => ev.label || "大切な予定").join("・")}には参加します。<br>` : ""}${booked ? `${displayName(state.pendingInvite.sender, state)}との今夜のLIMEの約束には参加します。<br>` : ""}しっかり休めば体力が大きく戻ります。`,
+        ...noticeLines(
+          `今は${state.slot === 0 ? "昼" : "夜"}。残り${2 - state.slot}枠。体力大回復。`,
+          "全休で通常の夜の予定は後日へ。",
+          plan.length && `${plan.map(ev => ev.label || "大切な予定").join("・")}には参加。`,
+          booked && `夜は${displayName(state.pendingInvite.sender, state)}との約束を優先。`,
+        ),
         options: [{ label: "半日休む（1行動）", value: "half", test: "rest-half" },
           { label: "今日は残りを全部休む", value: "full", test: "rest-full", primary: true },
           { label: "戻る", value: null, test: "rest-cancel" }] });
@@ -967,7 +986,7 @@ async function performSpotAction(spot, saveGate, work) {
         await restAtHome({ ...spot, stamina: spot.stamina * restSlots }, { fullDay: true });
         state.flags._home_tonight = true;
         syncNightQueue(chapterDef.nightEvents);
-        toast(`${restSlots}枠を休養へ${booked ? "。夜の約束には参加" : ""}。体力が回復した。通常の夜の予定は後日へ`, { ms: 4000 });
+        toast(`${restSlots}枠休んで体力回復。${booked ? "夜の約束は予定どおり。" : ""}通常の夜の予定は後日へ。`, { ms: 4000 });
         // 1行動の休養（半日・体調が普通の日）も、休む前に今日のお誘いの返事の締め切りを確認する。
         // 地図の onBeforeGo は休養を行動に数えないので、ここで確定する（全日休養は上で slotsUsed つき）
       } else if (!(await confirmLimeReminder(spot))) return { used: false, exerted };

@@ -164,8 +164,8 @@ async function setupDaily(page, { day = 5, slot = 0, talk = false, mapTutorial =
       growth.firsts = { people: ["naru"], places: ["c_station", "cafe"] };
       growth.fresh = {
         chapter: 1, counts: { c_station: 2, cafe: 2, naru: 2 },
-        recent: ["cafe", "naru", "c_station", "naru", "c_station", "cafe"]
-          .map((key, i) => ({ key, day: [4, 4, 5, 5, 6, 7][i] })),
+        recent: ["naru", "naru", "cafe", "c_station", "cafe", "c_station"]
+          .map((key, i) => ({ key, day: [4, 5, 6, 7, 7, 8][i] })),
       };
     }
     if (!mapTutorial) s.flags._vertical_map_tutorial_done = true;
@@ -3100,14 +3100,14 @@ await suite(suiteName, async (runCheck) => {
       if (s.chapter === 1) {
         const g = (await import("./js/core/growth.js")).ensureGrowth(s);
         g.fresh = { chapter: 1, counts: { tonari_shift: 2 },
-          recent: [s.day - 4, s.day - 2].map(day => ({ key: "tonari_shift", day })) };
+          recent: [s.day - 2, s.day - 1].map(day => ({ key: "tonari_shift", day })) };
       }
     });
     await page.locator(t("vt-work")).tap();
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
-    if (chapter === 1) assert.match(await ticket.innerText(), /3回目。基本EXPは80%.*明日/s);
+    if (chapter === 1) assert.match(await ticket.innerText(), /直近3日で3回目\s*基本EXP 80%.*明日まで待てば100%/s);
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0);
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -6485,7 +6485,7 @@ await suite(suiteName, async (runCheck) => {
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
       growth.firsts = { people: ["rio"], places: ["tonari_seat"] };
       growth.fresh = { chapter: 1, counts: { tonari_seat: 2, rio: 2 },
-        recent: ["tonari_seat", "rio", "tonari_seat", "rio"].map((key, i) => ({ key, day: 4 + i })) };
+        recent: [6, 7].flatMap(day => ["tonari_seat", "rio"].map(key => ({ key, day }))) };
     });
     for (const [spot, choice] of [["tonari", "vt-tonari-customer"], ["shop", "sheet-shop-upstairs"]]) {
       await select(spot);
@@ -6516,6 +6516,7 @@ await suite(suiteName, async (runCheck) => {
       assert((await card.innerText()).includes(text), id);
       if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問 +40EXP");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
+      if (id === "naru") assert.equal(await card.locator(t("vt-visit-exp")).count(), 0, "3日前の訪問は数えない");
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
       assert(await card.locator(".vt-person-name").evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1), id);
@@ -6525,9 +6526,9 @@ await suite(suiteName, async (runCheck) => {
     assert.match(await preview.innerText(), /3回目.*80%/);
     await preview.tap();
     const help = page.locator(".vt-visit-help");
-    await help.getByText(/今日を含む5日間/).waitFor();
+    await help.getByText(/今日を含む3日間/).waitFor();
     assert.equal(await help.locator('[aria-current="true"] b').innerText(), "80%");
-    assert.match(await help.innerText(), /別の場所に寄っても回数は残ります/);
+    assert.match(await help.innerText(), /ほかに寄っても回数は残ります/);
     assert.match(await help.innerText(), /好感度・回復量/);
     await page.getByText("地図に戻る", { exact: true }).last().tap();
     await waitScene(page, "map");
@@ -6540,7 +6541,9 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     const cancel = page.locator(t("vt-visit-exp-cancel"));
     await cancel.waitFor();
-    assert.match(await page.locator(".vt-glass.ask .vt-text").innerText(), /3回目.*80%.*2日後.*100%/s);
+    const warning = page.locator(".vt-glass.ask .vt-text");
+    assert.equal(await warning.innerText(), "直近3日で3回目（80%）\n2日後まで待てば100%");
+    assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は2行以内");
     await cancel.tap();
     await waitScene(page, "map");
     assert.deepEqual(await progress(), before, "確認で戻ると、コマ・所持金・体力・経験値・履歴は変わらない");

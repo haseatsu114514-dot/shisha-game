@@ -31,7 +31,7 @@ const judges = {
 const tips = [
   { id: "shift", text: "tonariの店番、好調だと手当が千円つくんだって。前の晩はしっかり休んどきなよ" },
   { id: "rain", text: "雨の夜は家で練習してるよ。湿気で熱が入りにくい分、適温で吸い出せたときは上達が早いんだ" },
-  { id: "visits", text: "同じ店に通い詰めると、だんだん覚えることが減るだろ。五日ほど空けてみな。新しい発見があるよ" },
+  { id: "visits", text: "同じ店は三日で三回目から学びが減るんだ。少し間を空けてみな" },
   { id: "chains", when: s => s.chapter === 2, text: "柚ヶ谷の支店で三回吸ったら、次に行ったとき新人さんに声をかけられたよ" },
   { id: "screenings", when: s => s.chapter === 2 && s.flags?._samechan_cinema_introduced, text: "路地裏シネマで『空飛ぶホホジロ』をもう一度観たら、前は気づかなかった場面が目に入ったよ" },
 ];
