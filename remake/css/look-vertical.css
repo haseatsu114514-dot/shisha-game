@@ -2307,9 +2307,6 @@ body[data-screen="title"] .vt-shell[data-sheet="modal"] .vt-sheet-host {
   .rs-foot .rs-btn.s-primary, .rs-foot .rs-btn[data-test="sheet-transfer-code-close"] {
     background: var(--title-selection); border-color: transparent; color: #fff3d4; box-shadow: none;
   }
-  .vt-sheet-pane .rs-btn.s-xfer-btn:enabled:not([data-test="sheet-save-transfer-help"]) {
-    border-color: var(--r-line); background: var(--r-panel);
-  }
   .vt-sheet-pane .s-cfg:not(.s-cycle-options) {
     padding: 6px; gap: max(10px, calc(1.3 * var(--u))); font-size: max(14px, calc(1.5 * var(--u)));
     .s-cfg-heading {
