@@ -438,6 +438,7 @@ await suite("staff-roll", async check => {
     assert(text.includes("EMGコール"));
     for (const name of ["oresamp", "Mullnet", "DJ_SoMaR", "RutgerMuller", "AmberdeMeillon", "3bagbrew",
       "Joseph SARDIN", "Kenney – UI Audio", "Fupi「Win Jingle」", "VSCO 2 Community Edition", "Virtuosity Drums",
+      "Kokoro-82M", "thewh1teagle", "Alice と Emma",
       "Kyutai", "KevinAHM", "Cosette：Expresso", "Jean：EARS", "Javert", "CC BY-NC 4.0", "Created with Grok"])
       assert(text.includes(name), name + " is credited");
     const dj = (await page.locator(".staff-roll-dj").allTextContents()).join("");

@@ -7,19 +7,19 @@ export function installRankVoiceTrial(bench, mode) {
   const shell = document.querySelector(".vt-shell");
   if (!shell) return;
   const cast = mode === "cast" || mode === "blend";
-  const current = { label: "現行", folder: "ice" };
+  const ice = { label: "旧ICE", folder: "ice" };
   const bright = { label: "①明るめ", short: "①", folder: "ice-cast-1" };
   const cool = { label: "②クール", short: "②", folder: "ice-cast-2" };
   const strong = { label: "③力強め", short: "③", folder: "ice-cast-3" };
   const blend = { label: "中間", folder: "ice-blend" };
   const levels = [30, 60, 100].map(n => ({ label: n + "%", folder: "ice-" + n }));
   const { choices, initial } = {
-    "1": { choices: [current, ...levels], initial: levels[0] },
-    cast: { choices: [current, bright, cool, strong], initial: strong },
-    blend: { choices: [current, bright, blend, cool], initial: blend },
+    "1": { choices: [ice, ...levels], initial: levels[0] },
+    cast: { choices: [ice, bright, cool, strong], initial: strong },
+    blend: { choices: [ice, bright, blend, cool], initial: blend },
   }[mode];
   let selected = initial, grade = "A", sequence = 0, voice;
-  const file = rank => `craft_rank/${rank === "D" ? current.folder : selected.folder}/${rank}.mp3`;
+  const file = rank => `craft_rank/${rank === "D" ? ice.folder : selected.folder}/${rank}.mp3`;
   function stop() {
     sequence++;
     voice?.stop(.04);

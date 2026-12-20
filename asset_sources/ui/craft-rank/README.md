@@ -22,16 +22,17 @@
 
 ## 本編のランクコール
 
-通常は `assets/audio/se/craft_rank/ice/` の英語コール7音を使う。`remake/craft-rank-preview.html` のボタンでも各段を試聴できる。別の声を試すには、例えば `/remake/?look=vertical&rankVoice=edge` で開く。指定はこのURLだけに有効で、セーブには残らない。
+通常の昇格コール（C〜SSS）は、#5738 で採用した①明るめと②クールの中間の声（`assets/audio/se/craft_rank/ice-blend/` の6音）。開始時のDは従来の `ice/D.mp3` を使う。`remake/craft-rank-preview.html` のボタンでも各段を試聴できる。別の声を試すには、例えば `/remake/?look=vertical&rankVoice=edge` で開く。指定はこのURLだけに有効で、セーブには残らない。
 
 | rankVoice | プリセット | 音作り |
 |---|---|---|
-| ice（既定） | Cosette | 若い女性声。語頭の強い発声に空気を切る音と短い打音を合わせ、S以上に氷の響きを加えた。 |
+| blend（既定） | Alice と Emma | Kokoro-82M の2人の話者ベクトルを1対1で平均し、ICEの打音と氷の響きを合わせた。DはCosette。 |
+| ice | Cosette | 若い女性声。語頭の強い発声に空気を切る音と短い打音を合わせ、S以上に氷の響きを加えた。 |
 | edge | Jean | 低い声から三連の強い発声へ。短いステレオディレイ、歪ませた五度和音と打音を加えた。 |
 | growl | Javert | 低い唸りと息のざらつきを加え、上位ではギター風の和音を強めた。 |
 | original | Javert | 従来の男性声。短い室内の反射と発声に合わせた低音。指定が候補外の時もこの声を使う。 |
 
-[Kyutai Pocket TTS の英語プリセット](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、4ステップ。短い文章の末尾からコールだけを切り出した。参考録音の音声や声のクローンは使っていない。
+ICE・edge・growl・original は [Kyutai Pocket TTS の英語プリセット](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) と [KevinAHM の ONNX 版](https://huggingface.co/KevinAHM/pocket-tts-onnx)（モデルは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）でローカル合成。英語版 `english_2026-04` の int8、4ステップ。短い文章の末尾からコールだけを切り出した。参考録音の音声や声のクローンは使っていない。
 
 [プリセットの対応表](https://github.com/kyutai-labs/pocket-tts/blob/046e5cbb9fe36424d36922533b6f93a05ea68aaf/pocket_tts/utils/utils.py#L20-L24) と [Kyutaiの音源台帳](https://huggingface.co/kyutai/tts-voices) によると、Cosette の出典は [Expresso](https://speechbot.github.io/expresso/)、Jean は [EARS](https://sp-uhh.github.io/ears_dataset/)（いずれも元の録音は [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)）、Javert は Voice Donations（[CC0](https://creativecommons.org/publicdomain/zero/1.0/)）。スタッフロールのライセンス名はモデルと元の録音についての情報。ゲームに同梱する合成・加工済みコール自体の利用条件と同一とは限らず、商用利用時は別途確認する。
 
@@ -43,29 +44,29 @@ D・Aは「Now...」（temperature 0.84、seed 880）、Bは「Final rank...」�
 
 ### 女性の話者を切り替える試遊（#5738）
 
-`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=blend` で一台を作りながら「現行・①明るめ・中間・②クール」を試せます。初期値は「中間」です。水入れ画面上部の「声 中間」を開き、話者またはC〜SSSを押すとその場で聴けます。末尾を `iceTrial=cast` にすると従来の「現行・①明るめ・②クール・③力強め」に戻り、初期値は③です。
+`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=blend` で一台を作りながら「旧ICE・①明るめ・中間・②クール」を試せます。初期値は「中間」です。水入れ画面上部の「声 中間」を開き、話者またはC〜SSSを押すとその場で聴けます。末尾を `iceTrial=cast` にすると従来の「旧ICE・①明るめ・②クール・③力強め」に戻り、初期値は③です。
 
 選んだ声はその後初めて到達するランクにも使われます。試聴では採点や到達ランクは変わらず、話者はセーブされません。初期Dと昇降専用の効果音は現行のままです。
 
 | ボタン | 話者 | `assets/audio/se/craft_rank/` 内のフォルダー |
 |---|---|---|
-| 現行 | ICE（Cosette） | `ice/` |
+| 旧ICE | ICE（Cosette） | `ice/` |
 | ①明るめ | Alice（`bf_alice`） | `ice-cast-1/` |
-| 中間 | AliceとEmmaの話者ベクトルを等分して合成 | `ice-blend/` |
+| 中間 | AliceとEmmaの話者ベクトルを1対1で平均 | `ice-blend/` |
 | ②クール | Emma（`bf_emma`） | `ice-cast-2/` |
 | ③力強め | Sarah（`af_sarah`） | `ice-cast-3/` |
 
 3人とも [Kokoro-82M v1.0](https://github.com/hexgrad/kokoro) の英語プリセット。[ONNX版と話者データ](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) でランク絵の英語名をローカル合成し、発声の長さと位置を打音に合わせ、③は上位ランクの抑揚も調整しました。声のクローンは使っていません。
 
-「中間」は各コールの音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを1対1で平均し、速度1.16で1人の発声として合成しました。打音・氷の響き・反響は①と②と同じ処理です。
+本編に採用した「中間」は各コールの音素列の長さに対応する `bf_alice` と `bf_emma` の話者ベクトルを1対1で平均し、速度1.16で1人の発声として合成しました。打音・氷の響き・反響は①と②と同じ処理です。
 
 ICEは声と効果音が同じファイルに入っているため、[UVR-MDX-NET-Inst_HQ_3](https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models) と帯域・時間の絞り込みで各ランクの打音や氷の響きを取り出しました。新しい声に約229ミリ秒間隔で左右に減衰する反響を付け直しています。声と重なる箇所では元の効果音と一部差があります。各MP3は48 kHzステレオ、192 kbps。長さとラウドネスは同じランクのICEに合わせています。
 
 ### ICEの力強さを切り替える試遊（#5738）
 
-`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=1` で本編と同じ一台を作れます。画面上部の「声 30%」を開き、現行・30%・60%・100%から選びます。ランクを押すとその場で試聴でき、次の昇格も選んだ声で鳴ります。選択は一台限りで、セーブや通常のプレイには反映されません。
+`/remake/craft-preview.html?look=vertical&step=full&mode=rehearsal&iceTrial=1` で本編と同じ一台を作れます。画面上部の「声 30%」を開き、旧ICE・30%・60%・100%から選びます。ランクを押すとその場で試聴でき、次の昇格も選んだ声で鳴ります。選択は一台限りで、セーブや通常のプレイには反映されません。
 
-`assets/audio/se/craft_rank/ice-{30,60,100}/` は各C〜SSSの6音。上記ICEを基に、[試聴③の生成手順](https://github.com/haseatsu114514-dot/shisha-game/blob/26bc2de9088a40fb22e8e76dc1518fa3479cc053/asset_sources/music/rank-voice-5738/prepare.py)で作った `ice/` のWAVを使用。現行（末尾0）に③（末尾3）との差分を各割合で足し、四捨五入して48 kHzステレオ、192 kbps MP3に変換しました。声と効果音は同じファイルに入っているため、有声区間の中央成分を中心に加工し、打音の瞬間と残響の末尾を避けています。Dと昇降専用の効果音は現行のままです。
+`assets/audio/se/craft_rank/ice-{30,60,100}/` は各C〜SSSの6音。上記ICEを基に、[試聴③の生成手順](https://github.com/haseatsu114514-dot/shisha-game/blob/26bc2de9088a40fb22e8e76dc1518fa3479cc053/asset_sources/music/rank-voice-5738/prepare.py)で作った `ice/` のWAVを使用。旧ICE（末尾0）に③（末尾3）との差分を各割合で足し、四捨五入して48 kHzステレオ、192 kbps MP3に変換しました。声と効果音は同じファイルに入っているため、有声区間の中央成分を中心に加工し、打音の瞬間と残響の末尾を避けています。Dと昇降専用の効果音は現行のままです。
 
 ### 旧コールと昇降の効果音
 
