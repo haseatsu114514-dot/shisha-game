@@ -617,7 +617,8 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 
 .vt-kj .kj-backdrop { container-type: size; }
 .vt-kj .kj-rays {
-  width: max(1900px, 160cqh); height: auto; aspect-ratio: 1;
+  /* 回転する背景光の描画面を半分にし、広がりと中心はそのままにする。 */
+  width: max(950px, 80cqh); scale: 2; height: auto; aspect-ratio: 1;
   translate: -50% -50%; margin: 0;
 }
 /* SKIP は画面の右下（親指の届く所） */
