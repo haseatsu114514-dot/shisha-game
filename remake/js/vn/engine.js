@@ -96,8 +96,6 @@ let openVnConfig = null;
 let running = null;     // 再生中の会話の状態
 export const activeDialogueId = () => running?.currentId || "";
 export const activeSpeaker = () => running?.speaker || "";
-// 現在の一言だけ。自動送り中に撮影用の表示に入ってしまわないようにする。
-export const dialogueSpotlight = () => !autoMode && !skipMode && !running?.waitingChoice ? running?.spotlight : null;
 /** ページ分割に関係なく、再生中の台本の主列の行を指定する。 */
 export const isActiveDialogueLine = (index) => !!running?.activeSeenKey && running.activeSeenKey === lineKey(running.currentId, "main", index);
 let autoMode = false;
@@ -265,7 +263,7 @@ function buildDom() {
       }
       if (running.replies) {
         // 矢印と決定は縦のカーソルへ渡す。番号キーは同じ選択肢を直接決定する。
-        if (/^[1-4]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
+        if (/^[1-3]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
           e.preventDefault();
           running.replies[Number(e.key) - 1]?.choose();
         }
@@ -275,7 +273,7 @@ function buildDom() {
         e.preventDefault();
         const current = choices.indexOf(document.activeElement);
         choices[(current + (e.key === "ArrowDown" ? 1 : choices.length - 1)) % choices.length]?.focus();
-      } else if (/^[1-4]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
+      } else if (/^[1-3]$/.test(e.key) && !e.repeat && !e.target?.closest?.("input, select, textarea, [contenteditable]")) {
         const choice = dom.choices.querySelectorAll(".vn-choice")[Number(e.key) - 1];
         if (choice && choice.getAttribute("aria-disabled") !== "true") { e.preventDefault(); choice.click(); }
       } else if (e.key === "Enter" && !e.target?.closest?.("button, a[href], input, select, textarea, [contenteditable]")) {
@@ -1208,16 +1206,6 @@ async function showLine(line) {
   if (skipMode && config.skipSeenOnly && !readSeenLines().has(r.activeSeenKey)) setSkip(false);
   let inner = playerInner(line);
   if (inner && hooks.interpolate) inner = hooks.interpolate(inner);
-  // 分岐を含め、実際に読んだ直前の返事だけを残す。地の文・内心・別の会話は拾わない。
-  r.spotlight = null;
-  if (line.spotlight && !vnTest.turbo && !skipMode) {
-    const previous = log.at(-1);
-    const reply = previous?.name === "▶";
-    const setup = r.lastSpokenId === r.currentId && previous?.name && previous.name !== name
-      && !previous.text.startsWith("（") && [...previous.text].length <= 24;
-    r.spotlight = { from: setup && !reply ? previous.name : "", text: setup ? previous.text : "" };
-  }
-  r.lastSpokenId = r.currentId;
   log.push({ name, text: stripTags(text), ...(inner ? { inner: stripTags(inner) } : {}) });
   if (log.length > LOG_LIMIT) log.shift();
   // 入場待ちの間は前の名札と本文をそろえて残す。以降はawaitを挟まず一緒に切り替える。

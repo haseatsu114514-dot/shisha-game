@@ -9,7 +9,7 @@ import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
 import { bodyAxis } from "./body-axis.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
-import { dialogueView, dialogueControls, dialogueReplies, dialogueSpotlight, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
+import { dialogueView, dialogueControls, dialogueReplies, tapAdvance, CHOICE_KEY_GUARD_MS, activeDialogueId, activeSpeaker, isActiveDialogueLine } from "../../vn/engine.js";
 import { createTypedHtml } from "../../vn/typed-html.js";
 import { showShishaDiagram } from "../../vn/shisha-diagram.js";
 import { phraseChunks } from "../../vn/text.js";
@@ -48,49 +48,6 @@ const usable = (button) => button && !button.disabled && (button.choose || butto
 export function createTalkScene(frame, refresh) {
   const bg = el("div.vt-bg");
   const actors = el("div.vt-actors");
-  // 決め台詞の直前のひとこと。会話の送りやLOGは増やさない。
-  const setup = el("div.vt-setup", { hidden: true, "aria-hidden": "true" });
-  const camera = el("button.vt-camera", {
-    type: "button", hidden: true, "aria-label": "スクショ表示に切り替える", "aria-pressed": "false",
-    html: '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11H2V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>',
-  });
-  let shownQuote = null;
-  function setPhoto(on) {
-    frame.root.toggleAttribute("data-photo", on);
-    camera.setAttribute("aria-pressed", String(on));
-    camera.setAttribute("aria-label", on ? "タップで会話に戻る" : "スクショ表示に切り替える");
-    if (on) window.addEventListener("keydown", closePhoto, true);
-    else {
-      window.removeEventListener("keydown", closePhoto, true);
-      camera.blur();
-    }
-    layoutActors(true);
-  }
-  function closePhoto(event) {
-    if (!["Escape", "Enter", " ", "z", "Z", "Control"].includes(event.key)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) setPhoto(false);
-  }
-  camera.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (!camera.hidden) setPhoto(!frame.root.hasAttribute("data-photo"));
-  });
-  function syncQuote(quote, speaker) {
-    if (quote !== shownQuote) {
-      if (frame.root.hasAttribute("data-photo")) setPhoto(false);
-      shownQuote = quote;
-      if (quote) frame.root.dataset.spotlight = speaker;
-      else delete frame.root.dataset.spotlight;
-      setup.hidden = !quote?.text;
-      setup.replaceChildren();
-      if (quote?.text) {
-        if (quote.from) setup.append(el("b", { text: quote.from }));
-        setup.append(el("span", { text: quote.text }));
-      }
-    }
-    camera.hidden = !quote || next.hidden;
-  }
   // 香りの霞（本編の .vn-scent）。立ち絵の上・一枚絵の下という本編の重なり順のまま、絵の場所へ写す。
   const scent = el("div.vt-scent", { hidden: true, "aria-hidden": "true", dataset: { test: "vt-scent" } });
   let scentSource = null;
@@ -441,7 +398,6 @@ export function createTalkScene(frame, refresh) {
       renderPick();
     }
     const choosing = list.length > 0;
-    syncQuote(speaking && !choosing && cg.hidden && !diagramOn && cutin.hidden ? dialogueSpotlight() : null, speaking);
     choices.hidden = !choosing;
     prompt.hidden = !(choosing && ask);
     glass.classList.toggle("ask", choosing);
@@ -493,17 +449,16 @@ export function createTalkScene(frame, refresh) {
       const view = dialogueView();
       if (view) { view.changed = refresh; view.typed = syncText; }
       frame.picture.dataset.kind = "stage";
-      frame.picture.append(bg, actors, scent, cg, diagram, setup);
+      frame.picture.append(bg, actors, scent, cg, diagram);
       scent.replaceChildren(); scent.hidden = true; scentSource = null;
       cutin.replaceChildren(); cutin.hidden = true; cutinSource = null;
       diagram.replaceChildren(); diagram.hidden = true; diagramSig = "";
-      frame.telop.append(name, glass, choices, camera);
+      frame.telop.append(name, glass, choices);
       nameSig = castSig = choiceSig = "^@";
       actors.replaceChildren();
       bg.dataset.sig = "";
     },
     leave() {
-      syncQuote(null);
       const view = dialogueView();
       if (view) { view.changed = view.typed = null; }
       const vn = document.getElementById("vn");

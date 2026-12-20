@@ -192,8 +192,7 @@
           "speaker": "samechan",
           "face": "ventriloquism",
           "text": "余は怖くない。中の手が震えているだけだ",
-          "voice": "korochan",
-          "spotlight": true
+          "voice": "korochan"
         },
         {
           "speaker": "samechan",

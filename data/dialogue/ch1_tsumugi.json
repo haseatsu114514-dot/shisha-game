@@ -103,8 +103,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "spotlight": true,
-          "text": "……何枚描いても、この子は一匹です"
+          "text": "……何枚描いても、猫は一匹です"
         },
         {
           "speaker": "",
@@ -2002,7 +2001,6 @@
           {
             "speaker": "tsumugi",
             "face": "smile",
-            "spotlight": true,
             "text": "……はじめさんの手、五十三枚ぜんぶに、います"
           },
           {

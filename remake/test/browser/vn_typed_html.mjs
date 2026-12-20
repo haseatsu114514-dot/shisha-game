@@ -24,7 +24,6 @@ await suite("vn-typed-html", async (check) => {
         { speaker: "hiyori", text: "[imp]秘密[/imp]のお話です。", inner: "聞こえてないよね" },
         { speaker: "hajime", text: "（なんだろう）" },
         { type: "choice", prompt: "返事を選ぶ", choices: [{ text: "聞いてみる" }, { text: "待つ" }] },
-        { speaker: "hiyori", spotlight: true, text: "待っててくれるの？" },
         { type: "hide_portrait", char_id: "hiyori" },
         { text: "待つことにした。" },
       ] });
@@ -45,20 +44,7 @@ await suite("vn-typed-html", async (check) => {
     await page.locator('[data-test="vt-a"]').tap();
     await page.locator('.vt-choices[aria-label="返事を選ぶ"]').waitFor();
     await page.locator('[data-test="vt-choice-1"]').tap();
-    // 返事と決め台詞を一枚に残す。撮影から戻るタップでは会話を送らない。
-    const camera = page.locator(".vt-camera");
-    await camera.waitFor();
-    assert.equal(await page.locator(".vt-setup").textContent(), "待つ");
-    await camera.tap();
-    await page.locator(".vt-shell[data-photo]").waitFor();
-    assert.equal(await page.locator(".vt-ctrl").isVisible(), false);
-    await page.touchscreen.tap(120, 260);
-    await page.locator(".vt-ctrl").waitFor();
-    assert.equal(await page.locator(".vt-text").textContent(), "待っててくれるの？");
-    await page.locator(".vt-text").tap();
     await page.locator(".vt-glass[data-kind=narration]").waitFor();
-    assert.equal(await camera.isVisible(), false);
-    assert.equal(await page.locator(".vt-setup").isVisible(), false);
     await ready.waitFor();
     assert.equal(await page.locator(".vt-text").textContent(), "待つことにした。");
     assert.equal(await page.locator(".vt-actor:not(.leave)").count(), 0);

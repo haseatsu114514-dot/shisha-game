@@ -564,7 +564,6 @@
         {
           "speaker": "hiyori",
           "text": "また偶然、会えたら……。候補日、三つ送るね",
-          "spotlight": true,
           "face": "smile"
         },
         {
@@ -1647,7 +1646,6 @@
         {
           "speaker": "minto",
           "face": "normal",
-          "spotlight": true,
           "text": "好きな自分で来てくれるお客さん、みんと、大好き"
         },
         {
@@ -2790,7 +2788,6 @@
         {
           "speaker": "hiyori",
           "text": "儚い女は、定時で消えるの",
-          "spotlight": true,
           "face": "smile",
           "inner": "打刻、秒までぴったり！"
         },
