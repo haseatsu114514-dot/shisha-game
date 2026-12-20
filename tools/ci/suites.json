@@ -1382,7 +1382,8 @@
         "python3 tools/test_story_canon.py",
         "node remake/test/story_routes.mjs",
         "node remake/test/ch2_relationships_929.mjs",
-        "node remake/test/relationship_memory_coverage.mjs"
+        "node remake/test/relationship_memory_coverage.mjs",
+        "node remake/test/relationship_digests.mjs"
       ]
     },
     {
@@ -4582,6 +4583,24 @@
         "remake/css/wide-screens.css"
       ],
       "run": ["node remake/test/browser/daily_menu.mjs"],
+      "chrome": "playwright"
+    },
+    {
+      "id": "relationship-digests",
+      "title": "交流の記録（好感度イベントのダイジェスト・#5332）: 読んだ枝の記録・中断とLOADの境界・縦のMENUの一覧と詳細",
+      "kind": "browser",
+      "weight": 0.5,
+      "timeout": 4,
+      "paths": [
+        "data/relationship_digests.json",
+        "remake/js/core/relationship-digests.js",
+        "remake/js/scenes/relationship-digests.js",
+        "remake/js/vn/engine.js",
+        "remake/js/daily/menu.js",
+        "remake/css/extras.css",
+        "remake/test/browser/relationship_digests.mjs"
+      ],
+      "run": ["node remake/test/browser/relationship_digests.mjs"],
       "chrome": "playwright"
     },
     {

@@ -65,6 +65,22 @@ export function newCycleId() {
   return `c${Date.now().toString(36)}_${Math.floor(Math.random() * 0x100000000).toString(36)}`;
 }
 
+/** ダイジェストの記録（#5332・core/relationship-digests.js）を正す。壊れた件は捨て、同じダイジェストは後に読んだ方だけを残す。 */
+export function sanitizeRelationshipDigests(value) {
+  if (!Array.isArray(value)) return [];
+  const kept = [];
+  for (const item of value) {
+    if (!item || typeof item.id !== "string" || !item.id) continue;
+    const entry = { id: item.id };
+    if (Number.isInteger(item.chapter) && item.chapter > 0) entry.chapter = item.chapter;
+    if (typeof item.when === "string" && item.when) entry.when = item.when;
+    const old = kept.findIndex(e => e.id === entry.id);
+    if (old >= 0) kept.splice(old, 1);
+    kept.push(entry);
+  }
+  return kept;
+}
+
 export function newState() {
   return {
     schema: SCHEMA,
@@ -113,6 +129,7 @@ export function newState() {
     pendingInvite: null, // day/slot/originIdつきの予約
     inbox: [],                 // LIME の受信箱 [{id, day, msg, read, done, log}]（朝に届き、好きなときに読む）
     relationshipMemories: [],   // 読んだ交流だけを残す。人数・恋愛・大会の加点には使わない
+    relationshipDigests: [],    // 読み終えた好感度イベントのダイジェスト（読んだ順。{id, chapter, when}。#5332）
     trpg: { stock: [], owned: [], cleared: {}, shifts: [], club: { founded: null, members: {} } },
     recipes: {},               // 発見したレシピ
     keepsakes: [],             // 購入・入手した記念品のID（売却しない）
@@ -460,6 +477,8 @@ function migrate(s) {
   s.relationshipMemories = Array.isArray(s.relationshipMemories)
     ? [...new Set(s.relationshipMemories.filter((id) => typeof id === "string"))]
     : [];
+  // ダイジェストの記録も、読んだものだけ。導入前の保存は空から始め、既読・好感度から補わない（#5332）。
+  s.relationshipDigests = sanitizeRelationshipDigests(s.relationshipDigests);
   // グラム在庫の導入前のセーブ: 持っていたフレーバーは1箱（50g）ぶんとして引き継ぐ
   if (!s.flavorStock) {
     s.flavorStock = Object.fromEntries((s.flavors || ["double_apple"]).map((id) => [id, 50]));

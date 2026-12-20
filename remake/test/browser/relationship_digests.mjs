@@ -1,0 +1,184 @@
+// #5332: 好感度イベントのダイジェスト（交流の記録）。実際の会話エンジンで台本を最後まで読んだ時だけ、読んだ枝
+// （大会の前・後）に合う1件が残ること、中断・途中までの再生・LOAD後の古い会話では残らないこと、保存して読み直しても
+// 残ること、縦画面の MENU（人間関係 →「交流の記録」）で新しい順の一覧と3項目の詳細が読めることを確かめる。
+// 縦画面 390×844 と 320×568。原稿の決まりは remake/test/relationship_digests.mjs。
+import assert from "node:assert/strict";
+import { baseURL, suite } from "./support.mjs";
+
+const t = id => `[data-test="${id}"]`;
+const entry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`;
+const TALL = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true };
+const SMALL = { ...TALL, viewport: { width: 320, height: 568 } };
+const options = { pageEntry: entry, pageReadySelector: t("vt-title-new") };
+
+/** 本物の会話エンジンを自動送りだけ速めて読む準備。保存・報酬・記録は本番の処理。 */
+async function arm(page) {
+  await page.evaluate(async () => {
+    const core = await import("./js/core/state.js");
+    const vn = await import("./js/vn/engine.js");
+    const chapter = await import("./js/chapters/ch1.js");
+    const digests = await import("./js/core/relationship-digests.js");
+    chapter.setupHooks();
+    vn.vnTest.turbo = true;
+    vn.vnTest.choose = () => 0;
+    window.digestProbe = { core, vn, digests };
+  });
+}
+
+/** 第1章 DAY5 の昼に、記録を持った保存から MENU の人間関係を開く。 */
+async function openPeople(page, log) {
+  await page.evaluate(async log => {
+    const core = await import("./js/core/state.js");
+    const s = core.newGame();
+    Object.assign(s, { chapter: 1, phase: "daily", day: 5, slot: 0 });
+    for (const id of ["tsumugi", "rio", "adam", "naru", "minto"]) s.met[id] = true;
+    s.relationshipDigests = log;
+    document.body.dataset.screen = "daily";
+    void (await import("./js/daily/menu.js")).openMenu({ tab: "people", canSave: () => true });
+  }, log);
+  await page.locator(t("sheet-menu-people")).waitFor();
+}
+
+/** 詳細の各文が、縦の画面で2行に収まる（VPL29: 画面に一度に出す文は2行まで）。 */
+async function partLines(page) {
+  // 舞台は縮めて映すので、縮める前の高さ（offsetHeight）と行の高さで数える。
+  return page.locator(".gal-digest-part p").evaluateAll(nodes => nodes.map(node =>
+    Math.round(node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight))));
+}
+
+await suite("relationship-digests", async check => {
+  await check("engine-records-read-branch", async page => {
+    await arm(page);
+    const result = await page.evaluate(async () => {
+      const { core, vn, digests } = window.digestProbe;
+      const ids = () => core.state.relationshipDigests.map(e => e.id);
+      const out = {};
+      // 第1章の大会前: 大会前の枝のダイジェスト。章と日の見出しも残る。
+      core.newGame();
+      Object.assign(core.state, { chapter: 1, phase: "daily", day: 4 });
+      await vn.play("ch1_sumi_secret");
+      out.before = core.state.relationshipDigests.slice();
+      // 同じ台本を第2章（第1章の大会後）で読むと、大会後の枝の件になる。大会前の件は前に残る。
+      Object.assign(core.state, { chapter: 2, phase: "daily" });
+      await vn.play("ch1_sumi_secret");
+      out.after = ids();
+      // つむぎの最初の会話は第4章の大会の前後で分かれる（第5章では大会後の枝）。
+      Object.assign(core.state, { chapter: 5, phase: "daily" });
+      await vn.play("ch1_tsumugi_first");
+      out.tsumugi = ids().at(-1);
+      // 枝の無い会話も残る。原稿の無い会話・途中で区切った再生・中断は残さない。
+      await vn.play("ch1_rio_first");
+      const before = ids().length;
+      await vn.play("ch1_naru_fourth");
+      await vn.play("ch1_adam_second", { toLine: 3 });
+      const controller = new AbortController();
+      const cancelled = vn.play("ch1_adam_first", { signal: controller.signal });
+      controller.abort();
+      await cancelled;
+      out.untouched = ids().length === before;
+      // 保存して読み直しても、読んだ順のまま残る。
+      core.save();
+      out.loaded = core.load().relationshipDigests.map(e => e.id);
+      out.latest = digests.relationshipDigestLog(core.state)[0]?.digest.title;
+      return out;
+    });
+    assert.deepEqual(result.before, [{ id: "ch1_sumi_secret_before", chapter: 1, when: "DAY 4" }]);
+    assert.deepEqual(result.after, ["ch1_sumi_secret_before", "ch1_sumi_secret_after"]);
+    assert.equal(result.tsumugi, "ch1_tsumugi_first_after");
+    assert(result.untouched, "原稿の無い会話・途中までの再生・中断では残さない");
+    assert.deepEqual(result.loaded, ["ch1_sumi_secret_before", "ch1_sumi_secret_after", "ch1_tsumugi_first_after", "ch1_rio_first"]);
+    assert.equal(result.latest, "モルモットの契約", "最後に読んだ件が先頭（前回）");
+  }, { ...TALL, ...options });
+
+  await check("old-save-and-load-mid-dialogue", async page => {
+    await arm(page);
+    const result = await page.evaluate(async () => {
+      const { core, vn } = window.digestProbe;
+      // 記録の導入前の保存は空から始め、好感度・既読から補わない。
+      const old = core.newState();
+      delete old.relationshipDigests;
+      Object.assign(old, { chapter: 1, phase: "daily", day: 6 });
+      old.story.rio = 3; old.affinity.rio = 40;
+      localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+      const loaded = core.load().relationshipDigests;
+      // 会話の途中で別の保存を読み込んだら、古い会話の終わりでは新しい保存に書かない。
+      core.newGame();
+      Object.assign(core.state, { chapter: 1, phase: "daily", day: 2 });
+      vn.vnTest.turbo = false;
+      const running = vn.play("ch1_rio_first");
+      localStorage.setItem(core.SAVE_KEY, JSON.stringify(old));
+      core.load();
+      vn.vnTest.turbo = true;
+      vn.tapAdvance();
+      const finished = await Promise.race([running, new Promise(r => setTimeout(() => r(null), 8000))]);
+      return { loaded, finished: finished?.id || null, afterLoad: core.state.relationshipDigests };
+    });
+    assert.deepEqual(result.loaded, []);
+    assert.equal(result.finished, "ch1_rio_first", "古い会話は最後まで読み終えた");
+    assert.deepEqual(result.afterLoad, []);
+  }, { ...TALL, ...options });
+
+  for (const [label, size] of [["menu-list-and-detail-390", TALL], ["menu-list-and-detail-320", SMALL]]) {
+    await check(label, async page => {
+      await openPeople(page, [
+        { id: "ch1_rio_first", chapter: 1, when: "DAY 2" },
+        { id: "ch1_adam_first", chapter: 1, when: "DAY 3" },
+        { id: "ch1_tsumugi_first_before", chapter: 1, when: "DAY 3" },
+        { id: "ch1_rio_second", chapter: 1, when: "DAY 4" },
+        { id: "ch1_sumi_secret_before", chapter: 1, when: "DAY 5" },
+        { id: "retired_digest", chapter: 1, when: "DAY 5" },
+      ]);
+      const open = page.locator(t("sheet-menu-relationship-digests"));
+      await open.scrollIntoViewIfNeeded();
+      await open.tap();
+      await page.locator(t("relationship-digests")).waitFor();
+      // 新しい順。最後に読んだ件に「前回」。原稿の消えた件は出さない。
+      const rows = page.locator(".gal-digest-row");
+      assert.equal(await rows.count(), 5);
+      assert.equal(await page.locator(t("digest-count")).textContent(), "5件");
+      assert.match(await rows.first().innerText(), /閉店後の一台[\s\S]*スミさん・第1章 DAY 5[\s\S]*前回/);
+      assert.match(await rows.last().innerText(), /モルモットの契約/);
+      for (const row of await rows.all()) {
+        const box = await row.boundingBox();
+        assert(box.x >= 0 && box.x + box.width <= size.viewport.width + 1, `一覧の行が画面に収まる: ${JSON.stringify(box)}`);
+      }
+      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-list.png` }).catch(() => {});
+      // 相手で絞る。絞った時は「前回」を付けない。
+      await page.locator(t("digest-filter-rio")).tap();
+      assert.equal(await rows.count(), 2);
+      assert.equal(await page.locator(".gal-digest-latest").count(), 0);
+      await page.locator(t("digest-filter-all")).tap();
+      assert.equal(await rows.count(), 5);
+      // 1件を開くと3項目。各文は縦の画面で2行まで。
+      await page.locator(t("digest-row-ch1_tsumugi_first_before")).tap();
+      const detail = page.locator(t("digest-detail-ch1_tsumugi_first_before"));
+      await detail.waitFor();
+      assert.deepEqual(await detail.locator("h3").allTextContents(), ["こんな話をしていた", "どう解散したか", "はじめの感想"]);
+      assert.match(await detail.innerText(), /常連のつむぎちゃんにローズを運んで/);
+      assert.doesNotMatch(await detail.innerText(), /休憩中/, "読んでいない枝（大会後）の文を出さない");
+      for (const lines of await partLines(page)) assert(lines <= 2, `詳細の文は2行まで: ${lines}`);
+      const back = page.locator(t("digest-back"));
+      const box = await back.boundingBox();
+      assert(box.y + box.height <= size.viewport.height + 1, "一覧へ戻るボタンが画面に収まる");
+      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-detail.png` }).catch(() => {});
+      await back.tap();
+      await page.locator(t("digest-row-ch1_sumi_secret_before")).waitFor();
+      // 閉じると人間関係のタブへ戻る。
+      await page.locator(t("digest-close")).tap();
+      await page.locator(t("relationship-digests")).waitFor({ state: "detached" });
+      await page.locator(t("sheet-menu-people")).waitFor();
+    }, { ...size, ...options });
+  }
+
+  await check("menu-empty", async page => {
+    await openPeople(page, []);
+    await page.locator(t("sheet-menu-relationship-digests")).scrollIntoViewIfNeeded();
+    await page.locator(t("sheet-menu-relationship-digests")).tap();
+    await page.locator(t("digest-empty")).waitFor();
+    assert.equal(await page.locator(t("digest-count")).textContent(), "0件");
+    assert.equal(await page.locator(".gal-digest-tabs").count(), 0, "記録が無ければ絞り込みを出さない");
+    await page.keyboard.press("Escape");
+    await page.locator(t("relationship-digests")).waitFor({ state: "detached" });
+    await page.locator(t("sheet-menu-people")).waitFor();
+  }, { ...SMALL, ...options });
+}, { entry, readySelector: t("vt-title-new") });

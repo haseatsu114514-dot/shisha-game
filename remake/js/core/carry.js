@@ -57,6 +57,7 @@ export const STATE_KEY_RULES = {
   pendingInvite: { verdict: "reset", note: "§2.2" },
   inbox: { verdict: "reset", note: "§2.2" },
   relationshipMemories: { verdict: "reset", note: "§2.2" },
+  relationshipDigests: { verdict: "reset", note: "§2.2。交流の思い出と同じく周回で消す（#5332）" },
   trpg: { verdict: "conditional", note: "在庫・所持・クリア・シフトは引き継ぐ。部活（club）は加入が人物イベント依存のためリセット（§2.1）" },
   recipes: { verdict: "carry", note: "発見レシピ（§2.1）" },
   keepsakes: { verdict: "conditional", note: "人物由来（撮影・贈答）はリセット。それ以外は引き継ぐ（§2.1）" },

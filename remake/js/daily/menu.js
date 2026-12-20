@@ -140,6 +140,12 @@ export async function openMenu({ tab = "agenda", canSave = () => true, current =
         if (!stillCurrent()) return action;
         continue;
       }
+      // 交流の記録（#5332）。読み終えた好感度イベントの振り返り。閉じたら人間関係へ戻る
+      if (action === "relationship-digests") {
+        await (await import("../scenes/relationship-digests.js")).openRelationshipDigests(owner);
+        if (!stillCurrent()) return action;
+        continue;
+      }
       if (action === "cat-visitor-book") {
         await (await import("../scenes/cat-visitor-book.js")).openCatVisitorBook(owner, stillCurrent);
         if (!stillCurrent()) return action;
@@ -810,6 +816,7 @@ function peopleTab(choose, seen) {
     el("section.dm-card.dm-books", { dataset: { test: "menu-books" } }, [
       el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑・記録" })]),
       el("div.dm-system", [
+        el("button.dm-btn.dm-sys", { type: "button", text: "交流の記録", dataset: { test: "menu-relationship-digests" }, onclick: () => choose("relationship-digests") }),
         el("button.dm-btn.dm-sys", { type: "button", text: "常連図鑑", dataset: { test: "menu-floor-guest-book" }, onclick: () => choose("floor-guest-book") }),
         visitorBookEntry(state) ? el("button.dm-btn.dm-sys", { type: "button", text: "猫図鑑", dataset: { test: "menu-cat-visitor-book" }, onclick: () => choose("cat-visitor-book") }) : null,
         // スロットを導入してから表示する（前はシステムタブにあった）
