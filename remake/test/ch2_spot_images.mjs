@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { sceneBg } from "../js/core/data.js";
 import { ROOMS, MAP, STATION } from "../js/chapters/ch2-city-data.js";
 import { CITY_OUTINGS, CITY_SHOP, CITY_CHAIN } from "../js/chapters/ch2-outings.js";
 
@@ -20,6 +21,10 @@ function assertRealImage(label, relPath) {
 
 // A02: 神崎の室内は採用済み内装 bg_ch2_kumicho_entry.webp を使う（街の店舗画像に逸れない）。
 assert.equal(ROOMS.kumicho, "../assets/backgrounds/bg_ch2_kumicho_entry.webp", "ROOMS.kumicho が採用内装を指していない");
+for (const time of ["day", "night"]) {
+  for (const name of ["bg_ryuji_shop.png", "bg_ch2_kumicho_entry.webp"])
+    assert.deepEqual(sceneBg(`res://assets/backgrounds/${name}`, time), { url: ROOMS.kumicho, tint: null });
+}
 for (const id of ["ageha", "kumicho", "kuraudo"]) assertRealImage(`ROOMS.${id}`, ROOMS[id]);
 
 // 街の地図・駅。
