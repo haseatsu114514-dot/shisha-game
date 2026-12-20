@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newState } from "../js/core/state.js";
+import { composeTenYearsLines } from "../js/scenes/ten-years-lines.js";
+import { affinityLevel, AFFINITY_RANK_PTS } from "../js/core/stats.js";
+import { enterEphemeralState, newState } from "../js/core/state.js";
 import { selectStoryEnding } from "../js/core/story-routes.js";
 import { chapterDay, relationshipElapsedDay } from "../js/core/chapter-clock.js";
 import { invitationVisitSpot, visitReminderSpot } from "../js/daily/invitations.js";
@@ -77,6 +79,46 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
     CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
 }
+// 十年後（#5629）。締めくくり未読でも♥5なら表示。単独交際の追記だけを区別する。
+{
+  const dialogues = Object.fromEntries(files.ending.map(row => [row.dialogue_id, row]));
+  const { lines, branches } = dialogues.ending_ten_years;
+  const ids = ["kumicho", "kuraudo", "ayatori", "steve", "volk", "da_silva", "master_hookah", "sheikh"];
+  assert.deepEqual(Object.keys(branches), ids);
+  const at = lines.findIndex(line => line.cue === "sweets");
+  const save = newState();
+  const restore = enterEphemeralState(save);
+  const read = extras => composeTenYearsLines(lines, extras, dialogues, affinityLevel);
+  try {
+    const max = AFFINITY_RANK_PTS[5];
+    for (const id of ids) {
+      const part = branches[id];
+      assert.equal(part.length, 4);
+      assert(part[0].cue && part.every(line => line.text && !line.face));
+      save.affinity[id] = max - 1;
+      assert.equal(read(), lines);
+      save.affinity[id] = max;
+      assert.deepEqual(read(), [...lines.slice(0, at), ...part, ...lines.slice(at)], id);
+      delete save.affinity[id];
+    }
+    const heroines = ["rio", "ageha", "samechan", "hiyori", "mashiro", "noor"];
+    for (const id of [...ids, ...heroines, "sumi", "adam", "naru", "minto", "tsumugi"]) save.affinity[id] = max;
+    const episodes = heroines.flatMap(id => dialogues["ending_ten_years_" + id].lines);
+    const all = [...lines.slice(0, at), ...episodes, ...ids.flatMap(id => branches[id]), ...lines.slice(at)];
+    assert.deepEqual(read(), all, "全員♥5、共通の5人は一度だけ");
+    save.lovers = ["rio"];
+    delete save.affinity.rio;
+    assert.deepEqual(read({ episode: dialogues.ending_ten_years_rio.lines }), all, "単独交際と♥5の重複なし");
+    save.lovers = ["minto"];
+    save.affinity.rio = max;
+    const extra = dialogues.ending_ten_years_minto_extra.lines;
+    assert.deepEqual(read({ afterCue: { mint: extra } }), [...all.slice(0, at), ...extra, ...all.slice(at)]);
+    assert.deepEqual(read(), all, "再読で追加行が残らない");
+  } finally {
+    restore();
+  }
+}
+
 files.ch1_sumi = readData("dialogue/ch1_sumi").dialogues;
 const connected = [];
 for (const [file, ids] of Object.entries(CH5_SCENE_FILES)) {
