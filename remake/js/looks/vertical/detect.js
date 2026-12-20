@@ -1,3 +1,4 @@
+import { portraitCover } from "../../core/portrait-cover.js";
 import { stageParked, RICH_DIALOG_BODY } from "../../core/portrait-mode.js";
 import { dialogueLog } from "../../vn/engine.js";
 import { limeCoachView } from "../../daily/phone.js";
@@ -57,6 +58,8 @@ export const isLoading = () => !!document.querySelector("#boot:not(.done), .load
 
 /** 場面内の素材待ち。表示の遅延中も作業台や舞台の aria-busy を見て判定する。 */
 export function scenePreparation() {
+  const preparation = portraitCover();
+  if (preparation?.kind === "loading") return preparation;
   const notice = document.querySelector("#fx > .vn-loading, #stage > .vn-loading, #screen > .bench:not(.done) > .craft-loading");
   if (notice || document.querySelector('#stage[aria-busy="true"], #screen > .bench:not(.done)[aria-busy="true"]')) {
     // map: 地図を開く前の待ち（daily/map.js の chooseSpot）。覆いは前の背景を出さない（VMC03）
@@ -193,6 +196,8 @@ export function detectState(own = [], vertical = document.documentElement.datase
   }
 
   // 覆い: 演出の層に何か出ている・煙や暗転で覆っている
+  const cover = vertical && portraitCover();
+  if (cover) return { kind: "cover", pressable: cover.kind === "beat", base: true };
   const overlays = [...(byId("fx")?.children || [])].filter((node) => !node.matches(FX_HARMLESS));
   if (vertical) {
     const screen = byId("screen");
