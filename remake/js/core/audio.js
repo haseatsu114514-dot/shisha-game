@@ -10,9 +10,9 @@ let bgmBus = null;
 let audioUnlocked = false;
 let lastPhoneReceiveAt = -Infinity;
 let lastCoalEmberAt = -Infinity;
-let rainMode = null;
+let rainPlace = null;
 let rainLoop = null;
-let rainBuffer = null;
+let rainDuck = false;
 let noiseBuffer = null;
 let bgmDuck = 1;
 let bgmPaused = false;
@@ -576,6 +576,7 @@ let rotateHeld = false;
 document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
+  syncRain();
   if (rotateHeld) { stopActiveSe(); currentEl?.pause(); resetBgmTempo(); }
   else if (currentEl && !bgmPaused) currentEl.play().catch(() => {});
 });
@@ -586,6 +587,7 @@ function ensureCtx() {
   if (!AC) return null;
   ctx = new AC();
   ctx.addEventListener?.("statechange", syncPulls);
+  ctx.addEventListener?.("statechange", syncRain);
   master = ctx.createGain();
   master.gain.value = rotateHeld ? 0 : 1;
   master.connect(ctx.destination);
@@ -655,54 +657,182 @@ export function applyVolumes() {
 }
 
 // 雨はユーザー操作で解放された既存の AudioContext / 効果音バスだけを使う。
-export function setRainAmbience(mode = null) {
-  rainMode = mode === "outdoor" || mode === "indoor" ? mode : null;
+export function setRainAmbience(mode = null, place = null, duck = false) {
+  const fallback = mode === "outdoor" ? "street" : mode === "indoor" ? "indoor" : null;
+  rainPlace = fallback && (Object.hasOwn(RAIN_PLACES, place) ? place : fallback);
+  rainDuck = duck;
   syncRain();
 }
 
-function stopRain() {
-  if (!rainLoop) return;
-  const { source, filter, gain } = rainLoop;
-  rainLoop = null;
-  source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
-  // 早送りで雨のない場面へ移っても、波形の途中で音を切らない。
-  const now = ctx.currentTime;
-  gain.gain.setTargetAtTime(0, now, .02);
-  source.stop(now + .14);
+function rainEnabled() {
+  return rainPlace && audioUnlocked && ctx?.state === "running" && Number(config.seVolume) > 0
+    && !config.mute && !config.muted && !document.hidden && !rotateHeld;
+}
+
+// 観音堂で数える一滴だけは、画面の波紋と同じ合図で鳴らす。
+export function playRainDrip() {
+  if (rainEnabled()) rainLoop?.drip();
 }
 
 function syncRain() {
-  if (!rainMode || !audioUnlocked || !ctx || ctx.state !== "running"
-    || !(Number(config.seVolume) > 0) || config.mute || config.muted || document.hidden) {
-    stopRain();
+  if (!rainEnabled()) {
+    rainLoop?.stop();
+    rainLoop = null;
     return;
   }
-  if (!rainLoop) {
-    if (!rainBuffer) {
-      rainBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 3), ctx.sampleRate);
-      const samples = rainBuffer.getChannelData(0);
-      let low = 0;
-      for (let i = 0; i < samples.length; i++) {
-        const white = Math.random() * 2 - 1;
-        low = (low + white * 0.025) / 1.025;
-        samples[i] = white * 0.22 + low * 2.4;
+  rainLoop ??= createRainLoop();
+  rainLoop.update(rainPlace, rainDuck);
+}
+
+// 遠雨・路面・手前の一粒。音源は雨の日に初めて合成し、場面を移るたびに作り直さない。
+// ゲーム側の抽選に触れない音専用の系列。左右は低いざわめきだけ少し混ぜる。
+const RAIN_RATE = 16000;
+let rainSeed = 314159;
+function rainRandom() {
+  rainSeed ^= rainSeed << 13;
+  rainSeed ^= rainSeed >>> 17;
+  rainSeed ^= rainSeed << 5;
+  return (rainSeed >>> 0) / 4294967296;
+}
+
+const RAIN_PLACES = {
+  street: { far: .28, road: .26, cutoff: 5400, detail: .52, material: "stone", gap: .09 },
+  map:    { far: .23, road: .15, cutoff: 3700, detail: .26, material: "stone", gap: .20 },
+  temple: { far: .24, road: .16, cutoff: 4100, detail: .46, material: "stone", gap: .16 },
+  cafe:   { far: .16, road: .07, cutoff: 1520, detail: .35, material: "glass", gap: .18 },
+  home:   { far: .13, road: .03, cutoff: 1050, detail: .25, material: "sill", gap: .36 },
+  indoor: { far: .12, road: .02, cutoff:  870, detail: .12, material: "sill", gap: .55 },
+};
+
+function rainBed(ctx, size, pavement) {
+  const buffer = ctx.createBuffer(2, size, RAIN_RATE);
+  for (let side = 0; side < 2; side++) {
+    const data = buffer.getChannelData(side);
+    let high = 0, mid = 0, low = 0, bass = 0, splash = 0;
+    for (let i = 0; i < size; i++) {
+      const w = rainRandom() * 2 - 1;
+      high += .64 * (w - high);
+      mid += .21 * (w - mid);
+      if (pavement) {
+        // 粒の密度にむらをつけ、細かい水跳ねだけを残す。
+        const hit = rainRandom();
+        splash = hit < .052 ? .52 - hit * 8 : splash * .957;
+        data[i] = (high - mid) * splash;
+      } else {
+        low += .061 * (w - low);
+        bass += .022 * (w - bass);
+        data[i] = .06*w + .13*high + .28*mid + .50*low - .97*bass;
       }
     }
-    const source = ctx.createBufferSource();
-    source.buffer = rainBuffer;
-    source.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.Q.value = 0.35;
-    const gain = ctx.createGain();
-    gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(seBus);
-    source.start();
-    rainLoop = { source, filter, gain };
+    for (let i = 0; i < 48; i++) {
+      data[i] *= i / 48;
+      data[size - 1 - i] *= i / 48;
+    }
   }
-  const outside = rainMode === "outdoor";
-  rainLoop.filter.frequency.setTargetAtTime(outside ? 1800 : 650, ctx.currentTime, 0.18);
-  rainLoop.gain.gain.setTargetAtTime(outside ? 0.055 : 0.018, ctx.currentTime, 0.2);
+  if (!pavement) {
+    const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+    for (let i = 0; i < size; i++) {
+      const a = left[i], b = right[i];
+      left[i] = .975*a + .22*b;
+      right[i] = .975*b + .22*a;
+    }
+  }
+  return buffer;
+}
+
+// 石畳、ガラス、庇の短い打音。観音堂の軒滴だけは着水後に音程が少し上がる。
+function rainImpact(ctx, material) {
+  const water = material === "water";
+  const tone = { stone: .05, glass: .20, sill: .24, water: .50 }[material];
+  const pitch = { stone: 2250, glass: 1170, sill: 530, water: 850 }[material];
+  const frequency = pitch * (water ? 1 : .78 + rainRandom() * .44);
+  const length = water ? .018 : .005 + rainRandom() * .005;
+  const decay = Math.exp(-1 / (RAIN_RATE * length));
+  const size = Math.round(RAIN_RATE * length * 7);
+  const buffer = ctx.createBuffer(2, size, RAIN_RATE);
+  const left = buffer.getChannelData(0), right = buffer.getChannelData(1);
+  const pan = water ? .37 : .08 + .84 * rainRandom();
+  const level = water ? .68 : .12 + .28 * rainRandom() ** 2;
+  let ring = 1, phase = 0, last = 0, low = 0;
+  for (let i = 0; i < size; i++) {
+    phase += 2 * Math.PI * frequency / RAIN_RATE * (water ? 1 + .19 * (1 - ring) : 1);
+    last += .70 * (rainRandom() * 2 - 1 - last);
+    low += .25 * (last - low);
+    const v = level * Math.min(i / 4, 1) * ring * ((last - low) * ring + tone * Math.sin(phase));
+    left[i] = v * Math.sqrt(1 - pan);
+    right[i] = v * Math.sqrt(pan);
+    ring *= decay;
+  }
+  return buffer;
+}
+
+let rainBeds;
+function createRainLoop() {
+  // 長さの異なる二つのループ（合計約1.1MB）。気配は空間移動中も途切れさせない。
+  rainBeds ??= [rainBed(ctx, 91367, false), rainBed(ctx, 57853, true)];
+  const output = ctx.createGain(), air = ctx.createBiquadFilter();
+  output.gain.value = 0;
+  output.connect(seBus);
+  air.type = "lowpass";
+  air.Q.value = -2;
+  air.connect(output);
+  function layer(destination) {
+    const node = ctx.createGain();
+    node.gain.value = 0;
+    node.connect(destination);
+    return node;
+  }
+  const far = layer(air), road = layer(air), detail = layer(output);
+  const active = new Set();
+  let scene, quiet, stopped = false;
+
+  function play(buffer, to, delay = 0, loop = false, done) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+    source.connect(to);
+    active.add(source);
+    source.onended = () => {
+      active.delete(source);
+      source.disconnect();
+      if (!stopped) done?.();
+      else if (!active.size) output.disconnect();
+    };
+    source.start(ctx.currentTime + delay, loop ? rainRandom() * buffer.duration : 0);
+  }
+
+  // 近景の音はひとつずつ不規則に。早送りでも次の一粒しか予約しない。
+  function scatter() {
+    play(rainImpact(ctx, scene.material), detail, scene.gap * rainRandom(), false, scatter);
+  }
+  play(rainBeds[0], far, 0, true);
+  play(rainBeds[1], road, 0, true);
+
+  return {
+    update(place, duck) {
+      const next = RAIN_PLACES[place] || RAIN_PLACES.indoor;
+      if (next === scene && duck === quiet) return;
+      const start = !scene;
+      scene = next;
+      quiet = duck;
+      const now = ctx.currentTime;
+      far.gain.setTargetAtTime(scene.far, now, .21);
+      road.gain.setTargetAtTime(scene.road, now, .16);
+      air.frequency.setTargetAtTime(scene.cutoff, now, .15);
+      detail.gain.setTargetAtTime(scene.detail, now, .13);
+      output.gain.setTargetAtTime(duck ? .12 : .24, now, duck ? .064 : .17);
+      if (start) scatter();
+    },
+    drip() {
+      if (scene === RAIN_PLACES.temple) play(rainImpact(ctx, "water"), detail);
+    },
+    stop() {
+      stopped = true;
+      const now = ctx.currentTime;
+      output.gain.setTargetAtTime(0, now, .02);
+      for (const source of active) source.stop(now + .14);
+    },
+  };
 }
 
 // ---------------------------------------------------------------- SE（録音未読込時・演出用の合成）

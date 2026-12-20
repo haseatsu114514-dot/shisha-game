@@ -2,7 +2,7 @@
 // 選んだ店が画面の真ん中へ来るように動かす（試作 VPL06・VPL10）。左右キー・札を払う＝地図の左から右の順に隣の店へ、
 // 上下＝その方向にある店（横ずれが小さい店を優先）、下に店が無いときは一覧を開く。
 // （本編は1回目で選び、選んでいるピンをもう一度押すと行く）。行けるかどうか・料金・体力の判定は本編のまま。
-import { renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
+import { rainScene, renderWeatherLayer, weatherSkyTone } from "../../daily/weather.js";
 import { useHudAction } from "../../daily/hud.js";
 import { mapDestinations, mapPanel, sourceSize } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
@@ -894,11 +894,12 @@ export function createMapScene(frame) {
       cam = null;
     }
     // 天気は地図側で確定済み。看板と操作の下に置き、行き先を選び直しても雨を再始動しない。
-    const rainy = map.dataset.rain === "true" && region !== "dubai";
+    const scene = map.dataset.rain === "true" && region !== "dubai" ? rainScene(tall || art, "map") : null;
+    const rainy = scene?.mode === "outdoor";
     const sky = rainy ? weatherSkyTone(art, map.dataset.night === "true" ? "night" : "") : "none";
     if (rain.dataset.sky !== sky) {
       view.classList.toggle("rain", rainy);
-      renderWeatherLayer(rain, rainy ? { mode: "outdoor" } : null, { sky, view: "map", el });
+      renderWeatherLayer(rain, rainy ? scene : null, { sky, view: "map", night: map.dataset.night === "true", el });
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));

@@ -63,11 +63,14 @@ export const RAIN_SPOT_TEXTS = { kannon: ["kannon_rain", "kannon_rain_drops"], c
 
 // 雨は背景の外に出す。窓が確認できない店内は音だけにし、部屋の中に降らせない。
 const TONARI_WINDOWS = [[2,70,54,245],[88,91,56,237],[300,148,31,160],[351,167,31,137],[830,196,46,108],[898,196,46,108]];
-const HOME_WINDOWS = [[677,137,104,135],[800,137,76,135]];
+const HOME_WINDOWS = [[681,133,99,134],[803,133,62,134]];
 const C_STATION_WINDOWS = [[540,190,17,99],[572,183,23,118],[609,174,39,129],[741,157,53,139],[812,147,51,150],[881,139,38,146],[1061,107,65,209],[1145,91,114,220]];
 const CHOIZAP_WINDOWS = [[731,152,61,28],[815,152,50,28],[1123,156,104,24]];
 // 新カフェ店内の窓ガラスだけ。枠・室内の椅子・テーブルへ雨を重ねない。
-const CAFE_WINDOWS = [[355,167,72,140],[456,167,93,141],[581,153,143,178],[765,153,91,174],[893,145,54,186],[963,119,231,207]];
+const CAFE_WINDOWS = [[366,169,31,136],[457,169,13,141],[494,166,62,144],[582,160,138,160],[769,144,84,171],[913,130,31,182]];
+// 晴れの昼と夜は縦長の原画。曇りの昼は横長で、サッシの位置が違う。座標の単位だけ共通にする。
+const CAFE_TALL_WINDOWS = [[447,158,83,135],[564,154,64,138],[726,149,351,154],[1212,140,65,158]];
+const MAP_BG_RE = /^bg_(?:osu_map(?:_tall(?:_station)?)?|map_local|(?:widehanga|tokyo)_map(?:_tall)?)(?:_day|_night)?\.png$/;
 // 第2章・柚ヶ谷の窓がある室内（1280×720 背景の実画像で確認した外窓ガラス領域のみ。柱・家具・水槽・暖簾・障子を避ける）
 const YUZUGAYA_C_STATION_WINDOWS = [[878,100,24,168],[914,78,34,190],[962,54,34,284],[1114,8,64,300],[1182,8,64,300]];
 const YUZUGAYA_SHOP_WINDOWS = [[60,66,96,102],[172,112,70,228],[256,146,48,172]];
@@ -75,7 +78,7 @@ const YUZUGAYA_AQUARIUM_WINDOWS = [[6,38,66,310],[152,144,84,204],[272,224,60,12
 const YUZUGAYA_SENTO_WINDOWS = [[41,104,46,42],[115,146,55,27],[190,181,45,17],[443,147,13,28]];
 const VOLK_SHOP_WINDOWS = [[2,8,64,232],[126,48,70,300],[204,80,44,264],[256,98,26,242]];
 
-const OUTDOOR_BG_RE = /^bg_(?:osu_map|map_local|widehanga_map|widehanga_station|street|kannon|tonari_outside|shishark|shishark_preparing|ch2_venue_bench|kemurikusa_outside|station_walk|toosu_park|tokyo_benten|tokyo_station)(?:_day|_night)?\.png$/;
+const OUTDOOR_BG_RE = /^bg_(?:widehanga_station|street|kannon|tonari_outside|shishark|shishark_preparing|ch2_venue_bench|kemurikusa_outside|station_walk|toosu_park|tokyo_benten|tokyo_station)(?:_day|_night)?\.png$/;
 
 const INDOOR_WINDOWS_BY_BG = [
   [/^bg_tonari_inside_(?:day|night)\.png$/, TONARI_WINDOWS],
@@ -90,15 +93,23 @@ const INDOOR_WINDOWS_BY_BG = [
   [/^bg_volk_shop(?:_day)?\.png$/, VOLK_SHOP_WINDOWS],
 ];
 
+function weatherFile(background) {
+  return String(background || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png")
+    .replace(/_(?:overcast|rain)_(day|night)\.png$/, "_$1.png");
+}
+
 /** 見えている背景と画面に対応する雨。抽選とセーブ値は既存 isRainy を使う。 */
 export function rainScene(background, screen) {
   if (["title", "end", "result", "count", "trpg", "staff-roll"].includes(screen)) return null;
-  const file = String(background || "").split(/[?#]/)[0].split("/").pop().replace(/\.webp$/, ".png")
-    .replace(/_(?:overcast|rain)_(day|night)\.png$/, "_$1.png");
+  const file = weatherFile(background);
   // ドバイの背景にも雨を重ねない（第5章でドバイへ発つ機内の場面は、街の札が変わる前に読む）
   if (!file || /(?:title|tournament)/.test(file) || /^bg_(?:dubai_|fookah_dubai)/.test(file) || !isRainy()) return null;
-  if (OUTDOOR_BG_RE.test(file)) {
+  if (MAP_BG_RE.test(file) || OUTDOOR_BG_RE.test(file)) {
     return { mode: "outdoor", windows: [] };
+  }
+  if (/\/(?:dot|photo2?)\//.test(background)) return { mode: "indoor", windows: [] };
+  if (/(?:^|\/)bg_cafe_(day|night)\.(webp|png)(?:[?#]|$)/.test(background)) {
+    return { mode: "indoor", windows: CAFE_TALL_WINDOWS };
   }
   const windows = INDOOR_WINDOWS_BY_BG.find(([re]) => re.test(file))?.[1] || [];
   return { mode: "indoor", windows };
@@ -117,10 +128,23 @@ export function weatherSkyTone(background = "", tint = "") {
 export function weatherViewKind(background = "", scene = null) {
   if (!scene) return "none";
   if (scene.mode !== "outdoor") return "indoor";
-  const file = String(background || "").split(/[?#]/)[0].split("/").pop();
-  if (/^bg_(?:osu_map|map_local|widehanga_map)/.test(file)) return "map";
+  const file = weatherFile(background);
+  if (MAP_BG_RE.test(file)) return "map";
   if (/^bg_widehanga_station/.test(file)) return "station";
   return "street";
+}
+
+// 画面と音で同じ場所を使う。構図の違う別絵には原画の路面や石段を重ねない。
+export function rainProfile(background, scene) {
+  const view = weatherViewKind(background, scene);
+  const file = weatherFile(background);
+  const place = !scene ? "none" : view === "map" ? "map"
+    : /^bg_kannon_/.test(file) ? "temple" : /^bg_cafe_/.test(file) ? "cafe"
+    : /^bg_home_/.test(file) ? "home" : scene.mode === "indoor" ? "indoor" : "street";
+  const original = scene && !/\/(?:dot|photo2?)\//.test(background);
+  const surface = original && /^bg_street_/.test(file) ? "road"
+    : original && place === "temple" && /_rain_(?:day|night)\./.test(String(background).split(/[?#]/)[0]) ? "steps" : "";
+  return { view, place, surface, night: /_night\.png$/.test(file), tall: scene?.windows === CAFE_TALL_WINDOWS };
 }
 
 // 天候抽選とは無関係な描画専用の系列。同じ場面に戻っても配置が飛ばず、乱数やセーブを消費しない。
@@ -145,26 +169,30 @@ function rainStreaks(node, pick, map, el) {
     const n = map ? mapCount : count;
     for (let i = 0; i < n; i++) {
       const duration = seconds * pick(.87, 1.2);
+      const gust = depth === "near" && !map;
       node.append(el("i.weather-drop", { dataset: { depth }, style: {
         left: `${((i + pick(-.3, 1.3)) * 100 / n).toFixed(2)}%`,
         "--wind": `${(wind + pick(-2.4, 2.4)).toFixed(2)}deg`,
         "--length": `${(length * pick(.72, 1.32)).toFixed(1)}px`,
         "--satellite": `${pick(-34, 34).toFixed(1)}px`,
         opacity: pick(.73, 1).toFixed(2),
-        animationDuration: `${duration.toFixed(3)}s`,
-        animationDelay: `${-pick(0, duration).toFixed(3)}s`,
+        animationDuration: `${duration.toFixed(3)}s` + (gust ? ", 7.3s" : ""),
+        animationDelay: `${-pick(0, duration).toFixed(3)}s` + (gust ? ", 0s" : ""),
       } }));
     }
   }
 }
 
 // 輪の中心が着水点。駅は横断歩道、通りは手前の路面に寄せ、俯瞰地図の屋根には出さない。
-function rainContacts(node, pick, view, el) {
+function rainContacts(node, pick, surface, el) {
   for (let i = 0; i < 9; i++) {
-    const x = (i + pick(.16, .84)) * 100 / 9;
-    const curb = view === "station" ? 67 : 77 - x * .12;
-    const y = pick(curb, 79);
-    const size = (y - 55) * pick(.92, 1.32);
+    // 道路は奥ほど幅を狭める。観音堂は階段の踏み面と下の石畳だけに置く。
+    const y = surface === "steps" ? [66,69,72,75,78,80,92,95,98][i]
+      : surface === "road" ? 62 + i * 3.2 + pick(-1, 1) : pick(67, 79);
+    const x = surface === "steps" ? pick(39, 61)
+      : surface === "road" ? pick(Math.max(35, 66 - (y - 58) * 1.13), 66.8)
+      : (i + pick(.16, .84)) * 100 / 9;
+    const size = Math.min(31, (y - 55) * pick(.92, 1.32));
     const duration = pick(1.15, 1.95);
     node.append(el("b.weather-ripple", { style: {
       left: `${x.toFixed(1)}%`,
@@ -176,12 +204,15 @@ function rainContacts(node, pick, view, el) {
 }
 
 /** 背景だけに描く。屋外は雨筋と霞、室内は指定された窓ガラスだけに水滴を置く。 */
-export function renderWeatherLayer(host, scene, { sky = "day", view = "street", pavement = view === "station", el } = {}) {
+export function renderWeatherLayer(host, scene, { sky = "day", view = "street", place = view, surface = "", night = false, tall = false, el } = {}) {
   if (!host || !el) return;
   host.replaceChildren();
   host.dataset.mode = scene?.mode || "none";
   host.dataset.sky = scene ? sky : "none";
   host.dataset.view = scene ? view : "none";
+  host.dataset.place = scene ? place : "none";
+  host.dataset.format = tall ? "portrait" : "wide";
+  host.dataset.time = night ? "night" : "day";
   host.hidden = !scene;
   if (!scene) return;
 
@@ -190,8 +221,13 @@ export function renderWeatherLayer(host, scene, { sky = "day", view = "street", 
   if (scene.mode === "outdoor") {
     const node = el("div.weather-sheet.outdoor", { dataset: { view, sky } });
     node.append(el("span.weather-mist", { "aria-hidden": "true" }));
+    if (view === "station") rainContacts(node, pick, "", el);
+    if (surface && view === "street") {
+      const ground = el("div.weather-ground", { dataset: { surface } });
+      rainContacts(ground, pick, surface, el);
+      node.append(ground);
+    }
     rainStreaks(node, pick, view === "map", el);
-    if (pavement && view !== "map") rainContacts(node, pick, view, el);
     host.append(node);
     return;
   }
@@ -203,7 +239,7 @@ export function renderWeatherLayer(host, scene, { sky = "day", view = "street", 
       width: `${100 * w / 1280}%`, height: `${100 * h / 720}%`,
     } });
     for (let i = 0; i < 5; i++) {
-      const duration = pick(2.7, 5.8);
+      const duration = pick(4.2, 8.4);
       node.append(el("i.weather-drop", { style: {
         left: `${(i * 18 + pick(6, 20)).toFixed(2)}%`,
         "--length": `${pick(7, 20).toFixed(1)}px`,

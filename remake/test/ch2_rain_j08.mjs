@@ -8,6 +8,7 @@ import {
   weatherOf,
   rainScene,
   weatherSkyTone,
+  rainProfile,
   weatherViewKind,
   renderWeatherLayer,
 } from "../js/daily/weather.js";
@@ -170,6 +171,47 @@ const totalWindowDrops = host.children.reduce(
   0,
 );
 assert.equal(totalWindowDrops, indoorScene.windows.length * 5);
+
+// 縦地図でも目に見えている屋外の雨と音の場所が一致する。雨天原画の時刻も保持する。
+function renderRain(file) {
+  const scene = rainScene(file, "vn");
+  const profile = rainProfile(file, scene);
+  renderWeatherLayer(host, scene, { ...profile, sky: weatherSkyTone(file), el: mockEl });
+  return host.children[0]?.children.find(n => n.classList.has("weather-ground"));
+}
+for (const file of [
+  "img/backgrounds/bg_osu_map_tall_station_rain_day.webp?v=1",
+  "bg_osu_map_tall_station_rain_night.webp#map",
+  "bg_osu_map_tall_day.png", "bg_widehanga_map_tall_night.webp", "bg_tokyo_map_day.png", "bg_tokyo_map_tall_day.webp",
+]) {
+  assert.equal(renderRain(file), undefined);
+  assert.equal(host.dataset.mode, "outdoor", file);
+  assert.equal(host.dataset.view, "map", file);
+  assert.equal(host.dataset.place, "map", file);
+}
+assert.equal(renderRain("bg_street_overcast_night.webp").dataset.surface, "road");
+assert.equal(host.dataset.time, "night");
+assert.equal(renderRain("bg_kannon_rain_day.webp?v=12").dataset.surface, "steps");
+assert.equal(host.dataset.place, "temple");
+assert.equal(renderRain("bg_kannon_day.webp"), undefined);
+assert.equal(renderRain("img/backgrounds/dot/bg_street_night.webp"), undefined);
+renderRain("bg_cafe_overcast_day.webp");
+assert.equal(host.dataset.place, "cafe");
+assert.equal(host.dataset.format, "wide");
+assert.equal(host.children.length, 6);
+renderRain("bg_cafe_night.webp");
+assert.equal(host.dataset.format, "portrait");
+assert.equal(host.children.length, 4);
+renderRain("bg_home_overcast_night.webp");
+assert.equal(host.dataset.place, "home");
+assert.equal(host.dataset.format, "wide");
+renderRain("bg_eden_shop.webp");
+assert.equal(host.dataset.place, "indoor");
+assert.equal(host.children.length, 0);
+renderRain("bg_dubai_map_tall_day.webp");
+assert.equal(host.dataset.place, "none");
+assert.equal(host.hidden, true);
+assert.equal(JSON.stringify(state), beforeDrawing);
 
 // 7. CSS の軽量化・reduced-motion 対応確認（map-weather の background-position アニメ廃止）
 const baseCss = fs.readFileSync(new URL("../css/base.css", import.meta.url), "utf8");

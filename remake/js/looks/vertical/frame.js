@@ -409,10 +409,12 @@ export function mirrorBackground(host, { focusX: askedX = null, focusY = 40, dia
     rain.removeAttribute("id");
     rain.classList.add("vt-weather");
     // 窓は原画の座標。背景と同じ切り抜き位置で、画面外にある窓も枠ごと隠す。
-    if (weather.dataset.mode === "indoor") {
+    if (weather.dataset.mode === "indoor" || rain.querySelector(".weather-ground")) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
       rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
     }
+    // 路面の反射は読み込み済みの背景を使う。夜は看板、昼は空の色を拾う。
+    if (rain.querySelector('[data-surface="road"]')) rain.style.setProperty("--wet-art", layer.style.backgroundImage);
     host.append(rain);
   }
   return url;

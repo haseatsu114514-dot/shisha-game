@@ -20,8 +20,8 @@ import { loadVnFonts } from "../core/vn-fonts.js";
 import { state, markMet, STAT_EN, timeOfDay, config, currentAutoSaveSource } from "../core/state.js";
 import { on } from "../core/bus.js";
 import { applyStats, gainAffinity, addMoney, affinityLevel, earnSceneCompletion } from "../core/stats.js";
-import { setBg, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
-import { SE, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
+import { setBg, syncRainSound, layers, toast, flash, shake, modal, dropRetired, imageReady, withSceneLoading } from "../core/ui.js";
+import { SE, playRainDrip, playSe, playBgm, preloadBgm, requestedBgm, duckBgm } from "../core/audio.js";
 import { formatHtml, visibleLength, stripTags, pausePoints } from "./text.js";
 import { playerInner } from "./inner.js";
 import { dialoguePages } from "./layout.js";
@@ -536,6 +536,7 @@ export function play(idOrDlg, opts = {}) {
       me.ready = true;
       layers.vn.classList.add("active");
       document.body.classList.add("in-vn");
+      syncRainSound();
       next();
     });
   });
@@ -661,6 +662,22 @@ function completeDialogueAffinity(r) {
   }
 }
 
+// 軒下に入る行から、次の「一、二、三」まで。読んでいる人の操作を待たせない。
+async function templeDrips(r) {
+  const active = () => running === r && !skipMode && !vnTest.turbo && !document.hidden
+    && r.currentId === "kannon_rain_drops" && (isActiveDialogueLine(1) || isActiveDialogueLine(2))
+    && layers.weather?.dataset.place === "temple";
+  for (let i = 0; i < 3 && active(); i++) {
+    const ground = document.querySelector('.vt-shell[data-scene="vn"] .vt-bg .weather-ground[data-surface="steps"]');
+    const drop = ground && !reducedMotion() ? el("i.weather-eave") : null;
+    if (drop) ground.append(drop);
+    await sleep(330);
+    if (active()) playRainDrip();
+    await sleep(590);
+    drop?.remove();
+  }
+}
+
 function finish(cancelled = false) {
   const r = running;
   running = null;
@@ -686,6 +703,7 @@ function finish(cancelled = false) {
   layers.vn.classList.remove("active");
   hideLog();
   document.body.classList.remove("in-vn", "vn-open", "vn-lift-props");
+  syncRainSound();
   hidePortraitCg();
   if (dom.direct) Object.assign(dom.view, { cg: null, diagram: null, scent: null });
   else {
@@ -1203,6 +1221,7 @@ async function showLine(line) {
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
   r.activeSeenKey = line._seenKey;
+  if (r.currentId === "kannon_rain_drops" && isActiveDialogueLine(1)) void templeDrips(r);
   if (skipMode && config.skipSeenOnly && !readSeenLines().has(r.activeSeenKey)) setSkip(false);
   let inner = playerInner(line);
   if (inner && hooks.interpolate) inner = hooks.interpolate(inner);

@@ -259,6 +259,16 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   width: 2px;
   background: linear-gradient(transparent, #cfeaff87 63%, #f6fcfff7 92%, #c6e2f5ac);
 }
+/* 近くを横切る数粒だけ、同じ風で角度をゆっくり変える。 */
+.weather-sheet:not([data-view="map"]) .weather-drop[data-depth="near"] {
+  animation-name: scene-rainfall, rain-wind;
+  animation-timing-function: linear, ease-in-out;
+}
+@keyframes rain-wind {
+  0%, 100% { rotate: -1deg; }
+  36% { rotate: 3deg; }
+  73% { rotate: -2.5deg; }
+}
 /* 細かい随伴粒は同じ雨筋の一部。アニメーションの数は増やさずに凹凸の多い街並みでも読めるように。 */
 .weather-drop[data-depth="mid"]::after,
 .weather-sheet[data-view="map"] .weather-drop[data-depth="near"]::after {
@@ -319,9 +329,75 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
   20%, 100% { opacity: 0; transform: translate(-5px, 0); }
 }
 
+/* 雨天専用の原画は灯りと濡れた石の明るさを残す。 */
+[data-place="temple"] .weather-sheet.outdoor { background: linear-gradient(#1d385027, transparent 70%); }
+[data-time="night"] .weather-mist { opacity: .35; }
+[data-time="night"] .outdoor .weather-drop:nth-child(4n) {
+  background: linear-gradient(transparent, #ffe1ab9c 88%, transparent);
+}
+
+/* 背景と同じ cover の面。反射は動かさず、上の波紋と短い光だけを動かす。 */
+.weather-ground { position: absolute; inset: 0; }
+.weather-ground[data-surface="road"] {
+  clip-path: polygon(65% 58%, 68.6% 58%, 76.5% 100%, 14% 100%, 47.5% 74%, 56% 67%);
+  background: #12233c70;
+}
+.weather-ground[data-surface="road"]::before,
+.weather-ground[data-surface="road"]::after {
+  content: "";
+  position: absolute;
+  inset: 58% 0 0;
+}
+.weather-ground[data-surface="road"]::before {
+  background: var(--wet-art, none) center 31% / 100% 238%;
+  transform: scaleY(-1);
+  filter: blur(1.5px) saturate(1.18);
+  opacity: .55;
+  mask-image: repeating-linear-gradient(#000b, #000 1px, #0008 2px, #000c 4px, #0006 5px);
+}
+.weather-ground[data-surface="road"]::after {
+  background: radial-gradient(ellipse 9% 95% at 64% 44%, #d6efff87, transparent),
+    radial-gradient(ellipse 2% 48% at 44% 90%, #ffcca54d, transparent);
+}
+[data-time="night"] .weather-ground[data-surface="road"]::after {
+  background:
+    radial-gradient(ellipse 3% 59% at 43% 97%, #ffac42aa, transparent),
+    radial-gradient(ellipse 2% 45% at 51% 60%, #ffb960a8, transparent),
+    radial-gradient(ellipse 1.5% 30% at 57% 43%, #ffb869be, transparent),
+    radial-gradient(ellipse 2% 26% at 63% 24%, #ffcf96a1, transparent);
+  mask-image: repeating-linear-gradient(#0003, #000b 1px, #0004 3px, #0003 6px, #000 7px);
+  animation: road-glint 2.7s ease-in-out infinite alternate;
+}
+@keyframes road-glint {
+  0%, 67% { opacity: .66; }
+  41%, 100% { opacity: 1; }
+}
+
+/* 観音堂の軒から石段まで。着水の時刻は会話の雨だれの音と共通。 */
+.weather-eave {
+  position: absolute; left: 45.8%; top: 36%; height: 36%; width: 2px;
+}
+.weather-eave::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 5%;
+  border-radius: 50%; background: linear-gradient(transparent, #fff2cd);
+  animation: eave-fall .33s ease-in both;
+}
+@keyframes eave-fall {
+  from { transform: scaleY(.32); }
+  to { transform: translateY(1900%); }
+}
+.weather-eave::after {
+  content: ""; position: absolute; left: -12px; bottom: -3px; width: 24px; height: 5px;
+  border-radius: 50%; border: 1px solid #ffefc5; box-shadow: 0 0 3px #ffe0ab87;
+  animation: scene-rain-ring .92s .25s linear both;
+}
+
 /* 室内には通り雨を流さず、ガラスについた小粒だけが時折ゆっくり伝う。 */
 .weather-sheet.window {
-  background: linear-gradient(155deg, #b9e3ff13, #4d70931f);
+  background:
+    radial-gradient(ellipse 1.4px 1.9px at 21% 35%, #edf9ffb0, #19385866 70%, transparent) 0 0 / 37px 61px,
+    radial-gradient(ellipse 1.1px 1.6px at 75% 61%, #e9f8ffad, #06162f66 72%, transparent) 0 0 / 53px 34px,
+    linear-gradient(155deg, #badfff12, #4d709306);
 }
 .weather-sheet.window .weather-drop {
   width: 1px;
@@ -341,13 +417,16 @@ body[data-weather="outdoor"][data-weather-sky="day"] #bg .bg-img.show:not([data-
 }
 @keyframes scene-window-bead {
   from { transform: translateY(calc(-50cqh - 24px)); }
-  37% { transform: translateY(-12cqh); }
-  55% { transform: translateY(-9cqh); }
+  22% { transform: translate(-1px, -28cqh); }
+  44% { transform: translate(-1px, -26cqh); }
+  56% { transform: translate(1px, -5cqh); }
+  72% { transform: translate(1px, -3cqh); }
   to { transform: translateY(51cqh); }
 }
 @media (prefers-reduced-motion: reduce) {
   .weather-drop, .weather-ripple { animation: none; display: none; }
-  .weather-mist { animation: none; }
+  .weather-mist, [data-time="night"] .weather-ground[data-surface="road"]::after { animation: none; }
+  .weather-eave { display: none; }
 }
 
 /* ---------------------------------------------------------------- 背景 */
