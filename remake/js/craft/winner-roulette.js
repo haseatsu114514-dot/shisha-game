@@ -7,15 +7,15 @@ import { showScreen } from "../core/ui.js";
 import { showMode, showConfetti, crestSvg } from "./tournament-show.js";
 
 const INKS = ["#8026b4", "#136690", "#ad3658", "#226447"];
-// ドット絵は結果発表に出るライバルだけ。はじめとパッキーは通常の顔を使う。
-const PIXEL_RIVALS = new Set([
-  "naru", "adam", "minto", "ageha", "kumicho", "kuraudo",
+// ルーレット専用の絵は出場者IDで引く。パッキーは従来の顔のまま。
+const PIXEL_FACES = new Set([
+  "hajime", "naru", "adam", "minto", "ageha", "kumicho", "kuraudo",
   "ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal",
 ]);
 
 function face(id, name) {
   const fallback = faceIconUrl(id);
-  const pixel = PIXEL_RIVALS.has(id);
+  const pixel = PIXEL_FACES.has(id);
   const src = pixel ? imgFileUrl(`ui/winner-roulette/${id}.png`) : fallback;
   const icon = el("span.rf-face", [el("b", { text: Array.from(name)[0] })]);
   if (src) icon.append(el(pixel ? "img.rf-pixel" : "img", { src, alt: "", draggable: "false",

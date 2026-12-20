@@ -1,10 +1,10 @@
 # 勝者発表の顔ドット絵（#5374）
 
-第1〜4章の大会と一台勝負の結果発表で、ライバル12人にだけ使う。はじめとパッキーには通常の顔絵を表示する。
+第1〜4章の大会と一台勝負の結果発表で、はじめとライバル12人の計13人に使う。パッキーは通常の顔絵のまま。
 
 縦画面の顔絵（`assets/ui/face_icons/new/`）をもとに、OpenAI の画像生成でルーレット用に描き起こした。`kuraudo` は `rei`、`ayatori` は `saku`、`dr_charcoal` は `dr_kemuri` の顔絵を参照した。
 
-- `players.png` は初版の原画。先頭のはじめと、描き直した2人を除く10人を書き出す。
+- `players.png` は初版の原画。描き直した2人を除く11人を書き出す。
 - `ayatori-dr_charcoal.png` は洞吹陣（左）とチャコール博士（右）の原画。小さいマスでも区別できるよう、陣は明るい茶髪で正面寄りの笑顔、博士は濃い茶髪で右向きにした。
 
 ## ゲーム用PNGの書き出し
@@ -24,6 +24,6 @@ export_faces() {
     i=$((i+1))
   done
 }
-export_faces players 323 324 5 - naru adam minto ageha kumicho kuraudo - steve volk sheikh master_hookah
+export_faces players 323 324 5 hajime naru adam minto ageha kumicho kuraudo - steve volk sheikh master_hookah
 export_faces ayatori-dr_charcoal 362 362 2 ayatori dr_charcoal
 ```
