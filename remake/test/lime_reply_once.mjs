@@ -105,6 +105,26 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   };
 }
 
+test('LIME reserves the reply deadline hint for the first ordinary chat with a choice', async () => {
+  const { api, item, original, ui } = await fixture({ invitation: true });
+  const tips = [];
+  ui.tip = (text, name) => tips.push([text, name]);
+  ui.choose = async () => null; // 戻って、返事は選ばない
+  const read = (target, opts = {}) => api.testRunItem(target, ui, [], { tutorial: true, ...opts });
+  await read(item);
+  const chat = { ...item, msg: { type: 'chat', sender: 'minto', replies: [response] } };
+  await read({ ...chat, msg: { ...chat.msg, replies: [] } });
+  await read({ ...chat, msg: { ...chat.msg, replies: [{ ...response, action: 'special' }] } });
+  await read({ ...chat, day: original.day - 1, log: [] });
+  await read(chat, { forced: true });
+  assert.deepEqual(tips, []);
+  assert.ok(!original.flags._lime_opened);
+  await read(chat);
+  await read(chat);
+  assert.deepEqual(tips, [['雑談の返事は、届いた日のうちに。', 'lime-tutorial-thread']]);
+  assert.equal(original.flags._lime_opened, true);
+});
+
 test('LIME keeps chapter 2 dates local in past chats and across chapters', async () => {
   const { original, api } = await fixture();
   Object.assign(original, { chapter: 2, day: 28 });
