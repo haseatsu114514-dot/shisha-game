@@ -3107,7 +3107,8 @@ await suite(suiteName, async (runCheck) => {
     const ticket = page.locator('.vt-work-ticket[data-venue="tonari"]');
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
-    if (chapter === 1) assert.match(await ticket.innerText(), /直近3日で3回目の勤務なので、\s*基本EXPは通常の80%です。\s*明日まで待てば100%に戻ります。/);
+    if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
+      "注意 基本EXP −20%\n直近3日で3回目の勤務です。\n基本EXPは通常の80%に減ります。");
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0);
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -6593,19 +6594,25 @@ await suite(suiteName, async (runCheck) => {
     await pressA(page);
     const cancel = page.locator(t("vt-visit-exp-cancel"));
     await cancel.waitFor();
+    const title = page.locator('.vt-shell[data-prompt="confirm"] .vt-name b');
     const warning = page.locator(".vt-glass.ask .vt-text");
-    assert.equal(await warning.innerText(), "直近3日で3回目の訪問なので、\n基本EXPは通常の80%です。\n2日後まで待てば100%に戻ります。");
-    assert(await warning.evaluate(el => el.scrollHeight <= 3 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は理由・今回の倍率・戻る日の3行");
+    assert.equal(await title.innerText(), "注意 基本EXP −20%");
+    assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
+      && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
+    const message = "直近3日で3回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    assert.equal(await warning.innerText(), message);
+    assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
     await waitScene(page, "map");
     assert.deepEqual(await progress(), before, "確認で戻ると、コマ・所持金・体力・経験値・履歴は変わらない");
     assert.equal(await page.locator('.vt-pin[aria-current="true"]').getAttribute("data-spot"), "c_station");
-    // 別の場所を選んでも、その場所の回数で判定する。こはくは明日から100%。
+    // 満額に戻る日が異なる場所でも、知らせるのは今回の減額だけ。
     await page.locator('.vt-pin[data-spot="cafe"] .vt-pin-hit').evaluate(node => node.click());
     await pressA(page);
     const go = page.locator(t("vt-visit-exp-go"));
     await go.waitFor();
-    assert.match(await page.locator(".vt-glass.ask .vt-text").innerText(), /明日まで待てば100%に戻ります/);
+    assert.equal(await title.innerText(), "注意 基本EXP −20%");
+    assert.equal(await warning.innerText(), message);
     await go.tap();
     await page.waitForFunction(() => window.__remake.state.slot === 1, null, { timeout: 30000 });
     const after = await progress();

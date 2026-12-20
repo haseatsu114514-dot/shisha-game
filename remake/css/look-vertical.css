@@ -1414,6 +1414,24 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-prompt="confirm"] .vt-choice[aria-current="true"]:not([aria-disabled]) :is(b, small, strong) {
   color: inherit; text-shadow: none;
 }
+/* 再訪の減額は通常の確認と区別する。選択中のボタンは普段と同じ色を保つ。 */
+.vt-shell[data-prompt="confirm"]:has(.vt-visit-warning) .vt-name {
+  filter: drop-shadow(3px 3px #200517) drop-shadow(3px 3px #ff4555);
+}
+.vt-shell[data-prompt="confirm"]:has(.vt-visit-warning) .vt-name::before {
+  background: linear-gradient(115deg, #ff5260 8%, #ae0b28 8% 87%, transparent 87%),
+    repeating-linear-gradient(115deg, #ffd450 0 .25em, #240716 .25em .5em);
+}
+.vt-shell[data-prompt="confirm"]:has(.vt-visit-warning) .vt-name::after {
+  content: "!" / ""; display: grid; place-items: end center; width: 1.4em; height: 1.25em;
+  font-weight: 900; line-height: 1; color: #2c0712; background: #ffdf57;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.vt-shell[data-prompt="confirm"] .vt-glass.ask:has(.vt-visit-warning)::before { background: #ff5260; }
+.vt-shell[data-prompt="confirm"] .vt-glass.ask:has(.vt-visit-warning)::after {
+  background: linear-gradient(115deg, #190711 70%, #37081c 87%, transparent), var(--vt-halftone), #e72a45;
+}
+.vt-visit-warning strong { color: #ffda70; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vt-shell[data-prompt] .vt-choice[aria-current="true"]:not([aria-disabled])::after {
     animation: vt-select-ink .24s var(--vt-arrive);
@@ -3099,7 +3117,11 @@ body[data-screen="title"] .vt-scroll-rail { background: var(--title-line); box-s
 .vt-work-pay strong { font: 900 1.72em/1.4 var(--gothic); }
 .vt-work-bonus, .vt-work-forecast { color: #67553f; text-align: right; font-size: .88em; }
 .vt-work-forecast { text-align: left; margin-top: .85em; color: var(--slip-green); }
-.vt-work-exp { margin-top: .65em; color: #932f27; font-size: .88em; white-space: pre-line; }
+.vt-work-exp { margin-top: .65em; color: #93231e; font-size: .88em; }
+.vt-work-exp strong {
+  display: block; width: fit-content; margin-bottom: .24em; padding: .08em .55em;
+  font-size: 1.12em; background: #a31927; color: #fff8e7;
+}
 .vt-shell[data-card="work"] .vt-choices {
   position: relative; margin: -1px 0 0; padding: 0 var(--slip-pad) 1.25em;
   rotate: -1.5deg; transform-origin: center top; background: var(--slip);

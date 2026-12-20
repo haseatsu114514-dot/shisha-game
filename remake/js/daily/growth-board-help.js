@@ -121,7 +121,7 @@ export const HELP_PAGES = Object.freeze([
     row(part("span.gh-key", { text: "初" }), "初回ボーナス", "初めての交流や訪問では、追加のEXPが入る。相手や場所ごとに、1周に1回ずつもらえる。"),
     row(part("span.gh-key", { text: "学" }), `再訪の基本EXP（${FRESHNESS_HELP.period}）`, [
       "同じ人や場所を訪れると、3回目から基本EXPが減る。",
-      `たとえば月曜と火曜に1回ずつ通うと、水曜は${FRESHNESS_HELP.steps[1].percent}%。水曜を空けて木曜に行けば100%に戻る。`,
+      `たとえば毎日1回ずつ通うと、3日目からは通常の${FRESHNESS_HELP.steps[1].percent}%。途中で別の場所に寄っても回数は残る。`,
       "地図の「？」で倍率を確認できる。",
     ].join("")),
     row(part("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),

@@ -46,7 +46,7 @@ import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } 
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
 import { shishaStamina } from "../core/growth-effects.js";
-import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, daysUntilFullExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
 const SLEEP_RECOVERY = 14;
@@ -651,16 +651,11 @@ function visitWarning(key, action = "訪問") {
   if (!growthEnabled()) return null;
   const visit = nextFreshness(key);
   if (visit.rate >= 1) return null;
-  const days = daysUntilFullExp(key);
-  const when = days === 1 ? "明日" : `${days}日後`;
   const percent = Math.round(visit.rate * 100);
   return {
-    percent,
-    lines: [
-      `${FRESHNESS_HELP.period}で${visit.count + 1}回目の${action}なので、`,
-      `基本EXPは通常の${percent}%です。`,
-      `${when}まで待てば100%に戻ります。`,
-    ],
+    title: `注意 基本EXP −${100 - percent}%`,
+    reason: `${FRESHNESS_HELP.period}で${visit.count + 1}回目の${action}です。`,
+    effect: `基本EXPは通常の${percent}%に減ります。`,
   };
 }
 
@@ -671,8 +666,9 @@ async function confirmVisitExp(key) {
   if (!warning) return true;
   const owner = state;
   const go = await modal({
-    title: `基本EXP −${100 - warning.percent}%`,
-    ...noticeLines(...warning.lines),
+    title: warning.title,
+    body: `${warning.reason}<br>${warning.effect}`,
+    verticalLead: () => el("span.vt-visit-warning", [warning.reason, el("br"), el("strong", warning.effect)]),
     options: [
       { label: "このまま行く", value: true, primary: true, test: "visit-exp-go" },
       { label: "行き先を変える", value: false, test: "visit-exp-cancel" },
