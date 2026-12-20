@@ -3,8 +3,8 @@ const service = { serving: true, title: "提供" };
 export function craftContext(cs) {
   if (cs.mode === "home") return { title: "仕上がりの確認", summary: "自分で吸って今夜の味を確かめよう",
     recipient: "自分", returned: "今夜の味を確かめられた", waiting: "試し吸いを続けるうちに" };
-  if (cs.previewDuel || cs.practiceOrder === "naru_match") {
-    const recipient = cs.previewDuel ? "常連の3人" : "スミさん";
+  if (cs.previewDuel || cs.practiceKind === "rival_battle" || cs.practiceOrder === "naru_match") {
+    const recipient = cs.practiceOrder === "naru_match" ? "スミさん" : "常連の3人";
     return { ...service, summary: `${recipient}へシーシャを提供した。二人の味を比べてもらおう`,
       recipient, returned: `${recipient}へ戻せた`, waiting: "吸い比べるうちに" };
   }

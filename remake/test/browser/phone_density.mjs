@@ -316,10 +316,12 @@ async function checkSlotDensity(page) {
 
   const close = '[data-test="reel-note-close"]';
   assert.equal(await page.getByText("フリーズ殿堂入り").count(), 0);
+  // 期間のない旧当たり履歴は累計に残る。
+  await page.getByRole("button", { name: "累計", exact: true }).tap();
   const notePages = [
     [".rn-table", ".rn-history small", ".rn-scores"],
     [".rn-tile-head", ".rn-tile-body", ".rn-card .cue-chip"],
-    [".rn-setting small", ".rn-hint-head"],
+    [".rn-setting", ".rn-odds td", ".rn-hint-head"],
   ];
   for (const [index, required] of notePages.entries()) {
     // 末尾のページ送りまでスクロールし、実際のタップで次のページへ進む。
