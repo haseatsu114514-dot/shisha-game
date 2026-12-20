@@ -1,8 +1,8 @@
 // ゲームの接続と消費は変えず、絵の上での位置だけをマスIDで指定する。紋は (0,0)。
 import { BOARD_KEYS, boardNodes } from "../core/growth-board.js";
 
-const dawn = {
-  // 朝日の中心軸
+const heat = {
+  // 熱が広がる中心軸
   B1:[0,-1.05], B4:[0,-2.13], B7:[0,-3.25], B18:[0,-4.36], B19:[1.15,-4.05],
   K25:[-1.06,-1.9], K28:[1.06,-1.9],
   // 左右に差す光
@@ -17,12 +17,12 @@ const dawn = {
   K08:[3.19,1.49], B20:[4.26,2.4], B21:[3.24,3.18], "M-B3":[4.25,4.21],
 };
 
-// 竜の胴に沿って内周と外周を回り込む。
+// 煙の渦に沿って内周と外周を回り込む。
 const ring = (radius, degrees) => {
   const a = degrees * Math.PI/180;
   return [radius*Math.cos(a),radius*Math.sin(a)];
 };
-const dragon = {
+const mist = {
   S1:[0,-1.1], S4:[-.55,-2.14], K26:[-1.73,-1.48],
   S7:ring(3.35,-112), S11:ring(3.35,-91), S13:ring(3.02,-72), S15:ring(3.04,-50),
   K21:ring(4.57,-121), S17:ring(4.57,-106), S18:ring(4.57,-91), S19:ring(4.57,-76),
@@ -37,7 +37,7 @@ const dragon = {
   S16:ring(4.57,134), "M-S4":ring(4.57,149),
 };
 
-const tree = {
+const aroma = {
   W1:[0,-1.15], W4:[.13,-2.24], K27:[1.23,-1.81],
   W7:[0,-3.41], W10:[-1.17,-3.15], K30:[1.17,-3.15],
   W11:[0,-4.53], K23:[-1.24,-4.28], K24:[1.24,-4.28], W14:[0,-5.7],
@@ -52,19 +52,26 @@ const tree = {
   WG1:[3.44,.32], K05:[4.58,.1], W12:[3.13,1.48], W15:[4.3,1.31], "M-W7":[4.56,2.45],
 };
 
-const points = {body:dawn, sense:dragon, wisdom:tree};
+const points = {body:heat, sense:mist, wisdom:aroma};
 export const byID = {};
 export const maps = {};
 for (const board of BOARD_KEYS) {
   maps[board] = boardNodes(board).map(n => {
     const [gx,gy] = points[board][n.id];
-    return byID[n.id] = {...n, gx,gy};
+    return byID[n.id] = {...n, gx, gy};
   });
 }
 
 // 座標と線の曲がりは見た目だけ。本編が持つ links をそのまま結ぶ。
-export function emberEdgePath(board, a, b) {
+function emberEdgePath(board, a, b) {
   const x = a.gx * 100, y = a.gy * 100, u = b.gx * 100, v = b.gy * 100;
   const bend = board === "sense" ? Math.sign(x * v - y * u) * (Math.hypot(u - x, v - y) < 180 ? .09 : .12) : (x + u > 0 ? .1 : -.1);
   return `M${x} ${y} Q${(x + u) / 2 + (v - y) * bend} ${(y + v) / 2 + (x - u) * bend} ${u} ${v}`;
+}
+
+// 道ごとに始点と終点を保持し、灯した経路にだけ煙を残す。
+export function emberRoad(board, from, to, end, cls) {
+  const edge = `eb-edge-${from.id}-${to}`;
+  const mist = cls === "lit" ? `<use href="#${edge}" class="eb-haze"/>` : "";
+  return `${mist}<path id="${edge}" data-from="${from.id}" data-to="${to}" class="${cls}" d="${emberEdgePath(board, from, end)}"/>`;
 }
