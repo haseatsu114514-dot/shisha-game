@@ -278,7 +278,7 @@ export const LESSONS = [
     short: "蒸らしで雑念を避ける時間が1割短くなる", text: "蒸らしで雑念を避ける時間が1割短くなる。設定した蒸らし時間や温度は変わらない", scene: "lesson_steve_pizza" },
   { id: "M-W5", cell: "-5,-6", board: "wisdom", who: "volk", need: 0, rival: true, ring: 3, sig: true, reward: "special", name: "Точность",
     hint: "ヴォルクと1対1で勝つと、どんな日も同じ熱にするやり方を教えてもらえそう",
-    short: "天気で熱が狂いにくくなる", text: "雨・湿気・気温による温まり方の違いを読み切り、天気で熱が狂いにくくなる", scene: "lesson_volk_precision" },
+    short: "天気の影響を抑え、大会で適温に加点", text: "天気で熱が狂いにくくなる。大会で提供と調整2回を適温で終えるたびに総合＋0.4点。「グレープの王道」発動時は各＋0.2点", scene: "lesson_volk_precision" },
   // 追加の6人（2026-10-30 オーナーが推しの案を全部採用。SBD57）。会って相談する場面は growth_lessons.json（SBD70）
   // ひよりの授業は斧投げを明かした後（_hiyori_real_self_known）だけ分かる（2026-10-31 オーナー「斧投げ明かした後で」SBD71）
   { id: "M-S6", cell: "3,-1", board: "sense", who: "rio", need: 5, ring: 1, sig: true, reward: "special", name: "ブルーベリーに帰る",

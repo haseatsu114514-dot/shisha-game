@@ -47,7 +47,7 @@ import { applyCoalTraining } from "./coals.js";
 import { attachBenchAppearance } from "../appearance/bench.js";
 import { mountCraftRank, craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
 import { craftRankThresholds } from "./common.js";
-import { climbingCraftScore } from "./score.js";
+import { climbingCraftScore, volkStepBonus } from "./score.js";
 import { cumulativeRankScore, cumulativeRankFloors, cumulativeRankMeasured, cumulativeRankWindow, guardRankDrop, guardedRankValue } from "./cumulative-rank.js";
 import { growthEnabled } from "../core/growth-mode.js";
 import { buildRigRecord } from "./rig-record.js";
@@ -862,12 +862,15 @@ export function refreshBench() {
 
 // 札には総合のうち、今回の操作で増えた分だけを出す。調整の履歴は札を閉じてから入る。
 function precisionNote(cs, step) {
-  if (!cs?.[step]?.manualJusts || (step === "care" && !cs.careRound)) return "";
+  if (step === "care" && ![1, 2].includes(cs.careRound)) return "";
+  const volk = step === "pull" || step === "care" ? volkStepBonus(cs, cs[step]) : 0;
+  if (!cs?.[step]?.manualJusts && !volk) return "";
   const previous = precisionBonuses(state, step === "care" ? cs : { ...cs, [step]: null });
   const current = precisionBonuses(state, step === "care" ? { ...cs, careHistory: [...(cs.careHistory || []), cs.care] } : cs);
   const notes = [];
   if (current.precision > previous.precision) notes.push(`キルショット +${(current.precision - previous.precision).toFixed(1)}`);
   if (current.crimson > previous.crimson) notes.push(`紅蓮 +${(current.crimson - previous.crimson).toFixed(1)}`);
+  if (volk) notes.push(`Точность +${volk.toFixed(1)}`);
   return notes.length ? `総合　${notes.join("・")}` : "";
 }
 

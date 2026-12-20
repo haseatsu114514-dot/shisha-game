@@ -6,7 +6,7 @@ import { mixMasteryProfile } from "../core/flavor-mastery.js";
 import { clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
 import { state } from "../core/state.js";
-import { growthPerks, growthSkill, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
+import { growthPerks, growthSkill, growthLesson, precisionBonuses, grapeReceptionBonus, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { rememberGrowthCraft } from "../core/growth-memory.js";
 import { refreshBench } from "./session.js";
 import { cumulativeRankScore, cumulativeRankFloors, guardedRankValue } from "./cumulative-rank.js";
@@ -149,6 +149,13 @@ export function computeShisha(cs) {
   };
 }
 
+/** ヴォルク「Точность」。提供・調整を終えた時の記録で判定し、グレープの王道と重なる分は半分にする。 */
+export function volkStepBonus(cs, result, grape = grapeReceptionBonus(state, cs, DB.flavorById)) {
+  if (cs?.mode !== "tournament" || !cs.pullDone || cs.failed || cs.pull?.failed
+      || !growthLesson(state, "M-W5") || recordedTemperatureState(result) !== true) return 0;
+  return LESSON_TUNING.volkIdeal * (grape ? .5 : 1);
+}
+
 /** 章のボーナス（前日リハーサル・前夜の過ごし方・贈られたハガル） */
 export function bonusOf(cs = null) {
   let b = 0;
@@ -164,6 +171,9 @@ export function bonusOf(cs = null) {
   }
   const grape = grapeReceptionBonus(state, cs, DB.flavorById);
   if (grape) { b += grape; notes.push(`グレープの王道・受け止め +${grape.toFixed(1)}`); }
+  const volk = [cs?.pull, cs?.careHistory?.[0], cs?.careHistory?.[1]]
+    .reduce((sum, result) => sum + volkStepBonus(cs, result, grape), 0);
+  if (volk) { b += Math.round(volk * 10) / 10; notes.push(`Точность +${volk.toFixed(1)}`); }
   if (cs?.mode === "tournament" && !cs.failed && cs.pullDone && cs.pull?.smokeRings > 0 && growthSkill(state,"K21")) { b += SKILL_TUNING.smokeRing; notes.push("スモークリングの余韻"); }
   let impression = cs?.mode === "tournament" ? growthPerks(state)?.stage || 0 : 0;
   if (cs && cs.mode !== "tutorial" && !cs.failed) {

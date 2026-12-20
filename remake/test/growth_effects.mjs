@@ -421,6 +421,42 @@ assert.equal(effects.callingSalesBonus(JSON.parse(callingBefore),{bonusRate:1}),
 growth.setGrowthPreview(false);assert.equal(effects.callingSalesBonus(core.state,{bonusRate:1.15}),0);
 console.log("[growth effects] PASS: learned calling grants 1150/1000/500 at normal condition rates; preview off, unlearned and repeated reads preserve old state");
 
+// M-W5「Точность」は大会の提供・調整2回の確定した適温だけを数える。
+{
+  core.newGame(); growth.setGrowthPreview(true);
+  const gr = growth.ensureGrowth();
+  const ideal = { score: 85, temp: .5, inZone: true };
+  const craft = { mode: "tournament", chapter: 4, mix: { grape: 8, mint: 4 }, equip: {},
+    stats: { craftQuality: 85 }, holes: { score: 85 }, heat: { score: 85 },
+    pullDone: true, pull: ideal, careHistory: [ideal, ideal] };
+  const base = finalize(structuredClone(craft));
+  assert.equal(bonusOf(craft).bonus, 0);
+  gr.nodes = ["M-W5"];
+  const scored = finalize(structuredClone(craft));
+  assert.equal(scored.total, base.total + 1.2);
+  assert.deepEqual(scored.bonusNotes, ["Точность +1.2"]);
+  assert.equal(scored.gradeScore, base.gradeScore);
+  assert.deepEqual(scored.parts, base.parts);
+  assert.equal(bonusOf({ ...craft, careHistory: [], care: ideal }).bonus, .4, "調整中の仮の温度は数えない");
+  assert.equal(bonusOf({ ...craft, careHistory: [ideal, { ...ideal, inZone: false }, ideal] }).bonus, .8, "終了時の判定を使用し、3回目は数えない");
+  for (const record of [{ ...ideal, skipped: true }, { ...ideal, failed: "cold" }, { score: 85, temp: .5 }, { inZone: true }]) {
+    assert.equal(bonusOf({ ...craft, careHistory: [record] }).bonus, .4);
+  }
+  for (const change of [{ mode: "tutorial" }, { mode: "rehearsal" }, { mode: "home" }, { failed: "burnt" }, { pullDone: false }]) {
+    assert.equal(bonusOf({ ...craft, ...change }).bonus, 0);
+  }
+  gr.nodes.push("M-W8");
+  assert.equal(bonusOf({ ...craft, mix: { grape: 6, mint: 6 } }).bonus, 1.2, "グレープが同率なら通常加点");
+  assert.equal(bonusOf(craft).bonus, 2.6, "グレープの王道の発動時は1回0.2点");
+  core.state.tournament.craft = finalize(structuredClone(craft));
+  core.save(); core.load();
+  const loaded = finalize(core.state.tournament.craft);
+  assert.equal(loaded.total, base.total + 2.6);
+  assert.deepEqual(loaded.bonusNotes, ["グレープの王道・受け止め +2.0", "Точность +0.6"]);
+  growth.setGrowthPreview(false);
+  assert.equal(bonusOf(craft).bonus, 0);
+}
+
 // M-W8: 「一段」の初期補正は総合+2。キルショットと紅蓮の併用上限、前夜調整と同じ。
 const {createCh3TournamentEvaluate}=await import("../js/core/ngplus-measurement.js");
 core.newGame();growth.setGrowthPreview(true);

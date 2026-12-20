@@ -15,7 +15,7 @@ const skillIds = new Set(SKILLS.map(s => s.id));
 const lessonIds = new Set(LESSONS.map(s => s.id));
 export const LESSON_TUNING = Object.freeze({
   mix: 4, lavenderSleep: .2, single: 4, deepHeat: .27, sharkRadius: 1.5, climateVariation: .5,
-  callingSales: 1000, callingChance: 5, grapeReception: 2, dragonFinish: .6,
+  callingSales: 1000, callingChance: 5, grapeReception: 2, volkIdeal: .4, dragonFinish: .6,
   precision: 1.2, crimson: 1.2, precisionCap: 2, stageOverlap: .36,
   mashiroDiscount: .15, discoveryTolerance: 17,
 });
