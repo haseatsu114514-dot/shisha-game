@@ -76,6 +76,7 @@
       "title": "Portrait first customer and tournament optional care",
       "kind": "browser",
       "weight": 5,
+      "estimatedMinutes": 1.5,
       "timeout": 10,
       "paths": ["remake/js/chapters/first-brew.js", "remake/js/craft/pull.js", "remake/js/looks/vertical/craft/care.js", "remake/css/look-vertical-craft.css", "data/dialogue/remake_ch1.json", "remake/test/browser/first_brew_care.mjs"],
       "run": ["node remake/test/browser/first_brew_care.mjs"]
@@ -1952,6 +1953,7 @@
       "title": "Chapter 1: foil ring feedback and same-day LIME reply guide",
       "kind": "browser",
       "weight": 5,
+      "estimatedMinutes": 0.5,
       "timeout": 12,
       "paths": [
         "remake/js/craft/common.js",
@@ -2240,6 +2242,7 @@
       "title": "Chapter 2 browser suite ch2_story",
       "kind": "browser",
       "weight": 3.8,
+      "estimatedMinutes": 8.5,
       "timeout": 10,
       "paths": [
         "remake/chapter2-preview.html",
@@ -2482,6 +2485,7 @@
       "title": "Chapter 4 Dubai days on the shared daily loop (VOL04), one shisha at the local cafes, the Longlong shop, the eve acquaintance branch, daytime heat, lively nights and the souq stall (DBS)",
       "kind": "browser",
       "weight": 9,
+      "estimatedMinutes": 12,
       "timeout": 15,
       "paths": [
         "remake/js/chapters/ch4-dubai-daily.js",
@@ -2518,6 +2522,7 @@
       "title": "Chapter 4 full playthrough on one save",
       "kind": "browser",
       "weight": 0.5,
+      "estimatedMinutes": 4,
       "timeout": 10,
       "paths": [
         "remake/js/chapters/ch4*.js",
@@ -2543,6 +2548,7 @@
       "title": "Chapter 5 full playthrough on one save",
       "kind": "browser",
       "weight": 5,
+      "estimatedMinutes": 11,
       "timeout": 15,
       "paths": [
         "remake/js/chapters/ch5*.js",
@@ -2849,6 +2855,7 @@
       "title": "Chapter 3 Tokyo days on the shared daily loop (VOL03)",
       "kind": "browser",
       "weight": 0.8,
+      "estimatedMinutes": 7.5,
       "timeout": 8,
       "paths": [
         "remake/js/chapters/ch3-tokyo-daily.js",
@@ -2907,6 +2914,7 @@
       "title": "Tetsuko Time feel: her wish bubble, petting zones, pounce and catch, the joy hearts and their peak, and just watching counts (spec section 10)",
       "kind": "browser",
       "weight": 0.2,
+      "estimatedMinutes": 3.5,
       "timeout": 5,
       "paths": [
         "remake/js/minigames/tetsuko-time.js",
@@ -3167,6 +3175,7 @@
       "title": "Heat feedback and craft progress",
       "kind": "browser",
       "weight": 3,
+      "estimatedMinutes": 8.5,
       "timeout": 10,
       "paths": [
         "remake/js/craft/heat*.js",
@@ -3403,6 +3412,7 @@
       "title": "Natural New Game to the axe story",
       "kind": "browser",
       "weight": 15,
+      "estimatedMinutes": 9.5,
       "timeout": 20,
       "paths": [
         "data/dialogue/hiyori.json",
@@ -3450,6 +3460,7 @@
       "title": "Natural New Game to Hiyori work",
       "kind": "browser",
       "weight": 16.5,
+      "estimatedMinutes": 10.5,
       "timeout": 25,
       "paths": [
         "data/dialogue/hiyori.json",
@@ -3475,6 +3486,7 @@
       "title": "Natural New Game to Hiyori gift (pc)",
       "kind": "browser",
       "weight": 9.4,
+      "estimatedMinutes": 6,
       "timeout": 20,
       "paths": [
         "data/dialogue/hiyori.json",
@@ -3500,6 +3512,7 @@
       "title": "Natural New Game to Hiyori gift (mobile)",
       "kind": "browser",
       "weight": 9.2,
+      "estimatedMinutes": 5.5,
       "timeout": 20,
       "paths": [
         "data/dialogue/hiyori.json",
@@ -4152,6 +4165,7 @@
       "title": "Tsumugi fixed events and chapter days",
       "kind": "browser",
       "weight": 4,
+      "estimatedMinutes": 9,
       "timeout": 15,
       "paths": [
         "remake/js/daily/tsumugi*.js",
@@ -4420,6 +4434,7 @@
       "title": "Store logos, map facilities and shop UI",
       "kind": "browser",
       "weight": 4,
+      "estimatedMinutes": 11,
       "timeout": 20,
       "paths": [
         "remake/js/core/store-logos.js",
@@ -4604,6 +4619,7 @@
       "title": "Continue captions, readiness and typing",
       "kind": "browser",
       "weight": 11,
+      "estimatedMinutes": 5.5,
       "timeout": 15,
       "paths": [
         "remake/js/scenes/continue*.js",
@@ -4704,6 +4720,7 @@
       "title": "Chapter 1 focused practice and saves",
       "kind": "browser",
       "weight": 5.0,
+      "estimatedMinutes": 8,
       "timeout": 25,
       "paths": [
         "remake/js/chapters/ch1*.js",
@@ -4888,7 +4905,7 @@
       "parts": [
         {
           "id": "trpg-preview",
-          "estimatedMinutes": 15,
+          "estimatedMinutes": 9,
           "timeout": 18,
           "run": [
             "node remake/test/browser/trpg.mjs",
@@ -4898,7 +4915,7 @@
         },
         {
           "id": "trpg-main",
-          "estimatedMinutes": 14,
+          "estimatedMinutes": 6.5,
           "timeout": 17,
           "run": [
             "ARTIFACT_DIR=\"$ARTIFACT_DIR/experience\" node remake/test/browser/trpg_experience.mjs",
@@ -5439,6 +5456,7 @@
       "title": "Complete bonds, nicknames and lover progression",
       "kind": "browser",
       "weight": 5,
+      "estimatedMinutes": 2,
       "timeout": 20,
       "paths": [
         "remake/test/bonds.mjs"
@@ -5585,6 +5603,7 @@
       "title": "Tutorial transition performance under network and media profiles",
       "kind": "browser",
       "weight": 12,
+      "estimatedMinutes": 0.5,
       "timeout": 25,
       "paths": [
         "remake/index.html",
@@ -5616,6 +5635,7 @@
       "title": "Natural New Game relationship pace measurement (#1430)",
       "kind": "browser",
       "weight": 8,
+      "estimatedMinutes": 5,
       "timeout": 16,
       "paths": [
         "remake/js/core/stats.js",
@@ -5874,6 +5894,7 @@
       "title": "縦スチル: 絆締めくくりの縦専用スチルが縦でのみ出入りし、横では取得せず、既読とギャラリーへ影響しないこと",
       "kind": "browser",
       "weight": 5,
+      "estimatedMinutes": 0.5,
       "timeout": 10,
       "paths": [
         "remake/js/looks/vertical/stills.js",
