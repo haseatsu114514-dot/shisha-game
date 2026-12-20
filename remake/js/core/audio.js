@@ -1727,24 +1727,27 @@ export function createEntryCalls(ids) {
   };
 }
 
-// 選手の名乗りの間に、その試合で使う一曲と効果音だけを先読み。
-export function preloadVersusAudio(chapter, { rushOnly = false } = {}) {
-  const cues = rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
-  const files = seEnabled() && !rotateHeld ? cues.map(versusFile) : [];
+// 四人の名前は入場時に呼び終えているので、大会のタイトルだけを読む。
+function versusCalls(chapter, { duel, rushOnly }) {
+  if (duel) return [duel[0], "versus", duel[1]].map(callFile);
+  return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
+}
+
+// 選手の名乗りの間に、その試合で使う一曲と効果音・コールだけを先読み。
+export function preloadVersusAudio(chapter, options = {}) {
+  const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
+  const files = seEnabled() && !rotateHeld ? [...cues.map(versusFile), ...versusCalls(chapter, options)] : [];
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
 }
 
 // 遅い回線では会場曲を続け、効果音はその場で合成する。
-export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {}) {
+export function createVersusAudio(chapter, options = {}) {
   const voices = [], winds = [];
-  let closed = false, arcIndex = 0, score;
+  let closed = false, announced = false, arcIndex = 0, score;
   const active = () => !closed && seEnabled() && !rotateHeld;
-  const calls = duel && [duel[0], "versus", duel[1]].map(callFile);
-  const ready = versusReady(Promise.all([
-    preloadVersusAudio(chapter, { rushOnly }),
-    ...(calls && active() ? calls.map(loadSeBuffer) : []),
-  ]), 600);
+  const calls = versusCalls(chapter, options);
+  const ready = versusReady(preloadVersusAudio(chapter, options), 600);
 
   function pan(from, to, seconds) {
     const panner = ctx.createStereoPanner?.();
@@ -1765,18 +1768,18 @@ export function createVersusAudio(chapter, { rushOnly = false, duel = null } = {
     start() {
       if (closed || score) return;
       score = playVersusScore(versusMusic(chapter));
-      if (!rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
+      if (!options.rushOnly && chapter && active() && !play(versusFile("charge"), .48)) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
     announce() {
-      if (!active() || !calls?.every(file => seBuffers.has(file))) return;
-      // 150 BPMの2拍ごとに呼び、長い名前も紋章への切り替えまでに収める。
+      if (announced || !active() || !calls.length || !calls.every(file => seBuffers.has(file))) return false;
+      announced = true;
+      // 一対一は150 BPMの2拍ごと。大会名は一声だけ。
       const interval = .8;
-      score?.duck(2 * interval + seBuffers.get(calls[2]).duration - .2);
-      play(calls[0], 1);
-      play(calls[1], .84, 1, seBus, interval);
-      play(calls[2], 1, 1, seBus, 2 * interval);
+      score?.duck((calls.length - 1) * interval + seBuffers.get(calls.at(-1)).duration - .2);
+      calls.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, i * interval));
+      return true;
     },
     crest() {
       if (!active() || !chapter) return;

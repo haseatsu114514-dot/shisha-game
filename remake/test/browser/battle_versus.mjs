@@ -34,12 +34,28 @@ async function trackCalls(page) {
     AudioBufferSourceNode.prototype.start = function (...args) {
       start.apply(this, args);
       if (!names.has(this.buffer)) return;
-      if (!window.calls.length) {
-        window.visibleNamesAtCall = [...document.querySelectorAll(".battle-vs .vs-id b")]
-          .filter(b => Number(getComputedStyle(b).opacity) > .95)
-          .map(b => b.textContent);
+      const call = names.get(this.buffer);
+      if (!window.calls.length && document.querySelector('.battle-vs[data-count="2"]')) {
+        // 先頭の声は即時再生。最初の寄りの帯と、終盤の立ち絵・名札を区別する。
+        window.duelAtCall = {
+          immediate: !args[0] || args[0] <= this.context.currentTime,
+          overture: !!document.querySelector(".vs-overture"),
+          visible: [...document.querySelectorAll(".battle-vs .vs-fighter")].filter(player =>
+            player.querySelector(".vs-art")?.naturalWidth &&
+            [".vs-head", ".vs-caption"].every(selector => {
+              const node = player.querySelector(selector);
+              return node.offsetWidth > 0 && Number(getComputedStyle(node).opacity) === 1;
+            })
+          ).map(player => player.querySelector(".vs-name").textContent),
+        };
       }
-      window.calls.push(names.get(this.buffer));
+      if (call.startsWith("cup-")) {
+        const shutter = document.querySelector(".battle-vs .vs-shutter");
+        if (shutter && Number(getComputedStyle(shutter).opacity) === 0) {
+          window.titleAtCall = document.querySelector(".vs-event .vs-lettering")?.getAttribute("aria-label");
+        }
+      }
+      window.calls.push(call);
     };
   });
 }
@@ -67,20 +83,24 @@ async function closeups(page, count) {
     "白い盤の外周が画面の幅を越える");
   assert.equal(await intro.locator(".vs-sigil").getAttribute("src"), await page.locator(".vs-medallion").getAttribute("src"));
   assert.equal(await page.locator(".vs-call").textContent(), "対戦開始");
-  assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.every(n =>
-    n.getAnimations().some(a => a.effect.getTiming().duration >= 3000))), "顔の寄りが名乗りの間も続く");
+  // 終了した動きも検査できるように、再生中の一覧ではなく適用されたCSSから時間を読む。
+  assert(await intro.locator(".vs-zoom").evaluateAll(nodes => nodes.length && nodes.every(n => {
+    const css = getComputedStyle(n);
+    return css.animationName === "vs-push" && parseFloat(css.animationDuration) >= 3;
+  })), "顔の寄りが3秒以上続く");
   assert.equal(await intro.locator(".vs-word").count(), 1);
   assert.equal(await intro.locator(".vs-strip").count(), count);
   // 白地の共通紋から選手の帯へ移り、各人の紋を見せてから立ち絵を合わせる。
   assert.equal(await page.locator(vs).getAttribute("data-emblems"), "players");
   const marks = await page.locator(".vs-fighter").evaluateAll(players => players.map(p => {
     const crest = p.querySelector(".vs-personal");
-    const stamp = crest.getAnimations().find(a => a.animationName === "vs-insignia").effect.getTiming();
-    const face = p.querySelector(".vs-head").getAnimations()[0].effect.getTiming();
-    return { src: crest.src, id: p.dataset.id, solo: face.delay - stamp.delay };
+    const stamp = getComputedStyle(crest), face = getComputedStyle(p.querySelector(".vs-head"));
+    const solo = parseFloat(face.animationDelay) - parseFloat(stamp.animationDelay);
+    return { src: crest.src, id: p.dataset.id, solo, stamp: stamp.animationName, face: face.animationName };
   }));
   assert.equal(new Set(marks.map(m => m.src)).size, count);
-  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) && m.solo > 1000), "顔が出る前に個人紋を1秒以上見せる");
+  assert(marks.every(m => m.src.endsWith(`/crests/${m.id}.svg`) &&
+    m.stamp.startsWith("vs-insignia") && m.face === "vs-resolve" && m.solo > 1), "顔が出る前に個人紋を1秒以上見せる");
   assert.deepEqual(await intro.locator(".vs-print").evaluateAll(imgs => imgs.map(img => img.src)), marks.map(m => m.src));
   if (count === 4) {
     // 先頭の帯は検査時に入場を終えていることもある。開始回数は別途イベントで確かめる。
@@ -222,8 +242,8 @@ async function checkCaptions(page) {
 await suite("battle-versus", async check => {
   await check("naru-before-bench", async page => {
     await trackCalls(page);
-    // 二人目の名札だけがコール予定の1.2秒に間に合わない場合も、声が先行しない。
-    await page.addStyleTag({ content: ".battle-vs .vs-strip:nth-child(2) .vs-id b { animation-delay: 1.2s !important; }" });
+    // 二人目の最後の名札だけがコール予定の6秒に間に合わない場合も、声が先行しない。
+    await page.addStyleTag({ content: ".battle-vs .vs-fighter:nth-child(2) .vs-caption { animation-delay: 6.5s !important; }" });
     await page.evaluate(async () => {
       const s = (await import("./js/core/state.js")).newGame();
       Object.assign(s, { day: 7, phase: "daily", slot: 2 });
@@ -233,14 +253,17 @@ await suite("battle-versus", async check => {
     await closeups(page, 2);
     assert.equal(await page.locator(".bench").count(), 0);
     await page.locator(".vs-overture").waitFor({ state: "detached" });
+    assert.deepEqual(await page.evaluate(() => window.calls), [], "最初の寄りでは二人を呼ばない");
     await lineup(page, ["hajime", "naru"]);
+    await page.waitForFunction(() => window.calls.length >= 3);
+    assert.deepEqual(await page.evaluate(() => window.duelAtCall), {
+      immediate: true, overture: false, visible: ["はじめ", "なる"],
+    }, "終盤に二人の立ち絵と名札が揃ってから先頭のコールが入る");
     assert.equal(await page.locator(".bench").count(), 0);
     await page.touchscreen.tap(100, 250);
     await page.locator(".bench").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
     assert.deepEqual(await page.evaluate(() => window.calls), ["hajime", "versus", "naru"]);
-    assert.deepEqual(await page.evaluate(() => window.visibleNamesAtCall), ["はじめ", "なる"],
-      "二人の名札が見えてから最初のコールが入る");
   }, short);
 
   await check("four-after-entrance", async page => {
@@ -265,8 +288,9 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".entrance").count(), 0);
     assert.deepEqual(await page.evaluate(() => window.arrivals), [0, 1, 2, 3], "四人の帯が順に一度ずつ登場する");
     assert.deepEqual(await page.evaluate(() => window.calls), [
-      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime",
-    ], "番号と選手名を順に読み、直後の四人VSでは繰り返さない");
+      "entry-1", "naru", "entry-2", "adam", "entry-3", "minto", "entry-4", "hajime", "cup-1",
+    ], "入場で番号と選手名を順に読み、直後の四人VSでは大会名だけを読む");
+    assert.equal(await page.evaluate(() => window.titleAtCall), TOURNAMENT_PANELS[1].event, "白い幕が開いたところで大会名を読む");
   }, tall);
 
   await check("skip-title-before-lineup", async page => {

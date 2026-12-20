@@ -195,11 +195,14 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
+  const duel = ids.length === 2 ? ids : null;
   // 専用曲は150 BPM。16分音符（100ms）を単位に、顔合わせ、紋章、最後の和音へつなぐ。
   const title = chapter && tournamentTitle(chapter);
   const reveal = 800, gate = 3900, impact = 5800;
   const lead = still ? (title ? 1800 : 0) : gate + 240;
-  const duration = still ? lead + 1800 : 8000;
+  // 一対一は最後の名札が出た次の拍から。長い相手の名前と余韻まで待って暗転する。
+  const callAt = duel ? impact + 200 : reveal;
+  const duration = still ? lead + 1800 : duel ? callAt + 3600 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
   const cast = ids.map((id, i) => fighter(id, colors[i]));
   const intro = still ? title?.card : overture(cast, title);
@@ -207,7 +210,6 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const duel = ids.length === 2 ? ids : null;
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
   const canvas = el("canvas.vs-volts", { width: 640, height: 1280, "aria-hidden": "true" });
   const node = el("div.entrance.battle-vs", {
@@ -234,7 +236,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   ]);
   const events = new AbortController();
   const timers = [];
-  let resize;
+  let resize, removal;
   try {
     await Promise.all([tournamentStylesReady(), audio?.ready, ...urls.map(url => imageReady(url, 700))]);
     if ((entrance && !entrance.isConnected) || !canStart()) return;
@@ -257,7 +259,9 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       resize.observe(node);
     }
     await new Promise(resolve => {
-      // LOADなどで舞台が消えたら、以降の登場音や衝突音を新しい場面に持ち越さない。
+      // LOADなどで舞台が消えたら、音声時計に予約済みの相手の名前もすぐ止める。
+      removal = new MutationObserver(() => { if (!node.isConnected) resolve(); });
+      removal.observe(node.parentNode, { childList: true });
       const later = (fn, ms) => timers.push(setTimeout(() => node.isConnected ? fn() : resolve(), ms));
       const skip = e => {
         if (e.type === "keydown" && ![" ", "Enter", "Escape"].includes(e.key)) return;
@@ -267,29 +271,41 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       };
       node.addEventListener("click", skip, { signal: events.signal });
       window.addEventListener("keydown", skip, { capture: true, signal: events.signal });
-      // 端末の初回描画が遅くても、二人分の帯と名札が入りきるまで待つ。
-      const lineup = duel && !still ? intro.getAnimations({ subtree: true })
-        .filter(a => a.animationName === "vs-arrive" || a.animationName === "vs-sign") : [];
-      async function announce() {
-        await Promise.allSettled(lineup.map(a => a.finished));
-        if (intro.isConnected) audio.announce();
-      }
+      // 二人の立ち絵と名札、または大会名を覆う白い幕のアニメーションだけを待つ。
+      const lineup = () => [...node.querySelectorAll(duel ? ".vs-head, .vs-caption" : ".vs-shutter")]
+        .flatMap(el => el.getAnimations());
       function start() {
         if (!node.isConnected || events.signal.aborted) return resolve();
-        later(resolve, duration);
+        const started = performance.now();
+        const end = setTimeout(resolve, duration);
+        timers.push(end);
         if (intro) later(() => intro.remove(), lead);
         if (still) return;
 
-        // 二人の顔と名札が出揃う次の拍からコール。四人の顔合わせは曲と風音だけ。
         audio.start();
-        if (duel) later(announce, reveal + 400);
+        if (duel || title) later(async () => {
+          await Promise.allSettled(lineup().map(a => a.finished));
+          if (events.signal.aborted || !node.isConnected || !canStart()) return;
+          const elapsed = performance.now() - started;
+          if (elapsed >= (duel ? duration - 400 : gate)) return;
+          if (!duel && !title.card.isConnected) return;
+          const announced = audio.announce();
+          if (!announced || !duel || elapsed <= callAt + 100) return;
+          // 描画が遅れた分だけ最後の表示を延ばす。曲はそのまま自然に終わる。
+          clearTimeout(end);
+          const hold = duration - callAt;
+          node.style.setProperty("--exit", `${elapsed + hold - 400}ms`);
+          later(resolve, hold);
+        }, callAt);
         later(() => audio.entrance(1), gate);
       }
       // 顔のアニメーションと曲の起点を揃える。
-      if (lineup.length) lineup[0].ready.then(start, resolve);
+      const first = !still && lineup()[0];
+      if (first) first.ready.then(start, resolve);
       else start();
     });
   } finally {
+    removal?.disconnect();
     resize?.disconnect();
     events.abort();
     audio?.stop();
