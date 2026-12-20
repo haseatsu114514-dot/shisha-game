@@ -136,8 +136,8 @@ const LEAF_FILL = .98;
 // 赤い刻み葉の陰影と蜜の照りを残し、葉の面だけを色替えする。
 const LEAF_TONES = {
   red: { color: "#861f13", filter: "" },
-  // 薄い葉の飴色を出してから明るさを抑え、重なった茶とシロップの小さな反射を残す。
-  blond: { color: "#8e4926", filter: "hue-rotate(13deg) brightness(2) contrast(.69) brightness(.58) sepia(.33) saturate(1.36)" },
+  // 薄い葉を蜂蜜色に明るくし、重なりの陰影を残す。後段の明度で蜜の反射を抑える。
+  blond: { color: "#cd8c35", filter: "sepia(.5) hue-rotate(21deg) brightness(2.5) contrast(.8) brightness(.74) sepia(.28) saturate(1.6)" },
   dark: { color: "#281d19", filter: "grayscale(.92) sepia(.14) brightness(.82) contrast(1.05)" },
 };
 
