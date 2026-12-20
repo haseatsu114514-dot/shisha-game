@@ -14,15 +14,15 @@ const { temperatureBands } = await import("../js/craft/temperature-model.js");
 const atLevel = (level, chapter = 1) => ({ growth: { level }, chapter, flags: {} });
 const craft = (score) => ({ holes: { score }, heat: { score }, careHistory: [{ score }, { score }] });
 
-// 地図の一台勝負は、章の課題を考慮してはじめのレベルに連動。本編のなる戦は従来どおり。
+// 地図の一台勝負は、章の進行に合わせてはじめのレベルに連動。本編のなる戦は従来どおり。
 const { NARU_MATCH_BASELINE } = await import("../js/chapters/naru-match.js");
 assert.equal(NARU_MATCH_BASELINE.total, 74);
 assert.equal(M.rivalBaseline("naru", atLevel(1)), 88.55);
 assert.equal(M.rivalBaseline("naru", atLevel(10)), 93);
 assert.equal(M.rivalBaseline("naru", atLevel(20)), 93.5);
-assert.equal(M.rivalBaseline("dr_charcoal", atLevel(20, 2)), 86);
-assert.equal(M.rivalBaseline("steve", atLevel(30, 3)), 88);
-assert.equal(M.rivalBaseline("master_hookah", atLevel(40, 4)), 91);
+assert.equal(M.rivalBaseline("dr_charcoal", atLevel(20, 2)), 91);
+assert.equal(M.rivalBaseline("steve", atLevel(30, 3)), 92);
+assert.equal(M.rivalBaseline("master_hookah", atLevel(40, 4)), 92);
 assert.equal(M.rivalBaseline("sheikh", atLevel(50, 5)), 92);
 for (const who of Object.keys(M.RIVAL_BATTLE_BASE)) {
   for (let chapter = 1; chapter <= 5; chapter++) {
@@ -35,6 +35,27 @@ assert.equal(M.rivalBaseline("shisha_9000", atLevel(5)), null, "シーシャ9000
 assert.equal(M.rivalBaseline("nobody", atLevel(5)), null);
 assert.equal(M.rivalBaseline("da_silva", atLevel(5, 4)), null, "太陽は審査員で、個人戦の相手ではない");
 assert.equal(M.judgeRivalBattle(craft(100), { craftQuality: 100 }, "da_silva", atLevel(5, 4)), null);
+
+// 章ごとの固定値ではなく、実際に使った葉の割合で調整する。装備や熟練で相手まで強くしない。
+{
+  const { flavors } = JSON.parse(readFileSync(new URL("../../data/flavors.json", import.meta.url)));
+  DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
+  const s = atLevel(40, 4);
+  const baseline = (mix, extra) => M.rivalBaseline("master_hookah", s, { mix, ...extra });
+  assert.equal(baseline({ lemon: 8, mint: 4 }), 92);
+  assert.equal(baseline({ double_apple: 12 }), 92);
+  const expected = { peach: 87.82, sakura: 87.26, black_tea: 87.29, chocolate: 87.82, afsahr_strawberry: 86.99 };
+  for (const [id, target] of Object.entries(expected)) {
+    const mix = { [id]: 8, mint: 4 };
+    const points = baseline(mix);
+    assert.ok(baseline({ [id]: 12 }) < points && points < baseline({ [id]: 4, mint: 8 }));
+    assert.equal(Number(points.toFixed(2)), target, id);
+    assert.equal(baseline(mix, { masteryAtStart: { [id]: 60, mint: 60 },
+      equip: { bowl: "hagal_80beat", hms: "amaburst_hms" } }), points);
+    const match = M.judgeRivalBattle({ ...craft(90), mix, pull: { temp: .56 } }, { craftQuality: 90 }, "master_hookah", s);
+    assert.equal(match.baseline, points);
+  }
+}
 
 // 工程の記録だけでも、好みを判定できる常連の一票で決まる。
 assert.equal(M.judgeRivalBattle(craft(98), { craftQuality: 98 }, "naru", atLevel(5)).result, "win");

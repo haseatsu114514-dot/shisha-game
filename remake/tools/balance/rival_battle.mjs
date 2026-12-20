@@ -1,4 +1,5 @@
 // node remake/tools/balance/rival_battle.mjs --n 1000 --seed 1 --op mid
+// --plan peach|sakura|tea --n 1800 --seed 88 で第4章の申請した葉だけを9配合で比較。
 // 地図の一台勝負用。操作は plan.json と旧 #5449 の誤差モデル、勝敗は本編の判定。
 // 提供・調整は目標温度からのずれで近似。途中の葉の消耗や操作ミスからの立て直しは含まない。
 // 実測は別集計。ブラウザのコンソールで __remake.craftTest.rivalTrials = [] として
@@ -12,7 +13,7 @@ const { values } = parseArgs({ options: {
   n: { type: "string", default: "1000" }, seed: { type: "string", default: "1" },
   op: { type: "string", default: "mid" }, profile: { type: "string", default: "standard" },
   offset: { type: "string", default: "0" }, scale: { type: "string", default: "1" },
-  trials: { type: "string" },
+  trials: { type: "string" }, plan: { type: "string" },
 } });
 const n = Number(values.n), seed = Number(values.seed);
 assert(Number.isSafeInteger(n) && n > 0 && Number.isSafeInteger(seed), "Use a positive sample count and integer seed");
@@ -28,7 +29,7 @@ const { gainFlavorExperience } = await import("../../js/core/flavor-mastery.js")
 const { lightNodes } = await import("../../js/core/growth-board.js");
 const { newSession } = await import("../../js/craft/session.js");
 const { computeShisha } = await import("../../js/craft/score.js");
-const { evaluateMix, mixFlavorIds } = await import("../../js/craft/steps.js");
+const { CH4_PLAN_LEAVES, evaluateMix, mixFlavorIds } = await import("../../js/craft/steps.js");
 const { skill } = await import("../../js/craft/common.js");
 const { RINGS, evaluateFoil, judgeTiming, pressDepth } = await import("../../js/craft/holes_logic.js");
 const { HEAT_GRADES, HEAT_TUNING, coalJustSeconds, evaluateCoalTiming, heatPowerFromPicks, summarizeCoalTimings, spaceReadyTimes } = await import("../../js/craft/heat_logic.js");
@@ -68,11 +69,20 @@ const scenarios = [
   [5, 51, [...shops, ...tokyo, "sheikh", "master_hookah"], [{ double_apple: 12 }]],
 ];
 assert.deepEqual(new Set(scenarios.flatMap(s => s[2])), new Set(Object.keys(RIVAL_BATTLE_BASE)));
+const plan = values.plan;
+if (plan !== undefined) assert(Object.hasOwn(CH4_PLAN_LEAVES, plan), "--plan peach|sakura|tea");
+
+function planMixes(leaf) {
+  const blends = [4, 6, 8, 10].flatMap(g => [
+    { [leaf]: g, mint: 12 - g }, { [leaf]: g, double_apple: 12 - g },
+  ]);
+  return [...blends, { [leaf]: 12 }];
+}
 
 function setup(chapter, level) {
   const state = setState(newState());
   Object.assign(state, { chapter, phase: "daily", growth: newGrowth() });
-  if (chapter === 4) state.flags._ch4_strategy = "peach";
+  if (chapter === 4) state.flags._ch4_strategy = plan || "peach";
   const g = state.growth;
   g.level = level;
   g.xp = g.settledXp = totalExpFor(level);
@@ -81,7 +91,7 @@ function setup(chapter, level) {
     state.equip.bowl = "hagal_80beat";
     state.equip.hms = "amaburst_hms";
     state.owned.push(state.equip.bowl, state.equip.hms);
-    const leaf = ["", "lemon", "afsahr_strawberry", "chocolate", "peach", "double_apple"][chapter];
+    const leaf = ["", "lemon", "afsahr_strawberry", "chocolate", CH4_PLAN_LEAVES[plan || "peach"], "double_apple"][chapter];
     gainFlavorExperience(state, { [leaf]: 1 }, 12, DB.flavorById);
   }
   if (profile !== "bare") {
@@ -170,7 +180,9 @@ function tally(match, attempt, chapter, level, who, health) {
 // 同じ一台を章内の各相手に提示。負けた場合だけ同日・同配合でもう一度作る。
 // 決選と操作の乱数を分け、判定を変更しても入力と常連が変わらないようにする。
 function simulate() {
-  for (const [chapter, standard, rivals, mixes] of scenarios) {
+  for (const [chapter, standard, rivals, defaults] of scenarios) {
+    if (plan && chapter !== 4) continue;
+    const mixes = plan ? planMixes(CH4_PLAN_LEAVES[plan]) : defaults;
     const level = clamp(standard + offset, 1, 99);
     Math.random = () => seeded(seed, chapter);
     const state = setup(chapter, level);
@@ -222,7 +234,7 @@ if (values.trials) {
 } else {
   const original = Math.random;
   try { simulate(); } finally { Math.random = original; }
-  console.log("操作モデル", { n, seed, op, profile, offset, scale });
+  console.log("操作モデル", { n, seed, op, profile, offset, scale, plan });
 }
 console.log("条件\t試合\t勝\t負\t勝率%\t決選\t制作失敗");
 for (const [label, r] of rows) {

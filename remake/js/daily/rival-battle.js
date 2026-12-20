@@ -18,21 +18,18 @@ import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craf
 import { NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
 // 地図の一台勝負だけの基準点。相手ごとの得意分野は常連の票にも反映される。
-// 第2・3章の課題の葉は温度を合わせにくく、同じ操作でも調整点が下がる。
-// 章ごとに相手も同じ条件に寄せる（remake/tools/balance/rival_battle.mjs）。
 export const RIVAL_BATTLE_BASE = Object.freeze({
   naru: 93, adam: 92, minto: 92,
   ageha: 92, kumicho: 92, kuraudo: 92,
   ayatori: 92, steve: 92, volk: 92,
   sheikh: 92, master_hookah: 92, dr_charcoal: 91,
 });
-const CHAPTER_HANDICAP = { 1: 0, 2: 5, 3: 4, 4: 1, 5: 0 };
 export const RIVAL_BATTLE_EXP = 50; // 勝利の経験値（#5239「そこそこ」）
 
 const avg = (...values) => { const f = values.filter(Number.isFinite); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : 0; };
 
 /** 相手の基準点。はじめのレベルに合わせて少しずつ上がる。相手を知らなければ null。 */
-export function rivalBaseline(who, s = state) {
+export function rivalBaseline(who, s = state, cs = null) {
   const base = RIVAL_BATTLE_BASE[who];
   if (!Number.isFinite(base)) return null;
   const level = s?.growth?.level || 1;
@@ -41,12 +38,17 @@ export function rivalBaseline(who, s = state) {
   const growth = clamp((level - chapter * 10) / 20, -2, .6);
   // 序盤は盤が育つ前でも、各工程をきれいに揃えれば好みによらず票を取りやすくする。
   const noviceAllowance = Math.max(0, 9 - level) * .5;
-  return base - (CHAPTER_HANDICAP[chapter] || 0) + growth - noviceAllowance;
+  // 適温内でも中心から離れると減点される葉は、同じ操作でも調整2回の点が下がる。
+  // 相手にも同じ配合の難しさを反映。葉の割合とメーカー固有の帯幅だけを使い、
+  // 装備・熟練の恩恵や、実際の温度・葉の傷みによる差はそのまま残す。
+  const bands = cs?.mix && temperatureBands(cs);
+  const difficulty = bands?.selected ? 7 * (1 - bands.expressionWeight) / bands.makerWidth : 0;
+  return base + growth - noviceAllowance - difficulty;
 }
 
 /** 実制作から勝敗を決める（なる戦と同じ点の取り方: 穴・熱・仕上がり・調整2回の平均）。崩れた一台は負け。 */
 export function judgeRivalBattle(cs, shisha, who, s = state) {
-  const baseline = rivalBaseline(who, s);
+  const baseline = rivalBaseline(who, s, cs);
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   // 基準点と制作点を整数に丸めると、1レベル上がっただけで多くの票が一斉に動く。
