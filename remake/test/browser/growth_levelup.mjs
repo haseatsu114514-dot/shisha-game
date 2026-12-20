@@ -565,13 +565,15 @@ await suite("growth-levelup", async (runCheck) => {
         if (i < 2) assert(await serve.isDisabled(), "提供の下限は2口のまま");
         await page.locator(t("vt-pull-stop")).tap();
         await page.waitForFunction(n => document.querySelector(".pull-count-num")?.textContent.startsWith(n + "/"), i + 1);
+        const dragon = page.locator(".vtc-pull-smoke canvas" + t("pull-dragon-smoke"));
+        const second = i === 1 && nodes.includes("M-S7");
+        if (second) await dragon.waitFor();
+        assert.equal(await dragon.count(), Number(second), "習得済みの2口目だけ龍を吐く");
+        assert.equal(await page.evaluate(() => !!dragonCs.pull?.dragonSmoke), false, "提供を決めるまでは加点しない");
       }
-      assert.equal(await page.locator(t("pull-dragon-smoke")).count(), 0, "未提供では発動しない");
       await serve.tap();
       await page.locator(t("vt-craft-serve")).waitFor();
-      const smoke = page.locator(t("pull-dragon-smoke") + " canvas");
-      if (active) await smoke.waitFor();
-      assert.equal(await smoke.count(), Number(active));
+      assert.equal(await page.locator(t("pull-dragon-smoke")).count(), 0, "提供画面に龍は出さない");
       assert.equal((await page.locator(".vtc-result-lines").innerText()).includes("龍の煙"), active);
       await page.locator(t("vt-craft-result-next")).tap();
       const result = await page.evaluate(async () => {

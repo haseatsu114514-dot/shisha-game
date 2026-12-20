@@ -283,6 +283,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   ensureFlavorLife(cs);
   setBenchLeaf(cs);
   let pulls = 0, justs = 0, criticals = 0, smokeRings = 0, failed = null, coals = null;
+  // 吐く瞬間に龍を見せる。もう一口吸うと条件から外れ、最初の提供を確定するまで加点しない。
+  const dragonReady = () => mode.store === "pull" && !!context.serving && !tutorial && cs.mode !== "drill"
+    && !auto && !cs.pullDone && !cs.failed && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7");
   // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
   const baseCool = mode.drift ? rand(0.008, 0.011) * careCoolingRate(cs) : 0;
@@ -742,6 +745,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   }
   // 調整中だけは炭が冷えるので、温度が動いた分だけ狙いの目盛りを引き直す。
   let aimKey = "", lastGuide = "", lastStopsKey = "", rainbowStop = null, guidanceBands = null, runawayCells = null;
+  let platinumStops = [];
   function updateRainbowAim(ready) {
     const key = ready ? (mode.drift ? coreTemp.toFixed(3) : "aim") : "";
     if (key === aimKey) return;
@@ -751,7 +755,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];
     rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
-    const platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
+    platinumStops = nextBands ? platinumCellsAt(nextBands, moves) : [];
     const rainbow = rainbowStop ? [rainbowStop.from, rainbowStop.to] : null;
     if (steamHits && nextBands && !runawayCells) {
       // 虹がまだ盤に無い時は、虹の温度へ向かう側（温めるなら右端、冷ますなら左端）に寄せる（2026-12-09 オーナー指摘）
@@ -926,7 +930,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const landing = evaluatePull(to).score * nextProgress;
     const insuranceAtStart = !!cs.growthInsuranceUsed;
     play.dataset.draw = z.id;
-    play.dispatchEvent(new CustomEvent("pull-inhale"));
+    // 針を受け付けた時点の帯と、吸い終わりの温度は別。描画で針位置を読み直さない。
+    const stopTone = mode.drift || deep || runawayLanding ? ""
+      : rainbowLanding ? "optimal" : platinumStops.some(([lo, hi]) => stopped >= lo && stopped < hi) ? "platinum" : "";
+    play.dispatchEvent(new CustomEvent("pull-inhale", { detail: { at: landed, tone: stopTone } }));
     play.style.setProperty("--draw-duration", `${duration}ms`);
     pullLabel.textContent = "吸っている…";
     drawStatus.textContent = runawayLanding ? `暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`
@@ -1028,6 +1035,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const tone = runawayLanding ? "" : temperatureWord(T)[1];
       play.dispatchEvent(new CustomEvent("pull-exhale", { detail: {
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
+        dragonSmoke: dragonReady(),
       } }));
       if (!mode.drift && !deep && !runawayLanding) {
         rankBonus = Math.min(1.1, rankBonus + (isRainbowTemperature(T, bands) ? .45 : nearRainbowSide(T, bands) ? .2 : 0));
@@ -1247,7 +1255,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   let serve;
   const served = new Promise((r) => { serve = r; });
   const finish = () => { if (state===owner && !serveBtn.disabled && !gameClock.paused) {
-    finished = true; serve();
+    finished = true; serve(true);
   } };
   serveBtn.addEventListener("click", finish);
   const unkey = keys({ " ": (e) => !e.repeat && doPull(), Space: (e) => !e.repeat && doPull(), Enter: (e) => !e.repeat && finish() });
@@ -1314,7 +1322,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       serve();
     })();
   }
-  await served;
+  const confirmed = await served;
   gameClock.dispose();
   running = false; finished = true;
   cancelAnimationFrame(raf);
@@ -1363,9 +1371,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   score = settleGrowthPhase(state, cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, cs[mode.store], justs > 0);
   scoreStep(cs, mode.drift && cs.careRound ? `care${cs.careRound}` : mode.store, score, mode.title);
   if (mode.store === "pull") {
-    // 失敗・中断はここに来ない。初回の提供を確定したときだけ記録し、後の調整や再採点では判定し直さない。
-    if (!cs.pullDone && !cs.failed && !tutorial && cs.mode !== "drill" && !auto
-        && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7")) cs.pull.dragonSmoke = true;
+    if (confirmed && dragonReady()) cs.pull.dragonSmoke = true;
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     refreshBench();

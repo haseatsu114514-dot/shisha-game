@@ -223,4 +223,43 @@ await suite("cloud-save-browser", async check => {
     assert.equal(after.session, "1");
     assert.equal(sdk.length, 3);
   }, portrait);
+
+  // 縦だけの時、ログイン中のクラウド保存の小窓は横の部品を作らず、文と選択肢を縦の選択肢の画面へ直接渡す（#5702）
+  await check("portrait-only-cloud-status-goes-straight-to-choices", async page => {
+    await useFakeCloud(page);
+    await page.evaluate(key => {
+      localStorage.setItem(key, "1");
+      localStorage.setItem("fake_fb_user", JSON.stringify({ uid: "google-player", isAnonymous: false, email: "player@example.invalid" }));
+      localStorage.setItem("fake_fb_store", JSON.stringify({ "google-player": { payload: "old", digest: "0".repeat(64), revision: 1 } }));
+      localStorage.setItem("suien_cloud_save:test:google-player", JSON.stringify({ revision: 1, localDigest: "0".repeat(64) }));
+    }, SESSION_KEY);
+    await page.reload();
+    await page.locator('[data-test="vt-title-new"]').waitFor({ timeout: 30000 });
+    await page.locator("#boot").waitFor({ state: "detached" });
+    await saveTwice(page);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem("fake_fb_store"))["google-player"].revision === 2);
+    await settle(page);
+    // 送った後に端末のセーブだけが変わった状態（送る・読み込むの両方を選べる）
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem("suien_remake_save"));
+      localStorage.setItem("suien_remake_save", JSON.stringify({ ...raw, money: 1 }));
+    });
+    await page.locator('[data-test="vt-title-save-transfer"]').first().click();
+    await page.locator('[data-test="vt-sheet-pane"]').getByRole("button", { name: "オンラインのセーブを確認" }).click();
+    const logout = page.locator('[data-test="vt-cloud-save-logout"]');
+    await logout.waitFor();
+    assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cloud dialog");
+    const lead = await page.locator(".vt-glass .vt-text").textContent();
+    for (const part of ["player@example.invalid", "この端末 第1章 DAY 3", "クラウド 第1章 DAY 3", "読み込むときは、クラウド側の進行を確認してください。"]) {
+      assert(lead.includes(part), `the status text shows ${part}`);
+    }
+    for (const test of ["cloud-save-upload", "cloud-save-restore", "cloud-save-logout"]) {
+      assert.equal(await page.locator(`[data-test="vt-${test}"]`).count(), 1, `${test} is offered`);
+    }
+    await logout.click();
+    await page.waitForFunction(() => localStorage.getItem("fake_fb_user") === null);
+    assert(JSON.parse(await page.evaluate(() => localStorage.getItem("fake_fb_calls"))).includes("signout"));
+    await page.waitForFunction(() => !document.querySelector("#modal .modal-box"));
+  }, { ...portrait, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href,
+    pageReadySelector: '[data-test="vt-title-new"]' });
 });

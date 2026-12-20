@@ -8,7 +8,8 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 // ここは「工程を1つずつ呼べる部品」を提供するだけにしている。
 import { el, sleep } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady, toast } from "../core/ui.js";
-import { SE, createCraftRankCue } from "../core/audio.js";
+import { createRankMusic } from "./rank-music.js";
+import { SE, createCraftRankCue, mountCraftMusic } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { equippedRigId, pickHomeRigId } from "../core/home-rig-pick.js";
 import { state, timeOfDay, save } from "../core/state.js";
@@ -250,6 +251,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     thermal?.dispose();
     b.worker?.dispose();
     b.rankCue?.stop();
+    b.releaseMusic?.();
     b.rankHud?.dispose();
     b.rivals?.dispose();
   };
@@ -266,6 +268,10 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
   if (cs.mode !== "drill" && (cs.mode !== "tutorial" || rankedLesson)) {
     bench.rankHud = mountCraftRank(root.querySelector(".bench-top"), null, { preserveMode: true });
     const query = globalThis.location?.search;
+    if (!cs.preview) {
+      b.music = createRankMusic();
+      b.releaseMusic = mountCraftMusic(b.music);
+    }
     b.rankCue = createCraftRankCue(query && new URLSearchParams(query).get("rankVoice"));
     updateBenchRank();
     // 一台の記録（CFX03）: ランクと同じ場面だけ、作業風景の隅に工程の灯を並べる
@@ -822,6 +828,8 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
   bench.rankGrade = progress?.grade ?? null;
   bench.rankHud.root.dataset.provisional = String(!final);
   if (!progress) return;
+  // 曲は今の帯に合わせて上下する。
+  bench.music?.setGrade(progress.grade);
   // 声はこの一台で初めて届いたランクだけ。蒸らしの被弾で下がって戻った時に同じ声を繰り返さない。
   const top = bench.rankCueTop;
   if (before && order(progress.grade) < order(before)) bench.rankCue.stop();

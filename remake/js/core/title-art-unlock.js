@@ -1,13 +1,23 @@
-// タイトルアートの解放判定と専用キービジュアル対応表（#1243）。
-// セーブオブジェクトだけを見る純粋関数群と、差し替え可能な対応表をここに集約する。
+// 登場カットインの全員を、日常や大会のひとこまに振り分ける。
+// お姉さんとみんとは、それぞれの姿で登場したときの記録を使う。
+export const OPENING_SCENE = { id: "opening", cast: ["hajime", "sumi"] };
+export const TITLE_SCENES = [
+  OPENING_SCENE,
+  { id: "rain", cast: ["oneesan", "salaryman"] },
+  { id: "orchard", cast: ["naru", "adam", "rio"] },
+  { id: "booth", cast: ["ageha", "minto", "kumicho"] },
+  { id: "axe", cast: ["maki", "hiyori"] },
+  { id: "dice", cast: ["sai", "kuraudo", "samechan"] },
+  { id: "clay", cast: ["tsumugi", "meguru"] },
+  { id: "vinyl", cast: ["yoru", "mukai_master", "mashiro"] },
+  { id: "lab", cast: ["ayatori", "steve", "volk"] },
+  { id: "press", cast: ["pakki", "uezono", "sensu"] },
+  { id: "machine", cast: ["dr_charcoal", "emil", "shisha_9000"] },
+  { id: "masters", cast: ["master_hookah", "sheikh"] },
+  { id: "race", cast: ["noor", "da_silva"] },
+];
 
-/**
- * 表示対象の母集合 = 好感度の仕組みがあるキャラ全員。ゲーム内の既存ロスターの union:
- * - core/stats.js の ROMANCEABLE: tsumugi, minto, rio, ageha, mashiro, hiyori, samechan
- * - daily/bonds.js の BOND_FINALES（好感度MAXの締めくくり）: sumi, naru, adam, tsumugi, minto, rio, samechan, hiyori
- * - data/story_routes.json の heroine_ids: tsumugi, minto, rio, ageha, mashiro, samechan, hiyori
- * 並びは manifest の titleArts のキャラ順に合わせる。
- */
+// 個人絵は公式サイトとミニゲーム用に従来の対応表・manifest.titleArts を維持。
 export const TITLE_ART_CHARACTERS = [
   "ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi",
   "sumi", "naru", "adam",
@@ -46,7 +56,7 @@ const EXTRA_MET_SIGNALS = {
   // 冒頭では奥の席の常連として名前を出さず、通り名とカットインはお姉さんへの一台の後に仕事帰りで戻った所（ch1_salaryman_nickname。#4716 OPF06）。
   // 通り名を聞いた記録（_ch1_opening.nicknameDone・カットインの _intro_salaryman）と、常連の話を読んだ記録（_ev_salaryman）を会った扱いにする。
   // 旧版の冒頭（名前とカットインつき）を読み終えた保存は、冒頭の記録（introDone。新しい冒頭は nameLater を付ける）で会った扱い。
-  // ロード漫画の鉄仮面さんの話の解放用。タイトルアートの名簿（TITLE_ART_CHARACTERS）には入っていない。
+  // ロード漫画と、タイトルの雨の場面で共用。
   salaryman: (s) => {
     const opening = s.flags?._ch1_opening;
     return !!(s.flags?._intro_salaryman || s.flags?._ev_salaryman || opening?.nicknameDone || (opening?.introDone && !opening.nameLater));
@@ -59,13 +69,10 @@ export function hasMetCharacter(save, id) {
   return !!save && (!!save.met?.[id] || !!EXTRA_MET_SIGNALS[id]?.(save));
 }
 
-/** 純粋関数。save が無ければ characterIds の全員、あればそのセーブで出会ったキャラだけ（0人なら空配列） */
-export function titleArtCharacters(save, characterIds) {
-  if (!save) return [...characterIds];
-  return characterIds.filter((id) => hasMetCharacter(save, id));
-}
-
-/** 純粋関数。解放済みのうち、専用キービジュアルが割り当てられているキャラだけ（実際に表示できる面々） */
-export function titleArtDisplayCharacters(save, characterIds = TITLE_ART_CHARACTERS, keyVisuals = TITLE_KEY_VISUALS) {
-  return titleArtCharacters(save, characterIds).filter((id) => !!keyVisuals[id]);
+// セーブがなければ全場面。あれば主人公以外の全員と出会った場面だけ（#1243）。
+export function titleArtScenes(save) {
+  if (!save) return TITLE_SCENES;
+  const scenes = TITLE_SCENES.filter(scene =>
+    scene.cast.every(id => id === "hajime" || hasMetCharacter(save, id) || save.flags?.[`_intro_${id}`]));
+  return scenes.length ? scenes : [OPENING_SCENE];
 }

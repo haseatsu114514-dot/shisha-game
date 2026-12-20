@@ -1,5 +1,5 @@
-import { el } from "../core/util.js";
 import { modal } from "../core/ui.js";
+import { treeDom } from "../core/sheet-tree.js";
 import { state } from "../core/state.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { regulationFor } from "../craft/steps.js";
@@ -14,14 +14,18 @@ export async function openDay2Guide() {
     ["昼と夜", "昼と夜で1回ずつ動ける。シフトに入ると昼も夜も店番。夜に予定がある日は、地図の「！」が目印。"],
     ["配達", "PEPPERMINTとEDENへ届け、登録も済んだらtonariへ報告。配達で体力や行動枠は使わない。"],
   ];
-  const body = el("div.guide-list", { dataset: { test: "day2-guide" } }, [
-    el("div.guide-body", topics.map(([title, desc]) => el("section.guide-topic", [el("b", { text: title }), el("p", { text: desc })]))),
-  ]);
+  // 縦だけの時は縦のシートがこの木を直接描き、横の小窓は作らない（#5702）
+  const tree = { tag: "div", cls: "guide-list", test: "day2-guide", children: [
+    { tag: "div", cls: "guide-body", children: topics.map(([title, desc]) => ({ tag: "section", cls: "guide-topic", children: [
+      { tag: "b", text: title }, { tag: "p", text: desc },
+    ] })) },
+  ] };
   while (state === owner) {
     const choice = await modal({
       title: "DAY2の案内",
       className: "guide-modal",
-      body,
+      body: () => treeDom(tree),
+      verticalSheet: { tree },
       options: [
         { label: "閉じる", value: null, test: "day2-guide-close" },
         { label: "大会の規則", value: "rules", primary: true, test: "day2-guide-rules" },

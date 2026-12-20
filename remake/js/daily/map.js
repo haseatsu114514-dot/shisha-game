@@ -149,7 +149,7 @@ const regionOf = (opts) => opts.regions?.find(region => region.id === opts.regio
 function backgroundOf(region, time) {
   const background = typeof region?.background === "function" ? region.background() : region?.background;
   const url = background || bgUrl(`bg_osu_map_${time}`);
-  if (portraitOnly() && (state.chapter === 1 || state.chapter === 2) && (!region || region.id === "home")) {
+  if (portraitOnly() && (!region || region.id === "home")) {
     const file = osuStationMapFile(url, time, weatherOf());
     if (file) return imgFileUrl(file);
   }

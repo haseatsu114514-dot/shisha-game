@@ -1,6 +1,7 @@
 // 炭焼きの縦画面専用。判定時刻や入力を止めず、確定した結果だけを演出する。
 import { el } from "../../../core/util.js";
 import { grabCoal } from "./heat-tongs.js";
+import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -94,7 +95,7 @@ function coalTag(kind, stamp, combo, flashText) {
 export function heatEffects({ up, hero, stove, judges }) {
   const reflection = el("i.vtc-heat-reflection", { "aria-hidden": "true" });
   up.append(reflection);
-  let previous;
+  let previous, lights;
   function flash(button) {
     if (still()) return;
     // 光った炭の方向に合わせ、服と手元への照り返しを一度だけ強くする。
@@ -130,9 +131,13 @@ export function heatEffects({ up, hero, stove, judges }) {
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });
     stove.append(sparks);
-    burst(sparks, just ? 9 + combo * 4 : 6, kind === "miss");
+    // 取り頃のフラッシュとは別に、自分で取ったジャストだけを祝う。
+    if (just && !dropped) {
+      lights ??= lightLayer(stove, live);
+      if (!lights.show(sparks, 94, 690, coalLight(combo))) burst(sparks, 9 + combo * 4, false);
+    } else burst(sparks, 6, kind === "miss");
     if (!dropped) sparks.append(el("b", { text: flashText }));
     setTimeout(() => sparks.remove(), 750);
   }
-  return { flash, take };
+  return { flash, take, dispose: () => lights?.dispose() };
 }

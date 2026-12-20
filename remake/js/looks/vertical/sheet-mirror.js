@@ -507,9 +507,10 @@ export function createSheetMirror(shell) {
   // 縦だけの時の設定など（core/ui.js の modal の verticalSheet）。写しが元の小窓（scenes/title.js の openConfig）から
   // 作っていた物と同じ部品・同じクラスで組む。部品は開くたびに1回だけ作り、押した後の状態（ON/OFF・選んだ段・つまみ）は描くたびに中身から合わせる。
   // セーブの引っ越し（scenes/save-transfer.js）・規則の紙（scenes/rule-sheet.js）は、行の代わりに中身の木（tree・core/sheet-tree.js）を渡す。
-  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, pressed?, attrs?, readOnly?, value?, input?, open?, src? }
+  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, pressed?, attrs?, readOnly?, value?, input?, open?, src? }、
+  // または { check, label }（設定の行と同じ ON/OFF の切り替え・周回の引き継ぎ）
   // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所（pressed: 選んでいるか）、textarea は入力欄、
-  // span・small・b は文の中、img は絵（src）、details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、
+  // span・small・b は文の中、br は改行、img は絵（src）、details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、
   // ほかは箱にする（row: 横に並べる）。
   // text・disabled・pressed・readOnly・value・src は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか・描き直したカード）。
   // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
@@ -572,6 +573,8 @@ export function createSheetMirror(shell) {
         // 売り場の明細は、タブの操作も持つ縦の部品をそのまま置く。
         if (item instanceof Node) return item;
         if (typeof item === "string") return document.createTextNode(clean(item));
+        if (item.check) return control(item);
+        if (item.tag === "br") return part("br", "br", "rs-br");
         const cls = String(item.cls || "").split(/[ .]/).filter(Boolean).map((name) => ` s-${name}`).join("");
         const attrs = { ...sheetTest(item.test), ...(item.role ? { role: item.role } : {}) };
         const level = /^h([1-6])$/.exec(item.tag)?.[1];

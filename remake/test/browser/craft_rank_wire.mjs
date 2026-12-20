@@ -39,6 +39,80 @@ async function assertHeaderControls(page, checkClicks) {
 }
 
 await suite('craft-rank-wire', async check => {
+  await check('portrait-rank-music', async page => {
+    // 実音源をデコードし、音声時計上の本編とつなぎの開始時刻を記録する。
+    await page.evaluate(async () => {
+      const core = await import('./js/core/state.js');
+      core.newGame();
+      const session = await import('./js/craft/session.js');
+      const audio = await import('./js/core/audio.js');
+      const { CRAFT_STEPS } = await import('./js/craft/practice.js');
+      const cs = session.newSession('rehearsal');
+      const voices = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (this.buffer?.sampleRate === 44100 && (this.loop ? this.buffer.length === 1344000 : this.buffer.length >= 168000 && this.buffer.length <= 252000)) {
+          voices.push({ node: this, at: args[0], loop: this.loop, ended: false });
+          const voice = voices.at(-1);
+          this.addEventListener('ended', () => { voice.ended = true; });
+        }
+        return start.apply(this, args);
+      };
+      audio.unlockAudio({ warm: false });
+      const previous = audio.requestedBgm();
+      const bench = session.openBench(cs, { steps: CRAFT_STEPS });
+      window.musicTest = { session, cs, bench, audio, voices, previous };
+      await bench.ready;
+    });
+    await page.waitForFunction(() => musicTest.voices.some(v => v.loop && v.node.buffer.length === 1344000));
+    const played = await page.evaluate(async () => {
+      const { session, cs, audio, bench, voices } = musicTest;
+      const grades = [];
+      cs.parts = {};
+      for (const score of [65, 80, 90, 65, 80, 95, 100]) {
+        cs.total = score;
+        session.refreshBench();
+        grades.push(bench.rankGrade);
+      }
+      // ミックス中の一瞬の降格を後から再生せず、最新のSS帯まで進む。
+      const deadline = performance.now() + 26000;
+      const waitForDrop = async i => {
+        while (!voices[i] || voices[i].node.context.currentTime < voices[i].at) {
+          if (performance.now() > deadline) throw Error("Rank mix did not start");
+          await new Promise(requestAnimationFrame);
+        }
+      };
+      await waitForDrop(4);
+      for (const score of [90, 80, 65, 80]) {
+        cs.total = score;
+        session.refreshBench();
+        grades.push(bench.rankGrade);
+        await waitForDrop(voices.length - 1);
+      }
+      const loops = voices.filter(v => v.loop).map(v => v.node.buffer);
+      const order = loops.map(track => loops.indexOf(track));
+      return { grades, order, key: audio.currentBgm(), sources: voices.map(v => [v.loop, v.at, v.node.buffer.duration]) };
+    });
+    assert.deepEqual(played.grades, ['B','A','S','B','A','SS','SSS','S','A','B','A']);
+    assert.deepEqual(played.order, [0, 1, 2, 1, 0, 1]);
+    assert.equal(played.key, 'craft_seam');
+    assert.deepEqual(played.sources.map(v => v[0]), [true, false, true, false, true, false, true, false, true, false, true]);
+    const bar = 240 / 126;
+    for (const i of [2, 4, 6, 8, 10]) {
+      const [, start, length] = played.sources[i - 1];
+      const drop = played.sources[i][1];
+      assert(Math.abs((drop - played.sources[0][1]) / bar - Math.round((drop - played.sources[0][1]) / bar)) < .0001);
+      assert(Math.abs(start + length - drop - bar) < .0001, 'echo overlaps one bar of the incoming track');
+    }
+    assert(await page.evaluate(() => {
+      const { bench, audio, previous } = musicTest;
+      bench.dispose();
+      return audio.requestedBgm() === previous;
+    }));
+    await page.waitForFunction(() => musicTest.voices.every(v => v.ended));
+  }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
+
   // DS風（session-ds）は廃止（横画面一本化）。工程の札の検査は横持ちタッチ（session-touch）にも掛ける。
   for (const [name, options] of [
     ['session-pc', {}],

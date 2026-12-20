@@ -67,8 +67,7 @@ function buildLabel() {
   const built = build === "dev" ? "" : meta.dataset.built;
   return built ? `ver. ${built} (${build})` : `ver. ${build}`;
 }
-// 直近に表示したキャラアート。メニューを閉じて再描画するだけのときは同じ絵を使い回し、
-// 読込待ちや無駄な抽選切替を起こさない。新しい絵はブート/タイトル復帰（reload）でだけ選ぶ。
+// 絵をタップした後も、メニューを閉じただけなら同じ一枚を残す。
 let currentArt = null;
 
 // ---------------------------------------------------------------- NG+ 周回開始（Issue #1228 U10）
@@ -115,24 +114,37 @@ export async function openNextCycleOptions(meta) {
     }
     const nextCycle = pkg.fromCycle + 1;
     const groups = Object.fromEntries(CYCLE_GROUPS.map(([key]) => [key, true]));
-    const rows = CYCLE_GROUPS.map(([key, label, note]) => {
+    const lead = `${pkg.fromCycle}周目から引き継ぐものを選んでください。`;
+    const notice = "好感度や恋愛、出会いの記録は引き継がれません。物語は最初から始まります。";
+    const rows = () => CYCLE_GROUPS.map(([key, label, note]) => {
       const input = el("input", {
         type: "checkbox",
         dataset: { test: `cycle-group-${key}` },
         onchange: (e) => { groups[key] = e.target.checked; },
       });
-      input.checked = true;
+      input.checked = groups[key];
       const caption = note ? el("span", [label, el("small.cycle-note", [el("br"), note])]) : el("span", { text: label });
       return el("label.cfg-row", [caption, input]);
     });
+    // 縦だけの時は縦のシートがこの木を直接描き、横の小窓は作らない（#5702）。切り替えは横のチェックと同じ groups を読み書きする。
+    // 見出しの箱・読み上げの名前は、今までの写し（横の行の文字をそのまま写していた）と同じにする
+    const tree = { tag: "div", cls: "cfg cycle-options", children: [
+      { tag: "p", cls: "cycle-lead", text: lead },
+      ...CYCLE_GROUPS.map(([key, label, note]) => ({ tag: "label", cls: "cfg-row", row: true, children: [
+        { tag: "div", children: [label, note && { tag: "small", cls: "cycle-note", children: [{ tag: "br" }, note] }] },
+        { label: label + (note || ""), check: { test: `cycle-group-${key}`, checked: () => groups[key], set: (on) => { groups[key] = on; } } },
+      ] })),
+      { tag: "p", cls: "cycle-note", text: notice },
+    ] };
     const choice = await modal({
       title: `${nextCycle}周目をはじめる`,
       className: "cfg-modal",
-      body: el("div.cfg.cycle-options", [
-        el("p.cycle-lead", { text: `${pkg.fromCycle}周目から引き継ぐものを選んでください。` }),
-        ...rows,
-        el("p.cycle-note", { text: "好感度や恋愛、出会いの記録は引き継がれません。物語は最初から始まります。" }),
+      body: () => el("div.cfg.cycle-options", [
+        el("p.cycle-lead", { text: lead }),
+        ...rows(),
+        el("p.cycle-note", { text: notice }),
       ]),
+      verticalSheet: { tree },
       options: [
         { label: "はじめる", value: true, primary: true, test: "cycle-start" },
         { label: "やめる", value: false, test: "cycle-cancel" },
@@ -438,13 +450,29 @@ export function showTitle(preparedArt = null) {
     item("CONFIG", "設定", () => openConfig().then(refresh), "title-config"),
   ];
   const art = preparedArt || currentArt || pickTitleArt();
+  let artRequest = 0;
   bindTitleStorage();
   if (direct) {
     // #screen には場面の寿命を表す印だけ置く。横タイトルのボタン・キー処理・登場演出は作らない。
     const owner = el("div", { hidden: true, dataset: { verticalTitle: "" } });
+    let changingArt = false;
+    const renderArt = loaded => {
+      model.artUrl = loaded.url;
+      model.canChangeArt = loaded.canChange;
+      model.revision++;
+    };
     const model = {
       items, revision: 0, version: buildLabel(), tapVersion: createDebugTap(),
       logo: imgFileUrl("ui/ui_title_logo_rich.webp"), artUrl: "",
+      async nextArt() {
+        if (!model.canChangeArt || changingArt || !current() || layers.modal.classList.contains("show")) return;
+        changingArt = true;
+        try {
+          await displayArt(renderArt, pickTitleArt());
+        } finally {
+          changingArt = false;
+        }
+      },
       choose(row) {
         if (!current() || row.disabled || layers.modal.classList.contains("show")) return;
         SE.uiDecide?.();
@@ -458,11 +486,14 @@ export function showTitle(preparedArt = null) {
     };
     refreshTitleSaves = () => {
       updateContinue();
-      model.revision++;
+      // 面識が変わったら行と絵のURLを同時に更新する。直後に開く確認画面にも同じ絵を渡す。
+      currentArt = pickTitleArt(currentArt);
+      if (!currentArt.ready) renderArt(currentArt);
+      displayArt(renderArt, currentArt);
     };
     verticalTitles.set(owner, model);
     showScreen("title", owner);
-    displayArt(loaded => { model.artUrl = loaded.url; model.revision++; });
+    displayArt(renderArt);
     return;
   }
 
@@ -570,16 +601,17 @@ export function showTitle(preparedArt = null) {
     });
   });
 
-  function displayArt(render) {
+  async function displayArt(render, selected = art) {
+    const request = ++artRequest;
     const place = loaded => {
       // 幕の終了待ちで未接続の場合も準備し、後から開いたタイトルには適用しない。
-      if (revision !== titleRevision) return;
+      if (revision !== titleRevision || request !== artRequest) return;
       currentArt = loaded;
+      loaded.onDisplay?.();
       render(loaded);
       loaded.fallbackOnFailure?.then(backup => { if (backup && current()) place(backup); });
     };
-    if (art.ready) place(art);
-    else prepareTitleArt(art).then(place);
+    place(selected.ready ? selected : await prepareTitleArt(selected));
   }
 }
 

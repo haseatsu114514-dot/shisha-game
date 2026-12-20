@@ -42,7 +42,7 @@
 }
 .ap-active:not([data-result]) .vtc-thermo {
   top: calc(var(--ap-inset) + 9.6 * var(--u));
-  height: calc(var(--ap-space) - var(--cp) - 8.9 * var(--u));
+  --th-room: calc(var(--ap-space) - var(--cp) - 8.9 * var(--u));
 }
 .ap-active:not([data-result]) .vtc-th-bar {
   box-shadow: 0 0 0 calc(.25 * var(--u)) #101120, 0 0 0 calc(.36 * var(--u)) #b99868, 0 5px 12px #100920aa;

@@ -180,7 +180,8 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert(!/前回のデータ|^夕方。/m.test(rio) && /さっきのデータ/.test(rio) && /さっきの波/.test(rio));
   assert.equal(dialogues[CH4_BEACH_LOVER_SCENES.minto].metadata?.private_scene, true, "Shiori in private");
   // 採用スチル8枚（2026-12-02 オーナー t508u）: 二人の時間ごとに、その人の縦の絵を一枚だけ出して閉じる。
-  // 縦の絵だけ（portrait_only）で、縦の画面で出るよう stills.js に載っていて、絵がある。凛想は濡れたタオルの絵（cg_rio_lover_wet）も残す。
+  // 縦の絵だけ（portrait_only）で、縦の画面で出るよう stills.js に載っていて、絵がある。
+  // 凛想の濡れたタオルの絵（cg_rio_lover_wet）は同じ場面に2枚目が続くので外した（2026-12-19 オーナー・SCT01）。
   const { PORTRAIT_STILLS } = await import("../js/looks/vertical/stills.js");
   const { existsSync } = await import("node:fs");
   const { execFileSync } = await import("node:child_process");
@@ -197,7 +198,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   for (const [id, cg] of Object.entries(loverStills)) {
     const lines = dialogues[CH4_BEACH_LOVER_SCENES[id]].lines;
     const shows = lines.filter(line => line.type === "show_cg").map(line => line.cg_id);
-    assert.deepEqual(shows, id === "rio" ? ["cg_rio_lover_wet", cg] : [cg], `${id}: the adopted still`);
+    assert.deepEqual(shows, [cg], `${id}: the adopted still`);
     const at = lines.findIndex(line => line.cg_id === cg);
     const hide = lines.findIndex((line, index) => index > at && line.type === "hide_cg");
     assert(at > 0 && hide > at + 2, `${id}: still shown, talked over, then closed`);
@@ -208,7 +209,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     assert(PORTRAIT_STILLS.has(cg), `${cg}: shown in the vertical look`);
     assert(assetExists(`remake/img/cgs/portrait/${cg}.webp`), `${cg}: picture exists`);
   }
-  assert(PORTRAIT_STILLS.has("cg_rio_lover_wet"), "Rio's wet-towel still shows in the vertical look too");
+  assert(!PORTRAIT_STILLS.has("cg_rio_lover_wet"), "Rio's wet-towel still was removed (SCT01)");
   assert.equal(new Set(Object.values(loverStills)).size, 8, "eight different pictures");
   // ヌールは仕事服のまま（絵も台本も水着にしない）。二人の時間の衣装は誘った相手だけ水着。
   assert.equal(chapterFourBeachCostume("noor", CH4_BEACH_LOVER_SCENES.noor), undefined);

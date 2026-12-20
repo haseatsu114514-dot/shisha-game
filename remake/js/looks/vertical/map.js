@@ -117,7 +117,7 @@ function pinPosition(pin, region, id, category) {
 function spotPosition(pin, region, square, stationLayout) {
   const id = pin.activate ? pin.id : pin.dataset.spot;
   const category = pin.activate ? pin.category : pin.dataset.destinationType;
-  const position = (stationLayout && osuStationPinPosition(id))
+  const position = (stationLayout && osuStationPinPosition(id, category))
     || (square ? squarePinPosition(region, id, category) : regionPinPosition(region, id));
   return position ? { x: position[0], y: position[1] } : pinPosition(pin, region, id, category);
 }

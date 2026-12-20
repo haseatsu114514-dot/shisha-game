@@ -883,23 +883,39 @@ export function startFaucet() {
   };
 }
 
-/** 一口の間だけ録音ループ。止め際は最後の一泡。非表示/消音中は止め、同じ一口だけ再開。 */
-export function startBubbling({ strength = 1 } = {}) {
-  let stopped = false, voice = null, timer = null;
+/** 全効果音の先読みがまだでも、吸い口を運ぶ間に水音を用意する。 */
+export function preloadBubbling() {
+  if (!seAllowed()) return;
+  void loadSeBuffer(WATER_LOOP);
+  void loadSeBuffer(WATER_END);
+}
+
+/** 一口の間だけ録音ループ。止め際は最後の一泡（中断時は tail: false）。非表示/消音中は止め、同じ一口だけ再開。 */
+export function startBubbling({ strength = 1, gain = 1, duck = 1 } = {}) {
+  let stopped = false, voice = null, timer = null, musicBefore = null;
   const force = Math.max(.3, Math.min(1, Number(strength) || 1));
+  const level = force * gain;
+  const restoreMusic = () => {
+    if (musicBefore != null && bgmDuck === musicBefore * duck) duckBgm(musicBefore, 900);
+    musicBefore = null;
+  };
   const bubble = () => {
     if (stopped || !seEnabled()) return;
     const freq = 95 + Math.random() * 95;
-    tone({ freq, to: Math.max(35, freq * .42), dur: .075 + Math.random() * .045, vol: .09 * force });
-    noise({ dur: .055, filter: 350 + Math.random() * 300, q: 1.4, vol: .025 * force });
+    tone({ freq, to: Math.max(35, freq * .42), dur: .075 + Math.random() * .045, vol: .09 * level });
+    noise({ dur: .055, filter: 350 + Math.random() * 300, q: 1.4, vol: .025 * level });
   };
   const silenceFallback = () => { if (timer !== null) clearInterval(timer); timer = null; };
   const pull = { sync() {
     if (stopped) return;
-    if (!seEnabled()) { voice?.stop(); voice = null; silenceFallback(); return; }
+    if (!seEnabled()) { voice?.stop(); voice = null; silenceFallback(); restoreMusic(); return; }
     if (voice || timer !== null) return;
+    if (duck < 1 && musicBefore == null) {
+      musicBefore = bgmDuck;
+      duckBgm(musicBefore * duck, 450);
+    }
     if (seBuffers.has(WATER_LOOP)) {
-      voice = recordedVoice(WATER_LOOP, { loop: true, gain: force, rate: .88 + .12 * force });
+      voice = recordedVoice(WATER_LOOP, { loop: true, gain: level, rate: .88 + .12 * force });
     } else {
       bubble(); timer = setInterval(bubble, 85);
       loadSeBuffer(WATER_LOOP).then(buffer => {
@@ -910,12 +926,13 @@ export function startBubbling({ strength = 1 } = {}) {
   } };
   activePulls.add(pull);
   pull.sync();
-  return () => {
+  return ({ tail = true } = {}) => {
     if (stopped) return;
     stopped = true; activePulls.delete(pull); silenceFallback();
+    restoreMusic();
     if (voice) {
       voice.stop(seEnabled() ? .06 : 0);
-      if (seEnabled()) recordedVoice(WATER_END, { gain: force * .65 });
+      if (tail && seEnabled()) recordedVoice(WATER_END, { gain: level * .65 });
       voice = null;
     }
   };
@@ -2157,7 +2174,22 @@ export function preloadBgm(key) {
   return entry.ready;
 }
 
+// 作業台の間だけ、通常の曲と同じミュート・音量・会話からの復帰を使う。
+const CRAFT_MIX = "craft_seam";
+let craftScore = null;
+export function mountCraftMusic(score) {
+  const previous = requestedBgm();
+  craftScore = score;
+  playBgm(CRAFT_MIX);
+  return () => {
+    if (craftScore !== score) return;
+    craftScore = null;
+    if (requestedBgm() === CRAFT_MIX) playBgm(previous);
+  };
+}
+
 export function playBgm(key, { resumeFading = false } = {}) {
+  if (key === CRAFT_MIX && (!craftScore || currentKey === key)) return;
   // 取得・復号の失敗で要素を手放した曲は、同じキーでも次の要求で再試行する。
   if (key === currentKey && currentEl && !preparedBgm.has(bgmUrl(key))) return;
   // ミュート解除・音声解禁で同じ予約を再開する場合、待機中の演出音量を保つ。
@@ -2171,6 +2203,13 @@ export function playBgm(key, { resumeFading = false } = {}) {
   const c = ensureCtx();
   // タイトル曲は起動中に先読みしても、最初の操作までは再生しない。
   if ((key === "title" && !audioUnlocked) || !c || c.state === "suspended" || c.state === "interrupted") { pendingBgm = key; currentKey = null; return; }
+  if (key === CRAFT_MIX) {
+    const stop = craftScore.start(c, bgmBus, BGM_GAIN.bgm_tournament_craft, () => {
+      if (synthStop === stop) playBgm("bgm_tournament_craft");
+    });
+    synthStop = stop;
+    return;
+  }
   // 短い会話を SKIP して元の曲に戻るときは、消えかけの曲を同じ位置と音量から戻す。
   const previous = resumeFading && fadingBgm(key);
   if (previous) {

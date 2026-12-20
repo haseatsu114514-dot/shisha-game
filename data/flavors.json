@@ -7,7 +7,7 @@
       "category": "sweet",
       "price": 1650,
       "description": "あげはが好きな白いくまグミ。パイナップルを思わせるやわらかな甘さ。",
-      "heat_tolerance": 0.9,
+      "heat_tolerance": 0.85,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {
@@ -35,7 +35,7 @@
       "category": "sweet",
       "price": 1650,
       "description": "赤いくまグミのベリー系の甘酸っぱさ。",
-      "heat_tolerance": 1.0,
+      "heat_tolerance": 0.95,
       "chapter_min": 2,
       "leaf": "blond",
       "stats": {

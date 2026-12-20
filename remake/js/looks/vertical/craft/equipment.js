@@ -58,12 +58,14 @@ export function equipmentComparisons(cs, items) {
 
 export function equipmentComparisonRows(cs, items) {
   return equipmentComparisons(cs, items).map(({ item, before, values, note }) => {
-    const diff = (i, unit) => before[i] === values[i] ? `${values[i]}${unit}` : `${before[i]} → ${values[i]}${unit}`;
+    const stat = (label, i, unit) => {
+      const changed = before[i] !== values[i];
+      const value = changed ? `${before[i]} → ${values[i]}` : values[i];
+      return el("span", { class: changed ? "changed" : "", text: `${label}${value}${unit}` });
+    };
     return el("li", [el("b", { text: item.name }), el("div.vt-gear-stats", [
-      el("span", { text: `蒸らし後 ${diff(0, "%")}` }),
-      el("span", { text: `一口で ＋${diff(1, "%")}` }),
-      el("span", { text: `適温の幅 ${diff(2, "倍")}` }),
-      el("span", { text: `冷める速さ ${diff(3, "%")}` }),
+      stat("蒸らし後 ", 0, "%"), stat("一口で ＋", 1, "%"),
+      stat("適温の幅 ", 2, "倍"), stat("冷める速さ ", 3, "%"),
     ]), item.family ? el("p", { text: note }) : null]);
   });
 }

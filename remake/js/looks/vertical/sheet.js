@@ -36,7 +36,8 @@ export function createSheetScene(frame) {
     const fullMenu = inner.pane.hasAttribute("data-loadout");
     frame.root.dataset.layout = inner.kind === "lime" || fullModal || fullShop || fullMenu ? "full" : "";
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
-    const transfer = fullModal && document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)");
+    // 周回の引き継ぎ（scenes/title.js）は、縦だけの時は横の小窓に中身が無いので、縦のシートの中身で見分ける（#5702）
+    const transfer = fullModal && (document.querySelector("#modal.show :is(.xfer-handoff-menu, .cycle-options)") || inner.pane.querySelector(".s-cycle-options"));
     host.dataset.tone = transfer ? "transfer" : fullShop && inner.kind === "modal" ? "shop" : "";
     // 「閉じる」は丸ボタンに任せる（補助ボタンの段には並べない）
     frame.setChips(keys.filter((key) => key.id !== "close").map((key) => ({

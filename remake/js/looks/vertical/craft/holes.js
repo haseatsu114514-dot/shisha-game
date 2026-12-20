@@ -119,7 +119,7 @@ export const holesView = {
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll]);
     const next = el("button.vtc-pill.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
     const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
-    const judges = el("div.vtc-judges", { "aria-live": "polite", dataset: { test: "vt-holes-judge" } }, [
+    const judges = el("div.vtc-judges", { "aria-live": "polite", "aria-atomic": "true", dataset: { test: "vt-holes-judge" } }, [
       el("span", [el("small", { text: "押す位置" }), timing]),
       el("span", [el("small", { text: "押す長さ" }), length]),
     ]);
@@ -130,7 +130,7 @@ export const holesView = {
 
     let panel = null, sourceBench = null, phase = "", countSig = "", cardSig = "", ctrlSig = "", holeCount = -1;
     let foilSig = "", holeParts = [], markerHtml = "", redoSig = "";
-    let pressedAt = 0, raf = 0, reactRaf = 0, sentDone = false, cursor = null, foilDirty = true;
+    let hasPressed = false, pressedAt = 0, raf = 0, reactRaf = 0, sentDone = false, cursor = null, foilDirty = true;
     const shown = new WeakMap();
     const attr = (node, name, value) => {
       let values = shown.get(node);
@@ -170,7 +170,11 @@ export const holesView = {
       }
       const pressing = showTip && (snapshot && typeof snapshot.pressing === "boolean" ? snapshot.pressing : cursor.classList.contains("pressing"));
       if (needle.classList.contains("pressing") !== pressing) needle.classList.toggle("pressing", pressing);
-      if (pressing && !pressedAt) pressedAt = now;
+      if (pressing && !pressedAt) {
+        pressedAt = now;
+        hasPressed = true;
+        attr(judges, "aria-busy", "true");
+      }
       if (!pressing) pressedAt = 0;
       const depth = pressing ? ((snapshot && snapshot.depth !== undefined ? snapshot.depth : cursor.dataset.depth) || "shallow") : "";
       const zone = ZONES[depth] || "";
@@ -386,6 +390,11 @@ export const holesView = {
         phase = choosing ? "choose" : punching ? "punch" : phase || "idle";
         if (phase !== previousPhase) foilDirty = true;
         if (phase !== "punch") {
+          if (hasPressed) {
+            hasPressed = false;
+            drawFeedback({});
+            attr(judges, "aria-busy", "false");
+          }
           cancelAnimationFrame(raf); raf = 0; pressedAt = 0;
           needle.style.display = "none";
           attr(grow, "r", "0");
@@ -438,7 +447,12 @@ export const holesView = {
           const holes = [...host.querySelectorAll(".foil-holes > .foil-hole")];
           const feedback = one('[data-test="hole-feedback"]')?.dataset;
           const total = Number(feedback?.planned) || holes.length + host.querySelectorAll(".foil-markers > .foil-marker").length;
-          if (feedback) drawFeedback(feedback);
+          // 初めて押すまでは、目印を通過しても操作の案内を残す。
+          // 押す位置と長さは一緒に読み上げる。最後の穴は深さの確定時に針の更新が止まる。
+          if (feedback && hasPressed && (feedback.depth || !cursor?.classList.contains("pressing"))) {
+            drawFeedback(feedback);
+            attr(judges, "aria-busy", "false");
+          }
           drawCount(holes, total);
           react(holes);
           // 桜井版の「次のリングへ」「結果へ」は本編で押せる時だけ出す。

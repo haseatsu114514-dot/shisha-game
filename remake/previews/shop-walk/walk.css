@@ -1,0 +1,161 @@
+@font-face {
+  font-family: "Suien Gothic";
+  src: url("../../fonts/NotoSansJP-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #17111e;
+  --cream: #fff4dc;
+  --gold: #ffda96;
+  --font: "Suien Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  --bottom: max(18px,env(safe-area-inset-bottom));
+  --panel: #1c1421d9;
+}
+/* Keep the parent DBG exit button clear of the hints and dialogue. */
+:root.embedded { --bottom: max(44px,env(safe-area-inset-bottom)) }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+body {
+  margin: 0; background: #140f1b; color: var(--cream);
+  font: 700 15px/1.65 var(--font);
+  user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: var(--painting) center / cover; opacity: .28; filter: blur(14px);
+}
+main {
+  position: relative; width: min(100vw, 72vh); margin: auto;
+  height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 60px #09040f80; touch-action: none; background: var(--ink);
+}
+button {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: inherit; font: inherit; padding: 0; cursor: pointer;
+  border: 0; background: transparent; transition: filter .13s;
+}
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px }
+button:active { filter: brightness(1.23) }
+svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round }
+canvas, #shade, #status, #conversation { position: absolute; inset: 0; width: 100%; height: 100% }
+canvas { cursor: grab }
+canvas:active { cursor: grabbing }
+#shade {
+  pointer-events: none;
+  background: linear-gradient(#3015215c,transparent 18%,transparent 70%,#1c0a1588),
+    radial-gradient(ellipse at 50% 45%,transparent 48%,#38101b26);
+}
+#status { display: grid; place-items: center; background: var(--ink); padding: 28px }
+header,.title { display: flex; align-items: center; justify-content: space-between }
+header {
+  position: absolute; inset: max(16px,env(safe-area-inset-top)) 16px auto;
+  pointer-events: none; z-index: 2;
+}
+header button, #close {
+  pointer-events: auto; border-radius: 28px; background: var(--panel); height: 44px;
+  border: 1px solid #ffedc977; box-shadow: 0 3px 12px #140b1a25;
+}
+#place { padding: 0 13px 0 16px; letter-spacing: .04em }
+#name { font: bold 19px/1 Georgia,serif; letter-spacing: .04em }
+#place svg { width: 21px; color: var(--gold) }
+#place svg:last-child { width: 17px; stroke-width: 2.5 }
+#help, #close { width: 44px }
+#help svg { stroke-width: 2.4 }
+#markers button {
+  position: absolute; left: -22px; top: -46px; width: 44px; height: 44px;
+  filter: drop-shadow(0 2px 3px #11071666);
+}
+#markers span {
+  display: grid; place-items: center; width: 34px; height: 25px;
+  background: var(--cream); border-radius: 14px;
+}
+#markers span::before {
+  content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ink);
+  box-shadow: 7px 0 var(--ink), -7px 0 var(--ink);
+}
+#markers span::after {
+  content: ''; position: absolute; top: 32px;
+  border: 6px solid transparent; border-top: 7px solid var(--cream);
+}
+#stick, #prompt { position: absolute; bottom: calc(var(--bottom) + 38px); z-index: 1 }
+#stick {
+  width: clamp(92px,14vh,120px); aspect-ratio: 1; left: 6%;
+  display: grid; place-items: center; border-radius: 50%;
+  background: #20162966; border: 1px solid #ffefcb99; cursor: move;
+  box-shadow: inset 0 0 14px #12091433, 0 3px 15px #12091420;
+}
+#stick svg { position: absolute; width: 100%; color: #fff6daed; stroke-width: 2.7 }
+#stick span {
+  width: 42%; height: 42%; border-radius: 50%;
+  background: linear-gradient(#fffbebea,#fbe2bbc2); box-shadow: 0 5px 14px #10061644;
+  border: 2px solid var(--cream);
+}
+#prompt { right: 6%; display: grid; justify-items: center; gap: 4px }
+#talk {
+  width: clamp(68px,9.8vh,86px); aspect-ratio: 1; border-radius: 50%; flex-direction: column; gap: 3px;
+  background: var(--cream); color: var(--ink); border: 2px solid var(--ink);
+  outline: 1.5px solid var(--cream); box-shadow: 0 4px 18px #1b0e1e73;
+  font-size: 15px; line-height: 1.1;
+}
+#talk svg { width: 27px }
+#who { font-size: 14px; text-shadow: 0 2px 3px #150a18, 0 0 6px #150a18 }
+#hint {
+  position: absolute; inset: auto 0 var(--bottom); text-align: center; font-size: 14px;
+  text-shadow: 0 2px 5px #0f0816,0 1px 3px #0f0816; pointer-events: none;
+}
+#conversation {
+  display: block; background: linear-gradient(transparent 55%,#130b1dc4);
+  text-align: left; cursor: pointer;
+}
+#dialogue {
+  position: absolute; inset: auto 4% calc(var(--bottom) + 10px);
+  display: grid; gap: 7px; padding: 20px 22px 12px;
+  background: #17101ef2; border: 1px solid #f9d49b99;
+  border-radius: 5px 19px; box-shadow: 0 6px 20px #0d071c50;
+}
+#dialogue strong { color: var(--gold); font-size: 17px; letter-spacing: .05em }
+#dialogue strong::before { content: '◆'; margin-right: 9px; font-size: 12px }
+#line { font-size: clamp(16px,2.1vh,20px); min-height: 5.1em; line-height: 1.7; line-break: strict }
+#next { justify-self: end; font-size: 14px; color: var(--gold) }
+dialog {
+  position: fixed; width: min(91vw,60vh,420px); max-height: 90dvh; padding: 18px;
+  color: var(--cream); border-radius: 18px; background: #1d1624;
+  border: 1px solid #f4d27a75; overscroll-behavior: contain;
+}
+dialog::backdrop { background: #100a17a6; backdrop-filter: blur(5px) }
+h1 { margin: 0 0 0 4px; font-size: 21px }
+h2 { color: var(--gold); margin: 14px 0 4px; font-size: 16px }
+#close { box-shadow: none; border-color: #fff2 }
+#reset { background: var(--cream); color: var(--ink); width: 100%; border-radius: 32px; height: 46px; margin-top: 18px }
+nav { display: grid; gap: 12px; margin-top: 17px }
+nav button {
+  min-height: clamp(94px,16vh,140px); padding: 14px 18px;
+  display: grid; justify-content: start; justify-items: start; align-content: center; gap: 5px;
+  background: linear-gradient(90deg,#120a17e6,transparent), var(--painting) center/cover;
+  border: 1px solid #ffffff30; text-shadow: 0 2px 3px #150916; border-radius: 10px;
+}
+nav [aria-current] { border-color: var(--gold) }
+nav b { font: bold 22px Georgia,serif; letter-spacing: .05em }
+nav span { font-size: 14px }
+@media (max-height:640px) {
+  #dialogue { padding: 12px 17px 9px; gap: 3px; bottom: var(--bottom) }
+  #stick,#prompt { bottom: calc(var(--bottom) + 28px) }
+  dialog { padding: 14px; font-size: 14px; line-height: 1.5 }
+  h2 { margin: 9px 0 2px }
+  #reset { margin-top: 13px }
+  #hint { font-size: 13px }
+  #name { font-size: 17px }
+  header { inset: max(10px,env(safe-area-inset-top)) 10px auto }
+}
+@media (prefers-reduced-motion:reduce) { * { transition: none } }
+
+#panorama { width:44px; margin-left:auto; margin-right:9px }
+main:has(#returnHint:not([hidden])) #shade { opacity:0 }
+#returnHint {
+  position:absolute; bottom:var(--bottom); left:50%; transform:translateX(-50%); white-space:nowrap;
+  pointer-events:none; background:var(--panel); padding:7px 14px; font-size:13px; border-radius:20px;
+  animation:vanish 2.4s forwards;
+}
+@keyframes vanish { 70% { opacity:1 } 100% { opacity:0 } }

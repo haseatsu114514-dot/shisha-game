@@ -324,10 +324,13 @@ console.log("PASS craft rank: all calls, prefetch, replacement, stop, mute, visi
 
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
+loaded.audio.preloadBubbling();
 loaded.audio.SE.click();
 assert.equal(loaded.sources.length, 0, "no recorded playback before a user unlock");
 assert.equal(loaded.requests.length, 0);
 loaded.audio.unlockAudio();
+loaded.audio.preloadBubbling();
+for (const file of ["water_loop.wav", "water_end.wav"]) assert(loaded.requests.includes("../assets/audio/se/" + file));
 assert.equal(await loaded.audio.preloadSe(), true);
 assert.equal(loaded.requests.length, new Set(loaded.requests).size, "concurrent warmups fetch each file once");
 assert.equal(loaded.timers.size, 0, "load timeout timers are cleaned up");
@@ -376,6 +379,7 @@ loaded.config.mute = false; loaded.audio.applyVolumes();
 const stop = loaded.audio.startBubbling({ strength: .65 });
 const loop = loaded.sources.at(-1);
 assert.equal(loop.buffer.file, "water_loop.wav"); assert.equal(loop.loop, true);
+const fullGain = loop.destination.gain.value / .65;
 assert(Math.abs(loop.playbackRate.value-(.88+.12*.65)) < 1e-9);
 const bus = loop.destination.destination;
 assert.equal(bus.gain.value, .6, "recorded loop shares the existing SE volume bus");
@@ -393,6 +397,20 @@ assert.equal(loaded.sources.at(-1).buffer.file, "water_end.wav", "a normal stop 
 const stoppedCount = loaded.sources.length; stop(); loaded.visibility(true); loaded.visibility(false);
 assert.equal(loaded.sources.length, stoppedCount, "a stopped draw never resumes or emits a second tail");
 assert.equal(loaded.intervals.size, 0);
+loaded.audio.duckBgm(.8);
+const cancel = loaded.audio.startBubbling({ gain: 2.5, duck: .3 });
+assert.equal(loaded.audio.bgmDuckLevel(), .8 * .3, "the close draw lowers the current music level");
+loaded.visibility(true);
+assert.equal(loaded.audio.bgmDuckLevel(), .8, "a paused draw releases the music");
+loaded.visibility(false);
+assert.equal(loaded.audio.bgmDuckLevel(), .8 * .3);
+const interrupted = loaded.sources.at(-1);
+assert(Math.abs(interrupted.destination.gain.value - fullGain * 2.5) < 1e-9, "the close draw keeps its gain on resume");
+cancel({ tail: false });
+assert.equal(loaded.audio.bgmDuckLevel(), .8, "leaving restores the previous music level");
+assert(interrupted.stops.length, "leaving the scene stops the loop");
+assert.equal(loaded.sources.at(-1), interrupted, "an interrupted draw has no final bubble");
+loaded.audio.duckBgm(1);
 const silentStop = loaded.audio.startBubbling(); loaded.config.seVolume = 0; loaded.audio.applyVolumes();
 const silentCount = loaded.sources.length; silentStop(); assert.equal(loaded.sources.length, silentCount, "silent stop has no tail");
 

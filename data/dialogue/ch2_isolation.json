@@ -354,7 +354,6 @@
           "face": "",
           "text": "なるの手が止まった。その目が、俺の膝の上の画面を見ていた。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch2_naru_score_sheet"},
         {
           "speaker": "naru",
           "face": "normal",
@@ -386,7 +385,6 @@
           "face": "",
           "text": "いつもの笑みが、なるの顔から消えていた。"
         },
-        {"type": "hide_cg"},
         {
           "type": "choice",
           "prompt": "人の見方について聞かれている",

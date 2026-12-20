@@ -7,6 +7,10 @@
 import { el } from "../../../core/util.js";
 import { setFlag } from "../../../core/dom-write.js";
 import { THERMO_RAINBOW_FILL, thermoPlatinumMark } from "../../../craft/thermometer.js";
+import { IDEAL } from "../../../craft/temperature-model.js";
+
+// 管の長さを変えず、基準の低温域の6割を詰める。適温より上は葉が変わっても同じ縮尺。
+const COLD_CUT = IDEAL[0] * .6;
 
 const FLAME = '<path d="M12 3.5c1 3.5 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2 1-3.3 2-4.6.3 1.6 1 2.5 2 2.9-.3-2.9.2-5.4 1-8z"/>';
 
@@ -16,22 +20,41 @@ export function createThermo(icon) {
   const danger = el("i.vtc-th-danger", { html: icon(FLAME) });
   const platinum = ["low", "high"].map(thermoPlatinumMark);
   const dim = el("i.vtc-th-dim"), now = el("i.vtc-th-now"), range = el("i.vtc-th-range", { hidden: true });
-  const bar = el("span.vtc-th-bar", [zone, ...platinum, best, danger, dim, now, range]);
+  const scale = el("span.vtc-th-scale", [zone, ...platinum, best, danger, dim, now, range]);
+  const bar = el("span.vtc-th-bar", [scale]);
   const pointer = el("i.vtc-th-pointer");
   const note = el("small.vtc-th-note");
   const word = el("span.vtc-th-word");
   const projected = el("span.vtc-th-projected", { hidden: true, dataset: { test: "vt-thermo-projected" } }, [el("small", [el("b", { text: "替えたらここ" }), word])]);
   const rise = el("i.vtc-th-rise", { hidden: true }), stem = el("i.vtc-th-stem", { hidden: true }), ghost = el("i.vtc-th-ghost", { hidden: true });
-  bar.insertBefore(rise, danger);
+  scale.insertBefore(rise, danger);
+  const indicators = el("span.vtc-th-scale", [stem, pointer, ghost, projected]);
   const root = el("div.vtc-thermo", { hidden: true, role: "img", dataset: { test: "vt-craft-thermo" } }, [
-    el("span.vtc-th-tube", [bar, stem, pointer, ghost, projected]), note,
+    el("span.vtc-th-tube", [bar, indicators]), note,
   ]);
   let sig = "", glazeSource = null, glaze = null;
 
-  /** spec: { node: 本編の .thermo, mode, label, note }。null なら隠す。 */
+  // 同じタイマーで時間を変えた時だけ、更新前の表示範囲を管の右に短く残す。
+  const trace = el("i.vtc-previous-range", { "aria-hidden": "true" });
+  let forecastSource = null, forecastSeconds = 0, traceEnd;
+  function rememberForecast(node, seconds = 0) {
+    if (node === forecastSource && seconds === forecastSeconds) return;
+    clearTimeout(traceEnd);
+    trace.remove();
+    if (node && node === forecastSource && forecastSeconds && seconds) {
+      trace.style.bottom = range.style.bottom;
+      trace.style.height = range.style.height;
+      indicators.append(trace);
+      traceEnd = setTimeout(() => trace.remove(), 1600);
+    }
+    forecastSource = node;
+    forecastSeconds = seconds;
+  }
+
+  /** spec: { node: 本編の .thermo, mode, label, note, seconds }。null なら隠す。 */
   function sync(spec) {
     const live = spec?.node;
-    if (!live) { setFlag(root, "hidden", true); sig = ""; return; }
+    if (!live) { rememberForecast(null); setFlag(root, "hidden", true); sig = ""; return; }
     const part = (selector) => live.querySelector(selector);
     const source = spec.mode === "live" ? part(".rokuro-glaze") : null;
     if (source !== glazeSource) {
@@ -49,6 +72,7 @@ export function createThermo(icon) {
     const selected = live.dataset.selected !== "false";
     const showRange = (spec.mode === "forecast" || spec.showRange) && !!rangeLive && !rangeLive.hidden;
     const forecast = spec.mode === "forecast" && showRange;
+    if (forecast || forecastSource) rememberForecast(forecast ? live : null, spec.seconds);
     const temp = forecast ? (Number(rangeLive.dataset.low) + Number(rangeLive.dataset.high)) / 2
       : spec.mode === "live" ? Number(live.getAttribute("aria-valuenow")) : NaN;
     const box = (node) => node && !node.hidden ? [node.style.bottom, node.style.height] : null;
@@ -69,7 +93,15 @@ export function createThermo(icon) {
     if (glaze) glaze.style.setProperty("--glaze-heat", source.style.getPropertyValue("--glaze-heat"));
     root.dataset.mode = spec.mode;
     root.dataset.selected = String(spec.mode === "forecast" ? forecast : selected);
-    bar.style.background = live.style.getPropertyValue("--thermo-gradient") || "";
+    // 低温向きの葉で適温が下がっても詰める量を揃える。極端に広い帯でも冷えた針の移動域を残す。
+    const cold = Math.min(IDEAL[0], Number(d.idealLow));
+    const cut = Math.min(COLD_CUT, cold * .8);
+    const coldScale = cold > 0 ? 1 - cut / cold : 1;
+    const position = t => t < cold ? cut + t * coldScale : t;
+    root.style.setProperty("--th-span", 1 - cut);
+    bar.style.setProperty("--th-cold", cold);
+    bar.style.setProperty("--th-cold-scale", coldScale);
+    bar.style.backgroundImage = live.style.getPropertyValue("--thermo-gradient") || "";
     const place = (node, from) => {
       node.hidden = !from || from.hidden;
       if (!node.hidden) { node.style.bottom = from.style.bottom; node.style.height = from.style.height; }
@@ -79,15 +111,22 @@ export function createThermo(icon) {
     platinum.forEach((node, i) => place(node, platinumLive[i]));
     danger.hidden = !dangerLive || dangerLive.hidden;
     if (!danger.hidden) danger.style.bottom = dangerLive.style.bottom;
-    place(range, showRange ? rangeLive : null);
-    root.style.setProperty("--t", shown ? temp.toFixed(4) : "0");
+    range.hidden = !showRange;
+    if (showRange) {
+      const low = position(Number(rangeLive.dataset.low)), high = position(Number(rangeLive.dataset.high));
+      range.style.bottom = low * 100 + "%";
+      range.style.height = (high - low) * 100 + "%";
+    }
+    const current = position(shown ? temp : 0);
+    root.style.setProperty("--t", current.toFixed(4));
     projected.hidden = rise.hidden = stem.hidden = ghost.hidden = !target;
     if (target) {
-      projected.style.bottom = target;
-      root.style.setProperty("--p", (parseFloat(target) / 100).toFixed(4));
+      const destination = position(parseFloat(target) / 100);
+      projected.style.bottom = destination * 100 + "%";
+      root.style.setProperty("--p", destination.toFixed(4));
       word.textContent = goal;
       // 上がる幅が針2つ分に満たないときは、矢印を出さない（金の針と白い針が並ぶだけで足りる）
-      const tall = (parseFloat(target) / 100 - temp) * bar.clientHeight;
+      const tall = (destination - current) * scale.clientHeight;
       if (tall < 2.4 * ghost.offsetHeight) stem.dataset.short = "";
       else delete stem.dataset.short;
     }

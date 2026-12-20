@@ -280,8 +280,9 @@ export function buildCraftRank(initial = null) {
     if (disposed) return false;
     const next = readSnapshot(input); // 検証を終えてからDOMを変更する。
     const before = current;
-    // 縦の蒸らしは別の札がカウンターを受け取って演出する。裏の札を測り直さない。
-    const mirrored = root.closest?.(".bench[data-portrait-dodge]");
+    // 縦の蒸らし・吸い出しは別の札がカウンターを受け取って演出する。
+    const bench = root.closest?.(".bench")?.dataset;
+    const mirrored = bench?.portraitDodge !== undefined || bench?.portraitPull !== undefined;
     const rankChanged = before?.grade !== next.grade;
     const pictureChanged = !before || ["grade", "label", "wide", "compact"].some(key => before[key] !== next[key]);
     current = next;

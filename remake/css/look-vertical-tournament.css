@@ -749,6 +749,13 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
     border-radius: 50%; overflow: hidden; background: #23132f; color: var(--paper); font-size: 36px;
   }
   .rf-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: inherit; }
+  .rf-face .rf-pixel {
+    image-rendering: pixelated; padding: 3%;
+    background: linear-gradient(#f7edff, #b795ed);
+  }
+  .rf-hit .rf-pixel, .rf-hub .rf-pixel { background: linear-gradient(#fff9dc, var(--sun)); }
+  /* 中央だけ、王冠の下に前髪や帽子が収まるようにする。 */
+  .rf-hub .rf-pixel { padding: 6% 4% 2%; }
   .rf-hub {
     position: absolute; inset: 31%; border: 9px solid #130921; border-radius: 50%;
     box-shadow: 0 0 0 6px var(--violet), 0 0 0 13px #140521;

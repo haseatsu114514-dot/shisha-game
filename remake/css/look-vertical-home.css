@@ -1,109 +1,158 @@
-/* 寝る前の家シーシャ。窓の青とランプの金を、葉選びから一服まで引き継ぐ。
-   長さの基準は縦画面の --u（画面幅の 1/39）。 */
+/* 家シーシャ。準備は夜の窓辺、計量と選択は大会の作業台と同じ墨色と炭火色。 */
 .vth {
-  --gold: #f1d3a1;
-  --muted: #c0cada;
-  --rule: #afc6e332;
-  --pic: 49%;
-  --edge: calc(2 * var(--u));
+  --gold: #ffda9c;
+  --muted: #cfc7db;
+  --rule: #d9ceef32;
+  --pic: 68%;
+  --edge: calc(1.65 * var(--u));
   --foot: max(var(--u), var(--safe-b));
-  position: absolute; inset: 0; display: grid; grid-template-rows: var(--pic) minmax(0, 1fr);
-  color: #fff9ef; font-variant-numeric: tabular-nums;
-  background: radial-gradient(ellipse 95% 39% at 50% 59%, #1d2b46, transparent),
-    linear-gradient(155deg, #141b30 40%, #090e20 95%);
+  --top: max(var(--u), env(safe-area-inset-top));
+  position: absolute; inset: 0; display: grid; grid-template-rows: var(--pic) minmax(0,1fr);
+  color: var(--vt-paper); font-variant-numeric: tabular-nums;
+  background: linear-gradient(#101632, #191322 64%, #0d0915);
 }
-.vth[data-mode="recipes"] { --pic: 38%; }
-.vth[data-mode="mix"], .vth[data-mode="confirm"] { --pic: 45%; }
+.vth[data-mode="recipes"] { --pic: 36%; }
+.vth[data-mode="confirm"] { --pic: 45%; }
+.vth[data-mode="mix"] { --pic: 55%; }
 .vth[data-mode="mix"]:not([data-shelf="large"]) { --pic: 36%; }
 .vth [hidden] { display: none !important; }
-:where(.vth) button { font: inherit; color: inherit; cursor: pointer; }
-.vth button:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
-.vth button:disabled { opacity: .5; cursor: default; }
-.vth button:active:not(:disabled) { scale: .97; }
-.vth :is(.vth-shelf, .vth-page, .vth-legend, .vth-progress, .vth-recipes, .vth-research) {
+.vth :is(button, summary):focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+.vth button:disabled { opacity: .55; cursor: default; }
+.vth button:active:not(:disabled,.vth-inspect) { scale: .98; }
+.vth :is(.vth-shelf,.vth-page,.vth-legend,.vth-recipes,.vth-research) {
   overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d5e3f84a transparent;
 }
 
-/* 窓辺の一枚絵。背景だけを下端で溶かし、機材名と問いかけは鮮明に残す。 */
 .vth-pic { position: relative; container: vthpic / size; isolation: isolate; overflow: clip; }
 .vth-room { position: absolute; inset: 0; z-index: -2; background: center / cover no-repeat;
-  mask-image: linear-gradient(#000 72%, #000d 84%, transparent); transition: filter .3s ease; }
-.vth-pic::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(11 * var(--u)); z-index: -1;
-  background: linear-gradient(#070e21d9, transparent); }
-.vth-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse 52% 40% at 24% 60%, #ffb86a42, transparent 72%);
-  animation: vth-lamp 5.5s ease-in-out infinite alternate; }
-@keyframes vth-lamp { from { opacity: .55; } to { opacity: 1; } }
-.vth-chip {
-  position: absolute; z-index: 2; top: max(var(--u), env(safe-area-inset-top)); left: var(--edge);
-  display: flex; align-items: center; gap: calc(.72 * var(--u)); min-height: calc(4 * var(--u));
-  font: 700 calc(1.78 * var(--u)) / 1 var(--mincho); letter-spacing: .11em; text-shadow: 0 1px 6px #03091d;
+  mask-image: linear-gradient(black 83%, transparent 100%); }
+.vth-pic::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(#09081db8, transparent 23%, transparent 75%, #150e1c99 92%, transparent),
+    radial-gradient(ellipse 85% 85% at 50% 43%, transparent 46%, #0c0a2290); }
+.vth-chip, .vth-book summary {
+  position: absolute; top: var(--top); display: flex; justify-content: center; align-items: center; gap: .45em;
+  padding-inline: 1em; color: var(--vt-paper); font-size: max(13px, calc(1.48 * var(--u))); font-weight: 700;
+  box-shadow: inset 0 1px #ffdfac63, 0 2px 8px #08061955; background: linear-gradient(105deg, #1f1a2cf7, #0e0b19df);
 }
-.vth-chip svg { width: 1.4em; height: 1.4em; color: var(--gold); }
-.vth-inspect { left: auto; right: var(--edge); min-height: 44px; padding-inline: .55em; font: 500 calc(1.3 * var(--u)) var(--gothic); letter-spacing: .05em; }
-.vth-inspect[aria-pressed="true"] { color: var(--gold); }
-.vth-pic:has(.vth-inspect[aria-pressed="true"]) .vth-room { mask-image: none; }
+.vth-chip { left: var(--u); min-height: calc(3.6 * var(--u)); letter-spacing: .05em; border-radius: 4px 12px 4px 4px;
+  border-bottom: 2px solid #ffd28b; pointer-events: none; }
+.vth-chip svg, .vth-book .vt-ic { color: var(--gold); width: 1.25em; height: 1.25em; }
 .vth:not([data-mode="setup"]) .vth-caption { display: none; }
-.vth-caption { position: absolute; inset: auto 0 0; padding: 0 var(--u) calc(.8 * var(--u)); text-align: center;
-  text-shadow: 0 1px 5px #050918, 0 0 12px #060915; }
-.vth-rig { display: flex; align-items: center; justify-content: center; gap: var(--u);
-  color: var(--gold); font-size: calc(1.28 * var(--u)); letter-spacing: .12em; }
-.vth-rig::before, .vth-rig::after { content: ""; width: calc(4.4 * var(--u)); height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
-.vth-rig::after { transform: rotate(180deg); }
-.vth-lead { margin: calc(.7 * var(--u)) 0 0; font: 700 calc(2.12 * var(--u)) / 1.45 var(--mincho); letter-spacing: .08em; }
+.vth-rig {
+  position: absolute; inset: auto 0 .4em; text-align: center; pointer-events: none;
+  font: 800 calc(2.45 * var(--u))/1.4 var(--mincho); letter-spacing: .07em;
+  color: #ffe7b8; text-shadow: 0 2px 4px #150b18, 0 0 12px #140a13;
+}
 
-/* 主操作をいつも同じ位置に置き、手持ちが増えても棚の中だけを送る。 */
+/* 絵全体が拡大ボタン。大会の俯瞰用の皿（24cm）と装備（20cm）を重ねる。 */
+.vth-inspect { position: absolute; inset: 0; width: 100%; height: 100%; cursor: zoom-in; }
+.vth-lens {
+  position: absolute; right: var(--edge); bottom: 14%; display: grid; place-items: center; width: max(40px, 11cqw);
+  aspect-ratio: 1; border: 1px solid #efc17499; border-radius: 50%; color: #fff0d4; background: #211423b0;
+}
+.vth-lens svg { width: 56%; }
+.vth-inspect[aria-pressed="true"] { cursor: zoom-out; }
+.vth-inspect[aria-pressed="true"] .vth-lens path:last-child,
+.vth-inspect[aria-pressed="true"] + .vth-caption .vth-rig,
+.vth-inspect[aria-pressed="false"] :is(.vth-detail,.vth-gear-name) { display: none; }
+.vth-gear-name {
+  position: absolute; inset: auto 3% 2%; padding-block: .45em; text-align: center; text-wrap: balance;
+  background: linear-gradient(90deg, transparent, #1a0c1dee 12% 88%, transparent);
+  color: #fff1cc; font: 700 calc(1.65 * var(--u))/1.55 var(--mincho);
+}
+.vth-pic:has(.vth-inspect[aria-pressed="true"] .vtc-serve-detail) .vth-room { filter: blur(6px) brightness(.48); }
+.vth-pic:has(.vth-inspect[aria-pressed="true"] .vtc-serve-detail) :is(.scene-prop,.vth-mat) { opacity: 0; }
+.vth-detail { position: absolute; inset: 0; mask-image: linear-gradient(black 79%, transparent 89%); }
+.vth-detail .vtc-serve-detail {
+  --head-size: 83.333333%;
+  position: absolute; width: min(123cqw, 113cqh); aspect-ratio: 1;
+  left: 50%; top: 46%; transform: translate(-50%, -50%); opacity: 1;
+  filter: drop-shadow(0 1.4cqh 2cqh #100817a6) drop-shadow(0 0 3cqh #ffcd7c45);
+}
+.vth-detail[data-hms="tanukish_lid"] .vtc-serve-detail { width: min(105cqw, 91cqh); top: 50%; }
+.vth-detail img { position: absolute; }
+.vth-detail .vtc-serve-tray { inset: 0; width: 100%; height: 100%; }
+.vth-detail :is(.vtc-serve-bowl, .vtc-serve-hms) {
+  height: var(--head-size); width: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+
+/* 研究ノートは読みたいときだけ窓辺で開く。 */
+.vth-book summary { z-index: 2; right: var(--u); list-style: none; cursor: pointer;
+  border-radius: 2em; min-height: max(36px, calc(3.6 * var(--u))); font-size: max(12px, calc(1.32 * var(--u))); }
+.vth-book summary::-webkit-details-marker { display: none; }
+.vth-book[open] summary { color: var(--gold); }
+.vth-book[open] summary::after { content: "×"; font-size: 1.3em; }
+.vth-book[open]::before { content: ""; position: absolute; inset: 0; background: #0b0617a6; backdrop-filter: blur(5px); }
+.vth-book .vth-research {
+  position: absolute; inset: calc(var(--top) + 5.6 * var(--u)) var(--edge) auto; margin: 0;
+  max-height: calc(100% - var(--top) - 8 * var(--u)); padding: calc(2 * var(--u)); overflow-y: auto;
+  background: linear-gradient(95deg, #e8dfce, #fffaf0 8%, #fbf6ee 90%, #f3ead8);
+  color: #211d2a; border-radius: 3px; box-shadow: 0 6px 24px #0803128c, 0 3px #d0c4ac;
+}
+.vth-research-head { display: flex; align-items: baseline; justify-content: space-between; gap: .45em; border-bottom: 1px solid #46392277; }
+.vth-book :is(.vth-research-head small,.vth-notes-empty,.vth-note-text small) { color: #494252; font-size: max(12px, calc(1.32 * var(--u))); }
+.vth-book .vth-notes li { border-color: #4c496e3d; }
+.vth-book .vth-note-text { gap: .35em; font-size: max(14px, calc(1.5 * var(--u))); }
+
+/* 台の下に消費量を一段だけ置き、作り方をそのまま選べるようにする。 */
 .vth-body { min-height: 0; padding: 0 var(--edge) var(--foot); }
 .vth-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; gap: var(--u); }
 .vth-note, .vth-hint, .vth-head p { margin: 0; color: var(--muted); text-align: center;
-  font-size: max(11px, calc(1.28 * var(--u))); line-height: 1.65; }
-.vth-actions { display: grid; flex: none; }
-.vth-action { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: .6em;
-  min-height: max(40px, calc(4.6 * var(--u))); color: #f3f5fe; font-weight: 600; letter-spacing: .05em; }
+  font-size: max(12px, calc(1.3 * var(--u))); line-height: 1.6; font-weight: 700; text-wrap: pretty; }
+.vth-actions { display: grid; flex: none; gap: calc(.8 * var(--u)); }
+.vth-action { position: relative; display: flex; align-items: center; justify-content: center; gap: .55em;
+  min-height: max(40px, calc(4.7 * var(--u))); color: #f7f0ff; font-weight: 700; font-size: calc(1.58 * var(--u)); letter-spacing: .04em; }
 .vth-action.primary {
-  min-height: max(44px, calc(5.5 * var(--u))); border-radius: calc(1.15 * var(--u));
-  font: 700 calc(1.75 * var(--u)) / 1.4 var(--mincho); letter-spacing: .12em;
-  color: #2d2330; background: linear-gradient(108deg, #e9bf88, #ffebc6 47%, #efc995);
-  box-shadow: inset 0 1px #fffae6, 0 4px 18px #05091950, 0 0 22px #ffcd8717;
+  min-height: max(46px, calc(5.5 * var(--u))); border: 1px solid #ffe3a0; border-radius: calc(2.8 * var(--u));
+  color: #30121c; background: linear-gradient(165deg, #ffe7a6, #ffc476 60%, #efa254);
+  box-shadow: inset 0 -3px 0 #c07937, 0 0 18px #eb8f391f; font-size: max(16px, calc(1.8 * var(--u)));
 }
-.vth-action.primary::before { content: ""; position: absolute; inset: 4px; border: 1px solid #83532a47; border-radius: calc(1.15 * var(--u) - 3px); }
-.vth-action.primary::after, .vth-recipe::after { content: ""; position: absolute; right: 1.4em; width: .5em; height: .5em;
-  border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.vth-quiet { color: var(--muted); font-size: calc(1.38 * var(--u)); font-weight: 500; }
-
-.vth[data-mode="setup"] .vth-page { text-align: center; }
-.vth[data-mode="setup"] .vth-page > .vth-note { margin-bottom: calc(.75 * var(--u)); }
-.vth[data-mode="setup"] .vth-research { text-align: left; margin: calc(1.1 * var(--u)) 0 0; padding: var(--u) calc(1.25 * var(--u)); border: 1px solid var(--rule); border-radius: calc(.9 * var(--u)); }
-.vth[data-mode="setup"] .vth-research-head { display: flex; justify-content: space-between; align-items: baseline; gap: .45em; }
-.vth[data-mode="setup"] .vth-research-head b { font-size: calc(1.56 * var(--u)); }
-.vth[data-mode="setup"] .vth-research-head small { font-size: calc(1.25 * var(--u)); }
-.vth[data-mode="setup"] .vth-notes-empty { font-size: calc(1.3 * var(--u)); line-height: 1.5; }
-.vth[data-mode="setup"] .vth-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: calc(.4 * var(--u)); }
-.vth[data-mode="setup"] .vth-action.primary { grid-column: 1 / -1; }
-.vth[data-mode="setup"] .vth-action:not(.primary) { font-size: max(10.5px, calc(1.27 * var(--u))); line-height: 1.45; }
-.vth[data-mode="setup"] [data-test="vt-home-shisha-craft"] { border-bottom: 1px solid var(--rule); }
-.vth[data-mode="setup"] .vth-quiet { grid-column: 1 / -1; }
+.vth-quiet { color: var(--muted); font-size: max(13px, calc(1.45 * var(--u))); }
+.vth[data-mode="setup"] .vth-page { justify-content: center; gap: calc(.6 * var(--u)); }
+.vth-cost { display: flex; justify-content: center; flex-wrap: wrap; align-items: center;
+  font-size: max(12px, calc(1.4 * var(--u))); line-height: 1.5; color: #f8ecd9; }
+.vth-cost small { color: var(--muted); font-size: .94em; }
+.vth-cost span + span { margin-left: .9em; padding-left: .9em; border-left: 1px solid #c5b2bc55; }
+.vth-rain { color: #c2d8ff; font-size: max(12px, calc(1.28 * var(--u))); text-align: center; margin: 0; }
+.vth[data-mode="setup"] .vth-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--u); }
+.vth[data-mode="setup"] .vth-action.primary, .vth[data-mode="setup"] .vth-quiet,
 .vth[data-mode="setup"] [data-test="vt-home-shisha-craft"]:nth-last-child(2) { grid-column: 1 / -1; }
+.vth[data-mode="setup"] .vth-action:not(.primary, .vth-quiet) {
+  border: 1px solid #ba9fba87; background: linear-gradient(#35263f, #22192e);
+  border-radius: calc(2.5 * var(--u)); box-shadow: inset 0 1px #ffffff1f;
+}
+.vth-action .vt-ic { color: var(--gold); }
+.vth-quiet .vt-ic { color: inherit; }
 
-/* 既存の1gボタンを中継するカード。配合計算や操作の意味は変えない。 */
+/* 既存の1gボタンを中継するカード。葉が4種類までなら中央に一列、多ければ棚だけを縦に送る。 */
+.vth-shelf {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: calc(12.8 * var(--u)); gap: calc(.65 * var(--u)); align-content: safe center;
+  padding: calc(.4 * var(--u)) 1px; overflow-y: auto; overflow-x: hidden; touch-action: pan-y;
+}
+.vth-shelf[data-size="large"] { display: flex; align-items: safe center; justify-content: center; }
+.vth-shelf[data-size="large"] .vth-leaf { flex: 1; max-width: calc(12 * var(--u)); height: clamp(calc(12 * var(--u)), 100%, calc(15 * var(--u))); }
 .vth-leaf {
-  position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  border: 1px solid var(--rule); border-radius: calc(1.2 * var(--u)); gap: calc(.34 * var(--u));
-  background: linear-gradient(165deg, #adcbff12, #98baff05), radial-gradient(ellipse 80% 55% at 50% 41%, color-mix(in srgb, var(--leaf) 14%, transparent), transparent);
-  line-height: 1.35; padding: 0; transition: border-color .2s, background-color .2s;
+  container-type: size; position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: calc(.35 * var(--u)); padding: var(--u) 0 0; line-height: 1.2;
+  border: 1px solid var(--rule); border-radius: var(--u); background: #120c1de0;
+  transition: border-color .2s, background-color .2s;
 }
+.vth-leaf.in { border-color: color-mix(in srgb, var(--leaf) 62%, #37283f); }
+.vth-leaf[aria-pressed="true"] { border-color: var(--gold); background-color: #3b2831; box-shadow: inset 0 0 0 1px #ffca743d; }
 .vth .shop-product-art { font-size: var(--u); width: 100%; height: auto; filter: drop-shadow(0 .35em .42em #02041794); }
-.vth-leaf-name { font-size: calc(1.23 * var(--u)); font-weight: 700; letter-spacing: -.035em; max-width: 116%;
-  transform: scaleX(.9);
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.vth-leaf-stars { color: var(--gold); font-size: calc(1.15 * var(--u)); letter-spacing: .04em; }
-.vth-leaf.in {
-  background-color: color-mix(in srgb, var(--leaf) 12%, transparent);
-  border-color: color-mix(in srgb, var(--leaf) 78%, white);
+.vth-leaf .shop-product-art { font-size: min(8.75cqh, 14cqw); }
+.vth-leaf-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  max-width: 99%; flex: none; overflow-wrap: anywhere; text-wrap: balance; font-size: max(11px, min(14cqw, calc(1.26 * var(--u)))); font-weight: 700; }
+/* 幅320でもダブルアップル（7文字）を一行に収めて葉の箱の高さを揃える。 */
+@container (width < 78px) {
+  .vth-leaf-name { width: 112%; max-width: none; transform: scaleX(.88); letter-spacing: -.055em; }
 }
-.vth-leaf-g { position: absolute; top: -.32em; right: -.1em; padding: .18em .53em .24em; border-radius: .63em;
-  color: #0c1427; background: color-mix(in srgb, var(--leaf) 72%, white); font-size: calc(1.22 * var(--u)); font-weight: 800;
-  box-shadow: 0 1px 6px #050b2370; animation: vth-mark .25s var(--ease-out); }
+.vth-leaf-stock { color: var(--muted); font-size: max(12px, calc(1.2 * var(--u))); font-weight: 700; }
+.vth-leaf-stars, .vth-leaf-g { position: absolute; top: .23em; padding: .1em .3em; border-radius: .5em;
+  font-size: max(12px, calc(1.2 * var(--u))); font-weight: 700; }
+.vth-leaf-stars { left: .18em; color: var(--gold); background: #1a1123db; }
+.vth-leaf-g { right: .18em; color: #241509; background: var(--gold); animation: vth-mark .25s var(--ease-out); }
 .vth-leaf-g:empty { display: none; }
 @keyframes vth-mark { from { opacity: 0; transform: translateY(.35em); } }
 /* 絵の無い葉の缶（丸い缶の側面に葉の色の帯と頭文字） */
@@ -112,67 +161,64 @@
 .vth-tin::before { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 36%; background: linear-gradient(90deg, color-mix(in srgb, var(--leaf) 70%, #000), var(--leaf) 40%, color-mix(in srgb, var(--leaf) 60%, #000)); }
 .vth-tin b { position: relative; font: 700 calc(1.5 * var(--u)) var(--mincho); color: #fff; text-shadow: 0 1px 2px #000c; }
 
-/* 配分を示す時計。目盛りとハガルを同心円に収め、12g で光の輪がつながる。 */
-.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-room { filter: brightness(.48) saturate(.84) blur(calc(.43 * var(--u))); transform: scale(1.05); }
-.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-glow { animation: none; background: radial-gradient(ellipse 46% 43% at 50% 43%, #97bdf556, transparent); }
-.vth-dial { position: absolute; inset: calc(5.4 * var(--u)) 0 var(--u); display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: calc(1.15 * var(--u)); }
-.vth-dial-face { position: relative; height: min(calc(22 * var(--u)), 67%); aspect-ratio: 1; flex: none;
-  border-radius: 50%; background: radial-gradient(#6f85ae55, #0b162acc 61%, #0d162a77 69%, transparent 70%);
-  box-shadow: inset 0 0 0 1px #f1d3a16b, 0 0 38px #0610257d; }
-.vth-dial-face::before { position: absolute; content: ""; inset: 8.5%; border: 1px solid #c0d9f339; border-radius: 50%; }
-.vth-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.vth-tick { stroke: var(--gold); stroke-width: 1.2; }
-.vth-cell { fill: #dbe9fe2b; transition: fill .24s ease; }
-.vth-cell.on { filter: drop-shadow(0 0 3px #d1ebff60); }
-.vth-dial[data-full="true"] .vth-ring { filter: drop-shadow(0 0 calc(.6 * var(--u)) #dffaf842); }
-.vth-bowls { position: absolute; inset: 18%; pointer-events: none; filter: drop-shadow(0 .3em .35em #19070499); }
-.vth-bowls .mix-vessel-art { position: absolute; inset: 50% auto auto 50%; width: max-content; height: max-content;
-  transform: translate(-50%, -50%) scale(var(--fit, 0)); transition: opacity .2s ease; }
+/* 秤の台と数字は大会の配合と同じ位置関係。器の底を天板に固定し、上に背の高い器の余白をとる。 */
+.vth:is([data-mode="mix"], [data-mode="confirm"]) .vth-room { filter: brightness(.47) saturate(.8) blur(calc(.48 * var(--u))); transform: scale(1.06); }
+
+.vth-dial {
+  position: absolute; inset: calc(var(--top) + 4.4 * var(--u)) var(--edge) var(--u);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: var(--u);
+}
+.vth-dial-face { position: relative; container-type: size; }
+.vth-scale {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); container-type: inline-size;
+  width: min(97cqh, 98cqw, calc(32 * var(--u))); aspect-ratio: 720 / 525;
+  filter: drop-shadow(0 calc(.45 * var(--u)) calc(.65 * var(--u)) #080413bb);
+}
+.vth-scale > img { display: block; width: 100%; height: 100%; }
+.vth-scale-digits { position: absolute; left: 30.5%; top: 82.5%; width: 32.5%; height: 13.5%; display: grid; place-items: center;
+  color: #95ffc2; font: 700 7.8cqw/1 monospace; text-shadow: 0 0 .4em #3dff8f; }
+.vth-bowls { position: absolute; left: 25%; bottom: 44%; width: 50%; height: 94%; pointer-events: none; }
+.vth-bowls .mix-vessel-art { position: absolute; inset: auto auto 0 50%; width: max-content; height: max-content;
+  transform: translateX(-50%) scale(var(--fit, 0)); transform-origin: center bottom; transition: opacity .2s ease; }
 .vth-bowls .art { image-rendering: auto; }
-.vth-dial-info { display: flex; flex-direction: column; align-items: center; gap: calc(.6 * var(--u)); }
-.vth-total { display: flex; align-items: baseline; gap: .35em; line-height: 1.1; color: var(--muted); }
-.vth-count { color: white; font: 700 calc(2.9 * var(--u)) / 1.1 var(--mincho); }
-.vth-total small { font-size: calc(1.6 * var(--u)); }
-.vth-dial[data-full="true"] .vth-count { color: var(--gold); }
+.vth-dial-info {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(.35 * var(--u)) var(--u);
+  font-weight: 700; text-shadow: 0 1px 3px #090512;
+}
+.vth-ring { display: flex; height: max(6px, calc(.7 * var(--u))); gap: 2px; border-radius: 1em; overflow: hidden; }
+.vth-cell { flex: 1; background-color: #625574; transition: background-color .2s ease; }
+.vth-total { font-size: max(14px, calc(1.56 * var(--u))); line-height: 1.35; }
+.vth-total small { font-size: inherit; color: var(--muted); }
+.vth-dial[data-full="true"] .vth-total { color: var(--gold); }
 .vth-legend, .vth-recipe-leaves { display: flex; flex-wrap: wrap; align-items: center; gap: .45em 1.3em; }
-.vth-legend { justify-content: center; max-height: calc(4.5 * var(--u)); overflow-y: auto; max-width: calc(35 * var(--u)); }
-.vth-chip-leaf { display: inline-flex; align-items: center; gap: .42em; font-size: calc(1.28 * var(--u)); color: #e0e7f4; }
-.vth-chip-leaf i, .vth-note-mix i, .vth-sel-name b::before { content: ""; width: .74em; height: .74em; background: var(--leaf); border-radius: 50%;
+.vth-legend { grid-column: 1 / -1; justify-content: safe center; gap: calc(1.2 * var(--u)); min-height: calc(2 * var(--u));
+  flex-wrap: nowrap; overflow-x: auto; }
+.vth-chip-leaf { display: inline-flex; flex: none; align-items: center; gap: .34em; font-size: max(12px, calc(1.3 * var(--u))); font-weight: 700; }
+.vth-chip-leaf i, .vth-note-mix i, .vth-sel-name b::before { content: ""; flex: none; width: .7em; height: .7em; background: var(--leaf); border-radius: 50%;
   box-shadow: inset 0 0 0 1px #fff4; }
 .vth-chip-leaf b { color: #fff; }
-@container vthpic (min-aspect-ratio: 1.23) {
-  .vth-dial { flex-direction: row; gap: calc(2.35 * var(--u)); padding: 0 var(--edge); }
-  .vth-dial-face { height: min(88%, calc(17 * var(--u))); }
-  .vth-dial-info { align-items: flex-start; min-width: 0; gap: var(--u); }
-  .vth-legend { justify-content: flex-start; max-width: 100%; max-height: calc(8.6 * var(--u)); }
+/* 背の低い画面では内訳を右へ寄せ、秤の高さを確保する。 */
+@container vthpic (min-aspect-ratio: 1.34) {
+  .vth-dial { grid-template-rows: minmax(0, 1fr); grid-template-columns: 1.1fr 1fr; gap: calc(1.5 * var(--u)); }
+  .vth-dial-info { min-width: 0; min-height: 0; grid-template-columns: 100%; grid-template-rows: auto auto minmax(0, auto);
+    align-content: center; gap: var(--u); }
+  .vth-total { order: -1; font-size: max(16px, calc(2 * var(--u))); }
+  .vth-legend { flex-direction: column; align-items: flex-start; justify-content: start; overflow: hidden auto; gap: calc(.6 * var(--u)); }
+  .vth-legend .vth-chip-leaf { max-width: 100%; }
+  .vth-legend .vth-chip-leaf span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-.vth-progress { flex: none; display: flex; align-items: baseline; justify-content: center; gap: 1em; overflow-y: auto;
-  max-height: calc(6.2 * var(--u)); padding: calc(.94 * var(--u)) .3em; font-size: calc(1.36 * var(--u));
-  border-block: 1px solid var(--rule); background: linear-gradient(90deg, transparent, #a0c8fa0c, transparent); }
-.vth-progress strong { font-weight: 600; }
-.vth-progress span { color: var(--gold); flex: none; letter-spacing: .08em; }
-.vth-hint { flex: none; max-height: 3.3em; overflow-y: auto; }
-.vth-hint[data-kind] { color: #b8ebdf; }
-.vth-shelf { --gap: calc(.66 * var(--u)); gap: var(--gap); padding: calc(.5 * var(--u)) 1px; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: calc(13 * var(--u)); align-content: start; overflow-y: auto; overflow-x: hidden; touch-action: pan-y; }
-.vth-shelf[data-size="large"] { align-content: safe center; grid-auto-rows: calc(14.7 * var(--u)); }
-.vth-tag { display: flex; flex-direction: column; align-items: center; width: 100%; gap: .14em; }
-.vth-leaf-stock { color: var(--muted); font-size: calc(1.12 * var(--u)); }
-.vth-leaf[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--gold); border-color: var(--gold); }
-.vth-leaf[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -.3em; width: .55em; height: .55em;
-  background: var(--gold); transform: rotate(45deg); }
+/* 連打の途中でレシピが見つかっても、指の下の棚を動かさない。 */
+.vth-hint { flex: none; color: var(--gold); min-height: 1.5em; max-height: 3em; line-height: 1.5; overflow-y: auto; }
 .vth-mix-footer { flex: none; display: grid; gap: var(--u); }
-.vth-selected { display: flex; align-items: center; gap: .34em; padding: var(--u) 0; border-top: 1px solid var(--rule); }
-.vth-sel-name { flex: 1; min-width: 0; display: grid; }
-.vth-sel-name b { font-size: calc(1.45 * var(--u)); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.vth-selected { display: flex; align-items: center; gap: calc(.8 * var(--u)); }
+.vth-sel-name { flex: 1; min-width: 0; }
+.vth-sel-name b { font-size: max(14px, calc(1.56 * var(--u))); color: var(--gold); line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
 .vth-sel-name b::before { display: inline-block; margin-right: .45em; }
-.vth-sel-name small { color: var(--muted); font-size: calc(1.15 * var(--u)); }
 .vth-sel-g { min-width: 2.3em; text-align: center; font-size: calc(1.8 * var(--u)); }
-.vth-step { flex: none; display: grid; place-items: center; height: max(40px, calc(4.5 * var(--u)));
-  border: 1px solid #b1c6e36b; background: #c2d7ff12; font-weight: 600; }
-.vth-step { aspect-ratio: 1; border-radius: 50%; font-size: calc(2 * var(--u)); }
+.vth-step { flex: none; display: grid; place-items: center; width: max(44px, calc(5 * var(--u))); aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid #d7ba90; background: radial-gradient(at 50% 30%, #523f62, #241a31); font-size: calc(2.2 * var(--u)); font-weight: 700; }
 .vth-mix-go { display: grid; grid-template-columns: minmax(0, 1fr) calc(6.6 * var(--u)); gap: calc(.9 * var(--u)); }
+.vth .vth-ok:disabled { opacity: 1; background: #2e2935; color: #e2dbe8; border-color: #675b70; box-shadow: none; }
 
 /* 同じ窓辺で開く研究ノートとレシピ帳。前に使った葉の色も並べて見せる。 */
 .vth-page { flex: 1; min-height: 0; overflow-y: auto; }
@@ -185,68 +231,114 @@
 .vth-notes, .vth-uses { margin: var(--u) 0; padding: 0; list-style: none; }
 .vth-notes li, .vth-uses li, .vth-recipe { display: flex; align-items: center; gap: var(--u); padding: calc(1.5 * var(--u)) .25em;
   border-bottom: 1px solid var(--rule); }
-.vth-note-text { display: grid; gap: .35em; }
-.vth-note-text small { color: #bbdbff; font-size: calc(1.32 * var(--u)); }
+.vth-note-text { display: grid; }
+.vth-note-text small { color: #c0dfff; font-size: max(12px, calc(1.32 * var(--u))); font-weight: 700; }
 .vth-note-mix { display: flex; gap: .1em; }
 .vth-recipe { width: 100%; flex-direction: column; justify-content: center; align-items: start; padding-right: 2.6em; text-align: left; }
 .vth-recipe > b { font: 700 calc(1.66 * var(--u)) / 1.3 var(--mincho); }
-.vth-recipe::after { color: var(--gold); }
 .vth-uses li { padding-block: calc(.8 * var(--u)); }
+.vth-uses li span:not(.shop-product-art) { flex: 1; }
+.vth-uses li small { color: var(--muted); min-width: 5em; text-align: right; }
+.vth-recipe::after { position: absolute; content: ""; right: .8em; width: .55em; height: .55em;
+  border: solid var(--gold); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .vth-uses .shop-product-art { flex: none; width: calc(6 * var(--u)); }
 .vth-golden { color: var(--gold); font-size: calc(1.25 * var(--u)); }
 .vth[data-mode="confirm"] .vth-note { color: var(--gold); font-size: calc(1.45 * var(--u)); }
 
 
-/* 短い画面では不足状態でも棚とフッターをつぶさない。 */
+/* 低い端末でも消費量と選択肢を絵の下に収める。 */
 @container vtshell (min-aspect-ratio: 39 / 78) {
-  .vth { --pic: 44%; }
-  .vth:is([data-mode="mix"], [data-mode="confirm"]) { --pic: 40%; }
+  .vth { --pic: 64%; }
+  .vth[data-mode="mix"] { --pic: 48%; }
+  .vth[data-mode="confirm"] { --pic: 40%; }
   .vth[data-mode="mix"]:not([data-shelf="large"]) { --pic: 34%; }
-  .vth-shelf[data-size="large"] { grid-auto-rows: calc(13.4 * var(--u)); }
   .vth-panel, .vth-mix-footer { gap: calc(.65 * var(--u)); }
 }
 @container vtshell (min-aspect-ratio: 39 / 71) {
-  .vth { --pic: 38%; --foot: max(calc(.45 * var(--u)), var(--safe-b)); }
-  .vth-caption { padding-bottom: calc(.25 * var(--u)); }
-  .vth-lead { margin-top: calc(.35 * var(--u)); font-size: calc(1.8 * var(--u)); }
-  .vth:is([data-mode="mix"], [data-mode="confirm"]) { --pic: 37%; }
+  .vth { --pic: 61%; --foot: max(calc(.45 * var(--u)), var(--safe-b)); }
+  .vth[data-mode="mix"] { --pic: 43%; }
+  .vth[data-mode="confirm"] { --pic: 37%; }
   .vth[data-mode="mix"]:not([data-shelf="large"]) { --pic: 32%; }
   .vth[data-mode="recipes"] { --pic: 33%; }
-  .vth-shelf:not([data-size="large"]) { grid-auto-rows: calc(12.35 * var(--u)); }
-  .vth-selected { padding-block: calc(.45 * var(--u)); }
-  .vth[data-mode="setup"] .vth-action.primary { min-height: 44px; }
+  .vth[data-mode="setup"] .vth-actions { gap: 5px; }
+  .vth[data-mode="setup"] .vth-action.vth-quiet { min-height: 36px; }
+  .vth-cost span + span { padding-left: .6em; margin-left: .6em; }
+}
+/* 窓の光とランプ。背景だけを少しぼかし、台のガラスと金属にはくっきり光を残す。 */
+.vth-night > image:first-child { filter: brightness(.74) saturate(1.1) blur(1.5px); }
+.vth-ember { opacity: .45; }
+.vth-bubbles, .vth-ripple { opacity: 0; }
+.vt-pic:has(.vth-pov) .vth-night > image:first-child { filter: brightness(.76) saturate(1.13) blur(1.15px); }
+.vt-pic:has(.vth-pov) .vt-bg::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 56% 37% at 11% 46%, #ffb65a42, transparent),
+    radial-gradient(ellipse 73% 53% at 52% 27%, #498bff26, transparent),
+    linear-gradient(172deg, #0815354a, transparent 54%, #07142c88 88%);
+}
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-ember { animation: vth-draw .93s ease-in-out infinite alternate; }
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-bubbles { opacity: 1; }
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-bubbles circle {
+  transform-box: fill-box; transform-origin: center; animation: vth-bubble .52s ease-in infinite;
+}
+.vt-pic:has(.vth-pov[data-drawing]:not(.still)) .vth-ripple { animation: vth-surface .48s ease-out infinite; }
+.vt-pic:has(.vth-pov[data-paused]) .vth-night :is(.vth-ember, .vth-bubbles circle, .vth-ripple) { animation-play-state: paused; }
+@keyframes vth-draw { from { opacity: .68; } to { opacity: 1; } }
+@keyframes vth-bubble {
+  0% { opacity: 0; transform: translateY(5px) scale(.48); }
+  28%, 72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), var(--rise)) scale(1.3, .86); }
+}
+@keyframes vth-surface {
+  from { opacity: 1; scale: .22; }
+  to { opacity: 0; scale: 1.05; }
 }
 
-/* 台の下半分は暗転させず、会話の帯の手前から影を落とす。 */
-.vt-shell[data-scene="vn"]:has(.vth-hajime) .vt-veil { top: calc(var(--top-h) * .72); }
-/* 会話中、左のはじめの手元にホースが隠れる位置に合わせる。 */
-.vth-hajime {
-  position: absolute; pointer-events: none; left: 25%; top: 22%;
-  height: min(95%, calc(68 * var(--u))); aspect-ratio: 798 / 1200; transform: translateX(-50%);
+/* セリフ欄は通常の会話と共通。ガラスの足元まで見せてから名前の帯の手前で暗くする。 */
+.vt-shell[data-scene="vn"]:has(.vth-pov) .vt-veil {
+  top: calc(var(--top-h) * .65);
 }
-.vth-hajime img { position: absolute; inset: 0; width: 100%; height: 100%;
-  filter: brightness(.94) sepia(.12) drop-shadow(.3em .6em .9em #06051782); }
-.vth-hajime[data-phase="inhale"] img:nth-child(2),
-.vth-hajime[data-phase="exhale"] img:first-child { visibility: hidden; }
-/* 二つの絵の口の位置は同じ。煙の升目の (28%, 62%) が唇に来る。 */
-.vth-breath { position: absolute; left: 55%; top: 28.7%; width: 177%; aspect-ratio: 16 / 9; transform: translate(-28%, -62%); }
-.vth-breath canvas { filter: blur(calc(.32 * var(--u))) brightness(1.08);
-  mask-image: radial-gradient(ellipse 36% 65% at 28% 62%, black 25%, transparent 96%); }
-.vth-hajime:not(.still) { animation: vth-inhale 1.5s ease-in-out both; }
-.vth-hajime:not(.still)[data-phase="exhale"] { animation: vth-exhale 2.3s ease-out both; }
-.vth-hajime[data-paused] { animation-play-state: paused !important; }
+/* 視点の手前で吸い口を引き寄せ、吐き始める前に左下へ下ろす。 */
+.vth-pov, .vth-breath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vth-mouthpiece {
+  /* 手前で大きくなるほど下への移動も増やし、吸い口を弧に沿って視点の下へ運ぶ。 */
+  --rest: translateX(calc(-50% - 14 * var(--u))) scale(.85) translateY(0%) rotate(36deg) scaleY(1);
+  --grip: translateX(-50%) scale(1.65) translateY(28%) rotate(54deg) scaleY(.9);
+  --shadow: drop-shadow(-3px 5px 8px #0a0d2385);
+  --near: var(--shadow) blur(calc(.14 * var(--u)));
+  position: absolute; height: 61%; width: auto; left: 50%; top: 56%;
+  transform-origin: top center;
+  transform: var(--rest); filter: var(--shadow);
+}
+/* 視点に近い煙は会話欄の奥までつなげる。 */
+.vth-breath { height: 83%; mask-image: linear-gradient(transparent, black 5% 93%, transparent); }
+.vth-pov:not(.still) .vth-mouthpiece {
+  animation: vth-lift var(--vth-lift) cubic-bezier(.4, 0, .51, 1) both;
+}
+.vth-pov:not(.still)[data-drawing] .vth-mouthpiece {
+  transform: var(--grip); filter: var(--near);
+  animation: vth-inhale var(--vth-pull) ease-in-out both;
+}
+.vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation-duration: .76s; animation-direction: reverse; }
+.vth-pov[data-paused] .vth-mouthpiece { animation-play-state: paused !important; }
+.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 6.4s ease-in-out; }
+.vt-pic:has(.vth-pov[data-paused]) .vt-bg { animation-play-state: paused; }
+@keyframes vth-look {
+  60% { transform: translateY(-1.2%); }
+}
+@keyframes vth-lift {
+  from { transform: var(--rest); filter: var(--shadow) blur(0); }
+  to { transform: var(--grip); filter: var(--near); }
+}
 @keyframes vth-inhale {
-  from { opacity: 0; translate: 0 .8%; }
-  25% { opacity: 1; }
-  to { translate: 0 -1.2%; }
-}
-@keyframes vth-exhale {
-  from { translate: 0 -1.2%; }
-  to { translate: 0 1%; }
+  55% { translate: calc(-.35 * var(--u)) 1%; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vth-detail .vtc-serve-detail { animation: vth-inspect .24s var(--ease-out); }
+}
+@keyframes vth-inspect { from { opacity: .3; transform: translate(-50%, -50%) scale(.94); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .vth-glow, .vth-leaf-g, .vth-hajime:not(.still) { animation: none; }
+  .vth-leaf-g { animation: none; }
   .vth-pic, .vth-room, .vth-cell, .vth-bowls .mix-vessel-art, .vth-leaf { transition: none; }
 }

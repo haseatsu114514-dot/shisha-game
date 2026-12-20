@@ -193,8 +193,7 @@ def listing(sub: str, pattern: str = "*.png"):
 
 def title_arts():
     """採用済みPNGだけをキャラ別に登録。修正待ちの候補はassetsへコピーしない。"""
-    # titleArtDisplayCharacters uses this character order when picking a title art.
-    # Keep manifest groups aligned so callers indexing its unique characters agree.
+    # 個人絵を参照するミニゲーム用に、従来のキャラ順を維持する。
     character_order = (
         "ageha", "hiyori", "samechan", "mashiro", "minto", "rio", "tsumugi",
         "sumi", "naru", "adam",

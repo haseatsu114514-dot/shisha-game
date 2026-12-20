@@ -62,11 +62,12 @@ export function portraitBreath(temp, bands, { x, y, color, last, danger, fullPlu
 
 // 王煙楼「龍の煙」。口元からの一筋をたどって煙の房を置き、角・髭の先まで同じ風でほどく。
 // 縦画面の通常の煙と同じ320×180。曲線の座標は左上からの升目、太さは房の半径。
-export function dragonBreath() {
-  const pearl = [[.95, .94, 1]], gold = [[1, .75, .33]];
-  const strand = (delay, dur, from, to, [x0, y0, x1, y1, x2, y2, x3, y3], colors = pearl) => ({
-    delay, dur, colors, rate: 60, flat: true, lean: true, even: true, jitter: .1,
-    width: 0, speed: 0, buoy: .016, turb: .012, swell: .14, hold: .58, life: 2.4 - delay / 2,
+export function dragonBreath(color) {
+  const pearl = [smokeTint(color, .08)], warm = [smokeTint("#ffcf89", .32)];
+  const strand = (delay, dur, from, to, [x0, y0, x1, y1, x2, y2, x3, y3], options) => ({
+    delay, dur, colors: pearl, rate: 40, flat: true, lean: true, soft: true, even: true, jitter: .2,
+    width: 0, speed: .012, angle: -.7, buoy: .019, turb: .015, swell: .13, hold: .58, life: 1.88,
+    ...options,
     move(b, t) {
       const a = 1 - t;
       b.x = (a ** 3 * x0 + 3 * a * a * t * x1 + 3 * a * t * t * x2 + t ** 3 * x3) / 320;
@@ -74,23 +75,39 @@ export function dragonBreath() {
       b.size = lerp(from, to, t) / 180;
     },
   });
+  const body = { spine: true, rate: 48, life: 2.7, turb: .032, jitter: .32, alpha: .9 };
+  const mane = { angle: -2.6, speed: .026, turb: .032, alpha: .68, rate: 24 };
+  const horn = { colors: warm, angle: -1.9, turb: .011, rate: 32 };
+  const wisp = { rate: 48, speed: .008, swell: .08, life: 1.5 };
   return [
-    // 尾から上向きに巻く胴、首
-    strand(0, .43, 3, 9, [51, 113, 133, 121, 120, 171, 213, 150]),
-    strand(.42, .21, 9, 11, [213, 150, 257, 127, 202, 115, 165, 111]),
-    strand(.62, .38, 11, 12, [165, 111, 70, 103, 137, 44, 208, 54]),
-    // 額から鼻先と下顎。目と開いた口は房のすき間に残す
-    strand(.98, .25, 8, 5, [205, 49, 228, 30, 230, 58, 267, 41]),
-    strand(1, .23, 9, 5, [206, 62, 237, 77, 236, 50, 272, 49]),
-    strand(1, .26, 8, 3, [203, 63, 220, 90, 250, 90, 266, 73]),
-    strand(1.12, .06, 3, 1, [220, 53, 222, 55, 224, 55, 225, 55], gold),
-    // 枝角、たてがみ、長い髭
-    strand(.97, .32, 4, 1, [213, 43, 202, 21, 168, 34, 149, 12], gold),
-    strand(1.08, .18, 3, 1, [193, 30, 180, 23, 196, 21, 173, 9], gold),
-    strand(.95, .31, 6, 1, [199, 54, 166, 32, 130, 62, 114, 23]),
-    strand(1, .26, 5, 1, [199, 59, 190, 81, 166, 59, 152, 88]),
-    strand(1, .23, 5, 1, [201, 60, 190, 88, 187, 79, 179, 94]),
-    strand(1.17, .48, 3, 1, [255, 45, 311, 60, 280, 127, 252, 104], gold),
-    strand(1.17, .38, 3, 1, [259, 45, 288, 53, 278, 22, 298, 35], gold),
+    // 口元から右へ吐き、胸元で折り返す。外側の薄い房は先に散る。
+    { ...workerBreath("good", { x: .5, y: .35, colors: pearl })[0], delay: 0, dur: 1.38, life: 1.25,
+      speed: .37, angle: .11, sway: 0, buoy: .04, spread: .12, size: .018, swell: .12,
+      turb: .025, rate: 23, lean: true, soft: true },
+    strand(0, .36, 2, 6, [160,63, 178,68, 220,65, 220,91], { ...body, rate: 60 }),
+    strand(.34, .39, 6, 9, [220,91, 220,133, 154,80, 137,116], body),
+    strand(.71, .38, 9, 10, [137,116, 115,163, 48,149, 51,99], body),
+    strand(.25, .65, 4, 2, [213,75, 244,122, 150,100, 129,132],
+      { rate: 25, life: 2.2, alpha: .42, turb: .06, angle: 1.4, speed: .034 }),
+    strand(.78, .42, 6, 1, [133,128, 87,184, 24,133, 55,83], mane),
+    // 左肩から立ち上がり、たてがみと二又の角に分かれる。
+    strand(1.06, .24, 10, 9, [51,99, 51,74, 54,61, 76,62], body),
+    strand(1.18, .3, 7, 1, [63,69, 41,55, 43,78, 24,56], mane),
+    strand(1.22, .32, 7, 1, [70,63, 56,43, 44,62, 35,43], mane),
+    strand(1.25, .34, 7, 1, [71,66, 69,82, 46,73, 44,94], mane),
+    strand(1.23, .41, 4, 1, [73,57, 67,35, 46,48, 36,25], horn),
+    strand(1.37, .24, 3, 1, [61,42, 55,38, 50,35, 51,25], horn),
+    strand(1.27, .4, 4, 1, [80,55, 82,34, 65,41, 64,17], horn),
+    strand(1.43, .23, 2, 1, [75,37, 75,30, 84,30, 81,23], horn),
+    // 眉と頬、上下のあごの間は細い隙間を残し、鼻先からひげを巻く。
+    strand(1.22, .33, 8, 1, [73,61, 80,37, 92,56, 103,42]),
+    strand(1.28, .29, 8, 3, [75,66, 84,71, 96,62, 102,56]),
+    strand(1.43, .17, 2, 4, [95,49, 100,51, 97,54, 102,57]),
+    strand(1.49, .27, 4, 3, [101,57, 108,61, 117,45, 121,56]),
+    strand(1.27, .46, 7, 1, [72,71, 88,71, 109,85, 116,64], { buoy: .012 }),
+    strand(1.4, .36, 4, 1, [88,71, 97,82, 80,84, 82,97], mane),
+    strand(1.63, .47, 2, 1, [116,55, 130,35, 102,17, 99,34], wisp),
+    strand(2.08, .16, 1.5, 1, [99,33, 98,41, 110,41, 109,34], wisp),
+    strand(1.65, .66, 2.5, 1, [120,56, 103,66, 131,103, 87,98], wisp),
   ];
 }

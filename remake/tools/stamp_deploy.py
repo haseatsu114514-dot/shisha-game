@@ -110,7 +110,12 @@ def stamp(site: Path, build: str, built_at: str) -> None:
         sys.exit("stamp_deploy: index.html の CSS に版を付けられなかった")
     index.write_text(html, encoding="utf-8")
 
-    for css in sorted((remake / "css").rglob("*.css")):
+    # 本編の外で読むミニゲームの CSS も同じフォント URL に揃える。
+    # ハッシュなしでは別 URL になり、sw.js も毎回キャッシュを使わずに取得する。
+    styles = sorted((remake / "css").rglob("*.css"))
+    for game in ("camel-astra", "previews/sandboard-astra", "previews/dj", "previews/rokuro"):
+        styles.extend((remake / game).glob("style.css"))
+    for css in styles:
         text = css.read_text(encoding="utf-8")
         new = version_asset_refs(text, css.parent.relative_to(remake).as_posix(), remake, build)
         if new != text:

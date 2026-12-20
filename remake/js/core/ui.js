@@ -936,15 +936,18 @@ function richBody(html) {
  * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定の行、または規則の紙などの中身の木・core/sheet-tree.js）。
  * 渡すと横の部品（題・本文・ボタン）を作らず、中身と選択肢を箱の verticalSheet に持たせて、
  * 縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
+ * verticalLead: 縦の選択肢に渡す本文の文字、または強調・改行を含む本文を組む関数。縦だけの間は横の部品を作らない。
  */
-export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, verticalLead = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
     // 縦だけが描く間、文と選択肢だけの小窓（改行・太字の入った文や、名前つきの小窓も）は本編の部品を作らず、
-    // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。写す文は今までと同じ本文の文字だけ（#5702 段取り3）。
-    const direct = portraitOnly() && !verticalSheet && typeof body === "string" && !richBody(body)
+    // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。通常は本文の文字だけを写す（#5702）。
+    const plain = typeof body === "string" && !richBody(body);
+    const renderLead = typeof verticalLead === "function" ? verticalLead : null;
+    const direct = portraitOnly() && !verticalSheet && (plain || renderLead || typeof verticalLead === "string")
       && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
     const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
@@ -962,7 +965,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
         el(`button.btn${o.primary ? ".primary" : ""}`, {
           text: o.sub ? null : o.badge ? [o.label, o.badge].join("　") : o.label,
           ...(o.disabled ? { disabled: true } : {}),
-          dataset: { test: o.test || "" },
+          dataset: { test: o.test || "", ...(o.verticalIcon ? { verticalIcon: o.verticalIcon } : {}) },
           onclick: () => confirm(o),
         }, o.sub ? [el("b", { text: o.label }), el("small", { text: o.badge ? `${o.badge}　${o.sub}` : o.sub })] : [])
       )),
@@ -984,11 +987,13 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     };
     const abort = () => close(null);
     box.renderDetails = renderDetails;
+    box.renderLead = renderLead;
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: inlineText(el("span", { html: keepWords(body) })), verticalCard,
-        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
+        title, verticalCard,
+        lead: plain ? inlineText(el("span", { html: keepWords(body) })) : (renderLead ? "" : verticalLead),
+        choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, verticalIcon: o.verticalIcon, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
     if (sheet) {

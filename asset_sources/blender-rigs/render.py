@@ -48,7 +48,7 @@ from mathutils import Matrix, Vector
 # name: tray elevation, neck, finish, enamel, crystal tint, stem finish
 DESIGNS = {
     "pro": (52, 21.65, "silver", "e79c26", "dfebef", "classic"),
-    "tabletop": (30, 11, "silver", "adb0b7", "1645ba", "lotus"),
+    "tabletop": (30, 11, "silver", "adb0b7", "103ca4", "lotus"),
     "stand_stainless": (56, 22, "steel", "225b7a", "9ce5f4", "cut"),
     "stand_walnut": (53, 21, "gold", "234e45", "d49f64", "wood"),
     "stand_custom": (51, 20, "gold", "126154", "15b69b", "silk"),
@@ -856,11 +856,11 @@ def fill(style, h):
         r = 8.21 - (level - 9.6) * 1.39 if level < 11 else 6.29 - (level - 11) * .98
         if level > 11:
             lower.append((11, 6.29))
-    water = glass("79949c", .13, liquid=True)
+    water = glass("699bb8", .09, liquid=True) if style == "lotus" else glass("79949c", .13, liquid=True)
     lathe("Water", [(lower[0][0], .01), *lower, (level - .08, r), (level + .08, r - .03),
                     (level, r - .18), (level, .01)], water, n=160)
     surface = glass("b5c9d4", .48, liquid=True)
-    rim(level + .049, r - .06, .051, surface)
+    rim(level + .049, r - .06, .075 if style == "lotus" else .051, surface)
     rim(level + .028, .62 if style == "lotus" else .703, .045, surface)
 
 
@@ -879,9 +879,12 @@ def render(name, destination):
         wear(t, model, metal, dark, accent)
     else:
         from trays import brushed
-        brushed(metal, t)
+        brushed(metal, t, polished=style == "lotus")
     bottle(style, h, tint, metal, dark, accent)
     heart(h, metal, dark, metal if style == "lotus" else accent, style == "classic")
+    if style == "lotus":
+        from tabletop import coupling
+        coupling(h, metal)
     stem(style, h, t, metal, dark, accent)
     tray(t, style, metal, dark, accent, bare=not assembled)
     if assembled:
@@ -906,6 +909,9 @@ def render(name, destination):
             scene.camera.rotation_euler.x = math.radians(84)
             scene.camera.location.z = height / 2 - 1.02 + 160 * math.tan(math.radians(6))
     studio_glints(scene)
+    if style == "lotus":
+        from tabletop import window_light
+        window_light(scene)
     # Frame the tall cuff in complete examples. The game's body layer always
     # uses the projection shared with rigProjection() in served-art.js.
     extra = 0
