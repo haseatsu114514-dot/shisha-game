@@ -10,3 +10,9 @@
 - 本編は `remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_<表情>.webp` の7枚。表示設定で選べる従来版、丸アイコンの切り出し元、カットイン、CG は維持する。
 - 配布枠は既存と同じ透明の 896×1200。アルファ35%以上の人物の高さを1080pxとし、縦横比を保ち Lanczos で縮小。上端60px、人物下部20%の横重心448pxを目標に配置し、ロスレスWebPに変換した。測定だけにアルファのしきい値を使い、髪の半透明部分を残した。
 - 名称と表示枠が同じため、目録の `handdrawnPortraits.kuraudo` は変更なし。通常、笑顔、驚き、悲しみ、真剣、水着2種から通常へ戻る順で縦390×844と320×568の会話を確認した。
+
+## 表情の調整
+
+「クラウドは常に顔はクールな感じ。少しだけ変わる時もある」という追加指定を反映。通常の顔と伏し目の悲しみはそのまま。普段着と水着の笑顔は口角だけ、驚きは視線と袖口から離れた手、真剣は静かに結んだ口で表す。
+
+`smile`、`swim_smile`、`surprise`、`serious` の4枚は [調整後の生成記録](composed.json) を参照。元の4枚は同じ場所の [初版](https://github.com/haseatsu114514-dot/shisha-game/tree/4fd90bc88ae474254933c2f1576c721e8a1f1ae2/asset_sources/portraits/kuraudo-cel-a) にある。`references/smile-draft.png` は口元を調整する前の参照用で、本編では使わない。
