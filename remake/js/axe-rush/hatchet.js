@@ -73,7 +73,7 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
       const depth = near + travel * (1 + (end[2] + dz) / lens);
       return {
         x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * travel) / depth,
-        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy - 98 * u) * travel) / depth,
+        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy - 12 * u) * travel) / depth,
         z: p.z * u + c * travel,
       };
     };

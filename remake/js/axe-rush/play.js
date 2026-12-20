@@ -18,7 +18,7 @@ import { reaction, matchReaction } from "../minigames/axe-companions.js";
 import { announce, celebrate, hitKind } from "./celebrate.js";
 import { wrapSpeech } from "./wrap.js";
 import { Session } from "./session.js";
-import { Board, SWING_MS } from "./board.js";
+import { Board, DRIVE_MS, SWING_MS, FLIGHT_MS } from "./board.js";
 import { CAST, playScreen, icon, portrait, setPose } from "./ui.js";
 
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
@@ -275,21 +275,24 @@ export class Play {
   launch() {
     this.root.focus({ preventScroll: true });
     this.releaseAt = this.actor === "player" && !this.board.reduced ? SWING_MS : 0;
-    this.released = false;
+    this.throwSoundPlayed = false;
     this.setPhase("flight");
     this.throwFrame();
   }
   throwFrame() {
     const airTime = this.elapsed - this.releaseAt;
-    if (!this.released) {
-      if (this.releaseAt) this.board.swing(this.elapsed);
-      if (airTime < 0) return;
-      this.released = true;
+    // The wind sound swells for about 120 ms. Start it with the downward
+    // stroke so it peaks as the handle leaves the fingers.
+    if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
+      this.throwSoundPlayed = true;
       this.sound.play("throw");
     }
-    const duration = this.board.reduced ? 160 : this.called ? 820 : 570;
-    if (this.elapsed >= duration) this.land();
-    else this.board.flight(this.pending, airTime / (duration - this.releaseAt), airTime);
+    if (airTime < 0) return this.board.swing(this.elapsed);
+    const flight = this.board.reduced ? 160
+      : this.actor === "opponent" ? (this.called ? 820 : 570)
+      : this.called ? 385 : FLIGHT_MS;
+    if (airTime >= flight) this.land();
+    else this.board.flight(this.pending, airTime / flight, airTime);
   }
   land() {
     this.pending = this.session.commit(this.input);

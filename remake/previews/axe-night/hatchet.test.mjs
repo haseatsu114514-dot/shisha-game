@@ -27,6 +27,14 @@ test("the spinning axe starts in the tilted hand and ends exactly in the impact 
   }
 });
 
+test("the weight of the head travels down from an overhead release without a second rise", () => {
+  const camera = { a: 1.1, b: -.4, c: .4, d: 1.1, e: 94, f: 55 };
+  const shot = resolveThrow(center);
+  const hub = [0, 16, -30];
+  const height = t => viewOf(shot, radius, t, 0, false, camera)(hub).y;
+  for (let i = 1; i <= 24; i++) assert.ok(height(i / 24) > height((i - 1) / 24));
+});
+
 test("the edge stays on the scored point throughout recoil at the center and all four blue marks", () => {
   for (const { x, y, id } of [center, ...KILLS]) {
     for (const drift of [-.3, 0, .3]) {
