@@ -436,10 +436,11 @@ for (let attempt = 1; attempt <= s.tournament.attempts; attempt++) {
   for (const [id, expected] of [
     ["ch1_tournament_opening", "bgm_tournament_edm"],
     ["remake_round1_intro", "bgm_tournament_craft"],
-    ["ch1_tournament_r1_end", "bgm_tournament_craft"],
-    ["ch1_tournament_r2_end", "bgm_tournament_craft"],
-    ["ch1_tournament_r3_end", "bgm_tournament_craft"],
-    ["remake_round4_end", "bgm_tournament_craft"],
+    // 作業台を開いた後は、会話中もランクに合わせたSEAMの曲が続く（#5552）。
+    ["ch1_tournament_r1_end", "craft_seam"],
+    ["ch1_tournament_r2_end", "craft_seam"],
+    ["ch1_tournament_r3_end", "craft_seam"],
+    ["remake_round4_end", "craft_seam"],
     ["remake_judging_intro", "bgm_judging"],
   ]) {
     if (bgmCues[`${attempt}:${id}`] !== expected) throw new Error(`Wrong BGM at attempt ${attempt} ${id}: ${bgmCues[`${attempt}:${id}`]}`);

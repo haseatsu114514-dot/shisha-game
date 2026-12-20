@@ -21,7 +21,7 @@ async function loadTitle(page, touch) {
   await tap(page, '[data-test="title-continue"]:not([disabled])', touch);
 
 }
-async function advanceDialogue(page, touch) {
+async function advanceDialogue(page, touch, delivery = null) {
   // The receipt includes first-meeting cut-ins and portrait entrances. Wait for
   // the real dialogue's next marker instead of spending the polling budget on
   // inputs ignored during those transitions or the typewriter animation.
@@ -40,9 +40,10 @@ async function advanceDialogue(page, touch) {
   }
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
-    const register = choices.filter({ hasText: /登録|参加|お願い/ });
-    assert.equal(await register.count(), 1, 'Unexpected receipt choice; do not silently choose a branch');
-    await (touch ? register.tap() : register.click());
+    // EDENへの配達では、参加登録に進む前にアダムへ最初の一台を注文する。
+    const reply = choices.filter({ hasText: delivery === 'adam' ? 'じゃあ、ダブルアップルで' : /登録|参加|お願い/ });
+    assert.equal(await reply.count(), 1, 'Unexpected receipt choice; do not silently choose a branch');
+    await (touch ? reply.tap() : reply.click());
   } else if (await page.locator('#vn.active .vn-box').isVisible()) {
     if (touch) await page.locator('.vn-box').tap();
     else await page.keyboard.press('Enter');
@@ -75,7 +76,7 @@ async function receiptToIntro(page, touch) {
     await tap(page, '[data-test="map-go"]', touch);
     const next = id === 'minto' ? guidedPin('adam') : guidedPin('c_station');
     for (let n = 0; n < 400 && !(await page.locator(next).isVisible()); n++) {
-      await advanceDialogue(page, touch);
+      await advanceDialogue(page, touch, id);
       await page.waitForTimeout(80);
     }
     await page.locator(next).waitFor();

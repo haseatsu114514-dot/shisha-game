@@ -176,7 +176,11 @@ await suite("first-brew", async check => {
     const before = await sample(); await page.keyboard.down("ArrowRight"); await page.waitForTimeout(1500);
     assert.deepEqual(await sample(), before);
     await page.keyboard.up("ArrowRight");
-    await guide(page).click(); await page.keyboard.down("ArrowRight"); await page.waitForTimeout(600);
+    await guide(page).click();
+    // details の toggle で入力の停止が解ける。click 直後はまだ矢印キーを受け取れないことがある。
+    await page.waitForFunction(() => document.querySelector('.bench')?.dataset.helpPaused === 'false'
+      && document.querySelector('.bench-panel')?.inert === false);
+    await page.keyboard.down("ArrowRight"); await page.waitForTimeout(600);
     assert.notDeepEqual(await sample(), before);
     await page.waitForFunction(heart => document.querySelector('.dodge-heart').style.transform !== heart, before.heart);
     await page.keyboard.up("ArrowRight");
