@@ -148,3 +148,14 @@ nav span { font-size: 14px }
   header { inset: max(10px,env(safe-area-inset-top)) 10px auto }
 }
 @media (prefers-reduced-motion:reduce) { * { transition: none } }
+
+#panorama { width:44px; margin-left:auto; margin-right:9px }
+#style { width:100%; margin-top:10px; min-height:44px; border-radius:24px; border:1px solid #f9d49b88 }
+.painted #shade { background:linear-gradient(#2412253d,transparent 13%,transparent 74%,#250d2060) }
+.painted:has(#returnHint:not([hidden])) #shade { opacity:0 }
+#returnHint {
+  position:absolute; bottom:var(--bottom); left:50%; transform:translateX(-50%); white-space:nowrap;
+  pointer-events:none; background:var(--panel); padding:7px 14px; font-size:13px; border-radius:20px;
+  animation:vanish 2.4s forwards;
+}
+@keyframes vanish { 70% { opacity:1 } 100% { opacity:0 } }

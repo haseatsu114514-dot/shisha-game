@@ -78,23 +78,25 @@ export function room() {
   return { data, shadows, lights, props, walls, block, box, quad, shadow, art, ...surfaces(face) };
 }
 
+export function compileProgram(gl,vs,fs) {
+  const program = gl.createProgram();
+  for (const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s,code);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program,s);
+    gl.deleteShader(s);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  return program;
+}
+
 export function renderer(canvas) {
   const gl = canvas.getContext('webgl', { alpha:false, antialias:true });
   if (!gl) throw Error('WebGL を有効にして、もう一度開いてください。');
-  function compile(vs,fs) {
-    const program = gl.createProgram();
-    for (const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
-      const s = gl.createShader(type);
-      gl.shaderSource(s,code);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
-      gl.attachShader(program,s);
-      gl.deleteShader(s);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-    return program;
-  }
+  const compile=(vs,fs)=>compileProgram(gl,vs,fs);
   const program=compile(vertex,fragment);
   const occlusion=contactShadows(gl,compile);
   gl.useProgram(program);

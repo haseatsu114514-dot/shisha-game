@@ -13,12 +13,16 @@
     <canvas aria-label="一人称で歩ける店内"></canvas>
     <div id="shade"></div>
     <div id="status" role="status">開店準備中…</div>
+    <div id="returnHint" hidden>ドラッグで見回す　タップで戻る</div>
     <div id="hud" hidden>
       <header>
         <button id="place" aria-label="店を移る" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M4 4h16l2 6c0 4-5 4-5 1 0 3-5 3-5 0 0 3-5 3-5 0 0 3-5 3-5-1zM4 13v7h16v-7M10 20v-4h4v4M8 4l-1 6m5-6v6m4-6 1 6"/></svg>
           <span id="name"></span>
           <svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg>
+        </button>
+        <button id="panorama" aria-label="店内だけを見る" title="店内だけを見る">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>
         </button>
         <button id="help" aria-label="操作方法" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M7.5 8a4.5 4.5 0 1 1 7.6 3.3c-1.4 1.1-3.1 1.4-3.1 3.7M12 19.5V19"/></svg>
@@ -52,14 +56,15 @@
       <nav></nav>
       <section>
         <h2>歩く</h2>
-        左下のスティックか WASD キーで前後左右に移動します。
+        左下のスティックか WASD キーで移動します。背景絵の中では、入口から通路の中央まで歩けます。
         <h2>見回す</h2>
-        店内をドラッグ。矢印キーの左右で回転、上下で前進・後退します。
+        店内をドラッグ。背景絵では目のボタンで店内だけを眺められます。タップで元に戻ります。
         <h2>話しかける</h2>
         人物か吹き出しをタップ。近くなら「話す」か E キーも使えます。タップか Enter で次の台詞へ。
         <h2>店を移る</h2>
         左上の店名から別の店を選べます。
         <button id="reset">入口に戻る</button>
+        <button id="style">前の3D版で歩く</button>
       </section>
     </dialog>
   </main>

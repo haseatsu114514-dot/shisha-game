@@ -1,5 +1,7 @@
 import { renderer, view } from './scene.js';
 import { shops, shopInterior } from './shops.js';
+import { painting } from './painting.js';
+import { inkRenderer } from './ink.js';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('canvas'), menu = $('dialog'), stick = $('#stick');
@@ -10,7 +12,9 @@ const entrance = { x:0, y:1.36, z:.85, yaw:0, pitch:.15, zoom:1 };
 const player = { ...entrance };
 const keys = new Set();
 const pad = { x:0, z:0 };
-let game, shop, scene, pipe, photo, speaker, line, target, drag, transition, last;
+const panoramaButton = $('#panorama');
+let ink, model, painted=true, scenery=false;
+let game, shop, scene, people, pipe, photo, speaker, line, target, drag, transition, last;
 let dirty = true, tapped = false;
 
 async function image(path) {
@@ -21,7 +25,6 @@ async function image(path) {
 }
 
 async function start() {
-  game = renderer(canvas);
   [pipe,photo] = await Promise.all([image('ui/scene_props/shisha_home_tabletop'),image('backgrounds/photo/bg_tonari_inside_night')]);
   await Promise.all(shops.map(async place => {
     place.art = await image('backgrounds/' + place.background);
@@ -46,7 +49,12 @@ async function start() {
 function enter(place) {
   stop();
   shop = place;
-  scene = shopInterior(shop,pipe);
+  game = painted ? (ink ??= inkRenderer(canvas)) : (model ??= renderer(canvas));
+  scene = painted ? painting(shop) : shopInterior(shop,pipe);
+  people = scene.people ?? shop.people;
+  document.body.classList.toggle('painted',painted);
+  $('#style').textContent=painted ? '前の3D版で歩く' : '背景絵の中を歩く';
+  panoramaButton.hidden=!painted;
   game.load(scene,shop.id,photo);
   document.body.style.setProperty('--painting','url("' + shop.art.src + '")');
   $('#name').textContent = shop.name;
@@ -55,7 +63,7 @@ function enter(place) {
     else button.removeAttribute('aria-current');
   });
   $('#markers').replaceChildren();
-  for (const person of shop.people) {
+  for (const person of people) {
     const marker = document.createElement('button');
     marker.setAttribute('aria-label',person.name + 'と話す');
     marker.innerHTML = '<span></span>';
@@ -63,7 +71,7 @@ function enter(place) {
     $('#markers').append(marker);
     person.marker = marker;
   }
-  Object.assign(player,entrance);
+  Object.assign(player,scene.home ?? entrance);
   transition = target = null;
   dirty = true;
 }
@@ -85,6 +93,14 @@ function move(dt) {
   const z = pad.z + pressed('KeyW','ArrowUp') - pressed('KeyS','ArrowDown');
   const turn = pressed('ArrowRight') - pressed('ArrowLeft');
   if (!(x || z || turn)) return;
+  if(painted) {
+    const step=dt*1.34/Math.max(1,Math.hypot(x,z));
+    player.x=clamp(player.x+x*step,-.86,.86);
+    player.z=clamp(player.z+z*step,0,2.5);
+    player.yaw+=turn*dt*.72;
+    dirty=true;
+    return;
+  }
   player.yaw += turn * dt * 1.94;
   const step = 1.86*dt/Math.max(1,Math.hypot(x,z));
   const c = Math.cos(player.yaw), s = Math.sin(player.yaw);
@@ -100,19 +116,20 @@ function stage(camera,w,h) {
   const actors = [];
   target = null;
   let best = Infinity;
-  for (const p of shop.people) {
+  for (const p of people) {
     // Keep the selected speaker clear even when another cutout is in front.
-    if (speaker && p !== speaker) continue;
+    if (scenery || (speaker && p !== speaker)) continue;
     const pose = speaker && line===1 ? 1 : 0;
     const [cx,top,bottom] = p.crop[pose];
-    actors.push({ x:p.x, z:p.z, h:p.h, w:896*p.h/(bottom-top), center:cx/896,
+    actors.push({ x:p.x, z:p.z, h:p.h, stance:p.stance, w:896*p.h/(bottom-top), center:cx/896,
       top:top/1200, bottom:bottom/1200, image:p.poses[pose], person:true });
     const head = camera.project(p.x,p.h,p.z);
     const foot = camera.project(p.x,0,p.z);
     p.screen = null;
     p.marker.hidden = true;
     if (head.depth<=.04 || head.y>h || (foot.depth>0 && foot.y<0)) continue;
-    const distance = Math.hypot(p.x-player.x,p.z-player.z);
+    // Normalise reach and hit area for the longer aisle in the painted view.
+    const distance = Math.hypot(p.x-player.x,p.z-player.z)/(painted ? 2 : 1);
     const size = Math.max(24,Math.min(.22*h,.135*h/distance));
     if (head.x < -size || head.x > w+size) continue;
     p.screen = { x:head.x, y:head.y, bottom:foot.depth>0?foot.y:h, size, distance };
@@ -160,12 +177,21 @@ function tick(now) {
       canvas.width=width;
       canvas.height=height;
     }
-    if (w && h) stage(view(cameraAt(now),w,h),w,h);
+    if (w && h) {
+      const pose=cameraAt(now);
+      const camera=painted ? scene.camera(pose,w,h) : view(pose,w,h);
+      if(painted && pose===player) {
+        player.yaw=camera.yaw;
+        player.pitch=camera.pitch;
+      }
+      stage(camera,w,h);
+    }
   }
   requestAnimationFrame(tick);
 }
 
 function focus(person) {
+  if(painted) return scene.focus(player,person);
   const dx = person.x-player.x, dz = person.z-player.z;
   const yaw = Math.atan2(dx,dz);
   const distance = Math.min(1.48,Math.hypot(dx,dz));
@@ -221,6 +247,19 @@ function panel(places) {
 $('#help').onclick = () => panel(false);
 $('#place').onclick = () => panel(true);
 $('#reset').onclick = () => { menu.close(); enter(shop); };
+$('#style').onclick = () => { menu.close(); painted=!painted; enter(shop); };
+function panorama(on) {
+  stop();
+  scenery=on;
+  $('#hud').hidden=on;
+  $('#returnHint').hidden=!on;
+  dirty=true;
+}
+// Some touch browsers suppress the click immediately after a drag.
+panoramaButton.onpointerup = event => {
+  if (event.pointerType==='touch') panorama(true);
+};
+panoramaButton.onclick = () => panorama(true);
 $('#close').onclick = () => menu.close();
 $('#talk').onclick = () => talk(target);
 conversation.onclick = () => advance();
@@ -260,19 +299,20 @@ canvas.onpointermove = event => {
   const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
   if (!drag.moved && Math.hypot(dx,dy)<6) return;
   drag.moved=true;
-  player.yaw=drag.yaw-dx*2.65/canvas.clientWidth;
-  player.pitch=clamp(drag.pitch-dy*1.94/canvas.clientHeight,-.83,.91);
+  player.yaw=drag.yaw-dx*(painted ? .89 : 2.65)/canvas.clientWidth;
+  player.pitch=clamp(drag.pitch-dy*(painted ? .76 : 1.94)/canvas.clientHeight,-.83,.91);
   dirty=true;
 };
 canvas.onpointerup = event => {
   tapped = drag?.id===event.pointerId && !drag.moved;
+  if (tapped && scenery) panorama(false);
 };
 // On touch screens the click after pointerup can otherwise advance a newly opened line.
 canvas.onclick = event => {
   if (!tapped) return;
   tapped=false;
   const {left,top}=canvas.getBoundingClientRect();
-  const hits=shop.people.filter(({screen:p}) => p && Math.abs(event.clientX-left-p.x)<p.size &&
+  const hits=people.filter(({screen:p}) => p && Math.abs(event.clientX-left-p.x)<p.size &&
     event.clientY-top>=p.y && event.clientY-top<=p.bottom);
   talk(hits.sort((a,b)=>a.screen.distance-b.screen.distance)[0]);
 };
@@ -285,6 +325,7 @@ addEventListener('keydown', event => {
     if (['Enter','Space'].includes(key) && event.target.closest('button') && !speaker) return;
     event.preventDefault();
     if (event.repeat) return;
+    if (scenery) return panorama(false);
     if (speaker) advance(key==='Escape');
     else if (key!=='Escape') talk(target);
   } else if (!speaker && ['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)) {
@@ -296,7 +337,8 @@ addEventListener('keyup', event => keys.delete(event.code));
 addEventListener('blur',stop);
 addEventListener('resize',() => { dirty=true; });
 canvas.addEventListener('webglcontextrestored',() => {
-  game=renderer(canvas);
+  ink=model=null;
+  game=painted ? (ink=inkRenderer(canvas)) : (model=renderer(canvas));
   game.load(scene,shop.id,photo);
   dirty=true;
 });
