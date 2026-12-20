@@ -65,7 +65,7 @@ await suite('craft-rank-wire', async check => {
       await bench.ready;
     });
     await page.waitForFunction(() => musicTest.voices.some(v => v.loop && v.node.buffer.length === 1344000));
-    const played = await page.evaluate(() => {
+    const played = await page.evaluate(async () => {
       const { session, cs, audio, bench, voices } = musicTest;
       const grades = [];
       cs.parts = {};
@@ -74,25 +74,42 @@ await suite('craft-rank-wire', async check => {
         session.refreshBench();
         grades.push(bench.rankGrade);
       }
-      return { grades, key: audio.currentBgm(), sources: voices.map(v => [v.loop, v.at, v.node.buffer.duration]) };
+      // ミックス中の一瞬の降格を後から再生せず、最新のSS帯まで進む。
+      const deadline = performance.now() + 26000;
+      const waitForDrop = async i => {
+        while (!voices[i] || voices[i].node.context.currentTime < voices[i].at) {
+          if (performance.now() > deadline) throw Error("Rank mix did not start");
+          await new Promise(requestAnimationFrame);
+        }
+      };
+      await waitForDrop(4);
+      for (const score of [90, 80, 65, 80]) {
+        cs.total = score;
+        session.refreshBench();
+        grades.push(bench.rankGrade);
+        await waitForDrop(voices.length - 1);
+      }
+      const loops = voices.filter(v => v.loop).map(v => v.node.buffer);
+      const order = loops.map(track => loops.indexOf(track));
+      return { grades, order, key: audio.currentBgm(), sources: voices.map(v => [v.loop, v.at, v.node.buffer.duration]) };
     });
-    assert.deepEqual(played.grades, ['B','A','S','B','A','SS','SSS']);
+    assert.deepEqual(played.grades, ['B','A','S','B','A','SS','SSS','S','A','B','A']);
+    assert.deepEqual(played.order, [0, 1, 2, 1, 0, 1]);
     assert.equal(played.key, 'craft_seam');
-    assert.deepEqual(played.sources.map(v => v[0]), [true, false, true, false, true]);
+    assert.deepEqual(played.sources.map(v => v[0]), [true, false, true, false, true, false, true, false, true, false, true]);
     const bar = 240 / 126;
-    for (const i of [2, 4]) {
+    for (const i of [2, 4, 6, 8, 10]) {
       const [, start, length] = played.sources[i - 1];
       const drop = played.sources[i][1];
       assert(Math.abs((drop - played.sources[0][1]) / bar - Math.round((drop - played.sources[0][1]) / bar)) < .0001);
       assert(Math.abs(start + length - drop - bar) < .0001, 'echo overlaps one bar of the incoming track');
     }
-    await page.waitForFunction(() => musicTest.voices[4].node.context.currentTime > musicTest.voices[4].at);
     assert(await page.evaluate(() => {
       const { bench, audio, previous } = musicTest;
       bench.dispose();
       return audio.requestedBgm() === previous;
     }));
-    await page.waitForFunction(() => musicTest.voices.slice(0, 5).every(v => v.ended));
+    await page.waitForFunction(() => musicTest.voices.every(v => v.ended));
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     pageEntry: new URL('?look=vertical', baseURL).href, pageReadySelector: '[data-test="vt-title-new"]' });
 

@@ -27,7 +27,7 @@ function lowpass(x, hz) {
   }
   return z;
 }
-// Accept a promotion at any point in a loop. Leave between one and two bars to blend.
+// Accept a rank change at any point in a loop. Leave between one and two bars to blend.
 function plan(request) {
   const start = Math.ceil(request / (beat / 4)) * (beat / 4);
   const drop = Math.ceil(start / bar) * bar + bar;
@@ -102,17 +102,34 @@ async function loadScore(ctx, signal) {
   });
 }
 
+// D〜B に戻るときは After Hours の末尾2小節を次のループの助走に使う。
+// キックが二重にならないよう、最後の半拍で低音を戻す。残響は transition 側で重ねる。
+function afterHoursPickup(track) {
+  const pre = stereo(3 * bar);
+  for (let ch = 0; ch < 2; ch++) {
+    const end = track.getChannelData(ch).subarray(loop - 2 * bar);
+    const bass = lowpass(end, 157);
+    for (let i = 0; i < end.length; i++) {
+      const left = (end.length - i) / beat;
+      const gain = 0.18 + 0.82 * smooth((6 - left) / 6);
+      pre[ch][i] = (end[i] - bass[i] * smooth(left / 0.5)) * gain;
+    }
+  }
+  return pre;
+}
+
 export function createRankMusic() {
-  let highest = 0,
-    advance = null;
+  let target = 0,
+    syncBand = null;
   return {
-    promote(grade) {
+    setGrade(grade) {
       const next = grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
-      if (next <= highest) return;
-      highest = next;
-      advance?.();
+      if (next === target) return;
+      target = next;
+      syncBand?.();
     },
     start(ctx, bus, level, fallback) {
+      let pending;
       const controller = new AbortController();
       const output = ctx.createGain();
       output.connect(bus);
@@ -130,7 +147,7 @@ export function createRankMusic() {
       loadScore(ctx, controller.signal)
         .then((tracks) => {
           if (controller.signal.aborted) return;
-          let rank = highest;
+          let rank = target;
           const origin = ctx.currentTime + 0.04;
           const time = (frame) => origin + frame / rate;
           output.gain.setValueAtTime(0, origin);
@@ -138,27 +155,34 @@ export function createRankMusic() {
           let track = voice(tracks[rank], origin, true);
           let from = 0;
           const channels = (b) => [b.getChannelData(0), b.getChannelData(1)];
-          advance = () => {
-            // If another promotion arrives during the first mix, schedule it
-            // after the already queued downbeat and preserve the intervening bar.
+          let lowPickup;
+          syncBand = () => {
+            // ミックス中の細かな上下は並べず、次の小節頭で最新の帯だけを反映。
+            clearTimeout(pending);
+            if (rank === target || controller.signal.aborted) return;
+            const remaining = time(from) - ctx.currentTime;
+            if (from > 0 && remaining > 0) {
+              pending = setTimeout(syncBand, Math.ceil(remaining * 1000));
+              return;
+            }
             const now = Math.ceil((ctx.currentTime - origin + 0.14) * rate);
             const { start, drop } = plan(Math.max(now, from + bar));
             const mix = transition(
               channels(tracks[rank]),
-              channels(tracks[highest + 2]),
+              target === 0 ? (lowPickup ??= afterHoursPickup(tracks[0])) : channels(tracks[target + 2]),
               from,
               start,
               drop,
-              highest === 2,
+              target === 2,
             );
             const bridge = ctx.createBuffer(2, mix[0].length, rate);
             mix.forEach((v, ch) => bridge.copyToChannel(v, ch));
             track.stop(time(start));
             sources.set(track, time(start));
             voice(bridge, time(start), false);
-            track = voice(tracks[highest], time(drop), true);
+            track = voice(tracks[target], time(drop), true);
             from = drop;
-            rank = highest;
+            rank = target;
           };
         })
         .catch((error) => {
@@ -167,8 +191,9 @@ export function createRankMusic() {
           fallback();
         });
       return (fade) => {
+        clearTimeout(pending);
         controller.abort();
-        advance = null;
+        syncBand = null;
         const t = ctx.currentTime;
         const gain = output.gain;
         const value = gain.value;
