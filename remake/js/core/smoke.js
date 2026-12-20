@@ -140,6 +140,7 @@ export function createSmokeField({ random = Math.random } = {}) {
     },
     done(id) { return !breaths.some((b) => b.id === id) && !(alive.get(id) > 0); },
     get busy() { return breaths.length > 0 || parts.length > 0; },
+    get time() { return time; },
     get count() { return parts.length; },
 
     step(dt = STEP) {
@@ -397,10 +398,10 @@ const layers = new WeakMap();
 /**
  * host いっぱいに煙の層（既定で 640×360 の canvas を拡大）を載せて返す。同じ host には1枚だけ作る。
  * cover を渡すと、canvas の枠と升目の縦横比を cover に合わせる（位置の 0〜1 は cover に対する割合）。
- * gridScale は升目の幅と高さの倍率。
+ * gridScale は升目の幅と高さの倍率。afterPaint は煙の描画直後に、同じ画面と煙の経過秒を受け取る。
  * 煙が全部消えたら自分で止まり、canvas を外す。host は position が static 以外であること（ステージの層や画面の箱）。
  */
-export function smokeLayer(host, { zIndex = 30, className = "", cover = null, gridScale = 1 } = {}) {
+export function smokeLayer(host, { zIndex = 30, className = "", cover = null, gridScale = 1, afterPaint } = {}) {
   const had = layers.get(host);
   if (had?.canvas.isConnected) return had;
   const h = cover ? host.getBoundingClientRect() : null, c = cover?.getBoundingClientRect();
@@ -443,7 +444,12 @@ export function smokeLayer(host, { zIndex = 30, className = "", cover = null, gr
     let n = 0;
     while (acc >= STEP && n < 4) { field.step(STEP); acc -= STEP; n++; }
     if (acc > STEP * 4) acc = 0;
-    if (sinceDraw >= FRAME) { sinceDraw = 0; field.paint(px, width, height); ctx.putImageData(image, 0, 0); }
+    if (sinceDraw >= FRAME) {
+      sinceDraw = 0;
+      field.paint(px, width, height);
+      ctx.putImageData(image, 0, 0);
+      afterPaint?.(ctx, field.time);
+    }
     settle();
     if (field.busy) raf = requestAnimationFrame(tick);
     else destroy();

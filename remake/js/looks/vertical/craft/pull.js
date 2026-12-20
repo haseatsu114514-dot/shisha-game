@@ -3,13 +3,14 @@ import { clamp, el } from "../../../core/util.js";
 import { SE } from "../../../core/audio.js";
 import { DB } from "../../../core/data.js";
 import { imgFileUrl } from "../../../core/img-file.js";
-import { portraitBreath } from "../../../craft/portrait-breath.js";
+import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
 import { RUNAWAY_ALERT_MS } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
 
 import { meterHtml, portraitTools } from "./art.js";
+import { dragonLight } from "./dragon-light.js";
 
 // 暴走マスの知らせは、マスが決まった時に数秒（RUNAWAY_ALERT_MS）だけ出して消す（ずっとは出さない。2026-12-09 オーナー指示）。
 // 説明の間はまだマスが決まっていないので出さない（「暴走マス 0個」と出ていた）
@@ -156,19 +157,20 @@ export const pullView = {
       pic.classList.remove("exhaling");
     }
     function clearPlume() {
+      endPose();
       layer?.destroy();
       layer = null;
       delete smoke.dataset.fullPlume;
       smoke.style.removeProperty("--plume-strength");
     }
+    function inhale() {
+      if (layer?.canvas.classList.contains("dragon")) clearPlume();
+      else endPose();
+    }
     function leaveHiddenPull() {
-      if (document.hidden && panel?.dataset.step === "pull") {
-        endPose();
-        clearPlume();
-      }
+      if (document.hidden && panel?.dataset.step === "pull") clearPlume();
     }
     function exhale({ detail }) {
-      endPose();
       clearPlume();
       const fullPlume = panel?.dataset.step === "pull";
       if (document.hidden) return;
@@ -179,29 +181,45 @@ export const pullView = {
         cue.sound();
       }
       pic.classList.add("exhaling");
-      const { breaths, strength } = portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
+      const dragon = fullPlume && detail.dragonSmoke;
+      const { breaths, strength } = dragon
+        ? { breaths: dragonBreath(detail.color) }
+        : portraitBreath(detail.temp, detail, { ...detail, x: .34, y: .62, fullPlume });
       const duration = Math.max(...breaths.map(b => (b.delay || 0) + (b.dur || 0)));
-      poseTimer = setTimeout(endPose, duration * 1000 + 1100);
-      if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) {
+      const animate = smokeAllowed() && !document.body.classList.contains("reduce-shake");
+      // 龍の目が光る前にホースをくわえ直さないよう、低速端末でも煙の時計に合わせる。
+      if (!dragon || !animate) poseTimer = setTimeout(endPose, duration * 1000 + 1100);
+      if (animate) {
         if (strength) {
           smoke.dataset.fullPlume = "";
           smoke.style.setProperty("--plume-strength", strength);
         }
         // 煙の量と寿命を変えず、虹は吐き始めから順に色を送る。
         if (detail.tone === "optimal") {
-          const plume = breaths.shift();
           const colors = [[[1,.34,.51], [1,.69,.25]], [[1,.9,.42], [.3,1,.78]], [[.29,.86,1], [.7,.48,1]]];
-          breaths.unshift(...colors.map((pair, i) => ({ ...plume, vivid: true, colors: pair,
-            dur: plume.dur / 3, delay: i * plume.dur / 3 })));
+          if (dragon) {
+            // 曲線を分割すると吐き始めに戻るので、尾・胴・頭の順に色を渡す。
+            for (const b of breaths) b.colors = colors[b.delay < .4 ? 0 : b.delay < .9 ? 1 : 2];
+          } else {
+            const plume = breaths.shift();
+            breaths.unshift(...colors.map((pair, i) => ({ ...plume, vivid: true, colors: pair,
+              dur: plume.dur / 3, delay: i * plume.dur / 3 })));
+          }
         }
-        layer = smokeLayer(smoke, { zIndex: 1, className: "pull-smoke", gridScale: .5 });
-        layer.breathe(breaths);
+        layer = smokeLayer(smoke, {
+          zIndex: 1, className: dragon ? "pull-smoke dragon" : "pull-smoke", gridScale: .5,
+          afterPaint: dragon ? dragonLight(breaths, { chime: SE.boardCommit, endPose }) : undefined,
+        });
+        if (dragon) layer.canvas.dataset.test = "pull-dragon-smoke";
+        const active = layer;
+        active.breathe(breaths).then(ok => {
+          if (!ok && layer === active) clearPlume();
+        });
       }
     }
     return {
       pic, ctrl, spots: { gauge: [legend, gauge] },
       leave() {
-        endPose();
         clearAlertTimers();
         alertKey = "";
         advice = "";
@@ -222,7 +240,7 @@ export const pullView = {
         lastDeg = "";
         sourceBench?.removeAttribute("data-portrait-pull");
         sourcePlay?.removeEventListener("pull-exhale", exhale);
-        sourcePlay?.removeEventListener("pull-inhale", endPose);
+        sourcePlay?.removeEventListener("pull-inhale", inhale);
         sourcePlay = null;
       },
       coach(bench) {
@@ -238,12 +256,14 @@ export const pullView = {
         const play = sourcePlay?.isConnected && panel.contains(sourcePlay) ? sourcePlay : panel.querySelector(".pull-play");
         if (!play) return;
         const care = panel.dataset.step === "care";
+        // 提供の札に切り替えた後、隠れた口元で前の吐息を描き続けない。
+        if (layer && !care && panel.lastElementChild?.classList.contains("result-card")) clearPlume();
         setData(ctrl, "care", String(care));
         const dial = sourceDial?.isConnected && play.contains(sourceDial) ? sourceDial : play.querySelector(".pull-dial > svg");
         if (!dial) return;
         if (sourceDial !== dial) {
           sourcePlay?.removeEventListener("pull-exhale", exhale);
-          sourcePlay?.removeEventListener("pull-inhale", endPose);
+          sourcePlay?.removeEventListener("pull-inhale", inhale);
           sourceBench = play.closest(".bench");
           sourceBench.setAttribute("data-portrait-pull", "");
           sourcePlay = play;
@@ -254,7 +274,7 @@ export const pullView = {
             el("span", { text: DB.equipById?.[cs?.equip?.rig]?.name || "台の効果" }),
             el("b", { text: `針の往復時間＋${bonus}%` }),
           );
-          play.addEventListener("pull-inhale", endPose);
+          play.addEventListener("pull-inhale", inhale);
           play.addEventListener("pull-exhale", exhale);
           if (!care) document.addEventListener("visibilitychange", leaveHiddenPull);
           sourceDial = dial;

@@ -1311,6 +1311,12 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   -webkit-mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
   mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
 }
+/* 龍は口元 (160,63) から胸元へ回り込む。短い画面では半円の針より上に収める。 */
+.vtc[data-step="pull"] .vtc-pull-smoke:has(.dragon) {
+  width: min(46 * var(--u), var(--pull-space) * .59);
+  transform: translate(-50%, -35%);
+}
+.vtc[data-step="pull"] .vtc-pull-smoke canvas.dragon { filter: blur(calc(.10 * var(--u))); opacity: .94; }
 .vtc[data-step="pull"]:not([data-result]) .vtc-count {
   top: calc(var(--pull-inset) + 12 * var(--u)); left: 0; width: calc(12 * var(--u));
   height: calc(6 * var(--u)); font-size: calc(5.2 * var(--u)); transform-origin: center;
@@ -2155,17 +2161,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   position: relative; isolation: isolate; width: 100%; min-height: 0; container-type: size;
   background: radial-gradient(ellipse 52% 62% at center, #ffcb8766, #fa8f3633 62%, transparent);
 }
-.vtc-serve-dragon {
-  position: absolute; inset: 0; margin: auto; width: min(100cqw, 155cqh); aspect-ratio: 16/9;
-  pointer-events: none; filter: drop-shadow(0 2px 5px #251126b0);
-}
-.vtc-serve-dragon img {
-  position: absolute; width: 31%; left: -1%; top: 39.2%;
-  mask-image: linear-gradient(black 45%, transparent 75%);
-  animation: vtc-dragon-breath 2.6s ease-out both;
-}
-@keyframes vtc-dragon-breath { 0%, 100% { opacity: 0; } 7%, 70% { opacity: 1; } }
-.vtc-serve-inspect[aria-pressed="true"] ~ .vtc-serve-dragon { visibility: hidden; }
 .vtc-serve-arch {
   position: absolute; inset: -2% 0 2%; color: #ffdc94; opacity: .8;
   mask-image: linear-gradient(black 20%, #0009 68%, transparent 98%);

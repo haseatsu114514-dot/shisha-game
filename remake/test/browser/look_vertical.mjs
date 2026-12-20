@@ -4347,6 +4347,40 @@ await suite(suiteName, async (runCheck) => {
     await presentation.waitFor({ state: "hidden" });
   }, { ...TALL, pageEntry: entry });
 
+  await check("dragon-smoke-on-first-service", async page => {
+    await waitScene(page, "title");
+    await runCraftStep(page, { module: "./js/craft/pull.js", fn: "runPull", mode: "tournament",
+      setup: { mix: { mint: 3, double_apple: 9 }, steam: { hits: 0, score: 95, temp: .63 } } });
+    await page.evaluate(async () => { (await import("./js/core/growth.js")).ensureGrowth().nodes = ["M-S7"]; });
+    const stop = page.locator(t("vt-pull-stop")), serve = page.locator(t("vt-pull-serve"));
+    const dragon = page.locator(t("pull-dragon-smoke"));
+    await stop.tap();
+    await page.locator(".vtc-pull-art.exhaling canvas.pull-smoke").waitFor();
+    assert(await serve.isDisabled());
+    assert.equal(await dragon.count(), 0, "1口目は普通の煙");
+    await stop.tap();
+    await page.locator(".vtc-pull-art.exhaling canvas" + t("pull-dragon-smoke")).waitFor();
+    assert.equal(await page.locator(".vtc-pull-smoke canvas").count(), 1, "同じ口元の煙を龍にする");
+    assert.equal(await page.locator(t("vt-craft-serve")).count(), 0);
+    assert.equal(await page.evaluate(() => !!window.vtCraft.pull?.dragonSmoke), false, "まだ加点しない");
+    assert.equal(await dragon.evaluate(canvas => getComputedStyle(canvas).pointerEvents), "none");
+    const first = await dragon.evaluate(canvas => canvas.toDataURL());
+    await page.waitForFunction(first => {
+      const canvas = document.querySelector('[data-test="pull-dragon-smoke"]');
+      return canvas && canvas.toDataURL() !== first;
+    }, first);
+    // 龍を見終わるのを待たず、そのまま提供できる。提供の札には煙を残さない。
+    await serve.tap();
+    await page.locator(t("vt-craft-serve")).waitFor();
+    assert.equal(await page.locator(".vtc-serve-dragon, .vtc-pull-smoke canvas").count(), 0);
+    assert.match(await page.locator(".vtc-result-lines").innerText(), /龍の煙.*\+0\.6/);
+    assert.equal(await page.evaluate(() => window.vtCraft.pull.pulls), 2);
+    await assertStageParked(page);
+    await page.locator(t("vt-craft-result-next")).tap();
+    await page.waitForFunction(() => window.vtStepDone);
+    await dragon.waitFor({ state: "detached" });
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   await check("serve-shows-selected-rig-gear-and-flavor-card", async page => {
     await waitScene(page, "title");
     const summary = await page.evaluate(async () => {

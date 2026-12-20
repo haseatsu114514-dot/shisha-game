@@ -196,6 +196,23 @@ test("one draw updates the width continuously and signals its net change only on
   assert.equal(meter.dataset.hit, "1");
 });
 
+test("portrait pull forwards rank gains without animating the source meter", async () => {
+  const h = await harness(), rank = h.api.buildCraftRank();
+  const bench = { dataset: { portraitPull: "" } };
+  rank.root.closest = selector => selector === ".bench" ? bench : null;
+  const meter = rank.root.querySelector(".craft-rank-meter");
+  let pulses = 0;
+  meter.animate = meter.firstElementChild.animate = () => { pulses++; };
+  rank.update({ grade: "C", progress: .1 });
+  rank.update({ grade: "C", progress: .3 }, { pulse: true });
+  assert.equal(meter.dataset.gain, "1");
+  assert.equal(pulses, 0);
+  delete bench.dataset.portraitPull;
+  rank.update({ grade: "C", progress: .5 }, { pulse: true });
+  assert.equal(meter.dataset.gain, "2");
+  assert.equal(pulses, 2);
+});
+
 test("mirrored meters copy the gauge easing and follow the source's damage counters", async () => {
   const h = await harness(), rank = h.api.buildCraftRank();
   const source = rank.root.querySelector(".craft-rank-meter");

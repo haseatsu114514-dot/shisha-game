@@ -301,7 +301,7 @@ export const LESSONS = [
     short: "リフレッシュが画面全体の雑念を消す", text: "1台に1回、蒸らしのリフレッシュが画面全体に広がり、すべての雑念を消す", scene: "lesson_da_silva_festa" },
   { id: "M-S7", cell: "3,-7", board: "sense", who: "master_hookah", need: 0, rival: true, ring: 4, reward: "skill", name: "龍の煙",
     hint: "王煙楼と1対1で勝つと、龍の煙の出し方を教えてもらえそう",
-    short: "吸い出し2回以内で提供すると龍が昇る", text: "吸い出し2回以内で提供すると、煙が龍になり評価が少し上がる。最初の提供だけ", scene: "lesson_master_hookah_dragon" },
+    short: "吸い出しの2口目で煙が龍になる", text: "吸い出しの2口目に吐いた煙が龍になる。そのまま提供すると、最初の提供に限り総合評価が少し上がる", scene: "lesson_master_hookah_dragon" },
   { id: "M-W9", cell: "3,-7", board: "wisdom", who: "dr_charcoal", need: 0, clearReward: true, ring: 5, reward: "skill", name: "博士の試作HMD",
     hint: "第5章をクリアすると、博士の試作HMDが手に入るマスが開く",
     short: "「博士の試作HMD」を選べる", text: "HMDに「博士の試作HMD」を選べる。熱が均一に回り、熱管理のジャスト帯が広がって、炭を替えても熱がぶれにくい", scene: "lesson_dr_charcoal_hmd", grants: ["dr_kemuri_proto_hmd"] },

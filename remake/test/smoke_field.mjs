@@ -2,8 +2,9 @@
 //   node remake/test/smoke_field.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { createSmokeField, workerBreath, mouthBreath, ringBreath, hazeBreath, hazeLayer, parseColor, smokeTint, smokeAllowed, GRID_W, GRID_H, SMOKE_WHITE } from "../js/core/smoke.js";
+import { createSmokeField, workerBreath, mouthBreath, ringBreath, hazeBreath, hazeLayer, parseColor, smokeTint, smokeAllowed, smokeLayer, GRID_W, GRID_H, SMOKE_WHITE } from "../js/core/smoke.js";
 import { dragonBreath, portraitBreath } from "../js/craft/portrait-breath.js";
+import { dragonLight } from "../js/looks/vertical/craft/dragon-light.js";
 import { hazeLevel } from "../js/core/shop-haze.js";
 
 // 同じ乱数列なら同じ煙になる（撮り直しても結果が変わらないようにする）
@@ -27,13 +28,14 @@ const alphaOf = (v) => v >>> 24;
   const hasSmoke = (left, top, right, bottom) => grid.some((v, i) =>
     v && i % 320 >= left && i % 320 < right && i / 320 >= top && i / 320 < bottom);
   field.paint(grid, 320, 180);
-  assert(hasSmoke(48, 106, 74, 125));
-  assert(!hasSmoke(190, 0, 320, 180));
-  for (let i = 0; i < 86; i++) field.step();
+  assert(hasSmoke(160, 60, 180, 76), "口元から右へ");
+  assert(!hasSmoke(0, 0, 155, 180), "まだ肩の上には届かない");
+  for (let i = 0; i < 106; i++) field.step();
   field.paint(grid, 320, 180);
-  assert(hasSmoke(120, 80, 160, 104));
-  assert(hasSmoke(155, 10, 190, 32));
-  assert(hasSmoke(273, 55, 305, 100));
+  assert(hasSmoke(87, 121, 125, 148), "胸元で巻く胴");
+  assert(hasSmoke(58, 10, 85, 32), "角");
+  assert(hasSmoke(113, 23, 132, 42), "上向きのひげ");
+  assert(!hasSmoke(136, 20, 189, 50), "目元を隠さない");
   for (let i = 0; i < 200; i++) field.step();
   assert(!field.busy);
   assert.equal(field.paint(grid, 320, 180), 0);
@@ -326,6 +328,44 @@ assert.equal(smokeAllowed(), false);
     advance(200);
     assert.equal(nextHaze.canvas.isConnected, false, "非表示のタブでは常駐処理を止める");
     assert.equal(jobs.size, 0, "計算・退場のタイマーを残さない");
+
+    // 龍の光と音は煙の描画に同期する。途中で提供したら、その後に音や火の粉を出さない。
+    doc.hidden = false;
+    let chimes = 0, ends = 0, lights = 0;
+    const showDragon = () => {
+      const breaths = dragonBreath();
+      const layer = smokeLayer(host, { gridScale: .5, afterPaint: dragonLight(breaths, {
+        chime() { chimes++; }, endPose() { ends++; },
+      }) });
+      layer.breathe(breaths);
+      return layer;
+    };
+    const makeCanvas = doc.createElement;
+    doc.createElement = () => {
+      const canvas = makeCanvas(), ctx = canvas.getContext();
+      canvas.getContext = () => Object.assign(ctx, {
+        save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, moveTo() {}, lineTo() {}, fill() {},
+        createRadialGradient() { return { addColorStop() {} }; },
+        fillRect(x, y, w, h) { assert([x, y, w, h].every(Number.isFinite)); lights++; },
+      });
+      return canvas;
+    };
+    const early = showDragon();
+    advance(400);
+    assert.equal(lights, 0, "最初は煙だけ");
+    advance(800);
+    assert(lights > 0, "胴に金色の光が走る");
+    early.destroy();
+    const stopped = lights;
+    advance(2500);
+    assert.deepEqual([lights, chimes, ends, jobs.size], [stopped, 0, 0, 0]);
+    showDragon();
+    advance(1700);
+    assert.equal(chimes, 0);
+    advance(450);
+    assert.equal(chimes, 1, "目が光る時だけ和音が鳴る");
+    advance(3000);
+    assert.deepEqual([chimes, ends, children.length, jobs.size], [1, 1, 0, 0]);
   } finally {
     names.forEach((name, i) => saved[i] ? Object.defineProperty(globalThis, name, saved[i]) : delete globalThis[name]);
   }
