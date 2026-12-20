@@ -936,15 +936,17 @@ function richBody(html) {
  * verticalSheet: 縦だけの時にシートで出す小窓の中身（設定の行、または規則の紙などの中身の木・core/sheet-tree.js）。
  * 渡すと横の部品（題・本文・ボタン）を作らず、中身と選択肢を箱の verticalSheet に持たせて、
  * 縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
+ * verticalLead: 本文が要素（関数）の時に、縦だけの間に選択肢の画面へ渡す本文の文字。渡すと文の小窓と同じく横の部品を作らない。
  */
-export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, verticalLead = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
     let settled = false;
     // 縦だけが描く間、文と選択肢だけの小窓（改行・太字の入った文や、名前つきの小窓も）は本編の部品を作らず、
     // 問いと返事の札を縦の選択肢の画面（looks/vertical/menu.js）へ直接渡す。写す文は今までと同じ本文の文字だけ（#5702 段取り3）。
-    const direct = portraitOnly() && !verticalSheet && typeof body === "string" && !richBody(body)
+    const plain = typeof body === "string" && !richBody(body);
+    const direct = portraitOnly() && !verticalSheet && (plain || typeof verticalLead === "string")
       && !className.split(".").some(name => OWN_VERTICAL_DIALOGS.includes(name))
       && options.length > 0 && options.length <= 6 && !layers.fx.querySelector(".gboard");
     const sheet = portraitOnly() && verticalSheet && !layers.fx.querySelector(".gboard") ? verticalSheet : null;
@@ -987,7 +989,7 @@ export function modal({ title = "", body = "", renderDetails, verticalCard = nul
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: inlineText(el("span", { html: keepWords(body) })), verticalCard,
+        title, lead: plain ? inlineText(el("span", { html: keepWords(body) })) : verticalLead, verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }
