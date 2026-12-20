@@ -1,5 +1,9 @@
-// TH77〜82: 赤い葉5枚。使用中の1枚だけが赤→茶→黒→消えると進む。
+// TH77〜82: 赤い葉。使用中の1枚だけが赤→茶→黒→消えると進む。
 // hp は次に使える赤い葉の残数。最後の赤が茶色になったら、その一台は失敗。
+// 耐久度（2026-12-20 オーナー仕様 / Astra 6.3 high 設計）: 開始時の葉の枚数は配合の耐久度
+// （mix_life のグラム加重平均）で 3〜5枚（0.5刻み）に変わる。葉の大きさの並び（sizes）が正で、
+// hp・burn・steps は dmg と sizes から導く派生値として同期する（syncLeaf）。
+// 半葉は最初に傷む側へ置き、最後の葉は必ず通常葉（失敗点 = 総容量 3N−2 が保たれる）。
 import { growthPerks, growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { state } from "../core/state.js";
 import { DB } from "../core/data.js";
@@ -12,8 +16,10 @@ export const LEAF_FAIL_STEPS = LEAF_MAX * 3 - 2; // 13
 // #1106: 葉ダメージの蓄積で難しくするための係数は、全部ここ1か所に集める。
 // 数値はすべて仮で、オーナーが実プレイで調整する前提。既定（mix_life 未設定・8分以下の蒸らし）は現状の難しさと同じ。
 export const LEAF_DAMAGE = Object.freeze({
-  mixLifeDefault: 1,     // mix_life 未設定フレーバーの体力。1.0=現状＝過吸い1回で葉が1段階傷む。
-  perOverPull: 1,        // 体力1.0・通常蒸らしでの過吸い1回あたりの基準ダメージ（段階数）。
+  mixLifeDefault: 1,     // mix_life 未設定フレーバーの耐久度。葉枚数の換算（leafCountFromLife）に使う。
+  perOverPull: 0.8125,   // 通常蒸らしでの過吸い1回あたりの基準ダメージ。標準4枚（容量10・総段階16）で
+                         // 従来（5枚・体力1.0・過吸い13回で失敗）と同じペース感になるよう 13/16 倍。
+                         // 耐久度はダメージ量ではなく開始枚数（容量）で効く（二重定義にしない）。
   bandNarrow: 0.3,       // 満身創痍（ratio=1）で適温帯が縮む最大割合。0.3=最大30%細くなる。
   stopDrift: 0.045,      // 満身創痍での針停止位置の最大ズレ幅（ダイヤル一周=1）。
   longSteamFrom: 480,    // ここ（8分）までは長時間蒸らしのダメージ増がない。
@@ -31,44 +37,136 @@ export const LEAF_DAMAGE = Object.freeze({
 // 吸い出しまで終えた一台で、残った赤い葉1枚ごとに perRedLeaf 点を総合に足す（5枚残しで最大 1.5）。数値は仮で、実プレイで調整する前提。
 export const LEAF_KEEP_BONUS = Object.freeze({ perRedLeaf: 0.3 });
 
-export function ensureFlavorLife(cs) {
+const DEFAULT_LEAF_SIZES = Object.freeze([1, 1, 1, 1, 1]);
+
+/** 耐久度（mix_life）から開始時の葉の枚数（0.5刻み・3〜5）。弱い≈3〜3.5、中間≈4、強い≈4.5〜5。 */
+export function leafCountFromLife(life) {
+  const value = Number.isFinite(life) && life > 0 ? life : LEAF_DAMAGE.mixLifeDefault;
+  return Math.min(LEAF_MAX, Math.max(3, Math.round(10 * value - 2 + 1e-9) / 2));
+}
+
+/** 開始枚数ぶんの葉の大きさ（傷む順）。半葉は最初に傷む側へ置く（最後の葉は必ず通常葉）。 */
+export function leafSizesForCount(count) {
+  const n = Math.min(LEAF_MAX, Math.max(3, Math.round(count * 2) / 2));
+  const sizes = [];
+  if (n % 1 !== 0) sizes.push(0.5);
+  for (let i = 0; i < Math.floor(n); i++) sizes.push(1);
+  return sizes;
+}
+
+/** 失敗までの総ダメージ容量。最後の葉が茶になる時点 = 全葉の段階合計 − 最後の葉の2段階ぶん。 */
+export function leafCapacityForSizes(sizes) {
+  const list = sizes?.length ? sizes : DEFAULT_LEAF_SIZES;
+  return list.reduce((sum, s) => sum + 3 * s, 0) - 2 * list[list.length - 1];
+}
+
+export function leafSizesOf(leaf) {
+  return Array.isArray(leaf?.sizes) && leaf.sizes.length ? leaf.sizes : DEFAULT_LEAF_SIZES;
+}
+
+export function leafCapacityOf(leaf) {
+  return Number.isFinite(leaf?.capacity) && leaf.capacity > 0 ? leaf.capacity : leafCapacityForSizes(leafSizesOf(leaf));
+}
+
+/** 各葉の焦げ段階（0=赤,1=茶,2=黒,3=消滅）を dmg と sizes から導く。 */
+export function leafStageIndexes(leaf) {
+  const sizes = leafSizesOf(leaf);
+  let rest = Number.isFinite(leaf?.dmg) ? Math.max(0, leaf.dmg) : 0;
+  return sizes.map(size => {
+    const stage = Math.min(3, Math.floor(rest / size + 1e-9));
+    rest = Math.max(0, rest - stage * size);
+    return stage;
+  });
+}
+
+/** hp・burn・steps を dmg と sizes から導いて同期する（この3つは派生値）。 */
+function syncLeaf(leaf) {
+  const stages = leafStageIndexes(leaf);
+  leaf.hp = stages.filter(s => s === 0).length;
+  leaf.burn = stages.find(s => s === 1 || s === 2) ?? 0;
+  leaf.steps = stages.reduce((sum, s) => sum + s, 0);
+  return leaf;
+}
+
+/** 配合の耐久度から葉の枚数を決める配合テキスト（グラム加重の mix_life → 枚数）。 */
+export function mixLeafCount(cs, flavorById = DB.flavorById) {
+  return leafCountFromLife(flavorMixLife(cs, flavorById));
+}
+
+/**
+ * 未使用の葉に、配合の耐久度ぶんの枚数（容量）を適用する。
+ * チュートリアルと、大会の葉量耐久（leaf.durability）が付いた一台は対象外（そちらが正）。
+ * 傷んだ葉の容量は変えない。配合が変わるたびに（未使用の間は）追随する。
+ */
+export function applyLeafCapacity(cs, flavorById = DB.flavorById) {
+  const leaf = cs?.leaf;
+  if (!leaf || cs.mode === "tutorial") return leaf;
+  if (Number.isFinite(leaf.durability) && leaf.durability > 0) return leaf;
+  if ((leaf.dmg ?? 0) > 0 || (leaf.steps ?? 0) > 0) return leaf;
+  // 旧形式の葉（hp/burn だけで dmg と対応しない記録）は新品扱いに戻さず、そのまま触らない。
+  const stages = leafStageIndexes(leaf);
+  const derivedHp = stages.filter(s => s === 0).length;
+  const derivedBurn = stages.find(s => s === 1 || s === 2) ?? 0;
+  if (leaf.hp !== derivedHp || (leaf.burn ?? 0) !== derivedBurn) return leaf;
+  const entries = Object.entries(cs.mix ?? {}).filter(([, g]) => Number.isFinite(g) && g > 0);
+  const signature = entries.map(([id, g]) => `${id}:${g}`).join("|");
+  if (leaf.capacitySignature === signature) return leaf;
+  leaf.capacitySignature = signature;
+  leaf.sizes = entries.length ? leafSizesForCount(mixLeafCount(cs, flavorById)) : [...DEFAULT_LEAF_SIZES];
+  leaf.capacity = leafCapacityForSizes(leaf.sizes);
+  leaf.startCount = leaf.sizes.reduce((sum, s) => sum + s, 0);
+  return syncLeaf(leaf);
+}
+
+export function ensureFlavorLife(cs, flavorById = DB.flavorById) {
   cs.leaf ??= { hp: LEAF_MAX, max: LEAF_MAX, burn: 0 };
   cs.leaf.max = LEAF_MAX;
   cs.leaf.burn ??= 0;
   cs.leaf.dmg ??= 0;   // 連続ダメージの累積（段階換算）。帯の縮み・停止ズレの強さに使う。
-  cs.leaf.steps ??= 0; // これまでに進めた焦げ段階の数。dmg の整数部まで進める。
+  cs.leaf.steps ??= 0; // これまでに進めた焦げ段階の数。
+  if (!Array.isArray(cs.leaf.sizes) || !cs.leaf.sizes.length) cs.leaf.sizes = [...DEFAULT_LEAF_SIZES];
+  cs.leaf.capacity ??= leafCapacityForSizes(cs.leaf.sizes);
+  cs.leaf.startCount ??= cs.leaf.sizes.reduce((sum, s) => sum + s, 0);
+  applyLeafCapacity(cs, flavorById);
   return cs.leaf;
 }
 
+/** 使用中の葉を1段階進める（dmg を次の段階境界まで進めて同期する）。 */
 export function burnFlavorLeaf(leaf) {
-  if (leaf.hp <= 0) return;
-  if (!leaf.burn) {
-    leaf.hp--;
-    leaf.burn = 1;
-  } else {
-    leaf.burn = (leaf.burn + 1) % 3;
+  if (!leaf) return;
+  const sizes = leafSizesOf(leaf);
+  const stages = leafStageIndexes(leaf);
+  if (!stages.includes(0)) return; // 赤い葉が尽きたら、それ以上は傷まない
+  if (!Number.isFinite(leaf.dmg)) leaf.dmg = 0;
+  let start = 0;
+  for (let i = 0; i < sizes.length; i++) {
+    if (stages[i] < 3) {
+      leaf.dmg = start + (stages[i] + 1) * sizes[i];
+      break;
+    }
+    start += 3 * sizes[i];
   }
+  syncLeaf(leaf);
 }
 
 /**
- * 連続ダメージを溜め、1.0ごとに1段階ずつ葉を焦がす。
- * amount=1（既定）は過吸い1回=1段階で、従来の burnFlavorLeaf 1回と同じ挙動になる。
+ * 連続ダメージを溜め、葉を焦がす。段階は dmg と sizes から導く。
+ * amount=1（既定）は過吸い1回ぶん。5枚・容量13では従来の burnFlavorLeaf と同じ進み方になる。
  */
 export function applyLeafDamage(leaf, amount = 1) {
-  if (!leaf || leaf.hp <= 0) return;
+  if (!leaf) return;
+  if (!leafStageIndexes(leaf).includes(0)) return; // 赤い葉が尽きたら、それ以上は傷まない
   if (!Number.isFinite(leaf.dmg)) leaf.dmg = 0;
-  if (!Number.isFinite(leaf.steps)) leaf.steps = 0;
-  // 吸いすぎ・急な炭替え・暴走を同じ耐久で受ける。耐久指定のない一台は従来どおり。
+  // 吸いすぎ・急な炭替え・暴走を同じ耐久で受ける。大会の葉量耐久指定がある一台はそちらで割る。
   const durability = Number.isFinite(leaf.durability) && leaf.durability > 0 ? leaf.durability : 1;
   leaf.dmg += Math.max(0, Number.isFinite(amount) ? amount : 0) / durability;
-  const target = Math.floor(leaf.dmg);
-  while (leaf.steps < target && leaf.hp > 0) { burnFlavorLeaf(leaf); leaf.steps++; }
+  syncLeaf(leaf);
 }
 
-/** 0〜1。葉がどれだけ傷んだか。ダメージが少ないうちは0付近で、増えるほど1へ近づく。 */
+/** 0〜1。葉がどれだけ傷んだか（容量比）。ダメージが少ないうちは0付近で、増えるほど1へ近づく。 */
 export function leafDamageRatio(leaf) {
   const dmg = Number.isFinite(leaf?.dmg) ? leaf.dmg : 0;
-  return Math.max(0, Math.min(1, dmg / LEAF_FAIL_STEPS));
+  return Math.max(0, Math.min(1, dmg / leafCapacityOf(leaf)));
 }
 
 /** 配合のグラム比で合成した体力（mix_life）。未設定の葉は既定1.0。高いほど傷みにくい。 */
@@ -94,11 +192,10 @@ export function steamDamageMult(cs) {
   return 1 + (mult - 1) * (seconds - from) / (to - from);
 }
 
-/** 過吸い1回あたりのダメージ量。体力が高い配合ほど小さく、長い蒸らしほど大きい。 */
+/** 過吸い1回あたりのダメージ量。耐久度は開始枚数（容量）で効くため、ここでは割らない（二重定義の回避）。長い蒸らしほど大きい。 */
 export function leafDamagePerPull(cs, flavorById = DB.flavorById) {
-  const life = flavorMixLife(cs, flavorById) || LEAF_DAMAGE.mixLifeDefault;
   const packDamage = cs?.pack === "firm" ? .85 : cs?.pack === "fluffy" ? 1.15 : 1;
-  return LEAF_DAMAGE.perOverPull * packDamage / life * steamDamageMult(cs) * (1 - (growthPerks(state)?.leaf || 0) / 100)
+  return LEAF_DAMAGE.perOverPull * packDamage * steamDamageMult(cs) * (1 - (growthPerks(state)?.leaf || 0) / 100)
     * (growthSkill(state, "K17") ? 1 - SKILL_TUNING.leaf : 1);
 }
 
@@ -109,11 +206,17 @@ export function leafDamageForSwap(cs, rise, flavorById = DB.flavorById) {
   return (1 + Math.floor(over / LEAF_DAMAGE.swapJumpPerStep)) * leafDamagePerPull(cs, flavorById);
 }
 
-/** 残った赤い葉の数と、葉を守った加点。吸い出しを終えていない・失敗した・チュートリアルの一台は 0。 */
+/** 残った赤い葉の数（半葉は0.5）と、葉を守った加点。開始枚数で割るので、5枚開始のとき従来値と一致する。
+ * 吸い出しを終えていない・失敗した・チュートリアルの一台は 0。 */
 export function leafKeepBonus(cs) {
   if (!cs?.leaf || !cs.pullDone || cs.failed || cs.mode === "tutorial") return { red: 0, bonus: 0 };
-  const red = flavorLeafStages(cs.leaf).filter((stage) => stage === "red").length;
-  return { red, bonus: red * LEAF_KEEP_BONUS.perRedLeaf };
+  const sizes = leafSizesOf(cs.leaf);
+  const stages = leafStageIndexes(cs.leaf);
+  const red = sizes.reduce((sum, size, i) => sum + (stages[i] === 0 ? size : 0), 0);
+  const startCount = Number.isFinite(cs.leaf.startCount) && cs.leaf.startCount > 0
+    ? cs.leaf.startCount : sizes.reduce((sum, s) => sum + s, 0);
+  const bonus = startCount > 0 ? red * (LEAF_KEEP_BONUS.perRedLeaf * LEAF_MAX) / startCount : 0;
+  return { red, bonus };
 }
 
 /** 止めた針位置の小さなズレ。roll は [-1,1]。ダメージが少ないうちはほぼ0で、増えるほど少しずつ広がる。 */
@@ -123,9 +226,16 @@ export function leafStopDrift(ratio, roll) {
   return LEAF_DAMAGE.stopDrift * r * k;
 }
 
+/** 葉5枠ぶんの段階名。半葉は half-red / half-brown / half-black、足りない枠は gone（空き枠として描く）。 */
 export function flavorLeafStages(leaf) {
-  const hp = leaf?.hp ?? LEAF_MAX, burn = leaf?.burn ?? 0;
-  const gone = LEAF_MAX - hp - (burn ? 1 : 0);
-  return Array.from({ length: LEAF_MAX }, (_, i) =>
-    i < gone ? "gone" : i === gone && burn ? (burn === 1 ? "brown" : "black") : "red");
+  const sizes = leafSizesOf(leaf);
+  const stages = leafStageIndexes(leaf);
+  const names = sizes.map((size, i) => {
+    const stage = stages[i];
+    if (stage >= 3) return "gone";
+    const name = ["red", "brown", "black"][stage];
+    return size < 1 ? `half-${name}` : name;
+  });
+  while (names.length < LEAF_MAX) names.push("gone");
+  return names.slice(0, LEAF_MAX);
 }

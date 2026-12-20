@@ -48,7 +48,7 @@ assert.equal(naruFinishBonus(core.state.flags._naruFinishTest),.6);
 const beforeRecord=JSON.stringify(saved.naruFinish);saved.leaf.dmg=10;saved.careHistory[0].temp=.2;
 assert.equal(naruFinishBonus(saved),.6);assert.equal(JSON.stringify(saved.naruFinish),beforeRecord,"later care cannot move the recorded target");
 const enabledBonus=bonusOf(saved).bonus;
-growth.setGrowthPreview(false);assert.equal(bonusOf(saved).bonus,enabledBonus-.6,"preview OFF disables the stored lesson bonus without deleting its record");
+growth.setGrowthPreview(false);assert(Math.abs(bonusOf(saved).bonus-(enabledBonus-.6))<1e-9,"preview OFF disables the stored lesson bonus without deleting its record");
 growth.setGrowthPreview(true);assert.equal(bonusOf(saved).bonus,enabledBonus);
 const once=finalize(saved).total;assert.equal(finalize(saved).total,once);assert.equal(saved.bonusNotes.filter(n=>n.startsWith("焼き際の見極め")).length,1);
 // Catalog + mixed recipes, all equipment width factors and damaged bands: actual rounded final score must not lose vs the old center target.
