@@ -1,0 +1,88 @@
+/* 実物タイマーの下に、早見と微調整を二段で収める。 */
+.vtc[data-step="timer"]:has(.vtc-timer-ctrl) {
+  --key-height: max(44px, 5.4 * var(--u));
+  --cp: calc(var(--low) + 2 * var(--key-height) + 1.8 * var(--u));
+}
+.vtc[data-step="timer"] .vtc-timer-ctrl {
+  --key-gap: calc(.6 * var(--u));
+  inset: calc(1.2 * var(--u)) var(--edge) var(--low);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) calc(10.8 * var(--u));
+  grid-template-rows: repeat(2, var(--key-height));
+  gap: var(--key-gap);
+}
+.vtc-timer-ctrl .vtc-presets {
+  position: static;
+  grid-column: 1 / 4;
+  gap: var(--key-gap);
+}
+.vtc-timer-ctrl .vtc-preset,
+.vtc-timer-ctrl .vtc-ok {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border-radius: calc(.85 * var(--u));
+  touch-action: manipulation;
+}
+.vtc-timer-ctrl .vtc-ok::before { content: none; }
+.vtc-timer-ctrl .vtc-presets button {
+  min-width: 0;
+  color: #fff8ed;
+  border: 1px solid #826959;
+  background: linear-gradient(#322632, #241b29);
+  box-shadow: inset 0 1px #fff1, 0 2px 0 #100b15;
+  font: 700 calc(2 * var(--u))/1 var(--font);
+}
+.vtc-timer-ctrl .vtc-presets button[aria-pressed="true"] {
+  color: #ffe6af;
+  border-color: #ffda99;
+  background: linear-gradient(#462d23, #62402b);
+  box-shadow: inset 0 0 0 1px #ffda99, inset 0 4px 7px #2f171680;
+}
+.vtc-timer-ctrl .vtc-t-start {
+  grid-area: 1 / 4 / 3 / 5;
+  background: linear-gradient(120deg, transparent 15%, #fff5 35%, transparent 56%), linear-gradient(#ffe5ac, #ecb267);
+  border: 1px solid #ffdc9f;
+  box-shadow: inset 0 0 0 2px #fbd492, inset 0 0 0 3px #935a27, 0 2px #8d5428;
+}
+.vtc-timer-ctrl .vtc-t-start .vtc-ok-t {
+  font: 800 calc(1.93 * var(--u))/1 var(--font);
+  color: #281709;
+  text-shadow: 0 1px #fff5;
+}
+.vtc-timer-ctrl :is(.vtc-t-min, .vtc-t-sec, .reset) {
+  background: #211924;
+  border: 1px solid #ac8c6d57;
+  box-shadow: inset 0 1px #ffd9990d;
+  color: #f9e6d1;
+  font: 700 max(13px, 1.55 * var(--u))/1 var(--font);
+}
+.vtc-timer-ctrl :is(.vtc-t-min, .vtc-t-sec) .vtc-ok-t { display: none; }
+.vtc-timer-ctrl .vtc-lab {
+  position: static;
+  font: inherit;
+  letter-spacing: 0;
+  color: inherit;
+}
+.vtc-timer-ctrl button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.vtc-timer-ctrl button:active:enabled { box-shadow: inset 0 3px 5px #150d1966; }
+.vtc-timer-ctrl button:disabled { opacity: .55; }
+
+/* 直前の予想を管の右側に括弧で残し、現在の白い針と区別する。 */
+.vtc[data-step="timer"] .vtc-previous-range {
+  position: absolute;
+  left: calc(100% + .55 * var(--u));
+  width: calc(.68 * var(--u));
+  border: 2px solid #ffebcc;
+  border-left: 0;
+  border-radius: 0 2px 2px 0;
+  opacity: .8;
+  filter: drop-shadow(0 1px 2px #140c19);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-previous-range { animation: atelier-range-out 1.5s ease-in forwards; }
+}
+@keyframes atelier-range-out { 60% { opacity: .8; } to { opacity: 0; } }

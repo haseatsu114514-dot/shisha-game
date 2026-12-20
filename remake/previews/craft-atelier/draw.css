@@ -1,0 +1,146 @@
+/* 水入れから穴の配置までは同じ場所・同じ向きの目盛り。現在＝白い点、予想＝金の輪。 */
+.vtc :is(.vtc-suction, .draw-feel-gauge).atelier-feel {
+  --draw-normal: #e4d7f1;
+  position: absolute;
+  inset: var(--draw-top) auto auto var(--draw-gauge-left);
+  box-sizing: border-box;
+  width: calc(24.5 * var(--u));
+  padding: 3px calc(1.2 * var(--u)) 4px;
+  display: grid;
+  grid-template: "title key" auto "track track" 21px "names names" auto / auto 1fr;
+  gap: 0;
+  align-items: center;
+  border: none;
+  border-radius: 3px 9px 9px 3px;
+  box-shadow: inset 0 -1px #e7bd7b52;
+  background: linear-gradient(90deg, #151020f5, #18121fcb);
+  color: #fff5e5;
+  line-height: 1;
+  font-size: clamp(12px, calc(1.3 * var(--u)), 16px);
+  font-weight: 700;
+  pointer-events: none;
+}
+.vtc .atelier-feel :is(.vtc-suction-title, .draw-gauge-label) {
+  grid-area: title;
+  color: #fff1d6;
+  font-size: inherit;
+  line-height: inherit;
+  justify-self: start;
+  letter-spacing: .02em;
+}
+.vtc .atelier-feel .draw-gauge-value,
+.vtc .atelier-feel .vtc-suction-row,
+.vtc .atelier-feel .vtc-suction-bands::before,
+.vtc .atelier-feel .vtc-suction-bands::after { display: none; }
+.vtc .atelier-feel .vtc-suction-scale { display: contents; }
+.vtc .atelier-feel :is(.vtc-suction-bands, .draw-gauge-track) {
+  grid-area: track;
+  margin: 0;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--draw-light) 33%, transparent 33% 33.6%, var(--draw-normal) 33.6% 66.4%, transparent 66.4% 67%, var(--draw-heavy) 67%);
+}
+.vtc > .atelier-feel.draw-feel-gauge[data-forecast=""] .draw-gauge-track { grid-row: 2; }
+.vtc .atelier-feel .vtc-suction-now {
+  left: calc(var(--suction-pos, 0) * 100%);
+  top: 50%;
+  bottom: auto;
+  width: 0;
+  height: 0;
+}
+.vtc .atelier-feel .vtc-suction-out,
+.vtc .atelier-feel[data-out=""]::after {
+  grid-area: key;
+  align-self: center;
+  justify-self: end;
+  font-size: inherit;
+  line-height: inherit;
+}
+.vtc .atelier-feel .vtc-suction-out::before { content: "水が"; }
+.vtc .atelier-feel[data-out=""]::after { content: "● 現在"; color: #fff; }
+.vtc > .atelier-feel.draw-feel-gauge .draw-gauge-key {
+  justify-self: end;
+  gap: calc(1.1 * var(--u));
+}
+.vtc .atelier-feel .draw-gauge-preview { width: 16px; height: 16px; background: #1d1423; }
+.atelier-feel-bands {
+  grid-area: names;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+.atelier-feel-bands > span:nth-child(1) { color: var(--draw-light); }
+.atelier-feel-bands > span:nth-child(2) { color: var(--draw-normal); }
+.atelier-feel-bands > span:nth-child(3) { color: var(--draw-heavy); }
+.atelier-feel-bands .ordered {
+  outline: 1px solid #ffda73;
+  outline-offset: 1px;
+  border-radius: 1px;
+}
+.vtc:has(.atelier-feel) > .vtc-weather { top: calc(var(--draw-top) + 7 * var(--u)); }
+
+/* 背の高い画面では、手元の位置を保ったまま、詰まり具合を見せる。 */
+@container vtshell (max-aspect-ratio: 39 / 81) {
+  .vtc .vtc-pack-vessel { transform: translate(-50%, -50%) scale(1.36); }
+}
+
+/* 詰めと配置。３択を１枚の台に並べ、選択した器にだけ光を当てる。 */
+.vtc :is(.vtc-cards, .vtc-ht-cards) {
+  background: linear-gradient(transparent, #130e1abb);
+  box-shadow: inset 0 -1px #cd9d5a70;
+}
+.vtc :is(.vtc-pack, .vtc-ht) .vtc-card {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px 8px 0 0;
+  box-shadow: none;
+  align-content: center;
+}
+.vtc :is(.vtc-pack, .vtc-ht) .vtc-card[aria-pressed="true"] {
+  border-color: #edbb69;
+  color: #ffe1ad;
+  background: radial-gradient(ellipse at 50% 100%, #bd793748, #fff2b906);
+  box-shadow: inset 0 -2px #ffd99c;
+}
+.vtc .vtc-pack .vtc-card {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: calc(.6 * var(--u)) calc(.8 * var(--u));
+  padding-top: 0;
+}
+.vtc .vtc-pack :is(.vtc-card-vessel, .vtc-card b) { grid-column: 1 / -1; }
+.vtc .vtc-pack .vtc-card b { font-size: max(13px, calc(1.55 * var(--u))); }
+.vtc .vtc-pack .vtc-dens i {
+  width: calc(.72 * var(--u));
+  height: calc(.72 * var(--u));
+  box-shadow: inset 0 0 0 1px #ffffff80;
+}
+.vtc .vtc-pack .vtc-dens i.on { box-shadow: none; }
+.vtc .vtc-ht-card .vtc-ht-holes,
+.vtc .vtc-packinfo small,
+.vtc .vtc-water-ctrl :is(.vtc-long, .vtc-water-amount) {
+  font-size: max(12px, calc(1.25 * var(--u)));
+  letter-spacing: .01em;
+  font-weight: 700;
+}
+.vtc .vtc-packinfo {
+  border: none;
+  background: none;
+  padding: 0 calc(.75 * var(--u));
+}
+.vtc .vtc-packinfo b { display: none; }
+.vtc .vtc-packinfo span {
+  color: #fff0da;
+  font-size: max(13px, calc(1.5 * var(--u)));
+  font-weight: 700;
+  letter-spacing: .01em;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .atelier-feel .draw-gauge-preview { transition: left .18s ease-out; }
+  body:not(.reduce-shake) .vtc-card :is(.vtc-card-vessel, .vtc-ht-art) { transition: translate .18s ease-out; }
+  body:not(.reduce-shake) .vtc-card[aria-pressed="true"] :is(.vtc-card-vessel, .vtc-ht-art) {
+    translate: 0 calc(-.3 * var(--u));
+  }
+}

@@ -1,0 +1,73 @@
+/* 箱に枠を付けず、一枚の棚の上で選んだ箱だけ少し手前に出す。 */
+.vtc[data-step="mix"] .vtc-mix-shelf {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 98%, #633d252e, transparent 68%),
+    linear-gradient(transparent 15%, #24172266 78%, #321e19b8);
+}
+.vtc-mix-shelf::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 1px;
+  background:
+    linear-gradient(#fff5c975, transparent 35%, #391c0b7a 85%, #1b100d),
+    linear-gradient(90deg, #775338, #d99e59 15%, #ffde97 27%, #b37541 60%, #f3c881 87%, #784b26);
+  box-shadow: 0 2px 4px #040208;
+}
+.vtc-mix-shelf .vtc-leaves {
+  padding-block: 0 4px;
+  scrollbar-width: none;
+}
+.vtc-mix-shelf .vtc-leaves[data-overflow] {
+  /* 横送りは両端の矢印で示し、４箱目の味の印だけが切れて見えるのを避ける。 */
+  grid-auto-columns: calc((100% - 2 * var(--shelf-gap)) / 3);
+  --leaf-type: 1.26;
+}
+.vtc-mix-shelf .vtc-leaf {
+  width: 100%;
+  max-width: calc(11 * var(--u));
+  justify-self: center;
+  padding-block: calc(.85 * var(--u)) calc(.55 * var(--u));
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+  gap: calc(.26 * var(--u));
+}
+.vtc-mix-shelf .vtc-leaf[aria-pressed="true"] {
+  color: #ffdf9c;
+  background: radial-gradient(ellipse at 50% 100%, #c4833659, transparent 72%);
+  box-shadow: inset 0 -2px #ffe5a6;
+}
+.vtc-mix-shelf .vtc-leaf:focus-visible { outline: 2px solid #ffe5a6; outline-offset: -2px; }
+.vtc-mix-shelf .fr-package { filter: drop-shadow(0 2px 2px #0703119e); }
+.vtc-mix-shelf .vtc-leaf[aria-pressed="true"] .fr-package {
+  transform: translateY(calc(-.5 * var(--u)));
+  filter: drop-shadow(0 5px 3px #040108cd);
+}
+.vtc-mix-shelf .vtc-leaf-tags { top: .55em; left: .1em; }
+.vtc-mix-shelf .vtc-leaf-grams { top: .55em; right: .1em; }
+
+.vtc-mix-controls .vtc-genres { background: linear-gradient(#44344740, transparent); }
+.vtc-mix-controls .vtc-mix-summary {
+  background: linear-gradient(#100b18b8, #100b1866);
+  border-radius: 0;
+  text-shadow: 0 1px 3px #080412;
+}
+.vtc-mix-target b:last-child { color: #ebd8bd; font-weight: 500; }
+.vtc-mix-controls .vtc-mix-list button:not(.vtc-base) {
+  background: #1e172a96;
+  border-radius: .46em;
+}
+.vtc-mix-controls .vtc-mix-list button[aria-pressed="true"]:not(.vtc-base) {
+  background: #342524;
+  border-color: #edbf79;
+}
+.vtc[data-step="mix"] .vtc-veil { opacity: .64; }
+.vtc[data-step="mix"] .vtc-scale-digits { color: #c1ffda; text-shadow: 0 0 .34em #50ff95; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-mix-shelf .fr-package { transition: transform .16s ease-out; }
+}

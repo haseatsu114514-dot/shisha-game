@@ -1,0 +1,67 @@
+/* 穴あけ。押す前はひし形、押している間は針先の輪、離すと二つの判定。 */
+.vtc-holes-pic[data-phase="punch"] .vtc-target rect {
+  fill: #ffcf67;
+  stroke: #371907;
+  stroke-width: 1.9;
+}
+.vtc-holes-pic[data-phase="punch"]:has(.vtc-needle.pressing) .vtc-target { opacity: .25; }
+.vtc-holes-pic .vtc-needle.pressing .vtc-press-track {
+  stroke-width: 5;
+  stroke-opacity: .85;
+}
+.vtc-holes-pic .vtc-press-arc { stroke-width: 2.8; }
+.vtc-holes-pic .vtc-press-arc.good {
+  stroke-width: 3.75;
+  stroke: #ffdd70;
+}
+.vtc-holes-pic .vtc-press-arc.good ~ .vtc-tip { stroke: #ffe69a; }
+.vtc-holes-pic .vtc-press-arc.over ~ .vtc-tip { stroke: #ff7258; }
+
+.vtc-holes-ctrl[data-phase="punch"] .vtc-judges {
+  border: none;
+  opacity: .8;
+}
+.vtc-holes-ctrl[data-phase="punch"] .vtc-judges[aria-busy="true"] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-holes-ctrl[data-phase="punch"] .vtc-judges[aria-busy="false"] {
+    animation: atelier-judge .5s ease-out;
+  }
+}
+@keyframes atelier-judge {
+  0%, 55% { opacity: 1; }
+  100% { opacity: .8; }
+}
+
+/* 開始前だけ。説明用の炭には本番の data-phase がない。
+   本番と同じ発光を一度見せ、説明を閉じれば即消える。 */
+.vtc[data-step="heat"]:has(.vtc-tut[data-target="coal"]:not([hidden])) .vtc-coal[data-i="0"]:not([data-phase]) .vtc-c-hot {
+  opacity: 1;
+  filter: brightness(1.82) saturate(.68) drop-shadow(0 0 .35em #ffdf79) drop-shadow(0 0 .9em #ff861e);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc[data-step="heat"]:has(.vtc-tut[data-target="coal"]:not([hidden])) .vtc-coal[data-i="0"]:not([data-phase]) .vtc-c-hot {
+    filter: none;
+    animation: atelier-ignite .5s ease-in, vtc-coal-flash .32s .5s ease-out forwards;
+  }
+}
+@keyframes atelier-ignite {
+  from { opacity: .18; }
+  to { opacity: 1; }
+}
+
+/* 雑念回避。開始後も利き手の変更は可能。精密中は指元と芯の輪を同じ色に。 */
+.vtc[data-step="dodge"]:has(.dodge-active) .vtc-dodge-layouts button[aria-pressed="true"] {
+  background: #312530;
+  color: #ffdfaa;
+  box-shadow: inset 0 0 0 1px #e6bb7f;
+}
+.vtc[data-step="dodge"] .dodge-active:has(.dodge-object) .vtc-dodge-dial { opacity: .16; }
+.vtc[data-step="dodge"] .dodge-precision[aria-pressed="true"] {
+  --ink: #89efda;
+  --enamel: #214f58;
+  box-shadow: 0 0 0 calc(.25 * var(--u)) var(--ink), 0 0 var(--u) #89efda77, var(--vt-pad-shadow);
+}
+.vtc-dodge-arena:has(.dodge-heart.shield) .vtc-dodge-status > div:last-child b {
+  color: #ffab97;
+  text-shadow: 0 0 .7em #ff603780;
+}

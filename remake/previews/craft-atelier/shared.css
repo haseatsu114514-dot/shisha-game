@@ -1,0 +1,66 @@
+/* 物の選択は点と輪郭、進める操作は明るい面。枠は手元の道具にだけ残す。 */
+.vtc:not([data-step="pull"]) .vtc-say {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: radial-gradient(ellipse closest-side at 50% 50%, #130b198c, transparent);
+  text-shadow: 0 2px 4px #060511, 0 0 6px #060511;
+}
+.vtc .vtc-coach.quiet .vtc-say { visibility: hidden; }
+.vtc .vtc-coach.quiet { pointer-events: none; }
+.vtc .vtc-coach.quiet img { pointer-events: auto; cursor: pointer; }
+.vtc .vtc-coach.quiet img:hover { filter: brightness(1.12); }
+:is(.vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled {
+  &::before { content: none; }
+  background: radial-gradient(ellipse at 44% 18%, #ffebbd, #f6c379 55%, #d49a50 80%);
+  box-shadow: inset 0 0 0 2px #ffe1af, inset 0 0 0 5px #ac733f,
+    inset 0 0 0 6px #fff4ca, inset 0 -8px 8px #813b1469, 0 4px #6e4224, 0 7px 12px #10081580;
+}
+:is(.vtc .vtc-pack-ok, .vtc .vtc-ht-ok, .vtc:has(.vtc-suction[data-out=""]) .vtc-w-ok):enabled .vtc-ok-t,
+.vtc:has(.vtc-suction[data-out=""]) .vtc-water-ctrl:has(.vtc-w-ok:enabled) .vtc-water-amount {
+  color: #301c14;
+  text-shadow: 0 1px #fff7cc;
+}
+.vt-gear-compare .vt-gear-stats span { color: #d2c8d9; }
+.vt-gear-compare .vt-gear-stats span.changed { color: #ffd18b; font-weight: 800; }
+
+/* 機材の比較。縦画面共通の段組みだけは本編と同じレイヤーで上書きする。 */
+@layer portrait-bench {
+  #stage[data-portrait-scene="equipment"] .bench:has(.vt-gear-compare) {
+    grid-template-rows: 0 0 1fr !important;
+    & .bench-right > .thermo { display: none !important; }
+    & .opt-grid { grid-template-columns: 1fr !important; }
+    & .opt-grid .opt {
+      display: grid !important;
+      grid-template-columns: 136px 1fr auto !important;
+      min-height: 152px !important;
+      background: linear-gradient(90deg, #17121cb0, #17121cde) !important;
+      border: 0 !important;
+      border-bottom: 1px solid #ac815e91 !important;
+      border-radius: 0 !important;
+    }
+    & .opt-grid .opt:is(:hover,:focus-visible) { background: #493222 !important; }
+    & .opt-grid .opt > .opt-badge {
+      position: static !important;
+      grid-area: 2 / 3 !important;
+      color: #ffda93 !important;
+      background: transparent !important;
+      font-size: 22px !important;
+    }
+  }
+}
+#stage[data-portrait-scene="equipment"] .bench:has(.vt-gear-compare) {
+  gap: 0;
+  & :is(.bench-top,.bench-left,.bench-hint) { display: none; }
+  & .bench-head { display: flex; align-items: center; justify-content: space-between; min-height: 74px; }
+  & .bench-title { font-size: 32px; }
+  & .bench-guide { position: static; }
+  & .vt-gear-compare { font-size: 24px; }
+  & .vt-gear-compare summary { padding: 12px 0; }
+  & .vt-gear-compare :is(p, .vt-gear-stats) { font-size: 22px; }
+  & .opt-grid .opt > b { grid-area: 1 / 2 / 2 / -1; font-size: 26px; }
+  & .opt-grid .opt > .equipment-family { grid-area: 2 / 2; justify-self: start; font-size: 21px; }
+  & .opt-grid .opt > .opt-art { grid-column: 1; justify-self: center; transform: scale(1.25); }
+}
