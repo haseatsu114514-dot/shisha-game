@@ -8,6 +8,10 @@ import { baseURL, suite } from "./support.mjs";
 await suite("resume-loading-a01", async check => {
   await check("save-data-new-game-stall-keeps-title-until-a-fresh-tap", async page => {
     await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
+    const laterScripts = [];
+    page.on("request", request => {
+      if (/\/dialogue\/(cinema|venue_arrivals|tournament_craft)\.json(?:\?|$)/.test(request.url())) laterScripts.push(request.url());
+    });
     let firstRequest;
     await page.route("**/js/chapters/ch1.js", route => { firstRequest = route; });
     await page.reload();
@@ -34,6 +38,7 @@ await suite("resume-loading-a01", async check => {
     await start.tap();
     await page.waitForFunction(() => document.body.classList.contains("vn-open"));
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")).day), 1);
+    assert.deepEqual(laterScripts, [], "省データのタイトル・第1章冒頭で別の施設や大会の台本を読まない");
   }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

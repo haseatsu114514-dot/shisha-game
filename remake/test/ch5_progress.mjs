@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newState } from "../js/core/state.js";
+import { composeTenYearsLines } from "../js/scenes/ten-years-lines.js";
+import { affinityLevel, AFFINITY_RANK_PTS } from "../js/core/stats.js";
+import { enterEphemeralState, newState } from "../js/core/state.js";
 import { selectStoryEnding } from "../js/core/story-routes.js";
 import { chapterDay, relationshipElapsedDay } from "../js/core/chapter-clock.js";
 import { invitationVisitSpot, visitReminderSpot } from "../js/daily/invitations.js";
@@ -77,6 +79,46 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
     CH5_SCENE_BG.epilogue_samechan], ["bg_fookah_showroom", "bg_mukai_shop_day", "bg_home_night", "bg_shishark"]);
 }
+// 十年後（#5629）。締めくくり未読でも♥5なら表示。単独交際の追記だけを区別する。
+{
+  const dialogues = Object.fromEntries(files.ending.map(row => [row.dialogue_id, row]));
+  const { lines, branches } = dialogues.ending_ten_years;
+  const ids = ["kumicho", "kuraudo", "ayatori", "steve", "volk", "da_silva", "master_hookah", "sheikh"];
+  assert.deepEqual(Object.keys(branches), ids);
+  const at = lines.findIndex(line => line.cue === "sweets");
+  const save = newState();
+  const restore = enterEphemeralState(save);
+  const read = extras => composeTenYearsLines(lines, extras, dialogues, affinityLevel);
+  try {
+    const max = AFFINITY_RANK_PTS[5];
+    for (const id of ids) {
+      const part = branches[id];
+      assert.equal(part.length, 4);
+      assert(part[0].cue && part.every(line => line.text && !line.face));
+      save.affinity[id] = max - 1;
+      assert.equal(read(), lines);
+      save.affinity[id] = max;
+      assert.deepEqual(read(), [...lines.slice(0, at), ...part, ...lines.slice(at)], id);
+      delete save.affinity[id];
+    }
+    const heroines = ["rio", "ageha", "samechan", "hiyori", "mashiro", "noor"];
+    for (const id of [...ids, ...heroines, "sumi", "adam", "naru", "minto", "tsumugi"]) save.affinity[id] = max;
+    const episodes = heroines.flatMap(id => dialogues["ending_ten_years_" + id].lines);
+    const all = [...lines.slice(0, at), ...episodes, ...ids.flatMap(id => branches[id]), ...lines.slice(at)];
+    assert.deepEqual(read(), all, "全員♥5、共通の5人は一度だけ");
+    save.lovers = ["rio"];
+    delete save.affinity.rio;
+    assert.deepEqual(read({ episode: dialogues.ending_ten_years_rio.lines }), all, "単独交際と♥5の重複なし");
+    save.lovers = ["minto"];
+    save.affinity.rio = max;
+    const extra = dialogues.ending_ten_years_minto_extra.lines;
+    assert.deepEqual(read({ afterCue: { mint: extra } }), [...all.slice(0, at), ...extra, ...all.slice(at)]);
+    assert.deepEqual(read(), all, "再読で追加行が残らない");
+  } finally {
+    restore();
+  }
+}
+
 files.ch1_sumi = readData("dialogue/ch1_sumi").dialogues;
 const connected = [];
 for (const [file, ids] of Object.entries(CH5_SCENE_FILES)) {
@@ -934,12 +976,13 @@ for (const scenes of [
   assert.deepEqual(endingLines("ending_salaryman_name").filter(([speaker]) => speaker).slice(0, 5).map(([, text]) => text), [
     "ダブルアップルにミント少し、ですね", "……今日の、[pause]良かったよ", "……笑いました？",
     "……表です。表克己。いつも、ありがとうございます", "ありがとうございます……また明日"]);
-  // 名乗りの後はトロフィー。つむぎのノートの猫を読んだ保存だけ、その後に『表さん』を書き足す一行（2026-11-24 添削 N9）
+  // 名乗りの後はトロフィー。つむぎのノートの似顔を読んだ保存だけ、その後に『表さん』を書き足す一行（2026-11-24 添削 N9）
   {
     const name = files.ending.find(row => row.dialogue_id === "ending_salaryman_name");
     const trophy = name.lines.findIndex(line => line.text === "客が帰ったあと、カウンターのいちばん古いトロフィーを拭いた。");
     assert(trophy > 0, "The trophy line stays");
-    // ノートの猫は、つむぎ目線の新人編では初日（ch5_tsumugi_first_day）、旧来の並びでは自由場面の開店前の練習（#4253）
+    // ノートの似顔は、つむぎ目線の新人編では初日（ch5_tsumugi_first_day）、旧来の並びでは自由場面の開店前の練習（#4253）。
+    // 2026-12-19 TSG58 で猫から似顔に替えた（葉っぱ耳の猫は出さない・TSG15）
     const [first, tail] = name.lines.slice(trophy + 1, trophy + 3);
     assert.deepEqual([first.type, first.condition_type, first.dialogue, first.next_true],
       ["condition", "story_seen", "ch5_tsumugi_first_day", "omote_note"]);
@@ -948,7 +991,7 @@ for (const scenes of [
     assert.match(name.branches.omote_note.find(line => line.type !== "sfx").text, /『表さん』/);
     for (const id of ["ch5_tsumugi_first_day", "ch5_tsumugi_little_notes"])
       assert(files.ch5_main.find(row => row.dialogue_id === id).lines
-        .some(line => line.text?.includes("ネクタイを締めていた")), `The necktie cat is in Tsumugi's notebook scene: ${id}`);
+        .some(line => line.text?.includes("ネクタイを締めていた")), `The necktie portrait is in Tsumugi's notebook scene: ${id}`);
     // 終幕の最後（2026-11-27 オーナー「バトンが渡るとこにエモさ」）: 第1章の戸締まりの夜（ch1_sumi_closing）を、はじめ→つむぎで写す。
     // スミさんが数え直す（マスター・スミ・ひより・はじめ・つむぎ）。ひよりに会っていない保存では、はじめが聞き返す。最後は入口の灯り。
     const closing = files.ch1_sumi.find(row => row.dialogue_id === "ch1_sumi_closing").lines.map(line => line.text);
@@ -1011,20 +1054,52 @@ for (const scenes of [
   for (const id of ["ch5_tsumugi_first_day", "ch5_tsumugi_cough", "ch5_tsumugi_look_first"]) assert(colorLines(id) >= 1, id);
   assert(!third.slice(swap).some(line => /色/.test(line.text || "")), "No smoke colors in Hajime's eyes");
   assert.equal(colorLines("ch5_shop_hands"), 0);
-  // 教わった手つきを名前と一緒に渡す（2026-11-27 オーナー）。どの保存でも会っている大会の相手だけを名指しし、つむぎは猫を描く
+  // 教わった手つきを名前と一緒に渡す（2026-11-27 オーナー）。どの保存でも会っている大会の相手だけを名指しし、
+  // つむぎはその人の手を描く（2026-12-19 TSG58 で猫から手に替えた。六つとも、はじめに渡った手）
   const lessons = scene("ch5_tsumugi_lessons").lines.map(line => line.text || "");
   for (const name of ["なる", "スティーブ", "ヴォルク", "洞吹", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
   assert(lessons.includes("（……全部、はじめさんなのに）"));
+  assert(lessons.includes("描き終えたページを見た。手が、六つ並んでいる。"));
+  // 第5章のつむぎの場面に、猫の落書きと葉っぱ耳の猫を残さない（TSG15・TSG58）。旧来の並びの自由場面・送り出し・終幕の黒板も同じ
+  {
+    const shops = readData("dialogue/ch5_shops").dialogues;
+    const rows = [...CH5_PROLOGUE.map(entry => scene(entry.id)), scene("ch5_match_day_arrival"),
+      ...["serving", "makes_for_hajime", "busy_night", "little_notes", "counsel", "menu_board"].map(id => scene(`ch5_tsumugi_${id}`)),
+      shops.find(row => row.dialogue_id === "ch5_tsumugi_oshi"),
+      ...["ending_salaryman_name", "epilogue_tsumugi"].map(id => files.ending.find(row => row.dialogue_id === id))];
+    for (const row of rows) {
+      for (const line of [...row.lines, ...Object.values(row.branches || {}).flat()]) {
+        assert(!/葉っぱの耳|葉の耳/.test(line.text || ""), `${row.dialogue_id}: ${line.text}`);
+        if (row.dialogue_id.startsWith("ch5_") && row.dialogue_id !== "ch5_tsumugi_oshi") assert(!/猫/.test(line.text || ""), `${row.dialogue_id}: ${line.text}`);
+      }
+      for (const choice of row.lines.filter(line => line.type === "choice"))
+        assert(![choice.prompt, ...choice.choices.map(option => option.text)].some(text => /猫/.test(text || "")), row.dialogue_id);
+    }
+  }
+  // 在学中のバイト（TSG34）: 面接で、大学へは最低限通い、授業のない日にシフトを入れる。課題「光」は講評展示で出し直せる
+  const asked = scene("ch5_tsumugi_interview").lines.map(line => line.text);
+  for (const text of ["……行ってます。最低限、ですけど。シフトは、授業のない日に", "課題は、……講評展示で、もう一回出せるんです。光の"])
+    assert(asked.includes(text), text);
   // 満席の夜の三番と五番はプレイヤーが選ぶ。どちらも失敗にしない（両方の分岐に戻り先の台詞がある）。
   const house = scene("ch5_tsumugi_full_house");
   const choice = house.lines.find(line => line.type === "choice");
   assert.deepEqual(choice.choices.map(option => option.next), ["five_first", "three_first"]);
   for (const key of ["five_first", "three_first"]) assert(house.branches[key].length >= 2, key);
   assert.equal(house.lines.at(-1).text, "声は、裏返らなかった。");
-  // 翌朝の黒板の縦スチル（#4647）は、すぐ次の場面の「はじめに一台」と引き継ぎノートのスチルに続くので外した（2026-12-19 オーナー・SCT01）。黒板の文は残す。
-  assert(!house.lines.some(line => line.type === "show_cg" || line.type === "hide_cg"), "no still on the chalkboard morning");
-  const boardAt = house.lines.findIndex(line => line.text?.startsWith("窓辺で眠る"));
-  assert(boardAt > 0 && house.lines.slice(boardAt).some(line => line.text?.includes("人だかり")), "chalkboard line, then the crowd");
+  // 課題のやり直し（TSG36・TSG58）: 閉店後、炭場のはじめの手と赤い炭を一枚だけ描いて止める（第1章の何十枚からの変化）。
+  // その後で黒板の相談。翌朝の黒板は灯りの点いた夜のカウンター（明るいところから描く）
+  const houseText = house.lines.map(line => line.text);
+  const one = houseText.indexOf("（……一枚で、足りてる）");
+  assert(one > 0 && one < houseText.indexOf("……はじめさん。相談が、あります"), "One drawing before the blackboard talk");
+  assert(houseText.includes("描いたのは、夜のカウンター。灯りが一つと、煙の上がる台。"));
+  // #4647 の黒板Bの縦スチル（葉っぱ耳の猫）は、すぐ近くに別のスチルがあるので画像ごと外した（2026-12-19 オーナー「はっきり削れるやつは消して」・SCT01）。黒板の文は残す。
+  assert(!house.lines.some(line => line.type === "show_cg" || line.type === "hide_cg"), "No still on the chalkboard morning");
+  // 三人目の冒頭（つむぎ目線）: 前の日の黒板を消せた朝と、講評展示の一行。「足りない」（第1章）→「ない」（第3章）→「ある」
+  const thirdText = third.map(line => line.text);
+  const shown = thirdText.indexOf("「光が、あるね」");
+  assert(shown > thirdText.indexOf("端から、ゆっくり消した。手は、止まらなかった。") && shown < thirdText.indexOf("はじめさんの、休みの日。昼のtonariは、私の番だった。"),
+    "The critique comes after the board is wiped and before Hajime arrives");
+  assert(shown < swap, "Only Tsumugi knows the critique");
   // はじめの呼び方は「つむぎちゃん」のまま（2026-11-27 オーナー）。第5章の話し言葉に呼び捨てを残さない。
   for (const row of files.ch5_main) {
     for (const line of [...row.lines, ...Object.values(row.branches || {}).flat()]) {

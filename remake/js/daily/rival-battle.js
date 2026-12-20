@@ -1,15 +1,18 @@
 // ライバルとの1対1のシーシャバトルの本体（Issue #5239）。地図のVSの入口（daily/battle-trial.js）から呼ばれる。
-// 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 自分の点と相手の基準点を比べる。
+// 形は第1章DAY7のなる戦（chapters/naru-match.js）と同じ: VS演出 → 実制作 → 常連3人による投票。第1章の本編勝負の採点は変えない。
 // 勝敗の扱いはオーナー決定（#5239）:
 // - 勝つと経験値をそこそこもらい、state.flags._battle_wins に記録する（心得の盤のライバルマスの解放）。
 //   あわせて、その章ではその相手に再挑戦できない（_battle_chapter_wins。第5章だけは消費せず何度でも挑める）。
-// - 負け・引分は記録も消費もなし。軽いノリで、また挑める。
+// - 同票は決選で決着。負けは記録も消費もなく、また挑める。
 // - 第5章では「練習」「リハーサル」の言い回しを使わない。
 // 日・体力・お金・素材は変えない（なる戦と同じく、制作は素材を消費しない形で回す）。
 import { state, save } from "../core/state.js";
-import { realName } from "../core/data.js";
+import { DB, faceIconUrl, realName } from "../core/data.js";
 import { gainExp } from "../core/growth.js";
+import { growthLesson, precisionBonuses } from "../core/growth-effects.js";
+import { castRivalBallots } from "./rival-ballot.js";
 import { computeShisha } from "../craft/score.js";
+import { isRainbowTemperature, nearRainbowSide, temperatureBands } from "../craft/temperature-model.js";
 import { NARU_MATCH_BASELINE, NARU_MATCH_DRAW_MARGIN } from "../chapters/naru-match.js";
 
 // 相手の基準点（レベル5の頃の目安）。なるは本編の一台勝負の基準点そのまま。
@@ -41,9 +44,8 @@ export function judgeRivalBattle(cs, shisha, who, s = state) {
   if (baseline == null) return null;
   if (!cs || cs.failed) return { result: "lose", score: 0, baseline, failed: true };
   const score = Math.round(avg(cs.holes?.score, cs.heat?.score, shisha?.craftQuality, cs.careHistory?.[0]?.score, cs.careHistory?.[1]?.score));
-  const diff = score - baseline;
-  const result = diff >= NARU_MATCH_DRAW_MARGIN ? "win" : diff <= -NARU_MATCH_DRAW_MARGIN ? "lose" : "draw";
-  return { result, score, baseline, failed: false };
+  const vote = castRivalBallots({ who, cs, shisha, score, baseline, margin: NARU_MATCH_DRAW_MARGIN, state: s });
+  return { ...vote, score, baseline, failed: false };
 }
 
 /** 勝利の記録。盤の解放（_battle_wins）と、その章の枠（_battle_chapter_wins）。どちらも周回でリセットされる個人フラグ。 */
@@ -53,6 +55,56 @@ export function recordBattleWin(s, who) {
   (s.flags._battle_wins ||= {})[who] = true;
   (s.flags._battle_chapter_wins ||= {})[who] = s.chapter || 1;
   return true;
+}
+
+// 一台勝負だけの掛け声。配合の確定時と最初の提供時に一言ずつ。次の工程を止めず、記録にも残さない。
+const ASIDES = {
+  naru: { mix: name => `${name}か。どう出す？`, pull: band => `おお、${band}で止めやがった！` },
+  adam: { mix: name => `${name}か。香りが楽しみだ`, pull: band => `ほう、${band}で出すか！` },
+  minto: { mix: name => `${name}だ！ 一口ちょうだい？`, pull: band => `えっ、もう${band}？ ずるーい！` },
+  ageha: { mix: name => `${name}、うちも気になる！`, pull: band => `わあ、${band}！ 今の見たよ！` },
+  kumicho: { mix: name => `${name}とは、粋だねえ`, pull: band => `お見事！ ${band}にぴたりだ` },
+  kuraudo: { mix: name => `……${name}。どんな音になる？`, pull: band => `……おっ。${band}で決めたな` },
+  ayatori: { mix: name => `${name}だね。書いておこう`, pull: band => `${band}だ。今の何口目？` },
+  steve: { mix: name => `ヘイ、${name}で来たか！`, pull: band => `ワオ！ ${band}で決めたな！` },
+  volk: { mix: name => `${name}か。何分蒸らす？`, pull: band => `……${band}か。正確だな` },
+  sheikh: { mix: name => `${name}か。隣まで香るよ`, pull: band => `おお、${band}だ。私にも一口` },
+  master_hookah: { mix: name => `${name}を選んだか。いいね`, pull: band => `ほう、${band}だ。腕がいいね` },
+  dr_charcoal: { mix: name => `${name}か。炭はどうする？`, pull: band => `おお、${band}だ！ 炭を見せてくれ` },
+};
+
+export function rivalBattleAside(who, step, cs, s = state) {
+  if (!Object.hasOwn(ASIDES, who) || !cs || cs.failed || cs.cancelled) return "";
+  const voice = ASIDES[who];
+  if (step === "mix") {
+    const leaves = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
+    if (!leaves.length) return "";
+    const [main] = leaves.sort((a, b) => b[1] - a[1])[0];
+    const leaf = DB.flavorById[main];
+    const name = (leaf?.short_name || leaf?.name)?.split(" ").pop();
+    if (!name) return "";
+    if (who === "adam" && leaves.length === 1 && cs.singleStyle && growthLesson(s, "M-S2")) return `${name}一つか。単体の美学だな`;
+    return voice.mix(name);
+  }
+  if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
+  // 習得しただけでは触れない。今回の制作で技が出たときは教えた本人が先に気付く。
+  // なるの「配合の勘」は家と大会での発見専用。一台勝負では通常の金・虹に反応する。
+  if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅蓮だ";
+  if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
+  if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";
+  // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
+  const bands = temperatureBands(cs);
+  if (isRainbowTemperature(cs.pull.temp, bands)) return voice.pull("虹");
+  if (nearRainbowSide(cs.pull.temp, bands)) return voice.pull("金");
+  return "";
+}
+
+// 確定後の一言は、次の選択画面でスミさんと同じ欄に出す。対戦中の一台だけに渡す。
+export function rivalBattleCoach(who, step, cs, s = state) {
+  const text = rivalBattleAside(who, step, cs, s);
+  if (!text) return null;
+  const face = faceIconUrl(who, s, { style: "new" });
+  return face ? { step: step === "mix" ? "pack" : "care", face, name: realName(who), text } : null;
 }
 
 // 勝敗のあとの短い場面。声は約束の場面（data/dialogue/ch1_bonds.json の battle_promise_*）に合わせる。
@@ -126,6 +178,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   try {
     cs = await runFullPractice({ kind: "rival_battle", orderId: `rival_${who}`,
       note: chapter >= 5 ? `${realName(who)}との一台勝負` : `${realName(who)}との一台勝負（練習試合）`,
+      onStep: (step, craft) => { craft.rivalAside = rivalBattleCoach(who, step, craft, owner); },
       isCurrent: () => { if (!current()) throw new DOMException("Rival battle interrupted", "AbortError"); return true; } });
   } catch (error) {
     if (error?.name === "AbortError") return null;
@@ -142,8 +195,23 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null } = {}) 
   save();
   await playDuelResult(who, match, current);
   if (!current()) return null;
+  // 先に #5603 のルーレットで発表し、勝者が分かる票の内訳はそのあとで見せる。
+  if (match.ballots) {
+    try {
+      const { showRivalBallots } = await import("./rival-vote-show.js");
+      if (!current() || !await showRivalBallots(who, match, { bg, isCurrent: current })) return null;
+    } catch (error) {
+      console.warn("常連の投票演出を省略しました", error);
+    }
+  }
+  if (!current()) return null;
   const lines = rivalBattleResultLines(who, match.result);
-  lines.push({ text: `はじめ ${match.score}点 ／ ${realName(who)} ${match.baseline}点${earned > 0 ? "　経験値＋" + earned : ""}` });
+  if (match.counts) {
+    const { hajime, rival, abstain } = match.counts;
+    lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });
+    if (match.runoff) lines.push({ text: `決選ルーレットで、${match.result === "win" ? "はじめ" : realName(who)}の勝ち。` });
+  }
+  if (earned > 0) lines.push({ text: `経験値＋${earned}` });
   if (lines.length && current()) {
     const { play } = await import("../vn/engine.js");
     await play({ dialogue_id: `rival_battle_result_${who}`, lines, branches: {} }, { bg });

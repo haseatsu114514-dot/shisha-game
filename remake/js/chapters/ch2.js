@@ -5,6 +5,7 @@ import { DB, bgUrl } from "../core/data.js";
 import { el, yen } from "../core/util.js";
 import { createChapterActions } from "../core/chapter-actions.js";
 import { chapterRetryAction } from "../core/chapter-recovery.js";
+import { bindDestinations, portraitOnly } from "../core/portrait-mode.js";
 import { storeLogo } from "../core/store-logos.js";
 import { state, config, save, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { chapterDay } from "../core/chapter-clock.js";
@@ -327,7 +328,14 @@ function renderMap() {
     !chapterTwoDeliveriesDone(state) ? `配達あと${DELIVERY_STOPS.length - delivered}件` : "",
     !visited.has("c_station") ? "会場未確認" : "",
   ].filter(Boolean).join("・");
-  const info = el("aside.map-info", { "aria-live": "polite" });
+  const owner = session;
+  const destinations = portraitOnly() ? new Map() : null;
+  const panel = destinations ? { actions: [], guide: "", unlock: "", hud: {
+    day: chapterDay(state), money: yen(state.money).replace(/円$/, ""),
+    lime: () => actions.perform(owner, openLimeFromMap),
+    menu: () => actions.perform(owner, openMapMenu),
+  } } : null;
+  const info = destinations ? null : el("aside.map-info", { "aria-live": "polite" });
   let selected = null;
   const pins = [];
   const outingStops = knownCityOutings(state).map(spot => ({ ...spot, name: spot.label, outing: true }));
@@ -364,6 +372,11 @@ function renderMap() {
     selected = stop;
     if (ROOMS[stop.id]) void imageReady(ROOMS[stop.id], 15000);
     if (stop.id === "station" && canReturn) void imageReady(MAP.night, 15000);
+    if (panel) {
+      root.dataset.selectedSpot = pin.id;
+      panel.actions = [];
+      return;
+    }
     for (const other of pins) { other.classList.toggle("sel", other === pin); other.setAttribute("aria-pressed", String(other === pin)); }
     const pending = deliveryPending(state, stop.id);
     const isStation = stop.id === "station";
@@ -384,7 +397,7 @@ function renderMap() {
     const blocked = isStation && !canReturn || isHall && hallUnavailable;
     const isDeliveryShop = !!ROOMS[stop.id];
     const spotId = isDeliveryShop ? (stop.shopId || `ch2_${stop.id}`) : isHall ? CITY_HALL.id : stop.id;
-    const logo = isStation || isHall ? null : storeLogo(spotId, { width: 82, height: 46 });
+    const logo = isStation || isHall ? null : storeLogo(spotId, { width: 82, height: 46, mapPin: !!destinations });
     const hallIcon = isHall ? createFacilityIcon(CITY_HALL.facilityIcon, { decorative: true }) : null;
     const category = {
       station: "travel", c_station: "venue", ch2_shop: "shop", ch2_c_station: "shisha",
@@ -392,6 +405,25 @@ function renderMap() {
     }[stop.id] || "shisha";
     const pending = deliveryPending(state, stop.id);
     const objective = pending ? "配達先" : isHall && !visited.has(stop.id) ? "会場未確認" : "";
+    const status = blocked ? (isHall ? CITY_HALL.unavailable : remaining)
+      : pending ? "配達先" : done ? "お届け済み" : visited.has(stop.id) ? "確認済み" : stop.outing ? "教えてもらった場所" : "";
+    const note = blocked ? status : objective;
+    const speech = note ? `${stop.name}・${note}` : stop.name;
+    if (destinations) {
+      const pin = {
+        id: spotId, name: stop.name, category, status, speech, summary: stop.dayOneDesc || "",
+        objective, objectiveOrder: objective ? (pending ? 1 : 2) : Infinity,
+        x: stop.x, y: stop.y, guide: stop.id === nextStop, off: blocked, people: [],
+        storeSign: !!logo, artwork: hallIcon || logo, badge: objective ? "!" : "",
+        activate: () => {
+          if (!current(owner) || owner.busy || !root.isConnected || root.classList.contains("done")) return;
+          if (selected === stop && !blocked) go(stop);
+          else select(stop, pin);
+        },
+      };
+      destinations.set(spotId, pin);
+      continue;
+    }
     const pin = el(`button.spot-pin.${isStation ? "pin-station" : "pin-store"}${logo ? ".branded" : ""}`, { type: "button", style: { left: `${stop.x}%`, top: `${stop.y}%` },
       dataset: {
         test: test(isStation ? "station" : `pin-${stop.id}`),
@@ -399,7 +431,7 @@ function renderMap() {
         ...(stop.dayOneDesc ? { summary: stop.dayOneDesc } : {}),
         ...(objective ? { objective, objectiveOrder: pending ? 1 : 2 } : {}),
       },
-      "aria-pressed": "false", "aria-label": objective ? `${stop.name}・${objective}` : stop.name,
+      "aria-pressed": "false", "aria-label": speech,
       onclick: () => selected === stop && !blocked ? go(stop) : select(stop, pin) }, [
       el("div.pin-visual", [el("div.shield", [
         objective ? el("i.evt-badge", { text: "!", "aria-label": objective }) : null,
@@ -408,28 +440,33 @@ function renderMap() {
           : hallIcon || logo || el("span", { text: stop.glyph || "", "aria-hidden": "true" })]),
       ])]),
       el("span.sub-label", { text: stop.name }),
-      el("small.pin-status", { text: pending ? "配達先" : done ? "お届け済み" : visited.has(stop.id) ? "確認済み" : stop.outing ? "教えてもらった場所" : "" }),
+      el("small.pin-status", { text: status }),
     ]);
     if (stop.id === nextStop) pin.classList.add("guide");
-    if (blocked) {
-      pin.classList.add("off");
-      const reason = isHall ? CITY_HALL.unavailable : remaining;
-      pin.setAttribute("aria-label", `${stop.name}・${reason}`);
-      pin.querySelector(".pin-status").textContent = reason;
-    }
+    if (blocked) pin.classList.add("off");
     pins.push(pin);
   }
-  info.append(el("h2.mi-banner", { text: "配達しながら、街を知ろう" }),
-    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを届けて、会場を下見しよう。回る順番は自由で、配達・下見は代金も行動も使いません。行き先を選ぼう。" : "会場の確認と、新しい店へのご挨拶。行き先を選ぼう。" }));
-  if (!deliveries) info.append(button("スミさんの配達メモ", "delivery-offer", async () => {
+  const deliveryOffer = async () => {
     if (!await scene("remake_ch2_delivery_offer", MAP.day)) return;
     acceptChapterTwoDeliveries(state); save();
     if (await mapBackground()) renderMap();
-  }));
-  const root = el("main.map.ch2-shell.ch2-map.ch2-map-main", { class: session.mapAvailable ? "" : "is-map-missing", dataset: { test: test("map"), region: "widehanga", phase: session.mapAvailable ? "ready" : "unavailable" } }, [
+  };
+  const root = el("main.map.ch2-shell.ch2-map.ch2-map-main", { class: session.mapAvailable ? "" : "is-map-missing", dataset: { test: test("map"), region: "widehanga", phase: session.mapAvailable ? "ready" : "unavailable" } });
+  if (panel) {
+    if (!deliveries) panel.actions.push({ label: "スミさんの配達メモ", run: () => actions.perform(owner, deliveryOffer) });
+    bindDestinations(root, destinations, panel);
+    layers.hud.replaceChildren();
+    showScreen("map", root);
+    showHud(true);
+    return;
+  }
+  info.append(el("h2.mi-banner", { text: "配達しながら、街を知ろう" }),
+    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを届けて、会場を下見しよう。回る順番は自由で、配達・下見は代金も行動も使いません。行き先を選ぼう。" : "会場の確認と、新しい店へのご挨拶。行き先を選ぼう。" }));
+  if (!deliveries) info.append(button("スミさんの配達メモ", "delivery-offer", deliveryOffer));
+  root.append(
     el("div.map-pins", { "aria-label": `${CH2_CITY_NAME}の行き先` }, pins), info,
     el("aside.map-notice.ch2-route-note", [el("strong", { text: "進み具合" }), el("span", { text: progressText(), dataset: { test: test("route-progress") } })]),
-  ]);
+  );
   if (!session.mapAvailable) root.append(el("div.map-notice.ch2-map-warning", { role: "status" }, [el("span", { text: "地図の絵を読み込めませんでした。行き先は選べます。" }), button("再読み込み", "retry-map", async () => { if (await mapBackground()) renderMap(); })]));
   showScreen("map", root);
   focus(nextStop === "station" ? "station" : `pin-${nextStop}`);

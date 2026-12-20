@@ -4,14 +4,14 @@
 // 流れ（骨格）:
 //   prologue   : つむぎ目線の新人編（面接→…→三人目で視点がはじめに戻る）→ 店の手 → 挑戦状 → 自由行動へ（#4253）。
 //                並びは ch5-prologue.js。prologueRoute の無い旧保存は、旧来の 橋渡し → 帰郷 のまま
-//   free       : tonari の自由場面 →「博士に連絡する」で日程の場面へ。連絡は閉店後の練習と試作を終えてから（chapterFiveCallOpen・
-//                2026-11-20 オーナー）。その後は期限なしで、好きな日に決められる
+//   free       : tonari の自由場面 →「博士に連絡する」か博士の研究所で日程の場面へ。連絡は閉店後の練習と試作を終えてから（chapterFiveCallOpen・
+//                2026-11-20 オーナー）。その後は好きな日に決められるが、章内日90日目が博士の期限で、その朝に強制で勝負になる（#5525）
 //     prep     : 「閉店後の練習」のあと、試作→スミさんの返答→再調整の選択（#1666。結果は試合と後日談に返る）
 //     trial    : prep を終えた夜の tonari で、任意で一度だけ本物の一台を作ってスミさんに吸ってもらう
 //                （#2020 F・ch5-sumi-trial.js。進行は止めない。講評は二杯目の前の試作の返りの後に一行で返る）
 //     decide   : 日程が決まる → scheduled へ（自由行動の日は挟まない。Q15）
 //     defer    : ch5_timeout を読んで free に戻る（日程は未定のまま）
-//   scheduled  : 「会場へ行く」の確認でだけ試合へ。取り消しは ch5_timeout を読んで free へ戻る
+//   scheduled  : 予約済みなら「会場へ行く」を確認。未予約で期限を迎えた朝は電話を読んで試合へ
 //   match      : 会場入り → 一杯目 → 二杯目の前 → 二本目の制作（recordChapterFiveSecondCup）
 //                → 観客の挙手の合計で勝敗 →（勝ち）余韻／（負け・同数）そのまま後日談へ
 //   aftermath  : 勝負のあと・前半（勝敗で台本が分かれる＋千翠への返事）→ 後半（検品札〜一緒に作る一台）→ tonari へ戻る
@@ -21,6 +21,7 @@
 //
 // 会場のSMOKE LABと客席は ch5_main.json。二杯目の前の振り返りは会話エンジンが既読の交流から選ぶ。
 // 打ち上げで修羅場を読んだ場合、スタッフロール後は話し直しだけが続く（PTY04）。
+import { CHAPTER_FIVE_DEADLINE_DAY } from "../core/chapter-clock.js";
 import { selectPostEndingConflict } from "../core/story-routes.js";
 import { captureChapterStart, ChapterSaveError } from "../core/chapter-save.js";
 import { STORY_BGM } from "../core/story-audio.js";
@@ -71,6 +72,9 @@ export const CH5_SCENE_BG = Object.freeze({
   ...Object.fromEntries(SUMI_TRIAL_IDS.map(id => [id, id.includes("_recall_") ? "bg_tournament_stage" : "bg_tonari_inside_night"])),
   ch5_schedule_contact: "bg_tonari_inside_night",    // 仮置き bg（閉店後の場面）
   ch5_timeout: "bg_tonari_inside_night",             // 仮置き bg
+  ch5_lab_intro: "bg_doctor_lab",                    // #5525 博士の研究所（柚ヶ谷のはずれ）
+  ch5_lab_challenge: "bg_shisha9000",                // #5525 研究所から挑む（9000と向き合う）
+  ch5_deadline: "bg_shisha9000",                     // #5525 90日目の強制の勝負
   ch5_match_day_arrival: "bg_tonari_inside_day",      // 台本の会場到着まで休業日の tonari・昼
   ch5_copy_first_cup: TOURNAMENT_VENUE_BG[5],
   ch5_relationship_before_second_cup: TOURNAMENT_VENUE_BG[5],
@@ -206,7 +210,7 @@ export const CH5_MASHIRO_LOVER_ECHO = Object.freeze({
 // 直すか、そのまま手に覚えさせるかを選ぶ。選んだ内容は二杯目の前と帰店後の会話に返る。
 // Q11 仮判断（2026-11-24）: 試作を記録するときに体力だけを一度使う。再調整もこの試作に含める。
 export const CH5_PREP_TRIAL_STAMINA = 10;
-export const CH5_PREP_TRIAL_STAMINA_NOTE = `体力が足りないため、試作できない（体力${CH5_PREP_TRIAL_STAMINA}が必要）。`;
+export const CH5_PREP_TRIAL_STAMINA_NOTE = "体力が足りないため、試作できない。";
 const PREP_PRACTICE = "ch5_free_tonari_practice";
 export const CH5_PREP_TRIALS = Object.freeze([
   { id: "heat", label: "炭を一つ減らして、温度を抑える", point: "柔らかいが、最初の三口が薄い。", adjust: "蒸らしを足して、もう一台" },
@@ -300,6 +304,7 @@ export const CH5_SCENE_FILES = Object.freeze({
     chapterFivePrepScene("keep"), ...PREP_ECHO_IDS, ...SUMI_TRIAL_IDS,
     ...Object.values(CH5_MASHIRO_LOVER_ECHO),
     "ch5_schedule_contact", "ch5_timeout",
+    "ch5_lab_intro", "ch5_lab_challenge", "ch5_deadline",
     ...Object.values(CH5_MATCH_SCENES),
     ...CH5_AFTERMATH.map(scene => scene.id),
     ...Object.values(CH5_AFTER_MATCH_OPENINGS), CH5_AFTER_MATCH_TAIL,
@@ -471,17 +476,40 @@ export function chapterFivePrepPending(value) {
  * 博士に連絡できる（勝負の日を決められる）自由行動か。2026-11-20 オーナー「好きなタイミングで準備できたら挑める。
  * ある程度ストーリーが進んだら、ゆっくり準備してもいい」: tonari の「閉店後の練習」と試作（試す→スミさんの返答→
  * 直すか、このまま覚えるか）を終えてから。試作の結果は勝負の二杯目に返るので、ここを準備の区切りにする。
- * 期限は置かない（日常ループの untilDay は日を決めるまで Infinity のまま）。読むだけで保存は変えない。
+ * 期限は章内日90日目（#5525）。日を決めるまで日常ループの untilDay は期限の日で、90日目の朝に強制で勝負になる。
+ * 読むだけで保存は変えない。
  */
 export function chapterFiveCallOpen(value) {
   if (value?.chapter !== 5) return false;
   let progress;
   try { progress = chapterFiveProgress(value); } catch { return false; } // 地図を出すだけの判定なので、読めない保存では止めない
-  return progress.part === "free" && progress.read[PREP_PRACTICE] === true
+  return progress.part === "free" && !chapterFiveDeadlineReached(value) && progress.read[PREP_PRACTICE] === true
     && !!progress.prep && progress.prep.adjusted !== null;
 }
+/** 博士の期限（勝負の最終日）の通算日。第5章の開始日から CHAPTER_FIVE_DEADLINE_DAY 日目。開始日が読めなければ null。 */
+export function chapterFiveDeadlineDay(value) {
+  const startDay = value?.flags?._ch5?.startDay;
+  return Number.isInteger(startDay) && startDay > 0
+    ? startDay + CHAPTER_FIVE_DEADLINE_DAY - 1
+    : null;
+}
+
+/** 90日目以降は、新しい日程の予約も、決まった日程の取り消しもできない。 */
+export function chapterFiveDeadlineReached(value) {
+  const deadline = chapterFiveDeadlineDay(value);
+  return value?.chapter === 5 && deadline !== null && value.day >= deadline;
+}
+
+/** 期限を迎えた自由行動は、旧版で期限の電話を読んで取り消した保存も含め、当日の勝負へ進める（#5525）。 */
+export function chapterFiveDeadlineDue(value) {
+  if (!chapterFiveDeadlineReached(value)) return false;
+  let progress;
+  try { progress = chapterFiveProgress(value); } catch { return false; } // 画面を出すだけの判定なので、読めない保存では止めない
+  return progress.part === "free";
+}
+
 /** 博士に連絡できるようになった時の知らせ（試作を終えた時に一度）。 */
-export const CH5_CALL_OPEN_NOTE = "博士に連絡できるようになった。地図の「用事」か自宅の電話から勝負の日を決められる。";
+export const CH5_CALL_OPEN_NOTE = "柚ヶ谷の博士の研究所で挑戦できるようになった。地図の「用事」か自宅の電話でも勝負の日を決められる。";
 
 export const canAffordChapterFivePrepTrial = value => value.stamina >= CH5_PREP_TRIAL_STAMINA;
 
@@ -572,12 +600,12 @@ export function chapterFiveTimeoutPending(value) {
  */
 export function recordChapterFiveScheduleDecision(value, branch) {
   const progress = chapterFiveProgress(value);
-  if (progress.part !== "free" || !SCHEDULE_BRANCHES.includes(branch)) return false;
+  if (progress.part !== "free" || chapterFiveDeadlineReached(value) || !SCHEDULE_BRANCHES.includes(branch)) return false;
   progress.scheduleDecision = branch;
   return true;
 }
 
-/** U1 の入場境界。会場入り確認で part=match に進める。二本目の制作開始とは別。 */
+/** U1 の入場境界。会場入りの確認または期限の朝の電話で part=match に進める。二本目の制作開始とは別。 */
 export function beginChapterFiveMatch(value) {
   const progress = chapterFiveProgress(value);
   if (progress.part !== "scheduled") return false;
@@ -937,7 +965,7 @@ export function completeChapterFiveScene(value, id) {
     }
     if (id === "ch5_schedule_contact") {
       // runner が先に recordChapterFiveScheduleDecision で選択を保存している場面だけ確定できる。
-      if (progress.scheduleDecision === null) return false;
+      if (progress.scheduleDecision === null || chapterFiveDeadlineReached(value)) return false;
       progress.read[id] = true;
       if (progress.scheduleDecision === "decide") {
         progress.part = "scheduled";
@@ -950,6 +978,32 @@ export function completeChapterFiveScene(value, id) {
       // defer のときは free のまま。ch5_timeout の確定で scheduleDecision を戻す。
       return true;
     }
+    if (id === "ch5_lab_intro") {
+      // 研究所の初回訪問（#5525）。読むだけで進行は変えない。
+      if (progress.read[id] === true) return false;
+      progress.read[id] = true;
+      return true;
+    }
+    if (id === "ch5_lab_challenge") {
+      // 研究所で挑むときも、電話と同じく runner が先に recordChapterFiveScheduleDecision で "decide" を保存している場面だけ確定できる。
+      if (progress.scheduleDecision !== "decide" || chapterFiveDeadlineReached(value)) return false;
+      progress.read[id] = true;
+      progress.part = "scheduled";
+      value.flags._ch5_match_scheduled = true;
+      // 勝負は翌日（店の休業日）。電話で決めたときと同じ。
+      progress.matchDay = value.day + 1;
+      return true;
+    }
+    if (id === "ch5_deadline") {
+      // 章内日90日目の強制の勝負（#5525）。その日がそのまま勝負の日になる。
+      if (!chapterFiveDeadlineDue(value)) return false;
+      progress.read[id] = true;
+      progress.scheduleDecision = null;
+      progress.part = "scheduled";
+      value.flags._ch5_match_scheduled = true;
+      progress.matchDay = value.day;
+      return true;
+    }
     if (id === "ch5_timeout") {
       if (!chapterFiveTimeoutPending(value)) return false;
       progress.read[id] = true;
@@ -959,13 +1013,13 @@ export function completeChapterFiveScene(value, id) {
     return false;
   }
   if (part === "scheduled") {
-    // 「まだ行かない」の取り消し経路だけが free へ戻る。
-    if (id !== "ch5_timeout") return false;
+    // 期限より前に「日程を取り消す」を選んだときだけ自由行動に戻れる。
+    if (id !== "ch5_timeout" || chapterFiveDeadlineReached(value)) return false;
     progress.read[id] = true;
     progress.part = "free";
     value.flags._ch5_match_scheduled = false;
     progress.scheduleDecision = null;
-    delete progress.matchDay; // 日程は白紙。日常ループはまた勝負の日なしで回る
+    delete progress.matchDay; // 日程は白紙。日常ループは博士の期限までに戻る。
     value.phase = "daily";
     return true;
   }

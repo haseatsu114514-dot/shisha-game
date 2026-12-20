@@ -62,15 +62,23 @@ function underFingers(c, fingers) {
 export function drawHands(hand, mesh) {
   for (const canvas of hand.querySelectorAll("canvas")) {
     const c = canvas.getContext("2d");
-    const scale = canvas.width / gripPose.size;
+    // Leave another half frame for the sleeve during the forward swing.
+    const size = gripPose.size * 1.5;
+    const scale = canvas.width / size;
     c.save();
     c.setTransform(scale, 0, 0, scale, 0, 0);
-    c.clearRect(0, 0, gripPose.size, gripPose.size);
+    c.clearRect(0, 0, size, size);
     if (canvas.classList.contains("release")) {
-      c.translate(99, 118);
+      c.translate(137, 90);
       c.rotate(.45);
       c.drawImage(frames, 0, 752, 752, 248, 0, 0, 536, 177);
     } else {
+      // Continue the cropped sleeve behind the fist with the same forearm.
+      c.save();
+      c.translate(279, 284);
+      c.rotate(.54);
+      c.drawImage(frames, 370, 854, 382, 146, 0, -53, 315, 112);
+      c.restore();
       c.translate(gripPose.x, gripPose.y);
       c.rotate(gripPose.angle);
       c.drawImage(frames, 0, 0, 752, 752, -69, -79, 271, 271);

@@ -977,33 +977,128 @@ const clockNow = () => (state.phase === "tournament" ? "大会の朝" : state.sl
 const replyAffinity = new WeakMap();
 export const limeReplyAffinity = (node) => replyAffinity.get(node);
 
-/** 端末の枠（ノッチ・ステータスバー・ヘッダー・本文・返信欄）。 */
+// 縦のシート用の顔は画像の候補と、読めなかった時の頭文字だけを渡す。
+function faceInfo(account) {
+  const { known, url, custom } = limeFace(account);
+  return { url, custom, initial: known ? [...limeName(account)][0] || "？" : "？" };
+}
+
+/** 一覧・トーク・返信の操作。縦専用時は空の .phone-overlay を入口にし、表示に必要な行を直接渡す（#5702）。 */
 function phoneShell({ time, title, signal }) {
   const owner = state;
-  const header = el("div.lime-header");
-  const chat = el("div.lime-chat");
-  const actions = el("div.lime-actions");
-  const phone = el("div.phone", [
-    el("div.phone-notch"),
-    el("div.phone-status", [el("span", { text: time }), el("span", { text: title }), el("span.phone-batt", { text: "●●●▱" })]),
-    header,
-    chat,
-    actions,
-  ]);
-  const overlay = el("div.phone-overlay", [phone]);
+  const overlay = el("div.phone-overlay");
+  const sheet = portraitOnly() ? { time, title, rows: [], replies: [], revision: 0 } : null;
+  let header, chat, actions;
+  if (sheet) overlay.limeSheet = sheet;
+  else {
+    header = el("div.lime-header");
+    chat = el("div.lime-chat");
+    actions = el("div.lime-actions");
+    overlay.append(el("div.phone", [
+      el("div.phone-notch"),
+      el("div.phone-status", [el("span", { text: time }), el("span", { text: title }), el("span.phone-batt", { text: "●●●▱" })]),
+      header, chat, actions,
+    ]));
+  }
   layers.modal.replaceChildren(overlay);
   layers.modal.classList.add("show");
   requestAnimationFrame(() => overlay.classList.add("show"));
 
   // gen: 画面（一覧⇄トーク）を切り替えるたびに進める。古い画面の続き（吹き出し）が新しい画面に混ざらないように
-  const ui = { header, chat, actions, phone, open: true, gen: 0, lastSide: null, cancel: null };
+  const ui = { header, chat, actions, open: true, gen: 0, lastSide: null, cancel: null };
   ui.live = (g) => ui.open && ui.gen === g && state === owner && !signal?.aborted;
-  // 履歴の一括描画中はスクロールを保留し、最後に1回だけ実行する（scrollHeight の連続参照による強制リフローを避ける）。
+  // 同じ組み立て中の変更はまとめて通知する。縦の外枠は data-step を見て次のコマで同期する。
+  let queued = false;
+  const changed = () => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (ui.open && overlay.isConnected) overlay.dataset.step = String(++sheet.revision);
+    });
+  };
+  const append = row => { sheet.rows.push(row); changed(); };
+  const remove = row => {
+    const at = sheet.rows.indexOf(row);
+    if (at >= 0) { sheet.rows.splice(at, 1); changed(); }
+  };
+
+  // 一覧と相手の切替。物語の未読数と連絡先一覧からの戻り先も共通で決める。
+  ui.page = ({ listTitle, sender, left, back, contact }) => {
+    if (sheet) {
+      sheet.header = { listTitle, left, back, contact, ...(listTitle == null ? { face: faceInfo(sender), name: limeName(sender) } : {}) };
+      sheet.rows = [];
+      sheet.replies = [];
+      sheet.hint = null;
+      changed();
+      return;
+    }
+    chat.replaceChildren();
+    actions.replaceChildren();
+    if (listTitle != null) {
+      chat.classList.add("list");
+      header.replaceChildren(el("span.lime-logo", { text: "LIME" }), el("span.lime-title", { text: listTitle }));
+    } else {
+      chat.classList.remove("list");
+      const name = el("span.lime-name", { text: limeName(sender) });
+      if (back) header.replaceChildren(
+        el(contact ? "button.lime-back.lime-contact-back" : "button.lime-back", {
+          text: "‹", ariaLabel: "トーク一覧へ戻る", dataset: { test: "lime-back" }, onclick: back,
+        }), avatar(sender), name);
+      else header.replaceChildren(
+        el("span.lime-logo", { text: "LIME" }), el("div.lime-peer", [avatar(sender), name]),
+        el("span.lime-unread", { text: left ? `未読 ${left}` : "" }));
+    }
+  };
+  ui.contact = ({ account, shortcut, unread, name, preview, day, tag, xp, test, run }) => {
+    if (sheet) {
+      append({ type: "contact", face: shortcut ? null : faceInfo(account), shortcut: !!shortcut, dot: unread || shortcut?.attention,
+        unread, name, preview, day, tag, xp, test, run });
+      return;
+    }
+    const face = shortcut ? el("span.lime-shortcut-icon", { text: shortcut.icon || "☎", "aria-hidden": "true" }) : avatar(account);
+    chat.append(el(`button.lime-chat-row${shortcut ? ".lime-shortcut" : unread ? ".unread" : ""}`, { dataset: { test }, onclick: run }, [
+      el("div.lcr-face", [face, unread || shortcut?.attention ? el("i.lcr-dot") : null]),
+      el("div.lcr-main", [el("div.lcr-name", { text: name }), el("div.lcr-preview", { text: preview })]),
+      day || shortcut ? el("div.lcr-side", [
+        day ? el("small", { text: day }) : null,
+        tag ? el("span.lcr-tag", { text: tag, ...(xp ? {
+          title: "日常の雑談では好感度の代わりに経験値が入る。獲得量には章の倍率が掛かる。", dataset: { test: "lime-chat-exp" },
+        } : {}) }) : null,
+      ]) : null,
+    ]));
+  };
+  ui.tip = (value, test) => {
+    if (sheet) append({ type: test ? "tip" : "empty", text: value, test });
+    else chat.append(el(test ? "p.lime-tip" : "p.lime-empty", { text: value, ...(test ? { dataset: { test } } : {}) }));
+  };
+  ui.setReplies = (replies, hint = null) => {
+    if (sheet) {
+      sheet.replies = replies;
+      sheet.hint = hint;
+      changed();
+      return;
+    }
+    const buttons = replies.map(r => {
+      const dataset = { test: r.test };
+      if (r.options) return el("select.lime-reply", { "aria-label": r.label, dataset,
+        onchange: event => r.run(event.target.value) }, [
+        el("option", { text: r.label, value: "", disabled: true, selected: true }),
+        ...r.options.map(option => el("option", { text: option.label, value: option.id })),
+      ]);
+      return el(`button.lime-reply${r.ghost ? ".ghost" : ""}${r.disabled ? ".disabled" : ""}${r.wrap ? ".multiline" : ""}`, {
+        text: r.label, disabled: r.disabled || null, dataset, onclick: r.run,
+      });
+    });
+    actions.replaceChildren(...[hint ? el("div.lime-hint", { text: hint }) : null, ...buttons].filter(Boolean));
+    return buttons;
+  };
+  // 履歴の一括描画中はスクロールを保留し、最後に1回だけ実行する。縦のスクロールはシートで行う。
   let scrollHold = 0;
   let scrollPending = false;
   ui.scroll = () => {
     if (scrollHold) { scrollPending = true; return; }
-    chat.scrollTop = chat.scrollHeight;
+    if (!sheet) chat.scrollTop = chat.scrollHeight;
   };
   ui.withDeferredScroll = (draw) => {
     scrollHold++;
@@ -1020,27 +1115,36 @@ function phoneShell({ time, title, signal }) {
   ui.bubble = async (raw, mine = false, sender = null, animate = true, reward = null) => {
     const g = ui.gen;
     if (!ui.live(g)) return;
+    const side = mine ? "me" : "peer";
+    const withFace = !mine && ui.lastSide !== "peer";
+    const face = sheet && withFace ? faceInfo(sender) : null;
+    const icon = () => mine ? null : withFace ? avatar(sender, true) : el("span.lime-face.sm.gap");
     if (!mine && animate) {
       // 相手が打っている気配（…）を一瞬見せてから吹き出しにする
-      const typing = el("div.lime-row.peer.typing", [ui.lastSide === "peer" ? el("span.lime-face.sm.gap") : avatar(sender, true), el("div.lime-bubble", [el("i"), el("i"), el("i")])]);
-      chat.append(typing);
+      const typing = sheet ? { type: "typing", face }
+        : el("div.lime-row.peer.typing", [icon(), el("div.lime-bubble", [el("i"), el("i"), el("i")])]);
+      if (sheet) append(typing);
+      else chat.append(typing);
       ui.scroll();
       await sleep(300);
-      typing.remove();
+      if (sheet) remove(typing);
+      else typing.remove();
       if (!ui.live(g)) return;
     }
-    const side = mine ? "me" : "peer";
-    const face = mine ? null : ui.lastSide === "peer" ? el("span.lime-face.sm.gap") : avatar(sender, true);
-    const b = el("div.lime-bubble");
-    b.innerHTML = text(raw);
-    chat.append(el(`div.lime-row.${side}${animate ? "" : ".past"}`, [face, b]));
+    if (sheet) append({ type: "bubble", html: text(raw), face, side, animate });
+    else {
+      const b = el("div.lime-bubble");
+      b.innerHTML = text(raw);
+      chat.append(el(`div.lime-row.${side}${animate ? "" : ".past"}`, [icon(), b]));
+    }
     if (reward) {
-      const marker = el("div.lime-affinity-reply", { hidden: true });
+      const marker = sheet ? { type: "affinity", remove: () => remove(marker) } : el("div.lime-affinity-reply", { hidden: true });
       const { url } = limeFace(sender);
       replyAffinity.set(marker, {
-        ...reward, name: limeName(sender), face: url, live: () => ui.live(g) && marker.isConnected,
+        ...reward, name: limeName(sender), face: url, live: () => ui.live(g) && (sheet ? overlay.isConnected : marker.isConnected),
       });
-      chat.append(marker);
+      if (sheet) append(marker);
+      else chat.append(marker);
     }
     ui.lastSide = side;
     ui.scroll();
@@ -1050,22 +1154,33 @@ function phoneShell({ time, title, signal }) {
   ui.media = async (content, sender, animate) => {
     const g = ui.gen;
     const session = state;
-    const live = () => ui.live(g) && state === session && row.isConnected;
-    const face = ui.lastSide === "peer" ? el("span.lime-face.sm.gap") : avatar(sender, true);
-    const box = el(`div.lime-media.lime-${content.kind}`);
-    const row = el(`div.lime-row.peer${animate ? "" : ".past"}`, [face, box]);
-    chat.append(row);
+    const live = () => ui.live(g) && state === session && (sheet ? overlay.isConnected : row.isConnected);
+    const withFace = ui.lastSide !== "peer";
+    const box = sheet ? null : el(`div.lime-media.lime-${content.kind}`);
+    const row = sheet ? { type: "media", face: withFace ? faceInfo(sender) : null, content, animate }
+      : el(`div.lime-row.peer${animate ? "" : ".past"}`, [withFace ? avatar(sender, true) : el("span.lime-face.sm.gap"), box]);
+    if (sheet) append(row);
+    else chat.append(row);
     ui.lastSide = "peer";
     if (animate) SE.phoneReceive();
     const asset = content.asset;
     const fallback = () => {
-      box.classList.add("lime-media-fallback");
-      box.replaceChildren(el("span", { text: content.fallback }));
+      if (sheet) {
+        const at = sheet.rows.indexOf(row);
+        if (at >= 0) { sheet.rows[at] = { ...row, image: null }; changed(); }
+      } else {
+        box.classList.add("lime-media-fallback");
+        box.replaceChildren(el("span", { text: content.fallback }));
+      }
     };
     if (!asset) { fallback(); ui.scroll(); return; }
-    const image = el("img", { alt: asset.alt, width: asset.width, height: asset.height });
-    box.style.aspectRatio = `${asset.width} / ${asset.height}`;
-    box.append(image);
+    // 縦でも読み込みを待った画像そのものを出す。
+    const image = el("img", sheet ? { alt: "", draggable: "false", decoding: "async" } : { alt: asset.alt, width: asset.width, height: asset.height });
+    if (sheet) row.image = image;
+    else {
+      box.style.aspectRatio = `${asset.width} / ${asset.height}`;
+      box.append(image);
+    }
     // 本文の終端は、添付の高さを確保してから合わせる。
     ui.scroll();
     await new Promise((resolve) => {
@@ -1086,21 +1201,23 @@ function phoneShell({ time, title, signal }) {
     });
   };
   ui.note = (t, cls = "") => {
-    chat.append(el(`div.lime-note${cls}`, { text: t }));
+    if (sheet) append({ type: "note", text: t, day: cls === ".day" });
+    else chat.append(el(`div.lime-note${cls}`, { text: t }));
     ui.lastSide = null;
     ui.scroll();
   };
   /** 返信の選択肢。戻る・閉じるで抜けたら null */
   ui.choose = (options, hint = null) => new Promise((resolve) => {
     ui.cancel = () => resolve(null);
-    const buttons = options.map((o, i) =>
-      el(`button.lime-reply${o.disabled ? ".disabled" : ""}${o.wrap ? ".multiline" : ""}`, {
-        text: o.label || o.text,
-        disabled: o.disabled || null,
-        dataset: { test: `reply-${i}` },
-        onclick: () => { SE.select(); actions.replaceChildren(); ui.cancel = null; resolve(o); },
-      }));
-    actions.replaceChildren(...[hint ? el("div.lime-hint", { text: hint }) : null, ...buttons].filter(Boolean));
+    const cancel = ui.cancel;
+    const buttons = ui.setReplies(options.map((o, i) => ({
+      label: o.label || o.text, disabled: o.disabled, wrap: o.wrap, test: `reply-${i}`,
+      run: () => {
+        if (ui.cancel !== cancel) return;
+        SE.select(); ui.setReplies([]); ui.cancel = null; resolve(o);
+      },
+    })), hint);
+    if (sheet) return;
     // 通常返信は1行（GUI22）。最小の字でも入らない幅（狭いスマホ・書体の差）では、切らずに2行にする。
     buttons.forEach((b, i) => {
       if (options[i].wrap) return;
@@ -1483,18 +1600,11 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
   const showInboxRows = () => {
     const senders = [];
     for (const it of [...inbox()].reverse()) if (!senders.includes(accountOf(it))) senders.push(accountOf(it));
-    for (const shortcut of shortcuts) ui.chat.append(el("button.lime-chat-row.lime-shortcut", {
-      dataset: { test: `lime-shortcut-${shortcut.id}` },
-      onclick: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
-    }, [
-      el("div.lcr-face", [el("span.lime-shortcut-icon", { text: shortcut.icon || "☎", "aria-hidden": "true" }), shortcut.attention ? el("i.lcr-dot") : null]),
-      el("div.lcr-main", [
-        el("div.lcr-name", { text: shortcut.label }),
-        el("div.lcr-preview", { text: shortcut.sub || "" }),
-      ]),
-      el("div.lcr-side", [shortcut.tag ? el("span.lcr-tag", { text: shortcut.tag }) : null]),
-    ]));
-    if (!senders.length) ui.chat.append(el("p.lime-empty", { text: "まだトークはない" }));
+    for (const shortcut of shortcuts) ui.contact({
+      shortcut, name: shortcut.label, preview: shortcut.sub || "", tag: shortcut.tag, test: `lime-shortcut-${shortcut.id}`,
+      run: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
+    });
+    if (!senders.length) ui.tip("まだトークはない");
     for (const sender of senders) {
       const items = thread(sender);
       const last = items.at(-1);
@@ -1505,21 +1615,11 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         .map(messageContent).filter(Boolean).at(-1);
       const preview = lastContent?.kind === "text" ? plain(lastContent.text)
         : lastContent?.asset?.preview || lastContent?.fallback || "";
-      ui.chat.append(el(`button.lime-chat-row${unread ? ".unread" : ""}`, {
-        dataset: { test: `lime-chat-${sender === "???" ? "unknown" : sender}` },
-        onclick: () => { SE.click(); showThread(sender); },
-      }, [
-        el("div.lcr-face", [avatar(sender), unread ? el("i.lcr-dot") : null]),
-        el("div.lcr-main", [
-          el("div.lcr-name", { text: limeName(sender) }),
-          el("div.lcr-preview", { text: preview }),
-        ]),
-        el("div.lcr-side", [
-          el("small", { text: dayLabel(last) }),
-          openInv ? el("span.lcr-tag", { text: "誘い" }) : xpChat ? el("span.lcr-tag", { text: "♥5・経験値",
-            title: "日常の雑談では好感度の代わりに経験値が入る。獲得量には章の倍率が掛かる。", dataset: { test: "lime-chat-exp" } }) : last.msg.type === "chat" ? el("span.lcr-tag", { text: "雑談" }) : null,
-        ]),
-      ]));
+      ui.contact({
+        account: sender, unread, name: limeName(sender), preview, day: dayLabel(last), xp: !openInv && xpChat,
+        tag: openInv ? "誘い" : xpChat ? "♥5・経験値" : last.msg.type === "chat" ? "雑談" : null,
+        test: `lime-chat-${sender === "???" ? "unknown" : sender}`, run: () => { SE.click(); showThread(sender); },
+      });
     }
   };
 
@@ -1529,29 +1629,22 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     ui.cancel?.();
     ui.cancel = null;
     ui.lastSide = null;
-    ui.header.replaceChildren(el("span.lime-logo", { text: "LIME" }), el("span.lime-title", { text: contactView?.title ?? "トーク" }));
-    ui.chat.classList.add("list");
-    ui.chat.replaceChildren();
+    ui.page({ listTitle: contactView?.title ?? "トーク" });
     if (contactView) {
       if (guide) {
-        ui.chat.append(el("p.lime-tip", { text: guide, dataset: { test: "lime-contact-guide" } }));
+        ui.tip(guide, "lime-contact-guide");
         guide = "";
       }
       const contacts = contactView.contacts();
       for (const id of contacts) {
         const account = accountFor(id);
-        ui.chat.append(el("button.lime-chat-row", { dataset: { test: `lime-contact-${id}` }, onclick: () => showThread(id) }, [
-          el("div.lcr-face", [avatar(account)]),
-          el("div.lcr-main", [el("div.lcr-name", { text: limeName(account) }), el("div.lcr-preview", { text: contactView.preview?.(id) ?? contactView.summary(id) })]),
-        ]));
+        ui.contact({ account, name: limeName(account), preview: contactView.preview?.(id) ?? contactView.summary(id),
+          test: `lime-contact-${id}`, run: () => showThread(id) });
       }
-      if (!contacts.length) ui.chat.append(el("p.lime-empty", { text: contactView.empty }));
+      if (!contacts.length) ui.tip(contactView.empty);
     } else showInboxRows();
-    ui.actions.replaceChildren(el("button.lime-reply.ghost", {
-      text: "スマホを閉じる",
-      dataset: { test: "phone-close" },
-      onclick: () => { if (!contactView) SE.cancel(); resolveClose(); },
-    }));
+    ui.setReplies([{ label: "スマホを閉じる", ghost: true, test: "phone-close",
+      run: () => { if (!contactView) SE.cancel(); resolveClose(); } }]);
   };
 
   const showThread = async (id, index = null) => {
@@ -1560,32 +1653,12 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     const sender = item ? accountOf(item) : contactView ? accountFor(id) : id;
     ui.gen++;
     const g = ui.gen;
-    ui.chat.classList.remove("list");
-    ui.chat.replaceChildren();
-    ui.actions.replaceChildren();
     ui.lastSide = null;
-    if (item) {
-      const left = story.items.length - index - 1;
-      ui.header.replaceChildren(
-        el("span.lime-logo", { text: "LIME" }),
-        el("div.lime-peer", [avatar(sender), el("span.lime-name", { text: limeName(sender) })]),
-        el("span.lime-unread", { text: left ? `未読 ${left}` : "" }),
-      );
-    } else {
-      ui.header.replaceChildren(
-        el(contactView ? "button.lime-back.lime-contact-back" : "button.lime-back", {
-          text: "‹", ariaLabel: "トーク一覧へ戻る", dataset: { test: "lime-back" },
-          onclick: () => { if (!contactView) SE.cancel(); showList(); },
-        }),
-        avatar(sender),
-        el("span.lime-name", { text: limeName(sender) }),
-      );
-    }
+    ui.page({ sender, contact: !!contactView, left: item ? story.items.length - index - 1 : 0,
+      back: item ? null : () => { if (!contactView) SE.cancel(); showList(); } });
     const items = item ? [item] : thread(sender);
-    const backButton = el("button.lime-reply.ghost", {
-      text: "‹ トーク一覧へ", dataset: { test: "phone-next" },
-      onclick: () => { if (!contactView) SE.click(); showList(); },
-    });
+    const backButton = { label: "‹ トーク一覧へ", ghost: true, test: "phone-next",
+      run: () => { if (!contactView) SE.click(); showList(); } };
     if (contactView) {
       drawHistory(items.filter(contactView.history || (item => item.msg?.tokyoVisit)), ui);
       ui.note(contactView.summary(id));
@@ -1594,22 +1667,17 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         contactView.onAction(id, actionId);
         showThread(id);
       };
-      const controls = contactView.actions(id).map(action => {
-        const dataset = { test: `lime-travel-${action.id}` };
-        if (action.options) return el("select.lime-reply", { "aria-label": action.label, dataset,
-          onchange: event => selectAction(event.target.value) }, [
-          el("option", { text: action.label, value: "", disabled: true, selected: true }),
-          ...action.options.map(option => el("option", { text: option.label, value: option.id })),
-        ]);
-        return el("button.lime-reply", { text: action.label, dataset, onclick: () => selectAction(action.id) });
-      });
-      ui.actions.replaceChildren(...controls, backButton);
+      const controls = contactView.actions(id).map(action => ({
+        test: `lime-travel-${action.id}`, label: action.label, options: action.options,
+        run: action.options ? selectAction : () => selectAction(action.id),
+      }));
+      ui.setReplies([...controls, backButton]);
       return;
     }
     const status = !item && storyThreadStatus(sender, state);
-    if (status) ui.chat.append(el("p.lime-tip", { text: status, dataset: { test: "lime-story-contact" } }));
+    if (status) ui.tip(status, "lime-story-contact");
     if (threadTutorial && !item && items.some((i) => !i.done)) {
-      ui.chat.append(el("p.lime-tip", { text: "雑談の返事は、届いた日のうちに。", dataset: { test: "lime-tutorial-thread" } }));
+      ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
       threadTutorial = false;
     }
     // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
@@ -1628,18 +1696,17 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     const label = story && items.at(-1)?.msg.close_label;
     if (item || label) {
       const next = item && story.items[index + 1];
-      ui.actions.replaceChildren(el(`button.lime-reply.ghost${label ? ".multiline" : ""}`, {
-        text: label || (next ? "次のトーク ▸" : "スマホを閉じる"),
-        dataset: { test: "phone-next" },
-        onclick: () => {
+      ui.setReplies([{
+        label: label || (next ? "次のトーク ▸" : "スマホを閉じる"), ghost: true, wrap: !!label, test: "phone-next",
+        run: () => {
           if (!active() || !ui.live(g)) return;
           SE.click();
           if (next) showThread(null, index + 1);
           else resolveClose();
         },
-      }));
+      }]);
       ui.scroll();
-    } else ui.actions.replaceChildren(backButton);
+    } else ui.setReplies([backButton]);
   };
 
   signal?.addEventListener("abort", resolveClose, { once: true });

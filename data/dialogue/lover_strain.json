@@ -1263,7 +1263,7 @@
           {
             "speaker": "hiyori",
             "face": "surprise",
-            "text": "……それ、本気で言ってる？"
+            "text": "それ、本気で言ってる？"
           },
           {
             "speaker": "hiyori",
@@ -1310,7 +1310,7 @@
           {
             "speaker": "hiyori",
             "face": "sad",
-            "text": "……うん。大丈夫、とは言わないでおくね",
+            "text": "うん。大丈夫、とは言わないでおくね",
             "beat": 400
           },
           {
@@ -1631,7 +1631,7 @@
         {
           "speaker": "hiyori",
           "face": "surprise",
-          "text": "……え。儚く消えたはずの女に？"
+          "text": "え……儚く消えたはずの女に？"
         },
         {
           "speaker": "hajime",

@@ -1,6 +1,6 @@
 // シーシャークの出会いと店。競技のライバル枠とは分ける。
 // 第2章の地元の地図に、開店準備中の店先として出る。夜に訪ねると初対面の場面を読み、試煙会（DAY9）を読み終えた翌日から店として通える（#5293）。
-import { DB, sceneBg, loadCinemaDialogue } from "../core/data.js";
+import { DB, sceneBg } from "../core/data.js";
 import { state, save, markMet, timeOfDay } from "../core/state.js";
 import { setBg } from "../core/ui.js";
 import { refreshPlaceCue } from "../core/transitions.js";
@@ -9,9 +9,9 @@ import { gainAffinity, visitAffinity, affinityLevel, releaseAffinity, ensureAffi
 import { play, isPlaying } from "../vn/engine.js";
 import { finaleAtVisit, playFinale, BOND_FINALES } from "./bonds.js";
 import { maybeRecruitTrpgMember } from "./trpg.js";
-import { CINEMA_INTRO, cinemaIntroductionDue } from "../core/cinema-discovery.js";
+import { cinemaIntroductionDue } from "../core/cinema-discovery.js";
 import { SAMECHAN_HEART_EVENTS, samechanHeartEventDone, questionDoneKey, shisharkOpen } from "../core/affinity-stages.js";
-import { readCinemaIntroduction } from "./cinema.js";
+import { prepareCinemaIntroduction, readCinemaIntroduction } from "./cinema.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 export const SAMECHAN_NICKNAME_TOPIC = "lime_naru_samechan_nickname";
@@ -260,11 +260,10 @@ export async function visitSamechan(spot, { signal = null } = {}) {
     ? receipt.cinemaIntroduction : cinemaIntroductionDue(state);
   if (introduceCinema) {
     const beforeLoad = state;
-    await loadCinemaDialogue();
+    if (!await prepareCinemaIntroduction(signal)) return false;
     if (state !== beforeLoad || visiting || isPlaying() || signal?.aborted
       || `${state.chapter}:${state.day}:${state.slot}` !== stamp) return false;
   }
-  if (introduceCinema && !DB.dialogues[CINEMA_INTRO]?.lines?.length) return false;
   const owner = state;
   const current = () => state === owner && `${state.chapter}:${state.day}:${state.slot}` === stamp && !signal?.aborted;
   visiting = true;

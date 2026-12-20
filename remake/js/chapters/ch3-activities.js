@@ -1,7 +1,7 @@
 // 会員資格を共有する東京店。地元の施設会話・人物遭遇は呼ばない。
 import { DB, bgUrl } from "../core/data.js";
 import { state, save } from "../core/state.js";
-import { addStamina, earnStat, paidAction, earnSceneCompletion } from "../core/stats.js";
+import { addStamina, earnStat, paidAction, earnSceneCompletion, trainAtGym, gymLiftText } from "../core/stats.js";
 import { layers, showScreen, setBg, enterScene, toast } from "../core/ui.js";
 import { play } from "../vn/engine.js";
 import { facilityGrowth, quietTurn } from "../daily/spots.js";
@@ -49,10 +49,12 @@ export async function visitChapterThreeGym(windowId, { signal = null, isCurrent 
     layers.hud.classList.remove("show");
     const result = await play(dialogues[id], { signal: owner.controller.signal });
     if (!current() || !result || result.cancelled) return false;
+    let gained = 0;
     const settled = await paidAction(() => {
       if (!current()) return false;
       const window = claimChapterThreeGym(state, windowId);
       if (!window) return false;
+      gained = trainAtGym(state); // 体力の上限が1上がる（ジムで上がるのは合わせて5まで・#5577）
       if (turn) state.flags[turn.key] = turn.count + 1;
       addStamina(TOKYO_GYM.stamina);
       earnStat(TOKYO_GYM.stat, 4);
@@ -62,6 +64,7 @@ export async function visitChapterThreeGym(windowId, { signal = null, isCurrent 
     if (!settled.value || !current()) return false;
     save();
     toast("体を動かして、少し気分が整った", { kind: "good" });
+    if (gained) toast(gymLiftText(gained, state), { kind: "good" });
     return true;
   } finally {
     signal?.removeEventListener("abort", cancel);

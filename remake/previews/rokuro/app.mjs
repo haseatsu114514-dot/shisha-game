@@ -14,7 +14,6 @@
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
 import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
-import { tierLockNote } from '../../js/core/play-tiers.js';
 import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART, prepareRenderArt } from './render.mjs';
 import { createGL } from './gl.mjs';
 import { drawOverlay, surface, preparePovArt } from './pov.mjs';
@@ -146,7 +145,7 @@ function renderTiers() {
     b.setAttribute('aria-pressed', String(t === tier));
     const name = document.createElement('b'), note = document.createElement('small');
     name.textContent = TIER_LABEL[t] + (clearedTier(t) ? ' ✓' : '');
-    note.textContent = tierIsOpen(t) ? TIER_HINT[t] : tierLockNote(t);
+    note.textContent = tierIsOpen(t) ? TIER_HINT[t] : ''; // 閉じた段に開き方は書かない（2026-12-19 オーナー）
     b.append(name, note);
     b.addEventListener('click', () => {
       tierPicker.close();

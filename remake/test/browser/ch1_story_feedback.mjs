@@ -52,21 +52,29 @@ await suite("ch1-story-feedback", async check => {
     await setup(page);
     const result = await page.evaluate(async () => {
       F.fresh(); F.vn.vnTest.choose = () => 0;
+      // DAY11の提出作と、♥5で渡す絵は別の一枚。♥5を実際に読むまでは未見。
+      await F.story.playTsumugiStory(11);
+      const submitted = !!F.core.state.flags._tsumugi_contest_submitted;
+      const seenOnSubmission = !!F.core.state.flags._tsumugi_contest_art_seen;
+      F.vn.backlog().length = 0;
       await F.vn.play("ch1_tsumugi_fifth");
       const fresh = F.lines();
-      F.fresh(); await F.story.playTsumugiStory(11);
       const seen = !!F.core.state.flags._tsumugi_contest_art_seen;
       F.core.save(); F.core.load(); F.vn.backlog().length = 0;
+      const restored = !!F.core.state.flags._tsumugi_contest_art_seen;
       await F.vn.play("ch1_tsumugi_fifth");
-      return { fresh, known: F.lines(), seen, memories: F.core.state.relationshipMemories, artSeen: F.core.state.flags._tsumugi_contest_art_seen };
+      return { fresh, known: F.lines(), submitted, seenOnSubmission, seen, restored,
+        memories: F.core.state.relationshipMemories, artSeen: F.core.state.flags._tsumugi_contest_art_seen };
     });
-    assert(result.seen && result.artSeen);
+    assert(result.submitted);
+    assert.equal(result.seenOnSubmission, false);
+    assert(result.seen && result.restored && result.artSeen);
     assert(result.fresh.some(text => text.includes("画面の亀裂")));
     assert(!result.known.some(text => text.includes("画面の亀裂")));
     assert(result.known.some(text => text.includes("持っていてほしくて")));
     assert(result.known.some(text => text.includes("タブレットは、まだ使います")));
     assert(result.known.length <= result.fresh.length - 10);
-    assert(result.memories.includes("tsumugi_change"));
+    assert.equal(result.memories.filter(id => id === "tsumugi_change").length, 1);
   });
   for (const choice of [0, 1]) await check(`adam-opinion-${choice}`, async page => {
     await setup(page);

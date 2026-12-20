@@ -14,7 +14,8 @@ import { CH4_BEACH_SCENES, CH4_BEACH_SCENE_FILES, CH4_BEACH_RESIDENTS, CH4_BEACH
 import { ROMANCEABLE } from "../js/core/stats.js";
 import { classifyFlag } from "../js/core/carry.js";
 import { CH4_MORNING_SCENES, CH4_MORNING_FILES, CH4_MORNING_FLAG, CH4_MORNING_CHEERS_MAX, chapterFourMorningCheers,
-  chapterFourMorningDue, chapterFourMorningScript, CH4_AFTER_SCENES, chapterFourResultScript } from "../js/chapters/ch4-morning.js";
+  chapterFourMorningDue, chapterFourMorningScript, CH4_AFTER_SCENES, chapterFourResultScript, CH4_TSUMUGI_GLANCE, chapterFourFinalTsumugi,
+  chapterFourTsumugiPresent } from "../js/chapters/ch4-morning.js";
 import { CH4_LOVERS_CALL, CH4_LOVERS_FILES, CH4_LOVERS_FLAG, CH4_LOVERS_PETIT, CH4_LOVERS_SCENES, chapterFourLoversDue, chapterFourLoversHere,
   chapterFourLoversScript } from "../js/chapters/ch4-lovers.js";
 import { PETIT_KEYS, PETIT_LAST_FLAG, petitSeenFlag } from "../js/core/petit-shuraba.js";
@@ -460,6 +461,52 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   // 結果発表を読む入口（ch4.js の readScene）が、この台本を使う
   const ch4 = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
   assert.match(ch4, /id === "ch4_result" \? chapterFourResultScript\(source, state, DB\.dialogues\)/);
+}
+// ---- 決勝後の声かけで目の光が一瞬だけ戻る（TSG57）: 決勝の一拍はつむぎがいる時だけ。結果の後は枠から外れても必ず降りてくる
+{
+  const dialogues = Object.fromEntries(readData("dialogue/ch4_morning").dialogues.map(row => [row.dialogue_id, row]));
+  const final = readData("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_final");
+  const result = readData("dialogue/ch4_main").dialogues.find(row => row.dialogue_id === "ch4_result");
+  const glance = dialogues[CH4_TSUMUGI_GLANCE.id];
+  assert(CH4_MORNING_FILES.ch4_morning.includes(CH4_TSUMUGI_GLANCE.id), "the glance is loaded with the morning scenes");
+  assert(glance.lines.length && glance.lines.every(line => !line.speaker), "Hajime only sees it from the stage: narration");
+  const at = final.lines.findIndex(line => line.text === CH4_TSUMUGI_GLANCE.after);
+  assert(at > 0, "the place to insert is still in ch4_final");
+  // 同行者でも別便でも、つむぎは会場にいる（いつも来る）
+  for (const companion of [null, "tsumugi"]) {
+    const value = arriveAll(eveSave({ lovers: companion ? ["tsumugi"] : [], companion }));
+    assert.equal(chapterFourTsumugiPresent(value), true, `present (${companion || "support"})`);
+    const texts = chapterFourFinalTsumugi(final, value, dialogues).lines.map(line => line.text);
+    assert.deepEqual(texts, [...final.lines.slice(0, at + 1), ...glance.lines, ...final.lines.slice(at + 1)].map(line => line.text));
+  }
+  // 到着を読んでいない旧保存・誰もいない保存では、元の決勝のまま
+  const alone = eveSave({ eve: false });
+  assert.equal(chapterFourTsumugiPresent(alone), false);
+  assert.equal(chapterFourFinalTsumugi(final, alone, dialogues), final);
+  // 実際の決勝（制作の評価で差し替えた台本）にも差し込む
+  const ch4 = readFileSync(new URL("../js/chapters/ch4.js", import.meta.url), "utf8");
+  assert.match(ch4, /id === "ch4_final" \? chapterFourFinalTsumugi\(craft \? chapterFourFinalDialogue\(source, state, craft\) : source, state, DB\.dialogues\)/);
+  // 恋人が4人いて一言の枠から外れても、つむぎは最後に降りてくる（朝の一言は枠のまま）
+  const crowded = arriveAll(eveSave({ lovers: ["minto", "rio", "samechan", "hiyori"], companion: "rio" }));
+  const { cheers, present } = chapterFourMorningCheers(crowded);
+  assert.deepEqual(cheers, ["minto", "rio", "samechan", "hiyori"]);
+  assert(present.includes("tsumugi") && !cheers.includes("tsumugi"));
+  const texts = chapterFourResultScript(result, crowded, dialogues).lines.slice(result.lines.length).map(line => line.text);
+  const expected = [CH4_AFTER_SCENES.open, ...cheers.map(id => CH4_AFTER_SCENES.lovers[id]), CH4_AFTER_SCENES.cheers.tsumugi,
+    ...(present.length > cheers.length + 1 ? [CH4_AFTER_SCENES.more] : []), CH4_AFTER_SCENES.close]
+    .flatMap(id => dialogues[id].lines.map(line => line.text));
+  assert.deepEqual(texts, expected, "Tsumugi comes down last, past the four");
+  // 友人と恋人で中身を変えない（恋人は最後に袖をつまむだけ）。描いた絵は出さない
+  const friend = dialogues[CH4_AFTER_SCENES.cheers.tsumugi].lines, lover = dialogues[CH4_AFTER_SCENES.lovers.tsumugi].lines;
+  assert.deepEqual(lover.slice(0, friend.length), friend);
+  assert.equal(lover.length, friend.length + 1);
+  for (const lines of [friend, lover]) {
+    const all = lines.map(line => line.text).join("\n");
+    assert.match(all, /一枚も、描いてません/);
+    assert.match(all, /消えたのに、なくなってない/);
+    assert.match(all, /光が一つ、灯っていた。\n炭の火みたいな赤い光は、まばたきひとつで消えた。/);
+    assert.doesNotMatch(all, /描けました|描かれていた/);
+  }
 }
 // ---- 「みんな来ちゃった」（4-2・SPC28）: 日本から来た恋人が2人以上の時、砂浜の前に一度。内心のあと、読める時はノックが重なる
 {

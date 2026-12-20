@@ -1,45 +1,15 @@
 // 10年後は立ち絵・顔・会話カットインを出さない。台本の cue でだけ一枚絵を切り替える。
-import { displayName } from "../core/data.js";
+import { DB, displayName } from "../core/data.js";
+import { affinityLevel } from "../core/stats.js";
+import { composeTenYearsLines } from "./ten-years-lines.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { el } from "../core/util.js";
 import { imageReady, showScreen } from "../core/ui.js";
 
 const picture = cue => imgFileUrl(`ending/${cue}.webp`);
 
-/**
- * 十年後の本文に、交際相手の追加エピソードや既存場面の末尾行を差し込む純関数。
- * extras: { episode?: lines|null, afterCue?: { [cue]: lines } }
- * - episode は cue "sweets" の行の直前（みんとの場面の後、なるの場面の前）へ挿入する。
- * - afterCue[cue] は該当 cue の場面の終わり（次の cue 行の直前、最後の場面なら末尾）へ挿入する。
- * - 差し込むものが無ければ baseLines をそのまま返す。
- */
 export function buildTenYearsLines(baseLines, extras) {
-  const episode = Array.isArray(extras?.episode) && extras.episode.length ? extras.episode : null;
-  const afterCue = extras?.afterCue && typeof extras.afterCue === "object" ? extras.afterCue : null;
-  const extraFor = cue => cue && afterCue && Object.hasOwn(afterCue, cue)
-    && Array.isArray(afterCue[cue]) && afterCue[cue].length ? afterCue[cue] : null;
-  const hasAfter = !!afterCue && Object.keys(afterCue).some(cue => !!extraFor(cue));
-  if (!episode && !hasAfter) return baseLines;
-
-  const result = [];
-  let activeCue = null;
-  let episodeInserted = false;
-  for (const line of baseLines) {
-    if (line.cue) {
-      const tail = extraFor(activeCue);
-      if (tail) result.push(...tail);
-      if (episode && !episodeInserted && line.cue === "sweets") {
-        result.push(...episode);
-        episodeInserted = true;
-      }
-      activeCue = line.cue;
-    }
-    result.push(line);
-  }
-  const tail = extraFor(activeCue);
-  if (tail) result.push(...tail);
-  if (episode && !episodeInserted) result.push(...episode);
-  return result;
+  return composeTenYearsLines(baseLines, extras, DB.dialogues, affinityLevel);
 }
 
 export async function playTenYears(lines, { start, current, bookmark }) {

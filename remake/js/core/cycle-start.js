@@ -1,5 +1,6 @@
 // 周回開始（Issue #1228、NGPLUS-DESIGN.md §2・§3.3〜§3.5・§8）。
 import { state, newState, newCycleId, setState, save, STAT_KEYS, legacyFreeTickets } from "./state.js";
+import { migratePersonLessons } from "./growth-lessons.js";
 import { readCycleMeta } from "./cycle-meta.js";
 import { MAX_MONEY, KUJI_LIMITED_GRADES, KUJI_ONLY_EQUIPMENT, KUJI_TICKET_HARD_MAX } from "./rules.js";
 import { SUMI_RIG, closeSumiRigLoan } from "./home-rig-pick.js";
@@ -71,6 +72,8 @@ export function startNextCycle(pkg, options = {}) {
     closeSumiRigLoan(next);
   }
   if (next.kuji && typeof next.kuji === "object") for (const grade of KUJI_LIMITED_GRADES) delete next.kuji[grade];
+
+  migratePersonLessons(next);
 
   // §3.4-3: 抽出時に落ちた枠も復旧する。既定装備も所持していなければ枠を落とす。
   for (const slot of new Set([...Object.keys(defaultEquip), ...Object.keys(next.equip)])) {

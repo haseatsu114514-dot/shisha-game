@@ -118,6 +118,12 @@ await suite('craft-phone-layout', async check => {
     const waterDraw = await page.evaluate(() => QA.cs.waterResult.drawFeel);
     assert.equal(await page.locator('#toasts .water-level').isVisible(), false, '水位の知らせが工程レールを覆わない');
     await clean('配合: 空');
+    const base = page.locator(t('mix-base'));
+    await base.tap();
+    assert.equal(await base.getAttribute('aria-pressed'), 'true');
+    await clean('配合: 支給の葉');
+    await base.tap();
+    assert.equal(await base.getAttribute('aria-pressed'), 'false');
     if (grown) { // 一覧の頭は1行。記憶を開いても葉の行を押し下げない
       const firstRow = () => page.locator('.flavor-row').first().boundingBox();
       const before = await firstRow();
@@ -184,10 +190,15 @@ await suite('craft-phone-layout', async check => {
     await clean('炭の配置'); await page.locator(t('opt-triangle')).tap();
     await settle(300);
     assert.equal(await page.locator('[data-test="opt-same"], [data-test="opt-mixed"]').count(), 0);
-    await start('() => QA.heat.runHeat(QA.cs)');
+    await start('() => QA.heating = QA.heat.runHeat(QA.cs)');
     await page.locator(t('coal-0')).waitFor();
     assert(await page.locator('.heat-collected-label').isVisible(), '炭壺の数字に何を数えるかが付いている');
     await clean('炭焼き');
+    // 炭を放置すると、自動回収の結果が後の吸い出しの結果に重なる。全て取り出してから次へ進む。
+    await page.locator('.heat[aria-busy="false"]').waitFor();
+    for (const coal of await page.locator('.heat button.coal').all()) await coal.tap();
+    await page.locator(t('step-next')).tap();
+    await page.evaluate(() => QA.heating);
 
     // 蒸らし時間・雑念よけ
     await start('() => QA.steps.stepSteamTime(QA.cs)');

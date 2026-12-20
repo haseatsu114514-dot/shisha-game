@@ -194,9 +194,10 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   growth.settleGrowth();
   assert.equal(g.earned - start, 1, "a new ending does not issue the finale gift again");
 }
-// #4195 M-35: 全ミニゲームで同じ言葉（段の開き方・自己ベスト・練習）。閉じた段の札は、ひとつ下の段のクリアを言う
-assert.equal(T.PLAY_RULES.tier, "初級は最初から。中級・上級は、ひとつ下の段をクリアすると開く");
-assert.match(T.TIER_RULE_LINE, /ひとつ下の段をクリア.*自己ベストは段ごと/);
-assert.match(T.PLAY_RULES.practice, /段の外/);
-assert.deepEqual(T.TIERS.map(t => T.tierLockNote(t)), ["", "初級クリアで開く", "中級クリアで開く"]);
+// 2026-12-19 オーナー「解放条件とか書かなくていいや初級からやっていけばあくって分かるし」: 段の開き方の文（閉じた札の
+// 「〇級クリアで開く」・段の決まりの一行）は持たない。開き方そのもの（ひとつ下の段のクリア）は上の検査のとおり
+assert.equal(T.tierLockNote, undefined);
+assert.equal(T.TIER_RULE_LINE, undefined);
+assert.equal(T.PLAY_RULES, undefined);
+assert.equal(T.tierUnlockNote("axe", ["easy"]), "初級をクリア。中級が開いた。", "開いた時の一言は残す");
 console.log("play_tiers: ok");

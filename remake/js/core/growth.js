@@ -6,6 +6,8 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第2版（SPEC 2026-10-30）: 能力は3つ（才能・感覚・理論）、火種はレベル1つで2つ、色つきの火種は才・感・理。
 // 2026-11-11 オーナー「寝る前のレベルアップは不要」（SBD108）「一気にリザルトみたいに見せるのはいらない。都度経験値もらって達したらレベルアップがいい」（SBD122）:
 // 経験値が入ったその場でレベルが上がり、火種は手持ちに入る。画面はその場で短い演出を出す（操作は止めない）。火種を盤に灯すのは観音堂などで振り返った時。
+import { BOARD_VERSION, migratePersonLessons } from "./growth-lessons.js";
+export { BOARD_VERSION };
 import { state, save } from "./state.js";
 import { emit, on } from "./bus.js";
 import { setExpHooks, recordActionExp, affinityLevel, AFFINITY_RANK_PTS } from "./stats.js";
@@ -36,8 +38,6 @@ export const MAX_LEVEL = 99; // 2周目の終わりにやり込んで届く上�
 export const BOARD_TOTAL = BOARD_KEYS.reduce((n, b) => n + STAT_SQUARES[b]
   + BOARD_SHAPES[b].cells.filter(([, kind]) => kind === "gate").length, 0) + [...SKILLS,...STAT_UPGRADES].reduce((n, s) => n + s.cost, 0)
   + LESSONS.length * LESSON_COST; // 人のマスも火種で灯す（SBD163）
-/** 盤の型の版。違う版の灯し方は、使った火種を返して最初から（習得した授業は残す） */
-export const BOARD_VERSION = 16; // 16: 店番のスキル3つ（売り上手・波に乗る・フロアを読む）と仕事が早いの付け替え・強いスキル7→6（2026-11-27 SBD157）、15: ユニークなスキル3つ（聞き上手・くじ運・仕事が早い。2026-11-20 SBD154）、14: ♥5の授業を奥へ（第1章の人はスキルの先・あとの章の人は台座の先のいちばん奥。2026-11-20 SBD149）、 4: 授業の小道、5: 授業20、6: 1レベル1つ、7: 3盤とも7割、8: 3盤を同じ大きさに・1レベル2つ、9: 紋を下に・関門の先に授業、10: 関門を紋のそばに・極みは盤を埋めたご褒美、11: 3枚の形をそれぞれ変える、12: 紋の場所も盤ごと・授業は章の順に遠く（2026-10-30）、13: 輪つきの木・要のマス・アイコン（2026-10-31）
 /**
  * レベルアップ1回でもらう万能の火種（1.5）。2026-10-30 オーナー「いろんな盤をあけてく爽快感も欲しい」→「1レベル2つ・盤を細かく」（SBD60）:
  * どのレベルも2つ。盤は204（3盤とも68。v15 でユニークなスキルを各盤1つ足した。その前は198）で、1周目（中央 Lv.57、約140＋優勝などの上乗せ）で3つの盤どれも約7割。
@@ -191,6 +191,7 @@ export function ensureGrowth(s = state) {
   g.today = { xp: g.today.xp, learned: g.today.learned, gifts: g.today.gifts };
   g.seen = { fullLevelUp: g.seen?.fullLevelUp === true };
   if (!g.paid || typeof g.paid !== "object" || Array.isArray(g.paid)) g.paid = {};
+  migratePersonLessons(s);
   if (g.boardVersion !== BOARD_VERSION) refundOldBoard(g);
   // 無くなったマス（極み。SBD162）を灯していた旧セーブは、払った火種をそのまま返す
   for (const id of strings(g.nodes)) {
@@ -642,7 +643,7 @@ const RANK_ORDER = ["D", "C", "B", "A", "S"];
 export const AXE_RANKS = [["S", 0.8], ["A", 0.62], ["B", 0.45], ["C", 0.25], ["D", 0]];
 const rankOf = (total, max) => AXE_RANKS.find(([, min]) => (max > 0 ? total / max : 0) >= min)[0];
 const atLeast = (rank, need) => RANK_ORDER.indexOf(rank) >= RANK_ORDER.indexOf(need);
-/** 斧投げの自己ベストのランク（どのルールでも一番良いもの）。3投練習は数えない（練習は段の外・#4195 M-35 の PLAY_RULES.practice） */
+/** 斧投げの自己ベストのランク（どのルールでも一番良いもの）。3投練習は数えない（練習は段の外・#4195 M-35） */
 function bestAxeRank(s) {
   let best = null;
   for (const [mode, record] of Object.entries(s.flags?._axe_bar_records || {})) {
@@ -831,7 +832,6 @@ export function gaugeInfo(g = state?.growth) {
 setExpHooks({ enabled: growthEnabled, hold: holdExpChip, action: awardActionExp, recipe: awardRecipeExp, scene: awardSceneExp, affinity: awardAffinityStepExp, perks: growthPerks, bodyStamina: bodyStaminaBonuses,
   skill: growthSkill,
   committed: s => { if (s.growth?.respec) { syncRespecOpportunity(s.growth, s); closeRespecOpportunity(s.growth); } },
-  capacityBonus: s => growthLesson(s, "M-B4") ? LESSON_TUNING.stamina : 0,
   sleepMultiplier: s => (growthSkill(s, "K03") ? 1 + SKILL_TUNING.sleep : 1)
     * (growthLesson(s, "M-S3") && s.flags?._home_lavender_sleep === `${s.chapter || 1}:${s.day}` ? 1 + LESSON_TUNING.lavenderSleep : 1) });
 masteryHooks.multiplier = s => (1 + (growthPerks(s)?.tongue || 0) / 100)

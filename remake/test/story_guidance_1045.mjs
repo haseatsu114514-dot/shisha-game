@@ -23,7 +23,7 @@ for (const choice of ['_ch2_naru_listened','_ch2_naru_hurt']) {
 }
 console.log('PASS contact context: only completed story, both choices, chapter exit and pure reload');
 
-async function timerFixture(mode, experienced=false) {
+async function timerFixture(mode, experienced=false, growth={}) {
   const nodes=[];
   const node=(attrs={})=>({children:[],dataset:{},style:{},...attrs,
     append(...children){this.children.push(...children.filter(Boolean));},
@@ -37,8 +37,8 @@ async function timerFixture(mode, experienced=false) {
   const port=(name,values)=>new vm.SyntheticModule(Object.keys(values),function(){for(const [k,v] of Object.entries(values))this.setExport(k,v);},{context:ctx,identifier:name});
   const ctx=vm.createContext({console,setTimeout(){throw Error('Unexpected auto-start');}});
   const mods=new Map([
-    ['core/state.js',port('state',{state:{}})],
-    ['core/growth-effects.js',port('growth',{growthLesson:()=>false})],
+    ['core/state.js',port('state',{state:{growth}})],
+    ['core/growth-effects.js',port('growth',{growthLesson:(s,id)=>s.growth.nodes?.includes(id)})],
     ['core/util.js',port('util',{el,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))})],
     ['core/audio.js',port('audio',{SE:{click(){},select(){}}})],
     ['craft/session.js',port('session',{stepPanel:()=>node(),explainStepOnce:async()=>true})],
@@ -81,7 +81,22 @@ for(const mode of ['practice','tutorial']) {
   f.get('timer-start').click(); await f.pending;
   assert.deepEqual(f.cs, { ...f.before, steamSeconds: 480, steamMin: 8, steamShorten: true });
 }
-console.log('PASS actual timer: selected duration, presets, tutorial scale, reset and unchanged commit contract');
+{
+  const f=await timerFixture('practice',true,{nodes:['M-W4','M-S5']});
+  assert(f.get('timer-start').disabled,'Kumicho no longer unlocks a zero-minute start');
+  f.get('timer-preset-5').click();
+  assert.match(f.get('steam-duration-hint').textContent,/スティーブのタイマー.*10\.8秒/);
+  f.get('steam-shorten').click();
+  assert.match(f.get('steam-duration-hint').textContent,/スティーブのタイマー.*7\.2秒/);
+  f.get('timer-start').click();await f.pending;
+  assert.deepEqual(f.cs,{...f.before,steamSeconds:300,steamMin:5,steamShorten:true});
+  const legacy = {nodes:['M-W4'],legacyZeroSteam:true};
+  const old=await timerFixture('practice',false,legacy);
+  old.get('timer-start').click();await old.pending;
+  assert.deepEqual(old.cs,{...old.before,steamSeconds:0,steamMin:0,zeroSteam:true});
+  assert((await timerFixture('tutorial',false,legacy)).get('timer-start').disabled);
+}
+console.log('PASS actual timer: selected duration, presets, Steve, legacy zero, tutorial scale, reset and unchanged commit contract');
 
 // B08: 既習プレイヤーだけ、雑念回避の任意短縮を使える。初回・温度・採点・保存には触れない。
 {

@@ -125,7 +125,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
   };
   return lines;
 });
-const isSendoff = text => !!text?.includes("私、明日もここで作ります");
+const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
   for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
@@ -242,7 +242,7 @@ await suite("ch5-full-flow", async check => {
       await page.locator(scene(id)).waitFor();
       await page.locator(dt("ch5-continue")).click();
     }
-    // 3. 自由行動は日常ループ（#2033）: 地図・日付・昼夜。勝負の日はまだ無い。
+    // 3. 自由行動は日常ループ（#2033）: 地図・日付・昼夜。未予約なら90日目までを表示。
     await mapReady(page, { day: 51, slot: 0 });
     state = await get(page);
     assert.equal(state.flags._ch5.part, "free");
@@ -250,7 +250,7 @@ await suite("ch5-full-flow", async check => {
     for (const id of ["ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_full_house", "ch5_tsumugi_third"])
       assert.equal(state.flags._ch5.read[id], true, `${id} is committed between cards`);
     assert.equal(state.flags._ch5.matchDay, undefined);
-    assert.match(await page.locator(".hud").innerText(), /勝負の日まで[\s\S]*未定/);
+    assert.match(await page.locator(".hud").innerText(), /勝負の日まで[\s\S]*あと89日/);
     // ヒロインの店は、会ったことがあれば第5章の通いの小会話で出る（#2033 F）。この保存では会っていない。
     for (const unmet of ["minto", "shishark"])
       assert.equal(await page.locator(dt(`pin-${unmet}`)).count(), 0, `${unmet} only after meeting her`);
@@ -460,6 +460,55 @@ await suite("ch5-full-flow", async check => {
     assert.equal(cycle.carryPackage.fromCycleId, trueEnd.cycleId);
     await page.locator(dt("continue-cancel")).click();
   }, { reducedMotion: "reduce" });
+
+  // #5525: 89日目の夜まで準備できる。研究所から予約しても、未予約で朝を迎えても勝負は90日目。
+  for (const booked of [false, true]) {
+    await check(booked ? "chapter-five-lab-reservation" : "chapter-five-deadline", async page => {
+      await seedChapterFive(page);
+      await page.evaluate(async booked => {
+        const core = await import("./js/core/state.js");
+        const state = core.state;
+        state.day = state.flags._ch5.startDay + 88;
+        state.slot = 1;
+        state.flags._intro_ch5_catering_business = true;
+        if (booked) {
+          state.flags._ch2_region = "widehanga";
+          state.flags._ch5.read.ch5_free_tonari_practice = true;
+          state.flags._ch5.prep = { trial: "heat", adjusted: true };
+        }
+        core.save();
+      }, booked);
+      await loadSlot(page);
+      if (booked) {
+        await go(page, "ch5_lab");
+        await page.locator(dt("ch5-lab-challenge")).waitFor();
+        await committed(page, "ch5_lab_intro");
+        const log = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
+        assert.match(log, /あと1日/);
+        assert.doesNotMatch(log, /\{daysLeft\}/);
+        await page.locator(dt("ch5-lab-challenge")).click();
+        await committed(page, "ch5_lab_challenge");
+        await page.locator(dt("ch5-go-venue")).waitFor({ timeout: 60000 });
+        assert.equal(await page.locator(dt("ch5-cancel-schedule")).count(), 0);
+        await page.locator(dt("ch5-go-venue")).click();
+        await page.locator(dt("ch5-venue-go")).click();
+      } else {
+        await mapReady(page, { day: 139, slot: 1 });
+        await go(page, "rest");
+        await page.locator(scene("ch5_deadline")).waitFor({ timeout: 60000 });
+        assert.match(await page.locator(scene("ch5_deadline")).innerText(), /90日目の朝/);
+        await page.locator(dt("ch5-continue")).click();
+      }
+      await page.locator(matchScene("ch5_match_day_arrival")).waitFor();
+      const { day, phase, flags } = await get(page);
+      assert.equal(day, 140);
+      assert.equal(flags._ch5.matchDay, day);
+      assert.equal(flags._ch5.read.ch5_deadline, booked ? undefined : true);
+      assert.equal(flags._ch5_match_started, true);
+      assert.equal(phase, "tournament");
+      assert.equal(flags._ch5.won, null);
+    }, { viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  }
 
   await check("chapter-five-prep-blocks-low-stamina-and-allows-rest", async page => {
     await seed(page);

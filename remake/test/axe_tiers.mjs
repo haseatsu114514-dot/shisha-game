@@ -9,7 +9,8 @@ const growth = await import("../js/core/growth.js");
 const T = await import("../js/core/play-tiers.js");
 const { DIVISIONS, MODES } = await import("../js/minigames/axe-model.js");
 const { rankOf } = await import("../js/minigames/axe-challenges.js");
-const { AXE_TIER_DIVISION, AXE_TIER_PASS, axeTierClear, axeTierLock, axeTierBests } = await import("../js/daily/axe-bar-tiers.js");
+const Tiers = await import("../js/daily/axe-bar-tiers.js");
+const { AXE_TIER_DIVISION, AXE_TIER_PASS, axeTierClear, axeTierBests } = Tiers;
 
 // 確定した10投の結果（axe.js の runAxeThrow と同じ形の、判定に使う所だけ）
 const league = (division, total, extra = {}) => ({ completed: true, cancelled: false, mode: "league", opponent: null, division,
@@ -23,9 +24,10 @@ assert.deepEqual(Object.values(AXE_TIER_DIVISION), ["rec", "am", "pro"]);
 for (const division of Object.values(AXE_TIER_DIVISION)) assert(DIVISIONS[division], division);
 assert.equal(T.TIER_GAMES.axe.clear, "その部門の10投で、初級はB・中級と上級はAランク以上");
 assert.deepEqual(AXE_TIER_PASS, { easy: ["S", "A", "B"], normal: ["S", "A"], hard: ["S", "A"] });
-assert.equal(axeTierLock("easy"), "");
-assert.equal(axeTierLock("normal"), "初級クリアで開く");
-assert.equal(axeTierLock("hard"), "中級クリアで開く");
+// 画面の名前は段と同じ（初級・中級・上級）。レク・アマ・プロのような専門用語や開き方は出さない（2026-12-19 オーナー）
+assert.deepEqual(Object.values(AXE_TIER_DIVISION).map(id => DIVISIONS[id].name), ["初級", "中級", "上級"]);
+for (const { name, note } of Object.values(DIVISIONS)) assert.doesNotMatch(name + note, /レク|アマ|プロ|WATL|部門/, name);
+assert.equal(Tiers.axeTierLock, undefined, "閉じた段の札に開き方を書く関数は無い");
 
 // クリアの線: 初級（レク）は B 以上、中級（アマ）・上級（プロ）は A 以上（axe-challenges.js の RANKS と同じ境目）
 assert.equal(B_LINE, 29);
@@ -113,7 +115,6 @@ assert.deepEqual(imported(withRecords({ league: { plays: 1, best: entry("am", 30
 assert.deepEqual(imported(withRecords("broken")), []);
 
 // #4195 M-35: 10投の自己ベストは段（部門）ごと。段ごとの記録を正とし、旧保存は部門の分かる best・last だけから読む
-assert.equal(axeTierLock("normal"), T.tierLockNote("normal"), "閉じた段の札は全ミニゲーム共通の文");
 assert.deepEqual(axeTierBests(undefined), {});
 assert.deepEqual(axeTierBests({ plays: 3, best: entry("rec", 50), last: entry("am", 30) }), { easy: entry("rec", 50), normal: entry("am", 30) });
 assert.deepEqual(axeTierBests({ plays: 4, best: entry("rec", 50), last: entry("am", 20), bests: { am: entry("am", 33), pro: entry("pro", 41) } }),

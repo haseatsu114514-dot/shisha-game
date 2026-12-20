@@ -13,12 +13,12 @@ export function needsLowStaminaPrompt() {
     || !state.flags._ramune_offer_seen && ownedRamune(state).length > 0);
 }
 
-export function ramuneRow({ id, name, image, effect }, count) {
-  return el("div.ramune-item", { dataset: { test: `ramune-item-${id}` } }, [
-    el("img.ramune-art", { src: image, alt: "" }),
-    el("div.ramune-details", [
-      el("b", { text: `${name} ×${count}` }),
-      el("small", { text: effect }),
+export function ramuneRow({ id, name, image, effect }, count, create = el) {
+  return create("div.ramune-item", { dataset: { test: `ramune-item-${id}` } }, [
+    create("img.ramune-art", { src: image, alt: "" }),
+    create("div.ramune-details", [
+      create("b", { text: `${name} ×${count}` }),
+      create("small", { text: effect }),
     ]),
   ]);
 }

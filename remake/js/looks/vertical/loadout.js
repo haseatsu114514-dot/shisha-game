@@ -1,5 +1,5 @@
-// 「持ち物」の装備選択。候補・装着可否は pickEquipment の札をそのまま使い、
-// 決定だけを元のボタンへ渡す。装備候補は既定の絵で表示する。
+// 「持ち物」の装備選択。通常の縦は候補と操作をそのまま受け取る。
+// 従来の表示経路では pickEquipment の札を同じ形式にして使う。
 import { el } from "../../core/util.js";
 import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
@@ -90,20 +90,32 @@ export function centerLoadoutChoice(view) {
 }
 
 export function createLoadout(grid, mirror) {
+  if (grid.choices) return loadoutView(grid);
   const panel = grid.closest(".dm-panel");
-  const gear = state.equip;
   const choices = [...grid.querySelectorAll("button.opt")].map(source => {
     const item = DB.equipById[source.dataset.test.slice(4)];
     const art = source.querySelector(".shop-product-art");
-    return { source, item, art: art && mirror(art) };
+    const icon = art && mirror(art);
+    return {
+      item, art: () => icon?.cloneNode(true), disabled: source.disabled,
+      badge: source.querySelector(".opt-badge")?.textContent,
+      desc: source.querySelector("small")?.firstChild?.textContent || "",
+      select() { if (source.isConnected && !source.disabled && !grid.closest("[hidden]")) source.click(); },
+    };
   });
+  const button = test => () => panel.querySelector(`[data-test="${test}"]`)?.click();
+  return loadoutView({ choices, back: button("menu-gear-back"), auto: button("menu-rig-auto"), compare: button("setup-compare") });
+}
+
+function loadoutView({ choices, back, auto, compare }) {
+  const gear = state.equip;
   const choosingRig = choices[0]?.item.type === "homeware";
   const type = choosingRig ? "rig" : choices[0]?.item.type;
   const rigId = equippedRigId(state);
   const rig = !choosingRig && isOwnedRig(state, rigId) && DB.equipById[rigId];
   const current = DB.equipById[choosingRig ? rigId : gear[type]];
-  let selected = choices.find(c => c.item === current && !c.source.disabled) ||
-    choices.find(c => !c.source.disabled) || choices[0];
+  let selected = choices.find(c => c.item === current && !c.disabled) ||
+    choices.find(c => !c.disabled) || choices[0];
 
   function modelName(item) {
     const name = !choosingRig && MODELS.get(item.id);
@@ -111,7 +123,7 @@ export function createLoadout(grid, mirror) {
   }
 
   function picture(choice) {
-    const fallback = () => choice.art?.cloneNode(true) || el("span", { text: equipmentFamilyName(choice.item) || "機材" });
+    const fallback = () => choice.art() || el("span", { text: equipmentFamilyName(choice.item) || "機材" });
     if (choosingRig || !MODELS.has(choice.item.id)) return fallback();
     return el("img.vt-loadout-model", {
       src: modelUrl(choice.item.id), alt: "", decoding: "async", draggable: "false",
@@ -131,15 +143,13 @@ export function createLoadout(grid, mirror) {
   const ok = el("button.vt-loadout-ok", {
     type: "button", text: "装備", dataset: { test: "vt-loadout-ok" },
     onclick: () => {
-      const source = selected?.source;
-      if (source?.isConnected && !source.disabled && !grid.closest("[hidden]")) source.click();
+      if (view.isConnected && selected && !selected.disabled) selected.select();
     },
   });
   const position = el("span.vt-loadout-position");
   const cards = el("div.vt-loadout-cards", { role: "group", "aria-label": "装備候補" });
   for (const choice of choices) {
-    const { item, source } = choice;
-    const badge = source.querySelector(".opt-badge")?.textContent;
+    const { item, disabled, badge } = choice;
     choice.icon = el("span.vt-loadout-icon");
     choice.name = el("b");
     // 同じ形・同じ色の贈り物は、贈り主で区別する。正式名は読み上げと大見出しに残す。
@@ -147,7 +157,7 @@ export function createLoadout(grid, mirror) {
     const caption = item.gift ? item.name.split(/が育てた|からの|のハガル/)[0]
       : stock === null ? "" : stock ? `残り${stock}個` : "大会支給";
     choice.card = el("button.vt-loadout-card", {
-      type: "button", title: item.name, disabled: source.disabled, dataset: { test: `sheet-${source.dataset.test}` },
+      type: "button", title: item.name, disabled, dataset: { test: `sheet-opt-${item.id}` },
       onclick: () => {
         if (selected === choice) return;
         SE.uiCursor?.();
@@ -159,7 +169,7 @@ export function createLoadout(grid, mirror) {
       choice.icon, choice.name,
       caption ? el("span.vt-loadout-tag", { text: caption, "aria-hidden": item.gift ? "true" : null }) : null,
       badge ? el("span.vt-loadout-badge", {
-        text: source.disabled ? type === "bowl" ? "HMD非対応" : "器に非対応" : badge,
+        text: disabled ? type === "bowl" ? "HMD非対応" : "器に非対応" : badge,
         title: badge,
       }) : null,
     ]);
@@ -175,14 +185,14 @@ export function createLoadout(grid, mirror) {
   const view = el("section.vt-loadout", { dataset: { test: "vt-loadout" }, "aria-label": "機材の装備" }, [
     el("header", [
       el("button", { type: "button", text: "‹ 装備欄", dataset: { test: "sheet-menu-gear-back" },
-        onclick: () => panel.querySelector('[data-test="menu-gear-back"]').click() }),
+        onclick: back }),
       el("b", [SLOT[type] || "機材", position]),
       choosingRig ? el("button", {
         type: "button", text: gear.rig ? "自動に戻す" : "自動選択中", disabled: !gear.rig,
         dataset: { test: "sheet-menu-rig-auto" },
-        onclick: () => panel.querySelector('[data-test="menu-rig-auto"]')?.click(),
+        onclick: auto,
       }) : el("button", { type: "button", "aria-label": "性能比較", dataset: { test: "sheet-setup-compare" },
-        onclick: () => panel.querySelector('[data-test="setup-compare"]').click() }, [mark("compare"), "比較"]),
+        onclick: compare }, [mark("compare"), "比較"]),
     ]),
     el("div.vt-loadout-stage", [
       el("span.vt-loadout-type", { "aria-hidden": "true", text: LETTERING[type] }),
@@ -205,12 +215,12 @@ export function createLoadout(grid, mirror) {
     // 選んでいる機材そのものが装備中なら、札の印だけに留める。台の自動選択は残す。
     equipped.hidden = !!current && selected?.item === current && !choosingRig;
     currentName.hidden = selected?.item === current;
-    ok.disabled = !selected || selected.source.disabled;
+    ok.disabled = !selected || selected.disabled;
     if (!selected) {
       title.textContent = "候補なし";
       return;
     }
-    const { item, source } = selected;
+    const { item, disabled, badge, desc } = selected;
     const pair = type === "bowl" ? matchingEquipmentStyle(item, DB.equipById[gear.hms])
       : type === "hms" && matchingEquipmentStyle(DB.equipById[gear.bowl], item);
     // 切り替え途中に次を押しても、退場する絵は直前の一枚だけ。
@@ -235,10 +245,10 @@ export function createLoadout(grid, mirror) {
     }
     title.textContent = modelName(item);
     title.style.setProperty("--letters", Math.max(9, title.textContent.length));
-    effect.replaceChildren(...(pair && !source.disabled ? [mark("pair"), pair.name] : []));
+    effect.replaceChildren(...(pair && !disabled ? [mark("pair"), pair.name] : []));
     // 使い方は比較の詳細に集約。ゲージに出ない台の効果・数値特典と装備不可の理由は残す。
-    const hint = source.querySelector("small")?.firstChild?.textContent || "";
-    if (source.disabled) note.textContent = source.querySelector(".opt-badge").textContent;
+    const hint = desc || "";
+    if (disabled) note.textContent = badge;
     else if (choosingRig) note.replaceChildren(...hint.split("・").map(text => el("span", { text })));
     else note.textContent = /[%＋+]/.test(hint) ? hint : "";
     ok.textContent = choosingRig && !gear.rig ? "固定" : "装備";

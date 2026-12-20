@@ -4,7 +4,7 @@ import { el, sleep, yen } from "../core/util.js";
 import { layers, dayCard, dayTurn, modal, toast, fadeBlack, bannersIdle, setBg, refreshWeather, dropRetired, gainCard, withSceneLoading } from "../core/ui.js";
 import { state, save, holdActionSave, config } from "../core/state.js";
 import { openMenu as openFullMenu } from "./menu.js";
-import { addMoney, addStamina, gainAffinity, affinityLevel, prepareLoveAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition } from "../core/stats.js";
+import { addMoney, addStamina, gainAffinity, affinityLevel, prepareLoveAffinity, paidAction, staminaAfter, staminaRatio, maxStamina, currentCondition, trainAtGym, gymLiftText } from "../core/stats.js";
 import { battlePromiseAtVisit } from "./battle-trial.js";
 import { conditionForRatio } from "../core/condition.js";
 import { coldRisk, catchesCold, fitActive, FIT_DAYS } from "../core/illness.js";
@@ -43,6 +43,7 @@ import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
+import { shishaStamina } from "../core/growth-effects.js";
 import { EXP, gainExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
@@ -81,7 +82,7 @@ export async function prepareHiyoriRoute(owner) {
  * 日常パート。章側は実装済みの最終日、街の選択と固有行動だけを差し替えられる。
  * @param def.nightEvents { [day]: { pin, beat, run: async () => {} } }
  * @param def.onQuit タイトルへ戻る処理
- * @param def.untilDay 最終日の通算日（大会・勝負の日）。getter でもよい（第5章は日程が決まるまで Infinity）
+ * @param def.untilDay 最終日の通算日（大会・勝負の日）。第5章では勝負日が決まるまで期限日を返す getter
  * @param def.undatedNote 最終日が決まっていないときの朝・夜明けのカードの一言
  * @param def.dateInvitations false で恋人のデートの誘いを出さない
  * @param def.withLovers () => 恋人ID[]。今いっしょにいて、朝のLIMEを送ってこない恋人（第4章のドバイの同行者）
@@ -221,7 +222,7 @@ export async function runDaily(def) {
   }
 }
 
-/** 章の最終日（大会・勝負の日）の通算日。章定義の untilDay（第5章は日程が決まるまで Infinity の getter）。 */
+/** 章の最終日（大会・勝負の日）の通算日。日程が変わるため、章定義の untilDay をその都度読む。 */
 const finalDayAbs = () => chapterDef?.untilDay ?? TOURNAMENT_DAY;
 /** 今夜が最終日の前夜か（寝ると最終日の朝）。 */
 const finalEve = () => state.day + 1 >= finalDayAbs();
@@ -773,10 +774,14 @@ async function takeAction() {
   state.visitedDay[spot.id] = state.day;
   // 章が足す、行き先の行動を終えた後の記録（第5章の店めぐり帳の判子など）。保存は下の afterAction が行う
   chapterDef.afterSpot?.(spot);
-  // チョコザップ（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい
+  // サクッとジム（地元の店と、spot.gym の付いた東京の店＝第3章・第5章）: その日から数日、風邪をひきにくい。
+  // 体力の上限も1上がる（ジムで上がるのは合わせて5まで・core/stats.js の trainAtGym・#5577）
   if ((spot.id === "choizap" || spot.gym) && state.flags._gym_member) {
     state.flags._fit_since = { chapter: state.chapter, day: state.day };
+    const gained = trainAtGym(state);
     toast(`体が整った。${FIT_DAYS}日間は風邪をひきにくい`, { kind: "good" });
+    // 体力の上限は別の知らせにする（一つにまとめると、縦画面で括弧の途中から折れる）
+    if (gained) { toast(gymLiftText(gained, state), { kind: "good" }); updateHud(); }
   }
   // slotsUsed は日常側が追加で進める枠数。行き先で精算済みなら 0。
   state.slot = Math.min(2, state.slot + slotsUsed);
@@ -817,7 +822,8 @@ async function performSpotAction(spot, saveGate, work) {
       if (result.used && state === actionOwner) await recipeFindAfterVisit(spot, { bg: roamerBg() });
       // プチ修羅場（恋人が2人以上・一度きり）: 居合わせ・予約表・映画館・なるの釘。訪問は済んでいて、行動も料金も使わない
       if (result.used && state === actionOwner) { strainAfterVisit(spot); await petitAfterVisit(spot, { bg: roamerBg() }); }
-      if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg() });
+      // 話だけ・店番の行動の後は、居合わせた人の書き出しを合わせる（result.roamLead。#5659）
+      if (result.used && state === actionOwner) await meetRoamer(spot, scheduledRoamer, { bg: roamerBg(), lead: result.roamLead });
       return result;
     }
   }
@@ -856,7 +862,8 @@ async function performSpotAction(spot, saveGate, work) {
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
     if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
-    if (!(await staminaGuard(sub === "baito" ? -SHIFT_STAMINA : -16))) return { used: false, exerted };
+    const stamina = sub === "baito" ? -SHIFT_STAMINA : sub === "strawberry" ? shishaStamina(actionOwner, -16) : -16;
+    if (!(await staminaGuard(stamina))) return { used: false, exerted };
     if (state !== actionOwner) return { used: false, exerted: false };
     // 店番の途中は保存しない（途中の体力・訪問記録だけが残らないよう、行動の精算まで保存を止める）
     if (sub === "baito" && saveGate) {
@@ -867,7 +874,7 @@ async function performSpotAction(spot, saveGate, work) {
     // #2213 B04: 「まかないで練習」はシフト上がりのメニューで選ぶ（tonari.js）。独立の行動としては選べない。
     if (sub === "strawberry") {
       const { runStrawberryTrial } = await import("../chapters/ch2-strawberry-trial.js");
-      addStamina(-16);
+      addStamina(stamina);
       const { masteryGained } = await runStrawberryTrial({ bg: TONARI_BG, isCurrent: () => state === actionOwner });
       if (masteryGained) toast("使ったフレーバーの熟練度が育った。持ち物で確認できる", { kind: "good" });
     } else if (sub === "baito") {

@@ -80,7 +80,7 @@ const SCRIPT = {
   dialogue_id: "__look_neo",
   lines: [
     { speaker: "minto", face: "normal", text: LONG },
-    { speaker: "hiyori", portrait: false, text: "……また見つかっちゃった", inner: "よし、今のはかなり儚い。決まった" },
+    { speaker: "hiyori", portrait: false, text: "また見つかっちゃった", inner: "よし、今のはかなり儚い。決まった" },
     { speaker: "", text: "店の奥で、炭のはぜる小さな音がした。" },
     { speaker: "tsumugi", face: "normal", text: "……これ、応募してもいいですか。" },
     { speaker: "minto", face: "smile", text: "みんとのチャームポイント、教えてあげよっか？" },
@@ -270,7 +270,7 @@ async function conversation(page, { phone }) {
   assert.equal(m.breathe, "neo-breathe", "立ち絵がゆっくり呼吸する");
 
   // 2行目: ひよりの本心（本文1行＋本心1行）。立ち絵を出さない行なので、色は名前から引く。
-  await advance(page, "……また見つかっちゃった");
+  await advance(page, "また見つかっちゃった");
   await settle(page);
   m = await measure(page);
   assertLayout(m, "本心つき", { lines: 1, phone });
@@ -1216,7 +1216,7 @@ const CHAPTER_MAPS = {
     await mapSettled(page, "ch4_dubai_inn");
   } },
   // 第5章の地元（HUD に「勝負の日まで」）。
-  ch5: { expect: { day: "3", goal: "勝負の日まで未定", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3", "勝負の日まで未定", "所持金50,000円"] }, async open(page) {
+  ch5: { expect: { day: "3/90", goal: "勝負の日まであと87日", pins: ["tonari", "c_station", "ch5_to_tokyo"], menu: ["DAY3/90", "勝負の日まであと87日", "所持金50,000円"] }, async open(page) {
     await loadSeeded(page, async (common) => {
       const core = await import("./js/core/state.js");
       const value = core.newGame();

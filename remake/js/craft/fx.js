@@ -210,16 +210,16 @@ export function exhale(host, { color = "#d9d2e6", grand = false, quality = "good
 const RING = { radius: .03, size: .012, squash: [.55, 1], grow: .03, drift: .085, rise: .05, life: 1.7 };
 
 /**
- * 煙の輪（スモークリング K21・龍の煙 M-S7）を、はじめの口元から吹く。anchor は作業台の中の要素（どの作業台かを知るため）。
+ * 煙の輪（スモークリング K21）を、はじめの口元から吹く。anchor は作業台の中の要素（どの作業台かを知るため）。
  * 描けたら true。描けないとき（自動操作・「動きを減らす」・はじめの絵が出ていない）は false を返すので、呼び出し側は従来の輪を見せる。
  */
-export function smokeRing(anchor, { color = "#e4dff0", big = false } = {}) {
+export function smokeRing(anchor, { color = "#e4dff0" } = {}) {
   const host = anchor?.closest?.(".bench"), mode = fxMode();
   if (!host || mode === "off" || mode === "still" || !smokeAllowed()) return false;
   const mouth = workerMouth(host);
   if (!mouth) return false;
-  const colors = [smokeTint(hex6(color), big ? .5 : .2)];
+  const colors = [smokeTint(hex6(color), .2)];
   const at = { x: mouth.x + .035, y: mouth.y - .012, colors };
-  workerSmoke(host, mouth).breathe(ringBreath(big ? { ...RING, ...at, radius: .046, size: .017, grow: .04, drift: .07, rise: .075, life: 2.3 } : { ...RING, ...at }));
+  workerSmoke(host, mouth).breathe(ringBreath({ ...RING, ...at }));
   return true;
 }

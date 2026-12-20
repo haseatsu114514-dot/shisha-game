@@ -44,7 +44,7 @@ const HOME_PINS = {
 // 店は周りと同じ大きさの建物の一つとして描いてあり、看板で見分ける。位置を動かす時は絵の建物も確かめる。
 // ここに無い行き先が地図に出る時（第5章だけの行き先など）は、その地域は 16:9 の絵と上の座標のまま出す（map.js の squareCovers）。
 const SQUARE_PINS = {
-  // 橙須の従来版。第2章以降と新しい高架駅の絵を使わない画面で使う。
+  // 橙須の従来版。第3章以降と高架駅の絵を使わない画面で使う。
   home: {
     station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [67, 22],
     tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
@@ -54,6 +54,7 @@ const SQUARE_PINS = {
   widehanga: {
     station: [22, 20], ch2_c_station: [84, 18], ch2_tournament_hall: [78, 28], ch2_aquarium: [20, 50], ch2_shop: [54, 52], ch2_ageha: [80, 46],
     ch2_sento: [20, 68], ch2_kumicho: [79, 66], ch2_rei: [54, 78], rojiura_cinema: [36, 84], trpg_bar: [87, 80],
+    ch5_lab: [12, 88],
   },
   // 第3章（東京）。ch3_tokyo_／ch5_tokyo_ を外した名前で引く。奥の部屋は mukai の並びの小さな建物
   tokyo: {
@@ -71,11 +72,11 @@ const SQUARE_PINS = {
     ch4_dubai_dunes: [9, 92],
   },
 };
-// 第1章の高架駅案01（#5515）。各看板の足を承認画像の店舗・施設の屋根に合わせる。
+// 第1・2章の高架駅案01（#5515）。第2章のSHISHARKはアーケード東脇の青いひさしの店。
 const OSU_STATION_PINS = {
   shop: [14, 15], minto: [46, 15], cafe: [36, 32], choizap: [87, 33], axe_bar: [61.5, 40],
   tonari: [14.5, 64], kannon: [29.5, 62], naru: [79, 66], adam: [34, 80], c_station: [57, 87], rest: [84, 86],
-  station: [24, 46],
+  station: [23, 39], shishark: [48.5, 62.5],
 };
 export const osuStationPinPosition = (id) => OSU_STATION_PINS[id];
 

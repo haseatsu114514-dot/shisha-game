@@ -312,11 +312,15 @@ const rankImpacts = {
 
 // 次の昇格や作業台の終了時に、直前のコールと読み込み待ちを打ち切る。
 export function createCraftRankCue(take) {
-  // 通常はICE。original（旧コール）や候補外は直下の録音を使う。
-  const voiceId = take || "ice";
-  const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
-  const rankCallFile = grade => ["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)
-    ? `craft_rank/${folder}${grade}.mp3` : null;
+  // 通常は昇格時にAliceとEmmaの中間の声、開始時のDに従来のICEを使う。
+  const voiceId = take || "blend";
+  const rankCallFile = grade => {
+    if (!["D", "C", "B", "A", "S", "SS", "SSS"].includes(grade)) return null;
+    if (voiceId === "blend") return `craft_rank/${grade === "D" ? "ice" : "ice-blend"}/${grade}.mp3`;
+    // original（旧コール）や候補外は直下の録音を使う。
+    const folder = ["ice", "edge", "growl"].includes(voiceId) ? voiceId + "/" : "";
+    return `craft_rank/${folder}${grade}.mp3`;
+  };
   let request = 0, voice = null;
   const stop = () => {
     request++;

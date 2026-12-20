@@ -203,6 +203,37 @@ for (const shape of ["tsutsu", "wan", "hira"]) {
           checkView(body);
         }
       }
+      // 同じ器・同じ重さで銘柄を交換しても、計量と詰め方で同じ葉色を使う。
+      const leafOf = view => handmade ? view.children[0].children[0] : view.children[1];
+      const filters = new Set();
+      for (const [tone, mix] of [
+        ["red", { double_apple: 6, peach: 6 }],
+        ["blond", { double_apple: 5, peach: 4, mango: 3 }],
+        ["dark", { dark_earlgrey: 12 }],
+        ["red", { peach: 6, double_apple: 6 }],
+      ]) {
+        const sample = { ...cs, mix };
+        showMixAmount(scale, sample, 12, item.capacity, 145);
+        assert.equal(scale.dataset.leafTone, tone, item.id);
+        const filter = leafOf(scale.children[1]).style.filter;
+        filters.add(filter);
+        assert.equal(Boolean(filter), tone !== "red");
+        for (const view of scale.children.slice(1)) {
+          assert.equal(leafOf(view)?.style.filter || "", filter, item.id);
+        }
+        const sources = bowlArtFiles(sample);
+        for (const pack of ["fluffy", "normal", "firm"]) {
+          const view = packingBowlPreview(sample, pack);
+          assert.equal(leafOf(view)?.style.filter || "", filter, item.id);
+          assert.equal(view.children[0].style.filter, empty.children[0].style.filter, item.id);
+          if (!filter) continue;
+          assert(view.children[0].style.backgroundImage.includes(source), item.id);
+          const leaf = leafOf(view);
+          assert(sources.some(file => (leaf.style.backgroundImage || leaf.style.background).includes(makingUrl(file))), item.id);
+          if (handmade) assert.equal(Boolean(leaf.style.maskImage), item.family === "phunnel");
+        }
+      }
+      assert.equal(filters.size, 3, item.id);
     }
     const expected = {
       silicone_bowl: makingUrl("bowl_empty_silicone.png"), hagal_80beat: makingUrl("bowl_empty_phunnel.png"), suyaki_hagal: makingUrl("bowl_empty_clay.png"),

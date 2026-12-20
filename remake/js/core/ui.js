@@ -1,6 +1,6 @@
 // 画面の土台: 背景・画面切替・煙ワイプ・トースト・ステ通知・モーダル・カウントダウン・スタンプ。
 import { portraitOnly, RICH_DIALOG_BODY } from "./portrait-mode.js";
-import { $, el, sleep, nextFrame } from "./util.js";
+import { $, el, inlineText, sleep, nextFrame } from "./util.js";
 import { setData } from "./dom-write.js";
 import { syncBackdrop } from "./stage-fit.js";
 import { emit, on } from "./bus.js";
@@ -567,12 +567,18 @@ export async function fadeBlack(mid, ms = 500) {
 
 // ---------------------------------------------------------------- トースト／通知
 
-export function toast(text, { ms = 2600, kind = "", se = "", receipt = null } = {}) {
+export function toast(text, { ms = 2600, kind = "", se = "", receipt = null, detail = "" } = {}) {
   if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
   const effect = { "charm-bonus": ["魅", "魅力"], "insight-hint": ["察", "洞察"] }[kind];
-  const t = el(`div.toast${kind ? "." + kind : ""}`, effect
-    ? [el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text })]
-    : { text });
+  const t = el(`div.toast${kind ? "." + kind : ""}`);
+  if (detail) {
+    t.classList.add("toast-summary");
+    t.append(el("strong", { text }), el("small", { text: detail }));
+  } else if (effect) {
+    t.append(el("span.toast-badge", { text: effect[0], "aria-label": `${effect[1]}の効果` }), el("span", { text }));
+  } else {
+    t.textContent = text;
+  }
   // 縦画面の入手札。絵は実際に表示する時にのみ作る。
   if (receipt) t.receipt = receipt;
   layers.toasts.append(t);
@@ -931,7 +937,7 @@ function richBody(html) {
  * 渡すと横の部品（題・本文・ボタン）を作らず、中身と選択肢を箱の verticalSheet に持たせて、
  * 縦のシート（looks/vertical/sheet-mirror.js）が直接描く（#5702）。
  */
-export function modal({ title = "", body = "", verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
+export function modal({ title = "", body = "", renderDetails, verticalCard = null, verticalSheet = null, options = [{ label: "OK", value: true, primary: true }], className = "", signal, confirmSe = "select" }) {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise((resolve) => {
     const previousFocus = document.activeElement;
@@ -950,6 +956,7 @@ export function modal({ title = "", body = "", verticalCard = null, verticalShee
       role: "dialog", "aria-modal": "true", ...(title ? { "aria-label": title } : {}),
     }, direct || sheet ? [] : [
       title ? el("h3", { text: title }) : null,
+      renderDetails?.(),
       typeof body === "string" ? el("div.modal-body", { html: keepWords(body) }) : el("div.modal-body", [typeof body === "function" ? body() : body]),
       el("div.modal-actions", options.map((o) =>
         el(`button.btn${o.primary ? ".primary" : ""}`, {
@@ -976,10 +983,11 @@ export function modal({ title = "", body = "", verticalCard = null, verticalShee
       resolve(value);
     };
     const abort = () => close(null);
+    box.renderDetails = renderDetails;
     if (direct) {
       box.dataset.verticalActions = "dialog";
       box.verticalActions = {
-        title, lead: el("span", { html: keepWords(body) }).textContent, verticalCard,
+        title, lead: inlineText(el("span", { html: keepWords(body) })), verticalCard,
         choices: options.map(o => ({ label: o.label, sub: o.sub, badge: o.badge, test: o.test, disabled: o.disabled, primary: o.primary, run: () => confirm(o) })),
       };
     }

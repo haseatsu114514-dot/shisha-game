@@ -2,7 +2,7 @@
 // リアルタイム受信のように打ち込み演出つきで1件ずつ流さず、開いた瞬間にまとめて出す。
 // 場面の中で届く物語分（story）は従来どおり1件ずつ流れることもあわせて確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { suite, baseURL } from "./support.mjs";
 
 const control = (page, test) => page.locator(`[data-test="${test}"]`);
 
@@ -29,6 +29,61 @@ const OBSERVER = () => {
 };
 
 await suite("lime-unread-bulk", async check => {
+  await check("portrait-list-reply-without-hidden-phone", async page => {
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      const { DB } = await import("./js/core/data.js");
+      const { showScreen } = await import("./js/core/ui.js");
+      const { openLime } = await import("./js/daily/phone.js");
+      const s = newGame();
+      Object.assign(s, { phase: "daily", chapter: 1, day: 5, slot: 0 });
+      Object.assign(s.flags, { _intro_minto: true, known_name_minto: true });
+      s.met.minto = true;
+      s.contacts.push("minto");
+      s.affinity.minto = 10;
+      const msg = structuredClone(DB.lime.find(m => m.id === "lime_minto_day5"));
+      s.inbox = [{ id: msg.id, day: 5, chapter: 1, msg, read: false, done: false, replyState: "waiting", log: [] }];
+      showScreen("map");
+      window.limeRun = openLime();
+    });
+    const shell = page.locator("#modal.show > .phone-overlay");
+    const noHiddenPhone = async () => {
+      assert.equal(await shell.evaluate(node => node.childElementCount), 0, "裏に端末やトークを作らない");
+      assert.equal(await page.locator("#stage").evaluate(node => node.getClientRects().length), 0);
+    };
+    const tap = id => control(page, `sheet-${id}`).tap();
+    await control(page, "sheet-lime-chat-minto").locator(".s-lcr-dot").waitFor();
+    await noHiddenPhone();
+    await tap("lime-chat-minto");
+    const first = control(page, "sheet-reply-0");
+    await first.waitFor();
+    assert(await page.locator(".s-lime-row.s-peer.s-past").count() > 0, "届いていた分を一括で開く");
+    await noHiddenPhone();
+    const sent = await first.innerText();
+    await first.tap();
+    await control(page, "sheet-phone-next").waitFor();
+    assert.equal(await page.locator(".s-lime-row.s-me .s-lime-bubble").innerText(), sent);
+    await noHiddenPhone();
+    await tap("phone-next");
+    await control(page, "sheet-lime-chat-minto").waitFor();
+    assert.equal(await page.locator(".s-lcr-dot").count(), 0);
+    await tap("lime-chat-minto");
+    await control(page, "sheet-phone-next").waitFor();
+    assert.equal(await page.locator(".s-lime-row.s-me .s-lime-bubble").count(), 1, "開き直しても送った返事は1通");
+    await tap("lime-back");
+    await tap("phone-close");
+    await page.evaluate(() => window.limeRun);
+    assert.equal(await shell.count(), 0);
+    assert.deepEqual(await page.evaluate(() => {
+      const item = window.__remake.state.inbox[0];
+      return [item.read, item.done, item.log.filter(entry => entry.me).length];
+    }), [true, true, 1]);
+  }, {
+    pageReadySelector: '[data-test="vt-title-new"]',
+    pageEntry: baseURL + (baseURL.includes("?") ? "&" : "?") + "look=vertical&verticalOnly=1",
+    viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+  });
+
   await check("backlog-shows-all-at-once-390x844", async page => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async (observer) => {

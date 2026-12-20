@@ -29,7 +29,7 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
   dubai_camel_race: { name: "ラクダレース場", file: "dubai-camel-race", ext: "webp", sheet: [512, 461], frame: [0, 0, 512, 461] },
   trpg_bar: { name: "ボドゲカフェ", file: "trpg-bar", ext: "webp", sheet: [555, 432], frame: [0, 0, 555, 432] },
   ch4_festa: { name: "FESTA", file: "ch4-festa", ext: "webp", sheet: [768, 512], frame: [0, 0, 768, 512], pinFrame: [103, 61, 566, 390] },
-  ch4_dubai_longlong: { name: "龍龍水煙館", file: "ch4-longlong", ext: "webp", sheet: [554, 423], frame: [0, 0, 554, 423] },
+  ch4_dubai_longlong: { name: "龍々水煙館", file: "ch4-longlong", ext: "webp", sheet: [554, 423], frame: [0, 0, 554, 423] },
   // 2026-11-07 オーナー採用（SLG01〜SLG03: 1-B、2-C、3-A）。外形に合わせた表示窓で小さな地図ピンにも収める。
   shishark: { name: "SHISHARK", file: "shishark", ext: "webp", sheet: [768, 512], frame: [60, 9, 648, 497] },
   ch4_dubai_cafe: {
@@ -89,6 +89,15 @@ export function storeLogo(id, { width = 104, height = 60, mapPin = false } = {})
     role: "img", "aria-label": `${art.name}のロゴ`, dataset: { storeLogo: id },
     style: { width: `${w * scale}px`, height: `${h * scale}px` },
   });
+  // 縦の地図では、画面を拡縮しても最初の看板をそのまま使う。
+  if (mapPin) node.fitMapLogo = (boxWidth, boxHeight) => {
+    width = boxWidth;
+    height = boxHeight;
+    const fit = Math.min(width / w, height / h);
+    const missing = node.classList.contains("missing");
+    node.style.width = `${missing ? width : w * fit}px`;
+    node.style.height = `${missing ? height : h * fit}px`;
+  };
   const img = el("img", {
     src: logoImageUrl(art), alt: "", decoding: "async", draggable: false,
     style: { width: `${art.sheet[0] / w * 100}%`, height: `${art.sheet[1] / h * 100}%`, left: `${-x / w * 100}%`, top: `${-y / h * 100}%` },

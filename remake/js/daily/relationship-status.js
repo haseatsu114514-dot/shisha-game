@@ -17,7 +17,7 @@ const meetingPlace = {
   sumi: "tonari", tsumugi: "tonari", naru: "KEMURIYA", adam: "EDEN",
   rio: "夜のDr.fookahの2階", minto: "PEPPERMINT", hiyori: "tonari", samechan: "SHISHARK", ageha: "MELTY PUFF",
   kumicho: "侠煙堂", kuraudo: "貴方ノ為ノ此ノ煙。", mashiro: "mukai", ayatori: "煙幕", noor: "カフェ・オアシス", steve: "Smoke & Glory",
-  volk: "鉄の煙", master_hookah: "龍龍水煙館", da_silva: "シェイクの屋敷の中庭", sheikh: "シェイクの屋敷",
+  volk: "鉄の煙", master_hookah: "龍々水煙館", da_silva: "シェイクの屋敷の中庭", sheikh: "シェイクの屋敷",
 };
 const summary = (kind, label, hint) => ({ kind, label, hint });
 // 句点で終わる店名（貴方ノ為ノ此ノ煙。）は、人物ヒントで助詞をつなぐ前に括り、句点と助詞の重なりを避ける（#5592）。
@@ -152,7 +152,7 @@ function friendHint(id) {
   }
   if (id === "da_silva") return "ドバイのシェイクの屋敷の中庭で会える。";
   if (id === "noor") return "ドバイのカフェ・オアシスで会える。";
-  if (id === "master_hookah" && state.chapter === 4) return "ドバイの龍龍水煙館で話せる。";
+  if (id === "master_hookah" && state.chapter === 4) return "ドバイの龍々水煙館で話せる。";
   if (id === "master_hookah" && state.chapter === 5) {
     const came = state.inbox?.some(i => (i.originId || i.msg?.origin_id || i.id) === "lime_wang_tonari_visit" && i.completed);
     return came ? "tonariで「王煙楼に電話する」を選べる。" : "来日の誘いが届いたら、LIMEで返事をしよう。";

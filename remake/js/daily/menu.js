@@ -6,7 +6,9 @@
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { portraitOnly } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { el, yen } from "../core/util.js";
+import { el as dom, yen } from "../core/util.js";
+import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
+import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut } from "../core/ui.js";
 import { SE } from "../core/audio.js";
 import { emit } from "../core/bus.js";
@@ -23,7 +25,7 @@ import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals } f
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
-import { equipmentProductArt, flavorStock, ownedFlavorIds } from "./shop.js";
+import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
 import { coalChipText } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
@@ -52,6 +54,10 @@ export const MENU_CONFIG = Object.freeze({ id: "config", icon: "⚙", label: "�
 
 let busy = false;
 
+// 各タブのデータ・操作は一つ。縦の時はシートにそのまま載せる部品だけを作る。
+const el = (...args) => portraitOnly() ? menuPart(...args) : dom(...args);
+const equipmentProductArt = (id, size) => productArt(id, size, { vertical: portraitOnly() });
+
 /** タブの見出し。常に出していた説明・注意書きは見出し横の「?」に寄せ、押した時だけ見出しの下に開く（#2717〜#2719 の方針・2026-11-08 オーナー指示「説明の分量を減らす」）。
  *  lines が空なら「?」は出さない。開閉は体力の「?」と同じ（Esc でも閉じる）。 */
 function tabHeading(title, lines, id) {
@@ -69,11 +75,15 @@ function tabHeading(title, lines, id) {
 }
 // 初めて開くときだけ一覧と画像を作る。設定やレシピから戻るときは、スクロール位置を戻す前に開いていた分を作る。
 function menuDetails(selector, summary, seen, key, contents, initiallyOpen = false) {
-  const section = el(selector, { open: seen[key] ?? initiallyOpen }, [summary]);
+  const vertical = portraitOnly();
+  const section = el(selector, [summary]);
+  section.open = seen[key] ?? initiallyOpen;
+  if (vertical && selector === "details.dm-reading-key") summary.classList.replace("rs-row", "rs-col");
   const sync = () => {
     seen[key] = section.open;
     summary.setAttribute("aria-expanded", String(section.open));
     if (section.open && !summary.nextElementSibling) section.append(...contents().filter(Boolean));
+    if (vertical && !section.open && summary.nextElementSibling) section.replaceChildren(summary);
   };
   // toggle は次のタスクまで届かない。タップと同じ描画で中身と開閉表示を更新する。
   summary.addEventListener("click", event => {
@@ -81,7 +91,7 @@ function menuDetails(selector, summary, seen, key, contents, initiallyOpen = fal
     section.open = !section.open;
     sync();
   });
-  section.addEventListener("toggle", () => {
+  if (!vertical) section.addEventListener("toggle", () => {
     if (summary.getAttribute("aria-expanded") !== String(section.open)) sync();
   });
   sync();
@@ -89,7 +99,7 @@ function menuDetails(selector, summary, seen, key, contents, initiallyOpen = fal
 }
 
 const pct = (v) => `${Math.round(Math.max(0, Math.min(1, v)) * 1000) / 10}%`;
-const pips = (n, total, label) => el("span.dm-pips", { role: "img", "aria-label": label },
+const pips = (n, total, label) => portraitOnly() ? menuPips(n, total, label) : el("span.dm-pips", { role: "img", "aria-label": label },
   Array.from({ length: total }, (_, i) => el(`i${i < n ? ".on" : ""}`, { "aria-hidden": "true" })));
 
 /**
@@ -171,24 +181,53 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     const previousFocus = document.activeElement;
     const tabs = new Map();
     let active = initial;
-    const panel = el("div.dm-panel", { id: "dm-panel", role: "tabpanel", tabindex: "-1", dataset: { test: "menu-panel" } });
-    const root = el("div.dmenu", { role: "dialog", "aria-modal": "true", "aria-label": "メニュー", dataset: { test: "menu", tab: initial } });
+    const vertical = portraitOnly();
+    const panel = vertical ? null : dom("div.dm-panel", { id: "dm-panel", role: "tabpanel", tabindex: "-1", dataset: { test: "menu-panel" } });
+    const root = dom("div.dmenu", { role: "dialog", "aria-modal": "true", "aria-label": "メニュー", dataset: { test: "menu", tab: initial } });
+
+    // 縦専用のときは #modal に空の目印だけを置く。タブ・戻る操作もキーから直接呼ぶ。
+    const sheet = vertical ? { tall: false, head: [], body: [], foot: [], status: [], keys: [] } : null;
+    const present = (rows, { page, loadout = null } = {}) => {
+      if (!sheet) { panel.replaceChildren(...rows); return; }
+      const [cover, vitals] = active === "agenda" ? summary() : [];
+      const leave = !page && !loadout && leaveRow(choose, saveOk, saveRule);
+      sheet.head = cover ? [{ built: [cover] }] : [];
+      sheet.body = [{ built: [vitals, ...rows, leave].filter(Boolean) }];
+      sheet.loadout = loadout;
+      sheet.identity = loadout || page || active;
+      sheet.restoreFocus = null;
+      sheet.status[1] = MENU_TABS.find(t => t.id === active).label;
+      for (const key of sheet.keys) if (key.pressed != null) key.pressed = key.id === `tab-${active}`;
+      root.dataset.tab = active;
+    };
+    const focusItem = (name, confirmed = false) => {
+      const focus = container => {
+        const target = container.querySelector(`[data-test="${vertical ? "sheet-" : ""}${CSS.escape(name)}"]`);
+        if (confirmed) target?.classList.add(vertical ? "s-dm-confirmed" : "dm-confirmed");
+        target?.focus({ preventScroll: true });
+      };
+      if (sheet) sheet.restoreFocus = focus;
+      else focus(panel);
+    };
 
     const finish = (value) => {
+      // 切り替え途中の連打で、次に開いた設定などの小窓を消さない。
+      if (!root.isConnected) return;
       window.removeEventListener("keydown", onKey, true);
       // 閉じるときは、紙の面がMENUボタンへ縮みながら消える（開いたときの逆）。ボタンが無い画面ではふつうに消える
-      const origin = menuOrigin();
-      ghostOut([...layers.modal.childNodes], origin ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.82)" }] : [{ opacity: 1 }, { opacity: 0 }], origin ? 200 : 160, { origin, box: ".dm-sheet" });
+      const origin = !vertical && menuOrigin();
+      if (!vertical) ghostOut([...layers.modal.childNodes], origin ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.82)" }] : [{ opacity: 1 }, { opacity: 0 }], origin ? 200 : 160, { origin, box: ".dm-sheet" });
       layers.modal.classList.remove("show");
       layers.modal.replaceChildren();
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
       resolve(value);
     };
     const rememberPosition = () => ({
-      panel: panel.scrollTop,
+      panel: panel?.scrollTop || 0,
       portrait: document.querySelector('.vt-sheet-pane[data-kind="menu"] .rs-body')?.scrollTop || 0,
     });
     const restorePosition = (position) => {
+      if (sheet) { sheet.scroll = position?.portrait || 0; return; }
       panel.scrollTop = position?.panel || 0;
       panel.dataset.portraitScroll = String(position?.portrait || 0);
     };
@@ -203,19 +242,20 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       if (active !== id) delete seen.recipe;
       active = id;
       seen.tab = id;
-      root.dataset.tab = id;
+      if (!vertical) root.dataset.tab = id;
       for (const [key, button] of tabs) {
         const on = key === id;
         button.classList.toggle("on", on);
         button.setAttribute("aria-selected", String(on));
         button.tabIndex = on ? 0 : -1;
       }
-      panel.setAttribute("aria-labelledby", `dm-tab-${id}`);
-      panel.replaceChildren(...render(id).filter(Boolean));
+      panel?.setAttribute("aria-labelledby", `dm-tab-${id}`);
+      const draw = () => present(render(id).filter(Boolean), { page: seen.recipe ? "recipe" : null });
+      draw();
       const pending = id === "people" && prepareRelationshipStatus();
       if (pending) {
         void pending.then(changed => {
-          if (changed && state === owner && root.isConnected && active === id) panel.replaceChildren(...render(id).filter(Boolean));
+          if (changed && state === owner && root.isConnected && active === id) draw();
         });
       }
       restorePosition();
@@ -228,36 +268,33 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         SE.cancel();
         delete seen.recipe;
         show("items");
-        panel.querySelector(`[data-recipe="${CSS.escape(recipe.id)}"]`)?.focus({ preventScroll: true });
+        focusItem(`recipe-${recipe.id}`);
         restorePosition(seen.recipeListPosition);
       } });
-      return el("div.dm-recipe", [back, recipeDetails(recipe)]);
+      return el("div.dm-recipe", [back, recipeDetails(recipe, el)]);
     };
     const openRecipe = (id) => {
       seen.recipeListPosition = rememberPosition();
       seen.recipe = id;
       show("items");
-      panel.querySelector('[data-test="recipe-back"]')?.focus({ preventScroll: true });
+      focusItem("recipe-back");
     };
 
     const openGear = async type => {
       const listPosition = rememberPosition();
-      const host = el("section.dm-card.dm-loadout-picker");
+      const list = sheet?.body;
+      const host = vertical ? null : el("section.dm-card.dm-loadout-picker");
+      let loadout;
       const back = (confirmed = false) => {
         show("items");
         restorePosition(listPosition);
-        const slot = panel.querySelector(`[data-test="menu-slot-${type}"]`);
-        if (confirmed) slot?.classList.add("dm-confirmed");
-        slot?.focus({ preventScroll: true });
+        focusItem(`menu-slot-${type}`, confirmed);
       };
       const backButton = (label, action, test) => el("button.dm-btn", {
         type: "button", text: label, dataset: { test }, onclick: action,
       });
-      const detail = el("section.dm-compare", { hidden: true });
-      panel.replaceChildren(backButton("‹ 装備欄に戻る", () => back(), "menu-gear-back"), host, detail);
-      restorePosition();
       const equip = chosen => {
-        if (!host.isConnected || state !== owner) return;
+        if (state !== owner || (sheet ? !root.isConnected || sheet.loadout !== loadout : !host.isConnected)) return;
         if (type === "rig" && !chosen) delete owner.equip.rig;
         else {
           if (type === "rig" && !isOwnedRig(owner, chosen)) return;
@@ -268,59 +305,98 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         if (type === "rig") emit("hud"); // 自室で台を替えたら背景も更新する。
         back(true);
       };
+      const goBack = () => backButton("‹ 装備欄に戻る", () => back(), "menu-gear-back");
+      const detail = vertical ? null : el("section.dm-compare", { hidden: true });
+      if (!vertical) panel.replaceChildren(goBack(), host, detail);
+      restorePosition();
+
+      // 装備の候補は実物の選択肢と同じ所持品・適合判定。縦は札に直接渡し、決定まで装備を変えない。
+      const select = id => { SE.select(); equip(id); };
+      const showChoices = () => {
+        if (sheet) present([], { loadout });
+        else { detail.hidden = true; host.hidden = false; }
+        restorePosition();
+      };
       if (type === "rig") {
-        // 機材と同じ札を縦の装備画面へ渡す。装備ボタンを押すまでは見本を切り替えるだけ。
         const current = equippedRigId(owner);
-        const options = ownedRigIds(owner.owned).map(id => {
+        const choices = ownedRigIds(owner.owned).map(id => {
           const item = DB.equipById[id];
           const info = rigPerformance(id);
-          return el("button.opt", { type: "button", dataset: { test: `opt-${id}` }, onclick: () => {
-            SE.select();
-            equip(id);
-          } }, [
-            equipmentProductArt(id),
-            id === current ? el("span.opt-badge", { text: owner.equip.rig ? "装備中" : "自動" }) : null,
-            el("b", { text: item.name }),
-            el("span.equipment-family", { text: `${info.label}　／　家での熟練度 ＋${homeRigXp(id)}` }),
-            el("small", { text: info.hint }),
-          ]);
+          return {
+            item, art: () => equipmentProductArt(id), desc: info.hint, select: () => select(id),
+            badge: id === current ? owner.equip.rig ? "装備中" : "自動" : null,
+          };
         });
+        if (sheet) {
+          loadout = { choices, back: () => back(), auto: () => equip(null) };
+          showChoices();
+          return;
+        }
+        const options = choices.map(({ item, art, badge, desc, select }) =>
+          el("button.opt", { type: "button", dataset: { test: `opt-${item.id}` }, onclick: select }, [
+            art(), badge ? el("span.opt-badge", { text: badge }) : null,
+            el("b", { text: item.name }),
+            el("span.equipment-family", { text: `${rigPerformance(item.id).label}　／　家での熟練度 ＋${homeRigXp(item.id)}` }),
+            el("small", { text: desc }),
+          ]));
         host.append(el("div.opt-grid", options));
         if (owner.equip.rig) host.append(backButton("自動に戻す", () => equip(null), "menu-rig-auto"));
         return;
       }
-      const [{ pickEquipment }, { equipmentComparisons }] = await Promise.all([
+      const [{ pickEquipment, equipmentChoices }, { equipmentComparisons }] = await Promise.all([
         import("../craft/steps.js"), import("../looks/vertical/craft/equipment.js"),
       ]);
-      if (!host.isConnected || state !== owner) return;
+      if (state !== owner || (sheet ? !root.isConnected || sheet.body !== list : !host.isConnected)) return;
       const cs = { mode: "practice", equip: { ...owner.equip }, rokuroPieces: owner.flags?._rokuro_pieces };
-      const picked = pickEquipment(host, cs, type, ({ title, body }) => {
-        host.hidden = true;
-        detail.hidden = false;
-        const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
+      const compare = (title, candidates, details) => {
         const estimates = equipmentComparisons(cs, candidates);
         const rows = estimates.map(estimate => comparisonRow(estimate, cs.equip[type]));
-        // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
-        body.querySelectorAll(".equipment-compare-list > section").forEach((section, i) => {
-          if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
-        });
-        detail.replaceChildren(
+        const guides = () => {
+          const body = details();
+          // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
+          [...body.firstElementChild.children].forEach((section, i) => {
+            if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
+          });
+          return [body];
+        };
+        const parts = [
           el("div.dm-compare-heading", [
             el("b", { text: title }),
-            backButton("選択に戻る", () => {
-              detail.hidden = true; host.hidden = false; restorePosition();
-            }, "setup-compare-close"),
+            backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
           el("p.dm-compare-key", { text: "晴れ・葉12g・炭3個・8分　▲▼ 装備中比" }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
-            {}, "guides", () => [body]),
-        );
+            {}, "guides", guides),
+        ];
+        if (sheet) {
+          present([goBack(), el("section.dm-compare", parts)], { page: "compare" });
+          focusItem("setup-compare-close");
+        } else {
+          host.hidden = true;
+          detail.hidden = false;
+          detail.replaceChildren(...parts);
+          detail.querySelector("button")?.focus({ preventScroll: true });
+        }
         restorePosition();
-        detail.querySelector("button")?.focus({ preventScroll: true });
-      });
-      equip(await picked);
+      };
+      if (sheet) {
+        const { owned, options, title, details } = equipmentChoices(cs, type);
+        loadout = {
+          choices: options.map(({ value, desc, badge, disabled }) => ({
+            item: DB.equipById[value], desc, badge, disabled, art: () => equipmentProductArt(value), select: () => select(value),
+          })),
+          back: () => back(),
+          compare: () => compare(title, owned, () => details({ create: menuPart, guide: shopGuideEl, showArt: false })),
+        };
+        showChoices();
+        return;
+      }
+      equip(await pickEquipment(host, cs, type, ({ title, body }) => {
+        const candidates = [...host.querySelectorAll(".opt-grid > button")].map(b => DB.equipById[b.dataset.test.slice(4)]);
+        compare(title, candidates, () => body);
+      }));
     };
 
     const render = (id) => {
@@ -337,28 +413,6 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       })];
     };
 
-    const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
-      MENU_TABS.map((t, i) => {
-        const button = el("button.dm-tab", {
-          type: "button", role: "tab", id: `dm-tab-${t.id}`, "aria-controls": "dm-panel",
-          title: `${t.label}（${i + 1}）`, dataset: { tab: t.id, test: `menu-tab-${t.id}` },
-          onclick: () => { if (active !== t.id) { SE.uiCursor?.(); show(t.id); } },
-        }, [el("span.dm-icon", { "aria-hidden": "true" }, [t.art
-          ? el("img", { src: imgFileUrl(`ui/menu-notebook/${t.art}.webp`), alt: "" }) : t.icon]), el("span.dm-label", { text: t.label })]);
-        tabs.set(t.id, button);
-        return button;
-      }));
-    // アワードの札（タブではなく、一覧を開くボタン）。見た目はタブにそろえ、受け取れるご褒美の数を赤丸で添える
-    const awardCount = unclaimedAwardCount();
-    const awardsButton = el("button.dm-tab.dm-awards", {
-      type: "button", title: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
-      "aria-label": awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
-      dataset: { tab: MENU_AWARDS.id, test: "menu-awards" }, onclick: () => choose(MENU_AWARDS.id),
-    }, [
-      el("span.dm-icon", { text: MENU_AWARDS.icon, "aria-hidden": "true" }), el("span.dm-label", { text: MENU_AWARDS.label }),
-      awardCount ? el("em.dm-badge", { text: awardCount > 99 ? "99" : String(awardCount), "aria-hidden": "true", dataset: { test: "menu-awards-badge" } }) : null,
-    ]);
-
     const onKey = (e) => {
       if (!root.isConnected) return;
       if (e.target?.closest?.("input, select, textarea, [contenteditable]")) return;
@@ -367,10 +421,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
         e.preventDefault(); e.stopPropagation();
         if (e.repeat) return;
         if (viewer) { viewer.click(); return; }
-        const help = root.querySelector('.dm-help[aria-expanded="true"]');
+        const body = sheet ? document.querySelector('.vt-sheet-pane[data-kind="menu"] .rs-body') : root;
+        const help = body?.querySelector(sheet ? '.s-dm-help[aria-expanded="true"]' : '.dm-help[aria-expanded="true"]');
         if (help && e.key === "Escape") { help.click(); return; }
-        const back = panel.querySelector('[data-test="setup-compare-close"]:not([hidden] *), [data-test="recipe-back"]')
-          || panel.querySelector('[data-test="menu-gear-back"]');
+        const control = id => body?.querySelector(`[data-test="${sheet ? "sheet-" : ""}${id}"]:not([hidden] *)`);
+        const back = control("setup-compare-close") || control("recipe-back") || control("menu-gear-back");
         if (back && e.key === "Escape") { back.click(); return; }
         close();
         return;
@@ -390,7 +445,51 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
       show(target, { focus: true });
     };
 
+    const awardCount = unclaimedAwardCount();
     const cycle = cycleBadgeText(state);
+    if (sheet) {
+      sheet.status = [["メニュー", cycle].filter(Boolean).join("\n"), ""];
+      sheet.keys = [
+        ...MENU_TABS.map(({ id, label }) => ({
+          id: `tab-${id}`, label, pressed: false,
+          run() { if (active !== id) { SE.uiCursor?.(); show(id); } },
+        })),
+        { id: "tab-awards", label: MENU_AWARDS.label, badge: awardCount ? String(Math.min(awardCount, 99)) : "",
+          name: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
+          run: () => choose("awards") },
+        ...(owner.reel?.installed ? [{ id: "tab-reel", label: "スロノート", run: () => choose("reel") }] : []),
+        { id: "tab-config", label: MENU_CONFIG.label, run: () => choose("config") },
+        { id: "close", label: "閉じる", run: close },
+      ];
+      root.verticalMenu = sheet;
+      layers.modal.replaceChildren(root);
+      layers.modal.classList.add("show");
+      window.addEventListener("keydown", onKey, true);
+      show(initial);
+      restorePosition(seen.position);
+      return;
+    }
+    const tablist = el("div.dm-tabs", { role: "tablist", "aria-label": "メニューのタブ", "aria-orientation": "vertical" },
+      MENU_TABS.map((t, i) => {
+        const button = el("button.dm-tab", {
+          type: "button", role: "tab", id: `dm-tab-${t.id}`, "aria-controls": "dm-panel",
+          title: `${t.label}（${i + 1}）`, dataset: { tab: t.id, test: `menu-tab-${t.id}` },
+          onclick: () => { if (active !== t.id) { SE.uiCursor?.(); show(t.id); } },
+        }, [el("span.dm-icon", { "aria-hidden": "true" }, [t.art
+          ? el("img", { src: imgFileUrl(`ui/menu-notebook/${t.art}.webp`), alt: "" }) : t.icon]), el("span.dm-label", { text: t.label })]);
+        tabs.set(t.id, button);
+        return button;
+      }));
+    // アワードの札（タブではなく、一覧を開くボタン）。見た目はタブにそろえ、受け取れるご褒美の数を赤丸で添える
+    const awardsButton = el("button.dm-tab.dm-awards", {
+      type: "button", title: awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
+      "aria-label": awardCount ? `${MENU_AWARDS.label}（受け取れるご褒美 ${awardCount}）` : MENU_AWARDS.label,
+      dataset: { tab: MENU_AWARDS.id, test: "menu-awards" }, onclick: () => choose(MENU_AWARDS.id),
+    }, [
+      el("span.dm-icon", { text: MENU_AWARDS.icon, "aria-hidden": "true" }), el("span.dm-label", { text: MENU_AWARDS.label }),
+      awardCount ? el("em.dm-badge", { text: awardCount > 99 ? "99" : String(awardCount), "aria-hidden": "true", dataset: { test: "menu-awards-badge" } }) : null,
+    ]);
+
     root.append(
       el("div.dm-backdrop", { "aria-hidden": "true" }),
       el("section.dm-sheet", [
@@ -419,12 +518,12 @@ function showMenu(initial, { saveOk, saveRule, seen = {} }) {
     // MENUボタンの位置から広がって開く（#2688 A13）。押し判定と見た目がずれないよう、切り抜きではなく拡大で見せる。
     // 動きを減らす設定・2画面表示では、紙のシートの短いフェード（css/daily-menu.css）だけ
     const origin = menuOrigin();
-    const sheet = root.querySelector(".dm-sheet");
-    if (origin && sheet && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const paper = root.querySelector(".dm-sheet");
+    if (origin && paper && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // 起点はシートの座標に直す（#modal 全体の座標 − シートの位置）
-      const host = layers.modal.getBoundingClientRect(), box = sheet.getBoundingClientRect(), k = host.width / layers.modal.offsetWidth || 1;
-      sheet.style.transformOrigin = `${origin.x - (box.left - host.left) / k}px ${origin.y - (box.top - host.top) / k}px`;
-      sheet.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" });
+      const host = layers.modal.getBoundingClientRect(), box = paper.getBoundingClientRect(), k = host.width / layers.modal.offsetWidth || 1;
+      paper.style.transformOrigin = `${origin.x - (box.left - host.left) / k}px ${origin.y - (box.top - host.top) / k}px`;
+      paper.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(.16,1,.3,1)" });
     }
     window.addEventListener("keydown", onKey, true);
     show(initial, { focus: true });
@@ -457,7 +556,7 @@ function summary() {
       help.setAttribute("aria-expanded", String(open));
     } });
   const day = chapterDay(state);
-  return el("div.dm-summary", { dataset: { test: "menu-summary" } }, [
+  const parts = [
     el(`div.dm-cover.h-${now.health}`, { dataset: { test: "menu-cover" } }, [
       el("span.dm-chapter", { text: `第${state.chapter}章` }),
       item("DAY", el("b.dm-date", [String(day), finalDay === null ? null : el("small.dm-limit", { text: `/${finalDay}` })]), day >= 10 ? ".dm-day.dm-double" : ".dm-day"),
@@ -470,7 +569,8 @@ function summary() {
       item("所持金", el("b.dm-balance", { text: yen(state.money) }), ".dm-money"),
       tip,
     ]),
-  ]);
+  ];
+  return portraitOnly() ? parts : el("div.dm-summary", { dataset: { test: "menu-summary" } }, parts);
 }
 
 // ---------------------------------------------------------------- 手帳
@@ -504,7 +604,7 @@ function agenda(seen) {
   const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
     rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
   ], true);
-  section.dataset.test = "menu-agenda";
+  section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
   return section;
 }
 
@@ -544,8 +644,8 @@ function statusTab(choose, saveOk, seen) {
   const select = (row, text) => {
     SE.click();
     const open = row.getAttribute("aria-expanded") !== "true";
-    for (const item of row.parentNode.querySelectorAll(".dm-row")) {
-      item.classList.toggle("sel", open && item === row);
+    for (const item of row.parentNode.querySelectorAll(".dm-row, .s-dm-row")) {
+      item.classList.toggle(portraitOnly() ? "s-sel" : "sel", open && item === row);
       item.setAttribute("aria-expanded", String(open && item === row));
     }
     if (open) {
@@ -619,7 +719,7 @@ function statRows(select) {
     const row = el(`button.dm-row.dm-stat.s-${k}`, { type: "button", "aria-expanded": "false", "aria-controls": "dm-ability-effect", dataset: { test: `menu-stat-${k}` },
       onclick: () => select(row, `【${STAT_JA[k]}】${DB.statusTexts?.statPurpose?.[k] || ""}`) }, [
       // 行はボタンなので、札も span で置く（文字は報酬カードと同じ漢字1字）。
-      el("span.dm-badge", { text: statBadge(k).textContent, "aria-hidden": "true" }),
+      portraitOnly() ? null : el("span.dm-badge", { text: statBadge(k).textContent, "aria-hidden": "true" }),
       el("span.dm-stat-main", [
         el("span.dm-stat-line", [
           // 読む順は 能力名 → 段位 → 丸（段の進み）。次の段までは右（狭い画面では下）の帯で続ける。
@@ -668,7 +768,7 @@ function peopleTab(choose, seen) {
         const open = row.getAttribute("aria-expanded") !== "true";
         seen.person = open ? id : null;
         if (open) fillDetail();
-        row.closest(".dm-people").querySelectorAll(".dm-person").forEach((r) => {
+        row.closest(".dm-people, .s-dm-people").querySelectorAll(".dm-person, .s-dm-person").forEach((r) => {
           const on = r === row && open;
           r.setAttribute("aria-expanded", String(on));
           r.nextElementSibling.hidden = !on;
@@ -678,7 +778,8 @@ function peopleTab(choose, seen) {
       face ? el("img.dm-face", { src: face, alt: "" }) : el("span.dm-face.ph", { text: [...name][0] || "?", "aria-hidden": "true" }),
       el("span.dm-strong.dm-name", { text: name }),
       el("span.dm-person-status", [
-        heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
+        portraitOnly() ? menuPips(lv, 5, lover ? "恋人（♥5）" : `好感度 ♥${lv}`, { heart: true, bond: lover })
+          : heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
         el(`span.dm-chip.rel-${relation.kind}`, { text: relation.label }),
       ]),
       state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
@@ -778,7 +879,7 @@ function equipmentContents(openGear, seen) {
           ]);
         })),
       ])),
-      gifts.length ? el("div.dm-gifts", gifts.map(giftNote)) : null,
+      gifts.length ? el("div.dm-gifts", gifts.map(item => giftNote(item, el))) : null,
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
@@ -836,7 +937,7 @@ function itemsTab(openRecipe, openGear, seen) {
       ]),
       toolsCount ? group("tools", "回復・遊びの道具", `${toolsCount}種`, () => [
         ramune.length ? card("回復アイテム", [
-          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id]))),
+          el("div.ramune-list", ramune.map(item => ramuneRow(item, state.ramuneStock[item.id], el))),
         ], "menu-ramune") : null,
         gear.length ? card("遊びの道具", [
           el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),

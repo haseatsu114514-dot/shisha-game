@@ -110,7 +110,7 @@ for (const id of ADDED.flatMap(person => [`ch3_prep_${person}`, `ch4_prep_${pers
   if (id.startsWith("ch3_")) assert(!/味/.test(text), `${id}: nobody talks about the taste before Tokyo`);
   // 第4章の出発前は、ドバイで初めて知ることを言わない。五人ともドバイへ来ることがある（core/overseas-companion.js）ので、行く・行かないも言わない
   if (id.startsWith("ch4_")) {
-    assert(!/シェイク|王煙楼|龍龍|前夜祭|十五年前|有給|サウナ|休演/.test(text), `${id}: nothing only learned in Dubai, nobody hints at coming`);
+    assert(!/シェイク|王煙楼|龍々|前夜祭|十五年前|有給|サウナ|休演/.test(text), `${id}: nothing only learned in Dubai, nobody hints at coming`);
     assert(!/帰ってきたら|帰ったら|留守/.test(text), `${id}: no promise that assumes they stay home`);
   }
   // 本心（inner）はひよりだけの演出
@@ -321,7 +321,7 @@ const sharkModule = await loadWithStubs("remake/js/daily/samechan.js", {
   // 開店は第2章の試煙会の次の日（#5293）。この検査は第3・4章の準備期間（開店済み）を見る
   "../core/affinity-stages.js": { SAMECHAN_HEART_EVENTS: [], samechanHeartEventDone: () => true, questionDoneKey: id => `_question_done_${id}`,
     shisharkOpen: value => (value?.chapter || 1) >= 3 || !!value?.flags?._shishark_opened },
-  "./cinema.js": { readCinemaIntroduction: async () => true },
+  "./cinema.js": { prepareCinemaIntroduction: async () => true, readCinemaIntroduction: async () => true },
 });
 const samechan = sharkModule.ns;
 function sharkSave(chapter, patch = {}) {

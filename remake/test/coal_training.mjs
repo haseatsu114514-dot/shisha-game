@@ -7,7 +7,7 @@ globalThis.document ||= { addEventListener() {} };
 globalThis.window ||= {};
 const storage = new Map();
 globalThis.localStorage = { setItem: (k, v) => storage.set(k, v), getItem: k => storage.get(k) ?? null };
-// スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。心得の盤（通常プレイの既定）ではキューブ炭は盤の授業 M-W1 で習う（#2166）。
+// スミさんの♥2の炭の授業は旧しくみ（?growth=0）の口。通常プレイではシフト後に好感度不問で習える。
 storage.set("suien_growth_preview", "0");
 const core = await import("../js/core/state.js");
 const { DB } = await import("../js/core/data.js");
@@ -37,7 +37,8 @@ DB.flavorById = Object.fromEntries(DB.flavors.map(f => [f.id, f]));
 
 storage.set("suien_growth_preview", "1");
 core.newGame(); core.state.affinity.sumi = 66; core.state.flags.ch1_sumi_training = true;
-assert.equal(lesson.canStudyCubeCoals(), false, "心得の盤ではスミさんの♥の炭の授業を出さない（盤の授業 M-W1 で習う）");
+core.state.affinity.sumi = 0;
+assert.equal(lesson.canStudyCubeCoals(), true, "通常プレイは第1章のシフト後から、好感度不問");
 storage.set("suien_growth_preview", "0");
 for (const hearts of [0, 9, 19, 20, 33, 66]) {
   core.newGame(); core.state.affinity.sumi = hearts;

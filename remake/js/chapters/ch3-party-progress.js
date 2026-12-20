@@ -1,5 +1,10 @@
-import { growthLesson } from "../core/growth-effects.js";
 import { canRunChapterThreeAftermath } from "./ch3-aftermath-progress.js";
+
+// 大会前の来店と大会後の寄り道で共通の「待たせたピザ」。旧授業の権利も残す。
+export function chapterThreePartyUnlocked(value) {
+  return value.growth?.legacyPizzaNight === true
+    || !!(value.met?.steve && value.flags?._ch3_read_ch3_steve_two_timers);
+}
 
 // 大会翌日の和解を読み終えた夜だけ。帰郷済みの旧セーブを東京へ戻さない。
 export function chapterThreePartyWindow(value) {
@@ -7,7 +12,6 @@ export function chapterThreePartyWindow(value) {
   return canRunChapterThreeAftermath(value) && progress?.version >= 3 && progress.stage === 2
     && value.phase === "aftermath" && value.day === progress.winDay + 1 && value.slot === 1
     && value.flags._ch3_naru_party_ready === true && !value.flags._ch3_pizza_party
-    && growthLesson(value, "M-S5")
     && !(value.pendingInvite?.day === value.day && value.pendingInvite?.slot === value.slot);
 }
 
@@ -30,7 +34,7 @@ export function completeChapterThreeParty(value, guests, award) {
   if (!Array.isArray(guests) || guests.length < 2 || guests.length > 3
     || new Set(guests).size !== guests.length || !guests.every(id => eligible.includes(id))) return false;
   value.flags._ch3_pizza_party = { day: value.day, guests: [...guests] };
-  value.growth.partyLast = [...guests];
+  (value.growth ||= {}).partyLast = [...guests];
   for (const id of guests) award(id, PARTY_AFFINITY);
   return true;
 }

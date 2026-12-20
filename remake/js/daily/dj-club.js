@@ -1,8 +1,9 @@
 import { masteryLine } from "../core/play-mastery.js";
-import { tierLine, TIER_LABEL, TIER_RULE_LINE } from "../core/play-tiers.js";
+import { tierLine, TIER_LABEL } from "../core/play-tiers.js";
 // 東京の路地の地下のクラブ「SEAM」（第3章の夜の自由時間・DJS10/DJS12。第5章の東京に泊まっている夜も同じ・#2033）。店主は針間ヨル（characters.json の yoru）。
 // 初めて入る夜だけ出会いの場面（名乗るまで → 登場カットイン → ch3_club_first_after）、初めてAランク以上を出した夜だけヨルとの会話（ch3_club_a_talk）、通算3セット目の常連のリクエスト（ch3_club_request）、全セットA以上の夜の閉店前の交代（ch3_club_last_set）を一度ずつ流す（dj.js の djTalkAfterSet・SPC26）。
-// ミニゲームなので時間・お金・体力・好感度は変えない（#2113）。記録（state.dj）と既読フラグだけを保存する。
+// 1回の来店で1行動（2026-12-19 オーナー「入る時に1行動・中は何度でも」MGX04）。一度でもセットを回し終えて帰ると行動を使い、
+// その夜は何度でも回せる。回さずに帰れば何も使わない。お金・体力・好感度は変えない（#2113）。記録（state.dj）と既読フラグだけを保存する。
 // お金が動くのは、メニューでモニターヘッドホン（VOL07）を買うときだけ。
 // 入口は chapters/ch3.js の freeTimeChoices（djNightChoices）と openTokyoMap（action.dj → visitDjClub）、
 // 日常ループの東京の地図（第3章 ch3-tokyo-daily.js・第5章 ch5-tokyo.js の「地下の店」）。
@@ -12,6 +13,7 @@ import { tierLine, TIER_LABEL, TIER_RULE_LINE } from "../core/play-tiers.js";
 // 二度目からは、メニューの前にヨルとのやり取りを一本読む（VAR03。daily/venue-arrivals.js。同じ夜に入り直した時は読まない）。
 // 店内のひとこま ch3_club_floor_edge・ch3_club_low_corner もその束に入る。
 import { state, save, config } from "../core/state.js";
+import { participationTicket } from "../core/participation.js";
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { layers, showScreen, setBg, toast } from "../core/ui.js";
@@ -52,16 +54,17 @@ export function loadClubDialogues() {
 const firstLine = (dialogues, id) => dialogues[id]?.lines?.[0]?.text || "";
 const bestText = (s, id) => {
   const item = djRecords(s).sets[id];
-  // 開き方は全ミニゲーム共通（ひとつ下の段のクリア・#4195 M-35）。DJ のクリアは B 以上で回しきること
-  if (!djSetOpen(s, id)) return `SET ${id - 1}でB以上を取ると解放`;
+  // 開き方は全ミニゲーム共通（ひとつ下の段のクリア・#4195 M-35）。閉じたセットに開き方は書かない（2026-12-19 オーナー）
+  if (!djSetOpen(s, id)) return "";
   return item.best ? `自己ベスト ${item.best.rank}・${item.best.total}点 · ${item.plays}回` : "まだ記録なし";
 };
 
-/** 入ってセットを選ぶ。戻ると false を返す（遊んでも行動は進まないので常に false）。 */
-export async function visitDjClub({ isCurrent = () => true, signal = null } = {}) {
+/** 入ってセットを選ぶ。一度でもセットを回し終えて帰ると true（1行動。何度回しても1回分）。回さずに帰れば false。 */
+export async function visitDjClub({ isCurrent = () => true, signal = null, usesAction = true } = {}) {
   if (active || !state || ![3, 5].includes(state.chapter) || signal?.aborted || !isCurrent()) return false;
   active = true;
   const owner = state, controller = new AbortController();
+  let playedTonight = false;
   const current = () => !controller.signal.aborted && state === owner && isCurrent();
   const cancel = () => controller.abort();
   signal?.addEventListener("abort", cancel, { once: true });
@@ -99,6 +102,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
     }
     while (current()) {
       const records = djRecords(owner), played = Object.values(records.sets).some(item => item.plays > 0);
+      const showActionCost = usesAction && !playedTonight;
       const host = el("div.sub-menu.dj-club-menu", { dataset: { test: "dj-club-menu" } });
       const pick = await new Promise(resolve => {
         controller.signal.addEventListener("abort", () => resolve(null), { once: true });
@@ -118,18 +122,18 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           el("button.sub-back", { type: "button", text: "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
           el("span", { text: "クラブSEAM" }),
         ]), el("h2", { text: "パーティを選ぶ" }), bills,
+          participationTicket("ch3_club", playedTonight ? "今夜の追加プレイ" : "DJプレイ", { action: showActionCost ? "夜1回" : "なし" }),
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p", { text: "パーティごとに選曲できます。遊んでも時間は進みません。" }),
+          el("p.sub-lead", { text: showActionCost ? "パーティごとに選曲できます。1行動で、今夜は何度でも回せる" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
           } }),
           el("p", { text: masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
           // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ
-          el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }),
-          el("p.sub-note", { text: `${TIER_RULE_LINE}（クリアは B 以上で回しきる）`, dataset: { test: "dj-tier-rule" } }));
+          el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }));
         showScreen("dj-club", host);
       });
       if (!pick || !current()) break;
@@ -144,6 +148,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
           if (!current()) return;
           const saved = recordDjResult(owner, result);
           if (!saved) return;
+          playedTonight = true;
           save();
           if (saved.newBest) toast(`${DJ_SETS[result.set - 1].name} 自己ベスト ${result.rank}・${result.total}点`, { kind: "good" });
           // 上級の火種の知らせは growth が出す。初級・中級は次の段のことを一言
@@ -162,7 +167,7 @@ export async function visitDjClub({ isCurrent = () => true, signal = null } = {}
         done(talk.flag);
       }
     }
-    return false;
+    return playedTonight && state === owner;
   } finally {
     signal?.removeEventListener("abort", cancel);
     window.removeEventListener("pagehide", cancel);
