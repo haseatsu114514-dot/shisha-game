@@ -3261,6 +3261,8 @@ await suite(suiteName, async (runCheck) => {
       growth.ensureGrowth(state);
       state.growth.hidane.any = 3;
       state.flags._kannon_growth_intro_done = true;
+      // waitForFunction は Promise を真として扱うので、盤の状態を同期的に読めるようにする。
+      window.boardControl = (await import("./js/daily/growth-board-session.js")).boardControl;
       window.boardRun = growth.openGrowthBoard({ place: "kannon" });
     });
     await waitScene(page, "board");
@@ -3268,7 +3270,7 @@ await suite(suiteName, async (runCheck) => {
     await page.locator(".vb .vb-node").first().waitFor({ state: "attached" });
     const direct = await page.locator('html[data-vt-only="on"]').count();
     assert.equal(await page.locator("#fx > .gboard").count(), direct ? 0 : 1);
-    assert(await page.evaluate(async () => !!(await import("./js/daily/growth-board-screen.js")).boardControl()));
+    assert(await page.evaluate(() => !!window.boardControl()));
     assert.equal(await page.locator(".eb-tabs [role=tab]").count(), 3);
     for (const selector of [".vb-fire img", ".vb-node[data-id=B1] .vb-ico", ".vb-art img"]) {
       const icons = page.locator(selector);
@@ -3329,7 +3331,7 @@ await suite(suiteName, async (runCheck) => {
         .observe(document.querySelector(".vb-pops"), { childList: true });
     });
     await primary.tap();
-    await page.waitForFunction(async (id) => (await import("./js/daily/growth-board-screen.js")).boardControl()?.statusOf(id) === "unlocked", first);
+    await page.waitForFunction((id) => window.boardControl()?.statusOf(id) === "unlocked", first);
     await page.locator(`.vb-node.s-unlocked[data-id="${first}"]`).waitFor({ state: "attached" });
     assert((await nodes()).includes(first), "the square is saved as soon as it is lit");
     const pops = await page.evaluate(() => window.__vbPops);
@@ -3345,20 +3347,20 @@ await suite(suiteName, async (runCheck) => {
     }
     const moved = await cursor();
     assert.notEqual(moved, first, "the pad moves to a neighbouring square");
-    assert.equal(await page.evaluate(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().selected), moved, "the game's board selects the same square");
+    assert.equal(await page.evaluate(() => window.boardControl()?.peek().selected), moved, "the game's board selects the same square");
     // 盤の札を替える（本編の盤の札も替わる）
     await page.locator(t("vt-board-tab-sense")).tap();
     assert.equal(await page.locator(".roads path").count(), 48, "all of the sense-board connections still render");
     assert.equal(await page.locator(".eb-nodes .node").count(), 46);
     assert.equal(await page.locator(".eb-nodes .node.lesson").count(), 7);
     assert(await page.locator(".eb-nodes .node.lesson.unknown .clasp").count(), "unseen portraits have silver locks");
-    await page.waitForFunction(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().board === "sense");
+    await page.waitForFunction(() => window.boardControl()?.peek().board === "sense");
     await page.locator(t("vt-board-tab-body")).tap();
-    await page.waitForFunction(async () => (await import("./js/daily/growth-board-screen.js")).boardControl()?.peek().board === "body");
+    await page.waitForFunction(() => window.boardControl()?.peek().board === "body");
     // 地図へ戻る → この盤で灯した数のまとめの札を出してから、盤が閉じて地図へ。灯したマスが保存されている
     await page.locator(t("vt-board-close")).tap();
     assert.match(await page.locator(".vb-result-card").textContent(), /火を\s*1\s*つ灯した/);
-    await page.waitForFunction(async () => !(await import("./js/daily/growth-board-screen.js")).boardControl(), null, { timeout: 15000 });
+    await page.waitForFunction(() => !window.boardControl(), null, { timeout: 15000 });
     assert.equal(await page.locator("#fx > .gboard").count(), 0);
     await waitScene(page, "map");
     await assertPadHome(page, "map", home);
