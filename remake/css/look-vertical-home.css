@@ -300,32 +300,37 @@
 /* 視点の手前で吸い口を引き寄せ、吐き始める前に左下へ下ろす。 */
 .vth-pov, .vth-breath { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .vth-mouthpiece {
-  position: absolute; height: 61%; width: auto; left: 50%; top: 51%;
-  transform-origin: top center; transform: translate(calc(-50% - 14 * var(--u)), 9%) rotate(36deg) scale(.85);
-  filter: drop-shadow(-3px 5px 8px #0a0d2385);
+  /* 手前で大きくなるほど下への移動も増やし、吸い口を弧に沿って視点の下へ運ぶ。 */
+  --rest: translateX(calc(-50% - 14 * var(--u))) scale(.85) translateY(0%) rotate(36deg) scaleY(1);
+  --grip: translateX(-50%) scale(1.65) translateY(28%) rotate(54deg) scaleY(.9);
+  --shadow: drop-shadow(-3px 5px 8px #0a0d2385);
+  --near: var(--shadow) blur(calc(.14 * var(--u)));
+  position: absolute; height: 61%; width: auto; left: 50%; top: 56%;
+  transform-origin: top center;
+  transform: var(--rest); filter: var(--shadow);
 }
 /* 視点に近い煙は会話欄の奥までつなげる。 */
 .vth-breath { height: 83%; mask-image: linear-gradient(transparent, black 5% 93%, transparent); }
-.vth-pov:not(.still)[data-phase="inhale"] .vth-mouthpiece { animation: vth-lift var(--vth-lift) ease-in-out both; }
-.vth-pov:not(.still)[data-drawing] .vth-mouthpiece { animation: vth-inhale var(--vth-pull) ease-in-out both; }
-.vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation: vth-lower 1.06s ease-out both; }
+.vth-pov:not(.still) .vth-mouthpiece {
+  animation: vth-lift var(--vth-lift) cubic-bezier(.4, 0, .51, 1) both;
+}
+.vth-pov:not(.still)[data-drawing] .vth-mouthpiece {
+  transform: var(--grip); filter: var(--near);
+  animation: vth-inhale var(--vth-pull) ease-in-out both;
+}
+.vth-pov:not(.still)[data-phase="exhale"] .vth-mouthpiece { animation-duration: .76s; animation-direction: reverse; }
 .vth-pov[data-paused] .vth-mouthpiece { animation-play-state: paused !important; }
-.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 8s ease-in-out; }
+.vt-pic:has(.vth-pov:not(.still)) .vt-bg { animation: vth-look 6.4s ease-in-out; }
 .vt-pic:has(.vth-pov[data-paused]) .vt-bg { animation-play-state: paused; }
 @keyframes vth-look {
   60% { transform: translateY(-1.2%); }
 }
 @keyframes vth-lift {
-  40% { transform: translate(calc(-50% - 8 * var(--u)), -3%) rotate(32deg); }
-  to { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
+  from { transform: var(--rest); filter: var(--shadow) blur(0); }
+  to { transform: var(--grip); filter: var(--near); }
 }
 @keyframes vth-inhale {
-  from, to { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
-  55% { transform: translate(-56%, 39%) rotate(47deg) scale(1.4); }
-}
-@keyframes vth-lower {
-  from { transform: translate(-50%, 38%) rotate(49deg) scale(1.38); }
-  42% { transform: translate(calc(-50% - 9 * var(--u)), 5%) rotate(40deg); }
+  55% { translate: calc(-.35 * var(--u)) 1%; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

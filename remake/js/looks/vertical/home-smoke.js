@@ -3,7 +3,7 @@
 import { imgFileUrl } from "../../core/img-file.js";
 
 const COLS = 12, ROWS = 10, FPS = 20;
-const RELEASE_MS = 300; // 吸い口が視界の中央を離れるまで
+const RELEASE_MS = 600; // 吸い口が左へ戻り、手前を空けてから煙を出す
 
 export function loadBreath() {
   const image = new Image();

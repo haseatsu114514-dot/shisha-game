@@ -6,7 +6,7 @@ import { el } from "../../core/util.js";
 import { servedArt } from "../../craft/served-art.js";
 import { forwardBreath, loadBreath } from "./home-smoke.js";
 
-const LIFT_MS = 1000, DRAW_MS = 3800;
+const LIFT_MS = 840, DRAW_MS = 3000;
 
 export function createHomeBreath(picture) {
   const tip = el("img.vth-mouthpiece", { alt: "", draggable: "false" });
@@ -17,7 +17,10 @@ export function createHomeBreath(picture) {
 
   function preload() {
     preloadBubbling();
-    if (!tip.src) tip.src = servedArt("home_mouthpiece");
+    if (!tip.src) {
+      tip.src = servedArt("home_mouthpiece");
+      void tip.decode().catch(() => {});
+    }
     if (smokeAllowed() && !document.body.classList.contains("reduce-shake")) ready ??= loadBreath();
     else ready = null;
   }
@@ -52,12 +55,20 @@ export function createHomeBreath(picture) {
     if (last == null) {
       view.removeAttribute("data-paused");
       plume?.resume();
-    } else if (view.isConnected) elapsed += Math.max(0, now - last);
+    } else if (view.isConnected) {
+      // 定期確認の後に、少し古い時刻の描画フレームが届くことがある。
+      now = Math.max(now, last);
+      elapsed += now - last;
+    }
     last = now;
-    if (view.dataset.phase !== "inhale" || elapsed < LIFT_MS) return;
-    // 口元に届いたら水を引く。動きを減らす設定でも水音は効果音の設定に従う。
-    if (elapsed < LIFT_MS + DRAW_MS) {
+    if (view.dataset.phase !== "inhale") return;
+    // 画面切り替えの描画待ちを吸う時間に含めず、口元に届いてから水を引く。
+    if (!view.hasAttribute("data-drawing")) {
+      if (elapsed < LIFT_MS || tip.getAnimations().some(a => a.animationName === "vth-lift" && a.playState === "running")) return;
       view.toggleAttribute("data-drawing", true);
+      elapsed = 0;
+    }
+    if (elapsed < DRAW_MS) {
       // 顔のそばで水を引く一口。曲を少しずつ引いて、吐くときに戻す。
       stopWater ??= startBubbling({ gain: 2.5, duck: .3 });
       return;

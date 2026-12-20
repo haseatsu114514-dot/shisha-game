@@ -5479,7 +5479,7 @@ await suite(suiteName, async (runCheck) => {
         return document.querySelector(".vth-pov[data-drawing]") && bubbles && getComputedStyle(bubbles).opacity === "1";
       });
       const pull = await view.locator(".vth-mouthpiece").evaluate(tip => tip.getAnimations()[0]?.effect.getTiming().duration);
-      assert(pull >= 3000, "吸い口を口元に留めて水を引く時間が3秒以上ある");
+      assert.equal(pull, 3000, "吸い口を運ぶ時間を除き、口元で水を引くのは3秒間");
       // 手前の口元から正面まで煙がつながる。連番が読めず空の canvas だけ出る場合も検出する。
       await page.waitForFunction(() => {
         const canvas = document.querySelector(".vth-pov canvas.vth-breath");
