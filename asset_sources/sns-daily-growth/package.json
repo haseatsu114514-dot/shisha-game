@@ -1,0 +1,12 @@
+{
+  "name": "suien-daily-posts",
+  "private": true,
+  "scripts": {
+    "build": "node render.cjs && npm run pack",
+    "pack": "node pack.cjs && node compare.cjs && node gallery.cjs && zip -q -X preview.zip compare.html thread.html"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "sharp": "0.35.5"
+  }
+}
