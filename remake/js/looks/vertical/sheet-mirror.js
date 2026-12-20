@@ -505,12 +505,14 @@ export function createSheetMirror(shell) {
   // 縦だけの時の設定など（core/ui.js の modal の verticalSheet）。写しが元の小窓（scenes/title.js の openConfig）から
   // 作っていた物と同じ部品・同じクラスで組む。部品は開くたびに1回だけ作り、押した後の状態（ON/OFF・選んだ段・つまみ）は描くたびに中身から合わせる。
   // セーブの引っ越し（scenes/save-transfer.js）・規則の紙（scenes/rule-sheet.js）は、行の代わりに中身の木（tree・core/sheet-tree.js）を渡す。
-  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, attrs?, readOnly?, value?, input?, open? }
-  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所、textarea は入力欄、span は文の中、
-  // details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、ほかは箱にする（row: 横に並べる）。
-  // text・disabled・readOnly・value は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか）。
+  // 木の1つは { tag, cls?, test?, role?, text?, children?, row?, run?, disabled?, pressed?, attrs?, readOnly?, value?, input?, open?, src? }
+  // tag は元の要素の名前。写しと同じく h1〜h6 は見出し、button は押す所（pressed: 選んでいるか）、textarea は入力欄、
+  // span・small・b は文の中、img は絵（src）、details は見出し（summary）を押すと残りの子を出す箱（open: 初めから開く）、
+  // ほかは箱にする（row: 横に並べる）。
+  // text・disabled・pressed・readOnly・value・src は関数なら描くたびに読み直す（読み込んだファイルの文字・押せるか・描き直したカード）。
   // bodyRow: 本文の箱を横に並べる箱にする（規則の紙の小窓）
   const forms = new WeakMap();
+  const INLINE_TAGS = new Set(["span", "small", "b"]);
   function formNodes(model) {
     let built = forms.get(model);
     if (!built) {
@@ -573,6 +575,12 @@ export function createSheetMirror(shell) {
         if (item.tag === "button") {
           node = part("button", "btn", `rs-btn rs-col${cls}`, { type: "button", ...attrs, onclick: pressed(item.run) });
           live(item.disabled, (off) => { node.disabled = !!off; });
+          if (item.pressed !== undefined) live(item.pressed, (on) => node.setAttribute("aria-pressed", String(!!on)));
+        } else if (item.tag === "img") {
+          // 写しと同じく飾りの絵として出す（読み上げは見出しと周りの文で足りる）
+          node = part("img", "img", `rs-img${cls}`, { alt: "", draggable: "false", decoding: "async", ...attrs });
+          live(item.src, (url) => { if (node.getAttribute("src") !== url) node.src = url; });
+          return node;
         } else if (item.tag === "textarea") {
           node = part("textarea", "area", `rs-area${cls}`, { ...item.attrs, ...attrs,
             oninput: (event) => { item.input?.(event.target.value); version++; pressing = false; for (const sync of refresh) sync(); } });
@@ -590,7 +598,7 @@ export function createSheetMirror(shell) {
           refresh.push(() => { const want = open ? [head, ...inner] : [head]; if (node.childNodes.length !== want.length) node.replaceChildren(...want); });
           return node;
         } else if (level) node = part("div", "h", `rs-h rs-h${Math.min(Number(level), 4)}${cls}`, attrs);
-        else if (item.tag === "span") node = item.row ? part("span", "blk", `rs-blk rs-row rs-inline${cls}`, attrs) : part("span", "inl", `rs-inl${cls}`, attrs);
+        else if (INLINE_TAGS.has(item.tag)) node = item.row ? part("span", "blk", `rs-blk rs-row rs-inline${cls}`, attrs) : part("span", "inl", `rs-inl${cls}`, attrs);
         else node = part("div", "blk", `rs-blk rs-${item.row ? "row" : "col"}${cls}`, attrs);
         live(item.text, (value) => { if (value != null) node.textContent = clean(value); });
         // 空の物（出さない行の false・空の文字）は飛ばす

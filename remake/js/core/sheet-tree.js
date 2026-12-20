@@ -3,7 +3,7 @@
 // 木の1つ: { tag, cls?, test?, role?, text?, children?, dom? }
 //   tag: 要素の名前。cls: クラス（空白区切り）。test: data-test。text: 文字（関数なら読んだ時の値）。
 //   children: 子（木・文字。false・null・空の文字は飛ばす）。dom: 横の要素だけに付ける属性（el の attrs と同じ書き方）。
-// 縦のシートだけが読む物（row・run・disabled・attrs・readOnly・value・input・open）は looks/vertical/sheet-mirror.js を見る。
+// 縦のシートだけが読む物（row・run・disabled・pressed・attrs・readOnly・value・input・open・src）は looks/vertical/sheet-mirror.js を見る。
 import { el } from "./util.js";
 
 export function treeDom(item) {

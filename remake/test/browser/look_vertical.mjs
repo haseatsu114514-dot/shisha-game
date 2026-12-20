@@ -1155,6 +1155,42 @@ await suite(suiteName, async (runCheck) => {
     assert.equal(await page.evaluate(() => window.ruleClosed), true);
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
+  // 縦だけの時、フレーバーカードは横の小窓を作らず、中身の木から縦のシートに描く（#5702）。
+  // 共有している間は押したボタンだけ止め、終わったら案内の文を出してまた押せる
+  await check("flavor-card-sheet-without-hidden-card", async (page) => {
+    await waitScene(page, "title");
+    await page.evaluate(async () => {
+      const { newGame } = await import("./js/core/state.js");
+      newGame();
+      window.finishShare = null;
+      navigator.canShare = () => true;
+      navigator.share = () => new Promise((resolve) => { window.finishShare = resolve; });
+      const { flavorCardButton } = await import("./js/craft/flavor-card-share.js");
+      flavorCardButton({ mix: { double_apple: 10, mint: 2 }, event: "SMOKE CROWN CUP", preview: true }).click();
+    });
+    await waitScene(page, "sheet");
+    const pane = page.locator(t("vt-sheet-pane"));
+    await page.locator('[data-test="sheet-flavor-card-preview"][src^="data:image/png"]').waitFor();
+    assert.equal(await page.locator("#modal .modal-box.flavor-card-modal").count(), 1, "the box keeps its class");
+    assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape card");
+    assert.equal(await pane.locator(".rs-h3").first().textContent(), "フレーバーカード");
+    assert.deepEqual(await pane.locator(".s-fc-ingredient").allTextContents(), ["AH ダブルアップル10g", "AH ミント2g"]);
+    assert.equal(await page.locator(t("sheet-flavor-card-template")).count(), 0, "a single template shows no chooser");
+    const share = page.locator(t("sheet-flavor-card-share")), save = page.locator(t("sheet-flavor-card-save"));
+    const status = page.locator(t("sheet-flavor-card-status"));
+    assert.equal(await status.getAttribute("role"), "status");
+    await share.tap();
+    await page.waitForFunction(() => typeof window.finishShare === "function");
+    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-share"]')?.disabled);
+    assert.equal(await save.isDisabled(), false, "only the pressed button waits");
+    await page.evaluate(() => window.finishShare());
+    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-status"]')?.textContent === "共有しました");
+    assert.equal(await share.isDisabled(), false, "share can be pressed again");
+    await page.locator(t("sheet-flavor-card-close")).tap();
+    await waitScene(page, "title");
+    assert.equal(await page.locator("#modal .modal-box").count(), 0);
+  }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
+
   for (const skip of [false, true]) {
     await check(skip ? "map-tutorial-skip" : "map-tutorial-first-visit", async (page) => {
       await setupDaily(page, { mapTutorial: true });

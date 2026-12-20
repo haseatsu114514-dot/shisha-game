@@ -96,64 +96,92 @@ function makeCard(mix, event) {
 export async function openFlavorCard({ mix, event = "", milestone = "", prepared } = {}) {
   const { canvas, data, ready } = prepared || makeCard(mix, event);
   const { art, png } = await ready;
-  const preview = el("img.fc-preview", { alt: "フレーバーカードの見本", dataset: { test: "flavor-card-preview" },
-    style: { display: "block", width: "100%", height: "auto", borderRadius: "6px" } });
-  const status = el("small.fc-status", { role: "status", dataset: { test: "flavor-card-status" } });
-  let template = FLAVOR_CARD_TEMPLATES[0].id;
-  let busy = false;
-  const show = src => {
-    preview.src = src;
-    for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.template === template));
+  // 見本の絵・選んだ型・案内の文・書き出し中のボタンはここに持つ。縦だけの時は横の部品を作らず、
+  // 縦のシート（looks/vertical/sheet-mirror.js の formNodes）がこの値を読んで描く（#5702）。
+  let src = png, said = "", template = FLAVOR_CARD_TEMPLATES[0].id;
+  let busy = null;
+  let parts = null;
+  const paint = () => {
+    if (!parts) return;
+    parts.preview.src = src;
+    parts.status.textContent = said;
+    for (const chip of parts.chips) chip.setAttribute("aria-pressed", String(chip.dataset.template === template));
+    for (const [id, button] of Object.entries(parts.buttons)) button.disabled = busy === id;
   };
-  const chips = FLAVOR_CARD_TEMPLATES.map(item => el("button.btn.fc-template", { type: "button", text: item.label,
-    "aria-pressed": "false", dataset: { test: "flavor-card-template", template: item.id },
-    style: { flex: "1 1 0", minWidth: "0", minHeight: "44px", padding: "6px 8px" },
-    onclick: () => {
-      if (busy || template === item.id) return;
-      template = item.id;
-      renderFlavorCard(canvas, data, { template, ...art });
-      show(canvas.toDataURL("image/png"));
-    } }));
+  const pick = id => {
+    if (busy || template === id) return;
+    template = id;
+    renderFlavorCard(canvas, data, { template, ...art });
+    src = canvas.toDataURL("image/png");
+    paint();
+  };
   const filename = () => exportFilename("suien-flavor-card");
-  const run = (button, action) => async () => {
+  const actions = [
+    { id: "save", label: "画像で保存", act: async () => { await saveCanvasImage(canvas, { filename: filename() }); return "端末に保存しました"; } },
+    { id: "share", label: "Xで共有", act: async () => {
+      const result = await shareCanvasImage(canvas, { filename: filename(), text: buildShareText({ lead: flavorCardShareLead({ event, milestone }) }) });
+      return result.method === "fallback" ? "画像を保存し、Xの投稿画面を開きました。画像を添えて投稿してください"
+        : result.method === "cancelled" ? "" : "共有しました";
+    } },
+  ];
+  const run = ({ id, act }) => async () => {
     if (busy) return;
-    busy = true;
-    button.disabled = true;
-    status.textContent = "";
+    busy = id;
+    said = "";
+    paint();
     try {
-      status.textContent = await action();
+      said = await act();
     } catch {
-      status.textContent = "画像を書き出せませんでした。もう一度お試しください";
+      said = "画像を書き出せませんでした。もう一度お試しください";
     } finally {
-      busy = false;
-      button.disabled = false;
+      busy = null;
+      paint();
     }
   };
-  const save = el("button.btn", { type: "button", text: "画像で保存", dataset: { test: "flavor-card-save" },
-    style: { flex: "1 1 0", minWidth: "0", minHeight: "44px" } });
-  save.onclick = run(save, async () => { await saveCanvasImage(canvas, { filename: filename() }); return "端末に保存しました"; });
-  const share = el("button.btn", { type: "button", text: "Xで共有", dataset: { test: "flavor-card-share" },
-    style: { flex: "1 1 0", minWidth: "0", minHeight: "44px" } });
-  share.onclick = run(share, async () => {
-    const result = await shareCanvasImage(canvas, { filename: filename(), text: buildShareText({ lead: flavorCardShareLead({ event, milestone }) }) });
-    return result.method === "fallback" ? "画像を保存し、Xの投稿画面を開きました。画像を添えて投稿してください"
-      : result.method === "cancelled" ? "" : "共有しました";
-  });
-  show(png);
-  // 縦画面の写し（looks/vertical/sheet-mirror.js）は style を写さないので、並びは fc-row の class でも組む。
-  const row = children => el("div.fc-row", { style: { display: "flex", gap: "8px", marginTop: "10px" } }, children);
-  return modal({
-    title: prepared ? "フレーバーカード" : "カードを作る",
-    className: "flavor-card-modal",
-    body: el("div.fc-dialog", { dataset: { test: "flavor-card" } }, [
+  const chooser = FLAVOR_CARD_TEMPLATES.length > 1;
+  // 横の画面の部品。縦の写し（looks/vertical/sheet-mirror.js）は style を写さないので、並びは fc-row の class でも組む。
+  const body = () => {
+    const row = children => el("div.fc-row", { style: { display: "flex", gap: "8px", marginTop: "10px" } }, children);
+    const preview = el("img.fc-preview", { alt: "フレーバーカードの見本", dataset: { test: "flavor-card-preview" },
+      style: { display: "block", width: "100%", height: "auto", borderRadius: "6px" } });
+    const status = el("small.fc-status", { role: "status", dataset: { test: "flavor-card-status" } });
+    const chips = FLAVOR_CARD_TEMPLATES.map(item => el("button.btn.fc-template", { type: "button", text: item.label,
+      "aria-pressed": "false", dataset: { test: "flavor-card-template", template: item.id },
+      style: { flex: "1 1 0", minWidth: "0", minHeight: "44px", padding: "6px 8px" },
+      onclick: () => pick(item.id) }));
+    const buttons = Object.fromEntries(actions.map(action => [action.id, el("button.btn", { type: "button", text: action.label,
+      dataset: { test: `flavor-card-${action.id}` }, style: { flex: "1 1 0", minWidth: "0", minHeight: "44px" }, onclick: run(action) })]));
+    parts = { preview, status, chips, buttons };
+    paint();
+    return el("div.fc-dialog", { dataset: { test: "flavor-card" } }, [
       preview,
       prepared && el("div.fc-mix", data.rows.map(row => el("div.fc-ingredient", [
         el("span", formatFlavorRowLabel(row)), el("b", formatFlavorCardGrams(row.grams)),
       ]))),
-      ...(FLAVOR_CARD_TEMPLATES.length > 1 ? [row(chips)] : []),
-      row([save, share]),
+      ...(chooser ? [row(chips)] : []),
+      row(Object.values(buttons)),
       status,
-    ]),
+    ]);
+  };
+  // 縦のシートの中身。写しが横の部品から作っていた物と同じ並び・同じクラスで組む（読み上げの印 role="status" は元の部品のまま付ける）。
+  const tree = { tag: "div", cls: "fc-dialog", test: "flavor-card", children: [
+    { tag: "img", cls: "fc-preview", test: "flavor-card-preview", src: () => src },
+    prepared && { tag: "div", cls: "fc-mix", children: data.rows.map(row => ({ tag: "div", cls: "fc-ingredient", children: [
+      { tag: "span", text: formatFlavorRowLabel(row) }, { tag: "b", text: formatFlavorCardGrams(row.grams) },
+    ] })) },
+    chooser && { tag: "div", cls: "fc-row", row: true, children: FLAVOR_CARD_TEMPLATES.map(item => ({
+      tag: "button", cls: "btn fc-template", test: "flavor-card-template", text: item.label,
+      pressed: () => template === item.id, run: () => pick(item.id) })) },
+    { tag: "div", cls: "fc-row", row: true, children: actions.map(action => ({
+      tag: "button", cls: "btn", test: `flavor-card-${action.id}`, text: action.label,
+      disabled: () => busy === action.id, run: run(action) })) },
+    { tag: "small", cls: "fc-status", role: "status", test: "flavor-card-status", text: () => said },
+  ] };
+  return modal({
+    title: prepared ? "フレーバーカード" : "カードを作る",
+    className: "flavor-card-modal",
+    body,
+    verticalSheet: { tree },
     options: [{ label: "閉じる", value: null, test: "flavor-card-close" }],
   });
 }

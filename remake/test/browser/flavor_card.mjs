@@ -14,10 +14,10 @@ const pngSize = png => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 try {
   for (const { name, viewport, query } of [
-    { name: "vertical", viewport: { width: 390, height: 844 }, query: "?look=vertical" },
+    { name: "vertical", viewport: { width: 390, height: 844 }, query: "?look=vertical&verticalOnly=1" },
     { name: "landscape", viewport: { width: 1280, height: 720 }, query: "" },
   ]) {
-    // 縦の外枠が出ている時、小窓はそのシートへ写され、押せるのは写しの側（data-test の頭に sheet- が付く）。
+    // 縦だけの時（本番の縦画面）、小窓は横の部品を作らず縦のシートに直接描かれ、押せるのはシートの側（data-test の頭に sheet- が付く・#5702）。
     let sheet = "";
     const fc = id => page.locator(`[data-test="${sheet}flavor-card-${id}"]:visible`);
     const context = await browser.newContext({ viewport, acceptDownloads: true, hasTouch: name === "vertical" });
@@ -25,7 +25,7 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(base + query);
-    await page.locator('[data-test="title-new"]').first().waitFor({ state: "attached", timeout: 30000 });
+    await page.locator('[data-test="title-new"], [data-test="vt-title-new"]').first().waitFor({ state: "attached", timeout: 30000 });
     await page.locator("#boot").waitFor({ state: "detached" });
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js"); newGame();
@@ -49,13 +49,14 @@ try {
     await page.screenshot({ path: `${shots}/flavor-card-result-${name}.png` });
 
     await open.click();
-    await page.locator('[data-test="flavor-card"]').first().waitFor({ state: "attached", timeout: 15000 });
+    await page.locator('[data-test="flavor-card"], [data-test="sheet-flavor-card"]').first().waitFor({ state: "attached", timeout: 15000 });
     await page.waitForTimeout(300);
     sheet = await page.locator('[data-test="sheet-flavor-card"]').count() ? "sheet-" : "";
     const dialog = page.locator(`[data-test="${sheet}flavor-card"]`).first();
     await dialog.waitFor({ timeout: 15000 });
+    if (name === "vertical") assert.equal(await page.locator("#modal .flavor-card-modal *").count(), 0, "vertical: no hidden landscape card");
     const preview = fc("preview").first();
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
     const firstSrc = await preview.getAttribute("src");
     const chips = fc("template");
     assert.equal(await chips.count(), 0, `${name}: single template, no template chips`);
@@ -100,7 +101,7 @@ try {
     const intent = new URL(await page.evaluate(() => window.opened[0].url));
     assert.equal(intent.origin + intent.pathname, "https://twitter.com/intent/tweet");
     assert.match(intent.searchParams.get("text"), /#水煙前線/);
-    await page.waitForFunction(() => /Xの投稿画面/.test(document.querySelector('[data-test="flavor-card-status"]')?.textContent || ""));
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-status"], [data-test="sheet-flavor-card-status"]')].some(status => /Xの投稿画面/.test(status.textContent)));
     assert(!requests.some(url => !url.startsWith("data:") && !url.startsWith("blob:") && !url.startsWith(new URL(base).origin)), "no external request");
 
     await fc("close").first().click();
@@ -121,7 +122,7 @@ try {
       sheet = name === "vertical" ? "sheet-" : "";
       const cardDialog = page.locator(`[data-test="${sheet}flavor-card"]:visible`).first();
       await cardDialog.waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
+      await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
       await fc("share").first().click();
       await page.waitForFunction(() => window.shared.length === 1);
       const shared = await page.evaluate(() => window.shared[0]);
