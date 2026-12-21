@@ -679,6 +679,7 @@ export const FLAG_EXACT_RULES = [
   ["_kuraudo_purikura_after", "person"],
   ["_kuraudo_trpg_introduced", "person"],
   ["_rest_after_tournament", "progression"],
+  ["_recipe_meet_day", "progression"], // 日常・他の店でレシピを知った最後の日（daily/recipe-encounters-model.js・RCE01）
   ["_recipe_sample_guide", "progression"], // レシピ帳の見本への案内を出した（daily/shop.js・#5265）
   ["_rio_sample", "person"],
   ["_rio_sample_received", "person"],

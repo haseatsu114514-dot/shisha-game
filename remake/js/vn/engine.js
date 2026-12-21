@@ -1,5 +1,5 @@
 import { portraitOnly, stageParked } from "../core/portrait-mode.js";
-import { completeRecipeNote, recipeGiftNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
+import { completeRecipeNote, recipeGiftNote, recipeMeetNote, sceneRecipeNote, sceneRecipeRead } from "../core/recipe-book.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
@@ -707,10 +707,11 @@ function finish(cancelled = false) {
     const addMemory = recipe.free_discovery && !sceneRecipeRead(state, recipe);
     if (completeRecipeNote(state, recipe, note)) {
       const action = recipe.scene_unlock === "memory" ? "思い出の" : "教わった";
-      if (recipe.inspiration || recipe.occasion) {
+      const met = note === recipeMeetNote(recipe) && recipe.meet.origin;
+      if (met || recipe.inspiration || recipe.occasion) {
         const where = recipe.inspiration ? `${recipe.inspiration}でひらめいた` : recipe.occasion;
         toast(`「${recipe.name}」をレシピ帳に追加`, {
-          kind: "good", se: "page", ms: 3800, detail: `${where}　／　${recipe.impression}`,
+          kind: "good", se: "page", ms: 3800, detail: met || `${where}　／　${recipe.impression}`,
         });
       } else toast(`📖 ${action}「${recipe.name}」をレシピ帳に書き加えた`, { kind: "good", se: "page" });
     } else if (addMemory) {
@@ -994,7 +995,7 @@ function applyLine(line) {
 function onNote(line) {
   // レシピのメモは通った行だけを読了まで預かる。中断・LOADでは何も付けない。
   const note = line.note_id;
-  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || r.memo_after?.note === note);
+  const recipe = note && DB.recipes.find(r => recipeGiftNote(r) === note || sceneRecipeNote(r) === note || recipeMeetNote(r) === note || r.memo_after?.note === note);
   if (recipe) {
     (running.recipeNotes ||= []).push({ recipe, note });
     return;
@@ -1195,6 +1196,7 @@ async function showLine(line) {
   if (!vnTest.turbo && !skipMode && nextLine && !nextLine.type) {
     for (const url of linePortraits(nextLine)) void imageReady(url, 15000);
   }
+  linesRead++;
   if (!line._romanceTransient && hooks.onLine) hooks.onLine(r.currentId || r.id, line);
   const speaker = String(line.speaker || "");
   const face = String(line.face || "");
@@ -1952,6 +1954,9 @@ export function refreshSceneBg() {
   if (url) setBg(url, { tint, instant: true });
 }
 export const backlog = () => log;
+/** 起動してから表示した台詞の数。前後の差で「この来店で読んだ長さ」を見る（daily/recipe-encounters.js）。保存しない。 */
+let linesRead = 0;
+export const readLineCount = () => linesRead;
 export function clearLog() { log.length = 0; }
 
 /** ページをまたぐ再開でも、同じセーブにだけ会話LOGを引き継ぐ（#1912）。 */

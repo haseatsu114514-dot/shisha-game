@@ -14,7 +14,7 @@ import { KEEPSAKES } from "../core/keepsakes.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
 import { triedLater, comboName } from "./cafe-ideas.js";
 import { recipeMemoKnown } from "./home-research.js";
-import { recipeMemoAfter, rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
+import { recipeMemoAfter, recipeMeetRead, rememberedRatio, isSampleRecipe } from "../core/recipe-book.js";
 import { growthEnabled, growthView } from "../core/growth.js";
 import { growthCraftMemo } from "../core/growth-memory.js";
 import { BOARD_KEYS, BOARD_JA, BOARD_HEAD, BOARD_WHERE, statTotal, statCount, statRatio, perkTotals } from "../core/growth-board.js";
@@ -312,6 +312,8 @@ function recipeDetails(recipe, create = el) {
       // 自分で見つけた一台（家シーシャ HSN05・大会 HSN10）は、まだ話を聞いていない人のメモ（「○○直伝」など）は出さない
       origin && firstPlace ? create("p", { text: `${firstPlace}で発見` }) : null,
       origin ? create("p", { text: recipe.inspiration && entry?.memory ? `${origin}でひらめいた配合` : `${origin}の思い出` }) : null,
+      // 日常でひらめいた・人づてに聞いた・他の店で訊いた一台（RCE01）
+      recipeMeetRead(state, recipe) ? create("p", { text: recipe.meet.origin, dataset: { test: "recipe-met" } }) : null,
       recipe.memo && known ? create("p", { text: recipe.memo })
         : entry?.home ? create("p", { text: "寝る前の家シーシャで、組み合わせを試していて見つけた一台。" })
           : entry?.tournament ? create("p", { text: "大会で作った配合が、そのまま一台になった。" }) : null,

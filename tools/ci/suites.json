@@ -1537,6 +1537,30 @@
       "run": ["node remake/test/recipe_finds.mjs"]
     },
     {
+      "id": "recipe-encounters",
+      "title": "Everyday recipe scenes: flash of inspiration, hearsay, asking at another shop (places, pacing, recipe book, NG+)",
+      "kind": "quick",
+      "run": ["node remake/test/recipe_encounters.mjs"]
+    },
+    {
+      "id": "recipe-encounters-browser",
+      "title": "Everyday recipe scenes on the real daily loop: ask at EDEN, three-day gap, recipe book page, all scenes, LOAD",
+      "kind": "browser",
+      "weight": 0.4,
+      "timeout": 5,
+      "paths": [
+        "remake/js/daily/recipe-encounters.js",
+        "remake/js/daily/recipe-encounters-model.js",
+        "remake/js/daily/calendar.js",
+        "remake/js/core/recipe-book.js",
+        "data/recipes.json",
+        "data/dialogue/recipe_encounters.json",
+        "remake/test/browser/recipe_encounters.mjs",
+        "remake/test/browser/support.mjs"
+      ],
+      "run": ["node remake/test/browser/recipe_encounters.mjs"]
+    },
+    {
       "id": "recipe-finds-browser",
       "title": "Late-chapter recipe chain on the real daily loop: Steve's hint, return after the recipe book, all scenes, LOAD (#2020 G)",
       "kind": "browser",

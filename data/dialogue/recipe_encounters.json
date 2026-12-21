@@ -1,0 +1,1133 @@
+{
+  "comment": "日常・スポットでのひらめき（idea）、人づてに聞く（told）、ほかの店で「これ、何が入ってるんですか」と訊く（ask）会話（2026-12-22 オーナー要望・RCE01）。来店・休養・外出を終えた後に daily/recipe-encounters.js が一本だけ読み、末尾の type:\"note\" で通常発見のレシピを帳面に載せる。出る章・場所・頻度は data/recipes.json の meet と daily/recipe-encounters-model.js。大会の前後どちらでも読むので、大会・審査・勝負の日に触れない。能力・好感度の報酬は付けない。meet.numb が付いた場面は、味の不調（第2章DAY5〜第3章前半）の間も読むので、はじめの感じた味・匂いを書かない。台詞の割合は必ず recipes.json の ratio と合わせる。",
+  "dialogues": [
+    {
+      "dialogue_id": "recipe_meet_mix_002",
+      "comment": "ひらめき: サクッとジム（地元・東京）。冷たい息とほろ苦い水。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "クールダウンの最後に、アプリの声が「深呼吸」と言った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "空調の風が、汗の引いた首筋に当たる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（……冷たい息って、気持ちいいな）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "水筒の中身は、グレープフルーツを搾った水。飲むと、苦みが舌の横に残った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（これに、ミントを同じだけ合わせたら）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（冷たくて、あとからほろ苦い。……深呼吸みたいな一台になる）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_002"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_048",
+      "comment": "ひらめき: 休んだ部屋（地元の家・mukaiの奥の部屋・屋根裏）。場所の名前は書かない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "起き上がると、買い置きのバナナに黒い点が浮いていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（今日のうちに食べないと）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "お茶うけのココナッツクッキーと、交互にかじってみる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……急に、南の島のおやつになった）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（バナナとココナッツを、半分ずつ。煙でもいけそうだ）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_048"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_orangette",
+      "comment": "ひらめき: 喫茶こはくのレジ横。レシピの memo（洋菓子屋の棚）につながる。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_cafe_day.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "会計を待つ間、レジ横のガラスケースをのぞいた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "パウンドケーキの断面に、オレンジの皮が光っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（洋菓子屋の棚にも、こういうのが並んでたな）"
+        },
+        {
+          "speaker": "master_cafe",
+          "face": "",
+          "text": "端を切ったところです。味見、どうぞ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小さな切れ端を口に入れる。オレンジの後から、シナモンが追いかけてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（オレンジが三、シナモンが一。煙なら、そのくらいだ）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "ごちそうさまです。いいものを、もらいました"
+        },
+        {
+          "speaker": "master_cafe",
+          "face": "",
+          "text": "切れ端ですよ？"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_orangette"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_075",
+      "comment": "ひらめき: 昼の公園（東京）。移動販売の果物入り紅茶。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "池のそばに、移動販売の車が止まっていた。果物を浮かべた冷たい紅茶の店だ。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "透明なカップの中で、キウイとグレープフルーツがゆっくり回る。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（紅茶なのに、ほとんど果物だ）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "一口飲む。甘酸っぱさの後ろを、紅茶の香りがふっと通った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……紅茶は、最後に少しでいいのか）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（キウイを七、グレープフルーツを三、アールグレイを二。覚えておこう）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_075"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_238",
+      "comment": "ひらめき: クラブSEAM（夜）。すれ違った客の香水とライムの炭酸水。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_club_seam.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "すれ違った客の香水が、しばらくブースの前に残っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（薔薇と……もっと柔らかい、石けんみたいな匂い）"
+        },
+        {
+          "speaker": "yoru",
+          "face": "smile",
+          "text": "いい匂いだよね。あの人、いつもあれ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ヨルさんが、ライムを挿した炭酸水を渡してくれた。残り香と、ライムの酸味が重なる。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……ライムを三、ローズを二。ホワイトムスクは一）"
+        },
+        {
+          "speaker": "yoru",
+          "face": "normal",
+          "text": "今、曲をつないでる時と同じ顔してた"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "すみません。忘れないうちに、書いていいですか"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_238"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_021",
+      "comment": "ひらめき: 休んだ部屋（ドバイの宿・客間・地元の家・屋根裏）。場所の名前は書かない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "小腹が空いて、キウイを半分に切った。黒い種が、輪になって並んでいる。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "つまんでいたチョコレートのかけらが、その上に落ちた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（……種が増えた）"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "そのまま食べてみる。酸っぱい実の中で、小さな苦みがたまに割れた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（キウイが十で、チョコレートは一。種の分だけで、ちょうどいいんだ）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_021"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_035",
+      "comment": "人づて: tonari の客席。常連の注文が聞こえる。はじめは吸わない（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "炭を見に来たスミさんを、隣の席の客が呼び止めた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "この前の、また頼めます？ コーラの、ちょっと苦いやつ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "ああ、グレープフルーツを入れたやつか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "そうそう。コーラだけだと、俺は途中で飽きちゃって"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "コーラが三に、グレープフルーツが一だ"
+        },
+        {
+          "speaker": "sumi",
+          "face": "smile",
+          "text": "はじめ、盗み聞きするなら、ちゃんと書いとけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……三と、一ですね。書きました"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "あれ、今日はお客さんなんだ。それ、うまいよ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_035"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_018",
+      "comment": "人づて: 湯処 柚の庭の受付のおばあさん。はじめは味を言わない（味の不調の間も読める）。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "湯上がり、受付のおばあさんが冷蔵ケースの牛乳を並べ直していた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「うちの母はね、雪の日だけ、これを温めてカルダモンを入れたの」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "牛乳に、カルダモンですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「それがね、カルダモンの方が多いくらい。変でしょう」"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "おばあさんは笑って、瓶の向きをそろえた。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「でも、飲むとね、雪かきに出る気になるの」"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "（カルダモンが三、ミルクが二、くらいかな）"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "それ、煙で作ってみてもいいですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "「煙で？　……できるのかい、そんなこと」"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_018"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_043",
+      "comment": "人づて: 神崎の店。注文が聞こえて訊く。はじめは味を言わない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、神崎が生姜を浮かべた番茶を出してくれた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "さっきの注文、聞こえちゃったんですけど。煙にも、生姜を入れるんですか"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "耳がいいねえ。へい、ダブルアップルに、ほんの少し"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "少しって、どのくらいですか"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "normal",
+          "text": "ダブルアップルが二十なら、ジンジャーは三。欲をかくと、生姜が仕切りやす"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "二十と、三"
+        },
+        {
+          "speaker": "kumicho",
+          "face": "smile",
+          "text": "一つまみで、座の空気は変わるもんでさ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_043"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_098",
+      "comment": "人づて: スークのスパイス屋。クローブを刺したオレンジの飾り。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "スパイス屋の店先に、黒い粒を刺したオレンジが、ひもで吊るしてあった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ、何が刺さってるんですか"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "クローブだよ。寒い国から来た客に教わった、冬の飾りさ"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "仕上げにシナモンの粉をまぶす。乾いても、長く香るんだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "顔を寄せる。オレンジの奥で、甘い香辛料が静かに立っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "（オレンジが八。クローブとシナモンは、一ずつで足りる）"
+        },
+        {
+          "speaker": "spice_merchant",
+          "face": "",
+          "text": "兄ちゃん、いい顔してるけど、それは食えないよ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_098"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_237",
+      "comment": "人づて: ドバイの宿のロビーで、なるが菓子を割っている（第4章のなるは、はじめがくだけた口調）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "なるがロビーの卓で、ウエハースを一枚、縦に割った。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "……何してるの"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "層を数えてる。ヘーゼルナッツのクリームと、チョコレートが同じだけ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "ビスケットは、その半分。だから、最後まで軽い"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "二、二、一か。……それ、葉でもできる？"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "言うと思った。俺はもう、頭の中で三回吸った"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "教えてよかったの、それ"
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "菓子を割っただけだろ。ほら、半分"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_237"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_050",
+      "comment": "他店で訊く: KEMURIYA。当てっこの二択（どちらでも同じ配合を教わる）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "帰り際、隣の席から甘い匂いが流れてきた。菓子みたいなのに、どこか瑞々しい。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あの、すみません。それ、何が入ってるんですか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "え、これ？ おまかせで頼んだから、俺も知らないんだよね"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "当ててみな。どっちにしろ、配合は教えてやる"
+        },
+        {
+          "type": "choice",
+          "prompt": "煙の中身について聞かれている",
+          "id": "recipe_meet_mix_050",
+          "choices": [
+            {
+              "text": "焼いたリンゴ",
+              "next": "guess_apple"
+            },
+            {
+              "text": "焼いたパイナップル",
+              "next": "guess_pineapple"
+            }
+          ]
+        },
+        {
+          "speaker": "naru",
+          "face": "normal",
+          "text": "パイナップルが五に、シナモンが一。輪切りを焼いて、粉を振った感じな"
+        },
+        {
+          "speaker": "naru",
+          "face": "serious",
+          "text": "シナモンは強いから、欲張るなよ。五に一で、十分に焼ける"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "……配合まで、教えてもらっていいんですか"
+        },
+        {
+          "speaker": "naru",
+          "face": "smile",
+          "text": "俺も、そうやって人に教わったしな"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_050"
+        }
+      ],
+      "branches": {
+        "guess_apple": [
+          {
+            "speaker": "naru",
+            "face": "normal",
+            "text": "惜しい。焼いた果物ってところまでは合ってる"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "じゃあ……パイナップル、ですか"
+          },
+          {
+            "speaker": "naru",
+            "face": "smile",
+            "text": "正解"
+          }
+        ],
+        "guess_pineapple": [
+          {
+            "speaker": "naru",
+            "face": "surprise",
+            "text": "やるな、一発か。いい鼻してんな"
+          }
+        ]
+      }
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_001",
+      "comment": "他店で訊く: EDEN。ダブルアップルの奥のライチに気づく。アダムは自分では混ぜない。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の煙が、いつもと違った。ダブルアップルの奥に、白い果物の気配がある。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "アダムさん。あれ、ダブルアップルだけじゃないですよね"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "……気づいたか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "何が入ってるんですか"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "ライチだ。半分ずつ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "アダムさんも、混ぜるんですね"
+        },
+        {
+          "speaker": "adam",
+          "face": "normal",
+          "text": "俺の台には混ぜない。あれは、あの客の一台だ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "アダムは奥の席を一度見て、声を落とした。"
+        },
+        {
+          "speaker": "adam",
+          "face": "serious",
+          "text": "半分譲っても、ダブルアップルは負けない。だから出せる"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……譲った顔には、見えないな）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_001"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_003",
+      "comment": "他店で訊く: PEPPERMINT。みんとが付けた名前をそのままレシピ名にする。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ミントの店なのに、隣の席から先に届いたのは、みかんみたいな匂いだった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "みんとさん、あれって何が入ってるんですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "wink",
+          "text": "ふふ、気になる？ 『みかんの風車』だよ♡"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "オレンジと、ミント……ですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "smile",
+          "text": "あったりー！ オレンジが三で、ミントが一。ミントは、くるくる回す風の役なの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "風の役、ですか"
+        },
+        {
+          "speaker": "minto",
+          "face": "normal",
+          "text": "うん。強く吹くと、みかんが飛んでっちゃうからね♪"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_003"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_325",
+      "comment": "他店で訊く: MELTY PUFF。客の顔を見て訊く（匂い・味に触れない。味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ソファの二人連れが、一口ごとに顔を見合わせて笑っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あげはさん、あれって何が入ってるんですか"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "お、いいとこ見てんじゃん。キウイとパッションフルーツ"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "キウイが七で、パッションが三。混ぜすぎないのがコツね"
+        },
+        {
+          "speaker": "ageha",
+          "face": "smile",
+          "text": "たまーに酸っぱい種が来るから、そのたびに顔見合わせんの"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "笑うところまで、配合なんですね"
+        },
+        {
+          "speaker": "ageha",
+          "face": "normal",
+          "text": "いや、そこはあの子らのおかげっしょ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_325"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_108",
+      "comment": "他店で訊く: 貴方ノ為ノ此ノ煙。。同じ注文が続くので訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "曲が終わるたび、違う席の客が、同じ札をカウンターに置いていく。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "さっきから三人、同じ注文ですよね。何が入ってるんですか"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……カシスが、五"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "レモンが二、ミントが三。……薄い氷を、踏むみたいに"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "足すと、ちょうど十になるんですね"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "smile",
+          "text": "……うん。十曲のセットリストと、同じ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（覚え方まで、この店らしい）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_108"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_234",
+      "comment": "他店で訊く: SHISHARK。札の付いた一台を見て訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の席に、サメの背びれの札を立てた一台が運ばれてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "これ、何が入ってるんですか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "ブルーベリーの海に、ペパーミントシェークの氷山じゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "smile",
+          "text": "上の雪は、バニラじゃぞ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "配分は、どのくらいですか"
+        },
+        {
+          "speaker": "samechan",
+          "face": "serious",
+          "text": "海が六、氷山が三、雪が二じゃ。氷山はの、見えておる分より大きいのじゃ"
+        },
+        {
+          "speaker": "samechan",
+          "face": "ventriloquism",
+          "text": "近づきすぎた船は、余が食う"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（船の役は、いないみたいだ）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_234"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_014",
+      "comment": "他店で訊く: 煙幕（第3章・第5章）。洞吹が珍しく本当のことを言う（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の客が、ホースを置いて店の中を見回した。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "紅茶、誰か頼んだ？ レモンの輪切りが浮いてるやつ"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smug",
+          "text": "誰も。今、君が吸ってるだけ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "洞吹さん。それ、何が入ってるんですか"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "normal",
+          "text": "これは種も仕掛けもなし。アールグレイが七、レモンが三"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "そのまんまですね"
+        },
+        {
+          "speaker": "ayatori",
+          "face": "smile",
+          "text": "たまには本当のことも混ぜておかないとね"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（……本当かどうかは、作れば分かるか）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_014"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_139",
+      "comment": "他店で訊く: Smoke & Glory（第3章・第5章）。コーラがいちばん少ない（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の客が、一口吸って「しゅわっとした」と笑っている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あれ、何が入ってるんですか。コーラ……だけじゃないですよね"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "ヘイ、いい質問だ。コーラは二。主役じゃない"
+        },
+        {
+          "speaker": "steve",
+          "face": "normal",
+          "text": "ライムが四、グレープフルーツが三。先に跳ねるのは、そっちだ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "コーラが、いちばん少ないんですか"
+        },
+        {
+          "speaker": "steve",
+          "face": "smile",
+          "text": "イエス。瓶だってそうだろ。最初に来るのは、栓を抜く音だ"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（音から始まる一台、か）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_139"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_044",
+      "comment": "他店で訊く: 鉄の煙（第3章・第5章）。卓の札の数字を訊く（味の不調の間も読める）。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "隣の卓の札に、「十五時・一対二」と書いてあった。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "この札、何の数字ですか"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "配合だ。ダブルアップルが一、アールグレイが二"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "紅茶の方が、多いんですね"
+        },
+        {
+          "speaker": "volk",
+          "face": "normal",
+          "text": "午後三時の客は、話しに来る。強い葉は、話の邪魔になる"
+        },
+        {
+          "speaker": "volk",
+          "face": "serious",
+          "text": "だが、紅茶だけでは早く席を立つ。だから、香辛料を一だけ残す"
+        },
+        {
+          "speaker": "hajime",
+          "face": "smile",
+          "text": "（配合の中に、椅子の時間まで入ってる）"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_044"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_162",
+      "comment": "他店で訊く: 龍々水煙館。店員に訊き、王煙楼が答える。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の席の客が、一口吸うたび、しばらく目を閉じている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あちらの一台、何が入ってるんですか"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "あれですか？ ……店主、言ってもいいんでしょうか"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "隠すほどのものではないよ。朝の茶畑だ"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "ジャスミンが三、ハニーが二。最後に、スプリングウォーターを一"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "水の名前の葉を、最後に"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "normal",
+          "text": "朝露だからね。多いと、ただの雨になる"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "私、それで三回、雨を降らせました"
+        },
+        {
+          "speaker": "master_hookah",
+          "face": "smile",
+          "text": "四回だね"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_162"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_024",
+      "comment": "他店で訊く: 路地裏のカフェ（第4章・第5章のドバイ）。盤の席の老人のいつもの一台。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "奥の盤の席から、焦がした砂糖のような匂いが流れてきた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "あの匂い、何が入ってるんですか"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "アールグレイに、キャラメルです。あの方の、いつもの一台です"
+        },
+        {
+          "speaker": "old_man",
+          "face": "",
+          "text": "紅茶が三、焦がした砂糖が二。わしの茶と、同じだ"
+        },
+        {
+          "speaker": "shop_clerk",
+          "face": "",
+          "text": "毎朝のお茶を量らせてもらって、そのまま葉に置き換えたんです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "お茶の方が、先なんですか"
+        },
+        {
+          "speaker": "old_man",
+          "face": "",
+          "text": "当たり前だ。茶は五十年、こっちは三年だ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_024"
+        }
+      ]
+    },
+    {
+      "dialogue_id": "recipe_meet_mix_175",
+      "comment": "他店で訊く: FESTA（第4章）。太陽の屋台のいちご飴。",
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "踊り疲れた客が二人、苺の匂いのする煙で笑っていた。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "太陽さん。あれ、何が入ってるんですか"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "excited",
+          "text": "いい鼻だ！ 日本の祭りで食べた、いちご飴！"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "normal",
+          "text": "ストロベリーが五、レモンが三。仕上げに、コットンキャンディを一"
+        },
+        {
+          "speaker": "hajime",
+          "face": "surprise",
+          "text": "綿あめまで。屋台が、全部入ってますね"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "smile",
+          "text": "祭りは、一つだけ選ぶのが一番むずかしい。だから、全部乗せる！"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "レモンは、どこの屋台ですか"
+        },
+        {
+          "speaker": "da_silva",
+          "face": "serious",
+          "text": "……それは、俺の気分だ"
+        },
+        {
+          "type": "note",
+          "note_id": "recipe_meet_mix_175"
+        }
+      ]
+    }
+  ]
+}

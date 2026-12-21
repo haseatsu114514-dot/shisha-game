@@ -30,6 +30,9 @@ export function recordRecipe(save, recipe, { day = save?.day, via = "home", vari
 export const recipeGiftNote = recipe => recipe?.gift ? recipe.hint_note || `idea_${recipe.id}` : null;
 export const returnFlag = recipe => `_recipe_return_${recipe.id}`;
 export const sceneRecipeNote = recipe => recipe.scene_unlock ? `recipe_scene_${recipe.id}` : null;
+/** 日常・スポットでのひらめき、人づて、他の店で訊いた会話（recipe.meet・daily/recipe-encounters.js）のメモ。 */
+export const recipeMeetNote = recipe => recipe?.meet ? `recipe_meet_${recipe.id}` : null;
+export const recipeMeetRead = (save, recipe) => !!recipe?.meet && !!save?.flags?.[`_note_${recipeMeetNote(recipe)}`];
 export const sceneRecipeRead = (save, recipe) => !!save?.flags?.[`_note_${sceneRecipeNote(recipe)}`];
 
 /** free_discovery は先に家や大会でも見つかる。人物のメモは場面を読んだ後だけ。 */
@@ -41,7 +44,9 @@ export function recipeUnlocked(save, recipe) {
 export function completeRecipeNote(save, recipe, note, day = save.day) {
   save.flags[`_note_${note}`] = true;
   if (recipe.memo_after?.note === note || recipe.scene_unlock === "research") return null;
-  return recordRecipe(save, recipe, { day, via: recipe.scene_unlock === "memory" ? "memory" : "social" });
+  // 自分のひらめきは思い出、教わった・訊いた一台は交流として記帳する
+  const own = recipe.scene_unlock === "memory" || (recipe.meet?.kind === "idea" && note === recipeMeetNote(recipe));
+  return recordRecipe(save, recipe, { day, via: own ? "memory" : "social" });
 }
 
 export function recipeMemoAfter(save, recipe) {
