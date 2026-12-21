@@ -1900,7 +1900,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "缶を並べた棚の前で、凛想さんがカーテンを開けた。頭にタオルを巻いて、白いバスローブ姿だ。"
+          "text": "玄関のカーテンを、凛想さんが開けた。頭にタオルを巻いて、白いバスローブ姿だ。"
         },
         {
           "speaker": "rio",
@@ -2595,7 +2595,7 @@
     {
       "dialogue_id": "lover_ageha_lv3_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_ch2_ageha_closed_night.png",
         "private_scene": true
       },
       "lines": [
@@ -4455,7 +4455,7 @@
     {
       "dialogue_id": "lover_hiyori_lv4_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_yuzugaya_sento.png",
         "private_scene": true,
         "hometown": true
       },
@@ -5036,7 +5036,7 @@
     {
       "dialogue_id": "lover_samechan_lv3_b",
       "metadata": {
-        "bg": "res://assets/backgrounds/bg_street_night.png",
+        "bg": "res://assets/backgrounds/bg_shishark.png",
         "private_scene": true,
         "min_chapter": 2,
         "bgm": "sweets_or_sweets",
